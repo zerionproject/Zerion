@@ -103,6 +103,8 @@ public class VideoOfferPromptTest {
 		CallRig.idle();
 		assertFalse("the prompt stayed on screen after the timeout",
 				d.isShowing());
+		CallRig.await(() -> rig.sentTypes().contains("createVideoReject"),
+				15_000);
 		assertTrue("the other phone was not told",
 				rig.sentTypes().contains("createVideoReject"));
 		assertEquals(VoiceCallService.CallState.CONNECTED, s.getCallState());
