@@ -60,6 +60,12 @@ public class QrExchangeFragment extends BaseFragment {
 	private TextView statusText;
 	private TextView qrHintText;
 	private MaterialButton continueButton;
+	private static final String STATE_SCANNING = "qrScanning";
+	private View cameraPane;
+	private View codePane;
+	private View modeMine;
+	private View modeScan;
+	private boolean scanning;
 
 	private ExecutorService cameraExecutor;
 	private final AtomicBoolean scanComplete = new AtomicBoolean(false);
@@ -106,6 +112,14 @@ public class QrExchangeFragment extends BaseFragment {
 		statusText = v.findViewById(R.id.statusText);
 		qrHintText = v.findViewById(R.id.qrHintText);
 		continueButton = v.findViewById(R.id.continueButton);
+		cameraPane = v.findViewById(R.id.qrCameraPane);
+		codePane = v.findViewById(R.id.qrCodePane);
+		modeMine = v.findViewById(R.id.qrModeMine);
+		modeScan = v.findViewById(R.id.qrModeScan);
+		modeMine.setOnClickListener(b -> showMode(false));
+		modeScan.setOnClickListener(b -> showMode(true));
+		showMode(savedInstanceState != null
+				&& savedInstanceState.getBoolean(STATE_SCANNING, false));
 
 		cameraExecutor = Executors.newSingleThreadExecutor();
 
@@ -225,6 +239,7 @@ public class QrExchangeFragment extends BaseFragment {
 				viewModel.setRemoteLinkScannedInPerson(true);
 				statusText.setText(R.string.qr_scanned_waiting);
 				statusText.setVisibility(View.VISIBLE);
+				showMode(false);
 				qrHintText.setText(R.string.qr_scanned_hint);
 				continueButton.setVisibility(View.VISIBLE);
 				break;
@@ -239,6 +254,21 @@ public class QrExchangeFragment extends BaseFragment {
 				scanComplete.set(false);
 				break;
 		}
+	}
+
+	private void showMode(boolean scanning) {
+		this.scanning = scanning;
+		if (cameraPane == null || codePane == null) return;
+		cameraPane.setVisibility(scanning ? View.VISIBLE : View.GONE);
+		codePane.setVisibility(scanning ? View.GONE : View.VISIBLE);
+		modeMine.setSelected(!scanning);
+		modeScan.setSelected(scanning);
+	}
+
+	@Override
+	public void onSaveInstanceState(Bundle outState) {
+		super.onSaveInstanceState(outState);
+		outState.putBoolean(STATE_SCANNING, scanning);
 	}
 
 	private void openNearby(@Nullable String scannedCode) {
@@ -268,6 +298,10 @@ public class QrExchangeFragment extends BaseFragment {
 		statusText = null;
 		qrHintText = null;
 		continueButton = null;
+		cameraPane = null;
+		codePane = null;
+		modeMine = null;
+		modeScan = null;
 		super.onDestroyView();
 		System.gc();
 	}

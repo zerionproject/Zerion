@@ -74,7 +74,7 @@ public class LostPasswordWarningTest {
 
 		Dialog dialog = ShadowDialog.getLatestDialog();
 		assertNotNull(dialog);
-		TextView message = dialog.findViewById(android.R.id.message);
+		TextView message = dialog.findViewById(R.id.lostPasswordWarning);
 		assertNotNull(message);
 		assertTrue(message.getText().toString().contains(
 				app.getString(R.string.startup_erase_everything_confirm)));

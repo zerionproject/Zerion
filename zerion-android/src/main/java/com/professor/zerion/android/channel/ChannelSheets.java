@@ -16,12 +16,12 @@ import org.briarproject.nullsafety.ParametersNotNullByDefault;
 
 @MethodsNotNullByDefault
 @ParametersNotNullByDefault
-final class ChannelSheets {
+public final class ChannelSheets {
 
 	private ChannelSheets() {
 	}
 
-	static BottomSheetDialog create(Context ctx, View content,
+	public static BottomSheetDialog create(Context ctx, View content,
 			boolean secret) {
 		BottomSheetDialog dialog = new BottomSheetDialog(ctx);
 		dialog.setContentView(content);

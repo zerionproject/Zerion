@@ -2,7 +2,6 @@ package com.professor.zerion.android.login;
 
 import android.os.Bundle;
 import android.text.Editable;
-import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -30,7 +29,6 @@ import javax.inject.Inject;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -227,48 +225,44 @@ public class PasswordFragment extends BaseFragment implements TextWatcher {
 
 	private void onForgottenPasswordClick() {
 		String required = getString(R.string.delete_confirm_word);
-		TextInputLayout til = new TextInputLayout(requireContext());
-		TextInputEditText confirmInput = new TextInputEditText(til.getContext());
-		confirmInput.setHint(getString(R.string.delete_confirm_hint, required));
-		confirmInput.setInputType(InputType.TYPE_CLASS_TEXT
-				| InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-		til.addView(confirmInput);
-		int pad = Math.round(24 * getResources().getDisplayMetrics().density);
-		til.setPadding(pad, 0, pad, 0);
+		View view = LayoutInflater.from(requireContext()).inflate(
+				R.layout.sheet_lost_password, null);
+		TextInputLayout confirmLayout =
+				view.findViewById(R.id.lostPasswordConfirmLayout);
+		TextInputEditText confirmInput =
+				view.findViewById(R.id.lostPasswordConfirmInput);
+		confirmLayout.setHint(getString(R.string.delete_confirm_hint,
+				required));
+		Button erase = view.findViewById(R.id.lostPasswordErase);
+		Button cancel = view.findViewById(R.id.lostPasswordCancel);
+		com.google.android.material.bottomsheet.BottomSheetDialog sheet =
+				com.professor.zerion.android.channel.ChannelSheets.create(
+						requireContext(), view, true);
+		erase.setEnabled(false);
+		confirmInput.addTextChangedListener(new TextWatcher() {
+			@Override
+			public void beforeTextChanged(CharSequence s, int st, int c, int a) {
+			}
 
-		MaterialAlertDialogBuilder builder = new SecureAlertDialogBuilder(
-				requireContext(), R.style.ZerionDialogTheme);
-		builder.setTitle(R.string.dialog_title_lost_password);
-		builder.setBackgroundInsetStart(25);
-		builder.setBackgroundInsetEnd(25);
-		builder.setMessage(getString(R.string.dialog_message_lost_password)
-				+ "\n\n"
-				+ getString(R.string.startup_erase_everything_confirm));
-		builder.setView(til);
-		builder.setPositiveButton(R.string.cancel, null);
-		builder.setNegativeButton(R.string.delete,
-				(dialog, which) -> viewModel.deleteAccount());
-		AlertDialog dialog = builder.create();
-		dialog.setOnShowListener(d -> {
-			Button delete = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
-			delete.setEnabled(false);
-			confirmInput.addTextChangedListener(new TextWatcher() {
-				@Override
-				public void beforeTextChanged(CharSequence s, int st, int c, int a) {
-				}
+			@Override
+			public void onTextChanged(CharSequence s, int st, int b, int c) {
+			}
 
-				@Override
-				public void onTextChanged(CharSequence s, int st, int b, int c) {
-				}
-
-				@Override
-				public void afterTextChanged(Editable s) {
-					delete.setEnabled(
-							s.toString().trim().equalsIgnoreCase(required));
-				}
-			});
+			@Override
+			public void afterTextChanged(Editable s) {
+				erase.setEnabled(eraseConfirmed(s.toString(), required));
+			}
 		});
-		dialog.show();
+		erase.setOnClickListener(v -> {
+			sheet.dismiss();
+			viewModel.deleteAccount();
+		});
+		cancel.setOnClickListener(v -> sheet.dismiss());
+		sheet.show();
+	}
+
+	static boolean eraseConfirmed(String typed, String required) {
+		return typed.trim().equalsIgnoreCase(required);
 	}
 
 	private void onAccountLocked(LockStatus lockStatus) {

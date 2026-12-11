@@ -1,7 +1,7 @@
 package com.professor.zerion.android.login;
 
 import android.app.Application;
-import android.content.DialogInterface;
+import android.app.Dialog;
 import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
@@ -30,7 +30,6 @@ import java.nio.file.Files;
 
 import javax.annotation.Nullable;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import static org.junit.Assert.assertEquals;
@@ -94,13 +93,13 @@ public class LostPasswordEraseTest {
 		shadowOf(Looper.getMainLooper()).idle();
 	}
 
-	private AlertDialog askForgotten(ActivityController<StartupActivity> c) {
+	private Dialog askForgotten(ActivityController<StartupActivity> c) {
 		idle();
 		View forgot = c.get().findViewById(R.id.btn_forgotten);
 		assertNotNull(forgot);
 		forgot.performClick();
 		idle();
-		AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+		Dialog dialog = ShadowDialog.getLatestDialog();
 		assertNotNull(dialog);
 		assertTrue(dialog.isShowing());
 		return dialog;
@@ -135,14 +134,14 @@ public class LostPasswordEraseTest {
 		ActivityController<StartupActivity> c =
 				Robolectric.buildActivity(StartupActivity.class).create()
 						.start().resume();
-		AlertDialog dialog = askForgotten(c);
-		Button delete = dialog.getButton(DialogInterface.BUTTON_NEGATIVE);
+		Dialog dialog = askForgotten(c);
+		Button delete = dialog.findViewById(R.id.lostPasswordErase);
 		boolean enabledAtFirst = delete.isEnabled();
 		EditText word = findEditText(dialog.getWindow().getDecorView());
 		assertNotNull(word);
 		word.setText("delete me");
 		boolean enabledOnAnotherWord = delete.isEnabled();
-		dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+		dialog.findViewById(R.id.lostPasswordCancel).performClick();
 		idle();
 
 		assertEquals("delete off, off on another word, decoy key kept,"
@@ -162,11 +161,11 @@ public class LostPasswordEraseTest {
 		ActivityController<StartupActivity> c =
 				Robolectric.buildActivity(StartupActivity.class).create()
 						.start().resume();
-		AlertDialog dialog = askForgotten(c);
+		Dialog dialog = askForgotten(c);
 		EditText word = findEditText(dialog.getWindow().getDecorView());
 		assertNotNull(word);
 		word.setText(app.getString(R.string.delete_confirm_word));
-		dialog.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
+		dialog.findViewById(R.id.lostPasswordErase).performClick();
 		boolean welcome = welcomeShown(c.get());
 
 		assertEquals("welcome shown, decoy key erased, hidden key erased,"
