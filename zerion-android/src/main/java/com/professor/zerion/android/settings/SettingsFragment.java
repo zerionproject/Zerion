@@ -324,7 +324,7 @@ public class SettingsFragment extends Fragment {
 				.inflate(R.layout.dialog_my_identity, null);
 		myIdentityDialog =
 				new com.professor.zerion.android.security.SecureAlertDialogBuilder(
-						ctx, R.style.ZerionDialogTheme)
+						ctx)
 						.setView(dlgView)
 						.setTitle(R.string.settings_my_identity_title)
 						.setPositiveButton(android.R.string.ok, null)
@@ -333,10 +333,52 @@ public class SettingsFragment extends Fragment {
 		viewModel.loadMyFingerprint();
 	}
 
-	private void showMyFingerprintInDialog(@Nullable String fp) {
+	private void showMyFingerprintInDialog(@Nullable
+			com.professor.zerion.android.contact.identity.IdentityDisplay.Own
+					fp) {
 		if (myIdentityDialog == null || fp == null) return;
-		TextView tv = myIdentityDialog.findViewById(R.id.my_fingerprint_value);
-		if (tv != null) tv.setText(fp);
+		View loading = myIdentityDialog.findViewById(R.id.identity_loading);
+		if (loading != null) loading.setVisibility(View.GONE);
+		fillFingerprintCard(R.id.identity_hybrid_card,
+				R.id.identity_hybrid_label, R.id.identity_hybrid_value,
+				R.id.identity_hybrid_copy,
+				R.string.identity_fingerprint_hybrid_format, fp.hybrid);
+		fillFingerprintCard(R.id.identity_classical_card,
+				R.id.identity_classical_label, R.id.identity_classical_value,
+				R.id.identity_classical_copy,
+				R.string.identity_fingerprint_classical_format, fp.classical);
+	}
+
+	private void fillFingerprintCard(int cardId, int labelId, int valueId,
+			int copyId, int format, @Nullable String fingerprint) {
+		if (myIdentityDialog == null) return;
+		View card = myIdentityDialog.findViewById(cardId);
+		TextView label = myIdentityDialog.findViewById(labelId);
+		TextView value = myIdentityDialog.findViewById(valueId);
+		View copy = myIdentityDialog.findViewById(copyId);
+		if (card == null || label == null || value == null || copy == null) {
+			return;
+		}
+		if (fingerprint == null || fingerprint.isEmpty()) {
+			card.setVisibility(View.GONE);
+			return;
+		}
+		label.setText(com.professor.zerion.android.contact.identity
+				.IdentityDisplay.label(getString(format)));
+		value.setText(com.professor.zerion.android.contact.identity
+				.IdentityDisplay.wrapped(fingerprint));
+		value.setContentDescription(fingerprint);
+		copy.setOnClickListener(v -> {
+			com.professor.zerion.android.util.Haptics.tap(v);
+			com.professor.zerion.android.util.SecureClipboard.copy(
+					v.getContext(),
+					getString(R.string.identity_my_fingerprint_label),
+					fingerprint);
+			android.widget.Toast.makeText(v.getContext(),
+					R.string.identity_copied,
+					android.widget.Toast.LENGTH_SHORT).show();
+		});
+		card.setVisibility(View.VISIBLE);
 	}
 
 }

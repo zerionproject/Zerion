@@ -253,10 +253,14 @@ class SettingsViewModel extends DbViewModel implements EventListener {
 		return exitOnLockScreen;
 	}
 
-	private final com.professor.zerion.android.viewmodel.MutableLiveEvent<String> myFingerprint =
+	private final com.professor.zerion.android.viewmodel.MutableLiveEvent<
+			com.professor.zerion.android.contact.identity.IdentityDisplay.Own>
+			myFingerprint =
 			new com.professor.zerion.android.viewmodel.MutableLiveEvent<>();
 
-	public com.professor.zerion.android.viewmodel.LiveEvent<String> getMyFingerprint() {
+	public com.professor.zerion.android.viewmodel.LiveEvent<
+			com.professor.zerion.android.contact.identity.IdentityDisplay.Own>
+			getMyFingerprint() {
 		return myFingerprint;
 	}
 
@@ -266,13 +270,9 @@ class SettingsViewModel extends DbViewModel implements EventListener {
 				byte[] localPub = identityManager.getLocalAuthor()
 						.getPublicKey().getEncoded();
 				byte[] localMlDsa = identityManager.getLocalMlDsaSigPublicKey();
-				String fp = com.professor.zerion.android.contact.identity
-						.IdentityDisplay.lines(localPub, localMlDsa,
-								getApplication().getString(R.string
-										.identity_fingerprint_hybrid_format),
-								getApplication().getString(R.string
-										.identity_fingerprint_classical_format));
-				myFingerprint.postEvent(fp);
+				myFingerprint.postEvent(
+						com.professor.zerion.android.contact.identity
+								.IdentityDisplay.own(localPub, localMlDsa));
 			} catch (org.zerionproject.core.api.db.DbException e) {
 				handleException(e);
 			}
