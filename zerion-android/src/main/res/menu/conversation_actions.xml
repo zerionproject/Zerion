@@ -33,6 +33,12 @@
 		app:showAsAction="never" />
 
 	<item
+		android:id="@+id/action_introduction"
+		android:title="@string/introduction_menu_item"
+		android:enabled="false"
+		app:showAsAction="never" />
+
+	<item
 		android:id="@+id/action_disappearing_messages"
 		android:title="@string/menu_item_disappearing_messages"
 		app:showAsAction="never" />

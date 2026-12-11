@@ -44,6 +44,7 @@ import com.professor.zerion.android.attachment.media.VideoThumbnailExtractor;
 import com.professor.zerion.android.conversation.ConversationVisitor.AttachmentCache;
 import com.professor.zerion.android.conversation.ConversationVisitor.TextCache;
 import com.professor.zerion.android.fragment.BaseFragment.BaseFragmentListener;
+import com.professor.zerion.android.introduction.IntroductionActivity;
 import com.professor.zerion.android.selection.MessageInfo;
 import com.professor.zerion.android.selection.RowActions;
 import com.professor.zerion.android.selection.SelectionAction;
@@ -306,6 +307,10 @@ public class ConversationActivity extends ZerionActivity
 			setAvatar(toolbarAvatar, contactItem);
 			contactVerified = mayReceiveMedia(contactItem.getContact());
 			updateVerifyBanner();
+		});
+		viewModel.showIntroductionAction().observe(this, supported -> {
+			introductionSupported = Boolean.TRUE.equals(supported);
+			invalidateOptionsMenu();
 		});
 		viewModel.areKeysOutOfSync().observe(this, outOfSync ->
 				updateKeysBanner());
@@ -1149,6 +1154,7 @@ public class ConversationActivity extends ZerionActivity
 
 	private boolean voiceCallsEnabled = true;
 	private boolean videoCallsEnabled = false;
+	private boolean introductionSupported = false;
 
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
@@ -1200,6 +1206,11 @@ public class ConversationActivity extends ZerionActivity
 		MenuItem videoCallItem = menu.findItem(R.id.action_video_call);
 		if (voiceCallItem != null) voiceCallItem.setVisible(voiceEnabled);
 		if (videoCallItem != null) videoCallItem.setVisible(videoEnabled);
+		MenuItem introductionItem = menu.findItem(R.id.action_introduction);
+		if (introductionItem != null) {
+			introductionItem.setVisible(!mesh);
+			introductionItem.setEnabled(introductionSupported);
+		}
 
 		return super.onCreateOptionsMenu(menu);
 	}
@@ -1235,6 +1246,12 @@ public class ConversationActivity extends ZerionActivity
 			Intent intent = new Intent(this, ChatSettingsActivity.class);
 			intent.putExtra(CONTACT_ID, contactId.getInt());
 			startActivity(intent);
+			return true;
+		} else if (itemId == R.id.action_introduction) {
+			if (contactId == null) return true;
+			Intent intent = new Intent(this, IntroductionActivity.class);
+			intent.putExtra(CONTACT_ID, contactId.getInt());
+			startActivityForResult(intent, REQUEST_INTRODUCTION);
 			return true;
 		} else if (itemId == R.id.action_disappearing_messages) {
 			showDisappearingMessagesDialog();
