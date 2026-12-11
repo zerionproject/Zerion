@@ -9,7 +9,7 @@ import java.util.Map;
 final class RealFont {
 
 	private static final File FILE =
-			new File("src/main/res/font/plex_sans_variable.ttf");
+			new File("src/main/res/font/inter_variable.ttf");
 	private static final float MISSING_GLYPH_EM = 1.25f;
 	private static final float BOLD_WIDENING = 0.064f;
 	private static RealFont instance;

@@ -7,6 +7,7 @@
 		android:id="@+id/action_search"
 		android:icon="@drawable/ic_search"
 		android:title="@string/search"
+		app:iconTint="?attr/zerionColorOnSurface"
 		app:actionViewClass="androidx.appcompat.widget.SearchView"
 		app:showAsAction="collapseActionView|ifRoom" />
 
@@ -14,12 +15,14 @@
 		android:id="@+id/action_voice_call"
 		android:icon="@drawable/ic_phone"
 		android:title="@string/voice_call"
+		app:iconTint="?attr/zerionColorOnSurface"
 		app:showAsAction="ifRoom" />
 
 	<item
 		android:id="@+id/action_video_call"
 		android:icon="@drawable/ic_videocam"
 		android:title="@string/video_call"
+		app:iconTint="?attr/zerionColorOnSurface"
 		app:showAsAction="ifRoom" />
 
 	<item

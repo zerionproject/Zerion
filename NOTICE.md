@@ -43,4 +43,5 @@ The embedded Tor process is run by `org.zerionproject.tor`, which is derived fro
 - PhotoView (Apache 2.0), vendored under `zerion-android/src/main/java/com/github/chrisbanes/photoview/` with its [LICENSE](zerion-android/src/main/java/com/github/chrisbanes/photoview/LICENSE).
 - Guardian Project panic-kit and trusted-intents (Apache 2.0), under `zerion-android/src/main/java/info/guardianproject/` with their [LICENSE.txt](zerion-android/src/main/java/info/guardianproject/LICENSE.txt).
 - I2P router (public domain and other licences per component), shaded in `i2p-embedded/`.
+- Fonts Space Grotesk, Inter and IBM Plex Mono (SIL Open Font License 1.1), under `zerion-android/src/main/res/font/`; the licence texts are in [docs/licenses/fonts.txt](docs/licenses/fonts.txt).
 - PngSuite test images (see `zerion-android/src/androidTestOfficial/assets/PngSuite/PngSuite.LICENSE`).

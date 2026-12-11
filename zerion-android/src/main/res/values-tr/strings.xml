@@ -1663,7 +1663,6 @@
 	<string name="pref_bubble_color_pink">Pembe</string>
 	<string name="pref_bubble_color_cyan">Camgöbeği</string>
 	<string name="pref_accent_title">Vurgu rengi</string>
-	<string name="pref_accent_cyan">Camgöbeği</string>
 	<string name="pref_accent_violet">Menekşe</string>
 	<string name="pref_accent_emerald">Zümrüt</string>
 	<string name="pref_accent_amber">Kehribar</string>

@@ -1514,7 +1514,6 @@
 	<string name="pref_bubble_color_pink">Розов</string>
 	<string name="pref_bubble_color_cyan">Циан</string>
 	<string name="pref_accent_title">Акцентен цвят</string>
-	<string name="pref_accent_cyan">Циан</string>
 	<string name="pref_accent_violet">Виолетов</string>
 	<string name="pref_accent_emerald">Изумруден</string>
 	<string name="pref_accent_amber">Кехлибарен</string>

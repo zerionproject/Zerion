@@ -53,7 +53,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:textSize="24sp"
-                    android:fontFamily="@font/bricolage_grotesque"
+                    android:fontFamily="@font/space_grotesk"
                     android:textFontWeight="500"
                     android:textColor="@color/zerion_text_primary"
                     tools:text="Contact Name" />

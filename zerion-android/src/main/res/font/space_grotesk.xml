@@ -3,21 +3,21 @@
     <font
         android:fontStyle="normal"
         android:fontWeight="400"
-        android:font="@font/bricolage_variable"
+        android:font="@font/space_grotesk_variable"
         android:fontVariationSettings="'wght' 400" />
     <font
         android:fontStyle="normal"
         android:fontWeight="500"
-        android:font="@font/bricolage_variable"
+        android:font="@font/space_grotesk_variable"
         android:fontVariationSettings="'wght' 500" />
     <font
         android:fontStyle="normal"
         android:fontWeight="600"
-        android:font="@font/bricolage_variable"
+        android:font="@font/space_grotesk_variable"
         android:fontVariationSettings="'wght' 600" />
     <font
         android:fontStyle="normal"
         android:fontWeight="700"
-        android:font="@font/bricolage_variable"
+        android:font="@font/space_grotesk_variable"
         android:fontVariationSettings="'wght' 700" />
 </font-family>

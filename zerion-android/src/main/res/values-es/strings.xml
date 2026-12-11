@@ -1308,7 +1308,6 @@
 	<string name="pref_bubble_color_pink">Rosa</string>
 	<string name="pref_bubble_color_cyan">Cian</string>
 	<string name="pref_accent_title">Color de acento</string>
-	<string name="pref_accent_cyan">Cian</string>
 	<string name="pref_accent_violet">Violeta</string>
 	<string name="pref_accent_emerald">Esmeralda</string>
 	<string name="pref_accent_amber">Ámbar</string>

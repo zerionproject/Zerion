@@ -105,7 +105,7 @@ public class AmoledThemeTest {
 	public void aScreenOpenedWithAmoledChosenIsBlack() {
 		assertEquals(0xFF000000, background(
 				value(R.string.pref_theme_amoled_value)));
-		assertEquals(0xFF0F1014, background(
+		assertEquals(0xFF050814, background(
 				value(R.string.pref_theme_dark_value)));
 	}
 

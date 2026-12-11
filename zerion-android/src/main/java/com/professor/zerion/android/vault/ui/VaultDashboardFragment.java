@@ -101,6 +101,10 @@ public class VaultDashboardFragment extends BaseFragment {
 
 	private boolean gateCommitted = false;
 
+	public void standDown() {
+		gateCommitted = true;
+	}
+
 	private void leaveIfGated(
 			@Nullable VaultViewModel.VaultState currentState) {
 		if (gateCommitted || isRemoving() || !isAdded()) return;

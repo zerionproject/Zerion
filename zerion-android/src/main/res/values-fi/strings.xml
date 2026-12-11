@@ -1569,7 +1569,6 @@
 	<string name="pref_bubble_color_pink">Vaaleanpunainen</string>
 	<string name="pref_bubble_color_cyan">Syaani</string>
 	<string name="pref_accent_title">Korostusväri</string>
-	<string name="pref_accent_cyan">Syaani</string>
 	<string name="pref_accent_violet">Violetti</string>
 	<string name="pref_accent_emerald">Smaragdi</string>
 	<string name="pref_accent_amber">Meripihka</string>

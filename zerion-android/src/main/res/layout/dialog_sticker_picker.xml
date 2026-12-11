@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="16dp"
-    android:background="@drawable/bg_zerion_gradient">
+    android:background="@drawable/bg_sheet">
 
     <LinearLayout
         android:layout_width="match_parent"

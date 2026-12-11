@@ -60,7 +60,7 @@
                         android:letterSpacing="0.01"
                         tools:text="Contact Name"
                         android:textAppearance="@style/TextAppearance.Zerion.Title"
-                        android:fontFamily="@font/bricolage_grotesque" />
+                        android:fontFamily="@font/space_grotesk" />
 
                     <TextView
                         android:id="@+id/contactSubtitle"

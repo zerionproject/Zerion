@@ -103,4 +103,9 @@ public class SettingsActivity extends ZerionActivity
 		signOut(true, false);
 	}
 
+	public void requestSignOut() {
+		signOut(false, false);
+		finishAffinity();
+	}
+
 }

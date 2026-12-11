@@ -1273,7 +1273,6 @@
 	<string name="pref_bubble_color_pink">Розовый</string>
 	<string name="pref_bubble_color_cyan">Голубой</string>
 	<string name="pref_accent_title">Акцентный цвет</string>
-	<string name="pref_accent_cyan">Голубой</string>
 	<string name="pref_accent_violet">Фиолетовый</string>
 	<string name="pref_accent_emerald">Изумрудный</string>
 	<string name="pref_accent_amber">Янтарный</string>

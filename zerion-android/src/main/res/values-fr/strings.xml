@@ -1231,7 +1231,6 @@ copies des messages que vous envoyez.
 	<string name="pref_bubble_color_pink">Rose</string>
 	<string name="pref_bubble_color_cyan">Cyan</string>
 	<string name="pref_accent_title">Couleur d\'accentuation</string>
-	<string name="pref_accent_cyan">Cyan</string>
 	<string name="pref_accent_violet">Violet</string>
 	<string name="pref_accent_emerald">Émeraude</string>
 	<string name="pref_accent_amber">Ambre</string>

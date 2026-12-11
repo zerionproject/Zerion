@@ -6,14 +6,19 @@ import android.graphics.Paint;
 import android.util.AttributeSet;
 import android.view.View;
 
+import com.professor.zerion.R;
+import com.professor.zerion.android.util.UiUtils;
+
 import java.util.Random;
+
+import androidx.core.graphics.ColorUtils;
 
 public class ParticleFieldView extends View {
 
-	private static final int COLOR_TURQUOISE = 0xFF00E1FF;
-	private static final int COLOR_CYAN = 0xFF00B8FF;
-	private static final int COLOR_DEEP_BLUE = 0xFF0066FF;
-	private static final int COLOR_BACKGROUND = 0xFF0B0E15;
+	private static final int[] PALETTE_ON_DARK =
+			{0xFFC3CBFF, 0xFF8C9BFF, 0xFF5468FF};
+	private static final int[] PALETTE_ON_LIGHT =
+			{0xFF8C9BFF, 0xFF5468FF, 0xFF3D52FF};
 
 	private static final int PARTICLE_COUNT = 65;
 	private static final float CONNECTION_DISTANCE = 150f;
@@ -40,6 +45,8 @@ public class ParticleFieldView extends View {
 	private int viewWidth, viewHeight;
 	private volatile boolean isRunning = false;
 	private long lastFrameTime = 0;
+	private int background;
+	private int[] palette = PALETTE_ON_DARK;
 
 	public ParticleFieldView(Context context) {
 		super(context);
@@ -56,7 +63,15 @@ public class ParticleFieldView extends View {
 		init();
 	}
 
+	static int[] paletteFor(int background) {
+		return ColorUtils.calculateLuminance(background) > 0.5
+				? PALETTE_ON_LIGHT : PALETTE_ON_DARK;
+	}
+
 	private void init() {
+		background = UiUtils.resolveColorAttribute(getContext(),
+				R.attr.zerionColorBackground);
+		palette = paletteFor(background);
 		particlePaint.setStyle(Paint.Style.FILL);
 		linePaint.setStyle(Paint.Style.STROKE);
 		linePaint.setStrokeWidth(LINE_WIDTH);
@@ -81,8 +96,6 @@ public class ParticleFieldView extends View {
 		alphas = new float[count];
 		colors = new int[count];
 		wobblePhase = new float[count];
-
-		int[] palette = {COLOR_TURQUOISE, COLOR_CYAN, COLOR_DEEP_BLUE};
 
 		for (int i = 0; i < count; i++) {
 			px[i] = random.nextFloat() * viewWidth;
@@ -110,7 +123,7 @@ public class ParticleFieldView extends View {
 
 		dt = Math.min(dt, 50f);
 
-		canvas.drawColor(COLOR_BACKGROUND);
+		canvas.drawColor(background);
 
 		int count = px.length;
 

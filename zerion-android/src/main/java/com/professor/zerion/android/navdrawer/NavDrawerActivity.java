@@ -41,7 +41,6 @@ import com.professor.zerion.android.vault.ui.VaultDashboardFragment;
 import com.professor.zerion.android.vault.ui.VaultOnboardingFragment;
 import com.professor.zerion.android.vault.ui.VaultScreenProtection;
 import com.professor.zerion.android.vault.ui.VaultUnlockFragment;
-import com.professor.zerion.android.util.UiUtils;
 import com.professor.zerion.android.view.AuthorView;
 import com.professor.zerion.android.widget.DonationDialogFragment;
 import com.google.android.material.imageview.ShapeableImageView;
@@ -83,6 +82,8 @@ public class NavDrawerActivity extends ZerionActivity implements
 	static final String STATE_TAB = "currentTab";
 	private static final int COMPACT_BAR_DP = 48;
 	private static final int COMPACT_TAB_TOP_DP = 4;
+	private static final int COMPACT_TAB_BOTTOM_DP = 2;
+	private static final int COMPACT_BAR_INSET_DP = 4;
 
 	private NavDrawerViewModel navDrawerViewModel;
 	private ConnectionStatusViewModel connectionStatus;
@@ -126,11 +127,12 @@ public class NavDrawerActivity extends ZerionActivity implements
 	private ShapeableImageView profileAvatar;
 	private TextView toolbarTitle;
 	private MaterialButton connectionChip;
-	private ImageButton menuButton;
-	private ImageButton vaultShortcutButton;
+	private ImageButton vaultSettingsButton;
+	private ImageButton lockButton;
 	private TabLabel tabContacts;
 	private TabLabel tabGroupChats;
 	private TabLabel tabChannels;
+	private TabLabel tabVault;
 	private BadgeDrawable badgeContacts;
 	private BadgeDrawable badgeGroups;
 	private BadgeDrawable badgeChannels;
@@ -277,11 +279,12 @@ public class NavDrawerActivity extends ZerionActivity implements
 		profileAvatar = findViewById(R.id.profileAvatar);
 		toolbarTitle = findViewById(R.id.toolbarTitle);
 		connectionChip = findViewById(R.id.connectionChip);
-		menuButton = findViewById(R.id.menuButton);
-		vaultShortcutButton = findViewById(R.id.vaultShortcutButton);
+		vaultSettingsButton = findViewById(R.id.vaultSettingsButton);
+		lockButton = findViewById(R.id.lockButton);
 		tabContacts = findViewById(R.id.tabContacts);
 		tabGroupChats = findViewById(R.id.tabGroupChats);
 		tabChannels = findViewById(R.id.tabChannels);
+		tabVault = findViewById(R.id.tabVault);
 		fabCompose = findViewById(R.id.fabCompose);
 
 		bottomNavigation = findViewById(R.id.bottomNavigation);
@@ -291,12 +294,22 @@ public class NavDrawerActivity extends ZerionActivity implements
 							.getNavBarHeightDp(this),
 					com.professor.zerion.android.settings.ChatPreferences
 							.getNavBarTextSizeSp(this),
-					tabContacts, tabGroupChats, tabChannels);
+					tabContacts, tabGroupChats, tabChannels, tabVault);
 		}
 
 		getSupportFragmentManager().addOnBackStackChangedListener(() ->
 				applyBottomNavForFragment(getSupportFragmentManager()
 						.findFragmentById(R.id.fragmentContainer)));
+		getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+				new FragmentManager.FragmentLifecycleCallbacks() {
+					@Override
+					public void onFragmentResumed(FragmentManager fm,
+							androidx.fragment.app.Fragment f) {
+						if (f.getId() == R.id.fragmentContainer) {
+							applyBottomNavForFragment(f);
+						}
+					}
+				}, false);
 	}
 
 	static void sizeBottomNavigation(View bar, int heightDp, float textSizeSp,
@@ -306,11 +319,17 @@ public class NavDrawerActivity extends ZerionActivity implements
 		lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
 		bar.setLayoutParams(lp);
 		bar.setMinimumHeight(Math.round(heightDp * density));
+		boolean compact = heightDp <= COMPACT_BAR_DP;
+		if (compact) {
+			int inset = Math.round(COMPACT_BAR_INSET_DP * density);
+			bar.setPadding(inset, inset, inset, inset);
+		}
 		for (TabLabel tab : tabs) {
-			if (heightDp <= COMPACT_BAR_DP) {
+			if (compact) {
 				tab.setPaddingRelative(tab.getPaddingStart(),
 						Math.round(COMPACT_TAB_TOP_DP * density),
-						tab.getPaddingEnd(), tab.getPaddingBottom());
+						tab.getPaddingEnd(),
+						Math.round(COMPACT_TAB_BOTTOM_DP * density));
 			}
 			tab.setPreferredTextSize(textSizeSp);
 		}
@@ -321,7 +340,17 @@ public class NavDrawerActivity extends ZerionActivity implements
 			return;
 		}
 		boolean vault = f != null && f.getClass().getName().contains(".vault.");
-		bottomNavigation.setVisibility(vault ? View.GONE : View.VISIBLE);
+		boolean vaultHome = f instanceof VaultOnboardingFragment
+				|| f instanceof VaultUnlockFragment
+				|| f instanceof VaultDashboardFragment;
+		bottomNavigation.setVisibility(
+				HomeShellRules.hidesBottomBar(vault, vaultHome)
+						? View.GONE : View.VISIBLE);
+		boolean settings = f instanceof
+				com.professor.zerion.android.vault.ui.VaultSettingsFragment;
+		vaultSettingsButton.setVisibility(HomeShellRules.showsVaultSettings(
+				vault, vaultManager.isUnlocked(), settings) ? VISIBLE : GONE);
+		fitConnectionChip();
 	}
 
 	private void setupClickListeners() {
@@ -334,13 +363,13 @@ public class NavDrawerActivity extends ZerionActivity implements
 			startActivity(new android.content.Intent(this,
 					NetworkStatusActivity.class));
 		});
-		menuButton.setOnClickListener(v -> {
+		vaultSettingsButton.setOnClickListener(v -> {
 			com.professor.zerion.android.util.Haptics.tap(v);
-			showOverflowMenu();
+			openVaultSettings();
 		});
-		vaultShortcutButton.setOnClickListener(v -> {
+		lockButton.setOnClickListener(v -> {
 			com.professor.zerion.android.util.Haptics.tap(v);
-			switchTab(currentTab == TAB_VAULT ? TAB_CONTACTS : TAB_VAULT);
+			lockApp();
 		});
 
 		tabContacts.setOnClickListener(v -> {
@@ -354,6 +383,10 @@ public class NavDrawerActivity extends ZerionActivity implements
 		tabChannels.setOnClickListener(v -> {
 			com.professor.zerion.android.util.Haptics.tap(v);
 			onTabClicked(TAB_CHANNELS);
+		});
+		tabVault.setOnClickListener(v -> {
+			com.professor.zerion.android.util.Haptics.tap(v);
+			onTabClicked(TAB_VAULT);
 		});
 
 		fabCompose.setOnClickListener(v -> {
@@ -373,10 +406,15 @@ public class NavDrawerActivity extends ZerionActivity implements
 	private void switchTab(int tab, boolean forceSwitch) {
 		if (currentTab == tab && !forceSwitch) return;
 
+		FragmentManager fm = getSupportFragmentManager();
 		if (currentTab == TAB_VAULT && tab != TAB_VAULT) {
+			androidx.fragment.app.Fragment shown =
+					fm.findFragmentById(R.id.fragmentContainer);
+			if (shown instanceof VaultDashboardFragment) {
+				((VaultDashboardFragment) shown).standDown();
+			}
 			vaultManager.requestLock();
 		}
-		FragmentManager fm = getSupportFragmentManager();
 		if (fm.getBackStackEntryCount() > 0) {
 			fm.popBackStackImmediate(null,
 					FragmentManager.POP_BACK_STACK_INCLUSIVE);
@@ -457,69 +495,19 @@ public class NavDrawerActivity extends ZerionActivity implements
 
 	private void updateTabUI() {
 		fabCompose.setContentDescription(getString(composeLabel(currentTab)));
-		int selected = UiUtils.resolveColorAttribute(this,
-				R.attr.zerionColorOnSurface);
-		int unselected = UiUtils.resolveColorAttribute(this,
-				R.attr.zerionColorOnSurfaceMuted);
-		tabContacts.setTextColor(currentTab == TAB_CONTACTS ? selected : unselected);
-		tabContacts.setTypeface(null, currentTab == TAB_CONTACTS ?
-				Typeface.BOLD : Typeface.NORMAL);
-		tabContacts.setSelected(currentTab == TAB_CONTACTS);
+		markTab(tabContacts, currentTab == TAB_CONTACTS);
+		markTab(tabGroupChats, currentTab == TAB_GROUPS);
+		markTab(tabChannels, currentTab == TAB_CHANNELS);
+		markTab(tabVault, currentTab == TAB_VAULT);
+	}
 
-		tabGroupChats.setTextColor(currentTab == TAB_GROUPS ? selected : unselected);
-		tabGroupChats.setTypeface(null, currentTab == TAB_GROUPS ?
-				Typeface.BOLD : Typeface.NORMAL);
-		tabGroupChats.setSelected(currentTab == TAB_GROUPS);
-
-		tabChannels.setTextColor(currentTab == TAB_CHANNELS ? selected : unselected);
-		tabChannels.setTypeface(null, currentTab == TAB_CHANNELS ?
-				Typeface.BOLD : Typeface.NORMAL);
-		tabChannels.setSelected(currentTab == TAB_CHANNELS);
-
-		boolean inVault = currentTab == TAB_VAULT;
-		vaultShortcutButton.setImageResource(
-				inVault ? R.drawable.ic_chat : R.drawable.ic_vault);
-		vaultShortcutButton.setContentDescription(getString(
-				inVault ? R.string.chats_button : R.string.vault_button));
+	private static void markTab(TabLabel tab, boolean selected) {
+		tab.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
+		tab.setSelected(selected);
 	}
 
 	private void openSettings() {
 		startActivity(new Intent(this, SettingsActivity.class));
-	}
-
-	private void showOverflowMenu() {
-		PopupMenu popup = new PopupMenu(this, menuButton);
-		popup.getMenuInflater().inflate(R.menu.nav_drawer_menu, popup.getMenu());
-
-		android.view.MenuItem vaultSettings = popup.getMenu().findItem(R.id.action_vault_settings);
-		if (vaultSettings != null) {
-			vaultSettings.setVisible(currentTab == TAB_VAULT && vaultManager.isUnlocked());
-		}
-
-		if (lockManager.isLockable().getValue() != null &&
-				lockManager.isLockable().getValue()) {
-			popup.getMenu().findItem(R.id.action_lock).setVisible(true);
-		}
-
-		popup.setOnMenuItemClickListener(item -> {
-			int id = item.getItemId();
-			if (id == R.id.action_vault_settings) {
-				openVaultSettings();
-				return true;
-			} else if (id == R.id.action_lock) {
-				lockApp();
-				return true;
-			} else if (id == R.id.action_clean_file) {
-				startActivity(new Intent(this, com.professor.zerion.android
-						.attachment.CleanFileActivity.class));
-				return true;
-			} else if (id == R.id.action_sign_out) {
-				signOut();
-				return true;
-			}
-			return false;
-		});
-		popup.show();
 	}
 
 	private void openVaultSettings() {
@@ -569,11 +557,6 @@ public class NavDrawerActivity extends ZerionActivity implements
 		ActivityCompat.finishAfterTransition(this);
 	}
 
-	private void signOut() {
-		signOut(false, false);
-		finish();
-	}
-
 	private void setupConnectionChip() {
 		View bar = findViewById(R.id.appBar);
 		bar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
@@ -591,12 +574,13 @@ public class NavDrawerActivity extends ZerionActivity implements
 		boolean compact = false;
 		if (bar.getWidth() > 0) {
 			int others = bar.getPaddingLeft() + bar.getPaddingRight()
-					+ outerWidth(profileIcon) + outerWidth(vaultShortcutButton)
-					+ outerWidth(menuButton) + margins(toolbarTitle)
+					+ outerWidth(profileIcon)
+					+ (vaultSettingsButton.getVisibility() == VISIBLE
+					? outerWidth(vaultSettingsButton) : 0)
+					+ (lockButton.getVisibility() == VISIBLE
+					? outerWidth(lockButton) : 0)
 					+ margins(connectionChip);
-			CharSequence title = toolbarTitle.getText();
-			float needed = toolbarTitle.getPaint().measureText(title, 0,
-					title.length());
+			float needed = 0f;
 			compact = ConnectionChip.folds(state, ConnectionChip.showsText(
 					bar.getWidth(), others,
 					ConnectionChip.widthWithText(connectionChip, state),
@@ -835,6 +819,7 @@ public class NavDrawerActivity extends ZerionActivity implements
 	}
 
 	private void setLockMenuItemVisible(boolean visible) {
+		lockButton.setVisibility(visible ? VISIBLE : GONE);
 	}
 
 }

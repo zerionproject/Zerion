@@ -1663,7 +1663,6 @@
 	<string name="pref_bubble_color_pink">Рожевий</string>
 	<string name="pref_bubble_color_cyan">Блакитний</string>
 	<string name="pref_accent_title">Колір акценту</string>
-	<string name="pref_accent_cyan">Блакитний</string>
 	<string name="pref_accent_violet">Фіалковий</string>
 	<string name="pref_accent_emerald">Смарагдовий</string>
 	<string name="pref_accent_amber">Бурштиновий</string>

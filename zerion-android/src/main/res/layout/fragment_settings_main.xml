@@ -33,6 +33,7 @@
 					app:shapeAppearanceOverlay="@style/ShapeAppearance.Zerion.Circle"
 					android:layout_width="56dp"
 					android:layout_height="56dp"
+					android:background="@drawable/circle_cyan"
 					android:src="@drawable/ic_person" />
 
 				<LinearLayout
@@ -364,6 +365,30 @@
 
 			</LinearLayout>
 
+			<LinearLayout
+				android:id="@+id/clean_file_card"
+				style="@style/Zerion.Settings.Row.Clickable">
+
+				<ImageView
+					style="@style/Zerion.Settings.Row.Icon"
+					android:src="@drawable/ic_file"
+					android:importantForAccessibility="no" />
+
+				<TextView
+					style="@style/Zerion.Settings.Row.Title"
+					android:layout_width="0dp"
+					android:layout_weight="1"
+					android:text="@string/clean_file_title" />
+
+				<ImageView
+					android:layout_width="20dp"
+					android:layout_height="20dp"
+					android:src="@drawable/ic_chevron_right"
+					app:tint="@color/zerion_text_secondary"
+					android:importantForAccessibility="no" />
+
+			</LinearLayout>
+
 		</LinearLayout>
 
 		<TextView
@@ -597,6 +622,29 @@
 					android:src="@drawable/ic_chevron_right"
 					app:tint="@color/zerion_text_secondary"
 					android:importantForAccessibility="no" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+		<LinearLayout
+			style="@style/Zerion.Settings.Group"
+			android:layout_marginTop="16dp">
+
+			<LinearLayout
+				android:id="@+id/sign_out_card"
+				style="@style/Zerion.Settings.Row.Clickable">
+
+				<ImageView
+					style="@style/Zerion.Settings.Row.Icon"
+					android:src="@drawable/ic_signout"
+					android:importantForAccessibility="no" />
+
+				<TextView
+					style="@style/Zerion.Settings.Row.Title"
+					android:layout_width="0dp"
+					android:layout_weight="1"
+					android:text="@string/sign_out_button" />
 
 			</LinearLayout>
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+	<item>
+		<shape>
+			<gradient
+				android:angle="270"
+				android:startColor="#00050814"
+				android:endColor="#FF0A1124" />
+		</shape>
+	</item>
+	<item android:drawable="@drawable/bg_backdrop_stars" />
+	<item
+		android:width="260dp"
+		android:height="220dp"
+		android:drawable="@drawable/bg_backdrop_planet"
+		android:gravity="top|end" />
+</layer-list>

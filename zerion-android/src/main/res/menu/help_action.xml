@@ -7,6 +7,7 @@
 		android:id="@+id/action_help"
 		android:icon="@drawable/ic_info_white"
 		android:title="@string/more_info"
+		app:iconTint="?attr/zerionColorOnSurface"
 		app:showAsAction="always"/>
 
 </menu>

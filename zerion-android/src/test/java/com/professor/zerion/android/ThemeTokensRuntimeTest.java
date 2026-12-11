@@ -47,14 +47,14 @@ public class ThemeTokensRuntimeTest {
 	@Config(qualifiers = "night")
 	public void theDarkThemeMatchesTheApprovedPalette() {
 		Context ctx = themed();
-		assertEquals(0xFF0F1014, color(ctx, R.attr.zerionColorBackground));
-		assertEquals(0xFF1C1D22, color(ctx, R.attr.zerionColorSurface));
-		assertEquals(0xFF2D2E36, color(ctx, R.attr.zerionColorDivider));
-		assertEquals(0xFF26B7F0, color(ctx, R.attr.zerionColorAccent));
-		assertEquals(0xFF007EA8, color(ctx, R.attr.zerionColorBubbleOut));
-		assertEquals(0xFF2C2D32, color(ctx, R.attr.zerionColorBubbleIn));
+		assertEquals(0xFF050814, color(ctx, R.attr.zerionColorBackground));
+		assertEquals(0xFF0C1226, color(ctx, R.attr.zerionColorSurface));
+		assertEquals(0xFF1A2340, color(ctx, R.attr.zerionColorDivider));
+		assertEquals(0xFF3D52FF, color(ctx, R.attr.zerionColorAccent));
+		assertEquals(0xFF3A4EF5, color(ctx, R.attr.zerionColorBubbleOut));
+		assertEquals(0xFF111935, color(ctx, R.attr.zerionColorBubbleIn));
 		assertEquals(0xFFFFFFFF, color(ctx, R.attr.zerionColorOnBubbleIn));
-		assertEquals(0xFF9CA3AF, color(ctx,
+		assertEquals(0xFF9AA3C0, color(ctx,
 				R.attr.zerionColorOnSurfaceMuted));
 		assertEquals(0xFFEF4444, color(ctx, R.attr.zerionColorDanger));
 		assertEquals(0xFFF87171, color(ctx, R.attr.zerionColorDangerText));
@@ -90,9 +90,9 @@ public class ThemeTokensRuntimeTest {
 
 	@Test
 	@Config(qualifiers = "night")
-	public void theDarkInsetDarkensAndTheOutlineIsHidden() {
+	public void theDarkInsetLightensAndTheOutlineIsAHairline() {
 		Context ctx = themed();
-		assertEquals(0x59000000, color(ctx, R.attr.zerionColorBubbleInInset));
-		assertEquals(0, color(ctx, R.attr.zerionColorOutline) >>> 24);
+		assertEquals(0x1AFFFFFF, color(ctx, R.attr.zerionColorBubbleInInset));
+		assertEquals(0xFF222E52, color(ctx, R.attr.zerionColorOutline));
 	}
 }

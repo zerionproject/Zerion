@@ -249,7 +249,7 @@ public class ChatThemeScopeTest {
 			}
 			if ((appearance.endsWith(".Title")
 					|| appearance.endsWith(".Headline"))
-					&& !"@font/bricolage_grotesque".equals(
+					&& !"@font/space_grotesk".equals(
 					attrs.get("android:fontFamily"))) {
 				problems.add(where + " uses a display appearance without"
 						+ " the display font");

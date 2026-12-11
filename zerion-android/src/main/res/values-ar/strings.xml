@@ -1295,7 +1295,6 @@
 	<string name="pref_bubble_color_pink">وردي</string>
 	<string name="pref_bubble_color_cyan">سماوي</string>
 	<string name="pref_accent_title">لون التمييز</string>
-	<string name="pref_accent_cyan">سماوي</string>
 	<string name="pref_accent_violet">بنفسجي</string>
 	<string name="pref_accent_emerald">زمردي</string>
 	<string name="pref_accent_amber">كهرماني</string>

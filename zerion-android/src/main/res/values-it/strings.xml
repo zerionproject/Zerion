@@ -1228,7 +1228,6 @@
 	<string name="pref_bubble_color_pink">Rosa</string>
 	<string name="pref_bubble_color_cyan">Ciano</string>
 	<string name="pref_accent_title">Colore accento</string>
-	<string name="pref_accent_cyan">Ciano</string>
 	<string name="pref_accent_violet">Violetto</string>
 	<string name="pref_accent_emerald">Smeraldo</string>
 	<string name="pref_accent_amber">Ambra</string>

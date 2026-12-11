@@ -20,7 +20,7 @@ public class ChatHeaderThemeTest {
 		String header = read(
 				"src/main/res/drawable/bg_toolbar_transparent.xml");
 		assertTrue(header, header.contains(
-				"android:color=\"?attr/zerionColorBackground\""));
+				"android:color=\"@android:color/transparent\""));
 		for (String layout : new String[] {
 				"src/main/res/layout/activity_conversation.xml",
 				"src/main/res/layout/activity_grouptr_conversation.xml"}) {

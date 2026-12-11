@@ -77,7 +77,7 @@
 	</style>
 
 	<style name="ZerionToolbar" parent="Widget.Material3.Toolbar">
-		<item name="android:background">?attr/zerionColorBackground</item>
+		<item name="android:background">@android:color/transparent</item>
 		<item name="titleTextColor">?attr/zerionColorOnSurfaceMuted</item>
 		<item name="subtitleTextColor">?attr/zerionColorOnSurfaceMuted</item>
 		<item name="titleTextAppearance">@style/TextAppearance.Zerion.ToolbarTitle</item>
@@ -86,9 +86,9 @@
 	</style>
 
 	<style name="TextAppearance.Zerion.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
-		<item name="android:fontFamily">@font/bricolage_grotesque</item>
-		<item name="fontFamily">@font/bricolage_grotesque</item>
-		<item name="android:textFontWeight">500</item>
+		<item name="android:fontFamily">@font/space_grotesk</item>
+		<item name="fontFamily">@font/space_grotesk</item>
+		<item name="android:textFontWeight">600</item>
 	</style>
 
 	<style name="ZerionToolbarTheme">
@@ -132,7 +132,7 @@
 		<item name="android:textSize">@dimen/text_size_medium</item>
 		<item name="android:padding">@dimen/margin_large</item>
 		<item name="android:minHeight">@dimen/button_size</item>
-		<item name="cornerRadius">6dp</item>
+		<item name="cornerRadius">28dp</item>
 	</style>
 
 	<style name="ZerionButtonFlat" parent="Widget.Material3.Button.TextButton">
@@ -166,9 +166,10 @@
 		<item name="android:layout_height">wrap_content</item>
 		<item name="android:textSize">@dimen/text_size_medium</item>
 		<item name="android:padding">@dimen/margin_large</item>
-		<item name="android:backgroundTint">@color/window_background</item>
+		<item name="android:backgroundTint">?attr/zerionColorSurfaceVariant</item>
 		<item name="android:minHeight">@dimen/button_size</item>
-		<item name="cornerRadius">6dp</item>
+		<item name="cornerRadius">28dp</item>
+		<item name="strokeColor">?attr/zerionColorOutline</item>
 	</style>
 
 	<style name="ZerionButtonOutline.Negative" parent="ZerionButtonOutline">
@@ -222,22 +223,22 @@
 
 	<style name="TextAppearance.Zerion.Headline" parent="">
 		<item name="android:textSize">20sp</item>
-		<item name="android:fontFamily">@font/bricolage_grotesque</item>
-		<item name="fontFamily">@font/bricolage_grotesque</item>
-		<item name="android:textFontWeight">500</item>
+		<item name="android:fontFamily">@font/space_grotesk</item>
+		<item name="fontFamily">@font/space_grotesk</item>
+		<item name="android:textFontWeight">700</item>
 	</style>
 
 	<style name="TextAppearance.Zerion.Title" parent="">
 		<item name="android:textSize">17sp</item>
-		<item name="android:fontFamily">@font/bricolage_grotesque</item>
-		<item name="fontFamily">@font/bricolage_grotesque</item>
-		<item name="android:textFontWeight">500</item>
+		<item name="android:fontFamily">@font/space_grotesk</item>
+		<item name="fontFamily">@font/space_grotesk</item>
+		<item name="android:textFontWeight">600</item>
 	</style>
 
 	<style name="TextAppearance.Zerion.Body" parent="">
 		<item name="android:textSize">16sp</item>
-		<item name="android:fontFamily">@font/plex_sans</item>
-		<item name="fontFamily">@font/plex_sans</item>
+		<item name="android:fontFamily">@font/inter</item>
+		<item name="fontFamily">@font/inter</item>
 	</style>
 
 	<style name="TextAppearance.Zerion.Body.Strong" parent="TextAppearance.Zerion.Body">
@@ -246,27 +247,27 @@
 
 	<style name="TextAppearance.Zerion.BodySmall" parent="">
 		<item name="android:textSize">14sp</item>
-		<item name="android:fontFamily">@font/plex_sans</item>
-		<item name="fontFamily">@font/plex_sans</item>
+		<item name="android:fontFamily">@font/inter</item>
+		<item name="fontFamily">@font/inter</item>
 	</style>
 
 	<style name="TextAppearance.Zerion.Label" parent="">
 		<item name="android:textSize">13sp</item>
-		<item name="android:fontFamily">@font/plex_sans</item>
-		<item name="fontFamily">@font/plex_sans</item>
+		<item name="android:fontFamily">@font/inter</item>
+		<item name="fontFamily">@font/inter</item>
 		<item name="android:textStyle">bold</item>
 	</style>
 
 	<style name="TextAppearance.Zerion.Caption" parent="">
 		<item name="android:textSize">13sp</item>
-		<item name="android:fontFamily">@font/plex_sans</item>
-		<item name="fontFamily">@font/plex_sans</item>
+		<item name="android:fontFamily">@font/inter</item>
+		<item name="fontFamily">@font/inter</item>
 	</style>
 
 	<style name="TextAppearance.Zerion.Meta" parent="">
 		<item name="android:textSize">12sp</item>
-		<item name="android:fontFamily">@font/plex_sans</item>
-		<item name="fontFamily">@font/plex_sans</item>
+		<item name="android:fontFamily">@font/inter</item>
+		<item name="fontFamily">@font/inter</item>
 	</style>
 
 	<style name="TextAppearance.Zerion.Meta.Strong" parent="TextAppearance.Zerion.Meta">
@@ -275,8 +276,8 @@
 
 	<style name="TextAppearance.Zerion.Avatar" parent="">
 		<item name="android:textSize">18sp</item>
-		<item name="android:fontFamily">@font/plex_sans</item>
-		<item name="fontFamily">@font/plex_sans</item>
+		<item name="android:fontFamily">@font/inter</item>
+		<item name="fontFamily">@font/inter</item>
 		<item name="android:textStyle">bold</item>
 	</style>
 

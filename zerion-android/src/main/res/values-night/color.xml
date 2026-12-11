@@ -29,7 +29,7 @@
 	<color name="zerion_message_received_pressed">#18223F</color>
 
 	<color name="zerion_bubble_in">#111935</color>
-	<color name="zerion_outline">#1F2A4A</color>
+	<color name="zerion_outline">#222E52</color>
 	<color name="zerion_bubble_in_inset">#1AFFFFFF</color>
 	<color name="zerion_message_selected_received">#24DBEAFE</color>
 	<color name="zerion_channel_card_selected">#24DBEAFE</color>

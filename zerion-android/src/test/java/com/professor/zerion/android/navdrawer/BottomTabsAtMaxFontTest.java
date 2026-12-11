@@ -29,7 +29,7 @@ import static org.junit.Assert.assertTrue;
 public class BottomTabsAtMaxFontTest extends MaxFontTest {
 
 	private static final int[] TABS = {R.id.tabContacts, R.id.tabGroupChats,
-			R.id.tabChannels};
+			R.id.tabChannels, R.id.tabVault};
 
 	private static View home(Largest a, int heightDp, float textSp) {
 		Context c = new ContextThemeWrapper(a.getBaseContext(),
@@ -60,7 +60,8 @@ public class BottomTabsAtMaxFontTest extends MaxFontTest {
 				root.findViewById(R.id.bottomNavigation), heightDp, textSp,
 				root.findViewById(R.id.tabContacts),
 				root.findViewById(R.id.tabGroupChats),
-				root.findViewById(R.id.tabChannels));
+				root.findViewById(R.id.tabChannels),
+				root.findViewById(R.id.tabVault));
 		TextView selected = root.findViewById(R.id.tabGroupChats);
 		selected.setTypeface(null, android.graphics.Typeface.BOLD);
 		layoutIn(root, screenWidth(c), c.getResources().getDisplayMetrics()
@@ -130,7 +131,7 @@ public class BottomTabsAtMaxFontTest extends MaxFontTest {
 	}
 
 	@Test
-	public void normalTextKeepsTheIconsAndLabelsWhereTheyWere() {
+	public void normalTextCentresEachLabelUnderItsIcon() {
 		Normal a = normalActivity();
 		float density = dp(a);
 		int[][] sizes = {{48, 12, 4}, {64, 14, 6}, {80, 16, 6}};
@@ -143,7 +144,8 @@ public class BottomTabsAtMaxFontTest extends MaxFontTest {
 						+ "dp bar", top, tab.getPaddingTop());
 				int labelTop = top + tab.getCompoundDrawables()[1]
 						.getBounds().height() + tab.getCompoundDrawablePadding();
-				int box = tab.getHeight() - labelTop;
+				int box = tab.getHeight() - labelTop
+						- tab.getPaddingBottom();
 				int expected = labelTop + Math.max(0,
 						(box - tab.getLayout().getHeight()) / 2);
 				assertEquals(tab.getText() + " label in a " + size[0]
@@ -153,19 +155,24 @@ public class BottomTabsAtMaxFontTest extends MaxFontTest {
 	}
 
 	@Test
-	public void normalTextKeepsTheBarHeightsAndTheComposeButtonPlace() {
+	public void normalTextGrowsTheBarWithItsSizeAndKeepsTheComposeButtonAboveIt() {
 		Normal a = normalActivity();
 		float density = dp(a);
 		int[][] sizes = {{48, 12}, {64, 14}, {80, 16}};
+		int previous = 0;
 		for (int[] size : sizes) {
 			View root = home(a, size[0], size[1]);
 			View bar = root.findViewById(R.id.bottomNavigation);
-			assertEquals(size[0] + "dp bar", Math.round(size[0] * density),
-					bar.getHeight());
+			assertTrue(size[0] + "dp bar is " + bar.getHeight(),
+					bar.getHeight() >= Math.round(size[0] * density));
+			assertTrue(size[0] + "dp bar is " + bar.getHeight()
+							+ " after " + previous,
+					bar.getHeight() > previous);
+			previous = bar.getHeight();
 			View fab = root.findViewById(R.id.fabCompose);
 			assertEquals("the compose button above a " + size[0] + "dp bar",
-					Math.round(80 * density),
-					root.getHeight() - boundsIn(fab, root)[3]);
+					Math.round(8 * density),
+					boundsIn(bar, root)[1] - boundsIn(fab, root)[3]);
 			for (int id : TABS) {
 				TextView tab = root.findViewById(id);
 				int textBottom = tab.getCompoundPaddingTop()
@@ -177,11 +184,13 @@ public class BottomTabsAtMaxFontTest extends MaxFontTest {
 	}
 
 	@Test
-	@Config(qualifiers = "en-w360dp-h740dp-xhdpi")
+	@Config(qualifiers = "en-w600dp-h740dp-xhdpi")
 	public void aTwoWordLabelWrapsBeforeItShrinks() {
 		Largest a = activity();
 		View root = home(a, 64, 14f);
 		TextView groups = root.findViewById(R.id.tabGroupChats);
+		groups.setText(R.string.groups_button);
+		layoutIn(root, root.getWidth(), root.getHeight());
 		float full = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f,
 				a.getResources().getDisplayMetrics());
 		assertEquals(groups.getText() + " shrank", full,

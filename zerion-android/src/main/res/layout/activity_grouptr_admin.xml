@@ -65,7 +65,7 @@
 					android:gravity="center"
 					android:maxLines="2"
 					android:textColor="?attr/zerionColorOnSurface"
-					android:fontFamily="@font/bricolage_grotesque"
+					android:fontFamily="@font/space_grotesk"
 					android:textFontWeight="500"
 					tools:text="Family"
 					android:textAppearance="@style/TextAppearance.Zerion.Headline" />

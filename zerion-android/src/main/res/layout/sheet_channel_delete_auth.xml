@@ -37,7 +37,7 @@
 		android:layout_marginTop="14dp"
 		android:accessibilityHeading="true"
 		android:text="@string/channels_delete_auth_title"
-		android:fontFamily="@font/bricolage_grotesque"
+		android:fontFamily="@font/space_grotesk"
 		android:textAppearance="@style/TextAppearance.Zerion.Headline"
 		android:textColor="?attr/zerionColorOnSurface" />
 

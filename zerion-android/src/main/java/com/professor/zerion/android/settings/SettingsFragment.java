@@ -169,6 +169,20 @@ public class SettingsFragment extends Fragment {
 		}
 		notificationsCard.setOnClickListener(v -> showNotificationsSettings());
 		aboutCard.setOnClickListener(v -> showAboutSettings());
+		View cleanFileCard = view.findViewById(R.id.clean_file_card);
+		if (cleanFileCard != null) {
+			cleanFileCard.setOnClickListener(v -> startActivity(new Intent(
+					requireContext(), com.professor.zerion.android.attachment
+					.CleanFileActivity.class)));
+		}
+		View signOutCard = view.findViewById(R.id.sign_out_card);
+		if (signOutCard != null) {
+			signOutCard.setOnClickListener(v -> {
+				if (getActivity() instanceof SettingsActivity) {
+					((SettingsActivity) getActivity()).requestSignOut();
+				}
+			});
+		}
 		setUpUpdateRows(view);
 		if (supportCard != null) {
 			supportCard.setOnClickListener(v -> showDonationDialog());

@@ -1440,7 +1440,6 @@
 	<string name="pref_bubble_color_pink">Pink</string>
 	<string name="pref_bubble_color_cyan">Cyan</string>
 	<string name="pref_accent_title">Accent Color</string>
-	<string name="pref_accent_cyan">Cyan</string>
 	<string name="pref_accent_violet">Violet</string>
 	<string name="pref_accent_emerald">Emerald</string>
 	<string name="pref_accent_amber">Amber</string>

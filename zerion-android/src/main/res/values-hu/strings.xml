@@ -1630,7 +1630,6 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 	<string name="pref_bubble_color_pink">Rózsaszín</string>
 	<string name="pref_bubble_color_cyan">Cián</string>
 	<string name="pref_accent_title">Kiemelőszín</string>
-	<string name="pref_accent_cyan">Cián</string>
 	<string name="pref_accent_violet">Ibolya</string>
 	<string name="pref_accent_emerald">Smaragd</string>
 	<string name="pref_accent_amber">Borostyán</string>

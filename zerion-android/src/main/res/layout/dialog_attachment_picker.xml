@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="24dp"
-    android:background="@drawable/bg_zerion_gradient">
+    android:background="@drawable/bg_sheet">
 
     <TextView
         android:layout_width="match_parent"
@@ -14,7 +14,7 @@
         android:textColor="?attr/zerionColorOnSurface"
         android:paddingBottom="16dp"
         android:textAppearance="@style/TextAppearance.Zerion.Headline"
-        android:fontFamily="@font/bricolage_grotesque" />
+        android:fontFamily="@font/space_grotesk" />
 
     <LinearLayout
         android:id="@+id/attachment_camera"

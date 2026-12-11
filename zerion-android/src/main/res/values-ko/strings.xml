@@ -1211,7 +1211,6 @@
 	<string name="pref_bubble_color_pink">분홍</string>
 	<string name="pref_bubble_color_cyan">청록</string>
 	<string name="pref_accent_title">강조 색상</string>
-	<string name="pref_accent_cyan">청록</string>
 	<string name="pref_accent_violet">바이올렛</string>
 	<string name="pref_accent_emerald">에메랄드</string>
 	<string name="pref_accent_amber">앰버</string>

@@ -1552,7 +1552,6 @@
 	<string name="pref_bubble_color_pink">Růžová</string>
 	<string name="pref_bubble_color_cyan">Azurová</string>
 	<string name="pref_accent_title">Barva zvýraznění</string>
-	<string name="pref_accent_cyan">Azurová</string>
 	<string name="pref_accent_violet">Fialová</string>
 	<string name="pref_accent_emerald">Smaragdová</string>
 	<string name="pref_accent_amber">Jantarová</string>

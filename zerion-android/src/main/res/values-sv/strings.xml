@@ -1624,7 +1624,6 @@
 	<string name="pref_bubble_color_pink">Rosa</string>
 	<string name="pref_bubble_color_cyan">Cyan</string>
 	<string name="pref_accent_title">Accentfärg</string>
-	<string name="pref_accent_cyan">Cyan</string>
 	<string name="pref_accent_violet">Violett</string>
 	<string name="pref_accent_emerald">Smaragd</string>
 	<string name="pref_accent_amber">Bärnsten</string>

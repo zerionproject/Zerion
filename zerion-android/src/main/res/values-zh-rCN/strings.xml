@@ -1251,7 +1251,6 @@
 	<string name="pref_bubble_color_pink">粉色</string>
 	<string name="pref_bubble_color_cyan">青色</string>
 	<string name="pref_accent_title">强调色</string>
-	<string name="pref_accent_cyan">青色</string>
 	<string name="pref_accent_violet">紫罗兰色</string>
 	<string name="pref_accent_emerald">翠绿色</string>
 	<string name="pref_accent_amber">琥珀色</string>

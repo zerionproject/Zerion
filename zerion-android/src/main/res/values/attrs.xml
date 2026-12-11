@@ -5,6 +5,7 @@
 	<attr name="selectableItemBackground" format="reference" />
 
 	<attr name="zerionColorBackground" format="color" />
+	<attr name="zerionBackdrop" format="reference" />
 	<attr name="zerionColorSurface" format="color" />
 	<attr name="zerionColorSurfaceVariant" format="color" />
 	<attr name="zerionColorOnSurface" format="color" />

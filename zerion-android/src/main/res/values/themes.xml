@@ -34,6 +34,7 @@
 		<item name="colorSurfaceInverse">@color/zerion_inverse_surface</item>
 		<item name="colorOnSurfaceInverse">@color/zerion_inverse_on_surface</item>
 		<item name="zerionColorBackground">@color/zerion_dark_bg</item>
+		<item name="zerionBackdrop">@drawable/bg_backdrop</item>
 		<item name="zerionColorSurface">@color/zerion_card_bg</item>
 		<item name="zerionColorSurfaceVariant">@color/zerion_surface_elevated</item>
 		<item name="zerionColorOnSurface">@color/zerion_text_primary</item>
@@ -69,13 +70,13 @@
 		<item name="android:statusBarColor">@android:color/transparent</item>
 		<item name="android:navigationBarColor">@android:color/transparent</item>
 
-		<item name="android:windowBackground">@color/zerion_dark_bg</item>
+		<item name="android:windowBackground">@drawable/bg_window</item>
 		<item name="android:textColor">@color/zerion_text_primary</item>
 		<item name="android:textColorPrimary">@color/zerion_text_primary</item>
 		<item name="android:textColorSecondary">@color/zerion_text_secondary</item>
 		<item name="android:textColorLink">@color/zerion_accent_text</item>
-		<item name="android:fontFamily">@font/plex_sans</item>
-		<item name="fontFamily">@font/plex_sans</item>
+		<item name="android:fontFamily">@font/inter</item>
+		<item name="fontFamily">@font/inter</item>
 		<item name="android:windowAnimationStyle">@style/ActivityAnimation</item>
 		<item name="windowActionModeOverlay">true</item>
 		<item name="actionModeStyle">@style/Zerion.SelectionBar</item>
@@ -84,6 +85,7 @@
 		<item name="actionOverflowButtonStyle">@style/Zerion.ActionButton.Overflow</item>
 		<item name="alertDialogTheme">@style/ZerionDialogTheme.Neutral</item>
 		<item name="materialAlertDialogTheme">@style/ThemeOverlay.Zerion.MaterialAlertDialog</item>
+		<item name="bottomSheetDialogTheme">@style/ThemeOverlay.Zerion.BottomSheetDialog</item>
 		<item name="preferenceTheme">@style/PreferenceThemeOverlay.v14</item>
 
 		<item name="colorControlNormal">@color/zerion_accent_icon</item>
@@ -136,9 +138,9 @@
 		<item name="android:textColor">@color/zerion_text_primary</item>
 		<item name="android:textColorPrimary">@color/zerion_text_primary</item>
 		<item name="android:textColorLink">@color/zerion_accent_text</item>
-		<item name="android:fontFamily">@font/plex_sans</item>
-		<item name="fontFamily">@font/plex_sans</item>
-		<item name="android:windowBackground">@color/zerion_card_bg</item>
+		<item name="android:fontFamily">@font/inter</item>
+		<item name="fontFamily">@font/inter</item>
+		<item name="android:windowBackground">@drawable/bg_dialog_window</item>
 		<item name="android:windowAnimationStyle">@style/DialogAnimation</item>
 		<item name="android:filterTouchesWhenObscured">true</item>
 		<item name="alertDialogStyle">@style/AlertDialog.Zerion</item>
@@ -160,6 +162,15 @@
 		<item name="buttonBarNegativeButtonStyle">@style/Widget.Zerion.Button.TextButton.Dialog</item>
 		<item name="buttonBarNeutralButtonStyle">@style/Widget.Zerion.Button.TextButton.Dialog.Flush</item>
 		<item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.Zerion.Title.Text</item>
+	</style>
+
+	<style name="ThemeOverlay.Zerion.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+		<item name="bottomSheetStyle">@style/Widget.Zerion.BottomSheet</item>
+	</style>
+
+	<style name="Widget.Zerion.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+		<item name="backgroundTint">@android:color/transparent</item>
+		<item name="android:elevation">0dp</item>
 	</style>
 
 	<style name="MaterialAlertDialog.Zerion.Title.Text" parent="MaterialAlertDialog.Material3.Title.Text">
@@ -187,6 +198,7 @@
 
 	<style name="ZerionFullScreenDialogTheme" parent="ZerionDialogTheme">
 		<item name="android:windowIsFloating">false</item>
+		<item name="android:windowBackground">@color/zerion_card_bg</item>
 		<item name="android:windowAnimationStyle">@style/FullScreenDialogAnimation</item>
 	</style>
 
@@ -268,6 +280,7 @@
 		<item name="colorTertiaryContainer">@color/zerion_amoled_card</item>
 		<item name="android:windowBackground">@color/zerion_amoled_bg</item>
 		<item name="zerionColorBackground">@color/zerion_amoled_bg</item>
+		<item name="zerionBackdrop">@drawable/bg_backdrop_none</item>
 		<item name="zerionColorSurface">@color/zerion_amoled_card</item>
 		<item name="zerionColorSurfaceVariant">@color/zerion_amoled_surface_variant</item>
 		<item name="android:statusBarColor">@android:color/transparent</item>
@@ -345,9 +358,9 @@
 	</style>
 
 	<style name="TextAppearance.Zerion.Display" parent="TextAppearance.Material3.HeadlineMedium">
-		<item name="android:fontFamily">@font/bricolage_grotesque</item>
-		<item name="fontFamily">@font/bricolage_grotesque</item>
-		<item name="android:textFontWeight">500</item>
+		<item name="android:fontFamily">@font/space_grotesk</item>
+		<item name="fontFamily">@font/space_grotesk</item>
+		<item name="android:textFontWeight">700</item>
 	</style>
 
 	<style name="TextAppearance.Zerion.Mono" parent="TextAppearance.Material3.BodyMedium">

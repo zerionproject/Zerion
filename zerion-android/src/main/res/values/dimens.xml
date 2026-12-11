@@ -36,7 +36,7 @@
 	<dimen name="unread_bubble_padding_horizontal">6dp</dimen>
 	<dimen name="unread_bubble_size">19dp</dimen>
 
-	<dimen name="message_bubble_radius_big">18dp</dimen>
+	<dimen name="message_bubble_radius_big">22dp</dimen>
 	<dimen name="message_bubble_radius_small">6dp</dimen>
 	<dimen name="message_bubble_radius_top_inner">@dimen/message_bubble_radius_small</dimen>
 	<dimen name="message_bubble_radius_top_outer">@dimen/message_bubble_radius_big</dimen>

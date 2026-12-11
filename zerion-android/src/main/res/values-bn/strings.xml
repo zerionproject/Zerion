@@ -1522,7 +1522,6 @@
 	<string name="pref_bubble_color_pink">গোলাপি</string>
 	<string name="pref_bubble_color_cyan">সায়ান</string>
 	<string name="pref_accent_title">অ্যাকসেন্ট রং</string>
-	<string name="pref_accent_cyan">সায়ান</string>
 	<string name="pref_accent_violet">বেগুনি</string>
 	<string name="pref_accent_emerald">পান্না সবুজ</string>
 	<string name="pref_accent_amber">অ্যাম্বার</string>

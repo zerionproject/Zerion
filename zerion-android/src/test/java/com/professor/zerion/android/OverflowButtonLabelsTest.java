@@ -51,7 +51,8 @@ public class OverflowButtonLabelsTest {
 			"@drawable/ic_more_vert", "@drawable/ic_more_vert_accent"));
 	private static final Set<String> OPEN_SETTINGS = new HashSet<>(
 			Arrays.asList("fragment_vault_wallet.xml#@+id/wallet_settings",
-					"fragment_xmr_detail.xml#@+id/xmr_settings"));
+					"fragment_xmr_detail.xml#@+id/xmr_settings",
+					"activity_nav_drawer.xml#@+id/vaultSettingsButton"));
 
 	private static Element parse(File f) throws Exception {
 		return DocumentBuilderFactory.newInstance().newDocumentBuilder()
@@ -110,7 +111,7 @@ public class OverflowButtonLabelsTest {
 				}
 			}
 		}
-		assertTrue("checked " + checked, checked >= 2);
+		assertTrue("checked " + checked, checked >= 1);
 		assertEquals(String.join("\n", problems), 0, problems.size());
 	}
 
@@ -188,20 +189,19 @@ public class OverflowButtonLabelsTest {
 			}
 		}
 		assertEquals(String.join("\n", problems), 0, problems.size());
-		assertEquals("the wallet gears that do open settings are still found",
+		assertEquals("the gears that do open settings are still found",
 				OPEN_SETTINGS.size(), checked);
 	}
 
 	@Test
-	public void theHomeOverflowButtonIsReadAsMoreActions() {
+	public void theHomeGearIsReadAsVaultSettingsAndHiddenOutsideTheVault() {
 		NavDrawerActivity home = Robolectric.buildActivity(
 				NavDrawerActivity.class).setup().get();
 		shadowOf(Looper.getMainLooper()).idle();
-		View dots = home.findViewById(R.id.menuButton);
-		assertEquals(home.getString(R.string.selection_more_description),
-				String.valueOf(dots.getContentDescription()));
-		assertEquals("More actions",
-				String.valueOf(dots.getContentDescription()));
+		View gear = home.findViewById(R.id.vaultSettingsButton);
+		assertEquals(home.getString(R.string.vault_settings_title),
+				String.valueOf(gear.getContentDescription()));
+		assertEquals(View.GONE, gear.getVisibility());
 		View profile = home.findViewById(R.id.profileIcon);
 		assertFalse(String.valueOf(profile.getContentDescription())
 				.equals(home.getString(R.string.settings_button)));

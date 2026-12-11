@@ -1645,7 +1645,6 @@
 	<string name="pref_bubble_color_pink">Roz</string>
 	<string name="pref_bubble_color_cyan">Cyan</string>
 	<string name="pref_accent_title">Culoare de accent</string>
-	<string name="pref_accent_cyan">Cyan</string>
 	<string name="pref_accent_violet">Violet</string>
 	<string name="pref_accent_emerald">Smarald</string>
 	<string name="pref_accent_amber">Chihlimbar</string>
