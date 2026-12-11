@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 public interface AndroidNotificationManager {
     String ONGOING_CHANNEL_ID = "ONGOING_CHANNEL_ID";
+    String EXIT_ON_LOCK_SCREEN_CHANNEL_ID = "EXIT_ON_LOCK_SCREEN_CHANNEL_ID";
     String ONGOING_CHANNEL_OLD_ID = "ONGOING_CHANNEL";
     int ONGOING_NOTIFICATION_ID = 1;
     String ACTION_DISMISS_REMINDER = "com.professor.zerion.android.DISMISS_REMINDER";

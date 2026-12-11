@@ -92,8 +92,10 @@ import static android.os.Build.VERSION.SDK_INT;
 import static androidx.core.app.NotificationCompat.CATEGORY_MESSAGE;
 import static androidx.core.app.NotificationCompat.CATEGORY_SERVICE;
 import static androidx.core.app.NotificationCompat.CATEGORY_SOCIAL;
+import static androidx.core.app.NotificationCompat.PRIORITY_DEFAULT;
 import static androidx.core.app.NotificationCompat.PRIORITY_LOW;
 import static androidx.core.app.NotificationCompat.VISIBILITY_PRIVATE;
+import static androidx.core.app.NotificationCompat.VISIBILITY_PUBLIC;
 import static androidx.core.app.NotificationCompat.VISIBILITY_SECRET;
 import static androidx.core.content.ContextCompat.getColor;
 import static org.zerionproject.core.util.AndroidUtils.getImmutableFlags;
@@ -101,6 +103,7 @@ import static com.professor.zerion.android.conversation.ConversationActivity.CON
 import static com.professor.zerion.android.navdrawer.NavDrawerActivity.CONTACT_ADDED_URI;
 import static com.professor.zerion.android.navdrawer.NavDrawerActivity.CONTACT_URI;
 import static com.professor.zerion.android.navdrawer.NavDrawerActivity.GROUP_URI;
+import static com.professor.zerion.android.settings.SecurityFragment.PREF_EXIT_ON_LOCK_SCREEN;
 import static com.professor.zerion.android.settings.SettingsFragment.SETTINGS_NAMESPACE;
 
 @ThreadSafe
@@ -226,6 +229,8 @@ class AndroidNotificationManagerImpl implements AndroidNotificationManager,
 		} catch (DbException e) {
 			throw new ServiceException(e);
 		}
+		if (exitOnLockScreen()) refreshOngoingVisibility();
+		else removeLockScreenChannel();
 		if (SDK_INT >= 26) {
 			Callable<Void> task = () -> {
 				cancelLeftoverRings();
@@ -354,8 +359,11 @@ class AndroidNotificationManagerImpl implements AndroidNotificationManager,
 	public void eventOccurred(Event e) {
 		if (e instanceof SettingsUpdatedEvent) {
 			SettingsUpdatedEvent s = (SettingsUpdatedEvent) e;
-			if (s.getNamespace().equals(SETTINGS_NAMESPACE))
+			if (s.getNamespace().equals(SETTINGS_NAMESPACE)) {
+				boolean before = exitOnLockScreen();
 				settings = s.getSettings();
+				if (before != exitOnLockScreen()) refreshOngoingVisibility();
+			}
 		} else if (e instanceof ConversationMessageReceivedEvent) {
 			ConversationMessageReceivedEvent<?> p =
 					(ConversationMessageReceivedEvent<?>) e;
@@ -456,8 +464,9 @@ class AndroidNotificationManagerImpl implements AndroidNotificationManager,
 				R.string.ongoing_notification_text;
 		int icon = com.professor.zerion.android.settings.NotificationDisguise
 				.smallIcon(appContext, R.drawable.ic_stat_zerion);
-		NotificationCompat.Builder b =
-				new NotificationCompat.Builder(appContext, ONGOING_CHANNEL_ID);
+		boolean onLockScreen = exitOnLockScreen();
+		NotificationCompat.Builder b = new NotificationCompat.Builder(
+				appContext, ongoingChannel(onLockScreen));
 		b.setSmallIcon(icon);
 		b.setColor(getColor(appContext, R.color.zerion_primary));
 		b.setContentTitle(com.professor.zerion.android.settings
@@ -482,9 +491,42 @@ class AndroidNotificationManagerImpl implements AndroidNotificationManager,
 				exitPending);
 
 		b.setCategory(CATEGORY_SERVICE);
-		b.setVisibility(VISIBILITY_SECRET);
-		b.setPriority(PRIORITY_LOW);
+		b.setVisibility(onLockScreen ? VISIBILITY_PUBLIC : VISIBILITY_SECRET);
+		b.setPriority(onLockScreen ? PRIORITY_DEFAULT : PRIORITY_LOW);
+		if (onLockScreen) b.setOnlyAlertOnce(true);
 		return b.build();
+	}
+
+	private boolean exitOnLockScreen() {
+		return settings.getBoolean(PREF_EXIT_ON_LOCK_SCREEN, false);
+	}
+
+	private String ongoingChannel(boolean onLockScreen) {
+		if (!onLockScreen || SDK_INT < 26) return ONGOING_CHANNEL_ID;
+		NotificationChannel channel = new NotificationChannel(
+				EXIT_ON_LOCK_SCREEN_CHANNEL_ID, appContext.getString(
+				R.string.pref_exit_on_lock_screen_title), IMPORTANCE_DEFAULT);
+		channel.setLockscreenVisibility(VISIBILITY_PUBLIC);
+		channel.setShowBadge(false);
+		channel.enableVibration(false);
+		channel.setSound(null, null);
+		channel.enableLights(false);
+		notificationManager.createNotificationChannel(channel);
+		return EXIT_ON_LOCK_SCREEN_CHANNEL_ID;
+	}
+
+	private void refreshOngoingVisibility() {
+		androidExecutor.runOnUiThread(
+				() -> updateForegroundNotification(appLocked));
+	}
+
+	private void removeLockScreenChannel() {
+		if (SDK_INT < 26) return;
+		try {
+			notificationManager.deleteNotificationChannel(
+					EXIT_ON_LOCK_SCREEN_CHANNEL_ID);
+		} catch (SecurityException ignored) {
+		}
 	}
 
 	private volatile boolean appLocked = false;

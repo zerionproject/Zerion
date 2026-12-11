@@ -42,6 +42,8 @@ public class SecurityFragment extends Fragment {
 	public static final String PREF_SCREEN_LOCK_TIMEOUT = "pref_key_lock_timeout";
 	public static final String PREF_SCREEN_LOCK_SIGN_OUT =
 			"pref_key_lock_sign_out";
+	public static final String PREF_EXIT_ON_LOCK_SCREEN =
+			"pref_key_exit_on_lock_screen";
 	public static final String PREF_SCREENSHOT_PROTECTION = "pref_screenshot_protection";
 	public static final String PREF_TYPING_INDICATORS = "pref_typing_indicators";
 	public static final String PREF_VOICE_CALLS_ENABLED = "voice_calls_enabled";
@@ -177,6 +179,20 @@ public class SecurityFragment extends Fragment {
 		lockTimeoutCard.setOnClickListener(v -> showTimeoutDialog());
 		lockTimeoutActionCard.setOnClickListener(v ->
 				showTimeoutActionDialog());
+		SwitchMaterial exitOnLockScreen = view.findViewById(
+				R.id.exit_on_lock_screen_switch);
+		viewModel.getExitOnLockScreen().observe(getViewLifecycleOwner(),
+				shown -> {
+					exitOnLockScreen.setOnCheckedChangeListener(null);
+					exitOnLockScreen.setChecked(Boolean.TRUE.equals(shown));
+					exitOnLockScreen.setOnCheckedChangeListener(
+							(button, checked) -> {
+								if (button.isPressed()) {
+									viewModel.settingsStore.putBoolean(
+											PREF_EXIT_ON_LOCK_SCREEN, checked);
+								}
+							});
+				});
 
 		defaultTimerCard.setOnClickListener(v -> showDefaultTimerDialog());
 		updateDefaultTimerDisplay();

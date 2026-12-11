@@ -1641,6 +1641,8 @@
 	<string name="pref_lock_timeout_action_title">When the time is up</string>
 	<string name="pref_lock_timeout_action_lock">Lock Zerion</string>
 	<string name="pref_lock_timeout_action_sign_out">Sign out</string>
+	<string name="pref_exit_on_lock_screen_title">Exit on the lock screen</string>
+	<string name="pref_exit_on_lock_screen_summary">Shows the Zerion notification with Exit on the lock screen, so you can close your account without unlocking the phone. Anyone who sees the lock screen can see that Zerion is running.</string>
 	<string name="pref_lock_timeout_action_sign_out_summary">Sign out. This closes your account and clears its keys from memory. No messages arrive until you sign in again.</string>
 
 	<string name="change_password">Change password</string>
