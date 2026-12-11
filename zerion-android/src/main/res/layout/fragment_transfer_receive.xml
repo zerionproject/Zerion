@@ -8,23 +8,46 @@
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:orientation="vertical"
-		android:gravity="center"
-		android:padding="24dp"
-		android:minHeight="320dp">
+		android:paddingStart="16dp"
+		android:paddingEnd="16dp"
+		android:paddingTop="16dp"
+		android:paddingBottom="24dp">
 
-		<ProgressBar
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
-			android:layout_marginBottom="24dp" />
-
-		<TextView
-			android:id="@+id/transfer_status"
+		<LinearLayout
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
+			android:background="@drawable/bg_settings_group"
 			android:gravity="center"
-			android:textSize="15sp"
-			android:textColor="@color/zerion_text_secondary"
-			android:text="@string/transfer_status_working" />
+			android:minHeight="280dp"
+			android:orientation="vertical"
+			android:padding="24dp">
+
+			<com.google.android.material.progressindicator.CircularProgressIndicator
+				style="@style/Zerion.Progress.Circular"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginBottom="24dp" />
+
+			<TextView
+				android:id="@+id/transfer_status"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:accessibilityLiveRegion="polite"
+				android:gravity="center"
+				android:text="@string/transfer_status_working"
+				android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+				android:textColor="?attr/zerionColorOnSurface" />
+
+		</LinearLayout>
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="14dp"
+			android:gravity="center"
+			android:text="@string/transfer_send_vault_note"
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+			android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
 	</LinearLayout>
 

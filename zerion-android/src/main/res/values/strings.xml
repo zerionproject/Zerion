@@ -1561,6 +1561,10 @@
 	<string name="transfer_status_done">Done</string>
 	<string name="transfer_status_working">Working</string>
 	<string name="transfer_send_show_qr">Scan this code with the new phone</string>
+	<string name="transfer_send_step_1">On the new phone, open Zerion and choose \"Receive from another phone\".</string>
+	<string name="transfer_send_step_2">Scan this code with the new phone. It then shows a 6-digit code.</string>
+	<string name="transfer_send_step_3">Type that code here. The account is sent only to the phone that shows it.</string>
+	<string name="transfer_send_vault_note">Vault files and wallets are not part of a transfer.</string>
 	<string name="backup_password_empty">Enter a passphrase</string>
 	<string name="backup_passphrase_too_weak">The passphrase must be at least 12 characters with at least 8 different characters, mix letters with digits, capitals or symbols, and fill most of the strength bar. The file contains your database key, so anyone with the file can try passphrases offline.</string>
 	<string name="backup_passwords_mismatch">Passwords do not match</string>

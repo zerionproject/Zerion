@@ -104,6 +104,7 @@ public final class AccountPasswordGate {
 				.density);
 		android.widget.FrameLayout box = new android.widget.FrameLayout(context);
 		box.setPadding(pad, 0, pad, 0);
+		com.professor.zerion.android.util.DialogFields.style(password);
 		box.addView(password);
 		androidx.appcompat.app.AlertDialog dialog = new SecureAlertDialogBuilder(context)
 				.setTitle(titleRes)

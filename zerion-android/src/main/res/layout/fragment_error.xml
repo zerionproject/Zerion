@@ -13,8 +13,10 @@
 
 		<androidx.appcompat.widget.AppCompatImageView
 			android:id="@+id/errorIcon"
-			android:layout_width="@dimen/hero_square"
-			android:layout_height="@dimen/hero_square"
+			android:layout_width="96dp"
+			android:layout_height="96dp"
+			android:background="@drawable/bg_sheet_icon_circle"
+			android:padding="22dp"
 			app:layout_constraintBottom_toTopOf="@+id/errorTitle"
 			app:layout_constraintEnd_toEndOf="parent"
 			app:layout_constraintStart_toStartOf="parent"
@@ -22,7 +24,7 @@
 			app:layout_constraintVertical_bias="0.25"
 			app:layout_constraintVertical_chainStyle="packed"
 			app:srcCompat="@drawable/alerts_and_states_error"
-			app:tint="@color/zerion_error_red"
+			app:tint="?attr/zerionColorDangerText"
 			tools:ignore="ContentDescription" />
 
 		<TextView
@@ -31,8 +33,11 @@
 			android:layout_height="wrap_content"
 			android:layout_marginTop="@dimen/margin_xlarge"
 			android:gravity="center"
+			android:accessibilityHeading="true"
+			android:fontFamily="@font/space_grotesk"
 			android:text="@string/sorry"
-			android:textAppearance="@style/TextAppearance.MaterialComponents.Headline5"
+			android:textAppearance="@style/TextAppearance.Zerion.Headline"
+			android:textColor="?attr/zerionColorOnSurface"
 			app:layout_constraintBottom_toTopOf="@+id/errorMessage"
 			app:layout_constraintEnd_toEndOf="parent"
 			app:layout_constraintStart_toStartOf="parent"
@@ -43,7 +48,10 @@
 			android:layout_width="0dp"
 			android:layout_height="wrap_content"
 			android:layout_marginTop="@dimen/margin_xlarge"
-			android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
+			android:background="@drawable/bg_settings_group"
+			android:padding="16dp"
+			android:textAppearance="@style/TextAppearance.Zerion.Body"
+			android:textColor="?attr/zerionColorOnSurface"
 			app:layout_constraintBottom_toBottomOf="parent"
 			app:layout_constraintEnd_toEndOf="parent"
 			app:layout_constraintStart_toStartOf="parent"

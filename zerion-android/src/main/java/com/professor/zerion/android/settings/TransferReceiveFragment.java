@@ -280,6 +280,7 @@ public class TransferReceiveFragment extends Fragment implements Callback {
 		field.setPrivateImeOptions("nm");
 		field.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
 		field.setHint(hintRes);
+		com.professor.zerion.android.util.DialogFields.style(field);
 		return field;
 	}
 

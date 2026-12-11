@@ -9,26 +9,132 @@
 		android:layout_height="wrap_content"
 		android:orientation="vertical"
 		android:gravity="center_horizontal"
-		android:padding="24dp">
-
-		<TextView
-			android:id="@+id/transfer_status"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:gravity="center"
-			android:textSize="15sp"
-			android:textColor="@color/zerion_text_secondary"
-			android:layout_marginBottom="24dp"
-			android:text="@string/transfer_status_working" />
+		android:paddingStart="16dp"
+		android:paddingEnd="16dp"
+		android:paddingTop="16dp"
+		android:paddingBottom="24dp">
 
 		<ImageView
 			android:id="@+id/transfer_qr"
 			android:layout_width="260dp"
 			android:layout_height="260dp"
-			android:background="#FFFFFFFF"
-			android:padding="8dp"
+			android:background="@drawable/bg_qr_card"
+			android:padding="14dp"
 			android:scaleType="fitCenter"
 			android:importantForAccessibility="no" />
+
+		<TextView
+			android:id="@+id/transfer_status"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="16dp"
+			android:accessibilityLiveRegion="polite"
+			android:gravity="center"
+			android:text="@string/transfer_status_working"
+			android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+			android:textColor="?attr/zerionColorOnSurface" />
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="20dp"
+			android:background="@drawable/bg_settings_group"
+			android:orientation="vertical"
+			android:padding="16dp">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal">
+
+				<TextView
+					android:layout_width="26dp"
+					android:layout_height="26dp"
+					android:layout_marginEnd="14dp"
+					android:background="@drawable/bg_lock_core"
+					android:gravity="center"
+					android:importantForAccessibility="no"
+					android:text="1"
+					android:textColor="?attr/zerionColorOnAccent"
+					android:textSize="13sp"
+					android:textStyle="bold" />
+
+				<TextView
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:text="@string/transfer_send_step_1"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorOnSurface" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="14dp"
+				android:orientation="horizontal">
+
+				<TextView
+					android:layout_width="26dp"
+					android:layout_height="26dp"
+					android:layout_marginEnd="14dp"
+					android:background="@drawable/bg_lock_core"
+					android:gravity="center"
+					android:importantForAccessibility="no"
+					android:text="2"
+					android:textColor="?attr/zerionColorOnAccent"
+					android:textSize="13sp"
+					android:textStyle="bold" />
+
+				<TextView
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:text="@string/transfer_send_step_2"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorOnSurface" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="14dp"
+				android:orientation="horizontal">
+
+				<TextView
+					android:layout_width="26dp"
+					android:layout_height="26dp"
+					android:layout_marginEnd="14dp"
+					android:background="@drawable/bg_lock_core"
+					android:gravity="center"
+					android:importantForAccessibility="no"
+					android:text="3"
+					android:textColor="?attr/zerionColorOnAccent"
+					android:textSize="13sp"
+					android:textStyle="bold" />
+
+				<TextView
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:text="@string/transfer_send_step_3"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorOnSurface" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="14dp"
+			android:gravity="center"
+			android:text="@string/transfer_send_vault_note"
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+			android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
 	</LinearLayout>
 

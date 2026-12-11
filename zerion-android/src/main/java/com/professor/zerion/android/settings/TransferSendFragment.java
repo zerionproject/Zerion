@@ -167,6 +167,7 @@ public class TransferSendFragment extends Fragment implements Callback {
 		input.setFilters(new android.text.InputFilter[] {
 				new android.text.InputFilter.LengthFilter(
 						AccountTransferManager.CODE_DIGITS)});
+		com.professor.zerion.android.util.DialogFields.style(input);
 		int pad = (int) (20 * getResources().getDisplayMetrics().density);
 		android.widget.FrameLayout box =
 				new android.widget.FrameLayout(requireContext());
