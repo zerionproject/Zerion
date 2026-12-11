@@ -19,7 +19,8 @@
 			android:id="@+id/voiceButton"
 			android:layout_width="48dp"
 			android:layout_height="48dp"
-			android:background="?attr/selectableItemBackground"
+			android:background="@drawable/bg_composer_send"
+			android:foreground="?attr/selectableItemBackgroundBorderless"
 			android:clickable="true"
 			android:contentDescription="@string/record_voice_message"
 			android:enabled="true"
@@ -28,13 +29,14 @@
 			android:scaleType="center"
 			android:visibility="visible"
 			app:srcCompat="@drawable/ic_mic_24dp"
-			app:tint="?attr/zerionColorAccentIcon" />
+			app:tint="?attr/zerionColorOnAccent" />
 
 		<androidx.appcompat.widget.AppCompatImageButton
 			android:id="@+id/sendButton"
 			android:layout_width="48dp"
 			android:layout_height="48dp"
-			android:background="?attr/selectableItemBackground"
+			android:background="@drawable/bg_composer_send"
+			android:foreground="?attr/selectableItemBackgroundBorderless"
 			android:clickable="true"
 			android:contentDescription="@string/send"
 			android:enabled="false"
@@ -43,7 +45,7 @@
 			android:scaleType="center"
 			android:visibility="invisible"
 			app:srcCompat="@drawable/social_send_now_white"
-			app:tint="?attr/zerionColorAccentIcon" />
+			app:tint="?attr/zerionColorOnAccent" />
 
 		<ImageView
 			android:id="@+id/bombBadge"

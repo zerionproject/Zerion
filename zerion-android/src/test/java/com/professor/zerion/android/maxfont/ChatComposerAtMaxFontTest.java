@@ -22,7 +22,7 @@ public class ChatComposerAtMaxFontTest extends MaxFontTest {
 	private static final float MIN_ICON_DP = 48;
 	private static final float MAX_ICON_STEP_DP = 56;
 	private static final int[] ICONS = {R.id.secretNoteButton,
-			R.id.attachmentButton, R.id.voiceButton};
+			R.id.voiceButton};
 
 	private static void assertRoomyComposer(Activity a) {
 		assertRoomyComposer(a, MIN_INPUT_DP);
@@ -36,6 +36,25 @@ public class ChatComposerAtMaxFontTest extends MaxFontTest {
 		float width = input.getWidth() / dp;
 		assertTrue("the input is only " + width + "dp wide",
 				width >= minInputDp);
+		View attachment = bar.findViewById(R.id.attachmentButton);
+		assertTrue(attachment + " is smaller than " + MIN_ICON_DP + "dp",
+				attachment.getWidth() >= Math.round(MIN_ICON_DP * dp)
+						&& attachment.getHeight() >= Math.round(MIN_ICON_DP * dp));
+		float attachmentLeft = leftIn(attachment, bar);
+		float inputLeft = leftIn(input, bar);
+		assertTrue(attachment + " leaves the screen", attachmentLeft >= 0
+				&& attachmentLeft + attachment.getWidth() <= bar.getWidth());
+		assertTrue("the attachment button overlaps the input",
+				attachmentLeft + attachment.getWidth() <= inputLeft
+						|| attachmentLeft >= inputLeft + input.getWidth());
+		float inputCentre = inputLeft + input.getWidth() / 2f;
+		float attachmentSide = attachmentLeft + attachment.getWidth() / 2f
+				- inputCentre;
+		View note = bar.findViewById(R.id.secretNoteButton);
+		float noteSide = leftIn(note, bar) + note.getWidth() / 2f
+				- inputCentre;
+		assertTrue("the attachment button is on the same side as the others",
+				attachmentSide * noteSide < 0);
 		float previous = Float.NaN;
 		float previousRight = Float.NaN;
 		float previousLeft = Float.NaN;

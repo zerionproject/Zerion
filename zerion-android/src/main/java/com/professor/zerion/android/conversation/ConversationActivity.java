@@ -72,6 +72,7 @@ import org.zerionproject.app.api.conversation.ConversationMessageHeader;
 import org.zerionproject.app.api.conversation.ConversationRequest;
 import org.zerionproject.app.api.conversation.ConversationResponse;
 import org.zerionproject.app.api.client.SessionId;
+import org.zerionproject.app.api.identity.AuthorInfo;
 import org.zerionproject.app.api.introduction.IntroductionManager;
 import org.zerionproject.app.api.messaging.MessagingManager;
 import org.zerionproject.app.api.messaging.PinnedMessage;
@@ -307,6 +308,8 @@ public class ConversationActivity extends ZerionActivity
 			setAvatar(toolbarAvatar, contactItem);
 			contactVerified = mayReceiveMedia(contactItem.getContact());
 			updateVerifyBanner();
+			showVerifiedPill(contactItem.getAuthorInfo().getStatus()
+					== AuthorInfo.Status.VERIFIED);
 		});
 		viewModel.showIntroductionAction().observe(this, supported -> {
 			introductionSupported = Boolean.TRUE.equals(supported);
@@ -704,6 +707,13 @@ public class ConversationActivity extends ZerionActivity
 	}
 
 	@UiThread
+	private void showVerifiedPill(boolean verified) {
+		View pill = findViewById(R.id.verifiedPill);
+		if (pill == null) return;
+		pill.setVisibility(verified ? View.VISIBLE : View.GONE);
+		pill.setOnClickListener(v -> openContactInfo());
+	}
+
 	private void updateVerifyBanner() {
 		TextView banner = findViewById(R.id.verifyMediaBanner);
 		if (banner == null) return;
@@ -1722,6 +1732,8 @@ public class ConversationActivity extends ZerionActivity
 			toolbarStatus.setContentDescription(getString(R.string.online));
 			if (toolbarSubtitle != null) {
 				toolbarSubtitle.setText(onlineSubtitleForTransport());
+				toolbarSubtitle.setTextColor(UiUtils.resolveColorAttribute(
+						this, R.attr.zerionColorSuccess));
 			}
 		} else {
 			toolbarStatus.setBackgroundResource(R.drawable.bg_presence_offline);
@@ -1729,6 +1741,8 @@ public class ConversationActivity extends ZerionActivity
 			if (toolbarSubtitle != null) {
 				toolbarSubtitle.setText(
 						R.string.conversation_subtitle_encrypted);
+				toolbarSubtitle.setTextColor(UiUtils.resolveColorAttribute(
+						this, R.attr.zerionColorOnSurfaceMuted));
 			}
 		}
 	}

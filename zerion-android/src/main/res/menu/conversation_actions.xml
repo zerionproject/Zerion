@@ -9,21 +9,21 @@
 		android:title="@string/search"
 		app:iconTint="?attr/zerionColorOnSurface"
 		app:actionViewClass="androidx.appcompat.widget.SearchView"
-		app:showAsAction="collapseActionView|ifRoom" />
+		app:showAsAction="collapseActionView|never" />
 
 	<item
 		android:id="@+id/action_voice_call"
 		android:icon="@drawable/ic_phone"
 		android:title="@string/voice_call"
 		app:iconTint="?attr/zerionColorOnSurface"
-		app:showAsAction="ifRoom" />
+		app:showAsAction="always" />
 
 	<item
 		android:id="@+id/action_video_call"
 		android:icon="@drawable/ic_videocam"
 		android:title="@string/video_call"
 		app:iconTint="?attr/zerionColorOnSurface"
-		app:showAsAction="ifRoom" />
+		app:showAsAction="never" />
 
 	<item
 		android:id="@+id/action_all_media"

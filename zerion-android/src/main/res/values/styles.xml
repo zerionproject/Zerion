@@ -101,6 +101,30 @@
 		<item name="android:minHeight">48dp</item>
 	</style>
 
+	<style name="Zerion.HeaderButton" parent="Widget.AppCompat.ActionButton">
+		<item name="android:background">@drawable/bg_header_button</item>
+		<item name="android:minWidth">48dp</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:paddingStart">0dp</item>
+		<item name="android:paddingEnd">0dp</item>
+	</style>
+
+	<style name="Zerion.HeaderButton.Navigation" parent="Widget.AppCompat.Toolbar.Button.Navigation">
+		<item name="android:background">@drawable/bg_header_button</item>
+		<item name="android:minWidth">48dp</item>
+		<item name="android:minHeight">48dp</item>
+	</style>
+
+	<style name="Zerion.HeaderButton.Overflow" parent="Zerion.ActionButton.Overflow">
+		<item name="android:background">@drawable/bg_header_button</item>
+	</style>
+
+	<style name="ThemeOverlay.Zerion.ChatHeader" parent="ZerionToolbarTheme">
+		<item name="toolbarNavigationButtonStyle">@style/Zerion.HeaderButton.Navigation</item>
+		<item name="actionButtonStyle">@style/Zerion.HeaderButton</item>
+		<item name="actionOverflowButtonStyle">@style/Zerion.HeaderButton.Overflow</item>
+	</style>
+
 	<style name="OverflowButtonStyle" parent="Zerion.ActionButton.Overflow">
 		<item name="android:tint">@color/zerion_text_primary</item>
 	</style>
@@ -115,6 +139,14 @@
 		<item name="colorSurfaceContainer">?attr/zerionColorSurfaceVariant</item>
 		<item name="colorOnSurface">?attr/zerionColorOnSurface</item>
 		<item name="android:textColorPrimary">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="Zerion.PopupMenu" parent="Widget.AppCompat.PopupMenu">
+		<item name="android:popupBackground">@drawable/bg_popup_menu</item>
+	</style>
+
+	<style name="Zerion.PopupMenu.Overflow" parent="Widget.AppCompat.PopupMenu.Overflow">
+		<item name="android:popupBackground">@drawable/bg_popup_menu</item>
 	</style>
 
 	<style name="PopupMenu" parent="">

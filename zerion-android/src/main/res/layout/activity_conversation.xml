@@ -14,6 +14,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_toolbar_transparent"
+        android:paddingBottom="4dp"
         android:elevation="0dp"
         app:elevation="0dp">
 
@@ -23,9 +24,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="?attr/actionBarSize"
-            android:background="@android:color/transparent"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_chat_header"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:theme="@style/ThemeOverlay.Zerion.ChatHeader"
             app:navigationIconTint="?attr/zerionColorOnSurface">
 
             <LinearLayout
@@ -89,6 +93,28 @@
 
         <include layout="@layout/pinned_message_banner" />
 
+        <TextView
+            android:id="@+id/verifiedPill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="2dp"
+            android:minHeight="48dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:background="@drawable/bg_status_pill"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:text="@string/peer_trust_level_verified"
+            android:textAllCaps="true"
+            android:letterSpacing="0.08"
+            android:textColor="?attr/zerionColorOnSurfaceMuted"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone"
+            android:textAppearance="@style/TextAppearance.Zerion.Meta"
+            app:drawableStartCompat="@drawable/ic_dot_success" />
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -103,8 +129,8 @@
                 android:clipToPadding="false"
                 android:paddingTop="8dp"
                 android:paddingBottom="8dp"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
                 app:scrollToEnd="false" />
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -145,14 +171,14 @@
             android:id="@+id/verifyMediaBanner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
             android:layout_marginTop="4dp"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:paddingTop="10dp"
             android:paddingBottom="10dp"
-            android:background="@drawable/bg_input_bar"
+            android:background="@drawable/bg_chat_banner"
             android:textColor="?attr/zerionColorOnSurface"
             android:drawablePadding="8dp"
             android:gravity="center_vertical"
@@ -166,14 +192,14 @@
             android:id="@+id/keysOutOfSyncBanner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
             android:layout_marginTop="4dp"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:paddingTop="10dp"
             android:paddingBottom="10dp"
-            android:background="@drawable/bg_input_bar"
+            android:background="@drawable/bg_chat_banner"
             android:textColor="?attr/zerionColorOnSurface"
             android:gravity="center_vertical"
             android:text="@string/identity_keys_out_of_sync_banner"
@@ -186,14 +212,14 @@
             android:id="@+id/keysNotRenewingBanner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
             android:layout_marginTop="4dp"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:paddingTop="10dp"
             android:paddingBottom="10dp"
-            android:background="@drawable/bg_input_bar"
+            android:background="@drawable/bg_chat_banner"
             android:textColor="?attr/zerionColorOnSurface"
             android:gravity="center_vertical"
             android:text="@string/identity_keys_not_renewing_banner"
@@ -206,8 +232,8 @@
             android:id="@+id/input_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
             android:layout_marginBottom="8dp">
 
             <com.professor.zerion.android.view.TextInputView

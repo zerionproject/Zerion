@@ -83,6 +83,8 @@
 		<item name="actionModeCloseContentDescription">@string/selection_clear</item>
 		<item name="toolbarStyle">@style/ZerionToolbar</item>
 		<item name="actionOverflowButtonStyle">@style/Zerion.ActionButton.Overflow</item>
+		<item name="popupMenuStyle">@style/Zerion.PopupMenu</item>
+		<item name="actionOverflowMenuStyle">@style/Zerion.PopupMenu.Overflow</item>
 		<item name="alertDialogTheme">@style/ZerionDialogTheme.Neutral</item>
 		<item name="materialAlertDialogTheme">@style/ThemeOverlay.Zerion.MaterialAlertDialog</item>
 		<item name="bottomSheetDialogTheme">@style/ThemeOverlay.Zerion.BottomSheetDialog</item>

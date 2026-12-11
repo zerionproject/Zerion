@@ -90,8 +90,8 @@ public class EmojiTextInputView extends LinearLayout implements
 
 		editText = findViewById(R.id.input_text);
 		textSavedByDefault = editText.isSaveEnabled();
-		int left = editText.getPaddingLeft();
-		editText.setPadding(left, 0, paddingEnd, paddingBottom);
+		editText.setPaddingRelative(editText.getPaddingStart(), 0,
+				editText.getPaddingEnd() + paddingEnd, paddingBottom);
 		if (textBackground != null) editText.setBackground(textBackground);
 		if (maxLines > 0) editText.setMaxLines(maxLines);
 		editText.addTextChangedListener(this);

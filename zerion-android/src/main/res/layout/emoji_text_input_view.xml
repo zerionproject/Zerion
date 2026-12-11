@@ -17,7 +17,7 @@
 			android:id="@+id/emoji_toggle"
 			android:layout_width="48dp"
 			android:layout_height="48dp"
-			android:layout_gravity="start|center_vertical"
+			android:layout_gravity="end|center_vertical"
 			android:accessibilityTraversalBefore="@+id/input_text"
 			android:background="@android:color/transparent"
 			android:outlineProvider="none"
@@ -26,7 +26,7 @@
 			android:translationZ="1dp"
 			android:contentDescription="@string/toggle_emoji_keyboard"
 			app:srcCompat="@drawable/ic_emoji_toggle"
-			app:tint="?attr/zerionColorAccentIcon" />
+			app:tint="?attr/zerionColorOnSurfaceMuted" />
 
 		<com.vanniktech.emoji.EmojiEditText
 			android:id="@+id/input_text"
@@ -39,9 +39,9 @@
 			android:importantForAutofill="no"
 			android:maxLines="6"
 			android:minHeight="48dp"
-			android:paddingStart="48dp"
+			android:paddingStart="12dp"
 			android:paddingTop="12dp"
-			android:paddingEnd="16dp"
+			android:paddingEnd="48dp"
 			android:paddingBottom="12dp"
 			android:scrollbars="vertical"
 			android:textColor="?attr/zerionColorOnSurface"

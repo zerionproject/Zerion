@@ -53,9 +53,10 @@ public class ComposerWidthShareTest extends MaxFontTest {
 		assertTrue("the secret note icon is outside the box",
 				note[0] >= boxBounds[0] && note[2] <= boxBounds[2]);
 		int[] text = boundsIn(typing, bar);
-		assertTrue("the icons overlap the typing area",
-				text[2] <= Math.min(attachment[0], note[0])
-						|| text[0] >= Math.max(attachment[2], note[2]));
+		assertTrue("the attachment icon overlaps the typing area",
+				attachment[2] <= text[0] || attachment[0] >= text[2]);
+		assertTrue("the secret note icon overlaps the typing area",
+				note[2] <= text[0] || note[0] >= text[2]);
 	}
 
 	@Test
