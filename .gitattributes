@@ -26,6 +26,7 @@ gradlew.bat text eol=crlf
 *.jpeg binary
 *.webp binary
 *.gif binary
+*.pdf binary
 *.mp4 binary
 *.ogg binary
 *.opus binary
