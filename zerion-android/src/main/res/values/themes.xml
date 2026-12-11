@@ -143,6 +143,7 @@
 		<item name="android:fontFamily">@font/inter</item>
 		<item name="fontFamily">@font/inter</item>
 		<item name="android:windowBackground">@drawable/bg_dialog_window</item>
+		<item name="android:dialogCornerRadius">28dp</item>
 		<item name="android:windowAnimationStyle">@style/DialogAnimation</item>
 		<item name="android:filterTouchesWhenObscured">true</item>
 		<item name="alertDialogStyle">@style/AlertDialog.Zerion</item>
