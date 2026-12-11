@@ -79,7 +79,7 @@ public class VoiceCallActivity extends AppCompatActivity {
 	private TextView callStatusText;
 	private Chronometer callDuration;
 	private ImageView contactAvatar;
-	private FloatingActionButton endCallButton;
+	private ImageButton endCallButton;
 	private FloatingActionButton acceptCallButton;
 	private FloatingActionButton declineCallButton;
 	private ImageButton muteButton;
@@ -177,7 +177,20 @@ public class VoiceCallActivity extends AppCompatActivity {
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		setContentView(tapSafeContent(this));
+		androidx.activity.EdgeToEdge.enable(this);
+		View content = tapSafeContent(this);
+		setContentView(content);
+		androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content,
+				(v, insets) -> {
+					androidx.core.graphics.Insets bars = insets.getInsets(
+							androidx.core.view.WindowInsetsCompat.Type
+									.systemBars()
+									| androidx.core.view.WindowInsetsCompat
+									.Type.displayCutout());
+					v.setPadding(bars.left, bars.top, bars.right,
+							bars.bottom);
+					return insets;
+				});
 		if (android.os.Build.VERSION.SDK_INT >= 31) {
 			getWindow().setHideOverlayWindows(true);
 		}
@@ -722,9 +735,7 @@ public class VoiceCallActivity extends AppCompatActivity {
 		}
 		muteButton.setImageResource(isMuted ?
 				R.drawable.ic_mic_off_white : R.drawable.ic_mic_white);
-		muteButton.setBackgroundResource(isMuted ?
-				R.drawable.bg_call_control_button_active :
-				R.drawable.bg_call_control_button);
+		muteButton.setSelected(isMuted);
 		if (muteLabel != null) {
 			muteLabel.setText(isMuted
 					? R.string.voice_call_muted : R.string.mute);
@@ -740,9 +751,7 @@ public class VoiceCallActivity extends AppCompatActivity {
 		}
 		speakerButton.setImageResource(isSpeakerOn ?
 				R.drawable.ic_volume_up_white : R.drawable.ic_volume_down_white);
-		speakerButton.setBackgroundResource(isSpeakerOn ?
-				R.drawable.bg_call_control_button_active :
-				R.drawable.bg_call_control_button);
+		speakerButton.setSelected(isSpeakerOn);
 		if (speakerLabel != null) {
 			speakerLabel.setText(isSpeakerOn
 					? R.string.voice_call_speaker_on : R.string.speaker);
@@ -1102,8 +1111,7 @@ public class VoiceCallActivity extends AppCompatActivity {
 			Toast.makeText(this, getString(R.string.call_video_setting_up),
 					Toast.LENGTH_SHORT).show();
 			if (videoButton != null) {
-				videoButton.setBackgroundResource(
-						R.drawable.bg_call_control_button_active);
+				videoButton.setSelected(true);
 			}
 			voiceCallService.resumeVideo();
 		}
@@ -1232,8 +1240,7 @@ public class VoiceCallActivity extends AppCompatActivity {
 			}
 			if (videoButton != null) {
 				videoButton.setImageResource(R.drawable.ic_videocam_off);
-				videoButton.setBackgroundResource(
-						R.drawable.bg_call_control_button_active);
+				videoButton.setSelected(true);
 				videoButton.setContentDescription(
 						getString(R.string.call_action_video_off));
 			}
@@ -1276,8 +1283,7 @@ public class VoiceCallActivity extends AppCompatActivity {
 			}
 			if (videoButton != null) {
 				videoButton.setImageResource(R.drawable.ic_videocam);
-				videoButton.setBackgroundResource(
-						R.drawable.bg_call_control_button);
+				videoButton.setSelected(false);
 				videoButton.setContentDescription(
 						getString(R.string.call_action_video_on));
 			}
@@ -1375,8 +1381,7 @@ public class VoiceCallActivity extends AppCompatActivity {
 		runOnUiThread(() -> {
 			if (videoButton != null) {
 				videoButton.setImageResource(R.drawable.ic_videocam);
-				videoButton.setBackgroundResource(
-						R.drawable.bg_call_control_button);
+				videoButton.setSelected(false);
 				videoButton.setContentDescription(
 						getString(R.string.call_action_video_on));
 			}
