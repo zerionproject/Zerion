@@ -94,7 +94,20 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="96dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_settings_group"
+                    android:orientation="vertical"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="10dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -329,21 +342,23 @@
 
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="18dp"
-                    android:background="@color/zerion_divider" />
+                </LinearLayout>
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    style="@style/Zerion.Settings.SectionHeader"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/wallet_history"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="13sp"
-                    android:textAllCaps="true"
-                    android:letterSpacing="0.06" />
+                    android:layout_marginTop="8dp"
+                    android:text="@string/wallet_history" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_settings_group"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:visibility="gone">
 
                 <LinearLayout
                     android:id="@+id/history_container"
@@ -358,9 +373,11 @@
                     android:layout_height="wrap_content"
                     android:paddingVertical="16dp"
                     android:text="@string/wallet_history_empty"
-                    android:textColor="?android:attr/textColorTertiary"
+                    android:textColor="?attr/zerionColorOnSurfaceMuted"
                     android:textSize="14sp"
                     android:visibility="gone" />
+
+                </LinearLayout>
 
             </LinearLayout>
 
@@ -376,6 +393,7 @@
             android:src="@drawable/ic_add_24dp"
             android:contentDescription="@string/wallet_add"
             app:backgroundTint="@color/zerion_primary_accent"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Zerion.Circle"
             app:tint="@color/zerion_on_accent" />
 
     </FrameLayout>

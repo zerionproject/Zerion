@@ -279,6 +279,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 	private void renderHistory(@Nullable List<XmrTxInfo> txs) {
 		historyContainer.removeAllViews();
+		((View) historyContainer.getParent()).setVisibility(View.VISIBLE);
 		if (txs == null || txs.isEmpty()) {
 			historyEmpty.setVisibility(View.VISIBLE);
 			return;

@@ -14,14 +14,26 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:padding="8dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp"
             android:gravity="center_vertical">
 
             <EditText
                 android:id="@+id/vault_search_input"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:layout_weight="1"
+                android:background="@drawable/bg_search_field"
+                android:drawableStart="@drawable/ic_search"
+                android:drawablePadding="10dp"
+                android:drawableTint="?attr/zerionColorOnSurfaceMuted"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="?attr/zerionColorOnSurface"
+                android:textColorHint="?attr/zerionColorOnSurfaceMuted"
+                android:textSize="15sp"
                 android:hint="@string/vault_search_hint"
                 android:inputType="text"
                 android:maxLines="1"
@@ -30,10 +42,14 @@
             <TextView
                 android:id="@+id/vault_sort_button"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="12dp"
-                android:textColor="?android:attr/textColorSecondary"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:gravity="center"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+                android:textColor="?attr/zerionColorOnSurface"
+                android:background="@drawable/bg_status_pill"
                 android:text="@string/vault_sort_name" />
 
         </LinearLayout>
@@ -60,7 +76,7 @@
             android:layout_width="80dp"
             android:layout_height="80dp"
             android:src="@drawable/ic_image"
-            app:tint="?android:attr/textColorTertiary"
+            app:tint="?attr/zerionColorOnSurfaceMuted"
             android:layout_marginBottom="16dp" />
 
         <TextView
@@ -68,7 +84,8 @@
             android:layout_height="wrap_content"
             android:text="@string/vault_empty_state"
             android:textSize="18sp"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textColor="?attr/zerionColorOnSurface"
+            android:fontFamily="@font/space_grotesk"
             android:layout_marginBottom="8dp" />
 
         <TextView
@@ -76,7 +93,7 @@
             android:layout_height="wrap_content"
             android:text="@string/vault_empty_state_subtitle"
             android:textSize="14sp"
-            android:textColor="?android:attr/textColorTertiary" />
+            android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
     </LinearLayout>
 
@@ -91,6 +108,7 @@
         android:contentDescription="@string/vault_add_image"
         app:backgroundTint="@color/zerion_primary_accent"
         app:tint="@color/zerion_on_accent"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Zerion.Circle"
         app:rippleColor="@color/zerion_on_accent_ripple" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -7,8 +7,11 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="8dp"
     android:layout_marginVertical="4dp"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="2dp">
+    app:cardBackgroundColor="?attr/zerionColorSurface"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeColor="?attr/zerionColorOutline"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -20,8 +23,10 @@
             android:id="@+id/item_icon"
             android:layout_width="40dp"
             android:layout_height="40dp"
+            android:background="@drawable/bg_sheet_icon_circle"
+            android:padding="9dp"
             android:src="@drawable/ic_notes"
-            android:tint="?attr/colorControlNormal"
+            app:tint="?attr/zerionColorAccentIcon"
             android:layout_gravity="center_vertical"
             android:layout_marginEnd="16dp" />
 
@@ -62,7 +67,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="14sp"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
         </LinearLayout>
 
@@ -71,7 +76,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textSize="12sp"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textColor="?attr/zerionColorOnSurfaceMuted"
             android:layout_gravity="center_vertical" />
 
     </LinearLayout>

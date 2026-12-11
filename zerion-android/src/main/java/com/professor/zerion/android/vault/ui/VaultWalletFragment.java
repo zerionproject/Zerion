@@ -531,6 +531,7 @@ public class VaultWalletFragment extends BaseFragment {
 		balanceValue.setText("");
 		historyContainer.removeAllViews();
 		historyEmpty.setVisibility(View.GONE);
+		((View) historyContainer.getParent()).setVisibility(View.GONE);
 		showDetail(true);
 		startPolling();
 	}
@@ -582,6 +583,7 @@ public class VaultWalletFragment extends BaseFragment {
 
 	private void renderHistory(@Nullable List<BtcWallet.TxSummary> history) {
 		historyContainer.removeAllViews();
+		((View) historyContainer.getParent()).setVisibility(View.VISIBLE);
 		if (history == null || history.isEmpty()) {
 			historyEmpty.setVisibility(View.VISIBLE);
 			return;

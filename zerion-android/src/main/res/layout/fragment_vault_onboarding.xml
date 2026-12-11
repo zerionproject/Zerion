@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
@@ -10,159 +11,150 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp"
-        android:gravity="center_horizontal">
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="24dp">
+
+        <FrameLayout
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_lock_core">
+
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                app:srcCompat="@drawable/ic_vault"
+                app:tint="?attr/zerionColorOnAccent"
+                tools:ignore="ContentDescription" />
+
+        </FrameLayout>
 
         <TextView
             android:id="@+id/vault_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/vault_name"
-            android:textSize="32sp"
-            android:textStyle="bold"
-            android:textColor="@color/zerion_accent_large_text"
-            android:layout_marginTop="48dp"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginTop="20dp"
+            android:accessibilityHeading="true"
+            android:fontFamily="@font/space_grotesk"
+            android:text="@string/vault_onboarding_subtitle"
+            android:textColor="?attr/zerionColorOnSurface"
+            android:textFontWeight="600"
+            android:textSize="26sp" />
 
         <TextView
             android:id="@+id/vault_subtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/vault_onboarding_subtitle"
-            android:textSize="16sp"
-            android:textColor="@color/zerion_text_secondary"
-            android:layout_marginBottom="24dp"
-            android:gravity="center" />
+            android:layout_marginTop="8dp"
+            android:letterSpacing="0.08"
+            android:text="@string/vault_onboarding_features"
+            android:textAllCaps="true"
+            android:textColor="?attr/zerionColorAccentText"
+            android:textSize="12sp" />
 
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:id="@+id/features_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
-            style="@style/Zerion.Card"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp">
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_form_card"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="8dp">
 
-            <LinearLayout
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/password_layout"
+                style="@style/Zerion.TextInput.Login"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:hint="@string/vault_password_hint"
+                app:endIconMode="password_toggle"
+                app:endIconTint="@color/zerion_accent_icon"
+                app:errorEnabled="true"
+                app:helperText="@string/vault_onboarding_password_helper">
 
-                <TextView
+                <com.professor.zerion.android.vault.ui.SecurePasswordEditText
+                    android:id="@+id/password_input"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/vault_onboarding_features"
-                    android:textSize="13sp"
-                    android:textColor="@color/zerion_text_secondary"
-                    android:gravity="center" />
+                    android:inputType="textPassword"
+                    android:saveEnabled="false"
+                    android:textColor="@color/zerion_text_primary"
+                    android:textSize="16sp"
+                    android:imeOptions="flagNoPersonalizedLearning"
+                    android:privateImeOptions="nm"
+                    android:importantForAutofill="no"
+                    android:maxLines="1" />
 
-            </LinearLayout>
+            </com.google.android.material.textfield.TextInputLayout>
 
-        </com.google.android.material.card.MaterialCardView>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/vault_onboarding_create_password"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="@color/zerion_text_primary"
-            android:layout_marginBottom="16dp" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/password_layout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/vault_onboarding_password_hint"
-            app:passwordToggleEnabled="true"
-            app:endIconMode="password_toggle"
-            app:helperText="@string/vault_onboarding_password_helper"
-            style="@style/Zerion.TextInput.Outlined"
-            android:layout_marginBottom="16dp">
-
-            <com.professor.zerion.android.vault.ui.SecurePasswordEditText
-                android:id="@+id/password_input"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/confirm_password_layout"
+                style="@style/Zerion.TextInput.Login"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textPassword"
-                android:saveEnabled="false"
-                android:textColor="@color/zerion_text_primary"
-                android:imeOptions="flagNoPersonalizedLearning"
-                android:privateImeOptions="nm"
-                android:importantForAutofill="no"
-                android:maxLines="1" />
+                android:layout_marginTop="4dp"
+                android:hint="@string/vault_onboarding_confirm_password_hint"
+                app:endIconMode="password_toggle"
+                app:endIconTint="@color/zerion_accent_icon"
+                app:errorEnabled="true">
 
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/confirm_password_layout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/vault_onboarding_confirm_password_hint"
-            app:passwordToggleEnabled="true"
-            app:endIconMode="password_toggle"
-            style="@style/Zerion.TextInput.Outlined"
-            android:layout_marginBottom="24dp">
-
-            <com.professor.zerion.android.vault.ui.SecurePasswordEditText
-                android:id="@+id/confirm_password_input"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textPassword"
-                android:saveEnabled="false"
-                android:textColor="@color/zerion_text_primary"
-                android:imeOptions="flagNoPersonalizedLearning"
-                android:privateImeOptions="nm"
-                android:importantForAutofill="no"
-                android:maxLines="1" />
-
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            app:cardBackgroundColor="#FFF3CD"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="0dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="12dp"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
+                <com.professor.zerion.android.vault.ui.SecurePasswordEditText
+                    android:id="@+id/confirm_password_input"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="⚠️"
-                    android:textColor="#856404"
-                    android:textSize="20sp"
-                    android:layout_marginEnd="12dp" />
+                    android:inputType="textPassword"
+                    android:saveEnabled="false"
+                    android:textColor="@color/zerion_text_primary"
+                    android:textSize="16sp"
+                    android:imeOptions="flagNoPersonalizedLearning"
+                    android:privateImeOptions="nm"
+                    android:importantForAutofill="no"
+                    android:maxLines="1" />
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/vault_onboarding_warning"
-                    android:textSize="13sp"
-                    android:textColor="#856404" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-            </LinearLayout>
+        </LinearLayout>
 
-        </com.google.android.material.card.MaterialCardView>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_settings_group"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="14dp"
+                app:srcCompat="@drawable/ic_warning"
+                app:tint="?attr/zerionColorWarning"
+                tools:ignore="ContentDescription" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/vault_onboarding_warning"
+                android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+                android:textColor="?attr/zerionColorOnSurface" />
+
+        </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/create_vault_button"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="@string/vault_onboarding_create_button"
-            android:textSize="16sp"
-            android:enabled="false"
             style="@style/Zerion.Button.Primary"
-            app:cornerRadius="8dp" />
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:enabled="false"
+            android:text="@string/vault_onboarding_create_button" />
 
     </LinearLayout>
 

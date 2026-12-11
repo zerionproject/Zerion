@@ -495,42 +495,56 @@ public class VaultSettingsFragment extends BaseFragment {
 	}
 
 	private void showWipeVaultDialog() {
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.vault_wipe_title)
-				.setMessage(R.string.vault_settings_wipe_message)
-				.setPositiveButton(R.string.vault_wipe_button, (dialog, which) -> {
-					showWipeConfirmationDialog();
-				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.show();
+		String keyword = getString(R.string.vault_wipe_confirm_keyword);
+		View sheetView = LayoutInflater.from(requireContext()).inflate(
+				R.layout.sheet_lost_password, null);
+		((TextView) sheetView.findViewById(R.id.lostPasswordTitle))
+				.setText(R.string.vault_wipe_title);
+		((TextView) sheetView.findViewById(R.id.lostPasswordMessage))
+				.setText(R.string.vault_settings_wipe_message);
+		sheetView.findViewById(R.id.lostPasswordWarning)
+				.setVisibility(View.GONE);
+		TextInputLayout confirmLayout =
+				sheetView.findViewById(R.id.lostPasswordConfirmLayout);
+		confirmLayout.setHint(getString(
+				R.string.vault_wipe_confirm_hint, keyword));
+		TextInputEditText confirmInput =
+				sheetView.findViewById(R.id.lostPasswordConfirmInput);
+		IncognitoInputHelper.configureForVault(confirmInput);
+		android.widget.Button wipe =
+				sheetView.findViewById(R.id.lostPasswordErase);
+		wipe.setText(R.string.vault_wipe_confirm_action);
+		wipe.setEnabled(false);
+		com.google.android.material.bottomsheet.BottomSheetDialog sheet =
+				com.professor.zerion.android.channel.ChannelSheets.create(
+						requireContext(), sheetView, true);
+		confirmInput.addTextChangedListener(new android.text.TextWatcher() {
+			@Override
+			public void beforeTextChanged(CharSequence s, int start,
+					int count, int after) {
+			}
+
+			@Override
+			public void onTextChanged(CharSequence s, int start, int before,
+					int count) {
+			}
+
+			@Override
+			public void afterTextChanged(android.text.Editable s) {
+				wipe.setEnabled(wipeConfirmed(s.toString(), keyword));
+			}
+		});
+		wipe.setOnClickListener(v -> {
+			sheet.dismiss();
+			wipeVault();
+		});
+		sheetView.findViewById(R.id.lostPasswordCancel)
+				.setOnClickListener(v -> sheet.dismiss());
+		sheet.show();
 	}
 
-	private void showWipeConfirmationDialog() {
-		String keyword = getString(R.string.vault_wipe_confirm_keyword);
-		TextInputEditText confirmInput = new TextInputEditText(requireContext());
-		confirmInput.setHint(getString(
-				R.string.vault_wipe_confirm_hint, keyword));
-		confirmInput.setSingleLine(true);
-		IncognitoInputHelper.configureForVault(confirmInput);
-
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.vault_wipe_confirm_title)
-				.setMessage(getString(
-						R.string.vault_wipe_confirm_message, keyword))
-				.setView(confirmInput)
-				.setPositiveButton(R.string.vault_wipe_confirm_action,
-						(dialog, which) -> {
-					String typed = confirmInput.getText() != null
-							? confirmInput.getText().toString().trim() : "";
-					if (typed.equalsIgnoreCase(keyword)) {
-						wipeVault();
-					} else {
-						showToast(getString(
-								R.string.vault_wipe_confirm_mismatch));
-					}
-				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.show();
+	static boolean wipeConfirmed(String typed, String keyword) {
+		return typed.trim().equalsIgnoreCase(keyword);
 	}
 
 	private void wipeVault() {
