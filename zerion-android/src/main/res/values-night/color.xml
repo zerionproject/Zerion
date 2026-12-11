@@ -1,52 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<color name="zerion_dark_bg">#0F1014</color>
-	<color name="zerion_card_bg">#1C1D22</color>
+	<color name="zerion_dark_bg">#050814</color>
+	<color name="zerion_card_bg">#0C1226</color>
 	<color name="zerion_text_primary">#FFFFFF</color>
-	<color name="zerion_text_secondary">#9CA3AF</color>
-	<color name="zerion_divider">#2D2E36</color>
-	<color name="zerion_surface_elevated">#252631</color>
-	<color name="zerion_selected_container">#393B47</color>
-	<color name="zerion_surface_pressed">#2E3039</color>
+	<color name="zerion_text_secondary">#9AA3C0</color>
+	<color name="zerion_divider">#1A2340</color>
+	<color name="zerion_surface_elevated">#121A33</color>
+	<color name="zerion_selected_container">#243264</color>
+	<color name="zerion_surface_pressed">#18223F</color>
 	<color name="zerion_ripple">#1AFFFFFF</color>
 	<color name="zerion_hint">#80FFFFFF</color>
-	<color name="zerion_primary">@color/zerion_night_800</color>
+	<color name="zerion_primary">@color/zerion_primary_accent</color>
 	<color name="zerion_accent">@color/zerion_cyan</color>
 
-	<color name="preference_category_background">@color/zerion_night_950</color>
+	<color name="preference_category_background">@color/zerion_dark_bg</color>
 
 	<color name="color_primary">@android:color/white</color>
 
-	<color name="msg_in">@color/zerion_night_700</color>
-	<color name="msg_out">@color/zerion_blue_600</color>
-	<color name="notice_in">@color/zerion_night_800</color>
-	<color name="notice_out">@color/zerion_blue_800</color>
+	<color name="msg_in">@color/zerion_bubble_in</color>
+	<color name="msg_out">@color/zerion_message_sent</color>
+	<color name="notice_in">@color/zerion_bubble_in</color>
+	<color name="notice_out">@color/zerion_message_sent</color>
 	<color name="msg_stroke">@color/msg_stroke_dark</color>
 
-	<color name="zerion_message_sent">#007EA8</color>
-	<color name="zerion_message_sent_pressed">#0077AA</color>
-	<color name="zerion_message_received">#2C2D32</color>
-	<color name="zerion_message_received_pressed">#353640</color>
+	<color name="zerion_message_sent">#3A4EF5</color>
+	<color name="zerion_message_sent_pressed">#3144DE</color>
+	<color name="zerion_message_received">#111935</color>
+	<color name="zerion_message_received_pressed">#18223F</color>
 
-	<color name="zerion_bubble_in">#2C2D32</color>
-	<color name="zerion_outline">#00000000</color>
-	<color name="zerion_bubble_in_inset">#59000000</color>
+	<color name="zerion_bubble_in">#111935</color>
+	<color name="zerion_outline">#1F2A4A</color>
+	<color name="zerion_bubble_in_inset">#1AFFFFFF</color>
 	<color name="zerion_message_selected_received">#24DBEAFE</color>
 	<color name="zerion_channel_card_selected">#24DBEAFE</color>
 	<color name="zerion_selection_foreground">#D1D5DB</color>
-	<color name="zerion_presence_online">#22C55E</color>
-	<color name="zerion_presence_offline">#60666E</color>
+	<color name="zerion_presence_online">#2FD197</color>
+	<color name="zerion_presence_offline">#646C8A</color>
 
-	<color name="window_background">@color/zerion_night_950</color>
-	<color name="card_background">@color/zerion_night_800</color>
-	<color name="item_background_highlight">@color/zerion_night_700</color>
+	<color name="window_background">@color/zerion_dark_bg</color>
+	<color name="card_background">@color/zerion_card_bg</color>
+	<color name="item_background_highlight">@color/zerion_surface_elevated</color>
 
-	<color name="zerion_button_text_neutral">#5E9EDE</color>
-	<color name="zerion_accent_text">@color/zerion_primary_accent</color>
-	<color name="zerion_accent_text_inverse">#0A6C93</color>
-	<color name="zerion_accent_icon">@color/zerion_primary_accent</color>
+	<color name="zerion_button_text_neutral">@color/zerion_accent_text</color>
+	<color name="zerion_accent_text">#8C9BFF</color>
+	<color name="zerion_accent_text_inverse">#3447E6</color>
+	<color name="zerion_accent_icon">#8C9BFF</color>
 	<color name="zerion_destructive_text">@color/zerion_red_400</color>
-	<color name="zerion_success_text">@color/zerion_success</color>
+	<color name="zerion_success_text">#2FD197</color>
 	<color name="zerion_warning_text">@color/zerion_warning</color>
 	<color name="zerion_inverse_surface">#E6E0E9</color>
 	<color name="zerion_inverse_on_surface">#322F35</color>
@@ -57,7 +57,7 @@
 	<color name="accent_blue_text">#60A5FA</color>
 	<color name="zerion_button_text_disabled">#23cccccc</color>
 
-	<color name="thread_indicator">@color/zerion_night_700</color>
+	<color name="thread_indicator">@color/zerion_divider</color>
 
 	<color name="divider">@android:color/black</color>
 

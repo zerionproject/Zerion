@@ -110,12 +110,12 @@
 	<color name="zerion_amoled_msg_in">#0A0A0A</color>
 	<color name="zerion_amoled_msg_out">#1A2332</color>
 
-	<color name="zerion_primary_accent">#26B7F0</color>
-	<color name="zerion_on_accent">#14151A</color>
-	<color name="zerion_on_accent_ripple">#2914151A</color>
-	<color name="zerion_accent_text">#0A6C93</color>
-	<color name="zerion_accent_text_inverse">@color/zerion_primary_accent</color>
-	<color name="zerion_accent_icon">#0C8BBD</color>
+	<color name="zerion_primary_accent">#3D52FF</color>
+	<color name="zerion_on_accent">#FFFFFF</color>
+	<color name="zerion_on_accent_ripple">#29FFFFFF</color>
+	<color name="zerion_accent_text">#3447E6</color>
+	<color name="zerion_accent_text_inverse">#8C9BFF</color>
+	<color name="zerion_accent_icon">#3D52FF</color>
 	<color name="zerion_accent_large_text">@color/zerion_accent_icon</color>
 	<color name="zerion_destructive_text">#B91C1C</color>
 	<color name="zerion_success_text">#166534</color>
@@ -125,8 +125,8 @@
 	<color name="zerion_success_fill">#15803D</color>
 	<color name="zerion_warning_fill">#B45309</color>
 	<color name="zerion_error_fill">#B91C1C</color>
-	<color name="reply_quote_in_background">#2626B7F0</color>
-	<color name="zerion_secondary_accent">#1A92C4</color>
+	<color name="reply_quote_in_background">#263D52FF</color>
+	<color name="zerion_secondary_accent">#2F41D9</color>
 
 	<color name="zerion_text_primary">#14151A</color>
 	<color name="zerion_text_secondary">#545965</color>
@@ -136,8 +136,8 @@
 	<color name="zerion_surface_pressed">#ECEEF2</color>
 	<color name="zerion_divider">#E3E5EA</color>
 
-	<color name="zerion_message_sent">#167DA8</color>
-	<color name="zerion_message_sent_pressed">#15749C</color>
+	<color name="zerion_message_sent">#3A4EF5</color>
+	<color name="zerion_message_sent_pressed">#3144DE</color>
 	<color name="zerion_message_received">#27282F</color>
 	<color name="zerion_message_received_pressed">#32343C</color>
 
@@ -152,8 +152,8 @@
 	<color name="zerion_on_scrim">#FFFFFF</color>
 	<color name="zerion_media_backdrop">#DD000000</color>
 	<color name="zerion_message_selected_own">#33000000</color>
-	<color name="zerion_message_selected_received">#4D167DA8</color>
-	<color name="zerion_channel_card_selected">#4D167DA8</color>
+	<color name="zerion_message_selected_received">#4D3D52FF</color>
+	<color name="zerion_channel_card_selected">#4D3D52FF</color>
 	<color name="zerion_selection_foreground">#343A44</color>
 	<color name="zerion_amoled_surface_variant">#1E1E21</color>
 	<color name="zerion_amoled_selected_container">#34343A</color>
@@ -202,4 +202,5 @@
 	<color name="zerion_avatar_brick">#5E3B2F</color>
 
 	<color name="video_controls_background">#B3000000</color>
+	<color name="zerion_on_accent_dark">#14151A</color>
 </resources>

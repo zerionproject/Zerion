@@ -290,6 +290,7 @@
 
 	<style name="AccentOverlay.Emerald" parent="">
 		<item name="colorPrimary">@color/accent_emerald</item>
+		<item name="colorOnPrimary">@color/zerion_on_accent_dark</item>
 		<item name="colorControlActivated">@color/accent_emerald</item>
 		<item name="colorControlNormal">@color/accent_emerald_text</item>
 		<item name="colorOnTertiaryContainer">@color/accent_emerald_text</item>
@@ -297,11 +298,13 @@
 		<item name="zerionColorAccent">@color/accent_emerald</item>
 		<item name="zerionColorAccentText">@color/accent_emerald_text</item>
 		<item name="zerionColorAccentIcon">@color/accent_emerald_text</item>
+		<item name="zerionColorOnAccent">@color/zerion_on_accent_dark</item>
 		<item name="colorAccent">@color/accent_emerald</item>
 	</style>
 
 	<style name="AccentOverlay.Amber" parent="">
 		<item name="colorPrimary">@color/accent_amber</item>
+		<item name="colorOnPrimary">@color/zerion_on_accent_dark</item>
 		<item name="colorControlActivated">@color/accent_amber</item>
 		<item name="colorControlNormal">@color/accent_amber_text</item>
 		<item name="colorOnTertiaryContainer">@color/accent_amber_text</item>
@@ -309,11 +312,13 @@
 		<item name="zerionColorAccent">@color/accent_amber</item>
 		<item name="zerionColorAccentText">@color/accent_amber_text</item>
 		<item name="zerionColorAccentIcon">@color/accent_amber_text</item>
+		<item name="zerionColorOnAccent">@color/zerion_on_accent_dark</item>
 		<item name="colorAccent">@color/accent_amber</item>
 	</style>
 
 	<style name="AccentOverlay.Rose" parent="">
 		<item name="colorPrimary">@color/accent_rose</item>
+		<item name="colorOnPrimary">@color/zerion_on_accent_dark</item>
 		<item name="colorControlActivated">@color/accent_rose</item>
 		<item name="colorControlNormal">@color/accent_rose_text</item>
 		<item name="colorOnTertiaryContainer">@color/accent_rose_text</item>
@@ -321,11 +326,13 @@
 		<item name="zerionColorAccent">@color/accent_rose</item>
 		<item name="zerionColorAccentText">@color/accent_rose_text</item>
 		<item name="zerionColorAccentIcon">@color/accent_rose_text</item>
+		<item name="zerionColorOnAccent">@color/zerion_on_accent_dark</item>
 		<item name="colorAccent">@color/accent_rose</item>
 	</style>
 
 	<style name="AccentOverlay.Blue" parent="">
 		<item name="colorPrimary">@color/accent_blue</item>
+		<item name="colorOnPrimary">@color/zerion_on_accent_dark</item>
 		<item name="colorControlActivated">@color/accent_blue</item>
 		<item name="colorControlNormal">@color/accent_blue_text</item>
 		<item name="colorOnTertiaryContainer">@color/accent_blue_text</item>
@@ -333,6 +340,7 @@
 		<item name="zerionColorAccent">@color/accent_blue</item>
 		<item name="zerionColorAccentText">@color/accent_blue_text</item>
 		<item name="zerionColorAccentIcon">@color/accent_blue_text</item>
+		<item name="zerionColorOnAccent">@color/zerion_on_accent_dark</item>
 		<item name="colorAccent">@color/accent_blue</item>
 	</style>
 
