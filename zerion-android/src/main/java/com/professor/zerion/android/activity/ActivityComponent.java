@@ -15,6 +15,7 @@ import com.professor.zerion.android.contact.add.remote.QrExchangeFragment;
 import com.professor.zerion.android.conversation.AliasDialogFragment;
 import com.professor.zerion.android.conversation.AllMediaActivity;
 import com.professor.zerion.android.conversation.ChatSettingsActivity;
+import com.professor.zerion.android.conversation.SafetyNumberActivity;
 import com.professor.zerion.android.conversation.ConversationActivity;
 import com.professor.zerion.android.conversation.ConversationSettingsDialog;
 import com.professor.zerion.android.conversation.ImageActivity;
@@ -67,6 +68,8 @@ public interface ActivityComponent {
 	void inject(ConversationActivity activity);
 
 	void inject(ChatSettingsActivity activity);
+
+	void inject(SafetyNumberActivity activity);
 
 	void inject(AllMediaActivity activity);
 

@@ -501,6 +501,11 @@
 		</activity>
 
 		<activity
+			android:name="com.professor.zerion.android.conversation.SafetyNumberActivity"
+			android:exported="false"
+			android:theme="@style/ZerionTheme.NoActionBar" />
+
+		<activity
 			android:name="com.professor.zerion.android.conversation.AllMediaActivity"
 			android:exported="false"
 			android:parentActivityName="com.professor.zerion.android.conversation.ConversationActivity"

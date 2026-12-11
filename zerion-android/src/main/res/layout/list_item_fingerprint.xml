@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical"
+	android:paddingHorizontal="16dp"
+	android:paddingTop="12dp"
+	android:paddingBottom="14dp">
+
+	<TextView
+		android:id="@+id/fingerprint_label"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:letterSpacing="0.06"
+		android:textAllCaps="true"
+		android:textColor="@color/zerion_text_secondary"
+		android:textSize="11sp"
+		android:textStyle="bold"
+		tools:text="Version 2 (both keys)" />
+
+	<TextView
+		android:id="@+id/fingerprint_value"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="6dp"
+		android:fontFamily="@font/plex_mono_medium"
+		android:lineSpacingExtra="4dp"
+		android:textColor="@color/zerion_text_primary"
+		android:textIsSelectable="true"
+		android:textSize="15sp"
+		app:fontFamily="@font/plex_mono_medium"
+		tools:text="1234567890 1234567890" />
+
+</LinearLayout>

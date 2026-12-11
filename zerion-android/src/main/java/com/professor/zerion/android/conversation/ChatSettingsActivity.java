@@ -6,15 +6,12 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.professor.zerion.android.security.SecureAlertDialogBuilder;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.professor.zerion.R;
 import com.professor.zerion.android.AppModule;
@@ -40,6 +37,15 @@ public class ChatSettingsActivity extends ZerionActivity {
 	private static final String PREF_VIBRATION_PREFIX = "vibration_";
 	private static final String PREF_TIMER_PREFIX = "timer_";
 
+	public static final String EXTRA_CAN_CALL = "zerion.CAN_CALL";
+	public static final String EXTRA_CAN_INTRODUCE = "zerion.CAN_INTRODUCE";
+	public static final String EXTRA_FROM_CHAT = "zerion.FROM_CHAT";
+	public static final String EXTRA_ACTION = "zerion.CONTACT_ACTION";
+	public static final int ACTION_CALL = 1;
+	public static final int ACTION_INTRODUCE = 2;
+	public static final int ACTION_CLEAR_CHAT = 3;
+	public static final int ACTION_DELETE_CONTACT = 4;
+
 	@Inject
 	ViewModelProvider.Factory viewModelFactory;
 	@Inject
@@ -53,26 +59,18 @@ public class ChatSettingsActivity extends ZerionActivity {
 	private ImageView contactAvatar;
 	private TextView contactName;
 	private TextView contactStatus;
-	private LinearLayout trustIndicatorContainer;
-	private ImageView trustIndicator;
-	private TextView trustIndicatorText;
+	private View contactPresence;
+	private View verifiedPill;
+	private TextView nicknameValue;
+	private View safetyNumberState;
 	private SwitchMaterial muteNotificationsSwitch;
 	private SwitchMaterial vibrationSwitch;
 	private TextView securityLevelTitle;
 	private TextView securityLevelDescription;
-	private LinearLayout disappearingMessagesOption;
 	private TextView disappearingMessagesValue;
-	private LinearLayout identityCard;
-	private TextView safetyNumberValue;
-	private TextView safetyNumberLabel;
-	private TextView myFingerprintValue;
-	private TextView theirFingerprintValue;
-	private com.google.android.material.button.MaterialButton copySafetyNumberButton;
-	private com.google.android.material.button.MaterialButton markVerifiedButton;
-	private LinearLayout keysOutOfSyncCard;
+	private View keysOutOfSyncCard;
 	private TextView keysOutOfSyncTitle;
 	private TextView keysOutOfSyncMessage;
-	private com.google.android.material.button.MaterialButton readdContactButton;
 
 	@Override
 	public void injectActivity(ActivityComponent component) {
@@ -97,19 +95,22 @@ public class ChatSettingsActivity extends ZerionActivity {
 		prefs = getProfilePrefs(this);
 
 		setContentView(R.layout.activity_chat_settings);
+		setTitle(R.string.chat_settings);
 
 		Toolbar toolbar = findViewById(R.id.toolbar);
 		setSupportActionBar(toolbar);
 		if (getSupportActionBar() != null) {
 			getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+			getSupportActionBar().setDisplayShowTitleEnabled(false);
 		}
 
 		contactAvatar = findViewById(R.id.contact_avatar);
 		contactName = findViewById(R.id.contact_name);
 		contactStatus = findViewById(R.id.contact_status);
-		trustIndicatorContainer = findViewById(R.id.trust_indicator_container);
-		trustIndicator = findViewById(R.id.trust_indicator);
-		trustIndicatorText = findViewById(R.id.trust_indicator_text);
+		contactPresence = findViewById(R.id.contact_presence);
+		verifiedPill = findViewById(R.id.verified_pill);
+		nicknameValue = findViewById(R.id.nickname_value);
+		safetyNumberState = findViewById(R.id.safety_number_state);
 		muteNotificationsSwitch = findViewById(R.id.mute_notifications_switch);
 		vibrationSwitch = findViewById(R.id.vibration_switch);
 		findViewById(R.id.mute_notifications_option).setOnClickListener(
@@ -118,23 +119,51 @@ public class ChatSettingsActivity extends ZerionActivity {
 				v -> vibrationSwitch.toggle());
 		securityLevelTitle = findViewById(R.id.security_level_title);
 		securityLevelDescription = findViewById(R.id.security_level_description);
-		disappearingMessagesOption = findViewById(R.id.disappearing_messages_option);
 		disappearingMessagesValue = findViewById(R.id.disappearing_messages_value);
-		disappearingMessagesOption.setOnClickListener(v -> showDisappearingMessagesDialog());
+		findViewById(R.id.disappearing_messages_option).setOnClickListener(
+				v -> showDisappearingMessagesDialog());
+		findViewById(R.id.quick_timer).setOnClickListener(
+				v -> showDisappearingMessagesDialog());
+		findViewById(R.id.quick_media).setOnClickListener(v -> openAllMedia());
+		findViewById(R.id.all_media_row).setOnClickListener(
+				v -> openAllMedia());
 
-		identityCard = findViewById(R.id.identity_card);
-		safetyNumberValue = findViewById(R.id.safety_number_value);
-		safetyNumberLabel = findViewById(R.id.safety_number_label);
-		myFingerprintValue = findViewById(R.id.my_fingerprint_value);
-		theirFingerprintValue = findViewById(R.id.their_fingerprint_value);
-		copySafetyNumberButton = findViewById(R.id.copy_safety_number_button);
-		markVerifiedButton = findViewById(R.id.mark_verified_button);
-		markVerifiedButton.setOnClickListener(v -> confirmMarkVerified());
+		View quickCall = findViewById(R.id.quick_call_column);
+		quickCall.setVisibility(i.getBooleanExtra(EXTRA_CAN_CALL, false)
+				? View.VISIBLE : View.GONE);
+		findViewById(R.id.quick_call).setOnClickListener(
+				v -> finishWith(ACTION_CALL));
+		View introduceRow = findViewById(R.id.introduce_row);
+		introduceRow.setVisibility(
+				i.getBooleanExtra(EXTRA_CAN_INTRODUCE, false)
+						? View.VISIBLE : View.GONE);
+		introduceRow.setOnClickListener(v -> finishWith(ACTION_INTRODUCE));
+		boolean fromChat = i.getBooleanExtra(EXTRA_FROM_CHAT, false);
+		View clearRow = findViewById(R.id.clear_chat_row);
+		View deleteRow = findViewById(R.id.delete_contact_row);
+		((View) clearRow.getParent()).setVisibility(fromChat
+				? View.VISIBLE : View.GONE);
+		clearRow.setOnClickListener(v -> finishWith(ACTION_CLEAR_CHAT));
+		deleteRow.setOnClickListener(v -> finishWith(ACTION_DELETE_CONTACT));
+
+		findViewById(R.id.nickname_row).setOnClickListener(v -> {
+			if (viewModel.getContactItem().getValue() == null) return;
+			AliasDialogFragment.newInstance().show(
+					getSupportFragmentManager(), AliasDialogFragment.TAG);
+		});
+		View safetyNumberRow = findViewById(R.id.safety_number_row);
+		safetyNumberRow.setVisibility(View.GONE);
+		safetyNumberRow.setOnClickListener(v -> {
+			Intent safety = new Intent(this, SafetyNumberActivity.class);
+			safety.putExtra(CONTACT_ID, contactId.getInt());
+			startActivity(safety);
+		});
+
 		keysOutOfSyncCard = findViewById(R.id.keys_out_of_sync_card);
 		keysOutOfSyncTitle = findViewById(R.id.keys_out_of_sync_title);
 		keysOutOfSyncMessage = findViewById(R.id.keys_out_of_sync_message);
-		readdContactButton = findViewById(R.id.readd_contact_button);
-		readdContactButton.setOnClickListener(v -> readdContact());
+		findViewById(R.id.readd_contact_button).setOnClickListener(
+				v -> readdContact());
 		ContactConnectionSection connectionSection =
 				new ContactConnectionSection(findViewById(R.id.connection_rows));
 		connectionViewModel.setContactId(contactId);
@@ -145,38 +174,7 @@ public class ChatSettingsActivity extends ZerionActivity {
 				updateKeysCard());
 
 		viewModel.getIdentityKeys().observeEvent(this, keys -> {
-			if (keys == null) return;
-			String safety = com.professor.zerion.android.contact.identity
-					.ContactSafetyNumber.forKeys(keys.localSigningPub,
-							keys.localMlDsaPub, keys.remoteSigningPub,
-							keys.remoteMlDsaPub);
-			int version = com.professor.zerion.android.contact.identity
-					.ContactSafetyNumber.versionFor(keys.localMlDsaPub,
-							keys.remoteMlDsaPub);
-			String hybridFormat =
-					getString(R.string.identity_fingerprint_hybrid_format);
-			String classicalFormat =
-					getString(R.string.identity_fingerprint_classical_format);
-			String myFp = com.professor.zerion.android.contact.identity
-					.IdentityDisplay.lines(keys.localSigningPub,
-							keys.localMlDsaPub, hybridFormat, classicalFormat);
-			String theirFp = com.professor.zerion.android.contact.identity
-					.IdentityDisplay.lines(keys.remoteSigningPub,
-							keys.remoteMlDsaPub, hybridFormat, classicalFormat);
-			safetyNumberLabel.setText(getString(
-					R.string.identity_safety_number_version_label, version));
-			safetyNumberValue.setText(formatSafetyNumberMultiline(safety));
-			myFingerprintValue.setText(myFp);
-			theirFingerprintValue.setText(theirFp);
-			identityCard.setVisibility(View.VISIBLE);
-			copySafetyNumberButton.setOnClickListener(v -> {
-				com.professor.zerion.android.util.Haptics.tap(v);
-				com.professor.zerion.android.util.SecureClipboard.copy(this,
-						getString(R.string.identity_section_title), safety);
-				android.widget.Toast.makeText(this,
-						R.string.identity_copied,
-						android.widget.Toast.LENGTH_SHORT).show();
-			});
+			if (keys != null) safetyNumberRow.setVisibility(View.VISIBLE);
 		});
 		viewModel.loadIdentityKeys();
 		viewModel.getAutoDeleteTimer().observe(this, timer -> {
@@ -190,6 +188,8 @@ public class ChatSettingsActivity extends ZerionActivity {
 				setAvatar(contactAvatar, contactItem);
 				contactName.setText(com.professor.zerion.android.util.DisplayNames.clean(
 						contactItem.getContact().getAuthor().getName()));
+				String alias = contactItem.getContact().getAlias();
+				nicknameValue.setText(alias == null ? "" : alias);
 
 				contactAvatar.setOnClickListener(v -> showAvatarFullScreen(contactItem));
 				boolean hybridSig = contactItem.getContact()
@@ -213,6 +213,9 @@ public class ChatSettingsActivity extends ZerionActivity {
 		viewModel.isContactConnected().observe(this, connected -> {
 			if (connected != null) {
 				contactStatus.setText(connected ? R.string.online : R.string.offline);
+				contactPresence.setBackgroundResource(connected
+						? R.drawable.bg_presence_online
+						: R.drawable.bg_presence_offline);
 			}
 		});
 
@@ -226,16 +229,8 @@ public class ChatSettingsActivity extends ZerionActivity {
 			boolean verified = contactItem != null
 					&& contactItem.getAuthorInfo().getStatus()
 					== AuthorInfo.Status.VERIFIED;
-			if (verified) {
-				trustIndicatorContainer.setVisibility(View.VISIBLE);
-				trustIndicator.setVisibility(View.VISIBLE);
-				trustIndicator.setImageResource(R.drawable.trust_indicator_verified);
-				trustIndicatorText.setVisibility(View.VISIBLE);
-				trustIndicatorText.setText(R.string.verified_contact);
-			} else {
-				trustIndicatorContainer.setVisibility(View.GONE);
-			}
-			markVerifiedButton.setVisibility(contactItem != null && !verified
+			verifiedPill.setVisibility(verified ? View.VISIBLE : View.GONE);
+			safetyNumberState.setVisibility(verified
 					? View.VISIBLE : View.GONE);
 		});
 
@@ -248,6 +243,19 @@ public class ChatSettingsActivity extends ZerionActivity {
 		vibrationSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
 			prefs.edit().putBoolean(PREF_VIBRATION_PREFIX + contactId.getInt(), isChecked).apply();
 		});
+	}
+
+	private void finishWith(int action) {
+		Intent result = new Intent();
+		result.putExtra(EXTRA_ACTION, action);
+		setResult(RESULT_OK, result);
+		finish();
+	}
+
+	private void openAllMedia() {
+		Intent media = new Intent(this, AllMediaActivity.class);
+		media.putExtra(CONTACT_ID, contactId.getInt());
+		startActivity(media);
 	}
 
 	private void loadSettings() {
@@ -339,28 +347,6 @@ public class ChatSettingsActivity extends ZerionActivity {
 		i.putExtra(com.professor.zerion.android.contact.add.remote
 				.AddContactActivity.EXTRA_RE_ADD_CONTACT, true);
 		startActivity(i);
-	}
-
-	private void confirmMarkVerified() {
-		new SecureAlertDialogBuilder(this)
-				.setTitle(R.string.identity_mark_verified_title)
-				.setMessage(R.string.identity_mark_verified_message)
-				.setPositiveButton(R.string.identity_mark_verified_confirm,
-						(dialog, which) -> viewModel.markContactVerified())
-				.setNegativeButton(android.R.string.cancel, null)
-				.show();
-	}
-
-	private static String formatSafetyNumberMultiline(String single) {
-		if (single == null || single.isEmpty()) return "";
-		String[] groups = single.split(" ");
-		StringBuilder sb = new StringBuilder();
-		for (int i = 0; i < groups.length; i++) {
-			if (i > 0 && i % 2 == 0) sb.append('\n');
-			else if (i > 0) sb.append("   ");
-			sb.append(groups[i]);
-		}
-		return sb.toString();
 	}
 
 	private void updateKeysCard() {

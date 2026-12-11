@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient"
+	android:fitsSystemWindows="true"
+	android:orientation="vertical">
+
+	<com.google.android.material.appbar.AppBarLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:background="@drawable/bg_toolbar_gradient"
+		app:elevation="0dp">
+
+		<com.google.android.material.appbar.MaterialToolbar
+			android:id="@+id/toolbar"
+			style="@style/Zerion.Toolbar"
+			android:layout_width="match_parent"
+			android:layout_height="?attr/actionBarSize"
+			app:title="@string/identity_safety_number_label" />
+
+	</com.google.android.material.appbar.AppBarLayout>
+
+	<ScrollView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingHorizontal="16dp"
+			android:paddingBottom="24dp">
+
+			<TextView
+				android:id="@+id/safety_number_label"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:background="@drawable/bg_status_pill"
+				android:gravity="center_vertical"
+				android:letterSpacing="0.08"
+				android:minHeight="48dp"
+				android:paddingStart="14dp"
+				android:paddingEnd="14dp"
+				android:text="@string/identity_safety_number_label"
+				android:textAllCaps="true"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			<TextView
+				android:id="@+id/compare_title"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="4dp"
+				android:layout_marginTop="6dp"
+				android:accessibilityHeading="true"
+				android:fontFamily="@font/space_grotesk"
+				android:textColor="@color/zerion_text_primary"
+				android:textFontWeight="600"
+				android:textSize="24sp"
+				app:fontFamily="@font/space_grotesk"
+				tools:text="Compare with Mira" />
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:background="@drawable/bg_settings_group"
+				android:orientation="vertical"
+				android:paddingHorizontal="20dp"
+				android:paddingTop="20dp"
+				android:paddingBottom="8dp">
+
+				<TextView
+					android:id="@+id/safety_number_value"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:fontFamily="@font/plex_mono_medium"
+					android:gravity="center_horizontal"
+					android:lineSpacingExtra="8dp"
+					android:textColor="@color/zerion_text_primary"
+					android:textIsSelectable="true"
+					android:textSize="22sp"
+					app:fontFamily="@font/plex_mono_medium"
+					tools:text="1234567890   1234567890\n1234567890   1234567890\n1234567890   1234567890" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/copy_safety_number_button"
+					style="@style/Zerion.Button.Text"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_gravity="center_horizontal"
+					android:layout_marginTop="8dp"
+					android:text="@string/identity_copy"
+					app:icon="@drawable/ic_content_copy"
+					app:iconGravity="textStart" />
+
+			</LinearLayout>
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="4dp"
+				android:layout_marginTop="16dp"
+				android:layout_marginEnd="4dp"
+				android:lineSpacingExtra="2dp"
+				android:text="@string/identity_safety_number_explain"
+				android:textColor="@color/zerion_text_secondary"
+				android:textSize="14sp" />
+
+			<TextView
+				style="@style/Zerion.Settings.SectionHeader"
+				android:text="@string/identity_my_fingerprint_label" />
+
+			<LinearLayout
+				android:id="@+id/my_fingerprint_rows"
+				style="@style/Zerion.Settings.Group" />
+
+			<TextView
+				style="@style/Zerion.Settings.SectionHeader"
+				android:text="@string/identity_their_fingerprint_label" />
+
+			<LinearLayout
+				android:id="@+id/their_fingerprint_rows"
+				style="@style/Zerion.Settings.Group" />
+
+		</LinearLayout>
+
+	</ScrollView>
+
+	<FrameLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:paddingHorizontal="20dp"
+		android:paddingTop="8dp"
+		android:paddingBottom="16dp">
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/mark_verified_button"
+			style="@style/Zerion.Button.Primary"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/identity_mark_verified"
+			android:visibility="gone"
+			tools:visibility="visible" />
+
+		<TextView
+			android:id="@+id/verified_pill"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center_horizontal"
+			android:background="@drawable/bg_status_pill"
+			android:drawablePadding="8dp"
+			android:gravity="center_vertical"
+			android:letterSpacing="0.08"
+			android:minHeight="48dp"
+			android:paddingStart="14dp"
+			android:paddingEnd="14dp"
+			android:text="@string/peer_trust_level_verified"
+			android:textAllCaps="true"
+			android:textAppearance="@style/TextAppearance.Zerion.Meta"
+			android:textColor="?attr/zerionColorOnSurfaceMuted"
+			android:visibility="gone"
+			app:drawableStartCompat="@drawable/ic_dot_success" />
+
+	</FrameLayout>
+
+</LinearLayout>

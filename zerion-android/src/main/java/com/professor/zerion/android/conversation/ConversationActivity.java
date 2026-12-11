@@ -296,11 +296,7 @@ public class ConversationActivity extends ZerionActivity
 		}
 		View titleBlock = toolbar.findViewById(R.id.toolbarTitleBlock);
 		if (titleBlock != null) {
-			titleBlock.setOnClickListener(v -> {
-				Intent intent = new Intent(this, ChatSettingsActivity.class);
-				intent.putExtra(CONTACT_ID, contactId.getInt());
-				startActivity(intent);
-			});
+			titleBlock.setOnClickListener(v -> openContactInfo());
 		}
 
 		viewModel.getContactItem().observe(this, contactItem -> {
@@ -356,6 +352,11 @@ public class ConversationActivity extends ZerionActivity
 		layoutManager = new LinearLayoutManager(this);
 		list.setLayoutManager(layoutManager);
 		list.setAdapter(adapter);
+		ChatDateSeparators.install(list.getRecyclerView(), adapter,
+				position -> {
+					ConversationItem item = adapter.getItemAt(position);
+					return item == null ? -1 : item.getTime();
+				});
 		list.setEmptyImage(R.drawable.il_empty_state_contact_list);
 		list.setEmptyText(getString(R.string.no_private_messages));
 		list.setEmptyAction(getString(R.string.no_private_messages_action));
@@ -701,9 +702,34 @@ public class ConversationActivity extends ZerionActivity
 	}
 
 	private void openContactInfo() {
+		boolean mesh = viewModel != null && viewModel.isOfflineMode();
 		Intent intent = new Intent(this, ChatSettingsActivity.class);
 		intent.putExtra(CONTACT_ID, contactId.getInt());
-		startActivity(intent);
+		intent.putExtra(ChatSettingsActivity.EXTRA_FROM_CHAT, true);
+		intent.putExtra(ChatSettingsActivity.EXTRA_CAN_CALL,
+				voiceCallsEnabled && !mesh);
+		intent.putExtra(ChatSettingsActivity.EXTRA_CAN_INTRODUCE,
+				introductionSupported && !mesh);
+		startActivityForResult(intent, REQUEST_CONTACT_INFO);
+	}
+
+	private void runContactInfoAction(int action) {
+		if (action == ChatSettingsActivity.ACTION_CALL) {
+			if (profilePrefs.getBoolean(
+					com.professor.zerion.android.settings.SecurityFragment
+							.PREF_VOICE_CALLS_ENABLED, true)) {
+				startVoiceCall();
+			}
+		} else if (action == ChatSettingsActivity.ACTION_INTRODUCE) {
+			if (contactId == null) return;
+			Intent intent = new Intent(this, IntroductionActivity.class);
+			intent.putExtra(CONTACT_ID, contactId.getInt());
+			startActivityForResult(intent, REQUEST_INTRODUCTION);
+		} else if (action == ChatSettingsActivity.ACTION_CLEAR_CHAT) {
+			askToClearChat();
+		} else if (action == ChatSettingsActivity.ACTION_DELETE_CONTACT) {
+			askToRemoveContact();
+		}
 	}
 
 	@UiThread
@@ -776,6 +802,7 @@ public class ConversationActivity extends ZerionActivity
 	private static final int REQUEST_RECORD_VIDEO = 1008;
 	private static final int REQUEST_VIDEO_CAMERA_PERMISSION = 1009;
 	private static final int REQUEST_VIDEO_CALL = 1010;
+	private static final int REQUEST_CONTACT_INFO = 1011;
 	private Uri photoUri;
 	private Uri videoUri;
 	private java.io.File recordedVideoFile;
@@ -1048,7 +1075,12 @@ public class ConversationActivity extends ZerionActivity
 			@Nullable Intent data) {
 		super.onActivityResult(request, result, data);
 
-		if (request == REQUEST_INTRODUCTION && result == RESULT_OK) {
+		if (request == REQUEST_CONTACT_INFO) {
+			if (result == RESULT_OK && data != null) {
+				runContactInfoAction(data.getIntExtra(
+						ChatSettingsActivity.EXTRA_ACTION, 0));
+			}
+		} else if (request == REQUEST_INTRODUCTION && result == RESULT_OK) {
 			new ZerionSnackbarBuilder()
 					.make(list, R.string.introduction_sent,
 							Snackbar.LENGTH_SHORT)
@@ -1253,9 +1285,7 @@ public class ConversationActivity extends ZerionActivity
 			startActivity(intent);
 			return true;
 		} else if (itemId == R.id.action_chat_settings) {
-			Intent intent = new Intent(this, ChatSettingsActivity.class);
-			intent.putExtra(CONTACT_ID, contactId.getInt());
-			startActivity(intent);
+			openContactInfo();
 			return true;
 		} else if (itemId == R.id.action_introduction) {
 			if (contactId == null) return true;
@@ -2948,9 +2978,7 @@ public class ConversationActivity extends ZerionActivity
 
 	@Override
 	public void onAutoDeleteTimerNoticeClicked() {
-		Intent intent = new Intent(this, ChatSettingsActivity.class);
-		intent.putExtra(CONTACT_ID, contactId.getInt());
-		startActivity(intent);
+		openContactInfo();
 	}
 
 	private void handleSecurityException(Exception e) {

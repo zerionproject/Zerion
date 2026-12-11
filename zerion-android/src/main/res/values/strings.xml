@@ -130,6 +130,9 @@
 	<string name="identity_their_fingerprint_label">Their fingerprint</string>
 	<string name="identity_copied">Copied to clipboard</string>
 	<string name="identity_copy">Copy</string>
+	<string name="identity_compare_with">Compare with %1$s</string>
+	<string name="contact_info_call">Call</string>
+	<string name="contact_info_timer">Timer</string>
 	<string name="settings_my_identity_title">My identity</string>
 	<string name="settings_my_identity_summary">View your fingerprint to share with new contacts</string>
 	<string name="conversation_subtitle_encrypted">End-to-end encrypted</string>
@@ -1567,6 +1570,7 @@
 	<string name="welcome_create">Create new account</string>
 	<string name="welcome_import_file">Import from backup file</string>
 	<string name="welcome_receive">Receive from another phone</string>
+	<string name="welcome_receive_summary">Move your account over, phone to phone</string>
 
 	<string name="profiles_settings_title">Profiles</string>
 	<string name="profiles_settings_summary">Create, switch, or delete hidden profiles</string>
@@ -1957,6 +1961,13 @@
 	<string name="voice_call_status_failed">Call failed: %1$s</string>
 	<string name="voice_call_status_mic_permission">Microphone permission required</string>
 	<string name="voice_call_reason_connection_failed">Connection failed</string>
+	<string name="qr_mode_my_code">My code</string>
+	<string name="qr_mode_scan_theirs">Scan theirs</string>
+	<string name="voice_call_failed_label">Call failed</string>
+	<string name="voice_call_failed_likely_title">Most likely</string>
+	<string name="voice_call_failed_likely_message">%1$s is not online right now, or their phone could not be reached in time. Calls need both phones online at the same moment.</string>
+	<string name="voice_call_send_message_instead">Send a message instead</string>
+	<string name="voice_call_reply_with_message">Reply with a message</string>
 	<string name="voice_call_video_label_on">Video on</string>
 
 	<string name="conversation_delete_title">Delete messages</string>
