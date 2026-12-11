@@ -87,6 +87,8 @@ public class VoiceCallActivity extends AppCompatActivity {
 
 	private View incomingCallLayout;
 	private View activeCallLayout;
+	private View callFailedLayout;
+	private TextView callFailedMessage;
 
 	private LinearLayout networkQualityContainer;
 	private ImageView signalStrengthIcon;
@@ -233,6 +235,17 @@ public class VoiceCallActivity extends AppCompatActivity {
 			requestAudioPermission();
 		}
 
+		startCallService(callerAddress);
+
+		if (isIncoming) {
+			showIncomingCallUI();
+			if (intent.getBooleanExtra(EXTRA_ANSWER, false)) requestAnswer();
+		} else {
+			showOutgoingCallUI();
+		}
+	}
+
+	private void startCallService(@Nullable String callerAddress) {
 		Intent serviceIntent = new Intent(this, VoiceCallService.class);
 		serviceIntent.putExtra(EXTRA_CONTACT_ID, contactId.getInt());
 		serviceIntent.putExtra(EXTRA_IS_INCOMING, isIncoming);
@@ -244,17 +257,14 @@ public class VoiceCallActivity extends AppCompatActivity {
 
 		startService(serviceIntent);
 		bindService(serviceIntent, serviceConnection, Context.BIND_AUTO_CREATE);
+	}
 
-		if (isIncoming) {
-			showIncomingCallUI();
-			if (intent.getBooleanExtra(EXTRA_ANSWER, false)) requestAnswer();
-		} else {
-			showActiveCallUI();
-			showStatus(autoVideo ?
-					getString(R.string.voice_call_status_video_connecting)
-					: getString(R.string.voice_call_status_connecting));
-			playDialTone();
-		}
+	private void showOutgoingCallUI() {
+		showActiveCallUI();
+		showStatus(autoVideo ?
+				getString(R.string.voice_call_status_video_connecting)
+				: getString(R.string.voice_call_status_connecting));
+		playDialTone();
 	}
 
 	static View tapSafeContent(AppCompatActivity activity) {
@@ -564,6 +574,18 @@ public class VoiceCallActivity extends AppCompatActivity {
 		declineCallButton = findViewById(R.id.decline_call_button);
 		acceptCallButton.setFilterTouchesWhenObscured(true);
 		declineCallButton.setFilterTouchesWhenObscured(true);
+		callFailedLayout = findViewById(R.id.call_failed_layout);
+		callFailedMessage = findViewById(R.id.call_failed_message);
+		View replyButton = findViewById(R.id.reply_with_message_button);
+		replyButton.setFilterTouchesWhenObscured(true);
+		replyButton.setOnClickListener(
+				v -> runWhenUnlocked(this::replyWithMessage));
+		findViewById(R.id.call_failed_message_button).setOnClickListener(
+				v -> openChat());
+		findViewById(R.id.call_failed_retry_button).setOnClickListener(
+				v -> retryCall());
+		findViewById(R.id.call_failed_close_button).setOnClickListener(
+				v -> finish());
 		muteButton = findViewById(R.id.mute_button);
 		speakerButton = findViewById(R.id.speaker_button);
 
@@ -704,7 +726,72 @@ public class VoiceCallActivity extends AppCompatActivity {
 	private void showActiveCallUI() {
 		incomingCallLayout.setVisibility(View.GONE);
 		activeCallLayout.setVisibility(View.VISIBLE);
+		callFailedLayout.setVisibility(View.GONE);
+		showCallLabel(false);
 		stopRingtone();
+	}
+
+	private void showCallLabel(boolean failed) {
+		TextView label = findViewById(R.id.call_type_label);
+		if (label == null) return;
+		label.setText(failed ? R.string.voice_call_failed_label
+				: R.string.zerion_call);
+		label.setCompoundDrawablesRelativeWithIntrinsicBounds(failed
+				? R.drawable.ic_dot_danger : R.drawable.ic_dot_success,
+				0, 0, 0);
+	}
+
+	static boolean offersFailedCallChoices(boolean incoming,
+			boolean concealed, boolean video) {
+		return !incoming && !concealed && !video;
+	}
+
+	private void showFailedCallChoices() {
+		incomingCallLayout.setVisibility(View.GONE);
+		activeCallLayout.setVisibility(View.GONE);
+		networkQualityContainer.setVisibility(View.GONE);
+		callDuration.setVisibility(View.GONE);
+		String name = contactName != null && !contactName.isEmpty()
+				? contactName : getString(R.string.contact);
+		callFailedMessage.setText(getString(
+				R.string.voice_call_failed_likely_message, name));
+		showCallLabel(true);
+		callFailedLayout.setVisibility(View.VISIBLE);
+	}
+
+	private boolean failedChoicesShown() {
+		return callFailedLayout != null
+				&& callFailedLayout.getVisibility() == View.VISIBLE;
+	}
+
+	private void retryCall() {
+		if (contactId == null || isIncoming) return;
+		isFinishing = false;
+		callDuration.stop();
+		startCallService(null);
+		showOutgoingCallUI();
+	}
+
+	private void openChat() {
+		if (contactId == null) {
+			finish();
+			return;
+		}
+		Intent chat = new Intent(this, com.professor.zerion.android
+				.conversation.ConversationActivity.class);
+		chat.putExtra(com.professor.zerion.android.conversation
+				.ConversationActivity.CONTACT_ID, contactId.getInt());
+		chat.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+		startActivity(chat);
+		finish();
+	}
+
+	private void replyWithMessage() {
+		if (isBound && voiceCallService != null) {
+			voiceCallService.declineCall();
+		}
+		stopRingtone();
+		openChat();
 	}
 
 	private void acceptCall() {
@@ -879,7 +966,10 @@ public class VoiceCallActivity extends AppCompatActivity {
 			stopDialTone();
 			showStatus(
 					getString(R.string.voice_call_status_failed, reason));
-			if (!isFinishing) {
+			if (offersFailedCallChoices(isIncoming, callerConcealed(),
+					isVideoActive)) {
+				showFailedCallChoices();
+			} else if (!isFinishing) {
 				isFinishing = true;
 				handler.postDelayed(this::finish, 2000);
 			}
@@ -986,10 +1076,12 @@ public class VoiceCallActivity extends AppCompatActivity {
 	public void onPictureInPictureModeChanged(boolean inPip) {
 		super.onPictureInPictureModeChanged(inPip);
 		int controlsVisibility = inPip ? View.GONE : View.VISIBLE;
-		if (activeCallLayout != null) activeCallLayout.setVisibility(controlsVisibility);
+		int liveVisibility = inPip || failedChoicesShown()
+				? View.GONE : View.VISIBLE;
+		if (activeCallLayout != null) activeCallLayout.setVisibility(liveVisibility);
 		if (contactNameText != null) contactNameText.setVisibility(controlsVisibility);
 		if (callStatusText != null) callStatusText.setVisibility(controlsVisibility);
-		if (callDuration != null) callDuration.setVisibility(controlsVisibility);
+		if (callDuration != null) callDuration.setVisibility(liveVisibility);
 	}
 
 	@Override
@@ -1279,7 +1371,8 @@ public class VoiceCallActivity extends AppCompatActivity {
 				callStatusText.setVisibility(View.VISIBLE);
 			}
 			if (callDuration != null) {
-				callDuration.setVisibility(View.VISIBLE);
+				callDuration.setVisibility(failedChoicesShown()
+						? View.GONE : View.VISIBLE);
 			}
 			TextView callTypeLabel = findViewById(R.id.call_type_label);
 			if (callTypeLabel != null) {
@@ -1449,5 +1542,9 @@ public class VoiceCallActivity extends AppCompatActivity {
 
 	@Override
 	public void onBackPressed() {
+		if (callFailedLayout != null
+				&& callFailedLayout.getVisibility() == View.VISIBLE) {
+			finish();
+		}
 	}
 }
