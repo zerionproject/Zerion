@@ -1003,7 +1003,7 @@
 	<string name="vault_settings_autolock">Tid till automatisk låsning</string>
 	<string name="vault_settings_clear_clipboard">Rensa urklipp efter</string>
 	<string name="vault_settings_hide_content">Dölj innehåll i appväxlaren</string>
-	<string name="vault_settings_hide_content_summary">Gör valvets innehåll suddigt när du byter app</string>
+	<string name="vault_settings_hide_content_summary">Blockerar även skärmbilder och skärminspelningar av valvet</string>
 	<string name="vault_settings_export">Exportera valv</string>
 	<string name="vault_settings_export_summary">Skapa krypterad säkerhetskopia</string>
 	<string name="vault_settings_wipe">Radera valvet</string>
@@ -1236,7 +1236,7 @@
 	<string name="vault_delete_confirm_message">Är du säker på att du vill radera den här anteckningen? Åtgärden kan inte ångras.</string>
 	<string name="vault_save_note">Spara anteckning</string>
 	<string name="vault_lock_note">Lösenordsskydda</string>
-	<string name="vault_note_password_hint">Anteckningens lösenord (valfritt)</string>
+	<string name="vault_note_password_hint">Anteckningens lösenord</string>
 	<string name="vault_progress_saving">Sparar...</string>
 	<string name="vault_progress_loading">Läser in...</string>
 	<string name="vault_error_title_empty">Titeln får inte vara tom</string>

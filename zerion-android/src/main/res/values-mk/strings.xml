@@ -942,7 +942,7 @@
 	<string name="vault_settings_autolock">Време до автоматско заклучување</string>
 	<string name="vault_settings_clear_clipboard">Исчисти ја привремената меморија по</string>
 	<string name="vault_settings_hide_content">Скриј ја содржината во прегледот на апликации</string>
-	<string name="vault_settings_hide_content_summary">Замати ја содржината на сефот при менување апликации</string>
+	<string name="vault_settings_hide_content_summary">Ги блокира и снимките од екранот и снимањето на екранот на сефот</string>
 	<string name="vault_settings_export">Извези го сефот</string>
 	<string name="vault_settings_export_summary">Создај шифрирана резервна копија</string>
 	<string name="vault_settings_wipe">Избриши го сефот</string>
@@ -1182,7 +1182,7 @@
 	<string name="vault_delete_confirm_message">Дали си сигурен дека сакаш да ја избришеш оваа белешка? Ова дејство не може да се поништи.</string>
 	<string name="vault_save_note">Зачувај белешка</string>
 	<string name="vault_lock_note">Заштити со лозинка</string>
-	<string name="vault_note_password_hint">Лозинка за белешката (по избор)</string>
+	<string name="vault_note_password_hint">Лозинка за белешката</string>
 	<string name="vault_progress_saving">Се зачувува...</string>
 	<string name="vault_progress_loading">Се вчитува...</string>
 	<string name="vault_error_title_empty">Насловот не може да биде празен</string>

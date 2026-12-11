@@ -906,7 +906,7 @@
 	<string name="vault_settings_autolock">স্বয়ংক্রিয় লকের সময়</string>
 	<string name="vault_settings_clear_clipboard">ক্লিপবোর্ড মুছে ফেলার সময়</string>
 	<string name="vault_settings_hide_content">অ্যাপ সুইচারে কনটেন্ট লুকান</string>
-	<string name="vault_settings_hide_content_summary">অ্যাপ পরিবর্তনের সময় Vault-এর কনটেন্ট ঝাপসা করুন</string>
+	<string name="vault_settings_hide_content_summary">Vault-এর স্ক্রিনশট ও স্ক্রিন রেকর্ডিংও ব্লক করে</string>
 	<string name="vault_settings_export">Vault এক্সপোর্ট করুন</string>
 	<string name="vault_settings_export_summary">এনক্রিপ্ট করা ব্যাকআপ তৈরি করুন</string>
 	<string name="vault_settings_wipe">Vault মুছে ফেলুন</string>
@@ -1135,7 +1135,7 @@
 	<string name="vault_delete_confirm_message">আপনি কি নিশ্চিত যে এই নোটটি মুছে ফেলতে চান? এটি আর ফেরানো যাবে না।</string>
 	<string name="vault_save_note">নোট সংরক্ষণ করুন</string>
 	<string name="vault_lock_note">পাসওয়ার্ড দিয়ে সুরক্ষিত করুন</string>
-	<string name="vault_note_password_hint">নোটের পাসওয়ার্ড (ঐচ্ছিক)</string>
+	<string name="vault_note_password_hint">নোটের পাসওয়ার্ড</string>
 	<string name="vault_progress_saving">সংরক্ষণ করা হচ্ছে...</string>
 	<string name="vault_progress_loading">লোড হচ্ছে...</string>
 	<string name="vault_error_title_empty">শিরোনাম খালি রাখা যাবে না</string>

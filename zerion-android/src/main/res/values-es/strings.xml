@@ -734,7 +734,7 @@
 	<string name="vault_settings_autolock">Tiempo de bloqueo automático</string>
 	<string name="vault_settings_clear_clipboard">Borrar portapapeles después de</string>
 	<string name="vault_settings_hide_content">Ocultar contenido en el selector de aplicaciones</string>
-	<string name="vault_settings_hide_content_summary">Difuminar el contenido del baúl al cambiar de aplicación</string>
+	<string name="vault_settings_hide_content_summary">También bloquea las capturas y grabaciones de pantalla del baúl</string>
 	<string name="vault_settings_export">Exportar baúl</string>
 	<string name="vault_settings_export_summary">Crear copia de seguridad cifrada</string>
 	<string name="vault_settings_wipe">Borrar baúl</string>
@@ -963,7 +963,7 @@
 	<string name="vault_delete_confirm_message">¿Seguro que quieres eliminar esta nota? Esta acción no se puede deshacer.</string>
 	<string name="vault_save_note">Guardar nota</string>
 	<string name="vault_lock_note">Proteger con contraseña</string>
-	<string name="vault_note_password_hint">Contraseña de la nota (opcional)</string>
+	<string name="vault_note_password_hint">Contraseña de la nota</string>
 	<string name="vault_progress_saving">Guardando...</string>
 	<string name="vault_progress_loading">Cargando...</string>
 	<string name="vault_error_title_empty">El título no puede estar vacío</string>

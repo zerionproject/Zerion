@@ -670,7 +670,7 @@
 	<string name="vault_settings_autolock">Time-out voor automatisch vergrendelen</string>
 	<string name="vault_settings_clear_clipboard">Klembord wissen na</string>
 	<string name="vault_settings_hide_content">Inhoud verbergen in app-overzicht</string>
-	<string name="vault_settings_hide_content_summary">Vervaag kluisinhoud bij het wisselen van apps</string>
+	<string name="vault_settings_hide_content_summary">Blokkeert ook schermafbeeldingen en schermopnames van de kluis</string>
 	<string name="vault_settings_export">Kluis exporteren</string>
 	<string name="vault_settings_export_summary">Versleutelde back-up maken</string>
 	<string name="vault_settings_wipe">Kluis wissen</string>
@@ -944,7 +944,7 @@
 	<string name="vault_delete_confirm_message">Weet je zeker dat je deze notitie wilt verwijderen? Dit kan niet ongedaan worden gemaakt.</string>
 	<string name="vault_save_note">Notitie opslaan</string>
 	<string name="vault_lock_note">Met wachtwoord beveiligen</string>
-	<string name="vault_note_password_hint">Notitiewachtwoord (optioneel)</string>
+	<string name="vault_note_password_hint">Notitiewachtwoord</string>
 	<string name="vault_progress_saving">Opslaan...</string>
 	<string name="vault_progress_loading">Laden...</string>
 	<string name="vault_error_title_empty">Titel mag niet leeg zijn</string>

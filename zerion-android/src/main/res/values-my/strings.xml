@@ -869,7 +869,7 @@
 	<string name="vault_settings_autolock">အလိုအလျောက် သော့ခတ်ချိန်</string>
 	<string name="vault_settings_clear_clipboard">ကလစ်ဘုတ်ကို ရှင်းလင်းမည့်အချိန်</string>
 	<string name="vault_settings_hide_content">အက်ပ်ပြောင်းရာတွင် အကြောင်းအရာကို ဖျောက်ထားရန်</string>
-	<string name="vault_settings_hide_content_summary">အက်ပ်ပြောင်းသည့်အခါ လုံခြုံသေတ္တာ အကြောင်းအရာကို ဝါးထားရန်</string>
+	<string name="vault_settings_hide_content_summary">လုံခြုံသေတ္တာ၏ စခရင်ရှော့နှင့် စခရင် ဗီဒီယို ရိုက်ကူးခြင်းကိုလည်း ပိတ်ဆို့သည်</string>
 	<string name="vault_settings_export">လုံခြုံသေတ္တာကို ထုတ်ယူမည်</string>
 	<string name="vault_settings_export_summary">ကုဒ်ဝှက်ထားသော အရန်သိမ်းဆည်းမှု ဖန်တီးမည်</string>
 	<string name="vault_settings_wipe">လုံခြုံသေတ္တာကို အပြီးဖျက်မည်</string>
@@ -1101,7 +1101,7 @@
 	<string name="vault_delete_confirm_message">ဤမှတ်စုကို ဖျက်ရန် သေချာပါသလား? ဤလုပ်ဆောင်ချက်ကို နောက်ပြန်လုပ်၍ မရပါ။</string>
 	<string name="vault_save_note">မှတ်စု သိမ်းမည်</string>
 	<string name="vault_lock_note">စကားဝှက်ဖြင့် ကာကွယ်မည်</string>
-	<string name="vault_note_password_hint">မှတ်စု စကားဝှက် (မဖြစ်မနေမဟုတ်ပါ)</string>
+	<string name="vault_note_password_hint">မှတ်စု စကားဝှက်</string>
 	<string name="vault_progress_saving">သိမ်းနေသည်...</string>
 	<string name="vault_progress_loading">ဖွင့်နေသည်...</string>
 	<string name="vault_error_title_empty">ခေါင်းစဉ် ဗလာ ဖြစ်၍ မရပါ</string>

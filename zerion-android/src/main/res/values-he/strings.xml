@@ -968,7 +968,7 @@
 	<string name="vault_settings_autolock">זמן עד נעילה אוטומטית</string>
 	<string name="vault_settings_clear_clipboard">ניקוי הלוח אחרי</string>
 	<string name="vault_settings_hide_content">הסתרת התוכן במחליף האפליקציות</string>
-	<string name="vault_settings_hide_content_summary">טשטוש תוכן הכספת במעבר בין אפליקציות</string>
+	<string name="vault_settings_hide_content_summary">חוסם גם צילומי מסך והקלטות מסך של הכספת</string>
 	<string name="vault_settings_export">ייצוא הכספת</string>
 	<string name="vault_settings_export_summary">יצירת גיבוי מוצפן</string>
 	<string name="vault_settings_wipe">מחיקת הכספת</string>
@@ -1212,7 +1212,7 @@
 	<string name="vault_delete_confirm_message">למחוק את הפתק הזה? אי אפשר לבטל את הפעולה הזו.</string>
 	<string name="vault_save_note">שמירת הפתק</string>
 	<string name="vault_lock_note">הגנה בסיסמה</string>
-	<string name="vault_note_password_hint">סיסמת הפתק (רשות)</string>
+	<string name="vault_note_password_hint">סיסמת הפתק</string>
 	<string name="vault_progress_saving">שומר...</string>
 	<string name="vault_progress_loading">טוען...</string>
 	<string name="vault_error_title_empty">הכותרת לא יכולה להיות ריקה</string>

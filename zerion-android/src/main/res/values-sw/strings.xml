@@ -933,7 +933,7 @@ Umepoteza nenosiri.</string>
 	<string name="vault_settings_autolock">Muda wa kujifunga kiotomatiki</string>
 	<string name="vault_settings_clear_clipboard">Futa ubao wa kunakili baada ya</string>
 	<string name="vault_settings_hide_content">Ficha maudhui kwenye kibadilisha programu</string>
-	<string name="vault_settings_hide_content_summary">Fifisha maudhui ya Hazina unapobadilisha programu</string>
+	<string name="vault_settings_hide_content_summary">Pia huzuia picha za skrini na rekodi za skrini za Hazina</string>
 	<string name="vault_settings_export">Hamisha Hazina</string>
 	<string name="vault_settings_export_summary">Tengeneza nakala rudufu iliyosimbwa kwa njia fiche</string>
 	<string name="vault_settings_wipe">Futa Hazina kabisa</string>
@@ -1173,7 +1173,7 @@ Umepoteza nenosiri.</string>
 	<string name="vault_delete_confirm_message">Una uhakika unataka kufuta dokezo hili? Kitendo hiki hakiwezi kutenduliwa.</string>
 	<string name="vault_save_note">Hifadhi dokezo</string>
 	<string name="vault_lock_note">Linda kwa nenosiri</string>
-	<string name="vault_note_password_hint">Nenosiri la dokezo (si lazima)</string>
+	<string name="vault_note_password_hint">Nenosiri la dokezo</string>
 	<string name="vault_progress_saving">Inahifadhi...</string>
 	<string name="vault_progress_loading">Inapakia...</string>
 	<string name="vault_error_title_empty">Kichwa hakiwezi kuwa tupu</string>

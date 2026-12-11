@@ -721,7 +721,7 @@
 	<string name="vault_settings_autolock">مهلة القفل التلقائي</string>
 	<string name="vault_settings_clear_clipboard">مسح الحافظة بعد</string>
 	<string name="vault_settings_hide_content">إخفاء المحتوى في مبدّل التطبيقات</string>
-	<string name="vault_settings_hide_content_summary">تمويه محتوى الخزنة عند التبديل بين التطبيقات</string>
+	<string name="vault_settings_hide_content_summary">يمنع أيضًا لقطات الشاشة وتسجيلات الشاشة للخزنة</string>
 	<string name="vault_settings_export">تصدير الخزنة</string>
 	<string name="vault_settings_export_summary">إنشاء نسخة احتياطية مشفّرة</string>
 	<string name="vault_settings_wipe">مسح الخزنة</string>
@@ -950,7 +950,7 @@
 	<string name="vault_delete_confirm_message">هل أنت متأكد أنك تريد حذف هذه الملاحظة؟ لا يمكن التراجع عن هذا الإجراء.</string>
 	<string name="vault_save_note">حفظ الملاحظة</string>
 	<string name="vault_lock_note">الحماية بكلمة مرور</string>
-	<string name="vault_note_password_hint">كلمة مرور الملاحظة (اختياري)</string>
+	<string name="vault_note_password_hint">كلمة مرور الملاحظة</string>
 	<string name="vault_progress_saving">جارٍ الحفظ...</string>
 	<string name="vault_progress_loading">جارٍ التحميل...</string>
 	<string name="vault_error_title_empty">لا يمكن أن يكون العنوان فارغًا</string>

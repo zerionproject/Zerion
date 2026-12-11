@@ -1012,7 +1012,7 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="vault_settings_autolock">Afati i kyçjes automatike</string>
 	<string name="vault_settings_clear_clipboard">Pastro të papastrën pas</string>
 	<string name="vault_settings_hide_content">Fshih përmbajtjen te këmbyesi i aplikacioneve</string>
-	<string name="vault_settings_hide_content_summary">Turbullo përmbajtjen e kasafortës kur ndërron aplikacion</string>
+	<string name="vault_settings_hide_content_summary">Bllokon edhe pamjet dhe regjistrimet e ekranit të kasafortës</string>
 	<string name="vault_settings_export">Eksporto kasafortën</string>
 	<string name="vault_settings_export_summary">Krijo një kopjeruajtje të fshehtëzuar</string>
 	<string name="vault_settings_wipe">Fshi kasafortën</string>
@@ -1241,7 +1241,7 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="vault_delete_confirm_message">Je i sigurt që dëshiron ta fshish këtë shënim? Ky veprim nuk mund të zhbëhet.</string>
 	<string name="vault_save_note">Ruaj shënimin</string>
 	<string name="vault_lock_note">Mbroje me fjalëkalim</string>
-	<string name="vault_note_password_hint">Fjalëkalimi i shënimit (opsional)</string>
+	<string name="vault_note_password_hint">Fjalëkalimi i shënimit</string>
 	<string name="vault_progress_saving">Po ruhet...</string>
 	<string name="vault_progress_loading">Po ngarkohet...</string>
 	<string name="vault_error_title_empty">Titulli nuk mund të jetë bosh</string>

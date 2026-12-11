@@ -237,7 +237,9 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		if (s.state == XmrSyncState.SYNCED && s.scanComplete()
 				&& s.unlockedAtomic != s.balanceAtomic) {
 			unlockedValue.setVisibility(View.VISIBLE);
-			unlockedValue.setText(formatXmr(s.unlockedAtomic) + " XMR available");
+			unlockedValue.setText(getString(
+					R.string.wallet_xmr_send_available,
+					formatXmr(s.unlockedAtomic)));
 		} else {
 			unlockedValue.setVisibility(View.GONE);
 		}
@@ -303,7 +305,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			status.setText(tx.uncertain
 					? getString(R.string.wallet_xmr_tx_state_unresolved)
 					: tx.pending ? getString(R.string.wallet_tx_pending)
-					: tx.confirmations + " conf");
+					: getString(R.string.wallet_confirmations,
+							tx.confirmations));
 			if (tx.uncertain) {
 				status.setTextColor(getResources().getColor(
 						R.color.zerion_warning_text, null));

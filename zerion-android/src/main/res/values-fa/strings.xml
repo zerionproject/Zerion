@@ -894,7 +894,7 @@
 	<string name="vault_settings_autolock">زمان قفل خودکار</string>
 	<string name="vault_settings_clear_clipboard">پاک کردن کلیپ‌بورد پس از</string>
 	<string name="vault_settings_hide_content">پنهان کردن محتوا در فهرست برنامه‌های اخیر</string>
-	<string name="vault_settings_hide_content_summary">مات کردن محتوای گاوصندوق هنگام جابه‌جایی بین برنامه‌ها</string>
+	<string name="vault_settings_hide_content_summary">از اسکرین‌شات و ضبط صفحه از گاوصندوق نیز جلوگیری می‌کند</string>
 	<string name="vault_settings_export">خروجی گرفتن از گاوصندوق</string>
 	<string name="vault_settings_export_summary">ایجاد نسخه پشتیبان رمزگذاری‌شده</string>
 	<string name="vault_settings_wipe">پاک کردن گاوصندوق</string>
@@ -1128,7 +1128,7 @@
 	<string name="vault_delete_confirm_message">آیا مطمئنید که می‌خواهید این یادداشت را حذف کنید؟ این کار قابل بازگشت نیست.</string>
 	<string name="vault_save_note">ذخیره یادداشت</string>
 	<string name="vault_lock_note">محافظت با رمز عبور</string>
-	<string name="vault_note_password_hint">رمز عبور یادداشت (اختیاری)</string>
+	<string name="vault_note_password_hint">رمز عبور یادداشت</string>
 	<string name="vault_progress_saving">در حال ذخیره...</string>
 	<string name="vault_progress_loading">در حال بارگیری...</string>
 	<string name="vault_error_title_empty">عنوان نمی‌تواند خالی باشد</string>

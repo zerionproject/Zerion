@@ -1079,7 +1079,7 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="vault_settings_autolock">Tempo até ao bloqueio automático</string>
 	<string name="vault_settings_clear_clipboard">Limpar a área de transferência após</string>
 	<string name="vault_settings_hide_content">Ocultar o conteúdo no alternador de aplicações</string>
-	<string name="vault_settings_hide_content_summary">Desfocar o conteúdo do cofre ao mudar de aplicação</string>
+	<string name="vault_settings_hide_content_summary">Também bloqueia capturas de ecrã e gravações de ecrã do cofre</string>
 	<string name="vault_settings_export">Exportar cofre</string>
 	<string name="vault_settings_export_summary">Criar uma cópia de segurança encriptada</string>
 	<string name="vault_settings_wipe">Apagar o cofre</string>
@@ -1308,7 +1308,7 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="vault_delete_confirm_message">Tem a certeza de que pretende eliminar esta nota? Esta ação não pode ser anulada.</string>
 	<string name="vault_save_note">Guardar nota</string>
 	<string name="vault_lock_note">Proteger com palavra-passe</string>
-	<string name="vault_note_password_hint">Palavra-passe da nota (opcional)</string>
+	<string name="vault_note_password_hint">Palavra-passe da nota</string>
 	<string name="vault_progress_saving">A guardar...</string>
 	<string name="vault_progress_loading">A carregar...</string>
 	<string name="vault_error_title_empty">O título não pode estar vazio</string>

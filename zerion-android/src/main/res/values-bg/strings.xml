@@ -896,7 +896,7 @@
 	<string name="vault_settings_autolock">Време до автоматично заключване</string>
 	<string name="vault_settings_clear_clipboard">Изчистване на клипборда след</string>
 	<string name="vault_settings_hide_content">Скриване на съдържанието в списъка с приложения</string>
-	<string name="vault_settings_hide_content_summary">Замъглява съдържанието на трезора при превключване между приложения</string>
+	<string name="vault_settings_hide_content_summary">Блокира и екранните снимки и записите на екрана на трезора</string>
 	<string name="vault_settings_export">Експортиране на трезора</string>
 	<string name="vault_settings_export_summary">Създаване на шифровано резервно копие</string>
 	<string name="vault_settings_wipe">Изтриване на трезора</string>
@@ -1127,7 +1127,7 @@
 	<string name="vault_delete_confirm_message">Сигурен ли си, че искаш да изтриеш тази бележка? Това действие не може да бъде отменено.</string>
 	<string name="vault_save_note">Запази бележката</string>
 	<string name="vault_lock_note">Защита с парола</string>
-	<string name="vault_note_password_hint">Парола за бележката (по желание)</string>
+	<string name="vault_note_password_hint">Парола за бележката</string>
 	<string name="vault_progress_saving">Запазване...</string>
 	<string name="vault_progress_loading">Зареждане...</string>
 	<string name="vault_error_title_empty">Заглавието не може да е празно</string>

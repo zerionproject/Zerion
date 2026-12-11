@@ -677,7 +677,7 @@
 	<string name="vault_settings_autolock">自动锁定时间</string>
 	<string name="vault_settings_clear_clipboard">在指定时间后清除剪贴板</string>
 	<string name="vault_settings_hide_content">在应用切换器中隐藏内容</string>
-	<string name="vault_settings_hide_content_summary">切换应用时模糊保险库内容</string>
+	<string name="vault_settings_hide_content_summary">同时阻止对保险库截图和录屏</string>
 	<string name="vault_settings_export">导出保险库</string>
 	<string name="vault_settings_export_summary">创建加密备份</string>
 	<string name="vault_settings_wipe">擦除保险库</string>
@@ -906,7 +906,7 @@
 	<string name="vault_delete_confirm_message">确定要删除此笔记吗？此操作无法撤销。</string>
 	<string name="vault_save_note">保存笔记</string>
 	<string name="vault_lock_note">密码保护</string>
-	<string name="vault_note_password_hint">笔记密码（可选）</string>
+	<string name="vault_note_password_hint">笔记密码</string>
 	<string name="vault_progress_saving">正在保存...</string>
 	<string name="vault_progress_loading">正在加载...</string>
 	<string name="vault_error_title_empty">标题不能为空</string>

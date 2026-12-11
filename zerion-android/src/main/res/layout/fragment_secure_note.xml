@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="16dp"
             style="@style/Zerion.TextInput.Outlined"
-            android:hint="Note Title">
+            android:hint="@string/vault_note_title_hint">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/note_title_input"
@@ -104,7 +104,7 @@
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="16dp"
             style="@style/Zerion.TextInput.Outlined"
-            android:hint="Note Password"
+            android:hint="@string/vault_note_password_hint"
             app:passwordToggleEnabled="true"
             app:endIconMode="password_toggle"
             android:visibility="gone">
@@ -165,7 +165,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:padding="16dp"
-                android:hint="Start typing your secure note..."
+                android:hint="@string/vault_note_content_hint"
                 android:textColorHint="@color/zerion_hint"
                 android:inputType="textMultiLine"
                 android:imeOptions="flagNoPersonalizedLearning"

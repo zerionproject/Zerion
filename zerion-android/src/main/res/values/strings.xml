@@ -179,7 +179,7 @@
 	<string name="vault_settings_autolock">Auto-lock timeout</string>
 	<string name="vault_settings_clear_clipboard">Clear clipboard after</string>
 	<string name="vault_settings_hide_content">Hide content in app switcher</string>
-	<string name="vault_settings_hide_content_summary">Blur vault content when switching apps</string>
+	<string name="vault_settings_hide_content_summary">Also blocks screenshots and screen recordings of the vault</string>
 	<string name="vault_settings_export">Export vault</string>
 	<string name="vault_settings_export_summary">Create encrypted backup</string>
 	<string name="vault_settings_wipe">Wipe Vault</string>
@@ -763,7 +763,7 @@
 	<string name="vault_delete_confirm_message">Are you sure you want to delete this note? This action cannot be undone.</string>
 	<string name="vault_save_note">Save note</string>
 	<string name="vault_lock_note">Password Protect</string>
-	<string name="vault_note_password_hint">Note Password (optional)</string>
+	<string name="vault_note_password_hint">Note Password</string>
 	<string name="vault_progress_saving">Saving...</string>
 	<string name="vault_progress_loading">Loading...</string>
 	<string name="vault_error_title_empty">Title cannot be empty</string>

@@ -738,7 +738,7 @@
 	<string name="vault_settings_autolock">Avtomatik kilidləmə vaxtı</string>
 	<string name="vault_settings_clear_clipboard">Mübadilə buferini təmizləmə vaxtı</string>
 	<string name="vault_settings_hide_content">Tətbiq dəyişdiricisində məzmunu gizlət</string>
-	<string name="vault_settings_hide_content_summary">Tətbiqlər arasında keçid edərkən seyf məzmununu bulanıqlaşdır</string>
+	<string name="vault_settings_hide_content_summary">Seyfin ekran şəkillərini və ekran yazılarını da bloklayır</string>
 	<string name="vault_settings_export">Seyfi ixrac et</string>
 	<string name="vault_settings_export_summary">Şifrəli ehtiyat nüsxə yarat</string>
 	<string name="vault_settings_wipe">Seyfi sil</string>
@@ -992,7 +992,7 @@
 	<string name="vault_delete_confirm_message">Bu qeydi silmək istədiyinizə əminsiniz? Bu əməl geri qaytarıla bilməz.</string>
 	<string name="vault_save_note">Qeydi yadda saxla</string>
 	<string name="vault_lock_note">Parolla qoru</string>
-	<string name="vault_note_password_hint">Qeydin parolu (istəyə bağlı)</string>
+	<string name="vault_note_password_hint">Qeydin parolu</string>
 	<string name="vault_progress_saving">Yadda saxlanılır...</string>
 	<string name="vault_progress_loading">Yüklənir...</string>
 	<string name="vault_error_title_empty">Başlıq boş ola bilməz</string>

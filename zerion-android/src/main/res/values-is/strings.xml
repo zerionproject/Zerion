@@ -983,7 +983,7 @@
 	<string name="vault_settings_autolock">Sjálfvirk læsing eftir</string>
 	<string name="vault_settings_clear_clipboard">Hreinsa klippispjald eftir</string>
 	<string name="vault_settings_hide_content">Fela efni í forritaskiptinum</string>
-	<string name="vault_settings_hide_content_summary">Gera efni hvelfingarinnar óskýrt þegar skipt er á milli forrita</string>
+	<string name="vault_settings_hide_content_summary">Hindrar einnig skjámyndir og skjáupptökur af hvelfingunni</string>
 	<string name="vault_settings_export">Flytja út hvelfingu</string>
 	<string name="vault_settings_export_summary">Búa til dulritað öryggisafrit</string>
 	<string name="vault_settings_wipe">Þurrka út hvelfingu</string>
@@ -1220,7 +1220,7 @@
 	<string name="vault_delete_confirm_message">Ertu viss um að þú viljir eyða þessum minnismiða? Ekki er hægt að afturkalla þessa aðgerð.</string>
 	<string name="vault_save_note">Vista minnismiða</string>
 	<string name="vault_lock_note">Verja með lykilorði</string>
-	<string name="vault_note_password_hint">Lykilorð minnismiða (valfrjálst)</string>
+	<string name="vault_note_password_hint">Lykilorð minnismiða</string>
 	<string name="vault_progress_saving">Vista...</string>
 	<string name="vault_progress_loading">Hleð...</string>
 	<string name="vault_error_title_empty">Titill má ekki vera tómur</string>

@@ -1028,7 +1028,7 @@
 	<string name="vault_settings_autolock">Interval de blocare automată</string>
 	<string name="vault_settings_clear_clipboard">Goliți clipboardul după</string>
 	<string name="vault_settings_hide_content">Ascundeți conținutul în comutatorul de aplicații</string>
-	<string name="vault_settings_hide_content_summary">Estompați conținutul seifului la comutarea între aplicații</string>
+	<string name="vault_settings_hide_content_summary">Blochează și capturile de ecran și înregistrările ecranului pentru seif</string>
 	<string name="vault_settings_export">Exportați seiful</string>
 	<string name="vault_settings_export_summary">Creați o copie de rezervă criptată</string>
 	<string name="vault_settings_wipe">Ștergeți seiful</string>
@@ -1257,7 +1257,7 @@
 	<string name="vault_delete_confirm_message">Sigur doriți să ștergeți această notiță? Această acțiune nu poate fi anulată.</string>
 	<string name="vault_save_note">Salvați notița</string>
 	<string name="vault_lock_note">Protejați cu parolă</string>
-	<string name="vault_note_password_hint">Parola notiței (opțional)</string>
+	<string name="vault_note_password_hint">Parola notiței</string>
 	<string name="vault_progress_saving">Se salvează...</string>
 	<string name="vault_progress_loading">Se încarcă...</string>
 	<string name="vault_error_title_empty">Titlul nu poate fi gol</string>

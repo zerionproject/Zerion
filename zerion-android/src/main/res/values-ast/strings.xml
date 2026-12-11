@@ -392,7 +392,7 @@
 	<string name="vault_settings_autolock">Tiempu pal bloquéu automáticu</string>
 	<string name="vault_settings_clear_clipboard">Llimpiar el cartafueyu dempués de</string>
 	<string name="vault_settings_hide_content">Anubrir el conteníu nel selector d\'aplicaciones</string>
-	<string name="vault_settings_hide_content_summary">Desenfocar el conteníu de la caxa fuerte al cambiar d\'aplicación</string>
+	<string name="vault_settings_hide_content_summary">Tamién bloquia les captures y grabaciones de pantalla de la caxa fuerte</string>
 	<string name="vault_settings_export">Esportar la caxa fuerte</string>
 	<string name="vault_settings_export_summary">Crear una copia de seguridá cifrada</string>
 	<string name="vault_settings_wipe">Desaniciar la caxa fuerte</string>
@@ -662,7 +662,7 @@
 	<string name="vault_delete_confirm_message">¿De xuru que quies desaniciar esta nota? Esta aición nun se pue desfacer.</string>
 	<string name="vault_save_note">Guardar la nota</string>
 	<string name="vault_lock_note">Protexer con contraseña</string>
-	<string name="vault_note_password_hint">Contraseña de la nota (opcional)</string>
+	<string name="vault_note_password_hint">Contraseña de la nota</string>
 	<string name="vault_progress_saving">Guardando...</string>
 	<string name="vault_progress_loading">Cargando...</string>
 	<string name="vault_error_title_empty">El títulu nun pue tar baleru</string>

@@ -1006,7 +1006,7 @@
 	<string name="vault_settings_autolock">Tid før automatisk låsing</string>
 	<string name="vault_settings_clear_clipboard">Tøm utklippstavlen etter</string>
 	<string name="vault_settings_hide_content">Skjul innhold i appveksleren</string>
-	<string name="vault_settings_hide_content_summary">Gjør innholdet i hvelvet uskarpt når du bytter app</string>
+	<string name="vault_settings_hide_content_summary">Blokkerer også skjermbilder og skjermopptak av hvelvet</string>
 	<string name="vault_settings_export">Eksporter hvelv</string>
 	<string name="vault_settings_export_summary">Lag kryptert sikkerhetskopi</string>
 	<string name="vault_settings_wipe">Slett hvelvet</string>
@@ -1238,7 +1238,7 @@
 	<string name="vault_delete_confirm_message">Er du sikker på at du vil slette dette notatet? Dette kan ikke angres.</string>
 	<string name="vault_save_note">Lagre notat</string>
 	<string name="vault_lock_note">Beskytt med passord</string>
-	<string name="vault_note_password_hint">Notatpassord (valgfritt)</string>
+	<string name="vault_note_password_hint">Notatpassord</string>
 	<string name="vault_progress_saving">Lagrer...</string>
 	<string name="vault_progress_loading">Laster...</string>
 	<string name="vault_error_title_empty">Tittelen kan ikke være tom</string>

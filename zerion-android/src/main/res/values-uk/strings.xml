@@ -1042,7 +1042,7 @@
 	<string name="vault_settings_autolock">Час до автоблокування</string>
 	<string name="vault_settings_clear_clipboard">Очищати буфер обміну через</string>
 	<string name="vault_settings_hide_content">Приховувати вміст у списку недавніх застосунків</string>
-	<string name="vault_settings_hide_content_summary">Розмивати вміст сховища під час перемикання між застосунками</string>
+	<string name="vault_settings_hide_content_summary">Також блокує знімки й записи екрана сховища</string>
 	<string name="vault_settings_export">Експортувати сховище</string>
 	<string name="vault_settings_export_summary">Створити зашифровану резервну копію</string>
 	<string name="vault_settings_wipe">Стерти сховище</string>
@@ -1274,7 +1274,7 @@
 	<string name="vault_delete_confirm_message">Ви впевнені, що хочете видалити цю нотатку? Цю дію неможливо скасувати.</string>
 	<string name="vault_save_note">Зберегти нотатку</string>
 	<string name="vault_lock_note">Захистити паролем</string>
-	<string name="vault_note_password_hint">Пароль нотатки (необов\'язково)</string>
+	<string name="vault_note_password_hint">Пароль нотатки</string>
 	<string name="vault_progress_saving">Збереження...</string>
 	<string name="vault_progress_loading">Завантаження...</string>
 	<string name="vault_error_title_empty">Назва не може бути порожньою</string>

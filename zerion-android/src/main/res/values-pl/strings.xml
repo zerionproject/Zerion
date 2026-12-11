@@ -1039,7 +1039,7 @@
 	<string name="vault_settings_autolock">Czas do automatycznej blokady</string>
 	<string name="vault_settings_clear_clipboard">Wyczyść schowek po</string>
 	<string name="vault_settings_hide_content">Ukryj zawartość w przełączniku aplikacji</string>
-	<string name="vault_settings_hide_content_summary">Rozmyj zawartość sejfu podczas przełączania aplikacji</string>
+	<string name="vault_settings_hide_content_summary">Blokuje też zrzuty i nagrania ekranu sejfu</string>
 	<string name="vault_settings_export">Eksportuj sejf</string>
 	<string name="vault_settings_export_summary">Utwórz zaszyfrowaną kopię zapasową</string>
 	<string name="vault_settings_wipe">Wyczyść sejf</string>
@@ -1272,7 +1272,7 @@
 	<string name="vault_delete_confirm_message">Czy na pewno chcesz usunąć tę notatkę? Tej operacji nie można cofnąć.</string>
 	<string name="vault_save_note">Zapisz notatkę</string>
 	<string name="vault_lock_note">Chroń hasłem</string>
-	<string name="vault_note_password_hint">Hasło notatki (opcjonalne)</string>
+	<string name="vault_note_password_hint">Hasło notatki</string>
 	<string name="vault_progress_saving">Zapisywanie...</string>
 	<string name="vault_progress_loading">Wczytywanie...</string>
 	<string name="vault_error_title_empty">Tytuł nie może być pusty</string>

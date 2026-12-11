@@ -969,7 +969,7 @@
 	<string name="vault_settings_autolock">Tempo para o bloqueo automático</string>
 	<string name="vault_settings_clear_clipboard">Baleirar o portapapeis despois de</string>
 	<string name="vault_settings_hide_content">Ocultar o contido no selector de aplicacións</string>
-	<string name="vault_settings_hide_content_summary">Desenfoca o contido do cofre ao cambiar de aplicación</string>
+	<string name="vault_settings_hide_content_summary">Tamén bloquea as capturas e gravacións de pantalla do cofre</string>
 	<string name="vault_settings_export">Exportar cofre</string>
 	<string name="vault_settings_export_summary">Crear unha copia de seguranza cifrada</string>
 	<string name="vault_settings_wipe">Borrar o cofre</string>
@@ -1213,7 +1213,7 @@
 	<string name="vault_delete_confirm_message">Seguro que queres eliminar esta nota? Esta acción non se pode desfacer.</string>
 	<string name="vault_save_note">Gardar nota</string>
 	<string name="vault_lock_note">Protexer con contrasinal</string>
-	<string name="vault_note_password_hint">Contrasinal da nota (opcional)</string>
+	<string name="vault_note_password_hint">Contrasinal da nota</string>
 	<string name="vault_progress_saving">Gardando...</string>
 	<string name="vault_progress_loading">Cargando...</string>
 	<string name="vault_error_title_empty">O título non pode estar baleiro</string>

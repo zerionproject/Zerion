@@ -813,7 +813,7 @@
 	<string name="vault_settings_autolock">Blokeo automatikoaren denbora-muga</string>
 	<string name="vault_settings_clear_clipboard">Garbitu arbela denbora hau igarota</string>
 	<string name="vault_settings_hide_content">Ezkutatu edukia aplikazio-aldatzailean</string>
-	<string name="vault_settings_hide_content_summary">Lausotu kutxaren edukia aplikazioz aldatzean</string>
+	<string name="vault_settings_hide_content_summary">Kutxaren pantaila-argazkiak eta pantaila-grabazioak ere blokeatzen ditu</string>
 	<string name="vault_settings_export">Esportatu kutxa</string>
 	<string name="vault_settings_export_summary">Sortu babeskopia zifratua</string>
 	<string name="vault_settings_wipe">Ezabatu kutxa</string>
@@ -1064,7 +1064,7 @@
 	<string name="vault_delete_confirm_message">Ziur ohar hau ezabatu nahi duzula? Ekintza hau ezin da desegin.</string>
 	<string name="vault_save_note">Gorde oharra</string>
 	<string name="vault_lock_note">Babestu pasahitzarekin</string>
-	<string name="vault_note_password_hint">Oharraren pasahitza (aukerakoa)</string>
+	<string name="vault_note_password_hint">Oharraren pasahitza</string>
 	<string name="vault_progress_saving">Gordetzen...</string>
 	<string name="vault_progress_loading">Kargatzen...</string>
 	<string name="vault_error_title_empty">Izenburua ezin da hutsik egon</string>

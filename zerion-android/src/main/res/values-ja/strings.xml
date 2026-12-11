@@ -666,7 +666,7 @@
 	<string name="vault_settings_autolock">自動ロックのタイムアウト</string>
 	<string name="vault_settings_clear_clipboard">一定時間後にクリップボードを消去</string>
 	<string name="vault_settings_hide_content">アプリ切り替え時に内容を隠す</string>
-	<string name="vault_settings_hide_content_summary">アプリ切り替え時に保管庫の内容をぼかす</string>
+	<string name="vault_settings_hide_content_summary">保管庫のスクリーンショットと画面録画もブロックします</string>
 	<string name="vault_settings_export">保管庫をエクスポート</string>
 	<string name="vault_settings_export_summary">暗号化バックアップを作成</string>
 	<string name="vault_settings_wipe">保管庫を消去</string>
@@ -901,7 +901,7 @@
 	<string name="vault_delete_confirm_message">このノートを削除してもよろしいですか？この操作は取り消せません。</string>
 	<string name="vault_save_note">ノートを保存</string>
 	<string name="vault_lock_note">パスワードで保護</string>
-	<string name="vault_note_password_hint">ノートのパスワード（任意）</string>
+	<string name="vault_note_password_hint">ノートのパスワード</string>
 	<string name="vault_progress_saving">保存しています...</string>
 	<string name="vault_progress_loading">読み込んでいます...</string>
 	<string name="vault_error_title_empty">タイトルは空にできません</string>

@@ -1047,7 +1047,7 @@
 	<string name="vault_settings_autolock">Otomatik kilitleme süresi</string>
 	<string name="vault_settings_clear_clipboard">Panoyu şu süreden sonra temizle</string>
 	<string name="vault_settings_hide_content">Uygulama değiştiricide içeriği gizle</string>
-	<string name="vault_settings_hide_content_summary">Uygulama değiştirirken kasa içeriğini bulanıklaştır</string>
+	<string name="vault_settings_hide_content_summary">Kasanın ekran görüntülerini ve ekran kayıtlarını da engeller</string>
 	<string name="vault_settings_export">Kasayı dışa aktar</string>
 	<string name="vault_settings_export_summary">Şifreli yedek oluştur</string>
 	<string name="vault_settings_wipe">Kasayı temizle</string>
@@ -1276,7 +1276,7 @@
 	<string name="vault_delete_confirm_message">Bu notu silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</string>
 	<string name="vault_save_note">Notu kaydet</string>
 	<string name="vault_lock_note">Parolayla koru</string>
-	<string name="vault_note_password_hint">Not parolası (isteğe bağlı)</string>
+	<string name="vault_note_password_hint">Not parolası</string>
 	<string name="vault_progress_saving">Kaydediliyor...</string>
 	<string name="vault_progress_loading">Yükleniyor...</string>
 	<string name="vault_error_title_empty">Başlık boş olamaz</string>

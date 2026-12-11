@@ -792,7 +792,7 @@
 	<string name="vault_settings_autolock">Vreme do automatskog zaključavanja</string>
 	<string name="vault_settings_clear_clipboard">Obriši privremenu memoriju nakon</string>
 	<string name="vault_settings_hide_content">Sakrij sadržaj u pregledu aplikacija</string>
-	<string name="vault_settings_hide_content_summary">Zamuti sadržaj sefa pri prebacivanju između aplikacija</string>
+	<string name="vault_settings_hide_content_summary">Takođe blokira snimke ekrana i snimanje ekrana sefa</string>
 	<string name="vault_settings_export">Izvezi sef</string>
 	<string name="vault_settings_export_summary">Napravi šifrovanu rezervnu kopiju</string>
 	<string name="vault_settings_wipe">Obriši sef</string>
@@ -1047,7 +1047,7 @@
 	<string name="vault_delete_confirm_message">Da li sigurno želiš da obrišeš ovu belešku? Ova radnja ne može da se poništi.</string>
 	<string name="vault_save_note">Sačuvaj belešku</string>
 	<string name="vault_lock_note">Zaštiti lozinkom</string>
-	<string name="vault_note_password_hint">Lozinka beleške (opciono)</string>
+	<string name="vault_note_password_hint">Lozinka beleške</string>
 	<string name="vault_progress_saving">Čuvanje...</string>
 	<string name="vault_progress_loading">Učitavanje...</string>
 	<string name="vault_error_title_empty">Naslov ne može biti prazan</string>

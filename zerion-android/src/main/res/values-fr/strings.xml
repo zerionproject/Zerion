@@ -657,7 +657,7 @@ copies des messages que vous envoyez.
 	<string name="vault_settings_autolock">Délai de verrouillage automatique</string>
 	<string name="vault_settings_clear_clipboard">Effacer le presse-papiers après</string>
 	<string name="vault_settings_hide_content">Masquer le contenu dans le sélecteur d\'applications</string>
-	<string name="vault_settings_hide_content_summary">Flouter le contenu du coffre lors du changement d\'application</string>
+	<string name="vault_settings_hide_content_summary">Bloque aussi les captures et enregistrements d\'écran du coffre</string>
 	<string name="vault_settings_export">Exporter le coffre</string>
 	<string name="vault_settings_export_summary">Créer une sauvegarde chiffrée</string>
 	<string name="vault_settings_wipe">Effacer le coffre</string>
@@ -886,7 +886,7 @@ copies des messages que vous envoyez.
 	<string name="vault_delete_confirm_message">Voulez-vous vraiment supprimer cette note ? Cette action est irréversible.</string>
 	<string name="vault_save_note">Enregistrer la note</string>
 	<string name="vault_lock_note">Protéger par mot de passe</string>
-	<string name="vault_note_password_hint">Mot de passe de la note (facultatif)</string>
+	<string name="vault_note_password_hint">Mot de passe de la note</string>
 	<string name="vault_progress_saving">Enregistrement...</string>
 	<string name="vault_progress_loading">Chargement...</string>
 	<string name="vault_error_title_empty">Le titre ne peut pas être vide</string>

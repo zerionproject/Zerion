@@ -637,7 +637,7 @@
 	<string name="vault_settings_autolock">自動鎖定逾時</string>
 	<string name="vault_settings_clear_clipboard">在此時間後清除剪貼簿</string>
 	<string name="vault_settings_hide_content">在應用程式切換畫面中隱藏內容</string>
-	<string name="vault_settings_hide_content_summary">切換應用程式時模糊化保險庫內容</string>
+	<string name="vault_settings_hide_content_summary">同時封鎖保險庫的螢幕截圖與螢幕錄影</string>
 	<string name="vault_settings_export">匯出保險庫</string>
 	<string name="vault_settings_export_summary">建立加密備份</string>
 	<string name="vault_settings_wipe">清除保險庫</string>
@@ -870,7 +870,7 @@
 	<string name="vault_delete_confirm_message">確定要刪除這則筆記嗎？此操作無法復原。</string>
 	<string name="vault_save_note">儲存筆記</string>
 	<string name="vault_lock_note">密碼保護</string>
-	<string name="vault_note_password_hint">筆記密碼（選填）</string>
+	<string name="vault_note_password_hint">筆記密碼</string>
 	<string name="vault_progress_saving">儲存中...</string>
 	<string name="vault_progress_loading">載入中...</string>
 	<string name="vault_error_title_empty">標題不可為空</string>

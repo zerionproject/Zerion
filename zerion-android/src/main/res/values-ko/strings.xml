@@ -601,7 +601,7 @@
 	<string name="vault_settings_autolock">자동 잠금 시간</string>
 	<string name="vault_settings_clear_clipboard">다음 시간 후 클립보드 지우기</string>
 	<string name="vault_settings_hide_content">앱 전환기에서 콘텐츠 숨기기</string>
-	<string name="vault_settings_hide_content_summary">앱 전환 시 보관함 콘텐츠 흐리게 처리</string>
+	<string name="vault_settings_hide_content_summary">보관함의 스크린샷 및 화면 녹화도 차단합니다</string>
 	<string name="vault_settings_export">보관함 내보내기</string>
 	<string name="vault_settings_export_summary">암호화된 백업 생성</string>
 	<string name="vault_settings_wipe">보관함 삭제</string>
@@ -841,7 +841,7 @@
 	<string name="vault_delete_confirm_message">이 노트를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.</string>
 	<string name="vault_save_note">노트 저장</string>
 	<string name="vault_lock_note">비밀번호 보호</string>
-	<string name="vault_note_password_hint">노트 비밀번호 (선택 사항)</string>
+	<string name="vault_note_password_hint">노트 비밀번호</string>
 	<string name="vault_progress_saving">저장하는 중...</string>
 	<string name="vault_progress_loading">불러오는 중...</string>
 	<string name="vault_error_title_empty">제목은 비워둘 수 없습니다</string>

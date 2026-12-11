@@ -934,7 +934,7 @@
 	<string name="vault_settings_autolock">Automatické zamčení po</string>
 	<string name="vault_settings_clear_clipboard">Vymazat schránku po</string>
 	<string name="vault_settings_hide_content">Skrýt obsah v přepínači aplikací</string>
-	<string name="vault_settings_hide_content_summary">Rozmazat obsah trezoru při přepínání aplikací</string>
+	<string name="vault_settings_hide_content_summary">Blokuje také snímky a záznamy obrazovky trezoru</string>
 	<string name="vault_settings_export">Exportovat trezor</string>
 	<string name="vault_settings_export_summary">Vytvořit šifrovanou zálohu</string>
 	<string name="vault_settings_wipe">Vymazat trezor</string>
@@ -1163,7 +1163,7 @@
 	<string name="vault_delete_confirm_message">Opravdu chcete tuto poznámku odstranit? Tuto akci nelze vrátit zpět.</string>
 	<string name="vault_save_note">Uložit poznámku</string>
 	<string name="vault_lock_note">Chránit heslem</string>
-	<string name="vault_note_password_hint">Heslo poznámky (nepovinné)</string>
+	<string name="vault_note_password_hint">Heslo poznámky</string>
 	<string name="vault_progress_saving">Ukládání...</string>
 	<string name="vault_progress_loading">Načítání...</string>
 	<string name="vault_error_title_empty">Název nesmí být prázdný</string>

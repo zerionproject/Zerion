@@ -1010,7 +1010,7 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 	<string name="vault_settings_autolock">Automatikus zárolás ideje</string>
 	<string name="vault_settings_clear_clipboard">Vágólap törlése ennyi idő után</string>
 	<string name="vault_settings_hide_content">Tartalom elrejtése az alkalmazásváltóban</string>
-	<string name="vault_settings_hide_content_summary">A széf tartalmának elhomályosítása alkalmazásváltáskor</string>
+	<string name="vault_settings_hide_content_summary">A széfről készülő képernyőképeket és képernyőfelvételeket is letiltja</string>
 	<string name="vault_settings_export">Széf exportálása</string>
 	<string name="vault_settings_export_summary">Titkosított biztonsági mentés készítése</string>
 	<string name="vault_settings_wipe">Széf törlése</string>
@@ -1243,7 +1243,7 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 	<string name="vault_delete_confirm_message">Biztosan törli ezt a jegyzetet? Ez a művelet nem vonható vissza.</string>
 	<string name="vault_save_note">Jegyzet mentése</string>
 	<string name="vault_lock_note">Jelszavas védelem</string>
-	<string name="vault_note_password_hint">Jegyzet jelszava (nem kötelező)</string>
+	<string name="vault_note_password_hint">Jegyzet jelszava</string>
 	<string name="vault_progress_saving">Mentés...</string>
 	<string name="vault_progress_loading">Betöltés...</string>
 	<string name="vault_error_title_empty">A cím nem lehet üres</string>

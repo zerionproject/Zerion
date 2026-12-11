@@ -436,7 +436,7 @@
 	<string name="vault_settings_autolock">Dale ar prennañ emgefreek</string>
 	<string name="vault_settings_clear_clipboard">Skarzhañ ar golver goude</string>
 	<string name="vault_settings_hide_content">Kuzhaat an endalc\'had er c\'hemmer arloadoù</string>
-	<string name="vault_settings_hide_content_summary">Dispisaat endalc\'had ar c\'hofr-kreñv pa cheñchit arload</string>
+	<string name="vault_settings_hide_content_summary">Stankañ a ra ivez an tapadennoù-skramm hag an enrolladennoù skramm eus ar c\'hofr-kreñv</string>
 	<string name="vault_settings_export">Ezporzhiañ ar c\'hofr-kreñv</string>
 	<string name="vault_settings_export_summary">Krouiñ ur gwared enrineget</string>
 	<string name="vault_settings_wipe">Skarzhañ ar c\'hofr-kreñv</string>
@@ -711,7 +711,7 @@
 	<string name="vault_delete_confirm_message">Ha sur oc\'h e fell deoc\'h dilemel an notenn-mañ? Ne c\'haller ket dizober an dra-se.</string>
 	<string name="vault_save_note">Enrollañ an notenn</string>
 	<string name="vault_lock_note">Gwareziñ gant ur ger-tremen</string>
-	<string name="vault_note_password_hint">Ger-tremen an notenn (diret)</string>
+	<string name="vault_note_password_hint">Ger-tremen an notenn</string>
 	<string name="vault_progress_saving">Oc\'h enrollañ...</string>
 	<string name="vault_progress_loading">O kargañ...</string>
 	<string name="vault_error_title_empty">Ne c\'hall ket an titl bezañ goullo</string>

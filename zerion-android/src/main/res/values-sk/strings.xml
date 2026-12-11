@@ -1045,7 +1045,7 @@
 	<string name="vault_settings_autolock">Časový limit automatického uzamknutia</string>
 	<string name="vault_settings_clear_clipboard">Vymazať schránku po</string>
 	<string name="vault_settings_hide_content">Skryť obsah v prepínači aplikácií</string>
-	<string name="vault_settings_hide_content_summary">Rozmazať obsah trezoru pri prepínaní aplikácií</string>
+	<string name="vault_settings_hide_content_summary">Blokuje aj snímky obrazovky a nahrávanie obrazovky trezoru</string>
 	<string name="vault_settings_export">Exportovať trezor</string>
 	<string name="vault_settings_export_summary">Vytvoriť šifrovanú zálohu</string>
 	<string name="vault_settings_wipe">Vymazať trezor</string>
@@ -1274,7 +1274,7 @@
 	<string name="vault_delete_confirm_message">Naozaj chcete odstrániť túto poznámku? Túto akciu nie je možné vrátiť späť.</string>
 	<string name="vault_save_note">Uložiť poznámku</string>
 	<string name="vault_lock_note">Chrániť heslom</string>
-	<string name="vault_note_password_hint">Heslo poznámky (voliteľné)</string>
+	<string name="vault_note_password_hint">Heslo poznámky</string>
 	<string name="vault_progress_saving">Ukladá sa...</string>
 	<string name="vault_progress_loading">Načítava sa...</string>
 	<string name="vault_error_title_empty">Názov nemôže byť prázdny</string>

@@ -734,7 +734,7 @@
 	<string name="vault_settings_autolock">Tempo para bloqueio automático</string>
 	<string name="vault_settings_clear_clipboard">Limpar área de transferência após</string>
 	<string name="vault_settings_hide_content">Ocultar conteúdo no alternador de apps</string>
-	<string name="vault_settings_hide_content_summary">Desfocar o conteúdo do cofre ao trocar de app</string>
+	<string name="vault_settings_hide_content_summary">Também bloqueia capturas de tela e gravações de tela do cofre</string>
 	<string name="vault_settings_export">Exportar cofre</string>
 	<string name="vault_settings_export_summary">Criar backup criptografado</string>
 	<string name="vault_settings_wipe">Apagar cofre</string>
@@ -963,7 +963,7 @@
 	<string name="vault_delete_confirm_message">Tem certeza de que deseja excluir esta nota? Esta ação não pode ser desfeita.</string>
 	<string name="vault_save_note">Salvar nota</string>
 	<string name="vault_lock_note">Proteger com senha</string>
-	<string name="vault_note_password_hint">Senha da nota (opcional)</string>
+	<string name="vault_note_password_hint">Senha da nota</string>
 	<string name="vault_progress_saving">Salvando...</string>
 	<string name="vault_progress_loading">Carregando...</string>
 	<string name="vault_error_title_empty">O título não pode ficar vazio</string>

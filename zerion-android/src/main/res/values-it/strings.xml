@@ -654,7 +654,7 @@
 	<string name="vault_settings_autolock">Timeout di blocco automatico</string>
 	<string name="vault_settings_clear_clipboard">Svuota gli appunti dopo</string>
 	<string name="vault_settings_hide_content">Nascondi contenuto nel selettore app</string>
-	<string name="vault_settings_hide_content_summary">Sfoca il contenuto del vault quando cambi app</string>
+	<string name="vault_settings_hide_content_summary">Blocca anche screenshot e registrazioni dello schermo del vault</string>
 	<string name="vault_settings_export">Esporta vault</string>
 	<string name="vault_settings_export_summary">Crea un backup crittografato</string>
 	<string name="vault_settings_wipe">Cancella vault</string>
@@ -883,7 +883,7 @@
 	<string name="vault_delete_confirm_message">Vuoi davvero eliminare questa nota? Questa azione non può essere annullata.</string>
 	<string name="vault_save_note">Salva nota</string>
 	<string name="vault_lock_note">Proteggi con password</string>
-	<string name="vault_note_password_hint">Password della nota (facoltativa)</string>
+	<string name="vault_note_password_hint">Password della nota</string>
 	<string name="vault_progress_saving">Salvataggio...</string>
 	<string name="vault_progress_loading">Caricamento...</string>
 	<string name="vault_error_title_empty">Il titolo non può essere vuoto</string>

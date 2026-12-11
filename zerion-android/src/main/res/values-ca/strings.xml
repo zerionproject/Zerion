@@ -897,7 +897,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="vault_settings_autolock">Temps per al bloqueig automàtic</string>
 	<string name="vault_settings_clear_clipboard">Esborra el porta-retalls al cap de</string>
 	<string name="vault_settings_hide_content">Amaga el contingut al commutador d\'aplicacions</string>
-	<string name="vault_settings_hide_content_summary">Difumina el contingut de la caixa forta en canviar d\'aplicació</string>
+	<string name="vault_settings_hide_content_summary">També bloqueja les captures i les gravacions de pantalla de la caixa forta</string>
 	<string name="vault_settings_export">Exporta la caixa forta</string>
 	<string name="vault_settings_export_summary">Crea una còpia de seguretat xifrada</string>
 	<string name="vault_settings_wipe">Esborra la caixa forta</string>
@@ -1130,7 +1130,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="vault_delete_confirm_message">Segur que vols suprimir aquesta nota? Aquesta acció no es pot desfer.</string>
 	<string name="vault_save_note">Desa la nota</string>
 	<string name="vault_lock_note">Protegeix amb contrasenya</string>
-	<string name="vault_note_password_hint">Contrasenya de la nota (opcional)</string>
+	<string name="vault_note_password_hint">Contrasenya de la nota</string>
 	<string name="vault_progress_saving">S\'està desant...</string>
 	<string name="vault_progress_loading">S\'està carregant...</string>
 	<string name="vault_error_title_empty">El títol no pot estar buit</string>

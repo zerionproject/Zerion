@@ -786,7 +786,7 @@
 	<string name="vault_settings_autolock">Relambi de verrolhatge automatic</string>
 	<string name="vault_settings_clear_clipboard">Voidar lo quichapapièrs aprèp</string>
 	<string name="vault_settings_hide_content">Amagar lo contengut dins lo selector d’aplicacions</string>
-	<string name="vault_settings_hide_content_summary">Enfoscar lo contengut del còfre en cambiant d’aplicacion</string>
+	<string name="vault_settings_hide_content_summary">Bloca tanben las capturas e los enregistraments d’ecran del còfre</string>
 	<string name="vault_settings_export">Exportar lo còfre</string>
 	<string name="vault_settings_export_summary">Crear una salvagarda chifrada</string>
 	<string name="vault_settings_wipe">Escafar lo còfre</string>
@@ -1037,7 +1037,7 @@
 	<string name="vault_delete_confirm_message">Sètz segur de voler suprimir aquesta nòta? Aquesta accion se pòt pas anullar.</string>
 	<string name="vault_save_note">Enregistrar la nòta</string>
 	<string name="vault_lock_note">Protegir per senhal</string>
-	<string name="vault_note_password_hint">Senhal de la nòta (opcional)</string>
+	<string name="vault_note_password_hint">Senhal de la nòta</string>
 	<string name="vault_progress_saving">Enregistrament...</string>
 	<string name="vault_progress_loading">Cargament...</string>
 	<string name="vault_error_title_empty">Lo títol pòt pas èsser void</string>

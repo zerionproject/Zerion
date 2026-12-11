@@ -699,7 +699,7 @@
 	<string name="vault_settings_autolock">Время до автоблокировки</string>
 	<string name="vault_settings_clear_clipboard">Очищать буфер обмена через</string>
 	<string name="vault_settings_hide_content">Скрывать содержимое в списке приложений</string>
-	<string name="vault_settings_hide_content_summary">Размывать содержимое хранилища при переключении приложений</string>
+	<string name="vault_settings_hide_content_summary">Также блокирует скриншоты и запись экрана хранилища</string>
 	<string name="vault_settings_export">Экспортировать хранилище</string>
 	<string name="vault_settings_export_summary">Создать зашифрованную резервную копию</string>
 	<string name="vault_settings_wipe">Стереть хранилище</string>
@@ -928,7 +928,7 @@
 	<string name="vault_delete_confirm_message">Вы уверены, что хотите удалить эту заметку? Это действие нельзя отменить.</string>
 	<string name="vault_save_note">Сохранить заметку</string>
 	<string name="vault_lock_note">Защитить паролем</string>
-	<string name="vault_note_password_hint">Пароль заметки (необязательно)</string>
+	<string name="vault_note_password_hint">Пароль заметки</string>
 	<string name="vault_progress_saving">Сохранение...</string>
 	<string name="vault_progress_loading">Загрузка...</string>
 	<string name="vault_error_title_empty">Название не может быть пустым</string>

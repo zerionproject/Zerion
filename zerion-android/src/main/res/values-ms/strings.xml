@@ -552,7 +552,7 @@
 	<string name="vault_settings_autolock">Tamat masa kunci automatik</string>
 	<string name="vault_settings_clear_clipboard">Kosongkan papan keratan selepas</string>
 	<string name="vault_settings_hide_content">Sembunyikan kandungan dalam penukar aplikasi</string>
-	<string name="vault_settings_hide_content_summary">Kaburkan kandungan bilik kebal semasa menukar aplikasi</string>
+	<string name="vault_settings_hide_content_summary">Turut menyekat tangkapan skrin dan rakaman skrin bilik kebal</string>
 	<string name="vault_settings_export">Eksport bilik kebal</string>
 	<string name="vault_settings_export_summary">Cipta sandaran yang disulitkan</string>
 	<string name="vault_settings_wipe">Hapuskan Bilik Kebal</string>
@@ -842,7 +842,7 @@
 	<string name="vault_delete_confirm_message">Adakah anda pasti mahu memadam nota ini? Tindakan ini tidak boleh dibuat asal.</string>
 	<string name="vault_save_note">Simpan nota</string>
 	<string name="vault_lock_note">Lindungi dengan kata laluan</string>
-	<string name="vault_note_password_hint">Kata laluan nota (pilihan)</string>
+	<string name="vault_note_password_hint">Kata laluan nota</string>
 	<string name="vault_progress_saving">Menyimpan...</string>
 	<string name="vault_progress_loading">Memuatkan...</string>
 	<string name="vault_error_title_empty">Tajuk tidak boleh kosong</string>

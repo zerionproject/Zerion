@@ -821,7 +821,7 @@
 	<string name="vault_settings_autolock">Automaattisen lukituksen viive</string>
 	<string name="vault_settings_clear_clipboard">Tyhjennä leikepöytä ajan kuluttua</string>
 	<string name="vault_settings_hide_content">Piilota sisältö sovellusvaihtajassa</string>
-	<string name="vault_settings_hide_content_summary">Sumenna holvin sisältö sovellusta vaihdettaessa</string>
+	<string name="vault_settings_hide_content_summary">Estää myös holvin kuvakaappaukset ja näyttötallenteet</string>
 	<string name="vault_settings_export">Vie holvi</string>
 	<string name="vault_settings_export_summary">Luo salattu varmuuskopio</string>
 	<string name="vault_settings_wipe">Tyhjennä holvi</string>
@@ -1076,7 +1076,7 @@
 	<string name="vault_delete_confirm_message">Haluatko varmasti poistaa tämän muistiinpanon? Tätä toimintoa ei voi kumota.</string>
 	<string name="vault_save_note">Tallenna muistiinpano</string>
 	<string name="vault_lock_note">Suojaa salasanalla</string>
-	<string name="vault_note_password_hint">Muistiinpanon salasana (valinnainen)</string>
+	<string name="vault_note_password_hint">Muistiinpanon salasana</string>
 	<string name="vault_progress_saving">Tallennetaan...</string>
 	<string name="vault_progress_loading">Ladataan...</string>
 	<string name="vault_error_title_empty">Otsikko ei voi olla tyhjä</string>

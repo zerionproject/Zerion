@@ -870,7 +870,7 @@
 	<string name="vault_settings_autolock">ავტომატური დაბლოკვის დრო</string>
 	<string name="vault_settings_clear_clipboard">ბუფერის გასუფთავება ამ დროის შემდეგ</string>
 	<string name="vault_settings_hide_content">შიგთავსის დამალვა აპების გადამრთველში</string>
-	<string name="vault_settings_hide_content_summary">სეიფის შიგთავსის დაბინდვა აპების გადართვისას</string>
+	<string name="vault_settings_hide_content_summary">ასევე ბლოკავს სეიფის ეკრანის სურათებსა და ეკრანის ჩანაწერებს</string>
 	<string name="vault_settings_export">სეიფის ექსპორტი</string>
 	<string name="vault_settings_export_summary">დაშიფრული სარეზერვო ასლის შექმნა</string>
 	<string name="vault_settings_wipe">სეიფის სრული წაშლა</string>
@@ -1103,7 +1103,7 @@
 	<string name="vault_delete_confirm_message">ნამდვილად გსურთ ამ ჩანაწერის წაშლა? ამ მოქმედების გაუქმება შეუძლებელია.</string>
 	<string name="vault_save_note">ჩანაწერის შენახვა</string>
 	<string name="vault_lock_note">პაროლით დაცვა</string>
-	<string name="vault_note_password_hint">ჩანაწერის პაროლი (არასავალდებულო)</string>
+	<string name="vault_note_password_hint">ჩანაწერის პაროლი</string>
 	<string name="vault_progress_saving">ინახება...</string>
 	<string name="vault_progress_loading">იტვირთება...</string>
 	<string name="vault_error_title_empty">სათაური არ შეიძლება იყოს ცარიელი</string>

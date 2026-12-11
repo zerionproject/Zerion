@@ -725,7 +725,7 @@
 	<string name="vault_settings_autolock">Zeit bis zur automatischen Sperre</string>
 	<string name="vault_settings_clear_clipboard">Zwischenablage leeren nach</string>
 	<string name="vault_settings_hide_content">Inhalt in der App-Übersicht verbergen</string>
-	<string name="vault_settings_hide_content_summary">Tresor-Inhalt beim Wechseln der Apps verwischen</string>
+	<string name="vault_settings_hide_content_summary">Blockiert auch Screenshots und Bildschirmaufnahmen des Tresors</string>
 	<string name="vault_settings_export">Tresor exportieren</string>
 	<string name="vault_settings_export_summary">Verschlüsseltes Backup erstellen</string>
 	<string name="vault_settings_wipe">Tresor löschen</string>
@@ -954,7 +954,7 @@
 	<string name="vault_delete_confirm_message">Möchtest du diese Notiz wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.</string>
 	<string name="vault_save_note">Notiz speichern</string>
 	<string name="vault_lock_note">Passwortschutz</string>
-	<string name="vault_note_password_hint">Notiz-Passwort (optional)</string>
+	<string name="vault_note_password_hint">Notiz-Passwort</string>
 	<string name="vault_progress_saving">Wird gespeichert...</string>
 	<string name="vault_progress_loading">Wird geladen...</string>
 	<string name="vault_error_title_empty">Titel darf nicht leer sein</string>

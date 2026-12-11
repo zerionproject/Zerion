@@ -1045,7 +1045,7 @@
 	<string name="vault_settings_autolock">Automatinio užrakinimo laikas</string>
 	<string name="vault_settings_clear_clipboard">Išvalyti iškarpinę po</string>
 	<string name="vault_settings_hide_content">Slėpti turinį programėlių perjungiklyje</string>
-	<string name="vault_settings_hide_content_summary">Sulieti saugyklos turinį perjungiant programėles</string>
+	<string name="vault_settings_hide_content_summary">Taip pat blokuoja saugyklos ekrano kopijas ir ekrano įrašus</string>
 	<string name="vault_settings_export">Eksportuoti saugyklą</string>
 	<string name="vault_settings_export_summary">Sukurti šifruotą atsarginę kopiją</string>
 	<string name="vault_settings_wipe">Išvalyti saugyklą</string>
@@ -1274,7 +1274,7 @@
 	<string name="vault_delete_confirm_message">Ar tikrai norite ištrinti šį užrašą? Šio veiksmo atšaukti negalima.</string>
 	<string name="vault_save_note">Išsaugoti užrašą</string>
 	<string name="vault_lock_note">Apsaugoti slaptažodžiu</string>
-	<string name="vault_note_password_hint">Užrašo slaptažodis (neprivaloma)</string>
+	<string name="vault_note_password_hint">Užrašo slaptažodis</string>
 	<string name="vault_progress_saving">Išsaugoma...</string>
 	<string name="vault_progress_loading">Įkeliama...</string>
 	<string name="vault_error_title_empty">Pavadinimas negali būti tuščias</string>

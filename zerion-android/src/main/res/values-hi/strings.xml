@@ -951,7 +951,7 @@
 	<string name="vault_settings_autolock">ऑटो-लॉक टाइमआउट</string>
 	<string name="vault_settings_clear_clipboard">क्लिपबोर्ड साफ़ करने का समय</string>
 	<string name="vault_settings_hide_content">ऐप स्विचर में सामग्री छिपाएँ</string>
-	<string name="vault_settings_hide_content_summary">ऐप बदलते समय तिजोरी की सामग्री धुंधली करें</string>
+	<string name="vault_settings_hide_content_summary">तिजोरी के स्क्रीनशॉट और स्क्रीन रिकॉर्डिंग भी रोकता है</string>
 	<string name="vault_settings_export">तिजोरी एक्सपोर्ट करें</string>
 	<string name="vault_settings_export_summary">एन्क्रिप्टेड बैकअप बनाएँ</string>
 	<string name="vault_settings_wipe">तिजोरी मिटाएँ</string>
@@ -1205,7 +1205,7 @@
 	<string name="vault_delete_confirm_message">क्या आप वाकई यह नोट हटाना चाहते हैं? इसे पूर्ववत नहीं किया जा सकता।</string>
 	<string name="vault_save_note">नोट सहेजें</string>
 	<string name="vault_lock_note">पासवर्ड से सुरक्षित करें</string>
-	<string name="vault_note_password_hint">नोट का पासवर्ड (वैकल्पिक)</string>
+	<string name="vault_note_password_hint">नोट का पासवर्ड</string>
 	<string name="vault_progress_saving">सहेजा जा रहा है...</string>
 	<string name="vault_progress_loading">लोड हो रहा है...</string>
 	<string name="vault_error_title_empty">शीर्षक खाली नहीं हो सकता</string>
