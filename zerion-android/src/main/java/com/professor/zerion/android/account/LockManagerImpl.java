@@ -24,6 +24,7 @@ import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
 
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import javax.annotation.concurrent.ThreadSafe;
 import javax.inject.Inject;
@@ -33,6 +34,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import static android.app.AlarmManager.ELAPSED_REALTIME;
+import static android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP;
 import static android.app.PendingIntent.FLAG_UPDATE_CURRENT;
 import static android.app.PendingIntent.getService;
 import static android.content.Context.ALARM_SERVICE;
@@ -41,6 +43,7 @@ import static android.os.SystemClock.elapsedRealtime;
 import static java.util.concurrent.TimeUnit.MINUTES;
 import static org.zerionproject.core.util.AndroidUtils.getImmutableFlags;
 import static com.professor.zerion.android.settings.SecurityFragment.PREF_SCREEN_LOCK;
+import static com.professor.zerion.android.settings.SecurityFragment.PREF_SCREEN_LOCK_SIGN_OUT;
 import static com.professor.zerion.android.settings.SecurityFragment.PREF_SCREEN_LOCK_TIMEOUT;
 import static com.professor.zerion.android.settings.SettingsFragment.SETTINGS_NAMESPACE;
 import static com.professor.zerion.android.util.UiUtils.hasScreenLock;
@@ -50,6 +53,9 @@ import static com.professor.zerion.android.util.UiUtils.hasScreenLock;
 @ParametersNotNullByDefault
 public class LockManagerImpl implements LockManager, Service, EventListener {
 
+	private static final long ALARM_EXACT_BELOW_MS = 9_000;
+	private static final double ALARM_WINDOW_FACTOR = 1.75;
+
 	private final Context appContext;
 	private final SettingsManager settingsManager;
 	private final AndroidNotificationManager notificationManager;
@@ -57,6 +63,7 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 	private final Executor dbExecutor;
 	private final AlarmManager alarmManager;
 	private final PendingIntent lockIntent;
+	private final PendingIntent signOutIntent;
 	private final int timeoutNever, timeoutDefault;
 	private final javax.inject.Provider<
 			com.professor.zerion.android.vault.VaultManager> vault;
@@ -65,6 +72,10 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 	private volatile boolean locked = false;
 	private volatile boolean lockableSetting = false;
 	private volatile int timeoutMinutes;
+	private volatile boolean signOutOnTimeout = false;
+	private volatile long signedInAt = 0;
+	private final AtomicBoolean signingOut = new AtomicBoolean(false);
+	private boolean signOutAlarmSet = false;
 	private int activitiesRunning = 0;
 	private boolean alarmSet = false;
 	private long idleTime;
@@ -91,6 +102,11 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 		i.putExtra(EXTRA_PID, myPid());
 		lockIntent = getService(appContext, 0, i,
 				getImmutableFlags(FLAG_UPDATE_CURRENT));
+		Intent o = new Intent(ACTION_TIMED_SIGN_OUT, null, appContext,
+				ZerionService.class);
+		o.putExtra(EXTRA_PID, myPid());
+		signOutIntent = getService(appContext, 0, o,
+				getImmutableFlags(FLAG_UPDATE_CURRENT));
 		timeoutNever = Integer.parseInt(
 				appContext.getString(R.string.pref_lock_timeout_value_never));
 		timeoutDefault = Integer.parseInt(
@@ -101,27 +117,86 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 
 	@Override
 	public void startService() {
+		signedInAt = elapsedRealtime();
 		loadSettings();
 	}
 
 	@Override
 	public void stopService() {
 		timeoutMinutes = timeoutNever;
-		if (alarmSet) alarmManager.cancel(lockIntent);
+		cancelAlarms();
+	}
+
+	private void cancelAlarms() {
+		if (alarmSet) {
+			alarmManager.cancel(lockIntent);
+			alarmSet = false;
+		}
+		if (signOutAlarmSet) {
+			alarmManager.cancel(signOutIntent);
+			signOutAlarmSet = false;
+		}
 	}
 
 	@UiThread
 	@Override
 	public void onActivityStart() {
-		if (!locked && activitiesRunning == 0 && timeoutEnabled() &&
-				timedOut()) {
+		if (activitiesRunning == 0) applyTimeout();
+		activitiesRunning++;
+		cancelAlarms();
+	}
+
+	private void applyTimeout() {
+		if (!timeoutEnabled()) return;
+		if (signOutOnTimeout) {
+			if (signOutDue()) signOutNow();
+		} else if (!locked && timedOut()) {
 			setLocked(true);
 		}
-		activitiesRunning++;
-		if (alarmSet) {
-			alarmManager.cancel(lockIntent);
-			alarmSet = false;
+	}
+
+	@Override
+	public void onSignOutAlarm() {
+		signOutAlarmSet = false;
+		if (!signOutOnTimeout || activitiesRunning != 0 || !timeoutEnabled()
+				|| idleTime == 0) {
+			return;
 		}
+		if (signOutDue()) signOutNow();
+		else scheduleSignOut();
+	}
+
+	private void scheduleSignOut() {
+		long due = Math.max(idleTime, signedInAt)
+				+ MINUTES.toMillis(timeoutMinutes);
+		long now = elapsedRealtime();
+		alarmManager.setAndAllowWhileIdle(ELAPSED_REALTIME_WAKEUP,
+				now + nextAlarmDelay(due - now), signOutIntent);
+		signOutAlarmSet = true;
+	}
+
+	static long nextAlarmDelay(long remainingMs) {
+		if (remainingMs <= 0) return 0;
+		if (remainingMs <= ALARM_EXACT_BELOW_MS) return remainingMs;
+		return Math.max(ALARM_EXACT_BELOW_MS,
+				(long) (remainingMs / ALARM_WINDOW_FACTOR));
+	}
+
+	private void signOutNow() {
+		if (!signingOut.compareAndSet(false, true)) return;
+		setLocked(true);
+		BackgroundSignOut.signOut(appContext);
+	}
+
+	private boolean signOutDue() {
+		return signOutDue(elapsedRealtime(), idleTime, signedInAt,
+				MINUTES.toMillis(timeoutMinutes));
+	}
+
+	static boolean signOutDue(long now, long idleSince, long signedInAt,
+			long timeoutMs) {
+		if (signedInAt == 0 || idleSince == 0) return false;
+		return now - Math.max(idleSince, signedInAt) >= timeoutMs;
 	}
 
 	@UiThread
@@ -130,12 +205,16 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 		activitiesRunning--;
 		if (activitiesRunning == 0) {
 			idleTime = elapsedRealtime();
-			if (!locked && timeoutEnabled()) {
-				if (alarmSet) alarmManager.cancel(lockIntent);
-				long triggerAt =
-						elapsedRealtime() + MINUTES.toMillis(timeoutMinutes);
-				alarmManager.set(ELAPSED_REALTIME, triggerAt, lockIntent);
-				alarmSet = true;
+			if (timeoutEnabled()) {
+				cancelAlarms();
+				if (signOutOnTimeout) {
+					scheduleSignOut();
+				} else if (!locked) {
+					long triggerAt = elapsedRealtime()
+							+ MINUTES.toMillis(timeoutMinutes);
+					alarmManager.set(ELAPSED_REALTIME, triggerAt, lockIntent);
+					alarmSet = true;
+				}
 			}
 		}
 	}
@@ -162,9 +241,8 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 		if (locked && !hasScreenLock(appContext)) {
 			lockable.postValue(false);
 			locked = false;
-		} else if (!locked && activitiesRunning == 0 && timeoutEnabled() &&
-				timedOut()) {
-			setLocked(true);
+		} else if (activitiesRunning == 0) {
+			applyTimeout();
 		}
 		return locked;
 	}
@@ -225,6 +303,8 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 		lockable.postValue(newValue);
 		timeoutMinutes = settings.getInt(PREF_SCREEN_LOCK_TIMEOUT,
 				timeoutDefault);
+		signOutOnTimeout = settings.getBoolean(PREF_SCREEN_LOCK_SIGN_OUT,
+				false);
 	}
 
 	private boolean timeoutEnabled() {

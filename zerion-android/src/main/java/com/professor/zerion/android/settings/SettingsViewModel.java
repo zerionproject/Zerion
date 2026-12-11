@@ -47,6 +47,7 @@ import static android.widget.Toast.LENGTH_LONG;
 import static java.util.Arrays.asList;
 import static org.zerionproject.core.util.AndroidUtils.getSupportedImageContentTypes;
 import static com.professor.zerion.android.settings.SecurityFragment.PREF_SCREEN_LOCK;
+import static com.professor.zerion.android.settings.SecurityFragment.PREF_SCREEN_LOCK_SIGN_OUT;
 import static com.professor.zerion.android.settings.SecurityFragment.PREF_SCREEN_LOCK_TIMEOUT;
 import static com.professor.zerion.android.settings.SettingsFragment.SETTINGS_NAMESPACE;
 
@@ -76,6 +77,8 @@ class SettingsViewModel extends DbViewModel implements EventListener {
 	private final MutableLiveData<Boolean> screenLockEnabled =
 			new MutableLiveData<>();
 	private final MutableLiveData<String> screenLockTimeout =
+			new MutableLiveData<>();
+	private final MutableLiveData<Boolean> screenLockSignOut =
 			new MutableLiveData<>();
 
 	@Inject
@@ -175,6 +178,8 @@ class SettingsViewModel extends DbViewModel implements EventListener {
 		screenLockTimeout.postValue(String.valueOf(
 				settings.getInt(PREF_SCREEN_LOCK_TIMEOUT, defaultTimeout)
 		));
+		screenLockSignOut.postValue(settings.getBoolean(
+				PREF_SCREEN_LOCK_SIGN_OUT, false));
 		notificationsManager.updateSettings(settings);
 	}
 
@@ -233,6 +238,10 @@ class SettingsViewModel extends DbViewModel implements EventListener {
 
 	LiveData<String> getScreenLockTimeout() {
 		return screenLockTimeout;
+	}
+
+	LiveData<Boolean> getScreenLockSignOut() {
+		return screenLockSignOut;
 	}
 
 	private final com.professor.zerion.android.viewmodel.MutableLiveEvent<String> myFingerprint =

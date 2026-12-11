@@ -54,6 +54,7 @@ import static com.professor.zerion.android.api.AndroidNotificationManager.ONGOIN
 import static com.professor.zerion.android.api.AndroidNotificationManager.ONGOING_CHANNEL_OLD_ID;
 import static com.professor.zerion.android.api.AndroidNotificationManager.ONGOING_NOTIFICATION_ID;
 import static com.professor.zerion.android.api.LockManager.ACTION_LOCK;
+import static com.professor.zerion.android.api.LockManager.ACTION_TIMED_SIGN_OUT;
 import static com.professor.zerion.android.api.LockManager.EXTRA_PID;
 import static org.briarproject.nullsafety.NullSafety.requireNonNull;
 
@@ -279,6 +280,10 @@ public class ZerionService extends Service {
 				boolean sameProcess = pid == myPid();
 				if (sameProcess) {
 					lockManager.setLocked(true);
+				}
+			} else if (ACTION_TIMED_SIGN_OUT.equals(action)) {
+				if (intent.getIntExtra(EXTRA_PID, -1) == myPid()) {
+					lockManager.onSignOutAlarm();
 				}
 			} else if (ACTION_EXIT.equals(action)) {
 				if (exitInProgress.compareAndSet(false, true)) {

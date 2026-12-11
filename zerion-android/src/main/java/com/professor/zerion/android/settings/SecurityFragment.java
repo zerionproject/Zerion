@@ -40,6 +40,8 @@ public class SecurityFragment extends Fragment {
 
 	public static final String PREF_SCREEN_LOCK = "pref_key_lock";
 	public static final String PREF_SCREEN_LOCK_TIMEOUT = "pref_key_lock_timeout";
+	public static final String PREF_SCREEN_LOCK_SIGN_OUT =
+			"pref_key_lock_sign_out";
 	public static final String PREF_SCREENSHOT_PROTECTION = "pref_screenshot_protection";
 	public static final String PREF_TYPING_INDICATORS = "pref_typing_indicators";
 	public static final String PREF_VOICE_CALLS_ENABLED = "voice_calls_enabled";
@@ -80,6 +82,8 @@ public class SecurityFragment extends Fragment {
 	private SwitchMaterial wipeOnFailedLoginsSwitch;
 	private View lockTimeoutCard;
 	private TextView lockTimeoutValue;
+	private View lockTimeoutActionCard;
+	private TextView lockTimeoutActionValue;
 	private View defaultTimerCard;
 	private TextView defaultTimerValue;
 	private View changePasswordCard;
@@ -134,6 +138,10 @@ public class SecurityFragment extends Fragment {
 		screenshotProtectionSwitch = view.findViewById(R.id.screenshot_protection_switch);
 		lockTimeoutCard = view.findViewById(R.id.lock_timeout_card);
 		lockTimeoutValue = view.findViewById(R.id.lock_timeout_value);
+		lockTimeoutActionCard = view.findViewById(
+				R.id.lock_timeout_action_card);
+		lockTimeoutActionValue = view.findViewById(
+				R.id.lock_timeout_action_value);
 		defaultTimerCard = view.findViewById(R.id.default_timer_card);
 		defaultTimerValue = view.findViewById(R.id.default_timer_value);
 		changePasswordCard = view.findViewById(R.id.change_password_card);
@@ -167,6 +175,8 @@ public class SecurityFragment extends Fragment {
 		});
 
 		lockTimeoutCard.setOnClickListener(v -> showTimeoutDialog());
+		lockTimeoutActionCard.setOnClickListener(v ->
+				showTimeoutActionDialog());
 
 		defaultTimerCard.setOnClickListener(v -> showDefaultTimerDialog());
 		updateDefaultTimerDisplay();
@@ -520,6 +530,7 @@ public class SecurityFragment extends Fragment {
 				lockSwitch.setChecked(enabled);
 				lockTimeoutCard.setEnabled(enabled);
 				lockTimeoutCard.setAlpha(enabled ? 1.0f : 0.6f);
+				updateTimeoutActionRow();
 				lockSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
 					if (buttonView.isPressed()) {
 						viewModel.settingsStore.putBoolean(PREF_SCREEN_LOCK, isChecked);
@@ -531,6 +542,7 @@ public class SecurityFragment extends Fragment {
 			lockSwitch.setChecked(false);
 			lockTimeoutCard.setEnabled(false);
 			lockTimeoutCard.setAlpha(0.6f);
+			updateTimeoutActionRow();
 		}
 	}
 
@@ -541,7 +553,45 @@ public class SecurityFragment extends Fragment {
 
 		viewModel.getScreenLockTimeout().observe(getViewLifecycleOwner(), timeout -> {
 			updateTimeoutDisplay(timeout);
+			updateTimeoutActionRow();
 		});
+		viewModel.getScreenLockSignOut().observe(getViewLifecycleOwner(),
+				signOut -> lockTimeoutActionValue.setText(
+						Boolean.TRUE.equals(signOut)
+								? R.string.pref_lock_timeout_action_sign_out_summary
+								: R.string.pref_lock_timeout_action_lock));
+	}
+
+	private boolean timeoutActionApplies() {
+		String timeout = viewModel.getScreenLockTimeout().getValue();
+		return lockSwitch.isEnabled() && lockSwitch.isChecked()
+				&& timeout != null && !timeout.equals(
+				getString(R.string.pref_lock_timeout_value_never));
+	}
+
+	private void updateTimeoutActionRow() {
+		boolean applies = timeoutActionApplies();
+		lockTimeoutActionCard.setEnabled(applies);
+		lockTimeoutActionCard.setAlpha(applies ? 1.0f : 0.6f);
+	}
+
+	private void showTimeoutActionDialog() {
+		if (!timeoutActionApplies()) return;
+		String[] entries = {
+				getString(R.string.pref_lock_timeout_action_lock),
+				getString(R.string.pref_lock_timeout_action_sign_out)};
+		boolean signOut = Boolean.TRUE.equals(
+				viewModel.getScreenLockSignOut().getValue());
+		new SecureAlertDialogBuilder(requireContext())
+				.setTitle(R.string.pref_lock_timeout_action_title)
+				.setSingleChoiceItems(entries, signOut ? 1 : 0,
+						(dialog, which) -> {
+							viewModel.settingsStore.putBoolean(
+									PREF_SCREEN_LOCK_SIGN_OUT, which == 1);
+							dialog.dismiss();
+						})
+				.setNegativeButton(R.string.cancel, null)
+				.show();
 	}
 
 	private void updateTimeoutDisplay(String timeout) {
