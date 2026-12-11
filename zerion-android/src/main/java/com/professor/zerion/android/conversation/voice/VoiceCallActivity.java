@@ -176,6 +176,10 @@ public class VoiceCallActivity extends AppCompatActivity {
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
+		if (com.professor.zerion.android.activity.BaseActivity
+				.wantsAmoledOverlay(this)) {
+			getTheme().applyStyle(R.style.AmoledOverlay, true);
+		}
 		super.onCreate(savedInstanceState);
 		androidx.activity.EdgeToEdge.enable(this);
 		View content = tapSafeContent(this);

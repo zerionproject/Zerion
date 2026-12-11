@@ -12,10 +12,12 @@ import android.view.View;
 import android.widget.TextView;
 
 import com.professor.zerion.R;
+import com.professor.zerion.android.EarlyPrefs;
 import com.professor.zerion.android.ZerionApplication;
 import com.professor.zerion.android.account.UnlockActivity;
 import com.professor.zerion.android.api.LockManager;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
+import com.professor.zerion.android.util.UiUtils;
 
 import org.junit.After;
 import org.junit.Test;
@@ -256,6 +258,46 @@ public class VoiceCallLockScreenTest {
 				"activitiesRunning");
 		f.setAccessible(true);
 		return (Integer) f.get(lockManager());
+	}
+
+	@Test
+	@Config(qualifiers = "night")
+	public void theCallScreenIsBlackWhenTheBlackThemeIsChosen()
+			throws Exception {
+		String stored = EarlyPrefs.theme(app);
+		EarlyPrefs.setTheme(app,
+				app.getString(R.string.pref_theme_amoled_value));
+		try {
+			keyguard().setKeyguardLocked(false);
+			ringingCallFrom("Alice");
+			VoiceCallActivity a =
+					openScreen(incoming(VoiceCallActivity.class));
+			assertEquals(0xFF000000, UiUtils.resolveColorAttribute(a,
+					R.attr.zerionColorBackground));
+		} finally {
+			EarlyPrefs.setTheme(app, stored != null ? stored
+					: app.getString(R.string.pref_theme_dark_value));
+		}
+	}
+
+	@Test
+	@Config(qualifiers = "night")
+	public void theCallScreenKeepsTheDarkThemeWhenThatIsChosen()
+			throws Exception {
+		String stored = EarlyPrefs.theme(app);
+		EarlyPrefs.setTheme(app,
+				app.getString(R.string.pref_theme_dark_value));
+		try {
+			keyguard().setKeyguardLocked(false);
+			ringingCallFrom("Alice");
+			VoiceCallActivity a =
+					openScreen(incoming(VoiceCallActivity.class));
+			assertEquals(0xFF050814, UiUtils.resolveColorAttribute(a,
+					R.attr.zerionColorBackground));
+		} finally {
+			EarlyPrefs.setTheme(app, stored != null ? stored
+					: app.getString(R.string.pref_theme_dark_value));
+		}
 	}
 
 	@Test

@@ -172,7 +172,7 @@ public abstract class BaseActivity extends AppCompatActivity
 		EarlyPrefs.setLegacyThemeMoved(ctx);
 	}
 
-	static boolean wantsAmoledOverlay(Context ctx) {
+	public static boolean wantsAmoledOverlay(Context ctx) {
 		String theme = EarlyPrefs.theme(ctx);
 		return theme != null && isAmoledTheme(theme, ctx);
 	}
