@@ -15,6 +15,7 @@ import org.zerionproject.core.api.settings.Settings;
 import org.zerionproject.core.api.settings.SettingsManager;
 import org.zerionproject.core.api.settings.event.SettingsUpdatedEvent;
 import com.professor.zerion.R;
+import com.professor.zerion.android.conversation.voice.CallInProgress;
 import com.professor.zerion.android.ZerionService;
 import com.professor.zerion.android.api.AndroidNotificationManager;
 import com.professor.zerion.android.api.LockManager;
@@ -167,9 +168,10 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 	}
 
 	private void scheduleSignOut() {
-		long due = Math.max(idleTime, signedInAt)
-				+ MINUTES.toMillis(timeoutMinutes);
 		long now = elapsedRealtime();
+		long due = (CallInProgress.isActive() ? now
+				: Math.max(idleSince(), signedInAt))
+				+ MINUTES.toMillis(timeoutMinutes);
 		alarmManager.setAndAllowWhileIdle(ELAPSED_REALTIME_WAKEUP,
 				now + nextAlarmDelay(due - now), signOutIntent);
 		signOutAlarmSet = true;
@@ -189,8 +191,14 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 	}
 
 	private boolean signOutDue() {
-		return signOutDue(elapsedRealtime(), idleTime, signedInAt,
+		if (CallInProgress.isActive()) return false;
+		return signOutDue(elapsedRealtime(), idleSince(), signedInAt,
 				MINUTES.toMillis(timeoutMinutes));
+	}
+
+	private long idleSince() {
+		return idleTime == 0 ? 0
+				: Math.max(idleTime, CallInProgress.endedAt());
 	}
 
 	static boolean signOutDue(long now, long idleSince, long signedInAt,

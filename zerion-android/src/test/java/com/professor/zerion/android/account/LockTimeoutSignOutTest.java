@@ -10,6 +10,7 @@ import android.os.Looper;
 import com.professor.zerion.android.ZerionService;
 import com.professor.zerion.android.api.AndroidNotificationManager;
 import com.professor.zerion.android.api.LockManager;
+import com.professor.zerion.android.conversation.voice.CallInProgress;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
 import com.professor.zerion.android.util.ClearableClipboardShadow;
 import com.professor.zerion.android.vault.DirectorySyncShadow;
@@ -57,6 +58,7 @@ public class LockTimeoutSignOutTest {
 		shadowOf((KeyguardManager) app.getSystemService(
 				Context.KEYGUARD_SERVICE)).setIsDeviceSecure(true);
 		forgetStartedServices();
+		CallInProgress.forget();
 	}
 
 	private void forgetStartedServices() {
@@ -96,6 +98,52 @@ public class LockTimeoutSignOutTest {
 		Intent started = shadowOf(app).getNextStartedService();
 		return started != null
 				&& ZerionService.ACTION_EXIT.equals(started.getAction());
+	}
+
+	@Test
+	public void aCallInProgressHoldsTheTimedSignOutBack() throws Exception {
+		LockManagerImpl lock = signedIn(true);
+		lock.onActivityStart();
+		lock.onActivityStop();
+		CallInProgress.set(true);
+		pass(5);
+
+		lock.onSignOutAlarm();
+
+		assertFalse(exitRequested());
+		assertNotNull(shadowOf((AlarmManager) app.getSystemService(
+				Context.ALARM_SERVICE)).getNextScheduledAlarm());
+	}
+
+	@Test
+	public void comingBackFromALongCallDoesNotSignOut() throws Exception {
+		LockManagerImpl lock = signedIn(true);
+		lock.onActivityStart();
+		lock.onActivityStop();
+		CallInProgress.set(true);
+		pass(5);
+		CallInProgress.set(false);
+
+		lock.onActivityStart();
+
+		assertFalse(exitRequested());
+	}
+
+	@Test
+	public void theFullTimeRunsAgainAfterTheCallEnds() throws Exception {
+		LockManagerImpl lock = signedIn(true);
+		lock.onActivityStart();
+		lock.onActivityStop();
+		CallInProgress.set(true);
+		pass(5);
+		CallInProgress.set(false);
+
+		lock.onSignOutAlarm();
+		assertFalse(exitRequested());
+		pass(2);
+		lock.onSignOutAlarm();
+
+		assertTrue(exitRequested());
 	}
 
 	@Test

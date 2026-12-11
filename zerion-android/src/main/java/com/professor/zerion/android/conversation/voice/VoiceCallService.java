@@ -139,6 +139,13 @@ public class VoiceCallService extends Service implements EventListener {
 	private boolean isIncoming;
 	private volatile CallState callState = CallState.IDLE;
 
+	private void setCallState(CallState state) {
+		callState = state;
+		CallInProgress.set(state == CallState.CONNECTING
+				|| state == CallState.RINGING
+				|| state == CallState.CONNECTED);
+	}
+
 	private volatile long connectedAtRealtime = 0L;
 	private volatile VoiceCallActivity callActivity;
 	private final java.util.concurrent.atomic.AtomicBoolean answerTaken =
@@ -398,7 +405,7 @@ public class VoiceCallService extends Service implements EventListener {
 				}
 			});
 
-			if (isIncoming) callState = CallState.RINGING;
+			if (isIncoming) setCallState(CallState.RINGING);
 			startForegroundWithPermissionCheck();
 
 			if (!isIncoming) {
@@ -464,7 +471,7 @@ public class VoiceCallService extends Service implements EventListener {
 
 	private void initiateCall() {
 		answerTaken.set(false);
-		callState = CallState.CONNECTING;
+		setCallState(CallState.CONNECTING);
 		connectedAtRealtime = 0L;
 		lastMediaRealtime = 0;
 		mainHandler.removeCallbacks(reconnectWatchdogRunnable);
@@ -482,7 +489,7 @@ public class VoiceCallService extends Service implements EventListener {
 
 				sendCallOffer();
 
-				callState = CallState.RINGING;
+				setCallState(CallState.RINGING);
 				updateCallActivity();
 
 				scheduleCallSetupTimeout(ANSWER_WAIT_MS);
@@ -496,7 +503,7 @@ public class VoiceCallService extends Service implements EventListener {
 	public void acceptCall() {
 		if (callState != CallState.RINGING || !isIncoming) return;
 
-		callState = CallState.CONNECTING;
+		setCallState(CallState.CONNECTING);
 		connectedAtRealtime = 0L;
 		lastMediaRealtime = 0;
 		mainHandler.removeCallbacks(reconnectWatchdogRunnable);
@@ -554,7 +561,7 @@ public class VoiceCallService extends Service implements EventListener {
 			if (callState == CallState.DISCONNECTED) {
 				return;
 			}
-			callState = CallState.DISCONNECTED;
+			setCallState(CallState.DISCONNECTED);
 			isRecording = false;
 		}
 		finishCall(true, true, hungUpByUser);
@@ -565,7 +572,7 @@ public class VoiceCallService extends Service implements EventListener {
 	}
 
 	private void failCall() {
-		callState = CallState.FAILED;
+		setCallState(CallState.FAILED);
 		updateCallActivity();
 		finishCall(true, false);
 	}
@@ -703,7 +710,7 @@ public class VoiceCallService extends Service implements EventListener {
 				}
 			}
 
-			callState = CallState.FAILED;
+			setCallState(CallState.FAILED);
 			updateCallActivity();
 
 			throw new IOException(errorMessage, e);
@@ -895,7 +902,7 @@ public class VoiceCallService extends Service implements EventListener {
 			if (!isShuttingDown && (callState == CallState.CONNECTING
 					|| callState == CallState.RINGING)) {
 				torConnection = conn;
-				callState = CallState.CONNECTED;
+				setCallState(CallState.CONNECTED);
 				if (connectedAtRealtime == 0L) {
 					connectedAtRealtime = SystemClock.elapsedRealtime();
 				}
@@ -1528,7 +1535,7 @@ public class VoiceCallService extends Service implements EventListener {
 				callState == CallState.CONNECTED) {
 			return;
 		}
-		callState = CallState.FAILED;
+		setCallState(CallState.FAILED);
 		executorService.execute(() -> {
 			try {
 				if (!endpointsClosed && callId != null) {
@@ -1639,7 +1646,7 @@ public class VoiceCallService extends Service implements EventListener {
 		}
 		if (reconnectKey != null) {
 			sendSequenceNumber.addAndGet(1000);
-			callState = CallState.CONNECTING;
+			setCallState(CallState.CONNECTING);
 			updateCallActivity();
 
 			isRecording = false;
@@ -1715,7 +1722,7 @@ public class VoiceCallService extends Service implements EventListener {
 				}
 			});
 		} else {
-			callState = CallState.DISCONNECTED;
+			setCallState(CallState.DISCONNECTED);
 			updateCallActivity();
 			cancelCallSetupTimeout();
 			cancelVideoSetupTimeout();
@@ -2150,6 +2157,7 @@ public class VoiceCallService extends Service implements EventListener {
 
 	@Override
 	public void onDestroy() {
+		CallInProgress.set(false);
 		super.onDestroy();
 		if (notifications != null) notifications.callServiceStopped();
 		if (torWakePolicy != null) torWakePolicy.setCallInProgress(false);
@@ -2265,7 +2273,7 @@ public class VoiceCallService extends Service implements EventListener {
 				if (answer.contribution != null) {
 					remoteEphemeralSecret = answer.contribution;
 				}
-				callState = CallState.CONNECTING;
+				setCallState(CallState.CONNECTING);
 				scheduleCallSetupTimeout(CONNECT_WAIT_MS);
 				updateCallActivity();
 				connectToRemoteOnion(answer.onion, answer.port);
@@ -2290,7 +2298,7 @@ public class VoiceCallService extends Service implements EventListener {
 					});
 				}
 				synchronized (streamLock) {
-					callState = CallState.DISCONNECTED;
+					setCallState(CallState.DISCONNECTED);
 					isRecording = false;
 				}
 				finishCall(false, rejectReason == null);
@@ -2309,7 +2317,7 @@ public class VoiceCallService extends Service implements EventListener {
 					return;
 				}
 				synchronized (streamLock) {
-					callState = CallState.DISCONNECTED;
+					setCallState(CallState.DISCONNECTED);
 					isRecording = false;
 				}
 				updateCallActivity();
