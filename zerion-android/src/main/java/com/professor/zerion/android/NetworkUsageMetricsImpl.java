@@ -29,6 +29,6 @@ class NetworkUsageMetricsImpl implements NetworkUsageMetrics, Service {
 		int uid = Process.myUid();
 		long rx = TrafficStats.getUidRxBytes(uid) - rxBytes;
 		long tx = TrafficStats.getUidTxBytes(uid) - txBytes;
-		return new Metrics(sessionDurationMs, rx, tx);
+		return new Metrics(rx, tx, sessionDurationMs);
 	}
 }
