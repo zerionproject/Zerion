@@ -148,7 +148,7 @@ Four steps the 3.0.11 entry carried are gone, and one of them would fail a
 - `submodules: true`. The repository has no submodules.
 
 Gradle dependency verification is on in the recipe from 3.0.15. The newest
-entry in fdroiddata, 3.0.17 at its release commit (checked 2026-10-10), has no
+entry in fdroiddata, 3.0.19 at its release commit (checked 2026-12-11), has no
 `rm:` step for `gradle/verification-metadata.xml`, so F-Droid's build of it
 verifies every dependency by checksum and signature, and so does the APK
 published here, which is the signed output of that build
