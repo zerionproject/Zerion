@@ -1282,7 +1282,7 @@
 	<string name="invitation_exists">Convite já enviado</string>
 	<string name="invite_friends_title">Convidar amigos</string>
 	<string name="invite_friends_summary">Compartilhe o Zerion com pessoas em quem você confia</string>
-	<string name="invite_friends_message">Converse com privacidade no Zerion \u2014 mensagens e chamadas criptografadas via Tor.\n\nBaixe na Google Play:\nhttps://play.google.com/store/apps/details?id=com.professor.zerion\n\nOu acesse: https://zerion.chat</string>
+	<string name="invite_friends_message">Converse com privacidade no Zerion: mensagens e chamadas criptografadas via Tor.\n\nBaixe na Google Play:\nhttps://play.google.com/store/apps/details?id=com.professor.zerion\n\nOu acesse: https://zerion.chat</string>
 	<string name="invite_friends_chooser">Compartilhar o Zerion via</string>
 	<string name="pref_app_icon_title">Ícone do app</string>
 	<string name="pref_app_icon_default">Zerion</string>

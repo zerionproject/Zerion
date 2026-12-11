@@ -1185,7 +1185,7 @@
 	<string name="change_profile_picture_failed_message">죄송합니다. 프로필 사진을 업데이트하는 중 문제가 발생했습니다</string>
 	<string name="invite_friends_title">친구 초대</string>
 	<string name="invite_friends_summary">신뢰하는 사람들과 Zerion을 공유하세요</string>
-	<string name="invite_friends_message">Zerion으로 비공개 채팅하세요 \u2014 Tor를 통한 암호화된 메시징과 통화.\n\nGoogle Play에서 다운로드:\nhttps://play.google.com/store/apps/details?id=com.professor.zerion\n\n또는 방문: https://zerion.chat</string>
+	<string name="invite_friends_message">Zerion으로 비공개 채팅하세요: Tor를 통한 암호화된 메시징과 통화.\n\nGoogle Play에서 다운로드:\nhttps://play.google.com/store/apps/details?id=com.professor.zerion\n\n또는 방문: https://zerion.chat</string>
 	<string name="invite_friends_chooser">Zerion 공유 방법</string>
 	<string name="pref_app_icon_title">앱 아이콘</string>
 	<string name="pref_app_icon_default">Zerion</string>

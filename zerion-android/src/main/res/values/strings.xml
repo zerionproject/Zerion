@@ -1411,7 +1411,7 @@
 	<string name="pref_language_default">System default</string>
 	<string name="invite_friends_title">Invite Friends</string>
 	<string name="invite_friends_summary">Share Zerion with people you trust</string>
-	<string name="invite_friends_message">Chat privately with Zerion \u2014 encrypted messaging and calls over Tor.\n\nDownload from Google Play:\nhttps://play.google.com/store/apps/details?id=com.professor.zerion\n\nOr visit: https://zerion.chat</string>
+	<string name="invite_friends_message">Chat privately with Zerion: encrypted messaging and calls over Tor.\n\nDownload from Google Play:\nhttps://play.google.com/store/apps/details?id=com.professor.zerion\n\nOr visit: https://zerion.chat</string>
 	<string name="invite_friends_chooser">Share Zerion via</string>
 	<string name="display_settings_title">Display</string>
 	<string name="pref_app_icon_title">App Icon</string>
