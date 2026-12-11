@@ -16,6 +16,7 @@ import com.professor.zerion.android.vault.model.VaultItem;
 import com.professor.zerion.android.vault.util.BookmarkRules;
 import com.professor.zerion.android.vault.utils.SecureMemory;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
+import com.professor.zerion.android.vault.wallet.WalletFileWiper;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.WalletStore;
 import com.professor.zerion.android.vault.wallet.btc.BtcNodeRouting;
@@ -154,6 +155,9 @@ public class VaultViewModel extends AndroidViewModel {
 	private volatile long walletAuthGeneration = -1;
 
 	@Nullable
+	private final WalletFileWiper walletFiles;
+
+	@Nullable
 	private volatile BtcWallet openBtc;
 	@Nullable
 	private volatile java.util.Set<String> lastTxids;
@@ -162,11 +166,20 @@ public class VaultViewModel extends AndroidViewModel {
 	@Nullable
 	private volatile List<BtcWallet.TxSummary> lastSummaries;
 
+	public VaultViewModel(Application application, VaultManager vaultManager,
+			Executor dbExecutor, WalletStore walletStore,
+			com.professor.zerion.android.vault.net.TorSocksGate torGate) {
+		this(application, vaultManager, dbExecutor, walletStore, torGate,
+				null);
+	}
+
 	@Inject
 	public VaultViewModel(Application application, VaultManager vaultManager,
 			@DatabaseExecutor Executor dbExecutor, WalletStore walletStore,
-			com.professor.zerion.android.vault.net.TorSocksGate torGate) {
+			com.professor.zerion.android.vault.net.TorSocksGate torGate,
+			@Nullable WalletFileWiper walletFiles) {
 		super(application);
+		this.walletFiles = walletFiles;
 		this.vaultManager = vaultManager;
 		this.dbExecutor = dbExecutor;
 		this.walletStore = walletStore;
@@ -3313,6 +3326,11 @@ public class VaultViewModel extends AndroidViewModel {
 
 		dbExecutor.execute(() -> {
 			try {
+				if (walletFiles != null && !walletFiles.wipeAllWalletFiles()) {
+					errorMessage.postValue(
+							text(R.string.vault_msg_wipe_failed));
+					return;
+				}
 				vaultManager.wipeVault();
 				vaultState.postValue(VaultState.NOT_CREATED);
 				clearSensitiveMemory();

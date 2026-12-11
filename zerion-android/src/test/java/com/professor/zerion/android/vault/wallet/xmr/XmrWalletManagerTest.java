@@ -452,6 +452,39 @@ public class XmrWalletManagerTest {
 	}
 
 	@Test
+	public void wipingAllWalletFilesLeavesNoWalletFolderBehind()
+			throws Exception {
+		File live = new File(new File(tmpBase, "live"),
+				XmrWalletManager.dirNameFor("A"));
+		assertTrue(live.mkdirs());
+		Files.write(new File(live, "w").toPath(), new byte[]{1, 2, 3});
+		Files.write(new File(live, "w.keys").toPath(), new byte[]{4, 5});
+		File other = new File(new File(tmpBase, "live"),
+				XmrWalletManager.dirNameFor("B"));
+		assertTrue(other.mkdirs());
+		Files.write(new File(other, "w.background.keys").toPath(),
+				new byte[]{6});
+		File work = new File(tmpBase, "s-leftover");
+		assertTrue(work.mkdirs());
+		Files.write(new File(work, "w.keys").toPath(), new byte[]{7});
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		mgr.openWallet("A", "pw".toCharArray());
+		assertTrue(mgr.isSessionValid());
+		assertTrue(mgr.wipeAllWalletFiles());
+		assertFalse("the live wallet folder is gone",
+				new File(tmpBase, "live").exists());
+		assertFalse("the work folder is gone", work.exists());
+		assertFalse("no session survives the wipe", mgr.isSessionValid());
+		assertTrue("no wallet is listed after the wipe",
+				mgr.getWallets().getValue().isEmpty());
+	}
+
+	@Test
+	public void wipingAllWalletFilesWithNothingOnDiskSucceeds() {
+		assertTrue(mgr.wipeAllWalletFiles());
+	}
+
+	@Test
 	public void deleteIsBlockedWhileQuarantined() throws Exception {
 		store.journals.put("A", journalFor("A"));
 		mgr.deleteWallet("A", "pass".toCharArray());

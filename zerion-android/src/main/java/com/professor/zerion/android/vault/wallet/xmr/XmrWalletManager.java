@@ -22,7 +22,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 @NotNullByDefault
-public final class XmrWalletManager {
+public final class XmrWalletManager
+		implements com.professor.zerion.android.vault.wallet.WalletFileWiper {
 
 	private static final String RENAME_KEY = "_rename";
 
@@ -129,6 +130,7 @@ public final class XmrWalletManager {
 	private final XmrSpendJournalStore journalStore;
 
 	private static final long LOOKUP_TIMEOUT_MS = 15_000;
+	private static final long WIPE_TIMEOUT_MS = 30_000;
 	private volatile java.util.function.LongSupplier wallClock =
 			System::currentTimeMillis;
 	private volatile long relayExpiryMs = XmrSpendReconciler.RELAY_EXPIRY_MS;
@@ -2042,6 +2044,49 @@ public final class XmrWalletManager {
 			teardownSendFlowOnExecutor();
 			closeCurrentSession();
 		});
+	}
+
+	@Override
+	public boolean wipeAllWalletFiles() {
+		syncManager.stop();
+		wipePendingSeed();
+		invalidateSendFlow();
+		java.util.concurrent.CountDownLatch done =
+				new java.util.concurrent.CountDownLatch(1);
+		sessionExecutor.execute(() -> {
+			try {
+				teardownSendFlowOnExecutor();
+				closeCurrentSession(false);
+				unpersistedPending.clear();
+				shred(new File(noBackupBase, "live"));
+				sweptResidue.set(false);
+				sweepStaleWorkDirs();
+			} catch (Throwable ignored) {
+			} finally {
+				done.countDown();
+			}
+		});
+		try {
+			if (!done.await(WIPE_TIMEOUT_MS,
+					java.util.concurrent.TimeUnit.MILLISECONDS)) {
+				return false;
+			}
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			return false;
+		}
+		wallets.postValue(java.util.Collections.emptyList());
+		return !new File(noBackupBase, "live").exists()
+				&& !holdsWorkDir();
+	}
+
+	private boolean holdsWorkDir() {
+		File[] kids = noBackupBase.listFiles();
+		if (kids == null) return false;
+		for (File f : kids) {
+			if (f.isDirectory() && f.getName().startsWith("s-")) return true;
+		}
+		return false;
 	}
 
 	private void invalidateSession() {

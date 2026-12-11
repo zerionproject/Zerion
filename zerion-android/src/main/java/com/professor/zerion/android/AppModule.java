@@ -652,6 +652,14 @@ public class AppModule {
 	}
 
 	@Provides
+	com.professor.zerion.android.vault.wallet.WalletFileWiper
+			provideWalletFileWiper(
+			com.professor.zerion.android.vault.wallet.xmr.XmrWalletManager
+					manager) {
+		return manager;
+	}
+
+	@Provides
 	@Singleton
 	SecurityManager provideSecurityManager(Application app,
 			@UiPrefs SharedPreferences uiPrefs) {
