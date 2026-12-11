@@ -1,80 +1,160 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
 	android:background="@drawable/bg_zerion_gradient"
+	android:fillViewport="true"
 	android:fitsSystemWindows="true"
-	android:orientation="vertical"
 	tools:context=".android.account.UnlockActivity">
 
-	<androidx.appcompat.widget.AppCompatImageView
-		android:id="@+id/image"
-		android:layout_width="100dp"
-		android:layout_height="100dp"
-		app:layout_constraintBottom_toTopOf="@+id/lockBadge"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toTopOf="parent"
-		app:layout_constraintVertical_bias="0.18"
-		app:layout_constraintVertical_chainStyle="packed"
-		app:srcCompat="@drawable/splash_screen" />
-
-	<FrameLayout
-		android:id="@+id/lockBadge"
-		android:layout_width="112dp"
-		android:layout_height="112dp"
-		android:layout_marginTop="40dp"
-		android:background="@drawable/bg_unlock_fingerprint_badge"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/image"
-		app:layout_constraintBottom_toTopOf="@+id/unlockText">
-
-		<ImageView
-			android:id="@+id/lockIcon"
-			android:layout_width="56dp"
-			android:layout_height="56dp"
-			android:layout_gravity="center"
-			android:scaleType="center"
-			app:srcCompat="@drawable/ic_fingerprint"
-			app:tint="@color/zerion_accent_icon"
-			tools:ignore="ContentDescription" />
-
-	</FrameLayout>
-
-	<TextView
-		android:id="@+id/unlockText"
-		android:layout_width="wrap_content"
+	<LinearLayout
+		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:layout_marginTop="28dp"
-		android:gravity="center"
-		android:paddingHorizontal="32dp"
-		android:text="@string/lock_unlock"
-		android:textColor="@color/zerion_text_primary"
-		android:textSize="22sp"
-		android:textStyle="bold"
-		android:letterSpacing="0.01"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/lockBadge"
-		app:layout_constraintBottom_toTopOf="@+id/unlockSubtext" />
+		android:gravity="center_horizontal"
+		android:orientation="vertical"
+		android:paddingStart="24dp"
+		android:paddingEnd="24dp"
+		android:paddingTop="24dp"
+		android:paddingBottom="24dp">
 
-	<TextView
-		android:id="@+id/unlockSubtext"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_marginTop="8dp"
-		android:gravity="center"
-		android:paddingHorizontal="40dp"
-		android:text="@string/unlock_subtitle"
-		android:textColor="@color/zerion_text_secondary"
-		android:textSize="14sp"
-		app:layout_constraintBottom_toBottomOf="parent"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/unlockText"
-		app:layout_constraintVertical_bias="0.0" />
+		<FrameLayout
+			android:id="@+id/lockBadge"
+			android:layout_width="220dp"
+			android:layout_height="220dp"
+			android:layout_marginTop="32dp">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+			<View
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:alpha="0.35"
+				android:background="@drawable/bg_lock_ring" />
+
+			<View
+				android:layout_width="168dp"
+				android:layout_height="168dp"
+				android:layout_gravity="center"
+				android:alpha="0.6"
+				android:background="@drawable/bg_lock_ring" />
+
+			<FrameLayout
+				android:layout_width="112dp"
+				android:layout_height="112dp"
+				android:layout_gravity="center"
+				android:background="@drawable/bg_lock_core">
+
+				<ImageView
+					android:id="@+id/lockIcon"
+					android:layout_width="44dp"
+					android:layout_height="44dp"
+					android:layout_gravity="center"
+					app:srcCompat="@drawable/ic_lock"
+					app:tint="?attr/zerionColorOnAccent"
+					tools:ignore="ContentDescription" />
+
+			</FrameLayout>
+
+		</FrameLayout>
+
+		<TextView
+			android:id="@+id/unlockText"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="28dp"
+			android:accessibilityHeading="true"
+			android:fontFamily="@font/space_grotesk"
+			android:gravity="center"
+			android:text="@string/lock_is_locked"
+			android:textColor="?attr/zerionColorOnSurface"
+			android:textFontWeight="600"
+			android:textSize="22sp" />
+
+		<TextView
+			android:id="@+id/unlockSubtext"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:gravity="center"
+			android:text="@string/unlock_subtitle"
+			android:textColor="?attr/zerionColorOnSurfaceMuted"
+			android:textSize="14sp" />
+
+		<Space
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_weight="1"
+			android:minHeight="24dp" />
+
+		<LinearLayout
+			android:id="@+id/lockInfoCard"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:background="@drawable/bg_form_card"
+			android:orientation="vertical"
+			android:padding="16dp">
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:letterSpacing="0.08"
+				android:text="@string/pref_lock_title"
+				android:textAllCaps="true"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta"
+				android:textColor="?attr/zerionColorAccentText" />
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="6dp"
+				android:text="@string/pref_lock_keys_summary"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				android:textSize="14sp" />
+
+		</LinearLayout>
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/unlockButton"
+			style="@style/Zerion.Button.Primary"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="20dp"
+			android:text="@string/lock_unlock" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/signOutButton"
+			style="@style/Zerion.Button.Outlined"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:text="@string/sign_out_button" />
+
+		<LinearLayout
+			android:id="@+id/signingOut"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="20dp"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:visibility="gone">
+
+			<com.google.android.material.progressindicator.CircularProgressIndicator
+				style="@style/Zerion.Progress.Circular"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:indeterminate="true" />
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="12dp"
+				android:accessibilityLiveRegion="polite"
+				android:text="@string/progress_title_logout"
+				android:textColor="?attr/zerionColorOnSurface"
+				android:textSize="16sp" />
+
+		</LinearLayout>
+
+	</LinearLayout>
+
+</ScrollView>

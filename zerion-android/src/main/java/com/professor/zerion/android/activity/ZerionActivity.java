@@ -107,6 +107,7 @@ public abstract class ZerionActivity extends BaseActivity {
 			startActivityForResult(i, REQUEST_PASSWORD);
 		} else if (lockManager.isLocked() && !isFinishing()) {
 			Intent i = new Intent(this, UnlockActivity.class);
+			i.putExtra(UnlockActivity.EXTRA_STAY_WHEN_CANCELLED, true);
 			startActivityForResult(i, REQUEST_UNLOCK);
 		} else if (SDK_INT >= 23) {
 			briarController.hasDozed(new UiResultHandler<Boolean>(this) {

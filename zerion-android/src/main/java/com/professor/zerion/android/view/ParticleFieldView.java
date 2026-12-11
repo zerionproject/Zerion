@@ -1,8 +1,10 @@
 package com.professor.zerion.android.view;
 
 import android.content.Context;
+import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.View;
 
@@ -46,6 +48,7 @@ public class ParticleFieldView extends View {
 	private volatile boolean isRunning = false;
 	private long lastFrameTime = 0;
 	private int background;
+	private Drawable backdrop;
 	private int[] palette = PALETTE_ON_DARK;
 
 	public ParticleFieldView(Context context) {
@@ -72,6 +75,10 @@ public class ParticleFieldView extends View {
 		background = UiUtils.resolveColorAttribute(getContext(),
 				R.attr.zerionColorBackground);
 		palette = paletteFor(background);
+		TypedArray a = getContext().obtainStyledAttributes(
+				new int[] {R.attr.zerionBackdrop});
+		backdrop = a.getDrawable(0);
+		a.recycle();
 		particlePaint.setStyle(Paint.Style.FILL);
 		linePaint.setStyle(Paint.Style.STROKE);
 		linePaint.setStrokeWidth(LINE_WIDTH);
@@ -83,6 +90,7 @@ public class ParticleFieldView extends View {
 		super.onSizeChanged(w, h, oldw, oldh);
 		viewWidth = w;
 		viewHeight = h;
+		if (backdrop != null) backdrop.setBounds(0, 0, w, h);
 		initParticles();
 	}
 
@@ -124,6 +132,7 @@ public class ParticleFieldView extends View {
 		dt = Math.min(dt, 50f);
 
 		canvas.drawColor(background);
+		if (backdrop != null) backdrop.draw(canvas);
 
 		int count = px.length;
 
