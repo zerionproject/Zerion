@@ -423,6 +423,51 @@
 			android:background="@drawable/bg_settings_group_danger">
 
 			<LinearLayout
+				android:id="@+id/panic_button_card"
+				style="@style/Zerion.Settings.Row.Clickable">
+
+				<ImageView
+					android:layout_width="22dp"
+					android:layout_height="22dp"
+					android:layout_marginEnd="16dp"
+					android:src="@drawable/ic_warning"
+					app:tint="@color/zerion_destructive"
+					android:importantForAccessibility="no" />
+
+				<LinearLayout
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:orientation="vertical">
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:text="@string/panic_setting_title"
+						android:textSize="15sp"
+						android:textStyle="bold"
+						android:textColor="@color/zerion_destructive_text" />
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="2dp"
+						android:text="@string/panic_setting_hint"
+						android:textSize="12sp"
+						android:textColor="@color/zerion_destructive_text" />
+
+				</LinearLayout>
+
+				<ImageView
+					android:layout_width="20dp"
+					android:layout_height="20dp"
+					android:src="@drawable/ic_chevron_right"
+					app:tint="@color/zerion_destructive"
+					android:importantForAccessibility="no" />
+
+			</LinearLayout>
+
+			<LinearLayout
 				android:id="@+id/wipe_password_card"
 				style="@style/Zerion.Settings.Row.Clickable">
 

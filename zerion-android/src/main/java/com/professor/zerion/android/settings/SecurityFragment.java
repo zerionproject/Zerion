@@ -17,6 +17,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.login.ChangePasswordActivity;
+import com.professor.zerion.android.panic.PanicPreferencesActivity;
 import com.professor.zerion.android.panic.WipePasswordManager;
 import com.professor.zerion.android.AppModule;
 
@@ -244,6 +245,15 @@ public class SecurityFragment extends Fragment {
 							() -> wipeOnFailedLoginsSwitch.setChecked(true));
 				}
 			});
+		}
+
+		View panicButtonCard = view.findViewById(R.id.panic_button_card);
+		if (panicButtonCard != null) {
+			panicButtonCard.setOnClickListener(v -> withAccountPassword(
+					() -> startActivity(new Intent(requireContext(),
+							PanicPreferencesActivity.class)),
+					() -> {
+					}));
 		}
 
 		wipePasswordCard.setOnClickListener(v -> withAccountPassword(() -> {
