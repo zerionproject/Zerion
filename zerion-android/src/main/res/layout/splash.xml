@@ -30,9 +30,11 @@
 			android:layout_height="wrap_content"
 			android:layout_marginTop="20dp"
 			android:text="@string/splash_tagline"
-			android:textColor="@color/zerion_text_secondary"
-			android:textSize="13sp"
-			android:letterSpacing="0.05"
+			android:textAllCaps="true"
+			android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+			android:textColor="?attr/zerionColorOnSurfaceMuted"
+			android:textSize="12sp"
+			android:letterSpacing="0.12"
 			android:alpha="0" />
 
 	</LinearLayout>

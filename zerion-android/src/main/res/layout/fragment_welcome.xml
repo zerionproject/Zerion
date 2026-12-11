@@ -9,43 +9,52 @@
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:orientation="vertical"
-		android:gravity="center_horizontal"
 		android:paddingHorizontal="24dp"
 		android:paddingTop="56dp"
 		android:paddingBottom="32dp">
 
 		<ImageView
-			android:layout_width="84dp"
-			android:layout_height="84dp"
-			android:layout_marginTop="24dp"
+			android:layout_width="120dp"
+			android:layout_height="60dp"
+			android:layout_marginTop="16dp"
+			android:scaleType="fitStart"
 			android:src="@drawable/splash_screen"
 			android:importantForAccessibility="no" />
 
 		<TextView
-			android:layout_width="wrap_content"
+			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:layout_marginTop="20dp"
+			android:layout_marginHorizontal="8dp"
 			android:text="@string/welcome_title"
-			android:textColor="@color/zerion_text_primary"
-			android:textStyle="bold"
-			android:textSize="24sp"
-			android:gravity="center" />
+			android:textColor="?attr/zerionColorOnSurface"
+			android:fontFamily="@font/space_grotesk"
+			android:textFontWeight="600"
+			android:textSize="32sp"
+			android:accessibilityHeading="true" />
 
 		<TextView
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:layout_marginTop="8dp"
+			android:layout_marginHorizontal="8dp"
 			android:text="@string/welcome_subtitle"
-			android:textColor="@color/zerion_text_secondary"
-			android:textSize="14sp"
-			android:gravity="center" />
+			android:textColor="?attr/zerionColorOnSurfaceMuted"
+			android:lineSpacingMultiplier="1.15"
+			android:textSize="15sp" />
+
+		<View
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_weight="1"
+			android:minHeight="40dp"
+			android:importantForAccessibility="no" />
 
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/create_button"
 			style="@style/Zerion.Button.Primary"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:layout_marginTop="40dp"
 			android:text="@string/welcome_create" />
 
 		<com.google.android.material.button.MaterialButton
@@ -69,7 +78,7 @@
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:layout_marginTop="24dp"
-			android:textColor="@color/zerion_text_secondary"
+			android:textColor="?attr/zerionColorOnSurfaceMuted"
 			android:textSize="13sp"
 			android:gravity="center" />
 

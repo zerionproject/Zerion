@@ -5,6 +5,17 @@
 	android:layout_width="match_parent"
 	android:layout_height="match_parent">
 
+	<View
+		android:layout_width="188dp"
+		android:layout_height="188dp"
+		android:alpha="0.25"
+		android:background="@drawable/bg_call_ring"
+		android:importantForAccessibility="no"
+		app:layout_constraintBottom_toBottomOf="@+id/imageView"
+		app:layout_constraintEnd_toEndOf="@+id/imageView"
+		app:layout_constraintStart_toStartOf="@+id/imageView"
+		app:layout_constraintTop_toTopOf="@+id/imageView" />
+
 	<ImageView
 		android:id="@+id/imageView"
 		android:layout_width="128dp"
@@ -35,8 +46,12 @@
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_margin="8dp"
+		android:layout_marginTop="36dp"
 		android:text="@string/progress_title_logout"
-		android:textSize="@dimen/text_size_large"
+		android:textColor="?attr/zerionColorOnSurface"
+		android:fontFamily="@font/space_grotesk"
+		android:textFontWeight="600"
+		android:textSize="20sp"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"

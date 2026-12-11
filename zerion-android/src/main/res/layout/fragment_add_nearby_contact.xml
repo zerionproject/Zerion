@@ -13,7 +13,9 @@
 		android:layout_marginBottom="8dp"
 		android:gravity="center"
 		android:text="@string/scan_qr_mode_nearby"
-		android:textSize="14sp"
+		android:fontFamily="@font/space_grotesk"
+		android:textColor="?attr/zerionColorOnSurface"
+		android:textSize="20sp"
 		android:textStyle="bold"
 		android:visibility="gone" />
 
@@ -21,14 +23,18 @@
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:text="@string/nearby_pairing_hint"
+		android:textColor="?attr/zerionColorOnSurfaceMuted"
 		android:textSize="14sp"
 		android:gravity="center"
-		android:layout_marginBottom="12dp" />
+		android:layout_marginBottom="14dp" />
 
 	<ImageView
 		android:id="@+id/qrCodeImage"
-		android:layout_width="200dp"
-		android:layout_height="200dp"
+		android:layout_width="204dp"
+		android:layout_height="204dp"
+		android:background="@drawable/bg_qr_card"
+		android:padding="14dp"
+		android:scaleType="fitCenter"
 		android:layout_marginBottom="12dp"
 		android:contentDescription="@string/nearby_pairing_title" />
 
@@ -37,7 +43,9 @@
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:text="@string/nearby_pairing_scan"
-		android:textStyle="bold"
+		android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+		android:textColor="?attr/zerionColorOnSurface"
+		android:textSize="14sp"
 		android:layout_marginBottom="12dp" />
 
 	<androidx.camera.view.PreviewView

@@ -3,6 +3,6 @@
 	android:shape="rectangle">
 	<stroke
 		android:width="3dp"
-		android:color="#3D52FF" />
-	<corners android:radius="16dp" />
+		android:color="?attr/zerionColorAccent" />
+	<corners android:radius="24dp" />
 </shape>
