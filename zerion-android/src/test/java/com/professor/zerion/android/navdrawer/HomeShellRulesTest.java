@@ -30,6 +30,13 @@ public class HomeShellRulesTest {
 	}
 
 	@Test
+	public void onlyTheHomeListsRunUnderTheBar() {
+		assertEquals(0, HomeShellRules.contentBottomInset(true, true, 90));
+		assertEquals(90, HomeShellRules.contentBottomInset(false, true, 90));
+		assertEquals(0, HomeShellRules.contentBottomInset(false, false, 90));
+	}
+
+	@Test
 	public void vaultSettingsShowOnlyInsideTheOpenVault() {
 		assertTrue(HomeShellRules.showsVaultSettings(true, true, false));
 		assertFalse(HomeShellRules.showsVaultSettings(true, false, false));

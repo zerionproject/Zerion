@@ -103,6 +103,10 @@ public class BottomTabsAtMaxFontTest extends MaxFontTest {
 		int[] fabBounds = boundsIn(fab, root);
 		assertTrue("the compose button covers the tabs",
 				fabBounds[3] <= boundsIn(bar, root)[1]);
+		View title = root.findViewById(R.id.toolbarTitle);
+		assertTrue("the compose button covers the title",
+				boundsIn(title, root)[2] <= fabBounds[0]
+						|| boundsIn(title, root)[0] >= fabBounds[2]);
 	}
 
 	@Test
@@ -155,7 +159,7 @@ public class BottomTabsAtMaxFontTest extends MaxFontTest {
 	}
 
 	@Test
-	public void normalTextGrowsTheBarWithItsSizeAndKeepsTheComposeButtonAboveIt() {
+	public void normalTextGrowsTheBarWithItsSizeAndKeepsTheComposeButtonInTheTopBar() {
 		Normal a = normalActivity();
 		float density = dp(a);
 		int[][] sizes = {{48, 12}, {64, 14}, {80, 16}};
@@ -170,9 +174,9 @@ public class BottomTabsAtMaxFontTest extends MaxFontTest {
 					bar.getHeight() > previous);
 			previous = bar.getHeight();
 			View fab = root.findViewById(R.id.fabCompose);
-			assertEquals("the compose button above a " + size[0] + "dp bar",
-					Math.round(8 * density),
-					boundsIn(bar, root)[1] - boundsIn(fab, root)[3]);
+			View appBar = root.findViewById(R.id.appBar);
+			assertTrue("the compose button left the top bar",
+					boundsIn(fab, root)[3] <= boundsIn(appBar, root)[3]);
 			for (int id : TABS) {
 				TextView tab = root.findViewById(id);
 				int textBottom = tab.getCompoundPaddingTop()
@@ -200,18 +204,18 @@ public class BottomTabsAtMaxFontTest extends MaxFontTest {
 	}
 
 	@Test
-	public void theLastHomeRowScrollsClearOfTheComposeButton() {
+	public void theLastHomeRowScrollsClearOfTheBottomBar() {
 		Largest a = activity();
-		View root = home(a, 64, 14f);
+		View root = home(a, 80, 16f);
 		View container = root.findViewById(R.id.fragmentContainer);
-		View fab = root.findViewById(R.id.fabCompose);
-		int covered = boundsIn(container, root)[3] - boundsIn(fab, root)[1];
+		View bar = root.findViewById(R.id.bottomNavigation);
+		int covered = boundsIn(container, root)[3] - boundsIn(bar, root)[1];
 		RecyclerView list = LayoutInflater.from(a).inflate(
 				R.layout.fragment_home_list, null, false)
 				.findViewById(R.id.homeList);
 		assertFalse(list.getClipToPadding());
 		assertTrue("the list ends " + list.getPaddingBottom()
-						+ "px early but the button covers " + covered + "px",
+						+ "px early but the bar covers " + covered + "px",
 				list.getPaddingBottom() >= covered);
 	}
 }

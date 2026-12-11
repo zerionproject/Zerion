@@ -85,8 +85,8 @@ public class HomeListsShareOneRowTest {
 				.newDocumentBuilder().parse(new File(LAYOUTS,
 						"list_item_home_row.xml")).getDocumentElement();
 		assertEquals("@+id/homeRow", root.getAttribute("android:id"));
-		assertEquals("72dp", root.getAttribute("android:minHeight"));
-		assertEquals("?attr/selectableItemBackground",
+		assertEquals("76dp", root.getAttribute("android:minHeight"));
+		assertEquals("@drawable/bg_home_row",
 				root.getAttribute("android:background"));
 		Element avatar = byId(root, "@+id/homeRowAvatar");
 		assertEquals("48dp", avatar.getAttribute("android:layout_width"));

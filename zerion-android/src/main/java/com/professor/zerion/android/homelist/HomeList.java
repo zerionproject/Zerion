@@ -51,7 +51,7 @@ public final class HomeList {
 		list = root.findViewById(R.id.homeList);
 		list.setLayoutManager(new LinearLayoutManager(root.getContext()));
 		list.setAdapter(adapter);
-		list.addItemDecoration(new HomeListDivider(root.getContext()));
+		list.addItemDecoration(new HomeListCard(root.getContext()));
 		RecyclerView.ItemAnimator animator = list.getItemAnimator();
 		if (animator instanceof SimpleItemAnimator) {
 			((SimpleItemAnimator) animator).setSupportsChangeAnimations(false);

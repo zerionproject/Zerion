@@ -192,18 +192,39 @@ public class HomeListAdapterTest {
 	}
 
 	@Test
-	public void dividersOnlySeparateRows() {
+	public void theCardHoldsOnlyTheRows() {
 		Context ctx = new ContextThemeWrapper(
 				RuntimeEnvironment.getApplication(), R.style.ZerionTheme);
 		submit(new HomeNotice("deleted:News", "News was deleted", "News"),
 				row("group:a", "Family", 0), row("group:b", "Club", 0));
-		assertFalse(HomeListDivider.dividesBelow(adapter, 0));
-		assertTrue(HomeListDivider.dividesBelow(adapter, 1));
-		assertFalse(HomeListDivider.dividesBelow(adapter, 2));
-		HomeListDivider divider = new HomeListDivider(ctx);
+		assertFalse(HomeListCard.startsCard(adapter, 0));
+		assertFalse(HomeListCard.endsCard(adapter, 0));
+		assertTrue(HomeListCard.startsCard(adapter, 1));
+		assertFalse(HomeListCard.endsCard(adapter, 1));
+		assertFalse(HomeListCard.startsCard(adapter, 2));
+		assertTrue(HomeListCard.endsCard(adapter, 2));
+		HomeListCard card = new HomeListCard(ctx);
 		assertEquals(com.professor.zerion.android.util.UiUtils
-				.resolveColorAttribute(ctx, R.attr.zerionColorDivider),
-				divider.getColor());
-		assertTrue(divider.getHeight() >= 1);
+				.resolveColorAttribute(ctx, R.attr.zerionColorSurface),
+				card.getFillColor());
+		assertEquals(com.professor.zerion.android.util.UiUtils
+				.resolveColorAttribute(ctx, R.attr.zerionColorOutline),
+				card.getEdgeColor());
+	}
+
+	@Test
+	public void aCardRunsPastTheScreenEdgeWhenItsRowsContinue() {
+		java.util.List<int[]> rows = new java.util.ArrayList<>();
+		rows.add(new int[] {3, 0, 100});
+		rows.add(new int[] {4, 100, 200});
+		rows.add(new int[] {6, 260, 360});
+		java.util.List<float[]> cards = HomeListCard.cards(rows,
+				new boolean[] {false, false, true},
+				new boolean[] {false, true, false}, 48f);
+		assertEquals(2, cards.size());
+		assertEquals(-48f, cards.get(0)[0], 0.01f);
+		assertEquals(200f, cards.get(0)[1], 0.01f);
+		assertEquals(260f, cards.get(1)[0], 0.01f);
+		assertEquals(408f, cards.get(1)[1], 0.01f);
 	}
 }

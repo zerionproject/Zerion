@@ -237,7 +237,7 @@ public class HomeRowTest {
 	public void theRowIsRoomyAndItsAvatarIs48dp() {
 		View row = bound(HomeRow.builder("contact:1", "Alex").build());
 		float density = ctx.getResources().getDisplayMetrics().density;
-		assertEquals(Math.round(72 * density), row.getMinimumHeight());
+		assertEquals(Math.round(76 * density), row.getMinimumHeight());
 		assertEquals(Math.round(48 * density),
 				row.findViewById(R.id.homeRowAvatar).getLayoutParams().width);
 		assertEquals(Math.round(48 * density),

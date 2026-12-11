@@ -10,6 +10,7 @@ import android.widget.ImageButton;
 import android.widget.PopupMenu;
 import android.annotation.SuppressLint;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.widget.TextView;
 
 import com.google.android.material.badge.BadgeDrawable;
@@ -36,6 +37,7 @@ import com.professor.zerion.android.grouptr.GroupTrListFragment;
 import com.professor.zerion.android.grouptr.GroupTrListFragment;
 import com.professor.zerion.android.settings.SettingsActivity;
 import com.professor.zerion.android.donation.DonationManager;
+import com.professor.zerion.android.util.UiUtils;
 import com.professor.zerion.android.vault.VaultManager;
 import com.professor.zerion.android.vault.ui.VaultDashboardFragment;
 import com.professor.zerion.android.vault.ui.VaultOnboardingFragment;
@@ -129,6 +131,7 @@ public class NavDrawerActivity extends ZerionActivity implements
 	private MaterialButton connectionChip;
 	private ImageButton vaultSettingsButton;
 	private ImageButton lockButton;
+	private View bottomScrim;
 	private TabLabel tabContacts;
 	private TabLabel tabGroupChats;
 	private TabLabel tabChannels;
@@ -281,6 +284,12 @@ public class NavDrawerActivity extends ZerionActivity implements
 		connectionChip = findViewById(R.id.connectionChip);
 		vaultSettingsButton = findViewById(R.id.vaultSettingsButton);
 		lockButton = findViewById(R.id.lockButton);
+		bottomScrim = findViewById(R.id.bottomScrim);
+		int ground = UiUtils.resolveColorAttribute(this,
+				R.attr.zerionColorBackground);
+		bottomScrim.setBackground(new GradientDrawable(
+				GradientDrawable.Orientation.BOTTOM_TOP,
+				new int[] {ground, ground, ground & 0x00FFFFFF}));
 		tabContacts = findViewById(R.id.tabContacts);
 		tabGroupChats = findViewById(R.id.tabGroupChats);
 		tabChannels = findViewById(R.id.tabChannels);
@@ -300,6 +309,14 @@ public class NavDrawerActivity extends ZerionActivity implements
 		getSupportFragmentManager().addOnBackStackChangedListener(() ->
 				applyBottomNavForFragment(getSupportFragmentManager()
 						.findFragmentById(R.id.fragmentContainer)));
+		bottomNavigation.addOnLayoutChangeListener(
+				(v, l, t, r, b, ol, ot, or, ob) -> {
+					if (b - t != ob - ot) {
+						v.post(() -> fitContentAboveBar(
+								getSupportFragmentManager().findFragmentById(
+										R.id.fragmentContainer)));
+					}
+				});
 		getSupportFragmentManager().registerFragmentLifecycleCallbacks(
 				new FragmentManager.FragmentLifecycleCallbacks() {
 					@Override
@@ -346,11 +363,34 @@ public class NavDrawerActivity extends ZerionActivity implements
 		bottomNavigation.setVisibility(
 				HomeShellRules.hidesBottomBar(vault, vaultHome)
 						? View.GONE : View.VISIBLE);
+		bottomScrim.setVisibility(bottomNavigation.getVisibility());
 		boolean settings = f instanceof
 				com.professor.zerion.android.vault.ui.VaultSettingsFragment;
 		vaultSettingsButton.setVisibility(HomeShellRules.showsVaultSettings(
 				vault, vaultManager.isUnlocked(), settings) ? VISIBLE : GONE);
 		fitConnectionChip();
+		fitContentAboveBar(f);
+	}
+
+	private void fitContentAboveBar(
+			@Nullable androidx.fragment.app.Fragment f) {
+		View container = findViewById(R.id.fragmentContainer);
+		if (container == null) return;
+		boolean homeList = f instanceof ChatsFragment
+				|| f instanceof GroupTrListFragment
+				|| f instanceof
+				com.professor.zerion.android.channel.ChannelListFragment;
+		ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams)
+				bottomNavigation.getLayoutParams();
+		int barSpace = bottomNavigation.getHeight() + lp.topMargin
+				+ lp.bottomMargin;
+		int inset = HomeShellRules.contentBottomInset(homeList,
+				bottomNavigation.getVisibility() == VISIBLE, barSpace);
+		if (container.getPaddingBottom() != inset) {
+			container.setPadding(container.getPaddingLeft(),
+					container.getPaddingTop(), container.getPaddingRight(),
+					inset);
+		}
 	}
 
 	private void setupClickListeners() {
