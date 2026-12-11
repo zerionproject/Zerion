@@ -498,7 +498,9 @@ class AndroidNotificationManagerImpl implements AndroidNotificationManager,
 	}
 
 	private boolean exitOnLockScreen() {
-		return settings.getBoolean(PREF_EXIT_ON_LOCK_SCREEN, false);
+		Settings current = settings;
+		return current != null
+				&& current.getBoolean(PREF_EXIT_ON_LOCK_SCREEN, false);
 	}
 
 	private String ongoingChannel(boolean onLockScreen) {
