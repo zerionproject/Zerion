@@ -44,8 +44,8 @@
   <string name="dialog_message_lost_password">Llogaria juaj Zerion depozitohet e fshehtëzuar në pajisjen tuaj, jo në re, ndaj s\'mund ta ricaktojmë fjalëkalimin tuaj. Do të donit t\'i fshini të gjitha dhe t\'ia filloni nga e para?\n\nKujdes: kjo fshin gjithçka që Zerion-i mban në këtë pajisje, çdo profil me identitetet, kontaktet dhe mesazhet e tij, kasafortën dhe portofolat, dhe nuk mund të zhbëhet. Më pas, fondet në portofola mund të rikthehen vetëm me frazën e tyre të rikuperimit.</string>
   <string name="startup_failed_activity_title">Dështim Nisjeje i Zerion-it</string>
   <string name="startup_failed_clock_error">Zerion-i s’qe në gjendje të nisej, ngaqë sahati i pajisjes tuaj është gabim.\n\nJu lutemi, vëreni sahatin e pajisjes tuaj në kohën e saktë dhe riprovoni.</string>
-  <string name="startup_failed_db_error">Zerion-i s’qe në gjendje të hapte bazën e të dhënave që përmban llogarinë tuaj, kontaktet tuaja dhe mesazhet tuaja.\n\nJu lutemi, përmirësojeni me versionin më të ri të aplikacionit dhe riprovoni, ose ujdisni një llogari të re duke zgjedhur “Kam harruar fjalëkalimin tim”, kur ju kërkohet fjalëkalimi.</string>
-  <string name="startup_failed_data_too_old_error">Llogaria juaj qe krijuar me një version të vjetër të këtij aplikacioni dhe s’mund të hapet me këtë version.\n\nDuhet ose të riinstaloni versionin e vjetër, ose të ujdisni llogari të re duke zgjedhur “Kam harruar fjalëkalimin tim”, kur ju kërkohet fjalëkalimi.</string>
+  <string name="startup_failed_db_error">Zerion-i s’qe në gjendje të hapte bazën e të dhënave që përmban llogarinë tuaj, kontaktet tuaja dhe mesazhet tuaja.\n\nJu lutemi, përmirësojeni me versionin më të ri të aplikacionit dhe riprovoni, ose ujdisni një llogari të re duke zgjedhur “Harruat fjalëkalimin tuaj?”, kur ju kërkohet fjalëkalimi.</string>
+  <string name="startup_failed_data_too_old_error">Llogaria juaj qe krijuar me një version të vjetër të këtij aplikacioni dhe s’mund të hapet me këtë version.\n\nDuhet ose të riinstaloni versionin e vjetër, ose të ujdisni llogari të re duke zgjedhur “Harruat fjalëkalimin tuaj?”, kur ju kërkohet fjalëkalimi.</string>
   <string name="startup_failed_data_too_new_error">Llogaria juaj qe krijuar me një version më të ri të këtij aplikacioni 
 dhe s’mund të hapet me këtë version.\n\nJu lutemi, përmirësojeni me versionin më të ri dhe riprovoni.</string>
   <string name="startup_failed_service_error">Zerion-i nuk arriti të nisë një përbërës të domosdoshëm.\n\nJu lutemi, përmirësojeni me versionin më të ri të aplikacionit dhe riprovoni.</string>
@@ -1070,7 +1070,7 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="dialog_title_max_attempts">U tejkalua numri maksimal i përpjekjeve</string>
 	<string name="dialog_message_max_attempts">Shumë përpjekje të dështuara për hyrje. Për siguri, të gjitha të dhënat do të fshihen.</string>
 	<string name="dialog_button_understand">E kuptoj</string>
-	<string name="startup_failed_database_corrupt">Baza jote e të dhënave është dëmtuar dhe nuk mund të rikuperohet.\n\nPër sigurinë tënde, Zerion-i nuk ruan kopjeruajtje të të dhënave të tua. Do të duhet të krijosh një llogari të re duke zgjedhur “Kam harruar fjalëkalimin tim” kur të kërkohet fjalëkalimi.\n\nKjo mund të ndodhë pas një fikjeje të papritur ose një defekti të hapësirës së ruajtjes.</string>
+	<string name="startup_failed_database_corrupt">Baza jote e të dhënave është dëmtuar dhe nuk mund të rikuperohet.\n\nPër sigurinë tënde, Zerion-i nuk ruan kopjeruajtje të të dhënave të tua. Do të duhet të krijosh një llogari të re duke zgjedhur “Harruat fjalëkalimin tuaj?” kur të kërkohet fjalëkalimi.\n\nKjo mund të ndodhë pas një fikjeje të papritur ose një defekti të hapësirës së ruajtjes.</string>
 	<string name="chats_button">Biseda</string>
 	<string name="chat_type_group">Grup</string>
 	<string name="chat_type_channel">Kanal</string>

@@ -40,8 +40,8 @@
   <string name="dialog_message_lost_password">El vostre compte de Zerion s\'emmagatzema xifrat al vostre dispositiu, no al núvol, de manera que no podem restablir la contrasenya. Voleu esborrar-ho tot i tornar a començar?\n\nAtenció: això esborra tot el que Zerion guarda en aquest dispositiu, cada perfil amb les seves identitats, contactes i missatges, la caixa forta i els moneders, i no es pot desfer. Després, els fons dels moneders només es podran recuperar amb la seva frase de recuperació.</string>
   <string name="startup_failed_activity_title">Error iniciant Zerion</string>
   <string name="startup_failed_clock_error">El Zerion no s\'ha pogut iniciar perquè l\'hora del dispositiu és incorrecte.\n\nConfigureu l\'hora del dispositiu correctament i torneu-ho a provar.</string>
-  <string name="startup_failed_db_error">El Zerion no ha pogut obrir la base de dades que conté el vostre compte, els vostres contactes i els vostres missatges.\n\nActualitzeu a la darrera versió de l\'aplicació i torneu-ho a provar, o configureu un compte nou seleccionant «He oblidat la meva contrasenya» a la sol·licitud de contrasenya.</string>
-  <string name="startup_failed_data_too_old_error">El vostre compte s\'ha creat amb una versió antiga d\'aquesta aplicació i no es pot obrir amb aquesta versió.\n\nHeu de tornar a instal·lar la versió antiga o configurar un compte nou escollint «He oblidat la meva contrasenya» a la sol·licitud de contrasenya.</string>
+  <string name="startup_failed_db_error">El Zerion no ha pogut obrir la base de dades que conté el vostre compte, els vostres contactes i els vostres missatges.\n\nActualitzeu a la darrera versió de l\'aplicació i torneu-ho a provar, o configureu un compte nou seleccionant «Has oblidat la contrasenya?» a la sol·licitud de contrasenya.</string>
+  <string name="startup_failed_data_too_old_error">El vostre compte s\'ha creat amb una versió antiga d\'aquesta aplicació i no es pot obrir amb aquesta versió.\n\nHeu de tornar a instal·lar la versió antiga o configurar un compte nou escollint «Has oblidat la contrasenya?» a la sol·licitud de contrasenya.</string>
   <string name="startup_failed_data_too_new_error">El vostre compte s\'ha creat amb una versió més recent d\'aquesta aplicació i no es pot obrir amb aquesta versió.\n\nActualitzeu a la versió més recent i torneu-ho a provar.</string>
   <string name="startup_failed_service_error">El Zerion no ha pogut iniciar un component necessari.\n\nActualitzeu l\'aplicació a la darrera versió i torna-ho a provar.</string>
   <string name="startup_open_database">S\'està desxifrant la base de dades...</string>
@@ -959,7 +959,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="dialog_title_max_attempts">S\'ha superat el nombre màxim d\'intents</string>
 	<string name="dialog_message_max_attempts">Massa intents d\'inici de sessió fallits. Per seguretat, s\'eliminaran totes les dades.</string>
 	<string name="dialog_button_understand">Ho entenc</string>
-	<string name="startup_failed_database_corrupt">La base de dades s\'ha malmès i no es pot recuperar.\n\nPer seguretat, Zerion no desa còpies de seguretat de les teves dades. Hauràs de configurar un compte nou triant «He oblidat la meva contrasenya» a la sol·licitud de contrasenya.\n\nAixò pot passar després d\'una aturada inesperada o d\'una fallada de l\'emmagatzematge.</string>
+	<string name="startup_failed_database_corrupt">La base de dades s\'ha malmès i no es pot recuperar.\n\nPer seguretat, Zerion no desa còpies de seguretat de les teves dades. Hauràs de configurar un compte nou triant «Has oblidat la contrasenya?» a la sol·licitud de contrasenya.\n\nAixò pot passar després d\'una aturada inesperada o d\'una fallada de l\'emmagatzematge.</string>
 	<string name="chats_button">Xats</string>
 	<string name="chat_type_group">Grup</string>
 	<string name="chat_type_channel">Canal</string>

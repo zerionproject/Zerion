@@ -33,8 +33,8 @@
   <string name="dialog_title_lost_password">Senhal oblidat</string>
   <string name="dialog_message_lost_password">Vòstre compte Zerion es enregistrat e chifrat sus vòstre aparelh, non pas dins lo nívol, doncas podèm pas reïnicializar vòstre senhal. Volètz tot escafar e tornar començar?\n\nMèfi: aquò escafa tot çò que Zerion garda sus aqueste aparelh, cada perfil amb sas identitats, sos contactes e sos messatges, lo còfre e las portafuèlhas, e se pòt pas anullar. Aprèp, los fonses de las portafuèlhas se poiràn pas recuperar qu’amb lor frasa de recuperacion.</string>
   <string name="startup_failed_activity_title">Fracàs de l’aviada de Zerion.</string>
-  <string name="startup_failed_db_error">Per una rason desconeguda, la basa de donadas de Zerion es corrompuda e òm pòt pas la reparar. Vòstre compte, vòstras donadas e totes vòstres contactes son perduts. Malaürosament, avètz de reïnstallar Zerion o configurar un nòu compte en causir « Ai oblidat mon senhal » dins la fenèstra per picar lo senhal. </string>
-  <string name="startup_failed_data_too_old_error">Vòstre compte foguèt creat amb una anciana version d’aicesta aplicacion e pòt pas èsser dobrit amb aquesta. Vos cal siá reïnstallar l’anciana version o configurar un nòu compte en causir « Ai oblidat mon senhal » dins la fenèstra per picar lo senhal.</string>
+  <string name="startup_failed_db_error">Per una rason desconeguda, la basa de donadas de Zerion es corrompuda e òm pòt pas la reparar. Vòstre compte, vòstras donadas e totes vòstres contactes son perduts. Malaürosament, avètz de reïnstallar Zerion o configurar un nòu compte en causir « Senhal oblidat » dins la fenèstra per picar lo senhal. </string>
+  <string name="startup_failed_data_too_old_error">Vòstre compte foguèt creat amb una anciana version d’aicesta aplicacion e pòt pas èsser dobrit amb aquesta. Vos cal siá reïnstallar l’anciana version o configurar un nòu compte en causir « Senhal oblidat » dins la fenèstra per picar lo senhal.</string>
   <string name="startup_failed_data_too_new_error">Aquesta version de l’aplicacion es tròp anciana. Mercés de la metre al nivèl de la darrièra e de tornar ensajar.</string>
   <string name="startup_failed_service_error">Zerion a pas pogut aviar un modul necessari. Tornar installar Zerion pòt resolver aquò. Que aquò siá dich : perdretz vòstre compte e totas las donadas ligadas a aqueste. Zerion utiliza pas de servidor centralizat per salvar sas donadas.</string>
   <string name="startup_open_database">Deschirament de la basa de donadas…</string>
@@ -855,7 +855,7 @@
 	<string name="dialog_message_max_attempts">Tròp d’ensages de connexion fracassats. Totas las donadas seràn suprimidas per seguretat.</string>
 	<string name="dialog_button_understand">Ai comprés</string>
 	<string name="startup_failed_clock_error">Zerion a pas pogut s’aviar perque lo relòtge de vòstre aparelh es incorrècte.\n\nMercés de metre lo relòtge de vòstre aparelh a l’ora corrècta e de tornar ensajar.</string>
-	<string name="startup_failed_database_corrupt">Vòstra basa de donadas es corrompuda e pòt pas èsser recuperada.\n\nPer vòstra seguretat, Zerion garda pas de salvagarda de vòstras donadas. Vos caldrà configurar un nòu compte en causir « Ai oblidat mon senhal » a la demanda de senhal.\n\nAquò pòt arribar aprèp una atudada imprevista o una avaria de l’emmagazinatge.</string>
+	<string name="startup_failed_database_corrupt">Vòstra basa de donadas es corrompuda e pòt pas èsser recuperada.\n\nPer vòstra seguretat, Zerion garda pas de salvagarda de vòstras donadas. Vos caldrà configurar un nòu compte en causir « Senhal oblidat » a la demanda de senhal.\n\nAquò pòt arribar aprèp una atudada imprevista o una avaria de l’emmagazinatge.</string>
 	<string name="chats_button">Discussions</string>
 	<string name="chat_type_group">Grop</string>
 	<string name="chat_type_channel">Canal</string>

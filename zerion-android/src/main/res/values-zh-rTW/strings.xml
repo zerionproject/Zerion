@@ -43,8 +43,8 @@
   <string name="startup_failed_clock_error">由於您裝置上的時間有誤，Zerion 無法啟動
 
 請重新設定好正確的時間後再試試。</string>
-  <string name="startup_failed_db_error">Zerion 無法開啟存有您帳號、聯絡人資料及聊天訊息的資料庫。\n\n請將 Zerion 更新至最新版後再試試。再不然就得新建帳號，其方式是在彈出的密碼視窗中選取\"忘記密碼\"來建立新帳號。</string>
-  <string name="startup_failed_data_too_old_error">您的帳號在是之前的舊版本應用創建，但在本版本中無法啟用。\n\n您必須重新安裝舊的版本或是另設新帳號，請在彈出的密碼視窗中選取\"遺忘密碼\"來設新帳號。</string>
+  <string name="startup_failed_db_error">Zerion 無法開啟存有您帳號、聯絡人資料及聊天訊息的資料庫。\n\n請將 Zerion 更新至最新版後再試試。再不然就得新建帳號，其方式是在彈出的密碼視窗中選取\"忘記密碼了嗎？\"來建立新帳號。</string>
+  <string name="startup_failed_data_too_old_error">您的帳號在是之前的舊版本應用創建，但在本版本中無法啟用。\n\n您必須重新安裝舊的版本或是另設新帳號，請在彈出的密碼視窗中選取\"忘記密碼了嗎？\"來設新帳號。</string>
   <string name="startup_failed_data_too_new_error">您的帳號在是新版本的應用中建立，但在舊版中無法開啟。請更新到最新版後再試試看</string>
   <string name="startup_failed_service_error">Zerion 無法啟動所需的元件\n\n請昇級至最新版後再重試</string>
   <string name="startup_open_database">正在解密數據庫……</string>
@@ -704,7 +704,7 @@
 	<string name="dialog_title_max_attempts">已超過最大嘗試次數</string>
 	<string name="dialog_message_max_attempts">登入嘗試失敗次數過多。為了安全，所有資料將被刪除。</string>
 	<string name="dialog_button_understand">我了解</string>
-	<string name="startup_failed_database_corrupt">您的資料庫已損毀且無法復原。\n\n為了您的安全，Zerion 不會儲存您資料的備份。您需要在密碼提示畫面選擇「我忘記了密碼」來設定新帳戶。\n\n這種情況可能在意外關機或儲存空間故障後發生。</string>
+	<string name="startup_failed_database_corrupt">您的資料庫已損毀且無法復原。\n\n為了您的安全，Zerion 不會儲存您資料的備份。您需要在密碼提示畫面選擇「忘記密碼了嗎？」來設定新帳戶。\n\n這種情況可能在意外關機或儲存空間故障後發生。</string>
 	<string name="chats_button">聊天</string>
 	<string name="chat_type_group">群組</string>
 	<string name="chat_type_channel">頻道</string>

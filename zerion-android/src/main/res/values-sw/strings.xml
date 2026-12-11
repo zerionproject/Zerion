@@ -35,14 +35,13 @@ Umekosea nenosiri, jaribu tena</string>
 	<string name="dialog_title_cannot_check_password">Haiwezi Kuangalia nywila</string>
   <string name="dialog_message_cannot_check_password">Zerion hawezi kuangalia nywila yako. Tafadhali jaribu kuwasha upya kifaa chako ili utatue shida hii.</string>
   <string name="sign_in_button">Ingia</string>
-  <string name="forgotten_password">Nimesahau nywila yangu
-nimesahau nenosiri yangu</string>
+  <string name="forgotten_password">Nimesahau nenosiri langu</string>
   <string name="dialog_title_lost_password">Umepoteza nywila. 
 Umepoteza nenosiri.</string>
   <string name="dialog_message_lost_password">Akaunti yako ya Zerion imehifadhiwa kwa njia fiche kwenye kifaa chako, si kwenye wingu, kwa hiyo hatuwezi kuweka upya nenosiri lako. Je, unataka kufuta kila kitu na kuanza upya?\n\nTahadhari: hii inafuta kila kitu ambacho Zerion inahifadhi kwenye kifaa hiki, kila wasifu pamoja na utambulisho, watu unaowasiliana nao na ujumbe wake, Hazina na pochi, na haiwezi kutenduliwa. Baada ya hapo, fedha zilizo kwenye pochi zinaweza kurejeshwa tu kwa kifungu chake cha urejeshaji.</string>
   <string name="startup_failed_activity_title">Zerion  imeshindwa kuanza</string>
-  <string name="startup_failed_db_error">Kutokana na sababu mbali mbali zerion yako imevurugika kwenye hifadhi data. Na akaunti yako data na mawasiliano yako yote yamepotea. Itabidi upakue tena zerion au tengeneza akaunti nyingine ila chagua umesahau nywila yako  pale kwenye uwanja nenosiri .</string>
-  <string name="startup_failed_data_too_old_error">Akaunti yako imetengenezwa na tolea la zamani la programu hii na Haiwezekani kufungua hili toleo . Nilazima ubadili hili toleo la zamani au utengeneze Akaunti mpaya kwa kuchagua umesahau nenosiri Katika uwanja wa nenosiri </string>
+  <string name="startup_failed_db_error">Kutokana na sababu mbali mbali zerion yako imevurugika kwenye hifadhi data. Na akaunti yako data na mawasiliano yako yote yamepotea. Itabidi upakue tena zerion au tengeneza akaunti nyingine ila chagua “Nimesahau nenosiri langu” pale kwenye uwanja nenosiri .</string>
+  <string name="startup_failed_data_too_old_error">Akaunti yako imetengenezwa na tolea la zamani la programu hii na Haiwezekani kufungua hili toleo . Nilazima ubadili hili toleo la zamani au utengeneze Akaunti mpaya kwa kuchagua “Nimesahau nenosiri langu” Katika uwanja wa nenosiri </string>
   <string name="startup_failed_data_too_new_error">Hili toleo la programu ulilo tumia nila zamani . Tafathi boresha kuwa toleo jipya na ujaribu tena .</string>
   <string name="startup_failed_service_error">Zerion imeshindikan kuanza Unabidi uunganishwe . Hianzishe Zerion kama kwawaida kuondoka hilo tatizo . Japo kuwa utapoteza Akaunti yako na data zako zote kutokana na zerion hifadhi data zako kwenye save kuu.</string>
   <string name="startup_open_database">Kupunguka Hifadhidata</string>

@@ -44,8 +44,8 @@
   <string name="dialog_message_lost_password">Votre compte Zerion est enregistré chiffré sur votre appareil, pas dans le nuage, et nous ne pouvons donc pas réinitialiser votre mot de passe. Voulez-vous tout effacer et recommencer ?\n\nAttention : cela efface tout ce que Zerion conserve sur cet appareil, chaque profil avec ses identités, contacts et messages, le coffre et les portefeuilles, et cette action est irréversible. Les fonds des portefeuilles ne pourront ensuite être restaurés qu\'avec leur phrase de récupération.</string>
   <string name="startup_failed_activity_title">Échec de démarrage de Zerion</string>
   <string name="startup_failed_clock_error">Zerion n’a pas pu démarrer, car l’horloge de votre appareil n’est pas à l’heure.\n\nMettez-la à l’heure et réessayez.</string>
-  <string name="startup_failed_db_error">Zerion n’a pas pu ouvrir la base de données qui comprend votre compte, vos contacts et messages.\n\nMettez l’appli à jour vers la version la plus récente et réessayez, ou créer un nouveau compte en choisissant « J’ai oublié mon mot de passe » à l’invite de mot de passe.</string>
-  <string name="startup_failed_data_too_old_error">Votre compte a été créé avec une ancienne version de cette appli et ne peut pas être ouvert avec cette version.\n\nVous devez soit réinstaller l’ancienne version, soit créer un nouveau compte en choisissant « J’ai oublié mon mot de passe » à l’invite de mot de passe.</string>
+  <string name="startup_failed_db_error">Zerion n’a pas pu ouvrir la base de données qui comprend votre compte, vos contacts et messages.\n\nMettez l’appli à jour vers la version la plus récente et réessayez, ou créer un nouveau compte en choisissant « Mot de passe oublié ? » à l’invite de mot de passe.</string>
+  <string name="startup_failed_data_too_old_error">Votre compte a été créé avec une ancienne version de cette appli et ne peut pas être ouvert avec cette version.\n\nVous devez soit réinstaller l’ancienne version, soit créer un nouveau compte en choisissant « Mot de passe oublié ? » à l’invite de mot de passe.</string>
   <string name="startup_failed_data_too_new_error">Votre compte a été créé avec une version plus récente de cette appli et ne peut être ouvert avec cette version.\n\nMettez l’appli à jour vers la version la plus récente et réessayez.</string>
   <string name="startup_failed_service_error">Zerion n’a pas pu lancer un composant essentiel.\n\nMettez l’appli à jour vers la version la plus récente et réessayez.</string>
   <string name="startup_open_database">Déchiffrement de la base de données…</string>
@@ -720,7 +720,7 @@ copies des messages que vous envoyez.
 	<string name="dialog_title_max_attempts">Nombre maximal de tentatives dépassé</string>
 	<string name="dialog_message_max_attempts">Trop de tentatives de connexion échouées. Toutes les données seront supprimées pour des raisons de sécurité.</string>
 	<string name="dialog_button_understand">Je comprends</string>
-	<string name="startup_failed_database_corrupt">Votre base de données est corrompue et ne peut pas être récupérée.\n\nPour votre sécurité, Zerion ne conserve aucune sauvegarde de vos données. Vous devrez configurer un nouveau compte en choisissant « J\'ai oublié mon mot de passe » à l\'invite du mot de passe.\n\nCela peut se produire après un arrêt inattendu ou une défaillance du stockage.</string>
+	<string name="startup_failed_database_corrupt">Votre base de données est corrompue et ne peut pas être récupérée.\n\nPour votre sécurité, Zerion ne conserve aucune sauvegarde de vos données. Vous devrez configurer un nouveau compte en choisissant « Mot de passe oublié ? » à l\'invite du mot de passe.\n\nCela peut se produire après un arrêt inattendu ou une défaillance du stockage.</string>
 	<string name="chats_button">Discussions</string>
 	<string name="chat_type_group">Groupe</string>
 	<string name="chat_type_channel">Canal</string>

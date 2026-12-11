@@ -43,6 +43,9 @@
   <string name="sign_in_title">Iniciar sesión en Zerion</string>
   <string name="sign_in_button">Iniciar sesión</string>
   <string name="forgotten_password">¿Olvidaste tu contraseña?</string>
+  <string name="startup_failed_db_error">Zerion no fue capaz de abrir la base de datos conteniendo tu cuenta, contactos y mensajes.\n\nPor favor, actualiza a la última versión de la aplicación e inténtalo de nuevo, o dá de alta una nueva cuenta eligiendo \'¿Olvidaste tu contraseña?\', donde se solicita la misma.</string>
+  <string name="startup_failed_database_corrupt">Tu base de datos se ha dañado y no se puede recuperar.\n\nPor tu seguridad, Zerion no almacena copias de seguridad de tus datos. Tendrás que configurar una cuenta nueva eligiendo \'¿Olvidaste tu contraseña?\' en la solicitud de contraseña.\n\nEsto puede ocurrir tras un apagado inesperado o un fallo de almacenamiento.</string>
+  <string name="startup_failed_data_too_old_error">Tu cuenta fue creada con una versión antigua de esta aplicación y no se puede abrir con esta versión.\n\nDebes reinstalar la versión antigua o configurar una nueva cuenta seleccionando \"¿Olvidaste tu contraseña?\" donde se solicita la misma.</string>
   <string name="dialog_title_lost_password">Contraseña perdida</string>
   <string name="startup_failed_activity_title">Fallo al iniciar Zerion</string>
   <string name="startup_open_database">Descifrando la base de datos...</string>

@@ -44,8 +44,8 @@
   <string name="dialog_message_lost_password">A tua conta Zerion é armazenada de forma encriptada no teu dispositivo, não na nuvem, pelo que não podemos redefinir a tua palavra-passe. Queres apagar tudo e começar de novo?\n\nCuidado: isto apaga tudo o que o Zerion guarda neste dispositivo, cada perfil com as suas identidades, contactos e mensagens, o cofre e as carteiras, e não pode ser anulado. Depois disso, os fundos das carteiras só poderão ser restaurados com a respetiva frase de recuperação.</string>
   <string name="startup_failed_activity_title">Falha no arranque do Zerion</string>
   <string name="startup_failed_clock_error">Não foi possível iniciar o Zerion porque o relógio do teu dispositivo está errado.\n\nAcerta o relógio do teu dispositivo para a hora correta e tenta novamente.</string>
-  <string name="startup_failed_db_error">O Zerion não conseguiu abrir a base de dados que contém a tua conta, os teus contactos e as tuas mensagens.\n\nAtualiza para a versão mais recente da aplicação e tenta novamente, ou cria uma nova conta escolhendo \"Esqueci-me da minha palavra-passe\" no ecrã onde introduzes a palavra-passe.</string>
-  <string name="startup_failed_data_too_old_error">A tua conta foi criada com uma versão antiga desta aplicação e não pode ser aberta com esta versão.\n\nDeves reinstalar a versão antiga ou configurar uma nova conta escolhendo \"Esqueci-me da minha palavra-passe\" no ecrã onde introduzes a palavra-passe.</string>
+  <string name="startup_failed_db_error">O Zerion não conseguiu abrir a base de dados que contém a tua conta, os teus contactos e as tuas mensagens.\n\nAtualiza para a versão mais recente da aplicação e tenta novamente, ou cria uma nova conta escolhendo \"Esqueceu-se da sua palavra-passe?\" no ecrã onde introduzes a palavra-passe.</string>
+  <string name="startup_failed_data_too_old_error">A tua conta foi criada com uma versão antiga desta aplicação e não pode ser aberta com esta versão.\n\nDeves reinstalar a versão antiga ou configurar uma nova conta escolhendo \"Esqueceu-se da sua palavra-passe?\" no ecrã onde introduzes a palavra-passe.</string>
   <string name="startup_failed_data_too_new_error">A tua conta foi criada com uma versão mais recente desta aplicação e não pode ser aberta com esta versão.\n\nAtualiza para a versão mais recente e tenta novamente.</string>
   <string name="startup_failed_service_error">O Zerion não conseguiu iniciar um componente necessário.\n\nAtualiza para a versão mais recente da aplicação e tenta novamente.</string>
   <string name="startup_open_database">A desencriptar a base de dados…</string>
@@ -1137,7 +1137,7 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="dialog_title_max_attempts">Número máximo de tentativas excedido</string>
 	<string name="dialog_message_max_attempts">Demasiadas tentativas de início de sessão falhadas. Todos os dados serão eliminados por segurança.</string>
 	<string name="dialog_button_understand">Compreendo</string>
-	<string name="startup_failed_database_corrupt">A sua base de dados ficou corrompida e não pode ser recuperada.\n\nPara sua segurança, o Zerion não guarda cópias de segurança dos seus dados. Terá de configurar uma nova conta escolhendo «Esqueci-me da minha palavra-passe» no ecrã da palavra-passe.\n\nIsto pode acontecer após um encerramento inesperado ou uma falha de armazenamento.</string>
+	<string name="startup_failed_database_corrupt">A sua base de dados ficou corrompida e não pode ser recuperada.\n\nPara sua segurança, o Zerion não guarda cópias de segurança dos seus dados. Terá de configurar uma nova conta escolhendo «Esqueceu-se da sua palavra-passe?» no ecrã da palavra-passe.\n\nIsto pode acontecer após um encerramento inesperado ou uma falha de armazenamento.</string>
 	<string name="chats_button">Conversas</string>
 	<string name="chat_type_group">Grupo</string>
 	<string name="chat_type_channel">Canal</string>

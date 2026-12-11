@@ -44,8 +44,8 @@
   <string name="dialog_message_lost_password">Jūsų Zerion paskyra saugoma šifruota jūsų įrenginyje, o ne debesyje, todėl negalime atkurti jūsų slaptažodžio. Ar norite viską ištrinti ir pradėti iš naujo?\n\nDėmesio: bus ištrinta viskas, ką Zerion saugo šiame įrenginyje: kiekvienas profilis su jo tapatybėmis, adresatais ir žinutėmis, saugykla ir piniginės, ir to atšaukti negalima. Po to piniginių lėšas bus galima atkurti tik iš jų atkūrimo frazės.</string>
   <string name="startup_failed_activity_title">Zerion paleidimo nesėkmė</string>
   <string name="startup_failed_clock_error">Zerion nepavyko pasileisti, nes jūsų įrenginio laikrodis rodo neteisingą laiką.\n\nNustatykite savo įrenginyje teisingą laiką ir bandykite dar kartą.</string>
-  <string name="startup_failed_db_error">Zerion nepavyko atverti duomenų bazės su jūsų paskyra, adresatais ir žinutėmis.\n\nAtnaujinkite programėlę į naujausią versiją ir bandykite dar kartą arba nusistatykite naują paskyrą, slaptažodžio užklausos ekrane pasirinkę „Aš pamiršau slaptažodį“.</string>
-  <string name="startup_failed_data_too_old_error">Jūsų paskyra buvo sukurta naudojant seną šios programėlės versiją ir negali būti atverta naudojant šią versiją.\n\nJūs privalote arba iš naujo įsidiegti seną versiją, arba nusistatyti naują paskyrą, slaptažodžio užklausos ekrane pasirinkę „Aš pamiršau slaptažodį“.</string>
+  <string name="startup_failed_db_error">Zerion nepavyko atverti duomenų bazės su jūsų paskyra, adresatais ir žinutėmis.\n\nAtnaujinkite programėlę į naujausią versiją ir bandykite dar kartą arba nusistatykite naują paskyrą, slaptažodžio užklausos ekrane pasirinkę „Pamiršote slaptažodį?“.</string>
+  <string name="startup_failed_data_too_old_error">Jūsų paskyra buvo sukurta naudojant seną šios programėlės versiją ir negali būti atverta naudojant šią versiją.\n\nJūs privalote arba iš naujo įsidiegti seną versiją, arba nusistatyti naują paskyrą, slaptažodžio užklausos ekrane pasirinkę „Pamiršote slaptažodį?“.</string>
   <string name="startup_failed_data_too_new_error">Jūsų paskyra buvo sukurta naudojant naujesnę šios programėlės versiją ir negali būti atverta naudojant šią versiją.\n\nAtnaujinkite programėlę į naujausią versiją ir bandykite dar kartą.</string>
   <string name="startup_failed_service_error">Zerion nepavyko paleisti reikiamo komponento.\n\nAtnaujinkite programėlę į naujausią versiją ir bandykite dar kartą.</string>
   <string name="startup_open_database">Iššifruojama duomenų bazė…</string>
@@ -1103,7 +1103,7 @@
 	<string name="dialog_title_max_attempts">Viršytas didžiausias bandymų skaičius</string>
 	<string name="dialog_message_max_attempts">Per daug nesėkmingų bandymų prisijungti. Saugumo sumetimais visi duomenys bus ištrinti.</string>
 	<string name="dialog_button_understand">Suprantu</string>
-	<string name="startup_failed_database_corrupt">Jūsų duomenų bazė sugadinta ir jos atkurti neįmanoma.\n\nJūsų saugumui Zerion nesaugo jūsų duomenų atsarginių kopijų. Turėsite nusistatyti naują paskyrą, slaptažodžio užklausos ekrane pasirinkę „Aš pamiršau slaptažodį“.\n\nTaip gali nutikti po netikėto išsijungimo arba atminties gedimo.</string>
+	<string name="startup_failed_database_corrupt">Jūsų duomenų bazė sugadinta ir jos atkurti neįmanoma.\n\nJūsų saugumui Zerion nesaugo jūsų duomenų atsarginių kopijų. Turėsite nusistatyti naują paskyrą, slaptažodžio užklausos ekrane pasirinkę „Pamiršote slaptažodį?“.\n\nTaip gali nutikti po netikėto išsijungimo arba atminties gedimo.</string>
 	<string name="chats_button">Pokalbiai</string>
 	<string name="chat_type_group">Grupė</string>
 	<string name="chat_type_channel">Kanalas</string>

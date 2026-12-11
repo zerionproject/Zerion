@@ -28,8 +28,8 @@
 	<string name="dialog_title_lost_password">Yaddan çıxmış şifrə</string>
 	<string name="dialog_message_lost_password">Zerion hesabınız buludda deyil, cihazınızda şifrələnmiş şəkildə saxlanılır, ona görə parolunuzu sıfırlaya bilmirik. Hər şeyi silib yenidən başlamaq istəyirsiniz?\n\nDiqqət: bu, Zerion-un bu cihazda saxladığı hər şeyi silir: kimlikləri, kontaktları və mesajları ilə birlikdə hər profili, seyfi və pul kisələrini. Bunu geri qaytarmaq mümkün deyil. Bundan sonra pul kisələrindəki vəsaitləri yalnız bərpa ifadəsi ilə bərpa etmək olar.</string>
   <string name="startup_failed_activity_title">Başlama xətası</string>
-  <string name="startup_failed_db_error">Zerion məlumat bazası nədənsə sıradan çıxıb. Hesabınız, məlumatlarınız və bütün əlaqələriniz itirilmişdır. Təəssüf ki, Zerion\'ı yenidən bərpa etməli və ya \'Şifrəni unutmuşam\' seçərək yeni hesab yaratmalısınız.</string>
-  <string name="startup_failed_data_too_old_error">Hesabınız bu tətbiqin köhnə versiyası ilə yaradılmış və bu versiya ilə açıla bilməz. Parolu istəniləndə \'Mənim parolumu unutdum\' seçərək köhnə versiyanı yenidən bərpa etməli və ya yeni hesab yaratmalısınız</string>
+  <string name="startup_failed_db_error">Zerion məlumat bazası nədənsə sıradan çıxıb. Hesabınız, məlumatlarınız və bütün əlaqələriniz itirilmişdır. Təəssüf ki, Zerion\'ı yenidən bərpa etməli və ya \'Mən şifrəni unutmuşam\' seçərək yeni hesab yaratmalısınız.</string>
+  <string name="startup_failed_data_too_old_error">Hesabınız bu tətbiqin köhnə versiyası ilə yaradılmış və bu versiya ilə açıla bilməz. Parolu istəniləndə \'Mən şifrəni unutmuşam\' seçərək köhnə versiyanı yenidən bərpa etməli və ya yeni hesab yaratmalısınız</string>
   <string name="startup_failed_data_too_new_error">Bu tətbiq çox köhnədir. Zəhmət olmasa ən son versiyaya keçin və yenidən cəhd edin</string>
   <string name="startup_failed_service_error">Zerion lazımi bir plugin qura bilmədi. Zerionın yenidən qurulması bu problemi həll edir. Lakin, Zerion sizin məlumatlarınızı saxlamaq üçün mərkəzi serverlərdən istifadə etmədikdən sonra hesabınızı və onunla əlaqəli bütün məlumatları itirəcəyinizi nəzərə alın.</string>
   <string name="startup_open_database">Məlumatlar şifrədən açılması...</string>
@@ -810,7 +810,7 @@
 	<string name="dialog_message_max_attempts">Həddindən çox uğursuz giriş cəhdi. Təhlükəsizlik üçün bütün məlumatlar silinəcək.</string>
 	<string name="dialog_button_understand">Başa düşdüm</string>
 	<string name="startup_failed_clock_error">Cihazınızın saatı düz olmadığı üçün Zerion işə düşə bilmədi.\n\nCihazınızın saatını düzgün vaxta qurun və yenidən cəhd edin.</string>
-	<string name="startup_failed_database_corrupt">Məlumat bazanız zədələnib və bərpa oluna bilməz.\n\nTəhlükəsizliyiniz üçün Zerion məlumatlarınızın ehtiyat nüsxələrini saxlamır. Parol sorğusunda «Mən şifrəni unutmuşam» seçərək yeni hesab yaratmalı olacaqsınız.\n\nBu, gözlənilməz söndürmə və ya yaddaş nasazlığından sonra baş verə bilər.</string>
+	<string name="startup_failed_database_corrupt">Məlumat bazanız zədələnib və bərpa oluna bilməz.\n\nTəhlükəsizliyiniz üçün Zerion məlumatlarınızın ehtiyat nüsxələrini saxlamır. Parol sorğusunda «Mən şifrəni unutmuşam» seçərək yeni hesab yaratmalı olacaqsınız.\n\nBu, gözlənilməz söndürmə və ya yaddaş nasazlığından sonra baş verə bilər.</string>
 	<string name="chats_button">Söhbətlər</string>
 	<string name="chat_type_group">Qrup</string>
 	<string name="chat_type_channel">Kanal</string>

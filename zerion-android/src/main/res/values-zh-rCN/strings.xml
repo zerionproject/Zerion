@@ -44,8 +44,8 @@
   <string name="dialog_message_lost_password">您的 Zerion 账户加密储存在您的设备上，而非云端，因此我们无法重置您的密码。您是否要擦除所有内容并重新开始？\n\n注意：这会擦除 Zerion 在此设备上保存的所有内容，包括每个配置文件及其身份、联系人和消息，以及保险库和钱包，且无法撤销。之后，钱包中的资金只能通过其助记词恢复。</string>
   <string name="startup_failed_activity_title">Zerion 启动失败</string>
   <string name="startup_failed_clock_error">无法启动 Zerion，因为设备的时钟错误。\n\n请将设备的时钟设置为正确的时间，然后重试。</string>
-  <string name="startup_failed_db_error">Zerion 无法打开包含您的帐户、联系人和信息的数据库。\n\n请升级到最新版本再试一次，或者在密码提示时选择“我忘记密码”建立新账号。</string>
-  <string name="startup_failed_data_too_old_error">您的帐户是用此应用程序的旧版本创建的，不能用此版本打开。\n\n您必须重新安装旧版本，或者在密码提示时选择“我忘记密码”，建立一个新帐户。</string>
+  <string name="startup_failed_db_error">Zerion 无法打开包含您的帐户、联系人和信息的数据库。\n\n请升级到最新版本再试一次，或者在密码提示时选择“忘记了密码？”建立新账号。</string>
+  <string name="startup_failed_data_too_old_error">您的帐户是用此应用程序的旧版本创建的，不能用此版本打开。\n\n您必须重新安装旧版本，或者在密码提示时选择“忘记了密码？”，建立一个新帐户。</string>
   <string name="startup_failed_data_too_new_error">您的帐户是用此应用程序的较新版本创建的，不能用此版本打开。\n\n请升级到最新版本，然后重试。</string>
   <string name="startup_failed_service_error">Zerion 无法启动必需的组件。\n\n请升级到最新版并重新尝试。</string>
   <string name="startup_open_database">正在解密数据库……</string>
@@ -740,7 +740,7 @@
 	<string name="dialog_title_max_attempts">已超过最大尝试次数</string>
 	<string name="dialog_message_max_attempts">登录失败次数过多。为保障安全，所有数据将被删除。</string>
 	<string name="dialog_button_understand">我明白</string>
-	<string name="startup_failed_database_corrupt">你的数据库已损坏且无法恢复。\n\n为保障安全，Zerion 不会存储你数据的备份。你需要在密码提示处选择\'我忘记了密码\'来设置一个新账户。\n\n这可能在意外关机或存储故障后发生。</string>
+	<string name="startup_failed_database_corrupt">你的数据库已损坏且无法恢复。\n\n为保障安全，Zerion 不会存储你数据的备份。你需要在密码提示处选择“忘记了密码？”来设置一个新账户。\n\n这可能在意外关机或存储故障后发生。</string>
 	<string name="chats_button">聊天</string>
 	<string name="chat_type_group">群组</string>
 	<string name="chat_type_channel">频道</string>

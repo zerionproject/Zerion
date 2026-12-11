@@ -38,8 +38,8 @@
   <string name="dialog_message_lost_password">Zerionアカウントはクラウドではなく、暗号化された状態であなたの端末に保存されています。そのため、パスワードをリセットすることはできません。すべてを消去して、はじめからやり直しますか？\n\n注意：Zerion がこの端末に保存しているすべてのもの（各プロフィールとその ID、連絡先、メッセージ、保管庫、ウォレット）が消去され、元に戻すことはできません。その後、ウォレットの資金はリカバリーフレーズからのみ復元できます。</string>
   <string name="startup_failed_activity_title">Zerionの起動に失敗</string>
   <string name="startup_failed_clock_error">お使いの端末の時計が正しくないため、Zerionは起動できませんでした。\n\n端末の時計を正しい時刻に設定してから、もう一度試してください。</string>
-  <string name="startup_failed_db_error">Zerionは、あなたのアカウント、連絡先、メッセージを含むデータベースを開くことができませんでした。\n\nアプリを最新版にアップグレードしてもう一度お試しいただくか、パスワード入力画面で「パスワードを忘れました」を選択して新規アカウントを設定してください。</string>
-  <string name="startup_failed_data_too_old_error">あなたのアカウントは古いバージョンのアプリで作成されたもので、このバージョンでは開くことができません。\n\n古いバージョンを再インストールするか、パスワード入力画面で「パスワードを忘れました」を選択して新規アカウントを設定する必要があります。</string>
+  <string name="startup_failed_db_error">Zerionは、あなたのアカウント、連絡先、メッセージを含むデータベースを開くことができませんでした。\n\nアプリを最新版にアップグレードしてもう一度お試しいただくか、パスワード入力画面で「パスワードをお忘れですか？」を選択して新規アカウントを設定してください。</string>
+  <string name="startup_failed_data_too_old_error">あなたのアカウントは古いバージョンのアプリで作成されたもので、このバージョンでは開くことができません。\n\n古いバージョンを再インストールするか、パスワード入力画面で「パスワードをお忘れですか？」を選択して新規アカウントを設定する必要があります。</string>
   <string name="startup_failed_data_too_new_error">あなたのアカウントは、このアプリの新しいバージョンで作成されたもので、このバージョンでは開くことができません。\n\n最新版にアップグレードしてから、もう一度試してください。</string>
   <string name="startup_failed_service_error">Zerionは必要なコンポーネントを起動できませんでした。\n\nアプリの最新版にアップグレードしてから、もう一度試してください。</string>
   <string name="startup_open_database">データベースを復号中…</string>
@@ -735,7 +735,7 @@
 	<string name="dialog_title_max_attempts">試行回数の上限を超えました</string>
 	<string name="dialog_message_max_attempts">ログインの失敗が多すぎます。セキュリティのため、すべてのデータが削除されます。</string>
 	<string name="dialog_button_understand">理解しました</string>
-	<string name="startup_failed_database_corrupt">データベースが破損し、復旧できません。\n\nセキュリティのため、Zerion はデータのバックアップを保存しません。パスワード入力画面で\'パスワードを忘れました\'を選び、新しいアカウントを設定する必要があります。\n\nこれは予期しないシャットダウンやストレージの障害の後に起こることがあります。</string>
+	<string name="startup_failed_database_corrupt">データベースが破損し、復旧できません。\n\nセキュリティのため、Zerion はデータのバックアップを保存しません。パスワード入力画面で「パスワードをお忘れですか？」を選び、新しいアカウントを設定する必要があります。\n\nこれは予期しないシャットダウンやストレージの障害の後に起こることがあります。</string>
 	<string name="chats_button">チャット</string>
 	<string name="chat_type_group">グループ</string>
 	<string name="chat_type_channel">チャンネル</string>

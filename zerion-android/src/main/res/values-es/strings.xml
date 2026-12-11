@@ -44,8 +44,8 @@
   <string name="dialog_message_lost_password">Tu cuenta de Zerion se almacena cifrada en tu dispositivo, no en la nube, así que no podemos restablecer tu contraseña. ¿Deseas borrarlo todo y empezar de nuevo?\n\nAdvertencia: esto borra todo lo que Zerion guarda en este dispositivo, cada perfil con sus identidades, contactos y mensajes, el baúl y los monederos, y no se puede deshacer. Después, los fondos de los monederos solo se podrán recuperar con su frase de recuperación.</string>
   <string name="startup_failed_activity_title">Fallo al iniciar Zerion</string>
   <string name="startup_failed_clock_error">Zerion no pudo arrancar porque el reloj de tu dispositivo no está bien.\n\nPor favor, ajusta el reloj del mismo con la fecha y hora correctas e inténtalo de nuevo.</string>
-  <string name="startup_failed_db_error">Zerion no fue capaz de abrir la base de datos conteniendo tu cuenta, contactos y mensajes.\n\nPor favor, actualiza a la última versión de la aplicación e inténtalo de nuevo, o dá de alta una nueva cuenta eligiendo \'He olvidado mi contraseña\', donde se solicita la misma.</string>
-  <string name="startup_failed_data_too_old_error">Tu cuenta fue creada con una versión antigua de esta aplicación y no se puede abrir con esta versión.\n\nDebes reinstalar la versión antigua o configurar una nueva cuenta seleccionando \"He olvidado mi contraseña\" donde se solicita la misma.</string>
+  <string name="startup_failed_db_error">Zerion no fue capaz de abrir la base de datos conteniendo tu cuenta, contactos y mensajes.\n\nPor favor, actualiza a la última versión de la aplicación e inténtalo de nuevo, o dá de alta una nueva cuenta eligiendo \'¿Ha olvidado su contraseña?\', donde se solicita la misma.</string>
+  <string name="startup_failed_data_too_old_error">Tu cuenta fue creada con una versión antigua de esta aplicación y no se puede abrir con esta versión.\n\nDebes reinstalar la versión antigua o configurar una nueva cuenta seleccionando \"¿Ha olvidado su contraseña?\" donde se solicita la misma.</string>
   <string name="startup_failed_data_too_new_error">Tu cuenta fue creada con una versión más nueva de esta aplicación y no se puede abrir con esta.\n\nPor favor, actualiza a la última versión e inténtalo de nuevo.</string>
   <string name="startup_failed_service_error">Zerion no fue capaz de iniciar un componente requerido.\n\nPor favor, actualiza a la última versión de la aplicación e inténtalo de nuevo.</string>
   <string name="startup_open_database">Descifrando la base de datos...</string>
@@ -797,7 +797,7 @@
 	<string name="dialog_title_max_attempts">Máximo de intentos superado</string>
 	<string name="dialog_message_max_attempts">Demasiados intentos de inicio de sesión fallidos. Por seguridad, se eliminarán todos los datos.</string>
 	<string name="dialog_button_understand">Entiendo</string>
-	<string name="startup_failed_database_corrupt">Tu base de datos se ha dañado y no se puede recuperar.\n\nPor tu seguridad, Zerion no almacena copias de seguridad de tus datos. Tendrás que configurar una cuenta nueva eligiendo \'He olvidado mi contraseña\' en la solicitud de contraseña.\n\nEsto puede ocurrir tras un apagado inesperado o un fallo de almacenamiento.</string>
+	<string name="startup_failed_database_corrupt">Tu base de datos se ha dañado y no se puede recuperar.\n\nPor tu seguridad, Zerion no almacena copias de seguridad de tus datos. Tendrás que configurar una cuenta nueva eligiendo \'¿Ha olvidado su contraseña?\' en la solicitud de contraseña.\n\nEsto puede ocurrir tras un apagado inesperado o un fallo de almacenamiento.</string>
 	<string name="chats_button">Chats</string>
 	<string name="chat_type_group">Grupo</string>
 	<string name="chat_type_channel">Canal</string>

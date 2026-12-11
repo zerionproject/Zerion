@@ -40,8 +40,8 @@
   <string name="dialog_message_lost_password">A Zerion-fiókját titkosítva tárolja az eszköze, nem a felhőben, ezért nem tudjuk visszaállítani a jelszavát. Szeretne mindent törölni és újrakezdeni?\n\nFigyelem: ez mindent töröl, amit a Zerion ezen az eszközön tárol: minden profilt az identitásaival, kapcsolataival és üzeneteivel, a széfet és a pénztárcákat, és nem vonható vissza. A pénztárcákban lévő összegek ezután csak a helyreállítási kifejezésükkel állíthatók vissza.</string>
   <string name="startup_failed_activity_title">Zerion indítási hiba</string>
   <string name="startup_failed_clock_error">A Zerion nem tud elindulni, mert az eszköz órája nem megfelelően jár.\n\nKérjük állítsd be az eszköz óráját a megfelelő időre és próbálja újra.</string>
-  <string name="startup_failed_db_error">Zerion nem tudta megnyitni az Ön fiókját, névjegyeit és üzeneteit tartalmazó adatbázist. Kérjük, frissítsen az alkalmazás legújabb verziójára, és próbálja újra, vagy hozzon létre új fiókot az „Elfelejtettem a jelszavam” lehetőség kiválasztásával a jelszó kérése.</string>
-  <string name="startup_failed_data_too_old_error">Fiókja ennek az alkalmazásnak egy régi verziójával jött létre, és ezzel a verzióval nem nyitható meg. Újra kell telepítenie a régi verziót, vagy be kell állítania egy új fiókot az „Elfelejtettem a jelszavam” lehetőség kiválasztásával a jelszókérőnél.</string>
+  <string name="startup_failed_db_error">Zerion nem tudta megnyitni az Ön fiókját, névjegyeit és üzeneteit tartalmazó adatbázist. Kérjük, frissítsen az alkalmazás legújabb verziójára, és próbálja újra, vagy hozzon létre új fiókot az „Elfelejtette a jelszavát?” lehetőség kiválasztásával a jelszó kérése.</string>
+  <string name="startup_failed_data_too_old_error">Fiókja ennek az alkalmazásnak egy régi verziójával jött létre, és ezzel a verzióval nem nyitható meg. Újra kell telepítenie a régi verziót, vagy be kell állítania egy új fiókot az „Elfelejtette a jelszavát?” lehetőség kiválasztásával a jelszókérőnél.</string>
   <string name="startup_failed_data_too_new_error">Fiókja az alkalmazás újabb verziójával jött létre, és ezzel a verzióval nem nyitható meg. Kérjük, frissítsen a legújabb verzióra, és próbálja újra.</string>
   <string name="startup_failed_service_error">Zerion nem tudott elindítani egy szükséges összetevőt. Kérjük, frissítsen az alkalmazás legújabb verziójára, és próbálja újra.</string>
   <string name="startup_open_database">Adatbázis dekódolása...</string>
@@ -1072,7 +1072,7 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 	<string name="dialog_title_max_attempts">Túllépte a próbálkozások maximális számát</string>
 	<string name="dialog_message_max_attempts">Túl sok sikertelen bejelentkezési kísérlet. Biztonsági okokból minden adat törlődik.</string>
 	<string name="dialog_button_understand">Megértettem</string>
-	<string name="startup_failed_database_corrupt">Az adatbázisa megsérült, és nem állítható helyre.\n\nAz Ön biztonsága érdekében a Zerion nem tárol biztonsági mentést az adatairól. Új fiókot kell beállítania az „Elfelejtettem a jelszavam” lehetőség kiválasztásával a jelszókérő képernyőn.\n\nEz váratlan leállás vagy tárolóhiba után fordulhat elő.</string>
+	<string name="startup_failed_database_corrupt">Az adatbázisa megsérült, és nem állítható helyre.\n\nAz Ön biztonsága érdekében a Zerion nem tárol biztonsági mentést az adatairól. Új fiókot kell beállítania az „Elfelejtette a jelszavát?” lehetőség kiválasztásával a jelszókérő képernyőn.\n\nEz váratlan leállás vagy tárolóhiba után fordulhat elő.</string>
 	<string name="chats_button">Csevegések</string>
 	<string name="chat_type_group">Csoport</string>
 	<string name="chat_type_channel">Csatorna</string>

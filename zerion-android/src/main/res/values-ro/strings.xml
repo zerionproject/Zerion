@@ -44,8 +44,8 @@
   <string name="dialog_message_lost_password">Contul dvs. Zerion este stocat criptat pe dispozitivul dvs., nu în cloud, așa că nu vă putem reseta parola. Doriți să ștergeți totul și să o luați de la capăt?\n\nAtenție: astfel se șterge tot ce păstrează Zerion pe acest dispozitiv, fiecare profil cu identitățile, contactele și mesajele sale, seiful și portofelele, iar acțiunea nu poate fi anulată. Fondurile din portofele vor putea fi apoi restaurate doar cu fraza lor de recuperare.</string>
   <string name="startup_failed_activity_title">Eroare de pornire Zerion</string>
   <string name="startup_failed_clock_error">Zerion nu a putut porni pentru că ceasul dispozitivului dvs. nu indică ora corectă. Vă rugăm să setați ora corectă și să încercați din nou.</string>
-  <string name="startup_failed_db_error">Zerion nu a reușit să deschidă baza de date care conține contul, contactele și mesajele dvs.\n\nRealizați un upgrade la cea mai recentă versiune a aplicației și încercați din nou sau configurați un cont nou alegând „Mi-am uitat parola” în momentul solicitării parolei.</string>
-  <string name="startup_failed_data_too_old_error">Contul dvs. a fost creat cu o versiune veche a acestei aplicații și nu poate fi deschis cu această versiune. Trebuie fie să reinstalați versiunea veche, fie să creați un cont nou selectând „Mi-am uitat parola” în momentul solicitării parolei.</string>
+  <string name="startup_failed_db_error">Zerion nu a reușit să deschidă baza de date care conține contul, contactele și mesajele dvs.\n\nRealizați un upgrade la cea mai recentă versiune a aplicației și încercați din nou sau configurați un cont nou alegând „V-ați uitat parola?” în momentul solicitării parolei.</string>
+  <string name="startup_failed_data_too_old_error">Contul dvs. a fost creat cu o versiune veche a acestei aplicații și nu poate fi deschis cu această versiune. Trebuie fie să reinstalați versiunea veche, fie să creați un cont nou selectând „V-ați uitat parola?” în momentul solicitării parolei.</string>
   <string name="startup_failed_data_too_new_error">Contul dvs. a fost creat cu o versiune mai nouă a acestei aplicații și nu poate fi deschis cu această versiune. Vă rugăm să realizați un upgrade la cea mai recentă versiune și să încercați din nou.</string>
   <string name="startup_failed_service_error">Zerion nu a reușit să pornească o componentă necesară. Vă rugăm să faceți un upgrade la cea mai recentă versiune a aplicației și să încercați din nou.</string>
   <string name="startup_open_database">Se decriptează baza de date...</string>
@@ -1086,7 +1086,7 @@
 	<string name="dialog_title_max_attempts">Numărul maxim de încercări a fost depășit</string>
 	<string name="dialog_message_max_attempts">Prea multe încercări eșuate de autentificare. Toate datele vor fi șterse din motive de securitate.</string>
 	<string name="dialog_button_understand">Am înțeles</string>
-	<string name="startup_failed_database_corrupt">Baza de date s-a deteriorat și nu poate fi recuperată.\n\nPentru securitatea dvs., Zerion nu stochează copii de rezervă ale datelor dvs. Va trebui să configurați un cont nou alegând „Mi-am uitat parola” la solicitarea parolei.\n\nAcest lucru se poate întâmpla după o oprire neașteptată sau o defecțiune a spațiului de stocare.</string>
+	<string name="startup_failed_database_corrupt">Baza de date s-a deteriorat și nu poate fi recuperată.\n\nPentru securitatea dvs., Zerion nu stochează copii de rezervă ale datelor dvs. Va trebui să configurați un cont nou alegând „V-ați uitat parola?” la solicitarea parolei.\n\nAcest lucru se poate întâmpla după o oprire neașteptată sau o defecțiune a spațiului de stocare.</string>
 	<string name="chats_button">Conversații</string>
 	<string name="chat_type_group">Grup</string>
 	<string name="chat_type_channel">Canal</string>

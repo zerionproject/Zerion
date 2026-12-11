@@ -40,8 +40,8 @@
   <string name="dialog_message_lost_password">Eftersom ditt Zerion-konto lagras krypterat på din enhet och inte i molnet kan vi inte återställa ditt lösenord. Vill du radera allt och börja om?\n\nVarning: detta raderar allt som Zerion har sparat på den här enheten, varje profil med dess identiteter, kontakter och meddelanden, valvet och plånböckerna, och det kan inte ångras. Medel i plånböckerna kan därefter bara återställas med deras återställningsfras.</string>
   <string name="startup_failed_activity_title">Zerion kunde inte starta</string>
   <string name="startup_failed_clock_error">Zerion kunde inte starta eftersom din enhets klocka är felinställd.\n\nStäll in din enhets klocka på rätt tid och prova igen.</string>
-  <string name="startup_failed_db_error">Zerion kunde inte öppna databasen som innehåller ditt konto, dina kontakter och dina meddelanden.\n\nUppgradera till den senaste versionen av appen och prova igen, eller sätt upp ett nytt konto genom att välja ”Jag har glömt mitt lösenord” vid lösenordsförfrågan.</string>
-  <string name="startup_failed_data_too_old_error">Ditt konto skapades med en gammal version av denna appen och kan inte öppnas med denna version.\n\nDu måste antingen återinstallera den gamla versionen eller sätt upp ett nytt konto genom att välja ”Jag har glömt mitt lösenord” vid lösenordsförfrågan.</string>
+  <string name="startup_failed_db_error">Zerion kunde inte öppna databasen som innehåller ditt konto, dina kontakter och dina meddelanden.\n\nUppgradera till den senaste versionen av appen och prova igen, eller sätt upp ett nytt konto genom att välja ”Glömt lösenordet?” vid lösenordsförfrågan.</string>
+  <string name="startup_failed_data_too_old_error">Ditt konto skapades med en gammal version av denna appen och kan inte öppnas med denna version.\n\nDu måste antingen återinstallera den gamla versionen eller sätt upp ett nytt konto genom att välja ”Glömt lösenordet?” vid lösenordsförfrågan.</string>
   <string name="startup_failed_data_too_new_error">Ditt konto skapades med en nyare version av denna app och kan inte öppnas av denna version.\n\nUppgradera till den senaste versionen och prova igen.</string>
   <string name="startup_failed_service_error">Zerion kan inte starta en nödvändig komponent.\n\nUppgradera till den senaste versionen av appen och prova igen.</string>
   <string name="startup_open_database">Dekrypterar databasen...</string>
@@ -1065,7 +1065,7 @@
 	<string name="dialog_title_max_attempts">Max antal försök har överskridits</string>
 	<string name="dialog_message_max_attempts">För många misslyckade inloggningsförsök. All data raderas av säkerhetsskäl.</string>
 	<string name="dialog_button_understand">Jag förstår</string>
-	<string name="startup_failed_database_corrupt">Din databas har skadats och kan inte återställas.\n\nAv säkerhetsskäl lagrar Zerion inga säkerhetskopior av dina data. Du behöver skapa ett nytt konto genom att välja ”Jag har glömt mitt lösenord” vid lösenordsförfrågan.\n\nDetta kan hända efter en oväntad avstängning eller ett lagringsfel.</string>
+	<string name="startup_failed_database_corrupt">Din databas har skadats och kan inte återställas.\n\nAv säkerhetsskäl lagrar Zerion inga säkerhetskopior av dina data. Du behöver skapa ett nytt konto genom att välja ”Glömt lösenordet?” vid lösenordsförfrågan.\n\nDetta kan hända efter en oväntad avstängning eller ett lagringsfel.</string>
 	<string name="chats_button">Chattar</string>
 	<string name="chat_type_group">Grupp</string>
 	<string name="chat_type_channel">Kanal</string>

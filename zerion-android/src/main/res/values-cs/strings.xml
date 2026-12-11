@@ -44,8 +44,8 @@
   <string name="dialog_message_lost_password">Váš účet Zerion je šifrovaný a uložený ve vašem zařízení, nikoli v cloudu, proto vaše heslo nemůžeme obnovit. Chcete vše vymazat a začít znovu?\n\nUpozornění: tím se vymaže vše, co Zerion na tomto zařízení uchovává, každý profil s jeho identitami, kontakty a zprávami, trezor i peněženky, a tuto akci nelze vrátit zpět. Prostředky v peněženkách pak půjde obnovit jen z jejich obnovovací fráze.</string>
   <string name="startup_failed_activity_title">Spuštění Zerion selhalo.</string>
   <string name="startup_failed_clock_error">Nepodařilo se spustit Zerion, protože hodiny vašeho zařízení jsou špatně nastavené.\n\nNastavte prosím hodiny vašeho zařízení na správný čas a zkuste to znovu.</string>
-  <string name="startup_failed_db_error">Aplikaci Zerion se nepodařilo otevřít databázi obsahující váš účet, kontakty a zprávy.\n\nPřejděte na nejnovější verzi aplikace a zkuste to znovu, nebo si nastavte nový účet tak, že na výzvu k zadání hesla zvolíte „Zapomněl jsem heslo“.</string>
-  <string name="startup_failed_data_too_old_error">Váš účet byl vytvořen ve starší verzi této aplikace a v této verzi jej nelze otevřít.\n\nMusíte buď přeinstalovat starou verzi, nebo nastavit nový účet tak, že na výzvu k zadání hesla vyberete možnost „Zapomněl jsem heslo“.</string>
+  <string name="startup_failed_db_error">Aplikaci Zerion se nepodařilo otevřít databázi obsahující váš účet, kontakty a zprávy.\n\nPřejděte na nejnovější verzi aplikace a zkuste to znovu, nebo si nastavte nový účet tak, že na výzvu k zadání hesla zvolíte „Zapomněli jste své heslo?“.</string>
+  <string name="startup_failed_data_too_old_error">Váš účet byl vytvořen ve starší verzi této aplikace a v této verzi jej nelze otevřít.\n\nMusíte buď přeinstalovat starou verzi, nebo nastavit nový účet tak, že na výzvu k zadání hesla vyberete možnost „Zapomněli jste své heslo?“.</string>
   <string name="startup_failed_data_too_new_error">Váš účet byl vytvořen s novější verzí této aplikace a s touto verzí jej nelze otevřít.\n\nPřejděte prosím na nejnovější verzi a zkuste to znovu.</string>
   <string name="startup_failed_service_error">Aplikaci Zerion se nepodařilo spustit požadovanou komponentu.\n\nAktualizujte prosím aplikaci na nejnovější verzi a zkuste to znovu.</string>
   <string name="startup_open_database">Dešifrování databáze...</string>
@@ -992,7 +992,7 @@
 	<string name="dialog_title_max_attempts">Překročen maximální počet pokusů</string>
 	<string name="dialog_message_max_attempts">Příliš mnoho neúspěšných pokusů o přihlášení. Z bezpečnostních důvodů budou všechna data odstraněna.</string>
 	<string name="dialog_button_understand">Rozumím</string>
-	<string name="startup_failed_database_corrupt">Vaše databáze se poškodila a nelze ji obnovit.\n\nZ bezpečnostních důvodů Zerion neukládá zálohy vašich dat. Budete muset nastavit nový účet tak, že na výzvu k zadání hesla zvolíte „Zapomněl jsem heslo“.\n\nTo se může stát po neočekávaném vypnutí nebo selhání úložiště.</string>
+	<string name="startup_failed_database_corrupt">Vaše databáze se poškodila a nelze ji obnovit.\n\nZ bezpečnostních důvodů Zerion neukládá zálohy vašich dat. Budete muset nastavit nový účet tak, že na výzvu k zadání hesla zvolíte „Zapomněli jste své heslo?“.\n\nTo se může stát po neočekávaném vypnutí nebo selhání úložiště.</string>
 	<string name="chats_button">Chaty</string>
 	<string name="chat_type_group">Skupina</string>
 	<string name="chat_type_channel">Kanál</string>

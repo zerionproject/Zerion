@@ -36,8 +36,8 @@
   <string name="dialog_message_lost_password">Notandaaðgangurinn þinn í Zerion er geymdur dulritaður á tækinu þínu, ekki í tölvuskýi, þannig að við getum ekki endurstillt lykilorðið þitt. Viltu eyða öllu og byrja upp á nýtt?\n\nVarúð: þetta eyðir öllu sem Zerion geymir á þessu tæki, hverju notandasniði með auðkennum þess, tengiliðum og skilaboðum, hvelfingunni og veskjunum, og það er ekki hægt að afturkalla. Eftir það er aðeins hægt að endurheimta fé í veskjunum með endurheimtarsetningu þeirra.</string>
   <string name="startup_failed_activity_title">Bilun í ræsingu Zerion</string>
   <string name="startup_failed_clock_error">Zerion gat ekki farið af stað því klukka tækisins þíns er ekki rétt stillt.\n\nLeiðréttu klukku tækisins og prófaðu síðan aftur.</string>
-  <string name="startup_failed_db_error">Zerion tókst ekki að opna gagnagrunninn sem inniheldur aðganginn þinn, tengiliðina þína og skilaboð.\n\nAthugaðu hvort Zerion sé þegar keyrandi á þessu tæki. Annars skaltu uppfæra í nýjustu útgáfuna og prófa síðan aftur, eða setja upp nýjan aðgang með því að velja \'Ég hef gleymt lykilorðinu mínu\' þar sem spurt er um lykilorð.</string>
-  <string name="startup_failed_data_too_old_error">Notandaaðgangurinn þinn var útbúinn með eldri útgáfu forritsins og er ekki hægt að opna hann með þessari útgáfu.\n\Þú þarft annað hvort að setja gömlu útgáfuna upp aftur, eða setja upp nýjan notandaaðgang með því að velja \'Ég hef gleymt lykilorðinu mínu\' þegar beðið er um lykilorð.</string>
+  <string name="startup_failed_db_error">Zerion tókst ekki að opna gagnagrunninn sem inniheldur aðganginn þinn, tengiliðina þína og skilaboð.\n\nAthugaðu hvort Zerion sé þegar keyrandi á þessu tæki. Annars skaltu uppfæra í nýjustu útgáfuna og prófa síðan aftur, eða setja upp nýjan aðgang með því að velja \'Gleymdirðu lykilorðinu?\' þar sem spurt er um lykilorð.</string>
+  <string name="startup_failed_data_too_old_error">Notandaaðgangurinn þinn var útbúinn með eldri útgáfu forritsins og er ekki hægt að opna hann með þessari útgáfu.\n\Þú þarft annað hvort að setja gömlu útgáfuna upp aftur, eða setja upp nýjan notandaaðgang með því að velja \'Gleymdirðu lykilorðinu?\' þegar beðið er um lykilorð.</string>
   <string name="startup_failed_data_too_new_error">Notandaaðgangurinn þinn var útbúinn með nýrri útgáfu forritsins og er ekki hægt að opna hann með þessari útgáfu.\n\Þú þarft að setja upp nýjustu útgáfuna og prófa svo aftur.</string>
   <string name="startup_failed_service_error">Zerion tókst ekki að ræsa nauðsynlega einingu.\n\nUppfærðu í nýjustu útgáfuna og prófaðu síðan aftur.</string>
   <string name="startup_open_database">Afkóða gagnagrunn…</string>
@@ -1049,7 +1049,7 @@
 	<string name="dialog_title_max_attempts">Hámarksfjölda tilrauna náð</string>
 	<string name="dialog_message_max_attempts">Of margar misheppnaðar innskráningartilraunir. Öllum gögnum verður eytt í öryggisskyni.</string>
 	<string name="dialog_button_understand">Ég skil</string>
-	<string name="startup_failed_database_corrupt">Gagnagrunnurinn þinn er skemmdur og ekki er hægt að endurheimta hann.\n\nÍ öryggisskyni geymir Zerion ekki öryggisafrit af gögnunum þínum. Þú þarft að setja upp nýjan notandaaðgang með því að velja „Ég hef gleymt lykilorðinu mínu“ þegar beðið er um lykilorð.\n\nÞetta getur gerst eftir óvænta lokun eða bilun í geymslu.</string>
+	<string name="startup_failed_database_corrupt">Gagnagrunnurinn þinn er skemmdur og ekki er hægt að endurheimta hann.\n\nÍ öryggisskyni geymir Zerion ekki öryggisafrit af gögnunum þínum. Þú þarft að setja upp nýjan notandaaðgang með því að velja „Gleymdirðu lykilorðinu?“ þegar beðið er um lykilorð.\n\nÞetta getur gerst eftir óvænta lokun eða bilun í geymslu.</string>
 	<string name="chats_button">Spjall</string>
 	<string name="chat_type_group">Hópur</string>
 	<string name="chat_type_channel">Rás</string>

@@ -675,7 +675,7 @@
 	<string name="dialog_message_max_attempts">로그인 시도 실패가 너무 많습니다. 보안을 위해 모든 데이터가 삭제됩니다.</string>
 	<string name="dialog_button_understand">이해했습니다</string>
 	<string name="startup_failed_clock_error">기기의 시계가 잘못되어 Zerion을 시작할 수 없습니다.\n\n기기의 시계를 올바른 시간으로 설정하고 다시 시도하세요.</string>
-	<string name="startup_failed_database_corrupt">데이터베이스가 손상되어 복구할 수 없습니다.\n\n보안을 위해 Zerion은 데이터 백업을 저장하지 않습니다. 비밀번호 입력 화면에서 \'비밀번호를 잊었습니다\'를 선택하여 새 계정을 설정해야 합니다.\n\n이는 예기치 않은 종료나 저장소 오류 후에 발생할 수 있습니다.</string>
+	<string name="startup_failed_database_corrupt">데이터베이스가 손상되어 복구할 수 없습니다.\n\n보안을 위해 Zerion은 데이터 백업을 저장하지 않습니다. 비밀번호 입력 화면에서 \"비밀번호를 잊어버렸습니다\"를 선택하여 새 계정을 설정해야 합니다.\n\n이는 예기치 않은 종료나 저장소 오류 후에 발생할 수 있습니다.</string>
 	<string name="chats_button">채팅</string>
 	<string name="chat_type_group">그룹</string>
 	<string name="chat_type_channel">채널</string>
