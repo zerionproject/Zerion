@@ -44,7 +44,10 @@ public class VaultWipeWalletFilesTest {
 			return filesGone;
 		};
 		return new VaultViewModel(rig.app, rig.vault.manager, Runnable::run,
-				rig.store, rig.gate, wiper);
+				rig.store, rig.gate, () -> {
+					order.add("resolved");
+					return wiper;
+				});
 	}
 
 	@Test
@@ -53,9 +56,19 @@ public class VaultWipeWalletFilesTest {
 		VaultViewModel vm = model(rig, true);
 		vm.wipeVault();
 		VaultViewModelRig.settle();
-		assertEquals(java.util.Arrays.asList("wallets", "vault"), order);
+		assertEquals(java.util.Arrays.asList("resolved", "wallets", "vault"),
+				order);
 		assertEquals(VaultViewModel.VaultState.NOT_CREATED,
 				vm.getVaultState().getValue());
+	}
+
+	@Test
+	public void openingTheVaultDoesNotTouchTheWalletFiles()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		model(rig, true);
+		VaultViewModelRig.settle();
+		assertEquals(java.util.Collections.emptyList(), order);
 	}
 
 	@Test
@@ -65,7 +78,7 @@ public class VaultWipeWalletFilesTest {
 		VaultViewModel.VaultState before = vm.getVaultState().getValue();
 		vm.wipeVault();
 		VaultViewModelRig.settle();
-		assertEquals(java.util.Collections.singletonList("wallets"), order);
+		assertEquals(java.util.Arrays.asList("resolved", "wallets"), order);
 		verify(rig.vault.manager, never()).wipeVault();
 		assertEquals(before, vm.getVaultState().getValue());
 	}

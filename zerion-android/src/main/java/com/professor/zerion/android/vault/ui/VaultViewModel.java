@@ -45,6 +45,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 import javax.inject.Inject;
+import javax.inject.Provider;
 
 import androidx.annotation.StringRes;
 import androidx.lifecycle.AndroidViewModel;
@@ -155,7 +156,7 @@ public class VaultViewModel extends AndroidViewModel {
 	private volatile long walletAuthGeneration = -1;
 
 	@Nullable
-	private final WalletFileWiper walletFiles;
+	private final Provider<WalletFileWiper> walletFiles;
 
 	@Nullable
 	private volatile BtcWallet openBtc;
@@ -177,7 +178,7 @@ public class VaultViewModel extends AndroidViewModel {
 	public VaultViewModel(Application application, VaultManager vaultManager,
 			@DatabaseExecutor Executor dbExecutor, WalletStore walletStore,
 			com.professor.zerion.android.vault.net.TorSocksGate torGate,
-			@Nullable WalletFileWiper walletFiles) {
+			@Nullable Provider<WalletFileWiper> walletFiles) {
 		super(application);
 		this.walletFiles = walletFiles;
 		this.vaultManager = vaultManager;
@@ -3326,7 +3327,9 @@ public class VaultViewModel extends AndroidViewModel {
 
 		dbExecutor.execute(() -> {
 			try {
-				if (walletFiles != null && !walletFiles.wipeAllWalletFiles()) {
+				WalletFileWiper wiper =
+						walletFiles == null ? null : walletFiles.get();
+				if (wiper != null && !wiper.wipeAllWalletFiles()) {
 					errorMessage.postValue(
 							text(R.string.vault_msg_wipe_failed));
 					return;
