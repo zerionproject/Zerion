@@ -320,11 +320,15 @@ public class InviteLinksControllerTest {
 		assertEquals("Reset ZerionID", reset.getText().toString());
 		assertEquals(host.getColor(R.color.zerion_destructive_text),
 				reset.getCurrentTextColor());
-		ViewGroup section = (ViewGroup) reset.getParent();
-		int at = section.indexOfChild(reset);
-		assertTrue(at > section.indexOfChild(root.findViewById(
+		ViewGroup card = (ViewGroup) reset.getParent();
+		assertEquals(R.id.zeroIdCard, card.getId());
+		int at = card.indexOfChild(reset);
+		assertTrue(at > card.indexOfChild(root.findViewById(
 				R.id.zeroIdKeepReceivingQuiet)));
-		assertEquals(R.id.blockedSection, section.getChildAt(at + 1).getId());
+		assertEquals(card.getChildCount() - 1, at);
+		ViewGroup section = (ViewGroup) card.getParent();
+		assertEquals(R.id.blockedSection,
+				section.getChildAt(section.indexOfChild(card) + 1).getId());
 	}
 
 	@Test

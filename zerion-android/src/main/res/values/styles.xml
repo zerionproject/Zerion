@@ -410,6 +410,7 @@
 		<item name="android:textStyle">bold</item>
 		<item name="android:textColor">@color/zerion_text_secondary</item>
 		<item name="android:letterSpacing">0.06</item>
+		<item name="android:textAllCaps">true</item>
 		<item name="android:layout_marginStart">20dp</item>
 		<item name="android:layout_marginTop">20dp</item>
 		<item name="android:layout_marginBottom">8dp</item>

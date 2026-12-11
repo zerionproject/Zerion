@@ -17,30 +17,41 @@
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:orientation="vertical"
-			android:paddingHorizontal="20dp"
-			android:paddingTop="16dp"
-			android:paddingBottom="24dp">
+			android:paddingHorizontal="16dp"
+			android:paddingTop="12dp"
+			android:paddingBottom="32dp">
 
-			<TextView
+			<LinearLayout
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:text="@string/clean_file_intro"
-				android:textColor="@color/zerion_text_primary"
-				android:textSize="14sp" />
+				android:background="@drawable/bg_settings_group"
+				android:orientation="vertical"
+				android:padding="20dp">
 
-			<com.google.android.material.button.MaterialButton
-				android:id="@+id/cleanFileChoose"
-				style="@style/Zerion.Button.Primary"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="16dp"
-				android:text="@string/clean_file_choose" />
+				<TextView
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:lineSpacingExtra="2dp"
+					android:text="@string/clean_file_intro"
+					android:textColor="@color/zerion_text_primary"
+					android:textSize="14sp" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/cleanFileChoose"
+					style="@style/Zerion.Button.Primary"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="16dp"
+					android:text="@string/clean_file_choose" />
+
+			</LinearLayout>
 
 			<TextView
 				android:id="@+id/cleanFileName"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginTop="24dp"
+				android:paddingHorizontal="4dp"
 				android:textColor="@color/zerion_text_primary"
 				android:textSize="15sp"
 				android:textStyle="bold"

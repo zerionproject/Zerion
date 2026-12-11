@@ -190,6 +190,7 @@
 		<item name="titleTextColor">?attr/zerionColorOnSurface</item>
 		<item name="subtitleTextColor">?attr/zerionColorOnSurfaceMuted</item>
 		<item name="navigationIconTint">?attr/zerionColorAccentIcon</item>
+		<item name="titleTextAppearance">@style/TextAppearance.Zerion.ToolbarTitle</item>
 		<item name="android:elevation">0dp</item>
 	</style>
 

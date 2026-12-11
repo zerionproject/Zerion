@@ -5,7 +5,8 @@
 	android:layout_height="wrap_content"
 	android:orientation="vertical"
 	android:paddingHorizontal="20dp"
-	android:paddingTop="10dp">
+	android:paddingTop="14dp"
+	android:paddingBottom="4dp">
 
 	<TextView
 		android:id="@+id/inviteLinkLabel"
@@ -32,7 +33,9 @@
 	<androidx.constraintlayout.widget.ConstraintLayout
 		android:id="@+id/inviteLinkActions"
 		android:layout_width="match_parent"
-		android:layout_height="wrap_content">
+		android:layout_height="wrap_content"
+		android:layout_marginStart="-12dp"
+		android:layout_marginTop="2dp">
 
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/inviteLinkShare"
