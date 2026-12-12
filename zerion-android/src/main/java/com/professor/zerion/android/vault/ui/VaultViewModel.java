@@ -894,7 +894,26 @@ public class VaultViewModel extends AndroidViewModel {
 	public void resetWalletSession() {
 		walletSectionUnlocked = false;
 		walletAuthGeneration = -1;
+		homeBalance.postValue(null);
 		closeBtcWallet();
+	}
+
+	private final MutableLiveData<String> homeBalance =
+			new MutableLiveData<>();
+
+	public LiveData<String> getHomeBalance() {
+		return homeBalance;
+	}
+
+	public void noteHomeBalance(@Nullable String shown) {
+		if (shown == null || shown.trim().isEmpty()) return;
+		if (!walletSessionValid()) return;
+		homeBalance.postValue(shown);
+	}
+
+	@Nullable
+	public String homeBalanceNow() {
+		return walletSessionValid() ? homeBalance.getValue() : null;
 	}
 
 	public void beginWalletAccess() {

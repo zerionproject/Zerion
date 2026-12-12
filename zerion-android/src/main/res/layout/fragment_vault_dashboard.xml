@@ -398,6 +398,18 @@
 						android:visibility="gone"
 						android:textColor="@color/zerion_text_secondary" />
 
+					<TextView
+						android:id="@+id/wallet_card_balance"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="2dp"
+						android:ellipsize="end"
+						android:fontFamily="@font/plex_mono_medium"
+						android:maxLines="1"
+						android:textColor="@color/zerion_text_secondary"
+						android:textSize="12sp"
+						android:visibility="gone" />
+
 				</LinearLayout>
 
 				<LinearLayout

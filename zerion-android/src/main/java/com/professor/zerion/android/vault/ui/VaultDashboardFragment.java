@@ -155,6 +155,14 @@ public class VaultDashboardFragment extends BaseFragment {
 
 		if (walletCard != null) {
 			walletCard.setOnClickListener(v -> viewModel.beginWalletAccess());
+			TextView balance = walletCard.findViewById(R.id.wallet_card_balance);
+			viewModel.getHomeBalance().observe(getViewLifecycleOwner(),
+					shown -> {
+						String now = viewModel.homeBalanceNow();
+						balance.setText(now == null ? "" : now);
+						balance.setVisibility(now == null
+								? View.GONE : View.VISIBLE);
+					});
 		}
 	}
 

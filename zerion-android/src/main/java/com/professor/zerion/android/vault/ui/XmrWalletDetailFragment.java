@@ -234,6 +234,9 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		synced = s.state == XmrSyncState.SYNCED && s.scanComplete();
 		unlockedAtomic = s.unlockedAtomic;
 		balanceValue.setText(formatXmr(s.balanceAtomic) + " XMR");
+		new ViewModelProvider(requireActivity(), viewModelFactory)
+				.get(VaultViewModel.class)
+				.noteHomeBalance(formatXmr(s.balanceAtomic) + " XMR");
 		if (s.state == XmrSyncState.SYNCED && s.scanComplete()
 				&& s.unlockedAtomic != s.balanceAtomic) {
 			unlockedValue.setVisibility(View.VISIBLE);

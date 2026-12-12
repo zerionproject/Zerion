@@ -2426,6 +2426,7 @@ public class VaultWalletFragment extends BaseFragment {
 		Long sat = viewModel.getBtcBalanceSat().getValue();
 		long s = sat == null ? -1L : sat;
 		balanceValue.setText(sat == null ? "" : formatBtc(sat));
+		if (sat != null) viewModel.noteHomeBalance(formatBtc(sat));
 		balanceFiat.setText(com.professor.zerion.android.vault.wallet.btc
 				.FiatDisplay.line(s, fiatCurrency, symbolFor(fiatCurrency),
 						rates));

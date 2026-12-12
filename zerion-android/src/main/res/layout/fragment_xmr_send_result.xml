@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
+    android:background="@drawable/bg_zerion_gradient"
     android:fillViewport="true">
 
     <LinearLayout
@@ -29,8 +29,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:textSize="22sp"
-            android:textStyle="bold"
+            android:fontFamily="@font/space_grotesk"
+            android:textFontWeight="600"
+            android:textSize="24sp"
             android:textColor="@color/zerion_text_primary" />
 
         <TextView
@@ -39,7 +40,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textSize="20sp"
-            android:fontFamily="monospace"
+            android:fontFamily="@font/plex_mono_medium"
             android:textColor="@color/zerion_text_primary"
             android:visibility="gone" />
 
@@ -64,20 +65,18 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/result_primary"
+            style="@style/Zerion.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:paddingVertical="12dp"
-            android:textAllCaps="false"
-            android:textSize="16sp" />
+            android:layout_marginTop="28dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/result_secondary"
-            style="?attr/materialButtonOutlinedStyle"
+            style="@style/Zerion.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:textAllCaps="false"
+            android:minHeight="52dp"
             android:visibility="gone" />
 
     </LinearLayout>

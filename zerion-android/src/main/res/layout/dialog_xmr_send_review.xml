@@ -169,7 +169,7 @@
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/review_til_password"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            style="@style/Zerion.TextInput.Login"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
