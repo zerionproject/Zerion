@@ -5,13 +5,13 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
-import android.widget.FrameLayout;
-import android.widget.PopupMenu;
 import android.widget.Toast;
 
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
+import com.professor.zerion.android.util.ActionSheet;
 import com.professor.zerion.android.util.ConfirmSheet;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.channel.ChannelFeedActivity;
@@ -224,54 +224,50 @@ public class ChatsFragment extends BaseFragment
 		if (item.getType() != ChatItem.Type.CONTACT) return false;
 		int contactId = item.getContactId();
 
-		PopupMenu popup = new PopupMenu(requireContext(), anchor);
-		popup.getMenu().add(0, MENU_PIN, 0, item.isPinned()
-				? R.string.unpin_conversation : R.string.pin_conversation);
-		popup.getMenu().add(0, MENU_RENAME, 1, R.string.set_contact_alias);
-		popup.getMenu().add(0, MENU_DELETE, 2, R.string.delete_contact);
-		popup.setOnMenuItemClickListener(menuItem -> {
-			int id = menuItem.getItemId();
-			if (id == MENU_PIN) {
-				if (!viewModel.togglePin(contactId)) {
-					Toast.makeText(requireContext(),
-							R.string.max_pinned_conversations,
-							Toast.LENGTH_SHORT).show();
-				}
-				return true;
-			} else if (id == MENU_RENAME) {
-				showRenameDialog(contactId, item.getName());
-				return true;
-			} else if (id == MENU_DELETE) {
-				showDeleteDialog(contactId, item.getName());
-				return true;
-			}
-			return false;
-		});
-		popup.show();
+		new ActionSheet(requireContext())
+				.title(item.getName())
+				.action(R.drawable.ic_pin, item.isPinned()
+						? R.string.unpin_conversation
+						: R.string.pin_conversation, () -> togglePin(contactId))
+				.action(R.drawable.ic_edit, R.string.set_contact_alias,
+						() -> showRenameDialog(contactId, item.getName()))
+				.danger(R.drawable.ic_delete, R.string.delete_contact,
+						() -> showDeleteDialog(contactId, item.getName()))
+				.show();
 		return true;
 	}
 
+	private void togglePin(int contactId) {
+		if (!isAdded()) return;
+		if (!viewModel.togglePin(contactId)) {
+			Toast.makeText(requireContext(),
+					R.string.max_pinned_conversations,
+					Toast.LENGTH_SHORT).show();
+		}
+	}
+
 	private void showRenameDialog(int contactId, String currentName) {
-		EditText input = new EditText(requireContext());
+		if (!isAdded()) return;
+		View container = getLayoutInflater()
+				.inflate(R.layout.dialog_text_field, null, false);
+		TextInputLayout field = container.findViewById(R.id.textFieldLayout);
+		field.setHint(R.string.set_contact_alias_hint);
+		TextInputEditText input = container.findViewById(R.id.textFieldInput);
 		input.setText(currentName);
-		input.setHint(R.string.set_contact_alias_hint);
-		input.setSingleLine(true);
-		int pad = (int) (20 * getResources().getDisplayMetrics().density);
-		FrameLayout container = new FrameLayout(requireContext());
-		container.setPadding(pad, pad / 2, pad, 0);
-		container.addView(input);
+		input.setSelection(input.length());
 
 		new SecureAlertDialogBuilder(requireContext())
 				.setTitle(R.string.set_contact_alias)
 				.setView(container)
-				.setPositiveButton(android.R.string.ok, (d, w) ->
+				.setPositiveButton(R.string.change, (d, w) ->
 						viewModel.setAlias(contactId,
-								input.getText().toString()))
+								String.valueOf(input.getText())))
 				.setNegativeButton(R.string.cancel, null)
 				.show();
 	}
 
 	private void showDeleteDialog(int contactId, String name) {
+		if (!isAdded()) return;
 		new ConfirmSheet(requireContext())
 				.icon(R.drawable.ic_close, true)
 				.title(getString(R.string.delete_contact_title, name))
@@ -281,8 +277,4 @@ public class ChatsFragment extends BaseFragment
 				.secondary(R.string.cancel, null)
 				.show();
 	}
-
-	private static final int MENU_PIN = 1;
-	private static final int MENU_RENAME = 2;
-	private static final int MENU_DELETE = 3;
 }

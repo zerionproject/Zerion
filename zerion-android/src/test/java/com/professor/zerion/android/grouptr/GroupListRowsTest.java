@@ -316,7 +316,7 @@ public class GroupListRowsTest {
 		Dialog d = ShadowDialog.getLatestDialog();
 		assertNotNull("no remove dialog", d);
 		assertEquals(list.getString(R.string.grouptr_remove_local_title,
-				"Volunteers"), HomeListProbes.dialogTitle(d));
+				"Volunteers"), HomeListProbes.sheetTitle(d));
 	}
 
 	@Test

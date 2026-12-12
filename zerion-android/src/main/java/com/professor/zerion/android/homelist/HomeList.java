@@ -41,6 +41,9 @@ public final class HomeList {
 	private Runnable reload;
 	private List<HomeItem> requested = new ArrayList<>();
 	private boolean failed = false;
+	@Nullable
+	private final RecyclerView.ItemAnimator rowAnimator;
+	private boolean animatesRows = false;
 
 	private HomeList(View root, HomeListAdapter adapter, HomeState empty,
 			HomeState error) {
@@ -52,10 +55,18 @@ public final class HomeList {
 		list.setLayoutManager(new LinearLayoutManager(root.getContext()));
 		list.setAdapter(adapter);
 		list.addItemDecoration(new HomeListCard(root.getContext()));
-		RecyclerView.ItemAnimator animator = list.getItemAnimator();
-		if (animator instanceof SimpleItemAnimator) {
-			((SimpleItemAnimator) animator).setSupportsChangeAnimations(false);
+		rowAnimator = list.getItemAnimator();
+		if (rowAnimator instanceof SimpleItemAnimator) {
+			((SimpleItemAnimator) rowAnimator)
+					.setSupportsChangeAnimations(false);
 		}
+		list.setItemAnimator(null);
+	}
+
+	private void animateLaterChanges() {
+		if (animatesRows) return;
+		animatesRows = true;
+		list.post(() -> list.setItemAnimator(rowAnimator));
 	}
 
 	public static HomeList inflate(LayoutInflater inflater,
@@ -133,7 +144,8 @@ public final class HomeList {
 		} else if (!hasContent(items)) {
 			shown.add(empty);
 		}
-		adapter.submit(shown, null);
+		adapter.submit(shown, animatesRows ? null
+				: this::animateLaterChanges);
 	}
 
 	private static boolean hasContent(List<? extends HomeItem> items) {

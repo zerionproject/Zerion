@@ -113,6 +113,12 @@ public final class HomeListProbes {
 		return fragment.requireView().findViewById(R.id.homeEmpty);
 	}
 
+	public static String sheetTitle(Dialog d) {
+		TextView title = d.findViewById(R.id.sheetTitle);
+		assertNotNull("no sheet title", title);
+		return title.getText().toString();
+	}
+
 	public static String dialogTitle(Dialog d) {
 		TextView title = d.findViewById(androidx.appcompat.R.id.alertTitle);
 		assertNotNull("no dialog title", title);

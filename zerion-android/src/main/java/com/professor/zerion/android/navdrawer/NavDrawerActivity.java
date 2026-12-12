@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
-import android.widget.PopupMenu;
 import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
@@ -37,6 +36,7 @@ import com.professor.zerion.android.grouptr.GroupTrListFragment;
 import com.professor.zerion.android.grouptr.GroupTrListFragment;
 import com.professor.zerion.android.settings.SettingsActivity;
 import com.professor.zerion.android.donation.DonationManager;
+import com.professor.zerion.android.util.ActionSheet;
 import com.professor.zerion.android.util.UiUtils;
 import com.professor.zerion.android.vault.VaultManager;
 import com.professor.zerion.android.vault.ui.VaultDashboardFragment;
@@ -455,9 +455,11 @@ public class NavDrawerActivity extends ZerionActivity implements
 			}
 			vaultManager.requestLock();
 		}
+		hideShownFragments(fm);
 		if (fm.getBackStackEntryCount() > 0) {
 			fm.popBackStackImmediate(null,
 					FragmentManager.POP_BACK_STACK_INCLUSIVE);
+			hideShownFragments(fm);
 		}
 		currentTab = tab;
 		updateTabUI();
@@ -491,14 +493,26 @@ public class NavDrawerActivity extends ZerionActivity implements
 	}
 
 	private void showTabFragment(BaseFragment f) {
-		getSupportFragmentManager()
-				.beginTransaction()
-				.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
-				.replace(R.id.fragmentContainer, f, f.getUniqueTag())
-				.commit();
+		FragmentManager fm = getSupportFragmentManager();
+		try {
+			fm.beginTransaction()
+					.replace(R.id.fragmentContainer, f, f.getUniqueTag())
+					.commitNow();
+		} catch (IllegalStateException e) {
+			fm.beginTransaction()
+					.replace(R.id.fragmentContainer, f, f.getUniqueTag())
+					.commit();
+		}
 
 		updateFabVisibilityForFragment(f);
 		applyBottomNavForFragment(f);
+	}
+
+	private static void hideShownFragments(FragmentManager fm) {
+		for (androidx.fragment.app.Fragment shown : fm.getFragments()) {
+			View view = shown.getView();
+			if (view != null) view.setAlpha(0f);
+		}
 	}
 
 	@Override
@@ -566,30 +580,34 @@ public class NavDrawerActivity extends ZerionActivity implements
 	}
 
 	private void showChannelsFabMenu() {
-		PopupMenu popup = new PopupMenu(this, fabCompose);
-		popup.getMenu().add(0, 1, 0, R.string.channels_action_create);
-		popup.getMenu().add(0, 2, 1, R.string.channels_action_join);
-		popup.setOnMenuItemClickListener(item -> {
-			androidx.fragment.app.Fragment current =
-					getSupportFragmentManager().findFragmentById(
-							R.id.fragmentContainer);
-			if (!(current instanceof
-					com.professor.zerion.android.channel.ChannelListFragment)) {
-				return false;
-			}
-			com.professor.zerion.android.channel.ChannelListFragment f =
-					(com.professor.zerion.android.channel.ChannelListFragment)
-							current;
-			if (item.getItemId() == 1) {
-				f.showCreateDialog();
-				return true;
-			} else if (item.getItemId() == 2) {
-				f.showJoinDialog();
-				return true;
-			}
-			return false;
-		});
-		popup.show();
+		new ActionSheet(this)
+				.title(getString(R.string.channels_button))
+				.action(R.drawable.ic_add_24dp,
+						R.string.channels_action_create, () -> {
+					com.professor.zerion.android.channel.ChannelListFragment f =
+							shownChannelList();
+					if (f != null) f.showCreateDialog();
+				})
+				.action(R.drawable.ic_link, R.string.channels_action_join,
+						() -> {
+					com.professor.zerion.android.channel.ChannelListFragment f =
+							shownChannelList();
+					if (f != null) f.showJoinDialog();
+				})
+				.show();
+	}
+
+	@Nullable
+	private com.professor.zerion.android.channel.ChannelListFragment
+			shownChannelList() {
+		androidx.fragment.app.Fragment current =
+				getSupportFragmentManager().findFragmentById(
+						R.id.fragmentContainer);
+		return current instanceof
+				com.professor.zerion.android.channel.ChannelListFragment
+				? (com.professor.zerion.android.channel.ChannelListFragment)
+						current
+				: null;
 	}
 
 	private void lockApp() {

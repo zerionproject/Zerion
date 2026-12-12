@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
+import com.professor.zerion.android.util.ActionSheet;
 import com.google.android.material.textfield.TextInputEditText;
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
@@ -633,24 +634,24 @@ public class ChannelListFragment extends BaseFragment
 	}
 
 	private void showChannelMenu(ChannelState s) {
-		List<CharSequence> labels = new ArrayList<>();
-		List<Runnable> actions = new ArrayList<>();
-
-		labels.add(getString(R.string.channels_settings_title));
-		actions.add(() -> startActivity(ChannelSettingsActivity.intent(
-				requireContext(), s.getChannelId())));
-
-		labels.add(getString(R.string.channels_action_share_invite));
-		actions.add(() -> shareInvite(s));
-
-		labels.add(getString(R.string.channels_action_send_to_contact));
-		actions.add(() -> ChannelShare.sendInvite(requireActivity(),
-				channelManager, ioExecutor, s.getChannelId()));
-
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(ChannelNames.shown(requireContext(), s.getName()))
-				.setItems(labels.toArray(new CharSequence[0]),
-						(d, which) -> actions.get(which).run())
+		new ActionSheet(requireContext())
+				.title(ChannelNames.shown(requireContext(), s.getName()))
+				.action(R.drawable.ic_settings,
+						R.string.channels_settings_title, () -> {
+					if (!isAdded()) return;
+					startActivity(ChannelSettingsActivity.intent(
+							requireContext(), s.getChannelId()));
+				})
+				.action(R.drawable.ic_link,
+						R.string.channels_action_share_invite, () -> {
+					if (isAdded()) shareInvite(s);
+				})
+				.action(R.drawable.ic_share,
+						R.string.channels_action_send_to_contact, () -> {
+					if (!isAdded()) return;
+					ChannelShare.sendInvite(requireActivity(),
+							channelManager, ioExecutor, s.getChannelId());
+				})
 				.show();
 	}
 

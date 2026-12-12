@@ -20,7 +20,7 @@ import com.professor.zerion.android.homelist.HomeKeys;
 import com.professor.zerion.android.homelist.HomeList;
 import com.professor.zerion.android.homelist.HomeListAdapter;
 import com.professor.zerion.android.homelist.HomeRow;
-import com.professor.zerion.android.security.SecureAlertDialogBuilder;
+import com.professor.zerion.android.util.ConfirmSheet;
 import com.professor.zerion.android.util.DisplayNames;
 
 import org.zerionproject.core.api.contact.Contact;
@@ -377,13 +377,13 @@ public class GroupTrListFragment extends BaseFragment
 		int msgRes = s.isDissolved()
 				? R.string.grouptr_remove_local_dissolved_msg
 				: R.string.grouptr_remove_local_active_msg;
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(getString(
-						R.string.grouptr_remove_local_title, name))
-				.setMessage(msgRes)
-				.setPositiveButton(R.string.grouptr_remove_local_confirm,
-						(d, w) -> removeLocal(s.getGroupId()))
-				.setNegativeButton(android.R.string.cancel, null)
+		new ConfirmSheet(requireContext())
+				.icon(R.drawable.ic_delete, true)
+				.title(getString(R.string.grouptr_remove_local_title, name))
+				.message(getString(msgRes))
+				.danger(R.string.grouptr_remove_local_confirm,
+						() -> removeLocal(s.getGroupId()))
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 

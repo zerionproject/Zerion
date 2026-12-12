@@ -5,7 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
-import android.widget.ListAdapter;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
@@ -34,7 +35,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -342,11 +342,12 @@ public class ChannelListRowsTest {
 		HomeListProbes.run(io);
 		Dialog d = ShadowDialog.getLatestDialog();
 		assertNotNull("no channel menu", d);
-		assertEquals("News", HomeListProbes.dialogTitle(d));
-		ListAdapter items = ((AlertDialog) d).getListView().getAdapter();
+		assertEquals("News", HomeListProbes.sheetTitle(d));
+		ViewGroup items = d.findViewById(R.id.sheetRows);
 		List<String> labels = new ArrayList<>();
-		for (int i = 0; i < items.getCount(); i++) {
-			labels.add(String.valueOf(items.getItem(i)));
+		for (int i = 0; i < items.getChildCount(); i++) {
+			labels.add(String.valueOf(((TextView) items.getChildAt(i)
+					.findViewById(R.id.actionLabel)).getText()));
 		}
 		assertTrue(labels.toString(), labels.contains(
 				list.getString(R.string.channels_action_share_invite)));

@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.PopupMenu;
 import android.widget.Toast;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -26,6 +25,7 @@ import org.zerionproject.core.api.event.EventListener;
 import java.util.concurrent.Executor;
 import com.professor.zerion.android.conversation.ConversationActivity;
 import com.professor.zerion.android.fragment.BaseFragment;
+import com.professor.zerion.android.util.ActionSheet;
 import com.professor.zerion.android.util.ZerionSnackbarBuilder;
 import com.professor.zerion.android.view.ZerionRecyclerView;
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
@@ -151,27 +151,21 @@ public class ContactListFragment extends BaseFragment
 	@Override
 	public void onItemLongClick(View view, ContactListItem item) {
 		ContactId contactId = item.getContact().getId();
-		PopupMenu popup = new PopupMenu(requireContext(), view);
-		if (item.isPinned()) {
-			popup.getMenu().add(R.string.unpin_conversation);
-		} else {
-			popup.getMenu().add(R.string.pin_conversation);
-		}
-		popup.setOnMenuItemClickListener(menuItem -> {
-			if (item.isPinned()) {
-				viewModel.togglePinned(contactId);
-			} else {
-				if (viewModel.getPinnedCount() >= PinnedContactManager.MAX_PINNED) {
-					Toast.makeText(requireContext(),
-							R.string.max_pinned_conversations,
-							Toast.LENGTH_SHORT).show();
-				} else {
-					viewModel.togglePinned(contactId);
-				}
-			}
-			return true;
-		});
-		popup.show();
+		new ActionSheet(requireContext())
+				.action(R.drawable.ic_pin, item.isPinned()
+						? R.string.unpin_conversation
+						: R.string.pin_conversation, () -> {
+					if (!isAdded()) return;
+					if (!item.isPinned() && viewModel.getPinnedCount()
+							>= PinnedContactManager.MAX_PINNED) {
+						Toast.makeText(requireContext(),
+								R.string.max_pinned_conversations,
+								Toast.LENGTH_SHORT).show();
+					} else {
+						viewModel.togglePinned(contactId);
+					}
+				})
+				.show();
 	}
 
 	@Override

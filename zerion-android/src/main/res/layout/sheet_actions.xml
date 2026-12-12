@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:background="@drawable/bg_sheet">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingStart="20dp"
+		android:paddingTop="8dp"
+		android:paddingEnd="20dp"
+		android:paddingBottom="24dp">
+
+		<View
+			android:layout_width="36dp"
+			android:layout_height="4dp"
+			android:layout_gravity="center_horizontal"
+			android:layout_marginBottom="14dp"
+			android:background="@drawable/bg_sheet_handle"
+			android:importantForAccessibility="no" />
+
+		<TextView
+			android:id="@+id/sheetTitle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="4dp"
+			android:layout_marginEnd="4dp"
+			android:accessibilityHeading="true"
+			android:ellipsize="end"
+			android:fontFamily="@font/space_grotesk"
+			android:maxLines="2"
+			android:textAppearance="@style/TextAppearance.Zerion.Headline"
+			android:textColor="?attr/zerionColorOnSurface"
+			android:visibility="gone" />
+
+		<TextView
+			android:id="@+id/sheetSubtitle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="4dp"
+			android:layout_marginTop="4dp"
+			android:layout_marginEnd="4dp"
+			android:textAppearance="@style/TextAppearance.Zerion.Caption"
+			android:textColor="?attr/zerionColorOnSurfaceMuted"
+			android:visibility="gone" />
+
+		<LinearLayout
+			android:id="@+id/sheetRows"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="14dp"
+			android:background="@drawable/bg_settings_group"
+			android:clipToOutline="true"
+			android:divider="@drawable/divider_sheet_row"
+			android:orientation="vertical"
+			android:showDividers="middle" />
+
+	</LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

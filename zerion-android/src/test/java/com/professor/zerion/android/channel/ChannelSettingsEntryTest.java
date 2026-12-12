@@ -1,13 +1,14 @@
 package com.professor.zerion.android.channel;
 
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Looper;
 import android.view.Menu;
 import android.view.View;
-import android.widget.ListAdapter;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.FragmentActivity;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -174,15 +175,16 @@ public class ChannelSettingsEntryTest {
 		assertNotNull("no channel row", row);
 		((View) row.getParent()).performLongClick();
 		shadowOf(Looper.getMainLooper()).idle();
-		AlertDialog menu = (AlertDialog) ShadowDialog.getLatestDialog();
-		ListAdapter items = menu.getListView().getAdapter();
+		Dialog menu = ShadowDialog.getLatestDialog();
+		ViewGroup items = menu.findViewById(R.id.sheetRows);
 		List<String> labels = new ArrayList<>();
-		for (int i = 0; i < items.getCount(); i++) {
-			labels.add(String.valueOf(items.getItem(i)));
+		for (int i = 0; i < items.getChildCount(); i++) {
+			labels.add(String.valueOf(((TextView) items.getChildAt(i)
+					.findViewById(R.id.actionLabel)).getText()));
 		}
 		assertEquals(Arrays.asList("Channel settings", "Share invite link",
 				"Send to a contact…"), labels);
-		menu.getListView().performItemClick(null, 0, 0);
+		items.getChildAt(0).performClick();
 		shadowOf(Looper.getMainLooper()).idle();
 		assertEquals(SETTINGS, shadowOf(host).getNextStartedActivity()
 				.getComponent().getClassName());

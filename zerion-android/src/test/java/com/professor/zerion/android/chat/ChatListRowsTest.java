@@ -1,9 +1,12 @@
 package com.professor.zerion.android.chat;
 
 import android.app.Application;
+import android.app.Dialog;
 import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
@@ -18,7 +21,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
-import org.robolectric.shadows.ShadowPopupMenu;
+import org.robolectric.shadows.ShadowDialog;
 import org.zerionproject.app.api.client.MessageTracker.GroupCount;
 import org.zerionproject.app.api.conversation.ConversationManager;
 import org.zerionproject.app.api.identity.AuthorInfo;
@@ -190,13 +193,18 @@ public class ChatListRowsTest {
 				false));
 		assertTrue(onlyRow(chats).performLongClick());
 		shadowOf(Looper.getMainLooper()).idle();
-		ShadowPopupMenu popup = shadowOf(ShadowPopupMenu.getLatestPopupMenu());
-		assertNotNull(popup);
-		assertEquals(3, ShadowPopupMenu.getLatestPopupMenu().getMenu()
-				.size());
+		Dialog sheet = ShadowDialog.getLatestDialog();
+		assertNotNull(sheet);
+		assertEquals("Alex", String.valueOf(((TextView) sheet.findViewById(
+				R.id.sheetTitle)).getText()));
+		ViewGroup rows = sheet.findViewById(R.id.sheetRows);
+		assertEquals(3, rows.getChildCount());
 		assertEquals(app.getString(R.string.pin_conversation),
-				String.valueOf(ShadowPopupMenu.getLatestPopupMenu().getMenu()
-						.getItem(0).getTitle()));
+				String.valueOf(((TextView) rows.getChildAt(0).findViewById(
+						R.id.actionLabel)).getText()));
+		assertEquals(app.getString(R.string.delete_contact),
+				String.valueOf(((TextView) rows.getChildAt(2).findViewById(
+						R.id.actionLabel)).getText()));
 	}
 
 	@Test
