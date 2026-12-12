@@ -2222,6 +2222,7 @@
 	<string name="wallet_xmr_send_multi">This payment is sent as %1$d transactions.</string>
 	<string name="wallet_xmr_send_confirm">Confirm and send</string>
 	<string name="wallet_xmr_send_authorize_hint">Enter your wallet password to authorize this exact transaction.</string>
+	<string name="wallet_xmr_send_confirm_hint">You typed the wallet password for this send. Confirm sends this exact transaction.</string>
 	<string name="wallet_xmr_send_switch_currency">Switch</string>
 	<string name="wallet_xmr_send_pct_10">10%</string>
 	<string name="wallet_xmr_send_pct_25">25%</string>

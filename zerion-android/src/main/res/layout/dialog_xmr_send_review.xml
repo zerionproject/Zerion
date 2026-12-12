@@ -163,6 +163,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:id="@+id/review_authorize_hint"
             android:text="@string/wallet_xmr_send_authorize_hint"
             android:textColor="@color/zerion_text_secondary"
             android:textSize="13sp" />

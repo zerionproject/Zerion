@@ -72,6 +72,36 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private int sendUnit = 0;
 	private boolean sendFlowActive = false;
 	@Nullable
+	private char[] heldSendPassword;
+	@Nullable
+	private View reviewPasswordField;
+	@Nullable
+	private TextView reviewHint;
+
+	private void holdSendPassword(char[] typed) {
+		dropSendPassword();
+		heldSendPassword = typed.clone();
+	}
+
+	private void dropSendPassword() {
+		if (heldSendPassword != null) {
+			java.util.Arrays.fill(heldSendPassword, '\0');
+			heldSendPassword = null;
+		}
+		if (reviewPasswordField != null) {
+			reviewPasswordField.setVisibility(View.VISIBLE);
+		}
+		if (reviewHint != null) {
+			reviewHint.setText(R.string.wallet_xmr_send_authorize_hint);
+		}
+	}
+
+	@Override
+	public void onStop() {
+		dropSendPassword();
+		super.onStop();
+	}
+	@Nullable
 	private XmrPrice.Rates sendRates;
 	@Nullable
 	private Runnable refreshEquiv;
@@ -570,6 +600,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		final int pri = priority;
 		promptPassword(R.string.wallet_xmr_send_continue, pw -> {
 			sendFlowActive = true;
+			holdSendPassword(pw);
 			showSendProgress(R.string.wallet_xmr_send_preparing);
 			viewModel.prepareSend(walletId, walletName, dest, amt, pri, pw);
 		});
@@ -744,6 +775,12 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		}
 		final TextInputEditText pw = v.findViewById(R.id.review_password);
 		pw.setSaveEnabled(false);
+		reviewPasswordField = v.findViewById(R.id.review_til_password);
+		reviewHint = v.findViewById(R.id.review_authorize_hint);
+		if (heldSendPassword != null) {
+			reviewPasswordField.setVisibility(View.GONE);
+			reviewHint.setText(R.string.wallet_xmr_send_confirm_hint);
+		}
 
 		androidx.appcompat.app.AlertDialog dlg =
 				new SecureAlertDialogBuilder(requireContext())
@@ -753,14 +790,21 @@ public class XmrWalletDetailFragment extends BaseFragment {
 								null)
 						.setNegativeButton(R.string.wallet_xmr_send_edit, null)
 						.setOnCancelListener(d -> {
+							dropSendPassword();
 							viewModel.cancelSend();
 							sendFlowActive = false;
 						})
 						.create();
+		dlg.setOnDismissListener(d -> {
+			reviewPasswordField = null;
+			reviewHint = null;
+		});
 		dlg.setOnShowListener(d -> {
 			dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
 					.setOnClickListener(x -> {
-						char[] cred = extract(pw);
+						char[] cred = heldSendPassword;
+						heldSendPassword = null;
+						if (cred == null) cred = extract(pw);
 						if (cred.length == 0) {
 							toast(getString(R.string.wallet_wrong_password));
 							return;
@@ -770,6 +814,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 					});
 			dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
 					.setOnClickListener(x -> {
+						dropSendPassword();
 						sendFlowActive = false;
 						viewModel.cancelSend();
 						dlg.dismiss();
@@ -807,6 +852,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void showSendSuccess(List<String> txids) {
+		dropSendPassword();
 		String amount = lastReview == null ? null
 				: formatXmr(lastReview.amountAtomic) + " XMR";
 		showSendResult("✓", R.color.zerion_success_fill,
@@ -818,6 +864,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void showSendUncertain() {
+		dropSendPassword();
 		showSendResult("!", R.color.zerion_warning_fill,
 				getString(R.string.wallet_xmr_send_unresolved), null,
 				getString(R.string.wallet_xmr_send_unresolved_body), null,
@@ -827,6 +874,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void showSendFailed(@Nullable XmrError error) {
+		dropSendPassword();
 		showSendResult("×", R.color.zerion_error_fill,
 				getString(R.string.wallet_xmr_send_failed), null,
 				error == null ? getString(R.string.wallet_xmr_send_failed)
@@ -839,6 +887,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void showSendQuarantined() {
+		dropSendPassword();
 		sendFlowActive = false;
 		showSendResult("×", R.color.zerion_error_fill,
 				getString(R.string.wallet_xmr_send_quarantine), null,
@@ -1307,6 +1356,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 	@Override
 	public void onDestroyView() {
+		dropSendPassword();
 		if (sendFlowActive) {
 			sendFlowActive = false;
 			lastReview = null;
