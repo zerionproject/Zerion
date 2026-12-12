@@ -89,19 +89,23 @@
 				android:layout_height="wrap_content"
 				android:layout_marginStart="16dp"
 				android:layout_marginEnd="16dp"
-				android:background="@drawable/bg_contact_card"
+				android:background="@drawable/bg_settings_group"
 				android:orientation="vertical"
-				android:padding="8dp">
+				android:paddingVertical="6dp">
 
 				<TextView
 					android:id="@+id/membersHeader"
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
 					android:accessibilityHeading="true"
-					android:padding="16dp"
-					android:textColor="?attr/zerionColorOnSurface"
+					android:letterSpacing="0.06"
+					android:paddingHorizontal="16dp"
+					android:paddingTop="12dp"
+					android:paddingBottom="6dp"
+					android:textAllCaps="true"
+					android:textColor="?attr/zerionColorOnSurfaceMuted"
 					tools:text="Members (4)"
-					android:textAppearance="@style/TextAppearance.Zerion.Body.Strong" />
+					android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong" />
 
 				<LinearLayout
 					android:id="@+id/membersContainer"
@@ -112,24 +116,40 @@
 
 			</LinearLayout>
 
+			<TextView
+				android:id="@+id/adminsExplained"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="32dp"
+				android:layout_marginTop="8dp"
+				android:layout_marginEnd="32dp"
+				android:text="@string/grouptr_admins_explained"
+				android:textAppearance="@style/TextAppearance.Zerion.Caption"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				android:visibility="gone" />
+
 			<LinearLayout
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginStart="16dp"
 				android:layout_marginEnd="16dp"
 				android:layout_marginTop="16dp"
-				android:background="@drawable/bg_contact_card"
+				android:background="@drawable/bg_settings_group"
 				android:orientation="vertical"
-				android:padding="8dp">
+				android:paddingVertical="6dp">
 
 				<TextView
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
 					android:accessibilityHeading="true"
-					android:padding="16dp"
+					android:letterSpacing="0.06"
+					android:paddingHorizontal="16dp"
+					android:paddingTop="12dp"
+					android:paddingBottom="6dp"
+					android:textAllCaps="true"
 					android:text="@string/grouptr_admin_section_group_settings"
-					android:textColor="?attr/zerionColorOnSurface"
-					android:textAppearance="@style/TextAppearance.Zerion.Body.Strong" />
+					android:textColor="?attr/zerionColorOnSurfaceMuted"
+					android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong" />
 
 				<LinearLayout
 					android:id="@+id/actionAddMember"
@@ -349,18 +369,22 @@
 				android:layout_marginStart="16dp"
 				android:layout_marginEnd="16dp"
 				android:layout_marginTop="16dp"
-				android:background="@drawable/bg_contact_card"
+				android:background="@drawable/bg_settings_group"
 				android:orientation="vertical"
-				android:padding="8dp">
+				android:paddingVertical="6dp">
 
 				<TextView
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
 					android:accessibilityHeading="true"
-					android:padding="16dp"
+					android:letterSpacing="0.06"
+					android:paddingHorizontal="16dp"
+					android:paddingTop="12dp"
+					android:paddingBottom="6dp"
+					android:textAllCaps="true"
 					android:text="@string/grouptr_admin_section_danger"
 					android:textColor="?attr/zerionColorDangerText"
-					android:textAppearance="@style/TextAppearance.Zerion.Body.Strong" />
+					android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong" />
 
 				<LinearLayout
 					android:id="@+id/dangerContainer"
@@ -373,23 +397,13 @@
 
 			<com.google.android.material.button.MaterialButton
 				android:id="@+id/openChatButton"
-				style="@style/Widget.Material3.Button"
+				style="@style/Zerion.Button.Primary.Themed"
 				android:layout_width="match_parent"
-				android:layout_height="48dp"
-				android:layout_marginStart="16dp"
-				android:layout_marginEnd="16dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="24dp"
+				android:layout_marginEnd="24dp"
 				android:layout_marginTop="24dp"
-				android:insetTop="0dp"
-				android:insetBottom="0dp"
-				android:text="@string/grouptr_open_chat"
-				android:textColor="@color/zerion_button_filled_foreground"
-				app:backgroundTint="@color/zerion_button_filled_background"
-				app:cornerRadius="24dp"
-				app:icon="@drawable/ic_chat"
-				app:iconGravity="textStart"
-				app:iconPadding="8dp"
-				app:iconTint="@color/zerion_button_filled_foreground"
-				android:textAppearance="@style/TextAppearance.Zerion.Body.Strong" />
+				android:text="@string/grouptr_open_chat" />
 
 		</LinearLayout>
 

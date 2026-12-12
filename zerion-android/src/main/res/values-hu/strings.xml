@@ -51,7 +51,6 @@
   <string name="nav_drawer_open_description">Navigációs oldalablak megnyitása</string>
   <string name="nav_drawer_close_description">Navigációs oldalablak bezárása</string>
   <string name="contact_list_button">Kapcsolatok</string>
-  <string name="groups_button">Privát csoportok</string>
   
   <string name="lock_button">App zárolása</string>
   <string name="settings_button">Beállítások</string>
@@ -164,8 +163,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Egy bemutatkozás törléséhez ki kell jelölnie a kérelmet és a választ.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Egy meghívás törléséhez ki kell jelölnie a kérelmet és a választ.</string>
   <string name="delete_contact">Kapcsolat törlése</string>
-  <string name="dialog_title_delete_contact">Kapcsolat törlésének megerősítése</string>
-  <string name="dialog_message_delete_contact">Biztosan eltávolítod ezt a kapcsolatot és minden vele történt üzenetváltásod?</string>
   <string name="contact_deleted_toast">Kapcsolat törölve</string>
   
   <string name="you">Ön</string>

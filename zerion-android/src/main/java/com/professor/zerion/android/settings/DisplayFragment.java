@@ -536,7 +536,7 @@ public class DisplayFragment extends Fragment {
 
 	private int[] accentLabels() {
 		return new int[]{
-				R.string.settings_default_value,
+				R.string.pref_accent_indigo,
 				R.string.pref_accent_violet,
 				R.string.pref_accent_emerald,
 				R.string.pref_accent_amber,

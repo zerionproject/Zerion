@@ -54,7 +54,6 @@
   <string name="nav_drawer_open_description">လမ်းညွှန်အံ ဖွင့်မည်</string>
   <string name="nav_drawer_close_description">လမ်းညွှန်အံ ပိတ်မည်</string>
   <string name="contact_list_button">အဆက်အသွယ်များ</string>
-  <string name="groups_button">ကိုယ်ရေးကိုယ်တာ အဖွဲ့များ</string>
   
   <string name="lock_button">အပ္ပလီကေးရှင်းကို သော့ခတ်မယ်</string>
   <string name="settings_button">ဆက်တင်များ</string>
@@ -162,8 +161,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">မိတ်ဆက်ခြင်းအား ပယ်ဖျက်ရန် တောင်းဆိုချက်နှင့် တုံ့ပြန်ချက်အား သင်ရွေးထားရပါသည်။</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">ဖိတ်ကြားခြင်းအား ပယ်ဖျက်ရန် တောင်းဆိုချက်နှင့် တုံ့ပြန်ချက်အား သင်ရွေးထားရပါသည်။</string>
   <string name="delete_contact">အဆက်အသွယ်ကို ဖျက်မည်</string>
-  <string name="dialog_title_delete_contact">အဆက်အသွယ်ကို အပြီးပယ်ဖျက်ခြင်းအား အတည်ပြုမည်</string>
-  <string name="dialog_message_delete_contact">ဤအဆက်အသွယ်အပြင် ၎င်းနှင့်ပြောထားသမျှမက်ဆေ့ချ်အားလုံးကို ဖယ်ရှားချင်တာ သေချာပါသလား။</string>
   <string name="contact_deleted_toast">အဆက်အသွယ်ကို ဖျက်ပြီးပါပြီ</string>
   
   <string name="you">သင်</string>

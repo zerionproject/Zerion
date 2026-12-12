@@ -55,7 +55,6 @@
   <string name="nav_drawer_open_description">Deschideți sertarul de navigare</string>
   <string name="nav_drawer_close_description">Închideți sertarul de navigare</string>
   <string name="contact_list_button">Contacte</string>
-  <string name="groups_button">Grupuri private</string>
   
   <string name="lock_button">Blocați aplicația</string>
   <string name="settings_button">Setări</string>
@@ -173,8 +172,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Pentru a șterge o prezentare, trebuie să selectați cererea și răspunsul.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Pentru a șterge o invitație, trebuie să selectați cererea și răspunsul.</string>
   <string name="delete_contact">Ștergeți contactul</string>
-  <string name="dialog_title_delete_contact">Confirmați ștergerea contactului</string>
-  <string name="dialog_message_delete_contact">Sigur doriți să ștergeți acest contact și toate schimburile de mesaje cu el?</string>
   <string name="contact_deleted_toast">Contact șters</string>
   
   <string name="you">Dvs.</string>

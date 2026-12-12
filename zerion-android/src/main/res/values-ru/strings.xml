@@ -55,7 +55,6 @@
   <string name="nav_drawer_open_description">Открыть навигационное меню</string>
   <string name="nav_drawer_close_description">Закрыть навигационное меню</string>
   <string name="contact_list_button">Контакты</string>
-  <string name="groups_button">Приватные группы</string>
   
   <string name="lock_button">Заблокировать приложение</string>
   <string name="settings_button">Настройки</string>
@@ -178,8 +177,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Чтобы удалить знакомство, необходимо выбрать запрос и ответ.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Чтобы удалить приглашение, необходимо выбрать запрос и ответ.</string>
   <string name="delete_contact">Удалить контакт</string>
-  <string name="dialog_title_delete_contact">Подтвердите удаление контакта</string>
-  <string name="dialog_message_delete_contact">Вы действительно хотите удалить этот контакт и все связанные с ним сообщения?</string>
   <string name="contact_deleted_toast">Контакт удален</string>
   
   <string name="you">Вы</string>

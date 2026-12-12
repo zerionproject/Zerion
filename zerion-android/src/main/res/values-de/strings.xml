@@ -55,7 +55,6 @@
   <string name="nav_drawer_open_description">Navigationsleiste öffnen</string>
   <string name="nav_drawer_close_description">Navigationsleiste schliessen</string>
   <string name="contact_list_button">Kontakte</string>
-  <string name="groups_button">Private Gruppen</string>
   
   <string name="lock_button">App sperren</string>
   <string name="settings_button">Einstellungen</string>
@@ -170,8 +169,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Um eine Kontaktempfehlung zu löschen, musst du die Anfrage und die Antwort auswählen.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Um eine Einladung zu löschen, musst du die Anfrage und die Antwort auswählen.</string>
   <string name="delete_contact">Kontakt löschen</string>
-  <string name="dialog_title_delete_contact">Löschen des Kontakts bestätigen</string>
-  <string name="dialog_message_delete_contact">Bist du sicher, dass du diesen Kontakt und alle dazugehörigen Nachrichten löschen möchtest?</string>
   <string name="contact_deleted_toast">Kontakt gelöscht</string>
   
   <string name="you">Du</string>

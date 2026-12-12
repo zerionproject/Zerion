@@ -106,7 +106,7 @@ public class HomeScreenThemeTest {
 	public void theTitleNamesTheTabThatIsShown() {
 		assertEquals(R.string.chats_button,
 				NavDrawerActivity.titleFor(TAB_CONTACTS));
-		assertEquals(R.string.groups_button,
+		assertEquals(R.string.grouptr_title,
 				NavDrawerActivity.titleFor(TAB_GROUPS));
 		assertEquals(R.string.channels_button,
 				NavDrawerActivity.titleFor(TAB_CHANNELS));

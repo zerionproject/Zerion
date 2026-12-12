@@ -55,7 +55,6 @@
   <string name="nav_drawer_open_description">Atidaryti naršymo stalčių</string>
   <string name="nav_drawer_close_description">Uždaryti naršymo stalčių</string>
   <string name="contact_list_button">Adresatai</string>
-  <string name="groups_button">Privačios grupės</string>
   
   <string name="lock_button">Užrakinti programėlę</string>
   <string name="settings_button">Nustatymai</string>
@@ -178,8 +177,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Norėdami ištrinti supažindinimą, turite pasirinkti užklausą ir atsakymą.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Norėdami ištrinti pakvietimą, turite pasirinkti užklausą ir atsakymą.</string>
   <string name="delete_contact">Ištrinti adresatą</string>
-  <string name="dialog_title_delete_contact">Patvirtinkite adresato ištrynimą</string>
-  <string name="dialog_message_delete_contact">Ar tikrai norite pašalinti šį adresatą ir visas žinutes, kuriomis apsikeitėte su šiuo adresatu ?</string>
   <string name="contact_deleted_toast">Adresatas ištrintas</string>
   
   <string name="you">Jūs</string>

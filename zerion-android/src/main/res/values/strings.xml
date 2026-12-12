@@ -122,6 +122,7 @@
 	<string name="identity_keys_not_renewing_title">Connection keys not renewed</string>
 	<string name="identity_keys_not_renewing_message">Zerion replaces the keys of this connection regularly and holds messages back until that is done. With this contact the replacement keeps failing although the connection itself opens. A poor network can cause this, and the notice then clears by itself once a replacement completes. If it stays, someone may be interfering with the connection: exchange links once more to add each other again. Your conversation history is kept.</string>
 	<string name="identity_keys_not_renewing_banner">Connection keys not renewed. Tap for details</string>
+	<string name="identity_exchange_links_again">Exchange links again</string>
 	<string name="identity_readd_contact">Re-add contact to repair the connection</string>
 	<string name="identity_readd_contact_hint">Exchange links with this contact again. The pairing replaces the connection keys on both devices and keeps your conversation.</string>
 	<string name="contact_readd_started">They will be added again once they use your new link.</string>
@@ -351,7 +352,6 @@
 	<string name="connection_chip_description">Connection: %1$s</string>
 	<string name="connection_chip_paused">Paused</string>
 	<string name="connection_chip_clock">Check the clock</string>
-	<string name="groups_button">Private Groups</string>
 	<string name="channels_button">Channels</string>
 	<string name="channels_list_empty">No channels yet. Create your own or join one via an invite link.</string>
 	<string name="channels_action_create">Create channel</string>
@@ -1098,6 +1098,9 @@
 	<string name="identity_mark_verified_title">Mark this contact as verified?</string>
 	<string name="identity_mark_verified_message">Only do this if your contact\'s app shows the same safety number, compared in person or over a channel you trust. If the numbers differ, someone may be intercepting your conversation.</string>
 	<string name="identity_mark_verified_confirm">The numbers match</string>
+	<string name="identity_numbers_differ">They don\'t match</string>
+	<string name="identity_numbers_differ_title">The numbers don\'t match</string>
+	<string name="identity_numbers_differ_message">Leave this contact unverified. Check that both phones show the same version of the safety number, because a version 1 number never matches a version 2 number. If the same version still differs, someone may be intercepting your conversation. Delete the contact and add each other again in person.</string>
 	<string name="verify_to_send_media_open_info">Open contact info</string>
 	<string name="trust_indicator">Trust Indicator</string>
 	<string name="all">All</string>
@@ -1142,8 +1145,10 @@
 	<string name="dialog_message_not_deleted_not_all_selected_introductions">To delete an introduction, you need to select the request and the response.</string>
 	<string name="dialog_message_not_deleted_not_all_selected_invitations">To delete an invitation, you need to select the request and the response.</string>
 	<string name="delete_contact">Delete contact</string>
-	<string name="dialog_title_delete_contact">Confirm Contact Deletion</string>
-	<string name="dialog_message_delete_contact">Are you sure that you want to remove this contact and all messages exchanged with this contact?</string>
+	<string name="delete_contact_title">Delete %1$s?</string>
+	<string name="delete_contact_message">This removes %1$s and all messages you exchanged from this phone. To talk again, you have to add each other again.</string>
+	<string name="delete_contact_fallback_name">this contact</string>
+	<string name="clear_chat_instead">Clear chat instead</string>
 	<string name="block_contact_error">Failed to block contact</string>
 	<string name="contact_blocked">Contact has been blocked</string>
 	<string name="unknown_contact">Unknown contact</string>
@@ -1443,6 +1448,7 @@
 	<string name="pref_bubble_color_pink">Pink</string>
 	<string name="pref_bubble_color_cyan">Cyan</string>
 	<string name="pref_accent_title">Accent Color</string>
+	<string name="pref_accent_indigo">Indigo</string>
 	<string name="pref_accent_violet">Violet</string>
 	<string name="pref_accent_emerald">Emerald</string>
 	<string name="pref_accent_amber">Amber</string>
@@ -2647,6 +2653,7 @@
 	<string name="grouptr_member_safety_code_group_message">%2$s\n\nIf %1$s sees the same code under My safety code in this group, the posts shown under this name are theirs.</string>
 	<string name="grouptr_sender_incognito_format">\"%1$s\" (incognito)</string>
 	<string name="grouptr_member_may_add">May add members</string>
+	<string name="grouptr_admins_explained">A member who may add members is an admin. Your phone still signs every change to the member list, so a person an admin adds joins once your phone is online. Only you can remove members and set the timer.</string>
 	<string name="grouptr_member_invite_creator_only">Only the group owner can add members.</string>
 	<string name="reaction_removed_here_only">Removed on this device only: your contact\'s app is too old to remove it on theirs.</string>
 	<string name="startup_data_without_account_message">Zerion found data on this device, but no account key that opens it: the key files are missing or damaged. Nothing has been deleted.\n\nYou can close Zerion and keep the data, or erase everything and start again.</string>

@@ -11,6 +11,7 @@ import android.widget.PopupMenu;
 import android.widget.Toast;
 
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
+import com.professor.zerion.android.util.ConfirmSheet;
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.channel.ChannelFeedActivity;
@@ -241,7 +242,7 @@ public class ChatsFragment extends BaseFragment
 				showRenameDialog(contactId, item.getName());
 				return true;
 			} else if (id == MENU_DELETE) {
-				showDeleteDialog(contactId);
+				showDeleteDialog(contactId, item.getName());
 				return true;
 			}
 			return false;
@@ -270,13 +271,14 @@ public class ChatsFragment extends BaseFragment
 				.show();
 	}
 
-	private void showDeleteDialog(int contactId) {
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.dialog_title_delete_contact)
-				.setMessage(R.string.dialog_message_delete_contact)
-				.setPositiveButton(R.string.delete_contact, (d, w) ->
-						viewModel.deleteContact(contactId))
-				.setNegativeButton(R.string.cancel, null)
+	private void showDeleteDialog(int contactId, String name) {
+		new ConfirmSheet(requireContext())
+				.icon(R.drawable.ic_close, true)
+				.title(getString(R.string.delete_contact_title, name))
+				.message(getString(R.string.delete_contact_message, name))
+				.danger(R.string.delete_contact,
+						() -> viewModel.deleteContact(contactId))
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 

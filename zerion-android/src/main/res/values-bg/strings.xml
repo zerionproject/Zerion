@@ -53,7 +53,6 @@
   <string name="nav_drawer_open_description">Отваря навигационната лента</string>
   <string name="nav_drawer_close_description">Затваря навигационната лента</string>
   <string name="contact_list_button">Контакти</string>
-  <string name="groups_button">Частни групи</string>
   
   <string name="lock_button">Заключване</string>
   <string name="settings_button">Настройки</string>
@@ -166,8 +165,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">За да премахнете запознанство трябва да изберете заявката и отговора.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">За да премахнете покана трябва да изберете заявката и отговора.</string>
   <string name="delete_contact">Премахване</string>
-  <string name="dialog_title_delete_contact">Потвърждение на премахване на контакт</string>
-  <string name="dialog_message_delete_contact">Сигурни ли сте, че желаете да бъде премахнат този контакт и всички обменени с него съобщения?</string>
   <string name="contact_deleted_toast">Контактът е премахнат</string>
   
   <string name="you">Вие</string>

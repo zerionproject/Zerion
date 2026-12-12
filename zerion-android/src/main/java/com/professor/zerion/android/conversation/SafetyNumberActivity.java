@@ -19,7 +19,7 @@ import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.activity.ZerionActivity;
 import com.professor.zerion.android.contact.identity.ContactSafetyNumber;
 import com.professor.zerion.android.contact.identity.IdentityDisplay;
-import com.professor.zerion.android.security.SecureAlertDialogBuilder;
+import com.professor.zerion.android.util.ConfirmSheet;
 import com.professor.zerion.android.util.Haptics;
 import com.professor.zerion.android.util.SecureClipboard;
 
@@ -152,12 +152,23 @@ public class SafetyNumberActivity extends ZerionActivity {
 	}
 
 	private void confirmMarkVerified() {
-		new SecureAlertDialogBuilder(this)
-				.setTitle(R.string.identity_mark_verified_title)
-				.setMessage(R.string.identity_mark_verified_message)
-				.setPositiveButton(R.string.identity_mark_verified_confirm,
-						(dialog, which) -> viewModel.markContactVerified())
-				.setNegativeButton(android.R.string.cancel, null)
+		new ConfirmSheet(this)
+				.icon(R.drawable.logo, false)
+				.title(getString(R.string.identity_mark_verified_title))
+				.message(getString(R.string.identity_mark_verified_message))
+				.primary(R.string.identity_mark_verified_confirm,
+						viewModel::markContactVerified)
+				.secondary(R.string.identity_numbers_differ,
+						this::explainDifferentNumbers)
+				.show();
+	}
+
+	private void explainDifferentNumbers() {
+		new ConfirmSheet(this)
+				.icon(R.drawable.ic_warning, true)
+				.title(getString(R.string.identity_numbers_differ_title))
+				.message(getString(R.string.identity_numbers_differ_message))
+				.secondary(R.string.ok, null)
 				.show();
 	}
 

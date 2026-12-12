@@ -35,6 +35,16 @@
 		<item name="elevation">0dp</item>
 	</style>
 
+	<style name="Zerion.Button.Primary.Themed">
+		<item name="rippleColor">?attr/colorControlHighlight</item>
+	</style>
+
+	<style name="Zerion.TextInput.Login.Themed">
+		<item name="android:textColorHint">?attr/zerionColorOnSurfaceMuted</item>
+		<item name="boxStrokeColor">?attr/zerionColorAccent</item>
+		<item name="hintTextColor">?attr/zerionColorAccentText</item>
+	</style>
+
 	<style name="Zerion.Button.Filled" parent="Widget.Material3.Button">
 		<item name="android:textColor">@color/zerion_button_filled_foreground</item>
 		<item name="iconTint">@color/zerion_button_filled_foreground</item>

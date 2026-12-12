@@ -20,7 +20,6 @@
   <string name="forgotten_password">Ankoueet em eus ma ger-tremen</string>
   <string name="dialog_title_lost_password">Kollet em eus ma ger-tremen</string>
   <string name="contact_list_button">Darempredoù</string>
-  <string name="groups_button">Strolladoù prevez</string>
   <string name="lock_button">Prennañ an arload</string>
   <string name="settings_button">Arventennoù</string>
   <string name="sign_out_button">Digevreañ</string>
@@ -62,7 +61,6 @@
   <string name="date_no_private_messages">Kemennadenn ebet.</string>
   <string name="message_hint">Doare kemennadenn</string>
   <string name="delete_contact">Dilemel an darempred</string>
-  <string name="dialog_title_delete_contact">Kadarnat dilemel darempred</string>
   <string name="contact_deleted_toast">Darempred dilemet</string>
   <string name="add_contact_title">Ouzhpennañ un darempred</string>
   <string name="continue_button">Kenderc\'hel</string>
@@ -1034,7 +1032,6 @@
 	<string name="dialog_message_not_deleted_not_all_selected_both">Evit dilemel ur bedadenn pe un digoradur, e rankit diuziñ ar goulenn hag ar respont.</string>
 	<string name="dialog_message_not_deleted_not_all_selected_introductions">Evit dilemel un digoradur, e rankit diuziñ ar goulenn hag ar respont.</string>
 	<string name="dialog_message_not_deleted_not_all_selected_invitations">Evit dilemel ur bedadenn, e rankit diuziñ ar goulenn hag ar respont.</string>
-	<string name="dialog_message_delete_contact">Ha sur oc\'h e fell deoc\'h dilemel an darempred-mañ hag an holl gemennadennoù eskemmet gantañ?</string>
 	<string name="block_contact_error">N\'eus ket bet gallet stankañ an darempred</string>
 	<string name="contact_blocked">Stanket eo bet an darempred</string>
 	<string name="unknown_contact">Darempred dianav</string>

@@ -55,7 +55,6 @@
   <string name="nav_drawer_open_description">Abrir aba de navegação</string>
   <string name="nav_drawer_close_description">Fechar aba de navegação</string>
   <string name="contact_list_button">Contatos</string>
-  <string name="groups_button">Grupos Privados</string>
   
   <string name="lock_button">Bloquear Aplicativo</string>
   <string name="settings_button">Configurações</string>
@@ -175,8 +174,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Para deletar uma apresentação, você precisa selecionar a solicitação e a resposta.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Para deletar um convite, você precisa selecionar a solicitação e a resposta.</string>
   <string name="delete_contact">Apagar contato</string>
-  <string name="dialog_title_delete_contact">Confirmar remoção do contato</string>
-  <string name="dialog_message_delete_contact">Você tem certeza que quer remover este contato e todas mensagens trocadas com ele?</string>
   <string name="contact_deleted_toast">Contato apagado</string>
   
   <string name="you">Você</string>

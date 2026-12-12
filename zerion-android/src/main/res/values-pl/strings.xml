@@ -51,7 +51,6 @@
   <string name="nav_drawer_open_description">Otwórz panel nawigacji</string>
   <string name="nav_drawer_close_description">Zamknij panel nawigacji</string>
   <string name="contact_list_button">Kontakty</string>
-  <string name="groups_button">Grupy Prywatne</string>
   
   <string name="lock_button">Zablokuj Aplikację</string>
   <string name="settings_button">Ustawienia</string>
@@ -174,8 +173,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Aby usunąć przedstawienie należy wybrać prośbę i odpowiedź</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Aby usunąć zaproszenie należy wybrać prośbę i odpowiedź</string>
   <string name="delete_contact">Usuń kontakt</string>
-  <string name="dialog_title_delete_contact">Potwierdź usunięcie kontaktu</string>
-  <string name="dialog_message_delete_contact">Czy na pewno chcesz usunąć ten kontakt i wszystkie wymienione z nim wiadomości?</string>
   <string name="contact_deleted_toast">Kontakt usunięty</string>
   
   <string name="you">Ty</string>

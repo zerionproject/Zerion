@@ -25,7 +25,6 @@
   <string name="nav_drawer_open_description">Abrir el caxón de navegación</string>
   <string name="nav_drawer_close_description">Zarrar el caxón de navegación</string>
   <string name="contact_list_button">Contactos</string>
-  <string name="groups_button">Grupos privaos</string>
   <string name="lock_button">Bloquiar App</string>
   <string name="settings_button">Preferencies</string>
   <string name="sign_out_button">Colar</string>
@@ -62,7 +61,6 @@
   <string name="no_private_messages">Nun hai mensaxes qu\'amosar</string>
   <string name="message_hint">Escribir mensaxe</string>
   <string name="delete_contact">Desaniciar contactu</string>
-  <string name="dialog_title_delete_contact">Confirmar desaniciu del contactu</string>
   <string name="contact_deleted_toast">Contactu desaniciáu</string>
   <string name="add_contact_title">Amestar un contactu</string>
   <string name="continue_button">Siguir</string>
@@ -981,7 +979,6 @@
 	<string name="dialog_message_not_deleted_not_all_selected_both">Pa desaniciar una invitación o una presentación, tienes d\'esbillar la solicitú y la rempuesta.</string>
 	<string name="dialog_message_not_deleted_not_all_selected_introductions">Pa desaniciar una presentación, tienes d\'esbillar la solicitú y la rempuesta.</string>
 	<string name="dialog_message_not_deleted_not_all_selected_invitations">Pa desaniciar una invitación, tienes d\'esbillar la solicitú y la rempuesta.</string>
-	<string name="dialog_message_delete_contact">¿De xuru que quies desaniciar esti contautu y tolos mensaxes intercambiaos con él?</string>
 	<string name="block_contact_error">Nun se pudo bloquiar el contautu</string>
 	<string name="contact_blocked">Bloquióse\'l contautu</string>
 	<string name="unknown_contact">Contautu desconocíu</string>

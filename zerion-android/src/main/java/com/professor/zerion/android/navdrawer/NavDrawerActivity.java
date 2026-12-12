@@ -520,7 +520,7 @@ public class NavDrawerActivity extends ZerionActivity implements
 
 	@androidx.annotation.StringRes
 	static int titleFor(int tab) {
-		if (tab == TAB_GROUPS) return R.string.groups_button;
+		if (tab == TAB_GROUPS) return R.string.grouptr_title;
 		if (tab == TAB_CHANNELS) return R.string.channels_button;
 		if (tab == TAB_VAULT) return R.string.vault_button;
 		return R.string.chats_button;

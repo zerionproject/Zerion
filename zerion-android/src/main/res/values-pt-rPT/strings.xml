@@ -55,7 +55,6 @@
   <string name="nav_drawer_open_description">Abrir gaveta de navegação</string>
   <string name="nav_drawer_close_description">Fechar gaveta de navegação</string>
   <string name="contact_list_button">Contactos</string>
-  <string name="groups_button">Grupos privados</string>
   
   <string name="lock_button">Bloquear aplicação</string>
   <string name="settings_button">Configurações</string>
@@ -175,8 +174,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Para eliminar uma introdução, tens de selecionar o pedido e a resposta.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Para eliminar um convite, tens de selecionar o pedido e a resposta.</string>
   <string name="delete_contact">Eliminar contacto</string>
-  <string name="dialog_title_delete_contact">Confirmar eliminação do contacto</string>
-  <string name="dialog_message_delete_contact">Tens a certeza que pretendes remover este contacto e todas as mensagens trocadas com este contacto?</string>
   <string name="contact_deleted_toast">Contacto eliminado</string>
   
   <string name="you">Tu</string>

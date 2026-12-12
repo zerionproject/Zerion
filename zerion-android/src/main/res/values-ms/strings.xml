@@ -658,7 +658,6 @@
 	<string name="chat_type_group">Kumpulan</string>
 	<string name="chat_type_channel">Saluran</string>
 	<string name="no_chats">Belum ada perbualan</string>
-	<string name="groups_button">Kumpulan Peribadi</string>
 	<string name="channels_button">Saluran</string>
 	<string name="channels_list_empty">Belum ada saluran. Cipta saluran anda sendiri atau sertai saluran melalui pautan jemputan.</string>
 	<string name="channels_action_create">Cipta saluran</string>
@@ -1175,8 +1174,6 @@
 	<string name="dialog_message_not_deleted_not_all_selected_both">Untuk memadam jemputan atau perkenalan, anda perlu memilih permintaan dan juga balasannya.</string>
 	<string name="dialog_message_not_deleted_not_all_selected_introductions">Untuk memadam perkenalan, anda perlu memilih permintaan dan juga balasannya.</string>
 	<string name="dialog_message_not_deleted_not_all_selected_invitations">Untuk memadam jemputan, anda perlu memilih permintaan dan juga balasannya.</string>
-	<string name="dialog_title_delete_contact">Sahkan Pemadaman Kenalan</string>
-	<string name="dialog_message_delete_contact">Adakah anda pasti mahu membuang kenalan ini dan semua mesej yang ditukar dengan kenalan ini?</string>
 	<string name="block_contact_error">Gagal menyekat kenalan</string>
 	<string name="contact_blocked">Kenalan telah disekat</string>
 	<string name="unknown_contact">Kenalan Tidak Diketahui</string>

@@ -40,7 +40,6 @@
   <string name="nav_drawer_open_description">Abra a gaveta de navegación</string>
   <string name="nav_drawer_close_description">Peche a gaveta de navegación</string>
   <string name="contact_list_button">Contactos</string>
-  <string name="groups_button">Grupos Privados</string>
   
   <string name="lock_button">Bloquear App</string>
   <string name="settings_button">Axustes</string>
@@ -152,8 +151,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Para borrar unha presentación, debes seleccionar a solicitude e a resposta.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Para borrar un convite, debes seleccionar a solicitude e a resposta.</string>
   <string name="delete_contact">Eliminar contacto</string>
-  <string name="dialog_title_delete_contact">Confirma a eliminación do contacto</string>
-  <string name="dialog_message_delete_contact">Segura de querer eliminar este contacto e todas as mensaxes que intercambiaron?</string>
   <string name="contact_deleted_toast">Contacto eliminado</string>
   
   <string name="you">Ti</string>

@@ -54,7 +54,6 @@
   <string name="nav_drawer_open_description">打開導航</string>
   <string name="nav_drawer_close_description">關閉導航</string>
   <string name="contact_list_button">聯絡人</string>
-  <string name="groups_button">私人群組</string>
   
   <string name="lock_button">鎖定程式</string>
   <string name="settings_button">設置</string>
@@ -162,8 +161,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">要刪除介紹訊息，須先選取請求與回應 </string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">要刪除邀請，須先選取請求與回應 </string>
   <string name="delete_contact">刪除聯絡人</string>
-  <string name="dialog_title_delete_contact">確認刪除聯絡人</string>
-  <string name="dialog_message_delete_contact">確認要刪除該聯絡人和與其交流訊息嗎？</string>
   <string name="contact_deleted_toast">已刪除聯絡人</string>
   
   <string name="you">您</string>

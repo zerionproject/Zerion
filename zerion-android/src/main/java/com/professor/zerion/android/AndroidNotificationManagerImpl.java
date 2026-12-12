@@ -238,7 +238,7 @@ class AndroidNotificationManagerImpl implements AndroidNotificationManager,
 				createNotificationChannel(CONTACT_CHANNEL_ID,
 						R.string.contact_list_button);
 				createNotificationChannel(GROUP_CHANNEL_ID,
-						R.string.groups_button);
+						R.string.grouptr_title);
 				createNotificationChannel(CHANNEL_CHANNEL_ID,
 						R.string.notify_channel_posts_setting_title);
 				createRotationNotificationChannel();

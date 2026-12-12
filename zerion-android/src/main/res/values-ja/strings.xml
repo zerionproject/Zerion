@@ -49,7 +49,6 @@
   <string name="nav_drawer_open_description">ナビゲーションドロワーを開く</string>
   <string name="nav_drawer_close_description">ナビゲーションドロワーを閉じる</string>
   <string name="contact_list_button">連絡先</string>
-  <string name="groups_button">非公開グループ</string>
   
   <string name="lock_button">アプリをロック</string>
   <string name="settings_button">設定</string>
@@ -157,8 +156,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">紹介を削除するには、要求と応答を選択する必要があります。</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">招待を削除するには、要求と応答を選択する必要があります。</string>
   <string name="delete_contact">連絡先を削除</string>
-  <string name="dialog_title_delete_contact">連絡先の削除時に確認</string>
-  <string name="dialog_message_delete_contact">この連絡先と、この連絡先と交わした全てのメッセージを削除してもよろしいですか？</string>
   <string name="contact_deleted_toast">連絡先を削除しました</string>
   
   <string name="you">あなた</string>

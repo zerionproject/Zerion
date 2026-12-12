@@ -193,7 +193,7 @@ public class BottomTabsAtMaxFontTest extends MaxFontTest {
 		Largest a = activity();
 		View root = home(a, 64, 14f);
 		TextView groups = root.findViewById(R.id.tabGroupChats);
-		groups.setText(R.string.groups_button);
+		groups.setText("Private Groups");
 		layoutIn(root, root.getWidth(), root.getHeight());
 		float full = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f,
 				a.getResources().getDisplayMetrics());

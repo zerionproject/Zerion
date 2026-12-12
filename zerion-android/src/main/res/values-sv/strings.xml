@@ -51,7 +51,6 @@
   <string name="nav_drawer_open_description">Öppna navigeringsfacket</string>
   <string name="nav_drawer_close_description">Stäng navigeringsfacket</string>
   <string name="contact_list_button">Kontakter</string>
-  <string name="groups_button">Privatgrupper</string>
   
   <string name="lock_button">Lås appen</string>
   <string name="settings_button">Inställningar</string>
@@ -164,8 +163,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">För att ta bort en introduktion måste du välja förfrågan och svaret.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">För att ta bort en inbjudan måste du välja förfrågan och svaret.</string>
   <string name="delete_contact">Radera kontakt</string>
-  <string name="dialog_title_delete_contact">Bekräfta radering av kontakt</string>
-  <string name="dialog_message_delete_contact">Är du säker att du vill radera denna kontakt och alla meddelanden?</string>
   <string name="contact_deleted_toast">Kontakt raderad</string>
   
   <string name="you">Du</string>

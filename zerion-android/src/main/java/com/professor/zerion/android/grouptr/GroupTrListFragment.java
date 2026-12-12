@@ -97,7 +97,7 @@ public class GroupTrListFragment extends BaseFragment
 	public View onCreateView(LayoutInflater inflater,
 			@Nullable ViewGroup container,
 			@Nullable Bundle savedInstanceState) {
-		requireActivity().setTitle(R.string.groups_button);
+		requireActivity().setTitle(R.string.grouptr_title);
 		home = HomeList.inflate(inflater, container, this, ioExecutor,
 				R.drawable.ic_group, R.string.groups_list_empty,
 				R.string.groups_list_empty_action);

@@ -56,7 +56,6 @@ dhe s’mund të hapet me këtë version.\n\nJu lutemi, përmirësojeni me versi
   <string name="nav_drawer_open_description">Hap sirtarin e lëvizjeve</string>
   <string name="nav_drawer_close_description">Mbylle sirtarin e lëvizjeve</string>
   <string name="contact_list_button">Kontakte</string>
-  <string name="groups_button">Grupe Private</string>
   
   <string name="lock_button">Kyçe Aplikacionin</string>
   <string name="settings_button">Rregullime</string>
@@ -169,8 +168,6 @@ dhe s’mund të hapet me këtë version.\n\nJu lutemi, përmirësojeni me versi
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Për të fshirë një prezantim, lypset të përzgjidhni kërkesën dhe përgjigjen.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Për të fshirë një ftesë, lypset të përzgjidhni kërkesën dhe përgjigjen.</string>
   <string name="delete_contact">Fshije kontaktin</string>
-  <string name="dialog_title_delete_contact">Ripohoni Fshirje Kontakti</string>
-  <string name="dialog_message_delete_contact">Jeni i sigurt se doni të hiqet ky kontakt dhe krejt mesazhet e shkëmbyer me këtë kontakt?</string>
   <string name="contact_deleted_toast">Kontakti u fshi</string>
   
   <string name="you">Ju</string>

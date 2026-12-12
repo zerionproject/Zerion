@@ -209,6 +209,9 @@ public class GroupTrAdminActivity extends ZerionActivity {
 				}
 				String incognito = s == null ? null
 						: groupTrManager.getIncognitoName(groupId);
+				boolean ownGrant = s != null
+						&& !Arrays.equals(localPub, s.getCreatorPubKey())
+						&& groupTrManager.hasInviterGrant(groupId, localPub);
 				runOnUiThread(() -> {
 					if (s == null) {
 						finish();
@@ -220,6 +223,7 @@ public class GroupTrAdminActivity extends ZerionActivity {
 					this.sentInvites = invites;
 					this.permissions = perms;
 					this.granted = grants;
+					this.localIsAdmin = ownGrant;
 					this.grantable = canGrant;
 					this.incognitoName = incognito;
 					this.memberInvites = availability == null
@@ -234,6 +238,7 @@ public class GroupTrAdminActivity extends ZerionActivity {
 	}
 
 	private List<GroupTrMember> outOfReach = new ArrayList<>();
+	private boolean localIsAdmin = false;
 	private boolean reachedThroughOwner = false;
 	private List<GroupTrSentInvite> sentInvites = new ArrayList<>();
 
@@ -319,6 +324,10 @@ public class GroupTrAdminActivity extends ZerionActivity {
 					&& !dissolved;
 			boolean holdsGrant = granted.contains(hex);
 			boolean mayGrant = grantable.contains(hex);
+			if (isAdmin(self, memberIsCreator, holdsGrant, localIsAdmin)) {
+				String admin = getString(R.string.grouptr_admin_tag);
+				role = role == null ? admin : role + " \u00b7 " + admin;
+			}
 			if (grantShown && !mayGrant && !holdsGrant && !outOfReach(m)) {
 				String older = getString(
 						R.string.grouptr_member_invite_contact_outdated);
@@ -357,6 +366,14 @@ public class GroupTrAdminActivity extends ZerionActivity {
 			}
 		}
 		bindSentInvites(s, isCreator, dissolved, inf);
+		findViewById(R.id.adminsExplained).setVisibility(
+				isCreator && !dissolved ? View.VISIBLE : View.GONE);
+	}
+
+	static boolean isAdmin(boolean self, boolean memberIsCreator,
+			boolean holdsGrant, boolean localIsAdmin) {
+		if (memberIsCreator) return false;
+		return self ? localIsAdmin : holdsGrant;
 	}
 
 	private void bindSentInvites(GroupTrState s, boolean isCreator,

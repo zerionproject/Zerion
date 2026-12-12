@@ -9,7 +9,8 @@
 		<item name="android:layout_marginBottom">8dp</item>
 		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
 		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta.Strong</item>
-		<item name="android:letterSpacing">0.08</item>
+		<item name="android:letterSpacing">0.06</item>
+		<item name="android:textAllCaps">true</item>
 	</style>
 
 	<style name="GroupTrAdminActionRow">
@@ -18,7 +19,7 @@
 		<item name="android:minHeight">52dp</item>
 		<item name="android:gravity">center_vertical</item>
 		<item name="android:orientation">horizontal</item>
-		<item name="android:paddingHorizontal">20dp</item>
+		<item name="android:paddingHorizontal">16dp</item>
 		<item name="android:paddingVertical">8dp</item>
 		<item name="android:background">?attr/selectableItemBackground</item>
 		<item name="android:clickable">true</item>

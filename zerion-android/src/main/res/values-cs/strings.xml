@@ -55,7 +55,6 @@
   <string name="nav_drawer_open_description">Otevřít navigační lištu</string>
   <string name="nav_drawer_close_description">Zavřít navigační lištu</string>
   <string name="contact_list_button">Kontakty</string>
-  <string name="groups_button">Soukromá skupina</string>
   
   <string name="lock_button">Zamknout aplikaci</string>
   <string name="settings_button">Nastavení</string>
@@ -178,8 +177,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Pro smazání představení musíte vybrat žádost a odpověď.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Pro smazání pozvánky musíte vybrat žádost a odpověď.</string>
   <string name="delete_contact">Odstranit kontakt</string>
-  <string name="dialog_title_delete_contact">Potvrdit odstranění kontaktu</string>
-  <string name="dialog_message_delete_contact">Jste si jisti, že chcete odstranit kontakt a všechny související zprávy s tímto kontaktem?</string>
   <string name="contact_deleted_toast">Kontakt odstraněn</string>
   
   <string name="you">Vy</string>

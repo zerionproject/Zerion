@@ -44,7 +44,6 @@
   <string name="nav_drawer_open_description">탐색 창 열기</string>
   <string name="nav_drawer_close_description">탐색 창 닫기</string>
   <string name="contact_list_button">연락처</string>
-  <string name="groups_button">프라이빗 모임</string>
   
   <string name="lock_button">앱 잠그기</string>
   <string name="settings_button">설정</string>
@@ -126,8 +125,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">소개를 지우기 위해서는 요청을 선택하고 답을 주셔야 합니다.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">초대를 지우기 위해서는 요청을 선택하고 답을 주셔야 합니다.</string>
   <string name="delete_contact">연락처 삭제하기</string>
-  <string name="dialog_title_delete_contact">연락처 삭제 확인</string>
-  <string name="dialog_message_delete_contact">정말로 이 연락처, 그리고 이 연락처와의 메시지를 모두 제거하시겠어요?</string>
   <string name="contact_deleted_toast">연락처가 삭제됐습니다</string>
   
   <string name="you">당신</string>

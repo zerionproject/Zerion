@@ -52,7 +52,6 @@
   <string name="nav_drawer_open_description">Åpne navigasjonsskuffen</string>
   <string name="nav_drawer_close_description">Lukk navigasjonsskuffen</string>
   <string name="contact_list_button">Kontakter</string>
-  <string name="groups_button">Private grupper</string>
   
   <string name="lock_button">Lås appen</string>
   <string name="settings_button">Innstillinger</string>
@@ -164,8 +163,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">For å slette en introduksjon, så trenger du å velge forespørselen og responsen.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">For å slette en invitasjon, så må du velge forespørselen og svaret.</string>
   <string name="delete_contact">Slett kontakt</string>
-  <string name="dialog_title_delete_contact">Bekreft sletting av kontakt</string>
-  <string name="dialog_message_delete_contact">Er du sikker på at du vil fjerne denne kontakten og alle meldinger utvekslet med denne kontakten?</string>
   <string name="contact_deleted_toast">Kontakt slettet</string>
   
   <string name="you">Deg</string>

@@ -11,215 +11,177 @@
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:background="@drawable/bg_toolbar_gradient"
-		android:elevation="0dp"
 		app:elevation="0dp">
 
 		<com.google.android.material.appbar.MaterialToolbar
 			android:id="@+id/toolbar"
-			style="@style/ZerionToolbar"
+			style="@style/Zerion.Toolbar"
 			android:layout_width="match_parent"
 			android:layout_height="?attr/actionBarSize"
-			android:background="@android:color/transparent"
-			android:elevation="0dp"
-			app:title="@string/grouptr_create_title"
-			app:titleTextColor="?attr/zerionColorOnSurface"
-			app:navigationIcon="@drawable/ic_arrow_back"
 			app:navigationContentDescription="@string/abc_action_bar_up_description"
-			app:navigationIconTint="?attr/zerionColorAccentIcon" />
+			app:navigationIcon="@drawable/ic_arrow_back" />
 
 	</com.google.android.material.appbar.AppBarLayout>
 
 	<androidx.core.widget.NestedScrollView
 		android:layout_width="match_parent"
 		android:layout_height="0dp"
-		android:layout_weight="1"
-		android:clipToPadding="false"
-		android:paddingBottom="96dp">
+		android:layout_weight="1">
 
 		<LinearLayout
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:orientation="vertical"
-			android:paddingTop="24dp">
+			android:paddingHorizontal="16dp"
+			android:paddingBottom="24dp">
 
-			<com.google.android.material.card.MaterialCardView
-				android:id="@+id/avatarCard"
-				android:layout_width="96dp"
-				android:layout_height="96dp"
-				android:layout_gravity="center_horizontal"
-				android:layout_marginBottom="20dp"
-				app:cardBackgroundColor="?attr/zerionColorSurfaceVariant"
-				app:cardCornerRadius="48dp"
-				app:cardElevation="0dp"
-				app:strokeColor="?attr/zerionColorAccent"
-				app:strokeWidth="1dp">
-
-				<ImageView
-					android:layout_width="36dp"
-					android:layout_height="36dp"
-					android:layout_gravity="center"
-					android:src="@drawable/ic_camera_24dp"
-					app:tint="?attr/zerionColorOnSurfaceMuted"
-					android:contentDescription="@string/grouptr_set_avatar" />
-
-			</com.google.android.material.card.MaterialCardView>
-
-			<com.google.android.material.textfield.TextInputLayout
-				android:id="@+id/groupNameLayout"
-				style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+			<TextView
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginHorizontal="20dp"
-				android:hint="@string/grouptr_create_name_hint"
-				app:boxStrokeColor="?attr/zerionColorAccent"
-				app:hintTextColor="?attr/zerionColorAccentText">
+				android:layout_marginHorizontal="8dp"
+				android:accessibilityHeading="true"
+				android:fontFamily="@font/space_grotesk"
+				android:text="@string/grouptr_create_title"
+				android:textAppearance="@style/TextAppearance.Zerion.Headline"
+				android:textColor="?attr/zerionColorOnSurface" />
 
-				<com.google.android.material.textfield.TextInputEditText
-					android:id="@+id/groupNameInput"
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="20dp"
+				android:background="@drawable/bg_form_card"
+				android:orientation="vertical"
+				android:paddingStart="14dp"
+				android:paddingTop="14dp"
+				android:paddingEnd="14dp"
+				android:paddingBottom="14dp">
+
+				<com.google.android.material.textfield.TextInputLayout
+					android:id="@+id/groupNameLayout"
+					style="@style/Zerion.TextInput.Login.Themed"
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
-					android:inputType="textCapSentences"
-					android:maxLength="64"
-					android:maxLines="1"
-					android:singleLine="true"
-					android:textColor="?attr/zerionColorOnSurface"
-					android:textAppearance="@style/TextAppearance.Zerion.Body" />
+					android:hint="@string/grouptr_create_name_hint">
 
-			</com.google.android.material.textfield.TextInputLayout>
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/groupNameInput"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:inputType="textCapSentences"
+						android:maxLength="64"
+						android:maxLines="1"
+						android:singleLine="true"
+						android:textAppearance="@style/TextAppearance.Zerion.Body"
+						android:textColor="?attr/zerionColorOnSurface" />
 
-			<com.google.android.material.textfield.TextInputLayout
-				android:id="@+id/nicknameLayout"
-				style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginHorizontal="20dp"
-				android:layout_marginTop="12dp"
-				android:hint="@string/grouptr_create_nickname_hint"
-				app:boxStrokeColor="?attr/zerionColorAccent"
-				app:hintTextColor="?attr/zerionColorAccentText">
+				</com.google.android.material.textfield.TextInputLayout>
 
-				<com.google.android.material.textfield.TextInputEditText
-					android:id="@+id/nicknameInput"
+				<com.google.android.material.textfield.TextInputLayout
+					android:id="@+id/nicknameLayout"
+					style="@style/Zerion.TextInput.Login.Themed"
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
-					android:inputType="textPersonName"
-					android:maxLines="1"
-					android:singleLine="true"
-					android:textColor="?attr/zerionColorOnSurface"
-					android:textAppearance="@style/TextAppearance.Zerion.Body" />
+					android:layout_marginTop="10dp"
+					android:hint="@string/grouptr_create_nickname_hint">
 
-			</com.google.android.material.textfield.TextInputLayout>
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/nicknameInput"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:inputType="textPersonName"
+						android:maxLines="1"
+						android:singleLine="true"
+						android:textAppearance="@style/TextAppearance.Zerion.Body"
+						android:textColor="?attr/zerionColorOnSurface" />
 
-			<include
-				layout="@layout/view_grouptr_incognito"
+				</com.google.android.material.textfield.TextInputLayout>
+
+				<include
+					layout="@layout/view_grouptr_incognito"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="8dp" />
+
+			</LinearLayout>
+
+			<LinearLayout
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginHorizontal="20dp"
-				android:layout_marginTop="12dp" />
+				android:layout_marginTop="16dp"
+				android:background="@drawable/bg_settings_group"
+				android:orientation="vertical"
+				android:paddingVertical="6dp">
+
+				<LinearLayout
+					android:id="@+id/disappearingRow"
+					style="@style/GroupTrAdminActionRow">
+
+					<ImageView
+						style="@style/GroupTrAdminActionIcon"
+						android:importantForAccessibility="no"
+						android:src="@drawable/ic_timer"
+						app:tint="?attr/zerionColorOnSurface" />
+
+					<TextView
+						style="@style/GroupTrAdminActionText"
+						android:text="@string/grouptr_create_disappearing" />
+
+					<TextView
+						android:id="@+id/disappearingValue"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginStart="12dp"
+						android:text="@string/grouptr_ttl_off"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+					<ImageView
+						android:layout_width="20dp"
+						android:layout_height="20dp"
+						android:layout_marginStart="8dp"
+						android:importantForAccessibility="no"
+						android:src="@drawable/ic_chevron_right"
+						app:tint="?attr/zerionColorOnSurfaceMuted" />
+
+				</LinearLayout>
+
+				<LinearLayout
+					android:id="@+id/screenshotRow"
+					style="@style/GroupTrAdminActionRow"
+					android:background="@null"
+					android:clickable="false"
+					android:focusable="false">
+
+					<ImageView
+						style="@style/GroupTrAdminActionIcon"
+						android:importantForAccessibility="no"
+						android:src="@drawable/ic_shield_lock"
+						app:tint="?attr/zerionColorOnSurface" />
+
+					<TextView
+						style="@style/GroupTrAdminActionText"
+						android:text="@string/grouptr_create_screenshot_block" />
+
+					<com.google.android.material.materialswitch.MaterialSwitch
+						android:id="@+id/screenshotSwitch"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginStart="12dp"
+						android:contentDescription="@string/grouptr_create_screenshot_block"
+						android:minHeight="48dp" />
+
+				</LinearLayout>
+
+			</LinearLayout>
 
 			<TextView
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginHorizontal="20dp"
 				android:layout_marginTop="8dp"
-				android:layout_marginBottom="24dp"
 				android:text="@string/grouptr_create_invite_after_hint"
-				android:textColor="?attr/zerionColorOnSurfaceMuted"
-				android:textAppearance="@style/TextAppearance.Zerion.Caption" />
-
-			<View
-				android:layout_width="match_parent"
-				android:layout_height="1dp"
-				android:layout_marginHorizontal="20dp"
-				android:background="?attr/zerionColorDivider" />
-
-			<LinearLayout
-				android:id="@+id/disappearingRow"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:background="?attr/selectableItemBackground"
-				android:clickable="true"
-				android:focusable="true"
-				android:gravity="center_vertical"
-				android:orientation="horizontal"
-				android:paddingHorizontal="20dp"
-				android:paddingVertical="16dp">
-
-				<ImageView
-					android:layout_width="24dp"
-					android:layout_height="24dp"
-					android:src="@drawable/ic_bomb"
-					app:tint="?attr/zerionColorOnSurfaceMuted"
-					android:contentDescription="@null" />
-
-				<TextView
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_marginStart="16dp"
-					android:layout_weight="1"
-					android:text="@string/grouptr_create_disappearing"
-					android:textColor="?attr/zerionColorOnSurface"
-					android:textAppearance="@style/TextAppearance.Zerion.Body" />
-
-				<TextView
-					android:id="@+id/disappearingValue"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:text="@string/grouptr_ttl_off"
-					android:textColor="?attr/zerionColorAccentText"
-					android:textAppearance="@style/TextAppearance.Zerion.BodySmall" />
-
-				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:layout_marginStart="6dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="?attr/zerionColorOnSurfaceMuted"
-					android:contentDescription="@null" />
-
-			</LinearLayout>
-
-			<View
-				android:layout_width="match_parent"
-				android:layout_height="1dp"
-				android:layout_marginHorizontal="20dp"
-				android:background="?attr/zerionColorDivider" />
-
-			<LinearLayout
-				android:id="@+id/screenshotRow"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:background="?attr/selectableItemBackground"
-				android:clickable="true"
-				android:focusable="true"
-				android:gravity="center_vertical"
-				android:orientation="horizontal"
-				android:paddingHorizontal="20dp"
-				android:paddingVertical="12dp">
-
-				<ImageView
-					android:layout_width="24dp"
-					android:layout_height="24dp"
-					android:src="@drawable/ic_lock"
-					app:tint="?attr/zerionColorOnSurfaceMuted"
-					android:contentDescription="@null" />
-
-				<TextView
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_marginStart="16dp"
-					android:layout_weight="1"
-					android:text="@string/grouptr_create_screenshot_block"
-					android:textColor="?attr/zerionColorOnSurface"
-					android:textAppearance="@style/TextAppearance.Zerion.Body" />
-
-				<com.google.android.material.materialswitch.MaterialSwitch
-					android:id="@+id/screenshotSwitch"
-					android:contentDescription="@string/grouptr_create_screenshot_block"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content" />
-
-			</LinearLayout>
+				android:textAppearance="@style/TextAppearance.Zerion.Caption"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
 		</LinearLayout>
 
@@ -227,18 +189,13 @@
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/createButton"
-		android:layout_width="wrap_content"
-		android:layout_height="48dp"
-		android:layout_gravity="end"
-		android:layout_marginEnd="20dp"
+		style="@style/Zerion.Button.Primary.Themed"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="24dp"
+		android:layout_marginTop="8dp"
 		android:layout_marginBottom="20dp"
 		android:enabled="false"
-		android:minWidth="120dp"
-		android:paddingHorizontal="24dp"
-		android:text="@string/grouptr_create_action"
-		android:textColor="@color/zerion_button_filled_foreground"
-		app:backgroundTint="@color/zerion_button_filled_background"
-		app:cornerRadius="24dp"
-		android:textAppearance="@style/TextAppearance.Zerion.Body.Strong" />
+		android:text="@string/grouptr_create_action" />
 
 </LinearLayout>

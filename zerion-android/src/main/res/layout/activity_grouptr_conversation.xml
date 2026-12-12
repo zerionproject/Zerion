@@ -13,6 +13,7 @@
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:background="@drawable/bg_toolbar_transparent"
+		android:paddingBottom="4dp"
 		android:elevation="0dp"
 		app:elevation="0dp">
 
@@ -22,9 +23,12 @@
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:minHeight="?attr/actionBarSize"
-			android:background="@android:color/transparent"
-			android:paddingStart="4dp"
-			android:paddingEnd="4dp"
+			android:layout_marginStart="12dp"
+			android:layout_marginEnd="12dp"
+			android:background="@drawable/bg_chat_header"
+			android:paddingStart="6dp"
+			android:paddingEnd="6dp"
+			android:theme="@style/ThemeOverlay.Zerion.ChatHeader"
 			app:navigationIcon="@drawable/ic_arrow_back"
 			app:navigationContentDescription="@string/abc_action_bar_up_description"
 			app:navigationIconTint="?attr/zerionColorOnSurface">

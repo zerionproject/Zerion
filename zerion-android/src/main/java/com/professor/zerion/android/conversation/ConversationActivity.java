@@ -55,6 +55,8 @@ import com.professor.zerion.android.util.ActivityLaunchers.GetMultipleImagesAdva
 import com.professor.zerion.android.util.ActivityLaunchers.GetMultipleMediaAdvanced;
 import com.professor.zerion.android.util.ActivityLaunchers.OpenMultipleImageDocumentsAdvanced;
 import com.professor.zerion.android.conversation.voice.VoiceRecordingController;
+import com.professor.zerion.android.contact.add.remote.AddContactActivity;
+import com.professor.zerion.android.util.ConfirmSheet;
 import com.professor.zerion.android.util.UiUtils;
 import com.professor.zerion.android.util.ZerionSnackbarBuilder;
 import com.professor.zerion.android.view.ZerionRecyclerView;
@@ -661,11 +663,11 @@ public class ConversationActivity extends ZerionActivity
 		}
 		TextView keysBanner = findViewById(R.id.keysOutOfSyncBanner);
 		if (keysBanner != null) {
-			keysBanner.setOnClickListener(v -> openContactInfo());
+			keysBanner.setOnClickListener(v -> showKeysSheet(true));
 		}
 		TextView renewalBanner = findViewById(R.id.keysNotRenewingBanner);
 		if (renewalBanner != null) {
-			renewalBanner.setOnClickListener(v -> openContactInfo());
+			renewalBanner.setOnClickListener(v -> showKeysSheet(false));
 		}
 	}
 
@@ -2373,23 +2375,55 @@ public class ConversationActivity extends ZerionActivity
 	}
 
 	private void askToClearChat() {
-		new SecureAlertDialogBuilder(this)
-				.setTitle(R.string.clear_chat_dialog_title)
-				.setMessage(R.string.clear_chat_dialog_message)
-				.setPositiveButton(R.string.clear_chat,
-						(dialog, which) -> viewModel.clearChat())
-				.setNegativeButton(android.R.string.cancel, null)
+		new ConfirmSheet(this)
+				.icon(R.drawable.ic_delete, true)
+				.title(getString(R.string.clear_chat_dialog_title))
+				.message(getString(R.string.clear_chat_dialog_message))
+				.danger(R.string.clear_chat, viewModel::clearChat)
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 
 	private void askToRemoveContact() {
-		new SecureAlertDialogBuilder(this)
-				.setTitle(R.string.dialog_title_delete_contact)
-				.setMessage(R.string.dialog_message_delete_contact)
-				.setPositiveButton(R.string.delete_contact,
-						(dialog, which) -> viewModel.removeContact())
-				.setNegativeButton(android.R.string.cancel, null)
+		CharSequence name = contactNameForSheets();
+		new ConfirmSheet(this)
+				.icon(R.drawable.ic_close, true)
+				.title(getString(R.string.delete_contact_title, name))
+				.message(getString(R.string.delete_contact_message, name))
+				.danger(R.string.delete_contact, viewModel::removeContact)
+				.secondary(R.string.clear_chat_instead, this::askToClearChat)
 				.show();
+	}
+
+	private CharSequence contactNameForSheets() {
+		CharSequence shown = toolbarTitle == null ? null
+				: toolbarTitle.getText();
+		if (shown == null || shown.length() == 0) {
+			return getString(R.string.delete_contact_fallback_name);
+		}
+		return shown;
+	}
+
+	private void showKeysSheet(boolean outOfSync) {
+		new ConfirmSheet(this)
+				.icon(R.drawable.ic_key, false)
+				.title(getString(outOfSync
+						? R.string.identity_keys_out_of_sync_title
+						: R.string.identity_keys_not_renewing_title))
+				.message(getString(outOfSync
+						? R.string.identity_keys_out_of_sync_message
+						: R.string.identity_keys_not_renewing_message))
+				.note(getString(R.string.identity_readd_contact_hint))
+				.primary(R.string.identity_exchange_links_again,
+						this::exchangeLinksAgain)
+				.secondary(R.string.restore_pause_not_now, null)
+				.show();
+	}
+
+	private void exchangeLinksAgain() {
+		Intent i = new Intent(this, AddContactActivity.class);
+		i.putExtra(AddContactActivity.EXTRA_RE_ADD_CONTACT, true);
+		startActivity(i);
 	}
 
 	private String selectedText() {

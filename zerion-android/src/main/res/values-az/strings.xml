@@ -38,7 +38,6 @@
   <string name="nav_drawer_open_description">Naviqasiya çekmecini açın</string>
   <string name="nav_drawer_close_description">Naviqasiya çekməyini bağlayın</string>
   <string name="contact_list_button">Kontaktlar</string>
-  <string name="groups_button">Şəxsi Qruplar</string>
   <string name="lock_button">Tətbiqetməni kilidlə</string>
   <string name="settings_button">Quraşdırmalar</string>
   <string name="sign_out_button">Çıxış</string>
@@ -97,8 +96,6 @@
   <string name="dialog_message_delete_all_messages">Bütün mesajları silmək istədiyinizə əminsinizmi? </string>
   <string name="dialog_title_not_all_messages_deleted">Bütün mesajları silmək alınmadı</string>
   <string name="delete_contact">Kontakt silin</string>
-  <string name="dialog_title_delete_contact">Kontaktın silinməsini təsdiqləyin</string>
-  <string name="dialog_message_delete_contact">Bu kontaktı və bu kontaktla əvəzlənən bütün mesajları silmək istədiyinizə əminsinizmi?</string>
   <string name="contact_deleted_toast">Kontakt silindi</string>
   <string name="you">Siz</string>
   <string name="save_image">Şəkili saxlamaq</string>

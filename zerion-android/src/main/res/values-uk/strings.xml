@@ -52,7 +52,6 @@
   <string name="nav_drawer_open_description">Відкрити панель навігації</string>
   <string name="nav_drawer_close_description">Закрити панель навігації</string>
   <string name="contact_list_button">Контакти</string>
-  <string name="groups_button">Приватні групи</string>
   
   <string name="lock_button">Заблокувати програму</string>
   <string name="settings_button">Налаштування</string>
@@ -175,8 +174,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Щоб видалити представлення, оберіть запит і відповідь.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Щоб видалити запрошення, оберіть запит і відповідь.</string>
   <string name="delete_contact">Вилучити контакт</string>
-  <string name="dialog_title_delete_contact">Підтвердити вилучення контакту</string>
-  <string name="dialog_message_delete_contact">Ви впевнені, що хочете видалити цей контакт і всю історію листування з ним?</string>
   <string name="contact_deleted_toast">Контакт було вилучено</string>
   
   <string name="you">Ви</string>

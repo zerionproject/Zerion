@@ -4,7 +4,7 @@
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
-	android:background="?attr/zerionColorBackground"
+	android:background="@drawable/bg_zerion_gradient"
 	android:fitsSystemWindows="true"
 	android:orientation="vertical">
 
@@ -12,8 +12,9 @@
 		android:id="@+id/channelSettingsToolbar"
 		android:layout_width="match_parent"
 		android:layout_height="?attr/actionBarSize"
-		android:background="?attr/zerionColorBackground"
+		android:background="@drawable/bg_toolbar_gradient"
 		app:title="@string/channels_settings_title"
+		app:titleTextAppearance="@style/TextAppearance.Zerion.ToolbarTitle"
 		app:titleTextColor="?attr/zerionColorOnSurface" />
 
 	<ScrollView
@@ -105,7 +106,7 @@
 				<LinearLayout
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
-					android:background="@drawable/bg_contact_card"
+					android:background="@drawable/bg_settings_group"
 					android:divider="@drawable/divider_channel_settings_row"
 					android:orientation="vertical"
 					android:paddingTop="4dp"
@@ -144,7 +145,7 @@
 				<LinearLayout
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
-					android:background="@drawable/bg_contact_card"
+					android:background="@drawable/bg_settings_group"
 					android:divider="@drawable/divider_channel_settings_row"
 					android:orientation="vertical"
 					android:paddingTop="4dp"
@@ -254,7 +255,7 @@
 				<LinearLayout
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
-					android:background="@drawable/bg_contact_card"
+					android:background="@drawable/bg_settings_group"
 					android:divider="@drawable/divider_channel_settings_row"
 					android:orientation="vertical"
 					android:paddingTop="4dp"
@@ -324,7 +325,7 @@
 				<LinearLayout
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
-					android:background="@drawable/bg_contact_card"
+					android:background="@drawable/bg_settings_group"
 					android:orientation="vertical"
 					android:paddingTop="4dp"
 					android:paddingBottom="4dp">
@@ -389,7 +390,7 @@
 				<LinearLayout
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
-					android:background="@drawable/bg_contact_card"
+					android:background="@drawable/bg_settings_group"
 					android:divider="@drawable/divider_channel_settings_row"
 					android:orientation="vertical"
 					android:paddingTop="4dp"
@@ -522,7 +523,7 @@
 				<LinearLayout
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
-					android:background="@drawable/bg_contact_card"
+					android:background="@drawable/bg_settings_group"
 					android:divider="@drawable/divider_channel_settings_row"
 					android:orientation="vertical"
 					android:paddingTop="4dp"

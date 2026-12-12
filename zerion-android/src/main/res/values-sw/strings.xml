@@ -51,7 +51,6 @@ Umepoteza nenosiri.</string>
   <string name="nav_drawer_open_description">Fungua njia ya Usambazaji </string>
   <string name="nav_drawer_close_description">Funga njia ya Usambazaji </string>
   <string name="contact_list_button">Mawasiliano </string>
-  <string name="groups_button">Vikundi vya kibinafsi</string>
   
   <string name="lock_button">Funga programu</string>
   <string name="settings_button">Mipangilio</string>
@@ -125,8 +124,6 @@ Umepoteza nenosiri.</string>
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Ili kufuta utangulizi, unahitaji kuchagua ombi na jibu. </string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Ili kufuta mwaliko, unahitaji kuchagua ombi na jibu.</string>
   <string name="delete_contact">Futa mawasiliano </string>
-  <string name="dialog_title_delete_contact">Thibitisha ufutaji wa mawasiliano </string>
-  <string name="dialog_message_delete_contact">Unauhakika unataka kuondoa mawasiliano na ujumbe wote kati yenu .</string>
   <string name="contact_deleted_toast">Mawasiliano yamefutwa</string>
   
   <string name="you">Wewe</string>

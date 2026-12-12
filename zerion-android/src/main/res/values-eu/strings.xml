@@ -44,7 +44,6 @@
   <string name="nav_drawer_open_description">Ireki nabigazio-tiradera</string>
   <string name="nav_drawer_close_description">Itxi nabigazio-tiradera</string>
   <string name="contact_list_button">Kontaktuak</string>
-  <string name="groups_button">Talde pribatuak</string>
   
   <string name="lock_button">Blokeatu aplikazioa</string>
   <string name="settings_button">Ezarpenak</string>
@@ -115,8 +114,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Aurkezpen bat ezabatzeko eskaria eta erantzuna hautatu behar dituzu.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Gonbidapen bat ezabatzeko eskaria eta erantzuna hautatu behar dituzu.</string>
   <string name="delete_contact">Ezabatu kontaktua</string>
-  <string name="dialog_title_delete_contact">Baieztatu kontaktua ezabatzea</string>
-  <string name="dialog_message_delete_contact">Ziur zaude kontaktu hau eta berarekin trukatutako mezu guztiak kendu nahi dituzula?</string>
   <string name="contact_deleted_toast">Kontaktua ezabatuta</string>
   
   <string name="you">Zu</string>

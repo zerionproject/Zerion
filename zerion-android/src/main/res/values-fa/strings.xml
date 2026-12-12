@@ -50,7 +50,6 @@
   <string name="nav_drawer_open_description">باز کردن منوی برنامه</string>
   <string name="nav_drawer_close_description">بستن منوی برنامه</string>
   <string name="contact_list_button">مخاطبان</string>
-  <string name="groups_button">گروه های خصوصی</string>
   
   <string name="lock_button">قفل کردن برنامه</string>
   <string name="settings_button">تنظیمات</string>
@@ -163,8 +162,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">برای حذف یک معرفی، باید درخواست و پاسخ را انتخاب کنید.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">برای حذف یک دعوت نامه، باید درخواست و پاسخ آن را انتخاب کنید.</string>
   <string name="delete_contact">حذف مخاطب</string>
-  <string name="dialog_title_delete_contact">تایید حذف مخاطب</string>
-  <string name="dialog_message_delete_contact">آیا مطمئن هستید که میخواهید این مخاطب و تمام پیام های تبادل شده با آن را حذف کنید؟</string>
   <string name="contact_deleted_toast">مخاطب حذف شد</string>
   
   <string name="you">شما</string>

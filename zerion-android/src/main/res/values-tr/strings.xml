@@ -55,7 +55,6 @@
   <string name="nav_drawer_open_description">Gezinme çekmecesini aç</string>
   <string name="nav_drawer_close_description">Gezinme çekmecesini kapat</string>
   <string name="contact_list_button">Kişiler</string>
-  <string name="groups_button">Özel gruplar</string>
   
   <string name="lock_button">Uygulamayı kilitle</string>
   <string name="settings_button">Ayarlar</string>
@@ -168,8 +167,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Bir tanıştırmayı silmek için isteği ve yanıtı seçmeniz gerekir.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Bir daveti silmek için isteği ve yanıtı seçmeniz gerekir.</string>
   <string name="delete_contact">Kişiyi sil</string>
-  <string name="dialog_title_delete_contact">Kişi silmeyi onayla</string>
-  <string name="dialog_message_delete_contact">Bu kişiyi ve bu kişiyle alışverişi yapılan tüm iletileri silmek istediğinize emin misiniz?</string>
   <string name="contact_deleted_toast">Kişi silindi</string>
   
   <string name="you">Siz</string>

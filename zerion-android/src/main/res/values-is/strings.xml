@@ -47,7 +47,6 @@
   <string name="nav_drawer_open_description">Opna leiðsagnarsleðann</string>
   <string name="nav_drawer_close_description">Loka leiðsagnarsleðanum</string>
   <string name="contact_list_button">Tengiliðir</string>
-  <string name="groups_button">Einkahópar</string>
   
   <string name="lock_button">Læsa forriti</string>
   <string name="settings_button">Stillingar</string>
@@ -159,8 +158,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Til að eyða kynningu, þarftu að velja beiðnina og svarið.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Til að eyða boði, þarftu að velja beiðnina og svarið.</string>
   <string name="delete_contact">Eyða tengilið</string>
-  <string name="dialog_title_delete_contact">Staðfesta eyðingu tengiliðar</string>
-  <string name="dialog_message_delete_contact">Ertu viss að þú viljir fjarlægja þennan tengilið ásamt öllum þeim skilaboðum sem ykkur hafa farið á milli?</string>
   <string name="contact_deleted_toast">Tengilið eytt</string>
   
   <string name="you">Þú</string>

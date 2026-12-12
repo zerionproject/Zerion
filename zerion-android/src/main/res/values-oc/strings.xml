@@ -44,7 +44,6 @@
   <string name="nav_drawer_open_description">Dobrir lo panèl de navigacion</string>
   <string name="nav_drawer_close_description">Tampar lo panèl de navigacion</string>
   <string name="contact_list_button">Contactes</string>
-  <string name="groups_button">Grops privats</string>
   
   <string name="lock_button">Verrolhar l’aplicacion</string>
   <string name="settings_button">Paramètres</string>
@@ -110,8 +109,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">Per suprimir una presentacion, vos cal seleccionar la demanda e la responsa.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">Per suprimir una invitacion, vos cal seleccionar la demanda e la responsa.</string>
   <string name="delete_contact">Suprimir lo contacte</string>
-  <string name="dialog_title_delete_contact">Confirmatz la supression del contacte</string>
-  <string name="dialog_message_delete_contact">Sètz segur de voler suprimir lo contacte e los messatges ligats a el ?</string>
   <string name="contact_deleted_toast">Contacte suprimit</string>
   
   <string name="you">Vos</string>

@@ -40,7 +40,6 @@
   <string name="nav_drawer_open_description">פתח את מגירת הניווט</string>
   <string name="nav_drawer_close_description">סגור את מגירת הניווט</string>
   <string name="contact_list_button">אנשי קשר</string>
-  <string name="groups_button">קבוצות פרטיות</string>
   
   <string name="lock_button">נעל יישום</string>
   <string name="settings_button">הגדרות</string>
@@ -131,8 +130,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">כדי למחוק את ההיכרות, צריך לבחור את הבקשה והתגובה.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">כדי למחוק את ההזמנה, צריך לבחור את הבקשה והתגובה.</string>
   <string name="delete_contact">מחק איש קשר</string>
-  <string name="dialog_title_delete_contact">אשר מחיקת איש קשר</string>
-  <string name="dialog_message_delete_contact">האם אכן ברצונך למחוק איש קשר זה ואת כל ההודעות שהוחלפו עם איש קשר זה?</string>
   <string name="contact_deleted_toast">איש קשר נמחק</string>
   
   <string name="you">את/ה</string>

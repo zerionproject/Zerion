@@ -55,7 +55,6 @@
   <string name="nav_drawer_open_description">فتح راسم التصفح</string>
   <string name="nav_drawer_close_description">غلق راسم التصفح</string>
   <string name="contact_list_button">جهات الاتصال</string>
-  <string name="groups_button">المجموعات الخاصة</string>
   
   <string name="lock_button">قفل التطبيق</string>
   <string name="settings_button">الإعدادات</string>
@@ -188,8 +187,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">لحذف طلب تعارف، عليكم اختيار الطّلب والرّد.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">لحذف دعوة، عليكم اختيار الطّلب والرّد. </string>
   <string name="delete_contact">حذف جهة الإتصال</string>
-  <string name="dialog_title_delete_contact">تأكيد حذف جهة الإتصال</string>
-  <string name="dialog_message_delete_contact">هل أنت متأكد/ة من أنك تريد حذف جهة الإتصال هذه وكل الرسائل المتبادلة بينكما؟</string>
   <string name="contact_deleted_toast">تم حذف جهة اتصال</string>
   
   <string name="you">أنتَ/أنتِ</string>

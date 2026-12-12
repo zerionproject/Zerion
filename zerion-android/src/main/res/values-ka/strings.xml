@@ -51,7 +51,6 @@
   <string name="nav_drawer_open_description">გახსენით ნავიგაციის პანელი</string>
   <string name="nav_drawer_close_description">დახურეთ ნავიგაციის პანელი</string>
   <string name="contact_list_button">კონტაქტები</string>
-  <string name="groups_button">დახურული ჯგუფები</string>
   
   <string name="lock_button">აპის დაბლოკვა</string>
   <string name="settings_button">პარამეტრები</string>
@@ -163,8 +162,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">წარდგენის წასაშლელად უნდა მონიშნოთ მოთხოვნა და პასუხი.</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">მოწვევის წასაშლელად უნდა მონიშნოთ მოთხოვნა და პასუხი.</string>
   <string name="delete_contact">კონტაქტის წაშლა</string>
-  <string name="dialog_title_delete_contact">კონტაქტის წაშლის დადასტურება</string>
-  <string name="dialog_message_delete_contact">ნამდვილად გსურთ ამოშალოთ ეს კონტაქტი და მასთან დაკავშირებული ყველა შეტყობინება?</string>
   <string name="contact_deleted_toast">კონტაქტი წაიშალა</string>
   
   <string name="you">თქვენ</string>

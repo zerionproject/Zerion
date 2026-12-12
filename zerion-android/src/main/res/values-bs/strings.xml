@@ -38,7 +38,6 @@
   <string name="nav_drawer_open_description">Otvori navigacionu ladicu</string>
   <string name="nav_drawer_close_description">Zatvori navigacionu ladicu</string>
   <string name="contact_list_button">Kontakti</string>
-  <string name="groups_button">Privatne Grupe</string>
   <string name="lock_button">Zaključaj aplikaciju</string>
   <string name="settings_button">Podešavanja</string>
   <string name="sign_out_button">Odjava</string>
@@ -84,8 +83,6 @@
   <string name="set_contact_alias">Promijeni ime kontakta</string>
   <string name="set_contact_alias_hint">Ime kontakta</string>
   <string name="delete_contact">Izbrišite kontakt</string>
-  <string name="dialog_title_delete_contact">Potvrdite brisanje kontakta</string>
-  <string name="dialog_message_delete_contact">Jeste li sigurni da želite da uklonite ovaj kontakt i sve poruke koje ste razmijenili?</string>
   <string name="contact_deleted_toast">Kontakt je izbrisan</string>
   <string name="you">Vi</string>
   <string name="save_image">Sačuvaj fotografiju</string>

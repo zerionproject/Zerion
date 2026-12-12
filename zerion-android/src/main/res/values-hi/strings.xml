@@ -41,7 +41,6 @@
   <string name="nav_drawer_open_description">नेविगेशन ड्रॉवर खोलें</string>
   <string name="nav_drawer_close_description">नेविगेशन ड्रॉवर को बंद करें</string>
   <string name="contact_list_button">संपर्क</string>
-  <string name="groups_button">निजी समूह</string>
   
   <string name="lock_button">लॉक ऐप</string>
   <string name="settings_button">सेटिंग्स</string>
@@ -102,8 +101,6 @@
   <string name="set_contact_alias">संपर्क नाम बदलें</string>
   <string name="set_contact_alias_hint">संपर्क नाम</string>
   <string name="delete_contact">संपर्क मिटा दें</string>
-  <string name="dialog_title_delete_contact">संपर्क हटाने की पुष्टि करें</string>
-  <string name="dialog_message_delete_contact">क्या आप निश्चित हैं कि आप इस संपर्क और सभी संदेशों को इस संपर्क से निकाला जाना चाहते हैं?</string>
   <string name="contact_deleted_toast">संपर्क हटा दिया गया</string>
   
   <string name="you">आप</string>

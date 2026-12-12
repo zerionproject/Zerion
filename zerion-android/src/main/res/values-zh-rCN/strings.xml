@@ -55,7 +55,6 @@
   <string name="nav_drawer_open_description">打开侧滑导航</string>
   <string name="nav_drawer_close_description">关闭侧滑导航</string>
   <string name="contact_list_button">联系人</string>
-  <string name="groups_button">私密群聊</string>
   
   <string name="lock_button">锁定应用</string>
   <string name="settings_button">设置</string>
@@ -163,8 +162,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">如要删除介绍，您需要选择该请求和回应。</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">如要删除邀请，您需要选择该请求和回应。</string>
   <string name="delete_contact">删除联系人</string>
-  <string name="dialog_title_delete_contact">确认删除联系人</string>
-  <string name="dialog_message_delete_contact">确认要删除该联系人和与之交流的所有消息吗？</string>
   <string name="contact_deleted_toast">联系人已删除</string>
   
   <string name="you">您</string>

@@ -51,6 +51,17 @@ public class EverydayWordingTest {
 						+ " shows under My fingerprint, so the two can be compared.");
 	}
 
+	static {
+		String repair = "The repair sheet in the chat shows the text of the"
+				+ " contact info card, so the two say the same thing.";
+		ADVANCED_SCREEN_KEYS.put("identity_keys_out_of_sync_title", repair);
+		ADVANCED_SCREEN_KEYS.put("identity_keys_out_of_sync_message", repair);
+		ADVANCED_SCREEN_KEYS.put("identity_keys_not_renewing_title", repair);
+		ADVANCED_SCREEN_KEYS.put("identity_keys_not_renewing_message",
+				repair);
+		ADVANCED_SCREEN_KEYS.put("identity_readd_contact_hint", repair);
+	}
+
 	private static final Map<String, String> ADVANCED_SCREEN_FILES =
 			new LinkedHashMap<>();
 

@@ -55,7 +55,6 @@
   <string name="nav_drawer_open_description">ন্যাভিগেশন ড্রয়ার খুলুন</string>
   <string name="nav_drawer_close_description">ন্যাভিগেশন ড্রয়ার বন্ধ করুন</string>
   <string name="contact_list_button">যোগাযোগ</string>
-  <string name="groups_button">ব্যক্তিগত গ্রুপ</string>
   
   <string name="lock_button">অ্যাপ লক করুন</string>
   <string name="settings_button">সেটিংস</string>
@@ -168,8 +167,6 @@
   <string name="dialog_message_not_deleted_not_all_selected_introductions">একটি কন্টাক্ট মুছে ফেলতে, আপনাকে অনুরোধ এবং প্রতিক্রিয়া উভয়ই নির্বাচন করতে হবে।</string>
   <string name="dialog_message_not_deleted_not_all_selected_invitations">একটি আমন্ত্রণ মুছে ফেলতে, আপনাকে অনুরোধ এবং প্রতিক্রিয়া উভয়ই নির্বাচন করতে হবে।</string>
   <string name="delete_contact">কন্টাক্ট মুছে দিন</string>
-  <string name="dialog_title_delete_contact">যোগাযোগ মুছে ফেলা নিশ্চিত করুন</string>
-  <string name="dialog_message_delete_contact">আপনি কি এই কন্টাক্ট এবং এই কন্টাক্টের সাথে বিনিময়কৃত সকল বার্তা মুছে ফেলতে চান?</string>
   <string name="contact_deleted_toast">যোগাযোগ মুছে ফেলা হয়েছে</string>
   
   <string name="you">আপনি</string>
