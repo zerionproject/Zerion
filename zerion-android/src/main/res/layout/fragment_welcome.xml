@@ -14,13 +14,11 @@
 		android:paddingTop="56dp"
 		android:paddingBottom="32dp">
 
-		<ImageView
-			android:layout_width="120dp"
-			android:layout_height="60dp"
-			android:layout_marginTop="16dp"
-			android:scaleType="fitStart"
-			android:src="@drawable/splash_screen"
-			android:importantForAccessibility="no" />
+		<include
+			layout="@layout/view_brand"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="16dp" />
 
 		<TextView
 			android:layout_width="match_parent"
