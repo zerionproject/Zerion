@@ -2083,8 +2083,6 @@
 	<string name="wallet_fee_economy">Armerzhek</string>
 	<string name="wallet_fee_normal">Boutin</string>
 	<string name="wallet_fee_priority">Kentwir</string>
-	<string name="wallet_copy_phrase">Eilañ</string>
-	<string name="wallet_phrase_copied">Frazenn adtapout eilet</string>
 	<string name="wallet_wrong_password">Ger-tremen fall</string>
 	<string name="wallet_send_available">Hegerz</string>
 	<string name="wallet_send_recipient">Chomlec\'h an degemerer</string>

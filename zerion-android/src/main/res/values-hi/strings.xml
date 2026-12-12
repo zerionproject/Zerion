@@ -473,8 +473,6 @@
 	<string name="wallet_fee_economy">किफ़ायती</string>
 	<string name="wallet_fee_normal">सामान्य</string>
 	<string name="wallet_fee_priority">प्राथमिकता</string>
-	<string name="wallet_copy_phrase">कॉपी करें</string>
-	<string name="wallet_phrase_copied">रिकवरी वाक्यांश कॉपी हो गया</string>
 	<string name="wallet_wrong_password">गलत पासवर्ड</string>
 	<string name="wallet_send_available">उपलब्ध</string>
 	<string name="wallet_send_recipient">प्राप्तकर्ता का पता</string>

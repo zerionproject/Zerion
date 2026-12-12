@@ -551,8 +551,6 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 	<string name="wallet_fee_economy">Gazdaságos</string>
 	<string name="wallet_fee_normal">Normál</string>
 	<string name="wallet_fee_priority">Elsőbbségi</string>
-	<string name="wallet_copy_phrase">Másolás</string>
-	<string name="wallet_phrase_copied">Helyreállítási kifejezés másolva</string>
 	<string name="wallet_wrong_password">Helytelen jelszó</string>
 	<string name="wallet_send_available">Elérhető</string>
 	<string name="wallet_send_recipient">Címzett címe</string>

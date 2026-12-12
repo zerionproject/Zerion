@@ -352,8 +352,6 @@
 	<string name="wallet_fee_economy">Ekonomično</string>
 	<string name="wallet_fee_normal">Normalno</string>
 	<string name="wallet_fee_priority">Prioritetno</string>
-	<string name="wallet_copy_phrase">Kopiraj</string>
-	<string name="wallet_phrase_copied">Fraza za oporavak kopirana</string>
 	<string name="wallet_wrong_password">Netačna lozinka</string>
 	<string name="wallet_send_available">Dostupno</string>
 	<string name="wallet_send_recipient">Adresa primaoca</string>

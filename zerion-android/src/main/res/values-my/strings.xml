@@ -2212,8 +2212,6 @@
 	<string name="wallet_fee_economy">ချွေတာ</string>
 	<string name="wallet_fee_normal">ပုံမှန်</string>
 	<string name="wallet_fee_priority">ဦးစားပေး</string>
-	<string name="wallet_copy_phrase">မိတ္တူကူးရန်</string>
-	<string name="wallet_phrase_copied">ပြန်လည်ရယူရေး စကားစုကို မိတ္တူကူးပြီးပါပြီ</string>
 	<string name="wallet_wrong_password">စကားဝှက် မမှန်ကန်ပါ</string>
 	<string name="wallet_send_available">သုံးနိုင်သည်</string>
 	<string name="wallet_send_recipient">လက်ခံသူ လိပ်စာ</string>

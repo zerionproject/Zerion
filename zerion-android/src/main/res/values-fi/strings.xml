@@ -347,8 +347,6 @@
 	<string name="wallet_fee_economy">Edullinen</string>
 	<string name="wallet_fee_normal">Normaali</string>
 	<string name="wallet_fee_priority">Kiireellinen</string>
-	<string name="wallet_copy_phrase">Kopioi</string>
-	<string name="wallet_phrase_copied">Palautuslause kopioitu</string>
 	<string name="wallet_wrong_password">Väärä salasana</string>
 	<string name="wallet_send_available">Käytettävissä</string>
 	<string name="wallet_send_recipient">Vastaanottajan osoite</string>

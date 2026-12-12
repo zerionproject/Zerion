@@ -553,8 +553,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wallet_fee_economy">Ekonomike</string>
 	<string name="wallet_fee_normal">Normale</string>
 	<string name="wallet_fee_priority">Me përparësi</string>
-	<string name="wallet_copy_phrase">Kopjo</string>
-	<string name="wallet_phrase_copied">Fraza e rikuperimit u kopjua</string>
 	<string name="wallet_wrong_password">Fjalëkalim i pasaktë</string>
 	<string name="wallet_send_available">E disponueshme</string>
 	<string name="wallet_send_recipient">Adresa e marrësit</string>

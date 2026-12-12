@@ -567,8 +567,6 @@
 	<string name="wallet_fee_economy">Економна</string>
 	<string name="wallet_fee_normal">Звичайна</string>
 	<string name="wallet_fee_priority">Пріоритетна</string>
-	<string name="wallet_copy_phrase">Копіювати</string>
-	<string name="wallet_phrase_copied">Відновлювальну фразу скопійовано</string>
 	<string name="wallet_wrong_password">Невірний пароль</string>
 	<string name="wallet_send_available">Доступно</string>
 	<string name="wallet_send_recipient">Адреса отримувача</string>

@@ -588,8 +588,6 @@
 	<string name="wallet_fee_economy">Ekonomik</string>
 	<string name="wallet_fee_normal">Normal</string>
 	<string name="wallet_fee_priority">Öncelikli</string>
-	<string name="wallet_copy_phrase">Kopyala</string>
-	<string name="wallet_phrase_copied">Kurtarma ifadesi kopyalandı</string>
 	<string name="wallet_wrong_password">Yanlış parola</string>
 	<string name="wallet_send_available">Kullanılabilir</string>
 	<string name="wallet_send_recipient">Alıcı adresi</string>

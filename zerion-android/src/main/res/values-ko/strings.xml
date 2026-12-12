@@ -1676,8 +1676,6 @@
 	<string name="wallet_fee_economy">저렴</string>
 	<string name="wallet_fee_normal">보통</string>
 	<string name="wallet_fee_priority">우선</string>
-	<string name="wallet_copy_phrase">복사</string>
-	<string name="wallet_phrase_copied">복구 문구가 복사되었습니다</string>
 	<string name="wallet_wrong_password">비밀번호가 올바르지 않습니다</string>
 	<string name="wallet_send_available">사용 가능</string>
 	<string name="wallet_send_recipient">받는 사람 주소</string>

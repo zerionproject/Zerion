@@ -613,8 +613,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="wallet_fee_economy">Económica</string>
 	<string name="wallet_fee_normal">Normal</string>
 	<string name="wallet_fee_priority">Prioritária</string>
-	<string name="wallet_copy_phrase">Copiar</string>
-	<string name="wallet_phrase_copied">Frase de recuperação copiada</string>
 	<string name="wallet_wrong_password">Palavra-passe incorreta</string>
 	<string name="wallet_send_available">Disponível</string>
 	<string name="wallet_send_recipient">Endereço do destinatário</string>

@@ -2224,8 +2224,6 @@
 	<string name="wallet_fee_economy">ეკონომიური</string>
 	<string name="wallet_fee_normal">ჩვეულებრივი</string>
 	<string name="wallet_fee_priority">პრიორიტეტული</string>
-	<string name="wallet_copy_phrase">კოპირება</string>
-	<string name="wallet_phrase_copied">აღდგენის ფრაზა დაკოპირდა</string>
 	<string name="wallet_wrong_password">პაროლი არასწორია</string>
 	<string name="wallet_send_available">ხელმისაწვდომი</string>
 	<string name="wallet_send_recipient">მიმღების მისამართი</string>

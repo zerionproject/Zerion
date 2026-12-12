@@ -524,8 +524,6 @@
 	<string name="wallet_fee_economy">Hagkvæmt</string>
 	<string name="wallet_fee_normal">Venjulegt</string>
 	<string name="wallet_fee_priority">Forgangur</string>
-	<string name="wallet_copy_phrase">Afrita</string>
-	<string name="wallet_phrase_copied">Endurheimtarsetning afrituð</string>
 	<string name="wallet_wrong_password">Rangt lykilorð</string>
 	<string name="wallet_send_available">Tiltækt</string>
 	<string name="wallet_send_recipient">Vistfang viðtakanda</string>

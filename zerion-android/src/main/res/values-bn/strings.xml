@@ -556,8 +556,6 @@
 	<string name="wallet_fee_economy">ইকোনমি</string>
 	<string name="wallet_fee_normal">সাধারণ</string>
 	<string name="wallet_fee_priority">অগ্রাধিকার</string>
-	<string name="wallet_copy_phrase">কপি করুন</string>
-	<string name="wallet_phrase_copied">রিকভারি ফ্রেজ কপি হয়েছে</string>
 	<string name="wallet_wrong_password">ভুল পাসওয়ার্ড</string>
 	<string name="wallet_send_available">উপলব্ধ</string>
 	<string name="wallet_send_recipient">প্রাপকের ঠিকানা</string>

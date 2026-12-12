@@ -561,8 +561,6 @@
 	<string name="wallet_fee_economy">Economic</string>
 	<string name="wallet_fee_normal">Normal</string>
 	<string name="wallet_fee_priority">Prioritar</string>
-	<string name="wallet_copy_phrase">Copiază</string>
-	<string name="wallet_phrase_copied">Fraza de recuperare a fost copiată</string>
 	<string name="wallet_wrong_password">Parolă incorectă</string>
 	<string name="wallet_send_available">Disponibil</string>
 	<string name="wallet_send_recipient">Adresa destinatarului</string>

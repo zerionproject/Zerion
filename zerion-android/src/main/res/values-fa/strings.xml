@@ -544,8 +544,6 @@
 	<string name="wallet_fee_economy">اقتصادی</string>
 	<string name="wallet_fee_normal">معمولی</string>
 	<string name="wallet_fee_priority">فوری</string>
-	<string name="wallet_copy_phrase">کپی</string>
-	<string name="wallet_phrase_copied">عبارت بازیابی کپی شد</string>
 	<string name="wallet_wrong_password">رمز نادرست</string>
 	<string name="wallet_send_available">موجود</string>
 	<string name="wallet_send_recipient">نشانی گیرنده</string>

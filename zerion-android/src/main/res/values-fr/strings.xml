@@ -1710,8 +1710,6 @@ copies des messages que vous envoyez.
 	<string name="wallet_fee_economy">Économique</string>
 	<string name="wallet_fee_normal">Normal</string>
 	<string name="wallet_fee_priority">Prioritaire</string>
-	<string name="wallet_copy_phrase">Copier</string>
-	<string name="wallet_phrase_copied">Phrase de récupération copiée</string>
 	<string name="wallet_wrong_password">Mot de passe incorrect</string>
 	<string name="wallet_send_available">Disponible</string>
 	<string name="wallet_send_recipient">Adresse du destinataire</string>

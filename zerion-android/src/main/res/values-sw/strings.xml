@@ -459,8 +459,6 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_fee_economy">Nafuu</string>
 	<string name="wallet_fee_normal">Kawaida</string>
 	<string name="wallet_fee_priority">Kipaumbele</string>
-	<string name="wallet_copy_phrase">Nakili</string>
-	<string name="wallet_phrase_copied">Kifungu cha urejeshaji kimenakiliwa</string>
 	<string name="wallet_wrong_password">Nenosiri si sahihi</string>
 	<string name="wallet_send_available">Inapatikana</string>
 	<string name="wallet_send_recipient">Anwani ya mpokeaji</string>

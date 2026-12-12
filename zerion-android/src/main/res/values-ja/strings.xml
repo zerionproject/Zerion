@@ -1694,8 +1694,6 @@
 	<string name="wallet_fee_economy">エコノミー</string>
 	<string name="wallet_fee_normal">通常</string>
 	<string name="wallet_fee_priority">優先</string>
-	<string name="wallet_copy_phrase">コピー</string>
-	<string name="wallet_phrase_copied">リカバリーフレーズをコピーしました</string>
 	<string name="wallet_wrong_password">パスワードが正しくありません</string>
 	<string name="wallet_send_available">利用可能</string>
 	<string name="wallet_send_recipient">受取人のアドレス</string>

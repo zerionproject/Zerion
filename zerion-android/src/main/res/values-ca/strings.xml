@@ -547,8 +547,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_fee_economy">Econòmica</string>
 	<string name="wallet_fee_normal">Normal</string>
 	<string name="wallet_fee_priority">Prioritària</string>
-	<string name="wallet_copy_phrase">Copia</string>
-	<string name="wallet_phrase_copied">Frase de recuperació copiada</string>
 	<string name="wallet_wrong_password">Contrasenya incorrecta</string>
 	<string name="wallet_send_available">Disponible</string>
 	<string name="wallet_send_recipient">Adreça del destinatari</string>

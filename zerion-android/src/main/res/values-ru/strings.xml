@@ -1721,8 +1721,6 @@
 	<string name="wallet_fee_economy">Эконом</string>
 	<string name="wallet_fee_normal">Обычная</string>
 	<string name="wallet_fee_priority">Приоритет</string>
-	<string name="wallet_copy_phrase">Копировать</string>
-	<string name="wallet_phrase_copied">Секретная фраза скопирована</string>
 	<string name="wallet_wrong_password">Неверный пароль</string>
 	<string name="wallet_send_available">Доступно</string>
 	<string name="wallet_send_recipient">Адрес получателя</string>

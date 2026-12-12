@@ -2436,8 +2436,6 @@
 	<string name="wallet_fee_economy">Economy</string>
 	<string name="wallet_fee_normal">Normal</string>
 	<string name="wallet_fee_priority">Priority</string>
-	<string name="wallet_copy_phrase">Copy</string>
-	<string name="wallet_phrase_copied">Recovery phrase copied</string>
 	<string name="wallet_wrong_password">Incorrect password</string>
 	<string name="wallet_send_available">Available</string>
 	<string name="wallet_send_recipient">Recipient address</string>

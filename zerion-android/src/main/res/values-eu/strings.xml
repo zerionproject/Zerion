@@ -444,8 +444,6 @@
 	<string name="wallet_fee_economy">Ekonomikoa</string>
 	<string name="wallet_fee_normal">Arrunta</string>
 	<string name="wallet_fee_priority">Lehentasunezkoa</string>
-	<string name="wallet_copy_phrase">Kopiatu</string>
-	<string name="wallet_phrase_copied">Berreskuratze-esaldia kopiatu da</string>
 	<string name="wallet_wrong_password">Pasahitz okerra</string>
 	<string name="wallet_send_available">Erabilgarri</string>
 	<string name="wallet_send_recipient">Hartzailearen helbidea</string>

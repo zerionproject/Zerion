@@ -1707,8 +1707,6 @@
 	<string name="wallet_fee_economy">Economica</string>
 	<string name="wallet_fee_normal">Normale</string>
 	<string name="wallet_fee_priority">Prioritaria</string>
-	<string name="wallet_copy_phrase">Copia</string>
-	<string name="wallet_phrase_copied">Frase di recupero copiata</string>
 	<string name="wallet_wrong_password">Password errata</string>
 	<string name="wallet_send_available">Disponibile</string>
 	<string name="wallet_send_recipient">Indirizzo del destinatario</string>

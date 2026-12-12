@@ -25,10 +25,8 @@ import com.professor.zerion.android.view.WrapRow;
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
 
-import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -42,9 +40,6 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 	private static final String ARG_NAME = "walletName";
 	private static final String ARG_FROM_CREATE = "fromCreate";
 	private static final long CLIPBOARD_TTL_MS = 30_000L;
-	private static final int CHECK_WORDS = 3;
-	private static final int CANDIDATES = 6;
-	private static final long TICK_MS = 600L;
 
 	@Inject
 	ViewModelProvider.Factory viewModelFactory;
@@ -60,20 +55,9 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 	private String[] words;
 	private final List<TextView> wordViews = new ArrayList<>();
 
-	private View phraseSection;
-	private View verifySection;
-	private TextView verifyProgress;
-	private TextView verifyPrompt;
-	private TextView verifyFeedback;
 	private Button laterButton;
-	private final Button[] chips = new Button[CANDIDATES];
-
 	@Nullable
-	private List<Integer> asked;
-	private int step;
-	@Nullable
-	private String expected;
-	private boolean advancing;
+	private RecoveryPhraseQuiz quiz;
 
 	public static XmrRecoveryPhraseFragment newInstance(String walletId,
 			String walletName, boolean fromCreate) {
@@ -119,11 +103,7 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 
 		View v = inflater.inflate(R.layout.fragment_xmr_recovery, container,
 				false);
-		phraseSection = v.findViewById(R.id.recovery_phrase_section);
-		verifySection = v.findViewById(R.id.recovery_verify_section);
-		verifyProgress = v.findViewById(R.id.recovery_verify_progress);
-		verifyPrompt = v.findViewById(R.id.recovery_verify_prompt);
-		verifyFeedback = v.findViewById(R.id.recovery_verify_feedback);
+		quiz = new RecoveryPhraseQuiz(v, this::finishVerification);
 		laterButton = v.findViewById(R.id.recovery_later);
 		((TextView) v.findViewById(R.id.recovery_wallet_name))
 				.setText(walletName);
@@ -133,19 +113,9 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 
 		v.findViewById(R.id.recovery_back).setOnClickListener(x -> later());
 		v.findViewById(R.id.recovery_verify).setOnClickListener(
-				x -> startVerification());
+				x -> quiz.start(words));
 		v.findViewById(R.id.recovery_copy).setOnClickListener(x -> confirmCopy());
 		laterButton.setOnClickListener(x -> later());
-		v.findViewById(R.id.recovery_verify_cancel).setOnClickListener(
-				x -> cancelVerification());
-		int[] ids = {R.id.recovery_chip_1, R.id.recovery_chip_2,
-				R.id.recovery_chip_3, R.id.recovery_chip_4, R.id.recovery_chip_5,
-				R.id.recovery_chip_6};
-		for (int i = 0; i < CANDIDATES; i++) {
-			chips[i] = v.findViewById(ids[i]);
-			chips[i].setSaveEnabled(false);
-			chips[i].setOnClickListener(this::onChip);
-		}
 
 		viewModel.getBackupVerified().observe(getViewLifecycleOwner(), b -> {
 			verified = b != null && b;
@@ -217,105 +187,15 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 				.show();
 	}
 
-	private void startVerification() {
-		String[] w = words;
-		if (w == null || w.length < CANDIDATES + 1) return;
-		List<Integer> all = new ArrayList<>();
-		for (int i = 0; i < w.length; i++) all.add(i);
-		Collections.shuffle(all, new SecureRandom());
-		asked = new ArrayList<>(all.subList(0, CHECK_WORDS));
-		step = 0;
-		phraseSection.setVisibility(View.GONE);
-		verifySection.setVisibility(View.VISIBLE);
-		showStep();
-	}
-
-	private void showStep() {
-		List<Integer> a = asked;
-		String[] w = words;
-		if (a == null || w == null || !isAdded()) return;
-		if (step >= a.size()) {
-			finishVerification();
-			return;
-		}
-		int index = a.get(step);
-		expected = w[index];
-		verifyProgress.setText(getString(R.string.wallet_xmr_phrase_verify_step,
-				step + 1, a.size()));
-		verifyPrompt.setText(getString(R.string.wallet_xmr_phrase_verify_prompt,
-				index + 1));
-		verifyFeedback.setText("");
-		List<String> choices = new ArrayList<>();
-		choices.add(expected);
-		List<Integer> pool = new ArrayList<>();
-		for (int i = 0; i < w.length; i++) {
-			if (i != index && !w[i].equals(expected)) pool.add(i);
-		}
-		Collections.shuffle(pool, new SecureRandom());
-		for (int i = 0; i < pool.size() && choices.size() < CANDIDATES; i++) {
-			String c = w[pool.get(i)];
-			if (!choices.contains(c)) choices.add(c);
-		}
-		Collections.shuffle(choices, new SecureRandom());
-		for (int i = 0; i < CANDIDATES; i++) {
-			boolean has = i < choices.size();
-			chips[i].setText(has ? choices.get(i) : "");
-			chips[i].setEnabled(has);
-			chips[i].setVisibility(has ? View.VISIBLE : View.INVISIBLE);
-		}
-		advancing = false;
-	}
-
-	private void onChip(View v) {
-		if (advancing || expected == null || !(v instanceof Button)) return;
-		CharSequence text = ((Button) v).getText();
-		if (text != null && expected.equals(text.toString())) {
-			advancing = true;
-			verifyFeedback.setText("");
-			verifyPrompt.setText("✓");
-			for (Button c : chips) c.setEnabled(false);
-			step++;
-			v.postDelayed(this::showStep, TICK_MS);
-		} else {
-			restartVerification();
-			verifyFeedback.setText(R.string.wallet_xmr_phrase_verify_fail);
-		}
-	}
-
-	private void restartVerification() {
-		String[] w = words;
-		if (w == null) return;
-		List<Integer> all = new ArrayList<>();
-		for (int i = 0; i < w.length; i++) all.add(i);
-		Collections.shuffle(all, new SecureRandom());
-		asked = new ArrayList<>(all.subList(0, CHECK_WORDS));
-		step = 0;
-		showStep();
-	}
-
 	private void finishVerification() {
-		clearVerification();
 		viewModel.setBackupVerified(walletId, true);
 		toast(getString(R.string.wallet_xmr_phrase_verified));
 		leave();
 	}
 
-	private void cancelVerification() {
-		clearVerification();
-		verifySection.setVisibility(View.GONE);
-		phraseSection.setVisibility(View.VISIBLE);
-	}
-
 	private void clearVerification() {
-		asked = null;
-		expected = null;
-		step = 0;
-		advancing = false;
-		for (Button c : chips) {
-			if (c != null) c.setText("");
-		}
-		if (verifyPrompt != null) verifyPrompt.setText("");
-		if (verifyFeedback != null) verifyFeedback.setText("");
+		RecoveryPhraseQuiz q = quiz;
+		if (q != null) q.clear();
 	}
 
 	private void later() {
@@ -340,7 +220,7 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 		}
 	}
 
-	private static String[] tokenizeSeed(char[] seed) {
+	static String[] tokenizeSeed(char[] seed) {
 		List<String> out = new ArrayList<>();
 		int i = 0;
 		int n = seed.length;
@@ -367,6 +247,7 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 	@Override
 	public void onDestroyView() {
 		clearSecrets();
+		quiz = null;
 		super.onDestroyView();
 	}
 

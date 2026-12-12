@@ -57,7 +57,6 @@ import javax.inject.Inject;
 public class VaultWalletFragment extends BaseFragment {
 
 	private static final long POLL_INTERVAL_MS = 20_000L;
-	private static final long SEED_CLIP_LIFETIME_MS = 30_000L;
 
 	@Inject
 	ViewModelProvider.Factory viewModelFactory;
@@ -706,13 +705,6 @@ public class VaultWalletFragment extends BaseFragment {
 
 	private void copyToClipboard(String text) {
 		SecureClipboard.copy(requireContext(), "txid", text);
-	}
-
-	private void copySensitiveToClipboard(String text) {
-		Context ctx = getContext();
-		if (ctx == null) return;
-		SecureClipboard.copySensitive(ctx, "", text,
-				SEED_CLIP_LIFETIME_MS);
 	}
 
 	private void showAddDialog() {
@@ -1461,36 +1453,15 @@ public class VaultWalletFragment extends BaseFragment {
 				.show());
 	}
 
+	private String openWalletTitle() {
+		CharSequence title = headerTitle == null ? null
+				: headerTitle.getText();
+		return title == null ? "" : title.toString();
+	}
+
 	private void showSeedDialog(char[] seed) {
-		Context ctx = requireContext();
-		LinearLayout box = new LinearLayout(ctx);
-		box.setOrientation(LinearLayout.VERTICAL);
-		int p = dp(20);
-		box.setPadding(p, dp(8), p, 0);
-
-		TextView words = new TextView(ctx);
-		words.setText(seed, 0, seed.length);
-		words.setTextIsSelectable(true);
-		words.setTextSize(16);
-		words.setLineSpacing(dp(4), 1f);
-		words.setTextColor(colorRes(R.color.zerion_text_primary));
-		box.addView(words);
-
-		androidx.appcompat.app.AlertDialog dialog =
-				new SecureAlertDialogBuilder(ctx)
-				.setTitle(R.string.wallet_backup_title)
-				.setMessage(R.string.wallet_backup_warning)
-				.setView(box)
-				.setPositiveButton(android.R.string.ok, null)
-				.setNeutralButton(R.string.wallet_copy_phrase, (d, w) -> {
-					copySensitiveToClipboard(new String(seed));
-					toast(getString(R.string.wallet_phrase_copied));
-				})
-				.create();
-		dialog.setOnDismissListener(d -> {
-			words.setText("");
-			java.util.Arrays.fill(seed, '\0');
-		});
+		android.app.Dialog dialog = RecoveryPhraseDialog.create(
+				requireContext(), openWalletTitle(), seed);
 		track(dialog);
 		dialog.show();
 	}

@@ -547,8 +547,6 @@
 	<string name="wallet_fee_economy">Økonomi</string>
 	<string name="wallet_fee_normal">Normal</string>
 	<string name="wallet_fee_priority">Prioritet</string>
-	<string name="wallet_copy_phrase">Kopier</string>
-	<string name="wallet_phrase_copied">Gjenopprettingsfrase kopiert</string>
 	<string name="wallet_wrong_password">Feil passord</string>
 	<string name="wallet_send_available">Tilgjengelig</string>
 	<string name="wallet_send_recipient">Mottakeradresse</string>

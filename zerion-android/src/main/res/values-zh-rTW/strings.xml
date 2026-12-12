@@ -1695,8 +1695,6 @@
 	<string name="wallet_fee_economy">經濟</string>
 	<string name="wallet_fee_normal">一般</string>
 	<string name="wallet_fee_priority">優先</string>
-	<string name="wallet_copy_phrase">複製</string>
-	<string name="wallet_phrase_copied">已複製助記詞</string>
 	<string name="wallet_wrong_password">密碼不正確</string>
 	<string name="wallet_send_available">可用</string>
 	<string name="wallet_send_recipient">收款位址</string>

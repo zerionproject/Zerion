@@ -544,8 +544,6 @@
 	<string name="wallet_fee_economy">Ekonomi</string>
 	<string name="wallet_fee_normal">Normal</string>
 	<string name="wallet_fee_priority">Prioritet</string>
-	<string name="wallet_copy_phrase">Kopiera</string>
-	<string name="wallet_phrase_copied">Återställningsfras kopierad</string>
 	<string name="wallet_wrong_password">Felaktigt lösenord</string>
 	<string name="wallet_send_available">Tillgängligt</string>
 	<string name="wallet_send_recipient">Mottagarens adress</string>

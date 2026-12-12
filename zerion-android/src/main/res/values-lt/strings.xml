@@ -570,8 +570,6 @@
 	<string name="wallet_fee_economy">Ekonominis</string>
 	<string name="wallet_fee_normal">Įprastas</string>
 	<string name="wallet_fee_priority">Prioritetinis</string>
-	<string name="wallet_copy_phrase">Kopijuoti</string>
-	<string name="wallet_phrase_copied">Atkūrimo frazė nukopijuota</string>
 	<string name="wallet_wrong_password">Neteisingas slaptažodis</string>
 	<string name="wallet_send_available">Galima</string>
 	<string name="wallet_send_recipient">Gavėjo adresas</string>

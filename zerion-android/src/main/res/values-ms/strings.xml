@@ -82,8 +82,6 @@
 	<string name="wallet_fee_economy">Ekonomi</string>
 	<string name="wallet_fee_normal">Biasa</string>
 	<string name="wallet_fee_priority">Keutamaan</string>
-	<string name="wallet_copy_phrase">Salin</string>
-	<string name="wallet_phrase_copied">Frasa pemulihan disalin</string>
 	<string name="wallet_wrong_password">Kata laluan salah</string>
 	<string name="wallet_send_available">Tersedia</string>
 	<string name="wallet_send_recipient">Alamat penerima</string>

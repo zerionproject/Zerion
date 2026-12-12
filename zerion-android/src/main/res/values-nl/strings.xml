@@ -1807,8 +1807,6 @@
 	<string name="wallet_fee_economy">Zuinig</string>
 	<string name="wallet_fee_normal">Normaal</string>
 	<string name="wallet_fee_priority">Prioriteit</string>
-	<string name="wallet_copy_phrase">Kopiëren</string>
-	<string name="wallet_phrase_copied">Herstelzin gekopieerd</string>
 	<string name="wallet_wrong_password">Onjuist wachtwoord</string>
 	<string name="wallet_send_available">Beschikbaar</string>
 	<string name="wallet_send_recipient">Ontvangeradres</string>
