@@ -68,7 +68,8 @@
                 android:hint="@string/vault_password_hint"
                 app:endIconMode="password_toggle"
                 app:endIconTint="@color/zerion_accent_icon"
-                app:errorEnabled="true">
+                app:errorEnabled="true"
+                app:errorAccessibilityLiveRegion="1">
 
                 <com.professor.zerion.android.vault.ui.SecurePasswordEditText
                     android:id="@+id/vault_password_input"
@@ -94,7 +95,8 @@
                 android:hint="@string/vault_confirm_password_hint"
                 app:endIconMode="password_toggle"
                 app:endIconTint="@color/zerion_accent_icon"
-                app:errorEnabled="true">
+                app:errorEnabled="true"
+                app:errorAccessibilityLiveRegion="1">
 
                 <com.professor.zerion.android.vault.ui.SecurePasswordEditText
                     android:id="@+id/vault_confirm_password_input"

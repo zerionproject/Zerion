@@ -78,6 +78,10 @@ public class ThemeLeftoversTest {
 				new File(LAYOUTS, "fragment_tor_status.xml").toPath()),
 				StandardCharsets.UTF_8);
 		assertFalse(s.contains("@color/zerion_surface_elevated"));
-		assertTrue(s.contains("?attr/zerionColorSurfaceVariant"));
+		assertTrue(s.contains("@drawable/bg_settings_group"));
+		String card = new String(Files.readAllBytes(new File(
+				LAYOUTS.getParentFile(), "drawable/bg_settings_group.xml")
+				.toPath()), StandardCharsets.UTF_8);
+		assertTrue(card.contains("?attr/zerionColorSurfaceVariant"));
 	}
 }
