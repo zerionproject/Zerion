@@ -118,6 +118,75 @@ public final class TestAndroidKeyStore {
 			put("KeyGenerator.AES", AesKeyGeneratorSpi.class.getName());
 			put("KeyGenerator.HmacSHA256",
 					HmacKeyGeneratorSpi.class.getName());
+			put("KeyPairGenerator.RSA",
+					RsaKeyPairGeneratorSpi.class.getName());
+		}
+	}
+
+	private static final Map<String, Certificate> CERTIFICATES =
+			new ConcurrentHashMap<>();
+
+	private static final class HeldPublicKey extends Certificate {
+
+		private final java.security.PublicKey key;
+
+		HeldPublicKey(java.security.PublicKey key) {
+			super("X.509");
+			this.key = key;
+		}
+
+		@Override
+		public byte[] getEncoded() {
+			return key.getEncoded();
+		}
+
+		@Override
+		public void verify(java.security.PublicKey signer) {
+		}
+
+		@Override
+		public void verify(java.security.PublicKey signer, String provider) {
+		}
+
+		@Override
+		public String toString() {
+			return "HeldPublicKey";
+		}
+
+		@Override
+		public java.security.PublicKey getPublicKey() {
+			return key;
+		}
+	}
+
+	public static final class RsaKeyPairGeneratorSpi
+			extends java.security.KeyPairGeneratorSpi {
+
+		private String alias = "default";
+
+		@Override
+		public void initialize(int size, SecureRandom random) {
+		}
+
+		@Override
+		public void initialize(AlgorithmParameterSpec params,
+				SecureRandom random) {
+			alias = aliasOf(params);
+		}
+
+		@Override
+		public java.security.KeyPair generateKeyPair() {
+			try {
+				java.security.KeyPairGenerator gen =
+						java.security.KeyPairGenerator.getInstance("RSA");
+				gen.initialize(2048, new SecureRandom());
+				java.security.KeyPair pair = gen.generateKeyPair();
+				STORE.put(alias, pair.getPrivate());
+				CERTIFICATES.put(alias, new HeldPublicKey(pair.getPublic()));
+				return pair;
+			} catch (NoSuchAlgorithmException e) {
+				throw new RuntimeException(e);
+			}
 		}
 	}
 
@@ -160,7 +229,7 @@ public final class TestAndroidKeyStore {
 
 		@Override
 		public Certificate engineGetCertificate(String alias) {
-			return null;
+			return CERTIFICATES.get(alias);
 		}
 
 		@Override
@@ -186,6 +255,7 @@ public final class TestAndroidKeyStore {
 		@Override
 		public void engineDeleteEntry(String alias) {
 			STORE.remove(alias);
+			CERTIFICATES.remove(alias);
 			SCREEN_LOCK_BOUND.remove(alias);
 		}
 

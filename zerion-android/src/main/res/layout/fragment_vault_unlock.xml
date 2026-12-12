@@ -138,6 +138,20 @@
 
     </FrameLayout>
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/vault_biometric_button"
+        style="@style/Zerion.Button.Text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:minHeight="48dp"
+        android:text="@string/vault_unlock_use_biometrics"
+        android:visibility="gone"
+        app:icon="@drawable/ic_fingerprint"
+        app:iconGravity="textStart"
+        app:iconPadding="8dp" />
+
 </LinearLayout>
 
 </ScrollView>

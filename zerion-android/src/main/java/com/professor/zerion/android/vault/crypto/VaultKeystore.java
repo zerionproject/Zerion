@@ -281,6 +281,96 @@ public class VaultKeystore {
 		return PROFILE_KEY_ALIAS_PREFIX + profileTag;
 	}
 
+	private static final String RSA_OAEP =
+			"RSA/ECB/OAEPWithSHA-256AndMGF1Padding";
+
+	private static javax.crypto.spec.OAEPParameterSpec oaep() {
+		return new javax.crypto.spec.OAEPParameterSpec("SHA-256", "MGF1",
+				java.security.spec.MGF1ParameterSpec.SHA1,
+				javax.crypto.spec.PSource.PSpecified.DEFAULT);
+	}
+
+	private String biometricAlias() {
+		return alias() + "_bio";
+	}
+
+	public boolean hasBiometricKey() {
+		try {
+			return keyStore.containsAlias(biometricAlias());
+		} catch (KeyStoreException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	public void createBiometricKey() throws GeneralSecurityException {
+		deleteBiometricKey();
+		java.security.KeyPairGenerator generator =
+				java.security.KeyPairGenerator.getInstance(
+						KeyProperties.KEY_ALGORITHM_RSA, KEYSTORE_PROVIDER);
+		for (int attempt = hasStrongBox ? 0 : 1; attempt < 2; attempt++) {
+			KeyGenParameterSpec.Builder builder =
+					new KeyGenParameterSpec.Builder(biometricAlias(),
+							KeyProperties.PURPOSE_DECRYPT)
+							.setKeySize(2048)
+							.setDigests(KeyProperties.DIGEST_SHA256,
+									KeyProperties.DIGEST_SHA1)
+							.setEncryptionPaddings(
+									KeyProperties.ENCRYPTION_PADDING_RSA_OAEP)
+							.setUserAuthenticationRequired(true)
+							.setInvalidatedByBiometricEnrollment(true);
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+				builder.setUserAuthenticationParameters(0,
+						KeyProperties.AUTH_BIOMETRIC_STRONG);
+			} else {
+				builder.setUserAuthenticationValidityDurationSeconds(-1);
+			}
+			if (attempt == 0) builder.setIsStrongBoxBacked(true);
+			try {
+				generator.initialize(builder.build());
+				generator.generateKeyPair();
+				return;
+			} catch (GeneralSecurityException | RuntimeException e) {
+				deleteBiometricKey();
+				if (attempt == 1) {
+					throw e instanceof GeneralSecurityException
+							? (GeneralSecurityException) e
+							: new GeneralSecurityException(e);
+				}
+			}
+		}
+	}
+
+	public byte[] sealForBiometric(byte[] secret)
+			throws GeneralSecurityException {
+		java.security.cert.Certificate cert =
+				keyStore.getCertificate(biometricAlias());
+		if (cert == null) {
+			throw new GeneralSecurityException("Biometric key missing");
+		}
+		java.security.PublicKey held = cert.getPublicKey();
+		java.security.PublicKey open = java.security.KeyFactory
+				.getInstance(held.getAlgorithm())
+				.generatePublic(new java.security.spec.X509EncodedKeySpec(
+						held.getEncoded()));
+		Cipher cipher = Cipher.getInstance(RSA_OAEP);
+		cipher.init(Cipher.ENCRYPT_MODE, open, oaep());
+		return cipher.doFinal(secret);
+	}
+
+	public Cipher biometricOpener() throws GeneralSecurityException {
+		java.security.Key key = keyStore.getKey(biometricAlias(), null);
+		if (key == null) {
+			throw new GeneralSecurityException("Biometric key missing");
+		}
+		Cipher cipher = Cipher.getInstance(RSA_OAEP);
+		cipher.init(Cipher.DECRYPT_MODE, key, oaep());
+		return cipher;
+	}
+
+	public void deleteBiometricKey() {
+		deleteQuietly(biometricAlias());
+	}
+
 	public void deleteVaultKeys() throws KeyStoreException {
 		String alias = alias();
 		if (keyStore.containsAlias(alias)) {
@@ -288,6 +378,7 @@ public class VaultKeystore {
 		}
 		deleteSlot(SLOT_A);
 		deleteSlot(SLOT_B);
+		deleteBiometricKey();
 		if (LEGACY_KEY_ALIAS.equals(alias)
 				&& keyStore.containsAlias(VAULT_BIOMETRIC_KEY_ALIAS)) {
 			keyStore.deleteEntry(VAULT_BIOMETRIC_KEY_ALIAS);

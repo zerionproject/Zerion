@@ -996,6 +996,7 @@ public class VaultManager
 			unlockThrottle.reset();
 			updateActivity();
 			isUnlocked = true;
+			sealForBiometrics();
 
 			invalidateCache();
 
@@ -1037,6 +1038,124 @@ public class VaultManager
 				Thread.currentThread().interrupt();
 			}
 		}
+	}
+
+	static final long BIOMETRIC_SEAL_LIFETIME_MS = TimeUnit.HOURS.toMillis(24);
+
+	@Nullable
+	private byte[] biometricSeal;
+	private long biometricSealedAt;
+
+	public boolean isBiometricUnlockEnabled() {
+		return keystore.hasBiometricKey();
+	}
+
+	public synchronized boolean canUnlockWithBiometrics() {
+		if (isUnlocked || biometricSeal == null) return false;
+		if (!keystore.hasBiometricKey()) {
+			dropBiometricSeal();
+			return false;
+		}
+		long age = android.os.SystemClock.elapsedRealtime()
+				- biometricSealedAt;
+		if (age < 0 || age > BIOMETRIC_SEAL_LIFETIME_MS) {
+			dropBiometricSeal();
+			return false;
+		}
+		return true;
+	}
+
+	public synchronized void enableBiometricUnlock() throws Exception {
+		if (!isUnlocked || vaultMasterKey == null) {
+			throw new SecurityException(UNLOCK_FIRST);
+		}
+		keystore.createBiometricKey();
+		sealForBiometrics();
+		if (biometricSeal == null) {
+			keystore.deleteBiometricKey();
+			throw new java.security.GeneralSecurityException(
+					"Biometric key unusable");
+		}
+	}
+
+	public synchronized void disableBiometricUnlock() {
+		keystore.deleteBiometricKey();
+		dropBiometricSeal();
+	}
+
+	@Nullable
+	public synchronized javax.crypto.Cipher biometricOpener() {
+		if (!canUnlockWithBiometrics()) return null;
+		try {
+			return keystore.biometricOpener();
+		} catch (android.security.keystore
+				.KeyPermanentlyInvalidatedException e) {
+			disableBiometricUnlock();
+			return null;
+		} catch (java.security.GeneralSecurityException
+				| RuntimeException e) {
+			return null;
+		}
+	}
+
+	public synchronized UnlockResult unlockWithBiometrics(
+			javax.crypto.Cipher authenticated, long mark) {
+		if (!canUnlockWithBiometrics() || !vaultExists()) {
+			return UnlockResult.REFUSED;
+		}
+		byte[] seal = biometricSeal;
+		byte[] key;
+		try {
+			key = authenticated.doFinal(seal);
+		} catch (java.security.GeneralSecurityException
+				| RuntimeException e) {
+			dropBiometricSeal();
+			return UnlockResult.REFUSED;
+		}
+		try {
+			if (currentHeader == null) loadVaultHeader();
+		} catch (Exception | OutOfMemoryError e) {
+			SecureMemory.shred(key);
+			return UnlockResult.REFUSED;
+		}
+		byte[] previous = this.vaultMasterKey;
+		this.vaultMasterKey = key;
+		if (previous != null && previous != key) {
+			SecureMemory.shred(previous);
+		}
+		updateActivity();
+		isUnlocked = true;
+		invalidateCache();
+		try {
+			location.onUnlocked();
+		} catch (RuntimeException ignored) {
+		}
+		if (lockRequests.get() != mark) {
+			lockVault();
+		} else if (mark > completedUnlockMark) {
+			completedUnlockMark = mark;
+		}
+		return UnlockResult.OPENED;
+	}
+
+	private void sealForBiometrics() {
+		dropBiometricSeal();
+		if (vaultMasterKey == null || !keystore.hasBiometricKey()) return;
+		try {
+			biometricSeal = keystore.sealForBiometric(vaultMasterKey);
+			biometricSealedAt = android.os.SystemClock.elapsedRealtime();
+		} catch (java.security.GeneralSecurityException
+				| RuntimeException e) {
+			biometricSeal = null;
+		}
+	}
+
+	private void dropBiometricSeal() {
+		if (biometricSeal != null) {
+			java.util.Arrays.fill(biometricSeal, (byte) 0);
+			biometricSeal = null;
+		}
+		biometricSealedAt = 0L;
 	}
 
 	public synchronized void lockVault() {
@@ -1555,6 +1674,9 @@ public class VaultManager
 
 	public void wipeVault() throws Exception {
 		lockVault();
+		synchronized (this) {
+			dropBiometricSeal();
+		}
 		if (!location.isAvailable()) {
 			for (java.io.File dir : location.allVaultDirectories()) {
 				SecureFileIO.wipeVaultAt(context, dir);
@@ -1627,6 +1749,7 @@ public class VaultManager
 		this.currentHeader = newHeader;
 		byte[] previous = this.vaultMasterKey;
 		this.vaultMasterKey = newMasterKey;
+		sealForBiometrics();
 		try {
 			if (previous != null) SecureMemory.shred(previous);
 			finishRekeyQuietly();

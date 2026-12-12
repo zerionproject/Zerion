@@ -1860,6 +1860,13 @@
 	<string name="vault_rate_limit">Too many failed attempts. Please wait %d seconds.</string>
 	<string name="vault_change_password">Change Password</string>
 	<string name="vault_enable_biometric">Enable biometric unlock</string>
+	<string name="vault_biometric_summary">Opens the vault with your fingerprint or face after you have typed the vault password once since signing in. The password is asked again after 24 hours. Anyone who can make you touch the sensor can open the vault this way.</string>
+	<string name="vault_biometric_confirm_message">Type the vault password to turn this on.</string>
+	<string name="vault_biometric_turn_on">Turn on</string>
+	<string name="vault_biometric_use_password">Use password</string>
+	<string name="vault_biometric_use_password_now">Type the vault password this time.</string>
+	<string name="vault_biometric_unavailable">Biometric unlock could not be turned on. Add a fingerprint or face in the phone\'s settings first.</string>
+	<string name="vault_unlock_use_biometrics">Use fingerprint or face</string>
 	<string name="vault_auto_lock_timeout">Auto-lock timeout</string>
 	<string name="vault_select_image">Select Image</string>
 	<string name="vault_select_document">Select Document</string>

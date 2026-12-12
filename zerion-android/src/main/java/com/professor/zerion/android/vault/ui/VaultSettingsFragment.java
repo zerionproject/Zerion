@@ -53,6 +53,7 @@ public class VaultSettingsFragment extends BaseFragment {
 
 	private SwitchMaterial clipboardSwitch;
 	private SwitchMaterial hideContentSwitch;
+	private SwitchMaterial biometricSwitch;
 	private TextView clipboardTimeoutValue;
 	private View clipboardCard;
 
@@ -86,6 +87,7 @@ public class VaultSettingsFragment extends BaseFragment {
 		autolockValue = view.findViewById(R.id.autolock_value);
 		clipboardSwitch = view.findViewById(R.id.clipboard_switch);
 		hideContentSwitch = view.findViewById(R.id.hide_content_switch);
+		biometricSwitch = view.findViewById(R.id.biometric_switch);
 		clipboardTimeoutValue = view.findViewById(R.id.clipboard_timeout_value);
 		clipboardCard = view.findViewById(R.id.clipboard_card);
 
@@ -194,6 +196,10 @@ public class VaultSettingsFragment extends BaseFragment {
 			saveSetting("hide_content_enabled", isChecked);
 		});
 
+		bindBiometricSwitch(viewModel.isBiometricUnlockEnabled());
+		viewModel.getBiometricUnlock().observe(getViewLifecycleOwner(),
+				enabled -> bindBiometricSwitch(Boolean.TRUE.equals(enabled)));
+
 		exportCard.setOnClickListener(v -> showExportDialog());
 
 		wipeVaultCard.setOnClickListener(v -> showWipeVaultDialog());
@@ -202,6 +208,49 @@ public class VaultSettingsFragment extends BaseFragment {
 			VaultDashboardFragment fragment = VaultDashboardFragment.newInstance();
 			showNextFragment(fragment);
 		});
+	}
+
+	private void bindBiometricSwitch(boolean enabled) {
+		biometricSwitch.setOnCheckedChangeListener(null);
+		biometricSwitch.setChecked(enabled);
+		biometricSwitch.setOnCheckedChangeListener((button, checked) -> {
+			if (!checked) {
+				viewModel.setBiometricUnlock(false, null);
+			} else if (!VaultBiometrics.available(requireContext())) {
+				bindBiometricSwitch(false);
+				showToast(getString(R.string.vault_biometric_unavailable));
+			} else {
+				bindBiometricSwitch(false);
+				askPasswordForBiometrics();
+			}
+		});
+	}
+
+	private void askPasswordForBiometrics() {
+		SecurePasswordEditText field =
+				new SecurePasswordEditText(requireContext());
+		field.setHint(R.string.vault_password_hint);
+		IncognitoInputHelper.configurePasswordField(field);
+		com.professor.zerion.android.util.DialogFields.style(field);
+		android.widget.FrameLayout holder =
+				new android.widget.FrameLayout(requireContext());
+		int pad = Math.round(
+				20 * getResources().getDisplayMetrics().density);
+		holder.setPadding(pad, 0, pad, 0);
+		holder.addView(field);
+		new SecureAlertDialogBuilder(requireContext())
+				.setTitle(R.string.vault_enable_biometric)
+				.setMessage(R.string.vault_biometric_confirm_message)
+				.setView(holder)
+				.setPositiveButton(R.string.vault_biometric_turn_on,
+						(dialog, which) -> {
+							char[] typed = field.getPasswordChars();
+							field.clearPassword();
+							viewModel.setBiometricUnlock(true, typed);
+						})
+				.setNegativeButton(R.string.cancel,
+						(dialog, which) -> field.clearPassword())
+				.show();
 	}
 
 	private void showChangePasswordDialog() {

@@ -38,6 +38,7 @@ public class VaultUnlockFragment extends BaseFragment {
 	private ProgressBar progressBar;
 	private TextView titleText;
 	private TextView subtitleText;
+	private View biometricButton;
 
 	public static VaultUnlockFragment newInstance() {
 		return new VaultUnlockFragment();
@@ -60,6 +61,7 @@ public class VaultUnlockFragment extends BaseFragment {
 		progressBar = view.findViewById(R.id.progress_bar);
 		titleText = view.findViewById(R.id.vault_unlock_title_text);
 		subtitleText = view.findViewById(R.id.vault_unlock_subtitle_text);
+		biometricButton = view.findViewById(R.id.vault_biometric_button);
 
 		IncognitoInputHelper.configurePasswordField(passwordInput);
 
@@ -77,6 +79,37 @@ public class VaultUnlockFragment extends BaseFragment {
 		setupUnlockButton();
 		setupPasswordInput();
 		observeViewModel();
+		biometricButton.setOnClickListener(v -> askForBiometrics());
+	}
+
+	@Override
+	public void onResume() {
+		super.onResume();
+		showBiometricButton();
+	}
+
+	private void showBiometricButton() {
+		boolean choosing = Boolean.TRUE.equals(
+				viewModel.getUnlockConfirmation().getValue())
+				|| Boolean.TRUE.equals(
+						viewModel.getUnlockNewPassword().getValue());
+		boolean offered = !choosing && viewModel.canUnlockWithBiometrics()
+				&& VaultBiometrics.available(requireContext());
+		biometricButton.setVisibility(offered ? View.VISIBLE : View.GONE);
+	}
+
+	private void askForBiometrics() {
+		javax.crypto.Cipher opener = viewModel.biometricOpener();
+		if (opener == null) {
+			showBiometricButton();
+			passwordLayout.setError(
+					getString(R.string.vault_biometric_use_password_now));
+			return;
+		}
+		VaultBiometrics.ask(this, opener, authenticated -> {
+			setInputsEnabled(false);
+			viewModel.unlockWithBiometrics(authenticated);
+		});
 	}
 
 	private void setupPasswordInput() {
@@ -120,6 +153,7 @@ public class VaultUnlockFragment extends BaseFragment {
 		viewModel.getIsLoading().observe(getViewLifecycleOwner(), isLoading -> {
 			progressBar.setVisibility(isLoading ? View.VISIBLE : View.GONE);
 			setInputsEnabled(!isLoading);
+			if (!isLoading) showBiometricButton();
 		});
 
 		viewModel.getErrorMessage().observe(getViewLifecycleOwner(), error -> {
@@ -193,11 +227,13 @@ public class VaultUnlockFragment extends BaseFragment {
 			passwordInput.requestFocus();
 			subtitleText.announceForAccessibility(subtitleText.getText());
 		}
+		showBiometricButton();
 	}
 
 	private void setInputsEnabled(boolean enabled) {
 		passwordInput.setEnabled(enabled);
 		unlockButton.setEnabled(enabled);
+		biometricButton.setEnabled(enabled);
 	}
 
 	@Override

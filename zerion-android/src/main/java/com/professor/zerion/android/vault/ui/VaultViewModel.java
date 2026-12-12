@@ -1933,6 +1933,90 @@ public class VaultViewModel extends AndroidViewModel {
 		}
 	}
 
+	private final MutableLiveData<Boolean> biometricUnlock =
+			new MutableLiveData<>();
+
+	public LiveData<Boolean> getBiometricUnlock() {
+		return biometricUnlock;
+	}
+
+	public boolean isBiometricUnlockEnabled() {
+		return vaultManager.isBiometricUnlockEnabled();
+	}
+
+	public boolean canUnlockWithBiometrics() {
+		return vaultManager.canUnlockWithBiometrics();
+	}
+
+	@Nullable
+	public javax.crypto.Cipher biometricOpener() {
+		return vaultManager.biometricOpener();
+	}
+
+	public void unlockWithBiometrics(javax.crypto.Cipher authenticated) {
+		isLoading.postValue(true);
+		long pendingMark = vaultManager.markUnlockPending();
+		try {
+			dbExecutor.execute(() -> {
+				try {
+					VaultManager.UnlockResult result = vaultManager
+							.unlockWithBiometrics(authenticated, pendingMark);
+					if (result == VaultManager.UnlockResult.OPENED
+							&& vaultManager.isUnlocked()) {
+						errorMessage.postValue(null);
+						vaultState.postValue(VaultState.UNLOCKED);
+						loadVaultItems();
+					} else if (result == VaultManager.UnlockResult.OPENED) {
+						vaultState.postValue(VaultState.LOCKED);
+					} else {
+						errorMessage.postValue(
+								text(R.string.vault_biometric_use_password_now));
+					}
+				} finally {
+					isLoading.postValue(false);
+				}
+			});
+		} catch (java.util.concurrent.RejectedExecutionException e) {
+			vaultManager.cancelUnlockPending();
+			errorMessage.postValue(text(R.string.vault_msg_unlock_failed));
+			isLoading.postValue(false);
+		}
+	}
+
+	public void setBiometricUnlock(boolean enabled,
+			@Nullable char[] password) {
+		if (!enabled) {
+			if (password != null) Arrays.fill(password, '\0');
+			vaultManager.disableBiometricUnlock();
+			biometricUnlock.postValue(false);
+			return;
+		}
+		if (password == null) {
+			biometricUnlock.postValue(false);
+			return;
+		}
+		isLoading.postValue(true);
+		dbExecutor.execute(() -> {
+			try {
+				if (!vaultManager.verifyMasterPassword(password)) {
+					errorMessage.postValue(
+							text(R.string.vault_incorrect_password));
+					biometricUnlock.postValue(false);
+					return;
+				}
+				vaultManager.enableBiometricUnlock();
+				biometricUnlock.postValue(true);
+			} catch (Exception e) {
+				errorMessage.postValue(
+						text(R.string.vault_biometric_unavailable));
+				biometricUnlock.postValue(false);
+			} finally {
+				Arrays.fill(password, '\0');
+				isLoading.postValue(false);
+			}
+		});
+	}
+
 	private static boolean keepsChoosing(VaultManager.UnlockResult result) {
 		return result == VaultManager.UnlockResult.CONFIRM_NEEDED
 				|| result == VaultManager.UnlockResult.NEW_PASSWORD_REFUSED
