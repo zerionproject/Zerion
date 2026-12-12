@@ -10,7 +10,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
-import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -51,9 +51,9 @@ public class VaultSettingsFragment extends BaseFragment {
 	private View autolockCard;
 	private TextView autolockValue;
 
-	private SwitchMaterial clipboardSwitch;
-	private SwitchMaterial hideContentSwitch;
-	private SwitchMaterial biometricSwitch;
+	private MaterialSwitch clipboardSwitch;
+	private MaterialSwitch hideContentSwitch;
+	private MaterialSwitch biometricSwitch;
 	private TextView clipboardTimeoutValue;
 	private View clipboardCard;
 

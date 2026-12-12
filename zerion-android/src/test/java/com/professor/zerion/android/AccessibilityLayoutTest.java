@@ -319,7 +319,7 @@ public class AccessibilityLayoutTest {
 		int checked = 0;
 		for (File f : layouts()) {
 			for (Element e : all(parse(f))) {
-				if (!tag(e).endsWith("Switch") && !tag(e).endsWith("SwitchMaterial")
+				if (!tag(e).endsWith("Switch") && !tag(e).endsWith("MaterialSwitch")
 						&& !tag(e).endsWith("SwitchCompat")) {
 					continue;
 				}

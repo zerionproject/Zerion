@@ -44,9 +44,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/offline_mode_switch"
 					android:contentDescription="@string/offline_mode_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:checked="false" />
@@ -270,9 +271,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/cover_traffic_switch"
 					android:contentDescription="@string/cover_traffic_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:checked="false" />
@@ -304,9 +306,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/keep_awake_switch"
 					android:contentDescription="@string/keep_awake_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:checked="false" />
@@ -451,9 +454,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/i2p_switch"
 					android:contentDescription="@string/i2p_toggle_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:checked="false" />
@@ -486,9 +490,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/i2p_direct_reseed_switch"
 					android:contentDescription="@string/i2p_direct_reseed_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:checked="false" />
@@ -557,9 +562,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/mesh_switch"
 					android:contentDescription="@string/mesh_toggle_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:checked="false" />
@@ -695,9 +701,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/mesh_pause_switch"
 					android:contentDescription="@string/mesh_pause_screen_off_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:checked="false" />

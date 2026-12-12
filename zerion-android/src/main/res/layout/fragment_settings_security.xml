@@ -46,9 +46,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/lock_switch"
 					android:contentDescription="@string/pref_lock_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content" />
 
@@ -77,9 +78,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/screenshot_protection_switch"
 					android:contentDescription="@string/pref_screenshot_protection_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:checked="true" />
@@ -179,9 +181,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/exit_on_lock_screen_switch"
 					android:contentDescription="@string/pref_exit_on_lock_screen_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content" />
 
@@ -287,9 +290,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/typing_indicators_switch"
 					android:contentDescription="@string/pref_typing_indicators_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:checked="true" />
@@ -327,9 +331,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/voice_calls_switch"
 					android:contentDescription="@string/pref_voice_calls_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content" />
 
@@ -358,9 +363,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/video_calls_switch"
 					android:contentDescription="@string/pref_video_calls_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content" />
 
@@ -441,9 +447,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/decoy_switch"
 					android:contentDescription="@string/decoy_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content" />
 
@@ -613,9 +620,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/wipe_on_failed_logins_switch"
 					android:contentDescription="@string/pref_wipe_on_failed_logins_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content" />
 

@@ -8,7 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
-import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.professor.zerion.R;
 import com.professor.zerion.android.navdrawer.PluginViewModel;
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
@@ -146,7 +146,7 @@ public class LifecycleTests {
 		runOnUi(() -> Toast.makeText(app, text, Toast.LENGTH_LONG).show());
 	}
 
-	private void bindSwitch(SwitchMaterial s, String key) {
+	private void bindSwitch(MaterialSwitch s, String key) {
 		ioExecutor.execute(() -> {
 			boolean on = false;
 			try {

@@ -13,7 +13,7 @@ import android.widget.Toast;
 
 import android.content.SharedPreferences;
 
-import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.professor.zerion.R;
 import com.professor.zerion.android.AppModule;
 
@@ -80,13 +80,13 @@ public class NotificationsFragment extends Fragment {
 	private SettingsViewModel viewModel;
 	private NotificationsManager nm;
 
-	private SwitchMaterial notifySignInSwitch;
-	private SwitchMaterial notifyPrivateMessagesSwitch;
-	private SwitchMaterial notifyGroupMessagesSwitch;
-	private SwitchMaterial notifyChannelPostsSwitch;
-	private SwitchMaterial notifyVoiceCallsSwitch;
-	private SwitchMaterial notifyVibrationSwitch;
-	private SwitchMaterial notifyQuickReplySwitch;
+	private MaterialSwitch notifySignInSwitch;
+	private MaterialSwitch notifyPrivateMessagesSwitch;
+	private MaterialSwitch notifyGroupMessagesSwitch;
+	private MaterialSwitch notifyChannelPostsSwitch;
+	private MaterialSwitch notifyVoiceCallsSwitch;
+	private MaterialSwitch notifyVibrationSwitch;
+	private MaterialSwitch notifyQuickReplySwitch;
 	private View notifySoundCard;
 	private TextView notifySoundValue;
 	private View notifyPrivateMessagesCard;

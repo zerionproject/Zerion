@@ -61,7 +61,7 @@ public class TextContrastTest {
 	private static final List<String> TEXT_TAGS = Arrays.asList("TextView",
 			"EmojiTextView", "AppCompatTextView", "MaterialTextView", "Button",
 			"MaterialButton", "EditText", "EmojiEditText", "TextInputEditText",
-			"CheckBox", "MaterialCheckBox", "SwitchMaterial", "MaterialSwitch",
+			"CheckBox", "MaterialCheckBox", "MaterialSwitch",
 			"RadioButton", "Chip");
 	private static final List<String> BUTTON_TAGS = Arrays.asList("Button",
 			"MaterialButton", "AppCompatButton");

@@ -4,7 +4,7 @@ import android.app.Dialog;
 import android.content.DialogInterface;
 import android.os.Looper;
 
-import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
 
@@ -33,7 +33,7 @@ public class WipeOnFailedLoginsOptInTest {
 	@Test
 	public void theSwitchAloneNeverEnablesErasure() {
 		SecurityFragment fragment = host();
-		SwitchMaterial sw = fragment.requireView()
+		MaterialSwitch sw = fragment.requireView()
 				.findViewById(R.id.wipe_on_failed_logins_switch);
 		assertNotNull(sw);
 		assertFalse(fragment.bruteForceProtection.isWipeOnRepeatedFailures());
@@ -63,7 +63,7 @@ public class WipeOnFailedLoginsOptInTest {
 	@Test
 	public void onlyTheConfirmButtonEnablesErasureAndTheSwitchDisablesIt() {
 		SecurityFragment fragment = host();
-		SwitchMaterial sw = fragment.requireView()
+		MaterialSwitch sw = fragment.requireView()
 				.findViewById(R.id.wipe_on_failed_logins_switch);
 		press(sw);
 		AlertDialog dialog = latestDialog();
@@ -90,7 +90,7 @@ public class WipeOnFailedLoginsOptInTest {
 		return fragment;
 	}
 
-	private static void press(SwitchMaterial sw) {
+	private static void press(MaterialSwitch sw) {
 		sw.setPressed(true);
 		sw.performClick();
 		sw.setPressed(false);

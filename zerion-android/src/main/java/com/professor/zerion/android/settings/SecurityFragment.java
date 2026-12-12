@@ -12,7 +12,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
-import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
@@ -76,12 +76,12 @@ public class SecurityFragment extends Fragment {
 	private SettingsViewModel viewModel;
 	private WipePasswordManager wipePasswordManager;
 
-	private SwitchMaterial lockSwitch;
-	private SwitchMaterial screenshotProtectionSwitch;
-	private SwitchMaterial typingIndicatorsSwitch;
-	private SwitchMaterial voiceCallsSwitch;
-	private SwitchMaterial videoCallsSwitch;
-	private SwitchMaterial wipeOnFailedLoginsSwitch;
+	private MaterialSwitch lockSwitch;
+	private MaterialSwitch screenshotProtectionSwitch;
+	private MaterialSwitch typingIndicatorsSwitch;
+	private MaterialSwitch voiceCallsSwitch;
+	private MaterialSwitch videoCallsSwitch;
+	private MaterialSwitch wipeOnFailedLoginsSwitch;
 	private View lockTimeoutCard;
 	private TextView lockTimeoutValue;
 	private View lockTimeoutActionCard;
@@ -91,7 +91,7 @@ public class SecurityFragment extends Fragment {
 	private View changePasswordCard;
 	private View wipePasswordCard;
 	private TextView wipePasswordSummary;
-	private SwitchMaterial decoySwitch;
+	private MaterialSwitch decoySwitch;
 	private View decoySetCodeCard;
 	private TextView decoySetCodeSummary;
 
@@ -179,7 +179,7 @@ public class SecurityFragment extends Fragment {
 		lockTimeoutCard.setOnClickListener(v -> showTimeoutDialog());
 		lockTimeoutActionCard.setOnClickListener(v ->
 				showTimeoutActionDialog());
-		SwitchMaterial exitOnLockScreen = view.findViewById(
+		MaterialSwitch exitOnLockScreen = view.findViewById(
 				R.id.exit_on_lock_screen_switch);
 		viewModel.getExitOnLockScreen().observe(getViewLifecycleOwner(),
 				shown -> {

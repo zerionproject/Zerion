@@ -111,7 +111,7 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/biometric_switch"
 					android:contentDescription="@string/vault_enable_biometric"
 					android:layout_width="wrap_content"
@@ -155,9 +155,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/clipboard_switch"
 					android:contentDescription="@string/vault_settings_clear_clipboard"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:checked="true" />
@@ -187,9 +188,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/hide_content_switch"
 					android:contentDescription="@string/vault_settings_hide_content"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:checked="true" />

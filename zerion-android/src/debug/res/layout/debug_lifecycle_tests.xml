@@ -104,7 +104,7 @@
 
 			</LinearLayout>
 
-			<com.google.android.material.switchmaterial.SwitchMaterial
+			<com.google.android.material.materialswitch.MaterialSwitch
 				android:id="@+id/lifecycle_skip_auth_switch"
 				android:contentDescription="@string/lifecycle_skip_auth_title"
 				android:layout_width="wrap_content"
@@ -138,7 +138,7 @@
 
 			</LinearLayout>
 
-			<com.google.android.material.switchmaterial.SwitchMaterial
+			<com.google.android.material.materialswitch.MaterialSwitch
 				android:id="@+id/lifecycle_hold_switch"
 				android:contentDescription="@string/lifecycle_hold_title"
 				android:layout_width="wrap_content"

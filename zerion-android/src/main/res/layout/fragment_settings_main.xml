@@ -583,9 +583,10 @@
 
 				</LinearLayout>
 
-				<com.google.android.material.switchmaterial.SwitchMaterial
+				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/updates_auto_switch"
 					android:contentDescription="@string/updates_auto_title"
+					android:layout_marginStart="12dp"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content" />
 

@@ -17,7 +17,7 @@ import android.widget.Toast;
 
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
-import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -62,7 +62,7 @@ public class SecureNoteFragment extends BaseFragment {
 	private TextInputLayout notePasswordConfirmLayout;
 	private TextInputEditText notePasswordConfirmInput;
 	private boolean openedWithPassword = false;
-	private SwitchMaterial lockNoteSwitch;
+	private MaterialSwitch lockNoteSwitch;
 	private ExtendedFloatingActionButton saveFab;
 	private FrameLayout progressOverlay;
 

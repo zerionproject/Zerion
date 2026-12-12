@@ -9,7 +9,7 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 
-import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
@@ -197,7 +197,7 @@ public class SecureNoteSaveTest {
 
 	private static void protect(SecureNoteFragment screen, String password,
 			String confirmation) {
-		((SwitchMaterial) screen.requireView()
+		((MaterialSwitch) screen.requireView()
 				.findViewById(R.id.lock_note_switch)).setChecked(true);
 		((EditText) screen.requireView()
 				.findViewById(R.id.note_password_input)).setText(password);
@@ -268,7 +268,7 @@ public class SecureNoteSaveTest {
 	}
 
 	private static boolean isLocked(SecureNoteFragment screen) {
-		return ((SwitchMaterial) screen.requireView()
+		return ((MaterialSwitch) screen.requireView()
 				.findViewById(R.id.lock_note_switch)).isChecked();
 	}
 

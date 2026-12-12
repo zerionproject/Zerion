@@ -74,7 +74,7 @@ public class SettingsFragment extends Fragment {
 		View card = view.findViewById(R.id.updates_card);
 		TextView summary = view.findViewById(R.id.updates_summary);
 		View autoRow = view.findViewById(R.id.updates_auto_row);
-		com.google.android.material.switchmaterial.SwitchMaterial autoSwitch =
+		com.google.android.material.materialswitch.MaterialSwitch autoSwitch =
 				view.findViewById(R.id.updates_auto_switch);
 		String store = updateChecker.storeName();
 		if (store != null) {

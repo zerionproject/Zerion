@@ -150,6 +150,11 @@
 		<item name="android:popupBackground">@drawable/bg_popup_menu</item>
 	</style>
 
+	<style name="Zerion.PopupMenu.Platform" parent="android:Widget.Material.PopupMenu">
+		<item name="android:popupBackground">@drawable/bg_popup_menu</item>
+		<item name="android:popupElevation">6dp</item>
+	</style>
+
 	<style name="PopupMenu" parent="">
 		<item name="android:colorBackground">@color/zerion_card_bg</item>
 		<item name="android:textColor">@color/zerion_text_primary</item>
@@ -218,10 +223,13 @@
 	</style>
 
 	<style name="Zerion.EditText" parent="Widget.AppCompat.EditText">
-		<item name="android:background">@android:color/transparent</item>
+		<item name="android:background">@drawable/bg_text_field</item>
 		<item name="android:textColor">@color/zerion_text_primary</item>
 		<item name="android:textColorHint">@color/zerion_hint</item>
-		<item name="android:padding">12dp</item>
+		<item name="android:paddingStart">16dp</item>
+		<item name="android:paddingEnd">16dp</item>
+		<item name="android:paddingTop">14dp</item>
+		<item name="android:paddingBottom">14dp</item>
 	</style>
 
 	<style name="Divider">

@@ -12,7 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.professor.zerion.R;
 import com.professor.zerion.android.AppModule;
 import com.professor.zerion.android.activity.ActivityComponent;
@@ -63,8 +63,8 @@ public class ChatSettingsActivity extends ZerionActivity {
 	private View verifiedPill;
 	private TextView nicknameValue;
 	private View safetyNumberState;
-	private SwitchMaterial muteNotificationsSwitch;
-	private SwitchMaterial vibrationSwitch;
+	private MaterialSwitch muteNotificationsSwitch;
+	private MaterialSwitch vibrationSwitch;
 	private TextView securityLevelTitle;
 	private TextView securityLevelDescription;
 	private TextView disappearingMessagesValue;

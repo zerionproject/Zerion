@@ -84,6 +84,7 @@
 		<item name="toolbarStyle">@style/ZerionToolbar</item>
 		<item name="actionOverflowButtonStyle">@style/Zerion.ActionButton.Overflow</item>
 		<item name="popupMenuStyle">@style/Zerion.PopupMenu</item>
+		<item name="android:popupMenuStyle">@style/Zerion.PopupMenu.Platform</item>
 		<item name="actionOverflowMenuStyle">@style/Zerion.PopupMenu.Overflow</item>
 		<item name="alertDialogTheme">@style/ZerionDialogTheme.Neutral</item>
 		<item name="materialAlertDialogTheme">@style/ThemeOverlay.Zerion.MaterialAlertDialog</item>
@@ -95,6 +96,7 @@
 		<item name="colorControlHighlight">@color/zerion_ripple</item>
 		<item name="selectableItemBackground">?android:attr/selectableItemBackground</item>
 		<item name="android:editTextStyle">@style/Zerion.EditText</item>
+		<item name="textInputStyle">@style/Zerion.TextInput.Login.Themed</item>
 		<item name="android:listDivider">@android:color/transparent</item>
 		<item name="android:divider">@android:color/transparent</item>
 	</style>

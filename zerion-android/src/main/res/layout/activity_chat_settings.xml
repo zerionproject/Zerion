@@ -412,8 +412,9 @@
 						android:importantForAccessibility="no"
 						android:text="@string/mute_notifications" />
 
-					<com.google.android.material.switchmaterial.SwitchMaterial
+					<com.google.android.material.materialswitch.MaterialSwitch
 						android:id="@+id/mute_notifications_switch"
+						android:layout_marginStart="12dp"
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:contentDescription="@string/mute_notifications" />
@@ -437,8 +438,9 @@
 						android:importantForAccessibility="no"
 						android:text="@string/vibration" />
 
-					<com.google.android.material.switchmaterial.SwitchMaterial
+					<com.google.android.material.materialswitch.MaterialSwitch
 						android:id="@+id/vibration_switch"
+						android:layout_marginStart="12dp"
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:contentDescription="@string/vibration" />

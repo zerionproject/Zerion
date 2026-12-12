@@ -14,7 +14,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
-import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.professor.zerion.R;
 
 import org.zerionproject.core.api.db.DbException;
@@ -87,19 +87,19 @@ public class ConnectionsFragment extends Fragment {
 	private ConnectionsManager connectionsManager;
 	private PluginViewModel pluginViewModel;
 
-	private SwitchMaterial i2pSwitch;
-	private SwitchMaterial i2pDirectReseedSwitch;
+	private MaterialSwitch i2pSwitch;
+	private MaterialSwitch i2pDirectReseedSwitch;
 	private View i2pDirectReseedCard;
-	private SwitchMaterial meshSwitch;
+	private MaterialSwitch meshSwitch;
 	private TextView meshAliasValue;
 	private TextView meshRangeValue;
 	private boolean meshShortRange = false;
 	private TextView meshReachValue;
 	private boolean meshOpen = false;
-	private SwitchMaterial meshPauseSwitch;
-	private SwitchMaterial offlineModeSwitch;
-	private SwitchMaterial coverTrafficSwitch;
-	private SwitchMaterial keepAwakeSwitch;
+	private MaterialSwitch meshPauseSwitch;
+	private MaterialSwitch offlineModeSwitch;
+	private MaterialSwitch coverTrafficSwitch;
+	private MaterialSwitch keepAwakeSwitch;
 	private boolean enableMeshForOffline = false;
 
 	private final ActivityResultLauncher<String[]> meshPermissionLauncher =
