@@ -18,6 +18,8 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.activity.ZerionActivity;
+import com.professor.zerion.android.util.ActionSheet;
+import com.professor.zerion.android.util.ConfirmSheet;
 import com.professor.zerion.android.util.DisplayNames;
 import com.professor.zerion.android.widget.OnboardingFullDialogFragment;
 
@@ -399,10 +401,12 @@ public class GroupTrAdminActivity extends ZerionActivity {
 	}
 
 	private void confirmRevoke(GroupTrState s, GroupTrSentInvite invite) {
-		new SecureAlertDialogBuilder(this)
-				.setMessage(getString(R.string.grouptr_confirm_revoke,
+		new ConfirmSheet(this)
+				.icon(R.drawable.ic_close, true)
+				.title(getString(R.string.grouptr_revoke_invite))
+				.message(getString(R.string.grouptr_confirm_revoke,
 						DisplayNames.isolate(invite.getContactName())))
-				.setPositiveButton(R.string.grouptr_revoke_invite, (d, w) ->
+				.danger(R.string.grouptr_revoke_invite, () ->
 						ioExecutor.execute(() -> {
 							try {
 								groupTrManager.revokeInvite(s.getGroupId(),
@@ -413,7 +417,7 @@ public class GroupTrAdminActivity extends ZerionActivity {
 										toast(R.string.grouptr_error_save));
 							}
 						}))
-				.setNegativeButton(android.R.string.cancel, null)
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 
@@ -467,7 +471,7 @@ public class GroupTrAdminActivity extends ZerionActivity {
 		actionTtl.setVisibility(View.VISIBLE);
 		actionTtl.setOnClickListener(v -> {
 			if (isCreator) {
-				showTtlDialog();
+				showTtlDialog(s.getDefaultAutoDeleteTimerMs());
 			} else {
 				new SecureAlertDialogBuilder(this)
 						.setTitle(R.string.grouptr_default_ttl_set)
@@ -544,38 +548,38 @@ public class GroupTrAdminActivity extends ZerionActivity {
 			dangerContainer.addView(msg);
 			return;
 		}
+		if (isCreator) {
+			addDangerRow(R.string.grouptr_dissolve, R.drawable.ic_delete,
+					() -> confirmDissolve(s));
+		} else {
+			addDangerRow(R.string.grouptr_leave, R.drawable.ic_signout,
+					() -> confirmLeave(s));
+		}
+	}
+
+	private void addDangerRow(@androidx.annotation.StringRes int text,
+			@androidx.annotation.DrawableRes int icon, Runnable onClick) {
 		android.util.TypedValue tv = new android.util.TypedValue();
 		getTheme().resolveAttribute(android.R.attr.selectableItemBackground,
 				tv, true);
-		int rippleRes = tv.resourceId;
-		LayoutInflater inf = LayoutInflater.from(this);
-		if (isCreator) {
-			View row = inf.inflate(R.layout.list_item_grouptr_admin_member,
-					dangerContainer, false);
-			row.findViewById(R.id.memberAvatar).setVisibility(View.GONE);
-			row.findViewById(R.id.memberMenuButton).setVisibility(View.GONE);
-			TextView label = row.findViewById(R.id.memberName);
-			label.setText(R.string.grouptr_dissolve);
-			label.setTextColor(resolveColorAttribute(this,
-				R.attr.zerionColorDangerText));
-			row.findViewById(R.id.memberRole).setVisibility(View.GONE);
-			if (rippleRes != 0) row.setBackgroundResource(rippleRes);
-			row.setOnClickListener(v -> confirmDissolve(s));
-			dangerContainer.addView(row);
-		} else {
-			View row = inf.inflate(R.layout.list_item_grouptr_admin_member,
-					dangerContainer, false);
-			row.findViewById(R.id.memberAvatar).setVisibility(View.GONE);
-			row.findViewById(R.id.memberMenuButton).setVisibility(View.GONE);
-			TextView label = row.findViewById(R.id.memberName);
-			label.setText(R.string.grouptr_leave);
-			label.setTextColor(resolveColorAttribute(this,
-				R.attr.zerionColorDangerText));
-			row.findViewById(R.id.memberRole).setVisibility(View.GONE);
-			if (rippleRes != 0) row.setBackgroundResource(rippleRes);
-			row.setOnClickListener(v -> confirmLeave(s));
-			dangerContainer.addView(row);
-		}
+		View row = LayoutInflater.from(this).inflate(
+				R.layout.list_item_grouptr_admin_member, dangerContainer,
+				false);
+		row.findViewById(R.id.memberAvatar).setVisibility(View.GONE);
+		row.findViewById(R.id.memberMenuButton).setVisibility(View.GONE);
+		row.findViewById(R.id.memberRole).setVisibility(View.GONE);
+		int danger = resolveColorAttribute(this, R.attr.zerionColorDangerText);
+		TextView label = row.findViewById(R.id.memberName);
+		label.setText(text);
+		label.setTextColor(danger);
+		label.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
+		label.setCompoundDrawablePadding(Math.round(
+				16 * getResources().getDisplayMetrics().density));
+		androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(label,
+				android.content.res.ColorStateList.valueOf(danger));
+		if (tv.resourceId != 0) row.setBackgroundResource(tv.resourceId);
+		row.setOnClickListener(v -> onClick.run());
+		dangerContainer.addView(row);
 	}
 
 	private void bindDetails(GroupTrState s) {
@@ -589,12 +593,11 @@ public class GroupTrAdminActivity extends ZerionActivity {
 	}
 
 	private void showMemberMenu(GroupTrState s, GroupTrMember m) {
-		String removeAction =
-				getString(R.string.grouptr_member_action_remove);
-		new SecureAlertDialogBuilder(this)
-				.setTitle(DisplayNames.clean(m.getName()))
-				.setItems(new String[]{removeAction},
-						(d, which) -> confirmRemove(s, m))
+		new ActionSheet(this)
+				.title(DisplayNames.clean(m.getName()))
+				.danger(R.drawable.ic_person_remove,
+						R.string.grouptr_member_action_remove,
+						() -> confirmRemove(s, m))
 				.show();
 	}
 
@@ -625,51 +628,49 @@ public class GroupTrAdminActivity extends ZerionActivity {
 			toast(R.string.grouptr_no_candidates);
 			return;
 		}
-		String[] names = new String[candidates.size()];
-		for (int i = 0; i < candidates.size(); i++) {
-			names[i] = DisplayNames.clean(
-					candidates.get(i).getAuthor().getName());
+		ActionSheet sheet = new ActionSheet(this)
+				.title(getString(R.string.grouptr_add_member));
+		for (Contact candidate : candidates) {
+			sheet.action(R.drawable.ic_person_add, DisplayNames.clean(
+					candidate.getAuthor().getName()),
+					() -> inviteCandidate(s, candidate));
 		}
-		new SecureAlertDialogBuilder(this)
-				.setTitle(R.string.grouptr_add_member)
-				.setItems(names, (d, which) -> {
-					Contact picked = candidates.get(which);
-					org.zerionproject.core.api.contact.ContactId pickedId =
-							picked.getId();
-					byte[] pub = picked.getAuthor().getPublicKey()
-							.getEncoded();
-					String name = picked.getAuthor().getName();
-					ioExecutor.execute(() -> {
-						try {
-							groupTrManager.inviteContactToGroup(
-									s.getGroupId(), pickedId, pub, name);
-							runOnUiThread(() -> {
-								toast(R.string.grouptr_invite_sent);
-								render();
-							});
-						} catch (org.zerionproject.app.api.grouptr
-								.GroupTrAuthException ex) {
-							runOnUiThread(() -> {
-								if (ex.getReason() == org.zerionproject.app
-										.api.grouptr.GroupTrAuthException
-										.Reason.CONTACT_MUST_UPDATE) {
-									Toast.makeText(this, getString(
-											R.string.grouptr_contact_must_update,
-											name), Toast.LENGTH_LONG).show();
-								} else {
-									toast(R.string.grouptr_error_add);
-								}
-							});
-						} catch (DbException ex) {
-							runOnUiThread(() ->
-									toast(R.string.grouptr_error_add));
-						}
-					});
-				})
-				.show();
+		sheet.show();
 	}
 
-	private void showTtlDialog() {
+	private void inviteCandidate(GroupTrState s, Contact picked) {
+		org.zerionproject.core.api.contact.ContactId pickedId =
+				picked.getId();
+		byte[] pub = picked.getAuthor().getPublicKey().getEncoded();
+		String name = picked.getAuthor().getName();
+		ioExecutor.execute(() -> {
+			try {
+				groupTrManager.inviteContactToGroup(s.getGroupId(), pickedId,
+						pub, name);
+				runOnUiThread(() -> {
+					toast(R.string.grouptr_invite_sent);
+					render();
+				});
+			} catch (org.zerionproject.app.api.grouptr
+					.GroupTrAuthException ex) {
+				runOnUiThread(() -> {
+					if (ex.getReason() == org.zerionproject.app.api.grouptr
+							.GroupTrAuthException.Reason
+							.CONTACT_MUST_UPDATE) {
+						Toast.makeText(this, getString(
+								R.string.grouptr_contact_must_update, name),
+								Toast.LENGTH_LONG).show();
+					} else {
+						toast(R.string.grouptr_error_add);
+					}
+				});
+			} catch (DbException ex) {
+				runOnUiThread(() -> toast(R.string.grouptr_error_add));
+			}
+		});
+	}
+
+	private void showTtlDialog(long current) {
 		final String[] labels = {
 				getString(R.string.grouptr_ttl_off),
 				getString(R.string.grouptr_ttl_5min),
@@ -683,41 +684,46 @@ public class GroupTrAdminActivity extends ZerionActivity {
 				24L * 60 * 60 * 1000, 7L * 24 * 60 * 60 * 1000,
 				30L * 24L * 60 * 60 * 1000
 		};
-		new SecureAlertDialogBuilder(this)
-				.setTitle(R.string.grouptr_default_ttl_set)
-				.setItems(labels, (d, which) -> {
-					long v = values[which];
-					ioExecutor.execute(() -> {
-						try {
-							groupTrManager.setGroupAutoDeleteTimer(
-									groupId, v);
-							int older = groupTrManager
-									.countMembersOnOlderVersion(groupId);
-							runOnUiThread(() -> {
-								toast(R.string.grouptr_default_ttl_saved);
-								if (older > 0) {
-									Toast.makeText(this, getResources()
-											.getQuantityString(
-													R.plurals.grouptr_ttl_older_members,
-													older, older),
-											Toast.LENGTH_LONG).show();
-								}
-								render();
-							});
-						} catch (DbException ex) {
-							runOnUiThread(() -> toast(
-									R.string.grouptr_error_save));
-						}
-					});
-				})
-				.show();
+		ActionSheet sheet = new ActionSheet(this)
+				.title(getString(R.string.grouptr_default_ttl_set));
+		for (int i = 0; i < labels.length; i++) {
+			long v = values[i];
+			sheet.option(labels[i], v == Math.max(0L, current),
+					() -> applyGroupTtl(v));
+		}
+		sheet.show();
+	}
+
+	private void applyGroupTtl(long v) {
+		ioExecutor.execute(() -> {
+			try {
+				groupTrManager.setGroupAutoDeleteTimer(groupId, v);
+				int older = groupTrManager
+						.countMembersOnOlderVersion(groupId);
+				runOnUiThread(() -> {
+					toast(R.string.grouptr_default_ttl_saved);
+					if (older > 0) {
+						Toast.makeText(this, getResources()
+								.getQuantityString(
+										R.plurals.grouptr_ttl_older_members,
+										older, older),
+								Toast.LENGTH_LONG).show();
+					}
+					render();
+				});
+			} catch (DbException ex) {
+				runOnUiThread(() -> toast(R.string.grouptr_error_save));
+			}
+		});
 	}
 
 	private void confirmRemove(GroupTrState s, GroupTrMember m) {
-		new SecureAlertDialogBuilder(this)
-				.setMessage(getString(R.string.grouptr_confirm_remove,
+		new ConfirmSheet(this)
+				.icon(R.drawable.ic_person_remove, true)
+				.title(getString(R.string.grouptr_member_action_remove))
+				.message(getString(R.string.grouptr_confirm_remove,
 						DisplayNames.clean(m.getName())))
-				.setPositiveButton(android.R.string.ok, (d, w) -> {
+				.danger(R.string.grouptr_member_action_remove, () -> {
 					ioExecutor.execute(() -> {
 						try {
 							groupTrManager.removeMember(s.getGroupId(),
@@ -729,14 +735,16 @@ public class GroupTrAdminActivity extends ZerionActivity {
 						}
 					});
 				})
-				.setNegativeButton(android.R.string.cancel, null)
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 
 	private void confirmDissolve(GroupTrState s) {
-		new SecureAlertDialogBuilder(this)
-				.setMessage(R.string.grouptr_confirm_dissolve)
-				.setPositiveButton(android.R.string.ok, (d, w) -> {
+		new ConfirmSheet(this)
+				.icon(R.drawable.ic_delete, true)
+				.title(getString(R.string.grouptr_dissolve))
+				.message(getString(R.string.grouptr_confirm_dissolve))
+				.danger(R.string.grouptr_dissolve, () -> {
 					ioExecutor.execute(() -> {
 						try {
 							groupTrManager.dissolveGroup(s.getGroupId());
@@ -747,14 +755,16 @@ public class GroupTrAdminActivity extends ZerionActivity {
 						}
 					});
 				})
-				.setNegativeButton(android.R.string.cancel, null)
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 
 	private void confirmLeave(GroupTrState s) {
-		new SecureAlertDialogBuilder(this)
-				.setMessage(R.string.grouptr_confirm_leave)
-				.setPositiveButton(android.R.string.ok, (d, w) -> {
+		new ConfirmSheet(this)
+				.icon(R.drawable.ic_signout, true)
+				.title(getString(R.string.grouptr_leave))
+				.message(getString(R.string.grouptr_confirm_leave))
+				.danger(R.string.grouptr_leave, () -> {
 					ioExecutor.execute(() -> {
 						try {
 							groupTrManager.leaveGroup(s.getGroupId());
@@ -765,7 +775,7 @@ public class GroupTrAdminActivity extends ZerionActivity {
 						}
 					});
 				})
-				.setNegativeButton(android.R.string.cancel, null)
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 

@@ -44,6 +44,7 @@
 					android:ellipsize="end"
 					android:maxLines="1"
 					android:textAppearance="@style/TextAppearance.Zerion.Title"
+					android:fontFamily="@font/space_grotesk"
 					android:textColor="?attr/zerionColorOnScrim"
 					tools:text="Contact Name of someone who chose a long name" />
 

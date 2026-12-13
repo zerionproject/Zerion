@@ -20,6 +20,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.activity.ZerionActivity;
+import com.professor.zerion.android.util.ActionSheet;
 import com.professor.zerion.android.util.DisplayNames;
 
 import org.zerionproject.core.api.db.DbException;
@@ -165,24 +166,20 @@ public class ChannelDelegationsActivity extends ZerionActivity {
 
 	private void showAddPicker(List<ChannelSubscriber> subs) {
 		List<String> names = pickerLabels(this, subs);
-		CharSequence[] labels = new CharSequence[subs.size() + 1];
-		for (int i = 0; i < subs.size(); i++) labels[i] = names.get(i);
-		labels[subs.size()] = getString(
-				R.string.channels_delegations_paste_id);
-		new SecureAlertDialogBuilder(this)
-				.setTitle(R.string.channels_delegations_add)
-				.setItems(labels, (d, which) -> {
-					if (which == subs.size()) {
-						showPasteKeyDialog();
-					} else {
-						ChannelSubscriber sub = subs.get(which);
-						ChannelMemberSheet.open(this, channelManager,
-								ioExecutor, channelId, sub.getEd25519PubKey(),
-								sub.getDisplayName(), sub.getMlDsaPubKey(),
-								this::refresh);
-					}
-				})
-				.show();
+		ActionSheet sheet = new ActionSheet(this)
+				.title(getString(R.string.channels_delegations_add));
+		for (int i = 0; i < subs.size(); i++) {
+			ChannelSubscriber sub = subs.get(i);
+			sheet.action(R.drawable.ic_person, names.get(i),
+					() -> ChannelMemberSheet.open(this, channelManager,
+							ioExecutor, channelId, sub.getEd25519PubKey(),
+							sub.getDisplayName(), sub.getMlDsaPubKey(),
+							this::refresh));
+		}
+		sheet.action(R.drawable.ic_content_paste,
+				R.string.channels_delegations_paste_id,
+				this::showPasteKeyDialog);
+		sheet.show();
 	}
 
 	static List<String> pickerLabels(Context ctx,

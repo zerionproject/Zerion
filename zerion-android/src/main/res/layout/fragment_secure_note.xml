@@ -20,7 +20,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="16dp"
-            style="@style/Zerion.TextInput.Outlined"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            style="@style/Zerion.TextInput.Login.Themed"
             android:hint="@string/vault_note_title_hint">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -45,13 +47,13 @@
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="8dp"
             style="@style/Zerion.Card"
-            app:cardCornerRadius="8dp">
+            app:cardBackgroundColor="?attr/zerionColorSurface">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:padding="12dp"
+                android:padding="16dp"
                 android:gravity="center_vertical">
 
                 <ImageView
@@ -89,9 +91,7 @@
                     android:contentDescription="@string/secure_note_extra_security"
                     android:layout_marginStart="12dp"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:thumbTint="@color/zerion_on_accent"
-                    app:trackTint="@color/zerion_primary_accent" />
+                    android:layout_height="wrap_content" />
 
             </LinearLayout>
 
@@ -104,7 +104,9 @@
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="16dp"
-            style="@style/Zerion.TextInput.Outlined"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            style="@style/Zerion.TextInput.Login.Themed"
             android:hint="@string/vault_note_password_hint"
             app:passwordToggleEnabled="true"
             app:endIconMode="password_toggle"
@@ -131,7 +133,9 @@
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="16dp"
-            style="@style/Zerion.TextInput.Outlined"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            style="@style/Zerion.TextInput.Login.Themed"
             android:hint="@string/vault_confirm_password_hint"
             app:endIconMode="password_toggle"
             android:visibility="gone">
@@ -157,9 +161,8 @@
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="16dp"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="2dp"
-            app:cardBackgroundColor="@color/zerion_card_bg">
+            style="@style/Zerion.Card"
+            app:cardBackgroundColor="?attr/zerionColorSurface">
 
             <EditText
                 android:id="@+id/note_content_input"
@@ -192,11 +195,12 @@
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="48dp"
         android:text="@string/secure_note_save"
-        android:textColor="@color/zerion_on_accent"
+        android:textColor="?attr/zerionColorOnAccent"
         app:icon="@drawable/ic_check_circle"
-        app:iconTint="@color/zerion_on_accent"
-        app:backgroundTint="@color/zerion_primary_accent"
-        app:rippleColor="@color/zerion_on_accent_ripple" />
+        app:iconTint="?attr/zerionColorOnAccent"
+        app:backgroundTint="?attr/zerionColorAccent"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Zerion.Circle"
+        app:rippleColor="@color/zerion_ripple_on_accent" />
 
     <FrameLayout
         android:id="@+id/progress_overlay"
@@ -206,11 +210,11 @@
         android:visibility="gone"
         android:clickable="true">
 
-        <ProgressBar
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            style="@style/Zerion.Progress.Circular"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:indeterminateTint="@color/zerion_primary_accent" />
+            android:layout_gravity="center" />
 
     </FrameLayout>
 

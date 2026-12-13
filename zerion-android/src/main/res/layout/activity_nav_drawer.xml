@@ -51,6 +51,21 @@
 				android:scaleType="centerCrop" />
 		</com.google.android.material.card.MaterialCardView>
 
+		<ImageButton
+			android:id="@+id/vaultBackButton"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:layout_marginStart="8dp"
+			android:background="@drawable/bg_circle_button"
+			android:contentDescription="@string/abc_action_bar_up_description"
+			android:padding="13dp"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_arrow_back"
+			android:visibility="gone"
+			app:layout_constraintStart_toStartOf="parent"
+			app:layout_constraintTop_toTopOf="parent"
+			app:tint="?attr/zerionColorOnSurface" />
+
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/connectionChip"
 			style="@style/Widget.Material3.Button"

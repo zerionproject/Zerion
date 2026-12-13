@@ -19,24 +19,20 @@
         android:clickable="true"
         android:focusable="true">
 
-        <View
+        <ImageView
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="@drawable/bg_vault_card_orange" />
-
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginStart="-32dp"
+            android:background="@drawable/bg_sheet_icon_circle"
+            android:padding="8dp"
             android:src="@drawable/ic_wallet_24dp"
-            app:tint="@color/zerion_warning_text"
+            app:tint="?attr/zerionColorAccentIcon"
             android:importantForAccessibility="no" />
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginStart="20dp">
+            android:layout_marginStart="12dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -68,24 +64,20 @@
         android:clickable="true"
         android:focusable="true">
 
-        <View
+        <ImageView
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="@drawable/bg_vault_card_orange" />
-
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginStart="-32dp"
+            android:background="@drawable/bg_sheet_icon_circle"
+            android:padding="8dp"
             android:src="@drawable/ic_wallet_24dp"
-            app:tint="@color/zerion_warning_text"
+            app:tint="?attr/zerionColorAccentIcon"
             android:importantForAccessibility="no" />
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginStart="20dp">
+            android:layout_marginStart="12dp">
 
             <TextView
                 android:layout_width="wrap_content"

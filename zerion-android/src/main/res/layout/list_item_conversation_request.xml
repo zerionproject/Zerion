@@ -4,9 +4,7 @@
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
-	android:orientation="vertical"
-	android:paddingHorizontal="4dp"
-	android:paddingVertical="2dp">
+	android:orientation="vertical">
 
 	<include layout="@layout/list_item_conversation_top_notice_in" />
 
@@ -20,7 +18,7 @@
 		android:layout_marginTop="@dimen/message_bubble_margin"
 		android:layout_marginEnd="@dimen/message_bubble_margin_non_tail"
 		android:layout_marginRight="@dimen/message_bubble_margin_non_tail"
-		android:background="@drawable/msg_in_top"
+		android:background="@drawable/msg_in"
 		android:elevation="@dimen/message_bubble_elevation"
 		tools:text="Short message"
 		tools:visibility="visible" />
@@ -35,10 +33,10 @@
 		android:layout_marginEnd="@dimen/message_bubble_margin_non_tail"
 		android:layout_marginRight="@dimen/message_bubble_margin_non_tail"
 		android:layout_marginBottom="@dimen/message_bubble_margin"
-		app:cardBackgroundColor="?attr/zerionColorSurfaceVariant"
-		app:cardCornerRadius="16dp"
-		app:cardElevation="2dp"
-		app:strokeColor="?attr/zerionColorAccent"
+		app:cardBackgroundColor="?attr/zerionColorBubbleIn"
+		app:cardCornerRadius="24dp"
+		app:cardElevation="0dp"
+		app:strokeColor="?attr/zerionColorOutline"
 		app:strokeWidth="1dp">
 
 		<androidx.constraintlayout.widget.ConstraintLayout
@@ -51,6 +49,7 @@
 				android:id="@+id/request_icon"
 				android:layout_width="32dp"
 				android:layout_height="32dp"
+				android:layout_marginTop="8dp"
 				android:background="@drawable/badge_circle_cyan"
 				android:padding="6dp"
 				android:src="@drawable/ic_group"
@@ -64,55 +63,53 @@
 				android:layout_width="0dp"
 				android:layout_height="wrap_content"
 				android:layout_marginStart="12dp"
+				android:gravity="center_vertical"
+				android:minHeight="32dp"
 				android:textColor="?attr/zerionColorOnSurface"
-				app:layout_constraintBottom_toBottomOf="@+id/request_icon"
 				app:layout_constraintEnd_toEndOf="parent"
 				app:layout_constraintStart_toEndOf="@+id/request_icon"
 				app:layout_constraintTop_toTopOf="@+id/request_icon"
 				tools:text="@string/introduction_request_received"
 				android:textAppearance="@style/TextAppearance.Zerion.BodySmall" />
 
+			<androidx.constraintlayout.widget.Barrier
+				android:id="@+id/request_barrier"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				app:barrierDirection="bottom"
+				app:constraint_referenced_ids="request_icon,text" />
+
 			<LinearLayout
 				android:id="@+id/buttons_container"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginTop="16dp"
+				android:layout_marginTop="12dp"
 				android:gravity="end"
 				android:orientation="horizontal"
 				app:layout_constraintEnd_toEndOf="parent"
 				app:layout_constraintStart_toStartOf="parent"
-				app:layout_constraintTop_toBottomOf="@+id/request_icon">
+				app:layout_constraintTop_toBottomOf="@+id/request_barrier">
 
 				<com.google.android.material.button.MaterialButton
 					android:id="@+id/declineButton"
-					style="@style/Widget.Material3.Button.OutlinedButton"
+					style="@style/Zerion.Button.Outlined.Row"
 					android:layout_width="0dp"
-					android:layout_height="48dp"
-					android:insetTop="4dp"
-					android:insetBottom="4dp"
+					android:layout_height="wrap_content"
 					android:layout_weight="1"
 					android:layout_marginEnd="8dp"
 					android:minWidth="100dp"
-					android:text="@string/decline"
-					android:textColor="@color/selectable_on_surface_muted"
-					app:cornerRadius="20dp"
-					app:strokeColor="@color/selectable_on_surface_muted"
-					app:strokeWidth="1dp"
-					android:textAppearance="@style/TextAppearance.Zerion.Label" />
+					android:minHeight="48dp"
+					android:text="@string/decline" />
 
 				<com.google.android.material.button.MaterialButton
 					android:id="@+id/acceptButton"
+					style="@style/Zerion.Button.Primary.Row"
 					android:layout_width="0dp"
-					android:layout_height="48dp"
+					android:layout_height="wrap_content"
 					android:layout_weight="1"
 					android:minWidth="100dp"
-					android:text="@string/accept"
-					android:textColor="@color/zerion_button_filled_foreground"
-					android:insetTop="4dp"
-					android:insetBottom="4dp"
-					app:backgroundTint="@color/zerion_button_filled_background"
-					app:cornerRadius="20dp"
-					android:textAppearance="@style/TextAppearance.Zerion.Label" />
+					android:minHeight="48dp"
+					android:text="@string/accept" />
 
 			</LinearLayout>
 
@@ -121,8 +118,10 @@
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
 				android:layout_marginTop="8dp"
+				android:layout_marginBottom="8dp"
 				android:gravity="center_vertical"
 				android:orientation="horizontal"
+				app:layout_constraintBottom_toBottomOf="parent"
 				app:layout_constraintEnd_toEndOf="parent"
 				app:layout_constraintTop_toBottomOf="@+id/buttons_container">
 

@@ -4,8 +4,7 @@
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
-	android:orientation="vertical"
-	android:paddingTop="@dimen/message_bubble_margin">
+	android:orientation="vertical">
 
 	<include layout="@layout/list_item_conversation_top_notice_out" />
 
@@ -47,6 +46,9 @@
 			<View
 				android:layout_width="3dp"
 				android:layout_height="match_parent"
+				android:layout_marginStart="8dp"
+				android:layout_marginTop="8dp"
+				android:layout_marginBottom="8dp"
 				android:background="?attr/zerionColorOnBubbleOut" />
 
 			<LinearLayout

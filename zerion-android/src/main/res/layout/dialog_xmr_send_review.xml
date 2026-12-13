@@ -28,7 +28,7 @@
             android:textColor="@color/zerion_text_primary"
             android:textSize="28sp"
             android:textStyle="bold"
-            android:fontFamily="monospace"
+            android:fontFamily="@font/plex_mono_medium"
             android:gravity="center" />
 
         <LinearLayout
@@ -53,7 +53,7 @@
                 android:layout_marginTop="2dp"
                 android:textColor="@color/zerion_text_primary"
                 android:textSize="13sp"
-                android:fontFamily="monospace"
+                android:fontFamily="@font/plex_mono_regular"
                 android:textIsSelectable="true" />
 
             <View
@@ -104,7 +104,7 @@
                     android:layout_height="wrap_content"
                     android:textColor="@color/zerion_text_primary"
                     android:textSize="14sp"
-                    android:fontFamily="monospace" />
+                    android:fontFamily="@font/plex_mono_regular" />
 
             </LinearLayout>
 
@@ -136,7 +136,7 @@
                     android:textColor="@color/zerion_text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:fontFamily="monospace" />
+                    android:fontFamily="@font/plex_mono_medium" />
 
             </LinearLayout>
 

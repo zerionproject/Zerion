@@ -36,10 +36,13 @@
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
 		android:layout_marginTop="4dp"
-		android:background="?attr/zerionColorSurface"
+		android:background="@drawable/bg_chat_banner"
+		android:buttonTint="?attr/zerionColorAccentIcon"
 		android:minHeight="48dp"
-		android:paddingEnd="8dp"
+		android:paddingEnd="14dp"
 		android:text="@string/view_once"
+		android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+		android:textColor="?attr/zerionColorOnSurface"
 		android:visibility="gone"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/divider" />
@@ -53,14 +56,17 @@
 		android:layout_marginRight="8dp"
 		android:layout_marginBottom="8dp"
 		android:contentDescription="@string/close"
-		app:backgroundTint="?colorSecondary"
+		app:backgroundTint="?attr/zerionColorScrim"
+		app:borderWidth="0dp"
+		app:elevation="0dp"
 		app:fabCustomSize="26dp"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintTop_toTopOf="parent"
 		app:layout_constraintVertical_bias="0"
 		app:maxImageSize="18dp"
+		app:pressedTranslationZ="0dp"
 		app:srcCompat="@drawable/ic_close"
-		app:tint="?colorOnSecondary" />
+		app:tint="?attr/zerionColorOnScrim" />
 
 </merge>

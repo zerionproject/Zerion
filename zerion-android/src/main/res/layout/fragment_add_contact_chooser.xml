@@ -9,16 +9,15 @@
 	android:paddingTop="32dp"
 	android:paddingBottom="24dp">
 
-	<androidx.cardview.widget.CardView
+	<com.google.android.material.card.MaterialCardView
 		android:id="@+id/sendInviteCard"
+		style="@style/Zerion.Card.Solid"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:foreground="?attr/selectableItemBackground"
 		android:clickable="true"
 		android:focusable="true"
-		app:cardBackgroundColor="@color/zerion_surface_elevated"
-		app:cardCornerRadius="20dp"
-		app:cardElevation="0dp">
+		app:cardBackgroundColor="?attr/zerionColorSurface"
+		app:rippleColor="?attr/colorControlHighlight">
 
 		<LinearLayout
 			android:layout_width="match_parent"
@@ -35,14 +34,14 @@
 				<FrameLayout
 					android:layout_width="48dp"
 					android:layout_height="48dp"
-					android:background="@drawable/bg_add_contact_icon_accent">
+					android:background="@drawable/bg_sheet_icon_circle">
 
 					<ImageView
 						android:layout_width="24dp"
 						android:layout_height="24dp"
 						android:layout_gravity="center"
 						android:src="@drawable/ic_link"
-						app:tint="@color/zerion_accent_icon"
+						app:tint="?attr/zerionColorAccentIcon"
 						android:contentDescription="@null" />
 
 				</FrameLayout>
@@ -55,7 +54,8 @@
 					android:text="@string/add_contact_send_invite_title"
 					android:textColor="@color/zerion_text_primary"
 					android:textSize="18sp"
-					android:textStyle="bold" />
+					android:textStyle="bold"
+					android:fontFamily="@font/space_grotesk" />
 
 			</LinearLayout>
 
@@ -70,19 +70,18 @@
 
 		</LinearLayout>
 
-	</androidx.cardview.widget.CardView>
+	</com.google.android.material.card.MaterialCardView>
 
-	<androidx.cardview.widget.CardView
+	<com.google.android.material.card.MaterialCardView
 		android:id="@+id/scanQrCard"
+		style="@style/Zerion.Card.Solid"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="14dp"
-		android:foreground="?attr/selectableItemBackground"
 		android:clickable="true"
 		android:focusable="true"
-		app:cardBackgroundColor="@color/zerion_surface_elevated"
-		app:cardCornerRadius="20dp"
-		app:cardElevation="0dp">
+		app:cardBackgroundColor="?attr/zerionColorSurface"
+		app:rippleColor="?attr/colorControlHighlight">
 
 		<LinearLayout
 			android:layout_width="match_parent"
@@ -99,14 +98,14 @@
 				<FrameLayout
 					android:layout_width="48dp"
 					android:layout_height="48dp"
-					android:background="@drawable/bg_add_contact_icon_neutral">
+					android:background="@drawable/bg_sheet_icon_circle">
 
 					<ImageView
 						android:layout_width="24dp"
 						android:layout_height="24dp"
 						android:layout_gravity="center"
 						android:src="@drawable/ic_camera_24dp"
-						app:tint="@color/zerion_text_primary"
+						app:tint="?attr/zerionColorAccentIcon"
 						android:contentDescription="@null" />
 
 				</FrameLayout>
@@ -119,7 +118,8 @@
 					android:text="@string/add_contact_scan_qr_title"
 					android:textColor="@color/zerion_text_primary"
 					android:textSize="18sp"
-					android:textStyle="bold" />
+					android:textStyle="bold"
+					android:fontFamily="@font/space_grotesk" />
 
 			</LinearLayout>
 
@@ -134,6 +134,6 @@
 
 		</LinearLayout>
 
-	</androidx.cardview.widget.CardView>
+	</com.google.android.material.card.MaterialCardView>
 
 </LinearLayout>

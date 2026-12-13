@@ -224,16 +224,15 @@ public class XmrWalletFragment extends BaseFragment {
 	}
 
 	private void showAddSheet() {
-		String[] items = {
-				getString(R.string.wallet_xmr_add_create),
-				getString(R.string.wallet_xmr_add_import)
-		};
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.wallet_xmr_add_title)
-				.setItems(items, (d, which) -> {
-					if (which == 0) showCreateDialog();
-					else showImportDialog();
-				})
+		track(new com.professor.zerion.android.util.ActionSheet(
+				requireContext())
+				.title(getString(R.string.wallet_xmr_add_title))
+				.action(R.drawable.ic_add_24dp,
+						R.string.wallet_xmr_add_create,
+						this::showCreateDialog)
+				.action(R.drawable.ic_file_download,
+						R.string.wallet_xmr_add_import,
+						this::showImportDialog)
 				.create()).show();
 	}
 

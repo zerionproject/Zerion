@@ -51,21 +51,23 @@
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/applicantDenyButton"
-		style="@style/Widget.MaterialComponents.Button.TextButton"
+		style="@style/Zerion.Button.Text"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginEnd="4dp"
 		android:minWidth="0dp"
-		android:text="@string/channels_pending_deny"
-		android:textColor="?attr/zerionColorAccentText"
-		android:textAppearance="@style/TextAppearance.Zerion.Label" />
+		android:minHeight="48dp"
+		android:text="@string/channels_pending_deny" />
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/applicantApproveButton"
+		style="@style/Zerion.Button.Primary.Row"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:minWidth="0dp"
-		android:text="@string/channels_pending_approve"
-		android:textAppearance="@style/TextAppearance.Zerion.Label" />
+		android:minHeight="48dp"
+		android:paddingStart="16dp"
+		android:paddingEnd="16dp"
+		android:text="@string/channels_pending_approve" />
 
 </LinearLayout>

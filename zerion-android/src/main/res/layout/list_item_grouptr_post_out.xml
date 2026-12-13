@@ -5,8 +5,8 @@
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
 	android:minHeight="48dp"
-	android:layout_marginTop="2dp"
-	android:layout_marginBottom="2dp"
+	android:layout_marginTop="@dimen/message_bubble_margin"
+	android:layout_marginBottom="@dimen/message_bubble_margin"
 	android:gravity="end"
 	android:orientation="vertical">
 
@@ -14,11 +14,12 @@
 		android:id="@+id/bubble"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginStart="48dp"
+		android:layout_marginStart="28dp"
+		android:layout_marginEnd="6dp"
 		android:background="@drawable/msg_out"
 		android:elevation="@dimen/message_bubble_elevation"
-		android:paddingHorizontal="12dp"
-		android:paddingVertical="8dp">
+		android:paddingHorizontal="24dp"
+		android:paddingVertical="12dp">
 
 		<LinearLayout
 			android:id="@+id/quoteBlock"
@@ -41,6 +42,9 @@
 			<View
 				android:layout_width="3dp"
 				android:layout_height="match_parent"
+				android:layout_marginStart="8dp"
+				android:layout_marginTop="8dp"
+				android:layout_marginBottom="8dp"
 				android:background="?attr/zerionColorOnBubbleOut" />
 
 			<LinearLayout
@@ -111,6 +115,7 @@
 		layout="@layout/view_message_not_sent_actions"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginTop="4dp" />
+		android:layout_marginTop="4dp"
+		android:layout_marginEnd="6dp" />
 
 </LinearLayout>

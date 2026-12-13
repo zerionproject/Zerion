@@ -42,7 +42,7 @@
             android:textColor="@color/zerion_text_secondary"
             android:textSize="12sp"
             android:maxLines="1"
-            android:fontFamily="monospace" />
+            android:fontFamily="@font/plex_mono_regular" />
 
     </LinearLayout>
 

@@ -38,8 +38,11 @@ import com.professor.zerion.android.selection.SelectedFill;
 import com.professor.zerion.android.selection.SelectionAction;
 import com.professor.zerion.android.selection.SelectionBar;
 import com.professor.zerion.android.selection.SelectionRows;
+import com.professor.zerion.android.util.ActionSheet;
+import com.professor.zerion.android.util.ConfirmSheet;
 import com.professor.zerion.android.util.Feedback;
 import com.professor.zerion.android.util.DisplayNames;
+import com.professor.zerion.android.util.ReactionSheet;
 
 import org.zerionproject.core.api.db.DbException;
 import org.zerionproject.core.api.event.Event;
@@ -1833,11 +1836,8 @@ public class ChannelFeedActivity extends ZerionActivity
 			"😮", "😢", "🔥"};
 
 	private void showReactionPicker(ChannelPost post) {
-		new com.professor.zerion.android.security.SecureAlertDialogBuilder(
-				this)
-				.setItems(REACTION_EMOJIS, (d, which) ->
-						sendReaction(post, REACTION_EMOJIS[which]))
-				.show();
+		ReactionSheet.show(this, REACTION_EMOJIS,
+				emoji -> sendReaction(post, emoji));
 	}
 
 	private void sendReaction(ChannelPost post, String emoji) {
@@ -1874,15 +1874,15 @@ public class ChannelFeedActivity extends ZerionActivity
 				: getResources().getQuantityString(
 						R.plurals.channels_posts_delete_confirm, posts.size(),
 						posts.size());
-		new com.professor.zerion.android.security.SecureAlertDialogBuilder(
-				this)
-				.setMessage(question)
-				.setPositiveButton(R.string.channels_action_delete,
-						(d, w) -> {
-							finishSelection();
-							deletePosts(posts);
-						})
-				.setNegativeButton(android.R.string.cancel, null)
+		new ConfirmSheet(this)
+				.icon(R.drawable.ic_delete, true)
+				.title(getString(R.string.channels_action_delete))
+				.message(question)
+				.danger(R.string.channels_action_delete, () -> {
+					finishSelection();
+					deletePosts(posts);
+				})
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 
@@ -1972,20 +1972,18 @@ public class ChannelFeedActivity extends ZerionActivity
 			save(post, savable.get(0));
 			return;
 		}
-		CharSequence[] labels = new CharSequence[savable.size()];
+		ActionSheet sheet = new ActionSheet(this)
+				.title(getString(R.string.selection_save));
 		for (int n = 0; n < savable.size(); n++) {
-			String label = getString(savable.get(n).getMimeType()
-					.toLowerCase(Locale.ROOT).startsWith("image/")
+			ChannelPost.ChannelAttachment att = savable.get(n);
+			boolean image = att.getMimeType().toLowerCase(Locale.ROOT)
+					.startsWith("image/");
+			String label = getString(image
 					? R.string.save_image : R.string.save_file);
-			labels[n] = label + " " + (n + 1);
+			sheet.action(image ? R.drawable.ic_image : R.drawable.ic_file,
+					label + " " + (n + 1), () -> save(post, att));
 		}
-		new com.professor.zerion.android.security.SecureAlertDialogBuilder(
-				this)
-				.setTitle(R.string.selection_save)
-				.setItems(labels, (d, which) -> save(post,
-						savable.get(which)))
-				.setNegativeButton(android.R.string.cancel, null)
-				.show();
+		sheet.show();
 	}
 
 	private void save(ChannelPost post, ChannelPost.ChannelAttachment att) {
@@ -2019,26 +2017,22 @@ public class ChannelFeedActivity extends ZerionActivity
 	}
 
 	private void showTtlPicker() {
-		android.widget.PopupMenu popup = new android.widget.PopupMenu(this,
-				ttlButton);
-		popup.getMenu().add(0, 0, 0, R.string.channels_ttl_off);
-		popup.getMenu().add(0, 1, 1, R.string.channels_ttl_one_hour);
-		popup.getMenu().add(0, 2, 2, R.string.channels_ttl_one_day);
-		popup.getMenu().add(0, 3, 3, R.string.channels_ttl_one_week);
-		popup.getMenu().add(0, 4, 4, R.string.channels_ttl_thirty_days);
-		popup.setOnMenuItemClickListener(item -> {
-			switch (item.getItemId()) {
-				case 0: selectedTtlSeconds = 0L; break;
-				case 1: selectedTtlSeconds = 60L * 60L; break;
-				case 2: selectedTtlSeconds = 24L * 60L * 60L; break;
-				case 3: selectedTtlSeconds = 7L * 24L * 60L * 60L; break;
-				case 4: selectedTtlSeconds = 30L * 24L * 60L * 60L; break;
-				default: return false;
-			}
-			updateTtlButtonTint();
-			return true;
-		});
-		popup.show();
+		int[] labels = {R.string.channels_ttl_off,
+				R.string.channels_ttl_one_hour, R.string.channels_ttl_one_day,
+				R.string.channels_ttl_one_week,
+				R.string.channels_ttl_thirty_days};
+		long[] seconds = {0L, 60L * 60L, 24L * 60L * 60L,
+				7L * 24L * 60L * 60L, 30L * 24L * 60L * 60L};
+		ActionSheet sheet = new ActionSheet(this)
+				.title(getString(R.string.channels_ttl_picker_cd));
+		for (int i = 0; i < labels.length; i++) {
+			long picked = seconds[i];
+			sheet.option(labels[i], picked == selectedTtlSeconds, () -> {
+				selectedTtlSeconds = picked;
+				updateTtlButtonTint();
+			});
+		}
+		sheet.show();
 	}
 
 	private void updateTtlButtonTint() {

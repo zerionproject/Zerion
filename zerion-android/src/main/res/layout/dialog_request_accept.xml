@@ -8,7 +8,9 @@
 
 	<com.google.android.material.textfield.TextInputLayout
 		android:id="@+id/requestAcceptNameLayout"
-		style="@style/Zerion.TextInput"
+		android:paddingStart="0dp"
+		android:paddingEnd="0dp"
+		style="@style/Zerion.TextInput.Login.Themed"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:hint="@string/send_invite_alias_hint"

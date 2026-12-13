@@ -39,6 +39,7 @@ import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
 import com.professor.zerion.android.vault.wallet.btc.BtcWallet;
 import com.professor.zerion.android.vault.wallet.btc.privacy.PrivacyAnalyzer;
+import com.professor.zerion.android.util.ActionSheet;
 import com.professor.zerion.android.util.BrowserGuard;
 import com.professor.zerion.android.util.SecureClipboard;
 
@@ -708,20 +709,13 @@ public class VaultWalletFragment extends BaseFragment {
 	}
 
 	private void showAddDialog() {
-		CharSequence[] options = {
-				getString(R.string.wallet_create_new),
-				getString(R.string.wallet_import_existing)
-		};
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.wallet_add)
-				.setItems(options, (d, which) -> {
-					if (which == 0) {
-						showCreateDialog();
-					} else {
-						showImportDialog();
-					}
-				})
-				.setNegativeButton(android.R.string.cancel, null)
+		track(new ActionSheet(requireContext())
+				.title(getString(R.string.wallet_add))
+				.action(R.drawable.ic_add_24dp, R.string.wallet_create_new,
+						this::showCreateDialog)
+				.action(R.drawable.ic_file_download,
+						R.string.wallet_import_existing,
+						this::showImportDialog)
 				.show());
 	}
 
@@ -1467,74 +1461,44 @@ public class VaultWalletFragment extends BaseFragment {
 	}
 
 	private void showWalletSettings() {
-		java.util.List<CharSequence> labels = new java.util.ArrayList<>();
-		java.util.List<Integer> acts = new java.util.ArrayList<>();
-		labels.add(getString(R.string.wallet_settings_currency));
-		acts.add(0);
-		labels.add(getString(R.string.wallet_settings_nodes));
-		acts.add(1);
+		ActionSheet sheet = new ActionSheet(requireContext())
+				.title(getString(R.string.wallet_settings_title))
+				.action(R.drawable.ic_wallet_24dp,
+						R.string.wallet_settings_currency,
+						this::showCurrencyPicker)
+				.action(R.drawable.ic_wifi_tethering,
+						R.string.wallet_settings_nodes,
+						this::showNodesDialog);
 		if (openWalletId != null) {
-			labels.add(getString(R.string.wallet_settings_rename));
-			acts.add(2);
-			labels.add(getString(R.string.wallet_settings_change_pw));
-			acts.add(3);
-			labels.add(getString(R.string.wallet_settings_sp));
-			acts.add(4);
-			labels.add(getString(R.string.wallet_settings_coincontrol));
-			acts.add(5);
-			labels.add(getString(R.string.wallet_settings_epm) + "  ·  "
-					+ getString(extremeMode ? R.string.wallet_epm_on
-							: R.string.wallet_epm_off));
-			acts.add(6);
-			labels.add(getString(R.string.wallet_settings_routing));
-			acts.add(9);
-			labels.add(getString(R.string.wallet_settings_backup));
-			acts.add(7);
-			labels.add(getString(R.string.wallet_settings_delete));
-			acts.add(8);
+			sheet.action(R.drawable.ic_edit, R.string.wallet_settings_rename,
+					this::showRenameDialog);
+			sheet.action(R.drawable.ic_key,
+					R.string.wallet_settings_change_pw,
+					this::showChangePasswordDialog);
+			sheet.action(R.drawable.ic_visibility_off,
+					R.string.wallet_settings_sp,
+					this::showSilentPaymentsDialog);
+			sheet.action(R.drawable.ic_settings,
+					R.string.wallet_settings_coincontrol, () -> {
+						showCoinsWhenLoaded = true;
+						viewModel.loadCoins();
+					});
+			sheet.action(R.drawable.ic_shield_lock,
+					getString(R.string.wallet_settings_epm) + "  ·  "
+							+ getString(extremeMode ? R.string.wallet_epm_on
+									: R.string.wallet_epm_off),
+					this::showExtremeModeDialog);
+			sheet.action(R.drawable.ic_security,
+					R.string.wallet_settings_routing,
+					this::showRoutingDialog);
+			sheet.action(R.drawable.ic_backup,
+					R.string.wallet_settings_backup, this::showBackup);
+			sheet.danger(R.drawable.ic_delete,
+					R.string.wallet_settings_delete,
+					this::showDeleteWalletFlow);
 		}
 		viewModel.loadNodes();
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.wallet_settings_title)
-				.setItems(labels.toArray(new CharSequence[0]), (d, which) -> {
-					switch (acts.get(which)) {
-						case 0:
-							showCurrencyPicker();
-							break;
-						case 1:
-							showNodesDialog();
-							break;
-						case 2:
-							showRenameDialog();
-							break;
-						case 3:
-							showChangePasswordDialog();
-							break;
-						case 4:
-							showSilentPaymentsDialog();
-							break;
-						case 5:
-							showCoinsWhenLoaded = true;
-							viewModel.loadCoins();
-							break;
-						case 6:
-							showExtremeModeDialog();
-							break;
-						case 7:
-							showBackup();
-							break;
-						case 8:
-							showDeleteWalletFlow();
-							break;
-						case 9:
-							showRoutingDialog();
-							break;
-						default:
-							break;
-					}
-				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.show());
+		track(sheet.show());
 	}
 
 	private String originLabel(com.professor.zerion.android.vault.wallet.btc
@@ -1858,41 +1822,6 @@ public class VaultWalletFragment extends BaseFragment {
 						(d, w) -> showAddNodeDialog())
 				.setNegativeButton(android.R.string.cancel, null)
 				.setOnDismissListener(d -> nodeDots.clear())
-				.show());
-	}
-
-	private void showNodeOptions() {
-		String node = selectedNode;
-		if (node == null) {
-			return;
-		}
-		boolean isDefault = node.equals(VaultViewModel.preferredDefaultNode());
-		java.util.List<CharSequence> labels = new java.util.ArrayList<>();
-		labels.add(getString(R.string.wallet_node_test));
-		final boolean canPin = isTlsNode(node);
-		if (canPin) {
-			labels.add(getString(R.string.wallet_node_pin));
-		}
-		final boolean removable = !isDefault;
-		if (removable) {
-			labels.add(getString(R.string.wallet_node_remove));
-		}
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(node)
-				.setItems(labels.toArray(new CharSequence[0]), (d, which) -> {
-					CharSequence chosen = labels.get(which);
-					if (chosen.equals(getString(R.string.wallet_node_test))) {
-						viewModel.checkNode(node);
-						toast(getString(R.string.wallet_node_testing));
-					} else if (chosen.equals(
-							getString(R.string.wallet_node_pin))) {
-						viewModel.captureNodePin(node);
-						toast(getString(R.string.wallet_node_testing));
-					} else {
-						viewModel.deleteNode(node);
-					}
-				})
-				.setNegativeButton(android.R.string.cancel, null)
 				.show());
 	}
 

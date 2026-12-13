@@ -130,6 +130,7 @@ public class NavDrawerActivity extends ZerionActivity implements
 	private TextView toolbarTitle;
 	private MaterialButton connectionChip;
 	private ImageButton vaultSettingsButton;
+	private ImageButton vaultBackButton;
 	private ImageButton lockButton;
 	private View bottomScrim;
 	private TabLabel tabContacts;
@@ -283,6 +284,7 @@ public class NavDrawerActivity extends ZerionActivity implements
 		toolbarTitle = findViewById(R.id.toolbarTitle);
 		connectionChip = findViewById(R.id.connectionChip);
 		vaultSettingsButton = findViewById(R.id.vaultSettingsButton);
+		vaultBackButton = findViewById(R.id.vaultBackButton);
 		lockButton = findViewById(R.id.lockButton);
 		bottomScrim = findViewById(R.id.bottomScrim);
 		int ground = UiUtils.resolveColorAttribute(this,
@@ -368,6 +370,17 @@ public class NavDrawerActivity extends ZerionActivity implements
 				com.professor.zerion.android.vault.ui.VaultSettingsFragment;
 		vaultSettingsButton.setVisibility(HomeShellRules.showsVaultSettings(
 				vault, vaultManager.isUnlocked(), settings) ? VISIBLE : GONE);
+		int section = vault && !vaultHome ? HomeShellRules.vaultSectionTitle(
+				f.getClass().getSimpleName()) : 0;
+		findViewById(R.id.appBar).setVisibility(vault && !vaultHome
+				&& HomeShellRules.bringsOwnHeader(
+				f.getClass().getSimpleName()) ? GONE : VISIBLE);
+		vaultBackButton.setVisibility(section != 0 ? VISIBLE : GONE);
+		profileIcon.setVisibility(section != 0 ? View.INVISIBLE : VISIBLE);
+		if (vault) {
+			toolbarTitle.setText(section != 0 ? section
+					: R.string.vault_button);
+		}
 		fitConnectionChip();
 		fitContentAboveBar(f);
 	}
@@ -406,6 +419,10 @@ public class NavDrawerActivity extends ZerionActivity implements
 		vaultSettingsButton.setOnClickListener(v -> {
 			com.professor.zerion.android.util.Haptics.tap(v);
 			openVaultSettings();
+		});
+		vaultBackButton.setOnClickListener(v -> {
+			com.professor.zerion.android.util.Haptics.tap(v);
+			getOnBackPressedDispatcher().onBackPressed();
 		});
 		lockButton.setOnClickListener(v -> {
 			com.professor.zerion.android.util.Haptics.tap(v);
@@ -854,9 +871,6 @@ public class NavDrawerActivity extends ZerionActivity implements
 		super.showNextFragment(f);
 		updateFabVisibilityForFragment(f);
 		applyBottomNavForFragment(f);
-		if (f.getClass().getName().contains(".vault.")) {
-			toolbarTitle.setText(R.string.vault_button);
-		}
 	}
 
 	private void updateFabVisibilityForFragment(BaseFragment f) {

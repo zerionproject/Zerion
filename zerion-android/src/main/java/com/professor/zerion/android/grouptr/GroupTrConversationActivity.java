@@ -2125,18 +2125,21 @@ public class GroupTrConversationActivity extends ZerionActivity
 				30L * 24L * 60 * 60 * 1000
 		};
 		long current = s == null ? 0L : s.getDefaultAutoDeleteTimerMs();
-		new SecureAlertDialogBuilder(this)
-				.setTitle(R.string.grouptr_default_ttl_set)
-				.setItems(labels, (d, which) -> {
-					if (which == values.length) {
-						com.professor.zerion.android.conversation
-								.DisappearingTimers.showCustomPicker(this,
-								current, this::applyGroupTtl);
-						return;
-					}
-					applyGroupTtl(values[which]);
-				})
-				.show();
+		long shown = Math.max(0L, current);
+		boolean preset = false;
+		com.professor.zerion.android.util.ActionSheet sheet =
+				new com.professor.zerion.android.util.ActionSheet(this)
+						.title(getString(R.string.grouptr_default_ttl_set));
+		for (int i = 0; i < values.length; i++) {
+			long v = values[i];
+			if (v == shown) preset = true;
+			sheet.option(labels[i], v == shown, () -> applyGroupTtl(v));
+		}
+		sheet.option(labels[values.length], !preset,
+				() -> com.professor.zerion.android.conversation
+						.DisappearingTimers.showCustomPicker(this, current,
+								this::applyGroupTtl));
+		sheet.show();
 	}
 
 	private void applyGroupTtl(long v) {

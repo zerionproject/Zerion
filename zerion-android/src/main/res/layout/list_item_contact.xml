@@ -5,7 +5,7 @@
 	android:id="@+id/linearLayout4"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
-	android:background="?attr/selectableItemBackground"
+	android:background="@drawable/bg_home_row"
 	android:clickable="true"
 	android:focusable="true"
 	android:paddingStart="16dp"

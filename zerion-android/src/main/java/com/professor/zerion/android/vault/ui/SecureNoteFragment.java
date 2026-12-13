@@ -556,16 +556,17 @@ public class SecureNoteFragment extends BaseFragment {
 			return;
 		}
 
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.vault_delete_note)
-				.setMessage(R.string.vault_delete_confirm_message)
-				.setPositiveButton(android.R.string.yes, (dialog, which) -> {
+		new com.professor.zerion.android.util.ConfirmSheet(requireContext())
+				.icon(R.drawable.ic_delete, true)
+				.title(getString(R.string.vault_delete_note))
+				.message(getString(R.string.vault_delete_confirm_message))
+				.danger(R.string.delete, () -> {
 					viewModel.deleteItem(noteId);
 					if (isAdded() && getActivity() != null) {
 						requireActivity().getOnBackPressedDispatcher().onBackPressed();
 					}
 				})
-				.setNegativeButton(android.R.string.no, null)
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 

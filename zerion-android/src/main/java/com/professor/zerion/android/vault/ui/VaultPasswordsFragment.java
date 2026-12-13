@@ -254,33 +254,25 @@ public class VaultPasswordsFragment extends BaseFragment {
 	}
 
 	private void showPasswordOptions(com.professor.zerion.android.vault.model.VaultItem item) {
-		String[] options = {getString(R.string.vault_action_view),
-				getString(R.string.delete)};
-
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(item.name)
-				.setItems(options, (dialog, which) -> {
-					switch (which) {
-						case 0:
-							showPasswordDetails(item);
-							break;
-						case 1:
-							confirmDeletePassword(item);
-							break;
-					}
-				})
+		new com.professor.zerion.android.util.ActionSheet(requireContext())
+				.title(item.name)
+				.action(R.drawable.ic_key, R.string.vault_action_view,
+						() -> showPasswordDetails(item))
+				.danger(R.drawable.ic_delete, R.string.delete,
+						() -> confirmDeletePassword(item))
 				.show();
 	}
 
 	private void confirmDeletePassword(com.professor.zerion.android.vault.model.VaultItem item) {
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.vault_password_delete_title)
-				.setMessage(R.string.vault_password_delete_message)
-				.setPositiveButton(android.R.string.yes, (dialog, which) -> {
+		new com.professor.zerion.android.util.ConfirmSheet(requireContext())
+				.icon(R.drawable.ic_delete, true)
+				.title(getString(R.string.vault_password_delete_title))
+				.message(getString(R.string.vault_password_delete_message))
+				.danger(R.string.delete, () -> {
 					viewModel.deleteItem(item.id);
 					showSnackbar(getString(R.string.vault_password_deleted));
 				})
-				.setNegativeButton(android.R.string.no, null)
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 

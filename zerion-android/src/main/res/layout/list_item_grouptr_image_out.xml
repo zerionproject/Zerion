@@ -4,8 +4,8 @@
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
-	android:layout_marginTop="2dp"
-	android:layout_marginBottom="2dp"
+	android:layout_marginTop="@dimen/message_bubble_margin"
+	android:layout_marginBottom="@dimen/message_bubble_margin"
 	android:gravity="end"
 	android:orientation="vertical">
 
@@ -13,15 +13,17 @@
 		android:id="@+id/mediaBubble"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginStart="48dp"
+		android:layout_marginStart="28dp"
+		android:layout_marginEnd="6dp"
 		android:background="@drawable/msg_out"
 		android:elevation="@dimen/message_bubble_elevation"
 		android:padding="3dp">
 
-		<ImageView
+		<com.google.android.material.imageview.ShapeableImageView
 			android:id="@+id/imageView"
 			app:tint="@color/selected_media"
 			app:tintMode="src_atop"
+			app:shapeAppearanceOverlay="@style/ShapeAppearance.Zerion.MediaOut"
 			android:layout_width="240dp"
 			android:layout_height="180dp"
 			android:adjustViewBounds="true"
@@ -36,11 +38,9 @@
 			style="@style/TextMessage.Timestamp.Scrim"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:layout_marginEnd="6dp"
-			android:layout_marginBottom="4dp"
-			android:background="?attr/zerionColorScrim"
-			android:paddingHorizontal="6dp"
-			android:paddingVertical="2dp"
+			android:layout_marginEnd="8dp"
+			android:layout_marginBottom="6dp"
+			android:background="@drawable/msg_status_bubble"
 			app:layout_constraintBottom_toBottomOf="@+id/imageView"
 			app:layout_constraintEnd_toEndOf="@+id/imageView"
 			tools:text="13:37" />
@@ -51,6 +51,7 @@
 		layout="@layout/view_message_not_sent_actions"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginTop="4dp" />
+		android:layout_marginTop="4dp"
+		android:layout_marginEnd="6dp" />
 
 </LinearLayout>

@@ -2,6 +2,7 @@ package com.professor.zerion.android.settings;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -12,6 +13,7 @@ import android.widget.TextView;
 import com.professor.zerion.R;
 import com.professor.zerion.android.util.ActivityLaunchers.GetImageAdvanced;
 import com.professor.zerion.android.util.ActivityLaunchers.OpenImageDocumentAdvanced;
+import com.professor.zerion.android.util.UiUtils;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.signature.ObjectKey;
@@ -24,6 +26,7 @@ import javax.inject.Inject;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.imageview.ShapeableImageView;
@@ -235,12 +238,20 @@ public class SettingsFragment extends Fragment {
 					.diskCacheStrategy(DiskCacheStrategy.NONE)
 					.skipMemoryCache(true)
 					.signature(new ObjectKey(System.currentTimeMillis()))
-					.placeholder(R.drawable.ic_person)
-					.error(R.drawable.ic_person)
+					.placeholder(placeholder())
+					.error(placeholder())
 					.into(avatarImage);
 		} else {
-			avatarImage.setImageResource(R.drawable.ic_person);
+			avatarImage.setImageDrawable(placeholder());
 		}
+	}
+
+	private Drawable placeholder() {
+		Drawable d = AppCompatResources.getDrawable(requireContext(),
+				R.drawable.ic_person).mutate();
+		d.setTint(UiUtils.resolveColorAttribute(requireContext(),
+				R.attr.zerionColorOnAccent));
+		return d;
 	}
 
 	private void onImageSelected(@Nullable Uri uri) {

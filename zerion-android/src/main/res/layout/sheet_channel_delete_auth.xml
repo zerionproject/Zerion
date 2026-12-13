@@ -84,33 +84,22 @@
 		android:indeterminateTint="?attr/zerionColorAccentIcon"
 		android:visibility="gone" />
 
-	<LinearLayout
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/channelDeleteAuthConfirm"
+		style="@style/Zerion.Button.Outlined.Danger"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="8dp"
-		android:gravity="end"
-		android:orientation="horizontal">
+		android:minHeight="52dp"
+		android:text="@string/channels_delete_auth_action" />
 
-		<com.google.android.material.button.MaterialButton
-			android:id="@+id/channelDeleteAuthCancel"
-			style="@style/Widget.Material3.Button.TextButton"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
-			android:minHeight="48dp"
-			android:text="@android:string/cancel"
-			android:textColor="?attr/zerionColorOnSurface" />
-
-		<com.google.android.material.button.MaterialButton
-			android:id="@+id/channelDeleteAuthConfirm"
-			style="@style/Widget.Material3.Button.OutlinedButton"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
-			android:layout_marginStart="8dp"
-			android:minHeight="48dp"
-			android:text="@string/channels_delete_auth_action"
-			android:textColor="?attr/zerionColorDangerText"
-			app:strokeColor="?attr/zerionColorDangerText" />
-
-	</LinearLayout>
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/channelDeleteAuthCancel"
+		style="@style/Zerion.Button.Outlined.Themed"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp"
+		android:minHeight="52dp"
+		android:text="@android:string/cancel" />
 
 </LinearLayout>

@@ -243,12 +243,12 @@
 
 	<style name="CircularProgress" parent="Widget.Material3.CircularProgressIndicator">
 		<item name="android:indeterminate">true</item>
-		<item name="indicatorColor">@color/zerion_cyan</item>
+		<item name="indicatorColor">?attr/zerionColorAccent</item>
 	</style>
 
 	<style name="CircularProgress.Large" parent="Widget.Material3.CircularProgressIndicator">
 		<item name="android:indeterminate">true</item>
-		<item name="indicatorColor">@color/zerion_cyan</item>
+		<item name="indicatorColor">?attr/zerionColorAccent</item>
 		<item name="indicatorSize">76dp</item>
 	</style>
 
@@ -513,6 +513,54 @@
 	<style name="DecoyCalcKeyEquals" parent="DecoyCalcKey">
 		<item name="android:background">#C26E00</item>
 		<item name="android:textColor">#ffffff</item>
+	</style>
+
+	<style name="Zerion.Button.Outlined.Row" parent="Zerion.Button.Outlined">
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+		<item name="rippleColor">?attr/colorControlHighlight</item>
+		<item name="android:textSize">13sp</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:insetTop">4dp</item>
+		<item name="android:insetBottom">4dp</item>
+		<item name="android:paddingTop">10dp</item>
+		<item name="android:paddingBottom">10dp</item>
+	</style>
+
+	<style name="Zerion.Button.Primary.Row" parent="Zerion.Button.Primary.Themed">
+		<item name="android:textSize">13sp</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:insetTop">4dp</item>
+		<item name="android:insetBottom">4dp</item>
+		<item name="android:paddingTop">10dp</item>
+		<item name="android:paddingBottom">10dp</item>
+	</style>
+
+	<style name="TextAppearance.Zerion.Title.ChatHeader">
+		<item name="android:textFontWeight">500</item>
+		<item name="android:letterSpacing">0.01</item>
+	</style>
+
+	<style name="ShapeAppearance.Zerion.MediaIn" parent="">
+		<item name="cornerFamily">rounded</item>
+		<item name="cornerSize">19dp</item>
+		<item name="cornerSizeBottomLeft">3dp</item>
+	</style>
+
+	<style name="ShapeAppearance.Zerion.MediaOut" parent="">
+		<item name="cornerFamily">rounded</item>
+		<item name="cornerSize">19dp</item>
+		<item name="cornerSizeBottomRight">3dp</item>
+	</style>
+
+	<style name="Zerion.Button.Outlined.Themed" parent="Zerion.Button.Outlined">
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+		<item name="rippleColor">?attr/colorControlHighlight</item>
+	</style>
+
+	<style name="Zerion.Button.Outlined.Danger" parent="Zerion.Button.Outlined">
+		<item name="android:textColor">@color/danger_button</item>
+		<item name="strokeColor">@color/danger_button</item>
+		<item name="rippleColor">?attr/colorControlHighlight</item>
 	</style>
 
 </resources>

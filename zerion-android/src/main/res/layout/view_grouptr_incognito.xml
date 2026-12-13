@@ -41,13 +41,11 @@
 
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/incognitoNewName"
-			style="@style/Widget.Material3.Button.TextButton"
+			style="@style/Zerion.Button.Text"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:minHeight="48dp"
-			android:text="@string/grouptr_incognito_new_name"
-			android:textColor="?attr/zerionColorAccentText"
-			android:textAppearance="@style/TextAppearance.Zerion.Label" />
+			android:text="@string/grouptr_incognito_new_name" />
 
 	</LinearLayout>
 

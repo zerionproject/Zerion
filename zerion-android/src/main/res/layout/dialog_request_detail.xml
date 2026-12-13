@@ -17,7 +17,8 @@
 			android:accessibilityHeading="true"
 			android:textColor="@color/zerion_text_primary"
 			android:textSize="18sp"
-			android:textStyle="bold" />
+			android:textStyle="bold"
+			android:fontFamily="@font/space_grotesk" />
 
 		<TextView
 			android:layout_width="match_parent"

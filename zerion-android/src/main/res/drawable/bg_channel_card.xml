@@ -5,5 +5,5 @@
 	<stroke
 		android:width="@dimen/message_bubble_in_stroke"
 		android:color="?attr/zerionColorOutline" />
-	<corners android:radius="16dp" />
+	<corners android:radius="24dp" />
 </shape>

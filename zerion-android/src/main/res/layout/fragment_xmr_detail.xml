@@ -4,23 +4,25 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="?android:attr/colorBackground">
+    android:background="@drawable/bg_zerion_gradient">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="6dp"
-        android:paddingVertical="6dp">
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp">
 
         <ImageButton
             android:id="@+id/xmr_back"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:background="@drawable/bg_circle_button"
+            android:padding="13dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_arrow_back"
-            app:tint="@color/zerion_text_primary"
+            app:tint="?attr/zerionColorOnSurface"
             android:contentDescription="@string/abc_action_bar_up_description" />
 
         <TextView
@@ -28,10 +30,12 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="6dp"
-            android:textColor="@color/zerion_text_primary"
-            android:textSize="18sp"
-            android:textStyle="bold"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:textColor="?attr/zerionColorOnSurface"
+            android:textSize="22sp"
+            android:fontFamily="@font/space_grotesk"
+            android:textFontWeight="700"
             android:maxLines="1"
             android:ellipsize="end" />
 
@@ -39,9 +43,11 @@
             android:id="@+id/xmr_settings"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:background="@drawable/bg_circle_button"
+            android:padding="13dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_settings"
-            app:tint="@color/zerion_text_secondary"
+            app:tint="?attr/zerionColorOnSurface"
             android:contentDescription="@string/wallet_settings_title" />
 
     </LinearLayout>
@@ -95,6 +101,7 @@
                     android:textColor="@color/zerion_text_primary"
                     android:textSize="32sp"
                     android:textStyle="bold"
+                    android:fontFamily="@font/space_grotesk"
                     android:maxLines="1"
                     android:text="0.000000000000 XMR" />
 
@@ -198,7 +205,7 @@
                             android:layout_height="24dp"
                             android:layout_gravity="center"
                             android:src="@drawable/ic_call_received"
-                            app:tint="@color/zerion_on_accent"
+                            app:tint="?attr/zerionColorOnAccent"
                             android:importantForAccessibility="no" />
 
                     </FrameLayout>
@@ -236,7 +243,7 @@
                             android:layout_height="24dp"
                             android:layout_gravity="center"
                             android:src="@drawable/ic_refresh"
-                            app:tint="@color/zerion_accent_icon"
+                            app:tint="?attr/zerionColorAccentIcon"
                             android:importantForAccessibility="no" />
 
                     </FrameLayout>

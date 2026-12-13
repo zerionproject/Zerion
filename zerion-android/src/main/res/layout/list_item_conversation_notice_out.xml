@@ -4,8 +4,7 @@
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
-	android:orientation="vertical"
-	android:paddingTop="@dimen/message_bubble_margin">
+	android:orientation="vertical">
 
 	<include layout="@layout/list_item_conversation_top_notice_out" />
 

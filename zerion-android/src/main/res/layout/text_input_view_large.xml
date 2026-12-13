@@ -5,9 +5,8 @@
 	android:layout_width="match_parent"
 	android:layout_height="match_parent">
 
-	<com.google.android.material.card.MaterialCardView
+	<FrameLayout
 		android:id="@+id/input_layout"
-		style="@style/Zerion.Card"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="@dimen/margin_medium"
@@ -15,19 +14,19 @@
 		android:layout_marginTop="@dimen/margin_medium"
 		android:layout_marginEnd="@dimen/margin_medium"
 		android:layout_marginRight="@dimen/margin_medium"
-		android:minHeight="@dimen/text_input_height"
-		app:cardBackgroundColor="?attr/zerionColorSurfaceVariant"
-		app:cardCornerRadius="12dp">
+		android:background="@drawable/bg_text_field"
+		android:minHeight="@dimen/text_input_height">
 
 		<com.professor.zerion.android.view.EmojiTextInputView
 			android:id="@+id/emojiTextInput"
 			android:layout_width="match_parent"
 			android:layout_height="match_parent"
 			android:gravity="top"
+			app:inputTextBackground="@android:color/transparent"
 			app:textPaddingBottom="10dp"
 			app:textPaddingEnd="@dimen/margin_medium" />
 
-	</com.google.android.material.card.MaterialCardView>
+	</FrameLayout>
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/compositeSendButton"

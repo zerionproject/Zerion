@@ -19,6 +19,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -99,5 +100,97 @@ public class ActionSheetTest {
 		assertFalse(sheet.isShowing());
 		assertFalse(ran[0]);
 		assertTrue(ran[1]);
+	}
+
+	private static View check(ViewGroup rows, int index) {
+		return rows.getChildAt(index).findViewById(R.id.actionCheck);
+	}
+
+	@Test
+	public void onlyTheChosenValueCarriesTheCheckMark() {
+		BottomSheetDialog sheet = new ActionSheet(host())
+				.title("Timer")
+				.option("Off", false, () -> {
+				})
+				.option(R.string.delete_contact, true, () -> {
+				})
+				.option("One day", false, () -> {
+				})
+				.show();
+		ViewGroup rows = sheet.findViewById(R.id.sheetRows);
+		assertEquals(3, rows.getChildCount());
+		assertEquals("Off", label(rows, 0).getText().toString());
+		assertEquals(sheet.getContext().getString(R.string.delete_contact),
+				label(rows, 1).getText().toString());
+		assertEquals(View.INVISIBLE, check(rows, 0).getVisibility());
+		assertEquals(View.VISIBLE, check(rows, 1).getVisibility());
+		assertEquals(View.INVISIBLE, check(rows, 2).getVisibility());
+		assertFalse(rows.getChildAt(0).isSelected());
+		assertTrue(rows.getChildAt(1).isSelected());
+		assertFalse(rows.getChildAt(2).isSelected());
+	}
+
+	@Test
+	public void aValueRowHasNoLeadingIconAndKeepsTheLookOfAnActionRow() {
+		BottomSheetDialog sheet = new ActionSheet(host())
+				.action(R.drawable.ic_pin, R.string.pin_conversation, () -> {
+				})
+				.option("One day", true, () -> {
+				})
+				.show();
+		ViewGroup rows = sheet.findViewById(R.id.sheetRows);
+		assertEquals(View.VISIBLE, rows.getChildAt(0)
+				.findViewById(R.id.actionIcon).getVisibility());
+		assertEquals(View.GONE, check(rows, 0).getVisibility());
+		assertEquals(View.GONE, rows.getChildAt(1)
+				.findViewById(R.id.actionIcon).getVisibility());
+		assertEquals(rows.getChildAt(0).getMinimumHeight(),
+				rows.getChildAt(1).getMinimumHeight());
+		assertEquals(label(rows, 0).getTextSize(),
+				label(rows, 1).getTextSize(), 0f);
+		assertEquals(label(rows, 0).getCurrentTextColor(),
+				label(rows, 1).getCurrentTextColor());
+	}
+
+	@Test
+	public void tappingAValueClosesTheSheetAndRunsOnlyThatChoice() {
+		boolean[] ran = new boolean[2];
+		BottomSheetDialog sheet = new ActionSheet(host())
+				.option("Off", true, () -> ran[0] = true)
+				.option("One day", false, () -> ran[1] = true)
+				.show();
+		ViewGroup rows = sheet.findViewById(R.id.sheetRows);
+		rows.getChildAt(1).performClick();
+		shadowOf(Looper.getMainLooper()).idle();
+		assertFalse(sheet.isShowing());
+		assertFalse(ran[0]);
+		assertTrue(ran[1]);
+	}
+
+	@Test
+	public void aSheetCanBeBuiltWithoutBeingShown() {
+		BottomSheetDialog sheet = new ActionSheet(host())
+				.option("Off", true, () -> {
+				})
+				.create();
+		assertNotNull(sheet);
+		assertFalse(sheet.isShowing());
+		sheet.show();
+		assertTrue(sheet.isShowing());
+	}
+
+	@Test
+	public void aLongListOfValuesSitsInsideAScrollingSheet() {
+		ActionSheet builder = new ActionSheet(host());
+		for (int i = 0; i < 40; i++) {
+			builder.option("Value " + i, i == 3, () -> {
+			});
+		}
+		BottomSheetDialog sheet = builder.show();
+		ViewGroup rows = sheet.findViewById(R.id.sheetRows);
+		assertEquals(40, rows.getChildCount());
+		View scroller = (View) rows.getParent().getParent();
+		assertTrue(scroller
+				instanceof androidx.core.widget.NestedScrollView);
 	}
 }

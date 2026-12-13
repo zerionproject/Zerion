@@ -773,15 +773,16 @@ public class ChannelFeedSendStateTest {
 	private void pickTimer(int label) {
 		feed.findViewById(R.id.channelComposeTtlButton).performClick();
 		idle();
-		android.widget.PopupMenu popup = org.robolectric.shadows
-				.ShadowPopupMenu.getLatestPopupMenu();
-		assertNotNull(popup);
-		android.view.Menu menu = popup.getMenu();
-		for (int i = 0; i < menu.size(); i++) {
-			if (menu.getItem(i).getTitle().toString().equals(
-					feed.getString(label))) {
-				shadowOf(popup).getOnMenuItemClickListener()
-						.onMenuItemClick(menu.getItem(i));
+		android.app.Dialog sheet = org.robolectric.shadows.ShadowDialog
+				.getLatestDialog();
+		assertNotNull(sheet);
+		android.view.ViewGroup rows = sheet.findViewById(R.id.sheetRows);
+		assertNotNull(rows);
+		for (int i = 0; i < rows.getChildCount(); i++) {
+			TextView text = rows.getChildAt(i).findViewById(R.id.actionLabel);
+			if (text.getText().toString().equals(feed.getString(label))) {
+				rows.getChildAt(i).performClick();
+				idle();
 				return;
 			}
 		}

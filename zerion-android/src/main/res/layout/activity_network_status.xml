@@ -22,7 +22,7 @@
 			android:background="@android:color/transparent"
 			android:elevation="0dp"
 			app:titleTextColor="@color/zerion_text_primary"
-			app:navigationIconTint="@color/zerion_accent_icon" />
+			app:navigationIconTint="?attr/zerionColorAccentIcon" />
 
 	</com.google.android.material.appbar.AppBarLayout>
 

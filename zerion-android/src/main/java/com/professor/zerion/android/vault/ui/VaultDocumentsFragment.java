@@ -301,29 +301,17 @@ public class VaultDocumentsFragment extends BaseFragment {
 	}
 
 	private void showDocumentOptions(VaultItem item) {
-		String[] options = {getString(R.string.vault_doc_export_plain),
-				getString(R.string.vault_doc_export_zenc),
-				getString(R.string.vault_doc_share_zenc),
-				getString(R.string.delete)};
-
-		new com.professor.zerion.android.security.SecureAlertDialogBuilder(requireContext())
-				.setTitle(item.name)
-				.setItems(options, (dialog, which) -> {
-					switch (which) {
-						case 0:
-							exportDocumentSecurely(item);
-							break;
-						case 1:
-							exportAsEncryptedZenc(item);
-							break;
-						case 2:
-							shareAsEncryptedZenc(item);
-							break;
-						case 3:
-							confirmDeleteDocument(item);
-							break;
-					}
-				})
+		new com.professor.zerion.android.util.ActionSheet(requireContext())
+				.title(item.name)
+				.action(R.drawable.ic_file_download,
+						R.string.vault_doc_export_plain,
+						() -> exportDocumentSecurely(item))
+				.action(R.drawable.ic_lock, R.string.vault_doc_export_zenc,
+						() -> exportAsEncryptedZenc(item))
+				.action(R.drawable.ic_share, R.string.vault_doc_share_zenc,
+						() -> shareAsEncryptedZenc(item))
+				.danger(R.drawable.ic_delete, R.string.delete,
+						() -> confirmDeleteDocument(item))
 				.show();
 	}
 
@@ -518,14 +506,15 @@ public class VaultDocumentsFragment extends BaseFragment {
 	}
 
 	private void confirmDeleteDocument(VaultItem item) {
-		new com.professor.zerion.android.security.SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.vault_document_delete_title)
-				.setMessage(R.string.vault_document_delete_message)
-				.setPositiveButton(android.R.string.yes, (dialog, which) -> {
+		new com.professor.zerion.android.util.ConfirmSheet(requireContext())
+				.icon(R.drawable.ic_delete, true)
+				.title(getString(R.string.vault_document_delete_title))
+				.message(getString(R.string.vault_document_delete_message))
+				.danger(R.string.delete, () -> {
 					viewModel.deleteItem(item.id);
 					showSnackbar(getString(R.string.vault_document_deleted));
 				})
-				.setNegativeButton(android.R.string.no, null)
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 
@@ -538,21 +527,12 @@ public class VaultDocumentsFragment extends BaseFragment {
 	}
 
 	private void showAddDocumentOptions() {
-		String[] options = {getString(R.string.vault_doc_import),
-				getString(R.string.vault_doc_new_text)};
-
-		new com.professor.zerion.android.security.SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.vault_document_add_action)
-				.setItems(options, (dialog, which) -> {
-					switch (which) {
-						case 0:
-							pickDocument();
-							break;
-						case 1:
-							createNewTextDocument();
-							break;
-					}
-				})
+		new com.professor.zerion.android.util.ActionSheet(requireContext())
+				.title(getString(R.string.vault_document_add_action))
+				.action(R.drawable.ic_file, R.string.vault_doc_import,
+						this::pickDocument)
+				.action(R.drawable.ic_text, R.string.vault_doc_new_text,
+						this::createNewTextDocument)
 				.show();
 	}
 

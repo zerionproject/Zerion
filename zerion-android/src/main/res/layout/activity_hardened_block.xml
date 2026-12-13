@@ -13,9 +13,9 @@
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="48dp"
-		android:textColor="@color/zerion_text_primary"
-		android:textSize="22sp"
-		android:textStyle="bold"
+		android:textAppearance="@style/TextAppearance.Zerion.Headline"
+		android:fontFamily="@font/space_grotesk"
+		android:textColor="?attr/zerionColorOnSurface"
 		app:layout_constraintTop_toTopOf="parent" />
 
 	<TextView
@@ -30,16 +30,16 @@
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/hardenedBlockDisableButton"
-		style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+		style="@style/Zerion.Button.Outlined"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_marginBottom="12dp"
 		android:text="@string/hardened_block_disable_action"
-		android:textColor="?attr/zerionColorAccentText"
 		app:layout_constraintBottom_toTopOf="@+id/hardenedBlockQuitButton" />
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/hardenedBlockQuitButton"
+		style="@style/Zerion.Button.Primary"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_marginBottom="32dp"

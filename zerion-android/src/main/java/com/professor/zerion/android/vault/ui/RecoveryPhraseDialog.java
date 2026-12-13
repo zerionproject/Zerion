@@ -20,8 +20,10 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.professor.zerion.R;
+import com.professor.zerion.android.activity.BaseActivity;
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
 import com.professor.zerion.android.security.SecureDialogs;
+import com.professor.zerion.android.settings.ChatPreferences;
 import com.professor.zerion.android.util.SecureClipboard;
 
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
@@ -42,6 +44,14 @@ final class RecoveryPhraseDialog {
 
 	static Dialog create(Context ctx, String walletName, char[] seed) {
 		Dialog dialog = new Dialog(ctx, R.style.ZerionFullScreenDialogTheme);
+		if (BaseActivity.wantsAmoledOverlay(ctx)) {
+			dialog.getContext().getTheme().applyStyle(
+					R.style.AmoledOverlay, true);
+		}
+		int accent = ChatPreferences.getAccentOverlayStyle(ctx);
+		if (accent != 0) {
+			dialog.getContext().getTheme().applyStyle(accent, true);
+		}
 		View v = LayoutInflater.from(dialog.getContext())
 				.inflate(R.layout.fragment_xmr_recovery, null, false);
 		dialog.setContentView(v);

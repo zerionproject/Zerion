@@ -19,7 +19,9 @@ import com.professor.zerion.android.AppModule;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.fragment.BaseFragment;
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
+import com.professor.zerion.android.util.ActionSheet;
 import com.professor.zerion.android.util.BrowserGuard;
+import com.professor.zerion.android.util.ConfirmSheet;
 import com.professor.zerion.android.util.DisplayNames;
 import com.professor.zerion.android.util.SecureClipboard;
 import com.professor.zerion.android.util.ZerionSnackbarBuilder;
@@ -165,29 +167,20 @@ public class VaultBookmarksFragment extends BaseFragment {
 	}
 
 	private void showOptions(VaultItem item, String url) {
-		String[] options = {getString(R.string.vault_bookmark_action_open),
-				getString(R.string.vault_bookmark_action_edit),
-				getString(R.string.vault_bookmark_action_copy),
-				getString(R.string.delete)};
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(DisplayNames.isolate(
+		new ActionSheet(requireContext())
+				.title(DisplayNames.isolate(
 						BookmarkRules.cleanTitle(item.name)))
-				.setItems(options, (dialog, which) -> {
-					switch (which) {
-						case 0:
-							openBookmark(url);
-							break;
-						case 1:
-							loadForEdit(item);
-							break;
-						case 2:
-							copyLink(url);
-							break;
-						case 3:
-							confirmDelete(item);
-							break;
-					}
-				})
+				.action(R.drawable.ic_open_in_new,
+						R.string.vault_bookmark_action_open,
+						() -> openBookmark(url))
+				.action(R.drawable.ic_edit,
+						R.string.vault_bookmark_action_edit,
+						() -> loadForEdit(item))
+				.action(R.drawable.ic_content_copy,
+						R.string.vault_bookmark_action_copy,
+						() -> copyLink(url))
+				.danger(R.drawable.ic_delete, R.string.delete,
+						() -> confirmDelete(item))
 				.show();
 	}
 
@@ -213,14 +206,15 @@ public class VaultBookmarksFragment extends BaseFragment {
 	}
 
 	private void confirmDelete(VaultItem item) {
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.vault_bookmark_delete_title)
-				.setMessage(R.string.vault_bookmark_delete_message)
-				.setPositiveButton(R.string.delete, (dialog, which) -> {
+		new ConfirmSheet(requireContext())
+				.icon(R.drawable.ic_delete, true)
+				.title(getString(R.string.vault_bookmark_delete_title))
+				.message(getString(R.string.vault_bookmark_delete_message))
+				.danger(R.string.delete, () -> {
 					viewModel.deleteItem(item.id);
 					showSnackbar(getString(R.string.vault_bookmark_deleted));
 				})
-				.setNegativeButton(android.R.string.cancel, null)
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 

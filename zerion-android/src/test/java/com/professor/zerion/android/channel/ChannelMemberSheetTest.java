@@ -630,11 +630,12 @@ public class ChannelMemberSheetTest {
 		runBackgroundWork();
 		screen.findViewById(R.id.delegationsAddRow).performClick();
 		runBackgroundWork();
-		AlertDialog picker = (AlertDialog) ShadowDialog.getLatestDialog();
-		android.widget.ListAdapter items = picker.getListView().getAdapter();
+		Dialog picker = ShadowDialog.getLatestDialog();
+		android.view.ViewGroup items = picker.findViewById(R.id.sheetRows);
 		List<String> labels = new ArrayList<>();
-		for (int i = 0; i < items.getCount(); i++) {
-			labels.add(String.valueOf(items.getItem(i)));
+		for (int i = 0; i < items.getChildCount(); i++) {
+			labels.add(String.valueOf(((TextView) items.getChildAt(i)
+					.findViewById(R.id.actionLabel)).getText()));
 		}
 		int flags = android.text.format.DateUtils.FORMAT_SHOW_DATE
 				| android.text.format.DateUtils.FORMAT_ABBREV_MONTH;
@@ -649,7 +650,7 @@ public class ChannelMemberSheetTest {
 		for (String label : labels) {
 			assertFalse(label, label.matches(".*[0-9a-f]{8}.*"));
 		}
-		picker.getListView().performItemClick(null, 2, 2);
+		items.getChildAt(2).performClick();
 		idle();
 		BottomSheetDialog sheet = sheet();
 		assertEquals("Sam", String.valueOf(((TextView) sheet.findViewById(

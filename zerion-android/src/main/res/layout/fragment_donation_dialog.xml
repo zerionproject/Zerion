@@ -4,7 +4,7 @@
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
-	android:background="@drawable/bg_donation_dialog"
+	android:background="@drawable/bg_dialog_window"
 	android:fillViewport="false">
 
 	<LinearLayout
@@ -30,10 +30,9 @@
 			android:layout_marginTop="14dp"
 			android:gravity="center"
 			android:text="@string/donation_title"
-			android:textColor="@color/zerion_text_primary"
-			android:textSize="22sp"
-			android:textStyle="bold"
-			android:letterSpacing="0.005" />
+			android:textAppearance="@style/TextAppearance.Zerion.Headline"
+			android:fontFamily="@font/space_grotesk"
+			android:textColor="?attr/zerionColorOnSurface" />
 
 		<TextView
 			android:id="@+id/donationSubtitle"
@@ -52,8 +51,8 @@
 			android:layout_height="200dp"
 			android:layout_gravity="center_horizontal"
 			android:layout_marginTop="20dp"
-			android:background="@android:color/white"
-			android:padding="6dp"
+			android:background="@drawable/bg_qr_card"
+			android:padding="12dp"
 			android:contentDescription="@string/donation_url_label"
 			tools:src="@tools:sample/avatars" />
 
@@ -72,55 +71,43 @@
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:layout_marginTop="6dp"
-			android:background="@drawable/bg_donation_url"
-			android:paddingHorizontal="14dp"
-			android:paddingVertical="12dp"
+			android:background="@drawable/bg_identity_card"
+			android:paddingHorizontal="16dp"
+			android:paddingVertical="14dp"
 			android:fontFamily="@font/plex_mono_regular"
-			android:textColor="@color/zerion_accent_text"
+			android:textColor="?attr/zerionColorAccentText"
 			android:textIsSelectable="true"
 			android:textSize="13sp"
 			tools:text="https://zerion.chat/donate.html" />
 
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/buttonCopyLink"
+			style="@style/Zerion.Button.Primary"
 			android:layout_width="match_parent"
-			android:layout_height="50dp"
+			android:layout_height="wrap_content"
 			android:layout_marginTop="16dp"
-			android:backgroundTint="@color/zerion_button_filled_background"
 			android:text="@string/donation_button_copy"
-			android:textAllCaps="false"
-			android:textColor="@color/zerion_button_filled_foreground"
-			android:textSize="15sp"
-			android:textStyle="bold"
-			app:cornerRadius="12dp"
 			app:icon="@drawable/ic_content_copy"
 			app:iconGravity="textStart"
 			app:iconPadding="10dp"
-			app:iconTint="@color/zerion_button_filled_foreground"
 			app:iconSize="18dp" />
 
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/buttonOpenInBrowser"
-			style="@style/Widget.Material3.Button.TextButton"
+			style="@style/Zerion.Button.Text"
 			android:layout_width="wrap_content"
 			android:layout_height="48dp"
 			android:layout_gravity="center_horizontal"
 			android:layout_marginTop="6dp"
-			android:text="@string/donation_button_open_in_browser"
-			android:textAllCaps="false"
-			android:textColor="@color/zerion_text_secondary"
-			android:textSize="13sp" />
+			android:text="@string/donation_button_open_in_browser" />
 
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/buttonLater"
-			style="@style/Widget.Material3.Button.TextButton"
+			style="@style/Zerion.Button.Text"
 			android:layout_width="wrap_content"
 			android:layout_height="48dp"
 			android:layout_gravity="center_horizontal"
-			android:text="@string/donation_button_later"
-			android:textAllCaps="false"
-			android:textColor="@color/zerion_text_secondary"
-			android:textSize="13sp" />
+			android:text="@string/donation_button_later" />
 
 	</LinearLayout>
 

@@ -33,12 +33,16 @@
 		android:id="@+id/playOverlay"
 		android:layout_width="64dp"
 		android:layout_height="64dp"
-		android:src="@drawable/ic_play_circle"
+		android:background="@drawable/bg_video_play_circle"
+		android:importantForAccessibility="no"
+		android:padding="16dp"
+		android:src="@drawable/ic_play_arrow_24dp"
 		android:visibility="gone"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="parent"
+		app:tint="?attr/zerionColorOnScrim"
 		tools:ignore="ContentDescription" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

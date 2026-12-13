@@ -6,11 +6,9 @@
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
 	android:background="@drawable/bg_sheet"
-	android:divider="@drawable/divider_channel_settings_row"
 	android:orientation="vertical"
 	android:paddingTop="8dp"
-	android:paddingBottom="20dp"
-	android:showDividers="middle">
+	android:paddingBottom="20dp">
 
 	<LinearLayout
 		android:layout_width="match_parent"
@@ -82,131 +80,144 @@
 	</LinearLayout>
 
 	<LinearLayout
-		android:id="@+id/channelMemberTrust"
-		style="@style/GroupTrAdminActionRow"
-		android:minHeight="52dp">
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="12dp"
+		android:layout_marginEnd="12dp"
+		android:background="@drawable/bg_settings_group"
+		android:clipToOutline="true"
+		android:divider="@drawable/divider_sheet_row"
+		android:orientation="vertical"
+		android:showDividers="middle">
 
-		<ImageView
-			style="@style/GroupTrAdminActionIcon"
-			android:contentDescription="@null"
-			android:importantForAccessibility="no"
-			android:src="@drawable/ic_check_circle_outline"
-			app:tint="?attr/zerionColorAccentIcon" />
+		<LinearLayout
+			android:id="@+id/channelMemberTrust"
+			style="@style/GroupTrAdminActionRow"
+			android:minHeight="52dp">
 
-		<TextView
-			android:id="@+id/channelMemberTrustText"
-			style="@style/GroupTrAdminActionText"
-			android:text="@string/channels_member_trust" />
+			<ImageView
+				style="@style/GroupTrAdminActionIcon"
+				android:contentDescription="@null"
+				android:importantForAccessibility="no"
+				android:src="@drawable/ic_check_circle_outline"
+				app:tint="?attr/zerionColorAccentIcon" />
 
-	</LinearLayout>
+			<TextView
+				android:id="@+id/channelMemberTrustText"
+				style="@style/GroupTrAdminActionText"
+				android:text="@string/channels_member_trust" />
 
-	<LinearLayout
-		android:id="@+id/channelMemberEditor"
-		style="@style/GroupTrAdminActionRow"
-		android:minHeight="52dp">
+		</LinearLayout>
 
-		<ImageView
-			style="@style/GroupTrAdminActionIcon"
-			android:contentDescription="@null"
-			android:importantForAccessibility="no"
-			android:src="@drawable/ic_edit"
-			app:tint="?attr/zerionColorAccentIcon" />
+		<LinearLayout
+			android:id="@+id/channelMemberEditor"
+			style="@style/GroupTrAdminActionRow"
+			android:minHeight="52dp">
 
-		<TextView
-			android:id="@+id/channelMemberEditorText"
-			style="@style/GroupTrAdminActionText"
-			android:text="@string/channels_member_make_editor" />
+			<ImageView
+				style="@style/GroupTrAdminActionIcon"
+				android:contentDescription="@null"
+				android:importantForAccessibility="no"
+				android:src="@drawable/ic_edit"
+				app:tint="?attr/zerionColorAccentIcon" />
 
-	</LinearLayout>
+			<TextView
+				android:id="@+id/channelMemberEditorText"
+				style="@style/GroupTrAdminActionText"
+				android:text="@string/channels_member_make_editor" />
 
-	<LinearLayout
-		android:id="@+id/channelMemberRemove"
-		style="@style/GroupTrAdminActionRow"
-		android:minHeight="52dp">
+		</LinearLayout>
 
-		<ImageView
-			style="@style/GroupTrAdminActionIcon"
-			android:contentDescription="@null"
-			android:importantForAccessibility="no"
-			android:src="@drawable/ic_person_remove"
-			app:tint="?attr/zerionColorDangerText" />
+		<LinearLayout
+			android:id="@+id/channelMemberRemove"
+			style="@style/GroupTrAdminActionRow"
+			android:minHeight="52dp">
 
-		<TextView
-			style="@style/GroupTrAdminActionTextDanger"
-			android:text="@string/channels_member_remove" />
+			<ImageView
+				style="@style/GroupTrAdminActionIcon"
+				android:contentDescription="@null"
+				android:importantForAccessibility="no"
+				android:src="@drawable/ic_person_remove"
+				app:tint="?attr/zerionColorDangerText" />
 
-	</LinearLayout>
+			<TextView
+				style="@style/GroupTrAdminActionTextDanger"
+				android:text="@string/channels_member_remove" />
 
-	<LinearLayout
-		android:id="@+id/channelMemberBlock"
-		style="@style/GroupTrAdminActionRow"
-		android:minHeight="52dp">
+		</LinearLayout>
 
-		<ImageView
-			style="@style/GroupTrAdminActionIcon"
-			android:contentDescription="@null"
-			android:importantForAccessibility="no"
-			android:src="@drawable/ic_block"
-			app:tint="?attr/zerionColorDangerText" />
+		<LinearLayout
+			android:id="@+id/channelMemberBlock"
+			style="@style/GroupTrAdminActionRow"
+			android:minHeight="52dp">
 
-		<TextView
-			style="@style/GroupTrAdminActionTextDanger"
-			android:text="@string/channels_member_block" />
+			<ImageView
+				style="@style/GroupTrAdminActionIcon"
+				android:contentDescription="@null"
+				android:importantForAccessibility="no"
+				android:src="@drawable/ic_block"
+				app:tint="?attr/zerionColorDangerText" />
 
-	</LinearLayout>
+			<TextView
+				style="@style/GroupTrAdminActionTextDanger"
+				android:text="@string/channels_member_block" />
 
-	<LinearLayout
-		android:id="@+id/channelMemberUnblock"
-		style="@style/GroupTrAdminActionRow"
-		android:minHeight="52dp">
+		</LinearLayout>
 
-		<ImageView
-			style="@style/GroupTrAdminActionIcon"
-			android:contentDescription="@null"
-			android:importantForAccessibility="no"
-			android:src="@drawable/ic_block"
-			app:tint="?attr/zerionColorAccentIcon" />
+		<LinearLayout
+			android:id="@+id/channelMemberUnblock"
+			style="@style/GroupTrAdminActionRow"
+			android:minHeight="52dp">
 
-		<TextView
-			style="@style/GroupTrAdminActionText"
-			android:text="@string/channels_member_unblock" />
-
-	</LinearLayout>
-
-	<LinearLayout
-		android:id="@+id/channelMemberSafetyCode"
-		style="@style/GroupTrAdminActionRow"
-		android:minHeight="52dp">
-
-		<ImageView
-			style="@style/GroupTrAdminActionIcon"
-			android:contentDescription="@null"
-			android:importantForAccessibility="no"
-			android:src="@drawable/ic_security"
-			app:tint="?attr/zerionColorOnSurfaceMuted" />
-
-		<com.professor.zerion.android.view.WrapRow
-			android:layout_width="0dp"
-			android:layout_height="wrap_content"
-			android:layout_weight="1"
-			android:gravity="center_vertical"
-			android:orientation="horizontal">
+			<ImageView
+				style="@style/GroupTrAdminActionIcon"
+				android:contentDescription="@null"
+				android:importantForAccessibility="no"
+				android:src="@drawable/ic_block"
+				app:tint="?attr/zerionColorAccentIcon" />
 
 			<TextView
 				style="@style/GroupTrAdminActionText"
-				android:layout_marginEnd="12dp"
-				android:text="@string/channels_member_safety_code"
-				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+				android:text="@string/channels_member_unblock" />
 
-			<TextView
-				android:layout_width="wrap_content"
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/channelMemberSafetyCode"
+			style="@style/GroupTrAdminActionRow"
+			android:minHeight="52dp">
+
+			<ImageView
+				style="@style/GroupTrAdminActionIcon"
+				android:contentDescription="@null"
+				android:importantForAccessibility="no"
+				android:src="@drawable/ic_security"
+				app:tint="?attr/zerionColorOnSurfaceMuted" />
+
+			<com.professor.zerion.android.view.WrapRow
+				android:layout_width="0dp"
 				android:layout_height="wrap_content"
-				android:maxLines="1"
-				android:text="@string/channels_settings_advanced"
-				android:textAppearance="@style/TextAppearance.Zerion.Caption"
-				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+				android:layout_weight="1"
+				android:gravity="center_vertical"
+				android:orientation="horizontal">
 
-		</com.professor.zerion.android.view.WrapRow>
+				<TextView
+					style="@style/GroupTrAdminActionText"
+					android:layout_marginEnd="12dp"
+					android:text="@string/channels_member_safety_code"
+					android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+				<TextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:maxLines="1"
+					android:text="@string/channels_settings_advanced"
+					android:textAppearance="@style/TextAppearance.Zerion.Caption"
+					android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			</com.professor.zerion.android.view.WrapRow>
+
+		</LinearLayout>
 
 	</LinearLayout>
 

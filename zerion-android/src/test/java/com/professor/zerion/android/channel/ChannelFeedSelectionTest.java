@@ -1,8 +1,8 @@
 package com.professor.zerion.android.channel;
 
+import android.app.Dialog;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
@@ -258,13 +258,13 @@ public class ChannelFeedSelectionTest {
 
 		assertTrue(bar().perform(SelectionAction.DELETE));
 		idle();
-		AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+		Dialog dialog = ShadowDialog.getLatestDialog();
 		assertNotNull(dialog);
 		assertEquals(feed.getResources().getQuantityString(
 				R.plurals.channels_posts_delete_confirm, 2, 2),
-				message(dialog));
+				sheetMessage(dialog));
 		assertTrue("the question keeps the selection", bar().isShowing());
-		dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+		dialog.findViewById(R.id.sheetDanger).performClick();
 		runIo();
 
 		verify(manager).deletePost(eq(channelId), eq(1L));
@@ -279,10 +279,10 @@ public class ChannelFeedSelectionTest {
 
 		assertTrue(bar().perform(SelectionAction.DELETE));
 		idle();
-		AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+		Dialog dialog = ShadowDialog.getLatestDialog();
 		assertEquals(feed.getString(R.string.channels_post_delete_confirm),
-				message(dialog));
-		dialog.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
+				sheetMessage(dialog));
+		dialog.findViewById(R.id.sheetSecondary).performClick();
 		runIo();
 
 		assertTrue(bar().isShowing());
@@ -600,6 +600,13 @@ public class ChannelFeedSelectionTest {
 		Field f = ChannelFeedActivity.class.getDeclaredField("selectionBar");
 		f.setAccessible(true);
 		return (SelectionBar) f.get(feed);
+	}
+
+	private static String sheetMessage(Dialog d) {
+		assertNotNull(d);
+		TextView m = d.findViewById(R.id.sheetMessage);
+		assertNotNull(m);
+		return m.getText().toString();
 	}
 
 	private static String message(AlertDialog d) {

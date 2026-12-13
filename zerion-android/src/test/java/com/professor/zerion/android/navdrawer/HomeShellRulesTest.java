@@ -25,6 +25,51 @@ public class HomeShellRulesTest {
 	}
 
 	@Test
+	public void theVaultListsAreNamedInTheHeader() {
+		assertEquals(com.professor.zerion.R.string.vault_card_notes_title,
+				HomeShellRules.vaultSectionTitle("VaultListFragment"));
+		assertEquals(com.professor.zerion.R.string.vault_card_notes_title,
+				HomeShellRules.vaultSectionTitle("SecureNoteFragment"));
+		assertEquals(com.professor.zerion.R.string.vault_card_gallery_title,
+				HomeShellRules.vaultSectionTitle("VaultGalleryFragment"));
+		assertEquals(com.professor.zerion.R.string.vault_card_documents_title,
+				HomeShellRules.vaultSectionTitle("VaultDocumentsFragment"));
+		assertEquals(com.professor.zerion.R.string.vault_card_passwords_title,
+				HomeShellRules.vaultSectionTitle("VaultPasswordsFragment"));
+		assertEquals(com.professor.zerion.R.string.vault_card_bookmarks_title,
+				HomeShellRules.vaultSectionTitle("VaultBookmarksFragment"));
+		assertEquals(com.professor.zerion.R.string.vault_settings_title,
+				HomeShellRules.vaultSectionTitle("VaultSettingsFragment"));
+	}
+
+	@Test
+	public void screensWithTheirOwnHeaderKeepTheVaultTitle() {
+		assertEquals(0, HomeShellRules.vaultSectionTitle(
+				"VaultWalletFragment"));
+		assertEquals(0, HomeShellRules.vaultSectionTitle(
+				"XmrWalletDetailFragment"));
+		assertEquals(0, HomeShellRules.vaultSectionTitle(
+				"TextEditorFragment"));
+		assertEquals(0, HomeShellRules.vaultSectionTitle(
+				"VaultDashboardFragment"));
+	}
+
+	@Test
+	public void walletAndEditorScreensShowOnlyTheirOwnHeader() {
+		assertTrue(HomeShellRules.bringsOwnHeader("VaultWalletFragment"));
+		assertTrue(HomeShellRules.bringsOwnHeader("XmrWalletFragment"));
+		assertTrue(HomeShellRules.bringsOwnHeader("XmrWalletDetailFragment"));
+		assertTrue(HomeShellRules.bringsOwnHeader(
+				"XmrRecoveryPhraseFragment"));
+		assertTrue(HomeShellRules.bringsOwnHeader("TextEditorFragment"));
+		assertTrue(HomeShellRules.bringsOwnHeader(
+				"VaultDocumentViewerFragment"));
+		assertFalse(HomeShellRules.bringsOwnHeader("VaultListFragment"));
+		assertFalse(HomeShellRules.bringsOwnHeader("VaultDashboardFragment"));
+		assertFalse(HomeShellRules.bringsOwnHeader("ChatsFragment"));
+	}
+
+	@Test
 	public void theBottomBarLeavesTheInnerVaultScreens() {
 		assertTrue(HomeShellRules.hidesBottomBar(true, false));
 	}

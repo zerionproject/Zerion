@@ -4,16 +4,17 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
-	android:background="?attr/zerionColorBackground"
+	android:background="@drawable/bg_zerion_gradient"
 	android:fitsSystemWindows="true">
 
 	<androidx.appcompat.widget.Toolbar
 		android:id="@+id/subscribersToolbar"
 		android:layout_width="match_parent"
 		android:layout_height="?attr/actionBarSize"
-		android:background="?attr/zerionColorBackground"
+		android:background="@drawable/bg_toolbar_gradient"
 		app:layout_constraintTop_toTopOf="parent"
 		app:title="@string/channels_settings_named_people"
+		app:titleTextAppearance="@style/TextAppearance.Zerion.ToolbarTitle"
 		app:titleTextColor="?attr/zerionColorOnSurface" />
 
 	<androidx.recyclerview.widget.RecyclerView

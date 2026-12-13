@@ -30,4 +30,14 @@
 		android:textAppearance="@style/TextAppearance.Zerion.Body"
 		android:textColor="?attr/zerionColorOnSurface" />
 
+	<ImageView
+		android:id="@+id/actionCheck"
+		android:layout_width="24dp"
+		android:layout_height="24dp"
+		android:layout_marginStart="16dp"
+		android:importantForAccessibility="no"
+		android:src="@drawable/ic_check_white"
+		android:visibility="gone"
+		app:tint="?attr/zerionColorAccentIcon" />
+
 </LinearLayout>

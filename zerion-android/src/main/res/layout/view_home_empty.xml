@@ -42,19 +42,13 @@
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/homeEmptyRetry"
-		style="@style/Widget.Material3.Button.OutlinedButton"
+		style="@style/Zerion.Button.Outlined.Row"
 		android:layout_width="wrap_content"
 		android:layout_height="48dp"
 		android:layout_marginTop="16dp"
-		android:insetTop="4dp"
-		android:insetBottom="4dp"
 		android:minWidth="120dp"
 		android:text="@string/home_list_retry"
-		android:textAppearance="@style/TextAppearance.Zerion.Label"
 		android:textColor="?attr/zerionColorAccentText"
-		android:visibility="gone"
-		app:cornerRadius="20dp"
-		app:strokeColor="?attr/zerionColorOutline"
-		app:strokeWidth="1dp" />
+		android:visibility="gone" />
 
 </LinearLayout>

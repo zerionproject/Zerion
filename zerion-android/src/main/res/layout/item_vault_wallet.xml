@@ -15,14 +15,14 @@
     <FrameLayout
         android:layout_width="42dp"
         android:layout_height="42dp"
-        android:background="@drawable/bg_vault_card_orange">
+        android:background="@drawable/bg_icon_circle_inset">
 
         <ImageView
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:layout_gravity="center"
             android:src="@drawable/ic_wallet_24dp"
-            app:tint="@color/zerion_warning_text"
+            app:tint="?attr/zerionColorAccentIcon"
             android:importantForAccessibility="no" />
 
     </FrameLayout>

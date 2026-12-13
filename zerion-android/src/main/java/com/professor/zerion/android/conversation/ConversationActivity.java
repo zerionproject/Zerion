@@ -56,7 +56,9 @@ import com.professor.zerion.android.util.ActivityLaunchers.GetMultipleMediaAdvan
 import com.professor.zerion.android.util.ActivityLaunchers.OpenMultipleImageDocumentsAdvanced;
 import com.professor.zerion.android.conversation.voice.VoiceRecordingController;
 import com.professor.zerion.android.contact.add.remote.AddContactActivity;
+import com.professor.zerion.android.util.ActionSheet;
 import com.professor.zerion.android.util.ConfirmSheet;
+import com.professor.zerion.android.util.ReactionSheet;
 import com.professor.zerion.android.util.UiUtils;
 import com.professor.zerion.android.util.ZerionSnackbarBuilder;
 import com.professor.zerion.android.view.ZerionRecyclerView;
@@ -2664,11 +2666,8 @@ public class ConversationActivity extends ZerionActivity
 
 	@Override
 	public void onReactionClicked(ConversationItem item) {
-		new SecureAlertDialogBuilder(this)
-				.setItems(REACTION_EMOJIS, (dialog, which) ->
-						viewModel.sendReaction(item.getId(),
-								REACTION_EMOJIS[which]))
-				.show();
+		ReactionSheet.show(this, REACTION_EMOJIS, emoji ->
+				viewModel.sendReaction(item.getId(), emoji));
 	}
 
 	@Override
@@ -2766,13 +2765,16 @@ public class ConversationActivity extends ZerionActivity
 				getString(R.string.secret_note_timer_12h)
 		};
 		int[] countdowns = { 10, 60, 300, 600, 3600, 43200 };
-		new SecureAlertDialogBuilder(this)
-				.setTitle(R.string.secret_note_timer_title)
-				.setItems(labels, (dialog, which) -> {
-					viewModel.sendSecretNote(text, countdowns[which]);
-					textInputView.clearText();
-				})
-				.show();
+		ActionSheet sheet = new ActionSheet(this)
+				.title(getString(R.string.secret_note_timer_title));
+		for (int i = 0; i < labels.length; i++) {
+			int countdown = countdowns[i];
+			sheet.option(labels[i], false, () -> {
+				viewModel.sendSecretNote(text, countdown);
+				textInputView.clearText();
+			});
+		}
+		sheet.show();
 	}
 
 	@UiThread

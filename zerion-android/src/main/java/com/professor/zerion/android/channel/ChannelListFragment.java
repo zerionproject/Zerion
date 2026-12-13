@@ -377,7 +377,7 @@ public class ChannelListFragment extends BaseFragment
 					Toast.LENGTH_LONG).show();
 			return;
 		}
-		android.app.ProgressDialog progress = showJoinProgress();
+		androidx.appcompat.app.AlertDialog progress = showJoinProgress();
 		final byte[] cid = link.getChannelId();
 		ioExecutor.execute(() -> {
 			try {
@@ -418,18 +418,15 @@ public class ChannelListFragment extends BaseFragment
 		});
 	}
 
-	private android.app.ProgressDialog showJoinProgress() {
-		android.app.ProgressDialog d =
-				new android.app.ProgressDialog(requireContext());
-		d.setMessage(getString(R.string.channels_apply_progress));
-		d.setCancelable(false);
-		com.professor.zerion.android.security.SecureDialogs.applyHostPolicy(d);
-		d.show();
-		return d;
+	private androidx.appcompat.app.AlertDialog showJoinProgress() {
+		return new SecureAlertDialogBuilder(requireContext())
+				.setCancelable(false)
+				.setMessage(R.string.channels_apply_progress)
+				.show();
 	}
 
 	private void checkHeld(ChannelInviteLink link,
-			android.app.ProgressDialog progress) {
+			androidx.appcompat.app.AlertDialog progress) {
 		String name = nameOf(link.getChannelId());
 		ChannelRejoinResult result;
 		try {
@@ -479,7 +476,7 @@ public class ChannelListFragment extends BaseFragment
 	}
 
 	private void tryLink(ChannelInviteLink link) {
-		android.app.ProgressDialog progress = showJoinProgress();
+		androidx.appcompat.app.AlertDialog progress = showJoinProgress();
 		final byte[] cid = link.getChannelId();
 		ioExecutor.execute(() -> {
 			String name = nameOf(cid);
@@ -584,7 +581,7 @@ public class ChannelListFragment extends BaseFragment
 					Toast.LENGTH_SHORT).show();
 			return;
 		}
-		android.app.ProgressDialog progress = showJoinProgress();
+		androidx.appcompat.app.AlertDialog progress = showJoinProgress();
 		final byte[] cid = link.getChannelId();
 		ioExecutor.execute(() -> {
 			try {

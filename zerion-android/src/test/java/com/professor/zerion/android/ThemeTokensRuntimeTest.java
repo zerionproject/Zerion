@@ -66,6 +66,7 @@ public class ThemeTokensRuntimeTest {
 		Context ctx = themed(R.style.AmoledOverlay);
 		assertEquals(0xFF000000, color(ctx, R.attr.zerionColorBackground));
 		assertEquals(0xFF0A0A0A, color(ctx, R.attr.zerionColorSurface));
+		assertEquals(0xFF0A0A0A, color(ctx, R.attr.zerionColorBubbleIn));
 	}
 
 	@Test

@@ -110,11 +110,12 @@
 			android:id="@+id/reachBanner"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:layout_marginHorizontal="16dp"
-			android:layout_marginTop="8dp"
-			android:background="@drawable/bg_contact_card"
+			android:layout_marginHorizontal="12dp"
+			android:layout_marginTop="4dp"
+			android:background="@drawable/bg_chat_banner"
 			android:gravity="center"
-			android:padding="10dp"
+			android:paddingHorizontal="14dp"
+			android:paddingVertical="10dp"
 			android:textColor="?attr/zerionColorOnSurfaceMuted"
 			android:visibility="gone"
 			tools:text="2 members are not your contacts and do not get your posts"
@@ -156,9 +157,9 @@
 			android:id="@+id/removedBanner"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:layout_marginHorizontal="16dp"
+			android:layout_marginHorizontal="12dp"
 			android:layout_marginBottom="8dp"
-			android:background="@drawable/bg_contact_card"
+			android:background="@drawable/bg_chat_banner"
 			android:gravity="center"
 			android:padding="14dp"
 			android:textColor="?attr/zerionColorDangerText"
@@ -172,8 +173,8 @@
 			layout="@layout/reply_preview"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:layout_marginStart="8dp"
-			android:layout_marginEnd="8dp"
+			android:layout_marginStart="12dp"
+			android:layout_marginEnd="12dp"
 			android:layout_marginBottom="4dp"
 			android:visibility="gone" />
 
@@ -181,34 +182,45 @@
 			android:id="@+id/input_container"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:layout_marginStart="8dp"
-			android:layout_marginEnd="8dp"
+			android:layout_marginStart="12dp"
+			android:layout_marginEnd="12dp"
 			android:layout_marginBottom="8dp">
 
 			<LinearLayout
 				android:id="@+id/composerRow"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:background="@drawable/bg_input_bar"
-				android:clipToPadding="false"
-				android:elevation="8dp"
+				android:background="@drawable/bg_composer"
 				android:gravity="center_vertical"
 				android:orientation="horizontal"
-				android:paddingStart="8dp"
+				android:paddingStart="4dp"
 				android:paddingEnd="4dp"
-				android:paddingTop="8dp"
-				android:paddingBottom="8dp">
+				android:paddingTop="4dp"
+				android:paddingBottom="4dp">
 
 				<LinearLayout
 					android:id="@+id/inputBox"
 					android:layout_width="0dp"
 					android:layout_height="wrap_content"
 					android:layout_gravity="center_vertical"
-					android:layout_marginEnd="4dp"
 					android:layout_weight="1"
-					android:background="@drawable/text_input_background"
+					android:background="@android:color/transparent"
 					android:gravity="center_vertical"
 					android:orientation="horizontal">
+
+					<androidx.appcompat.widget.AppCompatImageButton
+						android:id="@+id/attachmentButton"
+						android:layout_width="48dp"
+						android:layout_height="48dp"
+						android:layout_gravity="center_vertical"
+						android:background="@drawable/bg_composer_add"
+						android:clickable="true"
+						android:contentDescription="@string/add_attachment"
+						android:focusable="true"
+						android:padding="12dp"
+						android:scaleType="center"
+						app:srcCompat="@drawable/ic_add_24dp"
+						app:tint="?attr/zerionColorOnSurface" />
 
 					<com.vanniktech.emoji.EmojiEditText
 						android:id="@+id/messageInput"
@@ -222,29 +234,15 @@
 						android:inputType="textMultiLine|textCapSentences|textNoSuggestions"
 						android:maxLines="6"
 						android:minHeight="48dp"
-						android:paddingStart="16dp"
+						android:paddingStart="8dp"
 						android:paddingTop="12dp"
-						android:paddingEnd="4dp"
+						android:paddingEnd="8dp"
 						android:paddingBottom="12dp"
 						android:privateImeOptions="nm"
 						android:scrollbars="vertical"
 						android:textColor="?attr/zerionColorOnSurface"
 						android:textColorHint="?attr/zerionColorOnSurfaceMuted"
 						android:textAppearance="@style/TextAppearance.Zerion.Body" />
-
-					<androidx.appcompat.widget.AppCompatImageButton
-						android:id="@+id/attachmentButton"
-						android:layout_width="48dp"
-						android:layout_height="48dp"
-						android:layout_gravity="center_vertical"
-						android:background="?attr/selectableItemBackgroundBorderless"
-						android:clickable="true"
-						android:contentDescription="@string/add_attachment"
-						android:focusable="true"
-						android:padding="12dp"
-						android:scaleType="center"
-						app:srcCompat="@drawable/ic_add_circle"
-						app:tint="?attr/zerionColorAccentIcon" />
 
 				</LinearLayout>
 
@@ -257,20 +255,22 @@
 						android:id="@+id/voiceButton"
 						android:layout_width="48dp"
 						android:layout_height="48dp"
-						android:background="?attr/selectableItemBackground"
+						android:background="@drawable/bg_composer_send"
+						android:foreground="?attr/selectableItemBackgroundBorderless"
 						android:clickable="true"
 						android:contentDescription="@string/record_voice_message"
 						android:focusable="true"
 						android:padding="12dp"
 						android:scaleType="center"
 						app:srcCompat="@drawable/ic_mic_24dp"
-						app:tint="?attr/zerionColorAccentIcon" />
+						app:tint="?attr/zerionColorOnAccent" />
 
 					<androidx.appcompat.widget.AppCompatImageButton
 						android:id="@+id/sendButton"
 						android:layout_width="48dp"
 						android:layout_height="48dp"
-						android:background="?attr/selectableItemBackground"
+						android:background="@drawable/bg_composer_send"
+						android:foreground="?attr/selectableItemBackgroundBorderless"
 						android:clickable="true"
 						android:contentDescription="@string/grouptr_send"
 						android:enabled="false"
@@ -279,7 +279,7 @@
 						android:scaleType="center"
 						android:visibility="invisible"
 						app:srcCompat="@drawable/social_send_now_white"
-						app:tint="?attr/zerionColorAccentIcon" />
+						app:tint="?attr/zerionColorOnAccent" />
 
 				</FrameLayout>
 
@@ -289,14 +289,13 @@
 				android:id="@+id/recordingOverlay"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:background="@drawable/bg_input_bar"
-				android:elevation="8dp"
+				android:background="@drawable/bg_composer"
 				android:gravity="center_vertical"
 				android:orientation="horizontal"
-				android:paddingStart="14dp"
+				android:paddingStart="18dp"
 				android:paddingEnd="4dp"
-				android:paddingTop="8dp"
-				android:paddingBottom="8dp"
+				android:paddingTop="4dp"
+				android:paddingBottom="4dp"
 				android:visibility="gone">
 
 				<View
@@ -320,7 +319,7 @@
 					android:id="@+id/recordingCancel"
 					android:layout_width="48dp"
 					android:layout_height="48dp"
-					android:background="?attr/selectableItemBackground"
+					android:background="?attr/selectableItemBackgroundBorderless"
 					android:clickable="true"
 					android:contentDescription="@string/cancel"
 					android:focusable="true"
@@ -333,14 +332,15 @@
 					android:id="@+id/recordingSend"
 					android:layout_width="48dp"
 					android:layout_height="48dp"
-					android:background="?attr/selectableItemBackground"
+					android:background="@drawable/bg_composer_send"
+					android:foreground="?attr/selectableItemBackgroundBorderless"
 					android:clickable="true"
 					android:contentDescription="@string/grouptr_send"
 					android:focusable="true"
 					android:padding="12dp"
 					android:scaleType="center"
 					app:srcCompat="@drawable/social_send_now_white"
-					app:tint="?attr/zerionColorAccentIcon" />
+					app:tint="?attr/zerionColorOnAccent" />
 
 			</LinearLayout>
 

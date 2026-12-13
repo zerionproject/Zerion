@@ -20,7 +20,7 @@
 			android:layout_height="?attr/actionBarSize"
 			app:navigationIcon="@drawable/ic_arrow_back"
 			app:navigationContentDescription="@string/abc_action_bar_up_description"
-			app:navigationIconTint="?attr/zerionColorOnSurface"
+			app:navigationIconTint="?attr/zerionColorAccentIcon"
 			app:title="@string/grouptr_group_settings"
 			app:titleTextColor="?attr/zerionColorOnSurface" />
 
@@ -172,7 +172,7 @@
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
 					android:orientation="vertical"
-					android:paddingHorizontal="20dp"
+					android:paddingHorizontal="16dp"
 					android:paddingVertical="8dp"
 					android:visibility="gone">
 
@@ -181,6 +181,9 @@
 						android:layout_width="match_parent"
 						android:layout_height="wrap_content"
 						android:minHeight="48dp"
+						android:drawableStart="@drawable/ic_group"
+						android:drawablePadding="16dp"
+						android:drawableTint="?attr/zerionColorAccentIcon"
 						android:text="@string/grouptr_members_may_invite"
 						android:textColor="?attr/zerionColorOnSurface"
 						android:textAppearance="@style/TextAppearance.Zerion.Body" />
@@ -189,6 +192,7 @@
 						android:id="@+id/membersMayInviteSummary"
 						android:layout_width="match_parent"
 						android:layout_height="wrap_content"
+						android:layout_marginStart="40dp"
 						android:text="@string/grouptr_members_may_invite_summary"
 						android:textColor="?attr/zerionColorOnSurfaceMuted"
 						android:textAppearance="@style/TextAppearance.Zerion.Meta" />

@@ -119,8 +119,11 @@
 						android:layout_height="wrap_content"
 						android:minHeight="52dp"
 						android:saveEnabled="false"
-						android:paddingStart="20dp"
-						android:paddingEnd="20dp"
+						android:drawableStart="@drawable/ic_notifications_off"
+						android:drawablePadding="16dp"
+						android:drawableTint="?attr/zerionColorAccentIcon"
+						android:paddingStart="16dp"
+						android:paddingEnd="16dp"
 						android:text="@string/channels_mute_notifications"
 						android:textAppearance="@style/TextAppearance.Zerion.Body"
 						android:textColor="?attr/zerionColorOnSurface" />
@@ -157,6 +160,13 @@
 						style="@style/GroupTrAdminActionRow"
 						android:minHeight="52dp">
 
+						<ImageView
+							style="@style/GroupTrAdminActionIcon"
+							android:contentDescription="@null"
+							android:importantForAccessibility="no"
+							android:src="@drawable/ic_link"
+							app:tint="?attr/zerionColorAccentIcon" />
+
 						<TextView
 							style="@style/GroupTrAdminActionText"
 							android:text="@string/channels_action_share_invite" />
@@ -167,6 +177,13 @@
 						android:id="@+id/channelSettingsSend"
 						style="@style/GroupTrAdminActionRow"
 						android:minHeight="52dp">
+
+						<ImageView
+							style="@style/GroupTrAdminActionIcon"
+							android:contentDescription="@null"
+							android:importantForAccessibility="no"
+							android:src="@drawable/ic_share"
+							app:tint="?attr/zerionColorAccentIcon" />
 
 						<TextView
 							style="@style/GroupTrAdminActionText"
@@ -180,28 +197,43 @@
 						android:layout_height="wrap_content"
 						android:minHeight="52dp"
 						android:gravity="center_vertical"
-						android:orientation="vertical"
-						android:paddingStart="20dp"
+						android:orientation="horizontal"
+						android:paddingStart="16dp"
 						android:paddingTop="8dp"
-						android:paddingEnd="20dp"
+						android:paddingEnd="16dp"
 						android:paddingBottom="8dp"
 						android:screenReaderFocusable="true">
 
-						<TextView
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:text="@string/channels_settings_who_can_join"
-							android:textAppearance="@style/TextAppearance.Zerion.Body"
-							android:textColor="?attr/zerionColorOnSurface" />
+						<ImageView
+							style="@style/GroupTrAdminActionIcon"
+							android:contentDescription="@null"
+							android:importantForAccessibility="no"
+							android:src="@drawable/ic_lock"
+							app:tint="?attr/zerionColorAccentIcon" />
 
-						<TextView
-							android:id="@+id/channelSettingsWhoCanJoinSummary"
-							android:layout_width="match_parent"
+						<LinearLayout
+							android:layout_width="0dp"
 							android:layout_height="wrap_content"
-							android:layout_marginTop="2dp"
-							android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-							android:textColor="?attr/zerionColorOnSurfaceMuted"
-							tools:text="You approve each new subscriber" />
+							android:layout_weight="1"
+							android:orientation="vertical">
+
+							<TextView
+								android:layout_width="match_parent"
+								android:layout_height="wrap_content"
+								android:text="@string/channels_settings_who_can_join"
+								android:textAppearance="@style/TextAppearance.Zerion.Body"
+								android:textColor="?attr/zerionColorOnSurface" />
+
+							<TextView
+								android:id="@+id/channelSettingsWhoCanJoinSummary"
+								android:layout_width="match_parent"
+								android:layout_height="wrap_content"
+								android:layout_marginTop="2dp"
+								android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+								android:textColor="?attr/zerionColorOnSurfaceMuted"
+								tools:text="You approve each new subscriber" />
+
+						</LinearLayout>
 
 					</LinearLayout>
 
@@ -209,6 +241,13 @@
 						android:id="@+id/channelSettingsRenew"
 						style="@style/GroupTrAdminActionRow"
 						android:minHeight="52dp">
+
+						<ImageView
+							style="@style/GroupTrAdminActionIcon"
+							android:contentDescription="@null"
+							android:importantForAccessibility="no"
+							android:src="@drawable/ic_refresh"
+							app:tint="?attr/zerionColorAccentIcon" />
 
 						<LinearLayout
 							android:layout_width="0dp"
@@ -268,8 +307,11 @@
 						android:layout_height="wrap_content"
 						android:minHeight="52dp"
 						android:saveEnabled="false"
-						android:paddingStart="20dp"
-						android:paddingEnd="20dp"
+						android:drawableStart="@drawable/ic_chat"
+						android:drawablePadding="16dp"
+						android:drawableTint="?attr/zerionColorAccentIcon"
+						android:paddingStart="16dp"
+						android:paddingEnd="16dp"
 						android:text="@string/channels_action_comments"
 						android:textAppearance="@style/TextAppearance.Zerion.Body"
 						android:textColor="?attr/zerionColorOnSurface" />
@@ -278,6 +320,13 @@
 						android:id="@+id/channelSettingsWhoCanPost"
 						style="@style/GroupTrAdminActionRow"
 						android:minHeight="52dp">
+
+						<ImageView
+							style="@style/GroupTrAdminActionIcon"
+							android:contentDescription="@null"
+							android:importantForAccessibility="no"
+							android:src="@drawable/ic_edit"
+							app:tint="?attr/zerionColorAccentIcon" />
 
 						<TextView
 							style="@style/GroupTrAdminActionText"
@@ -298,6 +347,13 @@
 						android:id="@+id/channelSettingsAnnounce"
 						style="@style/GroupTrAdminActionRow"
 						android:minHeight="52dp">
+
+						<ImageView
+							style="@style/GroupTrAdminActionIcon"
+							android:contentDescription="@null"
+							android:importantForAccessibility="no"
+							android:src="@drawable/ic_person"
+							app:tint="?attr/zerionColorAccentIcon" />
 
 						<TextView
 							style="@style/GroupTrAdminActionText"
@@ -334,6 +390,13 @@
 						android:id="@+id/channelSettingsConnection"
 						style="@style/GroupTrAdminActionRow"
 						android:minHeight="52dp">
+
+						<ImageView
+							style="@style/GroupTrAdminActionIcon"
+							android:contentDescription="@null"
+							android:importantForAccessibility="no"
+							android:src="@drawable/ic_wifi_tethering"
+							app:tint="?attr/zerionColorAccentIcon" />
 
 						<LinearLayout
 							android:layout_width="0dp"
@@ -402,6 +465,13 @@
 						style="@style/GroupTrAdminActionRow"
 						android:minHeight="52dp">
 
+						<ImageView
+							style="@style/GroupTrAdminActionIcon"
+							android:contentDescription="@null"
+							android:importantForAccessibility="no"
+							android:src="@drawable/ic_person_add"
+							app:tint="?attr/zerionColorAccentIcon" />
+
 						<TextView
 							style="@style/GroupTrAdminActionText"
 							android:text="@string/channels_settings_waiting" />
@@ -428,6 +498,13 @@
 						android:id="@+id/channelSettingsSubscribers"
 						style="@style/GroupTrAdminActionRow"
 						android:minHeight="52dp">
+
+						<ImageView
+							style="@style/GroupTrAdminActionIcon"
+							android:contentDescription="@null"
+							android:importantForAccessibility="no"
+							android:src="@drawable/ic_group"
+							app:tint="?attr/zerionColorAccentIcon" />
 
 						<LinearLayout
 							android:layout_width="0dp"
@@ -468,6 +545,13 @@
 						style="@style/GroupTrAdminActionRow"
 						android:minHeight="52dp">
 
+						<ImageView
+							style="@style/GroupTrAdminActionIcon"
+							android:contentDescription="@null"
+							android:importantForAccessibility="no"
+							android:src="@drawable/ic_edit"
+							app:tint="?attr/zerionColorAccentIcon" />
+
 						<TextView
 							style="@style/GroupTrAdminActionText"
 							android:text="@string/channels_settings_editors" />
@@ -487,6 +571,13 @@
 						android:id="@+id/channelSettingsBlocked"
 						style="@style/GroupTrAdminActionRow"
 						android:minHeight="52dp">
+
+						<ImageView
+							style="@style/GroupTrAdminActionIcon"
+							android:contentDescription="@null"
+							android:importantForAccessibility="no"
+							android:src="@drawable/ic_block"
+							app:tint="?attr/zerionColorAccentIcon" />
 
 						<TextView
 							style="@style/GroupTrAdminActionText"
@@ -552,6 +643,13 @@
 						android:id="@+id/channelSettingsLeave"
 						style="@style/GroupTrAdminActionRow"
 						android:minHeight="52dp">
+
+						<ImageView
+							style="@style/GroupTrAdminActionIcon"
+							android:contentDescription="@null"
+							android:importantForAccessibility="no"
+							android:src="@drawable/ic_signout"
+							app:tint="?attr/zerionColorDangerText" />
 
 						<TextView
 							style="@style/GroupTrAdminActionTextDanger"

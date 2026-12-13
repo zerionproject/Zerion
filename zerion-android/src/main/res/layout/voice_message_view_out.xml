@@ -13,7 +13,7 @@
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/playPauseButton"
-		style="@style/Widget.MaterialComponents.Button.Icon"
+		style="@style/Widget.MaterialComponents.Button.UnelevatedButton.Icon"
 		android:layout_width="48dp"
 		android:layout_height="48dp"
 		android:backgroundTint="?attr/zerionColorOnBubbleOut"
@@ -24,7 +24,7 @@
 		app:iconTint="?attr/zerionColorBubbleOut"
 		app:iconGravity="textStart"
 		app:iconPadding="0dp"
-		app:cornerRadius="20dp"
+		app:cornerRadius="24dp"
 		android:contentDescription="@string/play_voice_message" />
 
 	<LinearLayout

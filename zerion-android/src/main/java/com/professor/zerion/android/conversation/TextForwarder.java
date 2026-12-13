@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.widget.Toast;
 
 import com.professor.zerion.R;
-import com.professor.zerion.android.security.SecureAlertDialogBuilder;
+import com.professor.zerion.android.util.ActionSheet;
 import com.professor.zerion.android.util.UiUtils;
 
 import org.briarproject.nullsafety.NotNullByDefault;
@@ -90,22 +90,21 @@ public class TextForwarder {
 						Toast.LENGTH_SHORT).show();
 				return;
 			}
-			String[] names = new String[contacts.size()];
-			for (int i = 0; i < contacts.size(); i++) {
-				names[i] = UiUtils.getContactDisplayName(contacts.get(i));
+			ActionSheet sheet = new ActionSheet(activity)
+					.title(activity.getString(R.string.forward_to));
+			for (Contact contact : contacts) {
+				ContactId recipient = contact.getId();
+				sheet.action(R.drawable.ic_person,
+						UiUtils.getContactDisplayName(contact),
+						() -> forward(recipient, forwardText,
+								() -> Toast.makeText(activity,
+										R.string.message_forwarded,
+										Toast.LENGTH_SHORT).show(),
+								() -> Toast.makeText(activity,
+										R.string.forward_failed,
+										Toast.LENGTH_SHORT).show()));
 			}
-			new SecureAlertDialogBuilder(activity)
-					.setTitle(R.string.forward_to)
-					.setItems(names, (dialog, which) -> forward(
-							contacts.get(which).getId(), forwardText,
-							() -> Toast.makeText(activity,
-									R.string.message_forwarded,
-									Toast.LENGTH_SHORT).show(),
-							() -> Toast.makeText(activity,
-									R.string.forward_failed,
-									Toast.LENGTH_SHORT).show()))
-					.setNegativeButton(android.R.string.cancel, null)
-					.show();
+			sheet.show();
 		});
 	}
 

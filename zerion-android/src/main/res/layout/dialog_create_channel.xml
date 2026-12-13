@@ -58,6 +58,7 @@
 			android:checked="true"
 			android:text="@string/channels_create_public_option"
 			android:textColor="?attr/zerionColorOnSurface"
+			android:buttonTint="?attr/zerionColorAccentIcon"
 			android:textAppearance="@style/TextAppearance.Zerion.Body" />
 
 		<RadioButton
@@ -67,6 +68,7 @@
 			android:layout_marginTop="6dp"
 			android:text="@string/channels_create_private_option"
 			android:textColor="?attr/zerionColorOnSurface"
+			android:buttonTint="?attr/zerionColorAccentIcon"
 			android:textAppearance="@style/TextAppearance.Zerion.Body" />
 
 	</RadioGroup>
@@ -78,6 +80,8 @@
 		android:layout_marginTop="14dp"
 		android:text="@string/channels_create_approval_required"
 		android:textColor="?attr/zerionColorOnSurface"
+		app:buttonTint="?attr/zerionColorAccentIcon"
+		app:buttonIconTint="?attr/zerionColorSurface"
 		android:textAppearance="@style/TextAppearance.Zerion.Body" />
 
 </LinearLayout>

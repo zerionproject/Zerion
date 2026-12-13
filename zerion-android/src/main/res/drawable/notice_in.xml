@@ -9,8 +9,8 @@
 		android:topRightRadius="@dimen/message_bubble_radius_top_outer"/>
 	<padding
 		android:bottom="@dimen/message_bubble_padding_bottom"
-		android:left="@dimen/message_bubble_padding_sides"
-		android:right="@dimen/message_bubble_padding_sides"
+		android:left="14dp"
+		android:right="14dp"
 		android:top="@dimen/message_bubble_padding_top"/>
 	<solid
 		android:color="?attr/zerionColorBubbleIn"/>

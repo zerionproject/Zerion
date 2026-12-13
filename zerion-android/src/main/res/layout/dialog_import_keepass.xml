@@ -26,7 +26,9 @@
             android:hint="@string/vault_keepass_password_hint"
             app:passwordToggleEnabled="true"
             app:endIconMode="password_toggle"
-            style="@style/Zerion.TextInput.Outlined"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            style="@style/Zerion.TextInput.Login.Themed"
             android:layout_marginBottom="16dp">
 
             <com.google.android.material.textfield.TextInputEditText

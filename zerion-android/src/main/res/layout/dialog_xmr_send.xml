@@ -35,7 +35,7 @@
                 android:textColor="@color/zerion_text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:fontFamily="monospace" />
+                android:fontFamily="@font/plex_mono_medium" />
 
         </LinearLayout>
 
@@ -128,11 +128,12 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/xmr_pct_10"
-                style="?attr/materialButtonOutlinedStyle"
-                android:textColor="@color/zerion_dialog_button_text"
+                style="@style/Zerion.Button.Outlined"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:minHeight="48dp"
                 android:insetLeft="0dp"
                 android:insetRight="0dp"
                 android:text="@string/wallet_xmr_send_pct_10"
@@ -140,11 +141,12 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/xmr_pct_25"
-                style="?attr/materialButtonOutlinedStyle"
-                android:textColor="@color/zerion_dialog_button_text"
+                style="@style/Zerion.Button.Outlined"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:minHeight="48dp"
                 android:insetLeft="0dp"
                 android:insetRight="0dp"
                 android:text="@string/wallet_xmr_send_pct_25"
@@ -152,11 +154,11 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/xmr_pct_50"
-                style="?attr/materialButtonOutlinedStyle"
-                android:textColor="@color/zerion_dialog_button_text"
+                style="@style/Zerion.Button.Outlined"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:minHeight="48dp"
                 android:insetLeft="0dp"
                 android:insetRight="0dp"
                 android:text="@string/wallet_xmr_send_pct_50"
@@ -184,6 +186,7 @@
                 android:id="@+id/xmr_prio_low"
                 style="?attr/materialButtonOutlinedStyle"
                 android:textColor="@color/zerion_toggle_text"
+                app:strokeColor="?attr/zerionColorOutline"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -193,6 +196,7 @@
                 android:id="@+id/xmr_prio_normal"
                 style="?attr/materialButtonOutlinedStyle"
                 android:textColor="@color/zerion_toggle_text"
+                app:strokeColor="?attr/zerionColorOutline"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -202,6 +206,7 @@
                 android:id="@+id/xmr_prio_high"
                 style="?attr/materialButtonOutlinedStyle"
                 android:textColor="@color/zerion_toggle_text"
+                app:strokeColor="?attr/zerionColorOutline"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"

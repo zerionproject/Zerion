@@ -341,8 +341,7 @@
 			android:textSize="16sp"
 			style="@style/Zerion.Button.Outlined"
 			app:icon="@drawable/ic_back"
-			app:iconGravity="start"
-			app:cornerRadius="14dp" />
+			app:iconGravity="start" />
 
 	</LinearLayout>
 

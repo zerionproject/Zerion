@@ -21,7 +21,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.professor.zerion.android.security.SecureAlertDialogBuilder;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.AppModule;
@@ -296,50 +295,37 @@ public class VaultGalleryFragment extends BaseFragment {
 	}
 
 	private void showItemOptions(VaultItem item) {
-		String[] options = {getString(R.string.vault_action_view),
-				getString(R.string.delete)};
-
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(item.name)
-				.setItems(options, (dialog, which) -> {
-					switch (which) {
-						case 0:
-							openMediaViewer(item);
-							break;
-						case 1:
-							confirmDelete(item);
-							break;
-					}
-				})
+		new com.professor.zerion.android.util.ActionSheet(requireContext())
+				.title(item.name)
+				.action(R.drawable.ic_image, R.string.vault_action_view,
+						() -> openMediaViewer(item))
+				.danger(R.drawable.ic_delete, R.string.delete,
+						() -> confirmDelete(item))
 				.show();
 	}
 
 	private void confirmDelete(VaultItem item) {
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.vault_delete_confirm)
-				.setMessage(R.string.vault_delete_confirm_message)
-				.setPositiveButton(android.R.string.yes, (dialog, which) -> {
+		new com.professor.zerion.android.util.ConfirmSheet(requireContext())
+				.icon(R.drawable.ic_delete, true)
+				.title(getString(R.string.vault_delete_confirm))
+				.message(getString(R.string.vault_delete_confirm_message))
+				.danger(R.string.delete, () -> {
 					viewModel.deleteItem(item.id);
 					showSnackbar(getString(R.string.vault_gallery_deleted,
 							item.name));
 				})
-				.setNegativeButton(android.R.string.no, null)
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 
 	private void showAddImageDialog() {
-		String[] options = {getString(R.string.take_photo),
-				getString(R.string.vault_choose_from_gallery)};
-
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.vault_add_image)
-				.setItems(options, (dialog, which) -> {
-					if (which == 0) {
-						checkCameraPermissionAndCapture();
-					} else {
-						pickImageFromGallery();
-					}
-				})
+		new com.professor.zerion.android.util.ActionSheet(requireContext())
+				.title(getString(R.string.vault_add_image))
+				.action(R.drawable.ic_camera_24dp, R.string.take_photo,
+						this::checkCameraPermissionAndCapture)
+				.action(R.drawable.ic_image,
+						R.string.vault_choose_from_gallery,
+						this::pickImageFromGallery)
 				.show();
 	}
 

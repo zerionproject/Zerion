@@ -1,13 +1,12 @@
 package com.professor.zerion.android.grouptr;
 
+import android.app.Dialog;
 import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ListView;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.professor.zerion.R;
@@ -245,12 +244,13 @@ public class GroupMemberInviteAdminTest {
 		row.findViewById(R.id.memberMenuButton).performClick();
 		shadowOf(Looper.getMainLooper()).idle();
 
-		AlertDialog d = (AlertDialog) ShadowDialog.getLatestDialog();
+		Dialog d = ShadowDialog.getLatestDialog();
 		assertNotNull(d);
-		ListView items = d.getListView();
-		assertEquals(1, items.getAdapter().getCount());
+		ViewGroup items = d.findViewById(R.id.sheetRows);
+		assertEquals(1, items.getChildCount());
 		assertEquals(a.getString(R.string.grouptr_member_action_remove),
-				items.getAdapter().getItem(0).toString());
+				((TextView) items.getChildAt(0).findViewById(
+						R.id.actionLabel)).getText().toString());
 		verify(m, never()).promoteToAdmin(any(), any());
 	}
 

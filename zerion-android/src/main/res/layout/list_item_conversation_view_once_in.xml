@@ -5,16 +5,7 @@
 	android:layout_height="wrap_content"
 	android:orientation="vertical">
 
-	<com.vanniktech.emoji.EmojiTextView
-		android:id="@+id/topNotice"
-		style="@style/TextMessage.Notice"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_marginStart="@dimen/message_bubble_margin_tail"
-		android:layout_marginEnd="@dimen/message_bubble_margin_non_tail"
-		android:background="@drawable/notice_in"
-		android:elevation="@dimen/message_bubble_elevation"
-		android:visibility="gone" />
+	<include layout="@layout/list_item_conversation_top_notice_in" />
 
 	<androidx.constraintlayout.widget.ConstraintLayout
 		android:id="@+id/layout"

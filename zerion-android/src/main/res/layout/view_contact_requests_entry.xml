@@ -30,7 +30,7 @@
 		android:background="@drawable/bg_recommended_badge"
 		android:paddingHorizontal="10dp"
 		android:paddingVertical="3dp"
-		android:textColor="@color/zerion_on_accent"
+		android:textColor="?attr/zerionColorOnAccent"
 		android:textSize="12sp"
 		android:textStyle="bold"
 		android:visibility="gone" />

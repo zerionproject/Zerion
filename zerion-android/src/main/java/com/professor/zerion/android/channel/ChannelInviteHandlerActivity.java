@@ -126,7 +126,8 @@ public class ChannelInviteHandlerActivity extends ZerionActivity {
 
 	private void checkHeld(ChannelInviteLink link) {
 		byte[] cid = link.getChannelId();
-		android.app.ProgressDialog progress = showInlineProgress();
+		androidx.appcompat.app.AlertDialog progress =
+				showInlineProgress();
 		ioExecutor.execute(() -> {
 			String name = nameOf(cid);
 			ChannelRejoinResult result;
@@ -175,7 +176,8 @@ public class ChannelInviteHandlerActivity extends ZerionActivity {
 
 	private void tryLink(ChannelInviteLink link) {
 		byte[] cid = link.getChannelId();
-		android.app.ProgressDialog progress = showInlineProgress();
+		androidx.appcompat.app.AlertDialog progress =
+				showInlineProgress();
 		ioExecutor.execute(() -> {
 			String name = nameOf(cid);
 			ChannelRejoinResult result;
@@ -317,7 +319,8 @@ public class ChannelInviteHandlerActivity extends ZerionActivity {
 			return;
 		}
 		byte[] cid = link.getChannelId();
-		android.app.ProgressDialog progress = showInlineProgress();
+		androidx.appcompat.app.AlertDialog progress =
+				showInlineProgress();
 		ioExecutor.execute(() -> {
 			try {
 				ChannelState s = channelManager.getChannel(cid);
@@ -363,18 +366,17 @@ public class ChannelInviteHandlerActivity extends ZerionActivity {
 		});
 	}
 
-	private android.app.ProgressDialog showInlineProgress() {
-		android.app.ProgressDialog d = new android.app.ProgressDialog(this);
-		d.setMessage(getString(R.string.channels_apply_progress));
-		d.setCancelable(false);
-		com.professor.zerion.android.security.SecureDialogs.applyHostPolicy(d);
-		d.show();
-		return d;
+	private androidx.appcompat.app.AlertDialog showInlineProgress() {
+		return new SecureAlertDialogBuilder(this)
+				.setCancelable(false)
+				.setMessage(R.string.channels_apply_progress)
+				.show();
 	}
 
 	private void handleJoin(ChannelInviteLink link) {
 		byte[] cid = link.getChannelId();
-		android.app.ProgressDialog progress = showInlineProgress();
+		androidx.appcompat.app.AlertDialog progress =
+				showInlineProgress();
 		ioExecutor.execute(() -> {
 			try {
 				ChannelState s = channelManager.getChannel(cid);

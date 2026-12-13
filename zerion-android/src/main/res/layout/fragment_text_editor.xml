@@ -17,15 +17,12 @@
 
 		<com.google.android.material.appbar.MaterialToolbar
 			android:id="@+id/toolbar"
+			style="@style/Zerion.Toolbar"
 			android:layout_width="match_parent"
 			android:layout_height="?attr/actionBarSize"
-			android:background="@android:color/transparent"
 			app:navigationIcon="@drawable/ic_back"
 			app:navigationContentDescription="@string/abc_action_bar_up_description"
-			app:navigationIconTint="@color/zerion_text_primary"
-			app:title="New Document"
-			app:titleTextColor="@color/zerion_text_primary"
-			app:titleCentered="true"
+			app:title="@string/text_editor_title_new"
 			app:menu="@menu/text_editor_menu" />
 
 	</com.google.android.material.appbar.AppBarLayout>
@@ -48,26 +45,21 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginBottom="12dp"
-				app:cardBackgroundColor="@color/zerion_surface_elevated"
-				app:cardCornerRadius="12dp"
-				app:cardElevation="2dp"
-				app:strokeWidth="0dp">
+				app:cardBackgroundColor="?attr/zerionColorSurface"
+				app:cardCornerRadius="24dp"
+				app:cardElevation="0dp"
+				app:strokeColor="?attr/zerionColorOutline"
+				app:strokeWidth="1dp">
 
 				<com.google.android.material.textfield.TextInputLayout
 					android:id="@+id/document_name_layout"
-					style="@style/Zerion.TextInput.Outlined"
+					style="@style/Zerion.TextInput.Login.Themed"
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
 					android:layout_margin="12dp"
+					android:paddingStart="0dp"
+					android:paddingEnd="0dp"
 					android:hint="Document Name"
-					app:boxBackgroundColor="@android:color/transparent"
-					app:boxStrokeColor="@color/zerion_primary_accent"
-					app:boxStrokeWidth="2dp"
-					app:boxCornerRadiusTopStart="8dp"
-					app:boxCornerRadiusTopEnd="8dp"
-					app:boxCornerRadiusBottomStart="8dp"
-					app:boxCornerRadiusBottomEnd="8dp"
-					app:hintTextColor="@color/zerion_accent_text"
 					app:errorEnabled="true"
 					app:errorAccessibilityLiveRegion="1">
 
@@ -136,16 +128,17 @@
 			android:layout_marginStart="16dp"
 			android:layout_marginEnd="16dp"
 			android:layout_marginBottom="16dp"
-			app:cardBackgroundColor="@color/zerion_surface_elevated"
-			app:cardCornerRadius="12dp"
-			app:cardElevation="2dp"
-			app:strokeWidth="0dp">
+			app:cardBackgroundColor="?attr/zerionColorSurface"
+			app:cardCornerRadius="24dp"
+			app:cardElevation="0dp"
+			app:strokeColor="?attr/zerionColorOutline"
+			app:strokeWidth="1dp">
 
 			<LinearLayout
 				android:layout_width="match_parent"
 				android:layout_height="match_parent"
 				android:orientation="vertical"
-				android:padding="12dp">
+				android:padding="16dp">
 
 				<TextView
 					android:layout_width="wrap_content"
@@ -191,16 +184,16 @@
 
 	<com.google.android.material.floatingactionbutton.FloatingActionButton
 		android:id="@+id/fab_save"
-		android:layout_width="56dp"
-		android:layout_height="56dp"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
 		android:layout_gravity="bottom|end"
 		android:layout_margin="16dp"
 		android:contentDescription="@string/cd_save_document"
-		app:backgroundTint="@color/zerion_primary_accent"
-		app:tint="@color/zerion_on_accent"
+		app:backgroundTint="?attr/zerionColorAccent"
+		app:tint="?attr/zerionColorOnAccent"
+		app:shapeAppearanceOverlay="@style/ShapeAppearance.Zerion.Circle"
+		app:rippleColor="@color/zerion_ripple_on_accent"
 		app:elevation="6dp"
-		app:hoveredFocusedTranslationZ="8dp"
-		app:pressedTranslationZ="12dp"
 		app:srcCompat="@drawable/ic_check_circle" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

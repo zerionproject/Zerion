@@ -15,11 +15,14 @@
 		android:text="@string/set_contact_alias"
 		android:textColor="?android:attr/textColorPrimary"
 		android:textSize="@dimen/text_size_large"
-		android:textStyle="bold" />
+		android:textStyle="bold"
+		android:fontFamily="@font/space_grotesk" />
 
 	<com.google.android.material.textfield.TextInputLayout
 		android:id="@+id/aliasEditLayout"
-		style="@style/Zerion.TextInput"
+		android:paddingStart="0dp"
+		android:paddingEnd="0dp"
+		style="@style/Zerion.TextInput.Login.Themed"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="16dp"

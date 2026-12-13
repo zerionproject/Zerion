@@ -1136,17 +1136,18 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			toast(getString(R.string.wallet_xmr_no_previous));
 			return;
 		}
-		String[] items = new String[list.size()];
-		for (int i = 0; i < list.size(); i++) {
-			XmrReceiveAddress a = list.get(i);
+		com.professor.zerion.android.util.ActionSheet sheet =
+				new com.professor.zerion.android.util.ActionSheet(
+						requireContext())
+						.title(getString(
+								R.string.wallet_xmr_previous_addresses))
+						.subtitle(getString(R.string.wallet_xmr_reuse_note));
+		for (XmrReceiveAddress a : list) {
 			String label = a.label == null ? "" : " · " + a.label;
-			items[i] = "#" + a.index + label + "\n" + a.shortPreview();
+			sheet.option("#" + a.index + label + "\n" + a.shortPreview(),
+					false, () -> showReceive(a));
 		}
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.wallet_xmr_previous_addresses)
-				.setMessage(R.string.wallet_xmr_reuse_note)
-				.setItems(items, (d, which) -> showReceive(list.get(which)))
-				.create()).show();
+		track(sheet.create()).show();
 	}
 
 	private String uriFor(String address) {
@@ -1169,27 +1170,28 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 	private void showSettings() {
 		final boolean quarantined = viewModel.isSpendQuarantined(walletId);
-		java.util.List<String> list = new java.util.ArrayList<>();
-		list.add(getString(R.string.wallet_xmr_node_settings));
-		list.add(getString(R.string.wallet_show_recovery));
-		list.add(getString(R.string.wallet_rename));
-		list.add(getString(R.string.wallet_xmr_rescan));
+		com.professor.zerion.android.util.ActionSheet sheet =
+				new com.professor.zerion.android.util.ActionSheet(
+						requireContext())
+						.title(walletName)
+						.action(R.drawable.ic_wifi_tethering,
+								R.string.wallet_xmr_node_settings,
+								this::showNodeSettings)
+						.action(R.drawable.ic_key,
+								R.string.wallet_show_recovery,
+								this::showRecovery)
+						.action(R.drawable.ic_edit, R.string.wallet_rename,
+								this::showRename)
+						.action(R.drawable.ic_refresh,
+								R.string.wallet_xmr_rescan, this::showRescan);
 		if (quarantined) {
-			list.add(getString(R.string.wallet_xmr_release_unresolved));
+			sheet.action(R.drawable.ic_warning,
+					R.string.wallet_xmr_release_unresolved,
+					this::showReleaseUnresolved);
 		}
-		list.add(getString(R.string.wallet_delete));
-		String[] items = list.toArray(new String[0]);
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(walletName)
-				.setItems(items, (d, which) -> {
-					if (which == 0) showNodeSettings();
-					else if (which == 1) showRecovery();
-					else if (which == 2) showRename();
-					else if (which == 3) showRescan();
-					else if (quarantined && which == 4) showReleaseUnresolved();
-					else showDelete();
-				})
-				.create()).show();
+		sheet.danger(R.drawable.ic_delete, R.string.wallet_delete,
+				this::showDelete);
+		track(sheet.create()).show();
 	}
 
 	private void showRescan() {

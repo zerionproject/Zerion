@@ -15,12 +15,11 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Zerion.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@android:color/transparent"
             app:navigationIcon="@drawable/ic_back"
-            app:navigationContentDescription="@string/abc_action_bar_up_description"
-            app:titleTextColor="@color/zerion_text_primary" />
+            app:navigationContentDescription="@string/abc_action_bar_up_description" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -66,12 +65,12 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/pdf_prev_button"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            style="@style/Zerion.Button.Outlined"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:text="@string/vault_doc_previous"
-                            android:textColor="@color/zerion_text_primary"
-                            app:strokeColor="@color/zerion_text_primary" />
+                            android:textSize="14sp" />
 
                         <TextView
                             android:id="@+id/pdf_page_indicator"
@@ -84,12 +83,12 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/pdf_next_button"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            style="@style/Zerion.Button.Outlined"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:text="@string/vault_doc_next"
-                            android:textColor="@color/zerion_text_primary"
-                            app:strokeColor="@color/zerion_text_primary" />
+                            android:textSize="14sp" />
 
                     </LinearLayout>
 
@@ -107,9 +106,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_margin="16dp"
-                    app:cardBackgroundColor="@color/zerion_card_bg"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="4dp">
+                    style="@style/Zerion.Card"
+                    app:cardBackgroundColor="?attr/zerionColorSurface">
 
                     <TextView
                         android:id="@+id/text_content"
@@ -150,6 +148,7 @@
                     android:textColor="@color/zerion_text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold"
+                    android:fontFamily="@font/space_grotesk"
                     android:gravity="center" />
 
                 <TextView
@@ -178,11 +177,11 @@
         android:clickable="true"
         android:focusable="true">
 
-        <ProgressBar
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            style="@style/Zerion.Progress.Circular"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:indeterminateTint="@color/zerion_primary_accent" />
+            android:layout_gravity="center" />
 
     </FrameLayout>
 

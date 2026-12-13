@@ -27,9 +27,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/transparent"
-        app:tabIndicatorColor="@color/zerion_primary_accent"
-        app:tabSelectedTextColor="@color/zerion_accent_text"
-        app:tabTextColor="?android:attr/textColorSecondary" />
+        app:tabIndicatorColor="?attr/zerionColorAccent"
+        app:tabSelectedTextColor="?attr/zerionColorAccentText"
+        app:tabTextColor="?attr/zerionColorOnSurfaceMuted" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -61,7 +61,7 @@
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:src="@drawable/ic_image"
-                android:tint="@color/zerion_accent_icon"
+                android:tint="?attr/zerionColorAccentIcon"
                 android:contentDescription="@string/all_media" />
 
             <TextView
@@ -70,8 +70,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="@string/no_media"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="16sp" />
+                android:textColor="?attr/zerionColorOnSurfaceMuted"
+                android:textAppearance="@style/TextAppearance.Zerion.Body" />
 
         </LinearLayout>
 

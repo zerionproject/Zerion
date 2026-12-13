@@ -25,6 +25,7 @@ import java.util.List;
 import androidx.annotation.Nullable;
 import androidx.annotation.UiThread;
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
+import com.professor.zerion.android.util.ActionSheet;
 import androidx.customview.view.AbsSavedState;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
@@ -243,9 +244,12 @@ public class TextAttachmentController extends TextSendController
 			4 * 7 * 24 * 60 * 60 * 1000L
 		};
 
-		new SecureAlertDialogBuilder(ctx, R.style.ZerionDialogTheme)
-			.setTitle(R.string.disappearing_message_timer_title)
-			.setItems(timerOptions, (dialog, which) -> {
+		ActionSheet sheet = new ActionSheet(ctx).title(
+				ctx.getString(R.string.disappearing_message_timer_title));
+		for (int i = 0; i < timerOptions.length; i++) {
+			int which = i;
+			sheet.option(timerOptions[i], false,
+					() -> {
 				expectedTimer = timerValues[which];
 				attachmentListener.onDisappearingMessagesTimerChanged(
 						timerValues[which]);
@@ -254,8 +258,9 @@ public class TextAttachmentController extends TextSendController
 					ctx.getString(R.string.disappearing_timer_set, timerOptions[which]);
 				Toast.makeText(ctx, message, Toast.LENGTH_SHORT).show();
 				updateViewState();
-			})
-			.show();
+			});
+		}
+		sheet.show();
 	}
 
 	private void onImageButtonClicked() {

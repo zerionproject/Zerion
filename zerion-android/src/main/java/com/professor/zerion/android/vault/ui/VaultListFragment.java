@@ -10,7 +10,6 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import com.professor.zerion.android.security.SecureAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import com.professor.zerion.R;
@@ -180,33 +179,25 @@ public class VaultListFragment extends BaseFragment {
 	}
 
 	private void showItemOptionsDialog(VaultItem item) {
-		String[] options = {getString(R.string.open), getString(R.string.delete)};
-
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(item.name)
-				.setItems(options, (dialog, which) -> {
-					switch (which) {
-						case 0:
-							if (item.type == VaultItem.ItemType.NOTE) {
-								showNextFragment(SecureNoteFragment.newInstance(item.id));
-							}
-							break;
-						case 1:
-							confirmDelete(item);
-							break;
+		new com.professor.zerion.android.util.ActionSheet(requireContext())
+				.title(item.name)
+				.action(R.drawable.ic_notes, R.string.open, () -> {
+					if (item.type == VaultItem.ItemType.NOTE) {
+						showNextFragment(SecureNoteFragment.newInstance(item.id));
 					}
 				})
+				.danger(R.drawable.ic_delete, R.string.delete,
+						() -> confirmDelete(item))
 				.show();
 	}
 
 	private void confirmDelete(VaultItem item) {
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.vault_delete_confirm)
-				.setMessage(R.string.vault_delete_confirm_message)
-				.setPositiveButton(android.R.string.yes, (dialog, which) -> {
-					viewModel.deleteItem(item.id);
-				})
-				.setNegativeButton(android.R.string.no, null)
+		new com.professor.zerion.android.util.ConfirmSheet(requireContext())
+				.icon(R.drawable.ic_delete, true)
+				.title(getString(R.string.vault_delete_confirm))
+				.message(getString(R.string.vault_delete_confirm_message))
+				.danger(R.string.delete, () -> viewModel.deleteItem(item.id))
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 

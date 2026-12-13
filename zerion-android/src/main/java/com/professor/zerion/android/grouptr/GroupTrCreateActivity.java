@@ -8,7 +8,7 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
-import com.professor.zerion.android.security.SecureAlertDialogBuilder;
+import com.professor.zerion.android.util.ActionSheet;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
@@ -113,23 +113,27 @@ public class GroupTrCreateActivity extends ZerionActivity {
 				getString(R.string.dialog_disappearing_custom)
 		};
 		long[] values = new long[] { 0L, 3600L, 86400L, 7 * 86400L, 30 * 86400L };
-		new SecureAlertDialogBuilder(this)
-				.setTitle(R.string.grouptr_create_disappearing)
-				.setItems(labels, (d, w) -> {
-					if (w == values.length) {
-						com.professor.zerion.android.conversation
-								.DisappearingTimers.showCustomPicker(this,
+		boolean preset = false;
+		ActionSheet sheet = new ActionSheet(this)
+				.title(getString(R.string.grouptr_create_disappearing));
+		for (int i = 0; i < values.length; i++) {
+			long v = values[i];
+			String label = labels[i];
+			if (v == ttlSeconds) preset = true;
+			sheet.option(label, v == ttlSeconds, () -> {
+				ttlSeconds = v;
+				disappearingValue.setText(label);
+			});
+		}
+		sheet.option(labels[values.length], !preset,
+				() -> com.professor.zerion.android.conversation
+						.DisappearingTimers.showCustomPicker(this,
 								ttlSeconds * 1000L, ms -> {
 									ttlSeconds = ms / 1000L;
 									disappearingValue.setText(
 											GroupTrTimerLabels.label(this, ms));
-								});
-						return;
-					}
-					ttlSeconds = values[w];
-					disappearingValue.setText(labels[w]);
-				})
-				.show();
+								}));
+		sheet.show();
 	}
 
 	private void onCreateTapped() {

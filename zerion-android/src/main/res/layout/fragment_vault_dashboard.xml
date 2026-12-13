@@ -39,7 +39,8 @@
 						android:layout_height="wrap_content"
 						android:textSize="26sp"
 						android:textStyle="bold"
-						android:textColor="@color/zerion_accent_large_text"
+						android:fontFamily="@font/space_grotesk"
+						android:textColor="?attr/zerionColorAccentIcon"
 						tools:text="12" />
 
 					<TextView
@@ -72,7 +73,8 @@
 						android:layout_height="wrap_content"
 						android:textSize="26sp"
 						android:textStyle="bold"
-						android:textColor="@color/zerion_accent_large_text"
+						android:fontFamily="@font/space_grotesk"
+						android:textColor="?attr/zerionColorAccentIcon"
 						tools:text="3" />
 
 					<TextView
@@ -105,7 +107,8 @@
 						android:layout_height="wrap_content"
 						android:textSize="26sp"
 						android:textStyle="bold"
-						android:textColor="@color/zerion_accent_large_text"
+						android:fontFamily="@font/space_grotesk"
+						android:textColor="?attr/zerionColorAccentIcon"
 						tools:text="0" />
 
 					<TextView
@@ -138,7 +141,8 @@
 						android:layout_height="wrap_content"
 						android:textSize="26sp"
 						android:textStyle="bold"
-						android:textColor="@color/zerion_accent_large_text"
+						android:fontFamily="@font/space_grotesk"
+						android:textColor="?attr/zerionColorAccentIcon"
 						tools:text="0" />
 
 					<TextView
@@ -180,14 +184,14 @@
 					<FrameLayout
 						android:layout_width="44dp"
 						android:layout_height="44dp"
-						android:background="@drawable/bg_vault_card_purple">
+						android:background="@drawable/bg_icon_circle_inset">
 
 						<ImageView
 							android:layout_width="22dp"
 							android:layout_height="22dp"
 							android:layout_gravity="center"
 							android:src="@drawable/ic_notes"
-							app:tint="@color/accent_violet_text"
+							app:tint="?attr/zerionColorAccentIcon"
 							android:importantForAccessibility="no" />
 
 					</FrameLayout>
@@ -227,14 +231,14 @@
 					<FrameLayout
 						android:layout_width="44dp"
 						android:layout_height="44dp"
-						android:background="@drawable/bg_vault_card_blue">
+						android:background="@drawable/bg_icon_circle_inset">
 
 						<ImageView
 							android:layout_width="22dp"
 							android:layout_height="22dp"
 							android:layout_gravity="center"
 							android:src="@drawable/ic_photo"
-							app:tint="@color/zerion_accent_icon"
+							app:tint="?attr/zerionColorAccentIcon"
 							android:importantForAccessibility="no" />
 
 					</FrameLayout>
@@ -274,14 +278,14 @@
 					<FrameLayout
 						android:layout_width="44dp"
 						android:layout_height="44dp"
-						android:background="@drawable/bg_vault_card_orange">
+						android:background="@drawable/bg_icon_circle_inset">
 
 						<ImageView
 							android:layout_width="22dp"
 							android:layout_height="22dp"
 							android:layout_gravity="center"
 							android:src="@drawable/ic_document"
-							app:tint="@color/zerion_warning_text"
+							app:tint="?attr/zerionColorAccentIcon"
 							android:importantForAccessibility="no" />
 
 					</FrameLayout>
@@ -321,14 +325,14 @@
 					<FrameLayout
 						android:layout_width="44dp"
 						android:layout_height="44dp"
-						android:background="@drawable/bg_vault_card_green">
+						android:background="@drawable/bg_icon_circle_inset">
 
 						<ImageView
 							android:layout_width="22dp"
 							android:layout_height="22dp"
 							android:layout_gravity="center"
 							android:src="@drawable/ic_key"
-							app:tint="@color/zerion_success_text"
+							app:tint="?attr/zerionColorAccentIcon"
 							android:importantForAccessibility="no" />
 
 					</FrameLayout>
@@ -368,14 +372,14 @@
 					<FrameLayout
 						android:layout_width="44dp"
 						android:layout_height="44dp"
-						android:background="@drawable/bg_vault_card_orange">
+						android:background="@drawable/bg_icon_circle_inset">
 
 						<ImageView
 							android:layout_width="22dp"
 							android:layout_height="22dp"
 							android:layout_gravity="center"
 							android:src="@drawable/ic_wallet_24dp"
-							app:tint="@color/zerion_warning_text"
+							app:tint="?attr/zerionColorAccentIcon"
 							android:importantForAccessibility="no" />
 
 					</FrameLayout>
@@ -428,14 +432,14 @@
 					<FrameLayout
 						android:layout_width="44dp"
 						android:layout_height="44dp"
-						android:background="@drawable/bg_vault_card_blue">
+						android:background="@drawable/bg_icon_circle_inset">
 
 						<ImageView
 							android:layout_width="22dp"
 							android:layout_height="22dp"
 							android:layout_gravity="center"
 							android:src="@drawable/ic_bookmark"
-							app:tint="@color/zerion_accent_icon"
+							app:tint="?attr/zerionColorAccentIcon"
 							android:importantForAccessibility="no" />
 
 					</FrameLayout>
