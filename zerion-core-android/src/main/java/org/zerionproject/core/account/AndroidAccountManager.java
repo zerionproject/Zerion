@@ -13,15 +13,18 @@ import org.zerionproject.core.api.crypto.KeyStrengthener;
 import org.zerionproject.core.api.crypto.SecretKey;
 import org.zerionproject.core.api.db.DatabaseConfig;
 import org.zerionproject.core.api.identity.IdentityManager;
+import org.zerionproject.core.api.lifecycle.IoExecutor;
 
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import javax.annotation.concurrent.GuardedBy;
@@ -41,6 +44,9 @@ public class AndroidAccountManager extends AccountManagerImpl
 
 	private static final String ERASE_MARKER_NAME = "erase.requested";
 
+	static final int FILLED_PROFILE_FOLDERS = 8;
+	static final int PROFILE_FOLDER_STEP = 4;
+
 	private static final List<String> PROTECTED_DIR_NAMES =
 			asList("cache", "code_cache", "lib", "shared_prefs",
 					ERASE_MARKER_NAME);
@@ -55,6 +61,8 @@ public class AndroidAccountManager extends AccountManagerImpl
 	private final SharedPreferences prefs;
 	private final ProfileManager profileManager;
 	private final SecureRandom random = new SecureRandom();
+	@Nullable
+	private volatile Executor fillerExecutor = null;
 	private final AtomicInteger derivations;
 
 	@Nullable
@@ -142,13 +150,182 @@ public class AndroidAccountManager extends AccountManagerImpl
 		setErasePolicy(policy);
 	}
 
+	@Inject
+	void scheduleFillerTopUp(@IoExecutor Executor ioExecutor) {
+		fillerExecutor = ioExecutor;
+		queueFillerTopUp();
+	}
+
+	private void queueFillerTopUp() {
+		Executor executor = fillerExecutor;
+		if (executor == null || !profileManager.maintainsStorage()) return;
+		try {
+			executor.execute(this::topUpFillers);
+		} catch (RuntimeException ignored) {
+		}
+	}
+
+	public void topUpFillers() {
+		synchronized (stateChangeLock) {
+			removeBrokenFillers();
+		}
+		for (int i = 0; i < FILLED_PROFILE_FOLDERS; i++) {
+			synchronized (stateChangeLock) {
+				if (!addOneMissingFiller()) return;
+			}
+		}
+	}
+
+	@GuardedBy("stateChangeLock")
+	private boolean fillersMayChange() {
+		if (!profileManager.maintainsStorage()) return false;
+		if (isEraseRequested()) return false;
+		List<String> folders = profileManager.listProfileIdsOrNull();
+		if (folders == null) return false;
+		boolean aProfileHoldsAKey = false;
+		for (String id : folders) {
+			ProfileManager.FolderKind kind = profileManager.kindOf(id);
+			if (kind == ProfileManager.FolderKind.UNKNOWN) return false;
+			if (kind == ProfileManager.FolderKind.PROFILE
+					&& profileManager.hasKeyFiles(id)) {
+				aProfileHoldsAKey = true;
+			}
+		}
+		return aProfileHoldsAKey;
+	}
+
+	@GuardedBy("stateChangeLock")
+	private void removeBrokenFillers() {
+		try {
+			if (!fillersMayChange()) return;
+			for (String id : profileManager.listFillerIds()) {
+				if (!profileManager.fillerIsWhole(id)) {
+					profileManager.removeFiller(id);
+				}
+			}
+		} catch (RuntimeException ignored) {
+		}
+	}
+
+	@GuardedBy("stateChangeLock")
+	private int missingFillers() {
+		if (!fillersMayChange()) return 0;
+		List<String> folders = profileManager.listProfileIdsOrNull();
+		if (folders == null) return 0;
+		int total = folders.size();
+		if (total <= FILLED_PROFILE_FOLDERS) {
+			return FILLED_PROFILE_FOLDERS - total;
+		}
+		int over = total % PROFILE_FOLDER_STEP;
+		return over == 0 ? 0 : PROFILE_FOLDER_STEP - over;
+	}
+
+	@GuardedBy("stateChangeLock")
+	private boolean addOneMissingFiller() {
+		String id = null;
+		boolean added = false;
+		try {
+			if (missingFillers() <= 0) return false;
+			KeyStrengthener strengthener = databaseConfig.getKeyStrengthener();
+			int highestNamed = highestGenerationNamedInAKeyFile();
+			if (strengthener != null && (highestNamed < 0
+					|| !reachesGeneration(strengthener, highestNamed))) {
+				return false;
+			}
+			String newId = profileManager.generateProfileId();
+			if (!profileManager.createProfileDir(newId)) return false;
+			id = newId;
+			if (!profileManager.markNewFiller(id)) return false;
+			if (strengthener != null && !strengthener.startNewGeneration()) {
+				return false;
+			}
+			byte[] ciphertext = crypto.passwordCiphertextWithoutKey(
+					SecretKey.LENGTH, strengthener, newestProfileCiphertext());
+			if (strengthener != null && crypto.strengtheningGeneration(
+					ciphertext) <= highestNamed) {
+				return false;
+			}
+			if (!storeKeyFor(id, toHexString(ciphertext))) return false;
+			added = profileManager.fillerIsWhole(id)
+					&& profileManager.isFiller(id);
+			return added;
+		} catch (RuntimeException e) {
+			return false;
+		} finally {
+			if (id != null && !added) profileManager.discardFillerFolder(id);
+		}
+	}
+
+	@GuardedBy("stateChangeLock")
+	private int highestGenerationNamedInAKeyFile() {
+		Set<Integer> named = strengtheningGenerationsInUse();
+		if (named == null) return -1;
+		int highest = KeyStrengthener.LEGACY_GENERATION;
+		for (int generation : named) highest = Math.max(highest, generation);
+		return highest;
+	}
+
+	@GuardedBy("stateChangeLock")
+	@Nullable
+	private byte[] newestProfileCiphertext() {
+		byte[] newest = null;
+		int newestGeneration = -2;
+		for (String id : profileManager.listProfileIdsWithoutFillers()) {
+			if (!profileManager.hasKeyFiles(id)) continue;
+			keyDirOverride = profileManager.getKeyDirWithoutCreating(id);
+			try {
+				String hex = loadEncryptedDatabaseKey();
+				if (hex == null) continue;
+				byte[] ciphertext = fromHexString(hex);
+				if (crypto.isEncryptedWithLegacyKdf(ciphertext)) continue;
+				int generation = crypto.strengtheningGeneration(ciphertext);
+				if (generation > newestGeneration) {
+					newestGeneration = generation;
+					newest = ciphertext;
+				}
+			} catch (org.zerionproject.core.api.FormatException
+					| RuntimeException ignored) {
+			} finally {
+				keyDirOverride = null;
+			}
+		}
+		return newest;
+	}
+
+	@GuardedBy("stateChangeLock")
+	private boolean makeRoomForAProfile() {
+		try {
+			List<String> fillers =
+					new ArrayList<>(profileManager.listFillerIds());
+			java.util.Collections.shuffle(fillers, random);
+			for (String id : fillers) {
+				if (profileManager.removeFiller(id)) return true;
+			}
+		} catch (RuntimeException ignored) {
+		}
+		return false;
+	}
+
+	@GuardedBy("stateChangeLock")
+	private void afterProfileAttempt(boolean removedAFiller) {
+		if (removedAFiller) {
+			try {
+				retireUnusedStrengthenerGenerations();
+			} catch (RuntimeException ignored) {
+			}
+		}
+		queueFillerTopUp();
+	}
+
+	@Override
+	protected boolean anyKeyFileExists() {
+		return profileManager.anyFolderHoldsAKey();
+	}
+
 	@Override
 	public boolean accountExists() {
 		synchronized (stateChangeLock) {
-			for (String id : profileManager.listProfileIds()) {
-				if (profileManager.hasKeyFiles(id)) return true;
-			}
-			return false;
+			return profileManager.aProfileHoldsAKey();
 		}
 	}
 
@@ -159,6 +336,7 @@ public class AndroidAccountManager extends AccountManagerImpl
 			if (created) {
 				profileManager.startSession(
 						profileManager.getActiveProfileId());
+				queueFillerTopUp();
 			}
 			return created;
 		}
@@ -183,7 +361,8 @@ public class AndroidAccountManager extends AccountManagerImpl
 			checkGlobalLockout();
 			org.zerionproject.core.account.LoginThrottle.Attempt attempt =
 					beginAttempt();
-			List<String> profiles = profileManager.listProfileIds();
+			List<String> profiles =
+					profileManager.listProfileIdsWithoutFillers();
 			if (profiles.isEmpty()) {
 				throw new DecryptionException(INVALID_CIPHERTEXT);
 			}
@@ -297,7 +476,7 @@ public class AndroidAccountManager extends AccountManagerImpl
 		int derivationsBefore = derivations.get();
 		boolean opens = false;
 		String first = null;
-		for (String id : profileManager.listProfileIds()) {
+		for (String id : profileManager.listProfileIdsWithoutFillers()) {
 			if (!profileManager.hasKeyFiles(id)) continue;
 			if (first == null) first = id;
 			if (id.equals(skip)) continue;
@@ -455,7 +634,9 @@ public class AndroidAccountManager extends AccountManagerImpl
 		String id = profileManager.getActiveProfileId();
 		if (profileManager.readDisplayName(id) != null) return;
 		if (fallbackName == null || fallbackName.isEmpty()) return;
-		profileManager.writeDisplayName(id, fallbackName);
+		String usableName = ProfileManager.usableProfileName(fallbackName);
+		if (usableName == null) return;
+		profileManager.writeDisplayName(id, usableName);
 	}
 
 	@Nullable
@@ -482,7 +663,26 @@ public class AndroidAccountManager extends AccountManagerImpl
 						"password must not be empty");
 				return null;
 			}
+			String usableName = ProfileManager.usableProfileName(displayName);
+			if (usableName == null) {
+				refuse(ProfileCreationRefusal.FAILED, "name not allowed");
+				return null;
+			}
 			if (!passwordCanProtectNewProfile(password)) return null;
+			boolean removedAFiller = makeRoomForAProfile();
+			try {
+				return createScheduledProfile(usableName, password);
+			} finally {
+				afterProfileAttempt(removedAFiller);
+			}
+		}
+	}
+
+	@GuardedBy("stateChangeLock")
+	@Nullable
+	private String createScheduledProfile(String displayName,
+			PasswordForms password) {
+		{
 			String newId = profileManager.generateProfileId();
 			if (!profileManager.createProfileDir(newId)) {
 				refuse(ProfileCreationRefusal.FAILED,
@@ -577,7 +777,27 @@ public class AndroidAccountManager extends AccountManagerImpl
 		}
 		synchronized (stateChangeLock) {
 			lastProfileCreationError = null;
+			String usableName = ProfileManager.usableProfileName(displayName);
+			if (usableName == null) {
+				refuse(ProfileCreationRefusal.FAILED, "name not allowed");
+				return null;
+			}
 			if (!passwordCanProtectNewProfile(password)) return null;
+			boolean removedAFiller = makeRoomForAProfile();
+			try {
+				return importCheckedProfile(usableName, password, database,
+						dbKey);
+			} finally {
+				afterProfileAttempt(removedAFiller);
+			}
+		}
+	}
+
+	@GuardedBy("stateChangeLock")
+	@Nullable
+	private String importCheckedProfile(String displayName,
+			PasswordForms password, DatabaseSource database, byte[] dbKey) {
+		{
 			String newId = profileManager.generateProfileId();
 			if (!profileManager.createProfileDir(newId)) {
 				refuse(ProfileCreationRefusal.FAILED,
@@ -720,6 +940,7 @@ public class AndroidAccountManager extends AccountManagerImpl
 		random.nextBytes(seed);
 		char[] password = toHexString(seed).toCharArray();
 		try {
+			requireStrengthenerKeyInUse();
 			byte[] ciphertext = crypto.encryptWithPassword(secret, password,
 					databaseConfig.getKeyStrengthener());
 			java.util.Arrays.fill(ciphertext, (byte) 0);
@@ -733,7 +954,7 @@ public class AndroidAccountManager extends AccountManagerImpl
 
 	@GuardedBy("stateChangeLock")
 	private boolean anotherProfileHoldsAKey(String id) {
-		for (String other : profileManager.listProfileIds()) {
+		for (String other : profileManager.listProfileIdsWithoutFillers()) {
 			if (!other.equals(id) && profileManager.hasKeyFiles(other)) {
 				return true;
 			}

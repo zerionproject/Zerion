@@ -61,6 +61,12 @@ public class AndroidAccountManagerTest extends BrambleMockTestCase {
 			will(returnValue(keyDir));
 			allowing(app).getApplicationContext();
 			will(returnValue(app));
+			allowing(profileManager).maintainsStorage();
+			will(returnValue(false));
+			allowing(profileManager).listFillerIds();
+			will(returnValue(java.util.Collections.emptyList()));
+			allowing(profileManager).listProfileIdsOrNull();
+			will(returnValue(java.util.Collections.emptyList()));
 		}});
 		accountManager = new AndroidAccountManager(databaseConfig, crypto,
 				identityManager, prefs, app, profileManager,
@@ -108,6 +114,8 @@ public class AndroidAccountManagerTest extends BrambleMockTestCase {
 			will(returnValue(new File(testDir, "login.lockout")));
 			allowing(profileManager).listProfileIds();
 			will(returnValue(java.util.Collections.emptyList()));
+			allowing(profileManager).listProfileIdsWithoutFillers();
+			will(returnValue(java.util.Collections.emptyList()));
 			oneOf(profileManager).generateProfileId();
 			will(returnValue("p1"));
 			oneOf(profileManager).createProfileDir("p1");
@@ -154,6 +162,8 @@ public class AndroidAccountManagerTest extends BrambleMockTestCase {
 			allowing(profileManager).getLockoutFile();
 			will(returnValue(new File(testDir, "login.lockout")));
 			allowing(profileManager).listProfileIds();
+			will(returnValue(profiles));
+			allowing(profileManager).listProfileIdsWithoutFillers();
 			will(returnValue(profiles));
 			allowing(profileManager).getActiveProfileId();
 			will(returnValue(profiles.get(0)));

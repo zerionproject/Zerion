@@ -91,6 +91,9 @@ public class AccountManagerImplTest extends BrambleMockTestCase {
 			will(returnValue(KeyStrengthener.LEGACY_GENERATION));
 			allowing(keyStrengthener).startNewGeneration();
 			will(returnValue(false));
+			allowing(keyStrengthener).isInitialised(
+					KeyStrengthener.LEGACY_GENERATION);
+			will(returnValue(true));
 			allowing(crypto).strengtheningGeneration(with(any(byte[].class)));
 			will(returnValue(KeyStrengthener.LEGACY_GENERATION));
 		}});

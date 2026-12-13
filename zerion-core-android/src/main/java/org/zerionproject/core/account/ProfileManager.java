@@ -5,9 +5,12 @@ import android.content.Context;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.io.File;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 import javax.annotation.concurrent.GuardedBy;
@@ -26,6 +29,21 @@ public class ProfileManager {
 	private static final String DEVICE_TOR_DIR = "tor";
 	private static final String MULTI_PROFILE_MARKER = ".multi";
 	private static final String DELETION_MARK = ".deleted";
+	private static final String DISPLAY_NAME_FILE = "display_name";
+	private static final String PENDING_NAME_FILE = "pending_identity_name";
+	private static final String KEY_STATE_FILE = "db.key.state";
+	private static final String TEMP_SUFFIX = ".tmp";
+	private static final List<String> FILLER_REMOVAL_ORDER =
+			Collections.unmodifiableList(java.util.Arrays.asList("db.key",
+					"db.key" + TEMP_SUFFIX, "db.key.bak",
+					"db.key.bak" + TEMP_SUFFIX, KEY_STATE_FILE,
+					KEY_STATE_FILE + TEMP_SUFFIX,
+					PENDING_NAME_FILE + TEMP_SUFFIX,
+					DISPLAY_NAME_FILE + TEMP_SUFFIX, PENDING_NAME_FILE,
+					DISPLAY_NAME_FILE));
+	private static final java.util.Set<String> FILLER_FILES =
+			Collections.unmodifiableSet(
+					new java.util.HashSet<>(FILLER_REMOVAL_ORDER));
 
 	private static final String LEGACY_DB_DIR = "db";
 	private static final String LEGACY_KEY_DIR = "key";
@@ -38,6 +56,9 @@ public class ProfileManager {
 	private final Object lock = new Object();
 	private final File filesDir;
 	private final ProfileMetadataCrypto metadataCrypto;
+	private final boolean maintainsStorage;
+	private final SecureRandom random = new SecureRandom();
+	private final Map<String, long[]> knownKinds = new ConcurrentHashMap<>();
 
 	@GuardedBy("lock")
 	private String activeProfileId = DEFAULT_PROFILE_ID;
@@ -61,6 +82,7 @@ public class ProfileManager {
 			ProfileMetadataCrypto metadataCrypto) {
 		this.filesDir = appContext.getFilesDir();
 		this.metadataCrypto = metadataCrypto;
+		this.maintainsStorage = maintainStorage;
 		if (!maintainStorage) return;
 		migrateLegacyLayoutIfNeeded(appContext);
 		moveTorStateOutOfProfiles();
@@ -186,6 +208,252 @@ public class ProfileManager {
 		return out;
 	}
 
+	public boolean maintainsStorage() {
+		return maintainsStorage;
+	}
+
+	public enum FolderKind {
+		PROFILE,
+		FILLER,
+		UNKNOWN
+	}
+
+	public static boolean isUsableProfileName(@Nullable String name) {
+		return !FillerMark.startsLikeAMark(name);
+	}
+
+	@Nullable
+	public static String usableProfileName(String name) {
+		if (!FillerMark.startsLikeAMark(name)) return name;
+		String rest = FillerMark.withoutLeadingControls(name);
+		return rest.isEmpty() ? null : rest;
+	}
+
+	public boolean isFiller(String profileId) {
+		return kindOf(profileId) == FolderKind.FILLER;
+	}
+
+	public FolderKind kindOf(String profileId) {
+		return kindOf(profileId, true);
+	}
+
+	boolean readsAsFiller(String profileId) {
+		return kindOf(profileId, false) == FolderKind.FILLER;
+	}
+
+	private FolderKind kindOf(String profileId, boolean mayUseEarlierAnswer) {
+		File keyDir = getKeyDirWithoutCreating(profileId);
+		File display = new File(keyDir, DISPLAY_NAME_FILE);
+		File pending = new File(keyDir, PENDING_NAME_FILE);
+		boolean hasDisplay = display.isFile();
+		boolean hasPending = pending.isFile();
+		if (cannotBeAFiller(profileId)) {
+			knownKinds.remove(profileId);
+			return FolderKind.PROFILE;
+		}
+		long[] stamp = {hasDisplay ? 1 : 0, display.length(),
+				display.lastModified(), hasPending ? 1 : 0, pending.length(),
+				pending.lastModified(), 0};
+		long[] seen = knownKinds.get(profileId);
+		if (mayUseEarlierAnswer && seen != null && sameStamp(seen, stamp)) {
+			return seen[6] == 1 ? FolderKind.FILLER : FolderKind.PROFILE;
+		}
+		FolderKind kind = readKind(hasDisplay ? display : pending,
+				hasDisplay && hasPending ? pending : null);
+		if (kind == FolderKind.UNKNOWN) {
+			knownKinds.remove(profileId);
+		} else {
+			stamp[6] = kind == FolderKind.FILLER ? 1 : 0;
+			knownKinds.put(profileId, stamp);
+		}
+		return kind;
+	}
+
+	private static boolean sameStamp(long[] seen, long[] stamp) {
+		for (int i = 0; i < 6; i++) {
+			if (seen[i] != stamp[i]) return false;
+		}
+		return true;
+	}
+
+	private FolderKind readKind(File first, @Nullable File second) {
+		String value;
+		try {
+			value = metadataCrypto.readWithoutWriting(first);
+			if (!FillerMark.isMark(value)) return FolderKind.PROFILE;
+			if (second != null
+					&& !value.equals(metadataCrypto.readWithoutWriting(
+					second))) {
+				return FolderKind.PROFILE;
+			}
+			return FolderKind.FILLER;
+		} catch (ProfileMetadataCrypto.KeyUnavailableException
+				| RuntimeException e) {
+			return FolderKind.UNKNOWN;
+		}
+	}
+
+	private static boolean holdsOnlyFillerFiles(File root) {
+		File[] top = root.listFiles();
+		if (top == null) return false;
+		for (File f : top) {
+			if (f.getName().equals(DB_SUBDIR)) {
+				String[] inside = f.list();
+				if (!f.isDirectory() || inside == null || inside.length != 0) {
+					return false;
+				}
+			} else if (f.getName().equals(KEY_SUBDIR)) {
+				File[] inside = f.listFiles();
+				if (!f.isDirectory() || inside == null) return false;
+				for (File k : inside) {
+					if (!k.isFile() || !FILLER_FILES.contains(k.getName())) {
+						return false;
+					}
+				}
+			} else {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private boolean cannotBeAFiller(String profileId) {
+		File keyDir = getKeyDirWithoutCreating(profileId);
+		boolean hasDisplay = new File(keyDir, DISPLAY_NAME_FILE).isFile();
+		boolean hasPending = new File(keyDir, PENDING_NAME_FILE).isFile();
+		boolean keyed = hasKeyFiles(profileId)
+				|| new File(keyDir, KEY_STATE_FILE).exists();
+		return !holdsOnlyFillerFiles(getProfileRoot(profileId))
+				|| (!hasDisplay && !hasPending)
+				|| (keyed && !(hasDisplay && hasPending));
+	}
+
+	public boolean aProfileHoldsAKey() {
+		List<String> ids = listProfileIds();
+		for (String id : ids) {
+			if (hasKeyFiles(id) && cannotBeAFiller(id)) return true;
+		}
+		for (String id : ids) {
+			if (hasKeyFiles(id) && kindOf(id) != FolderKind.FILLER) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public boolean anyFolderHoldsAKey() {
+		for (String id : listProfileIds()) {
+			if (hasKeyFiles(id)) return true;
+		}
+		return false;
+	}
+
+	public List<String> listProfileIdsWithoutFillers() {
+		List<String> all = listProfileIds();
+		List<String> out = new ArrayList<>(all.size());
+		for (String id : all) {
+			if (kindOf(id) != FolderKind.FILLER) out.add(id);
+		}
+		return out;
+	}
+
+	public List<String> listFillerIds() {
+		List<String> all = listProfileIds();
+		List<String> out = new ArrayList<>(all.size());
+		for (String id : all) {
+			if (kindOf(id) == FolderKind.FILLER) out.add(id);
+		}
+		return out;
+	}
+
+	boolean markNewFiller(String profileId) {
+		if (!profileExists(profileId) || hasKeyFiles(profileId)) {
+			return false;
+		}
+		String mark = FillerMark.create(random);
+		return writeFillerMark(profileId, mark) && readsAsFiller(profileId);
+	}
+
+	private boolean writeFillerMark(String profileId, String mark) {
+		File keyDir = getKeyDir(profileId);
+		try {
+			metadataCrypto.writeEncrypted(
+					new File(keyDir, PENDING_NAME_FILE), mark);
+			metadataCrypto.writeEncrypted(
+					new File(keyDir, DISPLAY_NAME_FILE), mark);
+			return true;
+		} catch (java.io.IOException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	boolean fillerIsWhole(String profileId) {
+		File keyDir = getKeyDirWithoutCreating(profileId);
+		if (holdsATempFile(keyDir)) return false;
+		if (!new File(keyDir, PENDING_NAME_FILE).isFile()
+				|| !getDisplayNameFile(profileId).isFile()) {
+			return false;
+		}
+		byte[] primary = readSmallFile(getDbKeyFile(profileId));
+		byte[] backup = readSmallFile(getDbKeyBackupFile(profileId));
+		byte[] state = readSmallFile(new File(keyDir, KEY_STATE_FILE));
+		if (primary == null || backup == null || state == null
+				|| primary.length == 0) {
+			return false;
+		}
+		if (!java.util.Arrays.equals(primary, backup)) return false;
+		String expected = AccountManagerImpl.keyState(new String(primary,
+				java.nio.charset.StandardCharsets.UTF_8));
+		return expected.equals(new String(state,
+				java.nio.charset.StandardCharsets.UTF_8));
+	}
+
+	private static boolean holdsATempFile(File keyDir) {
+		String[] names = keyDir.list();
+		if (names == null) return true;
+		for (String name : names) {
+			if (name.endsWith(TEMP_SUFFIX)) return true;
+		}
+		return false;
+	}
+
+	@Nullable
+	private static byte[] readSmallFile(File f) {
+		if (!f.isFile() || f.length() > MAX_LEGACY_METADATA_BYTES) return null;
+		try {
+			return java.nio.file.Files.readAllBytes(f.toPath());
+		} catch (java.io.IOException | RuntimeException e) {
+			return null;
+		}
+	}
+
+	boolean removeFiller(String profileId) {
+		synchronized (lock) {
+			if (profileId.equals(sessionProfileId)) return false;
+		}
+		if (!readsAsFiller(profileId)) return false;
+		return discardFillerFolder(profileId);
+	}
+
+	boolean discardFillerFolder(String profileId) {
+		knownKinds.remove(profileId);
+		File root = getProfileRoot(profileId);
+		File keyDir = new File(root, KEY_SUBDIR);
+		for (String name : FILLER_REMOVAL_ORDER) {
+			File f = new File(keyDir, name);
+			if (f.isFile()) deleteFillerFile(f);
+			if (f.exists()) return false;
+		}
+		keyDir.delete();
+		new File(root, DB_SUBDIR).delete();
+		root.delete();
+		return !root.exists();
+	}
+
+	void deleteFillerFile(File f) {
+		secureWipeRecursive(f);
+	}
+
 	public boolean profileExists(String profileId) {
 		return getProfileRoot(profileId).isDirectory();
 	}
@@ -241,10 +509,12 @@ public class ProfileManager {
 	}
 
 	public File getDisplayNameFile(String profileId) {
-		return new File(getKeyDirWithoutCreating(profileId), "display_name");
+		return new File(getKeyDirWithoutCreating(profileId),
+				DISPLAY_NAME_FILE);
 	}
 
 	public boolean writeDisplayName(String profileId, String name) {
+		if (!isUsableProfileName(name)) return false;
 		if (!profileExists(profileId)) return false;
 		getKeyDir(profileId);
 		File f = getDisplayNameFile(profileId);
@@ -287,6 +557,9 @@ public class ProfileManager {
 
 	public void writeEncryptedMetaFile(String profileId, String fileName,
 			String value) throws java.io.IOException {
+		if (!isUsableProfileName(value)) {
+			throw new java.io.IOException("Value not allowed");
+		}
 		if (!profileExists(profileId)) {
 			throw new java.io.IOException("No such profile");
 		}
@@ -462,13 +735,15 @@ public class ProfileManager {
 	private void removeProfilesWithoutKeys() {
 		File[] dirs = getProfilesRoot().listFiles();
 		if (dirs == null) return;
-		boolean anyProfileHasKeys = false;
+		List<File> keyless = new ArrayList<>();
 		for (File dir : dirs) {
 			if (dir.isDirectory() && !markedForDeletion(dir)
-					&& hasKeyFiles(dir.getName())) {
-				anyProfileHasKeys = true;
+					&& !hasKeyFiles(dir.getName())) {
+				keyless.add(dir);
 			}
 		}
+		boolean aProfileHasKeys =
+				!keyless.isEmpty() && aProfileHasKeys(dirs);
 		for (File dir : dirs) {
 			if (!dir.isDirectory()) continue;
 			if (markedForDeletion(dir)) {
@@ -476,7 +751,11 @@ public class ProfileManager {
 				continue;
 			}
 			if (!hasKeyFiles(dir.getName())) {
-				if (anyProfileHasKeys || !containsAnyFile(dir)) {
+				if (!containsAnyFile(dir)) {
+					secureWipeRecursive(dir);
+				} else if (readsAsFiller(dir.getName())) {
+					discardFillerFolder(dir.getName());
+				} else if (aProfileHasKeys) {
 					secureWipeRecursive(dir);
 				}
 				continue;
@@ -486,6 +765,17 @@ public class ProfileManager {
 				deleteFileOrDir(tor);
 			}
 		}
+	}
+
+	private boolean aProfileHasKeys(File[] dirs) {
+		for (File dir : dirs) {
+			if (dir.isDirectory() && !markedForDeletion(dir)
+					&& hasKeyFiles(dir.getName())
+					&& kindOf(dir.getName()) == FolderKind.PROFILE) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static boolean containsAnyFile(File dir) {

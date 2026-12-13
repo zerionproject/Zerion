@@ -191,6 +191,9 @@ public final class TestAndroidKeyStore {
 	}
 
 	public static volatile int failKeyLookups = 0;
+	public static volatile boolean aliasListingComesBackEmpty = false;
+	public static volatile boolean aliasChecksSayNo = false;
+	public static volatile boolean keyLookupsComeBackEmpty = false;
 
 	public static final class InMemoryKeyStoreSpi extends KeyStoreSpi {
 		@Override
@@ -201,6 +204,7 @@ public final class TestAndroidKeyStore {
 				throw new java.security.UnrecoverableKeyException(
 						"keystore temporarily unavailable");
 			}
+			if (keyLookupsComeBackEmpty) return null;
 			return STORE.get(alias);
 		}
 
@@ -261,11 +265,15 @@ public final class TestAndroidKeyStore {
 
 		@Override
 		public Enumeration<String> engineAliases() {
+			if (aliasListingComesBackEmpty) {
+				return Collections.emptyEnumeration();
+			}
 			return Collections.enumeration(STORE.keySet());
 		}
 
 		@Override
 		public boolean engineContainsAlias(String alias) {
+			if (aliasChecksSayNo) return false;
 			return STORE.containsKey(alias);
 		}
 

@@ -422,6 +422,72 @@ class CryptoComponentImpl implements CryptoComponent {
 		}
 	}
 
+	@Override
+	public byte[] passwordCiphertextWithoutKey(int plaintextLength,
+			@Nullable KeyStrengthener keyStrengthener,
+			@Nullable byte[] costLike) {
+		if (plaintextLength < 0) throw new IllegalArgumentException();
+		int macBytes = new XSalsa20Poly1305AuthenticatedCipher().getMacBytes();
+		int generation = KeyStrengthener.LEGACY_GENERATION;
+		if (keyStrengthener != null) {
+			boolean live;
+			try {
+				generation = keyStrengthener.currentGeneration();
+				live = generation == KeyStrengthener.LEGACY_GENERATION
+						? keyStrengthener.isInitialised()
+						: keyStrengthener.isInitialised(generation);
+			} catch (RuntimeException e) {
+				throw new org.zerionproject.core.api.crypto
+						.KeyStrengthenerException(e);
+			}
+			if (!live) {
+				throw new org.zerionproject.core.api.crypto
+						.KeyStrengthenerException(new IllegalStateException(
+								"No key for the current generation"));
+			}
+		}
+		boolean namesGeneration = keyStrengthener != null
+				&& generation != KeyStrengthener.LEGACY_GENERATION;
+		byte[] output = new byte[1 + (namesGeneration ? INT_32_BYTES : 0)
+				+ PBKDF_SALT_BYTES + INT_32_BYTES + STORAGE_IV_BYTES
+				+ plaintextLength + macBytes];
+		secureRandom.nextBytes(output);
+		int outputOff = 0;
+		output[outputOff] = namesGeneration
+				? PBKDF_FORMAT_ARGON2ID_STRENGTHENED_GENERATION
+				: keyStrengthener != null ? PBKDF_FORMAT_ARGON2ID_STRENGTHENED
+				: PBKDF_FORMAT_ARGON2ID;
+		outputOff++;
+		if (namesGeneration) {
+			ByteUtils.writeUint32(generation, output, outputOff);
+			outputOff += INT_32_BYTES;
+		}
+		outputOff += PBKDF_SALT_BYTES;
+		ByteUtils.writeUint32(argon2idCostLike(costLike), output, outputOff);
+		return output;
+	}
+
+	private int argon2idCostLike(@Nullable byte[] ciphertext) {
+		if (ciphertext != null && ciphertext.length > 0) {
+			byte fv = ciphertext[0];
+			int costOff = -1;
+			if (fv == PBKDF_FORMAT_ARGON2ID
+					|| fv == PBKDF_FORMAT_ARGON2ID_STRENGTHENED) {
+				costOff = 1 + PBKDF_SALT_BYTES;
+			} else if (fv == PBKDF_FORMAT_ARGON2ID_STRENGTHENED_GENERATION) {
+				costOff = 1 + INT_32_BYTES + PBKDF_SALT_BYTES;
+			}
+			if (costOff > 0 && ciphertext.length >= costOff + INT_32_BYTES) {
+				long cost = ByteUtils.readUint32(ciphertext, costOff);
+				if (Argon2idKdf.isWritableCost(cost)) return (int) cost;
+			}
+		}
+		if (!(argon2idKdf instanceof Argon2idKdf)) {
+			throw new IllegalStateException();
+		}
+		return ((Argon2idKdf) argon2idKdf).costWithoutTrial();
+	}
+
 	static boolean validScryptCost(long cost) {
 		return cost >= ScryptKdf.MIN_COST && cost <= ScryptKdf.MAX_COST
 				&& (cost & (cost - 1)) == 0;

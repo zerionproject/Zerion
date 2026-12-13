@@ -156,6 +156,12 @@ class AndroidKeyStrengthener implements KeyStrengthener {
 	}
 
 	@Override
+	public synchronized void rereadCurrentGeneration() {
+		int newest = newestGeneration();
+		if (newest > current) current = newest;
+	}
+
+	@Override
 	public synchronized boolean isInitialised(int generation) {
 		if (generation == LEGACY_GENERATION) return isInitialised();
 		try {
@@ -198,8 +204,8 @@ class AndroidKeyStrengthener implements KeyStrengthener {
 	public synchronized boolean startNewGeneration() {
 		int next = Math.max(newestGeneration(), currentGeneration()) + 1;
 		String alias = generationAlias(next);
+		if (aliasMayExist(alias)) return false;
 		try {
-			deleteKey(alias);
 			javax.crypto.SecretKey key = generate(alias);
 			generationKeys.put(next, key);
 			current = next;
@@ -283,7 +289,7 @@ class AndroidKeyStrengthener implements KeyStrengthener {
 		try {
 			KeyStore ks = KeyStore.getInstance(KEY_STORE_TYPE);
 			ks.load(null);
-			return ks.containsAlias(alias);
+			return ks.containsAlias(alias) || ks.getKey(alias, null) != null;
 		} catch (GeneralSecurityException | IOException e) {
 			return true;
 		}

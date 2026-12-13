@@ -245,7 +245,7 @@ class AccountManagerImpl implements AccountManager, Service {
 				return false;
 			}
 			KeyStrengthener strengthener = databaseConfig.getKeyStrengthener();
-			if (strengthener != null && !accountExists()) {
+			if (strengthener != null && !anyKeyFileExists()) {
 				strengthener.discardKeyBeforeFirstAccount();
 			}
 			Identity identity = identityManager.createIdentity(name);
@@ -301,13 +301,53 @@ class AccountManagerImpl implements AccountManager, Service {
 	}
 
 	@GuardedBy("stateChangeLock")
+	protected boolean anyKeyFileExists() {
+		return accountExists();
+	}
+
+	@GuardedBy("stateChangeLock")
 	protected void startStrengthenerGeneration() {
 		KeyStrengthener strengthener = databaseConfig.getKeyStrengthener();
 		if (strengthener == null) return;
-		try {
-			strengthener.startNewGeneration();
-		} catch (RuntimeException keepCurrent) {
+		Set<Integer> named = strengtheningGenerationsInUse();
+		if (named != null && reachesGeneration(strengthener,
+				highestGeneration(named))) {
+			try {
+				strengthener.startNewGeneration();
+			} catch (RuntimeException keepCurrent) {
+			}
 		}
+		requireStrengthenerKeyInUse(strengthener, named);
+	}
+
+	protected static boolean reachesGeneration(KeyStrengthener strengthener,
+			int generation) {
+		if (strengthener.currentGeneration() >= generation) return true;
+		strengthener.rereadCurrentGeneration();
+		return strengthener.currentGeneration() >= generation;
+	}
+
+	@GuardedBy("stateChangeLock")
+	protected void requireStrengthenerKeyInUse() {
+		KeyStrengthener strengthener = databaseConfig.getKeyStrengthener();
+		if (strengthener == null) return;
+		requireStrengthenerKeyInUse(strengthener,
+				strengtheningGenerationsInUse());
+	}
+
+	private static int highestGeneration(Set<Integer> named) {
+		int highest = KeyStrengthener.LEGACY_GENERATION;
+		for (int generation : named) highest = Math.max(highest, generation);
+		return highest;
+	}
+
+	private static void requireStrengthenerKeyInUse(
+			KeyStrengthener strengthener, @Nullable Set<Integer> named) {
+		int current = strengthener.currentGeneration();
+		if (named != null && !named.contains(current)) return;
+		if (strengthener.isInitialised(current)) return;
+		throw new KeyStrengthenerException(
+				new IllegalStateException("Strengthener key unavailable"));
 	}
 
 	@Override

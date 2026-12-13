@@ -36,6 +36,9 @@ public interface KeyStrengthener {
 		return false;
 	}
 
+	default void rereadCurrentGeneration() {
+	}
+
 	default void retainGenerations(Set<Integer> inUse) {
 	}
 }

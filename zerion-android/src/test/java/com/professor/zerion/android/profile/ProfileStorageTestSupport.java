@@ -90,7 +90,11 @@ final class ProfileStorageTestSupport {
 	}
 
 	static ProfileStorage signedIn(Context app, String profileId) {
-		ProfileManager profiles = new ProfileManager(app);
+		return signedIn(app, new ProfileManager(app), profileId);
+	}
+
+	static ProfileStorage signedIn(Context app, ProfileManager profiles,
+			String profileId) {
 		ProfileStorage storage = notSignedIn(app, profiles, profileId);
 		profiles.setSessionListener(storage);
 		profiles.startSession(profileId);

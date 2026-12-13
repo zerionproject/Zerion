@@ -102,6 +102,17 @@ final class ProfileMetadataCrypto {
 
 	@Nullable
 	String readEncrypted(File source) throws KeyUnavailableException {
+		return read(source, true);
+	}
+
+	@Nullable
+	String readWithoutWriting(File source) throws KeyUnavailableException {
+		return read(source, false);
+	}
+
+	@Nullable
+	private String read(File source, boolean resealUnderNewerKey)
+			throws KeyUnavailableException {
 		if (!source.exists()) return null;
 		long len = source.length();
 		if (len <= GCM_IV_BYTES || len > MAX_FILE_BYTES) return null;
@@ -123,7 +134,10 @@ final class ProfileMetadataCrypto {
 		Object second = openWith(FALLBACK_KEY_ALIAS, all);
 		if (second instanceof String) {
 			String value = (String) second;
-			if (resealed.add(source.getAbsolutePath())) reseal(source, value);
+			if (resealUnderNewerKey
+					&& resealed.add(source.getAbsolutePath())) {
+				reseal(source, value);
+			}
 			return value;
 		}
 		if (second instanceof Throwable && unavailable == null) {

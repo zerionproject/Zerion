@@ -117,6 +117,12 @@ public class AndroidKeyFileAlignmentTest extends BrambleMockTestCase {
 			will(returnValue(app));
 			allowing(profileManager).listProfileIds();
 			will(returnValue(Arrays.asList("a", "b")));
+			allowing(profileManager).listProfileIdsWithoutFillers();
+			will(returnValue(Arrays.asList("a", "b")));
+			allowing(profileManager).listFillerIds();
+			will(returnValue(java.util.Collections.emptyList()));
+			allowing(profileManager).maintainsStorage();
+			will(returnValue(false));
 			allowing(profileManager).getActiveProfileId();
 			will(new CustomAction("active profile") {
 				@Override

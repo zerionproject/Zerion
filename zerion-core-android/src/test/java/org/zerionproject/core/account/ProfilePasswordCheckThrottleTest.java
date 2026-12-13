@@ -64,7 +64,10 @@ public class ProfilePasswordCheckThrottleTest extends BrambleMockTestCase {
 		assertEquals(LOCKED_OUT, accountManager.getLastProfileCreationRefusal());
 		assertEquals("a refused check derives nothing", before,
 				device.derivations.get());
-		assertEquals(5, profiles.listProfileIds().size());
+		assertEquals(5, device.profileIds().size());
+		device.runQueuedTopUps();
+		assertEquals(5, device.profileIds().size());
+		assertEquals(8, device.folderIds().size());
 	}
 
 	@Test

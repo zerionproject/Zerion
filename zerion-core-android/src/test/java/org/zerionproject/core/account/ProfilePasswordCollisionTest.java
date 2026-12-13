@@ -85,7 +85,10 @@ public class ProfilePasswordCollisionTest extends BrambleMockTestCase {
 		assertNotNull(id);
 		assertNull(accountManager.getLastProfileCreationRefusal());
 		assertEquals("default", profiles.getActiveProfileId());
-		assertEquals(3, profiles.listProfileIds().size());
+		assertEquals(3, device.profileIds().size());
+		device.runQueuedTopUps();
+		assertEquals(3, device.profileIds().size());
+		assertEquals(8, device.folderIds().size());
 		ProfileManager next = device.newProfileManager();
 		device.newAccountManager(next).signIn(FRESH.toCharArray());
 		assertEquals(id, next.getSessionProfileId());

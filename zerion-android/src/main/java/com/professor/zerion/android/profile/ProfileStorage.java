@@ -223,9 +223,11 @@ public class ProfileStorage implements ProfileManager.SessionListener {
 	}
 
 	private boolean moveDeviceData(String profileId) {
+		Boolean onlyHolder = soleKeyHolder(profileId);
+		if (onlyHolder == null) return false;
+		boolean sole = onlyHolder;
 		ProfileSettingsFile file = openSettings(profileId);
 		if (file == null) return false;
-		boolean sole = isSoleKeyHolder(profileId);
 		Map<String, ?> secure = deviceSecurePrefs.getAll();
 		Map<String, ?> ui = deviceUiPrefs.getAll();
 		File legacyChatFile = legacyChatSettingsFile();
@@ -399,7 +401,8 @@ public class ProfileStorage implements ProfileManager.SessionListener {
 			deleteClaim();
 			claim = null;
 		}
-		if (isSoleKeyHolder(profileId) || tag(profileId).equals(claim)) {
+		if (Boolean.TRUE.equals(soleKeyHolder(profileId))
+				|| tag(profileId).equals(claim)) {
 			try {
 				LoginThrottle.writeDurably(mark, new byte[0]);
 			} catch (IOException e) {
@@ -457,13 +460,21 @@ public class ProfileStorage implements ProfileManager.SessionListener {
 		return false;
 	}
 
-	private boolean isSoleKeyHolder(String profileId) {
+	@Nullable
+	private Boolean soleKeyHolder(String profileId) {
+		boolean cannotTell = false;
 		for (String id : profileManager.listProfileIds()) {
-			if (!id.equals(profileId) && profileManager.hasKeyFiles(id)) {
+			if (id.equals(profileId) || !profileManager.hasKeyFiles(id)) {
+				continue;
+			}
+			ProfileManager.FolderKind kind = profileManager.kindOf(id);
+			if (kind == ProfileManager.FolderKind.PROFILE) {
+				if (!profileManager.hasKeyFiles(id)) continue;
 				return false;
 			}
+			if (kind == ProfileManager.FolderKind.UNKNOWN) cannotTell = true;
 		}
-		return true;
+		return cannotTell ? null : true;
 	}
 
 	private File claimFile() {
@@ -494,7 +505,7 @@ public class ProfileStorage implements ProfileManager.SessionListener {
 	}
 
 	private boolean claimHolderExists(String claim) {
-		for (String id : profileManager.listProfileIds()) {
+		for (String id : profileManager.listProfileIdsWithoutFillers()) {
 			if (profileManager.hasKeyFiles(id) && tag(id).equals(claim)) {
 				return true;
 			}

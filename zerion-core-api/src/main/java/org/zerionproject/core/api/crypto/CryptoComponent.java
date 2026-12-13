@@ -110,6 +110,10 @@ public interface CryptoComponent {
 			@Nullable KeyStrengthener keyStrengthener)
 			throws DecryptionException;
 
+	byte[] passwordCiphertextWithoutKey(int plaintextLength,
+			@Nullable KeyStrengthener keyStrengthener,
+			@Nullable byte[] costLike);
+
 	boolean isEncryptedWithStrengthenedKey(byte[] ciphertext);
 
 	int strengtheningGeneration(byte[] ciphertext);

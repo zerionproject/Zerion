@@ -48,6 +48,22 @@ class Argon2idKdf implements PasswordBasedKdf {
 		return cost;
 	}
 
+	int costWithoutTrial() {
+		long maxMemory = Runtime.getRuntime().maxMemory();
+		int maxMemoryKb = (int) min(MAX_MEMORY_KB, maxMemory / 4096);
+		maxMemoryKb = max(MIN_MEMORY_KB, maxMemoryKb);
+		int memoryKb = min(DEFAULT_MEMORY_KB, maxMemoryKb);
+		return (memoryKb << 8) | DEFAULT_ITERATIONS;
+	}
+
+	static boolean isWritableCost(long cost) {
+		if (cost < 0 || cost > Integer.MAX_VALUE) return false;
+		int memoryKb = decodeMemoryKb((int) cost);
+		int iterations = decodeIterations((int) cost);
+		return memoryKb >= MIN_MEMORY_KB && memoryKb <= MAX_MEMORY_KB
+				&& iterations == DEFAULT_ITERATIONS;
+	}
+
 	static int decodeMemoryKb(int cost) {
 		return cost >> 8;
 	}
