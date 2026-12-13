@@ -1039,14 +1039,69 @@ public final class XmrWalletManager
 		return xmrRates;
 	}
 
+	interface PriceSource {
+		@Nullable
+		XmrPrice.Rates fetch(int socksPort, String isolationTag);
+	}
+
+	private static final String SHOW_FIAT = com.professor.zerion.android.vault
+			.wallet.btc.BtcWalletSettings.SHOW_FIAT;
+
+	private volatile PriceSource priceSource = XmrPrice::fetch;
+
+	private final MutableLiveData<Boolean> showFiat = new MutableLiveData<>();
+
+	void usePriceSource(PriceSource source) {
+		priceSource = source;
+	}
+
+	public LiveData<Boolean> getShowFiat() {
+		return showFiat;
+	}
+
+	private boolean fiatShown() {
+		try {
+			return settingsObject().optBoolean(SHOW_FIAT, true);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	public void loadShowFiat() {
+		cryptoExecutor.execute(() -> showFiat.postValue(fiatShown()));
+	}
+
+	public void saveShowFiat(boolean show) {
+		cryptoExecutor.execute(() -> {
+			try {
+				synchronized (walletStore.settingsMonitor()) {
+					org.json.JSONObject o = settingsObject();
+					o.put(SHOW_FIAT, show);
+					walletStore.writeSettings(o.toString());
+				}
+			} catch (Throwable ignored) {
+			}
+			boolean now = fiatShown();
+			if (!now) {
+				xmrRates.postValue(null);
+			}
+			showFiat.postValue(now);
+			if (now) {
+				loadCachedPrice();
+				loadPrice();
+			}
+		});
+	}
+
 	public void loadPrice() {
 		cryptoExecutor.execute(() -> {
 			try {
+				if (!fiatShown()) return;
 				int port = torSocksPort;
 				if (port <= 0) return;
 				String tag = com.professor.zerion.android.vault.wallet.btc
 						.TorIsolation.price("xmr");
-				XmrPrice.Rates r = XmrPrice.fetch(port, tag);
+				XmrPrice.Rates r = priceSource.fetch(port, tag);
 				if (r != null && !r.isEmpty()) {
 					persistXmrRates(r);
 					xmrRates.postValue(r);
@@ -1061,6 +1116,7 @@ public final class XmrWalletManager
 	public void loadCachedPrice() {
 		cryptoExecutor.execute(() -> {
 			try {
+				if (!fiatShown()) return;
 				org.json.JSONObject o = settingsObject();
 				String cached = o.optString("xmrPriceRates", "");
 				long at = o.optLong("xmrPriceAt", 0);

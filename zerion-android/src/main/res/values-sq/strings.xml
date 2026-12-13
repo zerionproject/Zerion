@@ -596,7 +596,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wallet_settings_rename">Riemërto portofolin</string>
 	<string name="wallet_settings_change_pw">Ndrysho fjalëkalimin e portofolit</string>
 	<string name="wallet_node_add">Shto server</string>
-	<string name="wallet_node_test">Testo lidhjen</string>
 	<string name="wallet_node_remove">Hiq</string>
 	<string name="wallet_node_options">Serveri i zgjedhur</string>
 	<string name="wallet_node_host">Host</string>
@@ -604,7 +603,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wallet_node_default">I parazgjedhur</string>
 	<string name="wallet_node_reachable">Serveri u arrit</string>
 	<string name="wallet_node_unreachable">Serveri nuk u përgjigj</string>
-	<string name="wallet_node_testing">Po testohet përmes Tor…</string>
 	<string name="wallet_node_invalid">Fut një host dhe një portë</string>
 	<string name="wallet_rename_title">Riemërto portofolin</string>
 	<string name="wallet_rename_hint">Emri i ri i portofolit</string>
@@ -1422,7 +1420,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="grouptr_attach_unknown_type">Lloj skedari i pambuluar.</string>
 	<string name="grouptr_video">Video</string>
 	<string name="grouptr_image">Figurë</string>
-	<string name="grouptr_removed_banner">%1$s të hoqi nga ky grup. Nuk mund të dërgosh më mesazhe këtu.</string>
 	<string name="grouptr_create_nickname_hint">Emri yt në këtë grup (opsional)</string>
 	<string name="grouptr_join_nickname_prompt">Zgjidh një emër për ta përdorur në këtë grup. Lëre bosh për të përdorur emrin e profilit tënd.</string>
 	<string name="grouptr_join_nickname_hint">Emri yt në këtë grup</string>
@@ -2305,7 +2302,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Lokal</string>
 	<string name="wallet_node_mode_plaintext">Pa fshehtëzim</string>
-	<string name="wallet_node_pin">Fikso certifikatën</string>
 	<string name="wallet_pin_not_tls">Ky server nuk përdor TLS, ndaj nuk ka certifikatë për t\'u fiksuar.</string>
 	<string name="wallet_pin_read_failed">Certifikata e serverit nuk u lexua dot përmes Tor-it.</string>
 	<string name="wallet_pin_confirm_title">Konfirmo certifikatën</string>
@@ -2390,7 +2386,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 		<item quantity="other">%d anëtarë nuk janë kontaktet e tua. Postimet u mbërrijnë përmes telefonit të pronarit të grupit kur përdorin versionin 3.0.19 ose më të ri. Prek për hollësi.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Postimet e grupit udhëtojnë drejtpërdrejt mes anëtarëve që janë kontakte të njëri-tjetrit. Këta anëtarë nuk janë kontaktet e tua, ndaj telefoni i pronarit të grupit ua përcjell atyre postimet e tua dhe ty postimet e tyre, kur përdorin versionin 3.0.19 ose më të ri:\n\n%1$s\n\nPostimet mbërrijnë pasi telefoni i pronarit t\'i ketë përcjellë. Postimet shumë të mëdha udhëtojnë vetëm drejtpërdrejt. Shtoji si kontakte për një rrugë të drejtpërdrejtë.</string>
-	<string name="grouptr_ttl_set_by_creator">Mesazhe që treten në këtë grup: %1$s. Këtë mund ta ndryshojë vetëm pronari i grupit.</string>
 	<string name="grouptr_sender_alias_format">%1$s (poston si «%2$s»)</string>
 	<string name="grouptr_sender_unverified_format">«%1$s» (nuk është emër që e njeh)</string>
 	<string name="grouptr_member_out_of_reach">nuk është kontakti yt, nuk i merr postimet e tua</string>
@@ -2501,7 +2496,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="grouptr_incognito_name">Shfaqesh si «%1$s»</string>
 	<string name="grouptr_incognito_new_name">Emër i ri</string>
 	<string name="grouptr_sender_incognito_format">«%1$s» (inkognito)</string>
-	<string name="grouptr_member_may_add">Mund të shtojë anëtarë</string>
 	<string name="grouptr_member_invite_creator_only">Vetëm pronari i grupit mund të shtojë anëtarë.</string>
 	<string name="tor_status_entry_relay">I paqëndrueshëm</string>
 	<string name="channels_post_edit_failed">Postimi nuk u ndryshua dot</string>
@@ -2999,5 +2993,40 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="voice_call_send_message_instead">Më mirë dërgo një mesazh</string>
 	<string name="voice_call_reply_with_message">Përgjigju me mesazh</string>
 	<string name="wallet_xmr_send_confirm_hint">E shkrove fjalëkalimin e portofolit për këtë dërgim. Butoni “Konfirmo” dërgon pikërisht këtë transaksion.</string>
-	<string name="grouptr_admins_explained">Një anëtar që mund të shtojë anëtarë është administrator. Telefoni yt vazhdon ta nënshkruajë çdo ndryshim në listën e anëtarëve, ndaj një person që e shton një administrator bashkohet sapo telefoni yt të jetë në linjë. Vetëm ti mund të heqësh anëtarë dhe të caktosh kohëmatësin.</string>
+	<string name="text_editor_name_hint">Emri i dokumentit</string>
+	<string name="text_editor_body_hint">Fillo të shkruash…</string>
+	<string name="vault_save_with_password">Ruaje me fjalëkalim</string>
+	<string name="bridges_title">Ura</string>
+	<string name="bridges_row_summary">Shërbime ndihmëse dhe ura vetjake</string>
+	<string name="bridges_status_automatic">Automatikisht</string>
+	<string name="bridges_status_with">Tor me ura</string>
+	<string name="bridges_status_without">Tor pa ura</string>
+	<string name="bridges_helper_about">Snowflake mbahet nga vullnetarë, kurse meek kalon përmes një ofruesi të madh cloud. Shërbimi ndihmës përdoret vetëm për të arritur te Tor-i dhe nuk i sheh mesazhet e tua.</string>
+	<string name="bridges_save">Ruaji urat</string>
+	<string name="updates_title">Përditësime</string>
+	<string name="updates_row_summary">Versioni dhe kontrollet për përditësime</string>
+	<string name="updates_available_row">Zerion %1$s është i disponueshëm. Prek për hollësitë e shkarkimit.</string>
+	<string name="updates_note">Informacioni i përditësimit që nuk verifikohet dot shpërfillet. Instalimet nga një dyqan i marrin përditësimet nga ai dyqan.</string>
+	<string name="wallet_settings_fiat">Shfaq vlerën në monedhë fiat</string>
+	<string name="wallet_fiat_off">Vlera në monedhë fiat është e çaktivizuar. Marrja e çmimeve përdor rrjetin. Aktivizoje te cilësimet e portofolit.</string>
+	<string name="voice_hold_slide_to_cancel">Rrëshqit për të anuluar</string>
+	<string name="voice_hold_slide_up_to_lock">Rrëshqit lart për ta kyçur</string>
+	<string name="voice_hold_keep_under_seconds">Mbaje nën %1$d sekonda</string>
+	<string name="voice_record_start_description">Fillo regjistrimin e një mesazhi zanor</string>
+	<string name="grouptr_admin_rights_explained">Një administrator mund të shtojë anëtarë, të heqë anëtarë që nuk janë administratorë dhe të caktojë kohëmatësin. Telefoni yt vazhdon ta nënshkruajë çdo ndryshim, ndaj ajo që kërkon një administrator ndodh sapo telefoni yt të jetë në linjë. Vetëm ti mund të caktosh ose të heqësh administratorë.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Mesazhet që treten në këtë grup: %1$s. Vetëm pronari i grupit dhe administratorët mund ta ndryshojnë këtë.</string>
+	<string name="grouptr_member_is_admin">Administrator</string>
+	<string name="grouptr_removed_banner_neutral">U hoqe nga ky grup. Nuk mund të dërgosh më mesazhe këtu.</string>
+	<string name="grouptr_admin_tag_add_only">(administrator, mund të shtojë anëtarë)</string>
+	<string name="grouptr_admin_remove_note">Telefoni i pronarit të grupit e heq anëtarin sapo të jetë në linjë.</string>
+	<string name="grouptr_admin_remove_requested">Kërkesa u dërgua. Telefoni i pronarit të grupit e heq anëtarin sapo të jetë në linjë.</string>
+	<string name="grouptr_admin_remove_pending">U kërkua heqja, në pritje të telefonit të pronarit të grupit</string>
+	<string name="grouptr_admin_timer_requested">Kërkesa u dërgua. Kohëmatësi ndryshon sapo telefoni i pronarit të grupit të jetë në linjë.</string>
+	<string name="grouptr_admin_timer_pending">U kërkua: %1$s, në pritje të telefonit të pronarit të grupit</string>
+	<string name="grouptr_admin_request_owner_outdated">Pronari i grupit ka nevojë për një version më të ri të aplikacionit, para se administratorët të mund ta bëjnë këtë.</string>
+	<string name="grouptr_admin_request_expired">Telefoni i pronarit të grupit nuk u përgjigj. Kërkoje sërish nëse duhet ende.</string>
+	<string name="grouptr_admin_request_limit">Ke dërguar aq kërkesa sa mund të dërgojë një administrator tani për tani. Riprovo më vonë.</string>
+	<string name="grouptr_admin_log_title">Ndryshime të bëra nga administratorët</string>
+	<string name="grouptr_admin_log_removed">%1$s hoqi anëtarin %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s i caktoi mesazhet që treten në %2$s</string>
 </resources>

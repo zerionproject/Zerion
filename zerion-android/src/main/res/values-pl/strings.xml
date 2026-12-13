@@ -607,7 +607,6 @@
 	<string name="wallet_settings_rename">Zmień nazwę portfela</string>
 	<string name="wallet_settings_change_pw">Zmień hasło portfela</string>
 	<string name="wallet_node_add">Dodaj serwer</string>
-	<string name="wallet_node_test">Testuj połączenie</string>
 	<string name="wallet_node_remove">Usuń</string>
 	<string name="wallet_node_options">Wybrany serwer</string>
 	<string name="wallet_node_host">Host</string>
@@ -615,7 +614,6 @@
 	<string name="wallet_node_default">Domyślny</string>
 	<string name="wallet_node_reachable">Serwer osiągalny</string>
 	<string name="wallet_node_unreachable">Serwer nie odpowiedział</string>
-	<string name="wallet_node_testing">Testowanie przez Tor…</string>
 	<string name="wallet_node_invalid">Wprowadź host i port</string>
 	<string name="wallet_rename_title">Zmień nazwę portfela</string>
 	<string name="wallet_rename_hint">Nowa nazwa portfela</string>
@@ -1455,7 +1453,6 @@
 	<string name="grouptr_attach_unknown_type">Nieobsługiwany typ pliku.</string>
 	<string name="grouptr_video">Wideo</string>
 	<string name="grouptr_image">Obraz</string>
-	<string name="grouptr_removed_banner">%1$s usunął cię z tej grupy. Nie możesz już wysyłać tu wiadomości.</string>
 	<string name="grouptr_create_nickname_hint">Twoja nazwa w tej grupie (opcjonalnie)</string>
 	<string name="grouptr_join_nickname_prompt">Wybierz nazwę, której będziesz używać w tej grupie. Pozostaw puste, aby używać nazwy ze swojego profilu.</string>
 	<string name="grouptr_join_nickname_hint">Twoja nazwa w tej grupie</string>
@@ -2340,7 +2337,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Lokalny</string>
 	<string name="wallet_node_mode_plaintext">Bez szyfrowania</string>
-	<string name="wallet_node_pin">Przypnij certyfikat</string>
 	<string name="wallet_pin_not_tls">Ten serwer nie używa TLS, więc nie ma certyfikatu do przypięcia.</string>
 	<string name="wallet_pin_read_failed">Nie udało się odczytać certyfikatu serwera przez Tor.</string>
 	<string name="wallet_pin_confirm_title">Potwierdź certyfikat</string>
@@ -2427,7 +2423,6 @@
 		<item quantity="other">%d członka nie jest twoim kontaktem. Posty docierają do nich przez telefon właściciela grupy, jeśli używają wersji 3.0.19 lub nowszej. Dotknij, aby zobaczyć szczegóły.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Posty w grupie są przesyłane bezpośrednio między członkami, którzy są nawzajem swoimi kontaktami. Ci członkowie nie są twoimi kontaktami, więc telefon właściciela grupy przekazuje twoje posty im, a ich posty tobie, jeśli używają wersji 3.0.19 lub nowszej:\n\n%1$s\n\nPosty docierają, gdy telefon właściciela je przekaże. Bardzo duże posty są przesyłane tylko bezpośrednio. Dodaj ich jako kontakty, aby mieć bezpośrednią drogę.</string>
-	<string name="grouptr_ttl_set_by_creator">Znikające wiadomości w tej grupie: %1$s. Tylko właściciel grupy może to zmienić.</string>
 	<string name="grouptr_sender_alias_format">%1$s (publikuje jako „%2$s”)</string>
 	<string name="grouptr_sender_unverified_format">„%1$s” (nie jest to znana ci nazwa)</string>
 	<string name="grouptr_member_out_of_reach">nie jest twoim kontaktem, nie otrzymuje twoich postów</string>
@@ -2568,7 +2563,6 @@
 	<string name="grouptr_incognito_name">Występujesz jako „%1$s”</string>
 	<string name="grouptr_incognito_new_name">Nowa nazwa</string>
 	<string name="grouptr_sender_incognito_format">„%1$s” (incognito)</string>
-	<string name="grouptr_member_may_add">Może dodawać członków</string>
 	<string name="grouptr_member_invite_creator_only">Tylko właściciel grupy może dodawać członków.</string>
 	<string name="tor_status_entry_relay">Niestabilne</string>
 	<string name="channels_post_edit_failed">Nie udało się edytować posta</string>
@@ -3096,5 +3090,40 @@
 	<string name="voice_call_send_message_instead">Zamiast tego wyślij wiadomość</string>
 	<string name="voice_call_reply_with_message">Odpowiedz wiadomością</string>
 	<string name="wallet_xmr_send_confirm_hint">Hasło portfela zostało wpisane dla tej wysyłki. Przycisk „Potwierdź” wysyła dokładnie tę transakcję.</string>
-	<string name="grouptr_admins_explained">Członek, który może dodawać członków, jest administratorem. Każdą zmianę listy członków nadal podpisuje twój telefon, więc osoba dodana przez administratora dołączy, gdy twój telefon będzie online. Tylko ty możesz usuwać członków i ustawiać czas znikania.</string>
+	<string name="text_editor_name_hint">Nazwa dokumentu</string>
+	<string name="text_editor_body_hint">Zacznij pisać…</string>
+	<string name="vault_save_with_password">Zapisz z hasłem</string>
+	<string name="bridges_title">Mostki</string>
+	<string name="bridges_row_summary">Usługi pomocnicze i własne mostki</string>
+	<string name="bridges_status_automatic">Automatycznie</string>
+	<string name="bridges_status_with">Tor z mostkami</string>
+	<string name="bridges_status_without">Tor bez mostków</string>
+	<string name="bridges_helper_about">Snowflake jest prowadzony przez wolontariuszy, a meek działa przez dużego dostawcę chmury. Usługa pomocnicza służy tylko do dotarcia do sieci Tor i nie widzi twoich wiadomości.</string>
+	<string name="bridges_save">Zapisz mostki</string>
+	<string name="updates_title">Aktualizacje</string>
+	<string name="updates_row_summary">Wersja i sprawdzanie aktualizacji</string>
+	<string name="updates_available_row">Dostępna jest wersja Zerion %1$s. Dotknij, aby zobaczyć szczegóły pobierania.</string>
+	<string name="updates_note">Informacje o aktualizacji, których nie da się zweryfikować, są ignorowane. Instalacje ze sklepu otrzymują aktualizacje z tego sklepu.</string>
+	<string name="wallet_settings_fiat">Pokazuj wartość w walucie fiat</string>
+	<string name="wallet_fiat_off">Wartość w walucie fiat jest wyłączona. Pobieranie cen korzysta z sieci. Włącz ją w ustawieniach portfela.</string>
+	<string name="voice_hold_slide_to_cancel">Przesuń, aby anulować</string>
+	<string name="voice_hold_slide_up_to_lock">Przesuń w górę, aby zablokować</string>
+	<string name="voice_hold_keep_under_seconds">Nagraj mniej niż %1$d sekund</string>
+	<string name="voice_record_start_description">Zacznij nagrywać wiadomość głosową</string>
+	<string name="grouptr_admin_rights_explained">Administrator może dodawać członków, usuwać członków, którzy nie są administratorami, i ustawiać czas znikania. Każdą zmianę nadal podpisuje twój telefon, więc to, o co prosi administrator, dzieje się, gdy twój telefon jest online. Tylko ty możesz mianować i odwoływać administratorów.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Znikające wiadomości w tej grupie: %1$s. Zmienić to mogą tylko właściciel grupy i administratorzy.</string>
+	<string name="grouptr_member_is_admin">Administrator</string>
+	<string name="grouptr_removed_banner_neutral">Usunięto cię z tej grupy. Nie możesz już wysyłać tu wiadomości.</string>
+	<string name="grouptr_admin_tag_add_only">(administrator, może dodawać członków)</string>
+	<string name="grouptr_admin_remove_note">Telefon właściciela grupy usunie tę osobę, gdy będzie online.</string>
+	<string name="grouptr_admin_remove_requested">Prośba wysłana. Telefon właściciela grupy usunie tę osobę, gdy będzie online.</string>
+	<string name="grouptr_admin_remove_pending">Poproszono o usunięcie, oczekiwanie na telefon właściciela grupy</string>
+	<string name="grouptr_admin_timer_requested">Prośba wysłana. Czas znikania zmieni się, gdy telefon właściciela grupy będzie online.</string>
+	<string name="grouptr_admin_timer_pending">Poproszono o: %1$s, oczekiwanie na telefon właściciela grupy</string>
+	<string name="grouptr_admin_request_owner_outdated">Właściciel grupy potrzebuje nowszej wersji aplikacji, zanim administratorzy będą mogli to robić.</string>
+	<string name="grouptr_admin_request_expired">Telefon właściciela grupy nie odpowiedział. Poproś ponownie, jeśli nadal jest to potrzebne.</string>
+	<string name="grouptr_admin_request_limit">Wysłano już tyle próśb, ile administrator może na razie wysłać. Spróbuj ponownie później.</string>
+	<string name="grouptr_admin_log_title">Zmiany wprowadzone przez administratorów</string>
+	<string name="grouptr_admin_log_removed">%1$s: usunięty członek %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s: znikające wiadomości, ustawiono: %2$s</string>
 </resources>

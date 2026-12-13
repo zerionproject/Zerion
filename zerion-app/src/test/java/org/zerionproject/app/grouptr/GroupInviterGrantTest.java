@@ -1,10 +1,13 @@
 package org.zerionproject.app.grouptr;
 
+import org.zerionproject.app.api.grouptr.AdminRequestAvailability;
 import org.zerionproject.app.api.grouptr.GroupTrAuthException;
+import org.zerionproject.app.api.grouptr.GroupTrPermissions;
 import org.zerionproject.app.api.grouptr.MemberInviteAvailability;
 import org.zerionproject.app.api.messaging.MessagingManager;
 import org.zerionproject.app.messaging.MessageTypes;
 import org.zerionproject.core.api.data.BdfList;
+import org.zerionproject.core.api.settings.Settings;
 import org.zerionproject.core.api.versioning.ClientVersion;
 import org.zerionproject.core.api.versioning.event.ClientVersionUpdatedEvent;
 import org.junit.Before;
@@ -18,6 +21,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.zerionproject.app.grouptr.GroupMemberInviteFlowTest.assertUnavailable;
+import static org.zerionproject.core.util.StringUtils.toHexString;
 
 public class GroupInviterGrantTest {
 
@@ -298,9 +302,33 @@ public class GroupInviterGrantTest {
 	@Test
 	public void aMemberWithTheRightToAddCannotRemoveAnyone()
 			throws Exception {
-		creator.manager.setInviterGrant(groupId, member.pub, true);
-		net.pump();
+		giveAddOnlyGrant(member);
+		assertTrue(member.manager.hasInviterGrant(groupId, member.pub));
+		assertEquals(MemberInviteAvailability.ALLOWED,
+				member.manager.getMemberInviteAvailability(groupId));
 		long otherEpoch = other.manager.getEpoch(groupId);
+		assertEquals(AdminRequestAvailability.NOT_GRANTED,
+				member.manager.getRemovalRequestAvailability(groupId));
+		try {
+			member.manager.requestMemberRemoval(groupId, other.pub);
+			fail("a member with the right to add asked for a removal");
+		} catch (GroupTrAuthException e) {
+			assertEquals(
+					GroupTrAuthException.Reason.ADMIN_REQUEST_UNAVAILABLE,
+					e.getReason());
+		}
+		assertTrue(sentOfType(member, MessageTypes.GROUP_ADMIN_REQUEST)
+				.isEmpty());
+		long asked = net.now;
+		creator.receive(net.packet(member, creator, BdfList.of(
+				(long) MessageTypes.GROUP_ADMIN_REQUEST, groupId, 1L,
+				other.pub, otherEpoch, asked, InviteTestNet.sign(member,
+						GroupTrMemberInvites.LABEL_ADMIN_REQUEST,
+						GroupTrMemberInvites.removalRequestSignedInput(
+								groupId, member.pub, other.pub, otherEpoch,
+								asked)))));
+		net.pump();
+		assertTrue(creator.manager.isMember(groupId, other.pub));
 
 		try {
 			member.manager.removeMember(groupId, other.pub);
@@ -353,6 +381,105 @@ public class GroupInviterGrantTest {
 	}
 
 	@Test
+	public void theOwnersSwitchGivesTheThreeAdminRights() throws Exception {
+		assertEquals(7L, GroupTrPermissions.GRANT_ADMIN);
+		assertEquals(0L, creator.manager.getInviterGrantFlags(groupId,
+				member.pub));
+
+		creator.manager.setInviterGrant(groupId, member.pub, true);
+		net.pump();
+
+		BdfList sent = sentOfType(creator, MessageTypes.GROUP_INVITER_GRANT)
+				.get(0).body;
+		assertEquals(7L, sent.getLong(3).longValue());
+		assertEquals(7L, creator.manager.getInviterGrantFlags(groupId,
+				member.pub));
+		assertEquals(7L, member.manager.getInviterGrantFlags(groupId,
+				member.pub));
+		assertEquals(0L, other.manager.getInviterGrantFlags(groupId,
+				member.pub));
+		assertEquals(AdminRequestAvailability.ALLOWED,
+				member.manager.getRemovalRequestAvailability(groupId));
+		assertEquals(AdminRequestAvailability.ALLOWED,
+				member.manager.getTimerRequestAvailability(groupId));
+		assertEquals(MemberInviteAvailability.ALLOWED,
+				member.manager.getMemberInviteAvailability(groupId));
+
+		creator.manager.setInviterGrant(groupId, member.pub, false);
+		net.pump();
+		assertEquals(0L, member.manager.getInviterGrantFlags(groupId,
+				member.pub));
+		assertEquals(AdminRequestAvailability.NOT_GRANTED,
+				member.manager.getRemovalRequestAvailability(groupId));
+		assertEquals(AdminRequestAvailability.NOT_GRANTED,
+				member.manager.getTimerRequestAvailability(groupId));
+	}
+
+	@Test
+	public void anEarlierGrantStaysAddOnlyUntilSwitchedOffAndOn()
+			throws Exception {
+		giveAddOnlyGrant(member);
+		int sent = sentOfType(creator, MessageTypes.GROUP_INVITER_GRANT)
+				.size();
+		net.now += GroupTrMemberInvites.PERMISSIONS_REFRESH_MS;
+
+		creator.manager.sendGroupPost(groupId, new byte[] {1}, 0L);
+		net.pump();
+
+		List<InviteTestNet.Packet> grants =
+				sentOfType(creator, MessageTypes.GROUP_INVITER_GRANT);
+		assertEquals(sent + 1, grants.size());
+		assertEquals("a renewal keeps the rights as they were", 1L,
+				grants.get(grants.size() - 1).body.getLong(3).longValue());
+		assertEquals(1L, member.manager.getInviterGrantFlags(groupId,
+				member.pub));
+		assertEquals(AdminRequestAvailability.NOT_GRANTED,
+				member.manager.getRemovalRequestAvailability(groupId));
+		assertEquals(AdminRequestAvailability.NOT_GRANTED,
+				member.manager.getTimerRequestAvailability(groupId));
+
+		creator.manager.setInviterGrant(groupId, member.pub, false);
+		net.pump();
+		creator.manager.setInviterGrant(groupId, member.pub, true);
+		net.pump();
+
+		assertEquals(7L, creator.manager.getInviterGrantFlags(groupId,
+				member.pub));
+		assertEquals(7L, member.manager.getInviterGrantFlags(groupId,
+				member.pub));
+		assertEquals(AdminRequestAvailability.ALLOWED,
+				member.manager.getRemovalRequestAvailability(groupId));
+	}
+
+	@Test
+	public void anAdminStillCannotSignARemovalItself() throws Exception {
+		creator.manager.setInviterGrant(groupId, member.pub, true);
+		net.pump();
+
+		try {
+			member.manager.removeMember(groupId, other.pub);
+			fail("an admin removed someone without the owner");
+		} catch (GroupTrAuthException e) {
+			assertEquals(GroupTrAuthException.Reason.NOT_CREATOR,
+					e.getReason());
+		}
+		int from = (int) creator.manager.getEpoch(groupId);
+		long ts = net.now;
+		byte[] sig = InviteTestNet.sign(member,
+				"org.zerionproject/GROUP_MEMBERSHIP",
+				InviteTestNet.removedSignedInput(groupId, other.pub, from,
+						from + 1, ts));
+		BdfList forged = BdfList.of((long) MessageTypes.GROUP_MEMBER_REMOVED,
+				groupId, other.pub, (long) from, (long) from + 1, ts, sig);
+		creator.receive(net.packet(member, creator, forged));
+		other.receive(net.packet(member, other, forged));
+		net.pump();
+
+		assertTrue(creator.manager.isMember(groupId, other.pub));
+		assertTrue(other.manager.isMember(groupId, other.pub));
+	}
+
+	@Test
 	public void aRemovalByTheCreatorStillWorks() throws Exception {
 		creator.manager.removeMember(groupId, other.pub);
 		net.pump();
@@ -369,6 +496,26 @@ public class GroupInviterGrantTest {
 		n.manager.acceptInvite(groupId);
 		net.pump();
 		assertTrue(creator.manager.isMember(groupId, n.pub));
+	}
+
+	private void giveAddOnlyGrant(InviteTestNet.Node n) throws Exception {
+		long ts = net.now;
+		byte[] sig = InviteTestNet.sign(creator,
+				GroupTrMemberInvites.LABEL_INVITER_GRANT,
+				GroupTrMemberInvites.grantSignedInput(groupId, n.pub, 1L,
+						ts));
+		Settings stored = new Settings();
+		stored.put(GroupTrMemberInvites.K_GRANT_PREFIX + toHexString(n.pub),
+				toHexString(InviteTestNet.encode(BdfList.of(1L, ts, sig))));
+		creator.settings.computeIfAbsent(GroupTrMemberInvites.nsOf(groupId),
+				k -> new Settings()).putAll(stored);
+		n.receive(net.packet(creator, n, BdfList.of(
+				(long) MessageTypes.GROUP_INVITER_GRANT, groupId, n.pub, 1L,
+				ts, sig)));
+		net.pump();
+		assertEquals(1L, creator.manager.getInviterGrantFlags(groupId,
+				n.pub));
+		assertEquals(1L, n.manager.getInviterGrantFlags(groupId, n.pub));
 	}
 
 	private InviteTestNet.Packet grant(InviteTestNet.Node from,

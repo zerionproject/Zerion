@@ -631,7 +631,6 @@
 	<string name="wallet_settings_rename">Cüzdanı yeniden adlandır</string>
 	<string name="wallet_settings_change_pw">Cüzdan parolasını değiştir</string>
 	<string name="wallet_node_add">Sunucu ekle</string>
-	<string name="wallet_node_test">Bağlantıyı test et</string>
 	<string name="wallet_node_remove">Kaldır</string>
 	<string name="wallet_node_options">Seçili sunucu</string>
 	<string name="wallet_node_host">Ana bilgisayar</string>
@@ -639,7 +638,6 @@
 	<string name="wallet_node_default">Varsayılan</string>
 	<string name="wallet_node_reachable">Sunucuya ulaşılabiliyor</string>
 	<string name="wallet_node_unreachable">Sunucu yanıt vermedi</string>
-	<string name="wallet_node_testing">Tor üzerinden test ediliyor…</string>
 	<string name="wallet_node_invalid">Bir ana bilgisayar ve bağlantı noktası girin</string>
 	<string name="wallet_rename_title">Cüzdanı yeniden adlandır</string>
 	<string name="wallet_rename_hint">Yeni cüzdan adı</string>
@@ -1457,7 +1455,6 @@
 	<string name="grouptr_attach_unknown_type">Desteklenmeyen dosya türü.</string>
 	<string name="grouptr_video">Video</string>
 	<string name="grouptr_image">Görsel</string>
-	<string name="grouptr_removed_banner">%1$s sizi bu gruptan çıkardı. Artık buraya ileti gönderemezsiniz.</string>
 	<string name="grouptr_create_nickname_hint">Bu gruptaki adınız (isteğe bağlı)</string>
 	<string name="grouptr_join_nickname_prompt">Bu grupta kullanacağınız bir ad seçin. Profil adınızı kullanmak için boş bırakın.</string>
 	<string name="grouptr_join_nickname_hint">Bu gruptaki adınız</string>
@@ -2309,7 +2306,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Yerel</string>
 	<string name="wallet_node_mode_plaintext">Şifresiz</string>
-	<string name="wallet_node_pin">Sertifikayı sabitle</string>
 	<string name="wallet_pin_not_tls">Bu sunucu TLS kullanmıyor, bu yüzden sabitlenecek bir sertifika yok.</string>
 	<string name="wallet_pin_read_failed">Sunucu sertifikası Tor üzerinden okunamadı.</string>
 	<string name="wallet_pin_confirm_title">Sertifikayı onayla</string>
@@ -2394,7 +2390,6 @@
 		<item quantity="other">%d üye kişiniz değil. 3.0.19 veya daha yeni bir sürüm kullandıklarında gönderiler onlara grup sahibinin telefonu üzerinden ulaşır. Ayrıntılar için dokunun.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Grup gönderileri, birbirinin kişisi olan üyeler arasında doğrudan iletilir. Aşağıdaki üyeler kişileriniz değil; bu yüzden 3.0.19 veya daha yeni bir sürüm kullandıklarında grup sahibinin telefonu sizin gönderilerinizi onlara, onların gönderilerini de size aktarır:\n\n%1$s\n\nGönderiler, grup sahibinin telefonu onları aktardıktan sonra ulaşır. Çok büyük gönderiler yalnızca doğrudan iletilir. Doğrudan bir yol için onları kişi olarak ekleyin.</string>
-	<string name="grouptr_ttl_set_by_creator">Bu gruptaki kaybolan iletiler: %1$s. Bunu yalnızca grup sahibi değiştirebilir.</string>
 	<string name="grouptr_sender_alias_format">%1$s (\"%2$s\" adıyla gönderiyor)</string>
 	<string name="grouptr_sender_unverified_format">\"%1$s\" (tanıdığınız bir ad değil)</string>
 	<string name="grouptr_member_out_of_reach">kişiniz değil, gönderilerinizi almıyor</string>
@@ -2505,7 +2500,6 @@
 	<string name="grouptr_incognito_name">\"%1$s\" olarak görünüyorsunuz</string>
 	<string name="grouptr_incognito_new_name">Yeni ad</string>
 	<string name="grouptr_sender_incognito_format">\"%1$s\" (gizli)</string>
-	<string name="grouptr_member_may_add">Üye ekleyebilir</string>
 	<string name="grouptr_member_invite_creator_only">Yalnızca grup sahibi üye ekleyebilir.</string>
 	<string name="tor_status_entry_relay">Kararsız</string>
 	<string name="channels_post_edit_failed">Gönderi düzenlenemedi</string>
@@ -3003,5 +2997,40 @@
 	<string name="voice_call_send_message_instead">Bunun yerine ileti gönder</string>
 	<string name="voice_call_reply_with_message">İletiyle yanıtla</string>
 	<string name="wallet_xmr_send_confirm_hint">Bu gönderim için cüzdan parolasını yazdınız. “Onayla ve gönder” tam olarak bu işlemi gönderir.</string>
-	<string name="grouptr_admins_explained">Üye ekleyebilen bir üye yöneticidir. Üye listesindeki her değişikliği yine sizin telefonunuz imzalar; bu yüzden bir yöneticinin eklediği kişi, telefonunuz çevrim içi olduğunda gruba katılır. Yalnızca siz üye çıkarabilir ve kaybolma süresini ayarlayabilirsiniz.</string>
+	<string name="text_editor_name_hint">Belge adı</string>
+	<string name="text_editor_body_hint">Yazmaya başlayın…</string>
+	<string name="vault_save_with_password">Parolayla kaydet</string>
+	<string name="bridges_title">Köprüler</string>
+	<string name="bridges_row_summary">Yardımcı hizmetler ve özel köprüler</string>
+	<string name="bridges_status_automatic">Otomatik</string>
+	<string name="bridges_status_with">Köprülü Tor</string>
+	<string name="bridges_status_without">Köprüsüz Tor</string>
+	<string name="bridges_helper_about">Snowflake gönüllüler tarafından işletilir, meek ise büyük bir bulut sağlayıcısı üzerinden geçer. Yardımcı hizmet yalnızca Tor\'a ulaşmak için kullanılır ve iletilerinizi görmez.</string>
+	<string name="bridges_save">Köprüleri kaydet</string>
+	<string name="updates_title">Güncellemeler</string>
+	<string name="updates_row_summary">Sürüm ve güncelleme denetimleri</string>
+	<string name="updates_available_row">Zerion %1$s kullanıma sunuldu. İndirme ayrıntıları için dokunun.</string>
+	<string name="updates_note">Doğrulanamayan güncelleme bilgileri yok sayılır. Bir mağazadan yapılan kurulumlar güncellemelerini o mağazadan alır.</string>
+	<string name="wallet_settings_fiat">İtibari para değerini göster</string>
+	<string name="wallet_fiat_off">İtibari para değeri kapalı. Fiyatları almak için ağ kullanılır. Cüzdan ayarlarından açın.</string>
+	<string name="voice_hold_slide_to_cancel">İptal etmek için kaydırın</string>
+	<string name="voice_hold_slide_up_to_lock">Kilitlemek için yukarı kaydırın</string>
+	<string name="voice_hold_keep_under_seconds">%1$d saniyenin altında tutun</string>
+	<string name="voice_record_start_description">Sesli ileti kaydetmeye başla</string>
+	<string name="grouptr_admin_rights_explained">Yönetici üye ekleyebilir, yönetici olmayan üyeleri çıkarabilir ve kaybolma süresini ayarlayabilir. Her değişikliği yine sizin telefonunuz imzalar; bu yüzden yöneticinin istediği şey, telefonunuz çevrim içi olduğunda yapılır. Yönetici atamayı veya kaldırmayı yalnızca siz yapabilirsiniz.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Bu gruptaki kaybolan iletiler: %1$s. Bunu yalnızca grup sahibi ve yöneticiler değiştirebilir.</string>
+	<string name="grouptr_member_is_admin">Yönetici</string>
+	<string name="grouptr_removed_banner_neutral">Bu gruptan çıkarıldınız. Artık buraya ileti gönderemezsiniz.</string>
+	<string name="grouptr_admin_tag_add_only">(yönetici, üye ekleyebilir)</string>
+	<string name="grouptr_admin_remove_note">Grup sahibinin telefonu çevrim içi olduğunda onu çıkarır.</string>
+	<string name="grouptr_admin_remove_requested">İstek gönderildi. Grup sahibinin telefonu çevrim içi olduğunda onu çıkarır.</string>
+	<string name="grouptr_admin_remove_pending">Çıkarma istendi, grup sahibinin telefonu bekleniyor</string>
+	<string name="grouptr_admin_timer_requested">İstek gönderildi. Kaybolma süresi, grup sahibinin telefonu çevrim içi olduğunda değişir.</string>
+	<string name="grouptr_admin_timer_pending">%1$s istendi, grup sahibinin telefonu bekleniyor</string>
+	<string name="grouptr_admin_request_owner_outdated">Yöneticilerin bunu yapabilmesi için grup sahibinin uygulamanın daha yeni bir sürümüne ihtiyacı var.</string>
+	<string name="grouptr_admin_request_expired">Grup sahibinin telefonu yanıt vermedi. Hâlâ gerekiyorsa yeniden isteyin.</string>
+	<string name="grouptr_admin_request_limit">Bir yöneticinin şimdilik gönderebileceği kadar istek gönderdiniz. Daha sonra yeniden deneyin.</string>
+	<string name="grouptr_admin_log_title">Yöneticilerin yaptığı değişiklikler</string>
+	<string name="grouptr_admin_log_removed">%1$s, %2$s adlı üyeyi çıkardı</string>
+	<string name="grouptr_admin_log_timer">%1$s, kaybolan iletileri %2$s olarak ayarladı</string>
 </resources>

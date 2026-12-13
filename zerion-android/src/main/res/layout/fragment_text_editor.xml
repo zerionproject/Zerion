@@ -59,7 +59,7 @@
 					android:layout_margin="12dp"
 					android:paddingStart="0dp"
 					android:paddingEnd="0dp"
-					android:hint="Document Name"
+					android:hint="@string/text_editor_name_hint"
 					app:errorEnabled="true"
 					app:errorAccessibilityLiveRegion="1">
 
@@ -166,7 +166,7 @@
 						android:background="@android:color/transparent"
 						android:textColor="@color/zerion_text_primary"
 						android:textColorHint="@color/zerion_hint"
-						android:hint="Start writing..."
+						android:hint="@string/text_editor_body_hint"
 						android:textSize="15sp"
 						android:lineSpacingMultiplier="1.4"
 						android:padding="12dp"

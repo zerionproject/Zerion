@@ -487,7 +487,6 @@
 	<string name="wallet_settings_rename">Berrizendatu diruzorroa</string>
 	<string name="wallet_settings_change_pw">Aldatu diruzorroaren pasahitza</string>
 	<string name="wallet_node_add">Gehitu zerbitzaria</string>
-	<string name="wallet_node_test">Probatu konexioa</string>
 	<string name="wallet_node_remove">Kendu</string>
 	<string name="wallet_node_options">Hautatutako zerbitzaria</string>
 	<string name="wallet_node_host">Ostalaria</string>
@@ -495,7 +494,6 @@
 	<string name="wallet_node_default">Lehenetsia</string>
 	<string name="wallet_node_reachable">Zerbitzaria eskuragarri</string>
 	<string name="wallet_node_unreachable">Zerbitzariak ez du erantzun</string>
-	<string name="wallet_node_testing">Tor bidez probatzen…</string>
 	<string name="wallet_node_invalid">Sartu ostalari bat eta ataka bat</string>
 	<string name="wallet_rename_title">Berrizendatu diruzorroa</string>
 	<string name="wallet_rename_hint">Diruzorroaren izen berria</string>
@@ -1250,7 +1248,6 @@
 	<string name="grouptr_attach_unknown_type">Fitxategi mota ez da onartzen.</string>
 	<string name="grouptr_video">Bideoa</string>
 	<string name="grouptr_image">Irudia</string>
-	<string name="grouptr_removed_banner">%1$s erabiltzaileak talde honetatik kendu zaitu. Jada ezin duzu hemen mezurik bidali.</string>
 	<string name="grouptr_create_nickname_hint">Zure izena talde honetan (aukerakoa)</string>
 	<string name="grouptr_join_nickname_prompt">Aukeratu talde honetan erabiltzeko izen bat. Utzi hutsik zure profileko izena erabiltzeko.</string>
 	<string name="grouptr_join_nickname_hint">Zure izena talde honetan</string>
@@ -2178,7 +2175,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Lokala</string>
 	<string name="wallet_node_mode_plaintext">Zifratu gabea</string>
-	<string name="wallet_node_pin">Finkatu ziurtagiria</string>
 	<string name="wallet_pin_not_tls">Zerbitzari honek ez du TLS erabiltzen, beraz ez dago finkatzeko ziurtagiririk.</string>
 	<string name="wallet_pin_read_failed">Ezin izan da zerbitzariaren ziurtagiria irakurri Tor bidez.</string>
 	<string name="wallet_pin_confirm_title">Berretsi ziurtagiria</string>
@@ -2263,7 +2259,6 @@
 		<item quantity="other">%d kide ez dira zure kontaktuak. Mezuak taldearen jabearen telefonoaren bidez iristen zaizkie, 3.0.19 edo berriagoa erabiltzen badute. Sakatu xehetasunetarako.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Taldeko mezuak zuzenean bidaiatzen dute elkarren kontaktu diren kideen artean. Kide hauek ez dira zure kontaktuak; beraz, taldearen jabearen telefonoak zure mezuak haiei helarazten dizkie, eta haienak zuri, 3.0.19 edo berriagoa erabiltzen badute:\n\n%1$s\n\nMezuak jabearen telefonoak helarazi ondoren iristen dira. Mezu oso handiek zuzenean soilik bidaiatzen dute. Gehitu kontaktu gisa bide zuzena izateko.</string>
-	<string name="grouptr_ttl_set_by_creator">Desagertzen diren mezuak talde honetan: %1$s. Taldearen jabeak soilik alda dezake hau.</string>
 	<string name="grouptr_sender_alias_format">%1$s («%2$s» izenarekin idazten)</string>
 	<string name="grouptr_sender_unverified_format">«%1$s» (ezagutzen ez duzun izena)</string>
 	<string name="grouptr_member_out_of_reach">ez da zure kontaktua, ez ditu zure mezuak jasotzen</string>
@@ -2483,7 +2478,6 @@
 	<string name="grouptr_incognito_name">«%1$s» gisa agertzen zara</string>
 	<string name="grouptr_incognito_new_name">Izen berria</string>
 	<string name="grouptr_sender_incognito_format">«%1$s» (ezezagun)</string>
-	<string name="grouptr_member_may_add">Kideak gehi ditzake</string>
 	<string name="grouptr_member_invite_creator_only">Taldearen jabeak bakarrik gehi ditzake kideak.</string>
 	<string name="tor_status_entry_relay">Ezegonkorra</string>
 	<string name="channels_post_edit_failed">Ezin izan da argitalpena editatu</string>
@@ -2982,5 +2976,40 @@
 	<string name="voice_call_send_message_instead">Bidali mezu bat horren ordez</string>
 	<string name="voice_call_reply_with_message">Erantzun mezu batekin</string>
 	<string name="wallet_xmr_send_confirm_hint">Diruzorroaren pasahitza idatzi duzu bidalketa honetarako. Berretsi sakatuta, transakzio zehatz hau bidaliko da.</string>
-	<string name="grouptr_admins_explained">Kideak gehi ditzakeen kidea administratzailea da. Zure telefonoak sinatzen du oraindik kide-zerrendaren aldaketa oro; beraz, administratzaile batek gehitutako pertsona zure telefonoa konektatuta dagoenean sartuko da. Zuk bakarrik ken ditzakezu kideak eta ezar dezakezu tenporizadorea.</string>
+	<string name="text_editor_name_hint">Dokumentuaren izena</string>
+	<string name="text_editor_body_hint">Hasi idazten…</string>
+	<string name="vault_save_with_password">Gorde pasahitzarekin</string>
+	<string name="bridges_title">Zubiak</string>
+	<string name="bridges_row_summary">Laguntza-zerbitzuak eta zubi pertsonalizatuak</string>
+	<string name="bridges_status_automatic">Automatikoa</string>
+	<string name="bridges_status_with">Tor zubiekin</string>
+	<string name="bridges_status_without">Tor zubirik gabe</string>
+	<string name="bridges_helper_about">Snowflake boluntarioek kudeatzen dute, eta meek hodeiko hornitzaile handi baten bidez doa. Laguntzailea Tor-era iristeko bakarrik erabiltzen da, eta ez ditu zure mezuak ikusten.</string>
+	<string name="bridges_save">Gorde zubiak</string>
+	<string name="updates_title">Eguneratzeak</string>
+	<string name="updates_row_summary">Bertsioa eta eguneratzeen egiaztapena</string>
+	<string name="updates_available_row">Zerion %1$s eskuragarri dago. Sakatu deskargaren xehetasunak ikusteko.</string>
+	<string name="updates_note">Egiaztatu ezin den eguneratze-informazioari ez ikusi egiten zaio. Denda batetik instalatutakoek denda horretatik jasotzen dituzte eguneratzeak.</string>
+	<string name="wallet_settings_fiat">Erakutsi fiat balioa</string>
+	<string name="wallet_fiat_off">Fiat balioa desaktibatuta dago. Prezioak eskuratzeko sarea erabiltzen da. Aktibatu diruzorroaren ezarpenetan.</string>
+	<string name="voice_hold_slide_to_cancel">Irristatu bertan behera uzteko</string>
+	<string name="voice_hold_slide_up_to_lock">Irristatu gora blokeatzeko</string>
+	<string name="voice_hold_keep_under_seconds">Ez gainditu %1$d segundo</string>
+	<string name="voice_record_start_description">Hasi ahots-mezua grabatzen</string>
+	<string name="grouptr_admin_rights_explained">Administratzaile batek kideak gehi ditzake, administratzaile ez diren kideak ken ditzake eta tenporizadorea ezar dezake. Zure telefonoak sinatzen du oraindik aldaketa bakoitza; beraz, administratzaile batek eskatzen duena zure telefonoa konektatzen denean gertatzen da. Zuk bakarrik izenda edo ken ditzakezu administratzaileak.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Desagertzen diren mezuak talde honetan: %1$s. Taldearen jabeak eta administratzaileek bakarrik alda dezakete hau.</string>
+	<string name="grouptr_member_is_admin">Administratzailea</string>
+	<string name="grouptr_removed_banner_neutral">Talde honetatik kendu zaituzte. Jada ezin duzu hemen mezurik bidali.</string>
+	<string name="grouptr_admin_tag_add_only">(administratzailea, kideak gehi ditzake)</string>
+	<string name="grouptr_admin_remove_note">Taldearen jabearen telefonoak kenduko du kidea, konektatzen denean.</string>
+	<string name="grouptr_admin_remove_requested">Eskaera bidali da. Taldearen jabearen telefonoak kenduko du kidea, konektatzen denean.</string>
+	<string name="grouptr_admin_remove_pending">Kentzea eskatuta, taldearen jabearen telefonoaren zain</string>
+	<string name="grouptr_admin_timer_requested">Eskaera bidali da. Tenporizadorea taldearen jabearen telefonoa konektatzen denean aldatuko da.</string>
+	<string name="grouptr_admin_timer_pending">%1$s eskatuta, taldearen jabearen telefonoaren zain</string>
+	<string name="grouptr_admin_request_owner_outdated">Taldearen jabeak aplikazioaren bertsio berriago bat behar du administratzaileek hau egin ahal izateko.</string>
+	<string name="grouptr_admin_request_expired">Taldearen jabearen telefonoak ez du erantzun. Eskatu berriro, oraindik beharrezkoa bada.</string>
+	<string name="grouptr_admin_request_limit">Oraingoz, administratzaile batek bidal ditzakeen eskaera guztiak bidali dituzu. Saiatu berriro geroago.</string>
+	<string name="grouptr_admin_log_title">Administratzaileek egindako aldaketak</string>
+	<string name="grouptr_admin_log_removed">%1$s administratzaileak %2$s kidea kendu du</string>
+	<string name="grouptr_admin_log_timer">%1$s administratzaileak desagertzen diren mezuak ezarri ditu: %2$s</string>
 </resources>

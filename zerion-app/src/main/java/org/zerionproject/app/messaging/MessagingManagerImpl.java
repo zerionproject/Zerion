@@ -1114,7 +1114,8 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 		if (messageType
 				== MessageTypes.GROUPTR_MEMBER_INVITE_ACCEPT_INCOGNITO
 				|| messageType == MessageTypes.GROUP_KEY_BINDING
-				|| messageType == MessageTypes.GROUP_KEY_PROBE) {
+				|| messageType == MessageTypes.GROUP_KEY_PROBE
+				|| messageType == MessageTypes.GROUP_ADMIN_REQUEST) {
 			return true;
 		}
 		return messageType >= MessageTypes.GROUP_PERMISSIONS

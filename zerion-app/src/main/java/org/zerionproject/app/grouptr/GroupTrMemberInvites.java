@@ -1,5 +1,7 @@
 package org.zerionproject.app.grouptr;
 
+import org.zerionproject.app.api.grouptr.AdminRequestAvailability;
+import org.zerionproject.app.api.grouptr.GroupTrAdminAction;
 import org.zerionproject.app.api.grouptr.GroupTrAuthException;
 import org.zerionproject.app.api.grouptr.GroupTrIncognitoNames;
 import org.zerionproject.app.api.grouptr.GroupTrMember;
@@ -41,17 +43,23 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 
 import javax.annotation.Nullable;
 import javax.annotation.concurrent.ThreadSafe;
 
+import static org.zerionproject.app.api.grouptr.GroupTrPermissions.GRANT_ADMIN;
 import static org.zerionproject.app.api.grouptr.GroupTrPermissions.GRANT_MAY_ADD_MEMBERS;
+import static org.zerionproject.app.api.grouptr.GroupTrPermissions.GRANT_MAY_REMOVE_MEMBERS;
+import static org.zerionproject.app.api.grouptr.GroupTrPermissions.GRANT_MAY_SET_TIMER;
 import static org.zerionproject.app.api.grouptr.GroupTrPermissions.MEMBERS_MAY_INVITE;
 import static org.zerionproject.app.grouptr.GroupTrConstants.MAX_GROUP_MEMBERS;
 import static org.zerionproject.app.grouptr.GroupTrConstants.SETTINGS_NS_PREFIX;
+import static org.zerionproject.app.grouptr.GroupTrConstants.S_SETTINGS_TIMESTAMP;
 import static org.zerionproject.app.grouptr.GroupTrManagerImpl.INVITE_ANSWER_GRACE_MS;
 import static org.zerionproject.app.grouptr.GroupTrManagerImpl.INVITE_OFFER_FUTURE_SKEW_MS;
 import static org.zerionproject.app.grouptr.GroupTrManagerImpl.INVITE_OFFER_MAX_AGE_MS;
@@ -136,6 +144,11 @@ class GroupTrMemberInvites {
 		void sendMemberListSnapshot(byte[] groupId) throws DbException;
 
 		void setIncognitoName(byte[] groupId, String name) throws DbException;
+
+		void removeMemberOnRequest(byte[] groupId, byte[] pubKey)
+				throws DbException;
+
+		void setTimerOnRequest(byte[] groupId, long ms) throws DbException;
 	}
 
 	static final String LABEL_PERMISSIONS =
@@ -154,6 +167,12 @@ class GroupTrMemberInvites {
 			"org.zerionproject/GROUPTR_JOIN_REQUEST";
 	private static final String LABEL_SNAPSHOT =
 			"org.zerionproject/GROUP_MEMBER_LIST_SNAPSHOT";
+	static final String LABEL_ADMIN_REQUEST =
+			"org.zerionproject/GROUP_ADMIN_REQUEST";
+
+	static final long ADMIN_ACTION_REMOVE = 1L;
+	static final long ADMIN_ACTION_TIMER = 2L;
+	static final byte ADMIN_REQUEST_DOMAIN = (byte) 0x0F;
 
 	static final String SETTINGS_NS_MEMBER_INVITES_PREFIX = "grouptr.mi.";
 	static final String SETTINGS_NS_MEMBER_OFFERS_PENDING =
@@ -176,6 +195,14 @@ class GroupTrMemberInvites {
 	static final String K_MEMBER_TAG_PREFIX = "memberTag.";
 	static final String K_INVITER_PREFIX = "inviter.";
 	static final String K_GRANT_PREFIX = "grant.";
+	static final String K_ADMIN_RATE = "adminRate";
+	static final String K_REQ_REMOVE_PREFIX = "reqRemove.";
+	static final String K_REQ_TIMER = "reqTimer";
+	static final String K_REQ_SENT_PREFIX = "reqSent.";
+	static final String K_REQ_LAPSED = "reqLapsed";
+	static final String K_GRANT_SINCE_PREFIX = "grantSince.";
+	static final String SETTINGS_NS_ADMIN_LOG_PREFIX = "grouptr.adminlog.";
+	static final String K_ADMIN_LOG = "log";
 
 	static final int MAX_PENDING_OFFERS = 64;
 	static final int MAX_OPEN_INVITES_PER_GROUP = 64;
@@ -188,6 +215,14 @@ class GroupTrMemberInvites {
 			INVITE_OFFER_MAX_AGE_MS + INVITE_ANSWER_GRACE_MS;
 	static final long PERMISSIONS_MAX_AGE_MS = JOIN_WINDOW_MS;
 	static final long PERMISSIONS_REFRESH_MS = INVITE_OFFER_MAX_AGE_MS;
+	static final int MAX_REMOVALS_PER_ADMIN_PER_DAY = 10;
+	static final int MAX_TIMER_CHANGES_PER_ADMIN_PER_DAY = 6;
+	static final int MAX_OPEN_REMOVAL_REQUESTS = 64;
+	static final long ADMIN_REQUEST_WINDOW_MS = INVITE_OFFER_MAX_AGE_MS;
+	static final long ADMIN_REQUEST_ACCEPT_MS = 6L * 24L * 60L * 60L * 1000L;
+	static final int MAX_ADMIN_LOG_ENTRIES = 50;
+	private static final long ADMIN_LOG_REMOVED = 1L;
+	private static final long ADMIN_LOG_TIMER = 2L;
 	private static final byte[] NO_INVITEE = new byte[32];
 	private static final byte[] NO_KEY = new byte[0];
 
@@ -241,6 +276,14 @@ class GroupTrMemberInvites {
 
 		private boolean mayAddMembers() {
 			return (flags & GRANT_MAY_ADD_MEMBERS) != 0L;
+		}
+
+		private boolean mayRemoveMembers() {
+			return (flags & GRANT_MAY_REMOVE_MEMBERS) != 0L;
+		}
+
+		private boolean maySetTimer() {
+			return (flags & GRANT_MAY_SET_TIMER) != 0L;
 		}
 	}
 
@@ -417,6 +460,43 @@ class GroupTrMemberInvites {
 		return timestamp >= now - PERMISSIONS_MAX_AGE_MS;
 	}
 
+	static byte[] removalRequestSignedInput(byte[] groupId,
+			byte[] adminPubKey, byte[] targetPubKey, long epoch,
+			long timestamp) {
+		ByteBuffer b = ByteBuffer.allocate(32 + 32 + 1 + 32 + 4 + 8 + 1);
+		b.put(groupId);
+		b.put(adminPubKey);
+		b.put((byte) ADMIN_ACTION_REMOVE);
+		b.put(targetPubKey);
+		b.putInt((int) epoch);
+		b.putLong(timestamp);
+		b.put(ADMIN_REQUEST_DOMAIN);
+		return b.array();
+	}
+
+	static byte[] timerRequestSignedInput(byte[] groupId, byte[] adminPubKey,
+			long timerMs, long baseSettingsTimestamp, long timestamp) {
+		ByteBuffer b = ByteBuffer.allocate(32 + 32 + 1 + 8 + 8 + 8 + 1);
+		b.put(groupId);
+		b.put(adminPubKey);
+		b.put((byte) ADMIN_ACTION_TIMER);
+		b.putLong(timerMs);
+		b.putLong(baseSettingsTimestamp);
+		b.putLong(timestamp);
+		b.put(ADMIN_REQUEST_DOMAIN);
+		return b.array();
+	}
+
+	static boolean adminRequestTimely(long now, long timestamp) {
+		if (timestamp < 0) return false;
+		if (timestamp > now + INVITE_OFFER_FUTURE_SKEW_MS) return false;
+		return timestamp >= now - ADMIN_REQUEST_ACCEPT_MS;
+	}
+
+	static boolean adminRequestOpen(long now, long requested) {
+		return Math.abs(now - requested) <= ADMIN_REQUEST_WINDOW_MS;
+	}
+
 	void onRecord(GroupTrMemberInviteRecordEvent e) {
 		try {
 			switch (e.getMessageType()) {
@@ -437,6 +517,9 @@ class GroupTrMemberInvites {
 					break;
 				case MessageTypes.GROUPTR_JOIN_REQUEST:
 					handleJoinRequest(e);
+					break;
+				case MessageTypes.GROUP_ADMIN_REQUEST:
+					handleAdminRequest(e);
 					break;
 				default:
 					break;
@@ -498,6 +581,11 @@ class GroupTrMemberInvites {
 		return g != null && g.mayAddMembers();
 	}
 
+	long grantFlags(byte[] groupId, byte[] memberPubKey) throws DbException {
+		Permissions g = loadGrant(groupId, memberPubKey);
+		return g == null ? 0L : g.flags;
+	}
+
 	boolean canReceiveGrant(byte[] groupId, byte[] memberPubKey)
 			throws DbException {
 		GroupTrState s = host.getGroup(groupId);
@@ -530,7 +618,7 @@ class GroupTrMemberInvites {
 				return 0;
 			}
 			return publishGrant(s, memberPubKey,
-					granted ? GRANT_MAY_ADD_MEMBERS : 0L, true);
+					granted ? GRANT_ADMIN : 0L, true);
 		} finally {
 			lock.unlock();
 		}
@@ -546,8 +634,28 @@ class GroupTrMemberInvites {
 		byte[] sig = host.sign(s, LABEL_INVITER_GRANT,
 				grantSignedInput(groupId, memberPubKey, flags, ts));
 		Permissions next = new Permissions(flags, ts, sig);
+		long previous = current == null ? 0L : current.flags;
+		long[] since = loadGrantSince(groupId, memberPubKey);
+		boolean given = false;
+		if ((flags & GRANT_MAY_REMOVE_MEMBERS) != 0L
+				&& (previous & GRANT_MAY_REMOVE_MEMBERS) == 0L) {
+			since[0] = ts;
+			given = true;
+		}
+		if ((flags & GRANT_MAY_SET_TIMER) != 0L
+				&& (previous & GRANT_MAY_SET_TIMER) == 0L) {
+			since[1] = ts;
+			given = true;
+		}
+		boolean storeSince = given;
 		int skipped = db.transactionWithResult(false, txn -> {
 			storeGrant(txn, groupId, memberPubKey, next);
+			if (storeSince) {
+				Settings out = new Settings();
+				out.put(K_GRANT_SINCE_PREFIX + toHexString(memberPubKey),
+						since[0] + ":" + since[1]);
+				settingsManager.mergeSettings(txn, out, nsOf(groupId));
+			}
 			return sendGrant(txn, s, memberPubKey, next, now, userAction)
 					? 0 : 1;
 		});
@@ -588,8 +696,63 @@ class GroupTrMemberInvites {
 	}
 
 	void forgetGrant(byte[] groupId, byte[] memberPubKey) throws DbException {
-		settingsManager.deleteSettings(nsOf(groupId), Collections
-				.singletonList(K_GRANT_PREFIX + toHexString(memberPubKey)));
+		settingsManager.deleteSettings(nsOf(groupId), Arrays.asList(
+				K_GRANT_PREFIX + toHexString(memberPubKey),
+				K_GRANT_SINCE_PREFIX + toHexString(memberPubKey)));
+		dropAdminRate(groupId, memberPubKey);
+	}
+
+	private void dropAdminRate(byte[] groupId, byte[] memberPubKey)
+			throws DbException {
+		String held = settingsManager.getSettings(nsOf(groupId))
+				.get(K_ADMIN_RATE);
+		if (held == null || held.isEmpty()) return;
+		BdfList kept = new BdfList();
+		boolean dropped = false;
+		for (BdfList entry : entries(held)) {
+			try {
+				if (Arrays.equals(entry.getRaw(0), memberPubKey)) {
+					dropped = true;
+					continue;
+				}
+			} catch (FormatException ex) {
+				dropped = true;
+				continue;
+			}
+			kept.add(entry);
+		}
+		if (!dropped) return;
+		if (kept.isEmpty()) {
+			settingsManager.deleteSettings(nsOf(groupId),
+					Collections.singletonList(K_ADMIN_RATE));
+			return;
+		}
+		try {
+			Settings out = new Settings();
+			out.put(K_ADMIN_RATE,
+					toHexString(clientHelper.toByteArray(kept)));
+			settingsManager.mergeSettings(out, nsOf(groupId));
+		} catch (FormatException ex) {
+			throw new DbException(ex);
+		}
+	}
+
+	private long[] loadGrantSince(byte[] groupId, byte[] memberPubKey)
+			throws DbException {
+		long[] since = new long[] {0L, 0L};
+		String value = settingsManager.getSettings(nsOf(groupId))
+				.get(K_GRANT_SINCE_PREFIX + toHexString(memberPubKey));
+		if (value == null || value.isEmpty()) return since;
+		String[] parts = value.split(":");
+		if (parts.length != 2) return since;
+		try {
+			since[0] = Long.parseLong(parts[0]);
+			since[1] = Long.parseLong(parts[1]);
+		} catch (NumberFormatException ex) {
+			since[0] = 0L;
+			since[1] = 0L;
+		}
+		return since;
 	}
 
 	private void handleGrant(GroupTrMemberInviteRecordEvent e)
@@ -625,6 +788,7 @@ class GroupTrMemberInvites {
 			Permissions next = new Permissions(flags, ts, sig);
 			db.transaction(false, txn ->
 					storeGrant(txn, groupId, memberPub, next));
+			dropRequestsNotCovered(groupId, next);
 			announceUpdated(groupId);
 		} finally {
 			lock.unlock();
@@ -646,6 +810,9 @@ class GroupTrMemberInvites {
 			refreshPermissionsIfDue(s);
 			if (Arrays.equals(host.localKey(s), s.getCreatorPubKey())) {
 				refreshGrantsIfDue(s);
+				sweepAdminRate(s.getGroupId());
+			} else {
+				sweepOwnRequests(s.getGroupId());
 			}
 		} finally {
 			lock.unlock();
@@ -721,8 +888,8 @@ class GroupTrMemberInvites {
 
 	void onGroupRemoved(byte[] groupId) {
 		try {
-			settingsManager.deleteNamespaces(
-					Collections.singletonList(nsOf(groupId)));
+			settingsManager.deleteNamespaces(Arrays.asList(nsOf(groupId),
+					adminLogNs(groupId)));
 		} catch (DbException ex) {
 		}
 	}
@@ -1459,6 +1626,631 @@ class GroupTrMemberInvites {
 		} finally {
 			lock.unlock();
 		}
+	}
+
+	AdminRequestAvailability removalAvailability(byte[] groupId)
+			throws DbException {
+		return adminAvailability(groupId, GRANT_MAY_REMOVE_MEMBERS);
+	}
+
+	AdminRequestAvailability timerAvailability(byte[] groupId)
+			throws DbException {
+		return adminAvailability(groupId, GRANT_MAY_SET_TIMER);
+	}
+
+	private AdminRequestAvailability adminAvailability(byte[] groupId,
+			long right) throws DbException {
+		GroupTrState s = host.getGroup(groupId);
+		if (s == null) return AdminRequestAvailability.UNAVAILABLE;
+		return adminAvailability(s, host.localKey(s), right);
+	}
+
+	private AdminRequestAvailability adminAvailability(GroupTrState s,
+			byte[] localPub, long right) throws DbException {
+		if (s.isDissolved()) return AdminRequestAvailability.UNAVAILABLE;
+		if (Arrays.equals(localPub, s.getCreatorPubKey())) {
+			return AdminRequestAvailability.UNAVAILABLE;
+		}
+		if (!listed(s, localPub) || isWaiting(s, localPub)) {
+			return AdminRequestAvailability.UNAVAILABLE;
+		}
+		Permissions g = loadGrant(s.getGroupId(), localPub);
+		if (g == null || (g.flags & right) == 0L
+				|| !permissionsTimely(clock.currentTimeMillis(), g.timestamp)) {
+			return AdminRequestAvailability.NOT_GRANTED;
+		}
+		return db.transactionWithResult(true, txn -> {
+			Contact creator = host.findContact(txn, s, s.getCreatorPubKey());
+			if (creator == null) {
+				return AdminRequestAvailability.OWNER_NOT_A_CONTACT;
+			}
+			if (messagingManager.getContactClientMinorVersion(txn,
+					creator.getId())
+					< MessagingManager.GROUP_ADMIN_REQUESTS_MIN_VERSION) {
+				return AdminRequestAvailability.OWNER_ON_OLDER_VERSION;
+			}
+			return AdminRequestAvailability.ALLOWED;
+		});
+	}
+
+	void requestRemoval(byte[] groupId, byte[] targetPubKey)
+			throws DbException {
+		ReentrantLock lock = host.lockFor(groupId);
+		lock.lock();
+		try {
+			GroupTrState s = requireLive(groupId);
+			byte[] localPub = host.localKey(s);
+			if (adminAvailability(s, localPub, GRANT_MAY_REMOVE_MEMBERS)
+					!= AdminRequestAvailability.ALLOWED) {
+				throw adminRequestUnavailable();
+			}
+			if (Arrays.equals(targetPubKey, s.getCreatorPubKey())) {
+				throw new GroupTrAuthException(
+						GroupTrAuthException.Reason.CANNOT_REMOVE_CREATOR);
+			}
+			if (Arrays.equals(targetPubKey, localPub)
+					|| !listed(s, targetPubKey)) {
+				throw new GroupTrAuthException(
+						GroupTrAuthException.Reason.CONTACT_NOT_FOUND);
+			}
+			long now = clock.currentTimeMillis();
+			String targetHex = toHexString(targetPubKey);
+			sweepLapsedNotes(groupId, now);
+			int open = 0;
+			boolean asked = false;
+			for (String hex : loadRemovalRequests(groupId).keySet()) {
+				if (hex.equals(targetHex)) asked = true;
+				else open++;
+			}
+			if (asked) return;
+			if (open >= MAX_OPEN_REMOVAL_REQUESTS) {
+				throw new GroupTrAuthException(
+						GroupTrAuthException.Reason.ADMIN_REQUEST_LIMIT);
+			}
+			List<Long> sent = loadSent(groupId, ADMIN_ACTION_REMOVE, now);
+			if (sent.size() >= MAX_REMOVALS_PER_ADMIN_PER_DAY) {
+				throw new GroupTrAuthException(
+						GroupTrAuthException.Reason.ADMIN_REQUEST_LIMIT);
+			}
+			long stamp = requestStamp(groupId, localPub, now);
+			long epoch = s.getEpoch();
+			byte[] sig = host.sign(s, LABEL_ADMIN_REQUEST,
+					removalRequestSignedInput(groupId, localPub, targetPubKey,
+							epoch, stamp));
+			BdfList body = BdfList.of(
+					(long) MessageTypes.GROUP_ADMIN_REQUEST, groupId,
+					ADMIN_ACTION_REMOVE, targetPubKey, epoch, stamp, sig);
+			sent.add(now);
+			db.transaction(false, txn -> {
+				Contact creator = host.findContact(txn, s,
+						s.getCreatorPubKey());
+				if (creator == null) return;
+				host.dispatch(txn, creator, now, body, true);
+				Settings out = new Settings();
+				out.putLong(K_REQ_REMOVE_PREFIX + targetHex, now);
+				out.put(K_REQ_SENT_PREFIX + ADMIN_ACTION_REMOVE,
+						joinTimes(sent));
+				settingsManager.mergeSettings(txn, out, nsOf(groupId));
+			});
+			announceUpdated(groupId);
+		} finally {
+			lock.unlock();
+		}
+	}
+
+	void requestTimer(byte[] groupId, long ms) throws DbException {
+		ReentrantLock lock = host.lockFor(groupId);
+		lock.lock();
+		try {
+			GroupTrState s = requireLive(groupId);
+			byte[] localPub = host.localKey(s);
+			if (adminAvailability(s, localPub, GRANT_MAY_SET_TIMER)
+					!= AdminRequestAvailability.ALLOWED) {
+				throw adminRequestUnavailable();
+			}
+			if (!GroupTrManagerImpl.timerAllowed(ms)) {
+				throw new GroupTrAuthException(
+						GroupTrAuthException.Reason.INVALID_TIMER);
+			}
+			long now = clock.currentTimeMillis();
+			long[] held = loadTimerRequest(groupId);
+			if (held != null && adminRequestOpen(now, held[2])) {
+				throw new GroupTrAuthException(
+						GroupTrAuthException.Reason.ADMIN_REQUEST_PENDING);
+			}
+			if (ms == Math.max(0L, s.getDefaultAutoDeleteTimerMs())) return;
+			List<Long> sent = loadSent(groupId, ADMIN_ACTION_TIMER, now);
+			if (sent.size() >= MAX_TIMER_CHANGES_PER_ADMIN_PER_DAY) {
+				throw new GroupTrAuthException(
+						GroupTrAuthException.Reason.ADMIN_REQUEST_LIMIT);
+			}
+			long stamp = requestStamp(groupId, localPub, now);
+			long base = heldSettingsTimestamp(groupId);
+			byte[] sig = host.sign(s, LABEL_ADMIN_REQUEST,
+					timerRequestSignedInput(groupId, localPub, ms, base,
+							stamp));
+			BdfList body = BdfList.of(
+					(long) MessageTypes.GROUP_ADMIN_REQUEST, groupId,
+					ADMIN_ACTION_TIMER, ms, base, stamp, sig);
+			sent.add(now);
+			db.transaction(false, txn -> {
+				Contact creator = host.findContact(txn, s,
+						s.getCreatorPubKey());
+				if (creator == null) return;
+				host.dispatch(txn, creator, now, body, true);
+				Settings out = new Settings();
+				out.put(K_REQ_TIMER, ms + ":" + base + ":" + now);
+				out.put(K_REQ_SENT_PREFIX + ADMIN_ACTION_TIMER,
+						joinTimes(sent));
+				settingsManager.mergeSettings(txn, out, nsOf(groupId));
+			});
+			announceUpdated(groupId);
+		} finally {
+			lock.unlock();
+		}
+	}
+
+	Set<String> pendingRemovals(byte[] groupId) throws DbException {
+		long now = clock.currentTimeMillis();
+		Set<String> out = new LinkedHashSet<>();
+		for (Map.Entry<String, Long> e
+				: loadRemovalRequests(groupId).entrySet()) {
+			if (adminRequestOpen(now, e.getValue())) out.add(e.getKey());
+		}
+		return out;
+	}
+
+	@Nullable
+	Long pendingTimer(byte[] groupId) throws DbException {
+		long[] held = loadTimerRequest(groupId);
+		if (held == null) return null;
+		if (!adminRequestOpen(clock.currentTimeMillis(), held[2])) return null;
+		return held[0];
+	}
+
+	int clearExpiredRequests(byte[] groupId) throws DbException {
+		ReentrantLock lock = host.lockFor(groupId);
+		lock.lock();
+		try {
+			sweepLapsedNotes(groupId, clock.currentTimeMillis());
+			long lapsed = settingsManager.getSettings(nsOf(groupId))
+					.getLong(K_REQ_LAPSED, 0L);
+			if (lapsed <= 0L) return 0;
+			settingsManager.deleteSettings(nsOf(groupId),
+					Collections.singletonList(K_REQ_LAPSED));
+			return (int) Math.min(lapsed, Integer.MAX_VALUE);
+		} finally {
+			lock.unlock();
+		}
+	}
+
+	private void sweepLapsedNotes(byte[] groupId, long now)
+			throws DbException {
+		List<String> expired = new ArrayList<>();
+		for (Map.Entry<String, Long> e
+				: loadRemovalRequests(groupId).entrySet()) {
+			if (!adminRequestOpen(now, e.getValue())) {
+				expired.add(K_REQ_REMOVE_PREFIX + e.getKey());
+			}
+		}
+		long[] held = loadTimerRequest(groupId);
+		if (held != null && !adminRequestOpen(now, held[2])) {
+			expired.add(K_REQ_TIMER);
+		}
+		if (expired.isEmpty()) return;
+		long lapsed = Math.max(0L, settingsManager.getSettings(
+				nsOf(groupId)).getLong(K_REQ_LAPSED, 0L));
+		Settings out = new Settings();
+		out.putLong(K_REQ_LAPSED, lapsed + expired.size());
+		db.transaction(false, txn -> {
+			settingsManager.deleteSettings(txn, nsOf(groupId), expired);
+			settingsManager.mergeSettings(txn, out, nsOf(groupId));
+		});
+	}
+
+	private void sweepOwnRequests(byte[] groupId) throws DbException {
+		long now = clock.currentTimeMillis();
+		sweepLapsedNotes(groupId, now);
+		Settings stored = settingsManager.getSettings(nsOf(groupId));
+		Settings out = new Settings();
+		for (long action : new long[] {ADMIN_ACTION_REMOVE,
+				ADMIN_ACTION_TIMER}) {
+			String held = stored.get(K_REQ_SENT_PREFIX + action);
+			if (held == null || held.isEmpty()) continue;
+			String kept = joinTimes(loadSent(groupId, action, now));
+			if (!kept.equals(held)) out.put(K_REQ_SENT_PREFIX + action, kept);
+		}
+		if (!out.isEmpty()) settingsManager.mergeSettings(out, nsOf(groupId));
+	}
+
+	private List<Long> loadSent(byte[] groupId, long action, long now)
+			throws DbException {
+		List<Long> out = new ArrayList<>();
+		String value = settingsManager.getSettings(nsOf(groupId))
+				.get(K_REQ_SENT_PREFIX + action);
+		if (value == null || value.isEmpty()) return out;
+		for (String part : value.split(",")) {
+			try {
+				long t = Math.min(Long.parseLong(part), now);
+				if (now - t < DAY_MS) out.add(t);
+			} catch (NumberFormatException ex) {
+				continue;
+			}
+		}
+		return out;
+	}
+
+	private static String joinTimes(List<Long> times) {
+		StringBuilder sb = new StringBuilder();
+		for (Long t : times) {
+			if (sb.length() > 0) sb.append(',');
+			sb.append(t);
+		}
+		return sb.toString();
+	}
+
+	private long requestStamp(byte[] groupId, byte[] localPub, long now)
+			throws DbException {
+		Permissions g = loadGrant(groupId, localPub);
+		return g == null ? now : Math.max(now, g.timestamp);
+	}
+
+	void onMembersChanged(byte[] groupId) {
+		try {
+			if (loadRemovalRequests(groupId).isEmpty()) return;
+			ReentrantLock lock = host.lockFor(groupId);
+			lock.lock();
+			try {
+				GroupTrState s = host.getGroup(groupId);
+				if (s == null) return;
+				List<String> gone = new ArrayList<>();
+				for (String hex : loadRemovalRequests(groupId).keySet()) {
+					boolean stillListed = false;
+					for (GroupTrMember m : s.getMembers()) {
+						if (toHexString(m.getPubKey()).equals(hex)) {
+							stillListed = true;
+						}
+					}
+					if (!stillListed) gone.add(K_REQ_REMOVE_PREFIX + hex);
+				}
+				if (gone.isEmpty()) return;
+				settingsManager.deleteSettings(nsOf(groupId), gone);
+				announceUpdated(groupId);
+			} finally {
+				lock.unlock();
+			}
+		} catch (DbException ex) {
+		}
+	}
+
+	void onSettingsChanged(byte[] groupId) {
+		try {
+			if (loadTimerRequest(groupId) == null) return;
+			ReentrantLock lock = host.lockFor(groupId);
+			lock.lock();
+			try {
+				long[] held = loadTimerRequest(groupId);
+				if (held == null) return;
+				if (heldSettingsTimestamp(groupId) <= held[1]) return;
+				settingsManager.deleteSettings(nsOf(groupId),
+						Collections.singletonList(K_REQ_TIMER));
+				announceUpdated(groupId);
+			} finally {
+				lock.unlock();
+			}
+		} catch (DbException ex) {
+		}
+	}
+
+	private void dropRequestsNotCovered(byte[] groupId, Permissions g)
+			throws DbException {
+		List<String> drop = new ArrayList<>();
+		if (!g.mayRemoveMembers()) {
+			for (String hex : loadRemovalRequests(groupId).keySet()) {
+				drop.add(K_REQ_REMOVE_PREFIX + hex);
+			}
+		}
+		if (!g.maySetTimer() && loadTimerRequest(groupId) != null) {
+			drop.add(K_REQ_TIMER);
+		}
+		if (drop.isEmpty()) return;
+		settingsManager.deleteSettings(nsOf(groupId), drop);
+	}
+
+	private Map<String, Long> loadRemovalRequests(byte[] groupId)
+			throws DbException {
+		Map<String, Long> out = new LinkedHashMap<>();
+		Settings s = settingsManager.getSettings(nsOf(groupId));
+		for (Map.Entry<String, String> e : s.entrySet()) {
+			if (!e.getKey().startsWith(K_REQ_REMOVE_PREFIX)) continue;
+			String value = e.getValue();
+			if (value == null || value.isEmpty()) continue;
+			try {
+				out.put(e.getKey().substring(K_REQ_REMOVE_PREFIX.length()),
+						Long.parseLong(value));
+			} catch (NumberFormatException ex) {
+			}
+		}
+		return out;
+	}
+
+	@Nullable
+	private long[] loadTimerRequest(byte[] groupId) throws DbException {
+		String value = settingsManager.getSettings(nsOf(groupId))
+				.get(K_REQ_TIMER);
+		if (value == null || value.isEmpty()) return null;
+		String[] parts = value.split(":");
+		if (parts.length != 3) return null;
+		try {
+			return new long[] {Long.parseLong(parts[0]),
+					Long.parseLong(parts[1]), Long.parseLong(parts[2])};
+		} catch (NumberFormatException ex) {
+			return null;
+		}
+	}
+
+	private long heldSettingsTimestamp(byte[] groupId) throws DbException {
+		return Math.max(0L, settingsManager.getSettings(SETTINGS_NS_PREFIX
+				+ toHexString(groupId)).getLong(S_SETTINGS_TIMESTAMP, 0L));
+	}
+
+	private void handleAdminRequest(GroupTrMemberInviteRecordEvent e)
+			throws DbException, FormatException {
+		BdfList r = e.getRecord();
+		byte[] groupId = r.getRaw(1);
+		long action = r.getLong(2);
+		long requested = r.getLong(5);
+		byte[] sig = r.getRaw(6);
+		ReentrantLock lock = host.lockFor(groupId);
+		lock.lock();
+		try {
+			GroupTrState s = host.getGroup(groupId);
+			if (s == null || s.isDissolved()) return;
+			byte[] localPub = host.localKey(s);
+			if (!Arrays.equals(localPub, s.getCreatorPubKey())) return;
+			byte[] adminPub = host.senderPubKey(s, e.getContactId());
+			if (adminPub == null || Arrays.equals(adminPub, localPub)) return;
+			if (!listed(s, adminPub)) return;
+			Permissions grant = loadGrant(groupId, adminPub);
+			if (grant == null) return;
+			long now = clock.currentTimeMillis();
+			if (!adminRequestTimely(now, requested)) return;
+			long[] since = loadGrantSince(groupId, adminPub);
+			if (action == ADMIN_ACTION_REMOVE) {
+				if (!grant.mayRemoveMembers()) return;
+				if (requested < since[0]) return;
+				byte[] target = r.getRaw(3);
+				long epoch = r.getLong(4);
+				if (Arrays.equals(target, localPub)
+						|| Arrays.equals(target, adminPub)) {
+					return;
+				}
+				GroupTrMember member = null;
+				for (GroupTrMember m : s.getMembers()) {
+					if (Arrays.equals(m.getPubKey(), target)) member = m;
+				}
+				if (member == null) return;
+				Permissions held = loadGrant(groupId, target);
+				if (held != null && held.flags != 0L) return;
+				if (epoch < 0L || epoch > s.getEpoch()) return;
+				if (member.getJoinedAtEpoch() > epoch) return;
+				if (s.getEpoch() >= Integer.MAX_VALUE - 1) return;
+				if (!host.verify(s, sig, LABEL_ADMIN_REQUEST,
+						removalRequestSignedInput(groupId, adminPub, target,
+								epoch, requested), adminPub)) {
+					return;
+				}
+				if (!withinAdminLimit(groupId, adminPub, ADMIN_ACTION_REMOVE,
+						MAX_REMOVALS_PER_ADMIN_PER_DAY, now)) {
+					return;
+				}
+				String adminName = nameOf(s, adminPub);
+				String targetName = nameOf(s, target);
+				try {
+					host.removeMemberOnRequest(groupId, target);
+				} finally {
+					GroupTrState after = host.getGroup(groupId);
+					if (after != null && !listed(after, target)) {
+						noteAdminRequest(groupId, adminPub,
+								ADMIN_ACTION_REMOVE, now);
+						appendAdminLog(groupId, BdfList.of(ADMIN_LOG_REMOVED,
+								adminPub, adminName, target, targetName, 0L,
+								now));
+					}
+				}
+			} else if (action == ADMIN_ACTION_TIMER) {
+				if (!grant.maySetTimer()) return;
+				if (requested < since[1]) return;
+				long timer = r.getLong(3);
+				long base = r.getLong(4);
+				if (!GroupTrManagerImpl.timerAllowed(timer)) return;
+				if (base != heldSettingsTimestamp(groupId)) return;
+				if (timer == Math.max(0L, s.getDefaultAutoDeleteTimerMs())) {
+					return;
+				}
+				if (!host.verify(s, sig, LABEL_ADMIN_REQUEST,
+						timerRequestSignedInput(groupId, adminPub, timer, base,
+								requested), adminPub)) {
+					return;
+				}
+				if (!withinAdminLimit(groupId, adminPub, ADMIN_ACTION_TIMER,
+						MAX_TIMER_CHANGES_PER_ADMIN_PER_DAY, now)) {
+					return;
+				}
+				String adminName = nameOf(s, adminPub);
+				try {
+					host.setTimerOnRequest(groupId, timer);
+				} finally {
+					if (heldSettingsTimestamp(groupId) != base) {
+						noteAdminRequest(groupId, adminPub,
+								ADMIN_ACTION_TIMER, now);
+						appendAdminLog(groupId, BdfList.of(ADMIN_LOG_TIMER,
+								adminPub, adminName, new byte[0], "", timer,
+								now));
+						announceUpdated(groupId);
+					}
+				}
+			}
+		} finally {
+			lock.unlock();
+		}
+	}
+
+	private static String nameOf(GroupTrState s, byte[] pubKey) {
+		for (GroupTrMember m : s.getMembers()) {
+			if (Arrays.equals(m.getPubKey(), pubKey)) {
+				String name = m.getName();
+				return name == null ? "" : name;
+			}
+		}
+		return "";
+	}
+
+	private List<Long> admittedTimes(BdfList entry, long now)
+			throws FormatException {
+		List<Long> out = new ArrayList<>();
+		for (int i = 2; i < entry.size(); i++) {
+			long t = Math.min(entry.getLong(i), now);
+			if (now - t < DAY_MS) out.add(t);
+		}
+		return out;
+	}
+
+	private boolean withinAdminLimit(byte[] groupId, byte[] adminPub,
+			long action, int limit, long now) throws DbException {
+		Settings stored = settingsManager.getSettings(nsOf(groupId));
+		for (BdfList entry : entries(stored.get(K_ADMIN_RATE))) {
+			try {
+				if (entry.getLong(1) != action
+						|| !Arrays.equals(entry.getRaw(0), adminPub)) {
+					continue;
+				}
+				if (admittedTimes(entry, now).size() >= limit) return false;
+			} catch (FormatException ex) {
+				continue;
+			}
+		}
+		return true;
+	}
+
+	private void noteAdminRequest(byte[] groupId, byte[] adminPub,
+			long action, long now) throws DbException, FormatException {
+		BdfList rate = keptAdminRate(groupId, now);
+		boolean counted = false;
+		for (int i = 0; i < rate.size(); i++) {
+			BdfList entry = rate.getList(i);
+			if (entry.getLong(1) == action
+					&& Arrays.equals(entry.getRaw(0), adminPub)) {
+				entry.add(now);
+				counted = true;
+			}
+		}
+		if (!counted) rate.add(BdfList.of(adminPub, action, now));
+		Settings out = new Settings();
+		out.put(K_ADMIN_RATE, toHexString(clientHelper.toByteArray(rate)));
+		settingsManager.mergeSettings(out, nsOf(groupId));
+	}
+
+	private BdfList keptAdminRate(byte[] groupId, long now)
+			throws DbException {
+		Settings stored = settingsManager.getSettings(nsOf(groupId));
+		Map<String, Permissions> grants = loadGrants(groupId);
+		BdfList rate = new BdfList();
+		for (BdfList entry : entries(stored.get(K_ADMIN_RATE))) {
+			try {
+				byte[] who = entry.getRaw(0);
+				long kind = entry.getLong(1);
+				if (!grants.containsKey(toHexString(who))) continue;
+				if (kind != ADMIN_ACTION_REMOVE && kind != ADMIN_ACTION_TIMER) {
+					continue;
+				}
+				List<Long> times = admittedTimes(entry, now);
+				if (times.isEmpty()) continue;
+				BdfList kept = BdfList.of(who, kind);
+				for (Long t : times) kept.add(t);
+				rate.add(kept);
+			} catch (FormatException ex) {
+				continue;
+			}
+		}
+		return rate;
+	}
+
+	private void sweepAdminRate(byte[] groupId) throws DbException {
+		String held = settingsManager.getSettings(nsOf(groupId))
+				.get(K_ADMIN_RATE);
+		if (held == null || held.isEmpty()) return;
+		try {
+			BdfList rate = keptAdminRate(groupId, clock.currentTimeMillis());
+			if (rate.isEmpty()) {
+				settingsManager.deleteSettings(nsOf(groupId),
+						Collections.singletonList(K_ADMIN_RATE));
+				return;
+			}
+			String kept = toHexString(clientHelper.toByteArray(rate));
+			if (kept.equals(held)) return;
+			Settings out = new Settings();
+			out.put(K_ADMIN_RATE, kept);
+			settingsManager.mergeSettings(out, nsOf(groupId));
+		} catch (FormatException ex) {
+			throw new DbException(ex);
+		}
+	}
+
+	private void appendAdminLog(byte[] groupId, BdfList entry)
+			throws DbException, FormatException {
+		String ns = adminLogNs(groupId);
+		List<BdfList> held = entries(settingsManager.getSettings(ns)
+				.get(K_ADMIN_LOG));
+		held.add(entry);
+		BdfList kept = new BdfList();
+		for (int i = Math.max(0, held.size() - MAX_ADMIN_LOG_ENTRIES);
+				i < held.size(); i++) {
+			kept.add(held.get(i));
+		}
+		Settings out = new Settings();
+		out.put(K_ADMIN_LOG, toHexString(clientHelper.toByteArray(kept)));
+		settingsManager.mergeSettings(out, ns);
+	}
+
+	List<GroupTrAdminAction> adminActions(byte[] groupId)
+			throws DbException {
+		List<GroupTrAdminAction> out = new ArrayList<>();
+		GroupTrState s = host.getGroup(groupId);
+		if (s == null) return out;
+		if (!Arrays.equals(host.localKey(s), s.getCreatorPubKey())) return out;
+		List<BdfList> held = entries(settingsManager.getSettings(
+				adminLogNs(groupId)).get(K_ADMIN_LOG));
+		for (int i = held.size() - 1; i >= 0; i--) {
+			BdfList e = held.get(i);
+			try {
+				long kind = e.getLong(0);
+				byte[] target = e.getRaw(3);
+				if (kind == ADMIN_LOG_REMOVED) {
+					out.add(new GroupTrAdminAction(
+							GroupTrAdminAction.Kind.MEMBER_REMOVED,
+							e.getRaw(1), e.getString(2), target,
+							e.getString(4), 0L, e.getLong(6)));
+				} else if (kind == ADMIN_LOG_TIMER) {
+					out.add(new GroupTrAdminAction(
+							GroupTrAdminAction.Kind.TIMER_SET, e.getRaw(1),
+							e.getString(2), null, "", e.getLong(5),
+							e.getLong(6)));
+				}
+			} catch (FormatException ex) {
+				continue;
+			}
+		}
+		return out;
+	}
+
+	static String adminLogNs(byte[] groupId) {
+		return SETTINGS_NS_ADMIN_LOG_PREFIX + toHexString(groupId);
+	}
+
+	private static GroupTrAuthException adminRequestUnavailable() {
+		return new GroupTrAuthException(
+				GroupTrAuthException.Reason.ADMIN_REQUEST_UNAVAILABLE);
 	}
 
 	void noteRemovedByCreator(byte[] groupId, byte[] pubKey) {

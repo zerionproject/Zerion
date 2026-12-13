@@ -703,7 +703,6 @@
 	<string name="grouptr_incognito_name">Apareces como «%1$s»</string>
 	<string name="grouptr_incognito_new_name">Nombre nuevo</string>
 	<string name="grouptr_sender_incognito_format">«%1$s» (de incógnito)</string>
-	<string name="grouptr_member_may_add">Puede agregar miembros</string>
 	<string name="grouptr_member_invite_creator_only">Solo el propietario del grupo puede añadir miembros.</string>
 	<string name="tor_status_entry_relay">Inestable</string>
 	<string name="channels_post_edit_failed">No se pudo editar la publicación</string>
@@ -743,7 +742,6 @@
 	<string name="grouptr_member_role_creator">Propietario del grupo</string>
 	<string name="groups_dissolved_dialog_message">El propietario de este grupo lo ha disuelto.\n\nYa no puedes escribir mensajes al grupo y puede que no recibas todas las publicaciones que se hayan escrito.</string>
 	<string name="groups_reveal_dialog_message">Puedes elegir si revelar los contactos a los actuales y futuros integrantes de este grupo.\n\nRevelar los contactos mejora la velocidad y fiabilidad de tu conexión, porque puedes comunicarte con los contactos revelados incluso cuando el propietario del grupo se encuentra fuera de línea.</string>
-	<string name="grouptr_ttl_set_by_creator">Mensajes que desaparecen en este grupo: %1$s. Solo el propietario del grupo puede cambiarlo.</string>
 	<string name="grouptr_invite_expired">Esta invitación ha caducado. Pide una nueva al propietario del grupo.</string>
 	<string name="channels_rejoin_not_restored">Este enlace no te devolvió el acceso a este canal. Puedes pedir un enlace nuevo.</string>
 	<string name="channels_rejoin_check_title">¿Probar este enlace?</string>

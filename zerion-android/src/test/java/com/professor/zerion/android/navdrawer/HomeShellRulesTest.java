@@ -145,6 +145,37 @@ public class HomeShellRulesTest {
 		assertTrue(dashboard.contains("public void standDown() {"));
 	}
 
+	@Test
+	public void innerVaultScreensCloseWhenTheVaultLocks() {
+		for (String screen : new String[] {"VaultListFragment",
+				"SecureNoteFragment", "VaultPasswordsFragment",
+				"VaultWalletFragment", "XmrWalletDetailFragment",
+				"TextEditorFragment", "VaultSettingsFragment"}) {
+			assertTrue(screen, HomeShellRules.leavesWhenVaultLocks(true,
+					true, false, screen));
+		}
+	}
+
+	@Test
+	public void gateScreensStayWhenTheVaultLocks() {
+		for (String screen : new String[] {"VaultUnlockFragment",
+				"VaultOnboardingFragment", "VaultSetupFragment",
+				"VaultDashboardFragment"}) {
+			assertFalse(screen, HomeShellRules.leavesWhenVaultLocks(true,
+					true, false, screen));
+		}
+	}
+
+	@Test
+	public void aLockOutsideTheVaultTabChangesNothing() {
+		assertFalse(HomeShellRules.leavesWhenVaultLocks(false, true, false,
+				"VaultListFragment"));
+		assertFalse(HomeShellRules.leavesWhenVaultLocks(true, false, false,
+				"VaultListFragment"));
+		assertFalse(HomeShellRules.leavesWhenVaultLocks(true, true, true,
+				"VaultListFragment"));
+	}
+
 	private static int count(String text, String part) {
 		int n = 0;
 		for (int i = text.indexOf(part); i >= 0;

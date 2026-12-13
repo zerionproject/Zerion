@@ -125,7 +125,6 @@
 	<string name="wallet_settings_rename">Namakan semula dompet</string>
 	<string name="wallet_settings_change_pw">Tukar kata laluan dompet</string>
 	<string name="wallet_node_add">Tambah pelayan</string>
-	<string name="wallet_node_test">Uji sambungan</string>
 	<string name="wallet_node_remove">Buang</string>
 	<string name="wallet_node_options">Pelayan dipilih</string>
 	<string name="wallet_node_host">Hos</string>
@@ -133,7 +132,6 @@
 	<string name="wallet_node_default">Lalai</string>
 	<string name="wallet_node_reachable">Pelayan boleh dicapai</string>
 	<string name="wallet_node_unreachable">Pelayan tidak bertindak balas</string>
-	<string name="wallet_node_testing">Menguji melalui Tor…</string>
 	<string name="wallet_node_invalid">Masukkan hos dan port</string>
 	<string name="wallet_rename_title">Namakan semula dompet</string>
 	<string name="wallet_rename_hint">Nama dompet baharu</string>
@@ -1056,7 +1054,6 @@
 	<string name="grouptr_attach_unknown_type">Jenis fail tidak disokong.</string>
 	<string name="grouptr_video">Video</string>
 	<string name="grouptr_image">Imej</string>
-	<string name="grouptr_removed_banner">%1$s telah membuang anda daripada kumpulan ini. Anda tidak lagi boleh menghantar mesej di sini.</string>
 	<string name="grouptr_create_nickname_hint">Nama anda dalam kumpulan ini (pilihan)</string>
 	<string name="grouptr_join_nickname_prompt">Pilih nama untuk digunakan dalam kumpulan ini. Biarkan kosong untuk menggunakan nama profil anda.</string>
 	<string name="grouptr_join_nickname_hint">Nama anda dalam kumpulan ini</string>
@@ -2203,7 +2200,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Setempat</string>
 	<string name="wallet_node_mode_plaintext">Teks biasa</string>
-	<string name="wallet_node_pin">Semat sijil</string>
 	<string name="wallet_pin_not_tls">Pelayan ini tidak menggunakan TLS, jadi tiada sijil untuk disemat.</string>
 	<string name="wallet_pin_read_failed">Tidak dapat membaca sijil pelayan melalui Tor.</string>
 	<string name="wallet_pin_confirm_title">Sahkan sijil</string>
@@ -2287,7 +2283,6 @@
 		<item quantity="other">%d ahli bukan kenalan anda. Hantaran sampai kepada mereka melalui telefon pemilik kumpulan apabila mereka menggunakan 3.0.19 atau lebih baharu. Ketik untuk butiran.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Hantaran kumpulan bergerak terus antara ahli yang merupakan kenalan antara satu sama lain. Ahli berikut bukan kenalan anda, jadi telefon pemilik kumpulan menyampaikan hantaran anda kepada mereka dan hantaran mereka kepada anda, apabila mereka menggunakan 3.0.19 atau lebih baharu:\n\n%1$s\n\nHantaran tiba setelah telefon pemilik menyampaikannya. Hantaran yang sangat besar hanya bergerak secara terus. Tambah mereka sebagai kenalan untuk laluan terus.</string>
-	<string name="grouptr_ttl_set_by_creator">Mesej hilang dalam kumpulan ini: %1$s. Hanya pemilik kumpulan boleh menukar tetapan ini.</string>
 	<string name="grouptr_sender_alias_format">%1$s (membuat hantaran sebagai “%2$s”)</string>
 	<string name="grouptr_sender_unverified_format">“%1$s” (bukan nama yang anda kenali)</string>
 	<string name="grouptr_member_out_of_reach">bukan kenalan anda, tidak menerima hantaran anda</string>
@@ -2398,7 +2393,6 @@
 	<string name="grouptr_incognito_name">Anda dipaparkan sebagai “%1$s”</string>
 	<string name="grouptr_incognito_new_name">Nama baharu</string>
 	<string name="grouptr_sender_incognito_format">“%1$s” (inkognito)</string>
-	<string name="grouptr_member_may_add">Boleh menambah ahli</string>
 	<string name="grouptr_member_invite_creator_only">Hanya pemilik kumpulan boleh menambah ahli.</string>
 	<string name="tor_status_entry_relay">Tidak stabil</string>
 	<string name="channels_post_edit_failed">Tidak dapat menyunting hantaran</string>
@@ -2881,5 +2875,40 @@
 	<string name="voice_call_send_message_instead">Hantar mesej sahaja</string>
 	<string name="voice_call_reply_with_message">Balas dengan mesej</string>
 	<string name="wallet_xmr_send_confirm_hint">Anda telah menaip kata laluan dompet untuk penghantaran ini. Sahkan akan menghantar tepat transaksi ini.</string>
-	<string name="grouptr_admins_explained">Ahli yang boleh menambah ahli ialah pentadbir. Telefon anda tetap menandatangani setiap perubahan pada senarai ahli, jadi orang yang ditambah oleh pentadbir akan menyertai apabila telefon anda berada dalam talian. Hanya anda boleh membuang ahli dan menetapkan pemasa.</string>
+	<string name="text_editor_name_hint">Nama dokumen</string>
+	<string name="text_editor_body_hint">Mula menulis…</string>
+	<string name="vault_save_with_password">Simpan dengan kata laluan</string>
+	<string name="bridges_title">Titi</string>
+	<string name="bridges_row_summary">Perkhidmatan pembantu dan titi tersuai</string>
+	<string name="bridges_status_automatic">Automatik</string>
+	<string name="bridges_status_with">Tor dengan titi</string>
+	<string name="bridges_status_without">Tor tanpa titi</string>
+	<string name="bridges_helper_about">Snowflake dijalankan oleh sukarelawan dan meek melalui penyedia awan yang besar. Pembantu hanya digunakan untuk mencapai Tor dan tidak melihat mesej anda.</string>
+	<string name="bridges_save">Simpan titi</string>
+	<string name="updates_title">Kemas kini</string>
+	<string name="updates_row_summary">Versi dan semakan kemas kini</string>
+	<string name="updates_available_row">Zerion %1$s tersedia. Ketik untuk butiran muat turun.</string>
+	<string name="updates_note">Maklumat kemas kini yang tidak dapat disahkan diabaikan. Pemasangan daripada gedung aplikasi mendapat kemas kini daripada gedung itu.</string>
+	<string name="wallet_settings_fiat">Tunjukkan nilai fiat</string>
+	<string name="wallet_fiat_off">Nilai fiat dimatikan. Mendapatkan harga menggunakan rangkaian. Hidupkannya dalam tetapan dompet.</string>
+	<string name="voice_hold_slide_to_cancel">Leret untuk membatalkan</string>
+	<string name="voice_hold_slide_up_to_lock">Leret ke atas untuk mengunci</string>
+	<string name="voice_hold_keep_under_seconds">Pastikan kurang daripada %1$d saat</string>
+	<string name="voice_record_start_description">Mula merakam mesej suara</string>
+	<string name="grouptr_admin_rights_explained">Pentadbir boleh menambah ahli, membuang ahli yang bukan pentadbir dan menetapkan pemasa. Telefon anda masih menandatangani setiap perubahan, jadi apa yang diminta oleh pentadbir berlaku sebaik sahaja telefon anda berada dalam talian. Hanya anda boleh melantik atau menggugurkan pentadbir.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Mesej hilang dalam kumpulan ini: %1$s. Hanya pemilik kumpulan dan pentadbir boleh menukarnya.</string>
+	<string name="grouptr_member_is_admin">Pentadbir</string>
+	<string name="grouptr_removed_banner_neutral">Anda telah dibuang daripada kumpulan ini. Anda tidak lagi boleh menghantar mesej di sini.</string>
+	<string name="grouptr_admin_tag_add_only">(pentadbir, boleh menambah ahli)</string>
+	<string name="grouptr_admin_remove_note">Telefon pemilik kumpulan membuang ahli itu sebaik sahaja ia berada dalam talian.</string>
+	<string name="grouptr_admin_remove_requested">Permintaan dihantar. Telefon pemilik kumpulan membuang ahli itu sebaik sahaja ia berada dalam talian.</string>
+	<string name="grouptr_admin_remove_pending">Pembuangan diminta, menunggu telefon pemilik kumpulan</string>
+	<string name="grouptr_admin_timer_requested">Permintaan dihantar. Pemasa berubah sebaik sahaja telefon pemilik kumpulan berada dalam talian.</string>
+	<string name="grouptr_admin_timer_pending">%1$s diminta, menunggu telefon pemilik kumpulan</string>
+	<string name="grouptr_admin_request_owner_outdated">Pemilik kumpulan memerlukan versi aplikasi yang lebih baharu sebelum pentadbir boleh melakukan ini.</string>
+	<string name="grouptr_admin_request_expired">Telefon pemilik kumpulan tidak menjawab. Minta sekali lagi jika masih diperlukan.</string>
+	<string name="grouptr_admin_request_limit">Anda telah menghantar permintaan sebanyak yang boleh dihantar oleh pentadbir buat masa ini. Cuba lagi nanti.</string>
+	<string name="grouptr_admin_log_title">Perubahan yang dibuat oleh pentadbir</string>
+	<string name="grouptr_admin_log_removed">%1$s membuang %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s menetapkan mesej hilang kepada %2$s</string>
 </resources>

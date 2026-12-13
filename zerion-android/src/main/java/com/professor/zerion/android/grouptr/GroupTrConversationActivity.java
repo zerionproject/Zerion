@@ -42,6 +42,7 @@ import com.professor.zerion.android.api.AndroidNotificationManager;
 import com.professor.zerion.android.conversation.MediaViewer;
 import com.professor.zerion.android.conversation.SwipeToReplyCallback;
 import com.professor.zerion.android.conversation.TextForwarder;
+import com.professor.zerion.android.conversation.voice.HoldToRecordButton;
 import com.professor.zerion.android.grouptr.voice.GroupTrVoicePlayer;
 import com.professor.zerion.android.grouptr.voice.GroupTrVoiceRecorder;
 import com.professor.zerion.android.message.MessageState;
@@ -142,6 +143,8 @@ public class GroupTrConversationActivity extends ZerionActivity
 	private LinearLayout recordingOverlay;
 	private TextView recordingTimer;
 	@Nullable
+	private HoldToRecordButton voiceHold;
+	@Nullable
 	private GroupTrVoiceRecorder recorder;
 	@Nullable
 	private GroupTrVoicePlayer player;
@@ -153,6 +156,8 @@ public class GroupTrConversationActivity extends ZerionActivity
 			if (recorder == null || !recorder.isRecording()) return;
 			long ms = recorder.elapsedMs();
 			recordingTimer.setText(formatDuration(ms));
+			if (voiceHold != null) voiceHold.showElapsed(ms);
+			if (recorder == null || !recorder.isRecording()) return;
 			if (ms >= com.professor.zerion.android.grouptr.voice
 					.GroupTrVoiceRecorder.MAX_DURATION_MS
 					|| recorder.limitReached()) {
@@ -345,7 +350,6 @@ public class GroupTrConversationActivity extends ZerionActivity
 		attachmentBtn.setOnClickListener(v -> launchMediaPicker());
 
 		voiceButton = findViewById(R.id.voiceButton);
-		voiceButton.setOnClickListener(v -> onVoiceButton());
 
 		composerRow = findViewById(R.id.composerRow);
 		recordingOverlay = findViewById(R.id.recordingOverlay);
@@ -354,6 +358,43 @@ public class GroupTrConversationActivity extends ZerionActivity
 				.setOnClickListener(v -> cancelVoiceRecording());
 		findViewById(R.id.recordingSend)
 				.setOnClickListener(v -> finishVoiceRecording());
+		voiceHold = new HoldToRecordButton(voiceButton,
+				findViewById(R.id.inputBox),
+				findViewById(R.id.voiceHoldStrip),
+				findViewById(R.id.voiceHoldHints),
+				new HoldToRecordButton.Recorder() {
+					@Override
+					public boolean mayRecord() {
+						return mayRecordVoice();
+					}
+
+					@Override
+					public boolean startHeld() {
+						return startVoiceRecorder();
+					}
+
+					@Override
+					public boolean startLocked() {
+						if (!startVoiceRecorder()) return false;
+						showLockedRecordingBar();
+						return true;
+					}
+
+					@Override
+					public void lockHeld() {
+						showLockedRecordingBar();
+					}
+
+					@Override
+					public void send() {
+						finishVoiceRecording();
+					}
+
+					@Override
+					public void cancel() {
+						cancelVoiceRecording();
+					}
+				});
 
 		View titleBlock = findViewById(R.id.toolbarTitleBlock);
 		titleBlock.setOnClickListener(v -> openSettings());
@@ -639,6 +680,9 @@ public class GroupTrConversationActivity extends ZerionActivity
 		}
 		this.stillMember = stillMember && !s.isDissolved() && !waitingForAdmin;
 		if (!this.stillMember) hideReplyPreview();
+		if (!this.stillMember && recorder != null && recorder.isRecording()) {
+			cancelVoiceRecording();
+		}
 		if (s.isDissolved()) {
 			banner.setText(R.string.groups_group_is_dissolved);
 			banner.setVisibility(View.VISIBLE);
@@ -651,8 +695,7 @@ public class GroupTrConversationActivity extends ZerionActivity
 			composerRow.setVisibility(View.GONE);
 			recordingOverlay.setVisibility(View.GONE);
 		} else if (!stillMember) {
-			banner.setText(getString(R.string.grouptr_removed_banner,
-					s.getCreatorName()));
+			banner.setText(R.string.grouptr_removed_banner_neutral);
 			banner.setVisibility(View.VISIBLE);
 			composerRow.setVisibility(View.GONE);
 			recordingOverlay.setVisibility(View.GONE);
@@ -1832,16 +1875,16 @@ public class GroupTrConversationActivity extends ZerionActivity
 		}
 	}
 
-	private void onVoiceButton() {
+	private boolean mayRecordVoice() {
 		if (ContextCompat.checkSelfPermission(this,
 				Manifest.permission.RECORD_AUDIO)
 				!= PackageManager.PERMISSION_GRANTED) {
 			requestPermissions(
 					new String[]{Manifest.permission.RECORD_AUDIO},
 					REQ_RECORD_AUDIO);
-			return;
+			return false;
 		}
-		startVoiceRecording();
+		return true;
 	}
 
 	@Override
@@ -1852,7 +1895,7 @@ public class GroupTrConversationActivity extends ZerionActivity
 		if (requestCode == REQ_RECORD_AUDIO) {
 			if (grantResults.length > 0
 					&& grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-				startVoiceRecording();
+				if (voiceHold != null) voiceHold.onPermissionGranted();
 			} else {
 				Toast.makeText(this,
 						R.string.grouptr_record_permission_required,
@@ -1861,17 +1904,27 @@ public class GroupTrConversationActivity extends ZerionActivity
 		}
 	}
 
-	private void startVoiceRecording() {
-		if (recorder == null) recorder = new GroupTrVoiceRecorder(this);
+	GroupTrVoiceRecorder newVoiceRecorder() {
+		return new GroupTrVoiceRecorder(this);
+	}
+
+	private boolean startVoiceRecorder() {
+		if (recorder == null) recorder = newVoiceRecorder();
+		if (recorder.isRecording()) return false;
 		if (!recorder.start()) {
 			Toast.makeText(this, R.string.grouptr_voice_start_failed,
 					Toast.LENGTH_SHORT).show();
-			return;
+			return false;
 		}
-		composerRow.setVisibility(View.GONE);
-		recordingOverlay.setVisibility(View.VISIBLE);
 		recordingTimer.setText(formatDuration(0L));
 		main.post(timerTick);
+		return true;
+	}
+
+	private void showLockedRecordingBar() {
+		if (recorder == null || !recorder.isRecording()) return;
+		composerRow.setVisibility(View.GONE);
+		recordingOverlay.setVisibility(View.VISIBLE);
 	}
 
 	private void cancelVoiceRecording() {
@@ -1904,6 +1957,7 @@ public class GroupTrConversationActivity extends ZerionActivity
 		main.removeCallbacks(timerTick);
 		recordingOverlay.setVisibility(View.GONE);
 		composerRow.setVisibility(View.VISIBLE);
+		if (voiceHold != null) voiceHold.onRecordingEnded();
 	}
 
 	private void launchMediaPicker() {
@@ -2100,16 +2154,87 @@ public class GroupTrConversationActivity extends ZerionActivity
 		GroupTrState s = lastState;
 		if (s != null && localPub != null
 				&& !Arrays.equals(localPub, s.getCreatorPubKey())) {
-			long ms = s.getDefaultAutoDeleteTimerMs();
-			new SecureAlertDialogBuilder(this)
-					.setTitle(R.string.grouptr_default_ttl_set)
-					.setMessage(getString(R.string.grouptr_ttl_set_by_creator,
-							ms <= 0L ? getString(R.string.grouptr_ttl_off_label)
-									: GroupTrTimerLabels.label(this, ms)))
-					.setPositiveButton(android.R.string.ok, null)
-					.show();
+			showMemberTtlDialog(s);
 			return;
 		}
+		showTtlPicker(s, false);
+	}
+
+	private void showMemberTtlDialog(GroupTrState s) {
+		ioExecutor.execute(() -> {
+			org.zerionproject.app.api.grouptr.AdminRequestAvailability found =
+					null;
+			Long asked = null;
+			try {
+				found = groupTrManager.getTimerRequestAvailability(groupId);
+				if (found == org.zerionproject.app.api.grouptr
+						.AdminRequestAvailability.ALLOWED) {
+					asked = groupTrManager.getPendingTimerRequest(groupId);
+				}
+			} catch (DbException ex) {
+				found = null;
+				asked = null;
+			}
+			final org.zerionproject.app.api.grouptr.AdminRequestAvailability
+					availability = found;
+			final Long pending = asked;
+			main.post(() -> {
+				if (isFinishing() || isDestroyed()) return;
+				boolean allowed = availability == org.zerionproject.app.api
+						.grouptr.AdminRequestAvailability.ALLOWED;
+				if (allowed && pending == null) {
+					showTtlPicker(s, true);
+					return;
+				}
+				String message;
+				if (allowed) {
+					message = getString(R.string.grouptr_admin_timer_pending,
+							GroupTrTimerLabels.label(this, pending));
+				} else if (availability == org.zerionproject.app.api.grouptr
+						.AdminRequestAvailability.OWNER_ON_OLDER_VERSION) {
+					message = getString(
+							R.string.grouptr_admin_request_owner_outdated);
+				} else {
+					message = getString(
+							R.string.grouptr_ttl_set_by_owner_or_admin,
+							GroupTrTimerLabels.label(this,
+									s.getDefaultAutoDeleteTimerMs()));
+				}
+				new SecureAlertDialogBuilder(this)
+						.setTitle(R.string.grouptr_default_ttl_set)
+						.setMessage(message)
+						.setPositiveButton(android.R.string.ok, null)
+						.show();
+			});
+		});
+	}
+
+	private void chooseGroupTtl(long v, boolean asRequest) {
+		if (asRequest) requestGroupTtl(v);
+		else applyGroupTtl(v);
+	}
+
+	private void requestGroupTtl(long v) {
+		GroupTrState s = lastState;
+		if (s != null && v == Math.max(0L, s.getDefaultAutoDeleteTimerMs())) {
+			return;
+		}
+		ioExecutor.execute(() -> {
+			try {
+				groupTrManager.requestGroupTimer(groupId, v);
+				main.post(() -> Toast.makeText(this,
+						R.string.grouptr_admin_timer_requested,
+						Toast.LENGTH_LONG).show());
+			} catch (DbException ex) {
+				main.post(() -> Toast.makeText(this,
+						GroupTrAdminActivity.requestError(ex,
+								R.string.grouptr_error_save),
+						Toast.LENGTH_LONG).show());
+			}
+		});
+	}
+
+	private void showTtlPicker(@Nullable GroupTrState s, boolean asRequest) {
 		final String[] labels = {
 				getString(R.string.grouptr_ttl_off),
 				getString(R.string.grouptr_ttl_5min),
@@ -2133,12 +2258,13 @@ public class GroupTrConversationActivity extends ZerionActivity
 		for (int i = 0; i < values.length; i++) {
 			long v = values[i];
 			if (v == shown) preset = true;
-			sheet.option(labels[i], v == shown, () -> applyGroupTtl(v));
+			sheet.option(labels[i], v == shown,
+					() -> chooseGroupTtl(v, asRequest));
 		}
 		sheet.option(labels[values.length], !preset,
 				() -> com.professor.zerion.android.conversation
 						.DisappearingTimers.showCustomPicker(this, current,
-								this::applyGroupTtl));
+								picked -> chooseGroupTtl(picked, asRequest)));
 		sheet.show();
 	}
 

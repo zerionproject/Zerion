@@ -48,6 +48,18 @@ public class XmrViewModel extends AndroidViewModel {
 		manager.loadCachedPrice();
 	}
 
+	public LiveData<Boolean> getShowFiat() {
+		return manager.getShowFiat();
+	}
+
+	public void loadShowFiat() {
+		manager.loadShowFiat();
+	}
+
+	public void saveShowFiat(boolean show) {
+		manager.saveShowFiat(show);
+	}
+
 	@androidx.annotation.Nullable
 	public char[] takeRecoverySeed(String walletId) {
 		return manager.takePendingSeed(walletId);

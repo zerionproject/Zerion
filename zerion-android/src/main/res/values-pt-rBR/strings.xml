@@ -1149,7 +1149,6 @@
 	<string name="grouptr_attach_unknown_type">Tipo de arquivo não suportado.</string>
 	<string name="grouptr_video">Vídeo</string>
 	<string name="grouptr_image">Imagem</string>
-	<string name="grouptr_removed_banner">%1$s removeu você deste grupo. Você não pode mais enviar mensagens aqui.</string>
 	<string name="grouptr_create_nickname_hint">Seu nome neste grupo (opcional)</string>
 	<string name="grouptr_join_nickname_prompt">Escolha um nome para usar neste grupo. Deixe em branco para usar o nome do seu perfil.</string>
 	<string name="grouptr_join_nickname_hint">Seu nome neste grupo</string>
@@ -1760,7 +1759,6 @@
 	<string name="wallet_settings_rename">Renomear carteira</string>
 	<string name="wallet_settings_change_pw">Alterar senha da carteira</string>
 	<string name="wallet_node_add">Adicionar servidor</string>
-	<string name="wallet_node_test">Testar conexão</string>
 	<string name="wallet_node_remove">Remover</string>
 	<string name="wallet_node_options">Servidor selecionado</string>
 	<string name="wallet_node_host">Host</string>
@@ -1768,7 +1766,6 @@
 	<string name="wallet_node_default">Padrão</string>
 	<string name="wallet_node_reachable">Servidor acessível</string>
 	<string name="wallet_node_unreachable">O servidor não respondeu</string>
-	<string name="wallet_node_testing">Testando via Tor…</string>
 	<string name="wallet_node_invalid">Digite um host e uma porta</string>
 	<string name="wallet_rename_title">Renomear carteira</string>
 	<string name="wallet_rename_hint">Novo nome da carteira</string>
@@ -2217,7 +2214,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Local</string>
 	<string name="wallet_node_mode_plaintext">Texto simples</string>
-	<string name="wallet_node_pin">Fixar certificado</string>
 	<string name="wallet_pin_not_tls">Este servidor não usa TLS, então não há certificado para fixar.</string>
 	<string name="wallet_pin_read_failed">Não foi possível ler o certificado do servidor via Tor.</string>
 	<string name="wallet_pin_confirm_title">Confirmar certificado</string>
@@ -2303,7 +2299,6 @@
 		<item quantity="other">%d membros não são seus contatos. As mensagens chegam a eles pelo telefone do proprietário do grupo se eles usarem a versão 3.0.19 ou mais recente. Toque para ver detalhes.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">As mensagens do grupo vão diretamente entre membros que são contatos uns dos outros. Estes membros não são seus contatos, então o telefone do proprietário do grupo repassa suas mensagens a eles e as deles a você, se eles usarem a versão 3.0.19 ou mais recente:\n\n%1$s\n\nAs mensagens chegam depois que o telefone do proprietário as repassa. Mensagens muito grandes só vão diretamente. Adicione-os como contatos para ter um caminho direto.</string>
-	<string name="grouptr_ttl_set_by_creator">Mensagens temporárias neste grupo: %1$s. Somente o proprietário do grupo pode alterar isso.</string>
 	<string name="grouptr_sender_alias_format">%1$s (publicando como “%2$s”)</string>
 	<string name="grouptr_sender_unverified_format">“%1$s” (não é um nome que você conhece)</string>
 	<string name="grouptr_member_out_of_reach">não é seu contato, não recebe suas mensagens</string>
@@ -2539,7 +2534,6 @@
 	<string name="grouptr_incognito_name">Você aparece como “%1$s”</string>
 	<string name="grouptr_incognito_new_name">Novo nome</string>
 	<string name="grouptr_sender_incognito_format">“%1$s” (anônimo)</string>
-	<string name="grouptr_member_may_add">Pode adicionar membros</string>
 	<string name="grouptr_member_invite_creator_only">Somente o proprietário do grupo pode adicionar membros.</string>
 	<string name="tor_status_entry_relay">Instável</string>
 	<string name="channels_post_edit_failed">Não foi possível editar a publicação</string>
@@ -3057,5 +3051,40 @@
 	<string name="voice_call_send_message_instead">Enviar mensagem em vez disso</string>
 	<string name="voice_call_reply_with_message">Responder com mensagem</string>
 	<string name="wallet_xmr_send_confirm_hint">Você digitou a senha da carteira para este envio. Confirmar envia exatamente esta transação.</string>
-	<string name="grouptr_admins_explained">Um membro que pode adicionar membros é um admin. Seu telefone continua assinando cada alteração na lista de membros, então uma pessoa adicionada por um admin entra quando seu telefone estiver online. Só você pode remover membros e definir o temporizador.</string>
+	<string name="text_editor_name_hint">Nome do documento</string>
+	<string name="text_editor_body_hint">Comece a escrever…</string>
+	<string name="vault_save_with_password">Salvar com senha</string>
+	<string name="bridges_title">Pontes</string>
+	<string name="bridges_row_summary">Serviços auxiliares e pontes personalizadas</string>
+	<string name="bridges_status_automatic">Automático</string>
+	<string name="bridges_status_with">Tor com pontes</string>
+	<string name="bridges_status_without">Tor sem pontes</string>
+	<string name="bridges_helper_about">O Snowflake é mantido por voluntários e o meek passa por um grande provedor de nuvem. Um serviço auxiliar é usado apenas para alcançar o Tor e não vê suas mensagens.</string>
+	<string name="bridges_save">Salvar pontes</string>
+	<string name="updates_title">Atualizações</string>
+	<string name="updates_row_summary">Versão e verificação de atualizações</string>
+	<string name="updates_available_row">O Zerion %1$s está disponível. Toque para ver os detalhes do download.</string>
+	<string name="updates_note">Informações de atualização que não podem ser verificadas são ignoradas. Instalações feitas por uma loja recebem as atualizações dessa loja.</string>
+	<string name="wallet_settings_fiat">Mostrar valor em fiat</string>
+	<string name="wallet_fiat_off">O valor em fiat está desativado. Obter os preços usa a rede. Ative-o nas configurações da carteira.</string>
+	<string name="voice_hold_slide_to_cancel">Deslize para cancelar</string>
+	<string name="voice_hold_slide_up_to_lock">Deslize para cima para travar</string>
+	<string name="voice_hold_keep_under_seconds">Mantenha abaixo de %1$d segundos</string>
+	<string name="voice_record_start_description">Começar a gravar uma mensagem de voz</string>
+	<string name="grouptr_admin_rights_explained">Um administrador pode adicionar membros, remover membros que não são administradores e definir o temporizador. Seu celular continua assinando cada alteração, então o que um administrador pede acontece quando seu celular fica online. Só você pode nomear ou remover administradores.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Mensagens temporárias neste grupo: %1$s. Somente o proprietário do grupo e os administradores podem alterar isso.</string>
+	<string name="grouptr_member_is_admin">Administrador</string>
+	<string name="grouptr_removed_banner_neutral">Você foi removido deste grupo. Você não pode mais enviar mensagens aqui.</string>
+	<string name="grouptr_admin_tag_add_only">(admin, pode adicionar membros)</string>
+	<string name="grouptr_admin_remove_note">O celular do proprietário do grupo remove este membro assim que estiver online.</string>
+	<string name="grouptr_admin_remove_requested">Solicitação enviada. O celular do proprietário do grupo remove este membro assim que estiver online.</string>
+	<string name="grouptr_admin_remove_pending">Remoção solicitada, aguardando o celular do proprietário do grupo</string>
+	<string name="grouptr_admin_timer_requested">Solicitação enviada. O temporizador muda assim que o celular do proprietário do grupo estiver online.</string>
+	<string name="grouptr_admin_timer_pending">Solicitado: %1$s, aguardando o celular do proprietário do grupo</string>
+	<string name="grouptr_admin_request_owner_outdated">O proprietário do grupo precisa de uma versão mais recente do app antes que os administradores possam fazer isso.</string>
+	<string name="grouptr_admin_request_expired">O celular do proprietário do grupo não respondeu. Peça de novo se ainda for necessário.</string>
+	<string name="grouptr_admin_request_limit">Você enviou todas as solicitações que um administrador pode enviar por enquanto. Tente novamente mais tarde.</string>
+	<string name="grouptr_admin_log_title">Alterações feitas por administradores</string>
+	<string name="grouptr_admin_log_removed">%1$s removeu %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s definiu as mensagens temporárias para %2$s</string>
 </resources>

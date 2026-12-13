@@ -235,6 +235,10 @@ public interface AndroidComponent
 
 	void inject(ConnectionsFragment connectionsFragment);
 
+	void inject(com.professor.zerion.android.settings.BridgesFragment bridgesFragment);
+
+	void inject(com.professor.zerion.android.settings.UpdatesFragment updatesFragment);
+
 	void inject(com.professor.zerion.android.settings.LifecycleTests tests);
 
 	void inject(com.professor.zerion.android.settings.BackupFragment backupFragment);

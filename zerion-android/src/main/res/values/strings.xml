@@ -1013,7 +1013,6 @@
 	<string name="grouptr_attach_unknown_type">Unsupported file type.</string>
 	<string name="grouptr_video">Video</string>
 	<string name="grouptr_image">Image</string>
-	<string name="grouptr_removed_banner">%1$s removed you from this group. You can no longer send messages here.</string>
 	<string name="grouptr_create_nickname_hint">Your name in this group (optional)</string>
 	<string name="grouptr_join_nickname_prompt">Pick a name to use in this group. Leave blank to use your profile name.</string>
 	<string name="grouptr_join_nickname_hint">Your name in this group</string>
@@ -2479,7 +2478,6 @@
 	<string name="wallet_settings_rename">Rename wallet</string>
 	<string name="wallet_settings_change_pw">Change wallet password</string>
 	<string name="wallet_node_add">Add server</string>
-	<string name="wallet_node_test">Test connection</string>
 	<string name="wallet_node_remove">Remove</string>
 	<string name="wallet_node_options">Selected server</string>
 	<string name="wallet_node_host">Host</string>
@@ -2487,7 +2485,6 @@
 	<string name="wallet_node_default">Default</string>
 	<string name="wallet_node_reachable">Server reachable</string>
 	<string name="wallet_node_unreachable">Server did not respond</string>
-	<string name="wallet_node_testing">Testing over Tor…</string>
 	<string name="wallet_node_invalid">Enter a host and port</string>
 	<string name="wallet_rename_title">Rename wallet</string>
 	<string name="wallet_rename_hint">New wallet name</string>
@@ -2504,7 +2501,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Local</string>
 	<string name="wallet_node_mode_plaintext">Plaintext</string>
-	<string name="wallet_node_pin">Pin certificate</string>
 	<string name="wallet_pin_not_tls">This server does not use TLS, so there is no certificate to pin.</string>
 	<string name="wallet_pin_read_failed">Could not read the server certificate over Tor.</string>
 	<string name="wallet_pin_confirm_title">Confirm certificate</string>
@@ -2617,7 +2613,6 @@
 		<item quantity="one">%d member runs an older app and keeps them.</item>
 		<item quantity="other">%d members run an older app and keep them.</item>
 	</plurals>
-	<string name="grouptr_ttl_set_by_creator">Disappearing messages in this group: %1$s. Only the group owner can change this.</string>
 	<plurals name="grouptr_ttl_older_members">
 		<item quantity="one">%d member runs an older app that will not delete their own posts on this timer.</item>
 		<item quantity="other">%d members run an older app that will not delete their own posts on this timer.</item>
@@ -2657,8 +2652,6 @@
 	<string name="grouptr_my_safety_code_message">%1$s\n\nYou have a different code in every new group.</string>
 	<string name="grouptr_member_safety_code_group_message">%2$s\n\nIf %1$s sees the same code under My safety code in this group, the posts shown under this name are theirs.</string>
 	<string name="grouptr_sender_incognito_format">\"%1$s\" (incognito)</string>
-	<string name="grouptr_member_may_add">May add members</string>
-	<string name="grouptr_admins_explained">A member who may add members is an admin. Your phone still signs every change to the member list, so a person an admin adds joins once your phone is online. Only you can remove members and set the timer.</string>
 	<string name="grouptr_member_invite_creator_only">Only the group owner can add members.</string>
 	<string name="reaction_removed_here_only">Removed on this device only: your contact\'s app is too old to remove it on theirs.</string>
 	<string name="startup_data_without_account_message">Zerion found data on this device, but no account key that opens it: the key files are missing or damaged. Nothing has been deleted.\n\nYou can close Zerion and keep the data, or erase everything and start again.</string>
@@ -3033,4 +3026,40 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="restore_pause_yes">Yes, continue</string>
 	<string name="restore_pause_not_now">Not now</string>
 	<string name="invites_paused_banner">Invites paused. Tap to confirm this is your only device.</string>
+	<string name="text_editor_name_hint">Document name</string>
+	<string name="text_editor_body_hint">Start writing…</string>
+	<string name="vault_save_with_password">Save with password</string>
+	<string name="bridges_title">Bridges</string>
+	<string name="bridges_row_summary">Helper services and custom bridges</string>
+	<string name="bridges_status_automatic">Automatic</string>
+	<string name="bridges_status_with">Tor with bridges</string>
+	<string name="bridges_status_without">Tor without bridges</string>
+	<string name="bridges_helper_about">Snowflake is run by volunteers and meek goes through a large cloud provider. A helper is only used to reach Tor and does not see your messages.</string>
+	<string name="bridges_save">Save bridges</string>
+	<string name="updates_title">Updates</string>
+	<string name="updates_row_summary">Version and update checks</string>
+	<string name="updates_available_row">Zerion %1$s is available. Tap for the download details.</string>
+	<string name="updates_note">Update information that cannot be verified is ignored. Installs from a store get their updates from that store.</string>
+	<string name="wallet_settings_fiat">Show fiat value</string>
+	<string name="wallet_fiat_off">Fiat value is off. Getting prices uses the network. Turn it on in wallet settings.</string>
+	<string name="voice_hold_slide_to_cancel">Slide to cancel</string>
+	<string name="voice_hold_slide_up_to_lock">Slide up to lock</string>
+	<string name="voice_hold_keep_under_seconds">Keep it under %1$d seconds</string>
+	<string name="voice_record_start_description">Start recording a voice message</string>
+	<string name="grouptr_admin_rights_explained">An admin can add members, remove members who are not admins, and set the timer. Your phone still signs every change, so what an admin asks for happens once your phone is online. Only you can make or remove admins.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Disappearing messages in this group: %1$s. Only the group owner and admins can change this.</string>
+	<string name="grouptr_member_is_admin">Admin</string>
+	<string name="grouptr_removed_banner_neutral">You were removed from this group. You can no longer send messages here.</string>
+	<string name="grouptr_admin_tag_add_only">(admin, can add members)</string>
+	<string name="grouptr_admin_remove_note">The group owner\'s phone removes them once it is online.</string>
+	<string name="grouptr_admin_remove_requested">Request sent. The group owner\'s phone removes them once it is online.</string>
+	<string name="grouptr_admin_remove_pending">Removal requested, waiting for the group owner\'s phone</string>
+	<string name="grouptr_admin_timer_requested">Request sent. The timer changes once the group owner\'s phone is online.</string>
+	<string name="grouptr_admin_timer_pending">%1$s requested, waiting for the group owner\'s phone</string>
+	<string name="grouptr_admin_request_owner_outdated">The group owner needs a newer version of the app before admins can do this.</string>
+	<string name="grouptr_admin_request_expired">The group owner\'s phone did not answer. Ask again if it is still needed.</string>
+	<string name="grouptr_admin_request_limit">You have sent as many requests as an admin can for now. Try again later.</string>
+	<string name="grouptr_admin_log_title">Changes made by admins</string>
+	<string name="grouptr_admin_log_removed">%1$s removed %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s set disappearing messages to %2$s</string>
 </resources>

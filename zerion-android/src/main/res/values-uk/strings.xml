@@ -610,7 +610,6 @@
 	<string name="wallet_settings_rename">Перейменувати гаманець</string>
 	<string name="wallet_settings_change_pw">Змінити пароль гаманця</string>
 	<string name="wallet_node_add">Додати сервер</string>
-	<string name="wallet_node_test">Перевірити зʼєднання</string>
 	<string name="wallet_node_remove">Видалити</string>
 	<string name="wallet_node_options">Вибраний сервер</string>
 	<string name="wallet_node_host">Хост</string>
@@ -618,7 +617,6 @@
 	<string name="wallet_node_default">За замовчуванням</string>
 	<string name="wallet_node_reachable">Сервер доступний</string>
 	<string name="wallet_node_unreachable">Сервер не відповів</string>
-	<string name="wallet_node_testing">Перевірка через Tor…</string>
 	<string name="wallet_node_invalid">Введіть хост і порт</string>
 	<string name="wallet_rename_title">Перейменувати гаманець</string>
 	<string name="wallet_rename_hint">Нова назва гаманця</string>
@@ -1457,7 +1455,6 @@
 	<string name="grouptr_attach_unknown_type">Непідтримуваний тип файлу.</string>
 	<string name="grouptr_video">Відео</string>
 	<string name="grouptr_image">Зображення</string>
-	<string name="grouptr_removed_banner">%1$s видалив(-ла) вас із цієї групи. Ви більше не можете надсилати тут повідомлення.</string>
 	<string name="grouptr_create_nickname_hint">Ваше ім\'я в цій групі (необов\'язково)</string>
 	<string name="grouptr_join_nickname_prompt">Виберіть ім\'я для цієї групи. Залиште поле порожнім, щоб використовувати ім\'я з профілю.</string>
 	<string name="grouptr_join_nickname_hint">Ваше ім\'я в цій групі</string>
@@ -2340,7 +2337,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Локальний</string>
 	<string name="wallet_node_mode_plaintext">Без шифрування</string>
-	<string name="wallet_node_pin">Закріпити сертифікат</string>
 	<string name="wallet_pin_not_tls">Цей сервер не використовує TLS, тож немає сертифіката для закріплення.</string>
 	<string name="wallet_pin_read_failed">Не вдалося прочитати сертифікат сервера через Tor.</string>
 	<string name="wallet_pin_confirm_title">Підтвердити сертифікат</string>
@@ -2427,7 +2423,6 @@
 		<item quantity="other">%d учасника не є вашими контактами. Дописи доходять до них через телефон власника групи, якщо вони користуються версією 3.0.19 або новішою. Торкніться, щоб дізнатися більше.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Дописи в групі передаються напряму між учасниками, які є контактами одне одного. Ці учасники не є вашими контактами, тому телефон власника групи передає їм ваші дописи, а вам їхні, якщо вони користуються версією 3.0.19 або новішою:\n\n%1$s\n\nДописи надходять після того, як телефон власника їх передасть. Дуже великі дописи передаються лише напряму. Додайте їх у контакти, щоб мати прямий шлях.</string>
-	<string name="grouptr_ttl_set_by_creator">Самознищувані повідомлення в цій групі: %1$s. Змінити це може лише власник групи.</string>
 	<string name="grouptr_sender_alias_format">%1$s (публікує як «%2$s»)</string>
 	<string name="grouptr_sender_unverified_format">«%1$s» (незнайоме вам ім\'я)</string>
 	<string name="grouptr_member_out_of_reach">не ваш контакт, не отримує ваших дописів</string>
@@ -2568,7 +2563,6 @@
 	<string name="grouptr_incognito_name">Ви відображаєтеся як «%1$s»</string>
 	<string name="grouptr_incognito_new_name">Нове ім\'я</string>
 	<string name="grouptr_sender_incognito_format">«%1$s» (інкогніто)</string>
-	<string name="grouptr_member_may_add">Може додавати учасників</string>
 	<string name="grouptr_member_invite_creator_only">Додавати учасників може лише власник групи.</string>
 	<string name="tor_status_entry_relay">Нестабільно</string>
 	<string name="channels_post_edit_failed">Не вдалося змінити допис</string>
@@ -3096,5 +3090,40 @@
 	<string name="voice_call_send_message_instead">Написати повідомлення</string>
 	<string name="voice_call_reply_with_message">Відповісти повідомленням</string>
 	<string name="wallet_xmr_send_confirm_hint">Ви ввели пароль гаманця для цього надсилання. «Підтвердити й надіслати» надішле саме цю транзакцію.</string>
-	<string name="grouptr_admins_explained">Учасник, який може додавати учасників, є адміністратором. Кожну зміну списку учасників, як і раніше, підписує ваш телефон, тому людина, яку додав адміністратор, приєднається, коли ваш телефон буде в мережі. Лише ви можете вилучати учасників і встановлювати таймер.</string>
+	<string name="text_editor_name_hint">Назва документа</string>
+	<string name="text_editor_body_hint">Почніть писати…</string>
+	<string name="vault_save_with_password">Зберегти з паролем</string>
+	<string name="bridges_title">Мости</string>
+	<string name="bridges_row_summary">Допоміжні сервіси та власні мости</string>
+	<string name="bridges_status_automatic">Автоматично</string>
+	<string name="bridges_status_with">Tor із мостами</string>
+	<string name="bridges_status_without">Tor без мостів</string>
+	<string name="bridges_helper_about">Snowflake підтримують волонтери, а meek працює через великого хмарного провайдера. Допоміжний сервіс використовується лише для доступу до Tor і не бачить ваших повідомлень.</string>
+	<string name="bridges_save">Зберегти мости</string>
+	<string name="updates_title">Оновлення</string>
+	<string name="updates_row_summary">Версія та перевірка оновлень</string>
+	<string name="updates_available_row">Доступна версія Zerion %1$s. Торкніться, щоб переглянути відомості про завантаження.</string>
+	<string name="updates_note">Інформація про оновлення, яку не вдалося перевірити, ігнорується. Якщо застосунок установлено з магазину застосунків, оновлення надходять із цього магазину.</string>
+	<string name="wallet_settings_fiat">Показувати вартість у фіатній валюті</string>
+	<string name="wallet_fiat_off">Показ вартості у фіатній валюті вимкнено. Для отримання курсів використовується мережа. Увімкніть його в налаштуваннях гаманця.</string>
+	<string name="voice_hold_slide_to_cancel">Проведіть, щоб скасувати</string>
+	<string name="voice_hold_slide_up_to_lock">Проведіть угору, щоб зафіксувати</string>
+	<string name="voice_hold_keep_under_seconds">Не довше %1$d секунд</string>
+	<string name="voice_record_start_description">Почати запис голосового повідомлення</string>
+	<string name="grouptr_admin_rights_explained">Адміністратор може додавати учасників, видаляти учасників, які не є адміністраторами, і встановлювати таймер. Кожну зміну, як і раніше, підписує ваш телефон, тому те, про що просить адміністратор, виконується, щойно ваш телефон буде в мережі. Призначати й знімати адміністраторів можете лише ви.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Самознищувані повідомлення в цій групі: %1$s. Змінити це можуть лише власник групи й адміністратори.</string>
+	<string name="grouptr_member_is_admin">Адміністратор</string>
+	<string name="grouptr_removed_banner_neutral">Вас видалено з цієї групи. Ви більше не можете надсилати сюди повідомлення.</string>
+	<string name="grouptr_admin_tag_add_only">(адміністратор, може додавати учасників)</string>
+	<string name="grouptr_admin_remove_note">Телефон власника групи видалить учасника, щойно буде в мережі.</string>
+	<string name="grouptr_admin_remove_requested">Запит надіслано. Телефон власника групи видалить учасника, щойно буде в мережі.</string>
+	<string name="grouptr_admin_remove_pending">Надіслано запит на видалення, очікується телефон власника групи</string>
+	<string name="grouptr_admin_timer_requested">Запит надіслано. Таймер зміниться, щойно телефон власника групи буде в мережі.</string>
+	<string name="grouptr_admin_timer_pending">Надіслано запит: %1$s, очікується телефон власника групи</string>
+	<string name="grouptr_admin_request_owner_outdated">Власнику групи потрібна новіша версія застосунку, щоб адміністратори могли це робити.</string>
+	<string name="grouptr_admin_request_expired">Телефон власника групи не відповів. Надішліть запит ще раз, якщо це досі потрібно.</string>
+	<string name="grouptr_admin_request_limit">Ви надіслали стільки запитів, скільки адміністратор поки що може надіслати. Спробуйте пізніше.</string>
+	<string name="grouptr_admin_log_title">Зміни, внесені адміністраторами</string>
+	<string name="grouptr_admin_log_removed">%1$s: видалений учасник %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s: самознищувані повідомлення, встановлено: %2$s</string>
 </resources>

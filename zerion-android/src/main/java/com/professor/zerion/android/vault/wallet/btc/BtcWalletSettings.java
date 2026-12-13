@@ -38,6 +38,8 @@ public final class BtcWalletSettings {
 		}
 	}
 
+	public static final String SHOW_FIAT = "showFiat";
+
 	private static final long PENDING_RETENTION_MS = 7L * 24 * 3600 * 1000;
 	private static final String[] WALLET_SECTIONS =
 			{"privacy", "recv", "chg", "pending", "btc", "fee"};
@@ -96,6 +98,28 @@ public final class BtcWalletSettings {
 				write(o);
 			}
 		} catch (Throwable ignored) {
+		}
+	}
+
+	public boolean showFiat() {
+		try {
+			JSONObject o = readIfPresent();
+			return o == null || o.optBoolean(SHOW_FIAT, true);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	public boolean saveShowFiat(boolean show) {
+		try {
+			synchronized (store.settingsLock) {
+				JSONObject o = read();
+				o.put(SHOW_FIAT, show);
+				write(o);
+			}
+			return true;
+		} catch (Throwable e) {
+			return false;
 		}
 	}
 

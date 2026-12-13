@@ -54,6 +54,7 @@ import com.professor.zerion.android.vault.ui.VaultActivity;
 import com.professor.zerion.android.util.ActivityLaunchers.GetMultipleImagesAdvanced;
 import com.professor.zerion.android.util.ActivityLaunchers.GetMultipleMediaAdvanced;
 import com.professor.zerion.android.util.ActivityLaunchers.OpenMultipleImageDocumentsAdvanced;
+import com.professor.zerion.android.conversation.voice.HoldToRecordButton;
 import com.professor.zerion.android.conversation.voice.VoiceRecordingController;
 import com.professor.zerion.android.contact.add.remote.AddContactActivity;
 import com.professor.zerion.android.util.ActionSheet;
@@ -434,6 +435,14 @@ public class ConversationActivity extends ZerionActivity
 				findViewById(R.id.cancel_recording_button),
 				findViewById(R.id.send_voice_button),
 				textInputView);
+		if (sendController instanceof TextAttachmentController) {
+			voiceHoldButton = voiceRecordingController.bindHoldButton(
+					textInputView.findViewById(R.id.voiceButton),
+					textInputView.findViewById(R.id.inputBox),
+					textInputView.findViewById(R.id.voiceHoldStrip),
+					findViewById(R.id.voiceHoldHints),
+					this::mayRecordVoice);
+		}
 
 		typingIndicator = findViewById(R.id.typingIndicator);
 		setupTypingIndicator();
@@ -629,15 +638,6 @@ public class ConversationActivity extends ZerionActivity
 						.newInstance(viewModel.isOfflineMode());
 				dialog.show(getSupportFragmentManager(), "attachment_picker");
 			});
-
-			attachmentController.setOnVoiceClickListener(v -> {
-				if (!requireVerifiedToSendMedia()) return;
-				if (checkVoicePermission()) {
-					startVoiceRecording();
-				} else {
-					requestVoicePermission();
-				}
-			});
 		}
 
 		android.widget.ImageButton secretNoteButton =
@@ -812,6 +812,8 @@ public class ConversationActivity extends ZerionActivity
 	private java.io.File recordedVideoFile;
 
 	private VoiceRecordingController voiceRecordingController;
+	@Nullable
+	private HoldToRecordButton voiceHoldButton;
 
 	private void launchCamera() {
 		Intent takePictureIntent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
@@ -931,6 +933,13 @@ public class ConversationActivity extends ZerionActivity
 		} else {
 			scrollToBottomButton.hide();
 		}
+	}
+
+	private boolean mayRecordVoice() {
+		if (!requireVerifiedToSendMedia()) return false;
+		if (checkVoicePermission()) return true;
+		requestVoicePermission();
+		return false;
 	}
 
 	private boolean checkVoicePermission() {
@@ -2277,7 +2286,7 @@ public class ConversationActivity extends ZerionActivity
 	}
 
 	private void startVoiceRecording() {
-		voiceRecordingController.startRecording();
+		if (voiceHoldButton != null) voiceHoldButton.onPermissionGranted();
 	}
 
 	@Override

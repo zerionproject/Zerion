@@ -589,7 +589,6 @@
 	<string name="wallet_settings_rename">Преименувай портфейла</string>
 	<string name="wallet_settings_change_pw">Смени паролата на портфейла</string>
 	<string name="wallet_node_add">Добави сървър</string>
-	<string name="wallet_node_test">Тествай връзката</string>
 	<string name="wallet_node_remove">Премахни</string>
 	<string name="wallet_node_options">Избран сървър</string>
 	<string name="wallet_node_host">Хост</string>
@@ -597,7 +596,6 @@
 	<string name="wallet_node_default">По подразбиране</string>
 	<string name="wallet_node_reachable">Сървърът е достъпен</string>
 	<string name="wallet_node_unreachable">Сървърът не отговори</string>
-	<string name="wallet_node_testing">Тестване през Tor…</string>
 	<string name="wallet_node_invalid">Въведете хост и порт</string>
 	<string name="wallet_rename_title">Преименувай портфейла</string>
 	<string name="wallet_rename_hint">Ново име на портфейла</string>
@@ -1308,7 +1306,6 @@
 	<string name="grouptr_attach_unknown_type">Неподдържан тип файл.</string>
 	<string name="grouptr_video">Видео</string>
 	<string name="grouptr_image">Изображение</string>
-	<string name="grouptr_removed_banner">%1$s те премахна от тази група. Вече не можеш да изпращаш съобщения тук.</string>
 	<string name="grouptr_create_nickname_hint">Твоето име в тази група (по желание)</string>
 	<string name="grouptr_join_nickname_prompt">Избери име, което да използваш в тази група. Остави празно, за да използваш името от профила си.</string>
 	<string name="grouptr_join_nickname_hint">Твоето име в тази група</string>
@@ -2191,7 +2188,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Локален</string>
 	<string name="wallet_node_mode_plaintext">Нешифрован</string>
-	<string name="wallet_node_pin">Фиксирай сертификата</string>
 	<string name="wallet_pin_not_tls">Този сървър не използва TLS, така че няма сертификат за фиксиране.</string>
 	<string name="wallet_pin_read_failed">Сертификатът на сървъра не можа да бъде прочетен през Tor.</string>
 	<string name="wallet_pin_confirm_title">Потвърди сертификата</string>
@@ -2276,7 +2272,6 @@
 		<item quantity="other">%d участници не са твои контакти. Публикациите стигат до тях през телефона на собственика на групата, когато използват версия 3.0.19 или по-нова. Докосни за подробности.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Публикациите в групата се предават директно между участници, които са контакти помежду си. Тези участници не са твои контакти, затова телефонът на собственика на групата предава твоите публикации на тях и техните на теб, когато използват версия 3.0.19 или по-нова:\n\n%1$s\n\nПубликациите пристигат, след като телефонът на собственика ги предаде. Много големите публикации се предават само директно. Добави ги като контакти за директен път.</string>
-	<string name="grouptr_ttl_set_by_creator">Изчезващи съобщения в тази група: %1$s. Само собственикът на групата може да промени това.</string>
 	<string name="grouptr_sender_alias_format">%1$s (публикува като „%2$s“)</string>
 	<string name="grouptr_sender_unverified_format">„%1$s“ (име, което не познаваш)</string>
 	<string name="grouptr_member_out_of_reach">не е твой контакт, не получава публикациите ти</string>
@@ -2496,7 +2491,6 @@
 	<string name="grouptr_incognito_name">Показваш се като „%1$s“</string>
 	<string name="grouptr_incognito_new_name">Ново име</string>
 	<string name="grouptr_sender_incognito_format">„%1$s“ (инкогнито)</string>
-	<string name="grouptr_member_may_add">Може да добавя членове</string>
 	<string name="grouptr_member_invite_creator_only">Само собственикът на групата може да добавя членове.</string>
 	<string name="tor_status_entry_relay">Нестабилно</string>
 	<string name="channels_post_edit_failed">Публикацията не можа да бъде редактирана</string>
@@ -2994,5 +2988,40 @@
 	<string name="voice_call_send_message_instead">Изпрати съобщение</string>
 	<string name="voice_call_reply_with_message">Отговори със съобщение</string>
 	<string name="wallet_xmr_send_confirm_hint">За това изпращане вече е въведена паролата за портфейла. „Потвърди и изпрати“ изпраща точно тази транзакция.</string>
-	<string name="grouptr_admins_explained">Участник, който може да добавя членове, е администратор. Твоят телефон все така подписва всяка промяна в списъка с участници, затова човек, добавен от администратор, се присъединява, когато телефонът ти е на линия. Само ти можеш да премахваш участници и да задаваш таймера.</string>
+	<string name="text_editor_name_hint">Име на документа</string>
+	<string name="text_editor_body_hint">Започни да пишеш…</string>
+	<string name="vault_save_with_password">Запази с парола</string>
+	<string name="bridges_title">Мостове</string>
+	<string name="bridges_row_summary">Помощни услуги и собствени мостове</string>
+	<string name="bridges_status_automatic">Автоматично</string>
+	<string name="bridges_status_with">Tor с мостове</string>
+	<string name="bridges_status_without">Tor без мостове</string>
+	<string name="bridges_helper_about">Snowflake се поддържа от доброволци, а meek минава през голям облачен доставчик. Помощната услуга се използва само за достигане до Tor и не вижда съобщенията ти.</string>
+	<string name="bridges_save">Запази мостовете</string>
+	<string name="updates_title">Актуализации</string>
+	<string name="updates_row_summary">Версия и проверки за актуализации</string>
+	<string name="updates_available_row">Наличен е Zerion %1$s. Докосни за подробности за изтеглянето.</string>
+	<string name="updates_note">Информация за актуализация, която не може да бъде проверена, се пренебрегва. Инсталациите от магазин получават актуализациите си от този магазин.</string>
+	<string name="wallet_settings_fiat">Показване на фиатна стойност</string>
+	<string name="wallet_fiat_off">Фиатната стойност е изключена. Получаването на цени използва мрежата. Включи я в настройките на портфейла.</string>
+	<string name="voice_hold_slide_to_cancel">Плъзни за отказ</string>
+	<string name="voice_hold_slide_up_to_lock">Плъзни нагоре за заключване</string>
+	<string name="voice_hold_keep_under_seconds">Нека е под %1$d секунди</string>
+	<string name="voice_record_start_description">Започни запис на гласово съобщение</string>
+	<string name="grouptr_admin_rights_explained">Администраторът може да добавя участници, да премахва участници, които не са администратори, и да задава таймера. Телефонът ти продължава да подписва всяка промяна, така че това, което администратор поиска, се случва, когато телефонът ти е на линия. Само ти можеш да назначаваш и премахваш администратори.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Изчезващи съобщения в тази група: %1$s. Само собственикът на групата и администраторите могат да променят това.</string>
+	<string name="grouptr_member_is_admin">Администратор</string>
+	<string name="grouptr_removed_banner_neutral">Премахнаха те от тази група. Вече не можеш да изпращаш съобщения тук.</string>
+	<string name="grouptr_admin_tag_add_only">(администратор, може да добавя участници)</string>
+	<string name="grouptr_admin_remove_note">Телефонът на собственика на групата ще премахне участника, когато е на линия.</string>
+	<string name="grouptr_admin_remove_requested">Заявката е изпратена. Телефонът на собственика на групата ще премахне участника, когато е на линия.</string>
+	<string name="grouptr_admin_remove_pending">Заявено е премахване, изчаква се телефонът на собственика на групата</string>
+	<string name="grouptr_admin_timer_requested">Заявката е изпратена. Таймерът ще се промени, когато телефонът на собственика на групата е на линия.</string>
+	<string name="grouptr_admin_timer_pending">Заявено: %1$s, изчаква се телефонът на собственика на групата</string>
+	<string name="grouptr_admin_request_owner_outdated">Собственикът на групата се нуждае от по-нова версия на приложението, преди администраторите да могат да правят това.</string>
+	<string name="grouptr_admin_request_expired">Телефонът на собственика на групата не отговори. Поискай отново, ако все още е нужно.</string>
+	<string name="grouptr_admin_request_limit">Изпрати толкова заявки, колкото един администратор може засега. Опитай отново по-късно.</string>
+	<string name="grouptr_admin_log_title">Промени, направени от администратори</string>
+	<string name="grouptr_admin_log_removed">%1$s премахна %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s зададе изчезващи съобщения на %2$s</string>
 </resources>

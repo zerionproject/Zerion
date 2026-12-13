@@ -133,6 +133,8 @@
                 android:paddingEnd="6dp"
                 app:scrollToEnd="false" />
 
+            <include layout="@layout/view_voice_hold_hints" />
+
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/scrollToBottomButton"
                 style="@style/Zerion.FAB.Small"

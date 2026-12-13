@@ -4,6 +4,7 @@ import org.zerionproject.app.api.messaging.MessagingManager;
 import org.zerionproject.app.api.messaging.event.GroupEpochCommitEvent;
 import org.zerionproject.app.api.messaging.event.GroupMemberListSnapshotEvent;
 import org.zerionproject.app.api.messaging.event.GroupMembershipChangedEvent;
+import org.zerionproject.app.api.messaging.event.GroupSettingsChangedEvent;
 import org.zerionproject.app.api.messaging.event.GroupMembershipChangedEvent.ChangeKind;
 import org.zerionproject.app.api.messaging.event.GroupPostDeleteReceivedEvent;
 import org.zerionproject.app.api.messaging.event.GroupPostReceivedEvent;
@@ -77,6 +78,7 @@ final class InviteTestNet {
 	private static final AtomicInteger NEXT_CONTACT = new AtomicInteger(1);
 
 	long now = 1_700_000_000_000L;
+	boolean deliverSettings = false;
 	final List<Node> nodes = new ArrayList<>();
 	final List<Packet> delivered = new ArrayList<>();
 	private final List<Packet> held = new ArrayList<>();
@@ -129,6 +131,8 @@ final class InviteTestNet {
 		private final Map<ContactId, Integer> versions = new HashMap<>();
 		@Nullable
 		Long clockOverride = null;
+		@Nullable
+		java.util.function.Function<BdfList, Exception> failSend = null;
 		private int txnDepth = 0;
 		boolean holdScheduled = false;
 		final List<Runnable> scheduled = new ArrayList<>();
@@ -396,8 +400,15 @@ final class InviteTestNet {
 				case "addLocalMessage": {
 					Message m = (Message) a[a.length == 5 ? 1 : 0];
 					Node to = nodeFor(contactOf(m.getGroupId()));
-					outbox.add(new Packet(this, to, decode(m.getBody()),
-							m.getBody(), m.getTimestamp()));
+					BdfList sentBody = decode(m.getBody());
+					java.util.function.Function<BdfList, Exception> failing =
+							failSend;
+					if (failing != null) {
+						Exception failure = failing.apply(sentBody);
+						if (failure != null) throw failure;
+					}
+					outbox.add(new Packet(this, to, sentBody, m.getBody(),
+							m.getTimestamp()));
 					return null;
 				}
 				case "getMessageIds":
@@ -757,8 +768,18 @@ final class InviteTestNet {
 				case 56:
 				case 57:
 				case 58:
+				case 62:
 					return new GroupTrMemberInviteRecordEvent(from,
 							new MessageId(getRandomId()), type, r);
+				case 46: {
+					if (!deliverSettings) return null;
+					byte[] gid = r.getRaw(1);
+					long timer = r.getLong(2);
+					long ts = r.getLong(3);
+					return new GroupSettingsChangedEvent(from, gid, timer, ts,
+							r.getRaw(4), GroupTrManagerImpl
+							.groupSettingsSignedInput(gid, timer, ts));
+				}
 				default:
 					return null;
 			}

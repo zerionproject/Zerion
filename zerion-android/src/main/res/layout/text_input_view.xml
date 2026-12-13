@@ -18,11 +18,17 @@
 		android:gravity="center_vertical"
 		android:orientation="horizontal">
 
-		<LinearLayout
-			android:id="@+id/inputBox"
+		<FrameLayout
+			android:id="@+id/voiceHoldFrame"
 			android:layout_width="0dp"
 			android:layout_height="wrap_content"
 			android:layout_weight="1"
+			android:layout_gravity="center_vertical">
+
+		<LinearLayout
+			android:id="@+id/inputBox"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
 			android:layout_gravity="center_vertical"
 			android:background="@android:color/transparent"
 			android:gravity="center_vertical"
@@ -66,6 +72,10 @@
 				app:tint="?attr/zerionColorAccentIcon" />
 
 		</LinearLayout>
+
+			<include layout="@layout/view_voice_hold_strip" />
+
+		</FrameLayout>
 
 		<com.professor.zerion.android.view.CompositeSendButton
 			android:id="@+id/compositeSendButton"

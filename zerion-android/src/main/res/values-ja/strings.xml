@@ -1087,7 +1087,6 @@
 	<string name="grouptr_attach_unknown_type">サポートされていないファイル形式です。</string>
 	<string name="grouptr_video">動画</string>
 	<string name="grouptr_image">画像</string>
-	<string name="grouptr_removed_banner">%1$s があなたをこのグループから削除しました。ここではメッセージを送信できなくなりました。</string>
 	<string name="grouptr_create_nickname_hint">このグループでのあなたの名前（任意）</string>
 	<string name="grouptr_join_nickname_prompt">このグループで使う名前を選んでください。空欄にするとプロフィール名を使用します。</string>
 	<string name="grouptr_join_nickname_hint">このグループでのあなたの名前</string>
@@ -1737,7 +1736,6 @@
 	<string name="wallet_settings_rename">ウォレット名を変更</string>
 	<string name="wallet_settings_change_pw">ウォレットパスワードを変更</string>
 	<string name="wallet_node_add">サーバーを追加</string>
-	<string name="wallet_node_test">接続をテスト</string>
 	<string name="wallet_node_remove">削除</string>
 	<string name="wallet_node_options">選択中のサーバー</string>
 	<string name="wallet_node_host">ホスト</string>
@@ -1745,7 +1743,6 @@
 	<string name="wallet_node_default">デフォルト</string>
 	<string name="wallet_node_reachable">サーバーに接続できました</string>
 	<string name="wallet_node_unreachable">サーバーが応答しませんでした</string>
-	<string name="wallet_node_testing">Tor経由でテスト中…</string>
 	<string name="wallet_node_invalid">ホストとポートを入力してください</string>
 	<string name="wallet_rename_title">ウォレット名を変更</string>
 	<string name="wallet_rename_hint">新しいウォレット名</string>
@@ -2180,7 +2177,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">ローカル</string>
 	<string name="wallet_node_mode_plaintext">平文</string>
-	<string name="wallet_node_pin">証明書をピン留め</string>
 	<string name="wallet_pin_not_tls">このサーバーは TLS を使用していないため、ピン留めする証明書がありません。</string>
 	<string name="wallet_pin_read_failed">Tor 経由でサーバー証明書を読み取れませんでした。</string>
 	<string name="wallet_pin_confirm_title">証明書を確認</string>
@@ -2264,7 +2260,6 @@
 		<item quantity="other">%d 人のメンバーはあなたの連絡先ではありません。相手が 3.0.19 以降を使っていれば、投稿はグループのオーナーの端末を通じて届きます。タップして詳細を表示。</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">グループの投稿は、互いに連絡先であるメンバーの間で直接届けられます。次のメンバーはあなたの連絡先ではないため、相手が 3.0.19 以降を使っていれば、グループのオーナーの端末があなたの投稿を相手に、相手の投稿をあなたに中継します:\n\n%1$s\n\n投稿は、オーナーの端末が中継した時点で届きます。非常に大きな投稿は直接でしか届きません。直接届くようにするには、連絡先として追加してください。</string>
-	<string name="grouptr_ttl_set_by_creator">このグループの消えるメッセージ: %1$s。変更できるのはグループのオーナーだけです。</string>
 	<string name="grouptr_sender_alias_format">%1$s（「%2$s」として投稿）</string>
 	<string name="grouptr_sender_unverified_format">「%1$s」（知らない名前）</string>
 	<string name="grouptr_member_out_of_reach">連絡先ではないため、あなたの投稿は届きません</string>
@@ -2468,7 +2463,6 @@
 	<string name="grouptr_incognito_name">「%1$s」として表示されます</string>
 	<string name="grouptr_incognito_new_name">新しい名前</string>
 	<string name="grouptr_sender_incognito_format">「%1$s」（シークレット）</string>
-	<string name="grouptr_member_may_add">メンバーを追加できる</string>
 	<string name="grouptr_member_invite_creator_only">メンバーを追加できるのはグループのオーナーだけです。</string>
 	<string name="tor_status_entry_relay">不安定</string>
 	<string name="channels_post_edit_failed">投稿を編集できませんでした</string>
@@ -2954,5 +2948,40 @@
 	<string name="voice_call_send_message_instead">代わりにメッセージを送信</string>
 	<string name="voice_call_reply_with_message">メッセージで返信</string>
 	<string name="wallet_xmr_send_confirm_hint">この送金のためにウォレットのパスワードを入力済みです。「確認して送金」を押すと、この取引がそのまま送信されます。</string>
-	<string name="grouptr_admins_explained">メンバーを追加できるメンバーが管理者です。メンバーリストの変更には引き続きすべてあなたの端末が署名するため、管理者が追加した人は、あなたの端末がオンラインになった時点で参加します。メンバーの削除とタイマーの設定ができるのはあなただけです。</string>
+	<string name="text_editor_name_hint">ドキュメント名</string>
+	<string name="text_editor_body_hint">書き始める…</string>
+	<string name="vault_save_with_password">パスワード付きで保存</string>
+	<string name="bridges_title">ブリッジ</string>
+	<string name="bridges_row_summary">補助サービスとカスタムブリッジ</string>
+	<string name="bridges_status_automatic">自動</string>
+	<string name="bridges_status_with">ブリッジ経由のTor</string>
+	<string name="bridges_status_without">ブリッジなしのTor</string>
+	<string name="bridges_helper_about">Snowflakeはボランティアが運営しており、meekは大手クラウド事業者を経由します。補助サービスはTorに到達するためだけに使われ、あなたのメッセージを見ることはありません。</string>
+	<string name="bridges_save">ブリッジを保存</string>
+	<string name="updates_title">アップデート</string>
+	<string name="updates_row_summary">バージョンとアップデートの確認</string>
+	<string name="updates_available_row">Zerion %1$sが利用可能です。タップしてダウンロードの詳細を表示します。</string>
+	<string name="updates_note">検証できないアップデート情報は無視されます。ストアからインストールした場合、アップデートはそのストアから配信されます。</string>
+	<string name="wallet_settings_fiat">法定通貨での金額を表示</string>
+	<string name="wallet_fiat_off">法定通貨での金額表示はオフです。価格の取得にはネットワークを使用します。ウォレット設定でオンにしてください。</string>
+	<string name="voice_hold_slide_to_cancel">スライドしてキャンセル</string>
+	<string name="voice_hold_slide_up_to_lock">上にスライドしてロック</string>
+	<string name="voice_hold_keep_under_seconds">%1$d 秒以内にしてください</string>
+	<string name="voice_record_start_description">ボイスメッセージの録音を開始</string>
+	<string name="grouptr_admin_rights_explained">管理者は、メンバーの追加、管理者ではないメンバーの削除、タイマーの設定ができます。すべての変更には引き続きあなたの端末が署名するため、管理者が依頼した内容は、あなたの端末がオンラインになると実行されます。管理者を任命または解除できるのはあなただけです。</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">このグループの消えるメッセージ: %1$s。変更できるのはグループのオーナーと管理者だけです。</string>
+	<string name="grouptr_member_is_admin">管理者</string>
+	<string name="grouptr_removed_banner_neutral">このグループから削除されました。ここではもうメッセージを送信できません。</string>
+	<string name="grouptr_admin_tag_add_only">（管理者、メンバーを追加可能）</string>
+	<string name="grouptr_admin_remove_note">グループのオーナーの端末がオンラインになると、その端末がこのメンバーを削除します。</string>
+	<string name="grouptr_admin_remove_requested">リクエストを送信しました。グループのオーナーの端末がオンラインになると、その端末がこのメンバーを削除します。</string>
+	<string name="grouptr_admin_remove_pending">削除をリクエスト済み、グループのオーナーの端末を待っています</string>
+	<string name="grouptr_admin_timer_requested">リクエストを送信しました。グループのオーナーの端末がオンラインになると、タイマーが変更されます。</string>
+	<string name="grouptr_admin_timer_pending">%1$s をリクエスト済み、グループのオーナーの端末を待っています</string>
+	<string name="grouptr_admin_request_owner_outdated">管理者がこの操作を行えるようにするには、グループのオーナーが新しいバージョンのアプリを使う必要があります。</string>
+	<string name="grouptr_admin_request_expired">グループのオーナーの端末から応答がありませんでした。まだ必要な場合は、もう一度リクエストしてください。</string>
+	<string name="grouptr_admin_request_limit">管理者が現時点で送信できる数のリクエストをすべて送信しました。後でもう一度お試しください。</string>
+	<string name="grouptr_admin_log_title">管理者による変更</string>
+	<string name="grouptr_admin_log_removed">%1$s が %2$s を削除しました</string>
+	<string name="grouptr_admin_log_timer">%1$s が消えるメッセージを %2$s に設定しました</string>
 </resources>

@@ -916,7 +916,6 @@
 	<string name="grouptr_attach_unknown_type">Seurt restr n\'eo ket skoret.</string>
 	<string name="grouptr_video">Video</string>
 	<string name="grouptr_image">Skeudenn</string>
-	<string name="grouptr_removed_banner">Dilemet oc\'h bet eus ar strollad-mañ gant %1$s. Ne c\'hallit ket kas kemennadennoù amañ ken.</string>
 	<string name="grouptr_create_nickname_hint">Hoc\'h anv er strollad-mañ (diret)</string>
 	<string name="grouptr_join_nickname_prompt">Dibabit un anv da implijout er strollad-mañ. Lezit goullo evit implijout anv ho profil.</string>
 	<string name="grouptr_join_nickname_hint">Hoc\'h anv er strollad-mañ</string>
@@ -2126,7 +2125,6 @@
 	<string name="wallet_settings_rename">Adenvel ar yalc\'h</string>
 	<string name="wallet_settings_change_pw">Cheñch ger-tremen ar yalc\'h</string>
 	<string name="wallet_node_add">Ouzhpennañ ur servijer</string>
-	<string name="wallet_node_test">Amprouiñ ar c\'hennask</string>
 	<string name="wallet_node_remove">Dilemel</string>
 	<string name="wallet_node_options">Servijer diuzet</string>
 	<string name="wallet_node_host">Ostiz</string>
@@ -2134,7 +2132,6 @@
 	<string name="wallet_node_default">Dre ziouer</string>
 	<string name="wallet_node_reachable">Tizhus eo ar servijer</string>
 	<string name="wallet_node_unreachable">N\'en deus ket respontet ar servijer</string>
-	<string name="wallet_node_testing">Oc\'h amprouiñ dre Tor…</string>
 	<string name="wallet_node_invalid">Roit un ostiz hag ur porzh</string>
 	<string name="wallet_rename_title">Adenvel ar yalc\'h</string>
 	<string name="wallet_rename_hint">Anv nevez ar yalc\'h</string>
@@ -2151,7 +2148,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Lec\'hel</string>
 	<string name="wallet_node_mode_plaintext">Dienrineget</string>
-	<string name="wallet_node_pin">Spilhennañ an testeni</string>
 	<string name="wallet_pin_not_tls">Ne implij ket ar servijer-mañ TLS, neuze n\'eus testeni ebet da spilhennañ.</string>
 	<string name="wallet_pin_read_failed">N\'eus ket bet gallet lenn testeni ar servijer dre Tor.</string>
 	<string name="wallet_pin_confirm_title">Kadarnaat an testeni</string>
@@ -2250,7 +2246,6 @@
 		<item quantity="other">%d ezel n\'int ket en ho tarempredoù. Resev a reont ar c\'hemennadennoù dre bellgomzer perc\'henn ar strollad pa implijont 3.0.19 pe nevesoc\'h. Touchit evit ar munudoù.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Kemennadennoù ar strollad a dremen war-eeun etre an izili a zo darempredoù an eil d\'egile. An izili-mañ n\'int ket darempredoù deoc\'h, neuze e kas pellgomzer perc\'henn ar strollad ho kemennadennoù dezho hag o re deoc\'h, pa implijont 3.0.19 pe nevesoc\'h:\n\n%1$s\n\nDegouezhout a ra ar c\'hemennadennoù ur wech kaset gant pellgomzer ar perc\'henn. Ar c\'hemennadennoù bras-tre ne dremenont nemet war-eeun. Ouzhpennit anezho evel darempredoù evit kaout un hent war-eeun.</string>
-	<string name="grouptr_ttl_set_by_creator">Kemennadennoù a steuz er strollad-mañ: %1$s. Perc\'henn ar strollad hepken a c\'hall cheñch an dra-se.</string>
 	<string name="grouptr_sender_alias_format">%1$s (o skrivañ evel « %2$s »)</string>
 	<string name="grouptr_sender_unverified_format">« %1$s » (n\'eo ket un anv anavezet ganeoc\'h)</string>
 	<string name="grouptr_member_out_of_reach">n\'eo ket un darempred deoc\'h, ne resev ket ho kemennadennoù</string>
@@ -2532,7 +2527,6 @@
 	<string name="grouptr_incognito_name">Diskouezet oc\'h evel « %1$s »</string>
 	<string name="grouptr_incognito_new_name">Anv nevez</string>
 	<string name="grouptr_sender_incognito_format">« %1$s » (dianav)</string>
-	<string name="grouptr_member_may_add">A c\'hall ouzhpennañ izili</string>
 	<string name="grouptr_member_invite_creator_only">Perc\'henn ar strollad hepken a c\'hall ouzhpennañ izili.</string>
 	<string name="tor_status_entry_relay">Diaketus</string>
 	<string name="channels_post_edit_failed">N\'eus ket bet gallet kemmañ an embannadenn</string>
@@ -3076,5 +3070,40 @@
 	<string name="voice_call_send_message_instead">Kas ur gemennadenn kentoc\'h</string>
 	<string name="voice_call_reply_with_message">Respont gant ur gemennadenn</string>
 	<string name="wallet_xmr_send_confirm_hint">Skrivet hoc\'h eus ger-tremen ar yalc\'h evit ar c\'has-mañ. Kadarnaat a gas an dreuzgwerzh resis-mañ.</string>
-	<string name="grouptr_admins_explained">Un ezel a c\'hall ouzhpennañ izili a zo merour. Sinañ a ra ho pellgomzer kement kemm e roll an izili c\'hoazh, setu e teu un den ouzhpennet gant ur merour er strollad pa vez ho pellgomzer enlinenn. C\'hwi hepken a c\'hall dilemel izili ha reizhañ an amzerier.</string>
+	<string name="text_editor_name_hint">Anv an teul</string>
+	<string name="text_editor_body_hint">Krogit da skrivañ…</string>
+	<string name="vault_save_with_password">Enrollañ gant ur ger-tremen</string>
+	<string name="bridges_title">Pontoù</string>
+	<string name="bridges_row_summary">Servijoù skoazell ha pontoù personelaet</string>
+	<string name="bridges_status_automatic">Emgefreek</string>
+	<string name="bridges_status_with">Tor gant pontoù</string>
+	<string name="bridges_status_without">Tor hep pontoù</string>
+	<string name="bridges_helper_about">Snowflake a zo dalc\'het gant tud a-youl-vat ha meek a dremen dre ur pourchaser koumoul bras. Ne vez implijet ur skoazeller nemet evit tizhout Tor, ha ne wel ket ho kemennadennoù.</string>
+	<string name="bridges_save">Enrollañ ar pontoù</string>
+	<string name="updates_title">Hizivadennoù</string>
+	<string name="updates_row_summary">Handelv ha gwiriañ an hizivadennoù</string>
+	<string name="updates_available_row">Zerion %1$s a zo hegerz. Touchit evit gwelet munudoù ar pellgargañ.</string>
+	<string name="updates_note">An titouroù hizivaat na c\'haller ket gwiriañ ne vezont ket kemeret e kont. Ar staliadurioù diwar ur stal arloadoù a resev o hizivadennoù digant ar stal-se.</string>
+	<string name="wallet_settings_fiat">Diskouez an talvoud fiat</string>
+	<string name="wallet_fiat_off">Lazhet eo an talvoud fiat. Evit kaout ar prizioù e vez implijet ar rouedad. Gweredekait anezhañ e arventennoù ar yalc\'h.</string>
+	<string name="voice_hold_slide_to_cancel">Riklit evit nullañ</string>
+	<string name="voice_hold_slide_up_to_lock">Riklit war-grec\'h evit prennañ</string>
+	<string name="voice_hold_keep_under_seconds">Chomit dindan %1$d eilenn</string>
+	<string name="voice_record_start_description">Kregiñ da enrollañ ur gemennadenn mouezh</string>
+	<string name="grouptr_admin_rights_explained">Ur merour a c\'hall ouzhpennañ izili, dilemel izili ha n\'int ket merourien, ha termeniñ an amzerier. Ho pellgomzer a sin bepred pep kemm, neuze e c\'hoarvez ar pezh a c\'houlenn ur merour kerkent ha ma vez enlinenn ho pellgomzer. C\'hwi hepken a c\'hall envel pe dilemel merourien.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Kemennadennoù a steuz er strollad-mañ: %1$s. Perc\'henn ar strollad hag ar verourien hepken a c\'hall kemmañ an dra-se.</string>
+	<string name="grouptr_member_is_admin">Merour</string>
+	<string name="grouptr_removed_banner_neutral">Dilemet oc\'h bet eus ar strollad-mañ. Ne c\'hallit ket mui kas kemennadennoù amañ.</string>
+	<string name="grouptr_admin_tag_add_only">(merour, a c\'hall ouzhpennañ izili)</string>
+	<string name="grouptr_admin_remove_note">Pellgomzer perc\'henn ar strollad a zilam an ezel kerkent ha ma vez enlinenn.</string>
+	<string name="grouptr_admin_remove_requested">Goulenn kaset. Pellgomzer perc\'henn ar strollad a zilam an ezel kerkent ha ma vez enlinenn.</string>
+	<string name="grouptr_admin_remove_pending">Dilemel goulennet, o c\'hortoz pellgomzer perc\'henn ar strollad</string>
+	<string name="grouptr_admin_timer_requested">Goulenn kaset. Kemmañ a ra an amzerier kerkent ha ma vez enlinenn pellgomzer perc\'henn ar strollad.</string>
+	<string name="grouptr_admin_timer_pending">%1$s goulennet, o c\'hortoz pellgomzer perc\'henn ar strollad</string>
+	<string name="grouptr_admin_request_owner_outdated">Ezhomm en deus perc\'henn ar strollad eus un handelv nevesoc\'h eus an arload a-raok ma c\'hallfe ar verourien ober an dra-se.</string>
+	<string name="grouptr_admin_request_expired">N\'en deus ket respontet pellgomzer perc\'henn ar strollad. Goulennit en-dro ma vez ezhomm c\'hoazh.</string>
+	<string name="grouptr_admin_request_limit">Kaset hoc\'h eus kement a c\'houlennoù ha ma c\'hall ur merour evit ar mare. Klaskit en-dro diwezhatoc\'h.</string>
+	<string name="grouptr_admin_log_title">Kemmoù graet gant ar verourien</string>
+	<string name="grouptr_admin_log_removed">Dilemet eo bet %2$s gant %1$s</string>
+	<string name="grouptr_admin_log_timer">Kemennadennoù a steuz termenet gant %1$s: %2$s</string>
 </resources>

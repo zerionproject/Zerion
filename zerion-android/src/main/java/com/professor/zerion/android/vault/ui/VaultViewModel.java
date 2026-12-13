@@ -313,16 +313,57 @@ public class VaultViewModel extends AndroidViewModel {
 		return priceStale;
 	}
 
+	interface PriceSource {
+		com.professor.zerion.android.vault.wallet.btc.BtcPrice.Rates fetch(
+				int socksPort, String isolationTag) throws IOException;
+	}
+
+	private volatile PriceSource priceSource =
+			com.professor.zerion.android.vault.wallet.btc.BtcPrice::fetch;
+
+	void usePriceSource(PriceSource source) {
+		priceSource = source;
+	}
+
+	private final MutableLiveData<Boolean> showFiat = new MutableLiveData<>();
+
+	public LiveData<Boolean> getShowFiat() {
+		return showFiat;
+	}
+
+	public void loadShowFiat() {
+		CRYPTO_EXECUTOR.execute(() ->
+				showFiat.postValue(walletSettings.showFiat()));
+	}
+
+	public void saveShowFiat(boolean show) {
+		CRYPTO_EXECUTOR.execute(() -> {
+			boolean saved = walletSettings.saveShowFiat(show);
+			boolean now = saved ? show : walletSettings.showFiat();
+			if (!now) {
+				btcRates.postValue(null);
+			}
+			showFiat.postValue(now);
+			if (now) {
+				loadCachedPrice();
+				loadPrice();
+			}
+		});
+	}
+
 	public void loadPrice() {
 		WALLET_EXECUTOR.execute(() -> {
 			try {
+				if (!walletSettings.showFiat()) {
+					return;
+				}
 				String id = currentWalletId;
 				String priceTag = com.professor.zerion.android.vault.wallet.btc
 						.TorIsolation.price(id != null ? id : "session");
 				com.professor.zerion.android.vault.wallet.btc.BtcPrice.Rates r =
-						com.professor.zerion.android.vault.wallet.btc.BtcPrice
-								.fetch(torSocksPort, priceTag);
-				boolean usable = r != null && !r.isEmpty();
+						priceSource.fetch(torSocksPort, priceTag);
+				boolean usable = r != null && !r.isEmpty()
+						&& walletSettings.showFiat();
 				if (usable) {
 					walletSettings.saveRates(r);
 					priceStale.postValue(false);
@@ -336,6 +377,9 @@ public class VaultViewModel extends AndroidViewModel {
 	public void loadCachedPrice() {
 		CRYPTO_EXECUTOR.execute(() -> {
 			try {
+				if (!walletSettings.showFiat()) {
+					return;
+				}
 				BtcWalletSettings.CachedPrice price =
 						walletSettings.cachedPrice();
 				String cached = price.ratesJson;

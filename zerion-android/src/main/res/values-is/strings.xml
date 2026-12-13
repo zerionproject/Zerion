@@ -567,7 +567,6 @@
 	<string name="wallet_settings_rename">Endurnefna veski</string>
 	<string name="wallet_settings_change_pw">Breyta lykilorði veskis</string>
 	<string name="wallet_node_add">Bæta við þjóni</string>
-	<string name="wallet_node_test">Prófa tengingu</string>
 	<string name="wallet_node_remove">Fjarlægja</string>
 	<string name="wallet_node_options">Valinn þjónn</string>
 	<string name="wallet_node_host">Hýsill</string>
@@ -575,7 +574,6 @@
 	<string name="wallet_node_default">Sjálfgefið</string>
 	<string name="wallet_node_reachable">Náðist í þjón</string>
 	<string name="wallet_node_unreachable">Þjónninn svaraði ekki</string>
-	<string name="wallet_node_testing">Prófa um Tor…</string>
 	<string name="wallet_node_invalid">Sláðu inn hýsil og gátt</string>
 	<string name="wallet_rename_title">Endurnefna veski</string>
 	<string name="wallet_rename_hint">Nýtt heiti veskis</string>
@@ -1402,7 +1400,6 @@
 	<string name="grouptr_attach_unknown_type">Skráartegund er ekki studd.</string>
 	<string name="grouptr_video">Myndskeið</string>
 	<string name="grouptr_image">Mynd</string>
-	<string name="grouptr_removed_banner">%1$s fjarlægði þig úr þessum hópi. Þú getur ekki lengur sent skilaboð hér.</string>
 	<string name="grouptr_create_nickname_hint">Nafnið þitt í þessum hópi (valfrjálst)</string>
 	<string name="grouptr_join_nickname_prompt">Veldu nafn til að nota í þessum hópi. Hafðu autt til að nota prófílnafnið þitt.</string>
 	<string name="grouptr_join_nickname_hint">Nafnið þitt í þessum hópi</string>
@@ -2302,7 +2299,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Staðbundið</string>
 	<string name="wallet_node_mode_plaintext">Ódulritað</string>
-	<string name="wallet_node_pin">Festa skilríki</string>
 	<string name="wallet_pin_not_tls">Þessi þjónn notar ekki TLS, svo það eru engin skilríki til að festa.</string>
 	<string name="wallet_pin_read_failed">Ekki tókst að lesa skilríki þjónsins um Tor.</string>
 	<string name="wallet_pin_confirm_title">Staðfesta skilríki</string>
@@ -2387,7 +2383,6 @@
 		<item quantity="other">%d meðlimir eru ekki tengiliðir þínir. Færslur berast þeim í gegnum síma eiganda hópsins þegar þeir nota 3.0.19 eða nýrra. Ýttu til að sjá nánar.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Færslur í hópnum fara beint á milli meðlima sem eru tengiliðir hver annars. Þessir meðlimir eru ekki tengiliðir þínir, svo sími eiganda hópsins sendir færslurnar þínar áfram til þeirra og færslurnar þeirra til þín, þegar þeir nota 3.0.19 eða nýrra:\n\n%1$s\n\nFærslur berast þegar sími eigandans hefur sent þær áfram. Mjög stórar færslur fara aðeins beint. Bættu þeim við sem tengiliðum til að fá beina leið.</string>
-	<string name="grouptr_ttl_set_by_creator">Sjálfeyðandi skilaboð í þessum hópi: %1$s. Aðeins eigandi hópsins getur breytt þessu.</string>
 	<string name="grouptr_sender_alias_format">%1$s (birtir sem „%2$s“)</string>
 	<string name="grouptr_sender_unverified_format">„%1$s“ (ekki nafn sem þú þekkir)</string>
 	<string name="grouptr_member_out_of_reach">ekki tengiliður þinn, fær ekki færslurnar þínar</string>
@@ -2498,7 +2493,6 @@
 	<string name="grouptr_incognito_name">Þú birtist sem „%1$s“</string>
 	<string name="grouptr_incognito_new_name">Nýtt nafn</string>
 	<string name="grouptr_sender_incognito_format">„%1$s“ (huliðsstilling)</string>
-	<string name="grouptr_member_may_add">Má bæta við meðlimum</string>
 	<string name="grouptr_member_invite_creator_only">Aðeins eigandi hópsins getur bætt við meðlimum.</string>
 	<string name="tor_status_entry_relay">Óstöðugt</string>
 	<string name="channels_post_edit_failed">Ekki tókst að breyta færslunni</string>
@@ -2996,5 +2990,40 @@
 	<string name="voice_call_send_message_instead">Senda skilaboð í staðinn</string>
 	<string name="voice_call_reply_with_message">Svara með skilaboðum</string>
 	<string name="wallet_xmr_send_confirm_hint">Þú slóst inn lykilorð veskisins fyrir þessa sendingu. Staðfesta sendir nákvæmlega þessa færslu.</string>
-	<string name="grouptr_admins_explained">Meðlimur sem má bæta við meðlimum er stjórnandi. Síminn þinn undirritar áfram hverja breytingu á meðlimalistanum, þannig að sá sem stjórnandi bætir við kemur inn í hópinn þegar síminn þinn er á netinu. Aðeins þú getur fjarlægt meðlimi og stillt tímastillinn.</string>
+	<string name="text_editor_name_hint">Heiti skjals</string>
+	<string name="text_editor_body_hint">Byrjaðu að skrifa…</string>
+	<string name="vault_save_with_password">Vista með lykilorði</string>
+	<string name="bridges_title">Brýr</string>
+	<string name="bridges_row_summary">Hjálparþjónustur og sérsniðnar brýr</string>
+	<string name="bridges_status_automatic">Sjálfvirkt</string>
+	<string name="bridges_status_with">Tor með brúm</string>
+	<string name="bridges_status_without">Tor án brúa</string>
+	<string name="bridges_helper_about">Sjálfboðaliðar reka Snowflake og meek fer í gegnum stóran skýjaþjónustuaðila. Hjálparþjónusta er aðeins notuð til að ná til Tor og sér ekki skilaboðin þín.</string>
+	<string name="bridges_save">Vista brýr</string>
+	<string name="updates_title">Uppfærslur</string>
+	<string name="updates_row_summary">Útgáfa og leit að uppfærslum</string>
+	<string name="updates_available_row">Zerion %1$s er í boði. Ýttu til að sjá upplýsingar um niðurhal.</string>
+	<string name="updates_note">Upplýsingar um uppfærslur sem ekki er hægt að sannreyna eru hunsaðar. Uppsetningar úr forritaverslun fá uppfærslur sínar úr þeirri verslun.</string>
+	<string name="wallet_settings_fiat">Sýna fiat-virði</string>
+	<string name="wallet_fiat_off">Slökkt er á fiat-virði. Netið er notað til að sækja verð. Kveiktu á því í stillingum veskis.</string>
+	<string name="voice_hold_slide_to_cancel">Dragðu til að hætta við</string>
+	<string name="voice_hold_slide_up_to_lock">Dragðu upp til að læsa</string>
+	<string name="voice_hold_keep_under_seconds">Hafðu þau styttri en %1$d sekúndur</string>
+	<string name="voice_record_start_description">Byrja að taka upp raddskilaboð</string>
+	<string name="grouptr_admin_rights_explained">Stjórnandi getur bætt við meðlimum, fjarlægt meðlimi sem eru ekki stjórnendur og stillt tímastillinn. Síminn þinn undirritar áfram hverja breytingu, svo það sem stjórnandi biður um gerist þegar síminn þinn kemst á netið. Aðeins þú getur skipað eða fjarlægt stjórnendur.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Sjálfeyðandi skilaboð í þessum hópi: %1$s. Aðeins eigandi hópsins og stjórnendur geta breytt þessu.</string>
+	<string name="grouptr_member_is_admin">Stjórnandi</string>
+	<string name="grouptr_removed_banner_neutral">Þú varst fjarlægð/ur úr þessum hópi. Þú getur ekki lengur sent skilaboð hér.</string>
+	<string name="grouptr_admin_tag_add_only">(stjórnandi, getur bætt við meðlimum)</string>
+	<string name="grouptr_admin_remove_note">Sími eiganda hópsins fjarlægir meðliminn þegar síminn kemst á netið.</string>
+	<string name="grouptr_admin_remove_requested">Beiðni send. Sími eiganda hópsins fjarlægir meðliminn þegar síminn kemst á netið.</string>
+	<string name="grouptr_admin_remove_pending">Óskað eftir fjarlægingu, beðið eftir síma eiganda hópsins</string>
+	<string name="grouptr_admin_timer_requested">Beiðni send. Tímastillirinn breytist þegar sími eiganda hópsins kemst á netið.</string>
+	<string name="grouptr_admin_timer_pending">Umbeðið: %1$s, beðið eftir síma eiganda hópsins</string>
+	<string name="grouptr_admin_request_owner_outdated">Eigandi hópsins þarf nýrri útgáfu af forritinu áður en stjórnendur geta gert þetta.</string>
+	<string name="grouptr_admin_request_expired">Sími eiganda hópsins svaraði ekki. Sendu beiðnina aftur ef þess er enn þörf.</string>
+	<string name="grouptr_admin_request_limit">Þú hefur sent eins margar beiðnir og stjórnandi getur í bili. Reyndu aftur síðar.</string>
+	<string name="grouptr_admin_log_title">Breytingar sem stjórnendur gerðu</string>
+	<string name="grouptr_admin_log_removed">%1$s fjarlægði %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s stillti sjálfeyðandi skilaboð: %2$s</string>
 </resources>

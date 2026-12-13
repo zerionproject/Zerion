@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:id="@+id/voiceHoldHints"
+	android:layout_width="wrap_content"
+	android:layout_height="wrap_content"
+	android:layout_gravity="bottom|center_horizontal"
+	android:layout_marginStart="56dp"
+	android:layout_marginEnd="56dp"
+	android:layout_marginBottom="8dp"
+	android:gravity="center_horizontal"
+	android:orientation="vertical"
+	android:visibility="gone"
+	tools:visibility="visible">
+
+	<TextView
+		android:id="@+id/voiceHoldAdvice"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:accessibilityLiveRegion="polite"
+		android:background="@drawable/bg_composer"
+		android:gravity="center"
+		android:paddingStart="16dp"
+		android:paddingTop="8dp"
+		android:paddingEnd="16dp"
+		android:paddingBottom="8dp"
+		android:textColor="?attr/zerionColorOnSurface"
+		android:visibility="gone"
+		tools:text="Keep it under 30 seconds"
+		tools:visibility="visible"
+		android:textAppearance="@style/TextAppearance.Zerion.Caption" />
+
+	<TextView
+		android:id="@+id/voiceHoldSlideHint"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp"
+		android:background="@drawable/bg_composer"
+		android:drawablePadding="6dp"
+		android:drawableTint="?attr/zerionColorOnSurfaceMuted"
+		android:gravity="center"
+		android:paddingStart="12dp"
+		android:paddingTop="6dp"
+		android:paddingEnd="16dp"
+		android:paddingBottom="6dp"
+		android:text="@string/voice_hold_slide_to_cancel"
+		android:textColor="?attr/zerionColorOnSurfaceMuted"
+		android:visibility="gone"
+		tools:visibility="visible"
+		android:textAppearance="@style/TextAppearance.Zerion.Caption"
+		app:drawableStartCompat="@drawable/ic_arrow_back" />
+
+</LinearLayout>

@@ -138,6 +138,8 @@
 				android:paddingBottom="8dp"
 				android:scrollbars="vertical" />
 
+			<include layout="@layout/view_voice_hold_hints" />
+
 			<TextView
 				android:id="@+id/emptyState"
 				android:layout_width="match_parent"
@@ -198,12 +200,18 @@
 				android:paddingTop="4dp"
 				android:paddingBottom="4dp">
 
-				<LinearLayout
-					android:id="@+id/inputBox"
+				<FrameLayout
+					android:id="@+id/voiceHoldFrame"
 					android:layout_width="0dp"
 					android:layout_height="wrap_content"
 					android:layout_gravity="center_vertical"
-					android:layout_weight="1"
+					android:layout_weight="1">
+
+				<LinearLayout
+					android:id="@+id/inputBox"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_gravity="center_vertical"
 					android:background="@android:color/transparent"
 					android:gravity="center_vertical"
 					android:orientation="horizontal">
@@ -246,6 +254,10 @@
 
 				</LinearLayout>
 
+					<include layout="@layout/view_voice_hold_strip" />
+
+				</FrameLayout>
+
 				<FrameLayout
 					android:layout_width="48dp"
 					android:layout_height="48dp"
@@ -256,7 +268,7 @@
 						android:layout_width="48dp"
 						android:layout_height="48dp"
 						android:background="@drawable/bg_composer_send"
-						android:foreground="?attr/selectableItemBackgroundBorderless"
+						android:foreground="@drawable/fg_ripple_round"
 						android:clickable="true"
 						android:contentDescription="@string/record_voice_message"
 						android:focusable="true"
@@ -270,7 +282,7 @@
 						android:layout_width="48dp"
 						android:layout_height="48dp"
 						android:background="@drawable/bg_composer_send"
-						android:foreground="?attr/selectableItemBackgroundBorderless"
+						android:foreground="@drawable/fg_ripple_round"
 						android:clickable="true"
 						android:contentDescription="@string/grouptr_send"
 						android:enabled="false"
@@ -333,7 +345,7 @@
 					android:layout_width="48dp"
 					android:layout_height="48dp"
 					android:background="@drawable/bg_composer_send"
-					android:foreground="?attr/selectableItemBackgroundBorderless"
+					android:foreground="@drawable/fg_ripple_round"
 					android:clickable="true"
 					android:contentDescription="@string/grouptr_send"
 					android:focusable="true"

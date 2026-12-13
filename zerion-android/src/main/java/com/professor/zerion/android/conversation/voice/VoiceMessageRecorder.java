@@ -16,7 +16,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.inject.Inject;
 
@@ -34,6 +36,13 @@ public class VoiceMessageRecorder {
 	private static final int MAX_ENCRYPTED_PAYLOAD_SIZE = 250_000;
 
 	private static final int PROGRESS_UPDATE_INTERVAL_MS = 100;
+	private static final long PREVIOUS_SESSION_WAIT_MS = 1_000L;
+
+	public static final class TooShort extends IllegalStateException {
+		TooShort() {
+			super("Recording too short (min " + MIN_DURATION_MS + "ms)");
+		}
+	}
 
 	private final Context context;
 	private final Executor ioExecutor;
@@ -44,6 +53,11 @@ public class VoiceMessageRecorder {
 	private Thread recordingThread;
 	private final AtomicBoolean isRecording = new AtomicBoolean(false);
 	private final AtomicBoolean isCancelled = new AtomicBoolean(false);
+	private final Object startLock = new Object();
+	private boolean startPending;
+	private boolean cancelBeforeStart;
+	private boolean stopBeforeStart;
+	private CountDownLatch sessionEnd;
 	private ByteArrayOutputStream accumulatedPcm;
 	private byte[] currentGroupId;
 	private VoiceMemoKeys currentKeys;
@@ -77,7 +91,16 @@ public class VoiceMessageRecorder {
 			return false;
 		}
 
-		if (isRecording.get()) {
+		boolean busy;
+		synchronized (startLock) {
+			busy = startPending || isRecording.get();
+			if (!busy) {
+				startPending = true;
+				cancelBeforeStart = false;
+				stopBeforeStart = false;
+			}
+		}
+		if (busy) {
 			callback.onError(new IllegalStateException("Recording already in progress"));
 			return false;
 		}
@@ -86,6 +109,11 @@ public class VoiceMessageRecorder {
 			try {
 				initializeStreamingRecording(groupId, keys, callback);
 			} catch (Exception e) {
+				synchronized (startLock) {
+					startPending = false;
+					cancelBeforeStart = false;
+					stopBeforeStart = false;
+				}
 				cleanup();
 				callback.onError(e);
 			}
@@ -94,10 +122,49 @@ public class VoiceMessageRecorder {
 		return true;
 	}
 
+	private boolean stopOrCancelAskedBeforeStart() {
+		synchronized (startLock) {
+			return cancelBeforeStart || stopBeforeStart;
+		}
+	}
+
+	private void endBeforeStart(EncryptedChunkCallback callback) {
+		boolean cancelled;
+		synchronized (startLock) {
+			cancelled = cancelBeforeStart;
+			startPending = false;
+			cancelBeforeStart = false;
+			stopBeforeStart = false;
+		}
+		if (audioRecord != null) {
+			try {
+				audioRecord.release();
+			} catch (IllegalStateException ignored) {
+			}
+			audioRecord = null;
+		}
+		if (cancelled) {
+			mainHandler.post(callback::onCancelled);
+		} else {
+			mainHandler.post(() -> callback.onError(new TooShort()));
+		}
+	}
+
 	@android.annotation.SuppressLint("MissingPermission")
 	private void initializeStreamingRecording(byte[] groupId,
 			VoiceMemoKeys keys, EncryptedChunkCallback callback)
 			throws Exception {
+		CountDownLatch previous;
+		synchronized (startLock) {
+			previous = sessionEnd;
+		}
+		if (previous != null) {
+			previous.await(PREVIOUS_SESSION_WAIT_MS, TimeUnit.MILLISECONDS);
+		}
+		if (stopOrCancelAskedBeforeStart()) {
+			endBeforeStart(callback);
+			return;
+		}
 		int minBufferSize = AudioRecord.getMinBufferSize(
 				SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT);
 
@@ -118,19 +185,39 @@ public class VoiceMessageRecorder {
 		if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) {
 			throw new IllegalStateException("AudioRecord initialization failed");
 		}
+		boolean armed;
+		synchronized (startLock) {
+			armed = !cancelBeforeStart && !stopBeforeStart;
+			if (armed) {
+				startPending = false;
+				isRecording.set(true);
+				isCancelled.set(false);
+			}
+		}
+		if (!armed) {
+			endBeforeStart(callback);
+			return;
+		}
 		currentGroupId = Arrays.copyOf(groupId, groupId.length);
 		currentKeys = keys;
 		currentEncryptedCallback = callback;
 		accumulatedPcm = new ByteArrayOutputStream();
-
-		isRecording.set(true);
-		isCancelled.set(false);
 		recordingStartTime = System.currentTimeMillis();
 
 		audioRecord.startRecording();
 
 		mainHandler.post(callback::onRecordingStarted);
-		recordingThread = new Thread(() -> accumulatingRecordingLoop(callback));
+		CountDownLatch end = new CountDownLatch(1);
+		synchronized (startLock) {
+			sessionEnd = end;
+		}
+		recordingThread = new Thread(() -> {
+			try {
+				accumulatingRecordingLoop(callback);
+			} finally {
+				end.countDown();
+			}
+		});
 		recordingThread.start();
 	}
 
@@ -138,6 +225,7 @@ public class VoiceMessageRecorder {
 	private void accumulatingRecordingLoop(EncryptedChunkCallback callback) {
 		byte[] buffer = new byte[CHUNK_SIZE];
 		long lastProgressUpdate = System.currentTimeMillis();
+		boolean readAttempted = false;
 
 		try {
 			while (isRecording.get() && !isCancelled.get()) {
@@ -150,6 +238,7 @@ public class VoiceMessageRecorder {
 				}
 
 				int bytesRead = audioRecord.read(buffer, 0, CHUNK_SIZE);
+				readAttempted = true;
 
 				if (bytesRead == AudioRecord.ERROR_INVALID_OPERATION) {
 					throw new IllegalStateException("AudioRecord in invalid state");
@@ -172,10 +261,11 @@ public class VoiceMessageRecorder {
 
 			if (isCancelled.get()) {
 				mainHandler.post(callback::onCancelled);
-			} else if (finalDuration < MIN_DURATION_MS) {
+			} else if (finalDuration < MIN_DURATION_MS || !readAttempted) {
+				mainHandler.post(() -> callback.onError(new TooShort()));
+			} else if (accumulatedPcm.size() == 0) {
 				mainHandler.post(() -> callback.onError(
-						new IllegalStateException("Recording too short (min " + MIN_DURATION_MS + "ms)")
-				));
+						new IllegalStateException("No audio captured")));
 			} else {
 				compressAndEncrypt(callback, finalDuration);
 			}
@@ -306,10 +396,22 @@ public class VoiceMessageRecorder {
 	}
 
 	public void stopStreamingRecording() {
+		synchronized (startLock) {
+			if (startPending) {
+				stopBeforeStart = true;
+				return;
+			}
+		}
 		isRecording.compareAndSet(true, false);
 	}
 
 	public void cancelStreamingRecording() {
+		synchronized (startLock) {
+			if (startPending) {
+				cancelBeforeStart = true;
+				return;
+			}
+		}
 		if (isRecording.get()) {
 			isCancelled.set(true);
 			isRecording.set(false);

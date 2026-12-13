@@ -1140,7 +1140,6 @@
 	<string name="grouptr_attach_unknown_type">Niet-ondersteund bestandstype.</string>
 	<string name="grouptr_video">Video</string>
 	<string name="grouptr_image">Afbeelding</string>
-	<string name="grouptr_removed_banner">%1$s heeft je uit deze groep verwijderd. Je kunt hier geen berichten meer verzenden.</string>
 	<string name="grouptr_create_nickname_hint">Je naam in deze groep (optioneel)</string>
 	<string name="grouptr_join_nickname_prompt">Kies een naam om in deze groep te gebruiken. Laat leeg om je profielnaam te gebruiken.</string>
 	<string name="grouptr_join_nickname_hint">Je naam in deze groep</string>
@@ -1850,7 +1849,6 @@
 	<string name="wallet_settings_rename">Portemonnee hernoemen</string>
 	<string name="wallet_settings_change_pw">Wachtwoord portemonnee wijzigen</string>
 	<string name="wallet_node_add">Server toevoegen</string>
-	<string name="wallet_node_test">Verbinding testen</string>
 	<string name="wallet_node_remove">Verwijderen</string>
 	<string name="wallet_node_options">Geselecteerde server</string>
 	<string name="wallet_node_host">Host</string>
@@ -1858,7 +1856,6 @@
 	<string name="wallet_node_default">Standaard</string>
 	<string name="wallet_node_reachable">Server bereikbaar</string>
 	<string name="wallet_node_unreachable">Server reageerde niet</string>
-	<string name="wallet_node_testing">Testen via Tor…</string>
 	<string name="wallet_node_invalid">Voer een host en poort in</string>
 	<string name="wallet_rename_title">Portemonnee hernoemen</string>
 	<string name="wallet_rename_hint">Nieuwe naam portemonnee</string>
@@ -1909,7 +1906,6 @@
 		<item quantity="one">Niet verzonden naar %d lid: die app is te oud voor zulke grote berichten.</item>
 		<item quantity="other">Niet verzonden naar %d leden: hun app is te oud voor zulke grote berichten.</item>
 	</plurals>
-	<string name="grouptr_ttl_set_by_creator">Verdwijnende berichten in deze groep: %1$s. Alleen de groepseigenaar kan dit wijzigen.</string>
 	<plurals name="grouptr_ttl_older_members">
 		<item quantity="one">%d lid gebruikt een oudere app die de eigen berichten niet op deze timer verwijdert.</item>
 		<item quantity="other">%d leden gebruiken een oudere app die hun eigen berichten niet op deze timer verwijdert.</item>
@@ -2251,7 +2247,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Lokaal</string>
 	<string name="wallet_node_mode_plaintext">Onversleuteld</string>
-	<string name="wallet_node_pin">Certificaat vastpinnen</string>
 	<string name="wallet_pin_not_tls">Deze server gebruikt geen TLS, dus er is geen certificaat om vast te pinnen.</string>
 	<string name="wallet_pin_read_failed">Kon het servercertificaat niet lezen via Tor.</string>
 	<string name="wallet_pin_confirm_title">Certificaat bevestigen</string>
@@ -2513,7 +2508,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="grouptr_incognito_name">Je verschijnt als \"%1$s\"</string>
 	<string name="grouptr_incognito_new_name">Nieuwe naam</string>
 	<string name="grouptr_sender_incognito_format">\"%1$s\" (incognito)</string>
-	<string name="grouptr_member_may_add">Mag leden toevoegen</string>
 	<string name="grouptr_member_invite_creator_only">Alleen de groepseigenaar kan leden toevoegen.</string>
 	<string name="tor_status_entry_relay">Instabiel</string>
 	<string name="channels_post_edit_failed">Kan bericht niet bewerken</string>
@@ -3002,5 +2996,40 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="voice_call_send_message_instead">Liever een bericht sturen</string>
 	<string name="voice_call_reply_with_message">Antwoorden met een bericht</string>
 	<string name="wallet_xmr_send_confirm_hint">Je hebt het wachtwoord van de portemonnee getypt voor deze verzending. Met Bevestigen wordt precies deze transactie verzonden.</string>
-	<string name="grouptr_admins_explained">Een lid dat leden mag toevoegen, is een beheerder. Jouw telefoon ondertekent nog steeds elke wijziging in de ledenlijst, dus iemand die door een beheerder is toegevoegd, komt pas in de groep zodra jouw telefoon online is. Alleen jij kunt leden verwijderen en de timer instellen.</string>
+	<string name="text_editor_name_hint">Documentnaam</string>
+	<string name="text_editor_body_hint">Begin met schrijven…</string>
+	<string name="vault_save_with_password">Opslaan met wachtwoord</string>
+	<string name="bridges_title">Bridges</string>
+	<string name="bridges_row_summary">Hulpservices en aangepaste bridges</string>
+	<string name="bridges_status_automatic">Automatisch</string>
+	<string name="bridges_status_with">Tor met bridges</string>
+	<string name="bridges_status_without">Tor zonder bridges</string>
+	<string name="bridges_helper_about">Snowflake wordt door vrijwilligers gerund en meek loopt via een grote cloudaanbieder. Een hulpservice wordt alleen gebruikt om Tor te bereiken en ziet je berichten niet.</string>
+	<string name="bridges_save">Bridges opslaan</string>
+	<string name="updates_title">Updates</string>
+	<string name="updates_row_summary">Versie en updatecontroles</string>
+	<string name="updates_available_row">Zerion %1$s is beschikbaar. Tik voor de downloadgegevens.</string>
+	<string name="updates_note">Update-informatie die niet kan worden geverifieerd, wordt genegeerd. Installaties uit een appwinkel krijgen hun updates via die winkel.</string>
+	<string name="wallet_settings_fiat">Fiatwaarde tonen</string>
+	<string name="wallet_fiat_off">Fiatwaarde staat uit. Het ophalen van koersen gebruikt het netwerk. Zet deze aan in de portemonnee-instellingen.</string>
+	<string name="voice_hold_slide_to_cancel">Schuif om te annuleren</string>
+	<string name="voice_hold_slide_up_to_lock">Schuif omhoog om te vergrendelen</string>
+	<string name="voice_hold_keep_under_seconds">Houd het onder %1$d seconden</string>
+	<string name="voice_record_start_description">Opname van een spraakbericht starten</string>
+	<string name="grouptr_admin_rights_explained">Een beheerder kan leden toevoegen, leden verwijderen die geen beheerder zijn en de timer instellen. Je telefoon ondertekent nog steeds elke wijziging, dus wat een beheerder vraagt, gebeurt zodra je telefoon online is. Alleen jij kunt beheerders aanstellen of verwijderen.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Verdwijnende berichten in deze groep: %1$s. Alleen de groepseigenaar en beheerders kunnen dit wijzigen.</string>
+	<string name="grouptr_member_is_admin">Beheerder</string>
+	<string name="grouptr_removed_banner_neutral">Je bent uit deze groep verwijderd. Je kunt hier geen berichten meer versturen.</string>
+	<string name="grouptr_admin_tag_add_only">(beheerder, kan leden toevoegen)</string>
+	<string name="grouptr_admin_remove_note">De telefoon van de groepseigenaar verwijdert het lid zodra die online is.</string>
+	<string name="grouptr_admin_remove_requested">Verzoek verstuurd. De telefoon van de groepseigenaar verwijdert het lid zodra die online is.</string>
+	<string name="grouptr_admin_remove_pending">Verwijdering aangevraagd, wachten op de telefoon van de groepseigenaar</string>
+	<string name="grouptr_admin_timer_requested">Verzoek verstuurd. De timer verandert zodra de telefoon van de groepseigenaar online is.</string>
+	<string name="grouptr_admin_timer_pending">%1$s aangevraagd, wachten op de telefoon van de groepseigenaar</string>
+	<string name="grouptr_admin_request_owner_outdated">De groepseigenaar heeft een nieuwere versie van de app nodig voordat beheerders dit kunnen doen.</string>
+	<string name="grouptr_admin_request_expired">De telefoon van de groepseigenaar heeft niet gereageerd. Vraag het opnieuw als het nog nodig is.</string>
+	<string name="grouptr_admin_request_limit">Je hebt voorlopig zoveel verzoeken verstuurd als een beheerder kan versturen. Probeer het later opnieuw.</string>
+	<string name="grouptr_admin_log_title">Wijzigingen door beheerders</string>
+	<string name="grouptr_admin_log_removed">%1$s heeft %2$s verwijderd</string>
+	<string name="grouptr_admin_log_timer">%1$s heeft verdwijnende berichten ingesteld op %2$s</string>
 </resources>

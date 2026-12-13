@@ -49,6 +49,20 @@ final class HomeShellRules {
 		}
 	}
 
+	static boolean leavesWhenVaultLocks(boolean vaultTab, boolean lockedNow,
+			boolean signingOut, String screen) {
+		if (!vaultTab || !lockedNow || signingOut) return false;
+		switch (screen) {
+			case "VaultUnlockFragment":
+			case "VaultOnboardingFragment":
+			case "VaultSetupFragment":
+			case "VaultDashboardFragment":
+				return false;
+			default:
+				return true;
+		}
+	}
+
 	static boolean showsVaultSettings(boolean vaultScreen,
 			boolean vaultUnlocked, boolean settingsScreen) {
 		return vaultScreen && vaultUnlocked && !settingsScreen;

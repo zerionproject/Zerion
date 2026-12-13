@@ -604,7 +604,6 @@
 	<string name="wallet_settings_rename">Redenumește portofelul</string>
 	<string name="wallet_settings_change_pw">Schimbă parola portofelului</string>
 	<string name="wallet_node_add">Adaugă server</string>
-	<string name="wallet_node_test">Testează conexiunea</string>
 	<string name="wallet_node_remove">Elimină</string>
 	<string name="wallet_node_options">Server selectat</string>
 	<string name="wallet_node_host">Gazdă</string>
@@ -612,7 +611,6 @@
 	<string name="wallet_node_default">Implicit</string>
 	<string name="wallet_node_reachable">Server accesibil</string>
 	<string name="wallet_node_unreachable">Serverul nu a răspuns</string>
-	<string name="wallet_node_testing">Se testează prin Tor…</string>
 	<string name="wallet_node_invalid">Introdu o gazdă și un port</string>
 	<string name="wallet_rename_title">Redenumește portofelul</string>
 	<string name="wallet_rename_hint">Numele nou al portofelului</string>
@@ -1439,7 +1437,6 @@
 	<string name="grouptr_attach_unknown_type">Tip de fișier neacceptat.</string>
 	<string name="grouptr_video">Videoclip</string>
 	<string name="grouptr_image">Imagine</string>
-	<string name="grouptr_removed_banner">%1$s v-a eliminat din acest grup. Nu mai puteți trimite mesaje aici.</string>
 	<string name="grouptr_create_nickname_hint">Numele dvs. în acest grup (opțional)</string>
 	<string name="grouptr_join_nickname_prompt">Alegeți un nume pe care să-l folosiți în acest grup. Lăsați gol pentru a folosi numele dvs. de profil.</string>
 	<string name="grouptr_join_nickname_hint">Numele dvs. în acest grup</string>
@@ -2322,7 +2319,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Local</string>
 	<string name="wallet_node_mode_plaintext">Necriptat</string>
-	<string name="wallet_node_pin">Fixați certificatul</string>
 	<string name="wallet_pin_not_tls">Acest server nu folosește TLS, deci nu există niciun certificat de fixat.</string>
 	<string name="wallet_pin_read_failed">Certificatul serverului nu a putut fi citit prin Tor.</string>
 	<string name="wallet_pin_confirm_title">Confirmați certificatul</string>
@@ -2408,7 +2404,6 @@
 		<item quantity="other">%d de membri nu sunt contactele dvs. Postările ajung la ei prin telefonul proprietarului grupului dacă folosesc versiunea 3.0.19 sau una mai nouă. Atingeți pentru detalii.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Postările din grup circulă direct între membrii care sunt contacte unii ai altora. Acești membri nu sunt contactele dvs., deci telefonul proprietarului grupului le transmite postările dvs. și vă transmite postările lor, dacă folosesc versiunea 3.0.19 sau una mai nouă:\n\n%1$s\n\nPostările sosesc după ce telefonul proprietarului le-a transmis. Postările foarte mari circulă doar direct. Adăugați-i ca contacte pentru o cale directă.</string>
-	<string name="grouptr_ttl_set_by_creator">Mesaje care dispar în acest grup: %1$s. Doar proprietarul grupului poate modifica această setare.</string>
 	<string name="grouptr_sender_alias_format">%1$s (postează ca „%2$s”)</string>
 	<string name="grouptr_sender_unverified_format">„%1$s” (nu este un nume cunoscut de dvs.)</string>
 	<string name="grouptr_member_out_of_reach">nu este contactul dvs., nu vă primește postările</string>
@@ -2534,7 +2529,6 @@
 	<string name="grouptr_incognito_name">Apăreți ca „%1$s”</string>
 	<string name="grouptr_incognito_new_name">Nume nou</string>
 	<string name="grouptr_sender_incognito_format">„%1$s” (incognito)</string>
-	<string name="grouptr_member_may_add">Poate adăuga membri</string>
 	<string name="grouptr_member_invite_creator_only">Doar proprietarul grupului poate adăuga membri.</string>
 	<string name="tor_status_entry_relay">Instabil</string>
 	<string name="channels_post_edit_failed">Postarea nu a putut fi editată</string>
@@ -3047,5 +3041,40 @@
 	<string name="voice_call_send_message_instead">Trimiteți un mesaj în schimb</string>
 	<string name="voice_call_reply_with_message">Răspundeți cu un mesaj</string>
 	<string name="wallet_xmr_send_confirm_hint">Ați introdus parola portofelului pentru această trimitere. Butonul „Confirmați” trimite exact această tranzacție.</string>
-	<string name="grouptr_admins_explained">Un membru care poate adăuga membri este administrator. Telefonul dvs. semnează în continuare fiecare modificare a listei de membri, așa că o persoană adăugată de un administrator se alătură când telefonul dvs. este online. Numai dvs. puteți elimina membri și seta temporizatorul.</string>
+	<string name="text_editor_name_hint">Numele documentului</string>
+	<string name="text_editor_body_hint">Începeți să scrieți…</string>
+	<string name="vault_save_with_password">Salvați cu parolă</string>
+	<string name="bridges_title">Punți</string>
+	<string name="bridges_row_summary">Servicii ajutătoare și punți personalizate</string>
+	<string name="bridges_status_automatic">Automat</string>
+	<string name="bridges_status_with">Tor cu punți</string>
+	<string name="bridges_status_without">Tor fără punți</string>
+	<string name="bridges_helper_about">Snowflake este întreținut de voluntari, iar meek trece printr-un mare furnizor de cloud. Un serviciu ajutător este folosit doar pentru a ajunge la Tor și nu vă vede mesajele.</string>
+	<string name="bridges_save">Salvați punțile</string>
+	<string name="updates_title">Actualizări</string>
+	<string name="updates_row_summary">Versiune și verificarea actualizărilor</string>
+	<string name="updates_available_row">Zerion %1$s este disponibil. Atingeți pentru detaliile descărcării.</string>
+	<string name="updates_note">Informațiile despre actualizare care nu pot fi verificate sunt ignorate. Instalările dintr-un magazin primesc actualizările din acel magazin.</string>
+	<string name="wallet_settings_fiat">Afișați valoarea fiat</string>
+	<string name="wallet_fiat_off">Valoarea fiat este dezactivată. Obținerea prețurilor folosește rețeaua. Activați-o din setările portofelului.</string>
+	<string name="voice_hold_slide_to_cancel">Glisați pentru a anula</string>
+	<string name="voice_hold_slide_up_to_lock">Glisați în sus pentru a bloca</string>
+	<string name="voice_hold_keep_under_seconds">Păstrați-l sub %1$d de secunde</string>
+	<string name="voice_record_start_description">Începeți înregistrarea unui mesaj vocal</string>
+	<string name="grouptr_admin_rights_explained">Un administrator poate adăuga membri, poate elimina membrii care nu sunt administratori și poate seta temporizatorul. Telefonul dvs. semnează în continuare fiecare modificare, așa că ceea ce cere un administrator se întâmplă când telefonul dvs. este online. Doar dvs. puteți numi sau elimina administratori.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Mesaje care dispar în acest grup: %1$s. Doar proprietarul grupului și administratorii pot schimba acest lucru.</string>
+	<string name="grouptr_member_is_admin">Administrator</string>
+	<string name="grouptr_removed_banner_neutral">Ați fost eliminat din acest grup. Nu mai puteți trimite mesaje aici.</string>
+	<string name="grouptr_admin_tag_add_only">(administrator, poate adăuga membri)</string>
+	<string name="grouptr_admin_remove_note">Telefonul proprietarului grupului elimină acest membru când este online.</string>
+	<string name="grouptr_admin_remove_requested">Cerere trimisă. Telefonul proprietarului grupului elimină acest membru când este online.</string>
+	<string name="grouptr_admin_remove_pending">Eliminare solicitată, se așteaptă telefonul proprietarului grupului</string>
+	<string name="grouptr_admin_timer_requested">Cerere trimisă. Temporizatorul se schimbă când telefonul proprietarului grupului este online.</string>
+	<string name="grouptr_admin_timer_pending">Solicitat: %1$s, se așteaptă telefonul proprietarului grupului</string>
+	<string name="grouptr_admin_request_owner_outdated">Proprietarul grupului are nevoie de o versiune mai nouă a aplicației pentru ca administratorii să poată face acest lucru.</string>
+	<string name="grouptr_admin_request_expired">Telefonul proprietarului grupului nu a răspuns. Cereți din nou dacă mai este nevoie.</string>
+	<string name="grouptr_admin_request_limit">Ați trimis toate cererile pe care le poate trimite un administrator deocamdată. Încercați din nou mai târziu.</string>
+	<string name="grouptr_admin_log_title">Modificări făcute de administratori</string>
+	<string name="grouptr_admin_log_removed">%1$s a eliminat membrul %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s a setat mesajele care dispar la %2$s</string>
 </resources>

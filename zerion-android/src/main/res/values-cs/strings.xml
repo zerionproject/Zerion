@@ -613,7 +613,6 @@
 	<string name="wallet_settings_rename">Přejmenovat peněženku</string>
 	<string name="wallet_settings_change_pw">Změnit heslo peněženky</string>
 	<string name="wallet_node_add">Přidat server</string>
-	<string name="wallet_node_test">Otestovat připojení</string>
 	<string name="wallet_node_remove">Odebrat</string>
 	<string name="wallet_node_options">Vybraný server</string>
 	<string name="wallet_node_host">Hostitel</string>
@@ -621,7 +620,6 @@
 	<string name="wallet_node_default">Výchozí</string>
 	<string name="wallet_node_reachable">Server je dostupný</string>
 	<string name="wallet_node_unreachable">Server neodpověděl</string>
-	<string name="wallet_node_testing">Testování přes Tor…</string>
 	<string name="wallet_node_invalid">Zadejte hostitele a port</string>
 	<string name="wallet_rename_title">Přejmenovat peněženku</string>
 	<string name="wallet_rename_hint">Nový název peněženky</string>
@@ -1346,7 +1344,6 @@
 	<string name="grouptr_attach_unknown_type">Nepodporovaný typ souboru.</string>
 	<string name="grouptr_video">Video</string>
 	<string name="grouptr_image">Obrázek</string>
-	<string name="grouptr_removed_banner">%1$s vás odebral(a) z této skupiny. Už sem nemůžete posílat zprávy.</string>
 	<string name="grouptr_create_nickname_hint">Vaše jméno v této skupině (nepovinné)</string>
 	<string name="grouptr_join_nickname_prompt">Zvolte jméno, které budete v této skupině používat. Pokud pole necháte prázdné, použije se jméno z vašeho profilu.</string>
 	<string name="grouptr_join_nickname_hint">Vaše jméno v této skupině</string>
@@ -2229,7 +2226,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Místní</string>
 	<string name="wallet_node_mode_plaintext">Nešifrované</string>
-	<string name="wallet_node_pin">Připnout certifikát</string>
 	<string name="wallet_pin_not_tls">Tento server nepoužívá TLS, takže neexistuje žádný certifikát k připnutí.</string>
 	<string name="wallet_pin_read_failed">Certifikát serveru se přes Tor nepodařilo přečíst.</string>
 	<string name="wallet_pin_confirm_title">Potvrdit certifikát</string>
@@ -2316,7 +2312,6 @@
 		<item quantity="other">%d členů není vašimi kontakty. Příspěvky se k nim dostanou přes telefon vlastníka skupiny, pokud používají verzi 3.0.19 nebo novější. Klepněte pro podrobnosti.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Příspěvky ve skupině putují přímo mezi členy, kteří jsou navzájem svými kontakty. Tito členové nejsou vašimi kontakty, takže telefon vlastníka skupiny předává vaše příspěvky jim a jejich příspěvky vám, pokud používají verzi 3.0.19 nebo novější:\n\n%1$s\n\nPříspěvky dorazí, jakmile je telefon vlastníka předá. Velmi velké příspěvky putují jen přímo. Pro přímou cestu si je přidejte jako kontakty.</string>
-	<string name="grouptr_ttl_set_by_creator">Mizející zprávy v této skupině: %1$s. Změnit to může jen vlastník skupiny.</string>
 	<string name="grouptr_sender_alias_format">%1$s (přispívá jako „%2$s“)</string>
 	<string name="grouptr_sender_unverified_format">„%1$s“ (jméno, které neznáte)</string>
 	<string name="grouptr_member_out_of_reach">není váš kontakt, nedostává vaše příspěvky</string>
@@ -2568,7 +2563,6 @@
 	<string name="grouptr_incognito_name">Zobrazujete se jako „%1$s“</string>
 	<string name="grouptr_incognito_new_name">Nové jméno</string>
 	<string name="grouptr_sender_incognito_format">„%1$s“ (inkognito)</string>
-	<string name="grouptr_member_may_add">Může přidávat členy</string>
 	<string name="grouptr_member_invite_creator_only">Členy může přidávat jen vlastník skupiny.</string>
 	<string name="tor_status_entry_relay">Nestabilní</string>
 	<string name="channels_post_edit_failed">Příspěvek se nepodařilo upravit</string>
@@ -3096,5 +3090,40 @@
 	<string name="voice_call_send_message_instead">Poslat místo toho zprávu</string>
 	<string name="voice_call_reply_with_message">Odpovědět zprávou</string>
 	<string name="wallet_xmr_send_confirm_hint">Pro toto odeslání jste zadali heslo peněženky. Tlačítko „Potvrdit“ odešle přesně tuto transakci.</string>
-	<string name="grouptr_admins_explained">Člen, který může přidávat členy, je správce. Každou změnu seznamu členů dál podepisuje váš telefon, takže osoba přidaná správcem se připojí, až bude váš telefon online. Odebírat členy a nastavovat časovač můžete jen vy.</string>
+	<string name="text_editor_name_hint">Název dokumentu</string>
+	<string name="text_editor_body_hint">Začněte psát…</string>
+	<string name="vault_save_with_password">Uložit s heslem</string>
+	<string name="bridges_title">Mosty</string>
+	<string name="bridges_row_summary">Pomocné služby a vlastní mosty</string>
+	<string name="bridges_status_automatic">Automaticky</string>
+	<string name="bridges_status_with">Tor s mosty</string>
+	<string name="bridges_status_without">Tor bez mostů</string>
+	<string name="bridges_helper_about">Snowflake provozují dobrovolníci a meek vede přes velkého poskytovatele cloudu. Pomocná služba slouží jen k dosažení sítě Tor a vaše zprávy nevidí.</string>
+	<string name="bridges_save">Uložit mosty</string>
+	<string name="updates_title">Aktualizace</string>
+	<string name="updates_row_summary">Verze a kontroly aktualizací</string>
+	<string name="updates_available_row">Je k dispozici Zerion %1$s. Klepnutím zobrazíte podrobnosti ke stažení.</string>
+	<string name="updates_note">Informace o aktualizaci, které nelze ověřit, se ignorují. Instalace z obchodu dostávají aktualizace z tohoto obchodu.</string>
+	<string name="wallet_settings_fiat">Zobrazovat hodnotu ve fiat měně</string>
+	<string name="wallet_fiat_off">Hodnota ve fiat měně je vypnutá. Získávání cen používá síť. Zapněte ji v nastavení peněženky.</string>
+	<string name="voice_hold_slide_to_cancel">Přejetím zrušíte</string>
+	<string name="voice_hold_slide_up_to_lock">Přejetím nahoru zamknete</string>
+	<string name="voice_hold_keep_under_seconds">Musí být kratší než %1$d sekund</string>
+	<string name="voice_record_start_description">Začít nahrávat hlasovou zprávu</string>
+	<string name="grouptr_admin_rights_explained">Správce může přidávat členy, odebírat členy, kteří nejsou správci, a nastavovat časovač. Každou změnu stále podepisuje váš telefon, takže to, o co správce požádá, se provede, jakmile bude váš telefon online. Jmenovat a odvolávat správce můžete jen vy.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Mizející zprávy v této skupině: %1$s. Změnit to mohou jen vlastník skupiny a správci.</string>
+	<string name="grouptr_member_is_admin">Správce</string>
+	<string name="grouptr_removed_banner_neutral">Byli jste odebráni z této skupiny. Už sem nemůžete posílat zprávy.</string>
+	<string name="grouptr_admin_tag_add_only">(správce, může přidávat členy)</string>
+	<string name="grouptr_admin_remove_note">Telefon vlastníka skupiny člena odebere, jakmile bude online.</string>
+	<string name="grouptr_admin_remove_requested">Žádost odeslána. Telefon vlastníka skupiny člena odebere, jakmile bude online.</string>
+	<string name="grouptr_admin_remove_pending">Požádáno o odebrání, čeká se na telefon vlastníka skupiny</string>
+	<string name="grouptr_admin_timer_requested">Žádost odeslána. Časovač se změní, jakmile bude telefon vlastníka skupiny online.</string>
+	<string name="grouptr_admin_timer_pending">Požadováno: %1$s, čeká se na telefon vlastníka skupiny</string>
+	<string name="grouptr_admin_request_owner_outdated">Vlastník skupiny potřebuje novější verzi aplikace, aby to správci mohli dělat.</string>
+	<string name="grouptr_admin_request_expired">Telefon vlastníka skupiny neodpověděl. Pokud je to stále potřeba, požádejte znovu.</string>
+	<string name="grouptr_admin_request_limit">Odeslali jste tolik žádostí, kolik správce prozatím může. Zkuste to znovu později.</string>
+	<string name="grouptr_admin_log_title">Změny provedené správci</string>
+	<string name="grouptr_admin_log_removed">%1$s: odebrán člen %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s: mizející zprávy, nastaveno: %2$s</string>
 </resources>

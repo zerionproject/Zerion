@@ -587,7 +587,6 @@
 	<string name="wallet_settings_rename">Byt namn på plånbok</string>
 	<string name="wallet_settings_change_pw">Ändra plånbokens lösenord</string>
 	<string name="wallet_node_add">Lägg till server</string>
-	<string name="wallet_node_test">Testa anslutning</string>
 	<string name="wallet_node_remove">Ta bort</string>
 	<string name="wallet_node_options">Vald server</string>
 	<string name="wallet_node_host">Värd</string>
@@ -595,7 +594,6 @@
 	<string name="wallet_node_default">Standard</string>
 	<string name="wallet_node_reachable">Servern kan nås</string>
 	<string name="wallet_node_unreachable">Servern svarade inte</string>
-	<string name="wallet_node_testing">Testar över Tor…</string>
 	<string name="wallet_node_invalid">Ange en värd och en port</string>
 	<string name="wallet_rename_title">Byt namn på plånbok</string>
 	<string name="wallet_rename_hint">Nytt namn på plånbok</string>
@@ -1417,7 +1415,6 @@
 	<string name="grouptr_attach_unknown_type">Filtypen stöds inte.</string>
 	<string name="grouptr_video">Video</string>
 	<string name="grouptr_image">Bild</string>
-	<string name="grouptr_removed_banner">%1$s har tagit bort dig från den här gruppen. Du kan inte längre skicka meddelanden här.</string>
 	<string name="grouptr_create_nickname_hint">Ditt namn i den här gruppen (valfritt)</string>
 	<string name="grouptr_join_nickname_prompt">Välj ett namn att använda i den här gruppen. Lämna tomt för att använda ditt profilnamn.</string>
 	<string name="grouptr_join_nickname_hint">Ditt namn i den här gruppen</string>
@@ -2304,7 +2301,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Lokal</string>
 	<string name="wallet_node_mode_plaintext">Okrypterad</string>
-	<string name="wallet_node_pin">Fäst certifikat</string>
 	<string name="wallet_pin_not_tls">Den här servern använder inte TLS, så det finns inget certifikat att fästa.</string>
 	<string name="wallet_pin_read_failed">Det gick inte att läsa servercertifikatet över Tor.</string>
 	<string name="wallet_pin_confirm_title">Bekräfta certifikat</string>
@@ -2389,7 +2385,6 @@
 		<item quantity="other">%d medlemmar är inte dina kontakter. Inlägg når dem via gruppägarens telefon om de använder 3.0.19 eller senare. Tryck för mer information.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Gruppinlägg går direkt mellan medlemmar som är varandras kontakter. De här medlemmarna är inte dina kontakter, så gruppägarens telefon skickar dina inlägg vidare till dem och deras inlägg vidare till dig, om de använder 3.0.19 eller senare:\n\n%1$s\n\nInlägg kommer fram när ägarens telefon har skickat dem vidare. Mycket stora inlägg går bara direkt. Lägg till dem som kontakter för att få en direkt väg.</string>
-	<string name="grouptr_ttl_set_by_creator">Försvinnande meddelanden i den här gruppen: %1$s. Bara gruppägaren kan ändra detta.</string>
 	<string name="grouptr_sender_alias_format">%1$s (skriver som ”%2$s”)</string>
 	<string name="grouptr_sender_unverified_format">”%1$s” (inte ett namn du känner)</string>
 	<string name="grouptr_member_out_of_reach">inte din kontakt, får inte dina inlägg</string>
@@ -2500,7 +2495,6 @@
 	<string name="grouptr_incognito_name">Du visas som ”%1$s”</string>
 	<string name="grouptr_incognito_new_name">Nytt namn</string>
 	<string name="grouptr_sender_incognito_format">”%1$s” (inkognito)</string>
-	<string name="grouptr_member_may_add">Får lägga till medlemmar</string>
 	<string name="grouptr_member_invite_creator_only">Bara gruppägaren kan lägga till medlemmar.</string>
 	<string name="tor_status_entry_relay">Instabil</string>
 	<string name="channels_post_edit_failed">Det gick inte att redigera inlägget</string>
@@ -2998,5 +2992,40 @@
 	<string name="voice_call_send_message_instead">Skicka ett meddelande i stället</string>
 	<string name="voice_call_reply_with_message">Svara med ett meddelande</string>
 	<string name="wallet_xmr_send_confirm_hint">Du har skrivit plånbokens lösenord för den här sändningen. Bekräfta skickar exakt den här transaktionen.</string>
-	<string name="grouptr_admins_explained">En medlem som får lägga till medlemmar är admin. Din telefon signerar fortfarande varje ändring av medlemslistan, så en person som en admin lägger till går med först när din telefon är uppkopplad. Bara du kan ta bort medlemmar och ställa in timern.</string>
+	<string name="text_editor_name_hint">Dokumentnamn</string>
+	<string name="text_editor_body_hint">Börja skriva…</string>
+	<string name="vault_save_with_password">Spara med lösenord</string>
+	<string name="bridges_title">Bryggor</string>
+	<string name="bridges_row_summary">Hjälptjänster och egna bryggor</string>
+	<string name="bridges_status_automatic">Automatiskt</string>
+	<string name="bridges_status_with">Tor med bryggor</string>
+	<string name="bridges_status_without">Tor utan bryggor</string>
+	<string name="bridges_helper_about">Snowflake drivs av frivilliga och meek går via en stor molnleverantör. En hjälptjänst används bara för att nå Tor och ser inte dina meddelanden.</string>
+	<string name="bridges_save">Spara bryggor</string>
+	<string name="updates_title">Uppdateringar</string>
+	<string name="updates_row_summary">Version och uppdateringskontroll</string>
+	<string name="updates_available_row">Zerion %1$s finns tillgänglig. Tryck för nedladdningsinformation.</string>
+	<string name="updates_note">Uppdateringsinformation som inte kan verifieras ignoreras. Installationer från en appbutik får sina uppdateringar från den butiken.</string>
+	<string name="wallet_settings_fiat">Visa fiatvärde</string>
+	<string name="wallet_fiat_off">Fiatvärde är avstängt. Priser hämtas via nätverket. Slå på det i plånboksinställningarna.</string>
+	<string name="voice_hold_slide_to_cancel">Dra för att avbryta</string>
+	<string name="voice_hold_slide_up_to_lock">Dra uppåt för att låsa</string>
+	<string name="voice_hold_keep_under_seconds">Håll det under %1$d sekunder</string>
+	<string name="voice_record_start_description">Börja spela in ett röstmeddelande</string>
+	<string name="grouptr_admin_rights_explained">En administratör kan lägga till medlemmar, ta bort medlemmar som inte är administratörer och ställa in timern. Din telefon signerar fortfarande varje ändring, så det en administratör ber om händer när din telefon är uppkopplad. Bara du kan utse eller ta bort administratörer.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Försvinnande meddelanden i den här gruppen: %1$s. Bara gruppägaren och administratörer kan ändra detta.</string>
+	<string name="grouptr_member_is_admin">Admin</string>
+	<string name="grouptr_removed_banner_neutral">Du har tagits bort från den här gruppen. Du kan inte längre skicka meddelanden här.</string>
+	<string name="grouptr_admin_tag_add_only">(admin, kan lägga till medlemmar)</string>
+	<string name="grouptr_admin_remove_note">Gruppägarens telefon tar bort medlemmen så snart telefonen är uppkopplad.</string>
+	<string name="grouptr_admin_remove_requested">Förfrågan skickad. Gruppägarens telefon tar bort medlemmen så snart telefonen är uppkopplad.</string>
+	<string name="grouptr_admin_remove_pending">Borttagning begärd, väntar på gruppägarens telefon</string>
+	<string name="grouptr_admin_timer_requested">Förfrågan skickad. Timern ändras så snart gruppägarens telefon är uppkopplad.</string>
+	<string name="grouptr_admin_timer_pending">%1$s begärt, väntar på gruppägarens telefon</string>
+	<string name="grouptr_admin_request_owner_outdated">Gruppägaren behöver en nyare version av appen innan administratörer kan göra detta.</string>
+	<string name="grouptr_admin_request_expired">Gruppägarens telefon svarade inte. Fråga igen om det fortfarande behövs.</string>
+	<string name="grouptr_admin_request_limit">Du har skickat så många förfrågningar som en administratör kan för tillfället. Försök igen senare.</string>
+	<string name="grouptr_admin_log_title">Ändringar gjorda av administratörer</string>
+	<string name="grouptr_admin_log_removed">%1$s tog bort %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s ställde in försvinnande meddelanden på %2$s</string>
 </resources>

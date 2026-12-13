@@ -613,7 +613,6 @@
 	<string name="wallet_settings_rename">Pervadinti piniginę</string>
 	<string name="wallet_settings_change_pw">Keisti piniginės slaptažodį</string>
 	<string name="wallet_node_add">Pridėti serverį</string>
-	<string name="wallet_node_test">Tikrinti ryšį</string>
 	<string name="wallet_node_remove">Pašalinti</string>
 	<string name="wallet_node_options">Pasirinktas serveris</string>
 	<string name="wallet_node_host">Serveris</string>
@@ -621,7 +620,6 @@
 	<string name="wallet_node_default">Numatytasis</string>
 	<string name="wallet_node_reachable">Serveris pasiekiamas</string>
 	<string name="wallet_node_unreachable">Serveris neatsakė</string>
-	<string name="wallet_node_testing">Tikrinama per Tor…</string>
 	<string name="wallet_node_invalid">Įveskite serverį ir prievadą</string>
 	<string name="wallet_rename_title">Pervadinti piniginę</string>
 	<string name="wallet_rename_hint">Naujas piniginės pavadinimas</string>
@@ -1457,7 +1455,6 @@
 	<string name="grouptr_attach_unknown_type">Nepalaikomas failo tipas.</string>
 	<string name="grouptr_video">Vaizdo įrašas</string>
 	<string name="grouptr_image">Atvaizdas</string>
-	<string name="grouptr_removed_banner">%1$s pašalino jus iš šios grupės. Čia nebegalite siųsti žinučių.</string>
 	<string name="grouptr_create_nickname_hint">Jūsų vardas šioje grupėje (neprivaloma)</string>
 	<string name="grouptr_join_nickname_prompt">Pasirinkite vardą, kurį naudosite šioje grupėje. Palikite tuščią, kad būtų naudojamas jūsų profilio vardas.</string>
 	<string name="grouptr_join_nickname_hint">Jūsų vardas šioje grupėje</string>
@@ -2340,7 +2337,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Vietinis</string>
 	<string name="wallet_node_mode_plaintext">Nešifruotas</string>
-	<string name="wallet_node_pin">Prisegti sertifikatą</string>
 	<string name="wallet_pin_not_tls">Šis serveris nenaudoja TLS, todėl nėra sertifikato, kurį būtų galima prisegti.</string>
 	<string name="wallet_pin_read_failed">Nepavyko per Tor nuskaityti serverio sertifikato.</string>
 	<string name="wallet_pin_confirm_title">Patvirtinti sertifikatą</string>
@@ -2427,7 +2423,6 @@
 		<item quantity="other">%d narių nėra jūsų adresatai. Įrašai juos pasiekia per grupės savininko telefoną, jei jie naudoja 3.0.19 arba naujesnę versiją. Bakstelėkite, kad sužinotumėte daugiau.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Grupės įrašai keliauja tiesiogiai tarp narių, kurie yra vienas kito adresatai. Šie nariai nėra jūsų adresatai, todėl grupės savininko telefonas perduoda jūsų įrašus jiems, o jų įrašus jums, jei jie naudoja 3.0.19 arba naujesnę versiją:\n\n%1$s\n\nĮrašai atkeliauja, kai savininko telefonas juos perduoda. Labai dideli įrašai keliauja tik tiesiogiai. Pridėkite juos kaip adresatus, kad turėtumėte tiesioginį kelią.</string>
-	<string name="grouptr_ttl_set_by_creator">Išnykstančios žinutės šioje grupėje: %1$s. Pakeisti tai gali tik grupės savininkas.</string>
 	<string name="grouptr_sender_alias_format">%1$s (rašo kaip „%2$s“)</string>
 	<string name="grouptr_sender_unverified_format">„%1$s“ (jums nežinomas vardas)</string>
 	<string name="grouptr_member_out_of_reach">ne jūsų adresatas, negauna jūsų įrašų</string>
@@ -2568,7 +2563,6 @@
 	<string name="grouptr_incognito_name">Rodomas vardas: „%1$s“</string>
 	<string name="grouptr_incognito_new_name">Naujas vardas</string>
 	<string name="grouptr_sender_incognito_format">„%1$s“ (inkognito)</string>
-	<string name="grouptr_member_may_add">Gali pridėti narių</string>
 	<string name="grouptr_member_invite_creator_only">Narių pridėti gali tik grupės savininkas.</string>
 	<string name="tor_status_entry_relay">Nestabilu</string>
 	<string name="channels_post_edit_failed">Nepavyko redaguoti įrašo</string>
@@ -3096,5 +3090,40 @@
 	<string name="voice_call_send_message_instead">Verčiau siųsti žinutę</string>
 	<string name="voice_call_reply_with_message">Atsakyti žinute</string>
 	<string name="wallet_xmr_send_confirm_hint">Šiam siuntimui įvedėte piniginės slaptažodį. Mygtukas „Patvirtinti“ išsiunčia būtent šią operaciją.</string>
-	<string name="grouptr_admins_explained">Narys, kuris gali pridėti narių, yra administratorius. Kiekvieną narių sąrašo pakeitimą vis tiek pasirašo jūsų telefonas, todėl administratoriaus pridėtas asmuo prisijungs prie grupės, kai jūsų telefonas bus prisijungęs. Tik jūs galite šalinti narius ir nustatyti laikmatį.</string>
+	<string name="text_editor_name_hint">Dokumento pavadinimas</string>
+	<string name="text_editor_body_hint">Pradėkite rašyti…</string>
+	<string name="vault_save_with_password">Išsaugoti su slaptažodžiu</string>
+	<string name="bridges_title">Tinklų tiltai</string>
+	<string name="bridges_row_summary">Pagalbinės paslaugos ir pasirinktiniai tinklų tiltai</string>
+	<string name="bridges_status_automatic">Automatiškai</string>
+	<string name="bridges_status_with">Tor su tinklų tiltais</string>
+	<string name="bridges_status_without">Tor be tinklų tiltų</string>
+	<string name="bridges_helper_about">Snowflake prižiūri savanoriai, o meek veikia per didelį debesijos paslaugų teikėją. Pagalbinė paslauga naudojama tik pasiekti Tor ir jūsų žinučių nemato.</string>
+	<string name="bridges_save">Išsaugoti tinklų tiltus</string>
+	<string name="updates_title">Naujiniai</string>
+	<string name="updates_row_summary">Versija ir naujinių tikrinimas</string>
+	<string name="updates_available_row">Išleista Zerion %1$s versija. Bakstelėkite, kad pamatytumėte atsisiuntimo informaciją.</string>
+	<string name="updates_note">Naujinių informacija, kurios nepavyksta patikrinti, ignoruojama. Iš parduotuvės įdiegtos programėlės naujinius gauna iš tos parduotuvės.</string>
+	<string name="wallet_settings_fiat">Rodyti fiat vertę</string>
+	<string name="wallet_fiat_off">Fiat vertė išjungta. Kainoms gauti naudojamas tinklas. Įjunkite ją piniginės nustatymuose.</string>
+	<string name="voice_hold_slide_to_cancel">Braukite, kad atšauktumėte</string>
+	<string name="voice_hold_slide_up_to_lock">Braukite aukštyn, kad užfiksuotumėte</string>
+	<string name="voice_hold_keep_under_seconds">Neviršykite %1$d sekundžių</string>
+	<string name="voice_record_start_description">Pradėti balso žinutės įrašymą</string>
+	<string name="grouptr_admin_rights_explained">Administratorius gali pridėti narių, šalinti narius, kurie nėra administratoriai, ir nustatyti laikmatį. Kiekvieną pakeitimą vis tiek pasirašo jūsų telefonas, todėl tai, ko prašo administratorius, įvyksta, kai jūsų telefonas būna tinkle. Tik jūs galite skirti arba šalinti administratorius.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Išnykstančios žinutės šioje grupėje: %1$s. Tai keisti gali tik grupės savininkas ir administratoriai.</string>
+	<string name="grouptr_member_is_admin">Administratorius</string>
+	<string name="grouptr_removed_banner_neutral">Buvote pašalinti iš šios grupės. Čia nebegalite siųsti žinučių.</string>
+	<string name="grouptr_admin_tag_add_only">(administratorius, gali pridėti narių)</string>
+	<string name="grouptr_admin_remove_note">Grupės savininko telefonas pašalins narį, kai bus tinkle.</string>
+	<string name="grouptr_admin_remove_requested">Užklausa išsiųsta. Grupės savininko telefonas pašalins narį, kai bus tinkle.</string>
+	<string name="grouptr_admin_remove_pending">Paprašyta pašalinti, laukiama grupės savininko telefono</string>
+	<string name="grouptr_admin_timer_requested">Užklausa išsiųsta. Laikmatis pasikeis, kai grupės savininko telefonas bus tinkle.</string>
+	<string name="grouptr_admin_timer_pending">Paprašyta: %1$s, laukiama grupės savininko telefono</string>
+	<string name="grouptr_admin_request_owner_outdated">Grupės savininkui reikia naujesnės programėlės versijos, kad administratoriai galėtų tai atlikti.</string>
+	<string name="grouptr_admin_request_expired">Grupės savininko telefonas neatsakė. Jei to vis dar reikia, paprašykite dar kartą.</string>
+	<string name="grouptr_admin_request_limit">Kol kas išsiuntėte tiek užklausų, kiek gali išsiųsti administratorius. Bandykite vėliau.</string>
+	<string name="grouptr_admin_log_title">Administratorių atlikti pakeitimai</string>
+	<string name="grouptr_admin_log_removed">%1$s pašalino narį: %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s nustatė išnykstančias žinutes: %2$s</string>
 </resources>

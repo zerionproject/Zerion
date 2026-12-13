@@ -526,7 +526,6 @@
 	<string name="wallet_settings_rename">שינוי שם הארנק</string>
 	<string name="wallet_settings_change_pw">שינוי סיסמת הארנק</string>
 	<string name="wallet_node_add">הוספת שרת</string>
-	<string name="wallet_node_test">בדיקת חיבור</string>
 	<string name="wallet_node_remove">הסרה</string>
 	<string name="wallet_node_options">שרת נבחר</string>
 	<string name="wallet_node_host">מארח</string>
@@ -534,7 +533,6 @@
 	<string name="wallet_node_default">ברירת מחדל</string>
 	<string name="wallet_node_reachable">השרת נגיש</string>
 	<string name="wallet_node_unreachable">השרת לא הגיב</string>
-	<string name="wallet_node_testing">בודק דרך Tor…</string>
 	<string name="wallet_node_invalid">הזינו מארח ופורט</string>
 	<string name="wallet_rename_title">שינוי שם הארנק</string>
 	<string name="wallet_rename_hint">שם ארנק חדש</string>
@@ -1397,7 +1395,6 @@
 	<string name="grouptr_attach_unknown_type">סוג הקובץ אינו נתמך.</string>
 	<string name="grouptr_video">סרטון</string>
 	<string name="grouptr_image">תמונה</string>
-	<string name="grouptr_removed_banner">%1$s הסיר אותך מהקבוצה הזו. כבר לא ניתן לשלוח כאן הודעות.</string>
 	<string name="grouptr_create_nickname_hint">השם שלך בקבוצה הזו (רשות)</string>
 	<string name="grouptr_join_nickname_prompt">יש לבחור שם לשימוש בקבוצה הזו. אפשר להשאיר ריק כדי להשתמש בשם הפרופיל שלך.</string>
 	<string name="grouptr_join_nickname_hint">השם שלך בקבוצה הזו</string>
@@ -2313,7 +2310,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">מקומי</string>
 	<string name="wallet_node_mode_plaintext">לא מוצפן</string>
-	<string name="wallet_node_pin">הצמדת תעודה</string>
 	<string name="wallet_pin_not_tls">השרת הזה לא משתמש ב-TLS, ולכן אין תעודה להצמיד.</string>
 	<string name="wallet_pin_read_failed">לא ניתן היה לקרוא את תעודת השרת דרך Tor.</string>
 	<string name="wallet_pin_confirm_title">אישור התעודה</string>
@@ -2399,7 +2395,6 @@
 		<item quantity="other">%d חברים אינם אנשי קשר שלך. ההודעות מגיעות אליהם דרך הטלפון של הבעלים של הקבוצה כשהם משתמשים בגרסה 3.0.19 ומעלה. יש להקיש לפרטים.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">הודעות בקבוצה עוברות ישירות בין חברים שהם אנשי קשר זה של זה. החברים האלה אינם אנשי הקשר שלך, ולכן הטלפון של הבעלים של הקבוצה מעביר אליהם את ההודעות שלך ואליך את ההודעות שלהם, כשהם משתמשים בגרסה 3.0.19 ומעלה:\n\n%1$s\n\nההודעות מגיעות לאחר שהטלפון של הבעלים העביר אותן. הודעות גדולות מאוד עוברות רק ישירות. כדי לקבל נתיב ישיר, יש להוסיף אותם כאנשי קשר.</string>
-	<string name="grouptr_ttl_set_by_creator">הודעות נעלמות בקבוצה הזו: %1$s. רק הבעלים של הקבוצה יכול לשנות זאת.</string>
 	<string name="grouptr_sender_alias_format">%1$s (בשם \"%2$s\")</string>
 	<string name="grouptr_sender_unverified_format">\"%1$s\" (לא שם שמוכר לך)</string>
 	<string name="grouptr_member_out_of_reach">לא איש קשר שלך, לא מקבל את ההודעות שלך</string>
@@ -2525,7 +2520,6 @@
 	<string name="grouptr_incognito_name">השם שלך בקבוצה: \"%1$s\"</string>
 	<string name="grouptr_incognito_new_name">שם חדש</string>
 	<string name="grouptr_sender_incognito_format">\"%1$s\" (בזהות בדויה)</string>
-	<string name="grouptr_member_may_add">הרשאה להוסיף חברים</string>
 	<string name="grouptr_member_invite_creator_only">רק הבעלים של הקבוצה יכול להוסיף חברים.</string>
 	<string name="tor_status_entry_relay">לא יציב</string>
 	<string name="channels_post_edit_failed">לא ניתן היה לערוך את הפוסט</string>
@@ -3043,5 +3037,40 @@
 	<string name="voice_call_send_message_instead">שליחת הודעה במקום</string>
 	<string name="voice_call_reply_with_message">מענה בהודעה</string>
 	<string name="wallet_xmr_send_confirm_hint">הקלדת את סיסמת הארנק עבור השליחה הזו. לחיצה על \"אישור ושליחה\" שולחת בדיוק את העסקה הזו.</string>
-	<string name="grouptr_admins_explained">חבר עם הרשאה להוסיף חברים הוא מנהל. הטלפון שלך עדיין חותם על כל שינוי ברשימת החברים, ולכן אדם שנוסף על ידי מנהל מצטרף כשהטלפון שלך מחובר. רק לך יש אפשרות להסיר חברים ולהגדיר את הטיימר.</string>
+	<string name="text_editor_name_hint">שם המסמך</string>
+	<string name="text_editor_body_hint">התחילו לכתוב…</string>
+	<string name="vault_save_with_password">שמירה עם סיסמה</string>
+	<string name="bridges_title">גשרים</string>
+	<string name="bridges_row_summary">שירותי עזר וגשרים מותאמים אישית</string>
+	<string name="bridges_status_automatic">אוטומטי</string>
+	<string name="bridges_status_with">Tor עם גשרים</string>
+	<string name="bridges_status_without">Tor בלי גשרים</string>
+	<string name="bridges_helper_about">את Snowflake מפעילים מתנדבים, ו-meek עובר דרך ספק ענן גדול. שירות עזר משמש רק כדי להגיע ל-Tor ולא רואה את ההודעות שלך.</string>
+	<string name="bridges_save">שמירת גשרים</string>
+	<string name="updates_title">עדכונים</string>
+	<string name="updates_row_summary">גרסה ובדיקות עדכונים</string>
+	<string name="updates_available_row">Zerion %1$s זמין. הקישו לפרטי ההורדה.</string>
+	<string name="updates_note">מידע עדכון שלא ניתן לאמת לא נלקח בחשבון. התקנות מחנות מקבלות את העדכונים שלהן מאותה חנות.</string>
+	<string name="wallet_settings_fiat">הצגת שווי בפיאט</string>
+	<string name="wallet_fiat_off">הצגת השווי בפיאט כבויה. קבלת המחירים משתמשת ברשת. אפשר להפעיל אותה בהגדרות הארנק.</string>
+	<string name="voice_hold_slide_to_cancel">החלקה לביטול</string>
+	<string name="voice_hold_slide_up_to_lock">החלקה למעלה לנעילה</string>
+	<string name="voice_hold_keep_under_seconds">כדאי להישאר מתחת ל-%1$d שניות</string>
+	<string name="voice_record_start_description">התחלת הקלטה של הודעה קולית</string>
+	<string name="grouptr_admin_rights_explained">מנהל יכול להוסיף חברים, להסיר חברים שאינם מנהלים ולקבוע את הטיימר. הטלפון שלך עדיין חותם על כל שינוי, ולכן מה שמנהל מבקש מתבצע ברגע שהטלפון שלך מחובר. רק לך יש אפשרות למנות מנהלים או להסיר אותם.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">הודעות נעלמות בקבוצה הזו: %1$s. רק הבעלים של הקבוצה והמנהלים יכולים לשנות זאת.</string>
+	<string name="grouptr_member_is_admin">מנהל</string>
+	<string name="grouptr_removed_banner_neutral">הוסרת מהקבוצה הזו. כבר אי אפשר לשלוח כאן הודעות.</string>
+	<string name="grouptr_admin_tag_add_only">(מנהל, יכול להוסיף חברים)</string>
+	<string name="grouptr_admin_remove_note">הטלפון של הבעלים של הקבוצה יסיר אותו ברגע שיהיה מחובר.</string>
+	<string name="grouptr_admin_remove_requested">הבקשה נשלחה. הטלפון של הבעלים של הקבוצה יסיר אותו ברגע שיהיה מחובר.</string>
+	<string name="grouptr_admin_remove_pending">התבקשה הסרה, ממתינים לטלפון של הבעלים של הקבוצה</string>
+	<string name="grouptr_admin_timer_requested">הבקשה נשלחה. הטיימר ישתנה ברגע שהטלפון של הבעלים של הקבוצה יהיה מחובר.</string>
+	<string name="grouptr_admin_timer_pending">התבקש %1$s, ממתינים לטלפון של הבעלים של הקבוצה</string>
+	<string name="grouptr_admin_request_owner_outdated">הבעלים של הקבוצה צריך גרסה חדשה יותר של האפליקציה כדי שמנהלים יוכלו לעשות זאת.</string>
+	<string name="grouptr_admin_request_expired">הטלפון של הבעלים של הקבוצה לא ענה. אפשר לבקש שוב אם עדיין יש בכך צורך.</string>
+	<string name="grouptr_admin_request_limit">שלחת את מספר הבקשות המרבי שמנהל יכול לשלוח בינתיים. יש לנסות שוב מאוחר יותר.</string>
+	<string name="grouptr_admin_log_title">שינויים שביצעו מנהלים</string>
+	<string name="grouptr_admin_log_removed">הסרת %2$s על ידי %1$s</string>
+	<string name="grouptr_admin_log_timer">הודעות נעלמות הוגדרו ל-%2$s על ידי %1$s</string>
 </resources>

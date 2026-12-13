@@ -1,5 +1,6 @@
 package com.professor.zerion.android.widget;
 
+import android.app.Dialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -7,6 +8,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import com.professor.zerion.R;
+import com.professor.zerion.android.util.DialogThemes;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import androidx.annotation.NonNull;
@@ -41,6 +43,13 @@ public class OnboardingFullDialogFragment extends DialogFragment {
 				R.style.ZerionFullScreenDialogTheme);
 	}
 
+	@Override
+	public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
+		Dialog dialog = super.onCreateDialog(savedInstanceState);
+		DialogThemes.applyOverlays(dialog.getContext());
+		return dialog;
+	}
+
 	@Nullable
 	@Override
 	public View onCreateView(@NonNull LayoutInflater inflater,
@@ -49,6 +58,7 @@ public class OnboardingFullDialogFragment extends DialogFragment {
 		View view = inflater.inflate(R.layout.fragment_onboarding_full,
 				container, false);
 
+		DialogThemes.padForSystemBars(view);
 		Bundle args = requireArguments();
 
 		Toolbar toolbar = view.findViewById(R.id.toolbar);

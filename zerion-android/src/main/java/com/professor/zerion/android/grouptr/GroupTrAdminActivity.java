@@ -31,6 +31,9 @@ import org.zerionproject.core.api.identity.IdentityManager;
 import org.zerionproject.core.api.identity.LocalAuthor;
 import org.zerionproject.core.api.lifecycle.IoExecutor;
 import org.zerionproject.core.util.StringUtils;
+import org.zerionproject.app.api.grouptr.AdminRequestAvailability;
+import org.zerionproject.app.api.grouptr.GroupTrAdminAction;
+import org.zerionproject.app.api.grouptr.GroupTrAuthException;
 import org.zerionproject.app.api.grouptr.GroupTrManager;
 import org.zerionproject.app.api.grouptr.GroupTrMember;
 import org.zerionproject.app.api.grouptr.GroupTrPermissions;
@@ -40,8 +43,10 @@ import org.zerionproject.app.api.grouptr.MemberInviteAvailability;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Executor;
 
@@ -73,6 +78,8 @@ public class GroupTrAdminActivity extends ZerionActivity {
 	private TextView membersHeader;
 	private LinearLayout membersContainer;
 	private LinearLayout dangerContainer;
+	private View adminLogSection;
+	private LinearLayout adminLogContainer;
 	private View actionAddMember;
 	private View actionTtl;
 	private TextView actionTtlText;
@@ -93,6 +100,16 @@ public class GroupTrAdminActivity extends ZerionActivity {
 	private String incognitoName;
 	private MemberInviteAvailability memberInvites =
 			MemberInviteAvailability.UNAVAILABLE;
+	private Map<String, Long> grantFlags = new HashMap<>();
+	private long localGrantFlags = 0L;
+	private AdminRequestAvailability removalRequests =
+			AdminRequestAvailability.UNAVAILABLE;
+	private AdminRequestAvailability timerRequests =
+			AdminRequestAvailability.UNAVAILABLE;
+	private Set<String> pendingRemovals = new HashSet<>();
+	@Nullable
+	private Long pendingTimer;
+	private List<GroupTrAdminAction> adminLog = new ArrayList<>();
 
 	@Override
 	public void injectActivity(ActivityComponent component) {
@@ -133,6 +150,8 @@ public class GroupTrAdminActivity extends ZerionActivity {
 		membersHeader = findViewById(R.id.membersHeader);
 		membersContainer = findViewById(R.id.membersContainer);
 		dangerContainer = findViewById(R.id.dangerContainer);
+		adminLogSection = findViewById(R.id.adminLogSection);
+		adminLogContainer = findViewById(R.id.adminLogContainer);
 		actionAddMember = findViewById(R.id.actionAddMember);
 		actionTtl = findViewById(R.id.actionTtl);
 		actionTtlText = findViewById(R.id.actionTtlText);
@@ -183,9 +202,13 @@ public class GroupTrAdminActivity extends ZerionActivity {
 				boolean throughOwner = !outOfReach.isEmpty()
 						&& groupTrManager.ownerPassesPostsOn(groupId);
 				List<GroupTrSentInvite> invites = new ArrayList<>();
+				List<GroupTrAdminAction> actions = new ArrayList<>();
 				if (s != null && Arrays.equals(localPub,
 						s.getCreatorPubKey())) {
 					invites.addAll(groupTrManager.getSentInvites(groupId));
+					List<GroupTrAdminAction> held =
+							groupTrManager.getAdminActions(groupId);
+					if (held != null) actions.addAll(held);
 				}
 				long perms = s == null ? 0L
 						: groupTrManager.getGroupPermissions(groupId);
@@ -193,6 +216,7 @@ public class GroupTrAdminActivity extends ZerionActivity {
 						? MemberInviteAvailability.UNAVAILABLE
 						: groupTrManager.getMemberInviteAvailability(groupId);
 				Set<String> grants = new HashSet<>();
+				Map<String, Long> flags = new HashMap<>();
 				Set<String> canGrant = new HashSet<>();
 				if (s != null && Arrays.equals(localPub,
 						s.getCreatorPubKey())) {
@@ -202,6 +226,8 @@ public class GroupTrAdminActivity extends ZerionActivity {
 						if (groupTrManager.hasInviterGrant(groupId,
 								m.getPubKey())) {
 							grants.add(hex);
+							flags.put(hex, groupTrManager.getInviterGrantFlags(
+									groupId, m.getPubKey()));
 						}
 						if (groupTrManager.canReceiveInviterGrant(groupId,
 								m.getPubKey())) {
@@ -214,10 +240,54 @@ public class GroupTrAdminActivity extends ZerionActivity {
 				boolean ownGrant = s != null
 						&& !Arrays.equals(localPub, s.getCreatorPubKey())
 						&& groupTrManager.hasInviterGrant(groupId, localPub);
+				long ownFlags = 0L;
+				int expired = 0;
+				AdminRequestAvailability removal =
+						AdminRequestAvailability.UNAVAILABLE;
+				AdminRequestAvailability timer =
+						AdminRequestAvailability.UNAVAILABLE;
+				Set<String> askedRemovals = new HashSet<>();
+				Long askedTimer = null;
+				if (s != null
+						&& !Arrays.equals(localPub, s.getCreatorPubKey())) {
+					ownFlags = groupTrManager.getInviterGrantFlags(groupId,
+							localPub);
+					expired = groupTrManager.clearExpiredAdminRequests(groupId);
+					AdminRequestAvailability r = groupTrManager
+							.getRemovalRequestAvailability(groupId);
+					if (r != null) removal = r;
+					AdminRequestAvailability t = groupTrManager
+							.getTimerRequestAvailability(groupId);
+					if (t != null) timer = t;
+					Set<String> asked =
+							groupTrManager.getPendingRemovalRequests(groupId);
+					if (asked != null) askedRemovals.addAll(asked);
+					if (timer == AdminRequestAvailability.ALLOWED) {
+						askedTimer = groupTrManager
+								.getPendingTimerRequest(groupId);
+					}
+				}
+				final long localFlags = ownFlags;
+				final int expiredRequests = expired;
+				final AdminRequestAvailability removalAvailability = removal;
+				final AdminRequestAvailability timerAvailability = timer;
+				final Long requestedTimer = askedTimer;
 				runOnUiThread(() -> {
 					if (s == null) {
 						finish();
 						return;
+					}
+					this.grantFlags = flags;
+					this.localGrantFlags = localFlags;
+					this.removalRequests = removalAvailability;
+					this.timerRequests = timerAvailability;
+					this.pendingRemovals = askedRemovals;
+					this.pendingTimer = requestedTimer;
+					this.adminLog = actions;
+					if (expiredRequests > 0) {
+						Toast.makeText(this,
+								R.string.grouptr_admin_request_expired,
+								Toast.LENGTH_LONG).show();
 					}
 					this.outOfReach = outOfReach;
 					this.reachedThroughOwner = throughOwner;
@@ -279,7 +349,80 @@ public class GroupTrAdminActivity extends ZerionActivity {
 		bindMembers(s, isCreator, dissolved);
 		bindActions(s, isCreator, dissolved);
 		bindDanger(s, isCreator, dissolved);
+		bindAdminLog(s, isCreator);
 		bindDetails(s);
+	}
+
+	private void bindAdminLog(GroupTrState s, boolean isCreator) {
+		adminLogContainer.removeAllViews();
+		if (!isCreator || adminLog.isEmpty()) {
+			adminLogSection.setVisibility(View.GONE);
+			return;
+		}
+		adminLogSection.setVisibility(View.VISIBLE);
+		for (GroupTrAdminAction a : adminLog) {
+			View row = LayoutInflater.from(this).inflate(
+					R.layout.list_item_grouptr_admin_member,
+					adminLogContainer, false);
+			row.findViewById(R.id.memberAvatar).setVisibility(View.GONE);
+			row.findViewById(R.id.memberMenuButton).setVisibility(View.GONE);
+			TextView line = row.findViewById(R.id.memberName);
+			line.setMaxLines(3);
+			line.setText(adminLogLine(s, a));
+			TextView date = row.findViewById(R.id.memberRole);
+			date.setVisibility(View.VISIBLE);
+			date.setText(com.professor.zerion.android.util.UiUtils
+					.formatDateAbsolute(this, a.getTimestamp()));
+			adminLogContainer.addView(row);
+		}
+	}
+
+	private String adminLogLine(GroupTrState s, GroupTrAdminAction a) {
+		String admin = shownName(currentName(s, a.getAdminPubKey(),
+				a.getAdminName()));
+		if (a.getKind() == GroupTrAdminAction.Kind.MEMBER_REMOVED) {
+			return getString(R.string.grouptr_admin_log_removed, admin,
+					shownName(a.getTargetName()));
+		}
+		return getString(R.string.grouptr_admin_log_timer, admin,
+				formatTtl(a.getTimerMs()));
+	}
+
+	static String currentName(GroupTrState s, byte[] pubKey,
+			@Nullable String stored) {
+		for (GroupTrMember m : s.getMembers()) {
+			if (!Arrays.equals(m.getPubKey(), pubKey)) continue;
+			String listed = DisplayNames.clean(m.getName());
+			if (!listed.trim().isEmpty()) return listed;
+		}
+		return stored == null ? "" : stored;
+	}
+
+	private String shownName(@Nullable String name) {
+		String clean = name == null ? "" : DisplayNames.clean(name).trim();
+		return clean.isEmpty() ? getString(R.string.grouptr_member_unnamed)
+				: capName(clean);
+	}
+
+	static final int MAX_LOG_NAME_CHARS = 40;
+
+	static String capName(String name) {
+		if (name.codePointCount(0, name.length()) <= MAX_LOG_NAME_CHARS) {
+			return name;
+		}
+		return name.substring(0, name.offsetByCodePoints(0,
+				MAX_LOG_NAME_CHARS - 1)).trim() + "\u2026";
+	}
+
+	@androidx.annotation.StringRes
+	static int requestError(DbException ex,
+			@androidx.annotation.StringRes int fallback) {
+		if (ex instanceof GroupTrAuthException
+				&& ((GroupTrAuthException) ex).getReason()
+				== GroupTrAuthException.Reason.ADMIN_REQUEST_LIMIT) {
+			return R.string.grouptr_admin_request_limit;
+		}
+		return fallback;
 	}
 
 	private void bindMembers(GroupTrState s, boolean isCreator,
@@ -327,8 +470,20 @@ public class GroupTrAdminActivity extends ZerionActivity {
 			boolean holdsGrant = granted.contains(hex);
 			boolean mayGrant = grantable.contains(hex);
 			if (isAdmin(self, memberIsCreator, holdsGrant, localIsAdmin)) {
-				String admin = getString(R.string.grouptr_admin_tag);
+				Long held = grantFlags.get(hex);
+				long memberFlags = self ? localGrantFlags
+						: held == null ? 0L : held;
+				String admin = getString(addOnly(memberFlags)
+						? R.string.grouptr_admin_tag_add_only
+						: R.string.grouptr_admin_tag);
 				role = role == null ? admin : role + " \u00b7 " + admin;
+			}
+			boolean removalAsked = !isCreator && !self
+					&& pendingRemovals.contains(hex);
+			if (removalAsked) {
+				String asked = getString(
+						R.string.grouptr_admin_remove_pending);
+				role = role == null ? asked : role + " \u00b7 " + asked;
 			}
 			if (grantShown && !mayGrant && !holdsGrant && !outOfReach(m)) {
 				String older = getString(
@@ -351,7 +506,9 @@ public class GroupTrAdminActivity extends ZerionActivity {
 
 			boolean canManage = isCreator && !memberIsCreator && !self
 					&& !dissolved;
-			if (canManage) {
+			boolean canAsk = mayAskToRemove(isCreator, memberIsCreator, self,
+					dissolved, removalAsked, removalRequests);
+			if (canManage || canAsk) {
 				menu.setVisibility(View.VISIBLE);
 				final GroupTrMember target = m;
 				menu.setOnClickListener(v -> showMemberMenu(s, target));
@@ -376,6 +533,21 @@ public class GroupTrAdminActivity extends ZerionActivity {
 			boolean holdsGrant, boolean localIsAdmin) {
 		if (memberIsCreator) return false;
 		return self ? localIsAdmin : holdsGrant;
+	}
+
+	static boolean addOnly(long grantFlags) {
+		return (grantFlags & (GroupTrPermissions.GRANT_MAY_REMOVE_MEMBERS
+				| GroupTrPermissions.GRANT_MAY_SET_TIMER)) == 0L;
+	}
+
+	static boolean mayAskToRemove(boolean isCreator, boolean memberIsCreator,
+			boolean self, boolean dissolved, boolean alreadyAsked,
+			AdminRequestAvailability availability) {
+		if (isCreator || memberIsCreator || self || dissolved) return false;
+		if (alreadyAsked) return false;
+		return availability == AdminRequestAvailability.ALLOWED
+				|| availability
+				== AdminRequestAvailability.OWNER_ON_OLDER_VERSION;
 	}
 
 	private void bindSentInvites(GroupTrState s, boolean isCreator,
@@ -470,16 +642,24 @@ public class GroupTrAdminActivity extends ZerionActivity {
 		actionAddMember.setOnClickListener(v -> showAddMemberDialog(s));
 		actionTtl.setVisibility(View.VISIBLE);
 		actionTtl.setOnClickListener(v -> {
+			Long asked = pendingTimer;
 			if (isCreator) {
-				showTtlDialog(s.getDefaultAutoDeleteTimerMs());
+				showTtlDialog(s.getDefaultAutoDeleteTimerMs(), false);
+			} else if (timerRequests
+					== AdminRequestAvailability.OWNER_ON_OLDER_VERSION) {
+				showTimerNote(getString(
+						R.string.grouptr_admin_request_owner_outdated));
+			} else if (timerRequests == AdminRequestAvailability.ALLOWED
+					&& asked != null) {
+				showTimerNote(getString(
+						R.string.grouptr_admin_timer_pending,
+						formatTtl(asked)));
+			} else if (timerRequests == AdminRequestAvailability.ALLOWED) {
+				showTtlDialog(s.getDefaultAutoDeleteTimerMs(), true);
 			} else {
-				new SecureAlertDialogBuilder(this)
-						.setTitle(R.string.grouptr_default_ttl_set)
-						.setMessage(getString(
-								R.string.grouptr_ttl_set_by_creator,
-								formatTtl(s.getDefaultAutoDeleteTimerMs())))
-						.setPositiveButton(android.R.string.ok, null)
-						.show();
+				showTimerNote(getString(
+						R.string.grouptr_ttl_set_by_owner_or_admin,
+						formatTtl(s.getDefaultAutoDeleteTimerMs())));
 			}
 		});
 	}
@@ -584,8 +764,25 @@ public class GroupTrAdminActivity extends ZerionActivity {
 
 	private void bindDetails(GroupTrState s) {
 		if (actionTtlText != null) {
-			actionTtlText.setText(formatTtl(s.getDefaultAutoDeleteTimerMs()));
+			Long asked = pendingTimer;
+			actionTtlText.setText(asked == null
+					? formatTtl(s.getDefaultAutoDeleteTimerMs())
+					: getString(R.string.grouptr_admin_timer_pending,
+							formatTtl(asked)));
 		}
+	}
+
+	private void showTimerNote(String message) {
+		showNote(R.string.grouptr_default_ttl_set, message);
+	}
+
+	private void showNote(@androidx.annotation.StringRes int title,
+			String message) {
+		new SecureAlertDialogBuilder(this)
+				.setTitle(title)
+				.setMessage(message)
+				.setPositiveButton(android.R.string.ok, null)
+				.show();
 	}
 
 	private String formatTtl(long ms) {
@@ -593,11 +790,55 @@ public class GroupTrAdminActivity extends ZerionActivity {
 	}
 
 	private void showMemberMenu(GroupTrState s, GroupTrMember m) {
+		boolean isCreator = localPub != null
+				&& Arrays.equals(localPub, s.getCreatorPubKey());
 		new ActionSheet(this)
 				.title(DisplayNames.clean(m.getName()))
 				.danger(R.drawable.ic_person_remove,
 						R.string.grouptr_member_action_remove,
-						() -> confirmRemove(s, m))
+						() -> {
+							if (isCreator) {
+								confirmRemove(s, m);
+							} else if (removalRequests
+									== AdminRequestAvailability.ALLOWED) {
+								confirmRemovalRequest(s, m);
+							} else {
+								showNote(R.string.grouptr_member_action_remove,
+										getString(R.string
+												.grouptr_admin_request_owner_outdated));
+							}
+						})
+				.show();
+	}
+
+	private void confirmRemovalRequest(GroupTrState s, GroupTrMember m) {
+		new ConfirmSheet(this)
+				.icon(R.drawable.ic_person_remove, true)
+				.title(getString(R.string.grouptr_member_action_remove))
+				.message(getString(R.string.grouptr_confirm_remove,
+						DisplayNames.clean(m.getName())))
+				.note(getString(R.string.grouptr_admin_remove_note))
+				.danger(R.string.grouptr_member_action_remove, () ->
+						ioExecutor.execute(() -> {
+							try {
+								groupTrManager.requestMemberRemoval(
+										s.getGroupId(), m.getPubKey());
+								runOnUiThread(() -> {
+									Toast.makeText(this, R.string
+											.grouptr_admin_remove_requested,
+											Toast.LENGTH_LONG).show();
+									render();
+								});
+							} catch (DbException ex) {
+								runOnUiThread(() -> {
+									Toast.makeText(this, requestError(ex,
+											R.string.grouptr_error_remove),
+											Toast.LENGTH_LONG).show();
+									render();
+								});
+							}
+						}))
+				.secondary(R.string.cancel, null)
 				.show();
 	}
 
@@ -670,7 +911,7 @@ public class GroupTrAdminActivity extends ZerionActivity {
 		});
 	}
 
-	private void showTtlDialog(long current) {
+	private void showTtlDialog(long current, boolean asRequest) {
 		final String[] labels = {
 				getString(R.string.grouptr_ttl_off),
 				getString(R.string.grouptr_ttl_5min),
@@ -688,10 +929,34 @@ public class GroupTrAdminActivity extends ZerionActivity {
 				.title(getString(R.string.grouptr_default_ttl_set));
 		for (int i = 0; i < labels.length; i++) {
 			long v = values[i];
-			sheet.option(labels[i], v == Math.max(0L, current),
-					() -> applyGroupTtl(v));
+			sheet.option(labels[i], v == Math.max(0L, current), () -> {
+				if (asRequest) requestGroupTtl(v, current);
+				else applyGroupTtl(v);
+			});
 		}
 		sheet.show();
+	}
+
+	private void requestGroupTtl(long v, long current) {
+		if (v == Math.max(0L, current)) return;
+		ioExecutor.execute(() -> {
+			try {
+				groupTrManager.requestGroupTimer(groupId, v);
+				runOnUiThread(() -> {
+					Toast.makeText(this,
+							R.string.grouptr_admin_timer_requested,
+							Toast.LENGTH_LONG).show();
+					render();
+				});
+			} catch (DbException ex) {
+				runOnUiThread(() -> {
+					Toast.makeText(this, requestError(ex,
+							R.string.grouptr_error_save),
+							Toast.LENGTH_LONG).show();
+					render();
+				});
+			}
+		});
 	}
 
 	private void applyGroupTtl(long v) {

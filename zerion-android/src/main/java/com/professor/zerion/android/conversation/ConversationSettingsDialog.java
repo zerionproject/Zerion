@@ -1,6 +1,7 @@
 package com.professor.zerion.android.conversation;
 
 import android.content.Context;
+import android.app.Dialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,6 +10,7 @@ import android.widget.Button;
 
 import org.zerionproject.core.api.contact.ContactId;
 import com.professor.zerion.R;
+import com.professor.zerion.android.util.DialogThemes;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.fragment.BaseFragment;
 import com.professor.zerion.android.widget.OnboardingFullDialogFragment;
@@ -66,6 +68,13 @@ public class ConversationSettingsDialog extends DialogFragment {
 				R.style.ZerionFullScreenDialogTheme);
 	}
 
+	@Override
+	public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
+		Dialog dialog = super.onCreateDialog(savedInstanceState);
+		DialogThemes.applyOverlays(dialog.getContext());
+		return dialog;
+	}
+
 	@Nullable
 	@Override
 	public View onCreateView(LayoutInflater inflater,
@@ -74,6 +83,7 @@ public class ConversationSettingsDialog extends DialogFragment {
 		View view = inflater.inflate(R.layout.fragment_conversation_settings,
 				container, false);
 
+		DialogThemes.padForSystemBars(view);
 		Bundle args = requireArguments();
 		int id = args.getInt(CONTACT_ID, -1);
 		if (id == -1) throw new IllegalStateException();

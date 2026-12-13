@@ -74,6 +74,19 @@ public class VaultManager
 	private byte[] vaultMasterKey;
 	private volatile long lastActivityTime;
 	private volatile boolean isUnlocked = false;
+	private static final java.util.concurrent.ScheduledExecutorService
+			AUTO_LOCK_EXECUTOR = java.util.concurrent.Executors
+			.newSingleThreadScheduledExecutor(r -> {
+				Thread t = new Thread(r, "vault-autolock");
+				t.setDaemon(true);
+				return t;
+			});
+	private final AutoLockTimer autoLockTimer = new AutoLockTimer(
+			(task, delayMs) -> AUTO_LOCK_EXECUTOR.schedule(task, delayMs,
+					TimeUnit.MILLISECONDS),
+			android.os.SystemClock::elapsedRealtime,
+			() -> this.lastActivityTime, () -> this.isUnlocked,
+			this::checkAutoLock, AUTO_LOCK_TIMEOUT_MS);
 	private final UnlockThrottle unlockThrottle;
 	private final java.util.concurrent.atomic.AtomicLong lockGeneration =
 			new java.util.concurrent.atomic.AtomicLong();
@@ -227,6 +240,7 @@ public class VaultManager
 			masterKey = null;
 			this.isUnlocked = true;
 			updateActivity();
+			autoLockTimer.arm();
 		} finally {
 			if (masterKey != null) SecureMemory.shred(masterKey);
 			java.util.Arrays.fill(password, '\0');
@@ -996,6 +1010,7 @@ public class VaultManager
 			unlockThrottle.reset();
 			updateActivity();
 			isUnlocked = true;
+			autoLockTimer.arm();
 			sealForBiometrics();
 
 			invalidateCache();
@@ -1125,6 +1140,7 @@ public class VaultManager
 		}
 		updateActivity();
 		isUnlocked = true;
+		autoLockTimer.arm();
 		invalidateCache();
 		try {
 			location.onUnlocked();
@@ -1229,6 +1245,12 @@ public class VaultManager
 
 	public synchronized void updateActivity() {
 		lastActivityTime = android.os.SystemClock.elapsedRealtime();
+	}
+
+	public void noteUserPresent() {
+		if (isUnlocked) {
+			lastActivityTime = android.os.SystemClock.elapsedRealtime();
+		}
 	}
 
 	public synchronized <T> T withoutActivityRefresh(

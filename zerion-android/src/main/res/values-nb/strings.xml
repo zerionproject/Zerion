@@ -590,7 +590,6 @@
 	<string name="wallet_settings_rename">Gi lommeboken nytt navn</string>
 	<string name="wallet_settings_change_pw">Endre passord for lommebok</string>
 	<string name="wallet_node_add">Legg til server</string>
-	<string name="wallet_node_test">Test tilkobling</string>
 	<string name="wallet_node_remove">Fjern</string>
 	<string name="wallet_node_options">Valgt server</string>
 	<string name="wallet_node_host">Vert</string>
@@ -598,7 +597,6 @@
 	<string name="wallet_node_default">Standard</string>
 	<string name="wallet_node_reachable">Serveren er tilgjengelig</string>
 	<string name="wallet_node_unreachable">Serveren svarte ikke</string>
-	<string name="wallet_node_testing">Tester over Tor…</string>
 	<string name="wallet_node_invalid">Skriv inn en vert og port</string>
 	<string name="wallet_rename_title">Gi lommeboken nytt navn</string>
 	<string name="wallet_rename_hint">Nytt navn på lommebok</string>
@@ -1420,7 +1418,6 @@
 	<string name="grouptr_attach_unknown_type">Filtypen støttes ikke.</string>
 	<string name="grouptr_video">Video</string>
 	<string name="grouptr_image">Bilde</string>
-	<string name="grouptr_removed_banner">%1$s fjernet deg fra denne gruppen. Du kan ikke lenger sende meldinger her.</string>
 	<string name="grouptr_create_nickname_hint">Navnet ditt i denne gruppen (valgfritt)</string>
 	<string name="grouptr_join_nickname_prompt">Velg et navn du vil bruke i denne gruppen. La feltet stå tomt for å bruke profilnavnet ditt.</string>
 	<string name="grouptr_join_nickname_hint">Navnet ditt i denne gruppen</string>
@@ -2307,7 +2304,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Lokal</string>
 	<string name="wallet_node_mode_plaintext">Ukryptert</string>
-	<string name="wallet_node_pin">Fest sertifikat</string>
 	<string name="wallet_pin_not_tls">Denne serveren bruker ikke TLS, så det finnes ikke noe sertifikat å feste.</string>
 	<string name="wallet_pin_read_failed">Kunne ikke lese serversertifikatet over Tor.</string>
 	<string name="wallet_pin_confirm_title">Bekreft sertifikat</string>
@@ -2392,7 +2388,6 @@
 		<item quantity="other">%d medlemmer er ikke kontaktene dine. Innlegg når dem via gruppeeierens telefon når de bruker 3.0.19 eller nyere. Trykk for detaljer.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Gruppeinnlegg går direkte mellom medlemmer som er hverandres kontakter. Disse medlemmene er ikke kontaktene dine, så gruppeeierens telefon sender innleggene dine videre til dem og innleggene deres videre til deg, når de bruker 3.0.19 eller nyere:\n\n%1$s\n\nInnlegg kommer fram når eierens telefon har sendt dem videre. Svært store innlegg går bare direkte. Legg dem til som kontakter for å få en direkte vei.</string>
-	<string name="grouptr_ttl_set_by_creator">Selvforsvinnende meldinger i denne gruppen: %1$s. Bare gruppeeieren kan endre dette.</string>
 	<string name="grouptr_sender_alias_format">%1$s (skriver som «%2$s»)</string>
 	<string name="grouptr_sender_unverified_format">«%1$s» (ikke et navn du kjenner)</string>
 	<string name="grouptr_member_out_of_reach">ikke kontakten din, får ikke innleggene dine</string>
@@ -2503,7 +2498,6 @@
 	<string name="grouptr_incognito_name">Du vises som «%1$s»</string>
 	<string name="grouptr_incognito_new_name">Nytt navn</string>
 	<string name="grouptr_sender_incognito_format">«%1$s» (inkognito)</string>
-	<string name="grouptr_member_may_add">Kan legge til medlemmer</string>
 	<string name="grouptr_member_invite_creator_only">Bare gruppeeieren kan legge til medlemmer.</string>
 	<string name="tor_status_entry_relay">Ustabil</string>
 	<string name="channels_post_edit_failed">Kunne ikke redigere innlegget</string>
@@ -3001,5 +2995,40 @@
 	<string name="voice_call_send_message_instead">Send en melding i stedet</string>
 	<string name="voice_call_reply_with_message">Svar med en melding</string>
 	<string name="wallet_xmr_send_confirm_hint">Du skrev inn passordet til lommeboken for denne sendingen. Bekreft sender akkurat denne transaksjonen.</string>
-	<string name="grouptr_admins_explained">Et medlem som kan legge til medlemmer, er administrator. Telefonen din signerer fortsatt hver endring i medlemslisten, så en person som en administrator legger til, blir med når telefonen din er pålogget. Bare du kan fjerne medlemmer og stille inn tidtakeren.</string>
+	<string name="text_editor_name_hint">Dokumentnavn</string>
+	<string name="text_editor_body_hint">Begynn å skrive…</string>
+	<string name="vault_save_with_password">Lagre med passord</string>
+	<string name="bridges_title">Broer</string>
+	<string name="bridges_row_summary">Hjelpetjenester og egne broer</string>
+	<string name="bridges_status_automatic">Automatisk</string>
+	<string name="bridges_status_with">Tor med broer</string>
+	<string name="bridges_status_without">Tor uten broer</string>
+	<string name="bridges_helper_about">Snowflake drives av frivillige, og meek går via en stor skyleverandør. En hjelpetjeneste brukes bare for å nå Tor og ser ikke meldingene dine.</string>
+	<string name="bridges_save">Lagre broer</string>
+	<string name="updates_title">Oppdateringer</string>
+	<string name="updates_row_summary">Versjon og oppdateringssjekk</string>
+	<string name="updates_available_row">Zerion %1$s er tilgjengelig. Trykk for nedlastingsdetaljer.</string>
+	<string name="updates_note">Oppdateringsinformasjon som ikke kan bekreftes, blir ignorert. Installasjoner fra en appbutikk får oppdateringene sine fra den butikken.</string>
+	<string name="wallet_settings_fiat">Vis fiatverdi</string>
+	<string name="wallet_fiat_off">Fiatverdi er av. Henting av priser bruker nettverket. Slå den på i lommebokinnstillingene.</string>
+	<string name="voice_hold_slide_to_cancel">Dra for å avbryte</string>
+	<string name="voice_hold_slide_up_to_lock">Dra opp for å låse</string>
+	<string name="voice_hold_keep_under_seconds">Hold den under %1$d sekunder</string>
+	<string name="voice_record_start_description">Start opptak av talemelding</string>
+	<string name="grouptr_admin_rights_explained">En administrator kan legge til medlemmer, fjerne medlemmer som ikke er administratorer, og stille inn tidtakeren. Telefonen din signerer fortsatt hver endring, så det en administrator ber om, skjer når telefonen din er pålogget. Bare du kan utnevne eller fjerne administratorer.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Selvforsvinnende meldinger i denne gruppen: %1$s. Bare gruppeeieren og administratorer kan endre dette.</string>
+	<string name="grouptr_member_is_admin">Administrator</string>
+	<string name="grouptr_removed_banner_neutral">Du er fjernet fra denne gruppen. Du kan ikke lenger sende meldinger her.</string>
+	<string name="grouptr_admin_tag_add_only">(administrator, kan legge til medlemmer)</string>
+	<string name="grouptr_admin_remove_note">Gruppeeierens telefon fjerner medlemmet når den er pålogget.</string>
+	<string name="grouptr_admin_remove_requested">Forespørselen er sendt. Gruppeeierens telefon fjerner medlemmet når den er pålogget.</string>
+	<string name="grouptr_admin_remove_pending">Bedt om fjerning, venter på gruppeeierens telefon</string>
+	<string name="grouptr_admin_timer_requested">Forespørselen er sendt. Tidtakeren endres når gruppeeierens telefon er pålogget.</string>
+	<string name="grouptr_admin_timer_pending">Bedt om %1$s, venter på gruppeeierens telefon</string>
+	<string name="grouptr_admin_request_owner_outdated">Gruppeeieren trenger en nyere versjon av appen før administratorer kan gjøre dette.</string>
+	<string name="grouptr_admin_request_expired">Gruppeeierens telefon svarte ikke. Spør på nytt hvis det fortsatt trengs.</string>
+	<string name="grouptr_admin_request_limit">Du har sendt så mange forespørsler som en administrator kan for øyeblikket. Prøv igjen senere.</string>
+	<string name="grouptr_admin_log_title">Endringer gjort av administratorer</string>
+	<string name="grouptr_admin_log_removed">%1$s fjernet %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s satte selvforsvinnende meldinger til %2$s</string>
 </resources>

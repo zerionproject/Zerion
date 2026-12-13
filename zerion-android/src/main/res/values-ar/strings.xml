@@ -1136,7 +1136,6 @@
 	<string name="grouptr_attach_unknown_type">نوع ملف غير مدعوم.</string>
 	<string name="grouptr_video">فيديو</string>
 	<string name="grouptr_image">صورة</string>
-	<string name="grouptr_removed_banner">أزالك %1$s من هذه المجموعة. لم يعد بإمكانك إرسال رسائل هنا.</string>
 	<string name="grouptr_create_nickname_hint">اسمك في هذه المجموعة (اختياري)</string>
 	<string name="grouptr_join_nickname_prompt">اختر اسمًا لاستخدامه في هذه المجموعة. اتركه فارغًا لاستخدام اسم ملفك الشخصي.</string>
 	<string name="grouptr_join_nickname_hint">اسمك في هذه المجموعة</string>
@@ -1784,7 +1783,6 @@
 	<string name="wallet_settings_rename">إعادة تسمية المحفظة</string>
 	<string name="wallet_settings_change_pw">تغيير كلمة مرور المحفظة</string>
 	<string name="wallet_node_add">إضافة خادم</string>
-	<string name="wallet_node_test">اختبار الاتصال</string>
 	<string name="wallet_node_remove">إزالة</string>
 	<string name="wallet_node_options">الخادم المحدد</string>
 	<string name="wallet_node_host">المضيف</string>
@@ -1792,7 +1790,6 @@
 	<string name="wallet_node_default">افتراضي</string>
 	<string name="wallet_node_reachable">الخادم قابل للوصول</string>
 	<string name="wallet_node_unreachable">لم يستجب الخادم</string>
-	<string name="wallet_node_testing">جارٍ الاختبار عبر Tor…</string>
 	<string name="wallet_node_invalid">أدخل المضيف والمنفذ</string>
 	<string name="wallet_rename_title">إعادة تسمية المحفظة</string>
 	<string name="wallet_rename_hint">اسم المحفظة الجديد</string>
@@ -2262,7 +2259,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">محلي</string>
 	<string name="wallet_node_mode_plaintext">نص غير مشفّر</string>
-	<string name="wallet_node_pin">تثبيت الشهادة</string>
 	<string name="wallet_pin_not_tls">لا يستخدم هذا الخادم TLS، لذا لا توجد شهادة لتثبيتها.</string>
 	<string name="wallet_pin_read_failed">تعذّرت قراءة شهادة الخادم عبر Tor.</string>
 	<string name="wallet_pin_confirm_title">تأكيد الشهادة</string>
@@ -2351,7 +2347,6 @@
 		<item quantity="other">%d عضو ليسوا من جهات اتصالك. تصلهم المنشورات عبر هاتف مالك المجموعة إذا كانوا يستخدمون الإصدار 3.0.19 أو أحدث. اضغط للتفاصيل.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">تنتقل منشورات المجموعة مباشرةً بين الأعضاء الذين هم جهات اتصال لبعضهم. هؤلاء الأعضاء ليسوا من جهات اتصالك، لذا يمرّر هاتف مالك المجموعة منشوراتك إليهم ومنشوراتهم إليك، إذا كانوا يستخدمون الإصدار 3.0.19 أو أحدث:\n\n%1$s\n\nتصل المنشورات بعد أن يمرّرها هاتف المالك. المنشورات الكبيرة جدًا تنتقل مباشرةً فقط. أضفهم كجهات اتصال للحصول على مسار مباشر.</string>
-	<string name="grouptr_ttl_set_by_creator">الرسائل المختفية في هذه المجموعة: %1$s. وحده مالك المجموعة يمكنه تغيير ذلك.</string>
 	<string name="grouptr_sender_alias_format">%1$s (ينشر باسم «%2$s»)</string>
 	<string name="grouptr_sender_unverified_format">«%1$s» (ليس اسمًا تعرفه)</string>
 	<string name="grouptr_member_out_of_reach">ليس من جهات اتصالك، ولا يتلقى منشوراتك</string>
@@ -2635,7 +2630,6 @@
 	<string name="grouptr_incognito_name">تظهر باسم «%1$s»</string>
 	<string name="grouptr_incognito_new_name">اسم جديد</string>
 	<string name="grouptr_sender_incognito_format">«%1$s» (متخفٍ)</string>
-	<string name="grouptr_member_may_add">يمكنه إضافة أعضاء</string>
 	<string name="grouptr_member_invite_creator_only">مالك المجموعة وحده يمكنه إضافة أعضاء.</string>
 	<string name="tor_status_entry_relay">غير مستقر</string>
 	<string name="channels_post_edit_failed">تعذّر تعديل المنشور</string>
@@ -3201,5 +3195,40 @@
 	<string name="voice_call_send_message_instead">إرسال رسالة بدلًا من ذلك</string>
 	<string name="voice_call_reply_with_message">الرد برسالة</string>
 	<string name="wallet_xmr_send_confirm_hint">كتبت كلمة مرور المحفظة لهذا الإرسال. الضغط على \"تأكيد وإرسال\" يرسل هذه المعاملة تحديدًا.</string>
-	<string name="grouptr_admins_explained">العضو الذي يمكنه إضافة أعضاء هو مشرف. يظل هاتفك يوقّع كل تغيير في قائمة الأعضاء، لذا ينضم من يضيفه المشرف عندما يكون هاتفك متصلًا. أنت وحدك تستطيع إزالة الأعضاء وضبط المؤقّت.</string>
+	<string name="text_editor_name_hint">اسم المستند</string>
+	<string name="text_editor_body_hint">ابدأ الكتابة…</string>
+	<string name="vault_save_with_password">حفظ بكلمة مرور</string>
+	<string name="bridges_title">الجسور</string>
+	<string name="bridges_row_summary">الخدمات المساعدة والجسور المخصصة</string>
+	<string name="bridges_status_automatic">تلقائي</string>
+	<string name="bridges_status_with">Tor مع جسور</string>
+	<string name="bridges_status_without">Tor بدون جسور</string>
+	<string name="bridges_helper_about">يدير متطوعون Snowflake، ويمر meek عبر مزوّد سحابي كبير. تُستخدم الخدمة المساعدة فقط للوصول إلى Tor ولا ترى رسائلك.</string>
+	<string name="bridges_save">حفظ الجسور</string>
+	<string name="updates_title">التحديثات</string>
+	<string name="updates_row_summary">الإصدار والتحقق من التحديثات</string>
+	<string name="updates_available_row">يتوفر Zerion %1$s. اضغط لعرض تفاصيل التنزيل.</string>
+	<string name="updates_note">تُتجاهَل معلومات التحديث التي يتعذّر التحقق منها. النسخ المثبّتة من متجر تحصل على تحديثاتها من ذلك المتجر.</string>
+	<string name="wallet_settings_fiat">إظهار القيمة بالعملة الورقية</string>
+	<string name="wallet_fiat_off">القيمة بالعملة الورقية متوقفة. جلب الأسعار يستخدم الشبكة. شغّلها من إعدادات المحفظة.</string>
+	<string name="voice_hold_slide_to_cancel">اسحب للإلغاء</string>
+	<string name="voice_hold_slide_up_to_lock">اسحب للأعلى للقفل</string>
+	<string name="voice_hold_keep_under_seconds">اجعلها أقل من %1$d ثانية</string>
+	<string name="voice_record_start_description">بدء تسجيل رسالة صوتية</string>
+	<string name="grouptr_admin_rights_explained">يمكن للمشرف إضافة أعضاء، وإزالة الأعضاء غير المشرفين، وضبط المؤقّت. يبقى هاتفك هو من يوقّع كل تغيير، لذا يُنفَّذ ما يطلبه المشرف بمجرد أن يكون هاتفك متصلًا. أنت وحدك يمكنك تعيين المشرفين أو إزالتهم.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">الرسائل المختفية في هذه المجموعة: %1$s. مالك المجموعة والمشرفون وحدهم يمكنهم تغيير ذلك.</string>
+	<string name="grouptr_member_is_admin">مشرف</string>
+	<string name="grouptr_removed_banner_neutral">تمت إزالتك من هذه المجموعة. لم يعد بإمكانك إرسال رسائل هنا.</string>
+	<string name="grouptr_admin_tag_add_only">(مشرف، يمكنه إضافة أعضاء)</string>
+	<string name="grouptr_admin_remove_note">يزيله هاتف مالك المجموعة بمجرد أن يكون متصلًا.</string>
+	<string name="grouptr_admin_remove_requested">تم إرسال الطلب. يزيله هاتف مالك المجموعة بمجرد أن يكون متصلًا.</string>
+	<string name="grouptr_admin_remove_pending">طُلبت الإزالة، بانتظار هاتف مالك المجموعة</string>
+	<string name="grouptr_admin_timer_requested">تم إرسال الطلب. يتغيّر المؤقّت بمجرد أن يكون هاتف مالك المجموعة متصلًا.</string>
+	<string name="grouptr_admin_timer_pending">تم طلب %1$s، بانتظار هاتف مالك المجموعة</string>
+	<string name="grouptr_admin_request_owner_outdated">يحتاج مالك المجموعة إلى إصدار أحدث من التطبيق قبل أن يتمكن المشرفون من فعل ذلك.</string>
+	<string name="grouptr_admin_request_expired">لم يستجب هاتف مالك المجموعة. أعد الطلب إذا كان ما زال لازمًا.</string>
+	<string name="grouptr_admin_request_limit">أرسلتَ أقصى عدد من الطلبات المتاح للمشرف حاليًا. حاول مرة أخرى لاحقًا.</string>
+	<string name="grouptr_admin_log_title">تغييرات أجراها المشرفون</string>
+	<string name="grouptr_admin_log_removed">تمت إزالة %2$s بواسطة %1$s</string>
+	<string name="grouptr_admin_log_timer">تم ضبط الرسائل المختفية على %2$s بواسطة %1$s</string>
 </resources>

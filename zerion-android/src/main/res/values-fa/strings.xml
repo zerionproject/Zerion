@@ -587,7 +587,6 @@
 	<string name="wallet_settings_rename">تغییر نام کیف پول</string>
 	<string name="wallet_settings_change_pw">تغییر رمز کیف پول</string>
 	<string name="wallet_node_add">افزودن سرور</string>
-	<string name="wallet_node_test">آزمایش اتصال</string>
 	<string name="wallet_node_remove">حذف</string>
 	<string name="wallet_node_options">سرور انتخاب‌شده</string>
 	<string name="wallet_node_host">میزبان</string>
@@ -595,7 +594,6 @@
 	<string name="wallet_node_default">پیش‌فرض</string>
 	<string name="wallet_node_reachable">سرور در دسترس است</string>
 	<string name="wallet_node_unreachable">سرور پاسخ نداد</string>
-	<string name="wallet_node_testing">در حال آزمایش از طریق Tor…</string>
 	<string name="wallet_node_invalid">میزبان و درگاه را وارد کنید</string>
 	<string name="wallet_rename_title">تغییر نام کیف پول</string>
 	<string name="wallet_rename_hint">نام جدید کیف پول</string>
@@ -1309,7 +1307,6 @@
 	<string name="grouptr_attach_unknown_type">نوع فایل پشتیبانی نمی‌شود.</string>
 	<string name="grouptr_video">ویدیو</string>
 	<string name="grouptr_image">تصویر</string>
-	<string name="grouptr_removed_banner">%1$s شما را از این گروه حذف کرد. دیگر نمی‌توانید اینجا پیام بفرستید.</string>
 	<string name="grouptr_create_nickname_hint">نام شما در این گروه (اختیاری)</string>
 	<string name="grouptr_join_nickname_prompt">نامی برای استفاده در این گروه انتخاب کنید. برای استفاده از نام نمایه خود، خالی بگذارید.</string>
 	<string name="grouptr_join_nickname_hint">نام شما در این گروه</string>
@@ -2199,7 +2196,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">محلی</string>
 	<string name="wallet_node_mode_plaintext">رمزگذاری‌نشده</string>
-	<string name="wallet_node_pin">پین کردن گواهی</string>
 	<string name="wallet_pin_not_tls">این سرور از TLS استفاده نمی‌کند، بنابراین گواهی‌ای برای پین کردن وجود ندارد.</string>
 	<string name="wallet_pin_read_failed">خواندن گواهی سرور از طریق Tor ممکن نشد.</string>
 	<string name="wallet_pin_confirm_title">تأیید گواهی</string>
@@ -2284,7 +2280,6 @@
 		<item quantity="other">%d عضو مخاطب شما نیستند. اگر از نسخه 3.0.19 یا جدیدتر استفاده کنند، پست‌ها از طریق تلفن مالک گروه به آن‌ها می‌رسند. برای جزئیات ضربه بزنید.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">پست‌های گروه مستقیماً بین اعضایی جابه‌جا می‌شوند که مخاطب یکدیگر هستند. این اعضا مخاطب شما نیستند، بنابراین اگر از نسخه 3.0.19 یا جدیدتر استفاده کنند، تلفن مالک گروه پست‌های شما را به آن‌ها و پست‌های آن‌ها را به شما منتقل می‌کند:\n\n%1$s\n\nپست‌ها زمانی می‌رسند که تلفن مالک آن‌ها را منتقل کرده باشد. پست‌های بسیار بزرگ فقط مستقیماً جابه‌جا می‌شوند. برای داشتن مسیر مستقیم، آن‌ها را به‌عنوان مخاطب اضافه کنید.</string>
-	<string name="grouptr_ttl_set_by_creator">پیام‌های ناپدید شونده در این گروه: %1$s. فقط مالک گروه می‌تواند این را تغییر دهد.</string>
 	<string name="grouptr_sender_alias_format">%1$s (با نام «%2$s» پست می‌گذارد)</string>
 	<string name="grouptr_sender_unverified_format">«%1$s» (نامی نیست که بشناسید)</string>
 	<string name="grouptr_member_out_of_reach">مخاطب شما نیست، پست‌های شما را دریافت نمی‌کند</string>
@@ -2504,7 +2499,6 @@
 	<string name="grouptr_incognito_name">شما با نام «%1$s» نمایش داده می‌شوید</string>
 	<string name="grouptr_incognito_new_name">نام جدید</string>
 	<string name="grouptr_sender_incognito_format">«%1$s» (ناشناس)</string>
-	<string name="grouptr_member_may_add">می‌تواند عضو اضافه کند</string>
 	<string name="grouptr_member_invite_creator_only">فقط مالک گروه می‌تواند عضو اضافه کند.</string>
 	<string name="tor_status_entry_relay">ناپایدار</string>
 	<string name="channels_post_edit_failed">ویرایش پست ممکن نشد</string>
@@ -3002,5 +2996,40 @@
 	<string name="voice_call_send_message_instead">ارسال پیام به‌جای تماس</string>
 	<string name="voice_call_reply_with_message">پاسخ با پیام</string>
 	<string name="wallet_xmr_send_confirm_hint">رمز کیف پول را برای این ارسال وارد کرده‌اید. «تأیید و ارسال» دقیقاً همین تراکنش را می‌فرستد.</string>
-	<string name="grouptr_admins_explained">عضوی که می‌تواند عضو اضافه کند مدیر است. تلفن شما همچنان هر تغییر در فهرست اعضا را امضا می‌کند، بنابراین فردی که مدیر او را اضافه می‌کند زمانی به گروه می‌پیوندد که تلفن شما آنلاین باشد. فقط شما می‌توانید اعضا را حذف کنید و زمان‌سنج را تنظیم کنید.</string>
+	<string name="text_editor_name_hint">نام سند</string>
+	<string name="text_editor_body_hint">شروع به نوشتن کنید…</string>
+	<string name="vault_save_with_password">ذخیره با رمز عبور</string>
+	<string name="bridges_title">پل‌ها</string>
+	<string name="bridges_row_summary">سرویس‌های کمکی و پل‌های سفارشی</string>
+	<string name="bridges_status_automatic">خودکار</string>
+	<string name="bridges_status_with">Tor با پل</string>
+	<string name="bridges_status_without">Tor بدون پل</string>
+	<string name="bridges_helper_about">Snowflake را داوطلبان اداره می‌کنند و meek از یک ارائه‌دهنده ابری بزرگ عبور می‌کند. سرویس کمکی فقط برای رسیدن به Tor استفاده می‌شود و پیام‌های شما را نمی‌بیند.</string>
+	<string name="bridges_save">ذخیره پل‌ها</string>
+	<string name="updates_title">به‌روزرسانی‌ها</string>
+	<string name="updates_row_summary">نسخه و بررسی به‌روزرسانی</string>
+	<string name="updates_available_row">Zerion %1$s در دسترس است. برای جزئیات دانلود ضربه بزنید.</string>
+	<string name="updates_note">اطلاعات به‌روزرسانی که قابل تأیید نباشد نادیده گرفته می‌شود. نصب‌هایی که از یک فروشگاه انجام شده‌اند، به‌روزرسانی‌هایشان را از همان فروشگاه می‌گیرند.</string>
+	<string name="wallet_settings_fiat">نمایش ارزش فیات</string>
+	<string name="wallet_fiat_off">ارزش فیات خاموش است. دریافت قیمت‌ها از شبکه استفاده می‌کند. آن را در تنظیمات کیف پول روشن کنید.</string>
+	<string name="voice_hold_slide_to_cancel">برای لغو بکشید</string>
+	<string name="voice_hold_slide_up_to_lock">برای قفل کردن به بالا بکشید</string>
+	<string name="voice_hold_keep_under_seconds">آن را کمتر از %1$d ثانیه نگه دارید</string>
+	<string name="voice_record_start_description">شروع ضبط پیام صوتی</string>
+	<string name="grouptr_admin_rights_explained">مدیر می‌تواند عضو اضافه کند، اعضایی را که مدیر نیستند حذف کند و زمان‌سنج را تنظیم کند. همچنان گوشی شما هر تغییر را امضا می‌کند، بنابراین آنچه مدیر می‌خواهد وقتی انجام می‌شود که گوشی شما آنلاین شود. فقط شما می‌توانید مدیر تعیین یا حذف کنید.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">پیام‌های ناپدید شونده در این گروه: %1$s. فقط مالک گروه و مدیران می‌توانند این را تغییر دهند.</string>
+	<string name="grouptr_member_is_admin">مدیر</string>
+	<string name="grouptr_removed_banner_neutral">شما از این گروه حذف شدید. دیگر نمی‌توانید اینجا پیام بفرستید.</string>
+	<string name="grouptr_admin_tag_add_only">(مدیر، می‌تواند عضو اضافه کند)</string>
+	<string name="grouptr_admin_remove_note">گوشی مالک گروه وقتی آنلاین شود او را حذف می‌کند.</string>
+	<string name="grouptr_admin_remove_requested">درخواست ارسال شد. گوشی مالک گروه وقتی آنلاین شود او را حذف می‌کند.</string>
+	<string name="grouptr_admin_remove_pending">درخواست حذف داده شده، در انتظار گوشی مالک گروه</string>
+	<string name="grouptr_admin_timer_requested">درخواست ارسال شد. وقتی گوشی مالک گروه آنلاین شود، زمان‌سنج تغییر می‌کند.</string>
+	<string name="grouptr_admin_timer_pending">%1$s درخواست شده، در انتظار گوشی مالک گروه</string>
+	<string name="grouptr_admin_request_owner_outdated">مالک گروه پیش از اینکه مدیران بتوانند این کار را انجام دهند، به نسخه جدیدتر برنامه نیاز دارد.</string>
+	<string name="grouptr_admin_request_expired">گوشی مالک گروه پاسخ نداد. اگر هنوز لازم است، دوباره درخواست کنید.</string>
+	<string name="grouptr_admin_request_limit">فعلاً بیشترین تعداد درخواستی را که یک مدیر می‌تواند بفرستد فرستاده‌اید. بعداً دوباره امتحان کنید.</string>
+	<string name="grouptr_admin_log_title">تغییرات انجام‌شده توسط مدیران</string>
+	<string name="grouptr_admin_log_removed">%2$s توسط %1$s حذف شد</string>
+	<string name="grouptr_admin_log_timer">%1$s پیام‌های ناپدید شونده را روی %2$s تنظیم کرد</string>
 </resources>

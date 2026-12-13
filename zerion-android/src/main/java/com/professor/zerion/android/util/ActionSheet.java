@@ -5,6 +5,7 @@ import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -17,11 +18,16 @@ import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
 
 import androidx.annotation.DrawableRes;
+import androidx.annotation.LayoutRes;
 import androidx.annotation.StringRes;
 
 @MethodsNotNullByDefault
 @ParametersNotNullByDefault
 public final class ActionSheet {
+
+	public interface Toggle {
+		void changed(boolean on);
+	}
 
 	private final Context ctx;
 	private final View content;
@@ -87,6 +93,17 @@ public final class ActionSheet {
 		check.setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
 		row.setSelected(selected);
 		return add(row, action);
+	}
+
+	public ActionSheet toggle(@LayoutRes int layout, boolean on,
+			Toggle listener) {
+		View row = LayoutInflater.from(ctx).inflate(layout, rows, false);
+		CompoundButton button = row.findViewById(R.id.sheetToggle);
+		button.setChecked(on);
+		button.setOnCheckedChangeListener(
+				(b, checked) -> listener.changed(checked));
+		rows.addView(row);
+		return this;
 	}
 
 	public BottomSheetDialog create() {

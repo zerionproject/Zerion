@@ -4,13 +4,13 @@
 
     <item
         android:id="@+id/action_save"
-        android:title="Save"
+        android:title="@string/vault_button_save"
         android:icon="@drawable/ic_check_circle"
         app:showAsAction="always" />
 
     <item
         android:id="@+id/action_save_with_password"
-        android:title="Save with Password"
+        android:title="@string/vault_save_with_password"
         app:showAsAction="never" />
 
     <item

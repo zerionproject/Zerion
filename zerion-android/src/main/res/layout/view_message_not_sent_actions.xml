@@ -12,44 +12,37 @@
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/messageEditButton"
-		style="@style/Widget.MaterialComponents.Button.TextButton"
+		style="@style/Zerion.Button.Inline"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginEnd="4dp"
 		android:minWidth="48dp"
 		android:minHeight="48dp"
+		android:layout_marginEnd="4dp"
 		android:text="@string/action_edit_message"
-		android:textColor="?attr/zerionColorAccentText"
-		android:textAppearance="@style/TextAppearance.Zerion.Label" />
+		android:textColor="?attr/zerionColorAccentText" />
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/messageDeleteButton"
-		style="@style/Widget.MaterialComponents.Button.TextButton"
+		style="@style/Zerion.Button.Inline"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginEnd="4dp"
 		android:minWidth="48dp"
 		android:minHeight="48dp"
+		android:layout_marginEnd="4dp"
 		android:text="@string/delete"
-		android:textColor="?attr/zerionColorOnSurfaceMuted"
-		android:textAppearance="@style/TextAppearance.Zerion.Label" />
+		android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/messageRetryButton"
-		style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+		style="@style/Zerion.Button.Inline.Outlined"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:minWidth="48dp"
 		android:minHeight="48dp"
 		android:text="@string/message_state_retry"
 		android:textColor="?attr/zerionColorDangerText"
-		app:cornerRadius="24dp"
 		app:icon="@drawable/ic_message_state_retry"
-		app:iconPadding="6dp"
-		app:iconSize="18dp"
 		app:iconTint="?attr/zerionColorDangerText"
-		app:strokeColor="?attr/zerionColorDangerText"
-		app:strokeWidth="1dp"
-		android:textAppearance="@style/TextAppearance.Zerion.Label" />
+		app:strokeColor="?attr/zerionColorDangerText" />
 
 </LinearLayout>

@@ -732,6 +732,32 @@ public class NavDrawerActivity extends ZerionActivity implements
 		vaultManager.requestLock();
 	};
 
+	private final Runnable vaultLockedHook =
+			() -> runOnUiThread(this::leaveLockedVault);
+
+	private void leaveLockedVault() {
+		if (isFinishing() || isDestroyed()) return;
+		FragmentManager fm = getSupportFragmentManager();
+		if (fm.isStateSaved() || !getLifecycle().getCurrentState().isAtLeast(
+				androidx.lifecycle.Lifecycle.State.STARTED)) {
+			return;
+		}
+		androidx.fragment.app.Fragment shown =
+				fm.findFragmentById(R.id.fragmentContainer);
+		if (HomeShellRules.leavesWhenVaultLocks(currentTab == TAB_VAULT,
+				vaultManager.isLockedNow(),
+				fm.findFragmentByTag(SignOutFragment.TAG) != null,
+				shown == null ? "" : shown.getClass().getSimpleName())) {
+			switchTab(TAB_VAULT, true);
+		}
+	}
+
+	@Override
+	public void onUserInteraction() {
+		super.onUserInteraction();
+		if (currentTab == TAB_VAULT) vaultManager.noteUserPresent();
+	}
+
 	@Override
 	public void onResume() {
 		super.onResume();
@@ -748,6 +774,7 @@ public class NavDrawerActivity extends ZerionActivity implements
 	@Override
 	protected void onStop() {
 		super.onStop();
+		vaultManager.removeLockListener(vaultLockedHook);
 		if (!vaultManager.isUnlocked()
 				&& !vaultManager.isUnlockInProgress()) {
 			return;
@@ -771,6 +798,7 @@ public class NavDrawerActivity extends ZerionActivity implements
 		super.onStart();
 		updateChecker.onAppForeground();
 		vaultAutolockHandler.removeCallbacks(vaultAutolockRunnable);
+		vaultManager.addLockListener(vaultLockedHook);
 		if (mustReopenVault(currentTab, vaultManager.isUnlocked(),
 				getSupportFragmentManager().findFragmentByTag(
 						SignOutFragment.TAG) != null)) {

@@ -281,6 +281,9 @@ class PrivateMessageValidator implements MessageValidator {
 				} else if (messageType == MessageTypes.GROUP_MEMBER_KEYS) {
 					if (!reader.eof()) throw new FormatException();
 					context = validateGroupMemberKeys(m, list);
+				} else if (messageType == MessageTypes.GROUP_ADMIN_REQUEST) {
+					if (!reader.eof()) throw new FormatException();
+					context = validateGroupAdminRequest(m, list);
 				} else {
 					throw new InvalidMessageException();
 				}
@@ -479,6 +482,39 @@ class PrivateMessageValidator implements MessageValidator {
 		meta.put(MessagingConstants.MSG_KEY_GROUP_TARGET_PUBKEY, memberPubKey);
 		meta.put(MessagingConstants.MSG_KEY_GROUP_RECORD_TIMESTAMP, timestamp);
 		meta.put(MSG_KEY_GROUP_RECORD_SIG, sig);
+		return new BdfMessageContext(meta);
+	}
+
+	static final long ADMIN_REQUEST_REMOVE_MEMBER = 1L;
+	static final long ADMIN_REQUEST_SET_TIMER = 2L;
+	private static final long MAX_GROUP_EPOCH = 0xFFFFFFFFL;
+
+	private BdfMessageContext validateGroupAdminRequest(Message m,
+			BdfList body) throws FormatException {
+		checkSize(body, 7);
+		byte[] groupId = body.getRaw(1);
+		checkLength(groupId, 32);
+		long action = body.getLong(2);
+		if (action == ADMIN_REQUEST_REMOVE_MEMBER) {
+			checkLength(body.getRaw(3), 32);
+			long epoch = body.getLong(4);
+			if (epoch < 0L || epoch > MAX_GROUP_EPOCH) {
+				throw new FormatException();
+			}
+		} else if (action == ADMIN_REQUEST_SET_TIMER) {
+			long timer = body.getLong(3);
+			if (timer != 0L) validateAutoDeleteTimer(timer);
+			if (body.getLong(4) < 0L) throw new FormatException();
+		} else {
+			throw new FormatException();
+		}
+		body.getLong(5);
+		checkLength(body.getRaw(6), 1, 4096);
+		BdfDictionary meta = new BdfDictionary();
+		meta.put(MSG_KEY_TIMESTAMP, m.getTimestamp());
+		meta.put(MSG_KEY_LOCAL, false);
+		meta.put(MSG_KEY_MSG_TYPE, (long) MessageTypes.GROUP_ADMIN_REQUEST);
+		meta.put(MSG_KEY_GROUP_ID, groupId);
 		return new BdfMessageContext(meta);
 	}
 

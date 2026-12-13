@@ -1114,7 +1114,6 @@
 	<string name="grouptr_attach_unknown_type">Неподдерживаемый тип файла.</string>
 	<string name="grouptr_video">Видео</string>
 	<string name="grouptr_image">Изображение</string>
-	<string name="grouptr_removed_banner">%1$s удалил вас из этой группы. Вы больше не можете отправлять здесь сообщения.</string>
 	<string name="grouptr_create_nickname_hint">Ваше имя в этой группе (необязательно)</string>
 	<string name="grouptr_join_nickname_prompt">Выберите имя для использования в этой группе. Оставьте пустым, чтобы использовать имя из профиля.</string>
 	<string name="grouptr_join_nickname_hint">Ваше имя в этой группе</string>
@@ -1764,7 +1763,6 @@
 	<string name="wallet_settings_rename">Переименовать кошелёк</string>
 	<string name="wallet_settings_change_pw">Изменить пароль кошелька</string>
 	<string name="wallet_node_add">Добавить сервер</string>
-	<string name="wallet_node_test">Проверить соединение</string>
 	<string name="wallet_node_remove">Удалить</string>
 	<string name="wallet_node_options">Выбранный сервер</string>
 	<string name="wallet_node_host">Хост</string>
@@ -1772,7 +1770,6 @@
 	<string name="wallet_node_default">По умолчанию</string>
 	<string name="wallet_node_reachable">Сервер доступен</string>
 	<string name="wallet_node_unreachable">Сервер не ответил</string>
-	<string name="wallet_node_testing">Проверка через Tor…</string>
 	<string name="wallet_node_invalid">Введите хост и порт</string>
 	<string name="wallet_rename_title">Переименовать кошелёк</string>
 	<string name="wallet_rename_hint">Новое название кошелька</string>
@@ -2228,7 +2225,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Локальный</string>
 	<string name="wallet_node_mode_plaintext">Без шифрования</string>
-	<string name="wallet_node_pin">Закрепить сертификат</string>
 	<string name="wallet_pin_not_tls">Этот сервер не использует TLS, поэтому сертификата для закрепления нет.</string>
 	<string name="wallet_pin_read_failed">Не удалось получить сертификат сервера через Tor.</string>
 	<string name="wallet_pin_confirm_title">Подтвердите сертификат</string>
@@ -2315,7 +2311,6 @@
 		<item quantity="other">%d участника не являются вашими контактами. Сообщения доходят до них через телефон владельца группы, если у них версия 3.0.19 или новее. Нажмите, чтобы узнать подробности.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Сообщения в группе передаются напрямую между участниками, которые являются контактами друг друга. Эти участники не входят в ваши контакты, поэтому телефон владельца группы передаёт им ваши сообщения, а вам их сообщения, если у них версия 3.0.19 или новее:\n\n%1$s\n\nСообщения приходят после того, как телефон владельца их передаст. Очень большие сообщения передаются только напрямую. Добавьте их в контакты, чтобы получить прямой путь.</string>
-	<string name="grouptr_ttl_set_by_creator">Исчезающие сообщения в этой группе: %1$s. Изменить это может только владелец группы.</string>
 	<string name="grouptr_sender_alias_format">%1$s (пишет как «%2$s»)</string>
 	<string name="grouptr_sender_unverified_format">«%1$s» (незнакомое вам имя)</string>
 	<string name="grouptr_member_out_of_reach">не ваш контакт, не получает ваши сообщения</string>
@@ -2567,7 +2562,6 @@
 	<string name="grouptr_incognito_name">Вы отображаетесь как «%1$s»</string>
 	<string name="grouptr_incognito_new_name">Новое имя</string>
 	<string name="grouptr_sender_incognito_format">«%1$s» (инкогнито)</string>
-	<string name="grouptr_member_may_add">Может добавлять участников</string>
 	<string name="grouptr_member_invite_creator_only">Добавлять участников может только владелец группы.</string>
 	<string name="tor_status_entry_relay">Нестабильно</string>
 	<string name="channels_post_edit_failed">Не удалось изменить публикацию</string>
@@ -3101,5 +3095,40 @@
 	<string name="voice_call_send_message_instead">Написать сообщение</string>
 	<string name="voice_call_reply_with_message">Ответить сообщением</string>
 	<string name="wallet_xmr_send_confirm_hint">Вы ввели пароль кошелька для этой отправки. «Подтвердить и отправить» отправит именно эту транзакцию.</string>
-	<string name="grouptr_admins_explained">Участник, который может добавлять участников, является администратором. Каждое изменение списка участников по-прежнему подписывает ваш телефон, поэтому человек, которого добавил администратор, присоединится, когда ваш телефон появится в сети. Только вы можете удалять участников и устанавливать таймер.</string>
+	<string name="text_editor_name_hint">Название документа</string>
+	<string name="text_editor_body_hint">Начните писать…</string>
+	<string name="vault_save_with_password">Сохранить с паролем</string>
+	<string name="bridges_title">Мосты</string>
+	<string name="bridges_row_summary">Вспомогательные сервисы и пользовательские мосты</string>
+	<string name="bridges_status_automatic">Автоматически</string>
+	<string name="bridges_status_with">Tor с мостами</string>
+	<string name="bridges_status_without">Tor без мостов</string>
+	<string name="bridges_helper_about">Snowflake поддерживают добровольцы, а meek работает через крупного облачного провайдера. Вспомогательный сервис используется только для доступа к Tor и не видит ваши сообщения.</string>
+	<string name="bridges_save">Сохранить мосты</string>
+	<string name="updates_title">Обновления</string>
+	<string name="updates_row_summary">Версия и проверка обновлений</string>
+	<string name="updates_available_row">Доступна версия Zerion %1$s. Нажмите, чтобы посмотреть сведения о загрузке.</string>
+	<string name="updates_note">Информация об обновлении, которую не удалось проверить, игнорируется. Если приложение установлено из магазина, обновления приходят из этого магазина.</string>
+	<string name="wallet_settings_fiat">Показывать стоимость в фиатной валюте</string>
+	<string name="wallet_fiat_off">Показ стоимости в фиатной валюте выключен. Для получения курсов используется сеть. Включите его в настройках кошелька.</string>
+	<string name="voice_hold_slide_to_cancel">Проведите для отмены</string>
+	<string name="voice_hold_slide_up_to_lock">Проведите вверх, чтобы зафиксировать</string>
+	<string name="voice_hold_keep_under_seconds">Не длиннее %1$d секунд</string>
+	<string name="voice_record_start_description">Начать запись голосового сообщения</string>
+	<string name="grouptr_admin_rights_explained">Администратор может добавлять участников, удалять участников, которые не являются администраторами, и устанавливать таймер. Каждое изменение по-прежнему подписывает ваш телефон, поэтому то, о чём просит администратор, выполняется, когда ваш телефон появляется в сети. Назначать и снимать администраторов можете только вы.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Исчезающие сообщения в этой группе: %1$s. Изменить это могут только владелец группы и администраторы.</string>
+	<string name="grouptr_member_is_admin">Администратор</string>
+	<string name="grouptr_removed_banner_neutral">Вас удалили из этой группы. Вы больше не можете отправлять сюда сообщения.</string>
+	<string name="grouptr_admin_tag_add_only">(администратор, может добавлять участников)</string>
+	<string name="grouptr_admin_remove_note">Телефон владельца группы удалит участника, когда появится в сети.</string>
+	<string name="grouptr_admin_remove_requested">Запрос отправлен. Телефон владельца группы удалит участника, когда появится в сети.</string>
+	<string name="grouptr_admin_remove_pending">Запрошено удаление, ожидается телефон владельца группы</string>
+	<string name="grouptr_admin_timer_requested">Запрос отправлен. Таймер изменится, когда телефон владельца группы появится в сети.</string>
+	<string name="grouptr_admin_timer_pending">Запрошено: %1$s, ожидается телефон владельца группы</string>
+	<string name="grouptr_admin_request_owner_outdated">Владельцу группы нужна более новая версия приложения, чтобы администраторы могли это делать.</string>
+	<string name="grouptr_admin_request_expired">Телефон владельца группы не ответил. Отправьте запрос ещё раз, если это всё ещё нужно.</string>
+	<string name="grouptr_admin_request_limit">Вы отправили столько запросов, сколько пока может отправить администратор. Попробуйте позже.</string>
+	<string name="grouptr_admin_log_title">Изменения, внесённые администраторами</string>
+	<string name="grouptr_admin_log_removed">%1$s: удалён участник %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s: исчезающие сообщения, установлено: %2$s</string>
 </resources>

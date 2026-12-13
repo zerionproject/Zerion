@@ -205,10 +205,14 @@ public class PrivateMessageValidatorMemberInviteTest
 				MessageTypes.GROUP_RELAY_REQUEST));
 		assertFalse(MessagingManagerImpl.isMemberInviteRecordType(
 				MessageTypes.GROUP_MEMBER_KEYS));
+		assertTrue(MessagingManagerImpl.isMeshGroupRecordType(
+				MessageTypes.GROUP_ADMIN_REQUEST));
+		assertTrue(MessagingManagerImpl.isMemberInviteRecordType(
+				MessageTypes.GROUP_ADMIN_REQUEST));
 		assertFalse(MessagingManagerImpl.isMeshGroupRecordType(
-				MessageTypes.GROUP_MEMBER_KEYS + 1));
+				MessageTypes.GROUP_ADMIN_REQUEST + 1));
 		assertFalse(MessagingManagerImpl.isMemberInviteRecordType(
-				MessageTypes.GROUP_MEMBER_KEYS + 1));
+				MessageTypes.GROUP_ADMIN_REQUEST + 1));
 		assertFalse(MessagingManagerImpl.isMemberInviteRecordType(
 				GROUP_PERMISSIONS - 1));
 		assertTrue(MessagingManagerImpl.isMemberInviteOfferType(

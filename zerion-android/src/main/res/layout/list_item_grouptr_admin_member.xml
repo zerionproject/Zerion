@@ -54,7 +54,7 @@
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:minHeight="48dp"
-			android:text="@string/grouptr_member_may_add"
+			android:text="@string/grouptr_member_is_admin"
 			android:textColor="?attr/zerionColorOnSurfaceMuted"
 			android:visibility="gone"
 			tools:visibility="visible"

@@ -10,6 +10,8 @@ import com.professor.zerion.android.util.SecureClipboard;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
+import javax.annotation.Nullable;
+
 @NotNullByDefault
 public final class UpdateDialogs {
 
@@ -39,31 +41,33 @@ public final class UpdateDialogs {
 			showAvailable(ctx, r.announcement, installedVersion);
 			return;
 		}
-		String text;
-		switch (r.outcome) {
-			case UP_TO_DATE:
-				text = ctx.getString(R.string.updates_up_to_date,
-						installedVersion);
-				break;
-			case TOR_NOT_READY:
-				text = ctx.getString(R.string.updates_tor_not_ready);
-				break;
-			case UNREACHABLE:
-				text = ctx.getString(R.string.updates_unreachable);
-				break;
-			case STORE_INSTALL:
-				String store = checker.storeName();
-				text = ctx.getString(R.string.updates_store_install,
-						store == null ? "" : store);
-				break;
-			default:
-				text = ctx.getString(R.string.updates_not_verified);
-		}
+		String store = r.outcome == UpdateChecker.Outcome.STORE_INSTALL
+				? checker.storeName() : null;
 		new SecureAlertDialogBuilder(ctx)
 				.setTitle(R.string.updates_check_title)
-				.setMessage(text)
+				.setMessage(resultText(ctx, r.outcome, installedVersion,
+						store))
 				.setPositiveButton(android.R.string.ok, null)
 				.show();
+	}
+
+	public static String resultText(Context ctx,
+			UpdateChecker.Outcome outcome, String installedVersion,
+			@Nullable String store) {
+		switch (outcome) {
+			case UP_TO_DATE:
+				return ctx.getString(R.string.updates_up_to_date,
+						installedVersion);
+			case TOR_NOT_READY:
+				return ctx.getString(R.string.updates_tor_not_ready);
+			case UNREACHABLE:
+				return ctx.getString(R.string.updates_unreachable);
+			case STORE_INSTALL:
+				return ctx.getString(R.string.updates_store_install,
+						store == null ? "" : store);
+			default:
+				return ctx.getString(R.string.updates_not_verified);
+		}
 	}
 
 	private static void open(Context ctx, String url) {

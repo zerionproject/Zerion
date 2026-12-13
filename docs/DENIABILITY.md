@@ -48,8 +48,9 @@ binds an identity to content in a way a third party can check.
 
 ## Which records are not deniable, and why
 
-- **Group records** (posts, edits, deletions, pins, membership changes) are
-  signed by the author's per-group member key. They have to be: members who
+- **Group records** (posts, edits, deletions, pins, membership changes and,
+  from 3.0.20, an admin's requests to the group owner to remove a member or
+  to set the timer) are signed by the author's per-group member key. They have to be: members who
   are not each other's contacts, and the copies the group owner passes on,
   must be able to verify the author without a shared key. The signature names a
   pseudonymous member key; from 3.0.19 that key's link to the account is

@@ -863,7 +863,6 @@
 	<string name="grouptr_attach_unknown_type">Tipu de ficheru non compatible.</string>
 	<string name="grouptr_video">Vídeu</string>
 	<string name="grouptr_image">Imaxe</string>
-	<string name="grouptr_removed_banner">%1$s quitóte d\'esti grupu. Yá nun pues unviar mensaxes equí.</string>
 	<string name="grouptr_create_nickname_hint">El to nome nesti grupu (opcional)</string>
 	<string name="grouptr_join_nickname_prompt">Escueyi un nome pa usar nesti grupu. Déxalu baleru pa usar el nome del to perfil.</string>
 	<string name="grouptr_join_nickname_hint">El to nome nesti grupu</string>
@@ -2085,7 +2084,6 @@
 	<string name="wallet_settings_rename">Renomar la cartera</string>
 	<string name="wallet_settings_change_pw">Camudar la contraseña de la cartera</string>
 	<string name="wallet_node_add">Amestar un sirvidor</string>
-	<string name="wallet_node_test">Probar la conexón</string>
 	<string name="wallet_node_remove">Quitar</string>
 	<string name="wallet_node_options">Sirvidor esbilláu</string>
 	<string name="wallet_node_host">Host</string>
@@ -2093,7 +2091,6 @@
 	<string name="wallet_node_default">Predetermináu</string>
 	<string name="wallet_node_reachable">Sirvidor accesible</string>
 	<string name="wallet_node_unreachable">El sirvidor nun respondió</string>
-	<string name="wallet_node_testing">Probando per Tor…</string>
 	<string name="wallet_node_invalid">Introduz un host y un puertu</string>
 	<string name="wallet_rename_title">Renomar la cartera</string>
 	<string name="wallet_rename_hint">Nome nuevu de la cartera</string>
@@ -2110,7 +2107,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Llocal</string>
 	<string name="wallet_node_mode_plaintext">Sin cifrar</string>
-	<string name="wallet_node_pin">Fixar el certificáu</string>
 	<string name="wallet_pin_not_tls">Esti sirvidor nun usa TLS, asina que nun hai dengún certificáu que fixar.</string>
 	<string name="wallet_pin_read_failed">Nun se pudo lleer el certificáu del sirvidor per Tor.</string>
 	<string name="wallet_pin_confirm_title">Confirmar el certificáu</string>
@@ -2206,7 +2202,6 @@
 		<item quantity="other">%d miembros nun son contautos tuyos. Reciben les publicaciones pel teléfonu del propietariu del grupu si usen la versión 3.0.19 o posterior. Toca pa ver los detalles.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Les publicaciones del grupu viaxen direutamente ente los miembros que son contautos ente sí. Estos miembros nun son contautos tuyos, asina que\'l teléfonu del propietariu del grupu reunvía les tos publicaciones a ellos y les suyes a ti, si usen la versión 3.0.19 o posterior:\n\n%1$s\n\nLes publicaciones lleguen cuando\'l teléfonu del propietariu les reunvía. Les publicaciones mui grandes namás viaxen direutamente. Amiéstalos como contautos pa tener un camín direutu.</string>
-	<string name="grouptr_ttl_set_by_creator">Mensaxes que desapaecen nesti grupu: %1$s. Namás el propietariu del grupu pue camudar esto.</string>
 	<string name="grouptr_sender_alias_format">%1$s (publicando como «%2$s»)</string>
 	<string name="grouptr_sender_unverified_format">«%1$s» (nun ye un nome que conozas)</string>
 	<string name="grouptr_member_out_of_reach">nun ye contautu tuyu, nun recibe les tos publicaciones</string>
@@ -2430,7 +2425,6 @@
 	<string name="grouptr_incognito_name">Apaeces como «%1$s»</string>
 	<string name="grouptr_incognito_new_name">Nome nuevu</string>
 	<string name="grouptr_sender_incognito_format">«%1$s» (d\'incógnitu)</string>
-	<string name="grouptr_member_may_add">Pue amestar miembros</string>
 	<string name="grouptr_member_invite_creator_only">Namás el propietariu del grupu pue amestar miembros.</string>
 	<string name="tor_status_entry_relay">Inestable</string>
 	<string name="channels_post_edit_failed">Nun se pudo editar la publicación</string>
@@ -2929,5 +2923,40 @@
 	<string name="voice_call_send_message_instead">Meyor unviar un mensaxe</string>
 	<string name="voice_call_reply_with_message">Responder con un mensaxe</string>
 	<string name="wallet_xmr_send_confirm_hint">Escribiesti la contraseña de la cartera pa esti unviu. Confirmar unvia esta transaición exacta.</string>
-	<string name="grouptr_admins_explained">Un miembru que pue amestar miembros ye alministrador. El to teléfonu sigue roblando cada cambéu de la llista de miembros, asina qu\'una persona qu\'amieste un alministrador entra cuando\'l to teléfonu tea en llinia. Namás tu pues quitar miembros y afitar el temporizador.</string>
+	<string name="text_editor_name_hint">Nome del documentu</string>
+	<string name="text_editor_body_hint">Empieza a escribir…</string>
+	<string name="vault_save_with_password">Guardar con contraseña</string>
+	<string name="bridges_title">Pontes</string>
+	<string name="bridges_row_summary">Servicios d\'ayuda y pontes personalizaes</string>
+	<string name="bridges_status_automatic">Automáticu</string>
+	<string name="bridges_status_with">Tor con pontes</string>
+	<string name="bridges_status_without">Tor sin pontes</string>
+	<string name="bridges_helper_about">Snowflake ta calteníu por voluntarios y meek pasa per un gran proveedor na nube. Un serviciu d\'ayuda namás s\'usa p\'aportar a Tor y nun ve los tos mensaxes.</string>
+	<string name="bridges_save">Guardar les pontes</string>
+	<string name="updates_title">Anovamientos</string>
+	<string name="updates_row_summary">Versión y gueta d\'anovamientos</string>
+	<string name="updates_available_row">Zerion %1$s ta disponible. Toca pa ver los detalles de la descarga.</string>
+	<string name="updates_note">La información d\'anovamientu que nun se pue verificar inórase. Les instalaciones dende una tienda reciben los sos anovamientos d\'esa tienda.</string>
+	<string name="wallet_settings_fiat">Amosar el valor en fiat</string>
+	<string name="wallet_fiat_off">El valor en fiat ta desactiváu. Consiguir los precios usa la rede. Actívalu na configuración de la cartera.</string>
+	<string name="voice_hold_slide_to_cancel">Esliza pa encaboxar</string>
+	<string name="voice_hold_slide_up_to_lock">Esliza p\'arriba pa bloquiar</string>
+	<string name="voice_hold_keep_under_seconds">Tien de durar menos de %1$d segundos</string>
+	<string name="voice_record_start_description">Empezar a grabar un mensaxe de voz</string>
+	<string name="grouptr_admin_rights_explained">Un alministrador pue amestar miembros, quitar miembros que nun seyan alministradores y configurar el temporizador. El to teléfonu sigue roblando cada cambéu, asina que lo que pide un alministrador faise cuando\'l to teléfonu ta en llinia. Namás tu pues nomar o quitar alministradores.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Mensaxes que desapaecen nesti grupu: %1$s. Namás el propietariu del grupu y los alministradores puen camudalo.</string>
+	<string name="grouptr_member_is_admin">Alministrador</string>
+	<string name="grouptr_removed_banner_neutral">Quitáronte d\'esti grupu. Yá nun pues unviar mensaxes equí.</string>
+	<string name="grouptr_admin_tag_add_only">(alministrador, pue amestar miembros)</string>
+	<string name="grouptr_admin_remove_note">El teléfonu del propietariu del grupu va quitar a esti miembru cuando tea en llinia.</string>
+	<string name="grouptr_admin_remove_requested">Solicitú unviada. El teléfonu del propietariu del grupu va quitar a esti miembru cuando tea en llinia.</string>
+	<string name="grouptr_admin_remove_pending">Eliminación solicitada, esperando pol teléfonu del propietariu del grupu</string>
+	<string name="grouptr_admin_timer_requested">Solicitú unviada. El temporizador va camudar cuando\'l teléfonu del propietariu del grupu tea en llinia.</string>
+	<string name="grouptr_admin_timer_pending">Solicitao: %1$s, esperando pol teléfonu del propietariu del grupu</string>
+	<string name="grouptr_admin_request_owner_outdated">El propietariu del grupu precisa una versión más nueva de l\'aplicación pa que los alministradores puean facer esto.</string>
+	<string name="grouptr_admin_request_expired">El teléfonu del propietariu del grupu nun respondió. Volvi pidilo si inda fai falta.</string>
+	<string name="grouptr_admin_request_limit">Unviesti toles solicitúes qu\'un alministrador pue unviar per agora. Volvi tentalo más sero.</string>
+	<string name="grouptr_admin_log_title">Cambeos fechos polos alministradores</string>
+	<string name="grouptr_admin_log_removed">%1$s quitó a %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s punxo los mensaxes que desapaecen en %2$s</string>
 </resources>

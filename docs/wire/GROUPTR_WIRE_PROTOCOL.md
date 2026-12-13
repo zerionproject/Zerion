@@ -1,6 +1,6 @@
 # GroupTr - group membership and post wire protocol
 
-iOS parity for Zerion group chat. Android implementation: `zerion-app/.../grouptr/GroupTrManagerImpl.java` plus the validator at `zerion-app/.../messaging/PrivateMessageValidator.java`. Shipped on Android since 1.5. Only the creator can add or remove members, dissolve the group, change roles and send snapshots; the creator may let members, or chosen members, invite contacts that the creator's device then adds, but never lets anyone else remove a member. The ADMIN role grants no authority on Android, and from 3.0.18 the Android app no longer offers to assign it (msgType 38 keeps its meaning).
+iOS parity for Zerion group chat. Android implementation: `zerion-app/.../grouptr/GroupTrManagerImpl.java` plus the validator at `zerion-app/.../messaging/PrivateMessageValidator.java`. Shipped on Android since 1.5. Only the creator's device signs additions, removals, the dissolution, role changes, the settings and snapshots; the creator may let members, or chosen members, invite contacts that the creator's device then adds, and from 3.0.20 may let chosen members (admins) ask its device to remove a member or to set the group's timer (msgType 62). No member's own record ever removes anyone or changes the timer. The ADMIN role grants no authority on Android, and from 3.0.18 the Android app no longer offers to assign it (msgType 38 keeps its meaning).
 
 ## Protocol versions
 
@@ -88,6 +88,16 @@ own for each member instead of the account key, adds the binding (57) and
 probe (58) records, and carries a binding in the invitation records. A
 contact that announces less than 13 cannot be invited to such a group.
 Groups created earlier are unchanged. See "Member keys in private groups".
+
+Minor version 18 (Android 3.0.20, `GROUP_ADMIN_REQUESTS_MIN_VERSION`) adds
+one record, the admin request (msgType 62), and gives two more bits of the
+grant (msgType 53) a meaning: bit 1 lets the member ask the creator's device
+to remove a member, bit 2 lets it ask for a new group timer. The creator's
+device checks each request and then signs the removal (34 and 37) or the
+settings record (46) itself, so every other member still verifies the
+creator's signature only and needs no change. An admin sends a request only
+to a creator that announces 18 or later; an earlier version refuses msgType
+62 as an unknown type. See "Admin requests".
 
 Minor version 17 (Android 3.0.19, `GROUP_BINDING_V2_MIN_VERSION`) changes
 one slot of the binding: towards a contact that has announced 17 or more at
@@ -218,7 +228,7 @@ Alice's pairwise messaging Group with Peter (pairwise contact group)
 | 50 | `GROUPTR_MEMBER_INVITE_ACCEPT` | The invited contact accepts a member's invitation (version 10). Signing label `org.zerionproject/GROUPTR_MEMBER_INVITE_ACCEPT`. |
 | 51 | `GROUPTR_MEMBER_INVITE_DECLINE` | The invited contact refuses a member's invitation (version 10). Signing label `org.zerionproject/GROUPTR_MEMBER_INVITE_DECLINE`. |
 | 52 | `GROUPTR_JOIN_REQUEST` | The inviting member asks the creator's device to add the contact (version 10). Signing label `org.zerionproject/GROUPTR_JOIN_REQUEST`. |
-| 53 | `GROUP_INVITER_GRANT` | The creator gives one member the right to add members, or takes it back (version 11). Signing label `org.zerionproject/GROUP_INVITER_GRANT`. |
+| 53 | `GROUP_INVITER_GRANT` | The creator gives one member the right to add members, or takes it back (version 11). From version 18 the same record also carries the right to ask the creator's device for a removal (bit 1) and for a new timer (bit 2). Signing label `org.zerionproject/GROUP_INVITER_GRANT`. |
 | 54 | `GROUPTR_GRANTED_INVITE_OFFER` | A member that holds that right offers a contact an invitation (version 11). Signing label `org.zerionproject/GROUPTR_GRANTED_INVITE_OFFER`. |
 | 55 | `GROUPTR_INVITE_ACCEPT_INCOGNITO` | The invitee accepts a creator's offer under its incognito name (version 11). Carries the signature of 43. |
 | 56 | `GROUPTR_MEMBER_INVITE_ACCEPT_INCOGNITO` | The invited contact accepts a member's invitation under its incognito name (version 11). Carries the signature of 50. |
@@ -227,13 +237,14 @@ Alice's pairwise messaging Group with Peter (pairwise contact group)
 | 59 | `GROUP_PIN` | The creator pins one post for every member, or unpins it (version 15 and later). Signing label `org.zerionproject/GROUP_PIN`. |
 | 60 | `GROUP_RELAY_REQUEST` | A member hands one of its own records (a 32 or a 47) to the creator for the listed members it cannot reach; the creator passes the record on unchanged (version 17 and later). No signature of its own: the record inside carries the author's. |
 | 61 | `GROUP_MEMBER_KEYS` | The creator names a member's Ed25519 key and ML-DSA-65 key for a member that is not that member's contact, so a passed-on record can be verified (version 17 and later). Signing label `org.zerionproject/GROUP_MEMBER_KEYS`. |
+| 62 | `GROUP_ADMIN_REQUEST` | A member whose grant has the right asks the creator's device to remove a member or to set the group's timer; the creator's device checks the request and signs the change itself (version 18 and later). No answer record. Signing label `org.zerionproject/GROUP_ADMIN_REQUEST`. |
 
 `32`'s record format is summarised below; this doc covers 33 to 38 and 41
 (the membership records), 42 to 44 (the invite handshake), 46 (the group
 settings), 47 (delete for everyone), 48 to 52 (member invitations, see
 "Member invitations"), 53 and 54 (see "Per-member add rights"), 55 and 56
 (see "Incognito names"), 57 and 58 (see "Member keys in private groups"),
-60 and 61 (see "Who receives a post"),
+60 and 61 (see "Who receives a post"), 62 (see "Admin requests"),
 and the post bodies carried in slot 5 of msgType 32. msgTypes 39 and 40 are reserved constants only - no validator
 path encodes or accepts them.
 
@@ -363,7 +374,7 @@ is chosen for display, as before, and removed if its signature fails.
 
 ### Retention of other group records
 
-Group records other than posts (33-38, 41, 43, 44, 46, 47, 48, 50 to 53, 55, 56, 60, 61) are consumed when
+Group records other than posts (33-38, 41, 43, 44, 46, 47, 48, 50 to 53, 55, 56, 60, 61, 62) are consumed when
 they arrive. A received record is kept for 5 minutes, a sent record for 5
 minutes after the contact acknowledged it (a record that is never acknowledged
 stays queued and is sent again). An invite offer (42) is a conversation card
@@ -411,7 +422,7 @@ Validator size: exactly **7 slots**. `toEpoch == fromEpoch + 1` is enforced.
 
 **Must be paired with msgType 37 (`GROUP_EPOCH_COMMIT`)** on the same outgoing send. Android and iOS send 34 and 37 as two separate messages: 34 to every member including the removed one, 37 to every member except the removed one. The two can arrive in either order, and other records of the creator can arrive between them. The receiver (Android from 3.0.18) applies them as follows; the records are unchanged, so this works with every existing sender:
 
-- Only the creator, as pairwise sender and signer, can remove a member, and never the creator itself. A 34 that any other contact delivers is refused, whatever its epochs.
+- Only the creator, as pairwise sender and signer, can remove a member, and never the creator itself. A 34 that any other contact delivers is refused, whatever its epochs. From 3.0.20 the creator's device also sends a 34 and a 37 when an admin asks for a removal with a valid msgType 62 (see "Admin requests"); the two records are the same as for a removal the creator makes by hand and carry the creator's signature, so a receiver needs no change.
 - A 34 never removes a member whose entry joined at an epoch higher than the 34's fromEpoch: the creator added that member again after this removal. The entry shows this once the device has taken the creator's 33 for that member (also a 33 older than the local epoch, see "State machine - receive") or a snapshot that lists it. A late 34 that arrives before that 33 still removes the member, and the 33 that follows does not add it back: the member returns with the creator's next snapshot.
 - A 34 whose toEpoch is higher than the local epoch removes the member and sets the local epoch to toEpoch.
 - A 34 whose toEpoch equals the local epoch removes the member and leaves the epoch as it is (a device that applied the 37 first with an earlier version reaches this case).
@@ -670,6 +681,10 @@ it. A receiver takes the record as the setting in force only for a live
 group, only when the pairwise sender is the creator or a member of the group,
 only when its timestamp is newer than the settings it holds, and only when the
 creator's hybrid signature verifies. The creator's own device takes none.
+From 3.0.20 the creator's device also signs and sends a 46 when an admin asks
+for a new timer with a valid msgType 62 (see "Admin requests"); the record is
+the same, and its timestamp is the creator's clock, never a value the admin
+chose.
 Until 3.0.18 the pairwise sender had to be the creator, and a device on that
 version still ignores a record a member passes on. The timer then applies to
 the posts the member sends (when they carry none or a longer one) and to the
@@ -1051,6 +1066,7 @@ complete list, so a new record takes the next free byte.
 | `0x0C` | GROUP_PIN (59) | `org.zerionproject/GROUP_PIN` |
 | `0x0D` | group secret | `org.zerionproject/GROUP_SECRET` |
 | `0x0E` | GROUP_MEMBER_KEYS (61) | `org.zerionproject/GROUP_MEMBER_KEYS` |
+| `0x0F` | GROUP_ADMIN_REQUEST (62), both actions; the action byte inside the input keeps the two apart | `org.zerionproject/GROUP_ADMIN_REQUEST` |
 
 ## Invite handshake (msgTypes 42 / 43 / 44, added 2026-05)
 
@@ -1526,8 +1542,10 @@ key being the one from the offer.
 - Only the creator's device signs membership records, the permission
   record and the grants (53); the member invitation records give no member any
   authority over the member list, and a grant only lets a member ask. The
-  creator's device decides each addition itself, and no member can remove
-  anyone.
+  creator's device decides each addition itself. No member's own record
+  removes anyone: from 3.0.20 a member whose grant has bit 1 can ask the
+  creator's device for a removal (msgType 62), and that device checks the
+  request and signs the removal itself.
 - The invitee cannot check the creator's ML-DSA-65 key on its own unless it
   has the creator as a contact; it takes the key on the inviting member's
   signature. A dishonest member can therefore make its invitee wait for a
@@ -1597,11 +1615,13 @@ From messaging minor version 11
 chosen members add members without turning on the group-wide switch of
 msgType 48. The right only lets a member invite its own contacts through the
 member invitation flow above; the creator's device still signs every
-membership record and decides each addition itself. A member that holds the
-right can never remove anyone: removal records (34), snapshots (41) and the
-dissolution (36) are taken only under the creator's signature, and 34 only
-from the creator as pairwise sender (see "Verification"), whoever holds a
-right.
+membership record and decides each addition itself. No member that holds a
+right can remove anyone with a record of its own: removal records (34),
+snapshots (41) and the dissolution (36) are taken only under the creator's
+signature, and 34 only from the creator as pairwise sender (see
+"Verification"), whoever holds a right. From version 18 a grant can also let
+a member ask the creator's device for a removal or for a new timer; the
+creator's device then signs the change (see "Admin requests").
 
 ### 53 - GROUP_INVITER_GRANT
 
@@ -1610,7 +1630,9 @@ BdfList.of(
     53L,                       // msgType
     groupId,                   // 32 bytes
     memberPubKey,              // 32 bytes, the Ed25519 key of the member the grant names
-    flags,                     // Long >= 0; bit 0 (value 1) = may add members
+    flags,                     // Long >= 0; bit 0 (value 1) = may add members;
+                               // from version 18: bit 1 (value 2) = may ask for removals,
+                               // bit 2 (value 4) = may ask for a new timer
     timestamp,                 // Long: when the creator chose the setting
     sig                        // hybrid signature of the CREATOR
 )
@@ -1638,6 +1660,16 @@ new timestamp once it is 7 days old (`PERMISSIONS_REFRESH_MS`), on the same
 occasions as msgType 48 (database opened, a post by the creator, a member
 added). The creator forgets a member's grant when it removes that member or
 confirms its leaving, so a person added again starts without the right.
+
+From 3.0.20 the creator's switch signs flags 7 (all three bits) and the app
+calls the member an admin. A grant signed earlier has flags 1 and stays that
+way: the 7 day renewal signs the same flags again, so a member made admin
+before 3.0.20 can add members only, until the creator switches that member
+off and on. The creator's screen shows such a member as "admin, can add
+members". A receiver before version 18 reads bit 0 only and ignores the other
+bits, so flags 7 is safe to send to a member on version 11 to 17. The
+group-wide switch (msgType 48) never gives the right to ask for a removal or
+for a timer.
 
 A receiver applies the record only for a live group, only when the pairwise
 sender is the creator, only when `memberPubKey` is its own key (a device never
@@ -1673,6 +1705,218 @@ never receives a grant and can still invite while the group-wide switch is
 on. An iOS client that announces 11 must, for its roles, keep its own grant,
 send 54 and admit 54 as above, and as a creator sign, send, refresh and
 enforce grants.
+
+## Admin requests (msgType 62, version 18)
+
+From messaging minor version 18
+(`MessagingManager.GROUP_ADMIN_REQUESTS_MIN_VERSION`, Android 3.0.20) a
+member that the creator made an admin can ask the creator's device to remove
+a member or to set the group's disappearing timer. The request is a record of
+its own, signed by the admin. It changes nothing by itself: the creator's
+device checks it and then sends its own removal (34 and 37) or settings
+record (46), signed with the creator's key and dated by the creator's clock,
+the same records as when the creator does it by hand. Every other member
+therefore verifies the creator's signature only, as before, and a member on
+any earlier version follows the change without knowing that an admin asked
+for it. There is no answer record: the admin sees the result when the
+creator's 34 or 46 arrives.
+
+The rights are bits of the member's grant (msgType 53): bit 1 (value 2) for
+removals, bit 2 (value 4) for the timer. The group-wide switch (msgType 48)
+gives neither. An admin cannot make or unmake admins, dissolve the group,
+sign a snapshot or change the group-wide switch.
+
+### 62 - GROUP_ADMIN_REQUEST
+
+Remove a member (action 1):
+
+```
+BdfList.of(
+    62L,                       // msgType
+    groupId,                   // 32 bytes
+    1L,                        // action: remove a member
+    targetPubKey,              // 32 bytes, the Ed25519 key of the member to remove
+    epoch,                     // Long 0 .. 4,294,967,295: the group epoch on the admin's device
+    timestamp,                 // Long: the admin's clock when it asked, or the timestamp of its grant if that is later
+    sig                        // hybrid signature of the ADMIN (the pairwise sender)
+)
+```
+
+Set the timer (action 2):
+
+```
+BdfList.of(
+    62L,                       // msgType
+    groupId,                   // 32 bytes
+    2L,                        // action: set the group timer
+    timerMs,                   // Long: 0 (off) or 60,000 .. 31,536,000,000
+    baseSettingsTimestamp,     // Long >= 0: timestamp of the settings record the admin holds, 0 if none
+    timestamp,                 // Long: the admin's clock when it asked, or the timestamp of its grant if that is later
+    sig                        // hybrid signature of the ADMIN (the pairwise sender)
+)
+```
+
+Validator size: exactly **7 slots**, and the record must end the message. Any
+other action value is refused, as are an epoch outside the range, a timer
+outside the range of msgType 46, a negative `baseSettingsTimestamp` and a
+`sig` length outside `[1, 4096]` (the manager accepts only 3373). The admin's
+key is not a slot: the creator's device takes it from the pairwise channel
+the record arrived on. Signed inputs:
+
+```
+remove:  [32B groupId][32B adminPubKey][0x01][32B targetPubKey][4B BE epoch][8B BE timestamp][0x0F]
+         total: 110 bytes
+timer:   [32B groupId][32B adminPubKey][0x02][8B BE timerMs][8B BE baseSettingsTimestamp][8B BE timestamp][0x0F]
+         total: 90 bytes
+label:   org.zerionproject/GROUP_ADMIN_REQUEST
+```
+
+`adminPubKey` is the admin's member key in the group (its account key in a
+group without member keys). The record is kept like the other consumed group
+records (see "Retention of other group records").
+
+Sender (the admin). The app offers the action only when the device is a
+listed member other than the creator, is not waiting to be confirmed, holds a
+grant with the bit for the action that is at most 14 days old and not more
+than 24 hours ahead of its clock, has the creator as a contact, and that
+contact announces 18 or later. The record goes to the creator only, over the
+pairwise channel. In offline mode it is flooded over the Bluetooth mesh in a
+sealed envelope addressed to the creator, like every other group record that
+goes to one contact, and is sent over the internet once the device is online
+again. `timestamp` is the admin's clock, or the timestamp of the grant the
+device holds if that is later, so a slow clock does not make a new request
+look older than its grant. The admin's own member list and timer do not
+change. The device keeps a note of each open request (settings
+`reqRemove.<targetHex>` and `reqTimer` in `grouptr.mi.<groupHex>`) so the
+screen can show that it is waiting: at most 64 open removal requests per
+group, one per member, and one open timer request. Asking again for the same
+member sends nothing, and a second timer request while one is open is
+refused. A removal request never names the creator or the admin itself, and a
+timer request for the value already in force is not sent. A note is dropped
+when the member is no longer listed (by a removal, a leave or a snapshot),
+when a settings record newer than the one the request named arrives, when
+the grant loses the bit, when the group leaves the device, and after 7 days
+without any of these (the app then says that the group owner's phone did not
+answer). Notes past 7 days are cleared when the database opens, when the
+group settings screen opens and before a new removal request; the number
+cleared waits in `reqLapsed` until that screen has shown the notice.
+
+Before it signs, the device counts its own requests of the last 24 hours by
+its own clock (settings `reqSent.1` for removals and `reqSent.2` for the
+timer, the times of sending): after 10 removal requests or 6 timer requests
+it refuses the next one and says so, so that no note is left for a request
+the creator's device would drop. The counts stay when the grant loses a
+right, so switching an admin off and on gives no new count on either device;
+they go with the group when it leaves the device, and times older than 24
+hours are dropped when the database opens. This count mirrors the creator's
+limit and does not replace it.
+
+Receiver (the creator's device only; every other device ignores the record).
+Under the group lock it drops the record without any answer unless all of
+this holds:
+
+- the group is live and this device is its creator;
+- the pairwise sender is a listed member and not the creator;
+- the creator's own stored grant for that sender has the bit for the action
+  at this moment, so a revocation works at once, also for a request that is
+  already on its way;
+- `timestamp` is at most 6 days old and not more than 24 hours ahead of the
+  creator's clock. The admin's note lasts 7 days, one day longer, so a
+  request does not take effect after the admin's device said that it lapsed,
+  unless the admin's clock runs more than a day ahead of the creator's;
+- `timestamp` is not earlier than the time the creator's device last gave
+  that sender the bit for the action. The device stores that time (settings
+  `grantSince.<memberHex>` in `grouptr.mi.<groupHex>`, one time per bit) when
+  it signs a grant in which the bit goes from absent to present; the time is
+  the timestamp of that grant. The 7 day renewal of an unchanged grant does
+  not move it, and it is deleted with the grant when the member is removed or
+  leaves. So a request made before the creator switched an admin off does
+  not take effect after the creator switches that admin on again;
+- for a removal: the target is a listed member, is not the creator and not
+  the sender, holds no grant of any kind on the creator's device (an admin
+  cannot remove another admin; the creator takes the right away first),
+  `epoch` is not higher than the creator's epoch, and the target's entry did
+  not join at an epoch higher than `epoch`, so a request cannot remove a
+  person the creator added again after it was made;
+- for a timer: the value is in the allowed range, `baseSettingsTimestamp`
+  equals the timestamp of the settings the creator holds (0 if it never set
+  any), and the value differs from the timer in force;
+- the admin's hybrid signature verifies over the input above under the
+  sender's key (verification as for every group record, both halves, see
+  "Verification").
+
+Then it checks the daily limit: at most 10 removals and at most 6 timer
+changes per admin in any 24 hours by the creator's clock. The device keeps
+the times of the requests it acted on, per admin and action (settings key
+`adminRate` in `grouptr.mi.<groupHex>`, at most 10 or 6 times per entry),
+and acts only if fewer than the limit fall within the last 24 hours. A
+request over the limit is dropped. Otherwise the device removes the member or
+sets the timer through the same code as the creator's own action: 34 to every
+member and 37 to every member but the removed one, or 46 to every member,
+with the creator's signature. The settings timestamp is the creator's clock
+(`max(now, previous timestamp + 1)`), never a value from the request, so an
+admin cannot date a setting. The time is written to the count once the
+change shows on the creator's device (the member is no longer listed, or the
+settings timestamp moved), also when a later step of the action failed, for
+example the sending of a record; nothing is written when the change did not
+happen. So a record that fails a check costs the admin nothing and nobody
+else can use up an admin's count. Times older than 24 hours are dropped on
+every write and when the database opens. An admin's count stays while the
+creator holds a grant record for that member, set or revoked, so switching
+an admin off and on does not give a new count; it is deleted when the member
+is removed or leaves.
+
+The creator's device also keeps a list of the requests it acted on (settings
+namespace `grouptr.adminlog.<groupHex>`, key `log`): which admin asked (the
+member key and the name the creator's device held at that moment), what was
+done (the removed member's key and name at that moment, or the new timer
+value) and when, by the creator's clock. It keeps the newest 50 per group
+and shows them to the group owner only, in the group settings under "Changes
+made by admins", newest first. An entry is written under the same rule as
+the count: once the change shows on the creator's device, and never for a
+refused request. The screen names the admin by the name the member list
+holds for that key now, and by the stored name when the key is no longer
+listed, so an entry follows the key and not a name the admin chose at the
+time; two members who carry the same name in the member list still read
+alike. It shows at most 40 characters of a name. The list is never sent: no
+record type carries it. It is deleted when the group leaves
+the device, and a list left behind for a group the device no longer holds is
+deleted when the database opens.
+
+A request cannot be used twice: after a removal the target is no longer
+listed, and after a timer change the creator's settings timestamp no longer
+equals the base the request named.
+
+Limits: a request waits until the creator's device is online. A request the
+creator's device refuses gets no answer and looks to the admin like one that
+has not arrived yet, until its note ends after 7 days. An admin is not told
+who else is an admin, so it can ask for the removal of another admin, which
+the creator's device refuses; a removal request that stays without effect
+while the creator's device is online lets the admin infer that the member
+holds a grant. The rule about the time a right was given compares the
+admin's timestamp with the creator's clock: it does not catch an earlier
+request whose timestamp, from an admin clock that ran ahead, is later than
+the moment the creator gave the right again. The admin's own count uses its
+clock and the time of sending, the creator's count the time of arrival, so a
+request that arrives late can still be over the creator's limit; it is then
+dropped and its note ends after 7 days.
+
+### Older clients and iOS
+
+A client before version 18 refuses msgType 62 as an unknown type, so an admin
+sends it only to a creator that announces 18 or later; towards an earlier
+creator the app says that the group owner needs a newer version. A creator on
+18 sends flags 7 to a member on any version from 11; a member before 18 reads
+bit 0 and can add members as before. Members other than the admin and the
+creator need nothing new, on any version: they see the creator's 34, 37 and
+46.
+
+iOS: the iOS client announces a version below 18, so it is never sent a 62
+and is never asked to act on one. An iOS client that announces 18 must, as a
+creator, check and act on msgType 62 by the rules above and sign grants with
+the bits it means; as an admin, send 62 with these byte layouts, date it no
+earlier than the grant it holds, and keep the notes of open requests. The
+byte layouts above must match exactly.
 
 ## Incognito names (msgTypes 55 and 56, version 11)
 
@@ -2250,6 +2494,24 @@ total: 109 bytes
 total: 81 bytes
 ```
 
+### GROUP_ADMIN_REQUEST (`GroupTrMemberInvites.removalRequestSignedInput`, `timerRequestSignedInput`)
+
+```
+remove: [32B groupId][32B adminPubKey][0x01][32B targetPubKey][4B BE epoch][8B BE timestamp][0x0F]
+total: 110 bytes
+timer:  [32B groupId][32B adminPubKey][0x02][8B BE timerMs][8B BE baseSettingsTimestamp][8B BE timestamp][0x0F]
+total: 90 bytes
+```
+
+Test vector, remove: groupId = bytes `00` to `1f`, adminPubKey = bytes `20`
+to `3f`, targetPubKey = bytes `40` to `5f`, epoch = `0x01020304`, timestamp =
+`0x0102030405060708` gives those 96 key bytes with `01` after the first 64,
+then `01020304`, `0102030405060708` and `0f`. Test vector, timer: the same
+groupId and adminPubKey, timerMs = 3,600,000, baseSettingsTimestamp =
+1,700,000,000,000, timestamp = 1,700,000,123,456 gives the 64 key bytes, then
+`02`, `000000000036ee80`, `0000018bcfe56800`, `0000018bcfe74a40` and `0f`
+(`GroupAdminRequestSignedInputTest`).
+
 ### GROUP_MEMBER_KEYS (`GroupTrManagerImpl.memberKeysSignedInput`)
 
 ```
@@ -2270,7 +2532,7 @@ Where `memberCanonical` is the concatenation of `[32B pubKey][1B role][4B BE joi
 
 ## Signing (sender side)
 
-Every GroupTr record (msgTypes 32 to 38, 41 to 44, 46, 47 and 48 to 56) carries a hybrid Ed25519 + ML-DSA-65 signature of exactly 3373 bytes. There is no Ed25519-only mode: if the local identity has no ML-DSA-65 private key, Android refuses to sign and nothing is sent.
+Every GroupTr record (msgTypes 32 to 38, 41 to 44, 46, 47, 48 to 56 and 62) carries a hybrid Ed25519 + ML-DSA-65 signature of exactly 3373 bytes. There is no Ed25519-only mode: if the local identity has no ML-DSA-65 private key, Android refuses to sign and nothing is sent.
 
 ```
 def signOrThrow(label, signed, ed25519PrivateKey):
@@ -2309,6 +2571,8 @@ Labels used in GroupTr:
 - `"org.zerionproject/GROUP_INVITER_GRANT"` for msgType 53, and for the grant
   a msgType 54 carries
 - `"org.zerionproject/GROUPTR_GRANTED_INVITE_OFFER"` for msgType 54
+- `"org.zerionproject/GROUP_ADMIN_REQUEST"` for msgType 62, signed by the
+  admin
 - msgTypes 55 and 56 carry the signature of 43 and 50 under those labels
 - `"org.zerionproject/GROUP_POST"` for msgType 32 (separate spec)
 
@@ -2350,6 +2614,10 @@ For each membership record, after the validator's structural check, `GroupTrMana
      - GROUP_MEMBER_KEYS:
          the pairwise sender must be the CREATOR; signer = CREATOR; the key
          must name a current member whose ML-DSA-65 key is not yet known
+     - GROUP_ADMIN_REQUEST (creator's device only, from 3.0.20):
+         the pairwise sender must be a listed member other than the
+         CREATOR whose grant on the creator's device has the bit for the
+         action; signer = that pairwise sender; see "Admin requests"
 4. Verify the signature (GroupTrManagerImpl.verify, same rule for every record):
      if the signed input is empty: drop
      mlDsaPub = ML-DSA-65 public key known locally for the signer's Ed25519 key

@@ -133,6 +133,31 @@ public interface GroupTrManager {
 	int setInviterGrant(byte[] groupId, byte[] memberPubKey, boolean granted)
 			throws DbException;
 
+	long getInviterGrantFlags(byte[] groupId, byte[] memberPubKey)
+			throws DbException;
+
+	AdminRequestAvailability getRemovalRequestAvailability(byte[] groupId)
+			throws DbException;
+
+	AdminRequestAvailability getTimerRequestAvailability(byte[] groupId)
+			throws DbException;
+
+	void requestMemberRemoval(byte[] groupId, byte[] targetPubKey)
+			throws DbException;
+
+	void requestGroupTimer(byte[] groupId, long ms) throws DbException;
+
+	java.util.Set<String> getPendingRemovalRequests(byte[] groupId)
+			throws DbException;
+
+	@Nullable
+	Long getPendingTimerRequest(byte[] groupId) throws DbException;
+
+	int clearExpiredAdminRequests(byte[] groupId) throws DbException;
+
+	java.util.List<GroupTrAdminAction> getAdminActions(byte[] groupId)
+			throws DbException;
+
 	void inviteContactAsMember(byte[] groupId, ContactId contactId)
 			throws DbException;
 

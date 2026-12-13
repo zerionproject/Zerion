@@ -18,6 +18,7 @@ import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.util.Arrays;
 import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
 
 @NotNullByDefault
 public class VoiceRecordingController implements DefaultLifecycleObserver {
@@ -56,7 +57,13 @@ public class VoiceRecordingController implements DefaultLifecycleObserver {
 	private VoiceMessageRecorder voiceRecorder;
 	@Nullable
 	private VoiceAttachmentHandler attachmentHandler;
+	private static final int SHORT_MESSAGE_ADVISED_SECONDS = 30;
+
 	private boolean isRecording = false;
+	private boolean held = false;
+	private boolean recorderBusy = false;
+	@Nullable
+	private HoldToRecordButton holdButton;
 	private RecordingMode currentMode = RecordingMode.SHORT_MESSAGE;
 	private long recordingStartTime = 0;
 	@Nullable
@@ -110,8 +117,69 @@ public class VoiceRecordingController implements DefaultLifecycleObserver {
 	}
 
 	@UiThread
+	public HoldToRecordButton bindHoldButton(View mic, View inputBox,
+			View strip, @Nullable View hints, BooleanSupplier gate) {
+		HoldToRecordButton button = new HoldToRecordButton(mic, inputBox,
+				strip, hints, new HoldToRecordButton.Recorder() {
+			@Override
+			public boolean mayRecord() {
+				return gate.getAsBoolean();
+			}
+
+			@Override
+			public boolean startHeld() {
+				return startHeldRecording();
+			}
+
+			@Override
+			public boolean startLocked() {
+				if (isRecording) return false;
+				startRecording();
+				return isRecording;
+			}
+
+			@Override
+			public void lockHeld() {
+				lockHeldRecording();
+			}
+
+			@Override
+			public void send() {
+				finishRecording();
+			}
+
+			@Override
+			public void cancel() {
+				stopRecording();
+			}
+		});
+		button.setAdvice(mic.getContext().getString(
+				R.string.voice_hold_keep_under_seconds,
+				SHORT_MESSAGE_ADVISED_SECONDS));
+		holdButton = button;
+		return button;
+	}
+
+	@UiThread
 	public void startRecording() {
 		startRecording(RecordingMode.SHORT_MESSAGE);
+	}
+
+	@UiThread
+	public boolean startHeldRecording() {
+		if (isRecording || recorderBusy || voiceRecorder == null) return false;
+		currentMode = RecordingMode.SHORT_MESSAGE;
+		isRecording = true;
+		held = true;
+		startShortMessageRecorder();
+		return isRecording;
+	}
+
+	@UiThread
+	public void lockHeldRecording() {
+		if (!isRecording || !held) return;
+		held = false;
+		showLockedBar();
 	}
 
 	@UiThread
@@ -126,8 +194,9 @@ public class VoiceRecordingController implements DefaultLifecycleObserver {
 		currentMode = mode;
 
 		if (mode == RecordingMode.SHORT_MESSAGE) {
-			if (voiceRecorder == null) return;
+			if (voiceRecorder == null || recorderBusy) return;
 			isRecording = true;
+			held = false;
 			showRecordingUI();
 		} else {
 			if (attachmentHandler == null) return;
@@ -199,7 +268,7 @@ public class VoiceRecordingController implements DefaultLifecycleObserver {
 	}
 
 	public int getMaxDurationSeconds() {
-		return currentMode == RecordingMode.SHORT_MESSAGE ? 30 : VoiceAttachmentHandler.getMaxDurationSeconds();
+		return currentMode == RecordingMode.SHORT_MESSAGE ? SHORT_MESSAGE_ADVISED_SECONDS : VoiceAttachmentHandler.getMaxDurationSeconds();
 	}
 
 	public boolean isRecording() {
@@ -212,6 +281,11 @@ public class VoiceRecordingController implements DefaultLifecycleObserver {
 	}
 
 	private void showRecordingUI() {
+		showLockedBar();
+		startShortMessageRecorder();
+	}
+
+	private void showLockedBar() {
 		if (textInputView != null) {
 			textInputView.setVisibility(View.GONE);
 		}
@@ -219,7 +293,11 @@ public class VoiceRecordingController implements DefaultLifecycleObserver {
 			voiceRecordingOverlay.setVisibility(View.VISIBLE);
 		}
 		startPulseAnimation();
+	}
+
+	private void startShortMessageRecorder() {
 		recordingStartTime = System.currentTimeMillis();
+		recorderBusy = true;
 
 		try {
 			GroupId groupId = host.getGroupIdForRecording();
@@ -256,6 +334,7 @@ public class VoiceRecordingController implements DefaultLifecycleObserver {
 					host.onEncryptionFinal(globalMACCopy, totalDurationMs, chunkCount);
 					Arrays.fill(globalMAC, (byte) 0);
 					host.runOnUiThread(() -> {
+						recorderBusy = false;
 						isRecording = false;
 						hideRecordingUI();
 						host.onRecordingComplete();
@@ -270,21 +349,31 @@ public class VoiceRecordingController implements DefaultLifecycleObserver {
 				@Override
 				public void onError(Exception e) {
 					host.runOnUiThread(() -> {
+						HoldToRecordButton releasedTooSoon = held
+								&& e instanceof VoiceMessageRecorder.TooShort
+								? holdButton : null;
+						recorderBusy = false;
 						isRecording = false;
 						hideRecordingUI();
-						host.onRecordingError(e);
+						if (releasedTooSoon != null) {
+							releasedTooSoon.onReleasedTooSoon();
+						} else {
+							host.onRecordingError(e);
+						}
 					});
 				}
 
 				@Override
 				public void onCancelled() {
 					host.runOnUiThread(() -> {
+						recorderBusy = false;
 						isRecording = false;
 						hideRecordingUI();
 					});
 				}
 			});
 		} catch (Exception e) {
+			recorderBusy = false;
 			host.onRecordingError(e);
 			hideRecordingUI();
 			isRecording = false;
@@ -348,6 +437,7 @@ public class VoiceRecordingController implements DefaultLifecycleObserver {
 	}
 
 	private void hideRecordingUI() {
+		held = false;
 		if (voiceRecordingOverlay != null) {
 			voiceRecordingOverlay.setVisibility(View.GONE);
 		}
@@ -358,6 +448,9 @@ public class VoiceRecordingController implements DefaultLifecycleObserver {
 		resetProcessingState();
 		if (recordingTimer != null) {
 			recordingTimer.setText("0:00");
+		}
+		if (holdButton != null) {
+			holdButton.onRecordingEnded();
 		}
 	}
 
@@ -393,6 +486,9 @@ public class VoiceRecordingController implements DefaultLifecycleObserver {
 		int secs = seconds % 60;
 		if (recordingTimer != null) {
 			recordingTimer.setText(String.format("%d:%02d", minutes, secs));
+		}
+		if (holdButton != null && isRecording) {
+			holdButton.showElapsed(durationMs);
 		}
 	}
 

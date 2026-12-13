@@ -1227,7 +1227,6 @@
 	<string name="grouptr_attach_unknown_type">Tipe de fichièr pas pres en carga.</string>
 	<string name="grouptr_video">Vidèo</string>
 	<string name="grouptr_image">Imatge</string>
-	<string name="grouptr_removed_banner">%1$s vos a levat d’aqueste grop. Podètz pas pus mandar de messatges aquí.</string>
 	<string name="grouptr_create_nickname_hint">Vòstre nom dins aqueste grop (opcional)</string>
 	<string name="grouptr_join_nickname_prompt">Causissètz un nom d’utilizar dins aqueste grop. Daissatz void per utilizar vòstre nom de perfil.</string>
 	<string name="grouptr_join_nickname_hint">Vòstre nom dins aqueste grop</string>
@@ -2250,7 +2249,6 @@
 	<string name="wallet_settings_rename">Renomenar la portafuèlha</string>
 	<string name="wallet_settings_change_pw">Cambiar lo senhal de la portafuèlha</string>
 	<string name="wallet_node_add">Ajustar un servidor</string>
-	<string name="wallet_node_test">Testar la connexion</string>
 	<string name="wallet_node_remove">Levar</string>
 	<string name="wallet_node_options">Servidor seleccionat</string>
 	<string name="wallet_node_host">Òste</string>
@@ -2258,7 +2256,6 @@
 	<string name="wallet_node_default">Per defaut</string>
 	<string name="wallet_node_reachable">Servidor accessible</string>
 	<string name="wallet_node_unreachable">Lo servidor a pas respondut</string>
-	<string name="wallet_node_testing">Tèst via Tor…</string>
 	<string name="wallet_node_invalid">Picatz un òste e un pòrt</string>
 	<string name="wallet_rename_title">Renomenar la portafuèlha</string>
 	<string name="wallet_rename_hint">Nom novèl de la portafuèlha</string>
@@ -2275,7 +2272,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Local</string>
 	<string name="wallet_node_mode_plaintext">Tèxte clar</string>
-	<string name="wallet_node_pin">Fixar lo certificat</string>
 	<string name="wallet_pin_not_tls">Aqueste servidor utiliza pas TLS, doncas i a pas cap de certificat de fixar.</string>
 	<string name="wallet_pin_read_failed">Impossible de legir lo certificat del servidor via Tor.</string>
 	<string name="wallet_pin_confirm_title">Confirmar lo certificat</string>
@@ -2371,7 +2367,6 @@
 		<item quantity="other">%d membres son pas vòstres contactes. Las publicacions lor arriban pel telefòn del proprietari del grop se utilizan la version 3.0.19 o mai recenta. Tocatz per los detalhs.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Las publicacions del grop circulan dirèctament entre los membres que son contactes l’un de l’autre. Aqueles membres son pas vòstres contactes, doncas lo telefòn del proprietari del grop lor transmet vòstras publicacions e vos transmet las lor, se utilizan la version 3.0.19 o mai recenta:\n\n%1$s\n\nLas publicacions arriban un còp que lo telefòn del proprietari las a transmesas. Las publicacions fòrça grandas circulan sonque dirèctament. Ajustatz-los coma contactes per aver un camin dirècte.</string>
-	<string name="grouptr_ttl_set_by_creator">Messatges efemèrs dins aqueste grop: %1$s. Sonque lo proprietari del grop pòt cambiar aquò.</string>
 	<string name="grouptr_sender_alias_format">%1$s (publica coma « %2$s »)</string>
 	<string name="grouptr_sender_unverified_format">« %1$s » (pas un nom que coneissètz)</string>
 	<string name="grouptr_member_out_of_reach">pas vòstre contacte, recep pas vòstras publicacions</string>
@@ -2482,7 +2477,6 @@
 	<string name="grouptr_incognito_name">Apareissètz coma « %1$s »</string>
 	<string name="grouptr_incognito_new_name">Nom novèl</string>
 	<string name="grouptr_sender_incognito_format">« %1$s » (incognito)</string>
-	<string name="grouptr_member_may_add">Pòt apondre de membres</string>
 	<string name="grouptr_member_invite_creator_only">Sonque lo proprietari del grop pòt apondre de membres.</string>
 	<string name="tor_status_entry_relay">Instable</string>
 	<string name="channels_post_edit_failed">Impossible de modificar la publicacion</string>
@@ -2981,5 +2975,40 @@
 	<string name="voice_call_send_message_instead">Mandar puslèu un messatge</string>
 	<string name="voice_call_reply_with_message">Respondre amb un messatge</string>
 	<string name="wallet_xmr_send_confirm_hint">Avètz picat lo senhal de la portafuèlha per aqueste mandadís. Confirmar manda exactament aquesta transaccion.</string>
-	<string name="grouptr_admins_explained">Un membre que pòt apondre de membres es administrator. Vòstre telefòn signa encara cada modificacion de la lista dels membres, doncas una persona aponduda per un administrator dintra quand vòstre telefòn es en linha. Sonque vos podètz levar de membres e reglar lo minutador.</string>
+	<string name="text_editor_name_hint">Nom del document</string>
+	<string name="text_editor_body_hint">Començatz d\'escriure…</string>
+	<string name="vault_save_with_password">Enregistrar amb senhal</string>
+	<string name="bridges_title">Ponts</string>
+	<string name="bridges_row_summary">Servicis d\'ajuda e ponts personalizats</string>
+	<string name="bridges_status_automatic">Automatic</string>
+	<string name="bridges_status_with">Tor amb de ponts</string>
+	<string name="bridges_status_without">Tor sens ponts</string>
+	<string name="bridges_helper_about">Snowflake es tengut per de benevòls e meek passa per un grand provesidor de cloud. Un servici d\'ajuda servís sonque a aténher Tor e vei pas vòstres messatges.</string>
+	<string name="bridges_save">Enregistrar los ponts</string>
+	<string name="updates_title">Mesas a jorn</string>
+	<string name="updates_row_summary">Version e verificacion de las mesas a jorn</string>
+	<string name="updates_available_row">Zerion %1$s es disponible. Tocatz per veire los detalhs del telecargament.</string>
+	<string name="updates_note">Las informacions de mesa a jorn que se pòdon pas verificar son ignoradas. Las installacions dempuèi una botiga recebon lors mesas a jorn d\'aquela botiga.</string>
+	<string name="wallet_settings_fiat">Mostrar la valor en fiat</string>
+	<string name="wallet_fiat_off">La valor en fiat es desactivada. Obténer los prètz utiliza la ret. Activatz-la dins los paramètres de la portafuèlha.</string>
+	<string name="voice_hold_slide_to_cancel">Fasètz lisar per anullar</string>
+	<string name="voice_hold_slide_up_to_lock">Fasètz lisar cap amont per verrolhar</string>
+	<string name="voice_hold_keep_under_seconds">Fasètz-lo de mens de %1$d segondas</string>
+	<string name="voice_record_start_description">Començar d\'enregistrar un messatge vocal</string>
+	<string name="grouptr_admin_rights_explained">Un administrator pòt apondre de membres, levar los membres que son pas administrators e definir lo minutador. Vòstre telefòn signa encara cada cambiament, doncas çò que demanda un administrator se fa tre que vòstre telefòn es en linha. Sonque vos podètz nomenar o levar d\'administrators.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Messatges efemèrs dins aqueste grop: %1$s. Sonque lo proprietari del grop e los administrators pòdon cambiar aquò.</string>
+	<string name="grouptr_member_is_admin">Administrator</string>
+	<string name="grouptr_removed_banner_neutral">Vos an levat d\'aqueste grop. Podètz pas mai mandar de messatges aquí.</string>
+	<string name="grouptr_admin_tag_add_only">(administrator, pòt apondre de membres)</string>
+	<string name="grouptr_admin_remove_note">Lo telefòn del proprietari del grop levarà aqueste membre tre que serà en linha.</string>
+	<string name="grouptr_admin_remove_requested">Demanda mandada. Lo telefòn del proprietari del grop levarà aqueste membre tre que serà en linha.</string>
+	<string name="grouptr_admin_remove_pending">Retirament demandat, en espèra del telefòn del proprietari del grop</string>
+	<string name="grouptr_admin_timer_requested">Demanda mandada. Lo minutador cambiarà tre que lo telefòn del proprietari del grop serà en linha.</string>
+	<string name="grouptr_admin_timer_pending">Demandat: %1$s, en espèra del telefòn del proprietari del grop</string>
+	<string name="grouptr_admin_request_owner_outdated">Lo proprietari del grop a besonh d\'una version mai recenta de l\'aplicacion per que los administrators pòscan far aquò.</string>
+	<string name="grouptr_admin_request_expired">Lo telefòn del proprietari del grop a pas respondut. Tornatz demandar se n\'i a encara besonh.</string>
+	<string name="grouptr_admin_request_limit">Avètz mandat totas las demandas qu\'un administrator pòt mandar per ara. Ensajatz tornamai pus tard.</string>
+	<string name="grouptr_admin_log_title">Cambiaments faches pels administrators</string>
+	<string name="grouptr_admin_log_removed">%1$s a levat %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s a definit los messatges efemèrs a %2$s</string>
 </resources>

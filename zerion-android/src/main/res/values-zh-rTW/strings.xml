@@ -1056,7 +1056,6 @@
 	<string name="grouptr_attach_unknown_type">不支援的檔案類型。</string>
 	<string name="grouptr_video">影片</string>
 	<string name="grouptr_image">圖片</string>
-	<string name="grouptr_removed_banner">%1$s 已將您從此群組移除。您無法再在此傳送訊息。</string>
 	<string name="grouptr_create_nickname_hint">您在此群組中的名稱（選填）</string>
 	<string name="grouptr_join_nickname_prompt">選擇您在此群組中使用的名稱。留空則使用您的個人資料名稱。</string>
 	<string name="grouptr_join_nickname_hint">您在此群組中的名稱</string>
@@ -1738,7 +1737,6 @@
 	<string name="wallet_settings_rename">重新命名錢包</string>
 	<string name="wallet_settings_change_pw">變更錢包密碼</string>
 	<string name="wallet_node_add">新增伺服器</string>
-	<string name="wallet_node_test">測試連線</string>
 	<string name="wallet_node_remove">移除</string>
 	<string name="wallet_node_options">已選伺服器</string>
 	<string name="wallet_node_host">主機</string>
@@ -1746,7 +1744,6 @@
 	<string name="wallet_node_default">預設</string>
 	<string name="wallet_node_reachable">可連上伺服器</string>
 	<string name="wallet_node_unreachable">伺服器沒有回應</string>
-	<string name="wallet_node_testing">正在透過 Tor 測試…</string>
 	<string name="wallet_node_invalid">請輸入主機與連接埠</string>
 	<string name="wallet_rename_title">重新命名錢包</string>
 	<string name="wallet_rename_hint">新的錢包名稱</string>
@@ -2181,7 +2178,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">本機</string>
 	<string name="wallet_node_mode_plaintext">明文</string>
-	<string name="wallet_node_pin">釘選憑證</string>
 	<string name="wallet_pin_not_tls">此伺服器不使用 TLS，因此沒有可釘選的憑證。</string>
 	<string name="wallet_pin_read_failed">無法透過 Tor 讀取伺服器憑證。</string>
 	<string name="wallet_pin_confirm_title">確認憑證</string>
@@ -2265,7 +2261,6 @@
 		<item quantity="other">%d 位成員不是您的聯絡人。他們使用 3.0.19 或更新版本時，貼文會透過群組擁有者的手機送達。點一下即可查看詳細資訊。</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">群組貼文會在彼此互為聯絡人的成員之間直接傳遞。這些成員不是您的聯絡人，因此在他們使用 3.0.19 或更新版本時，群組擁有者的手機會將您的貼文轉交給他們，並將他們的貼文轉交給您：\n\n%1$s\n\n貼文會在擁有者的手機轉交後送達。非常大的貼文只能直接傳遞。將他們新增為聯絡人，即可取得直接路徑。</string>
-	<string name="grouptr_ttl_set_by_creator">此群組的自動消失訊息：%1$s。只有群組擁有者可以變更此設定。</string>
 	<string name="grouptr_sender_alias_format">%1$s（以「%2$s」名義發文）</string>
 	<string name="grouptr_sender_unverified_format">「%1$s」（不是您認識的名稱）</string>
 	<string name="grouptr_member_out_of_reach">不是您的聯絡人，不會收到您的貼文</string>
@@ -2469,7 +2464,6 @@
 	<string name="grouptr_incognito_name">您顯示為「%1$s」</string>
 	<string name="grouptr_incognito_new_name">新名稱</string>
 	<string name="grouptr_sender_incognito_format">「%1$s」（隱身）</string>
-	<string name="grouptr_member_may_add">可以新增成員</string>
 	<string name="grouptr_member_invite_creator_only">只有群組擁有者可以新增成員。</string>
 	<string name="tor_status_entry_relay">不穩定</string>
 	<string name="channels_post_edit_failed">無法編輯貼文</string>
@@ -2955,5 +2949,40 @@
 	<string name="voice_call_send_message_instead">改為傳送訊息</string>
 	<string name="voice_call_reply_with_message">以訊息回覆</string>
 	<string name="wallet_xmr_send_confirm_hint">您已為這次傳送輸入錢包密碼。「確認並傳送」會原樣傳送這筆交易。</string>
-	<string name="grouptr_admins_explained">可以新增成員的成員就是管理員。成員清單的每項變更仍由您的手機簽署，因此管理員新增的人要等您的手機上線後才會加入。只有您可以移除成員和設定計時器。</string>
+	<string name="text_editor_name_hint">文件名稱</string>
+	<string name="text_editor_body_hint">開始撰寫…</string>
+	<string name="vault_save_with_password">以密碼儲存</string>
+	<string name="bridges_title">橋接</string>
+	<string name="bridges_row_summary">輔助服務與自訂橋接</string>
+	<string name="bridges_status_automatic">自動</string>
+	<string name="bridges_status_with">使用橋接的 Tor</string>
+	<string name="bridges_status_without">不使用橋接的 Tor</string>
+	<string name="bridges_helper_about">Snowflake 由志工經營，meek 則經由大型雲端服務商。輔助服務只用於連上 Tor，看不到您的訊息。</string>
+	<string name="bridges_save">儲存橋接</string>
+	<string name="updates_title">更新</string>
+	<string name="updates_row_summary">版本與更新檢查</string>
+	<string name="updates_available_row">Zerion %1$s 現已可用。點一下查看下載詳細資訊。</string>
+	<string name="updates_note">無法驗證的更新資訊會被忽略。從應用程式商店安裝的版本，其更新來自該商店。</string>
+	<string name="wallet_settings_fiat">顯示法幣價值</string>
+	<string name="wallet_fiat_off">法幣價值顯示已關閉。取得價格需要使用網路。請在錢包設定中開啟。</string>
+	<string name="voice_hold_slide_to_cancel">滑動取消</string>
+	<string name="voice_hold_slide_up_to_lock">上滑鎖定</string>
+	<string name="voice_hold_keep_under_seconds">請控制在 %1$d 秒以內</string>
+	<string name="voice_record_start_description">開始錄製語音訊息</string>
+	<string name="grouptr_admin_rights_explained">管理員可以新增成員、移除非管理員的成員，以及設定計時器。每項變更仍由您的手機簽署，因此管理員要求的操作會在您的手機上線後執行。只有您可以指定或撤銷管理員。</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">此群組的自動消失訊息：%1$s。只有群組擁有者和管理員可以變更此設定。</string>
+	<string name="grouptr_member_is_admin">管理員</string>
+	<string name="grouptr_removed_banner_neutral">您已被移出此群組。您無法再於此傳送訊息。</string>
+	<string name="grouptr_admin_tag_add_only">（管理員，可新增成員）</string>
+	<string name="grouptr_admin_remove_note">群組擁有者的手機上線後會將其移除。</string>
+	<string name="grouptr_admin_remove_requested">已傳送請求。群組擁有者的手機上線後會將其移除。</string>
+	<string name="grouptr_admin_remove_pending">已請求移除，正在等待群組擁有者的手機</string>
+	<string name="grouptr_admin_timer_requested">已傳送請求。群組擁有者的手機上線後，計時器就會變更。</string>
+	<string name="grouptr_admin_timer_pending">已請求 %1$s，正在等待群組擁有者的手機</string>
+	<string name="grouptr_admin_request_owner_outdated">群組擁有者需要較新版本的應用程式，管理員才能執行此操作。</string>
+	<string name="grouptr_admin_request_expired">群組擁有者的手機沒有回應。如果仍有需要，請再次請求。</string>
+	<string name="grouptr_admin_request_limit">您已傳送管理員目前可傳送的所有請求。請稍後再試。</string>
+	<string name="grouptr_admin_log_title">管理員所做的變更</string>
+	<string name="grouptr_admin_log_removed">%1$s 移除了 %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s 將自動消失訊息設為 %2$s</string>
 </resources>

@@ -590,7 +590,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_settings_rename">Canvia el nom del moneder</string>
 	<string name="wallet_settings_change_pw">Canvia la contrasenya del moneder</string>
 	<string name="wallet_node_add">Afegeix un servidor</string>
-	<string name="wallet_node_test">Prova la connexió</string>
 	<string name="wallet_node_remove">Elimina</string>
 	<string name="wallet_node_options">Servidor seleccionat</string>
 	<string name="wallet_node_host">Amfitrió</string>
@@ -598,7 +597,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_node_default">Predeterminat</string>
 	<string name="wallet_node_reachable">Servidor accessible</string>
 	<string name="wallet_node_unreachable">El servidor no ha respost</string>
-	<string name="wallet_node_testing">S\'està provant a través de Tor…</string>
 	<string name="wallet_node_invalid">Introdueix un amfitrió i un port</string>
 	<string name="wallet_rename_title">Canvia el nom del moneder</string>
 	<string name="wallet_rename_hint">Nom nou del moneder</string>
@@ -1311,7 +1309,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="grouptr_attach_unknown_type">Aquest tipus de fitxer no s\'admet.</string>
 	<string name="grouptr_video">Vídeo</string>
 	<string name="grouptr_image">Imatge</string>
-	<string name="grouptr_removed_banner">%1$s t\'ha tret d\'aquest grup. Ja no hi pots enviar missatges.</string>
 	<string name="grouptr_create_nickname_hint">El teu nom en aquest grup (opcional)</string>
 	<string name="grouptr_join_nickname_prompt">Tria un nom per fer servir en aquest grup. Deixa-ho en blanc per fer servir el nom del teu perfil.</string>
 	<string name="grouptr_join_nickname_hint">El teu nom en aquest grup</string>
@@ -2196,7 +2193,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Local</string>
 	<string name="wallet_node_mode_plaintext">Text pla</string>
-	<string name="wallet_node_pin">Fixa el certificat</string>
 	<string name="wallet_pin_not_tls">Aquest servidor no fa servir TLS, així que no hi ha cap certificat per fixar.</string>
 	<string name="wallet_pin_read_failed">No s\'ha pogut llegir el certificat del servidor a través de Tor.</string>
 	<string name="wallet_pin_confirm_title">Confirma el certificat</string>
@@ -2281,7 +2277,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 		<item quantity="other">%d membres no són contactes teus. Les publicacions els arriben a través del telèfon del propietari del grup si fan servir la versió 3.0.19 o posterior. Toca per veure\'n els detalls.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Les publicacions del grup viatgen directament entre membres que són contactes entre si. Aquests membres no són contactes teus, així que el telèfon del propietari del grup els passa les teves publicacions i et passa les seves, si fan servir la versió 3.0.19 o posterior:\n\n%1$s\n\nLes publicacions arriben quan el telèfon del propietari les ha passat. Les publicacions molt grans només viatgen directament. Afegeix-los com a contactes per tenir un camí directe.</string>
-	<string name="grouptr_ttl_set_by_creator">Missatges efímers en aquest grup: %1$s. Només el propietari del grup ho pot canviar.</string>
 	<string name="grouptr_sender_alias_format">%1$s (publica com a «%2$s»)</string>
 	<string name="grouptr_sender_unverified_format">«%1$s» (no és un nom que coneguis)</string>
 	<string name="grouptr_member_out_of_reach">no és contacte teu, no rep les teves publicacions</string>
@@ -2501,7 +2496,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="grouptr_incognito_name">Apareixes com a «%1$s»</string>
 	<string name="grouptr_incognito_new_name">Nom nou</string>
 	<string name="grouptr_sender_incognito_format">«%1$s» (d\'incògnit)</string>
-	<string name="grouptr_member_may_add">Pot afegir membres</string>
 	<string name="grouptr_member_invite_creator_only">Només el propietari del grup pot afegir membres.</string>
 	<string name="tor_status_entry_relay">Inestable</string>
 	<string name="channels_post_edit_failed">No s\'ha pogut editar la publicació</string>
@@ -2999,5 +2993,40 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="voice_call_send_message_instead">Envia un missatge en comptes de trucar</string>
 	<string name="voice_call_reply_with_message">Respon amb un missatge</string>
 	<string name="wallet_xmr_send_confirm_hint">Has escrit la contrasenya del moneder per a aquest enviament. Amb Confirma s\'envia exactament aquesta transacció.</string>
-	<string name="grouptr_admins_explained">Un membre que pot afegir membres és un administrador. El teu telèfon continua signant cada canvi de la llista de membres, de manera que una persona afegida per un administrador s\'hi uneix quan el teu telèfon està en línia. Només tu pots treure membres i definir el temporitzador.</string>
+	<string name="text_editor_name_hint">Nom del document</string>
+	<string name="text_editor_body_hint">Comença a escriure…</string>
+	<string name="vault_save_with_password">Desa amb contrasenya</string>
+	<string name="bridges_title">Ponts</string>
+	<string name="bridges_row_summary">Serveis d\'ajuda i ponts personalitzats</string>
+	<string name="bridges_status_automatic">Automàtic</string>
+	<string name="bridges_status_with">Tor amb ponts</string>
+	<string name="bridges_status_without">Tor sense ponts</string>
+	<string name="bridges_helper_about">Snowflake està gestionat per voluntaris i meek passa per un gran proveïdor de núvol. Un servei d\'ajuda només es fa servir per arribar a Tor i no veu els teus missatges.</string>
+	<string name="bridges_save">Desa els ponts</string>
+	<string name="updates_title">Actualitzacions</string>
+	<string name="updates_row_summary">Versió i cerca d\'actualitzacions</string>
+	<string name="updates_available_row">Zerion %1$s està disponible. Toca per veure els detalls de la baixada.</string>
+	<string name="updates_note">La informació d\'actualització que no es pot verificar s\'ignora. Les instal·lacions des d\'una botiga reben les actualitzacions d\'aquella botiga.</string>
+	<string name="wallet_settings_fiat">Mostra el valor en fiat</string>
+	<string name="wallet_fiat_off">El valor en fiat està desactivat. Obtenir els preus fa servir la xarxa. Activa\'l a la configuració del moneder.</string>
+	<string name="voice_hold_slide_to_cancel">Llisca per cancel·lar</string>
+	<string name="voice_hold_slide_up_to_lock">Llisca cap amunt per bloquejar</string>
+	<string name="voice_hold_keep_under_seconds">Ha de durar menys de %1$d segons</string>
+	<string name="voice_record_start_description">Comença a enregistrar un missatge de veu</string>
+	<string name="grouptr_admin_rights_explained">Un administrador pot afegir membres, treure membres que no siguin administradors i definir el temporitzador. El teu telèfon continua signant cada canvi, així que el que demana un administrador es fa quan el teu telèfon està en línia. Només tu pots nomenar o treure administradors.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Missatges efímers en aquest grup: %1$s. Només el propietari del grup i els administradors ho poden canviar.</string>
+	<string name="grouptr_member_is_admin">Administrador</string>
+	<string name="grouptr_removed_banner_neutral">T\'han tret d\'aquest grup. Ja no hi pots enviar missatges.</string>
+	<string name="grouptr_admin_tag_add_only">(administrador, pot afegir membres)</string>
+	<string name="grouptr_admin_remove_note">El telèfon del propietari del grup traurà aquest membre quan estigui en línia.</string>
+	<string name="grouptr_admin_remove_requested">Sol·licitud enviada. El telèfon del propietari del grup traurà aquest membre quan estigui en línia.</string>
+	<string name="grouptr_admin_remove_pending">Eliminació sol·licitada, esperant el telèfon del propietari del grup</string>
+	<string name="grouptr_admin_timer_requested">Sol·licitud enviada. El temporitzador canviarà quan el telèfon del propietari del grup estigui en línia.</string>
+	<string name="grouptr_admin_timer_pending">Sol·licitat: %1$s, esperant el telèfon del propietari del grup</string>
+	<string name="grouptr_admin_request_owner_outdated">El propietari del grup necessita una versió més nova de l\'aplicació perquè els administradors puguin fer això.</string>
+	<string name="grouptr_admin_request_expired">El telèfon del propietari del grup no ha respost. Torna-ho a demanar si encara cal.</string>
+	<string name="grouptr_admin_request_limit">Has enviat totes les sol·licituds que un administrador pot enviar per ara. Torna-ho a provar més tard.</string>
+	<string name="grouptr_admin_log_title">Canvis fets pels administradors</string>
+	<string name="grouptr_admin_log_removed">%1$s ha tret %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s ha posat els missatges efímers a %2$s</string>
 </resources>

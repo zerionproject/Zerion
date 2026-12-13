@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:id="@+id/voiceHoldStrip"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:clickable="true"
+	android:gravity="center_vertical"
+	android:minHeight="48dp"
+	android:orientation="horizontal"
+	android:paddingStart="14dp"
+	android:paddingEnd="8dp"
+	android:visibility="gone"
+	tools:visibility="visible">
+
+	<View
+		android:id="@+id/voiceHoldDot"
+		android:layout_width="10dp"
+		android:layout_height="10dp"
+		android:background="@drawable/bg_recording_dot" />
+
+	<TextView
+		android:id="@+id/voiceHoldTimer"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="12dp"
+		android:fontFamily="@font/plex_mono_regular"
+		android:maxLines="1"
+		android:textColor="?attr/zerionColorOnSurface"
+		tools:text="0:12"
+		android:textAppearance="@style/TextAppearance.Zerion.Body" />
+
+	<TextView
+		android:id="@+id/voiceHoldLockHint"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="12dp"
+		android:layout_weight="1"
+		android:drawablePadding="2dp"
+		android:drawableTint="?attr/zerionColorOnSurfaceMuted"
+		android:ellipsize="end"
+		android:gravity="end|center_vertical"
+		android:maxLines="2"
+		android:text="@string/voice_hold_slide_up_to_lock"
+		android:textColor="?attr/zerionColorOnSurfaceMuted"
+		android:textAppearance="@style/TextAppearance.Zerion.Meta"
+		app:drawableEndCompat="@drawable/chevron_up_white" />
+
+</LinearLayout>

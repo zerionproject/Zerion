@@ -76,6 +76,7 @@ public class VaultWalletFragment extends BaseFragment {
 	@Nullable
 	private com.professor.zerion.android.vault.wallet.btc.BtcPrice.Rates rates;
 	private String fiatCurrency = "EUR";
+	private boolean fiatShown = true;
 	private boolean priceStale;
 	private boolean spEnabled;
 	private String displayUnit = "BTC";
@@ -307,8 +308,13 @@ public class VaultWalletFragment extends BaseFragment {
 		viewModel.getPriceStale().observe(getViewLifecycleOwner(), s -> {
 			priceStale = s != null && s;
 		});
+		viewModel.getShowFiat().observe(getViewLifecycleOwner(), show -> {
+			if (show != null) {
+				applyFiatShown(show);
+			}
+		});
 		viewModel.getBtcRates().observe(getViewLifecycleOwner(), r -> {
-			if (r != null) {
+			if (r != null && fiatShown) {
 				rates = r;
 				renderBalance();
 			}
@@ -319,6 +325,7 @@ public class VaultWalletFragment extends BaseFragment {
 				renderBalance();
 			}
 		});
+		viewModel.loadShowFiat();
 		viewModel.loadWalletCurrency();
 		viewModel.loadCachedPrice();
 		viewModel.getWalletNodeList().observe(getViewLifecycleOwner(),
@@ -1466,6 +1473,8 @@ public class VaultWalletFragment extends BaseFragment {
 				.action(R.drawable.ic_wallet_24dp,
 						R.string.wallet_settings_currency,
 						this::showCurrencyPicker)
+				.toggle(R.layout.item_sheet_fiat_switch, fiatShown,
+						this::saveFiatShown)
 				.action(R.drawable.ic_wifi_tethering,
 						R.string.wallet_settings_nodes,
 						this::showNodesDialog);
@@ -2327,10 +2336,37 @@ public class VaultWalletFragment extends BaseFragment {
 		long s = sat == null ? -1L : sat;
 		balanceValue.setText(sat == null ? "" : formatBtc(sat));
 		if (sat != null) viewModel.noteHomeBalance(formatBtc(sat));
-		balanceFiat.setText(com.professor.zerion.android.vault.wallet.btc
-				.FiatDisplay.line(s, fiatCurrency, symbolFor(fiatCurrency),
-						rates));
+		showFiatLine(balanceFiat, fiatShown,
+				com.professor.zerion.android.vault.wallet.btc.FiatDisplay
+						.line(s, fiatCurrency, symbolFor(fiatCurrency),
+								rates));
 		updateSyncStatus();
+	}
+
+	static void showFiatLine(TextView line, boolean shown, String value) {
+		line.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+		if (shown) {
+			line.setMaxLines(1);
+			line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16);
+			line.setText(value);
+		} else {
+			line.setMaxLines(4);
+			line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
+			line.setText(R.string.wallet_fiat_off);
+		}
+	}
+
+	private void applyFiatShown(boolean show) {
+		fiatShown = show;
+		if (!show) {
+			rates = null;
+		}
+		renderBalance();
+	}
+
+	private void saveFiatShown(boolean show) {
+		applyFiatShown(show);
+		viewModel.saveShowFiat(show);
 	}
 
 	private void updateSyncStatus() {

@@ -26,6 +26,7 @@ import org.zerionproject.core.api.sync.UserMessageMarker;
 import org.zerionproject.core.api.system.Clock;
 import org.zerionproject.core.api.system.TaskScheduler;
 import org.zerionproject.core.util.ByteUtils;
+import org.zerionproject.app.api.grouptr.GroupTrAdminAction;
 import org.zerionproject.app.api.grouptr.GroupTrAuthException;
 import org.zerionproject.app.api.grouptr.GroupTrBody;
 import org.zerionproject.app.api.grouptr.GroupTrIncognitoNames;
@@ -393,6 +394,7 @@ class GroupTrManagerImpl
 				GroupTrKeys.KEYS_PREFIX, GroupTrKeys.BINDINGS_PREFIX,
 				GroupTrPostRemovals.NAMESPACE_PREFIX,
 				GroupTrMemberInvites.SETTINGS_NS_MEMBER_INVITES_PREFIX,
+				GroupTrMemberInvites.SETTINGS_NS_ADMIN_LOG_PREFIX,
 				GroupTrReceiveOrder.NAMESPACE_PREFIX};
 		Map<String, Boolean> live = new HashMap<>();
 		List<String> gone = new ArrayList<>();
@@ -625,10 +627,15 @@ class GroupTrManagerImpl
 			handleMembershipEvent((GroupMembershipChangedEvent) e);
 			keyExchange.membersChanged(
 					((GroupMembershipChangedEvent) e).getGroupId());
+			memberInvites.onMembersChanged(
+					((GroupMembershipChangedEvent) e).getGroupId());
 		} else if (e instanceof org.zerionproject.app.api.messaging.event
 				.GroupSettingsChangedEvent) {
 			handleGroupSettings((org.zerionproject.app.api.messaging.event
 					.GroupSettingsChangedEvent) e);
+			memberInvites.onSettingsChanged(((org.zerionproject.app.api
+					.messaging.event.GroupSettingsChangedEvent) e)
+					.getGroupId());
 		} else if (e instanceof GroupPostReceivedEvent) {
 			receivePost((GroupPostReceivedEvent) e);
 		} else if (e instanceof GroupMemberListSnapshotEvent) {
@@ -636,6 +643,8 @@ class GroupTrManagerImpl
 			memberInvites.onSnapshot((GroupMemberListSnapshotEvent) e);
 			keyExchange.onSnapshot((GroupMemberListSnapshotEvent) e);
 			keyExchange.membersChanged(
+					((GroupMemberListSnapshotEvent) e).getGroupId());
+			memberInvites.onMembersChanged(
 					((GroupMemberListSnapshotEvent) e).getGroupId());
 		} else if (e instanceof org.zerionproject.app.api.messaging.event
 				.GroupTrMemberInviteRecordEvent) {
@@ -5344,6 +5353,61 @@ class GroupTrManagerImpl
 	}
 
 	@Override
+	public long getInviterGrantFlags(byte[] groupId, byte[] memberPubKey)
+			throws DbException {
+		return memberInvites.grantFlags(groupId, memberPubKey);
+	}
+
+	@Override
+	public org.zerionproject.app.api.grouptr.AdminRequestAvailability
+			getRemovalRequestAvailability(byte[] groupId)
+			throws DbException {
+		return memberInvites.removalAvailability(groupId);
+	}
+
+	@Override
+	public org.zerionproject.app.api.grouptr.AdminRequestAvailability
+			getTimerRequestAvailability(byte[] groupId) throws DbException {
+		return memberInvites.timerAvailability(groupId);
+	}
+
+	@Override
+	public void requestMemberRemoval(byte[] groupId, byte[] targetPubKey)
+			throws DbException {
+		memberInvites.requestRemoval(groupId, targetPubKey);
+	}
+
+	@Override
+	public void requestGroupTimer(byte[] groupId, long ms)
+			throws DbException {
+		memberInvites.requestTimer(groupId, ms);
+	}
+
+	@Override
+	public java.util.Set<String> getPendingRemovalRequests(byte[] groupId)
+			throws DbException {
+		return memberInvites.pendingRemovals(groupId);
+	}
+
+	@Nullable
+	@Override
+	public Long getPendingTimerRequest(byte[] groupId) throws DbException {
+		return memberInvites.pendingTimer(groupId);
+	}
+
+	@Override
+	public int clearExpiredAdminRequests(byte[] groupId)
+			throws DbException {
+		return memberInvites.clearExpiredRequests(groupId);
+	}
+
+	@Override
+	public List<GroupTrAdminAction> getAdminActions(byte[] groupId)
+			throws DbException {
+		return memberInvites.adminActions(groupId);
+	}
+
+	@Override
 	public void inviteContactAsMember(byte[] groupId, ContactId contactId)
 			throws DbException {
 		memberInvites.invite(groupId, contactId);
@@ -5582,6 +5646,19 @@ class GroupTrManagerImpl
 				throws DbException {
 			db.transaction(false, txn ->
 					storeIncognitoName(txn, groupId, name));
+		}
+
+		@Override
+		public void removeMemberOnRequest(byte[] groupId, byte[] pubKey)
+				throws DbException {
+			GroupTrManagerImpl.this.removeMember(groupId, pubKey, false);
+		}
+
+		@Override
+		public void setTimerOnRequest(byte[] groupId, long ms)
+				throws DbException {
+			GroupTrManagerImpl.this.setGroupAutoDeleteTimer(groupId, ms,
+					false);
 		}
 	}
 
@@ -6543,6 +6620,11 @@ class GroupTrManagerImpl
 	@Override
 	public void setGroupAutoDeleteTimer(byte[] groupId, long ms)
 			throws DbException {
+		setGroupAutoDeleteTimer(groupId, ms, true);
+	}
+
+	private void setGroupAutoDeleteTimer(byte[] groupId, long ms,
+			boolean userAction) throws DbException {
 		java.util.concurrent.locks.ReentrantLock lock = lockFor(groupId);
 		lock.lock();
 		try {
@@ -6567,7 +6649,7 @@ class GroupTrManagerImpl
 				}
 			}
 			db.transaction(false, txn -> {
-				sendSettings(txn, s, to, record, now, true);
+				sendSettings(txn, s, to, record, now, userAction);
 			});
 		} catch (FormatException ex) {
 			throw new DbException(ex);
@@ -6728,6 +6810,11 @@ class GroupTrManagerImpl
 	@Override
 	public void removeMember(byte[] groupId, byte[] removedPubKey)
 			throws DbException {
+		removeMember(groupId, removedPubKey, true);
+	}
+
+	private void removeMember(byte[] groupId, byte[] removedPubKey,
+			boolean userAction) throws DbException {
 		java.util.concurrent.locks.ReentrantLock lock = lockFor(groupId);
 		lock.lock();
 		try {
@@ -6755,8 +6842,9 @@ class GroupTrManagerImpl
 			BdfList commitBody = BdfList.of(37L, groupId, (long) fromEpoch,
 					(long) toEpoch, pqSeed, sigCommit);
 			db.transaction(false, txn -> {
-				fanOut(txn, s, removedBody, timestamp, null, true);
-				fanOut(txn, s, commitBody, timestamp, removedPubKey, true);
+				fanOut(txn, s, removedBody, timestamp, null, userAction);
+				fanOut(txn, s, commitBody, timestamp, removedPubKey,
+						userAction);
 			});
 			byte[] removedTag = null;
 			if (s.usesGroupKeys()) {

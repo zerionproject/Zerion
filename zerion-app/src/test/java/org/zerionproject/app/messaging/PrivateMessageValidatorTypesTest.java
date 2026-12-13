@@ -443,6 +443,83 @@ public class PrivateMessageValidatorTypesTest extends BrambleMockTestCase {
 	}
 
 	@Test
+	public void groupAdminRequestToRemoveAMember() throws Exception {
+		assertEquals(62, MessageTypes.GROUP_ADMIN_REQUEST);
+		byte[] hybrid = getRandomBytes(PostQuantumConstants
+				.HYBRID_SIGNATURE_BYTES);
+		accept(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 1L, key, 0L,
+				now, hybrid), true, 0);
+		accept(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 1L, key,
+				0xFFFFFFFFL, now, sig), true, 0);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 1L, key, 3L,
+				now), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 1L, key, 3L,
+				now, hybrid, 1L), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST,
+				getRandomBytes(31), 1L, key, 3L, now, hybrid), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 1L,
+				getRandomBytes(31), 3L, now, hybrid), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 1L, key, -1L,
+				now, hybrid), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 1L, key,
+				0x100000000L, now, hybrid), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 1L, key, 3L,
+				"now", hybrid), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 1L, key, 3L,
+				now, new byte[0]), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 1L, key, 3L,
+				now, getRandomBytes(4097)), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 1L, 60_000L,
+				3L, now, hybrid), true);
+	}
+
+	@Test
+	public void groupAdminRequestToSetTheTimer() throws Exception {
+		byte[] hybrid = getRandomBytes(PostQuantumConstants
+				.HYBRID_SIGNATURE_BYTES);
+		accept(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 2L, 0L, 0L,
+				now, hybrid), true, 0);
+		accept(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 2L, 60_000L,
+				now, now, hybrid), true, 0);
+		accept(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 2L,
+				31_536_000_000L, now, now, sig), true, 0);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 2L, 59_999L,
+				now, now, hybrid), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 2L,
+				31_536_000_001L, now, now, hybrid), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 2L, -1L, now,
+				now, hybrid), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 2L, 60_000L,
+				-1L, now, hybrid), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 2L, key, now,
+				now, hybrid), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 2L, 60_000L,
+				now, now, new byte[0]), true);
+	}
+
+	@Test
+	public void groupAdminRequestKnowsOnlyTwoActions() throws Exception {
+		byte[] hybrid = getRandomBytes(PostQuantumConstants
+				.HYBRID_SIGNATURE_BYTES);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 0L, key, 0L,
+				now, hybrid), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 3L, key, 0L,
+				now, hybrid), true);
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, "1", key, 0L,
+				now, hybrid), true);
+	}
+
+	@Test
+	public void groupAdminRequestMustEndTheMessage() throws Exception {
+		context.checking(new Expectations() {{
+			oneOf(reader).eof();
+			will(returnValue(false));
+		}});
+		reject(BdfList.of(MessageTypes.GROUP_ADMIN_REQUEST, id, 1L, key, 0L,
+				now, sig), false);
+	}
+
+	@Test
 	public void groupMemberKeysMustEndTheMessage() throws Exception {
 		context.checking(new Expectations() {{
 			oneOf(reader).eof();
@@ -720,7 +797,7 @@ public class PrivateMessageValidatorTypesTest extends BrambleMockTestCase {
 	public void unknownAndReservedTypesAreRejected() throws Exception {
 		reject(BdfList.of(39, id), false);
 		reject(BdfList.of(40, id), false);
-		reject(BdfList.of(62, id), false);
+		reject(BdfList.of(63, id), false);
 		reject(BdfList.of(99, id), false);
 		reject(BdfList.of(-1, id), false);
 	}

@@ -47,5 +47,6 @@ public interface MessageTypes {
 	int GROUP_PIN = 59;
 	int GROUP_RELAY_REQUEST = 60;
 	int GROUP_MEMBER_KEYS = 61;
+	int GROUP_ADMIN_REQUEST = 62;
 	int LAST_GROUP_RECORD = 63;
 }

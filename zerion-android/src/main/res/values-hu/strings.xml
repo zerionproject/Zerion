@@ -594,7 +594,6 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 	<string name="wallet_settings_rename">Pénztárca átnevezése</string>
 	<string name="wallet_settings_change_pw">Pénztárca jelszavának módosítása</string>
 	<string name="wallet_node_add">Szerver hozzáadása</string>
-	<string name="wallet_node_test">Kapcsolat tesztelése</string>
 	<string name="wallet_node_remove">Eltávolítás</string>
 	<string name="wallet_node_options">Kiválasztott szerver</string>
 	<string name="wallet_node_host">Gazdagép</string>
@@ -602,7 +601,6 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 	<string name="wallet_node_default">Alapértelmezett</string>
 	<string name="wallet_node_reachable">A szerver elérhető</string>
 	<string name="wallet_node_unreachable">A szerver nem válaszolt</string>
-	<string name="wallet_node_testing">Tesztelés Toron keresztül…</string>
 	<string name="wallet_node_invalid">Adjon meg egy gazdagépet és portot</string>
 	<string name="wallet_rename_title">Pénztárca átnevezése</string>
 	<string name="wallet_rename_hint">Új pénztárcanév</string>
@@ -1424,7 +1422,6 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 	<string name="grouptr_attach_unknown_type">Nem támogatott fájltípus.</string>
 	<string name="grouptr_video">Videó</string>
 	<string name="grouptr_image">Kép</string>
-	<string name="grouptr_removed_banner">%1$s eltávolította Önt ebből a csoportból. Itt már nem küldhet üzeneteket.</string>
 	<string name="grouptr_create_nickname_hint">Az Ön neve ebben a csoportban (nem kötelező)</string>
 	<string name="grouptr_join_nickname_prompt">Válasszon egy nevet, amelyet ebben a csoportban használ. Hagyja üresen, ha a profilnevét szeretné használni.</string>
 	<string name="grouptr_join_nickname_hint">Az Ön neve ebben a csoportban</string>
@@ -2308,7 +2305,6 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Helyi</string>
 	<string name="wallet_node_mode_plaintext">Titkosítatlan</string>
-	<string name="wallet_node_pin">Tanúsítvány rögzítése</string>
 	<string name="wallet_pin_not_tls">Ez a szerver nem használ TLS-t, így nincs rögzíthető tanúsítvány.</string>
 	<string name="wallet_pin_read_failed">Nem sikerült beolvasni a szerver tanúsítványát Toron keresztül.</string>
 	<string name="wallet_pin_confirm_title">Tanúsítvány megerősítése</string>
@@ -2393,7 +2389,6 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 		<item quantity="other">%d tag nem az Ön kapcsolata. A bejegyzések a csoport tulajdonosának telefonján keresztül jutnak el hozzájuk, ha 3.0.19 vagy újabb verziót használnak. Koppintson a részletekért.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">A csoportbejegyzések közvetlenül azok között a tagok között jutnak el, akik egymás kapcsolatai. Ezek a tagok nem az Ön kapcsolatai, ezért a csoport tulajdonosának telefonja adja tovább nekik az Ön bejegyzéseit, Önnek pedig az övéiket, ha 3.0.19 vagy újabb verziót használnak:\n\n%1$s\n\nA bejegyzések akkor érkeznek meg, amikor a tulajdonos telefonja továbbadta őket. A nagyon nagy bejegyzések csak közvetlenül jutnak el. Adja hozzá őket kapcsolatként a közvetlen útvonalhoz.</string>
-	<string name="grouptr_ttl_set_by_creator">Eltűnő üzenetek ebben a csoportban: %1$s. Ezt csak a csoport tulajdonosa módosíthatja.</string>
 	<string name="grouptr_sender_alias_format">%1$s („%2$s” néven ír)</string>
 	<string name="grouptr_sender_unverified_format">„%1$s” (Ön által nem ismert név)</string>
 	<string name="grouptr_member_out_of_reach">nem az Ön kapcsolata, nem kapja meg a bejegyzéseit</string>
@@ -2504,7 +2499,6 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 	<string name="grouptr_incognito_name">Ön így jelenik meg: „%1$s”</string>
 	<string name="grouptr_incognito_new_name">Új név</string>
 	<string name="grouptr_sender_incognito_format">„%1$s” (inkognitó)</string>
-	<string name="grouptr_member_may_add">Hozzáadhat tagokat</string>
 	<string name="grouptr_member_invite_creator_only">Csak a csoport tulajdonosa adhat hozzá tagokat.</string>
 	<string name="tor_status_entry_relay">Instabil</string>
 	<string name="channels_post_edit_failed">Nem sikerült szerkeszteni a bejegyzést</string>
@@ -3002,5 +2996,40 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 	<string name="voice_call_send_message_instead">Inkább üzenet küldése</string>
 	<string name="voice_call_reply_with_message">Válasz üzenetben</string>
 	<string name="wallet_xmr_send_confirm_hint">Ehhez a küldéshez beírta a pénztárca jelszavát. A „Megerősítés” gomb pontosan ezt a tranzakciót küldi el.</string>
-	<string name="grouptr_admins_explained">Az a tag, aki hozzáadhat tagokat, admin. A taglista minden módosítását továbbra is az Ön telefonja írja alá, ezért akit egy admin hozzáad, akkor csatlakozik, amikor az Ön telefonja online lesz. Tagokat eltávolítani és az időzítőt beállítani csak Ön tud.</string>
+	<string name="text_editor_name_hint">Dokumentum neve</string>
+	<string name="text_editor_body_hint">Kezdjen el írni…</string>
+	<string name="vault_save_with_password">Mentés jelszóval</string>
+	<string name="bridges_title">Hidak</string>
+	<string name="bridges_row_summary">Segítő szolgáltatások és egyéni hidak</string>
+	<string name="bridges_status_automatic">Automatikus</string>
+	<string name="bridges_status_with">Tor hidakkal</string>
+	<string name="bridges_status_without">Tor hidak nélkül</string>
+	<string name="bridges_helper_about">A Snowflake-et önkéntesek működtetik, a meek pedig egy nagy felhőszolgáltatón keresztül működik. A segítő csak a Tor elérésére szolgál, és nem látja az üzeneteit.</string>
+	<string name="bridges_save">Hidak mentése</string>
+	<string name="updates_title">Frissítések</string>
+	<string name="updates_row_summary">Verzió és frissítések keresése</string>
+	<string name="updates_available_row">Elérhető a Zerion %1$s. Koppintson a letöltés részleteiért.</string>
+	<string name="updates_note">A nem hitelesíthető frissítési információt az alkalmazás figyelmen kívül hagyja. Az áruházból telepített példányok a frissítéseket abból az áruházból kapják.</string>
+	<string name="wallet_settings_fiat">Fiat érték megjelenítése</string>
+	<string name="wallet_fiat_off">A fiat érték ki van kapcsolva. Az árfolyamok lekérése a hálózatot használja. A pénztárca beállításaiban kapcsolhatja be.</string>
+	<string name="voice_hold_slide_to_cancel">Húzza el a megszakításhoz</string>
+	<string name="voice_hold_slide_up_to_lock">Húzza felfelé a zároláshoz</string>
+	<string name="voice_hold_keep_under_seconds">Legyen rövidebb %1$d másodpercnél</string>
+	<string name="voice_record_start_description">Hangüzenet rögzítésének indítása</string>
+	<string name="grouptr_admin_rights_explained">Az adminisztrátor hozzáadhat tagokat, eltávolíthatja azokat a tagokat, akik nem adminisztrátorok, és beállíthatja az időzítőt. Továbbra is az Ön telefonja ír alá minden módosítást, ezért amit egy adminisztrátor kér, az akkor történik meg, amikor az Ön telefonja online van. Csak Ön nevezhet ki vagy távolíthat el adminisztrátorokat.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Eltűnő üzenetek ebben a csoportban: %1$s. Ezt csak a csoport tulajdonosa és az adminisztrátorok módosíthatják.</string>
+	<string name="grouptr_member_is_admin">Admin</string>
+	<string name="grouptr_removed_banner_neutral">Eltávolították ebből a csoportból. Itt már nem küldhet üzeneteket.</string>
+	<string name="grouptr_admin_tag_add_only">(admin, hozzáadhat tagokat)</string>
+	<string name="grouptr_admin_remove_note">A csoport tulajdonosának telefonja távolítja el a tagot, amint online lesz.</string>
+	<string name="grouptr_admin_remove_requested">Kérés elküldve. A csoport tulajdonosának telefonja távolítja el a tagot, amint online lesz.</string>
+	<string name="grouptr_admin_remove_pending">Eltávolítás kérve, várakozás a csoport tulajdonosának telefonjára</string>
+	<string name="grouptr_admin_timer_requested">Kérés elküldve. Az időzítő akkor változik meg, amikor a csoport tulajdonosának telefonja online lesz.</string>
+	<string name="grouptr_admin_timer_pending">Kérve: %1$s, várakozás a csoport tulajdonosának telefonjára</string>
+	<string name="grouptr_admin_request_owner_outdated">A csoport tulajdonosának az alkalmazás újabb verziójára van szüksége, mielőtt az adminisztrátorok ezt megtehetnék.</string>
+	<string name="grouptr_admin_request_expired">A csoport tulajdonosának telefonja nem válaszolt. Kérje újra, ha még szükség van rá.</string>
+	<string name="grouptr_admin_request_limit">Egyelőre annyi kérést küldött, amennyit egy adminisztrátor küldhet. Próbálja újra később.</string>
+	<string name="grouptr_admin_log_title">Az adminisztrátorok módosításai</string>
+	<string name="grouptr_admin_log_removed">%1$s eltávolította a következő tagot: %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s beállította az eltűnő üzeneteket: %2$s</string>
 </resources>

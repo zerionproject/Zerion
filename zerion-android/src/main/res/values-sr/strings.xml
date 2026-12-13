@@ -345,7 +345,6 @@
 	<string name="wallet_settings_rename">Preimenuj novčanik</string>
 	<string name="wallet_settings_change_pw">Promeni lozinku novčanika</string>
 	<string name="wallet_node_add">Dodaj server</string>
-	<string name="wallet_node_test">Testiraj vezu</string>
 	<string name="wallet_node_remove">Ukloni</string>
 	<string name="wallet_node_options">Izabrani server</string>
 	<string name="wallet_node_host">Host</string>
@@ -353,7 +352,6 @@
 	<string name="wallet_node_default">Podrazumevano</string>
 	<string name="wallet_node_reachable">Server je dostupan</string>
 	<string name="wallet_node_unreachable">Server nije odgovorio</string>
-	<string name="wallet_node_testing">Testiranje preko Tor mreže…</string>
 	<string name="wallet_node_invalid">Unesite host i port</string>
 	<string name="wallet_rename_title">Preimenuj novčanik</string>
 	<string name="wallet_rename_hint">Novi naziv novčanika</string>
@@ -1239,7 +1237,6 @@
 	<string name="grouptr_attach_unknown_type">Nepodržana vrsta datoteke.</string>
 	<string name="grouptr_video">Video</string>
 	<string name="grouptr_image">Slika</string>
-	<string name="grouptr_removed_banner">%1$s te je uklonio iz ove grupe. Ovde više ne možeš da šalješ poruke.</string>
 	<string name="grouptr_create_nickname_hint">Tvoje ime u ovoj grupi (opciono)</string>
 	<string name="grouptr_join_nickname_prompt">Izaberi ime koje ćeš koristiti u ovoj grupi. Ostavi prazno da koristiš ime iz svog profila.</string>
 	<string name="grouptr_join_nickname_hint">Tvoje ime u ovoj grupi</string>
@@ -2251,7 +2248,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Lokalno</string>
 	<string name="wallet_node_mode_plaintext">Nešifrovano</string>
-	<string name="wallet_node_pin">Fiksiraj sertifikat</string>
 	<string name="wallet_pin_not_tls">Ovaj server ne koristi TLS, pa nema sertifikata koji bi se fiksirao.</string>
 	<string name="wallet_pin_read_failed">Nije moguće pročitati sertifikat servera preko Tora.</string>
 	<string name="wallet_pin_confirm_title">Potvrdi sertifikat</string>
@@ -2337,7 +2333,6 @@
 		<item quantity="other">%d članova nije među tvojim kontaktima. Objave do njih stižu preko telefona vlasnika grupe kada koriste verziju 3.0.19 ili noviju. Dodirni za detalje.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Objave u grupi putuju direktno između članova koji su međusobno kontakti. Ovi članovi nisu tvoji kontakti, pa telefon vlasnika grupe prosleđuje tvoje objave njima, a njihove tebi, kada koriste verziju 3.0.19 ili noviju:\n\n%1$s\n\nObjave stižu nakon što ih telefon vlasnika prosledi. Veoma velike objave putuju samo direktno. Dodaj ih kao kontakte za direktan put.</string>
-	<string name="grouptr_ttl_set_by_creator">Nestajuće poruke u ovoj grupi: %1$s. Samo vlasnik grupe može ovo da promeni.</string>
 	<string name="grouptr_sender_alias_format">%1$s (objavljuje kao „%2$s“)</string>
 	<string name="grouptr_sender_unverified_format">„%1$s“ (ime koje ne poznaješ)</string>
 	<string name="grouptr_member_out_of_reach">nije tvoj kontakt, ne dobija tvoje objave</string>
@@ -2468,7 +2463,6 @@
 	<string name="grouptr_incognito_name">Prikazuješ se kao „%1$s“</string>
 	<string name="grouptr_incognito_new_name">Novo ime</string>
 	<string name="grouptr_sender_incognito_format">„%1$s“ (inkognito)</string>
-	<string name="grouptr_member_may_add">Može da dodaje članove</string>
 	<string name="grouptr_member_invite_creator_only">Samo vlasnik grupe može da dodaje članove.</string>
 	<string name="tor_status_entry_relay">Нестабилно</string>
 	<string name="channels_post_edit_failed">Nije moguće izmeniti objavu</string>
@@ -2981,5 +2975,40 @@
 	<string name="voice_call_send_message_instead">Pošalji poruku</string>
 	<string name="voice_call_reply_with_message">Odgovori porukom</string>
 	<string name="wallet_xmr_send_confirm_hint">Za ovo slanje je upisana lozinka novčanika. „Potvrdi i pošalji“ šalje upravo ovu transakciju.</string>
-	<string name="grouptr_admins_explained">Član koji može da dodaje članove je admin. Tvoj telefon i dalje potpisuje svaku izmenu spiska članova, pa se osoba koju doda admin pridružuje kada tvoj telefon bude na vezi. Samo ti možeš da uklanjaš članove i podešavaš tajmer.</string>
+	<string name="text_editor_name_hint">Naziv dokumenta</string>
+	<string name="text_editor_body_hint">Počni da pišeš…</string>
+	<string name="vault_save_with_password">Sačuvaj sa lozinkom</string>
+	<string name="bridges_title">Mostovi</string>
+	<string name="bridges_row_summary">Pomoćne usluge i sopstveni mostovi</string>
+	<string name="bridges_status_automatic">Automatski</string>
+	<string name="bridges_status_with">Tor sa mostovima</string>
+	<string name="bridges_status_without">Tor bez mostova</string>
+	<string name="bridges_helper_about">Snowflake održavaju volonteri, a meek ide preko velikog provajdera u oblaku. Pomoćna usluga se koristi samo da bi se stiglo do Tora i ne vidi tvoje poruke.</string>
+	<string name="bridges_save">Sačuvaj mostove</string>
+	<string name="updates_title">Ažuriranja</string>
+	<string name="updates_row_summary">Verzija i provere ažuriranja</string>
+	<string name="updates_available_row">Dostupan je Zerion %1$s. Dodirni za detalje o preuzimanju.</string>
+	<string name="updates_note">Informacije o ažuriranju koje ne mogu da se provere se zanemaruju. Instalacije iz prodavnice dobijaju ažuriranja iz te prodavnice.</string>
+	<string name="wallet_settings_fiat">Prikaži vrednost u fiat valuti</string>
+	<string name="wallet_fiat_off">Vrednost u fiat valuti je isključena. Preuzimanje cena koristi mrežu. Uključi je u podešavanjima novčanika.</string>
+	<string name="voice_hold_slide_to_cancel">Prevuci za otkazivanje</string>
+	<string name="voice_hold_slide_up_to_lock">Prevuci nagore za zaključavanje</string>
+	<string name="voice_hold_keep_under_seconds">Neka traje kraće od %1$d sekundi</string>
+	<string name="voice_record_start_description">Počni snimanje glasovne poruke</string>
+	<string name="grouptr_admin_rights_explained">Administrator može da dodaje članove, uklanja članove koji nisu administratori i podešava tajmer. Tvoj telefon i dalje potpisuje svaku promenu, pa se ono što administrator zatraži dešava čim tvoj telefon bude na vezi. Samo ti možeš da postavljaš i uklanjaš administratore.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Nestajuće poruke u ovoj grupi: %1$s. Samo vlasnik grupe i administratori mogu ovo da promene.</string>
+	<string name="grouptr_member_is_admin">Administrator</string>
+	<string name="grouptr_removed_banner_neutral">Uklonjen si iz ove grupe. Više ne možeš da šalješ poruke ovde.</string>
+	<string name="grouptr_admin_tag_add_only">(admin, može da dodaje članove)</string>
+	<string name="grouptr_admin_remove_note">Telefon vlasnika grupe će ukloniti člana čim bude na vezi.</string>
+	<string name="grouptr_admin_remove_requested">Zahtev je poslat. Telefon vlasnika grupe će ukloniti člana čim bude na vezi.</string>
+	<string name="grouptr_admin_remove_pending">Zatraženo uklanjanje, čeka se telefon vlasnika grupe</string>
+	<string name="grouptr_admin_timer_requested">Zahtev je poslat. Tajmer će se promeniti čim telefon vlasnika grupe bude na vezi.</string>
+	<string name="grouptr_admin_timer_pending">Zatraženo: %1$s, čeka se telefon vlasnika grupe</string>
+	<string name="grouptr_admin_request_owner_outdated">Vlasniku grupe je potrebna novija verzija aplikacije pre nego što administratori mogu ovo da rade.</string>
+	<string name="grouptr_admin_request_expired">Telefon vlasnika grupe nije odgovorio. Zatraži ponovo ako je još potrebno.</string>
+	<string name="grouptr_admin_request_limit">Poslato je onoliko zahteva koliko administrator za sada može da pošalje. Pokušaj ponovo kasnije.</string>
+	<string name="grouptr_admin_log_title">Promene koje su uneli administratori</string>
+	<string name="grouptr_admin_log_removed">%1$s: uklonjen je član %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s: nestajuće poruke, podešeno: %2$s</string>
 </resources>

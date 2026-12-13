@@ -1287,7 +1287,6 @@
 	<string name="grouptr_attach_unknown_type">ფაილის ეს ტიპი არ არის მხარდაჭერილი.</string>
 	<string name="grouptr_video">ვიდეო</string>
 	<string name="grouptr_image">სურათი</string>
-	<string name="grouptr_removed_banner">%1$s-მ ამოგშალათ ამ ჯგუფიდან. აქ შეტყობინებების გაგზავნას ვეღარ შეძლებთ.</string>
 	<string name="grouptr_create_nickname_hint">თქვენი სახელი ამ ჯგუფში (არასავალდებულო)</string>
 	<string name="grouptr_join_nickname_prompt">აირჩიეთ სახელი ამ ჯგუფისთვის. პროფილის სახელის გამოსაყენებლად დატოვეთ ცარიელი.</string>
 	<string name="grouptr_join_nickname_hint">თქვენი სახელი ამ ჯგუფში</string>
@@ -2267,7 +2266,6 @@
 	<string name="wallet_settings_rename">საფულის გადარქმევა</string>
 	<string name="wallet_settings_change_pw">საფულის პაროლის შეცვლა</string>
 	<string name="wallet_node_add">სერვერის დამატება</string>
-	<string name="wallet_node_test">კავშირის შემოწმება</string>
 	<string name="wallet_node_remove">ამოშლა</string>
 	<string name="wallet_node_options">არჩეული სერვერი</string>
 	<string name="wallet_node_host">ჰოსტი</string>
@@ -2275,7 +2273,6 @@
 	<string name="wallet_node_default">ნაგულისხმევი</string>
 	<string name="wallet_node_reachable">სერვერი ხელმისაწვდომია</string>
 	<string name="wallet_node_unreachable">სერვერმა არ უპასუხა</string>
-	<string name="wallet_node_testing">მოწმდება Tor-ით…</string>
 	<string name="wallet_node_invalid">შეიყვანეთ ჰოსტი და პორტი</string>
 	<string name="wallet_rename_title">საფულის გადარქმევა</string>
 	<string name="wallet_rename_hint">საფულის ახალი სახელი</string>
@@ -2292,7 +2289,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">ლოკალური</string>
 	<string name="wallet_node_mode_plaintext">დაუშიფრავი</string>
-	<string name="wallet_node_pin">სერტიფიკატის მიმაგრება</string>
 	<string name="wallet_pin_not_tls">ეს სერვერი TLS-ს არ იყენებს, ამიტომ მისამაგრებელი სერტიფიკატი არ არსებობს.</string>
 	<string name="wallet_pin_read_failed">Tor-ით სერვერის სერტიფიკატის წაკითხვა ვერ მოხერხდა.</string>
 	<string name="wallet_pin_confirm_title">სერტიფიკატის დადასტურება</string>
@@ -2388,7 +2384,6 @@
 		<item quantity="other">%d წევრი არ არის თქვენი კონტაქტი. პოსტები მათთან ჯგუფის მფლობელის ტელეფონის მეშვეობით აღწევს, თუ ისინი 3.0.19 ან უფრო ახალ ვერსიას იყენებენ. შეეხეთ დეტალებისთვის.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">ჯგუფის პოსტები პირდაპირ გადაიცემა იმ წევრებს შორის, რომლებიც ერთმანეთის კონტაქტები არიან. ეს წევრები თქვენი კონტაქტები არ არიან, ამიტომ ჯგუფის მფლობელის ტელეფონი თქვენს პოსტებს მათ გადასცემს, მათსას კი თქვენ, თუ ისინი 3.0.19 ან უფრო ახალ ვერსიას იყენებენ:\n\n%1$s\n\nპოსტები მას შემდეგ მოდის, რაც მფლობელის ტელეფონი მათ გადასცემს. ძალიან დიდი პოსტები მხოლოდ პირდაპირ გადაიცემა. პირდაპირი გზისთვის დაამატეთ ისინი კონტაქტებად.</string>
-	<string name="grouptr_ttl_set_by_creator">გაქრობადი შეტყობინებები ამ ჯგუფში: %1$s. ამის შეცვლა მხოლოდ ჯგუფის მფლობელს შეუძლია.</string>
 	<string name="grouptr_sender_alias_format">%1$s (აქვეყნებს როგორც „%2$s“)</string>
 	<string name="grouptr_sender_unverified_format">„%1$s“ (თქვენთვის უცნობი სახელი)</string>
 	<string name="grouptr_member_out_of_reach">არ არის თქვენი კონტაქტი, ვერ იღებს თქვენს პოსტებს</string>
@@ -2499,7 +2494,6 @@
 	<string name="grouptr_incognito_name">თქვენ ჩანხართ როგორც „%1$s“</string>
 	<string name="grouptr_incognito_new_name">ახალი სახელი</string>
 	<string name="grouptr_sender_incognito_format">„%1$s“ (ინკოგნიტო)</string>
-	<string name="grouptr_member_may_add">შეუძლია წევრების დამატება</string>
 	<string name="grouptr_member_invite_creator_only">წევრების დამატება მხოლოდ ჯგუფის მფლობელს შეუძლია.</string>
 	<string name="tor_status_entry_relay">არასტაბილური</string>
 	<string name="channels_post_edit_failed">პოსტის რედაქტირება ვერ მოხერხდა</string>
@@ -2998,5 +2992,40 @@
 	<string name="voice_call_send_message_instead">სანაცვლოდ შეტყობინების გაგზავნა</string>
 	<string name="voice_call_reply_with_message">შეტყობინებით პასუხი</string>
 	<string name="wallet_xmr_send_confirm_hint">ამ გაგზავნისთვის საფულის პაროლი უკვე აკრიფეთ. „დადასტურება და გაგზავნა“ ზუსტად ამ ტრანზაქციას გაგზავნის.</string>
-	<string name="grouptr_admins_explained">წევრი, რომელსაც შეუძლია წევრების დამატება, ადმინისტრატორია. წევრთა სიის ყოველ ცვლილებას კვლავ თქვენი ტელეფონი აწერს ხელს, ამიტომ ადმინისტრატორის დამატებული ადამიანი ჯგუფს მაშინ შეუერთდება, როცა თქვენი ტელეფონი ონლაინ იქნება. წევრების ამოშლა და ტაიმერის დაყენება მხოლოდ თქვენ შეგიძლიათ.</string>
+	<string name="text_editor_name_hint">დოკუმენტის სახელი</string>
+	<string name="text_editor_body_hint">დაიწყეთ წერა…</string>
+	<string name="vault_save_with_password">პაროლით შენახვა</string>
+	<string name="bridges_title">ხიდები</string>
+	<string name="bridges_row_summary">დამხმარე მომსახურებები და საკუთარი ხიდები</string>
+	<string name="bridges_status_automatic">ავტომატური</string>
+	<string name="bridges_status_with">Tor ხიდებით</string>
+	<string name="bridges_status_without">Tor ხიდების გარეშე</string>
+	<string name="bridges_helper_about">Snowflake-ს მოხალისეები ამუშავებენ, meek კი დიდი ღრუბლოვანი პროვაიდერის გავლით მუშაობს. დამხმარე მომსახურება მხოლოდ Tor-თან მისასვლელად გამოიყენება და თქვენს შეტყობინებებს ვერ ხედავს.</string>
+	<string name="bridges_save">ხიდების შენახვა</string>
+	<string name="updates_title">განახლებები</string>
+	<string name="updates_row_summary">ვერსია და განახლებების შემოწმება</string>
+	<string name="updates_available_row">ხელმისაწვდომია Zerion %1$s. შეეხეთ ჩამოტვირთვის დეტალებისთვის.</string>
+	<string name="updates_note">განახლების ინფორმაცია, რომლის დადასტურებაც ვერ ხერხდება, უგულებელყოფილია. მაღაზიიდან დაყენებული აპი განახლებებს იმავე მაღაზიიდან იღებს.</string>
+	<string name="wallet_settings_fiat">ღირებულების ჩვენება ფიატ ვალუტაში</string>
+	<string name="wallet_fiat_off">ფიატ ვალუტაში ღირებულება გამორთულია. ფასების მისაღებად ქსელი გამოიყენება. ჩართეთ საფულის პარამეტრებში.</string>
+	<string name="voice_hold_slide_to_cancel">გასაუქმებლად გადაუსვით</string>
+	<string name="voice_hold_slide_up_to_lock">ჩასაკეტად ზემოთ აუსვით</string>
+	<string name="voice_hold_keep_under_seconds">ჩაეტიეთ %1$d წამში</string>
+	<string name="voice_record_start_description">ხმოვანი შეტყობინების ჩაწერის დაწყება</string>
+	<string name="grouptr_admin_rights_explained">ადმინისტრატორს შეუძლია წევრების დამატება, იმ წევრების ამოშლა, რომლებიც ადმინისტრატორები არ არიან, და ტაიმერის დაყენება. ყველა ცვლილებას კვლავ თქვენი ტელეფონი აწერს ხელს, ამიტომ ადმინისტრატორის მოთხოვნა სრულდება, როგორც კი თქვენი ტელეფონი ონლაინ იქნება. ადმინისტრატორის დანიშვნა ან მოხსნა მხოლოდ თქვენ შეგიძლიათ.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">გაქრობადი შეტყობინებები ამ ჯგუფში: %1$s. ამის შეცვლა მხოლოდ ჯგუფის მფლობელსა და ადმინისტრატორებს შეუძლიათ.</string>
+	<string name="grouptr_member_is_admin">ადმინისტრატორი</string>
+	<string name="grouptr_removed_banner_neutral">თქვენ ამოგშალეს ამ ჯგუფიდან. აქ შეტყობინებებს ვეღარ გაგზავნით.</string>
+	<string name="grouptr_admin_tag_add_only">(ადმინისტრატორი, შეუძლია წევრების დამატება)</string>
+	<string name="grouptr_admin_remove_note">ჯგუფის მფლობელის ტელეფონი მას ამოშლის, როგორც კი ონლაინ იქნება.</string>
+	<string name="grouptr_admin_remove_requested">მოთხოვნა გაგზავნილია. ჯგუფის მფლობელის ტელეფონი მას ამოშლის, როგორც კი ონლაინ იქნება.</string>
+	<string name="grouptr_admin_remove_pending">ამოშლა მოთხოვნილია, ველოდებით ჯგუფის მფლობელის ტელეფონს</string>
+	<string name="grouptr_admin_timer_requested">მოთხოვნა გაგზავნილია. ტაიმერი შეიცვლება, როგორც კი ჯგუფის მფლობელის ტელეფონი ონლაინ იქნება.</string>
+	<string name="grouptr_admin_timer_pending">მოთხოვნილია %1$s, ველოდებით ჯგუფის მფლობელის ტელეფონს</string>
+	<string name="grouptr_admin_request_owner_outdated">ადმინისტრატორებს ეს რომ შეეძლოთ, ჯგუფის მფლობელს აპის უფრო ახალი ვერსია სჭირდება.</string>
+	<string name="grouptr_admin_request_expired">ჯგუფის მფლობელის ტელეფონმა არ უპასუხა. თუ ჯერ კიდევ საჭიროა, ხელახლა მოითხოვეთ.</string>
+	<string name="grouptr_admin_request_limit">ამ ეტაპზე გაგზავნეთ იმდენი მოთხოვნა, რამდენის გაგზავნაც ადმინისტრატორს შეუძლია. სცადეთ მოგვიანებით.</string>
+	<string name="grouptr_admin_log_title">ადმინისტრატორების შეტანილი ცვლილებები</string>
+	<string name="grouptr_admin_log_removed">ადმინისტრატორმა %1$s ამოშალა წევრი %2$s</string>
+	<string name="grouptr_admin_log_timer">ადმინისტრატორმა %1$s გაქრობადი შეტყობინებები ასე დააყენა: %2$s</string>
 </resources>

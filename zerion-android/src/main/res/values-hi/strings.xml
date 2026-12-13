@@ -516,7 +516,6 @@
 	<string name="wallet_settings_rename">वॉलेट का नाम बदलें</string>
 	<string name="wallet_settings_change_pw">वॉलेट पासवर्ड बदलें</string>
 	<string name="wallet_node_add">सर्वर जोड़ें</string>
-	<string name="wallet_node_test">कनेक्शन जाँचें</string>
 	<string name="wallet_node_remove">हटाएँ</string>
 	<string name="wallet_node_options">चुना गया सर्वर</string>
 	<string name="wallet_node_host">होस्ट</string>
@@ -524,7 +523,6 @@
 	<string name="wallet_node_default">डिफ़ॉल्ट</string>
 	<string name="wallet_node_reachable">सर्वर तक पहुँचा जा सका</string>
 	<string name="wallet_node_unreachable">सर्वर ने जवाब नहीं दिया</string>
-	<string name="wallet_node_testing">Tor के ज़रिए जाँचा जा रहा है…</string>
 	<string name="wallet_node_invalid">एक होस्ट और पोर्ट डालें</string>
 	<string name="wallet_rename_title">वॉलेट का नाम बदलें</string>
 	<string name="wallet_rename_hint">नया वॉलेट नाम</string>
@@ -1392,7 +1390,6 @@
 	<string name="grouptr_attach_unknown_type">यह फ़ाइल प्रकार समर्थित नहीं है।</string>
 	<string name="grouptr_video">वीडियो</string>
 	<string name="grouptr_image">छवि</string>
-	<string name="grouptr_removed_banner">%1$s ने आपको इस समूह से हटा दिया। अब आप यहाँ संदेश नहीं भेज सकते।</string>
 	<string name="grouptr_create_nickname_hint">इस समूह में आपका नाम (वैकल्पिक)</string>
 	<string name="grouptr_join_nickname_prompt">इस समूह में इस्तेमाल करने के लिए एक नाम चुनें। अपना प्रोफ़ाइल नाम इस्तेमाल करने के लिए खाली छोड़ें।</string>
 	<string name="grouptr_join_nickname_hint">इस समूह में आपका नाम</string>
@@ -2300,7 +2297,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">लोकल</string>
 	<string name="wallet_node_mode_plaintext">बिना एन्क्रिप्शन</string>
-	<string name="wallet_node_pin">सर्टिफ़िकेट पिन करें</string>
 	<string name="wallet_pin_not_tls">यह सर्वर TLS का इस्तेमाल नहीं करता, इसलिए पिन करने के लिए कोई सर्टिफ़िकेट नहीं है।</string>
 	<string name="wallet_pin_read_failed">Tor के ज़रिए सर्वर का सर्टिफ़िकेट पढ़ा नहीं जा सका।</string>
 	<string name="wallet_pin_confirm_title">सर्टिफ़िकेट की पुष्टि करें</string>
@@ -2385,7 +2381,6 @@
 		<item quantity="other">%d सदस्य आपके संपर्क नहीं हैं। 3.0.19 या नया संस्करण चलाने पर पोस्ट उन तक समूह के मालिक के फ़ोन के ज़रिए पहुँचती हैं। विवरण के लिए टैप करें।</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">समूह की पोस्ट सीधे उन सदस्यों के बीच जाती हैं जो एक-दूसरे के संपर्क हैं। ये सदस्य आपके संपर्क नहीं हैं, इसलिए जब ये 3.0.19 या नया संस्करण चलाते हैं, तो समूह के मालिक का फ़ोन आपकी पोस्ट इन तक और इनकी पोस्ट आप तक पहुँचाता है:\n\n%1$s\n\nमालिक के फ़ोन के आगे पहुँचा देने के बाद पोस्ट पहुँचती हैं। बहुत बड़ी पोस्ट केवल सीधे जाती हैं। सीधे रास्ते के लिए इन्हें संपर्क के रूप में जोड़ें।</string>
-	<string name="grouptr_ttl_set_by_creator">इस समूह में गायब होने वाले संदेश: %1$s। केवल समूह का मालिक ही इसे बदल सकता है।</string>
 	<string name="grouptr_sender_alias_format">%1$s (\"%2$s\" के नाम से पोस्ट कर रहे हैं)</string>
 	<string name="grouptr_sender_unverified_format">\"%1$s\" (ऐसा नाम नहीं जिसे आप जानते हों)</string>
 	<string name="grouptr_member_out_of_reach">आपका संपर्क नहीं है, आपकी पोस्ट नहीं मिलतीं</string>
@@ -2496,7 +2491,6 @@
 	<string name="grouptr_incognito_name">आप \"%1$s\" के रूप में दिखेंगे</string>
 	<string name="grouptr_incognito_new_name">नया नाम</string>
 	<string name="grouptr_sender_incognito_format">\"%1$s\" (गुप्त)</string>
-	<string name="grouptr_member_may_add">सदस्य जोड़ सकते हैं</string>
 	<string name="grouptr_member_invite_creator_only">केवल समूह का मालिक सदस्य जोड़ सकता है।</string>
 	<string name="tor_status_entry_relay">अस्थिर</string>
 	<string name="channels_post_edit_failed">पोस्ट संपादित नहीं की जा सकी</string>
@@ -2994,5 +2988,40 @@
 	<string name="voice_call_send_message_instead">इसके बजाय संदेश भेजें</string>
 	<string name="voice_call_reply_with_message">संदेश से जवाब दें</string>
 	<string name="wallet_xmr_send_confirm_hint">आपने इसे भेजने के लिए वॉलेट का पासवर्ड टाइप किया है। \"पुष्टि करें और भेजें\" ठीक यही लेन-देन भेजता है।</string>
-	<string name="grouptr_admins_explained">जो सदस्य दूसरे सदस्य जोड़ सकते हैं, वे एडमिन हैं। सदस्य सूची के हर बदलाव पर अब भी आपका फ़ोन ही हस्ताक्षर करता है, इसलिए एडमिन जिसे जोड़ते हैं, वह आपके फ़ोन के ऑनलाइन होने पर ही शामिल होता है। सदस्यों को हटाना और टाइमर सेट करना केवल आप कर सकते हैं।</string>
+	<string name="text_editor_name_hint">दस्तावेज़ का नाम</string>
+	<string name="text_editor_body_hint">लिखना शुरू करें…</string>
+	<string name="vault_save_with_password">पासवर्ड के साथ सहेजें</string>
+	<string name="bridges_title">ब्रिज</string>
+	<string name="bridges_row_summary">सहायक सेवाएँ और कस्टम ब्रिज</string>
+	<string name="bridges_status_automatic">स्वचालित</string>
+	<string name="bridges_status_with">ब्रिज के साथ Tor</string>
+	<string name="bridges_status_without">ब्रिज के बिना Tor</string>
+	<string name="bridges_helper_about">Snowflake को स्वयंसेवक चलाते हैं और meek एक बड़े क्लाउड प्रदाता के ज़रिए जाता है। सहायक सेवा का इस्तेमाल सिर्फ़ Tor तक पहुँचने के लिए होता है और वह आपके संदेश नहीं देखती।</string>
+	<string name="bridges_save">ब्रिज सहेजें</string>
+	<string name="updates_title">अपडेट</string>
+	<string name="updates_row_summary">वर्शन और अपडेट की जाँच</string>
+	<string name="updates_available_row">Zerion %1$s उपलब्ध है। डाउनलोड के विवरण के लिए टैप करें।</string>
+	<string name="updates_note">जो अपडेट जानकारी सत्यापित नहीं हो सकती, उसे अनदेखा कर दिया जाता है। स्टोर से इंस्टॉल किए गए ऐप को अपडेट उसी स्टोर से मिलते हैं।</string>
+	<string name="wallet_settings_fiat">फ़िएट मूल्य दिखाएँ</string>
+	<string name="wallet_fiat_off">फ़िएट मूल्य बंद है। कीमतें लाने के लिए नेटवर्क का इस्तेमाल होता है। इसे वॉलेट सेटिंग में चालू करें।</string>
+	<string name="voice_hold_slide_to_cancel">रद्द करने के लिए स्वाइप करें</string>
+	<string name="voice_hold_slide_up_to_lock">लॉक करने के लिए ऊपर स्वाइप करें</string>
+	<string name="voice_hold_keep_under_seconds">इसे %1$d सेकंड से कम रखें</string>
+	<string name="voice_record_start_description">वॉइस संदेश रिकॉर्ड करना शुरू करें</string>
+	<string name="grouptr_admin_rights_explained">एडमिन सदस्य जोड़ सकता है, उन सदस्यों को हटा सकता है जो एडमिन नहीं हैं, और टाइमर सेट कर सकता है। हर बदलाव पर अब भी आपका फ़ोन ही हस्ताक्षर करता है, इसलिए एडमिन जो माँगता है वह आपके फ़ोन के ऑनलाइन होते ही हो जाता है। एडमिन बनाना या हटाना केवल आप कर सकते हैं।</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">इस समूह में गायब होने वाले संदेश: %1$s। इसे केवल समूह का मालिक और एडमिन बदल सकते हैं।</string>
+	<string name="grouptr_member_is_admin">एडमिन</string>
+	<string name="grouptr_removed_banner_neutral">आपको इस समूह से हटा दिया गया। अब आप यहाँ संदेश नहीं भेज सकते।</string>
+	<string name="grouptr_admin_tag_add_only">(एडमिन, सदस्य जोड़ सकता है)</string>
+	<string name="grouptr_admin_remove_note">समूह के मालिक का फ़ोन ऑनलाइन होते ही उन्हें हटा देगा।</string>
+	<string name="grouptr_admin_remove_requested">अनुरोध भेज दिया गया। समूह के मालिक का फ़ोन ऑनलाइन होते ही उन्हें हटा देगा।</string>
+	<string name="grouptr_admin_remove_pending">हटाने का अनुरोध किया गया, समूह के मालिक के फ़ोन का इंतज़ार है</string>
+	<string name="grouptr_admin_timer_requested">अनुरोध भेज दिया गया। समूह के मालिक का फ़ोन ऑनलाइन होते ही टाइमर बदल जाएगा।</string>
+	<string name="grouptr_admin_timer_pending">%1$s का अनुरोध किया गया, समूह के मालिक के फ़ोन का इंतज़ार है</string>
+	<string name="grouptr_admin_request_owner_outdated">एडमिन के ऐसा कर पाने से पहले समूह के मालिक को ऐप के नए संस्करण की ज़रूरत है।</string>
+	<string name="grouptr_admin_request_expired">समूह के मालिक के फ़ोन ने जवाब नहीं दिया। अगर अब भी ज़रूरत हो, तो फिर से अनुरोध करें।</string>
+	<string name="grouptr_admin_request_limit">एक एडमिन अभी जितने अनुरोध भेज सकता है, आप उतने भेज चुके हैं। बाद में फिर कोशिश करें।</string>
+	<string name="grouptr_admin_log_title">एडमिन द्वारा किए गए बदलाव</string>
+	<string name="grouptr_admin_log_removed">%1$s ने %2$s को हटाया</string>
+	<string name="grouptr_admin_log_timer">%1$s ने गायब होने वाले संदेश %2$s पर सेट किए</string>
 </resources>

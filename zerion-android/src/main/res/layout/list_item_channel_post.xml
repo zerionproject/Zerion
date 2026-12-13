@@ -165,7 +165,7 @@
 
 			<com.google.android.material.button.MaterialButton
 				android:id="@+id/channelPostCommentBadge"
-				style="@style/Widget.MaterialComponents.Button.TextButton"
+				style="@style/Zerion.Button.Inline"
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
 				android:layout_marginStart="-8dp"
@@ -184,7 +184,7 @@
 
 			<com.google.android.material.button.MaterialButton
 				android:id="@+id/channelPostReactButton"
-				style="@style/Widget.MaterialComponents.Button.TextButton"
+				style="@style/Zerion.Button.Inline"
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
 				android:minWidth="48dp"

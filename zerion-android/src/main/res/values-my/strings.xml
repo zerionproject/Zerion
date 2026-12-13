@@ -1283,7 +1283,6 @@
 	<string name="grouptr_attach_unknown_type">ပံ့ပိုးမထားသော ဖိုင်အမျိုးအစား။</string>
 	<string name="grouptr_video">ဗီဒီယို</string>
 	<string name="grouptr_image">ရုပ်ပုံ</string>
-	<string name="grouptr_removed_banner">%1$s က သင့်ကို ဤအဖွဲ့မှ ဖယ်ရှားလိုက်သည်။ ဤနေရာတွင် မက်ဆေ့ချ်များ ပို့၍ မရတော့ပါ။</string>
 	<string name="grouptr_create_nickname_hint">ဤအဖွဲ့တွင် သင့်အမည် (မဖြစ်မနေမဟုတ်ပါ)</string>
 	<string name="grouptr_join_nickname_prompt">ဤအဖွဲ့တွင် သုံးမည့် အမည်တစ်ခု ရွေးပါ။ သင့်ပရိုဖိုင်း အမည်ကို သုံးရန် ကွက်လပ်ထားပါ။</string>
 	<string name="grouptr_join_nickname_hint">ဤအဖွဲ့တွင် သင့်အမည်</string>
@@ -2255,7 +2254,6 @@
 	<string name="wallet_settings_rename">ပိုက်ဆံအိတ် အမည်ပြောင်းမည်</string>
 	<string name="wallet_settings_change_pw">ပိုက်ဆံအိတ် စကားဝှက် ပြောင်းမည်</string>
 	<string name="wallet_node_add">ဆာဗာ ထည့်မည်</string>
-	<string name="wallet_node_test">ချိတ်ဆက်မှုကို စမ်းသပ်မည်</string>
 	<string name="wallet_node_remove">ဖယ်ရှားမည်</string>
 	<string name="wallet_node_options">ရွေးထားသော ဆာဗာ</string>
 	<string name="wallet_node_host">Host</string>
@@ -2263,7 +2261,6 @@
 	<string name="wallet_node_default">မူလ</string>
 	<string name="wallet_node_reachable">ဆာဗာကို ဆက်သွယ်နိုင်သည်</string>
 	<string name="wallet_node_unreachable">ဆာဗာက မတုံ့ပြန်ပါ</string>
-	<string name="wallet_node_testing">Tor မှတစ်ဆင့် စမ်းသပ်နေသည်…</string>
 	<string name="wallet_node_invalid">Host နှင့် port ကို ထည့်ပါ</string>
 	<string name="wallet_rename_title">ပိုက်ဆံအိတ် အမည်ပြောင်းမည်</string>
 	<string name="wallet_rename_hint">ပိုက်ဆံအိတ် အမည်အသစ်</string>
@@ -2280,7 +2277,6 @@
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">ဒေသတွင်း</string>
 	<string name="wallet_node_mode_plaintext">ကုဒ်မဝှက်ထား</string>
-	<string name="wallet_node_pin">လက်မှတ်ကို ပင်ထိုးမည်</string>
 	<string name="wallet_pin_not_tls">ဤဆာဗာသည် TLS ကို မသုံးသဖြင့် ပင်ထိုးရန် လက်မှတ် မရှိပါ။</string>
 	<string name="wallet_pin_read_failed">Tor မှတစ်ဆင့် ဆာဗာ လက်မှတ်ကို ဖတ်၍ မရပါ။</string>
 	<string name="wallet_pin_confirm_title">လက်မှတ်ကို အတည်ပြုပါ</string>
@@ -2375,7 +2371,6 @@
 		<item quantity="other">အဖွဲ့ဝင် %d ဦးသည် သင့်အဆက်အသွယ် မဟုတ်ပါ။ ၎င်းတို့က 3.0.19 သို့မဟုတ် ထို့ထက်အသစ်ကို သုံးလျှင် ပို့စ်များသည် အဖွဲ့ ပိုင်ရှင်၏ ဖုန်းမှတစ်ဆင့် ၎င်းတို့ထံ ရောက်သည်။ အသေးစိတ်အတွက် နှိပ်ပါ။</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">အဖွဲ့ ပို့စ်များသည် အချင်းချင်း အဆက်အသွယ်ဖြစ်သော အဖွဲ့ဝင်များကြား တိုက်ရိုက် သွားလာသည်။ ဤအဖွဲ့ဝင်များသည် သင့်အဆက်အသွယ် မဟုတ်သဖြင့် ၎င်းတို့က 3.0.19 သို့မဟုတ် ထို့ထက်အသစ်ကို သုံးလျှင် အဖွဲ့ ပိုင်ရှင်၏ ဖုန်းက သင့်ပို့စ်များကို ၎င်းတို့ထံ၊ ၎င်းတို့၏ ပို့စ်များကို သင့်ထံ လက်ဆင့်ကမ်း ပို့ပေးသည်:\n\n%1$s\n\nပိုင်ရှင်၏ ဖုန်းက လက်ဆင့်ကမ်း ပို့ပြီးသည့်အခါ ပို့စ်များ ရောက်လာသည်။ အလွန်ကြီးသော ပို့စ်များသည် တိုက်ရိုက်သာ သွားလာသည်။ တိုက်ရိုက်လမ်းကြောင်းအတွက် ၎င်းတို့ကို အဆက်အသွယ်အဖြစ် ထည့်ပါ။</string>
-	<string name="grouptr_ttl_set_by_creator">ဤအဖွဲ့ရှိ ပျောက်ကွယ် မက်ဆေ့ချ်များ: %1$s။ အဖွဲ့ ပိုင်ရှင်သာ ၎င်းကို ပြောင်းနိုင်သည်။</string>
 	<string name="grouptr_sender_alias_format">%1$s (“%2$s” အမည်ဖြင့် ပို့စ်တင်နေသည်)</string>
 	<string name="grouptr_sender_unverified_format">“%1$s” (သင် သိသော အမည် မဟုတ်ပါ)</string>
 	<string name="grouptr_member_out_of_reach">သင့်အဆက်အသွယ် မဟုတ်ပါ၊ သင့်ပို့စ်များကို မရရှိပါ</string>
@@ -2471,7 +2466,6 @@
 	<string name="grouptr_incognito_name">သင့်ကို “%1$s” အဖြစ် ပြသမည်</string>
 	<string name="grouptr_incognito_new_name">အမည်အသစ်</string>
 	<string name="grouptr_sender_incognito_format">“%1$s” (အမည်ဝှက်)</string>
-	<string name="grouptr_member_may_add">အဖွဲ့ဝင်များ ထည့်နိုင်သည်</string>
 	<string name="grouptr_member_invite_creator_only">အဖွဲ့ ပိုင်ရှင်သာ အဖွဲ့ဝင်များကို ထည့်နိုင်သည်။</string>
 	<string name="tor_status_entry_relay">မတည်ငြိမ်</string>
 	<string name="channels_post_edit_failed">ပို့စ်ကို ပြင်ဆင်၍ မရပါ</string>
@@ -2955,5 +2949,40 @@
 	<string name="voice_call_send_message_instead">ယင်းအစား မက်ဆေ့ချ် ပို့မည်</string>
 	<string name="voice_call_reply_with_message">မက်ဆေ့ချ်ဖြင့် ပြန်ကြားမည်</string>
 	<string name="wallet_xmr_send_confirm_hint">ဤပို့မှုအတွက် ပိုက်ဆံအိတ် စကားဝှက်ကို သင် ရိုက်ထည့်ပြီးပါပြီ။ “အတည်ပြုပြီး ပို့မည်” သည် ဤငွေလွှဲမှုကိုသာ အတိအကျ ပို့မည်။</string>
-	<string name="grouptr_admins_explained">အဖွဲ့ဝင်များ ထည့်နိုင်သော အဖွဲ့ဝင်သည် စီမံခန့်ခွဲသူ ဖြစ်သည်။ အဖွဲ့ဝင်စာရင်း ပြောင်းလဲမှုတိုင်းကို သင့်ဖုန်းကသာ ဆက်လက် လက်မှတ်ထိုးသောကြောင့် စီမံခန့်ခွဲသူ ထည့်လိုက်သူသည် သင့်ဖုန်း လိုင်းတက်သည့်အခါမှ ပါဝင်လာမည်။ အဖွဲ့ဝင်များကို ဖယ်ရှားခြင်းနှင့် အချိန်မှတ် သတ်မှတ်ခြင်းကို သင်သာ လုပ်နိုင်သည်။</string>
+	<string name="text_editor_name_hint">စာရွက်စာတမ်း အမည်</string>
+	<string name="text_editor_body_hint">စတင် ရေးပါ…</string>
+	<string name="vault_save_with_password">စကားဝှက်ဖြင့် သိမ်းမည်</string>
+	<string name="bridges_title">ချိတ်ဆက်တံတားများ</string>
+	<string name="bridges_row_summary">အကူဝန်ဆောင်မှုများနှင့် စိတ်ကြိုက် ချိတ်ဆက်တံတားများ</string>
+	<string name="bridges_status_automatic">အလိုအလျောက်</string>
+	<string name="bridges_status_with">ချိတ်ဆက်တံတားပါသော Tor</string>
+	<string name="bridges_status_without">ချိတ်ဆက်တံတားမပါသော Tor</string>
+	<string name="bridges_helper_about">Snowflake ကို စေတနာ့ဝန်ထမ်းများက လည်ပတ်ပြီး meek သည် cloud ဝန်ဆောင်မှုပေးသူကြီးတစ်ခုမှတစ်ဆင့် သွားသည်။ အကူဝန်ဆောင်မှုကို Tor သို့ ရောက်ရန်သာ သုံးပြီး သင့်မက်ဆေ့ချ်များကို မမြင်ရပါ။</string>
+	<string name="bridges_save">ချိတ်ဆက်တံတားများ သိမ်းမည်</string>
+	<string name="updates_title">အပ်ဒိတ်များ</string>
+	<string name="updates_row_summary">ဗားရှင်းနှင့် အပ်ဒိတ် စစ်ဆေးမှုများ</string>
+	<string name="updates_available_row">Zerion %1$s ရနိုင်ပါပြီ။ ဒေါင်းလုဒ် အသေးစိတ်ကြည့်ရန် နှိပ်ပါ။</string>
+	<string name="updates_note">အတည်မပြုနိုင်သော အပ်ဒိတ် အချက်အလက်ကို လျစ်လျူရှုသည်။ အက်ပ်စတိုးမှ ထည့်သွင်းထားလျှင် အပ်ဒိတ်များသည် ထိုစတိုးမှ လာသည်။</string>
+	<string name="wallet_settings_fiat">နိုင်ငံသုံးငွေကြေး တန်ဖိုး ပြမည်</string>
+	<string name="wallet_fiat_off">နိုင်ငံသုံးငွေကြေး တန်ဖိုး ပိတ်ထားသည်။ ဈေးနှုန်းများ ရယူရန် ကွန်ရက်ကို သုံးသည်။ ပိုက်ဆံအိတ် ဆက်တင်များတွင် ဖွင့်ပါ။</string>
+	<string name="voice_hold_slide_to_cancel">ပယ်ဖျက်ရန် ပွတ်ဆွဲပါ</string>
+	<string name="voice_hold_slide_up_to_lock">သော့ခတ်ရန် အပေါ်သို့ ပွတ်ဆွဲပါ</string>
+	<string name="voice_hold_keep_under_seconds">%1$d စက္ကန့်အောက် ထားပါ</string>
+	<string name="voice_record_start_description">အသံ မက်ဆေ့ချ် စတင် သွင်းမည်</string>
+	<string name="grouptr_admin_rights_explained">စီမံခန့်ခွဲသူသည် အဖွဲ့ဝင်များ ထည့်နိုင်သည်၊ စီမံခန့်ခွဲသူ မဟုတ်သော အဖွဲ့ဝင်များကို ဖယ်ရှားနိုင်သည်၊ အချိန်မှတ်ကိုလည်း သတ်မှတ်နိုင်သည်။ ပြောင်းလဲမှုတိုင်းကို သင့်ဖုန်းက လက်မှတ်ထိုးနေဆဲဖြစ်သဖြင့် စီမံခန့်ခွဲသူ တောင်းဆိုသည့်အရာသည် သင့်ဖုန်း လိုင်းတက်လာသည်နှင့် ဖြစ်လာမည်။ စီမံခန့်ခွဲသူများ ခန့်ခြင်း သို့မဟုတ် ဖြုတ်ခြင်းကို သင်သာ လုပ်နိုင်သည်။</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">ဤအဖွဲ့ရှိ ပျောက်ကွယ် မက်ဆေ့ချ်များ: %1$s။ အဖွဲ့ ပိုင်ရှင်နှင့် စီမံခန့်ခွဲသူများသာ ဤအရာကို ပြောင်းနိုင်သည်။</string>
+	<string name="grouptr_member_is_admin">စီမံခန့်ခွဲသူ</string>
+	<string name="grouptr_removed_banner_neutral">သင့်ကို ဤအဖွဲ့မှ ဖယ်ရှားလိုက်သည်။ ဤနေရာတွင် မက်ဆေ့ချ်များ ပို့၍ မရတော့ပါ။</string>
+	<string name="grouptr_admin_tag_add_only">(စီမံခန့်ခွဲသူ၊ အဖွဲ့ဝင်များ ထည့်နိုင်သည်)</string>
+	<string name="grouptr_admin_remove_note">အဖွဲ့ ပိုင်ရှင်၏ဖုန်းက လိုင်းတက်လာသည်နှင့် ၎င်းကို ဖယ်ရှားမည်။</string>
+	<string name="grouptr_admin_remove_requested">တောင်းဆိုချက် ပို့ပြီးပါပြီ။ အဖွဲ့ ပိုင်ရှင်၏ဖုန်းက လိုင်းတက်လာသည်နှင့် ၎င်းကို ဖယ်ရှားမည်။</string>
+	<string name="grouptr_admin_remove_pending">ဖယ်ရှားရန် တောင်းဆိုထားသည်၊ အဖွဲ့ ပိုင်ရှင်၏ဖုန်းကို စောင့်နေသည်</string>
+	<string name="grouptr_admin_timer_requested">တောင်းဆိုချက် ပို့ပြီးပါပြီ။ အဖွဲ့ ပိုင်ရှင်၏ဖုန်း လိုင်းတက်လာသည်နှင့် အချိန်မှတ် ပြောင်းသွားမည်။</string>
+	<string name="grouptr_admin_timer_pending">%1$s တောင်းဆိုထားသည်၊ အဖွဲ့ ပိုင်ရှင်၏ဖုန်းကို စောင့်နေသည်</string>
+	<string name="grouptr_admin_request_owner_outdated">စီမံခန့်ခွဲသူများ ဤအရာကို လုပ်နိုင်ရန် အဖွဲ့ ပိုင်ရှင်တွင် အက်ပ်၏ ပိုသစ်သော ဗားရှင်း လိုအပ်သည်။</string>
+	<string name="grouptr_admin_request_expired">အဖွဲ့ ပိုင်ရှင်၏ဖုန်းက တုံ့ပြန်မှု မရှိခဲ့ပါ။ လိုအပ်နေသေးလျှင် ထပ်မံ တောင်းဆိုပါ။</string>
+	<string name="grouptr_admin_request_limit">စီမံခန့်ခွဲသူတစ်ဦး လောလောဆယ် ပို့နိုင်သမျှ တောင်းဆိုချက်များကို သင် ပို့ပြီးပါပြီ။ နောက်မှ ထပ်ကြိုးစားပါ။</string>
+	<string name="grouptr_admin_log_title">စီမံခန့်ခွဲသူများ ပြုလုပ်ခဲ့သော ပြောင်းလဲမှုများ</string>
+	<string name="grouptr_admin_log_removed">%1$s က %2$s ကို ဖယ်ရှားခဲ့သည်</string>
+	<string name="grouptr_admin_log_timer">%1$s က ပျောက်ကွယ် မက်ဆေ့ချ်များကို %2$s အဖြစ် သတ်မှတ်ခဲ့သည်</string>
 </resources>

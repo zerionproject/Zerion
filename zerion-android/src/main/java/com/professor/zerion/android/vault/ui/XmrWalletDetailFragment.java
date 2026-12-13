@@ -103,6 +103,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 	@Nullable
 	private XmrPrice.Rates sendRates;
+	private boolean fiatShown = true;
 	@Nullable
 	private Runnable refreshEquiv;
 	@Nullable
@@ -189,6 +190,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		viewModel.loadHistory(walletId);
 		viewModel.loadReceiveList(walletId);
 		viewModel.loadBackupState(walletId);
+		viewModel.loadShowFiat();
 		viewModel.loadCachedPrice();
 		viewModel.loadPrice();
 		return v;
@@ -237,8 +239,11 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		viewModel.getSendState().observe(getViewLifecycleOwner(), st -> {
 			if (st != null) onSendState(st);
 		});
+		viewModel.getShowFiat().observe(getViewLifecycleOwner(), show -> {
+			if (show != null) applyFiatShown(show);
+		});
 		viewModel.getXmrRates().observe(getViewLifecycleOwner(), r -> {
-			sendRates = r;
+			sendRates = fiatShown ? r : null;
 			if (refreshEquiv != null) refreshEquiv.run();
 		});
 	}
@@ -1183,7 +1188,9 @@ public class XmrWalletDetailFragment extends BaseFragment {
 						.action(R.drawable.ic_edit, R.string.wallet_rename,
 								this::showRename)
 						.action(R.drawable.ic_refresh,
-								R.string.wallet_xmr_rescan, this::showRescan);
+								R.string.wallet_xmr_rescan, this::showRescan)
+						.toggle(R.layout.item_sheet_fiat_switch, fiatShown,
+								this::saveFiatShown);
 		if (quarantined) {
 			sheet.action(R.drawable.ic_warning,
 					R.string.wallet_xmr_release_unresolved,
@@ -1192,6 +1199,19 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		sheet.danger(R.drawable.ic_delete, R.string.wallet_delete,
 				this::showDelete);
 		track(sheet.create()).show();
+	}
+
+	private void applyFiatShown(boolean show) {
+		fiatShown = show;
+		if (!show) {
+			sendRates = null;
+			if (refreshEquiv != null) refreshEquiv.run();
+		}
+	}
+
+	private void saveFiatShown(boolean show) {
+		applyFiatShown(show);
+		viewModel.saveShowFiat(show);
 	}
 
 	private void showRescan() {

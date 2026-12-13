@@ -27,7 +27,7 @@ public interface MessagingManager extends ConversationClient {
 
 	int MINOR_VERSION =
 			org.zerionproject.core.api.contact.B3Constants.B3_PROOF_ENABLED
-					? 17 : 5;
+					? 18 : 5;
 
 	int VOICE_MEMO_V2_MIN_VERSION = 7;
 
@@ -60,6 +60,8 @@ public interface MessagingManager extends ConversationClient {
 	int GROUP_BINDING_V2_MIN_VERSION = 17;
 
 	int MESH_SENDER_AUTH_V2_MIN_VERSION = 17;
+
+	int GROUP_ADMIN_REQUESTS_MIN_VERSION = 18;
 
 	int MESH_LINK_KEY_BYTES = 32;
 

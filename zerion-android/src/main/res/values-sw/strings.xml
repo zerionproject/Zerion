@@ -502,7 +502,6 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_settings_rename">Badilisha jina la pochi</string>
 	<string name="wallet_settings_change_pw">Badilisha nenosiri la pochi</string>
 	<string name="wallet_node_add">Ongeza seva</string>
-	<string name="wallet_node_test">Jaribu muunganisho</string>
 	<string name="wallet_node_remove">Ondoa</string>
 	<string name="wallet_node_options">Seva iliyochaguliwa</string>
 	<string name="wallet_node_host">Mwenyeji</string>
@@ -510,7 +509,6 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_node_default">Chaguomsingi</string>
 	<string name="wallet_node_reachable">Seva inafikika</string>
 	<string name="wallet_node_unreachable">Seva haikujibu</string>
-	<string name="wallet_node_testing">Inajaribu kupitia Tor…</string>
 	<string name="wallet_node_invalid">Weka mwenyeji na mlango</string>
 	<string name="wallet_rename_title">Badilisha jina la pochi</string>
 	<string name="wallet_rename_hint">Jina jipya la pochi</string>
@@ -1359,7 +1357,6 @@ Umepoteza nenosiri.</string>
 	<string name="grouptr_attach_unknown_type">Aina ya faili haitumiki.</string>
 	<string name="grouptr_video">Video</string>
 	<string name="grouptr_image">Picha</string>
-	<string name="grouptr_removed_banner">%1$s amekuondoa kwenye kikundi hiki. Huwezi tena kutuma ujumbe hapa.</string>
 	<string name="grouptr_create_nickname_hint">Jina lako katika kikundi hiki (si lazima)</string>
 	<string name="grouptr_join_nickname_prompt">Chagua jina la kutumia katika kikundi hiki. Acha wazi ili kutumia jina lako la wasifu.</string>
 	<string name="grouptr_join_nickname_hint">Jina lako katika kikundi hiki</string>
@@ -2279,7 +2276,6 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Ya ndani</string>
 	<string name="wallet_node_mode_plaintext">Bila usimbaji fiche</string>
-	<string name="wallet_node_pin">Bandika cheti</string>
 	<string name="wallet_pin_not_tls">Seva hii haitumii TLS, kwa hivyo hakuna cheti cha kubandika.</string>
 	<string name="wallet_pin_read_failed">Imeshindwa kusoma cheti cha seva kupitia Tor.</string>
 	<string name="wallet_pin_confirm_title">Thibitisha cheti</string>
@@ -2364,7 +2360,6 @@ Umepoteza nenosiri.</string>
 		<item quantity="other">Wanachama %d si watu unaowasiliana nao. Machapisho huwafikia kupitia simu ya mmiliki wa kikundi wanapotumia toleo la 3.0.19 au jipya zaidi. Gusa kwa maelezo.</item>
 	</plurals>
 	<string name="grouptr_reach_explanation_owner">Machapisho ya kikundi husafiri moja kwa moja kati ya wanachama wanaowasiliana wao kwa wao. Wanachama hawa si watu unaowasiliana nao, kwa hivyo simu ya mmiliki wa kikundi hupitisha machapisho yako kwao na machapisho yao kwako, wanapotumia toleo la 3.0.19 au jipya zaidi:\n\n%1$s\n\nMachapisho hufika baada ya simu ya mmiliki kuyapitisha. Machapisho makubwa sana husafiri moja kwa moja pekee. Waongeze kama watu unaowasiliana nao ili kupata njia ya moja kwa moja.</string>
-	<string name="grouptr_ttl_set_by_creator">Ujumbe unaopotea katika kikundi hiki: %1$s. Ni mmiliki wa kikundi pekee anayeweza kubadilisha hili.</string>
 	<string name="grouptr_sender_alias_format">%1$s (anachapisha kama “%2$s”)</string>
 	<string name="grouptr_sender_unverified_format">“%1$s” (si jina unalolijua)</string>
 	<string name="grouptr_member_out_of_reach">si mtu unayewasiliana naye, hapokei machapisho yako</string>
@@ -2491,7 +2486,6 @@ Umepoteza nenosiri.</string>
 	<string name="grouptr_incognito_name">Unaonekana kama “%1$s”</string>
 	<string name="grouptr_incognito_new_name">Jina jipya</string>
 	<string name="grouptr_sender_incognito_format">“%1$s” (fiche)</string>
-	<string name="grouptr_member_may_add">Anaweza kuongeza wanachama</string>
 	<string name="grouptr_member_invite_creator_only">Ni mmiliki wa kikundi pekee anayeweza kuongeza wanachama.</string>
 	<string name="tor_status_entry_relay">Si thabiti</string>
 	<string name="channels_post_edit_failed">Imeshindwa kuhariri chapisho</string>
@@ -2990,5 +2984,40 @@ Umepoteza nenosiri.</string>
 	<string name="voice_call_send_message_instead">Tuma ujumbe badala yake</string>
 	<string name="voice_call_reply_with_message">Jibu kwa ujumbe</string>
 	<string name="wallet_xmr_send_confirm_hint">Umeandika nenosiri la pochi kwa utumaji huu. Kitufe cha “Thibitisha” hutuma muamala huu hasa.</string>
-	<string name="grouptr_admins_explained">Mwanachama anayeweza kuongeza wanachama ni msimamizi. Simu yako bado hutia saini kila badiliko la orodha ya wanachama, kwa hivyo mtu anayeongezwa na msimamizi hujiunga pindi simu yako inapokuwa mtandaoni. Ni wewe tu unayeweza kuondoa wanachama na kuweka kipima muda.</string>
+	<string name="text_editor_name_hint">Jina la hati</string>
+	<string name="text_editor_body_hint">Anza kuandika…</string>
+	<string name="vault_save_with_password">Hifadhi kwa nenosiri</string>
+	<string name="bridges_title">Madaraja</string>
+	<string name="bridges_row_summary">Huduma za msaada na madaraja maalum</string>
+	<string name="bridges_status_automatic">Kiotomatiki</string>
+	<string name="bridges_status_with">Tor na madaraja</string>
+	<string name="bridges_status_without">Tor bila madaraja</string>
+	<string name="bridges_helper_about">Snowflake huendeshwa na watu wa kujitolea na meek hupitia mtoa huduma mkubwa wa wingu. Huduma ya msaada hutumika tu kufikia Tor na haioni ujumbe wako.</string>
+	<string name="bridges_save">Hifadhi madaraja</string>
+	<string name="updates_title">Masasisho</string>
+	<string name="updates_row_summary">Toleo na ukaguzi wa masasisho</string>
+	<string name="updates_available_row">Zerion %1$s inapatikana. Gusa ili kuona maelezo ya upakuaji.</string>
+	<string name="updates_note">Taarifa ya sasisho isiyoweza kuthibitishwa hupuuzwa. Usakinishaji kutoka duka la programu hupata masasisho kutoka duka hilo.</string>
+	<string name="wallet_settings_fiat">Onyesha thamani ya fiat</string>
+	<string name="wallet_fiat_off">Thamani ya fiat imezimwa. Kupata bei hutumia mtandao. Iwashe katika mipangilio ya pochi.</string>
+	<string name="voice_hold_slide_to_cancel">Telezesha ili kughairi</string>
+	<string name="voice_hold_slide_up_to_lock">Telezesha juu ili kufunga</string>
+	<string name="voice_hold_keep_under_seconds">Usizidi sekunde %1$d</string>
+	<string name="voice_record_start_description">Anza kurekodi ujumbe wa sauti</string>
+	<string name="grouptr_admin_rights_explained">Msimamizi anaweza kuongeza wanachama, kuondoa wanachama ambao si wasimamizi, na kuweka kipima muda. Simu yako bado hutia saini kila badiliko, kwa hivyo anachoomba msimamizi hufanyika mara tu simu yako inapokuwa mkondoni. Ni wewe pekee unayeweza kuteua au kuondoa wasimamizi.</string>
+	<string name="grouptr_ttl_set_by_owner_or_admin">Ujumbe unaopotea katika kikundi hiki: %1$s. Ni mmiliki wa kikundi na wasimamizi pekee wanaoweza kubadilisha hili.</string>
+	<string name="grouptr_member_is_admin">Msimamizi</string>
+	<string name="grouptr_removed_banner_neutral">Umeondolewa kwenye kikundi hiki. Huwezi tena kutuma ujumbe hapa.</string>
+	<string name="grouptr_admin_tag_add_only">(msimamizi, anaweza kuongeza wanachama)</string>
+	<string name="grouptr_admin_remove_note">Simu ya mmiliki wa kikundi itamwondoa mara tu itakapokuwa mkondoni.</string>
+	<string name="grouptr_admin_remove_requested">Ombi limetumwa. Simu ya mmiliki wa kikundi itamwondoa mara tu itakapokuwa mkondoni.</string>
+	<string name="grouptr_admin_remove_pending">Kuondolewa kumeombwa, inasubiri simu ya mmiliki wa kikundi</string>
+	<string name="grouptr_admin_timer_requested">Ombi limetumwa. Kipima muda kitabadilika mara tu simu ya mmiliki wa kikundi itakapokuwa mkondoni.</string>
+	<string name="grouptr_admin_timer_pending">%1$s imeombwa, inasubiri simu ya mmiliki wa kikundi</string>
+	<string name="grouptr_admin_request_owner_outdated">Mmiliki wa kikundi anahitaji toleo jipya zaidi la programu ili wasimamizi waweze kufanya hivi.</string>
+	<string name="grouptr_admin_request_expired">Simu ya mmiliki wa kikundi haikujibu. Omba tena ikiwa bado inahitajika.</string>
+	<string name="grouptr_admin_request_limit">Umetuma maombi yote ambayo msimamizi anaweza kutuma kwa sasa. Jaribu tena baadaye.</string>
+	<string name="grouptr_admin_log_title">Mabadiliko yaliyofanywa na wasimamizi</string>
+	<string name="grouptr_admin_log_removed">%1$s amemwondoa %2$s</string>
+	<string name="grouptr_admin_log_timer">%1$s ameweka ujumbe unaopotea kuwa %2$s</string>
 </resources>
