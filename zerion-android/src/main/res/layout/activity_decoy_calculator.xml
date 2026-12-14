@@ -2,95 +2,184 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
-	android:background="#1a1a1a"
+	android:background="#F7F7F5"
 	android:orientation="vertical"
-	android:padding="16dp">
+	android:paddingStart="18dp"
+	android:paddingTop="16dp"
+	android:paddingEnd="18dp"
+	android:paddingBottom="16dp">
+
+	<TextView
+		android:id="@+id/decoyExpression"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:ellipsize="start"
+		android:fontFamily="sans-serif"
+		android:gravity="end|bottom"
+		android:maxLines="2"
+		android:paddingStart="12dp"
+		android:paddingEnd="12dp"
+		android:textColor="#5F6368"
+		android:textSize="22sp" />
 
 	<TextView
 		android:id="@+id/decoyDisplay"
 		android:layout_width="match_parent"
-		android:layout_height="0dp"
-		android:layout_weight="1"
-		android:background="#262626"
-		android:gravity="end|bottom"
-		android:padding="20dp"
-		android:singleLine="false"
+		android:layout_height="wrap_content"
+		android:ellipsize="start"
+		android:fontFamily="sans-serif"
+		android:gravity="end"
+		android:maxLines="2"
+		android:paddingStart="12dp"
+		android:paddingTop="4dp"
+		android:paddingEnd="12dp"
+		android:paddingBottom="20dp"
 		android:text="@string/decoy_calc_initial_value"
-		android:textColor="#ffffff"
-		android:textSize="56sp"
-		android:fontFamily="sans-serif-light" />
+		android:textColor="#1C1C1E"
+		android:textSize="56sp" />
 
-	<GridLayout
+	<LinearLayout
+		android:id="@+id/decoyKeys"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:layout_marginTop="12dp"
-		android:columnCount="4"
-		android:rowCount="5"
-		android:useDefaultMargins="true">
+		android:orientation="vertical">
 
-		<Button android:id="@+id/btnClear" android:text="@string/decoy_calc_clear"
-			style="@style/DecoyCalcKeyAccent"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
-		<Button android:id="@+id/btnDel" android:text="@string/decoy_calc_delete"
-			style="@style/DecoyCalcKeyAccent"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
-		<Button android:id="@+id/btnPercent" android:text="%"
-			style="@style/DecoyCalcKeyOp"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
-		<Button android:id="@+id/btnDiv" android:text="÷"
-			style="@style/DecoyCalcKeyOp"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal">
 
-		<Button android:id="@+id/btn7" android:text="7"
-			style="@style/DecoyCalcKey"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
-		<Button android:id="@+id/btn8" android:text="8"
-			style="@style/DecoyCalcKey"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
-		<Button android:id="@+id/btn9" android:text="9"
-			style="@style/DecoyCalcKey"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
-		<Button android:id="@+id/btnMul" android:text="×"
-			style="@style/DecoyCalcKeyOp"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
+			<Button
+				android:id="@+id/btnClear"
+				style="@style/Hm.DecoyKey.Fn"
+				android:text="@string/decoy_calc_clear" />
 
-		<Button android:id="@+id/btn4" android:text="4"
-			style="@style/DecoyCalcKey"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
-		<Button android:id="@+id/btn5" android:text="5"
-			style="@style/DecoyCalcKey"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
-		<Button android:id="@+id/btn6" android:text="6"
-			style="@style/DecoyCalcKey"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
-		<Button android:id="@+id/btnSub" android:text="−"
-			style="@style/DecoyCalcKeyOp"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
+			<Button
+				android:id="@+id/btnDel"
+				style="@style/Hm.DecoyKey.Fn"
+				android:text="@string/decoy_calc_delete" />
 
-		<Button android:id="@+id/btn1" android:text="1"
-			style="@style/DecoyCalcKey"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
-		<Button android:id="@+id/btn2" android:text="2"
-			style="@style/DecoyCalcKey"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
-		<Button android:id="@+id/btn3" android:text="3"
-			style="@style/DecoyCalcKey"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
-		<Button android:id="@+id/btnAdd" android:text="+"
-			style="@style/DecoyCalcKeyOp"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
+			<Button
+				android:id="@+id/btnPercent"
+				style="@style/Hm.DecoyKey.Fn"
+				android:text="%" />
 
-		<Button android:id="@+id/btn0" android:text="0"
-			style="@style/DecoyCalcKey"
-			android:layout_columnWeight="1" android:layout_columnSpan="2"
-			android:layout_rowWeight="1" />
-		<Button android:id="@+id/btnDot" android:text="."
-			style="@style/DecoyCalcKey"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
-		<Button android:id="@+id/btnEq" android:text="="
-			style="@style/DecoyCalcKeyEquals"
-			android:layout_columnWeight="1" android:layout_rowWeight="1" />
+			<Button
+				android:id="@+id/btnDiv"
+				style="@style/Hm.DecoyKey.Op"
+				android:text="÷" />
 
-	</GridLayout>
+		</LinearLayout>
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal">
+
+			<Button
+				android:id="@+id/btn7"
+				style="@style/Hm.DecoyKey"
+				android:text="7" />
+
+			<Button
+				android:id="@+id/btn8"
+				style="@style/Hm.DecoyKey"
+				android:text="8" />
+
+			<Button
+				android:id="@+id/btn9"
+				style="@style/Hm.DecoyKey"
+				android:text="9" />
+
+			<Button
+				android:id="@+id/btnMul"
+				style="@style/Hm.DecoyKey.Op"
+				android:text="×" />
+
+		</LinearLayout>
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal">
+
+			<Button
+				android:id="@+id/btn4"
+				style="@style/Hm.DecoyKey"
+				android:text="4" />
+
+			<Button
+				android:id="@+id/btn5"
+				style="@style/Hm.DecoyKey"
+				android:text="5" />
+
+			<Button
+				android:id="@+id/btn6"
+				style="@style/Hm.DecoyKey"
+				android:text="6" />
+
+			<Button
+				android:id="@+id/btnSub"
+				style="@style/Hm.DecoyKey.Op"
+				android:text="−" />
+
+		</LinearLayout>
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal">
+
+			<Button
+				android:id="@+id/btn1"
+				style="@style/Hm.DecoyKey"
+				android:text="1" />
+
+			<Button
+				android:id="@+id/btn2"
+				style="@style/Hm.DecoyKey"
+				android:text="2" />
+
+			<Button
+				android:id="@+id/btn3"
+				style="@style/Hm.DecoyKey"
+				android:text="3" />
+
+			<Button
+				android:id="@+id/btnAdd"
+				style="@style/Hm.DecoyKey.Op"
+				android:text="+" />
+
+		</LinearLayout>
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal">
+
+			<Button
+				android:id="@+id/btnSign"
+				style="@style/Hm.DecoyKey"
+				android:text="±" />
+
+			<Button
+				android:id="@+id/btn0"
+				style="@style/Hm.DecoyKey"
+				android:text="0" />
+
+			<Button
+				android:id="@+id/btnDot"
+				style="@style/Hm.DecoyKey"
+				android:text="." />
+
+			<Button
+				android:id="@+id/btnEq"
+				style="@style/Hm.DecoyKey.Equals"
+				android:text="=" />
+
+		</LinearLayout>
+
+	</LinearLayout>
 
 </LinearLayout>

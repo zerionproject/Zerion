@@ -32,6 +32,8 @@ public class DecoyCalculatorActivity extends Activity {
 	private static final char OP_DIV = '/';
 
 	private TextView display;
+	private TextView expression;
+	private String shownExpression = "";
 	private final StringBuilder input = new StringBuilder();
 	private final List<Character> rawInput = new ArrayList<>();
 
@@ -52,9 +54,13 @@ public class DecoyCalculatorActivity extends Activity {
 		}
 		decoyExecutor.execute(this::throttle);
 		setContentView(R.layout.activity_decoy_calculator);
-		keepClearOfSystemBars(((android.view.ViewGroup) findViewById(
-				android.R.id.content)).getChildAt(0));
+		android.view.View root = ((android.view.ViewGroup) findViewById(
+				android.R.id.content)).getChildAt(0);
+		keepClearOfSystemBars(root);
+		matchSystemBars(root);
+		roundKeys(findViewById(R.id.decoyKeys));
 		display = findViewById(R.id.decoyDisplay);
+		expression = findViewById(R.id.decoyExpression);
 		bindDigit(R.id.btn0, '0');
 		bindDigit(R.id.btn1, '1');
 		bindDigit(R.id.btn2, '2');
@@ -73,6 +79,7 @@ public class DecoyCalculatorActivity extends Activity {
 		findViewById(R.id.btnClear).setOnClickListener(v -> onClear());
 		findViewById(R.id.btnDel).setOnClickListener(v -> onDel());
 		findViewById(R.id.btnPercent).setOnClickListener(v -> onPercent());
+		findViewById(R.id.btnSign).setOnClickListener(v -> onSign());
 		findViewById(R.id.btnEq).setOnClickListener(v -> onEquals());
 		refresh();
 	}
@@ -96,8 +103,75 @@ public class DecoyCalculatorActivity extends Activity {
 		androidx.core.view.ViewCompat.requestApplyInsets(root);
 	}
 
+	private void matchSystemBars(android.view.View root) {
+		int screen = 0;
+		if (root.getBackground()
+				instanceof android.graphics.drawable.ColorDrawable) {
+			screen = ((android.graphics.drawable.ColorDrawable)
+					root.getBackground()).getColor();
+		}
+		if (screen == 0) return;
+		android.view.Window window = getWindow();
+		window.setStatusBarColor(screen);
+		window.setNavigationBarColor(screen);
+		androidx.core.view.WindowInsetsControllerCompat bars =
+				androidx.core.view.WindowCompat.getInsetsController(window,
+						root);
+		boolean light = androidx.core.graphics.ColorUtils
+				.calculateLuminance(screen) > 0.5;
+		bars.setAppearanceLightStatusBars(light);
+		bars.setAppearanceLightNavigationBars(light);
+	}
+
+	static void roundKeys(android.view.ViewGroup keys) {
+		android.view.ViewOutlineProvider round =
+				new android.view.ViewOutlineProvider() {
+					@Override
+					public void getOutline(android.view.View view,
+							android.graphics.Outline outline) {
+						int w = view.getWidth();
+						int h = view.getHeight();
+						outline.setRoundRect(0, 0, w, h,
+								Math.min(w, h) / 2f);
+					}
+				};
+		float density = keys.getResources().getDisplayMetrics().density;
+		int smallest = Math.round(48 * density);
+		int tallest = Math.max(smallest, keys.getResources()
+				.getDisplayMetrics().heightPixels / 9);
+		for (int r = 0; r < keys.getChildCount(); r++) {
+			if (!(keys.getChildAt(r) instanceof android.view.ViewGroup)) {
+				continue;
+			}
+			android.view.ViewGroup row =
+					(android.view.ViewGroup) keys.getChildAt(r);
+			for (int k = 0; k < row.getChildCount(); k++) {
+				android.view.View key = row.getChildAt(k);
+				key.setOutlineProvider(round);
+				key.setClipToOutline(true);
+				key.addOnLayoutChangeListener((v, left, top, right, bottom,
+						oldLeft, oldTop, oldRight, oldBottom) -> {
+					int wanted = keyHeight(right - left, smallest, tallest);
+					android.view.ViewGroup.LayoutParams lp =
+							v.getLayoutParams();
+					if (wanted > 0 && lp.height != wanted) {
+						lp.height = wanted;
+						v.post(() -> v.setLayoutParams(lp));
+					}
+					v.invalidateOutline();
+				});
+			}
+		}
+	}
+
+	static int keyHeight(int width, int smallest, int tallest) {
+		if (width <= 0) return 0;
+		return Math.max(smallest, Math.min(width, tallest));
+	}
+
 	private void bindDigit(int id, char digit) {
 		findViewById(id).setOnClickListener(v -> {
+			shownExpression = "";
 			input.append(digit);
 			rawInput.add(digit);
 			refresh();
@@ -107,6 +181,7 @@ public class DecoyCalculatorActivity extends Activity {
 	private void bindOp(int id, char op) {
 		findViewById(id).setOnClickListener(v -> {
 			if (input.length() == 0) return;
+			shownExpression = "";
 			char last = input.charAt(input.length() - 1);
 			if (isOp(last)) {
 				input.setLength(input.length() - 1);
@@ -121,6 +196,7 @@ public class DecoyCalculatorActivity extends Activity {
 	}
 
 	private void onClear() {
+		shownExpression = "";
 		input.setLength(0);
 		Arrays.fill(toChars(rawInput), '\0');
 		rawInput.clear();
@@ -129,15 +205,66 @@ public class DecoyCalculatorActivity extends Activity {
 
 	private void onDel() {
 		if (input.length() == 0) return;
+		shownExpression = "";
 		input.setLength(input.length() - 1);
 		if (!rawInput.isEmpty()) {
 			rawInput.remove(rawInput.size() - 1);
 		}
+		if (endsWithSign(input)) input.setLength(input.length() - 1);
 		refresh();
+	}
+
+	private void onSign() {
+		if (input.length() == 0) return;
+		shownExpression = "";
+		String flipped = toggleSign(input.toString());
+		input.setLength(0);
+		input.append(flipped);
+		refresh();
+	}
+
+	static boolean endsWithSign(CharSequence expr) {
+		int n = expr.length();
+		if (n == 0 || expr.charAt(n - 1) != OP_SUB) return false;
+		return n == 1 || isOp(expr.charAt(n - 2));
+	}
+
+	static String toggleSign(String expr) {
+		int start = expr.length();
+		while (start > 0 && !isOp(expr.charAt(start - 1))) start--;
+		if (start == expr.length()) return expr;
+		if (endsWithSign(expr.substring(0, start))) {
+			return expr.substring(0, start - 1) + expr.substring(start);
+		}
+		return expr.substring(0, start) + OP_SUB + expr.substring(start);
+	}
+
+	static String pretty(String expr) {
+		StringBuilder out = new StringBuilder();
+		for (int i = 0; i < expr.length(); i++) {
+			char c = expr.charAt(i);
+			boolean between = isOp(c) && i > 0
+					&& !isOp(expr.charAt(i - 1));
+			if (between) out.append(' ').append(symbol(c)).append(' ');
+			else out.append(symbol(c));
+		}
+		return out.toString();
+	}
+
+	private static char symbol(char c) {
+		if (c == OP_MUL) return '\u00d7';
+		if (c == OP_DIV) return '\u00f7';
+		if (c == OP_SUB) return '\u2212';
+		return c;
+	}
+
+	char[] typedSoFar() {
+		return toChars(rawInput);
 	}
 
 	private void onPercent() {
 		if (input.length() == 0) return;
+		shownExpression = "";
 		try {
 			double v = Double.parseDouble(input.toString()) / 100d;
 			input.setLength(0);
@@ -167,13 +294,16 @@ public class DecoyCalculatorActivity extends Activity {
 	private void onEquals() {
 		char[] candidate = toChars(rawInput);
 
-		Double result = evaluate(input.toString());
+		String typed = input.toString();
+		Double result = evaluate(typed);
 		input.setLength(0);
 		rawInput.clear();
 		if (result != null) {
 			input.append(format(result));
+			shownExpression = pretty(typed);
 		} else {
 			input.append("0");
+			shownExpression = "";
 		}
 		refresh();
 
@@ -215,7 +345,16 @@ public class DecoyCalculatorActivity extends Activity {
 	}
 
 	private void refresh() {
-		display.setText(input.length() == 0 ? "0" : input.toString());
+		display.setText(input.length() == 0 ? "0"
+				: pretty(input.toString()));
+		expression.setText(shownExpression);
+	}
+
+	@Override
+	protected void onPause() {
+		super.onPause();
+		shownExpression = "";
+		expression.setText("");
 	}
 
 	private static boolean isOp(char c) {

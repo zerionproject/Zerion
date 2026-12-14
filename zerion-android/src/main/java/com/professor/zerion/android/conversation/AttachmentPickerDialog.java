@@ -5,11 +5,11 @@ import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.professor.zerion.R;
@@ -66,8 +66,10 @@ public class AttachmentPickerDialog extends BottomSheetDialogFragment {
 		View view = LayoutInflater.from(getContext())
 				.inflate(R.layout.dialog_attachment_picker, null);
 		dialog.setContentView(view);
+		dialog.getBehavior().setSkipCollapsed(true);
+		dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
 
-		LinearLayout camera = view.findViewById(R.id.attachment_camera);
+		View camera = view.findViewById(R.id.attachment_camera);
 		camera.setOnClickListener(v -> {
 			if (listener != null) {
 				listener.onCameraSelected();
@@ -75,7 +77,7 @@ public class AttachmentPickerDialog extends BottomSheetDialogFragment {
 			dismiss();
 		});
 
-		LinearLayout video = view.findViewById(R.id.attachment_video);
+		View video = view.findViewById(R.id.attachment_video);
 		boolean meshMode = getArguments() != null
 				&& getArguments().getBoolean(ARG_MESH);
 		if (meshMode) video.setVisibility(View.GONE);
@@ -86,7 +88,7 @@ public class AttachmentPickerDialog extends BottomSheetDialogFragment {
 			dismiss();
 		});
 
-		LinearLayout stickers = view.findViewById(R.id.attachment_stickers);
+		View stickers = view.findViewById(R.id.attachment_stickers);
 		stickers.setOnClickListener(v -> {
 			if (listener != null) {
 				listener.onStickersSelected();
@@ -94,7 +96,7 @@ public class AttachmentPickerDialog extends BottomSheetDialogFragment {
 			dismiss();
 		});
 
-		LinearLayout phoneGallery = view.findViewById(R.id.attachment_phone_gallery);
+		View phoneGallery = view.findViewById(R.id.attachment_phone_gallery);
 		phoneGallery.setOnClickListener(v -> {
 			if (listener != null) {
 				listener.onPhoneGallerySelected();
@@ -102,7 +104,7 @@ public class AttachmentPickerDialog extends BottomSheetDialogFragment {
 			dismiss();
 		});
 
-		LinearLayout vaultGallery = view.findViewById(R.id.attachment_vault_gallery);
+		View vaultGallery = view.findViewById(R.id.attachment_vault_gallery);
 		vaultGallery.setOnClickListener(v -> {
 			if (listener != null) {
 				listener.onVaultGallerySelected();
@@ -110,7 +112,7 @@ public class AttachmentPickerDialog extends BottomSheetDialogFragment {
 			dismiss();
 		});
 
-		LinearLayout phoneDocuments = view.findViewById(R.id.attachment_phone_documents);
+		View phoneDocuments = view.findViewById(R.id.attachment_phone_documents);
 		phoneDocuments.setOnClickListener(v -> {
 			if (listener != null) {
 				listener.onPhoneDocumentsSelected();
@@ -118,7 +120,7 @@ public class AttachmentPickerDialog extends BottomSheetDialogFragment {
 			dismiss();
 		});
 
-		LinearLayout vaultDocuments = view.findViewById(R.id.attachment_vault_documents);
+		View vaultDocuments = view.findViewById(R.id.attachment_vault_documents);
 		vaultDocuments.setOnClickListener(v -> {
 			if (listener != null) {
 				listener.onVaultDocumentsSelected();

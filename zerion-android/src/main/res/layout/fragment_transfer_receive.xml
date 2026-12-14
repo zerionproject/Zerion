@@ -10,32 +10,44 @@
 		android:orientation="vertical"
 		android:paddingStart="16dp"
 		android:paddingEnd="16dp"
-		android:paddingTop="16dp"
+		android:paddingTop="8dp"
 		android:paddingBottom="24dp">
 
+		<include
+			android:id="@+id/transfer_progress"
+			layout="@layout/view_sy_transfer_progress"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content" />
+
 		<LinearLayout
+			android:id="@+id/transfer_code_card"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
+			android:layout_marginTop="14dp"
 			android:background="@drawable/bg_settings_group"
-			android:gravity="center"
-			android:minHeight="280dp"
+			android:gravity="center_horizontal"
 			android:orientation="vertical"
-			android:padding="24dp">
-
-			<com.google.android.material.progressindicator.CircularProgressIndicator
-				style="@style/Zerion.Progress.Circular"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:layout_marginBottom="24dp" />
+			android:padding="20dp"
+			android:visibility="gone">
 
 			<TextView
-				android:id="@+id/transfer_status"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:accessibilityLiveRegion="polite"
 				android:gravity="center"
-				android:text="@string/transfer_status_working"
-				android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+				android:text="@string/sy_transfer_code_label"
+				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			<TextView
+				android:id="@+id/transfer_code"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="10dp"
+				android:accessibilityLiveRegion="polite"
+				android:fontFamily="@font/plex_mono_regular"
+				android:gravity="center"
+				android:letterSpacing="0.12"
+				android:textAppearance="@style/TextAppearance.Zerion.Display"
 				android:textColor="?attr/zerionColorOnSurface" />
 
 		</LinearLayout>

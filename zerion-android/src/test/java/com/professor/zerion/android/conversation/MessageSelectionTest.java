@@ -429,10 +429,22 @@ public class MessageSelectionTest {
 				assertEquals(selected, SelectedLook.drawsSelected(row));
 				RecyclerView images = row.findViewById(R.id.imageList);
 				ImageView icon = images.getChildAt(0).findViewById(
-						R.id.imageView);
+						R.id.chDocIcon);
+				assertEquals(View.VISIBLE, images.getChildAt(0)
+						.findViewById(R.id.chDocRow).getVisibility());
 				int c = SelectedLook.iconColor(icon);
 				int bubble = SelectedLook.painted(row.findViewById(
 						R.id.layout));
+				TextView line = images.getChildAt(0).findViewById(
+						R.id.chDocLine);
+				double words = ratio(line.getCurrentTextColor(), bubble);
+				if (words < 4.5) {
+					problems.add(String.format(java.util.Locale.ROOT,
+							"%s %s document line #%08X on #%08X is %.2f:1",
+							i == 2 ? "received" : "own",
+							selected ? "selected" : "plain",
+							line.getCurrentTextColor(), bubble, words));
+				}
 				double r = ratio(c, bubble);
 				if (r < 3.0) {
 					problems.add(String.format(java.util.Locale.ROOT,

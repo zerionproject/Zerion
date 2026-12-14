@@ -17,9 +17,12 @@ import androidx.annotation.StringRes;
 import static com.professor.zerion.android.util.UiUtils.resolveColorAttribute;
 
 @NotNullByDefault
-final class ConnectionChip {
+public final class ConnectionChip {
 
-	enum State {CONNECTED, CONNECTING, OFFLINE, PAUSED, CLOCK}
+	public enum State {
+		CONNECTED, CONNECTING, NO_INTERNET, OFFLINE_MODE, OFFLINE, PAUSED,
+		CLOCK
+	}
 
 	static final int ICON_PADDING_DP = 6;
 	static final int TITLE_MIN_DP = 64;
@@ -32,9 +35,9 @@ final class ConnectionChip {
 			@Nullable Plugin.State tor, boolean internet, boolean published,
 			boolean clockSkewed, boolean entryRelayFailing,
 			int bootstrapPercent) {
-		if (offlineMode) return State.OFFLINE;
+		if (offlineMode) return State.OFFLINE_MODE;
 		if (paused) return State.PAUSED;
-		if (!internet) return State.OFFLINE;
+		if (!internet) return State.NO_INTERNET;
 		if (tor == null) return State.CONNECTING;
 		switch (TorStatusDecider.decide(false, tor, true, published,
 				clockSkewed, entryRelayFailing, bootstrapPercent)) {
@@ -42,8 +45,9 @@ final class ConnectionChip {
 			case ENTRY_RELAY_FAILING:
 				return State.CONNECTED;
 			case DISABLED:
-			case OFFLINE_MODE:
 				return State.OFFLINE;
+			case OFFLINE_MODE:
+				return State.OFFLINE_MODE;
 			case CLOCK_SKEW:
 				return State.CLOCK;
 			default:
@@ -56,6 +60,10 @@ final class ConnectionChip {
 		switch (state) {
 			case CONNECTED:
 				return R.string.connected;
+			case NO_INTERNET:
+				return R.string.hm_chip_no_internet;
+			case OFFLINE_MODE:
+				return R.string.hm_chip_offline_mode;
 			case OFFLINE:
 				return R.string.offline;
 			case PAUSED:
@@ -72,6 +80,8 @@ final class ConnectionChip {
 		switch (state) {
 			case CONNECTED:
 				return R.attr.zerionColorSuccess;
+			case NO_INTERNET:
+			case OFFLINE_MODE:
 			case OFFLINE:
 			case PAUSED:
 				return R.attr.zerionColorStatusMuted;

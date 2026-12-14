@@ -49,7 +49,8 @@ public class ContactChooserFragment extends BaseFragment
 
 		requireActivity().setTitle(R.string.introduction_activity_title);
 
-		View contentView = inflater.inflate(R.layout.list, container, false);
+		View contentView = inflater.inflate(
+				R.layout.cl_fragment_introduction_chooser, container, false);
 
 		list = contentView.findViewById(R.id.list);
 		list.setLayoutManager(new LinearLayoutManager(getActivity()));

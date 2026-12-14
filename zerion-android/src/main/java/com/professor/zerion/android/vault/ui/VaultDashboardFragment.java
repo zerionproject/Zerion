@@ -1,13 +1,9 @@
 package com.professor.zerion.android.vault.ui;
 
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.Animation;
-import android.view.animation.AnimationUtils;
 import android.widget.TextView;
 
 
@@ -31,20 +27,40 @@ public class VaultDashboardFragment extends BaseFragment {
 	@Inject
 	ViewModelProvider.Factory viewModelFactory;
 
+	@Inject
+	@com.professor.zerion.android.AppModule.ProfilePrefs
+	android.content.SharedPreferences profilePrefs;
+
+	private static final String STATE_WALLET_TARGET = "vt_wallet_target";
+	private static final String TARGET_BITCOIN = "bitcoin";
+	private static final String TARGET_MONERO = "monero";
+	private static final String TARGET_ADD = "add";
+
 	private VaultViewModel viewModel;
 	@Nullable
 	private androidx.appcompat.app.AlertDialog gateProgress;
+	@Nullable
+	private android.app.Dialog chooser;
+	@Nullable
+	private android.app.Dialog addSheet;
+	@Nullable
+	private String walletTarget;
 
 	private TextView notesCount;
 	private TextView imagesCount;
 	private TextView docsCount;
+	private TextView passwordsCount;
+	private TextView autolockChip;
 	private View notesCard;
 	private View galleryCard;
 	private View documentsCard;
 	private View passwordsCard;
-	private View walletCard;
 	private View bookmarksCard;
 	private TextView bookmarksCount;
+	private TextView bitcoinLine;
+	private TextView bitcoinBalance;
+	private TextView moneroLine;
+	private TextView moneroBalance;
 
 	public static VaultDashboardFragment newInstance() {
 		return new VaultDashboardFragment();
@@ -68,11 +84,35 @@ public class VaultDashboardFragment extends BaseFragment {
 		galleryCard = view.findViewById(R.id.gallery_card);
 		documentsCard = view.findViewById(R.id.documents_card);
 		passwordsCard = view.findViewById(R.id.passwords_card);
-		walletCard = view.findViewById(R.id.wallet_card);
+		passwordsCount = view.findViewById(R.id.vt_passwords_count);
 		bookmarksCard = view.findViewById(R.id.bookmarks_card);
 		bookmarksCount = view.findViewById(R.id.bookmarks_count);
+		autolockChip = view.findViewById(R.id.vt_home_autolock);
+		bitcoinLine = view.findViewById(R.id.vt_wallet_btc_line);
+		bitcoinBalance = view.findViewById(R.id.vt_wallet_btc_balance);
+		moneroLine = view.findViewById(R.id.vt_wallet_xmr_line);
+		moneroBalance = view.findViewById(R.id.vt_wallet_xmr_balance);
+		if (savedInstanceState != null) {
+			walletTarget = savedInstanceState.getString(STATE_WALLET_TARGET);
+		}
 
 		return view;
+	}
+
+	@Override
+	public void onSaveInstanceState(Bundle outState) {
+		super.onSaveInstanceState(outState);
+		outState.putString(STATE_WALLET_TARGET, walletTarget);
+	}
+
+	@Override
+	public void onDestroyView() {
+		if (chooser != null && chooser.isShowing()) chooser.dismiss();
+		chooser = null;
+		if (addSheet != null && addSheet.isShowing()) addSheet.dismiss();
+		addSheet = null;
+		hideGateProgress();
+		super.onDestroyView();
 	}
 
 	@Override
@@ -92,6 +132,30 @@ public class VaultDashboardFragment extends BaseFragment {
 	public void onResume() {
 		super.onResume();
 		checkVaultState();
+		showAutolock();
+		showBalances();
+	}
+
+	static String autolockLabel(android.content.res.Resources res,
+			int seconds) {
+		String span;
+		if (seconds < 0) {
+			span = res.getString(R.string.pref_lock_timeout_never);
+		} else if (seconds < 60) {
+			span = res.getQuantityString(R.plurals.duration_seconds, seconds,
+					seconds);
+		} else {
+			int minutes = seconds / 60;
+			span = res.getQuantityString(R.plurals.duration_minutes, minutes,
+					minutes);
+		}
+		return res.getString(R.string.vt_home_autolock, span);
+	}
+
+	private void showAutolock() {
+		int seconds = profilePrefs == null ? 60
+				: profilePrefs.getInt("autolock_timeout", 60);
+		autolockChip.setText(autolockLabel(getResources(), seconds));
 	}
 
 	private void checkVaultState() {
@@ -153,40 +217,103 @@ public class VaultDashboardFragment extends BaseFragment {
 			showNextFragment(VaultBookmarksFragment.newInstance());
 		});
 
-		if (walletCard != null) {
-			walletCard.setOnClickListener(v -> viewModel.beginWalletAccess());
-			TextView balance = walletCard.findViewById(R.id.wallet_card_balance);
-			viewModel.getHomeBalance().observe(getViewLifecycleOwner(),
-					shown -> {
-						String now = viewModel.homeBalanceNow();
-						balance.setText(now == null ? "" : now);
-						balance.setVisibility(now == null
-								? View.GONE : View.VISIBLE);
-					});
+		View root = requireView();
+		root.findViewById(R.id.vt_wallet_row_btc).setOnClickListener(
+				v -> openWallets(TARGET_BITCOIN));
+		root.findViewById(R.id.vt_wallet_row_xmr).setOnClickListener(
+				v -> openWallets(TARGET_MONERO));
+		root.findViewById(R.id.vt_home_add).setOnClickListener(
+				v -> showAddSheet());
+		viewModel.getHomeBalances().observe(getViewLifecycleOwner(),
+				shown -> showBalances());
+	}
+
+	private void openWallets(String target) {
+		walletTarget = target;
+		viewModel.beginWalletAccess();
+	}
+
+	private void showBalances() {
+		showBalance(bitcoinLine, bitcoinBalance,
+				viewModel.homeBalanceNow(VaultViewModel.COIN_BTC));
+		showBalance(moneroLine, moneroBalance,
+				viewModel.homeBalanceNow(VaultViewModel.COIN_XMR));
+	}
+
+	private static void showBalance(TextView line, TextView balance,
+			@Nullable String now) {
+		boolean known = now != null && !now.isEmpty();
+		balance.setText(known ? now : "");
+		balance.setVisibility(known ? View.VISIBLE : View.GONE);
+		line.setText(known ? R.string.vt_home_wallet_last_opened
+				: R.string.vt_home_wallet_closed);
+	}
+
+	private void showAddSheet() {
+		if (!isAdded()) return;
+		if (addSheet != null && addSheet.isShowing()) return;
+		addSheet = new com.professor.zerion.android.util.ActionSheet(
+				requireContext())
+				.title(getString(R.string.vault_add_to_vault_title))
+				.action(R.drawable.ic_notes, R.string.vault_add_note,
+						() -> showNextFragment(
+								SecureNoteFragment.newInstance(null)))
+				.action(R.drawable.ic_photo, R.string.vault_add_image,
+						() -> showNextFragment(
+								VaultGalleryFragment.adding()))
+				.action(R.drawable.ic_document, R.string.vault_add_document,
+						() -> showNextFragment(
+								VaultDocumentsFragment.adding()))
+				.action(R.drawable.ic_key, R.string.vault_password_add_action,
+						() -> showNextFragment(
+								VaultPasswordsFragment.adding()))
+				.action(R.drawable.ic_bookmark,
+						R.string.vault_bookmark_add_action,
+						() -> showNextFragment(
+								VaultBookmarksFragment.adding()))
+				.action(R.drawable.ic_wallet_24dp, R.string.wallet_add,
+						() -> openWallets(TARGET_ADD))
+				.show();
+	}
+
+	@Nullable
+	private Boolean moneroOverTor() {
+		try {
+			return new ViewModelProvider(requireActivity(), viewModelFactory)
+					.get(XmrViewModel.class).getNodeConfig().mode
+					!= com.professor.zerion.android.vault.wallet.xmr
+					.XmrNodeConfig.Mode.DIRECT;
+		} catch (RuntimeException e) {
+			return null;
 		}
 	}
 
-	private void showCoinSelector() {
-		if (!isAdded()) {
-			return;
-		}
-		android.view.View view = getLayoutInflater().inflate(
-				R.layout.dialog_coin_selector, null);
-		androidx.appcompat.app.AlertDialog dialog =
-				new com.professor.zerion.android.security.SecureAlertDialogBuilder(
-						requireContext())
-						.setTitle(R.string.wallet_choose_coin)
-						.setView(view)
-						.create();
-		view.findViewById(R.id.coin_bitcoin).setOnClickListener(v -> {
-			dialog.dismiss();
+	private void showChooser() {
+		if (!isAdded()) return;
+		if (chooser != null && chooser.isShowing()) return;
+		chooser = WalletChooserScreen.create(requireContext(),
+				WalletChooserScreen.COIN_BITCOIN, false,
+				moneroOverTor(), (coin, restore) -> {
+					if (!isAdded()) return;
+					if (WalletChooserScreen.COIN_MONERO.equals(coin)) {
+						showNextFragment(XmrWalletFragment.adding(restore));
+					} else {
+						showNextFragment(VaultWalletFragment.adding(restore));
+					}
+				});
+		chooser.show();
+	}
+
+	private void walletGateOpened() {
+		String target = walletTarget;
+		walletTarget = null;
+		if (TARGET_BITCOIN.equals(target)) {
 			showNextFragment(VaultWalletFragment.newInstance());
-		});
-		view.findViewById(R.id.coin_monero).setOnClickListener(v -> {
-			dialog.dismiss();
+		} else if (TARGET_MONERO.equals(target)) {
 			showNextFragment(XmrWalletFragment.newInstance());
-		});
-		dialog.show();
+		} else if (TARGET_ADD.equals(target)) {
+			showChooser();
+		}
 	}
 
 	private int dp(int value) {
@@ -385,7 +512,7 @@ public class VaultDashboardFragment extends BaseFragment {
 					}
 					viewModel.clearWalletGate();
 					if (granted) {
-						showCoinSelector();
+						walletGateOpened();
 					} else {
 						showToast(getString(R.string.wallet_wrong_password));
 					}
@@ -430,17 +557,25 @@ public class VaultDashboardFragment extends BaseFragment {
 			}
 		}
 
-		notesCount.setText(String.valueOf(notes));
-		imagesCount.setText(String.valueOf(media));
-		docsCount.setText(String.valueOf(docs));
-
 		java.util.Map<String, String> bookmarks =
 				viewModel.getBookmarks().getValue();
 		java.util.Set<String> bookmarkIds = bookmarks == null
 				? java.util.Collections.<String>emptySet() : bookmarks.keySet();
 		int saved = com.professor.zerion.android.vault.util.BookmarkRules
 				.bookmarks(items, bookmarkIds).size();
-		bookmarksCount.setText(String.valueOf(saved));
+		int passwords = com.professor.zerion.android.vault.util.BookmarkRules
+				.passwords(items, bookmarkIds).size();
+
+		notesCount.setText(itemCount(notes));
+		imagesCount.setText(itemCount(media));
+		docsCount.setText(itemCount(docs));
+		passwordsCount.setText(itemCount(passwords));
+		bookmarksCount.setText(itemCount(saved));
+	}
+
+	private String itemCount(int count) {
+		return getResources().getQuantityString(R.plurals.vt_item_count,
+				count, count);
 	}
 
 	private void showToast(String message) {
@@ -449,19 +584,11 @@ public class VaultDashboardFragment extends BaseFragment {
 	}
 
 	private void animateCardsEntrance() {
-		Handler handler = new Handler(Looper.getMainLooper());
-
 		notesCard.setAlpha(0f);
 		galleryCard.setAlpha(0f);
 		documentsCard.setAlpha(0f);
 		passwordsCard.setAlpha(0f);
 		bookmarksCard.setAlpha(0f);
-
-		View statsCard = getView().findViewById(R.id.stats_card);
-		if (statsCard != null) {
-			Animation slideDown = AnimationUtils.loadAnimation(getContext(), R.anim.slide_down_fade_in);
-			statsCard.startAnimation(slideDown);
-		}
 
 		int delay = 100;
 		animateCard(notesCard, delay);

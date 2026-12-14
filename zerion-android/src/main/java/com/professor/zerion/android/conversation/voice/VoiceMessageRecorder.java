@@ -390,9 +390,13 @@ public class VoiceMessageRecorder {
 
 		if (samplesCount == 0) return 0;
 
-		int average = (int) (sum / samplesCount);
+		return displayLevel(sum / samplesCount);
+	}
 
-		return Math.min(100, (average * 100) / 32767);
+	static int displayLevel(long averageSample) {
+		double share = Math.max(0L, Math.min(32767L, averageSample))
+				/ 32767.0;
+		return (int) Math.round(Math.sqrt(share) * 100.0);
 	}
 
 	public void stopStreamingRecording() {

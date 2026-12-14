@@ -17,6 +17,8 @@ import org.briarproject.nullsafety.ParametersNotNullByDefault;
 import javax.annotation.Nullable;
 import javax.inject.Inject;
 
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 
 import static android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK;
@@ -99,7 +101,24 @@ public class SetupActivity extends BaseActivity
 
 	@TargetApi(23)
 	private void showDozeFragment() {
-		showNextFragment(DozeFragment.newInstance());
+		getSupportFragmentManager().popBackStackImmediate(null,
+				FragmentManager.POP_BACK_STACK_INCLUSIVE);
+		showInitialFragment(DozeFragment.newInstance());
+	}
+
+	@Override
+	public void onBackPressed() {
+		Fragment shown = getSupportFragmentManager()
+				.findFragmentById(R.id.fragmentContainer);
+		if (shown instanceof DozeFragment) {
+			viewModel.backgroundStepDone();
+			return;
+		}
+		if (Boolean.TRUE.equals(viewModel.getIsCreatingAccount()
+				.getValue())) {
+			return;
+		}
+		super.onBackPressed();
 	}
 
 	private void showApp() {

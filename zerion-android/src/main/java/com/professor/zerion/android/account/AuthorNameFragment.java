@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.TextView;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -25,9 +26,7 @@ import androidx.core.view.WindowInsetsCompat;
 import static org.zerionproject.core.api.identity.AuthorConstants.MAX_AUTHOR_NAME_LENGTH;
 import org.zerionproject.core.api.identity.ReservedNames;
 import static org.zerionproject.core.util.StringUtils.toUtf8;
-import static com.professor.zerion.android.util.UiUtils.hideViewOnSmallScreen;
 import static com.professor.zerion.android.util.UiUtils.setError;
-import static com.professor.zerion.android.util.UiUtils.showOnboardingDialog;
 
 @MethodsNotNullByDefault
 @ParametersNotNullByDefault
@@ -51,12 +50,14 @@ public class AuthorNameFragment extends SetupFragment {
 				container, false);
 		authorNameWrapper = v.findViewById(R.id.nickname_entry_wrapper);
 		authorNameInput = v.findViewById(R.id.nickname_entry);
-		Button infoButton = v.findViewById(R.id.info_button);
 		nextButton = v.findViewById(R.id.next);
+		TextView step = v.findViewById(R.id.hmSetupStep);
+		step.setText(getString(R.string.setup_step_indicator, 1,
+				viewModel.needToShowDozeFragment() ? 3 : 2));
+		v.findViewById(R.id.hmSetupBack).setOnClickListener(view ->
+				requireActivity().onBackPressed());
 
 		authorNameInput.addTextChangedListener(this);
-		infoButton.setOnClickListener(view ->
-				showOnboardingDialog(requireContext(), getHelpText()));
 		nextButton.setOnClickListener(this);
 		setupKeyboardInsetsHandling(v);
 
@@ -80,12 +81,6 @@ public class AuthorNameFragment extends SetupFragment {
 
 			return windowInsets;
 		});
-	}
-
-	@Override
-	public void onStart() {
-		super.onStart();
-		hideViewOnSmallScreen(requireView().findViewById(R.id.logo));
 	}
 
 	@Override

@@ -8,57 +8,146 @@
 	android:fitsSystemWindows="true"
 	android:orientation="vertical">
 
-	<include layout="@layout/toolbar" />
-
-	<TextView
-		android:id="@+id/invitesPausedBanner"
+	<com.google.android.material.appbar.AppBarLayout
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:layout_marginHorizontal="16dp"
-		android:layout_marginTop="12dp"
-		android:background="@drawable/bg_settings_group"
-		android:clickable="true"
-		android:focusable="true"
-		android:gravity="center_vertical"
-		android:minHeight="48dp"
-		android:paddingHorizontal="16dp"
-		android:paddingVertical="12dp"
-		android:textColor="@color/zerion_text_primary"
-		android:textSize="14sp"
-		android:visibility="gone" />
+		android:background="@drawable/bg_toolbar_gradient"
+		app:elevation="0dp">
 
-	<com.google.android.material.tabs.TabLayout
-		android:id="@+id/requestsTabs"
-		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
-		android:background="@android:color/transparent"
-		app:tabIndicatorColor="?attr/zerionColorAccent"
-		app:tabSelectedTextColor="?attr/zerionColorAccentText"
-		app:tabTextColor="?attr/zerionColorOnSurfaceMuted" />
+		<com.google.android.material.appbar.MaterialToolbar
+			android:id="@+id/toolbar"
+			style="@style/Zerion.Toolbar"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:minHeight="?attr/actionBarSize"
+			android:theme="@style/ThemeOverlay.Zerion.ChatHeader">
 
-	<FrameLayout
+			<TextView
+				android:id="@+id/requestsPendingPill"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="end|center_vertical"
+				android:layout_marginEnd="16dp"
+				android:accessibilityLiveRegion="polite"
+				android:background="@drawable/bg_status_pill"
+				android:drawablePadding="8dp"
+				android:gravity="center_vertical"
+				android:letterSpacing="0.08"
+				android:minHeight="48dp"
+				android:paddingStart="14dp"
+				android:paddingEnd="14dp"
+				android:textAllCaps="true"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				android:visibility="gone"
+				app:drawableStartCompat="@drawable/ic_dot_warning" />
+
+		</com.google.android.material.appbar.MaterialToolbar>
+
+	</com.google.android.material.appbar.AppBarLayout>
+
+	<androidx.core.widget.NestedScrollView
+		android:id="@+id/requestsScroll"
 		android:layout_width="match_parent"
 		android:layout_height="0dp"
-		android:layout_weight="1">
+		android:layout_weight="1"
+		android:fillViewport="true">
 
-		<androidx.recyclerview.widget.RecyclerView
-			android:id="@+id/requestsList"
+		<LinearLayout
 			android:layout_width="match_parent"
-			android:layout_height="match_parent"
-			android:clipToPadding="false"
-			android:paddingTop="4dp"
-			android:paddingBottom="16dp" />
-
-		<TextView
-			android:id="@+id/requestsEmpty"
-			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:layout_gravity="center"
-			android:padding="24dp"
-			android:textColor="@color/zerion_text_secondary"
-			android:textSize="15sp"
-			android:visibility="gone" />
+			android:orientation="vertical"
+			android:paddingHorizontal="16dp"
+			android:paddingBottom="24dp">
 
-	</FrameLayout>
+			<TextView
+				android:id="@+id/requestsHeading"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginHorizontal="8dp"
+				android:layout_marginTop="4dp"
+				android:accessibilityHeading="true"
+				android:text="@string/requests_title"
+				android:textAppearance="@style/TextAppearance.Zerion.Display"
+				android:textColor="?attr/zerionColorOnSurface" />
+
+			<TextView
+				android:id="@+id/invitesPausedBanner"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="12dp"
+				android:background="@drawable/bg_settings_group"
+				android:clickable="true"
+				android:focusable="true"
+				android:gravity="center_vertical"
+				android:minHeight="48dp"
+				android:paddingHorizontal="16dp"
+				android:paddingVertical="12dp"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurface"
+				android:visibility="gone" />
+
+			<LinearLayout
+				android:id="@+id/requestsCard"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:background="@drawable/bg_settings_group"
+				android:orientation="vertical"
+				android:paddingVertical="6dp">
+
+				<androidx.recyclerview.widget.RecyclerView
+					android:id="@+id/requestsList"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:nestedScrollingEnabled="false"
+					android:overScrollMode="never" />
+
+				<TextView
+					android:id="@+id/requestsEmpty"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center"
+					android:padding="24dp"
+					android:text="@string/requests_empty_received"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorOnSurfaceMuted"
+					android:visibility="gone" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/requestsInfo"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="14dp"
+				android:background="@drawable/bg_settings_info_card"
+				android:orientation="horizontal"
+				android:padding="16dp">
+
+				<ImageView
+					android:layout_width="22dp"
+					android:layout_height="22dp"
+					android:layout_marginTop="1dp"
+					android:importantForAccessibility="no"
+					android:src="@drawable/ic_timer"
+					app:tint="?attr/zerionColorAccentText" />
+
+				<TextView
+					android:id="@+id/requestsInfoText"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="12dp"
+					android:layout_weight="1"
+					android:lineSpacingExtra="2dp"
+					android:text="@string/cl_requests_info"
+					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+					android:textColor="?attr/zerionColorOnSurface" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+	</androidx.core.widget.NestedScrollView>
 
 </LinearLayout>

@@ -1,43 +1,112 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<LinearLayout
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
 	android:background="@drawable/bg_zerion_gradient"
-	android:fitsSystemWindows="true">
+	android:fitsSystemWindows="true"
+	android:orientation="vertical">
 
 	<androidx.appcompat.widget.Toolbar
 		android:id="@+id/pendingApplicationsToolbar"
 		android:layout_width="match_parent"
 		android:layout_height="?attr/actionBarSize"
 		android:background="@drawable/bg_toolbar_gradient"
-		app:layout_constraintTop_toTopOf="parent"
 		app:title="@string/channels_access_requests_title"
 		app:titleTextAppearance="@style/TextAppearance.Zerion.ToolbarTitle"
 		app:titleTextColor="?attr/zerionColorOnSurface" />
 
-	<androidx.recyclerview.widget.RecyclerView
-		android:id="@+id/pendingApplicationsRecycler"
-		android:layout_width="match_parent"
-		android:layout_height="0dp"
-		android:paddingTop="6dp"
-		android:paddingBottom="24dp"
-		app:layout_constraintBottom_toBottomOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/pendingApplicationsToolbar" />
-
-	<TextView
-		android:id="@+id/pendingApplicationsEmptyView"
+	<com.professor.zerion.android.view.WrapRow
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:gravity="center"
-		android:paddingStart="32dp"
-		android:paddingEnd="32dp"
-		android:paddingTop="64dp"
-		android:text="@string/channels_access_requests_empty"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingStart="20dp"
+		android:paddingEnd="12dp">
+
+		<TextView
+			android:id="@+id/pendingSubtitle"
+			style="@style/GcPageSubtitle"
+			android:layout_width="0dp"
+			android:layout_weight="1"
+			tools:text="Field notes · Approval required" />
+
+		<TextView
+			android:id="@+id/pendingWaitingChip"
+			style="@style/GcPill"
+			android:layout_marginStart="8dp"
+			android:visibility="gone"
+			app:drawableStartCompat="@drawable/gc_dot_accent"
+			tools:text="3 waiting"
+			tools:visibility="visible" />
+
+	</com.professor.zerion.android.view.WrapRow>
+
+	<TextView
+		android:id="@+id/pendingIntro"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="4dp"
+		android:paddingStart="20dp"
+		android:paddingEnd="20dp"
+		android:text="@string/gc_requests_intro"
 		android:textColor="?attr/zerionColorOnSurfaceMuted"
-		android:visibility="gone"
-		app:layout_constraintTop_toBottomOf="@+id/pendingApplicationsToolbar"
 		android:textAppearance="@style/TextAppearance.Zerion.BodySmall" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+	<FrameLayout
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1">
+
+		<androidx.recyclerview.widget.RecyclerView
+			android:id="@+id/pendingApplicationsRecycler"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="12dp"
+			android:layout_marginEnd="12dp"
+			android:layout_marginTop="12dp"
+			android:background="@drawable/bg_settings_group"
+			android:paddingTop="6dp"
+			android:paddingBottom="6dp" />
+
+		<TextView
+			android:id="@+id/pendingApplicationsEmptyView"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center"
+			android:paddingStart="32dp"
+			android:paddingEnd="32dp"
+			android:paddingTop="48dp"
+			android:text="@string/channels_access_requests_empty"
+			android:textColor="?attr/zerionColorOnSurfaceMuted"
+			android:visibility="gone"
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall" />
+
+	</FrameLayout>
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/pendingRenewButton"
+		style="@style/Zerion.Button.Outlined.Themed"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="16dp"
+		android:layout_marginEnd="16dp"
+		android:layout_marginTop="8dp"
+		android:text="@string/channels_action_renew_link"
+		android:visibility="gone"
+		tools:visibility="visible" />
+
+	<TextView
+		android:id="@+id/pendingRenewNote"
+		style="@style/GcFooterNote"
+		android:layout_marginStart="20dp"
+		android:layout_marginEnd="20dp"
+		android:layout_marginTop="6dp"
+		android:layout_marginBottom="12dp"
+		android:text="@string/channels_settings_renew_summary"
+		android:visibility="gone"
+		tools:visibility="visible" />
+
+</LinearLayout>

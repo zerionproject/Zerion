@@ -35,6 +35,7 @@ class SetupViewModel extends AndroidViewModel {
 	private String authorName;
 	@Nullable
 	private char[] password;
+	private volatile boolean accountExisted = false;
 	private final MutableLiveEvent<State> state = new MutableLiveEvent<>();
 	private final MutableLiveData<Boolean> isCreatingAccount =
 			new MutableLiveData<>(false);
@@ -58,7 +59,8 @@ class SetupViewModel extends AndroidViewModel {
 
 		ioExecutor.execute(() -> {
 			if (accountManager.accountExists()) {
-				throw new AssertionError();
+				accountExisted = true;
+				state.postEvent(CREATED);
 			} else {
 				state.postEvent(AUTHOR_NAME);
 			}
@@ -95,8 +97,9 @@ class SetupViewModel extends AndroidViewModel {
 		return dozeHelper.needToShowDoNotKillMeFragment(getApplication());
 	}
 
-	void dozeExceptionConfirmed() {
-		createAccount();
+	void backgroundStepDone() {
+		BackgroundStepSeen.mark();
+		state.setEvent(CREATED);
 	}
 
 	@Nullable
@@ -105,6 +108,7 @@ class SetupViewModel extends AndroidViewModel {
 	}
 
 	private void createAccount() {
+		if (accountExisted) throw new IllegalStateException();
 		if (authorName == null) throw new IllegalStateException();
 		if (password == null) throw new IllegalStateException();
 		isCreatingAccount.setValue(true);
@@ -112,7 +116,8 @@ class SetupViewModel extends AndroidViewModel {
 		ioExecutor.execute(() -> {
 			try {
 				if (accountManager.createAccount(authorName, pw)) {
-					state.postEvent(CREATED);
+					state.postEvent(needToShowDozeFragment()
+							? DOZE : CREATED);
 				} else {
 					state.postEvent(FAILED);
 				}

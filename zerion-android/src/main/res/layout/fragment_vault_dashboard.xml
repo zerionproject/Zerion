@@ -15,455 +15,335 @@
 			android:layout_height="wrap_content"
 			android:orientation="vertical"
 			android:paddingHorizontal="16dp"
-			android:paddingTop="16dp"
+			android:paddingTop="4dp"
 			android:paddingBottom="32dp">
+
+			<TextView
+				android:id="@+id/vt_home_autolock"
+				style="@style/Zerion.Vault.Pill"
+				android:layout_gravity="end"
+				tools:text="Auto-lock, 5 minutes" />
 
 			<LinearLayout
 				android:id="@+id/stats_card"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
+				android:gravity="center_vertical"
 				android:orientation="horizontal"
-				android:background="@drawable/bg_settings_group"
-				android:paddingVertical="18dp">
+				android:paddingStart="6dp"
+				android:paddingEnd="6dp">
 
-				<LinearLayout
+				<TextView
+					style="@style/Zerion.Vault.Kicker"
 					android:layout_width="0dp"
-					android:layout_height="wrap_content"
 					android:layout_weight="1"
-					android:orientation="vertical"
-					android:gravity="center">
+					android:text="@string/vt_home_subtitle" />
 
-					<TextView
-						android:id="@+id/notes_count"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:textSize="26sp"
-						android:textStyle="bold"
-						android:fontFamily="@font/space_grotesk"
-						android:textColor="?attr/zerionColorAccentIcon"
-						tools:text="12" />
-
-					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="2dp"
-						android:text="@string/vault_stat_notes"
-						android:textSize="11sp"
-						android:letterSpacing="0.05"
-						android:textColor="@color/zerion_text_secondary" />
-
-				</LinearLayout>
-
-				<View
-					android:layout_width="1dp"
-					android:layout_height="36dp"
-					android:layout_gravity="center_vertical"
-					android:background="@color/zerion_divider" />
-
-				<LinearLayout
-					android:layout_width="0dp"
+				<com.google.android.material.floatingactionbutton.FloatingActionButton
+					android:id="@+id/vt_home_add"
+					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical"
-					android:gravity="center">
-
-					<TextView
-						android:id="@+id/images_count"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:textSize="26sp"
-						android:textStyle="bold"
-						android:fontFamily="@font/space_grotesk"
-						android:textColor="?attr/zerionColorAccentIcon"
-						tools:text="3" />
-
-					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="2dp"
-						android:text="@string/vault_stat_images"
-						android:textSize="11sp"
-						android:letterSpacing="0.05"
-						android:textColor="@color/zerion_text_secondary" />
-
-				</LinearLayout>
-
-				<View
-					android:layout_width="1dp"
-					android:layout_height="36dp"
-					android:layout_gravity="center_vertical"
-					android:background="@color/zerion_divider" />
-
-				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical"
-					android:gravity="center">
-
-					<TextView
-						android:id="@+id/docs_count"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:textSize="26sp"
-						android:textStyle="bold"
-						android:fontFamily="@font/space_grotesk"
-						android:textColor="?attr/zerionColorAccentIcon"
-						tools:text="0" />
-
-					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="2dp"
-						android:text="@string/vault_stat_documents"
-						android:textSize="11sp"
-						android:letterSpacing="0.05"
-						android:textColor="@color/zerion_text_secondary" />
-
-				</LinearLayout>
-
-				<View
-					android:layout_width="1dp"
-					android:layout_height="36dp"
-					android:layout_gravity="center_vertical"
-					android:background="@color/zerion_divider" />
-
-				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical"
-					android:gravity="center">
-
-					<TextView
-						android:id="@+id/bookmarks_count"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:textSize="26sp"
-						android:textStyle="bold"
-						android:fontFamily="@font/space_grotesk"
-						android:textColor="?attr/zerionColorAccentIcon"
-						tools:text="0" />
-
-					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="2dp"
-						android:text="@string/vault_card_bookmarks_title"
-						android:textSize="11sp"
-						android:letterSpacing="0.05"
-						android:textColor="@color/zerion_text_secondary" />
-
-				</LinearLayout>
+					android:layout_marginStart="12dp"
+					android:contentDescription="@string/vault_add_to_vault_title"
+					android:src="@drawable/ic_add_24dp"
+					app:backgroundTint="?attr/zerionColorAccent"
+					app:elevation="0dp"
+					app:rippleColor="@color/zerion_on_accent_ripple"
+					app:shapeAppearanceOverlay="@style/ShapeAppearance.Zerion.Circle"
+					app:tint="?attr/zerionColorOnAccent" />
 
 			</LinearLayout>
 
 			<GridLayout
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginTop="14dp"
-				android:columnCount="2"
-				android:rowCount="3"
+				android:layout_marginTop="10dp"
 				android:alignmentMode="alignMargins"
-				android:columnOrderPreserved="false"
-				android:rowOrderPreserved="false">
+				android:columnCount="2">
 
 				<LinearLayout
 					android:id="@+id/notes_card"
-					android:layout_width="0dp"
-					android:layout_height="148dp"
-					android:layout_columnWeight="1"
-					android:layout_margin="6dp"
-					android:orientation="vertical"
-					android:padding="18dp"
-					android:background="@drawable/bg_settings_group"
-					android:foreground="?attr/selectableItemBackground"
-					android:clickable="true"
-					android:focusable="true">
+					style="@style/Zerion.Vault.Tile">
 
-					<FrameLayout
-						android:layout_width="44dp"
-						android:layout_height="44dp"
-						android:background="@drawable/bg_icon_circle_inset">
-
-						<ImageView
-							android:layout_width="22dp"
-							android:layout_height="22dp"
-							android:layout_gravity="center"
-							android:src="@drawable/ic_notes"
-							app:tint="?attr/zerionColorAccentIcon"
-							android:importantForAccessibility="no" />
-
-					</FrameLayout>
+					<ImageView
+						android:layout_width="26dp"
+						android:layout_height="26dp"
+						android:importantForAccessibility="no"
+						android:src="@drawable/ic_notes"
+						app:tint="?attr/zerionColorAccentIcon" />
 
 					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="14dp"
-						android:text="@string/vault_card_notes_title"
-						android:textSize="16sp"
-						android:textStyle="bold"
-						android:textColor="@color/zerion_text_primary" />
+						style="@style/Zerion.Vault.Tile.Title"
+						android:text="@string/vault_card_notes_title" />
 
 					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="2dp"
-						android:text="@string/vault_card_notes_subtitle"
-						android:textSize="12sp"
-						android:textColor="@color/zerion_text_secondary" />
+						android:id="@+id/notes_count"
+						style="@style/Zerion.Vault.Tile.Count"
+						tools:text="12 items" />
 
 				</LinearLayout>
 
 				<LinearLayout
 					android:id="@+id/gallery_card"
-					android:layout_width="0dp"
-					android:layout_height="148dp"
-					android:layout_columnWeight="1"
-					android:layout_margin="6dp"
-					android:orientation="vertical"
-					android:padding="18dp"
-					android:background="@drawable/bg_settings_group"
-					android:foreground="?attr/selectableItemBackground"
-					android:clickable="true"
-					android:focusable="true">
+					style="@style/Zerion.Vault.Tile">
 
-					<FrameLayout
-						android:layout_width="44dp"
-						android:layout_height="44dp"
-						android:background="@drawable/bg_icon_circle_inset">
-
-						<ImageView
-							android:layout_width="22dp"
-							android:layout_height="22dp"
-							android:layout_gravity="center"
-							android:src="@drawable/ic_photo"
-							app:tint="?attr/zerionColorAccentIcon"
-							android:importantForAccessibility="no" />
-
-					</FrameLayout>
+					<ImageView
+						android:layout_width="26dp"
+						android:layout_height="26dp"
+						android:importantForAccessibility="no"
+						android:src="@drawable/ic_photo"
+						app:tint="?attr/zerionColorAccentIcon" />
 
 					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="14dp"
-						android:text="@string/vault_card_gallery_title"
-						android:textSize="16sp"
-						android:textStyle="bold"
-						android:textColor="@color/zerion_text_primary" />
+						style="@style/Zerion.Vault.Tile.Title"
+						android:text="@string/vault_card_gallery_title" />
 
 					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="2dp"
-						android:text="@string/vault_card_gallery_subtitle"
-						android:textSize="12sp"
-						android:textColor="@color/zerion_text_secondary" />
+						android:id="@+id/images_count"
+						style="@style/Zerion.Vault.Tile.Count"
+						tools:text="12 items" />
 
 				</LinearLayout>
 
 				<LinearLayout
 					android:id="@+id/documents_card"
-					android:layout_width="0dp"
-					android:layout_height="148dp"
-					android:layout_columnWeight="1"
-					android:layout_margin="6dp"
-					android:orientation="vertical"
-					android:padding="18dp"
-					android:background="@drawable/bg_settings_group"
-					android:foreground="?attr/selectableItemBackground"
-					android:clickable="true"
-					android:focusable="true">
+					style="@style/Zerion.Vault.Tile">
 
-					<FrameLayout
-						android:layout_width="44dp"
-						android:layout_height="44dp"
-						android:background="@drawable/bg_icon_circle_inset">
-
-						<ImageView
-							android:layout_width="22dp"
-							android:layout_height="22dp"
-							android:layout_gravity="center"
-							android:src="@drawable/ic_document"
-							app:tint="?attr/zerionColorAccentIcon"
-							android:importantForAccessibility="no" />
-
-					</FrameLayout>
+					<ImageView
+						android:layout_width="26dp"
+						android:layout_height="26dp"
+						android:importantForAccessibility="no"
+						android:src="@drawable/ic_document"
+						app:tint="?attr/zerionColorAccentIcon" />
 
 					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="14dp"
-						android:text="@string/vault_card_documents_title"
-						android:textSize="16sp"
-						android:textStyle="bold"
-						android:textColor="@color/zerion_text_primary" />
+						style="@style/Zerion.Vault.Tile.Title"
+						android:text="@string/vault_card_documents_title" />
 
 					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="2dp"
-						android:text="@string/vault_card_documents_subtitle"
-						android:textSize="12sp"
-						android:textColor="@color/zerion_text_secondary" />
+						android:id="@+id/docs_count"
+						style="@style/Zerion.Vault.Tile.Count"
+						tools:text="12 items" />
 
 				</LinearLayout>
 
 				<LinearLayout
 					android:id="@+id/passwords_card"
-					android:layout_width="0dp"
-					android:layout_height="148dp"
-					android:layout_columnWeight="1"
-					android:layout_margin="6dp"
-					android:orientation="vertical"
-					android:padding="18dp"
-					android:background="@drawable/bg_settings_group"
-					android:foreground="?attr/selectableItemBackground"
-					android:clickable="true"
-					android:focusable="true">
+					style="@style/Zerion.Vault.Tile">
 
-					<FrameLayout
-						android:layout_width="44dp"
-						android:layout_height="44dp"
-						android:background="@drawable/bg_icon_circle_inset">
-
-						<ImageView
-							android:layout_width="22dp"
-							android:layout_height="22dp"
-							android:layout_gravity="center"
-							android:src="@drawable/ic_key"
-							app:tint="?attr/zerionColorAccentIcon"
-							android:importantForAccessibility="no" />
-
-					</FrameLayout>
+					<ImageView
+						android:layout_width="26dp"
+						android:layout_height="26dp"
+						android:importantForAccessibility="no"
+						android:src="@drawable/ic_key"
+						app:tint="?attr/zerionColorAccentIcon" />
 
 					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="14dp"
-						android:text="@string/vault_card_passwords_title"
-						android:textSize="16sp"
-						android:textStyle="bold"
-						android:textColor="@color/zerion_text_primary" />
+						style="@style/Zerion.Vault.Tile.Title"
+						android:text="@string/vault_card_passwords_title" />
 
 					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="2dp"
-						android:text="@string/vault_card_passwords_subtitle"
-						android:textSize="12sp"
-						android:textColor="@color/zerion_text_secondary" />
-
-				</LinearLayout>
-
-				<LinearLayout
-					android:id="@+id/wallet_card"
-					android:layout_width="0dp"
-					android:layout_height="148dp"
-					android:layout_columnWeight="1"
-					android:layout_margin="6dp"
-					android:orientation="vertical"
-					android:padding="18dp"
-					android:background="@drawable/bg_settings_group"
-					android:foreground="?attr/selectableItemBackground"
-					android:clickable="true"
-					android:focusable="true">
-
-					<FrameLayout
-						android:layout_width="44dp"
-						android:layout_height="44dp"
-						android:background="@drawable/bg_icon_circle_inset">
-
-						<ImageView
-							android:layout_width="22dp"
-							android:layout_height="22dp"
-							android:layout_gravity="center"
-							android:src="@drawable/ic_wallet_24dp"
-							app:tint="?attr/zerionColorAccentIcon"
-							android:importantForAccessibility="no" />
-
-					</FrameLayout>
-
-					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="14dp"
-						android:text="@string/wallet_card_title"
-						android:textSize="16sp"
-						android:textStyle="bold"
-						android:textColor="@color/zerion_text_primary" />
-
-					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="2dp"
-						android:text="@string/wallet_card_summary"
-						android:textSize="12sp"
-						android:visibility="gone"
-						android:textColor="@color/zerion_text_secondary" />
-
-					<TextView
-						android:id="@+id/wallet_card_balance"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="2dp"
-						android:ellipsize="end"
-						android:fontFamily="@font/plex_mono_medium"
-						android:maxLines="1"
-						android:textColor="@color/zerion_text_secondary"
-						android:textSize="12sp"
-						android:visibility="gone" />
+						android:id="@+id/vt_passwords_count"
+						style="@style/Zerion.Vault.Tile.Count"
+						tools:text="12 items" />
 
 				</LinearLayout>
 
 				<LinearLayout
 					android:id="@+id/bookmarks_card"
-					android:layout_width="0dp"
-					android:layout_height="148dp"
-					android:layout_columnWeight="1"
-					android:layout_margin="6dp"
-					android:orientation="vertical"
-					android:padding="18dp"
-					android:background="@drawable/bg_settings_group"
-					android:foreground="?attr/selectableItemBackground"
-					android:clickable="true"
-					android:focusable="true">
+					style="@style/Zerion.Vault.Tile">
 
-					<FrameLayout
-						android:layout_width="44dp"
-						android:layout_height="44dp"
-						android:background="@drawable/bg_icon_circle_inset">
-
-						<ImageView
-							android:layout_width="22dp"
-							android:layout_height="22dp"
-							android:layout_gravity="center"
-							android:src="@drawable/ic_bookmark"
-							app:tint="?attr/zerionColorAccentIcon"
-							android:importantForAccessibility="no" />
-
-					</FrameLayout>
+					<ImageView
+						android:layout_width="26dp"
+						android:layout_height="26dp"
+						android:importantForAccessibility="no"
+						android:src="@drawable/ic_bookmark"
+						app:tint="?attr/zerionColorAccentIcon" />
 
 					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="14dp"
-						android:text="@string/vault_card_bookmarks_title"
-						android:textSize="16sp"
-						android:textStyle="bold"
-						android:textColor="@color/zerion_text_primary" />
+						style="@style/Zerion.Vault.Tile.Title"
+						android:text="@string/vault_card_bookmarks_title" />
 
 					<TextView
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="2dp"
-						android:text="@string/vault_card_bookmarks_subtitle"
-						android:textSize="12sp"
-						android:textColor="@color/zerion_text_secondary" />
+						android:id="@+id/bookmarks_count"
+						style="@style/Zerion.Vault.Tile.Count"
+						tools:text="12 items" />
 
 				</LinearLayout>
 
 			</GridLayout>
+
+			<LinearLayout
+				android:id="@+id/vt_wallets_card"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginHorizontal="6dp"
+				android:layout_marginTop="10dp"
+				android:background="@drawable/bg_settings_group"
+				android:orientation="vertical"
+				android:paddingTop="16dp"
+				android:paddingBottom="6dp">
+
+				<TextView
+					style="@style/Zerion.Vault.Kicker.Accent"
+					android:layout_marginStart="16dp"
+					android:layout_marginEnd="16dp"
+					android:layout_marginBottom="4dp"
+					android:accessibilityHeading="true"
+					android:text="@string/vt_home_wallets_title" />
+
+				<LinearLayout
+					android:id="@+id/vt_wallet_row_btc"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:background="?attr/selectableItemBackground"
+					android:clickable="true"
+					android:focusable="true"
+					android:gravity="center_vertical"
+					android:minHeight="64dp"
+					android:orientation="horizontal"
+					android:paddingStart="16dp"
+					android:paddingTop="10dp"
+					android:paddingEnd="12dp"
+					android:paddingBottom="10dp">
+
+					<TextView
+						android:layout_width="44dp"
+						android:layout_height="44dp"
+						android:background="@drawable/vt_bg_coin_badge"
+						android:gravity="center"
+						android:importantForAccessibility="no"
+						android:text="@string/vt_coin_code_btc"
+						android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+						android:textColor="?attr/zerionColorOnSurface" />
+
+					<LinearLayout
+						android:layout_width="0dp"
+						android:layout_height="wrap_content"
+						android:layout_marginStart="12dp"
+						android:layout_weight="1"
+						android:orientation="vertical">
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:text="@string/wallet_asset_bitcoin"
+							android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+							android:textColor="?attr/zerionColorOnSurface" />
+
+						<TextView
+							android:id="@+id/vt_wallet_btc_line"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="2dp"
+							android:text="@string/vt_home_wallet_closed"
+							android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+							android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+					</LinearLayout>
+
+					<TextView
+						android:id="@+id/vt_wallet_btc_balance"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginStart="8dp"
+						android:fontFamily="@font/plex_mono_medium"
+						android:maxLines="1"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurface"
+						android:visibility="gone" />
+
+					<ImageView
+						android:layout_width="20dp"
+						android:layout_height="20dp"
+						android:layout_marginStart="6dp"
+						android:importantForAccessibility="no"
+						android:src="@drawable/ic_chevron_right"
+						app:tint="?attr/zerionColorOnSurfaceMuted" />
+
+				</LinearLayout>
+
+				<LinearLayout
+					android:id="@+id/vt_wallet_row_xmr"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:background="?attr/selectableItemBackground"
+					android:clickable="true"
+					android:focusable="true"
+					android:gravity="center_vertical"
+					android:minHeight="64dp"
+					android:orientation="horizontal"
+					android:paddingStart="16dp"
+					android:paddingTop="10dp"
+					android:paddingEnd="12dp"
+					android:paddingBottom="10dp">
+
+					<TextView
+						android:layout_width="44dp"
+						android:layout_height="44dp"
+						android:background="@drawable/vt_bg_coin_badge"
+						android:gravity="center"
+						android:importantForAccessibility="no"
+						android:text="@string/vt_coin_code_xmr"
+						android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+						android:textColor="?attr/zerionColorOnSurface" />
+
+					<LinearLayout
+						android:layout_width="0dp"
+						android:layout_height="wrap_content"
+						android:layout_marginStart="12dp"
+						android:layout_weight="1"
+						android:orientation="vertical">
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:text="@string/wallet_asset_monero"
+							android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+							android:textColor="?attr/zerionColorOnSurface" />
+
+						<TextView
+							android:id="@+id/vt_wallet_xmr_line"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="2dp"
+							android:text="@string/vt_home_wallet_closed"
+							android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+							android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+					</LinearLayout>
+
+					<TextView
+						android:id="@+id/vt_wallet_xmr_balance"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginStart="8dp"
+						android:fontFamily="@font/plex_mono_medium"
+						android:maxLines="1"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurface"
+						android:visibility="gone" />
+
+					<ImageView
+						android:layout_width="20dp"
+						android:layout_height="20dp"
+						android:layout_marginStart="6dp"
+						android:importantForAccessibility="no"
+						android:src="@drawable/ic_chevron_right"
+						app:tint="?attr/zerionColorOnSurfaceMuted" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginHorizontal="10dp"
+				android:layout_marginTop="10dp"
+				android:text="@string/vt_home_wallets_note"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
 		</LinearLayout>
 

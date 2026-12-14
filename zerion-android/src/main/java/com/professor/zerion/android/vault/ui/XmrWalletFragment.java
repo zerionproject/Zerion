@@ -47,6 +47,18 @@ public class XmrWalletFragment extends BaseFragment {
 		return new XmrWalletFragment();
 	}
 
+	private static final String ARG_START = "vt_start";
+	private static final int START_CREATE = 1;
+	private static final int START_RESTORE = 2;
+
+	public static XmrWalletFragment adding(boolean restore) {
+		XmrWalletFragment f = new XmrWalletFragment();
+		Bundle args = new Bundle();
+		args.putInt(ARG_START, restore ? START_RESTORE : START_CREATE);
+		f.setArguments(args);
+		return f;
+	}
+
 	@Override
 	public String getUniqueTag() {
 		return TAG;
@@ -80,6 +92,13 @@ public class XmrWalletFragment extends BaseFragment {
 	public void onViewCreated(View view, @Nullable Bundle state) {
 		super.onViewCreated(view, state);
 		if (state == null) XmrNodeSettings.promptIfPaused(this, viewModel);
+		Bundle args = getArguments();
+		int start = args == null ? 0 : args.getInt(ARG_START, 0);
+		if (start != 0) {
+			args.remove(ARG_START);
+			if (start == START_RESTORE) showImportDialog();
+			else showCreateDialog();
+		}
 	}
 
 	private void observe() {
@@ -224,43 +243,51 @@ public class XmrWalletFragment extends BaseFragment {
 	}
 
 	private void showAddSheet() {
-		track(new com.professor.zerion.android.util.ActionSheet(
-				requireContext())
-				.title(getString(R.string.wallet_xmr_add_title))
-				.action(R.drawable.ic_add_24dp,
-						R.string.wallet_xmr_add_create,
-						this::showCreateDialog)
-				.action(R.drawable.ic_file_download,
-						R.string.wallet_xmr_add_import,
-						this::showImportDialog)
-				.create()).show();
+		Boolean overTor;
+		try {
+			overTor = viewModel.getNodeConfig().mode
+					!= com.professor.zerion.android.vault.wallet.xmr
+					.XmrNodeConfig.Mode.DIRECT;
+		} catch (RuntimeException e) {
+			overTor = null;
+		}
+		List<WalletRecord> known = viewModel.getWallets().getValue();
+		track(WalletChooserScreen.create(requireContext(),
+				WalletChooserScreen.COIN_MONERO,
+				known != null && known.isEmpty(), overTor, (coin, restore) -> {
+					if (!isAdded()) return;
+					if (WalletChooserScreen.COIN_BITCOIN.equals(coin)) {
+						showNextFragment(VaultWalletFragment.adding(restore));
+					} else if (restore) {
+						showImportDialog();
+					} else {
+						showCreateDialog();
+					}
+				})).show();
 	}
 
 	private void showCreateDialog() {
-		LinearLayout box = column();
-		EditText name = field(box, getString(R.string.wallet_name_hint), false);
-		EditText pw = field(box, getString(R.string.wallet_password_prompt), true);
-		EditText confirm = field(box,
-				getString(R.string.wallet_confirm_password), true);
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.wallet_xmr_add_create)
-				.setView(box)
-				.setPositiveButton(android.R.string.ok, (d, wch) -> {
-					char[] p1 = chars(pw);
-					char[] p2 = chars(confirm);
-					String nm = name.getText().toString().trim();
-					if (nm.isEmpty() || p1.length == 0
-							|| !java.util.Arrays.equals(p1, p2)) {
-						toast(getString(R.string.wallet_xmr_create_invalid));
-						wipe(p1);
-						wipe(p2);
-						return;
-					}
-					wipe(p2);
-					viewModel.createWallet(nm, p1);
-				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.create()).show();
+		WalletCreateScreen screen = WalletCreateScreen.open(requireContext(),
+				R.string.wallet_asset_monero, R.string.vt_create_info_monero);
+		EditText name = screen.name;
+		EditText pw = screen.password;
+		EditText confirm = screen.confirm;
+		screen.create.setOnClickListener(x -> {
+			char[] p1 = chars(pw);
+			char[] p2 = chars(confirm);
+			String nm = name.getText().toString().trim();
+			if (nm.isEmpty() || p1.length == 0
+					|| !java.util.Arrays.equals(p1, p2)) {
+				toast(getString(R.string.wallet_xmr_create_invalid));
+				wipe(p1);
+				wipe(p2);
+				return;
+			}
+			wipe(p2);
+			viewModel.createWallet(nm, p1);
+			screen.dialog.dismiss();
+		});
+		track(screen.dialog).show();
 	}
 
 	private void showImportDialog() {

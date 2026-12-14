@@ -13,6 +13,7 @@ import com.professor.zerion.R;
 import com.professor.zerion.android.attachment.AttachmentItemResult;
 import com.professor.zerion.android.attachment.AttachmentManager;
 import com.professor.zerion.android.attachment.AttachmentResult;
+import com.professor.zerion.android.attachment.MediaRefusalDialog;
 import com.professor.zerion.android.view.ImagePreview.ImagePreviewListener;
 import org.zerionproject.app.api.attachment.AttachmentHeader;
 import org.zerionproject.app.api.messaging.ViewOnceMedia;
@@ -79,7 +80,7 @@ public class TextAttachmentController extends TextSendController
 		sendButton = (CompositeSendButton) compositeSendButton;
 		sendButton.setOnAttachmentClickListener(view -> onImageButtonClicked());
 		sendButton.setOnSendLongClickListener(view -> {
-			showDisappearingTimerPopup();
+			if (!isSecretNoteMode()) showDisappearingTimerPopup();
 			return true;
 		});
 	}
@@ -164,15 +165,22 @@ public class TextAttachmentController extends TextSendController
 		return super.isSendButtonEnabled() && !loadingUris;
 	}
 
+	public boolean hasAttachments() {
+		return loadingUris || !imageUris.isEmpty();
+	}
+
 	@Override
 	protected boolean isBombVisible() {
+		if (isSecretNoteMode()) return false;
 		boolean hasOneTimeTimer = expectedTimer != -1L;
 		return (super.isBombVisible() || hasOneTimeTimer) && (!textIsEmpty || !imageUris.isEmpty());
 	}
 
 	@Override
 	protected CharSequence getCurrentTextHint() {
-		if (viewOnceToggle != null && viewOnceToggle.isChecked()) {
+		if (isSecretNoteMode()) {
+			return super.getCurrentTextHint();
+		} else if (viewOnceToggle != null && viewOnceToggle.isChecked()) {
 			return textInput.getContext().getString(R.string.view_once);
 		} else if (imageUris.isEmpty()) {
 			return super.getCurrentTextHint();
@@ -184,6 +192,7 @@ public class TextAttachmentController extends TextSendController
 
 	@Override
 	public void onSendEvent() {
+		if (sendAsSecretNote()) return;
 		if (canSend()) {
 			if (loadingUris) throw new AssertionError();
 			if (!imageUris.isEmpty() && !attachmentManager.hasValidAttachments()) {
@@ -329,7 +338,7 @@ public class TextAttachmentController extends TextSendController
 		if (!loadingUris) throw new AssertionError();
 		for (AttachmentItemResult result : itemResults) {
 			if (result.hasError()) {
-				onError(result.getErrorMsg());
+				onRefused(result);
 				return false;
 			} else {
 				imagePreview.loadPreviewImage(result);
@@ -367,6 +376,19 @@ public class TextAttachmentController extends TextSendController
 		if (!imageUris.isEmpty()) throw new AssertionError();
 		if (state.imageUris != null) onNewUris(true, state.imageUris);
 		return state.getSuperState();
+	}
+
+	@UiThread
+	private void onRefused(AttachmentItemResult result) {
+		String errorMsg = result.getErrorMsg();
+		if (errorMsg == null) {
+			errorMsg = imagePreview.getContext()
+					.getString(R.string.image_attach_error);
+		}
+		MediaRefusalDialog.showReason(textInput.getContext(), errorMsg,
+				result.wasNotCleaned(), result.getRefusedType(),
+				result.getRefusedSize());
+		onCancel();
 	}
 
 	@UiThread

@@ -123,6 +123,20 @@ public class VoiceCallActivity extends AppCompatActivity {
 	private View videoButtonContainer;
 	private View switchCameraContainer;
 	private View avatarContainer;
+	private View backButton;
+	private View delayChip;
+	private View explanationText;
+	private View lockedNote;
+	private View videoHeader;
+	private TextView videoNameText;
+	private Chronometer videoDuration;
+	private TextView acceptLabel;
+	private TextView endCallLabel;
+	private boolean connected = false;
+	private boolean figuresOpen = false;
+	private boolean inPip = false;
+	@Nullable
+	private android.app.Dialog videoBetaSheet;
 	private boolean isVideoActive = false;
 	private Surface remoteSurface;
 	private Surface localSurface;
@@ -346,15 +360,103 @@ public class VoiceCallActivity extends AppCompatActivity {
 				contactNameText.setText(contactName);
 			}
 		}
+		if (videoNameText != null && contactNameText != null) {
+			videoNameText.setText(contactNameText.getText());
+		}
 		TextView callTypeLabel = findViewById(R.id.call_type_label);
-		if (callTypeLabel != null && !isVideoActive) {
-			callTypeLabel.setVisibility(concealed ? View.GONE : View.VISIBLE);
+		if (callTypeLabel != null) {
+			callTypeLabel.setVisibility(concealed || inPip
+					? View.GONE : View.VISIBLE);
 		}
 		if (ringing && callStatusText != null) {
 			showStatus(lockedForCall()
 					? getString(R.string.voice_call_locked_hint)
 					: getString(incomingStatus()));
 		}
+		applyCallChrome();
+	}
+
+	static boolean waitsForAnswer(boolean incoming, boolean connected,
+			boolean failed) {
+		return !incoming && !connected && !failed;
+	}
+
+	static boolean showsDelayChip(boolean connected, boolean failed,
+			boolean video, boolean pip) {
+		return connected && !failed && !video && !pip;
+	}
+
+	static boolean showsFigures(boolean connected, boolean failed,
+			boolean video, boolean pip, boolean opened) {
+		return connected && !failed && !pip && (video || opened);
+	}
+
+	static boolean showsLockedNote(boolean ringing, boolean locked,
+			boolean disguised) {
+		return ringing && locked && !disguised;
+	}
+
+	private void applyCallChrome() {
+		if (activeCallLayout == null || backButton == null) return;
+		boolean ringing = incomingCallLayout.getVisibility() == View.VISIBLE;
+		boolean failed = failedChoicesShown();
+		boolean waiting = waitsForAnswer(isIncoming, connected, failed);
+		boolean locked = ringing && lockedForCall();
+		backButton.setVisibility(inPip ? View.GONE : View.VISIBLE);
+		explanationText.setVisibility(waiting && !ringing && !isVideoActive
+				&& !inPip ? View.VISIBLE : View.GONE);
+		lockedNote.setVisibility(showsLockedNote(ringing, locked,
+				com.professor.zerion.android.decoy.DecoyGate.required(this))
+				? View.VISIBLE : View.GONE);
+		acceptLabel.setText(locked ? R.string.voice_call_locked_hint
+				: R.string.accept);
+		acceptCallButton.setContentDescription(getString(locked
+				? R.string.voice_call_locked_hint
+				: R.string.call_action_accept));
+		endCallLabel.setText(waiting ? R.string.cancel
+				: R.string.cl_call_end);
+		if (videoButtonContainer != null) {
+			videoButtonContainer.setVisibility(connected
+					? View.VISIBLE : View.GONE);
+		}
+		delayChip.setVisibility(showsDelayChip(connected, failed,
+				isVideoActive, inPip) ? View.VISIBLE : View.GONE);
+		networkQualityContainer.setVisibility(showsFigures(connected, failed,
+				isVideoActive, inPip, figuresOpen)
+				? View.VISIBLE : View.GONE);
+		videoHeader.setVisibility(isVideoActive && !inPip
+				? View.VISIBLE : View.GONE);
+	}
+
+	private void toggleFigures() {
+		figuresOpen = !figuresOpen;
+		labelFiguresToggle();
+		applyCallChrome();
+	}
+
+	private void labelFiguresToggle() {
+		androidx.core.view.ViewCompat.replaceAccessibilityAction(delayChip,
+				androidx.core.view.accessibility
+						.AccessibilityNodeInfoCompat
+						.AccessibilityActionCompat.ACTION_CLICK,
+				getString(figuresOpen ? R.string.cl_call_figures_hide
+						: R.string.cl_call_figures_show), null);
+	}
+
+	private void placeFigures(boolean video) {
+		androidx.constraintlayout.widget.ConstraintLayout.LayoutParams lp =
+				(androidx.constraintlayout.widget.ConstraintLayout
+						.LayoutParams) networkQualityContainer
+						.getLayoutParams();
+		lp.topToBottom = video ? R.id.video_header : R.id.call_delay_chip;
+		lp.endToEnd = video ? androidx.constraintlayout.widget
+				.ConstraintLayout.LayoutParams.UNSET
+				: androidx.constraintlayout.widget.ConstraintLayout
+						.LayoutParams.PARENT_ID;
+		float density = getResources().getDisplayMetrics().density;
+		lp.setMarginStart(video ? Math.round(16 * density) : 0);
+		lp.topMargin = Math.round((video ? 8 : 4) * density);
+		networkQualityContainer.setLayoutParams(lp);
 	}
 
 	private void showStatus(@StringRes int text) {
@@ -610,6 +712,18 @@ public class VoiceCallActivity extends AppCompatActivity {
 		videoButtonContainer = findViewById(R.id.video_button_container);
 		switchCameraContainer = findViewById(R.id.switch_camera_container);
 		avatarContainer = findViewById(R.id.avatar_container);
+		backButton = findViewById(R.id.call_back_button);
+		delayChip = findViewById(R.id.call_delay_chip);
+		explanationText = findViewById(R.id.call_explanation);
+		lockedNote = findViewById(R.id.call_locked_note);
+		videoHeader = findViewById(R.id.video_header);
+		videoNameText = findViewById(R.id.video_contact_name);
+		videoDuration = findViewById(R.id.video_call_duration);
+		acceptLabel = findViewById(R.id.accept_label);
+		endCallLabel = findViewById(R.id.end_call_label);
+		backButton.setOnClickListener(v -> onBackPressed());
+		delayChip.setOnClickListener(v -> toggleFigures());
+		labelFiguresToggle();
 
 		if (remoteVideoSurface != null) {
 			remoteVideoSurface.setSurfaceTextureListener(
@@ -688,31 +802,59 @@ public class VoiceCallActivity extends AppCompatActivity {
 		muteButton.setOnClickListener(v -> toggleMute());
 		speakerButton.setOnClickListener(v -> toggleSpeaker());
 
-		android.content.SharedPreferences prefs =
-				com.professor.zerion.android.AppModule.getAndroidComponent(this)
-						.profilePreferences();
-		boolean videoEnabled = prefs.getBoolean(
-				com.professor.zerion.android.settings.SecurityFragment
-						.PREF_VIDEO_CALLS_ENABLED, false);
-
 		if (videoButton != null) {
-			if (videoEnabled) {
-				videoButton.setOnClickListener(v -> toggleVideo());
-			} else {
-				if (videoButtonContainer != null) {
-					videoButtonContainer.setVisibility(View.GONE);
-				} else {
-					videoButton.setVisibility(View.GONE);
-				}
-			}
+			videoButton.setOnClickListener(v -> onVideoButton());
 		}
 		if (switchCameraButton != null) {
-			if (videoEnabled) {
-				switchCameraButton.setOnClickListener(v -> switchCamera());
-			} else if (switchCameraContainer != null) {
-				switchCameraContainer.setVisibility(View.GONE);
-			}
+			switchCameraButton.setOnClickListener(v -> switchCamera());
 		}
+		applyCallChrome();
+	}
+
+	private android.content.SharedPreferences profilePrefs() {
+		return com.professor.zerion.android.AppModule
+				.getAndroidComponent(this).profilePreferences();
+	}
+
+	private void onVideoButton() {
+		if (!isBound || voiceCallService == null) return;
+		if (voiceCallService.isVideoEnabled()
+				|| voiceCallService.isVideoRequested()
+				|| VideoCallsSetting.isEnabled(profilePrefs())) {
+			toggleVideo();
+			return;
+		}
+		if (lockedForCall()) {
+			runWhenUnlocked(this::onVideoButton);
+			return;
+		}
+		showVideoBetaSheet();
+	}
+
+	private void showVideoBetaSheet() {
+		closeVideoBetaSheet();
+		videoBetaSheet = new com.professor.zerion.android.util.ConfirmSheet(
+				this)
+				.icon(R.drawable.ic_videocam, false)
+				.title(getString(R.string.video_calls_beta_warning_title))
+				.message(getString(R.string.video_calls_beta_warning_message))
+				.primary(R.string.video_calls_beta_enable,
+						this::enableVideoAndStart)
+				.secondary(R.string.cl_call_voice_only, null)
+				.show();
+	}
+
+	private void enableVideoAndStart() {
+		videoBetaSheet = null;
+		if (isFinishing() || lockedForCall()) return;
+		VideoCallsSetting.enable(profilePrefs());
+		toggleVideo();
+	}
+
+	private void closeVideoBetaSheet() {
+		android.app.Dialog sheet = videoBetaSheet;
+		videoBetaSheet = null;
+		if (sheet != null && sheet.isShowing()) sheet.dismiss();
 	}
 
 	private void showIncomingCallUI() {
@@ -729,16 +871,23 @@ public class VoiceCallActivity extends AppCompatActivity {
 		callFailedLayout.setVisibility(View.GONE);
 		showCallLabel(false);
 		stopRingtone();
+		applyCallChrome();
 	}
 
 	private void showCallLabel(boolean failed) {
 		TextView label = findViewById(R.id.call_type_label);
 		if (label == null) return;
-		label.setText(failed ? R.string.voice_call_failed_label
-				: R.string.zerion_call);
+		label.setText(callLabel(failed, isVideoActive));
 		label.setCompoundDrawablesRelativeWithIntrinsicBounds(failed
-				? R.drawable.ic_dot_danger : R.drawable.ic_dot_success,
+				? R.drawable.ic_dot_danger : isVideoActive
+				? R.drawable.ic_dot_warning : R.drawable.ic_dot_success,
 				0, 0, 0);
+	}
+
+	@StringRes
+	static int callLabel(boolean failed, boolean video) {
+		if (failed) return R.string.voice_call_failed_label;
+		return video ? R.string.cl_call_video_beta : R.string.cl_call_pill;
 	}
 
 	static boolean offersFailedCallChoices(boolean incoming,
@@ -749,7 +898,8 @@ public class VoiceCallActivity extends AppCompatActivity {
 	private void showFailedCallChoices() {
 		incomingCallLayout.setVisibility(View.GONE);
 		activeCallLayout.setVisibility(View.GONE);
-		networkQualityContainer.setVisibility(View.GONE);
+		connected = false;
+		closeVideoBetaSheet();
 		callDuration.setVisibility(View.GONE);
 		String name = contactName != null && !contactName.isEmpty()
 				? contactName : getString(R.string.contact);
@@ -757,6 +907,7 @@ public class VoiceCallActivity extends AppCompatActivity {
 				R.string.voice_call_failed_likely_message, name));
 		showCallLabel(true);
 		callFailedLayout.setVisibility(View.VISIBLE);
+		applyCallChrome();
 	}
 
 	private boolean failedChoicesShown() {
@@ -767,6 +918,7 @@ public class VoiceCallActivity extends AppCompatActivity {
 	private void retryCall() {
 		if (contactId == null || isIncoming) return;
 		isFinishing = false;
+		connected = false;
 		callDuration.stop();
 		startCallService(null);
 		showOutgoingCallUI();
@@ -934,9 +1086,13 @@ public class VoiceCallActivity extends AppCompatActivity {
 			callDuration.setBase(start > 0 ? start
 					: SystemClock.elapsedRealtime());
 			callDuration.start();
-			callDuration.setVisibility(View.VISIBLE);
+			callDuration.setVisibility(isVideoActive || inPip
+					? View.GONE : View.VISIBLE);
+			videoDuration.setBase(callDuration.getBase());
 
-			networkQualityContainer.setVisibility(View.VISIBLE);
+			connected = true;
+			applyCallChrome();
+			handler.removeCallbacks(networkQualityUpdateRunnable);
 			handler.post(networkQualityUpdateRunnable);
 		});
 	}
@@ -946,6 +1102,8 @@ public class VoiceCallActivity extends AppCompatActivity {
 	public void onCallDisconnected() {
 		runOnUiThread(() -> {
 			callDuration.stop();
+			videoDuration.stop();
+			closeVideoBetaSheet();
 			long elapsed = SystemClock.elapsedRealtime() - callDuration.getBase();
 			long secs = elapsed / 1000;
 			long mins = secs / 60;
@@ -1075,13 +1233,20 @@ public class VoiceCallActivity extends AppCompatActivity {
 	@Override
 	public void onPictureInPictureModeChanged(boolean inPip) {
 		super.onPictureInPictureModeChanged(inPip);
-		int controlsVisibility = inPip ? View.GONE : View.VISIBLE;
+		this.inPip = inPip;
+		if (inPip) closeVideoBetaSheet();
+		int centreVisibility = inPip || isVideoActive
+				? View.GONE : View.VISIBLE;
 		int liveVisibility = inPip || failedChoicesShown()
 				? View.GONE : View.VISIBLE;
 		if (activeCallLayout != null) activeCallLayout.setVisibility(liveVisibility);
-		if (contactNameText != null) contactNameText.setVisibility(controlsVisibility);
-		if (callStatusText != null) callStatusText.setVisibility(controlsVisibility);
-		if (callDuration != null) callDuration.setVisibility(liveVisibility);
+		if (contactNameText != null) contactNameText.setVisibility(centreVisibility);
+		if (callStatusText != null) callStatusText.setVisibility(centreVisibility);
+		if (callDuration != null) {
+			callDuration.setVisibility(isVideoActive ? View.GONE
+					: liveVisibility);
+		}
+		applyLockScreenPresentation();
 	}
 
 	@Override
@@ -1090,6 +1255,7 @@ public class VoiceCallActivity extends AppCompatActivity {
 
 		handler.removeCallbacksAndMessages(null);
 		closeVideoOffer();
+		closeVideoBetaSheet();
 		onRemoteSurfaceReady = null;
 		remoteSurface = null;
 		localSurface = null;
@@ -1330,18 +1496,18 @@ public class VoiceCallActivity extends AppCompatActivity {
 			if (callDuration != null) {
 				callDuration.setVisibility(View.GONE);
 			}
-			TextView callTypeLabel = findViewById(R.id.call_type_label);
-			if (callTypeLabel != null) {
-				callTypeLabel.setVisibility(View.GONE);
-			}
+			videoDuration.setBase(callDuration.getBase());
+			videoDuration.start();
+			placeFigures(true);
+			showCallLabel(failedChoicesShown());
 			if (videoButton != null) {
-				videoButton.setImageResource(R.drawable.ic_videocam_off);
+				videoButton.setImageResource(R.drawable.ic_videocam);
 				videoButton.setSelected(true);
 				videoButton.setContentDescription(
 						getString(R.string.call_action_video_off));
 			}
 			if (videoLabel != null) {
-				videoLabel.setText(R.string.voice_call_video_label_on);
+				videoLabel.setText(R.string.cl_call_camera);
 			}
 			if (switchCameraContainer != null) {
 				switchCameraContainer.setVisibility(View.VISIBLE);
@@ -1349,6 +1515,7 @@ public class VoiceCallActivity extends AppCompatActivity {
 			if (!isSpeakerOn) {
 				toggleSpeaker();
 			}
+			applyLockScreenPresentation();
 		});
 	}
 
@@ -1374,10 +1541,9 @@ public class VoiceCallActivity extends AppCompatActivity {
 				callDuration.setVisibility(failedChoicesShown()
 						? View.GONE : View.VISIBLE);
 			}
-			TextView callTypeLabel = findViewById(R.id.call_type_label);
-			if (callTypeLabel != null) {
-				callTypeLabel.setVisibility(View.VISIBLE);
-			}
+			videoDuration.stop();
+			placeFigures(false);
+			showCallLabel(failedChoicesShown());
 			if (videoButton != null) {
 				videoButton.setImageResource(R.drawable.ic_videocam);
 				videoButton.setSelected(false);

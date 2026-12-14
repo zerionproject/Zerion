@@ -71,17 +71,29 @@ public class PasswordDialogsFitAboveKeyboardTest {
 	}
 
 	@Test
-	public void theDecoyCodeDialogKeepsItsButtonsAboveTheKeyboard() {
+	public void theDecoyCodePageKeepsItsSaveButtonAboveTheKeyboard() {
 		SecurityFragment fragment = host();
-		fragment.requireView().findViewById(R.id.decoy_set_code_card)
+		android.app.Activity activity = fragment.requireActivity();
+		fragment.requireView().findViewById(R.id.st_decoy_card)
 				.performClick();
 		idle();
-		AlertDialog d = latestDialog();
+		androidx.fragment.app.Fragment page = fragment.requireActivity()
+				.getSupportFragmentManager()
+				.findFragmentById(R.id.fragmentContainer);
+		assertTrue(page instanceof DecoyFragment);
 
-		assertResizesForTheKeyboard(d);
-		assertTrue(SecureDialogs.isProtected(d.getWindow()));
-		d.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
-		idle();
+		assertEquals(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
+				activity.getWindow().getAttributes().softInputMode
+						& WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST);
+		View save = page.requireView().findViewById(R.id.st_decoy_save);
+		assertNotNull(save);
+		assertEquals(View.VISIBLE, save.getVisibility());
+		assertTrue(save.isEnabled());
+		assertNotNull(page.requireView()
+				.findViewById(R.id.st_decoy_code_input));
+		assertNotNull(page.requireView()
+				.findViewById(R.id.st_decoy_confirm_input));
+		assertTrue(SecureDialogs.isProtected(activity.getWindow()));
 	}
 
 	private static void assertResizesForTheKeyboard(AlertDialog d) {

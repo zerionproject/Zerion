@@ -2,7 +2,6 @@ package com.professor.zerion.android.security;
 
 import android.app.Application;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Looper;
@@ -26,11 +25,11 @@ import org.zerionproject.core.api.crypto.DecryptionResult;
 
 import javax.annotation.Nullable;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -116,12 +115,13 @@ public class HardenedBlockPolicyTest {
 
 		a.findViewById(R.id.hardenedBlockDisableButton).performClick();
 		shadowOf(Looper.getMainLooper()).idle();
-		AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+		android.app.Dialog dialog = ShadowDialog.getLatestDialog();
 		assertNotNull(dialog);
 		EditText field = findEditText(dialog.getWindow().getDecorView());
 		assertNotNull(field);
 		field.setText(DURESS);
-		dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+		assertTrue(SecureDialogs.isProtected(dialog.getWindow()));
+		dialog.findViewById(R.id.hmHardenedSheetConfirm).performClick();
 
 		long end = System.currentTimeMillis() + TIMEOUT_MS;
 		while (System.currentTimeMillis() < end

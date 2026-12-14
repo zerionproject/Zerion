@@ -343,7 +343,12 @@ public class VoiceRecordingController implements DefaultLifecycleObserver {
 
 				@Override
 				public void onRecordingProgress(int durationMs, int amplitudeDb) {
-					host.runOnUiThread(() -> updateTimerDisplay(durationMs));
+					host.runOnUiThread(() -> {
+						updateTimerDisplay(durationMs);
+						if (holdButton != null && isRecording) {
+							holdButton.showLevel(amplitudeDb);
+						}
+					});
 				}
 
 				@Override

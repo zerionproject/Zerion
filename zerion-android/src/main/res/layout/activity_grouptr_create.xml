@@ -36,14 +36,16 @@
 			android:paddingBottom="24dp">
 
 			<TextView
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
+				android:id="@+id/privateGroupPill"
+				style="@style/GcPill"
+				android:layout_gravity="end"
+				android:text="@string/gc_private_group"
+				app:drawableStartCompat="@drawable/gc_dot_accent" />
+
+			<TextView
+				style="@style/GcPageTitle"
 				android:layout_marginHorizontal="8dp"
-				android:accessibilityHeading="true"
-				android:fontFamily="@font/space_grotesk"
-				android:text="@string/grouptr_create_title"
-				android:textAppearance="@style/TextAppearance.Zerion.Headline"
-				android:textColor="?attr/zerionColorOnSurface" />
+				android:text="@string/grouptr_create_title" />
 
 			<LinearLayout
 				android:layout_width="match_parent"
@@ -112,55 +114,52 @@
 				android:orientation="vertical"
 				android:paddingVertical="6dp">
 
-				<LinearLayout
-					android:id="@+id/disappearingRow"
-					style="@style/GroupTrAdminActionRow">
+				<TextView
+					style="@style/GcPageSubtitle"
+					android:layout_marginTop="8dp"
+					android:accessibilityHeading="true"
+					android:paddingHorizontal="16dp"
+					android:text="@string/grouptr_create_disappearing" />
 
-					<ImageView
-						style="@style/GroupTrAdminActionIcon"
-						android:importantForAccessibility="no"
-						android:src="@drawable/ic_timer"
-						app:tint="?attr/zerionColorOnSurface" />
-
-					<TextView
-						style="@style/GroupTrAdminActionText"
-						android:text="@string/grouptr_create_disappearing" />
-
-					<TextView
-						android:id="@+id/disappearingValue"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginStart="12dp"
-						android:text="@string/grouptr_ttl_off"
-						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-						android:textColor="?attr/zerionColorOnSurfaceMuted" />
-
-					<ImageView
-						android:layout_width="20dp"
-						android:layout_height="20dp"
-						android:layout_marginStart="8dp"
-						android:importantForAccessibility="no"
-						android:src="@drawable/ic_chevron_right"
-						app:tint="?attr/zerionColorOnSurfaceMuted" />
-
-				</LinearLayout>
+				<com.google.android.material.chip.ChipGroup
+					android:id="@+id/disappearingChips"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="4dp"
+					android:paddingHorizontal="16dp"
+					app:chipSpacingHorizontal="8dp"
+					app:chipSpacingVertical="0dp" />
 
 				<LinearLayout
 					android:id="@+id/screenshotRow"
 					style="@style/GroupTrAdminActionRow"
+					android:layout_marginTop="4dp"
 					android:background="@null"
 					android:clickable="false"
 					android:focusable="false">
 
-					<ImageView
-						style="@style/GroupTrAdminActionIcon"
-						android:importantForAccessibility="no"
-						android:src="@drawable/ic_shield_lock"
-						app:tint="?attr/zerionColorOnSurface" />
+					<LinearLayout
+						android:layout_width="0dp"
+						android:layout_height="wrap_content"
+						android:layout_weight="1"
+						android:orientation="vertical">
 
-					<TextView
-						style="@style/GroupTrAdminActionText"
-						android:text="@string/grouptr_create_screenshot_block" />
+						<TextView
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:text="@string/grouptr_create_screenshot_block"
+							android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+							android:textColor="?attr/zerionColorOnSurface" />
+
+						<TextView
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="2dp"
+							android:text="@string/gc_screenshot_block_note"
+							android:textAppearance="@style/TextAppearance.Zerion.Caption"
+							android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+					</LinearLayout>
 
 					<com.google.android.material.materialswitch.MaterialSwitch
 						android:id="@+id/screenshotSwitch"

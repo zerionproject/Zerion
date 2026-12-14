@@ -11,9 +11,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.MaterialColors;
 import com.professor.zerion.R;
 import com.professor.zerion.android.accessibility.Announcer;
 import com.professor.zerion.android.fragment.BaseFragment;
+import com.professor.zerion.android.settings.BridgesFragment;
 
 import org.zerionproject.core.api.plugin.I2pConstants;
 import org.zerionproject.core.api.plugin.Plugin;
@@ -25,8 +27,10 @@ import org.briarproject.nullsafety.ParametersNotNullByDefault;
 
 import javax.inject.Inject;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -55,8 +59,16 @@ public class TorStatusFragment extends BaseFragment {
 
 	private PluginViewModel viewModel;
 
-	private ImageView torStatusIcon;
+	private TextView torStatusPill;
 	private TextView torStatusText;
+	private TextView torAddressValue;
+	private View torRelayRow;
+	private TextView torRelayValue;
+	private TextView torBridgesValue;
+	private View torUnstableCard;
+	private TextView torUnstableText;
+	private MaterialButton torUseBridgesButton;
+	private MaterialButton torWaitButton;
 	private final Announcer statusAnnouncer =
 			new Announcer(Announcer.SETTLE_MS);
 	private TextView torOnionAddress;
@@ -76,7 +88,7 @@ public class TorStatusFragment extends BaseFragment {
 	private ImageView i2pStatusIcon;
 	private TextView i2pStatusText;
 	private TextView internetStatusText;
-	private LinearLayout meshStatusCard;
+	private View meshStatusCard;
 	private TextView meshStatusText;
 	private TextView offlineModeBanner;
 
@@ -98,8 +110,19 @@ public class TorStatusFragment extends BaseFragment {
 			@Nullable Bundle savedInstanceState) {
 		View v = inflater.inflate(R.layout.fragment_tor_status, container, false);
 
-		torStatusIcon = v.findViewById(R.id.torStatusIcon);
+		torStatusPill = v.findViewById(R.id.torStatusPill);
 		torStatusText = v.findViewById(R.id.torStatusText);
+		torAddressValue = v.findViewById(R.id.torAddressValue);
+		torRelayRow = v.findViewById(R.id.torRelayRow);
+		torRelayValue = v.findViewById(R.id.torRelayValue);
+		torBridgesValue = v.findViewById(R.id.torBridgesValue);
+		torUnstableCard = v.findViewById(R.id.torUnstableCard);
+		torUnstableText = v.findViewById(R.id.torUnstableText);
+		torUseBridgesButton = v.findViewById(R.id.torUseBridgesButton);
+		torWaitButton = v.findViewById(R.id.torWaitButton);
+		torUseBridgesButton.setOnClickListener(view -> showBridges());
+		torWaitButton.setOnClickListener(view -> requireActivity()
+				.getOnBackPressedDispatcher().onBackPressed());
 		torOnionAddress = v.findViewById(R.id.torOnionAddress);
 		torRestartButton = v.findViewById(R.id.torRestartButton);
 		torAuthSummary = v.findViewById(R.id.torAuthSummary);
@@ -378,8 +401,6 @@ public class TorStatusFragment extends BaseFragment {
 						ContextCompat.getColor(ctx, R.color.zerion_warning_text));
 				torOnionAddress.setText(
 						R.string.tor_hidden_services_connecting);
-				torStatusIcon.setColorFilter(
-						ContextCompat.getColor(ctx, R.color.zerion_warning_text));
 				break;
 			case CONNECTING:
 			default:
@@ -388,6 +409,7 @@ public class TorStatusFragment extends BaseFragment {
 						R.color.zerion_warning_text);
 				break;
 		}
+		showDetails(status);
 		statusAnnouncer.update(torStatusText, status, torStatusText.getText());
 	}
 
@@ -396,7 +418,90 @@ public class TorStatusFragment extends BaseFragment {
 		torStatusText.setText(statusText);
 		torStatusText.setTextColor(ContextCompat.getColor(ctx, statusColor));
 		torOnionAddress.setText(addressText);
-		torStatusIcon.setColorFilter(ContextCompat.getColor(ctx, iconColor));
+	}
+
+	@StringRes
+	static int addressValue(TorStatusDecider.Status status,
+			boolean published) {
+		switch (status) {
+			case OFFLINE_MODE:
+				return R.string.network_status_off;
+			case CONNECTED:
+				return R.string.sy_status_address_published;
+			case ENTRY_RELAY_FAILING:
+				return published ? R.string.sy_status_address_published
+						: R.string.sy_status_address_waiting;
+			default:
+				return R.string.sy_status_address_waiting;
+		}
+	}
+
+	static boolean knowsFirstRelay(TorStatusDecider.Status status) {
+		return status == TorStatusDecider.Status.CONNECTED
+				|| status == TorStatusDecider.Status.PUBLISHING
+				|| status == TorStatusDecider.Status.ENTRY_RELAY_FAILING;
+	}
+
+	@DrawableRes
+	static int pillDot(TorStatusDecider.Status status) {
+		switch (status) {
+			case OFFLINE_MODE:
+				return 0;
+			case CONNECTED:
+				return R.drawable.ic_dot_success;
+			case DISABLED:
+				return R.drawable.ic_dot_danger;
+			default:
+				return R.drawable.ic_dot_warning;
+		}
+	}
+
+	@StringRes
+	static int bridgesAction(boolean usingBridges) {
+		return usingBridges ? R.string.sy_status_change_bridges
+				: R.string.sy_status_use_bridges;
+	}
+
+	private void showDetails(TorStatusDecider.Status status) {
+		boolean unstable =
+				status == TorStatusDecider.Status.ENTRY_RELAY_FAILING;
+		torStatusPill.setText(getString(R.string.sy_status_pill,
+				torStatusText.getText()));
+		torStatusPill.setCompoundDrawablesRelativeWithIntrinsicBounds(
+				pillDot(status), 0, 0, 0);
+		int published = addressValue(status, torOnionPublished);
+		torAddressValue.setText(published);
+		torAddressValue.setTextColor(MaterialColors.getColor(torAddressValue,
+				published == R.string.sy_status_address_published
+						? R.attr.zerionColorSuccess
+						: R.attr.zerionColorOnSurfaceMuted));
+		torRelayRow.setVisibility(knowsFirstRelay(status) ? View.VISIBLE
+				: View.GONE);
+		torRelayValue.setText(unstable ? R.string.sy_status_relay_failing
+				: R.string.sy_status_relay_fine);
+		torRelayValue.setTextColor(MaterialColors.getColor(torRelayValue,
+				unstable ? R.attr.zerionColorWarning
+						: R.attr.zerionColorOnSurface));
+		torBridgesValue.setText(torUsingBridges
+				? R.string.sy_status_bridges_on
+				: R.string.sy_status_bridges_off);
+		torUnstableCard.setVisibility(unstable ? View.VISIBLE : View.GONE);
+		torOnionAddress.setVisibility(unstable ? View.GONE : View.VISIBLE);
+		if (unstable) {
+			torUnstableText.setText(
+					TorStatusDecider.entryRelayText(torUsingBridges));
+		}
+		torUseBridgesButton.setText(bridgesAction(torUsingBridges));
+		torUseBridgesButton.setVisibility(unstable ? View.VISIBLE
+				: View.GONE);
+		torWaitButton.setVisibility(unstable ? View.VISIBLE : View.GONE);
+	}
+
+	private void showBridges() {
+		getParentFragmentManager().beginTransaction()
+				.replace(R.id.fragmentContainer, new BridgesFragment())
+				.addToBackStack(null)
+				.commit();
 	}
 
 	@Override

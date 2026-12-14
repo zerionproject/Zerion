@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:background="@drawable/bg_sheet">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingStart="24dp"
+		android:paddingTop="8dp"
+		android:paddingEnd="24dp"
+		android:paddingBottom="24dp">
+
+		<View
+			android:layout_width="36dp"
+			android:layout_height="4dp"
+			android:layout_gravity="center_horizontal"
+			android:layout_marginBottom="14dp"
+			android:background="@drawable/bg_sheet_handle"
+			android:importantForAccessibility="no" />
+
+		<TextView
+			android:id="@+id/hmHardenedSheetTitle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:accessibilityHeading="true"
+			android:fontFamily="@font/space_grotesk"
+			android:text="@string/hardened_block_disable_title"
+			android:textAppearance="@style/TextAppearance.Zerion.Headline"
+			android:textColor="?attr/zerionColorOnSurface" />
+
+		<TextView
+			android:id="@+id/hmHardenedSheetMessage"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:lineSpacingMultiplier="1.15"
+			android:text="@string/hardened_block_disable_message"
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+			android:textColor="?attr/zerionColorOnSurface" />
+
+		<LinearLayout
+			android:id="@+id/hmHardenedSheetPasswordBox"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="16dp"
+			android:orientation="vertical">
+
+			<TextView
+				style="@style/Hm.FieldLabel"
+				android:layout_marginBottom="8dp"
+				android:importantForAccessibility="no"
+				android:text="@string/hardened_block_password_hint" />
+
+			<com.google.android.material.textfield.TextInputLayout
+				android:id="@+id/hmHardenedSheetPasswordLayout"
+				style="@style/Zerion.TextInput.Login"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:hint="@string/enter_password"
+				app:endIconMode="password_toggle"
+				app:endIconTint="@color/zerion_accent_icon">
+
+				<com.google.android.material.textfield.TextInputEditText
+					android:id="@+id/hmHardenedSheetPassword"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:imeOptions="flagNoPersonalizedLearning|actionDone"
+					android:importantForAutofill="no"
+					android:inputType="textPassword"
+					android:maxLines="1"
+					android:minHeight="48dp"
+					android:privateImeOptions="nm"
+					android:saveEnabled="false" />
+
+			</com.google.android.material.textfield.TextInputLayout>
+
+		</LinearLayout>
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/hmHardenedSheetConfirm"
+			style="@style/Zerion.Button.Outlined.Danger"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="16dp"
+			android:minHeight="52dp"
+			android:text="@string/hardened_block_disable_confirm" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/hmHardenedSheetCancel"
+			style="@style/Zerion.Button.Outlined"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:minHeight="52dp"
+			android:text="@string/cancel" />
+
+	</LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

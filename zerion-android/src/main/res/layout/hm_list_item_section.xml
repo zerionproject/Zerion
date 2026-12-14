@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:id="@+id/hmSectionTitle"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:accessibilityHeading="true"
+	android:letterSpacing="0.08"
+	android:paddingStart="8dp"
+	android:paddingTop="16dp"
+	android:paddingEnd="8dp"
+	android:paddingBottom="8dp"
+	android:textAllCaps="true"
+	android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+	android:textColor="?attr/zerionColorOnSurfaceMuted"
+	tools:text="Nearby" />

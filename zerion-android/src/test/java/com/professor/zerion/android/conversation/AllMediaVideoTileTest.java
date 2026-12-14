@@ -73,9 +73,11 @@ public class AllMediaVideoTileTest {
 				List.class);
 		set.setAccessible(true);
 		set.invoke(adapter, items);
+		assertEquals(AllMediaSections.ROW_HEADER, adapter.getItemViewType(0));
+		assertEquals(AllMediaSections.ROW_TILE, adapter.getItemViewType(1));
 		RecyclerView.ViewHolder holder = adapter.onCreateViewHolder(
-				new FrameLayout(ctx()), 0);
-		adapter.onBindViewHolder(holder, 0);
+				new FrameLayout(ctx()), adapter.getItemViewType(1));
+		adapter.onBindViewHolder(holder, 1);
 		return holder.itemView.findViewById(R.id.thumbnail);
 	}
 

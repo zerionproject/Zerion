@@ -938,26 +938,110 @@ public class VaultViewModel extends AndroidViewModel {
 	public void resetWalletSession() {
 		walletSectionUnlocked = false;
 		walletAuthGeneration = -1;
-		homeBalance.postValue(null);
+		forgetHomeBalances();
 		closeBtcWallet();
 	}
 
-	private final MutableLiveData<String> homeBalance =
-			new MutableLiveData<>();
+	public static final String COIN_BTC = "BTC";
+	public static final String COIN_XMR = "XMR";
 
-	public LiveData<String> getHomeBalance() {
-		return homeBalance;
+	private final Map<String, String> homeBalanceByCoin = new HashMap<>();
+	private final MutableLiveData<Map<String, String>> homeBalances =
+			new MutableLiveData<>(new HashMap<>());
+
+	public LiveData<Map<String, String>> getHomeBalances() {
+		return homeBalances;
 	}
 
-	public void noteHomeBalance(@Nullable String shown) {
+	public void noteHomeBalance(String coin, @Nullable String shown) {
 		if (shown == null || shown.trim().isEmpty()) return;
 		if (!walletSessionValid()) return;
-		homeBalance.postValue(shown);
+		synchronized (homeBalanceByCoin) {
+			homeBalanceByCoin.put(coin, shown);
+			homeBalances.postValue(new HashMap<>(homeBalanceByCoin));
+		}
 	}
 
 	@Nullable
-	public String homeBalanceNow() {
-		return walletSessionValid() ? homeBalance.getValue() : null;
+	public String homeBalanceNow(String coin) {
+		if (!walletSessionValid()) return null;
+		synchronized (homeBalanceByCoin) {
+			return homeBalanceByCoin.get(coin);
+		}
+	}
+
+	private final Map<String, String> notePreviewById = new HashMap<>();
+	private final Map<String, Long> notePreviewStamp = new HashMap<>();
+	private final MutableLiveData<Map<String, String>> notePreviews =
+			new MutableLiveData<>(new HashMap<>());
+
+	public LiveData<Map<String, String>> getNotePreviews() {
+		return notePreviews;
+	}
+
+	public void loadNotePreviews(List<VaultItem> notes) {
+		List<VaultItem> wanted = new ArrayList<>(notes);
+		dbExecutor.execute(() -> {
+			if (!vaultManager.isUnlocked()) return;
+			java.util.Set<String> seen = new java.util.HashSet<>();
+			for (VaultItem note : wanted) {
+				if (note.type != VaultItem.ItemType.NOTE) continue;
+				seen.add(note.id);
+				if (com.professor.zerion.android.vault.util.NotePreview
+						.isProtected(note.name)) {
+					continue;
+				}
+				synchronized (notePreviewById) {
+					Long stamp = notePreviewStamp.get(note.id);
+					if (stamp != null && stamp == note.modifiedTimestamp) {
+						continue;
+					}
+				}
+				byte[] stored = null;
+				try {
+					stored = vaultManager.getItemContent(note.id);
+					String shown = com.professor.zerion.android.vault.util
+							.NotePreview.of(note.name, stored);
+					synchronized (notePreviewById) {
+						if (vaultManager.isLockedNow()) break;
+						notePreviewById.put(note.id, shown);
+						notePreviewStamp.put(note.id, note.modifiedTimestamp);
+					}
+				} catch (Exception e) {
+					if (vaultManager.isLockedNow()) break;
+				} finally {
+					if (stored != null) Arrays.fill(stored, (byte) 0);
+				}
+			}
+			synchronized (notePreviewById) {
+				if (vaultManager.isLockedNow()) {
+					forgetNotePreviews();
+					return;
+				}
+				notePreviewById.keySet().retainAll(seen);
+				notePreviewStamp.keySet().retainAll(seen);
+				notePreviews.postValue(new HashMap<>(notePreviewById));
+			}
+		});
+	}
+
+	public void clearNotePreviews() {
+		forgetNotePreviews();
+	}
+
+	private void forgetNotePreviews() {
+		synchronized (notePreviewById) {
+			notePreviewById.clear();
+			notePreviewStamp.clear();
+			notePreviews.postValue(new HashMap<>());
+		}
+	}
+
+	private void forgetHomeBalances() {
+		synchronized (homeBalanceByCoin) {
+			homeBalanceByCoin.clear();
+			homeBalances.postValue(new HashMap<>());
+		}
 	}
 
 	public void beginWalletAccess() {
@@ -1827,6 +1911,7 @@ public class VaultViewModel extends AndroidViewModel {
 		}
 		cancelKeePassImport();
 		wipeUnsavedNotes();
+		forgetNotePreviews();
 		bookmarks.postValue(new HashMap<>());
 		vaultItems.postValue(new ArrayList<>());
 		errorMessage.postValue(null);

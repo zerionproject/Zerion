@@ -3,7 +3,6 @@ package com.professor.zerion.android.contact.request;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 
@@ -12,7 +11,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.google.android.material.tabs.TabLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
 
@@ -98,7 +96,10 @@ public class RequestsControllerTest {
 
 	private long clock = NOW;
 
+	private int section;
+
 	private void open(int tab) {
+		section = tab;
 		controller = new RequestsController(host, root, requests, contacts,
 				db, tab, () -> clock);
 		controller.onStart();
@@ -116,18 +117,52 @@ public class RequestsControllerTest {
 		idle();
 	}
 
+	private void show(int tab) {
+		section = tab;
+		controller.selectTab(tab);
+		idle();
+		layout();
+	}
+
 	private View row(int position) {
 		RecyclerView list = root.findViewById(R.id.requestsList);
-		RecyclerView.ViewHolder h =
-				list.findViewHolderForAdapterPosition(position);
+		int at = controller.positionOf(section, position);
+		assertTrue("no row " + position, at >= 0);
+		RecyclerView.ViewHolder h = list.findViewHolderForAdapterPosition(at);
 		assertNotNull("no row " + position, h);
 		return h.itemView;
 	}
 
 	private int rows() {
+		return controller.count(section);
+	}
+
+	private View header(int tab) {
 		RecyclerView list = root.findViewById(R.id.requestsList);
 		RecyclerView.Adapter<?> a = list.getAdapter();
-		return a == null ? 0 : a.getItemCount();
+		assertNotNull(a);
+		for (int i = 0; i < a.getItemCount(); i++) {
+			RecyclerView.ViewHolder h =
+					list.findViewHolderForAdapterPosition(i);
+			if (h == null) continue;
+			View v = h.itemView;
+			if (v.getId() != R.id.requestSectionTitle) continue;
+			String wanted = host.getString(
+					tab == RequestsController.TAB_SENT
+							? R.string.requests_tab_sent
+							: R.string.requests_tab_received);
+			if (wanted.contentEquals(((TextView) v).getText())) return v;
+		}
+		return null;
+	}
+
+	private static View action(View row) {
+		View text = row.findViewById(R.id.requestAction);
+		View round = row.findViewById(R.id.requestRound);
+		boolean textShown = text.getVisibility() == View.VISIBLE;
+		boolean roundShown = round.getVisibility() == View.VISIBLE;
+		assertTrue("one action button", textShown != roundShown);
+		return textShown ? text : round;
 	}
 
 	private static String text(View row) {
@@ -231,7 +266,7 @@ public class RequestsControllerTest {
 		String row = text(row(0));
 		assertTrue(row, row.contains("Already a contact"));
 		assertFalse(row, row.contains("Could not connect"));
-		row(0).findViewById(R.id.requestAction).performClick();
+		action(row(0)).performClick();
 		db.runAll();
 		verify(requests).dismissIncoming(id(1));
 		verify(requests, never()).retryAccepted(any());
@@ -241,7 +276,7 @@ public class RequestsControllerTest {
 		open(RequestsController.TAB_SENT);
 		String sent = text(row(0));
 		assertTrue(sent, sent.contains("Already a contact"));
-		row(0).findViewById(R.id.requestAction).performClick();
+		action(row(0)).performClick();
 		db.runAll();
 		verify(requests).dismissOutgoing(id(2));
 	}
@@ -525,7 +560,7 @@ public class RequestsControllerTest {
 		String t = text(row(0));
 		assertTrue(t, t.contains("Alex"));
 		assertTrue(t, t.contains("Could not connect"));
-		row(0).findViewById(R.id.requestAction).performClick();
+		action(row(0)).performClick();
 		db.runAll();
 		verify(requests).retryAccepted(id(1));
 	}
@@ -539,7 +574,7 @@ public class RequestsControllerTest {
 		doThrow(new IllegalStateException()).when(requests)
 				.retryAccepted(any());
 		open(RequestsController.TAB_RECEIVED);
-		row(0).findViewById(R.id.requestAction).performClick();
+		action(row(0)).performClick();
 		db.runAll();
 		assertEquals("Request expired",
 				ShadowToast.getTextOfLatestToast());
@@ -577,12 +612,14 @@ public class RequestsControllerTest {
 				{"Going one", "Cancelling\u2026", null}};
 		for (int i = 0; i < expected.length; i++) {
 			String t = text(row(i));
-			for (String s : expected[i]) {
-				if (s != null) assertTrue(t, t.contains(s));
-			}
+			assertTrue(t, t.contains(expected[i][0]));
+			assertTrue(t, t.contains(expected[i][1]));
+			assertEquals(t, expected[i][2], actionText(row(i)));
 			if (expected[i][2] == null) {
 				assertEquals(View.GONE, row(i).findViewById(
 						R.id.requestAction).getVisibility());
+				assertEquals(View.GONE, row(i).findViewById(
+						R.id.requestRound).getVisibility());
 			}
 		}
 	}
@@ -607,14 +644,14 @@ public class RequestsControllerTest {
 		out.add(outgoing(2, "Done", OutgoingRequest.STATE_NO_ANSWER, NOW - 2,
 				NOW, null));
 		open(RequestsController.TAB_SENT);
-		row(0).findViewById(R.id.requestAction).performClick();
+		action(row(0)).performClick();
 		idle();
 		verify(requests, never()).cancelRequest(any());
 		RequestFixtures.latestAlert().getButton(AlertDialog.BUTTON_POSITIVE)
 				.performClick();
 		db.runAll();
 		verify(requests).cancelRequest(id(1));
-		row(1).findViewById(R.id.requestAction).performClick();
+		action(row(1)).performClick();
 		db.runAll();
 		verify(requests).dismissOutgoing(id(2));
 	}
@@ -625,12 +662,13 @@ public class RequestsControllerTest {
 				NOW, null));
 		RequestFixtures.WatchedBanner banner =
 				RequestFixtures.watchBanner(root);
+		section = RequestsController.TAB_SENT;
 		controller = new RequestsController(host, root, requests, contacts,
 				new RequestFixtures.Background(), RequestsController.TAB_SENT);
 		controller.reload();
 		idle();
 		layout();
-		row(0).findViewById(R.id.requestAction).performClick();
+		action(row(0)).performClick();
 		idle();
 		RequestFixtures.latestAlert().getButton(AlertDialog.BUTTON_POSITIVE)
 				.performClick();
@@ -653,12 +691,27 @@ public class RequestsControllerTest {
 		String all = text(row(0)) + text(row(1));
 		assertTrue(all, all.contains("Pat"));
 		assertFalse(all, all.contains("Owned"));
-		TabLayout tabs = root.findViewById(R.id.requestsTabs);
-		tabs.getTabAt(RequestsController.TAB_RECEIVED).select();
-		idle();
+		show(RequestsController.TAB_RECEIVED);
 		assertEquals(0, rows());
-		assertEquals("No requests yet", ((TextView) root.findViewById(
-				R.id.requestsEmpty)).getText().toString());
+		assertNull(header(RequestsController.TAB_RECEIVED));
+		assertNotNull(header(RequestsController.TAB_SENT));
+		assertEquals(View.GONE, root.findViewById(R.id.requestsEmpty)
+				.getVisibility());
+	}
+
+	@Test
+	public void withNoRequestsAtAllTheCardSaysSo() {
+		open(RequestsController.TAB_RECEIVED);
+		assertEquals(0, rows());
+		show(RequestsController.TAB_SENT);
+		assertEquals(0, rows());
+		TextView empty = root.findViewById(R.id.requestsEmpty);
+		assertEquals(View.VISIBLE, empty.getVisibility());
+		assertEquals("No requests yet", empty.getText().toString());
+		assertEquals(View.GONE, root.findViewById(R.id.requestsPendingPill)
+				.getVisibility());
+		assertEquals(View.VISIBLE, root.findViewById(R.id.requestsInfo)
+				.getVisibility());
 	}
 
 	@Test
@@ -669,17 +722,13 @@ public class RequestsControllerTest {
 		in.add(incoming(2, "Alex", null, IncomingRequest.STATE_WITHDRAWN,
 				ContactLink.KIND_ZERO_ID, null, NOW, NOW, null));
 		open(RequestsController.TAB_SENT);
-		Button sent = row(0).findViewById(R.id.requestAction);
-		assertEquals("Remove", sent.getText().toString());
+		assertEquals("Remove", actionText(row(0)));
 		assertEquals(R.string.requests_remove,
 				RequestsController.actionLabel(RequestRow.sent(host, out,
 						in, pending, NOW).get(0)));
-		TabLayout tabs = root.findViewById(R.id.requestsTabs);
-		tabs.getTabAt(RequestsController.TAB_RECEIVED).select();
-		idle();
-		layout();
-		Button received = row(0).findViewById(R.id.requestAction);
-		assertEquals("Dismiss", received.getText().toString());
+		show(RequestsController.TAB_RECEIVED);
+		View received = action(row(0));
+		assertEquals("Dismiss", actionText(row(0)));
 		String t = text(row(0));
 		assertTrue(t, t.contains("Cancelled by"));
 		received.performClick();
@@ -719,12 +768,90 @@ public class RequestsControllerTest {
 	}
 
 	@Test
-	public void theTabsAreReceivedAndSent() {
+	public void theSectionsAreReceivedAndSentInOneList() {
+		in.add(incoming(1, "Alex", null, IncomingRequest.STATE_RECEIVED,
+				ContactLink.KIND_ZERO_ID, null, NOW, NOW, null));
+		out.add(outgoing(2, "Sam", OutgoingRequest.STATE_DELIVERED, NOW - 1,
+				NOW, null));
 		open(RequestsController.TAB_RECEIVED);
-		TabLayout tabs = root.findViewById(R.id.requestsTabs);
-		assertEquals(2, tabs.getTabCount());
-		assertEquals("Received", String.valueOf(tabs.getTabAt(0).getText()));
-		assertEquals("Sent", String.valueOf(tabs.getTabAt(1).getText()));
+		RecyclerView list = root.findViewById(R.id.requestsList);
+		assertEquals(4, list.getAdapter().getItemCount());
+		View received = header(RequestsController.TAB_RECEIVED);
+		View sent = header(RequestsController.TAB_SENT);
+		assertNotNull(received);
+		assertNotNull(sent);
+		assertTrue(received.getTop() < sent.getTop());
+		assertEquals(1, rows());
+		assertTrue(text(row(0)), text(row(0)).contains("Alex"));
+		assertTrue(row(0).getTop() < sent.getTop());
+		show(RequestsController.TAB_SENT);
+		assertEquals(RequestsController.TAB_SENT, controller.getTab());
+		assertEquals(1, rows());
+		assertTrue(text(row(0)), text(row(0)).contains("Sam"));
+		assertTrue(row(0).getTop() > sent.getTop());
+	}
+
+	@Test
+	public void thePillCountsTheRequestsThatAreStillPending() {
+		PendingContact failed = pendingContact(7, "Failed");
+		pending.add(new Pair<>(failed, PendingContactState.FAILED));
+		in.add(incoming(1, "Alex", null, IncomingRequest.STATE_RECEIVED,
+				ContactLink.KIND_ZERO_ID, null, NOW, NOW, null));
+		in.add(incoming(2, "Gone", null, IncomingRequest.STATE_WITHDRAWN,
+				ContactLink.KIND_ZERO_ID, null, NOW, NOW, null));
+		out.add(outgoing(3, "Sam", OutgoingRequest.STATE_DELIVERED, NOW - 1,
+				NOW, null));
+		out.add(outgoing(4, "Done", OutgoingRequest.STATE_NO_ANSWER, NOW - 2,
+				NOW, null));
+		open(RequestsController.TAB_RECEIVED);
+		TextView pill = root.findViewById(R.id.requestsPendingPill);
+		assertEquals(View.VISIBLE, pill.getVisibility());
+		assertEquals("2 pending", pill.getText().toString());
+	}
+
+	@Test
+	public void rowsShowTheFirstLetterOfTheName() {
+		in.add(incoming(1, "alex", null, IncomingRequest.STATE_RECEIVED,
+				ContactLink.KIND_ZERO_ID, null, NOW, NOW, null));
+		open(RequestsController.TAB_RECEIVED);
+		assertEquals("A", ((TextView) row(0).findViewById(
+				R.id.requestAvatar)).getText().toString());
+	}
+
+	@Test
+	public void theRoundButtonOnAnOpenRequestDeclinesWithUndo()
+			throws Exception {
+		in.add(incoming(1, "Alex", null, IncomingRequest.STATE_RECEIVED,
+				ContactLink.KIND_ZERO_ID, null, NOW, NOW, null));
+		open(RequestsController.TAB_RECEIVED);
+		assertEquals("Decline", actionText(row(0)));
+		action(row(0)).performClick();
+		idle();
+		db.runAll();
+		assertEquals(0, rows());
+		verify(requests, never()).decline(any());
+		verify(requests, never()).block(any());
+		shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(4_900));
+		db.runAll();
+		verify(requests, never()).decline(any());
+		shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200));
+		db.runAll();
+		verify(requests).decline(id(1));
+	}
+
+	@Test
+	public void anOpenRequestStillOffersAcceptDeclineAndBlock() {
+		in.add(incoming(1, "Alex", null, IncomingRequest.STATE_RECEIVED,
+				ContactLink.KIND_ZERO_ID, null, NOW, NOW, null));
+		open(RequestsController.TAB_RECEIVED);
+		row(0).performClick();
+		AlertDialog d = RequestFixtures.latestAlert();
+		assertEquals("Accept", d.getButton(AlertDialog.BUTTON_POSITIVE)
+				.getText().toString());
+		assertEquals("Decline", d.getButton(AlertDialog.BUTTON_NEGATIVE)
+				.getText().toString());
+		assertEquals("Block", d.getButton(AlertDialog.BUTTON_NEUTRAL)
+				.getText().toString());
 	}
 
 	@Test
@@ -756,8 +883,13 @@ public class RequestsControllerTest {
 
 	private static String actionText(View row) {
 		TextView b = row.findViewById(R.id.requestAction);
-		return b.getVisibility() == View.VISIBLE ? b.getText().toString()
-				: null;
+		View round = row.findViewById(R.id.requestRound);
+		if (b.getVisibility() == View.VISIBLE) {
+			assertEquals(View.GONE, round.getVisibility());
+			return b.getText().toString();
+		}
+		return round.getVisibility() == View.VISIBLE
+				? String.valueOf(round.getContentDescription()) : null;
 	}
 
 	@Test
@@ -825,8 +957,7 @@ public class RequestsControllerTest {
 		open(RequestsController.TAB_RECEIVED);
 		assertTrue(text(row(0)).contains("Adding contact…"));
 		assertTrue(progressShown(row(0)));
-		controller.selectTab(RequestsController.TAB_SENT);
-		layout();
+		show(RequestsController.TAB_SENT);
 		assertEquals(1, rows());
 		assertTrue(text(row(0)), text(row(0)).contains("Adding contact…"));
 		assertTrue(progressShown(row(0)));
@@ -872,7 +1003,7 @@ public class RequestsControllerTest {
 				com.google.android.material.R.id.snackbar_text);
 		assertNotNull(bar);
 		assertEquals("Contact added", ((TextView) bar).getText().toString());
-		row(0).findViewById(R.id.requestAction).performClick();
+		action(row(0)).performClick();
 		android.content.Intent i = shadowOf(host).getNextStartedActivity();
 		assertEquals(com.professor.zerion.android.conversation
 				.ConversationActivity.class.getName(),
@@ -915,7 +1046,7 @@ public class RequestsControllerTest {
 		assertTrue(t, t.contains("Sam"));
 		assertTrue(t, t.contains("Contact added"));
 		assertEquals("Open chat", actionText(row(0)));
-		row(0).findViewById(R.id.requestAction).performClick();
+		action(row(0)).performClick();
 		assertEquals(5, shadowOf(host).getNextStartedActivity().getIntExtra(
 				com.professor.zerion.android.conversation.ConversationActivity
 						.CONTACT_ID, -1));

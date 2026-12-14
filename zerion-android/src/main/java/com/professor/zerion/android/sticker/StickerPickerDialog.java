@@ -7,7 +7,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -20,6 +19,7 @@ import com.professor.zerion.android.security.SecureAlertDialogBuilder;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.professor.zerion.R;
@@ -101,7 +101,9 @@ public class StickerPickerDialog extends BottomSheetDialogFragment {
 		recycler = view.findViewById(R.id.stickerList);
 		tabStandard = view.findViewById(R.id.tabStandard);
 		tabMine = view.findViewById(R.id.tabMine);
-		ImageButton importBtn = view.findViewById(R.id.importStickerButton);
+		View importBtn = view.findViewById(R.id.importStickerButton);
+		dialog.getBehavior().setSkipCollapsed(true);
+		dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
 
 		recycler.setLayoutManager(new GridLayoutManager(getContext(), 6));
 		StandardStickerAdapter standardAdapter = new StandardStickerAdapter(
@@ -131,7 +133,6 @@ public class StickerPickerDialog extends BottomSheetDialogFragment {
 					new GridLayoutManager(getContext(), 6));
 			recycler.setAdapter(standardAdapter);
 			refreshTabStyles();
-			importBtn.setVisibility(View.GONE);
 		});
 		tabMine.setOnClickListener(v -> {
 			myStickersTabActive = true;
@@ -140,7 +141,6 @@ public class StickerPickerDialog extends BottomSheetDialogFragment {
 			myAdapter.reload();
 			recycler.setAdapter(myAdapter);
 			refreshTabStyles();
-			importBtn.setVisibility(View.VISIBLE);
 		});
 
 		importBtn.setOnClickListener(v -> imagePicker.launch(
@@ -157,8 +157,8 @@ public class StickerPickerDialog extends BottomSheetDialogFragment {
 
 	private void refreshTabStyles() {
 		if (tabStandard == null || tabMine == null) return;
-		tabStandard.setAlpha(myStickersTabActive ? 0.5f : 1f);
-		tabMine.setAlpha(myStickersTabActive ? 1f : 0.5f);
+		tabStandard.setSelected(!myStickersTabActive);
+		tabMine.setSelected(myStickersTabActive);
 	}
 
 	private void onPickResult(@Nullable Uri picked) {
@@ -171,7 +171,11 @@ public class StickerPickerDialog extends BottomSheetDialogFragment {
 			try {
 				importer.importFromUri(act.getContentResolver(), uri);
 				act.runOnUiThread(() -> {
-					if (myAdapter != null) myAdapter.reload();
+					if (tabMine != null && !myStickersTabActive) {
+						tabMine.performClick();
+					} else if (myAdapter != null) {
+						myAdapter.reload();
+					}
 				});
 			} catch (Exception e) {
 				act.runOnUiThread(() ->

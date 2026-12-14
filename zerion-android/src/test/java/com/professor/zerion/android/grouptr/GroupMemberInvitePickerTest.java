@@ -7,7 +7,7 @@ import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.TextView;
 
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.button.MaterialButton;
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
@@ -36,6 +36,7 @@ import javax.annotation.Nullable;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -115,9 +116,11 @@ public class GroupMemberInvitePickerTest {
 		assertTrue(currentBox.isEnabled());
 
 		currentBox.setChecked(true);
-		FloatingActionButton fab = findFab(root);
-		assertNotNull(fab);
-		fab.performClick();
+		MaterialButton send = a.findViewById(R.id.sendInvitesButton);
+		assertTrue(send.isEnabled());
+		assertEquals(a.getString(R.string.gc_send_invites_count, 1),
+				send.getText().toString());
+		send.performClick();
 		shadowOf(Looper.getMainLooper()).idle();
 
 		verify(m).inviteContactAsMember(eq(groupId), eq(current.getId()));
@@ -141,21 +144,6 @@ public class GroupMemberInvitePickerTest {
 			for (int k = 0; k < g.getChildCount(); k++) {
 				CheckBox c = findCheckBox(g.getChildAt(k));
 				if (c != null) return c;
-			}
-		}
-		return null;
-	}
-
-	@Nullable
-	private static FloatingActionButton findFab(View v) {
-		if (v instanceof FloatingActionButton) {
-			return (FloatingActionButton) v;
-		}
-		if (v instanceof ViewGroup) {
-			ViewGroup g = (ViewGroup) v;
-			for (int k = 0; k < g.getChildCount(); k++) {
-				FloatingActionButton f = findFab(g.getChildAt(k));
-				if (f != null) return f;
 			}
 		}
 		return null;

@@ -78,6 +78,25 @@ public class VaultGalleryFragment extends BaseFragment {
 		return new VaultGalleryFragment();
 	}
 
+	private static final String ARG_START_ADD = "vt_start_add";
+
+	public static VaultGalleryFragment adding() {
+		VaultGalleryFragment f = new VaultGalleryFragment();
+		Bundle args = new Bundle();
+		args.putBoolean(ARG_START_ADD, true);
+		f.setArguments(args);
+		return f;
+	}
+
+	private boolean startsWithAdd() {
+		Bundle args = getArguments();
+		if (args == null || !args.getBoolean(ARG_START_ADD, false)) {
+			return false;
+		}
+		args.remove(ARG_START_ADD);
+		return true;
+	}
+
 	public void setPickerMode(boolean pickerMode) {
 		this.isPickerMode = pickerMode;
 	}
@@ -112,6 +131,7 @@ public class VaultGalleryFragment extends BaseFragment {
 		sortMode = profilePrefs.getInt("vault_sort_mode", VaultSearch.SORT_NAME);
 
 		setupGalleryGrid();
+		setupMediaTabs(view);
 		setupSearchAndSort();
 		setupClickListeners();
 		observeViewModel();
@@ -142,8 +162,37 @@ public class VaultGalleryFragment extends BaseFragment {
 		});
 	}
 
+	private int mediaFilter =
+			com.professor.zerion.android.vault.util.MediaFilter.ALL;
+	private com.google.android.material.button.MaterialButton[] mediaTabs;
+	private TextView mediaCount;
+
+	private void setupMediaTabs(View view) {
+		mediaCount = view.findViewById(R.id.vt_gallery_count);
+		mediaTabs = new com.google.android.material.button.MaterialButton[] {
+				view.findViewById(R.id.vt_gallery_all),
+				view.findViewById(R.id.vt_gallery_photos),
+				view.findViewById(R.id.vt_gallery_videos)};
+		for (int i = 0; i < mediaTabs.length; i++) {
+			final int filter = i;
+			mediaTabs[i].setOnClickListener(v -> {
+				mediaFilter = filter;
+				applyFilterAndSort();
+			});
+		}
+	}
+
 	private void applyFilterAndSort() {
-		List<VaultItem> shown = VaultSearch.filterSort(allItems, searchQuery, sortMode);
+		List<VaultItem> shown = VaultSearch.filterSort(
+				com.professor.zerion.android.vault.util.MediaFilter.apply(
+						allItems, mediaFilter), searchQuery, sortMode);
+		if (mediaTabs != null) {
+			for (int i = 0; i < mediaTabs.length; i++) {
+				mediaTabs[i].setChecked(i == mediaFilter);
+			}
+			mediaCount.setText(getResources().getQuantityString(
+					R.plurals.vt_item_count, shown.size(), shown.size()));
+		}
 		boolean isEmpty = shown.isEmpty();
 		emptyText.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
 		galleryGrid.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
@@ -182,6 +231,7 @@ public class VaultGalleryFragment extends BaseFragment {
 			fabAdd.setVisibility(View.GONE);
 		} else {
 			fabAdd.setOnClickListener(v -> showAddImageDialog());
+			if (startsWithAdd()) showAddImageDialog();
 		}
 	}
 

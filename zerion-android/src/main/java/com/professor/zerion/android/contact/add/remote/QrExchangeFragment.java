@@ -28,6 +28,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.contact.add.nearby.AddNearbyContactActivity;
+import com.professor.zerion.android.contact.request.InviteLinksActivity;
 import com.professor.zerion.android.fragment.BaseFragment;
 
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
@@ -118,6 +119,8 @@ public class QrExchangeFragment extends BaseFragment {
 		modeScan = v.findViewById(R.id.qrModeScan);
 		modeMine.setOnClickListener(b -> showMode(false));
 		modeScan.setOnClickListener(b -> showMode(true));
+		v.findViewById(R.id.qrShareInviteLink).setOnClickListener(
+				b -> openInviteLinks());
 		showMode(savedInstanceState != null
 				&& savedInstanceState.getBoolean(STATE_SCANNING, false));
 
@@ -269,6 +272,12 @@ public class QrExchangeFragment extends BaseFragment {
 	public void onSaveInstanceState(Bundle outState) {
 		super.onSaveInstanceState(outState);
 		outState.putBoolean(STATE_SCANNING, scanning);
+	}
+
+	private void openInviteLinks() {
+		if (!isAdded()) return;
+		startActivity(new Intent(requireContext(),
+				InviteLinksActivity.class));
 	}
 
 	private void openNearby(@Nullable String scannedCode) {

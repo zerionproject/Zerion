@@ -73,6 +73,25 @@ public class VaultBookmarksFragment extends BaseFragment {
 		return new VaultBookmarksFragment();
 	}
 
+	private static final String ARG_START_ADD = "vt_start_add";
+
+	public static VaultBookmarksFragment adding() {
+		VaultBookmarksFragment f = new VaultBookmarksFragment();
+		Bundle args = new Bundle();
+		args.putBoolean(ARG_START_ADD, true);
+		f.setArguments(args);
+		return f;
+	}
+
+	private boolean startsWithAdd() {
+		Bundle args = getArguments();
+		if (args == null || !args.getBoolean(ARG_START_ADD, false)) {
+			return false;
+		}
+		args.remove(ARG_START_ADD);
+		return true;
+	}
+
 	@Override
 	public void injectFragment(ActivityComponent component) {
 		component.inject(this);
@@ -102,6 +121,7 @@ public class VaultBookmarksFragment extends BaseFragment {
 		setupSearchAndSort();
 		fabAdd.setOnClickListener(v -> showEditDialog(null, null));
 		observeViewModel();
+		if (startsWithAdd()) showEditDialog(null, null);
 	}
 
 	private void setupList() {

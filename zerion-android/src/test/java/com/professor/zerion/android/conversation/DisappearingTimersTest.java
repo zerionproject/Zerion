@@ -4,10 +4,11 @@ import android.app.Dialog;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.NumberPicker;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
+import android.widget.TextView;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.professor.zerion.R;
 
 import org.junit.Test;
@@ -57,6 +58,23 @@ public class DisappearingTimersTest {
 		Dialog d = ShadowDialog.getLatestDialog();
 		assertTrue(d.isShowing());
 		return (AlertDialog) d;
+	}
+
+	private static Dialog sheet() {
+		Dialog d = ShadowDialog.getLatestDialog();
+		assertTrue(d.isShowing());
+		assertTrue(d instanceof BottomSheetDialog);
+		return d;
+	}
+
+	private static int selectedChip(ViewGroup chips) {
+		int selected = -1;
+		for (int i = 0; i < chips.getChildCount(); i++) {
+			if (!chips.getChildAt(i).isSelected()) continue;
+			assertEquals(-1, selected);
+			selected = i;
+		}
+		return selected;
 	}
 
 	private static void collect(View v, List<NumberPicker> out) {
@@ -120,24 +138,68 @@ public class DisappearingTimersTest {
 	}
 
 	@Test
-	public void aCustomTimerIsShownAsCustomAndKeptOnOk() {
+	public void aCustomTimerIsShownAsCustomAndKeptOnSet() {
 		AppCompatActivity a = host();
 		DisappearingTimers.showChatTimerDialog(a, 3 * DAY, chosen::add);
 		idle();
-		AlertDialog list = latest();
-		RadioGroup g = list.findViewById(R.id.disappearing_messages_radio_group);
-		assertEquals(R.id.timer_custom, g.getCheckedRadioButtonId());
-		RadioButton custom = list.findViewById(R.id.timer_custom);
+		Dialog sheet = sheet();
+		ViewGroup chips = sheet.findViewById(R.id.chTimerChips);
+		assertEquals(10, chips.getChildCount());
+		TextView custom = (TextView) chips.getChildAt(9);
+		assertEquals(9, selectedChip(chips));
 		assertEquals("Custom: 3 days", custom.getText().toString());
+		Button set = sheet.findViewById(R.id.chTimerSet);
+		assertEquals("Set 3 days", set.getText().toString());
 
-		list.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+		set.performClick();
+		idle();
+		assertFalse(sheet.isShowing());
+		assertEquals(1, chosen.size());
+		assertEquals(3 * DAY, (long) chosen.get(0));
+	}
+
+	@Test
+	public void theCustomChipOpensThePickerAndSetKeepsItsValue() {
+		AppCompatActivity a = host();
+		DisappearingTimers.showChatTimerDialog(a, WEEK, chosen::add);
+		idle();
+		Dialog sheet = sheet();
+		ViewGroup chips = sheet.findViewById(R.id.chTimerChips);
+		TextView custom = (TextView) chips.getChildAt(9);
+		assertEquals("Custom\u2026", custom.getText().toString());
+		custom.performClick();
 		idle();
 		AlertDialog picker = latest();
-		assertNotSame(list, picker);
+		List<NumberPicker> p = pickers(picker);
+		p.get(1).setValue(DisappearingTimers.Unit.DAYS.ordinal());
+		p.get(0).setValue(3);
 		picker.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+		idle();
+		assertTrue(chosen.isEmpty());
+		assertTrue(sheet.isShowing());
+		assertEquals(9, selectedChip(chips));
+		assertEquals("Custom: 3 days", custom.getText().toString());
+		Button set = sheet.findViewById(R.id.chTimerSet);
+		assertEquals("Set 3 days", set.getText().toString());
+		set.performClick();
 		idle();
 		assertEquals(1, chosen.size());
 		assertEquals(3 * DAY, (long) chosen.get(0));
+	}
+
+	@Test
+	public void cancellingThePickerKeepsTheChipThatWasChosen() {
+		AppCompatActivity a = host();
+		DisappearingTimers.showChatTimerDialog(a, WEEK, chosen::add);
+		idle();
+		Dialog sheet = sheet();
+		ViewGroup chips = sheet.findViewById(R.id.chTimerChips);
+		chips.getChildAt(9).performClick();
+		idle();
+		latest().getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+		idle();
+		assertEquals(7, selectedChip(chips));
+		assertTrue(chosen.isEmpty());
 	}
 
 	@Test
@@ -145,22 +207,65 @@ public class DisappearingTimersTest {
 		AppCompatActivity a = host();
 		DisappearingTimers.showChatTimerDialog(a, WEEK, chosen::add);
 		idle();
-		AlertDialog d = latest();
-		RadioGroup g = d.findViewById(R.id.disappearing_messages_radio_group);
-		assertEquals(R.id.timer_1_week, g.getCheckedRadioButtonId());
-		d.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+		Dialog d = sheet();
+		ViewGroup g = d.findViewById(R.id.chTimerChips);
+		assertEquals(7, selectedChip(g));
+		assertEquals("1 week",
+				((TextView) g.getChildAt(7)).getText().toString());
+		Button set = d.findViewById(R.id.chTimerSet);
+		assertEquals("Set 1 week", set.getText().toString());
+		set.performClick();
 		idle();
 
 		DisappearingTimers.showChatTimerDialog(a, -1L, chosen::add);
 		idle();
-		AlertDialog off = latest();
-		RadioGroup g2 = off.findViewById(R.id.disappearing_messages_radio_group);
-		assertEquals(R.id.timer_off, g2.getCheckedRadioButtonId());
-		off.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+		Dialog off = sheet();
+		assertNotSame(d, off);
+		ViewGroup g2 = off.findViewById(R.id.chTimerChips);
+		assertEquals(0, selectedChip(g2));
+		Button setOff = off.findViewById(R.id.chTimerSet);
+		assertEquals(a.getString(R.string.ch_timer_turn_off),
+				setOff.getText().toString());
+		setOff.performClick();
 		idle();
 		assertEquals(2, chosen.size());
 		assertEquals(WEEK, (long) chosen.get(0));
 		assertEquals(-1L, (long) chosen.get(1));
+	}
+
+	@Test
+	public void tappingAChipChoosesItsTimeOnlyAfterSet() {
+		AppCompatActivity a = host();
+		DisappearingTimers.showChatTimerDialog(a, null, chosen::add);
+		idle();
+		Dialog d = sheet();
+		ViewGroup g = d.findViewById(R.id.chTimerChips);
+		assertEquals(0, selectedChip(g));
+		g.getChildAt(6).performClick();
+		idle();
+		assertTrue(chosen.isEmpty());
+		assertEquals(6, selectedChip(g));
+		Button set = d.findViewById(R.id.chTimerSet);
+		assertEquals("Set 24 hours", set.getText().toString());
+		set.performClick();
+		idle();
+		assertEquals(1, chosen.size());
+		assertEquals(DAY, (long) chosen.get(0));
+	}
+
+	@Test
+	public void theChipsCoverEveryPresetOnce() {
+		assertEquals(0, DisappearingTimers.chipFor(-1L));
+		assertEquals(0, DisappearingTimers.chipFor(0L));
+		assertEquals(1, DisappearingTimers.chipFor(5 * MINUTE));
+		assertEquals(2, DisappearingTimers.chipFor(30 * MINUTE));
+		assertEquals(3, DisappearingTimers.chipFor(HOUR));
+		assertEquals(4, DisappearingTimers.chipFor(8 * HOUR));
+		assertEquals(5, DisappearingTimers.chipFor(12 * HOUR));
+		assertEquals(6, DisappearingTimers.chipFor(DAY));
+		assertEquals(7, DisappearingTimers.chipFor(WEEK));
+		assertEquals(8, DisappearingTimers.chipFor(4 * WEEK));
+		assertEquals(9, DisappearingTimers.chipFor(3 * DAY));
 	}
 
 	@Test

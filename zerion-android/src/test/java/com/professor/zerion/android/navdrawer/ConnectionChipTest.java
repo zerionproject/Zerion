@@ -30,7 +30,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import static com.professor.zerion.android.navdrawer.ConnectionChip.State.CLOCK;
 import static com.professor.zerion.android.navdrawer.ConnectionChip.State.CONNECTED;
 import static com.professor.zerion.android.navdrawer.ConnectionChip.State.CONNECTING;
+import static com.professor.zerion.android.navdrawer.ConnectionChip.State.NO_INTERNET;
 import static com.professor.zerion.android.navdrawer.ConnectionChip.State.OFFLINE;
+import static com.professor.zerion.android.navdrawer.ConnectionChip.State.OFFLINE_MODE;
 import static com.professor.zerion.android.navdrawer.ConnectionChip.State.PAUSED;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -74,10 +76,24 @@ public class ConnectionChipTest {
 		assertEquals("Tor is connected while its entry relay struggles",
 				CONNECTED, decide(false, false, ACTIVE, true, true,
 						false, true, 100));
-		assertEquals(OFFLINE, decide(true, false, ACTIVE, true, true, false,
-				false, 100));
-		assertEquals(OFFLINE, decide(false, false, ACTIVE, false, true, false,
-				false, 100));
+		assertEquals(OFFLINE_MODE, decide(true, false, ACTIVE, true, true,
+				false, false, 100));
+		assertEquals(NO_INTERNET, decide(false, false, ACTIVE, false, true,
+				false, false, 100));
+	}
+
+	@Test
+	public void noInternetAndOfflineModeAreToldApart() {
+		assertEquals("offline mode wins over a missing network", OFFLINE_MODE,
+				decide(true, false, ACTIVE, false, true, false, false, 100));
+		assertEquals(NO_INTERNET, decide(false, false, STARTING_STOPPING,
+				false, false, false, false, 0));
+		String noInternet = bound(NO_INTERNET).getText().toString();
+		String offlineMode = bound(OFFLINE_MODE).getText().toString();
+		assertEquals("No internet", noInternet);
+		assertEquals("Offline mode", offlineMode);
+		assertFalse(noInternet.equals(bound(OFFLINE).getText().toString()));
+		assertFalse(offlineMode.equals(bound(OFFLINE).getText().toString()));
 	}
 
 	@Test
@@ -87,7 +103,7 @@ public class ConnectionChipTest {
 		assertEquals("a stopped plugin still reads as starting", PAUSED,
 				decide(false, true, STARTING_STOPPING, true, false, false,
 						false, 0));
-		assertEquals("offline mode wins over a pause", OFFLINE,
+		assertEquals("offline mode wins over a pause", OFFLINE_MODE,
 				decide(true, true, null, true, false, false, false, 0));
 	}
 
@@ -97,7 +113,7 @@ public class ConnectionChipTest {
 				false, 100));
 		assertEquals(CLOCK, decide(false, false, STARTING_STOPPING, true,
 				false, true, false, 40));
-		assertEquals("without internet the clock does not matter", OFFLINE,
+		assertEquals("without internet the clock does not matter", NO_INTERNET,
 				decide(false, false, ACTIVE, false, false, true, false, 100));
 	}
 
@@ -105,7 +121,7 @@ public class ConnectionChipTest {
 	public void aPluginBeingReplacedStillReadsConnecting() {
 		assertEquals(CONNECTING, decide(false, false, null, true, false,
 				false, false, 0));
-		assertEquals(OFFLINE, decide(false, false, null, false, false,
+		assertEquals(NO_INTERNET, decide(false, false, null, false, false,
 				false, false, 0));
 	}
 
@@ -215,6 +231,8 @@ public class ConnectionChipTest {
 		List<String> said = Arrays.asList(ctx.getString(R.string.connected),
 				ctx.getString(R.string.connecting),
 				ctx.getString(R.string.offline),
+				ctx.getString(R.string.hm_chip_no_internet),
+				ctx.getString(R.string.hm_chip_offline_mode),
 				ctx.getString(R.string.connection_chip_paused),
 				ctx.getString(R.string.connection_chip_clock),
 				ctx.getString(R.string.connection_chip_description, ""));
@@ -235,7 +253,8 @@ public class ConnectionChipTest {
 		assertEquals(View.VISIBLE, chip.getVisibility());
 		String text = chip.getText().toString();
 		assertTrue(text, Arrays.asList("Connected", "Connecting…",
-				"Offline", "Paused", "Check the clock").contains(text));
+				"Offline", "No internet", "Offline mode", "Paused",
+				"Check the clock").contains(text));
 		assertEquals("Connection: " + text,
 				String.valueOf(chip.getContentDescription()));
 		assertTrue(chip.getMinimumHeight() >= Math.round(48 * a

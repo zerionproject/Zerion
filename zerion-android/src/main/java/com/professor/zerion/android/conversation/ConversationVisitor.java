@@ -180,9 +180,11 @@ class ConversationVisitor implements
 				text = ctx.getString(R.string.introduction_request_received,
 						getContactNameOrDefault(), name);
 			}
-			return new ConversationRequestItem(
+			ConversationRequestItem item = new ConversationRequestItem(
 					R.layout.list_item_conversation_request, text, contactName,
 					INTRODUCTION, r);
+			item.setSubjectName(name);
+			return item;
 		}
 	}
 

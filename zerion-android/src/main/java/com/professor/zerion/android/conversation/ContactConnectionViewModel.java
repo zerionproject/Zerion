@@ -37,18 +37,36 @@ public class ContactConnectionViewModel extends DbViewModel {
 	private final TorPublishTracker torPublishTracker;
 	private final Handler handler = new Handler(Looper.getMainLooper());
 	private final Runnable refresh = this::refresh;
-	private final MutableLiveData<List<Line>> lines =
-			new MutableLiveData<List<Line>>() {
-				@Override
-				protected void onActive() {
-					startRefreshing();
-				}
+	private final MutableLiveData<List<Line>> lines = new Watched<>();
+	private final MutableLiveData<Waiting> waiting = new Watched<>();
+	private int watchers = 0;
 
-				@Override
-				protected void onInactive() {
-					stopRefreshing();
-				}
-			};
+	static final class Waiting {
+
+		@Nullable
+		final Line line;
+
+		Waiting(@Nullable Line line) {
+			this.line = line;
+		}
+
+		boolean isConnected() {
+			return line == null;
+		}
+	}
+
+	private final class Watched<T> extends MutableLiveData<T> {
+
+		@Override
+		protected void onActive() {
+			if (watchers++ == 0) startRefreshing();
+		}
+
+		@Override
+		protected void onInactive() {
+			if (--watchers == 0) stopRefreshing();
+		}
+	}
 	@Nullable
 	private volatile ContactId contactId;
 	private boolean refreshing = false;
@@ -71,6 +89,10 @@ public class ContactConnectionViewModel extends DbViewModel {
 
 	LiveData<List<Line>> getLines() {
 		return lines;
+	}
+
+	LiveData<Waiting> getWaiting() {
+		return waiting;
 	}
 
 	@UiThread
@@ -108,6 +130,8 @@ public class ContactConnectionViewModel extends DbViewModel {
 		if (s != null) {
 			lines.setValue(ContactConnectionLines.lines(s,
 					torPublishTracker.isPublished()));
+			waiting.setValue(new Waiting(
+					ContactConnectionLines.waitingLine(s)));
 		}
 		handler.removeCallbacks(refresh);
 		handler.postDelayed(refresh, REFRESH_MS);

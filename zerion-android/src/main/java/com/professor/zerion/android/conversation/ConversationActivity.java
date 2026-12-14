@@ -57,7 +57,6 @@ import com.professor.zerion.android.util.ActivityLaunchers.OpenMultipleImageDocu
 import com.professor.zerion.android.conversation.voice.HoldToRecordButton;
 import com.professor.zerion.android.conversation.voice.VoiceRecordingController;
 import com.professor.zerion.android.contact.add.remote.AddContactActivity;
-import com.professor.zerion.android.util.ActionSheet;
 import com.professor.zerion.android.util.ConfirmSheet;
 import com.professor.zerion.android.util.ReactionSheet;
 import com.professor.zerion.android.util.UiUtils;
@@ -259,11 +258,25 @@ public class ConversationActivity extends ZerionActivity
 	private volatile ContactId contactId;
 	private volatile boolean contactVerified = false;
 
+	private ContactConnectionViewModel connectionViewModel;
+	private boolean watchingConnection = false;
+	@Nullable
+	private ContactConnectionLines.Line waitingLine;
+	private final androidx.lifecycle.Observer<
+			ContactConnectionViewModel.Waiting> waitingObserver = w -> {
+		waitingLine = w == null ? null : w.line;
+		updateWaitingBanner();
+	};
+	@Nullable
+	private SecretNoteComposer secretNoteComposer;
+
 	@Override
 	public void injectActivity(ActivityComponent component) {
 		component.inject(this);
 		viewModel = new ViewModelProvider(this, viewModelFactory)
 				.get(ConversationViewModel.class);
+		connectionViewModel = new ViewModelProvider(this, viewModelFactory)
+				.get(ContactConnectionViewModel.class);
 	}
 
 	@Override
@@ -283,6 +296,7 @@ public class ConversationActivity extends ZerionActivity
 		contactId = new ContactId(id);
 
 		viewModel.setContactId(contactId);
+		connectionViewModel.setContactId(contactId);
 		attachmentRetriever = viewModel.getAttachmentRetriever();
 
 		voiceRecordingController = new VoiceRecordingController(this, dbExecutor);
@@ -323,6 +337,7 @@ public class ConversationActivity extends ZerionActivity
 		viewModel.getContactDisplayName().observe(this, contactName -> {
 			requireNonNull(contactName);
 			toolbarTitle.setText(contactName);
+			bindMeshMode();
 			if (!contactName.equals(shownContactName)) {
 				shownContactName = contactName;
 				adapter.refreshNames();
@@ -571,6 +586,7 @@ public class ConversationActivity extends ZerionActivity
 			if (connected != null) {
 				updateConnectionStatusUI(connected || meshOnline);
 			}
+			updateWaitingBanner();
 		});
 
 		viewModel.isMeshOnline().observe(this, online -> {
@@ -578,6 +594,7 @@ public class ConversationActivity extends ZerionActivity
 			Boolean connected = viewModel.isContactConnected().getValue();
 			updateConnectionStatusUI(meshOnline
 					|| Boolean.TRUE.equals(connected));
+			updateWaitingBanner();
 		});
 
 		viewModel.getNewMessageReceived().observeEvent(this, header -> {
@@ -634,6 +651,7 @@ public class ConversationActivity extends ZerionActivity
 
 			attachmentController.setOnAttachmentClickListener(v -> {
 				if (!requireVerifiedToSendMedia()) return;
+				if (secretNoteComposer != null) secretNoteComposer.leave();
 				AttachmentPickerDialog dialog = AttachmentPickerDialog
 						.newInstance(viewModel.isOfflineMode());
 				dialog.show(getSupportFragmentManager(), "attachment_picker");
@@ -642,21 +660,15 @@ public class ConversationActivity extends ZerionActivity
 
 		android.widget.ImageButton secretNoteButton =
 				textInputView.findViewById(R.id.secretNoteButton);
-		if (secretNoteButton != null) {
-			secretNoteButton.setOnClickListener(v -> {
-				String text = textInputView.getInputText();
-				if (text == null || text.isEmpty()) {
-					Toast.makeText(this, R.string.secret_note_hint,
-							Toast.LENGTH_SHORT).show();
-					return;
-				}
-				if (secretNoteTooLong(text)) {
-					Toast.makeText(this, R.string.text_too_long,
-							Toast.LENGTH_SHORT).show();
-					return;
-				}
-				showSecretNoteTimerPicker(text);
-			});
+		View secretPanel = findViewById(R.id.chSecretPanel);
+		if (secretNoteButton != null && secretPanel != null) {
+			secretNoteComposer = new SecretNoteComposer(secretPanel,
+					secretNoteButton, textInputView, sendController,
+					viewModel::sendSecretNote);
+		}
+		View meshNoticeClose = findViewById(R.id.chMeshNoticeClose);
+		if (meshNoticeClose != null) {
+			meshNoticeClose.setOnClickListener(v -> hideMeshNotice());
 		}
 
 		TextView banner = findViewById(R.id.verifyMediaBanner);
@@ -687,6 +699,71 @@ public class ConversationActivity extends ZerionActivity
 			notRenewingBanner.setVisibility(!outOfSync && notRenewing
 					? View.VISIBLE : View.GONE);
 		}
+	}
+
+	@UiThread
+	private void updateWaitingBanner() {
+		View banner = findViewById(R.id.chWaitingBanner);
+		if (banner == null || adapter == null) return;
+		boolean connected = meshOnline || Boolean.TRUE.equals(
+				viewModel.isContactConnected().getValue());
+		boolean show = ChatWaiting.shows(connected, viewModel.isOfflineMode(),
+				adapter.hasWaitingMessages());
+		if (show != watchingConnection) {
+			watchingConnection = show;
+			if (show) {
+				connectionViewModel.getWaiting().observe(this,
+						waitingObserver);
+			} else {
+				connectionViewModel.getWaiting()
+						.removeObserver(waitingObserver);
+				waitingLine = null;
+			}
+		}
+		banner.setVisibility(show ? View.VISIBLE : View.GONE);
+		TextView state = findViewById(R.id.chWaitingState);
+		ContactConnectionLines.Line line = waitingLine;
+		if (show && line != null) {
+			state.setText(ContactConnectionLines.format(getResources(),
+					line));
+			state.setVisibility(View.VISIBLE);
+		} else {
+			state.setVisibility(View.GONE);
+		}
+	}
+
+	@UiThread
+	private void bindMeshMode() {
+		View pill = findViewById(R.id.chMeshPill);
+		View info = findViewById(R.id.chMeshInfo);
+		if (pill == null || info == null || viewModel == null) return;
+		boolean mesh = viewModel.isOfflineMode();
+		pill.setVisibility(mesh ? View.VISIBLE : View.GONE);
+		String name = viewModel.getContactDisplayName().getValue();
+		info.setVisibility(mesh && name != null ? View.VISIBLE : View.GONE);
+		if (mesh && name != null) {
+			((TextView) findViewById(R.id.chMeshInfoText)).setText(
+					getString(R.string.ch_mesh_info, name));
+		}
+		if (sendController != null) {
+			sendController.setDefaultHint(getString(mesh
+					? R.string.ch_mesh_hint : R.string.message_hint));
+		}
+		if (!mesh) hideMeshNotice();
+	}
+
+	@UiThread
+	private void showMeshNotice(@androidx.annotation.StringRes int text) {
+		View notice = findViewById(R.id.chMeshNotice);
+		if (notice == null) return;
+		((TextView) findViewById(R.id.chMeshNoticeText)).setText(text);
+		notice.setVisibility(View.VISIBLE);
+	}
+
+	@UiThread
+	private void hideMeshNotice() {
+		View notice = findViewById(R.id.chMeshNotice);
+		if (notice != null) notice.setVisibility(View.GONE);
 	}
 
 	static boolean mayReceiveMedia(org.zerionproject.core.api.contact.Contact c) {
@@ -1137,6 +1214,8 @@ public class ConversationActivity extends ZerionActivity
 					viewModel.isOfflineMode());
 		}
 		adapter.setMessageStyle(com.professor.zerion.android.settings.MessageStyle.read(this));
+		bindMeshMode();
+		updateWaitingBanner();
 		notificationManager.blockContactNotification(contactId);
 		notificationManager.clearContactNotification(contactId);
 		displayContactOnlineStatus();
@@ -1837,6 +1916,7 @@ public class ConversationActivity extends ZerionActivity
 			}
 			markVisibleRead();
 			bindPinnedBanner();
+			updateWaitingBanner();
 		});
 	}
 
@@ -2058,6 +2138,7 @@ public class ConversationActivity extends ZerionActivity
 		if (!secretNotesToDelete.isEmpty()) {
 			viewModel.deleteMessages(secretNotesToDelete);
 		}
+		updateWaitingBanner();
 	}
 
 	@Override
@@ -2526,11 +2607,7 @@ public class ConversationActivity extends ZerionActivity
 			for (Uri uri : uris) {
 				if (com.professor.zerion.android.attachment.AttachmentDocuments
 						.sendType(getContentResolver().getType(uri)) != null) {
-					new ZerionSnackbarBuilder()
-							.make(list, getString(
-									R.string.document_mesh_not_supported),
-									Snackbar.LENGTH_SHORT)
-							.show();
+					showMeshNotice(R.string.document_mesh_not_supported);
 				} else {
 					sendMeshImageAsync(uri, false);
 				}
@@ -2550,11 +2627,10 @@ public class ConversationActivity extends ZerionActivity
 			byte[] jpeg = recompressForMesh(uri);
 			if (jpeg != null) {
 				viewModel.sendMeshPhoto(jpeg, "image/jpeg");
+				runOnUiThreadUnlessDestroyed(this::hideMeshNotice);
 			} else {
-				runOnUiThreadUnlessDestroyed(() -> new ZerionSnackbarBuilder()
-						.make(list, getString(R.string.image_mesh_not_supported),
-								Snackbar.LENGTH_SHORT)
-						.show());
+				runOnUiThreadUnlessDestroyed(() -> showMeshNotice(
+						R.string.image_mesh_not_supported));
 			}
 			if (deleteSource) {
 				try {
@@ -2633,6 +2709,7 @@ public class ConversationActivity extends ZerionActivity
 			runOnUiThreadUnlessDestroyed(() -> {
 				adapter.addOrRefresh(item);
 				scrollToBottom();
+				updateWaitingBanner();
 			});
 		}
 	}
@@ -2762,28 +2839,6 @@ public class ConversationActivity extends ZerionActivity
 		return org.zerionproject.core.util.StringUtils.utf8IsTooLong(
 				ConversationSecretNoteItem.wrapContent(text, 43200),
 				MAX_DELIVERABLE_PRIVATE_MESSAGE_TEXT_LENGTH);
-	}
-
-	private void showSecretNoteTimerPicker(String text) {
-		String[] labels = {
-				getString(R.string.secret_note_timer_direct),
-				getString(R.string.secret_note_timer_1m),
-				getString(R.string.secret_note_timer_5m),
-				getString(R.string.secret_note_timer_10m),
-				getString(R.string.secret_note_timer_1h),
-				getString(R.string.secret_note_timer_12h)
-		};
-		int[] countdowns = { 10, 60, 300, 600, 3600, 43200 };
-		ActionSheet sheet = new ActionSheet(this)
-				.title(getString(R.string.secret_note_timer_title));
-		for (int i = 0; i < labels.length; i++) {
-			int countdown = countdowns[i];
-			sheet.option(labels[i], false, () -> {
-				viewModel.sendSecretNote(text, countdown);
-				textInputView.clearText();
-			});
-		}
-		sheet.show();
 	}
 
 	@UiThread
@@ -3002,7 +3057,9 @@ public class ConversationActivity extends ZerionActivity
 			} else {
 				Intent intent = new Intent(this, ImageActivity.class);
 				intent.putExtra(CONTACT_ID, contactId.getInt());
-				String imgName = viewModel.getContactDisplayName().getValue();
+				String imgName = messageItem.isIncoming()
+						? viewModel.getContactDisplayName().getValue()
+						: getString(R.string.you);
 				intent.putExtra(NAME, imgName != null ? imgName : "");
 				intent.putExtra(ITEM_ID, messageItem.getId().getBytes());
 				intent.putExtra(DATE, messageItem.getTime());

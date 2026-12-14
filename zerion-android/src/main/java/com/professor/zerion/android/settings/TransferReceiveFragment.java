@@ -59,7 +59,15 @@ public class TransferReceiveFragment extends Fragment implements Callback {
 	private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
 	@Nullable
-	private TextView statusText;
+	private ViewGroup steps;
+	@Nullable
+	private View codeCard;
+	@Nullable
+	private TextView codeText;
+	@Nullable
+	private Status lastStatus;
+	@Nullable
+	private String lastCode;
 	private boolean started = false;
 
 	private final ActivityResultLauncher<Intent> scanLauncher =
@@ -95,7 +103,10 @@ public class TransferReceiveFragment extends Fragment implements Callback {
 		super.onViewCreated(view, savedInstanceState);
 		requireActivity().getWindow().addFlags(
 				android.view.WindowManager.LayoutParams.FLAG_SECURE);
-		statusText = view.findViewById(R.id.transfer_status);
+		steps = view.findViewById(R.id.transfer_steps);
+		codeCard = view.findViewById(R.id.transfer_code_card);
+		codeText = view.findViewById(R.id.transfer_code);
+		showProgress();
 		if (savedInstanceState != null) {
 			started = savedInstanceState.getBoolean("transfer_started", started);
 		}
@@ -121,7 +132,9 @@ public class TransferReceiveFragment extends Fragment implements Callback {
 	@Override
 	public void onDestroyView() {
 		super.onDestroyView();
-		statusText = null;
+		steps = null;
+		codeCard = null;
+		codeText = null;
 	}
 
 	@Override
@@ -208,7 +221,22 @@ public class TransferReceiveFragment extends Fragment implements Callback {
 
 	@Override
 	public void onStatus(Status status) {
-		mainHandler.post(() -> setStatus(statusFor(status)));
+		mainHandler.post(() -> {
+			lastStatus = status;
+			showProgress();
+		});
+	}
+
+	static boolean showsCode(@Nullable Status status, @Nullable String code) {
+		return code != null && status == Status.AUTHENTICATING;
+	}
+
+	private void showProgress() {
+		if (steps == null || codeCard == null || codeText == null) return;
+		TransferSteps.show(steps, TransferSteps.receiving(), lastStatus);
+		boolean code = showsCode(lastStatus, lastCode);
+		if (code) codeText.setText(lastCode);
+		codeCard.setVisibility(code ? View.VISIBLE : View.GONE);
 	}
 
 	@Override
@@ -219,8 +247,10 @@ public class TransferReceiveFragment extends Fragment implements Callback {
 	public void onShowConfirmationCode(String code) {
 		String grouped = code.length() == 6
 				? code.substring(0, 3) + " " + code.substring(3) : code;
-		mainHandler.post(() -> setStatus(
-				getString(R.string.transfer_code_show, grouped)));
+		mainHandler.post(() -> {
+			lastCode = grouped;
+			showProgress();
+		});
 	}
 
 	@Override
@@ -251,25 +281,6 @@ public class TransferReceiveFragment extends Fragment implements Callback {
 				.setCancelable(false)
 				.setPositiveButton(R.string.ok, (d, w) -> back())
 				.show();
-	}
-
-	private String statusFor(Status status) {
-		switch (status) {
-			case CONNECTING:
-				return getString(R.string.transfer_status_connecting);
-			case AUTHENTICATING:
-				return getString(R.string.transfer_status_authenticating);
-			case IMPORTING:
-				return getString(R.string.transfer_status_importing);
-			case DONE:
-				return getString(R.string.transfer_status_done);
-			default:
-				return getString(R.string.transfer_status_working);
-		}
-	}
-
-	private void setStatus(String s) {
-		if (statusText != null) statusText.setText(s);
 	}
 
 	private EditText passwordField(Context context, int hintRes) {

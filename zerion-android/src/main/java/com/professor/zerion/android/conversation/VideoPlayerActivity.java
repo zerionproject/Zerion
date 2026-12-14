@@ -105,6 +105,19 @@ public class VideoPlayerActivity extends ZerionActivity
 	@Nullable
 	private TextView errorText;
 	@Nullable
+	private ImageButton playPause;
+	@Nullable
+	private android.widget.SeekBar seek;
+	@Nullable
+	private TextView elapsed;
+	@Nullable
+	private TextView length;
+	@Nullable
+	private TextView kind;
+	private boolean seeking = false;
+	private boolean chromeShown = true;
+	private final Runnable tick = this::showProgress;
+	@Nullable
 	private volatile byte[] videoBytes;
 	@Nullable
 	private String token;
@@ -159,14 +172,50 @@ public class VideoPlayerActivity extends ZerionActivity
 
 		ImageButton closeButton = findViewById(R.id.close_button);
 		closeButton.setOnClickListener(v -> finish());
-		ImageButton saveButton = findViewById(R.id.save_button);
-		saveButton.setVisibility(!once && SaveCleanCopy.canSave(shownType())
-				? View.VISIBLE : View.GONE);
+		View saveButton = findViewById(R.id.save_button);
+		boolean canSave = !once && SaveCleanCopy.canSave(shownType());
+		saveButton.setVisibility(canSave ? View.VISIBLE : View.GONE);
 		saveButton.setOnClickListener(v -> save());
+		findViewById(R.id.chVideoNote).setVisibility(
+				canSave ? View.VISIBLE : View.GONE);
 		ImageButton openButton = findViewById(R.id.open_elsewhere_button);
 		if (once) openButton.setVisibility(View.GONE);
 		openButton.setOnClickListener(v -> openElsewhere());
 		showHeading(MediaViewer.get(token));
+
+		playPause = findViewById(R.id.chVideoPlayPause);
+		playPause.setOnClickListener(v -> togglePlayback());
+		seek = findViewById(R.id.chVideoSeek);
+		elapsed = findViewById(R.id.chVideoElapsed);
+		length = findViewById(R.id.chVideoLength);
+		kind = findViewById(R.id.chVideoKind);
+		seek.setOnSeekBarChangeListener(
+				new android.widget.SeekBar.OnSeekBarChangeListener() {
+					@Override
+					public void onProgressChanged(android.widget.SeekBar bar,
+							int progress, boolean fromUser) {
+						if (!fromUser) return;
+						ExoPlayer current = player;
+						if (current != null) current.seekTo(progress);
+						showTimes(progress, bar.getMax());
+					}
+
+					@Override
+					public void onStartTrackingTouch(
+							android.widget.SeekBar bar) {
+						seeking = true;
+					}
+
+					@Override
+					public void onStopTrackingTouch(
+							android.widget.SeekBar bar) {
+						seeking = false;
+					}
+				});
+		findViewById(R.id.chVideoTapArea)
+				.setOnClickListener(v -> toggleChrome());
+		MediaViewer.Shown held = MediaViewer.get(token);
+		showKind(held == null ? 0L : held.data.length);
 
 		if (savedInstanceState != null) {
 			playWhenReady = savedInstanceState.getBoolean("playWhenReady", true);
@@ -493,6 +542,20 @@ public class VideoPlayerActivity extends ZerionActivity
 			@Override
 			public void onPlaybackStateChanged(int playbackState) {
 				onPlaybackState(playbackState);
+				showProgress();
+			}
+
+			@Override
+			public void onIsPlayingChanged(boolean isPlaying) {
+				showPlaying(isPlaying);
+				showProgress();
+			}
+
+			@Override
+			public void onPositionDiscontinuity(
+					Player.PositionInfo oldPosition,
+					Player.PositionInfo newPosition, int reason) {
+				showProgress();
 			}
 
 			@Override
@@ -525,6 +588,11 @@ public class VideoPlayerActivity extends ZerionActivity
 		player.setPlayWhenReady(playWhenReady);
 		player.seekTo(currentWindow, playbackPosition);
 		player.prepare();
+		showKind(video.length);
+		if (playPause != null && chromeShown) {
+			playPause.setVisibility(View.VISIBLE);
+		}
+		showPlaying(playWhenReady);
 	}
 
 	void onPlaybackState(int playbackState) {
@@ -537,7 +605,93 @@ public class VideoPlayerActivity extends ZerionActivity
 		}
 	}
 
+	static String clock(long ms) {
+		long seconds = Math.max(0L, ms) / 1000;
+		long hours = seconds / 3600;
+		long minutes = (seconds % 3600) / 60;
+		long secs = seconds % 60;
+		if (hours > 0) {
+			return String.format(java.util.Locale.US, "%d:%02d:%02d", hours,
+					minutes, secs);
+		}
+		return String.format(java.util.Locale.US, "%d:%02d", minutes, secs);
+	}
+
+	private void showKind(long sizeBytes) {
+		if (kind == null) return;
+		String type = shownType();
+		kind.setText(com.professor.zerion.android.attachment.AttachmentKinds
+				.describe(this, type.startsWith("video/") ? type : "video/mp4",
+						sizeBytes));
+	}
+
+	void showTimes(long positionMs, long durationMs) {
+		if (elapsed != null) elapsed.setText(clock(positionMs));
+		if (length != null) {
+			length.setText(durationMs > 0 ? clock(durationMs) : "");
+		}
+	}
+
+	void showProgress() {
+		retryHandler.removeCallbacks(tick);
+		ExoPlayer current = player;
+		if (current == null) return;
+		long duration = current.getDuration();
+		long position = current.getCurrentPosition();
+		showPosition(position, duration);
+		if (current.isPlaying()) retryHandler.postDelayed(tick, 250);
+	}
+
+	void showPosition(long positionMs, long durationMs) {
+		android.widget.SeekBar bar = seek;
+		if (bar == null) return;
+		boolean known = durationMs > 0
+				&& durationMs != androidx.media3.common.C.TIME_UNSET;
+		bar.setEnabled(known);
+		if (known) {
+			bar.setMax((int) Math.min(Integer.MAX_VALUE, durationMs));
+			if (!seeking) {
+				bar.setProgress((int) Math.min(Integer.MAX_VALUE,
+						Math.max(0L, positionMs)));
+			}
+		}
+		if (!seeking) showTimes(positionMs, known ? durationMs : 0L);
+	}
+
+	void showPlaying(boolean playing) {
+		ImageButton button = playPause;
+		if (button == null) return;
+		button.setImageResource(playing ? R.drawable.ic_pause_24dp
+				: R.drawable.ic_play_arrow_24dp);
+		button.setContentDescription(getString(playing
+				? R.string.ch_video_pause : R.string.play_video));
+	}
+
+	private void togglePlayback() {
+		ExoPlayer current = player;
+		if (current == null) return;
+		if (current.getPlaybackState() == Player.STATE_ENDED) {
+			current.seekTo(0);
+			current.setPlayWhenReady(true);
+		} else {
+			current.setPlayWhenReady(!current.getPlayWhenReady());
+		}
+	}
+
+	private void toggleChrome() {
+		chromeShown = !chromeShown;
+		int shown = chromeShown ? View.VISIBLE : View.INVISIBLE;
+		findViewById(R.id.chVideoTop).setVisibility(shown);
+		findViewById(R.id.chVideoCard).setVisibility(shown);
+		boolean loading = loadingIndicator != null
+				&& loadingIndicator.getVisibility() == View.VISIBLE;
+		if (playPause != null && player != null && !loading) {
+			playPause.setVisibility(shown);
+		}
+	}
+
 	private void releasePlayer() {
+		retryHandler.removeCallbacks(tick);
 		if (player != null) {
 			playWhenReady = player.getPlayWhenReady();
 			currentWindow = player.getCurrentMediaItemIndex();
@@ -557,6 +711,10 @@ public class VideoPlayerActivity extends ZerionActivity
 		if (loadingIndicator != null) {
 			loadingIndicator.setVisibility(show ? View.VISIBLE : View.GONE);
 		}
+		if (playPause != null && player != null) {
+			playPause.setVisibility(!show && chromeShown
+					? View.VISIBLE : View.INVISIBLE);
+		}
 	}
 
 	private void showError(String message) {
@@ -567,6 +725,8 @@ public class VideoPlayerActivity extends ZerionActivity
 		if (playerView != null) {
 			playerView.setVisibility(View.GONE);
 		}
+		if (playPause != null) playPause.setVisibility(View.GONE);
+		if (seek != null) seek.setEnabled(false);
 	}
 
 	private void showHeading(@Nullable MediaViewer.Shown shown) {

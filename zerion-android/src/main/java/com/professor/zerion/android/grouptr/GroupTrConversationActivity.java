@@ -138,6 +138,8 @@ public class GroupTrConversationActivity extends ZerionActivity
 	private TextView avatarView;
 	private EmojiEditText input;
 	private AppCompatImageButton sendButton;
+	@Nullable
+	private ComposerEmoji composerEmoji;
 	private AppCompatImageButton voiceButton;
 	private LinearLayout composerRow;
 	private LinearLayout recordingOverlay;
@@ -157,6 +159,8 @@ public class GroupTrConversationActivity extends ZerionActivity
 			long ms = recorder.elapsedMs();
 			recordingTimer.setText(formatDuration(ms));
 			if (voiceHold != null) voiceHold.showElapsed(ms);
+			if (recorder == null || !recorder.isRecording()) return;
+			if (voiceHold != null) voiceHold.showLevel(recorder.level());
 			if (recorder == null || !recorder.isRecording()) return;
 			if (ms >= com.professor.zerion.android.grouptr.voice
 					.GroupTrVoiceRecorder.MAX_DURATION_MS
@@ -271,6 +275,8 @@ public class GroupTrConversationActivity extends ZerionActivity
 		postsRecycler.setLayoutManager(layoutManager);
 		postAdapter = new GroupTrPostAdapter(new PostCallback());
 		postsRecycler.setAdapter(postAdapter);
+		com.professor.zerion.android.conversation.DaySeparators.install(
+				postsRecycler, postAdapter, postAdapter::timeAt);
 		selectionBar = new SelectionBar(this, this);
 		SelectionRows.clearOnEmptyTap(postsRecycler, selectionBar);
 		pinnedBanner = findViewById(R.id.pinnedBanner);
@@ -398,6 +404,11 @@ public class GroupTrConversationActivity extends ZerionActivity
 
 		View titleBlock = findViewById(R.id.toolbarTitleBlock);
 		titleBlock.setOnClickListener(v -> openSettings());
+		findViewById(R.id.groupMembersButton)
+				.setOnClickListener(v -> openSettings());
+		composerEmoji = ComposerEmoji.attach(
+				findViewById(android.R.id.content),
+				findViewById(R.id.emojiButton), input);
 
 		requestReload();
 	}
@@ -734,6 +745,7 @@ public class GroupTrConversationActivity extends ZerionActivity
 		}
 		eventBus.removeListener(this);
 		pendingSends.removeListener(pendingListener);
+		if (composerEmoji != null) composerEmoji.dismiss();
 		if (groupId != null) {
 			notificationManager.unblockGroupTrNotification(groupId);
 		}
@@ -752,6 +764,7 @@ public class GroupTrConversationActivity extends ZerionActivity
 	public void onDestroy() {
 		pendingSends.removeClearListener(clearListener);
 		main.removeCallbacksAndMessages(null);
+		if (composerEmoji != null) composerEmoji.release();
 		ioExecutor.execute(this::wipeGroupTrViewCache);
 		super.onDestroy();
 	}
@@ -1649,6 +1662,11 @@ public class GroupTrConversationActivity extends ZerionActivity
 		}
 
 		@Override
+		public void bindAvatar(TextView tv, GroupTrPost p) {
+			tv.setText(senderInitial(p));
+		}
+
+		@Override
 		public void onImageClick(GroupTrPost p, byte[] bytes,
 				@Nullable String mime) {
 			openMediaFullscreen(p, bytes, mime, false);
@@ -2306,6 +2324,13 @@ public class GroupTrConversationActivity extends ZerionActivity
 				getString(R.string.grouptr_sender_incognito_format));
 	}
 
+	private String senderInitial(
+			org.zerionproject.app.api.grouptr.GroupTrPost p) {
+		String known = knownNames.get(StringUtils.toHexString(
+				p.getSenderPubKey()));
+		return GroupTrSenderLabel.initial(known, p.getSenderName());
+	}
+
 	private String safetyCodeName(
 			org.zerionproject.app.api.grouptr.GroupTrPost p) {
 		String known = knownNames.get(StringUtils.toHexString(
@@ -2318,34 +2343,12 @@ public class GroupTrConversationActivity extends ZerionActivity
 			org.zerionproject.app.api.grouptr.GroupTrPost p) {
 		byte[] mlDsa = knownMlDsaKeys.get(StringUtils.toHexString(
 				p.getSenderPubKey()));
-		String code = com.professor.zerion.android.contact.identity
-				.IdentityDisplay.lines(p.getSenderPubKey(), mlDsa,
-						getString(R.string.identity_fingerprint_hybrid_format),
-						getString(R.string.identity_fingerprint_classical_format));
 		GroupTrState s = lastState;
 		boolean groupKeys = s != null && s.usesGroupKeys();
 		boolean own = localPub != null
 				&& Arrays.equals(localPub, p.getSenderPubKey());
-		int title = groupKeys && own
-				? R.string.grouptr_my_safety_code_in_group
-				: R.string.grouptr_member_safety_code;
-		String message;
-		if (groupKeys && own) {
-			message = getString(R.string.grouptr_my_safety_code_message, code);
-		} else if (groupKeys) {
-			message = getString(
-					R.string.grouptr_member_safety_code_group_message,
-					safetyCodeName(p), code);
-		} else {
-			message = getString(R.string.grouptr_member_safety_code_message,
-					safetyCodeName(p), code);
-		}
-		new com.professor.zerion.android.security.SecureAlertDialogBuilder(
-				this, R.style.ZerionDialogTheme)
-				.setTitle(title)
-				.setMessage(message)
-				.setPositiveButton(android.R.string.ok, null)
-				.show();
+		GroupSafetyCodes.show(this, groupKeys, own, p.getSenderPubKey(),
+				mlDsa, safetyCodeName(p));
 	}
 
 	public static Intent intent(android.content.Context ctx, byte[] gid) {

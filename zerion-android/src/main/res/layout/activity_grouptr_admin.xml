@@ -20,9 +20,7 @@
 			android:layout_height="?attr/actionBarSize"
 			app:navigationIcon="@drawable/ic_arrow_back"
 			app:navigationContentDescription="@string/abc_action_bar_up_description"
-			app:navigationIconTint="?attr/zerionColorAccentIcon"
-			app:title="@string/grouptr_group_settings"
-			app:titleTextColor="?attr/zerionColorOnSurface" />
+			app:navigationIconTint="?attr/zerionColorOnSurface" />
 
 	</com.google.android.material.appbar.AppBarLayout>
 
@@ -36,59 +34,27 @@
 			android:orientation="vertical"
 			android:paddingBottom="32dp">
 
-			<LinearLayout
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:background="@android:color/transparent"
-				android:gravity="center"
-				android:orientation="vertical"
-				android:padding="24dp">
+			<TextView
+				android:id="@+id/headerName"
+				style="@style/GcPageTitle"
+				android:accessibilityHeading="true"
+				android:layout_marginHorizontal="24dp"
+				android:ellipsize="end"
+				android:maxLines="2"
+				tools:text="Family" />
 
-				<TextView
-					android:id="@+id/headerAvatar"
-					android:layout_width="96dp"
-					android:layout_height="96dp"
-					android:background="@drawable/badge_circle_cyan"
-					android:gravity="center"
-					android:textColor="?attr/zerionColorOnAccent"
-					android:textSize="34sp"
-					android:textStyle="bold"
-					tools:text="F" />
-
-				<TextView
-					android:id="@+id/headerName"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:accessibilityHeading="true"
-					android:layout_marginTop="16dp"
-					android:ellipsize="end"
-					android:gravity="center"
-					android:maxLines="2"
-					android:textColor="?attr/zerionColorOnSurface"
-					android:fontFamily="@font/space_grotesk"
-					android:textFontWeight="500"
-					tools:text="Family"
-					android:textAppearance="@style/TextAppearance.Zerion.Headline" />
-
-				<TextView
-					android:id="@+id/headerSubtitle"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:layout_marginTop="6dp"
-					android:ellipsize="end"
-					android:gravity="center"
-					android:maxLines="1"
-					android:textColor="?attr/zerionColorOnSurfaceMuted"
-					tools:text="4 members · End-to-end encrypted"
-					android:textAppearance="@style/TextAppearance.Zerion.Caption" />
-
-			</LinearLayout>
+			<TextView
+				android:id="@+id/headerSubtitle"
+				style="@style/GcPageSubtitle"
+				android:layout_marginHorizontal="24dp"
+				tools:text="Group settings · You are the owner" />
 
 			<LinearLayout
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginStart="16dp"
 				android:layout_marginEnd="16dp"
+				android:layout_marginTop="16dp"
 				android:background="@drawable/bg_settings_group"
 				android:orientation="vertical"
 				android:paddingVertical="6dp">
@@ -114,43 +80,6 @@
 					android:orientation="vertical"
 					android:paddingBottom="4dp" />
 
-			</LinearLayout>
-
-			<TextView
-				android:id="@+id/adminsExplained"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginStart="32dp"
-				android:layout_marginTop="8dp"
-				android:layout_marginEnd="32dp"
-				android:text="@string/grouptr_admin_rights_explained"
-				android:textAppearance="@style/TextAppearance.Zerion.Caption"
-				android:textColor="?attr/zerionColorOnSurfaceMuted"
-				android:visibility="gone" />
-
-			<LinearLayout
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginStart="16dp"
-				android:layout_marginEnd="16dp"
-				android:layout_marginTop="16dp"
-				android:background="@drawable/bg_settings_group"
-				android:orientation="vertical"
-				android:paddingVertical="6dp">
-
-				<TextView
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:accessibilityHeading="true"
-					android:letterSpacing="0.06"
-					android:paddingHorizontal="16dp"
-					android:paddingTop="12dp"
-					android:paddingBottom="6dp"
-					android:textAllCaps="true"
-					android:text="@string/grouptr_admin_section_group_settings"
-					android:textColor="?attr/zerionColorOnSurfaceMuted"
-					android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong" />
-
 				<LinearLayout
 					android:id="@+id/actionAddMember"
 					style="@style/GroupTrAdminActionRow">
@@ -164,38 +93,6 @@
 					<TextView
 						style="@style/GroupTrAdminActionText"
 						android:text="@string/grouptr_add_member" />
-
-				</LinearLayout>
-
-				<LinearLayout
-					android:id="@+id/rowMembersMayInvite"
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:orientation="vertical"
-					android:paddingHorizontal="16dp"
-					android:paddingVertical="8dp"
-					android:visibility="gone">
-
-					<com.google.android.material.materialswitch.MaterialSwitch
-						android:id="@+id/membersMayInviteSwitch"
-						android:layout_width="match_parent"
-						android:layout_height="wrap_content"
-						android:minHeight="48dp"
-						android:drawableStart="@drawable/ic_group"
-						android:drawablePadding="16dp"
-						android:drawableTint="?attr/zerionColorAccentIcon"
-						android:text="@string/grouptr_members_may_invite"
-						android:textColor="?attr/zerionColorOnSurface"
-						android:textAppearance="@style/TextAppearance.Zerion.Body" />
-
-					<TextView
-						android:id="@+id/membersMayInviteSummary"
-						android:layout_width="match_parent"
-						android:layout_height="wrap_content"
-						android:layout_marginStart="40dp"
-						android:text="@string/grouptr_members_may_invite_summary"
-						android:textColor="?attr/zerionColorOnSurfaceMuted"
-						android:textAppearance="@style/TextAppearance.Zerion.Meta" />
 
 				</LinearLayout>
 
@@ -238,6 +135,100 @@
 
 				</LinearLayout>
 
+			</LinearLayout>
+
+			<TextView
+				android:id="@+id/adminsExplained"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="32dp"
+				android:layout_marginTop="8dp"
+				android:layout_marginEnd="32dp"
+				android:text="@string/grouptr_admin_rights_explained"
+				android:textAppearance="@style/TextAppearance.Zerion.Caption"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				android:visibility="gone" />
+
+			<LinearLayout
+				android:id="@+id/youSection"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="16dp"
+				android:layout_marginEnd="16dp"
+				android:layout_marginTop="16dp"
+				android:background="@drawable/bg_settings_group"
+				android:orientation="vertical"
+				android:paddingVertical="6dp">
+
+				<TextView
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:accessibilityHeading="true"
+					android:letterSpacing="0.06"
+					android:paddingHorizontal="16dp"
+					android:paddingTop="12dp"
+					android:paddingBottom="6dp"
+					android:textAllCaps="true"
+					android:text="@string/gc_you_in_group"
+					android:textColor="?attr/zerionColorOnSurfaceMuted"
+					android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong" />
+
+				<LinearLayout
+					android:id="@+id/actionStealth"
+					style="@style/GroupTrAdminActionRow"
+					android:minHeight="52dp"
+					android:visibility="gone"
+					tools:visibility="visible">
+
+					<ImageView
+						style="@style/GroupTrAdminActionIcon"
+						android:src="@drawable/ic_visibility_white"
+						android:contentDescription="@null"
+						app:tint="?attr/zerionColorAccentIcon" />
+
+					<LinearLayout
+						android:layout_width="0dp"
+						android:layout_height="wrap_content"
+						android:layout_weight="1"
+						android:orientation="vertical">
+
+						<TextView
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:text="@string/grouptr_stealth_name_set"
+							android:textColor="?attr/zerionColorOnSurface"
+							android:textAppearance="@style/TextAppearance.Zerion.Body" />
+
+						<TextView
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="2dp"
+							android:text="@string/gc_stealth_name_summary"
+							android:textColor="?attr/zerionColorOnSurfaceMuted"
+							android:textAppearance="@style/TextAppearance.Zerion.Meta" />
+
+					</LinearLayout>
+
+					<TextView
+						android:id="@+id/stealthNameValue"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginStart="12dp"
+						android:maxWidth="120dp"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurfaceMuted"
+						tools:text="Off" />
+
+					<ImageView
+						android:layout_width="20dp"
+						android:layout_height="20dp"
+						android:layout_marginStart="8dp"
+						android:importantForAccessibility="no"
+						android:src="@drawable/ic_chevron_right"
+						app:tint="?attr/zerionColorOnSurfaceMuted" />
+
+				</LinearLayout>
+
 				<LinearLayout
 					android:id="@+id/rowIncognito"
 					style="@style/GroupTrAdminActionRow"
@@ -276,6 +267,165 @@
 				</LinearLayout>
 
 				<LinearLayout
+					android:id="@+id/rowScreenshots"
+					style="@style/GroupTrAdminActionRow"
+					android:background="@null"
+					android:clickable="false"
+					android:focusable="false">
+
+					<ImageView
+						style="@style/GroupTrAdminActionIcon"
+						android:src="@drawable/ic_shield_lock"
+						android:contentDescription="@null"
+						app:tint="?attr/zerionColorAccentIcon" />
+
+					<LinearLayout
+						android:layout_width="0dp"
+						android:layout_height="wrap_content"
+						android:layout_weight="1"
+						android:orientation="vertical">
+
+						<TextView
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:text="@string/grouptr_create_screenshot_block"
+							android:textColor="?attr/zerionColorOnSurface"
+							android:textAppearance="@style/TextAppearance.Zerion.Body" />
+
+						<TextView
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="2dp"
+							android:text="@string/gc_screenshot_block_note"
+							android:textColor="?attr/zerionColorOnSurfaceMuted"
+							android:textAppearance="@style/TextAppearance.Zerion.Meta" />
+
+					</LinearLayout>
+
+					<com.google.android.material.materialswitch.MaterialSwitch
+						android:id="@+id/groupScreenshotSwitch"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginStart="12dp"
+						android:contentDescription="@string/grouptr_create_screenshot_block"
+						android:minHeight="48dp" />
+
+				</LinearLayout>
+
+				<LinearLayout
+					android:id="@+id/actionSafetyCodes"
+					style="@style/GroupTrAdminActionRow"
+					android:minHeight="52dp"
+					android:visibility="gone"
+					tools:visibility="visible">
+
+					<ImageView
+						style="@style/GroupTrAdminActionIcon"
+						android:src="@drawable/ic_key"
+						android:contentDescription="@null"
+						app:tint="?attr/zerionColorAccentIcon" />
+
+					<LinearLayout
+						android:layout_width="0dp"
+						android:layout_height="wrap_content"
+						android:layout_weight="1"
+						android:orientation="vertical">
+
+						<TextView
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:text="@string/gc_safety_codes"
+							android:textColor="?attr/zerionColorOnSurface"
+							android:textAppearance="@style/TextAppearance.Zerion.Body" />
+
+						<TextView
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="2dp"
+							android:text="@string/gc_safety_codes_summary"
+							android:textColor="?attr/zerionColorOnSurfaceMuted"
+							android:textAppearance="@style/TextAppearance.Zerion.Meta" />
+
+					</LinearLayout>
+
+					<TextView
+						android:id="@+id/safetyCodesCount"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginStart="12dp"
+						android:maxWidth="120dp"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurfaceMuted"
+						tools:text="Off" />
+
+					<ImageView
+						android:layout_width="20dp"
+						android:layout_height="20dp"
+						android:layout_marginStart="8dp"
+						android:importantForAccessibility="no"
+						android:src="@drawable/ic_chevron_right"
+						app:tint="?attr/zerionColorOnSurfaceMuted" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="16dp"
+				android:layout_marginEnd="16dp"
+				android:layout_marginTop="16dp"
+				android:background="@drawable/bg_settings_group"
+				android:orientation="vertical"
+				android:paddingVertical="6dp">
+
+				<TextView
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:accessibilityHeading="true"
+					android:letterSpacing="0.06"
+					android:paddingHorizontal="16dp"
+					android:paddingTop="12dp"
+					android:paddingBottom="6dp"
+					android:textAllCaps="true"
+					android:text="@string/grouptr_admin_section_group_settings"
+					android:textColor="?attr/zerionColorOnSurfaceMuted"
+					android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong" />
+
+				<LinearLayout
+					android:id="@+id/rowMembersMayInvite"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:orientation="vertical"
+					android:paddingHorizontal="16dp"
+					android:paddingVertical="8dp"
+					android:visibility="gone">
+
+					<com.google.android.material.materialswitch.MaterialSwitch
+						android:id="@+id/membersMayInviteSwitch"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:minHeight="48dp"
+						android:drawableStart="@drawable/ic_group"
+						android:drawablePadding="16dp"
+						android:drawableTint="?attr/zerionColorAccentIcon"
+						android:text="@string/grouptr_members_may_invite"
+						android:textColor="?attr/zerionColorOnSurface"
+						android:textAppearance="@style/TextAppearance.Zerion.Body" />
+
+					<TextView
+						android:id="@+id/membersMayInviteSummary"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginStart="40dp"
+						android:text="@string/grouptr_members_may_invite_summary"
+						android:textColor="?attr/zerionColorOnSurfaceMuted"
+						android:textAppearance="@style/TextAppearance.Zerion.Meta" />
+
+				</LinearLayout>
+
+				<LinearLayout
 					android:id="@+id/rowOlderGroup"
 					style="@style/GroupTrAdminActionRow"
 					android:minHeight="52dp"
@@ -309,23 +459,6 @@
 							android:textAppearance="@style/TextAppearance.Zerion.Meta" />
 
 					</LinearLayout>
-
-				</LinearLayout>
-
-				<LinearLayout
-					android:id="@+id/actionStealth"
-					style="@style/GroupTrAdminActionRow"
-					android:visibility="gone">
-
-					<ImageView
-						style="@style/GroupTrAdminActionIcon"
-						android:src="@drawable/ic_lock"
-						android:contentDescription="@null"
-						app:tint="?attr/zerionColorAccentIcon" />
-
-					<TextView
-						style="@style/GroupTrAdminActionText"
-						android:text="@string/grouptr_stealth_name_set" />
 
 				</LinearLayout>
 
@@ -403,34 +536,50 @@
 			</LinearLayout>
 
 			<LinearLayout
+				android:id="@+id/dangerContainer"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginStart="16dp"
-				android:layout_marginEnd="16dp"
-				android:layout_marginTop="16dp"
-				android:background="@drawable/bg_settings_group"
-				android:orientation="vertical"
-				android:paddingVertical="6dp">
+				android:layout_marginStart="24dp"
+				android:layout_marginEnd="24dp"
+				android:layout_marginTop="24dp"
+				android:orientation="vertical">
 
 				<TextView
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
 					android:accessibilityHeading="true"
 					android:letterSpacing="0.06"
-					android:paddingHorizontal="16dp"
-					android:paddingTop="12dp"
-					android:paddingBottom="6dp"
+					android:paddingBottom="8dp"
 					android:textAllCaps="true"
 					android:text="@string/grouptr_admin_section_danger"
-					android:textColor="?attr/zerionColorDangerText"
+					android:textColor="?attr/zerionColorOnSurfaceMuted"
 					android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong" />
 
-				<LinearLayout
-					android:id="@+id/dangerContainer"
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/leaveButton"
+					style="@style/Zerion.Button.Outlined.Themed"
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
-					android:orientation="vertical"
-					android:paddingBottom="4dp" />
+					android:text="@string/gc_leave_group"
+					android:visibility="gone"
+					tools:visibility="visible" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/dissolveButton"
+					style="@style/Zerion.Button.Outlined.Danger"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="8dp"
+					android:text="@string/gc_dissolve_group"
+					android:visibility="gone"
+					tools:visibility="visible" />
+
+				<TextView
+					android:id="@+id/dangerNote"
+					style="@style/GcFooterNote"
+					android:layout_marginHorizontal="8dp"
+					android:layout_marginTop="8dp"
+					tools:text="Dissolving is permanent for everyone." />
 
 			</LinearLayout>
 
@@ -441,7 +590,7 @@
 				android:layout_height="wrap_content"
 				android:layout_marginStart="24dp"
 				android:layout_marginEnd="24dp"
-				android:layout_marginTop="24dp"
+				android:layout_marginTop="16dp"
 				android:text="@string/grouptr_open_chat" />
 
 		</LinearLayout>

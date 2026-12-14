@@ -49,6 +49,9 @@ class GroupTrPostAdapter
 
 		void bindSender(TextView tv, GroupTrPost p);
 
+		default void bindAvatar(TextView tv, GroupTrPost p) {
+		}
+
 		void onImageClick(GroupTrPost p, byte[] bytes, @Nullable String mime);
 
 		void onVideoClick(GroupTrPost p, byte[] bytes, @Nullable String mime);
@@ -373,6 +376,11 @@ class GroupTrPostAdapter
 		return current.get(position);
 	}
 
+	long timeAt(int position) {
+		GroupPostRow r = rowAt(position);
+		return r == null ? -1L : r.post.getTimestamp();
+	}
+
 	@Nullable
 	GroupTrPost postAt(int position) {
 		GroupPostRow r = rowAt(position);
@@ -584,6 +592,8 @@ class GroupTrPostAdapter
 		@Nullable
 		private final TextView sender;
 		@Nullable
+		private final TextView avatar;
+		@Nullable
 		private final View bubble;
 		@Nullable
 		private final View mediaBubble;
@@ -629,6 +639,7 @@ class GroupTrPostAdapter
 			this.viewType = viewType;
 			View named = v.findViewById(R.id.senderName);
 			sender = named instanceof TextView ? (TextView) named : null;
+			avatar = v.findViewById(R.id.senderAvatar);
 			bubble = v.findViewById(R.id.bubble);
 			mediaBubble = v.findViewById(R.id.mediaBubble);
 			voiceBubble = v.findViewById(R.id.voiceBubble);
@@ -658,6 +669,7 @@ class GroupTrPostAdapter
 			GroupTrPost p = r.post;
 			applyChatStyle();
 			if (sender != null) cb.bindSender(sender, p);
+			if (avatar != null) cb.bindAvatar(avatar, p);
 			boolean pending = r.pending;
 			bindSelection(r);
 			selectable(itemView, p, pending);
@@ -694,6 +706,7 @@ class GroupTrPostAdapter
 
 		void bindNames(GroupPostRow r) {
 			if (sender != null) cb.bindSender(sender, r.post);
+			if (avatar != null) cb.bindAvatar(avatar, r.post);
 			if (r.kind == GroupTrBody.Kind.REPLY) bindQuote(r.post, r.parsed());
 		}
 

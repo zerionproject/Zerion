@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient"
+	android:gravity="center"
+	android:orientation="vertical"
+	android:padding="32dp">
+
+	<ProgressBar
+		android:layout_width="48dp"
+		android:layout_height="48dp"
+		android:indeterminateTint="?attr/zerionColorAccentIcon" />
+
+	<TextView
+		android:id="@+id/vt_progress_label"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="20dp"
+		android:accessibilityLiveRegion="polite"
+		android:gravity="center_horizontal"
+		android:textAppearance="@style/TextAppearance.Zerion.Body"
+		android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+</LinearLayout>

@@ -2,14 +2,12 @@ package com.professor.zerion.android.security;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.text.method.LinkMovementMethod;
 import android.view.WindowManager;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
 import com.google.android.material.button.MaterialButton;
-import com.professor.zerion.android.security.SecureAlertDialogBuilder;
 import com.professor.zerion.R;
 import com.professor.zerion.android.AppModule;
 import com.professor.zerion.android.activity.ActivityComponent;
@@ -54,19 +52,84 @@ public class HardenedBlockActivity
 		int result = getIntent().getIntExtra(EXTRA_RESULT_CODE,
 				SecureBootGuard.RESULT_VERIFIED_BOOT_NOT_GREEN);
 		TextView title = findViewById(R.id.hardenedBlockTitle);
-		TextView detail = findViewById(R.id.hardenedBlockDetail);
 		MaterialButton disableButton =
 				findViewById(R.id.hardenedBlockDisableButton);
 		MaterialButton quitButton =
 				findViewById(R.id.hardenedBlockQuitButton);
 
 		title.setText(R.string.hardened_block_title);
-		detail.setText(SecureBootGuard.describe(result, this));
-		detail.setMovementMethod(LinkMovementMethod.getInstance());
+		showChecks(shown(result, failingNow()));
 
 		disableButton.setOnClickListener(v ->
 				promptDisableHardenedMode(result));
 		quitButton.setOnClickListener(v -> finishAndRemoveTask());
+	}
+
+	private java.util.List<Integer> failingNow() {
+		try {
+			return SecureBootGuard.failingChecks(
+					uiPrefs.getBoolean(
+							HardenedModeEvaluator.PREF_HARDENED_BOOT, false),
+					uiPrefs.getBoolean(
+							HardenedModeEvaluator.PREF_HARDENED_TAMPER, false),
+					this);
+		} catch (RuntimeException e) {
+			return java.util.Collections.emptyList();
+		}
+	}
+
+	static java.util.List<Integer> shown(int blockedBy,
+			java.util.List<Integer> failing) {
+		java.util.List<Integer> out = new java.util.ArrayList<>();
+		if (blockedBy != SecureBootGuard.RESULT_OK) out.add(blockedBy);
+		for (Integer check : failing) {
+			if (check != SecureBootGuard.RESULT_OK && !out.contains(check)) {
+				out.add(check);
+			}
+		}
+		return out;
+	}
+
+	@androidx.annotation.StringRes
+	static int nameOf(int check) {
+		switch (check) {
+			case SecureBootGuard.RESULT_VERIFIED_BOOT_NOT_GREEN:
+				return R.string.hm_check_verified_boot;
+			case SecureBootGuard.RESULT_BOOTLOADER_UNLOCKED:
+				return R.string.hm_check_bootloader;
+			case SecureBootGuard.RESULT_ROOT_BINARY_FOUND:
+				return R.string.hm_check_root;
+			case SecureBootGuard.RESULT_MAGISK_FOUND:
+				return R.string.hm_check_magisk;
+			case SecureBootGuard.RESULT_DEBUGGER_ATTACHED:
+				return R.string.hm_check_debugger;
+			case SecureBootGuard.RESULT_FRIDA_FOUND:
+				return R.string.hm_check_frida;
+			case SecureBootGuard.RESULT_XPOSED_FOUND:
+				return R.string.hm_check_xposed;
+			case SecureBootGuard.RESULT_ADB_DAEMON_LISTENING:
+				return R.string.hm_check_adb;
+			case SecureBootGuard.RESULT_SIGNATURE_MISMATCH:
+				return R.string.hm_check_signature;
+			default:
+				return R.string.hm_check_other;
+		}
+	}
+
+	private void showChecks(java.util.List<Integer> checks) {
+		android.view.ViewGroup list = findViewById(R.id.hmHardenedChecks);
+		list.removeAllViews();
+		android.view.LayoutInflater inflater =
+				android.view.LayoutInflater.from(this);
+		for (int check : checks) {
+			android.view.View card = inflater.inflate(
+					R.layout.hm_item_hardened_check, list, false);
+			((TextView) card.findViewById(R.id.hmCheckName))
+					.setText(nameOf(check));
+			((TextView) card.findViewById(R.id.hmCheckText))
+					.setText(SecureBootGuard.describe(check, this));
+			list.addView(card);
+		}
 	}
 
 	private void promptDisableHardenedMode(int result) {
@@ -76,34 +139,36 @@ public class HardenedBlockActivity
 		} catch (RuntimeException e) {
 			needsPassword = true;
 		}
+		android.view.View view = android.view.LayoutInflater.from(this)
+				.inflate(R.layout.hm_sheet_hardened_off, null);
 		com.google.android.material.textfield.TextInputEditText password =
-				new com.google.android.material.textfield.TextInputEditText(this);
-		password.setHint(R.string.hardened_block_password_hint);
+				view.findViewById(R.id.hmHardenedSheetPassword);
 		com.professor.zerion.android.vault.ui.IncognitoInputHelper
 				.configurePasswordField(password);
-		int pad = (int) (20 * getResources().getDisplayMetrics().density);
-		android.widget.FrameLayout box = new android.widget.FrameLayout(this);
-		box.setPadding(pad, 0, pad, 0);
-		box.addView(password);
-		androidx.appcompat.app.AlertDialog.Builder b =
-				new SecureAlertDialogBuilder(this)
-				.setTitle(R.string.hardened_block_disable_title)
-				.setMessage(R.string.hardened_block_disable_message);
 		final boolean requirePassword = needsPassword;
-		if (requirePassword) b.setView(box);
-		b.setPositiveButton(R.string.hardened_block_disable_confirm,
-						(d, w) -> {
-							if (!requirePassword) {
-								disableHardenedMode();
-								return;
-							}
-							android.text.Editable e = password.getText();
-							char[] pw = new char[e == null ? 0 : e.length()];
-							if (e != null) e.getChars(0, e.length(), pw, 0);
-							verifyThenDisable(pw);
-						})
-				.setNegativeButton(android.R.string.cancel, null)
-				.show();
+		if (!requirePassword) {
+			view.findViewById(R.id.hmHardenedSheetPasswordBox)
+					.setVisibility(android.view.View.GONE);
+		}
+		com.google.android.material.bottomsheet.BottomSheetDialog sheet =
+				com.professor.zerion.android.channel.ChannelSheets.create(
+						this, view, true);
+		if (!requirePassword) SecureDialogs.applyHostPolicy(sheet);
+		view.findViewById(R.id.hmHardenedSheetConfirm).setOnClickListener(
+				v -> {
+					sheet.dismiss();
+					if (!requirePassword) {
+						disableHardenedMode();
+						return;
+					}
+					android.text.Editable e = password.getText();
+					char[] pw = new char[e == null ? 0 : e.length()];
+					if (e != null) e.getChars(0, e.length(), pw, 0);
+					verifyThenDisable(pw);
+				});
+		view.findViewById(R.id.hmHardenedSheetCancel).setOnClickListener(
+				v -> sheet.dismiss());
+		sheet.show();
 	}
 
 	private void verifyThenDisable(char[] password) {

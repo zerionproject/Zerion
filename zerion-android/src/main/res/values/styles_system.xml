@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+	<style name="SyPill" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">@drawable/bg_status_pill</item>
+		<item name="android:drawablePadding">8dp</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:letterSpacing">0.08</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:paddingStart">14dp</item>
+		<item name="android:paddingEnd">14dp</item>
+		<item name="android:textAllCaps">true</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="SyScreenTitle" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:accessibilityHeading">true</item>
+		<item name="android:fontFamily">@font/space_grotesk</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Display</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="SyRadioCard" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginBottom">10dp</item>
+		<item name="android:background">@drawable/bg_sy_radio_card</item>
+		<item name="android:clickable">true</item>
+		<item name="android:focusable">true</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:minHeight">64dp</item>
+		<item name="android:orientation">horizontal</item>
+		<item name="android:paddingStart">12dp</item>
+		<item name="android:paddingTop">12dp</item>
+		<item name="android:paddingEnd">16dp</item>
+		<item name="android:paddingBottom">12dp</item>
+	</style>
+
+	<style name="SyRadioCardMark" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginEnd">8dp</item>
+		<item name="android:clickable">false</item>
+		<item name="android:focusable">false</item>
+		<item name="android:importantForAccessibility">no</item>
+	</style>
+
+	<style name="SyRadioCardTitle" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Body.Strong</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="SyRadioCardSummary" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">2dp</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.BodySmall</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="SyTableRow" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:minHeight">40dp</item>
+		<item name="android:orientation">horizontal</item>
+		<item name="android:paddingTop">6dp</item>
+		<item name="android:paddingBottom">6dp</item>
+	</style>
+
+	<style name="SyTableLabel" parent="">
+		<item name="android:layout_width">0dp</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+		<item name="android:layout_marginEnd">12dp</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.BodySmall</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="SyTableValue" parent="">
+		<item name="android:layout_width">0dp</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+		<item name="android:fontFamily">@font/plex_mono_regular</item>
+		<item name="android:gravity">end</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.BodySmall</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="SyNoteTitle" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Body.Strong</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="SyNoteBody" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">4dp</item>
+		<item name="android:lineSpacingMultiplier">1.1</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.BodySmall</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="SyFieldLabel" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:letterSpacing">0.08</item>
+		<item name="android:textAllCaps">true</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta.Strong</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="SyCodeBox" parent="">
+		<item name="android:layout_width">0dp</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+		<item name="android:minHeight">64dp</item>
+		<item name="android:layout_marginStart">3dp</item>
+		<item name="android:layout_marginEnd">3dp</item>
+		<item name="android:background">@drawable/bg_sy_code_box</item>
+		<item name="android:gravity">center</item>
+		<item name="android:importantForAccessibility">no</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Display</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+</resources>

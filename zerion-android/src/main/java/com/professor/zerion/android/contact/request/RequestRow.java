@@ -185,6 +185,24 @@ public final class RequestRow {
 				|| incoming.getState() == IncomingRequest.STATE_OPENED);
 	}
 
+	public boolean isPending() {
+		switch (kind) {
+			case INCOMING:
+				return action == Action.NONE;
+			case OUTGOING:
+				return action == Action.CANCEL;
+			default:
+				return pendingState != PendingContactState.FAILED;
+		}
+	}
+
+	public String getInitial() {
+		String t = title.trim();
+		if (t.isEmpty()) return "";
+		int end = t.offsetByCodePoints(0, 1);
+		return t.substring(0, end).toUpperCase(java.util.Locale.getDefault());
+	}
+
 	public static String via(Context ctx, IncomingRequestInfo r) {
 		String label = r.getLinkLabel();
 		if (r.getLinkKind() == ContactLink.KIND_PERMANENT && label != null) {

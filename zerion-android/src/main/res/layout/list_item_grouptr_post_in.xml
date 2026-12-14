@@ -7,19 +7,25 @@
 	android:minHeight="48dp"
 	android:layout_marginTop="@dimen/message_bubble_margin"
 	android:layout_marginBottom="@dimen/message_bubble_margin"
-	android:orientation="vertical">
+	android:gravity="bottom"
+	android:orientation="horizontal">
 
 	<TextView
-		android:id="@+id/senderName"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_marginStart="20dp"
-		android:layout_marginBottom="-6dp"
-		android:paddingTop="8dp"
-		android:paddingBottom="8dp"
-		android:textColor="?attr/zerionColorAccentText"
-		tools:text="Alice"
-		android:textAppearance="@style/TextAppearance.Zerion.Label" />
+		android:id="@+id/senderAvatar"
+		android:layout_width="32dp"
+		android:layout_height="32dp"
+		android:layout_gravity="bottom"
+		android:layout_marginStart="2dp"
+		android:background="@drawable/badge_circle_cyan"
+		android:gravity="center"
+		android:importantForAccessibility="no"
+		android:autoSizeMaxTextSize="13sp"
+		android:autoSizeMinTextSize="8sp"
+		android:autoSizeTextType="uniform"
+		android:maxLines="1"
+		android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+		android:textColor="?attr/zerionColorOnAccent"
+		tools:text="A" />
 
 	<androidx.constraintlayout.widget.ConstraintLayout
 		android:id="@+id/bubble"
@@ -29,8 +35,24 @@
 		android:layout_marginEnd="28dp"
 		android:background="@drawable/msg_in"
 		android:elevation="@dimen/message_bubble_elevation"
-		android:paddingHorizontal="24dp"
-		android:paddingVertical="12dp">
+		android:paddingStart="24dp"
+		android:paddingTop="4dp"
+		android:paddingEnd="24dp"
+		android:paddingBottom="12dp">
+
+		<TextView
+			android:id="@+id/senderName"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:maxWidth="260dp"
+			android:paddingTop="8dp"
+			android:paddingBottom="8dp"
+			android:textColor="@color/selectable_accent_text"
+			app:layout_constrainedWidth="true"
+			app:layout_constraintStart_toStartOf="parent"
+			app:layout_constraintTop_toTopOf="parent"
+			tools:text="Alice"
+			android:textAppearance="@style/TextAppearance.Zerion.Label" />
 
 		<LinearLayout
 			android:id="@+id/quoteBlock"
@@ -47,7 +69,7 @@
 			android:visibility="gone"
 			app:layout_constrainedWidth="true"
 			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toTopOf="parent"
+			app:layout_constraintTop_toBottomOf="@+id/senderName"
 			tools:visibility="visible">
 
 			<View

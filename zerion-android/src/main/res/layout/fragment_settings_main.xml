@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
 	android:background="@drawable/bg_zerion_gradient">
@@ -13,109 +15,136 @@
 		android:paddingBottom="32dp">
 
 		<LinearLayout
-			style="@style/Zerion.Settings.Group"
-			android:layout_marginTop="16dp">
+			android:id="@+id/avatar_card"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:background="@drawable/bg_settings_group"
+			android:clickable="true"
+			android:focusable="true"
+			android:foreground="?attr/selectableItemBackground"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:paddingStart="16dp"
+			android:paddingTop="14dp"
+			android:paddingEnd="12dp"
+			android:paddingBottom="10dp">
+
+			<com.google.android.material.imageview.ShapeableImageView
+				android:id="@+id/avatar_image"
+				android:layout_width="56dp"
+				android:layout_height="56dp"
+				android:layout_gravity="top"
+				android:background="@drawable/circle_cyan"
+				android:contentDescription="@string/settings_change_avatar"
+				android:scaleType="centerCrop"
+				android:src="@drawable/ic_person"
+				app:shapeAppearanceOverlay="@style/ShapeAppearance.Zerion.Circle" />
 
 			<LinearLayout
-				android:id="@+id/avatar_card"
-				android:layout_width="match_parent"
+				android:layout_width="0dp"
 				android:layout_height="wrap_content"
-				android:orientation="horizontal"
-				android:gravity="center_vertical"
-				android:paddingHorizontal="16dp"
-				android:paddingVertical="16dp"
-				android:clickable="true"
-				android:focusable="true"
-				android:background="?attr/selectableItemBackground">
+				android:layout_marginStart="14dp"
+				android:layout_weight="1"
+				android:orientation="vertical">
 
-				<com.google.android.material.imageview.ShapeableImageView
-					android:id="@+id/avatar_image"
-					app:shapeAppearanceOverlay="@style/ShapeAppearance.Zerion.Circle"
-					android:layout_width="56dp"
-					android:layout_height="56dp"
-					android:background="@drawable/circle_cyan"
-					android:src="@drawable/ic_person" />
-
-				<LinearLayout
-					android:layout_width="0dp"
+				<TextView
+					android:id="@+id/username_text"
+					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical"
-					android:layout_marginStart="16dp">
+					android:ellipsize="end"
+					android:maxLines="1"
+					android:text="@string/setup_title"
+					android:textAppearance="@style/TextAppearance.Zerion.Title"
+					android:textColor="?attr/zerionColorOnSurface" />
 
-					<TextView
-						android:id="@+id/username_text"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:text="@string/setup_title"
-						android:textSize="17sp"
-						android:textColor="@color/zerion_text_primary"
-						android:maxLines="1"
-						android:ellipsize="end" />
+				<TextView
+					android:id="@+id/st_identity_version"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="4dp"
+					android:textAppearance="@style/TextAppearance.Zerion.Meta"
+					android:textColor="?attr/zerionColorOnSurfaceMuted"
+					android:visibility="gone"
+					tools:text="Version 2 (both keys)"
+					tools:visibility="visible" />
 
-					<com.google.android.material.button.MaterialButton
-						android:id="@+id/change_avatar_button"
-						style="@style/Widget.Material3.Button.TextButton"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:text="@string/settings_change_avatar"
-						android:textColor="@color/zerion_accent_text"
-						android:textSize="14sp"
-						android:minHeight="48dp"
-						android:paddingVertical="4dp"
-						android:paddingStart="0dp"
-						android:paddingEnd="8dp" />
+				<TextView
+					android:id="@+id/st_identity_fingerprint"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="2dp"
+					android:fontFamily="@font/plex_mono_medium"
+					android:letterSpacing="0.04"
+					android:text="@string/my_identity_loading"
+					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+					android:textColor="?attr/zerionColorOnSurfaceMuted"
+					app:fontFamily="@font/plex_mono_medium"
+					tools:text="0123456789 0123456789" />
 
-				</LinearLayout>
-
-				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/change_avatar_button"
+					style="@style/Zerion.Button.Inline"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:minHeight="48dp"
+					android:paddingStart="0dp"
+					android:paddingEnd="8dp"
+					android:text="@string/settings_change_avatar"
+					android:textColor="?attr/zerionColorAccentText" />
 
 			</LinearLayout>
 
+			<ImageButton
+				android:id="@+id/st_identity_button"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:layout_gravity="top"
+				android:layout_marginStart="8dp"
+				android:background="@drawable/bg_circle_button"
+				android:contentDescription="@string/settings_my_identity_title"
+				android:padding="12dp"
+				android:scaleType="fitCenter"
+				android:src="@drawable/ic_fingerprint"
+				app:tint="?attr/zerionColorAccentIcon" />
+
 		</LinearLayout>
 
-		<TextView
-			style="@style/Zerion.Settings.SectionHeader"
-			android:text="@string/settings_section_account" />
+		<LinearLayout
+			style="@style/St.Group"
+			android:layout_marginTop="16dp">
 
-		<LinearLayout style="@style/Zerion.Settings.Group">
+			<TextView
+				style="@style/Zerion.Settings.SectionHeader"
+				android:layout_marginStart="16dp"
+				android:layout_marginTop="12dp"
+				android:layout_marginBottom="2dp"
+				android:text="@string/settings_section_account"
+				android:textColor="?attr/zerionColorAccentText" />
 
 			<LinearLayout
 				android:id="@+id/profiles_card"
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_group"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_group" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/profiles_settings_title" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/profiles_settings_summary" />
 
 				</LinearLayout>
 
 				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
+					style="@style/St.Chevron" />
 
 			</LinearLayout>
 
@@ -124,32 +153,24 @@
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_fingerprint"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_fingerprint" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/settings_my_identity_title" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/settings_my_identity_summary" />
 
 				</LinearLayout>
 
 				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
+					style="@style/St.Chevron" />
 
 			</LinearLayout>
 
@@ -158,210 +179,223 @@
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_link"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_link" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/invite_links_title" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/invite_links_summary" />
 
 				</LinearLayout>
 
 				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
+					style="@style/St.Chevron" />
 
 			</LinearLayout>
 
 		</LinearLayout>
 
-		<TextView
-			style="@style/Zerion.Settings.SectionHeader"
-			android:text="@string/settings_section_header" />
+		<LinearLayout
+			style="@style/St.Group"
+			android:layout_marginTop="16dp">
 
-		<LinearLayout style="@style/Zerion.Settings.Group">
-
-			<LinearLayout
-				android:id="@+id/display_card"
-				style="@style/Zerion.Settings.Row.Clickable">
-
-				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_settings_brightness"
-					android:importantForAccessibility="no" />
-
-				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
-
-					<TextView
-						style="@style/Zerion.Settings.Row.Title"
-						android:text="@string/display_settings_title" />
-
-					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
-						android:text="@string/display_settings_summary" />
-
-				</LinearLayout>
-
-				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
-
-			</LinearLayout>
+			<TextView
+				style="@style/Zerion.Settings.SectionHeader"
+				android:layout_marginStart="16dp"
+				android:layout_marginTop="12dp"
+				android:layout_marginBottom="2dp"
+				android:text="@string/st_section_network"
+				android:textColor="?attr/zerionColorAccentText" />
 
 			<LinearLayout
 				android:id="@+id/network_card"
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_connect_without_contact"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_connect_without_contact" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/network_settings_title" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/network_settings_summary" />
 
 				</LinearLayout>
 
 				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
+					style="@style/St.Chevron" />
 
 			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/updates_card"
+				style="@style/Zerion.Settings.Row.Clickable">
+
+				<ImageView
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_refresh" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/updates_title" />
+
+					<TextView
+						style="@style/St.RowSummary"
+						android:text="@string/updates_row_summary" />
+
+				</LinearLayout>
+
+				<ImageView
+					style="@style/St.Chevron" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+		<LinearLayout
+			style="@style/St.Group"
+			android:layout_marginTop="16dp">
+
+			<TextView
+				style="@style/Zerion.Settings.SectionHeader"
+				android:layout_marginStart="16dp"
+				android:layout_marginTop="12dp"
+				android:layout_marginBottom="2dp"
+				android:text="@string/security_settings_title"
+				android:textColor="?attr/zerionColorAccentText" />
 
 			<LinearLayout
 				android:id="@+id/security_card"
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_settings_security"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_settings_security" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/security_settings_title" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/security_settings_summary" />
 
 				</LinearLayout>
 
 				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
+					style="@style/St.Chevron" />
 
 			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/st_panic_card"
+				style="@style/Zerion.Settings.Row.Clickable">
+
+				<ImageView
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_warning" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/panic_setting_title" />
+
+					<TextView
+						style="@style/St.RowSummary"
+						android:text="@string/panic_setting_hint" />
+
+				</LinearLayout>
+
+				<ImageView
+					style="@style/St.Chevron" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/st_decoy_card"
+				style="@style/Zerion.Settings.Row.Clickable">
+
+				<ImageView
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_visibility_off" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/decoy_title" />
+
+				</LinearLayout>
+
+				<TextView
+					android:id="@+id/st_decoy_value"
+					style="@style/St.RowValue"
+					android:text="@string/off" />
+
+				<ImageView
+					style="@style/St.Chevron" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+		<LinearLayout
+			style="@style/St.Group"
+			android:layout_marginTop="16dp">
+
+			<TextView
+				style="@style/Zerion.Settings.SectionHeader"
+				android:layout_marginStart="16dp"
+				android:layout_marginTop="12dp"
+				android:layout_marginBottom="2dp"
+				android:text="@string/st_section_data"
+				android:textColor="?attr/zerionColorAccentText" />
 
 			<LinearLayout
 				android:id="@+id/backup_card"
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_backup"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_backup" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/backup_settings_title" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/backup_settings_summary" />
 
 				</LinearLayout>
 
 				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
-
-			</LinearLayout>
-
-			<LinearLayout
-				android:id="@+id/notifications_card"
-				style="@style/Zerion.Settings.Row.Clickable">
-
-				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_notifications"
-					android:importantForAccessibility="no" />
-
-				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
-
-					<TextView
-						style="@style/Zerion.Settings.Row.Title"
-						android:text="@string/notification_settings_title" />
-
-					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
-						android:text="@string/notification_settings_summary" />
-
-				</LinearLayout>
-
-				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
+					style="@style/St.Chevron" />
 
 			</LinearLayout>
 
@@ -370,22 +404,90 @@
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_file"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_file" />
 
-				<TextView
-					style="@style/Zerion.Settings.Row.Title"
-					android:layout_width="0dp"
-					android:layout_weight="1"
-					android:text="@string/clean_file_title" />
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/clean_file_title" />
+
+				</LinearLayout>
 
 				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
+					style="@style/St.Chevron" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+		<LinearLayout
+			style="@style/St.Group"
+			android:layout_marginTop="16dp">
+
+			<TextView
+				style="@style/Zerion.Settings.SectionHeader"
+				android:layout_marginStart="16dp"
+				android:layout_marginTop="12dp"
+				android:layout_marginBottom="2dp"
+				android:text="@string/st_section_display_alerts"
+				android:textColor="?attr/zerionColorAccentText" />
+
+			<LinearLayout
+				android:id="@+id/display_card"
+				style="@style/Zerion.Settings.Row.Clickable">
+
+				<ImageView
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_settings_brightness" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/display_settings_title" />
+
+					<TextView
+						style="@style/St.RowSummary"
+						android:text="@string/display_settings_summary" />
+
+				</LinearLayout>
+
+				<TextView
+					android:id="@+id/st_display_value"
+					style="@style/St.RowValue" />
+
+				<ImageView
+					style="@style/St.Chevron" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/notifications_card"
+				style="@style/Zerion.Settings.Row.Clickable">
+
+				<ImageView
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_notifications" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/notification_settings_title" />
+
+					<TextView
+						style="@style/St.RowSummary"
+						android:text="@string/notification_settings_summary" />
+
+				</LinearLayout>
+
+				<ImageView
+					style="@style/St.Chevron" />
 
 			</LinearLayout>
 
@@ -403,22 +505,20 @@
 			android:visibility="gone">
 
 			<ImageView
-				style="@style/Zerion.Settings.Row.Icon"
-				android:src="@drawable/ic_settings"
-				android:importantForAccessibility="no" />
+				style="@style/St.RowIcon"
+				android:src="@drawable/ic_settings" />
 
-			<TextView
-				style="@style/Zerion.Settings.Row.Title"
-				android:layout_width="0dp"
-				android:layout_weight="1"
-				android:text="@string/settings_create_test_data" />
+			<LinearLayout
+				style="@style/St.RowText">
+
+				<TextView
+					style="@style/St.RowTitle"
+					android:text="@string/settings_create_test_data" />
+
+			</LinearLayout>
 
 			<ImageView
-				android:layout_width="20dp"
-				android:layout_height="20dp"
-				android:src="@drawable/ic_chevron_right"
-				app:tint="@color/zerion_text_secondary"
-				android:importantForAccessibility="no" />
+				style="@style/St.Chevron" />
 
 		</LinearLayout>
 
@@ -426,7 +526,7 @@
 			android:id="@+id/test_data_divider"
 			android:layout_width="match_parent"
 			android:layout_height="0.5dp"
-			android:background="@color/zerion_divider"
+			android:background="?attr/zerionColorDivider"
 			android:visibility="gone" />
 
 		<LinearLayout
@@ -435,17 +535,17 @@
 			android:visibility="gone">
 
 			<ImageView
-				style="@style/Zerion.Settings.Row.Icon"
-				android:src="@drawable/ic_warning"
-				app:tint="@color/zerion_destructive"
-				android:importantForAccessibility="no" />
+				style="@style/St.RowIcon.Danger"
+				android:src="@drawable/ic_warning" />
 
-			<TextView
-				style="@style/Zerion.Settings.Row.Title"
-				android:layout_width="0dp"
-				android:layout_weight="1"
-				android:textColor="@color/zerion_destructive_text"
-				android:text="@string/settings_crash_debug" />
+			<LinearLayout
+				style="@style/St.RowText">
+
+				<TextView
+					style="@style/St.RowTitle.Danger"
+					android:text="@string/settings_crash_debug" />
+
+			</LinearLayout>
 
 		</LinearLayout>
 
@@ -456,43 +556,41 @@
 			android:background="@android:color/transparent"
 			android:visibility="gone" />
 
-		<TextView
-			style="@style/Zerion.Settings.SectionHeader"
-			android:text="@string/settings_section_about" />
+		<LinearLayout
+			style="@style/St.Group"
+			android:layout_marginTop="16dp">
 
-		<LinearLayout style="@style/Zerion.Settings.Group">
+			<TextView
+				style="@style/Zerion.Settings.SectionHeader"
+				android:layout_marginStart="16dp"
+				android:layout_marginTop="12dp"
+				android:layout_marginBottom="2dp"
+				android:text="@string/settings_section_about"
+				android:textColor="?attr/zerionColorAccentText" />
 
 			<LinearLayout
 				android:id="@+id/invite_friends_card"
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_share"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_share" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/invite_friends_title" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/invite_friends_summary" />
 
 				</LinearLayout>
 
 				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
+					style="@style/St.Chevron" />
 
 			</LinearLayout>
 
@@ -501,67 +599,50 @@
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_donation_heart_small"
-					app:tint="@color/zerion_accent_icon"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_donation_heart_small" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/donation_button_donate" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/settings_support_summary" />
 
 				</LinearLayout>
 
 				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
+					style="@style/St.Chevron" />
 
 			</LinearLayout>
 
 			<LinearLayout
-				android:id="@+id/updates_card"
+				android:id="@+id/st_security_reviews_card"
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_refresh"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_shield_lock" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
-						android:text="@string/updates_title" />
+						style="@style/St.RowTitle"
+						android:text="@string/st_security_reviews_title" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
-						android:text="@string/updates_row_summary" />
+						style="@style/St.RowSummary"
+						android:text="@string/st_security_reviews_summary" />
 
 				</LinearLayout>
 
 				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
+					style="@style/St.Chevron" />
 
 			</LinearLayout>
 
@@ -570,39 +651,31 @@
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_info_white"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_info_white" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/about_title" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/settings_about_summary" />
 
 				</LinearLayout>
 
 				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
+					style="@style/St.Chevron" />
 
 			</LinearLayout>
 
 		</LinearLayout>
 
 		<LinearLayout
-			style="@style/Zerion.Settings.Group"
+			style="@style/St.Group"
 			android:layout_marginTop="16dp">
 
 			<LinearLayout
@@ -610,15 +683,17 @@
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_signout"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_signout" />
 
-				<TextView
-					style="@style/Zerion.Settings.Row.Title"
-					android:layout_width="0dp"
-					android:layout_weight="1"
-					android:text="@string/sign_out_button" />
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/sign_out_button" />
+
+				</LinearLayout>
 
 			</LinearLayout>
 

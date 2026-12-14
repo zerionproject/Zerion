@@ -15,6 +15,7 @@ import com.professor.zerion.R;
 import com.professor.zerion.android.AppModule;
 import com.professor.zerion.android.EarlyPrefs;
 import com.professor.zerion.android.Localizer;
+import com.professor.zerion.android.util.ActionSheet;
 import com.professor.zerion.android.util.UiUtils;
 
 import org.briarproject.nullsafety.NotNullByDefault;
@@ -27,6 +28,7 @@ import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 
@@ -283,17 +285,13 @@ public class DisplayFragment extends Fragment {
 			}
 		}
 
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.pref_theme_title)
-				.setSingleChoiceItems(themeEntries, selectedIndex, (dialog, which) -> {
+		showOptions(R.string.pref_theme_title, themeEntries, selectedIndex,
+				which -> {
 					String newTheme = themeValues[which];
 					if (!currentTheme.equals(newTheme)) {
 						onThemeChanged(newTheme);
 					}
-					dialog.dismiss();
-				})
-				.setNegativeButton(R.string.cancel, null)
-				.show();
+				});
 	}
 
 	public static void storeChosenTheme(Context ctx, String theme) {
@@ -336,28 +334,23 @@ public class DisplayFragment extends Fragment {
 				getString(R.string.pref_app_icon_weather)
 		};
 
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.pref_app_icon_title)
-				.setSingleChoiceItems(entries, currentAppIcon, (dialog, which) -> {
-					if (which != currentAppIcon) {
-						currentAppIcon = which;
-						AppIconManager.setAppIcon(requireContext(), which);
-						updateAppIconDisplay();
-						if (which == AppIconManager.ICON_DEFAULT) {
-							android.widget.Toast.makeText(requireContext(),
-									R.string.pref_app_icon_restart_hint,
-									android.widget.Toast.LENGTH_SHORT).show();
-						} else {
-							android.widget.Toast.makeText(requireContext(),
-									getString(R.string.pref_app_icon_disguise_hint,
-											entries[which]),
-									android.widget.Toast.LENGTH_LONG).show();
-						}
+		showOptions(R.string.pref_app_icon_title, entries, currentAppIcon,
+				which -> {
+					if (which == currentAppIcon) return;
+					currentAppIcon = which;
+					AppIconManager.setAppIcon(requireContext(), which);
+					updateAppIconDisplay();
+					if (which == AppIconManager.ICON_DEFAULT) {
+						android.widget.Toast.makeText(requireContext(),
+								R.string.pref_app_icon_restart_hint,
+								android.widget.Toast.LENGTH_SHORT).show();
+					} else {
+						android.widget.Toast.makeText(requireContext(),
+								getString(R.string.pref_app_icon_disguise_hint,
+										entries[which]),
+								android.widget.Toast.LENGTH_LONG).show();
 					}
-					dialog.dismiss();
-				})
-				.setNegativeButton(R.string.cancel, null)
-				.show();
+				});
 	}
 
 	private void updateNavSizeDisplay() {
@@ -378,23 +371,18 @@ public class DisplayFragment extends Fragment {
 				getString(R.string.pref_nav_size_large)
 		};
 
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.pref_nav_size_title)
-				.setSingleChoiceItems(entries, currentNavSize, (dialog, which) -> {
-					if (which != currentNavSize) {
-						currentNavSize = which;
-						SharedPreferences securePrefs =
-								getAndroidComponent(requireContext())
-										.securePreferences();
-						securePrefs.edit()
-								.putInt(ChatPreferences.PREF_NAV_SIZE, which)
-								.apply();
-						updateNavSizeDisplay();
-					}
-					dialog.dismiss();
-				})
-				.setNegativeButton(R.string.cancel, null)
-				.show();
+		showOptions(R.string.pref_nav_size_title, entries, currentNavSize,
+				which -> {
+					if (which == currentNavSize) return;
+					currentNavSize = which;
+					SharedPreferences securePrefs =
+							getAndroidComponent(requireContext())
+									.securePreferences();
+					securePrefs.edit()
+							.putInt(ChatPreferences.PREF_NAV_SIZE, which)
+							.apply();
+					updateNavSizeDisplay();
+				});
 	}
 
 	private void showGuiTextSizeDialog() {
@@ -405,32 +393,22 @@ public class DisplayFragment extends Fragment {
 				getString(R.string.pref_text_size_extra_large)
 		};
 
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.pref_gui_text_size_title)
-				.setSingleChoiceItems(entries, currentGuiTextSize,
-						(dialog, which) -> {
-					if (which != currentGuiTextSize) {
-						currentGuiTextSize = which;
-						EarlyPrefs.setGuiTextSize(requireContext(), which);
-						ChatPreferences.invalidateGuiFontScale();
-						updateGuiTextSizeDisplay();
-						dialog.dismiss();
-						FragmentActivity activity = requireActivity();
-						Intent intent =
-								new Intent(getActivity(), ENTRY_ACTIVITY);
-						intent.setFlags(FLAG_ACTIVITY_CLEAR_TASK
-								| FLAG_ACTIVITY_NEW_TASK);
-						startActivity(intent);
-						intent = new Intent(getActivity(),
-								activity.getClass());
-						startActivity(intent);
-						activity.finish();
-						return;
-					}
-					dialog.dismiss();
-				})
-				.setNegativeButton(R.string.cancel, null)
-				.show();
+		showOptions(R.string.pref_gui_text_size_title, entries,
+				currentGuiTextSize, which -> {
+					if (which == currentGuiTextSize) return;
+					currentGuiTextSize = which;
+					EarlyPrefs.setGuiTextSize(requireContext(), which);
+					ChatPreferences.invalidateGuiFontScale();
+					updateGuiTextSizeDisplay();
+					FragmentActivity activity = requireActivity();
+					Intent intent = new Intent(getActivity(), ENTRY_ACTIVITY);
+					intent.setFlags(FLAG_ACTIVITY_CLEAR_TASK
+							| FLAG_ACTIVITY_NEW_TASK);
+					startActivity(intent);
+					intent = new Intent(getActivity(), activity.getClass());
+					startActivity(intent);
+					activity.finish();
+				});
 	}
 
 	private void updateGuiTextSizeDisplay() {
@@ -492,20 +470,16 @@ public class DisplayFragment extends Fragment {
 				getString(R.string.pref_text_size_extra_large)
 		};
 
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.pref_text_size_title)
-				.setSingleChoiceItems(entries, currentTextSize, (dialog, which) -> {
-					if (which != currentTextSize) {
-						currentTextSize = which;
-						SharedPreferences securePrefs = getAndroidComponent(requireContext())
-								.securePreferences();
-						securePrefs.edit().putInt(PREF_TEXT_SIZE, which).apply();
-						updateTextSizeDisplay();
-					}
-					dialog.dismiss();
-				})
-				.setNegativeButton(R.string.cancel, null)
-				.show();
+		showOptions(R.string.pref_text_size_title, entries, currentTextSize,
+				which -> {
+					if (which == currentTextSize) return;
+					currentTextSize = which;
+					SharedPreferences securePrefs =
+							getAndroidComponent(requireContext())
+									.securePreferences();
+					securePrefs.edit().putInt(PREF_TEXT_SIZE, which).apply();
+					updateTextSizeDisplay();
+				});
 	}
 
 	private void showBubbleColorDialog() {
@@ -518,20 +492,17 @@ public class DisplayFragment extends Fragment {
 				getString(R.string.pref_bubble_color_cyan)
 		};
 
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.pref_bubble_color_title)
-				.setSingleChoiceItems(entries, currentBubbleColor, (dialog, which) -> {
-					if (which != currentBubbleColor) {
-						currentBubbleColor = which;
-						SharedPreferences securePrefs = getAndroidComponent(requireContext())
-								.securePreferences();
-						securePrefs.edit().putInt(PREF_BUBBLE_COLOR, which).apply();
-						updateBubbleColorDisplay();
-					}
-					dialog.dismiss();
-				})
-				.setNegativeButton(R.string.cancel, null)
-				.show();
+		showOptions(R.string.pref_bubble_color_title, entries,
+				currentBubbleColor, which -> {
+					if (which == currentBubbleColor) return;
+					currentBubbleColor = which;
+					SharedPreferences securePrefs =
+							getAndroidComponent(requireContext())
+									.securePreferences();
+					securePrefs.edit().putInt(PREF_BUBBLE_COLOR, which)
+							.apply();
+					updateBubbleColorDisplay();
+				});
 	}
 
 	private int[] accentLabels() {
@@ -566,16 +537,42 @@ public class DisplayFragment extends Fragment {
 			entries[i] = getString(labels[i]);
 		}
 
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.pref_accent_title)
-				.setSingleChoiceItems(entries, currentAccent, (dialog, which) -> {
-					if (which != currentAccent) {
-						onAccentChanged(which);
-					}
-					dialog.dismiss();
-				})
-				.setNegativeButton(R.string.cancel, null)
-				.show();
+		showOptions(R.string.pref_accent_title, entries, currentAccent,
+				which -> {
+					if (which != currentAccent) onAccentChanged(which);
+				});
+	}
+
+	private interface Pick {
+		void picked(int which);
+	}
+
+	private void showOptions(@StringRes int title, CharSequence[] entries,
+			int selected, Pick pick) {
+		ActionSheet sheet = new ActionSheet(requireContext())
+				.title(getString(title));
+		for (int i = 0; i < entries.length; i++) {
+			int which = i;
+			sheet.option(entries[i], i == selected,
+					() -> pick.picked(which));
+		}
+		sheet.show();
+	}
+
+	@StringRes
+	static int themeLabel(Context context, @Nullable String theme) {
+		if (theme == null) return R.string.pref_theme_dark;
+		if (theme.equals(context.getString(R.string.pref_theme_light_value))) {
+			return R.string.pref_theme_light;
+		}
+		if (theme.equals(context.getString(R.string.pref_theme_dark_value))) {
+			return R.string.pref_theme_dark;
+		}
+		if (theme.equals(
+				context.getString(R.string.pref_theme_amoled_value))) {
+			return R.string.pref_theme_amoled;
+		}
+		return R.string.pref_theme_system;
 	}
 
 	private void onAccentChanged(int which) {

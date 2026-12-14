@@ -33,7 +33,7 @@ public class DonationDialogFragment extends DialogFragment {
 
 	public static final String TAG = DonationDialogFragment.class.getName();
 
-	private static final String DONATION_URL = "https://zerion.chat/donate.html";
+	public static final String DONATION_URL = "https://zerion.chat/donate.html";
 
 	public static DonationDialogFragment newInstance() {
 		return new DonationDialogFragment();

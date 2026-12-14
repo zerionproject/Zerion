@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	tools:orientation="vertical"
+	tools:parentTag="android.widget.LinearLayout">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:background="@drawable/bg_settings_group"
+		android:orientation="vertical"
+		android:padding="16dp">
+
+		<TextView
+			android:id="@+id/introductionMessageCaption"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:labelFor="@+id/input_text"
+			android:letterSpacing="0.08"
+			android:text="@string/introduction_message_hint"
+			android:textAllCaps="true"
+			android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+			android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		<FrameLayout
+			android:id="@+id/input_layout"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="10dp"
+			android:background="@drawable/bg_text_field"
+			android:minHeight="56dp">
+
+			<com.professor.zerion.android.view.EmojiTextInputView
+				android:id="@+id/emojiTextInput"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				app:inputTextBackground="@android:color/transparent"
+				app:maxTextLines="5"
+				app:textPaddingBottom="10dp"
+				app:textPaddingEnd="@dimen/margin_medium" />
+
+		</FrameLayout>
+
+	</LinearLayout>
+
+	<TextView
+		android:id="@+id/introductionBothAcceptNote"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="8dp"
+		android:layout_marginTop="14dp"
+		android:lineSpacingExtra="2dp"
+		android:text="@string/cl_intro_both_accept"
+		android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+		android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+	<Space
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:minHeight="20dp" />
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/compositeSendButton"
+		style="@style/Zerion.Button.Primary"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:text="@string/introduction_button" />
+
+</merge>

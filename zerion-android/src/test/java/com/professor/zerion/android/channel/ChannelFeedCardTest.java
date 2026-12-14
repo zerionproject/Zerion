@@ -368,8 +368,10 @@ public class ChannelFeedCardTest {
 						.ChannelQueuedItem.Kind.REACTION, 2L, "x", false,
 						System.currentTimeMillis(), true)));
 		open();
-		View card = holder(1).itemView.findViewById(R.id.layout);
-		View chip = card.findViewById(R.id.channelPostReactionsView);
+		View chip = holder(1).itemView.findViewById(
+				R.id.channelPostReactionsView);
+		View card = (View) chip.getParent();
+		assertEquals(R.id.channelPostFooter, card.getId());
 		assertTrue(chip.isClickable());
 		float density = feed.getResources().getDisplayMetrics().density;
 		int min = Math.round(48 * density);
@@ -389,8 +391,10 @@ public class ChannelFeedCardTest {
 				&& target.right <= card.getWidth()
 				&& target.bottom <= card.getHeight());
 		assertNull("a card without a waiting reaction keeps its own touches",
-				holder(0).itemView.findViewById(R.id.layout)
+				holder(0).itemView.findViewById(R.id.channelPostFooter)
 						.getTouchDelegate());
+		assertNull(holder(0).itemView.findViewById(R.id.layout)
+				.getTouchDelegate());
 	}
 
 	@Test
@@ -403,8 +407,9 @@ public class ChannelFeedCardTest {
 						.ChannelQueuedItem.Kind.REACTION, 2L, "x", false,
 						System.currentTimeMillis(), true)));
 		open();
-		View card = holder(1).itemView.findViewById(R.id.layout);
-		View chip = card.findViewById(R.id.channelPostReactionsView);
+		View chip = holder(1).itemView.findViewById(
+				R.id.channelPostReactionsView);
+		View card = (View) chip.getParent();
 		assertNotNull(card.getTouchDelegate());
 
 		chip.setOnClickListener(null);

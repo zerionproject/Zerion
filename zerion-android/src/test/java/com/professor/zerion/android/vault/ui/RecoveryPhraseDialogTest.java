@@ -121,9 +121,43 @@ public class RecoveryPhraseDialogTest {
 			}
 			assertTrue("the asked word is not offered", tapped);
 			shadowOf(Looper.getMainLooper()).idleFor(
-					java.time.Duration.ofSeconds(1));
+					java.time.Duration.ofSeconds(5));
+			assertTrue(d.isShowing());
+			assertEquals(d.getContext().getString(
+					R.string.wallet_xmr_phrase_verify_step, step + 1, 3),
+					text(d, R.id.recovery_verify_progress));
+			Button next = d.findViewById(R.id.recovery_verify_next);
+			assertTrue(next.isEnabled());
+			next.performClick();
+			shadowOf(Looper.getMainLooper()).idle();
 		}
 		assertFalse(d.isShowing());
+	}
+
+	@Test
+	public void nextStaysOffUntilTheAskedWordIsChosen() {
+		Dialog d = shown(PHRASE.toCharArray());
+		String[] phrase = PHRASE.split(" ");
+		d.findViewById(R.id.recovery_verify).performClick();
+		Button next = d.findViewById(R.id.recovery_verify_next);
+		assertFalse(next.isEnabled());
+		next.performClick();
+		assertEquals(d.getContext().getString(
+				R.string.wallet_xmr_phrase_verify_step, 1, 3),
+				text(d, R.id.recovery_verify_progress));
+		String prompt = text(d, R.id.recovery_verify_prompt);
+		int asked = Integer.parseInt(prompt.replaceAll("\\D", ""));
+		int[] chips = {R.id.recovery_chip_1, R.id.recovery_chip_2,
+				R.id.recovery_chip_3, R.id.recovery_chip_4,
+				R.id.recovery_chip_5, R.id.recovery_chip_6};
+		for (int id : chips) {
+			Button chip = d.findViewById(id);
+			if (!phrase[asked - 1].contentEquals(chip.getText())) {
+				chip.performClick();
+				break;
+			}
+		}
+		assertFalse(next.isEnabled());
 	}
 
 	@Test

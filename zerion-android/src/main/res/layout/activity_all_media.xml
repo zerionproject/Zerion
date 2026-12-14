@@ -22,14 +22,19 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/tab_layout"
+    <TextView
+        android:id="@+id/chMediaCount"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
-        app:tabIndicatorColor="?attr/zerionColorAccent"
-        app:tabSelectedTextColor="?attr/zerionColorAccentText"
-        app:tabTextColor="?attr/zerionColorOnSurfaceMuted" />
+        android:paddingStart="20dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="4dp"
+        android:textAllCaps="true"
+        android:textAppearance="@style/TextAppearance.Zerion.Label"
+        android:textColor="?attr/zerionColorOnSurfaceMuted"
+        android:visibility="gone"
+        tools:text="23 photos, 4 videos, 6 files" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -39,7 +44,11 @@
             android:id="@+id/media_grid"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="4dp"
+            android:clipToPadding="false"
+            android:paddingStart="12dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="24dp"
             tools:listitem="@layout/item_media_thumbnail" />
 
         <ProgressBar

@@ -46,9 +46,24 @@ public class SettingsFragment extends Fragment {
 
 	private SettingsViewModel viewModel;
 
+	@Inject
+	org.zerionproject.core.api.account.AccountManager accountManager;
+
+	private final java.util.concurrent.ExecutorService gateExecutor =
+			java.util.concurrent.Executors.newSingleThreadExecutor();
+	private final android.os.Handler mainHandler =
+			new android.os.Handler(android.os.Looper.getMainLooper());
+
 	private View avatarCard;
 	private ShapeableImageView avatarImage;
 	private TextView usernameText;
+	private TextView identityVersion;
+	private TextView identityFingerprint;
+	private TextView displayValue;
+	private TextView decoyValue;
+	@Nullable
+	private com.professor.zerion.android.contact.identity.IdentityDisplay.Own
+			ownFingerprint;
 	private View displayCard;
 	private View networkCard;
 	private View securityCard;
@@ -116,17 +131,35 @@ public class SettingsFragment extends Fragment {
 		crashCard = view.findViewById(R.id.crash_card);
 		devSectionDivider = view.findViewById(R.id.dev_section_divider);
 
+		identityVersion = view.findViewById(R.id.st_identity_version);
+		identityFingerprint = view.findViewById(R.id.st_identity_fingerprint);
+		displayValue = view.findViewById(R.id.st_display_value);
+		decoyValue = view.findViewById(R.id.st_decoy_value);
+
+		View changeAvatarButton = view.findViewById(R.id.change_avatar_button);
 		if (viewModel.shouldEnableProfilePictures()) {
-			View changeAvatarButton = view.findViewById(R.id.change_avatar_button);
 			View.OnClickListener pickAvatar = v ->
 					launchActivityToOpenFile(requireContext(),
 							docLauncher, contentLauncher, "image/*");
 			changeAvatarButton.setOnClickListener(pickAvatar);
-			avatarCard.setOnClickListener(pickAvatar);
+			avatarImage.setOnClickListener(pickAvatar);
 		} else {
-			avatarCard.setClickable(false);
-			avatarCard.setFocusable(false);
+			changeAvatarButton.setVisibility(View.GONE);
+			avatarImage.setImportantForAccessibility(
+					View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 		}
+		avatarCard.setOnClickListener(v -> showMyIdentityDialog());
+		view.findViewById(R.id.st_identity_button)
+				.setOnClickListener(v -> showMyIdentityDialog());
+		view.findViewById(R.id.st_panic_card).setOnClickListener(v ->
+				withAccountPassword(() -> startActivity(new Intent(
+						requireContext(), com.professor.zerion.android.panic
+						.PanicPreferencesActivity.class))));
+		view.findViewById(R.id.st_decoy_card).setOnClickListener(v ->
+				withAccountPassword(() -> open(DecoyFragment.unlocked())));
+		view.findViewById(R.id.st_security_reviews_card).setOnClickListener(
+				v -> SettingsLinks.copyForTorBrowser(requireContext(),
+						SettingsLinks.SECURITY_REVIEWS));
 
 		viewModel.getOwnIdentityInfo().observe(getViewLifecycleOwner(),
 				this::displayOwnIdentityInfo);
@@ -173,9 +206,10 @@ public class SettingsFragment extends Fragment {
 		}
 		if (myIdentityCard != null) {
 			myIdentityCard.setOnClickListener(v -> showMyIdentityDialog());
-			viewModel.getMyFingerprint().observeEvent(getViewLifecycleOwner(),
-					this::showMyFingerprintInDialog);
 		}
+		viewModel.getMyFingerprint().observeEvent(getViewLifecycleOwner(),
+				this::onOwnFingerprint);
+		viewModel.loadMyFingerprint();
 
 		if (IS_DEBUG_BUILD) {
 			testDataCard.setOnClickListener(v -> {
@@ -200,6 +234,68 @@ public class SettingsFragment extends Fragment {
 	public void onStart() {
 		super.onStart();
 		requireActivity().setTitle(R.string.settings_button);
+		displayValue.setText(DisplayFragment.themeLabel(requireContext(),
+				com.professor.zerion.android.EarlyPrefs.theme(
+						requireContext())));
+		decoyValue.setText(com.professor.zerion.android.decoy.DecoyConfig
+				.isEnabled(requireContext())
+				? R.string.st_value_on : R.string.off);
+	}
+
+	@Override
+	public void onDestroyView() {
+		super.onDestroyView();
+		ownFingerprint = null;
+		if (myIdentityDialog != null) myIdentityDialog.dismiss();
+		myIdentityDialog = null;
+	}
+
+	@Override
+	public void onDestroy() {
+		super.onDestroy();
+		gateExecutor.shutdownNow();
+	}
+
+	private void withAccountPassword(Runnable granted) {
+		if (!isAdded()) return;
+		AccountPasswordGate.prompt(requireContext(), accountManager,
+				gateExecutor, mainHandler,
+				R.string.settings_password_required_title,
+				R.string.settings_password_required_message,
+				() -> {
+					if (isAdded()) granted.run();
+				}, () -> {
+				});
+	}
+
+	private void open(Fragment page) {
+		androidx.fragment.app.FragmentManager fm =
+				requireActivity().getSupportFragmentManager();
+		if (fm.isStateSaved()) return;
+		fm.beginTransaction()
+				.replace(R.id.fragmentContainer, page)
+				.addToBackStack(null)
+				.commit();
+	}
+
+	private void onOwnFingerprint(@Nullable
+			com.professor.zerion.android.contact.identity.IdentityDisplay.Own
+					fp) {
+		if (fp == null) return;
+		ownFingerprint = fp;
+		boolean hybrid = fp.hybrid != null && !fp.hybrid.isEmpty();
+		String shown = hybrid ? fp.hybrid : fp.classical;
+		identityVersion.setText(com.professor.zerion.android.contact.identity
+				.IdentityDisplay.label(getString(hybrid
+						? R.string.identity_fingerprint_hybrid_format
+						: R.string.identity_fingerprint_classical_format)));
+		identityVersion.setVisibility(View.VISIBLE);
+		identityFingerprint.setText(com.professor.zerion.android.contact
+				.identity.IdentityDisplay.wrapped(shown));
+		identityFingerprint.setContentDescription(
+				getString(R.string.identity_my_fingerprint_label) + " "
+						+ shown);
+		showMyFingerprintInDialog(fp);
 	}
 
 	private void displayOwnIdentityInfo(OwnIdentityInfo info) {
@@ -313,7 +409,11 @@ public class SettingsFragment extends Fragment {
 						.setPositiveButton(android.R.string.ok, null)
 						.create();
 		myIdentityDialog.show();
-		viewModel.loadMyFingerprint();
+		if (ownFingerprint != null) {
+			showMyFingerprintInDialog(ownFingerprint);
+		} else {
+			viewModel.loadMyFingerprint();
+		}
 	}
 
 	private void showMyFingerprintInDialog(@Nullable

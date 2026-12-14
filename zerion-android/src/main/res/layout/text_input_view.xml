@@ -64,12 +64,12 @@
 				android:layout_width="48dp"
 				android:layout_height="48dp"
 				android:layout_gravity="center_vertical"
-				android:background="?attr/selectableItemBackgroundBorderless"
+				android:background="@drawable/ch_bg_toggle_icon"
 				android:contentDescription="@string/secret_note_button_desc"
 				android:padding="12dp"
 				android:scaleType="center"
 				app:srcCompat="@drawable/ic_shield_lock"
-				app:tint="?attr/zerionColorAccentIcon" />
+				app:tint="@color/ch_toggle_icon" />
 
 		</LinearLayout>
 

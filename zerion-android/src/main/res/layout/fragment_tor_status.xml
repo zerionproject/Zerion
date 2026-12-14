@@ -1,17 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
 	android:background="@drawable/bg_zerion_gradient"
-	android:fillViewport="true">
+	android:orientation="vertical">
+
+	<ScrollView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:fillViewport="true">
 
 	<LinearLayout
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:orientation="vertical"
-		android:padding="20dp">
+		android:paddingStart="16dp"
+		android:paddingEnd="16dp"
+		android:paddingBottom="20dp">
+
+		<TextView
+			android:id="@+id/torStatusPill"
+			style="@style/SyPill"
+			android:layout_gravity="end"
+			android:importantForAccessibility="no"
+			tools:text="Tor · Unstable" />
 
 		<TextView
 			android:id="@+id/offlineModeBanner"
@@ -21,8 +36,8 @@
 			android:padding="14dp"
 			android:layout_marginBottom="12dp"
 			android:text="@string/offline_mode_banner"
-			android:textColor="@color/zerion_warning_text"
-			android:textSize="14sp"
+			android:textColor="?attr/zerionColorWarning"
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 			android:textStyle="bold"
 			android:gravity="center"
 			android:visibility="gone" />
@@ -31,76 +46,158 @@
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:background="@drawable/bg_settings_group"
-			android:orientation="horizontal"
-			android:padding="16dp"
-			android:gravity="center_vertical"
+			android:orientation="vertical"
+			android:paddingStart="16dp"
+			android:paddingTop="10dp"
+			android:paddingEnd="16dp"
+			android:paddingBottom="12dp"
 			android:layout_marginBottom="12dp">
 
+			<LinearLayout style="@style/SyTableRow">
+
+				<TextView
+					style="@style/SyTableLabel"
+					android:text="@string/sy_status_row_status" />
+
+				<TextView
+					android:id="@+id/torStatusText"
+					style="@style/SyTableValue"
+					android:text="@string/connected"
+					android:textColor="?attr/zerionColorSuccess"
+					tools:text="@string/connected" />
+
+			</LinearLayout>
+
+			<LinearLayout style="@style/SyTableRow">
+
+				<TextView
+					style="@style/SyTableLabel"
+					android:text="@string/sy_status_row_address" />
+
+				<TextView
+					android:id="@+id/torAddressValue"
+					style="@style/SyTableValue"
+					android:text="@string/sy_status_address_waiting" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/torRelayRow"
+				style="@style/SyTableRow"
+				android:visibility="gone">
+
+				<TextView
+					style="@style/SyTableLabel"
+					android:text="@string/sy_status_row_relay" />
+
+				<TextView
+					android:id="@+id/torRelayValue"
+					style="@style/SyTableValue"
+					android:text="@string/sy_status_relay_fine" />
+
+			</LinearLayout>
+
+			<LinearLayout style="@style/SyTableRow">
+
+				<TextView
+					style="@style/SyTableLabel"
+					android:text="@string/sy_status_row_bridges" />
+
+				<TextView
+					android:id="@+id/torBridgesValue"
+					style="@style/SyTableValue"
+					android:text="@string/sy_status_bridges_off" />
+
+			</LinearLayout>
+
+			<LinearLayout style="@style/SyTableRow">
+
+				<TextView
+					style="@style/SyTableLabel"
+					android:text="@string/internet_status_label" />
+
+				<TextView
+					android:id="@+id/internetStatusText"
+					style="@style/SyTableValue"
+					android:text="@string/offline"
+					android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/meshStatusCard"
+				style="@style/SyTableRow"
+				android:visibility="gone">
+
+				<TextView
+					style="@style/SyTableLabel"
+					android:text="@string/mesh_status_label" />
+
+				<TextView
+					android:id="@+id/meshStatusText"
+					style="@style/SyTableValue" />
+
+			</LinearLayout>
+
+			<TextView
+				android:id="@+id/torOnionAddress"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:text="@string/generating"
+				android:textAppearance="@style/TextAppearance.Zerion.Caption"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				tools:text="@string/tor_hidden_services_active" />
+
+			<TextView
+				android:id="@+id/torAuthSummary"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:textAppearance="@style/TextAppearance.Zerion.Caption"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				tools:text="@string/tor_client_auth_summary" />
+
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/torUnstableCard"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginBottom="12dp"
+			android:background="@drawable/bg_sy_warning_card"
+			android:orientation="horizontal"
+			android:padding="16dp"
+			android:visibility="gone"
+			tools:visibility="visible">
+
 			<ImageView
-				android:id="@+id/torStatusIcon"
-				android:layout_width="32dp"
-				android:layout_height="32dp"
-				android:src="@drawable/transport_tor"
+				android:layout_width="22dp"
+				android:layout_height="22dp"
+				android:layout_marginEnd="14dp"
 				android:importantForAccessibility="no"
-				app:tint="?attr/zerionColorAccentIcon" />
+				android:src="@drawable/ic_warning"
+				app:tint="?attr/zerionColorWarning" />
 
 			<LinearLayout
 				android:layout_width="0dp"
 				android:layout_height="wrap_content"
 				android:layout_weight="1"
-				android:layout_marginStart="14dp"
 				android:orientation="vertical">
 
 				<TextView
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:text="@string/transport_tor"
-					android:textAppearance="@style/TextAppearance.Zerion.Title"
-					android:fontFamily="@font/space_grotesk"
-					android:textColor="?attr/zerionColorOnSurface" />
+					style="@style/SyNoteTitle"
+					android:text="@string/sy_status_unstable_title" />
 
 				<TextView
-					android:id="@+id/torOnionAddress"
-					style="@style/Zerion.Settings.Row.Summary"
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:text="@string/generating"
-					tools:text="@string/tor_hidden_services_active" />
-
-				<TextView
-					android:id="@+id/torAuthSummary"
-					style="@style/Zerion.Settings.Row.Summary"
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:layout_marginTop="4dp"
-					tools:text="@string/tor_client_auth_summary" />
-
-				<com.google.android.material.button.MaterialButton
-					android:id="@+id/torRestartButton"
-					style="@style/Zerion.Button.Outlined"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:layout_marginTop="8dp"
-					android:minHeight="48dp"
-					android:text="@string/tor_restart"
-					android:textSize="14sp"
-					app:icon="@drawable/ic_refresh"
-					app:iconGravity="textStart"
-					app:iconTint="?attr/zerionColorOnSurface" />
+					android:id="@+id/torUnstableText"
+					style="@style/SyNoteBody"
+					tools:text="@string/tor_hidden_services_entry_relay_now" />
 
 			</LinearLayout>
 
-			<TextView
-				android:id="@+id/torStatusText"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:text="@string/connected"
-				android:textColor="@color/zerion_success_text"
-				android:textSize="14sp"
-				android:textStyle="bold"
-				tools:text="@string/connected" />
-
 		</LinearLayout>
+
 
 		<LinearLayout
 			android:id="@+id/i2pCard"
@@ -151,57 +248,6 @@
 				android:layout_height="wrap_content"
 				android:text="@string/connecting"
 				android:textColor="@color/zerion_warning_text"
-				android:textSize="14sp"
-				android:textStyle="bold" />
-
-		</LinearLayout>
-
-		<LinearLayout
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			style="@style/Zerion.Settings.Row"
-			android:background="@drawable/bg_settings_group"
-			android:layout_marginBottom="12dp">
-
-			<TextView
-				style="@style/Zerion.Settings.Row.Title"
-				android:layout_width="0dp"
-				android:layout_height="wrap_content"
-				android:layout_weight="1"
-				android:text="@string/internet_status_label" />
-
-			<TextView
-				android:id="@+id/internetStatusText"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:text="@string/offline"
-				android:textColor="@color/zerion_text_secondary"
-				android:textSize="14sp"
-				android:textStyle="bold" />
-
-		</LinearLayout>
-
-		<LinearLayout
-			android:id="@+id/meshStatusCard"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			style="@style/Zerion.Settings.Row"
-			android:background="@drawable/bg_settings_group"
-			android:layout_marginBottom="12dp"
-			android:visibility="gone">
-
-			<TextView
-				style="@style/Zerion.Settings.Row.Title"
-				android:layout_width="0dp"
-				android:layout_height="wrap_content"
-				android:layout_weight="1"
-				android:text="@string/mesh_status_label" />
-
-			<TextView
-				android:id="@+id/meshStatusText"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:textColor="@color/zerion_text_secondary"
 				android:textSize="14sp"
 				android:textStyle="bold" />
 
@@ -317,4 +363,40 @@
 
 	</LinearLayout>
 
-</ScrollView>
+	</ScrollView>
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/torUseBridgesButton"
+		style="@style/Zerion.Button.Primary.Themed"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="24dp"
+		android:layout_marginTop="8dp"
+		android:text="@string/sy_status_use_bridges"
+		android:visibility="gone" />
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/torWaitButton"
+		style="@style/Zerion.Button.Outlined"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="24dp"
+		android:layout_marginTop="8dp"
+		android:text="@string/sy_status_wait"
+		android:visibility="gone" />
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/torRestartButton"
+		style="@style/Zerion.Button.Text"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="24dp"
+		android:layout_marginTop="4dp"
+		android:layout_marginBottom="12dp"
+		android:minHeight="48dp"
+		android:text="@string/tor_restart"
+		app:icon="@drawable/ic_refresh"
+		app:iconGravity="textStart"
+		app:iconTint="?attr/zerionColorAccentIcon" />
+
+</LinearLayout>

@@ -63,6 +63,9 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private TextView unlockedValue;
 	private TextView syncStatus;
 	private TextView backupNotice;
+	private TextView networkLine;
+	@Nullable
+	private XmrSyncState shownState;
 	private LinearLayout historyContainer;
 	private TextView historyEmpty;
 
@@ -109,7 +112,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	@Nullable
 	private XmrSendUiState.Review lastReview;
 	@Nullable
-	private androidx.appcompat.app.AlertDialog sendDialog;
+	private android.app.Dialog sendDialog;
 	private final java.util.List<android.app.Dialog> trackedDialogs =
 			new java.util.ArrayList<>();
 	@Nullable
@@ -184,6 +187,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		v.findViewById(R.id.xmr_settings).setOnClickListener(
 				x -> showSettings());
 		backupNotice = v.findViewById(R.id.xmr_backup_notice);
+		networkLine = v.findViewById(R.id.vt_xmr_network);
+		showNetwork();
 		backupNotice.setOnClickListener(x -> showRecovery());
 
 		observe();
@@ -268,16 +273,20 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		if (s == null) return;
 		synced = s.state == XmrSyncState.SYNCED && s.scanComplete();
 		unlockedAtomic = s.unlockedAtomic;
-		balanceValue.setText(formatXmr(s.balanceAtomic) + " XMR");
+		balanceValue.setText(formatXmr(s.unlockedAtomic) + " XMR");
+		if (s.state != shownState) {
+			shownState = s.state;
+			showNetwork();
+		}
 		new ViewModelProvider(requireActivity(), viewModelFactory)
 				.get(VaultViewModel.class)
-				.noteHomeBalance(formatXmr(s.balanceAtomic) + " XMR");
-		if (s.state == XmrSyncState.SYNCED && s.scanComplete()
-				&& s.unlockedAtomic != s.balanceAtomic) {
+				.noteHomeBalance(VaultViewModel.COIN_XMR,
+						formatXmr(s.balanceAtomic) + " XMR");
+		long pending = pendingAtomic(s.balanceAtomic, s.unlockedAtomic);
+		if (pending > 0) {
 			unlockedValue.setVisibility(View.VISIBLE);
-			unlockedValue.setText(getString(
-					R.string.wallet_xmr_send_available,
-					formatXmr(s.unlockedAtomic)));
+			unlockedValue.setText(getString(R.string.vt_xmr_pending,
+					formatXmr(pending)));
 		} else {
 			unlockedValue.setVisibility(View.GONE);
 		}
@@ -286,6 +295,30 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				|| s.state == XmrSyncState.ERROR;
 		syncStatus.setClickable(offline);
 		syncStatus.setOnClickListener(offline ? x -> viewModel.retrySync() : null);
+	}
+
+	static long pendingAtomic(long balanceAtomic, long unlockedAtomic) {
+		long pending = balanceAtomic - unlockedAtomic;
+		return pending > 0 ? pending : 0;
+	}
+
+	static int networkLineFor(
+			@Nullable com.professor.zerion.android.vault.wallet.xmr
+					.XmrNodeConfig.Mode mode) {
+		if (mode == null) return R.string.wallet_asset_monero;
+		return mode == com.professor.zerion.android.vault.wallet.xmr
+				.XmrNodeConfig.Mode.DIRECT
+				? R.string.vt_network_xmr_direct : R.string.vt_network_xmr_tor;
+	}
+
+	private void showNetwork() {
+		com.professor.zerion.android.vault.wallet.xmr.XmrNodeConfig.Mode mode;
+		try {
+			mode = viewModel.getNodeConfig().mode;
+		} catch (RuntimeException e) {
+			mode = null;
+		}
+		networkLine.setText(networkLineFor(mode));
 	}
 
 	private String statusText(XmrSyncStatus s) {
@@ -541,29 +574,52 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			else priority = 0;
 		});
 
-		androidx.appcompat.app.AlertDialog dlg =
-				new SecureAlertDialogBuilder(requireContext())
-						.setTitle(R.string.wallet_xmr_send_title)
-						.setView(form)
-						.setPositiveButton(R.string.wallet_xmr_send_continue,
-								null)
-						.setNegativeButton(android.R.string.cancel, null)
-						.setOnDismissListener(d -> refreshEquiv = null)
-						.create();
+		SendFrame frame = sendFrame(R.string.wallet_xmr_send_title, form);
+		android.app.Dialog dlg = frame.dialog;
+		dlg.setOnDismissListener(d -> refreshEquiv = null);
 		tilAddress.setEndIconOnClickListener(v -> {
 			dlg.dismiss();
 			launchScanner();
 		});
-		dlg.setOnShowListener(d -> dlg.getButton(
-				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-				.setOnClickListener(x -> onSendContinue(
-						recipient.getText() == null ? ""
-								: recipient.getText().toString().trim(),
-						amount.getText() == null ? ""
-								: amount.getText().toString().trim(),
-						sendUnit)));
+		frame.primary.setText(R.string.wallet_xmr_send_continue);
+		frame.primary.setOnClickListener(x -> onSendContinue(
+				recipient.getText() == null ? ""
+						: recipient.getText().toString().trim(),
+				amount.getText() == null ? ""
+						: amount.getText().toString().trim(),
+				sendUnit));
+		frame.secondary.setText(android.R.string.cancel);
+		frame.secondary.setOnClickListener(x -> dlg.dismiss());
+		frame.back.setOnClickListener(x -> dlg.dismiss());
 		sendDialog = dlg;
 		dlg.show();
+	}
+
+	private static final class SendFrame {
+		final android.app.Dialog dialog;
+		final View back;
+		final MaterialButton primary;
+		final MaterialButton secondary;
+
+		SendFrame(VaultSecureScreen screen) {
+			dialog = screen.dialog;
+			back = screen.find(R.id.vt_frame_back);
+			primary = screen.find(R.id.vt_frame_primary);
+			secondary = screen.find(R.id.vt_frame_secondary);
+		}
+	}
+
+	private SendFrame sendFrame(int titleRes, View content) {
+		VaultSecureScreen screen = VaultSecureScreen.open(requireContext(),
+				R.layout.vt_screen_send_frame);
+		TextView title = screen.find(R.id.vt_frame_title);
+		if (titleRes == 0) {
+			title.setVisibility(View.GONE);
+		} else {
+			title.setText(titleRes);
+		}
+		((ViewGroup) screen.find(R.id.vt_frame_content)).addView(content);
+		return new SendFrame(screen);
 	}
 
 	private void onSendContinue(String recipientRaw, String amountText,
@@ -787,73 +843,48 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			reviewHint.setText(R.string.wallet_xmr_send_confirm_hint);
 		}
 
-		androidx.appcompat.app.AlertDialog dlg =
-				new SecureAlertDialogBuilder(requireContext())
-						.setTitle(R.string.wallet_xmr_send_review)
-						.setView(v)
-						.setPositiveButton(R.string.wallet_xmr_send_confirm,
-								null)
-						.setNegativeButton(R.string.wallet_xmr_send_edit, null)
-						.setOnCancelListener(d -> {
-							dropSendPassword();
-							viewModel.cancelSend();
-							sendFlowActive = false;
-						})
-						.create();
+		SendFrame frame = sendFrame(R.string.wallet_xmr_send_review, v);
+		android.app.Dialog dlg = frame.dialog;
+		dlg.setOnCancelListener(d -> {
+			dropSendPassword();
+			viewModel.cancelSend();
+			sendFlowActive = false;
+		});
 		dlg.setOnDismissListener(d -> {
 			reviewPasswordField = null;
 			reviewHint = null;
 		});
-		dlg.setOnShowListener(d -> {
-			dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-					.setOnClickListener(x -> {
-						char[] cred = heldSendPassword;
-						heldSendPassword = null;
-						if (cred == null) cred = extract(pw);
-						if (cred.length == 0) {
-							toast(getString(R.string.wallet_wrong_password));
-							return;
-						}
-						dlg.dismiss();
-						viewModel.confirmSend(cred);
-					});
-			dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
-					.setOnClickListener(x -> {
-						dropSendPassword();
-						sendFlowActive = false;
-						viewModel.cancelSend();
-						dlg.dismiss();
-						showSendDialog();
-					});
+		frame.primary.setText(R.string.wallet_xmr_send_confirm);
+		frame.primary.setOnClickListener(x -> {
+			char[] cred = heldSendPassword;
+			heldSendPassword = null;
+			if (cred == null) cred = extract(pw);
+			if (cred.length == 0) {
+				toast(getString(R.string.wallet_wrong_password));
+				return;
+			}
+			dlg.dismiss();
+			viewModel.confirmSend(cred);
 		});
+		frame.secondary.setText(R.string.wallet_xmr_send_edit);
+		frame.secondary.setOnClickListener(x -> {
+			dropSendPassword();
+			sendFlowActive = false;
+			viewModel.cancelSend();
+			dlg.dismiss();
+			showSendDialog();
+		});
+		frame.back.setOnClickListener(x -> dlg.cancel());
 		swapSendDialog(dlg);
 	}
 
 	private void showSendProgress(int labelRes) {
 		if (!isAdded()) return;
-		int p = dp(24);
-		LinearLayout box = new LinearLayout(requireContext());
-		box.setOrientation(LinearLayout.VERTICAL);
-		box.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-		box.setPadding(p, dp(28), p, dp(20));
-		android.widget.ProgressBar bar =
-				new android.widget.ProgressBar(requireContext());
-		LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-				dp(40), dp(40));
-		box.addView(bar, lp);
-		TextView label = new TextView(requireContext());
-		label.setText(labelRes);
-		label.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-		label.setPadding(0, dp(16), 0, 0);
-		label.setTextColor(getResources().getColor(
-				R.color.zerion_text_secondary, null));
-		box.addView(label);
-		androidx.appcompat.app.AlertDialog dlg =
-				new SecureAlertDialogBuilder(requireContext())
-						.setView(box)
-						.setCancelable(false)
-						.create();
-		swapSendDialog(dlg);
+		VaultSecureScreen screen = VaultSecureScreen.open(requireContext(),
+				R.layout.vt_screen_send_progress);
+		((TextView) screen.find(R.id.vt_progress_label)).setText(labelRes);
+		screen.dialog.setCancelable(false);
+		swapSendDialog(screen.dialog);
 	}
 
 	private void showSendSuccess(List<String> txids) {
@@ -861,6 +892,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		String amount = lastReview == null ? null
 				: formatXmr(lastReview.amountAtomic) + " XMR";
 		showSendResult("✓", R.color.zerion_success_fill,
+				R.string.wallet_xmr_tx_state_pending,
 				getString(R.string.wallet_xmr_send_sent), amount,
 				getString(R.string.wallet_xmr_send_pending), txids,
 				getString(R.string.wallet_xmr_send_done), this::finishSend,
@@ -871,6 +903,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private void showSendUncertain() {
 		dropSendPassword();
 		showSendResult("!", R.color.zerion_warning_fill,
+				R.string.wallet_xmr_tx_state_unresolved,
 				getString(R.string.wallet_xmr_send_unresolved), null,
 				getString(R.string.wallet_xmr_send_unresolved_body), null,
 				getString(R.string.wallet_xmr_send_done), this::finishSend,
@@ -881,6 +914,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private void showSendFailed(@Nullable XmrError error) {
 		dropSendPassword();
 		showSendResult("×", R.color.zerion_error_fill,
+				R.string.wallet_xmr_tx_state_failed,
 				getString(R.string.wallet_xmr_send_failed), null,
 				error == null ? getString(R.string.wallet_xmr_send_failed)
 						: sendMessageFor(error), null,
@@ -895,6 +929,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		dropSendPassword();
 		sendFlowActive = false;
 		showSendResult("×", R.color.zerion_error_fill,
+				R.string.wallet_xmr_tx_state_unresolved,
 				getString(R.string.wallet_xmr_send_quarantine), null,
 				getString(R.string.wallet_xmr_send_quarantine_body), null,
 				getString(R.string.wallet_xmr_send_done), this::finishSend,
@@ -917,7 +952,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				.create()).show();
 	}
 
-	private void showSendResult(String glyph, int badgeColorRes,
+	private void showSendResult(String glyph, int badgeColorRes, int stateRes,
 			String headline, @Nullable String amount, String subtext,
 			@Nullable List<String> txids, String primaryText,
 			Runnable primaryAction, @Nullable String secondaryText,
@@ -990,17 +1025,43 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			secondary.setOnClickListener(x -> secondaryAction.run());
 		}
 
-		androidx.appcompat.app.AlertDialog dlg =
-				new SecureAlertDialogBuilder(requireContext())
-						.setView(v)
-						.setCancelable(true)
-						.setOnCancelListener(d -> {
-							sendFlowActive = false;
-							lastReview = null;
-							sendDialog = null;
-						})
-						.create();
+		showResultStatus(v, stateRes);
+
+		SendFrame frame = sendFrame(0, v);
+		android.app.Dialog dlg = frame.dialog;
+		frame.primary.setVisibility(View.GONE);
+		frame.secondary.setVisibility(View.GONE);
+		dlg.setCancelable(true);
+		dlg.setOnCancelListener(d -> {
+			sendFlowActive = false;
+			lastReview = null;
+			sendDialog = null;
+		});
+		frame.back.setOnClickListener(x -> dlg.cancel());
 		swapSendDialog(dlg);
+	}
+
+	private void showResultStatus(View result, int stateRes) {
+		if (stateRes == 0) return;
+		LinearLayout card = result.findViewById(R.id.vt_result_status_card);
+		card.setVisibility(View.VISIBLE);
+		statusRow(card, getString(R.string.wallet_xmr_tx_state),
+				getString(stateRes));
+		XmrSendUiState.Review r = lastReview;
+		if (r != null && stateRes == R.string.wallet_xmr_tx_state_pending) {
+			statusRow(card, getString(R.string.wallet_xmr_send_fee),
+					formatXmr(r.networkFeeAtomic) + " XMR");
+			statusRow(card, getString(R.string.wallet_xmr_send_total),
+					formatXmr(r.totalDebitAtomic) + " XMR");
+		}
+	}
+
+	private void statusRow(LinearLayout card, String label, String value) {
+		View row = getLayoutInflater().inflate(R.layout.vt_row_send_status,
+				card, false);
+		((TextView) row.findViewById(R.id.vt_status_label)).setText(label);
+		((TextView) row.findViewById(R.id.vt_status_value)).setText(value);
+		card.addView(row);
 	}
 
 	private void copyTxid(String value) {
@@ -1009,7 +1070,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		toast(getString(R.string.wallet_xmr_copied));
 	}
 
-	private void swapSendDialog(androidx.appcompat.app.AlertDialog next) {
+	private void swapSendDialog(android.app.Dialog next) {
 		dismissSendDialog();
 		sendDialog = next;
 		next.show();
@@ -1086,47 +1147,43 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		return cs == null ? "" : cs.toString().trim();
 	}
 
+	@Nullable
+	private android.app.Dialog receiveScreen;
+
+	static String receiveNumber(android.content.res.Resources res, int index,
+			@Nullable String label) {
+		if (label == null || label.trim().isEmpty()) {
+			return res.getString(R.string.vt_receive_number, index);
+		}
+		return res.getString(R.string.vt_receive_number_labelled, index,
+				label.trim());
+	}
+
 	private void showReceive(XmrReceiveAddress a) {
 		if (!isAdded()) return;
-		int p = dp(20);
-		LinearLayout box = new LinearLayout(requireContext());
-		box.setOrientation(LinearLayout.VERTICAL);
-		box.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-		box.setPadding(p, dp(8), p, 0);
-
-		TextView hint = new TextView(requireContext());
-		hint.setText(R.string.wallet_xmr_receive_hint);
-		hint.setTextSize(13);
-		hint.setPadding(0, 0, 0, dp(14));
-		box.addView(hint);
-
-		ImageView qr = new ImageView(requireContext());
+		if (receiveScreen != null && receiveScreen.isShowing()) {
+			receiveScreen.dismiss();
+		}
+		VaultSecureScreen screen = VaultSecureScreen.open(requireContext(),
+				R.layout.vt_screen_xmr_receive);
+		ImageView qr = screen.find(R.id.vt_receive_qr);
 		Bitmap bmp = QrCodeUtils.generateQrCode(uriFor(a.address));
 		if (bmp != null) qr.setImageBitmap(bmp);
-		int q = dp(220);
-		LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(q, q);
-		qr.setLayoutParams(qp);
-		box.addView(qr);
-
-		TextView addr = new TextView(requireContext());
-		addr.setText(a.address);
-		addr.setTypeface(android.graphics.Typeface.MONOSPACE);
-		addr.setTextSize(12);
-		addr.setTextIsSelectable(true);
-		addr.setGravity(android.view.Gravity.CENTER);
-		addr.setPadding(0, dp(12), 0, dp(4));
-		box.addView(addr);
-
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.wallet_xmr_receive_title)
-				.setView(box)
-				.setPositiveButton(R.string.wallet_xmr_copy,
-						(d, w) -> copy(a.address))
-				.setNeutralButton(R.string.wallet_xmr_share,
-						(d, w) -> share(a.address))
-				.setNegativeButton(R.string.wallet_xmr_previous_addresses,
-						(d, w) -> showPrevious())
-				.create()).show();
+		((TextView) screen.find(R.id.vt_receive_number)).setText(
+				receiveNumber(getResources(), a.index, a.label));
+		((TextView) screen.find(R.id.vt_receive_address)).setText(a.address);
+		screen.find(R.id.vt_receive_back).setOnClickListener(
+				x -> screen.dialog.dismiss());
+		screen.find(R.id.vt_receive_copy).setOnClickListener(
+				x -> copy(a.address));
+		screen.find(R.id.vt_receive_share).setOnClickListener(
+				x -> share(a.address));
+		screen.find(R.id.vt_receive_new).setOnClickListener(
+				x -> viewModel.newReceiveAddress(walletId));
+		screen.find(R.id.vt_receive_previous).setOnClickListener(
+				x -> showPrevious());
+		receiveScreen = track(screen.dialog);
+		receiveScreen.show();
 	}
 
 	private void showPrevious() {

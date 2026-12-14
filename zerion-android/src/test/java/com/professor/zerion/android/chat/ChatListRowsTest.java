@@ -12,8 +12,12 @@ import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.contact.PinnedContactManager;
 import com.professor.zerion.android.conversation.ConversationActivity;
+import com.professor.zerion.android.contact.add.remote.AddContactActivity;
 import com.professor.zerion.android.homelist.HomeListProbes;
+import com.professor.zerion.android.mesh.MeshController;
 import com.professor.zerion.android.mesh.MeshPresenceTracker;
+import com.professor.zerion.android.navdrawer.ConnectionChip;
+import com.professor.zerion.android.navdrawer.NetworkStatusActivity;
 import com.professor.zerion.android.profile.TestProfileSession;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
 
@@ -37,10 +41,13 @@ import org.zerionproject.core.api.system.AndroidExecutor;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -75,6 +82,10 @@ public class ChatListRowsTest {
 	private final ConversationManager conversationManager =
 			mock(ConversationManager.class);
 	private final AuthorManager authorManager = mock(AuthorManager.class);
+	private final MeshController meshController = mock(MeshController.class);
+	static MutableLiveData<ConnectionChip.State> connection =
+			new MutableLiveData<>();
+	static MutableLiveData<Integer> bootstrap = new MutableLiveData<>();
 
 	public static class ProbeChats extends ChatsFragment {
 
@@ -85,6 +96,8 @@ public class ChatListRowsTest {
 			dbExecutor = Runnable::run;
 			eventBus = mock(EventBus.class);
 			contactRequestManager = mock(ContactRequestManager.class);
+			connectionState = connection;
+			bootstrapPercent = bootstrap;
 		}
 	}
 
@@ -95,7 +108,8 @@ public class ChatListRowsTest {
 				conversationManager, authorManager,
 				mock(PinnedContactManager.class),
 				mock(ConnectionRegistry.class),
-				mock(MeshPresenceTracker.class), mock(EventBus.class));
+				mock(MeshPresenceTracker.class), meshController,
+				mock(EventBus.class));
 	}
 
 	private ChatsViewModel fixedViewModel() {
@@ -105,7 +119,8 @@ public class ChatListRowsTest {
 				conversationManager, authorManager,
 				mock(PinnedContactManager.class),
 				mock(ConnectionRegistry.class),
-				mock(MeshPresenceTracker.class), mock(EventBus.class)) {
+				mock(MeshPresenceTracker.class), meshController,
+				mock(EventBus.class)) {
 			@Override
 			LiveData<List<ChatItem>> getItems() {
 				return shown;
@@ -121,6 +136,8 @@ public class ChatListRowsTest {
 	public void setUp() {
 		io.clear();
 		shown.setValue(null);
+		connection = new MutableLiveData<>(ConnectionChip.State.CONNECTED);
+		bootstrap = new MutableLiveData<>(0);
 		model = fixedViewModel();
 	}
 
@@ -207,15 +224,163 @@ public class ChatListRowsTest {
 						R.id.actionLabel)).getText()));
 	}
 
+	private static ChatItem nearbyChat(int id, String name, boolean nearby) {
+		return new ChatItem(ChatItem.Type.CONTACT, id, null, name, 1000L, 0,
+				false, nearby, false, nearby, null);
+	}
+
 	@Test
-	public void anEmptyListShowsTheSharedEmptyState() {
+	public void anEmptyListShowsTheFirstContactScreen() {
 		ProbeChats chats = open();
-		View empty = HomeListProbes.empty(chats);
-		assertEquals(View.VISIBLE, empty.getVisibility());
-		assertEquals(app.getString(R.string.no_chats),
-				text(empty, R.id.homeEmptyTitle));
-		assertEquals(app.getString(R.string.no_contacts_action),
-				text(empty, R.id.homeEmptyBody));
+		View root = chats.requireView();
+		assertEquals(View.VISIBLE,
+				root.findViewById(R.id.hmChatsEmpty).getVisibility());
+		assertEquals(View.GONE,
+				root.findViewById(R.id.chatsHomeList).getVisibility());
+		assertEquals(app.getString(R.string.hm_empty_heading_connected),
+				text(root, R.id.hmEmptyHeading));
+	}
+
+	@Test
+	public void theFirstContactHeadingFollowsTheConnection() {
+		ProbeChats chats = open();
+		View root = chats.requireView();
+		Set<String> said = new HashSet<>();
+		for (ConnectionChip.State s : ConnectionChip.State.values()) {
+			connection.setValue(s);
+			shadowOf(Looper.getMainLooper()).idle();
+			String heading = text(root, R.id.hmEmptyHeading);
+			assertEquals(app.getString(ChatsFragment.emptyHeading(s)),
+					heading);
+			said.add(heading);
+		}
+		assertEquals(ConnectionChip.State.values().length, said.size());
+		for (ConnectionChip.State s : ConnectionChip.State.values()) {
+			if (s == ConnectionChip.State.CONNECTED) continue;
+			assertFalse(s.name(), app.getString(ChatsFragment.emptyHeading(s))
+					.contains("connected"));
+		}
+	}
+
+	@Test
+	public void theFirstContactCardsOpenPairingAndInvites() {
+		ProbeChats chats = open();
+		View root = chats.requireView();
+		root.findViewById(R.id.hmEmptyScan).performClick();
+		Intent scan = shadowOf(chats.requireActivity())
+				.getNextStartedActivity();
+		assertNotNull(scan);
+		assertEquals(AddContactActivity.class.getName(),
+				scan.getComponent().getClassName());
+		assertEquals(AddContactActivity.OPEN_QR,
+				scan.getIntExtra(AddContactActivity.EXTRA_OPEN, 0));
+		root.findViewById(R.id.hmEmptyInvite).performClick();
+		Intent invite = shadowOf(chats.requireActivity())
+				.getNextStartedActivity();
+		assertNotNull(invite);
+		assertEquals(AddContactActivity.OPEN_INVITE,
+				invite.getIntExtra(AddContactActivity.EXTRA_OPEN, 0));
+	}
+
+	@Test
+	public void aListWithChatsHidesTheFirstContactScreen() {
+		ProbeChats chats = open(chat(1, "Alex", 1000L, 0, false, false,
+				false));
+		View root = chats.requireView();
+		assertEquals(View.GONE,
+				root.findViewById(R.id.hmChatsEmpty).getVisibility());
+		assertEquals(View.VISIBLE,
+				root.findViewById(R.id.chatsHomeList).getVisibility());
+	}
+
+	@Test
+	public void aConnectedListShowsNoStateCard() {
+		ProbeChats chats = open(chat(1, "Alex", 1000L, 0, false, false,
+				false));
+		assertEquals(View.GONE, chats.requireView().findViewById(
+				R.id.hmConnectionCard).getVisibility());
+	}
+
+	@Test
+	public void theConnectingCardShowsThePercentageAndOpensTheStatusPage() {
+		connection.setValue(ConnectionChip.State.CONNECTING);
+		bootstrap.setValue(64);
+		ProbeChats chats = open(chat(1, "Alex", 1000L, 0, false, false,
+				false));
+		View card = chats.requireView().findViewById(R.id.hmConnectionCard);
+		assertEquals(View.VISIBLE, card.getVisibility());
+		assertEquals("64%", text(card, R.id.hmConnectionTitle));
+		assertEquals(app.getString(R.string.hm_card_tor_building),
+				text(card, R.id.hmConnectionCaption));
+		bootstrap.setValue(80);
+		shadowOf(Looper.getMainLooper()).idle();
+		assertEquals("80%", text(card, R.id.hmConnectionTitle));
+		card.performClick();
+		Intent next = shadowOf(chats.requireActivity())
+				.getNextStartedActivity();
+		assertNotNull(next);
+		assertEquals(NetworkStatusActivity.class.getName(),
+				next.getComponent().getClassName());
+		connection.setValue(ConnectionChip.State.CONNECTED);
+		shadowOf(Looper.getMainLooper()).idle();
+		assertEquals(View.GONE, card.getVisibility());
+	}
+
+	@Test
+	public void withoutInternetTheCardSaysNothingIsLost() {
+		connection.setValue(ConnectionChip.State.NO_INTERNET);
+		ProbeChats chats = open(chat(1, "Alex", 1000L, 0, false, false,
+				false));
+		View card = chats.requireView().findViewById(R.id.hmConnectionCard);
+		assertEquals(View.VISIBLE, card.getVisibility());
+		assertEquals(app.getString(
+				R.string.contact_connection_tor_no_internet),
+				text(card, R.id.hmConnectionTitle));
+		String body = text(card, R.id.hmConnectionBody);
+		assertTrue(body, body.contains("Nothing is lost"));
+		assertTrue(body, body.contains("keeps trying"));
+		assertEquals(1, rows(chats).size());
+	}
+
+	@Test
+	public void offlineModeSplitsTheListIntoNearbyAndNotReachable() {
+		connection.setValue(ConnectionChip.State.OFFLINE_MODE);
+		ProbeChats chats = open(nearbyChat(1, "Mira", false),
+				nearbyChat(2, "Kestrel", true));
+		RecyclerView list = HomeListProbes.list(chats);
+		assertEquals(4, list.getChildCount());
+		assertEquals(app.getString(R.string.hm_section_nearby),
+				((TextView) list.getChildAt(0)).getText().toString());
+		assertEquals("Kestrel", text(list.getChildAt(1), R.id.homeRowName));
+		assertEquals(app.getString(R.string.hm_row_nearby),
+				text(list.getChildAt(1), R.id.homeRowPreview));
+		assertEquals(app.getString(R.string.hm_section_unreachable),
+				((TextView) list.getChildAt(2)).getText().toString());
+		assertEquals("Mira", text(list.getChildAt(3), R.id.homeRowName));
+		assertEquals(app.getString(
+				R.string.contact_connection_tor_offline_mode),
+				text(list.getChildAt(3), R.id.homeRowPreview));
+		View card = chats.requireView().findViewById(R.id.hmConnectionCard);
+		assertEquals(View.VISIBLE, card.getVisibility());
+		assertEquals(app.getString(R.string.hm_card_offline_mesh_off),
+				text(card, R.id.hmConnectionBody));
+		connection.setValue(ConnectionChip.State.CONNECTED);
+		shadowOf(Looper.getMainLooper()).idle();
+		HomeListProbes.run(io);
+		assertEquals(2, HomeListProbes.list(chats).getChildCount());
+	}
+
+	@Test
+	public void theOfflineCardOnlySaysMeshWhenTheMeshRuns() {
+		when(meshController.isRunning()).thenReturn(true);
+		ChatsViewModel real = realViewModel();
+		real.refreshMesh();
+		shadowOf(Looper.getMainLooper()).idle();
+		assertEquals(Boolean.TRUE, real.getMeshRunning().getValue());
+		when(meshController.isRunning()).thenReturn(false);
+		real.refreshMesh();
+		shadowOf(Looper.getMainLooper()).idle();
+		assertEquals(Boolean.FALSE, real.getMeshRunning().getValue());
 	}
 
 	@Test

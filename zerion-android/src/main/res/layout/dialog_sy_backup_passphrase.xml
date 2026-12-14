@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient"
+	android:orientation="vertical"
+	android:saveEnabled="false">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingHorizontal="16dp"
+		android:paddingVertical="8dp">
+
+		<ImageButton
+			android:id="@+id/sy_passphrase_back"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:background="@drawable/bg_circle_button"
+			android:contentDescription="@string/abc_action_bar_up_description"
+			android:padding="13dp"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_arrow_back"
+			app:tint="?attr/zerionColorOnSurface" />
+
+		<Space
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+
+		<TextView
+			style="@style/SyPill"
+			android:importantForAccessibility="no"
+			android:text="@string/backup_export_title" />
+
+	</LinearLayout>
+
+	<ScrollView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:saveEnabled="false">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingHorizontal="16dp"
+			android:paddingBottom="16dp">
+
+			<TextView
+				style="@style/SyScreenTitle"
+				android:layout_marginStart="4dp"
+				android:layout_marginEnd="4dp"
+				android:text="@string/sy_backup_protect_title" />
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:background="@drawable/bg_settings_group"
+				android:orientation="vertical"
+				android:padding="16dp">
+
+				<TextView
+					style="@style/SyFieldLabel"
+					android:importantForAccessibility="no"
+					android:text="@string/backup_password_hint" />
+
+				<com.google.android.material.textfield.TextInputLayout
+					android:id="@+id/sy_passphrase_layout"
+					style="@style/Zerion.TextInput.Login.Themed"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="8dp"
+					android:paddingStart="0dp"
+					android:paddingEnd="0dp"
+					app:errorAccessibilityLiveRegion="1"
+					app:errorEnabled="true"
+					app:hintEnabled="false"
+					app:passwordToggleEnabled="true">
+
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/sy_passphrase_input"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:hint="@string/backup_password_hint"
+						android:imeOptions="actionNext|flagNoPersonalizedLearning"
+						android:importantForAutofill="no"
+						android:inputType="textPassword"
+						android:maxLines="1"
+						android:privateImeOptions="nm"
+						android:saveEnabled="false" />
+
+				</com.google.android.material.textfield.TextInputLayout>
+
+				<com.professor.zerion.android.login.StrengthMeter
+					android:id="@+id/sy_passphrase_strength"
+					android:layout_width="match_parent"
+					android:layout_height="6dp"
+					android:importantForAccessibility="no" />
+
+				<TextView
+					style="@style/SyFieldLabel"
+					android:layout_marginTop="16dp"
+					android:importantForAccessibility="no"
+					android:text="@string/backup_password_confirm_hint" />
+
+				<com.google.android.material.textfield.TextInputLayout
+					android:id="@+id/sy_passphrase_confirm_layout"
+					style="@style/Zerion.TextInput.Login.Themed"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="8dp"
+					android:paddingStart="0dp"
+					android:paddingEnd="0dp"
+					app:errorAccessibilityLiveRegion="1"
+					app:errorEnabled="true"
+					app:hintEnabled="false"
+					app:passwordToggleEnabled="true">
+
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/sy_passphrase_confirm_input"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:hint="@string/backup_password_confirm_hint"
+						android:imeOptions="actionDone|flagNoPersonalizedLearning"
+						android:importantForAutofill="no"
+						android:inputType="textPassword"
+						android:maxLines="1"
+						android:privateImeOptions="nm"
+						android:saveEnabled="false" />
+
+				</com.google.android.material.textfield.TextInputLayout>
+
+				<TextView
+					android:id="@+id/sy_passphrase_rule"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:lineSpacingMultiplier="1.1"
+					android:text="@string/backup_passphrase_too_weak"
+					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+					android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="14dp"
+				android:background="@drawable/bg_sy_warning_card"
+				android:orientation="horizontal"
+				android:padding="16dp">
+
+				<ImageView
+					android:layout_width="22dp"
+					android:layout_height="22dp"
+					android:layout_marginEnd="14dp"
+					android:importantForAccessibility="no"
+					android:src="@drawable/ic_warning"
+					app:tint="?attr/zerionColorWarning" />
+
+				<LinearLayout
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:orientation="vertical">
+
+					<TextView
+						style="@style/SyNoteTitle"
+						android:text="@string/sy_backup_whole_account_title" />
+
+					<TextView
+						style="@style/SyNoteBody"
+						android:text="@string/sy_backup_whole_account_body" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+	</ScrollView>
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/sy_passphrase_export"
+		style="@style/Zerion.Button.Primary.Themed"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="24dp"
+		android:layout_marginTop="8dp"
+		android:layout_marginBottom="20dp"
+		android:text="@string/vault_export_action" />
+
+</LinearLayout>

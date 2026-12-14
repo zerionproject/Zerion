@@ -29,18 +29,23 @@ public final class HomeList {
 	static final long EXPIRY_SLACK_MS = 500L;
 	static final String EMPTY_KEY = "empty";
 	static final String ERROR_KEY = "error";
+	static final String NO_MATCH_KEY = "no-match";
 
 	private final View root;
 	private final RecyclerView list;
 	private final HomeListAdapter adapter;
 	private final HomeState empty;
 	private final HomeState error;
+	private final HomeState noMatch;
 	private final Handler handler = new Handler(Looper.getMainLooper());
 	private final Runnable expired = this::onExpired;
 	@Nullable
 	private Runnable reload;
 	private List<HomeItem> requested = new ArrayList<>();
 	private boolean failed = false;
+	private String nameFilter = "";
+	@Nullable
+	private Runnable contentChanged;
 	@Nullable
 	private final RecyclerView.ItemAnimator rowAnimator;
 	private boolean animatesRows = false;
@@ -51,6 +56,9 @@ public final class HomeList {
 		this.adapter = adapter;
 		this.empty = empty;
 		this.error = error;
+		noMatch = new HomeState(NO_MATCH_KEY, R.drawable.ic_search,
+				R.string.search_no_results, 0, false);
+		root.setTag(R.id.homeListRoot, this);
 		list = root.findViewById(R.id.homeList);
 		list.setLayoutManager(new LinearLayoutManager(root.getContext()));
 		list.setAdapter(adapter);
@@ -82,8 +90,33 @@ public final class HomeList {
 						0, true));
 	}
 
+	@Nullable
+	public static HomeList of(@Nullable View within) {
+		if (within == null) return null;
+		View root = within.findViewById(R.id.homeListRoot);
+		Object tag = root == null ? null : root.getTag(R.id.homeListRoot);
+		return tag instanceof HomeList ? (HomeList) tag : null;
+	}
+
 	public View getView() {
 		return root;
+	}
+
+	public List<HomeItem> getItems() {
+		return new ArrayList<>(requested);
+	}
+
+	@UiThread
+	public void onContentChanged(@Nullable Runnable listener) {
+		contentChanged = listener;
+	}
+
+	@UiThread
+	public void setNameFilter(@Nullable String query) {
+		String next = HomeNameFilter.normalise(query);
+		if (next.equals(nameFilter)) return;
+		nameFilter = next;
+		present(requested);
 	}
 
 	public RecyclerView getList() {
@@ -103,6 +136,7 @@ public final class HomeList {
 	public void release() {
 		handler.removeCallbacks(expired);
 		reload = null;
+		contentChanged = null;
 	}
 
 	private void onExpired() {
@@ -138,14 +172,17 @@ public final class HomeList {
 	private void present(List<? extends HomeItem> items) {
 		requested = new ArrayList<>(items);
 		scheduleExpiry(items);
-		List<HomeItem> shown = new ArrayList<>(items);
+		List<HomeItem> shown = HomeNameFilter.apply(items, nameFilter);
 		if (failed) {
 			shown.add(error);
-		} else if (!hasContent(items)) {
-			shown.add(empty);
+		} else if (!hasContent(shown)) {
+			shown.add(nameFilter.isEmpty() || !hasContent(items)
+					? empty : noMatch);
 		}
 		adapter.submit(shown, animatesRows ? null
 				: this::animateLaterChanges);
+		Runnable changed = contentChanged;
+		if (changed != null) changed.run();
 	}
 
 	private static boolean hasContent(List<? extends HomeItem> items) {

@@ -11,21 +11,37 @@
 	android:gravity="center_vertical"
 	android:minHeight="60dp">
 
-	<com.google.android.material.button.MaterialButton
-		android:id="@+id/playPauseButton"
-		style="@style/Widget.MaterialComponents.Button.UnelevatedButton.Icon"
+	<FrameLayout
 		android:layout_width="48dp"
-		android:layout_height="48dp"
-		android:backgroundTint="?attr/zerionColorOnBubbleOut"
-		android:insetTop="0dp"
-		android:insetBottom="0dp"
-		android:padding="0dp"
-		app:icon="@drawable/ic_play_arrow_24dp"
-		app:iconTint="?attr/zerionColorBubbleOut"
-		app:iconGravity="textStart"
-		app:iconPadding="0dp"
-		app:cornerRadius="24dp"
-		android:contentDescription="@string/play_voice_message" />
+		android:layout_height="48dp">
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/playPauseButton"
+			style="@style/Widget.MaterialComponents.Button.UnelevatedButton.Icon"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:backgroundTint="?attr/zerionColorOnBubbleOut"
+			android:insetTop="0dp"
+			android:insetBottom="0dp"
+			android:padding="0dp"
+			app:icon="@drawable/ic_play_arrow_24dp"
+			app:iconTint="?attr/zerionColorBubbleOut"
+			app:iconGravity="textStart"
+			app:iconPadding="0dp"
+			app:cornerRadius="24dp"
+			android:contentDescription="@string/play_voice_message" />
+
+		<ProgressBar
+			android:id="@+id/chVoiceSpinner"
+			style="@style/Zerion.Progress.Circular"
+			android:layout_width="28dp"
+			android:layout_height="28dp"
+			android:layout_gravity="center"
+			android:importantForAccessibility="no"
+			android:indeterminateTint="?attr/zerionColorOnBubbleOut"
+			android:visibility="gone" />
+
+	</FrameLayout>
 
 	<LinearLayout
 		android:layout_width="0dp"
@@ -34,6 +50,16 @@
 		android:layout_marginStart="12dp"
 		android:layout_marginEnd="4dp"
 		android:orientation="vertical">
+
+		<TextView
+			android:id="@+id/chVoiceTitle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="2dp"
+			android:text="@string/voice_message"
+			android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+			android:textColor="?attr/zerionColorOnBubbleOut"
+			android:visibility="gone" />
 
 		<SeekBar
 			android:id="@+id/voiceProgress"
@@ -46,7 +72,8 @@
 			android:progress="0"
 			android:paddingStart="0dp"
 			android:paddingEnd="0dp"
-			android:minHeight="24dp" />
+			android:minHeight="@dimen/ch_voice_wave_height"
+			android:maxHeight="@dimen/ch_voice_wave_height" />
 
 		<TextView
 			android:id="@+id/voiceDuration"

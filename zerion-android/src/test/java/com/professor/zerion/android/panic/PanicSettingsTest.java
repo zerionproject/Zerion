@@ -20,10 +20,10 @@ import java.util.TreeMap;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
-import androidx.preference.SwitchPreferenceCompat;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(AndroidJUnit4.class)
@@ -81,11 +81,9 @@ public class PanicSettingsTest {
 		host.getSupportFragmentManager().beginTransaction()
 				.add(android.R.id.content, f).commitNow();
 		shadowOf(Looper.getMainLooper()).idle();
-		SwitchPreferenceCompat purge =
-				f.findPreference(PanicPreferencesFragment.KEY_PURGE);
 		assertEquals("erase on panic shown on, as stored",
 				"erase on panic shown "
-						+ (purge != null && purge.isChecked() ? "on" : "off")
+						+ (f.isDeleteChecked() ? "on" : "off")
 						+ ", as stored");
 	}
 
@@ -110,12 +108,12 @@ public class PanicSettingsTest {
 				.remove(PanicSettingsStore.KEY_TRIGGER_PACKAGE)
 				.putBoolean(PanicPreferencesFragment.KEY_LOCK, true)
 				.commit();
-		SwitchPreferenceCompat lock =
-				shownPanicScreen().findPreference(PanicPreferencesFragment.KEY_LOCK);
+		PanicPreferencesFragment screen = shownPanicScreen();
 		assertEquals("sign out off without an app: "
-						+ app.getString(R.string.panic_setting_signout_needs_app),
-				"sign out " + (lock.isEnabled() ? "on" : "off")
-						+ " without an app: " + lock.getSummary());
+						+ app.getString(R.string.st_panic_signout_needs_app),
+				"sign out " + (screen.isSignOutEnabled() ? "on" : "off")
+						+ " without an app: " + screen.signOutSummary());
+		assertFalse(screen.isDeleteEnabled());
 	}
 
 	@Test
@@ -130,11 +128,11 @@ public class PanicSettingsTest {
 				.putString(PanicSettingsStore.KEY_TRIGGER_PACKAGE,
 						"org.example.panic")
 				.commit();
-		SwitchPreferenceCompat lock =
-				shownPanicScreen().findPreference(PanicPreferencesFragment.KEY_LOCK);
-		assertEquals(true, lock.isEnabled());
+		PanicPreferencesFragment screen = shownPanicScreen();
+		assertEquals(true, screen.isSignOutEnabled());
+		assertEquals(true, screen.isDeleteEnabled());
 		assertEquals(app.getString(R.string.panic_setting_signout_summary),
-				String.valueOf(lock.getSummary()));
+				String.valueOf(screen.signOutSummary()));
 	}
 
 	private PanicPreferencesFragment shownPanicScreen() {

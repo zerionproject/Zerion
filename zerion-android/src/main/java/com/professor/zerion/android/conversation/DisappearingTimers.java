@@ -6,12 +6,14 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.NumberPicker;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.TextView;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.button.MaterialButton;
 import com.professor.zerion.R;
+import com.professor.zerion.android.channel.ChannelSheets;
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
+import com.professor.zerion.android.view.ChoiceChips;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 import org.zerionproject.app.api.autodelete.AutoDeleteConstants;
@@ -51,12 +53,17 @@ public final class DisappearingTimers {
 		}
 	}
 
-	private static final int[] CHAT_RADIO_IDS = {
-			R.id.timer_5_minutes, R.id.timer_30_minutes, R.id.timer_1_hour,
-			R.id.timer_8_hours, R.id.timer_12_hours, R.id.timer_24_hours,
-			R.id.timer_1_week, R.id.timer_4_weeks
+	private static final int[] CHAT_CHIP_LABELS = {
+			R.string.dialog_disappearing_5_minutes,
+			R.string.dialog_disappearing_30_minutes,
+			R.string.dialog_disappearing_1_hour,
+			R.string.dialog_disappearing_8_hours,
+			R.string.dialog_disappearing_12_hours,
+			R.string.dialog_disappearing_24_hours,
+			R.string.dialog_disappearing_1_week,
+			R.string.dialog_disappearing_4_weeks
 	};
-	private static final long[] CHAT_RADIO_VALUES = {
+	private static final long[] CHAT_CHIP_VALUES = {
 			5L * MINUTE, 30L * MINUTE, HOUR, 8L * HOUR, 12L * HOUR, DAY,
 			WEEK, 4L * WEEK
 	};
@@ -99,43 +106,65 @@ public final class DisappearingTimers {
 		return formatDuration(ctx, ms);
 	}
 
+	static int chipFor(long ms) {
+		if (ms <= 0) return 0;
+		for (int i = 0; i < CHAT_CHIP_VALUES.length; i++) {
+			if (CHAT_CHIP_VALUES[i] == ms) return i + 1;
+		}
+		return CHAT_CHIP_VALUES.length + 1;
+	}
+
 	public static void showChatTimerDialog(Activity activity,
 			@Nullable Long current, LongConsumer onChosen) {
 		View view = activity.getLayoutInflater().inflate(
-				R.layout.dialog_disappearing_messages, null);
-		RadioGroup group = view.findViewById(
-				R.id.disappearing_messages_radio_group);
-		RadioButton custom = view.findViewById(R.id.timer_custom);
-		long cur = current == null ? -1L : current;
-		int checked = R.id.timer_off;
-		if (cur > 0) {
-			checked = R.id.timer_custom;
-			for (int i = 0; i < CHAT_RADIO_VALUES.length; i++) {
-				if (CHAT_RADIO_VALUES[i] == cur) checked = CHAT_RADIO_IDS[i];
-			}
-		}
-		if (checked == R.id.timer_custom) {
-			custom.setText(activity.getString(
+				R.layout.ch_sheet_timer, null);
+		BottomSheetDialog dialog = ChannelSheets.create(activity, view,
+				false);
+		MaterialButton set = view.findViewById(R.id.chTimerSet);
+		int customChip = CHAT_CHIP_VALUES.length + 1;
+		long[] pending = {current == null || current <= 0 ? -1L : current};
+		ChoiceChips[] holder = new ChoiceChips[1];
+		Runnable update = () -> {
+			ChoiceChips chips = holder[0];
+			int chip = chipFor(pending[0]);
+			chips.chip(customChip).setText(chip == customChip
+					? activity.getString(
 					R.string.disappearing_custom_with_value,
-					label(activity, cur)));
-		}
-		group.check(checked);
-		new SecureAlertDialogBuilder(activity)
-				.setView(view)
-				.setPositiveButton(android.R.string.ok, (d, w) -> {
-					int id = group.getCheckedRadioButtonId();
-					if (id == R.id.timer_custom) {
-						showCustomPicker(activity, cur, onChosen);
+					label(activity, pending[0]))
+					: activity.getString(R.string.dialog_disappearing_custom));
+			chips.select(chip);
+			if (pending[0] <= 0) {
+				set.setText(R.string.ch_timer_turn_off);
+			} else {
+				set.setText(activity.getString(R.string.ch_timer_set,
+						chip == customChip ? label(activity, pending[0])
+								: chips.chip(chip).getText()));
+			}
+		};
+		holder[0] = new ChoiceChips(view.findViewById(R.id.chTimerChips),
+				index -> {
+					if (index == customChip) {
+						showCustomPicker(activity, pending[0], ms -> {
+							pending[0] = ms;
+							update.run();
+						});
 						return;
 					}
-					long value = -1L;
-					for (int i = 0; i < CHAT_RADIO_IDS.length; i++) {
-						if (CHAT_RADIO_IDS[i] == id) value = CHAT_RADIO_VALUES[i];
-					}
-					onChosen.accept(value);
-				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.show();
+					pending[0] = index == 0 ? -1L
+							: CHAT_CHIP_VALUES[index - 1];
+					update.run();
+				});
+		holder[0].add(activity.getString(R.string.dialog_disappearing_off));
+		for (int label : CHAT_CHIP_LABELS) {
+			holder[0].add(activity.getString(label));
+		}
+		holder[0].add(activity.getString(R.string.dialog_disappearing_custom));
+		update.run();
+		set.setOnClickListener(v -> {
+			dialog.dismiss();
+			onChosen.accept(pending[0]);
+		});
+		dialog.show();
 	}
 
 	public static void showCustomPicker(Context ctx, long current,

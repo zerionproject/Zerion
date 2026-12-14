@@ -18,6 +18,48 @@
 		app:titleTextAppearance="@style/TextAppearance.Zerion.ToolbarTitle"
 		app:titleTextColor="?attr/zerionColorOnSurface" />
 
+	<LinearLayout
+		android:id="@+id/commentsPostCard"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="12dp"
+		android:layout_marginEnd="12dp"
+		android:layout_marginTop="4dp"
+		android:background="@drawable/bg_settings_group"
+		android:orientation="vertical"
+		android:paddingStart="16dp"
+		android:paddingEnd="16dp"
+		android:paddingTop="12dp"
+		android:paddingBottom="12dp"
+		android:visibility="gone"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/commentsToolbar"
+		tools:visibility="visible">
+
+		<TextView
+			android:id="@+id/commentsPostMeta"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:letterSpacing="0.06"
+			android:textAllCaps="true"
+			android:textColor="?attr/zerionColorOnSurfaceMuted"
+			tools:text="Field notes · Owner · Today 08:00"
+			android:textAppearance="@style/TextAppearance.Zerion.Meta" />
+
+		<TextView
+			android:id="@+id/commentsPostBody"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="4dp"
+			android:ellipsize="end"
+			android:maxLines="2"
+			android:textColor="?attr/zerionColorOnSurface"
+			tools:text="Route update: the north trail is closed until Sunday."
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall" />
+
+	</LinearLayout>
+
 	<androidx.recyclerview.widget.RecyclerView
 		android:id="@+id/commentsRecycler"
 		android:layout_width="match_parent"
@@ -26,7 +68,7 @@
 		android:paddingTop="6dp"
 		android:paddingBottom="12dp"
 		app:layout_constraintBottom_toTopOf="@+id/commentsDisappearsLine"
-		app:layout_constraintTop_toBottomOf="@+id/commentsToolbar" />
+		app:layout_constraintTop_toBottomOf="@+id/commentsPostCard" />
 
 	<TextView
 		android:id="@+id/commentsEmptyView"
@@ -39,7 +81,7 @@
 		android:text="@string/channels_comments_empty"
 		android:textColor="?attr/zerionColorOnSurfaceMuted"
 		android:visibility="gone"
-		app:layout_constraintTop_toBottomOf="@+id/commentsToolbar"
+		app:layout_constraintTop_toBottomOf="@+id/commentsPostCard"
 		android:textAppearance="@style/TextAppearance.Zerion.BodySmall" />
 
 	<TextView
@@ -77,10 +119,25 @@
 		android:text="@string/channels_comments_disabled_compose"
 		android:textColor="?attr/zerionColorOnSurfaceMuted"
 		android:visibility="gone"
-		app:layout_constraintBottom_toTopOf="@+id/commentsComposeBar"
+		app:layout_constraintBottom_toTopOf="@+id/commentsAsLine"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		android:textAppearance="@style/TextAppearance.Zerion.Caption" />
+
+	<TextView
+		android:id="@+id/commentsAsLine"
+		style="@style/GcFooterNote"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="20dp"
+		android:layout_marginEnd="20dp"
+		android:layout_marginBottom="6dp"
+		android:visibility="gone"
+		app:layout_constraintBottom_toTopOf="@+id/commentsComposeBar"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		tools:text="@string/gc_commenting_unnamed"
+		tools:visibility="visible" />
 
 	<LinearLayout
 		android:id="@+id/commentsComposeBar"
@@ -120,6 +177,17 @@
 			android:textColorHint="?attr/zerionColorOnSurfaceMuted"
 			android:importantForAutofill="no"
 			android:textAppearance="@style/TextAppearance.Zerion.Body" />
+
+		<ImageButton
+			android:id="@+id/commentsComposeEmojiButton"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:background="?attr/selectableItemBackgroundBorderless"
+			android:contentDescription="@string/toggle_emoji_keyboard"
+			android:padding="12dp"
+			android:scaleType="center"
+			android:src="@drawable/ic_emoji_toggle"
+			app:tint="?attr/zerionColorOnSurfaceMuted" />
 
 		<ImageButton
 			android:id="@+id/commentsComposeSendButton"

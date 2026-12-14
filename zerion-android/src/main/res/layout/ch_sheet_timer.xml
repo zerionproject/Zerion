@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:background="@drawable/bg_sheet">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingStart="24dp"
+		android:paddingTop="8dp"
+		android:paddingEnd="24dp"
+		android:paddingBottom="24dp">
+
+		<View
+			android:layout_width="36dp"
+			android:layout_height="4dp"
+			android:layout_gravity="center_horizontal"
+			android:layout_marginBottom="14dp"
+			android:background="@drawable/bg_sheet_handle"
+			android:importantForAccessibility="no" />
+
+		<TextView
+			android:id="@+id/chTimerTitle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:accessibilityHeading="true"
+			android:fontFamily="@font/space_grotesk"
+			android:text="@string/menu_item_disappearing_messages"
+			android:textAppearance="@style/TextAppearance.Zerion.Headline"
+			android:textColor="?attr/zerionColorOnSurface" />
+
+		<com.google.android.material.chip.ChipGroup
+			android:id="@+id/chTimerChips"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="10dp"
+			app:chipSpacingHorizontal="8dp"
+			app:chipSpacingVertical="0dp" />
+
+		<TextView
+			android:id="@+id/chTimerScope"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="10dp"
+			android:lineSpacingMultiplier="1.1"
+			android:text="@string/ch_timer_note_scope"
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+			android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="14dp"
+			android:orientation="horizontal"
+			android:paddingStart="8dp"
+			android:paddingEnd="8dp">
+
+			<ImageView
+				android:layout_width="20dp"
+				android:layout_height="20dp"
+				android:importantForAccessibility="no"
+				android:src="@drawable/ic_visibility_white"
+				app:tint="?attr/zerionColorAccentIcon" />
+
+			<TextView
+				android:id="@+id/chTimerLimits"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="12dp"
+				android:layout_weight="1"
+				android:text="@string/ch_timer_note_limits"
+				android:textAppearance="@style/TextAppearance.Zerion.Caption"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		</LinearLayout>
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/chTimerSet"
+			style="@style/Zerion.Button.Primary.Themed"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="18dp" />
+
+	</LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

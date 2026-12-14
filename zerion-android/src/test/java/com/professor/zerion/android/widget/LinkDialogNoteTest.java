@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Looper;
+import android.view.View;
 import android.widget.TextView;
 
 import com.professor.zerion.R;
@@ -36,8 +37,16 @@ public class LinkDialogNoteTest {
 		LinkDialogFragment f = LinkDialogFragment.newInstance(url);
 		f.show(a.getSupportFragmentManager(), f.getUniqueTag());
 		shadowOf(Looper.getMainLooper()).idle();
+		return shownOn(f);
+	}
+
+	private static String shownOn(LinkDialogFragment f) {
 		TextView urlView = f.requireView().findViewById(R.id.urlView);
-		return urlView.getText().toString();
+		String text = urlView.getText().toString();
+		View card = f.requireView().findViewById(R.id.alphabetCard);
+		if (card.getVisibility() != View.VISIBLE) return text;
+		TextView noteView = f.requireView().findViewById(R.id.alphabetNote);
+		return text + "\n" + noteView.getText();
 	}
 
 	private static String note() {
@@ -98,8 +107,7 @@ public class LinkDialogNoteTest {
 		LinkDialogFragment f = LinkDialogFragment.newInstance(url);
 		f.show(a.getSupportFragmentManager(), f.getUniqueTag());
 		shadowOf(Looper.getMainLooper()).idle();
-		TextView urlView = f.requireView().findViewById(R.id.urlView);
-		String shown = urlView.getText().toString();
+		String shown = shownOn(f);
 		f.requireView().findViewById(R.id.openButton).performClick();
 		shadowOf(Looper.getMainLooper()).idle();
 		AlertDialog warning = (AlertDialog) ShadowDialog.getLatestDialog();

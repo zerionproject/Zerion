@@ -39,8 +39,8 @@ public class NetworkStatusActivity extends ZerionActivity
 		if (actionBar != null) {
 			actionBar.setHomeButtonEnabled(true);
 			actionBar.setDisplayHomeAsUpEnabled(true);
-			actionBar.setTitle(R.string.network_status_title);
 		}
+		setTitle(R.string.network_status_title);
 	}
 
 	@Override

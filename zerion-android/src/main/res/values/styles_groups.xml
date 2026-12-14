@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+	<style name="GcChoiceChip" parent="Widget.Material3.Chip.Filter">
+		<item name="chipBackgroundColor">@color/gc_chip_bg</item>
+		<item name="chipStrokeColor">@color/gc_chip_stroke</item>
+		<item name="chipStrokeWidth">1dp</item>
+		<item name="chipCornerRadius">20dp</item>
+		<item name="chipMinHeight">40dp</item>
+		<item name="chipStartPadding">10dp</item>
+		<item name="chipEndPadding">10dp</item>
+		<item name="checkedIconVisible">false</item>
+		<item name="chipIconVisible">false</item>
+		<item name="ensureMinTouchTargetSize">true</item>
+		<item name="chipMinTouchTargetSize">48dp</item>
+		<item name="android:textColor">@color/gc_chip_text</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.BodySmall</item>
+	</style>
+
+	<style name="GcPill">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">@drawable/bg_status_pill</item>
+		<item name="android:drawablePadding">8dp</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:letterSpacing">0.08</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:paddingStart">14dp</item>
+		<item name="android:paddingEnd">14dp</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:ellipsize">end</item>
+		<item name="android:textAllCaps">true</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="GcPageTitle">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:accessibilityHeading">true</item>
+		<item name="android:fontFamily">@font/space_grotesk</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Headline</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="GcPageSubtitle">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">4dp</item>
+		<item name="android:letterSpacing">0.08</item>
+		<item name="android:textAllCaps">true</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="GcFooterNote">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Caption</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="GcAvatar">
+		<item name="android:layout_width">40dp</item>
+		<item name="android:layout_height">40dp</item>
+		<item name="android:background">@drawable/badge_circle_cyan</item>
+		<item name="android:gravity">center</item>
+		<item name="android:importantForAccessibility">no</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Label</item>
+		<item name="android:textColor">?attr/zerionColorOnAccent</item>
+	</style>
+
+	<style name="GcAvatar.Small">
+		<item name="android:layout_width">32dp</item>
+		<item name="android:layout_height">32dp</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta.Strong</item>
+	</style>
+
+	<style name="GcRoundAction">
+		<item name="android:layout_width">48dp</item>
+		<item name="android:layout_height">48dp</item>
+		<item name="android:scaleType">center</item>
+	</style>
+
+	<style name="GcOptionCard">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">@drawable/bg_settings_group</item>
+		<item name="android:minHeight">56dp</item>
+		<item name="android:paddingStart">8dp</item>
+		<item name="android:paddingEnd">16dp</item>
+		<item name="android:paddingTop">12dp</item>
+		<item name="android:paddingBottom">12dp</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Body</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+</resources>

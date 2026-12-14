@@ -1,6 +1,5 @@
 package com.professor.zerion.android.settings;
 
-import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
@@ -52,14 +51,13 @@ public class SecuritySettingsUnsavedTest {
 		SecurityFragment fragment = host();
 		fragment.uiPrefs = new DroppingPrefs(fragment.uiPrefs);
 		ShadowDialog.reset();
-		fragment.requireView().findViewById(R.id.hardened_mode_card)
-				.performClick();
+		CompoundButton tamper = fragment.requireView()
+				.findViewById(R.id.st_hardened_tamper_switch);
+		tamper.setPressed(true);
+		tamper.performClick();
+		tamper.setPressed(false);
 		idle();
-		AlertDialog choices = (AlertDialog) ShadowDialog.getLatestDialog();
-		assertNotNull(choices);
-		choices.getListView().performItemClick(null, 1, 1);
-		choices.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
-		idle();
+		assertFalse(tamper.isChecked());
 		assertEquals(notSaved(fragment), ShadowToast.getTextOfLatestToast());
 	}
 
@@ -107,11 +105,20 @@ public class SecuritySettingsUnsavedTest {
 		SecurityFragment fragment = host();
 		setHolderFailed(true);
 		ShadowDialog.reset();
-		fragment.requireView().findViewById(R.id.hardened_mode_card)
-				.performClick();
-		idle();
-		assertNull(ShadowDialog.getLatestDialog());
-		assertEquals(notSaved(fragment), ShadowToast.getTextOfLatestToast());
+		for (int id : new int[] {R.id.st_hardened_boot_switch,
+				R.id.st_hardened_tamper_switch,
+				R.id.st_hardened_usb_switch}) {
+			ShadowToast.reset();
+			CompoundButton toggle = fragment.requireView().findViewById(id);
+			toggle.setPressed(true);
+			toggle.performClick();
+			toggle.setPressed(false);
+			idle();
+			assertFalse(toggle.isChecked());
+			assertNull(ShadowDialog.getLatestDialog());
+			assertEquals(notSaved(fragment),
+					ShadowToast.getTextOfLatestToast());
+		}
 	}
 
 	@Test

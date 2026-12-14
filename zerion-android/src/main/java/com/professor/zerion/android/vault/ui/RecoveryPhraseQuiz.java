@@ -23,7 +23,6 @@ final class RecoveryPhraseQuiz {
 
 	private static final int CHECK_WORDS = 3;
 	private static final int CANDIDATES = 6;
-	private static final long TICK_MS = 600L;
 
 	private final Context ctx;
 	private final View phraseSection;
@@ -32,6 +31,7 @@ final class RecoveryPhraseQuiz {
 	private final TextView prompt;
 	private final TextView feedback;
 	private final Button[] chips = new Button[CANDIDATES];
+	private final Button next;
 	private final Runnable onPassed;
 
 	@Nullable
@@ -51,6 +51,8 @@ final class RecoveryPhraseQuiz {
 		progress = root.findViewById(R.id.recovery_verify_progress);
 		prompt = root.findViewById(R.id.recovery_verify_prompt);
 		feedback = root.findViewById(R.id.recovery_verify_feedback);
+		next = root.findViewById(R.id.recovery_verify_next);
+		next.setOnClickListener(x -> onNext());
 		root.findViewById(R.id.recovery_verify_cancel).setOnClickListener(
 				x -> cancel());
 		int[] ids = {R.id.recovery_chip_1, R.id.recovery_chip_2,
@@ -87,6 +89,7 @@ final class RecoveryPhraseQuiz {
 		for (Button c : chips) c.setText("");
 		prompt.setText("");
 		feedback.setText("");
+		next.setEnabled(false);
 	}
 
 	private void ask() {
@@ -134,6 +137,15 @@ final class RecoveryPhraseQuiz {
 			chips[i].setVisibility(has ? View.VISIBLE : View.INVISIBLE);
 		}
 		advancing = false;
+		next.setEnabled(false);
+		next.setText(step + 1 >= a.size() ? R.string.wallet_xmr_phrase_done
+				: R.string.setup_next);
+	}
+
+	private void onNext() {
+		if (!advancing) return;
+		step++;
+		showStep();
 	}
 
 	private void onChip(View v) {
@@ -144,8 +156,7 @@ final class RecoveryPhraseQuiz {
 			feedback.setText("");
 			prompt.setText("✓");
 			for (Button c : chips) c.setEnabled(false);
-			step++;
-			v.postDelayed(this::showStep, TICK_MS);
+			next.setEnabled(true);
 		} else {
 			ask();
 			showStep();

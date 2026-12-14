@@ -115,6 +115,110 @@
             android:textAppearance="@style/TextAppearance.Zerion.Meta"
             app:drawableStartCompat="@drawable/ic_dot_success" />
 
+        <TextView
+            android:id="@+id/chMeshPill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="2dp"
+            android:minHeight="48dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:background="@drawable/bg_status_pill"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:text="@string/ch_mesh_pill"
+            android:textAllCaps="true"
+            android:letterSpacing="0.08"
+            android:textColor="?attr/zerionColorOnSurfaceMuted"
+            android:visibility="gone"
+            android:textAppearance="@style/TextAppearance.Zerion.Meta"
+            app:drawableStartCompat="@drawable/ch_ic_dot_accent" />
+
+        <LinearLayout
+            android:id="@+id/chMeshInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="2dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:background="@drawable/ch_bg_chat_note"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_shield_lock"
+                app:tint="?attr/zerionColorAccentIcon" />
+
+            <TextView
+                android:id="@+id/chMeshInfoText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:textColor="?attr/zerionColorOnSurfaceMuted"
+                android:textAppearance="@style/TextAppearance.Zerion.Meta" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/chWaitingBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="4dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:background="@drawable/ch_bg_chat_note"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:id="@+id/chWaitingProgress"
+                style="@style/Zerion.Progress.Circular"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/chWaitingState"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="?attr/zerionColorOnSurface"
+                    android:visibility="gone"
+                    android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong" />
+
+                <TextView
+                    android:id="@+id/chWaitingNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ch_waiting_note"
+                    android:textColor="?attr/zerionColorOnSurfaceMuted"
+                    android:textAppearance="@style/TextAppearance.Zerion.Meta" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -229,6 +333,103 @@
             android:focusable="true"
             android:visibility="gone"
             android:textAppearance="@style/TextAppearance.Zerion.Meta" />
+
+        <LinearLayout
+            android:id="@+id/chMeshNotice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="4dp"
+            android:paddingStart="14dp"
+            android:background="@drawable/ch_bg_chat_note"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_image_off"
+                app:tint="?attr/zerionColorWarning" />
+
+            <TextView
+                android:id="@+id/chMeshNoticeText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="?attr/zerionColorOnSurface"
+                android:textAppearance="@style/TextAppearance.Zerion.Meta" />
+
+            <ImageButton
+                android:id="@+id/chMeshNoticeClose"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/close"
+                android:src="@drawable/ic_close"
+                app:tint="?attr/zerionColorOnSurfaceMuted" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/chSecretPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="6dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="4dp"
+            android:paddingBottom="10dp"
+            android:background="@drawable/bg_form_card"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chSecretTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityHeading="true"
+                    android:letterSpacing="0.08"
+                    android:text="@string/secret_note_timer_title"
+                    android:textAllCaps="true"
+                    android:textColor="?attr/zerionColorAccentText"
+                    android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong" />
+
+                <ImageButton
+                    android:id="@+id/chSecretClose"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/ch_secret_note_leave"
+                    android:src="@drawable/ic_close"
+                    app:tint="?attr/zerionColorOnSurfaceMuted" />
+
+            </LinearLayout>
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chSecretChips"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="0dp" />
+
+        </LinearLayout>
 
         <FrameLayout
             android:id="@+id/input_container"

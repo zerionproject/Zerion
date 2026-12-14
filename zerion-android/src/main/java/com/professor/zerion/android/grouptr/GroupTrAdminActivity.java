@@ -52,8 +52,6 @@ import java.util.concurrent.Executor;
 
 import javax.inject.Inject;
 
-import static com.professor.zerion.android.util.UiUtils.resolveColorAttribute;
-
 public class GroupTrAdminActivity extends ZerionActivity {
 
 	public static final String EXTRA_GROUP_ID = "groupTrId";
@@ -72,7 +70,6 @@ public class GroupTrAdminActivity extends ZerionActivity {
 	@Nullable
 	private byte[] localPub;
 
-	private TextView headerAvatar;
 	private TextView headerName;
 	private TextView headerSubtitle;
 	private TextView membersHeader;
@@ -91,6 +88,19 @@ public class GroupTrAdminActivity extends ZerionActivity {
 	private View rowIncognito;
 	private View rowOlderGroup;
 	private TextView incognitoNameText;
+	private View actionStealth;
+	private TextView stealthNameValue;
+	private MaterialSwitch screenshotSwitch;
+	private View actionSafetyCodes;
+	private TextView safetyCodesCount;
+	private MaterialButton leaveButton;
+	private MaterialButton dissolveButton;
+	private TextView dangerNote;
+	@Nullable
+	private String stealthName;
+	private boolean screenshotsBlocked = false;
+	private int screenshotWrites = 0;
+	private Map<String, byte[]> memberMlDsaKeys = new HashMap<>();
 	private Set<org.zerionproject.core.api.contact.ContactId> memberContacts =
 			new HashSet<>();
 	private long permissions = 0L;
@@ -144,7 +154,6 @@ public class GroupTrAdminActivity extends ZerionActivity {
 			return false;
 		});
 
-		headerAvatar = findViewById(R.id.headerAvatar);
 		headerName = findViewById(R.id.headerName);
 		headerSubtitle = findViewById(R.id.headerSubtitle);
 		membersHeader = findViewById(R.id.membersHeader);
@@ -165,6 +174,14 @@ public class GroupTrAdminActivity extends ZerionActivity {
 		rowOlderGroup.setOnClickListener(v ->
 				startActivity(GroupTrCreateActivity.intent(this)));
 		incognitoNameText = findViewById(R.id.incognitoNameText);
+		actionStealth = findViewById(R.id.actionStealth);
+		stealthNameValue = findViewById(R.id.stealthNameValue);
+		screenshotSwitch = findViewById(R.id.groupScreenshotSwitch);
+		actionSafetyCodes = findViewById(R.id.actionSafetyCodes);
+		safetyCodesCount = findViewById(R.id.safetyCodesCount);
+		leaveButton = findViewById(R.id.leaveButton);
+		dissolveButton = findViewById(R.id.dissolveButton);
+		dangerNote = findViewById(R.id.dangerNote);
 
 		openChatButton.setOnClickListener(v -> startActivity(
 				GroupTrConversationActivity.intent(this, groupId)));
@@ -267,6 +284,13 @@ public class GroupTrAdminActivity extends ZerionActivity {
 								.getPendingTimerRequest(groupId);
 					}
 				}
+				String alias = s == null ? null
+						: groupTrManager.getStealthName(groupId);
+				boolean blocked = s != null
+						&& groupTrManager.isLocalScreenshotBlocked(groupId);
+				Map<String, byte[]> mlDsa = s == null ? new HashMap<>()
+						: GroupSafetyCodes.mlDsaKeys(s, groupTrManager,
+								contactManager, identityManager, localPub);
 				final long localFlags = ownFlags;
 				final int expiredRequests = expired;
 				final AdminRequestAvailability removalAvailability = removal;
@@ -278,6 +302,9 @@ public class GroupTrAdminActivity extends ZerionActivity {
 						return;
 					}
 					this.grantFlags = flags;
+					this.stealthName = alias;
+					if (screenshotWrites == 0) this.screenshotsBlocked = blocked;
+					this.memberMlDsaKeys = mlDsa;
 					this.localGrantFlags = localFlags;
 					this.removalRequests = removalAvailability;
 					this.timerRequests = timerAvailability;
@@ -325,19 +352,22 @@ public class GroupTrAdminActivity extends ZerionActivity {
 		String name = GroupTrListFragment.groupName(getResources(),
 				s.getName());
 		headerName.setText(name);
-		headerAvatar.setText(name.isEmpty() ? "?"
-				: name.substring(0, 1).toUpperCase());
 		int memberCount = s.getMembers().size();
-		String subtitle = getResources().getQuantityString(
-				R.plurals.grouptr_member_count, memberCount, memberCount);
+		boolean owner = localPub != null
+				&& Arrays.equals(localPub, s.getCreatorPubKey());
+		String settings = getString(R.string.grouptr_group_settings);
 		if (s.isDissolved()) {
-			subtitle = subtitle + " · "
-					+ getString(R.string.grouptr_dissolved_suffix);
+			headerSubtitle.setText(getString(R.string.gc_two_parts, settings,
+					getString(R.string.grouptr_detail_status_dissolved)));
+		} else if (owner) {
+			headerSubtitle.setText(getString(R.string.gc_two_parts, settings,
+					getString(R.string.gc_role_owner)));
+		} else if (localIsAdmin) {
+			headerSubtitle.setText(getString(R.string.gc_two_parts, settings,
+					getString(R.string.gc_role_admin)));
 		} else {
-			subtitle = subtitle + " · "
-					+ getString(R.string.grouptr_subtitle_e2ee);
+			headerSubtitle.setText(settings);
 		}
-		headerSubtitle.setText(subtitle);
 
 		membersHeader.setText(getString(
 				R.string.grouptr_admin_members_count, memberCount));
@@ -631,6 +661,7 @@ public class GroupTrAdminActivity extends ZerionActivity {
 			boolean dissolved) {
 		bindMemberInvites(isCreator, dissolved);
 		bindIncognito();
+		bindOwnRows(s, dissolved);
 		rowOlderGroup.setVisibility(!s.usesGroupKeys() && !dissolved
 				? View.VISIBLE : View.GONE);
 		if (dissolved) {
@@ -714,52 +745,116 @@ public class GroupTrAdminActivity extends ZerionActivity {
 		});
 	}
 
-	private void bindDanger(GroupTrState s, boolean isCreator,
-			boolean dissolved) {
-		dangerContainer.removeAllViews();
-		if (dissolved) {
-			TextView msg = new TextView(this);
-			msg.setText(R.string.grouptr_detail_status_dissolved);
-			msg.setTextColor(resolveColorAttribute(this,
-				R.attr.zerionColorDangerText));
-			msg.setTextAppearance(R.style.TextAppearance_Zerion_BodySmall);
-			int p = (int) (20 * getResources().getDisplayMetrics().density);
-			msg.setPadding(p, p / 2, p, p / 2);
-			dangerContainer.addView(msg);
-			return;
+	private void bindOwnRows(GroupTrState s, boolean dissolved) {
+		boolean named = !dissolved && incognitoName == null;
+		actionStealth.setVisibility(named ? View.VISIBLE : View.GONE);
+		String alias = stealthName == null ? "" : stealthName.trim();
+		stealthNameValue.setText(alias.isEmpty()
+				? getString(R.string.grouptr_ttl_off)
+				: DisplayNames.clean(alias));
+		actionStealth.setOnClickListener(v -> showStealthNameDialog());
+		screenshotSwitch.setOnCheckedChangeListener(null);
+		screenshotSwitch.setChecked(screenshotsBlocked);
+		screenshotSwitch.setOnCheckedChangeListener(
+				(button, checked) -> setScreenshotsBlocked(checked));
+		List<GroupTrMember> listed = new ArrayList<>();
+		for (GroupTrMember m : s.getMembers()) {
+			boolean own = localPub != null
+					&& Arrays.equals(m.getPubKey(), localPub);
+			if (GroupSafetyCodes.listed(s.usesGroupKeys(), own)) {
+				listed.add(m);
+			}
 		}
-		if (isCreator) {
-			addDangerRow(R.string.grouptr_dissolve, R.drawable.ic_delete,
-					() -> confirmDissolve(s));
-		} else {
-			addDangerRow(R.string.grouptr_leave, R.drawable.ic_signout,
-					() -> confirmLeave(s));
-		}
+		actionSafetyCodes.setVisibility(listed.isEmpty() ? View.GONE
+				: View.VISIBLE);
+		safetyCodesCount.setText(String.format(
+				java.util.Locale.getDefault(), "%d", listed.size()));
+		actionSafetyCodes.setOnClickListener(v -> showSafetyCodes(s, listed));
 	}
 
-	private void addDangerRow(@androidx.annotation.StringRes int text,
-			@androidx.annotation.DrawableRes int icon, Runnable onClick) {
-		android.util.TypedValue tv = new android.util.TypedValue();
-		getTheme().resolveAttribute(android.R.attr.selectableItemBackground,
-				tv, true);
-		View row = LayoutInflater.from(this).inflate(
-				R.layout.list_item_grouptr_admin_member, dangerContainer,
-				false);
-		row.findViewById(R.id.memberAvatar).setVisibility(View.GONE);
-		row.findViewById(R.id.memberMenuButton).setVisibility(View.GONE);
-		row.findViewById(R.id.memberRole).setVisibility(View.GONE);
-		int danger = resolveColorAttribute(this, R.attr.zerionColorDangerText);
-		TextView label = row.findViewById(R.id.memberName);
-		label.setText(text);
-		label.setTextColor(danger);
-		label.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
-		label.setCompoundDrawablePadding(Math.round(
-				16 * getResources().getDisplayMetrics().density));
-		androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(label,
-				android.content.res.ColorStateList.valueOf(danger));
-		if (tv.resourceId != 0) row.setBackgroundResource(tv.resourceId);
-		row.setOnClickListener(v -> onClick.run());
-		dangerContainer.addView(row);
+	private void showSafetyCodes(GroupTrState s, List<GroupTrMember> listed) {
+		ActionSheet sheet = new ActionSheet(this)
+				.title(getString(R.string.gc_safety_codes))
+				.subtitle(getString(R.string.gc_safety_codes_summary));
+		for (GroupTrMember m : listed) {
+			boolean own = localPub != null
+					&& Arrays.equals(m.getPubKey(), localPub);
+			String name = shownName(m.getName());
+			String label = own ? name + " ("
+					+ getString(R.string.grouptr_member_role_you) + ")" : name;
+			sheet.action(R.drawable.ic_key, label, () ->
+					GroupSafetyCodes.show(this, s.usesGroupKeys(), own,
+							m.getPubKey(), memberMlDsaKeys.get(
+									StringUtils.toHexString(m.getPubKey())),
+							name));
+		}
+		sheet.show();
+	}
+
+	private void setScreenshotsBlocked(boolean blocked) {
+		boolean before = screenshotsBlocked;
+		screenshotsBlocked = blocked;
+		screenshotWrites++;
+		ioExecutor.execute(() -> {
+			try {
+				groupTrManager.setLocalScreenshotBlocked(groupId, blocked);
+				runOnUiThread(() -> screenshotWrites--);
+			} catch (DbException ex) {
+				runOnUiThread(() -> {
+					screenshotWrites--;
+					if (screenshotsBlocked == blocked) {
+						screenshotsBlocked = before;
+					}
+					toast(R.string.grouptr_error_save);
+					render();
+				});
+			}
+		});
+	}
+
+	private void showStealthNameDialog() {
+		android.widget.EditText editor = new android.widget.EditText(this);
+		editor.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+		if (stealthName != null) editor.setText(stealthName);
+		new SecureAlertDialogBuilder(this)
+				.setTitle(R.string.grouptr_stealth_name_set)
+				.setMessage(R.string.grouptr_stealth_name_hint)
+				.setView(editor)
+				.setPositiveButton(android.R.string.ok, (d, w) -> {
+					String v = editor.getText().toString().trim();
+					persistStealth(v.isEmpty() ? null : v);
+				})
+				.setNeutralButton(R.string.grouptr_stealth_clear,
+						(d, w) -> persistStealth(null))
+				.setNegativeButton(android.R.string.cancel, null)
+				.show();
+	}
+
+	private void persistStealth(@Nullable String alias) {
+		ioExecutor.execute(() -> {
+			try {
+				groupTrManager.setStealthName(groupId, alias);
+				runOnUiThread(this::render);
+			} catch (DbException ex) {
+				runOnUiThread(() -> toast(R.string.grouptr_error_save));
+			}
+		});
+	}
+
+	private void bindDanger(GroupTrState s, boolean isCreator,
+			boolean dissolved) {
+		leaveButton.setVisibility(!dissolved && !isCreator ? View.VISIBLE
+				: View.GONE);
+		dissolveButton.setVisibility(!dissolved && isCreator ? View.VISIBLE
+				: View.GONE);
+		leaveButton.setOnClickListener(v -> confirmLeave(s));
+		dissolveButton.setOnClickListener(v -> confirmDissolve(s));
+		if (dissolved) {
+			dangerNote.setText(R.string.grouptr_detail_status_dissolved);
+		} else {
+			dangerNote.setText(isCreator ? R.string.gc_dissolve_note
+					: R.string.gc_leave_note);
+		}
 	}
 
 	private void bindDetails(GroupTrState s) {

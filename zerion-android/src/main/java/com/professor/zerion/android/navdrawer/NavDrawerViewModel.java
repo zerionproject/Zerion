@@ -29,6 +29,7 @@ import org.zerionproject.app.api.grouptr.GroupTrState;
 import org.zerionproject.app.api.identity.AuthorInfo;
 import org.zerionproject.app.api.identity.AuthorManager;
 import com.professor.zerion.android.ZerionApplication;
+import com.professor.zerion.android.account.BackgroundStepSeen;
 import com.professor.zerion.android.settings.OwnIdentityInfo;
 import com.professor.zerion.android.viewmodel.DbViewModel;
 import org.briarproject.nullsafety.NotNullByDefault;
@@ -126,6 +127,10 @@ public class NavDrawerViewModel extends DbViewModel
 	@UiThread
 	void checkDozeWhitelisting() {
 		ZerionApplication app = getApplication();
+		if (BackgroundStepSeen.take()) {
+			shouldAskForDozeWhitelisting.setValue(false);
+			return;
+		}
 		if (app.isInstrumentationTest() ||
 				!needsDozeWhitelisting(getApplication())) {
 			shouldAskForDozeWhitelisting.setValue(false);

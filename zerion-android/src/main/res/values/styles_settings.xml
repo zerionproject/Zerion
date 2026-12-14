@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+	<style name="St.PageTitle" parent="TextAppearance.Zerion.Headline">
+		<item name="android:textSize">28sp</item>
+	</style>
+
+	<style name="St.Chip" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">@drawable/bg_status_pill</item>
+		<item name="android:drawablePadding">8dp</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:letterSpacing">0.08</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:paddingStart">14dp</item>
+		<item name="android:paddingEnd">14dp</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:ellipsize">end</item>
+		<item name="android:textAllCaps">true</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="St.Group" parent="Zerion.Settings.Group">
+		<item name="android:showDividers">none</item>
+		<item name="android:paddingTop">6dp</item>
+		<item name="android:paddingBottom">6dp</item>
+	</style>
+
+	<style name="St.RowIcon" parent="">
+		<item name="android:layout_width">40dp</item>
+		<item name="android:layout_height">40dp</item>
+		<item name="android:layout_marginEnd">14dp</item>
+		<item name="android:background">@drawable/bg_icon_circle_inset</item>
+		<item name="android:padding">9dp</item>
+		<item name="android:importantForAccessibility">no</item>
+		<item name="tint">?attr/zerionColorAccentIcon</item>
+	</style>
+
+	<style name="St.RowIcon.Danger">
+		<item name="tint">?attr/zerionColorDangerText</item>
+	</style>
+
+	<style name="St.RowText" parent="">
+		<item name="android:layout_width">0dp</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+		<item name="android:orientation">vertical</item>
+	</style>
+
+	<style name="St.RowTitle" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Body</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+		<item name="android:breakStrategy">high_quality</item>
+		<item name="android:hyphenationFrequency">@integer/text_hyphenation</item>
+	</style>
+
+	<style name="St.RowTitle.Danger">
+		<item name="android:textColor">?attr/zerionColorDangerText</item>
+	</style>
+
+	<style name="St.RowSummary" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">2dp</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Caption</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+		<item name="android:breakStrategy">high_quality</item>
+		<item name="android:hyphenationFrequency">@integer/text_hyphenation</item>
+	</style>
+
+	<style name="St.RowValue" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginStart">8dp</item>
+		<item name="android:maxWidth">140dp</item>
+		<item name="android:maxLines">2</item>
+		<item name="android:ellipsize">end</item>
+		<item name="android:gravity">end</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.BodySmall</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="St.Chevron" parent="">
+		<item name="android:layout_width">20dp</item>
+		<item name="android:layout_height">20dp</item>
+		<item name="android:layout_marginStart">6dp</item>
+		<item name="android:importantForAccessibility">no</item>
+		<item name="android:src">@drawable/ic_chevron_right</item>
+		<item name="tint">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="St.Switch" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginStart">12dp</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:minWidth">48dp</item>
+	</style>
+
+	<style name="St.InfoCard" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">16dp</item>
+		<item name="android:background">@drawable/bg_settings_info_card</item>
+		<item name="android:orientation">horizontal</item>
+		<item name="android:paddingStart">16dp</item>
+		<item name="android:paddingEnd">16dp</item>
+		<item name="android:paddingTop">14dp</item>
+		<item name="android:paddingBottom">14dp</item>
+	</style>
+
+	<style name="St.InfoIcon" parent="">
+		<item name="android:layout_width">22dp</item>
+		<item name="android:layout_height">22dp</item>
+		<item name="android:layout_marginEnd">14dp</item>
+		<item name="android:layout_marginTop">2dp</item>
+		<item name="android:importantForAccessibility">no</item>
+		<item name="tint">?attr/zerionColorAccentIcon</item>
+	</style>
+
+	<style name="St.InfoTitle" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Title</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+		<item name="android:breakStrategy">high_quality</item>
+		<item name="android:hyphenationFrequency">@integer/text_hyphenation</item>
+	</style>
+
+	<style name="St.InfoBody" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">4dp</item>
+		<item name="android:lineSpacingExtra">2dp</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.BodySmall</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+		<item name="android:breakStrategy">high_quality</item>
+		<item name="android:hyphenationFrequency">@integer/text_hyphenation</item>
+	</style>
+
+</resources>

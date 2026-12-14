@@ -53,7 +53,9 @@ public class VaultListFragment extends BaseFragment {
 	private View emptyView;
 	private FloatingActionButton fab;
 	private EditText vaultSearchInput;
-	private TextView vaultSortButton;
+	private TextView notesCount;
+	private com.google.android.material.button.MaterialButton sortRecent;
+	private com.google.android.material.button.MaterialButton sortName;
 	private final List<VaultItem> allItems = new ArrayList<>();
 	private String searchQuery = "";
 	private int sortMode;
@@ -81,7 +83,9 @@ public class VaultListFragment extends BaseFragment {
 		emptyView = view.findViewById(R.id.vault_empty_text);
 		fab = view.findViewById(R.id.vault_fab);
 		vaultSearchInput = view.findViewById(R.id.vault_search_input);
-		vaultSortButton = view.findViewById(R.id.vault_sort_button);
+		notesCount = view.findViewById(R.id.vt_notes_count);
+		sortRecent = view.findViewById(R.id.vt_sort_recent);
+		sortName = view.findViewById(R.id.vt_sort_name);
 
 		recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
 		recyclerView.addItemDecoration(new DividerItemDecoration(
@@ -127,12 +131,16 @@ public class VaultListFragment extends BaseFragment {
 			}
 		});
 
-		vaultSortButton.setOnClickListener(v -> {
-			sortMode = sortMode == VaultSearch.SORT_NAME
-					? VaultSearch.SORT_RECENT : VaultSearch.SORT_NAME;
+		sortRecent.setOnClickListener(v -> chooseSort(VaultSearch.SORT_RECENT));
+		sortName.setOnClickListener(v -> chooseSort(VaultSearch.SORT_NAME));
+	}
+
+	private void chooseSort(int mode) {
+		if (sortMode != mode) {
+			sortMode = mode;
 			profilePrefs.edit().putInt("vault_sort_mode", sortMode).apply();
-			applyFilterAndSort();
-		});
+		}
+		applyFilterAndSort();
 	}
 
 	private void applyFilterAndSort() {
@@ -141,8 +149,17 @@ public class VaultListFragment extends BaseFragment {
 		recyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
 		emptyView.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
 		adapter.setItems(shown);
-		vaultSortButton.setText(sortMode == VaultSearch.SORT_RECENT
-				? R.string.vault_sort_recent : R.string.vault_sort_name);
+		sortRecent.setChecked(sortMode == VaultSearch.SORT_RECENT);
+		sortName.setChecked(sortMode != VaultSearch.SORT_RECENT);
+		notesCount.setText(getResources().getQuantityString(
+				R.plurals.vt_notes_count, allItems.size(), allItems.size()));
+	}
+
+	@Override
+	public void onDestroyView() {
+		if (adapter != null) adapter.setPreviews(null);
+		if (viewModel != null) viewModel.clearNotePreviews();
+		super.onDestroyView();
 	}
 
 	private void setupFab() {
@@ -180,7 +197,8 @@ public class VaultListFragment extends BaseFragment {
 
 	private void showItemOptionsDialog(VaultItem item) {
 		new com.professor.zerion.android.util.ActionSheet(requireContext())
-				.title(item.name)
+				.title(com.professor.zerion.android.vault.util.NotePreview
+						.title(item.name))
 				.action(R.drawable.ic_notes, R.string.open, () -> {
 					if (item.type == VaultItem.ItemType.NOTE) {
 						showNextFragment(SecureNoteFragment.newInstance(item.id));
@@ -215,7 +233,10 @@ public class VaultListFragment extends BaseFragment {
 			allItems.clear();
 			allItems.addAll(noteItems);
 			applyFilterAndSort();
+			viewModel.loadNotePreviews(noteItems);
 		});
+		viewModel.getNotePreviews().observe(getViewLifecycleOwner(),
+				previews -> adapter.setPreviews(previews));
 		viewModel.getSuccessMessage().observe(getViewLifecycleOwner(), m -> {
 			if (m != null && !m.isEmpty()) {
 				showToast(m);
@@ -379,6 +400,16 @@ public class VaultListFragment extends BaseFragment {
 			boolean onItemLongClick(VaultItem item, int position);
 		}
 
+		private final java.util.Map<String, String> previews =
+				new java.util.HashMap<>();
+
+		public void setPreviews(
+				@Nullable java.util.Map<String, String> shown) {
+			previews.clear();
+			if (shown != null) previews.putAll(shown);
+			notifyDataSetChanged();
+		}
+
 		public void setItems(List<VaultItem> newItems) {
 			items.clear();
 			items.addAll(newItems);
@@ -432,17 +463,30 @@ public class VaultListFragment extends BaseFragment {
 			private final TextView titleText;
 			private final TextView subtitleText;
 			private final TextView dateText;
+			private final View lockIcon;
 
 			ViewHolder(View itemView) {
 				super(itemView);
+				lockIcon = itemView.findViewById(R.id.lock_icon);
 				titleText = itemView.findViewById(R.id.item_title);
 				subtitleText = itemView.findViewById(R.id.item_subtitle);
 				dateText = itemView.findViewById(R.id.item_date);
 			}
 
 			void bind(VaultItem item) {
-				titleText.setText(item.name);
-				subtitleText.setText(getTypeString(item.type));
+				boolean locked = com.professor.zerion.android.vault.util
+						.NotePreview.isProtected(item.name);
+				titleText.setText(com.professor.zerion.android.vault.util
+						.NotePreview.title(item.name));
+				lockIcon.setVisibility(locked ? View.VISIBLE : View.GONE);
+				String preview = locked ? null : previews.get(item.id);
+				if (locked) {
+					subtitleText.setText(R.string.vt_note_protected);
+				} else if (preview != null && !preview.isEmpty()) {
+					subtitleText.setText(preview);
+				} else {
+					subtitleText.setText(getTypeString(item.type));
+				}
 				dateText.setText(dateFormat.format(new Date(item.modifiedTimestamp)));
 			}
 

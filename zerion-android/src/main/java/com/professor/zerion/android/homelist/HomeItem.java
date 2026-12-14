@@ -11,6 +11,7 @@ public abstract class HomeItem {
 	static final int TYPE_NOTICE = 2;
 	static final int TYPE_INVITE = 3;
 	static final int TYPE_STATE = 4;
+	static final int TYPE_SECTION = 5;
 
 	private final String key;
 	@Nullable

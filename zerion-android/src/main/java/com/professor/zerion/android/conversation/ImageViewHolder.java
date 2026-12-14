@@ -131,6 +131,12 @@ public class ImageViewHolder extends ViewHolder {
 	protected final ImageView playOverlay;
 	@Nullable
 	private final TextView videoSize;
+	@Nullable
+	private final View docRow;
+	@Nullable
+	private final ImageView docIcon;
+	@Nullable
+	private final TextView docLine;
 	private final int imageSize;
 	private final MessageId conversationItemId;
 	private MessageId shownItemId;
@@ -188,6 +194,9 @@ public class ImageViewHolder extends ViewHolder {
 		imageView = v.findViewById(R.id.imageView);
 		playOverlay = v.findViewById(R.id.playOverlay);
 		videoSize = v.findViewById(R.id.videoSize);
+		docRow = v.findViewById(R.id.chDocRow);
+		docIcon = v.findViewById(R.id.chDocIcon);
+		docLine = v.findViewById(R.id.chDocLine);
 		this.imageSize = imageSize;
 		this.conversationItemId = conversationItemId;
 		this.shownItemId = conversationItemId;
@@ -234,12 +243,36 @@ public class ImageViewHolder extends ViewHolder {
 		ImageViewCompat.setImageTintMode(imageView, mode);
 	}
 
+	static boolean showsAsRow(AttachmentItem attachment) {
+		return attachment.isDocument() && attachment.getState() == AVAILABLE;
+	}
+
+	static int documentRowWidth(View v, int imageSize) {
+		int wanted = v.getResources().getDimensionPixelSize(
+				R.dimen.ch_doc_row_width);
+		return Math.min(wanted, imageSize * 2);
+	}
+
+	static int documentRowHeight(View v) {
+		android.util.DisplayMetrics m = v.getResources().getDisplayMetrics();
+		int min = v.getResources().getDimensionPixelSize(
+				R.dimen.ch_doc_row_min_height);
+		int twoLines = Math.round(24 * m.density + 2 * 20 * m.scaledDensity);
+		return Math.max(min, twoLines);
+	}
+
 	void bind(AttachmentItem attachment, Radii r, boolean single,
 			boolean needsStretch) {
 		bound = new Object();
 		if (videoSize != null) videoSize.setVisibility(View.GONE);
 		boolean isSticker = attachment.isSticker();
+		boolean row = docRow != null && showsAsRow(attachment);
+		if (docRow != null) {
+			docRow.setVisibility(row ? View.VISIBLE : View.GONE);
+		}
+		imageView.setVisibility(row ? View.INVISIBLE : View.VISIBLE);
 		setViewDimensions(attachment, single, needsStretch, isSticker);
+		if (row) setRowDimensions(single);
 
 		boolean isVideo = attachment.isVideo();
 		if (playOverlay != null) {
@@ -249,7 +282,11 @@ public class ImageViewHolder extends ViewHolder {
 
 		imageView.setContentDescription(AttachmentKinds.describe(
 				imageView.getContext(), attachment.getMimeType()));
-		if (attachment.isDocument() && attachment.getState() == AVAILABLE) {
+		if (row) {
+			showDocumentRow(attachment);
+			if (playOverlay != null) playOverlay.setVisibility(View.GONE);
+		} else if (attachment.isDocument()
+				&& attachment.getState() == AVAILABLE) {
 			Glide.with(imageView).clear(imageView);
 			iconTint(false);
 			imageView.setImageResource("pdf".equals(attachment.getExtension())
@@ -320,6 +357,52 @@ public class ImageViewHolder extends ViewHolder {
 		}
 	}
 
+	private void setRowDimensions(boolean single) {
+		ViewGroup.LayoutParams p = itemView instanceof ViewGroup
+				? itemView.getLayoutParams() : imageView.getLayoutParams();
+		if (!(p instanceof LayoutParams)) return;
+		LayoutParams params = (LayoutParams) p;
+		params.width = single ? documentRowWidth(itemView, imageSize)
+				: imageSize * 2;
+		params.height = documentRowHeight(itemView);
+		params.setFullSpan(!single);
+		(itemView instanceof ViewGroup ? itemView : imageView)
+				.setLayoutParams(params);
+	}
+
+	private void showDocumentRow(AttachmentItem a) {
+		View rowView = docRow;
+		ImageView icon = docIcon;
+		TextView line = docLine;
+		if (rowView == null || icon == null || line == null) return;
+		Glide.with(imageView).clear(imageView);
+		imageView.setImageDrawable(null);
+		icon.setImageResource("pdf".equals(a.getExtension())
+				? R.drawable.ic_pdf : R.drawable.ic_document);
+		int words = UiUtils.resolveColorAttribute(line.getContext(),
+				incoming ? R.attr.zerionColorOnBubbleIn
+						: R.attr.zerionColorOnBubbleOut);
+		line.setTextColor(words);
+		ImageViewCompat.setImageTintList(icon, incoming
+				? AppCompatResources.getColorStateList(icon.getContext(),
+				R.color.selectable_accent_icon)
+				: ColorStateList.valueOf(words));
+		describeDocument(a, 0L);
+		Object token = bound;
+		withStoredSize(a, token, size -> describeDocument(a, size));
+	}
+
+	private void describeDocument(AttachmentItem a, long size) {
+		TextView line = docLine;
+		View rowView = docRow;
+		if (line == null || rowView == null) return;
+		String said = AttachmentKinds.describe(line.getContext(),
+				a.getMimeType(), size);
+		line.setText(said);
+		rowView.setContentDescription(said);
+		imageView.setContentDescription(said);
+	}
+
 	private void loadImage(AttachmentItem a, Radii r) {
 		Transformation<Bitmap> transformation = new ZerionImageTransformation(r);
 		Glide.with(imageView)
@@ -358,14 +441,20 @@ public class ImageViewHolder extends ViewHolder {
 	}
 
 	private void showVideoSize(AttachmentItem a, Object token) {
-		if (token != bound) return;
 		TextView label = videoSize;
+		if (label == null) return;
+		withStoredSize(a, token, size -> showVideoSize(label, a, size));
+	}
+
+	private void withStoredSize(AttachmentItem a, Object token,
+			java.util.function.LongConsumer shown) {
+		if (token != bound) return;
 		AttachmentReader reader = attachmentReader;
-		if (label == null || reader == null) return;
+		if (reader == null) return;
 		String key = videoKey(shownItemId, a.getMessageId());
 		Long known = VIDEO_SIZES.get(key);
 		if (known != null) {
-			showVideoSize(label, a, known);
+			shown.accept(known);
 			return;
 		}
 		previewExecutor.execute(() -> {
@@ -375,7 +464,7 @@ public class ImageViewHolder extends ViewHolder {
 				if (size <= 0) return;
 				VIDEO_SIZES.put(key, size);
 				imageView.post(() -> {
-					if (token == bound) showVideoSize(label, a, size);
+					if (token == bound) shown.accept(size);
 				});
 			} catch (Exception ignored) {
 			}

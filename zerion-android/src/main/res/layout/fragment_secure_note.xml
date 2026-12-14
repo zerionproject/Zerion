@@ -13,7 +13,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="112dp">
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/note_title_layout"
@@ -38,6 +39,36 @@
                 android:maxLines="1" />
 
         </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="16dp"
+            android:minHeight="220dp"
+            style="@style/Zerion.Card"
+            app:cardBackgroundColor="?attr/zerionColorSurface">
+
+            <EditText
+                android:id="@+id/note_content_input"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="16dp"
+                android:hint="@string/vault_note_content_hint"
+                android:textColorHint="@color/zerion_hint"
+                android:inputType="textMultiLine"
+                android:imeOptions="flagNoPersonalizedLearning"
+                android:privateImeOptions="nm"
+                android:gravity="top"
+                android:scrollbars="vertical"
+                android:background="@android:color/transparent"
+                android:textColor="@color/zerion_text_primary"
+                android:textSize="15sp"
+                android:saveEnabled="false" />
+
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/lock_note_card"
@@ -153,35 +184,6 @@
                 android:maxLines="1" />
 
         </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="16dp"
-            style="@style/Zerion.Card"
-            app:cardBackgroundColor="?attr/zerionColorSurface">
-
-            <EditText
-                android:id="@+id/note_content_input"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:padding="16dp"
-                android:hint="@string/vault_note_content_hint"
-                android:textColorHint="@color/zerion_hint"
-                android:inputType="textMultiLine"
-                android:imeOptions="flagNoPersonalizedLearning"
-                android:privateImeOptions="nm"
-                android:gravity="top"
-                android:scrollbars="vertical"
-                android:background="@android:color/transparent"
-                android:textColor="@color/zerion_text_primary"
-                android:textSize="15sp"
-                android:saveEnabled="false" />
-
-        </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
 

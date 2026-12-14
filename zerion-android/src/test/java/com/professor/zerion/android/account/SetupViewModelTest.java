@@ -14,12 +14,20 @@ import org.jmock.imposters.ByteBuddyClassImposteriser;
 import org.junit.Rule;
 import org.junit.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 
 import static junit.framework.Assert.assertEquals;
 import static org.zerionproject.core.api.identity.AuthorConstants.MAX_AUTHOR_NAME_LENGTH;
 import static org.zerionproject.core.util.StringUtils.getRandomString;
 import static com.professor.zerion.android.account.SetupViewModel.State.CREATED;
+import static com.professor.zerion.android.account.SetupViewModel.State.DOZE;
+import static com.professor.zerion.android.account.SetupViewModel.State.FAILED;
+import static junit.framework.Assert.assertFalse;
+import static junit.framework.Assert.assertTrue;
+import static junit.framework.Assert.fail;
 import static com.professor.zerion.android.viewmodel.LiveEventTestUtil.getOrAwaitValue;
 
 public class SetupViewModelTest extends BrambleMockTestCase {
@@ -69,5 +77,91 @@ public class SetupViewModelTest extends BrambleMockTestCase {
 
 		State state = getOrAwaitValue(viewModel.getState());
 		assertEquals(CREATED, state);
+	}
+
+	@Test
+	public void theBackgroundStepComesAfterTheAccountIsCreated()
+			throws Exception {
+		BackgroundStepSeen.take();
+		context.checking(new Expectations() {{
+			oneOf(accountManager).accountExists();
+			will(returnValue(false));
+			allowing(dozeHelper).needToShowDoNotKillMeFragment(app);
+			will(returnValue(true));
+			oneOf(accountManager).createAccount(authorName, password);
+			will(returnValue(true));
+		}});
+
+		SetupViewModel viewModel = new SetupViewModel(app,
+				accountManager,
+				new ImmediateExecutor(),
+				context.mock(PasswordStrengthEstimator.class),
+				dozeHelper);
+
+		List<State> seen = new ArrayList<>();
+		viewModel.getState().observeEventForever(seen::add);
+		viewModel.setAuthorName(authorName);
+		viewModel.setPassword(password);
+
+		assertEquals(DOZE, seen.get(seen.size() - 1));
+		assertFalse(seen.contains(CREATED));
+		assertFalse(BackgroundStepSeen.take());
+
+		viewModel.backgroundStepDone();
+
+		assertEquals(CREATED, seen.get(seen.size() - 1));
+		assertTrue(BackgroundStepSeen.take());
+		assertFalse(BackgroundStepSeen.take());
+	}
+
+	@Test
+	public void aFailedAccountNeverReachesTheBackgroundStep()
+			throws Exception {
+		BackgroundStepSeen.take();
+		context.checking(new Expectations() {{
+			oneOf(accountManager).accountExists();
+			will(returnValue(false));
+			allowing(dozeHelper).needToShowDoNotKillMeFragment(app);
+			will(returnValue(true));
+			oneOf(accountManager).createAccount(authorName, password);
+			will(returnValue(false));
+		}});
+
+		SetupViewModel viewModel = new SetupViewModel(app,
+				accountManager,
+				new ImmediateExecutor(),
+				context.mock(PasswordStrengthEstimator.class),
+				dozeHelper);
+
+		viewModel.setAuthorName(authorName);
+		viewModel.setPassword(password);
+
+		assertEquals(FAILED, getOrAwaitValue(viewModel.getState()));
+		assertFalse(BackgroundStepSeen.take());
+	}
+
+	@Test
+	public void anExistingAccountIsNeverCreatedAgain() throws Exception {
+		context.checking(new Expectations() {{
+			oneOf(accountManager).accountExists();
+			will(returnValue(true));
+			never(accountManager).createAccount(with(any(String.class)),
+					with(any(char[].class)));
+		}});
+
+		SetupViewModel viewModel = new SetupViewModel(app,
+				accountManager,
+				new ImmediateExecutor(),
+				context.mock(PasswordStrengthEstimator.class),
+				dozeHelper);
+
+		assertEquals(CREATED, getOrAwaitValue(viewModel.getState()));
+		viewModel.setAuthorName(authorName);
+		try {
+			viewModel.setPassword(password);
+			fail();
+		} catch (IllegalStateException expected) {
+			assertEquals(IllegalStateException.class, expected.getClass());
+		}
 	}
 }

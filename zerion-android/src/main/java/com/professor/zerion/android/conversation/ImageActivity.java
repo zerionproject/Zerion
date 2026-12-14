@@ -77,6 +77,8 @@ public class ImageActivity extends ZerionActivity
 	private ImageViewModel viewModel;
 	private PullDownLayout layout;
 	private AppBarLayout appBarLayout;
+	private View infoCard;
+	private TextView positionView;
 	private ViewPager2 viewPager;
 	private List<AttachmentItem> attachments = Collections.emptyList();
 	@Nullable
@@ -158,21 +160,35 @@ public class ImageActivity extends ZerionActivity
 
 		appBarLayout = findViewById(R.id.appBarLayout);
 		Toolbar toolbar = requireNonNull(setUpCustomToolbar(true));
-		TextView contactName = toolbar.findViewById(R.id.contactName);
-		TextView dateView = toolbar.findViewById(R.id.dateView);
+		positionView = toolbar.findViewById(R.id.chImagePosition);
+		infoCard = findViewById(R.id.chImageCard);
+		TextView contactName = infoCard.findViewById(R.id.contactName);
+		TextView dateView = infoCard.findViewById(R.id.dateView);
+		TextView avatar = infoCard.findViewById(R.id.chImageAvatar);
 
-		contactName.setText(name);
+		String shownName = name == null ? "" : name;
+		contactName.setText(shownName);
+		if (shownName.trim().isEmpty()) {
+			contactName.setVisibility(GONE);
+			avatar.setVisibility(GONE);
+		} else {
+			avatar.setText(ConversationRequestItem.initialOf(shownName));
+		}
 		if (time > 0) {
 			dateView.setText(formatDateAbsolute(this, time));
 		} else {
 			dateView.setVisibility(GONE);
 		}
+		View openElsewhere = infoCard.findViewById(R.id.chOpenElsewhere);
+		openElsewhere.setVisibility(once ? GONE : VISIBLE);
+		openElsewhere.setOnClickListener(v -> openElsewhere());
 
 		viewPager = findViewById(R.id.viewPager);
 		ImagePagerAdapter pagerAdapter = new ImagePagerAdapter();
 		viewPager.setAdapter(pagerAdapter);
 		viewPager.setCurrentItem(position, false);
 		announcedPage = position;
+		positionView.setText(positionLabel(this, position, pageCount()));
 		viewPager.registerOnPageChangeCallback(
 				new ViewPager2.OnPageChangeCallback() {
 					@Override
@@ -226,6 +242,7 @@ public class ImageActivity extends ZerionActivity
 
 	private void onPageShown(int page) {
 		invalidateOptionsMenu();
+		positionView.setText(positionLabel(this, page, pageCount()));
 		if (page == announcedPage) return;
 		announcedPage = page;
 		if (pageCount() > 1) {
@@ -246,8 +263,6 @@ public class ImageActivity extends ZerionActivity
 		if (save != null) {
 			save.setVisible(!once && SaveCleanCopy.canSave(visibleType()));
 		}
-		MenuItem open = menu.findItem(R.id.action_open_elsewhere);
-		if (open != null && once) open.setVisible(false);
 		return super.onPrepareOptionsMenu(menu);
 	}
 
@@ -258,9 +273,6 @@ public class ImageActivity extends ZerionActivity
 			return true;
 		} else if (item.getItemId() == R.id.action_save_image) {
 			showSaveImageDialog();
-			return true;
-		} else if (item.getItemId() == R.id.action_open_elsewhere) {
-			openElsewhere();
 			return true;
 		}
 		return super.onOptionsItemSelected(item);
@@ -279,6 +291,9 @@ public class ImageActivity extends ZerionActivity
 		appBarLayout.animate()
 				.alpha(0f)
 				.start();
+		infoCard.animate()
+				.alpha(0f)
+				.start();
 	}
 
 	@Override
@@ -288,6 +303,9 @@ public class ImageActivity extends ZerionActivity
 	@Override
 	public void onPullCancel() {
 		appBarLayout.animate()
+				.alpha(1f)
+				.start();
+		infoCard.animate()
 				.alpha(1f)
 				.start();
 	}
@@ -326,6 +344,10 @@ public class ImageActivity extends ZerionActivity
 				.alpha(0f)
 				.withEndAction(() -> appBarLayout.setVisibility(GONE))
 				.start();
+		infoCard.animate()
+				.alpha(0f)
+				.withEndAction(() -> infoCard.setVisibility(GONE))
+				.start();
 	}
 
 	private void showSystemUi(View decorView) {
@@ -334,6 +356,10 @@ public class ImageActivity extends ZerionActivity
 				.translationYBy(appBarLayout.getHeight())
 				.alpha(1f)
 				.withStartAction(() -> appBarLayout.setVisibility(VISIBLE))
+				.start();
+		infoCard.animate()
+				.alpha(1f)
+				.withStartAction(() -> infoCard.setVisibility(VISIBLE))
 				.start();
 	}
 

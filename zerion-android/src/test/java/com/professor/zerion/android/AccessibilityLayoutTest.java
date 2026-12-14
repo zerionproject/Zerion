@@ -90,7 +90,6 @@ public class AccessibilityLayoutTest {
 			{"fragment_donation_dialog.xml", "@+id/buttonOpenInBrowser",
 					"height"},
 			{"fragment_donation_dialog.xml", "@+id/buttonLater", "height"},
-			{"power_view.xml", "@+id/helpButton", "both"},
 			{"fragment_vault_wallet.xml", "@+id/wallet_back", "both"},
 			{"fragment_vault_wallet.xml", "@+id/wallet_settings", "both"},
 			{"fragment_xmr_detail.xml", "@+id/xmr_back", "both"},

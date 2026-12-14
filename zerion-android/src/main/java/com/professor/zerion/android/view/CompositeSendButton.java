@@ -105,6 +105,13 @@ public class CompositeSendButton extends LinearLayout {
 		return hasImageSupport;
 	}
 
+	public void setSecretNoteMode(boolean on) {
+		sendButton.setImageResource(on ? R.drawable.ic_lock
+				: R.drawable.social_send_now_white);
+		sendButton.setContentDescription(getContext().getString(on
+				? R.string.secret_note_button_desc : R.string.send));
+	}
+
 	public void setBombVisible(boolean visible) {
 		if (bombBadge != null) {
 			bombBadge.setVisibility(visible ? VISIBLE : INVISIBLE);

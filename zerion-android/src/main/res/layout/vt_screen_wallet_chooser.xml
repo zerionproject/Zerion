@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient"
+	android:orientation="vertical">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingHorizontal="16dp"
+		android:paddingVertical="8dp">
+
+		<ImageButton
+			android:id="@+id/vt_chooser_back"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:background="@drawable/bg_circle_button"
+			android:contentDescription="@string/abc_action_bar_up_description"
+			android:padding="13dp"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_arrow_back"
+			app:tint="?attr/zerionColorOnSurface" />
+
+		<View
+			android:layout_width="0dp"
+			android:layout_height="1dp"
+			android:layout_weight="1" />
+
+		<TextView
+			style="@style/Zerion.Vault.Pill"
+			android:text="@string/vt_self_custody" />
+
+	</LinearLayout>
+
+	<ScrollView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingHorizontal="16dp"
+			android:paddingBottom="16dp">
+
+			<TextView
+				android:id="@+id/vt_chooser_title"
+				style="@style/Zerion.Vault.ScreenTitle"
+				android:paddingHorizontal="4dp"
+				android:text="@string/wallet_add" />
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:paddingHorizontal="4dp"
+				android:text="@string/vt_chooser_subtitle"
+				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			<TextView
+				style="@style/Zerion.Vault.Kicker.Accent"
+				android:layout_marginStart="4dp"
+				android:layout_marginTop="20dp"
+				android:accessibilityHeading="true"
+				android:text="@string/wallet_choose_coin" />
+
+			<LinearLayout
+				android:id="@+id/vt_chooser_bitcoin"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="10dp"
+				android:background="@drawable/vt_bg_choice_card"
+				android:clickable="true"
+				android:focusable="true"
+				android:gravity="center_vertical"
+				android:minHeight="72dp"
+				android:orientation="horizontal"
+				android:paddingStart="8dp"
+				android:paddingTop="12dp"
+				android:paddingEnd="16dp"
+				android:paddingBottom="12dp">
+
+				<RadioButton
+					android:id="@+id/vt_chooser_bitcoin_radio"
+					android:layout_width="48dp"
+					android:layout_height="48dp"
+					android:clickable="false"
+					android:focusable="false"
+					android:importantForAccessibility="no"
+					app:buttonTint="?attr/zerionColorAccentIcon" />
+
+				<LinearLayout
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:orientation="vertical">
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:text="@string/wallet_coin_bitcoin"
+						android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+						android:textColor="?attr/zerionColorOnSurface" />
+
+					<TextView
+						android:id="@+id/vt_chooser_bitcoin_about"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="2dp"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/vt_chooser_monero"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="10dp"
+				android:background="@drawable/vt_bg_choice_card"
+				android:clickable="true"
+				android:focusable="true"
+				android:gravity="center_vertical"
+				android:minHeight="72dp"
+				android:orientation="horizontal"
+				android:paddingStart="8dp"
+				android:paddingTop="12dp"
+				android:paddingEnd="16dp"
+				android:paddingBottom="12dp">
+
+				<RadioButton
+					android:id="@+id/vt_chooser_monero_radio"
+					android:layout_width="48dp"
+					android:layout_height="48dp"
+					android:clickable="false"
+					android:focusable="false"
+					android:importantForAccessibility="no"
+					app:buttonTint="?attr/zerionColorAccentIcon" />
+
+				<LinearLayout
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:orientation="vertical">
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:text="@string/wallet_coin_monero"
+						android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+						android:textColor="?attr/zerionColorOnSurface" />
+
+					<TextView
+						android:id="@+id/vt_chooser_monero_about"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="2dp"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:background="@drawable/bg_settings_group"
+				android:orientation="horizontal"
+				android:padding="16dp">
+
+				<ImageView
+					android:layout_width="22dp"
+					android:layout_height="22dp"
+					android:layout_marginTop="2dp"
+					android:importantForAccessibility="no"
+					android:src="@drawable/ic_key"
+					app:tint="?attr/zerionColorAccentIcon" />
+
+				<LinearLayout
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="14dp"
+					android:layout_weight="1"
+					android:orientation="vertical">
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:text="@string/vt_custody_title"
+						android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+						android:textColor="?attr/zerionColorOnSurface" />
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="4dp"
+						android:text="@string/vt_custody_body"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+	</ScrollView>
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/vt_chooser_create"
+		style="@style/Zerion.Button.Primary.Themed"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="20dp"
+		android:layout_marginTop="8dp"
+		android:text="@string/wallet_create_new" />
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/vt_chooser_import"
+		style="@style/Zerion.Button.Outlined.Themed"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="20dp"
+		android:layout_marginTop="4dp"
+		android:layout_marginBottom="16dp"
+		android:text="@string/wallet_xmr_add_import" />
+
+</LinearLayout>

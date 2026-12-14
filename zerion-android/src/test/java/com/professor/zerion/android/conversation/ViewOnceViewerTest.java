@@ -155,11 +155,11 @@ public class ViewOnceViewerTest {
 		Toolbar toolbar = a.findViewById(R.id.toolbar);
 		assertFalse(toolbar.getMenu().findItem(R.id.action_save_image)
 				.isVisible());
-		assertFalse(toolbar.getMenu().findItem(R.id.action_open_elsewhere)
-				.isVisible());
+		assertEquals(View.GONE,
+				a.findViewById(R.id.chOpenElsewhere).getVisibility());
 		while (shadowOf(a).getNextStartedActivity() != null) idle();
 		shadowOf(a).clickMenuItem(R.id.action_save_image);
-		shadowOf(a).clickMenuItem(R.id.action_open_elsewhere);
+		a.findViewById(R.id.chOpenElsewhere).performClick();
 		idle();
 		assertNull(ShadowDialog.getLatestDialog());
 		assertNull(shadowOf(a).getNextStartedActivity());

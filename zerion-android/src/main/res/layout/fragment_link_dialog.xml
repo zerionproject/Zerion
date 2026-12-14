@@ -1,110 +1,165 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
-	android:layout_height="wrap_content">
+	android:layout_height="wrap_content"
+	android:background="@drawable/bg_sheet">
 
-	<TextView
-		android:id="@+id/linkWarning"
-		android:layout_width="0dp"
+	<LinearLayout
+		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:layout_marginStart="16dp"
-		android:layout_marginLeft="16dp"
-		android:layout_marginTop="16dp"
-		android:layout_marginEnd="16dp"
-		android:layout_marginRight="16dp"
-		android:text="@string/link_warning_title"
-		android:textColor="?android:attr/textColorPrimary"
-		android:textSize="@dimen/text_size_large"
-		android:textStyle="bold"
-		android:fontFamily="@font/space_grotesk"
-		app:layout_constraintBottom_toTopOf="@+id/scrollView"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toTopOf="parent"
-		app:layout_constraintVertical_bias="0.0"
-		app:layout_constraintVertical_chainStyle="packed" />
+		android:orientation="vertical"
+		android:paddingStart="24dp"
+		android:paddingTop="8dp"
+		android:paddingEnd="24dp"
+		android:paddingBottom="24dp">
 
-	<ScrollView
-		android:id="@+id/scrollView"
-		android:layout_width="0dp"
-		android:layout_height="wrap_content"
-		android:layout_marginStart="16dp"
-		android:layout_marginLeft="16dp"
-		android:layout_marginTop="16dp"
-		android:layout_marginEnd="16dp"
-		android:layout_marginRight="16dp"
-		app:layout_constrainedHeight="true"
-		app:layout_constraintBottom_toTopOf="@+id/cancelButton"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/linkWarning">
+		<View
+			android:layout_width="36dp"
+			android:layout_height="4dp"
+			android:layout_gravity="center_horizontal"
+			android:layout_marginBottom="14dp"
+			android:background="@drawable/bg_sheet_handle"
+			android:importantForAccessibility="no" />
+
+		<ImageView
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:background="@drawable/bg_sheet_icon_circle"
+			android:importantForAccessibility="no"
+			android:padding="12dp"
+			android:src="@drawable/ic_link"
+			app:tint="?attr/zerionColorWarning" />
+
+		<TextView
+			android:id="@+id/linkWarning"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="14dp"
+			android:accessibilityHeading="true"
+			android:fontFamily="@font/space_grotesk"
+			android:text="@string/link_warning_title"
+			android:textAppearance="@style/TextAppearance.Zerion.Headline"
+			android:textColor="?attr/zerionColorOnSurface" />
+
+		<TextView
+			android:id="@+id/linkIntro"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:lineSpacingMultiplier="1.1"
+			android:text="@string/link_warning_intro"
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+			android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
 		<LinearLayout
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:orientation="vertical">
-
-			<TextView
-				android:id="@+id/linkIntro"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/link_warning_intro"
-				android:textColor="?android:attr/textColorPrimary"
-				android:textSize="@dimen/text_size_medium" />
+			android:layout_marginTop="14dp"
+			android:background="@drawable/bg_identity_card"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:paddingStart="16dp"
+			android:paddingEnd="4dp">
 
 			<TextView
 				android:id="@+id/urlView"
-				android:layout_width="match_parent"
+				android:layout_width="0dp"
 				android:layout_height="wrap_content"
-				android:layout_gravity="center_vertical"
-				android:layout_marginTop="16dp"
-				android:layout_marginBottom="16dp"
-				android:background="@drawable/bg_identity_card"
+				android:layout_weight="1"
 				android:fontFamily="@font/plex_mono_regular"
-				android:paddingHorizontal="16dp"
-				android:paddingVertical="14dp"
-				android:textColor="?android:attr/textColorPrimary"
+				android:paddingTop="14dp"
+				android:paddingBottom="14dp"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurface"
 				android:textIsSelectable="true"
-				android:textSize="@dimen/text_size_medium"
-				tools:text="http://very.bad.site.com/with/a/super/long/address/that/can/push/stuff/off/screen/so/much/that/buttons/are/not/visible/which/is/bad/for/users/when/they/dont/know/what/to/do/they/might/be/completely/lost/crying/in/despair/so/we/need/to/make/sure/that/they/see/all/buttons" />
+				tools:text="https://example.org/a/long/address" />
 
-			<TextView
-				android:id="@+id/thinkBeforeOpen"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/link_warning_text"
-				android:textColor="?android:attr/textColorPrimary"
-				android:textSize="@dimen/text_size_medium" />
+			<ImageButton
+				android:id="@+id/copyButton"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:background="?attr/selectableItemBackgroundBorderless"
+				android:contentDescription="@string/browser_warning_copy"
+				android:src="@drawable/ic_content_copy"
+				app:tint="?attr/zerionColorAccentIcon" />
 
 		</LinearLayout>
 
-	</ScrollView>
+		<LinearLayout
+			android:id="@+id/alphabetCard"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="10dp"
+			android:background="@drawable/ch_bg_warning_card"
+			android:orientation="horizontal"
+			android:padding="14dp"
+			android:visibility="gone">
 
-	<com.google.android.material.button.MaterialButton
-		android:id="@+id/cancelButton"
-		style="@style/Zerion.Button.Text"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:text="@string/cancel"
-		app:layout_constraintBottom_toBottomOf="parent"
-		app:layout_constraintEnd_toStartOf="@+id/openButton"
-		app:layout_constraintHorizontal_bias="1.0"
-		app:layout_constraintHorizontal_chainStyle="packed"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/scrollView"
-		app:layout_constraintVertical_bias="1.0" />
+			<ImageView
+				android:layout_width="20dp"
+				android:layout_height="20dp"
+				android:importantForAccessibility="no"
+				android:src="@drawable/ic_warning"
+				app:tint="?attr/zerionColorWarning" />
 
-	<com.google.android.material.button.MaterialButton
-		android:id="@+id/openButton"
-		style="@style/Zerion.Button.Negative"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:text="@string/link_warning_open_link"
-		app:layout_constraintBottom_toBottomOf="parent"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toEndOf="@+id/cancelButton"
-		app:layout_constraintTop_toTopOf="@+id/cancelButton" />
+			<TextView
+				android:id="@+id/alphabetNote"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="12dp"
+				android:layout_weight="1"
+				android:text="@string/link_host_other_alphabet"
+				android:textAppearance="@style/TextAppearance.Zerion.Caption"
+				android:textColor="?attr/zerionColorOnSurface" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+		</LinearLayout>
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="10dp"
+			android:background="@drawable/bg_settings_group"
+			android:orientation="horizontal"
+			android:padding="14dp">
+
+			<ImageView
+				android:layout_width="20dp"
+				android:layout_height="20dp"
+				android:importantForAccessibility="no"
+				android:src="@drawable/ic_warning"
+				app:tint="?attr/zerionColorWarning" />
+
+			<TextView
+				android:id="@+id/thinkBeforeOpen"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="12dp"
+				android:layout_weight="1"
+				android:text="@string/link_warning_text"
+				android:textAppearance="@style/TextAppearance.Zerion.Caption"
+				android:textColor="?attr/zerionColorOnSurface" />
+
+		</LinearLayout>
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/openButton"
+			style="@style/Zerion.Button.Outlined"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="18dp"
+			android:minHeight="52dp"
+			android:text="@string/link_warning_open_link" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/cancelButton"
+			style="@style/Zerion.Button.Primary.Themed"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:text="@string/cancel" />
+
+	</LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

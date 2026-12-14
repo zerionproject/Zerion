@@ -1,9 +1,8 @@
 package com.professor.zerion.android.settings;
 
-import android.app.Dialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.os.Looper;
+import android.widget.CompoundButton;
 import android.widget.TextView;
 
 import com.professor.zerion.R;
@@ -16,15 +15,12 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.annotation.Config;
-import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowToast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -86,15 +82,14 @@ public class UsbPanicUnavailableTest {
 	}
 
 	private static void confirmHardenedMode(SecurityFragment fragment) {
-		ShadowDialog.reset();
-		fragment.requireView().findViewById(R.id.hardened_mode_card)
-				.performClick();
+		CompoundButton tamper = fragment.requireView()
+				.findViewById(R.id.st_hardened_tamper_switch);
+		tamper.setPressed(true);
+		tamper.performClick();
+		tamper.setPressed(false);
 		idle();
-		Dialog d = ShadowDialog.getLatestDialog();
-		assertNotNull(d);
-		((AlertDialog) d).getButton(DialogInterface.BUTTON_POSITIVE)
-				.performClick();
-		idle();
+		assertTrue(fragment.uiPrefs.getBoolean(
+				HardenedModeEvaluator.PREF_HARDENED_TAMPER, false));
 	}
 
 	private static String summary(SecurityFragment fragment) {

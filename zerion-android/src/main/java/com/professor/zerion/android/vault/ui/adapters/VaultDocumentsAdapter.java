@@ -89,7 +89,12 @@ public class VaultDocumentsAdapter extends RecyclerView.Adapter<VaultDocumentsAd
 			titleView.setText(item.name);
 			dateView.setText(dateFormat.format(new Date(item.modifiedTimestamp)));
 
-			sizeView.setText(formatFileSize(item.size));
+			String kind = com.professor.zerion.android.vault.util.MediaFilter
+					.documentType(item.name);
+			String size = formatFileSize(item.size);
+			sizeView.setText(kind.isEmpty() ? size
+					: itemView.getContext().getString(
+							R.string.vt_doc_type_size, kind, size));
 
 			cardView.setOnClickListener(v -> {
 				if (listener != null) {

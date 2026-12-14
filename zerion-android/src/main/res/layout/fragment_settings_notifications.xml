@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
@@ -13,76 +14,43 @@
 		android:paddingHorizontal="16dp"
 		android:paddingBottom="32dp">
 
-		<TextView
-			style="@style/Zerion.Settings.SectionHeader"
-			android:text="@string/settings_section_alerts" />
+		<LinearLayout
+			style="@style/St.Group"
+			android:layout_marginTop="8dp">
 
-		<LinearLayout style="@style/Zerion.Settings.Group">
-
-			<LinearLayout style="@style/Zerion.Settings.Row">
-
-				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_notifications"
-					android:importantForAccessibility="no" />
-
-				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
-
-					<TextView
-						style="@style/Zerion.Settings.Row.Title"
-						android:text="@string/notify_sign_in_title" />
-
-					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
-						android:text="@string/notify_sign_in_summary" />
-
-				</LinearLayout>
-
-				<com.google.android.material.materialswitch.MaterialSwitch
-					android:id="@+id/notify_sign_in_switch"
-					android:contentDescription="@string/notify_sign_in_title"
-					android:layout_marginStart="12dp"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:checked="true" />
-
-			</LinearLayout>
+			<TextView
+				style="@style/Zerion.Settings.SectionHeader"
+				android:layout_marginStart="16dp"
+				android:layout_marginTop="12dp"
+				android:layout_marginBottom="2dp"
+				android:text="@string/settings_section_alerts"
+				android:textColor="?attr/zerionColorAccentText" />
 
 			<LinearLayout
 				android:id="@+id/notify_private_messages_card"
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/message_sent"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_chat" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/notify_private_messages_setting_title" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/notify_private_messages_setting_summary" />
 
 				</LinearLayout>
 
 				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/notify_private_messages_switch"
+					style="@style/St.Switch"
 					android:contentDescription="@string/notify_private_messages_setting_title"
-					android:layout_marginStart="12dp"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
 					android:checked="true" />
 
 			</LinearLayout>
@@ -92,32 +60,26 @@
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_group"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_group" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/notify_group_messages_setting_title" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/notify_group_messages_setting_summary" />
 
 				</LinearLayout>
 
 				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/notify_group_messages_switch"
+					style="@style/St.Switch"
 					android:contentDescription="@string/notify_group_messages_setting_title"
-					android:layout_marginStart="12dp"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
 					android:checked="true" />
 
 			</LinearLayout>
@@ -127,32 +89,26 @@
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_channels"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_channels" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/notify_channel_posts_setting_title" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/notify_channel_posts_setting_summary" />
 
 				</LinearLayout>
 
 				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/notify_channel_posts_switch"
+					style="@style/St.Switch"
 					android:contentDescription="@string/notify_channel_posts_setting_title"
-					android:layout_marginStart="12dp"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
 					android:checked="true" />
 
 			</LinearLayout>
@@ -162,136 +118,174 @@
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_phone_white"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_phone" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/notify_voice_calls_setting_title" />
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/notify_voice_calls_setting_summary" />
 
 				</LinearLayout>
 
 				<com.google.android.material.materialswitch.MaterialSwitch
 					android:id="@+id/notify_voice_calls_switch"
+					style="@style/St.Switch"
 					android:contentDescription="@string/notify_voice_calls_setting_title"
-					android:layout_marginStart="12dp"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:checked="true" />
-
-			</LinearLayout>
-
-			<LinearLayout style="@style/Zerion.Settings.Row">
-
-				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_reply"
-					android:importantForAccessibility="no" />
-
-				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
-
-					<TextView
-						style="@style/Zerion.Settings.Row.Title"
-						android:text="@string/notify_quick_reply_title" />
-
-					<TextView
-						style="@style/Zerion.Settings.Row.Summary"
-						android:text="@string/notify_quick_reply_summary" />
-
-				</LinearLayout>
-
-				<com.google.android.material.materialswitch.MaterialSwitch
-					android:id="@+id/notify_quick_reply_switch"
-					android:contentDescription="@string/notify_quick_reply_title"
-					android:layout_marginStart="12dp"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
 					android:checked="true" />
 
 			</LinearLayout>
 
 		</LinearLayout>
 
-		<TextView
-			style="@style/Zerion.Settings.SectionHeader"
-			android:text="@string/settings_section_sounds_vibration" />
+		<LinearLayout
+			style="@style/St.Group"
+			android:layout_marginTop="16dp">
 
-		<LinearLayout style="@style/Zerion.Settings.Group">
-
-			<LinearLayout
-				android:id="@+id/notify_vibration_card"
-				style="@style/Zerion.Settings.Row.Clickable">
-
-				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_settings"
-					android:importantForAccessibility="no" />
-
-				<TextView
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:text="@string/notify_vibration_setting"
-					android:textSize="15sp"
-					android:textColor="@color/zerion_text_primary" />
-
-				<com.google.android.material.materialswitch.MaterialSwitch
-					android:id="@+id/notify_vibration_switch"
-					android:contentDescription="@string/notify_vibration_setting"
-					android:layout_marginStart="12dp"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:checked="true" />
-
-			</LinearLayout>
+			<TextView
+				style="@style/Zerion.Settings.SectionHeader"
+				android:layout_marginStart="16dp"
+				android:layout_marginTop="12dp"
+				android:layout_marginBottom="2dp"
+				android:text="@string/st_notifications_how"
+				android:textColor="?attr/zerionColorAccentText" />
 
 			<LinearLayout
 				android:id="@+id/notify_sound_card"
 				style="@style/Zerion.Settings.Row.Clickable">
 
 				<ImageView
-					style="@style/Zerion.Settings.Row.Icon"
-					android:src="@drawable/ic_settings"
-					android:importantForAccessibility="no" />
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_volume_up_white" />
 
 				<LinearLayout
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:orientation="vertical">
+					style="@style/St.RowText">
 
 					<TextView
-						style="@style/Zerion.Settings.Row.Title"
+						style="@style/St.RowTitle"
 						android:text="@string/notify_sound_setting" />
 
 					<TextView
 						android:id="@+id/notify_sound_value"
-						style="@style/Zerion.Settings.Row.Summary"
+						style="@style/St.RowSummary"
 						android:text="@string/settings_default_value" />
 
 				</LinearLayout>
 
 				<ImageView
-					android:layout_width="20dp"
-					android:layout_height="20dp"
-					android:src="@drawable/ic_chevron_right"
-					app:tint="@color/zerion_text_secondary"
-					android:importantForAccessibility="no" />
+					style="@style/St.Chevron" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/notify_vibration_card"
+				style="@style/Zerion.Settings.Row.Clickable">
+
+				<ImageView
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_notifications" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/notify_vibration_setting" />
+
+				</LinearLayout>
+
+				<com.google.android.material.materialswitch.MaterialSwitch
+					android:id="@+id/notify_vibration_switch"
+					style="@style/St.Switch"
+					android:contentDescription="@string/notify_vibration_setting"
+					android:checked="true" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				style="@style/Zerion.Settings.Row">
+
+				<ImageView
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_reply" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/notify_quick_reply_title" />
+
+					<TextView
+						style="@style/St.RowSummary"
+						android:text="@string/notify_quick_reply_summary" />
+
+				</LinearLayout>
+
+				<com.google.android.material.materialswitch.MaterialSwitch
+					android:id="@+id/notify_quick_reply_switch"
+					style="@style/St.Switch"
+					android:contentDescription="@string/notify_quick_reply_title"
+					android:checked="true" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				style="@style/Zerion.Settings.Row">
+
+				<ImageView
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_lock" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/notify_sign_in_title" />
+
+					<TextView
+						style="@style/St.RowSummary"
+						android:text="@string/notify_sign_in_summary" />
+
+				</LinearLayout>
+
+				<com.google.android.material.materialswitch.MaterialSwitch
+					android:id="@+id/notify_sign_in_switch"
+					style="@style/St.Switch"
+					android:contentDescription="@string/notify_sign_in_title"
+					android:checked="true" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+		<LinearLayout
+			style="@style/St.InfoCard">
+
+			<ImageView
+				style="@style/St.InfoIcon"
+				android:src="@drawable/ic_visibility_white" />
+
+			<LinearLayout
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:orientation="vertical">
+
+				<TextView
+					style="@style/St.InfoTitle"
+					android:text="@string/st_notifications_running_title" />
+
+				<TextView
+					style="@style/St.InfoBody"
+					android:text="@string/st_notifications_running_body" />
 
 			</LinearLayout>
 

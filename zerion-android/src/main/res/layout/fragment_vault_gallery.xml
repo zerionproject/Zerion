@@ -54,6 +54,39 @@
 
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/vt_gallery_all"
+                style="@style/Zerion.Vault.Chip"
+                android:layout_marginEnd="8dp"
+                android:text="@string/vt_gallery_all" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/vt_gallery_photos"
+                style="@style/Zerion.Vault.Chip"
+                android:layout_marginEnd="8dp"
+                android:text="@string/vt_gallery_photos" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/vt_gallery_videos"
+                style="@style/Zerion.Vault.Chip"
+                android:text="@string/vt_gallery_videos" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/vt_gallery_count"
+            style="@style/Zerion.Vault.Kicker"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp" />
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/gallery_grid"
             android:layout_width="match_parent"

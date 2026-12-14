@@ -19,7 +19,6 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
-import com.google.android.material.tabs.TabLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.activity.ZerionActivity;
@@ -33,6 +32,7 @@ import org.zerionproject.core.api.db.DbException;
 import org.zerionproject.core.api.sync.MessageId;
 import org.zerionproject.app.api.attachment.Attachment;
 import org.zerionproject.app.api.attachment.AttachmentHeader;
+import org.zerionproject.app.api.attachment.AttachmentReader;
 import org.zerionproject.app.api.conversation.ConversationManager;
 import org.zerionproject.app.api.conversation.ConversationMessageHeader;
 import org.zerionproject.app.api.messaging.PrivateMessageHeader;
@@ -54,9 +54,7 @@ import static com.professor.zerion.android.conversation.ConversationActivity.CON
 @ParametersNotNullByDefault
 public class AllMediaActivity extends ZerionActivity {
 
-	private static final int TAB_ALL = 0;
-	private static final int TAB_IMAGES = 1;
-	private static final int TAB_DOCUMENTS = 2;
+	private static final int COLUMNS = 3;
 
 	@Inject
 	ViewModelProvider.Factory viewModelFactory;
@@ -65,19 +63,22 @@ public class AllMediaActivity extends ZerionActivity {
 	@Inject
 	@DatabaseExecutor
 	Executor dbExecutor;
+	@Inject
+	AttachmentReader attachmentReader;
 
 	private ConversationViewModel viewModel;
 	private AttachmentRetriever attachmentRetriever;
 	private ContactId contactId;
 	private RecyclerView mediaGrid;
 	private MediaAdapter adapter;
-	private TabLayout tabLayout;
+	private TextView countLine;
 	private ProgressBar loadingIndicator;
 	private LinearLayout emptyState;
 	private TextView emptyText;
 
-	private int currentTab = TAB_ALL;
 	private final List<MediaItem> allMediaItems = new ArrayList<>();
+	@Nullable
+	private String contactName;
 
 	@Override
 	public void injectActivity(ActivityComponent component) {
@@ -110,28 +111,23 @@ public class AllMediaActivity extends ZerionActivity {
 		emptyState = findViewById(R.id.empty_state);
 		emptyText = findViewById(R.id.empty_text);
 
-		tabLayout = findViewById(R.id.tab_layout);
-		tabLayout.addTab(tabLayout.newTab().setText(R.string.all));
-		tabLayout.addTab(tabLayout.newTab().setText(R.string.media));
-		tabLayout.addTab(tabLayout.newTab().setText(R.string.documents));
-
-		tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
-			@Override
-			public void onTabSelected(TabLayout.Tab tab) {
-				currentTab = tab.getPosition();
-				filterAndDisplayMedia();
-			}
-
-			@Override
-			public void onTabUnselected(TabLayout.Tab tab) {}
-
-			@Override
-			public void onTabReselected(TabLayout.Tab tab) {}
+		countLine = findViewById(R.id.chMediaCount);
+		viewModel.getContactDisplayName().observe(this, name -> {
+			contactName = name;
+			showCounts();
 		});
 
 		mediaGrid = findViewById(R.id.media_grid);
-		mediaGrid.setLayoutManager(new GridLayoutManager(this, 3));
 		adapter = new MediaAdapter();
+		GridLayoutManager grid = new GridLayoutManager(this, COLUMNS);
+		grid.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+			@Override
+			public int getSpanSize(int position) {
+				return adapter.getItemViewType(position)
+						== AllMediaSections.ROW_TILE ? 1 : COLUMNS;
+			}
+		});
+		mediaGrid.setLayoutManager(grid);
 		mediaGrid.setAdapter(adapter);
 
 		loadMedia();
@@ -166,6 +162,8 @@ public class AllMediaActivity extends ZerionActivity {
 									pmh.getTimestamp(),
 									pmh.getId()
 							);
+							if (isDocument) item.size = storedSize(ah);
+							item.local = pmh.isLocal();
 							mediaItems.add(item);
 						}
 					}
@@ -190,44 +188,78 @@ public class AllMediaActivity extends ZerionActivity {
 		});
 	}
 
-	private void filterAndDisplayMedia() {
-		List<MediaItem> filtered = new ArrayList<>();
-
-		for (MediaItem item : allMediaItems) {
-			switch (currentTab) {
-				case TAB_ALL:
-					filtered.add(item);
-					break;
-				case TAB_IMAGES:
-					if (item.isImage || item.isVideo) {
-						filtered.add(item);
-					}
-					break;
-				case TAB_DOCUMENTS:
-					if (item.isDocument) {
-						filtered.add(item);
-					}
-					break;
-			}
+	private long storedSize(AttachmentHeader h) {
+		AttachmentReader reader = attachmentReader;
+		if (reader == null) return 0L;
+		try {
+			return Math.max(0L, reader.getStoredSize(h));
+		} catch (DbException | RuntimeException e) {
+			return 0L;
 		}
-
-		adapter.setItems(filtered);
-		showEmpty(filtered.isEmpty());
-		updateEmptyText();
 	}
 
-	private void updateEmptyText() {
-		switch (currentTab) {
-			case TAB_ALL:
-				emptyText.setText(R.string.no_media);
-				break;
-			case TAB_IMAGES:
-				emptyText.setText(R.string.no_media);
-				break;
-			case TAB_DOCUMENTS:
-				emptyText.setText(R.string.no_documents);
-				break;
+	private void filterAndDisplayMedia() {
+		adapter.setItems(new ArrayList<>(allMediaItems));
+		showEmpty(allMediaItems.isEmpty());
+		emptyText.setText(R.string.no_media);
+		showCounts();
+	}
+
+	private void showCounts() {
+		String counted = countLine(this, counts(allMediaItems));
+		if (!counted.isEmpty() && contactName != null
+				&& !contactName.trim().isEmpty()) {
+			counted = joined(this, contactName, counted);
 		}
+		countLine.setText(counted);
+		countLine.setVisibility(counted.isEmpty() ? View.GONE : View.VISIBLE);
+	}
+
+	private static int kind(MediaItem item) {
+		if (item.isImage) return AllMediaSections.KIND_PHOTO;
+		if (item.isVideo) return AllMediaSections.KIND_VIDEO;
+		return AllMediaSections.KIND_FILE;
+	}
+
+	private static AllMediaSections.Counts counts(List<MediaItem> items) {
+		int[] kinds = new int[items.size()];
+		for (int i = 0; i < kinds.length; i++) kinds[i] = kind(items.get(i));
+		return AllMediaSections.count(kinds);
+	}
+
+	static String countLine(android.content.Context ctx,
+			AllMediaSections.Counts c) {
+		android.content.res.Resources res = ctx.getResources();
+		String out = "";
+		if (c.photos > 0) {
+			out = res.getQuantityString(R.plurals.ch_media_count_photos,
+					c.photos, c.photos);
+		}
+		if (c.videos > 0) {
+			out = joined(ctx, out, res.getQuantityString(
+					R.plurals.ch_media_count_videos, c.videos, c.videos));
+		}
+		if (c.files > 0) {
+			out = joined(ctx, out, res.getQuantityString(
+					R.plurals.ch_media_count_files, c.files, c.files));
+		}
+		return out;
+	}
+
+	private static String joined(android.content.Context ctx, String first,
+			String second) {
+		if (first.isEmpty()) return second;
+		return ctx.getString(R.string.ch_media_join, first, second);
+	}
+
+	static String monthLabel(long monthStart, boolean withYear,
+			java.util.Locale locale, java.util.TimeZone zone) {
+		String pattern = android.text.format.DateFormat.getBestDateTimePattern(
+				locale, withYear ? "LLLLy" : "LLLL");
+		java.text.SimpleDateFormat format =
+				new java.text.SimpleDateFormat(pattern, locale);
+		format.setTimeZone(zone);
+		return format.format(new java.util.Date(monthStart));
 	}
 
 	private void showLoading(boolean show) {
@@ -261,6 +293,8 @@ public class AllMediaActivity extends ZerionActivity {
 		final boolean isDocument;
 		final long timestamp;
 		final MessageId messageId;
+		volatile long size;
+		volatile boolean local;
 		AttachmentItem attachmentItem;
 
 		MediaItem(AttachmentHeader header, boolean isImage, boolean isVideo,
@@ -277,77 +311,135 @@ public class AllMediaActivity extends ZerionActivity {
 	private class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.MediaViewHolder> {
 
 		private List<MediaItem> items = new ArrayList<>();
+		private List<AllMediaSections.Row> rows = new ArrayList<>();
 
 		void setItems(List<MediaItem> newItems) {
 			items = newItems;
+			long[] times = new long[items.size()];
+			int[] kinds = new int[items.size()];
+			for (int i = 0; i < times.length; i++) {
+				times[i] = items.get(i).timestamp;
+				kinds[i] = kind(items.get(i));
+			}
+			rows = AllMediaSections.rows(times, kinds,
+					System.currentTimeMillis(), java.util.TimeZone.getDefault(),
+					java.util.Locale.getDefault());
 			notifyDataSetChanged();
+		}
+
+		@Override
+		public int getItemViewType(int position) {
+			return rows.get(position).type;
 		}
 
 		@NonNull
 		@Override
 		public MediaViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+			int layout = viewType == AllMediaSections.ROW_HEADER
+					? R.layout.ch_item_media_header
+					: viewType == AllMediaSections.ROW_FILE
+					? R.layout.ch_item_media_file
+					: R.layout.item_media_thumbnail;
 			View view = LayoutInflater.from(parent.getContext())
-					.inflate(R.layout.item_media_thumbnail, parent, false);
+					.inflate(layout, parent, false);
 			return new MediaViewHolder(view);
 		}
 
 		@Override
 		public void onBindViewHolder(@NonNull MediaViewHolder holder, int position) {
-			MediaItem item = items.get(position);
-			holder.bind(item);
+			AllMediaSections.Row row = rows.get(position);
+			if (row.type == AllMediaSections.ROW_HEADER) holder.bindHeader(row);
+			else holder.bind(items.get(row.item));
 		}
 
 		@Override
 		public int getItemCount() {
-			return items.size();
+			return rows.size();
 		}
 
 		class MediaViewHolder extends RecyclerView.ViewHolder {
+			@Nullable
 			private final ImageView thumbnail;
-			private final LinearLayout documentOverlay;
+			@Nullable
 			private final TextView documentName;
+			@Nullable
+			private final TextView fileDetail;
+			@Nullable
 			private final ImageView documentIcon;
 
 			MediaViewHolder(@NonNull View itemView) {
 				super(itemView);
 				thumbnail = itemView.findViewById(R.id.thumbnail);
-				documentOverlay = itemView.findViewById(R.id.document_overlay);
 				documentName = itemView.findViewById(R.id.document_name);
+				fileDetail = itemView.findViewById(R.id.chFileDetail);
 				documentIcon = itemView.findViewById(R.id.document_icon);
 			}
 
-			void bind(MediaItem item) {
-				if (item.isImage || item.isVideo) {
-					documentOverlay.setVisibility(View.GONE);
-					thumbnail.setVisibility(View.VISIBLE);
+			void bindHeader(AllMediaSections.Row row) {
+				TextView label = (TextView) itemView;
+				if (row.header == AllMediaSections.HEADER_THIS_WEEK) {
+					label.setText(R.string.ch_media_this_week);
+				} else if (row.header == AllMediaSections.HEADER_FILES) {
+					label.setText(R.string.ch_media_files);
+				} else {
+					label.setText(monthLabel(row.monthStart, row.otherYear,
+							java.util.Locale.getDefault(),
+							java.util.TimeZone.getDefault()));
+				}
+			}
 
+			void bind(MediaItem item) {
+				if (thumbnail != null) {
 					itemView.setContentDescription(itemView.getContext()
 							.getString(item.isVideo ? R.string.video
 									: R.string.image));
-
 					if (item.isVideo) {
 						Glide.with(thumbnail).clear(thumbnail);
+						thumbnail.setScaleType(ImageView.ScaleType.CENTER);
+						thumbnail.setBackgroundResource(
+								R.drawable.bg_contact_card);
+						androidx.core.widget.ImageViewCompat.setImageTintList(
+								thumbnail, android.content.res.ColorStateList
+										.valueOf(com.professor.zerion.android
+												.util.UiUtils
+												.resolveColorAttribute(
+														thumbnail.getContext(),
+														R.attr.zerionColorAccentIcon)));
 						thumbnail.setImageResource(R.drawable.ic_video);
 						prepare(item);
 					} else {
+						thumbnail.setScaleType(
+								ImageView.ScaleType.CENTER_CROP);
+						thumbnail.setBackground(null);
+						androidx.core.widget.ImageViewCompat.setImageTintList(
+								thumbnail, null);
 						thumbnail.setImageResource(R.drawable.ic_image);
 						loadThumbnail(item, thumbnail);
 					}
 
-				} else {
-					thumbnail.setVisibility(View.GONE);
-					documentOverlay.setVisibility(View.VISIBLE);
-
+				} else if (documentName != null && documentIcon != null) {
+					android.content.Context ctx = itemView.getContext();
 					String contentType = item.header.getContentType();
-					if (contentType.startsWith("audio/")) {
-						documentName.setText(R.string.voice_message);
-					} else {
-						documentName.setText(
-								AttachmentKinds.name(contentType));
-					}
+					String name = ctx.getString(contentType.startsWith("audio/")
+							? R.string.voice_message
+							: AttachmentKinds.name(contentType));
+					documentName.setText(name);
 					documentIcon.setImageResource(
 							AttachmentKinds.icon(contentType));
-					itemView.setContentDescription(documentName.getText());
+					String date = android.text.format.DateUtils
+							.getRelativeTimeSpanString(item.timestamp,
+									System.currentTimeMillis(),
+									android.text.format.DateUtils.DAY_IN_MILLIS,
+									android.text.format.DateUtils
+											.FORMAT_ABBREV_MONTH).toString();
+					String detail = item.size > 0
+							? ctx.getString(R.string.ch_media_join,
+							android.text.format.Formatter.formatShortFileSize(
+									ctx, item.size), date)
+							: date;
+					if (fileDetail != null) fileDetail.setText(detail);
+					itemView.setContentDescription(ctx.getString(
+							R.string.attachment_row_description, name, detail));
 				}
 
 				itemView.setOnClickListener(v -> openMedia(item));
@@ -423,8 +515,9 @@ public class AllMediaActivity extends ZerionActivity {
 			Intent intent = new Intent(this, ImageActivity.class);
 			intent.putParcelableArrayListExtra(ImageActivity.ATTACHMENTS, attachments);
 			intent.putExtra(ImageActivity.ATTACHMENT_POSITION, 0);
-			intent.putExtra(ImageActivity.NAME,
-					getString(R.string.media));
+			intent.putExtra(ImageActivity.NAME, item.local
+					? getString(R.string.you)
+					: contactName == null ? "" : contactName);
 			intent.putExtra(ImageActivity.DATE, item.timestamp);
 			intent.putExtra(ImageActivity.ITEM_ID, item.messageId.getBytes());
 			startActivity(intent);

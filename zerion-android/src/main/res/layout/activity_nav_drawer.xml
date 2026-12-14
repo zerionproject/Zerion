@@ -151,9 +151,90 @@
 			android:letterSpacing="-0.01"
 			android:singleLine="true"
 			android:ellipsize="end"
-			app:layout_constraintEnd_toStartOf="@+id/fabCompose"
+			app:layout_constraintEnd_toStartOf="@+id/hmSearchButton"
 			app:layout_constraintStart_toStartOf="parent"
 			app:layout_constraintTop_toBottomOf="@+id/profileIcon" />
+
+		<ImageButton
+			android:id="@+id/hmSearchButton"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:layout_marginEnd="8dp"
+			android:background="@drawable/bg_circle_button"
+			android:contentDescription="@string/search"
+			android:padding="13dp"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_search"
+			app:layout_goneMarginEnd="8dp"
+			app:layout_constraintBottom_toBottomOf="@+id/toolbarTitle"
+			app:layout_constraintEnd_toStartOf="@+id/fabCompose"
+			app:layout_constraintTop_toTopOf="@+id/toolbarTitle"
+			app:tint="?attr/zerionColorOnSurface" />
+
+		<TextView
+			android:id="@+id/hmCountLine"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="8dp"
+			android:layout_marginTop="2dp"
+			android:layout_marginEnd="8dp"
+			android:letterSpacing="0.08"
+			android:textAllCaps="true"
+			android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+			android:textColor="?attr/zerionColorOnSurfaceMuted"
+			app:layout_constraintEnd_toEndOf="parent"
+			app:layout_constraintStart_toStartOf="parent"
+			app:layout_constraintTop_toBottomOf="@+id/toolbarTitle" />
+
+		<LinearLayout
+			android:id="@+id/hmSearchBar"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="8dp"
+			android:layout_marginTop="8dp"
+			android:layout_marginEnd="8dp"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:visibility="gone"
+			app:layout_constraintEnd_toEndOf="parent"
+			app:layout_constraintStart_toStartOf="parent"
+			app:layout_constraintTop_toBottomOf="@+id/hmCountLine">
+
+			<EditText
+				android:id="@+id/hmSearchField"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:background="@drawable/bg_search_field"
+				android:drawableStart="@drawable/ic_search"
+				android:drawablePadding="10dp"
+				android:drawableTint="?attr/zerionColorOnSurfaceMuted"
+				android:hint="@string/hm_search_hint"
+				android:imeOptions="actionSearch"
+				android:importantForAutofill="no"
+				android:inputType="text"
+				android:maxLines="1"
+				android:minHeight="48dp"
+				android:paddingStart="16dp"
+				android:paddingEnd="16dp"
+				android:saveEnabled="false"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurface"
+				android:textColorHint="?attr/zerionColorOnSurfaceMuted" />
+
+			<ImageButton
+				android:id="@+id/hmSearchClose"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:layout_marginStart="8dp"
+				android:background="@drawable/bg_circle_button"
+				android:contentDescription="@string/hm_search_close"
+				android:padding="13dp"
+				android:scaleType="fitCenter"
+				android:src="@drawable/ic_close"
+				app:tint="?attr/zerionColorOnSurface" />
+
+		</LinearLayout>
 
 		<com.google.android.material.floatingactionbutton.FloatingActionButton
 			android:id="@+id/fabCompose"

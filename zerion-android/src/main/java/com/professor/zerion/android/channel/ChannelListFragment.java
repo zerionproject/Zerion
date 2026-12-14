@@ -11,7 +11,6 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.material.checkbox.MaterialCheckBox;
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
 import com.professor.zerion.android.util.ActionSheet;
 import com.google.android.material.textfield.TextInputEditText;
@@ -71,6 +70,8 @@ public class ChannelListFragment extends BaseFragment
 
 	@Nullable
 	private HomeList home;
+	@Nullable
+	private com.professor.zerion.android.grouptr.HomeListFooter footer;
 	private int generation = 0;
 
 	@Override
@@ -87,6 +88,8 @@ public class ChannelListFragment extends BaseFragment
 		home = HomeList.inflate(inflater, container, this, ioExecutor,
 				R.drawable.ic_channels, R.string.channels_list_empty, 0);
 		home.reloadWhenAPreviewExpires(this::loadChannels);
+		footer = com.professor.zerion.android.grouptr.HomeListFooter.attach(
+				home, R.layout.view_grouptr_channel_list_footer);
 		return home.getView();
 	}
 
@@ -95,6 +98,7 @@ public class ChannelListFragment extends BaseFragment
 		super.onDestroyView();
 		if (home != null) home.release();
 		home = null;
+		footer = null;
 	}
 
 	private static final long RELOAD_DEBOUNCE_MS = 250L;
@@ -161,6 +165,7 @@ public class ChannelListFragment extends BaseFragment
 				if (home == null || load != generation) return;
 				if (error) home.showError(items);
 				else home.show(items);
+				if (footer != null) footer.show(!error && !rows.isEmpty());
 			});
 		});
 	}
@@ -284,55 +289,11 @@ public class ChannelListFragment extends BaseFragment
 	}
 
 	public void showCreateDialog() {
-		View view = LayoutInflater.from(requireContext()).inflate(
-				R.layout.dialog_create_channel, null);
-		TextInputEditText nameInput =
-				view.findViewById(R.id.channelCreateNameInput);
-		TextInputEditText descInput =
-				view.findViewById(R.id.channelCreateDescriptionInput);
-		android.widget.RadioGroup group = view.findViewById(
-				R.id.channelCreateVisibilityGroup);
-		MaterialCheckBox approvalCheckbox = view.findViewById(
-				R.id.channelCreateRequireApprovalCheckbox);
-		matchApprovalToAccess(group, approvalCheckbox);
-		group.setOnCheckedChangeListener((g, checkedId) ->
-				matchApprovalToAccess(group, approvalCheckbox));
-
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.channels_create_title)
-				.setView(view)
-				.setPositiveButton(R.string.channels_create_action,
-						(d, w) -> handleCreate(nameInput, descInput, group,
-								approvalCheckbox))
-				.setNegativeButton(android.R.string.cancel, null)
-				.show();
+		ChannelCreateDialog.show(requireContext(), this::createChannel);
 	}
 
-	private static void matchApprovalToAccess(
-			android.widget.RadioGroup group, MaterialCheckBox approval) {
-		boolean publicChannel = group.getCheckedRadioButtonId()
-				== R.id.channelCreatePublicRadio;
-		approval.setEnabled(!publicChannel);
-		if (publicChannel) approval.setChecked(false);
-	}
-
-	private void handleCreate(TextInputEditText nameInput,
-			TextInputEditText descInput, android.widget.RadioGroup group,
-			MaterialCheckBox approvalCheckbox) {
-		String name = nameInput.getText() == null
-				? "" : nameInput.getText().toString().trim();
-		String desc = descInput.getText() == null
-				? "" : descInput.getText().toString().trim();
-		if (name.isEmpty()) {
-			Toast.makeText(requireContext(),
-					R.string.channels_create_error_name,
-					Toast.LENGTH_SHORT).show();
-			return;
-		}
-		boolean publicChannel = group.getCheckedRadioButtonId()
-				== R.id.channelCreatePublicRadio;
-		boolean requiresApproval = !publicChannel
-				&& approvalCheckbox.isChecked();
+	private void createChannel(String name, String desc,
+			boolean publicChannel, boolean requiresApproval) {
 		ioExecutor.execute(() -> {
 			try {
 				ChannelState created = channelManager.createChannel(

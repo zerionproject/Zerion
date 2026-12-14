@@ -49,11 +49,12 @@ public class StartupFailureActivity extends BaseActivity implements
 			return;
 		}
 
+		if (result == StartResult.CLOCK_ERROR) {
+			showInitialFragment(ErrorFragment.newClockInstance());
+			return;
+		}
 		int errorRes;
 		switch (result) {
-			case CLOCK_ERROR:
-				errorRes = R.string.startup_failed_clock_error;
-				break;
 			case DATA_TOO_OLD_ERROR:
 				errorRes = R.string.startup_failed_data_too_old_error;
 				break;

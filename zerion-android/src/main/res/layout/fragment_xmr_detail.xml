@@ -67,201 +67,123 @@
             android:paddingBottom="96dp">
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_settings_group"
-                android:orientation="vertical"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:paddingTop="14dp"
-                android:paddingBottom="10dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="center_horizontal"
-                android:paddingTop="10dp"
-                android:paddingBottom="4dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/wallet_asset_monero"
-                    android:textColor="@color/zerion_text_secondary"
-                    android:textSize="13sp"
-                    android:textAllCaps="true"
-                    android:letterSpacing="0.08"
-                    android:layout_marginBottom="4dp" />
-
-                <TextView
-                    android:id="@+id/xmr_balance_value"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/zerion_text_primary"
-                    android:textSize="32sp"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/space_grotesk"
-                    android:maxLines="1"
-                    android:text="0.000000000000 XMR" />
-
-                <TextView
-                    android:id="@+id/xmr_unlocked_value"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:textColor="@color/zerion_text_secondary"
-                    android:textSize="14sp"
-                    android:maxLines="1"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/xmr_sync_status"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:textColor="@color/zerion_text_secondary"
-                    android:textSize="13sp"
-                    android:gravity="center"
-                    android:maxLines="2" />
-
-                <TextView
-                    android:id="@+id/xmr_backup_notice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:textColor="@color/zerion_destructive_text"
-                    android:textSize="12sp"
-                    android:gravity="center"
-                    android:visibility="gone" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal"
-                android:baselineAligned="false">
-
-                <LinearLayout
-                    android:id="@+id/xmr_btn_send"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:paddingVertical="8dp"
-                    android:alpha="0.4"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <FrameLayout
-                        android:layout_width="54dp"
-                        android:layout_height="54dp"
-                        android:background="@drawable/bg_wallet_action">
-
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/social_send_now_white"
-                            app:tint="@color/zerion_text_secondary"
-                            android:importantForAccessibility="no" />
-
-                    </FrameLayout>
+                    android:layout_marginBottom="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="4dp">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
-                        android:text="@string/wallet_xmr_send_soon"
-                        android:textColor="@color/zerion_text_secondary"
-                        android:textSize="12sp"
-                        android:maxLines="1" />
+                        android:id="@+id/vt_xmr_network"
+                        style="@style/Zerion.Vault.Kicker"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="8dp" />
+
+                    <TextView
+                        style="@style/Zerion.Vault.Pill"
+                        android:text="@string/vt_self_custody" />
 
                 </LinearLayout>
 
-                <LinearLayout
-                    android:id="@+id/xmr_btn_receive"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:paddingVertical="8dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <FrameLayout
-                        android:layout_width="54dp"
-                        android:layout_height="54dp"
-                        android:background="@drawable/bg_wallet_action_primary">
-
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/ic_call_received"
-                            app:tint="?attr/zerionColorOnAccent"
-                            android:importantForAccessibility="no" />
-
-                    </FrameLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
-                        android:text="@string/wallet_receive"
-                        android:textColor="@color/zerion_text_primary"
-                        android:textSize="12sp"
-                        android:maxLines="1" />
-
-                </LinearLayout>
+            <TextView
+                android:id="@+id/xmr_backup_notice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_chat_banner"
+                android:drawablePadding="12dp"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="10dp"
+                android:text="@string/wallet_xmr_phrase_not_verified"
+                android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+                android:textColor="?attr/zerionColorOnSurface"
+                android:visibility="gone"
+                app:drawableEndCompat="@drawable/ic_chevron_right"
+                app:drawableStartCompat="@drawable/ic_warning"
+                app:drawableTint="?attr/zerionColorWarning" />
 
                 <LinearLayout
-                    android:id="@+id/xmr_btn_refresh"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:paddingVertical="8dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <FrameLayout
-                        android:layout_width="54dp"
-                        android:layout_height="54dp"
-                        android:background="@drawable/bg_wallet_action">
-
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/ic_refresh"
-                            app:tint="?attr/zerionColorAccentIcon"
-                            android:importantForAccessibility="no" />
-
-                    </FrameLayout>
+                    style="@style/Zerion.Vault.Card"
+                    android:paddingBottom="8dp">
 
                     <TextView
+                        style="@style/Zerion.Vault.Kicker.Accent"
+                        android:text="@string/wallet_xmr_send_available_label" />
+
+                    <TextView
+                        android:id="@+id/xmr_balance_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
-                        android:text="@string/wallet_refresh"
-                        android:textColor="@color/zerion_text_secondary"
-                        android:textSize="12sp"
-                        android:maxLines="1" />
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="@style/TextAppearance.Zerion.Vault.Figure"
+                        android:textColor="?attr/zerionColorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/xmr_unlocked_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+                        android:textColor="?attr/zerionColorOnSurfaceMuted"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/xmr_sync_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:textAppearance="@style/TextAppearance.Zerion.Caption"
+                        android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/xmr_btn_receive"
+                            style="@style/Zerion.Vault.Pillbutton"
+                            android:layout_marginEnd="6dp"
+                            android:text="@string/wallet_receive" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/xmr_btn_send"
+                            style="@style/Zerion.Vault.Pillbutton.Primary"
+                            android:layout_marginStart="6dp"
+                            android:text="@string/wallet_send" />
+
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/xmr_btn_refresh"
+                            style="@style/Zerion.Button.Text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="4dp"
+                            android:minHeight="48dp"
+                            android:text="@string/wallet_refresh"
+                            app:icon="@drawable/ic_refresh"
+                            app:iconTint="?attr/zerionColorAccentIcon" />
+
+
+                    </LinearLayout>
 
                 </LinearLayout>
-
-            </LinearLayout>
-
-            </LinearLayout>
 
             <TextView
                 style="@style/Zerion.Settings.SectionHeader"

@@ -9,11 +9,4 @@
 		android:title="@string/save_image"
 		app:iconTint="?attr/zerionColorOnScrim"
 		app:showAsAction="always"/>
-
-	<item
-		android:id="@+id/action_open_elsewhere"
-		android:icon="@drawable/ic_open_in_new"
-		android:title="@string/media_viewer_open_elsewhere"
-		app:iconTint="?attr/zerionColorOnScrim"
-		app:showAsAction="always"/>
 </menu>

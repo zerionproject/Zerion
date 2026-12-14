@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:layout_marginTop="12dp"
+	android:background="@drawable/hm_bg_card_danger"
+	android:orientation="vertical"
+	android:padding="16dp">
+
+	<TextView
+		android:id="@+id/hmCheckName"
+		style="@style/Hm.CardCaption"
+		android:textColor="?attr/zerionColorDangerText"
+		tools:text="Bootloader" />
+
+	<TextView
+		android:id="@+id/hmCheckText"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="6dp"
+		android:lineSpacingMultiplier="1.15"
+		android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+		android:textColor="?attr/zerionColorOnSurface"
+		tools:text="@string/hardened_reason_bootloader" />
+
+</LinearLayout>

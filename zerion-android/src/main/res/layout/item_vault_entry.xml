@@ -36,38 +36,43 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
+            <TextView
+                android:id="@+id/item_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+                android:textColor="?attr/zerionColorOnSurface" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/item_title"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:ellipsize="end"
-                    android:maxLines="1" />
 
                 <ImageView
                     android:id="@+id/lock_icon"
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="6dp"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_lock"
-                    android:tint="?attr/colorControlNormal"
-                    android:visibility="gone" />
+                    android:visibility="gone"
+                    app:tint="?attr/zerionColorOnSurfaceMuted" />
+
+                <TextView
+                    android:id="@+id/item_subtitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+                    android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/item_subtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="14sp"
-                android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
         </LinearLayout>
 
@@ -75,7 +80,8 @@
             android:id="@+id/item_date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="12sp"
+            android:layout_marginStart="12dp"
+            android:textAppearance="@style/TextAppearance.Zerion.Meta"
             android:textColor="?attr/zerionColorOnSurfaceMuted"
             android:layout_gravity="center_vertical" />
 

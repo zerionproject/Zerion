@@ -156,22 +156,38 @@ public class ProfilesFragment extends Fragment {
 				R.layout.row_profile_entry, profilesListGroup, false);
 		TextView titleView = row.findViewById(R.id.profile_row_title);
 		TextView summaryView = row.findViewById(R.id.profile_row_summary);
-		android.widget.ImageView chevron =
-				row.findViewById(R.id.profile_row_chevron);
+		TextView letterView = row.findViewById(R.id.st_profile_letter);
 		String display = (name == null || name.isEmpty()
 				|| !isReadableText(name))
 				? getString(R.string.profiles_row_unknown_name) : name;
 		titleView.setText(display);
-		summaryView.setText(R.string.profiles_row_active);
-		chevron.setVisibility(View.GONE);
-		row.setClickable(false);
-		row.setFocusable(false);
+		letterView.setText(firstLetter(display));
+		summaryView.setText(getString(R.string.st_profile_summary_format,
+				getString(R.string.profiles_section_current),
+				getString(R.string.profiles_row_active)));
 		return row;
 	}
 
+	static String firstLetter(String name) {
+		String trimmed = name.trim();
+		if (trimmed.isEmpty()) return "";
+		int end = trimmed.offsetByCodePoints(0, 1);
+		return trimmed.substring(0, end).toUpperCase(
+				java.util.Locale.getDefault());
+	}
+
 	private void showAddProfileDialog() {
-		View dialogView = getLayoutInflater().inflate(
-				R.layout.dialog_add_profile, null);
+		android.app.Dialog dlg = new android.app.Dialog(requireContext(),
+				R.style.ZerionFullScreenDialogTheme);
+		com.professor.zerion.android.util.DialogThemes.applyOverlays(
+				dlg.getContext());
+		View dialogView = LayoutInflater.from(dlg.getContext()).inflate(
+				R.layout.dialog_add_profile, null, false);
+		dlg.setContentView(dialogView);
+		fillScreen(dlg, dialogView);
+		com.professor.zerion.android.security.SecureDialogs.applyHostPolicy(
+				dlg);
+		com.professor.zerion.android.security.SecureDialogs.protectSecret(dlg);
 		TextInputLayout nameLayout =
 				dialogView.findViewById(R.id.profile_name_layout);
 		TextInputEditText nameInput =
@@ -191,23 +207,57 @@ public class ProfilesFragment extends Fragment {
 		if (pwConfirmLayout != null) pwConfirmLayout.setHint(
 				getString(R.string.profiles_add_password_confirm_hint));
 
-		androidx.appcompat.app.AlertDialog dlg =
-				new SecureAlertDialogBuilder(requireContext())
-						.setTitle(R.string.profiles_add_dialog_title)
-						.setMessage(R.string.profiles_add_dialog_message)
-						.setView(dialogView)
-						.setPositiveButton(R.string.profiles_add_title, null)
-						.setNegativeButton(R.string.cancel, null)
-						.create();
-		dlg.setOnShowListener(dd -> dlg.getButton(
-				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+		dialogView.findViewById(R.id.st_create_close)
+				.setOnClickListener(x -> dlg.dismiss());
+		dialogView.findViewById(R.id.st_create_submit)
 				.setOnClickListener(x -> {
 					if (handleAddProfileSubmit(nameInput, pwInput,
 							pwConfirmInput)) {
 						dlg.dismiss();
 					}
-				}));
+				});
+		dlg.setOnDismissListener(d -> {
+			clearField(pwInput);
+			clearField(pwConfirmInput);
+		});
 		dlg.show();
+	}
+
+	private static void clearField(@Nullable EditText field) {
+		if (field == null) return;
+		android.text.Editable text = field.getText();
+		if (text != null) text.clear();
+	}
+
+	private static void fillScreen(android.app.Dialog dialog, View root) {
+		android.view.Window w = dialog.getWindow();
+		if (w == null) return;
+		w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT,
+				ViewGroup.LayoutParams.MATCH_PARENT);
+		w.setSoftInputMode(android.view.WindowManager.LayoutParams
+				.SOFT_INPUT_ADJUST_RESIZE);
+		androidx.core.view.WindowCompat.setDecorFitsSystemWindows(w, false);
+		w.setStatusBarColor(android.graphics.Color.TRANSPARENT);
+		w.setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+		boolean night = (root.getResources().getConfiguration().uiMode
+				& android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+				== android.content.res.Configuration.UI_MODE_NIGHT_YES;
+		androidx.core.view.WindowInsetsControllerCompat bars =
+				androidx.core.view.WindowCompat.getInsetsController(w,
+						w.getDecorView());
+		bars.setAppearanceLightStatusBars(!night);
+		bars.setAppearanceLightNavigationBars(!night);
+		androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root,
+				(view, insets) -> {
+					androidx.core.graphics.Insets area = insets.getInsets(
+							androidx.core.view.WindowInsetsCompat.Type
+									.systemBars()
+									| androidx.core.view.WindowInsetsCompat
+									.Type.ime());
+					view.setPadding(area.left, area.top, area.right,
+							area.bottom);
+					return insets;
+				});
 	}
 
 	private boolean handleAddProfileSubmit(@Nullable EditText nameInput,

@@ -31,8 +31,6 @@
 	<string name="setup_title">Welcome to Zerion</string>
 	<string name="login_tagline">Private messaging over Tor</string>
 	<string name="setup_password_subtitle">This account encryption password is required. It protects your encrypted account and database on this device. Choose a strong, unique one.</string>
-	<string name="startup_open_database_subtitle">Decrypting your local database…</string>
-	<string name="settings_section_header">SETTINGS</string>
 	<string name="settings_developer_section_header">DEVELOPER</string>
 	<string name="settings_change_avatar">Change avatar</string>
 	<string name="display_settings_summary">Language and theme</string>
@@ -109,7 +107,6 @@
 		<item quantity="other">Active · %d devices in range</item>
 	</plurals>
 	<string name="settings_section_alerts">ALERTS</string>
-	<string name="settings_section_sounds_vibration">SOUNDS &amp; VIBRATION</string>
 	<string name="settings_section_appearance">APPEARANCE</string>
 	<string name="identity_section_title">Identity verification</string>
 	<string name="identity_safety_number_label">Safety number</string>
@@ -147,17 +144,10 @@
 	<string name="settings_default_value">Default</string>
 	<string name="settings_theme_system_default">System default</string>
 	<string name="settings_theme_dark">Dark</string>
-	<string name="vault_stat_notes">Notes</string>
-	<string name="vault_stat_images">Images</string>
-	<string name="vault_stat_documents">Documents</string>
 	<string name="vault_card_notes_title">Secure notes</string>
-	<string name="vault_card_notes_subtitle">Encrypted text notes</string>
 	<string name="vault_card_gallery_title">Gallery</string>
-	<string name="vault_card_gallery_subtitle">Photos &amp; videos</string>
 	<string name="vault_card_documents_title">Documents</string>
-	<string name="vault_card_documents_subtitle">PDFs &amp; files</string>
 	<string name="vault_card_passwords_title">Passwords</string>
-	<string name="vault_card_passwords_subtitle">Credentials vault</string>
 	<string name="vault_password_add_action">Add password</string>
 	<string name="vault_document_add_action">Add document</string>
 	<string name="vault_passwords_empty_title">No passwords saved</string>
@@ -271,8 +261,6 @@
 	<string name="dnkm_huawei_app_launch_text">Tap the button below, open the \"App launch\" screen and make sure Zerion is set to \"Manage manually\".</string>
 	<string name="dnkm_huawei_app_launch_help">If Zerion is not set to \"Manage manually\" in the \"App launch\" screen, it cannot run in the background.</string>
 	<string name="dnkm_xiaomi_text">To run in the background, Zerion needs to be locked to the recent apps list.</string>
-	<string name="dnkm_xiaomi_button">Protect Zerion</string>
-	<string name="dnkm_xiaomi_help">If Zerion is not locked to the recent apps list, it cannot run in the background.</string>
 	<string name="dnkm_xiaomi_dialog_body_old">1. Open the recent apps list (also called the app switcher)\n\n2. Swipe down on the image of Zerion to show the padlock icon\n\n3. If the padlock is not locked, tap to lock it</string>
 	<string name="dnkm_xiaomi_dialog_body_new">1. Open the recent apps list (also called the app switcher)\n\n2. If Zerion has a small image of a padlock next to its name then you don\'t need to do anything\n\n3. If there\'s no padlock, press and hold the image of Zerion until the padlock button appears, then tap it</string>
 	<string name="dnkm_xiaomi_lock_apps_text">Tap the button below to open the security settings. Tap \"Boost speed\", then tap \"Lock apps\", and make sure Zerion is set to \"Locked\".</string>
@@ -319,7 +307,6 @@
 	<string name="dialog_message_max_attempts">Too many failed sign-in attempts. All data will be deleted for security.</string>
 	<string name="dialog_button_understand">I understand</string>
 	<string name="startup_failed_activity_title">Zerion startup failure</string>
-	<string name="startup_failed_clock_error">Zerion could not start because your device\'s clock is wrong.\n\nSet your device\'s clock to the right time and try again.</string>
 	<string name="startup_failed_db_error">Zerion could not open the database containing your account, your contacts and your messages.\n\nUpgrade to the latest version of the app and try again, or set up a new account by choosing \'Forgot your password?\' at the password prompt.</string>
 	<string name="startup_failed_database_corrupt">Your database has become corrupted and cannot be recovered.\n\nFor your security, Zerion does not store backups of your data. You will need to set up a new account by choosing \'Forgot your password?\' at the password prompt.\n\nThis can happen after an unexpected shutdown or storage failure.</string>
 	<string name="startup_failed_data_too_old_error">Your account was created with an old version of this app and cannot be opened with this version.\n\nYou must either reinstall the old version or set up a new account by choosing \'Forgot your password?\' at the password prompt.</string>
@@ -524,7 +511,6 @@
 	<string name="channels_no_access_toast">You no longer have access to this channel. Ask the owner for a new invite link.</string>
 	<string name="hardened_mode_title">Hardened mode</string>
 	<string name="hardened_mode_summary_format">%1$d of 3 on</string>
-	<string name="hardened_mode_dialog_title">Hardened mode</string>
 	<string name="hardened_mode_strict_boot_label">Refuse to start on tampered devices (unlocked bootloader or modified system)</string>
 	<string name="hardened_mode_tamper_label">Refuse to start when a debugger, root, or hooking framework is detected</string>
 	<string name="hardened_mode_usb_panic_label">Sign out (or wipe) when a USB cable enables ADB or file transfer</string>
@@ -831,7 +817,6 @@
 	<string name="tor_rotation_in_progress">Rotating to new address</string>
 	<string name="tor_rotation_explainer">Old address still active. Contacts migrate as they reconnect.</string>
 	<string name="onion_rotation_section_title">ONION ROTATION</string>
-	<string name="renewal_waiting_message">Zerion is renewing how your contacts reach you. This finishes once the contacts below are online again, or once you remove them. Tap a contact to open the chat.</string>
 	<string name="renewal_waiting_last_seen">Last seen %1$s</string>
 	<string name="rotation_notification_channel_title">Address rotations</string>
 	<string name="rotation_notification_own_body">Your secure address was changed. Your contacts move to the new address automatically, and the old address is then retired.</string>
@@ -863,7 +848,6 @@
 	<string name="ellipsis">…</string>
 	<string name="text_too_long">Text is too long</string>
 	<string name="fix">Fix</string>
-	<string name="help">Help</string>
 	<string name="sorry">Sorry</string>
 	<string name="error_start_activity">No app found for this</string>
 	<string name="status_heading">Status:</string>
@@ -1042,7 +1026,6 @@
 	<string name="media_refused_cannot_clean">Zerion could not remove the hidden information (such as location or device details) from this file, so it was not sent. This happens with AVI and other older video formats, TIFF and camera RAW photos, some Ogg files and damaged files. Convert it to MP4, JPEG, PNG or MP3 and try again.</string>
 	<string name="media_refused_too_large">This file is too large for Zerion to remove its hidden information (such as location or device details) on this phone, so it was not sent. Make it smaller and try again.</string>
 	<string name="no_images">No images shared yet</string>
-	<string name="no_documents">No documents shared yet</string>
 	<string name="chat_settings">Chat settings</string>
 	<string name="clear_chat">Clear chat</string>
 	<string name="clear_chat_dialog_title">Clear chat history?</string>
@@ -1102,11 +1085,8 @@
 	<string name="identity_numbers_differ_message">Leave this contact unverified. Check that both phones show the same version of the safety number, because a version 1 number never matches a version 2 number. If the same version still differs, someone may be intercepting your conversation. Delete the contact and add each other again in person.</string>
 	<string name="verify_to_send_media_open_info">Open contact info</string>
 	<string name="trust_indicator">Trust indicator</string>
-	<string name="all">All</string>
 	<string name="images">Images</string>
-	<string name="documents">Documents</string>
 	<string name="message_auto_delete_indicator">Disappearing message</string>
-	<string name="document">Document</string>
 	<string name="image">Image</string>
 	<string name="contact">Contact</string>
 	<string name="set_contact_alias">Change contact name</string>
@@ -1152,7 +1132,6 @@
 	<string name="contact_blocked">Contact has been blocked</string>
 	<string name="unknown_contact">Unknown contact</string>
 	<string name="keystore_unavailable_title">Secure storage unavailable</string>
-	<string name="keystore_unavailable_message">The secure key store on this device is not responding, so nothing can run safely right now. Restart the device and try again.</string>
 	<string name="keystore_unavailable_close">Close</string>
 	<string name="vault_unlock_first_settings">Unlock the vault first to access settings</string>
 	<string name="dialog_password_hint">Password</string>
@@ -1257,7 +1236,6 @@
 	<string name="secret_note_waiting">Waiting to be read</string>
 	<string name="secret_note_read">Read</string>
 	<string name="secret_note_expired">This note has been deleted</string>
-	<string name="secret_note_hint">Type your message, then tap 🔒 to send as secret note</string>
 	<string name="secret_note_button_desc">Send as secret note</string>
 	<string name="secret_note_timer_title">Self-destruct timer</string>
 	<string name="secret_note_timer_direct">After reading</string>
@@ -1514,14 +1492,11 @@
 	<string name="backup_password_confirm_hint">Confirm passphrase</string>
 	<string name="backup_new_password_hint">New password for this device</string>
 	<string name="backup_new_password_confirm_hint">Confirm new password</string>
-	<string name="backup_export_warning">This file contains your whole account. Anyone who opens it with the passphrase becomes you. Choose a strong passphrase and keep the file somewhere safe.</string>
 	<string name="backup_import_warning">Enter the backup passphrase, then set a new password to protect this account on this device.</string>
 	<string name="backup_export_in_progress">Creating backup</string>
-	<string name="about_section_app">Application</string>
 	<string name="settings_section_account">Account</string>
 	<string name="backup_export_success">Backup saved</string>
 	<string name="backup_export_success_title">Backup saved</string>
-	<string name="backup_export_warning_after">This backup holds your account, contacts and messages, but not your Vault entries. Export the Vault separately from the Vault screen if you use it. The backup is protected only by your passphrase, so keep it somewhere safe and delete the file once you have moved your account to the other phone. Your contacts\' connection keys change as you keep talking to them; this phone keeps them unchanged for 24 hours, so restore the backup within that time. A backup restored later may not reach some contacts until you add each other again.</string>
 	<string name="backup_export_failed">Could not create the backup</string>
 	<string name="backup_export_not_signed_in">Sign in first, then create a backup.</string>
 	<string name="backup_export_too_large">This account is too large to back up on this phone. The app does not have enough memory for it.</string>
@@ -1550,14 +1525,12 @@
 	<string name="transfer_code_message">The new phone now shows a 6-digit code. Type it here. The account is sent only to the phone that shows this code.</string>
 	<string name="transfer_code_hint">6-digit code</string>
 	<string name="transfer_code_confirm">Send account</string>
-	<string name="transfer_code_show">Enter this code on the old phone:\n\n%1$s</string>
 	<string name="transfer_done_title">Done</string>
 	<string name="transfer_failed_title">Transfer failed</string>
 	<string name="transfer_failed_message">Make sure both phones are connected to Tor and try again.</string>
 	<string name="transfer_receive_done_message">Account received. Sign in with the password you just set.</string>
 	<string name="transfer_send_done_message">Account sent, but the new phone did not confirm the import. To avoid running the same identity on two phones, remove Zerion from this phone once the account works on the new one.</string>
 	<string name="transfer_moved_title">Account moved</string>
-	<string name="transfer_send_moved_message">The new phone confirmed the import. This account now runs there and no longer connects from this phone. Vault files and wallets are not part of a transfer: move them before you delete this profile in Settings, Profiles.</string>
 	<string name="transfer_status_publishing">Preparing a one-time address</string>
 	<string name="transfer_status_connecting">Connecting over Tor</string>
 	<string name="transfer_status_authenticating">Connecting securely</string>
@@ -1678,10 +1651,8 @@
 	<string name="panic_app_setting_none">None</string>
 	<string name="dialog_title_connect_panic_app">Confirm panic app</string>
 	<string name="dialog_message_connect_panic_app">Allow %1$s to trigger destructive panic button actions?</string>
-	<string name="panic_setting_destructive_action">Destructive actions</string>
 	<string name="panic_setting_signout_title">Sign out</string>
 	<string name="panic_setting_signout_summary">Sign out of Zerion if a panic button is pressed</string>
-	<string name="panic_setting_signout_needs_app">Choose a panic button app below first. Only that app can sign you out.</string>
 	<string name="purge_setting_title">Delete account</string>
 	<string name="purge_setting_summary">Delete your Zerion account if a panic button is pressed. Caution: This permanently deletes your identities, contacts and messages.</string>
 
@@ -1728,10 +1699,6 @@
 	<string name="zerion_version">Zerion version: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">Link copied. Open it in Tor Browser to keep your IP private.</string>
 	<string name="tor_version">Tor version: %s</string>
-	<string name="links">Links</string>
-	<string name="zerion_website">\u2022 <a href="https://zerion.chat">Website</a></string>
-	<string name="zerion_source_code">\u2022 <a href="https://github.com/zerionproject">Source code</a></string>
-	<string name="zerion_privacy_policy">\u2022 <a href="https://zerion.chat/privacy-policy.html">Privacy Policy</a></string>
 	<string name="translator_thanks">Thanks to all the contributors at the Localization Lab</string>
 
 	<string name="disappearing_messages_title">Disappearing messages</string>
@@ -1774,8 +1741,6 @@
 	<string name="progress_title_logout">Signing out of Zerion…</string>
 
 	<string name="screen_filter_title">Screen overlay detected</string>
-	<string name="screen_filter_body">Another app is drawing on top of Zerion. To protect your security, Zerion will not respond to touches while that app is on top.\n\nThe following apps might be drawing on top:\n\n%1$s</string>
-	<string name="screen_filter_body_api_30">Another app is drawing on top of Zerion. To protect your security, Zerion will not respond to touches while that app is on top.\n\nReview apps below to find the responsible app.</string>
 	<string name="screen_filter_allow">Allow these apps to draw on top</string>
 	<string name="screen_filter_review_apps">Review apps</string>
 
@@ -1939,11 +1904,9 @@
 	<string name="set">Set</string>
 	<string name="remove">Remove</string>
 
-	<string name="zerion_call">Zerion call</string>
 	<string name="call_connecting">Connecting…</string>
 	<string name="mute">Mute</string>
 	<string name="speaker">Speaker</string>
-	<string name="end_call">End call</string>
 	<string name="video">Video</string>
 	<string name="switch_camera">Flip</string>
 	<string name="video_call">Video call</string>
@@ -1983,7 +1946,6 @@
 	<string name="voice_call_failed_likely_message">%1$s is not online right now, or their phone could not be reached in time. Calls need both phones online at the same moment.</string>
 	<string name="voice_call_send_message_instead">Send a message instead</string>
 	<string name="voice_call_reply_with_message">Reply with a message</string>
-	<string name="voice_call_video_label_on">Video on</string>
 
 	<string name="conversation_delete_title">Delete messages</string>
 	<plurals name="conversation_delete_message">
@@ -2071,7 +2033,6 @@
 	<string name="vault_password_delete_title">Delete password</string>
 	<string name="vault_password_delete_message">Delete this password?</string>
 	<string name="vault_password_deleted">Password deleted</string>
-	<string name="vault_password_generated">Secure password generated</string>
 	<string name="vault_password_title_required">Title is required</string>
 	<string name="vault_password_required">Password is required</string>
 	<string name="vault_password_title_too_long">Title is too long (max 100 characters)</string>
@@ -2141,7 +2102,6 @@
 	<string name="vault_password_dialog_default_title">Enter password</string>
 	<string name="vault_password_dialog_no_password">No password</string>
 	<string name="vault_card_bookmarks_title">Bookmarks</string>
-	<string name="vault_card_bookmarks_subtitle">Saved links</string>
 	<string name="vault_bookmark_add_action">Add bookmark</string>
 	<string name="vault_bookmark_edit_action">Edit bookmark</string>
 	<string name="vault_bookmarks_empty_title">No bookmarks saved</string>
@@ -2178,17 +2138,14 @@
 
 	<string name="wallet">Wallet</string>
 	<string name="wallet_card_title">Wallet</string>
-	<string name="wallet_card_summary">Bitcoin over Tor</string>
 	<string name="wallet_choose_coin">Choose cryptocurrency</string>
 	<string name="wallet_coin_bitcoin">Bitcoin (BTC)</string>
 	<string name="wallet_coin_monero">Monero (XMR)</string>
 	<string name="wallet_asset_monero">Monero</string>
-	<string name="wallet_xmr_send_soon">Send</string>
 	<string name="wallet_xmr_send_disabled">Sending Monero is coming in a later update.</string>
 	<string name="wallet_xmr_send_title">Send Monero</string>
 	<string name="wallet_xmr_send_you_send">You send</string>
 	<string name="wallet_xmr_send_review">Review</string>
-	<string name="wallet_xmr_send_available">Available: %1$s XMR</string>
 	<string name="wallet_xmr_send_to">Recipient address</string>
 	<string name="wallet_xmr_send_paste">Paste</string>
 	<string name="wallet_xmr_send_amount">Amount in XMR</string>
@@ -2343,8 +2300,6 @@
 	<string name="wallet_xmr_node_paused_stopped">%1$s is paused until you confirm it. Monero sync is stopped.</string>
 	<string name="wallet_xmr_node_trust_refused">Only an onion node or a node on your own network can be trusted. Untick trust for this address.</string>
 	<string name="wallet_xmr_phrase_note">Write these 25 words down and keep them offline. Anyone with them controls the funds. There is no other backup.</string>
-	<string name="wallet_xmr_add_title">Add Monero wallet</string>
-	<string name="wallet_xmr_add_create">Create new wallet</string>
 	<string name="wallet_xmr_add_import">Import / restore wallet</string>
 	<string name="wallet_confirm_password">Confirm password</string>
 	<string name="wallet_xmr_seed_hint">Recovery seed (25 words)</string>
@@ -2895,7 +2850,6 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="add_contact_send_invite_description">Use their ZerionID or link. They can answer later.</string>
 	<string name="add_contact_scan_qr_title">Scan QR</string>
 	<string name="add_contact_scan_qr_description">Scan each other\'s code in person. Also works without internet.</string>
-	<string name="scan_qr_mode_online">Scan each other\'s code</string>
 	<string name="scan_qr_mode_nearby">No internet: pairing nearby over Bluetooth</string>
 	<string name="scan_qr_link_needs_internet">Connect to the internet, then scan again.</string>
 	<string name="send_invite_title">Add contact</string>
@@ -2970,7 +2924,6 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="requests_tab_received">Received</string>
 	<string name="requests_tab_sent">Sent</string>
 	<string name="requests_empty_received">No requests yet</string>
-	<string name="requests_empty_sent">No sent requests yet</string>
 	<string name="requests_unnamed">No name</string>
 	<string name="requests_via_zero_id">via your ZerionID</string>
 	<string name="requests_via_link">via %s</string>
@@ -3062,4 +3015,371 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="grouptr_admin_log_title">Changes made by admins</string>
 	<string name="grouptr_admin_log_removed">%1$s removed %2$s</string>
 	<string name="grouptr_admin_log_timer">%1$s set disappearing messages to %2$s</string>
+	<string name="cl_back">Back</string>
+	<string name="cl_call_pill">End-to-end encrypted, over Tor</string>
+	<string name="cl_call_delay_chip">Expect a short delay over Tor</string>
+	<string name="cl_call_figures_show">show the connection figures</string>
+	<string name="cl_call_figures_hide">hide the connection figures</string>
+	<string name="cl_call_outgoing_explanation">Tor adds a short delay. Calls go between your two phones over Tor, with no Zerion server in between.</string>
+	<string name="cl_call_locked_note">The caller\'s name stays hidden until you unlock.</string>
+	<string name="cl_call_end">End</string>
+	<string name="cl_call_camera">Camera</string>
+	<string name="cl_call_video_beta">Video, beta</string>
+	<string name="cl_call_voice_only">Voice only</string>
+	<string name="cl_pair_pill">Pairing, in person</string>
+	<string name="cl_pair_heading">Meet in person.\nScan each other.</string>
+	<string name="cl_pair_explanation">You scan their code and they scan yours. Then you both tap Continue and enter a name.</string>
+	<string name="cl_pair_share_link">Share an invite link instead</string>
+	<string name="cl_intro_choose">Choose the contact you want to introduce.</string>
+	<string name="cl_intro_both_accept">Both need to accept before they are added to each other. If one of them is rarely online, this can take some time.</string>
+	<string name="cl_requests_info">A contact is added once both phones have connected. If you cancel or decline a request that is still pending, that contact is not added.</string>
+	<plurals name="cl_requests_pending_count">
+		<item quantity="one">%d pending</item>
+		<item quantity="other">%d pending</item>
+	</plurals>
+	<string name="sy_method_automatic_summary">Uses bridges only in countries known to block Tor.</string>
+	<string name="sy_method_without_summary">Connects to Tor directly. Your network can see that you use Tor.</string>
+	<string name="sy_method_with_summary">For networks that block Tor.</string>
+
+	<string name="sy_offline_row_internet">Internet messaging</string>
+	<string name="sy_offline_row_mesh">Nearby contacts over the mesh</string>
+	<string name="sy_offline_value_stopped">Stopped</string>
+	<string name="sy_offline_value_unchanged">Stays on</string>
+	<string name="sy_offline_value_reachable">Reachable</string>
+	<string name="sy_offline_value_mesh_turns_on">Reachable once the mesh is on</string>
+	<string name="sy_offline_value_unavailable">Not available on this phone</string>
+
+	<string name="sy_renewal_title">Renewing your address</string>
+	<string name="sy_renewal_pill">Renewing address</string>
+	<string name="sy_renewal_intro">Zerion is renewing how your contacts reach you. This finishes once the contacts below are online again, or once you remove them.</string>
+	<plurals name="sy_renewal_waiting_on">
+		<item quantity="one">Waiting on %d contact</item>
+		<item quantity="other">Waiting on %d contacts</item>
+	</plurals>
+	<string name="sy_renewal_everyone_else">Your other contacts already use the new address. Tap a contact to open the chat.</string>
+
+	<string name="sy_status_pill">Tor · %1$s</string>
+	<string name="sy_status_row_status">Status</string>
+	<string name="sy_status_row_address">Your address</string>
+	<string name="sy_status_address_published">Published</string>
+	<string name="sy_status_address_waiting">Not published yet</string>
+	<string name="sy_status_row_relay">First Tor relay</string>
+	<string name="sy_status_relay_failing">Failing most connections</string>
+	<string name="sy_status_relay_fine">No problems seen</string>
+	<string name="sy_status_row_bridges">Bridges</string>
+	<string name="sy_status_bridges_on">In use</string>
+	<string name="sy_status_bridges_off">Not in use</string>
+	<string name="sy_status_unstable_title">Contacts may not reach you</string>
+	<string name="sy_status_use_bridges">Use bridges</string>
+	<string name="sy_status_change_bridges">Change bridges</string>
+	<string name="sy_status_wait">Wait it out</string>
+
+	<string name="sy_backup_protect_title">Protect the backup</string>
+	<string name="sy_backup_passphrase_weak">This passphrase does not meet the rule below.</string>
+	<string name="sy_backup_whole_account_title">This file is your whole account</string>
+	<string name="sy_backup_whole_account_body">Anyone who opens it with the passphrase becomes you. Keep the file somewhere safe.</string>
+	<string name="sy_backup_file_fallback">Backup file</string>
+	<string name="sy_backup_file_encrypted">Encrypted</string>
+	<string name="sy_backup_file_meta">Encrypted · %1$s</string>
+	<string name="sy_backup_saved_delete_title">Delete the file after the move</string>
+	<string name="sy_backup_saved_delete_body">The backup is protected only by your passphrase. Keep it somewhere safe and delete the file once you have moved your account to the other phone.</string>
+	<string name="sy_backup_saved_restore_title">Restore within 24 hours</string>
+	<string name="sy_backup_saved_restore_body">Your contacts\' connection keys change as you keep talking to them. This phone keeps them unchanged for 24 hours, so restore the backup within that time. A backup restored later may not reach some contacts until you add each other again.</string>
+	<string name="sy_backup_saved_vault_title">The Vault is not in this file</string>
+	<string name="sy_backup_saved_vault_body">This backup holds your account, contacts and messages, but not your Vault entries. Export the Vault separately from the Vault screen if you use it.</string>
+
+	<string name="sy_transfer_old_phone">Old phone</string>
+	<string name="sy_transfer_code_warning_title">Code does not match?</string>
+	<string name="sy_transfer_code_warning_body">Stop here. Send the account only if the new phone shows the code you typed.</string>
+	<string name="sy_transfer_moving_title">Moving your account</string>
+	<string name="sy_transfer_keep_open">Keep both phones open</string>
+	<string name="sy_transfer_step_waiting">Waiting for the new phone</string>
+	<string name="sy_transfer_step_current">In progress</string>
+	<string name="sy_transfer_step_pending">Not started</string>
+	<string name="sy_transfer_progress_note">Over Tor this can take a few minutes for a large account. Keep Zerion open on both phones.</string>
+	<string name="sy_transfer_code_label">Enter this code on the old phone</string>
+	<string name="sy_transfer_moved_message">The new phone confirmed the import. This account now runs there and no longer connects from this phone.</string>
+	<string name="sy_transfer_vault_stays_title">Vault and wallets stay here</string>
+	<string name="sy_transfer_vault_stays_body">Vault files and wallets are not part of a transfer. Move them before you delete this profile in Settings, Profiles.</string>
+
+	<string name="sy_overlay_chip">Touches blocked</string>
+	<string name="sy_overlay_body">Another app is drawing on top of Zerion. To protect your security, Zerion will not respond to touches while that app is on top.</string>
+	<string name="sy_overlay_apps_header">These apps might be drawing on top</string>
+	<string name="sy_overlay_app_caption">Can draw over other apps</string>
+	<string name="sy_overlay_review_hint">Review apps to find the one responsible.</string>
+	<string name="hm_chip_no_internet">No internet</string>
+	<string name="hm_chip_offline_mode">Offline mode</string>
+	<string name="hm_search_hint">Search by name</string>
+	<string name="hm_search_close">Close search</string>
+	<plurals name="hm_count_contacts">
+		<item quantity="one">%d contact</item>
+		<item quantity="other">%d contacts</item>
+	</plurals>
+	<plurals name="hm_count_online">
+		<item quantity="one">%d online</item>
+		<item quantity="other">%d online</item>
+	</plurals>
+	<plurals name="hm_count_groups">
+		<item quantity="one">%d group</item>
+		<item quantity="other">%d groups</item>
+	</plurals>
+	<plurals name="hm_count_invites">
+		<item quantity="one">%d invite</item>
+		<item quantity="other">%d invites</item>
+	</plurals>
+	<plurals name="hm_count_channels">
+		<item quantity="one">%d channel</item>
+		<item quantity="other">%d channels</item>
+	</plurals>
+	<plurals name="hm_count_owned">
+		<item quantity="one">%d you own</item>
+		<item quantity="other">%d you own</item>
+	</plurals>
+	<string name="hm_card_tor_starting">Tor: starting</string>
+	<string name="hm_card_tor_building">Tor: building circuits</string>
+	<string name="hm_card_tor_publishing">Tor: publishing your address</string>
+	<string name="hm_card_percent">%1$d%%</string>
+	<string name="hm_card_tor_body">You can read and write now. Messages go out once Tor is connected and your contact can be reached.</string>
+	<string name="hm_card_network_caption">Network</string>
+	<string name="hm_card_network_body">Nothing is lost. Your messages stay on this phone and Zerion keeps trying to send them.</string>
+	<string name="hm_card_offline_caption">Offline mode</string>
+	<string name="hm_card_offline_title">Tor is stopped</string>
+	<string name="hm_card_offline_mesh_on">The offline mesh is running. Only contacts nearby can be reached.</string>
+	<string name="hm_card_offline_mesh_off">The offline mesh is not running, so no contact can be reached. Turn it on in Settings, Connections, or turn off offline mode.</string>
+	<string name="hm_card_open_status">Opens the network status page</string>
+	<string name="hm_section_nearby">Nearby</string>
+	<string name="hm_section_unreachable">Not reachable in offline mode</string>
+	<string name="hm_row_nearby">Nearby, reachable over the mesh</string>
+	<string name="hm_empty_you">You</string>
+	<string name="hm_empty_heading_connected">You\'re connected.\nAdd your first contact.</string>
+	<string name="hm_empty_heading_connecting">Zerion is connecting.\nAdd your first contact.</string>
+	<string name="hm_empty_heading_no_internet">No internet connection.\nAdd your first contact nearby.</string>
+	<string name="hm_empty_heading_offline_mode">Offline mode is on.\nAdd your first contact nearby.</string>
+	<string name="hm_empty_heading_offline">Tor is turned off.\nAdd your first contact nearby.</string>
+	<string name="hm_empty_heading_paused">Connections are paused.\nAdd your first contact nearby.</string>
+	<string name="hm_empty_heading_clock">Check the clock on this phone.\nThen add your first contact.</string>
+	<string name="hm_empty_heading_plain">Add your first contact.</string>
+	<string name="hm_empty_body">Zerion has no directory and no phone book, so nobody can look you up. You add each contact yourself: in person, with an invite, or through an introduction from a contact.</string>
+	<string name="hm_empty_scan_title">Scan in person</string>
+	<string name="hm_empty_scan_caption">Safest</string>
+	<string name="hm_empty_invite_title">Send invite link</string>
+	<string name="hm_empty_invite_caption">Works at a distance</string>
+	<string name="hm_setup_name_heading">Choose a nickname.</string>
+	<string name="hm_setup_label_nickname">Nickname</string>
+	<string name="hm_setup_label_password">Password</string>
+	<string name="hm_setup_label_confirm">Confirm password</string>
+	<string name="hm_setup_no_recovery_title">No recovery, by design</string>
+	<string name="hm_doze_heading">Stay reachable with the screen off.</string>
+	<string name="hm_doze_body">To receive messages, Zerion needs to stay connected in the background. Android will ask you to let Zerion run without battery restrictions.</string>
+	<string name="hm_doze_allowed_title">Allowed</string>
+	<string name="hm_doze_allowed_body">Zerion stays connected while the phone sleeps, so messages can arrive.</string>
+	<string name="hm_doze_denied_title">Not allowed</string>
+	<string name="hm_doze_denied_body">Android may stop Zerion in the background. Messages then come in when you open Zerion again.</string>
+	<string name="hm_doze_current">Current setting</string>
+	<string name="hm_doze_cost_title">It uses some battery</string>
+	<string name="hm_doze_cost_body">Staying connected uses battery and a little data, also when nobody writes. You can change this later in the Android battery settings for Zerion.</string>
+	<string name="hm_doze_vendor_note">This phone needs more steps after this one.</string>
+	<string name="hm_doze_one_more">One more step</string>
+	<string name="hm_doze_vendor_heading">Keep Zerion running on this phone</string>
+	<string name="hm_doze_done">Done</string>
+	<string name="hm_hardened_pill">Hardened mode is on</string>
+	<string name="hm_hardened_body">Hardened mode is on, and this device shows signs that it could be tampered with.</string>
+	<string name="hm_check_verified_boot">Verified boot</string>
+	<string name="hm_check_bootloader">Bootloader</string>
+	<string name="hm_check_root">Root access</string>
+	<string name="hm_check_magisk" translatable="false">Magisk</string>
+	<string name="hm_check_debugger">Debugger</string>
+	<string name="hm_check_frida" translatable="false">Frida</string>
+	<string name="hm_check_xposed" translatable="false">Xposed</string>
+	<string name="hm_check_adb" translatable="false">ADB</string>
+	<string name="hm_check_signature">App signature</string>
+	<string name="hm_check_other">Check</string>
+	<string name="hm_what_to_do">What to do</string>
+	<string name="hm_keystore_body">The secure key store on this device is not responding, so nothing can run safely right now.</string>
+	<string name="hm_keystore_todo">Restart the device and open Zerion again.</string>
+	<string name="hm_clock_pill">Startup stopped</string>
+	<string name="hm_clock_heading">Your clock is wrong</string>
+	<string name="hm_clock_body">Zerion could not start because the clock on this phone is wrong.</string>
+	<string name="hm_clock_fix_title">Fix it</string>
+	<string name="hm_clock_fix">Set the date, time and time zone to automatic, then open Zerion again.</string>
+	<string name="hm_clock_open_settings">Open date and time settings</string>
+	<string name="hm_signin_pill">Account on this device</string>
+	<string name="hm_open_stays_here">Your key and your data stay on this phone.</string>
+	<string name="hm_stage_decrypt">Decrypt</string>
+	<string name="hm_stage_upgrade">Upgrade</string>
+	<string name="hm_stage_compact">Compact</string>
+	<string name="hm_open_note">After an update, upgrading and compacting can take a little longer.</string>
+	<string name="hm_signout_note">Zerion is closing your account on this phone and stopping its connections. Messages for you stay on the sender\'s phone while you are signed out.</string>
+	<string name="ch_file_not_sent_advice">Zerion never sends a file it cannot clean.</string>
+	<string name="ch_timer_note_scope">Applies to new messages in this chat, on both phones.</string>
+	<string name="ch_timer_note_limits">Disappearing messages limit what is left behind. They cannot stop someone from copying or photographing a message before it goes.</string>
+	<string name="ch_timer_set">Set %1$s</string>
+	<string name="ch_timer_turn_off">Turn off</string>
+	<string name="ch_attach_title">Attach</string>
+	<string name="ch_attach_footer">Hidden information such as location and device details is removed from photos, videos, audio and PDF documents before they are sent. File names are never sent.</string>
+	<string name="ch_call_event_detail" translatable="false">%1$s \u00B7 %2$s</string>
+	<string name="ch_intro_label">Introduction</string>
+	<string name="ch_intro_note">Introduced contacts cannot receive attachments, stickers or voice messages until you verify them by comparing safety numbers.</string>
+	<string name="ch_waiting_note">Messages stay on your phone and Zerion keeps trying.</string>
+	<string name="ch_mesh_pill">Offline mode, mesh only</string>
+	<string name="ch_mesh_info">Messages are sealed to %1$s and pass from phone to phone over Bluetooth.</string>
+	<string name="ch_mesh_hint">Message over the mesh</string>
+	<string name="ch_secret_note_leave">Leave secret note</string>
+	<string name="ch_secret_note_enter">Write a secret note</string>
+	<string name="ch_secret_note_empty">Type the secret note first.</string>
+	<string name="ch_secret_note_no_attachment">A secret note cannot carry an attachment. Remove it first.</string>
+	<string name="ch_image_own_viewer">Shown in Zerion\'s own viewer. The decrypted picture is kept in memory and is not written to a file.</string>
+	<string name="ch_video_pause">Pause video</string>
+	<string name="ch_video_position">Position in the video</string>
+	<string name="ch_video_note">Plays inside Zerion. Saving writes a decrypted copy that other apps can open.</string>
+	<string name="ch_media_this_week">This week</string>
+	<string name="ch_media_files">Files</string>
+	<plurals name="ch_media_count_photos">
+		<item quantity="one">%d photo</item>
+		<item quantity="other">%d photos</item>
+	</plurals>
+	<plurals name="ch_media_count_videos">
+		<item quantity="one">%d video</item>
+		<item quantity="other">%d videos</item>
+	</plurals>
+	<plurals name="ch_media_count_files">
+		<item quantity="one">%d file</item>
+		<item quantity="other">%d files</item>
+	</plurals>
+	<string name="ch_media_join" translatable="false">%1$s \u00B7 %2$s</string>
+	<string name="gc_groups_footer">Messages in groups are end-to-end encrypted. Members see each other\'s names in the member list.</string>
+	<string name="gc_channels_info">A channel lives on its owner\'s phone. New posts arrive while the owner\'s Zerion is running and connected.</string>
+	<string name="gc_private_group">Private group</string>
+	<string name="gc_screenshot_block_note">Stops screenshots on this phone only. Others can still photograph their screen.</string>
+	<string name="gc_search_contacts">Search contacts</string>
+	<string name="gc_search_no_match">No contact matches this search.</string>
+	<string name="gc_two_parts" translatable="false">%1$s · %2$s</string>
+	<string name="gc_send_invites_count">Send invites (%1$d)</string>
+	<plurals name="gc_selected_count">
+		<item quantity="one">%d selected</item>
+		<item quantity="other">%d selected</item>
+	</plurals>
+	<string name="gc_invite_footer">Each person has to accept the invite before they join.</string>
+	<string name="gc_you_in_group">You in this group</string>
+	<string name="gc_stealth_name_summary">Shown with your posts here only. Members who are your contacts still recognise you.</string>
+	<string name="gc_safety_codes">Safety codes</string>
+	<string name="gc_safety_codes_summary">Check that the posts under a name come from that person.</string>
+	<string name="gc_role_owner">You are the owner</string>
+	<string name="gc_role_admin">You are an admin</string>
+	<string name="gc_leave_group">Leave group</string>
+	<string name="gc_dissolve_group">Dissolve group</string>
+	<string name="gc_dissolve_note">Dissolving is permanent for everyone.</string>
+	<string name="gc_leave_note">Leaving only removes you.</string>
+	<string name="gc_group_members">Group members</string>
+	<string name="gc_role_before_time" translatable="false">%1$s ·</string>
+	<string name="gc_pinned">Pinned</string>
+	<string name="gc_owner_card_title">This phone keeps the channel available</string>
+	<string name="gc_owner_card_body">Subscribers get new posts while Zerion runs here and is connected.</string>
+	<string name="gc_three_parts" translatable="false">%1$s · %2$s · %3$s</string>
+	<string name="gc_commenting_as">Commenting as %1$s. Everyone reading this discussion sees that name and an ID used only in this channel.</string>
+	<string name="gc_commenting_unnamed">Everyone reading this discussion sees your comment and an ID used only in this channel.</string>
+	<string name="gc_new_channel">New channel</string>
+	<string name="gc_channel_access_label">Who can read</string>
+	<string name="gc_requests_intro">People who ask cannot read posts until you approve them. Each request shows the name the person chose for this channel.</string>
+	<plurals name="gc_waiting_count">
+		<item quantity="one">%d waiting</item>
+		<item quantity="other">%d waiting</item>
+	</plurals>
+	<string name="st_section_network">Network</string>
+	<string name="st_section_data">Data</string>
+	<string name="st_section_display_alerts">Display and notifications</string>
+	<string name="st_value_on">On</string>
+	<string name="st_security_reviews_title">Security reviews</string>
+	<string name="st_security_reviews_summary">Independent security assessment by Cure53 in 2026. The reports are published.</string>
+	<string name="st_profile_summary_format" translatable="false">%1$s · %2$s</string>
+	<string name="st_profiles_invisible_title">Other profiles stay invisible</string>
+	<string name="st_create_profile_password_note">Choose a password that no other profile uses. This password opens the new profile.</string>
+	<string name="st_notifications_how">How you are alerted</string>
+	<string name="st_notifications_running_title">Alerts arrive only while Zerion is signed in and running</string>
+	<string name="st_notifications_running_body">Zerion receives messages only while it is signed in and connected. After the phone restarts, sign in again.</string>
+	<string name="st_decoy_chip_set">Sequence set</string>
+	<string name="st_decoy_chip_unset">No sequence set</string>
+	<string name="st_decoy_preview_description">Calculator preview</string>
+	<string name="st_panic_actions">When the panic button is pressed</string>
+	<string name="st_panic_signout_needs_app">Choose a panic button app first. Only that app can sign you out.</string>
+	<string name="st_panic_usb_title">USB panic is a separate setting</string>
+	<string name="st_panic_usb_body">It acts when a cable turns on file transfer or USB debugging. You find it in Security, under Hardened mode.</string>
+	<string name="st_about_tagline">Private messaging over Tor</string>
+	<string name="st_about_licence" translatable="false">GNU General Public License v3.0</string>
+	<string name="st_about_website">Website</string>
+	<string name="st_about_source">Source code</string>
+	<string name="st_about_privacy">Privacy policy</string>
+	<string name="st_about_disclosure_title">Responsible disclosure</string>
+	<string name="st_about_disclosure_summary">Report a security problem in private</string>
+	<string name="st_about_disclosure_copy_form">Copy the link to the private report form</string>
+	<string name="st_about_disclosure_copy_email">Copy the email address</string>
+	<string name="st_about_email_copied">Email address copied</string>
+	<string name="vt_copy_username">Copy username</string>
+	<string name="vt_copy_password">Copy password</string>
+	<string name="vt_generator_length_label">Password length</string>
+	<string name="vt_generator_letters">Letters</string>
+	<string name="vt_generator_numbers">Numbers</string>
+	<string name="vt_generator_symbols">Symbols</string>
+	<string name="vt_generator_regenerate">Regenerate</string>
+	<plurals name="vt_generator_chars">
+		<item quantity="one">%d character</item>
+		<item quantity="other">%d characters</item>
+	</plurals>
+
+	<string name="vt_home_subtitle">Encrypted on this phone</string>
+	<string name="vt_home_autolock">Auto-lock, %1$s</string>
+	<string name="vt_home_wallets_title">Wallets, self-custodial</string>
+	<string name="vt_home_wallets_note">Wallet keys stay on this phone. Zerion cannot see, move or recover your funds.</string>
+	<string name="vt_home_wallet_closed">Open to see the balance</string>
+	<string name="vt_home_wallet_last_opened">Wallet you opened last</string>
+	<plurals name="vt_item_count">
+		<item quantity="one">%d item</item>
+		<item quantity="other">%d items</item>
+	</plurals>
+	<string name="vt_coin_code_btc" translatable="false">BTC</string>
+	<string name="vt_coin_code_xmr" translatable="false">XMR</string>
+	<string name="vt_self_custody">Self-custody</string>
+
+	<string name="vt_chooser_subtitle">Keys are created on this phone and stay in the vault.</string>
+	<string name="vt_chooser_bitcoin_about">Connects over Tor unless you change it in the wallet. Keeps one receive address until you tap New address.</string>
+	<string name="vt_chooser_monero_about">25-word recovery phrase. Syncs with a Monero node.</string>
+	<string name="vt_chooser_monero_about_tor">25-word recovery phrase. Syncs with a Monero node over Tor.</string>
+	<string name="vt_chooser_monero_about_direct">25-word recovery phrase. Syncs with the Monero node you set, without Tor.</string>
+	<string name="vt_custody_title">Zerion never holds your funds</string>
+	<string name="vt_custody_body">Nobody else can see, move, freeze or recover them. If you lose the phone and the recovery phrase, the funds are gone.</string>
+
+	<string name="vt_create_title">Protect this wallet</string>
+	<string name="vt_create_subtitle">Give the wallet a name and its own password.</string>
+	<string name="vt_create_password_note">You enter this password to open the wallet. Nobody can reset it. If you forget it, the recovery phrase is the only way back.</string>
+	<string name="vt_create_info_monero">A new wallet starts its scan a few days back, not at the start of the chain, so the first sync is short. The recovery phrase is shown after you tap Create.</string>
+	<string name="vt_create_info_bitcoin">The recovery phrase is shown after you tap Create. Write it down, it is the only backup.</string>
+
+	<string name="vt_network_btc_tor">Bitcoin, over Tor</string>
+	<string name="vt_network_btc_direct">Bitcoin, direct connection</string>
+	<string name="vt_network_btc_local">Bitcoin, own local node</string>
+	<string name="vt_network_xmr_tor">Monero, over Tor</string>
+	<string name="vt_network_xmr_direct">Monero, direct connection without Tor</string>
+	<string name="vt_wallet_connecting">Connecting…</string>
+	<string name="vt_backup_card_title">Back up your recovery phrase</string>
+	<string name="vt_backup_card_body">The keys are stored only on this phone. If you lose it without the phrase, the funds are gone.</string>
+	<string name="vt_xmr_pending">+%1$s XMR pending</string>
+
+	<string name="vt_receive_qr_label">QR code of this address</string>
+	<string name="vt_receive_number">Address #%1$d</string>
+	<string name="vt_receive_number_labelled">Address #%1$d, %2$s</string>
+
+	<string name="vt_verify_later_note">You can also verify later. Open the recovery phrase from the wallet again.</string>
+
+	<string name="vt_sort_recent">Recent</string>
+	<string name="vt_sort_name">A to Z</string>
+	<string name="vt_note_protected">Password protected</string>
+	<plurals name="vt_notes_count">
+		<item quantity="one">%d note</item>
+		<item quantity="other">%d notes</item>
+	</plurals>
+
+	<string name="vt_gallery_all">All</string>
+	<string name="vt_gallery_photos">Photos</string>
+	<string name="vt_gallery_videos">Videos</string>
+	<string name="vt_doc_type_size">%1$s, %2$s</string>
 </resources>

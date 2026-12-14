@@ -15,7 +15,7 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.button.MaterialButton;
+import org.zerionproject.app.api.channel.ChannelState;
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
@@ -59,6 +59,11 @@ public class ChannelPendingApplicationsActivity extends ZerionActivity {
 	private TextView emptyView;
 	private PendingAdapter adapter;
 	private Toolbar toolbar;
+	private TextView subtitle;
+	private TextView waitingChip;
+	private View renewButton;
+	private View renewNote;
+	private boolean approvalRequired = false;
 
 	@Override
 	public void injectActivity(ActivityComponent component) {
@@ -85,6 +90,11 @@ public class ChannelPendingApplicationsActivity extends ZerionActivity {
 
 		recycler = findViewById(R.id.pendingApplicationsRecycler);
 		emptyView = findViewById(R.id.pendingApplicationsEmptyView);
+		subtitle = findViewById(R.id.pendingSubtitle);
+		waitingChip = findViewById(R.id.pendingWaitingChip);
+		renewButton = findViewById(R.id.pendingRenewButton);
+		renewNote = findViewById(R.id.pendingRenewNote);
+		renewButton.setOnClickListener(v -> confirmRenew());
 		adapter = new PendingAdapter(this::confirmApprove, this::confirmDeny);
 		recycler.setLayoutManager(new LinearLayoutManager(this));
 		recycler.setAdapter(adapter);
@@ -104,12 +114,77 @@ public class ChannelPendingApplicationsActivity extends ZerionActivity {
 			} catch (DbException ex) {
 				apps = new ArrayList<>();
 			}
+			ChannelState state;
+			try {
+				state = channelManager.getChannel(channelId);
+			} catch (DbException ex) {
+				state = null;
+			}
 			List<ChannelApplication> finalApps = apps;
-			runOnUiThread(() -> render(finalApps));
+			ChannelState finalState = state;
+			runOnUiThread(() -> {
+				bindChannel(finalState);
+				render(finalApps);
+			});
+		});
+	}
+
+	private void bindChannel(@Nullable ChannelState state) {
+		if (state == null) {
+			subtitle.setVisibility(View.INVISIBLE);
+			renewButton.setVisibility(View.GONE);
+			renewNote.setVisibility(View.GONE);
+			return;
+		}
+		approvalRequired = state.requiresApproval();
+		subtitle.setText(getString(R.string.gc_two_parts,
+				ChannelNames.shown(this, state.getName()),
+				ChannelAccessLabel.access(this, state)));
+		subtitle.setVisibility(View.VISIBLE);
+		boolean renewable = state.weArePublisher()
+				&& !state.isPublicChannel();
+		renewButton.setVisibility(renewable ? View.VISIBLE : View.GONE);
+		renewNote.setVisibility(renewable ? View.VISIBLE : View.GONE);
+	}
+
+	private void confirmRenew() {
+		new SecureAlertDialogBuilder(this)
+				.setTitle(R.string.channels_invite_renew_confirm_title)
+				.setMessage(approvalRequired
+						? R.string.channels_invite_renew_confirm_message_approval
+						: R.string.channels_invite_renew_confirm_message)
+				.setPositiveButton(R.string.channels_action_renew_link,
+						(d, w) -> renew())
+				.setNegativeButton(android.R.string.cancel, null)
+				.show();
+	}
+
+	private void renew() {
+		ioExecutor.execute(() -> {
+			try {
+				channelManager.rotateJoinCapability(channelId);
+				runOnUiThread(() -> {
+					if (isFinishing() || isDestroyed()) return;
+					ChannelShare.copyInvite(this, channelManager, ioExecutor,
+							channelId);
+					refresh();
+				});
+			} catch (DbException e) {
+				runOnUiThread(() -> Toast.makeText(this,
+						R.string.channels_invite_rotate_failed,
+						Toast.LENGTH_LONG).show());
+			}
 		});
 	}
 
 	private void render(List<ChannelApplication> apps) {
+		if (apps.isEmpty()) {
+			waitingChip.setVisibility(View.GONE);
+		} else {
+			waitingChip.setText(getResources().getQuantityString(
+					R.plurals.gc_waiting_count, apps.size(), apps.size()));
+			waitingChip.setVisibility(View.VISIBLE);
+		}
 		if (apps.isEmpty()) {
 			recycler.setVisibility(View.GONE);
 			emptyView.setVisibility(View.VISIBLE);
@@ -233,13 +308,15 @@ public class ChannelPendingApplicationsActivity extends ZerionActivity {
 
 		final TextView name;
 		final TextView subtitle;
-		final MaterialButton approveButton;
-		final MaterialButton denyButton;
+		final TextView avatar;
+		final View approveButton;
+		final View denyButton;
 
 		PendingViewHolder(@NonNull View itemView) {
 			super(itemView);
 			name = itemView.findViewById(R.id.applicantName);
 			subtitle = itemView.findViewById(R.id.applicantSubtitle);
+			avatar = itemView.findViewById(R.id.applicantAvatar);
 			approveButton = itemView.findViewById(
 					R.id.applicantApproveButton);
 			denyButton = itemView.findViewById(R.id.applicantDenyButton);
@@ -250,6 +327,16 @@ public class ChannelPendingApplicationsActivity extends ZerionActivity {
 			String shown = DisplayNames.clean(app.getDisplayName()).trim();
 			name.setText(shown.isEmpty() ? ctx.getString(
 					R.string.channels_delegations_unnamed_person) : shown);
+			avatar.setText(shown.isEmpty() ? "?"
+					: ChannelSettingsActivity.initial(shown));
+			approveButton.setContentDescription(ctx.getString(
+					R.string.channels_post_card_parts,
+					ctx.getString(R.string.channels_pending_approve),
+					name.getText()));
+			denyButton.setContentDescription(ctx.getString(
+					R.string.channels_post_card_parts,
+					ctx.getString(R.string.channels_pending_deny),
+					name.getText()));
 			subtitle.setText(ctx.getString(
 					R.string.channels_access_request_when,
 					com.professor.zerion.android.util.HourTimes.withDay(ctx,

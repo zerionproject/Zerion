@@ -143,76 +143,8 @@ public class BackupFragment extends Fragment {
 	}
 
 	private void showExportPasswordDialog(Uri dest) {
-		Context context = requireContext();
-		LinearLayout layout = dialogLayout(context);
-		EditText pass = passwordField(context, R.string.backup_password_hint);
-		EditText confirm =
-				passwordField(context, R.string.backup_password_confirm_hint);
-		com.professor.zerion.android.login.StrengthMeter meter =
-				new com.professor.zerion.android.login.StrengthMeter(context);
-		meter.setStrength(0);
-		pass.addTextChangedListener(new android.text.TextWatcher() {
-			@Override
-			public void beforeTextChanged(CharSequence s, int start,
-					int count, int after) {
-			}
-
-			@Override
-			public void onTextChanged(CharSequence s, int start, int before,
-					int count) {
-			}
-
-			@Override
-			public void afterTextChanged(android.text.Editable s) {
-				char[] typed = peekChars(pass);
-				try {
-					meter.setStrength(com.professor.zerion.android.backup
-							.BackupPassphrase.strength(strengthEstimator,
-									typed));
-				} finally {
-					Arrays.fill(typed, '\0');
-				}
-			}
-		});
-		layout.addView(pass);
-		layout.addView(meter);
-		layout.addView(confirm);
-		androidx.appcompat.app.AlertDialog dlg =
-				new SecureAlertDialogBuilder(context)
-						.setTitle(R.string.backup_export_title)
-						.setMessage(R.string.backup_export_warning)
-						.setView(layout)
-						.setPositiveButton(R.string.ok, null)
-						.setNegativeButton(R.string.cancel, null)
-						.create();
-		dlg.setOnShowListener(dd -> dlg.getButton(
-				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-				.setOnClickListener(x -> {
-						char[] p1 = peekChars(pass);
-						char[] p2 = peekChars(confirm);
-						try {
-							if (p1.length < 1) {
-								toast(R.string.backup_password_empty);
-							} else if (!com.professor.zerion.android.backup
-									.BackupPassphrase.acceptable(
-											strengthEstimator, p1)) {
-								toast(R.string.backup_passphrase_too_weak);
-							} else if (!com.professor.zerion.android.login
-									.AccountPasswordPolicy
-									.sameNormalForm(p1, p2)) {
-								toast(R.string.backup_passwords_mismatch);
-							} else {
-								pass.getText().clear();
-								confirm.getText().clear();
-								runExport(dest, p1.clone());
-								dlg.dismiss();
-							}
-						} finally {
-							Arrays.fill(p1, '\0');
-							Arrays.fill(p2, '\0');
-						}
-				}));
-		dlg.show();
+		BackupPassphraseDialog.create(requireContext(), strengthEstimator,
+				passphrase -> runExport(dest, passphrase)).show();
 	}
 
 	private void showImportPasswordDialog(Uri src) {
@@ -280,7 +212,9 @@ public class BackupFragment extends Fragment {
 			}
 			boolean success = failMessage == 0;
 			int message = failMessage;
-			mainHandler.post(() -> onExportFinished(success, message));
+			BackupFileInfo file = success
+					? BackupFileInfo.read(appContext, dest) : null;
+			mainHandler.post(() -> onExportFinished(success, message, file));
 		});
 	}
 
@@ -352,18 +286,14 @@ public class BackupFragment extends Fragment {
 		return R.string.backup_export_failed;
 	}
 
-	private void onExportFinished(boolean success, int failMessage) {
+	private void onExportFinished(boolean success, int failMessage,
+			@Nullable BackupFileInfo file) {
 		if (!isAdded()) {
 			toast(success ? R.string.backup_export_success : failMessage);
 			return;
 		}
 		if (success) {
-			new SecureAlertDialogBuilder(requireContext())
-					.setTitle(R.string.backup_export_success_title)
-					.setMessage(R.string.backup_export_warning_after)
-					.setCancelable(false)
-					.setPositiveButton(R.string.ok, null)
-					.show();
+			BackupSuccessDialog.backupSaved(requireContext(), file).show();
 		} else {
 			toast(failMessage);
 		}

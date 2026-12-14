@@ -281,7 +281,8 @@ class ConversationMessageViewHolder extends ConversationItemViewHolder {
 		ConstraintSet constraintSet;
 		if (isStickerOnly) bareBubble();
 		else restoreBubble();
-		if (item.getText() == null) {
+		boolean rows = hasDocumentRow(item);
+		if (item.getText() == null && !rows) {
 			applyStatusPill();
 			constraintSet = imageConstraints;
 		} else {
@@ -296,6 +297,11 @@ class ConversationMessageViewHolder extends ConversationItemViewHolder {
 						.getDisplayMetrics().density);
 				constraintSet.constrainWidth(R.id.imageList, stickerPx);
 				constraintSet.constrainHeight(R.id.imageList, stickerPx);
+			} else if (ImageViewHolder.showsAsRow(attachment)) {
+				constraintSet.constrainWidth(R.id.imageList,
+						adapter.documentRowWidth(itemView));
+				constraintSet.constrainHeight(R.id.imageList,
+						ImageViewHolder.documentRowHeight(itemView));
 			} else {
 				int width = attachment.getThumbnailWidth();
 				int height = attachment.getThumbnailHeight();
@@ -307,7 +313,15 @@ class ConversationMessageViewHolder extends ConversationItemViewHolder {
 			constraintSet.constrainHeight(R.id.imageList, WRAP_CONTENT);
 		}
 		constraintSet.applyTo(layout);
+		if (item.getText() == null) text.setVisibility(GONE);
 		adapter.setConversationItem(item);
+	}
+
+	private static boolean hasDocumentRow(ConversationMessageItem item) {
+		for (AttachmentItem a : item.getAttachments()) {
+			if (ImageViewHolder.showsAsRow(a)) return true;
+		}
+		return false;
 	}
 
 	private void applyStatusPill() {

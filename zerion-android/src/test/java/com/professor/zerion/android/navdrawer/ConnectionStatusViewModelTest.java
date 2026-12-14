@@ -19,8 +19,10 @@ import org.zerionproject.core.api.plugin.Plugin;
 import org.zerionproject.core.api.plugin.Plugin.State;
 import org.zerionproject.core.api.plugin.PluginManager;
 import org.zerionproject.core.api.plugin.TorConstants;
+import org.zerionproject.core.api.plugin.event.TorBootstrapEvent;
 import org.zerionproject.core.api.plugin.event.TorClockSkewEvent;
 import org.zerionproject.core.api.plugin.event.TorOnionPublishedEvent;
+import org.zerionproject.core.api.plugin.event.TransportStateEvent;
 import org.zerionproject.core.api.properties.TransportPropertyManager;
 import org.zerionproject.core.api.settings.Settings;
 import org.zerionproject.core.api.settings.SettingsManager;
@@ -116,12 +118,38 @@ public class ConnectionStatusViewModelTest {
 	}
 
 	@Test
-	public void losingTheInternetReadsOffline() {
+	public void losingTheInternetReadsNoInternet() {
 		ConnectionStatusViewModel vm = open();
 		bus.broadcast(new NetworkStatusEvent(
 				new NetworkStatus(false, false, false)));
 		idle();
-		assertEquals(ConnectionChip.State.OFFLINE, vm.getState().getValue());
+		assertEquals(ConnectionChip.State.NO_INTERNET,
+				vm.getState().getValue());
+	}
+
+	@Test
+	public void offlineModeIsNamedEvenWithoutInternet() {
+		ConnectionStatusViewModel vm = open();
+		when(pluginManager.isOfflineMode()).thenReturn(true);
+		bus.broadcast(new NetworkStatusEvent(
+				new NetworkStatus(false, false, false)));
+		idle();
+		assertEquals(ConnectionChip.State.OFFLINE_MODE,
+				vm.getState().getValue());
+	}
+
+	@Test
+	public void theBootstrapPercentageFollowsTor() {
+		ConnectionStatusViewModel vm = open();
+		assertEquals(Integer.valueOf(0), vm.getBootstrapPercent().getValue());
+		bus.broadcast(new TorBootstrapEvent(64));
+		idle();
+		assertEquals(Integer.valueOf(64),
+				vm.getBootstrapPercent().getValue());
+		bus.broadcast(new TransportStateEvent(TorConstants.ID,
+				State.STARTING_STOPPING));
+		idle();
+		assertEquals(Integer.valueOf(0), vm.getBootstrapPercent().getValue());
 	}
 
 	@Test

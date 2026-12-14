@@ -46,6 +46,9 @@ public class AddContactActivity extends ZerionActivity implements
 
 	public static final String EXTRA_RE_ADD_CONTACT =
 			"com.professor.zerion.RE_ADD_CONTACT";
+	public static final String EXTRA_OPEN = "com.professor.zerion.OPEN";
+	public static final int OPEN_QR = 1;
+	public static final int OPEN_INVITE = 2;
 
 	@Override
 	public void onCreate(@Nullable Bundle state) {
@@ -95,6 +98,9 @@ public class AddContactActivity extends ZerionActivity implements
 				showInitialFragment(new SendInviteFragment());
 			} else {
 				showInitialFragment(new AddContactChooserFragment());
+				int open = getIntent().getIntExtra(EXTRA_OPEN, 0);
+				if (open == OPEN_QR) viewModel.onQrExchangeChosen();
+				if (open == OPEN_INVITE) viewModel.onSendInviteChosen();
 				if (text != null) {
 					Toast.makeText(this, R.string.invalid_link, LENGTH_LONG)
 							.show();

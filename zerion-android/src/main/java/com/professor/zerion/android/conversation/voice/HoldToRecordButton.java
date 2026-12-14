@@ -43,6 +43,8 @@ public final class HoldToRecordButton {
 	private final View strip;
 	private final TextView timer;
 	@Nullable
+	private final VoiceWaveformView waveform;
+	@Nullable
 	private final View hints;
 	@Nullable
 	private final View slideHint;
@@ -72,6 +74,7 @@ public final class HoldToRecordButton {
 		this.hints = hints;
 		this.recorder = recorder;
 		timer = strip.findViewById(R.id.voiceHoldTimer);
+		waveform = strip.findViewById(R.id.voiceHoldWaveform);
 		if (hints == null) {
 			slideHint = null;
 			advice = null;
@@ -129,6 +132,14 @@ public final class HoldToRecordButton {
 			pointerId = MotionEvent.INVALID_POINTER_ID;
 			apply(gesture.pointerCancel());
 		}
+	}
+
+	public void showLevel(int level) {
+		if (waveform == null
+				|| gesture.state() != HoldToRecordGesture.State.HOLDING) {
+			return;
+		}
+		waveform.addLevel(level);
 	}
 
 	public void onRecordingEnded() {
@@ -234,6 +245,7 @@ public final class HoldToRecordButton {
 		switch (action) {
 			case START_HOLD:
 				timer.setText(formatElapsed(0L));
+				if (waveform != null) waveform.reset();
 				if (recorder.startHeld()) {
 					Haptics.tap(mic);
 				} else {
@@ -288,6 +300,7 @@ public final class HoldToRecordButton {
 		} else {
 			mic.setBackgroundTintList(null);
 			resetSlide();
+			if (waveform != null) waveform.reset();
 		}
 		if (hints == null) return;
 		boolean showAdvice = recording && adviceSet;

@@ -95,6 +95,25 @@ public class VaultDocumentsFragment extends BaseFragment {
 		return new VaultDocumentsFragment();
 	}
 
+	private static final String ARG_START_ADD = "vt_start_add";
+
+	public static VaultDocumentsFragment adding() {
+		VaultDocumentsFragment f = new VaultDocumentsFragment();
+		Bundle args = new Bundle();
+		args.putBoolean(ARG_START_ADD, true);
+		f.setArguments(args);
+		return f;
+	}
+
+	private boolean startsWithAdd() {
+		Bundle args = getArguments();
+		if (args == null || !args.getBoolean(ARG_START_ADD, false)) {
+			return false;
+		}
+		args.remove(ARG_START_ADD);
+		return true;
+	}
+
 	public void setPickerMode(boolean pickerMode) {
 		this.isPickerMode = pickerMode;
 	}
@@ -172,7 +191,9 @@ public class VaultDocumentsFragment extends BaseFragment {
 	}
 
 	private void setupDocumentsList() {
-		documentsList.setLayoutManager(new LinearLayoutManager(requireContext()));
+		documentsList.setLayoutManager(
+				new androidx.recyclerview.widget.GridLayoutManager(
+						requireContext(), 2));
 
 		adapter = new VaultDocumentsAdapter(new VaultDocumentsAdapter.OnDocumentClickListener() {
 			@Override
@@ -523,6 +544,7 @@ public class VaultDocumentsFragment extends BaseFragment {
 			fabAdd.setVisibility(View.GONE);
 		} else {
 			fabAdd.setOnClickListener(v -> showAddDocumentOptions());
+			if (startsWithAdd()) showAddDocumentOptions();
 		}
 	}
 

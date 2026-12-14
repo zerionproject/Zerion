@@ -81,6 +81,8 @@ public class GroupTrListFragment extends BaseFragment
 
 	@Nullable
 	private HomeList home;
+	@Nullable
+	private HomeListFooter footer;
 	private int generation = 0;
 	private final Handler reloadHandler = new Handler(Looper.getMainLooper());
 	private final Runnable reloadTask = () -> {
@@ -102,6 +104,7 @@ public class GroupTrListFragment extends BaseFragment
 				R.drawable.ic_group, R.string.groups_list_empty,
 				R.string.groups_list_empty_action);
 		home.reloadWhenAPreviewExpires(this::loadGroups);
+		footer = HomeListFooter.attach(home, R.layout.view_grouptr_list_footer);
 		return home.getView();
 	}
 
@@ -110,6 +113,7 @@ public class GroupTrListFragment extends BaseFragment
 		super.onDestroyView();
 		if (home != null) home.release();
 		home = null;
+		footer = null;
 	}
 
 	@Override
@@ -189,10 +193,16 @@ public class GroupTrListFragment extends BaseFragment
 				failed = true;
 			}
 			boolean error = failed;
+			int groups = 0;
+			for (HomeItem item : items) {
+				if (item instanceof HomeRow) groups++;
+			}
+			int shownGroups = groups;
 			runOnUiThreadUnlessDestroyed(() -> {
 				if (home == null || load != generation) return;
 				if (error) home.showError(items);
 				else home.show(items);
+				if (footer != null) footer.show(!error && shownGroups > 0);
 			});
 		});
 	}

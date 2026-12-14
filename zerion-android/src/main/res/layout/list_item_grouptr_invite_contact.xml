@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:background="?attr/selectableItemBackground"
+	android:clickable="true"
+	android:focusable="true"
+	android:gravity="center_vertical"
+	android:minHeight="64dp"
+	android:orientation="horizontal"
+	android:paddingHorizontal="16dp"
+	android:paddingVertical="8dp">
+
+	<TextView
+		android:id="@+id/inviteAvatar"
+		style="@style/GcAvatar"
+		tools:text="M" />
+
+	<LinearLayout
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="14dp"
+		android:layout_weight="1"
+		android:orientation="vertical">
+
+		<TextView
+			android:id="@+id/inviteName"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+			android:textColor="?attr/zerionColorOnSurface"
+			tools:text="Mira" />
+
+		<TextView
+			android:id="@+id/inviteState"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="2dp"
+			android:textAppearance="@style/TextAppearance.Zerion.Meta"
+			android:textColor="?attr/zerionColorOnSurfaceMuted"
+			tools:text="Online" />
+
+	</LinearLayout>
+
+	<CheckBox
+		android:id="@+id/inviteCheck"
+		android:layout_width="48dp"
+		android:layout_height="48dp"
+		android:layout_marginStart="8dp"
+		android:buttonTint="?attr/zerionColorAccentIcon" />
+
+</LinearLayout>

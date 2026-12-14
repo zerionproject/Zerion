@@ -1,132 +1,190 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
-	android:orientation="vertical">
+	android:fillViewport="true">
 
-	<androidx.constraintlayout.widget.ConstraintLayout
+	<LinearLayout
 		android:layout_width="match_parent"
-		android:layout_height="wrap_content">
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingHorizontal="16dp"
+		android:paddingBottom="20dp">
 
-		<com.google.android.material.imageview.ShapeableImageView
-			android:id="@+id/avatarContact1"
-			style="@style/ZerionAvatar"
-			android:layout_width="42dp"
-			android:layout_height="42dp"
-			android:layout_margin="@dimen/margin_large"
-			app:layout_constraintEnd_toStartOf="@+id/introductionIcon"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toTopOf="parent"
-			tools:src="@mipmap/ic_launcher_round" />
-
-		<com.vanniktech.emoji.EmojiTextView
-			android:id="@+id/nameContact1"
-			android:layout_width="0dp"
-			android:layout_height="wrap_content"
-			android:layout_marginStart="@dimen/margin_large"
-			android:layout_marginLeft="@dimen/margin_large"
-			android:layout_marginTop="@dimen/margin_medium"
-			android:layout_marginEnd="@dimen/margin_large"
-			android:layout_marginRight="@dimen/margin_large"
-			android:gravity="center"
-			android:textColor="?attr/zerionColorOnSurface"
-			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-			app:layout_constraintEnd_toStartOf="@+id/introductionIcon"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toBottomOf="@+id/avatarContact1"
-			tools:text="Contact 1" />
-
-		<androidx.appcompat.widget.AppCompatImageView
-			android:id="@+id/introductionIcon"
+		<TextView
+			android:id="@+id/introductionPill"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:layout_margin="@dimen/margin_large"
-			app:layout_constraintBottom_toBottomOf="@+id/barrier"
-			app:layout_constraintEnd_toEndOf="parent"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toTopOf="@+id/avatarContact2"
-			app:srcCompat="@drawable/ic_contact_introduction"
-			app:tint="?attr/colorControlNormal"
-			tools:ignore="ContentDescription" />
+			android:layout_gravity="end"
+			android:background="@drawable/bg_status_pill"
+			android:drawablePadding="8dp"
+			android:gravity="center_vertical"
+			android:letterSpacing="0.08"
+			android:minHeight="48dp"
+			android:paddingStart="14dp"
+			android:paddingEnd="14dp"
+			android:text="@string/introduction_menu_item"
+			android:textAllCaps="true"
+			android:textAppearance="@style/TextAppearance.Zerion.Meta"
+			android:textColor="?attr/zerionColorOnSurfaceMuted"
+			app:drawableStartCompat="@drawable/cl_dot_accent" />
 
-		<com.google.android.material.imageview.ShapeableImageView
-			android:id="@+id/avatarContact2"
-			style="@style/ZerionAvatar"
-			android:layout_width="42dp"
-			android:layout_height="42dp"
-			android:layout_margin="@dimen/margin_large"
-			app:layout_constraintEnd_toEndOf="parent"
-			app:layout_constraintStart_toEndOf="@+id/introductionIcon"
-			app:layout_constraintTop_toTopOf="parent"
-			tools:src="@mipmap/ic_launcher_round" />
-
-		<com.vanniktech.emoji.EmojiTextView
-			android:id="@+id/nameContact2"
-			android:layout_width="0dp"
+		<TextView
+			android:id="@+id/introductionTitle"
+			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:layout_marginStart="@dimen/margin_large"
-			android:layout_marginLeft="@dimen/margin_large"
-			android:layout_marginTop="@dimen/margin_medium"
-			android:layout_marginEnd="@dimen/margin_large"
-			android:layout_marginRight="@dimen/margin_large"
-			android:gravity="center"
-			android:textColor="?attr/zerionColorOnSurface"
-			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-			app:layout_constraintEnd_toEndOf="parent"
-			app:layout_constraintStart_toEndOf="@+id/introductionIcon"
-			app:layout_constraintTop_toBottomOf="@+id/avatarContact2"
-			tools:text="Contact 2 can have quite a long name" />
+			android:layout_marginHorizontal="4dp"
+			android:layout_marginTop="4dp"
+			android:accessibilityHeading="true"
+			android:text="@string/introduction_onboarding_title"
+			android:textAppearance="@style/TextAppearance.Zerion.Display"
+			android:textColor="?attr/zerionColorOnSurface" />
 
-		<androidx.constraintlayout.widget.Barrier
-			android:id="@+id/barrier"
-			android:layout_width="wrap_content"
+		<TextView
+			android:id="@+id/introductionSubtitle"
+			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			app:barrierDirection="bottom"
-			app:constraint_referenced_ids="nameContact1,nameContact2" />
+			android:layout_marginHorizontal="4dp"
+			android:layout_marginTop="6dp"
+			android:lineSpacingExtra="2dp"
+			android:text="@string/introduction_onboarding_text"
+			android:textAppearance="@style/TextAppearance.Zerion.Body"
+			android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		<androidx.constraintlayout.widget.ConstraintLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="28dp">
+
+			<androidx.constraintlayout.widget.Guideline
+				android:id="@+id/introductionMiddle"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				app:layout_constraintGuide_percent="0.5" />
+
+			<com.google.android.material.imageview.ShapeableImageView
+				android:id="@+id/avatarContact1"
+				style="@style/ZerionAvatar"
+				android:layout_width="88dp"
+				android:layout_height="88dp"
+				android:importantForAccessibility="no"
+				android:scaleType="centerCrop"
+				app:layout_constraintEnd_toStartOf="@id/introductionMiddle"
+				app:layout_constraintStart_toStartOf="parent"
+				app:layout_constraintTop_toTopOf="parent"
+				tools:src="@mipmap/ic_launcher_round" />
+
+			<com.google.android.material.imageview.ShapeableImageView
+				android:id="@+id/avatarContact2"
+				style="@style/ZerionAvatar"
+				android:layout_width="88dp"
+				android:layout_height="88dp"
+				android:importantForAccessibility="no"
+				android:scaleType="centerCrop"
+				app:layout_constraintEnd_toEndOf="parent"
+				app:layout_constraintStart_toEndOf="@id/introductionMiddle"
+				app:layout_constraintTop_toTopOf="parent"
+				tools:src="@mipmap/ic_launcher_round" />
+
+			<View
+				android:id="@+id/introductionLine"
+				android:layout_width="0dp"
+				android:layout_height="12dp"
+				android:layout_marginHorizontal="6dp"
+				android:background="@drawable/cl_dashed_line"
+				android:importantForAccessibility="no"
+				android:layerType="software"
+				app:layout_constraintBottom_toBottomOf="@id/avatarContact1"
+				app:layout_constraintEnd_toStartOf="@id/avatarContact2"
+				app:layout_constraintStart_toEndOf="@id/avatarContact1"
+				app:layout_constraintTop_toTopOf="@id/avatarContact1" />
+
+			<View
+				android:layout_width="10dp"
+				android:layout_height="10dp"
+				android:background="@drawable/cl_dot_accent"
+				android:importantForAccessibility="no"
+				app:layout_constraintBottom_toBottomOf="@id/introductionLine"
+				app:layout_constraintEnd_toEndOf="@id/introductionLine"
+				app:layout_constraintStart_toStartOf="@id/introductionLine"
+				app:layout_constraintTop_toTopOf="@id/introductionLine" />
+
+			<com.vanniktech.emoji.EmojiTextView
+				android:id="@+id/nameContact1"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="10dp"
+				android:layout_marginEnd="8dp"
+				android:gravity="center"
+				android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+				android:textColor="?attr/zerionColorOnSurface"
+				app:layout_constraintEnd_toStartOf="@id/introductionMiddle"
+				app:layout_constraintStart_toStartOf="parent"
+				app:layout_constraintTop_toBottomOf="@id/avatarContact1"
+				tools:text="Contact 1" />
+
+			<com.vanniktech.emoji.EmojiTextView
+				android:id="@+id/nameContact2"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="8dp"
+				android:layout_marginTop="10dp"
+				android:gravity="center"
+				android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+				android:textColor="?attr/zerionColorOnSurface"
+				app:layout_constraintEnd_toEndOf="parent"
+				app:layout_constraintStart_toEndOf="@id/introductionMiddle"
+				app:layout_constraintTop_toBottomOf="@id/avatarContact2"
+				tools:text="Contact 2 can have quite a long name" />
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/introductionChange"
+				style="@style/Zerion.Button.Text"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:minHeight="48dp"
+				android:text="@string/change"
+				app:layout_constraintEnd_toEndOf="@id/nameContact2"
+				app:layout_constraintStart_toStartOf="@id/nameContact2"
+				app:layout_constraintTop_toBottomOf="@id/nameContact2" />
+
+		</androidx.constraintlayout.widget.ConstraintLayout>
 
 		<com.google.android.material.progressindicator.CircularProgressIndicator
 			android:id="@+id/progressBar"
 			style="@style/CircularProgress.Large"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
+			android:layout_gravity="center_horizontal"
 			android:layout_margin="@dimen/margin_large"
-			app:layout_constraintBottom_toTopOf="@+id/introductionNotPossibleView"
-			app:layout_constraintEnd_toEndOf="parent"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toTopOf="@+id/barrier"
 			tools:visibility="gone" />
 
 		<TextView
 			android:id="@+id/introductionNotPossibleView"
-			android:layout_width="0dp"
+			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:layout_margin="@dimen/margin_large"
+			android:layout_marginTop="12dp"
+			android:background="@drawable/bg_settings_info_card"
+			android:lineSpacingExtra="2dp"
+			android:padding="16dp"
 			android:text="@string/introduction_not_possible"
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 			android:textColor="?attr/zerionColorOnSurface"
-			android:textAppearance="@style/TextAppearance.Zerion.Body"
 			android:visibility="gone"
-			app:layout_constraintEnd_toEndOf="parent"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toBottomOf="@+id/progressBar"
 			tools:visibility="visible" />
 
-		<com.professor.zerion.android.view.LargeTextInputView
+		<com.professor.zerion.android.introduction.IntroductionInputView
 			android:id="@+id/introductionMessageView"
-			android:layout_width="0dp"
-			android:layout_height="wrap_content"
-			android:layout_marginTop="@dimen/margin_large"
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_marginTop="12dp"
+			android:layout_weight="1"
 			android:visibility="gone"
 			app:allowEmptyText="true"
-			app:buttonText="@string/introduction_button"
-			app:hint="@string/introduction_message_hint"
-			app:layout_constraintBottom_toBottomOf="parent"
-			app:layout_constraintEnd_toEndOf="parent"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toBottomOf="@+id/introductionNotPossibleView"
-			app:maxLines="5"
 			tools:visibility="visible" />
 
-	</androidx.constraintlayout.widget.ConstraintLayout>
-</ScrollView>
+	</LinearLayout>
+</androidx.core.widget.NestedScrollView>

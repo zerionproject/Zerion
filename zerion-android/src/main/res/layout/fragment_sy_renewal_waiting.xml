@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingHorizontal="16dp"
+		android:paddingBottom="24dp">
+
+		<TextView
+			style="@style/SyPill"
+			android:layout_gravity="end"
+			android:importantForAccessibility="no"
+			android:text="@string/sy_renewal_pill" />
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="4dp"
+			android:layout_marginTop="4dp"
+			android:layout_marginEnd="4dp"
+			android:lineSpacingMultiplier="1.1"
+			android:text="@string/sy_renewal_intro"
+			android:textAppearance="@style/TextAppearance.Zerion.Body"
+			android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="16dp"
+			android:background="@drawable/bg_settings_group"
+			android:clipToOutline="true"
+			android:orientation="vertical"
+			android:paddingTop="16dp"
+			android:paddingBottom="8dp">
+
+			<TextView
+				android:id="@+id/renewal_waiting_header"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginBottom="6dp"
+				android:accessibilityHeading="true"
+				android:accessibilityLiveRegion="polite"
+				android:letterSpacing="0.08"
+				android:paddingStart="16dp"
+				android:paddingEnd="16dp"
+				android:textAllCaps="true"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+				android:textColor="?attr/zerionColorAccentText" />
+
+			<LinearLayout
+				android:id="@+id/renewal_waiting_list"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical" />
+
+		</LinearLayout>
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="14dp"
+			android:background="@drawable/bg_settings_group"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:paddingHorizontal="16dp"
+			android:paddingVertical="14dp">
+
+			<ImageView
+				android:layout_width="20dp"
+				android:layout_height="20dp"
+				android:layout_marginEnd="12dp"
+				android:importantForAccessibility="no"
+				android:src="@drawable/transport_tor"
+				app:tint="?attr/zerionColorAccentIcon" />
+
+			<TextView
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:lineSpacingMultiplier="1.1"
+				android:text="@string/sy_renewal_everyone_else"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		</LinearLayout>
+
+	</LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

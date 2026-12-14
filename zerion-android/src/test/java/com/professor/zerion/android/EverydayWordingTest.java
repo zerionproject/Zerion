@@ -62,6 +62,14 @@ public class EverydayWordingTest {
 		ADVANCED_SCREEN_KEYS.put("identity_readd_contact_hint", repair);
 	}
 
+	static {
+		String call = "The call screen says that a call runs over Tor, as"
+				+ " the redesigned call screen draws it.";
+		ADVANCED_SCREEN_KEYS.put("cl_call_pill", call);
+		ADVANCED_SCREEN_KEYS.put("cl_call_delay_chip", call);
+		ADVANCED_SCREEN_KEYS.put("cl_call_outgoing_explanation", call);
+	}
+
 	private static final Map<String, String> ADVANCED_SCREEN_FILES =
 			new LinkedHashMap<>();
 

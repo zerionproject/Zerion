@@ -8,7 +8,6 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
-import com.professor.zerion.android.util.ActionSheet;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
@@ -21,9 +20,6 @@ import com.professor.zerion.android.activity.ZerionActivity;
 import org.zerionproject.core.api.lifecycle.IoExecutor;
 import org.zerionproject.app.api.grouptr.GroupTrManager;
 import org.zerionproject.app.api.grouptr.GroupTrState;
-
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import java.security.SecureRandom;
 import java.util.concurrent.Executor;
@@ -41,10 +37,9 @@ public class GroupTrCreateActivity extends ZerionActivity {
 	private TextInputEditText nameInput;
 	private TextInputEditText nicknameInput;
 	private GroupTrIncognitoPicker incognito;
-	private TextView disappearingValue;
+	private GroupTimerChips timerChips;
 	private MaterialSwitch screenshotSwitch;
 	private MaterialButton createButton;
-	private long ttlSeconds = 0L;
 
 	@Override
 	public void injectActivity(ActivityComponent component) {
@@ -74,10 +69,10 @@ public class GroupTrCreateActivity extends ZerionActivity {
 			nicknameLayout.setEnabled(!on);
 			nicknameInput.setEnabled(!on);
 		});
-		disappearingValue = findViewById(R.id.disappearingValue);
+		timerChips = new GroupTimerChips(
+				findViewById(R.id.disappearingChips));
 		screenshotSwitch = findViewById(R.id.screenshotSwitch);
 		createButton = findViewById(R.id.createButton);
-		LinearLayout disappearingRow = findViewById(R.id.disappearingRow);
 
 		createButton.setEnabled(false);
 		nameInput.addTextChangedListener(new TextWatcher() {
@@ -95,45 +90,11 @@ public class GroupTrCreateActivity extends ZerionActivity {
 			public void afterTextChanged(Editable s) {}
 		});
 
-		disappearingRow.setOnClickListener(v -> showDisappearingPicker());
 		screenshotSwitch.setOnCheckedChangeListener((b, checked) ->
 				securityManager.applyScreenshotProtection(this,
 						forceScreenshotProtection()));
 
 		createButton.setOnClickListener(v -> onCreateTapped());
-	}
-
-	private void showDisappearingPicker() {
-		String[] labels = new String[] {
-				getString(R.string.grouptr_ttl_off),
-				getString(R.string.grouptr_ttl_1h),
-				getString(R.string.grouptr_ttl_1day),
-				getString(R.string.grouptr_ttl_7days),
-				getString(R.string.grouptr_ttl_30days),
-				getString(R.string.dialog_disappearing_custom)
-		};
-		long[] values = new long[] { 0L, 3600L, 86400L, 7 * 86400L, 30 * 86400L };
-		boolean preset = false;
-		ActionSheet sheet = new ActionSheet(this)
-				.title(getString(R.string.grouptr_create_disappearing));
-		for (int i = 0; i < values.length; i++) {
-			long v = values[i];
-			String label = labels[i];
-			if (v == ttlSeconds) preset = true;
-			sheet.option(label, v == ttlSeconds, () -> {
-				ttlSeconds = v;
-				disappearingValue.setText(label);
-			});
-		}
-		sheet.option(labels[values.length], !preset,
-				() -> com.professor.zerion.android.conversation
-						.DisappearingTimers.showCustomPicker(this,
-								ttlSeconds * 1000L, ms -> {
-									ttlSeconds = ms / 1000L;
-									disappearingValue.setText(
-											GroupTrTimerLabels.label(this, ms));
-								}));
-		sheet.show();
 	}
 
 	private void onCreateTapped() {
@@ -145,7 +106,7 @@ public class GroupTrCreateActivity extends ZerionActivity {
 		String incognitoName = incognito.chosenName();
 		createButton.setEnabled(false);
 		boolean screenshotBlock = screenshotSwitch.isChecked();
-		long ttl = ttlSeconds;
+		long ttl = timerChips.getSeconds();
 		ioExecutor.execute(() -> {
 			try {
 				GroupTrState s = groupTrManager.createGroup(name,

@@ -111,13 +111,23 @@ public class RenewalWaitListTest {
 				StandardCharsets.UTF_8);
 		assertTrue(fragment.contains("RenewalWaitList.load("));
 		assertTrue(fragment.contains("R.id.renewal_waiting_card"));
-		assertTrue(fragment.contains("ConversationActivity.CONTACT_ID"));
+		assertTrue(fragment.contains("new RenewalWaitingFragment()"));
+		String page = new String(Files.readAllBytes(new File(
+				"src/main/java/com/professor/zerion/android/settings/"
+						+ "RenewalWaitingFragment.java").toPath()),
+				StandardCharsets.UTF_8);
+		assertTrue(page.contains("R.id.renewal_waiting_list"));
+		assertTrue(page.contains("ConversationActivity.CONTACT_ID"));
 		String english = new String(Files.readAllBytes(new File(
 				"src/main/res/values/strings.xml").toPath()),
 				StandardCharsets.UTF_8);
-		int at = english.indexOf("name=\"renewal_waiting_message\"");
-		assertTrue(at >= 0);
-		String line = english.substring(at, english.indexOf('\n', at))
+		noJargon(english, "sy_renewal_intro");
+	}
+
+	private static void noJargon(String strings, String name) {
+		int at = strings.indexOf("name=\"" + name + "\"");
+		assertTrue(name, at >= 0);
+		String line = strings.substring(at, strings.indexOf('\n', at))
 				.toLowerCase(java.util.Locale.ROOT);
 		for (String jargon : new String[] {"onion", "address", "rotat",
 				"tor ", "key"}) {

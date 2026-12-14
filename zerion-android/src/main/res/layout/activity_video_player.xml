@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
 	android:id="@+id/video_player_root"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
@@ -13,8 +14,14 @@
 		android:layout_height="match_parent"
 		app:artwork_display_mode="off"
 		app:show_buffering="when_playing"
-		app:use_controller="true"
+		app:use_controller="false"
 		app:resize_mode="fit" />
+
+	<View
+		android:id="@+id/chVideoTapArea"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:importantForAccessibility="no" />
 
 	<ProgressBar
 		android:id="@+id/loading_indicator"
@@ -22,82 +29,169 @@
 		android:layout_height="48dp"
 		android:layout_gravity="center"
 		android:visibility="gone"
-		android:indeterminate="true" />
+		android:indeterminate="true"
+		android:indeterminateTint="@color/zerion_on_scrim" />
 
 	<ImageButton
-		android:id="@+id/close_button"
-		android:layout_width="48dp"
-		android:layout_height="48dp"
-		android:layout_gravity="top|start"
-		android:layout_margin="16dp"
-		android:background="@drawable/video_play_background"
-		android:contentDescription="@string/close"
-		android:padding="12dp"
-		android:src="@drawable/ic_close" />
+		android:id="@+id/chVideoPlayPause"
+		android:layout_width="72dp"
+		android:layout_height="72dp"
+		android:layout_gravity="center"
+		android:background="@drawable/ch_bg_video_round"
+		android:contentDescription="@string/play_video"
+		android:padding="20dp"
+		android:scaleType="fitCenter"
+		android:src="@drawable/ic_play_arrow_24dp"
+		android:visibility="gone"
+		app:tint="@color/zerion_on_scrim" />
 
 	<LinearLayout
-		android:id="@+id/video_heading"
+		android:id="@+id/chVideoTop"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:layout_gravity="top|start"
-		android:layout_marginStart="80dp"
-		android:layout_marginTop="16dp"
-		android:layout_marginEnd="136dp"
-		android:minHeight="48dp"
-		android:gravity="center_vertical"
-		android:orientation="vertical"
-		android:visibility="gone">
-
-		<TextView
-			android:id="@+id/video_title"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
-			android:ellipsize="end"
-			android:maxLines="1"
-			android:shadowColor="#99000000"
-			android:shadowRadius="4"
-			android:textColor="@android:color/white"
-			android:textSize="16sp" />
-
-		<TextView
-			android:id="@+id/video_date"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
-			android:maxLines="1"
-			android:shadowColor="#99000000"
-			android:shadowRadius="4"
-			android:textColor="@android:color/white"
-			android:textSize="12sp" />
-
-	</LinearLayout>
-
-	<LinearLayout
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_gravity="top|end"
+		android:layout_gravity="top"
 		android:layout_margin="16dp"
+		android:gravity="center_vertical"
 		android:orientation="horizontal">
 
 		<ImageButton
-			android:id="@+id/save_button"
+			android:id="@+id/close_button"
 			android:layout_width="48dp"
 			android:layout_height="48dp"
-			android:layout_marginEnd="8dp"
-			android:background="@drawable/video_play_background"
-			android:contentDescription="@string/media_viewer_save_video"
+			android:background="@drawable/ch_bg_video_round"
+			android:contentDescription="@string/close"
 			android:padding="12dp"
-			android:src="@drawable/ic_file_download"
-			app:tint="@android:color/white" />
+			android:src="@drawable/ic_close"
+			app:tint="@color/zerion_on_scrim" />
+
+		<TextView
+			android:id="@+id/chVideoKind"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="12dp"
+			android:layout_marginEnd="12dp"
+			android:layout_weight="1"
+			android:accessibilityHeading="true"
+			android:ellipsize="end"
+			android:gravity="center"
+			android:maxLines="2"
+			android:textAppearance="@style/TextAppearance.Zerion.Label"
+			android:textColor="@color/zerion_on_scrim"
+			tools:text="Video, 1.8 MB" />
 
 		<ImageButton
 			android:id="@+id/open_elsewhere_button"
 			android:layout_width="48dp"
 			android:layout_height="48dp"
-			android:background="@drawable/video_play_background"
+			android:background="@drawable/ch_bg_video_round"
 			android:contentDescription="@string/media_viewer_open_elsewhere"
 			android:padding="12dp"
 			android:src="@drawable/ic_open_in_new"
-			app:tint="@android:color/white" />
+			app:tint="@color/zerion_on_scrim" />
+
+	</LinearLayout>
+
+	<LinearLayout
+		android:id="@+id/chVideoCard"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_gravity="bottom"
+		android:layout_marginStart="16dp"
+		android:layout_marginEnd="16dp"
+		android:layout_marginBottom="16dp"
+		android:background="@drawable/ch_bg_video_card"
+		android:orientation="vertical"
+		android:padding="16dp">
+
+		<LinearLayout
+			android:id="@+id/video_heading"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginBottom="8dp"
+			android:orientation="vertical"
+			android:visibility="gone">
+
+			<TextView
+				android:id="@+id/video_title"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:ellipsize="end"
+				android:fontFamily="@font/space_grotesk"
+				android:maxLines="1"
+				android:textAppearance="@style/TextAppearance.Zerion.Title"
+				android:textColor="@color/zerion_on_scrim" />
+
+			<TextView
+				android:id="@+id/video_date"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:maxLines="1"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta"
+				android:textColor="@color/zerion_on_scrim" />
+
+		</LinearLayout>
+
+		<SeekBar
+			android:id="@+id/chVideoSeek"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:contentDescription="@string/ch_video_position"
+			android:enabled="false"
+			android:minHeight="48dp"
+			android:paddingStart="8dp"
+			android:paddingEnd="8dp"
+			android:progressBackgroundTint="@color/zerion_on_scrim"
+			android:progressTint="@color/zerion_on_scrim"
+			android:thumbTint="@color/zerion_on_scrim" />
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal">
+
+			<TextView
+				android:id="@+id/chVideoElapsed"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta"
+				android:textColor="@color/zerion_on_scrim"
+				tools:text="0:42" />
+
+			<TextView
+				android:id="@+id/chVideoLength"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta"
+				android:textColor="@color/zerion_on_scrim"
+				tools:text="1:18" />
+
+		</LinearLayout>
+
+		<TextView
+			android:id="@+id/chVideoNote"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:text="@string/ch_video_note"
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+			android:textColor="@color/zerion_on_scrim" />
+
+		<TextView
+			android:id="@+id/save_button"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="12dp"
+			android:background="@drawable/ch_bg_video_button"
+			android:clickable="true"
+			android:focusable="true"
+			android:gravity="center"
+			android:minHeight="52dp"
+			android:paddingStart="16dp"
+			android:paddingEnd="16dp"
+			android:text="@string/media_viewer_save_video"
+			android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+			android:textColor="@color/zerion_on_scrim" />
 
 	</LinearLayout>
 
@@ -106,8 +200,8 @@
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_gravity="center"
-		android:textColor="@android:color/white"
-		android:textSize="16sp"
+		android:textColor="@color/zerion_on_scrim"
+		android:textAppearance="@style/TextAppearance.Zerion.Body"
 		android:visibility="gone"
 		android:padding="16dp"
 		android:gravity="center" />

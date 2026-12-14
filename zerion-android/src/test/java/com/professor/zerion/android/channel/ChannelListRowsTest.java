@@ -371,7 +371,9 @@ public class ChannelListRowsTest {
 		HomeListProbes.run(io);
 		verify(manager).dismissOwnerDeletedChannelName("Old news");
 		assertEquals(R.id.homeRow, HomeListProbes.child(list, 0).getId());
-		assertEquals(1, HomeListProbes.list(list).getChildCount());
+		assertEquals(2, HomeListProbes.list(list).getChildCount());
+		assertNotNull(HomeListProbes.child(list, 1)
+				.findViewById(R.id.gcListFooter));
 	}
 
 	@Test
@@ -383,7 +385,8 @@ public class ChannelListRowsTest {
 		ProbeList list = open();
 		RecyclerView view =
 				HomeListProbes.list(list);
-		assertEquals(3, view.getChildCount());
+		assertEquals(4, view.getChildCount());
+		assertNotNull(view.getChildAt(3).findViewById(R.id.gcListFooter));
 		assertEquals(R.id.homeNotice, view.getChildAt(0).getId());
 		assertEquals(R.id.homeNotice, view.getChildAt(1).getId());
 		RecyclerView.Adapter<?> adapter =

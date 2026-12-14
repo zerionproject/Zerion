@@ -77,6 +77,10 @@ public class IntroductionMessageFragment extends BaseFragment
 		ui.message.setSendController(sendController);
 		ui.message.setMaxTextLength(MAX_DELIVERABLE_INTRODUCTION_TEXT_LENGTH);
 		ui.message.setReady(false);
+		ui.change.setOnClickListener(b -> {
+			hideSoftKeyboard(ui.message);
+			requireActivity().onBackPressed();
+		});
 
 		viewModel.getIntroductionInfo().observe(getViewLifecycleOwner(), ii -> {
 			if (ii == null) {
@@ -107,7 +111,6 @@ public class IntroductionMessageFragment extends BaseFragment
 			ui.notPossible.setVisibility(GONE);
 			ui.message.setVisibility(VISIBLE);
 			ui.message.setReady(true);
-			ui.message.showSoftKeyboard();
 		} else {
 			ui.notPossible.setVisibility(VISIBLE);
 			ui.message.setVisibility(GONE);
@@ -150,6 +153,7 @@ public class IntroductionMessageFragment extends BaseFragment
 		private final TextView contactName1, contactName2;
 		private final TextView notPossible;
 		private final TextInputView message;
+		private final View change;
 
 		private ViewHolder(View v) {
 			progressBar = v.findViewById(R.id.progressBar);
@@ -159,6 +163,7 @@ public class IntroductionMessageFragment extends BaseFragment
 			contactName2 = v.findViewById(R.id.nameContact2);
 			notPossible = v.findViewById(R.id.introductionNotPossibleView);
 			message = v.findViewById(R.id.introductionMessageView);
+			change = v.findViewById(R.id.introductionChange);
 		}
 	}
 }

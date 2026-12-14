@@ -2,6 +2,7 @@ package com.professor.zerion.android.conversation;
 
 import android.view.View;
 import android.widget.Button;
+import android.widget.TextView;
 
 import com.professor.zerion.R;
 import org.briarproject.nullsafety.NotNullByDefault;
@@ -17,18 +18,41 @@ class ConversationRequestViewHolder extends ConversationNoticeViewHolder {
 
 	private final Button acceptButton;
 	private final Button declineButton;
+	private final View introHeader;
+	private final TextView introAvatar;
+	private final TextView introName;
+	private final View introNote;
+	private final View requestIcon;
 
 	ConversationRequestViewHolder(View v, ConversationListener listener,
 			boolean isIncoming) {
 		super(v, listener, isIncoming);
 		acceptButton = v.findViewById(R.id.acceptButton);
 		declineButton = v.findViewById(R.id.declineButton);
+		introHeader = v.findViewById(R.id.chIntroHeader);
+		introAvatar = v.findViewById(R.id.chIntroAvatar);
+		introName = v.findViewById(R.id.chIntroName);
+		introNote = v.findViewById(R.id.chIntroNote);
+		requestIcon = v.findViewById(R.id.request_icon);
 	}
 
 	@Override
 	void bind(ConversationItem item, boolean selected) {
 		ConversationRequestItem request = (ConversationRequestItem) item;
 		super.bind(request, selected);
+
+		String subject = request.getSubjectName();
+		boolean introduction = request.getRequestType()
+				== ConversationRequestItem.RequestType.INTRODUCTION
+				&& subject != null;
+		introHeader.setVisibility(introduction ? VISIBLE : GONE);
+		requestIcon.setVisibility(introduction ? GONE : VISIBLE);
+		introNote.setVisibility(introduction && !request.wasAnswered()
+				? VISIBLE : GONE);
+		if (introduction) {
+			introAvatar.setText(ConversationRequestItem.initialOf(subject));
+			introName.setText(subject);
+		}
 
 		if (request.wasAnswered() && request.canBeOpened()) {
 			acceptButton.setVisibility(VISIBLE);

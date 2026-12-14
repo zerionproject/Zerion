@@ -20,12 +20,21 @@ class ChatItem {
 	private final boolean pinned;
 	private final boolean online;
 	private final boolean muted;
+	private final boolean nearby;
 	@Nullable
 	private final AttachmentHeader avatarHeader;
 
 	ChatItem(Type type, int contactId, @Nullable byte[] blobId, String name,
 			long time, int unread, boolean pinned, boolean online,
 			boolean muted, @Nullable AttachmentHeader avatarHeader) {
+		this(type, contactId, blobId, name, time, unread, pinned, online,
+				muted, false, avatarHeader);
+	}
+
+	ChatItem(Type type, int contactId, @Nullable byte[] blobId, String name,
+			long time, int unread, boolean pinned, boolean online,
+			boolean muted, boolean nearby,
+			@Nullable AttachmentHeader avatarHeader) {
 		this.type = type;
 		this.contactId = contactId;
 		this.blobId = blobId;
@@ -35,6 +44,7 @@ class ChatItem {
 		this.pinned = pinned;
 		this.online = online;
 		this.muted = muted;
+		this.nearby = nearby;
 		this.avatarHeader = avatarHeader;
 	}
 
@@ -78,5 +88,9 @@ class ChatItem {
 
 	boolean isMuted() {
 		return muted;
+	}
+
+	boolean isNearby() {
+		return nearby;
 	}
 }

@@ -122,21 +122,28 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/wallet_xmr_phrase_verify_title"
-                    android:textColor="@color/zerion_text_primary"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/recovery_verify_progress"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="@color/zerion_text_secondary"
-                    android:textSize="12sp" />
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="8dp"
+                        android:accessibilityHeading="true"
+                        android:text="@string/wallet_xmr_phrase_verify_title"
+                        android:textColor="@color/zerion_text_primary"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/recovery_verify_progress"
+                        style="@style/Zerion.Vault.Pill" />
+
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/recovery_verify_prompt"
@@ -241,12 +248,31 @@
                     android:textSize="13sp" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/recovery_verify_next"
+                    style="@style/Zerion.Button.Primary.Themed"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:enabled="false"
+                    android:text="@string/setup_next" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/recovery_verify_cancel"
                     style="@style/Zerion.Button.Text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="4dp"
+                    android:minHeight="48dp"
                     android:text="@android:string/cancel" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="@string/vt_verify_later_note"
+                    android:textAppearance="@style/TextAppearance.Zerion.Caption"
+                    android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
             </LinearLayout>
 

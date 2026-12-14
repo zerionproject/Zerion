@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:minHeight="48dp"
+	android:orientation="vertical"
+	android:paddingTop="8dp"
+	android:paddingBottom="6dp">
+
+	<TextView
+		android:id="@+id/sy_overlay_app_name"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+		android:textColor="?attr/zerionColorOnSurface" />
+
+	<TextView
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:text="@string/sy_overlay_app_caption"
+		android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+		android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+</LinearLayout>

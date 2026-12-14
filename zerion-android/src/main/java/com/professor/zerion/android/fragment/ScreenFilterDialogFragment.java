@@ -7,9 +7,11 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.TextView;
 
@@ -21,6 +23,7 @@ import com.professor.zerion.android.ZerionApplication;
 import com.professor.zerion.android.activity.BaseActivity;
 import com.professor.zerion.android.api.ScreenFilterMonitor;
 import com.professor.zerion.android.api.ScreenFilterMonitor.AppDetails;
+import com.professor.zerion.android.util.DialogThemes;
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
 import org.jetbrains.annotations.NotNull;
@@ -31,11 +34,14 @@ import java.util.Collection;
 import javax.annotation.Nullable;
 import javax.inject.Inject;
 
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.ViewCompat;
 import androidx.fragment.app.DialogFragment;
 
 import static android.os.Build.VERSION.SDK_INT;
 import static android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION;
 import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
 import static com.professor.zerion.android.util.UiUtils.tryToStartActivity;
 
 @MethodsNotNullByDefault
@@ -87,7 +93,6 @@ public class ScreenFilterDialogFragment extends DialogFragment {
 		if (activity == null) throw new IllegalStateException();
 		MaterialAlertDialogBuilder builder = new SecureAlertDialogBuilder(
 				activity, R.style.ZerionDialogThemeNoFilter);
-		builder.setTitle(R.string.screen_filter_title);
 		Bundle args = getArguments();
 		if (args == null) throw new IllegalStateException();
 		ArrayList<String> appNames = args.getStringArrayList("appNames");
@@ -95,30 +100,66 @@ public class ScreenFilterDialogFragment extends DialogFragment {
 				args.getStringArrayList("packageNames");
 		if (appNames == null || packageNames == null)
 			throw new IllegalStateException();
-		LayoutInflater inflater = activity.getLayoutInflater();
+		LayoutInflater inflater =
+				LayoutInflater.from(themed(builder.getContext()));
 		@SuppressLint("InflateParams")
 		View dialogView = inflater.inflate(R.layout.dialog_screen_filter, null);
 		builder.setView(dialogView);
-		TextView message = dialogView.findViewById(R.id.screen_filter_message);
+		ViewCompat.setAccessibilityHeading(
+				dialogView.findViewById(R.id.screen_filter_title), true);
 		CheckBox allow = dialogView.findViewById(R.id.screen_filter_checkbox);
+		View review = dialogView.findViewById(R.id.screen_filter_review);
+		View proceed = dialogView.findViewById(R.id.screen_filter_continue);
 		if (SDK_INT <= 29) {
-			message.setText(getString(R.string.screen_filter_body,
-					TextUtils.join("\n", appNames)));
+			showApps(inflater, dialogView, appNames);
 		} else {
-			message.setText(R.string.screen_filter_body_api_30);
+			dialogView.findViewById(R.id.screen_filter_review_hint)
+					.setVisibility(VISIBLE);
 			allow.setVisibility(GONE);
-			builder.setNeutralButton(R.string.screen_filter_review_apps,
-					(dialog, which) -> {
-						Intent i = new Intent(ACTION_MANAGE_OVERLAY_PERMISSION);
-						tryToStartActivity(requireActivity(), i);
-					});
+			review.setVisibility(VISIBLE);
 		}
-		builder.setPositiveButton(R.string.continue_button, (dialog, which) -> {
+		builder.setCancelable(false);
+		AlertDialog dialog = builder.create();
+		review.setOnClickListener(v -> {
+			Intent i = new Intent(ACTION_MANAGE_OVERLAY_PERMISSION);
+			tryToStartActivity(requireActivity(), i);
+			dialog.dismiss();
+		});
+		proceed.setOnClickListener(v -> {
 			if (allow.isChecked()) screenFilterMonitor.allowApps(packageNames);
 			dialog.dismiss();
 		});
-		builder.setCancelable(false);
-		return builder.create();
+		return dialog;
+	}
+
+	static boolean hasZerionColors(Context context) {
+		return context.getTheme().resolveAttribute(
+				R.attr.zerionColorOnSurface, new TypedValue(), true);
+	}
+
+	static Context themed(Context dialogContext) {
+		if (hasZerionColors(dialogContext)) return dialogContext;
+		Context wrapped = new ContextThemeWrapper(dialogContext,
+				R.style.ZerionTheme_NoActionBar);
+		wrapped.getTheme().applyStyle(R.style.ZerionDialogThemeNoFilter,
+				true);
+		DialogThemes.applyOverlays(wrapped);
+		return wrapped;
+	}
+
+	private static void showApps(LayoutInflater inflater, View dialogView,
+			ArrayList<String> appNames) {
+		if (appNames.isEmpty()) return;
+		ViewGroup list = dialogView.findViewById(R.id.screen_filter_apps);
+		for (String name : appNames) {
+			View row = inflater.inflate(R.layout.item_sy_overlay_app, list,
+					false);
+			((TextView) row.findViewById(R.id.sy_overlay_app_name))
+					.setText(name);
+			list.addView(row);
+		}
+		dialogView.findViewById(R.id.screen_filter_apps_card)
+				.setVisibility(VISIBLE);
 	}
 
 	@Override

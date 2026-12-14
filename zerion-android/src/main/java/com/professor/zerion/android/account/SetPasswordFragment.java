@@ -12,6 +12,7 @@ import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -33,9 +34,7 @@ import static android.view.View.INVISIBLE;
 import static android.view.View.VISIBLE;
 import static org.zerionproject.core.api.crypto.PasswordStrengthEstimator.QUITE_WEAK;
 import static org.zerionproject.core.api.crypto.PasswordStrengthEstimator.STRONG;
-import static com.professor.zerion.android.util.UiUtils.hideViewOnSmallScreen;
 import static com.professor.zerion.android.util.UiUtils.setError;
-import static com.professor.zerion.android.util.UiUtils.showOnboardingDialog;
 
 import java.text.Normalizer;
 import java.util.Arrays;
@@ -73,22 +72,21 @@ public class SetPasswordFragment extends SetupFragment {
 		passwordConfirmationWrapper =
 				v.findViewById(R.id.password_confirm_wrapper);
 		passwordConfirmation = v.findViewById(R.id.password_confirm);
-		Button infoButton = v.findViewById(R.id.info_button);
 		nextButton = v.findViewById(R.id.next);
 		ProgressBar progressBar = v.findViewById(R.id.progress);
+		TextView step = v.findViewById(R.id.hmSetupStep);
+		step.setText(getString(R.string.setup_step_indicator, 2,
+				viewModel.needToShowDozeFragment() ? 3 : 2));
+		View back = v.findViewById(R.id.hmSetupBack);
+		back.setOnClickListener(view -> requireActivity().onBackPressed());
 
 		passwordEntry.addTextChangedListener(this);
 		passwordConfirmation.addTextChangedListener(this);
-		infoButton.setOnClickListener(view ->
-				showOnboardingDialog(requireContext(), getHelpText()));
 		nextButton.setOnClickListener(this);
-
-		if (!viewModel.needToShowDozeFragment()) {
-			nextButton.setText(R.string.create_account_button);
-		}
 
 		viewModel.getIsCreatingAccount()
 				.observe(getViewLifecycleOwner(), isCreatingAccount -> {
+					back.setEnabled(!isCreatingAccount);
 					if (isCreatingAccount) {
 						nextButton.setVisibility(INVISIBLE);
 						progressBar.setVisibility(VISIBLE);
@@ -131,8 +129,6 @@ public class SetPasswordFragment extends SetupFragment {
 	public void onStart() {
 		super.onStart();
 		requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-
-		hideViewOnSmallScreen(requireView().findViewById(R.id.logo));
 
 		if (Settings.canDrawOverlays(requireContext())) {
 			strengthMeter.setVisibility(GONE);

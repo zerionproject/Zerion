@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
@@ -21,7 +22,13 @@ import com.professor.zerion.android.fragment.BaseFragment;
 import com.professor.zerion.android.grouptr.GroupTrConversationActivity;
 import com.professor.zerion.android.homelist.HomeList;
 import com.professor.zerion.android.homelist.HomeListAdapter;
+import com.professor.zerion.android.homelist.HomeItem;
 import com.professor.zerion.android.homelist.HomeRow;
+import com.professor.zerion.android.homelist.HomeSection;
+import com.professor.zerion.android.contact.add.remote.AddContactActivity;
+import com.professor.zerion.android.navdrawer.ConnectionChip;
+import com.professor.zerion.android.navdrawer.ConnectionStatusViewModel;
+import com.professor.zerion.android.navdrawer.NetworkStatusActivity;
 
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
@@ -43,6 +50,9 @@ import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import javax.inject.Inject;
 
+import androidx.annotation.StringRes;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModelProvider;
 
 import static com.professor.zerion.android.conversation.ConversationActivity.CONTACT_ID;
@@ -68,7 +78,19 @@ public class ChatsFragment extends BaseFragment
 	Executor dbExecutor;
 
 	ChatsViewModel viewModel;
+	LiveData<ConnectionChip.State> connectionState = new MutableLiveData<>();
+	LiveData<Integer> bootstrapPercent = new MutableLiveData<>(0);
 
+	@Nullable
+	private HomeList home;
+	@Nullable
+	private ConnectionCard connectionCard;
+	@Nullable
+	private View listHolder;
+	@Nullable
+	private View emptyView;
+	@Nullable
+	private TextView emptyHeading;
 	@Nullable
 	private RequestsEntry requestsEntry;
 	private final EventListener requestEvents = e -> {
@@ -98,6 +120,11 @@ public class ChatsFragment extends BaseFragment
 		component.inject(this);
 		viewModel = new ViewModelProvider(this, viewModelFactory)
 				.get(ChatsViewModel.class);
+		ConnectionStatusViewModel status = new ViewModelProvider(
+				requireActivity(), viewModelFactory)
+				.get(ConnectionStatusViewModel.class);
+		connectionState = status.getState();
+		bootstrapPercent = status.getBootstrapPercent();
 	}
 
 	@Nullable
@@ -107,19 +134,39 @@ public class ChatsFragment extends BaseFragment
 			@Nullable Bundle savedInstanceState) {
 		requireActivity().setTitle(R.string.chats_button);
 
-		HomeList home = HomeList.inflate(inflater, container, this,
+		HomeList list = HomeList.inflate(inflater, container, this,
 				ioExecutor, R.drawable.ic_chat, R.string.no_chats,
 				R.string.no_contacts_action);
+		home = list;
 		View contentView = inflater.inflate(R.layout.view_chats_home,
 				container, false);
-		((ViewGroup) contentView.findViewById(R.id.chatsHomeList))
-				.addView(home.getView());
+		ViewGroup holder = contentView.findViewById(R.id.chatsHomeList);
+		holder.addView(list.getView());
+		listHolder = holder;
+		emptyView = contentView.findViewById(R.id.hmChatsEmpty);
+		emptyHeading = contentView.findViewById(R.id.hmEmptyHeading);
+		View card = contentView.findViewById(R.id.hmConnectionCard);
+		connectionCard = new ConnectionCard(card);
+		card.setOnClickListener(v -> startActivity(new Intent(
+				requireActivity(), NetworkStatusActivity.class)));
+		contentView.findViewById(R.id.hmEmptyScan).setOnClickListener(v ->
+				openAddContact(AddContactActivity.OPEN_QR));
+		contentView.findViewById(R.id.hmEmptyInvite).setOnClickListener(v ->
+				openAddContact(AddContactActivity.OPEN_INVITE));
 		requestsEntry = new RequestsEntry(requireActivity(),
 				contentView.findViewById(R.id.contactRequestsEntry),
 				contactRequestManager, dbExecutor);
 
-		viewModel.getItems().observe(getViewLifecycleOwner(), items -> {
-			if (items != null) home.show(rows(items));
+		viewModel.getItems().observe(getViewLifecycleOwner(),
+				items -> showChats());
+		viewModel.getMeshRunning().observe(getViewLifecycleOwner(),
+				running -> showConnection());
+		bootstrapPercent.observe(getViewLifecycleOwner(),
+				percent -> showConnection());
+		connectionState.observe(getViewLifecycleOwner(), state -> {
+			viewModel.refreshMesh();
+			showConnection();
+			showChats();
 		});
 		viewModel.getContactDeleted().observeEvent(getViewLifecycleOwner(),
 				deleted -> Toast.makeText(requireContext(), deleted
@@ -148,16 +195,94 @@ public class ChatsFragment extends BaseFragment
 	@Override
 	public void onDestroyView() {
 		requestsEntry = null;
+		home = null;
+		connectionCard = null;
+		listHolder = null;
+		emptyView = null;
+		emptyHeading = null;
 		super.onDestroyView();
 	}
 
-	private List<HomeRow> rows(List<ChatItem> items) {
-		List<HomeRow> rows = new ArrayList<>(items.size());
-		for (ChatItem item : items) rows.add(row(item));
+	private void openAddContact(int open) {
+		Intent i = new Intent(requireActivity(), AddContactActivity.class);
+		i.putExtra(AddContactActivity.EXTRA_OPEN, open);
+		startActivity(i);
+	}
+
+	private void showConnection() {
+		ConnectionCard card = connectionCard;
+		if (card == null) return;
+		Integer percent = bootstrapPercent.getValue();
+		Boolean mesh = viewModel.getMeshRunning().getValue();
+		card.bind(connectionState.getValue(), percent == null ? 0 : percent,
+				mesh != null && mesh);
+	}
+
+	private void showChats() {
+		HomeList list = home;
+		List<ChatItem> items = viewModel.getItems().getValue();
+		if (list == null || items == null) return;
+		ConnectionChip.State state = connectionState.getValue();
+		boolean none = items.isEmpty();
+		if (listHolder != null) {
+			listHolder.setVisibility(none ? View.GONE : View.VISIBLE);
+		}
+		if (emptyView != null) {
+			emptyView.setVisibility(none ? View.VISIBLE : View.GONE);
+		}
+		if (emptyHeading != null) emptyHeading.setText(emptyHeading(state));
+		list.show(rows(items, state == ConnectionChip.State.OFFLINE_MODE));
+	}
+
+	@StringRes
+	static int emptyHeading(@Nullable ConnectionChip.State state) {
+		if (state == null) return R.string.hm_empty_heading_plain;
+		switch (state) {
+			case CONNECTED:
+				return R.string.hm_empty_heading_connected;
+			case CONNECTING:
+				return R.string.hm_empty_heading_connecting;
+			case NO_INTERNET:
+				return R.string.hm_empty_heading_no_internet;
+			case OFFLINE_MODE:
+				return R.string.hm_empty_heading_offline_mode;
+			case OFFLINE:
+				return R.string.hm_empty_heading_offline;
+			case PAUSED:
+				return R.string.hm_empty_heading_paused;
+			case CLOCK:
+				return R.string.hm_empty_heading_clock;
+			default:
+				return R.string.hm_empty_heading_plain;
+		}
+	}
+
+	private List<HomeItem> rows(List<ChatItem> items, boolean offlineMode) {
+		List<HomeItem> rows = new ArrayList<>(items.size() + 2);
+		if (!offlineMode) {
+			for (ChatItem item : items) rows.add(row(item, false));
+			return rows;
+		}
+		List<HomeItem> nearby = new ArrayList<>();
+		List<HomeItem> unreachable = new ArrayList<>();
+		for (ChatItem item : items) {
+			if (item.isNearby()) nearby.add(row(item, true));
+			else unreachable.add(row(item, true));
+		}
+		if (!nearby.isEmpty()) {
+			rows.add(new HomeSection("nearby",
+					getString(R.string.hm_section_nearby)));
+			rows.addAll(nearby);
+		}
+		if (!unreachable.isEmpty()) {
+			rows.add(new HomeSection("unreachable",
+					getString(R.string.hm_section_unreachable)));
+			rows.addAll(unreachable);
+		}
 		return rows;
 	}
 
-	private HomeRow row(ChatItem item) {
+	private HomeRow row(ChatItem item, boolean offlineMode) {
 		String key;
 		String status;
 		HomeRow.Presence presence = HomeRow.Presence.NONE;
@@ -175,9 +300,16 @@ public class ChatsFragment extends BaseFragment
 				break;
 			default:
 				key = "contact:" + item.getContactId();
-				status = getString(item.isOnline()
-						? R.string.online : R.string.offline);
-				presence = item.isOnline() ? HomeRow.Presence.ONLINE
+				boolean reachable = offlineMode ? item.isNearby()
+						: item.isOnline();
+				if (offlineMode) {
+					status = getString(reachable ? R.string.hm_row_nearby
+							: R.string.contact_connection_tor_offline_mode);
+				} else {
+					status = getString(reachable
+							? R.string.online : R.string.offline);
+				}
+				presence = reachable ? HomeRow.Presence.ONLINE
 						: HomeRow.Presence.OFFLINE;
 				break;
 		}

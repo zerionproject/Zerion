@@ -234,8 +234,11 @@ public class SendInviteControllerTest {
 	public void theScanScreensSayWhichModeIsActiveAndOfferNoSeparateButton() {
 		host.setContentView(R.layout.fragment_qr_exchange);
 		View qr = host.findViewById(android.R.id.content);
-		assertEquals("Scan each other's code", ((TextView) qr.findViewById(
-				R.id.qrModeText)).getText().toString());
+		assertEquals("Meet in person.\nScan each other.",
+				((TextView) qr.findViewById(R.id.qrModeText)).getText()
+						.toString());
+		assertEquals("Pairing, in person", ((TextView) qr.findViewById(
+				R.id.qrPairPill)).getText().toString());
 		assertFalse(RequestFixtures.allText(qr).contains("Pair nearby"));
 		host.setContentView(R.layout.fragment_add_nearby_contact);
 		View nearby = host.findViewById(android.R.id.content);

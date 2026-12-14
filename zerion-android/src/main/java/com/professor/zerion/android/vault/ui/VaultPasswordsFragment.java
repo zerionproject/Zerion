@@ -31,7 +31,6 @@ import com.professor.zerion.android.vault.util.VaultSearch;
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
 
-import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -69,12 +68,24 @@ public class VaultPasswordsFragment extends BaseFragment {
 	private androidx.appcompat.app.AlertDialog passwordDialog;
 	@Nullable
 	private androidx.appcompat.app.AlertDialog importDialog;
+	@Nullable
+	private android.app.Dialog addScreen;
+
+	private static final String ARG_START_ADD = "vt_start_add";
 
 	private static final int REQUEST_KEEPASS_FILE = 1101;
 	private static final int REQUEST_KEEPASS_KEY_FILE = 1102;
 
 	public static VaultPasswordsFragment newInstance() {
 		return new VaultPasswordsFragment();
+	}
+
+	public static VaultPasswordsFragment adding() {
+		VaultPasswordsFragment f = new VaultPasswordsFragment();
+		Bundle args = new Bundle();
+		args.putBoolean(ARG_START_ADD, true);
+		f.setArguments(args);
+		return f;
 	}
 
 	@Override
@@ -112,6 +123,12 @@ public class VaultPasswordsFragment extends BaseFragment {
 		setupSearchAndSort();
 		setupClickListeners();
 		observeViewModel();
+
+		Bundle args = getArguments();
+		if (args != null && args.getBoolean(ARG_START_ADD, false)) {
+			args.remove(ARG_START_ADD);
+			showAddPasswordDialog();
+		}
 	}
 
 	private void setupSearchAndSort() {
@@ -376,80 +393,25 @@ public class VaultPasswordsFragment extends BaseFragment {
 	}
 
 	private void showAddPasswordDialog() {
-		View dialogView = LayoutInflater.from(getActivity())
-				.inflate(R.layout.dialog_add_password, null);
-
-		TextInputEditText titleInput = dialogView.findViewById(R.id.title_input);
-		TextInputEditText usernameInput = dialogView.findViewById(R.id.username_input);
-		TextInputEditText passwordInput = dialogView.findViewById(R.id.password_input);
-		TextInputEditText urlInput = dialogView.findViewById(R.id.url_input);
-		TextInputEditText notesInput = dialogView.findViewById(R.id.notes_input);
-
-		dialogView.findViewById(R.id.generate_password_button).setOnClickListener(v -> {
-			String generated = generateSecurePassword();
-			passwordInput.setText(generated);
-			showSnackbar(getString(R.string.vault_password_generated));
-		});
-
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.vault_password_add_action)
-				.setView(dialogView)
-				.setPositiveButton(R.string.vault_button_save, (dialog, which) -> {
-					String title = titleInput.getText() != null ?
-							titleInput.getText().toString().replace("\n", " ").trim() : "";
-					String username = usernameInput.getText() != null ?
-							usernameInput.getText().toString().replace("\n", " ").trim() : "";
-					String password = passwordInput.getText() != null ?
-							passwordInput.getText().toString() : "";
-					String url = urlInput.getText() != null ?
-							urlInput.getText().toString().replace("\n", " ").trim() : "";
-					String notes = notesInput.getText() != null ?
-							notesInput.getText().toString() : "";
-
-					if (validatePasswordEntry(title, password)) {
+		if (!isAdded()) return;
+		if (addScreen != null && addScreen.isShowing()) return;
+		addScreen = AddPasswordScreen.create(requireContext(),
+				new AddPasswordScreen.Host() {
+					@Override
+					public void save(String title, String username,
+							String password, String url, String notes) {
 						savePassword(title, username, password, url, notes);
 					}
-				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.show();
-	}
 
-	private String generateSecurePassword() {
-		char[] uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".toCharArray();
-		char[] lowercase = "abcdefghijklmnopqrstuvwxyz".toCharArray();
-		char[] digits = "0123456789".toCharArray();
-		char[] symbols = "!@#$%^&*()-_=+[]{}|;:,.<>?".toCharArray();
-		char[] allChars = new char[uppercase.length + lowercase.length
-				+ digits.length + symbols.length];
-		int off = 0;
-		System.arraycopy(uppercase, 0, allChars, off, uppercase.length);
-		off += uppercase.length;
-		System.arraycopy(lowercase, 0, allChars, off, lowercase.length);
-		off += lowercase.length;
-		System.arraycopy(digits, 0, allChars, off, digits.length);
-		off += digits.length;
-		System.arraycopy(symbols, 0, allChars, off, symbols.length);
-
-		SecureRandom random = new SecureRandom();
-		int passwordLength = 20;
-		char[] passwordArray = new char[passwordLength];
-		passwordArray[0] = uppercase[random.nextInt(uppercase.length)];
-		passwordArray[1] = lowercase[random.nextInt(lowercase.length)];
-		passwordArray[2] = digits[random.nextInt(digits.length)];
-		passwordArray[3] = symbols[random.nextInt(symbols.length)];
-		for (int i = 4; i < passwordLength; i++) {
-			passwordArray[i] = allChars[random.nextInt(allChars.length)];
-		}
-		for (int i = passwordArray.length - 1; i > 0; i--) {
-			int j = random.nextInt(i + 1);
-			char temp = passwordArray[i];
-			passwordArray[i] = passwordArray[j];
-			passwordArray[j] = temp;
-		}
-		String out = new String(passwordArray);
-		java.util.Arrays.fill(passwordArray, '\0');
-		java.util.Arrays.fill(allChars, '\0');
-		return out;
+					@Override
+					public void copy(String label, String text,
+							int confirmation) {
+						copyToClipboard(label, text);
+						Toast.makeText(requireContext(), confirmation,
+								Toast.LENGTH_SHORT).show();
+					}
+				});
+		addScreen.show();
 	}
 
 	private void copyToClipboard(String label, String text) {
@@ -468,22 +430,6 @@ public class VaultPasswordsFragment extends BaseFragment {
 		StringBuilder b = new StringBuilder(n);
 		for (int i = 0; i < n; i++) b.append('•');
 		return b.toString();
-	}
-
-	private boolean validatePasswordEntry(String title, String password) {
-		if (title == null || title.trim().isEmpty()) {
-			showSnackbar(getString(R.string.vault_password_title_required));
-			return false;
-		}
-		if (password == null || password.isEmpty()) {
-			showSnackbar(getString(R.string.vault_password_required));
-			return false;
-		}
-		if (title.length() > 100) {
-			showSnackbar(getString(R.string.vault_password_title_too_long));
-			return false;
-		}
-		return true;
 	}
 
 	private void savePassword(String title, String username, String password,
@@ -576,6 +522,8 @@ public class VaultPasswordsFragment extends BaseFragment {
 			if (importDialog.isShowing()) importDialog.dismiss();
 		}
 		importDialog = null;
+		if (addScreen != null && addScreen.isShowing()) addScreen.dismiss();
+		addScreen = null;
 	}
 
 	private void showSnackbar(CharSequence message) {

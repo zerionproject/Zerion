@@ -2,58 +2,69 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
+	android:id="@+id/callEventRow"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
-	android:gravity="center_horizontal"
+	android:gravity="start"
 	android:orientation="vertical"
+	android:paddingStart="12dp"
 	android:paddingTop="4dp"
+	android:paddingEnd="12dp"
 	android:paddingBottom="4dp">
 
 	<androidx.constraintlayout.widget.ConstraintLayout
 		android:id="@+id/layout"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:background="@drawable/bg_call_event_bubble"
-		android:minWidth="120dp">
+		android:background="@drawable/ch_bg_call_event"
+		android:minWidth="160dp"
+		android:minHeight="56dp">
 
 		<ImageView
 			android:id="@+id/callIcon"
-			android:layout_width="14dp"
-			android:layout_height="14dp"
-			android:layout_marginStart="0dp"
-			android:contentDescription="@string/voice_call"
-			app:srcCompat="@drawable/ic_phone_white"
-			app:tint="?attr/zerionColorOnSurfaceMuted"
+			android:layout_width="40dp"
+			android:layout_height="40dp"
+			android:background="@drawable/bg_sheet_icon_circle"
+			android:importantForAccessibility="no"
+			android:padding="10dp"
+			app:layout_constraintBottom_toBottomOf="parent"
 			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toTopOf="@+id/callEventText"
-			app:layout_constraintBottom_toBottomOf="@+id/callEventText" />
+			app:layout_constraintTop_toTopOf="parent"
+			app:srcCompat="@drawable/ic_phone_white"
+			app:tint="?attr/zerionColorOnSurfaceMuted" />
 
 		<TextView
 			android:id="@+id/callEventText"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:layout_marginStart="6dp"
-			android:textColor="?attr/zerionColorOnSurfaceMuted"
-			android:maxLines="2"
+			android:layout_marginStart="12dp"
 			android:ellipsize="end"
-			app:layout_constraintStart_toEndOf="@+id/callIcon"
-			app:layout_constraintTop_toTopOf="parent"
+			android:maxLines="2"
+			android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+			android:textColor="?attr/zerionColorOnSurface"
+			app:layout_constrainedWidth="true"
+			app:layout_constraintBottom_toTopOf="@+id/time"
 			app:layout_constraintEnd_toEndOf="parent"
 			app:layout_constraintHorizontal_bias="0"
-			tools:text="Secure voice call · 3 min 21 sec"
-			android:textAppearance="@style/TextAppearance.Zerion.Caption" />
+			app:layout_constraintStart_toEndOf="@+id/callIcon"
+			app:layout_constraintTop_toTopOf="parent"
+			app:layout_constraintVertical_chainStyle="packed"
+			tools:text="Outgoing secure voice call" />
 
 		<TextView
 			android:id="@+id/time"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:layout_marginTop="2dp"
+			android:textAppearance="@style/TextAppearance.Zerion.Meta"
 			android:textColor="?attr/zerionColorOnSurfaceMuted"
-			android:alpha="0.6"
+			app:layout_constrainedWidth="true"
+			app:layout_constraintBottom_toBottomOf="parent"
+			app:layout_constraintEnd_toEndOf="parent"
+			app:layout_constraintHorizontal_bias="0"
 			app:layout_constraintStart_toStartOf="@+id/callEventText"
 			app:layout_constraintTop_toBottomOf="@+id/callEventText"
-			tools:text="14:23"
-			android:textAppearance="@style/TextAppearance.Zerion.Meta" />
+			tools:text="4 min 12 sec · 21:08" />
 
 	</androidx.constraintlayout.widget.ConstraintLayout>
 

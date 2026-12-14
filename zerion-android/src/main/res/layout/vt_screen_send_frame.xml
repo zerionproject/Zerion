@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient"
+	android:orientation="vertical">
+
+	<LinearLayout
+		android:id="@+id/vt_frame_header"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingHorizontal="16dp"
+		android:paddingVertical="8dp">
+
+		<ImageButton
+			android:id="@+id/vt_frame_back"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:background="@drawable/bg_circle_button"
+			android:contentDescription="@string/abc_action_bar_up_description"
+			android:padding="13dp"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_arrow_back"
+			app:tint="?attr/zerionColorOnSurface" />
+
+		<View
+			android:layout_width="0dp"
+			android:layout_height="1dp"
+			android:layout_weight="1" />
+
+		<TextView
+			style="@style/Zerion.Vault.Pill"
+			android:text="@string/wallet_asset_monero" />
+
+	</LinearLayout>
+
+	<TextView
+		android:id="@+id/vt_frame_title"
+		style="@style/Zerion.Vault.ScreenTitle"
+		android:paddingHorizontal="20dp"
+		android:paddingBottom="8dp" />
+
+	<FrameLayout
+		android:id="@+id/vt_frame_content"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1" />
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/vt_frame_primary"
+		style="@style/Zerion.Button.Primary.Themed"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="20dp"
+		android:layout_marginTop="8dp" />
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/vt_frame_secondary"
+		style="@style/Zerion.Button.Outlined.Themed"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="20dp"
+		android:layout_marginTop="4dp"
+		android:layout_marginBottom="12dp" />
+
+</LinearLayout>

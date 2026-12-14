@@ -42,4 +42,39 @@
 		android:visibility="gone"
 		tools:text="3.2 MB" />
 
+	<LinearLayout
+		android:id="@+id/chDocRow"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:duplicateParentState="true"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingStart="12dp"
+		android:paddingEnd="12dp"
+		android:visibility="gone">
+
+		<ImageView
+			android:id="@+id/chDocIcon"
+			android:layout_width="32dp"
+			android:layout_height="32dp"
+			android:duplicateParentState="true"
+			android:importantForAccessibility="no"
+			android:src="@drawable/ic_document"
+			app:tint="?attr/zerionColorAccentIcon" />
+
+		<TextView
+			android:id="@+id/chDocLine"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="12dp"
+			android:layout_weight="1"
+			android:ellipsize="end"
+			android:importantForAccessibility="no"
+			android:maxLines="2"
+			android:textAppearance="@style/TextAppearance.Zerion.Body"
+			android:textColor="?attr/zerionColorOnBubbleIn"
+			tools:text="PDF document, 1.2 MB" />
+
+	</LinearLayout>
+
 </FrameLayout>

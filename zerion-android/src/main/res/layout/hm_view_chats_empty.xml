@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:id="@+id/hmChatsEmptyContent"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical"
+	android:paddingStart="16dp"
+	android:paddingTop="8dp"
+	android:paddingEnd="16dp"
+	android:paddingBottom="120dp">
+
+	<FrameLayout
+		android:layout_width="220dp"
+		android:layout_height="220dp"
+		android:layout_gravity="center_horizontal"
+		android:importantForAccessibility="noHideDescendants">
+
+		<View
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:alpha="0.7"
+			android:background="@drawable/hm_ring_dashed" />
+
+		<View
+			android:layout_width="144dp"
+			android:layout_height="144dp"
+			android:layout_gravity="center"
+			android:background="@drawable/bg_lock_ring" />
+
+		<LinearLayout
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center"
+			android:gravity="center_horizontal"
+			android:orientation="vertical">
+
+			<View
+				android:layout_width="16dp"
+				android:layout_height="16dp"
+				android:layout_marginTop="12dp"
+				android:background="@drawable/hm_dot" />
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:letterSpacing="0.1"
+				android:maxLines="1"
+				android:text="@string/hm_empty_you"
+				android:textAllCaps="true"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+				android:textColor="?attr/zerionColorAccentText" />
+
+		</LinearLayout>
+
+	</FrameLayout>
+
+	<TextView
+		android:id="@+id/hmEmptyHeading"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:layout_marginTop="20dp"
+		android:layout_marginEnd="8dp"
+		android:accessibilityHeading="true"
+		android:accessibilityLiveRegion="polite"
+		android:text="@string/hm_empty_heading_plain"
+		android:textAppearance="@style/TextAppearance.Zerion.Headline"
+		android:textColor="?attr/zerionColorOnSurface" />
+
+	<TextView
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:layout_marginTop="10dp"
+		android:layout_marginEnd="8dp"
+		android:text="@string/hm_empty_body"
+		android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+		android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="20dp"
+		android:baselineAligned="false"
+		android:orientation="horizontal">
+
+		<LinearLayout
+			android:id="@+id/hmEmptyScan"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_marginEnd="6dp"
+			android:layout_weight="1"
+			android:background="@drawable/bg_home_entry"
+			android:clickable="true"
+			android:focusable="true"
+			android:gravity="center_horizontal"
+			android:minHeight="112dp"
+			android:orientation="vertical"
+			android:paddingStart="12dp"
+			android:paddingTop="18dp"
+			android:paddingEnd="12dp"
+			android:paddingBottom="18dp">
+
+			<ImageView
+				android:layout_width="28dp"
+				android:layout_height="28dp"
+				android:importantForAccessibility="no"
+				android:src="@drawable/hm_ic_qr"
+				app:tint="?attr/zerionColorAccentIcon" />
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="10dp"
+				android:gravity="center"
+				android:text="@string/hm_empty_scan_title"
+				android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+				android:textColor="?attr/zerionColorOnSurface" />
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="6dp"
+				android:gravity="center"
+				android:letterSpacing="0.08"
+				android:text="@string/hm_empty_scan_caption"
+				android:textAllCaps="true"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/hmEmptyInvite"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_marginStart="6dp"
+			android:layout_weight="1"
+			android:background="@drawable/bg_home_entry"
+			android:clickable="true"
+			android:focusable="true"
+			android:gravity="center_horizontal"
+			android:minHeight="112dp"
+			android:orientation="vertical"
+			android:paddingStart="12dp"
+			android:paddingTop="18dp"
+			android:paddingEnd="12dp"
+			android:paddingBottom="18dp">
+
+			<ImageView
+				android:layout_width="28dp"
+				android:layout_height="28dp"
+				android:importantForAccessibility="no"
+				android:src="@drawable/ic_link"
+				app:tint="?attr/zerionColorAccentIcon" />
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="10dp"
+				android:gravity="center"
+				android:text="@string/hm_empty_invite_title"
+				android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+				android:textColor="?attr/zerionColorOnSurface" />
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="6dp"
+				android:gravity="center"
+				android:letterSpacing="0.08"
+				android:text="@string/hm_empty_invite_caption"
+				android:textAllCaps="true"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		</LinearLayout>
+
+	</LinearLayout>
+
+</LinearLayout>

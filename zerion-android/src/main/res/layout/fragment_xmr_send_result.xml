@@ -54,6 +54,17 @@
             android:textColor="@color/zerion_text_secondary" />
 
         <LinearLayout
+            android:id="@+id/vt_result_status_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp"
+            android:background="@drawable/bg_settings_group"
+            android:visibility="gone" />
+
+        <LinearLayout
             android:id="@+id/result_txid_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

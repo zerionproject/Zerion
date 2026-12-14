@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:fitsSystemWindows="true"
+	android:orientation="vertical"
+	android:paddingStart="24dp"
+	android:paddingTop="16dp"
+	android:paddingEnd="24dp"
+	android:paddingBottom="24dp">
+
+	<ScrollView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:fillViewport="true">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingBottom="16dp">
+
+			<TextView
+				android:id="@+id/hmClockPill"
+				style="@style/Hm.Pill"
+				android:layout_gravity="end"
+				android:drawablePadding="8dp"
+				android:text="@string/hm_clock_pill"
+				app:drawableStartCompat="@drawable/ic_connection_dot"
+				app:drawableTint="?attr/zerionColorWarning" />
+
+			<FrameLayout
+				android:layout_width="56dp"
+				android:layout_height="56dp"
+				android:layout_marginTop="24dp"
+				android:background="@drawable/hm_bg_badge_warning"
+				android:importantForAccessibility="no">
+
+				<ImageView
+					android:layout_width="28dp"
+					android:layout_height="28dp"
+					android:layout_gravity="center"
+					android:importantForAccessibility="no"
+					android:src="@drawable/hm_ic_clock"
+					app:tint="?attr/zerionColorWarning" />
+
+			</FrameLayout>
+
+			<TextView
+				android:id="@+id/hmClockHeading"
+				style="@style/Hm.ScreenHeading"
+				android:layout_marginTop="20dp"
+				android:text="@string/hm_clock_heading" />
+
+			<TextView
+				android:id="@+id/hmClockBody"
+				style="@style/Hm.ScreenBody"
+				android:layout_marginTop="8dp"
+				android:text="@string/hm_clock_body" />
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="24dp"
+				android:background="@drawable/bg_form_card"
+				android:orientation="vertical"
+				android:padding="16dp">
+
+				<TextView
+					style="@style/Hm.CardCaption"
+					android:text="@string/hm_clock_fix_title" />
+
+				<TextView
+					android:id="@+id/hmClockFix"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="6dp"
+					android:lineSpacingMultiplier="1.15"
+					android:text="@string/hm_clock_fix"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorOnSurface" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+	</ScrollView>
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/hmClockOpenSettings"
+		style="@style/Zerion.Button.Primary"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginBottom="12dp"
+		android:text="@string/hm_clock_open_settings" />
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/hmClockClose"
+		style="@style/Zerion.Button.Outlined"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:text="@string/close" />
+
+</LinearLayout>

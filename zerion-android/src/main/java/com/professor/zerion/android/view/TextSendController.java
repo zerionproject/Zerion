@@ -43,8 +43,10 @@ public class TextSendController implements TextInputListener {
 	protected long expectedTimer = NO_AUTO_DELETE_TIMER;
 	private boolean timerChangeAutoAccepted = false;
 
-	private final CharSequence defaultHint;
+	private CharSequence defaultHint;
 	private final boolean allowEmptyText;
+	@Nullable
+	private SecretNoteSender secretNoteSender;
 
 	public TextSendController(TextInputView v, SendListener listener,
 			boolean allowEmptyText) {
@@ -63,8 +65,34 @@ public class TextSendController implements TextInputListener {
 		updateViewState();
 	}
 
+	public void setSecretNoteSender(@Nullable SecretNoteSender sender) {
+		secretNoteSender = sender;
+		if (compositeSendButton instanceof CompositeSendButton) {
+			((CompositeSendButton) compositeSendButton)
+					.setSecretNoteMode(sender != null);
+		}
+		updateViewState();
+	}
+
+	public boolean isSecretNoteMode() {
+		return secretNoteSender != null;
+	}
+
+	public void setDefaultHint(CharSequence hint) {
+		defaultHint = hint;
+		updateViewState();
+	}
+
+	protected final boolean sendAsSecretNote() {
+		SecretNoteSender sender = secretNoteSender;
+		if (sender == null) return false;
+		if (ready) sender.onSendSecretNote(textInput.getText());
+		return true;
+	}
+
 	@Override
 	public void onSendEvent() {
+		if (sendAsSecretNote()) return;
 		if (canSend()) {
 			com.professor.zerion.android.util.Haptics.confirm(
 					compositeSendButton);
@@ -129,6 +157,7 @@ public class TextSendController implements TextInputListener {
 	}
 
 	protected boolean isSendButtonEnabled() {
+		if (secretNoteSender != null) return ready;
 		return ready && (!textIsEmpty || canSendEmptyText());
 	}
 
@@ -137,6 +166,10 @@ public class TextSendController implements TextInputListener {
 	}
 
 	protected CharSequence getCurrentTextHint() {
+		if (secretNoteSender != null) {
+			return textInput.getContext().getString(
+					R.string.secret_note_label);
+		}
 		if (currentTimer == NO_AUTO_DELETE_TIMER) {
 			return defaultHint;
 		} else {
@@ -186,6 +219,10 @@ public class TextSendController implements TextInputListener {
 	}
 
 	public enum SendState {SENT, ERROR, UNEXPECTED_TIMER}
+
+	public interface SecretNoteSender {
+		void onSendSecretNote(@Nullable String text);
+	}
 
 	public interface SendListener extends LifecycleOwner {
 		LiveData<SendState> onSendClick(@Nullable String text,

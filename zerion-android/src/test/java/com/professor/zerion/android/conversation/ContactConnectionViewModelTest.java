@@ -120,6 +120,46 @@ public class ContactConnectionViewModelTest {
 	}
 
 	@Test
+	public void theWaitingStateComesFromTheSameReadsAndStopsWhenUnwatched() {
+		AtomicInteger reads = new AtomicInteger();
+		AtomicReference<Reach> reach = new AtomicReference<>(Reach.DIALING);
+		ContactConnectionDiagnostics diagnostics = c -> {
+			reads.incrementAndGet();
+			return new ContactConnectionSnapshot(Tor.CONNECTED, reach.get(),
+					UNKNOWN, UNKNOWN, PeerAddress.CURRENT, UNKNOWN,
+					OwnRotation.IDLE, Authorization.ACTIVE, 0, 0, 0);
+		};
+		ContactConnectionViewModel vm = new ContactConnectionViewModel(
+				(Application) RuntimeEnvironment.getApplication(), Runnable::run,
+				mock(LifecycleManager.class), mock(TransactionManager.class),
+				SAME_THREAD, diagnostics, mock(TorPublishTracker.class));
+		vm.setContactId(new ContactId(1));
+
+		AtomicReference<ContactConnectionViewModel.Waiting> latest =
+				new AtomicReference<>();
+		Observer<ContactConnectionViewModel.Waiting> observer = latest::set;
+		vm.getWaiting().observeForever(observer);
+		assertEquals(1, reads.get());
+		assertEquals(false, latest.get().isConnected());
+		assertEquals(R.string.contact_connection_dialing,
+				latest.get().line.text);
+
+		AtomicReference<List<Line>> lines = new AtomicReference<>();
+		Observer<List<Line>> second = lines::set;
+		vm.getLines().observeForever(second);
+		vm.getLines().removeObserver(second);
+		reach.set(Reach.ONLINE);
+		advance(ContactConnectionViewModel.REFRESH_MS);
+		assertEquals("the second watcher stopped the refreshing", true,
+				latest.get().isConnected());
+
+		int before = reads.get();
+		vm.getWaiting().removeObserver(observer);
+		advance(10 * ContactConnectionViewModel.REFRESH_MS);
+		assertEquals(before, reads.get());
+	}
+
+	@Test
 	public void aFailedReadKeepsTheLastStateAndTriesAgain() {
 		AtomicInteger reads = new AtomicInteger();
 		ContactConnectionDiagnostics diagnostics = c -> {

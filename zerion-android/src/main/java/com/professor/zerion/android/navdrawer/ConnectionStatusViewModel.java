@@ -37,6 +37,8 @@ public class ConnectionStatusViewModel extends ViewModel
 	private final Runnable recompute = this::refresh;
 	private final MutableLiveData<ConnectionChip.State> state =
 			new MutableLiveData<>();
+	private final MutableLiveData<Integer> bootstrapPercent =
+			new MutableLiveData<>(0);
 	private final Observer<Object> trackerChanged = v -> refresh();
 	private volatile boolean internet;
 	private volatile boolean entryRelayFailing;
@@ -58,8 +60,12 @@ public class ConnectionStatusViewModel extends ViewModel
 		refresh();
 	}
 
-	LiveData<ConnectionChip.State> getState() {
+	public LiveData<ConnectionChip.State> getState() {
 		return state;
+	}
+
+	public LiveData<Integer> getBootstrapPercent() {
+		return bootstrapPercent;
 	}
 
 	@Override
@@ -100,5 +106,10 @@ public class ConnectionStatusViewModel extends ViewModel
 				tracker.isPublished(), skew != null && skew != 0,
 				entryRelayFailing, bootstrap);
 		if (next != state.getValue()) state.setValue(next);
+		Integer shown = bootstrapPercent.getValue();
+		int percent = bootstrap;
+		if (shown == null || shown != percent) {
+			bootstrapPercent.setValue(percent);
+		}
 	}
 }

@@ -1,40 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-	xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:tools="http://schemas.android.com/tools"
-	style="@style/Zerion.Settings.Row.Clickable"
+	style="@style/Zerion.Settings.Row"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content">
 
-	<ImageView
-		style="@style/Zerion.Settings.Row.Icon"
-		android:src="@drawable/ic_person"
-		android:importantForAccessibility="no" />
+	<TextView
+		android:id="@+id/st_profile_letter"
+		android:layout_width="56dp"
+		android:layout_height="56dp"
+		android:layout_marginEnd="14dp"
+		android:background="@drawable/circle_cyan"
+		android:gravity="center"
+		android:importantForAccessibility="no"
+		android:textAppearance="@style/TextAppearance.Zerion.Avatar"
+		android:textColor="?attr/zerionColorOnAccent"
+		tools:text="A" />
 
-	<LinearLayout
-		android:layout_width="0dp"
-		android:layout_height="wrap_content"
-		android:layout_weight="1"
-		android:orientation="vertical">
+	<LinearLayout style="@style/St.RowText">
 
 		<TextView
 			android:id="@+id/profile_row_title"
-			style="@style/Zerion.Settings.Row.Title"
+			style="@style/St.RowTitle"
+			android:textAppearance="@style/TextAppearance.Zerion.Title"
 			tools:text="Hans" />
 
 		<TextView
 			android:id="@+id/profile_row_summary"
-			style="@style/Zerion.Settings.Row.Summary"
-			tools:text="Active" />
+			style="@style/St.RowSummary"
+			android:textColor="?attr/zerionColorSuccess"
+			tools:text="Current profile, active" />
 
 	</LinearLayout>
-
-	<ImageView
-		android:id="@+id/profile_row_chevron"
-		android:layout_width="20dp"
-		android:layout_height="20dp"
-		android:src="@drawable/ic_chevron_right"
-		app:tint="?android:attr/textColorSecondary"
-		android:importantForAccessibility="no" />
 
 </LinearLayout>

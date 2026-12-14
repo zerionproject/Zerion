@@ -25,6 +25,7 @@ import org.zerionproject.app.api.identity.AuthorInfo;
 import org.zerionproject.app.api.identity.AuthorManager;
 import com.professor.zerion.android.contact.PinnedContactManager;
 import com.professor.zerion.android.conversation.ChatSettingsActivity;
+import com.professor.zerion.android.mesh.MeshController;
 import com.professor.zerion.android.mesh.MeshPresenceTracker;
 import com.professor.zerion.android.mesh.event.MeshPresenceChangedEvent;
 import com.professor.zerion.android.viewmodel.DbViewModel;
@@ -52,12 +53,15 @@ public class ChatsViewModel extends DbViewModel implements EventListener {
 	private final PinnedContactManager pinnedManager;
 	private final ConnectionRegistry connectionRegistry;
 	private final MeshPresenceTracker meshPresenceTracker;
+	private final MeshController meshController;
 	private final EventBus eventBus;
 
 	private final MutableLiveData<List<ChatItem>> items =
 			new MutableLiveData<>();
 	private final MutableLiveEvent<Boolean> contactDeleted =
 			new MutableLiveEvent<>();
+	private final MutableLiveData<Boolean> meshRunning =
+			new MutableLiveData<>(false);
 
 	@Inject
 	ChatsViewModel(Application app, @DatabaseExecutor Executor dbExecutor,
@@ -67,7 +71,8 @@ public class ChatsViewModel extends DbViewModel implements EventListener {
 			AuthorManager authorManager,
 			PinnedContactManager pinnedManager,
 			ConnectionRegistry connectionRegistry,
-			MeshPresenceTracker meshPresenceTracker, EventBus eventBus) {
+			MeshPresenceTracker meshPresenceTracker,
+			MeshController meshController, EventBus eventBus) {
 		super(app, dbExecutor, lifecycleManager, db, androidExecutor);
 		this.contactManager = contactManager;
 		this.conversationManager = conversationManager;
@@ -75,6 +80,7 @@ public class ChatsViewModel extends DbViewModel implements EventListener {
 		this.pinnedManager = pinnedManager;
 		this.connectionRegistry = connectionRegistry;
 		this.meshPresenceTracker = meshPresenceTracker;
+		this.meshController = meshController;
 		this.eventBus = eventBus;
 		eventBus.addListener(this);
 	}
@@ -89,7 +95,18 @@ public class ChatsViewModel extends DbViewModel implements EventListener {
 		return items;
 	}
 
+	LiveData<Boolean> getMeshRunning() {
+		return meshRunning;
+	}
+
+	void refreshMesh() {
+		boolean running = meshController.isRunning();
+		Boolean shown = meshRunning.getValue();
+		if (shown == null || shown != running) meshRunning.postValue(running);
+	}
+
 	void load() {
+		refreshMesh();
 		runOnDbThread(() -> {
 			try {
 				List<ChatItem> list = new ArrayList<>();
@@ -100,15 +117,16 @@ public class ChatsViewModel extends DbViewModel implements EventListener {
 							c.getAlias() != null ? c.getAlias()
 									: c.getAuthor().getName());
 					AuthorInfo info = authorManager.getAuthorInfo(c);
+					boolean nearby = meshPresenceTracker.isPresent(c.getId());
 					list.add(new ChatItem(ChatItem.Type.CONTACT,
 							c.getId().getInt(), null, name,
 							count.getLatestMsgTime(), count.getUnreadCount(),
 							pinnedManager.isPinned(c.getId()),
 							connectionRegistry.isConnected(c.getId())
-									|| meshPresenceTracker.isPresent(c.getId()),
+									|| nearby,
 							ChatSettingsActivity.isContactMuted(
 									getApplication(), c.getId()),
-							info.getAvatarHeader()));
+							nearby, info.getAvatarHeader()));
 				}
 				Collections.sort(list, (a, b) -> {
 					if (a.isPinned() != b.isPinned()) {

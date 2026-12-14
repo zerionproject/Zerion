@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient"
+	android:fitsSystemWindows="true"
+	android:orientation="vertical">
+
+	<com.google.android.material.appbar.AppBarLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:background="@drawable/bg_toolbar_gradient"
+		app:elevation="0dp">
+
+		<com.google.android.material.appbar.MaterialToolbar
+			android:id="@+id/toolbar"
+			style="@style/Zerion.Toolbar"
+			android:layout_width="match_parent"
+			android:layout_height="?attr/actionBarSize"
+			app:navigationContentDescription="@string/abc_action_bar_up_description"
+			app:navigationIcon="@drawable/ic_arrow_back">
+
+			<TextView
+				android:id="@+id/selectedChip"
+				style="@style/GcPill"
+				android:layout_gravity="end|center_vertical"
+				android:layout_marginEnd="16dp"
+				android:accessibilityLiveRegion="polite"
+				android:visibility="gone"
+				app:drawableStartCompat="@drawable/gc_dot_accent"
+				tools:text="3 selected"
+				tools:visibility="visible" />
+
+		</com.google.android.material.appbar.MaterialToolbar>
+
+	</com.google.android.material.appbar.AppBarLayout>
+
+	<androidx.core.widget.NestedScrollView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingHorizontal="16dp"
+			android:paddingBottom="24dp">
+
+			<TextView
+				android:id="@+id/inviteTitle"
+				style="@style/GcPageTitle"
+				android:layout_marginHorizontal="8dp"
+				android:text="@string/grouptr_invite_members_title" />
+
+			<TextView
+				android:id="@+id/inviteSubtitle"
+				style="@style/GcPageSubtitle"
+				android:layout_marginHorizontal="8dp"
+				android:visibility="gone"
+				tools:text="Field Team · 2 members"
+				tools:visibility="visible" />
+
+			<EditText
+				android:id="@+id/inviteSearch"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:background="@drawable/bg_search_field"
+				android:drawableStart="@drawable/ic_search"
+				android:drawablePadding="10dp"
+				android:drawableTint="?attr/zerionColorOnSurfaceMuted"
+				android:hint="@string/gc_search_contacts"
+				android:imeOptions="actionSearch|flagNoPersonalizedLearning"
+				android:importantForAutofill="no"
+				android:inputType="text|textNoSuggestions"
+				android:maxLines="1"
+				android:minHeight="48dp"
+				android:paddingStart="16dp"
+				android:paddingEnd="16dp"
+				android:privateImeOptions="nm"
+				android:saveEnabled="false"
+				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:textColor="?attr/zerionColorOnSurface"
+				android:textColorHint="?attr/zerionColorOnSurfaceMuted" />
+
+			<LinearLayout
+				android:id="@+id/inviteList"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:background="@drawable/bg_settings_group"
+				android:orientation="vertical"
+				android:paddingVertical="6dp"
+				android:visibility="gone"
+				tools:visibility="visible" />
+
+			<TextView
+				android:id="@+id/inviteEmpty"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="24dp"
+				android:gravity="center"
+				android:paddingHorizontal="16dp"
+				android:text="@string/grouptr_no_candidates"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				android:visibility="gone" />
+
+			<TextView
+				style="@style/GcFooterNote"
+				android:layout_marginHorizontal="12dp"
+				android:layout_marginTop="12dp"
+				android:text="@string/gc_invite_footer" />
+
+		</LinearLayout>
+
+	</androidx.core.widget.NestedScrollView>
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/sendInvitesButton"
+		style="@style/Zerion.Button.Primary.Themed"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="24dp"
+		android:layout_marginTop="8dp"
+		android:layout_marginBottom="20dp"
+		android:enabled="false"
+		android:text="@string/grouptr_invite_confirm" />
+
+</LinearLayout>

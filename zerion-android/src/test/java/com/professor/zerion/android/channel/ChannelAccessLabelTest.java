@@ -2,7 +2,6 @@ package com.professor.zerion.android.channel;
 
 import android.app.Dialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Looper;
 import android.widget.CheckBox;
@@ -254,8 +253,7 @@ public class ChannelAccessLabelTest {
 		CheckBox approval = dialog.findViewById(
 				R.id.channelCreateRequireApprovalCheckbox);
 		approval.performClick();
-		((androidx.appcompat.app.AlertDialog) dialog)
-				.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+		dialog.findViewById(R.id.channelCreateButton).performClick();
 		runBackgroundWork();
 		verify(manager).createChannel("News", "", true, false);
 		verify(manager, never()).createChannel(anyString(), anyString(),

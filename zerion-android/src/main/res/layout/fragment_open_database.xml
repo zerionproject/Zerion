@@ -21,11 +21,9 @@
 		android:layout_width="128dp"
 		android:layout_height="128dp"
 		android:layout_marginTop="56dp"
-		app:layout_constraintBottom_toTopOf="@+id/textView"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/logoView"
-		app:layout_constraintVertical_chainStyle="packed">
+		app:layout_constraintTop_toBottomOf="@+id/logoView">
 
 		<com.google.android.material.progressindicator.CircularProgressIndicator
 			android:id="@+id/progressBar"
@@ -69,7 +67,6 @@
 		android:fontFamily="@font/space_grotesk"
 		android:textFontWeight="600"
 		android:textSize="20sp"
-		app:layout_constraintBottom_toTopOf="@+id/subtextView"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/lockGroup" />
@@ -82,13 +79,90 @@
 		android:gravity="center"
 		android:paddingLeft="@dimen/margin_large"
 		android:paddingRight="@dimen/margin_large"
-		android:text="@string/startup_open_database_subtitle"
+		android:text="@string/hm_open_stays_here"
+		android:textAppearance="@style/TextAppearance.Zerion.Body"
 		android:textColor="?attr/zerionColorOnSurfaceMuted"
-		android:textSize="14sp"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/textView" />
+
+	<LinearLayout
+		android:id="@+id/hmOpenStages"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="24dp"
+		android:layout_marginTop="20dp"
+		android:layout_marginEnd="24dp"
+		android:gravity="center"
+		android:importantForAccessibility="noHideDescendants"
+		android:orientation="horizontal"
+		app:layout_constrainedWidth="true"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/subtextView">
+
+		<TextView
+			android:id="@+id/hmStageDecrypt"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:drawablePadding="6dp"
+			android:gravity="center_vertical"
+			android:letterSpacing="0.08"
+			android:text="@string/hm_stage_decrypt"
+			android:textAllCaps="true"
+			android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+			android:textColor="@color/hm_stage_text"
+			app:drawableStartCompat="@drawable/ic_connection_dot"
+			app:drawableTint="@color/hm_stage_text" />
+
+		<TextView
+			android:id="@+id/hmStageUpgrade"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="16dp"
+			android:drawablePadding="6dp"
+			android:gravity="center_vertical"
+			android:letterSpacing="0.08"
+			android:text="@string/hm_stage_upgrade"
+			android:textAllCaps="true"
+			android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+			android:textColor="@color/hm_stage_text"
+			app:drawableStartCompat="@drawable/ic_connection_dot"
+			app:drawableTint="@color/hm_stage_text" />
+
+		<TextView
+			android:id="@+id/hmStageCompact"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="16dp"
+			android:drawablePadding="6dp"
+			android:gravity="center_vertical"
+			android:letterSpacing="0.08"
+			android:text="@string/hm_stage_compact"
+			android:textAllCaps="true"
+			android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+			android:textColor="@color/hm_stage_text"
+			app:drawableStartCompat="@drawable/ic_connection_dot"
+			app:drawableTint="@color/hm_stage_text" />
+
+	</LinearLayout>
+
+	<TextView
+		android:id="@+id/hmOpenNote"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="32dp"
+		android:layout_marginTop="24dp"
+		android:layout_marginEnd="32dp"
+		android:layout_marginBottom="32dp"
+		android:gravity="center"
+		android:text="@string/hm_open_note"
+		android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+		android:textColor="?attr/zerionColorOnSurfaceMuted"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/textView"
-		app:layout_constraintVertical_bias="0.0" />
+		app:layout_constraintTop_toBottomOf="@+id/hmOpenStages"
+		app:layout_constraintVertical_bias="1.0" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

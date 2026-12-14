@@ -1,7 +1,9 @@
 package com.professor.zerion.android.attachment;
 
 import android.app.Application;
+import android.database.Cursor;
 import android.net.Uri;
+import android.provider.OpenableColumns;
 import com.professor.zerion.android.util.CacheSweeper;
 import com.professor.zerion.android.vault.share.VaultShareRegistry;
 
@@ -126,11 +128,31 @@ class AttachmentCreatorImpl implements AttachmentCreator {
 	@IoExecutor
 	public void onAttachmentError(Uri uri, Throwable t) {
 		String errorMsg = getErrorMessage(uri, t);
-		AttachmentItemResult itemResult =
-				new AttachmentItemResult(uri, errorMsg);
+		AttachmentItemResult itemResult = new AttachmentItemResult(uri,
+				errorMsg, refusedType(uri), refusedSize(uri),
+				t instanceof MediaRefusedException);
 		itemResults.add(itemResult);
 		MutableLiveData<AttachmentResult> result = this.result;
 		if (result != null) result.postValue(getResult(false));
+	}
+
+	@Nullable
+	private String refusedType(Uri uri) {
+		try {
+			return app.getContentResolver().getType(uri);
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
+	private long refusedSize(Uri uri) {
+		try (Cursor c = app.getContentResolver().query(uri,
+				new String[] {OpenableColumns.SIZE}, null, null, null)) {
+			if (c == null || !c.moveToFirst() || c.isNull(0)) return 0L;
+			return Math.max(0L, c.getLong(0));
+		} catch (RuntimeException e) {
+			return 0L;
+		}
 	}
 
 	private String documentErrorMessage(Throwable t) {

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient"
+	android:orientation="vertical"
+	android:saveEnabled="false">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingHorizontal="16dp"
+		android:paddingVertical="8dp">
+
+		<ImageButton
+			android:id="@+id/sy_code_back"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:background="@drawable/bg_circle_button"
+			android:contentDescription="@string/cancel"
+			android:padding="13dp"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_arrow_back"
+			app:tint="?attr/zerionColorOnSurface" />
+
+		<Space
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+
+		<TextView
+			style="@style/SyPill"
+			android:importantForAccessibility="no"
+			android:text="@string/sy_transfer_old_phone" />
+
+	</LinearLayout>
+
+	<ScrollView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:saveEnabled="false">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingHorizontal="16dp"
+			android:paddingBottom="16dp">
+
+			<TextView
+				style="@style/SyScreenTitle"
+				android:layout_marginStart="4dp"
+				android:layout_marginEnd="4dp"
+				android:text="@string/transfer_code_title" />
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="4dp"
+				android:layout_marginTop="8dp"
+				android:layout_marginEnd="4dp"
+				android:lineSpacingMultiplier="1.1"
+				android:text="@string/transfer_code_message"
+				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			<FrameLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="24dp">
+
+				<LinearLayout
+					android:id="@+id/sy_code_boxes"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:importantForAccessibility="noHideDescendants"
+					android:layoutDirection="ltr"
+					android:orientation="horizontal" />
+
+				<EditText
+					android:id="@+id/sy_code_input"
+					android:layout_width="match_parent"
+					android:layout_height="match_parent"
+					android:background="@null"
+					android:cursorVisible="false"
+					android:hint="@string/transfer_code_hint"
+					android:imeOptions="actionDone|flagNoPersonalizedLearning"
+					android:importantForAutofill="no"
+					android:inputType="number"
+					android:longClickable="false"
+					android:minHeight="64dp"
+					android:saveEnabled="false"
+					android:textAppearance="@style/TextAppearance.Zerion.Meta"
+					android:textColor="@android:color/transparent"
+					android:textColorHint="@android:color/transparent" />
+
+			</FrameLayout>
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="24dp"
+				android:background="@drawable/bg_sy_warning_card"
+				android:orientation="horizontal"
+				android:padding="16dp">
+
+				<ImageView
+					android:layout_width="22dp"
+					android:layout_height="22dp"
+					android:layout_marginEnd="14dp"
+					android:importantForAccessibility="no"
+					android:src="@drawable/ic_warning"
+					app:tint="?attr/zerionColorWarning" />
+
+				<LinearLayout
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:orientation="vertical">
+
+					<TextView
+						style="@style/SyNoteTitle"
+						android:text="@string/sy_transfer_code_warning_title" />
+
+					<TextView
+						style="@style/SyNoteBody"
+						android:text="@string/sy_transfer_code_warning_body" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+	</ScrollView>
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/sy_code_send"
+		style="@style/Zerion.Button.Primary.Themed"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="24dp"
+		android:layout_marginTop="8dp"
+		android:layout_marginBottom="20dp"
+		android:enabled="false"
+		android:text="@string/transfer_code_confirm" />
+
+</LinearLayout>

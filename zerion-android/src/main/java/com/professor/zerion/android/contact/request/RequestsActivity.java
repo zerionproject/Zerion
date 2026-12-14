@@ -32,6 +32,7 @@ import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import javax.inject.Inject;
 
+import androidx.appcompat.app.ActionBar;
 
 @MethodsNotNullByDefault
 @ParametersNotNullByDefault
@@ -78,6 +79,8 @@ public class RequestsActivity extends ZerionActivity implements EventListener {
 				android.view.WindowManager.LayoutParams.FLAG_SECURE);
 		setContentView(R.layout.activity_requests);
 		setUpCustomToolbar(false);
+		ActionBar bar = getSupportActionBar();
+		if (bar != null) bar.setDisplayShowTitleEnabled(false);
 		int tab = state != null ? state.getInt(EXTRA_TAB, TAB_RECEIVED)
 				: getIntent().getIntExtra(EXTRA_TAB, TAB_RECEIVED);
 		controller = new RequestsController(this,

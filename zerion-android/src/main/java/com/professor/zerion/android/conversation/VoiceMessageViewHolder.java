@@ -2,6 +2,8 @@ package com.professor.zerion.android.conversation;
 
 import com.professor.zerion.android.vault.utils.SecureMemory;
 
+import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.media.MediaPlayer;
 import android.os.Handler;
 import android.os.Looper;
@@ -36,6 +38,14 @@ public class VoiceMessageViewHolder {
 	private final MaterialButton playPauseButton;
 	private final SeekBar progressBar;
 	private final TextView durationText;
+	@Nullable
+	private final View title;
+	@Nullable
+	private final View spinner;
+	@Nullable
+	private final Drawable seekTrack;
+	@Nullable
+	private final Drawable seekThumb;
 	private final AttachmentReader attachmentReader;
 	private final Executor dbExecutor;
 	private final Handler uiHandler;
@@ -63,6 +73,22 @@ public class VoiceMessageViewHolder {
 		this.playPauseButton = view.findViewById(R.id.playPauseButton);
 		this.progressBar = view.findViewById(R.id.voiceProgress);
 		this.durationText = view.findViewById(R.id.voiceDuration);
+		this.title = view.findViewById(R.id.chVoiceTitle);
+		this.spinner = view.findViewById(R.id.chVoiceSpinner);
+		Object keptTrack = progressBar.getTag(R.id.chVoiceSeekTrack);
+		if (keptTrack instanceof Drawable) {
+			seekTrack = (Drawable) keptTrack;
+		} else {
+			seekTrack = progressBar.getProgressDrawable();
+			progressBar.setTag(R.id.chVoiceSeekTrack, seekTrack);
+		}
+		Object keptThumb = progressBar.getTag(R.id.chVoiceSeekThumb);
+		if (keptThumb instanceof Drawable) {
+			seekThumb = (Drawable) keptThumb;
+		} else {
+			seekThumb = progressBar.getThumb();
+			progressBar.setTag(R.id.chVoiceSeekThumb, seekThumb);
+		}
 		this.attachmentReader = attachmentReader;
 		this.dbExecutor = dbExecutor;
 		this.uiHandler = new Handler(Looper.getMainLooper());
@@ -99,6 +125,8 @@ public class VoiceMessageViewHolder {
 		startWhenPrepared = false;
 		waitingForTap = item;
 		loadingState = STATE_READY;
+		showSeekBar();
+		showBusy(false, false);
 		playPauseButton.setEnabled(true);
 		playPauseButton.setIconResource(R.drawable.ic_play_arrow_24dp);
 		progressBar.setProgress(0);
@@ -161,6 +189,13 @@ public class VoiceMessageViewHolder {
 				payload.zeroize();
 				byte[] decryptedPcm = com.professor.zerion.android.conversation.voice.AudioCodec.muLawToPcm(decryptedMuLaw);
 				java.util.Arrays.fill(decryptedMuLaw, (byte) 0);
+				float[] bars = VoiceWaveform.bars(decryptedPcm,
+						VoiceWaveform.BARS);
+				if (bars != null) {
+					uiHandler.post(() -> {
+						if (!released) showWaveform(bars);
+					});
+				}
 
 				byte[] wavData = com.professor.zerion.android.conversation.voice.WavHeaderGenerator.addWavHeader(decryptedPcm);
 
@@ -182,6 +217,8 @@ public class VoiceMessageViewHolder {
 		stop();
 		isPlaying = false;
 		loadingState = STATE_LOADING;
+		showSeekBar();
+		showBusy(true, true);
 		playPauseButton.setEnabled(false);
 		playPauseButton.setIconResource(R.drawable.ic_play_arrow_24dp);
 		progressBar.setProgress(0);
@@ -376,8 +413,45 @@ public class VoiceMessageViewHolder {
 		durationText.setText(String.format(java.util.Locale.US, "%d:%02d", minutes, secs));
 	}
 
+	private void showSeekBar() {
+		if (!showsWaveform()) return;
+		progressBar.setProgressDrawable(seekTrack);
+		progressBar.setThumb(seekThumb);
+	}
+
+	void showWaveform(float[] bars) {
+		ColorStateList played = progressBar.getProgressTintList();
+		ColorStateList rest = progressBar.getProgressBackgroundTintList();
+		if (played == null || rest == null) return;
+		int height = progressBar.getResources().getDimensionPixelSize(
+				R.dimen.ch_voice_wave_height);
+		VoiceWaveformDrawable wave =
+				new VoiceWaveformDrawable(bars, played, rest, height);
+		progressBar.setThumb(null);
+		progressBar.setProgressDrawable(wave);
+		wave.setState(progressBar.getDrawableState());
+	}
+
+	boolean showsWaveform() {
+		return progressBar.getProgressDrawable()
+				instanceof VoiceWaveformDrawable;
+	}
+
+	private void showBusy(boolean titled, boolean spinning) {
+		if (title != null) title.setVisibility(titled ? View.VISIBLE : View.GONE);
+		progressBar.setVisibility(titled && title != null
+				? View.GONE : View.VISIBLE);
+		if (spinner != null) {
+			spinner.setVisibility(spinning ? View.VISIBLE : View.GONE);
+			playPauseButton.setVisibility(spinning
+					? View.INVISIBLE : View.VISIBLE);
+		}
+	}
+
 	private void showLoadingState() {
 		loadingState = STATE_LOADING;
+		showSeekBar();
+		showBusy(true, true);
 		playPauseButton.setEnabled(false);
 		playPauseButton.setIconResource(R.drawable.ic_play_arrow_24dp);
 		progressBar.setProgress(0);
@@ -387,6 +461,7 @@ public class VoiceMessageViewHolder {
 
 	private void showReadyState() {
 		loadingState = STATE_READY;
+		showBusy(false, false);
 		playPauseButton.setEnabled(true);
 		progressBar.setEnabled(true);
 		updatePlayPauseButton();
@@ -394,6 +469,8 @@ public class VoiceMessageViewHolder {
 
 	private void showErrorState(String message) {
 		loadingState = STATE_ERROR;
+		showSeekBar();
+		showBusy(true, false);
 		playPauseButton.setEnabled(false);
 		progressBar.setEnabled(false);
 		durationText.setText(message);

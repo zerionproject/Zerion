@@ -135,6 +135,15 @@ public class ChannelFeedActivity extends ZerionActivity
 	private TextView syncStatusLine;
 	private final Announcer syncAnnouncer = new Announcer();
 	private TextView readOnlyFooter;
+	private TextView headerAvatar;
+	private View ownerPanel;
+	private View ownerCard;
+	private View requestsBanner;
+	private TextView requestsCount;
+	private int waitingRequests = 0;
+	private boolean typing = false;
+	@Nullable
+	private com.professor.zerion.android.grouptr.ComposerEmoji composerEmoji;
 	private boolean syncDormant = false;
 	private boolean refreshAttempted = false;
 	private PostAdapter adapter;
@@ -217,6 +226,27 @@ public class ChannelFeedActivity extends ZerionActivity
 		noticeBanner = findViewById(R.id.channelNoticeBanner);
 		syncStatusLine = findViewById(R.id.channelSyncStatusLine);
 		readOnlyFooter = findViewById(R.id.channelFeedReadOnlyFooter);
+		headerAvatar = findViewById(R.id.channelFeedAvatar);
+		ownerPanel = findViewById(R.id.channelOwnerPanel);
+		ownerCard = findViewById(R.id.channelOwnerCard);
+		requestsBanner = findViewById(R.id.channelRequestsBanner);
+		requestsCount = findViewById(R.id.channelRequestsCount);
+		requestsBanner.setOnClickListener(v -> startActivity(
+				ChannelPendingApplicationsActivity.intent(this, channelId)));
+		composerEmoji = com.professor.zerion.android.grouptr.ComposerEmoji
+				.attach(findViewById(android.R.id.content),
+						findViewById(R.id.channelComposeEmojiButton),
+						composeInput);
+		View content = findViewById(android.R.id.content);
+		content.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+			androidx.core.view.WindowInsetsCompat insets =
+					androidx.core.view.ViewCompat.getRootWindowInsets(v);
+			boolean now = insets != null && insets.isVisible(
+					androidx.core.view.WindowInsetsCompat.Type.ime());
+			if (now == typing) return;
+			typing = now;
+			v.post(this::bindOwnerPanel);
+		});
 
 		setSupportActionBar(toolbar);
 		if (getSupportActionBar() != null) {
@@ -400,6 +430,7 @@ public class ChannelFeedActivity extends ZerionActivity
 	@Override
 	public void onStop() {
 		super.onStop();
+		if (composerEmoji != null) composerEmoji.dismiss();
 		eventBus.removeListener(this);
 		pendingSends.removeListener(pendingListener);
 		if (refreshHandler != null) {
@@ -429,6 +460,7 @@ public class ChannelFeedActivity extends ZerionActivity
 
 	@Override
 	public void onDestroy() {
+		if (composerEmoji != null) composerEmoji.release();
 		pendingSends.removeClearListener(clearListener);
 		ioExecutor.execute(this::wipeAttachmentStagingDir);
 		super.onDestroy();
@@ -584,6 +616,7 @@ public class ChannelFeedActivity extends ZerionActivity
 			int postingMode = ChannelConstants.POSTING_EDITORS;
 			int notAccepted = 0;
 			int tooMany = 0;
+			int waiting = 0;
 			boolean outdated = false;
 			long givenUp = 0L;
 			byte[] editorKey = new byte[0];
@@ -593,6 +626,11 @@ public class ChannelFeedActivity extends ZerionActivity
 					if (state.weArePublisher()) {
 						outdated = channelManager.hasOutdatedSubscribers(
 								channelId);
+						if (!state.isPublicChannel()
+								&& state.requiresApproval()) {
+							waiting = channelManager.listPendingApplications(
+									channelId).size();
+						}
 					} else {
 						boolean editor = mayPost;
 						postingMode = channelManager.getPostingMode(channelId);
@@ -640,6 +678,7 @@ public class ChannelFeedActivity extends ZerionActivity
 			int finalPostingMode = postingMode;
 			int finalNotAccepted = notAccepted;
 			int finalTooMany = tooMany;
+			int finalWaiting = waiting;
 			boolean finalOutdated = outdated;
 			long finalGivenUp = givenUp;
 			byte[] finalEditorKey = editorKey;
@@ -657,6 +696,7 @@ public class ChannelFeedActivity extends ZerionActivity
 				if (finalState != null) {
 					weArePublisher = finalState.weArePublisher();
 				}
+				waitingRequests = finalWaiting;
 				shownPosts = finalPosts;
 				shownQueuedPosts = queuedPosts;
 				pendingSends.settle(pendingScope, shown());
@@ -664,10 +704,8 @@ public class ChannelFeedActivity extends ZerionActivity
 				adapter.setQueuedReactions(queuedReactions);
 				adapter.setAuthors(finalState == null ? ""
 						: DisplayNames.clean(finalState.getName()).trim(),
-						"channel:"
-						+ org.zerionproject.core.util.StringUtils.toHexString(
-								channelId), editorNames, weArePublisher,
-						memberPoster);
+						ChannelAvatars.key(channelId), editorNames,
+						weArePublisher, memberPoster);
 				adapter.setOwnEditor(myEditorKey.length > 0);
 				render(finalState, finalPosts, finalStatus,
 						thumbnails, reactions, commentCounts,
@@ -836,10 +874,13 @@ public class ChannelFeedActivity extends ZerionActivity
 			return;
 		}
 		weArePublisher = state.weArePublisher();
+		adapter.setPinned(state.getPinnedPostSeq());
 		composeInput.setHint(weArePublisher ? R.string.channels_compose_hint
 				: R.string.channels_compose_hint_member);
 		toolbar.setTitle(ChannelNames.shown(this, state.getName()));
 		toolbar.setSubtitle(ChannelAccessLabel.access(this, state));
+		bindHeaderAvatar(state);
+		bindOwnerPanel();
 		bindApprovalBanner(state, appStatus);
 
 		List<FeedRow> extra = extraRows();
@@ -1396,6 +1437,36 @@ public class ChannelFeedActivity extends ZerionActivity
 		int last = llm.findLastVisibleItemPosition();
 		int count = llm.getItemCount();
 		return last == RecyclerView.NO_POSITION || last >= count - 2;
+	}
+
+	private void bindHeaderAvatar(ChannelState state) {
+		com.professor.zerion.android.homelist.HomeAvatarPalette palette =
+				com.professor.zerion.android.homelist.HomeAvatarPalette
+						.load(this);
+		headerAvatar.setText(ChannelSettingsActivity.initial(
+				String.valueOf(ChannelNames.shown(this, state.getName()))));
+		headerAvatar.setBackgroundTintList(
+				android.content.res.ColorStateList.valueOf(palette.fillFor(
+						ChannelAvatars.key(channelId))));
+		headerAvatar.setTextColor(palette.getLabel());
+	}
+
+	private void bindOwnerPanel() {
+		if (!weArePublisher) {
+			ownerPanel.setVisibility(View.GONE);
+			return;
+		}
+		ownerPanel.setVisibility(View.VISIBLE);
+		ownerCard.setVisibility(typing ? View.GONE : View.VISIBLE);
+		if (waitingRequests > 0) {
+			requestsCount.setText(String.valueOf(waitingRequests));
+			requestsBanner.setContentDescription(getString(
+					R.string.channels_access_requests_count,
+					waitingRequests));
+			requestsBanner.setVisibility(View.VISIBLE);
+		} else {
+			requestsBanner.setVisibility(View.GONE);
+		}
 	}
 
 	private void bindPinnedBanner(ChannelState state,
@@ -2497,13 +2568,15 @@ public class ChannelFeedActivity extends ZerionActivity
 		@Nullable
 		final ChannelQueuedItem queuedReaction;
 		final List<byte[]> thumbnails;
+		final boolean pinned;
 
 		Shown(ChannelPost post, String author, String avatarKey,
 				boolean editorTag, @androidx.annotation.StringRes int badge,
 				List<ChannelReaction> reactions,
 				int commentCount, boolean commentsOn,
 				@Nullable ChannelQueuedItem queuedReaction,
-				List<byte[]> thumbnails) {
+				List<byte[]> thumbnails, boolean pinned) {
+			this.pinned = pinned;
 			this.post = post;
 			this.row = null;
 			this.author = author;
@@ -2519,6 +2592,7 @@ public class ChannelFeedActivity extends ZerionActivity
 
 		Shown(FeedRow row, String author, String avatarKey,
 				boolean editorTag, @androidx.annotation.StringRes int badge) {
+			this.pinned = false;
 			this.post = null;
 			this.row = row;
 			this.author = author;
@@ -2543,6 +2617,7 @@ public class ChannelFeedActivity extends ZerionActivity
 			}
 			return author.equals(o.author) && editorTag == o.editorTag
 					&& badge == o.badge
+					&& pinned == o.pinned
 					&& commentCount == o.commentCount
 					&& commentsOn == o.commentsOn
 					&& samePost(post, o.post)
@@ -2685,6 +2760,7 @@ public class ChannelFeedActivity extends ZerionActivity
 		private boolean ownerView = false;
 		private boolean memberPoster = false;
 		private boolean ownEditor = false;
+		private long pinnedSeq = ChannelState.NO_PINNED_POST;
 		@Nullable
 		private OnAuthorTap authorTap;
 		private final OnPostSelection selection;
@@ -2742,6 +2818,10 @@ public class ChannelFeedActivity extends ZerionActivity
 
 		void setOwnEditor(boolean ownEditor) {
 			this.ownEditor = ownEditor;
+		}
+
+		void setPinned(long seq) {
+			this.pinnedSeq = seq;
 		}
 
 		void setAuthorTap(@Nullable OnAuthorTap tap) {
@@ -2811,7 +2891,8 @@ public class ChannelFeedActivity extends ZerionActivity
 					cc == null ? 0 : cc,
 					discussionsEnabled != commentExceptions.contains(
 							p.getSeqNum()),
-					queuedReactions.get(p.getSeqNum()), thumbs);
+					queuedReactions.get(p.getSeqNum()), thumbs,
+					pinnedSeq >= 0L && p.getSeqNum() == pinnedSeq);
 		}
 
 		private boolean ownRowAsEditor(FeedRow row) {
@@ -2877,6 +2958,7 @@ public class ChannelFeedActivity extends ZerionActivity
 				holder.bindExtra(shown, extraRowListener,
 						messageStyle.get(holder.itemView.getContext()));
 				notSelectable(holder);
+				holder.bindMenu(null);
 				return;
 			}
 			ChannelPost p = shown.post;
@@ -2891,8 +2973,10 @@ public class ChannelFeedActivity extends ZerionActivity
 					notSentReactionTap);
 			if (p.isWithheld()) {
 				notSelectable(holder);
+				holder.bindMenu(null);
 				return;
 			}
+			holder.bindMenu(() -> selection.onLongPress(p));
 			SelectionRows.mark(holder.itemView,
 					selected.contains(p.getSeqNum()));
 			View.OnLongClickListener press = v -> {
@@ -2935,6 +3019,9 @@ public class ChannelFeedActivity extends ZerionActivity
 		private final TextView body;
 		private final TextView timestamp;
 		private final TextView signerBadge;
+		private final TextView pinnedTag;
+		private final TextView role;
+		private final View menu;
 		private final TextView ttlLabel;
 		private final TextView commentBadge;
 		private final TextView reactButton;
@@ -2966,6 +3053,9 @@ public class ChannelFeedActivity extends ZerionActivity
 			timestamp = itemView.findViewById(R.id.channelPostTimestampView);
 			signerBadge =
 					itemView.findViewById(R.id.channelPostSignerBadge);
+			pinnedTag = itemView.findViewById(R.id.channelPostPinnedTag);
+			role = itemView.findViewById(R.id.channelPostRole);
+			menu = itemView.findViewById(R.id.channelPostMenu);
 			ttlLabel = itemView.findViewById(R.id.channelPostTtlLabel);
 			commentBadge =
 					itemView.findViewById(R.id.channelPostCommentBadge);
@@ -2984,6 +3074,29 @@ public class ChannelFeedActivity extends ZerionActivity
 		void setAttachmentLongPress(View.OnLongClickListener listener) {
 			for (int n = 0; n < attachments.getChildCount(); n++) {
 				attachments.getChildAt(n).setOnLongClickListener(listener);
+			}
+		}
+
+		void bindMenu(@Nullable Runnable open) {
+			if (open == null) {
+				menu.setVisibility(View.INVISIBLE);
+				menu.setOnClickListener(null);
+				return;
+			}
+			menu.setVisibility(View.VISIBLE);
+			menu.setOnClickListener(v -> open.run());
+		}
+
+		private void bindTags(boolean pinned, boolean owner) {
+			pinnedTag.setVisibility(pinned ? View.VISIBLE : View.GONE);
+			if (owner) {
+				role.setText(itemView.getContext().getString(
+						R.string.gc_role_before_time,
+						itemView.getContext().getString(
+								R.string.channels_delegations_role_owner)));
+				role.setVisibility(View.VISIBLE);
+			} else {
+				role.setVisibility(View.GONE);
 			}
 		}
 
@@ -3028,6 +3141,7 @@ public class ChannelFeedActivity extends ZerionActivity
 		private void bindFooter(boolean comments, boolean react,
 				boolean ttl) {
 			footerDivider.setVisibility(comments || react || ttl
+					|| reactionsView.getVisibility() == View.VISIBLE
 					? View.VISIBLE : View.GONE);
 		}
 
@@ -3046,6 +3160,7 @@ public class ChannelFeedActivity extends ZerionActivity
 			bindHeader(shown.author, shown.avatarKey, shown.editorTag,
 					shown.badge,
 					shown.badge == R.string.channels_post_signer_editor);
+			bindTags(shown.pinned && !p.isWithheld(), !shown.editorTag);
 			if (p.isWithheld()) {
 				bindWithheld(p);
 				return;
@@ -3140,6 +3255,12 @@ public class ChannelFeedActivity extends ZerionActivity
 					: shown.author;
 			if (shown.editorTag) {
 				out = join(ctx, out, ctx.getString(shown.badge));
+			} else if (shown.post != null) {
+				out = join(ctx, out, ctx.getString(
+						R.string.channels_delegations_role_owner));
+			}
+			if (shown.pinned) {
+				out = join(ctx, out, ctx.getString(R.string.gc_pinned));
 			}
 			out = join(ctx, out, time);
 			if (!body.trim().isEmpty()) out = join(ctx, out, body.trim());
@@ -3189,6 +3310,7 @@ public class ChannelFeedActivity extends ZerionActivity
 			style.applyTextSize(body);
 			bindHeader(shown.author, shown.avatarKey, shown.editorTag,
 					shown.badge, true);
+			bindTags(false, false);
 			body.setTypeface(bodyTypeface);
 			body.setTextColor(bodyColor);
 			body.setText(row.text);
@@ -3338,6 +3460,7 @@ public class ChannelFeedActivity extends ZerionActivity
 			reactionsView.setText(shown.length() == 0 ? status
 					: shown + "  ·  " + status);
 			reactionsView.setVisibility(View.VISIBLE);
+			footerDivider.setVisibility(View.VISIBLE);
 			if (q.isNotSent()) {
 				reactionsView.setOnClickListener(v -> tap.onTap(p, q));
 				TouchTargets.atLeast48dp(reactionsView, null);

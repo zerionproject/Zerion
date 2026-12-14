@@ -2,86 +2,193 @@
 <LinearLayout
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
-	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
-	android:layout_height="wrap_content"
-	android:orientation="vertical"
-	android:padding="20dp">
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient"
+	android:orientation="vertical">
 
-	<com.google.android.material.textfield.TextInputLayout
-		android:id="@+id/channelCreateNameLayout"
-		style="@style/Zerion.TextInput.Login.Themed"
+	<com.google.android.material.appbar.MaterialToolbar
+		android:id="@+id/channelCreateToolbar"
+		style="@style/Zerion.Toolbar"
 		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
-		android:hint="@string/channels_create_name_hint">
+		android:layout_height="?attr/actionBarSize"
+		app:navigationContentDescription="@string/abc_action_bar_up_description"
+		app:navigationIcon="@drawable/ic_arrow_back" />
 
-		<com.google.android.material.textfield.TextInputEditText
-			android:id="@+id/channelCreateNameInput"
+	<androidx.core.widget.NestedScrollView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1">
+
+		<LinearLayout
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:inputType="textCapWords"
-			android:maxLength="64"
-			android:importantForAutofill="no" />
+			android:orientation="vertical"
+			android:paddingHorizontal="16dp"
+			android:paddingBottom="24dp">
 
-	</com.google.android.material.textfield.TextInputLayout>
+			<TextView
+				style="@style/GcPill"
+				android:layout_gravity="end"
+				android:text="@string/gc_new_channel"
+				app:drawableStartCompat="@drawable/gc_dot_accent" />
 
-	<com.google.android.material.textfield.TextInputLayout
-		android:id="@+id/channelCreateDescriptionLayout"
-		style="@style/Zerion.TextInput.Login.Themed"
-		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
-		android:layout_marginTop="14dp"
-		android:hint="@string/channels_create_description_hint">
+			<TextView
+				android:id="@+id/channelCreateTitle"
+				style="@style/GcPageTitle"
+				android:layout_marginHorizontal="8dp"
+				android:accessibilityHeading="true"
+				android:text="@string/channels_create_title" />
 
-		<com.google.android.material.textfield.TextInputEditText
-			android:id="@+id/channelCreateDescriptionInput"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:inputType="textMultiLine|textCapSentences|textNoSuggestions"
-			android:maxLength="1024"
-			android:maxLines="3"
-			android:importantForAutofill="no" />
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="20dp"
+				android:background="@drawable/bg_form_card"
+				android:orientation="vertical"
+				android:padding="14dp">
 
-	</com.google.android.material.textfield.TextInputLayout>
+				<com.google.android.material.textfield.TextInputLayout
+					android:id="@+id/channelCreateNameLayout"
+					style="@style/Zerion.TextInput.Login.Themed"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:hint="@string/channels_create_name_hint"
+					app:errorAccessibilityLiveRegion="1"
+					app:errorEnabled="true">
 
-	<RadioGroup
-		android:id="@+id/channelCreateVisibilityGroup"
-		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
-		android:layout_marginTop="20dp"
-		android:orientation="vertical">
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/channelCreateNameInput"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:importantForAutofill="no"
+						android:inputType="textCapWords"
+						android:maxLength="64"
+						android:textAppearance="@style/TextAppearance.Zerion.Body"
+						android:textColor="?attr/zerionColorOnSurface" />
 
-		<RadioButton
-			android:id="@+id/channelCreatePublicRadio"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:checked="true"
-			android:text="@string/channels_create_public_option"
-			android:textColor="?attr/zerionColorOnSurface"
-			android:buttonTint="?attr/zerionColorAccentIcon"
-			android:textAppearance="@style/TextAppearance.Zerion.Body" />
+				</com.google.android.material.textfield.TextInputLayout>
 
-		<RadioButton
-			android:id="@+id/channelCreateClosedRadio"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:layout_marginTop="6dp"
-			android:text="@string/channels_create_private_option"
-			android:textColor="?attr/zerionColorOnSurface"
-			android:buttonTint="?attr/zerionColorAccentIcon"
-			android:textAppearance="@style/TextAppearance.Zerion.Body" />
+				<com.google.android.material.textfield.TextInputLayout
+					android:id="@+id/channelCreateDescriptionLayout"
+					style="@style/Zerion.TextInput.Login.Themed"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="6dp"
+					android:hint="@string/channels_create_description_hint">
 
-	</RadioGroup>
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/channelCreateDescriptionInput"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:importantForAutofill="no"
+						android:inputType="textMultiLine|textCapSentences|textNoSuggestions"
+						android:maxLength="1024"
+						android:maxLines="3"
+						android:textAppearance="@style/TextAppearance.Zerion.Body"
+						android:textColor="?attr/zerionColorOnSurface" />
 
-	<com.google.android.material.checkbox.MaterialCheckBox
-		android:id="@+id/channelCreateRequireApprovalCheckbox"
-		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
-		android:layout_marginTop="14dp"
-		android:text="@string/channels_create_approval_required"
-		android:textColor="?attr/zerionColorOnSurface"
-		app:buttonTint="?attr/zerionColorAccentIcon"
-		app:buttonIconTint="?attr/zerionColorSurface"
-		android:textAppearance="@style/TextAppearance.Zerion.Body" />
+				</com.google.android.material.textfield.TextInputLayout>
+
+			</LinearLayout>
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="20dp"
+				android:accessibilityHeading="true"
+				android:letterSpacing="0.06"
+				android:paddingHorizontal="8dp"
+				android:paddingBottom="8dp"
+				android:text="@string/gc_channel_access_label"
+				android:textAllCaps="true"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong" />
+
+			<RadioGroup
+				android:id="@+id/channelCreateVisibilityGroup"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical">
+
+				<RadioButton
+					android:id="@+id/channelCreatePublicRadio"
+					style="@style/GcOptionCard"
+					android:checked="true"
+					android:text="@string/channels_create_public_option"
+					android:buttonTint="?attr/zerionColorAccentIcon" />
+
+				<RadioButton
+					android:id="@+id/channelCreateClosedRadio"
+					style="@style/GcOptionCard"
+					android:layout_marginTop="8dp"
+					android:text="@string/channels_create_private_option"
+					android:buttonTint="?attr/zerionColorAccentIcon" />
+
+			</RadioGroup>
+
+			<com.google.android.material.checkbox.MaterialCheckBox
+				android:id="@+id/channelCreateRequireApprovalCheckbox"
+				style="@style/GcOptionCard"
+				android:layout_marginTop="8dp"
+				android:text="@string/channels_create_approval_required"
+				app:buttonIconTint="?attr/zerionColorSurface"
+				app:buttonTint="?attr/zerionColorAccentIcon" />
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="20dp"
+				android:background="@drawable/bg_settings_group"
+				android:gravity="center_vertical"
+				android:orientation="horizontal"
+				android:padding="14dp">
+
+				<ImageView
+					android:layout_width="40dp"
+					android:layout_height="40dp"
+					android:layout_marginEnd="12dp"
+					android:background="@drawable/bg_sheet_icon_circle"
+					android:importantForAccessibility="no"
+					android:padding="9dp"
+					android:src="@drawable/ic_wifi_tethering"
+					app:tint="?attr/zerionColorAccentIcon" />
+
+				<LinearLayout
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:orientation="vertical">
+
+					<TextView
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:text="@string/gc_owner_card_title"
+						android:textColor="?attr/zerionColorOnSurface"
+						android:textAppearance="@style/TextAppearance.Zerion.Label" />
+
+					<TextView
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="2dp"
+						android:text="@string/gc_owner_card_body"
+						android:textColor="?attr/zerionColorOnSurfaceMuted"
+						android:textAppearance="@style/TextAppearance.Zerion.Caption" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/channelCreateButton"
+				style="@style/Zerion.Button.Primary.Themed"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="24dp"
+				android:text="@string/channels_create_action" />
+
+		</LinearLayout>
+
+	</androidx.core.widget.NestedScrollView>
 
 </LinearLayout>

@@ -46,6 +46,14 @@ final class GroupTrSenderLabel {
 		return label(known, chosen, chosenFormat, unverifiedFormat);
 	}
 
+	static String initial(@Nullable String known, @Nullable String chosen) {
+		String shown = DisplayNames.clean(known).trim();
+		if (shown.isEmpty()) shown = DisplayNames.clean(chosen).trim();
+		if (shown.isEmpty()) return "?";
+		return new String(Character.toChars(shown.codePointAt(0)))
+				.toUpperCase(Locale.getDefault());
+	}
+
 	static Map<String, Long> firstPosts(List<GroupTrPost> posts) {
 		Map<String, Long> first = new HashMap<>();
 		for (GroupTrPost p : posts) {

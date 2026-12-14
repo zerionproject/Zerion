@@ -24,6 +24,8 @@ class ConversationRequestItem extends ConversationNoticeItem {
 	@Nullable
 	private final byte[] grouptrGid;
 	private boolean answered;
+	@Nullable
+	private String subjectName;
 
 	ConversationRequestItem(@LayoutRes int layoutRes, String text,
 			LiveData<String> contactName, RequestType type,
@@ -78,6 +80,23 @@ class ConversationRequestItem extends ConversationNoticeItem {
 		return canBeOpened;
 	}
 
+	@Nullable
+	String getSubjectName() {
+		return subjectName;
+	}
+
+	void setSubjectName(@Nullable String subjectName) {
+		this.subjectName = subjectName;
+	}
+
+	static String initialOf(@Nullable String name) {
+		String trimmed = name == null ? "" : name.trim();
+		if (trimmed.isEmpty()) return "?";
+		int first = trimmed.codePointAt(0);
+		return new String(Character.toChars(first))
+				.toUpperCase(java.util.Locale.getDefault());
+	}
+
 	@Override
 	int updateFrom(ConversationItem fresh) {
 		int change = super.updateFrom(fresh);
@@ -92,7 +111,8 @@ class ConversationRequestItem extends ConversationNoticeItem {
 		if (!super.showsTheSameAs(o)) return false;
 		ConversationRequestItem r = (ConversationRequestItem) o;
 		return requestType == r.requestType && answered == r.answered
-				&& canBeOpened == r.canBeOpened;
+				&& canBeOpened == r.canBeOpened
+				&& java.util.Objects.equals(subjectName, r.subjectName);
 	}
 
 }

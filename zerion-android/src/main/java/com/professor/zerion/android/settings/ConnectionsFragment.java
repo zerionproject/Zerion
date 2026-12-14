@@ -9,6 +9,7 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
 import android.widget.TextView;
 
 import android.widget.Toast;
@@ -27,6 +28,7 @@ import org.briarproject.nullsafety.ParametersNotNullByDefault;
 
 import com.professor.zerion.android.mesh.MeshController;
 import com.professor.zerion.android.navdrawer.PluginViewModel;
+import com.professor.zerion.android.util.ActionSheet;
 
 import java.util.concurrent.Executor;
 
@@ -36,6 +38,9 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -53,6 +58,11 @@ public class ConnectionsFragment extends Fragment {
 
 	static final String PREF_KEY_TOR_NETWORK = "pref_key_tor_network";
 
+	private static final int[] TOR_METHOD_CARDS = {R.id.tor_method_automatic,
+			R.id.tor_method_without, R.id.tor_method_with};
+	private static final int[] TOR_METHOD_MARKS = {
+			R.id.tor_method_automatic_mark, R.id.tor_method_without_mark,
+			R.id.tor_method_with_mark};
 
 	@Inject
 	ViewModelProvider.Factory viewModelFactory;
@@ -117,15 +127,13 @@ public class ConnectionsFragment extends Fragment {
 							.StartActivityForResult(), result -> {
 					});
 
-	private View torNetworkCard;
-	private TextView torNetworkValue;
+	private final View[] torMethodCards = new View[TOR_METHOD_CARDS.length];
 	private View debugCountryCard;
 	private TextView debugCountryValue;
 	private View rotateOnionCard;
 	private View renewalWaitingCard;
-	private LinearLayout renewalWaitingList;
+	private TextView renewalWaitingCount;
 
-	private String[] torNetworkEntries;
 	private String[] torNetworkValues;
 
 	@Override
@@ -137,6 +145,8 @@ public class ConnectionsFragment extends Fragment {
 		connectionsManager = viewModel.connectionsManager;
 		pluginViewModel = new ViewModelProvider(requireActivity(),
 				viewModelFactory).get(PluginViewModel.class);
+		new ViewModelProvider(requireActivity()).get(RenewalWaitSource.class)
+				.provide(ioExecutor, connectionDiagnostics, contactManager);
 	}
 
 	@Nullable
@@ -150,8 +160,6 @@ public class ConnectionsFragment extends Fragment {
 	public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
 		super.onViewCreated(view, savedInstanceState);
 
-		torNetworkCard = view.findViewById(R.id.tor_network_card);
-		torNetworkValue = view.findViewById(R.id.tor_network_value);
 		coverTrafficSwitch = view.findViewById(R.id.cover_traffic_switch);
 		coverTrafficSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
 			if (buttonView.isPressed()) {
@@ -168,15 +176,16 @@ public class ConnectionsFragment extends Fragment {
 		});
 		rotateOnionCard = view.findViewById(R.id.rotate_onion_card);
 		renewalWaitingCard = view.findViewById(R.id.renewal_waiting_card);
-		renewalWaitingList = view.findViewById(R.id.renewal_waiting_list);
+		renewalWaitingCount = view.findViewById(R.id.renewal_waiting_count);
+		view.findViewById(R.id.renewal_waiting_row)
+				.setOnClickListener(v -> showRenewalWaiting());
 
 		if (rotateOnionCard != null) {
 			rotateOnionCard.setOnClickListener(v -> showRotateOnionDialog());
 		}
 
-		torNetworkEntries = getResources().getStringArray(R.array.tor_network_setting_names);
 		torNetworkValues = getResources().getStringArray(R.array.tor_network_setting_values);
-		torNetworkCard.setOnClickListener(v -> showTorNetworkDialog());
+		setupTorMethodCards(view);
 		view.findViewById(R.id.bridges_card)
 				.setOnClickListener(v -> showBridges());
 		debugCountryCard = view.findViewById(R.id.debug_country_card);
@@ -360,15 +369,11 @@ public class ConnectionsFragment extends Fragment {
 			pluginManager.setOfflineMode(false);
 			return;
 		}
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.offline_mode_confirm_title)
-				.setMessage(R.string.offline_mode_confirm_message)
-				.setPositiveButton(R.string.offline_mode_confirm_button,
-						(d, w) -> enableOfflineMode())
-				.setNegativeButton(R.string.cancel,
-						(d, w) -> offlineModeSwitch.setChecked(false))
-				.setOnCancelListener(d -> offlineModeSwitch.setChecked(false))
-				.show();
+		ConnectionsOfflineSheet.show(requireContext(),
+				ConnectionsOfflineSheet.mesh(MeshController.isSupported(),
+						meshController.isRunning()),
+				this::enableOfflineMode,
+				() -> offlineModeSwitch.setChecked(false));
 	}
 
 	private void enableOfflineMode() {
@@ -494,22 +499,16 @@ public class ConnectionsFragment extends Fragment {
 	}
 
 	private void showMeshReachDialog() {
-		String[] entries = {getString(R.string.mesh_reach_contacts),
-				getString(R.string.mesh_reach_everyone)};
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.mesh_reach_title)
-				.setSingleChoiceItems(entries, meshOpen ? 1 : 0,
-						(dialog, which) -> {
-							dialog.dismiss();
-							if (which == 0) {
-								if (!meshOpen) return;
-								meshController.setOpenMesh(false);
-								showMeshReach(false);
-							} else if (!meshOpen) {
-								confirmOpenMesh();
-							}
-						})
-				.setNegativeButton(R.string.cancel, null)
+		new ActionSheet(requireContext())
+				.title(getString(R.string.mesh_reach_title))
+				.option(R.string.mesh_reach_contacts, !meshOpen, () -> {
+					if (!meshOpen) return;
+					meshController.setOpenMesh(false);
+					showMeshReach(false);
+				})
+				.option(R.string.mesh_reach_everyone, meshOpen, () -> {
+					if (!meshOpen) confirmOpenMesh();
+				})
 				.show();
 	}
 
@@ -526,19 +525,18 @@ public class ConnectionsFragment extends Fragment {
 	}
 
 	private void showMeshRangeDialog() {
-		String[] entries = {getString(R.string.mesh_range_normal),
-				getString(R.string.mesh_range_short)};
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.mesh_range_title)
-				.setSingleChoiceItems(entries, meshShortRange ? 1 : 0,
-						(dialog, which) -> {
-							boolean shortRange = which == 1;
-							meshController.setShortRange(shortRange);
-							showMeshRange(shortRange);
-							dialog.dismiss();
-						})
-				.setNegativeButton(R.string.cancel, null)
+		new ActionSheet(requireContext())
+				.title(getString(R.string.mesh_range_title))
+				.option(R.string.mesh_range_normal, !meshShortRange,
+						() -> chooseMeshRange(false))
+				.option(R.string.mesh_range_short, meshShortRange,
+						() -> chooseMeshRange(true))
 				.show();
+	}
+
+	private void chooseMeshRange(boolean shortRange) {
+		meshController.setShortRange(shortRange);
+		showMeshRange(shortRange);
 	}
 
 	private void showMeshAliasDialog() {
@@ -632,42 +630,64 @@ public class ConnectionsFragment extends Fragment {
 				});
 	}
 
-	private void updateTorNetworkDisplay(String value) {
-		for (int i = 0; i < torNetworkValues.length; i++) {
-			if (torNetworkValues[i].equals(value)) {
-				torNetworkValue.setText(torNetworkEntries[i]);
-				break;
-			}
+	static int torMethodIndex(String[] values, @Nullable String value) {
+		for (int i = 0; i < values.length; i++) {
+			if (values[i].equals(value)) return i;
 		}
+		return 0;
 	}
 
-	private void showTorNetworkDialog() {
-		String currentValue = connectionsManager.torNetwork().getValue();
-		if (currentValue == null) currentValue = "0";
-
-		int selectedIndex = 0;
-		for (int i = 0; i < torNetworkValues.length; i++) {
-			if (torNetworkValues[i].equals(currentValue)) {
-				selectedIndex = i;
-				break;
-			}
+	private void setupTorMethodCards(View root) {
+		for (int i = 0; i < TOR_METHOD_CARDS.length; i++) {
+			View card = root.findViewById(TOR_METHOD_CARDS[i]);
+			torMethodCards[i] = card;
+			int choice = i;
+			card.setOnClickListener(v -> chooseTorMethod(choice));
+			ViewCompat.setAccessibilityDelegate(card,
+					new AccessibilityDelegateCompat() {
+						@Override
+						public void onInitializeAccessibilityNodeInfo(
+								View host,
+								AccessibilityNodeInfoCompat info) {
+							super.onInitializeAccessibilityNodeInfo(host,
+									info);
+							info.setClassName(RadioButton.class.getName());
+							info.setCheckable(true);
+							info.setChecked(host.isSelected());
+						}
+					});
 		}
+		updateTorNetworkDisplay(connectionsManager.torNetwork().getValue());
+	}
 
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.tor_network_setting)
-				.setSingleChoiceItems(torNetworkEntries, selectedIndex, (dialog, which) -> {
-					String newValue = torNetworkValues[which];
-					connectionsManager.torStore.putString(PREF_TOR_NETWORK, newValue);
-					updateTorNetworkDisplay(newValue);
-					dialog.dismiss();
-				})
-				.setNegativeButton(R.string.cancel, null)
-				.show();
+	private void chooseTorMethod(int choice) {
+		if (choice >= torNetworkValues.length) return;
+		String newValue = torNetworkValues[choice];
+		connectionsManager.torStore.putString(PREF_TOR_NETWORK, newValue);
+		updateTorNetworkDisplay(newValue);
+	}
+
+	private void updateTorNetworkDisplay(@Nullable String value) {
+		int selected = torMethodIndex(torNetworkValues, value);
+		for (int i = 0; i < torMethodCards.length; i++) {
+			View card = torMethodCards[i];
+			if (card == null) continue;
+			card.setSelected(i == selected);
+			((RadioButton) card.findViewById(TOR_METHOD_MARKS[i]))
+					.setChecked(i == selected);
+		}
 	}
 
 	private void showBridges() {
 		requireActivity().getSupportFragmentManager().beginTransaction()
 				.replace(R.id.fragmentContainer, new BridgesFragment())
+				.addToBackStack(null)
+				.commit();
+	}
+
+	private void showRenewalWaiting() {
+		requireActivity().getSupportFragmentManager().beginTransaction()
+				.replace(R.id.fragmentContainer, new RenewalWaitingFragment())
 				.addToBackStack(null)
 				.commit();
 	}
@@ -739,31 +759,11 @@ public class ConnectionsFragment extends Fragment {
 
 	private void showRenewalWait(java.util.List<RenewalWaitList.Row> rows) {
 		if (renewalWaitingCard == null || getContext() == null) return;
-		renewalWaitingList.removeAllViews();
-		LayoutInflater inflater = LayoutInflater.from(requireContext());
-		long now = System.currentTimeMillis();
-		for (RenewalWaitList.Row row : rows) {
-			View v = inflater.inflate(R.layout.item_renewal_waiting,
-					renewalWaitingList, false);
-			TextView name = v.findViewById(R.id.renewal_waiting_name);
-			name.setText(row.name);
-			TextView seen = v.findViewById(R.id.renewal_waiting_seen);
-			seen.setText(RenewalWaitList.lastSeen(getResources(),
-					row.lastConnectedAgoMs, now));
-			v.setOnClickListener(x -> openChat(row.contactId));
-			renewalWaitingList.addView(v);
-		}
+		int waiting = rows.size();
+		renewalWaitingCount.setText(getResources().getQuantityString(
+				R.plurals.sy_renewal_waiting_on, waiting, waiting));
 		renewalWaitingCard.setVisibility(rows.isEmpty() ? View.GONE
 				: View.VISIBLE);
-	}
-
-	private void openChat(org.zerionproject.core.api.contact.ContactId c) {
-		android.content.Intent i = new android.content.Intent(requireContext(),
-				com.professor.zerion.android.conversation.ConversationActivity
-						.class);
-		i.putExtra(com.professor.zerion.android.conversation
-				.ConversationActivity.CONTACT_ID, c.getInt());
-		startActivity(i);
 	}
 
 	private void showRotateOnionDialog() {

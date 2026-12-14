@@ -290,6 +290,52 @@ public final class SecureBootGuard {
 		return null;
 	}
 
+	public static java.util.List<Integer> failingChecks(boolean strictBoot,
+			boolean antiTamper, Context ctx) {
+		java.util.List<Integer> found = new java.util.ArrayList<>();
+		if (strictBoot) {
+			found.addAll(bootFailures(
+					readSystemProperty("ro.boot.verifiedbootstate"),
+					readSystemProperty("ro.boot.flash.locked"),
+					readSystemProperty("ro.boot.veritymode")));
+		}
+		if (antiTamper) {
+			found.addAll(tamperFailures(debuggerAttached(),
+					rootBinariesPresent(), magiskArtifactsPresent(),
+					fridaArtifactsPresent(), xposedArtifactsPresent(),
+					verifyAppSignature(ctx)));
+		}
+		return found;
+	}
+
+	static java.util.List<Integer> bootFailures(
+			@androidx.annotation.Nullable String state,
+			@androidx.annotation.Nullable String locked,
+			@androidx.annotation.Nullable String verity) {
+		java.util.List<Integer> found = new java.util.ArrayList<>();
+		boolean green = state != null && "green".equalsIgnoreCase(state);
+		boolean verityOff = verity != null
+				&& "disabled".equalsIgnoreCase(verity);
+		if (!green || verityOff) found.add(RESULT_VERIFIED_BOOT_NOT_GREEN);
+		if (locked != null && !"1".equals(locked)) {
+			found.add(RESULT_BOOTLOADER_UNLOCKED);
+		}
+		return found;
+	}
+
+	static java.util.List<Integer> tamperFailures(boolean debugger,
+			boolean root, boolean magisk, boolean frida, boolean xposed,
+			int signature) {
+		java.util.List<Integer> found = new java.util.ArrayList<>();
+		if (debugger) found.add(RESULT_DEBUGGER_ATTACHED);
+		if (root) found.add(RESULT_ROOT_BINARY_FOUND);
+		if (magisk) found.add(RESULT_MAGISK_FOUND);
+		if (frida) found.add(RESULT_FRIDA_FOUND);
+		if (xposed) found.add(RESULT_XPOSED_FOUND);
+		if (signature != RESULT_OK) found.add(signature);
+		return found;
+	}
+
 	public static String describe(int result, Context ctx) {
 		switch (result) {
 			case RESULT_OK:

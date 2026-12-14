@@ -102,6 +102,13 @@ final class ContactConnectionLines {
 		return unmodifiableList(out);
 	}
 
+	@Nullable
+	static Line waitingLine(ContactConnectionSnapshot s) {
+		if (s.getReach() == Reach.ONLINE) return null;
+		if (!s.getTor().isUp()) return Line.of(tor(s.getTor()));
+		return reach(s);
+	}
+
 	@StringRes
 	private static int tor(Tor tor) {
 		switch (tor) {

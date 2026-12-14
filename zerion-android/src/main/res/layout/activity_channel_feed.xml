@@ -30,7 +30,143 @@
 		app:titleTextColor="?attr/zerionColorOnSurface"
 		app:subtitleTextColor="?attr/zerionColorOnSurfaceMuted"
 		tools:title="Civil Society Watch"
-		tools:subtitle="Public channel" />
+		tools:subtitle="Public channel">
+
+		<TextView
+			android:id="@+id/channelFeedAvatar"
+			android:layout_width="40dp"
+			android:layout_height="40dp"
+			android:layout_gravity="start|center_vertical"
+			android:layout_marginEnd="12dp"
+			android:autoSizeMaxTextSize="16sp"
+			android:autoSizeMinTextSize="8sp"
+			android:autoSizeTextType="uniform"
+			android:background="@drawable/bg_chat_avatar"
+			android:gravity="center"
+			android:importantForAccessibility="no"
+			android:maxLines="1"
+			android:textColor="?attr/zerionColorOnAccent"
+			tools:text="C"
+			android:textAppearance="@style/TextAppearance.Zerion.Label" />
+
+	</androidx.appcompat.widget.Toolbar>
+
+	<LinearLayout
+		android:id="@+id/channelOwnerPanel"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="12dp"
+		android:layout_marginEnd="12dp"
+		android:orientation="vertical"
+		android:visibility="gone"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/channelFeedToolbar"
+		tools:visibility="visible">
+
+		<LinearLayout
+			android:id="@+id/channelOwnerCard"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="6dp"
+			android:background="@drawable/bg_settings_group"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:paddingStart="14dp"
+			android:paddingEnd="14dp"
+			android:paddingTop="12dp"
+			android:paddingBottom="12dp">
+
+			<ImageView
+				android:layout_width="40dp"
+				android:layout_height="40dp"
+				android:layout_marginEnd="12dp"
+				android:background="@drawable/bg_sheet_icon_circle"
+				android:importantForAccessibility="no"
+				android:padding="9dp"
+				android:src="@drawable/ic_wifi_tethering"
+				app:tint="?attr/zerionColorAccentIcon" />
+
+			<LinearLayout
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:orientation="vertical">
+
+				<TextView
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/gc_owner_card_title"
+					android:textColor="?attr/zerionColorOnSurface"
+					android:textAppearance="@style/TextAppearance.Zerion.Label" />
+
+				<TextView
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="2dp"
+					android:text="@string/gc_owner_card_body"
+					android:textColor="?attr/zerionColorOnSurfaceMuted"
+					android:textAppearance="@style/TextAppearance.Zerion.Caption" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/channelRequestsBanner"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="6dp"
+			android:background="@drawable/bg_accent_pill"
+			android:clickable="true"
+			android:focusable="true"
+			android:foreground="?attr/selectableItemBackground"
+			android:gravity="center_vertical"
+			android:minHeight="48dp"
+			android:orientation="horizontal"
+			android:paddingStart="12dp"
+			android:paddingEnd="8dp"
+			android:paddingTop="6dp"
+			android:paddingBottom="6dp"
+			android:visibility="gone"
+			tools:visibility="visible">
+
+			<TextView
+				android:id="@+id/channelRequestsCount"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginEnd="12dp"
+				android:background="@drawable/bg_sheet_icon_circle"
+				android:gravity="center"
+				android:importantForAccessibility="no"
+				android:maxLines="1"
+				android:minWidth="28dp"
+				android:minHeight="28dp"
+				android:paddingStart="6dp"
+				android:paddingEnd="6dp"
+				android:textColor="?attr/zerionColorOnSurface"
+				tools:text="3"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong" />
+
+			<TextView
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:importantForAccessibility="no"
+				android:text="@string/channels_access_requests_title"
+				android:textColor="?attr/zerionColorOnAccent"
+				android:textAppearance="@style/TextAppearance.Zerion.Label" />
+
+			<ImageView
+				android:layout_width="24dp"
+				android:layout_height="24dp"
+				android:importantForAccessibility="no"
+				android:src="@drawable/ic_chevron_right"
+				app:tint="?attr/zerionColorOnAccent" />
+
+		</LinearLayout>
+
+	</LinearLayout>
 
 	<LinearLayout
 		android:id="@+id/channelPinnedBanner"
@@ -46,7 +182,7 @@
 		android:paddingTop="10dp"
 		android:paddingBottom="10dp"
 		android:visibility="gone"
-		app:layout_constraintTop_toBottomOf="@+id/channelFeedToolbar"
+		app:layout_constraintTop_toBottomOf="@+id/channelOwnerPanel"
 		tools:visibility="visible">
 
 		<View
@@ -318,6 +454,17 @@
 				android:textColorHint="?attr/zerionColorOnSurfaceMuted"
 				android:importantForAutofill="no"
 				android:textAppearance="@style/TextAppearance.Zerion.Body" />
+
+			<ImageButton
+				android:id="@+id/channelComposeEmojiButton"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:background="?attr/selectableItemBackgroundBorderless"
+				android:contentDescription="@string/toggle_emoji_keyboard"
+				android:padding="12dp"
+				android:scaleType="center"
+				android:src="@drawable/ic_emoji_toggle"
+				app:tint="?attr/zerionColorOnSurfaceMuted" />
 
 			<ImageButton
 				android:id="@+id/channelComposeSendButton"

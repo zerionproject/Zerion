@@ -50,6 +50,7 @@ public class SetupActivityTest {
 		moveToSetPasswordFragment();
 
 		onView(withId(R.id.password_entry)).perform(typeText("12345678"));
+		onView(withId(R.id.password_confirm)).perform(scrollTo());
 		onView(withId(R.id.password_confirm)).perform(typeText("87654321"));
 		onView(withText(R.string.passwords_do_not_match))
 				.check(matches(isDisplayed()));

@@ -34,8 +34,13 @@ public class OpenDatabaseFragment extends BaseFragment {
 
 	private StartupViewModel viewModel;
 
+	static final int STAGE_DECRYPT = 0;
+	static final int STAGE_UPGRADE = 1;
+	static final int STAGE_COMPACT = 2;
+
 	private TextView textView;
 	private ImageView imageView;
+	private View[] stages = new View[0];
 
 	@Override
 	public void injectFragment(ActivityComponent component) {
@@ -53,6 +58,10 @@ public class OpenDatabaseFragment extends BaseFragment {
 
 		textView = v.findViewById(R.id.textView);
 		imageView = v.findViewById(R.id.imageView);
+		stages = new View[] {v.findViewById(R.id.hmStageDecrypt),
+				v.findViewById(R.id.hmStageUpgrade),
+				v.findViewById(R.id.hmStageCompact)};
+		showStage(STAGE_DECRYPT);
 
 		LifecycleOwner owner = getViewLifecycleOwner();
 		viewModel.getState().observe(owner, this::onStateChanged);
@@ -63,6 +72,19 @@ public class OpenDatabaseFragment extends BaseFragment {
 	private void onStateChanged(State state) {
 		if (state == MIGRATING) showMigration();
 		else if (state == COMPACTING) showCompaction();
+		showStage(stageOf(state));
+	}
+
+	static int stageOf(@Nullable State state) {
+		if (state == MIGRATING) return STAGE_UPGRADE;
+		if (state == COMPACTING) return STAGE_COMPACT;
+		return STAGE_DECRYPT;
+	}
+
+	private void showStage(int stage) {
+		for (int i = 0; i < stages.length; i++) {
+			stages[i].setSelected(i == stage);
+		}
 	}
 
 	private void showMigration() {

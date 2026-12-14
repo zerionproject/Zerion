@@ -149,6 +149,21 @@ public class GroupTrVoiceRecorder {
 		return recording;
 	}
 
+	public int level() {
+		if (!recording || recorder == null) return 0;
+		try {
+			return levelOf(recorder.getMaxAmplitude());
+		} catch (RuntimeException ex) {
+			return 0;
+		}
+	}
+
+	public static int levelOf(int amplitude) {
+		if (amplitude <= 0) return 0;
+		return Math.max(0, Math.min(100,
+				(int) (20 * Math.log10(amplitude / 32767.0) + 100)));
+	}
+
 	public long elapsedMs() {
 		if (!recording) return 0L;
 		return Math.min(MAX_DURATION_MS,

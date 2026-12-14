@@ -137,6 +137,60 @@ public class VideoViewerTest {
 	}
 
 	@Test
+	public void theCardShowsWhereThePlayerIsAndHowLongTheVideoIs() {
+		assertEquals("0:00", VideoPlayerActivity.clock(0));
+		assertEquals("0:42", VideoPlayerActivity.clock(42_900));
+		assertEquals("1:18", VideoPlayerActivity.clock(78_000));
+		assertEquals("1:02:03", VideoPlayerActivity.clock(3_723_000));
+		assertEquals("0:00", VideoPlayerActivity.clock(-5));
+
+		ProbePlayer a = open(shown(false)).get();
+		android.widget.SeekBar seek = a.findViewById(R.id.chVideoSeek);
+		android.widget.TextView elapsed =
+				a.findViewById(R.id.chVideoElapsed);
+		android.widget.TextView length = a.findViewById(R.id.chVideoLength);
+
+		a.showPosition(42_000, 78_000);
+		assertTrue(seek.isEnabled());
+		assertEquals(78_000, seek.getMax());
+		assertEquals(42_000, seek.getProgress());
+		assertEquals("0:42", elapsed.getText().toString());
+		assertEquals("1:18", length.getText().toString());
+
+		a.showPosition(0, androidx.media3.common.C.TIME_UNSET);
+		assertFalse("a length that is not known yet can be dragged",
+				seek.isEnabled());
+		assertEquals("", length.getText().toString());
+	}
+
+	@Test
+	public void thePlayButtonSaysWhatItWillDo() {
+		ProbePlayer a = open(shown(false)).get();
+		View button = a.findViewById(R.id.chVideoPlayPause);
+		a.showPlaying(true);
+		assertEquals(a.getString(R.string.ch_video_pause),
+				String.valueOf(button.getContentDescription()));
+		a.showPlaying(false);
+		assertEquals(a.getString(R.string.play_video),
+				String.valueOf(button.getContentDescription()));
+	}
+
+	@Test
+	public void theHeadingSaysItIsAVideoAndHowLargeAndNeverAFileName() {
+		String token = shown(false);
+		MediaViewer.Shown held = MediaViewer.get(token);
+		assertNotNull(held);
+		ProbePlayer a = open(token).get();
+		android.widget.TextView kind = a.findViewById(R.id.chVideoKind);
+		assertEquals(com.professor.zerion.android.attachment.AttachmentKinds
+						.describe(a, "video/mp4", held.data.length),
+				kind.getText().toString());
+		assertTrue(kind.getText().toString().startsWith("Video"));
+		assertEquals(View.VISIBLE,
+				a.findViewById(R.id.chVideoNote).getVisibility());
+	}
+
+	@Test
 	public void aVideoPlaysFromMemoryAndLeavesNoCopyBehind() throws Exception {
 		String token = shown(false);
 		MediaViewer.Shown held = MediaViewer.get(token);
@@ -245,12 +299,14 @@ public class VideoViewerTest {
 			View save = a.findViewById(R.id.save_button);
 			View elsewhere = a.findViewById(R.id.open_elsewhere_button);
 			assertEquals(View.VISIBLE, save.getVisibility());
-			assertEquals("Save video",
-					String.valueOf(save.getContentDescription()));
+			assertEquals("Save video", String.valueOf(
+					((android.widget.TextView) save).getText()));
 			assertEquals("Open in another app",
 					String.valueOf(elsewhere.getContentDescription()));
 			float density = a.getResources().getDisplayMetrics().density;
-			assertTrue(save.getLayoutParams().height >= Math.round(48 * density));
+			assertTrue(save.getMinimumHeight() >= Math.round(48 * density));
+			assertTrue(elsewhere.getLayoutParams().height
+					>= Math.round(48 * density));
 			for (Runnable r : new ArrayList<>(ProbePlayer.io)) r.run();
 			idle();
 			assertNull(nextView(a));

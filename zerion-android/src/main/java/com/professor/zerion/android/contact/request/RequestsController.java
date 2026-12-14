@@ -3,6 +3,7 @@ package com.professor.zerion.android.contact.request;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
@@ -10,12 +11,12 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.conversation.ConversationActivity;
@@ -51,6 +52,7 @@ import javax.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.annotation.UiThread;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -74,8 +76,10 @@ public class RequestsController {
 	private final ContactRequestManager requests;
 	private final ContactManager contacts;
 	private final Executor db;
-	private final TabLayout tabs;
+	private final NestedScrollView scroll;
+	private final RecyclerView list;
 	private final TextView empty;
+	private final TextView pendingPill;
 	private final Adapter adapter = new Adapter();
 	private final Handler handler = new Handler(Looper.getMainLooper());
 	private final Set<String> declining = new HashSet<>();
@@ -91,6 +95,7 @@ public class RequestsController {
 	private List<RequestRow> received = Collections.emptyList();
 	private List<RequestRow> sent = Collections.emptyList();
 	private int tab;
+	private boolean revealSection;
 
 	public RequestsController(Activity activity, View root,
 			ContactRequestManager requests, ContactManager contacts,
@@ -109,30 +114,13 @@ public class RequestsController {
 		this.contacts = contacts;
 		this.db = db;
 		this.tab = tab == TAB_SENT ? TAB_SENT : TAB_RECEIVED;
-		tabs = root.findViewById(R.id.requestsTabs);
+		revealSection = this.tab == TAB_SENT;
+		scroll = root.findViewById(R.id.requestsScroll);
 		empty = root.findViewById(R.id.requestsEmpty);
-		RecyclerView list = root.findViewById(R.id.requestsList);
+		pendingPill = root.findViewById(R.id.requestsPendingPill);
+		list = root.findViewById(R.id.requestsList);
 		list.setLayoutManager(new LinearLayoutManager(activity));
 		list.setAdapter(adapter);
-		tabs.addTab(tabs.newTab().setText(R.string.requests_tab_received));
-		tabs.addTab(tabs.newTab().setText(R.string.requests_tab_sent));
-		TabLayout.Tab selected = tabs.getTabAt(this.tab);
-		if (selected != null) selected.select();
-		tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
-			@Override
-			public void onTabSelected(TabLayout.Tab t) {
-				RequestsController.this.tab = t.getPosition();
-				render();
-			}
-
-			@Override
-			public void onTabUnselected(TabLayout.Tab t) {
-			}
-
-			@Override
-			public void onTabReselected(TabLayout.Tab t) {
-			}
-		});
 		render();
 	}
 
@@ -143,9 +131,86 @@ public class RequestsController {
 
 	@UiThread
 	public void selectTab(int tab) {
-		TabLayout.Tab t = tabs.getTabAt(tab == TAB_SENT ? TAB_SENT
-				: TAB_RECEIVED);
-		if (t != null) t.select();
+		this.tab = tab == TAB_SENT ? TAB_SENT : TAB_RECEIVED;
+		revealSection = true;
+		showSection();
+		revealSection = false;
+	}
+
+	@UiThread
+	private void showSection() {
+		if (!revealSection) return;
+		int position = adapter.headerPosition(tab);
+		if (position < 0) return;
+		revealSection = false;
+		if (list.isLayoutRequested() || !scrollToItem(position)) {
+			list.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+				@Override
+				public void onLayoutChange(View v, int left, int top,
+						int right, int bottom, int oldLeft, int oldTop,
+						int oldRight, int oldBottom) {
+					list.removeOnLayoutChangeListener(this);
+					scroll.post(() -> scrollToItem(position));
+				}
+			});
+		}
+	}
+
+	@UiThread
+	private boolean scrollToItem(int position) {
+		if (activity.isDestroyed()) return true;
+		RecyclerView.ViewHolder h =
+				list.findViewHolderForAdapterPosition(position);
+		if (h == null || h.itemView.getParent() != list) return false;
+		Rect r = new Rect(0, 0, h.itemView.getWidth(),
+				h.itemView.getHeight());
+		scroll.offsetDescendantRectToMyCoords(h.itemView, r);
+		scroll.scrollTo(0, Math.max(0, r.top));
+		return true;
+	}
+
+	int count(int section) {
+		return adapter.count(section);
+	}
+
+	int positionOf(int section, int index) {
+		return adapter.positionOf(section, index);
+	}
+
+	static List<Entry> entries(List<RequestRow> received,
+			List<RequestRow> sent) {
+		List<Entry> entries = new ArrayList<>();
+		if (!received.isEmpty()) {
+			entries.add(new Entry(TAB_RECEIVED, null));
+			for (RequestRow r : received) {
+				entries.add(new Entry(TAB_RECEIVED, r));
+			}
+		}
+		if (!sent.isEmpty()) {
+			entries.add(new Entry(TAB_SENT, null));
+			for (RequestRow r : sent) entries.add(new Entry(TAB_SENT, r));
+		}
+		return entries;
+	}
+
+	static int pendingCount(List<Entry> entries) {
+		int n = 0;
+		for (Entry e : entries) {
+			if (e.row != null && e.row.isPending()) n++;
+		}
+		return n;
+	}
+
+	static final class Entry {
+
+		final int section;
+		@Nullable
+		final RequestRow row;
+
+		Entry(int section, @Nullable RequestRow row) {
+			this.section = section;
+			this.row = row;
+		}
 	}
 
 	@UiThread
@@ -169,6 +234,7 @@ public class RequestsController {
 							now), RequestRow.Kind.OUTGOING);
 					scheduleRefresh(now);
 					render();
+					revealSection = false;
 				});
 			} catch (DbException e) {
 			}
@@ -288,19 +354,29 @@ public class RequestsController {
 
 	@UiThread
 	private void render() {
-		List<RequestRow> rows = new ArrayList<>();
-		for (RequestRow r : tab == TAB_SENT ? sent : received) {
+		List<RequestRow> shown = new ArrayList<>();
+		for (RequestRow r : received) {
 			IncomingRequestInfo in = r.getIncoming();
 			if (in != null && declining.contains(
 					toHexString(in.getRequestId()))) {
 				continue;
 			}
-			rows.add(r);
+			shown.add(r);
 		}
-		adapter.setRows(rows);
-		empty.setText(tab == TAB_SENT ? R.string.requests_empty_sent
-				: R.string.requests_empty_received);
-		empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+		List<Entry> entries = entries(shown, sent);
+		adapter.setEntries(entries);
+		boolean none = entries.isEmpty();
+		list.setVisibility(none ? View.GONE : View.VISIBLE);
+		empty.setVisibility(none ? View.VISIBLE : View.GONE);
+		int waiting = pendingCount(entries);
+		if (waiting == 0) {
+			pendingPill.setVisibility(View.GONE);
+		} else {
+			pendingPill.setText(activity.getResources().getQuantityString(
+					R.plurals.cl_requests_pending_count, waiting, waiting));
+			pendingPill.setVisibility(View.VISIBLE);
+		}
+		showSection();
 	}
 
 	private void run(DbTask task) {
@@ -537,48 +613,126 @@ public class RequestsController {
 		}
 	}
 
-	private class Adapter extends RecyclerView.Adapter<Holder> {
+	private static final int TYPE_HEADER = 0;
+	private static final int TYPE_ROW = 1;
 
-		private List<RequestRow> rows = Collections.emptyList();
+	static boolean usesRoundButton(RequestRow row) {
+		switch (row.getAction()) {
+			case CANCEL:
+			case DISMISS:
+			case REMOVE:
+				return true;
+			case NONE:
+				return row.isUndecided();
+			default:
+				return false;
+		}
+	}
 
-		void setRows(List<RequestRow> rows) {
-			this.rows = rows;
+	private class Adapter
+			extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+		private List<Entry> entries = Collections.emptyList();
+
+		void setEntries(List<Entry> entries) {
+			this.entries = entries;
 			notifyDataSetChanged();
 		}
 
-		@Override
-		public Holder onCreateViewHolder(ViewGroup parent, int viewType) {
-			return new Holder(LayoutInflater.from(parent.getContext())
-					.inflate(R.layout.list_item_request, parent, false));
+		int headerPosition(int section) {
+			for (int i = 0; i < entries.size(); i++) {
+				Entry e = entries.get(i);
+				if (e.row == null && e.section == section) return i;
+			}
+			return -1;
+		}
+
+		int count(int section) {
+			int n = 0;
+			for (Entry e : entries) {
+				if (e.row != null && e.section == section) n++;
+			}
+			return n;
+		}
+
+		int positionOf(int section, int index) {
+			int n = 0;
+			for (int i = 0; i < entries.size(); i++) {
+				Entry e = entries.get(i);
+				if (e.row == null || e.section != section) continue;
+				if (n == index) return i;
+				n++;
+			}
+			return -1;
 		}
 
 		@Override
-		public void onBindViewHolder(Holder h, int position) {
-			h.bind(rows.get(position));
+		public int getItemViewType(int position) {
+			return entries.get(position).row == null ? TYPE_HEADER
+					: TYPE_ROW;
+		}
+
+		@Override
+		public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent,
+				int viewType) {
+			LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+			if (viewType == TYPE_HEADER) {
+				return new HeaderHolder(inflater.inflate(
+						R.layout.cl_list_item_request_header, parent, false));
+			}
+			return new Holder(inflater.inflate(R.layout.list_item_request,
+					parent, false));
+		}
+
+		@Override
+		public void onBindViewHolder(RecyclerView.ViewHolder h,
+				int position) {
+			Entry e = entries.get(position);
+			if (e.row == null) {
+				((HeaderHolder) h).title.setText(e.section == TAB_SENT
+						? R.string.requests_tab_sent
+						: R.string.requests_tab_received);
+			} else {
+				((Holder) h).bind(e.row);
+			}
 		}
 
 		@Override
 		public int getItemCount() {
-			return rows.size();
+			return entries.size();
+		}
+	}
+
+	private static class HeaderHolder extends RecyclerView.ViewHolder {
+
+		private final TextView title;
+
+		HeaderHolder(View v) {
+			super(v);
+			title = (TextView) v;
 		}
 	}
 
 	private class Holder extends RecyclerView.ViewHolder {
 
-		private final TextView title, subtitle, time;
+		private final TextView avatar, title, subtitle, time;
 		private final Button action;
+		private final ImageButton round;
 		private final ProgressBar progress;
 
 		Holder(View v) {
 			super(v);
+			avatar = v.findViewById(R.id.requestAvatar);
 			title = v.findViewById(R.id.requestTitle);
 			subtitle = v.findViewById(R.id.requestSubtitle);
 			time = v.findViewById(R.id.requestTime);
 			action = v.findViewById(R.id.requestAction);
+			round = v.findViewById(R.id.requestRound);
 			progress = v.findViewById(R.id.requestProgress);
 		}
 
 		void bind(RequestRow row) {
+			avatar.setText(row.getInitial());
 			title.setText(row.getTitle());
 			title.setTypeface(null, row.isUnopened()
 					? android.graphics.Typeface.BOLD
@@ -594,10 +748,22 @@ public class RequestsController {
 			progress.setVisibility(row.showsProgress() ? View.VISIBLE
 					: View.GONE);
 			int label = actionLabel(row);
-			if (label == 0) {
-				action.setVisibility(View.GONE);
-				action.setOnClickListener(null);
-			} else {
+			boolean roundButton = usesRoundButton(row);
+			action.setVisibility(View.GONE);
+			action.setOnClickListener(null);
+			round.setVisibility(View.GONE);
+			round.setOnClickListener(null);
+			IncomingRequestInfo in = row.getIncoming();
+			if (roundButton && label == 0 && in != null) {
+				round.setVisibility(View.VISIBLE);
+				round.setContentDescription(
+						activity.getString(R.string.decline));
+				round.setOnClickListener(b -> decline(in));
+			} else if (roundButton && label != 0) {
+				round.setVisibility(View.VISIBLE);
+				round.setContentDescription(activity.getString(label));
+				round.setOnClickListener(b -> onAction(row));
+			} else if (label != 0) {
 				action.setVisibility(View.VISIBLE);
 				action.setText(label);
 				action.setOnClickListener(b -> onAction(row));

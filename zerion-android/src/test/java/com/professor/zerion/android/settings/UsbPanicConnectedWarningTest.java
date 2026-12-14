@@ -2,9 +2,8 @@ package com.professor.zerion.android.settings;
 
 import android.app.Dialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.os.Looper;
-import android.widget.ListView;
+import android.widget.CompoundButton;
 import android.widget.TextView;
 
 import com.professor.zerion.R;
@@ -87,20 +86,15 @@ public class UsbPanicConnectedWarningTest {
 
 	private static String confirmMessage(SecurityFragment fragment) {
 		ShadowDialog.reset();
-		fragment.requireView().findViewById(R.id.hardened_mode_card)
-				.performClick();
-		idle();
-		AlertDialog choices = (AlertDialog) ShadowDialog.getLatestDialog();
-		assertNotNull(choices);
-		ListView list = choices.getListView();
-		list.performItemClick(list.getAdapter().getView(2, null, list), 2,
-				list.getAdapter().getItemId(2));
-		idle();
-		choices.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+		CompoundButton usb = fragment.requireView()
+				.findViewById(R.id.st_hardened_usb_switch);
+		usb.setPressed(true);
+		usb.performClick();
+		usb.setPressed(false);
 		idle();
 		Dialog confirm = ShadowDialog.getLatestDialog();
 		assertNotNull(confirm);
-		assertTrue(confirm != choices);
+		assertTrue(confirm instanceof AlertDialog);
 		TextView message = confirm.findViewById(android.R.id.message);
 		assertNotNull(message);
 		return message.getText().toString();

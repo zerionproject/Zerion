@@ -20,6 +20,7 @@ import com.professor.zerion.android.login.ChangePasswordActivity;
 import com.professor.zerion.android.panic.PanicPreferencesActivity;
 import com.professor.zerion.android.panic.WipePasswordManager;
 import com.professor.zerion.android.AppModule;
+import com.professor.zerion.android.util.ActionSheet;
 
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
@@ -91,9 +92,11 @@ public class SecurityFragment extends Fragment {
 	private View changePasswordCard;
 	private View wipePasswordCard;
 	private TextView wipePasswordSummary;
-	private MaterialSwitch decoySwitch;
-	private View decoySetCodeCard;
-	private TextView decoySetCodeSummary;
+	private MaterialSwitch hardenedBootSwitch;
+	private MaterialSwitch hardenedTamperSwitch;
+	private MaterialSwitch hardenedUsbSwitch;
+	private TextView hardenedSummary;
+	private TextView decoyValue;
 
 	private String[] timeoutEntries;
 	private String[] timeoutValues;
@@ -149,10 +152,10 @@ public class SecurityFragment extends Fragment {
 		changePasswordCard = view.findViewById(R.id.change_password_card);
 		wipePasswordCard = view.findViewById(R.id.wipe_password_card);
 		wipePasswordSummary = view.findViewById(R.id.wipe_password_summary);
-		decoySwitch = view.findViewById(R.id.decoy_switch);
-		decoySetCodeCard = view.findViewById(R.id.decoy_set_code_card);
-		decoySetCodeSummary = view.findViewById(R.id.decoy_set_code_summary);
-		setupDecoyControls();
+		decoyValue = view.findViewById(R.id.st_decoy_value);
+		view.findViewById(R.id.st_decoy_card).setOnClickListener(v ->
+				withAccountPassword(this::openDecoyPage, () -> {
+				}));
 
 		timeoutEntries = getResources().getStringArray(R.array.pref_key_lock_timeout_entries);
 		timeoutValues = getResources().getStringArray(R.array.pref_key_lock_timeout_values);
@@ -292,17 +295,7 @@ public class SecurityFragment extends Fragment {
 		}, () -> {
 		}));
 
-		View hardenedCard = view.findViewById(R.id.hardened_mode_card);
-		if (hardenedCard != null) {
-			hardenedCard.setOnClickListener(v -> {
-				if (!refuseUnsavedSetting()) showHardenedModeDialog();
-			});
-			TextView hardenedSummary =
-					view.findViewById(R.id.hardened_mode_summary);
-			if (hardenedSummary != null) {
-				hardenedSummary.setText(buildHardenedSummary());
-			}
-		}
+		setupHardenedSwitches(view);
 
 		observeSettings();
 		updateWipePasswordSummary();
@@ -348,17 +341,148 @@ public class SecurityFragment extends Fragment {
 				});
 	}
 
-	private String buildHardenedSummary() {
+	private void openDecoyPage() {
+		androidx.fragment.app.FragmentManager fm =
+				requireActivity().getSupportFragmentManager();
+		if (fm.isStateSaved()) return;
+		fm.beginTransaction()
+				.replace(R.id.fragmentContainer, DecoyFragment.unlocked())
+				.addToBackStack(null)
+				.commit();
+	}
+
+	private boolean hardenedPref(String key) {
+		return uiPrefs.getBoolean(key, false);
+	}
+
+	private int hardenedCount() {
 		int count = 0;
-		if (uiPrefs.getBoolean(com.professor.zerion.android.security
-				.HardenedModeEvaluator.PREF_HARDENED_BOOT, false)) count++;
-		if (uiPrefs.getBoolean(com.professor.zerion.android.security
-				.HardenedModeEvaluator.PREF_HARDENED_TAMPER, false)) count++;
-		boolean usbPanicOn = uiPrefs.getBoolean(com.professor.zerion.android
-				.security.HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, false);
-		if (usbPanicOn) count++;
-		return hardenedSummary(requireContext(), count,
-				usbPanicFailed(usbPanicOn, antiForensics.getUsbPanicState()));
+		if (hardenedPref(com.professor.zerion.android.security
+				.HardenedModeEvaluator.PREF_HARDENED_BOOT)) count++;
+		if (hardenedPref(com.professor.zerion.android.security
+				.HardenedModeEvaluator.PREF_HARDENED_TAMPER)) count++;
+		if (hardenedPref(com.professor.zerion.android.security
+				.HardenedModeEvaluator.PREF_HARDENED_USB_PANIC)) count++;
+		return count;
+	}
+
+	private void setupHardenedSwitches(View view) {
+		hardenedBootSwitch = view.findViewById(R.id.st_hardened_boot_switch);
+		hardenedTamperSwitch =
+				view.findViewById(R.id.st_hardened_tamper_switch);
+		hardenedUsbSwitch = view.findViewById(R.id.st_hardened_usb_switch);
+		hardenedSummary = view.findViewById(R.id.hardened_mode_summary);
+		refreshHardenedSummary();
+		hardenedBootSwitch.setOnCheckedChangeListener((button, on) -> {
+			if (button.isPressed()) {
+				saveHardenedOption(button, com.professor.zerion.android
+						.security.HardenedModeEvaluator.PREF_HARDENED_BOOT,
+						on);
+			}
+		});
+		hardenedTamperSwitch.setOnCheckedChangeListener((button, on) -> {
+			if (button.isPressed()) {
+				saveHardenedOption(button, com.professor.zerion.android
+						.security.HardenedModeEvaluator.PREF_HARDENED_TAMPER,
+						on);
+			}
+		});
+		hardenedUsbSwitch.setOnCheckedChangeListener((button, on) -> {
+			if (button.isPressed()) onUsbPanicToggled(on);
+		});
+	}
+
+	private void saveHardenedOption(CompoundButton toggle, String key,
+			boolean on) {
+		if (refuseUnsavedSetting()) {
+			revert(toggle, !on);
+			return;
+		}
+		if (!uiPrefs.edit().putBoolean(key, on).commit()) {
+			showToast(R.string.security_settings_not_saved);
+			refreshHardenedSummary();
+			return;
+		}
+		afterHardenedSaved();
+	}
+
+	private void onUsbPanicToggled(boolean on) {
+		if (refuseUnsavedSetting()) {
+			revert(hardenedUsbSwitch, !on);
+			return;
+		}
+		if (!on) {
+			saveUsbPanic(false, false);
+			return;
+		}
+		new SecureAlertDialogBuilder(requireContext())
+				.setTitle(R.string.hardened_mode_usb_confirm_title)
+				.setMessage(usbConfirmMessage(requireContext(),
+						antiForensics.isDataTransferActive()))
+				.setPositiveButton(
+						R.string.hardened_mode_usb_confirm_action,
+						(d, w) -> showUsbPanicScopeSheet())
+				.setNegativeButton(android.R.string.cancel,
+						(d, w) -> refreshHardenedSummary())
+				.setOnCancelListener(d -> refreshHardenedSummary())
+				.show();
+	}
+
+	private void showUsbPanicScopeSheet() {
+		com.google.android.material.bottomsheet.BottomSheetDialog sheet =
+				new ActionSheet(requireContext())
+						.title(getString(
+								R.string.hardened_mode_usb_scope_title))
+						.option(R.string.hardened_mode_usb_scope_signout,
+								false, () -> saveUsbPanic(true, false))
+						.option(R.string.hardened_mode_usb_scope_wipe,
+								false, () -> saveUsbPanic(true, true))
+						.create();
+		sheet.setOnDismissListener(d -> refreshHardenedSummary());
+		sheet.show();
+	}
+
+	private void saveUsbPanic(boolean on, boolean wipes) {
+		if (!isAdded()) return;
+		if (refuseUnsavedSetting()) {
+			refreshHardenedSummary();
+			return;
+		}
+		boolean saved = uiPrefs.edit()
+				.putBoolean(com.professor.zerion.android.security
+						.HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, on)
+				.putBoolean(com.professor.zerion.android.security
+						.HardenedModeEvaluator
+						.PREF_HARDENED_USB_PANIC_WIPE, wipes)
+				.commit();
+		if (!saved) {
+			showToast(R.string.security_settings_not_saved);
+			refreshHardenedSummary();
+			return;
+		}
+		afterHardenedSaved();
+	}
+
+	private void afterHardenedSaved() {
+		android.app.Activity activity = getActivity();
+		if (activity instanceof com.professor.zerion.android.activity
+				.ZerionActivity) {
+			((com.professor.zerion.android.activity.ZerionActivity) activity)
+					.armUsbPanicIfConfigured();
+		}
+		refreshHardenedSummary();
+		if (usbPanicFailed(hardenedPref(com.professor.zerion.android.security
+						.HardenedModeEvaluator.PREF_HARDENED_USB_PANIC),
+				antiForensics.getUsbPanicState())) {
+			Toast.makeText(requireContext(),
+					R.string.hardened_mode_usb_panic_unavailable,
+					Toast.LENGTH_LONG).show();
+		}
+	}
+
+	private static void showStored(CompoundButton toggle, boolean on) {
+		toggle.setPressed(false);
+		toggle.setChecked(on);
 	}
 
 	static boolean usbPanicFailed(boolean usbPanicOn,
@@ -368,21 +492,30 @@ public class SecurityFragment extends Fragment {
 				.AntiForensics.UsbPanicState.ARMED;
 	}
 
-	static String hardenedSummary(Context context, int count,
-			boolean usbPanicFailed) {
-		String summary =
-				context.getString(R.string.hardened_mode_summary_format, count);
-		if (!usbPanicFailed) return summary;
-		return summary + "\n"
-				+ context.getString(R.string.hardened_mode_usb_panic_unavailable);
-	}
-
 	private void refreshHardenedSummary() {
-		View view = getView();
-		if (view == null) return;
-		TextView hardenedSummary = view.findViewById(R.id.hardened_mode_summary);
-		if (hardenedSummary != null) {
-			hardenedSummary.setText(buildHardenedSummary());
+		if (hardenedSummary == null || !isAdded()) return;
+		boolean usbPanicOn = hardenedPref(com.professor.zerion.android
+				.security.HardenedModeEvaluator.PREF_HARDENED_USB_PANIC);
+		showStored(hardenedBootSwitch, hardenedPref(com.professor.zerion
+				.android.security.HardenedModeEvaluator.PREF_HARDENED_BOOT));
+		showStored(hardenedTamperSwitch, hardenedPref(com.professor.zerion
+				.android.security.HardenedModeEvaluator
+				.PREF_HARDENED_TAMPER));
+		showStored(hardenedUsbSwitch, usbPanicOn);
+		boolean failed = usbPanicFailed(usbPanicOn,
+				antiForensics.getUsbPanicState());
+		hardenedSummary.setText(failed
+				? getString(R.string.hardened_mode_usb_panic_unavailable)
+				: "");
+		hardenedSummary.setVisibility(failed ? View.VISIBLE : View.GONE);
+		android.app.Activity activity = getActivity();
+		if (activity instanceof SettingsActivity && isResumed()) {
+			((SettingsActivity) activity).showHeaderChip(this,
+					getString(R.string.hardened_mode_summary_format,
+							hardenedCount()),
+					failed ? R.drawable.ic_dot_warning
+							: hardenedCount() == 0 ? 0
+							: R.drawable.ic_dot_success);
 		}
 	}
 
@@ -390,6 +523,9 @@ public class SecurityFragment extends Fragment {
 	public void onResume() {
 		super.onResume();
 		refreshHardenedSummary();
+		decoyValue.setText(com.professor.zerion.android.decoy.DecoyConfig
+				.isEnabled(requireContext())
+				? R.string.st_value_on : R.string.off);
 	}
 
 	private void showWipeOnFailedLoginsDialog() {
@@ -431,111 +567,12 @@ public class SecurityFragment extends Fragment {
 				.show();
 	}
 
-	private void showHardenedModeDialog() {
-		String[] labels = {
-				getString(R.string.hardened_mode_strict_boot_label),
-				getString(R.string.hardened_mode_tamper_label),
-				getString(R.string.hardened_mode_usb_panic_label)
-		};
-		boolean[] checked = {
-				uiPrefs.getBoolean(com.professor.zerion.android.security
-						.HardenedModeEvaluator.PREF_HARDENED_BOOT, false),
-				uiPrefs.getBoolean(com.professor.zerion.android.security
-						.HardenedModeEvaluator.PREF_HARDENED_TAMPER, false),
-				uiPrefs.getBoolean(com.professor.zerion.android.security
-						.HardenedModeEvaluator.PREF_HARDENED_USB_PANIC,
-						false)
-		};
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.hardened_mode_dialog_title)
-				.setMultiChoiceItems(labels, checked,
-						(d, which, isChecked) -> checked[which] = isChecked)
-				.setPositiveButton(android.R.string.ok, (d, w) ->
-						confirmHardenedSelections(checked))
-				.setNegativeButton(android.R.string.cancel, null)
-				.show();
-	}
-
-	private void confirmHardenedSelections(boolean[] checked) {
-		boolean enablingDestructive = checked[2]
-				&& !uiPrefs.getBoolean(com.professor.zerion.android.security
-						.HardenedModeEvaluator.PREF_HARDENED_USB_PANIC,
-						false);
-		if (enablingDestructive) {
-			new SecureAlertDialogBuilder(requireContext())
-					.setTitle(R.string.hardened_mode_usb_confirm_title)
-					.setMessage(usbConfirmMessage(requireContext(),
-							antiForensics.isDataTransferActive()))
-					.setPositiveButton(
-							R.string.hardened_mode_usb_confirm_action,
-							(d, w) -> showUsbPanicScopeDialog(checked))
-					.setNegativeButton(android.R.string.cancel, null)
-					.show();
-			return;
-		}
-		applyHardenedSelections(checked, false);
-	}
-
 	static String usbConfirmMessage(Context context, boolean connectedNow) {
 		String message =
 				context.getString(R.string.hardened_mode_usb_confirm_message);
 		if (!connectedNow) return message;
 		return message + "\n\n" + context.getString(
 				R.string.hardened_mode_usb_connected_warning);
-	}
-
-	private void showUsbPanicScopeDialog(boolean[] checked) {
-		String[] scope = {
-				getString(R.string.hardened_mode_usb_scope_signout),
-				getString(R.string.hardened_mode_usb_scope_wipe)
-		};
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.hardened_mode_usb_scope_title)
-				.setSingleChoiceItems(scope, 0, null)
-				.setPositiveButton(android.R.string.ok, (d, w) -> {
-					int sel = ((androidx.appcompat.app.AlertDialog) d)
-							.getListView().getCheckedItemPosition();
-					applyHardenedSelections(checked, sel == 1);
-				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.show();
-	}
-
-	private void applyHardenedSelections(boolean[] checked,
-			boolean usbPanicWipes) {
-		if (refuseUnsavedSetting()) return;
-		boolean saved = uiPrefs.edit()
-				.putBoolean(com.professor.zerion.android.security
-						.HardenedModeEvaluator.PREF_HARDENED_BOOT,
-						checked[0])
-				.putBoolean(com.professor.zerion.android.security
-						.HardenedModeEvaluator.PREF_HARDENED_TAMPER,
-						checked[1])
-				.putBoolean(com.professor.zerion.android.security
-						.HardenedModeEvaluator.PREF_HARDENED_USB_PANIC,
-						checked[2])
-				.putBoolean(com.professor.zerion.android.security
-						.HardenedModeEvaluator
-						.PREF_HARDENED_USB_PANIC_WIPE,
-						usbPanicWipes)
-				.commit();
-		if (!saved) {
-			showToast(R.string.security_settings_not_saved);
-			refreshHardenedSummary();
-			return;
-		}
-		android.app.Activity activity = getActivity();
-		if (activity instanceof com.professor.zerion.android.activity
-				.ZerionActivity) {
-			((com.professor.zerion.android.activity.ZerionActivity) activity)
-					.armUsbPanicIfConfigured();
-		}
-		refreshHardenedSummary();
-		if (usbPanicFailed(checked[2], antiForensics.getUsbPanicState())) {
-			Toast.makeText(requireContext(),
-					R.string.hardened_mode_usb_panic_unavailable,
-					Toast.LENGTH_LONG).show();
-		}
 	}
 
 	private void setupAppLockSwitch() {
@@ -598,15 +635,12 @@ public class SecurityFragment extends Fragment {
 				getString(R.string.pref_lock_timeout_action_sign_out)};
 		boolean signOut = Boolean.TRUE.equals(
 				viewModel.getScreenLockSignOut().getValue());
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.pref_lock_timeout_action_title)
-				.setSingleChoiceItems(entries, signOut ? 1 : 0,
-						(dialog, which) -> {
-							viewModel.settingsStore.putBoolean(
-									PREF_SCREEN_LOCK_SIGN_OUT, which == 1);
-							dialog.dismiss();
-						})
-				.setNegativeButton(R.string.cancel, null)
+		new ActionSheet(requireContext())
+				.title(getString(R.string.pref_lock_timeout_action_title))
+				.option(entries[0], !signOut, () -> viewModel.settingsStore
+						.putBoolean(PREF_SCREEN_LOCK_SIGN_OUT, false))
+				.option(entries[1], signOut, () -> viewModel.settingsStore
+						.putBoolean(PREF_SCREEN_LOCK_SIGN_OUT, true))
 				.show();
 	}
 
@@ -640,16 +674,17 @@ public class SecurityFragment extends Fragment {
 			}
 		}
 
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.pref_lock_timeout_title)
-				.setSingleChoiceItems(timeoutEntries, selectedIndex, (dialog, which) -> {
-					String newValue = timeoutValues[which];
-					viewModel.settingsStore.putString(PREF_SCREEN_LOCK_TIMEOUT, newValue);
-					updateTimeoutDisplay(newValue);
-					dialog.dismiss();
-				})
-				.setNegativeButton(R.string.cancel, null)
-				.show();
+		ActionSheet sheet = new ActionSheet(requireContext())
+				.title(getString(R.string.pref_lock_timeout_title));
+		for (int i = 0; i < timeoutEntries.length; i++) {
+			String newValue = timeoutValues[i];
+			sheet.option(timeoutEntries[i], i == selectedIndex, () -> {
+				viewModel.settingsStore.putString(PREF_SCREEN_LOCK_TIMEOUT,
+						newValue);
+				updateTimeoutDisplay(newValue);
+			});
+		}
+		sheet.show();
 	}
 
 	private static final long[] DEFAULT_TIMER_VALUES =
@@ -687,22 +722,22 @@ public class SecurityFragment extends Fragment {
 			}
 		}
 
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.pref_default_disappearing_title)
-				.setSingleChoiceItems(entries, selectedIndex,
-						(dialog, which) -> {
-					dialog.dismiss();
-					if (which == presets.length) {
-						com.professor.zerion.android.conversation
-								.DisappearingTimers.showCustomPicker(
-								requireContext(), stored,
-								this::storeDefaultTimer);
-						return;
-					}
-					storeDefaultTimer(DEFAULT_TIMER_VALUES[which]);
-				})
-				.setNegativeButton(R.string.cancel, null)
-				.show();
+		ActionSheet sheet = new ActionSheet(requireContext())
+				.title(getString(R.string.pref_default_disappearing_title));
+		for (int i = 0; i < entries.length; i++) {
+			int which = i;
+			sheet.option(entries[i], i == selectedIndex, () -> {
+				if (which == presets.length) {
+					com.professor.zerion.android.conversation
+							.DisappearingTimers.showCustomPicker(
+							requireContext(), stored,
+							this::storeDefaultTimer);
+					return;
+				}
+				storeDefaultTimer(DEFAULT_TIMER_VALUES[which]);
+			});
+		}
+		sheet.show();
 	}
 
 	private void storeDefaultTimer(long value) {
@@ -725,136 +760,6 @@ public class SecurityFragment extends Fragment {
 		} else {
 			wipePasswordSummary.setText(R.string.wipe_password_summary_disabled);
 		}
-	}
-
-	private void setupDecoyControls() {
-		boolean enabled = com.professor.zerion.android.decoy.DecoyConfig
-				.isEnabled(requireContext());
-		decoySwitch.setChecked(enabled);
-		decoySwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-			if (!buttonView.isPressed()) return;
-			if (isChecked
-					&& !com.professor.zerion.android.decoy.DecoyConfig
-							.hasUnlockCode(requireContext())) {
-				decoySwitch.setChecked(false);
-				Toast.makeText(requireContext(),
-						R.string.decoy_set_code_required,
-						Toast.LENGTH_LONG).show();
-				return;
-			}
-			withAccountPassword(() -> com.professor.zerion.android.decoy
-							.DecoyConfig.setEnabled(requireContext(), isChecked),
-					() -> decoySwitch.setChecked(!isChecked));
-		});
-		decoySetCodeCard.setOnClickListener(v ->
-				withAccountPassword(this::showDecoySetCodeDialog, () -> {
-				}));
-		updateDecoyCodeSummary();
-	}
-
-	private void updateDecoyCodeSummary() {
-		boolean has = com.professor.zerion.android.decoy.DecoyConfig
-				.hasUnlockCode(requireContext());
-		decoySetCodeSummary.setText(has
-				? R.string.decoy_set_code_summary_set
-				: R.string.decoy_set_code_summary_unset);
-	}
-
-	private void showDecoySetCodeDialog() {
-		View dialogView = getLayoutInflater().inflate(
-				R.layout.dialog_password, null);
-		TextInputLayout codeLayout1 = dialogView.findViewById(
-				R.id.password_layout_1);
-		TextInputLayout codeLayout2 = dialogView.findViewById(
-				R.id.password_layout_2);
-		TextInputEditText codeInput1 = dialogView.findViewById(
-				R.id.password_input_1);
-		TextInputEditText codeInput2 = dialogView.findViewById(
-				R.id.password_input_2);
-		TextView warningText = dialogView.findViewById(R.id.warning_text);
-		codeLayout1.setHint(getString(R.string.decoy_set_code_hint));
-		codeLayout2.setHint(getString(R.string.decoy_set_code_confirm_hint));
-		int maskedNumber = android.text.InputType.TYPE_CLASS_NUMBER
-				| android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD;
-		codeInput1.setInputType(maskedNumber);
-		codeInput2.setInputType(maskedNumber);
-		android.widget.CheckBox showCode =
-				dialogView.findViewById(R.id.show_password_checkbox);
-		if (showCode != null) {
-			showCode.setOnCheckedChangeListener((btn, checked) -> {
-				int type = checked
-						? android.text.InputType.TYPE_CLASS_NUMBER
-						: maskedNumber;
-				codeInput1.setInputType(type);
-				codeInput2.setInputType(type);
-				codeInput1.setSelection(codeInput1.length());
-				codeInput2.setSelection(codeInput2.length());
-			});
-		}
-		warningText.setText(R.string.decoy_set_code_warning);
-		androidx.appcompat.app.AlertDialog dlg =
-				new SecureAlertDialogBuilder(requireContext())
-						.fitAboveKeyboard()
-						.setTitle(R.string.decoy_set_code_title)
-						.setView(dialogView)
-						.setPositiveButton(R.string.decoy_set_code_save, null)
-						.setNegativeButton(android.R.string.cancel, null)
-						.create();
-		dlg.setOnShowListener(dd -> dlg.getButton(
-				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-				.setOnClickListener(x -> {
-							char[] a = readChars(codeInput1);
-							char[] b = readChars(codeInput2);
-							if (a.length == 0) {
-								java.util.Arrays.fill(a, '\0');
-								java.util.Arrays.fill(b, '\0');
-								Toast.makeText(requireContext(),
-										R.string.decoy_set_code_empty,
-										Toast.LENGTH_SHORT).show();
-								return;
-							}
-							if (!java.util.Arrays.equals(a, b)) {
-								java.util.Arrays.fill(a, '\0');
-								java.util.Arrays.fill(b, '\0');
-								Toast.makeText(requireContext(),
-										R.string.decoy_set_code_mismatch,
-										Toast.LENGTH_SHORT).show();
-								return;
-							}
-							java.util.Arrays.fill(b, '\0');
-							Context appContext =
-									requireContext().getApplicationContext();
-							Toast.makeText(requireContext(),
-									R.string.decoy_set_code_saving,
-									Toast.LENGTH_SHORT).show();
-							if (codeInput1.getText() != null) codeInput1.getText().clear();
-							if (codeInput2.getText() != null) codeInput2.getText().clear();
-							dlg.dismiss();
-							kdfExecutor.execute(() -> {
-								try {
-									com.professor.zerion.android.decoy.DecoyConfig
-											.setUnlockCode(appContext, a);
-									mainHandler.post(() -> {
-										if (!isAdded()) return;
-										updateDecoyCodeSummary();
-										Toast.makeText(requireContext(),
-												R.string.decoy_set_code_saved,
-												Toast.LENGTH_SHORT).show();
-									});
-								} finally {
-									java.util.Arrays.fill(a, '\0');
-								}
-							});
-				}));
-		dlg.show();
-	}
-
-	private static char[] readChars(TextInputEditText input) {
-		android.text.Editable e = input.getText();
-		if (e == null) return new char[0];
-		char[] out = new char[e.length()];
-		e.getChars(0, e.length(), out, 0);
-		return out;
 	}
 
 	private void showWipePasswordSetDialog() {

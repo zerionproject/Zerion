@@ -4,22 +4,29 @@
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
+	android:baselineAligned="false"
 	android:gravity="center_vertical"
 	android:orientation="horizontal"
-	android:paddingStart="16dp"
-	android:paddingEnd="16dp"
-	android:paddingTop="12dp"
-	android:paddingBottom="12dp">
+	android:paddingStart="14dp"
+	android:paddingEnd="10dp"
+	android:paddingTop="8dp"
+	android:paddingBottom="8dp">
 
-	<com.google.android.material.imageview.ShapeableImageView
-
-		app:shapeAppearanceOverlay="@style/ShapeAppearance.Zerion.Circle"
+	<TextView
 		android:id="@+id/applicantAvatar"
 		android:layout_width="40dp"
 		android:layout_height="40dp"
-		android:layout_marginEnd="14dp"
-		android:src="@drawable/ic_person"
-		app:tint="?attr/zerionColorOnSurfaceMuted" />
+		android:layout_marginEnd="12dp"
+		android:autoSizeMaxTextSize="16sp"
+		android:autoSizeMinTextSize="8sp"
+		android:autoSizeTextType="uniform"
+		android:background="@drawable/bg_chat_avatar"
+		android:gravity="center"
+		android:importantForAccessibility="no"
+		android:maxLines="1"
+		android:textColor="?attr/zerionColorOnAccent"
+		tools:text="A"
+		android:textAppearance="@style/TextAppearance.Zerion.Label" />
 
 	<LinearLayout
 		android:layout_width="0dp"
@@ -42,32 +49,30 @@
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:ellipsize="end"
-			android:maxLines="1"
+			android:maxLines="2"
 			android:textColor="?attr/zerionColorOnSurfaceMuted"
-			tools:text="abcd1234…"
+			tools:text="Requested today around 09:00"
 			android:textAppearance="@style/TextAppearance.Zerion.Caption" />
 
 	</LinearLayout>
 
-	<com.google.android.material.button.MaterialButton
+	<ImageButton
 		android:id="@+id/applicantDenyButton"
-		style="@style/Zerion.Button.Text"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_marginEnd="4dp"
-		android:minWidth="0dp"
-		android:minHeight="48dp"
-		android:text="@string/channels_pending_deny" />
+		style="@style/GcRoundAction"
+		android:layout_marginStart="8dp"
+		android:background="@drawable/bg_circle_button"
+		android:contentDescription="@string/channels_pending_deny"
+		android:src="@drawable/ic_close"
+		app:tint="?attr/zerionColorOnSurface" />
 
-	<com.google.android.material.button.MaterialButton
+	<ImageButton
 		android:id="@+id/applicantApproveButton"
-		style="@style/Zerion.Button.Primary.Row"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:minWidth="0dp"
-		android:minHeight="48dp"
-		android:paddingStart="16dp"
-		android:paddingEnd="16dp"
-		android:text="@string/channels_pending_approve" />
+		style="@style/GcRoundAction"
+		android:layout_marginStart="8dp"
+		android:background="@drawable/bg_composer_send"
+		android:contentDescription="@string/channels_pending_approve"
+		android:foreground="?attr/selectableItemBackgroundBorderless"
+		android:src="@drawable/ic_check_white"
+		app:tint="?attr/zerionColorOnAccent" />
 
 </LinearLayout>

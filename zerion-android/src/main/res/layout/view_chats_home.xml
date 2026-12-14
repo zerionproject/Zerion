@@ -4,6 +4,8 @@
 	android:layout_height="match_parent"
 	android:orientation="vertical">
 
+	<include layout="@layout/hm_view_connection_card" />
+
 	<include layout="@layout/view_contact_requests_entry" />
 
 	<FrameLayout
@@ -11,5 +13,17 @@
 		android:layout_width="match_parent"
 		android:layout_height="0dp"
 		android:layout_weight="1" />
+
+	<androidx.core.widget.NestedScrollView
+		android:id="@+id/hmChatsEmpty"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:clipToPadding="false"
+		android:visibility="gone">
+
+		<include layout="@layout/hm_view_chats_empty" />
+
+	</androidx.core.widget.NestedScrollView>
 
 </LinearLayout>

@@ -50,7 +50,8 @@ public class VaultTextsFromResourcesTest {
 				StandardCharsets.UTF_8);
 		assertFalse(code.contains("\" XMR available\""));
 		assertFalse(code.contains("\" conf\""));
-		assertTrue(code.contains("R.string.wallet_xmr_send_available"));
+		assertFalse(code.contains("\" XMR pending\""));
+		assertTrue(code.contains("R.string.vt_xmr_pending"));
 		assertTrue(code.contains("R.string.wallet_confirmations"));
 	}
 

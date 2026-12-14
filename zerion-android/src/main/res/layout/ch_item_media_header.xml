@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:id="@+id/chMediaHeader"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:accessibilityHeading="true"
+	android:paddingStart="6dp"
+	android:paddingTop="16dp"
+	android:paddingEnd="6dp"
+	android:paddingBottom="8dp"
+	android:textAllCaps="true"
+	android:textAppearance="@style/TextAppearance.Zerion.Label"
+	android:textColor="?attr/zerionColorAccentText"
+	tools:text="This week" />

@@ -140,6 +140,27 @@ public class VaultWalletFragment extends BaseFragment {
 	private androidx.appcompat.app.AlertDialog preparingDialog;
 	private androidx.appcompat.app.AlertDialog unlockingDialog;
 	private WalletRecord pendingOpen;
+	private TextView networkLine;
+	private TextView busyText;
+
+	static int networkLineFor(@Nullable String routing) {
+		if (VaultViewModel.ROUTING_DIRECT.equals(routing)) {
+			return R.string.vt_network_btc_direct;
+		}
+		if (VaultViewModel.ROUTING_LOCAL.equals(routing)) {
+			return R.string.vt_network_btc_local;
+		}
+		return R.string.vt_network_btc_tor;
+	}
+
+	private void showNetwork(@Nullable String routing) {
+		if (networkLine == null) return;
+		int line = networkLineFor(routing);
+		networkLine.setText(line);
+		busyText.setText(line == R.string.vt_network_btc_tor
+				? R.string.wallet_connecting_tor
+				: R.string.vt_wallet_connecting);
+	}
 	private final java.util.List<android.content.DialogInterface> liveDialogs =
 			new java.util.ArrayList<>();
 
@@ -166,6 +187,30 @@ public class VaultWalletFragment extends BaseFragment {
 
 	public static VaultWalletFragment newInstance() {
 		return new VaultWalletFragment();
+	}
+
+	private static final String ARG_START = "vt_start";
+	private static final int START_CREATE = 1;
+	private static final int START_RESTORE = 2;
+
+	public static VaultWalletFragment adding(boolean restore) {
+		VaultWalletFragment f = new VaultWalletFragment();
+		Bundle args = new Bundle();
+		args.putInt(ARG_START, restore ? START_RESTORE : START_CREATE);
+		f.setArguments(args);
+		return f;
+	}
+
+	@Override
+	public void onViewCreated(View view, @Nullable Bundle state) {
+		super.onViewCreated(view, state);
+		Bundle args = getArguments();
+		int start = args == null ? 0 : args.getInt(ARG_START, 0);
+		if (start != 0) {
+			args.remove(ARG_START);
+			if (start == START_RESTORE) showImportDialog();
+			else showCreateDialog();
+		}
 	}
 
 	@Override
@@ -263,6 +308,10 @@ public class VaultWalletFragment extends BaseFragment {
 		settingsGear = v.findViewById(R.id.wallet_settings);
 		settingsGear.setOnClickListener(x -> showWalletSettings());
 		settingsGear.setVisibility(View.GONE);
+		networkLine = v.findViewById(R.id.vt_wallet_network);
+		busyText = v.findViewById(R.id.vt_wallet_busy_text);
+		v.findViewById(R.id.vt_wallet_backup_card).setOnClickListener(
+				x -> showBackup());
 
 		backCallback = new OnBackPressedCallback(true) {
 			@Override
@@ -539,6 +588,7 @@ public class VaultWalletFragment extends BaseFragment {
 		historyContainer.removeAllViews();
 		historyEmpty.setVisibility(View.GONE);
 		((View) historyContainer.getParent()).setVisibility(View.GONE);
+		showNetwork(viewModel.readWalletRouting(walletId));
 		showDetail(true);
 		startPolling();
 	}
@@ -716,65 +766,54 @@ public class VaultWalletFragment extends BaseFragment {
 	}
 
 	private void showAddDialog() {
-		track(new ActionSheet(requireContext())
-				.title(getString(R.string.wallet_add))
-				.action(R.drawable.ic_add_24dp, R.string.wallet_create_new,
-						this::showCreateDialog)
-				.action(R.drawable.ic_file_download,
-						R.string.wallet_import_existing,
-						this::showImportDialog)
-				.show());
+		List<WalletRecord> known = viewModel.getWallets().getValue();
+		android.app.Dialog chooser = WalletChooserScreen.create(
+				requireContext(), WalletChooserScreen.COIN_BITCOIN,
+				known != null && known.isEmpty(), null, (coin, restore) -> {
+					if (!isAdded()) return;
+					if (WalletChooserScreen.COIN_MONERO.equals(coin)) {
+						showNextFragment(XmrWalletFragment.adding(restore));
+					} else if (restore) {
+						showImportDialog();
+					} else {
+						showCreateDialog();
+					}
+				});
+		track(chooser);
+		chooser.show();
 	}
 
 	private void showCreateDialog() {
-		Context ctx = requireContext();
-		LinearLayout box = new LinearLayout(ctx);
-		box.setOrientation(LinearLayout.VERTICAL);
-		int p = dp(20);
-		box.setPadding(p, dp(8), p, 0);
-
-		TextInputEditText name = field(ctx, box, R.string.wallet_name_hint,
-				InputType.TYPE_CLASS_TEXT);
-		TextInputEditText pass = field(ctx, box, R.string.wallet_password_prompt,
-				InputType.TYPE_CLASS_TEXT
-						| InputType.TYPE_TEXT_VARIATION_PASSWORD);
-		TextInputEditText confirm = field(ctx, box,
-				R.string.wallet_password_confirm_hint,
-				InputType.TYPE_CLASS_TEXT
-						| InputType.TYPE_TEXT_VARIATION_PASSWORD);
-
-		androidx.appcompat.app.AlertDialog dlg =
-				new SecureAlertDialogBuilder(ctx)
-						.setTitle(R.string.wallet_create_new)
-						.setView(box)
-						.setPositiveButton(R.string.wallet_create, null)
-						.setNegativeButton(android.R.string.cancel, null)
-						.create();
-		dlg.setOnShowListener(dd -> dlg.getButton(
-				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-				.setOnClickListener(x -> {
-					char[] pw = peekChars(pass);
-					if (pw.length == 0) {
-						toast(getString(R.string.wallet_password_required));
-						return;
-					}
-					char[] pw2 = peekChars(confirm);
-					boolean match = java.util.Arrays.equals(pw, pw2);
-					java.util.Arrays.fill(pw2, '\0');
-					if (!match) {
-						java.util.Arrays.fill(pw, '\0');
-						toast(getString(R.string.wallet_password_mismatch));
-						return;
-					}
-					String n = text(name);
-					if (n.isEmpty()) {
-						n = getString(R.string.wallet_card_title);
-					}
-					clearField(pass);
-					clearField(confirm);
-					viewModel.createBtcWallet(n, pw);
-					dlg.dismiss();
-				}));
+		WalletCreateScreen screen = WalletCreateScreen.open(requireContext(),
+				R.string.wallet_asset_bitcoin,
+				R.string.vt_create_info_bitcoin);
+		TextInputEditText name = screen.name;
+		TextInputEditText pass = screen.password;
+		TextInputEditText confirm = screen.confirm;
+		android.app.Dialog dlg = screen.dialog;
+		screen.create.setOnClickListener(x -> {
+			char[] pw = peekChars(pass);
+			if (pw.length == 0) {
+				toast(getString(R.string.wallet_password_required));
+				return;
+			}
+			char[] pw2 = peekChars(confirm);
+			boolean match = java.util.Arrays.equals(pw, pw2);
+			java.util.Arrays.fill(pw2, '\0');
+			if (!match) {
+				java.util.Arrays.fill(pw, '\0');
+				toast(getString(R.string.wallet_password_mismatch));
+				return;
+			}
+			String n = text(name);
+			if (n.isEmpty()) {
+				n = getString(R.string.wallet_card_title);
+			}
+			clearField(pass);
+			clearField(confirm);
+			viewModel.createBtcWallet(n, pw);
+			dlg.dismiss();
+		});
 		track(dlg);
 		dlg.show();
 	}
@@ -1364,6 +1403,7 @@ public class VaultWalletFragment extends BaseFragment {
 						confirmDirectRouting(id, mode);
 					} else {
 						viewModel.setWalletRouting(id, mode);
+						showNetwork(mode);
 						toast(getString(R.string.wallet_routing_changed));
 					}
 				})
@@ -1378,6 +1418,7 @@ public class VaultWalletFragment extends BaseFragment {
 				.setPositiveButton(R.string.wallet_routing_enable_direct,
 						(d, w) -> {
 							viewModel.setWalletRouting(id, mode);
+							showNetwork(mode);
 							toast(getString(R.string.wallet_routing_changed));
 						})
 				.setNegativeButton(android.R.string.cancel, null)
@@ -2335,7 +2376,10 @@ public class VaultWalletFragment extends BaseFragment {
 		Long sat = viewModel.getBtcBalanceSat().getValue();
 		long s = sat == null ? -1L : sat;
 		balanceValue.setText(sat == null ? "" : formatBtc(sat));
-		if (sat != null) viewModel.noteHomeBalance(formatBtc(sat));
+		if (sat != null) {
+			viewModel.noteHomeBalance(VaultViewModel.COIN_BTC,
+					formatBtc(sat));
+		}
 		showFiatLine(balanceFiat, fiatShown,
 				com.professor.zerion.android.vault.wallet.btc.FiatDisplay
 						.line(s, fiatCurrency, symbolFor(fiatCurrency),
@@ -2344,7 +2388,7 @@ public class VaultWalletFragment extends BaseFragment {
 	}
 
 	static void showFiatLine(TextView line, boolean shown, String value) {
-		line.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+		line.setGravity(android.view.Gravity.START);
 		if (shown) {
 			line.setMaxLines(1);
 			line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16);

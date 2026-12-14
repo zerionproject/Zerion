@@ -378,6 +378,14 @@ class ConversationAdapter
 		this.tracker = tracker;
 	}
 
+	boolean hasWaitingMessages() {
+		for (int i = 0; i < items.size(); i++) {
+			ConversationItem item = items.get(i);
+			if (!item.isIncoming() && !item.isSent()) return true;
+		}
+		return false;
+	}
+
 	SparseArray<ConversationItem> getOutgoingMessages() {
 		SparseArray<ConversationItem> messages = new SparseArray<>();
 		for (int i = 0; i < items.size(); i++) {

@@ -30,6 +30,7 @@ import com.professor.zerion.android.chat.ChatsFragment;
 import com.professor.zerion.android.contact.add.remote.AddContactActivity;
 import com.professor.zerion.android.fragment.BaseFragment;
 import com.professor.zerion.android.fragment.BaseFragment.BaseFragmentListener;
+import com.professor.zerion.android.homelist.HomeList;
 import com.professor.zerion.android.logout.SignOutFragment;
 import com.professor.zerion.android.grouptr.GroupTrCreateActivity;
 import com.professor.zerion.android.grouptr.GroupTrListFragment;
@@ -142,6 +143,12 @@ public class NavDrawerActivity extends ZerionActivity implements
 	private BadgeDrawable badgeChannels;
 	private FloatingActionButton fabCompose;
 	private View bottomNavigation;
+	private ImageButton searchButton;
+	private TextView countLine;
+	private View searchBar;
+	private android.widget.EditText searchField;
+	@Nullable
+	private HomeList shownList;
 
 	private int currentTab = TAB_CONTACTS;
 
@@ -297,6 +304,27 @@ public class NavDrawerActivity extends ZerionActivity implements
 		tabChannels = findViewById(R.id.tabChannels);
 		tabVault = findViewById(R.id.tabVault);
 		fabCompose = findViewById(R.id.fabCompose);
+		searchButton = findViewById(R.id.hmSearchButton);
+		countLine = findViewById(R.id.hmCountLine);
+		searchBar = findViewById(R.id.hmSearchBar);
+		searchField = findViewById(R.id.hmSearchField);
+		searchField.addTextChangedListener(new android.text.TextWatcher() {
+			@Override
+			public void beforeTextChanged(CharSequence s, int start,
+					int count, int after) {
+			}
+
+			@Override
+			public void onTextChanged(CharSequence s, int start, int before,
+					int count) {
+			}
+
+			@Override
+			public void afterTextChanged(android.text.Editable s) {
+				HomeList list = shownList;
+				if (list != null) list.setNameFilter(s.toString());
+			}
+		});
 
 		bottomNavigation = findViewById(R.id.bottomNavigation);
 		if (bottomNavigation != null) {
@@ -328,7 +356,61 @@ public class NavDrawerActivity extends ZerionActivity implements
 							applyBottomNavForFragment(f);
 						}
 					}
+
+					@Override
+					public void onFragmentViewCreated(FragmentManager fm,
+							androidx.fragment.app.Fragment f, View v,
+							@Nullable Bundle savedInstanceState) {
+						if (f.getId() == R.id.fragmentContainer) {
+							attachHomeList(HomeList.of(v));
+						}
+					}
+
+					@Override
+					public void onFragmentViewDestroyed(FragmentManager fm,
+							androidx.fragment.app.Fragment f) {
+						HomeList list = shownList;
+						if (list != null && f.getId() == R.id.fragmentContainer
+								&& list == HomeList.of(f.getView())) {
+							attachHomeList(null);
+						}
+					}
 				}, false);
+	}
+
+	private void attachHomeList(@Nullable HomeList list) {
+		HomeList old = shownList;
+		if (old != null && old != list) old.onContentChanged(null);
+		shownList = list;
+		if (list != null) {
+			list.setNameFilter(searchBar.getVisibility() == VISIBLE
+					? searchField.getText().toString() : "");
+			list.onContentChanged(this::showCountLine);
+		}
+		showCountLine();
+	}
+
+	private void showCountLine() {
+		HomeList list = shownList;
+		countLine.setText(list == null ? "" : HomeCountLine.text(
+				getResources(), currentTab, list.getItems()));
+	}
+
+	private void openSearch() {
+		if (searchBar.getVisibility() == VISIBLE) {
+			closeSearch();
+			return;
+		}
+		searchBar.setVisibility(VISIBLE);
+		searchField.requestFocus();
+		UiUtils.showSoftKeyboard(searchField);
+	}
+
+	private void closeSearch() {
+		if (searchBar.getVisibility() != VISIBLE) return;
+		UiUtils.hideSoftKeyboard(searchField);
+		searchField.setText("");
+		searchBar.setVisibility(GONE);
 	}
 
 	static void sizeBottomNavigation(View bar, int heightDp, float textSizeSp,
@@ -428,6 +510,14 @@ public class NavDrawerActivity extends ZerionActivity implements
 			com.professor.zerion.android.util.Haptics.tap(v);
 			lockApp();
 		});
+		searchButton.setOnClickListener(v -> {
+			com.professor.zerion.android.util.Haptics.tap(v);
+			openSearch();
+		});
+		findViewById(R.id.hmSearchClose).setOnClickListener(v -> {
+			com.professor.zerion.android.util.Haptics.tap(v);
+			closeSearch();
+		});
 
 		tabContacts.setOnClickListener(v -> {
 			com.professor.zerion.android.util.Haptics.tap(v);
@@ -472,6 +562,7 @@ public class NavDrawerActivity extends ZerionActivity implements
 			}
 			vaultManager.requestLock();
 		}
+		closeSearch();
 		hideShownFragments(fm);
 		if (fm.getBackStackEntryCount() > 0) {
 			fm.popBackStackImmediate(null,
@@ -865,7 +956,9 @@ public class NavDrawerActivity extends ZerionActivity implements
 	@Override
 	public void onBackPressed() {
 		FragmentManager fm = getSupportFragmentManager();
-		if (fm.findFragmentByTag(SignOutFragment.TAG) != null) {
+		if (searchBar.getVisibility() == VISIBLE) {
+			closeSearch();
+		} else if (fm.findFragmentByTag(SignOutFragment.TAG) != null) {
 			finish();
 		} else if (fm.getBackStackEntryCount() == 0 &&
 				fm.findFragmentByTag(ChatsFragment.TAG) == null) {
@@ -909,8 +1002,13 @@ public class NavDrawerActivity extends ZerionActivity implements
 
 		if (isMainContacts || isMainGroups || isMainChannels) {
 			fabCompose.setVisibility(VISIBLE);
+			searchButton.setVisibility(VISIBLE);
+			countLine.setVisibility(VISIBLE);
 		} else {
+			closeSearch();
 			fabCompose.setVisibility(GONE);
+			searchButton.setVisibility(GONE);
+			countLine.setVisibility(GONE);
 		}
 	}
 

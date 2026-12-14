@@ -232,6 +232,32 @@ public class HoldToRecordButtonTest {
 	}
 
 	@Test
+	public void theStripDrawsTheLevelsOnlyWhileHoldingAndForgetsThemAfter() {
+		bind();
+		VoiceWaveformView waveform =
+				strip.findViewById(R.id.voiceHoldWaveform);
+		TextView lockHint = strip.findViewById(R.id.voiceHoldLockHint);
+
+		button.showLevel(40);
+		assertEquals("nothing is kept before a recording", 0,
+				waveform.levelCount());
+
+		press();
+		button.showLevel(40);
+		button.showLevel(60);
+		assertEquals(2, waveform.levelCount());
+		assertEquals(View.VISIBLE, waveform.getVisibility());
+		assertEquals("the lock hint stays next to the waveform",
+				View.VISIBLE, lockHint.getVisibility());
+
+		releaseAfter(LONG_HOLD);
+		assertEquals("the levels are dropped with the recording", 0,
+				waveform.levelCount());
+		button.showLevel(80);
+		assertEquals(0, waveform.levelCount());
+	}
+
+	@Test
 	public void theMicTurnsToTheDangerColorOnlyWhileHolding() {
 		bind();
 

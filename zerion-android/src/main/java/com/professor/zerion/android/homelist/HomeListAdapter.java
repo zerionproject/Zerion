@@ -156,6 +156,10 @@ public final class HomeListAdapter
 			});
 			return h;
 		}
+		if (viewType == HomeItem.TYPE_SECTION) {
+			return new SectionHolder(inflater.inflate(
+					R.layout.hm_list_item_section, parent, false));
+		}
 		if (palette == null) palette = HomeAvatarPalette.load(parent.getContext());
 		HomeRowViewHolder h = new HomeRowViewHolder(inflater.inflate(
 				R.layout.list_item_home_row, parent, false), palette);
@@ -194,6 +198,20 @@ public final class HomeListAdapter
 					((HomeInvite) item).getTitle());
 		} else if (holder instanceof StateHolder) {
 			((StateHolder) holder).bind((HomeState) item);
+		} else if (holder instanceof SectionHolder) {
+			((SectionHolder) holder).title.setText(
+					((HomeSection) item).getTitle());
+		}
+	}
+
+	@NotNullByDefault
+	static final class SectionHolder extends RecyclerView.ViewHolder {
+
+		final TextView title;
+
+		SectionHolder(View v) {
+			super(v);
+			title = (TextView) v;
 		}
 	}
 

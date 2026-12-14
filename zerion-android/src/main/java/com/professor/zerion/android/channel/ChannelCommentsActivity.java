@@ -121,6 +121,15 @@ public class ChannelCommentsActivity extends ZerionActivity
 	private View composeBar;
 	private TextView disabledNotice;
 	private TextView disappearsLine;
+	private View postCard;
+	private TextView postMeta;
+	private TextView postBody;
+	private TextView asLine;
+	private boolean typing = false;
+	private boolean postKnown = false;
+	private boolean composerOn = false;
+	@Nullable
+	private com.professor.zerion.android.grouptr.ComposerEmoji composerEmoji;
 	private long expiresAtMs = 0L;
 	private CommentsAdapter adapter;
 	private final PendingSends pendingSends = PendingSends.get();
@@ -185,6 +194,24 @@ public class ChannelCommentsActivity extends ZerionActivity
 		composeBar = findViewById(R.id.commentsComposeBar);
 		disabledNotice = findViewById(R.id.commentsDisabledNotice);
 		disappearsLine = findViewById(R.id.commentsDisappearsLine);
+		postCard = findViewById(R.id.commentsPostCard);
+		postMeta = findViewById(R.id.commentsPostMeta);
+		postBody = findViewById(R.id.commentsPostBody);
+		asLine = findViewById(R.id.commentsAsLine);
+		composerEmoji = com.professor.zerion.android.grouptr.ComposerEmoji
+				.attach(findViewById(android.R.id.content),
+						findViewById(R.id.commentsComposeEmojiButton),
+						composeInput);
+		View content = findViewById(android.R.id.content);
+		content.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+			androidx.core.view.WindowInsetsCompat insets =
+					androidx.core.view.ViewCompat.getRootWindowInsets(v);
+			boolean now = insets != null && insets.isVisible(
+					androidx.core.view.WindowInsetsCompat.Type.ime());
+			if (now == typing) return;
+			typing = now;
+			v.post(this::bindPostCard);
+		});
 		bindDisappearsLine();
 		adapter = new CommentsAdapter(new CommentsAdapter.OnSelect() {
 					@Override
@@ -339,6 +366,7 @@ public class ChannelCommentsActivity extends ZerionActivity
 
 	@Override
 	public void onDestroy() {
+		if (composerEmoji != null) composerEmoji.release();
 		pendingSends.removeClearListener(clearListener);
 		super.onDestroy();
 	}
@@ -374,6 +402,8 @@ public class ChannelCommentsActivity extends ZerionActivity
 			boolean channelEnabled = true;
 			byte[] ownerKey = new byte[0];
 			byte[] myKey = new byte[0];
+			String quotedMeta = null;
+			String quotedBody = "";
 			try {
 				comments = channelManager.getComments(channelId,
 						parentSeq);
@@ -402,6 +432,15 @@ public class ChannelCommentsActivity extends ZerionActivity
 				if (s != null) ownerKey = s.getPublisherEd25519PubKey();
 				byte[] mine = channelManager.getMyChannelPublicKey(channelId);
 				myKey = Arrays.copyOf(mine, Math.min(32, mine.length));
+				org.zerionproject.app.api.channel.ChannelPost parent =
+						s == null ? null : CommentedPost.find(
+								channelManager.getRecentPosts(channelId,
+										500L), parentSeq);
+				if (parent != null) {
+					quotedMeta = CommentedPost.meta(this, s.getName(),
+							parent);
+					quotedBody = CommentedPost.body(this, parent);
+				}
 			} catch (DbException ignored) {
 			}
 			SendNames names = sendNames(queue, parentSeq,
@@ -411,7 +450,21 @@ public class ChannelCommentsActivity extends ZerionActivity
 			final boolean finalChannelEnabled = channelEnabled;
 			final byte[] finalOwnerKey = ownerKey;
 			final byte[] finalMyKey = myKey;
+			final String finalQuotedMeta = quotedMeta;
+			final String finalQuotedBody = quotedBody;
 			runOnUiThreadUnlessDestroyed(() -> {
+				postKnown = finalQuotedMeta != null;
+				if (finalQuotedMeta != null) {
+					postMeta.setText(finalQuotedMeta);
+					postBody.setText(finalQuotedBody);
+					postBody.setVisibility(finalQuotedBody.isEmpty()
+							? View.GONE : View.VISIBLE);
+					postCard.setContentDescription(finalQuotedBody.isEmpty()
+							? finalQuotedMeta : getString(
+									R.string.channels_post_card_parts,
+									finalQuotedMeta, finalQuotedBody));
+				}
+				bindPostCard();
 				adapter.setKeys(finalOwnerKey, finalMyKey);
 				shownOwnerKey = finalOwnerKey;
 				shownMyKey = finalMyKey;
@@ -716,7 +769,24 @@ public class ChannelCommentsActivity extends ZerionActivity
 		disappearsLine.setVisibility(View.VISIBLE);
 	}
 
+	private void bindPostCard() {
+		postCard.setVisibility(postKnown && !typing ? View.VISIBLE
+				: View.GONE);
+	}
+
+	private void bindAsLine() {
+		if (!composerOn) {
+			asLine.setVisibility(View.GONE);
+			return;
+		}
+		asLine.setText(CommentedPost.commentingAs(this,
+				shownSendNames.afterQueue));
+		asLine.setVisibility(View.VISIBLE);
+	}
+
 	private void bindComposerEnabled(boolean enabled, boolean channelEnabled) {
+		composerOn = enabled;
+		bindAsLine();
 		composeBar.setVisibility(enabled ? View.VISIBLE : View.GONE);
 		disabledNotice.setVisibility(enabled ? View.GONE : View.VISIBLE);
 		disabledNotice.setText(channelEnabled
@@ -1232,6 +1302,10 @@ public class ChannelCommentsActivity extends ZerionActivity
 
 		final TextView author;
 		final TextView authorTag;
+		final TextView avatar;
+		final android.widget.LinearLayout line;
+		private final com.professor.zerion.android.homelist.HomeAvatarPalette
+				palette;
 		final TextView body;
 		final TextView timestamp;
 		final TextView reason;
@@ -1252,6 +1326,10 @@ public class ChannelCommentsActivity extends ZerionActivity
 			super(itemView);
 			author = itemView.findViewById(R.id.commentAuthor);
 			authorTag = itemView.findViewById(R.id.commentAuthorTag);
+			avatar = itemView.findViewById(R.id.commentAvatar);
+			line = itemView.findViewById(R.id.commentLine);
+			palette = com.professor.zerion.android.homelist.HomeAvatarPalette
+					.load(itemView.getContext());
 			body = itemView.findViewById(R.id.commentBody);
 			timestamp = itemView.findViewById(R.id.commentTimestamp);
 			reason = itemView.findViewById(R.id.commentStateReason);
@@ -1280,6 +1358,10 @@ public class ChannelCommentsActivity extends ZerionActivity
 
 		private void side(boolean mine) {
 			outgoing = mine;
+			line.setGravity((mine ? android.view.Gravity.END
+					: android.view.Gravity.START)
+					| android.view.Gravity.BOTTOM);
+			if (mine) avatar.setVisibility(View.GONE);
 			card.setBackgroundResource(mine ? R.drawable.msg_out
 					: R.drawable.msg_in);
 			if (mine) SelectedFill.own(card, ownFill);
@@ -1392,6 +1474,14 @@ public class ChannelCommentsActivity extends ZerionActivity
 				authorTag.setVisibility(View.GONE);
 			}
 			body.setText(c.getBody());
+			if (byMe) return;
+			String key = ChannelAvatars.person(c.getAuthorEd25519PubKey());
+			avatar.setText(ChannelSettingsActivity.initial(
+					String.valueOf(author.getText())));
+			avatar.setBackgroundTintList(ColorStateList.valueOf(
+					palette.fillFor(key)));
+			avatar.setTextColor(palette.getLabel());
+			avatar.setVisibility(View.VISIBLE);
 		}
 	}
 }

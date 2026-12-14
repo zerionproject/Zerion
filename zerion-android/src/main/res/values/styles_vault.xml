@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+	<style name="TextAppearance.Zerion.Vault.ScreenTitle" parent="TextAppearance.Zerion.Headline">
+		<item name="android:textSize">24sp</item>
+	</style>
+
+	<style name="TextAppearance.Zerion.Vault.Figure" parent="TextAppearance.Zerion.Headline">
+		<item name="android:textSize">30sp</item>
+	</style>
+
+	<style name="Zerion.Vault.Pill" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">@drawable/bg_status_pill</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:paddingStart">14dp</item>
+		<item name="android:paddingEnd">14dp</item>
+		<item name="android:letterSpacing">0.08</item>
+		<item name="android:textAllCaps">true</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:ellipsize">end</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="Zerion.Vault.ScreenTitle" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:accessibilityHeading">true</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Vault.ScreenTitle</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="Zerion.Vault.Kicker" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:letterSpacing">0.08</item>
+		<item name="android:textAllCaps">true</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="Zerion.Vault.Kicker.Accent" parent="Zerion.Vault.Kicker">
+		<item name="android:textStyle">bold</item>
+		<item name="android:textColor">?attr/zerionColorAccentText</item>
+	</style>
+
+	<style name="Zerion.Vault.Card" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:orientation">vertical</item>
+		<item name="android:background">@drawable/bg_settings_group</item>
+		<item name="android:paddingStart">16dp</item>
+		<item name="android:paddingEnd">16dp</item>
+		<item name="android:paddingTop">16dp</item>
+		<item name="android:paddingBottom">16dp</item>
+	</style>
+
+	<style name="Zerion.Vault.Chip" parent="Widget.Material3.Button.OutlinedButton">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:checkable">true</item>
+		<item name="android:minWidth">48dp</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:insetTop">4dp</item>
+		<item name="android:insetBottom">4dp</item>
+		<item name="android:paddingStart">16dp</item>
+		<item name="android:paddingEnd">16dp</item>
+		<item name="android:textAllCaps">false</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Label</item>
+		<item name="android:textColor">@color/vt_chip_text</item>
+		<item name="backgroundTint">@color/vt_chip_background</item>
+		<item name="strokeColor">@color/vt_chip_stroke</item>
+		<item name="strokeWidth">1dp</item>
+		<item name="cornerRadius">24dp</item>
+		<item name="rippleColor">?attr/colorControlHighlight</item>
+	</style>
+
+	<style name="Zerion.Vault.Pillbutton" parent="Zerion.Button.Outlined.Themed">
+		<item name="android:layout_width">0dp</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:ellipsize">end</item>
+	</style>
+
+	<style name="Zerion.Vault.Pillbutton.Primary" parent="Zerion.Button.Primary.Themed">
+		<item name="android:layout_width">0dp</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:ellipsize">end</item>
+	</style>
+
+	<style name="Zerion.Vault.Tile" parent="">
+		<item name="android:layout_width">0dp</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_columnWeight">1</item>
+		<item name="android:layout_margin">6dp</item>
+		<item name="android:minHeight">120dp</item>
+		<item name="android:orientation">vertical</item>
+		<item name="android:gravity">center</item>
+		<item name="android:paddingStart">12dp</item>
+		<item name="android:paddingEnd">12dp</item>
+		<item name="android:paddingTop">18dp</item>
+		<item name="android:paddingBottom">18dp</item>
+		<item name="android:background">@drawable/bg_settings_group</item>
+		<item name="android:foreground">?attr/selectableItemBackground</item>
+		<item name="android:clickable">true</item>
+		<item name="android:focusable">true</item>
+	</style>
+
+	<style name="Zerion.Vault.Tile.Title" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">10dp</item>
+		<item name="android:gravity">center</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Title</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="Zerion.Vault.Tile.Count" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">6dp</item>
+		<item name="android:gravity">center</item>
+		<item name="android:letterSpacing">0.08</item>
+		<item name="android:textAllCaps">true</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+</resources>

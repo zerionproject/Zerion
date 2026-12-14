@@ -1,55 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
-	android:layout_marginHorizontal="16dp"
-	android:layout_marginTop="8dp"
-	android:background="@drawable/bg_settings_group"
 	android:foreground="@drawable/bg_home_row"
-	android:minHeight="64dp"
+	android:minHeight="72dp"
 	android:orientation="vertical"
-	android:paddingHorizontal="16dp"
-	android:paddingVertical="12dp">
+	android:paddingStart="14dp"
+	android:paddingEnd="10dp"
+	android:paddingVertical="10dp">
 
 	<LinearLayout
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:orientation="vertical">
+		android:gravity="center_vertical"
+		android:orientation="horizontal">
 
 		<TextView
-			android:id="@+id/requestTitle"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:textColor="@color/zerion_text_primary"
-			android:textSize="16sp" />
+			android:id="@+id/requestAvatar"
+			android:layout_width="44dp"
+			android:layout_height="44dp"
+			android:autoSizeMaxTextSize="18sp"
+			android:autoSizeMinTextSize="8sp"
+			android:autoSizeTextType="uniform"
+			android:background="@drawable/bg_chat_avatar"
+			android:gravity="center"
+			android:importantForAccessibility="no"
+			android:maxLines="1"
+			android:textAppearance="@style/TextAppearance.Zerion.Avatar"
+			android:textColor="?attr/zerionColorOnAccent"
+			tools:text="A" />
 
-		<TextView
-			android:id="@+id/requestSubtitle"
-			android:layout_width="match_parent"
+		<LinearLayout
+			android:layout_width="0dp"
 			android:layout_height="wrap_content"
-			android:layout_marginTop="2dp"
-			android:textColor="@color/zerion_text_secondary"
-			android:textSize="13sp" />
+			android:layout_marginStart="14dp"
+			android:layout_weight="1"
+			android:orientation="vertical">
 
-		<TextView
-			android:id="@+id/requestTime"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:layout_marginTop="2dp"
-			android:textColor="@color/zerion_text_secondary"
-			android:textSize="12sp" />
+			<TextView
+				android:id="@+id/requestTitle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:textColor="?attr/zerionColorOnSurface" />
 
-		<com.google.android.material.progressindicator.LinearProgressIndicator
-			android:id="@+id/requestProgress"
-			style="@style/Zerion.Progress.Linear"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:layout_marginTop="6dp"
-			android:indeterminate="true"
+			<TextView
+				android:id="@+id/requestSubtitle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="2dp"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			<TextView
+				android:id="@+id/requestTime"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="2dp"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			<com.google.android.material.progressindicator.LinearProgressIndicator
+				android:id="@+id/requestProgress"
+				style="@style/Zerion.Progress.Linear"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="6dp"
+				android:indeterminate="true"
+				android:visibility="gone"
+				app:indicatorColor="?attr/zerionColorAccent"
+				app:trackColor="?attr/zerionColorDivider" />
+
+		</LinearLayout>
+
+		<ImageButton
+			android:id="@+id/requestRound"
+			style="@style/Zerion.HeaderButton"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:layout_marginStart="8dp"
+			android:contentDescription="@string/decline"
+			android:src="@drawable/ic_close"
 			android:visibility="gone"
-			app:indicatorColor="?attr/zerionColorAccent"
-			app:trackColor="?attr/zerionColorDivider" />
+			app:tint="?attr/zerionColorOnSurface" />
 
 	</LinearLayout>
 

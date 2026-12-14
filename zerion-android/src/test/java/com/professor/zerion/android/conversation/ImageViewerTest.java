@@ -310,7 +310,10 @@ public class ImageViewerTest {
 					nextView(a));
 			assertEquals(new ArrayList<>(),
 					MediaViewerTest.storageHolding(ctx, MediaViewerTest.MARKER));
-			shadowOf(a).clickMenuItem(R.id.action_open_elsewhere);
+			assertEquals(a.getString(R.string.media_viewer_open_elsewhere),
+					((TextView) a.findViewById(R.id.chOpenElsewhere))
+							.getText().toString());
+			a.findViewById(R.id.chOpenElsewhere).performClick();
 			runIo();
 			Intent view = nextView(a);
 			assertNotNull("asking did not open it elsewhere", view);
@@ -342,8 +345,8 @@ public class ImageViewerTest {
 		Toolbar toolbar = a.findViewById(R.id.toolbar);
 		assertTrue(toolbar.getMenu().findItem(R.id.action_save_image)
 				.isVisible());
-		assertTrue(toolbar.getMenu().findItem(R.id.action_open_elsewhere)
-				.isVisible());
+		assertEquals(View.VISIBLE,
+				a.findViewById(R.id.chOpenElsewhere).getVisibility());
 		while (shadowOf(a).getNextStartedActivity() != null) idle();
 		shadowOf(a).clickMenuItem(R.id.action_save_image);
 		idle();
@@ -429,9 +432,19 @@ public class ImageViewerTest {
 		layout(a);
 		assertEquals("Image 2 of 3",
 				String.valueOf(page(a, 1).getContentDescription()));
+		TextView position = a.findViewById(R.id.chImagePosition);
+		assertEquals("Image 2 of 3", position.getText().toString());
+		assertEquals("Bob", ((TextView) a.findViewById(R.id.contactName))
+				.getText().toString());
+		assertEquals("B", ((TextView) a.findViewById(R.id.chImageAvatar))
+				.getText().toString());
+		assertEquals(a.getString(R.string.ch_image_own_viewer),
+				((TextView) a.findViewById(R.id.chImageOwnViewer))
+						.getText().toString());
 		ViewPager2 pager = a.findViewById(R.id.viewPager);
 		pager.setCurrentItem(2, false);
 		layout(a);
+		assertEquals("Image 3 of 3", position.getText().toString());
 		assertEquals("Image 3 of 3",
 				String.valueOf(page(a, 2).getContentDescription()));
 		boolean announced = false;

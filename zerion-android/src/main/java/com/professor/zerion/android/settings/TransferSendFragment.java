@@ -54,6 +54,16 @@ public class TransferSendFragment extends Fragment implements Callback {
 	private TextView statusText;
 	@Nullable
 	private ImageView qrImage;
+	@Nullable
+	private View pairing;
+	@Nullable
+	private View progress;
+	@Nullable
+	private ViewGroup steps;
+	@Nullable
+	private Status lastStatus;
+	@Nullable
+	private android.app.Dialog codeDialog;
 	private boolean started = false;
 
 	@Override
@@ -79,6 +89,10 @@ public class TransferSendFragment extends Fragment implements Callback {
 				android.view.WindowManager.LayoutParams.FLAG_SECURE);
 		statusText = view.findViewById(R.id.transfer_status);
 		qrImage = view.findViewById(R.id.transfer_qr);
+		pairing = view.findViewById(R.id.transfer_pairing);
+		progress = view.findViewById(R.id.transfer_progress);
+		steps = view.findViewById(R.id.transfer_steps);
+		showProgress(lastStatus);
 		if (!started) {
 			started = true;
 			start();
@@ -96,6 +110,10 @@ public class TransferSendFragment extends Fragment implements Callback {
 		super.onDestroyView();
 		statusText = null;
 		qrImage = null;
+		pairing = null;
+		progress = null;
+		steps = null;
+		closeCodeDialog();
 	}
 
 	@Override
@@ -122,7 +140,19 @@ public class TransferSendFragment extends Fragment implements Callback {
 
 	@Override
 	public void onStatus(Status status) {
-		mainHandler.post(() -> setStatus(statusFor(status)));
+		mainHandler.post(() -> {
+			lastStatus = status;
+			setStatus(statusFor(status));
+			showProgress(status);
+		});
+	}
+
+	private void showProgress(@Nullable Status status) {
+		if (pairing == null || progress == null || steps == null) return;
+		boolean inProgress = !TransferSteps.pairing(status);
+		pairing.setVisibility(inProgress ? View.GONE : View.VISIBLE);
+		progress.setVisibility(inProgress ? View.VISIBLE : View.GONE);
+		TransferSteps.show(steps, TransferSteps.sending(), status);
 	}
 
 	@Override
@@ -145,7 +175,15 @@ public class TransferSendFragment extends Fragment implements Callback {
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 			return null;
+		} finally {
+			mainHandler.post(this::closeCodeDialog);
 		}
+	}
+
+	private void closeCodeDialog() {
+		android.app.Dialog dialog = codeDialog;
+		codeDialog = null;
+		if (dialog != null && dialog.isShowing()) dialog.dismiss();
 	}
 
 	private void showQr(String payload) {
@@ -160,42 +198,28 @@ public class TransferSendFragment extends Fragment implements Callback {
 			codeResult.offer("");
 			return;
 		}
-		android.widget.EditText input =
-				new android.widget.EditText(requireContext());
-		input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-		input.setHint(R.string.transfer_code_hint);
-		input.setFilters(new android.text.InputFilter[] {
-				new android.text.InputFilter.LengthFilter(
-						AccountTransferManager.CODE_DIGITS)});
-		com.professor.zerion.android.util.DialogFields.style(input);
-		int pad = (int) (20 * getResources().getDisplayMetrics().density);
-		android.widget.FrameLayout box =
-				new android.widget.FrameLayout(requireContext());
-		box.setPadding(pad, 0, pad, 0);
-		box.addView(input);
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.transfer_code_title)
-				.setMessage(R.string.transfer_code_message)
-				.setView(box)
-				.setCancelable(false)
-				.setPositiveButton(R.string.transfer_code_confirm, (d, w) -> {
-					android.text.Editable e = input.getText();
-					codeResult.offer(e == null ? "" : e.toString());
-				})
-				.setNegativeButton(R.string.cancel,
-						(d, w) -> codeResult.offer(""))
-				.show();
+		closeCodeDialog();
+		codeDialog = TransferCodeDialog.create(requireContext(),
+				new TransferCodeDialog.Listener() {
+					@Override
+					public void entered(String code) {
+						codeResult.offer(code);
+					}
+
+					@Override
+					public void cancelled() {
+						codeResult.offer("");
+					}
+				});
+		codeDialog.show();
 	}
 
 	private void finishResult(
 			@Nullable AccountTransferManager.SendResult result) {
 		if (!isAdded()) return;
+		closeCodeDialog();
 		if (result == AccountTransferManager.SendResult.MOVED) {
-			new SecureAlertDialogBuilder(requireContext())
-					.setTitle(R.string.transfer_moved_title)
-					.setMessage(R.string.transfer_send_moved_message)
-					.setCancelable(false)
-					.setPositiveButton(R.string.ok, (d, w) -> signOut())
+			BackupSuccessDialog.accountMoved(requireContext(), this::signOut)
 					.show();
 			return;
 		}

@@ -150,6 +150,10 @@ class ImageAdapter extends Adapter<ImageViewHolder> {
 		return new Radii(topLeft, topRight, bottomLeft, bottomRight);
 	}
 
+	int documentRowWidth(android.view.View v) {
+		return ImageViewHolder.documentRowWidth(v, imageSize);
+	}
+
 	void clear() {
 		items.clear();
 		notifyDataSetChanged();

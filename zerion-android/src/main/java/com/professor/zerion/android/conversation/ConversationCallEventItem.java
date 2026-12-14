@@ -75,6 +75,45 @@ public class ConversationCallEventItem extends ConversationItem {
 				.call_duration_min_sec, minutes, remainingSeconds);
 	}
 
+	public boolean isMissed() {
+		return eventType == CallEventType.CALL_REJECT && isIncoming();
+	}
+
+	@androidx.annotation.DrawableRes
+	public int getDirectionIcon() {
+		switch (eventType) {
+			case CALL_OFFER:
+			case CALL_ANSWER:
+				return isIncoming()
+						? com.professor.zerion.R.drawable.ic_call_received
+						: com.professor.zerion.R.drawable.ic_call_made;
+			case CALL_REJECT:
+				return isIncoming()
+						? com.professor.zerion.R.drawable.ic_call_received
+						: com.professor.zerion.R.drawable.ic_call_end;
+			default:
+				return com.professor.zerion.R.drawable.ic_phone_white;
+		}
+	}
+
+	public String getCallEventTitle(android.content.Context ctx) {
+		if (eventType == CallEventType.CALL_END) {
+			return ctx.getString(com.professor.zerion.R.string
+					.call_event_generic);
+		}
+		return getCallEventText(ctx);
+	}
+
+	public String getCallEventDetail(android.content.Context ctx,
+			String time) {
+		if (eventType != CallEventType.CALL_END || durationMs == null
+				|| durationMs <= 0) {
+			return time;
+		}
+		return ctx.getString(com.professor.zerion.R.string
+				.ch_call_event_detail, getFormattedDuration(ctx), time);
+	}
+
 	public String getCallEventText(android.content.Context ctx) {
 		boolean isOutgoing = !isIncoming();
 

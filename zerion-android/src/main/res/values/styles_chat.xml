@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+	<item name="chVoiceSeekTrack" type="id" />
+	<item name="chVoiceSeekThumb" type="id" />
+
+	<dimen name="ch_voice_wave_height">28dp</dimen>
+	<dimen name="ch_doc_row_width">248dp</dimen>
+	<dimen name="ch_doc_row_min_height">64dp</dimen>
+
+</resources>

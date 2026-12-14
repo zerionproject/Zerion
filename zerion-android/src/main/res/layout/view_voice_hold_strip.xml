@@ -31,12 +31,19 @@
 		tools:text="0:12"
 		android:textAppearance="@style/TextAppearance.Zerion.Body" />
 
-	<TextView
-		android:id="@+id/voiceHoldLockHint"
+	<com.professor.zerion.android.conversation.voice.VoiceWaveformView
+		android:id="@+id/voiceHoldWaveform"
 		android:layout_width="0dp"
-		android:layout_height="wrap_content"
+		android:layout_height="28dp"
 		android:layout_marginStart="12dp"
 		android:layout_weight="1"
+		android:importantForAccessibility="no" />
+
+	<TextView
+		android:id="@+id/voiceHoldLockHint"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="12dp"
 		android:drawablePadding="2dp"
 		android:drawableTint="?attr/zerionColorOnSurfaceMuted"
 		android:ellipsize="end"

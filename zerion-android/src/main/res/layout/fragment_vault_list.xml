@@ -39,18 +39,35 @@
                 android:maxLines="1"
                 android:imeOptions="actionSearch" />
 
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="4dp">
+
             <TextView
-                android:id="@+id/vault_sort_button"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginStart="8dp"
-                android:gravity="center"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
-                android:textColor="?attr/zerionColorOnSurface"
-                android:background="@drawable/bg_status_pill"
-                android:text="@string/vault_sort_name" />
+                android:id="@+id/vt_notes_count"
+                style="@style/Zerion.Vault.Kicker"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/vt_sort_recent"
+                style="@style/Zerion.Vault.Chip"
+                android:layout_marginEnd="8dp"
+                android:text="@string/vt_sort_recent" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/vt_sort_name"
+                style="@style/Zerion.Vault.Chip"
+                android:text="@string/vt_sort_name" />
 
         </LinearLayout>
 
