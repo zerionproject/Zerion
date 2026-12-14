@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 import javax.annotation.concurrent.Immutable;
@@ -171,6 +172,18 @@ public final class RequestRow {
 		if (incoming != null) return incoming.getRequestId();
 		if (outgoing != null) return outgoing.getRequestId();
 		return null;
+	}
+
+	public boolean showsPeerOutdated(Predicate<PendingContactId> outdated) {
+		return pending != null && contact == null
+				&& pendingState != PendingContactState.ADDING_CONTACT
+				&& outdated.test(pending.getId());
+	}
+
+	public RequestRow peerOutdated() {
+		return new RequestRow(kind, incoming, outgoing, pending, pendingState,
+				title, via, R.string.pairing_peer_outdated, time, action,
+				unopened, false, 0, contact);
 	}
 
 	public RequestRow added(ContactId c) {

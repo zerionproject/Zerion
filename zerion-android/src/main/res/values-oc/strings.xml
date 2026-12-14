@@ -3304,4 +3304,6 @@
 		<item quantity="one">%d nòta</item>
 		<item quantity="other">%d nòtas</item>
 	</plurals>
+	<string name="pairing_peer_outdated">L\'autre telefòn utiliza una version mai anciana de Zerion. Demandatz una mesa a jorn e tornatz ensajar.</string>
+	<string name="contact_update_required_banner">Aqueste contacte deu metre a jorn Zerion per contunhar de parlar amb vos. Los messatges espèran sus vòstre telefòn fins a la mesa a jorn.</string>
 </resources>

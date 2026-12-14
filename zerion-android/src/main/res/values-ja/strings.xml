@@ -3261,4 +3261,6 @@
 	<plurals name="vt_notes_count">
 		<item quantity="other">ノート %d 件</item>
 	</plurals>
+	<string name="pairing_peer_outdated">相手の端末では古いバージョンの Zerion が動作しています。更新を依頼してから、もう一度お試しください。</string>
+	<string name="contact_update_required_banner">この連絡先とやり取りを続けるには、相手が Zerion を更新する必要があります。更新されるまで、メッセージはこの端末で待機します。</string>
 </resources>

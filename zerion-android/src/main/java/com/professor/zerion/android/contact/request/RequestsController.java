@@ -27,6 +27,7 @@ import org.zerionproject.core.api.Pair;
 import org.zerionproject.core.api.contact.ContactId;
 import org.zerionproject.core.api.contact.ContactManager;
 import org.zerionproject.core.api.contact.PendingContact;
+import org.zerionproject.core.api.contact.PendingContactId;
 import org.zerionproject.core.api.contact.PendingContactState;
 import org.zerionproject.core.api.contact.request.ContactLink;
 import org.zerionproject.core.api.contact.request.ContactRequestManager;
@@ -46,6 +47,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.function.LongSupplier;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
@@ -87,6 +89,7 @@ public class RequestsController {
 	private final Map<String, RequestRow> added = new LinkedHashMap<>();
 	private final Map<String, RequestRow> known = new HashMap<>();
 	private final LongSupplier clock;
+	private final Predicate<PendingContactId> outdated;
 	private final Runnable refresh = this::reload;
 	@Nullable
 	private Snackbar undoBar;
@@ -99,15 +102,23 @@ public class RequestsController {
 
 	public RequestsController(Activity activity, View root,
 			ContactRequestManager requests, ContactManager contacts,
-			Executor db, int tab) {
+			Executor db, int tab, Predicate<PendingContactId> outdated) {
 		this(activity, root, requests, contacts, db, tab,
-				System::currentTimeMillis);
+				System::currentTimeMillis, outdated);
 	}
 
 	RequestsController(Activity activity, View root,
 			ContactRequestManager requests, ContactManager contacts,
 			Executor db, int tab, LongSupplier clock) {
+		this(activity, root, requests, contacts, db, tab, clock, id -> false);
+	}
+
+	RequestsController(Activity activity, View root,
+			ContactRequestManager requests, ContactManager contacts,
+			Executor db, int tab, LongSupplier clock,
+			Predicate<PendingContactId> outdated) {
 		this.activity = activity;
+		this.outdated = outdated;
 		this.clock = clock;
 		this.root = root;
 		this.requests = requests;
@@ -228,10 +239,10 @@ public class RequestsController {
 					long now = clock.getAsLong();
 					remember(received);
 					remember(sent);
-					received = withAdded(RequestRow.received(activity, in, p,
-							now), RequestRow.Kind.INCOMING);
-					sent = withAdded(RequestRow.sent(activity, out, in, p,
-							now), RequestRow.Kind.OUTGOING);
+					received = withAdded(withOutdated(RequestRow.received(
+							activity, in, p, now)), RequestRow.Kind.INCOMING);
+					sent = withAdded(withOutdated(RequestRow.sent(activity,
+							out, in, p, now)), RequestRow.Kind.OUTGOING);
 					scheduleRefresh(now);
 					render();
 					revealSection = false;
@@ -273,6 +284,14 @@ public class RequestsController {
 			byte[] id = r.getRequestId();
 			if (id != null) known.put(toHexString(id), r);
 		}
+	}
+
+	private List<RequestRow> withOutdated(List<RequestRow> rows) {
+		List<RequestRow> marked = new ArrayList<>(rows.size());
+		for (RequestRow r : rows) {
+			marked.add(r.showsPeerOutdated(outdated) ? r.peerOutdated() : r);
+		}
+		return marked;
 	}
 
 	private List<RequestRow> withAdded(List<RequestRow> rows,

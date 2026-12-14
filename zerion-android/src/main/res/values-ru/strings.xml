@@ -3456,4 +3456,6 @@
 		<item quantity="many">%d заметок</item>
 		<item quantity="other">%d заметки</item>
 	</plurals>
+	<string name="pairing_peer_outdated">На другом телефоне установлена более старая версия Zerion. Попросите обновить приложение и повторите попытку.</string>
+	<string name="contact_update_required_banner">Этому контакту нужно обновить Zerion, чтобы продолжить общение с вами. Сообщения ждут на вашем телефоне до обновления.</string>
 </resources>

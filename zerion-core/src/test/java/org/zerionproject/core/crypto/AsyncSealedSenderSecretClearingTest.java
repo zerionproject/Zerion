@@ -58,7 +58,7 @@ public class AsyncSealedSenderSecretClearingTest {
 		r.recipientIdentitySigPub = rIdSig.getPublic().getEncoded();
 		r.recipientIdentityAgreePub = rIdAgree.getPublic().getEncoded();
 		r.senderIdentitySigPub = sIdSig.getPublic().getEncoded();
-		r.senderIdentitySigPrivateKey = sIdSig.getPrivate();
+		r.senderLinkKey = new byte[AsyncSealedSender.LINK_KEY_BYTES];
 		r.messageType = 5;
 		r.payload = new byte[] {1, 2, 3};
 		r.ttl = 3600L;

@@ -3262,4 +3262,6 @@
 	<plurals name="vt_notes_count">
 		<item quantity="other">မှတ်စု %d ခု</item>
 	</plurals>
+	<string name="pairing_peer_outdated">အခြားဖုန်းတွင် Zerion ဗားရှင်းအဟောင်း အသုံးပြုနေသည်။ အပ်ဒိတ်လုပ်ရန် ပြောပြီး ထပ်ကြိုးစားပါ။</string>
+	<string name="contact_update_required_banner">သင်နှင့် ဆက်လက်စကားပြောနိုင်ရန် ဤအဆက်အသွယ်သည် Zerion ကို အပ်ဒိတ်လုပ်ရမည်။ အပ်ဒိတ်မလုပ်မချင်း မက်ဆေ့ချ်များ သင့်ဖုန်းတွင် စောင့်နေမည်။</string>
 </resources>

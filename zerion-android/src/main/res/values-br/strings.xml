@@ -3447,4 +3447,6 @@
 		<item quantity="many">%d notenn</item>
 		<item quantity="other">%d notenn</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Ur stumm koshoc\'h eus Zerion a zo war ar pellgomzer all. Goulennit outañ hizivaat ha klaskit en-dro.</string>
+	<string name="contact_update_required_banner">Ret eo d\'an darempred-mañ hizivaat Zerion evit kenderc\'hel da gomz ganeoc\'h. Gortoz a ra ar c\'hemennadennoù war ho pellgomzer betek ma vo hizivaet.</string>
 </resources>

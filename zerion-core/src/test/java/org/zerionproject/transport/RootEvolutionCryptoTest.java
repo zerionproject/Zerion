@@ -32,16 +32,18 @@ public class RootEvolutionCryptoTest {
 	private SecretKey nextRoot(SecretKey root, long epoch, byte[] kemSecret,
 			SecretKey dh, byte[] transcript) {
 		RootEvolutionCrypto.EvolvedKeys keys = evolution.evolve(
-				RootEvolutionRecord.VERSION, root, epoch, kemSecret, dh,
-				transcript);
+				RootEvolutionRecord.VERSION_SEPARATED, root, epoch, kemSecret,
+				dh, transcript);
 		keys.confirmKey.clear();
+		keys.pendingIdKey.clear();
 		return keys.root;
 	}
 
 	private byte[] transcriptHash(long epoch, byte[] initiatorX25519,
 			byte[] initiatorEk, byte[] responderX25519, byte[] ciphertext) {
-		return evolution.transcriptHash(RootEvolutionRecord.VERSION, epoch,
-				initiatorX25519, initiatorEk, responderX25519, ciphertext);
+		return evolution.transcriptHash(RootEvolutionRecord.VERSION_SEPARATED,
+				epoch, initiatorX25519, initiatorEk, responderX25519,
+				ciphertext);
 	}
 
 	private byte[] responderConfirm(SecretKey next, long e) {
@@ -151,48 +153,45 @@ public class RootEvolutionCryptoTest {
 	}
 
 	@Test
-	public void versionTwoKeepsTheDerivationOfEarlierReleases()
-			throws Exception {
+	public void versionTwoIsNeverDerived() throws Exception {
 		SecretKey root = bed.randomKey();
 		byte[] kemSecret = bed.randomKey().getBytes();
 		SecretKey dh = bed.randomKey();
-		byte[] transcript = transcriptHash(4, new byte[32],
-				new byte[1184], new byte[32], new byte[1088]);
-		assertArrayEquals(bed.crypto.hash(RootEvolutionCrypto.LABEL_TRANSCRIPT,
-				new byte[] {2}, RootEvolutionCrypto.u64(4), new byte[32],
-				new byte[1184], new byte[32], new byte[1088]), transcript);
-		SecretKey chain = bed.crypto.deriveKey(
-				RootEvolutionCrypto.LABEL_EPOCH_CHAIN, root,
-				RootEvolutionCrypto.u64(4));
-		SecretKey expectedRoot = bed.crypto.deriveKey(
-				RootEvolutionCrypto.LABEL_ROOT, chain,
-				RootEvolutionCrypto.u64(5), kemSecret, dh.getBytes(),
-				transcript);
-		SecretKey expectedConfirm = bed.crypto.deriveKey(
-				RootEvolutionCrypto.LABEL_CONFIRM_KEY, expectedRoot);
-		RootEvolutionCrypto.EvolvedKeys keys = evolution.evolve(
-				RootEvolutionRecord.VERSION, root, 4, kemSecret, dh,
-				transcript);
-		assertFalse(keys.isSeparated());
-		assertArrayEquals(expectedRoot.getBytes(), keys.root.getBytes());
-		assertArrayEquals(expectedConfirm.getBytes(),
-				keys.confirmKey.getBytes());
-		assertArrayEquals(bed.crypto.mac(
-						RootEvolutionCrypto.LABEL_RESPONDER_CONFIRM,
-						expectedConfirm, RootEvolutionCrypto.u64(5)),
-				responderConfirm(keys.root, 5));
-		assertArrayEquals(pendingId(keys.root, 5),
-				evolution.pendingIdWith(keys.confirmKey, 5));
-		assertArrayEquals("version 2 keeps the id under the confirm key",
-				expectedConfirm.getBytes(), keys.pendingIdKey.getBytes());
-		assertArrayEquals(bed.crypto.mac(RootEvolutionCrypto.LABEL_PENDING_ID,
-						expectedConfirm, RootEvolutionCrypto.u64(5)),
-				evolution.pendingIdWith(keys.pendingIdKey, 5));
-		ContactRootKeys legacy = new ContactRootKeys(4, root, keys.root, true);
-		assertArrayEquals(expectedConfirm.getBytes(),
-				evolution.pendingIdKey(legacy).getBytes());
-		assertTrue(evolution.verifyPendingIdWith(pendingId(keys.root, 5),
-				evolution.pendingIdKey(legacy), 5));
+		byte[] transcript = evolution.transcriptHash(
+				RootEvolutionRecord.VERSION, 4, new byte[32], new byte[1184],
+				new byte[32], new byte[1088]);
+		for (byte version : new byte[] {0, 1, RootEvolutionRecord.VERSION, 4,
+				(byte) 0x83}) {
+			try {
+				evolution.evolve(version, root, 4, kemSecret, dh, transcript);
+				fail("version " + version);
+			} catch (IllegalArgumentException expected) {
+			}
+		}
+	}
+
+	@Test
+	public void aVersionTwoPendingRootStoredBeforeTheUpdateKeepsOnlyItsId()
+			throws Exception {
+		SecretKey root = bed.randomKey();
+		SecretKey pending = bed.randomKey();
+		SecretKey expectedId = bed.crypto.deriveKey(
+				RootEvolutionCrypto.LABEL_CONFIRM_KEY, pending);
+		ContactRootKeys stored = new ContactRootKeys(4, root, pending, true);
+		assertFalse(stored.isPendingSeparated());
+		assertEquals(RootEvolutionRecord.VERSION,
+				RootEvolutionCrypto.pendingVersion(stored));
+		assertArrayEquals("the stored root is still named as before",
+				expectedId.getBytes(),
+				evolution.pendingIdKey(stored).getBytes());
+		assertTrue(evolution.verifyPendingIdWith(
+				evolution.pendingIdWith(expectedId, 5),
+				evolution.pendingIdKey(stored), 5));
+		try {
+			evolution.pendingConfirmKey(stored);
+			fail("no confirmation key exists for a version 2 pending root");
+		} catch (IllegalStateException expected) {
+		}
 	}
 
 	@Test
@@ -200,21 +199,12 @@ public class RootEvolutionCryptoTest {
 		SecretKey root = bed.randomKey();
 		byte[] kemSecret = bed.randomKey().getBytes();
 		SecretKey dh = bed.randomKey();
-		byte[] transcript2 = evolution.transcriptHash(
-				RootEvolutionRecord.VERSION, 4, new byte[32], new byte[1184],
-				new byte[32], new byte[1088]);
 		byte[] transcript3 = evolution.transcriptHash(
 				RootEvolutionRecord.VERSION_SEPARATED, 4, new byte[32],
 				new byte[1184], new byte[32], new byte[1088]);
-		assertFalse(Arrays.equals(transcript2, transcript3));
 		RootEvolutionCrypto.EvolvedKeys v3 = evolution.evolve(
 				RootEvolutionRecord.VERSION_SEPARATED, root, 4, kemSecret, dh,
 				transcript3);
-		RootEvolutionCrypto.EvolvedKeys v2 = evolution.evolve(
-				RootEvolutionRecord.VERSION, root, 4, kemSecret, dh,
-				transcript2);
-		assertTrue(v3.isSeparated());
-		assertFalse(Arrays.equals(v2.root.getBytes(), v3.root.getBytes()));
 		assertFalse(Arrays.equals(v3.root.getBytes(),
 				v3.confirmKey.getBytes()));
 		SecretKey fromRoot = evolution.legacyConfirmKey(v3.root);
@@ -244,13 +234,6 @@ public class RootEvolutionCryptoTest {
 				evolution.pendingIdWith(evolution.pendingIdKey(pending), 5));
 		assertFalse(Arrays.equals(pendingId(v3.root, 5),
 				evolution.pendingIdWith(v3.pendingIdKey, 5)));
-		ContactRootKeys legacy = new ContactRootKeys(4, root, v2.root, true);
-		assertEquals(RootEvolutionRecord.VERSION,
-				RootEvolutionCrypto.pendingVersion(legacy));
-		assertArrayEquals(v2.confirmKey.getBytes(),
-				evolution.pendingConfirmKey(legacy).getBytes());
-		assertArrayEquals(v2.confirmKey.getBytes(),
-				evolution.pendingIdKey(legacy).getBytes());
 	}
 
 	@Test
@@ -357,10 +340,6 @@ public class RootEvolutionCryptoTest {
 		assertEquals(RootEvolutionRecord.VERSION_SEPARATED, r.version);
 		assertEquals(RootEvolutionRecord.KIND_CONFIRM, r.kind);
 		assertArrayEquals(mac, r.a);
-		RootEvolutionRecord legacy = RootEvolutionRecord.decode(
-				RootEvolutionRecord.confirm(3, mac));
-		assertNotNull(legacy);
-		assertEquals(RootEvolutionRecord.VERSION, legacy.version);
 		byte[] identity = RootEvolutionRecord.identity(
 				new byte[RootEvolutionRecord.ML_DSA_PUBLIC_KEY_LENGTH],
 				new byte[RootEvolutionRecord.ED25519_SIGNATURE_LENGTH])[0];
@@ -369,6 +348,48 @@ public class RootEvolutionCryptoTest {
 			RootEvolutionRecord.decode(identity);
 			fail();
 		} catch (FormatException expected) {
+		}
+	}
+
+	@Test
+	public void noVersionTwoEvolutionRecordIsMadeOrAccepted()
+			throws Exception {
+		byte[] mac = bed.randomKey().getBytes();
+		byte[][] separated = {
+				RootEvolutionRecord.init(RootEvolutionRecord.VERSION_SEPARATED,
+						3, mac, new byte[32], new byte[1184]),
+				RootEvolutionRecord.resp(RootEvolutionRecord.VERSION_SEPARATED,
+						3, new byte[32], new byte[1088], mac),
+				RootEvolutionRecord.confirm(
+						RootEvolutionRecord.VERSION_SEPARATED, 3, mac),
+				RootEvolutionRecord.done(RootEvolutionRecord.VERSION_SEPARATED,
+						3, mac)
+		};
+		for (byte[] record : separated) {
+			assertNotNull(RootEvolutionRecord.decode(record));
+			byte[] earlier = record.clone();
+			earlier[0] = RootEvolutionRecord.VERSION;
+			try {
+				RootEvolutionRecord.decode(earlier);
+				fail("kind " + record[1]);
+			} catch (FormatException expected) {
+			}
+		}
+		byte version = RootEvolutionRecord.VERSION;
+		Runnable[] builders = {
+				() -> RootEvolutionRecord.init(version, 3, mac, new byte[32],
+						new byte[1184]),
+				() -> RootEvolutionRecord.resp(version, 3, new byte[32],
+						new byte[1088], mac),
+				() -> RootEvolutionRecord.confirm(version, 3, mac),
+				() -> RootEvolutionRecord.done(version, 3, mac)
+		};
+		for (Runnable b : builders) {
+			try {
+				b.run();
+				fail();
+			} catch (IllegalArgumentException expected) {
+			}
 		}
 	}
 

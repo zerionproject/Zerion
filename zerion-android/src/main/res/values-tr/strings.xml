@@ -3326,4 +3326,6 @@
 		<item quantity="one">%d not</item>
 		<item quantity="other">%d not</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Diğer telefonda Zerion\'un eski bir sürümü çalışıyor. Güncellemesini isteyin ve tekrar deneyin.</string>
+	<string name="contact_update_required_banner">Bu kişinin sizinle konuşmaya devam etmek için Zerion\'u güncellemesi gerekiyor. Mesajlar güncelleme yapılana kadar telefonunuzda bekler.</string>
 </resources>

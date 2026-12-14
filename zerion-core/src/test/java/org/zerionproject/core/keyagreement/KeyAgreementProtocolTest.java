@@ -10,6 +10,9 @@ import org.zerionproject.core.api.crypto.SecretKey;
 import org.zerionproject.core.api.keyagreement.Payload;
 import org.zerionproject.core.api.keyagreement.PayloadEncoder;
 import org.zerionproject.core.test.BrambleTestCase;
+import org.hamcrest.Description;
+import org.hamcrest.Matcher;
+import org.hamcrest.TypeSafeMatcher;
 import org.jmock.Expectations;
 import org.jmock.auto.Mock;
 import org.jmock.imposters.ByteBuddyClassImposteriser;
@@ -18,19 +21,24 @@ import org.jmock.lib.concurrent.Synchroniser;
 import org.junit.Rule;
 import org.junit.Test;
 
+import java.util.Arrays;
+
 import static java.util.Collections.emptyList;
 import static org.zerionproject.core.api.keyagreement.KeyAgreementConstants.COMMIT_LENGTH;
+import static org.zerionproject.core.api.keyagreement.KeyAgreementConstants.EXCHANGE_KEY_LABEL;
 import static org.zerionproject.core.api.keyagreement.KeyAgreementConstants.MASTER_KEY_LABEL;
 import static org.zerionproject.core.api.keyagreement.KeyAgreementConstants.PROTOCOL_VERSION;
 import static org.zerionproject.core.api.crypto.PostQuantumConstants.ML_KEM_768_CIPHERTEXT_BYTES;
-import static org.zerionproject.core.api.keyagreement.KeyAgreementConstants.HYBRID_SHARED_SECRET_LABEL;
+import static org.zerionproject.core.api.keyagreement.KeyAgreementConstants.HYBRID_SHARED_SECRET_LABEL_SEPARATED;
 import static org.zerionproject.core.test.TestUtils.getAgreementPrivateKey;
 import static org.zerionproject.core.test.TestUtils.getAgreementPublicKey;
 import static org.zerionproject.core.test.TestUtils.getRandomBytes;
 import static org.zerionproject.core.test.TestUtils.getSecretKey;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThat;
+import static org.junit.Assert.fail;
 
 public class KeyAgreementProtocolTest extends BrambleTestCase {
 
@@ -75,11 +83,12 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 	@Test
 	public void testAliceProtocol() throws Exception {
 
-		Payload theirPayload = new Payload(bobCommit, emptyList());
-		Payload ourPayload = new Payload(aliceCommit, emptyList());
+		Payload theirPayload = new Payload(bobCommit, emptyList(), true);
+		Payload ourPayload = new Payload(aliceCommit, emptyList(), true);
 		KeyPair ourKeyPair = new KeyPair(alicePubKey, getAgreementPrivateKey());
 		SecretKey sharedSecret = getSecretKey();
 		SecretKey masterKey = getSecretKey();
+		SecretKey exchangeKey = getSecretKey();
 
 		KeyAgreementProtocol protocol = new KeyAgreementProtocol(callbacks,
 				crypto, keyAgreementCrypto, payloadEncoder, transport,
@@ -87,16 +96,16 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 
 		context.checking(new Expectations() {{
 
-			allowing(payloadEncoder).encode(ourPayload);
+			allowing(payloadEncoder).encode(with(unmarked(ourPayload)));
 			will(returnValue(alicePayload));
-			allowing(payloadEncoder).encode(theirPayload);
+			allowing(payloadEncoder).encode(with(unmarked(theirPayload)));
 			will(returnValue(bobPayload));
 			allowing(crypto).getHybridAgreementKeyParser();
 			will(returnValue(keyParser));
 
-			never(transport).sendCapabilities();
+			oneOf(transport).sendCapabilities();
 			allowing(transport).peerOffersKeySeparation();
-			will(returnValue(false));
+			will(returnValue(true));
 			oneOf(transport).sendKey(alicePubKey.getEncoded());
 
 			oneOf(callbacks).connectionWaiting();
@@ -114,7 +123,7 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 					kemSecret)));
 			oneOf(transport).sendKemCiphertext(kemCiphertext);
 			oneOf(crypto).deriveHybridSharedSecretAsResponder(
-					HYBRID_SHARED_SECRET_LABEL, bobPubKey, ourKeyPair,
+					HYBRID_SHARED_SECRET_LABEL_SEPARATED, bobPubKey, ourKeyPair,
 					kemSecret, new byte[] {PROTOCOL_VERSION},
 					alicePubKey.getEncoded(), bobPubKey.getEncoded(),
 					kemCiphertext);
@@ -136,19 +145,23 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 
 			oneOf(crypto).deriveKey(MASTER_KEY_LABEL, sharedSecret);
 			will(returnValue(masterKey));
+			oneOf(crypto).deriveKey(EXCHANGE_KEY_LABEL, sharedSecret);
+			will(returnValue(exchangeKey));
 		}});
 
 		assertThat(masterKey, is(equalTo(protocol.perform())));
+		assertThat(exchangeKey, is(equalTo(protocol.getExchangeKey())));
 	}
 
 	@Test
 	public void testBobProtocol() throws Exception {
 
-		Payload theirPayload = new Payload(aliceCommit, emptyList());
-		Payload ourPayload = new Payload(bobCommit, emptyList());
+		Payload theirPayload = new Payload(aliceCommit, emptyList(), true);
+		Payload ourPayload = new Payload(bobCommit, emptyList(), true);
 		KeyPair ourKeyPair = new KeyPair(bobPubKey, getAgreementPrivateKey());
 		SecretKey sharedSecret = getSecretKey();
 		SecretKey masterKey = getSecretKey();
+		SecretKey exchangeKey = getSecretKey();
 
 		KeyAgreementProtocol protocol = new KeyAgreementProtocol(callbacks,
 				crypto, keyAgreementCrypto, payloadEncoder, transport,
@@ -156,9 +169,9 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 
 		context.checking(new Expectations() {{
 
-			allowing(payloadEncoder).encode(ourPayload);
+			allowing(payloadEncoder).encode(with(unmarked(ourPayload)));
 			will(returnValue(bobPayload));
-			allowing(payloadEncoder).encode(theirPayload);
+			allowing(payloadEncoder).encode(with(unmarked(theirPayload)));
 			will(returnValue(alicePayload));
 			allowing(crypto).getHybridAgreementKeyParser();
 			will(returnValue(keyParser));
@@ -172,14 +185,14 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 			oneOf(keyAgreementCrypto).deriveKeyCommitment(alicePubKey);
 			will(returnValue(aliceCommit));
 
-			never(transport).sendCapabilities();
+			oneOf(transport).sendCapabilities();
 			allowing(transport).peerOffersKeySeparation();
-			will(returnValue(false));
+			will(returnValue(true));
 			oneOf(transport).sendKey(bobPubKey.getEncoded());
 
 			oneOf(transport).receiveKemCiphertext();
 			will(returnValue(kemCiphertext));
-			oneOf(crypto).deriveHybridSharedSecret(HYBRID_SHARED_SECRET_LABEL,
+			oneOf(crypto).deriveHybridSharedSecret(HYBRID_SHARED_SECRET_LABEL_SEPARATED,
 					alicePubKey, ourKeyPair, kemCiphertext,
 					new byte[] {PROTOCOL_VERSION}, alicePubKey.getEncoded(),
 					bobPubKey.getEncoded(), kemCiphertext);
@@ -201,16 +214,19 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 
 			oneOf(crypto).deriveKey(MASTER_KEY_LABEL, sharedSecret);
 			will(returnValue(masterKey));
+			oneOf(crypto).deriveKey(EXCHANGE_KEY_LABEL, sharedSecret);
+			will(returnValue(exchangeKey));
 		}});
 
 		assertThat(masterKey, is(equalTo(protocol.perform())));
+		assertThat(exchangeKey, is(equalTo(protocol.getExchangeKey())));
 	}
 
 	@Test(expected = AbortException.class)
 	public void testAliceProtocolAbortOnBadKey() throws Exception {
 
-		Payload theirPayload = new Payload(bobCommit, emptyList());
-		Payload ourPayload = new Payload(aliceCommit, emptyList());
+		Payload theirPayload = new Payload(bobCommit, emptyList(), true);
+		Payload ourPayload = new Payload(aliceCommit, emptyList(), true);
 		KeyPair ourKeyPair = new KeyPair(alicePubKey, getAgreementPrivateKey());
 
 		KeyAgreementProtocol protocol = new KeyAgreementProtocol(callbacks,
@@ -222,9 +238,9 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 			allowing(crypto).getHybridAgreementKeyParser();
 			will(returnValue(keyParser));
 
-			never(transport).sendCapabilities();
+			oneOf(transport).sendCapabilities();
 			allowing(transport).peerOffersKeySeparation();
-			will(returnValue(false));
+			will(returnValue(true));
 			oneOf(transport).sendKey(alicePubKey.getEncoded());
 
 			oneOf(callbacks).connectionWaiting();
@@ -248,8 +264,8 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 	@Test(expected = AbortException.class)
 	public void testBobProtocolAbortOnBadKey() throws Exception {
 
-		Payload theirPayload = new Payload(aliceCommit, emptyList());
-		Payload ourPayload = new Payload(bobCommit, emptyList());
+		Payload theirPayload = new Payload(aliceCommit, emptyList(), true);
+		Payload ourPayload = new Payload(bobCommit, emptyList(), true);
 		KeyPair ourKeyPair = new KeyPair(bobPubKey, getAgreementPrivateKey());
 
 		KeyAgreementProtocol protocol = new KeyAgreementProtocol(callbacks,
@@ -274,7 +290,7 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 
 			never(transport).sendCapabilities();
 			allowing(transport).peerOffersKeySeparation();
-			will(returnValue(false));
+			will(returnValue(true));
 			never(transport).sendKey(bobPubKey.getEncoded());
 		}});
 
@@ -284,8 +300,8 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 	@Test(expected = AbortException.class)
 	public void testAliceProtocolAbortOnBadConfirm() throws Exception {
 
-		Payload theirPayload = new Payload(bobCommit, emptyList());
-		Payload ourPayload = new Payload(aliceCommit, emptyList());
+		Payload theirPayload = new Payload(bobCommit, emptyList(), true);
+		Payload ourPayload = new Payload(aliceCommit, emptyList(), true);
 		KeyPair ourKeyPair = new KeyPair(alicePubKey, getAgreementPrivateKey());
 		SecretKey sharedSecret = getSecretKey();
 
@@ -295,16 +311,16 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 
 		context.checking(new Expectations() {{
 
-			allowing(payloadEncoder).encode(ourPayload);
+			allowing(payloadEncoder).encode(with(unmarked(ourPayload)));
 			will(returnValue(alicePayload));
-			allowing(payloadEncoder).encode(theirPayload);
+			allowing(payloadEncoder).encode(with(unmarked(theirPayload)));
 			will(returnValue(bobPayload));
 			allowing(crypto).getHybridAgreementKeyParser();
 			will(returnValue(keyParser));
 
-			never(transport).sendCapabilities();
+			oneOf(transport).sendCapabilities();
 			allowing(transport).peerOffersKeySeparation();
-			will(returnValue(false));
+			will(returnValue(true));
 			oneOf(transport).sendKey(alicePubKey.getEncoded());
 
 			oneOf(callbacks).connectionWaiting();
@@ -322,7 +338,7 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 					kemSecret)));
 			oneOf(transport).sendKemCiphertext(kemCiphertext);
 			oneOf(crypto).deriveHybridSharedSecretAsResponder(
-					HYBRID_SHARED_SECRET_LABEL, bobPubKey, ourKeyPair,
+					HYBRID_SHARED_SECRET_LABEL_SEPARATED, bobPubKey, ourKeyPair,
 					kemSecret, new byte[] {PROTOCOL_VERSION},
 					alicePubKey.getEncoded(), bobPubKey.getEncoded(),
 					kemCiphertext);
@@ -353,8 +369,8 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 	@Test(expected = AbortException.class)
 	public void testBobProtocolAbortOnBadConfirm() throws Exception {
 
-		Payload theirPayload = new Payload(aliceCommit, emptyList());
-		Payload ourPayload = new Payload(bobCommit, emptyList());
+		Payload theirPayload = new Payload(aliceCommit, emptyList(), true);
+		Payload ourPayload = new Payload(bobCommit, emptyList(), true);
 		KeyPair ourKeyPair = new KeyPair(bobPubKey, getAgreementPrivateKey());
 		SecretKey sharedSecret = getSecretKey();
 
@@ -364,9 +380,9 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 
 		context.checking(new Expectations() {{
 
-			allowing(payloadEncoder).encode(ourPayload);
+			allowing(payloadEncoder).encode(with(unmarked(ourPayload)));
 			will(returnValue(bobPayload));
-			allowing(payloadEncoder).encode(theirPayload);
+			allowing(payloadEncoder).encode(with(unmarked(theirPayload)));
 			will(returnValue(alicePayload));
 			allowing(crypto).getHybridAgreementKeyParser();
 			will(returnValue(keyParser));
@@ -380,14 +396,14 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 			oneOf(keyAgreementCrypto).deriveKeyCommitment(alicePubKey);
 			will(returnValue(aliceCommit));
 
-			never(transport).sendCapabilities();
+			oneOf(transport).sendCapabilities();
 			allowing(transport).peerOffersKeySeparation();
-			will(returnValue(false));
+			will(returnValue(true));
 			oneOf(transport).sendKey(bobPubKey.getEncoded());
 
 			oneOf(transport).receiveKemCiphertext();
 			will(returnValue(kemCiphertext));
-			oneOf(crypto).deriveHybridSharedSecret(HYBRID_SHARED_SECRET_LABEL,
+			oneOf(crypto).deriveHybridSharedSecret(HYBRID_SHARED_SECRET_LABEL_SEPARATED,
 					alicePubKey, ourKeyPair, kemCiphertext,
 					new byte[] {PROTOCOL_VERSION}, alicePubKey.getEncoded(),
 					bobPubKey.getEncoded(), kemCiphertext);
@@ -409,5 +425,128 @@ public class KeyAgreementProtocolTest extends BrambleTestCase {
 		}});
 
 		protocol.perform();
+	}
+
+	@Test
+	public void testAScannedPayloadWithoutTheMarkerAbortsBeforeSending()
+			throws Exception {
+		for (int role = 0; role < 2; role++) {
+			assertAbortsBeforeSending(new Payload(bobCommit, emptyList(), false),
+					new Payload(aliceCommit, emptyList(), true), role == 0);
+		}
+	}
+
+	@Test
+	public void testAnOwnPayloadWithoutTheMarkerAbortsBeforeSending()
+			throws Exception {
+		for (int role = 0; role < 2; role++) {
+			assertAbortsBeforeSending(new Payload(bobCommit, emptyList(), true),
+					new Payload(aliceCommit, emptyList(), false), role == 0);
+		}
+	}
+
+	private void assertAbortsBeforeSending(Payload theirPayload,
+			Payload ourPayload, boolean alice) throws Exception {
+		KeyPair ourKeyPair = new KeyPair(alicePubKey, getAgreementPrivateKey());
+		KeyAgreementProtocol protocol = new KeyAgreementProtocol(callbacks,
+				crypto, keyAgreementCrypto, payloadEncoder, transport,
+				theirPayload, ourPayload, ourKeyPair, alice);
+		context.checking(new Expectations() {{
+			oneOf(transport).sendAbort(false);
+		}});
+		try {
+			protocol.perform();
+			fail();
+		} catch (AbortException expected) {
+			assertFalse(expected.receivedAbort);
+		}
+		context.assertIsSatisfied();
+	}
+
+	@Test
+	public void testAliceAbortsWhenNoCapabilitiesCameBeforeTheKey()
+			throws Exception {
+		Payload theirPayload = new Payload(bobCommit, emptyList(), true);
+		Payload ourPayload = new Payload(aliceCommit, emptyList(), true);
+		KeyPair ourKeyPair = new KeyPair(alicePubKey, getAgreementPrivateKey());
+		KeyAgreementProtocol protocol = new KeyAgreementProtocol(callbacks,
+				crypto, keyAgreementCrypto, payloadEncoder, transport,
+				theirPayload, ourPayload, ourKeyPair, true);
+		context.checking(new Expectations() {{
+			allowing(crypto).getHybridAgreementKeyParser();
+			will(returnValue(keyParser));
+			oneOf(transport).sendCapabilities();
+			oneOf(transport).sendKey(alicePubKey.getEncoded());
+			oneOf(callbacks).connectionWaiting();
+			oneOf(transport).receiveKey();
+			will(returnValue(bobPubKey.getEncoded()));
+			oneOf(callbacks).initialRecordReceived();
+			oneOf(keyParser).parsePublicKey(bobPubKey.getEncoded());
+			will(returnValue(bobPubKey));
+			oneOf(keyAgreementCrypto).deriveKeyCommitment(bobPubKey);
+			will(returnValue(bobCommit));
+			oneOf(transport).peerOffersKeySeparation();
+			will(returnValue(false));
+			oneOf(transport).sendAbort(false);
+			never(crypto).hybridEncapsulate(bobPubKey);
+			never(transport).sendKemCiphertext(with(any(byte[].class)));
+		}});
+		try {
+			protocol.perform();
+			fail();
+		} catch (AbortException expected) {
+			assertFalse(expected.receivedAbort);
+		}
+	}
+
+	@Test
+	public void testBobAbortsWhenNoCapabilitiesCameBeforeTheKey()
+			throws Exception {
+		Payload theirPayload = new Payload(aliceCommit, emptyList(), true);
+		Payload ourPayload = new Payload(bobCommit, emptyList(), true);
+		KeyPair ourKeyPair = new KeyPair(bobPubKey, getAgreementPrivateKey());
+		KeyAgreementProtocol protocol = new KeyAgreementProtocol(callbacks,
+				crypto, keyAgreementCrypto, payloadEncoder, transport,
+				theirPayload, ourPayload, ourKeyPair, false);
+		context.checking(new Expectations() {{
+			allowing(crypto).getHybridAgreementKeyParser();
+			will(returnValue(keyParser));
+			oneOf(transport).receiveKey();
+			will(returnValue(alicePubKey.getEncoded()));
+			oneOf(callbacks).initialRecordReceived();
+			oneOf(keyParser).parsePublicKey(alicePubKey.getEncoded());
+			will(returnValue(alicePubKey));
+			oneOf(keyAgreementCrypto).deriveKeyCommitment(alicePubKey);
+			will(returnValue(aliceCommit));
+			oneOf(transport).peerOffersKeySeparation();
+			will(returnValue(false));
+			oneOf(transport).sendAbort(false);
+			never(transport).sendCapabilities();
+			never(transport).sendKey(with(any(byte[].class)));
+		}});
+		try {
+			protocol.perform();
+			fail();
+		} catch (AbortException expected) {
+			assertFalse(expected.receivedAbort);
+		}
+	}
+
+	private static Matcher<Payload> unmarked(Payload marked) {
+		return new TypeSafeMatcher<Payload>() {
+			@Override
+			protected boolean matchesSafely(Payload p) {
+				return !p.offersKeySeparation()
+						&& Arrays.equals(p.getCommitment(),
+						marked.getCommitment())
+						&& p.getTransportDescriptors().equals(
+						marked.getTransportDescriptors());
+			}
+
+			@Override
+			public void describeTo(Description description) {
+				description.appendText("the payload without its marker");
+			}
+		};
 	}
 }

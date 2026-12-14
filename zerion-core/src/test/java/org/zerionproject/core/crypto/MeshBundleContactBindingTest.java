@@ -16,6 +16,7 @@ import org.zerionproject.core.api.settings.SettingsManager;
 import org.zerionproject.core.crypto.async.AsyncPrekeyBundle;
 import org.zerionproject.core.crypto.async.MeshBundleStore;
 import org.zerionproject.core.system.SystemClock;
+import org.zerionproject.core.util.StringUtils;
 import org.zerionproject.core.test.BrambleMockTestCase;
 import org.jmock.Expectations;
 import org.junit.Before;
@@ -25,14 +26,17 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static org.zerionproject.core.test.TestUtils.getRandomId;
 
 public class MeshBundleContactBindingTest extends BrambleMockTestCase {
 
 	private static final int ID = 5;
+	private static final String NS = "org.zerionproject.async/contactBundles";
 
 	private final ContactManager contactManager =
 			context.mock(ContactManager.class);
@@ -49,15 +53,17 @@ public class MeshBundleContactBindingTest extends BrambleMockTestCase {
 		nextIdentity = crypto.generateHybridSignatureKeyPair();
 	}
 
-	private byte[] bundleOf(KeyPair identity) throws Exception {
+	private byte[] signedBundleOf(KeyPair identity) throws Exception {
 		KeyPair agree = crypto.generateHybridAgreementKeyPair();
-		return AsyncPrekeyBundle.create(crypto,
+		byte[] signed = EarlierMeshForms.signedBundle(crypto,
 				identity.getPublic().getEncoded(), identity.getPrivate(),
 				agree.getPublic().getEncoded(), 1L,
 				crypto.generateHybridAgreementKeyPair().getPublic()
 						.getEncoded(), 9999999999L,
-				Collections.<AsyncPrekeyBundle.OneTimePrekey>emptyList())
-				.encode();
+				Collections.<AsyncPrekeyBundle.OneTimePrekey>emptyList());
+		assertTrue(EarlierMeshForms.signedBundleSignaturesHold(crypto,
+				signed));
+		return signed;
 	}
 
 	private byte[] unsignedBundleOf(KeyPair identity) {
@@ -92,15 +98,19 @@ public class MeshBundleContactBindingTest extends BrambleMockTestCase {
 	public void aStoredBundleIsUsedForItsOwnContact() throws Exception {
 		MeshBundleStore store = new MeshBundleStore(settings, contactManager);
 		theIdBelongsTo(contactWith(removedIdentity));
-		store.putContactBundle(ID, bundleOf(removedIdentity));
-		assertNotNull(store.getContactBundle(ID, crypto));
+		byte[] encoded = unsignedBundleOf(removedIdentity);
+		store.putContactBundle(ID, encoded);
+		AsyncPrekeyBundle bundle = store.getContactBundle(ID, crypto);
+		assertNotNull(bundle);
+		assertEquals(AsyncPrekeyBundle.VERSION_UNSIGNED, bundle.getVersion());
+		assertArrayEquals(encoded, bundle.encode());
 	}
 
 	@Test
 	public void removingTheContactForgetsItsBundle() throws Exception {
 		MeshBundleStore store = new MeshBundleStore(settings, contactManager);
 		Contact removed = contactWith(removedIdentity);
-		store.putContactBundle(ID, bundleOf(removedIdentity));
+		store.putContactBundle(ID, unsignedBundleOf(removedIdentity));
 		store.removingContact(new Transaction(null, false), removed);
 		theIdBelongsTo(contactWith(removedIdentity));
 		assertNull(store.getContactBundle(ID, crypto));
@@ -110,44 +120,78 @@ public class MeshBundleContactBindingTest extends BrambleMockTestCase {
 	public void aBundleLeftUnderAReusedIdIsNotUsedForTheNextContact()
 			throws Exception {
 		MeshBundleStore store = new MeshBundleStore(settings, contactManager);
-		store.putContactBundle(ID, bundleOf(removedIdentity));
+		store.putContactBundle(ID, unsignedBundleOf(removedIdentity));
 		theIdBelongsTo(contactWith(nextIdentity));
 		assertNull(store.getContactBundle(ID, crypto));
 	}
 
 	@Test
-	public void anUnsignedBundleIsUsedForItsOwnContact() throws Exception {
+	public void aStoredSignedBundleReadsAsNoBundleAndStaysInPlace()
+			throws Exception {
 		MeshBundleStore store = new MeshBundleStore(settings, contactManager);
 		theIdBelongsTo(contactWith(removedIdentity));
-		store.putContactBundle(ID, unsignedBundleOf(removedIdentity));
-		AsyncPrekeyBundle bundle = store.getContactBundle(ID, crypto);
-		assertNotNull(bundle);
-		assertFalse(bundle.isSigned());
+		byte[] signed = signedBundleOf(removedIdentity);
+		store.putContactBundle(ID, signed);
+		Settings before = settings.getSettings(NS);
+
+		assertNull(store.getContactBundle(ID, crypto));
+		assertNull(store.getContactBundle(ID, crypto));
+
+		assertEquals(before, settings.getSettings(NS));
+		assertEquals(StringUtils.toHexString(signed),
+				settings.getSettings(NS).get("b." + ID));
+		assertEquals(1, settings.merges);
 	}
 
 	@Test
-	public void anUnsignedBundleUnderAReusedIdIsNotUsedForTheNextContact()
+	public void aStoredBundleWithItsVersionByteChangedReadsAsNoBundle()
 			throws Exception {
 		MeshBundleStore store = new MeshBundleStore(settings, contactManager);
-		store.putContactBundle(ID, unsignedBundleOf(removedIdentity));
-		theIdBelongsTo(contactWith(nextIdentity));
+		theIdBelongsTo(contactWith(removedIdentity));
+		byte[] changed = unsignedBundleOf(removedIdentity);
+		changed[0] = 0x01;
+		store.putContactBundle(ID, changed);
+		Settings before = settings.getSettings(NS);
+
 		assertNull(store.getContactBundle(ID, crypto));
+
+		assertEquals(before, settings.getSettings(NS));
+		assertEquals(1, settings.merges);
 	}
 
 	@Test
-	public void aStoreWithoutContactsRefusesAnUnsignedBundle()
-			throws Exception {
-		MeshBundleStore store = new MeshBundleStore(settings);
-		store.putContactBundle(ID, unsignedBundleOf(removedIdentity));
+	public void anUnsignedBundleReplacesAStoredSignedOne() throws Exception {
+		MeshBundleStore store = new MeshBundleStore(settings, contactManager);
+		theIdBelongsTo(contactWith(removedIdentity));
+		store.putContactBundle(ID, signedBundleOf(removedIdentity));
 		assertNull(store.getContactBundle(ID, crypto));
-		store.putContactBundle(ID, bundleOf(removedIdentity));
-		assertNotNull(store.getContactBundle(ID, crypto));
+		byte[] unsigned = unsignedBundleOf(removedIdentity);
+		store.putContactBundle(ID, unsigned);
+		AsyncPrekeyBundle bundle = store.getContactBundle(ID, crypto);
+		assertNotNull(bundle);
+		assertArrayEquals(unsigned, bundle.encode());
+	}
+
+	@Test
+	public void aStoreWithoutContactsUsesNoBundle() throws Exception {
+		MeshBundleStore store = new MeshBundleStore(settings);
+		byte[] unsigned = unsignedBundleOf(removedIdentity);
+		store.putContactBundle(ID, unsigned);
+		assertNull(store.getContactBundle(ID, crypto));
+		assertEquals(StringUtils.toHexString(unsigned),
+				settings.getSettings(NS).get("b." + ID));
+		byte[] signed = signedBundleOf(removedIdentity);
+		store.putContactBundle(ID, signed);
+		assertNull(store.getContactBundle(ID, crypto));
+		assertEquals(StringUtils.toHexString(signed),
+				settings.getSettings(NS).get("b." + ID));
+		assertEquals(2, settings.merges);
 	}
 
 	@Test
 	public void noBundleIsUsedForAnIdWithoutAContact() throws Exception {
 		MeshBundleStore store = new MeshBundleStore(settings, contactManager);
-		store.putContactBundle(ID, bundleOf(removedIdentity));
+		store.putContactBundle(ID, unsignedBundleOf(removedIdentity));
 		context.checking(new Expectations() {{
 			allowing(contactManager).getContact(new ContactId(ID));
 			will(throwException(new NoSuchContactException()));
@@ -158,6 +202,7 @@ public class MeshBundleContactBindingTest extends BrambleMockTestCase {
 	private static class InMemorySettings implements SettingsManager {
 
 		private final Map<String, Settings> byNamespace = new HashMap<>();
+		int merges;
 
 		@Override
 		public synchronized Settings getSettings(String namespace) {
@@ -174,6 +219,7 @@ public class MeshBundleContactBindingTest extends BrambleMockTestCase {
 
 		@Override
 		public synchronized void mergeSettings(Settings s, String namespace) {
+			merges++;
 			Settings stored = byNamespace.get(namespace);
 			if (stored == null) {
 				stored = new Settings();

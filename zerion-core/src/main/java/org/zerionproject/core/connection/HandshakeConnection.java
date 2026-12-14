@@ -1,11 +1,15 @@
 package org.zerionproject.core.connection;
 
+import org.zerionproject.core.api.UnsupportedVersionException;
 import org.zerionproject.core.api.connection.ConnectionRegistry;
 import org.zerionproject.core.api.contact.ContactExchangeManager;
 import org.zerionproject.core.api.contact.ContactId;
 import org.zerionproject.core.api.contact.HandshakeManager;
+import org.zerionproject.core.api.contact.HandshakeManager.HandshakeResult;
 import org.zerionproject.core.api.contact.PendingContactId;
+import org.zerionproject.core.api.contact.event.PendingContactPeerOutdatedEvent;
 import org.zerionproject.core.api.db.DbException;
+import org.zerionproject.core.api.event.EventBus;
 import org.zerionproject.core.api.plugin.TransportConnectionReader;
 import org.zerionproject.core.api.plugin.TransportConnectionWriter;
 import org.zerionproject.core.api.plugin.TransportId;
@@ -13,11 +17,13 @@ import org.zerionproject.core.api.plugin.duplex.DuplexTransportConnection;
 import org.zerionproject.core.api.transport.KeyManager;
 import org.zerionproject.core.api.transport.StreamContext;
 import org.zerionproject.core.api.transport.StreamReaderFactory;
+import org.zerionproject.core.api.transport.StreamWriter;
 import org.zerionproject.core.api.transport.StreamWriterFactory;
 import org.zerionproject.transport.ZtpConnectionHandler;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -29,6 +35,7 @@ abstract class HandshakeConnection extends Connection {
 	final HandshakeManager handshakeManager;
 	final ContactExchangeManager contactExchangeManager;
 	final ZtpConnectionHandler connectionHandler;
+	final EventBus eventBus;
 	final Executor ioExecutor;
 	final PendingContactId pendingContactId;
 	final TransportId transportId;
@@ -47,7 +54,8 @@ abstract class HandshakeConnection extends Connection {
 			StreamWriterFactory streamWriterFactory,
 			HandshakeManager handshakeManager,
 			ContactExchangeManager contactExchangeManager,
-			ZtpConnectionHandler connectionHandler, Executor ioExecutor,
+			ZtpConnectionHandler connectionHandler, EventBus eventBus,
+			Executor ioExecutor,
 			PendingContactId pendingContactId,
 			TransportId transportId, DuplexTransportConnection connection,
 			boolean classical) {
@@ -56,6 +64,7 @@ abstract class HandshakeConnection extends Connection {
 		this.handshakeManager = handshakeManager;
 		this.contactExchangeManager = contactExchangeManager;
 		this.connectionHandler = connectionHandler;
+		this.eventBus = eventBus;
 		this.ioExecutor = ioExecutor;
 		this.pendingContactId = pendingContactId;
 		this.transportId = transportId;
@@ -81,6 +90,19 @@ abstract class HandshakeConnection extends Connection {
 			return keyManager.getStreamContext(pendingContactId, transportId);
 		} catch (DbException e) {
 			return null;
+		}
+	}
+
+	HandshakeResult performHandshake(InputStream in, StreamWriter out)
+			throws DbException, IOException {
+		try {
+			return handshakeManager.handshake(pendingContactId, in, out);
+		} catch (UnsupportedVersionException e) {
+			if (e.isTooOld()) {
+				eventBus.broadcast(new PendingContactPeerOutdatedEvent(
+						pendingContactId));
+			}
+			throw e;
 		}
 	}
 

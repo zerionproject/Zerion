@@ -60,6 +60,7 @@ import static org.zerionproject.app.api.introduction.IntroductionManager.CLIENT_
 import static org.zerionproject.app.api.introduction.IntroductionManager.MAJOR_VERSION;
 import static org.zerionproject.app.introduction.IntroduceeState.AWAIT_AUTH;
 import static org.zerionproject.app.introduction.IntroduceeState.AWAIT_RESPONSES;
+import static org.zerionproject.app.introduction.IntroduceeState.LOCAL_ACCEPTED;
 import static org.zerionproject.app.introduction.IntroduceeState.LOCAL_DECLINED;
 import static org.zerionproject.app.introduction.IntroduceeState.REMOTE_ACCEPTED;
 import static org.zerionproject.app.introduction.IntroduceeState.START;
@@ -70,6 +71,7 @@ import static org.zerionproject.app.introduction.MessageType.DECLINE;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 public class IntroduceeProtocolEngineTest extends BrambleMockTestCase {
 
@@ -124,6 +126,9 @@ public class IntroduceeProtocolEngineTest extends BrambleMockTestCase {
 	private final SecretKey localMacKey = getSecretKey();
 	private final SecretKey remoteMacKey = getSecretKey();
 	private final SecretKey masterKey = getSecretKey();
+	private final java.util.Map<TransportId,
+			org.zerionproject.core.api.properties.TransportProperties>
+			announced = KeySchedule.announce(emptyMap());
 	private final byte[] remoteMac = getRandomBytes(MAC_BYTES);
 	private final byte[] localMac = getRandomBytes(MAC_BYTES);
 	private final byte[] remoteSignature = getRandomBytes(MAX_SIGNATURE_BYTES);
@@ -133,9 +138,9 @@ public class IntroduceeProtocolEngineTest extends BrambleMockTestCase {
 	private final byte[] kemCiphertext = getRandomBytes(
 			org.zerionproject.app.api.introduction.IntroductionConstants
 					.INTRODUCTION_KEM_CIPHERTEXT_BYTES);
-	private final SecretKey peerPreMasterKey = getSecretKey();
 	private final SecretKey peerMacKey = getSecretKey();
-	private final SecretKey finalMasterKey = getSecretKey();
+	private final SecretKey peerNonceKey = getSecretKey();
+	private final SecretKey rootKey = getSecretKey();
 
 	private final List<MessageId> marked = new ArrayList<>();
 
@@ -168,22 +173,19 @@ public class IntroduceeProtocolEngineTest extends BrambleMockTestCase {
 			will(returnValue(localIntroducee));
 			oneOf(crypto).decapsulateMlKem(localMlKemPriv, kemCiphertext);
 			will(returnValue(peerKemSecret));
-			oneOf(crypto).derivePreMasterKey(session, peerKemSecret);
-			will(returnValue(peerPreMasterKey));
-			oneOf(crypto).deriveMacKey(peerPreMasterKey, !alice);
-			will(returnValue(peerMacKey));
+			oneOf(crypto).deriveSeparatedAuthKeys(session, peerKemSecret,
+					!alice);
+			will(returnValue(new SeparatedAuthKeys(peerMacKey,
+					peerNonceKey)));
 			oneOf(crypto).verifyAuthMacWithKey(remoteMac, session,
 					localIntroducee.getId(), peerMacKey);
 			oneOf(crypto).verifySignatureWithKey(remoteSignature, session,
-					peerMacKey);
-			oneOf(crypto).deriveFinalMasterKey(session,
+					peerNonceKey);
+			oneOf(crypto).deriveSeparatedSessionKeys(session,
 					alice ? ownKemSecret : peerKemSecret,
 					alice ? peerKemSecret : ownKemSecret);
-			will(returnValue(finalMasterKey));
-			oneOf(crypto).deriveActivateKey(finalMasterKey, true);
-			will(returnValue(aliceActivateKey));
-			oneOf(crypto).deriveActivateKey(finalMasterKey, false);
-			will(returnValue(bobActivateKey));
+			will(returnValue(new SeparatedSessionKeys(rootKey,
+					aliceActivateKey, bobActivateKey)));
 
 			oneOf(contactManager).addContact(with(txn), with(remoteIntroducee),
 					with(localIntroducee.getId()),
@@ -256,22 +258,19 @@ public class IntroduceeProtocolEngineTest extends BrambleMockTestCase {
 			will(returnValue(localIntroducee));
 			oneOf(crypto).decapsulateMlKem(localMlKemPriv, kemCiphertext);
 			will(returnValue(peerKemSecret));
-			oneOf(crypto).derivePreMasterKey(session, peerKemSecret);
-			will(returnValue(peerPreMasterKey));
-			oneOf(crypto).deriveMacKey(peerPreMasterKey, !alice);
-			will(returnValue(peerMacKey));
+			oneOf(crypto).deriveSeparatedAuthKeys(session, peerKemSecret,
+					!alice);
+			will(returnValue(new SeparatedAuthKeys(peerMacKey,
+					peerNonceKey)));
 			oneOf(crypto).verifyAuthMacWithKey(remoteMac, session,
 					localIntroducee.getId(), peerMacKey);
 			oneOf(crypto).verifySignatureWithKey(remoteSignature, session,
-					peerMacKey);
-			oneOf(crypto).deriveFinalMasterKey(session,
+					peerNonceKey);
+			oneOf(crypto).deriveSeparatedSessionKeys(session,
 					alice ? ownKemSecret : peerKemSecret,
 					alice ? peerKemSecret : ownKemSecret);
-			will(returnValue(finalMasterKey));
-			oneOf(crypto).deriveActivateKey(finalMasterKey, true);
-			will(returnValue(aliceActivateKey));
-			oneOf(crypto).deriveActivateKey(finalMasterKey, false);
-			will(returnValue(bobActivateKey));
+			will(returnValue(new SeparatedSessionKeys(rootKey,
+					aliceActivateKey, bobActivateKey)));
 
 			oneOf(messageParser).getRequestsAvailableToAnswerQuery(sessionId);
 			will(returnValue(query));
@@ -342,6 +341,97 @@ public class IntroduceeProtocolEngineTest extends BrambleMockTestCase {
 				engine.onAuthMessage(txn, session, classical);
 		assertEquals(START, after.getState());
 		assertNull(after.getMasterKey());
+	}
+
+	@Test
+	public void anAuthForASessionWithoutAnnouncementsIsRefusedBeforeAnyKey()
+			throws Exception {
+		Transaction txn = new Transaction(null, false);
+		IntroduceeSession session = createEarlierAwaitAuthSession();
+		AuthMessage authMessage = new AuthMessage(new MessageId(getRandomId()),
+				contactGroupId, remoteAuthTimestamp, lastRemoteMessageId,
+				sessionId, remoteMac, remoteSignature, kemCiphertext);
+		BdfDictionary query = new BdfDictionary();
+		Message abortMessage = getMessage(contactGroupId, 123, now);
+		BdfDictionary abortMeta = new BdfDictionary();
+		context.checking(new Expectations() {{
+			oneOf(identityManager).getLocalAuthor(txn);
+			will(returnValue(localIntroducee));
+			oneOf(messageParser).getRequestsAvailableToAnswerQuery(sessionId);
+			will(returnValue(query));
+			oneOf(clientHelper).getMessageIds(txn, contactGroupId, query);
+			will(returnValue(emptyList()));
+			oneOf(clock).currentTimeMillis();
+			will(returnValue(now));
+			oneOf(messageEncoder).encodeAbortMessage(contactGroupId, now,
+					lastLocalMessageId, sessionId);
+			will(returnValue(abortMessage));
+			oneOf(messageEncoder).encodeMetadata(ABORT, sessionId, now,
+					true, true, false, NO_AUTO_DELETE_TIMER, false);
+			will(returnValue(abortMeta));
+			oneOf(clientHelper).addLocalMessage(txn, abortMessage, abortMeta,
+					true, false);
+		}});
+		IntroduceeSession after =
+				engine.onAuthMessage(txn, session, authMessage);
+		assertEquals(START, after.getState());
+		assertNull(after.getMasterKey());
+		assertNull(after.getLocal().macKey);
+		assertNull(after.getRemote().macKey);
+		assertNull(after.getLocal().ownKemSecret);
+		assertNull(after.getTransportKeys());
+		assertTrue(allZero(session.getMasterKey()));
+		assertTrue(allZero(session.getLocal().macKey));
+		assertTrue(allZero(session.getRemote().macKey));
+		assertTrue(allZero(session.getLocal().ownKemSecret));
+		assertTrue(allZero(session.getLocal().mlKemEphemeralPrivateKey));
+	}
+
+	@Test
+	public void anAcceptWithoutTheAnnouncementIsRefusedBeforeAnyKeyIsMade()
+			throws Exception {
+		Transaction txn = new Transaction(null, false);
+		byte[] mlKemPriv = localMlKemPriv.clone();
+		IntroduceeSession.Local local = new IntroduceeSession.Local(alice,
+				lastLocalMessageId, localAcceptTimestamp, localPublicKey,
+				localPrivateKey, announced, localAcceptTimestamp, null, null,
+				null, mlKemPriv, null);
+		IntroduceeSession.Remote remote = new IntroduceeSession.Remote(!alice,
+				remoteIntroducee, lastRemoteMessageId, null, null, -1, null,
+				null);
+		IntroduceeSession session = new IntroduceeSession(sessionId,
+				LOCAL_ACCEPTED, requestTimestamp, contactGroupId, introducer,
+				local, remote, null, null);
+		AcceptMessage accept = new AcceptMessage(new MessageId(getRandomId()),
+				contactGroupId, localAcceptTimestamp + 1, lastRemoteMessageId,
+				sessionId, remotePublicKey, localAcceptTimestamp + 1,
+				emptyMap(), NO_AUTO_DELETE_TIMER, getRandomBytes(32),
+				getRandomBytes(32));
+		BdfDictionary query = new BdfDictionary();
+		Message abortMessage = getMessage(contactGroupId, 123, now);
+		BdfDictionary abortMeta = new BdfDictionary();
+		context.checking(new Expectations() {{
+			oneOf(messageParser).getRequestsAvailableToAnswerQuery(sessionId);
+			will(returnValue(query));
+			oneOf(clientHelper).getMessageIds(txn, contactGroupId, query);
+			will(returnValue(emptyList()));
+			oneOf(clock).currentTimeMillis();
+			will(returnValue(now));
+			oneOf(messageEncoder).encodeAbortMessage(contactGroupId, now,
+					lastLocalMessageId, sessionId);
+			will(returnValue(abortMessage));
+			oneOf(messageEncoder).encodeMetadata(ABORT, sessionId, now,
+					true, true, false, NO_AUTO_DELETE_TIMER, false);
+			will(returnValue(abortMeta));
+			oneOf(clientHelper).addLocalMessage(txn, abortMessage, abortMeta,
+					true, false);
+		}});
+		IntroduceeSession after = engine.onAcceptMessage(txn, session, accept);
+		assertEquals(START, after.getState());
+		assertNull(after.getMasterKey());
+		assertNull(after.getLocal().ownKemSecret);
+		assertNull(after.getTransportKeys());
+		assertTrue(allZero(mlKemPriv));
 	}
 
 	@Test
@@ -486,15 +576,34 @@ public class IntroduceeProtocolEngineTest extends BrambleMockTestCase {
 			long remoteAcceptTimestamp) {
 		IntroduceeSession.Local local = new IntroduceeSession.Local(alice,
 				lastLocalMessageId, localAcceptTimestamp, localPublicKey,
-				localPrivateKey, emptyMap(), localAcceptTimestamp,
-				localMacKey.getBytes(), null, null, localMlKemPriv,
-				ownKemSecret);
+				localPrivateKey, announced, localAcceptTimestamp, null, null,
+				null, localMlKemPriv, ownKemSecret);
 		IntroduceeSession.Remote remote = new IntroduceeSession.Remote(!alice,
 				remoteIntroducee, lastRemoteMessageId, remotePublicKey,
-				emptyMap(), remoteAcceptTimestamp, remoteMacKey.getBytes(),
-				null);
+				announced, remoteAcceptTimestamp, null, null);
 		return new IntroduceeSession(sessionId,
 				AWAIT_AUTH, requestTimestamp, contactGroupId, introducer,
-				local, remote, masterKey.getBytes(), emptyMap());
+				local, remote, null, emptyMap());
+	}
+
+	private IntroduceeSession createEarlierAwaitAuthSession() {
+		IntroduceeSession.Local local = new IntroduceeSession.Local(alice,
+				lastLocalMessageId, localAcceptTimestamp, localPublicKey,
+				localPrivateKey, emptyMap(), localAcceptTimestamp,
+				localMacKey.getBytes().clone(), null, null,
+				localMlKemPriv.clone(), ownKemSecret.clone());
+		IntroduceeSession.Remote remote = new IntroduceeSession.Remote(!alice,
+				remoteIntroducee, lastRemoteMessageId, remotePublicKey,
+				emptyMap(), MIN_REASONABLE_TIME_MS,
+				remoteMacKey.getBytes().clone(), null);
+		return new IntroduceeSession(sessionId,
+				AWAIT_AUTH, requestTimestamp, contactGroupId, introducer,
+				local, remote, masterKey.getBytes().clone(), emptyMap());
+	}
+
+	private static boolean allZero(@Nullable byte[] b) {
+		if (b == null) return false;
+		for (byte x : b) if (x != 0) return false;
+		return true;
 	}
 }

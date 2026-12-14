@@ -3322,4 +3322,6 @@
 		<item quantity="one">%dটি নোট</item>
 		<item quantity="other">%dটি নোট</item>
 	</plurals>
+	<string name="pairing_peer_outdated">অন্য ফোনে Zerion-এর পুরনো সংস্করণ চলছে। তাদের আপডেট করতে বলুন এবং আবার চেষ্টা করুন।</string>
+	<string name="contact_update_required_banner">আপনার সঙ্গে যোগাযোগ চালিয়ে যেতে এই পরিচিতিকে Zerion আপডেট করতে হবে। তারা আপডেট না করা পর্যন্ত বার্তাগুলি আপনার ফোনে অপেক্ষা করবে।</string>
 </resources>

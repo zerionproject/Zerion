@@ -3317,4 +3317,6 @@
 		<item quantity="one">%d бележка</item>
 		<item quantity="other">%d бележки</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Другият телефон използва по-стара версия на Zerion. Помолете да я обновят и опитайте отново.</string>
+	<string name="contact_update_required_banner">Този контакт трябва да обнови Zerion, за да продължите да си пишете. Съобщенията чакат на телефона ви, докато обнови.</string>
 </resources>

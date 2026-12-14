@@ -36,23 +36,20 @@ public class IntroductionActivateMacTest extends BrambleTestCase {
 		Author b = getAuthor();
 		GroupId g = new GroupId(getRandomId());
 		SessionId sid = new SessionId(getRandomId());
-		SecretKey finalMaster = getSecretKey();
+		SecretKey aliceActivateKey = getSecretKey();
+		SecretKey bobActivateKey = getSecretKey();
 
-		IntroduceeSession alice = authed(crypto, IntroduceeSession.getInitial(
-				g, sid, introducer, true, b), getSecretKey());
-		IntroduceeSession bob = authed(crypto, IntroduceeSession.getInitial(
-				g, sid, introducer, false, a), getSecretKey());
-		alice = IntroduceeProtocolEngine.withFinalKeys(crypto, alice,
-				finalMaster);
-		bob = IntroduceeProtocolEngine.withFinalKeys(crypto, bob, finalMaster);
+		IntroduceeSession alice = authed(IntroduceeSession.getInitial(
+				g, sid, introducer, true, b), aliceActivateKey, bobActivateKey);
+		IntroduceeSession bob = authed(IntroduceeSession.getInitial(
+				g, sid, introducer, false, a), aliceActivateKey,
+				bobActivateKey);
 
 		crypto.verifyActivateMac(crypto.activateMac(alice), bob);
 		crypto.verifyActivateMac(crypto.activateMac(bob), alice);
 
-		IntroduceeSession other = IntroduceeProtocolEngine.withFinalKeys(
-				crypto, authed(crypto, IntroduceeSession.getInitial(g, sid,
-						introducer, false, a), getSecretKey()),
-				getSecretKey());
+		IntroduceeSession other = authed(IntroduceeSession.getInitial(g, sid,
+				introducer, false, a), getSecretKey(), getSecretKey());
 		try {
 			crypto.verifyActivateMac(crypto.activateMac(alice), other);
 			org.junit.Assert.fail();
@@ -60,12 +57,14 @@ public class IntroductionActivateMacTest extends BrambleTestCase {
 		}
 	}
 
-	private static IntroduceeSession authed(IntroductionCryptoImpl crypto,
-			IntroduceeSession s, SecretKey preMaster) {
+	private static IntroduceeSession authed(IntroduceeSession s,
+			SecretKey aliceActivateKey, SecretKey bobActivateKey) {
 		Message m = new Message(new MessageId(getRandomId()),
 				new GroupId(getRandomId()), 1L, new byte[1]);
-		return IntroduceeSession.addLocalAuth(s, AWAIT_AUTH, m, preMaster,
-				crypto.deriveMacKey(preMaster, true),
-				crypto.deriveMacKey(preMaster, false));
+		IntroduceeSession sent = IntroduceeSession.addLocalAuthSeparated(s,
+				AWAIT_AUTH, m, new byte[32]);
+		return IntroduceeSession.withFinalKeys(sent, getSecretKey().getBytes(),
+				new SecretKey(aliceActivateKey.getBytes().clone()),
+				new SecretKey(bobActivateKey.getBytes().clone()));
 	}
 }

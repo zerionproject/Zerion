@@ -29,19 +29,6 @@ interface IntroductionCrypto {
 
 	byte[] decapsulateMlKem(byte[] localMlKemPriv, byte[] ciphertext);
 
-	SecretKey deriveMasterKey(IntroduceeSession s)
-			throws GeneralSecurityException;
-
-	SecretKey derivePreMasterKey(IntroduceeSession s, byte[] kemSecret)
-			throws GeneralSecurityException;
-
-	SecretKey deriveFinalMasterKey(IntroduceeSession s, byte[] aliceKemSecret,
-			byte[] bobKemSecret) throws GeneralSecurityException;
-
-	SecretKey deriveMacKey(SecretKey masterKey, boolean alice);
-
-	SecretKey deriveActivateKey(SecretKey finalMasterKey, boolean alice);
-
 	SeparatedAuthKeys deriveSeparatedAuthKeys(IntroduceeSession s,
 			byte[] kemSecret, boolean alice) throws GeneralSecurityException;
 
@@ -52,9 +39,6 @@ interface IntroductionCrypto {
 	byte[] authMac(SecretKey macKey, IntroduceeSession s,
 			AuthorId localAuthorId);
 
-	void verifyAuthMac(byte[] mac, IntroduceeSession s, AuthorId localAuthorId)
-			throws GeneralSecurityException;
-
 	void verifyAuthMacWithKey(byte[] mac, IntroduceeSession s,
 			AuthorId localAuthorId, SecretKey peerMacKey)
 			throws GeneralSecurityException;
@@ -62,9 +46,6 @@ interface IntroductionCrypto {
 	byte[] sign(SecretKey macKey, PrivateKey privateKey,
 			@Nullable byte[] localMlDsaPriv,
 			@Nullable byte[] remoteMlDsaPub)
-			throws GeneralSecurityException;
-
-	void verifySignature(byte[] signature, IntroduceeSession s)
 			throws GeneralSecurityException;
 
 	void verifySignatureWithKey(byte[] signature, IntroduceeSession s,

@@ -26,11 +26,9 @@ import static org.zerionproject.app.introduction.IntroduceeState.AWAIT_AUTH;
 import static org.zerionproject.app.introduction.KeySchedule.ANNOUNCEMENT_ID;
 import static org.zerionproject.app.introduction.KeySchedule.ANNOUNCEMENT_KEY;
 import static org.zerionproject.app.introduction.KeySchedule.CURRENT_VERSION;
-import static org.zerionproject.app.introduction.KeySchedule.EARLIER_VERSION;
 import static org.zerionproject.app.introduction.KeySchedule.MAX_VERSION;
 import static org.zerionproject.app.introduction.KeySchedule.SEPARATED_VERSION;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -68,7 +66,6 @@ public class KeyScheduleTest extends BrambleTestCase {
 	public void theCurrentVersionIsTheSeparatedKeySchedule() {
 		assertEquals(2, SEPARATED_VERSION);
 		assertEquals(SEPARATED_VERSION, CURRENT_VERSION);
-		assertEquals(1, EARLIER_VERSION);
 		assertEquals("org.zerionproject.app.introduction",
 				ANNOUNCEMENT_ID.getString());
 		assertEquals("keySchedule", ANNOUNCEMENT_KEY);
@@ -90,16 +87,20 @@ public class KeyScheduleTest extends BrambleTestCase {
 		assertEquals(SEPARATED_VERSION, KeySchedule.announced(announced));
 		assertEquals(properties, KeySchedule.withoutAnnouncement(announced));
 		assertSame(properties, KeySchedule.withoutAnnouncement(properties));
+		assertEquals(announced, KeySchedule.announce(properties));
 	}
 
 	@Test
-	public void theEarlierVersionAnnouncesNothing() throws Exception {
-		assertSame(properties,
-				KeySchedule.announce(properties, EARLIER_VERSION));
-		assertEquals(EARLIER_VERSION, KeySchedule.announced(properties));
-		assertEquals(EARLIER_VERSION, KeySchedule.announced(null));
-		assertEquals(EARLIER_VERSION,
-				KeySchedule.announced(new HashMap<>()));
+	public void aMissingAnnouncementIsRefused() {
+		java.util.List<Map<TransportId, TransportProperties>> missing =
+				java.util.Arrays.asList(properties, null, new HashMap<>());
+		for (Map<TransportId, TransportProperties> m : missing) {
+			try {
+				KeySchedule.announced(m);
+				fail();
+			} catch (FormatException expected) {
+			}
+		}
 	}
 
 	@Test
@@ -170,7 +171,7 @@ public class KeyScheduleTest extends BrambleTestCase {
 
 	@Test
 	public void announcingOutsideTheKnownRangeIsRefused() {
-		for (int version : new int[] {0, -1, MAX_VERSION + 1}) {
+		for (int version : new int[] {1, 0, -1, MAX_VERSION + 1}) {
 			try {
 				KeySchedule.announce(properties, version);
 				fail();
@@ -180,43 +181,39 @@ public class KeyScheduleTest extends BrambleTestCase {
 	}
 
 	@Test
-	public void theSeparatedFormNeedsBothAnnouncements() throws Exception {
+	public void bothSidesMustAnnounce() throws Exception {
 		Map<TransportId, TransportProperties> announced =
 				KeySchedule.announce(properties, SEPARATED_VERSION);
 		Map<TransportId, TransportProperties> later =
 				withAnnouncement(properties, ANNOUNCEMENT_KEY, "3");
-		assertTrue(KeySchedule.separated(session(announced, announced)));
-		assertTrue(KeySchedule.separated(session(announced, later)));
-		assertTrue(KeySchedule.separated(session(later, announced)));
-		assertFalse(KeySchedule.separated(session(announced, properties)));
-		assertFalse(KeySchedule.separated(session(properties, announced)));
-		assertFalse(KeySchedule.separated(session(properties, properties)));
-		assertFalse(KeySchedule.separated(session(null, null)));
-		assertFalse(KeySchedule.separated(session(announced, null)));
-		assertTrue(KeySchedule.separated(2, 2));
-		assertTrue(KeySchedule.separated(2, 3));
-		assertFalse(KeySchedule.separated(1, 2));
-		assertFalse(KeySchedule.separated(2, 1));
-		assertFalse(KeySchedule.separated(1, 1));
+		KeySchedule.requireBothAnnounced(session(announced, announced));
+		KeySchedule.requireBothAnnounced(session(announced, later));
+		KeySchedule.requireBothAnnounced(session(later, announced));
+		assertRefused(session(announced, properties));
+		assertRefused(session(properties, announced));
+		assertRefused(session(properties, properties));
+		assertRefused(session(null, null));
+		assertRefused(session(announced, null));
+		assertRefused(session(null, announced));
 	}
 
 	@Test
-	public void aSideThatAnnouncesRefusesAMalformedAnnouncementOfThePeer()
-			throws Exception {
+	public void aMalformedAnnouncementOnEitherSideIsRefused() {
 		Map<TransportId, TransportProperties> announced =
 				KeySchedule.announce(properties, SEPARATED_VERSION);
 		Map<TransportId, TransportProperties> malformed =
 				withAnnouncement(properties, ANNOUNCEMENT_KEY, "x");
+		assertRefused(session(announced, malformed));
+		assertRefused(session(malformed, announced));
+		assertRefused(session(properties, malformed));
+		assertRefused(session(malformed, properties));
+	}
+
+	private static void assertRefused(IntroduceeSession s) {
 		try {
-			KeySchedule.separated(session(announced, malformed));
+			KeySchedule.requireBothAnnounced(s);
 			fail();
 		} catch (FormatException expected) {
 		}
-		try {
-			KeySchedule.separated(session(malformed, announced));
-			fail();
-		} catch (FormatException expected) {
-		}
-		assertFalse(KeySchedule.separated(session(properties, malformed)));
 	}
 }

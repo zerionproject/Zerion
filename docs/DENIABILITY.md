@@ -39,9 +39,9 @@ that one could exist. The transcript simulator below is that tool for Zerion.
 | Calls | call endpoint keys derived from the same pair secrets; media is AEAD | anyone holding the pair secrets |
 | Contact requests | MACs and an AEAD seal under keys agreed for the request (`ContactRequestCrypto`) | anyone holding the request's agreed key |
 | Root key renewals | confirmation MACs under keys derived from the evolving root (`RootEvolutionCrypto`) | anyone holding the root being renewed |
-| Mesh envelopes to a contact that has announced messaging version 17 (3.0.19) at any time | the keyed trailer: a MAC under a key derived from the pair's link key (`AsyncSealedSender`, V2) | anyone holding the link key |
-| Pairing by link or invite that creates a new contact between two 3.0.19 phones | the contact record carries one tag under the exchange key over the record's contents (role, author record, ML-DSA-65 key, transport properties, timestamp, static ML-KEM-768 key and session id); the identity keys sign nothing | anyone holding the exchange key, which both phones wipe when the exchange ends |
-| Prekey bundles to a contact that has announced messaging version 17 (3.0.19) at any time | bundle version 2 carries no signature; the authenticated contact connection proves who sent it and the identity key inside must be the sending contact's | anyone can fabricate the bundle bytes; only the authenticated contact connection they arrive over binds them to a sender |
+| Mesh envelopes (from 3.0.20 the only form a phone makes or accepts) | the keyed trailer: a MAC under a key derived from the pair's link key (`AsyncSealedSender`, V2) | anyone holding the link key |
+| Pairing by link or invite that creates a new contact (from 3.0.20 both phones are always on 3.0.19 or later) | the contact record carries one tag under the exchange key over the record's contents (role, author record, ML-DSA-65 key, transport properties, timestamp, static ML-KEM-768 key and session id); the identity keys sign nothing | anyone holding the exchange key, which both phones wipe when the exchange ends |
+| Prekey bundles (from 3.0.20 the only form a phone makes or accepts) | bundle version 2 carries no signature; the authenticated contact connection proves who sent it and the identity key inside must be the sending contact's | anyone can fabricate the bundle bytes; only the authenticated contact connection they arrive over binds them to a sender |
 
 None of these records carries a signature by an identity key, so none of them
 binds an identity to content in a way a third party can check.
@@ -72,32 +72,39 @@ binds an identity to content in a way a third party can check.
   identities and keys: with a MAC alone it could present one introducee's real
   identity while running the other side itself and bind that identity to a
   contact only the introducer can reach, which the signature makes detectable.
-  From 3.0.19, between two introducees that both announce key schedule 2,
-  the new contact's root is derived beside the introduction's own keys and
-  is never used during the introduction
+  From 3.0.20 every introduction uses key schedule 2, and an introduction in
+  which an introducee does not announce it is refused: the new contact's
+  root is derived beside the introduction's own keys and is never used
+  during the introduction
   ([wire/F2_INTRODUCTION_HYBRID_SIG.md](wire/F2_INTRODUCTION_HYBRID_SIG.md),
-  section 3c); the AUTH signature is the same in both forms.
+  section 3c); the AUTH signature is unchanged.
   The simulator does not cover introductions.
-- **Prekey bundles to a contact that has never announced messaging version
-  17** (3.0.18 and earlier) are signed by the account key, as every bundle was
-  up to 3.0.18. The simulator does not cover them.
-- **Mesh envelopes to a contact that has never announced messaging version
-  17** (3.0.18 and earlier) carry the account signature, and a pairing with a
-  phone on an earlier version keeps the identity signatures of the older
-  contact exchange.
+- **Prekey bundles and mesh envelopes made up to 3.0.19 for a contact that
+  never announced messaging version 17** (3.0.18 and earlier) are signed by
+  the account key, and so are the contact records of a pairing made then
+  with such a phone. From 3.0.20 a phone neither makes nor accepts the
+  signed bundle or the signed envelope, and it pairs only with a phone that
+  separates its keys (3.0.19 or later), so these forms exist only in records
+  made before.
 - **Re-adding a contact you already have, and in-person pairings** (a QR code
   scanned in person, the nearby pairing) carry the identity signatures of the
-  contact exchange even between two 3.0.19 phones, because replacing a stored
+  contact exchange, also from 3.0.20, because replacing a stored
   contact's keys must prove possession of that contact's identity keys. The
   signatures cover values derived from the exchange key, so they are provable
   only to a holder of that key, which both phones wipe when the exchange ends.
 
 ## Which form a phone sends to a contact
 
+From 3.0.20 the mesh envelope and the prekey bundle have only their unsigned
+forms, for every contact: a phone seals a mesh envelope only under a link
+key, sends a prekey bundle only in version 2, and accepts nothing else. What
+follows decides only the group member key binding, which is a group record
+and keeps both forms.
+
 From 3.0.19, once a contact has announced messaging version 17 this phone
-remembers it and sends that contact only the unsigned forms: the keyed mesh
-envelope, the version 2 prekey bundle and the group member key binding
-without an identity signature. The memory is one flag per contact in the
+remembers it and sends that contact only the unsigned forms: up to 3.0.19
+the keyed mesh envelope, the version 2 prekey bundle and the group member
+key binding without an identity signature, and from 3.0.20 the binding. The memory is one flag per contact in the
 encrypted settings (`UnsignedFormsMemory`). It is written in the same
 database transaction that stores the contact's version update, so a later
 lower announcement is never read without it; if the flag cannot be written,
@@ -112,18 +119,20 @@ which a new contact sends over the first connection) this phone sends it no
 prekey bundle, seals no mesh envelope to it and makes no group member key
 binding for it: accepting a group invitation from such a contact fails and
 can be repeated, a key binding it sent is answered once its version is known,
-and the bundle follows when the version arrives. The signed forms go only to a
-contact whose known version is below 17 and that never announced 17. Toward
-a contact that announced 17, a mesh send for which this phone holds no usable
-link key is not sent over the mesh (Tor delivery is unchanged), and a mesh
-send to someone who is not a contact, or during a database error, is not
-sent instead of being signed. Receiving is unchanged: both forms are still
-accepted from a contact.
+and the bundle follows when the version arrives. The signed binding goes only
+to a contact whose known version is below 17 and that never announced 17.
+From 3.0.20 such a contact gets no prekey bundle and no mesh envelope at all,
+and a mesh send for which this phone holds no usable link key, to any
+contact, is not sent over the mesh (Tor delivery is unchanged); a mesh send
+to someone who is not a contact, or during a database error, is not sent.
+A received binding is accepted in both forms; a received bundle or envelope
+only in the unsigned form.
 
 What a contact can still obtain: a contact that announces a version below 17
 from the start and never announces 17, such as a modified 3.0.19 phone,
-receives account-signed mesh envelopes, prekey bundles and group bindings,
-and so does a contact after the user removes it and adds it again. A backup
+receives account-signed group bindings (and, up to 3.0.19, mesh envelopes and
+prekey bundles), and so does a contact after the user removes it and adds it
+again. A backup
 made on 3.0.19 can be chosen on 3.0.18, but the account does not open there
 (its database is newer), so a contact cannot return to 3.0.18 under the same
 identity; one that starts over on 3.0.18 is a new contact and gets the
@@ -230,7 +239,9 @@ build.
   the limits in the whitepaper, not by deniable authentication.
 - **Signed records stay signed.** Group, channel and legacy records listed
   above are provable, and so are records exchanged with phones on versions
-  before the tagged forms were introduced. The release after 3.0.19 no
-  longer produces or accepts the signed pairing record, prekey bundle and
-  mesh envelope, so from then on only group, channel and introduction
-  records are signed.
+  before the tagged forms were introduced. From 3.0.20 a phone no longer
+  produces or accepts the signed prekey bundle and mesh envelope, and pairs
+  only with key separation, so the signed contact record is made only when a
+  pairing replaces a stored contact's keys or is made in person, as above.
+  Apart from those, only group records (the group member key binding
+  included), channel records and introductions are signed.

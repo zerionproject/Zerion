@@ -361,6 +361,8 @@ public class AppModule {
 		@Inject
 		com.professor.zerion.android.navdrawer.TorPublishTracker torPublishTracker;
 		@Inject
+		com.professor.zerion.android.contact.request.OutdatedPeers outdatedPeers;
+		@Inject
 		com.professor.zerion.android.update.UpdateChecker updateChecker;
 		@Inject
 		com.professor.zerion.android.update.BridgeListUpdater

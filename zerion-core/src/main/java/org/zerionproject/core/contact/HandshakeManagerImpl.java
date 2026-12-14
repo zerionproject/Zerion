@@ -1,5 +1,6 @@
 package org.zerionproject.core.contact;
 import org.zerionproject.core.api.FormatException;
+import org.zerionproject.core.api.UnsupportedVersionException;
 import org.zerionproject.core.api.contact.ContactManager;
 import org.zerionproject.core.api.contact.HandshakeManager;
 import org.zerionproject.core.api.contact.PendingContact;
@@ -39,7 +40,6 @@ import static org.zerionproject.core.api.crypto.PostQuantumConstants.ML_KEM_768_
 import static org.zerionproject.core.contact.HandshakeConstants.PROOF_BYTES;
 import static org.zerionproject.core.contact.HandshakeConstants.PROTOCOL_MAJOR_VERSION;
 import static org.zerionproject.core.contact.HandshakeConstants.PROTOCOL_MINOR_VERSION;
-import static org.zerionproject.core.contact.HandshakeConstants.KCI_MINOR_VERSION;
 import static org.zerionproject.core.contact.HandshakeConstants.KEY_SEPARATION_MINOR_VERSION;
 import static org.zerionproject.core.api.Bytes.compare;
 import static org.zerionproject.core.api.contact.HandshakeLinkConstants.HYBRID_COMMITMENT_BYTES;
@@ -81,7 +81,6 @@ class HandshakeManagerImpl implements HandshakeManager {
 	private final PendingContactFactory pendingContactFactory;
 	private final RecordReaderFactory recordReaderFactory;
 	private final RecordWriterFactory recordWriterFactory;
-	private final byte ourMinorVersion;
 
 	@Inject
 	HandshakeManagerImpl(TransactionManager db,
@@ -92,24 +91,6 @@ class HandshakeManagerImpl implements HandshakeManager {
 			PendingContactFactory pendingContactFactory,
 			RecordReaderFactory recordReaderFactory,
 			RecordWriterFactory recordWriterFactory) {
-		this(db, identityManager, contactManager, handshakeCrypto, crypto,
-				pendingContactFactory, recordReaderFactory,
-				recordWriterFactory, PROTOCOL_MINOR_VERSION);
-	}
-
-	HandshakeManagerImpl(TransactionManager db,
-			IdentityManager identityManager,
-			ContactManager contactManager,
-			HandshakeCrypto handshakeCrypto,
-			CryptoComponent crypto,
-			PendingContactFactory pendingContactFactory,
-			RecordReaderFactory recordReaderFactory,
-			RecordWriterFactory recordWriterFactory, byte ourMinorVersion) {
-		if (ourMinorVersion < KCI_MINOR_VERSION
-				|| ourMinorVersion > PROTOCOL_MINOR_VERSION) {
-			throw new IllegalArgumentException();
-		}
-		this.ourMinorVersion = ourMinorVersion;
 		this.db = db;
 		this.identityManager = identityManager;
 		this.contactManager = contactManager;
@@ -212,16 +193,14 @@ class HandshakeManagerImpl implements HandshakeManager {
 			EphemeralExchange ex = receiveHybridEphemeral(recordReader);
 			theirHybridEphemeralKey = ex.key;
 			theirMinorVersion = ex.minorVersion;
+			requireSeparatedKeys(theirMinorVersion, ourHybridEphemeralKeyPair);
 		} else {
 			EphemeralExchange ex = receiveHybridEphemeral(recordReader);
 			theirHybridEphemeralKey = ex.key;
 			theirMinorVersion = ex.minorVersion;
+			requireSeparatedKeys(theirMinorVersion, ourHybridEphemeralKeyPair);
 			sendMinorVersion(recordWriter);
 			sendHybridStaticKey(recordWriter, ourHybridEphemeralKeyPair.getPublic());
-		}
-
-		if (theirMinorVersion < KCI_MINOR_VERSION) {
-			throw new FormatException();
 		}
 
 		byte[] ephemeralKemCiphertext;
@@ -269,28 +248,22 @@ class HandshakeManagerImpl implements HandshakeManager {
 					ephemeralKemCiphertext, ephemeralKemSecret,
 					staticKemCiphertextToAlice, kemSecretToAlice,
 					staticKemCiphertextToBob, kemSecretToBob, alice,
-					ourMinorVersion, (byte) theirMinorVersion);
+					PROTOCOL_MINOR_VERSION, (byte) theirMinorVersion);
 		} catch (GeneralSecurityException e) {
 			throw new FormatException();
 		} finally {
 			Arrays.fill(ephemeralKemSecret, (byte) 0);
 			Arrays.fill(kemSecretToAlice, (byte) 0);
 			Arrays.fill(kemSecretToBob, (byte) 0);
-			org.zerionproject.core.api.crypto.PrivateKey ephPriv =
-					ourHybridEphemeralKeyPair.getPrivate();
-			if (ephPriv instanceof
-					org.zerionproject.core.api.crypto
-							.HybridAgreementPrivateKey) {
-				((org.zerionproject.core.api.crypto
-						.HybridAgreementPrivateKey) ephPriv).clear();
-			}
+			clearPrivateKey(ourHybridEphemeralKeyPair);
 		}
 
-		boolean separated = keySeparationNegotiated(ourMinorVersion,
-				theirMinorVersion);
-		HandshakeKeys keys =
-				handshakeCrypto.deriveSessionKeys(masterKey, separated);
-		if (separated) masterKey.clear();
+		HandshakeKeys keys;
+		try {
+			keys = handshakeCrypto.deriveSessionKeys(masterKey);
+		} finally {
+			masterKey.clear();
+		}
 		SecretKey confirmationKey = keys.getConfirmationKey();
 		boolean mode3Capable;
 		try {
@@ -319,7 +292,7 @@ class HandshakeManagerImpl implements HandshakeManager {
 			keys.clear();
 			throw e;
 		} finally {
-			if (separated) confirmationKey.clear();
+			confirmationKey.clear();
 		}
 
 		byte[] ourStaticHybridPub =
@@ -331,13 +304,25 @@ class HandshakeManagerImpl implements HandshakeManager {
 		byte[] theirEphX25519 = Arrays.copyOfRange(theirEphFull, 0, 32);
 
 		return new HandshakeResult(keys.getExchangeKey(), keys.getRootKey(),
-				separated, alice, mode3Capable, ourStaticHybridPub,
+				alice, mode3Capable, ourStaticHybridPub,
 				theirStaticHybridPub, ourEphX25519, theirEphX25519);
 	}
 
-	static boolean keySeparationNegotiated(int ourMinor, int theirMinor) {
-		return ourMinor >= KEY_SEPARATION_MINOR_VERSION
-				&& theirMinor >= KEY_SEPARATION_MINOR_VERSION;
+	private static void requireSeparatedKeys(int theirMinorVersion,
+			KeyPair ourEphemeralKeyPair) throws UnsupportedVersionException {
+		if (theirMinorVersion >= KEY_SEPARATION_MINOR_VERSION) return;
+		clearPrivateKey(ourEphemeralKeyPair);
+		throw new UnsupportedVersionException(true);
+	}
+
+	private static void clearPrivateKey(KeyPair keyPair) {
+		org.zerionproject.core.api.crypto.PrivateKey priv =
+				keyPair.getPrivate();
+		if (priv instanceof
+				org.zerionproject.core.api.crypto.HybridAgreementPrivateKey) {
+			((org.zerionproject.core.api.crypto.HybridAgreementPrivateKey)
+					priv).clear();
+		}
 	}
 
 	static boolean rendezvousKeyMatches(byte[] linkKey, byte[] staticKey) {
@@ -448,7 +433,7 @@ class HandshakeManagerImpl implements HandshakeManager {
 	private void sendMinorVersion(RecordWriter w) throws IOException {
 		w.writeRecord(new Record(PROTOCOL_MAJOR_VERSION,
 				RECORD_TYPE_MINOR_VERSION,
-				new byte[] {ourMinorVersion}));
+				new byte[] {PROTOCOL_MINOR_VERSION}));
 		w.flush();
 	}
 

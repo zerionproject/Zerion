@@ -3394,4 +3394,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 		<item quantity="many">%d notas</item>
 		<item quantity="other">%d notas</item>
 	</plurals>
+	<string name="pairing_peer_outdated">O outro telemóvel usa uma versão anterior do Zerion. Peça para atualizar e tente novamente.</string>
+	<string name="contact_update_required_banner">Este contacto tem de atualizar o Zerion para continuar a falar consigo. As mensagens aguardam no seu telemóvel até à atualização.</string>
 </resources>

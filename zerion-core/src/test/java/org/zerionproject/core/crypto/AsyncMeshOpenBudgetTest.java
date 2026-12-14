@@ -40,15 +40,16 @@ public class AsyncMeshOpenBudgetTest {
 				clock);
 		KeyPair sig = crypto.generateHybridSignatureKeyPair();
 		AsyncMeshDelivery.Identity id = new AsyncMeshDelivery.Identity(
-				sig.getPublic().getEncoded(), sig.getPrivate(),
+				sig.getPublic().getEncoded(),
 				store.getMeshAgreementPublicKey());
 		AsyncPrekeyStore.SignedPrekey spk = store.getSignedPrekey();
-		bundle = AsyncPrekeyBundle.create(crypto, id.sigPub, id.sigPriv,
-				id.agreePub, AsyncPrekeyStore.PUBLISHED_SIGNED_PREKEY_ID,
-				spk.pub, spk.expiry,
+		bundle = AsyncPrekeyBundle.createUnsigned(id.sigPub, id.agreePub,
+				AsyncPrekeyStore.PUBLISHED_SIGNED_PREKEY_ID, spk.pub,
+				spk.expiry,
 				store.topUpOneTimePrekeys(2, new byte[] {0, 0, 0, 1}));
 		delivery = new AsyncMeshDelivery(crypto, new AsyncSealedSender(crypto),
-				store, (s, t, p, ts) -> opened.add(p), id, clock);
+				store, (s, t, p, ts) -> opened.add(p), id, clock,
+				FixedLinkKeys.forAnyPeer(FixedLinkKeys.testKey()));
 	}
 
 	@Test
@@ -70,14 +71,15 @@ public class AsyncMeshOpenBudgetTest {
 	private byte[] genuine() throws Exception {
 		KeyPair sig = crypto.generateHybridSignatureKeyPair();
 		AsyncMeshDelivery.Identity sender = new AsyncMeshDelivery.Identity(
-				sig.getPublic().getEncoded(), sig.getPrivate(),
+				sig.getPublic().getEncoded(),
 				crypto.generateHybridAgreementKeyPair().getPublic()
 						.getEncoded());
 		AsyncMeshDelivery d = new AsyncMeshDelivery(crypto,
 				new AsyncSealedSender(crypto),
 				new AsyncPrekeyStore(crypto, new InMemorySettingsManager(),
 						clock),
-				(a, b, c, e) -> true, sender, clock);
+				(a, b, c, e) -> true, sender, clock,
+				FixedLinkKeys.forAnyPeer(FixedLinkKeys.testKey()));
 		List<byte[]> captured = new ArrayList<>();
 		MeshForwarder relay = new MeshForwarder(captured::add, random);
 		MeshForwarder origin = new MeshForwarder(d, random);

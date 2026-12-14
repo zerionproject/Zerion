@@ -3451,4 +3451,6 @@
 		<item quantity="many">%d notatek</item>
 		<item quantity="other">%d notatki</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Na drugim telefonie działa starsza wersja Zerion. Poproś o aktualizację i spróbuj ponownie.</string>
+	<string name="contact_update_required_banner">Ten kontakt musi zaktualizować Zerion, abyście mogli dalej rozmawiać. Wiadomości czekają na Twoim telefonie do czasu aktualizacji.</string>
 </resources>

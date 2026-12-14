@@ -151,6 +151,7 @@ final class RootEvolutionTestBed {
 			evolvedAt.remove(id);
 			stalls.remove(id);
 			notRenewing.remove(id);
+			updateRequired.remove(id);
 			removed.add(id);
 		}
 
@@ -247,6 +248,11 @@ final class RootEvolutionTestBed {
 		}
 
 		@Override
+		public boolean peerRecordedAsEnforcing(ContactId c) {
+			return enforcing.contains(c.getInt());
+		}
+
+		@Override
 		public void setPeerEnforces(ContactId c, boolean enforces) {
 			if (enforces) enforcing.add(c.getInt());
 			else enforcing.remove(c.getInt());
@@ -318,6 +324,26 @@ final class RootEvolutionTestBed {
 		@Override
 		public boolean isNotRenewing(ContactId c) {
 			return notRenewing.contains(c.getInt());
+		}
+
+		private final java.util.Set<Integer> updateRequired =
+				java.util.concurrent.ConcurrentHashMap.newKeySet();
+		final AtomicInteger updateRequiredRaised = new AtomicInteger();
+
+		@Override
+		public void markUpdateRequired(ContactId c, boolean flag) {
+			if (flag) {
+				if (updateRequired.add(c.getInt())) {
+					updateRequiredRaised.incrementAndGet();
+				}
+			} else {
+				updateRequired.remove(c.getInt());
+			}
+		}
+
+		@Override
+		public boolean isUpdateRequired(ContactId c) {
+			return updateRequired.contains(c.getInt());
 		}
 
 		@Override
@@ -392,6 +418,8 @@ final class RootEvolutionTestBed {
 		@Nullable
 		volatile Hold hold;
 		volatile byte withheld = 0;
+		@Nullable
+		volatile java.util.function.UnaryOperator<byte[]> rewrite;
 		@Nullable
 		volatile Gate gate;
 		final List<Byte> receivedKinds =
@@ -552,7 +580,8 @@ final class RootEvolutionTestBed {
 				public void start(Sender sender) {
 					inner.start(new Sender() {
 						@Override
-						public void send(byte[] payload) {
+						public void send(byte[] sent) {
+							byte[] payload = rewritten(sent);
 							if (payload[1] == device.withheld) return;
 							Cut cut = device.cut;
 							if (cut != null && !cut.fired
@@ -575,8 +604,9 @@ final class RootEvolutionTestBed {
 						@Override
 						public void sendWhenDue(Supplier<byte[]> builder) {
 							sender.sendWhenDue(() -> {
-								byte[] payload = builder.get();
-								if (payload == null) return null;
+								byte[] built = builder.get();
+								if (built == null) return null;
+								byte[] payload = rewritten(built);
 								if (payload[1] == device.withheld) return null;
 								Cut cut = device.cut;
 								if (cut != null && !cut.fired
@@ -611,6 +641,11 @@ final class RootEvolutionTestBed {
 				@Override
 				public boolean holdsUserRecords() {
 					return inner.holdsUserRecords();
+				}
+
+				@Override
+				public boolean acceptsUserRecords() {
+					return inner.acceptsUserRecords();
 				}
 
 				@Override
@@ -649,6 +684,11 @@ final class RootEvolutionTestBed {
 				}
 			};
 		}
+
+		private byte[] rewritten(byte[] payload) {
+			java.util.function.UnaryOperator<byte[]> r = device.rewrite;
+			return r == null ? payload : r.apply(payload.clone());
+		}
 	}
 
 	static final class ReplayingManager extends RootEvolutionManager {
@@ -665,7 +705,8 @@ final class RootEvolutionTestBed {
 				@Override
 				public void start(Sender sender) {
 					sender.send(RootEvolutionRecord.hello(epoch,
-							new byte[RootEvolutionRecord.MAC_LENGTH], (byte) 0));
+							new byte[RootEvolutionRecord.MAC_LENGTH],
+							RootEvolutionRecord.FLAG_SEPARATED_EVOLUTION));
 				}
 
 				@Override

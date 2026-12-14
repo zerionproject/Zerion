@@ -112,7 +112,9 @@ public class ContactExchangeMandatoryHybridIdentityTest
 		alice.getIoExecutor().execute(() -> {
 			try {
 				alice.getContactExchangeManager().exchangeContacts(
-						aliceConnection, masterKey, true, true);
+						aliceConnection,
+						new SecretKey(masterKey.getBytes().clone()),
+						getSecretKey(), true, true);
 			} catch (Throwable t) {
 				aliceError.set(t);
 			} finally {

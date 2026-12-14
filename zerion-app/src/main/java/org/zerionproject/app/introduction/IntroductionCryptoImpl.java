@@ -29,23 +29,17 @@ import javax.inject.Inject;
 import static org.zerionproject.core.api.crypto.PostQuantumConstants.HYBRID_SIGNATURE_BYTES;
 
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ACTIVATE_MAC;
-import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ALICE_ACTIVATE_KEY;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ALICE_ACTIVATE_KEY_V2;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ALICE_AUTH_MAC_KEY_V2;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ALICE_AUTH_NONCE_KEY_V2;
-import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ALICE_MAC_KEY;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_AUTH_MAC;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_AUTH_NONCE;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_AUTH_SECRET_V2;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_AUTH_SIGN;
-import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_BOB_ACTIVATE_KEY;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_BOB_ACTIVATE_KEY_V2;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_BOB_AUTH_MAC_KEY_V2;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_BOB_AUTH_NONCE_KEY_V2;
-import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_BOB_MAC_KEY;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_FINAL_SECRET_V2;
-import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_MASTER_KEY;
-import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_PRE_MASTER_KEY;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ROOT_KEY_V2;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_SESSION_ID;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_SHARED_SECRET_V2;
@@ -94,32 +88,6 @@ class IntroductionCryptoImpl implements IntroductionCrypto {
 	}
 
 	@Override
-	@SuppressWarnings("ConstantConditions")
-	public SecretKey deriveMasterKey(IntroduceeSession s)
-			throws GeneralSecurityException {
-		return deriveMasterKey(
-				s.getLocal().ephemeralPublicKey,
-				s.getLocal().ephemeralPrivateKey,
-				s.getRemote().ephemeralPublicKey,
-				s.getLocal().alice
-		);
-	}
-
-	SecretKey deriveMasterKey(PublicKey publicKey, PrivateKey privateKey,
-			PublicKey remotePublicKey, boolean alice)
-			throws GeneralSecurityException {
-		KeyPair keyPair = new KeyPair(publicKey, privateKey);
-		return crypto.deriveSharedSecret(
-				LABEL_MASTER_KEY,
-				remotePublicKey,
-				keyPair,
-				new byte[] {MAJOR_VERSION},
-				alice ? publicKey.getEncoded() : remotePublicKey.getEncoded(),
-				alice ? remotePublicKey.getEncoded() : publicKey.getEncoded()
-		);
-	}
-
-	@Override
 	public byte[][] generateMlKemEphemeralKeyPair() {
 		MlKemKeyPair kp = mlKemProvider.generateKeyPair();
 		return new byte[][] {
@@ -149,39 +117,6 @@ class IntroductionCryptoImpl implements IntroductionCrypto {
 	@Override
 	public byte[] decapsulateMlKem(byte[] localMlKemPriv, byte[] ciphertext) {
 		return mlKemProvider.decapsulate(localMlKemPriv, ciphertext);
-	}
-
-	@Override
-	@SuppressWarnings("ConstantConditions")
-	public SecretKey derivePreMasterKey(IntroduceeSession s, byte[] kemSecret)
-			throws GeneralSecurityException {
-		SecretKey dhMasterKey = deriveMasterKey(s);
-		return crypto.deriveKey(LABEL_PRE_MASTER_KEY, dhMasterKey, kemSecret);
-	}
-
-	@Override
-	@SuppressWarnings("ConstantConditions")
-	public SecretKey deriveFinalMasterKey(IntroduceeSession s,
-			byte[] aliceKemSecret, byte[] bobKemSecret)
-			throws GeneralSecurityException {
-		SecretKey dhMasterKey = deriveMasterKey(s);
-		return crypto.deriveKey(LABEL_MASTER_KEY, dhMasterKey,
-				aliceKemSecret, bobKemSecret);
-	}
-
-	@Override
-	public SecretKey deriveMacKey(SecretKey masterKey, boolean alice) {
-		return crypto.deriveKey(
-				alice ? LABEL_ALICE_MAC_KEY : LABEL_BOB_MAC_KEY,
-				masterKey
-		);
-	}
-
-	@Override
-	public SecretKey deriveActivateKey(SecretKey finalMasterKey,
-			boolean alice) {
-		return crypto.deriveKey(alice ? LABEL_ALICE_ACTIVATE_KEY
-				: LABEL_BOB_ACTIVATE_KEY, finalMasterKey);
 	}
 
 	@Override
@@ -220,9 +155,6 @@ class IntroductionCryptoImpl implements IntroductionCrypto {
 		} catch (FormatException e) {
 			throw new GeneralSecurityException();
 		}
-		if (!KeySchedule.separated(localVersion, remoteVersion)) {
-			throw new GeneralSecurityException();
-		}
 		return deriveSeparatedSharedSecret(local.ephemeralPublicKey,
 				local.ephemeralPrivateKey, remote.ephemeralPublicKey,
 				local.alice, local.alice ? localVersion : remoteVersion,
@@ -232,7 +164,8 @@ class IntroductionCryptoImpl implements IntroductionCrypto {
 	SecretKey deriveSeparatedSharedSecret(PublicKey publicKey,
 			PrivateKey privateKey, PublicKey remotePublicKey, boolean alice,
 			int aliceVersion, int bobVersion) throws GeneralSecurityException {
-		if (!KeySchedule.separated(aliceVersion, bobVersion)
+		if (aliceVersion < KeySchedule.SEPARATED_VERSION
+				|| bobVersion < KeySchedule.SEPARATED_VERSION
 				|| aliceVersion > KeySchedule.MAX_VERSION
 				|| bobVersion > KeySchedule.MAX_VERSION) {
 			throw new GeneralSecurityException();
@@ -296,15 +229,6 @@ class IntroductionCryptoImpl implements IntroductionCrypto {
 				macKey,
 				inputs
 		);
-	}
-
-	@Override
-	@SuppressWarnings("ConstantConditions")
-	public void verifyAuthMac(byte[] mac, IntroduceeSession s,
-			AuthorId localAuthorId) throws GeneralSecurityException {
-		verifyAuthMac(mac, new SecretKey(s.getRemote().macKey),
-				s.getIntroducer().getId(), localAuthorId, s.getLocal(),
-				s.getRemote().author.getId(), s.getRemote());
 	}
 
 	@Override
@@ -375,15 +299,6 @@ class IntroductionCryptoImpl implements IntroductionCrypto {
 				new HybridSignaturePrivateKey(privateKey.getEncoded(),
 						localMlDsaPriv);
 		return crypto.hybridSign(LABEL_AUTH_SIGN, nonce, hybridKey);
-	}
-
-	@Override
-	@SuppressWarnings("ConstantConditions")
-	public void verifySignature(byte[] signature, IntroduceeSession s)
-			throws GeneralSecurityException {
-		SecretKey macKey = new SecretKey(s.getRemote().macKey);
-		verifySignature(macKey, s.getRemote().author.getPublicKey(), signature,
-				s.getRemote().mlDsaPubKey);
 	}
 
 	@Override

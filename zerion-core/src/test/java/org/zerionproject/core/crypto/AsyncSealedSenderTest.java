@@ -1,5 +1,6 @@
 package org.zerionproject.core.crypto;
 
+import org.zerionproject.core.api.FormatException;
 import org.zerionproject.core.api.crypto.CryptoComponent;
 import org.zerionproject.core.api.crypto.KeyPair;
 import org.zerionproject.core.crypto.async.AsyncEnvelope;
@@ -8,13 +9,18 @@ import org.zerionproject.core.system.SystemClock;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
+import java.security.GeneralSecurityException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.zerionproject.core.api.crypto.PostQuantumConstants.HYBRID_SIGNATURE_BYTES;
 
 public class AsyncSealedSenderTest {
 
@@ -26,6 +32,7 @@ public class AsyncSealedSenderTest {
 	private KeyPair rIdAgree;
 	private KeyPair rPrekey;
 	private KeyPair sIdSig;
+	private byte[] defaultLinkKey;
 
 	@Before
 	public void setUp() {
@@ -36,6 +43,7 @@ public class AsyncSealedSenderTest {
 		rIdAgree = crypto.generateHybridAgreementKeyPair();
 		rPrekey = crypto.generateHybridAgreementKeyPair();
 		sIdSig = crypto.generateHybridSignatureKeyPair();
+		defaultLinkKey = bytes(AsyncSealedSender.LINK_KEY_BYTES);
 	}
 
 	private AsyncSealedSender.SealRequest sealRequest(byte[] payload) {
@@ -47,16 +55,23 @@ public class AsyncSealedSenderTest {
 		r.recipientIdentitySigPub = rIdSig.getPublic().getEncoded();
 		r.recipientIdentityAgreePub = rIdAgree.getPublic().getEncoded();
 		r.senderIdentitySigPub = sIdSig.getPublic().getEncoded();
-		r.senderIdentitySigPrivateKey = sIdSig.getPrivate();
 		r.messageType = 5;
 		r.payload = payload;
 		r.ttl = 3600L;
 		r.dedupId = bytes(AsyncEnvelope.DEDUP_ID_BYTES);
 		r.sendTimestamp = 123456789L;
+		r.senderLinkKey = defaultLinkKey;
 		return r;
 	}
 
-	private AsyncSealedSender.OpenRequest openRequest() {
+	private AsyncSealedSender.SealRequest requestWithoutLinkKey(
+			byte[] payload) {
+		AsyncSealedSender.SealRequest r = sealRequest(payload);
+		r.senderLinkKey = null;
+		return r;
+	}
+
+	private AsyncSealedSender.OpenRequest openRequestWithoutLinkKeys() {
 		AsyncSealedSender.OpenRequest o = new AsyncSealedSender.OpenRequest();
 		o.recipientAgreementKeyPair = rPrekey;
 		o.recipientIdentitySigPub = rIdSig.getPublic().getEncoded();
@@ -64,8 +79,12 @@ public class AsyncSealedSenderTest {
 		return o;
 	}
 
+	private AsyncSealedSender.OpenRequest openRequest() {
+		return openRequest(defaultLinkKey);
+	}
+
 	private AsyncSealedSender.OpenRequest openRequest(byte[] linkKey) {
-		AsyncSealedSender.OpenRequest o = openRequest();
+		AsyncSealedSender.OpenRequest o = openRequestWithoutLinkKeys();
 		byte[] senderPub = sIdSig.getPublic().getEncoded();
 		o.senderLinkKeys = peer -> java.util.Arrays.equals(peer, senderPub)
 				? linkKey : null;
@@ -172,7 +191,6 @@ public class AsyncSealedSenderTest {
 		assertEquals(123456789L, m.getSendTimestamp());
 		assertArrayEquals(sIdSig.getPublic().getEncoded(),
 				m.getSenderIdentitySigPub());
-		assertTrue(m.isKeyed());
 	}
 
 	@Test
@@ -188,48 +206,91 @@ public class AsyncSealedSenderTest {
 			throws Exception {
 		byte[] linkKey = bytes(AsyncSealedSender.LINK_KEY_BYTES);
 		byte[] envelope = sealer.seal(keyedRequest("x".getBytes(), linkKey));
-		expectFailure(envelope, openRequest());
-		AsyncSealedSender.OpenRequest none = openRequest();
+		expectFormatException(envelope, openRequestWithoutLinkKeys());
+		AsyncSealedSender.OpenRequest none = openRequestWithoutLinkKeys();
 		none.senderLinkKeys = peer -> null;
-		expectFailure(envelope, none);
+		expectFormatException(envelope, none);
 	}
 
 	@Test
-	public void keyedRecordIsNeverAcceptedAsASignedOne() throws Exception {
-		byte[] linkKey = bytes(AsyncSealedSender.LINK_KEY_BYTES);
-		byte[] envelope = sealer.seal(keyedRequest("x".getBytes(), linkKey));
-		expectFailure(envelope, openRequest());
+	public void sealWithoutALinkKeyThrowsBeforeAnyKeyIsGenerated()
+			throws Exception {
+		List<String> calls = new ArrayList<>();
+		CryptoComponent recording = (CryptoComponent) Proxy.newProxyInstance(
+				CryptoComponent.class.getClassLoader(),
+				new Class<?>[] {CryptoComponent.class},
+				(proxy, method, args) -> {
+					calls.add(method.getName());
+					try {
+						return method.invoke(crypto, args);
+					} catch (InvocationTargetException e) {
+						throw e.getCause();
+					}
+				});
+		AsyncSealedSender recordingSealer = new AsyncSealedSender(recording);
+		try {
+			recordingSealer.seal(requestWithoutLinkKey("x".getBytes()));
+			fail("expected GeneralSecurityException");
+		} catch (GeneralSecurityException expected) {
+		}
+		assertEquals(new ArrayList<String>(), calls);
+		byte[] envelope = recordingSealer.seal(sealRequest("x".getBytes()));
+		assertTrue(calls.contains("generateHybridAgreementKeyPair"));
+		assertArrayEquals("x".getBytes(),
+				sealer.open(envelope, openRequest()).getPayload());
 	}
 
 	@Test
-	public void signedRecordIsNeverAcceptedAsAKeyedOne() throws Exception {
-		byte[] linkKey = bytes(AsyncSealedSender.LINK_KEY_BYTES);
-		byte[] envelope = sealer.seal(sealRequest("x".getBytes()));
-		AsyncSealedSender.OpenedMessage m =
-				sealer.open(envelope, openRequest(linkKey));
-		assertFalse(m.isKeyed());
-		AsyncSealedSender.OpenRequest refusing = openRequest();
-		refusing.senderLinkKeys = peer -> {
-			throw new AssertionError("a signed record asks for no link key");
-		};
-		assertFalse(sealer.open(envelope, refusing).isKeyed());
-	}
-
-	@Test
-	public void signedRecordStillOpensWhenLinkKeysAreHeld()
+	public void signedEnvelopeWithAValidSignatureIsRefused()
 			throws Exception {
 		byte[] payload = "signed as before".getBytes();
-		byte[] envelope = sealer.seal(sealRequest(payload));
-		AsyncSealedSender.OpenedMessage m = sealer.open(envelope,
-				openRequest(bytes(AsyncSealedSender.LINK_KEY_BYTES)));
-		assertArrayEquals(payload, m.getPayload());
-		assertFalse(m.isKeyed());
+		byte[] envelope = EarlierMeshForms.signedEnvelope(crypto,
+				requestWithoutLinkKey(payload), sIdSig.getPrivate());
+		assertTrue(EarlierMeshForms.signedEnvelopeSignatureHolds(crypto,
+				envelope, openRequestWithoutLinkKeys()));
+		expectFormatException(envelope, openRequestWithoutLinkKeys());
+		expectFormatException(envelope, openRequest());
+		AsyncSealedSender.OpenRequest neverAsked =
+				openRequestWithoutLinkKeys();
+		neverAsked.senderLinkKeys = peer -> {
+			throw new AssertionError("a signed record asks for no link key");
+		};
+		expectFormatException(envelope, neverAsked);
+	}
+
+	@Test
+	public void keyedEnvelopeWithNonZeroPaddingIsRefused() throws Exception {
+		int paddingBytes = HYBRID_SIGNATURE_BYTES
+				- AsyncSealedSender.TAG_BYTES;
+		byte[] payload = "padded".getBytes();
+		byte[] clean = EarlierMeshForms.keyedEnvelopeWithPadding(crypto,
+				sealRequest(payload), defaultLinkKey,
+				new byte[paddingBytes]);
+		assertArrayEquals(payload,
+				sealer.open(clean, openRequest()).getPayload());
+		for (int pos : new int[] {0, paddingBytes / 2, paddingBytes - 1}) {
+			for (int bit : new int[] {0x01, 0x80}) {
+				byte[] padding = new byte[paddingBytes];
+				padding[pos] = (byte) bit;
+				byte[] envelope = EarlierMeshForms.keyedEnvelopeWithPadding(
+						crypto, sealRequest(payload), defaultLinkKey,
+						padding);
+				expectFormatException(envelope, openRequest());
+			}
+		}
+		byte[] cancelling = new byte[paddingBytes];
+		cancelling[3] = 0x40;
+		cancelling[4] = 0x40;
+		expectFormatException(EarlierMeshForms.keyedEnvelopeWithPadding(
+				crypto, sealRequest(payload), defaultLinkKey, cancelling),
+				openRequest());
 	}
 
 	@Test
 	public void keyedAndSignedEnvelopesHaveTheSameLength() throws Exception {
 		byte[] payload = bytes(300);
-		byte[] signed = sealer.seal(sealRequest(payload));
+		byte[] signed = EarlierMeshForms.signedEnvelope(crypto,
+				requestWithoutLinkKey(payload), sIdSig.getPrivate());
 		byte[] keyed = sealer.seal(keyedRequest(payload,
 				bytes(AsyncSealedSender.LINK_KEY_BYTES)));
 		assertEquals(signed.length, keyed.length);
@@ -261,6 +322,15 @@ public class AsyncSealedSenderTest {
 
 	private void expectFailure(byte[] envelope) {
 		expectFailure(envelope, openRequest());
+	}
+
+	private void expectFormatException(byte[] envelope,
+			AsyncSealedSender.OpenRequest o) throws Exception {
+		try {
+			sealer.open(envelope, o);
+			fail("expected FormatException");
+		} catch (FormatException expected) {
+		}
 	}
 
 	private void expectFailure(byte[] envelope,

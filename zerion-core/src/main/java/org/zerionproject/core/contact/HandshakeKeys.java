@@ -12,23 +12,12 @@ final class HandshakeKeys {
 	private final SecretKey confirmationKey;
 	private final SecretKey exchangeKey;
 	private final SecretKey rootKey;
-	private final boolean separated;
 
-	private HandshakeKeys(SecretKey confirmationKey, SecretKey exchangeKey,
-			SecretKey rootKey, boolean separated) {
+	HandshakeKeys(SecretKey confirmationKey, SecretKey exchangeKey,
+			SecretKey rootKey) {
 		this.confirmationKey = confirmationKey;
 		this.exchangeKey = exchangeKey;
 		this.rootKey = rootKey;
-		this.separated = separated;
-	}
-
-	static HandshakeKeys legacy(SecretKey masterKey) {
-		return new HandshakeKeys(masterKey, masterKey, masterKey, false);
-	}
-
-	static HandshakeKeys separated(SecretKey confirmationKey,
-			SecretKey exchangeKey, SecretKey rootKey) {
-		return new HandshakeKeys(confirmationKey, exchangeKey, rootKey, true);
 	}
 
 	SecretKey getConfirmationKey() {
@@ -41,10 +30,6 @@ final class HandshakeKeys {
 
 	SecretKey getRootKey() {
 		return rootKey;
-	}
-
-	boolean isSeparated() {
-		return separated;
 	}
 
 	void clear() {

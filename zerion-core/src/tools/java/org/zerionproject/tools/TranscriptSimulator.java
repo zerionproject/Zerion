@@ -373,8 +373,7 @@ public final class TranscriptSimulator {
 				Arrays.equals(peer, senderPub) ? linkKey : null;
 		try {
 			AsyncSealedSender.OpenedMessage m = sealer.open(envelope, o);
-			return m.isKeyed()
-					&& Arrays.equals(m.getPayload(), in.text)
+			return Arrays.equals(m.getPayload(), in.text)
 					&& Arrays.equals(m.getSenderIdentitySigPub(), senderPub)
 					&& m.getSendTimestamp() == in.sendTimestamp
 					&& m.getMessageType() == in.messageType;

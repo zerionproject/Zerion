@@ -67,20 +67,10 @@ final class RootEvolutionRecord {
 				new byte[] {flags});
 	}
 
-	static byte[] init(long epoch, byte[] replaces, byte[] x25519,
-			byte[] ek) {
-		return init(VERSION, epoch, replaces, x25519, ek);
-	}
-
 	static byte[] init(byte version, long epoch, byte[] replaces,
 			byte[] x25519, byte[] ek) {
 		return encode(checkEvolutionVersion(version), KIND_INIT, epoch,
 				replaces, x25519, ek);
-	}
-
-	static byte[] resp(long epoch, byte[] x25519, byte[] ciphertext,
-			byte[] confirm) {
-		return resp(VERSION, epoch, x25519, ciphertext, confirm);
 	}
 
 	static byte[] resp(byte version, long epoch, byte[] x25519,
@@ -89,17 +79,9 @@ final class RootEvolutionRecord {
 				x25519, ciphertext, confirm);
 	}
 
-	static byte[] confirm(long epoch, byte[] mac) {
-		return confirm(VERSION, epoch, mac);
-	}
-
 	static byte[] confirm(byte version, long epoch, byte[] mac) {
 		return encode(checkEvolutionVersion(version), KIND_CONFIRM, epoch,
 				mac);
-	}
-
-	static byte[] done(long epoch, byte[] mac) {
-		return done(VERSION, epoch, mac);
 	}
 
 	static byte[] done(byte version, long epoch, byte[] mac) {
@@ -107,10 +89,13 @@ final class RootEvolutionRecord {
 	}
 
 	private static byte checkEvolutionVersion(byte version) {
-		if (version != VERSION && version != VERSION_SEPARATED) {
-			throw new IllegalArgumentException();
-		}
+		if (version != VERSION_SEPARATED) throw new IllegalArgumentException();
 		return version;
+	}
+
+	private static boolean isEvolutionKind(byte kind) {
+		return kind == KIND_INIT || kind == KIND_RESP || kind == KIND_CONFIRM
+				|| kind == KIND_DONE;
 	}
 
 	static byte[][] identity(byte[] mlDsaPublicKey, byte[] signature) {
@@ -136,9 +121,7 @@ final class RootEvolutionRecord {
 		byte version = payload[0];
 		if (version != VERSION && version != VERSION_SEPARATED) return null;
 		byte kind = payload[1];
-		if (version == VERSION_SEPARATED && kind != KIND_INIT
-				&& kind != KIND_RESP && kind != KIND_CONFIRM
-				&& kind != KIND_DONE) {
+		if ((version == VERSION_SEPARATED) != isEvolutionKind(kind)) {
 			throw new FormatException();
 		}
 		long epoch = ByteUtils.readUint64(payload, 2);

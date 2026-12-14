@@ -144,7 +144,8 @@ public class RootEvolutionStallWarningTest {
 
 	private static byte[] greeting(int flags) {
 		return RootEvolutionRecord.hello(0,
-				new byte[RootEvolutionRecord.MAC_LENGTH], (byte) flags);
+				new byte[RootEvolutionRecord.MAC_LENGTH],
+				(byte) (flags | RootEvolutionRecord.FLAG_SEPARATED_EVOLUTION));
 	}
 
 	private static SessionConnection session(RootEvolution evolution) {
@@ -771,7 +772,8 @@ public class RootEvolutionStallWarningTest {
 		offered.onRecord(greeting(
 				FLAG_ENFORCES_EVOLUTION | FLAG_EVOLUTION_PAUSED));
 		assertEquals(1, m.peerPausesRemembered());
-		offered.onRecord(RootEvolutionRecord.init(0,
+		offered.onRecord(RootEvolutionRecord.init(
+				RootEvolutionRecord.VERSION_SEPARATED, 0,
 				new byte[RootEvolutionRecord.MAC_LENGTH],
 				bed.crypto.generateAgreementKeyPair().getPublic().getEncoded(),
 				bed.mlKem.generateKeyPair().getEncapsulationKey()));
@@ -902,7 +904,8 @@ public class RootEvolutionStallWarningTest {
 			alice.store.markOutOfSync(BOB, true);
 			RootEvolution ungreeted = new RootEvolution(m, BOB, true);
 			ungreeted.start(silent());
-			assertFalse("a paused side waited for the greeting",
+			assertEquals("a paused side waited for the greeting only from"
+					+ " a peer not recorded as enforcing", !renews,
 					ungreeted.holdsUserRecords());
 			ungreeted.onPeerStreamAuthenticated(0);
 			ungreeted.close();
@@ -928,7 +931,9 @@ public class RootEvolutionStallWarningTest {
 			alice.store.markOutOfSync(BOB, true);
 			RootEvolution unauthenticated = new RootEvolution(m, BOB, true);
 			unauthenticated.start(silent());
-			assertFalse(unauthenticated.holdsUserRecords());
+			assertTrue("a contact that never greeted was given records",
+					unauthenticated.holdsUserRecords());
+			assertFalse(unauthenticated.acceptsUserRecords());
 			unauthenticated.close();
 			assertTrue("a connection on which nothing authenticated cleared"
 					+ " the out of sync mark", alice.store.isOutOfSync(BOB));

@@ -25,11 +25,10 @@ envelopes; the envelope protects them.
   KEM ciphertext, a time-to-live and a deduplication identifier (see the
   visibility column below).
 - The recipient authenticates the sender after opening, from an authenticator
-  inside the sealed record: from 3.0.19, toward a contact that has announced
-  messaging minor version 17 at any time, a tag under a key only the two hold;
-  toward a contact whose known version is below 17 and that never announced
-  17, the sender's account signature. A relay cannot see who sent the
-  envelope.
+  inside the sealed record: from 3.0.20 always a tag under a key only the two
+  hold. Up to 3.0.19, toward a contact whose known version was below 17 and
+  that never announced 17, it was the sender's account signature. A relay
+  cannot see who sent the envelope.
 
 ## Primitive sizes
 
@@ -94,17 +93,17 @@ dedupId[16]
 sendTimestamp[8]  (uint64)
 ```
 
-followed by a 3373-byte trailer in one of two forms:
+followed by a 3373-byte trailer. From 3.0.20 it has one form, the keyed one:
 
 ```
-signed:  signature[3373]   hybrid Ed25519 + ML-DSA-65 over the transcript and the prefix above
 keyed:   tag[32]           MAC over the transcript and the prefix above
          padding[3341]     all zero
 ```
 
-Both trailers have the same length, so the record, the AEAD blob and the whole
-envelope are the same size whichever form the sender used, and nothing a relay
-sees differs; the envelope version stays `0x01`.
+Up to 3.0.19 the trailer could also be signed, `signature[3373]`, a hybrid
+Ed25519 + ML-DSA-65 signature over the transcript and the prefix above. Both
+trailers have the same length, so the envelope is the same size in either
+release and nothing a relay sees differs; the envelope version stays `0x01`.
 
 **Keyed trailer (from 3.0.19).** Two contacts whose phones both run 3.0.19 or
 later exchange mesh link keys over their Tor connection (`MeshLinkKeys`: each
@@ -124,7 +123,13 @@ a keyed envelope is refused at the recipient; the text and group senders
 reseal and send such a message again on their next pass, so the window delays
 a message but does not lose it.
 
-**Which trailer.** From 3.0.19 this phone remembers per contact, in the same database transaction that stores the contact's version update, that it announced messaging minor version 17, and never signs toward it again, whatever it announces later (`UnsignedFormsMemory`; cleared only when the contact is removed, kept across restarts and re-keys). Toward such a contact a
+**Which trailer.** From 3.0.20 every envelope is keyed. A send for which the
+sender holds no usable link key is refused before any key is made or any
+one-time prekey is used (`AsyncSealedSender.seal`, `AsyncMeshDelivery.send`),
+and the message stays queued for a later attempt; Tor delivery is unchanged.
+So a contact on 3.0.18 or earlier, which never exchanges link keys, is not
+reached over the mesh at all, and nothing is ever signed toward it. What
+follows in this paragraph describes 3.0.19. From 3.0.19 this phone remembers per contact, in the same database transaction that stores the contact's version update, that it announced messaging minor version 17, and never signs toward it again, whatever it announces later (`UnsignedFormsMemory`; cleared only when the contact is removed, kept across restarts and re-keys). Toward such a contact a
 send for which the sender holds no usable link key (none yet, or the contact
 returned this phone's own pair secret) is refused before any one-time
 prekey is used, and the message stays queued for a later attempt; Tor
@@ -138,21 +143,21 @@ announces a lower version from the start, or that the user removes and adds
 again, still receives the signed trailer. Cover frames are sealed to a
 throwaway key and a random recipient and are not records anyone can open.
 
-**Signed trailer.** Towards a contact whose known messaging version is below
-17 and that never announced 17, the trailer is the sender's hybrid account
-signature under the label `SENDER_AUTH`, as in every release up to 3.0.18. A
+**Signed trailer, up to 3.0.19.** Towards a contact whose known messaging
+version was below 17 and that never announced 17, the trailer was the
+sender's hybrid account signature under the label `SENDER_AUTH`. A
 signature is transferable: whoever holds the opened record can show others
-that this account signed this text at this time to this recipient.
+that this account signed this text at this time to this recipient. From
+3.0.20 no signed trailer is made and none is accepted, and a device holds no
+private signature key for the mesh.
 
 **Opening.** The recipient decrypts, reads the trailer, and checks that the
 inner time-to-live and deduplication identifier equal the outer ones. If the
 last 3341 bytes of the trailer are all zero the record is keyed: the recipient
 looks up the link key it holds for the sender identity it just read, refuses
-the record when it holds none, and compares the tag in constant time. Otherwise
-the record is signed and the hybrid signature is verified against that
-identity key. A genuine hybrid signature never ends in 3341 zero bytes, so a
-signed record is never taken for a keyed one, and a keyed record never reaches
-the signature check, so it is never taken for a signed one. Deciding whether
+the record when it holds none, and compares the tag in constant time. Any
+other trailer is refused; from 3.0.20 no signature is checked, so a signed
+record from an earlier release is not opened. Deciding whether
 the sender identity is a trusted contact, consuming the one-time prekey, and
 persisting the deduplication identifier are the caller's responsibility.
 
@@ -161,10 +166,11 @@ persisting the deduplication identifier are the caller's responsibility.
 A recipient publishes this bundle so senders can seal to it offline. A bundle
 is never carried over the mesh: it is sent as a private message (type 10) to
 one contact inside the authenticated one-to-one connection, so the connection
-already proves who sent it. Two versions exist.
+already proves who sent it. From 3.0.20 only version 2 is sent and accepted.
 
-Version 1 (`0x01`), sent to a contact on messaging minor version 16 or older,
-and the only version up to 3.0.18:
+Version 1 (`0x01`), sent up to 3.0.19 to a contact on messaging minor
+version 16 or older, and the only version up to 3.0.18; from 3.0.20 a
+version 1 bundle is refused when it is decoded:
 
 ```
 version[1]                0x01
@@ -184,10 +190,10 @@ Both signatures are hybrid and are verified against the bundle's own identity ke
 Version 2 (`0x02`), sent from 3.0.19 to a contact that has announced
 messaging minor version 17 or later at any time
 (`MESH_SENDER_AUTH_V2_MIN_VERSION`, remembered as for the keyed trailer
-above): the same fields with both signature fields absent, 6746 bytes
-shorter. To a contact whose version is not known yet no bundle is sent; the
-bundle follows when its version update arrives (`MeshBundleManager`), so a
-new contact on 3.0.19 never receives a version 1 bundle.
+above), and from 3.0.20 the only version: the same fields with both
+signature fields absent, 6746 bytes shorter. To a contact whose version is
+not known yet, or below 17 and never 17, no bundle is sent
+(`MeshBundleManager`).
 
 ```
 version[1]                0x02
@@ -205,13 +211,12 @@ they bind the keys to the account that sent them, which the receiver checks
 anyway by comparing `identitySigPub` with the sending contact's identity key,
 and they are a transferable proof that this account published these keys,
 which a recipient could show to others. Version 2 removes that proof. A
-receiver accepts a bundle only from a contact, only when `identitySigPub` is
-that contact's hybrid identity key, and, for version 1, only when both
-signatures verify; a version 2 bundle whose identity key is not the sending
-contact's is dropped, and the bundle store used without a contact list
-(`MeshBundleStore` without a `ContactManager`) accepts signed bundles only.
-Version 1 bundles are still accepted from any contact and are still sent to
-a contact whose known version is below 17 and that never announced 17. The envelope built from either version is the same: the
+receiver accepts a bundle only from a contact and only when
+`identitySigPub` is that contact's hybrid identity key; a bundle whose
+identity key is not the sending contact's is dropped, and the bundle store
+used without a contact list (`MeshBundleStore` without a `ContactManager`)
+accepts none. Up to 3.0.19 version 1 bundles were accepted from any contact
+when both signatures verified. The envelope built from either version is the same: the
 transcript carries the recipient's identity keys and prekeys, not the bundle
 version or its signatures, so a sender that holds a version 2 bundle seals
 exactly as one that holds version 1, and the cover and padding sizes of the

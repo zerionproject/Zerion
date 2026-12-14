@@ -18,6 +18,8 @@ import org.zerionproject.app.introduction.IntroductionTestNet.Party;
 import org.zerionproject.app.introduction.IntroductionTestNet.Recorder;
 import org.zerionproject.app.introduction.IntroductionTestNet.Sent;
 import org.zerionproject.app.introduction.IntroductionTestNet.Transition;
+import org.zerionproject.app.introduction.IntroduceeSession.Local;
+import org.zerionproject.app.introduction.IntroduceeSession.Remote;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -28,38 +30,33 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import javax.annotation.Nullable;
 import javax.inject.Inject;
 
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ACTIVATE_MAC;
-import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ALICE_ACTIVATE_KEY;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ALICE_ACTIVATE_KEY_V2;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ALICE_AUTH_MAC_KEY_V2;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ALICE_AUTH_NONCE_KEY_V2;
-import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ALICE_MAC_KEY;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_AUTH_MAC;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_AUTH_NONCE;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_AUTH_SECRET_V2;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_AUTH_SIGN;
-import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_BOB_ACTIVATE_KEY;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_BOB_ACTIVATE_KEY_V2;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_BOB_AUTH_MAC_KEY_V2;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_BOB_AUTH_NONCE_KEY_V2;
-import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_BOB_MAC_KEY;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_FINAL_SECRET_V2;
-import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_MASTER_KEY;
-import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_PRE_MASTER_KEY;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_ROOT_KEY_V2;
 import static org.zerionproject.app.api.introduction.IntroductionConstants.LABEL_SHARED_SECRET_V2;
 import static org.zerionproject.app.introduction.IntroduceeState.AWAIT_ACTIVATE;
 import static org.zerionproject.app.introduction.IntroduceeState.AWAIT_AUTH;
 import static org.zerionproject.app.introduction.IntroduceeState.LOCAL_ACCEPTED;
 import static org.zerionproject.app.introduction.IntroduceeState.REMOTE_ACCEPTED;
+import static org.zerionproject.core.test.TestUtils.getRandomBytes;
 import static org.zerionproject.app.introduction.IntroduceeState.START;
 import static org.zerionproject.app.introduction.IntroductionConstants.SESSION_KEY_MASTER_KEY;
 import static org.zerionproject.app.introduction.KeySchedule.ANNOUNCEMENT_ID;
 import static org.zerionproject.app.introduction.KeySchedule.ANNOUNCEMENT_KEY;
 import static org.zerionproject.app.introduction.KeySchedule.CURRENT_VERSION;
-import static org.zerionproject.app.introduction.KeySchedule.EARLIER_VERSION;
 import static org.zerionproject.app.introduction.KeySchedule.SEPARATED_VERSION;
 import static org.zerionproject.app.introduction.MessageType.ABORT;
 import static org.zerionproject.app.introduction.MessageType.ACCEPT;
@@ -83,9 +80,12 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 	};
 
 	private static final String[] EARLIER_LABELS = {
-			LABEL_MASTER_KEY, LABEL_PRE_MASTER_KEY, LABEL_ALICE_MAC_KEY,
-			LABEL_BOB_MAC_KEY, LABEL_ALICE_ACTIVATE_KEY,
-			LABEL_BOB_ACTIVATE_KEY
+			"org.zerionproject.app.introduction/MASTER_KEY",
+			"org.zerionproject.app.introduction/PRE_MASTER_KEY",
+			"org.zerionproject.app.introduction/ALICE_MAC_KEY",
+			"org.zerionproject.app.introduction/BOB_MAC_KEY",
+			"org.zerionproject.app.introduction/ALICE_ACTIVATE_KEY",
+			"org.zerionproject.app.introduction/BOB_ACTIVATE_KEY"
 	};
 
 	private static final String[] STORED_SESSION_KEYS = {
@@ -133,10 +133,10 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 		messageParser = component.getMessageParser();
 	}
 
-	private IntroductionTestNet net(int aliceVersion, int bobVersion) {
+	private IntroductionTestNet net() {
 		return new IntroductionTestNet(clientHelper, cryptoComponent,
 				mlKemProvider, authorFactory, metadataEncoder, metadataParser,
-				messageEncoder, messageParser, aliceVersion, bobVersion);
+				messageEncoder, messageParser);
 	}
 
 	private static <T> T only(List<T> list) {
@@ -178,9 +178,16 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 		assertFalse(usesAny(p.recorder, EARLIER_LABELS));
 	}
 
-	private static void assertEarlier(Party p) {
-		assertTrue(p.recorder.usesLabel(LABEL_PRE_MASTER_KEY));
+	private static void assertNeverEarlier(Party p) throws Exception {
+		for (Sent accept : p.sent(ACCEPT)) assertTrue(announces(accept));
+		assertFalse(usesAny(p.recorder, EARLIER_LABELS));
+	}
+
+	private static void assertDerivedNothing(Party p) {
 		assertFalse(usesAny(p.recorder, SEPARATED_LABELS));
+		assertFalse(usesAny(p.recorder, EARLIER_LABELS));
+		assertTrue(p.sent(AUTH).isEmpty());
+		assertFalse(p.sent(ABORT).isEmpty());
 	}
 
 	private static void assertCompleted(IntroductionTestNet net)
@@ -198,6 +205,7 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 			assertNotNull(s);
 			assertEquals(START, s.getState());
 			assertNull(s.getMasterKey());
+			assertNeverEarlier(p);
 		}
 		assertArrayEquals(net.alice().contactRoots.get(0),
 				net.bob().contactRoots.get(0));
@@ -223,8 +231,7 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 			assertNull(s.getRemote().macKey);
 			assertNull(s.getLocal().ownKemSecret);
 			assertTrue(p.recorder.derivations(LABEL_ROOT_KEY_V2).isEmpty());
-			assertTrue(p.recorder.calls("deriveKey", LABEL_MASTER_KEY)
-					.isEmpty());
+			assertNeverEarlier(p);
 		}
 		assertEquals(IntroducerState.START,
 				net.introducerSession().getState());
@@ -251,6 +258,46 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 		return results;
 	}
 
+	@Nullable
+	private static Map<TransportId, TransportProperties> stripped(
+			@Nullable Map<TransportId, TransportProperties> properties) {
+		return properties == null ? null
+				: KeySchedule.withoutAnnouncement(properties);
+	}
+
+	private static IntroduceeSession earlierForm(IntroduceeSession s,
+			boolean withEarlierKeys) {
+		Local l = s.getLocal();
+		Remote r = s.getRemote();
+		Local local = new Local(l.alice, l.lastMessageId,
+				l.lastMessageTimestamp, l.ephemeralPublicKey,
+				l.ephemeralPrivateKey, stripped(l.transportProperties),
+				l.acceptTimestamp,
+				withEarlierKeys ? getRandomBytes(32) : l.macKey,
+				l.mlDsaPubKey, l.mlKemEphemeralPublicKey,
+				l.mlKemEphemeralPrivateKey, l.ownKemSecret);
+		Remote remote = new Remote(r.alice, r.author, r.lastMessageId,
+				r.ephemeralPublicKey, stripped(r.transportProperties),
+				r.acceptTimestamp,
+				withEarlierKeys ? getRandomBytes(32) : r.macKey,
+				r.mlDsaPubKey, r.mlKemEphemeralPublicKey);
+		return new IntroduceeSession(s.getSessionId(), s.getState(),
+				s.getRequestTimestamp(), s.getContactGroupId(),
+				s.getIntroducer(), local, remote,
+				withEarlierKeys ? getRandomBytes(32) : s.getMasterKey(),
+				s.getTransportKeys());
+	}
+
+	private static void assertGeneratedKeysWiped(Party p) {
+		assertFalse(p.recorder.returned.isEmpty());
+		for (Object o : p.recorder.returned) {
+			byte[] secret = o instanceof KeyPair
+					? ((KeyPair) o).getPrivate().getEncoded()
+					: ((MlKemKeyPair) o).getDecapsulationKey();
+			assertTrue(allZero(secret));
+		}
+	}
+
 	private static Map<TransportId, TransportProperties> withVersion(
 			Map<TransportId, TransportProperties> properties, String value) {
 		Map<TransportId, TransportProperties> changed =
@@ -265,7 +312,7 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 	public void twoCurrentIntroduceesSeparateTheRootFromTheKeysOfTheRun()
 			throws Exception {
 		for (boolean aliceFirst : new boolean[] {true, false}) {
-			IntroductionTestNet net = net(CURRENT_VERSION, CURRENT_VERSION);
+			IntroductionTestNet net = net();
 			net.introduceAndAccept(aliceFirst ? net.alice() : net.bob());
 			assertCompleted(net);
 			for (Party p : net.parties()) {
@@ -286,7 +333,7 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 	@Test
 	public void theRootIsNeverAKeyOrAnInputOrAWireValueDuringTheIntroduction()
 			throws Exception {
-		IntroductionTestNet net = net(CURRENT_VERSION, CURRENT_VERSION);
+		IntroductionTestNet net = net();
 		net.introduceAndAccept(net.alice());
 		assertCompleted(net);
 		for (Party p : net.parties()) {
@@ -372,7 +419,7 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 	@Test
 	public void theSecretsBehindTheSeparatedKeysAreWipedAfterUse()
 			throws Exception {
-		IntroductionTestNet net = net(CURRENT_VERSION, CURRENT_VERSION);
+		IntroductionTestNet net = net();
 		net.introduceAndAccept(net.bob());
 		assertCompleted(net);
 		String[] wiped = {
@@ -401,7 +448,7 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 	@Test
 	public void aSeparatedSessionKeepsNoKeyInStorageWhileItWaitsForTheAuth()
 			throws Exception {
-		IntroductionTestNet net = net(CURRENT_VERSION, CURRENT_VERSION);
+		IntroductionTestNet net = net();
 		int[] checked = {0};
 		net.setHook((to, type) -> {
 			if (to == null || type != AUTH) return;
@@ -424,60 +471,9 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 	}
 
 	@Test
-	public void anIntroduceeThatDoesNotAnnounceGetsTheEarlierKeySchedule()
-			throws Exception {
-		for (boolean earlierIsAlice : new boolean[] {true, false}) {
-			for (boolean earlierFirst : new boolean[] {true, false}) {
-				IntroductionTestNet net = net(
-						earlierIsAlice ? EARLIER_VERSION : CURRENT_VERSION,
-						earlierIsAlice ? CURRENT_VERSION : EARLIER_VERSION);
-				Party earlier = earlierIsAlice ? net.alice() : net.bob();
-				Party current = net.other(earlier);
-				net.introduceAndAccept(earlierFirst ? earlier : current);
-				assertCompleted(net);
-				assertFalse(announces(only(earlier.sent(ACCEPT))));
-				assertTrue(announces(only(current.sent(ACCEPT))));
-				assertTrue(announces(only(earlier.received(ACCEPT))));
-				assertEquals(clientHelper.toDictionary(earlier.properties),
-						properties(only(earlier.sent(ACCEPT))));
-				assertEquals(earlier.properties,
-						only(current.remoteProperties));
-				for (Party p : net.parties()) {
-					assertEarlier(p);
-					byte[] root = p.contactRoots.get(0);
-					assertArrayEquals(root, only(p.recorder.calls("deriveKey",
-							LABEL_MASTER_KEY)).result);
-					assertTrue(p.recorder.usedAsKey(root));
-				}
-			}
-		}
-	}
-
-	@Test
-	public void twoEarlierIntroduceesRunTheEarlierKeyScheduleUnchanged()
-			throws Exception {
-		IntroductionTestNet net = net(EARLIER_VERSION, EARLIER_VERSION);
-		net.introduceAndAccept(net.alice());
-		assertCompleted(net);
-		for (Party p : net.parties()) {
-			assertEarlier(p);
-			assertEquals(clientHelper.toDictionary(p.properties),
-					properties(only(p.sent(ACCEPT))));
-			assertEquals(clientHelper.toDictionary(p.properties),
-					properties(only(net.other(p).received(ACCEPT))));
-			byte[] root = p.contactRoots.get(0);
-			assertTrue(p.recorder.usedAsKey(root));
-			Call activateKey = only(p.recorder.derivations(
-					p == net.alice() ? LABEL_ALICE_ACTIVATE_KEY
-							: LABEL_BOB_ACTIVATE_KEY));
-			assertArrayEquals(root, only(activateKey.keys));
-		}
-	}
-
-	@Test
 	public void anIntroducerOfTheEarlierReleaseForwardsBothAnnouncements()
 			throws Exception {
-		IntroductionTestNet net = net(CURRENT_VERSION, CURRENT_VERSION);
+		IntroductionTestNet net = net();
 		net.introduceAndAccept(net.bob());
 		for (Party p : net.parties()) {
 			BdfDictionary sent = properties(only(p.sent(ACCEPT)));
@@ -498,31 +494,24 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 	}
 
 	@Test
-	public void strippingOneAnnouncementFailsTheIntroduction()
+	public void anAcceptWithoutTheAnnouncementIsRefusedInEitherRoleAndOrder()
 			throws Exception {
-		for (boolean stripAlice : new boolean[] {true, false}) {
-			for (boolean aliceFirst : new boolean[] {true, false}) {
-				IntroductionTestNet net =
-						net(CURRENT_VERSION, CURRENT_VERSION);
-				Party stripped = stripAlice ? net.alice() : net.bob();
-				Party deceived = net.other(stripped);
-				net.setRewrite((to, properties) -> to == deceived
+		for (boolean earlierIsAlice : new boolean[] {true, false}) {
+			for (boolean earlierFirst : new boolean[] {true, false}) {
+				IntroductionTestNet net = net();
+				Party earlier = earlierIsAlice ? net.alice() : net.bob();
+				Party current = net.other(earlier);
+				net.setRewrite((to, properties) -> to == current
 						? KeySchedule.withoutAnnouncement(properties)
 						: properties);
-				net.introduceAndAccept(aliceFirst ? net.alice() : net.bob());
-				assertTrue(announces(only(stripped.sent(ACCEPT))));
-				assertFalse(announces(only(deceived.received(ACCEPT))));
-				assertTrue(announces(only(deceived.sent(ACCEPT))));
-				assertTrue(announces(only(stripped.received(ACCEPT))));
+				net.introduceAndAccept(earlierFirst ? earlier : current);
+				assertFalse(announces(only(current.received(ACCEPT))));
+				assertTrue(announces(only(current.sent(ACCEPT))));
 				assertFailedWithoutAContact(net);
-				assertTrue(stripped.recorder
-						.usesLabel(LABEL_SHARED_SECRET_V2));
-				assertFalse(usesAny(stripped.recorder, EARLIER_LABELS));
-				assertTrue(deceived.recorder.usesLabel(LABEL_PRE_MASTER_KEY));
-				assertFalse(usesAny(deceived.recorder, SEPARATED_LABELS));
-				List<Boolean> checks = new ArrayList<>(authMacChecks(stripped));
-				checks.addAll(authMacChecks(deceived));
-				assertFalse(checks.isEmpty());
+				assertDerivedNothing(current);
+				if (earlierFirst) assertGeneratedKeysWiped(current);
+				List<Boolean> checks = new ArrayList<>(authMacChecks(current));
+				checks.addAll(authMacChecks(earlier));
 				assertFalse(checks.contains(Boolean.TRUE));
 			}
 		}
@@ -532,7 +521,7 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 	public void strippingBothAnnouncementsFailsTheIntroduction()
 			throws Exception {
 		for (boolean aliceFirst : new boolean[] {true, false}) {
-			IntroductionTestNet net = net(CURRENT_VERSION, CURRENT_VERSION);
+			IntroductionTestNet net = net();
 			net.setRewrite((to, properties) ->
 					KeySchedule.withoutAnnouncement(properties));
 			net.introduceAndAccept(aliceFirst ? net.alice() : net.bob());
@@ -541,35 +530,11 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 				assertFalse(announces(only(p.received(ACCEPT))));
 			}
 			assertFailedWithoutAContact(net);
-			List<Boolean> checks = new ArrayList<>();
 			for (Party p : net.parties()) {
-				assertTrue(p.recorder.usesLabel(LABEL_PRE_MASTER_KEY));
-				assertFalse(usesAny(p.recorder, SEPARATED_LABELS));
-				checks.addAll(authMacChecks(p));
+				assertDerivedNothing(p);
+				assertTrue(p.received(AUTH).isEmpty());
 			}
-			assertFalse(checks.isEmpty());
-			assertFalse(checks.contains(Boolean.TRUE));
-		}
-	}
-
-	@Test
-	public void addingAnAnnouncementForAnEarlierIntroduceeFailsTheIntroduction()
-			throws Exception {
-		for (boolean earlierIsAlice : new boolean[] {true, false}) {
-			IntroductionTestNet net = net(
-					earlierIsAlice ? EARLIER_VERSION : CURRENT_VERSION,
-					earlierIsAlice ? CURRENT_VERSION : EARLIER_VERSION);
-			Party earlier = earlierIsAlice ? net.alice() : net.bob();
-			Party current = net.other(earlier);
-			net.setRewrite((to, properties) -> to == current
-					? KeySchedule.announce(properties, SEPARATED_VERSION)
-					: properties);
-			net.introduceAndAccept(earlier);
-			assertFalse(announces(only(earlier.sent(ACCEPT))));
-			assertTrue(announces(only(current.received(ACCEPT))));
-			assertFailedWithoutAContact(net);
-			assertTrue(current.recorder.usesLabel(LABEL_SHARED_SECRET_V2));
-			assertFalse(usesAny(earlier.recorder, SEPARATED_LABELS));
+			assertGeneratedKeysWiped(aliceFirst ? net.bob() : net.alice());
 		}
 	}
 
@@ -577,7 +542,7 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 	public void changingAnAnnouncedVersionFailsTheIntroduction()
 			throws Exception {
 		for (boolean changeAlice : new boolean[] {true, false}) {
-			IntroductionTestNet net = net(CURRENT_VERSION, CURRENT_VERSION);
+			IntroductionTestNet net = net();
 			Party changed = changeAlice ? net.alice() : net.bob();
 			Party deceived = net.other(changed);
 			net.setRewrite((to, properties) -> to == deceived
@@ -601,7 +566,7 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 	public void aMalformedAnnouncementEndsTheIntroduction() throws Exception {
 		String[] values = {"1", "0", "02", "+2", "128", "x", "2 "};
 		for (String value : values) {
-			IntroductionTestNet net = net(CURRENT_VERSION, CURRENT_VERSION);
+			IntroductionTestNet net = net();
 			Party deceived = net.bob();
 			net.setRewrite((to, properties) -> to == deceived
 					? withVersion(properties, value) : properties);
@@ -615,149 +580,135 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 	}
 
 	@Test
-	public void aSessionStoredByTheEarlierCodeAfterItsAuthCompletesAsItBegan()
+	public void anEntryAddedToTheAnnouncementFailsTheIntroduction()
 			throws Exception {
-		for (boolean bothUpdate : new boolean[] {true, false}) {
-			IntroductionTestNet net = net(EARLIER_VERSION, EARLIER_VERSION);
-			List<Party> updated = new ArrayList<>();
-			net.setHook((to, type) -> {
-				if (to == null || type != AUTH) return;
-				if (!bothUpdate && to != net.alice()) return;
-				IntroduceeSession s = to.session();
-				assertNotNull(s);
-				assertEquals(AWAIT_AUTH, s.getState());
-				assertNotNull(s.getMasterKey());
-				assertNotNull(s.getLocal().macKey);
-				assertNotNull(s.getLocal().ownKemSecret);
-				assertStoredAsBefore(to, true);
-				to.setKeyScheduleVersion(CURRENT_VERSION);
-				updated.add(to);
+		for (boolean changeAlice : new boolean[] {true, false}) {
+			IntroductionTestNet net = net();
+			Party changed = changeAlice ? net.alice() : net.bob();
+			Party deceived = net.other(changed);
+			net.setRewrite((to, properties) -> {
+				if (to != deceived) return properties;
+				Map<TransportId, TransportProperties> added =
+						withVersion(properties,
+								String.valueOf(SEPARATED_VERSION));
+				added.get(ANNOUNCEMENT_ID).put("later", "value");
+				return added;
 			});
-			net.introduceAndAccept(net.bob());
-			assertEquals(bothUpdate ? 2 : 1, updated.size());
-			assertCompleted(net);
-			for (Party p : net.parties()) {
-				assertEarlier(p);
-				assertFalse(announces(only(p.sent(ACCEPT))));
-			}
+			net.introduceAndAccept(changed);
+			assertFailedWithoutAContact(net);
+			List<Boolean> checks = new ArrayList<>(authMacChecks(changed));
+			checks.addAll(authMacChecks(deceived));
+			assertFalse(checks.isEmpty());
+			assertFalse(checks.contains(Boolean.TRUE));
 		}
 	}
 
 	@Test
-	public void anAcceptSentByTheEarlierCodeKeepsItsSessionInTheEarlierForm()
+	public void aSessionStoredByTheEarlierCodeBeforeItsAuthIsRefused()
+			throws Exception {
+		IntroductionTestNet net = net();
+		List<Party> replaced = new ArrayList<>();
+		net.setHook((to, type) -> {
+			if (to == null || type != AUTH || !replaced.isEmpty()) return;
+			for (Party p : net.parties()) {
+				IntroduceeSession s = requireSession(p);
+				assertEquals(AWAIT_AUTH, s.getState());
+				p.replaceSession(earlierForm(s, true));
+				replaced.add(p);
+			}
+		});
+		net.introduceAndAccept(net.bob());
+		assertEquals(2, replaced.size());
+		assertFailedWithoutAContact(net);
+		for (Party p : net.parties()) {
+			Transition t = abortsOf(p).get(0);
+			assertEquals(AWAIT_AUTH, t.input.getState());
+			assertNotNull(t.input.getMasterKey());
+			assertEquals(6, t.inputSecrets.size());
+			assertWiped(t.inputSecrets);
+		}
+	}
+
+	@Test
+	public void aSessionStoredByTheEarlierCodeBeforeTheActivateIsRefused()
+			throws Exception {
+		IntroductionTestNet net = net();
+		List<Party> replaced = new ArrayList<>();
+		Map<Party, byte[]> roots = new HashMap<>();
+		net.setHook((to, type) -> {
+			if (to == null || type != ACTIVATE || replaced.contains(to)) {
+				return;
+			}
+			IntroduceeSession s = requireSession(to);
+			assertEquals(AWAIT_ACTIVATE, s.getState());
+			assertNotNull(s.getLocal().macKey);
+			assertNotNull(s.getRemote().macKey);
+			roots.put(to, only(to.contactRoots).clone());
+			to.replaceSession(earlierForm(s, false));
+			replaced.add(to);
+		});
+		net.introduceAndAccept(net.alice());
+		assertEquals(2, replaced.size());
+		for (Party p : net.parties()) {
+			assertArrayEquals(roots.get(p), only(p.contactRoots));
+			assertEquals(1, p.rotationRoots.size());
+			assertEquals(1, p.remoteProperties.size());
+			assertEquals(0, p.activations);
+			assertFalse(p.sent(ABORT).isEmpty());
+			IntroduceeSession s = requireSession(p);
+			assertEquals(START, s.getState());
+			assertNull(s.getLocal().macKey);
+			assertNull(s.getRemote().macKey);
+			Transition t = abortsOf(p).get(0);
+			assertEquals(AWAIT_ACTIVATE, t.input.getState());
+			assertWiped(t.inputSecrets);
+			assertNeverEarlier(p);
+		}
+	}
+
+	@Test
+	public void anAcceptSentByTheEarlierCodeIsRefusedAfterTheUpdate()
 			throws Exception {
 		for (boolean earlierIsAlice : new boolean[] {true, false}) {
-			IntroductionTestNet net = net(
-					earlierIsAlice ? EARLIER_VERSION : CURRENT_VERSION,
-					earlierIsAlice ? CURRENT_VERSION : EARLIER_VERSION);
+			IntroductionTestNet net = net();
 			Party updating = earlierIsAlice ? net.alice() : net.bob();
 			Party current = net.other(updating);
+			net.setRewrite((to, properties) -> to == current
+					? KeySchedule.withoutAnnouncement(properties)
+					: properties);
 			net.introduce();
 			updating.accept();
 			net.run();
-			updating.setKeyScheduleVersion(CURRENT_VERSION);
+			IntroduceeSession stored = requireSession(updating);
+			assertEquals(LOCAL_ACCEPTED, stored.getState());
+			updating.replaceSession(earlierForm(stored, false));
 			current.accept();
 			net.run();
-			assertCompleted(net);
-			assertFalse(announces(only(updating.sent(ACCEPT))));
-			assertTrue(announces(only(current.sent(ACCEPT))));
-			for (Party p : net.parties()) assertEarlier(p);
+			assertFailedWithoutAContact(net);
+			assertDerivedNothing(updating);
+			assertDerivedNothing(current);
 		}
 	}
 
 	@Test
-	public void aRequestAcceptedAfterTheUpdateUsesTheSeparatedForm()
+	public void aSessionWaitingForTheLocalAnswerCompletesInTheCurrentForm()
 			throws Exception {
-		IntroductionTestNet net = net(EARLIER_VERSION, CURRENT_VERSION);
-		net.introduce();
-		net.alice().setKeyScheduleVersion(CURRENT_VERSION);
-		net.alice().accept();
-		net.run();
-		net.bob().accept();
-		net.run();
-		assertCompleted(net);
-		for (Party p : net.parties()) {
-			assertSeparated(p);
-			assertTrue(announces(only(p.sent(ACCEPT))));
-		}
-	}
-
-	@Test
-	public void aSessionStoredByTheEarlierCodeBeforeTheActivateCompletesAsItBegan()
-			throws Exception {
-		for (boolean bothUpdate : new boolean[] {true, false}) {
-			IntroductionTestNet net = net(EARLIER_VERSION, EARLIER_VERSION);
-			List<Party> updated = new ArrayList<>();
-			net.setHook((to, type) -> {
-				if (to == null || type != ACTIVATE) return;
-				if (!bothUpdate && to != net.bob()) return;
-				if (updated.contains(to)) return;
-				IntroduceeSession s = to.session();
-				assertNotNull(s);
-				assertEquals(AWAIT_ACTIVATE, s.getState());
-				assertNotNull(s.getLocal().macKey);
-				assertNotNull(s.getRemote().macKey);
-				to.setKeyScheduleVersion(CURRENT_VERSION);
-				updated.add(to);
-			});
-			net.introduceAndAccept(net.alice());
-			assertEquals(bothUpdate ? 2 : 1, updated.size());
-			assertCompleted(net);
-			for (Party p : net.parties()) {
-				assertEarlier(p);
-				assertFalse(announces(only(p.sent(ACCEPT))));
-			}
-		}
-	}
-
-	@Test
-	public void aRemoteAcceptStoredBeforeTheUpdateGivesTheSeparatedForm()
-			throws Exception {
-		for (boolean earlierIsAlice : new boolean[] {true, false}) {
-			IntroductionTestNet net = net(
-					earlierIsAlice ? EARLIER_VERSION : CURRENT_VERSION,
-					earlierIsAlice ? CURRENT_VERSION : EARLIER_VERSION);
-			Party updating = earlierIsAlice ? net.alice() : net.bob();
-			Party current = net.other(updating);
+		for (boolean firstIsAlice : new boolean[] {true, false}) {
+			IntroductionTestNet net = net();
+			Party waiting = firstIsAlice ? net.alice() : net.bob();
+			Party current = net.other(waiting);
 			net.introduce();
 			current.accept();
 			net.run();
-			IntroduceeSession stored = updating.session();
+			IntroduceeSession stored = waiting.session();
 			assertNotNull(stored);
 			assertEquals(REMOTE_ACCEPTED, stored.getState());
-			updating.setKeyScheduleVersion(CURRENT_VERSION);
-			updating.accept();
+			waiting.accept();
 			net.run();
 			assertCompleted(net);
 			for (Party p : net.parties()) {
 				assertSeparated(p);
 				assertTrue(announces(only(p.sent(ACCEPT))));
-			}
-		}
-	}
-
-	@Test
-	public void strippingTheAnnouncementTowardAnEarlierIntroduceeFailsTheIntroduction()
-			throws Exception {
-		for (boolean earlierIsAlice : new boolean[] {true, false}) {
-			for (boolean earlierFirst : new boolean[] {true, false}) {
-				IntroductionTestNet net = net(
-						earlierIsAlice ? EARLIER_VERSION : CURRENT_VERSION,
-						earlierIsAlice ? CURRENT_VERSION : EARLIER_VERSION);
-				Party earlier = earlierIsAlice ? net.alice() : net.bob();
-				Party current = net.other(earlier);
-				net.setRewrite((to, properties) -> to == earlier
-						? KeySchedule.withoutAnnouncement(properties)
-						: properties);
-				net.introduceAndAccept(earlierFirst ? earlier : current);
-				assertTrue(announces(only(current.sent(ACCEPT))));
-				assertFalse(announces(only(earlier.received(ACCEPT))));
-				assertFailedWithoutAContact(net);
-				for (Party p : net.parties()) assertEarlier(p);
-				List<Boolean> checks = new ArrayList<>(authMacChecks(earlier));
-				checks.addAll(authMacChecks(current));
-				assertFalse(checks.isEmpty());
-				assertFalse(checks.contains(Boolean.TRUE));
 			}
 		}
 	}
@@ -799,11 +750,7 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 	public void anAbortLeavesEverySecretOfTheSessionAtZero()
 			throws Exception {
 		for (int scenario = 0; scenario < 5; scenario++) {
-			boolean earlierAlice = scenario == 3 || scenario == 4;
-			boolean earlierBob = scenario == 4;
-			IntroductionTestNet net = net(
-					earlierAlice ? EARLIER_VERSION : CURRENT_VERSION,
-					earlierBob ? EARLIER_VERSION : CURRENT_VERSION);
+			IntroductionTestNet net = net();
 			Party alice = net.alice();
 			Party bob = net.bob();
 			int s = scenario;
@@ -814,23 +761,33 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 				if (s == 1 && to == bob) {
 					return KeySchedule.withoutAnnouncement(properties);
 				}
-				if (s == 2 || (s == 3 && to == alice)) {
+				if (s == 2) {
 					return KeySchedule.withoutAnnouncement(properties);
 				}
-				if (s == 4 && to == bob) {
-					return KeySchedule.announce(properties, SEPARATED_VERSION);
+				if (s == 3 && to == bob) {
+					return withVersion(properties,
+							String.valueOf(SEPARATED_VERSION + 1));
+				}
+				if (s == 4 && to == alice) {
+					return withVersion(properties, "x");
 				}
 				return properties;
 			});
 			net.introduceAndAccept(alice);
 			assertFailedWithoutAContact(net);
 			for (Party p : net.parties()) {
-				Transition t = only(abortsOf(p));
-				assertEquals(AWAIT_AUTH, t.input.getState());
-				assertTrue(t.inputSecrets.size() >= 3);
-				assertWiped(t.inputSecrets);
-				assertWiped(IntroductionTestNet.secrets(t.input));
-				assertTrue(IntroductionTestNet.secrets(t.output).isEmpty());
+				List<Transition> aborts = abortsOf(p);
+				if (aborts.isEmpty()) {
+					assertEquals(START, requireSession(p).getState());
+					assertGeneratedKeysWiped(p);
+				}
+				for (Transition t : aborts) {
+					assertTrue(t.inputSecrets.size() >= 2);
+					assertWiped(t.inputSecrets);
+					assertWiped(IntroductionTestNet.secrets(t.input));
+					assertTrue(IntroductionTestNet.secrets(t.output)
+							.isEmpty());
+				}
 			}
 		}
 	}
@@ -838,124 +795,93 @@ public class IntroductionKeySeparationTest extends BrambleTestCase {
 	@Test
 	public void anAbortAfterTheKeysAreDerivedWipesTheRootAndTheActivateKeys()
 			throws Exception {
-		for (int version : new int[] {CURRENT_VERSION, EARLIER_VERSION}) {
-			IntroductionTestNet net = net(version, version);
-			net.setTime(1_000_000L);
-			net.introduceAndAccept(net.alice());
-			for (Party p : net.parties()) {
-				boolean alice = p == net.alice();
-				assertTrue(p.contactRoots.isEmpty());
-				assertTrue(p.rotationRoots.isEmpty());
-				assertTrue(p.sent(ACTIVATE).isEmpty());
-				assertFalse(p.sent(ABORT).isEmpty());
-				Transition t = only(abortsOf(p));
-				assertEquals(AWAIT_AUTH, t.input.getState());
-				assertWiped(t.inputSecrets);
-				if (version == CURRENT_VERSION) {
-					assertDerivedWiped(p, LABEL_ROOT_KEY_V2);
-					assertDerivedWiped(p, LABEL_ALICE_ACTIVATE_KEY_V2);
-					assertDerivedWiped(p, LABEL_BOB_ACTIVATE_KEY_V2);
-				} else {
-					Call root = only(p.recorder.calls("deriveKey",
-							LABEL_MASTER_KEY));
-					assertNotNull(root.derived);
-					assertTrue(allZero(root.derived.getBytes()));
-					assertDerivedWiped(p, LABEL_ALICE_ACTIVATE_KEY);
-					assertDerivedWiped(p, LABEL_BOB_ACTIVATE_KEY);
-					List<Call> preMasters =
-							p.recorder.derivations(LABEL_PRE_MASTER_KEY);
-					Call peerPreMaster = preMasters.get(preMasters.size() - 1);
-					assertNotNull(peerPreMaster.derived);
-					assertTrue(allZero(peerPreMaster.derived.getBytes()));
-					List<Call> peerMacKeys = p.recorder.derivations(
-							alice ? LABEL_BOB_MAC_KEY : LABEL_ALICE_MAC_KEY);
-					Call peerMacKey = peerMacKeys.get(peerMacKeys.size() - 1);
-					assertNotNull(peerMacKey.derived);
-					assertTrue(allZero(peerMacKey.derived.getBytes()));
-				}
-			}
+		IntroductionTestNet net = net();
+		net.setTime(1_000_000L);
+		net.introduceAndAccept(net.alice());
+		for (Party p : net.parties()) {
+			assertTrue(p.contactRoots.isEmpty());
+			assertTrue(p.rotationRoots.isEmpty());
+			assertTrue(p.sent(ACTIVATE).isEmpty());
+			assertFalse(p.sent(ABORT).isEmpty());
+			Transition t = only(abortsOf(p));
+			assertEquals(AWAIT_AUTH, t.input.getState());
+			assertWiped(t.inputSecrets);
+			assertDerivedWiped(p, LABEL_ROOT_KEY_V2);
+			assertDerivedWiped(p, LABEL_ALICE_ACTIVATE_KEY_V2);
+			assertDerivedWiped(p, LABEL_BOB_ACTIVATE_KEY_V2);
+			assertNeverEarlier(p);
 		}
 	}
 
 	@Test
 	public void aDeclineWipesTheKeysOfTheSideThatAccepted() throws Exception {
-		for (int version : new int[] {CURRENT_VERSION, EARLIER_VERSION}) {
-			IntroductionTestNet net = net(version, version);
-			net.introduce();
-			net.alice().accept();
-			net.run();
-			net.bob().decline();
-			net.run();
-			Transition t = only(abortsOf(net.alice()));
-			assertEquals(LOCAL_ACCEPTED, t.input.getState());
-			assertEquals(2, t.inputSecrets.size());
-			assertWiped(t.inputSecrets);
-			assertTrue(net.alice().contactRoots.isEmpty());
-		}
+		IntroductionTestNet net = net();
+		net.introduce();
+		net.alice().accept();
+		net.run();
+		net.bob().decline();
+		net.run();
+		Transition t = only(abortsOf(net.alice()));
+		assertEquals(LOCAL_ACCEPTED, t.input.getState());
+		assertEquals(2, t.inputSecrets.size());
+		assertWiped(t.inputSecrets);
+		assertTrue(net.alice().contactRoots.isEmpty());
+		assertNeverEarlier(net.alice());
 	}
 
 	@Test
 	public void keysMadeForAnAcceptAfterTheOtherDeclinedAreWiped()
 			throws Exception {
-		for (int version : new int[] {CURRENT_VERSION, EARLIER_VERSION}) {
-			IntroductionTestNet net = net(version, version);
-			net.introduce();
-			net.bob().decline();
-			net.run();
-			net.alice().accept();
-			net.run();
-			List<Object> made = net.alice().recorder.returned;
-			assertEquals(2, made.size());
-			boolean agreement = false;
-			boolean mlKem = false;
-			for (Object o : made) {
-				byte[] secret;
-				if (o instanceof KeyPair) {
-					secret = ((KeyPair) o).getPrivate().getEncoded();
-					agreement = true;
-				} else {
-					secret = ((MlKemKeyPair) o).getDecapsulationKey();
-					mlKem = true;
-				}
-				assertTrue(allZero(secret));
-			}
-			assertTrue(agreement && mlKem);
-			assertEquals(START, requireSession(net.alice()).getState());
-			assertTrue(net.alice().contactRoots.isEmpty());
+		IntroductionTestNet net = net();
+		net.introduce();
+		net.bob().decline();
+		net.run();
+		net.alice().accept();
+		net.run();
+		List<Object> made = net.alice().recorder.returned;
+		assertEquals(2, made.size());
+		boolean agreement = false;
+		boolean mlKem = false;
+		for (Object o : made) {
+			if (o instanceof KeyPair) agreement = true;
+			else if (o instanceof MlKemKeyPair) mlKem = true;
 		}
+		assertTrue(agreement && mlKem);
+		assertGeneratedKeysWiped(net.alice());
+		assertEquals(START, requireSession(net.alice()).getState());
+		assertTrue(net.alice().contactRoots.isEmpty());
+		assertNeverEarlier(net.alice());
 	}
 
 	@Test
 	public void theRootHandedToTheContactAndKeyManagersOutlivesTheWipe()
 			throws Exception {
-		for (int version : new int[] {CURRENT_VERSION, EARLIER_VERSION}) {
-			IntroductionTestNet net = net(version, version);
-			net.introduceAndAccept(net.bob());
-			assertCompleted(net);
-			for (Party p : net.parties()) {
-				byte[] root = p.contactRoots.get(0);
-				assertFalse(allZero(root));
-				byte[] handedToContacts = only(p.contactRootKeys).getBytes();
-				byte[] handedToKeys = only(p.rotationRootKeys).getBytes();
-				assertArrayEquals(root, handedToContacts);
-				assertArrayEquals(root, handedToKeys);
-				assertFalse(handedToContacts == handedToKeys);
-				Transition last =
-						p.transitions.get(p.transitions.size() - 1);
-				assertEquals(AWAIT_ACTIVATE, last.input.getState());
-				assertEquals(2, last.inputSecrets.size());
-				assertWiped(last.inputSecrets);
-			}
+		IntroductionTestNet net = net();
+		net.introduceAndAccept(net.bob());
+		assertCompleted(net);
+		for (Party p : net.parties()) {
+			byte[] root = p.contactRoots.get(0);
+			assertFalse(allZero(root));
+			byte[] handedToContacts = only(p.contactRootKeys).getBytes();
+			byte[] handedToKeys = only(p.rotationRootKeys).getBytes();
+			assertArrayEquals(root, handedToContacts);
+			assertArrayEquals(root, handedToKeys);
+			assertFalse(handedToContacts == handedToKeys);
+			Transition last =
+					p.transitions.get(p.transitions.size() - 1);
+			assertEquals(AWAIT_ACTIVATE, last.input.getState());
+			assertEquals(2, last.inputSecrets.size());
+			assertWiped(last.inputSecrets);
 		}
 	}
 
 	@Test
 	public void wipingASessionZeroesEachOfItsSecrets() throws Exception {
-		IntroductionTestNet net = net(EARLIER_VERSION, EARLIER_VERSION);
+		IntroductionTestNet net = net();
 		int[] checked = {0};
 		net.setHook((to, type) -> {
 			if (to == null || type != AUTH) return;
-			IntroduceeSession s = requireSession(to);
+			IntroduceeSession s = earlierForm(requireSession(to), true);
 			List<byte[]> secrets = IntroductionTestNet.secrets(s);
 			assertEquals(6, secrets.size());
 			for (byte[] secret : secrets) assertFalse(allZero(secret));

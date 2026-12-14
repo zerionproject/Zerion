@@ -165,16 +165,22 @@ public class Mode3NegativeTest extends BrambleMockTestCase {
 		byte[] keyBytes = new byte[32];
 		SecretKey key = new SecretKey(keyBytes);
 
-		HandshakeResult result1 = new HandshakeResult(key, true);
+		HandshakeResult result1 = new HandshakeResult(
+				org.zerionproject.core.test.TestUtils.getSecretKey(), key, true,
+				false, null, null, null, null);
 
 		boolean mode3_1 = result1.isMode3Capable();
 		assertFalse(mode3_1);
 
-		HandshakeResult result2 = new HandshakeResult(key, true, false);
+		HandshakeResult result2 = new HandshakeResult(
+				org.zerionproject.core.test.TestUtils.getSecretKey(), key, true,
+				false, null, null, null, null);
 		boolean mode3_2 = result2.isMode3Capable();
 		assertFalse(mode3_2);
 
-		HandshakeResult result3 = new HandshakeResult(key, true, true);
+		HandshakeResult result3 = new HandshakeResult(
+				org.zerionproject.core.test.TestUtils.getSecretKey(), key, true,
+				true, null, null, null, null);
 		boolean mode3_3 = result3.isMode3Capable();
 		assertTrue(mode3_3);
 	}
@@ -228,7 +234,9 @@ public class Mode3NegativeTest extends BrambleMockTestCase {
 		byte[] keyBytes = new byte[32];
 		SecretKey key = new SecretKey(keyBytes);
 
-		HandshakeResult classicalResult = new HandshakeResult(key, true);
+		HandshakeResult classicalResult = new HandshakeResult(
+				org.zerionproject.core.test.TestUtils.getSecretKey(), key, true,
+				false, null, null, null, null);
 
 		assertFalse("Classical handshake must never have mode3Capable=true",
 				classicalResult.isMode3Capable());

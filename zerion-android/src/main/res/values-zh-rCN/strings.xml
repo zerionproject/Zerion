@@ -3264,4 +3264,6 @@
 	<plurals name="vt_notes_count">
 		<item quantity="other">%d 条笔记</item>
 	</plurals>
+	<string name="pairing_peer_outdated">对方手机运行的是旧版 Zerion。请让对方更新后再试。</string>
+	<string name="contact_update_required_banner">此联系人需要更新 Zerion 才能继续与你交流。在对方更新之前，消息会在你的手机上等待。</string>
 </resources>

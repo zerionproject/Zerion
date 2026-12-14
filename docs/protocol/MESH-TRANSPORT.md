@@ -347,10 +347,14 @@ What an observer learns, and the limits.
 - Someone who captures the unencrypted link traffic of a linked pair sees
   the handshake and the frames, as in the open mode, but learns no key from
   them.
-- Contacts on 3.0.18 or older, and iOS, have no keys for this mode and are
-  reached over the mesh only in the open mode. After the update a contact is
-  reached in this mode only once both devices were online together and
-  exchanged their keys.
+- Contacts on 3.0.18 or older, and iOS, have no keys for this mode. Up to
+  3.0.19 they were reached over the mesh in the open mode, with envelopes
+  and prekey bundles signed by the sender. From 3.0.20 every envelope is
+  keyed under the pair's link key and every bundle is unsigned (see
+  ASYNC-SEALED-SENDER.md), so such a contact is not reached over the mesh in
+  either mode, and nothing is sealed to it; its messages wait for Tor. After
+  the update a contact is reached over the mesh only once both devices were
+  online together and exchanged their keys.
 
 ## Payload size padding
 

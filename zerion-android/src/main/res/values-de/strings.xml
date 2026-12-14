@@ -3331,4 +3331,6 @@
 		<item quantity="one">%d Notiz</item>
 		<item quantity="other">%d Notizen</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Auf dem anderen Telefon läuft eine ältere Zerion-Version. Bitte die Person um ein Update und versuche es erneut.</string>
+	<string name="contact_update_required_banner">Dieser Kontakt muss Zerion aktualisieren, damit ihr weiter schreiben könnt. Nachrichten warten auf deinem Telefon, bis das Update erfolgt ist.</string>
 </resources>

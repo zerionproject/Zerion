@@ -118,10 +118,8 @@ class HandshakeCryptoImpl implements HandshakeCrypto {
 	}
 
 	@Override
-	public HandshakeKeys deriveSessionKeys(SecretKey handshakeSecret,
-			boolean separated) {
-		if (!separated) return HandshakeKeys.legacy(handshakeSecret);
-		return HandshakeKeys.separated(
+	public HandshakeKeys deriveSessionKeys(SecretKey handshakeSecret) {
+		return new HandshakeKeys(
 				crypto.deriveKey(CONFIRMATION_KEY_LABEL, handshakeSecret),
 				crypto.deriveKey(EXCHANGE_KEY_LABEL, handshakeSecret),
 				crypto.deriveKey(ROOT_KEY_LABEL, handshakeSecret));

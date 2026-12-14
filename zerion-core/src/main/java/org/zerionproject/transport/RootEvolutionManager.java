@@ -132,7 +132,6 @@ public class RootEvolutionManager {
 	private final ScheduledThreadPoolExecutor timer = newTimer();
 	@Nullable
 	private volatile byte[][] identityRecords;
-	private volatile boolean separatedEvolution = true;
 	private volatile boolean enforcing = true;
 	private volatile long deadlineMs = EVOLUTION_DEADLINE_MS;
 	private volatile long liveIntervalMs = LIVE_EVOLUTION_INTERVAL_MS;
@@ -170,14 +169,6 @@ public class RootEvolutionManager {
 		this.identity = identity;
 	}
 
-	boolean isSeparatedEvolution() {
-		return separatedEvolution;
-	}
-
-	void setSeparatedEvolution(boolean separatedEvolution) {
-		this.separatedEvolution = separatedEvolution;
-	}
-
 	boolean isEnforcing() {
 		return enforcing;
 	}
@@ -205,6 +196,14 @@ public class RootEvolutionManager {
 
 	void healthy(ContactId c) {
 		stalledAt.remove(c.getInt());
+	}
+
+	void updateRequired(ContactId c) {
+		store.markUpdateRequired(c, true);
+	}
+
+	void peerUpToDate(ContactId c) {
+		store.markUpdateRequired(c, false);
 	}
 
 	public boolean recentlyStalled(int contactId) {

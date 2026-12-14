@@ -68,35 +68,6 @@ public class IntroductionVectorTest extends BrambleTestCase {
 	private static final String BOB_PUBLIC =
 			"de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f";
 
-	private static final String EARLIER_SHARED_SECRET =
-			"de8d4aced1cf7ba7f500d4efd0e753faa72bc56f69c5150ebebb277995240fbc";
-	private static final String EARLIER_ALICE_PRE_MASTER =
-			"8e57a0544320d72dd6bb05bb9377b46e57adb884f3edea1378a006b5a914acfd";
-	private static final String EARLIER_BOB_PRE_MASTER =
-			"1841515c2b9c276e2195b8b6d7aab0e4d1efd74a6c2d385d10ae3df8d8f6990d";
-	private static final String EARLIER_ALICE_MAC_KEY =
-			"c6c01837ce0db711e0e63e2373ec43fd7cc06c6458f6f6215d682e6aa510f61f";
-	private static final String EARLIER_BOB_MAC_KEY =
-			"2c669ee2417089181c7071fff3f5550e0b66dc08b1be037439090254b73ce1e9";
-	private static final String EARLIER_ALICE_AUTH_MAC =
-			"65704b1122995a2a054ece8e18aed047a36c1f418aa4e3b9d9e41917e4e64ace";
-	private static final String EARLIER_BOB_AUTH_MAC =
-			"ab4b35b859989c81ae6b182b581cea3c716975d9c3e6ee561faebb30148f23a5";
-	private static final String EARLIER_ALICE_NONCE =
-			"a0a27c6cf94f13985b9514c5ed294c2c018bdc59c91c1aebd6d58c8662cc7ef2";
-	private static final String EARLIER_BOB_NONCE =
-			"0d1b07e89108a2f442540b98c7b5a49489261ee97b29083016470f2635020682";
-	private static final String EARLIER_ROOT =
-			"840ecbc26299aa6dba0f91abb4b9d1167144e612021c39a8cb1af48772003da4";
-	private static final String EARLIER_ALICE_ACTIVATE_KEY =
-			"8050118ec47eb264318f375d18a5f75acc5722490c2f979a7bf5175af4321607";
-	private static final String EARLIER_BOB_ACTIVATE_KEY =
-			"4b994c31d13c95e5b044ffaaed148a6312d14bbe07976c8fe5eccd3a27985f0b";
-	private static final String EARLIER_ALICE_ACTIVATE_MAC =
-			"d10b00c9eb3e8f902fd4804544bd29e8c6be75c4941f8f807be6d251eaefac31";
-	private static final String EARLIER_BOB_ACTIVATE_MAC =
-			"9599231ba48b228b116e0c23eb3a356d8295645c7a6cf9bb09799e209c2b6717";
-
 	private static final String SEPARATED_SHARED_SECRET =
 			"72e0ea5f6d0d11a576f662b9dbbf269f9629fca6c3d748cfbec6835788ef93f8";
 	private static final String SEPARATED_ALICE_AUTH_SECRET =
@@ -264,78 +235,6 @@ public class IntroductionVectorTest extends BrambleTestCase {
 				pub.getMlDsaPublicKey());
 	}
 
-	@Test
-	public void theEarlierDerivationKeepsItsBytes() throws Exception {
-		IntroduceeSession alice =
-				session(true, properties("alice"), properties("bob"));
-		IntroduceeSession bob =
-				session(false, properties("alice"), properties("bob"));
-
-		SecretKey shared = crypto.deriveMasterKey(alice);
-		assertArrayEquals(shared.getBytes(),
-				crypto.deriveMasterKey(bob).getBytes());
-		assertEquals(EARLIER_SHARED_SECRET, hex(shared.getBytes()));
-
-		SecretKey alicePreMaster =
-				crypto.derivePreMasterKey(alice, aliceKemSecret);
-		assertArrayEquals(alicePreMaster.getBytes(),
-				crypto.derivePreMasterKey(bob, aliceKemSecret).getBytes());
-		assertEquals(EARLIER_ALICE_PRE_MASTER,
-				hex(alicePreMaster.getBytes()));
-		SecretKey bobPreMaster = crypto.derivePreMasterKey(bob, bobKemSecret);
-		assertEquals(EARLIER_BOB_PRE_MASTER, hex(bobPreMaster.getBytes()));
-
-		SecretKey aliceMacKey = crypto.deriveMacKey(alicePreMaster, true);
-		SecretKey bobMacKey = crypto.deriveMacKey(bobPreMaster, false);
-		assertEquals(EARLIER_ALICE_MAC_KEY, hex(aliceMacKey.getBytes()));
-		assertEquals(EARLIER_BOB_MAC_KEY, hex(bobMacKey.getBytes()));
-
-		byte[] aliceAuthMac = authMac(alice, aliceMacKey);
-		byte[] bobAuthMac = authMac(bob, bobMacKey);
-		assertEquals(EARLIER_ALICE_AUTH_MAC, hex(aliceAuthMac));
-		assertEquals(EARLIER_BOB_AUTH_MAC, hex(bobAuthMac));
-		crypto.verifyAuthMacWithKey(aliceAuthMac, bob, bobAuthor.getId(),
-				aliceMacKey);
-		crypto.verifyAuthMacWithKey(bobAuthMac, alice, aliceAuthor.getId(),
-				bobMacKey);
-
-		assertEquals(EARLIER_ALICE_NONCE,
-				hex(cryptoComponent.mac(LABEL_AUTH_NONCE, aliceMacKey)));
-		assertEquals(EARLIER_BOB_NONCE,
-				hex(cryptoComponent.mac(LABEL_AUTH_NONCE, bobMacKey)));
-		assertSignsNonce(aliceMacKey, EARLIER_ALICE_NONCE);
-		assertSignsNonce(bobMacKey, EARLIER_BOB_NONCE);
-
-		SecretKey root = crypto.deriveFinalMasterKey(alice, aliceKemSecret,
-				bobKemSecret);
-		assertArrayEquals(root.getBytes(), crypto.deriveFinalMasterKey(bob,
-				aliceKemSecret, bobKemSecret).getBytes());
-		assertEquals(EARLIER_ROOT, hex(root.getBytes()));
-
-		SecretKey aliceActivateKey = crypto.deriveActivateKey(root, true);
-		SecretKey bobActivateKey = crypto.deriveActivateKey(root, false);
-		assertEquals(EARLIER_ALICE_ACTIVATE_KEY,
-				hex(aliceActivateKey.getBytes()));
-		assertEquals(EARLIER_BOB_ACTIVATE_KEY,
-				hex(bobActivateKey.getBytes()));
-		assertEquals(EARLIER_ALICE_ACTIVATE_MAC,
-				hex(crypto.activateMac(aliceActivateKey)));
-		assertEquals(EARLIER_BOB_ACTIVATE_MAC,
-				hex(crypto.activateMac(bobActivateKey)));
-
-		IntroduceeSession aliceFinal =
-				IntroduceeProtocolEngine.withFinalKeys(crypto, alice, root);
-		IntroduceeSession bobFinal =
-				IntroduceeProtocolEngine.withFinalKeys(crypto, bob, root);
-		assertEquals(EARLIER_ROOT, hex(aliceFinal.getMasterKey()));
-		assertEquals(EARLIER_ALICE_ACTIVATE_MAC,
-				hex(crypto.activateMac(aliceFinal)));
-		assertEquals(EARLIER_BOB_ACTIVATE_MAC,
-				hex(crypto.activateMac(bobFinal)));
-		crypto.verifyActivateMac(crypto.activateMac(aliceFinal), bobFinal);
-		crypto.verifyActivateMac(crypto.activateMac(bobFinal), aliceFinal);
-	}
-
 	private Map<TransportId, TransportProperties> announced(String onion,
 			int version) {
 		return KeySchedule.announce(properties(onion), version);
@@ -476,15 +375,9 @@ public class IntroductionVectorTest extends BrambleTestCase {
 	}
 
 	@Test
-	public void noSeparatedValueEqualsAnotherOrAnEarlierOne() {
+	public void noSeparatedValueEqualsAnother() {
 		String[] values = {
-				EARLIER_SHARED_SECRET, EARLIER_ALICE_PRE_MASTER,
-				EARLIER_BOB_PRE_MASTER, EARLIER_ALICE_MAC_KEY,
-				EARLIER_BOB_MAC_KEY, EARLIER_ALICE_AUTH_MAC,
-				EARLIER_BOB_AUTH_MAC, EARLIER_ALICE_NONCE, EARLIER_BOB_NONCE,
-				EARLIER_ROOT, EARLIER_ALICE_ACTIVATE_KEY,
-				EARLIER_BOB_ACTIVATE_KEY, EARLIER_ALICE_ACTIVATE_MAC,
-				EARLIER_BOB_ACTIVATE_MAC, SEPARATED_SHARED_SECRET,
+				SEPARATED_SHARED_SECRET,
 				SEPARATED_ALICE_AUTH_SECRET, SEPARATED_BOB_AUTH_SECRET,
 				SEPARATED_ALICE_AUTH_MAC_KEY, SEPARATED_ALICE_AUTH_NONCE_KEY,
 				SEPARATED_BOB_AUTH_MAC_KEY, SEPARATED_BOB_AUTH_NONCE_KEY,
@@ -566,44 +459,52 @@ public class IntroductionVectorTest extends BrambleTestCase {
 			}
 		}
 		try {
-			separatedSharedSecret(true, SEPARATED_VERSION,
-					KeySchedule.EARLIER_VERSION);
+			separatedSharedSecret(true, SEPARATED_VERSION, 1);
+			fail();
+		} catch (GeneralSecurityException expected) {
+		}
+		try {
+			separatedSharedSecret(true, 1, SEPARATED_VERSION);
 			fail();
 		} catch (GeneralSecurityException expected) {
 		}
 	}
 
 	@Test
-	public void theEarlierAuthMacCoversTheAnnouncementAsItWasSent()
+	public void theAuthMacCoversTheAnnouncementAsItWasSent()
 			throws Exception {
-		SecretKey aliceMacKey = new SecretKey(bytes(EARLIER_ALICE_MAC_KEY));
+		SecretKey aliceMacKey =
+				new SecretKey(bytes(SEPARATED_ALICE_AUTH_MAC_KEY));
 		IntroduceeSession alice = session(true,
-				announced("alice", SEPARATED_VERSION), properties("bob"));
+				announced("alice", SEPARATED_VERSION),
+				announced("bob", SEPARATED_VERSION));
 		byte[] mac = authMac(alice, aliceMacKey);
-		assertFalse(Arrays.equals(bytes(EARLIER_ALICE_AUTH_MAC), mac));
+		assertEquals(SEPARATED_ALICE_AUTH_MAC, hex(mac));
 
 		IntroduceeSession bobSawIt = session(false,
-				announced("alice", SEPARATED_VERSION), properties("bob"));
+				announced("alice", SEPARATED_VERSION),
+				announced("bob", SEPARATED_VERSION));
 		crypto.verifyAuthMacWithKey(mac, bobSawIt, bobAuthor.getId(),
 				aliceMacKey);
 
-		IntroduceeSession bobSawItStripped =
-				session(false, properties("alice"), properties("bob"));
-		try {
-			crypto.verifyAuthMacWithKey(mac, bobSawItStripped,
-					bobAuthor.getId(), aliceMacKey);
-			fail();
-		} catch (GeneralSecurityException expected) {
-		}
-
-		IntroduceeSession bobAnnounced = session(false,
-				announced("alice", SEPARATED_VERSION),
-				announced("bob", SEPARATED_VERSION));
-		try {
-			crypto.verifyAuthMacWithKey(mac, bobAnnounced, bobAuthor.getId(),
-					aliceMacKey);
-			fail();
-		} catch (GeneralSecurityException expected) {
+		IntroduceeSession[] altered = {
+				session(false, properties("alice"),
+						announced("bob", SEPARATED_VERSION)),
+				session(false, announced("alice", SEPARATED_VERSION),
+						properties("bob")),
+				session(false, properties("alice"), properties("bob")),
+				session(false, announced("alice", SEPARATED_VERSION + 1),
+						announced("bob", SEPARATED_VERSION)),
+				session(false, announced("alice", SEPARATED_VERSION),
+						announced("bob", SEPARATED_VERSION + 1))
+		};
+		for (IntroduceeSession bobSawOther : altered) {
+			try {
+				crypto.verifyAuthMacWithKey(mac, bobSawOther,
+						bobAuthor.getId(), aliceMacKey);
+				fail();
+			} catch (GeneralSecurityException expected) {
+			}
 		}
 	}
 }

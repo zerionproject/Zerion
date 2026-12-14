@@ -56,8 +56,6 @@ import static org.zerionproject.app.introduction.IntroduceeState.LOCAL_DECLINED;
 import static org.zerionproject.app.introduction.IntroduceeState.REMOTE_ACCEPTED;
 import static org.zerionproject.app.introduction.IntroduceeState.REMOTE_DECLINED;
 import static org.zerionproject.app.introduction.IntroduceeState.START;
-import static org.zerionproject.app.introduction.KeySchedule.CURRENT_VERSION;
-import static org.zerionproject.app.introduction.KeySchedule.EARLIER_VERSION;
 import static org.briarproject.nullsafety.NullSafety.requireNonNull;
 
 @Immutable
@@ -68,7 +66,6 @@ class IntroduceeProtocolEngine
 	private final KeyManager keyManager;
 	private final TransportPropertyManager transportPropertyManager;
 	private final UserMessageMarker userMessages;
-	private final int keyScheduleVersion;
 
 	@Inject
 	IntroduceeProtocolEngine(
@@ -89,41 +86,10 @@ class IntroduceeProtocolEngine
 			ConversationManager conversationManager,
 			Clock clock,
 			UserMessageMarker userMessages) {
-		this(db, clientHelper, contactManager, contactGroupFactory,
-				messageTracker, identityManager, authorManager, messageParser,
-				messageEncoder, crypto, keyManager, transportPropertyManager,
-				clientVersioningManager, autoDeleteManager,
-				conversationManager, clock, userMessages, CURRENT_VERSION);
-	}
-
-	IntroduceeProtocolEngine(
-			DatabaseComponent db,
-			ClientHelper clientHelper,
-			ContactManager contactManager,
-			ContactGroupFactory contactGroupFactory,
-			MessageTracker messageTracker,
-			IdentityManager identityManager,
-			AuthorManager authorManager,
-			MessageParser messageParser,
-			MessageEncoder messageEncoder,
-			IntroductionCrypto crypto,
-			KeyManager keyManager,
-			TransportPropertyManager transportPropertyManager,
-			ClientVersioningManager clientVersioningManager,
-			AutoDeleteManager autoDeleteManager,
-			ConversationManager conversationManager,
-			Clock clock,
-			UserMessageMarker userMessages,
-			int keyScheduleVersion) {
 		super(db, clientHelper, contactManager, contactGroupFactory,
 				messageTracker, identityManager, authorManager, messageParser,
 				messageEncoder, clientVersioningManager, autoDeleteManager,
 				conversationManager, clock);
-		if (keyScheduleVersion < EARLIER_VERSION
-				|| keyScheduleVersion > CURRENT_VERSION) {
-			throw new IllegalArgumentException();
-		}
-		this.keyScheduleVersion = keyScheduleVersion;
 		this.crypto = crypto;
 		this.keyManager = keyManager;
 		this.transportPropertyManager = transportPropertyManager;
@@ -318,8 +284,7 @@ class IntroduceeProtocolEngine
 		}
 		Map<TransportId, TransportProperties> transportProperties =
 				KeySchedule.announce(
-						transportPropertyManager.getLocalProperties(txn),
-						keyScheduleVersion);
+						transportPropertyManager.getLocalProperties(txn));
 		long localTimestamp = getTimestampForVisibleMessage(txn, s);
 		byte[] localMlDsaPubKey =
 				identityManager.getLocalMlDsaSigPublicKey(txn);
@@ -408,67 +373,18 @@ class IntroduceeProtocolEngine
 				s.getLocalTimestamp(), m.getMessageId());
 	}
 
+	@SuppressWarnings("ConstantConditions")
 	private IntroduceeSession onLocalAuth(Transaction txn, IntroduceeSession s)
 			throws DbException {
-		byte[] mac;
-		byte[] signature;
-		SecretKey masterKey = null, aliceMacKey = null, bobMacKey = null;
-		byte[] kemCiphertext = null;
-		byte[] ownKemSecret = null;
 		boolean hybrid = INTRODUCTION_HYBRID_KEM_ENABLED
 				&& s.getRemote().mlKemEphemeralPublicKey != null
 				&& s.getLocal().mlKemEphemeralPrivateKey != null;
 		if (!hybrid) return abort(txn, s, s.getLastRemoteMessageId());
-		boolean separated;
 		try {
-			separated = KeySchedule.separated(s);
+			KeySchedule.requireBothAnnounced(s);
 		} catch (FormatException e) {
 			return abort(txn, s, s.getLastRemoteMessageId());
 		}
-		if (separated) return onLocalAuthSeparated(txn, s);
-		try {
-			if (hybrid) {
-				byte[][] encap = crypto.encapsulateMlKem(
-						s.getRemote().mlKemEphemeralPublicKey);
-				kemCiphertext = encap[0];
-				ownKemSecret = encap[1];
-				masterKey = crypto.derivePreMasterKey(s, ownKemSecret);
-			} else {
-				masterKey = crypto.deriveMasterKey(s);
-			}
-			aliceMacKey = crypto.deriveMacKey(masterKey, true);
-			bobMacKey = crypto.deriveMacKey(masterKey, false);
-			SecretKey ourMacKey = s.getLocal().alice ? aliceMacKey : bobMacKey;
-			LocalAuthor localAuthor = identityManager.getLocalAuthor(txn);
-			mac = crypto.authMac(ourMacKey, s, localAuthor.getId());
-			byte[] localMlDsaPriv =
-					identityManager.getLocalMlDsaSigPrivateKey(txn);
-			try {
-				signature = crypto.sign(ourMacKey, localAuthor.getPrivateKey(),
-						localMlDsaPriv, s.getRemote().mlDsaPubKey);
-			} finally {
-				if (localMlDsaPriv != null) {
-					java.util.Arrays.fill(localMlDsaPriv, (byte) 0);
-				}
-			}
-		} catch (GeneralSecurityException e) {
-			if (masterKey != null) masterKey.clear();
-			if (aliceMacKey != null) aliceMacKey.clear();
-			if (bobMacKey != null) bobMacKey.clear();
-			IntroduceeSession.wipe(ownKemSecret);
-			return abort(txn, s, s.getLastRemoteMessageId());
-		}
-		if (s.getState() != AWAIT_AUTH) throw new AssertionError();
-		long localTimestamp = getTimestampForInvisibleMessage(s);
-		Message sent = sendAuthMessage(txn, s, localTimestamp, mac, signature,
-				kemCiphertext);
-		return IntroduceeSession.addLocalAuth(s, AWAIT_AUTH, sent, masterKey,
-				aliceMacKey, bobMacKey, ownKemSecret);
-	}
-
-	@SuppressWarnings("ConstantConditions")
-	private IntroduceeSession onLocalAuthSeparated(Transaction txn,
-			IntroduceeSession s) throws DbException {
 		byte[] mac;
 		byte[] signature;
 		byte[] kemCiphertext;
@@ -525,44 +441,13 @@ class IntroduceeProtocolEngine
 				&& s.getLocal().mlKemEphemeralPrivateKey != null
 				&& s.getLocal().ownKemSecret != null;
 		if (!hybrid) return abort(txn, s, m.getMessageId());
-		boolean separated;
 		try {
-			separated = KeySchedule.separated(s);
+			KeySchedule.requireBothAnnounced(s);
 		} catch (FormatException e) {
 			return abort(txn, s, m.getMessageId());
 		}
 		try {
-			if (separated) {
-				s = onRemoteAuthSeparated(s, m, localAuthor);
-			} else if (hybrid) {
-				byte[] peerKemSecret = crypto.decapsulateMlKem(
-						s.getLocal().mlKemEphemeralPrivateKey,
-						m.getKemCiphertext());
-				SecretKey peerPreMaster = null;
-				SecretKey peerMacKey = null;
-				try {
-					peerPreMaster = crypto.derivePreMasterKey(s, peerKemSecret);
-					peerMacKey = crypto.deriveMacKey(peerPreMaster,
-							!s.getLocal().alice);
-					crypto.verifyAuthMacWithKey(m.getMac(), s,
-							localAuthor.getId(), peerMacKey);
-					crypto.verifySignatureWithKey(m.getSignature(), s,
-							peerMacKey);
-					byte[] ownSs = s.getLocal().ownKemSecret;
-					byte[] aliceSs = s.getLocal().alice ? ownSs : peerKemSecret;
-					byte[] bobSs = s.getLocal().alice ? peerKemSecret : ownSs;
-					SecretKey finalMaster = crypto.deriveFinalMasterKey(s,
-							aliceSs, bobSs);
-					s = withFinalKeys(crypto, s, finalMaster);
-				} finally {
-					IntroduceeSession.wipe(peerKemSecret);
-					if (peerMacKey != null) peerMacKey.clear();
-					if (peerPreMaster != null) peerPreMaster.clear();
-				}
-			} else {
-				crypto.verifyAuthMac(m.getMac(), s, localAuthor.getId());
-				crypto.verifySignature(m.getSignature(), s);
-			}
+			s = onRemoteAuthSeparated(s, m, localAuthor);
 		} catch (GeneralSecurityException e) {
 			return abort(txn, s, m.getMessageId());
 		}
@@ -624,17 +509,15 @@ class IntroduceeProtocolEngine
 		}
 	}
 
-	static IntroduceeSession withFinalKeys(IntroductionCrypto crypto,
-			IntroduceeSession s, SecretKey finalMaster) {
-		return IntroduceeSession.withFinalKeys(s, finalMaster.getBytes(),
-				crypto.deriveActivateKey(finalMaster, true),
-				crypto.deriveActivateKey(finalMaster, false));
-	}
-
 	private IntroduceeSession onRemoteActivate(Transaction txn,
 			IntroduceeSession s, ActivateMessage m) throws DbException {
 		if (isInvalidDependency(s, m.getPreviousMessageId()))
 			return abort(txn, s, m.getMessageId());
+		try {
+			KeySchedule.requireBothAnnounced(s);
+		} catch (FormatException e) {
+			return abort(txn, s, m.getMessageId());
+		}
 		try {
 			crypto.verifyActivateMac(m.getMac(), s);
 		} catch (GeneralSecurityException e) {

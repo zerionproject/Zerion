@@ -178,6 +178,8 @@ public interface ContactManager {
 
 	boolean isConnectionRenewalStalled(ContactId c) throws DbException;
 
+	boolean isUpdateRequired(ContactId c) throws DbException;
+
 	SecretKey deriveContactKey(ContactId c, String label, byte[]... inputs)
 			throws DbException;
 

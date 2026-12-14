@@ -3389,4 +3389,6 @@ copies des messages que vous envoyez.
 		<item quantity="many">%d de notes</item>
 		<item quantity="other">%d notes</item>
 	</plurals>
+	<string name="pairing_peer_outdated">L\'autre téléphone utilise une ancienne version de Zerion. Demandez une mise à jour et réessayez.</string>
+	<string name="contact_update_required_banner">Ce contact doit mettre à jour Zerion pour continuer à échanger avec vous. Les messages attendent sur votre téléphone jusqu\'à la mise à jour.</string>
 </resources>

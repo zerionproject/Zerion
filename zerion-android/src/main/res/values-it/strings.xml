@@ -3386,4 +3386,6 @@
 		<item quantity="many">%d note</item>
 		<item quantity="other">%d note</item>
 	</plurals>
+	<string name="pairing_peer_outdated">L\'altro telefono usa una versione meno recente di Zerion. Chiedi di aggiornarla e riprova.</string>
+	<string name="contact_update_required_banner">Questo contatto deve aggiornare Zerion per continuare a scriverti. I messaggi restano in attesa sul tuo telefono fino all\'aggiornamento.</string>
 </resources>

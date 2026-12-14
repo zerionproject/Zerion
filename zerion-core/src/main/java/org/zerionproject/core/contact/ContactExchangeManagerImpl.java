@@ -45,6 +45,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -124,45 +125,14 @@ class ContactExchangeManagerImpl implements ContactExchangeManager {
 
 	@Override
 	public Contact exchangeContacts(DuplexTransportConnection conn,
-			SecretKey masterKey, boolean alice,
-			boolean verified) throws IOException, DbException {
-		return exchange(null, conn, masterKey, masterKey, false, alice,
-				verified, false, null, null, null, null);
-	}
-
-	@Override
-	public Contact exchangeContacts(DuplexTransportConnection conn,
 			SecretKey exchangeKey, SecretKey rootKey, boolean alice,
 			boolean verified) throws IOException, DbException {
 		try {
-			return exchange(null, conn, exchangeKey, rootKey,
-					exchangeKey != rootKey, alice, verified, false, null, null,
-					null, null);
+			return exchange(null, conn, exchangeKey, rootKey, alice,
+					verified, false, null, null, null, null);
 		} finally {
 			if (exchangeKey != rootKey) exchangeKey.clear();
 		}
-	}
-
-	@Override
-	public Contact exchangeContacts(PendingContactId p,
-			DuplexTransportConnection conn, SecretKey masterKey, boolean alice,
-			boolean verified, boolean classical) throws IOException, DbException {
-		return exchange(p, conn, masterKey, masterKey, false, alice,
-				verified, classical, null, null, null, null);
-	}
-
-	@Override
-	public Contact exchangeContacts(PendingContactId p,
-			DuplexTransportConnection conn, SecretKey masterKey, boolean alice,
-			boolean verified, boolean classical,
-			@Nullable byte[] ourStaticHybridPub,
-			@Nullable byte[] theirStaticHybridPub,
-			@Nullable byte[] ourEphX25519,
-			@Nullable byte[] theirEphX25519)
-			throws IOException, DbException {
-		return exchange(p, conn, masterKey, masterKey, false, alice,
-				verified, classical, ourStaticHybridPub, theirStaticHybridPub,
-				ourEphX25519, theirEphX25519);
 	}
 
 	@Override
@@ -172,28 +142,29 @@ class ContactExchangeManagerImpl implements ContactExchangeManager {
 			throws IOException, DbException {
 		try {
 			return exchange(p, conn, handshake.getExchangeKey(),
-					handshake.getRootKey(), handshake.isKeySeparated(),
-					handshake.isAlice(), verified, classical,
+					handshake.getRootKey(), handshake.isAlice(), verified,
+					classical,
 					handshake.getOurStaticHybridPub(),
 					handshake.getTheirStaticHybridPub(),
 					handshake.getOurEphX25519(),
 					handshake.getTheirEphX25519());
 		} finally {
-			if (handshake.isKeySeparated()) {
-				handshake.getExchangeKey().clear();
-			}
+			handshake.getExchangeKey().clear();
 		}
 	}
 
 	private Contact exchange(@Nullable PendingContactId p,
 			DuplexTransportConnection conn, SecretKey exchangeKey,
-			SecretKey rootKey, boolean keySeparated, boolean alice,
-			boolean verified, boolean classical,
+			SecretKey rootKey, boolean alice, boolean verified,
+			boolean classical,
 			@Nullable byte[] ourStaticHybridPub,
 			@Nullable byte[] theirStaticHybridPub,
 			@Nullable byte[] ourEphX25519,
 			@Nullable byte[] theirEphX25519)
 			throws IOException, DbException {
+		if (!keysAreSeparated(exchangeKey, rootKey)) {
+			throw new FormatException();
+		}
 		InputStream in = conn.getReader().getInputStream();
 		OutputStream out = conn.getWriter().getOutputStream();
 		LocalAuthor localAuthor = identityManager.getLocalAuthor();
@@ -225,8 +196,7 @@ class ContactExchangeManagerImpl implements ContactExchangeManager {
 			BdfDictionary localProps =
 					clientHelper.toDictionary(localProperties);
 			boolean localReplacesKeys = intendsToReplaceKeys(p);
-			boolean localTagForm = keySeparated && !verified
-					&& !localReplacesKeys;
+			boolean localTagForm = !verified && !localReplacesKeys;
 			byte[] localSignature;
 			byte[] localB3ProofSig = null;
 			byte[] localHybridSignature;
@@ -285,7 +255,6 @@ class ContactExchangeManagerImpl implements ContactExchangeManager {
 							&& remoteInfo.hybridSignature == null;
 			boolean staticPqBound;
 			if (remoteTagForm) {
-				if (!keySeparated) throw new FormatException();
 				boolean tagOk = contactExchangeCrypto.verifyExchangeTag(
 						remoteInfo.signature, exchangeKey, !alice,
 						transcript(remoteInfo.authorList,
@@ -308,13 +277,19 @@ class ContactExchangeManagerImpl implements ContactExchangeManager {
 			Contact contact = addContact(p, remoteInfo.author, localAuthor,
 					rootKey, timestamp, alice, verified, remoteInfo.properties,
 					staticPqBound, remoteTagForm, remoteInfo.mlDsaSigPubKey,
-					remoteReplacesKeys, keySeparated);
+					remoteReplacesKeys);
 
 			return contact;
 		} finally {
 			localHeaderKey.clear();
 			remoteHeaderKey.clear();
 		}
+	}
+
+	private static boolean keysAreSeparated(SecretKey exchangeKey,
+			SecretKey rootKey) {
+		return exchangeKey != rootKey && !MessageDigest.isEqual(
+				exchangeKey.getBytes(), rootKey.getBytes());
 	}
 
 	private void verifySignatures(ContactInfo remoteInfo,
@@ -450,7 +425,7 @@ class ContactExchangeManagerImpl implements ContactExchangeManager {
 			Map<TransportId, TransportProperties> remoteProperties,
 			boolean b3SlotPresent, boolean identityUnproven,
 			@Nullable byte[] peerMlDsaSigPubKey,
-			@Nullable Boolean peerReplacesKeys, boolean peerRenewsKeys)
+			@Nullable Boolean peerReplacesKeys)
 			throws DbException, FormatException {
 		try {
 			Transaction txn = db.startTransaction(false);
@@ -485,13 +460,11 @@ class ContactExchangeManagerImpl implements ContactExchangeManager {
 				b3.put(B3_SLOT_PRESENT_KEY_PREFIX + contactId.getInt(),
 						b3SlotPresent ? "1" : "0");
 				settingsManager.mergeSettings(txn, b3, B3_SETTINGS_NAMESPACE);
-				if (peerRenewsKeys) {
-					Settings renews = new Settings();
-					renews.putBoolean(RootKeyStore.ENFORCES_KEY_PREFIX
-							+ contactId.getInt(), true);
-					settingsManager.mergeSettings(txn, renews,
-							RootKeyStore.SETTINGS_NAMESPACE);
-				}
+				Settings renews = new Settings();
+				renews.putBoolean(RootKeyStore.ENFORCES_KEY_PREFIX
+						+ contactId.getInt(), true);
+				settingsManager.mergeSettings(txn, renews,
+						RootKeyStore.SETTINGS_NAMESPACE);
 				Contact contact = contactManager.getContact(txn, contactId);
 				db.commitTransaction(txn);
 				return contact;

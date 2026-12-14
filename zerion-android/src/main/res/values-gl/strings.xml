@@ -3315,4 +3315,6 @@
 		<item quantity="one">%d nota</item>
 		<item quantity="other">%d notas</item>
 	</plurals>
+	<string name="pairing_peer_outdated">O outro teléfono usa unha versión anterior de Zerion. Pídelle que actualice e téntao de novo.</string>
+	<string name="contact_update_required_banner">Este contacto ten que actualizar Zerion para seguir falando contigo. As mensaxes agardan no teu teléfono ata que actualice.</string>
 </resources>

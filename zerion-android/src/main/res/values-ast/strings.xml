@@ -3252,4 +3252,6 @@
 		<item quantity="one">%d nota</item>
 		<item quantity="other">%d notes</item>
 	</plurals>
+	<string name="pairing_peer_outdated">El otru teléfonu usa una versión anterior de Zerion. Pídi-y que lo anueve y volvi tentalo.</string>
+	<string name="contact_update_required_banner">Esti contactu tien d\'anovar Zerion pa siguir falando contigo. Los mensaxes esperen nel to teléfonu hasta que lo anueve.</string>
 </resources>

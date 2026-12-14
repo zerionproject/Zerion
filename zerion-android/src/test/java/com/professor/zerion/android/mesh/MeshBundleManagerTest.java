@@ -16,17 +16,21 @@ import org.zerionproject.core.api.event.EventListener;
 import org.zerionproject.core.api.identity.Author;
 import org.zerionproject.core.api.identity.AuthorId;
 import org.zerionproject.core.api.plugin.event.ContactConnectedEvent;
+import org.zerionproject.core.api.settings.Settings;
 import org.zerionproject.core.api.versioning.ClientVersion;
 import org.zerionproject.core.api.versioning.event.ClientVersionUpdatedEvent;
+import org.zerionproject.core.crypto.EarlierMeshForms;
 import org.zerionproject.core.crypto.async.AsyncPrekeyBundle;
 import org.zerionproject.core.crypto.async.MeshBundleStore;
 import org.zerionproject.core.test.TestUtils;
 import org.zerionproject.app.api.messaging.MessagingManager;
 import org.zerionproject.app.messaging.UnsignedFormsMemory;
+import org.zerionproject.app.api.messaging.event.MeshLinkKeysReceivedEvent;
 import org.zerionproject.app.api.messaging.event.PrekeyBundleReceivedEvent;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.invocation.Invocation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,17 +40,23 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class MeshBundleManagerTest {
+
+	private static final String BUNDLE_SETTINGS =
+			"org.zerionproject.async/contactBundles";
 
 	private final Random random = new Random(97);
 	private final EventBus eventBus = mock(EventBus.class);
@@ -101,23 +111,7 @@ public class MeshBundleManagerTest {
 	}
 
 	@Test
-	public void aContactsOwnValidBundleIsStored() throws Exception {
-		byte[] encoded = bundle(contactIdentity).encode();
-		listener.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
-				encoded));
-		verify(store).putContactBundle(contactId.getInt(), encoded);
-	}
-
-	@Test
-	public void aValidBundleForAnotherIdentityIsRejected() throws Exception {
-		KeyPair other = crypto.generateHybridSignatureKeyPair();
-		listener.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
-				bundle(other).encode()));
-		verify(store, never()).putContactBundle(anyInt(), any());
-	}
-
-	@Test
-	public void aContactsOwnUnsignedBundleIsStored() throws Exception {
+	public void aContactsOwnBundleIsStored() throws Exception {
 		byte[] encoded = unsignedBundle(contactIdentity).encode();
 		listener.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
 				encoded));
@@ -125,8 +119,7 @@ public class MeshBundleManagerTest {
 	}
 
 	@Test
-	public void anUnsignedBundleForAnotherIdentityIsRejected()
-			throws Exception {
+	public void aBundleForAnotherIdentityIsRejected() throws Exception {
 		KeyPair other = crypto.generateHybridSignatureKeyPair();
 		listener.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
 				unsignedBundle(other).encode()));
@@ -142,6 +135,115 @@ public class MeshBundleManagerTest {
 	}
 
 	@Test
+	public void aSignedBundleWithValidSignaturesIsRefused() throws Exception {
+		byte[] signed = signedBundle(contactIdentity);
+		assertEquals(0x01, signed[0] & 0xFF);
+		assertTrue(EarlierMeshForms.signedBundleSignaturesHold(crypto,
+				signed));
+
+		listener.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
+				signed));
+
+		verify(store, never()).putContactBundle(anyInt(), any());
+		for (int i = 0; i < 40; i++) {
+			byte[] tampered = signed.clone();
+			tampered[random.nextInt(tampered.length)] ^=
+					(byte) (1 << random.nextInt(8));
+			listener.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
+					tampered));
+		}
+		byte[] relabelled = signed.clone();
+		relabelled[0] = 0x02;
+		listener.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
+				relabelled));
+		verify(store, never()).putContactBundle(anyInt(), any());
+	}
+
+	@Test
+	public void aBundleWithItsVersionByteChangedInTransitIsRefused()
+			throws Exception {
+		byte[] encoded = unsignedBundle(contactIdentity).encode();
+		for (int version = 0; version < 256; version++) {
+			if (version == AsyncPrekeyBundle.VERSION_UNSIGNED) continue;
+			byte[] changed = encoded.clone();
+			changed[0] = (byte) version;
+			listener.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
+					changed));
+		}
+		verify(store, never()).putContactBundle(anyInt(), any());
+	}
+
+	@Test
+	public void aRefusedBundleLeavesTheContactItsBundleAndItsLinkKeysAsTheyWere()
+			throws Exception {
+		MeshBundleStore held = new MeshBundleStore(settings, contactManager);
+		EventBus bus = mock(EventBus.class);
+		new MeshBundleManager(bus, held, crypto, contactManager, meshManager,
+				messagingManager, linkKeys, Runnable::run);
+		ArgumentCaptor<EventListener> captor =
+				ArgumentCaptor.forClass(EventListener.class);
+		verify(bus).addListener(captor.capture());
+		EventListener bundles = captor.getValue();
+
+		byte[] current = unsignedBundle(contactIdentity).encode();
+		bundles.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
+				current));
+		byte[] theirAdvert = new byte[MeshPrivateLink.KEY_BYTES];
+		byte[] theirPair = new byte[MeshPrivateLink.KEY_BYTES];
+		random.nextBytes(theirAdvert);
+		random.nextBytes(theirPair);
+		linkKeys.eventOccurred(new MeshLinkKeysReceivedEvent(contactId,
+				theirAdvert, theirPair));
+		byte[] linkKey = linkKeys.linkKeyFor(contactId);
+		assertNotNull(linkKey);
+		Settings bundlesBefore =
+				settings.getSettings(BUNDLE_SETTINGS);
+		Settings keysBefore = settings.getSettings(MeshLinkKeys.NAMESPACE);
+		assertEquals(org.zerionproject.core.util.StringUtils
+						.toHexString(current),
+				bundlesBefore.get("b." + contactId.getInt()));
+		int readsBefore = mockingDetails(contactManager).getInvocations()
+				.size();
+
+		byte[] signed = signedBundle(contactIdentity);
+		assertTrue(EarlierMeshForms.signedBundleSignaturesHold(crypto,
+				signed));
+		bundles.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
+				signed));
+		byte[] changed = unsignedBundle(contactIdentity).encode();
+		changed[0] = 0x01;
+		bundles.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
+				changed));
+
+		assertEquals(bundlesBefore, settings.getSettings(BUNDLE_SETTINGS));
+		assertEquals(keysBefore, settings.getSettings(MeshLinkKeys.NAMESPACE));
+		assertArrayEquals(linkKey, linkKeys.linkKeyFor(contactId));
+		AsyncPrekeyBundle stored =
+				held.getContactBundle(contactId.getInt(), crypto);
+		assertNotNull(stored);
+		assertArrayEquals(current, stored.encode());
+		List<Invocation> calls = new ArrayList<>(
+				mockingDetails(contactManager).getInvocations());
+		for (Invocation call : calls.subList(readsBefore, calls.size())) {
+			assertEquals("getContact", call.getMethod().getName());
+		}
+		verify(messagingManager, never()).sendPrekeyBundle(any(), any());
+	}
+
+	@Test
+	public void aSignedBundleHeldFromAnEarlierReleaseReadsAsNoBundle()
+			throws Exception {
+		MeshBundleStore held = new MeshBundleStore(settings, contactManager);
+		byte[] signed = signedBundle(contactIdentity);
+		held.putContactBundle(contactId.getInt(), signed);
+		Settings before = settings.getSettings(BUNDLE_SETTINGS);
+
+		assertNull(held.getContactBundle(contactId.getInt(), crypto));
+
+		assertEquals(before, settings.getSettings(BUNDLE_SETTINGS));
+	}
+
+	@Test
 	public void anUnsignedBundleGoesToAContactOnMessagingVersion17()
 			throws Exception {
 		when(messagingManager.getContactClientMinorVersion(any(),
@@ -149,29 +251,28 @@ public class MeshBundleManagerTest {
 				MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION);
 		AsyncPrekeyBundle ours =
 				unsignedBundle(crypto.generateHybridSignatureKeyPair());
-		when(meshManager.publishBundle(contactId, false)).thenReturn(ours);
+		when(meshManager.publishBundle(contactId)).thenReturn(ours);
 		listener.eventOccurred(new ContactConnectedEvent(contactId));
-		verify(meshManager).publishBundle(contactId, false);
-		ArgumentCaptor<byte[]> sent = ArgumentCaptor.forClass(byte[].class);
-		verify(messagingManager).sendPrekeyBundle(eq(contactId),
-				sent.capture());
-		assertFalse(AsyncPrekeyBundle.decode(sent.getValue()).isSigned());
+		verify(meshManager).publishBundle(contactId);
+		assertEquals(0x02, sentBundle()[0] & 0xFF);
 	}
 
 	@Test
-	public void aSignedBundleGoesToAContactOnAnOlderMessagingVersion()
+	public void noBundleGoesToAContactOnAnOlderMessagingVersion()
 			throws Exception {
-		when(messagingManager.getContactClientMinorVersion(any(),
-				eq(contactId))).thenReturn(
-				MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION - 1);
-		AsyncPrekeyBundle ours = bundle(crypto.generateHybridSignatureKeyPair());
-		when(meshManager.publishBundle(contactId, true)).thenReturn(ours);
-		listener.eventOccurred(new ContactConnectedEvent(contactId));
-		verify(meshManager).publishBundle(contactId, true);
-		ArgumentCaptor<byte[]> sent = ArgumentCaptor.forClass(byte[].class);
-		verify(messagingManager).sendPrekeyBundle(eq(contactId),
-				sent.capture());
-		assertTrue(AsyncPrekeyBundle.decode(sent.getValue()).isSigned());
+		for (int minor = 0;
+				minor < MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION;
+				minor++) {
+			when(messagingManager.getContactClientMinorVersion(any(),
+					eq(contactId))).thenReturn(minor);
+			publishOurs();
+			listener.eventOccurred(new ContactConnectedEvent(contactId));
+			announceTo(listener, minor);
+		}
+		assertEquals(UnsignedFormsMemory.Form.SIGNED,
+				linkKeys.form(contactId));
+		verify(meshManager, never()).publishBundle(any());
+		verify(messagingManager, never()).sendPrekeyBundle(any(), any());
 	}
 
 	@Test
@@ -179,44 +280,43 @@ public class MeshBundleManagerTest {
 			throws Exception {
 		when(messagingManager.getContactClientMinorVersion(any(),
 				eq(contactId))).thenReturn(-1);
-		publishEitherForm();
+		publishOurs();
 
 		listener.eventOccurred(new ContactConnectedEvent(contactId));
 
-		verify(meshManager, never()).publishBundle(any(), anyBoolean());
+		verify(meshManager, never()).publishBundle(any());
 		verify(messagingManager, never()).sendPrekeyBundle(any(), any());
 
 		announceTo(listener, MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION);
 
-		verify(meshManager, never()).publishBundle(any(), eq(true));
-		assertFalse(sentBundle().isSigned());
+		assertEquals(0x02, sentBundle()[0] & 0xFF);
 	}
 
 	@Test
-	public void aContactOn3018GetsItsSignedBundleOnceItsVersionIsKnown()
+	public void aContactOn3018GetsNoBundleOnceItsVersionIsKnown()
 			throws Exception {
 		when(messagingManager.getContactClientMinorVersion(any(),
 				eq(contactId))).thenReturn(-1);
-		publishEitherForm();
+		publishOurs();
 		listener.eventOccurred(new ContactConnectedEvent(contactId));
 		verify(messagingManager, never()).sendPrekeyBundle(any(), any());
 
 		announceTo(listener, 13);
 
-		assertTrue(sentBundle().isSigned());
+		verify(meshManager, never()).publishBundle(any());
+		verify(messagingManager, never()).sendPrekeyBundle(any(), any());
 	}
 
 	@Test
-	public void aContactThatAnnouncedVersion17GetsNoSignedBundleLater()
+	public void aContactThatAnnouncedVersion17StillGetsItsBundleLater()
 			throws Exception {
 		announce(MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION);
 		announce(MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION - 1);
-		publishEitherForm();
+		publishOurs();
 
 		listener.eventOccurred(new ContactConnectedEvent(contactId));
 
-		verify(meshManager, never()).publishBundle(any(), eq(true));
-		assertFalse(sentBundle().isSigned());
+		assertEquals(0x02, sentBundle()[0] & 0xFF);
 	}
 
 	@Test
@@ -226,24 +326,23 @@ public class MeshBundleManagerTest {
 		when(messagingManager.getContactClientMinorVersion(any(),
 				eq(contactId))).thenReturn(
 				MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION - 1);
-		publishEitherForm();
+		publishOurs();
 
 		EventListener restarted =
 				bundleManager(mock(EventBus.class), linkKeys());
 		restarted.eventOccurred(new ContactConnectedEvent(contactId));
 
-		verify(meshManager, never()).publishBundle(any(), eq(true));
-		assertFalse(sentBundle().isSigned());
+		assertEquals(0x02, sentBundle()[0] & 0xFF);
 	}
 
 	@Test
-	public void aRemovedContactsNumberGetsTheBundleOfItsOwnVersion()
+	public void aRemovedContactsNumberGetsNoBundleOnAnOlderVersion()
 			throws Exception {
 		announce(MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION);
 		announce(MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION - 1);
 		assertEquals(UnsignedFormsMemory.Form.UNSIGNED,
 				linkKeys.form(contactId));
-		publishEitherForm();
+		publishOurs();
 
 		linkKeys.removingContact(new Transaction(null, false),
 				contact(contactId, contactIdentity));
@@ -251,7 +350,10 @@ public class MeshBundleManagerTest {
 				contact(contactId, contactIdentity));
 		listener.eventOccurred(new ContactConnectedEvent(contactId));
 
-		assertTrue(sentBundle().isSigned());
+		assertEquals(UnsignedFormsMemory.Form.SIGNED,
+				linkKeys.form(contactId));
+		verify(meshManager, never()).publishBundle(any());
+		verify(messagingManager, never()).sendPrekeyBundle(any(), any());
 	}
 
 	private void announce(int minor) throws Exception {
@@ -272,34 +374,29 @@ public class MeshBundleManagerTest {
 						MessagingManager.MAJOR_VERSION, minor)));
 	}
 
-	private void publishEitherForm() throws Exception {
+	private void publishOurs() throws Exception {
 		KeyPair ours = crypto.generateHybridSignatureKeyPair();
-		when(meshManager.publishBundle(any(), anyBoolean())).thenAnswer(
-				inv -> inv.<Boolean>getArgument(1) ? bundle(ours)
-						: unsignedBundle(ours));
+		when(meshManager.publishBundle(any())).thenAnswer(
+				inv -> unsignedBundle(ours));
 	}
 
-	private AsyncPrekeyBundle sentBundle() throws Exception {
+	private byte[] sentBundle() throws Exception {
 		ArgumentCaptor<byte[]> sent = ArgumentCaptor.forClass(byte[].class);
 		verify(messagingManager).sendPrekeyBundle(eq(contactId),
 				sent.capture());
-		return AsyncPrekeyBundle.decode(sent.getValue());
+		AsyncPrekeyBundle.decode(sent.getValue());
+		return sent.getValue();
 	}
 
 	@Test
-	public void aTamperedBundleIsRejected() throws Exception {
-		byte[] encoded = bundle(contactIdentity).encode();
-		for (int i = 0; i < 40; i++) {
-			byte[] tampered = encoded.clone();
-			tampered[random.nextInt(tampered.length)] ^=
-					(byte) (1 << random.nextInt(8));
-			listener.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
-					tampered));
-		}
+	public void aMalformedBundleIsRejected() throws Exception {
+		byte[] encoded = unsignedBundle(contactIdentity).encode();
 		listener.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
 				new byte[0]));
 		listener.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
 				java.util.Arrays.copyOf(encoded, encoded.length - 1)));
+		listener.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
+				java.util.Arrays.copyOf(encoded, encoded.length + 1)));
 		verify(store, never()).putContactBundle(anyInt(), any());
 	}
 
@@ -312,14 +409,17 @@ public class MeshBundleManagerTest {
 				false, false, null);
 		when(contactManager.getContact(contactId)).thenReturn(classical);
 		listener.eventOccurred(new PrekeyBundleReceivedEvent(contactId,
-				bundle(contactIdentity).encode()));
+				unsignedBundle(contactIdentity).encode()));
 		verify(store, never()).putContactBundle(anyInt(), any());
 	}
 
 	@Test
 	public void ourBundleIsSentOncePerContactPerHour() throws Exception {
-		AsyncPrekeyBundle ours = bundle(crypto.generateHybridSignatureKeyPair());
-		when(meshManager.publishBundle(any(), anyBoolean())).thenReturn(ours);
+		when(messagingManager.getContactClientMinorVersion(any(), any()))
+				.thenReturn(MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION);
+		AsyncPrekeyBundle ours =
+				unsignedBundle(crypto.generateHybridSignatureKeyPair());
+		when(meshManager.publishBundle(any())).thenReturn(ours);
 		listener.eventOccurred(new ContactConnectedEvent(contactId));
 		listener.eventOccurred(new ContactConnectedEvent(contactId));
 		listener.eventOccurred(new ContactConnectedEvent(contactId));
@@ -329,14 +429,17 @@ public class MeshBundleManagerTest {
 		listener.eventOccurred(new ContactConnectedEvent(another));
 		verify(messagingManager, times(1)).sendPrekeyBundle(eq(another),
 				eq(ours.encode()));
-		verify(meshManager).publishBundle(contactId, true);
-		verify(meshManager).publishBundle(another, true);
+		verify(meshManager).publishBundle(contactId);
+		verify(meshManager).publishBundle(another);
 	}
 
 	@Test
 	public void aFailedSendIsNotCountedAsSent() throws Exception {
-		AsyncPrekeyBundle ours = bundle(crypto.generateHybridSignatureKeyPair());
-		when(meshManager.publishBundle(any(), anyBoolean()))
+		when(messagingManager.getContactClientMinorVersion(any(), any()))
+				.thenReturn(MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION);
+		AsyncPrekeyBundle ours =
+				unsignedBundle(crypto.generateHybridSignatureKeyPair());
+		when(meshManager.publishBundle(any()))
 				.thenThrow(new org.zerionproject.core.api.db.DbException())
 				.thenReturn(ours);
 		listener.eventOccurred(new ContactConnectedEvent(contactId));
@@ -367,10 +470,10 @@ public class MeshBundleManagerTest {
 		return oneTime;
 	}
 
-	private AsyncPrekeyBundle bundle(KeyPair identitySig) throws Exception {
+	private byte[] signedBundle(KeyPair identitySig) throws Exception {
 		KeyPair identityAgree = crypto.generateHybridAgreementKeyPair();
 		KeyPair signedPrekey = crypto.generateHybridAgreementKeyPair();
-		return AsyncPrekeyBundle.create(crypto,
+		return EarlierMeshForms.signedBundle(crypto,
 				identitySig.getPublic().getEncoded(), identitySig.getPrivate(),
 				identityAgree.getPublic().getEncoded(), 1L,
 				signedPrekey.getPublic().getEncoded(),

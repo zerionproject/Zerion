@@ -79,7 +79,8 @@ class PayloadParserImpl implements PayloadParser {
 						descriptor));
 			}
 		}
-		return new Payload(commitment, recognised, keySeparation);
+		if (!keySeparation) throw new UnsupportedVersionException(true);
+		return new Payload(commitment, recognised, true);
 	}
 
 	private static boolean offersKeySeparation(BdfList descriptor) {

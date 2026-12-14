@@ -41,7 +41,8 @@ public class RootEvolutionRateLimitTest {
 				public void start(Sender s) {
 					sender = s;
 					sender.send(RootEvolutionRecord.hello(0,
-							new byte[RootEvolutionRecord.MAC_LENGTH], (byte) 0));
+							new byte[RootEvolutionRecord.MAC_LENGTH],
+							RootEvolutionRecord.FLAG_SEPARATED_EVOLUTION));
 				}
 
 				@Override
@@ -57,7 +58,8 @@ public class RootEvolutionRateLimitTest {
 					}
 					KeyPair x = bed.crypto.generateAgreementKeyPair();
 					MlKemKeyPair kem = bed.mlKem.generateKeyPair();
-					sender.send(RootEvolutionRecord.init(0, r.a,
+					sender.send(RootEvolutionRecord.init(
+							RootEvolutionRecord.VERSION_SEPARATED, 0, r.a,
 							x.getPublic().getEncoded(),
 							kem.getEncapsulationKey()));
 				}

@@ -4,27 +4,21 @@ import org.zerionproject.core.api.crypto.SecretKey;
 import org.zerionproject.core.api.plugin.TransportId;
 import org.zerionproject.core.api.plugin.duplex.DuplexTransportConnection;
 
-import javax.annotation.Nullable;
-
 public class KeyAgreementResult {
 
 	private final SecretKey masterKey;
-	@Nullable
 	private final SecretKey exchangeKey;
 	private final DuplexTransportConnection connection;
 	private final TransportId transportId;
 	private final boolean alice;
 
 	public KeyAgreementResult(SecretKey masterKey,
+			SecretKey exchangeKey,
 			DuplexTransportConnection connection, TransportId transportId,
 			boolean alice) {
-		this(masterKey, null, connection, transportId, alice);
-	}
-
-	public KeyAgreementResult(SecretKey masterKey,
-			@Nullable SecretKey exchangeKey,
-			DuplexTransportConnection connection, TransportId transportId,
-			boolean alice) {
+		if (exchangeKey == null || exchangeKey == masterKey) {
+			throw new IllegalArgumentException();
+		}
 		this.masterKey = masterKey;
 		this.exchangeKey = exchangeKey;
 		this.connection = connection;
@@ -37,11 +31,7 @@ public class KeyAgreementResult {
 	}
 
 	public SecretKey getExchangeKey() {
-		return exchangeKey != null ? exchangeKey : masterKey;
-	}
-
-	public boolean isKeySeparated() {
-		return exchangeKey != null;
+		return exchangeKey;
 	}
 
 	public DuplexTransportConnection getConnection() {

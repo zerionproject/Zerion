@@ -3398,4 +3398,6 @@
 		<item quantity="many">%d פתקים</item>
 		<item quantity="other">%d פתקים</item>
 	</plurals>
+	<string name="pairing_peer_outdated">בטלפון השני פועלת גרסה ישנה יותר של Zerion. בקשו לעדכן ונסו שוב.</string>
+	<string name="contact_update_required_banner">איש הקשר הזה צריך לעדכן את Zerion כדי להמשיך לדבר איתך. ההודעות ממתינות בטלפון שלך עד לעדכון.</string>
 </resources>

@@ -4,7 +4,6 @@ import android.content.Context;
 
 import org.zerionproject.core.api.contact.ContactId;
 import org.zerionproject.core.api.crypto.CryptoComponent;
-import org.zerionproject.core.api.crypto.HybridSignaturePrivateKey;
 import org.zerionproject.core.api.crypto.HybridSignaturePublicKey;
 import org.zerionproject.core.api.db.DatabaseComponent;
 import org.zerionproject.core.api.db.DbException;
@@ -248,8 +247,8 @@ public class MeshManager {
 		return count;
 	}
 
-	public AsyncPrekeyBundle publishBundle(ContactId audience, boolean signed)
-			throws DbException, GeneralSecurityException {
+	public AsyncPrekeyBundle publishBundle(ContactId audience)
+			throws DbException {
 		AsyncPrekeyStore prekeyStore = store;
 		if (prekeyStore == null) {
 			prekeyStore = new AsyncPrekeyStore(crypto, settingsManager, clock);
@@ -259,14 +258,9 @@ public class MeshManager {
 						audienceOf(audience));
 		AsyncPrekeyStore.SignedPrekey spk = prekeyStore.getSignedPrekey();
 		AsyncMeshDelivery.Identity id = loadIdentity(prekeyStore);
-		if (!signed) {
-			return AsyncPrekeyBundle.createUnsigned(id.sigPub, id.agreePub,
-					AsyncPrekeyStore.PUBLISHED_SIGNED_PREKEY_ID, spk.pub,
-					spk.expiry, otks);
-		}
-		return AsyncPrekeyBundle.create(crypto, id.sigPub, id.sigPriv,
-				id.agreePub, AsyncPrekeyStore.PUBLISHED_SIGNED_PREKEY_ID,
-				spk.pub, spk.expiry, otks);
+		return AsyncPrekeyBundle.createUnsigned(id.sigPub, id.agreePub,
+				AsyncPrekeyStore.PUBLISHED_SIGNED_PREKEY_ID, spk.pub,
+				spk.expiry, otks);
 	}
 
 	private static byte[] audienceOf(ContactId contactId) {
@@ -313,17 +307,13 @@ public class MeshManager {
 			throws DbException {
 		LocalAuthor author = identityManager.getLocalAuthor();
 		byte[] ed25519Pub = author.getPublicKey().getEncoded();
-		byte[] ed25519Priv = author.getPrivateKey().getEncoded();
 		byte[] mlDsaSigPub = identityManager.getLocalMlDsaSigPublicKey();
-		byte[] mlDsaSigPriv = identityManager.getLocalMlDsaSigPrivateKey();
 		byte[] sigPub = new HybridSignaturePublicKey(ed25519Pub, mlDsaSigPub)
 				.getEncoded();
-		HybridSignaturePrivateKey sigPriv =
-				new HybridSignaturePrivateKey(ed25519Priv, mlDsaSigPriv);
 		byte[] legacyAgreePub = db.transactionWithResult(true, txn ->
 				identityManager.getHybridHandshakeKeys(txn).getPublic()
 						.getEncoded());
-		return new AsyncMeshDelivery.Identity(sigPub, sigPriv,
+		return new AsyncMeshDelivery.Identity(sigPub,
 				prekeyStore.getMeshAgreementPublicKey(), legacyAgreePub);
 	}
 }

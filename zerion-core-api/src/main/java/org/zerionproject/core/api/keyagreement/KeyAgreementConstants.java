@@ -15,9 +15,6 @@ public interface KeyAgreementConstants {
 	String SHARED_SECRET_LABEL =
 			"org.zerionproject.core.keyagreement/SHARED_SECRET";
 
-	String HYBRID_SHARED_SECRET_LABEL =
-			"org.zerionproject.core.keyagreement/HYBRID_SHARED_SECRET_V5";
-
 	String MASTER_KEY_LABEL =
 			"org.zerionproject.core.keyagreement/MASTER_SECRET";
 

@@ -3305,4 +3305,6 @@
 		<item quantity="one">%d ohar</item>
 		<item quantity="other">%d ohar</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Beste telefonoak Zerion-en bertsio zaharragoa du. Eskatu eguneratzeko eta saiatu berriro.</string>
+	<string name="contact_update_required_banner">Kontaktu honek Zerion eguneratu behar du zurekin hitz egiten jarraitzeko. Mezuek zure telefonoan itxarongo dute eguneratu arte.</string>
 </resources>

@@ -3320,4 +3320,6 @@
 		<item quantity="few">%d beleške</item>
 		<item quantity="other">%d beleški</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Други телефон користи старију верзију Zerion-а. Замолите да ажурирају и покушајте поново.</string>
+	<string name="contact_update_required_banner">Овај контакт мора да ажурира Zerion да бисте наставили да разговарате. Поруке чекају на вашем телефону док не ажурира.</string>
 </resources>

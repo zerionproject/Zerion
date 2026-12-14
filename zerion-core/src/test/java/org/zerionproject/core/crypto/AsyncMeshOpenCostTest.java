@@ -88,11 +88,11 @@ public class AsyncMeshOpenCostTest {
 		KeyPair sig = real.generateHybridSignatureKeyPair();
 		KeyPair agree = real.generateHybridAgreementKeyPair();
 		AsyncMeshDelivery.Identity id = new AsyncMeshDelivery.Identity(
-				sig.getPublic().getEncoded(), sig.getPrivate(),
-				agree.getPublic().getEncoded());
+				sig.getPublic().getEncoded(), agree.getPublic().getEncoded());
 		List<byte[]> opened = new ArrayList<>();
 		return new AsyncMeshDelivery(counting, new AsyncSealedSender(counting),
-				store, (s, t, p, ts) -> opened.add(p), id, clock);
+				store, (s, t, p, ts) -> opened.add(p), id, clock,
+				FixedLinkKeys.forAnyPeer(FixedLinkKeys.testKey()));
 	}
 
 	private byte[] forgery(long signedPrekeyId) {

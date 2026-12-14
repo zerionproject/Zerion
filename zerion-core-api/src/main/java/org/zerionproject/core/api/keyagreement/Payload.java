@@ -15,10 +15,6 @@ public class Payload implements Comparable<Payload> {
 	private final List<TransportDescriptor> descriptors;
 	private final boolean keySeparation;
 
-	public Payload(byte[] commitment, List<TransportDescriptor> descriptors) {
-		this(commitment, descriptors, false);
-	}
-
 	public Payload(byte[] commitment, List<TransportDescriptor> descriptors,
 			boolean keySeparation) {
 		this.commitment = new Bytes(commitment);

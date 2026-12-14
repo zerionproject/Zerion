@@ -6,6 +6,7 @@ import org.zerionproject.core.api.contact.ContactExchangeManager;
 import org.zerionproject.core.api.contact.ContactId;
 import org.zerionproject.core.api.contact.HandshakeManager;
 import org.zerionproject.core.api.contact.PendingContactId;
+import org.zerionproject.core.api.event.EventBus;
 import org.zerionproject.core.api.lifecycle.IoExecutor;
 import org.zerionproject.core.api.system.TaskScheduler;
 import org.zerionproject.core.api.plugin.TransportConnectionReader;
@@ -52,6 +53,7 @@ class ConnectionManagerImpl implements ConnectionManager {
 	private final SecureRandom secureRandom;
 	private final TaskScheduler scheduler;
 	private final Provider<ZtpConnectionHandler> connectionHandler;
+	private final EventBus eventBus;
 
 	@Inject
 	ConnectionManagerImpl(@IoExecutor Executor ioExecutor,
@@ -63,7 +65,8 @@ class ConnectionManagerImpl implements ConnectionManager {
 			ConnectionRegistry connectionRegistry,
 			TransportPropertyManager transportPropertyManager,
 			SecureRandom secureRandom, TaskScheduler scheduler,
-			Provider<ZtpConnectionHandler> connectionHandler) {
+			Provider<ZtpConnectionHandler> connectionHandler,
+			EventBus eventBus) {
 		this.ioExecutor = ioExecutor;
 		this.keyManager = keyManager;
 		this.streamReaderFactory = streamReaderFactory;
@@ -76,6 +79,7 @@ class ConnectionManagerImpl implements ConnectionManager {
 		this.secureRandom = secureRandom;
 		this.scheduler = scheduler;
 		this.connectionHandler = connectionHandler;
+		this.eventBus = eventBus;
 	}
 
 	@Override
@@ -113,7 +117,8 @@ class ConnectionManagerImpl implements ConnectionManager {
 		Runnable conn = new IncomingHandshakeConnection(keyManager,
 				connectionRegistry, streamReaderFactory, streamWriterFactory,
 				handshakeManager, contactExchangeManager,
-				connectionHandler.get(), ioExecutor, p, t, d, classical);
+				connectionHandler.get(), eventBus, ioExecutor, p, t, d,
+				classical);
 		try {
 			ioExecutor.execute(() -> {
 				try {
@@ -192,6 +197,7 @@ class ConnectionManagerImpl implements ConnectionManager {
 		ioExecutor.execute(new OutgoingHandshakeConnection(keyManager,
 				connectionRegistry, streamReaderFactory, streamWriterFactory,
 				handshakeManager, contactExchangeManager,
-				connectionHandler.get(), ioExecutor, p, t, d, classical));
+				connectionHandler.get(), eventBus, ioExecutor, p, t, d,
+				classical));
 	}
 }

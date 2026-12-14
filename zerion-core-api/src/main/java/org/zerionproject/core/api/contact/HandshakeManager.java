@@ -20,7 +20,6 @@ public interface HandshakeManager {
 
 		private final SecretKey exchangeKey;
 		private final SecretKey rootKey;
-		private final boolean keySeparated;
 		private final boolean alice;
 		private final boolean mode3Capable;
 
@@ -33,35 +32,15 @@ public interface HandshakeManager {
 		@Nullable
 		private final byte[] theirEphX25519;
 
-		public HandshakeResult(SecretKey masterKey, boolean alice) {
-			this(masterKey, alice, false, null, null, null, null);
-		}
-
-		public HandshakeResult(SecretKey masterKey, boolean alice,
-				boolean mode3Capable) {
-			this(masterKey, alice, mode3Capable, null, null, null, null);
-		}
-
-		public HandshakeResult(SecretKey masterKey, boolean alice,
-				boolean mode3Capable,
-				@Nullable byte[] ourStaticHybridPub,
-				@Nullable byte[] theirStaticHybridPub,
-				@Nullable byte[] ourEphX25519,
-				@Nullable byte[] theirEphX25519) {
-			this(masterKey, masterKey, false, alice, mode3Capable,
-					ourStaticHybridPub, theirStaticHybridPub, ourEphX25519,
-					theirEphX25519);
-		}
-
 		public HandshakeResult(SecretKey exchangeKey, SecretKey rootKey,
-				boolean keySeparated, boolean alice, boolean mode3Capable,
+				boolean alice, boolean mode3Capable,
 				@Nullable byte[] ourStaticHybridPub,
 				@Nullable byte[] theirStaticHybridPub,
 				@Nullable byte[] ourEphX25519,
 				@Nullable byte[] theirEphX25519) {
+			if (exchangeKey == rootKey) throw new IllegalArgumentException();
 			this.exchangeKey = exchangeKey;
 			this.rootKey = rootKey;
-			this.keySeparated = keySeparated;
 			this.alice = alice;
 			this.mode3Capable = mode3Capable;
 			this.ourStaticHybridPub = ourStaticHybridPub;
@@ -76,10 +55,6 @@ public interface HandshakeManager {
 
 		public SecretKey getRootKey() {
 			return rootKey;
-		}
-
-		public boolean isKeySeparated() {
-			return keySeparated;
 		}
 
 		public boolean isAlice() {

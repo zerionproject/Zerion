@@ -3313,4 +3313,6 @@ Umepoteza nenosiri.</string>
 		<item quantity="one">Dokezo %d</item>
 		<item quantity="other">Madokezo %d</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Simu nyingine inatumia toleo la zamani la Zerion. Waombe wasasishe kisha ujaribu tena.</string>
+	<string name="contact_update_required_banner">Mwasiliani huyu anahitaji kusasisha Zerion ili kuendelea kuzungumza nawe. Ujumbe unasubiri kwenye simu yako hadi wasasishe.</string>
 </resources>

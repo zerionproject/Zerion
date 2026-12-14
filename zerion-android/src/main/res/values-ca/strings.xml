@@ -3322,4 +3322,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 		<item quantity="one">%d nota</item>
 		<item quantity="other">%d notes</item>
 	</plurals>
+	<string name="pairing_peer_outdated">L\'altre telèfon fa servir una versió anterior de Zerion. Demaneu-li que l\'actualitzi i torneu-ho a provar.</string>
+	<string name="contact_update_required_banner">Aquest contacte ha d\'actualitzar Zerion per continuar parlant amb vosaltres. Els missatges esperen al vostre telèfon fins que actualitzi.</string>
 </resources>

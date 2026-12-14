@@ -44,9 +44,9 @@ public class AsyncMeshOpenedPeerTest {
 		store = new AsyncPrekeyStore(crypto,
 				new InMemorySettingsManager(), new SystemClock());
 		AsyncPrekeyStore.SignedPrekey spk = store.getSignedPrekey();
-		bundle = AsyncPrekeyBundle.create(crypto, recipient.sigPub,
-				recipient.sigPriv, recipient.agreePub, spk.id, spk.pub,
-				spk.expiry, Collections.emptyList());
+		bundle = AsyncPrekeyBundle.createUnsigned(recipient.sigPub,
+				recipient.agreePub, spk.id, spk.pub, spk.expiry,
+				Collections.emptyList());
 		delivery = newDelivery();
 	}
 
@@ -63,7 +63,8 @@ public class AsyncMeshOpenedPeerTest {
 					public boolean knowsSender(byte[] s) {
 						return Arrays.equals(s, contact.sigPub);
 					}
-				}, recipient, new SystemClock());
+				}, recipient, new SystemClock(),
+				FixedLinkKeys.forAnyPeer(FixedLinkKeys.testKey()));
 		d.setOpenedFromPeerListener(credited::add);
 		return d;
 	}
@@ -111,7 +112,7 @@ public class AsyncMeshOpenedPeerTest {
 		r.recipientIdentitySigPub = bundle.getIdentitySigPub();
 		r.recipientIdentityAgreePub = bundle.getIdentityAgreePub();
 		r.senderIdentitySigPub = from.sigPub;
-		r.senderIdentitySigPrivateKey = from.sigPriv;
+		r.senderLinkKey = FixedLinkKeys.testKey();
 		r.messageType = 9;
 		r.payload = "hello".getBytes();
 		r.ttl = 3600L;
@@ -130,6 +131,6 @@ public class AsyncMeshOpenedPeerTest {
 		KeyPair sig = crypto.generateHybridSignatureKeyPair();
 		KeyPair agree = crypto.generateHybridAgreementKeyPair();
 		return new AsyncMeshDelivery.Identity(sig.getPublic().getEncoded(),
-				sig.getPrivate(), agree.getPublic().getEncoded());
+				agree.getPublic().getEncoded());
 	}
 }

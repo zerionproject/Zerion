@@ -3253,4 +3253,6 @@
 		<item quantity="one">%d qeyd</item>
 		<item quantity="other">%d qeyd</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Digər telefonda Zerion-un köhnə versiyası işləyir. Ondan yeniləməsini xahiş edin və yenidən cəhd edin.</string>
+	<string name="contact_update_required_banner">Sizinlə əlaqəni davam etdirmək üçün bu kontakt Zerion-u yeniləməlidir. Mesajlar o yeniləyənə qədər telefonunuzda gözləyir.</string>
 </resources>

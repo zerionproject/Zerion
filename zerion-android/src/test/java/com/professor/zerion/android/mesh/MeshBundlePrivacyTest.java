@@ -20,6 +20,7 @@ import org.zerionproject.core.api.identity.IdentityManager;
 import org.zerionproject.core.api.identity.LocalAuthor;
 import org.zerionproject.core.api.plugin.event.ContactConnectedEvent;
 import org.zerionproject.core.api.settings.SettingsManager;
+import org.zerionproject.core.crypto.FixedLinkKeys;
 import org.zerionproject.core.crypto.async.AsyncMeshDelivery;
 import org.zerionproject.core.crypto.async.AsyncPrekeyBundle;
 import org.zerionproject.core.crypto.async.AsyncPrekeyStore;
@@ -49,6 +50,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -68,6 +70,19 @@ public class MeshBundlePrivacyTest {
 		AsyncPrekeyBundle bundle = a.bundleSentTo(new ContactId(3));
 		assertFalse(Arrays.equals(a.handshakePub(),
 				bundle.getIdentityAgreePub()));
+	}
+
+	@Test
+	public void theBundleWeSendIsUnsignedAndReadsNoSigningKey()
+			throws Exception {
+		Account a = new Account(new MeshTestSettings());
+		a.meshManager.start();
+		AsyncPrekeyBundle bundle = a.bundleSentTo(new ContactId(3));
+		assertEquals(AsyncPrekeyBundle.VERSION_UNSIGNED, bundle.getVersion());
+		assertEquals(0x02, bundle.encode()[0] & 0xFF);
+		assertEquals(0x02, a.meshManager.publishBundle(new ContactId(4))
+				.encode()[0] & 0xFF);
+		verify(a.identityManager, never()).getLocalMlDsaSigPrivateKey();
 	}
 
 	@Test
@@ -99,6 +114,8 @@ public class MeshBundlePrivacyTest {
 	public void anEnvelopeSealedToOurBundleOpensAfterThePairingKeyRotated()
 			throws Exception {
 		Account a = new Account(new MeshTestSettings());
+		a.meshManager.setSenderLinkKeys(
+				FixedLinkKeys.forAnyPeer(FixedLinkKeys.testKey()));
 		a.meshManager.start();
 		a.rotateHandshakeKey();
 		AsyncPrekeyBundle bundle = a.bundleSentTo(new ContactId(3));
@@ -155,14 +172,15 @@ public class MeshBundlePrivacyTest {
 	private byte[] sealTo(AsyncPrekeyBundle bundle) throws Exception {
 		KeyPair sig = crypto.generateHybridSignatureKeyPair();
 		AsyncMeshDelivery.Identity sender = new AsyncMeshDelivery.Identity(
-				sig.getPublic().getEncoded(), sig.getPrivate(),
+				sig.getPublic().getEncoded(),
 				crypto.generateHybridAgreementKeyPair().getPublic()
 						.getEncoded());
 		AsyncMeshDelivery d = new AsyncMeshDelivery(crypto,
 				new AsyncSealedSender(crypto),
 				new AsyncPrekeyStore(crypto, new MeshTestSettings(),
 						new SystemClock()),
-				(s, t, p, ts) -> true, sender, new SystemClock());
+				(s, t, p, ts) -> true, sender, new SystemClock(),
+				FixedLinkKeys.forAnyPeer(FixedLinkKeys.testKey()));
 		List<byte[]> captured = new ArrayList<>();
 		MeshForwarder relay = new MeshForwarder(captured::add, random);
 		MeshForwarder origin = new MeshForwarder(d, random);
@@ -215,6 +233,9 @@ public class MeshBundlePrivacyTest {
 					.thenReturn(pub.getMlDsaPublicKey());
 			when(identityManager.getLocalMlDsaSigPrivateKey())
 					.thenReturn(priv.getMlDsaPrivateKey());
+			when(messagingManager.getContactClientMinorVersion(any(), any()))
+					.thenReturn(
+							MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION);
 			handshake = crypto.generateHybridAgreementKeyPair();
 			when(identityManager.getHybridHandshakeKeys(any()))
 					.thenAnswer(inv -> handshake);

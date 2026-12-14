@@ -15,14 +15,6 @@ public interface IntroductionConstants {
 
 	String LABEL_SESSION_ID = "org.zerionproject.app.introduction/SESSION_ID";
 
-	String LABEL_MASTER_KEY = "org.zerionproject.app.introduction/MASTER_KEY";
-
-	String LABEL_ALICE_MAC_KEY =
-			"org.zerionproject.app.introduction/ALICE_MAC_KEY";
-
-	String LABEL_BOB_MAC_KEY =
-			"org.zerionproject.app.introduction/BOB_MAC_KEY";
-
 	String LABEL_AUTH_MAC = "org.zerionproject.app.introduction/AUTH_MAC";
 
 	String LABEL_AUTH_SIGN = "org.zerionproject.app.introduction/AUTH_SIGN";
@@ -31,12 +23,6 @@ public interface IntroductionConstants {
 
 	String LABEL_ACTIVATE_MAC =
 			"org.zerionproject.app.introduction/ACTIVATE_MAC";
-
-	String LABEL_ALICE_ACTIVATE_KEY =
-			"org.zerionproject.app.introduction/ALICE_ACTIVATE_KEY";
-
-	String LABEL_BOB_ACTIVATE_KEY =
-			"org.zerionproject.app.introduction/BOB_ACTIVATE_KEY";
 
 	String LABEL_SHARED_SECRET_V2 =
 			"org.zerionproject.app.introduction/SHARED_SECRET_V2";
@@ -69,9 +55,6 @@ public interface IntroductionConstants {
 			"org.zerionproject.app.introduction/ROOT_KEY_V2";
 
 	boolean INTRODUCTION_HYBRID_KEM_ENABLED = true;
-
-	String LABEL_PRE_MASTER_KEY =
-			"org.zerionproject.app.introduction/PRE_MASTER_KEY";
 
 	int HYBRID_EPHEMERAL_PUBLIC_KEY_BYTES = 1216;
 

@@ -141,18 +141,16 @@ public class AsyncMeshDelivery implements MeshForwarder.FrameListener {
 
 	public static class Identity {
 		public final byte[] sigPub;
-		public final PrivateKey sigPriv;
 		public final byte[] agreePub;
 		public final byte[] legacyAgreePub;
 
-		public Identity(byte[] sigPub, PrivateKey sigPriv, byte[] agreePub) {
-			this(sigPub, sigPriv, agreePub, agreePub);
+		public Identity(byte[] sigPub, byte[] agreePub) {
+			this(sigPub, agreePub, agreePub);
 		}
 
-		public Identity(byte[] sigPub, PrivateKey sigPriv, byte[] agreePub,
+		public Identity(byte[] sigPub, byte[] agreePub,
 				byte[] legacyAgreePub) {
 			this.sigPub = sigPub;
-			this.sigPriv = sigPriv;
 			this.agreePub = agreePub;
 			this.legacyAgreePub = legacyAgreePub;
 		}
@@ -165,6 +163,9 @@ public class AsyncMeshDelivery implements MeshForwarder.FrameListener {
 		SenderLinkKeys keys = linkKeys;
 		byte[] linkKey = keys == null ? null
 				: keys.sendingLinkKeyFor(recipientBundle.getIdentitySigPub());
+		if (linkKey == null) {
+			throw new GeneralSecurityException("no link key");
+		}
 		return send(forwarder, recipientBundle, messageType, payload,
 				ttlSeconds, sendTimestamp, preferOneTime, linkKey);
 	}
@@ -172,8 +173,7 @@ public class AsyncMeshDelivery implements MeshForwarder.FrameListener {
 	private byte[] send(MeshForwarder forwarder,
 			AsyncPrekeyBundle recipientBundle, int messageType,
 			byte[] payload, long ttlSeconds, long sendTimestamp,
-			boolean preferOneTime,
-			@javax.annotation.Nullable byte[] recipientLinkKey)
+			boolean preferOneTime, byte[] recipientLinkKey)
 			throws GeneralSecurityException {
 		AsyncSealedSender.SealRequest r = new AsyncSealedSender.SealRequest();
 		r.senderLinkKey = recipientLinkKey;
@@ -197,7 +197,6 @@ public class AsyncMeshDelivery implements MeshForwarder.FrameListener {
 		r.recipientIdentitySigPub = recipientBundle.getIdentitySigPub();
 		r.recipientIdentityAgreePub = recipientBundle.getIdentityAgreePub();
 		r.senderIdentitySigPub = identity.sigPub;
-		r.senderIdentitySigPrivateKey = identity.sigPriv;
 		r.messageType = messageType;
 		r.payload = payload;
 		r.ttl = ttlSeconds;
@@ -256,7 +255,6 @@ public class AsyncMeshDelivery implements MeshForwarder.FrameListener {
 					org.zerionproject.core.api.crypto.PostQuantumConstants
 							.HYBRID_AGREEMENT_PUBLIC_KEY_BYTES);
 			r.senderIdentitySigPub = identity.sigPub;
-			r.senderIdentitySigPrivateKey = identity.sigPriv;
 			r.messageType = 0;
 			r.payload = payload;
 			r.ttl = ttlSeconds;

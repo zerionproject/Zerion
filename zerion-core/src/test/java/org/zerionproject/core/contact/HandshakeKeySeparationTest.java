@@ -1,6 +1,7 @@
 package org.zerionproject.core.contact;
 
 import org.zerionproject.core.api.FormatException;
+import org.zerionproject.core.api.UnsupportedVersionException;
 import org.zerionproject.core.api.contact.ContactManager;
 import org.zerionproject.core.api.contact.HandshakeManager.HandshakeResult;
 import org.zerionproject.core.api.contact.PendingContact;
@@ -45,15 +46,18 @@ import static org.zerionproject.core.api.Bytes.compare;
 import static org.zerionproject.core.api.contact.HandshakeLinkConstants.HYBRID_COMMITMENT_LABEL;
 import static org.zerionproject.core.contact.HandshakeConstants.ALICE_PROOF_LABEL;
 import static org.zerionproject.core.contact.HandshakeConstants.BOB_PROOF_LABEL;
+import static org.zerionproject.core.contact.EarlierLinkPeer.NO_MINOR_VERSION_RECORD;
 import static org.zerionproject.core.contact.HandshakeConstants.CONFIRMATION_KEY_LABEL;
 import static org.zerionproject.core.contact.HandshakeConstants.EXCHANGE_KEY_LABEL;
 import static org.zerionproject.core.contact.HandshakeConstants.KCI_MINOR_VERSION;
 import static org.zerionproject.core.contact.HandshakeConstants.KEY_SEPARATION_MINOR_VERSION;
 import static org.zerionproject.core.contact.HandshakeConstants.PROTOCOL_MINOR_VERSION;
 import static org.zerionproject.core.contact.HandshakeConstants.ROOT_KEY_LABEL;
+import static org.zerionproject.core.contact.HandshakeRecordTypes.RECORD_TYPE_KEM_CIPHERTEXT;
 import static org.zerionproject.core.contact.HandshakeRecordTypes.RECORD_TYPE_MINOR_VERSION;
 import static org.zerionproject.core.contact.HandshakeRecordTypes.RECORD_TYPE_MODE3_CAPABILITY;
 import static org.zerionproject.core.contact.HandshakeRecordTypes.RECORD_TYPE_PROOF_OF_OWNERSHIP;
+import static org.zerionproject.core.contact.HandshakeRecordTypes.RECORD_TYPE_STATIC_KEM_CIPHERTEXT;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -62,6 +66,9 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class HandshakeKeySeparationTest {
+
+	private static final String HANDSHAKE_SECRET_LABEL =
+			"org.zerionproject.core.handshake/HYBRID_MASTER_KEY_KCI_V4";
 
 	private final Mockery context = new Mockery() {{
 		setThreadingPolicy(new Synchroniser());
@@ -129,6 +136,8 @@ public class HandshakeKeySeparationTest {
 				Collections.synchronizedList(new ArrayList<>());
 		final List<SecretKey> derivedObjects =
 				Collections.synchronizedList(new ArrayList<>());
+		final List<KeyPair> keyPairs =
+				Collections.synchronizedList(new ArrayList<>());
 
 		@Nullable
 		byte[] derived(String label) {
@@ -181,6 +190,9 @@ public class HandshakeKeySeparationTest {
 								label, ((SecretKey) result).getBytes().clone()));
 						recorder.derivedObjects.add((SecretKey) result);
 					}
+					if (result instanceof KeyPair) {
+						recorder.keyPairs.add((KeyPair) result);
+					}
 					return result;
 				});
 	}
@@ -190,9 +202,12 @@ public class HandshakeKeySeparationTest {
 		final PendingContactId peer;
 		final HandshakeManagerImpl manager;
 		final Recorder recorder;
+		final boolean alice;
 
 		Party(KeyPair keys, PendingContactId peer,
-				HandshakeManagerImpl manager, Recorder recorder) {
+				HandshakeManagerImpl manager, Recorder recorder,
+				boolean alice) {
+			this.alice = alice;
 			this.keys = keys;
 			this.peer = peer;
 			this.manager = manager;
@@ -211,8 +226,8 @@ public class HandshakeKeySeparationTest {
 				Collections.synchronizedList(new ArrayList<>());
 	}
 
-	private Party party(KeyPair ourKeys, KeyPair theirKeys, String name,
-			byte minor) throws Exception {
+	private Party party(KeyPair ourKeys, KeyPair theirKeys, String name)
+			throws Exception {
 		PendingContact pending = pendingContactFactory.createPendingContact(
 				pendingContactFactory.createHandshakeLink(
 						theirKeys.getPublic()), name);
@@ -239,8 +254,46 @@ public class HandshakeKeySeparationTest {
 		return new Party(ourKeys, pending.getId(),
 				new HandshakeManagerImpl(db, identityManager, contactManager,
 						new HandshakeCryptoImpl(c), c, pendingContactFactory,
-						recordReaderFactory, recordWriterFactory, minor),
-				recorder);
+						recordReaderFactory, recordWriterFactory),
+				recorder, hasAliceRole(ourKeys, theirKeys));
+	}
+
+	private EarlierLinkPeer earlierPeer(KeyPair ourKeys, KeyPair theirKeys,
+			int minor) throws Exception {
+		PendingContact pending = pendingContactFactory.createPendingContact(
+				pendingContactFactory.createHandshakeLink(
+						theirKeys.getPublic()), "earlier");
+		return new EarlierLinkPeer(crypto, recordReaderFactory,
+				recordWriterFactory, ourKeys,
+				pending.getPublicKey().getEncoded(), minor);
+	}
+
+	interface Endpoint {
+		@Nullable
+		HandshakeResult handshake(InputStream in, OutputStream out)
+				throws Exception;
+	}
+
+	private static Endpoint endpoint(Party p) {
+		return (in, out) -> p.manager.handshake(p.peer, in,
+				new TestStreamWriter(out));
+	}
+
+	private static Endpoint endpoint(EarlierLinkPeer p) {
+		return (in, out) -> {
+			p.handshake(in, out);
+			return null;
+		};
+	}
+
+	private KeyPair[] keysWithRoles(boolean firstIsAlice) {
+		while (true) {
+			KeyPair a = crypto.generateHybridAgreementKeyPair();
+			KeyPair b = crypto.generateHybridAgreementKeyPair();
+			if (hasAliceRole(a, b) == firstIsAlice) {
+				return new KeyPair[] {a, b};
+			}
+		}
 	}
 
 	interface Mutator extends BiFunction<Record, Boolean, List<Record>> {
@@ -271,16 +324,15 @@ public class HandshakeKeySeparationTest {
 		}
 	}
 
-	private boolean hasAliceRole(Party p, Party other) {
+	private boolean hasAliceRole(KeyPair ours, KeyPair theirs) {
 		return compare(crypto.hash(HYBRID_COMMITMENT_LABEL,
-						p.keys.getPublic().getEncoded()),
+						ours.getPublic().getEncoded()),
 				crypto.hash(HYBRID_COMMITMENT_LABEL,
-						other.keys.getPublic().getEncoded())) < 0;
+						theirs.getPublic().getEncoded())) < 0;
 	}
 
-	private Outcome run(Party first, Party second, Mutator mutator)
-			throws Exception {
-		boolean firstIsAlice = hasAliceRole(first, second);
+	private Outcome run(Endpoint first, Endpoint second, boolean firstIsAlice,
+			Mutator mutator) throws Exception {
 		PipedOutputStream firstOut = new PipedOutputStream();
 		PipedInputStream relayFromFirst = new PipedInputStream(firstOut, 1 << 20);
 		PipedOutputStream relayToSecond = new PipedOutputStream();
@@ -293,18 +345,20 @@ public class HandshakeKeySeparationTest {
 		Outcome o = new Outcome();
 		Thread t1 = new Thread(() -> {
 			try {
-				o.first = first.manager.handshake(first.peer, firstIn,
-						new TestStreamWriter(firstOut));
+				o.first = first.handshake(firstIn, firstOut);
 			} catch (Throwable t) {
 				o.firstError = t;
+			} finally {
+				closeQuietly(firstOut);
 			}
 		});
 		Thread t2 = new Thread(() -> {
 			try {
-				o.second = second.manager.handshake(second.peer, secondIn,
-						new TestStreamWriter(secondOut));
+				o.second = second.handshake(secondIn, secondOut);
 			} catch (Throwable t) {
 				o.secondError = t;
+			} finally {
+				closeQuietly(secondOut);
 			}
 		});
 		Thread r1 = new Thread(() -> relay(relayFromFirst, relayToSecond,
@@ -332,13 +386,13 @@ public class HandshakeKeySeparationTest {
 		}
 	}
 
-	Outcome pair(byte firstMinor, byte secondMinor, Mutator mutator,
-			Party[] parties) throws Exception {
+	Outcome pair(Mutator mutator, Party[] parties) throws Exception {
 		KeyPair a = crypto.generateHybridAgreementKeyPair();
 		KeyPair b = crypto.generateHybridAgreementKeyPair();
-		parties[0] = party(a, b, "first", firstMinor);
-		parties[1] = party(b, a, "second", secondMinor);
-		return run(parties[0], parties[1], mutator);
+		parties[0] = party(a, b, "first");
+		parties[1] = party(b, a, "second");
+		return run(endpoint(parties[0]), endpoint(parties[1]),
+				parties[0].alice, mutator);
 	}
 
 	private static void assertPaired(Outcome o) {
@@ -354,6 +408,35 @@ public class HandshakeKeySeparationTest {
 		assertTrue(o.first.isMode3Capable() && o.second.isMode3Capable());
 	}
 
+	private static void assertRefusedAsTooOld(@Nullable Throwable error) {
+		assertTrue("expected a too-old refusal, got " + error,
+				error instanceof UnsupportedVersionException);
+		assertTrue(((UnsupportedVersionException) error).isTooOld());
+	}
+
+	private static void assertNothingDerivedAndEphemeralCleared(Party party) {
+		assertTrue("a key was derived by a refused handshake",
+				party.recorder.derivedObjects.isEmpty());
+		assertTrue("a key was used by a refused handshake",
+				party.recorder.keysUsed.isEmpty());
+		assertEquals(1, party.recorder.keyPairs.size());
+		for (byte b : party.recorder.keyPairs.get(0).getPrivate()
+				.getEncoded()) {
+			assertEquals("the ephemeral private key survived a refusal", 0,
+					b);
+		}
+	}
+
+	private static void assertEveryDerivedKeyWiped(Party party) {
+		assertFalse(party.recorder.derivedObjects.isEmpty());
+		synchronized (party.recorder.derivedObjects) {
+			for (SecretKey k : party.recorder.derivedObjects) {
+				assertTrue("a handshake key survived a failed handshake",
+						wiped(k));
+			}
+		}
+	}
+
 	@Nullable
 	private static byte[] payloadOf(List<Record> records, byte type) {
 		synchronized (records) {
@@ -364,37 +447,51 @@ public class HandshakeKeySeparationTest {
 		return null;
 	}
 
+	private static int count(List<Record> records, byte type) {
+		int n = 0;
+		synchronized (records) {
+			for (Record r : records) if (r.getRecordType() == type) n++;
+		}
+		return n;
+	}
+
 	private static byte[] minorSent(List<Record> records) {
 		byte[] p = payloadOf(records, RECORD_TYPE_MINOR_VERSION);
 		assertNotNull(p);
 		return p;
 	}
 
+	private static Mutator replacingMinorVersion(boolean fromAlice,
+			byte replacement) {
+		return (r, fromAliceRole) -> {
+			if (r.getRecordType() == RECORD_TYPE_MINOR_VERSION
+					&& fromAliceRole == fromAlice) {
+				return Collections.singletonList(new Record(
+						r.getProtocolVersion(), r.getRecordType(),
+						new byte[] {replacement}));
+			}
+			return Collections.singletonList(r);
+		};
+	}
+
 	@Test
-	public void theNewMinorVersionIsAnnouncedAndNegotiatedByBothSides() {
+	public void theOnlyMinorVersionThisSideSpeaksIsTheSeparatedOne() {
 		assertEquals(5, PROTOCOL_MINOR_VERSION);
 		assertEquals(PROTOCOL_MINOR_VERSION, KEY_SEPARATION_MINOR_VERSION);
-		assertTrue(HandshakeManagerImpl.keySeparationNegotiated(5, 5));
-		assertTrue(HandshakeManagerImpl.keySeparationNegotiated(5, 9));
-		assertFalse(HandshakeManagerImpl.keySeparationNegotiated(5, 4));
-		assertFalse(HandshakeManagerImpl.keySeparationNegotiated(4, 5));
-		assertFalse(HandshakeManagerImpl.keySeparationNegotiated(4, 4));
 	}
 
 	@Test(timeout = 120_000)
 	public void currentPeersSeparateTheRootFromTheHandshakeKeys()
 			throws Exception {
 		Party[] p = new Party[2];
-		Outcome o = pair(PROTOCOL_MINOR_VERSION, PROTOCOL_MINOR_VERSION, PASS,
-				p);
+		Outcome o = pair(PASS, p);
 		assertPaired(o);
-		assertTrue(o.first.isKeySeparated());
-		assertTrue(o.second.isKeySeparated());
 		assertArrayEquals(new byte[] {5}, minorSent(o.fromFirst));
 		assertArrayEquals(new byte[] {5}, minorSent(o.fromSecond));
 		byte[] root = o.first.getRootKey().getBytes();
 		byte[] exchange = o.first.getExchangeKey().getBytes();
 		assertFalse(Arrays.equals(root, exchange));
+		assertTrue(o.first.getRootKey() != o.first.getExchangeKey());
 
 		boolean firstIsAlice = o.first.isAlice();
 		for (int i = 0; i < 2; i++) {
@@ -416,6 +513,13 @@ public class HandshakeKeySeparationTest {
 					proof);
 			assertFalse(Arrays.equals(proof,
 					crypto.mac(label, new SecretKey(root.clone()))));
+			byte[] secret = party.recorder.derived(HANDSHAKE_SECRET_LABEL);
+			assertNotNull(secret);
+			assertFalse("the proof is a MAC under the handshake secret",
+					Arrays.equals(proof,
+							crypto.mac(label, new SecretKey(secret.clone()))));
+			assertFalse(Arrays.equals(root, secret));
+			assertFalse(Arrays.equals(exchange, secret));
 			byte[] cap = payloadOf(i == 0 ? o.fromFirst : o.fromSecond,
 					RECORD_TYPE_MODE3_CAPABILITY);
 			assertNotNull(cap);
@@ -430,8 +534,7 @@ public class HandshakeKeySeparationTest {
 	public void theRootIsNeverAKeyOrAWireValueDuringTheHandshake()
 			throws Exception {
 		Party[] p = new Party[2];
-		Outcome o = pair(PROTOCOL_MINOR_VERSION, PROTOCOL_MINOR_VERSION, PASS,
-				p);
+		Outcome o = pair(PASS, p);
 		assertPaired(o);
 		byte[] root = o.first.getRootKey().getBytes();
 		byte[] exchange = o.first.getExchangeKey().getBytes();
@@ -449,69 +552,115 @@ public class HandshakeKeySeparationTest {
 		}
 	}
 
-	@Test(timeout = 120_000)
-	public void withAnEarlierPeerTheRootIsTheHandshakeKeyAsBefore()
-			throws Exception {
-		Party[] p = new Party[2];
-		Outcome o = pair(PROTOCOL_MINOR_VERSION, KCI_MINOR_VERSION, PASS, p);
-		assertPaired(o);
-		byte[] root = o.first.getRootKey().getBytes();
-		assertTrue(p[0].recorder.usedAsKey(root));
-		assertNull(p[0].recorder.derived(ROOT_KEY_LABEL));
-		assertNull(p[1].recorder.derived(CONFIRMATION_KEY_LABEL));
-	}
-
-	@Test(timeout = 120_000)
-	public void currentAndEarlierPeersPairInBothRoles() throws Exception {
-		byte[][] minors = {
-				{PROTOCOL_MINOR_VERSION, KCI_MINOR_VERSION},
-				{KCI_MINOR_VERSION, PROTOCOL_MINOR_VERSION},
-				{KCI_MINOR_VERSION, KCI_MINOR_VERSION}
-		};
-		for (byte[] m : minors) {
-			for (int run = 0; run < 2; run++) {
-				Party[] p = new Party[2];
-				Outcome o = pair(m[0], m[1], PASS, p);
-				assertPaired(o);
-				assertFalse(o.first.isKeySeparated());
-				assertFalse(o.second.isKeySeparated());
-				assertArrayEquals(o.first.getRootKey().getBytes(),
-						o.first.getExchangeKey().getBytes());
-				assertArrayEquals(new byte[] {m[0]}, minorSent(o.fromFirst));
-				assertArrayEquals(new byte[] {m[1]}, minorSent(o.fromSecond));
-				byte[] proof = payloadOf(o.fromFirst,
-						RECORD_TYPE_PROOF_OF_OWNERSHIP);
-				String label = o.first.isAlice() ? ALICE_PROOF_LABEL
-						: BOB_PROOF_LABEL;
-				assertArrayEquals("an earlier peer verifies the proof as before",
-						crypto.mac(label, new SecretKey(
-								o.first.getRootKey().getBytes().clone())),
-						proof);
+	@Test(timeout = 600_000)
+	public void anEarlierPeerIsRefusedInBothRoles() throws Exception {
+		int[] minors = {4, 3, 2, 0, NO_MINOR_VERSION_RECORD};
+		for (int minor : minors) {
+			for (int role = 0; role < 2; role++) {
+				boolean currentIsAlice = role == 0;
+				KeyPair[] keys = keysWithRoles(currentIsAlice);
+				Party current = party(keys[0], keys[1], "current");
+				EarlierLinkPeer earlier =
+						earlierPeer(keys[1], keys[0], minor);
+				assertEquals(!currentIsAlice, earlier.hasAliceRole());
+				Outcome o = run(endpoint(current), endpoint(earlier),
+						currentIsAlice, PASS);
+				String what = "minor " + minor + ", current side is "
+						+ (currentIsAlice ? "Alice" : "Bob");
+				assertNull(what, o.first);
+				assertRefusedAsTooOld(o.firstError);
+				assertNotNull(what, o.secondError);
+				assertNull(what, earlier.getSecret());
+				assertNothingDerivedAndEphemeralCleared(current);
+				assertEquals(what, 0,
+						count(o.fromFirst, RECORD_TYPE_KEM_CIPHERTEXT));
+				assertEquals(what, 0, count(o.fromFirst,
+						RECORD_TYPE_STATIC_KEM_CIPHERTEXT));
+				assertEquals(what, 0,
+						count(o.fromFirst, RECORD_TYPE_PROOF_OF_OWNERSHIP));
+				if (currentIsAlice) {
+					assertArrayEquals(what, new byte[] {5},
+							minorSent(o.fromFirst));
+					assertEquals(what, 5, earlier.getMinorVersionSeen());
+					assertEquals(what, 3, o.fromFirst.size());
+				} else {
+					assertEquals(what, 1, o.fromFirst.size());
+					assertEquals(what, 0,
+							count(o.fromFirst, RECORD_TYPE_MINOR_VERSION));
+				}
 			}
 		}
 	}
 
 	@Test(timeout = 240_000)
-	public void loweringTheAnnouncedMinorVersionInTransitIsDetected()
+	public void loweringTheAnnouncedMinorVersionInTransitIsRefused()
 			throws Exception {
 		for (int direction = 0; direction < 2; direction++) {
 			boolean fromAlice = direction == 0;
-			Mutator downgrade = (r, fromAliceRole) -> {
+			Party[] p = new Party[2];
+			Outcome o = pair(replacingMinorVersion(fromAlice,
+					KCI_MINOR_VERSION), p);
+			assertNull("a downgraded handshake completed", o.first);
+			assertNull("a downgraded handshake completed", o.second);
+			assertNotNull(o.firstError);
+			assertNotNull(o.secondError);
+			boolean firstIsAlice = p[0].alice;
+			Party refusing = firstIsAlice == fromAlice ? p[1] : p[0];
+			assertRefusedAsTooOld(firstIsAlice == fromAlice
+					? o.secondError : o.firstError);
+			assertNothingDerivedAndEphemeralCleared(refusing);
+			for (Party party : p) {
+				assertTrue(party.recorder.derivedObjects.isEmpty());
+			}
+		}
+	}
+
+	@Test(timeout = 240_000)
+	public void strippingTheMinorVersionInTransitIsRefused() throws Exception {
+		for (int direction = 0; direction < 2; direction++) {
+			boolean fromAlice = direction == 0;
+			Mutator strip = (r, fromAliceRole) -> {
 				if (r.getRecordType() == RECORD_TYPE_MINOR_VERSION
 						&& fromAliceRole == fromAlice) {
-					return Collections.singletonList(new Record(
-							r.getProtocolVersion(), r.getRecordType(),
-							new byte[] {KCI_MINOR_VERSION}));
+					return Collections.emptyList();
 				}
 				return Collections.singletonList(r);
 			};
 			Party[] p = new Party[2];
-			Outcome o = pair(PROTOCOL_MINOR_VERSION, PROTOCOL_MINOR_VERSION,
-					downgrade, p);
-			assertNull("a downgraded handshake completed", o.first);
-			assertNull("a downgraded handshake completed", o.second);
-			assertTrue(o.firstError instanceof FormatException
-					|| o.secondError instanceof FormatException);
+			Outcome o = pair(strip, p);
+			assertNull(o.first);
+			assertNull(o.second);
+			assertNotNull(o.firstError);
+			assertNotNull(o.secondError);
+			boolean firstIsAlice = p[0].alice;
+			Party refusing = firstIsAlice == fromAlice ? p[1] : p[0];
+			assertRefusedAsTooOld(firstIsAlice == fromAlice
+					? o.secondError : o.firstError);
+			assertNothingDerivedAndEphemeralCleared(refusing);
+		}
+	}
+
+	@Test(timeout = 240_000)
+	public void raisingAnEarlierPeersMinorVersionInTransitYieldsNoKeys()
+			throws Exception {
+		for (int role = 0; role < 2; role++) {
+			boolean currentIsAlice = role == 0;
+			KeyPair[] keys = keysWithRoles(currentIsAlice);
+			Party current = party(keys[0], keys[1], "current");
+			EarlierLinkPeer earlier = earlierPeer(keys[1], keys[0],
+					KCI_MINOR_VERSION);
+			Outcome o = run(endpoint(current), endpoint(earlier),
+					currentIsAlice, replacingMinorVersion(!currentIsAlice,
+							PROTOCOL_MINOR_VERSION));
+			assertNull(o.first);
+			assertTrue("expected a format error, got " + o.firstError,
+					o.firstError instanceof FormatException);
+			assertNotNull(o.secondError);
+			assertNull(earlier.getSecret());
+			assertArrayEquals(new byte[] {5}, minorSent(o.fromFirst));
+			assertArrayEquals(new byte[] {KCI_MINOR_VERSION},
+					minorSent(o.fromSecond));
+			assertEveryDerivedKeyWiped(current);
 		}
 	}
 
@@ -525,36 +674,29 @@ public class HandshakeKeySeparationTest {
 			throws Exception {
 		for (int direction = 0; direction < 2; direction++) {
 			boolean fromAlice = direction == 0;
-			Mutator downgrade = (r, fromAliceRole) -> {
-				if (r.getRecordType() == RECORD_TYPE_MINOR_VERSION
+			Mutator corruptProof = (r, fromAliceRole) -> {
+				if (r.getRecordType() == RECORD_TYPE_PROOF_OF_OWNERSHIP
 						&& fromAliceRole == fromAlice) {
+					byte[] proof = r.getPayload().clone();
+					proof[0] ^= 1;
 					return Collections.singletonList(new Record(
-							r.getProtocolVersion(), r.getRecordType(),
-							new byte[] {KCI_MINOR_VERSION}));
+							r.getProtocolVersion(), r.getRecordType(), proof));
 				}
 				return Collections.singletonList(r);
 			};
 			Party[] p = new Party[2];
-			Outcome o = pair(PROTOCOL_MINOR_VERSION, PROTOCOL_MINOR_VERSION,
-					downgrade, p);
+			Outcome o = pair(corruptProof, p);
 			assertNull(o.first);
 			assertNull(o.second);
-			for (Party party : p) {
-				assertFalse(party.recorder.derivedObjects.isEmpty());
-				for (SecretKey k : party.recorder.derivedObjects) {
-					assertTrue("a handshake key survived a failed handshake",
-							wiped(k));
-				}
-			}
+			for (Party party : p) assertEveryDerivedKeyWiped(party);
 		}
 	}
 
 	@Test(timeout = 120_000)
-	public void theConfirmationKeyIsWipedAfterASuccessfulHandshake()
+	public void theConfirmationKeyAndTheSecretAreWipedAfterAHandshake()
 			throws Exception {
 		Party[] p = new Party[2];
-		Outcome o = pair(PROTOCOL_MINOR_VERSION, PROTOCOL_MINOR_VERSION, PASS,
-				p);
+		Outcome o = pair(PASS, p);
 		assertPaired(o);
 		for (Party party : p) {
 			int checked = 0;
@@ -563,58 +705,18 @@ public class HandshakeKeySeparationTest {
 					String label = party.recorder.keysDerived.get(i).label;
 					SecretKey k = party.recorder.derivedObjects.get(i);
 					if (CONFIRMATION_KEY_LABEL.equals(label)
-							|| "org.zerionproject.core.handshake/HYBRID_MASTER_KEY_KCI_V4"
-							.equals(label)) {
+							|| HANDSHAKE_SECRET_LABEL.equals(label)) {
 						assertTrue(label, wiped(k));
 						checked++;
 					}
 				}
 			}
 			assertEquals(2, checked);
-		}
-	}
-
-	@Test(timeout = 240_000)
-	public void raisingAnEarlierPeersMinorVersionInTransitIsDetected()
-			throws Exception {
-		for (int direction = 0; direction < 2; direction++) {
-			boolean fromAlice = direction == 0;
-			Mutator upgrade = (r, fromAliceRole) -> {
-				if (r.getRecordType() == RECORD_TYPE_MINOR_VERSION
-						&& fromAliceRole == fromAlice) {
-					return Collections.singletonList(new Record(
-							r.getProtocolVersion(), r.getRecordType(),
-							new byte[] {PROTOCOL_MINOR_VERSION}));
+			for (KeyPair ephemeral : party.recorder.keyPairs) {
+				for (byte b : ephemeral.getPrivate().getEncoded()) {
+					assertEquals(0, b);
 				}
-				return Collections.singletonList(r);
-			};
-			Party[] p = new Party[2];
-			Outcome o = pair(KCI_MINOR_VERSION, KCI_MINOR_VERSION, upgrade, p);
-			assertNull(o.first);
-			assertNull(o.second);
-			assertTrue(o.firstError instanceof FormatException
-					|| o.secondError instanceof FormatException);
-		}
-	}
-
-	@Test(timeout = 240_000)
-	public void strippingTheMinorVersionIsRefused() throws Exception {
-		for (int direction = 0; direction < 2; direction++) {
-			boolean fromAlice = direction == 0;
-			Mutator strip = (r, fromAliceRole) -> {
-				if (r.getRecordType() == RECORD_TYPE_MINOR_VERSION
-						&& fromAliceRole == fromAlice) {
-					return Collections.emptyList();
-				}
-				return Collections.singletonList(r);
-			};
-			Party[] p = new Party[2];
-			Outcome o = pair(PROTOCOL_MINOR_VERSION, PROTOCOL_MINOR_VERSION,
-					strip, p);
-			assertNull(o.first);
-			assertNull(o.second);
-			assertTrue(o.firstError instanceof FormatException
-					|| o.secondError instanceof FormatException);
+			}
 		}
 	}
 

@@ -12,27 +12,21 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.lang.reflect.Constructor;
+import java.util.Arrays;
 
 import static org.zerionproject.core.api.crypto.PostQuantumConstants.ML_KEM_768_CIPHERTEXT_BYTES;
 import static org.zerionproject.core.api.crypto.PostQuantumConstants.ML_KEM_768_PRIVATE_KEY_BYTES;
 import static org.zerionproject.core.api.crypto.PostQuantumConstants.ML_KEM_768_PUBLIC_KEY_BYTES;
-import static org.zerionproject.core.contact.HandshakeConstants.ALICE_PROOF_LABEL;
-import static org.zerionproject.core.contact.HandshakeConstants.BOB_PROOF_LABEL;
 import static org.zerionproject.core.contact.HandshakeConstants.KCI_MINOR_VERSION;
 import static org.zerionproject.core.contact.HandshakeConstants.PROTOCOL_MINOR_VERSION;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 public class HandshakeVectorTest {
 
-	private static final String LEGACY_K =
+	private static final String SECRET_FOR_MINOR_VERSION_FOUR =
 			"c71e44b660b5a7895d405605f54c74f7f2ea2823a927d8def6aa325f9478c55d";
-	private static final String LEGACY_ALICE_PROOF =
-			"f326e813a9136d6357570f3cfc7a1f3f167c6ad238f581bb1ce3e480f6376a7d";
-	private static final String LEGACY_BOB_PROOF =
-			"cc8ebf4ac973f4c11c9d2c1efda817d60d4ffe1f2a4efedf213b7c8f085f94b0";
-	private static final String LEGACY_MODE3_MAC =
-			"f525909cd44c6e391c4af078d2a4619b0bfd91002ead1e6359d1175a34993fdf";
 	private static final String SEPARATED_K =
 			"2ad8eef89d68fa615a3b7bce1c24d5a0652cd85256bb97cb574b6b9f4d8fbfda";
 	private static final String SEPARATED_CONFIRMATION =
@@ -111,22 +105,20 @@ public class HandshakeVectorTest {
 	}
 
 	@Test
-	public void theEarlierDerivationKeepsItsBytes() throws Exception {
+	public void theHandshakeSecretKeepsItsBytesForEachMinorVersionPair()
+			throws Exception {
 		SecretKey k = derive(true, KCI_MINOR_VERSION, KCI_MINOR_VERSION);
 		assertArrayEquals(k.getBytes(),
 				derive(false, KCI_MINOR_VERSION, KCI_MINOR_VERSION).getBytes());
-		assertEquals(LEGACY_K, hex(k.getBytes()));
-		HandshakeKeys keys = handshakeCrypto.deriveSessionKeys(k, false);
-		assertEquals(LEGACY_ALICE_PROOF, hex(handshakeCrypto.proveOwnership(
-				keys.getConfirmationKey(), true)));
-		assertEquals(LEGACY_BOB_PROOF, hex(handshakeCrypto.proveOwnership(
-				keys.getConfirmationKey(), false)));
-		assertEquals(LEGACY_ALICE_PROOF, hex(crypto.mac(ALICE_PROOF_LABEL,
-				k)));
-		assertEquals(LEGACY_BOB_PROOF, hex(crypto.mac(BOB_PROOF_LABEL, k)));
-		assertEquals(LEGACY_MODE3_MAC, hex(crypto.mac(
-				"org.zerionproject/MODE3_CAPABILITY_MAC",
-				keys.getConfirmationKey(), new byte[] {1})));
+		assertEquals(SECRET_FOR_MINOR_VERSION_FOUR, hex(k.getBytes()));
+		assertArrayEquals(derive(true, PROTOCOL_MINOR_VERSION,
+						PROTOCOL_MINOR_VERSION).getBytes(),
+				derive(false, PROTOCOL_MINOR_VERSION, PROTOCOL_MINOR_VERSION)
+						.getBytes());
+		assertFalse(Arrays.equals(k.getBytes(), derive(true,
+				PROTOCOL_MINOR_VERSION, KCI_MINOR_VERSION).getBytes()));
+		assertFalse(Arrays.equals(k.getBytes(), derive(true,
+				KCI_MINOR_VERSION, PROTOCOL_MINOR_VERSION).getBytes()));
 	}
 
 	@Test
@@ -134,7 +126,7 @@ public class HandshakeVectorTest {
 		SecretKey k = derive(true, PROTOCOL_MINOR_VERSION,
 				PROTOCOL_MINOR_VERSION);
 		assertEquals(SEPARATED_K, hex(k.getBytes()));
-		HandshakeKeys keys = handshakeCrypto.deriveSessionKeys(k, true);
+		HandshakeKeys keys = handshakeCrypto.deriveSessionKeys(k);
 		assertEquals(SEPARATED_CONFIRMATION,
 				hex(keys.getConfirmationKey().getBytes()));
 		assertEquals(SEPARATED_EXCHANGE, hex(keys.getExchangeKey().getBytes()));

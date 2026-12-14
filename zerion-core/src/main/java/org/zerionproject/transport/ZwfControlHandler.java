@@ -26,6 +26,10 @@ public interface ZwfControlHandler {
 		return false;
 	}
 
+	default boolean acceptsUserRecords() {
+		return true;
+	}
+
 	void start(Sender sender);
 
 	void onRecord(byte[] payload);

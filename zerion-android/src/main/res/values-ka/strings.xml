@@ -3321,4 +3321,6 @@
 		<item quantity="one">%d ჩანაწერი</item>
 		<item quantity="other">%d ჩანაწერი</item>
 	</plurals>
+	<string name="pairing_peer_outdated">მეორე ტელეფონზე Zerion-ის ძველი ვერსიაა. სთხოვეთ განახლება და სცადეთ ხელახლა.</string>
+	<string name="contact_update_required_banner">ამ კონტაქტმა უნდა განაახლოს Zerion, რომ საუბარი გააგრძელოთ. შეტყობინებები თქვენს ტელეფონზე ელოდება განახლებას.</string>
 </resources>

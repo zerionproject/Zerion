@@ -3299,4 +3299,6 @@
 		<item quantity="one">%d muistiinpano</item>
 		<item quantity="other">%d muistiinpanoa</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Toisessa puhelimessa on vanhempi Zerion. Pyydä päivittämään ja yritä uudelleen.</string>
+	<string name="contact_update_required_banner">Tämän yhteystiedon on päivitettävä Zerion, jotta voitte jatkaa keskustelua. Viestit odottavat puhelimessasi, kunnes päivitys on tehty.</string>
 </resources>

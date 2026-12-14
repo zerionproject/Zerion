@@ -37,7 +37,9 @@ import org.zerionproject.core.api.contact.request.OutgoingRequestInfo;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static com.professor.zerion.android.contact.request.RequestFixtures.id;
 import static com.professor.zerion.android.contact.request.RequestFixtures.idle;
@@ -80,6 +82,7 @@ public class RequestsControllerTest {
 	private RequestFixtures.Host host;
 	private View root;
 	private RequestsController controller;
+	private final Set<PendingContactId> outdated = new HashSet<>();
 
 	@Before
 	public void setUp() throws Exception {
@@ -101,7 +104,7 @@ public class RequestsControllerTest {
 	private void open(int tab) {
 		section = tab;
 		controller = new RequestsController(host, root, requests, contacts,
-				db, tab, () -> clock);
+				db, tab, () -> clock, outdated::contains);
 		controller.onStart();
 		controller.reload();
 		db.runAll();
@@ -566,6 +569,62 @@ public class RequestsControllerTest {
 	}
 
 	@Test
+	public void anAcceptedRequestRefusedAsOutdatedAsksForAnUpdate()
+			throws Exception {
+		PendingContact p = pendingContact(9, "Alex");
+		pending.add(new Pair<>(p, PendingContactState.FAILED));
+		outdated.add(p.getId());
+		in.add(incoming(1, null, null, IncomingRequest.STATE_ACCEPTED,
+				ContactLink.KIND_ZERO_ID, null, NOW, NOW, p.getId()));
+		open(RequestsController.TAB_RECEIVED);
+		String t = text(row(0));
+		assertTrue(t, t.contains("Alex"));
+		assertTrue(t, t.contains(host.getString(
+				R.string.pairing_peer_outdated)));
+		assertFalse(t, t.contains("Could not connect"));
+		action(row(0)).performClick();
+		db.runAll();
+		verify(requests).retryAccepted(id(1));
+	}
+
+	@Test
+	public void aPendingContactRefusedAsOutdatedAsksForAnUpdate() {
+		PendingContact p = pendingContact(9, "Alex");
+		pending.add(new Pair<>(p,
+				PendingContactState.WAITING_FOR_CONNECTION));
+		outdated.add(p.getId());
+		open(RequestsController.TAB_SENT);
+		String t = text(row(0));
+		assertTrue(t, t.contains("Alex"));
+		assertTrue(t, t.contains(host.getString(
+				R.string.pairing_peer_outdated)));
+	}
+
+	@Test
+	public void theOutdatedNoticeGivesWayWhileTheContactIsAdded() {
+		PendingContact p = pendingContact(9, "Alex");
+		pending.add(new Pair<>(p, PendingContactState.ADDING_CONTACT));
+		outdated.add(p.getId());
+		open(RequestsController.TAB_SENT);
+		String t = text(row(0));
+		assertFalse(t, t.contains(host.getString(
+				R.string.pairing_peer_outdated)));
+	}
+
+	@Test
+	public void aPendingContactNotRefusedKeepsItsState() {
+		PendingContact p = pendingContact(9, "Alex");
+		PendingContact other = pendingContact(8, "Sam");
+		pending.add(new Pair<>(p,
+				PendingContactState.WAITING_FOR_CONNECTION));
+		outdated.add(other.getId());
+		open(RequestsController.TAB_SENT);
+		String t = text(row(0));
+		assertFalse(t, t.contains(host.getString(
+				R.string.pairing_peer_outdated)));
+	}
+
+	@Test
 	public void tryAgainOnAGoneRowSaysTheRequestExpired() throws Exception {
 		PendingContact p = pendingContact(9, "Alex");
 		pending.add(new Pair<>(p, PendingContactState.FAILED));
@@ -664,7 +723,8 @@ public class RequestsControllerTest {
 				RequestFixtures.watchBanner(root);
 		section = RequestsController.TAB_SENT;
 		controller = new RequestsController(host, root, requests, contacts,
-				new RequestFixtures.Background(), RequestsController.TAB_SENT);
+				new RequestFixtures.Background(), RequestsController.TAB_SENT,
+				outdated::contains);
 		controller.reload();
 		idle();
 		layout();

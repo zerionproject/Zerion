@@ -331,6 +331,58 @@ public class ContactManagerImplTest extends BrambleMockTestCase {
 	}
 
 	@Test
+	public void removingAContactClearsItsUpdateMark() throws Exception {
+		Transaction txn = new Transaction(null, false);
+		java.util.concurrent.atomic.AtomicReference<
+				org.zerionproject.core.api.settings.Settings> merged =
+				new java.util.concurrent.atomic.AtomicReference<>();
+		context.checking(new DbExpectations() {{
+			oneOf(db).transaction(with(false), withDbRunnable(txn));
+			oneOf(db).getContact(txn, contactId);
+			will(returnValue(contact));
+			oneOf(db).removeContact(txn, contactId);
+			oneOf(db).mergeSettings(with(txn),
+					with(any(org.zerionproject.core.api.settings.Settings
+							.class)),
+					with(ContactManagerImpl.CONNECTION_KEYS_NAMESPACE));
+			will(new org.jmock.lib.action.CustomAction("capture") {
+				@Override
+				public Object invoke(org.jmock.api.Invocation i) {
+					merged.set((org.zerionproject.core.api.settings.Settings)
+							i.getParameter(1));
+					return null;
+				}
+			});
+		}});
+
+		contactManager.removeContact(contactId);
+		String key = org.zerionproject.transport.RootKeyStore
+				.UPDATE_REQUIRED_KEY_PREFIX + contactId.getInt();
+		assertTrue(merged.get().containsKey(key));
+		assertEquals("false", merged.get().get(key));
+	}
+
+	@Test
+	public void theUpdateMarkIsReadWhereTheTransportStoresIt()
+			throws Exception {
+		Transaction txn = new Transaction(null, true);
+		org.zerionproject.core.api.settings.Settings stored =
+				new org.zerionproject.core.api.settings.Settings();
+		stored.putBoolean(org.zerionproject.transport.RootKeyStore
+				.UPDATE_REQUIRED_KEY_PREFIX + contactId.getInt(), true);
+		context.checking(new DbExpectations() {{
+			oneOf(db).transactionWithResult(with(true), withDbCallable(txn));
+			oneOf(db).getSettings(txn,
+					org.zerionproject.transport.RootKeyStore.SETTINGS_NAMESPACE);
+			will(returnValue(stored));
+		}});
+
+		assertEquals(org.zerionproject.transport.RootKeyStore.SETTINGS_NAMESPACE,
+				ContactManagerImpl.CONNECTION_KEYS_NAMESPACE);
+		assertTrue(contactManager.isUpdateRequired(contactId));
+	}
+
+	@Test
 	public void testSetContactAlias() throws Exception {
 		Transaction txn = new Transaction(null, false);
 		String alias = getRandomString(MAX_AUTHOR_NAME_LENGTH);

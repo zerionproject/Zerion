@@ -287,6 +287,7 @@ public class ZppConnectionRunnerImpl implements ZppConnectionRunner {
 					}
 					continue;
 				}
+				if (control != null && !control.acceptsUserRecords()) continue;
 				boolean admitted = gate.admitReceipt();
 				if (link.dense(pacing.coverTraffic())) {
 					if (ration.admitReceipt()) clock.noteActivity();

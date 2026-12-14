@@ -3386,4 +3386,6 @@
 		<item quantity="few">%d notițe</item>
 		<item quantity="other">%d de notițe</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Celălalt telefon folosește o versiune mai veche de Zerion. Cereți actualizarea și încercați din nou.</string>
+	<string name="contact_update_required_banner">Acest contact trebuie să actualizeze Zerion pentru a continua să vorbiți. Mesajele așteaptă pe telefonul dvs. până la actualizare.</string>
 </resources>

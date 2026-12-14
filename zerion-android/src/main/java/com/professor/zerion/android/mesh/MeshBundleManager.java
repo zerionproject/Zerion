@@ -80,7 +80,7 @@ public class MeshBundleManager implements EventListener {
 			Contact c = contactManager.getContact(contactId);
 			byte[] identitySigPub = MeshBundleStore.identityOf(c);
 			if (identitySigPub == null) return;
-			if (!bundle.verifyFromContact(crypto, identitySigPub)) {
+			if (!bundle.verifyFromContact(identitySigPub)) {
 				return;
 			}
 			store.putContactBundle(contactId.getInt(), bundleBytes);
@@ -94,10 +94,8 @@ public class MeshBundleManager implements EventListener {
 		if (last != null && now - last < RESEND_INTERVAL_MS) return;
 		try {
 			UnsignedFormsMemory.Form form = linkKeys.form(contactId);
-			if (form == UnsignedFormsMemory.Form.UNKNOWN) return;
-			boolean signed = form == UnsignedFormsMemory.Form.SIGNED;
-			AsyncPrekeyBundle bundle =
-					meshManager.publishBundle(contactId, signed);
+			if (form != UnsignedFormsMemory.Form.UNSIGNED) return;
+			AsyncPrekeyBundle bundle = meshManager.publishBundle(contactId);
 			messagingManager.sendPrekeyBundle(contactId, bundle.encode());
 			lastSent.put(contactId.getInt(), now);
 		} catch (Exception e) {

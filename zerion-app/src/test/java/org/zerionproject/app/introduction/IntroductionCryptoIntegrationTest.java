@@ -49,7 +49,6 @@ public class IntroductionCryptoIntegrationTest extends BrambleTestCase {
 	private final LocalAuthor alice, bob;
 	private final long aliceAcceptTimestamp = 42L;
 	private final long bobAcceptTimestamp = 1337L;
-	private final SecretKey masterKey = getSecretKey();
 	private final KeyPair aliceEphemeral, bobEphemeral;
 	private final Map<TransportId, TransportProperties> aliceTransport =
 			getTransportPropertiesMap(3);
@@ -93,19 +92,21 @@ public class IntroductionCryptoIntegrationTest extends BrambleTestCase {
 	}
 
 	@Test
-	public void testDeriveMasterKey() throws Exception {
-		SecretKey aliceMasterKey = crypto.deriveMasterKey(
+	public void testDeriveSharedSecret() throws Exception {
+		SecretKey aliceSecret = crypto.deriveSeparatedSharedSecret(
 				aliceEphemeral.getPublic(), aliceEphemeral.getPrivate(),
-				bobEphemeral.getPublic(), true);
-		SecretKey bobMasterKey = crypto.deriveMasterKey(
+				bobEphemeral.getPublic(), true, KeySchedule.CURRENT_VERSION,
+				KeySchedule.CURRENT_VERSION);
+		SecretKey bobSecret = crypto.deriveSeparatedSharedSecret(
 				bobEphemeral.getPublic(), bobEphemeral.getPrivate(),
-				aliceEphemeral.getPublic(), false);
-		assertArrayEquals(aliceMasterKey.getBytes(), bobMasterKey.getBytes());
+				aliceEphemeral.getPublic(), false, KeySchedule.CURRENT_VERSION,
+				KeySchedule.CURRENT_VERSION);
+		assertArrayEquals(aliceSecret.getBytes(), bobSecret.getBytes());
 	}
 
 	@Test
 	public void testAliceAuthMac() throws Exception {
-		SecretKey aliceMacKey = crypto.deriveMacKey(masterKey, true);
+		SecretKey aliceMacKey = getSecretKey();
 		Local local = new Local(true, null, -1, aliceEphemeral.getPublic(),
 				aliceEphemeral.getPrivate(), aliceTransport,
 				aliceAcceptTimestamp, aliceMacKey.getBytes(), null);
@@ -120,7 +121,7 @@ public class IntroductionCryptoIntegrationTest extends BrambleTestCase {
 
 	@Test
 	public void testBobAuthMac() throws Exception {
-		SecretKey bobMacKey = crypto.deriveMacKey(masterKey, false);
+		SecretKey bobMacKey = getSecretKey();
 		Local local = new Local(false, null, -1, bobEphemeral.getPublic(),
 				bobEphemeral.getPrivate(), bobTransport,
 				bobAcceptTimestamp, bobMacKey.getBytes(), null);
@@ -136,7 +137,7 @@ public class IntroductionCryptoIntegrationTest extends BrambleTestCase {
 
 	@Test
 	public void testSign() throws Exception {
-		SecretKey macKey = crypto.deriveMacKey(masterKey, true);
+		SecretKey macKey = getSecretKey();
 		KeyPair hybridKeyPair = cryptoComponent.generateHybridSignatureKeyPair();
 		HybridSignaturePrivateKey hybridPrivate =
 				(HybridSignaturePrivateKey) hybridKeyPair.getPrivate();
@@ -152,14 +153,14 @@ public class IntroductionCryptoIntegrationTest extends BrambleTestCase {
 
 	@Test
 	public void testAliceActivateMac() throws Exception {
-		SecretKey aliceMacKey = crypto.deriveMacKey(masterKey, true);
+		SecretKey aliceMacKey = getSecretKey();
 		byte[] aliceMac = crypto.activateMac(aliceMacKey);
 		crypto.verifyActivateMac(aliceMac, aliceMacKey);
 	}
 
 	@Test
 	public void testBobActivateMac() throws Exception {
-		SecretKey bobMacKey = crypto.deriveMacKey(masterKey, false);
+		SecretKey bobMacKey = getSecretKey();
 		byte[] bobMac = crypto.activateMac(bobMacKey);
 		crypto.verifyActivateMac(bobMac, bobMacKey);
 	}

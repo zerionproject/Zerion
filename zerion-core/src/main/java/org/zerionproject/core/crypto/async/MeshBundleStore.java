@@ -63,6 +63,8 @@ public class MeshBundleStore implements ContactHook {
 	@Nullable
 	public AsyncPrekeyBundle getContactBundle(int contactId,
 			CryptoComponent crypto) throws DbException {
+		ContactManager contacts = contactManager;
+		if (contacts == null) return null;
 		String hex = settingsManager.getSettings(NS).get(key(contactId));
 		if (hex == null || hex.isEmpty()) return null;
 		AsyncPrekeyBundle bundle;
@@ -71,17 +73,14 @@ public class MeshBundleStore implements ContactHook {
 		} catch (FormatException | RuntimeException e) {
 			return null;
 		}
-		if (contactManager == null) {
-			return bundle.verify(crypto) ? bundle : null;
-		}
 		byte[] identity;
 		try {
-			identity = identityOf(contactManager.getContact(
+			identity = identityOf(contacts.getContact(
 					new ContactId(contactId)));
 		} catch (NoSuchContactException e) {
 			return null;
 		}
-		if (identity == null || !bundle.verifyFromContact(crypto, identity)) {
+		if (identity == null || !bundle.verifyFromContact(identity)) {
 			return null;
 		}
 		return bundle;

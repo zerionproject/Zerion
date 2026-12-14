@@ -3188,4 +3188,6 @@
 	<plurals name="vt_notes_count">
 		<item quantity="other">%d nota</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Telefon yang satu lagi menggunakan Zerion versi lama. Minta mereka kemas kini dan cuba lagi.</string>
+	<string name="contact_update_required_banner">Kenalan ini perlu mengemas kini Zerion untuk terus berbual dengan anda. Mesej menunggu pada telefon anda sehingga mereka mengemas kini.</string>
 </resources>

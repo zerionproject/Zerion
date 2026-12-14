@@ -7,6 +7,7 @@ import android.util.Base64;
 import com.professor.zerion.android.contact.add.remote.QrCodeUtils;
 import com.professor.zerion.android.viewmodel.DbViewModel;
 
+import org.zerionproject.core.api.UnsupportedVersionException;
 import org.zerionproject.core.api.contact.Contact;
 import org.zerionproject.core.api.contact.ContactExchangeManager;
 import org.zerionproject.core.api.db.DatabaseExecutor;
@@ -52,7 +53,7 @@ public class AddNearbyContactViewModel extends DbViewModel
 		implements EventListener {
 
 	public enum PairingState {
-		SHOW_QR, SCANNED, CONNECTING, EXCHANGING, SUCCESS, FAILED
+		SHOW_QR, SCANNED, CONNECTING, EXCHANGING, SUCCESS, FAILED, PEER_OUTDATED
 	}
 
 	private final Provider<KeyAgreementTask> taskProvider;
@@ -137,10 +138,18 @@ public class AddNearbyContactViewModel extends DbViewModel
 				Payload remote = payloadParser.parse(new String(raw, ISO_8859_1));
 				KeyAgreementTask t = task;
 				if (t != null) t.connectAndRunProtocol(remote);
+			} catch (UnsupportedVersionException e) {
+				if (e.isTooOld()) postPeerOutdated();
+				else postFailed();
 			} catch (IOException | IllegalArgumentException e) {
 				postFailed();
 			}
 		});
+	}
+
+	private void postPeerOutdated() {
+		scanned.set(false);
+		state.postValue(PairingState.PEER_OUTDATED);
 	}
 
 	private void postFailed() {

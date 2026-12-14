@@ -3588,4 +3588,6 @@
 		<item quantity="many">%d ملاحظة</item>
 		<item quantity="other">%d ملاحظة</item>
 	</plurals>
+	<string name="pairing_peer_outdated">يعمل الهاتف الآخر بإصدار أقدم من Zerion. اطلب منه التحديث ثم حاول مرة أخرى.</string>
+	<string name="contact_update_required_banner">يجب على جهة الاتصال هذه تحديث Zerion لمواصلة التواصل معك. تنتظر الرسائل على هاتفك حتى يتم التحديث.</string>
 </resources>

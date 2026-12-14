@@ -38,6 +38,8 @@ public class AsyncMeshSelectorPrivacyTest {
 	private final AtomicInteger decapsulations = new AtomicInteger();
 	private CryptoComponent counting;
 	private AsyncMeshDelivery.Identity sender;
+	private final AsyncMeshDelivery.SenderLinkKeys linkKeys =
+			FixedLinkKeys.forAnyPeer(FixedLinkKeys.testKey());
 
 	@Before
 	public void setUp() {
@@ -162,7 +164,7 @@ public class AsyncMeshSelectorPrivacyTest {
 				new SystemClock());
 		AsyncMeshDelivery d = new AsyncMeshDelivery(crypto,
 				new AsyncSealedSender(crypto), sStore, (a, b, c, e) -> true,
-				sender, new SystemClock());
+				sender, new SystemClock(), linkKeys);
 		List<byte[]> captured = new ArrayList<>();
 		MeshForwarder relay = new MeshForwarder(captured::add, random);
 		MeshForwarder origin = new MeshForwarder(d, random);
@@ -187,15 +189,16 @@ public class AsyncMeshSelectorPrivacyTest {
 	}
 
 	@Test
-	public void aBundleOfAnEarlierReleaseStillOpens() throws Exception {
+	public void anEnvelopeAddressedToTheLegacyAgreementKeyStillOpens()
+			throws Exception {
 		Recipient r = new Recipient(new SystemClock());
 		List<AsyncPrekeyBundle.OneTimePrekey> real =
 				r.store.topUpOneTimePrekeys(5);
 		AsyncPrekeyStore.SignedPrekey spk = r.store.getSignedPrekey();
 		assertNotEquals(AsyncPrekeyStore.PUBLISHED_SIGNED_PREKEY_ID, spk.id);
-		AsyncPrekeyBundle legacy = AsyncPrekeyBundle.create(crypto,
-				r.identity.sigPub, r.identity.sigPriv, r.legacyAgreePub,
-				spk.id, spk.pub, spk.expiry, real);
+		AsyncPrekeyBundle legacy = AsyncPrekeyBundle.createUnsigned(
+				r.identity.sigPub, r.legacyAgreePub, spk.id, spk.pub,
+				spk.expiry, real);
 		r.delivery.onFrame(seal(legacy, false));
 		r.delivery.onFrame(seal(legacy, true));
 		assertEquals(2, r.opened.size());
@@ -285,7 +288,7 @@ public class AsyncMeshSelectorPrivacyTest {
 				: crypto.generateHybridAgreementKeyPair().getPublic()
 						.getEncoded();
 		return new AsyncMeshDelivery.Identity(sig.getPublic().getEncoded(),
-				sig.getPrivate(), agree);
+				agree);
 	}
 
 	private byte[] seal(AsyncPrekeyBundle bundle, boolean oneTime)
@@ -300,7 +303,7 @@ public class AsyncMeshSelectorPrivacyTest {
 		Clock senderClock = new MutableClock(sentAt);
 		AsyncMeshDelivery d = new AsyncMeshDelivery(crypto,
 				new AsyncSealedSender(crypto), sStore, (a, b, c, e) -> true,
-				sender, senderClock);
+				sender, senderClock, linkKeys);
 		List<byte[]> captured = new ArrayList<>();
 		MeshForwarder relay = new MeshForwarder(captured::add, random);
 		MeshForwarder origin = new MeshForwarder(d, random);
@@ -343,11 +346,12 @@ public class AsyncMeshSelectorPrivacyTest {
 					.getPublic().getEncoded();
 			KeyPair sig = crypto.generateHybridSignatureKeyPair();
 			identity = new AsyncMeshDelivery.Identity(
-					sig.getPublic().getEncoded(), sig.getPrivate(),
+					sig.getPublic().getEncoded(),
 					store.getMeshAgreementPublicKey(), legacyAgreePub);
 			delivery = new AsyncMeshDelivery(counting,
 					new AsyncSealedSender(counting), store,
-					(s, t, p, ts) -> opened.add(p), identity, clock);
+					(s, t, p, ts) -> opened.add(p), identity, clock,
+					linkKeys);
 		}
 
 		AsyncPrekeyBundle bundleFor(int contact) throws Exception {
@@ -355,8 +359,8 @@ public class AsyncMeshSelectorPrivacyTest {
 			List<AsyncPrekeyBundle.OneTimePrekey> otks =
 					store.topUpOneTimePrekeys(pool, audience);
 			AsyncPrekeyStore.SignedPrekey spk = store.getSignedPrekey();
-			return AsyncPrekeyBundle.create(crypto, identity.sigPub,
-					identity.sigPriv, identity.agreePub,
+			return AsyncPrekeyBundle.createUnsigned(identity.sigPub,
+					identity.agreePub,
 					AsyncPrekeyStore.PUBLISHED_SIGNED_PREKEY_ID, spk.pub,
 					spk.expiry, otks);
 		}

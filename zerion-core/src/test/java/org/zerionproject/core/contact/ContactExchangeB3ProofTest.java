@@ -33,6 +33,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Arrays;
@@ -65,6 +66,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class ContactExchangeB3ProofTest extends BrambleTestCase {
 
@@ -72,7 +74,8 @@ public class ContactExchangeB3ProofTest extends BrambleTestCase {
 
 	private enum BobRecord {
 		SIGNATURES, TAG, TAG_OTHER_KEY, TAG_OTHER_ROLE, TAG_OTHER_TIMESTAMP,
-		TAG_WITHOUT_STATIC_KEY, TAG_WITH_SIGNATURES
+		TAG_WITHOUT_STATIC_KEY, TAG_WITH_SIGNATURES, SIGNATURES_OVER_ROOT,
+		EARLIER_RECORD
 	}
 
 	private enum Pairing {
@@ -137,23 +140,26 @@ public class ContactExchangeB3ProofTest extends BrambleTestCase {
 	}
 
 	@Nullable
-	private Throwable exchangeAgainst(boolean keySeparated, BobRecord form)
-			throws Exception {
-		return exchangeAgainst(keySeparated, Pairing.LINK, form, rootKey);
+	private Throwable exchangeAgainst(BobRecord form) throws Exception {
+		return exchangeAgainst(Pairing.LINK, form, rootKey);
 	}
 
 	@Nullable
-	private Throwable exchangeAgainst(boolean keySeparated, Pairing pairing,
-			BobRecord form, SecretKey root) throws Exception {
+	private Throwable exchangeAgainst(Pairing pairing, BobRecord form,
+			SecretKey root) throws Exception {
 		boolean statics = pairing != Pairing.IN_PERSON;
-		boolean aliceSigns = !keySeparated || pairing == Pairing.LINK_RE_ADD
+		boolean aliceSigns = pairing == Pairing.LINK_RE_ADD
 				|| pairing == Pairing.IN_PERSON;
+		boolean earlier = form == BobRecord.EARLIER_RECORD;
+		SecretKey streamKey = earlier ? root : exchangeKey;
+		SecretKey signedKey = earlier
+				|| form == BobRecord.SIGNATURES_OVER_ROOT ? root : exchangeKey;
 		PendingContact bobFromAlice = pairing == Pairing.IN_PERSON ? null
 				: addPendingContact(alice, bob, pairing == Pairing.LINK_RE_ADD,
 				pairing == Pairing.LINK_AGAIN ? ZERION : BRIAR);
 		HandshakeResult aliceResult = new HandshakeResult(
 				new SecretKey(exchangeKey.getBytes().clone()),
-				new SecretKey(root.getBytes().clone()), keySeparated,
+				new SecretKey(root.getBytes().clone()),
 				true, true, aliceStaticHybridPub, bobStaticHybridPub,
 				aliceEph, bobEph);
 		TestDuplexTransportConnection[] pair = createPair();
@@ -194,20 +200,28 @@ public class ContactExchangeB3ProofTest extends BrambleTestCase {
 		OutputStream out = bobConnection.getWriter().getOutputStream();
 		InputStream streamReader = bob.getStreamReaderFactory()
 				.createContactExchangeStreamReader(in,
-						exchangeCrypto.deriveHeaderKey(exchangeKey, true));
+						exchangeCrypto.deriveHeaderKey(streamKey, true));
 		RecordReader recordReader = bob.getRecordReaderFactory()
 				.createRecordReader(streamReader, false);
 		StreamWriter streamWriter = bob.getStreamWriterFactory()
 				.createContactExchangeStreamWriter(out,
-						exchangeCrypto.deriveHeaderKey(exchangeKey, false));
+						exchangeCrypto.deriveHeaderKey(streamKey, false));
 		RecordWriter recordWriter = bob.getRecordWriterFactory()
 				.createRecordWriter(streamWriter.getOutputStream(), false);
 
-		Record aliceRecord = recordReader.readRecord();
-		assertNotNull("Alice sends her info first", aliceRecord);
-		assertEquals(CONTACT_INFO, aliceRecord.getRecordType());
-		checkAliceRecord(aliceSigns, statics, clientHelper.toList(
-				aliceRecord.getPayload()));
+		if (earlier) {
+			try {
+				recordReader.readRecord();
+				fail("a record of this side was readable under the root");
+			} catch (IOException expected) {
+			}
+		} else {
+			Record aliceRecord = recordReader.readRecord();
+			assertNotNull("Alice sends her info first", aliceRecord);
+			assertEquals(CONTACT_INFO, aliceRecord.getRecordType());
+			checkAliceRecord(aliceSigns, statics, clientHelper.toList(
+					aliceRecord.getPayload()));
+		}
 
 		BdfList authorList = clientHelper.toList(author);
 		BdfDictionary props = new BdfDictionary();
@@ -222,14 +236,16 @@ public class ContactExchangeB3ProofTest extends BrambleTestCase {
 		byte[] slot6 = new byte[0];
 		switch (form) {
 			case SIGNATURES:
+			case SIGNATURES_OVER_ROOT:
+			case EARLIER_RECORD:
 				slot2 = exchangeCrypto.sign(author.getPrivateKey(),
-						exchangeKey, false);
+						signedKey, false);
 				if (statics) {
 					slot4 = B3PqProof.sign(signingPriv, bobEph, aliceEph,
 							bobPq);
 				}
 				slot6 = exchangeCrypto.hybridSign(author.getPrivateKey(),
-						mlDsaPriv, exchangeKey, false);
+						mlDsaPriv, signedKey, false);
 				break;
 			case TAG_WITH_SIGNATURES:
 				slot2 = tag(exchangeCrypto, clientHelper, exchangeKey, false,
@@ -362,14 +378,13 @@ public class ContactExchangeB3ProofTest extends BrambleTestCase {
 		return pendingContact;
 	}
 
-	private Contact assertAccepted(boolean keySeparated, BobRecord form)
-			throws Exception {
-		return assertAccepted(keySeparated, Pairing.LINK, form, rootKey);
+	private Contact assertAccepted(BobRecord form) throws Exception {
+		return assertAccepted(Pairing.LINK, form, rootKey);
 	}
 
-	private Contact assertAccepted(boolean keySeparated, Pairing pairing,
-			BobRecord form, SecretKey root) throws Exception {
-		assertNull(exchangeAgainst(keySeparated, pairing, form, root));
+	private Contact assertAccepted(Pairing pairing, BobRecord form,
+			SecretKey root) throws Exception {
+		assertNull(exchangeAgainst(pairing, form, root));
 		ContactManager contacts = alice.getContactManager();
 		assertEquals(1, contacts.getContacts().size());
 		Contact contact = contacts.getContacts().iterator().next();
@@ -395,9 +410,8 @@ public class ContactExchangeB3ProofTest extends BrambleTestCase {
 				.getBytes(), probe.getBytes());
 	}
 
-	private void assertRejected(boolean keySeparated, BobRecord form)
-			throws Exception {
-		Throwable t = exchangeAgainst(keySeparated, form);
+	private void assertRejected(BobRecord form) throws Exception {
+		Throwable t = exchangeAgainst(form);
 		assertTrue(form + ": expected a format error, got " + t,
 				t instanceof FormatException);
 		assertEquals(form + ": no contact may be stored", 0,
@@ -407,65 +421,82 @@ public class ContactExchangeB3ProofTest extends BrambleTestCase {
 	@Test
 	public void separatedKeysAcceptATagUnderTheExchangeKey()
 			throws Exception {
-		assertAccepted(true, BobRecord.TAG);
+		assertAccepted(BobRecord.TAG);
 	}
 
 	@Test
 	public void separatedKeysAcceptTheSignedFormForANewContact()
 			throws Exception {
-		assertAccepted(true, BobRecord.SIGNATURES);
+		assertAccepted(BobRecord.SIGNATURES);
 	}
 
 	@Test
 	public void separatedKeysRejectATagUnderAnotherKey() throws Exception {
-		assertRejected(true, BobRecord.TAG_OTHER_KEY);
+		assertRejected(BobRecord.TAG_OTHER_KEY);
 	}
 
 	@Test
 	public void separatedKeysRejectATagUnderTheOtherRole() throws Exception {
-		assertRejected(true, BobRecord.TAG_OTHER_ROLE);
+		assertRejected(BobRecord.TAG_OTHER_ROLE);
 	}
 
 	@Test
 	public void separatedKeysRejectATagOverAnotherTimestamp()
 			throws Exception {
-		assertRejected(true, BobRecord.TAG_OTHER_TIMESTAMP);
+		assertRejected(BobRecord.TAG_OTHER_TIMESTAMP);
 	}
 
 	@Test
 	public void separatedKeysRejectATagThatLeavesOutTheStaticKey()
 			throws Exception {
-		assertRejected(true, BobRecord.TAG_WITHOUT_STATIC_KEY);
+		assertRejected(BobRecord.TAG_WITHOUT_STATIC_KEY);
 	}
 
 	@Test
 	public void separatedKeysRejectATagNextToSignatures() throws Exception {
-		assertRejected(true, BobRecord.TAG_WITH_SIGNATURES);
+		assertRejected(BobRecord.TAG_WITH_SIGNATURES);
 	}
 
 	@Test
-	public void earlierPeersKeepTheThreeSignatures() throws Exception {
-		assertAccepted(false, BobRecord.SIGNATURES);
+	public void aRecordSignedOverTheRootIsRefused() throws Exception {
+		assertRejected(BobRecord.SIGNATURES_OVER_ROOT);
 	}
 
 	@Test
-	public void earlierPeersRejectATag() throws Exception {
-		assertRejected(false, BobRecord.TAG);
+	public void anEarlierPeersRecordUnderOneKeyIsRefused() throws Exception {
+		Pairing[] pairings = {Pairing.LINK, Pairing.IN_PERSON};
+		for (Pairing pairing : pairings) {
+			Throwable t = exchangeAgainst(pairing, BobRecord.EARLIER_RECORD,
+					rootKey);
+			assertTrue(pairing + ": expected a refusal, got " + t,
+					t instanceof IOException);
+			assertEquals(pairing + ": no contact may be stored", 0,
+					alice.getContactManager().getContacts().size());
+		}
+	}
+
+	@Test
+	public void aNewContactIsRecordedAsRenewingItsKeys() throws Exception {
+		Contact c = assertAccepted(BobRecord.SIGNATURES);
+		assertTrue(alice.getSettingsManager().getSettings(
+				org.zerionproject.transport.RootKeyStore.SETTINGS_NAMESPACE)
+				.getBoolean(org.zerionproject.transport.RootKeyStore
+						.ENFORCES_KEY_PREFIX + c.getId().getInt(), false));
 	}
 
 	@Test
 	public void reAddingSendsTheSignedFormAndReplacesTheKeys()
 			throws Exception {
-		assertAccepted(true, BobRecord.TAG);
+		assertAccepted(BobRecord.TAG);
 		SecretKey newRoot = getSecretKey();
-		assertAccepted(true, Pairing.LINK_RE_ADD, BobRecord.SIGNATURES,
+		assertAccepted(Pairing.LINK_RE_ADD, BobRecord.SIGNATURES,
 				newRoot);
 	}
 
 	@Test
 	public void reAddingRefusesATagForTheStoredAuthor() throws Exception {
-		assertAccepted(true, BobRecord.TAG);
-		Throwable t = exchangeAgainst(true, Pairing.LINK_RE_ADD,
+		assertAccepted(BobRecord.TAG);
+		Throwable t = exchangeAgainst(Pairing.LINK_RE_ADD,
 				BobRecord.TAG, getSecretKey());
 		assertTrue("expected a format error, got " + t,
 				t instanceof FormatException);
@@ -478,8 +509,8 @@ public class ContactExchangeB3ProofTest extends BrambleTestCase {
 	@Test
 	public void addingAStoredAuthorAgainWithATagChangesNoKeys()
 			throws Exception {
-		assertAccepted(true, BobRecord.TAG);
-		Throwable t = exchangeAgainst(true, Pairing.LINK_AGAIN, BobRecord.TAG,
+		assertAccepted(BobRecord.TAG);
+		Throwable t = exchangeAgainst(Pairing.LINK_AGAIN, BobRecord.TAG,
 				getSecretKey());
 		assertTrue("expected already a contact, got " + t,
 				t instanceof ContactExistsException);
@@ -491,7 +522,7 @@ public class ContactExchangeB3ProofTest extends BrambleTestCase {
 
 	@Test
 	public void inPersonPairingSendsTheSignedForm() throws Exception {
-		assertAccepted(true, Pairing.IN_PERSON, BobRecord.SIGNATURES,
+		assertAccepted(Pairing.IN_PERSON, BobRecord.SIGNATURES,
 				rootKey);
 		assertTrue(alice.getContactManager().getContacts().iterator().next()
 				.isVerified());

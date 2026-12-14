@@ -218,6 +218,10 @@ public class AddNearbyContactFragment extends BaseFragment {
 				statusText.setText(R.string.nearby_pairing_failed);
 				scanComplete.set(false);
 				break;
+			case PEER_OUTDATED:
+				statusText.setText(R.string.pairing_peer_outdated);
+				scanComplete.set(false);
+				break;
 		}
 	}
 

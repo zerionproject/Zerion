@@ -334,6 +334,8 @@ public class ConversationActivity extends ZerionActivity
 				updateKeysBanner());
 		viewModel.areKeysNotRenewing().observe(this, notRenewing ->
 				updateKeysBanner());
+		viewModel.isUpdateRequired().observe(this, required ->
+				updateKeysBanner());
 		viewModel.getContactDisplayName().observe(this, contactName -> {
 			requireNonNull(contactName);
 			toolbarTitle.setText(contactName);
@@ -690,14 +692,22 @@ public class ConversationActivity extends ZerionActivity
 				viewModel.areKeysOutOfSync().getValue());
 		boolean notRenewing = Boolean.TRUE.equals(
 				viewModel.areKeysNotRenewing().getValue());
+		boolean updateRequired = Boolean.TRUE.equals(
+				viewModel.isUpdateRequired().getValue());
+		TextView updateBanner = findViewById(R.id.contactUpdateRequiredBanner);
+		if (updateBanner != null) {
+			updateBanner.setVisibility(updateRequired
+					? View.VISIBLE : View.GONE);
+		}
 		TextView outOfSyncBanner = findViewById(R.id.keysOutOfSyncBanner);
 		if (outOfSyncBanner != null) {
-			outOfSyncBanner.setVisibility(outOfSync ? View.VISIBLE : View.GONE);
+			outOfSyncBanner.setVisibility(!updateRequired && outOfSync
+					? View.VISIBLE : View.GONE);
 		}
 		TextView notRenewingBanner = findViewById(R.id.keysNotRenewingBanner);
 		if (notRenewingBanner != null) {
-			notRenewingBanner.setVisibility(!outOfSync && notRenewing
-					? View.VISIBLE : View.GONE);
+			notRenewingBanner.setVisibility(!updateRequired && !outOfSync
+					&& notRenewing ? View.VISIBLE : View.GONE);
 		}
 	}
 

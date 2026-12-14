@@ -3321,4 +3321,6 @@
 		<item quantity="one">%d anteckning</item>
 		<item quantity="other">%d anteckningar</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Den andra telefonen kör en äldre version av Zerion. Be dem uppdatera och försök igen.</string>
+	<string name="contact_update_required_banner">Den här kontakten måste uppdatera Zerion för att ni ska kunna fortsätta prata. Meddelanden väntar i din telefon tills de uppdaterar.</string>
 </resources>

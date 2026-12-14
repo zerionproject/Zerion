@@ -50,6 +50,8 @@ interface ContactExchangeIntegrationTestComponent
 
 	ContactExchangeManager getContactExchangeManager();
 
+	org.zerionproject.core.api.contact.HandshakeManager getHandshakeManager();
+
 	org.zerionproject.core.api.crypto.CryptoComponent getCryptoComponent();
 
 	org.zerionproject.core.api.db.DatabaseComponent getDatabaseComponent();

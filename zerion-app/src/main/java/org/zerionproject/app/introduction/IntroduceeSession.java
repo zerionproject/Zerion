@@ -113,33 +113,6 @@ class IntroduceeSession extends Session<IntroduceeState>
 				s.local, remote, s.masterKey, s.transportKeys);
 	}
 
-	static IntroduceeSession addLocalAuth(IntroduceeSession s,
-			IntroduceeState state, Message m, SecretKey masterKey,
-			SecretKey aliceMacKey, SecretKey bobMacKey) {
-		return addLocalAuth(s, state, m, masterKey, aliceMacKey, bobMacKey,
-				null);
-	}
-
-	static IntroduceeSession addLocalAuth(IntroduceeSession s,
-			IntroduceeState state, Message m, SecretKey masterKey,
-			SecretKey aliceMacKey, SecretKey bobMacKey,
-			@Nullable byte[] ownKemSecret) {
-		Local local = new Local(s.local.alice, m.getId(), m.getTimestamp(),
-				s.local.ephemeralPublicKey, s.local.ephemeralPrivateKey,
-				s.local.transportProperties, s.local.acceptTimestamp,
-				s.local.alice ? aliceMacKey.getBytes() : bobMacKey.getBytes(),
-				s.local.mlDsaPubKey, s.local.mlKemEphemeralPublicKey,
-				s.local.mlKemEphemeralPrivateKey, ownKemSecret);
-		Remote remote = new Remote(s.remote.alice, s.remote.author,
-				s.remote.lastMessageId, s.remote.ephemeralPublicKey,
-				s.remote.transportProperties, s.remote.acceptTimestamp,
-				s.remote.alice ? aliceMacKey.getBytes() : bobMacKey.getBytes(),
-				s.remote.mlDsaPubKey, s.remote.mlKemEphemeralPublicKey);
-		return new IntroduceeSession(s.getSessionId(), state,
-				s.getRequestTimestamp(), s.contactGroupId, s.introducer, local,
-				remote, masterKey.getBytes(), s.transportKeys);
-	}
-
 	static IntroduceeSession addLocalAuthSeparated(IntroduceeSession s,
 			IntroduceeState state, Message m, byte[] ownKemSecret) {
 		Local local = new Local(s.local.alice, m.getId(), m.getTimestamp(),
@@ -179,14 +152,6 @@ class IntroduceeSession extends Session<IntroduceeState>
 		return new IntroduceeSession(s.getSessionId(), s.getState(),
 				s.getRequestTimestamp(), s.contactGroupId, s.introducer, local,
 				remote, masterKey, s.transportKeys);
-	}
-
-	static IntroduceeSession withMasterKey(IntroduceeSession s,
-			byte[] masterKey) {
-		if (s.masterKey != masterKey) wipe(s.masterKey);
-		return new IntroduceeSession(s.getSessionId(), s.getState(),
-				s.getRequestTimestamp(), s.contactGroupId, s.introducer,
-				s.local, s.remote, masterKey, s.transportKeys);
 	}
 
 	static IntroduceeSession awaitActivate(IntroduceeSession s, AuthMessage m,

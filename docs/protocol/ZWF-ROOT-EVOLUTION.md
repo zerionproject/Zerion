@@ -19,8 +19,11 @@ the new root instead of from it, so the new root is not an input of any
 record of the evolution that produces it. Transport use of the new root
 starts only after Alice has verified Bob's RESP; from then on a frame under
 the new root can complete the evolution on Bob's side instead of the
-CONFIRM (see "Which root a connection uses"), as in version 2. Version 3 is used only between two peers that
-both announce it (see "Version negotiation").
+CONFIRM (see "Which root a connection uses"), as in version 2. Up to 3.0.19
+version 3 was used only between two peers that both announced it. From
+3.0.20 version 3 is the only version that is sent or accepted, and a side
+gives a contact no user record before that contact has announced version 3
+on the connection (see "Version negotiation").
 
 ## Terms
 
@@ -51,7 +54,9 @@ its confirmation key and its pending-id key (in the `chainKey` and the
 row, with bit 1 of `previousChainLength` set; bit 0 is the proved flag, as
 before), so that a later connection can still make and check its pending-root
 id and its DONE. A row written by an earlier release has neither bit 1 nor
-separate keys and reads as version 2. A row with bit 1 set and no 32-byte
+separate keys and reads as version 2; from 3.0.20 such a row is only
+completed or replaced, never used for a version 2 proof (see "Across an
+update"). A row with bit 1 set and no 32-byte
 value in the `dhPrivateKey` column, which only development builds of this
 cycle wrote, reads as version 3 with its confirmation key standing in as
 its id key. Both keys are deleted with the pending
@@ -77,7 +82,7 @@ dh            = H("org.zerionproject.transport/ROOT_EVOLVE_DH_V1",
                   X25519(own, peer), x25519_A, x25519_B)
 root(e + 1)   = KDF("org.zerionproject.transport/ROOT_EVOLVE_V1", chain(e),
                   u64(e + 1), ss, dh, transcript)
-confirm(e+1)  = KDF("org.zerionproject.transport/ROOT_EVOLVE_CONFIRM_KEY_V1", root(e + 1))      version 2
+confirm(e+1)  = KDF("org.zerionproject.transport/ROOT_EVOLVE_CONFIRM_KEY_V1", root(e + 1))      version 2, up to 3.0.19
 idkey(e+1)    = confirm(e + 1)                                                             version 2
 confirm(e+1)  = KDF("org.zerionproject.transport/ROOT_EVOLVE_CONFIRM_KEY_V3", chain(e),
                   u64(e + 1), ss, dh, transcript)                                          version 3
@@ -98,7 +103,10 @@ and neither of them is used across both. The one exception is a pending row
 without an id key, which only development builds of this cycle wrote (see
 "What each side stores"): there the confirmation key also names the pending
 root. In version 2 the id is a MAC under
-the confirmation key, as in earlier releases. `ss` is the
+the confirmation key, as in earlier releases. From 3.0.20 no version 2 root
+is derived and no version 2 proof is made or checked; the only version 2
+value still computed is the id of a version 2 pending root stored before the
+update, under `confirm(e + 1)` of that stored root. `ss` is the
 ML-KEM-768 shared secret Bob encapsulates to Alice's ephemeral encapsulation
 key `ek_A`; `ct` is its ciphertext. `x25519_A` and `x25519_B` are ephemeral
 X25519 public keys. The new root therefore depends on the previous root and on
@@ -141,7 +149,7 @@ version[1] = 0x02 or 0x03   kind[1]   epoch[8]   body
 
 | Kind | Sender | Body |
 | --- | --- | --- |
-| 1 HELLO | both | `pendingId[32] flags[1]`; the id is all zero when no root is pending; flag `0x01` asks the peer for its ML-DSA identity key; flag `0x02` says the sender accepts version 3 evolutions |
+| 1 HELLO | both | `pendingId[32] flags[1]`; the id is all zero when no root is pending; flag `0x01` asks the peer for its ML-DSA identity key; flag `0x02` says the sender accepts version 3 evolutions, and from 3.0.20 a HELLO without it is refused |
 | 2 INIT | Alice | `replaces[32] x25519_A[32] ek_A[1184]`; `replaces` is the pending-root id Bob showed in his HELLO on this connection, all zero when he showed none |
 | 3 RESP | Bob | `x25519_B[32] ct[1088] bobConfirm[32]` |
 | 4 CONFIRM | Alice | `aliceConfirm[32]` |
@@ -149,11 +157,12 @@ version[1] = 0x02 or 0x03   kind[1]   epoch[8]   body
 | 6 IDENTITY_FIRST | both | the first 1008 bytes of `mlDsaPublicKey[1952] ed25519Signature[64]`; epoch 0 |
 | 7 IDENTITY_SECOND | both | the last 1008 bytes of the same; epoch 0 |
 
-HELLO and the identity records are always sent as version 2, so every peer
-that implements root evolution reads them. INIT, RESP, CONFIRM and DONE carry
-the version of the evolution they belong to. A record of another version is
-ignored, and so is a malformed record; a version 3 HELLO or identity record
-is malformed. Each record fits one ZWF frame; the identity is split in two
+HELLO and the identity records are always sent as version 2. From 3.0.20
+INIT, RESP, CONFIRM and DONE are sent only as version 3, and a version 2
+INIT, RESP, CONFIRM or DONE is malformed, as is a version 3 HELLO or
+identity record. A malformed record, and a record of an unknown version, is
+ignored. Up to 3.0.19 INIT, RESP, CONFIRM and DONE carried the version of
+the evolution they belonged to, 2 or 3. Each record fits one ZWF frame; the identity is split in two
 because it does not.
 
 ## Protocol
@@ -259,8 +268,12 @@ connection on which no HELLO arrives, does not switch it off. The HELLO is a
 record inside the authenticated stream, so a party that cannot forge frames
 cannot change its flags.
 
-- **The peer's HELLO comes first.** For a contact that has ever sent a HELLO,
-  or whose root has evolved, a side that is not paused sends no user record
+- **The peer's HELLO comes first.** From 3.0.20 this holds for every
+  contact, paused sides included, and is described under "Version
+  negotiation"; what follows is the rule as it was in 3.0.19 and as it still
+  applies to a contact recorded as waiting for evolutions. For a contact
+  that has ever sent a HELLO, or whose root has evolved, a side that is not
+  paused sends no user record
   on a connection before the peer's first HELLO of that connection has
   arrived (or an evolution with the contact has completed, which needs the
   peer's records as well), and closes the connection if the HELLO has not
@@ -274,8 +287,8 @@ cannot change its flags.
   counted) when the peer waits for evolutions, and for a peer not
   known to wait only when the hold ran to its deadline. In neither case does
   it clear the out-of-sync mark: without the greeting the connection says
-  nothing about the peer's keys. A HELLO without the flag releases the hold
-  and is no stall.
+  nothing about the peer's keys. A HELLO without flag `0x04` but with flag
+  `0x02` releases the hold and is no stall.
 - **Due.** An evolution with a contact is due when
   `MIN_EVOLUTION_INTERVAL_MS` (ten minutes) or more have passed since this
   side last made a new root current with that contact, when it never did, or
@@ -315,11 +328,10 @@ cannot change its flags.
   connection says so in a HELLO at its next hourly check, or as soon as the
   peer asks it for an evolution, and the peer then expects no evolution on
   that connection until a HELLO without the flag or an offer arrives.
-- **Earlier releases.** A peer that never sent flag `0x04` is not waited for
-  beyond its HELLO: 3.0.15 to 3.0.18 pause for seven days after a backup and
-  cannot say so, and waiting for them would cut them off. With such a peer
-  Alice still offers at the start of a connection and every hour on an open
-  one.
+- **Earlier releases.** Up to 3.0.19 a peer that never sent flag `0x04` was
+  not waited for beyond its HELLO, because 3.0.15 to 3.0.18 pause for seven
+  days after a backup and cannot say so. From 3.0.20 such a peer is refused
+  (see "Version negotiation").
 
 What this gives: a side sends only after its own root has been replaced, so
 holding back the evolution holds back the records too. A party with a copied
@@ -346,41 +358,71 @@ version 2 safety numbers.
 
 There was no capability signal for root evolution before 3.0.19, and the
 contact's messaging minor version describes the messaging client, not the
-transport, so version 3 is announced in the HELLO itself: a 3.0.19 side sets
-flag `0x02` in every HELLO. Earlier releases ignore flags they do not know
-and records of a version they do not know. Flags `0x04`, `0x08` and `0x10`
-belong to Evolution before records.
+transport, so version 3 is announced in the HELLO itself: a side on 3.0.19
+or later sets flag `0x02` in every HELLO. Earlier releases ignore flags they
+do not know and records of a version they do not know. Flags `0x04`, `0x08`
+and `0x10` belong to Evolution before records.
 
-- Alice chooses the version of an evolution when she offers it: version 3 if
-  she supports it and the HELLO that triggered the offer, on the same
-  connection, carries flag `0x02`; otherwise version 2. Her INIT carries that
-  version.
-- Bob answers an INIT in the version of the INIT. An earlier Bob never sees a
-  version 3 INIT, because he never sets the flag, and an earlier Alice only
-  sends version 2.
-- RESP, CONFIRM and DONE must carry the version of the evolution: Alice drops
-  a RESP whose version is not that of her offer, and both sides check
-  CONFIRM, DONE and the pending-root id under the version stored with the
-  pending root, never under the version of the incoming record.
+From 3.0.20 the flag is required:
 
-Both sides therefore always run one evolution in one version. The HELLO
-travels in an authenticated post-quantum frame under the current root, so
-only a holder of the current root can remove the flag, and such a party can
-already run the evolution with each side (see Limits).
+- **The greeting comes first, for every contact.** On every connection a
+  side sends no user record to a contact, and accepts none from it, until
+  that contact's HELLO with flag `0x02` has arrived on the connection. The
+  one exception is a contact already recorded as waiting for evolutions
+  (it has sent flag `0x04`, which only 3.0.19 and later send); records flow
+  to and from it as described in "Evolution before records". A user record
+  that arrives before the greeting is dropped unacknowledged, so the sender
+  sends it again on a later connection. Until the greeting has arrived the
+  side also ignores the contact's INIT, RESP, CONFIRM, DONE and identity
+  records; a conforming peer always sends its HELLO before them. If no HELLO
+  has arrived `EVOLUTION_DEADLINE_MS` (30 seconds) after the connection
+  started, the side closes the connection and the dialler backs off as after
+  a failed dial. If the record of whether the contact waits for evolutions
+  cannot be read, the contact is treated as not recorded, so the greeting is
+  required.
+- **A greeting without the flag is refused.** A HELLO without flag `0x02`
+  marks the contact as needing an update and closes the connection; nothing
+  else in the HELLO is acted on and no record of the contact is accepted on
+  that connection. The mark is stored per contact in the settings of the
+  transport (`RootKeyStore.markUpdateRequired`, key `updateRequired.<id>`),
+  announced with `ContactUpdateRequiredEvent` when it changes and read
+  through `ContactManager.isUpdateRequired`. A later HELLO with the flag
+  clears it, and so do removing the contact and replacing its keys.
+- **Version 3 only.** Alice offers only version 3 and Bob answers only a
+  version 3 INIT. A version 2 INIT, RESP, CONFIRM or DONE is malformed and
+  ignored, also when the pending root it refers to was stored as version 2,
+  and a side never sends one. Both sides check CONFIRM, DONE and the
+  pending-root id under the keys stored with the pending root, never under
+  the version of the incoming record.
+
+Up to 3.0.19 Alice offered version 3 only when the HELLO that triggered the
+offer carried the flag, and version 2 otherwise, and Bob answered an INIT in
+its own version.
+
+**Downgrade.** The HELLO travels in an authenticated post-quantum frame
+under the current root, so only a holder of the current root can remove or
+add the flag. Removing it, or lowering the version of an evolution record,
+gets the connection refused and never an evolution in version 2; such a
+party can already run the evolution with each side (see Limits).
 
 **Across an update.** A pending root keeps the version it was stored with.
-A version 2 root stored by an earlier release is promoted, matched or
-replaced as before: its pending-root id is still the version 2 one, so a
-HELLO from either release proves it, and an INIT that replaces it may be
-version 3. The next evolution after both sides run 3.0.19 is version 3.
-Version 2 is kept for one more release: the release after 3.0.19 refuses
-an evolution record below version 3, so a contact on an earlier release
-has to update before the two can keep a connection.
-`RootEvolutionVersionTest` cuts an evolution at every step for every pairing
-of current and earlier peers, updates one side or the other in the
-middle of an interrupted version 2 evolution, and checks on the wire that a
-version 3 pending root is named in the HELLO and in the `replaces` of an INIT
-by a MAC under its pending-id key and not under its confirmation key.
+A version 2 root stored before the update is never dropped because of its
+version. It is completed when the peer's stream under it authenticates
+(Bob had already made it current) or when the peer's HELLO names it with its
+version 2 pending-root id, and it is replaced when a version 3 INIT names it
+in `replaces`. No version 2 CONFIRM or DONE is sent for it and none is
+accepted. A contact on 3.0.18 or earlier has to update to 3.0.19 or later
+before the two can keep a connection.
+`RootEvolutionVersionTest` checks that two current peers use version 3 only,
+that a peer which greets without the flag is refused in either role and
+marked, and served again once it greets with the flag, that a peer which
+withholds its greeting gets no record and is closed at the deadline, that a
+version lowered in transit is refused without a downgrade, that version 2
+records are refused also for a version 2 pending root, that such a root is
+completed by the peer's greeting or stream or replaced by a version 3 offer,
+that an evolution cut at any step recovers, and on the wire that a version 3
+pending root is named in the HELLO and in the `replaces` of an INIT by a MAC
+under its pending-id key and not under its confirmation key.
 `RootKeyStoreDatabaseTest` pins the reading of a pending row with bit 1 set
 whose id key is missing or not 32 bytes long.
 
@@ -663,6 +705,8 @@ or when the 24 hours are over. A clock set
 back by less than the time that has passed since that HELLO, or since the
 end of the previous connection to the contact, is not noticed and lengthens
 the 24 hours by that much.
+From 3.0.20 a peer on 3.0.15 to 3.0.18 is refused at its HELLO (see
+"Version negotiation"), so what follows in this paragraph describes 3.0.19.
 With a peer on 3.0.15 to 3.0.18, which cannot say that it is
 paused, no run is kept for a due evolution that did not complete and an
 authenticated connection on which its HELLO arrived still clears the
@@ -703,18 +747,27 @@ cannot be registered.
 
 ## Compatibility
 
-- **Android 3.0.15 to 3.0.18** run version 2. They never set HELLO flag
-  `0x02` and ignore version 3 records, so a 3.0.19 peer evolves with them in
-  version 2 and the new root is still used for the proofs of its own
-  evolution, as in those releases.
+- **Android 3.0.19** sets flag `0x02` in every HELLO and runs version 3
+  with a 3.0.20 peer.
+- **Android 3.0.15 to 3.0.18** run version 2 and never set HELLO flag
+  `0x02`. From 3.0.20 their HELLO is refused: the contact is marked as
+  needing an update, each connection is closed after their HELLO, and no
+  record flows either way until they update. Up to 3.0.19 a peer evolved
+  with them in version 2.
 - **Android 3.0.14 and earlier** drop ZMM records of unknown type
-  (`ZmmDbRecordSink` delivers only `TYPE_SYNC`), never send HELLO, and so never
-  take part: the contact keeps its pairing root and everything works as
-  before. Once the peer updates, the next connection evolves the root.
-- **iOS** does not implement root evolution. An iOS peer that drops unknown
-  ZMM types stays on the pairing root like an old Android peer. The iOS port
-  must implement this document to gain the property; until then an iOS
-  contact's root never evolves and its safety number stays at version 1.
+  (`ZmmDbRecordSink` delivers only `TYPE_SYNC`) and never send HELLO. From
+  3.0.20 no record flows to or from them and each connection is closed after
+  30 seconds, so the contact shows as not reached; it is not marked as
+  needing an update, because no greeting arrives that could say so. Up to
+  3.0.19 such a contact kept its pairing root and exchanged records as
+  before.
+- **iOS** does not implement root evolution and sends no HELLO, so from
+  3.0.20 an Android phone exchanges no record with an iOS contact, as with
+  3.0.14 above. An iOS port that wants to talk to Android 3.0.20 needs this
+  document: a HELLO with flag `0x02` on every connection before any user
+  record, and version 3 evolutions; flag `0x04` and the rules of "Evolution
+  before records" let it be served without waiting for the greeting. The
+  desktop branch has no root evolution either and is in the same position.
 - **Downgrade.** An Android build older than this one would read only the
   pairing root and could not reach a contact whose root has evolved. Android
   does not install older versions over newer ones, and the database schema
@@ -772,21 +825,22 @@ and import screens say what a late restore means.
   completes or its deadline closes that connection; a parallel connection
   that was opened before the evolution was due falls under the one hour
   rule.
-- With a peer on 3.0.15 to 3.0.18 an evolution is still only attempted, and
-  records flow once its HELLO has arrived whether or not the evolution
-  completes.
-- A contact that never sent a HELLO and whose root never evolved is treated
-  as an earlier release. A party that withheld every HELLO since the pairing
-  keeps it that way.
+- Every 3.0.19 and later side sets flag `0x04`, so from 3.0.20 the rules of
+  "Evolution before records" apply to every contact that can still connect.
+  Toward a peer whose HELLO carries flag `0x02` but not `0x04`, which no
+  release sends, an evolution is only attempted, and records flow once its
+  HELLO has arrived whether or not the evolution completes.
+- A contact that sends no HELLO at all (3.0.14 and earlier, iOS, or a party
+  that withholds every greeting) gets no record and is shown as not
+  reached, not as needing an update.
 - A holder of the root who is active on the connection, not only
-  withholding, is outside these rules as before. Such a party can now also
-  make a side believe that a contact on an earlier release waits for
-  evolutions, which silences that contact until it is re-added (removing a
+  withholding, is outside these rules as before. Such a party can also make
+  a side believe that a contact waits for evolutions, which then serves that
+  contact without waiting for its greeting, or send a HELLO without flag
+  `0x02` in the contact's name, which marks the contact as needing an
+  update until the contact's next greeting with the flag. Removing a
   contact, or re-adding it in a way that replaces its keys, resets what is
-  remembered about it).
-- With a peer on an earlier release only the offering side renews on an
-  open connection, since such a peer offers at the start of a connection
-  only.
+  remembered about it.
 - A path on which one direction takes longer than a few seconds can miss
   the 30 second limits and is then retried, where 3.0.18 delivered slowly.
 - A pair whose connections authenticate but never complete a due evolution
@@ -794,15 +848,18 @@ and import screens say what a late restore means.
   of them with an hour or more between the first and the third or a later
   one, or after two of them with a day or more between the first and the
   second or a later one, not before, and only when such a connection is
-  counted; until then the only sign is that records do not flow. Toward an
-  earlier release whose greeting arrives there is no sign at all: its
-  records flow whether or not the evolution completes, and no run is kept.
+  counted; until then the only sign is that records do not flow. Toward a
+  peer that does not wait for evolutions and whose greeting arrives there is
+  no sign at all: its records flow whether or not the evolution completes,
+  and no run is kept.
 - A paused side keeps its roots for 24 hours after a copy of the account is
   made, and each new copy starts that time again. Someone who can make a
   backup on the device already holds everything on it.
 - A database error while the pause is read is treated as paused. A
   database error while reading whether a peer waits for evolutions, or
-  whether it has greeted before, is treated as yes, so records are held.
+  whether it has greeted before, is treated as yes, so records are held;
+  for the greeting of "Version negotiation" the same error is treated as
+  not recorded, so the greeting is required.
 - If a network cuts more evolutions within ten minutes than the responder
   answers (`MAX_ANSWERS_PER_INTERVAL`), records wait until that window has
   passed.

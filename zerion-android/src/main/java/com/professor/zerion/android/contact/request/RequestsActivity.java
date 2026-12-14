@@ -15,6 +15,7 @@ import org.briarproject.nullsafety.ParametersNotNullByDefault;
 import org.zerionproject.core.api.contact.ContactManager;
 import org.zerionproject.core.api.contact.event.ContactAddedEvent;
 import org.zerionproject.core.api.contact.event.PendingContactReAddRefusedEvent;
+import org.zerionproject.core.api.contact.event.PendingContactPeerOutdatedEvent;
 import org.zerionproject.core.api.contact.event.PendingContactRemovedEvent;
 import org.zerionproject.core.api.contact.event.PendingContactStateChangedEvent;
 import org.zerionproject.core.api.contact.request.ContactRequestManager;
@@ -49,6 +50,8 @@ public class RequestsActivity extends ZerionActivity implements EventListener {
 	ContactManager contactManager;
 	@Inject
 	EventBus eventBus;
+	@Inject
+	OutdatedPeers outdatedPeers;
 	@Inject
 	AndroidNotificationManager notificationManager;
 	@Inject
@@ -85,7 +88,7 @@ public class RequestsActivity extends ZerionActivity implements EventListener {
 				: getIntent().getIntExtra(EXTRA_TAB, TAB_RECEIVED);
 		controller = new RequestsController(this,
 				findViewById(R.id.requestsRoot), contactRequestManager,
-				contactManager, dbExecutor, tab);
+				contactManager, dbExecutor, tab, outdatedPeers::contains);
 	}
 
 	@Override
@@ -161,6 +164,7 @@ public class RequestsActivity extends ZerionActivity implements EventListener {
 		} else if (e instanceof ContactRequestEvent
 				|| e instanceof ContactRequestsChangedEvent
 				|| e instanceof PendingContactStateChangedEvent
+				|| e instanceof PendingContactPeerOutdatedEvent
 				|| e instanceof PendingContactRemovedEvent
 				|| e instanceof RendezvousPollEvent
 				|| e instanceof ContactAddedEvent) {

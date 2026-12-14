@@ -3325,4 +3325,6 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 		<item quantity="one">%d jegyzet</item>
 		<item quantity="other">%d jegyzet</item>
 	</plurals>
+	<string name="pairing_peer_outdated">A másik telefonon a Zerion régebbi verziója fut. Kérje meg, hogy frissítsen, majd próbálja újra.</string>
+	<string name="contact_update_required_banner">Ennek a partnernek frissítenie kell a Zeriont, hogy tovább beszélgethessenek. Az üzenetek a telefonján várnak, amíg nem frissít.</string>
 </resources>

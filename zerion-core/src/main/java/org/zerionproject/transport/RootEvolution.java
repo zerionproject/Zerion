@@ -29,7 +29,6 @@ import static org.zerionproject.transport.RootEvolutionRecord.KIND_INIT;
 import static org.zerionproject.transport.RootEvolutionRecord.KIND_RESP;
 import static org.zerionproject.transport.RootEvolutionRecord.MAC_LENGTH;
 import static org.zerionproject.transport.RootEvolutionRecord.ML_DSA_PUBLIC_KEY_LENGTH;
-import static org.zerionproject.transport.RootEvolutionRecord.VERSION;
 import static org.zerionproject.transport.RootEvolutionRecord.VERSION_SEPARATED;
 
 @NotThreadSafe
@@ -46,8 +45,6 @@ public class RootEvolution implements ZwfControlHandler {
 	private Sender sender;
 	private long offerEpoch = -1;
 	private long offeredAt;
-	private byte offerVersion = VERSION;
-	private boolean peerAcceptsSeparated = false;
 	@Nullable
 	private KeyPair offerX25519;
 	@Nullable
@@ -59,6 +56,8 @@ public class RootEvolution implements ZwfControlHandler {
 	private byte[] identityFirstHalf;
 	private boolean identitySent = false;
 	private volatile boolean holding = false;
+	private volatile boolean peerVersionKnown = false;
+	private boolean outdatedPeer = false;
 	private boolean expected = false;
 	private boolean awaitingHello = false;
 	private boolean greetingOwed = false;
@@ -106,6 +105,7 @@ public class RootEvolution implements ZwfControlHandler {
 				}
 			}
 			manager.watch(contactId, this);
+			peerVersionKnown = store.peerRecordedAsEnforcing(contactId);
 			if (keys != null && manager.isEnforcing()) {
 				selfPaused = paused();
 				peerEnforces = store.peerEnforces(contactId);
@@ -120,6 +120,7 @@ public class RootEvolution implements ZwfControlHandler {
 						? manager.liveIntervalMs()
 						: manager.untilLiveEvolution(contactId));
 			}
+			if (!peerVersionKnown) armDeadline();
 		} finally {
 			lock.unlock();
 		}
@@ -128,7 +129,12 @@ public class RootEvolution implements ZwfControlHandler {
 
 	@Override
 	public boolean holdsUserRecords() {
-		return holding && !closed;
+		return (holding || !peerVersionKnown) && !closed;
+	}
+
+	@Override
+	public boolean acceptsUserRecords() {
+		return peerVersionKnown && !closed;
 	}
 
 	private boolean paused() {
@@ -154,7 +160,7 @@ public class RootEvolution implements ZwfControlHandler {
 		expected = false;
 		awaitingHello = false;
 		holding = false;
-		disarmDeadline();
+		if (peerVersionKnown) disarmDeadline();
 		if (!closed) manager.healthy(contactId);
 		ScheduledFuture<?> n = nudge;
 		if (n != null) n.cancel(false);
@@ -205,7 +211,7 @@ public class RootEvolution implements ZwfControlHandler {
 		lock.lock();
 		try {
 			if (closed || round != deadlineRound
-					|| !(expected || awaitingHello)) {
+					|| !(expected || awaitingHello || !peerVersionKnown)) {
 				return;
 			}
 			if (awaitingHello) helloOverdue = true;
@@ -290,9 +296,7 @@ public class RootEvolution implements ZwfControlHandler {
 						: pendingId(keys);
 				byte flags = manager.knowsPeerIdentity(contactId) ? 0
 						: RootEvolutionRecord.FLAG_WANT_IDENTITY;
-				if (manager.isSeparatedEvolution()) {
-					flags |= RootEvolutionRecord.FLAG_SEPARATED_EVOLUTION;
-				}
+				flags |= RootEvolutionRecord.FLAG_SEPARATED_EVOLUTION;
 				if (manager.isEnforcing()) {
 					flags |= RootEvolutionRecord.FLAG_ENFORCES_EVOLUTION;
 					if (selfPaused || paused()) {
@@ -323,10 +327,8 @@ public class RootEvolution implements ZwfControlHandler {
 		}
 		if (r == null) return;
 		peerAuthenticated = true;
-		if (r.version == VERSION_SEPARATED
-				&& !manager.isSeparatedEvolution()) {
-			return;
-		}
+		if (r.kind != KIND_HELLO && !peerVersionKnown) return;
+		boolean refused;
 		ReentrantLock lock = manager.lock(contactId);
 		lock.lock();
 		try {
@@ -359,7 +361,12 @@ public class RootEvolution implements ZwfControlHandler {
 				| RuntimeException e) {
 			endOffer();
 		} finally {
+			refused = outdatedPeer;
 			lock.unlock();
+		}
+		if (refused) {
+			Sender s = sender;
+			if (s != null) s.close();
 		}
 	}
 
@@ -421,6 +428,7 @@ public class RootEvolution implements ZwfControlHandler {
 			}
 			manager.unwatch(contactId, this);
 			release();
+			disarmDeadline();
 			ScheduledFuture<?> l = live;
 			if (l != null) l.cancel(false);
 			live = null;
@@ -432,11 +440,16 @@ public class RootEvolution implements ZwfControlHandler {
 
 	private void onHello(long peerEpoch, byte[] peerPendingId, byte flags)
 			throws DbException {
+		if ((flags & RootEvolutionRecord.FLAG_SEPARATED_EVOLUTION) == 0) {
+			refuseOutdatedPeer();
+			return;
+		}
+		boolean learned = !peerVersionKnown;
+		peerVersionKnown = true;
+		manager.peerUpToDate(contactId);
 		if ((flags & RootEvolutionRecord.FLAG_WANT_IDENTITY) != 0) {
 			sendIdentity();
 		}
-		peerAcceptsSeparated =
-				(flags & RootEvolutionRecord.FLAG_SEPARATED_EVOLUTION) != 0;
 		boolean first = !helloSeen;
 		helloSeen = true;
 		ContactRootKeys keys = store.load(contactId);
@@ -472,11 +485,29 @@ public class RootEvolution implements ZwfControlHandler {
 				release();
 			}
 		}
+		if (learned) {
+			if (!expected && !awaitingHello) disarmDeadline();
+			Sender s = sender;
+			if (!holding && s != null && !closed) s.released();
+		}
 		if (keys == null) return;
 		try {
 			onHello(keys, peerEpoch, peerPendingId, peerDue, first);
 		} finally {
 			wipe(keys);
+		}
+	}
+
+	private void refuseOutdatedPeer() {
+		outdatedPeer = true;
+		peerVersionKnown = false;
+		expected = false;
+		awaitingHello = false;
+		peerEnforces = false;
+		store.setPeerEnforces(contactId, false);
+		manager.updateRequired(contactId);
+		if (!manager.hasOtherConnection(contactId, this)) {
+			manager.stalled(contactId);
 		}
 	}
 
@@ -492,6 +523,7 @@ public class RootEvolution implements ZwfControlHandler {
 	}
 
 	private void resendConfirm(ContactRootKeys keys, long e) {
+		if (!keys.isPendingSeparated()) return;
 		SecretKey confirmKey = evolutionCrypto.pendingConfirmKey(keys);
 		try {
 			send(RootEvolutionRecord.confirm(
@@ -542,15 +574,12 @@ public class RootEvolution implements ZwfControlHandler {
 	private void offer(long e, byte[] replaces) {
 		KeyPair x25519 = manager.getCrypto().generateAgreementKeyPair();
 		MlKemKeyPair kem = manager.getMlKem().generateKeyPair();
-		byte version = manager.isSeparatedEvolution() && peerAcceptsSeparated
-				? VERSION_SEPARATED : VERSION;
 		offerEpoch = e;
 		offeredAt = System.nanoTime();
-		offerVersion = version;
 		offerX25519 = x25519;
 		offerKem = kem;
 		manager.offerStarted(contactId, this);
-		send(RootEvolutionRecord.init(version, e, replaces,
+		send(RootEvolutionRecord.init(VERSION_SEPARATED, e, replaces,
 				x25519.getPublic().getEncoded(), kem.getEncapsulationKey()));
 	}
 
@@ -598,8 +627,7 @@ public class RootEvolution implements ZwfControlHandler {
 			next = evolutionCrypto.evolve(version, keys.getCurrent(), e,
 					enc.getSharedSecret(), dh, transcript);
 			if (!store.storePending(contactId, e, next.root,
-					next.isSeparated() ? next.confirmKey : null,
-					next.isSeparated() ? next.pendingIdKey : null, false)) {
+					next.confirmKey, next.pendingIdKey, false)) {
 				return;
 			}
 			send(RootEvolutionRecord.resp(version, e, responderX25519,
@@ -620,7 +648,7 @@ public class RootEvolution implements ZwfControlHandler {
 		KeyPair x25519 = offerX25519;
 		MlKemKeyPair kem = offerKem;
 		if (x25519 == null || kem == null || e != offerEpoch
-				|| version != offerVersion) {
+				|| version != VERSION_SEPARATED) {
 			return;
 		}
 		ContactRootKeys keys = store.load(contactId);
@@ -650,8 +678,7 @@ public class RootEvolution implements ZwfControlHandler {
 				return;
 			}
 			if (!store.storePending(contactId, e, next.root,
-					next.isSeparated() ? next.confirmKey : null,
-					next.isSeparated() ? next.pendingIdKey : null, true)) {
+					next.confirmKey, next.pendingIdKey, true)) {
 				return;
 			}
 			manager.proved(contactId);
@@ -715,6 +742,7 @@ public class RootEvolution implements ZwfControlHandler {
 	}
 
 	private void sendDone(ContactRootKeys keys, long e) {
+		if (!keys.isPendingSeparated()) return;
 		SecretKey confirmKey = evolutionCrypto.pendingConfirmKey(keys);
 		try {
 			send(RootEvolutionRecord.done(
@@ -786,7 +814,6 @@ public class RootEvolution implements ZwfControlHandler {
 			offerKem = null;
 		}
 		offerEpoch = -1;
-		offerVersion = VERSION;
 		manager.offerEnded(contactId, this);
 	}
 

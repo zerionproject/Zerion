@@ -44,21 +44,15 @@ public class RootEvolutionCrypto {
 	@NotNullByDefault
 	static final class EvolvedKeys {
 
-		final byte version;
 		final SecretKey root;
 		final SecretKey confirmKey;
 		final SecretKey pendingIdKey;
 
-		EvolvedKeys(byte version, SecretKey root, SecretKey confirmKey,
+		EvolvedKeys(SecretKey root, SecretKey confirmKey,
 				SecretKey pendingIdKey) {
-			this.version = version;
 			this.root = root;
 			this.confirmKey = confirmKey;
 			this.pendingIdKey = pendingIdKey;
-		}
-
-		boolean isSeparated() {
-			return version == RootEvolutionRecord.VERSION_SEPARATED;
 		}
 
 		void clear() {
@@ -94,8 +88,7 @@ public class RootEvolutionCrypto {
 
 	EvolvedKeys evolve(byte version, SecretKey root, long epoch,
 			byte[] kemSecret, SecretKey dh, byte[] transcriptHash) {
-		if (version != RootEvolutionRecord.VERSION
-				&& version != RootEvolutionRecord.VERSION_SEPARATED) {
+		if (version != RootEvolutionRecord.VERSION_SEPARATED) {
 			throw new IllegalArgumentException();
 		}
 		SecretKey chain = crypto.deriveKey(LABEL_EPOCH_CHAIN, root,
@@ -103,20 +96,13 @@ public class RootEvolutionCrypto {
 		try {
 			SecretKey next = crypto.deriveKey(LABEL_ROOT, chain,
 					u64(epoch + 1), kemSecret, dh.getBytes(), transcriptHash);
-			SecretKey confirmKey;
-			SecretKey pendingIdKey;
-			if (version == RootEvolutionRecord.VERSION_SEPARATED) {
-				confirmKey = crypto.deriveKey(LABEL_SEPARATED_CONFIRM_KEY,
-						chain, u64(epoch + 1), kemSecret, dh.getBytes(),
-						transcriptHash);
-				pendingIdKey = crypto.deriveKey(LABEL_SEPARATED_PENDING_ID_KEY,
-						chain, u64(epoch + 1), kemSecret, dh.getBytes(),
-						transcriptHash);
-			} else {
-				confirmKey = legacyConfirmKey(next);
-				pendingIdKey = legacyConfirmKey(next);
-			}
-			return new EvolvedKeys(version, next, confirmKey, pendingIdKey);
+			SecretKey confirmKey = crypto.deriveKey(
+					LABEL_SEPARATED_CONFIRM_KEY, chain, u64(epoch + 1),
+					kemSecret, dh.getBytes(), transcriptHash);
+			SecretKey pendingIdKey = crypto.deriveKey(
+					LABEL_SEPARATED_PENDING_ID_KEY, chain, u64(epoch + 1),
+					kemSecret, dh.getBytes(), transcriptHash);
+			return new EvolvedKeys(next, confirmKey, pendingIdKey);
 		} finally {
 			chain.clear();
 		}
@@ -127,11 +113,10 @@ public class RootEvolutionCrypto {
 	}
 
 	SecretKey pendingConfirmKey(ContactRootKeys keys) {
-		SecretKey pending = keys.getPending();
-		if (pending == null) throw new IllegalStateException();
+		if (keys.getPending() == null) throw new IllegalStateException();
 		SecretKey stored = keys.getPendingConfirmKey();
-		if (stored != null) return new SecretKey(stored.getBytes().clone());
-		return legacyConfirmKey(pending);
+		if (stored == null) throw new IllegalStateException();
+		return new SecretKey(stored.getBytes().clone());
 	}
 
 	SecretKey pendingIdKey(ContactRootKeys keys) {

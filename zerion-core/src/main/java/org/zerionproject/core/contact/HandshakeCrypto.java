@@ -35,8 +35,7 @@ public interface HandshakeCrypto {
 			byte[] kemSecretToBob, boolean alice, byte ourMinor,
 			byte theirMinor) throws GeneralSecurityException;
 
-	HandshakeKeys deriveSessionKeys(SecretKey handshakeSecret,
-			boolean separated);
+	HandshakeKeys deriveSessionKeys(SecretKey handshakeSecret);
 
 	byte[] proveOwnership(SecretKey confirmationKey, boolean alice);
 

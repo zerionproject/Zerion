@@ -2,6 +2,7 @@ package org.zerionproject.core.contact;
 
 import org.zerionproject.core.BrambleCoreIntegrationTestEagerSingletons;
 import org.zerionproject.core.api.FormatException;
+import org.zerionproject.core.api.UnsupportedVersionException;
 import org.zerionproject.core.api.contact.event.PendingContactReAddRefusedEvent;
 import org.zerionproject.core.api.Pair;
 import org.zerionproject.core.api.contact.Contact;
@@ -63,6 +64,7 @@ public class ContactExchangeIntegrationTest extends BrambleTestCase {
 	private final File aliceDir = new File(testDir, "alice");
 	private final File bobDir = new File(testDir, "bob");
 	private final SecretKey masterKey = getSecretKey();
+	private final SecretKey exchangeKey = getSecretKey();
 	private final Random random = new Random();
 
 	private ContactExchangeIntegrationTestComponent alice, bob;
@@ -116,7 +118,8 @@ public class ContactExchangeIntegrationTest extends BrambleTestCase {
 		alice.getIoExecutor().execute(() -> {
 			try {
 				alice.getContactExchangeManager().exchangeContacts(
-						aliceConnection, masterKey, true, verified);
+						aliceConnection, copy(exchangeKey), copy(masterKey),
+						true, verified);
 				aliceFinished.countDown();
 			} catch (Exception e) {
 				fail();
@@ -125,7 +128,7 @@ public class ContactExchangeIntegrationTest extends BrambleTestCase {
 		bob.getIoExecutor().execute(() -> {
 			try {
 				bob.getContactExchangeManager().exchangeContacts(bobConnection,
-						masterKey, false, verified);
+						copy(exchangeKey), copy(masterKey), false, verified);
 				bobFinished.countDown();
 			} catch (Exception e) {
 				fail();
@@ -135,8 +138,19 @@ public class ContactExchangeIntegrationTest extends BrambleTestCase {
 		assertTrue(bobFinished.await(TIMEOUT, MILLISECONDS));
 		assertContacts(verified, false);
 		assertNoPendingContacts();
-		assertKnownToRenewKeys(alice, false);
-		assertKnownToRenewKeys(bob, false);
+		assertStoredRoot(alice, masterKey);
+		assertStoredRoot(bob, masterKey);
+		assertKnownToRenewKeys(alice, true);
+		assertKnownToRenewKeys(bob, true);
+	}
+
+	private static SecretKey copy(SecretKey k) {
+		return new SecretKey(k.getBytes().clone());
+	}
+
+	private HandshakeResult result(boolean alice) {
+		return new HandshakeResult(copy(exchangeKey), copy(masterKey), alice,
+				true, null, null, null, null);
 	}
 
 	@Test
@@ -155,7 +169,7 @@ public class ContactExchangeIntegrationTest extends BrambleTestCase {
 		alice.getIoExecutor().execute(() -> {
 			try {
 				alice.getContactExchangeManager().exchangeContacts(
-						bobFromAlice.getId(), aliceConnection, masterKey, true,
+						bobFromAlice.getId(), aliceConnection, result(true),
 						verified, false);
 				aliceFinished.countDown();
 			} catch (Exception e) {
@@ -165,7 +179,7 @@ public class ContactExchangeIntegrationTest extends BrambleTestCase {
 		bob.getIoExecutor().execute(() -> {
 			try {
 				bob.getContactExchangeManager().exchangeContacts(
-						aliceFromBob.getId(), bobConnection, masterKey, false,
+						aliceFromBob.getId(), bobConnection, result(false),
 						verified, false);
 				bobFinished.countDown();
 			} catch (Exception e) {
@@ -188,11 +202,11 @@ public class ContactExchangeIntegrationTest extends BrambleTestCase {
 		SecretKey bobRoot = getSecretKey();
 		HandshakeResult aliceResult = new HandshakeResult(
 				new SecretKey(exchangeKey.getBytes().clone()),
-				new SecretKey(aliceRoot.getBytes().clone()), true,
+				new SecretKey(aliceRoot.getBytes().clone()),
 				true, true, null, null, null, null);
 		HandshakeResult bobResult = new HandshakeResult(
 				new SecretKey(exchangeKey.getBytes().clone()),
-				new SecretKey(bobRoot.getBytes().clone()), true,
+				new SecretKey(bobRoot.getBytes().clone()),
 				false, true, null, null, null, null);
 
 		TestDuplexTransportConnection[] pair = createPair();
@@ -277,6 +291,251 @@ public class ContactExchangeIntegrationTest extends BrambleTestCase {
 		assertStoredRoot(bob, reAdded);
 	}
 
+	@Test
+	public void anExchangeWithoutSeparatedKeysIsRefusedBeforeAnythingIsSent()
+			throws Exception {
+		SecretKey root = getSecretKey();
+		assertNull(exchange(addPendingContact(alice, bob, ZERION),
+				addPendingContact(bob, alice, ZERION), root)[0]);
+		Contact before = alice.getContactManager().getContacts().iterator()
+				.next();
+		alice.getContactManager().setContactVerified(before.getId());
+		PendingContact pending = reAdd(alice, bob);
+		StateSnapshot state = new StateSnapshot(alice, pending);
+
+		SecretKey shared = getSecretKey();
+		SecretKey same = copy(shared);
+		TestDuplexTransportConnection[] sameObject = silentPeer();
+		try {
+			alice.getContactExchangeManager().exchangeContacts(sameObject[0],
+					same, same, true, true);
+			fail();
+		} catch (FormatException expected) {
+		}
+		assertNothingSent(sameObject[1]);
+		assertArrayEquals("the caller keeps its root", shared.getBytes(),
+				same.getBytes());
+
+		SecretKey equalExchange = copy(shared);
+		SecretKey equalRoot = copy(shared);
+		TestDuplexTransportConnection[] equalBytes = silentPeer();
+		try {
+			alice.getContactExchangeManager().exchangeContacts(equalBytes[0],
+					equalExchange, equalRoot, false, true);
+			fail();
+		} catch (FormatException expected) {
+		}
+		assertNothingSent(equalBytes[1]);
+		assertArrayEquals("the exchange key is wiped on refusal",
+				new byte[SecretKey.LENGTH], equalExchange.getBytes());
+		assertArrayEquals(shared.getBytes(), equalRoot.getBytes());
+
+		HandshakeResult equal = new HandshakeResult(copy(shared), copy(shared),
+				true, true, null, null, null, null);
+		TestDuplexTransportConnection[] fromLink = silentPeer();
+		try {
+			alice.getContactExchangeManager().exchangeContacts(pending.getId(),
+					fromLink[0], equal, false, false);
+			fail();
+		} catch (FormatException expected) {
+		}
+		assertNothingSent(fromLink[1]);
+		assertArrayEquals(new byte[SecretKey.LENGTH],
+				equal.getExchangeKey().getBytes());
+
+		state.assertUnchanged();
+		assertStoredRoot(alice, root);
+		try {
+			new HandshakeResult(same, same, true, true, null, null, null,
+					null);
+			fail();
+		} catch (IllegalArgumentException expected) {
+		}
+	}
+
+	private static TestDuplexTransportConnection[] silentPeer()
+			throws Exception {
+		TestDuplexTransportConnection[] pair = createPair();
+		pair[1].getWriter().getOutputStream().close();
+		return pair;
+	}
+
+	private static void assertNothingSent(TestDuplexTransportConnection peer)
+			throws Exception {
+		assertEquals(0, peer.getReader().getInputStream().available());
+	}
+
+	@Test
+	public void aRefusedHandshakeLeavesTheContactAndTheReAddRequestAsTheyWere()
+			throws Exception {
+		SecretKey root = getSecretKey();
+		assertNull(exchange(addPendingContact(alice, bob, ZERION),
+				addPendingContact(bob, alice, ZERION), root)[0]);
+		Contact before = alice.getContactManager().getContacts().iterator()
+				.next();
+		alice.getContactManager().setContactVerified(before.getId());
+		PendingContact reAdding = reAdd(alice, bob);
+		PendingContact aliceFromBob = reAdd(bob, alice);
+		org.zerionproject.core.api.crypto.KeyPair bobStatic =
+				bob.getDatabaseComponent().transactionWithResult(true,
+						txn -> bob.getIdentityManager()
+								.getHybridHandshakeKeys(txn));
+		StateSnapshot state = new StateSnapshot(alice, reAdding);
+		assertTrue(state.intendsToReplaceKeys);
+		assertTrue(state.verified);
+
+		int[] minors = {4, 3, 0, EarlierLinkPeer.NO_MINOR_VERSION_RECORD};
+		for (int minor : minors) {
+			EarlierLinkPeer earlier = new EarlierLinkPeer(
+					bob.getCryptoComponent(), bob.getRecordReaderFactory(),
+					bob.getRecordWriterFactory(), bobStatic,
+					aliceFromBob.getPublicKey().getEncoded(), minor);
+			java.io.PipedInputStream aliceIn =
+					new java.io.PipedInputStream(1 << 20);
+			java.io.PipedInputStream earlierIn =
+					new java.io.PipedInputStream(1 << 20);
+			java.io.PipedOutputStream aliceOut =
+					new java.io.PipedOutputStream(earlierIn);
+			java.io.PipedOutputStream earlierOut =
+					new java.io.PipedOutputStream(aliceIn);
+			AtomicReference<Throwable> earlierError = new AtomicReference<>();
+			Thread t = new Thread(() -> {
+				try {
+					earlier.handshake(earlierIn, earlierOut);
+				} catch (Throwable e) {
+					earlierError.set(e);
+				} finally {
+					try {
+						earlierOut.close();
+					} catch (java.io.IOException ignored) {
+					}
+				}
+			});
+			t.start();
+			try {
+				alice.getHandshakeManager().handshake(reAdding.getId(), aliceIn,
+						new org.zerionproject.core.test.TestStreamWriter(
+								aliceOut));
+				fail("minor " + minor + " was accepted");
+			} catch (UnsupportedVersionException expected) {
+				assertTrue(expected.isTooOld());
+			} finally {
+				aliceOut.close();
+			}
+			t.join(TIMEOUT);
+			assertFalse(t.isAlive());
+			assertNotNull(earlierError.get());
+			assertNull(earlier.getSecret());
+			state.assertUnchanged();
+			assertStoredRoot(alice, root);
+		}
+
+		SecretKey reAdded = getSecretKey();
+		Throwable[] done = exchange(reAdding, aliceFromBob, reAdded);
+		assertNull(String.valueOf(done[0]), done[0]);
+		assertNull(String.valueOf(done[1]), done[1]);
+		assertStoredRoot(alice, reAdded);
+	}
+
+	private static final class StateSnapshot {
+
+		private final ContactExchangeIntegrationTestComponent device;
+		private final PendingContact pending;
+		private final Contact contact;
+		private final boolean verified;
+		private final boolean renewsKeys;
+		private final boolean intendsToReplaceKeys;
+		private final byte[] rootProbe;
+		private final byte[][] pendingKeys;
+
+		private StateSnapshot(ContactExchangeIntegrationTestComponent device,
+				PendingContact pending) throws Exception {
+			this.device = device;
+			this.pending = pending;
+			contact = onlyContact();
+			verified = contact.isVerified();
+			renewsKeys = renewsKeys();
+			intendsToReplaceKeys = intendsToReplaceKeys();
+			rootProbe = rootProbe();
+			pendingKeys = pendingKeys();
+		}
+
+		private Contact onlyContact() throws Exception {
+			Collection<Contact> contacts =
+					device.getContactManager().getContacts();
+			assertEquals(1, contacts.size());
+			return contacts.iterator().next();
+		}
+
+		private Pair<PendingContact, PendingContactState> onlyPendingContact()
+				throws Exception {
+			Collection<Pair<PendingContact, PendingContactState>> pairs =
+					device.getContactManager().getPendingContacts();
+			assertEquals(1, pairs.size());
+			return pairs.iterator().next();
+		}
+
+		private boolean renewsKeys() throws Exception {
+			return device.getSettingsManager()
+					.getSettings(org.zerionproject.transport.RootKeyStore
+							.SETTINGS_NAMESPACE)
+					.getBoolean(org.zerionproject.transport.RootKeyStore
+							.ENFORCES_KEY_PREFIX + contact.getId().getInt(),
+							false);
+		}
+
+		private boolean intendsToReplaceKeys() throws Exception {
+			return device.getDatabaseComponent().transactionWithResult(true,
+					txn -> device.getContactManager().intendsToReplaceKeys(txn,
+							pending.getId()));
+		}
+
+		private byte[] rootProbe() throws Exception {
+			return device.getContactManager().deriveContactKey(contact.getId(),
+					"org.zerionproject.test/STORED_ROOT_PROBE").getBytes();
+		}
+
+		private byte[][] pendingKeys() throws Exception {
+			return device.getDatabaseComponent().transactionWithResult(true,
+					txn -> device.getContactManager()
+							.getPendingContactOurKeys(txn, pending.getId()));
+		}
+
+		private void assertUnchanged() throws Exception {
+			Contact now = onlyContact();
+			assertEquals(contact.getId(), now.getId());
+			assertEquals(contact.getAuthor(), now.getAuthor());
+			assertEquals(contact.getAlias(), now.getAlias());
+			assertEquals(verified, now.isVerified());
+			assertArrayEquals(contact.getHandshakePublicKey().getEncoded(),
+					now.getHandshakePublicKey().getEncoded());
+			assertArrayEquals(contact.getMlDsaSigPublicKey(),
+					now.getMlDsaSigPublicKey());
+			assertEquals(renewsKeys, renewsKeys());
+			assertArrayEquals(rootProbe, rootProbe());
+			Pair<PendingContact, PendingContactState> p = onlyPendingContact();
+			assertEquals(pending.getId(), p.getFirst().getId());
+			assertEquals(pending.getAlias(), p.getFirst().getAlias());
+			assertEquals(pending.getTimestamp(), p.getFirst().getTimestamp());
+			assertEquals(pending.getFormatVersion(),
+					p.getFirst().getFormatVersion());
+			assertEquals(pending.getExpiry(), p.getFirst().getExpiry());
+			assertEquals(pending.getRendezvousMode(),
+					p.getFirst().getRendezvousMode());
+			assertArrayEquals(pending.getPublicKey().getEncoded(),
+					p.getFirst().getPublicKey().getEncoded());
+			assertEquals(intendsToReplaceKeys, intendsToReplaceKeys());
+			byte[][] keys = pendingKeys();
+			assertEquals(pendingKeys == null, keys == null);
+			if (keys != null) {
+				assertEquals(pendingKeys.length, keys.length);
+				for (int i = 0; i < keys.length; i++) {
+					assertArrayEquals(pendingKeys[i], keys[i]);
+				}
+			}
+		}
+	}
+
 	private PendingContact reAdd(ContactExchangeIntegrationTestComponent local,
 			ContactExchangeIntegrationTestComponent remote) throws Exception {
 		String link = remote.getContactManager().getHandshakeLink(ZERION);
@@ -290,11 +549,11 @@ public class ContactExchangeIntegrationTest extends BrambleTestCase {
 		SecretKey exchangeKey = getSecretKey();
 		HandshakeResult aliceResult = new HandshakeResult(
 				new SecretKey(exchangeKey.getBytes().clone()),
-				new SecretKey(root.getBytes().clone()), true, true, true, null,
+				new SecretKey(root.getBytes().clone()), true, true, null,
 				null, null, null);
 		HandshakeResult bobResult = new HandshakeResult(
 				new SecretKey(exchangeKey.getBytes().clone()),
-				new SecretKey(root.getBytes().clone()), true, false, true, null,
+				new SecretKey(root.getBytes().clone()), false, true, null,
 				null, null, null);
 		TestDuplexTransportConnection[] pair = createPair();
 		Throwable[] thrown = new Throwable[2];
@@ -371,12 +630,9 @@ public class ContactExchangeIntegrationTest extends BrambleTestCase {
 		HandshakeKeySeparationTest.Party[] parties =
 				new HandshakeKeySeparationTest.Party[2];
 		HandshakeKeySeparationTest.Outcome o = handshake.pair(
-				HandshakeConstants.PROTOCOL_MINOR_VERSION,
-				HandshakeConstants.PROTOCOL_MINOR_VERSION,
 				HandshakeKeySeparationTest.PASS, parties);
 		assertNotNull(o.first);
 		assertNotNull(o.second);
-		assertTrue(o.first.isKeySeparated());
 		byte[] root = o.first.getRootKey().getBytes().clone();
 		byte[] exchange = o.first.getExchangeKey().getBytes().clone();
 		HandshakeResult aliceResult = o.first.isAlice() ? o.first : o.second;

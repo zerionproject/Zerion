@@ -20,8 +20,11 @@ import org.zerionproject.core.api.db.Transaction;
 import org.zerionproject.core.api.event.EventBus;
 import org.zerionproject.core.api.identity.Author;
 import org.zerionproject.core.api.identity.AuthorId;
+import org.zerionproject.core.api.settings.Settings;
 import org.zerionproject.core.api.versioning.ClientVersion;
 import org.zerionproject.core.api.versioning.event.ClientVersionUpdatedEvent;
+import org.zerionproject.core.crypto.EarlierMeshForms;
+import org.zerionproject.core.crypto.async.AsyncEnvelope;
 import org.zerionproject.core.crypto.async.AsyncMeshDelivery;
 import org.zerionproject.core.crypto.async.AsyncPrekeyBundle;
 import org.zerionproject.core.crypto.async.AsyncPrekeyStore;
@@ -50,11 +53,13 @@ import static org.mockito.Mockito.when;
 
 public class MeshSenderFormTest {
 
-	private static final String SIGNED = "signed";
 	private static final String KEYED = "keyed";
+	private static final String PREKEY_SETTINGS =
+			"org.zerionproject.async/prekeys";
 
 	private final SecureRandom random = new SecureRandom();
 	private final MeshTestSettings settings = new MeshTestSettings();
+	private final MeshTestSettings senderSettings = new MeshTestSettings();
 	private final DatabaseComponent db = mock(DatabaseComponent.class);
 	private final ContactManager contacts = mock(ContactManager.class);
 	private final MessagingManager messaging = mock(MessagingManager.class);
@@ -64,6 +69,7 @@ public class MeshSenderFormTest {
 
 	private CryptoComponent crypto;
 	private AsyncSealedSender sealer;
+	private KeyPair senderSig;
 	private AsyncMeshDelivery.Identity sender;
 	private AsyncPrekeyStore senderStore;
 	private AsyncPrekeyBundle contactBundle;
@@ -79,8 +85,9 @@ public class MeshSenderFormTest {
 	public void setUp() throws Exception {
 		crypto = DaggerMeshCryptoTestComponent.create().getCryptoComponent();
 		sealer = new AsyncSealedSender(crypto);
-		sender = identity(crypto.generateHybridSignatureKeyPair());
-		senderStore = new AsyncPrekeyStore(crypto, new MeshTestSettings(),
+		senderSig = crypto.generateHybridSignatureKeyPair();
+		sender = identity(senderSig);
+		senderStore = new AsyncPrekeyStore(crypto, senderSettings,
 				new SystemClock());
 		KeyPair contactSig = crypto.generateHybridSignatureKeyPair();
 		Contact contact = contact(contactSig);
@@ -109,10 +116,9 @@ public class MeshSenderFormTest {
 				new MeshTestSettings(), new SystemClock());
 		AsyncMeshDelivery.Identity contactIdentity = identity(contactSig);
 		AsyncPrekeyStore.SignedPrekey spk = contactStore.getSignedPrekey();
-		contactBundle = AsyncPrekeyBundle.create(crypto,
-				contactIdentity.sigPub, contactIdentity.sigPriv,
-				contactIdentity.agreePub, spk.id, spk.pub, spk.expiry,
-				contactStore.generateOneTimePrekeys(8));
+		contactBundle = AsyncPrekeyBundle.createUnsigned(
+				contactIdentity.sigPub, contactIdentity.agreePub, spk.id,
+				spk.pub, spk.expiry, contactStore.generateOneTimePrekeys(8));
 		contactWithoutLinkKey = new AsyncMeshDelivery(crypto, sealer,
 				contactStore,
 				(from, type, payload, ts) -> withoutLinkKey.add(payload),
@@ -171,13 +177,67 @@ public class MeshSenderFormTest {
 	}
 
 	@Test
-	public void aContactThatNeverAnnouncedVersion17GetsTheSignedEnvelope()
+	public void aContactThatNeverAnnouncedVersion17GetsNothing()
 			throws Exception {
 		exchangeLinkKeys();
 		announce(13);
-		announce(MessagingManager.MESH_LINK_KEYS_MIN_VERSION);
+		assertEquals(UnsignedFormsMemory.Form.SIGNED, keys.form(contactId));
+		assertNothingLeaves();
 
-		assertEquals(SIGNED, formOf(send("as before")));
+		announce(MessagingManager.MESH_LINK_KEYS_MIN_VERSION);
+		assertEquals(UnsignedFormsMemory.Form.SIGNED, keys.form(contactId));
+		assertNothingLeaves();
+
+		announce(MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION);
+		assertEquals(KEYED, formOf(send("once it updated")));
+	}
+
+	@Test
+	public void aSignedEnvelopeWithAValidSignatureIsNotDelivered()
+			throws Exception {
+		exchangeLinkKeys();
+		for (boolean oneTime : new boolean[] {true, false}) {
+			AsyncSealedSender.SealRequest request =
+					new AsyncSealedSender.SealRequest();
+			if (oneTime) {
+				AsyncPrekeyBundle.OneTimePrekey otk =
+						contactBundle.getOneTimePrekeys().get(0);
+				request.prekeyKind = AsyncEnvelope.PREKEY_KIND_ONE_TIME;
+				request.prekeyId = otk.id;
+				request.recipientAgreementPub = crypto
+						.getHybridAgreementKeyParser()
+						.parsePublicKey(otk.pub);
+			} else {
+				request.prekeyKind = AsyncEnvelope.PREKEY_KIND_SIGNED;
+				request.prekeyId = new byte[AsyncEnvelope.PREKEY_ID_BYTES];
+				request.recipientAgreementPub = crypto
+						.getHybridAgreementKeyParser()
+						.parsePublicKey(contactBundle.getSignedPrekeyPub());
+			}
+			request.signedPrekeyId = contactBundle.getSignedPrekeyId();
+			request.recipientIdentitySigPub =
+					contactBundle.getIdentitySigPub();
+			request.recipientIdentityAgreePub =
+					contactBundle.getIdentityAgreePub();
+			request.senderIdentitySigPub = sender.sigPub;
+			request.messageType = MeshMessageRouter.MESH_TEXT;
+			request.payload = "signed as before".getBytes();
+			request.ttl = 3600L;
+			request.dedupId = bytes(AsyncEnvelope.DEDUP_ID_BYTES);
+			request.sendTimestamp = System.currentTimeMillis();
+			byte[] envelope = EarlierMeshForms.signedEnvelope(crypto, request,
+					senderSig.getPrivate());
+
+			withoutLinkKey.clear();
+			withLinkKey.clear();
+			contactWithoutLinkKey.onFrame(envelope);
+			contactWithLinkKey.onFrame(envelope);
+
+			assertTrue(withoutLinkKey.isEmpty());
+			assertTrue(withLinkKey.isEmpty());
+		}
+		announce(MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION);
+		assertEquals(KEYED, formOf(send("keyed afterwards")));
 	}
 
 	private MeshLinkKeys start() {
@@ -218,6 +278,7 @@ public class MeshSenderFormTest {
 	}
 
 	private void assertNothingLeaves() {
+		Settings before = senderSettings.getSettings(PREKEY_SETTINGS);
 		List<byte[]> captured = new ArrayList<>();
 		try {
 			sendInto(captured, "refused");
@@ -225,6 +286,7 @@ public class MeshSenderFormTest {
 		} catch (GeneralSecurityException expected) {
 		}
 		assertTrue(captured.isEmpty());
+		assertEquals(before, senderSettings.getSettings(PREKEY_SETTINGS));
 	}
 
 	private void sendInto(List<byte[]> captured, String text)
@@ -253,7 +315,7 @@ public class MeshSenderFormTest {
 		withoutLinkKey.clear();
 		withLinkKey.clear();
 		contactWithoutLinkKey.onFrame(envelope);
-		if (withoutLinkKey.size() == 1) return SIGNED;
+		assertTrue(withoutLinkKey.isEmpty());
 		contactWithLinkKey.onFrame(envelope);
 		if (withLinkKey.size() == 1) return KEYED;
 		throw new AssertionError("the envelope did not open");
@@ -261,8 +323,8 @@ public class MeshSenderFormTest {
 
 	private AsyncMeshDelivery.Identity identity(KeyPair sig) {
 		return new AsyncMeshDelivery.Identity(sig.getPublic().getEncoded(),
-				sig.getPrivate(), crypto.generateHybridAgreementKeyPair()
-				.getPublic().getEncoded());
+				crypto.generateHybridAgreementKeyPair().getPublic()
+						.getEncoded());
 	}
 
 	private Contact contact(KeyPair sig) {

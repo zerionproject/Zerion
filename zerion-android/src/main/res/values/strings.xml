@@ -99,6 +99,7 @@
 	<string name="nearby_pairing_success">Added %1$s</string>
 	<string name="nearby_pairing_success_neutral">Contact added</string>
 	<string name="nearby_pairing_failed">Pairing failed. Move the phones closer and try again.</string>
+	<string name="pairing_peer_outdated">The other phone runs an older Zerion. Ask them to update and try again.</string>
 	<string name="nearby_pairing_no_bluetooth">Bluetooth is unavailable. Pairing works over the local network only.</string>
 	<string name="mesh_status_label">Offline mesh</string>
 	<string name="mesh_status_searching">Active · searching</string>
@@ -119,6 +120,7 @@
 	<string name="identity_keys_not_renewing_title">Connection keys not renewed</string>
 	<string name="identity_keys_not_renewing_message">Zerion replaces the keys of this connection regularly and holds messages back until that is done. With this contact the replacement keeps failing although the connection itself opens. A poor network can cause this, and the notice then clears by itself once a replacement completes. If it stays, someone may be interfering with the connection: exchange links once more to add each other again. Your conversation history is kept.</string>
 	<string name="identity_keys_not_renewing_banner">Connection keys not renewed. Tap for details</string>
+	<string name="contact_update_required_banner">This contact needs to update Zerion to keep talking to you. Messages wait on your phone until they update.</string>
 	<string name="identity_exchange_links_again">Exchange links again</string>
 	<string name="identity_readd_contact">Re-add contact to repair the connection</string>
 	<string name="identity_readd_contact_hint">Exchange links with this contact again. The pairing replaces the connection keys on both devices and keeps your conversation.</string>

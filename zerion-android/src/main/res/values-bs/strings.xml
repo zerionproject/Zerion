@@ -3318,4 +3318,6 @@
 		<item quantity="few">%d bilješke</item>
 		<item quantity="other">%d bilješki</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Drugi telefon koristi stariju verziju Zeriona. Zamolite ih da ažuriraju i pokušajte ponovo.</string>
+	<string name="contact_update_required_banner">Ovaj kontakt mora ažurirati Zerion da biste nastavili razgovarati. Poruke čekaju na vašem telefonu dok ne ažurira.</string>
 </resources>

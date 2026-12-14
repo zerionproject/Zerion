@@ -33,18 +33,24 @@ public class Mode3CapabilityNegotiationTest extends BrambleMockTestCase {
 		org.zerionproject.core.api.crypto.SecretKey masterKey =
 				new org.zerionproject.core.api.crypto.SecretKey(masterKeyBytes);
 
-		HandshakeResult result1 = new HandshakeResult(masterKey, true);
+		HandshakeResult result1 = new HandshakeResult(
+				org.zerionproject.core.test.TestUtils.getSecretKey(), masterKey, true,
+				false, null, null, null, null);
 		assertFalse("Default mode3Capable should be false",
 				result1.isMode3Capable());
 		assertTrue("Alice flag should be preserved", result1.isAlice());
 		assertNotNull("Master key should be preserved", result1.getRootKey());
 
-		HandshakeResult result2 = new HandshakeResult(masterKey, false, true);
+		HandshakeResult result2 = new HandshakeResult(
+				org.zerionproject.core.test.TestUtils.getSecretKey(), masterKey, false,
+				true, null, null, null, null);
 		assertTrue("mode3Capable should be true when explicitly set",
 				result2.isMode3Capable());
 		assertFalse("Alice flag should be false", result2.isAlice());
 
-		HandshakeResult result3 = new HandshakeResult(masterKey, true, false);
+		HandshakeResult result3 = new HandshakeResult(
+				org.zerionproject.core.test.TestUtils.getSecretKey(), masterKey, true,
+				false, null, null, null, null);
 		assertFalse("mode3Capable should be false when explicitly set",
 				result3.isMode3Capable());
 	}
@@ -107,7 +113,9 @@ public class Mode3CapabilityNegotiationTest extends BrambleMockTestCase {
 		org.zerionproject.core.api.crypto.SecretKey masterKey =
 				new org.zerionproject.core.api.crypto.SecretKey(masterKeyBytes);
 
-		HandshakeResult classicalResult = new HandshakeResult(masterKey, true);
+		HandshakeResult classicalResult = new HandshakeResult(
+				org.zerionproject.core.test.TestUtils.getSecretKey(), masterKey, true,
+				false, null, null, null, null);
 
 		assertFalse("Classical handshake must never have mode3Capable=true",
 				classicalResult.isMode3Capable());
@@ -162,7 +170,9 @@ public class Mode3CapabilityNegotiationTest extends BrambleMockTestCase {
 		org.zerionproject.core.api.crypto.SecretKey key =
 				new org.zerionproject.core.api.crypto.SecretKey(keyBytes);
 
-		HandshakeResult result = new HandshakeResult(key, true);
+		HandshakeResult result = new HandshakeResult(
+				org.zerionproject.core.test.TestUtils.getSecretKey(), key, true,
+				false, null, null, null, null);
 		assertFalse(result.isMode3Capable());
 	}
 

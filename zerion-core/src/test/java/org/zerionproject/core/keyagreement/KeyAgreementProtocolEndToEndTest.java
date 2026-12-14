@@ -13,6 +13,8 @@ import org.zerionproject.core.api.keyagreement.Payload;
 import org.zerionproject.core.api.keyagreement.PayloadEncoder;
 import org.zerionproject.core.api.keyagreement.RecordTypes;
 import org.zerionproject.core.api.plugin.LanTcpConstants;
+import org.zerionproject.core.api.plugin.PluginManager;
+import org.zerionproject.core.api.record.Record;
 import org.zerionproject.core.api.record.RecordReaderFactory;
 import org.zerionproject.core.api.record.RecordWriterFactory;
 import org.zerionproject.core.test.TestDuplexTransportConnection;
@@ -21,8 +23,12 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import javax.annotation.Nullable;
 
@@ -97,90 +103,133 @@ public class KeyAgreementProtocolEndToEndTest {
 		volatile SecretKey aliceExchangeKey, bobExchangeKey;
 		@Nullable
 		volatile Throwable aliceError, bobError;
+		final List<Record> fromAlice =
+				Collections.synchronizedList(new ArrayList<>());
+		final List<Record> fromBob =
+				Collections.synchronizedList(new ArrayList<>());
+	}
+
+	private interface Endpoint {
+		SecretKey[] perform() throws Exception;
+	}
+
+	private interface EndpointFactory {
+		Endpoint create(TestDuplexTransportConnection connection)
+				throws Exception;
 	}
 
 	private Payload payloadFor(KeyPair keys) {
 		return payloadFor(keys, true);
 	}
 
-	private Payload payloadFor(KeyPair keys, boolean current) {
+	private Payload payloadFor(KeyPair keys, boolean marked) {
 		return new Payload(
 				keyAgreementCrypto.deriveKeyCommitment(keys.getPublic()),
-				emptyList(), current);
+				emptyList(), marked);
 	}
 
-	private Payload scan(Payload shown, boolean scannerIsCurrent)
-			throws Exception {
-		byte[] qr = payloadEncoder.encode(shown);
-		Payload scanned = payloadParser.parse(
-				new String(qr, StandardCharsets.ISO_8859_1));
-		return scannerIsCurrent ? scanned : scanned.withoutCapabilities();
+	private String qr(Payload shown) {
+		return new String(payloadEncoder.encode(shown),
+				StandardCharsets.ISO_8859_1);
+	}
+
+	private Payload scan(Payload shown) throws Exception {
+		return payloadParser.parse(qr(shown));
+	}
+
+	private void assertRefusedAsTooOld(String qr) throws Exception {
+		try {
+			payloadParser.parse(qr);
+			fail("a payload without the marker was accepted");
+		} catch (UnsupportedVersionException expected) {
+			assertTrue(expected.isTooOld());
+		}
 	}
 
 	private KeyAgreementTransport transport(
-			TestDuplexTransportConnection connection, boolean current,
+			TestDuplexTransportConnection connection,
 			boolean missesTheCapability) throws Exception {
 		return new KeyAgreementTransport(recordReaderFactory,
 				recordWriterFactory,
 				new KeyAgreementConnection(connection, LanTcpConstants.ID)) {
 			@Override
 			boolean peerOffersKeySeparation() {
-				return current && !missesTheCapability
-						&& super.peerOffersKeySeparation();
+				return !missesTheCapability && super.peerOffersKeySeparation();
 			}
+		};
+	}
+
+	private EndpointFactory current(Payload scanned, Payload own, KeyPair used,
+			boolean alice, boolean missesTheCapability) {
+		return connection -> {
+			KeyAgreementProtocol protocol = new KeyAgreementProtocol(
+					NO_CALLBACKS, crypto, keyAgreementCrypto, payloadEncoder,
+					transport(connection, missesTheCapability), scanned, own,
+					used, alice);
+			return () -> {
+				SecretKey root = protocol.perform();
+				return new SecretKey[] {root, protocol.getExchangeKey()};
+			};
+		};
+	}
+
+	private EndpointFactory earlier(Payload scanned, Payload own, KeyPair keys,
+			boolean alice) {
+		return connection -> {
+			EarlierNearbyPeer peer = new EarlierNearbyPeer(crypto,
+					keyAgreementCrypto, payloadEncoder,
+					transport(connection, false), scanned, own, keys, alice);
+			return () -> new SecretKey[] {peer.perform(), null};
 		};
 	}
 
 	private Outcome run(KeyPair aliceKeys, KeyPair aliceUsed, KeyPair bobKeys,
 			KeyPair bobUsed) throws Exception {
-		return run(aliceKeys, aliceUsed, bobKeys, bobUsed, true, true, false,
-				false);
+		return run(aliceKeys, aliceUsed, bobKeys, bobUsed, false, false);
 	}
 
 	private Outcome run(KeyPair aliceKeys, KeyPair aliceUsed, KeyPair bobKeys,
-			KeyPair bobUsed, boolean aliceCurrent, boolean bobCurrent,
-			boolean aliceMissesTheCapability, boolean bobMissesTheCapability)
-			throws Exception {
-		Payload alicePayload = payloadFor(aliceKeys, aliceCurrent);
-		Payload bobPayload = payloadFor(bobKeys, bobCurrent);
+			KeyPair bobUsed, boolean aliceMissesTheCapability,
+			boolean bobMissesTheCapability) throws Exception {
+		Payload alicePayload = payloadFor(aliceKeys);
+		Payload bobPayload = payloadFor(bobKeys);
 		boolean aliceIsAlice = alicePayload.compareTo(bobPayload) < 0;
 		TestDuplexTransportConnection[] pair =
 				TestDuplexTransportConnection.createPair();
-		KeyAgreementTransport aliceTransport = transport(pair[0],
-				aliceCurrent, aliceMissesTheCapability);
-		KeyAgreementTransport bobTransport = transport(pair[1], bobCurrent,
-				bobMissesTheCapability);
-		KeyAgreementProtocol alice = new KeyAgreementProtocol(NO_CALLBACKS,
-				crypto, keyAgreementCrypto, payloadEncoder, aliceTransport,
-				scan(bobPayload, aliceCurrent), alicePayload, aliceUsed,
-				aliceIsAlice);
-		KeyAgreementProtocol bob = new KeyAgreementProtocol(NO_CALLBACKS,
-				crypto, keyAgreementCrypto, payloadEncoder, bobTransport,
-				scan(alicePayload, bobCurrent), bobPayload, bobUsed,
-				!aliceIsAlice);
+		Endpoint alice = current(scan(bobPayload), alicePayload, aliceUsed,
+				aliceIsAlice, aliceMissesTheCapability).create(pair[0]);
+		Endpoint bob = current(scan(alicePayload), bobPayload, bobUsed,
+				!aliceIsAlice, bobMissesTheCapability).create(pair[1]);
 		Outcome o = new Outcome();
+		Thread[] threads = start(alice, bob, o);
+		threads[0].join(60_000);
+		threads[1].join(60_000);
+		assertTrue(!threads[0].isAlive() && !threads[1].isAlive());
+		return o;
+	}
+
+	private static Thread[] start(Endpoint alice, Endpoint bob, Outcome o) {
 		Thread ta = new Thread(() -> {
 			try {
-				o.aliceKey = alice.perform();
-				o.aliceExchangeKey = alice.getExchangeKey();
+				SecretKey[] keys = alice.perform();
+				o.aliceKey = keys[0];
+				o.aliceExchangeKey = keys[1];
 			} catch (Throwable t) {
 				o.aliceError = t;
 			}
 		});
 		Thread tb = new Thread(() -> {
 			try {
-				o.bobKey = bob.perform();
-				o.bobExchangeKey = bob.getExchangeKey();
+				SecretKey[] keys = bob.perform();
+				o.bobKey = keys[0];
+				o.bobExchangeKey = keys[1];
 			} catch (Throwable t) {
 				o.bobError = t;
 			}
 		});
 		ta.start();
 		tb.start();
-		ta.join(60_000);
-		tb.join(60_000);
-		assertTrue(!ta.isAlive() && !tb.isAlive());
-		return o;
+		return new Thread[] {ta, tb};
 	}
 
 	private static KeyPair withoutMlKemPrivateKey(KeyPair real,
@@ -222,30 +271,12 @@ public class KeyAgreementProtocolEndToEndTest {
 				o.aliceExchangeKey.getBytes()));
 	}
 
-	@Test(timeout = 120_000)
-	public void testAnEarlierPeerPairsWithTheEarlierDerivation()
-			throws Exception {
-		boolean[][] offers = {{false, true}, {true, false}, {false, false}};
-		for (boolean[] offer : offers) {
-			KeyPair aliceKeys = crypto.generateHybridAgreementKeyPair();
-			KeyPair bobKeys = crypto.generateHybridAgreementKeyPair();
-			Outcome o = run(aliceKeys, aliceKeys, bobKeys, bobKeys,
-					offer[0], offer[1], false, false);
-			assertNull(String.valueOf(o.aliceError), o.aliceError);
-			assertNull(String.valueOf(o.bobError), o.bobError);
-			assertArrayEquals(o.aliceKey.getBytes(), o.bobKey.getBytes());
-			assertNull(o.aliceExchangeKey);
-			assertNull(o.bobExchangeKey);
-		}
-	}
-
 	@Test(timeout = 60_000)
 	public void testACapabilityLostOnOneSideAbortsThePairing()
 			throws Exception {
 		KeyPair aliceKeys = crypto.generateHybridAgreementKeyPair();
 		KeyPair bobKeys = crypto.generateHybridAgreementKeyPair();
-		Outcome o = run(aliceKeys, aliceKeys, bobKeys, bobKeys, true, true,
-				false, true);
+		Outcome o = run(aliceKeys, aliceKeys, bobKeys, bobKeys, false, true);
 		assertNull(o.aliceKey);
 		assertNull(o.bobKey);
 		assertTrue(o.aliceError instanceof AbortException);
@@ -257,8 +288,7 @@ public class KeyAgreementProtocolEndToEndTest {
 			throws Exception {
 		KeyPair aliceKeys = crypto.generateHybridAgreementKeyPair();
 		KeyPair bobKeys = crypto.generateHybridAgreementKeyPair();
-		Outcome o = run(aliceKeys, aliceKeys, bobKeys, bobKeys, true, true,
-				true, true);
+		Outcome o = run(aliceKeys, aliceKeys, bobKeys, bobKeys, true, true);
 		assertNull("a stripped pairing fell back to the earlier keys",
 				o.aliceKey);
 		assertNull(o.bobKey);
@@ -267,37 +297,35 @@ public class KeyAgreementProtocolEndToEndTest {
 	}
 
 	private interface Mutator {
-		java.util.List<org.zerionproject.core.api.record.Record> apply(
-				org.zerionproject.core.api.record.Record r);
+		List<Record> apply(Record r);
 	}
 
-	private static final Mutator PASS = java.util.Collections::singletonList;
+	private static final Mutator PASS = Collections::singletonList;
 
 	private static final Mutator DROP_CAPABILITIES = r ->
 			r.getRecordType() == RecordTypes.CAPABILITIES
-					? java.util.Collections.emptyList()
-					: java.util.Collections.singletonList(r);
+					? Collections.emptyList()
+					: Collections.singletonList(r);
 
 	private static final Mutator INJECT_CAPABILITIES = r -> {
 		if (r.getRecordType() != RecordTypes.KEY) {
-			return java.util.Collections.singletonList(r);
+			return Collections.singletonList(r);
 		}
-		return java.util.Arrays.asList(
-				new org.zerionproject.core.api.record.Record(PROTOCOL_VERSION,
-						RecordTypes.CAPABILITIES, new byte[] {0x01}), r);
+		return Arrays.asList(new Record(PROTOCOL_VERSION,
+				RecordTypes.CAPABILITIES, new byte[] {0x01}), r);
 	};
 
 	private void relay(java.io.InputStream from, java.io.OutputStream to,
-			Mutator mutator) {
+			Mutator mutator, List<Record> seen) {
 		try {
 			org.zerionproject.core.api.record.RecordReader r =
 					recordReaderFactory.createRecordReader(from, 1 << 16);
 			org.zerionproject.core.api.record.RecordWriter w =
 					recordWriterFactory.createRecordWriter(to);
-			org.zerionproject.core.api.record.Record rec;
+			Record rec;
 			while ((rec = r.readRecord()) != null) {
-				for (org.zerionproject.core.api.record.Record out :
-						mutator.apply(rec)) {
+				seen.add(rec);
+				for (Record out : mutator.apply(rec)) {
 					w.writeRecord(out);
 					w.flush();
 				}
@@ -311,13 +339,9 @@ public class KeyAgreementProtocolEndToEndTest {
 		}
 	}
 
-	private Outcome runThroughRelay(boolean aliceCurrent, boolean bobCurrent,
-			Mutator fromAlice, Mutator fromBob) throws Exception {
-		KeyPair aliceKeys = crypto.generateHybridAgreementKeyPair();
-		KeyPair bobKeys = crypto.generateHybridAgreementKeyPair();
-		Payload alicePayload = payloadFor(aliceKeys, aliceCurrent);
-		Payload bobPayload = payloadFor(bobKeys, bobCurrent);
-		boolean aliceIsAlice = alicePayload.compareTo(bobPayload) < 0;
+	private Outcome runThroughRelay(EndpointFactory aliceFactory,
+			EndpointFactory bobFactory, Mutator fromAlice, Mutator fromBob)
+			throws Exception {
 		java.io.PipedInputStream relayFromAlice =
 				new java.io.PipedInputStream(1 << 16);
 		java.io.PipedInputStream bobIn = new java.io.PipedInputStream(1 << 16);
@@ -331,49 +355,66 @@ public class KeyAgreementProtocolEndToEndTest {
 				new java.io.PipedOutputStream(relayFromBob);
 		java.io.PipedOutputStream toAlice =
 				new java.io.PipedOutputStream(aliceIn);
-		KeyAgreementProtocol alice = new KeyAgreementProtocol(NO_CALLBACKS,
-				crypto, keyAgreementCrypto, payloadEncoder,
-				transport(new TestDuplexTransportConnection(aliceIn, aliceOut),
-						aliceCurrent, false),
-				scan(bobPayload, aliceCurrent), alicePayload, aliceKeys,
-				aliceIsAlice);
-		KeyAgreementProtocol bob = new KeyAgreementProtocol(NO_CALLBACKS,
-				crypto, keyAgreementCrypto, payloadEncoder,
-				transport(new TestDuplexTransportConnection(bobIn, bobOut),
-						bobCurrent, false),
-				scan(alicePayload, bobCurrent), bobPayload, bobKeys,
-				!aliceIsAlice);
+		Endpoint alice = aliceFactory.create(
+				new TestDuplexTransportConnection(aliceIn, aliceOut));
+		Endpoint bob = bobFactory.create(
+				new TestDuplexTransportConnection(bobIn, bobOut));
 		Outcome o = new Outcome();
-		Thread ta = new Thread(() -> {
-			try {
-				o.aliceKey = alice.perform();
-				o.aliceExchangeKey = alice.getExchangeKey();
-			} catch (Throwable t) {
-				o.aliceError = t;
-			}
-		});
-		Thread tb = new Thread(() -> {
-			try {
-				o.bobKey = bob.perform();
-				o.bobExchangeKey = bob.getExchangeKey();
-			} catch (Throwable t) {
-				o.bobError = t;
-			}
-		});
-		Thread r1 = new Thread(() -> relay(relayFromAlice, toBob, fromAlice));
-		Thread r2 = new Thread(() -> relay(relayFromBob, toAlice, fromBob));
-		ta.start();
-		tb.start();
+		Thread r1 = new Thread(() -> relay(relayFromAlice, toBob, fromAlice,
+				o.fromAlice));
+		Thread r2 = new Thread(() -> relay(relayFromBob, toAlice, fromBob,
+				o.fromBob));
 		r1.start();
 		r2.start();
-		ta.join(60_000);
-		tb.join(60_000);
+		Thread[] threads = start(alice, bob, o);
+		threads[0].join(60_000);
+		threads[1].join(60_000);
 		closeQuietly(aliceOut);
 		closeQuietly(bobOut);
 		r1.join(10_000);
 		r2.join(10_000);
-		assertTrue(!ta.isAlive() && !tb.isAlive());
+		assertTrue(!threads[0].isAlive() && !threads[1].isAlive());
 		return o;
+	}
+
+	private Outcome runCurrentPeersThroughRelay(Mutator fromAlice,
+			Mutator fromBob) throws Exception {
+		KeyPair aliceKeys = crypto.generateHybridAgreementKeyPair();
+		KeyPair bobKeys = crypto.generateHybridAgreementKeyPair();
+		Payload alicePayload = payloadFor(aliceKeys);
+		Payload bobPayload = payloadFor(bobKeys);
+		boolean aliceIsAlice = alicePayload.compareTo(bobPayload) < 0;
+		return runThroughRelay(
+				current(scan(bobPayload), alicePayload, aliceKeys,
+						aliceIsAlice, false),
+				current(scan(alicePayload), bobPayload, bobKeys,
+						!aliceIsAlice, false), fromAlice, fromBob);
+	}
+
+	private KeyPair[] keysWithRoles(boolean firstIsAlice) {
+		while (true) {
+			KeyPair a = crypto.generateHybridAgreementKeyPair();
+			KeyPair b = crypto.generateHybridAgreementKeyPair();
+			if ((payloadFor(a).compareTo(payloadFor(b)) < 0) == firstIsAlice) {
+				return new KeyPair[] {a, b};
+			}
+		}
+	}
+
+	private Outcome runAgainstAnEarlierPeer(boolean currentIsAlice,
+			boolean forgedMarker, Mutator fromEarlier) throws Exception {
+		KeyPair[] keys = keysWithRoles(currentIsAlice);
+		Payload currentPayload = payloadFor(keys[0]);
+		Payload earlierPayload = payloadFor(keys[1], false);
+		assertRefusedAsTooOld(qr(earlierPayload));
+		Payload scannedByCurrent = forgedMarker ? payloadFor(keys[1])
+				: earlierPayload;
+		Payload scannedByEarlier = scan(currentPayload).withoutCapabilities();
+		return runThroughRelay(
+				current(scannedByCurrent, currentPayload, keys[0],
+						currentIsAlice, false),
+				earlier(scannedByEarlier, earlierPayload, keys[1],
+						!currentIsAlice), PASS, fromEarlier);
 	}
 
 	private static void closeQuietly(java.io.OutputStream out) {
@@ -390,41 +431,130 @@ public class KeyAgreementProtocolEndToEndTest {
 	private static void assertAborted(Outcome o) {
 		assertNull(o.aliceKey);
 		assertNull(o.bobKey);
+		assertNull(o.aliceExchangeKey);
+		assertNull(o.bobExchangeKey);
 		assertTrue(String.valueOf(o.aliceError) + " / " + o.bobError,
 				failed(o.aliceError) && failed(o.bobError));
 		assertTrue(o.aliceError instanceof AbortException
 				|| o.bobError instanceof AbortException);
 	}
 
+	private static int count(List<Record> records, byte type) {
+		int n = 0;
+		synchronized (records) {
+			for (Record r : records) if (r.getRecordType() == type) n++;
+		}
+		return n;
+	}
+
+	private static void assertCapabilitiesThenKey(List<Record> records) {
+		assertTrue(records.size() >= 2);
+		assertEquals(RecordTypes.CAPABILITIES, records.get(0).getRecordType());
+		assertArrayEquals(new byte[] {0x01}, records.get(0).getPayload());
+		assertEquals(RecordTypes.KEY, records.get(1).getRecordType());
+		assertEquals(1, count(records, RecordTypes.CAPABILITIES));
+		assertEquals(1, count(records, RecordTypes.KEY));
+	}
+
 	@Test(timeout = 120_000)
 	public void testAPassiveRelayKeepsTheSeparatedKeys() throws Exception {
-		Outcome o = runThroughRelay(true, true, PASS, PASS);
+		Outcome o = runCurrentPeersThroughRelay(PASS, PASS);
 		assertNull(String.valueOf(o.aliceError), o.aliceError);
 		assertNull(String.valueOf(o.bobError), o.bobError);
 		assertNotNull(o.aliceExchangeKey);
 		assertArrayEquals(o.aliceKey.getBytes(), o.bobKey.getBytes());
+		assertCapabilitiesThenKey(o.fromAlice);
+		assertCapabilitiesThenKey(o.fromBob);
 	}
 
 	@Test(timeout = 240_000)
 	public void testCapabilityRecordsDroppedOnTheWireAbort() throws Exception {
-		assertAborted(runThroughRelay(true, true, DROP_CAPABILITIES, PASS));
-		assertAborted(runThroughRelay(true, true, PASS, DROP_CAPABILITIES));
-		assertAborted(runThroughRelay(true, true, DROP_CAPABILITIES,
+		assertAborted(runCurrentPeersThroughRelay(DROP_CAPABILITIES, PASS));
+		assertAborted(runCurrentPeersThroughRelay(PASS, DROP_CAPABILITIES));
+		assertAborted(runCurrentPeersThroughRelay(DROP_CAPABILITIES,
 				DROP_CAPABILITIES));
 	}
 
-	@Test(timeout = 240_000)
-	public void testInjectedCapabilityRecordsOnTheWire() throws Exception {
-		assertAborted(runThroughRelay(true, false, PASS, INJECT_CAPABILITIES));
-		assertAborted(runThroughRelay(false, true, INJECT_CAPABILITIES, PASS));
-		Outcome duplicate = runThroughRelay(true, true, INJECT_CAPABILITIES,
+	@Test(timeout = 120_000)
+	public void testCapabilityRecordsAddedBetweenCurrentPeersChangeNothing()
+			throws Exception {
+		Outcome duplicate = runCurrentPeersThroughRelay(INJECT_CAPABILITIES,
 				INJECT_CAPABILITIES);
 		assertNull(String.valueOf(duplicate.aliceError), duplicate.aliceError);
 		assertNull(String.valueOf(duplicate.bobError), duplicate.bobError);
 		assertNotNull(duplicate.aliceExchangeKey);
-		Outcome earlier = runThroughRelay(true, false, PASS, PASS);
-		assertNull(String.valueOf(earlier.aliceError), earlier.aliceError);
-		assertNull(earlier.aliceExchangeKey);
+		assertArrayEquals(duplicate.aliceKey.getBytes(),
+				duplicate.bobKey.getBytes());
+	}
+
+	@Test(timeout = 240_000)
+	public void testAnEarlierPeerIsRefusedBeforeAnythingIsSentInBothRoles()
+			throws Exception {
+		Mutator[] fromEarlier = {PASS, INJECT_CAPABILITIES};
+		for (Mutator m : fromEarlier) {
+			for (int role = 0; role < 2; role++) {
+				Outcome o = runAgainstAnEarlierPeer(role == 0, false, m);
+				assertAborted(o);
+				assertTrue(String.valueOf(o.aliceError),
+						o.aliceError instanceof AbortException);
+				assertEquals(1, o.fromAlice.size());
+				assertEquals(RecordTypes.ABORT,
+						o.fromAlice.get(0).getRecordType());
+			}
+		}
+	}
+
+	@Test(timeout = 240_000)
+	public void testAnEarlierPeerBehindAForgedMarkerYieldsNoKeys()
+			throws Exception {
+		for (int role = 0; role < 2; role++) {
+			boolean currentIsAlice = role == 0;
+			Outcome stripped = runAgainstAnEarlierPeer(currentIsAlice, true,
+					PASS);
+			assertAborted(stripped);
+			assertTrue(String.valueOf(stripped.aliceError),
+					stripped.aliceError instanceof AbortException);
+			assertEquals(0, count(stripped.fromAlice,
+					RecordTypes.KEM_CIPHERTEXT));
+			assertEquals(0, count(stripped.fromAlice, RecordTypes.CONFIRM));
+			assertEquals(currentIsAlice ? 1 : 0,
+					count(stripped.fromAlice, RecordTypes.KEY));
+
+			Outcome added = runAgainstAnEarlierPeer(currentIsAlice, true,
+					INJECT_CAPABILITIES);
+			assertAborted(added);
+			assertTrue(String.valueOf(added.aliceError),
+					added.aliceError instanceof AbortException);
+			assertNotNull(added.bobError);
+		}
+	}
+
+	@Test
+	public void testThisSideAlwaysShowsAMarkedPayload() throws Exception {
+		PluginManager noPlugins = (PluginManager) Proxy.newProxyInstance(
+				PluginManager.class.getClassLoader(),
+				new Class<?>[] {PluginManager.class}, (proxy, method, args) -> {
+					assertEquals("getKeyAgreementPlugins", method.getName());
+					return emptyList();
+				});
+		ConnectionChooser unused = (ConnectionChooser) Proxy.newProxyInstance(
+				ConnectionChooser.class.getClassLoader(),
+				new Class<?>[] {ConnectionChooser.class},
+				(proxy, method, args) -> {
+					throw new AssertionError(method.getName());
+				});
+		KeyAgreementConnector connector = new KeyAgreementConnector(
+				() -> {
+				}, keyAgreementCrypto, noPlugins, unused, recordReaderFactory,
+				recordWriterFactory);
+		KeyPair keys = crypto.generateHybridAgreementKeyPair();
+		Payload shown = connector.listen(keys);
+		assertTrue(shown.offersKeySeparation());
+		Payload scanned = scan(shown);
+		assertTrue(scanned.offersKeySeparation());
+		assertArrayEquals(keyAgreementCrypto.deriveKeyCommitment(
+				keys.getPublic()), scanned.getCommitment());
+		assertRefusedAsTooOld(qr(shown.withoutCapabilities()));
 	}
 
 	@Test
@@ -437,54 +567,54 @@ public class KeyAgreementProtocolEndToEndTest {
 				{new Object[][] {{0x7FL}}, false, 0},
 				{new Object[][] {{0x7FL, null}}, false, 0},
 				{new Object[][] {{0x7FL, 2L}}, false, 0},
+				{new Object[][] {{1L, "lan"}}, false, 0},
+				{new Object[][] {}, false, 0},
 				{new Object[][] {{0x7FL, 3L, "extra"}, {2L, "bt"}}, true, 1},
 		};
 		KeyPair keys = crypto.generateHybridAgreementKeyPair();
 		byte[] commitment = keyAgreementCrypto.deriveKeyCommitment(
 				keys.getPublic());
 		for (Object[] c : cases) {
-			java.util.List<org.zerionproject.core.api.keyagreement
-					.TransportDescriptor> descriptors =
-					new java.util.ArrayList<>();
+			List<org.zerionproject.core.api.keyagreement
+					.TransportDescriptor> descriptors = new ArrayList<>();
 			for (Object[] d : (Object[][]) c[0]) {
 				descriptors.add(new org.zerionproject.core.api.keyagreement
 						.TransportDescriptor(LanTcpConstants.ID,
 						org.zerionproject.core.api.data.BdfList.of(d)));
 			}
-			byte[] qr = payloadEncoder.encode(new Payload(commitment,
-					descriptors, false));
-			Payload parsed = payloadParser.parse(
-					new String(qr, StandardCharsets.ISO_8859_1));
-			assertEquals(c[1], parsed.offersKeySeparation());
-			assertEquals(c[2], parsed.getTransportDescriptors().size());
+			String qr = qr(new Payload(commitment, descriptors, false));
+			if ((Boolean) c[1]) {
+				Payload parsed = payloadParser.parse(qr);
+				assertTrue(parsed.offersKeySeparation());
+				assertEquals(c[2], parsed.getTransportDescriptors().size());
+			} else {
+				assertRefusedAsTooOld(qr);
+			}
 		}
 	}
 
 	@Test
-	public void testUnknownDescriptorsAndBadMarkersAreDropped()
+	public void testUnknownDescriptorsAreDroppedAndBadMarkersDoNotCount()
 			throws Exception {
 		KeyPair keys = crypto.generateHybridAgreementKeyPair();
 		byte[] commitment = keyAgreementCrypto.deriveKeyCommitment(
 				keys.getPublic());
-		java.util.List<org.zerionproject.core.api.keyagreement
-				.TransportDescriptor> descriptors = new java.util.ArrayList<>();
+		List<org.zerionproject.core.api.keyagreement
+				.TransportDescriptor> descriptors = new ArrayList<>();
 		descriptors.add(new org.zerionproject.core.api.keyagreement
 				.TransportDescriptor(LanTcpConstants.ID,
 				org.zerionproject.core.api.data.BdfList.of(0x7EL, 1L)));
 		descriptors.add(new org.zerionproject.core.api.keyagreement
 				.TransportDescriptor(LanTcpConstants.ID,
 				org.zerionproject.core.api.data.BdfList.of(0x7FL, "x")));
-		byte[] qr = payloadEncoder.encode(new Payload(commitment,
-				descriptors, false));
-		Payload parsed = payloadParser.parse(
-				new String(qr, StandardCharsets.ISO_8859_1));
+		assertRefusedAsTooOld(qr(new Payload(commitment, descriptors, false)));
+		Payload parsed = scan(new Payload(commitment, descriptors, true));
 		assertTrue(parsed.getTransportDescriptors().isEmpty());
-		assertFalse(parsed.offersKeySeparation());
+		assertTrue(parsed.offersKeySeparation());
 	}
 
 	@Test
-	public void testTheQrMarkerStaysOutOfTheConfirmationAndEarlierParsers()
-			throws Exception {
+	public void testTheQrMarkerStaysOutOfTheConfirmation() throws Exception {
 		KeyPair keys = crypto.generateHybridAgreementKeyPair();
 		Payload marked = payloadFor(keys, true);
 		Payload unmarked = payloadFor(keys, false);
@@ -498,12 +628,11 @@ public class KeyAgreementProtocolEndToEndTest {
 				new String(markedQr, StandardCharsets.ISO_8859_1));
 		assertTrue(parsed.offersKeySeparation());
 		assertTrue(parsed.getTransportDescriptors().isEmpty());
-		assertArrayEquals("a parser that drops the marker sees the earlier "
-						+ "encoding", unmarkedQr,
+		assertArrayEquals("the confirmation covers the encoding without the "
+						+ "marker", unmarkedQr,
 				payloadEncoder.encode(parsed.withoutCapabilities()));
-		Payload old = payloadParser.parse(
+		assertRefusedAsTooOld(
 				new String(unmarkedQr, StandardCharsets.ISO_8859_1));
-		assertFalse(old.offersKeySeparation());
 	}
 
 	@Test(timeout = 120_000)

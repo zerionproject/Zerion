@@ -7,6 +7,7 @@ import org.zerionproject.core.api.contact.HandshakeManager;
 import org.zerionproject.core.api.contact.HandshakeManager.HandshakeResult;
 import org.zerionproject.core.api.contact.PendingContactId;
 import org.zerionproject.core.api.db.DbException;
+import org.zerionproject.core.api.event.EventBus;
 import org.zerionproject.core.api.plugin.TransportId;
 import org.zerionproject.core.api.plugin.duplex.DuplexTransportConnection;
 import org.zerionproject.core.api.transport.KeyManager;
@@ -31,14 +32,15 @@ class OutgoingHandshakeConnection extends HandshakeConnection
 			StreamWriterFactory streamWriterFactory,
 			HandshakeManager handshakeManager,
 			ContactExchangeManager contactExchangeManager,
-			ZtpConnectionHandler connectionHandler, Executor ioExecutor,
+			ZtpConnectionHandler connectionHandler, EventBus eventBus,
+			Executor ioExecutor,
 			PendingContactId pendingContactId,
 			TransportId transportId, DuplexTransportConnection connection,
 			boolean classical) {
 		super(keyManager, connectionRegistry, streamReaderFactory,
 				streamWriterFactory, handshakeManager, contactExchangeManager,
-				connectionHandler, ioExecutor, pendingContactId, transportId,
-				connection, classical);
+				connectionHandler, eventBus, ioExecutor, pendingContactId,
+				transportId, connection, classical);
 	}
 
 	@Override
@@ -76,8 +78,7 @@ class OutgoingHandshakeConnection extends HandshakeConnection
 		try {
 			InputStream in = streamReaderFactory.createStreamReader(
 					reader.getInputStream(), ctxIn);
-			HandshakeResult result =
-					handshakeManager.handshake(pendingContactId, in, out);
+			HandshakeResult result = performHandshake(in, out);
 			Contact contact;
 			try {
 				contact = contactExchangeManager.exchangeContacts(

@@ -3451,4 +3451,6 @@
 		<item quantity="many">%d poznámky</item>
 		<item quantity="other">%d poznámek</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Druhý telefon používá starší verzi Zerionu. Požádejte o aktualizaci a zkuste to znovu.</string>
+	<string name="contact_update_required_banner">Tento kontakt musí aktualizovat Zerion, abyste si mohli dál psát. Zprávy čekají ve vašem telefonu, dokud neaktualizuje.</string>
 </resources>

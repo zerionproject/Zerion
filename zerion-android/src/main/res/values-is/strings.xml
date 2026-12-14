@@ -3319,4 +3319,6 @@
 		<item quantity="one">%d minnismiði</item>
 		<item quantity="other">%d minnismiðar</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Hinn síminn keyrir eldri útgáfu af Zerion. Biddu viðkomandi að uppfæra og reyndu aftur.</string>
+	<string name="contact_update_required_banner">Þessi tengiliður þarf að uppfæra Zerion til að halda áfram að tala við þig. Skilaboð bíða í símanum þínum þar til uppfært hefur verið.</string>
 </resources>

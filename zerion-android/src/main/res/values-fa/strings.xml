@@ -3325,4 +3325,6 @@
 		<item quantity="one">%d یادداشت</item>
 		<item quantity="other">%d یادداشت</item>
 	</plurals>
+	<string name="pairing_peer_outdated">گوشی دیگر نسخه قدیمی‌تری از Zerion دارد. از او بخواهید به‌روزرسانی کند و دوباره تلاش کنید.</string>
+	<string name="contact_update_required_banner">این مخاطب باید Zerion را به‌روزرسانی کند تا گفتگو با شما ادامه یابد. پیام‌ها تا زمان به‌روزرسانی روی گوشی شما منتظر می‌مانند.</string>
 </resources>

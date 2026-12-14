@@ -15,8 +15,6 @@ import javax.annotation.concurrent.Immutable;
 @NotNullByDefault
 final class KeySchedule {
 
-	static final int EARLIER_VERSION = 1;
-
 	static final int SEPARATED_VERSION = 2;
 
 	static final int CURRENT_VERSION = SEPARATED_VERSION;
@@ -32,11 +30,15 @@ final class KeySchedule {
 	}
 
 	static Map<TransportId, TransportProperties> announce(
+			Map<TransportId, TransportProperties> properties) {
+		return announce(properties, CURRENT_VERSION);
+	}
+
+	static Map<TransportId, TransportProperties> announce(
 			Map<TransportId, TransportProperties> properties, int version) {
-		if (version < EARLIER_VERSION || version > MAX_VERSION) {
+		if (version < SEPARATED_VERSION || version > MAX_VERSION) {
 			throw new IllegalArgumentException();
 		}
-		if (version < SEPARATED_VERSION) return properties;
 		Map<TransportId, TransportProperties> announced =
 				new HashMap<>(properties);
 		TransportProperties announcement = new TransportProperties();
@@ -48,9 +50,9 @@ final class KeySchedule {
 	static int announced(
 			@Nullable Map<TransportId, TransportProperties> properties)
 			throws FormatException {
-		if (properties == null) return EARLIER_VERSION;
+		if (properties == null) throw new FormatException();
 		TransportProperties announcement = properties.get(ANNOUNCEMENT_ID);
-		if (announcement == null) return EARLIER_VERSION;
+		if (announcement == null) throw new FormatException();
 		String value = announcement.get(ANNOUNCEMENT_KEY);
 		if (value == null) throw new FormatException();
 		int version;
@@ -68,16 +70,10 @@ final class KeySchedule {
 		return version;
 	}
 
-	static boolean separated(int localVersion, int remoteVersion) {
-		return localVersion >= SEPARATED_VERSION
-				&& remoteVersion >= SEPARATED_VERSION;
-	}
-
-	static boolean separated(IntroduceeSession s) throws FormatException {
-		int localVersion = announced(s.getLocal().transportProperties);
-		if (localVersion < SEPARATED_VERSION) return false;
-		return separated(localVersion,
-				announced(s.getRemote().transportProperties));
+	static void requireBothAnnounced(IntroduceeSession s)
+			throws FormatException {
+		announced(s.getLocal().transportProperties);
+		announced(s.getRemote().transportProperties);
 	}
 
 	static Map<TransportId, TransportProperties> withoutAnnouncement(

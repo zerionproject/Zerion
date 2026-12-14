@@ -190,25 +190,23 @@ public class ContactRootEvolutionTest {
 	}
 
 	@Test(timeout = 120_000)
-	public void aPeerWithoutRootEvolutionKeepsThePairingRoot()
+	public void aPeerWithoutRootEvolutionIsGivenNothingAndKeepsThePairingRoot()
 			throws Exception {
 		Device alice = alice(true);
 		Device legacyBob = bob(false);
+		RootEvolutionManager m = alice.evolutions;
+		assertTrue(m != null);
+		m.setTimings(1_500, RootEvolutionManager.LIVE_EVOLUTION_INTERVAL_MS);
 		for (int i = 0; i < 2; i++) {
-			int a = alice.received.size();
-			int b = legacyBob.received.size();
-			bed.connect(alice, legacyBob, () -> alice.received.size() > a
-					&& legacyBob.received.size() > b);
-			assertTrue(alice.received.size() > a);
-			assertTrue(legacyBob.received.size() > b);
+			long started = System.currentTimeMillis();
+			if (i == 0) bed.connect(alice, legacyBob, () -> false);
+			else bed.connect(legacyBob, alice, () -> false);
+			assertTrue("the missing greeting closed the connection",
+					System.currentTimeMillis() - started < 15_000);
 			bed.passTime();
-			int a2 = alice.received.size();
-			int b2 = legacyBob.received.size();
-			bed.connect(legacyBob, alice, () -> alice.received.size() > a2
-					&& legacyBob.received.size() > b2);
-			assertTrue(alice.received.size() > a2);
-			assertTrue(legacyBob.received.size() > b2);
 		}
+		assertTrue(alice.received.isEmpty());
+		assertTrue(legacyBob.received.isEmpty());
 		assertEquals(0, alice.keys().getEpoch());
 		assertNull(alice.keys().getPending());
 		assertArrayEquals(pairingRoot.getBytes(),

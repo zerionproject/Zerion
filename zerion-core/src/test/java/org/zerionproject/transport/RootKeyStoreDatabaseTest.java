@@ -512,6 +512,57 @@ public class RootKeyStoreDatabaseTest extends BrambleTestCase {
 	}
 
 	@Test
+	public void theUpdateMarkIsStoredAnnouncedOnChangeAndCleared()
+			throws Exception {
+		db.close();
+		java.util.List<Event> events = new java.util.concurrent
+				.CopyOnWriteArrayList<>();
+		db = HyperSqlDatabaseForTests.open(testDir, dbKey, new NoBus() {
+			@Override
+			public void broadcast(Event e) {
+				events.add(e);
+			}
+		}, messageFactory);
+		RootKeyStore store = new RootKeyStore(db);
+		assertFalse(store.isUpdateRequired(contact));
+		assertFalse(store.peerRecordedAsEnforcing(contact));
+		store.markUpdateRequired(contact, true);
+		store.markUpdateRequired(contact, true);
+		assertTrue(store.isUpdateRequired(contact));
+		assertEquals(1, updateEvents(events, true));
+		db.close();
+		db = HyperSqlDatabaseForTests.open(testDir, dbKey, new NoBus() {
+			@Override
+			public void broadcast(Event e) {
+				events.add(e);
+			}
+		}, messageFactory);
+		store = new RootKeyStore(db);
+		assertTrue(store.isUpdateRequired(contact));
+		store.markUpdateRequired(contact, false);
+		assertFalse(store.isUpdateRequired(contact));
+		assertEquals(1, updateEvents(events, false));
+		store.setPeerEnforces(contact, true);
+		assertTrue(store.peerRecordedAsEnforcing(contact));
+	}
+
+	private int updateEvents(java.util.List<Event> events, boolean required) {
+		int n = 0;
+		for (Event e : events) {
+			if (!(e instanceof org.zerionproject.core.api.contact.event
+					.ContactUpdateRequiredEvent)) {
+				continue;
+			}
+			org.zerionproject.core.api.contact.event.ContactUpdateRequiredEvent u =
+					(org.zerionproject.core.api.contact.event
+							.ContactUpdateRequiredEvent) e;
+			assertEquals(contact, u.getContactId());
+			if (u.isUpdateRequired() == required) n++;
+		}
+		return n;
+	}
+
+	@Test
 	public void evolutionPausesUntilTheGivenTime() throws Exception {
 		RootKeyStore store = new RootKeyStore(db);
 		assertFalse(store.isPaused(1_000));
@@ -520,7 +571,7 @@ public class RootKeyStoreDatabaseTest extends BrambleTestCase {
 		assertFalse(store.isPaused(5_000));
 	}
 
-	private static final class NoBus implements EventBus {
+	private static class NoBus implements EventBus {
 		@Override
 		public void addListener(EventListener l) {
 		}

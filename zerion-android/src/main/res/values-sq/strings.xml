@@ -3322,4 +3322,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 		<item quantity="one">%d shënim</item>
 		<item quantity="other">%d shënime</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Telefoni tjetër përdor një version më të vjetër të Zerion. Kërkojini ta përditësojë dhe provoni përsëri.</string>
+	<string name="contact_update_required_banner">Ky kontakt duhet të përditësojë Zerion për të vazhduar bisedën me ju. Mesazhet presin në telefonin tuaj derisa të përditësojë.</string>
 </resources>

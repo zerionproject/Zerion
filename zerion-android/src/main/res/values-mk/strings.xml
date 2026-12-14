@@ -3305,4 +3305,6 @@
 		<item quantity="one">%d белешка</item>
 		<item quantity="other">%d белешки</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Другиот телефон користи постара верзија на Zerion. Замолете ги да ја ажурираат и обидете се повторно.</string>
+	<string name="contact_update_required_banner">Овој контакт треба да го ажурира Zerion за да продолжите да разговарате. Пораките чекаат на вашиот телефон додека не ажурира.</string>
 </resources>

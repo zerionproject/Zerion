@@ -117,6 +117,8 @@ public interface AndroidComponent
 
 	ScreenFilterMonitor screenFilterMonitor();
 
+	com.professor.zerion.android.contact.request.OutdatedPeers outdatedPeers();
+
 	ConnectionRegistry connectionRegistry();
 
 	ContactManager contactManager();

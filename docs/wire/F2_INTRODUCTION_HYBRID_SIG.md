@@ -68,7 +68,7 @@ Current:
 nonce = MAC(macKey, label="org.zerionproject.app.introduction/AUTH_NONCE")
 ```
 
-`MAC` is keyed BLAKE2b-256 (`crypto.mac`) over the length-prefixed label, with no other input. `macKey` is the sender's ALICE/BOB MAC key derived from the pre-master key: `PRE_MASTER_KEY(X25519 master key, the sender's own ML-KEM-768 encapsulation secret)`, whose ciphertext is sent in AuthMessage slot 5. The receiver decapsulates that ciphertext to derive the peer's MAC key.
+`MAC` is keyed BLAKE2b-256 (`crypto.mac`) over the length-prefixed label, with no other input. `macKey` is the sender's AUTH nonce key of key schedule 2 (`authNonceKey_X` in section 3c), derived from the shared secret and the sender's own ML-KEM-768 encapsulation secret, whose ciphertext is sent in AuthMessage slot 5. The receiver decapsulates that ciphertext to derive the peer's nonce key. Up to 3.0.19 an introduction without both key schedule announcements used a MAC key derived from a pre-master key instead; from 3.0.20 that form is refused (section 3c).
 
 ```
 IF localMlDsaPriv == nil OR remoteMlDsaPub == nil:
@@ -92,7 +92,7 @@ Both component algorithms sign `M = uint32_be(len(label_utf8)) || label_utf8 || 
 ## 3. Verifying (AuthMessage receive)
 
 ```
-nonce = MAC(remoteMacKey, label="...AUTH_NONCE")
+nonce = MAC(remoteNonceKey, label="...AUTH_NONCE")
 
 IF remoteMlDsaPub == nil: abort
 IF signature.length != 3373: abort          // a 64-byte signature is rejected
@@ -107,27 +107,22 @@ Never verify only the first 64 bytes of a signature: the Ed25519 half of a hybri
 
 ## 3a. Key confirmation (ActivateMessage)
 
-This section describes the earlier key schedule. From 3.0.19, when both
-introducees announce key schedule 2, the keys are derived as in section 3c
-instead.
-
-Once an introducee has verified the peer's AUTH it derives the final master key
+Once an introducee has verified the peer's AUTH it derives the final secret,
+the new contact's root and the two ACTIVATE keys of section 3c, and
 
 ```
-finalMaster = KDF(LABEL_MASTER_KEY, X25519 master key, aliceKemSecret, bobKemSecret)
-```
-
-which the new contact's root key is taken from, and from it the two ACTIVATE keys:
-
-```
-aliceActivateKey = KDF("org.zerionproject.app.introduction/ALICE_ACTIVATE_KEY", finalMaster)
-bobActivateKey   = KDF("org.zerionproject.app.introduction/BOB_ACTIVATE_KEY", finalMaster)
-mac              = MAC(own activate key, label="org.zerionproject.app.introduction/ACTIVATE_MAC")
+mac = MAC(own activate key, label="org.zerionproject.app.introduction/ACTIVATE_MAC")
 ```
 
 Each side MACs its ACTIVATE with its own key and verifies the peer's with the
 peer's key, so a verified ACTIVATE confirms that both introducees derived the
-same final master key.
+same final secret.
+
+Up to 3.0.19 an introduction in which an ACCEPT carried no key schedule
+announcement derived a final master key under `MASTER_KEY` and took the root
+and the ACTIVATE keys (`ALICE_ACTIVATE_KEY`, `BOB_ACTIVATE_KEY`) from it. From
+3.0.20 that derivation is removed and such an introduction is refused
+(section 3c).
 
 Compatibility: Android 3.0.14 and earlier keyed ACTIVATE with each side's own
 pre-master MAC key, which the peer cannot derive (each pre-master includes the
@@ -161,19 +156,22 @@ this with one extra entry in the transport properties of its AcceptMessage
 single property `keySchedule` with the decimal value `2` (`KeySchedule`).
 
 The value must be written in canonical form, from 2 to 127. An entry with
-any other value, or without the property, is malformed, and an introducee
-that announced the new schedule itself aborts the session on it before it
-sends its AUTH. An introducee that did not announce ignores the entry, as
-3.0.18 does. The entry is not a transport: it is removed before the new
-contact's transport properties are stored. An introducer forwards it
-unchanged, like any other transport, as every Android release since the
-hybrid ACCEPT already does.
+any other value, or without the property, is malformed. The entry is not a
+transport: it is removed before the new contact's transport properties are
+stored. An introducer forwards it unchanged, like any other transport, as
+every Android release since the hybrid ACCEPT already does.
 
-The new schedule is used when both the introducee's own ACCEPT and the
-peer's ACCEPT carry a valid announcement. Otherwise the earlier derivation of
-sections 2, 3 and 3a is used exactly as in 3.0.18. Both sides compute this
-decision from the same two maps, which are stored in the session, so a
-session begun before an update finishes in the form it began in.
+From 3.0.20 key schedule 2 is the only one. An introducee makes its AUTH,
+accepts the peer's AUTH and accepts the peer's ACTIVATE only when both ACCEPTs
+stored in the session, its own and the peer's, carry a valid announcement.
+Otherwise it aborts the session: before it makes any key for its AUTH, before
+it derives anything from the peer's AUTH, and before it checks an ACTIVATE.
+The check reads the two maps stored in the session, so a session stored by
+3.0.19 or earlier without both announcements, waiting for an AUTH or for an
+ACTIVATE, is aborted at its next message; that abort adds or changes no
+contact and zeroes the session's secrets. Up to 3.0.19 the earlier
+derivation of sections 2, 3 and 3a was used when an announcement was
+missing.
 
 Let pA and pB be the two X25519 ephemeral public keys, with Alice the
 introducee whose author id is smaller. Let vA and vB be the two announced
@@ -207,61 +205,65 @@ secret are wiped after use. A session waiting for the peer's AUTH stores only
 its own ML-KEM secret beside its ephemeral private keys. Whenever a session
 drops a secret, the introducee fills it with zeros: when an introduction
 aborts, is declined or completes, this covers the X25519 and ML-KEM private
-keys, its own ML-KEM secret, the AUTH or ACTIVATE keys and the root. The
-earlier form's pre-master and AUTH MAC keys are zeroed once the final keys
-replace them. The root is zeroed in the session once the contact is added,
-and the contact and key managers receive their own copies. The in-memory
-copy of a session is zeroed after it is stored
-(`IntroductionManagerImpl.storeSession`). The earlier form behaves the same
-way. The zeroing after a session is stored is covered by reading the code
-and by the unit test of the wipe itself, not by a test of the store.
+keys, its own ML-KEM secret, the AUTH or ACTIVATE keys and the root, and the
+keys a session stored by 3.0.19 or earlier still holds when it is refused.
+The root is zeroed in the session once the contact is added, and the
+contact and key managers receive their own copies. The in-memory copy of a
+session is zeroed after it is stored (`IntroductionManagerImpl.storeSession`).
+The zeroing after a session is stored is covered by reading the code and by
+the unit test of the wipe itself, not by a test of the store.
 
 **Downgrade.** The introducer relays every message and can alter or strip
 any of them. The AUTH MAC has always covered each side's transport
 properties as that side sent them, so removing, adding or changing an
-announcement makes the MAC check fail on both introducees. Both announced
-versions are also inputs of S, so a changed version gives different keys.
-Two introducees that both announce therefore either both use the new
-schedule or both abort before any contact is added. They never complete
-with the earlier derivation.
+announcement makes the MAC check fail on both introducees, and removing one
+makes the introducee that sees the gap abort before it makes any key. Both
+announced versions are also inputs of S, so a changed version gives different
+keys. Two introducees therefore either both use key schedule 2 or both abort
+before any contact is added; no current phone derives the earlier keys.
 
 **Compatibility.** Cases, in order:
 
-- Both on 3.0.19 with an honest introducer on 3.0.19 or 3.0.18: the new
-  schedule, completes.
-- One announcement stripped: one side uses the new schedule and the other
-  the earlier one, and both abort.
-- Both announcements stripped: both use the earlier schedule, and both
-  abort.
-- An announcement changed, or added for an introducee that did not
-  announce: both abort.
-- A 3.0.19 introducee with an introducee on 3.0.18 or earlier: the earlier
-  derivation, unchanged, completes. The 3.0.18 phone stores the announcement
-  entry as a transport property of an unknown transport, kept locally and
-  read by no plugin.
-- iOS never announces, so the earlier derivation would apply; iOS does not
-  yet send an AUTH, so an introduction between Android and iOS does not
-  complete, before this change and after it.
+- Two introducees on 3.0.19 or later, with an honest introducer on any
+  Android release since 3.0.18: key schedule 2, completes.
+- One or both announcements stripped: both abort; an introducee that sees no
+  announcement aborts before it makes any key for its AUTH.
+- An announcement changed, or an entry added to it: both abort.
+- An introducee on 3.0.20 with an introducee on 3.0.18 or earlier: refused.
+  The 3.0.20 phone aborts before it sends its AUTH, no contact is added on
+  either phone, and the introduction ends as failed on both. The other
+  phone has to update to 3.0.19 or later.
+- An introducer on 3.0.20 relays only, as before: it forwards each ACCEPT
+  with its announcement unchanged and makes no key, so two introducees
+  introduced by it are refused or complete by their own releases.
+- iOS never announces and does not yet send an AUTH, so an introduction
+  between Android and iOS does not complete, before this change and after
+  it. iOS needs key schedule 2 and the announcement (section 7) to complete
+  an introduction with Android 3.0.20.
 
-Limits. Contacts introduced before 3.0.19, and contacts introduced with a
-peer on 3.0.18 or earlier, keep the root of the earlier derivation, which
-also keys their ACTIVATE MACs. As in section 3a, an introducer that tampers
-with an AUTH's KEM ciphertext after the honest AUTH has been delivered the
-other way can make one side add the contact and store a root while the other
-aborts; the contact stays in place and its keys are never activated, in both
-forms.
+Limits. Contacts introduced before 3.0.20 with the earlier derivation keep
+the root they were stored with; nothing is re-derived. A session stored by
+3.0.19 or earlier that was already waiting for the peer's ACTIVATE added its
+contact at AUTH; refusing the ACTIVATE leaves that contact in place with its
+keys never activated, the state a failed ACTIVATE has always left, and the
+two phones can pair again. An introducer that tampers with an AUTH's KEM
+ciphertext after the honest AUTH has been delivered the other way can make
+one side add the contact and store a root while the other aborts; the
+contact stays in place and its keys are never activated.
 
-**Sunset.** The earlier derivation is kept for one more release. The release
-after 3.0.19 refuses an introduction in which either ACCEPT carries no valid
-announcement.
+From 3.0.20 the earlier derivation is removed from the code: its pre-master
+key, final master key, AUTH MAC keys and ACTIVATE keys are never derived.
 
 Tests: `IntroductionKeySeparationTest` (a three-phone network with the real
-introducer and a relay that strips or changes announcements: every case
-above, sessions stored by the earlier code before and after its AUTH and
-before its ACTIVATE, the root never a key, an input or a wire value, and
-every secret at zero after an abort, a decline or the end),
-`IntroductionVectorTest` (fixed vectors for both derivations, the earlier
-ones equal to what 3.0.18 computes), `KeyScheduleTest`.
+introducer and a relay that strips, adds to or changes announcements: every
+case above in either role and order, sessions stored by the earlier code
+before its AUTH and before its ACTIVATE refused with no contact added or
+changed, an ACCEPT made by the earlier code refused, the earlier labels never
+derived, the root never a key, an input or a wire value, and every secret at
+zero after an abort, a decline or the end), `IntroduceeProtocolEngineTest`
+(an ACCEPT or an AUTH without the announcements refused before any key is
+made), `IntroductionVectorTest` (fixed vectors for key schedule 2 and an AUTH
+MAC that covers the announcement as it was sent), `KeyScheduleTest`.
 
 ---
 
@@ -322,7 +324,9 @@ A current sender aborts instead of signing when the peer did not advertise an ML
 - `IntroduceeProtocolEngine.onLocalAccept`: fetch local ML-DSA pubkey from identity, pass through
 - `IntroduceeProtocolEngine.onRemoteAccept`: capture `m.mlDsaPubKey` into session.Remote
 - `IntroduceeProtocolEngine.onLocalAuth`: pass `local ML-DSA priv` + `session.Remote.mlDsaPubKey` to sign
-- `IntroduceeProtocolEngine.onRemoteAuth`: key ACTIVATE with the activate keys of section 3a
+- `IntroduceeProtocolEngine.onLocalAccept`: announce key schedule 2 in the ACCEPT transport properties (section 3c)
+- `IntroduceeProtocolEngine.onLocalAuth` / `onRemoteAuth` / `onRemoteActivate`: abort when either ACCEPT has no valid announcement, as Android does from 3.0.20
+- `IntroduceeProtocolEngine.onRemoteAuth`: key ACTIVATE with the activate keys of section 3c
 - Message routing: check the sender of a message against the session, as in section 3b
 - `IntroducerProtocolEngine.onRemoteAccept` / `onRemoteAcceptWhenDeclined`: relay `m.mlDsaPubKey` to the outbound Accept
 
@@ -346,11 +350,12 @@ Labels (UTF-8, no trailing 0):
 ```
 LABEL_AUTH_SIGN  = "org.zerionproject.app.introduction/AUTH_SIGN"
 LABEL_AUTH_NONCE = "org.zerionproject.app.introduction/AUTH_NONCE"
-LABEL_PRE_MASTER_KEY = "org.zerionproject.app.introduction/PRE_MASTER_KEY"
 LABEL_ACTIVATE_MAC   = "org.zerionproject.app.introduction/ACTIVATE_MAC"
-LABEL_ALICE_ACTIVATE_KEY = "org.zerionproject.app.introduction/ALICE_ACTIVATE_KEY"
-LABEL_BOB_ACTIVATE_KEY   = "org.zerionproject.app.introduction/BOB_ACTIVATE_KEY"
 ```
+
+The labels of the earlier derivation (`MASTER_KEY`, `PRE_MASTER_KEY`,
+`ALICE_MAC_KEY`, `BOB_MAC_KEY`, `ALICE_ACTIVATE_KEY`, `BOB_ACTIVATE_KEY`)
+were used up to 3.0.19 and are no longer derived.
 
 Key schedule 2 (section 3c), each with the prefix
 `org.zerionproject.app.introduction/`: `SHARED_SECRET_V2`, `AUTH_SECRET_V2`,
@@ -366,7 +371,7 @@ Key schedule 2 (section 3c), each with the prefix
 1. **v1.5 Android ↔ v1.5 iOS** (*historical*): expected today: rejected or aborted.
 2. **Current Android ↔ v1.5 iOS**: iOS Accept without slots 7 and 8 fails Android validation; expected: rejected or aborted.
 3. **v1.5 Android ↔ current iOS**: symmetric to (2); expected: rejected or aborted.
-4. **Current Android ↔ current iOS**: both ship slots 7 and 8. AuthMessage sig is 3373 B with a KEM ciphertext. Hybrid verify on both sides. Introduction completes.
+4. **Current Android ↔ current iOS**: both ship slots 7 and 8. AuthMessage sig is 3373 B with a KEM ciphertext. Hybrid verify on both sides. Introduction completes once iOS announces key schedule 2 and derives its keys as in section 3c; Android 3.0.20 refuses an ACCEPT without the announcement.
 5. **Negative tests**:
    - Tamper one byte of an ML-DSA pubkey advertised in Accept → AuthMessage hybrid verify fails → session aborts.
    - Send 3373-byte sig where the ML-DSA portion is random garbage → hybrid verify fails.

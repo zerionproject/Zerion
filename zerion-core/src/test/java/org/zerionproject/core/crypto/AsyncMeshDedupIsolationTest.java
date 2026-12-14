@@ -70,9 +70,9 @@ public class AsyncMeshDedupIsolationTest {
 		recipientId = newIdentity();
 		store = new AsyncPrekeyStore(crypto, settings, new SystemClock());
 		AsyncPrekeyStore.SignedPrekey spk = store.getSignedPrekey();
-		bundle = AsyncPrekeyBundle.create(crypto, recipientId.sigPub,
-				recipientId.sigPriv, recipientId.agreePub, spk.id, spk.pub,
-				spk.expiry, Collections.emptyList());
+		bundle = AsyncPrekeyBundle.createUnsigned(recipientId.sigPub,
+				recipientId.agreePub, spk.id, spk.pub, spk.expiry,
+				Collections.emptyList());
 		known.add(Arrays.toString(alice.sigPub));
 	}
 
@@ -202,7 +202,8 @@ public class AsyncMeshDedupIsolationTest {
 					public boolean knowsSender(byte[] senderPub) {
 						return known.contains(Arrays.toString(senderPub));
 					}
-				}, recipientId, clock);
+				}, recipientId, clock,
+				FixedLinkKeys.forAnyPeer(FixedLinkKeys.testKey()));
 	}
 
 	private static final class FixedClock
@@ -234,7 +235,7 @@ public class AsyncMeshDedupIsolationTest {
 		r.recipientIdentitySigPub = bundle.getIdentitySigPub();
 		r.recipientIdentityAgreePub = bundle.getIdentityAgreePub();
 		r.senderIdentitySigPub = from.sigPub;
-		r.senderIdentitySigPrivateKey = from.sigPriv;
+		r.senderLinkKey = FixedLinkKeys.testKey();
 		r.messageType = 9;
 		r.payload = payload;
 		r.ttl = 3600L;
@@ -253,6 +254,6 @@ public class AsyncMeshDedupIsolationTest {
 		KeyPair sig = crypto.generateHybridSignatureKeyPair();
 		KeyPair agree = crypto.generateHybridAgreementKeyPair();
 		return new AsyncMeshDelivery.Identity(sig.getPublic().getEncoded(),
-				sig.getPrivate(), agree.getPublic().getEncoded());
+				agree.getPublic().getEncoded());
 	}
 }

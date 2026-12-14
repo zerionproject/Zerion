@@ -3325,4 +3325,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 		<item quantity="one">%d notitie</item>
 		<item quantity="other">%d notities</item>
 	</plurals>
+	<string name="pairing_peer_outdated">De andere telefoon gebruikt een oudere versie van Zerion. Vraag om bij te werken en probeer het opnieuw.</string>
+	<string name="contact_update_required_banner">Dit contact moet Zerion bijwerken om met je te blijven praten. Berichten wachten op je telefoon tot het contact heeft bijgewerkt.</string>
 </resources>

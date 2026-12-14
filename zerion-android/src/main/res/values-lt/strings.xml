@@ -3451,4 +3451,6 @@
 		<item quantity="many">%d užrašo</item>
 		<item quantity="other">%d užrašų</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Kitame telefone veikia senesnė Zerion versija. Paprašykite atnaujinti ir bandykite dar kartą.</string>
+	<string name="contact_update_required_banner">Šis kontaktas turi atnaujinti Zerion, kad galėtumėte toliau bendrauti. Žinutės laukia jūsų telefone, kol jis atnaujins.</string>
 </resources>

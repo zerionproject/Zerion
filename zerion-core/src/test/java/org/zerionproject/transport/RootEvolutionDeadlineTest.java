@@ -405,7 +405,7 @@ public class RootEvolutionDeadlineTest {
 	}
 
 	@Test(timeout = 120_000)
-	public void aPeerOfAnEarlierReleaseIsServedAsBefore() throws Exception {
+	public void aPeerThatNeverPromisedToWaitIsServedAsBefore() throws Exception {
 		manager(bob).setEnforcing(false);
 		assertTrue(bed.exchange(alice, bob));
 		assertEquals(1, alice.keys().getEpoch());

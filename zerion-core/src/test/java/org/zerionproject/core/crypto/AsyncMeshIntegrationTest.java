@@ -30,6 +30,8 @@ public class AsyncMeshIntegrationTest {
 	private AsyncSealedSender sealer;
 
 	private AsyncMeshDelivery.Identity sender;
+	private final AsyncMeshDelivery.SenderLinkKeys linkKeys =
+			FixedLinkKeys.forAnyPeer(FixedLinkKeys.testKey());
 
 	@Before
 	public void setUp() {
@@ -43,7 +45,7 @@ public class AsyncMeshIntegrationTest {
 		KeyPair sig = crypto.generateHybridSignatureKeyPair();
 		KeyPair agree = crypto.generateHybridAgreementKeyPair();
 		return new AsyncMeshDelivery.Identity(sig.getPublic().getEncoded(),
-				sig.getPrivate(), agree.getPublic().getEncoded());
+				agree.getPublic().getEncoded());
 	}
 
 	private void connect(MeshForwarder a, String aId, MeshForwarder b,
@@ -75,15 +77,15 @@ public class AsyncMeshIntegrationTest {
 		List<AsyncPrekeyBundle.OneTimePrekey> otks =
 				rStore.generateOneTimePrekeys(5);
 		AsyncPrekeyStore.SignedPrekey spk = rStore.getSignedPrekey();
-		AsyncPrekeyBundle bundle = AsyncPrekeyBundle.create(crypto,
-				rSigningIdentity.sigPub, rSigningIdentity.sigPriv,
-				rSigningIdentity.agreePub, spk.id, spk.pub, spk.expiry, otks);
-		assertTrue(bundle.verify(crypto));
+		AsyncPrekeyBundle bundle = AsyncPrekeyBundle.createUnsigned(
+				rSigningIdentity.sigPub, rSigningIdentity.agreePub, spk.id,
+				spk.pub, spk.expiry, otks);
+		assertTrue(bundle.verifyFromContact(rId.sigPub));
 
 		List<byte[]> rOpened = new ArrayList<>();
 		AsyncMeshDelivery rDelivery = new AsyncMeshDelivery(crypto, sealer,
 				rStore, (senderPub, type, payload, ts) -> rOpened.add(payload),
-				rId, new SystemClock());
+				rId, new SystemClock(), linkKeys);
 		MeshForwarder rForwarder = new MeshForwarder(rDelivery, random);
 
 		AsyncMeshDelivery.Identity sId = newIdentity();
@@ -91,7 +93,7 @@ public class AsyncMeshIntegrationTest {
 				new InMemorySettingsManager(), new SystemClock());
 		AsyncMeshDelivery sDelivery = new AsyncMeshDelivery(crypto, sealer,
 				sStore, (senderPub, type, payload, ts) -> true, sId,
-				new SystemClock());
+				new SystemClock(), linkKeys);
 		MeshForwarder sForwarder = new MeshForwarder(sDelivery, random);
 
 		AsyncMeshDelivery.Identity relayId = newIdentity();
@@ -232,7 +234,8 @@ public class AsyncMeshIntegrationTest {
 		AsyncPrekeyStore sStore = new AsyncPrekeyStore(crypto,
 				new InMemorySettingsManager(), new SystemClock());
 		AsyncMeshDelivery sDelivery = new AsyncMeshDelivery(crypto, sealer,
-				sStore, (a, b, c, d) -> true, sender, new SystemClock());
+				sStore, (a, b, c, d) -> true, sender, new SystemClock(),
+				linkKeys);
 		MeshForwarder sForwarder = new MeshForwarder(sDelivery, random);
 		List<byte[]> captured = new ArrayList<>();
 		MeshForwarder relay = new MeshForwarder(captured::add, random);
@@ -266,7 +269,7 @@ public class AsyncMeshIntegrationTest {
 					@Override
 					public void sleep(long ms) {
 					}
-				});
+				}, linkKeys);
 		MeshForwarder sForwarder = new MeshForwarder(sDelivery, random);
 		try {
 			sDelivery.send(sForwarder, r.bundle, 9, "late".getBytes(), 3600L,
@@ -293,7 +296,8 @@ public class AsyncMeshIntegrationTest {
 		AsyncPrekeyStore sStore = new AsyncPrekeyStore(crypto,
 				new InMemorySettingsManager(), new SystemClock());
 		AsyncMeshDelivery sDelivery = new AsyncMeshDelivery(crypto, sealer,
-				sStore, (a, b, c, d) -> true, sId, new SystemClock());
+				sStore, (a, b, c, d) -> true, sId, new SystemClock(),
+				linkKeys);
 		MeshForwarder sForwarder = new MeshForwarder(sDelivery, random);
 		List<byte[]> captured = new ArrayList<>();
 		MeshForwarder relay = new MeshForwarder(captured::add, random);
@@ -327,8 +331,8 @@ public class AsyncMeshIntegrationTest {
 			List<AsyncPrekeyBundle.OneTimePrekey> otks =
 					store.generateOneTimePrekeys(5);
 			AsyncPrekeyStore.SignedPrekey spk = store.getSignedPrekey();
-			bundle = AsyncPrekeyBundle.create(crypto, id.sigPub, id.sigPriv,
-					id.agreePub, spk.id, spk.pub, spk.expiry, otks);
+			bundle = AsyncPrekeyBundle.createUnsigned(id.sigPub, id.agreePub,
+					spk.id, spk.pub, spk.expiry, otks);
 			delivery = new AsyncMeshDelivery(crypto, sealer, store,
 					new AsyncMeshDelivery.OpenedListener() {
 						@Override
@@ -341,7 +345,7 @@ public class AsyncMeshIntegrationTest {
 						public boolean knowsSender(byte[] senderPub) {
 							return knowsSenders;
 						}
-					}, id, clock);
+					}, id, clock, linkKeys);
 		}
 	}
 

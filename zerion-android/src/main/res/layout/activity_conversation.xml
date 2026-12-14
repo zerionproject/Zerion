@@ -295,6 +295,24 @@
             android:textAppearance="@style/TextAppearance.Zerion.Meta" />
 
         <TextView
+            android:id="@+id/contactUpdateRequiredBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="4dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:background="@drawable/bg_chat_banner"
+            android:textColor="?attr/zerionColorOnSurface"
+            android:gravity="center_vertical"
+            android:text="@string/contact_update_required_banner"
+            android:visibility="gone"
+            android:textAppearance="@style/TextAppearance.Zerion.Meta" />
+
+        <TextView
             android:id="@+id/keysOutOfSyncBanner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

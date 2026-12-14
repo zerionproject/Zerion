@@ -3252,4 +3252,6 @@
 	<plurals name="vt_notes_count">
 		<item quantity="other">노트 %d개</item>
 	</plurals>
+	<string name="pairing_peer_outdated">상대방 휴대폰에서 이전 버전의 Zerion이 실행 중입니다. 업데이트를 요청한 뒤 다시 시도하세요.</string>
+	<string name="contact_update_required_banner">이 연락처와 계속 대화하려면 상대방이 Zerion을 업데이트해야 합니다. 업데이트할 때까지 메시지는 내 휴대폰에서 대기합니다.</string>
 </resources>

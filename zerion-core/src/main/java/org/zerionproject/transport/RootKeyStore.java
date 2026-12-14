@@ -41,6 +41,7 @@ public class RootKeyStore {
 	public static final String STALLS_KEY_PREFIX = "stalls.";
 	public static final String STALLED_SINCE_KEY_PREFIX = "stalledSince.";
 	public static final String NOT_RENEWING_KEY_PREFIX = "notRenewing.";
+	public static final String UPDATE_REQUIRED_KEY_PREFIX = "updateRequired.";
 	static final int PENDING_FLAG_CONFIRMED = 0x01;
 	static final int PENDING_FLAG_SEPARATED = 0x02;
 
@@ -282,6 +283,16 @@ public class RootKeyStore {
 		}
 	}
 
+	public boolean peerRecordedAsEnforcing(ContactId c) {
+		try {
+			return db.transactionWithResult(true, txn ->
+					db.getSettings(txn, SETTINGS_NAMESPACE).getBoolean(
+							ENFORCES_KEY_PREFIX + c.getInt(), false));
+		} catch (DbException e) {
+			return false;
+		}
+	}
+
 	public void setPeerEnforces(ContactId c, boolean enforces) {
 		try {
 			db.transaction(false, txn -> {
@@ -372,6 +383,33 @@ public class RootKeyStore {
 			return db.transactionWithResult(true, txn ->
 					db.getSettings(txn, SETTINGS_NAMESPACE).getBoolean(
 							NOT_RENEWING_KEY_PREFIX + c.getInt(), false));
+		} catch (DbException e) {
+			return false;
+		}
+	}
+
+	public void markUpdateRequired(ContactId c, boolean updateRequired) {
+		try {
+			db.transaction(false, txn -> {
+				String key = UPDATE_REQUIRED_KEY_PREFIX + c.getInt();
+				boolean before = db.getSettings(txn, SETTINGS_NAMESPACE)
+						.getBoolean(key, false);
+				if (before == updateRequired) return;
+				Settings s = new Settings();
+				s.putBoolean(key, updateRequired);
+				db.mergeSettings(txn, s, SETTINGS_NAMESPACE);
+				txn.attach(new org.zerionproject.core.api.contact.event
+						.ContactUpdateRequiredEvent(c, updateRequired));
+			});
+		} catch (DbException e) {
+		}
+	}
+
+	public boolean isUpdateRequired(ContactId c) {
+		try {
+			return db.transactionWithResult(true, txn ->
+					db.getSettings(txn, SETTINGS_NAMESPACE).getBoolean(
+							UPDATE_REQUIRED_KEY_PREFIX + c.getInt(), false));
 		} catch (DbException e) {
 			return false;
 		}

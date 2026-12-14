@@ -219,9 +219,9 @@ final class IntroductionTestNet {
 		private final ContactId introducerContact;
 		private final IntroductionCryptoImpl crypto;
 		private final Metadata stored = new Metadata();
-		private IntroduceeProtocolEngine engine;
+		private final IntroduceeProtocolEngine engine;
 
-		private Party(String name, int contactId, int keyScheduleVersion) {
+		private Party(String name, int contactId) {
 			this.name = name;
 			author = getRealLocalAuthor(authorFactory);
 			KeyPair hybrid = cryptoComponent.generateHybridSignatureKeyPair();
@@ -234,11 +234,12 @@ final class IntroductionTestNet {
 			introducerContact = new ContactId(contactId);
 			crypto = new IntroductionCryptoImpl(recording(recorder),
 					clientHelper, recordingMlKem(recorder));
-			engine = engine(keyScheduleVersion);
+			engine = engine();
 		}
 
-		void setKeyScheduleVersion(int keyScheduleVersion) {
-			engine = engine(keyScheduleVersion);
+		void replaceSession(IntroduceeSession s) throws Exception {
+			stored.clear();
+			store(s);
 		}
 
 		@Nullable
@@ -347,7 +348,7 @@ final class IntroductionTestNet {
 			store(checked(in, inputSecrets, s));
 		}
 
-		private IntroduceeProtocolEngine engine(int keyScheduleVersion) {
+		private IntroduceeProtocolEngine engine() {
 			Party self = this;
 			ContactManager contactManager = stub(ContactManager.class,
 					(name, method, args) -> {
@@ -412,7 +413,7 @@ final class IntroductionTestNet {
 					messageEncoder, crypto, keyManager,
 					transportPropertyManager, versioning(), autoDelete(),
 					conversations(), clock, id -> {
-			}, keyScheduleVersion);
+			});
 		}
 	}
 
@@ -446,8 +447,7 @@ final class IntroductionTestNet {
 			CryptoComponent cryptoComponent, MlKemProvider mlKemProvider,
 			AuthorFactory authorFactory, MetadataEncoder metadataEncoder,
 			MetadataParser metadataParser, MessageEncoder messageEncoder,
-			MessageParser messageParser, int aliceKeyScheduleVersion,
-			int bobKeyScheduleVersion) {
+			MessageParser messageParser) {
 		this.clientHelper = clientHelper;
 		this.cryptoComponent = cryptoComponent;
 		this.mlKemProvider = mlKemProvider;
@@ -474,10 +474,8 @@ final class IntroductionTestNet {
 		validator = new IntroductionValidator(messageEncoder, clientHelper,
 				metadataEncoder, clock, plainCrypto::isValidMlKemPublicKey);
 		introducer = getRealLocalAuthor(authorFactory);
-		first = new Party("first", 1, KeySchedule.CURRENT_VERSION);
-		second = new Party("second", 2, KeySchedule.CURRENT_VERSION);
-		alice().setKeyScheduleVersion(aliceKeyScheduleVersion);
-		bob().setKeyScheduleVersion(bobKeyScheduleVersion);
+		first = new Party("first", 1);
+		second = new Party("second", 2);
 		introducerEngine = introducerEngine();
 	}
 

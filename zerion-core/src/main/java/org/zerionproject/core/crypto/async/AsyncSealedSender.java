@@ -32,8 +32,6 @@ public class AsyncSealedSender {
 			"org.zerionproject.async/ENVELOPE_KEY";
 	private static final String LABEL_ENVELOPE_NONCE =
 			"org.zerionproject.async/ENVELOPE_NONCE";
-	private static final String LABEL_SENDER_AUTH =
-			"org.zerionproject.async/SENDER_AUTH";
 	private static final String LABEL_SENDER_AUTH_KEY_V2 =
 			"org.zerionproject.async/SENDER_AUTH_KEY_V2";
 	private static final String LABEL_SENDER_AUTH_V2 =
@@ -56,6 +54,10 @@ public class AsyncSealedSender {
 	}
 
 	public byte[] seal(SealRequest r) throws GeneralSecurityException {
+		byte[] senderLinkKey = r.senderLinkKey;
+		if (senderLinkKey == null) {
+			throw new GeneralSecurityException("no link key");
+		}
 		KeyPair ephemeral = crypto.generateHybridAgreementKeyPair();
 		SecretKey mk = null;
 		HybridEncapsulationResult enc = null;
@@ -74,14 +76,8 @@ public class AsyncSealedSender {
 					new byte[] {(byte) r.messageType}, r.payload,
 					uint32(r.ttl), r.dedupId, uint64(r.sendTimestamp));
 			byte[] signedContent = concat(transcript, innerPrefix);
-			byte[] trailer;
-			if (r.senderLinkKey == null) {
-				trailer = crypto.hybridSign(LABEL_SENDER_AUTH, signedContent,
-						r.senderIdentitySigPrivateKey);
-			} else {
-				trailer = concat(tag(r.senderLinkKey, signedContent),
-						new byte[PADDING]);
-			}
+			byte[] trailer = concat(tag(senderLinkKey, signedContent),
+					new byte[PADDING]);
 			byte[] innerRecord = concat(innerPrefix, trailer);
 			byte[] aeadBlob = aead(true, mk, transcript, innerRecord);
 			AsyncEnvelope env = new AsyncEnvelope(r.prekeyKind, r.prekeyId,
@@ -139,26 +135,16 @@ public class AsyncSealedSender {
 		}
 		byte[] innerPrefix = Arrays.copyOfRange(innerRecord, 0, off);
 		byte[] signedContent = concat(transcript, innerPrefix);
-		boolean keyed = isZero(sig, TAG_BYTES, SIG);
-		if (keyed) {
-			byte[] linkKey = r.senderLinkKeys == null ? null
-					: r.senderLinkKeys.linkKeyFor(senderSigPub);
-			if (linkKey == null) throw new FormatException();
-			byte[] expected = tag(linkKey, signedContent);
-			if (!constantTimeEquals(expected,
-					Arrays.copyOf(sig, TAG_BYTES))) {
-				throw new FormatException();
-			}
-		} else {
-			PublicKey senderSig = crypto.getHybridSignatureKeyParser()
-					.parsePublicKey(senderSigPub);
-			if (!crypto.verifyHybridSignature(sig, LABEL_SENDER_AUTH,
-					signedContent, senderSig)) {
-				throw new FormatException();
-			}
+		if (!isZero(sig, TAG_BYTES, SIG)) throw new FormatException();
+		byte[] linkKey = r.senderLinkKeys == null ? null
+				: r.senderLinkKeys.linkKeyFor(senderSigPub);
+		if (linkKey == null) throw new FormatException();
+		byte[] expected = tag(linkKey, signedContent);
+		if (!constantTimeEquals(expected, Arrays.copyOf(sig, TAG_BYTES))) {
+			throw new FormatException();
 		}
 		return new OpenedMessage(senderSigPub, messageType, payload,
-				sendTimestamp, keyed);
+				sendTimestamp);
 	}
 
 	private byte[] tag(byte[] linkKey, byte[] signedContent) {
@@ -261,7 +247,6 @@ public class AsyncSealedSender {
 		public byte[] recipientIdentitySigPub;
 		public byte[] recipientIdentityAgreePub;
 		public byte[] senderIdentitySigPub;
-		public PrivateKey senderIdentitySigPrivateKey;
 		public int messageType;
 		public byte[] payload;
 		public long ttl;
@@ -284,15 +269,13 @@ public class AsyncSealedSender {
 		private final int messageType;
 		private final byte[] payload;
 		private final long sendTimestamp;
-		private final boolean keyed;
 
 		OpenedMessage(byte[] senderIdentitySigPub, int messageType,
-				byte[] payload, long sendTimestamp, boolean keyed) {
+				byte[] payload, long sendTimestamp) {
 			this.senderIdentitySigPub = senderIdentitySigPub;
 			this.messageType = messageType;
 			this.payload = payload;
 			this.sendTimestamp = sendTimestamp;
-			this.keyed = keyed;
 		}
 
 		public byte[] getSenderIdentitySigPub() {
@@ -309,10 +292,6 @@ public class AsyncSealedSender {
 
 		public long getSendTimestamp() {
 			return sendTimestamp;
-		}
-
-		public boolean isKeyed() {
-			return keyed;
 		}
 	}
 }

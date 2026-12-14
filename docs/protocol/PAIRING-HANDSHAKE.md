@@ -11,9 +11,9 @@ contact exchange:
 - **Contact exchange** (`ContactExchangeManagerImpl`): runs on the same
   connection after either one. Each side sends its author, its ML-DSA-65
   public key and its transport properties, encrypted under header keys,
-  together with a tag under the exchange key when key separation was
-  negotiated and the pairing creates a new contact or, otherwise, an
-  Ed25519 signature and a hybrid Ed25519 + ML-DSA-65 signature over a
+  together with a tag under the exchange key when the pairing creates a new
+  contact or, when it replaces a stored contact's keys or is made in person,
+  an Ed25519 signature and a hybrid Ed25519 + ML-DSA-65 signature over a
   nonce; the contact is then stored with the session root.
 
 This document describes the keys each step uses. The record layouts are in
@@ -32,8 +32,8 @@ session key that is used inside the protocol that produces it is not
 indistinguishable from random to anyone who sees the run, which is the
 property standard composition proofs need.
 
-From 3.0.19, when both sides support it, three keys are derived from `K`
-under distinct labels and `K` is then wiped:
+From 3.0.19, when both sides support it, and from 3.0.20 in every pairing,
+three keys are derived from `K` under distinct labels and `K` is then wiped:
 
 ```
 confirmation = KDF("org.zerionproject.core.handshake/CONFIRMATION_KEY_V5", K)
@@ -82,9 +82,10 @@ keys and the two records can check both B.3 proofs, and either peer can hand
 over `K` and let a third party check all three signatures, which proves that
 the two identities paired with each other.
 
-From 3.0.19, when key separation was negotiated and the pairing creates a
-new contact (a link, invite or contact-request pairing on which this side
-did not choose Re-add), the record carries no signature at all. The
+From 3.0.19, when the pairing creates a new contact (a link, invite or
+contact-request pairing on which this side did not choose Re-add), the
+record carries no signature at all; up to 3.0.19 only when key separation
+was negotiated. The
 `signature` slot holds a 32-byte tag
 
 ```
@@ -107,12 +108,10 @@ has no B.3 state, the last two inputs are empty. The `b3ProofSig` and
 `hybridSignature` slots are sent as empty raws, so the record keeps its 7
 slots. The receiver recomputes the tag with the peer's role over the fields
 it received and compares in constant time (`CryptoComponent.verifyMac`). A
-tag next to signatures is refused, and a tag is refused when key separation
-was not negotiated. With separated keys the receiver accepts either form,
+tag next to signatures is refused. The receiver accepts either form,
 decided by the record itself: the tag form is a 32-byte slot 2 with slots 4
 and 6 empty; the signed form is a 64-byte Ed25519 signature in slot 2 with
-the hybrid signature present, and the B.3 proof present on the link path,
-checked exactly as with an earlier peer.
+the hybrid signature present, and the B.3 proof present on the link path.
 
 What this keeps. The identity public keys sent under the tag are bound to
 the committed static keys: the exchange key exists only for a party that
@@ -143,8 +142,7 @@ carries the Re-add flag, set by Re-add in the chat settings or by a contact
 request that asks to reconnect, or the separate in-person flag, set by a QR
 code scanned in person, `PendingContactFlags`) and every
 in-person pairing (the `verified` argument of the exchange, the nearby key
-agreement) send the signed form, the three signatures exactly as with an
-earlier peer, and a receiver that intends to replace keys refuses a tag
+agreement) send the signed form, the three signatures, and a receiver that intends to replace keys refuses a tag
 record whose author it already has as a contact: inside the write
 transaction that would add or re-key the contact, and so with the same view
 of the flags that `ContactManagerImpl.addContact` consumes, it removes the
@@ -169,18 +167,20 @@ carries a signature by an identity key, so afterwards not even the two
 parties can show that the other identity took part. A pairing that replaces the
 keys of a stored contact, and an in-person pairing, keep the identity
 signatures; they sign values derived from the exchange key and are provable
-only to a holder of that key. With an earlier peer (minor version 4, no key
-separation) the three signatures are sent and checked byte for byte as
-before, with the B.3 proof over the public session id.
+only to a holder of that key. Up to 3.0.19 a pairing with an earlier peer
+(minor version 4, no key separation) sent and checked the three signatures
+over values derived from `K`; from 3.0.20 such a pairing is refused (below).
 `ContactExchangeTagTest` pins the tag layout and that the receiving side
 computes the same tag with the same key; `ContactExchangeB3ProofTest` runs
 the contact exchange in both forms and checks that a tag under another key,
 under the other role, over another timestamp or without the static key is
-refused, that a tag next to signatures is refused, that a tag is refused
-without separated keys, that a re-adding side sends the signed form, re-keys
+refused, that a tag next to signatures is refused, that a re-adding side sends the signed form, re-keys
 on a signed record and refuses a tag naming a stored author, that a stored
 author added again without Re-add keeps its keys, and that an in-person
-pairing sends the signed form.
+pairing sends the signed form. `ContactExchangeIntegrationTest` checks that
+an exchange whose exchange key is not separate from the root is refused
+before anything is sent and that a refused handshake leaves a stored contact
+and its keys as they were.
 
 ## Negotiation
 
@@ -188,23 +188,28 @@ pairing sends the signed form.
 
 Each side sends its handshake minor version in the `MINOR_VERSION` record
 (type `0x02`) before its ephemeral key. This release sends **5**
-(`PROTOCOL_MINOR_VERSION`, `KEY_SEPARATION_MINOR_VERSION`). A peer below 4
-(`KCI_MINOR_VERSION`) is refused, as before.
+(`PROTOCOL_MINOR_VERSION`, `KEY_SEPARATION_MINOR_VERSION`).
 
-Key separation is used when both minor versions are at least 5
-(`HandshakeManagerImpl.keySeparationNegotiated`); otherwise `K` is used
-exactly as in 3.0.18 for every purpose. Both sides compute the decision from
-the same two values, so they always agree.
+From 3.0.20 a peer below 5 is refused. Each side checks the peer's minor
+version as soon as the peer's ephemeral key has arrived and before it
+derives anything (`HandshakeManagerImpl.requireSeparatedKeys`); a peer below
+5, or one whose minor version record is missing, ends the handshake with
+`UnsupportedVersionException` marked as too old, after the side has wiped
+its ephemeral private key. Alice has by then sent her minor version and
+ephemeral key and sends nothing more; Bob, who reads first, has sent
+nothing. On every such attempt `HandshakeConnection` broadcasts
+`PendingContactPeerOutdatedEvent` with the pending contact's id, so the
+screen of that pending contact can say that the other phone has to update.
+A refused pairing changes no stored contact. Up to 3.0.19 a peer that
+announced 4 was paired with the earlier derivation, in which `K` itself was
+used for every purpose.
 
 **Downgrade.** Both minor versions are inputs of `K`, in role order (Alice's,
 then Bob's), as they have been since minor version 2. If a party in the path
-changes or removes a minor version record, the two sides derive different `K`
-and the first proof of ownership fails, so the handshake is refused (a
-missing record is refused outright as a version below 4). Lowering one
-side's 5 to 4 cannot make two current peers agree on the earlier
-derivation, and raising an earlier peer's 4 to 5 cannot make it agree on the
-new one (`HandshakeKeySeparationTest`). The earlier derivation is used only
-with a peer that announces 4 itself.
+lowers or removes a minor version record, the side that reads it refuses at
+once; if it raises one, the two sides derive different `K` and the first
+proof of ownership fails. There is no earlier derivation to fall back to
+(`HandshakeKeySeparationTest`, `HandshakeConnectionHandOffTest`).
 
 ### Nearby key agreement: QR marker and capability record
 
@@ -231,57 +236,61 @@ travels in two places:
   peer's `KEY` and skips it, as an unknown type, anywhere else.
 
 The confirmation records are computed over the payloads without the marker
-(`Payload.withoutCapabilities`), which is the encoding an earlier peer
-computes from what it parsed, so a pairing with an earlier peer is
-byte-identical to 3.0.18.
+(`Payload.withoutCapabilities`), which is also the encoding an earlier peer
+computed from what it parsed.
 
-A side uses the separated derivation when both its own payload and the
-payload it scanned carry the marker. It aborts if the scanned payload
-carried the marker but no `CAPABILITIES` record came before the peer's key,
-or a `CAPABILITIES` record came from a peer whose code had no marker. The
-decision also selects the label of `s`.
+From 3.0.20 the separated derivation is the only one. A scanned code without
+the marker is refused when it is parsed (`PayloadParserImpl` throws
+`UnsupportedVersionException` marked as too old), a side aborts before it
+sends anything if its own payload or the scanned payload has no marker
+(`KeyAgreementProtocol`), and it aborts if no `CAPABILITIES` record came
+before the peer's key. Up to 3.0.19 a pairing in which a code had no marker
+used the earlier derivation and the earlier label of `s`.
 
 **Downgrade.** The QR code is an out-of-band channel: each side scans it
 from the other screen, and the code also carries the key commitment, so a
 party on the radio or network link cannot change it. A party on that link
 who removes the `CAPABILITIES` records, in one direction or both, makes the
-side that scanned a marked code abort. A party that adds a record makes a
-side that scanned an unmarked code abort; an earlier peer ignores it, and a
-second record before the key is skipped. The two sides could derive
-different `s` only if a QR marker itself differed, and then the BQP
-confirmation fails. The earlier
-derivation is used only when one of the two codes has no marker, that is,
-with a peer that does not support the change.
+side that misses one abort; a second record before the key is skipped.
+There is no earlier derivation to fall back to.
 
 ## Compatibility
 
 | This side | Peer | Link handshake | Nearby |
 | --- | --- | --- | --- |
-| 3.0.19 | 3.0.19 | separated keys | separated keys |
-| 3.0.19 | Android 3.0.12 to 3.0.18 (handshake minor version 4, BQP version 5) | `K` as before | `K` as before (the peer drops the marker and skips the capability record) |
-| Android 3.0.12 to 3.0.18 | 3.0.19 | `K` as before | `K` as before |
-| 3.0.19 | Android 3.0.11 and earlier (minor version 2, BQP version 4) | refused, as by every release since 3.0.12 | refused (BQP version 4) |
-| 3.0.19 | iOS, desktop | refused: they announce handshake minor version 2, below the minimum of 4 that Android has required since 3.0.12, so this change does not affect them | iOS has no BQP implementation in its repository (checked at commit `cfa4742`); the desktop branch speaks BQP version 4, which is refused |
+| 3.0.20 | 3.0.19 or 3.0.20 | separated keys | separated keys |
+| 3.0.20 | Android 3.0.12 to 3.0.18 (handshake minor version 4, BQP version 5) | refused as too old on the 3.0.20 side, which broadcasts `PendingContactPeerOutdatedEvent`; the older phone sees the connection end | refused: the older phone's code has no marker, so the 3.0.20 side refuses it when it is scanned and aborts before it sends anything |
+| 3.0.20 | Android 3.0.11 and earlier (minor version 2, BQP version 4) | refused | refused (BQP version 4) |
+| 3.0.20 | iOS, desktop | refused: they announce handshake minor version 2 | iOS has no BQP implementation in its repository (checked at commit `cfa4742`); the desktop branch speaks BQP version 4, which is refused |
+| 3.0.19 | Android 3.0.12 to 3.0.18 | `K` as before (3.0.19 only) | `K` as before (3.0.19 only) |
 
-The earlier forms are kept for one more release. The release after 3.0.19 refuses a pairing with a peer below link-handshake minor version 5 or a nearby pairing without the key-separation marker, an evolution record below version 3, and the signed forms of the prekey bundle and the mesh envelope, so a phone below 3.0.19 has to update before it can pair with, or keep a connection to, a phone on that release.
+From 3.0.20 a pairing with a peer below link-handshake minor version 5, or a
+nearby pairing without the key-separation marker, is refused, so a phone
+below 3.0.19 has to update to 3.0.19 or later before it can pair with a
+phone on 3.0.20. A port that pairs with Android 3.0.20, such as iOS or the
+desktop app, needs link-handshake minor version 5 with the key separation
+above, the contact record of this document and, for nearby pairing, BQP
+version 5 with the key-separation marker and the `CAPABILITIES` record.
+What a contact that is already stored needs to keep a connection is in
+[ZWF-ROOT-EVOLUTION.md](ZWF-ROOT-EVOLUTION.md), "Version negotiation".
 
-The contact exchange learns the decision from the key agreement
-(`HandshakeResult.isKeySeparated`, `KeyAgreementResult.isKeySeparated`),
-sends the tag form with separated keys and the signature form otherwise. Contacts added before 3.0.19 keep their stored
-root; nothing is re-derived.
+The contact exchange requires an exchange key that is separate from the
+root and refuses the exchange before it sends anything otherwise
+(`ContactExchangeManagerImpl`); it sends the tag form for a new contact and
+the signature form for a re-add or an in-person pairing. Contacts added
+before 3.0.20, with either derivation, keep their stored root; nothing is
+re-derived.
 
 ## Wiping
 
-With separated keys the handshake wipes `K` once the three keys are
-derived and wipes the confirmation key when the handshake ends; on any
-failure it also wipes the exchange key and the root. With the earlier
-derivation the three keys are `K` itself: the handshake wipes it only on
-failure, and on success it is handed on as the exchange key and the root.
-The contact exchange wipes its two header keys when it returns or fails,
-and the exchange key when it is separate from the root. The callers
-(`IncomingHandshakeConnection`, `OutgoingHandshakeConnection`,
-`AddNearbyContactViewModel`) wipe the root, and with the earlier derivation
-therefore `K`, once the exchange has stored it or failed. The nearby key
+The handshake wipes `K` once the three keys are derived and wipes the
+confirmation key when the handshake ends; on any failure it also wipes the
+exchange key and the root, and a side that refuses a peer below minor
+version 5 wipes its ephemeral private key before anything is derived. The
+contact exchange wipes its two header keys when it returns or fails, and
+the exchange key. The callers (`IncomingHandshakeConnection`,
+`OutgoingHandshakeConnection`, `AddNearbyContactViewModel`) wipe the root
+once the exchange has stored it or failed. The nearby key
 agreement hands its keys to `AddNearbyContactViewModel` in
 `KeyAgreementFinishedEvent`; if no screen is listening when the event
 fires (the pairing screen was closed), those keys are left to the garbage
@@ -289,9 +298,8 @@ collector.
 
 ## Test vectors
 
-`HandshakeVectorTest` pins the handshake secret, both proofs and the Mode 3
-MAC of the earlier derivation, and the three separated keys, for fixed key
-pairs, ciphertexts and KEM secrets. The derivation code
-(`HandshakeCryptoImpl.deriveHybridMasterKeyPqAuth`, `HybridKeyAgreement`,
-`CryptoComponentImpl`) is unchanged since 3.0.18, so the earlier vectors are
-the bytes 3.0.18 produces.
+`HandshakeVectorTest` pins the handshake secret `K` for the minor version
+pairs (4, 4) and (5, 5), the three separated keys and Alice's proof under
+the confirmation key, for fixed key pairs, ciphertexts and KEM secrets. The
+derivation of `K` (`HandshakeCryptoImpl.deriveHybridMasterKeyPqAuth`,
+`HybridKeyAgreement`, `CryptoComponentImpl`) is unchanged since 3.0.18.

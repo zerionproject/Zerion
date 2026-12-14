@@ -3324,4 +3324,6 @@
 		<item quantity="one">%d notat</item>
 		<item quantity="other">%d notater</item>
 	</plurals>
+	<string name="pairing_peer_outdated">Den andre telefonen kjører en eldre versjon av Zerion. Be dem oppdatere og prøv igjen.</string>
+	<string name="contact_update_required_banner">Denne kontakten må oppdatere Zerion for å fortsette å snakke med deg. Meldinger venter på telefonen din til de oppdaterer.</string>
 </resources>

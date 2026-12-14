@@ -286,6 +286,8 @@ class ContactManagerImpl implements ContactManager, EventListener {
 				.STALLED_SINCE_KEY_PREFIX + c.getInt(), 0);
 		s.putBoolean(org.zerionproject.transport.RootKeyStore
 				.NOT_RENEWING_KEY_PREFIX + c.getInt(), false);
+		s.putBoolean(org.zerionproject.transport.RootKeyStore
+				.UPDATE_REQUIRED_KEY_PREFIX + c.getInt(), false);
 		db.mergeSettings(txn, s, CONNECTION_KEYS_NAMESPACE);
 		txn.attach(new org.zerionproject.core.api.contact.event
 				.ContactKeysReplacedEvent(c));
@@ -633,6 +635,15 @@ class ContactManagerImpl implements ContactManager, EventListener {
 	}
 
 	@Override
+	public boolean isUpdateRequired(ContactId c) throws DbException {
+		return db.transactionWithResult(true, txn ->
+				db.getSettings(txn, CONNECTION_KEYS_NAMESPACE).getBoolean(
+						org.zerionproject.transport.RootKeyStore
+								.UPDATE_REQUIRED_KEY_PREFIX + c.getInt(),
+						false));
+	}
+
+	@Override
 	public PendingContact getPendingContact(Transaction txn, PendingContactId p)
 			throws DbException {
 		return db.getPendingContact(txn, p);
@@ -774,6 +785,8 @@ class ContactManagerImpl implements ContactManager, EventListener {
 				.STALLED_SINCE_KEY_PREFIX + c.getInt(), 0);
 		forgotten.putBoolean(org.zerionproject.transport.RootKeyStore
 				.NOT_RENEWING_KEY_PREFIX + c.getInt(), false);
+		forgotten.putBoolean(org.zerionproject.transport.RootKeyStore
+				.UPDATE_REQUIRED_KEY_PREFIX + c.getInt(), false);
 		db.mergeSettings(txn, forgotten, CONNECTION_KEYS_NAMESPACE);
 	}
 

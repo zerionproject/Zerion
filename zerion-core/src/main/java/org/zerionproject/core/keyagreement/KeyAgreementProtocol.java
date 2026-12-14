@@ -19,7 +19,6 @@ import javax.annotation.Nullable;
 
 import static org.zerionproject.core.api.crypto.PostQuantumConstants.ML_KEM_768_CIPHERTEXT_BYTES;
 import static org.zerionproject.core.api.keyagreement.KeyAgreementConstants.EXCHANGE_KEY_LABEL;
-import static org.zerionproject.core.api.keyagreement.KeyAgreementConstants.HYBRID_SHARED_SECRET_LABEL;
 import static org.zerionproject.core.api.keyagreement.KeyAgreementConstants.HYBRID_SHARED_SECRET_LABEL_SEPARATED;
 import static org.zerionproject.core.api.keyagreement.KeyAgreementConstants.MASTER_KEY_LABEL;
 import static org.zerionproject.core.api.keyagreement.KeyAgreementConstants.PROTOCOL_VERSION;
@@ -42,7 +41,6 @@ class KeyAgreementProtocol {
 	private final Payload theirPayload, ourPayload;
 	private final KeyPair ourKeyPair;
 	private final boolean alice;
-	private boolean separated = false;
 	@Nullable
 	private SecretKey exchangeKey;
 
@@ -64,19 +62,18 @@ class KeyAgreementProtocol {
 
 	SecretKey perform() throws AbortException, IOException {
 		try {
+			requireKeySeparationOffered();
 			PublicKey theirPublicKey;
 			byte[] kemCiphertext;
 			byte[] kemSecret = new byte[0];
 			SecretKey s;
 			try {
 				if (alice) {
-					if (ourPayload.offersKeySeparation()) {
-						transport.sendCapabilities();
-					}
+					transport.sendCapabilities();
 					sendKey();
 					callbacks.connectionWaiting();
 					theirPublicKey = receiveKey();
-					separated = negotiateKeySeparation();
+					requireKeySeparationAnnounced();
 					HybridEncapsulationResult enc = encapsulate(theirPublicKey);
 					kemCiphertext = enc.getCiphertext();
 					kemSecret = enc.getSharedSecret();
@@ -85,10 +82,8 @@ class KeyAgreementProtocol {
 							kemCiphertext, kemSecret);
 				} else {
 					theirPublicKey = receiveKey();
-					separated = negotiateKeySeparation();
-					if (ourPayload.offersKeySeparation()) {
-						transport.sendCapabilities();
-					}
+					requireKeySeparationAnnounced();
+					transport.sendCapabilities();
 					sendKey();
 					kemCiphertext = receiveKemCiphertext();
 					s = deriveSharedSecretAsDecapsulator(theirPublicKey,
@@ -105,7 +100,7 @@ class KeyAgreementProtocol {
 				sendConfirm(s, theirPublicKey);
 			}
 			SecretKey masterKey = crypto.deriveKey(MASTER_KEY_LABEL, s);
-			if (separated) exchangeKey = crypto.deriveKey(EXCHANGE_KEY_LABEL, s);
+			exchangeKey = crypto.deriveKey(EXCHANGE_KEY_LABEL, s);
 
 			java.util.Arrays.fill(s.getBytes(), (byte) 0);
 			return masterKey;
@@ -115,22 +110,23 @@ class KeyAgreementProtocol {
 		}
 	}
 
-	@Nullable
 	SecretKey getExchangeKey() {
-		return exchangeKey;
+		SecretKey k = exchangeKey;
+		if (k == null) throw new IllegalStateException();
+		return k;
 	}
 
-	private boolean negotiateKeySeparation() throws AbortException {
-		boolean scanned = theirPayload.offersKeySeparation();
-		if (scanned != transport.peerOffersKeySeparation()) {
+	private void requireKeySeparationOffered() throws AbortException {
+		if (!theirPayload.offersKeySeparation()
+				|| !ourPayload.offersKeySeparation()) {
 			throw new AbortException();
 		}
-		return scanned && ourPayload.offersKeySeparation();
 	}
 
-	private String sharedSecretLabel() {
-		return separated ? HYBRID_SHARED_SECRET_LABEL_SEPARATED
-				: HYBRID_SHARED_SECRET_LABEL;
+	private void requireKeySeparationAnnounced() throws AbortException {
+		if (!transport.peerOffersKeySeparation()) {
+			throw new AbortException();
+		}
 	}
 
 	private void sendKey() throws IOException {
@@ -187,7 +183,8 @@ class KeyAgreementProtocol {
 			throws AbortException {
 		try {
 			return crypto.deriveHybridSharedSecretAsResponder(
-					sharedSecretLabel(), theirPublicKey, ourKeyPair,
+					HYBRID_SHARED_SECRET_LABEL_SEPARATED, theirPublicKey,
+					ourKeyPair,
 					kemSecret, sharedSecretInputs(theirPublicKey,
 							kemCiphertext));
 		} catch (GeneralSecurityException | IllegalArgumentException e) {
@@ -199,7 +196,8 @@ class KeyAgreementProtocol {
 			PublicKey theirPublicKey, byte[] kemCiphertext)
 			throws AbortException {
 		try {
-			return crypto.deriveHybridSharedSecret(sharedSecretLabel(),
+			return crypto.deriveHybridSharedSecret(
+					HYBRID_SHARED_SECRET_LABEL_SEPARATED,
 					theirPublicKey, ourKeyPair, kemCiphertext,
 					sharedSecretInputs(theirPublicKey, kemCiphertext));
 		} catch (GeneralSecurityException | IllegalArgumentException e) {

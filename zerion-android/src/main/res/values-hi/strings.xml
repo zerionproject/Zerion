@@ -3317,4 +3317,6 @@
 		<item quantity="one">%d नोट</item>
 		<item quantity="other">%d नोट</item>
 	</plurals>
+	<string name="pairing_peer_outdated">दूसरे फ़ोन पर Zerion का पुराना संस्करण चल रहा है। उनसे अपडेट करने को कहें और फिर से कोशिश करें।</string>
+	<string name="contact_update_required_banner">आपसे बात जारी रखने के लिए इस संपर्क को Zerion अपडेट करना होगा। अपडेट होने तक संदेश आपके फ़ोन पर प्रतीक्षा करते हैं।</string>
 </resources>
