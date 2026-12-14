@@ -255,6 +255,33 @@
 			</LinearLayout>
 
 			<LinearLayout
+				android:id="@+id/sz_sign_out_tile_card"
+				style="@style/Zerion.Settings.Row.Clickable">
+
+				<ImageView
+					style="@style/St.RowIcon"
+					android:src="@drawable/sz_ic_tile_sign_out" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/sz_tile_row_title" />
+
+					<TextView
+						android:id="@+id/sz_sign_out_tile_summary"
+						style="@style/St.RowSummary" />
+
+				</LinearLayout>
+
+				<ImageView
+					android:id="@+id/sz_sign_out_tile_chevron"
+					style="@style/St.Chevron" />
+
+			</LinearLayout>
+
+			<LinearLayout
 				android:id="@+id/change_password_card"
 				style="@style/Zerion.Settings.Row.Clickable">
 

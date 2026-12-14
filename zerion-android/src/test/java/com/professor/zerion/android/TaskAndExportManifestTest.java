@@ -80,8 +80,51 @@ public class TaskAndExportManifestTest {
 		Set<String> expected = new HashSet<>(Arrays.asList(
 				PKG + ".android.splash.SplashScreenActivity",
 				PKG + ".android.navdrawer.ExternalLinkActivity",
-				PKG + ".android.panic.PanicResponderActivity"));
+				PKG + ".android.panic.PanicResponderActivity",
+				PKG + ".android.account.SignOutTileService"));
 		assertEquals(expected, exported);
+	}
+
+	@Test
+	public void everyExportedServiceOnlyLetsTheSystemBindIt()
+			throws Exception {
+		for (Element s : elements(manifest(), "service")) {
+			if (!"true".equals(s.getAttributeNS(ANDROID, "exported"))) {
+				continue;
+			}
+			assertTrue(name(s) + " can be bound by any app",
+					s.getAttributeNS(ANDROID, "permission")
+							.startsWith("android.permission.BIND_"));
+		}
+	}
+
+	@Test
+	public void theSignOutTileIsBoundOnlyByQuickSettings() throws Exception {
+		Element tile = null;
+		for (Element s : elements(manifest(), "service")) {
+			if (name(s).endsWith(".account.SignOutTileService")) tile = s;
+		}
+		assertTrue("there is one sign out tile", tile != null);
+		assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE",
+				tile.getAttributeNS(ANDROID, "permission"));
+		assertTrue("the tile runs in the main process",
+				!tile.hasAttributeNS(ANDROID, "process"));
+		NodeList actions = tile.getElementsByTagName("action");
+		assertEquals(1, actions.getLength());
+		assertEquals("android.service.quicksettings.action.QS_TILE",
+				((Element) actions.item(0)).getAttributeNS(ANDROID, "name"));
+		assertEquals(0, tile.getElementsByTagName("data").getLength());
+		boolean active = false;
+		NodeList meta = tile.getElementsByTagName("meta-data");
+		for (int i = 0; i < meta.getLength(); i++) {
+			Element m = (Element) meta.item(i);
+			if ("android.service.quicksettings.ACTIVE_TILE".equals(
+					m.getAttributeNS(ANDROID, "name"))) {
+				active = "true".equals(m.getAttributeNS(ANDROID, "value"));
+			}
+		}
+		assertTrue("quick settings binds the tile only for a tap or an"
+				+ " update Zerion asks for", active);
 	}
 
 	@Test

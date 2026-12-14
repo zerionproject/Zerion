@@ -44,7 +44,6 @@ import static android.os.SystemClock.elapsedRealtime;
 import static java.util.concurrent.TimeUnit.MINUTES;
 import static org.zerionproject.core.util.AndroidUtils.getImmutableFlags;
 import static com.professor.zerion.android.settings.SecurityFragment.PREF_SCREEN_LOCK;
-import static com.professor.zerion.android.settings.SecurityFragment.PREF_SCREEN_LOCK_SIGN_OUT;
 import static com.professor.zerion.android.settings.SecurityFragment.PREF_SCREEN_LOCK_TIMEOUT;
 import static com.professor.zerion.android.settings.SettingsFragment.SETTINGS_NAMESPACE;
 import static com.professor.zerion.android.util.UiUtils.hasScreenLock;
@@ -120,12 +119,14 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 	public void startService() {
 		signedInAt = elapsedRealtime();
 		loadSettings();
+		SignOutTile.refresh(appContext);
 	}
 
 	@Override
 	public void stopService() {
 		timeoutMinutes = timeoutNever;
 		cancelAlarms();
+		SignOutTile.refresh(appContext);
 	}
 
 	private void cancelAlarms() {
@@ -184,7 +185,8 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 				(long) (remainingMs / ALARM_WINDOW_FACTOR));
 	}
 
-	private void signOutNow() {
+	@Override
+	public void signOutNow() {
 		if (!signingOut.compareAndSet(false, true)) return;
 		setLocked(true);
 		BackgroundSignOut.signOut(appContext);
@@ -311,8 +313,8 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 		lockable.postValue(newValue);
 		timeoutMinutes = settings.getInt(PREF_SCREEN_LOCK_TIMEOUT,
 				timeoutDefault);
-		signOutOnTimeout = settings.getBoolean(PREF_SCREEN_LOCK_SIGN_OUT,
-				false);
+		signOutOnTimeout = LockTimeoutAction.of(settings, timeoutNever,
+				timeoutDefault) == LockTimeoutAction.SIGN_OUT;
 	}
 
 	private boolean timeoutEnabled() {

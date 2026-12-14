@@ -12,5 +12,6 @@ public interface LockManager {
     void onActivityStart();
     void onActivityStop();
     void onSignOutAlarm();
+    void signOutNow();
     androidx.lifecycle.LiveData<Boolean> isLockable();
 }

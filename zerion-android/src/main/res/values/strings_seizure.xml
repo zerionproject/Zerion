@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="sz_lock_timeout_sign_out_summary">Sign out. This closes your account and clears its keys from memory. While you are signed out, no messages arrive and nothing is sent until you sign in again.</string>
+	<string name="sz_lock_timeout_action_explained">Lock keeps you signed in. Sign out closes your account and clears its keys from memory. While you are signed out, no messages arrive and nothing is sent until you sign in again.</string>
+	<string name="sz_tile_label">Sign out</string>
+	<string name="sz_tile_row_title">Sign out from quick settings</string>
+	<string name="sz_tile_row_summary_add">Adds a Sign out button to quick settings. It works on a locked phone without unlocking it. The button shows only the words Sign out and whether you are signed in. Tap to add it.</string>
+	<string name="sz_tile_row_summary_manual">Zerion has a Sign out button for quick settings. It works on a locked phone without unlocking it. The button shows only the words Sign out and whether you are signed in. To add it, open quick settings, tap the edit button and drag Sign out into your tiles.</string>
+	<string name="sz_tile_added">Sign out is now in quick settings</string>
+	<string name="sz_tile_already_added">Sign out is already in quick settings</string>
+</resources>

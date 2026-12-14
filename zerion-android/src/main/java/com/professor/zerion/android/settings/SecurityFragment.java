@@ -1,8 +1,10 @@
 package com.professor.zerion.android.settings;
 
+import android.app.StatusBarManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.drawable.Icon;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,6 +18,8 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
+import com.professor.zerion.android.account.LockTimeoutAction;
+import com.professor.zerion.android.account.SignOutTile;
 import com.professor.zerion.android.login.ChangePasswordActivity;
 import com.professor.zerion.android.panic.PanicPreferencesActivity;
 import com.professor.zerion.android.panic.WipePasswordManager;
@@ -29,9 +33,11 @@ import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import static android.os.Build.VERSION.SDK_INT;
 import static com.professor.zerion.android.AppModule.getAndroidComponent;
 import static com.professor.zerion.android.util.UiUtils.hasScreenLock;
 
@@ -196,6 +202,8 @@ public class SecurityFragment extends Fragment {
 								}
 							});
 				});
+
+		setupSignOutTileRow(view);
 
 		defaultTimerCard.setOnClickListener(v -> showDefaultTimerDialog());
 		updateDefaultTimerDisplay();
@@ -610,9 +618,7 @@ public class SecurityFragment extends Fragment {
 		});
 		viewModel.getScreenLockSignOut().observe(getViewLifecycleOwner(),
 				signOut -> lockTimeoutActionValue.setText(
-						Boolean.TRUE.equals(signOut)
-								? R.string.pref_lock_timeout_action_sign_out_summary
-								: R.string.pref_lock_timeout_action_lock));
+						LockTimeoutAction.summary(Boolean.TRUE.equals(signOut))));
 	}
 
 	private boolean timeoutActionApplies() {
@@ -637,11 +643,54 @@ public class SecurityFragment extends Fragment {
 				viewModel.getScreenLockSignOut().getValue());
 		new ActionSheet(requireContext())
 				.title(getString(R.string.pref_lock_timeout_action_title))
+				.subtitle(getString(R.string.sz_lock_timeout_action_explained))
 				.option(entries[0], !signOut, () -> viewModel.settingsStore
 						.putBoolean(PREF_SCREEN_LOCK_SIGN_OUT, false))
 				.option(entries[1], signOut, () -> viewModel.settingsStore
 						.putBoolean(PREF_SCREEN_LOCK_SIGN_OUT, true))
 				.show();
+	}
+
+	private void setupSignOutTileRow(View view) {
+		View row = view.findViewById(R.id.sz_sign_out_tile_card);
+		TextView summary = view.findViewById(R.id.sz_sign_out_tile_summary);
+		boolean canAsk = SDK_INT >= 33;
+		summary.setText(canAsk ? R.string.sz_tile_row_summary_add
+				: R.string.sz_tile_row_summary_manual);
+		view.findViewById(R.id.sz_sign_out_tile_chevron).setVisibility(
+				canAsk ? View.VISIBLE : View.GONE);
+		if (canAsk) {
+			row.setOnClickListener(v -> askToAddSignOutTile());
+		} else {
+			row.setOnClickListener(null);
+			row.setClickable(false);
+			row.setFocusable(false);
+		}
+	}
+
+	@RequiresApi(33)
+	private void askToAddSignOutTile() {
+		Context context = requireContext().getApplicationContext();
+		StatusBarManager bar = context.getSystemService(StatusBarManager.class);
+		if (bar == null) return;
+		try {
+			bar.requestAddTileService(SignOutTile.component(context),
+					getString(R.string.sz_tile_label),
+					Icon.createWithResource(context,
+							R.drawable.sz_ic_tile_sign_out),
+					context.getMainExecutor(),
+					result -> {
+						if (!isAdded()) return;
+						if (result == StatusBarManager
+								.TILE_ADD_REQUEST_RESULT_TILE_ADDED) {
+							showToast(R.string.sz_tile_added);
+						} else if (result == StatusBarManager
+								.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
+							showToast(R.string.sz_tile_already_added);
+						}
+					});
+		} catch (RuntimeException ignored) {
+		}
 	}
 
 	private void updateTimeoutDisplay(String timeout) {
