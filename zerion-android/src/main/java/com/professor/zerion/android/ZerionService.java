@@ -24,6 +24,7 @@ import org.zerionproject.core.api.system.AndroidExecutor;
 import org.zerionproject.core.api.system.Clock;
 import org.zerionproject.core.util.AndroidUtils;
 import com.professor.zerion.R;
+import com.professor.zerion.android.account.SignOutTile;
 import com.professor.zerion.android.logout.HideUiActivity;
 import com.professor.zerion.android.util.CacheSweeper;
 import com.professor.zerion.android.api.AndroidNotificationManager;
@@ -114,11 +115,22 @@ public class ZerionService extends Service {
 
 	static final long EXIT_GRACE_MS = 10_000L;
 
+	static final long EXIT_STUCK_AFTER_MS = EXIT_GRACE_MS;
+
+	static volatile long exitStuckAfterMs = EXIT_STUCK_AFTER_MS;
+
+	private static final java.util.concurrent.atomic.AtomicLong exitSerial =
+			new java.util.concurrent.atomic.AtomicLong(0L);
+
+	private static final AtomicBoolean exitFinishing = new AtomicBoolean(false);
+
 	public static void cancelPendingExit() {
 		Thread previousWatchdog = pendingKillWatchdog.getAndSet(null);
 		if (previousWatchdog != null) previousWatchdog.interrupt();
 		exitInProgress.set(false);
 		exitStartedAt.set(0L);
+		exitFinishing.set(false);
+		exitSerial.incrementAndGet();
 	}
 
 	public static boolean isSpent(LifecycleManager.LifecycleState state) {
@@ -270,6 +282,11 @@ public class ZerionService extends Service {
 	@Override
 	public int onStartCommand(Intent intent, int flags, int startId) {
 		if (com.professor.zerion.android.AppModule.isSecureStorageFailed(this)) {
+			if (intent != null && ACTION_EXIT.equals(intent.getAction())) {
+				Context ctx = getApplicationContext();
+				ExitPath.clearMemory(ctx);
+				ExitPath.stopAndExit(ctx, ExitPath.lifecycleOf(ctx));
+			}
 			stopSelf();
 			return START_NOT_STICKY;
 		}
@@ -286,10 +303,7 @@ public class ZerionService extends Service {
 					lockManager.onSignOutAlarm();
 				}
 			} else if (ACTION_EXIT.equals(action)) {
-				if (exitInProgress.compareAndSet(false, true)) {
-					exitStartedAt.set(android.os.SystemClock.elapsedRealtime());
-					shutdownFromBackground();
-				}
+				onExitRequest();
 			} else if (ACTION_PAUSE.equals(action)) {
 				shutdown(true);
 			}
@@ -315,6 +329,7 @@ public class ZerionService extends Service {
 			} catch (IllegalArgumentException e) {
 			}
 		}
+		SignOutTile.refresh(getApplicationContext());
 	}
 
 	@Override
@@ -382,6 +397,49 @@ public class ZerionService extends Service {
 		startActivity(i);
 	}
 
+	private void onExitRequest() {
+		Context ctx = getApplicationContext();
+		ExitPath.clearMemory(ctx);
+		if (app == null || accountManager == null
+				|| !accountManager.hasDatabaseKey()) {
+			ExitPath.stopAndExit(ctx, ExitPath.lifecycleOf(ctx));
+			return;
+		}
+		if (exitInProgress.compareAndSet(false, true)) {
+			exitStartedAt.set(android.os.SystemClock.elapsedRealtime());
+			watchForStuckExit(ctx, exitSerial.incrementAndGet());
+			shutdownFromBackground();
+		} else if (exitStuck(android.os.SystemClock.elapsedRealtime(),
+				exitStartedAt.get(), exitStuckAfterMs, exitFinishing.get())) {
+			ExitPath.stopAndExit(ctx, lifecycleManager);
+		}
+	}
+
+	static boolean exitStuck(long now, long startedAt, long stuckAfterMs,
+			boolean finishing) {
+		if (finishing || startedAt == 0L) return false;
+		return now - startedAt >= stuckAfterMs;
+	}
+
+	private void watchForStuckExit(Context ctx, long serial) {
+		long wait = exitStuckAfterMs;
+		LifecycleManager lifecycle = lifecycleManager;
+		Thread watch = new Thread(() -> {
+			try {
+				Thread.sleep(wait);
+			} catch (InterruptedException e) {
+				return;
+			}
+			if (exitSerial.get() != serial || !exitInProgress.get()
+					|| exitFinishing.get()) {
+				return;
+			}
+			ExitPath.stopAndExit(ctx, lifecycle);
+		}, "ExitWatch");
+		watch.setDaemon(true);
+		watch.start();
+	}
+
 	private void shutdownFromBackground() {
 		wakeLockManager.runWakefully(() -> {
 				try {
@@ -397,6 +455,9 @@ public class ZerionService extends Service {
 					} catch (InterruptedException e) {
 						Thread.currentThread().interrupt();
 					}
+					ExitPath.sweepWithin(getApplicationContext(),
+							ExitPath.SWEEP_LIMIT_MS);
+					exitFinishing.set(true);
 
 					if (!app.isInstrumentationTest()) {
 						androidExecutor.runOnUiThread(() -> {
