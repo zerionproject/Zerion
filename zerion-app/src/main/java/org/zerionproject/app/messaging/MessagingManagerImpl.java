@@ -165,6 +165,9 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 	@Nullable
 	private volatile org.zerionproject.app.api.messaging.InvitationCards
 			invitationCards;
+	@Nullable
+	private volatile org.zerionproject.app.api.messaging.ConversationRemoval
+			conversationRemoval;
 	private final DatabaseComponent db;
 	private final ClientHelper clientHelper;
 	private final MetadataParser metadataParser;
@@ -386,7 +389,11 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 	@Override
 	public void removingContact(Transaction txn, Contact c) throws DbException {
 		forgetOpenedSecretNotes(txn, c.getId());
-		db.removeGroup(txn, getContactGroup(c));
+		Group g = getContactGroup(c);
+		org.zerionproject.app.api.messaging.ConversationRemoval removal =
+				conversationRemoval;
+		if (removal != null) removal.removing(txn, c, g.getId());
+		db.removeGroup(txn, g);
 	}
 
 	@Override
@@ -1709,6 +1716,12 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 	public void setInvitationCards(@Nullable org.zerionproject.app.api
 			.messaging.InvitationCards cards) {
 		invitationCards = cards;
+	}
+
+	@Override
+	public void setConversationRemoval(@Nullable org.zerionproject.app.api
+			.messaging.ConversationRemoval removal) {
+		conversationRemoval = removal;
 	}
 
 	private Collection<MessageId> conversationRecords(Transaction txn,

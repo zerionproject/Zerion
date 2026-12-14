@@ -363,6 +363,9 @@ post body type 5); this section describes the behaviour.
 - A post is named by its post identity, a hash of what its signature covers,
   the same on every device, not by a message id: a member holds one copy of
   its own post per member it sent it to, and every copy has the same identity.
+  From 3.0.20 a member alone in its group, or whose only recipient contact of
+  the post was deleted, holds one copy that is never sent; deleting the post
+  removes it like any other copy.
 - Only the author can delete a post for everyone. The delete is a signed group
   record (msgType 47, a hybrid signature under its own label) that names the
   post and the author's key; a receiver applies it only when it comes from a

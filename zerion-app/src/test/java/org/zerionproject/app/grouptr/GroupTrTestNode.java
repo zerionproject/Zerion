@@ -117,6 +117,11 @@ final class GroupTrTestNode {
 
 	private final Map<ContactId, Contact> contacts = new LinkedHashMap<>();
 	private final Map<ContactId, Group> contactGroups = new HashMap<>();
+	private final Group ownStore = new Group(new GroupId(getRandomId()),
+			new ClientId("own"), 0, new byte[0]);
+	private final Set<GroupId> groups = new HashSet<>();
+	private final Map<MessageId, Boolean> sharedFlags = new HashMap<>();
+	private boolean failKeeping = false;
 	private final Map<GroupId, Map<MessageId, BdfDictionary>> store =
 			new HashMap<>();
 	private final Set<MessageId> read = new HashSet<>();
@@ -212,7 +217,12 @@ final class GroupTrTestNode {
 						}),
 				userMessages::add,
 				new org.zerionproject.app.messaging.UnsignedFormsMemory(db,
-						settingsManager, contactManager, messagingManager));
+						settingsManager, contactManager, messagingManager),
+				fake(org.zerionproject.core.api.client.ContactGroupFactory
+						.class, (name, args) -> {
+							if (name.equals("createLocalGroup")) return ownStore;
+							throw new UnsupportedOperationException(name);
+						}));
 	}
 
 	void restart() throws Exception {
@@ -244,6 +254,33 @@ final class GroupTrTestNode {
 		}
 		manager.eventOccurred(new org.zerionproject.core.api.contact.event
 				.ContactRemovedEvent(id));
+	}
+
+	void removeContactThroughMessaging(ContactId id) throws Exception {
+		Contact c = contacts.get(id);
+		if (c == null) throw new AssertionError("no contact");
+		Transaction txn = begin(false);
+		try {
+			manager.keepOwnPostsOf(txn, c, contactGroup(id).getId());
+		} finally {
+			end();
+		}
+		removeContact(id);
+	}
+
+	List<MessageId> keptUnshared() {
+		Map<MessageId, BdfDictionary> held = store.get(ownStore.getId());
+		return held == null ? new ArrayList<>() : new ArrayList<>(held.keySet());
+	}
+
+	boolean isShared(MessageId id) {
+		Boolean shared = sharedFlags.get(id);
+		if (shared == null) throw new AssertionError("not stored");
+		return shared;
+	}
+
+	void failKeeping(boolean fail) {
+		failKeeping = fail;
 	}
 
 	void announceMinorVersion(ContactId c, int minor) {
@@ -1028,6 +1065,11 @@ final class GroupTrTestNode {
 						(ContactId) a[1], sentCopies.contains(id),
 						acknowledgedCopies.contains(id));
 			}
+			case "containsGroup":
+				return groups.contains((GroupId) a[1]);
+			case "addGroup":
+				groups.add(((Group) a[1]).getId());
+				return null;
 			case "startCleanupTimer": {
 				MessageId id = (MessageId) a[1];
 				Long d = durations.get(id);
@@ -1111,6 +1153,18 @@ final class GroupTrTestNode {
 				break;
 			case "addLocalMessage": {
 				Message m = (Message) a[a.length == 5 ? 1 : 0];
+				sharedFlags.put(m.getId(), (Boolean) a[a.length == 5 ? 3 : 2]);
+				if (m.getGroupId().equals(ownStore.getId())) {
+					if (failKeeping || !groups.contains(m.getGroupId())) {
+						throw new org.zerionproject.core.api.db.DbException();
+					}
+					messages.put(m.getId(), m);
+					BdfDictionary meta =
+							(BdfDictionary) a[a.length == 5 ? 2 : 1];
+					store.computeIfAbsent(m.getGroupId(),
+							k -> new LinkedHashMap<>()).put(m.getId(), meta);
+					return null;
+				}
 				if (failingCopies.contains(contactOf(m.getGroupId()))) {
 					throw new org.zerionproject.core.api.db.DbException();
 				}

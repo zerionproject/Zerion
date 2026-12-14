@@ -262,6 +262,21 @@ to 64 KiB on the receiving side; the first start of version 8 converts every
 stored post once, which also makes the sender's own earlier posts larger than
 64 KiB readable again.
 
+From 3.0.20 a sender whose group has no other member keeps each of its posts
+as one copy that is never sent and never offered to any contact: a local
+message of the device (`GroupTrManagerImpl.keepUnshared`), in the same
+encrypted database, with the same record and metadata as a sent copy. So the
+post is still shown after a restart; up to 3.0.19 such a post was held in
+memory only and was gone after a restart. The device keeps such a copy too
+when a contact is deleted whose conversation held the only copy of one of its
+own posts (`keepOwnPostsOf`, called by the messaging client just before the
+conversation is removed); a post of another member is not kept that way. A
+member that joins later gets none of these posts, as with every post made
+before a member joined, and nothing new is sent. Deleting the post for this
+device or for everyone, removing the group from the device, leaving it or
+dissolving it removes the copy, and so does the sweep at the next start once
+the group is no longer held.
+
 A post's auto-delete timer is the one its sender signed (slot 8). Where the
 group has a disappearing timer (msgType 46) that is shorter, or the post
 carries none, the group's timer applies to the post on the receiving device.
@@ -281,7 +296,10 @@ is kept at most 7 days). Every stored copy is due
 for cleanup when its timer runs out; the group screen hides the post at the
 same moment. An earlier version counted every copy from the sender's
 timestamp and scanned every stored post at each start to find expired ones;
-version 8 relies on the cleanup timers.
+version 8 relies on the cleanup timers. A copy the sender keeps without
+sending it (from 3.0.20, see above) starts its timer when it is stored; one
+kept because a deleted contact held the only copy is due when the post leaves
+the screen.
 
 ### Post identity
 
@@ -2737,7 +2755,10 @@ post "sent" too, because this device still holds that unacknowledged copy.
 A member skipped for an old app, or whose copy could not be stored, has no
 copy on this device, so once that member is removed the post can turn
 "delivered". Deleting a contact also deletes the copies held for it, which
-then no longer count. Message info names the same state.
+then no longer count. When those were the only copies of the post, from
+3.0.20 the device keeps one copy that is never sent (see the storage of
+msgType 32), so the post stays after a restart and shows its time only.
+Message info names the same state.
 
 The device knows which stored messages are copies of its own posts from
 sending them and from reading them when the group's posts are loaded, and

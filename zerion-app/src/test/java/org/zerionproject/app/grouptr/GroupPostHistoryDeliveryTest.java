@@ -77,7 +77,27 @@ public class GroupPostHistoryDeliveryTest extends BrambleMockTestCase {
 			clock, context.mock(org.zerionproject.core.api.system
 					.TaskScheduler.class), id -> {
 				}, new org.zerionproject.app.messaging.UnsignedFormsMemory(db,
-						settingsManager, contactManager, messagingManager));
+						settingsManager, contactManager, messagingManager),
+			new org.zerionproject.core.api.client.ContactGroupFactory() {
+
+				@Override
+				public Group createLocalGroup(ClientId clientId,
+						int majorVersion) {
+					return getGroup(clientId, majorVersion);
+				}
+
+				@Override
+				public Group createContactGroup(ClientId clientId,
+						int majorVersion, Contact contact) {
+					throw new UnsupportedOperationException();
+				}
+
+				@Override
+				public Group createContactGroup(ClientId clientId,
+						int majorVersion, AuthorId a, AuthorId b) {
+					throw new UnsupportedOperationException();
+				}
+			});
 
 	@Test
 	public void aMembersPostDeliveredByAStrangerStaysHidden()
@@ -138,6 +158,9 @@ public class GroupPostHistoryDeliveryTest extends BrambleMockTestCase {
 			will(returnValue(local));
 			allowing(contactManager).getContacts(txn);
 			will(returnValue(contacts));
+			allowing(db).containsGroup(with(txn), with(any(
+					org.zerionproject.core.api.sync.GroupId.class)));
+			will(returnValue(false));
 			for (Map.Entry<Contact, Map<MessageId, BdfDictionary>> e
 					: stored.entrySet()) {
 				Group g = getGroup(new ClientId("test"), 0);

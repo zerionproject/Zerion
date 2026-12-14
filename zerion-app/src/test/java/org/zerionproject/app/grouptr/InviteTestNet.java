@@ -128,6 +128,9 @@ final class InviteTestNet {
 		private final List<Packet> outbox = new ArrayList<>();
 		private final Map<ContactId, Contact> contacts = new LinkedHashMap<>();
 		private final Map<ContactId, Group> contactGroups = new HashMap<>();
+		private final Group ownStore = new Group(new GroupId(getRandomId()),
+				new ClientId("own"), 0, new byte[0]);
+		private final java.util.Set<GroupId> groups = new java.util.HashSet<>();
 		private final Map<ContactId, Integer> versions = new HashMap<>();
 		@Nullable
 		Long clockOverride = null;
@@ -210,7 +213,12 @@ final class InviteTestNet {
 								return null;
 							}),
 					id -> {
-				}, memory);
+				}, memory,
+					fake(org.zerionproject.core.api.client.ContactGroupFactory
+							.class, (n, a) -> {
+								if (n.equals("createLocalGroup")) return ownStore;
+								throw new UnsupportedOperationException(n);
+							}));
 		}
 
 		void runScheduled() {
@@ -335,6 +343,11 @@ final class InviteTestNet {
 					return null;
 				case "startCleanupTimer":
 					return -1L;
+				case "containsGroup":
+					return groups.contains((GroupId) a[1]);
+				case "addGroup":
+					groups.add(((Group) a[1]).getId());
+					return null;
 				default:
 					throw new UnsupportedOperationException(n);
 			}
@@ -399,6 +412,7 @@ final class InviteTestNet {
 							(GroupId) a[0], (Long) a[1], (byte[]) a[2]);
 				case "addLocalMessage": {
 					Message m = (Message) a[a.length == 5 ? 1 : 0];
+					if (m.getGroupId().equals(ownStore.getId())) return null;
 					Node to = nodeFor(contactOf(m.getGroupId()));
 					BdfList sentBody = decode(m.getBody());
 					java.util.function.Function<BdfList, Exception> failing =

@@ -280,4 +280,8 @@ public interface MessagingManager extends ConversationClient {
 
 	default void setInvitationCards(@Nullable InvitationCards cards) {
 	}
+
+	default void setConversationRemoval(
+			@Nullable ConversationRemoval removal) {
+	}
 }

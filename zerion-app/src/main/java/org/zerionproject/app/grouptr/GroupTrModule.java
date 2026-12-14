@@ -23,6 +23,7 @@ public class GroupTrModule {
 			MessagingManager messagingManager, GroupTrManagerImpl manager) {
 		lifecycleManager.registerOpenDatabaseHook(manager);
 		messagingManager.setInvitationCards(manager::invitationStillOpen);
+		messagingManager.setConversationRemoval(manager::keepOwnPostsOf);
 		return manager;
 	}
 }

@@ -130,6 +130,9 @@ final class GroupTrPostRemovals {
 				byte[] localPub, BdfList record, long timestamp)
 				throws DbException;
 
+		Collection<MessageId> keptUnshared(Transaction txn,
+				BdfDictionary query) throws DbException;
+
 		void lowerUnread(byte[] groupId, int by);
 
 		void postsRemoved(byte[] groupId, List<byte[]> removed);
@@ -589,13 +592,24 @@ final class GroupTrPostRemovals {
 			query.put("messageType", (long) MessageTypes.GROUP_POST);
 			query.put("groupId", groupId);
 			if (author != null) query.put("groupSenderPubKey", author);
-			for (Contact c : contactManager.getContacts(txn)) {
-				GroupId cg = messagingManager.getContactGroup(c).getId();
+			List<Contact> holders =
+					new ArrayList<>(contactManager.getContacts(txn));
+			holders.add(null);
+			for (Contact c : holders) {
 				Collection<MessageId> ids;
-				try {
-					ids = clientHelper.getMessageIds(txn, cg, query);
-				} catch (FormatException ex) {
-					continue;
+				if (c == null) {
+					BdfDictionary own = new BdfDictionary(query);
+					own.put("groupSenderPubKey", localPub);
+					ids = author == null || Arrays.equals(author, localPub)
+							? host.keptUnshared(txn, own)
+							: Collections.emptyList();
+				} else {
+					GroupId cg = messagingManager.getContactGroup(c).getId();
+					try {
+						ids = clientHelper.getMessageIds(txn, cg, query);
+					} catch (FormatException ex) {
+						continue;
+					}
 				}
 				for (MessageId id : ids) {
 					BdfDictionary meta;
