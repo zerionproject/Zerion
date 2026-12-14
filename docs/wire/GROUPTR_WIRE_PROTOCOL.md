@@ -275,7 +275,13 @@ member that joins later gets none of these posts, as with every post made
 before a member joined, and nothing new is sent. Deleting the post for this
 device or for everyone, removing the group from the device, leaving it or
 dissolving it removes the copy, and so does the sweep at the next start once
-the group is no longer held.
+the group is no longer held. A copy kept while the sender was the only member
+is marked as never sent (`groupNeverSent`); deleting such a post for everyone
+removes it on the device and sends no msgType 47 record, because no member
+ever had it. A copy kept after a contact was deleted was sent, so deleting it
+for everyone sends the record as before. The local group that holds these
+copies is removed once it holds no message anymore and is created again when
+needed.
 
 A post's auto-delete timer is the one its sender signed (slot 8). Where the
 group has a disappearing timer (msgType 46) that is shorter, or the post
