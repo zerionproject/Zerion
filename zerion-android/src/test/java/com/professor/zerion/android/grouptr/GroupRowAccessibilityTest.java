@@ -104,6 +104,7 @@ public class GroupRowAccessibilityTest {
 
 	@Before
 	public void setUp() throws Exception {
+		forgetSnackbars();
 		groupId = StringUtils.fromHexString(GROUP_HEX);
 		ProbeConversation.io.clear();
 		manager = mock(GroupTrManager.class);
@@ -417,6 +418,14 @@ public class GroupRowAccessibilityTest {
 	public void tearDown() {
 		controller.pause().stop().destroy();
 		runIo();
+	}
+
+	private static void forgetSnackbars() throws Exception {
+		Field f = Class.forName(
+				"com.google.android.material.snackbar.SnackbarManager")
+				.getDeclaredField("snackbarManager");
+		f.setAccessible(true);
+		f.set(null, null);
 	}
 
 	private static void idle() {
