@@ -279,6 +279,20 @@ final class GroupTrTestNode {
 		return shared;
 	}
 
+	boolean holdsKeptStore() {
+		return groups.contains(ownStore.getId());
+	}
+
+	void runCleanupOfKept() throws Exception {
+		List<MessageId> due = keptUnshared();
+		Transaction txn = begin(false);
+		try {
+			manager.deleteKeptCopies(txn, ownStore.getId(), due);
+		} finally {
+			end();
+		}
+	}
+
 	void failKeeping(boolean fail) {
 		failKeeping = fail;
 	}
@@ -1070,6 +1084,20 @@ final class GroupTrTestNode {
 			case "addGroup":
 				groups.add(((Group) a[1]).getId());
 				return null;
+			case "removeGroup": {
+				GroupId g = ((Group) a[1]).getId();
+				groups.remove(g);
+				Map<MessageId, BdfDictionary> held = store.remove(g);
+				if (held != null) {
+					for (MessageId m : held.keySet()) messages.remove(m);
+				}
+				return null;
+			}
+			case "getMessageIds": {
+				Map<MessageId, BdfDictionary> held = store.get((GroupId) a[1]);
+				return held == null ? new ArrayList<MessageId>()
+						: new ArrayList<>(held.keySet());
+			}
 			case "startCleanupTimer": {
 				MessageId id = (MessageId) a[1];
 				Long d = durations.get(id);

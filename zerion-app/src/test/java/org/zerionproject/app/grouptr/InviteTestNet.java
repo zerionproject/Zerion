@@ -348,6 +348,11 @@ final class InviteTestNet {
 				case "addGroup":
 					groups.add(((Group) a[1]).getId());
 					return null;
+				case "removeGroup":
+					groups.remove(((Group) a[1]).getId());
+					return null;
+				case "getMessageIds":
+					return new ArrayList<MessageId>();
 				default:
 					throw new UnsupportedOperationException(n);
 			}

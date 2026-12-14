@@ -133,6 +133,8 @@ final class GroupTrPostRemovals {
 		Collection<MessageId> keptUnshared(Transaction txn,
 				BdfDictionary query) throws DbException;
 
+		void keptCopiesRemoved(Transaction txn) throws DbException;
+
 		void lowerUnread(byte[] groupId, int by);
 
 		void postsRemoved(byte[] groupId, List<byte[]> removed);
@@ -584,6 +586,8 @@ final class GroupTrPostRemovals {
 			throws DbException {
 		String ns = namespace(groupId);
 		List<MessageId> copies = new ArrayList<>();
+		Set<String> sent = new HashSet<>();
+		boolean[] keptRemoved = {false};
 		db.transaction(false, txn -> {
 			byte[] localPub = host.localKey(txn, groupId);
 			Settings stored = settingsManager.getSettings(txn, ns);
@@ -619,6 +623,14 @@ final class GroupTrPostRemovals {
 					} catch (NoSuchMessageException | FormatException ex) {
 						continue;
 					}
+					boolean neverSent;
+					try {
+						neverSent = c == null && meta.getBoolean(
+								GroupTrConstants.MSG_KEY_GROUP_NEVER_SENT,
+								false);
+					} catch (FormatException ex) {
+						neverSent = false;
+					}
 					Copy copy = host.describe(groupId, meta, localPub);
 					if (copy == null) continue;
 					String hex = toHexString(copy.identity);
@@ -632,10 +644,18 @@ final class GroupTrPostRemovals {
 					foundStored.put(hex, wanted.get(hex));
 					senders.put(hex, toHexString(copy.sender));
 					copies.add(id);
+					if (!neverSent) sent.add(hex);
+					if (c == null) keptRemoved[0] = true;
 				}
 			}
 			if (beforeRemoval != null) {
-				beforeRemoval.inTransaction(txn, foundStored);
+				Map<String, byte[]> announced = new LinkedHashMap<>();
+				for (Map.Entry<String, byte[]> e : foundStored.entrySet()) {
+					if (sent.contains(e.getKey())) {
+						announced.put(e.getKey(), e.getValue());
+					}
+				}
+				beforeRemoval.inTransaction(txn, announced);
 			}
 			for (MessageId id : copies) {
 				try {
@@ -643,6 +663,7 @@ final class GroupTrPostRemovals {
 				} catch (NoSuchMessageException gone) {
 				}
 			}
+			if (keptRemoved[0]) host.keptCopiesRemoved(txn);
 			found.addAll(foundStored.keySet());
 			Entries deleted = Entries.parse(stored.get(KEY_DELETED), now);
 			Entries pending = Entries.parse(stored.get(KEY_PENDING), now);

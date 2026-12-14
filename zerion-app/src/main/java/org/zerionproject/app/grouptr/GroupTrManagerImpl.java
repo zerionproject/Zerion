@@ -6035,6 +6035,7 @@ class GroupTrManagerImpl
 									.NoSuchMessageException ignored) {
 							}
 						}
+						dropKeptStoreIfEmpty(txn);
 					});
 					sweepFailure = null;
 					break;
@@ -6216,6 +6217,7 @@ class GroupTrManagerImpl
 				BdfDictionary keptMeta = ownPostMetadata(groupId, epoch,
 						localPub, finalSenderName, body, bodyHash, timestamp,
 						effectiveTtl, sig);
+				keptMeta.put(GroupTrConstants.MSG_KEY_GROUP_NEVER_SENT, true);
 				db.transaction(false, txn -> {
 					MessageId kept = keepUnshared(txn, timestamp, msgBody,
 							keptMeta);
@@ -6440,6 +6442,11 @@ class GroupTrManagerImpl
 		public Collection<MessageId> keptUnshared(Transaction txn,
 				BdfDictionary query) throws DbException {
 			return GroupTrManagerImpl.this.keptUnshared(txn, query);
+		}
+
+		@Override
+		public void keptCopiesRemoved(Transaction txn) throws DbException {
+			dropKeptStoreIfEmpty(txn);
 		}
 
 		@Override
@@ -7170,7 +7177,39 @@ class GroupTrManagerImpl
 						.NoSuchMessageException gone) {
 				}
 			}
+			dropKeptStoreIfEmpty(txn);
 		});
+	}
+
+	private void dropKeptStoreIfEmpty(Transaction txn) throws DbException {
+		if (!db.containsGroup(txn, ownStore.getId())) return;
+		if (!db.getMessageIds(txn, ownStore.getId()).isEmpty()) return;
+		db.removeGroup(txn, ownStore);
+	}
+
+	void deleteKeptCopies(Transaction txn,
+			org.zerionproject.core.api.sync.GroupId g,
+			Collection<MessageId> ids) throws DbException {
+		for (MessageId id : ids) {
+			try {
+				db.removeMessage(txn, id);
+			} catch (org.zerionproject.core.api.db
+					.NoSuchMessageException gone) {
+			}
+		}
+		if (g.equals(ownStore.getId())) dropKeptStoreIfEmpty(txn);
+	}
+
+	private static final class KeptScope {
+
+		private final byte[] localPub;
+		private final List<org.zerionproject.core.api.sync.GroupId> holders;
+
+		private KeptScope(byte[] localPub,
+				List<org.zerionproject.core.api.sync.GroupId> holders) {
+			this.localPub = localPub;
+			this.holders = holders;
+		}
 	}
 
 	void keepOwnPostsOf(Transaction txn, Contact c,
@@ -7186,8 +7225,8 @@ class GroupTrManagerImpl
 		}
 		if (ids.isEmpty()) return;
 		long now = clock.currentTimeMillis();
-		Map<String, byte[]> localKeys = new HashMap<>();
-		Map<String, java.util.Set<String>> heldElsewhere = new HashMap<>();
+		Map<String, KeptScope> scopes = new HashMap<>();
+		java.util.Set<String> keptNow = new java.util.HashSet<>();
 		for (MessageId id : ids) {
 			BdfDictionary meta = readStoredMetadata(txn, id);
 			if (meta == null) continue;
@@ -7195,27 +7234,24 @@ class GroupTrManagerImpl
 				byte[] groupId = meta.getOptionalRaw("groupId");
 				if (groupId == null) continue;
 				String hex = toHexString(groupId);
-				byte[] localPub = localKeys.get(hex);
-				if (localPub == null) {
-					if (!holdsGroup(txn, groupId)) continue;
-					localPub = localKeyIn(txn, groupId);
-					localKeys.put(hex, localPub);
+				KeptScope scope;
+				if (scopes.containsKey(hex)) {
+					scope = scopes.get(hex);
+				} else {
+					scope = keptScope(txn, groupId, conversation);
+					scopes.put(hex, scope);
 				}
-				StoredRecord r = parseStoredPost(groupId, meta, localPub);
+				if (scope == null) continue;
+				StoredRecord r = parseStoredPost(groupId, meta, scope.localPub);
 				if (r == null || !r.post.isLocal()) continue;
 				if (now >= r.expiryTime()) continue;
 				if (r.state != null && r.state
 						!= MessagingManager.GROUP_POST_STATE_ACCEPTED) {
 					continue;
 				}
-				java.util.Set<String> held = heldElsewhere.get(hex);
-				if (held == null) {
-					held = ownPostsOutside(txn, groupId, localPub,
-							conversation);
-					heldElsewhere.put(hex, held);
-				}
-				if (!held.add(toHexString(postIdentity(
-						storedPostSignedInput(r))))) {
+				byte[] identity = postIdentity(storedPostSignedInput(r));
+				if (!keptNow.add(toHexString(identity))) continue;
+				if (heldElsewhere(txn, groupId, scope, r.bodyHash, identity)) {
 					continue;
 				}
 				Message m;
@@ -7228,49 +7264,85 @@ class GroupTrManagerImpl
 				}
 				BdfDictionary kept = new BdfDictionary(meta);
 				kept.remove(MessagingManager.MSG_KEY_MESH_GROUP_PENDING);
+				kept.remove(GroupTrConstants.MSG_KEY_GROUP_NEVER_SENT);
 				MessageId keptId = keepUnshared(txn, m.getTimestamp(),
 						m.getBody(), kept);
 				long expiry = r.expiryTime();
 				if (expiry != Long.MAX_VALUE) {
 					db.setCleanupDeadline(txn, keptId, expiry);
 				}
-			} catch (FormatException ex) {
+			} catch (FormatException | RuntimeException ex) {
 			}
 		}
 	}
 
-	private java.util.Set<String> ownPostsOutside(Transaction txn,
-			byte[] groupId, byte[] localPub,
+	@Nullable
+	private KeptScope keptScope(Transaction txn, byte[] groupId,
 			org.zerionproject.core.api.sync.GroupId conversation)
+			throws DbException, FormatException {
+		Settings stored = settingsManager.getSettings(txn, nsOf(groupId));
+		if (stored.isEmpty() || stored.getBoolean(S_REMOVED, false)) {
+			return null;
+		}
+		GroupTrState s = deserialize(groupId, stored);
+		byte[] localPub = localKeyIn(txn, groupId);
+		Reach reach = reach(txn, s);
+		List<org.zerionproject.core.api.sync.GroupId> holders =
+				new ArrayList<>();
+		List<byte[]> keys = new ArrayList<>();
+		keys.add(s.getCreatorPubKey());
+		for (GroupTrMember m : s.getMembers()) keys.add(m.getPubKey());
+		for (byte[] key : keys) {
+			if (Arrays.equals(key, localPub)) continue;
+			Contact holder = reach.contact(key);
+			if (holder == null) continue;
+			org.zerionproject.core.api.sync.GroupId cg =
+					messagingManager.getContactGroup(holder).getId();
+			if (cg.equals(conversation)) continue;
+			if (!holders.contains(cg)) holders.add(cg);
+		}
+		return new KeptScope(localPub, holders);
+	}
+
+	private boolean heldElsewhere(Transaction txn, byte[] groupId,
+			KeptScope scope, byte[] bodyHash, byte[] identity)
 			throws DbException {
 		BdfDictionary query = new BdfDictionary();
-		query.put("messageType", 32L);
-		query.put("groupId", groupId);
-		query.put("groupSenderPubKey", localPub);
-		List<MessageId> ids = new ArrayList<>(keptUnshared(txn, query));
-		for (Contact other : contactManager.getContacts(txn)) {
-			org.zerionproject.core.api.sync.GroupId cg =
-					messagingManager.getContactGroup(other).getId();
-			if (cg.equals(conversation)) continue;
+		query.put(MessagingManager.MSG_KEY_GROUP_BODY_HASH, bodyHash);
+		if (holdsCopy(txn, keptUnshared(txn, query), groupId, scope.localPub,
+				identity)) {
+			return true;
+		}
+		for (org.zerionproject.core.api.sync.GroupId cg : scope.holders) {
+			Collection<MessageId> ids;
 			try {
-				ids.addAll(clientHelper.getMessageIds(txn, cg, query));
+				ids = clientHelper.getMessageIds(txn, cg, query);
 			} catch (FormatException ex) {
+				continue;
+			}
+			if (holdsCopy(txn, ids, groupId, scope.localPub, identity)) {
+				return true;
 			}
 		}
-		java.util.Set<String> out = new java.util.HashSet<>();
+		return false;
+	}
+
+	private boolean holdsCopy(Transaction txn, Collection<MessageId> ids,
+			byte[] groupId, byte[] localPub, byte[] identity)
+			throws DbException {
 		for (MessageId id : ids) {
 			BdfDictionary meta = readStoredMetadata(txn, id);
 			if (meta == null) continue;
 			try {
 				StoredRecord r = parseStoredPost(groupId, meta, localPub);
-				if (r != null && r.post.isLocal()) {
-					out.add(toHexString(postIdentity(
-							storedPostSignedInput(r))));
+				if (r != null && r.post.isLocal() && Arrays.equals(identity,
+						postIdentity(storedPostSignedInput(r)))) {
+					return true;
 				}
 			} catch (FormatException ex) {
 			}
 		}
-		return out;
+		return false;
 	}
 
 	private MessageId dispatchToContact(Transaction txn, Contact c,

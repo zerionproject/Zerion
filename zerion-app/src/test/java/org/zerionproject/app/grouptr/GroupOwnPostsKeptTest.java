@@ -4,6 +4,8 @@ import org.junit.Test;
 import org.zerionproject.app.api.grouptr.GroupTrBody;
 import org.zerionproject.app.api.grouptr.GroupTrPost;
 import org.zerionproject.app.api.grouptr.GroupTrSendResult;
+import org.zerionproject.app.api.messaging.MessagingManager;
+import org.zerionproject.app.api.messaging.event.GroupSettingsChangedEvent;
 import org.zerionproject.core.api.contact.ContactId;
 import org.zerionproject.core.api.db.DbException;
 import org.zerionproject.core.api.settings.Settings;
@@ -28,7 +30,8 @@ import static org.zerionproject.core.util.StringUtils.toHexString;
 public class GroupOwnPostsKeptTest {
 
 	private static final long EPOCH = 4L;
-	private static final long HOUR = 60L * 60L * 1000L;
+	private static final long MINUTE = 60L * 1000L;
+	private static final long HOUR = 60L * MINUTE;
 
 	private final byte[] groupId = getRandomId();
 	private final byte[] creatorKey = key((byte) 1);
@@ -411,6 +414,196 @@ public class GroupOwnPostsKeptTest {
 		assertTrue(node.keptUnshared().isEmpty());
 		node.restart();
 		assertTrue(node.manager.getRecentPosts(groupId).isEmpty());
+	}
+
+	@Test
+	public void aShorterGroupTimerArrivingLaterReachesTheKeptCopy()
+			throws Exception {
+		GroupTrTestNode node = memberWithCreator();
+		ContactId owner = node.addContact(creatorKey);
+		node.manager.getRecentPosts(groupId);
+		long chosen = node.now;
+		node.now += MINUTE;
+		long postedAt = node.now;
+		node.manager.sendGroupPostReporting(groupId,
+				GroupTrBody.encodeText("hello"), 0L);
+		node.removeContactThroughMessaging(owner);
+		MessageId kept = node.keptUnshared().get(0);
+		assertNull(node.cleanupDeadline(kept));
+		ContactId ownerAgain = node.addContact(creatorKey);
+		node.now += MINUTE;
+
+		node.manager.eventOccurred(new GroupSettingsChangedEvent(ownerAgain,
+				groupId, HOUR, chosen, GroupTrTestNode.SIG,
+				GroupTrTestNode.SIGNED));
+
+		assertEquals(HOUR, node.group(groupId).getDefaultAutoDeleteTimerMs());
+		assertEquals("the owner's setting reaches back to the kept copy",
+				Long.valueOf(postedAt + HOUR), node.cleanupDeadline(kept));
+	}
+
+	@Test
+	public void deletingForEveryoneAPostNobodyGotSendsNothing()
+			throws Exception {
+		GroupTrTestNode node = groupOfOne();
+		GroupTrSendResult result = node.manager.sendGroupPostReporting(
+				groupId, GroupTrBody.encodeText("before"), 0L);
+		ContactId joined = node.addContact(aKey);
+		node.manager.addMember(groupId, aKey, "A");
+		node.sent.clear();
+
+		node.manager.deletePostsForEveryone(groupId,
+				Collections.singletonList(result.getPostId()));
+
+		assertTrue(node.keptUnshared().isEmpty());
+		assertTrue(node.manager.getRecentPosts(groupId).isEmpty());
+		assertNoDeleteRecord(node);
+		node.versionUpdated(joined, MessagingManager.MINOR_VERSION);
+		assertNoDeleteRecord(node);
+		node.restart();
+		assertTrue(node.manager.getRecentPosts(groupId).isEmpty());
+	}
+
+	@Test
+	public void deletingForEveryoneAPostKeptAfterItsRecipientWasDeletedTellsTheMembers()
+			throws Exception {
+		GroupTrTestNode node = new GroupTrTestNode(localKey);
+		node.putGroup(groupId, creatorKey, EPOCH, creator(creatorKey),
+				member(localKey, 1L), member(aKey, 1L));
+		ContactId owner = node.addContact(creatorKey);
+		GroupTrSendResult result = node.manager.sendGroupPostReporting(
+				groupId, GroupTrBody.encodeText("hello"), 0L);
+		node.removeContactThroughMessaging(owner);
+		assertEquals(1, node.keptUnshared().size());
+		ContactId member = node.addContact(aKey);
+		node.sent.clear();
+
+		node.manager.deletePostsForEveryone(groupId,
+				Collections.singletonList(result.getPostId()));
+
+		assertTrue(node.keptUnshared().isEmpty());
+		int records = 0;
+		for (GroupTrTestNode.Sent s : node.sent) {
+			if (s.body.getLong(0) == 47L) {
+				assertEquals(member, s.to);
+				assertArrayEquals(result.getPostId(), s.body.getRaw(4));
+				records++;
+			}
+		}
+		assertEquals("the post was sent, so its delete is sent too", 1,
+				records);
+	}
+
+	@Test
+	public void noKeptStoreRemainsAfterLeavingEveryGroup() throws Exception {
+		GroupTrTestNode node = memberWithCreator();
+		byte[] alone = getRandomId();
+		node.putGroup(alone, localKey, EPOCH, creator(localKey));
+		ContactId owner = node.addContact(creatorKey);
+		node.manager.sendGroupPostReporting(groupId,
+				GroupTrBody.encodeText("to the owner"), 0L);
+		node.manager.sendGroupPostReporting(alone,
+				GroupTrBody.encodeText("alone"), 0L);
+		node.removeContactThroughMessaging(owner);
+		assertEquals(2, node.keptUnshared().size());
+		assertTrue(node.holdsKeptStore());
+
+		node.manager.dissolveGroup(alone);
+		assertTrue("a copy of the other group is still held",
+				node.holdsKeptStore());
+		node.manager.leaveGroup(groupId);
+
+		assertTrue(node.keptUnshared().isEmpty());
+		assertFalse("the store is removed once it holds nothing",
+				node.holdsKeptStore());
+		node.restart();
+		assertFalse(node.holdsKeptStore());
+	}
+
+	@Test
+	public void theStoreIsRemovedWithItsLastDeletedPost() throws Exception {
+		GroupTrTestNode node = groupOfOne();
+		GroupTrSendResult result = node.manager.sendGroupPostReporting(
+				groupId, GroupTrBody.encodeText("hello"), 0L);
+		assertTrue(node.holdsKeptStore());
+
+		node.manager.deletePostsForMe(groupId,
+				Collections.singletonList(result.getPostId()));
+
+		assertFalse(node.holdsKeptStore());
+		node.manager.sendGroupPostReporting(groupId,
+				GroupTrBody.encodeText("again"), 0L);
+		assertTrue("it is made again when needed", node.holdsKeptStore());
+		node.restart();
+		assertEquals(1, node.manager.getRecentPosts(groupId).size());
+	}
+
+	@Test
+	public void theStoreIsRemovedWhenTheSweepEmptiesIt() throws Exception {
+		GroupTrTestNode node = groupOfOne();
+		node.manager.sendGroupPostReporting(groupId,
+				GroupTrBody.encodeText("hello"), 0L);
+		Settings state = node.namespace(GroupTrConstants.SETTINGS_NS_PREFIX
+				+ toHexString(groupId));
+		assertNotNull(state);
+		state.clear();
+
+		node.restart();
+
+		assertTrue(node.keptUnshared().isEmpty());
+		assertFalse(node.holdsKeptStore());
+	}
+
+	@Test
+	public void theStoreIsRemovedWhenTheTimerCleansUpItsLastCopy()
+			throws Exception {
+		GroupTrTestNode node = groupOfOne();
+		node.manager.sendGroupPostReporting(groupId,
+				GroupTrBody.encodeText("hello"), HOUR);
+		assertTrue(node.holdsKeptStore());
+
+		node.runCleanupOfKept();
+
+		assertTrue(node.keptUnshared().isEmpty());
+		assertFalse(node.holdsKeptStore());
+	}
+
+	@Test
+	public void keepingPostsCostsFollowTheCandidatesNotEveryPost()
+			throws Exception {
+		GroupTrTestNode node = new GroupTrTestNode(localKey);
+		node.putGroup(groupId, creatorKey, EPOCH, creator(creatorKey),
+				member(localKey, 1L), member(aKey, 1L));
+		node.addContact(aKey);
+		for (int i = 0; i < 40; i++) {
+			node.now += 1000L;
+			node.manager.sendGroupPostReporting(groupId,
+					GroupTrBody.encodeText("earlier " + i), 0L);
+		}
+		for (int i = 0; i < 30; i++) node.addContact(key((byte) (10 + i)));
+		ContactId owner = node.addContact(creatorKey);
+		node.now += 1000L;
+		node.manager.sendGroupPostReporting(groupId,
+				GroupTrBody.encodeText("hello"), 0L);
+		node.forgetReads();
+		int queriesBefore = node.queries();
+
+		node.removeContactThroughMessaging(owner);
+
+		assertTrue("the copy held for the other member is enough",
+				node.keptUnshared().isEmpty());
+		assertTrue("only the candidate and its other copy are read: "
+				+ node.metadataReads(), node.metadataReads() <= 2);
+		assertTrue("conversations of contacts outside the group are not"
+				+ " searched: " + (node.queries() - queriesBefore),
+				node.queries() - queriesBefore <= 3);
+	}
+
+	private void assertNoDeleteRecord(GroupTrTestNode node) throws Exception {
+		for (GroupTrTestNode.Sent s : node.sent) {
+			assertFalse("no delete goes to a member who never had the post",
+					s.body.getLong(0) == 47L);
+		}
 	}
 
 	private static byte[] key(byte b) {

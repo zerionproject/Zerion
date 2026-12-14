@@ -2,6 +2,7 @@ package org.zerionproject.app.messaging;
 
 import org.zerionproject.core.BrambleCoreIntegrationTestEagerSingletons;
 import org.zerionproject.core.BrambleCoreModule;
+import org.zerionproject.core.api.account.AccountManager;
 import org.zerionproject.core.api.cleanup.CleanupManager;
 import org.zerionproject.core.api.client.ClientHelper;
 import org.zerionproject.core.api.client.ContactGroupFactory;
@@ -59,6 +60,8 @@ interface ContactGroupScanTestComponent
 	void inject(MessagingModule.EagerSingletons init);
 
 	LifecycleManager getLifecycleManager();
+
+	AccountManager getAccountManager();
 
 	IdentityManager getIdentityManager();
 
