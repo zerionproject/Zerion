@@ -99,6 +99,15 @@ public class TaskAndExportManifestTest {
 	}
 
 	@Test
+	public void theExitRequestReceiverIsNeverDeclaredInTheManifest()
+			throws Exception {
+		for (Element r : elements(manifest(), "receiver")) {
+			assertTrue(name(r) + " is declared",
+					!name(r).endsWith(".account.ExitRequestReceiver"));
+		}
+	}
+
+	@Test
 	public void theSignOutTileIsBoundOnlyByQuickSettings() throws Exception {
 		Element tile = null;
 		for (Element s : elements(manifest(), "service")) {

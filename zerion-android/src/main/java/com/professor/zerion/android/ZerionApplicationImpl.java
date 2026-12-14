@@ -75,6 +75,11 @@ public class ZerionApplicationImpl extends Application
 		EmojiManager.install(new GoogleEmojiProvider());
 
 		registerActivityLifecycleCallbacks(new ForegroundTracker());
+
+		if (ProcessRole.isMain(this)) {
+			com.professor.zerion.android.account.ExitRequestReceiver
+					.register(this);
+		}
 	}
 
 	protected void installImageDecoder() {

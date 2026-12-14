@@ -2,7 +2,6 @@ package com.professor.zerion.android.account;
 
 import android.app.ActivityManager;
 import android.app.ActivityManager.RunningAppProcessInfo;
-import android.app.ActivityManager.RunningServiceInfo;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -17,6 +16,9 @@ import java.util.List;
 
 @NotNullByDefault
 public final class SignOutTile {
+
+	public static final String ACTION_EXIT_REQUEST =
+			"com.professor.zerion.android.EXIT_REQUEST";
 
 	private SignOutTile() {
 	}
@@ -40,8 +42,7 @@ public final class SignOutTile {
 	static boolean signedIn(Context context) {
 		ActivityManager am = context.getSystemService(ActivityManager.class);
 		if (am == null) return false;
-		String main = context.getPackageName();
-		return mainProcessRuns(am, main) && accountServiceRuns(am, main);
+		return mainProcessRuns(am, context.getPackageName());
 	}
 
 	static void requestExit(Context context) {
@@ -50,6 +51,13 @@ public final class SignOutTile {
 		exit.setAction(ZerionService.ACTION_EXIT);
 		try {
 			context.startService(exit);
+			return;
+		} catch (RuntimeException refused) {
+		}
+		Intent request = new Intent(ACTION_EXIT_REQUEST);
+		request.setPackage(context.getPackageName());
+		try {
+			context.sendBroadcast(request);
 		} catch (RuntimeException ignored) {
 		}
 	}
@@ -64,26 +72,6 @@ public final class SignOutTile {
 		if (processes == null) return false;
 		for (RunningAppProcessInfo p : processes) {
 			if (main.equals(p.processName)) return true;
-		}
-		return false;
-	}
-
-	@SuppressWarnings("deprecation")
-	private static boolean accountServiceRuns(ActivityManager am,
-			String main) {
-		List<RunningServiceInfo> services;
-		try {
-			services = am.getRunningServices(Integer.MAX_VALUE);
-		} catch (RuntimeException e) {
-			return false;
-		}
-		if (services == null) return false;
-		String name = ZerionService.class.getName();
-		for (RunningServiceInfo s : services) {
-			if (s.service != null && name.equals(s.service.getClassName())
-					&& main.equals(s.process) && s.started) {
-				return true;
-			}
 		}
 		return false;
 	}
