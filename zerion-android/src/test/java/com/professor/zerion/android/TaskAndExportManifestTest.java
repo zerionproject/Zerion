@@ -107,8 +107,12 @@ public class TaskAndExportManifestTest {
 		assertTrue("there is one sign out tile", tile != null);
 		assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE",
 				tile.getAttributeNS(ANDROID, "permission"));
-		assertTrue("the tile runs in the main process",
-				!tile.hasAttributeNS(ANDROID, "process"));
+		assertEquals("the tile runs in its own process",
+				ProcessRole.TILE_PROCESS_SUFFIX,
+				tile.getAttributeNS(ANDROID, "process"));
+		assertTrue("the tile process is not isolated from our own uid",
+				!"true".equals(tile.getAttributeNS(ANDROID,
+						"isolatedProcess")));
 		NodeList actions = tile.getElementsByTagName("action");
 		assertEquals(1, actions.getLength());
 		assertEquals("android.service.quicksettings.action.QS_TILE",

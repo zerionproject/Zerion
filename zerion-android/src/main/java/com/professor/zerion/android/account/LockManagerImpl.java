@@ -126,7 +126,6 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 	public void stopService() {
 		timeoutMinutes = timeoutNever;
 		cancelAlarms();
-		SignOutTile.refresh(appContext);
 	}
 
 	private void cancelAlarms() {
@@ -185,8 +184,7 @@ public class LockManagerImpl implements LockManager, Service, EventListener {
 				(long) (remainingMs / ALARM_WINDOW_FACTOR));
 	}
 
-	@Override
-	public void signOutNow() {
+	void signOutNow() {
 		if (!signingOut.compareAndSet(false, true)) return;
 		setLocked(true);
 		BackgroundSignOut.signOut(appContext);

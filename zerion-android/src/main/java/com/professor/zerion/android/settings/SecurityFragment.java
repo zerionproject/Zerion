@@ -675,7 +675,7 @@ public class SecurityFragment extends Fragment {
 		if (bar == null) return;
 		try {
 			bar.requestAddTileService(SignOutTile.component(context),
-					getString(R.string.sz_tile_label),
+					getString(R.string.sign_out_button),
 					Icon.createWithResource(context,
 							R.drawable.sz_ic_tile_sign_out),
 					context.getMainExecutor(),

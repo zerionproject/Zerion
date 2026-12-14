@@ -46,7 +46,7 @@ public class ZerionApplicationImpl extends Application
 		if (!IS_DEBUG_BUILD) {
 			com.professor.zerion.android.util.SilentStandardStreams.install();
 		}
-		if (android.os.Process.isIsolated()) {
+		if (ProcessRole.skipsAppSetup(base)) {
 			super.attachBaseContext(base);
 			return;
 		}
@@ -59,7 +59,7 @@ public class ZerionApplicationImpl extends Application
 	@Override
 	public void onCreate() {
 		super.onCreate();
-		if (android.os.Process.isIsolated()) return;
+		if (ProcessRole.skipsAppSetup(this)) return;
 		processStartedAt = System.currentTimeMillis();
 		installImageDecoder();
 
@@ -216,6 +216,7 @@ public class ZerionApplicationImpl extends Application
 	@Override
 	public void onConfigurationChanged(@NonNull Configuration newConfig) {
 		super.onConfigurationChanged(newConfig);
+		if (ProcessRole.skipsAppSetup(this)) return;
 		Localizer.getInstance().applyLocaleToContext(this);
 	}
 
