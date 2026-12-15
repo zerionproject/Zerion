@@ -28,7 +28,7 @@ import com.professor.zerion.android.homelist.HomeSection;
 import com.professor.zerion.android.contact.add.remote.AddContactActivity;
 import com.professor.zerion.android.navdrawer.ConnectionChip;
 import com.professor.zerion.android.navdrawer.ConnectionStatusViewModel;
-import com.professor.zerion.android.navdrawer.NetworkStatusActivity;
+import com.professor.zerion.android.torstart.TorStartScreen;
 
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
@@ -147,8 +147,8 @@ public class ChatsFragment extends BaseFragment
 		emptyHeading = contentView.findViewById(R.id.hmEmptyHeading);
 		View card = contentView.findViewById(R.id.hmConnectionCard);
 		connectionCard = new ConnectionCard(card);
-		card.setOnClickListener(v -> startActivity(new Intent(
-				requireActivity(), NetworkStatusActivity.class)));
+		card.setOnClickListener(v -> TorStartScreen.openFromHome(
+				requireActivity(), connectionState.getValue()));
 		contentView.findViewById(R.id.hmEmptyScan).setOnClickListener(v ->
 				openAddContact(AddContactActivity.OPEN_QR));
 		contentView.findViewById(R.id.hmEmptyInvite).setOnClickListener(v ->

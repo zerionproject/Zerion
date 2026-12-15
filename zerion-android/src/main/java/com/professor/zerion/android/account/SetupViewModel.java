@@ -116,6 +116,8 @@ class SetupViewModel extends AndroidViewModel {
 		ioExecutor.execute(() -> {
 			try {
 				if (accountManager.createAccount(authorName, pw)) {
+					com.professor.zerion.android.torstart.TorStartScreen
+							.markNewAccount();
 					state.postEvent(needToShowDozeFragment()
 							? DOZE : CREATED);
 				} else {

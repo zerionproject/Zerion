@@ -223,6 +223,8 @@ public class NavDrawerActivity extends ZerionActivity implements
 			}
 		}
 		maybeShowPostUpdateNotice();
+		com.professor.zerion.android.torstart.TorStartScreen
+				.showAfterNewAccount(this, connectionStatus.getState().getValue());
 		helperTransports.getPrompt().observe(this,
 				this::maybeShowHelperTransportsPrompt);
 		updateChecker.getPopup().observe(this, announcement -> {

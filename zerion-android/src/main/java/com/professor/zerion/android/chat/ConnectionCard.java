@@ -169,7 +169,9 @@ final class ConnectionCard {
 		StringBuilder said = new StringBuilder(ctx.getString(caption(kind)));
 		if (!heading.isEmpty()) said.append(". ").append(heading);
 		said.append(". ").append(ctx.getString(body(kind)));
-		said.append(" ").append(ctx.getString(R.string.hm_card_open_status));
+		said.append(" ").append(ctx.getString(progress(kind, percent)
+				== NO_PROGRESS ? R.string.hm_card_open_status
+				: R.string.ts_card_open_steps));
 		card.setContentDescription(said);
 		card.setVisibility(View.VISIBLE);
 	}

@@ -20,6 +20,7 @@ import com.professor.zerion.android.navdrawer.ConnectionChip;
 import com.professor.zerion.android.navdrawer.NetworkStatusActivity;
 import com.professor.zerion.android.profile.TestProfileSession;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
+import com.professor.zerion.android.torstart.TorStartDialog;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -57,6 +58,7 @@ import static com.professor.zerion.android.homelist.HomeListProbes.text;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -302,7 +304,7 @@ public class ChatListRowsTest {
 	}
 
 	@Test
-	public void theConnectingCardShowsThePercentageAndOpensTheStatusPage() {
+	public void theConnectingCardShowsThePercentageAndOpensTheTorSteps() {
 		connection.setValue(ConnectionChip.State.CONNECTING);
 		bootstrap.setValue(64);
 		ProbeChats chats = open(chat(1, "Alex", 1000L, 0, false, false,
@@ -316,11 +318,10 @@ public class ChatListRowsTest {
 		shadowOf(Looper.getMainLooper()).idle();
 		assertEquals("80%", text(card, R.id.hmConnectionTitle));
 		card.performClick();
-		Intent next = shadowOf(chats.requireActivity())
-				.getNextStartedActivity();
-		assertNotNull(next);
-		assertEquals(NetworkStatusActivity.class.getName(),
-				next.getComponent().getClassName());
+		shadowOf(Looper.getMainLooper()).idle();
+		assertNull(shadowOf(chats.requireActivity()).getNextStartedActivity());
+		assertNotNull(chats.requireActivity().getSupportFragmentManager()
+				.findFragmentByTag(TorStartDialog.TAG));
 		connection.setValue(ConnectionChip.State.CONNECTED);
 		shadowOf(Looper.getMainLooper()).idle();
 		assertEquals(View.GONE, card.getVisibility());
@@ -340,6 +341,12 @@ public class ChatListRowsTest {
 		assertTrue(body, body.contains("Nothing is lost"));
 		assertTrue(body, body.contains("keeps trying"));
 		assertEquals(1, rows(chats).size());
+		card.performClick();
+		Intent next = shadowOf(chats.requireActivity())
+				.getNextStartedActivity();
+		assertNotNull(next);
+		assertEquals(NetworkStatusActivity.class.getName(),
+				next.getComponent().getClassName());
 	}
 
 	@Test
