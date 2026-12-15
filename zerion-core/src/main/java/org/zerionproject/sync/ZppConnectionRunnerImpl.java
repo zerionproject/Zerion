@@ -4,6 +4,7 @@ import org.zerionproject.message.ZmmConstants;
 import org.zerionproject.message.ZmmRecord;
 import org.zerionproject.tor.TorActivitySink;
 import org.zerionproject.tor.TorActivitySink.Activity;
+import org.zerionproject.transport.LinkDataListener;
 import org.zerionproject.transport.ZppConnectionRunner;
 import org.zerionproject.transport.ZtpReadTimeoutControl;
 import org.zerionproject.transport.ZwfControlHandler;
@@ -47,6 +48,7 @@ public class ZppConnectionRunnerImpl implements ZppConnectionRunner {
 	private final ZppPacing pacing;
 	private final LongSupplier now;
 	private final TorActivitySink activity;
+	private final LinkDataListener data;
 	private final SecureRandom random = new SecureRandom();
 	private final Map<Integer, ReceiveActivityGate> rations =
 			new ConcurrentHashMap<>();
@@ -91,9 +93,25 @@ public class ZppConnectionRunnerImpl implements ZppConnectionRunner {
 		this(recordSink, registry, pacing, now, TorActivitySink.NONE);
 	}
 
+	public ZppConnectionRunnerImpl(ZppRecordSink recordSink,
+			ZppConnectionRegistry registry, ZppPacing pacing,
+			TorActivitySink activity, LinkDataListener data) {
+		this(recordSink, registry, pacing, System::currentTimeMillis,
+				activity, data);
+	}
+
 	ZppConnectionRunnerImpl(ZppRecordSink recordSink,
 			ZppConnectionRegistry registry, ZppPacing pacing,
 			LongSupplier now, TorActivitySink activity) {
+		this(recordSink, registry, pacing, now, activity,
+				LinkDataListener.NONE);
+	}
+
+	ZppConnectionRunnerImpl(ZppRecordSink recordSink,
+			ZppConnectionRegistry registry, ZppPacing pacing,
+			LongSupplier now, TorActivitySink activity,
+			LinkDataListener data) {
+		this.data = data;
 		this.recordSink = recordSink;
 		this.registry = registry;
 		this.pacing = pacing;
@@ -197,8 +215,9 @@ public class ZppConnectionRunnerImpl implements ZppConnectionRunner {
 			scheduler.wake();
 		};
 		Thread ticker = new Thread(
-				() -> tickLoop(scheduler, clock, gate, ration, running, link,
-						receivedSinceSend, lastSentAtRef, echoDue, readTimeout),
+				() -> tickLoop(contactId, scheduler, clock, gate, ration,
+						running, link, receivedSinceSend, lastSentAtRef, echoDue,
+						readTimeout),
 				"zpp-send-" + contactId);
 		ticker.start();
 		try {
@@ -267,6 +286,7 @@ public class ZppConnectionRunnerImpl implements ZppConnectionRunner {
 				}
 				if (record.length < 2 || ZmmRecord.isCover(record)) continue;
 				activity.noteActivity(Activity.CONNECTION_DATA);
+				data.dataMoved(contactId);
 				if (!connection.lastFrameCarriedPqSecret()) continue;
 				int type = ZmmRecord.getType(record);
 				if (type == ZmmConstants.TYPE_ROOT_EVOLUTION) {
@@ -328,7 +348,8 @@ public class ZppConnectionRunnerImpl implements ZppConnectionRunner {
 		}
 	}
 
-	private void tickLoop(ZppSendScheduler scheduler, SlotClock clock,
+	private void tickLoop(int contactId, ZppSendScheduler scheduler,
+			SlotClock clock,
 			ReceiveActivityGate gate, ReceiveActivityGate ration,
 			AtomicBoolean running, LinkState link,
 			AtomicInteger receivedSinceSend, AtomicLong lastSentAtRef,
@@ -364,7 +385,10 @@ public class ZppConnectionRunnerImpl implements ZppConnectionRunner {
 					scheduler.setRanked(true);
 					activity.noteActivity(Activity.COVER_TRAFFIC);
 					boolean realSent = scheduler.tick();
-					if (realSent) activity.noteActivity(Activity.CONNECTION_DATA);
+					if (realSent) {
+						activity.noteActivity(Activity.CONNECTION_DATA);
+						data.dataMoved(contactId);
+					}
 					long sentAt = now.getAsLong();
 					lastSentAt = sentAt;
 					lastSentAtRef.set(sentAt);
@@ -398,6 +422,7 @@ public class ZppConnectionRunnerImpl implements ZppConnectionRunner {
 					ZppSendScheduler.Sent sent = scheduler.tickSparse(due);
 					if (sent == ZppSendScheduler.Sent.REAL) {
 						activity.noteActivity(Activity.CONNECTION_DATA);
+						data.dataMoved(contactId);
 					}
 					long sentAt = now.getAsLong();
 					if (sent != ZppSendScheduler.Sent.NONE) {

@@ -14,14 +14,18 @@ import org.zerionproject.core.api.plugin.event.ContactConnectedEvent;
 import org.zerionproject.core.api.plugin.event.ContactDisconnectedEvent;
 import org.zerionproject.core.api.properties.TransportProperties;
 import org.zerionproject.core.api.properties.TransportPropertyManager;
+import org.zerionproject.core.api.sync.Group;
 import org.zerionproject.core.api.sync.GroupId;
 import org.zerionproject.core.api.sync.MessageId;
+import org.zerionproject.core.api.sync.event.GroupVisibilityUpdatedEvent;
 import org.zerionproject.core.api.sync.event.MessageSharedEvent;
 import org.zerionproject.core.api.sync.event.MessageToAckEvent;
 import org.zerionproject.core.api.system.TaskScheduler;
 import org.zerionproject.core.test.TestUtils;
 import org.jmock.Expectations;
 import org.jmock.Mockery;
+import org.jmock.api.Invocation;
+import org.jmock.lib.action.CustomAction;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -34,10 +38,12 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.zerionproject.core.api.plugin.TorConstants.KEEP_LINKS_EVERYONE;
 import static org.zerionproject.core.api.plugin.TorConstants.KEEP_LINKS_FAVOURITES;
 import static org.zerionproject.core.api.plugin.TorConstants.KEEP_LINKS_NO_ONE;
@@ -97,6 +103,10 @@ public class ZtpPollerLinkKeepingTest {
 	private final Set<Integer> favourites = ConcurrentHashMap.newKeySet();
 	private final AtomicLong now = new AtomicLong(1_800_000_000_000L);
 	private final ManualScheduler scheduler = new ManualScheduler();
+	private final AtomicInteger contactReads = new AtomicInteger();
+	private final AtomicInteger pendingChecks = new AtomicInteger();
+	private final List<Runnable> queued =
+			Collections.synchronizedList(new ArrayList<>());
 	private final OverlayTransport transport = new OverlayTransport() {
 		@Override
 		public TransportId getTransportId() {
@@ -138,6 +148,15 @@ public class ZtpPollerLinkKeepingTest {
 
 	private ZtpPoller poller(boolean weDial, int mode, boolean withPolicy)
 			throws Exception {
+		return poller(weDial, mode, withPolicy, Runnable::run);
+	}
+
+	private void runQueued() {
+		while (!queued.isEmpty()) queued.remove(0).run();
+	}
+
+	private ZtpPoller poller(boolean weDial, int mode, boolean withPolicy,
+			Executor executor) throws Exception {
 		Mockery context = new Mockery();
 		ContactManager contactManager = context.mock(ContactManager.class);
 		TransportPropertyManager tpm =
@@ -152,27 +171,40 @@ public class ZtpPollerLinkKeepingTest {
 			will(returnValue(Arrays.asList(contacts.get(FIRST),
 					contacts.get(SECOND))));
 			allowing(contactManager).getContact(FIRST);
-			will(returnValue(contacts.get(FIRST)));
+			will(counted(contacts.get(FIRST)));
 			allowing(contactManager).getContact(SECOND);
-			will(returnValue(contacts.get(SECOND)));
+			will(counted(contacts.get(SECOND)));
 			allowing(tpm).getRemoteProperties(
 					with(any(ContactId.class)), with(any(TransportId.class)));
 			will(returnValue(theirProperties));
 		}});
-		ZtpPoller poller = new ZtpPoller(Runnable::run, scheduler,
+		ZtpPoller poller = new ZtpPoller(executor, scheduler,
 				contactManager, tpm, new NoEvents(), transport);
 		poller.clock = now::get;
 		poller.setConnectedCheck(connected::contains);
 		if (withPolicy) {
-			LinkKeepingPolicy policy =
-					new LinkKeepingPolicy(pending::contains);
+			LinkKeepingPolicy policy = new LinkKeepingPolicy(id -> {
+				pendingChecks.incrementAndGet();
+				return pending.contains(id);
+			});
 			policy.clock = now::get;
+			policy.jitter = () -> 0;
 			policy.setFavourites(c -> favourites.contains(c.getInt()));
 			poller.setLinkKeeping(policy);
 			poller.setLinkKeepingMode(mode);
 		}
 		poller.start();
 		return poller;
+	}
+
+	private CustomAction counted(Contact c) {
+		return new CustomAction("read contact") {
+			@Override
+			public Object invoke(Invocation invocation) {
+				contactReads.incrementAndGet();
+				return c;
+			}
+		};
 	}
 
 	private int dialsTo(ContactId c) {
@@ -308,5 +340,113 @@ public class ZtpPollerLinkKeepingTest {
 		scheduler.runSweep();
 		assertEquals("the open link carries the message, no new dial", 0,
 				dialsTo(SECOND));
+	}
+
+	@Test
+	public void aModeChangePollsAtOnceAndClearsOldBackoff() throws Exception {
+		ZtpPoller poller = poller(true, KEEP_LINKS_EVERYONE, true);
+		scheduler.runSweep();
+		assertEquals(1, dialsTo(FIRST));
+		assertEquals(1, dialsTo(SECOND));
+		poller.setLinkKeepingMode(KEEP_LINKS_NO_ONE);
+		assertEquals(2, dials.size());
+		poller.setLinkKeepingMode(KEEP_LINKS_EVERYONE);
+		assertEquals("contacts that become kept are dialed without waiting",
+				2, dialsTo(FIRST));
+		assertEquals(2, dialsTo(SECOND));
+	}
+
+	@Test
+	public void theSameModeAgainDoesNotPoll() throws Exception {
+		ZtpPoller poller = poller(true, KEEP_LINKS_EVERYONE, true);
+		poller.setLinkKeepingMode(KEEP_LINKS_EVERYONE);
+		assertEquals(0, dials.size());
+	}
+
+	@Test
+	public void sharingAGroupAgainDialsTheContactsNotKept() throws Exception {
+		ZtpPoller poller = poller(true, KEEP_LINKS_NO_ONE, true);
+		pending.add(SECOND.getInt());
+		poller.eventOccurred(new GroupVisibilityUpdatedEvent(
+				Group.Visibility.INVISIBLE, Collections.singletonList(SECOND)));
+		assertEquals(0, dials.size());
+		poller.eventOccurred(new GroupVisibilityUpdatedEvent(
+				Group.Visibility.SHARED, Collections.singletonList(SECOND)));
+		assertEquals(1, dialsTo(SECOND));
+		assertEquals(0, dialsTo(FIRST));
+	}
+
+	@Test
+	public void underEveryoneSharingAGroupChangesNothing() throws Exception {
+		ZtpPoller poller = poller(true, KEEP_LINKS_EVERYONE, true);
+		poller.eventOccurred(new GroupVisibilityUpdatedEvent(
+				Group.Visibility.SHARED, Collections.singletonList(SECOND)));
+		assertEquals(0, dials.size());
+	}
+
+	@Test
+	public void aStaleReachOutDoesNotBlockAFreshOne() throws Exception {
+		ZtpPoller poller = poller(false, KEEP_LINKS_NO_ONE, true);
+		pending.add(SECOND.getInt());
+		poller.eventOccurred(new MessageToAckEvent(SECOND));
+		now.addAndGet(ZtpPoller.REACH_OUT_WINDOW_MS + 1);
+		poller.eventOccurred(new MessageToAckEvent(SECOND));
+		now.addAndGet(HEAD_START);
+		scheduler.runSweep();
+		assertEquals(1, dialsTo(SECOND));
+	}
+
+	@Test
+	public void eventsDoNotReadTheDatabaseOnTheEventThread()
+			throws Exception {
+		ZtpPoller poller = poller(true, KEEP_LINKS_NO_ONE, true,
+				queued::add);
+		pendingChecks.set(0);
+		contactReads.set(0);
+		poller.eventOccurred(new ContactConnectedEvent(FIRST));
+		now.addAndGet(ZtpPoller.MIN_CONNECTED_MS);
+		poller.eventOccurred(new ContactDisconnectedEvent(FIRST));
+		poller.eventOccurred(new GroupVisibilityUpdatedEvent(
+				Group.Visibility.SHARED, Collections.singletonList(SECOND)));
+		assertEquals(0, pendingChecks.get());
+		assertEquals(0, contactReads.get());
+		runQueued();
+		assertTrue(contactReads.get() > 0);
+	}
+
+	@Test
+	public void theSweepClosesIdleDialedLinksOnlyWhenNotKept()
+			throws Exception {
+		ZtpPoller poller = poller(true, KEEP_LINKS_NO_ONE, true);
+		LinkKeepingPolicy policy = new LinkKeepingPolicy(pending::contains);
+		policy.clock = now::get;
+		policy.jitter = () -> 0;
+		policy.setMode(KEEP_LINKS_NO_ONE);
+		IdleLinkCloser idle = new IdleLinkCloser(policy);
+		idle.clock = now::get;
+		poller.setLinkKeeping(policy);
+		poller.setIdleLinks(idle);
+		int[] closed = new int[1];
+		idle.dialedLinkOpened(FIRST.getInt(),
+				new org.zerionproject.core.api.connection
+						.InterruptibleConnection() {
+					@Override
+					public void interruptOutgoingSession() {
+					}
+
+					@Override
+					public void forceClose() {
+						closed[0]++;
+					}
+				});
+		now.addAndGet(IdleLinkCloser.IDLE_CLOSE_MS);
+		policy.notePending(FIRST.getInt());
+		pending.add(FIRST.getInt());
+		scheduler.runSweep();
+		assertEquals("pending data keeps the link", 0, closed[0]);
+		pending.remove(FIRST.getInt());
+		now.addAndGet(LinkKeepingPolicy.PENDING_RECHECK_MS);
+		scheduler.runSweep();
+		assertEquals(1, closed[0]);
 	}
 }

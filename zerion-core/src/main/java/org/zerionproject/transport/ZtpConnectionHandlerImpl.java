@@ -39,6 +39,8 @@ public class ZtpConnectionHandlerImpl implements ZtpConnectionHandler {
 	@Nullable
 	private final RootEvolutionManager evolutions;
 	private final TrafficMeter trafficMeter;
+	@Nullable
+	private final IdleLinkCloser idleLinks;
 
 	private final Map<Integer, TransportSession> liveSessions =
 			new ConcurrentHashMap<>();
@@ -73,6 +75,20 @@ public class ZtpConnectionHandlerImpl implements ZtpConnectionHandler {
 					inboundPolicy,
 			@Nullable RootEvolutionManager evolutions,
 			TrafficMeter trafficMeter) {
+		this(establisher, sessionProvider, connectionRunner,
+				connectionRegistry, inboundPolicy, evolutions, trafficMeter,
+				null);
+	}
+
+	public ZtpConnectionHandlerImpl(ZtpConnectionEstablisher establisher,
+			ZtpSessionProvider sessionProvider,
+			ZppConnectionRunner connectionRunner,
+			ConnectionRegistry connectionRegistry,
+			org.zerionproject.core.api.plugin.OnionClientAuthManager
+					inboundPolicy,
+			@Nullable RootEvolutionManager evolutions,
+			TrafficMeter trafficMeter, @Nullable IdleLinkCloser idleLinks) {
+		this.idleLinks = idleLinks;
 		this.trafficMeter = trafficMeter;
 		this.inboundPolicy = inboundPolicy;
 		this.establisher = establisher;
@@ -242,7 +258,7 @@ public class ZtpConnectionHandlerImpl implements ZtpConnectionHandler {
 		if (stored == null) throw new FormatException();
 		runResumed(transportId, contactId, stored, in, out, false,
 				dialEpoch(contactId, stored.getRootKeys()), false, null,
-				authenticated, !refusalExpected, readTimeoutControl(in));
+				authenticated, !refusalExpected, readTimeoutControl(in), true);
 	}
 
 	private long dialEpoch(int contactId, ContactRootKeys keys) {
@@ -290,7 +306,7 @@ public class ZtpConnectionHandlerImpl implements ZtpConnectionHandler {
 		runResumed(transportId, contactId, stored, bufferedIn, out, true,
 				epoch, tor && viaAuthorizedService,
 				tor && !viaAuthorizedService ? localOnion : null,
-				new AtomicBoolean(), true, readTimeoutControl(in));
+				new AtomicBoolean(), true, readTimeoutControl(in), false);
 	}
 
 	@Override
@@ -302,7 +318,7 @@ public class ZtpConnectionHandlerImpl implements ZtpConnectionHandler {
 		runResumed(transportId, contactId, stored, in, out, incoming,
 				incoming ? stored.getRootKeys().getSendEpoch()
 						: dialEpoch(contactId, stored.getRootKeys()), false,
-				null, new AtomicBoolean(), true, null);
+				null, new AtomicBoolean(), true, null, false);
 	}
 
 	@Nullable
@@ -316,7 +332,8 @@ public class ZtpConnectionHandlerImpl implements ZtpConnectionHandler {
 			boolean incoming, long sendEpoch, boolean viaAuthorizedService,
 			@Nullable String inboundOnion, AtomicBoolean authenticated,
 			boolean countUnauthenticated,
-			@Nullable ZtpReadTimeoutControl readTimeout) throws IOException {
+			@Nullable ZtpReadTimeoutControl readTimeout, boolean dialed)
+			throws IOException {
 		boolean byDesignated = stored.isAlice() != incoming;
 		if (!acquireSession(contactId, transportId, byDesignated)) {
 			wipe(stored.getRootKeys());
@@ -329,6 +346,10 @@ public class ZtpConnectionHandlerImpl implements ZtpConnectionHandler {
 		AtomicBoolean registered = new AtomicBoolean(false);
 		AtomicBoolean counted = new AtomicBoolean(false);
 		InterruptibleConnection[] live = new InterruptibleConnection[1];
+		IdleLinkCloser idle = dialed && !incoming
+				&& org.zerionproject.core.api.plugin.TorConstants.ID
+				.equals(transportId) ? idleLinks : null;
+		IdleLinkCloser.Link[] idleLink = new IdleLinkCloser.Link[1];
 		try {
 			connection = establisher.resume(contactId, stored.getRootKeys(),
 					sendEpoch, stored.isAlice(), stored.getGeneration(), in,
@@ -358,6 +379,9 @@ public class ZtpConnectionHandlerImpl implements ZtpConnectionHandler {
 						incoming ? inboundOnion : null);
 				sessionLiveClosingRedundant(contactId, transportId,
 						byDesignated, ic, counted);
+				if (idle != null) {
+					idleLink[0] = idle.dialedLinkOpened(contactId, ic);
+				}
 			});
 			if (control != null) connection.setControlHandler(control);
 			boolean exception = false;
@@ -367,6 +391,10 @@ public class ZtpConnectionHandlerImpl implements ZtpConnectionHandler {
 				exception = true;
 				throw e;
 			} finally {
+				IdleLinkCloser.Link opened = idleLink[0];
+				if (idle != null && opened != null) {
+					idle.dialedLinkClosed(opened);
+				}
 				if (registered.get()) {
 					connectionRegistry.unregisterConnection(c, transportId,
 							ic, incoming, exception);

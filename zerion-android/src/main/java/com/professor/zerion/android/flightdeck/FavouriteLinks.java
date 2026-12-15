@@ -1,6 +1,7 @@
 package com.professor.zerion.android.flightdeck;
 
 import com.professor.zerion.android.contact.PinnedContactManager;
+import com.professor.zerion.android.conversation.voice.CallInProgress;
 
 import org.zerionproject.core.api.connection.LinkKeeping;
 import org.zerionproject.core.api.contact.ContactId;
@@ -20,6 +21,7 @@ public class FavouriteLinks implements LinkKeeping.Favourites {
 	FavouriteLinks(LinkKeeping keeping, Provider<PinnedContactManager> pins) {
 		this.pins = pins;
 		keeping.setFavourites(this);
+		keeping.setBusy(CallInProgress::isActive);
 	}
 
 	@Override

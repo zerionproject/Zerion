@@ -15,6 +15,8 @@ import org.zerionproject.core.api.plugin.event.ContactConnectedEvent;
 import org.zerionproject.core.api.plugin.event.ContactDisconnectedEvent;
 import org.zerionproject.core.api.properties.TransportProperties;
 import org.zerionproject.core.api.properties.TransportPropertyManager;
+import org.zerionproject.core.api.sync.Group;
+import org.zerionproject.core.api.sync.event.GroupVisibilityUpdatedEvent;
 import org.zerionproject.core.api.sync.event.MessageSharedEvent;
 import org.zerionproject.core.api.sync.event.MessageToAckEvent;
 import org.zerionproject.core.api.system.TaskScheduler;
@@ -100,6 +102,8 @@ public class ZtpPoller implements EventListener {
 	@Nullable
 	private volatile LinkKeepingPolicy keeping;
 	@Nullable
+	private volatile IdleLinkCloser idleLinks;
+	@Nullable
 	private final javax.inject.Provider<org.zerionproject.core.plugin.tor
 			.B4OnionRotation> rotation;
 
@@ -146,9 +150,13 @@ public class ZtpPoller implements EventListener {
 		this.keeping = keeping;
 	}
 
+	public void setIdleLinks(@Nullable IdleLinkCloser idleLinks) {
+		this.idleLinks = idleLinks;
+	}
+
 	public void setLinkKeepingMode(int mode) {
 		LinkKeepingPolicy k = keeping;
-		if (k != null) k.setMode(mode);
+		if (k != null && k.setMode(mode)) pollNow();
 	}
 
 	private boolean keeps(Contact c) {
@@ -160,15 +168,38 @@ public class ZtpPoller implements EventListener {
 		LinkKeepingPolicy k = keeping;
 		if (k == null || k.keepsEveryone()) return;
 		k.notePending(contactId);
-		Contact c;
-		try {
-			c = contactManager.getContact(new ContactId(contactId));
-		} catch (DbException | RuntimeException e) {
-			return;
+		ioExecutor.execute(() -> {
+			if (!running) return;
+			Contact c;
+			try {
+				c = contactManager.getContact(new ContactId(contactId));
+			} catch (DbException | RuntimeException e) {
+				return;
+			}
+			if (isDesignatedDialer(c) || connected.test(contactId)) return;
+			long now = clock.getAsLong();
+			ReachOut r = reachOuts.get(contactId);
+			if (r == null || now >= r.until) reachOut(contactId, now);
+		});
+	}
+
+	private void sharedAgain(GroupVisibilityUpdatedEvent e) {
+		if (e.getVisibility() != Group.Visibility.SHARED) return;
+		LinkKeepingPolicy k = keeping;
+		if (k == null || k.keepsEveryone()) return;
+		for (ContactId c : e.getAffectedContacts()) {
+			int id = c.getInt();
+			notePending(id);
+			ioExecutor.execute(() -> connect(id, true));
 		}
-		if (isDesignatedDialer(c) || connected.test(contactId)) return;
-		if (!reachOuts.containsKey(contactId)) {
-			reachOut(contactId, clock.getAsLong());
+	}
+
+	private void sweepIdleLinks() {
+		IdleLinkCloser idle = idleLinks;
+		if (idle == null) return;
+		try {
+			idle.sweep();
+		} catch (RuntimeException e) {
 		}
 	}
 
@@ -266,6 +297,7 @@ public class ZtpPoller implements EventListener {
 			}
 		} catch (DbException e) {
 		}
+		sweepIdleLinks();
 		scheduleRepoll();
 	}
 
@@ -518,6 +550,14 @@ public class ZtpPoller implements EventListener {
 		Long since = connectedSince.remove(contactId);
 		if (since != null && now - since < MIN_CONNECTED_MS) return;
 		if (stalled.test(contactId)) return;
+		LinkKeepingPolicy k = keeping;
+		if (k != null && !k.keepsEveryone()) {
+			failStreak.remove(contactId);
+			nextDialAt.remove(contactId);
+			refreshOwed.put(contactId, new DropRefresh());
+			ioExecutor.execute(() -> redialIfKept(k, contactId, now));
+			return;
+		}
 		Contact c;
 		try {
 			c = contactManager.getContact(new ContactId(contactId));
@@ -527,7 +567,18 @@ public class ZtpPoller implements EventListener {
 		failStreak.remove(contactId);
 		nextDialAt.remove(contactId);
 		refreshOwed.put(contactId, new DropRefresh());
-		if (!keeps(c)) return;
+		if (isDesignatedDialer(c)) connect(c, true, false, false);
+		else reachOut(contactId, now);
+	}
+
+	private void redialIfKept(LinkKeepingPolicy k, int contactId, long now) {
+		if (!running || !k.keeps(contactId)) return;
+		Contact c;
+		try {
+			c = contactManager.getContact(new ContactId(contactId));
+		} catch (DbException | RuntimeException e) {
+			return;
+		}
 		if (isDesignatedDialer(c)) connect(c, true, false, false);
 		else reachOut(contactId, now);
 	}
@@ -604,6 +655,8 @@ public class ZtpPoller implements EventListener {
 					connect(entry.getKey().getInt(), true);
 				}
 			}
+		} else if (e instanceof GroupVisibilityUpdatedEvent) {
+			sharedAgain((GroupVisibilityUpdatedEvent) e);
 		} else if (e instanceof NetworkStatusEvent) {
 			boolean connected =
 					((NetworkStatusEvent) e).getStatus().isConnected();

@@ -338,6 +338,63 @@ public class ZtpConnectionHandlerTest {
 				b.getReceived() > 0 && b.getSent() > 0);
 	}
 
+	@Test(timeout = 30_000)
+	public void onlyTheLinkThisPhoneDialedCanBeClosedWhenIdle()
+			throws Exception {
+		SecretKey rootKey = randomRootKey();
+		Map<Integer, StoredContactSession> aliceStored = new HashMap<>();
+		aliceStored.put(2, new StoredContactSession(rootKey, true));
+		Map<Integer, StoredContactSession> bobStored = new HashMap<>();
+		bobStored.put(1, new StoredContactSession(rootKey, false));
+		ZwfTagRecogniser bobRecogniser =
+				new ZwfTagRecogniser(crypto, REPLAY_WINDOW_SIZE);
+		bobRecogniser.register(1,
+				sessionFactory.deriveRecvTagKey(rootKey, false), 0);
+		FakeProvider aliceProvider = new FakeProvider(
+				new ZwfTagRecogniser(crypto, REPLAY_WINDOW_SIZE), aliceStored);
+		FakeProvider bobProvider = new FakeProvider(bobRecogniser, bobStored);
+		ExchangeRunner runner = new ExchangeRunner(6);
+		IdleLinkCloser aliceIdle =
+				new IdleLinkCloser(new LinkKeepingPolicy(c -> false));
+		IdleLinkCloser bobIdle =
+				new IdleLinkCloser(new LinkKeepingPolicy(c -> false));
+		Map<String, Integer> seen = new ConcurrentHashMap<>();
+		ZtpConnectionHandlerImpl alice = idleHandler(aliceProvider,
+				(c, conn) -> {
+					runner.run(c, conn);
+					seen.put("alice", aliceIdle.openDialedLinks());
+				}, aliceIdle);
+		ZtpConnectionHandlerImpl bob = idleHandler(bobProvider,
+				(c, conn) -> {
+					runner.run(c, conn);
+					seen.put("bob", bobIdle.openDialedLinks());
+				}, bobIdle);
+		Pipes p = new Pipes();
+
+		runBoth(() -> alice.handleOutgoing(TorConstants.ID, 2, p.aIn, p.aOut),
+				() -> bob.handleIncoming(TorConstants.ID, p.bIn, p.bOut),
+				runner);
+
+		assertExchanged(runner, aliceProvider, bobProvider);
+		assertEquals("the dialed link is watched", Integer.valueOf(1),
+				seen.get("alice"));
+		assertEquals("a link the contact opened is never watched",
+				Integer.valueOf(0), seen.get("bob"));
+		assertEquals(0, aliceIdle.openDialedLinks());
+	}
+
+	private ZtpConnectionHandlerImpl idleHandler(ZtpSessionProvider provider,
+			ZppConnectionRunner runner, IdleLinkCloser idle) {
+		ZtpConnectionEstablisher establisher = new ZtpConnectionEstablisher(
+				crypto, ratchet, mode3FullRatchet, sessionFactory,
+				new ZwfStreamCounter(new MemStore()), cipherFactory());
+		return new ZtpConnectionHandlerImpl(establisher, provider, runner,
+				noOpConnectionRegistry(),
+				new org.zerionproject.core.test.PermissiveOnionClientAuth(),
+				null, org.zerionproject.core.api.connection.TrafficMeter.NONE,
+				idle);
+	}
+
 	private ZtpConnectionHandlerImpl meteredHandler(
 			ZtpSessionProvider provider, ZppConnectionRunner runner,
 			org.zerionproject.core.api.connection.TrafficMeter meter) {

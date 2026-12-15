@@ -47,8 +47,10 @@ public class ZerionTransportModule {
 	@Provides
 	@Singleton
 	org.zerionproject.core.api.connection.TrafficMeter provideTrafficMeter(
-			LifecycleManager lifecycleManager, TrafficMeterImpl meter) {
+			LifecycleManager lifecycleManager, EventBus eventBus,
+			TrafficMeterImpl meter) {
 		lifecycleManager.registerService(meter);
+		eventBus.addListener(meter);
 		return meter;
 	}
 
@@ -126,9 +128,9 @@ public class ZerionTransportModule {
 	ZppConnectionRunner provideConnectionRunner(ZppRecordSink recordSink,
 			ZppConnectionRegistry registry,
 			org.zerionproject.sync.ZppPacingPolicy pacingPolicy,
-			TorActivitySink activity) {
+			TorActivitySink activity, IdleLinkCloser idleLinks) {
 		return new ZppConnectionRunnerImpl(recordSink, registry, pacingPolicy,
-				activity);
+				activity, idleLinks);
 	}
 
 	@Provides
@@ -147,10 +149,11 @@ public class ZerionTransportModule {
 			org.zerionproject.core.api.plugin.OnionClientAuthManager
 					onionClientAuthManager,
 			RootEvolutionManager rootEvolutionManager,
-			org.zerionproject.core.api.connection.TrafficMeter trafficMeter) {
+			org.zerionproject.core.api.connection.TrafficMeter trafficMeter,
+			IdleLinkCloser idleLinks) {
 		return new ZtpConnectionHandlerImpl(establisher, provider, runner,
 				connectionRegistry, onionClientAuthManager,
-				rootEvolutionManager, trafficMeter);
+				rootEvolutionManager, trafficMeter, idleLinks);
 	}
 
 	@Provides

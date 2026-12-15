@@ -39,7 +39,7 @@ public class ZtpPollerFactory {
 	@Nullable
 	private final TorWakePolicy wakePolicy;
 	@Nullable
-	private final LinkKeepingPolicy linkKeeping;
+	private final IdleLinkCloser idleLinks;
 
 	public ZtpPollerFactory(Executor ioExecutor,
 			TaskScheduler taskScheduler, ContactManager contactManager,
@@ -104,8 +104,8 @@ public class ZtpPollerFactory {
 					connectionRegistry,
 			@Nullable RootEvolutionManager evolutions,
 			@Nullable TorWakePolicy wakePolicy,
-			@Nullable LinkKeepingPolicy linkKeeping) {
-		this.linkKeeping = linkKeeping;
+			@Nullable IdleLinkCloser idleLinks) {
+		this.idleLinks = idleLinks;
 		this.wakePolicy = wakePolicy;
 		this.evolutions = evolutions;
 		this.connectionRegistry = connectionRegistry;
@@ -131,7 +131,11 @@ public class ZtpPollerFactory {
 		if (stalls != null) poller.setStallCheck(stalls::recentlyStalled);
 		TorWakePolicy policy = wakePolicy;
 		if (policy != null) poller.setQuietCheck(policy::isQuiet);
-		poller.setLinkKeeping(linkKeeping);
+		IdleLinkCloser idle = idleLinks;
+		if (idle != null) {
+			poller.setLinkKeeping(idle.getPolicy());
+			poller.setIdleLinks(idle);
+		}
 		pollers.put(transport.getTransportId(), poller);
 		return poller;
 	}

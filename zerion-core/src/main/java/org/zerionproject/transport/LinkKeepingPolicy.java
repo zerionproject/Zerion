@@ -4,11 +4,13 @@ import org.zerionproject.core.api.connection.LinkKeeping;
 import org.zerionproject.core.api.contact.ContactId;
 import org.zerionproject.core.api.db.DatabaseComponent;
 import org.zerionproject.core.api.db.DbException;
+import org.zerionproject.core.api.db.NoSuchContactException;
 import org.zerionproject.core.api.settings.Settings;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.LongSupplier;
 
 import javax.annotation.Nullable;
@@ -28,6 +30,7 @@ import static org.zerionproject.core.api.plugin.TorConstants.PREF_TOR_KEEP_LINKS
 public class LinkKeepingPolicy implements LinkKeeping {
 
 	static final long PENDING_RECHECK_MS = 60_000L;
+	static final long PENDING_RECHECK_JITTER_MS = 30_000L;
 
 	interface PendingCheck {
 
@@ -38,9 +41,14 @@ public class LinkKeepingPolicy implements LinkKeeping {
 	private final Map<Integer, Long> pendingUntil = new ConcurrentHashMap<>();
 	private final Map<Integer, Long> clearUntil = new ConcurrentHashMap<>();
 	private volatile int mode = DEFAULT_PREF_TOR_KEEP_LINKS;
+	private volatile long modeChangedAt = 0;
 	@Nullable
 	private volatile Favourites favourites;
+	@Nullable
+	private volatile Busy busy;
 	volatile LongSupplier clock = () -> System.nanoTime() / 1_000_000L;
+	volatile LongSupplier jitter = () -> ThreadLocalRandom.current()
+			.nextLong(PENDING_RECHECK_JITTER_MS + 1);
 
 	@Inject
 	public LinkKeepingPolicy(DatabaseComponent db) {
@@ -72,12 +80,27 @@ public class LinkKeepingPolicy implements LinkKeeping {
 		this.favourites = favourites;
 	}
 
-	public void setMode(int mode) {
-		this.mode = validMode(mode);
+	@Override
+	public void setBusy(@Nullable Busy busy) {
+		this.busy = busy;
+	}
+
+	public boolean setMode(int mode) {
+		int valid = validMode(mode);
+		synchronized (this) {
+			if (this.mode == valid) return false;
+			modeChangedAt = clock.getAsLong();
+			this.mode = valid;
+			return true;
+		}
 	}
 
 	public int getMode() {
 		return mode;
+	}
+
+	public long getModeChangedAt() {
+		return modeChangedAt;
 	}
 
 	public boolean keepsEveryone() {
@@ -91,9 +114,41 @@ public class LinkKeepingPolicy implements LinkKeeping {
 		return hasPending(contactId);
 	}
 
+	public boolean mayClose(int contactId) {
+		int m = mode;
+		if (m == KEEP_LINKS_EVERYONE) return false;
+		if (m == KEEP_LINKS_FAVOURITES && isFavourite(contactId)) return false;
+		if (isBusy()) return false;
+		long now = clock.getAsLong();
+		Long until = pendingUntil.get(contactId);
+		if (until != null && now < until) return false;
+		boolean pending;
+		try {
+			pending = pendingCheck.hasPending(contactId);
+		} catch (DbException | RuntimeException e) {
+			return false;
+		}
+		if (pending) {
+			clearUntil.remove(contactId);
+			pendingUntil.put(contactId, now + recheckMs());
+			return false;
+		}
+		return mode == m;
+	}
+
+	public boolean isBusy() {
+		Busy b = busy;
+		if (b == null) return false;
+		try {
+			return b.isBusy();
+		} catch (RuntimeException e) {
+			return true;
+		}
+	}
+
 	public void notePending(int contactId) {
 		clearUntil.remove(contactId);
-		pendingUntil.put(contactId, clock.getAsLong() + PENDING_RECHECK_MS);
+		pendingUntil.put(contactId, clock.getAsLong() + recheckMs());
 	}
 
 	public void forget(int contactId) {
@@ -104,6 +159,10 @@ public class LinkKeepingPolicy implements LinkKeeping {
 	public void clear() {
 		pendingUntil.clear();
 		clearUntil.clear();
+	}
+
+	private long recheckMs() {
+		return PENDING_RECHECK_MS + jitter.getAsLong();
 	}
 
 	private boolean isFavourite(int contactId) {
@@ -125,15 +184,18 @@ public class LinkKeepingPolicy implements LinkKeeping {
 		boolean pending;
 		try {
 			pending = pendingCheck.hasPending(contactId);
+		} catch (NoSuchContactException e) {
+			forget(contactId);
+			return false;
 		} catch (DbException | RuntimeException e) {
 			pending = true;
 		}
 		if (pending) {
 			clearUntil.remove(contactId);
-			pendingUntil.put(contactId, now + PENDING_RECHECK_MS);
+			pendingUntil.put(contactId, now + recheckMs());
 		} else {
 			if (until != null) pendingUntil.remove(contactId, until);
-			clearUntil.put(contactId, now + PENDING_RECHECK_MS);
+			clearUntil.put(contactId, now + recheckMs());
 		}
 		return pending;
 	}

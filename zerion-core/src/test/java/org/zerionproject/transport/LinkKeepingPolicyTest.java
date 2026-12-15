@@ -1,6 +1,7 @@
 package org.zerionproject.transport;
 
 import org.zerionproject.core.api.db.DbException;
+import org.zerionproject.core.api.db.NoSuchContactException;
 import org.zerionproject.core.api.settings.Settings;
 import org.junit.Test;
 
@@ -24,15 +25,21 @@ public class LinkKeepingPolicyTest {
 	private final AtomicInteger checks = new AtomicInteger();
 	private final AtomicLong now = new AtomicLong(1_000_000L);
 	private volatile boolean failing = false;
+	private volatile boolean removed = false;
+	private volatile boolean busy = false;
+	private volatile long jitter = 0;
 
 	private LinkKeepingPolicy policy() {
 		LinkKeepingPolicy p = new LinkKeepingPolicy(contactId -> {
 			checks.incrementAndGet();
+			if (removed) throw new NoSuchContactException();
 			if (failing) throw new DbException();
 			return pending.contains(contactId);
 		});
 		p.clock = now::get;
+		p.jitter = () -> jitter;
 		p.setFavourites(c -> favourites.contains(c.getInt()));
+		p.setBusy(() -> busy);
 		return p;
 	}
 
@@ -142,5 +149,96 @@ public class LinkKeepingPolicyTest {
 		p.notePending(2);
 		p.clear();
 		assertFalse(p.keeps(2));
+	}
+
+	@Test
+	public void rechecksAreSpreadSoTheyDoNotExpireTogether() {
+		LinkKeepingPolicy p = policy();
+		p.setMode(KEEP_LINKS_NO_ONE);
+		pending.add(1);
+		pending.add(2);
+		jitter = 0;
+		assertTrue(p.keeps(1));
+		jitter = LinkKeepingPolicy.PENDING_RECHECK_JITTER_MS;
+		assertTrue(p.keeps(2));
+		pending.clear();
+		now.addAndGet(LinkKeepingPolicy.PENDING_RECHECK_MS);
+		assertFalse(p.keeps(1));
+		assertTrue("the second entry has not expired yet", p.keeps(2));
+		now.addAndGet(LinkKeepingPolicy.PENDING_RECHECK_JITTER_MS);
+		assertFalse(p.keeps(2));
+	}
+
+	@Test
+	public void theDefaultSpreadStaysWithinItsBound() {
+		LinkKeepingPolicy p = new LinkKeepingPolicy(contactId -> false);
+		for (int i = 0; i < 200; i++) {
+			long j = p.jitter.getAsLong();
+			assertTrue(j >= 0 && j <= LinkKeepingPolicy.PENDING_RECHECK_JITTER_MS);
+		}
+	}
+
+	@Test
+	public void aRemovedContactIsNotPendingAndNotRemembered() {
+		LinkKeepingPolicy p = policy();
+		p.setMode(KEEP_LINKS_NO_ONE);
+		p.notePending(3);
+		p.forget(3);
+		removed = true;
+		assertFalse(p.keeps(3));
+		assertFalse(p.keeps(3));
+		assertEquals("nothing is cached for a removed contact", 2,
+				checks.get());
+	}
+
+	@Test
+	public void aModeChangeIsReportedOnceWithItsTime() {
+		LinkKeepingPolicy p = policy();
+		assertFalse(p.setMode(KEEP_LINKS_EVERYONE));
+		assertEquals(0, p.getModeChangedAt());
+		now.addAndGet(5);
+		assertTrue(p.setMode(KEEP_LINKS_NO_ONE));
+		assertEquals(now.get(), p.getModeChangedAt());
+		assertFalse(p.setMode(KEEP_LINKS_NO_ONE));
+	}
+
+	@Test
+	public void everyoneNeverLetsALinkClose() {
+		LinkKeepingPolicy p = policy();
+		assertFalse(p.mayClose(1));
+		assertEquals(0, checks.get());
+	}
+
+	@Test
+	public void aLinkMayCloseOnlyWhenNothingIsPendingAndNoCallRuns() {
+		LinkKeepingPolicy p = policy();
+		p.setMode(KEEP_LINKS_FAVOURITES);
+		favourites.add(1);
+		assertFalse("a favourite keeps its link", p.mayClose(1));
+		assertTrue(p.mayClose(2));
+		pending.add(2);
+		assertFalse("something to send keeps the link", p.mayClose(2));
+		pending.remove(2);
+		now.addAndGet(LinkKeepingPolicy.PENDING_RECHECK_MS);
+		assertTrue(p.mayClose(2));
+		p.notePending(2);
+		assertFalse("a noted message keeps the link", p.mayClose(2));
+		now.addAndGet(LinkKeepingPolicy.PENDING_RECHECK_MS);
+		busy = true;
+		assertFalse("a call keeps the link", p.mayClose(2));
+		busy = false;
+		failing = true;
+		assertFalse("a failed check keeps the link", p.mayClose(2));
+	}
+
+	@Test
+	public void aFailingCallCheckKeepsTheLink() {
+		LinkKeepingPolicy p = policy();
+		p.setMode(KEEP_LINKS_NO_ONE);
+		p.setBusy(() -> {
+			throw new IllegalStateException();
+		});
+		assertTrue(p.isBusy());
+		assertFalse(p.mayClose(1));
 	}
 }

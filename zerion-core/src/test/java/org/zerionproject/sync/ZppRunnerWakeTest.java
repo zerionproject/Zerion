@@ -333,6 +333,34 @@ public class ZppRunnerWakeTest {
 		assertFalse(t.isAlive());
 	}
 
+	@Test(timeout = 30_000)
+	public void onlyRecordsCountAsDataOnTheLinkNotKeepalives()
+			throws Exception {
+		ScriptedConnection conn = connection();
+		List<Integer> moved = Collections.synchronizedList(new ArrayList<>());
+		ZppConnectionRunnerImpl runner = new ZppConnectionRunnerImpl(records,
+				registry, new ZppPacingPolicy(), now::get, sink, moved::add);
+		Thread t = run(runner, conn);
+		try {
+			await(() -> conn.sent.size() == 1, "the link parameters frame");
+			int opening = moved.size();
+			conn.deliver(ZmmRecord.cover());
+			await(() -> events.contains("recv-cover"), "a cover frame");
+			now.addAndGet(40_000);
+			await(() -> conn.sent.size() == 2, "a keepalive");
+			holds(() -> moved.size() == opening, 300,
+					"cover frames and keepalives are not data");
+			conn.deliver(text(1));
+			await(() -> events.contains("delivered"), "the text record");
+			await(() -> moved.size() == opening + 1, "the record as data");
+			assertEquals(Integer.valueOf(1), moved.get(opening));
+		} finally {
+			conn.end();
+			t.join(AWAIT_MS);
+		}
+		assertFalse(t.isAlive());
+	}
+
 	private static byte[] tolerantPeerParams() {
 		return ZmmRecord.encode(ZmmConstants.TYPE_LINK_PARAMS,
 				ZppLinkParams.encode(false));

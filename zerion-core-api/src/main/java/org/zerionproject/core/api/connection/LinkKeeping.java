@@ -13,5 +13,12 @@ public interface LinkKeeping {
 		boolean isFavourite(ContactId contactId);
 	}
 
+	interface Busy {
+
+		boolean isBusy();
+	}
+
 	void setFavourites(@Nullable Favourites favourites);
+
+	void setBusy(@Nullable Busy busy);
 }
