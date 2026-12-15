@@ -86,6 +86,11 @@ public class ZwfMode3FullStreamDecrypter {
 	private int lastRecvKpIdFrames;
 	private int maxRecvFramesPerKeyPair =
 			MODE3_FULL_MAX_RECV_FRAMES_PER_KEY_PAIR;
+	private boolean x25519Required;
+	private boolean x25519Seen;
+	private boolean x25519StepReported;
+	@Nullable
+	private Runnable x25519StepListener;
 
 	public ZwfMode3FullStreamDecrypter(InputStream in, AuthenticatedCipher cipher,
 			PcsRatchet ratchet, Mode3FullRatchet mode3FullRatchet,
@@ -149,6 +154,12 @@ public class ZwfMode3FullStreamDecrypter {
 		maxRecvFramesPerKeyPair = max;
 	}
 
+	public void setX25519Policy(boolean required,
+			@Nullable Runnable onFirstX25519Step) {
+		x25519Required = required;
+		x25519StepListener = onFirstX25519Step;
+	}
+
 	public boolean lastFrameCarriedPqSecret() {
 		return lastFramePq;
 	}
@@ -208,6 +219,9 @@ public class ZwfMode3FullStreamDecrypter {
 			}
 			if (m3fHeader.getMessageNumber() != streamMessageNumber)
 				throw new FormatException();
+			boolean x25519 = m3fHeader.hasX25519Ratchet();
+			if (!x25519 && (x25519Required || x25519Seen))
+				throw new FormatException();
 
 			KpId kpId = parseKpId(m3fHeader.getKpId());
 			int kpIdFrames = Objects.equals(kpId, lastRecvKpId)
@@ -217,6 +231,7 @@ public class ZwfMode3FullStreamDecrypter {
 			bodyMK = classicalMK;
 			Mode3FullState pendingM3f = null;
 			boolean pqSecretMixed = false;
+			boolean x25519Mixed = false;
 			if (directionLock != null) directionLock.lock();
 			try {
 				Mode3FullState m3fState = recvState.getMode3FullState();
@@ -227,8 +242,9 @@ public class ZwfMode3FullStreamDecrypter {
 								m3fState.getMessageCounter());
 						m3fState = new Mode3FullState(
 								m3fState.getTheirActivePqPk(),
+								m3fState.getTheirActiveX25519Pk(),
 								fresh.getOurActiveKeyPair(),
-								fresh.getRecentKeyPairs(), mergedCounter)
+								fresh.getRecentKeyPairs(), mergedCounter, null)
 								.withPeerUsedKpId(m3fState.getPeerUsedKpId());
 					}
 				}
@@ -237,15 +253,27 @@ public class ZwfMode3FullStreamDecrypter {
 					try {
 						PqRecvResult pq = mode3FullRatchet.pqDecapsulateRecv(
 								m3fState, kpId, m3fHeader.getKemCiphertext(),
-								m3fHeader.getPkAdvertise());
+								m3fHeader.getPkAdvertise(),
+								x25519 ? m3fHeader.getDhPublicKey() : null);
 						ss = pq.getSharedSecret();
+						x25519Mixed = pq.isX25519Hybrid();
 						pendingM3f = pq.getNewState();
 					} catch (PcsException | RuntimeException e) {
 						throw new FormatException();
 					}
 					if (ss == null && pqConfirmedRecv)
 						throw new FormatException();
-					if (ss != null) {
+					if (ss != null && x25519Mixed) {
+						pqSecretMixed = true;
+						bodyMK = mode3FullRatchet.deriveX25519MlKemMessageKey(
+								classicalMK, ss);
+						SecretKey mixed = mode3FullRatchet
+								.mixX25519MlKemSecretIntoChainKey(
+										nextStreamChainKey, ss);
+						nextStreamChainKey.clear();
+						nextStreamChainKey = mixed;
+						Arrays.fill(ss, (byte) 0);
+					} else if (ss != null) {
 						pqSecretMixed = true;
 						bodyMK = mode3FullRatchet.deriveHybridMessageKey(
 								classicalMK, ss);
@@ -280,6 +308,18 @@ public class ZwfMode3FullStreamDecrypter {
 					if (directionLock != null) directionLock.unlock();
 				}
 				if (pqSecretMixed) pqConfirmedRecv = true;
+				if (x25519) x25519Seen = true;
+				if (x25519Mixed && !x25519StepReported) {
+					x25519StepReported = true;
+					Runnable l = x25519StepListener;
+					if (l != null) {
+						try {
+							l.run();
+						} catch (RuntimeException e) {
+							throw new FormatException();
+						}
+					}
+				}
 			}
 
 			if (actualPayloadLength > payloadOut.length)
@@ -320,8 +360,9 @@ public class ZwfMode3FullStreamDecrypter {
 		long counter = Math.max(fresh.getMessageCounter(),
 				pending.getMessageCounter() - 1) + 1;
 		return new Mode3FullState(pending.getTheirActivePqPk(),
-				fresh.getOurActiveKeyPair(), fresh.getRecentKeyPairs(),
-				counter).withPeerUsedKpId(pending.getPeerUsedKpId());
+				pending.getTheirActiveX25519Pk(), fresh.getOurActiveKeyPair(),
+				fresh.getRecentKeyPairs(), counter, null)
+				.withPeerUsedKpId(pending.getPeerUsedKpId());
 	}
 
 	@Nullable

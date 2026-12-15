@@ -39,6 +39,8 @@ public class ZerionTransportModule {
 		@Inject
 		ZtpSessionProvider sessionProvider;
 		@Inject
+		Mode3FullX25519Store mode3FullX25519Store;
+		@Inject
 		ContactConnectionDiagnostics contactConnectionDiagnostics;
 		@Inject
 		org.zerionproject.core.api.connection.TrafficMeter trafficMeter;
@@ -82,12 +84,24 @@ public class ZerionTransportModule {
 	}
 
 	@Provides
+	@Singleton
+	Mode3FullX25519Store provideMode3FullX25519Store(
+			ContactManager contactManager,
+			org.zerionproject.core.api.settings.SettingsManager settingsManager) {
+		Mode3FullX25519Store store = new Mode3FullX25519Store(settingsManager);
+		contactManager.registerContactHook(store);
+		contactManager.registerPendingContactHook(store);
+		return store;
+	}
+
+	@Provides
 	ZtpConnectionEstablisher provideConnectionEstablisher(CryptoComponent crypto,
 			PcsRatchet ratchet, Mode3FullRatchet mode3FullRatchet,
 			ZwfSessionFactory sessionFactory, ZwfStreamCounter counter,
-			Supplier<AuthenticatedCipher> cipherFactory) {
+			Supplier<AuthenticatedCipher> cipherFactory,
+			Mode3FullX25519Store x25519Store) {
 		return new ZtpConnectionEstablisher(crypto, ratchet, mode3FullRatchet,
-				sessionFactory, counter, cipherFactory);
+				sessionFactory, counter, cipherFactory, x25519Store);
 	}
 
 	@Provides

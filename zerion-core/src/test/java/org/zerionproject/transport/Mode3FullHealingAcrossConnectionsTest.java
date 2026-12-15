@@ -330,6 +330,7 @@ public class Mode3FullHealingAcrossConnectionsTest {
 		byte[] copiedDk = firstKey.getDecapsulationKey().clone();
 		byte[] ekSeed = firstKey.getEkSeed().clone();
 		byte[] ekVector = firstKey.getEkVector().clone();
+		byte[] copiedX25519 = firstKey.getX25519PrivateKey().clone();
 		first.close();
 
 		Tee[] wire = new Tee[1];
@@ -345,12 +346,15 @@ public class Mode3FullHealingAcrossConnectionsTest {
 				.getOurActiveKeyPair();
 		byte[] secondEk = secondKey.getEncapsulationKey().clone();
 		byte[] secondDk = secondKey.getDecapsulationKey().clone();
+		byte[] secondX25519Public = secondKey.getX25519PublicKey().clone();
+		byte[] secondX25519 = secondKey.getX25519PrivateKey().clone();
 		assertFalse(Arrays.equals(copiedDk, secondDk));
 		second.close();
 		byte[] recorded = wire[0].copy.toByteArray();
 
 		ZwfMode3FullStreamDecrypter withCopy = rootHolderReading(recorded,
-				root, new MlKemKeyPair(secondEk, copiedDk, ekSeed, ekVector));
+				root, new MlKemKeyPair(secondEk, copiedDk, ekSeed, ekVector,
+						secondX25519Public, copiedX25519));
 		assertEquals("the opening cover frame depends on the root alone",
 				"four", readText(withCopy));
 		try {
@@ -361,7 +365,8 @@ public class Mode3FullHealingAcrossConnectionsTest {
 		}
 
 		ZwfMode3FullStreamDecrypter withKey = rootHolderReading(recorded,
-				root, new MlKemKeyPair(secondEk, secondDk, ekSeed, ekVector));
+				root, new MlKemKeyPair(secondEk, secondDk, ekSeed, ekVector,
+						secondX25519Public, secondX25519));
 		assertEquals("four", readText(withKey));
 		assertEquals("the root and the key pair still held open it", "six",
 				readText(withKey));

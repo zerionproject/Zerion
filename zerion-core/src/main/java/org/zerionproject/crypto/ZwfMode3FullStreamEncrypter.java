@@ -69,6 +69,7 @@ public class ZwfMode3FullStreamEncrypter {
 	private int streamMessageNumber;
 	private long frameNumber;
 	private boolean writeTag, writeStreamHeader;
+	private boolean x25519Required;
 
 	public ZwfMode3FullStreamEncrypter(OutputStream out, AuthenticatedCipher cipher,
 			PcsRatchet ratchet, Mode3FullRatchet mode3FullRatchet, long streamId,
@@ -127,6 +128,10 @@ public class ZwfMode3FullStreamEncrypter {
 		receivedSinceRotation = counter;
 	}
 
+	public void setX25519Required(boolean required) {
+		x25519Required = required;
+	}
+
 	public int getMaxPayloadLength() {
 		return maxPayloadFor(headerCodec.getMode3FullHeaderSize());
 	}
@@ -177,6 +182,7 @@ public class ZwfMode3FullStreamEncrypter {
 					long mergedCounter = Math.max(fresh.getMessageCounter(),
 							m3fState.getMessageCounter());
 					m3fState = new Mode3FullState(fresh.getTheirActivePqPk(),
+							fresh.getTheirActiveX25519Pk(),
 							fresh.getOurActiveKeyPair(), fresh.getRecentKeyPairs(),
 							mergedCounter, fresh.getPeerUsedKpId());
 					sendState = sendState.withMode3FullState(m3fState);
@@ -189,6 +195,12 @@ public class ZwfMode3FullStreamEncrypter {
 						ownSendsSinceRotation, receivedCount);
 			} catch (RuntimeException e) {
 				throw new IOException("Mode 3-Full peer key rejected");
+			}
+			if (x25519Required && mode3FullSend.getSharedSecret() != null
+					&& !mode3FullSend.isX25519Hybrid()) {
+				byte[] refused = mode3FullSend.getSharedSecret();
+				Arrays.fill(refused, (byte) 0);
+				throw new IOException("Mode 3-Full X25519 step required");
 			}
 			ownSendsSinceRotation = mode3FullSend.isRotated() ? 0
 					: ownSendsSinceRotation + 1;
@@ -204,7 +216,15 @@ public class ZwfMode3FullStreamEncrypter {
 		}
 		bodyMessageKey = classicalMessageKey;
 		byte[] ss = mode3FullSend.getSharedSecret();
-		if (ss != null) {
+		if (ss != null && mode3FullSend.isX25519Hybrid()) {
+			bodyMessageKey = mode3FullRatchet.deriveX25519MlKemMessageKey(
+					classicalMessageKey, ss);
+			SecretKey mixed = mode3FullRatchet.mixX25519MlKemSecretIntoChainKey(
+					nextStreamChainKey, ss);
+			nextStreamChainKey.clear();
+			nextStreamChainKey = mixed;
+			Arrays.fill(ss, (byte) 0);
+		} else if (ss != null) {
 			bodyMessageKey = mode3FullRatchet.deriveHybridMessageKey(
 					classicalMessageKey, ss);
 			SecretKey mixed = mode3FullRatchet.mixPqSecretIntoChainKey(
@@ -224,10 +244,13 @@ public class ZwfMode3FullStreamEncrypter {
 			KpId kpIdUsed = mode3FullSend.getKpIdUsed();
 			byte[] kpIdBytes = kpIdUsed != null ? kpIdUsed.getBytes()
 					: new byte[MODE3_FULL_KP_ID_SIZE];
+			byte[] x25519Advertise = mode3FullSend.getX25519Advertise();
 			byte[] m3fHeader = headerCodec.encodeMode3FullHeader(messageNumber,
-					prevChainLength, new byte[DH_PUBLIC_KEY_SIZE],
+					prevChainLength, x25519Advertise != null ? x25519Advertise
+							: new byte[DH_PUBLIC_KEY_SIZE],
 					mode3FullSend.getPkAdvertise(),
-					mode3FullSend.getCiphertext(), kpIdBytes);
+					mode3FullSend.getCiphertext(), kpIdBytes,
+					x25519Advertise != null);
 			if (m3fHeader.length != pcsHeaderSize)
 				throw new IOException("unexpected Mode 3-Full header size");
 

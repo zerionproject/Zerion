@@ -13,6 +13,7 @@ import static org.zerionproject.core.api.crypto.pcs.PcsConstants.FLAG_MODE3_FULL
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.FLAG_PCS_ENABLED;
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.FLAG_PQ_CHUNK;
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.FLAG_PQ_ENABLED;
+import static org.zerionproject.core.api.crypto.pcs.PcsConstants.FLAG_X25519_RATCHET;
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MESSAGE_NUMBER_SIZE;
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MODE3_FULL_FRAME_OVERHEAD;
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MODE3_FULL_KEM_CT_SIZE;
@@ -262,10 +263,21 @@ public class PcsHeaderCodec {
 		private final byte[] pkAdvertise;
 		private final byte[] kemCiphertext;
 		private final byte[] kpId;
+		private final byte flags;
 
 		public Mode3FullHeader(int messageNumber, int previousChainLength,
 				byte[] dhPublicKey, byte[] pkAdvertise, byte[] kemCiphertext,
 				byte[] kpId) {
+			this(messageNumber, previousChainLength, dhPublicKey, pkAdvertise,
+					kemCiphertext, kpId, (byte) (FLAG_PCS_ENABLED
+							| FLAG_DH_RATCHET | FLAG_PQ_ENABLED
+							| FLAG_MODE3_FULL_FRAME));
+		}
+
+		public Mode3FullHeader(int messageNumber, int previousChainLength,
+				byte[] dhPublicKey, byte[] pkAdvertise, byte[] kemCiphertext,
+				byte[] kpId, byte flags) {
+			this.flags = flags;
 			this.messageNumber = messageNumber;
 			this.previousChainLength = previousChainLength;
 			this.dhPublicKey = dhPublicKey;
@@ -297,11 +309,26 @@ public class PcsHeaderCodec {
 		public byte[] getKpId() {
 			return kpId;
 		}
+
+		public byte getFlags() {
+			return flags;
+		}
+
+		public boolean hasX25519Ratchet() {
+			return (flags & FLAG_X25519_RATCHET) != 0;
+		}
 	}
 
 	public byte[] encodeMode3FullHeader(int messageNumber,
 			int previousChainLength, byte[] dhPublicKey, byte[] pkAdvertise,
 			byte[] kemCiphertext, byte[] kpId) {
+		return encodeMode3FullHeader(messageNumber, previousChainLength,
+				dhPublicKey, pkAdvertise, kemCiphertext, kpId, false);
+	}
+
+	public byte[] encodeMode3FullHeader(int messageNumber,
+			int previousChainLength, byte[] dhPublicKey, byte[] pkAdvertise,
+			byte[] kemCiphertext, byte[] kpId, boolean x25519Ratchet) {
 		if (dhPublicKey.length != DH_PUBLIC_KEY_SIZE) {
 			throw new IllegalArgumentException("Invalid DH key size");
 		}
@@ -324,7 +351,8 @@ public class PcsHeaderCodec {
 
 		header[offset++] = (byte) PCS_PROTOCOL_VERSION;
 		header[offset++] = (byte) (FLAG_PCS_ENABLED | FLAG_DH_RATCHET |
-				FLAG_PQ_ENABLED | FLAG_MODE3_FULL_FRAME);
+				FLAG_PQ_ENABLED | FLAG_MODE3_FULL_FRAME
+				| (x25519Ratchet ? FLAG_X25519_RATCHET : 0));
 
 		writeUint32(messageNumber, header, offset);
 		offset += MESSAGE_NUMBER_SIZE;
@@ -434,7 +462,7 @@ public class PcsHeaderCodec {
 		System.arraycopy(data, offset, kpId, 0, MODE3_FULL_KP_ID_SIZE);
 
 		return new Mode3FullHeader(messageNumber, previousChainLength,
-				dhPublicKey, pkAdvertise, kemCiphertext, kpId);
+				dhPublicKey, pkAdvertise, kemCiphertext, kpId, flags);
 	}
 
 	public int getMode3FullHeaderSize() {

@@ -56,6 +56,9 @@ public class ZwfDuplexConnection {
 	private int maxRecvFramesPerKeyPair =
 			MODE3_FULL_MAX_RECV_FRAMES_PER_KEY_PAIR;
 	private final Lock directionLock = new ReentrantLock();
+	private volatile boolean x25519Required;
+	@Nullable
+	private volatile Runnable x25519StepListener;
 
 	static final long MAX_RECV_STREAM_GAP = 1L << 16;
 
@@ -120,6 +123,12 @@ public class ZwfDuplexConnection {
 		controlHandler = handler;
 	}
 
+	public void setX25519Policy(boolean required,
+			@Nullable Runnable onFirstX25519Step) {
+		x25519Required = required;
+		x25519StepListener = onFirstX25519Step;
+	}
+
 	@Nullable
 	public ZwfControlHandler getControlHandler() {
 		return controlHandler;
@@ -156,6 +165,7 @@ public class ZwfDuplexConnection {
 						sharedM3f::get, sharedM3f::set, directionLock,
 						session.isAlice());
 				encrypter.setReceivedSinceRotation(receivedSinceRotation);
+				encrypter.setX25519Required(x25519Required);
 			}
 			encrypter.writeFrame(payload, payload.length, false);
 		}
@@ -210,6 +220,7 @@ public class ZwfDuplexConnection {
 			d.setStreamIdAcceptor(this::commitRecvStreamId);
 			d.setReceivedSinceRotation(receivedSinceRotation);
 			d.setMaxRecvFramesPerKeyPair(maxRecvFramesPerKeyPair);
+			d.setX25519Policy(x25519Required, x25519StepListener);
 			decrypter = d;
 		}
 		byte[] buf = new byte[FRAME_LENGTH];

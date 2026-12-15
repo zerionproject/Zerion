@@ -281,8 +281,9 @@ public class ZwfMode3FullStreamFuzzTest {
 	private Pair hybridPair(SecretKey rootKey) {
 		Mode3FullState receiverM3f = mode3FullRatchet.createInitialState();
 		Mode3FullState senderM3f = mode3FullRatchet.createInitialState()
-				.withRecvAdvance(
-						receiverM3f.getOurActiveKeyPair().getEncapsulationKey());
+				.withRecvAdvanceHybrid(
+						receiverM3f.getOurActiveKeyPair().getEncapsulationKey(),
+						receiverM3f.getOurActiveKeyPair().getX25519PublicKey());
 		return new Pair(stateWith(rootKey, senderM3f),
 				stateWith(rootKey, receiverM3f));
 	}

@@ -121,8 +121,9 @@ public class ZwfMode3FullStreamIntegrationTest {
 	private Pair hybridPair(SecretKey rootKey) {
 		Mode3FullState receiverM3f = mode3FullRatchet.createInitialState();
 		Mode3FullState senderM3f = mode3FullRatchet.createInitialState()
-				.withRecvAdvance(
-						receiverM3f.getOurActiveKeyPair().getEncapsulationKey());
+				.withRecvAdvanceHybrid(
+						receiverM3f.getOurActiveKeyPair().getEncapsulationKey(),
+						receiverM3f.getOurActiveKeyPair().getX25519PublicKey());
 		return new Pair(stateWith(rootKey, senderM3f),
 				stateWith(rootKey, receiverM3f));
 	}
@@ -299,9 +300,9 @@ public class ZwfMode3FullStreamIntegrationTest {
 		AtomicReference<Mode3FullState> receiverShared =
 				new AtomicReference<>(receiverInitial.withSendAdvance(next));
 		AtomicReference<Mode3FullState> senderShared = new AtomicReference<>(
-				mode3FullRatchet.createInitialState().withRecvAdvance(
-						receiverInitial.getOurActiveKeyPair()
-								.getEncapsulationKey()));
+				mode3FullRatchet.createInitialState().withRecvAdvanceHybrid(
+						receiverInitial.getOurActiveKeyPair().getEncapsulationKey(),
+						receiverInitial.getOurActiveKeyPair().getX25519PublicKey()));
 
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 		ZwfMode3FullStreamEncrypter enc = new ZwfMode3FullStreamEncrypter(
@@ -484,8 +485,9 @@ public class ZwfMode3FullStreamIntegrationTest {
 		byte[] tag = randomBytes(TAG_LENGTH);
 		Mode3FullState receiverM3f = mode3FullRatchet.createInitialState();
 		Mode3FullState senderWithKey = mode3FullRatchet.createInitialState()
-				.withRecvAdvance(
-						receiverM3f.getOurActiveKeyPair().getEncapsulationKey());
+				.withRecvAdvanceHybrid(
+						receiverM3f.getOurActiveKeyPair().getEncapsulationKey(),
+						receiverM3f.getOurActiveKeyPair().getX25519PublicKey());
 		AtomicReference<Mode3FullState> injected = new AtomicReference<>();
 
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -518,8 +520,9 @@ public class ZwfMode3FullStreamIntegrationTest {
 		byte[] tag = randomBytes(TAG_LENGTH);
 		Mode3FullState receiverM3f = mode3FullRatchet.createInitialState();
 		Mode3FullState senderNoKey = mode3FullRatchet.createInitialState();
-		Mode3FullState senderWithKey = senderNoKey.withRecvAdvance(
-				receiverM3f.getOurActiveKeyPair().getEncapsulationKey());
+		Mode3FullState senderWithKey = senderNoKey.withRecvAdvanceHybrid(
+				receiverM3f.getOurActiveKeyPair().getEncapsulationKey(),
+				receiverM3f.getOurActiveKeyPair().getX25519PublicKey());
 		AtomicReference<Mode3FullState> injected = new AtomicReference<>();
 
 		ByteArrayOutputStream out = new ByteArrayOutputStream();

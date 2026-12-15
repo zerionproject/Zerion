@@ -12,6 +12,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.function.Supplier;
 
+import javax.annotation.Nullable;
+
 @NotNullByDefault
 public class ZtpConnectionEstablisher {
 
@@ -21,11 +23,23 @@ public class ZtpConnectionEstablisher {
 	private final ZwfSessionFactory sessionFactory;
 	private final ZwfStreamCounter counter;
 	private final Supplier<AuthenticatedCipher> cipherFactory;
+	@Nullable
+	private final Mode3FullX25519Store x25519Store;
 
 	public ZtpConnectionEstablisher(CryptoComponent crypto, PcsRatchet ratchet,
 			Mode3FullRatchet mode3FullRatchet, ZwfSessionFactory sessionFactory,
 			ZwfStreamCounter counter,
 			Supplier<AuthenticatedCipher> cipherFactory) {
+		this(crypto, ratchet, mode3FullRatchet, sessionFactory, counter,
+				cipherFactory, null);
+	}
+
+	public ZtpConnectionEstablisher(CryptoComponent crypto, PcsRatchet ratchet,
+			Mode3FullRatchet mode3FullRatchet, ZwfSessionFactory sessionFactory,
+			ZwfStreamCounter counter,
+			Supplier<AuthenticatedCipher> cipherFactory,
+			@Nullable Mode3FullX25519Store x25519Store) {
+		this.x25519Store = x25519Store;
 		this.crypto = crypto;
 		this.ratchet = ratchet;
 		this.mode3FullRatchet = mode3FullRatchet;
@@ -51,8 +65,16 @@ public class ZtpConnectionEstablisher {
 			OutputStream out) {
 		ZwfSession session = sessionFactory.deriveSession(keys, sendEpoch,
 				alice);
-		return new ZwfDuplexConnection(contactId, generation, session, counter,
-				crypto, ratchet, mode3FullRatchet, cipherFactory, in, out);
+		ZwfDuplexConnection connection = new ZwfDuplexConnection(contactId,
+				generation, session, counter, crypto, ratchet, mode3FullRatchet,
+				cipherFactory, in, out);
+		Mode3FullX25519Store store = x25519Store;
+		if (store != null) {
+			boolean required = store.isRequired(contactId);
+			connection.setX25519Policy(required,
+					required ? null : () -> store.markUsed(contactId));
+		}
+		return connection;
 	}
 
 	public long epochOfTag(int contactId, ContactRootKeys keys, boolean alice,

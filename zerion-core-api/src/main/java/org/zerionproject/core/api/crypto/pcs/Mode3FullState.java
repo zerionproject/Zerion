@@ -2,7 +2,6 @@ package org.zerionproject.core.api.crypto.pcs;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -11,6 +10,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import javax.annotation.concurrent.Immutable;
 
+import static org.zerionproject.core.api.crypto.pcs.PcsConstants.DH_PUBLIC_KEY_SIZE;
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MLKEM_ENCAPSULATION_KEY_SIZE;
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MODE3_FULL_RECV_SK_LRU_SIZE;
 
@@ -20,6 +20,8 @@ public class Mode3FullState {
 
 	@Nullable
 	private final byte[] theirActivePqPk;
+	@Nullable
+	private final byte[] theirActiveX25519Pk;
 	private final MlKemKeyPair ourActiveKeyPair;
 	private final Map<KpId, MlKemKeyPair> recentKeyPairs;
 	private final long messageCounter;
@@ -37,11 +39,25 @@ public class Mode3FullState {
 			MlKemKeyPair ourActiveKeyPair,
 			Map<KpId, MlKemKeyPair> recentKeyPairs, long messageCounter,
 			@Nullable KpId peerUsedKpId) {
+		this(theirActivePqPk, null, ourActiveKeyPair, recentKeyPairs,
+				messageCounter, peerUsedKpId);
+	}
+
+	public Mode3FullState(@Nullable byte[] theirActivePqPk,
+			@Nullable byte[] theirActiveX25519Pk,
+			MlKemKeyPair ourActiveKeyPair,
+			Map<KpId, MlKemKeyPair> recentKeyPairs, long messageCounter,
+			@Nullable KpId peerUsedKpId) {
 		if (theirActivePqPk != null &&
 				theirActivePqPk.length != MLKEM_ENCAPSULATION_KEY_SIZE) {
 			throw new IllegalArgumentException();
 		}
+		if (theirActiveX25519Pk != null && (theirActivePqPk == null
+				|| theirActiveX25519Pk.length != DH_PUBLIC_KEY_SIZE)) {
+			throw new IllegalArgumentException();
+		}
 		this.theirActivePqPk = theirActivePqPk;
+		this.theirActiveX25519Pk = theirActiveX25519Pk;
 		this.ourActiveKeyPair = ourActiveKeyPair;
 		this.recentKeyPairs = Collections.unmodifiableMap(
 				new LinkedHashMap<>(recentKeyPairs));
@@ -61,6 +77,11 @@ public class Mode3FullState {
 	@Nullable
 	public byte[] getTheirActivePqPk() {
 		return theirActivePqPk;
+	}
+
+	@Nullable
+	public byte[] getTheirActiveX25519Pk() {
+		return theirActiveX25519Pk;
 	}
 
 	public MlKemKeyPair getOurActiveKeyPair() {
@@ -102,17 +123,28 @@ public class Mode3FullState {
 			it.remove();
 			zeroize(evicted.getValue());
 		}
-		return new Mode3FullState(theirActivePqPk, newOurKp, newRecent,
-				messageCounter + 1, peerUsedKpId);
+		return new Mode3FullState(theirActivePqPk, theirActiveX25519Pk,
+				newOurKp, newRecent, messageCounter + 1, peerUsedKpId);
 	}
 
 	public Mode3FullState withSendAdvanceNoRotate() {
-		return new Mode3FullState(theirActivePqPk, ourActiveKeyPair,
-				recentKeyPairs, messageCounter + 1, peerUsedKpId);
+		return new Mode3FullState(theirActivePqPk, theirActiveX25519Pk,
+				ourActiveKeyPair, recentKeyPairs, messageCounter + 1,
+				peerUsedKpId);
 	}
 
 	public Mode3FullState withRecvAdvance(byte[] theirNewPk) {
 		return withRecvAdvance(theirNewPk, null);
+	}
+
+	public Mode3FullState withRecvAdvanceHybrid(byte[] theirNewPk,
+			@Nullable byte[] theirNewX25519Pk) {
+		if (theirNewPk.length != MLKEM_ENCAPSULATION_KEY_SIZE) {
+			throw new IllegalArgumentException();
+		}
+		return new Mode3FullState(theirNewPk, theirNewX25519Pk,
+				ourActiveKeyPair, recentKeyPairs, messageCounter + 1,
+				peerUsedKpId);
 	}
 
 	public Mode3FullState withRecvAdvance(byte[] theirNewPk,
@@ -120,18 +152,23 @@ public class Mode3FullState {
 		if (theirNewPk.length != MLKEM_ENCAPSULATION_KEY_SIZE) {
 			throw new IllegalArgumentException();
 		}
-		return new Mode3FullState(theirNewPk, ourActiveKeyPair,
+		return new Mode3FullState(theirNewPk, null, ourActiveKeyPair,
 				recentKeyPairs, messageCounter + 1, peerUsedKpId)
 				.withPeerUsedKpId(kpIdUsed);
 	}
 
 	public Mode3FullState withRecvAdvanceUnpruned(byte[] theirNewPk,
 			@Nullable KpId kpIdUsed) {
+		return withRecvAdvanceUnpruned(theirNewPk, null, kpIdUsed);
+	}
+
+	public Mode3FullState withRecvAdvanceUnpruned(byte[] theirNewPk,
+			@Nullable byte[] theirNewX25519Pk, @Nullable KpId kpIdUsed) {
 		if (theirNewPk.length != MLKEM_ENCAPSULATION_KEY_SIZE) {
 			throw new IllegalArgumentException();
 		}
-		return new Mode3FullState(theirNewPk, ourActiveKeyPair,
-				recentKeyPairs, messageCounter + 1,
+		return new Mode3FullState(theirNewPk, theirNewX25519Pk,
+				ourActiveKeyPair, recentKeyPairs, messageCounter + 1,
 				kpIdUsed == null ? peerUsedKpId : kpIdUsed);
 	}
 
@@ -151,11 +188,11 @@ public class Mode3FullState {
 		} else {
 			kept.putAll(recentKeyPairs);
 		}
-		return new Mode3FullState(theirActivePqPk, ourActiveKeyPair, kept,
-				messageCounter, kpIdUsed);
+		return new Mode3FullState(theirActivePqPk, theirActiveX25519Pk,
+				ourActiveKeyPair, kept, messageCounter, kpIdUsed);
 	}
 
 	private static void zeroize(MlKemKeyPair kp) {
-		Arrays.fill(kp.getDecapsulationKey(), (byte) 0);
+		kp.destroy();
 	}
 }
