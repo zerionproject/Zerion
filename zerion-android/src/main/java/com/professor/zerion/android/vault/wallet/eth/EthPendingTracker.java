@@ -55,7 +55,8 @@ public final class EthPendingTracker {
 			EthAddress own, long now) throws EthSourceException {
 		BigInteger head = source.head();
 		BigInteger finalized = source.finalizedBlock();
-		EthChainSource.Nonces nonces = source.nonces(own);
+		EthChainSource.Nonces nonces = source.nonces(own,
+				journal.unconsumedNonces());
 		Set<BigInteger> watchedNonces = new HashSet<>();
 		for (EthJournal.Record r : journal.watched()) watchedNonces.add(r.nonce);
 		Map<String, Reading> readings = new HashMap<>();

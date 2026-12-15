@@ -26,7 +26,8 @@ public interface EthChainSource {
 
 	byte[] code(EthAddress address) throws EthSourceException;
 
-	Nonces nonces(EthAddress owner) throws EthSourceException;
+	Nonces nonces(EthAddress owner, int unconsumedOwn)
+			throws EthSourceException;
 
 	Fees fees() throws EthSourceException;
 

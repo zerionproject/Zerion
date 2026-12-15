@@ -10,7 +10,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
@@ -364,6 +366,12 @@ public final class EthJournal {
 	public boolean hasUnmined() {
 		for (Record r : records) if (r.state.unmined()) return true;
 		return false;
+	}
+
+	public int unconsumedNonces() {
+		Set<BigInteger> nonces = new HashSet<>();
+		for (Record r : records) if (r.state.unmined()) nonces.add(r.nonce);
+		return nonces.size();
 	}
 
 	@Nullable

@@ -587,7 +587,8 @@ public final class EthWallet {
 			if (r.state == EthJournal.State.SIGNED) signed.add(r);
 		}
 		if (signed.isEmpty()) return journal;
-		EthChainSource.Nonces nonces = source.nonces(own);
+		EthChainSource.Nonces nonces = source.nonces(own,
+				journal.unconsumedNonces());
 		EthJournal j = journal;
 		for (EthJournal.Record r : signed) {
 			if (nonces.latestHigh.compareTo(r.nonce) > 0) continue;
@@ -682,7 +683,8 @@ public final class EthWallet {
 
 	BigInteger nextNonce(EthJournal journal) throws EthWalletException {
 		try {
-			EthChainSource.Nonces n = source.nonces(own);
+			EthChainSource.Nonces n = source.nonces(own,
+					journal.unconsumedNonces());
 			return n.pending.max(journal.localFloor());
 		} catch (EthSourceException e) {
 			throw sourceFailure(e);

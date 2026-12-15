@@ -40,6 +40,7 @@ final class FakeChainSource implements EthChainSource {
 	int callCount;
 	int logRange = 100;
 	final List<BigInteger> balanceBlocks = new ArrayList<>();
+	final List<Integer> unconsumed = new ArrayList<>();
 	final List<BigInteger[]> logRanges = new ArrayList<>();
 	@Nullable
 	Runnable onBroadcast;
@@ -161,8 +162,10 @@ final class FakeChainSource implements EthChainSource {
 	}
 
 	@Override
-	public Nonces nonces(EthAddress owner) throws EthSourceException {
+	public Nonces nonces(EthAddress owner, int unconsumedOwn)
+			throws EthSourceException {
 		gate("nonces");
+		unconsumed.add(unconsumedOwn);
 		return nonces;
 	}
 

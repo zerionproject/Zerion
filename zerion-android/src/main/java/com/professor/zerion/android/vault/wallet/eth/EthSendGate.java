@@ -46,22 +46,22 @@ public final class EthSendGate implements WalletLockHooks.Gate {
 		private final List<byte[]> hashes;
 		private final String walletId;
 		private final long sessionEpoch;
-		private final long lockGeneration;
+		private final WalletLockHooks.LockBinding binding;
 		private final long issuedMs;
 		private final long ttlMs;
 		private final AtomicBoolean consumed = new AtomicBoolean(false);
 		private final AtomicBoolean invalidated = new AtomicBoolean(false);
 
 		Authorization(EthSendPlan plan, byte[] fingerprint, List<byte[]> signed,
-				List<byte[]> hashes, long sessionEpoch, long lockGeneration,
-				long issuedMs, long ttlMs) {
+				List<byte[]> hashes, long sessionEpoch,
+				WalletLockHooks.LockBinding binding, long issuedMs, long ttlMs) {
 			this.plan = plan;
 			this.fingerprint = fingerprint.clone();
 			this.signed = signed;
 			this.hashes = hashes;
 			this.walletId = plan.walletId();
 			this.sessionEpoch = sessionEpoch;
-			this.lockGeneration = lockGeneration;
+			this.binding = binding;
 			this.issuedMs = issuedMs;
 			this.ttlMs = ttlMs;
 		}
@@ -169,8 +169,9 @@ public final class EthSendGate implements WalletLockHooks.Gate {
 		boolean ok = false;
 		try {
 			long epoch = guard.sessionEpoch();
-			long lockGen = vault.getLockGeneration();
-			requireSession(plan.walletId(), epoch, lockGen);
+			WalletLockHooks.LockBinding binding = WalletLockHooks.LockBinding
+					.atApproval(vault::getLockGeneration);
+			requireSession(plan.walletId(), epoch, binding);
 			try {
 				EthSelfCheck.require();
 			} catch (GeneralSecurityException e) {
@@ -214,16 +215,16 @@ public final class EthSendGate implements WalletLockHooks.Gate {
 				}
 			}
 			Arrays.fill(mnemonic, '\0');
-			requireSession(plan.walletId(), epoch, lockGen);
+			requireSession(plan.walletId(), epoch, binding);
 			byte[] fingerprint = EthSendFingerprint.compute(plan, hashes);
 			Authorization auth = new Authorization(plan, fingerprint,
 					Collections.unmodifiableList(signed),
-					Collections.unmodifiableList(hashes), epoch, lockGen,
+					Collections.unmodifiableList(hashes), epoch, binding,
 					clock.nowMonotonicMs(), ttlMs);
 			Authorization previous = active.getAndSet(auth);
 			if (previous != null) previous.invalidate();
 			if (closed.get() || !vault.isUnlocked()
-					|| vault.getLockGeneration() != lockGen) {
+					|| !binding.stillValidAtConsume()) {
 				invalidateActive();
 				auth.invalidate();
 				throw new EthWalletException(
@@ -246,8 +247,7 @@ public final class EthSendGate implements WalletLockHooks.Gate {
 					EthWalletException.Reason.AUTHORIZATION_INVALID);
 		}
 		try {
-			requireSession(plan.walletId(), auth.sessionEpoch,
-					auth.lockGeneration);
+			requireSession(plan.walletId(), auth.sessionEpoch, auth.binding);
 		} catch (EthWalletException e) {
 			invalidate(auth);
 			throw e;
@@ -281,8 +281,7 @@ public final class EthSendGate implements WalletLockHooks.Gate {
 				invalidate(auth);
 				throw mutated();
 			}
-			if (!vault.isUnlocked()
-					|| vault.getLockGeneration() != auth.lockGeneration) {
+			if (!vault.isUnlocked() || !auth.binding.stillValidAtConsume()) {
 				invalidate(auth);
 				throw new EthWalletException(
 						EthWalletException.Reason.SESSION_INVALIDATED);
@@ -307,13 +306,13 @@ public final class EthSendGate implements WalletLockHooks.Gate {
 		auth.invalidate();
 	}
 
-	private void requireSession(String walletId, long epoch, long lockGen)
-			throws EthWalletException {
+	private void requireSession(String walletId, long epoch,
+			WalletLockHooks.LockBinding binding) throws EthWalletException {
 		String current = guard.currentWalletId();
 		if (closed.get() || !vault.isUnlocked() || !guard.sessionValid()
 				|| current == null || !current.equals(walletId)
 				|| guard.sessionEpoch() != epoch
-				|| vault.getLockGeneration() != lockGen) {
+				|| !binding.stillValidAtConsume()) {
 			throw new EthWalletException(
 					EthWalletException.Reason.SESSION_INVALIDATED);
 		}
