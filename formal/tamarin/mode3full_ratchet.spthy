@@ -10,6 +10,15 @@ equations: decaps(encaps(k, kempk(sk)), sk) = k
 restriction Inequality:
   "All x y #i. Neq(x, y) @ #i ==> not (x = y)"
 
+restriction One_Connection:
+  "All a b #i #j. Connection(a) @ #i & Connection(b) @ #j ==> #i = #j"
+
+restriction Sender_Chain_Key_Wiped:
+  "All c d ck #r #i. RevSenderCk(c, ck) @ #r & SenderChain(d, ck) @ #i ==> #r < #i"
+
+restriction Receiver_Chain_Key_Wiped:
+  "All c d ck #r #i. RevReceiverCk(c, ck) @ #r & ReceiverChain(d, ck) @ #i ==> #r < #i"
+
 rule Connection_Setup:
   [ Fr(~cid), Fr(~rk) ]
   --[ Connection(~cid) ]->
@@ -23,20 +32,40 @@ rule Reveal_Connection_Root:
   --[ RevRoot(cid) ]->
   [ Out(rk) ]
 
-rule Reveal_Sender_Chain_Key:
-  [ SendSt(cid, rk, ck) ]
-  --[ RevCk(cid, ck), RevSenderCk(cid, ck) ]->
-  [ SendSt(cid, rk, ck), Out(ck) ]
+rule Reveal_Sender_Start_Chain_Key:
+  [ !SenderStartCk(cid, inp) ]
+  --[ RevCk(cid, kdf('stream_chain', inp)), RevSenderCk(cid, kdf('stream_chain', inp)) ]->
+  [ Out(kdf('stream_chain', inp)) ]
 
-rule Reveal_Receiver_Chain_Key:
-  [ RecvSt(cid, rk, ck) ]
-  --[ RevCk(cid, ck), RevReceiverCk(cid, ck) ]->
-  [ RecvSt(cid, rk, ck), Out(ck) ]
+rule Reveal_Sender_Classical_Chain_Key:
+  [ !SenderClassicalCk(cid, inp) ]
+  --[ RevCk(cid, kdf('chain_key', inp)), RevSenderCk(cid, kdf('chain_key', inp)) ]->
+  [ Out(kdf('chain_key', inp)) ]
+
+rule Reveal_Sender_Mixed_Chain_Key:
+  [ !SenderMixedCk(cid, inp) ]
+  --[ RevCk(cid, kdf('chain_key_pq', inp)), RevSenderCk(cid, kdf('chain_key_pq', inp)) ]->
+  [ Out(kdf('chain_key_pq', inp)) ]
+
+rule Reveal_Receiver_Start_Chain_Key:
+  [ !ReceiverStartCk(cid, inp) ]
+  --[ RevCk(cid, kdf('stream_chain', inp)), RevReceiverCk(cid, kdf('stream_chain', inp)) ]->
+  [ Out(kdf('stream_chain', inp)) ]
+
+rule Reveal_Receiver_Classical_Chain_Key:
+  [ !ReceiverClassicalCk(cid, inp) ]
+  --[ RevCk(cid, kdf('chain_key', inp)), RevReceiverCk(cid, kdf('chain_key', inp)) ]->
+  [ Out(kdf('chain_key', inp)) ]
+
+rule Reveal_Receiver_Mixed_Chain_Key:
+  [ !ReceiverMixedCk(cid, inp) ]
+  --[ RevCk(cid, kdf('chain_key_pq', inp)), RevReceiverCk(cid, kdf('chain_key_pq', inp)) ]->
+  [ Out(kdf('chain_key_pq', inp)) ]
 
 rule Reveal_Receiver_Decapsulation_Key:
-  [ !ReceiverKey(cid, dk) ]
-  --[ RevDk(cid, kempk(dk)) ]->
-  [ Out(dk) ]
+  [ !ReceiverKey(cid, ~dk) ]
+  --[ RevDk(cid, kempk(~dk)) ]->
+  [ Out(~dk) ]
 
 rule Sender_Start_Stream:
   let ck0 = kdf('stream_chain', <rk, ~nonce>)
@@ -44,6 +73,7 @@ rule Sender_Start_Stream:
   [ SenderStart(cid), !ConnRoot(cid, rk), Fr(~nonce) ]
   --[ StreamStart(cid, ck0) ]->
   [ SendSt(cid, rk, ck0)
+  , !SenderStartCk(cid, <rk, ~nonce>)
   , PeerPk(cid, 'none')
   , Out(senc(<'stream_header', ~nonce>, kdf('stream_header_key', rk)))
   ]
@@ -54,7 +84,9 @@ rule Receiver_Start_Stream:
   , In(senc(<'stream_header', n>, kdf('stream_header_key', rk)))
   ]
   -->
-  [ RecvSt(cid, rk, kdf('stream_chain', <rk, n>)) ]
+  [ RecvSt(cid, rk, kdf('stream_chain', <rk, n>))
+  , !ReceiverStartCk(cid, <rk, n>)
+  ]
 
 rule Receiver_New_Key_Pair:
   [ !ConnRoot(cid, rk), Fr(~dk) ]
@@ -76,8 +108,9 @@ rule Sender_Cover_Frame:
       ckn = kdf('chain_key', ck)
   in
   [ SendSt(cid, rk, ck), PeerPk(cid, 'none') ]
-  --[ SentCover(cid, ck) ]->
+  --[ SentCover(cid, ck), SenderChain(cid, ck) ]->
   [ SendSt(cid, rk, ckn)
+  , !SenderClassicalCk(cid, ck)
   , PeerPk(cid, 'none')
   , Out(<senc(<'header', 'zero', 'zero'>, mkc), senc('cover', mkc)>)
   ]
@@ -92,9 +125,12 @@ rule Sender_Pq_Step:
   [ SendSt(cid, rk, ck), PeerPk(cid, pk), Fr(~ss), Fr(~m) ]
   --[ Neq(pk, 'none')
     , SentPq(cid, ck, pk, mk, ck2, ~m)
+    , PqSecret(cid, pk, ~ss)
+    , SenderChain(cid, ck)
     , SentMsg(cid, ~m)
     ]->
   [ SendSt(cid, rk, ck2)
+  , !SenderMixedCk(cid, <ckn, ~ss>)
   , PeerPk(cid, pk)
   , Out(<senc(<'header', ct, h(pk)>, mkc), senc(<'body', ~m>, mk)>)
   ]
@@ -105,8 +141,10 @@ rule Receiver_Cover_Frame:
   [ RecvSt(cid, rk, ck)
   , In(<senc(<'header', 'zero', 'zero'>, mkc), senc('cover', mkc)>)
   ]
-  -->
-  [ RecvSt(cid, rk, kdf('chain_key', ck)) ]
+  --[ ReceiverChain(cid, ck) ]->
+  [ RecvSt(cid, rk, kdf('chain_key', ck))
+  , !ReceiverClassicalCk(cid, ck)
+  ]
 
 rule Receiver_Pq_Step:
   let pk = kempk(dk)
@@ -118,29 +156,16 @@ rule Receiver_Pq_Step:
   , !ReceiverKey(cid, dk)
   , In(<senc(<'header', encaps(ss, pk), h(pk)>, mkc), senc(<'body', m>, mk)>)
   ]
-  --[ Received(cid, m) ]->
-  [ RecvSt(cid, rk, ck2) ]
+  --[ Received(cid, m), ReceiverChain(cid, ck) ]->
+  [ RecvSt(cid, rk, ck2), !ReceiverMixedCk(cid, <kdf('chain_key', ck), ss>) ]
 
-lemma executable:
-  exists-trace
-  "Ex cid m #i #j.
-     SentMsg(cid, m) @ #i & Received(cid, m) @ #j
-     & not (Ex #k. RevRoot(cid) @ #k)
-     & not (Ex c #k. RevCk(cid, c) @ #k)
-     & not (Ex p #k. RevDk(cid, p) @ #k)"
-
-lemma executable_after_rotation:
-  exists-trace
-  "Ex cid ck1 ck2 pk1 pk2 mk1 mk2 n1 n2 m1 m2 #i #j #a #b.
-     SentPq(cid, ck1, pk1, mk1, n1, m1) @ #i
-     & SentPq(cid, ck2, pk2, mk2, n2, m2) @ #j
-     & #i < #j
-     & not (pk1 = pk2)
-     & Received(cid, m1) @ #a
-     & Received(cid, m2) @ #b
-     & not (Ex #k. RevRoot(cid) @ #k)
-     & not (Ex c #k. RevCk(cid, c) @ #k)
-     & not (Ex p #k. RevDk(cid, p) @ #k)"
+lemma kem_secret_secrecy [reuse]:
+  "All cid pk ss #i #j.
+     PqSecret(cid, pk, ss) @ #i
+     & ReceiverKeyCreated(cid, pk) @ #j
+     ==>
+       not (Ex #k. K(ss) @ #k)
+     | (Ex #k. RevDk(cid, pk) @ #k)"
 
 lemma pcs_body_key:
   "All cid ck pk mk ck2 m #i #j.
@@ -165,7 +190,23 @@ lemma pcs_chain_key:
      ==>
        not (Ex #k. K(ck2) @ #k)
      | (Ex #k. RevDk(cid, pk) @ #k)
-     | (Ex #k. RevCk(cid, ck2) @ #k)"
+     | (Ex c #k. RevCk(c, ck2) @ #k)"
+
+lemma sender_chain_secrecy [reuse, use_induction]:
+  "All cid ck #i #k.
+     SenderChain(cid, ck) @ #i & KU(ck) @ #k
+     ==>
+       (Ex d #r. RevRoot(d) @ #r)
+     | (Ex d c #r. RevSenderCk(d, c) @ #r & #r < #i)
+     | (Ex d c #r. RevReceiverCk(d, c) @ #r)"
+
+lemma sender_message_key_secrecy [reuse, heuristic=C]:
+  "All cid ck #i #k.
+     SenderChain(cid, ck) @ #i & KU(kdf('message_key', ck)) @ #k
+     ==>
+       (Ex d #r. RevRoot(d) @ #r)
+     | (Ex d c #r. RevSenderCk(d, c) @ #r & #r < #i)
+     | (Ex d c #r. RevReceiverCk(d, c) @ #r)"
 
 lemma forward_secrecy_classical_chain:
   "All cid ck pk mk ck2 m #i #d.
@@ -173,11 +214,35 @@ lemma forward_secrecy_classical_chain:
      & RevDk(cid, pk) @ #d
      ==>
        not (Ex #k. K(mk) @ #k)
-     | (Ex #k. RevRoot(cid) @ #k)
-     | (Ex c #k. RevSenderCk(cid, c) @ #k & #k < #i)
-     | (Ex c #k. RevReceiverCk(cid, c) @ #k)"
+     | (Ex d #k. RevRoot(d) @ #k)
+     | (Ex d c #k. RevSenderCk(d, c) @ #k & #k < #i)
+     | (Ex d c #k. RevReceiverCk(d, c) @ #k)"
 
-lemma limit_pcs_rests_on_mlkem:
+lemma executable:
+  exists-trace
+  "Ex cid ck pk mk ck2 m #i #j.
+     SentPq(cid, ck, pk, mk, ck2, m) @ #i
+     & Received(cid, m) @ #j & ReceiverChain(cid, ck) @ #j
+     & not (Ex d #k. RevRoot(d) @ #k)
+     & not (Ex d c #k. RevCk(d, c) @ #k)
+     & not (Ex d p #k. RevDk(d, p) @ #k)"
+
+lemma executable_after_rotation:
+  exists-trace
+  "Ex cid ck1 ck2 pk1 pk2 mk1 mk2 ck3 m1 m2 #s #p #q #i #j #a #b.
+     StreamStart(cid, ck1) @ #s
+     & ReceiverKeyCreated(cid, pk1) @ #p
+     & ReceiverKeyCreated(cid, pk2) @ #q
+     & SentPq(cid, ck1, pk1, mk1, ck2, m1) @ #i
+     & SentPq(cid, ck2, pk2, mk2, ck3, m2) @ #j
+     & not (pk1 = pk2)
+     & Received(cid, m1) @ #a & ReceiverChain(cid, ck1) @ #a
+     & Received(cid, m2) @ #b & ReceiverChain(cid, ck2) @ #b
+     & not (Ex d #k. RevRoot(d) @ #k)
+     & not (Ex d c #k. RevCk(d, c) @ #k)
+     & not (Ex d p #k. RevDk(d, p) @ #k)"
+
+lemma limit_pcs_rests_on_mlkem [hide_lemma=sender_chain_secrecy, hide_lemma=sender_message_key_secrecy, heuristic=s]:
   exists-trace
   "Ex cid ck pk mk ck2 m #i #j #k #l.
      SentPq(cid, ck, pk, mk, ck2, m) @ #i

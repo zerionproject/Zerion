@@ -30,26 +30,34 @@ rule Deliver_Link_Out_Of_Band:
   [ PeerLink($A, $B, c, XS) ]
 
 rule Reveal_Static_Key:
-  [ !Static(P, sx, sk) ]
+  [ !Static(P, ~sx, ~sk) ]
   --[ RevStatic(P) ]->
-  [ Out(<sx, sk>) ]
+  [ Out(<~sx, ~sk>) ]
 
 rule Break_X25519:
-  [ !DhSecret(x) ]
+  [ !DhSecret(~x) ]
   --[ BrokeDH() ]->
-  [ Out(x) ]
+  [ Out(~x) ]
 
 rule Break_MLKEM:
-  [ !KemSecret(x) ]
+  [ !KemSecret(~x) ]
   --[ BrokeKEM() ]->
-  [ Out(x) ]
+  [ Out(~x) ]
 
 rule Reveal_Session_Root:
+  let conf = kdf('confirmation_key_v5', k)
+      exch = kdf('exchange_key_v5', k)
+      root = kdf('root_key_v5', k)
+  in
   [ !SessionKeys(tid, conf, exch, root) ]
   --[ RevRoot(root) ]->
   [ Out(root) ]
 
 rule Reveal_Handshake_Keys:
+  let conf = kdf('confirmation_key_v5', k)
+      exch = kdf('exchange_key_v5', k)
+      root = kdf('root_key_v5', k)
+  in
   [ !SessionKeys(tid, conf, exch, root) ]
   --[ RevHs(root) ]->
   [ Out(<conf, exch>) ]
@@ -58,19 +66,20 @@ rule Alice_1_Send_Static:
   let m = <'static', 'g'^~sxA, kempk(~skA)>
   in
   [ PeerLink($A, $B, cB, XSB), !Static($A, ~sxA, ~skA), Fr(~tid) ]
-  --[ Sent(m), Start(~tid, $A, $B) ]->
+  --[ Sent(~tid, m), Start(~tid, $A, $B) ]->
   [ Alice1(~tid, $A, $B, cB, XSB), Out(m) ]
 
 rule Alice_2_Recv_Static_Send_Ephemeral:
   let m = <'ephemeral', '5', 'g'^~exA, kempk(~ekA)>
   in
   [ Alice1(tid, $A, $B, h(<'commit', XSB, KSB>), XSB)
+  , !Static($A, ~sxA, ~skA)
   , In(<'static', XSB, KSB>)
   , Fr(~exA)
   , Fr(~ekA)
   ]
-  --[ Sent(m) ]->
-  [ Alice2(tid, $A, $B, XSB, KSB, ~exA, ~ekA)
+  --[ Sent(tid, m), StaticDh($B, XSB^~exA) ]->
+  [ Alice2(tid, $A, $B, XSB, KSB, ~exA, ~ekA, XSB^~sxA, XSB^~exA)
   , !DhSecret(~exA)
   , !KemSecret(~ekA)
   , Out(m)
@@ -81,13 +90,14 @@ rule Alice_3_Recv_Ephemeral_Send_Ciphertexts:
       ctB = encaps(~ssB, KSB)
       m = <'ciphertexts', ctE, ctB>
   in
-  [ Alice2(tid, $A, $B, XSB, KSB, ~exA, ~ekA)
+  [ Alice2(tid, $A, $B, XSB, KSB, ~exA, ~ekA, dss, des)
+  , !Static($A, ~sxA, ~skA)
   , In(<'ephemeral', mvB, XEB, KEB>)
   , Fr(~ssE)
   , Fr(~ssB)
   ]
-  --[ Sent(m) ]->
-  [ Alice3(tid, $A, $B, XSB, KSB, ~exA, ~ekA, mvB, XEB, KEB, ~ssE, ~ssB)
+  --[ Sent(tid, m), StaticKem($B, ~ssB) ]->
+  [ Alice3(tid, $A, $B, XSB, KSB, ~exA, ~ekA, mvB, XEB, KEB, ~ssE, ~ssB, dss, des, XEB^~exA, XEB^~sxA)
   , Out(m)
   ]
 
@@ -100,17 +110,17 @@ rule Alice_4_Recv_Ciphertext_Send_Proof:
       ctB = encaps(~ssB, KSB)
       ssA = decaps(ctA, ~skA)
       tr = <XSA, KSA, XSB, KSB, XEA, KEA, XEB, KEB, ctE, ctA, ctB, '5', mvB>
-      K = h(<'hybrid_master_key_kci_v4', XSB^~sxA, XEB^~exA, XEB^~sxA, XSB^~exA, ~ssE, ssA, ~ssB, tr>)
+      K = h(<'hybrid_master_key_kci_v4', dss, dee, dse, des, ~ssE, ssA, ~ssB, tr>)
       conf = kdf('confirmation_key_v5', K)
       exch = kdf('exchange_key_v5', K)
       root = kdf('root_key_v5', K)
       m = <'proof', mac(conf, 'alice_proof')>
   in
-  [ Alice3(tid, $A, $B, XSB, KSB, ~exA, ~ekA, mvB, XEB, KEB, ~ssE, ~ssB)
+  [ Alice3(tid, $A, $B, XSB, KSB, ~exA, ~ekA, mvB, XEB, KEB, ~ssE, ~ssB, dss, des, dee, dse)
   , !Static($A, ~sxA, ~skA)
   , In(<'ciphertext', ctA>)
   ]
-  --[ Sent(m), RunningA($A, $B, tr, root), RootKey(root) ]->
+  --[ Sent(tid, m), RunningA($A, $B, tr, root), RootKey(tid, root) ]->
   [ Alice4(tid, $A, $B, tr, conf, exch, root, KSA, KSB, XEA, XEB)
   , Out(m)
   ]
@@ -121,7 +131,7 @@ rule Alice_5_Recv_Proof_Send_Capability:
   [ Alice4(tid, $A, $B, tr, conf, exch, root, KSA, KSB, XEA, XEB)
   , In(<'proof', mac(conf, 'bob_proof')>)
   ]
-  --[ Sent(m) ]->
+  --[ Sent(tid, m) ]->
   [ Alice5(tid, $A, $B, tr, conf, exch, root, KSA, KSB, XEA, XEB)
   , Out(m)
   ]
@@ -134,7 +144,7 @@ rule Alice_6_Recv_Capability_Send_Contact_Record:
   [ Alice5(tid, $A, $B, tr, conf, exch, root, KSA, KSB, XEA, XEB)
   , In(<'mode3_capability', cap, mac(conf, <'mode3_capability', cap>)>)
   ]
-  --[ Sent(m) ]->
+  --[ Sent(tid, m) ]->
   [ Alice6(tid, $A, $B, tr, conf, exch, root, KSA, KSB, XEA, XEB)
   , Out(m)
   ]
@@ -156,21 +166,24 @@ rule Bob_1_Recv_Static_Send_Static:
   , !Static($B, ~sxB, ~skB)
   , In(<'static', XSA, KSA>)
   , Fr(~tid)
+  , Fr(~exB)
   ]
-  --[ Sent(m), Start(~tid, $B, $A) ]->
-  [ Bob1(~tid, $B, $A, XSA, KSA), Out(m) ]
+  --[ Sent(~tid, m), Start(~tid, $B, $A), StaticDh($A, XSA^~exB) ]->
+  [ Bob1(~tid, $B, $A, XSA, KSA, ~exB, XSA^~sxB, XSA^~exB)
+  , !DhSecret(~exB)
+  , Out(m)
+  ]
 
 rule Bob_2_Recv_Ephemeral_Send_Ephemeral:
   let m = <'ephemeral', '5', 'g'^~exB, kempk(~ekB)>
   in
-  [ Bob1(tid, $B, $A, XSA, KSA)
+  [ Bob1(tid, $B, $A, XSA, KSA, ~exB, dss, dse)
+  , !Static($B, ~sxB, ~skB)
   , In(<'ephemeral', mvA, XEA, KEA>)
-  , Fr(~exB)
   , Fr(~ekB)
   ]
-  --[ Sent(m) ]->
-  [ Bob2(tid, $B, $A, XSA, KSA, mvA, XEA, KEA, ~exB, ~ekB)
-  , !DhSecret(~exB)
+  --[ Sent(tid, m) ]->
+  [ Bob2(tid, $B, $A, XSA, KSA, mvA, XEA, KEA, ~exB, ~ekB, dss, dse, XEA^~exB, XEA^~sxB)
   , !KemSecret(~ekB)
   , Out(m)
   ]
@@ -184,18 +197,18 @@ rule Bob_3_Recv_Ciphertexts_Send_Ciphertext:
       ssB = decaps(ctB, ~skB)
       ctA = encaps(~ssA, KSA)
       tr = <XSA, KSA, XSB, KSB, XEA, KEA, XEB, KEB, ctE, ctA, ctB, mvA, '5'>
-      K = h(<'hybrid_master_key_kci_v4', XSA^~sxB, XEA^~exB, XSA^~exB, XEA^~sxB, ssE, ~ssA, ssB, tr>)
+      K = h(<'hybrid_master_key_kci_v4', dss, dee, dse, des, ssE, ~ssA, ssB, tr>)
       conf = kdf('confirmation_key_v5', K)
       exch = kdf('exchange_key_v5', K)
       root = kdf('root_key_v5', K)
       m = <'ciphertext', ctA>
   in
-  [ Bob2(tid, $B, $A, XSA, KSA, mvA, XEA, KEA, ~exB, ~ekB)
+  [ Bob2(tid, $B, $A, XSA, KSA, mvA, XEA, KEA, ~exB, ~ekB, dss, dse, dee, des)
   , !Static($B, ~sxB, ~skB)
   , In(<'ciphertexts', ctE, ctB>)
   , Fr(~ssA)
   ]
-  --[ Sent(m), RootKey(root) ]->
+  --[ Sent(tid, m), RootKey(tid, root), StaticKem($A, ~ssA) ]->
   [ Bob3(tid, $B, $A, tr, conf, exch, root, KSA, KSB, XEA, XEB)
   , Out(m)
   ]
@@ -207,7 +220,7 @@ rule Bob_4_Recv_Proof_Send_Proof_And_Capability:
   [ Bob3(tid, $B, $A, tr, conf, exch, root, KSA, KSB, XEA, XEB)
   , In(<'proof', mac(conf, 'alice_proof')>)
   ]
-  --[ Sent(m1), Sent(m2), RunningB($B, $A, tr, root) ]->
+  --[ Sent(tid, m1), Sent(tid, m2), RunningB($B, $A, tr, root) ]->
   [ Bob4(tid, $B, $A, tr, conf, exch, root, KSA, KSB, XEA, XEB)
   , Out(m1)
   , Out(m2)
@@ -229,7 +242,7 @@ rule Bob_6_Recv_Contact_Record_Send_Contact_Record_Accept:
   [ Bob5(tid, $B, $A, tr, conf, exch, root, KSA, KSB, XEA, XEB)
   , In(senc(<'contact_info', $A, tagA>, kdf('alice_header_key', exch)))
   ]
-  --[ Sent(m), AcceptB($B, $A, tr, root), Accept($B, $A, root) ]->
+  --[ Sent(tid, m), AcceptB($B, $A, tr, root), Accept($B, $A, root) ]->
   [ !SessionKeys(tid, conf, exch, root), Out(m) ]
 
 lemma executable:
@@ -242,6 +255,56 @@ lemma executable:
      & not (Ex #k. BrokeKEM() @ #k)
      & not (Ex x #k. RevRoot(x) @ #k)
      & not (Ex x #k. RevHs(x) @ #k)"
+
+lemma static_kem_secret [reuse]:
+  "All P s #i #k.
+     StaticKem(P, s) @ #i & K(s) @ #k
+     ==>
+       (Ex #r. RevStatic(P) @ #r & #r < #k)
+     | (Ex #b. BrokeKEM() @ #b & #b < #k)"
+
+lemma static_dh_secret [reuse]:
+  "All P z #i #k.
+     StaticDh(P, z) @ #i & K(z) @ #k
+     ==>
+       (Ex #r. RevStatic(P) @ #r & #r < #k)
+     | (Ex #b. BrokeDH() @ #b & #b < #k)"
+
+lemma injective_agreement_alice:
+  "All A B tr r #i.
+     AcceptA(A, B, tr, r) @ #i
+     ==>
+       (Ex #j. RunningB(B, A, tr, r) @ #j & #j < #i
+          & not (Ex A2 B2 #i2. AcceptA(A2, B2, tr, r) @ #i2 & not (#i2 = #i)))
+     | (Ex #k. RevStatic(A) @ #k & #k < #i)
+     | (Ex #k. RevStatic(B) @ #k & #k < #i)
+     | (Ex #k1 #k2. BrokeDH() @ #k1 & BrokeKEM() @ #k2 & #k1 < #i & #k2 < #i)"
+
+lemma injective_agreement_bob [reuse]:
+  "All A B tr r #i.
+     AcceptB(B, A, tr, r) @ #i
+     ==>
+       (Ex #j. RunningA(A, B, tr, r) @ #j & #j < #i
+          & not (Ex A2 B2 #i2. AcceptB(B2, A2, tr, r) @ #i2 & not (#i2 = #i)))
+     | (Ex #k. RevStatic(A) @ #k & #k < #i)
+     | (Ex #k. RevStatic(B) @ #k & #k < #i)
+     | (Ex #k1 #k2. BrokeDH() @ #k1 & BrokeKEM() @ #k2 & #k1 < #i & #k2 < #i)"
+
+lemma kci_resistance_alice [hide_lemma=injective_agreement_bob]:
+  "All A B tr r #i #v.
+     AcceptA(A, B, tr, r) @ #i & RevStatic(A) @ #v
+     ==>
+       (Ex #j. RunningB(B, A, tr, r) @ #j & #j < #i)
+     | (Ex #k. RevStatic(B) @ #k & #k < #i)
+     | (Ex #k1 #k2. BrokeDH() @ #k1 & BrokeKEM() @ #k2 & #k1 < #i & #k2 < #i)"
+
+lemma kci_resistance_bob [reuse, hide_lemma=injective_agreement_bob]:
+  "All A B tr r #i #v.
+     AcceptB(B, A, tr, r) @ #i & RevStatic(B) @ #v
+     ==>
+       (Ex #j. RunningA(A, B, tr, r) @ #j & #j < #i)
+     | (Ex #k. RevStatic(A) @ #k & #k < #i)
+     | (Ex #k1 #k2. BrokeDH() @ #k1 & BrokeKEM() @ #k2 & #k1 < #i & #k2 < #i)"
 
 lemma session_key_secrecy:
   "All A B r #i.
@@ -261,42 +324,6 @@ lemma forward_secrecy:
      | (Ex #k. RevStatic(B) @ #k & #k < #i)
      | (Ex #k. RevRoot(r) @ #k)
      | (Ex #b1 #b2. BrokeDH() @ #b1 & BrokeKEM() @ #b2)"
-
-lemma injective_agreement_alice:
-  "All A B tr r #i.
-     AcceptA(A, B, tr, r) @ #i
-     ==>
-       (Ex #j. RunningB(B, A, tr, r) @ #j & #j < #i
-          & not (Ex A2 B2 #i2. AcceptA(A2, B2, tr, r) @ #i2 & not (#i2 = #i)))
-     | (Ex #k. RevStatic(A) @ #k & #k < #i)
-     | (Ex #k. RevStatic(B) @ #k & #k < #i)
-     | (Ex #k1 #k2. BrokeDH() @ #k1 & BrokeKEM() @ #k2 & #k1 < #i & #k2 < #i)"
-
-lemma injective_agreement_bob:
-  "All A B tr r #i.
-     AcceptB(B, A, tr, r) @ #i
-     ==>
-       (Ex #j. RunningA(A, B, tr, r) @ #j & #j < #i
-          & not (Ex A2 B2 #i2. AcceptB(B2, A2, tr, r) @ #i2 & not (#i2 = #i)))
-     | (Ex #k. RevStatic(A) @ #k & #k < #i)
-     | (Ex #k. RevStatic(B) @ #k & #k < #i)
-     | (Ex #k1 #k2. BrokeDH() @ #k1 & BrokeKEM() @ #k2 & #k1 < #i & #k2 < #i)"
-
-lemma kci_resistance_alice:
-  "All A B tr r #i #v.
-     AcceptA(A, B, tr, r) @ #i & RevStatic(A) @ #v
-     ==>
-       (Ex #j. RunningB(B, A, tr, r) @ #j & #j < #i)
-     | (Ex #k. RevStatic(B) @ #k & #k < #i)
-     | (Ex #k1 #k2. BrokeDH() @ #k1 & BrokeKEM() @ #k2 & #k1 < #i & #k2 < #i)"
-
-lemma kci_resistance_bob:
-  "All A B tr r #i #v.
-     AcceptB(B, A, tr, r) @ #i & RevStatic(B) @ #v
-     ==>
-       (Ex #j. RunningA(A, B, tr, r) @ #j & #j < #i)
-     | (Ex #k. RevStatic(A) @ #k & #k < #i)
-     | (Ex #k1 #k2. BrokeDH() @ #k1 & BrokeKEM() @ #k2 & #k1 < #i & #k2 < #i)"
 
 lemma secrecy_if_only_x25519_broken:
   "All A B r #i #b.
@@ -352,8 +379,8 @@ lemma root_secret_when_handshake_keys_leak:
      | (Ex #k1 #k2. BrokeDH() @ #k1 & BrokeKEM() @ #k2)"
 
 lemma root_never_inside_a_sent_message:
-  "All r m #i #j.
-     RootKey(r) @ #i & Sent(m) @ #j
+  "All tid r m #i #j.
+     RootKey(tid, r) @ #i & Sent(tid, m) @ #j
      ==>
        not (r << m) & not (r = m)"
 
