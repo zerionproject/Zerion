@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+	<style name="Ts.Title" parent="TextAppearance.Zerion.Headline">
+		<item name="android:textSize">30sp</item>
+	</style>
+
+	<style name="Ts.StepRow" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">14dp</item>
+		<item name="android:focusable">true</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:orientation">horizontal</item>
+	</style>
+
+	<style name="Ts.StepMark" parent="">
+		<item name="android:layout_width">28dp</item>
+		<item name="android:layout_height">28dp</item>
+		<item name="android:layout_marginEnd">16dp</item>
+		<item name="android:background">@drawable/bg_sy_step_pending</item>
+		<item name="android:importantForAccessibility">no</item>
+		<item name="android:padding">5dp</item>
+	</style>
+
+	<style name="Ts.StepTitle" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Body.Strong</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="Ts.StepHint" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">2dp</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.BodySmall</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+</resources>

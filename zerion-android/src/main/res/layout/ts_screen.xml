@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient">
+
+	<LinearLayout
+		android:id="@+id/ts_start_page"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:orientation="vertical">
+
+		<androidx.core.widget.NestedScrollView
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_weight="1">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:paddingStart="24dp"
+				android:paddingTop="24dp"
+				android:paddingEnd="24dp"
+				android:paddingBottom="16dp">
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center_vertical"
+					android:orientation="horizontal">
+
+					<include
+						layout="@layout/view_brand"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content" />
+
+					<View
+						android:layout_width="0dp"
+						android:layout_height="1dp"
+						android:layout_weight="1"
+						android:minWidth="12dp" />
+
+					<TextView
+						android:id="@+id/ts_pill"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:background="@drawable/bg_status_pill"
+						android:gravity="center"
+						android:letterSpacing="0.08"
+						android:minHeight="48dp"
+						android:paddingStart="14dp"
+						android:paddingEnd="14dp"
+						android:text="@string/ts_pill"
+						android:textAllCaps="true"
+						android:textAppearance="@style/TextAppearance.Zerion.Meta"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+				</LinearLayout>
+
+				<TextView
+					android:id="@+id/ts_title"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="40dp"
+					android:accessibilityHeading="true"
+					android:text="@string/ts_title"
+					android:textAppearance="@style/Ts.Title"
+					android:textColor="?attr/zerionColorOnSurface" />
+
+				<TextView
+					android:id="@+id/ts_body"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="12dp"
+					android:text="@string/ts_body"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+				<TextView
+					android:id="@+id/ts_notice"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="20dp"
+					android:accessibilityLiveRegion="polite"
+					android:background="@drawable/bg_settings_group"
+					android:padding="16dp"
+					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+					android:textColor="?attr/zerionColorWarning"
+					android:visibility="gone" />
+
+				<LinearLayout
+					android:id="@+id/ts_card"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="32dp"
+					android:background="@drawable/bg_settings_group"
+					android:orientation="vertical"
+					android:paddingStart="20dp"
+					android:paddingTop="18dp"
+					android:paddingEnd="20dp"
+					android:paddingBottom="20dp">
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:gravity="center_vertical"
+						android:orientation="horizontal">
+
+						<TextView
+							android:id="@+id/ts_caption"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:accessibilityHeading="true"
+							android:letterSpacing="0.08"
+							android:text="@string/ts_card_caption"
+							android:textAllCaps="true"
+							android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+							android:textColor="?attr/zerionColorAccentText" />
+
+						<TextView
+							android:id="@+id/ts_elapsed"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginStart="12dp"
+							android:fontFamily="@font/plex_mono_regular"
+							android:letterSpacing="0.08"
+							android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
+							android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+					</LinearLayout>
+
+					<include
+						android:id="@+id/ts_step_start"
+						layout="@layout/ts_item_step" />
+
+					<include
+						android:id="@+id/ts_step_circuit"
+						layout="@layout/ts_item_step" />
+
+					<include
+						android:id="@+id/ts_step_publish"
+						layout="@layout/ts_item_step" />
+
+					<com.google.android.material.progressindicator.LinearProgressIndicator
+						android:id="@+id/ts_progress"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="18dp"
+						android:importantForAccessibility="no"
+						android:max="100"
+						app:indicatorColor="?attr/zerionColorAccent"
+						app:trackColor="?attr/zerionColorSurfaceVariant"
+						app:trackCornerRadius="2dp"
+						app:trackThickness="4dp" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+		</androidx.core.widget.NestedScrollView>
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/ts_bridges"
+			style="@style/Zerion.Button.Outlined.Themed"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginHorizontal="24dp"
+			android:layout_marginTop="8dp"
+			android:minHeight="56dp"
+			android:text="@string/ts_use_bridges" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/ts_continue"
+			style="@style/Zerion.Button.Primary.Themed"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginHorizontal="24dp"
+			android:layout_marginTop="8dp"
+			android:layout_marginBottom="20dp"
+			android:text="@string/continue_button" />
+
+	</LinearLayout>
+
+	<LinearLayout
+		android:id="@+id/ts_bridges_page"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:orientation="vertical"
+		android:visibility="gone">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:paddingStart="12dp"
+			android:paddingTop="8dp"
+			android:paddingEnd="16dp"
+			android:paddingBottom="8dp">
+
+			<ImageButton
+				android:id="@+id/ts_bridges_back"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:background="@drawable/bg_circle_button"
+				android:contentDescription="@string/abc_action_bar_up_description"
+				android:padding="13dp"
+				android:scaleType="fitCenter"
+				android:src="@drawable/ic_arrow_back"
+				app:tint="?attr/zerionColorOnSurface" />
+
+			<TextView
+				android:id="@+id/ts_bridges_title"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="12dp"
+				android:layout_weight="1"
+				android:accessibilityHeading="true"
+				android:text="@string/bridges_title"
+				android:textAppearance="@style/TextAppearance.Zerion.Headline"
+				android:textColor="?attr/zerionColorOnSurface" />
+
+		</LinearLayout>
+
+		<FrameLayout
+			android:id="@+id/ts_bridges_host"
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_weight="1" />
+
+	</LinearLayout>
+
+</FrameLayout>
