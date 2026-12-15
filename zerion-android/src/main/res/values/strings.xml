@@ -3604,4 +3604,6 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="uw5_send_not_recorded">Could not save a record of this payment, so nothing was sent. Try again.</string>
 	<string name="uw6_plan_changed">The payment changed or the wallet closed. Nothing was sent. Review it again.</string>
 	<string name="uw6_pending_unreadable">Could not read the record of earlier payments, so nothing was sent. Try again.</string>
+	<string name="uw7_coins_held">Some coins are held until an earlier payment confirms or fails.</string>
+	<string name="uw7_wallet_closed">The wallet was closed. Open it to check again.</string>
 </resources>
