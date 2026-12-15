@@ -656,6 +656,16 @@ public class AppModule {
 	}
 
 	@Provides
+	@Singleton
+	com.professor.zerion.android.vault.wallet.eth.EthWalletManager
+			provideEthWalletManager(VaultManager vaultManager,
+			com.professor.zerion.android.vault.wallet.WalletStore walletStore,
+			com.professor.zerion.android.vault.net.TorSocksGate gate) {
+		return new com.professor.zerion.android.vault.wallet.eth.EthWalletManager(
+				vaultManager, walletStore, gate::port);
+	}
+
+	@Provides
 	com.professor.zerion.android.vault.wallet.WalletFileWiper
 			provideWalletFileWiper(
 			com.professor.zerion.android.vault.wallet.xmr.XmrWalletManager
