@@ -935,7 +935,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="conversation_subtitle_online">Online · Végpontok között titkosítva</string>
 	<string name="conversation_subtitle_online_mesh">Online mesh hálózaton át · Végpontok között titkosítva</string>
 	<string name="unlock_subtitle">Használja az ujjlenyomatát vagy az eszköz hitelesítő adatait</string>
-	<string name="splash_tagline">Privát üzenetküldés a Tor hálózaton keresztül</string>
 	<string name="setup_step_indicator">%1$d. lépés (összesen %2$d)</string>
 	<string name="change_password_summary">A fiókjelszó módosítása</string>
 	<string name="settings_section_about">NÉVJEGY</string>

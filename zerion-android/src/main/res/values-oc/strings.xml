@@ -724,7 +724,6 @@
 	<string name="conversation_subtitle_online">En linha · Chifrat de cap a cap</string>
 	<string name="conversation_subtitle_online_mesh">En linha via mesh · Chifrat de cap a cap</string>
 	<string name="unlock_subtitle">Utilizatz vòstra emprenta digitala o los identificants de l’aparelh</string>
-	<string name="splash_tagline">Messatjariá privada via Tor</string>
 	<string name="setup_step_indicator">Etapa %1$d sus %2$d</string>
 	<string name="change_password_summary">Modificar lo senhal de vòstre compte</string>
 	<string name="settings_section_about">A PROPÒSIT</string>

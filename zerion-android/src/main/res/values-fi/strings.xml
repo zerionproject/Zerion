@@ -756,7 +756,6 @@
 	<string name="conversation_subtitle_online">Verkossa · Päästä päähän salattu</string>
 	<string name="conversation_subtitle_online_mesh">Verkossa meshin kautta · Päästä päähän salattu</string>
 	<string name="unlock_subtitle">Käytä sormenjälkeäsi tai laitteen tunnistetietoja</string>
-	<string name="splash_tagline">Yksityistä viestintää Torin kautta</string>
 	<string name="setup_step_indicator">Vaihe %1$d/%2$d</string>
 	<string name="change_password_summary">Vaihda tilisi salasana</string>
 	<string name="settings_section_about">TIETOJA</string>

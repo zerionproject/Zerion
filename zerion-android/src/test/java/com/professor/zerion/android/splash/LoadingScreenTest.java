@@ -139,12 +139,70 @@ public class LoadingScreenTest {
 	}
 
 	@Test
+	public void itStaysUntilTheStrokesAreDrawn() {
+		ActivityController<SplashScreenActivity> c = launch();
+		SplashScreenActivity a = c.get();
+		long before = SystemClock.uptimeMillis();
+		c.start().postCreate(null).resume().visible();
+		shadowOf(getMainLooper()).idle();
+		if (SystemClock.uptimeMillis() - before < ZerionMarkView.DRAW_END) {
+			assertNull("the next screen opened over a half drawn mark",
+					nextStarted(a));
+		}
+		shadowOf(getMainLooper()).idleFor(
+				Duration.ofMillis(ZerionMarkView.DRAW_END));
+		assertTrue(SystemClock.uptimeMillis() - before
+				>= ZerionMarkView.DRAW_END);
+		assertEquals(ZerionApplication.ENTRY_ACTIVITY.getName(),
+				nextStarted(a));
+		assertTrue(a.isFinishing());
+	}
+
+	@Test
+	public void theHoldEndsWithTheStrokesAndNeverWhenStill() {
+		long end = ZerionMarkView.DRAW_END;
+		assertEquals(end - 100, SplashScreenActivity.holdMs(true, 100));
+		assertEquals(end, SplashScreenActivity.holdMs(true, 0));
+		assertEquals(0, SplashScreenActivity.holdMs(true, end));
+		assertEquals(0, SplashScreenActivity.holdMs(true, end + 500));
+		assertEquals(0, SplashScreenActivity.holdMs(false, 0));
+		assertEquals(0, SplashScreenActivity.holdMs(false, 100));
+		assertTrue(end <= 800);
+	}
+
+	@Test
+	public void theUpperBoundCoversTheStrokesOnlyWhenPlaying() {
+		assertEquals(500, SplashScreenActivity.latestMs(false, 500));
+		long playing = SplashScreenActivity.latestMs(true, 500);
+		assertTrue(playing > ZerionMarkView.DRAW_END);
+		assertTrue(playing <= ZerionMarkView.DRAW_END + 100);
+	}
+
+	@Test
+	public void aSecondOpenMovesOnAtOnce() {
+		ActivityController<SplashScreenActivity> first = launch();
+		shadowOf(getMainLooper()).idleFor(Duration.ofSeconds(1));
+		first.destroy();
+		ActivityController<SplashScreenActivity> c = launch();
+		SplashScreenActivity a = c.get();
+		long before = SystemClock.uptimeMillis();
+		c.start().postCreate(null).resume().visible();
+		shadowOf(getMainLooper()).idle();
+		assertTrue("a second open waited for the strokes",
+				SystemClock.uptimeMillis() - before
+						< ZerionMarkView.DRAW_END);
+		assertEquals(ZerionApplication.ENTRY_ACTIVITY.getName(),
+				nextStarted(a));
+	}
+
+	@Test
 	public void itMovesOnEvenWithoutAFrame() {
 		ActivityController<SplashScreenActivity> c = Robolectric
 				.buildActivity(SplashScreenActivity.class).create();
 		SplashScreenActivity a = c.get();
 		shadowOf(getMainLooper()).idleFor(Duration.ofMillis(
-				a.getResources().getInteger(R.integer.splashScreenDuration)));
+				SplashScreenActivity.latestMs(true, a.getResources()
+						.getInteger(R.integer.splashScreenDuration))));
 		assertEquals(ZerionApplication.ENTRY_ACTIVITY.getName(),
 				nextStarted(a));
 		assertTrue(a.isFinishing());

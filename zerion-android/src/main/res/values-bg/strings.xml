@@ -822,7 +822,6 @@
 	<string name="conversation_subtitle_online">На линия · Шифровано от край до край</string>
 	<string name="conversation_subtitle_online_mesh">На линия чрез mesh мрежа · Шифровано от край до край</string>
 	<string name="unlock_subtitle">Използвай пръстовия си отпечатък или заключването на устройството</string>
-	<string name="splash_tagline">Поверителни съобщения през Tor</string>
 	<string name="setup_step_indicator">Стъпка %1$d от %2$d</string>
 	<string name="change_password_summary">Смени паролата на акаунта си</string>
 	<string name="settings_section_about">ОТНОСНО</string>

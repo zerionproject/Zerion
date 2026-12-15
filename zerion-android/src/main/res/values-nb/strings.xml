@@ -932,7 +932,6 @@
 	<string name="conversation_subtitle_online">Pålogget · ende-til-ende-kryptert</string>
 	<string name="conversation_subtitle_online_mesh">Pålogget via mesh · ende-til-ende-kryptert</string>
 	<string name="unlock_subtitle">Bruk fingeravtrykket ditt eller enhetens skjermlås</string>
-	<string name="splash_tagline">Private meldinger over Tor</string>
 	<string name="setup_step_indicator">Trinn %1$d av %2$d</string>
 	<string name="change_password_summary">Oppdater kontopassordet ditt</string>
 	<string name="settings_section_about">OM</string>

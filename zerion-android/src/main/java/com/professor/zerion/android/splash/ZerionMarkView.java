@@ -60,6 +60,8 @@ public class ZerionMarkView extends View {
 	static final long DRAW_START = 65;
 	static final long DRAW_STEP = 55;
 	static final long DRAW_LENGTH = 400;
+	static final long DRAW_END = DRAW_START
+			+ (long) (ORDER[ORDER.length - 1] * DRAW_STEP) + DRAW_LENGTH;
 	static final long SHINE_START = 750;
 	static final long SHINE_LENGTH = 600;
 	static final long GLOW_START = 580;

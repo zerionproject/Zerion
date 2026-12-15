@@ -589,7 +589,6 @@
 	<string name="conversation_subtitle_online">Online · Crittografia end-to-end</string>
 	<string name="conversation_subtitle_online_mesh">Online tramite mesh · Crittografia end-to-end</string>
 	<string name="unlock_subtitle">Usa la tua impronta o le credenziali del dispositivo</string>
-	<string name="splash_tagline">Messaggistica privata su Tor</string>
 	<string name="setup_step_indicator">Passaggio %1$d di %2$d</string>
 	<string name="change_password_summary">Aggiorna la password del tuo account</string>
 	<string name="settings_section_about">INFORMAZIONI</string>

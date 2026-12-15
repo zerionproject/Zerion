@@ -674,7 +674,6 @@
 	<string name="conversation_subtitle_online">Online · Uçdan-uca şifrələnib</string>
 	<string name="conversation_subtitle_online_mesh">Mesh vasitəsilə online · Uçdan-uca şifrələnib</string>
 	<string name="unlock_subtitle">Barmaq izinizdən və ya cihazın giriş məlumatlarından istifadə edin</string>
-	<string name="splash_tagline">Tor üzərindən məxfi mesajlaşma</string>
 	<string name="setup_step_indicator">Addım %1$d / %2$d</string>
 	<string name="change_password_summary">Hesab parolunuzu yeniləyin</string>
 	<string name="settings_section_about">HAQQINDA</string>

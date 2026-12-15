@@ -823,7 +823,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="conversation_subtitle_online">En línia · Xifrat d\'extrem a extrem</string>
 	<string name="conversation_subtitle_online_mesh">En línia per la xarxa en malla · Xifrat d\'extrem a extrem</string>
 	<string name="unlock_subtitle">Fes servir l\'empremta digital o les credencials del dispositiu</string>
-	<string name="splash_tagline">Missatgeria privada a través de Tor</string>
 	<string name="setup_step_indicator">Pas %1$d de %2$d</string>
 	<string name="change_password_summary">Actualitza la contrasenya del compte</string>
 	<string name="settings_section_about">QUANT A</string>

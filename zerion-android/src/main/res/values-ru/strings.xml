@@ -634,7 +634,6 @@
 	<string name="conversation_subtitle_online">В сети · Сквозное шифрование</string>
 	<string name="conversation_subtitle_online_mesh">В сети через mesh · Сквозное шифрование</string>
 	<string name="unlock_subtitle">Используйте отпечаток пальца или учётные данные устройства</string>
-	<string name="splash_tagline">Приватные сообщения через Tor</string>
 	<string name="setup_step_indicator">Шаг %1$d из %2$d</string>
 	<string name="change_password_summary">Обновить пароль вашей учётной записи</string>
 	<string name="settings_section_about">О ПРИЛОЖЕНИИ</string>

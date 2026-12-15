@@ -801,7 +801,6 @@
 	<string name="conversation_subtitle_online">ონლაინ · ბოლოდან ბოლომდე დაშიფრული</string>
 	<string name="conversation_subtitle_online_mesh">ონლაინ mesh-ქსელით · ბოლოდან ბოლომდე დაშიფრული</string>
 	<string name="unlock_subtitle">გამოიყენეთ თითის ანაბეჭდი ან მოწყობილობის ავტორიზაციის მონაცემები</string>
-	<string name="splash_tagline">პირადი მიმოწერა Tor-ით</string>
 	<string name="setup_step_indicator">ნაბიჯი %1$d %2$d-დან</string>
 	<string name="change_password_summary">შეცვალეთ თქვენი ანგარიშის პაროლი</string>
 	<string name="settings_section_about">აპის შესახებ</string>

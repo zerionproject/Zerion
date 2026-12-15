@@ -601,7 +601,6 @@
 	<string name="conversation_subtitle_online">オンライン · エンドツーエンドで暗号化</string>
 	<string name="conversation_subtitle_online_mesh">メッシュ経由でオンライン · エンドツーエンドで暗号化</string>
 	<string name="unlock_subtitle">指紋または端末の認証情報を使用</string>
-	<string name="splash_tagline">Tor を経由したプライベートなメッセージング</string>
 	<string name="setup_step_indicator">ステップ %1$d / %2$d</string>
 	<string name="change_password_summary">アカウントのパスワードを更新</string>
 	<string name="settings_section_about">アプリについて</string>

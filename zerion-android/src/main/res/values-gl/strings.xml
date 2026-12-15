@@ -901,7 +901,6 @@
 	<string name="conversation_subtitle_online">En liña · Cifrado de extremo a extremo</string>
 	<string name="conversation_subtitle_online_mesh">En liña pola rede en malla · Cifrado de extremo a extremo</string>
 	<string name="unlock_subtitle">Usa a túa impresión dixital ou as credenciais do dispositivo</string>
-	<string name="splash_tagline">Mensaxería privada a través de Tor</string>
 	<string name="setup_step_indicator">Paso %1$d de %2$d</string>
 	<string name="change_password_summary">Actualiza o contrasinal da túa conta</string>
 	<string name="settings_section_about">ACERCA DE</string>

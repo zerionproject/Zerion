@@ -938,7 +938,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="conversation_subtitle_online">Në linjë · I fshehtëzuar skaj-më-skaj</string>
 	<string name="conversation_subtitle_online_mesh">Në linjë përmes mesh · I fshehtëzuar skaj-më-skaj</string>
 	<string name="unlock_subtitle">Përdor shenjën e gishtit ose kredencialet e pajisjes</string>
-	<string name="splash_tagline">Mesazhe private përmes Tor</string>
 	<string name="setup_step_indicator">Hapi %1$d nga %2$d</string>
 	<string name="change_password_summary">Përditëso fjalëkalimin e llogarisë</string>
 	<string name="settings_section_about">RRETH</string>

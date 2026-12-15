@@ -746,7 +746,6 @@
 	<string name="conversation_subtitle_online">Konektatuta · Muturretik muturrera zifratua</string>
 	<string name="conversation_subtitle_online_mesh">Konektatuta mesh bidez · Muturretik muturrera zifratua</string>
 	<string name="unlock_subtitle">Erabili zure hatz-marka edo gailuaren kredentzialak</string>
-	<string name="splash_tagline">Mezularitza pribatua Tor bidez</string>
 	<string name="setup_step_indicator">%1$d/%2$d urratsa</string>
 	<string name="change_password_summary">Eguneratu zure kontuaren pasahitza</string>
 	<string name="settings_section_about">HONI BURUZ</string>

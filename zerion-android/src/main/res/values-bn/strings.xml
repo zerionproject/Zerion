@@ -830,7 +830,6 @@
 	<string name="conversation_subtitle_online">অনলাইন · এন্ড-টু-এন্ড এনক্রিপ্টেড</string>
 	<string name="conversation_subtitle_online_mesh">মেশের মাধ্যমে অনলাইন · এন্ড-টু-এন্ড এনক্রিপ্টেড</string>
 	<string name="unlock_subtitle">আপনার ফিঙ্গারপ্রিন্ট বা ডিভাইসের স্ক্রিন লক ব্যবহার করুন</string>
-	<string name="splash_tagline">Tor-এর মাধ্যমে ব্যক্তিগত বার্তা আদান-প্রদান</string>
 	<string name="setup_step_indicator">ধাপ %1$d, মোট %2$d</string>
 	<string name="change_password_summary">আপনার অ্যাকাউন্টের পাসওয়ার্ড আপডেট করুন</string>
 	<string name="settings_section_about">সম্পর্কে</string>

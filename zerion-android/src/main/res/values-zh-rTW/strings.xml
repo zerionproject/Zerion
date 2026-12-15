@@ -570,7 +570,6 @@
 	<string name="conversation_subtitle_online">上線中 · 端對端加密</string>
 	<string name="conversation_subtitle_online_mesh">透過網狀網路上線中 · 端對端加密</string>
 	<string name="unlock_subtitle">使用您的指紋或裝置憑證</string>
-	<string name="splash_tagline">透過 Tor 的私密通訊</string>
 	<string name="setup_step_indicator">第 %1$d 步，共 %2$d 步</string>
 	<string name="change_password_summary">更新您的帳戶密碼</string>
 	<string name="settings_section_about">關於</string>

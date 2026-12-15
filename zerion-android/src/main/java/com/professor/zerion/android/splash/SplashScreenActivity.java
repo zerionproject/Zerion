@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.transition.Fade;
 import android.view.View;
 import android.view.WindowManager;
@@ -35,6 +36,7 @@ public class SplashScreenActivity extends BaseActivity {
 	private static final long STATUS_DELAY_MS = 200;
 	private static final long STATUS_FADE_MS = 450;
 	private static final float STATUS_RISE_DP = 6f;
+	private static final long BOUND_SLACK_MS = 100;
 
 	private static volatile boolean shownThisProcess = false;
 
@@ -103,16 +105,37 @@ public class SplashScreenActivity extends BaseActivity {
 			finish();
 		} else {
 			setContentView(R.layout.splash);
-			showLoading();
+			boolean playing = showLoading();
+			long shownAt = SystemClock.uptimeMillis();
 
 			View decor = getWindow().getDecorView();
-			OneShotPreDrawListener.add(decor, () -> decor.post(this::moveOn));
-			mainHandler.postDelayed(this::moveOn,
-					getResources().getInteger(R.integer.splashScreenDuration));
+			OneShotPreDrawListener.add(decor, () -> decor.post(() ->
+					afterFirstFrame(holdMs(playing,
+							SystemClock.uptimeMillis() - shownAt))));
+			mainHandler.postDelayed(this::moveOn, latestMs(playing,
+					getResources().getInteger(R.integer.splashScreenDuration)));
 		}
 	}
 
-	private void showLoading() {
+	static long holdMs(boolean playing, long sinceShownMs) {
+		if (!playing) return 0;
+		return Math.max(0, ZerionMarkView.DRAW_END - sinceShownMs);
+	}
+
+	static long latestMs(boolean playing, long boundMs) {
+		if (!playing) return boundMs;
+		return Math.max(boundMs, ZerionMarkView.DRAW_END + BOUND_SLACK_MS);
+	}
+
+	private void afterFirstFrame(long holdMs) {
+		if (holdMs <= 0) {
+			moveOn();
+		} else {
+			mainHandler.postDelayed(this::moveOn, holdMs);
+		}
+	}
+
+	private boolean showLoading() {
 		ZerionMarkView mark = findViewById(R.id.spMark);
 		View status = findViewById(R.id.spStatus);
 		boolean still = shownThisProcess
@@ -120,7 +143,7 @@ public class SplashScreenActivity extends BaseActivity {
 		shownThisProcess = true;
 		if (still) {
 			mark.showStill();
-			return;
+			return false;
 		}
 		mark.play();
 		status.setAlpha(0f);
@@ -130,6 +153,7 @@ public class SplashScreenActivity extends BaseActivity {
 				.setStartDelay(STATUS_DELAY_MS)
 				.setDuration(STATUS_FADE_MS)
 				.setInterpolator(new DecelerateInterpolator());
+		return true;
 	}
 
 	private void moveOn() {

@@ -667,7 +667,6 @@
 	<string name="conversation_subtitle_online">En línea · Cifrado de extremo a extremo</string>
 	<string name="conversation_subtitle_online_mesh">En línea vía malla · Cifrado de extremo a extremo</string>
 	<string name="unlock_subtitle">Usa tu huella dactilar o las credenciales del dispositivo</string>
-	<string name="splash_tagline">Mensajería privada a través de Tor</string>
 	<string name="setup_step_indicator">Paso %1$d de %2$d</string>
 	<string name="change_password_summary">Actualiza la contraseña de tu cuenta</string>
 	<string name="settings_section_about">ACERCA DE</string>

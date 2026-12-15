@@ -965,7 +965,6 @@
 	<string name="conversation_subtitle_online">Online · Szyfrowane end-to-end</string>
 	<string name="conversation_subtitle_online_mesh">Online przez sieć mesh · Szyfrowane end-to-end</string>
 	<string name="unlock_subtitle">Użyj odcisku palca lub blokady ekranu urządzenia</string>
-	<string name="splash_tagline">Prywatne wiadomości przez Tor</string>
 	<string name="setup_step_indicator">Krok %1$d z %2$d</string>
 	<string name="change_password_summary">Zmień hasło do konta</string>
 	<string name="settings_section_about">O APLIKACJI</string>
