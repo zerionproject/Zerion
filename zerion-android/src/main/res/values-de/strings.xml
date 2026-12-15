@@ -3356,11 +3356,8 @@
 	<string name="fd_keep_favourites">Favoriten</string>
 	<string name="fd_keep_no_one">Niemand</string>
 	<string name="fd_keep_price_everyone">Jeder Kontakt behält eine aktive Verbindung, daher kommen Nachrichten schnell an. Das verbraucht am meisten Daten und Akku.</string>
-	<string name="fd_keep_price_favourites">Nur angeheftete Chats behalten eine aktive Verbindung. Für andere öffnet Zerion eine, wenn es etwas zu senden gibt. Das kann einige Minuten dauern.</string>
-	<string name="fd_keep_price_no_one">Keine Verbindung bleibt offen. Zerion öffnet eine, wenn es etwas zu senden gibt. Das kann einige Minuten dauern.</string>
 	<string name="fd_per_contact_label">Pro Kontakt, seit der Anmeldung</string>
 	<string name="fd_per_contact_empty">Noch kein Kontakt hat Daten genutzt.</string>
-	<string name="fd_contact_removed">Entfernter Kontakt</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Öffentlich</string>
 	<string name="gh_create_public_summary">Jeder, der den Link hat, kann lesen.</string>
@@ -3451,4 +3448,8 @@
 		<item quantity="one">Vor %d Tag gesehen</item>
 		<item quantity="other">Vor %d Tagen gesehen</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Diese Wallet hat ein eigenes Passwort. Öffne sie, um das Guthaben zu sehen.</string>
+	<string name="sp_panic_none_chosen">Für eine Panik-App ist noch keine Aktion gewählt, daher tut eine Panik-App nichts. Wähle unten eine aus. Der Panik-Button in den Einstellungen meldet dich ab.</string>
+	<string name="fd_keep_rule_favourites">Mit deinen angehefteten Unterhaltungen bleiben Verbindungen offen. Mit anderen Kontakten hält dieses Telefon keine Verbindung offen. Es öffnet eine, wenn es etwas zu senden hat, und schließt sie nach %1$s ohne Nachrichten. Ein Kontakt, der Verbindungen hält, kann trotzdem eine öffnen. Wer das Netzwerk in der Nähe eines der beiden Telefone beobachtet, kann erkennen, wann eine Nachricht gesendet wurde, weil direkt danach eine Verbindung aufgeht.</string>
+	<string name="fd_keep_rule_no_one">Dieses Telefon hält mit niemandem Verbindungen offen. Es öffnet eine, wenn es etwas zu senden hat, und schließt sie nach %1$s ohne Nachrichten. Ein Kontakt, der Verbindungen hält, kann trotzdem eine öffnen. Wer das Netzwerk in der Nähe eines der beiden Telefone beobachtet, kann erkennen, wann eine Nachricht gesendet wurde, weil direkt danach eine Verbindung aufgeht.</string>
 </resources>

@@ -3350,11 +3350,8 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="fd_keep_favourites">Favorieten</string>
 	<string name="fd_keep_no_one">Niemand</string>
 	<string name="fd_keep_price_everyone">Elk contact houdt een open verbinding, dus berichten komen snel aan. Dit gebruikt de meeste data en batterij.</string>
-	<string name="fd_keep_price_favourites">Alleen vastgemaakte chats houden een open verbinding. Voor anderen opent Zerion er een als er iets te verzenden is, wat een paar minuten kan duren.</string>
-	<string name="fd_keep_price_no_one">Er blijft geen verbinding open. Zerion opent er een als er iets te verzenden is, wat een paar minuten kan duren.</string>
 	<string name="fd_per_contact_label">Per contact, sinds je bent ingelogd</string>
 	<string name="fd_per_contact_empty">Nog geen enkel contact heeft data gebruikt.</string>
-	<string name="fd_contact_removed">Verwijderd contact</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Openbaar</string>
 	<string name="gh_create_public_summary">Iedereen die de link heeft, kan lezen.</string>
@@ -3445,4 +3442,8 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 		<item quantity="one">%d dag geleden gezien</item>
 		<item quantity="other">%d dagen geleden gezien</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Deze portemonnee heeft een eigen wachtwoord. Open hem om het saldo te zien.</string>
+	<string name="sp_panic_none_chosen">Er is nog geen actie gekozen voor een paniekapp, dus een paniekapp doet niets. Kies er hieronder een. De paniekknop in Instellingen logt je uit.</string>
+	<string name="fd_keep_rule_favourites">Verbindingen blijven open met je vastgemaakte gesprekken. Met andere contacten houdt deze telefoon geen verbinding open. Hij opent er een als hij iets te versturen heeft en sluit die na %1$s zonder berichten. Een contact dat verbindingen open houdt, kan er nog steeds een openen. Iemand die het netwerk bij een van beide telefoons bekijkt, kan zien wanneer een bericht is verstuurd, omdat er direct daarna een verbinding opengaat.</string>
+	<string name="fd_keep_rule_no_one">Deze telefoon houdt met niemand verbindingen open. Hij opent er een als hij iets te versturen heeft en sluit die na %1$s zonder berichten. Een contact dat verbindingen open houdt, kan er nog steeds een openen. Iemand die het netwerk bij een van beide telefoons bekijkt, kan zien wanneer een bericht is verstuurd, omdat er direct daarna een verbinding opengaat.</string>
 </resources>

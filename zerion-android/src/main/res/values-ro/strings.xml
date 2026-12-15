@@ -3411,11 +3411,8 @@
 	<string name="fd_keep_favourites">Favorite</string>
 	<string name="fd_keep_no_one">Nimeni</string>
 	<string name="fd_keep_price_everyone">Fiecare contact păstrează o conexiune deschisă, deci mesajele ajung repede. Aceasta folosește cele mai multe date și cea mai multă baterie.</string>
-	<string name="fd_keep_price_favourites">Doar conversațiile fixate păstrează o conexiune deschisă. Pentru celelalte, Zerion deschide una când are ceva de trimis, ceea ce poate dura câteva minute.</string>
-	<string name="fd_keep_price_no_one">Nicio conexiune nu rămâne deschisă. Zerion deschide una când are ceva de trimis, ceea ce poate dura câteva minute.</string>
 	<string name="fd_per_contact_label">Pe contact, de la autentificare</string>
 	<string name="fd_per_contact_empty">Niciun contact nu a folosit încă date.</string>
-	<string name="fd_contact_removed">Contact eliminat</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Public</string>
 	<string name="gh_create_public_summary">Oricine are linkul poate citi.</string>
@@ -3512,4 +3509,8 @@
 		<item quantity="few">Văzut acum %d zile</item>
 		<item quantity="other">Văzut acum %d de zile</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Acest portofel are propria parolă. Deschideți-l pentru a vedea soldul.</string>
+	<string name="sp_panic_none_chosen">Încă nu este aleasă nicio acțiune pentru o aplicație de panică, deci o aplicație de panică nu face nimic. Alegeți una mai jos. Butonul de panică din Setări vă deconectează.</string>
+	<string name="fd_keep_rule_favourites">Conexiunile rămân deschise cu conversațiile dvs. fixate. Cu alte contacte, acest telefon nu păstrează o conexiune deschisă. Deschide una când are ceva de trimis și o închide după %1$s fără mesaje. Un contact care păstrează conexiuni poate totuși să deschidă una. Cineva care urmărește rețeaua lângă oricare dintre telefoane poate afla când a fost trimis un mesaj, deoarece o conexiune se deschide imediat după el.</string>
+	<string name="fd_keep_rule_no_one">Acest telefon nu păstrează conexiuni deschise cu nimeni. Deschide una când are ceva de trimis și o închide după %1$s fără mesaje. Un contact care păstrează conexiuni poate totuși să deschidă una. Cineva care urmărește rețeaua lângă oricare dintre telefoane poate afla când a fost trimis un mesaj, deoarece o conexiune se deschide imediat după el.</string>
 </resources>

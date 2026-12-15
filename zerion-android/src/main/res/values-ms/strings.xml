@@ -3213,11 +3213,8 @@
 	<string name="fd_keep_favourites">Kegemaran</string>
 	<string name="fd_keep_no_one">Tiada sesiapa</string>
 	<string name="fd_keep_price_everyone">Setiap kenalan mengekalkan sambungan aktif, jadi mesej tiba dengan cepat. Ini menggunakan paling banyak data dan bateri.</string>
-	<string name="fd_keep_price_favourites">Hanya sembang yang disemat mengekalkan sambungan aktif. Untuk yang lain, Zerion membuka sambungan apabila ada sesuatu untuk dihantar, dan ini boleh mengambil masa beberapa minit.</string>
-	<string name="fd_keep_price_no_one">Tiada sambungan yang kekal terbuka. Zerion membuka sambungan apabila ada sesuatu untuk dihantar, dan ini boleh mengambil masa beberapa minit.</string>
 	<string name="fd_per_contact_label">Setiap kenalan, sejak anda daftar masuk</string>
 	<string name="fd_per_contact_empty">Belum ada kenalan yang menggunakan data.</string>
-	<string name="fd_contact_removed">Kenalan dibuang</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Awam</string>
 	<string name="gh_create_public_summary">Sesiapa yang mempunyai pautan boleh membaca.</string>
@@ -3302,4 +3299,8 @@
 	<plurals name="vh_seen_days">
 		<item quantity="other">Dilihat %d hari lalu</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Dompet ini mempunyai kata laluannya sendiri. Bukanya untuk melihat baki.</string>
+	<string name="sp_panic_none_chosen">Belum ada tindakan dipilih untuk aplikasi panik, jadi aplikasi panik tidak melakukan apa-apa. Pilih satu di bawah. Butang panik dalam Tetapan mendaftar keluar anda.</string>
+	<string name="fd_keep_rule_favourites">Sambungan kekal terbuka dengan perbualan yang anda semat. Dengan kenalan lain, telefon ini tidak mengekalkan sambungan terbuka. Ia membuka sambungan apabila ada sesuatu untuk dihantar dan menutupnya selepas %1$s tanpa mesej. Kenalan yang mengekalkan sambungan masih boleh membuka sambungan. Seseorang yang memerhati rangkaian berhampiran mana-mana telefon boleh tahu bila mesej dihantar, kerana sambungan dibuka sejurus selepas itu.</string>
+	<string name="fd_keep_rule_no_one">Telefon ini tidak mengekalkan sambungan terbuka dengan sesiapa pun. Ia membuka sambungan apabila ada sesuatu untuk dihantar dan menutupnya selepas %1$s tanpa mesej. Kenalan yang mengekalkan sambungan masih boleh membuka sambungan. Seseorang yang memerhati rangkaian berhampiran mana-mana telefon boleh tahu bila mesej dihantar, kerana sambungan dibuka sejurus selepas itu.</string>
 </resources>

@@ -3338,11 +3338,8 @@ Umepoteza nenosiri.</string>
 	<string name="fd_keep_favourites">Vipendwa</string>
 	<string name="fd_keep_no_one">Hakuna mtu</string>
 	<string name="fd_keep_price_everyone">Kila anwani ina kiungo hai, hivyo ujumbe hufika haraka. Hii hutumia data na betri zaidi.</string>
-	<string name="fd_keep_price_favourites">Mazungumzo yaliyobandikwa pekee ndiyo yana kiungo hai. Kwa wengine, Zerion hufungua kiungo kunapokuwa na kitu cha kutuma, jambo linaloweza kuchukua dakika chache.</string>
-	<string name="fd_keep_price_no_one">Hakuna kiungo kinachobaki wazi. Zerion hufungua kiungo kunapokuwa na kitu cha kutuma, jambo linaloweza kuchukua dakika chache.</string>
 	<string name="fd_per_contact_label">Kwa kila anwani, tangu uingie</string>
 	<string name="fd_per_contact_empty">Hakuna anwani iliyotumia data bado.</string>
-	<string name="fd_contact_removed">Anwani iliyoondolewa</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Ya umma</string>
 	<string name="gh_create_public_summary">Yeyote aliye na kiungo anaweza kusoma.</string>
@@ -3433,4 +3430,8 @@ Umepoteza nenosiri.</string>
 		<item quantity="one">Imeonekana siku %d iliyopita</item>
 		<item quantity="other">Imeonekana siku %d zilizopita</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Pochi hii ina nenosiri lake. Ifungue ili kuona salio.</string>
+	<string name="sp_panic_none_chosen">Bado hakuna kitendo kilichochaguliwa kwa programu ya hofu, hivyo programu ya hofu haifanyi chochote. Chagua kimoja hapa chini. Kitufe cha hofu kwenye Mipangilio kinakutoa kwenye akaunti.</string>
+	<string name="fd_keep_rule_favourites">Viungo hubaki wazi na mazungumzo uliyobandika. Kwa anwani nyingine, simu hii haiweki kiungo wazi. Hufungua kiungo inapokuwa na kitu cha kutuma na hukifunga baada ya %1$s bila ujumbe. Anwani inayoweka viungo bado inaweza kufungua kiungo. Mtu anayefuatilia mtandao karibu na simu yoyote kati ya hizo mbili anaweza kujua ujumbe ulitumwa lini, kwa sababu kiungo hufunguka mara tu baada yake.</string>
+	<string name="fd_keep_rule_no_one">Simu hii haiweki viungo wazi na mtu yeyote. Hufungua kiungo inapokuwa na kitu cha kutuma na hukifunga baada ya %1$s bila ujumbe. Anwani inayoweka viungo bado inaweza kufungua kiungo. Mtu anayefuatilia mtandao karibu na simu yoyote kati ya hizo mbili anaweza kujua ujumbe ulitumwa lini, kwa sababu kiungo hufunguka mara tu baada yake.</string>
 </resources>

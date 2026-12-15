@@ -3613,11 +3613,8 @@
 	<string name="fd_keep_favourites">المفضلة</string>
 	<string name="fd_keep_no_one">لا أحد</string>
 	<string name="fd_keep_price_everyone">تحتفظ كل جهة اتصال برابط نشط، فتصل الرسائل بسرعة. يستهلك هذا أكبر قدر من البيانات والبطارية.</string>
-	<string name="fd_keep_price_favourites">المحادثات المثبّتة فقط تحتفظ برابط نشط. أما غيرها، فيفتح Zerion رابطًا عندما يكون هناك ما يُرسَل، وقد يستغرق ذلك بضع دقائق.</string>
-	<string name="fd_keep_price_no_one">لا يبقى أي رابط مفتوحًا. يفتح Zerion رابطًا عندما يكون هناك ما يُرسَل، وقد يستغرق ذلك بضع دقائق.</string>
 	<string name="fd_per_contact_label">لكل جهة اتصال، منذ تسجيل دخولك</string>
 	<string name="fd_per_contact_empty">لم تستخدم أي جهة اتصال بيانات بعد.</string>
-	<string name="fd_contact_removed">جهة اتصال محذوفة</string>
 	<string name="fd_contact_row_description">%1$s، %2$s</string>
 	<string name="gh_create_public_title">عامة</string>
 	<string name="gh_create_public_summary">يمكن لأي شخص لديه الرابط القراءة.</string>
@@ -3732,4 +3729,8 @@
 		<item quantity="many">شوهد قبل %d يومًا</item>
 		<item quantity="other">شوهد قبل %d يوم</item>
 	</plurals>
+	<string name="vh_wallet_own_password">لهذه المحفظة كلمة مرور خاصة بها. افتحها لترى الرصيد.</string>
+	<string name="sp_panic_none_chosen">لم يُختر بعد أي إجراء لتطبيق الذعر، لذا لا يفعل تطبيق الذعر شيئًا. اختر إجراءً أدناه. زر الذعر في الإعدادات يسجّل خروجك.</string>
+	<string name="fd_keep_rule_favourites">تبقى الروابط مفتوحة مع محادثاتك المثبّتة. مع جهات الاتصال الأخرى لا يُبقي هذا الهاتف رابطًا مفتوحًا. يفتح رابطًا عندما يكون لديه ما يرسله، ويغلقه بعد %1$s بلا رسائل. لا يزال بإمكان جهة اتصال تُبقي الروابط مفتوحة أن تفتح رابطًا. يمكن لمن يراقب الشبكة قرب أيٍّ من الهاتفين أن يعرف متى أُرسلت رسالة، لأن رابطًا يُفتح بعدها مباشرة.</string>
+	<string name="fd_keep_rule_no_one">لا يُبقي هذا الهاتف روابط مفتوحة مع أحد. يفتح رابطًا عندما يكون لديه ما يرسله، ويغلقه بعد %1$s بلا رسائل. لا يزال بإمكان جهة اتصال تُبقي الروابط مفتوحة أن تفتح رابطًا. يمكن لمن يراقب الشبكة قرب أيٍّ من الهاتفين أن يعرف متى أُرسلت رسالة، لأن رابطًا يُفتح بعدها مباشرة.</string>
 </resources>

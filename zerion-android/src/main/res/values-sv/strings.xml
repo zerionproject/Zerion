@@ -3346,11 +3346,8 @@
 	<string name="fd_keep_favourites">Favoriter</string>
 	<string name="fd_keep_no_one">Ingen</string>
 	<string name="fd_keep_price_everyone">Varje kontakt har en aktiv länk, så meddelanden kommer fram snabbt. Det använder mest data och batteri.</string>
-	<string name="fd_keep_price_favourites">Bara fästa chattar har en aktiv länk. För andra öppnar Zerion en när det finns något att skicka, vilket kan ta några minuter.</string>
-	<string name="fd_keep_price_no_one">Ingen länk hålls öppen. Zerion öppnar en när det finns något att skicka, vilket kan ta några minuter.</string>
 	<string name="fd_per_contact_label">Per kontakt, sedan du loggade in</string>
 	<string name="fd_per_contact_empty">Ingen kontakt har använt data än.</string>
-	<string name="fd_contact_removed">Borttagen kontakt</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Offentlig</string>
 	<string name="gh_create_public_summary">Alla som har länken kan läsa.</string>
@@ -3441,4 +3438,8 @@
 		<item quantity="one">Sedd för %d dag sedan</item>
 		<item quantity="other">Sedd för %d dagar sedan</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Den här plånboken har ett eget lösenord. Öppna den för att se saldot.</string>
+	<string name="sp_panic_none_chosen">Ingen åtgärd har valts för en panik-app än, så en panik-app gör ingenting. Välj en nedan. Panik-knappen i Inställningar loggar ut dig.</string>
+	<string name="fd_keep_rule_favourites">Länkar hålls öppna med dina fästa konversationer. Med andra kontakter håller den här telefonen ingen länk öppen. Den öppnar en när den har något att skicka och stänger den efter %1$s utan meddelanden. En kontakt som håller länkar öppna kan ändå öppna en. Någon som övervakar nätverket nära någon av telefonerna kan se när ett meddelande skickades, eftersom en länk öppnas direkt efter det.</string>
+	<string name="fd_keep_rule_no_one">Den här telefonen håller inga länkar öppna med någon. Den öppnar en när den har något att skicka och stänger den efter %1$s utan meddelanden. En kontakt som håller länkar öppna kan ändå öppna en. Någon som övervakar nätverket nära någon av telefonerna kan se när ett meddelande skickades, eftersom en länk öppnas direkt efter det.</string>
 </resources>

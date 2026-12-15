@@ -3285,11 +3285,8 @@
 	<string name="fd_keep_favourites">最愛</string>
 	<string name="fd_keep_no_one">無</string>
 	<string name="fd_keep_price_everyone">每個聯絡人都保持活動連線，因此訊息很快送達。這會使用最多的資料和電量。</string>
-	<string name="fd_keep_price_favourites">只有置頂的聊天保持活動連線。對於其他聯絡人，Zerion 會在有內容要傳送時開啟連線，這可能需要幾分鐘。</string>
-	<string name="fd_keep_price_no_one">不保持任何連線。Zerion 會在有內容要傳送時開啟連線，這可能需要幾分鐘。</string>
 	<string name="fd_per_contact_label">依聯絡人，登入後</string>
 	<string name="fd_per_contact_empty">還沒有聯絡人使用資料。</string>
-	<string name="fd_contact_removed">已移除的聯絡人</string>
 	<string name="fd_contact_row_description">%1$s，%2$s</string>
 	<string name="gh_create_public_title">公開</string>
 	<string name="gh_create_public_summary">任何擁有連結的人都可以閱讀。</string>
@@ -3374,4 +3371,8 @@
 	<plurals name="vh_seen_days">
 		<item quantity="other">最近一次：%d 天前</item>
 	</plurals>
+	<string name="vh_wallet_own_password">這個錢包有獨立的密碼。開啟它即可查看餘額。</string>
+	<string name="sp_panic_none_chosen">尚未為緊急程式選擇動作，因此緊急程式不會執行任何動作。請在下方選擇一項。設定中的緊急開關會將您登出。</string>
+	<string name="fd_keep_rule_favourites">與您置頂的對話保持連線開啟。對於其他聯絡人，這支手機不保持連線開啟。 它在有內容要傳送時開啟連線，並在 %1$s 內沒有訊息後關閉連線。保持連線的聯絡人仍然可以開啟連線。在任一支手機附近監視網路的人可以判斷訊息是何時傳送的，因為連線會在訊息傳送後立即開啟。</string>
+	<string name="fd_keep_rule_no_one">這支手機不與任何人保持連線開啟。 它在有內容要傳送時開啟連線，並在 %1$s 內沒有訊息後關閉連線。保持連線的聯絡人仍然可以開啟連線。在任一支手機附近監視網路的人可以判斷訊息是何時傳送的，因為連線會在訊息傳送後立即開啟。</string>
 </resources>

@@ -3345,11 +3345,8 @@
 	<string name="fd_keep_favourites">Omiljenima</string>
 	<string name="fd_keep_no_one">Nikim</string>
 	<string name="fd_keep_price_everyone">Svaki kontakt ima živu vezu, pa poruke stižu brzo. Ovo troši najviše podataka i baterije.</string>
-	<string name="fd_keep_price_favourites">Samo zakačeni razgovori imaju živu vezu. Za ostale, Zerion otvara vezu kada ima nešto da pošalje, što može da potraje nekoliko minuta.</string>
-	<string name="fd_keep_price_no_one">Nijedna veza ne ostaje otvorena. Zerion otvara vezu kada ima nešto da pošalje, što može da potraje nekoliko minuta.</string>
 	<string name="fd_per_contact_label">Po kontaktu, od prijave</string>
 	<string name="fd_per_contact_empty">Nijedan kontakt još nije potrošio podatke.</string>
-	<string name="fd_contact_removed">Uklonjen kontakt</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Javni</string>
 	<string name="gh_create_public_summary">Svako ko ima link može da čita.</string>
@@ -3446,4 +3443,8 @@
 		<item quantity="few">Viđeno pre %d dana</item>
 		<item quantity="other">Viđeno pre %d dana</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Ovaj novčanik ima svoju lozinku. Otvori ga da vidiš stanje.</string>
+	<string name="sp_panic_none_chosen">Za panik aplikaciju još nije izabrana radnja, pa panik aplikacija ne radi ništa. Izaberi jednu ispod. Panik dugme u Podešavanjima te odjavljuje.</string>
+	<string name="fd_keep_rule_favourites">Veze ostaju otvorene sa tvojim zakačenim razgovorima. Sa ostalim kontaktima ovaj telefon ne drži otvorenu vezu. Otvara vezu kada ima nešto da pošalje i zatvara je kada prođe %1$s bez poruka. Kontakt koji drži veze i dalje može da otvori vezu. Neko ko prati mrežu blizu bilo kog od dva telefona može da sazna kada je poruka poslata, jer se veza otvara odmah posle nje.</string>
+	<string name="fd_keep_rule_no_one">Ovaj telefon ne drži otvorene veze ni sa kim. Otvara vezu kada ima nešto da pošalje i zatvara je kada prođe %1$s bez poruka. Kontakt koji drži veze i dalje može da otvori vezu. Neko ko prati mrežu blizu bilo kog od dva telefona može da sazna kada je poruka poslata, jer se veza otvara odmah posle nje.</string>
 </resources>

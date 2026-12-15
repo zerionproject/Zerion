@@ -3423,11 +3423,8 @@
 	<string name="fd_keep_favourites">מועדפים</string>
 	<string name="fd_keep_no_one">אף אחד</string>
 	<string name="fd_keep_price_everyone">כל איש קשר שומר על חיבור פעיל, כך שהודעות מגיעות מהר. זה צורך הכי הרבה נתונים וסוללה.</string>
-	<string name="fd_keep_price_favourites">רק צ\'אטים מוצמדים שומרים על חיבור פעיל. לאחרים, Zerion פותח חיבור כשיש מה לשלוח, וזה יכול לקחת כמה דקות.</string>
-	<string name="fd_keep_price_no_one">אף חיבור לא נשאר פתוח. Zerion פותח חיבור כשיש מה לשלוח, וזה יכול לקחת כמה דקות.</string>
 	<string name="fd_per_contact_label">לפי איש קשר, מאז ההתחברות</string>
 	<string name="fd_per_contact_empty">אף איש קשר עדיין לא השתמש בנתונים.</string>
-	<string name="fd_contact_removed">איש קשר שהוסר</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">ציבורי</string>
 	<string name="gh_create_public_summary">כל מי שיש לו את הקישור יכול לקרוא.</string>
@@ -3530,4 +3527,8 @@
 		<item quantity="many">נראה לפני %d ימים</item>
 		<item quantity="other">נראה לפני %d ימים</item>
 	</plurals>
+	<string name="vh_wallet_own_password">לארנק הזה יש סיסמה משלו. פתחו אותו כדי לראות את היתרה.</string>
+	<string name="sp_panic_none_chosen">עדיין לא נבחרה פעולה ליישום בהלה, ולכן יישום בהלה לא עושה דבר. בחרו פעולה למטה. כפתור הבהלה בהגדרות מנתק אתכם.</string>
+	<string name="fd_keep_rule_favourites">החיבורים נשארים פתוחים עם השיחות המוצמדות שלכם. עם אנשי קשר אחרים הטלפון הזה לא שומר חיבור פתוח. הוא פותח חיבור כשיש לו משהו לשלוח, וסוגר אותו אחרי %1$s ללא הודעות. איש קשר ששומר חיבורים עדיין יכול לפתוח חיבור. מי שמשגיח על הרשת ליד אחד משני הטלפונים יכול לדעת מתי נשלחה הודעה, כי חיבור נפתח מיד אחריה.</string>
+	<string name="fd_keep_rule_no_one">הטלפון הזה לא שומר חיבורים פתוחים עם אף אחד. הוא פותח חיבור כשיש לו משהו לשלוח, וסוגר אותו אחרי %1$s ללא הודעות. איש קשר ששומר חיבורים עדיין יכול לפתוח חיבור. מי שמשגיח על הרשת ליד אחד משני הטלפונים יכול לדעת מתי נשלחה הודעה, כי חיבור נפתח מיד אחריה.</string>
 </resources>

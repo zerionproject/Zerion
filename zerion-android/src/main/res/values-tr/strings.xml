@@ -3351,11 +3351,8 @@
 	<string name="fd_keep_favourites">Favoriler</string>
 	<string name="fd_keep_no_one">Hiç kimse</string>
 	<string name="fd_keep_price_everyone">Her kişiyle canlı bir bağlantı tutulur, böylece iletiler hızlı gelir. Bu en çok veriyi ve pili kullanır.</string>
-	<string name="fd_keep_price_favourites">Yalnızca sabitlenmiş sohbetler canlı bağlantı tutar. Diğerleri için Zerion, gönderilecek bir şey olduğunda bağlantı açar. Bu birkaç dakika sürebilir.</string>
-	<string name="fd_keep_price_no_one">Hiçbir bağlantı açık kalmaz. Zerion, gönderilecek bir şey olduğunda bağlantı açar. Bu birkaç dakika sürebilir.</string>
 	<string name="fd_per_contact_label">Kişi başına, oturum açtığınızdan beri</string>
 	<string name="fd_per_contact_empty">Henüz hiçbir kişi veri kullanmadı.</string>
-	<string name="fd_contact_removed">Kaldırılan kişi</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Herkese açık</string>
 	<string name="gh_create_public_summary">Bağlantıya sahip olan herkes okuyabilir.</string>
@@ -3446,4 +3443,8 @@
 		<item quantity="one">%d gün önce görüldü</item>
 		<item quantity="other">%d gün önce görüldü</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Bu cüzdanın kendi parolası var. Bakiyeyi görmek için açın.</string>
+	<string name="sp_panic_none_chosen">Panik uygulaması için henüz bir eylem seçilmedi, bu yüzden panik uygulaması hiçbir şey yapmaz. Aşağıdan birini seçin. Ayarlar\'daki panik düğmesi oturumunuzu kapatır.</string>
+	<string name="fd_keep_rule_favourites">Sabitlenmiş yazışmalarınızla bağlantılar açık kalır. Diğer kişilerle bu telefon bağlantıyı açık tutmaz. Gönderecek bir şey olduğunda bir bağlantı açar ve %1$s boyunca ileti olmazsa kapatır. Bağlantı tutan bir kişi yine de bağlantı açabilir. Telefonlardan herhangi birinin yakınında ağı izleyen biri, bir iletinin ne zaman gönderildiğini anlayabilir, çünkü hemen ardından bir bağlantı açılır.</string>
+	<string name="fd_keep_rule_no_one">Bu telefon hiç kimseyle bağlantıları açık tutmaz. Gönderecek bir şey olduğunda bir bağlantı açar ve %1$s boyunca ileti olmazsa kapatır. Bağlantı tutan bir kişi yine de bağlantı açabilir. Telefonlardan herhangi birinin yakınında ağı izleyen biri, bir iletinin ne zaman gönderildiğini anlayabilir, çünkü hemen ardından bir bağlantı açılır.</string>
 </resources>

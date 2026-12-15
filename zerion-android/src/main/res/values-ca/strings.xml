@@ -3347,11 +3347,8 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="fd_keep_favourites">Preferits</string>
 	<string name="fd_keep_no_one">Ningú</string>
 	<string name="fd_keep_price_everyone">Cada contacte manté un enllaç actiu, així que els missatges arriben ràpid. És l\'opció que consumeix més dades i bateria.</string>
-	<string name="fd_keep_price_favourites">Només els xats fixats mantenen un enllaç actiu. Per a la resta, Zerion n\'obre un quan hi ha alguna cosa per enviar, cosa que pot trigar uns minuts.</string>
-	<string name="fd_keep_price_no_one">No es manté obert cap enllaç. Zerion n\'obre un quan hi ha alguna cosa per enviar, cosa que pot trigar uns minuts.</string>
 	<string name="fd_per_contact_label">Per contacte, des que has iniciat la sessió</string>
 	<string name="fd_per_contact_empty">Encara no hi ha cap contacte que hagi usat dades.</string>
-	<string name="fd_contact_removed">Contacte eliminat</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Públic</string>
 	<string name="gh_create_public_summary">Qualsevol persona que tingui l\'enllaç pot llegir.</string>
@@ -3442,4 +3439,8 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 		<item quantity="one">Vist fa %d dia</item>
 		<item quantity="other">Vist fa %d dies</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Aquest moneder té la seva pròpia contrasenya. Obre\'l per veure\'n el saldo.</string>
+	<string name="sp_panic_none_chosen">Encara no s\'ha triat cap acció per a una aplicació de pànic, així que una aplicació de pànic no fa res. Tria\'n una a sota. El botó de pànic de Configuració tanca la teva sessió.</string>
+	<string name="fd_keep_rule_favourites">Els enllaços es mantenen oberts amb les teves converses fixades. Amb els altres contactes, aquest telèfon no manté cap enllaç obert. N\'obre un quan té alguna cosa per enviar i el tanca després de %1$s sense missatges. Un contacte que manté enllaços encara en pot obrir un. Algú que vigili la xarxa a prop de qualsevol dels dos telèfons pot saber quan s\'ha enviat un missatge, perquè just després s\'obre un enllaç.</string>
+	<string name="fd_keep_rule_no_one">Aquest telèfon no manté enllaços oberts amb ningú. N\'obre un quan té alguna cosa per enviar i el tanca després de %1$s sense missatges. Un contacte que manté enllaços encara en pot obrir un. Algú que vigili la xarxa a prop de qualsevol dels dos telèfons pot saber quan s\'ha enviat un missatge, perquè just després s\'obre un enllaç.</string>
 </resources>

@@ -3349,11 +3349,8 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="fd_keep_favourites">Kedvencek</string>
 	<string name="fd_keep_no_one">Senki</string>
 	<string name="fd_keep_price_everyone">Minden kapcsolat élő összeköttetést kap, így az üzenetek gyorsan megérkeznek. Ez használja a legtöbb adatot és akkumulátort.</string>
-	<string name="fd_keep_price_favourites">Csak a kitűzött csevegések kapnak élő összeköttetést. A többieknél a Zerion akkor nyit egyet, amikor van mit küldeni, ami néhány percig is eltarthat.</string>
-	<string name="fd_keep_price_no_one">Egy összeköttetés sem marad nyitva. A Zerion akkor nyit egyet, amikor van mit küldeni, ami néhány percig is eltarthat.</string>
 	<string name="fd_per_contact_label">Kapcsolatonként, a bejelentkezés óta</string>
 	<string name="fd_per_contact_empty">Még egyetlen kapcsolat sem használt adatot.</string>
-	<string name="fd_contact_removed">Eltávolított kapcsolat</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Nyilvános</string>
 	<string name="gh_create_public_summary">Bárki olvashatja, akinél megvan a link.</string>
@@ -3444,4 +3441,8 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 		<item quantity="one">%d napja látva</item>
 		<item quantity="other">%d napja látva</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Ennek a pénztárcának saját jelszava van. Nyissa meg, hogy lássa az egyenleget.</string>
+	<string name="sp_panic_none_chosen">A pánikgomb-alkalmazáshoz még nincs kiválasztva művelet, így a pánikgomb-alkalmazás nem tesz semmit. Válasszon egyet lent. A Beállításokban lévő pánikgomb kijelentkezteti Önt.</string>
+	<string name="fd_keep_rule_favourites">A kitűzött beszélgetéseivel nyitva maradnak az összeköttetések. Más kapcsolatokkal ez a telefon nem tart nyitva összeköttetést. Akkor nyit egyet, amikor van mit küldenie, és bezárja, ha %1$s üzenet nélkül telik el. Az a kapcsolat, aki összeköttetéseket tart nyitva, ettől még nyithat egyet. Aki bármelyik telefon közelében figyeli a hálózatot, megtudhatja, mikor küldtek egy üzenetet, mert közvetlenül utána megnyílik egy összeköttetés.</string>
+	<string name="fd_keep_rule_no_one">Ez a telefon senkivel sem tart nyitva összeköttetést. Akkor nyit egyet, amikor van mit küldenie, és bezárja, ha %1$s üzenet nélkül telik el. Az a kapcsolat, aki összeköttetéseket tart nyitva, ettől még nyithat egyet. Aki bármelyik telefon közelében figyeli a hálózatot, megtudhatja, mikor küldtek egy üzenetet, mert közvetlenül utána megnyílik egy összeköttetés.</string>
 </resources>

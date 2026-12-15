@@ -3347,11 +3347,8 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="fd_keep_favourites">Të preferuarit</string>
 	<string name="fd_keep_no_one">Askënd</string>
 	<string name="fd_keep_price_everyone">Çdo kontakt mban një lidhje të gjallë, ndaj mesazhet arrijnë shpejt. Kjo përdor më shumë të dhëna dhe bateri.</string>
-	<string name="fd_keep_price_favourites">Vetëm bisedat e fiksuara mbajnë lidhje të gjallë. Për të tjerët, Zerion hap një lidhje kur ka diçka për të dërguar, gjë që mund të zgjasë disa minuta.</string>
-	<string name="fd_keep_price_no_one">Asnjë lidhje nuk mbetet e hapur. Zerion hap një lidhje kur ka diçka për të dërguar, gjë që mund të zgjasë disa minuta.</string>
 	<string name="fd_per_contact_label">Për çdo kontakt, që kur hyre</string>
 	<string name="fd_per_contact_empty">Asnjë kontakt nuk ka përdorur të dhëna ende.</string>
-	<string name="fd_contact_removed">Kontakt i hequr</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Publik</string>
 	<string name="gh_create_public_summary">Kushdo që ka lidhjen mund të lexojë.</string>
@@ -3442,4 +3439,8 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 		<item quantity="one">Parë %d ditë më parë</item>
 		<item quantity="other">Parë %d ditë më parë</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Ky portofol ka fjalëkalimin e vet. Hape për të parë gjendjen.</string>
+	<string name="sp_panic_none_chosen">Ende nuk është zgjedhur asnjë veprim për një aplikacion paniku, ndaj një aplikacion paniku nuk bën asgjë. Zgjidh një më poshtë. Butoni i panikut te Cilësimet të nxjerr nga llogaria.</string>
+	<string name="fd_keep_rule_favourites">Lidhjet mbeten të hapura me bisedat e tua të fiksuara. Me kontaktet e tjera ky telefon nuk mban lidhje të hapur. Ai hap një lidhje kur ka diçka për të dërguar dhe e mbyll pas %1$s pa mesazhe. Një kontakt që mban lidhje prapëseprapë mund të hapë një. Dikush që vëzhgon rrjetin pranë njërit prej telefonave mund të kuptojë kur u dërgua një mesazh, sepse një lidhje hapet menjëherë pas tij.</string>
+	<string name="fd_keep_rule_no_one">Ky telefon nuk mban lidhje të hapura me askënd. Ai hap një lidhje kur ka diçka për të dërguar dhe e mbyll pas %1$s pa mesazhe. Një kontakt që mban lidhje prapëseprapë mund të hapë një. Dikush që vëzhgon rrjetin pranë njërit prej telefonave mund të kuptojë kur u dërgua një mesazh, sepse një lidhje hapet menjëherë pas tij.</string>
 </resources>

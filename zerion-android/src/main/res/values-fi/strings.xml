@@ -3324,11 +3324,8 @@
 	<string name="fd_keep_favourites">Suosikkeihin</string>
 	<string name="fd_keep_no_one">Ei kehenkään</string>
 	<string name="fd_keep_price_everyone">Jokaisella yhteystiedolla on aktiivinen yhteys, joten viestit saapuvat nopeasti. Tämä kuluttaa eniten dataa ja akkua.</string>
-	<string name="fd_keep_price_favourites">Vain kiinnitetyillä keskusteluilla on aktiivinen yhteys. Muille Zerion avaa yhteyden, kun on jotain lähetettävää, ja se voi kestää muutaman minuutin.</string>
-	<string name="fd_keep_price_no_one">Mikään yhteys ei pysy auki. Zerion avaa yhteyden, kun on jotain lähetettävää, ja se voi kestää muutaman minuutin.</string>
 	<string name="fd_per_contact_label">Yhteystiedoittain kirjautumisen jälkeen</string>
 	<string name="fd_per_contact_empty">Mikään yhteystieto ei ole vielä käyttänyt dataa.</string>
-	<string name="fd_contact_removed">Poistettu yhteystieto</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Julkinen</string>
 	<string name="gh_create_public_summary">Kuka tahansa, jolla on linkki, voi lukea.</string>
@@ -3419,4 +3416,8 @@
 		<item quantity="one">Nähty %d päivä sitten</item>
 		<item quantity="other">Nähty %d päivää sitten</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Tällä lompakolla on oma salasana. Avaa se, niin näet saldon.</string>
+	<string name="sp_panic_none_chosen">Paniikkisovellukselle ei ole vielä valittu toimintoa, joten paniikkisovellus ei tee mitään. Valitse yksi alta. Asetusten paniikkinappi kirjaa sinut ulos.</string>
+	<string name="fd_keep_rule_favourites">Yhteydet pysyvät auki kiinnitettyjen keskustelujesi kanssa. Muiden yhteystietojen kanssa tämä puhelin ei pidä yhteyttä auki. Se avaa yhteyden, kun sillä on jotain lähetettävää, ja sulkee sen, kun %1$s on kulunut ilman viestejä. Yhteystieto, joka pitää yhteyksiä auki, voi silti avata yhteyden. Joku, joka tarkkailee verkkoa jommankumman puhelimen lähellä, voi päätellä, milloin viesti lähetettiin, koska yhteys avautuu heti sen jälkeen.</string>
+	<string name="fd_keep_rule_no_one">Tämä puhelin ei pidä yhteyksiä auki kenenkään kanssa. Se avaa yhteyden, kun sillä on jotain lähetettävää, ja sulkee sen, kun %1$s on kulunut ilman viestejä. Yhteystieto, joka pitää yhteyksiä auki, voi silti avata yhteyden. Joku, joka tarkkailee verkkoa jommankumman puhelimen lähellä, voi päätellä, milloin viesti lähetettiin, koska yhteys avautuu heti sen jälkeen.</string>
 </resources>

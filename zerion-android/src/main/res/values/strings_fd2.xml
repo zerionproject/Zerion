@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-	<string name="fd_keep_rule_favourites">Links stay open with your pinned chats. With other contacts this phone does not keep a link open. It opens one when it has something to send and closes it after %1$s without messages. A contact who keeps links can still open one. Someone watching the network near either phone can tell when a message was sent, because a link opens right after it.</string>
-	<string name="fd_keep_rule_no_one">This phone does not keep links open with anyone. It opens one when it has something to send and closes it after %1$s without messages. A contact who keeps links can still open one. Someone watching the network near either phone can tell when a message was sent, because a link opens right after it.</string>
-</resources>

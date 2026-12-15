@@ -3419,11 +3419,8 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="fd_keep_favourites">Favoritos</string>
 	<string name="fd_keep_no_one">Ninguém</string>
 	<string name="fd_keep_price_everyone">Cada contacto mantém uma ligação aberta, por isso as mensagens chegam depressa. Isto gasta mais dados e bateria.</string>
-	<string name="fd_keep_price_favourites">Só as conversas afixadas mantêm uma ligação aberta. Para as outras, o Zerion abre uma quando há algo para enviar, o que pode demorar alguns minutos.</string>
-	<string name="fd_keep_price_no_one">Nenhuma ligação fica aberta. O Zerion abre uma quando há algo para enviar, o que pode demorar alguns minutos.</string>
 	<string name="fd_per_contact_label">Por contacto, desde que iniciou sessão</string>
 	<string name="fd_per_contact_empty">Nenhum contacto usou dados ainda.</string>
-	<string name="fd_contact_removed">Contacto removido</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Público</string>
 	<string name="gh_create_public_summary">Qualquer pessoa que tenha o link pode ler.</string>
@@ -3520,4 +3517,8 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 		<item quantity="many">Visto há %d dias</item>
 		<item quantity="other">Visto há %d dias</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Esta carteira tem uma palavra-passe própria. Abra-a para ver o saldo.</string>
+	<string name="sp_panic_none_chosen">Ainda não foi escolhida nenhuma ação para uma aplicação de pânico, por isso uma aplicação de pânico não faz nada. Escolha uma abaixo. O botão de pânico em Configurações termina a sua sessão.</string>
+	<string name="fd_keep_rule_favourites">As ligações ficam abertas com as suas conversas afixadas. Com outros contactos, este telemóvel não mantém uma ligação aberta. Abre uma quando tem algo para enviar e fecha-a após %1$s sem mensagens. Um contacto que mantém ligações pode ainda assim abrir uma. Alguém que observe a rede perto de qualquer um dos telemóveis consegue saber quando foi enviada uma mensagem, porque uma ligação abre logo a seguir.</string>
+	<string name="fd_keep_rule_no_one">Este telemóvel não mantém ligações abertas com ninguém. Abre uma quando tem algo para enviar e fecha-a após %1$s sem mensagens. Um contacto que mantém ligações pode ainda assim abrir uma. Alguém que observe a rede perto de qualquer um dos telemóveis consegue saber quando foi enviada uma mensagem, porque uma ligação abre logo a seguir.</string>
 </resources>

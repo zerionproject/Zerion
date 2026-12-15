@@ -3286,11 +3286,8 @@
 	<string name="fd_keep_favourites">お気に入り</string>
 	<string name="fd_keep_no_one">なし</string>
 	<string name="fd_keep_price_everyone">すべての連絡先とライブ接続を保つので、メッセージがすぐに届きます。データとバッテリーを最も多く使います。</string>
-	<string name="fd_keep_price_favourites">ピン留めしたチャットだけがライブ接続を保ちます。それ以外は、送るものがあるときに Zerion が接続を開くので、数分かかることがあります。</string>
-	<string name="fd_keep_price_no_one">開いたままの接続はありません。送るものがあるときに Zerion が接続を開くので、数分かかることがあります。</string>
 	<string name="fd_per_contact_label">連絡先ごと、サインイン以降</string>
 	<string name="fd_per_contact_empty">まだデータを使った連絡先はありません。</string>
-	<string name="fd_contact_removed">削除した連絡先</string>
 	<string name="fd_contact_row_description">%1$s、%2$s</string>
 	<string name="gh_create_public_title">公開</string>
 	<string name="gh_create_public_summary">リンクを持っている人なら誰でも読めます。</string>
@@ -3375,4 +3372,8 @@
 	<plurals name="vh_seen_days">
 		<item quantity="other">%d日前に確認</item>
 	</plurals>
+	<string name="vh_wallet_own_password">このウォレットには専用のパスワードがあります。残高を見るには開いてください。</string>
+	<string name="sp_panic_none_chosen">パニックアプリに対する動作がまだ選ばれていないため、パニックアプリが作動しても何も起きません。下から1つ選んでください。設定のパニックボタンを使うとサインアウトします。</string>
+	<string name="fd_keep_rule_favourites">ピン留めした会話とは接続を開いたままにします。ほかの連絡先とは、この端末は接続を開いたままにしません。送るものがあるときに接続を開き、メッセージのない状態が %1$s 続くと閉じます。接続を保つ設定の連絡先は、それでも接続を開けます。どちらかの端末の近くでネットワークを監視している人は、メッセージがいつ送られたかを知ることができます。送信の直後に接続が開くためです。</string>
+	<string name="fd_keep_rule_no_one">この端末は誰とも接続を開いたままにしません。送るものがあるときに接続を開き、メッセージのない状態が %1$s 続くと閉じます。接続を保つ設定の連絡先は、それでも接続を開けます。どちらかの端末の近くでネットワークを監視している人は、メッセージがいつ送られたかを知ることができます。送信の直後に接続が開くためです。</string>
 </resources>

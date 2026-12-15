@@ -3414,11 +3414,8 @@ copies des messages que vous envoyez.
 	<string name="fd_keep_favourites">Favoris</string>
 	<string name="fd_keep_no_one">Personne</string>
 	<string name="fd_keep_price_everyone">Chaque contact garde une liaison active, donc les messages arrivent vite. C\'est ce qui consomme le plus de données et de batterie.</string>
-	<string name="fd_keep_price_favourites">Seules les discussions épinglées gardent une liaison active. Pour les autres, Zerion en ouvre une quand il y a quelque chose à envoyer, ce qui peut prendre quelques minutes.</string>
-	<string name="fd_keep_price_no_one">Aucune liaison ne reste ouverte. Zerion en ouvre une quand il y a quelque chose à envoyer, ce qui peut prendre quelques minutes.</string>
 	<string name="fd_per_contact_label">Par contact, depuis votre connexion</string>
 	<string name="fd_per_contact_empty">Aucun contact n\'a encore utilisé de données.</string>
-	<string name="fd_contact_removed">Contact supprimé</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Public</string>
 	<string name="gh_create_public_summary">Toute personne qui a le lien peut lire.</string>
@@ -3515,4 +3512,8 @@ copies des messages que vous envoyez.
 		<item quantity="many">Vu il y a %d jours</item>
 		<item quantity="other">Vu il y a %d jours</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Ce portefeuille a son propre mot de passe. Ouvrez-le pour voir le solde.</string>
+	<string name="sp_panic_none_chosen">Aucune action n\'est encore choisie pour une application d\'urgence, donc une application d\'urgence ne fait rien. Choisissez-en une ci-dessous. Le bouton d\'urgence dans Paramètres vous déconnecte.</string>
+	<string name="fd_keep_rule_favourites">Les liaisons restent ouvertes avec vos conversations épinglées. Avec les autres contacts, ce téléphone ne garde aucune liaison ouverte. Il en ouvre une quand il a quelque chose à envoyer et la ferme après %1$s sans message. Un contact qui garde des liaisons peut quand même en ouvrir une. Quelqu\'un qui surveille le réseau près de l\'un ou l\'autre téléphone peut savoir quand un message a été envoyé, car une liaison s\'ouvre juste après.</string>
+	<string name="fd_keep_rule_no_one">Ce téléphone ne garde de liaison ouverte avec personne. Il en ouvre une quand il a quelque chose à envoyer et la ferme après %1$s sans message. Un contact qui garde des liaisons peut quand même en ouvrir une. Quelqu\'un qui surveille le réseau près de l\'un ou l\'autre téléphone peut savoir quand un message a été envoyé, car une liaison s\'ouvre juste après.</string>
 </resources>

@@ -3277,11 +3277,8 @@
 	<string name="fd_keep_favourites">Favoritos</string>
 	<string name="fd_keep_no_one">Naide</string>
 	<string name="fd_keep_price_everyone">Cada contautu caltién un enllaz activu, asina los mensaxes lleguen rápido. Esto gasta más datos y batería.</string>
-	<string name="fd_keep_price_favourites">Namás los chats fixaos caltienen un enllaz activu. Pa los demás, Zerion abre ún cuando hai daqué que unviar, lo que pue tardar unos minutos.</string>
-	<string name="fd_keep_price_no_one">Nun queda abiertu nengún enllaz. Zerion abre ún cuando hai daqué que unviar, lo que pue tardar unos minutos.</string>
 	<string name="fd_per_contact_label">Per contautu, dende qu\'aniciesti sesión</string>
 	<string name="fd_per_contact_empty">Nengún contautu usó datos inda.</string>
-	<string name="fd_contact_removed">Contautu desaniciáu</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Pública</string>
 	<string name="gh_create_public_summary">Cualquiera que tenga l\'enllaz pue lleer.</string>
@@ -3372,4 +3369,8 @@
 		<item quantity="one">Visto hai %d día</item>
 		<item quantity="other">Visto hai %d díes</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Esta cartera tien la so propia contraseña. Ábrila pa ver el saldu.</string>
+	<string name="sp_panic_none_chosen">Inda nun s\'escoyó nenguna aición pa una aplicación d\'espantu, asina qu\'una aplicación d\'espantu nun fai nada. Escueyi una más abaxo. El botón d\'espantu en Preferencies zarra la to sesión.</string>
+	<string name="fd_keep_rule_favourites">Los enllaces queden abiertos coles tos conversaciones fixaes. Colos demás contautos esti teléfonu nun caltién nengún enllaz abiertu. Abre ún cuando tien daqué que unviar y zárralu tres %1$s ensin mensaxes. Un contautu que caltién enllaces pue abrir ún igualmente. Daquién que vixile la rede cerca de cualquier de los dos teléfonos pue saber cuándo s\'unvió un mensaxe, porque un enllaz ábrese xusto dempués.</string>
+	<string name="fd_keep_rule_no_one">Esti teléfonu nun caltién enllaces abiertos con naide. Abre ún cuando tien daqué que unviar y zárralu tres %1$s ensin mensaxes. Un contautu que caltién enllaces pue abrir ún igualmente. Daquién que vixile la rede cerca de cualquier de los dos teléfonos pue saber cuándo s\'unvió un mensaxe, porque un enllaz ábrese xusto dempués.</string>
 </resources>

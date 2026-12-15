@@ -3421,11 +3421,8 @@
 	<string name="fd_keep_favourites">Favoritos</string>
 	<string name="fd_keep_no_one">Ninguém</string>
 	<string name="fd_keep_price_everyone">Cada contato mantém uma conexão aberta, então as mensagens chegam rápido. Isso usa mais dados e bateria.</string>
-	<string name="fd_keep_price_favourites">Só as conversas fixadas mantêm uma conexão aberta. Para os outros, o Zerion abre uma quando há algo para enviar, o que pode levar alguns minutos.</string>
-	<string name="fd_keep_price_no_one">Nenhuma conexão fica aberta. O Zerion abre uma quando há algo para enviar, o que pode levar alguns minutos.</string>
 	<string name="fd_per_contact_label">Por contato, desde que você entrou</string>
 	<string name="fd_per_contact_empty">Nenhum contato usou dados ainda.</string>
-	<string name="fd_contact_removed">Contato removido</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Público</string>
 	<string name="gh_create_public_summary">Qualquer pessoa que tenha o link pode ler.</string>
@@ -3522,4 +3519,8 @@
 		<item quantity="many">Visto há %d dias</item>
 		<item quantity="other">Visto há %d dias</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Esta carteira tem uma senha própria. Abra-a para ver o saldo.</string>
+	<string name="sp_panic_none_chosen">Ainda não há uma ação escolhida para um aplicativo de pânico, então um aplicativo de pânico não faz nada. Escolha uma abaixo. O botão de pânico em Configurações faz você sair.</string>
+	<string name="fd_keep_rule_favourites">As conexões ficam abertas com suas conversas fixadas. Com outros contatos, este celular não mantém uma conexão aberta. Ele abre uma quando tem algo para enviar e a fecha após %1$s sem mensagens. Um contato que mantém conexões ainda pode abrir uma. Alguém que observa a rede perto de qualquer um dos celulares pode saber quando uma mensagem foi enviada, porque uma conexão se abre logo depois dela.</string>
+	<string name="fd_keep_rule_no_one">Este celular não mantém conexões abertas com ninguém. Ele abre uma quando tem algo para enviar e a fecha após %1$s sem mensagens. Um contato que mantém conexões ainda pode abrir uma. Alguém que observa a rede perto de qualquer um dos celulares pode saber quando uma mensagem foi enviada, porque uma conexão se abre logo depois dela.</string>
 </resources>

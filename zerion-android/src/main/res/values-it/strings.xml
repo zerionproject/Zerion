@@ -3411,11 +3411,8 @@
 	<string name="fd_keep_favourites">Preferiti</string>
 	<string name="fd_keep_no_one">Nessuno</string>
 	<string name="fd_keep_price_everyone">Ogni contatto mantiene un collegamento attivo, quindi i messaggi arrivano subito. È l\'opzione che usa più dati e batteria.</string>
-	<string name="fd_keep_price_favourites">Solo le chat fissate mantengono un collegamento attivo. Per gli altri, Zerion ne apre uno quando c\'è qualcosa da inviare, e può richiedere alcuni minuti.</string>
-	<string name="fd_keep_price_no_one">Nessun collegamento resta aperto. Zerion ne apre uno quando c\'è qualcosa da inviare, e può richiedere alcuni minuti.</string>
 	<string name="fd_per_contact_label">Per contatto, dall\'accesso</string>
 	<string name="fd_per_contact_empty">Nessun contatto ha ancora usato dati.</string>
-	<string name="fd_contact_removed">Contatto rimosso</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Pubblico</string>
 	<string name="gh_create_public_summary">Chiunque abbia il link può leggere.</string>
@@ -3512,4 +3509,8 @@
 		<item quantity="many">Visto %d giorni fa</item>
 		<item quantity="other">Visto %d giorni fa</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Questo portafoglio ha una password propria. Aprilo per vedere il saldo.</string>
+	<string name="sp_panic_none_chosen">Non è ancora stata scelta un\'azione per un\'app panico, quindi un\'app panico non fa nulla. Scegline una qui sotto. Il pulsante panico nelle Impostazioni ti fa uscire.</string>
+	<string name="fd_keep_rule_favourites">I collegamenti restano aperti con le tue conversazioni fissate. Con gli altri contatti questo telefono non tiene aperto alcun collegamento. Ne apre uno quando ha qualcosa da inviare e lo chiude dopo %1$s senza messaggi. Un contatto che mantiene i collegamenti può comunque aprirne uno. Chi osserva la rete vicino a uno dei due telefoni può capire quando è stato inviato un messaggio, perché subito dopo si apre un collegamento.</string>
+	<string name="fd_keep_rule_no_one">Questo telefono non tiene collegamenti aperti con nessuno. Ne apre uno quando ha qualcosa da inviare e lo chiude dopo %1$s senza messaggi. Un contatto che mantiene i collegamenti può comunque aprirne uno. Chi osserva la rete vicino a uno dei due telefoni può capire quando è stato inviato un messaggio, perché subito dopo si apre un collegamento.</string>
 </resources>

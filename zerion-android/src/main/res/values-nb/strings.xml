@@ -3349,11 +3349,8 @@
 	<string name="fd_keep_favourites">Favoritter</string>
 	<string name="fd_keep_no_one">Ingen</string>
 	<string name="fd_keep_price_everyone">Hver kontakt holder en åpen forbindelse, så meldinger kommer raskt fram. Dette bruker mest data og batteri.</string>
-	<string name="fd_keep_price_favourites">Bare festede samtaler holder en åpen forbindelse. For andre åpner Zerion en når det er noe å sende, noe som kan ta noen minutter.</string>
-	<string name="fd_keep_price_no_one">Ingen forbindelse holdes åpen. Zerion åpner en når det er noe å sende, noe som kan ta noen minutter.</string>
 	<string name="fd_per_contact_label">Per kontakt, siden du logget inn</string>
 	<string name="fd_per_contact_empty">Ingen kontakt har brukt data ennå.</string>
-	<string name="fd_contact_removed">Fjernet kontakt</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Offentlig</string>
 	<string name="gh_create_public_summary">Alle som har lenken, kan lese.</string>
@@ -3444,4 +3441,8 @@
 		<item quantity="one">Sett for %d dag siden</item>
 		<item quantity="other">Sett for %d dager siden</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Denne lommeboken har sitt eget passord. Åpne den for å se saldoen.</string>
+	<string name="sp_panic_none_chosen">Ingen handling er valgt for et panikkprogram ennå, så et panikkprogram gjør ingenting. Velg en nedenfor. Panikk-knappen i Innstillinger logger deg ut.</string>
+	<string name="fd_keep_rule_favourites">Forbindelser holdes åpne med de festede samtalene dine. Med andre kontakter holder denne telefonen ingen forbindelse åpen. Den åpner en når den har noe å sende, og lukker den etter %1$s uten meldinger. En kontakt som holder forbindelser åpne, kan likevel åpne en. Noen som overvåker nettverket nær en av telefonene, kan se når en melding ble sendt, fordi en forbindelse åpnes rett etter den.</string>
+	<string name="fd_keep_rule_no_one">Denne telefonen holder ikke forbindelser åpne med noen. Den åpner en når den har noe å sende, og lukker den etter %1$s uten meldinger. En kontakt som holder forbindelser åpne, kan likevel åpne en. Noen som overvåker nettverket nær en av telefonene, kan se når en melding ble sendt, fordi en forbindelse åpnes rett etter den.</string>
 </resources>

@@ -3340,11 +3340,8 @@
 	<string name="fd_keep_favourites">Favoritos</string>
 	<string name="fd_keep_no_one">Ninguén</string>
 	<string name="fd_keep_price_everyone">Cada contacto mantén unha conexión activa, así que as mensaxes chegan rápido. É o que máis datos e batería usa.</string>
-	<string name="fd_keep_price_favourites">Só as conversas fixadas manteñen unha conexión activa. Para as demais, Zerion abre unha cando hai algo que enviar, o que pode levar uns minutos.</string>
-	<string name="fd_keep_price_no_one">Ningunha conexión queda aberta. Zerion abre unha cando hai algo que enviar, o que pode levar uns minutos.</string>
 	<string name="fd_per_contact_label">Por contacto, desde que iniciaches sesión</string>
 	<string name="fd_per_contact_empty">Ningún contacto usou datos aínda.</string>
-	<string name="fd_contact_removed">Contacto eliminado</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Pública</string>
 	<string name="gh_create_public_summary">Calquera que teña a ligazón pode ler.</string>
@@ -3435,4 +3432,8 @@
 		<item quantity="one">Visto hai %d día</item>
 		<item quantity="other">Visto hai %d días</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Esta carteira ten o seu propio contrasinal. Ábrea para ver o saldo.</string>
+	<string name="sp_panic_none_chosen">Aínda non se escolleu ningunha acción para unha app de pánico, así que unha app de pánico non fai nada. Escolle unha máis abaixo. O botón do pánico de Axustes pecha a túa sesión.</string>
+	<string name="fd_keep_rule_favourites">As conexións seguen abertas coas túas conversas fixadas. Cos demais contactos, este teléfono non mantén ningunha conexión aberta. Abre unha cando ten algo que enviar e péchaa tras %1$s sen mensaxes. Un contacto que mantén conexións aínda pode abrir unha. Alguén que vixíe a rede preto de calquera dos dous teléfonos pode saber cando se enviou unha mensaxe, porque unha conexión ábrese xusto despois.</string>
+	<string name="fd_keep_rule_no_one">Este teléfono non mantén conexións abertas con ninguén. Abre unha cando ten algo que enviar e péchaa tras %1$s sen mensaxes. Un contacto que mantén conexións aínda pode abrir unha. Alguén que vixíe a rede preto de calquera dos dous teléfonos pode saber cando se enviou unha mensaxe, porque unha conexión ábrese xusto despois.</string>
 </resources>

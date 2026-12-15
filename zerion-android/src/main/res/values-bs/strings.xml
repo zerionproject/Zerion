@@ -3343,11 +3343,8 @@
 	<string name="fd_keep_favourites">Omiljenima</string>
 	<string name="fd_keep_no_one">Nikim</string>
 	<string name="fd_keep_price_everyone">Svaki kontakt drži aktivnu vezu, pa poruke stižu brzo. Ovo troši najviše podataka i baterije.</string>
-	<string name="fd_keep_price_favourites">Samo prikvačeni razgovori drže aktivnu vezu. Za ostale, Zerion otvara vezu kada ima nešto za slanje, što može potrajati nekoliko minuta.</string>
-	<string name="fd_keep_price_no_one">Nijedna veza ne ostaje otvorena. Zerion otvara vezu kada ima nešto za slanje, što može potrajati nekoliko minuta.</string>
 	<string name="fd_per_contact_label">Po kontaktu, od prijave</string>
 	<string name="fd_per_contact_empty">Nijedan kontakt još nije koristio podatke.</string>
-	<string name="fd_contact_removed">Uklonjeni kontakt</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Javni</string>
 	<string name="gh_create_public_summary">Čitati može svako ko ima link.</string>
@@ -3444,4 +3441,8 @@
 		<item quantity="few">Viđeno prije %d dana</item>
 		<item quantity="other">Viđeno prije %d dana</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Ovaj novčanik ima vlastitu lozinku. Otvori ga da vidiš stanje.</string>
+	<string name="sp_panic_none_chosen">Za panik aplikaciju još nije odabrana nijedna radnja, pa panik aplikacija ne radi ništa. Odaberi jednu ispod. Panik dugme u Podešavanjima te odjavljuje.</string>
+	<string name="fd_keep_rule_favourites">Veze ostaju otvorene s tvojim prikvačenim razgovorima. S ostalim kontaktima ovaj telefon ne drži otvorenu vezu. Otvara vezu kada ima nešto za slanje i zatvara je nakon %1$s bez poruka. Kontakt koji drži veze ipak može otvoriti vezu. Neko ko prati mrežu u blizini bilo kojeg od dva telefona može znati kada je poruka poslana, jer se veza otvori odmah nakon toga.</string>
+	<string name="fd_keep_rule_no_one">Ovaj telefon ni s kim ne drži otvorene veze. Otvara vezu kada ima nešto za slanje i zatvara je nakon %1$s bez poruka. Kontakt koji drži veze ipak može otvoriti vezu. Neko ko prati mrežu u blizini bilo kojeg od dva telefona može znati kada je poruka poslana, jer se veza otvori odmah nakon toga.</string>
 </resources>

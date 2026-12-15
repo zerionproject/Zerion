@@ -3476,11 +3476,8 @@
 	<string name="fd_keep_favourites">Oblíbenými</string>
 	<string name="fd_keep_no_one">Nikým</string>
 	<string name="fd_keep_price_everyone">Každý kontakt má živé spojení, takže zprávy přicházejí rychle. Spotřebuje to nejvíc dat a baterie.</string>
-	<string name="fd_keep_price_favourites">Živé spojení mají jen připnuté chaty. U ostatních Zerion spojení otevře, až je co odeslat, což může trvat několik minut.</string>
-	<string name="fd_keep_price_no_one">Žádné spojení nezůstává otevřené. Zerion spojení otevře, až je co odeslat, což může trvat několik minut.</string>
 	<string name="fd_per_contact_label">Podle kontaktu, od přihlášení</string>
 	<string name="fd_per_contact_empty">Žádný kontakt zatím nevyužil data.</string>
-	<string name="fd_contact_removed">Odebraný kontakt</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Veřejný</string>
 	<string name="gh_create_public_summary">Číst může každý, kdo má odkaz.</string>
@@ -3583,4 +3580,8 @@
 		<item quantity="many">Viděno před %d dne</item>
 		<item quantity="other">Viděno před %d dny</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Tato peněženka má vlastní heslo. Otevřete ji a uvidíte zůstatek.</string>
+	<string name="sp_panic_none_chosen">Pro aplikaci paniky zatím není zvolena žádná akce, takže aplikace paniky nic neudělá. Vyberte jednu níže. Tlačítko paniky v Nastavení vás odhlásí.</string>
+	<string name="fd_keep_rule_favourites">Spojení zůstávají otevřená s vašimi připnutými konverzacemi. S ostatními kontakty tento telefon spojení otevřené neudržuje. Otevře ho, když má co poslat, a zavře ho po době bez zpráv (%1$s). Kontakt, který spojení udržuje, ho přesto může otevřít. Kdo sleduje síť poblíž kteréhokoli z obou telefonů, pozná, kdy byla odeslána zpráva, protože hned poté se otevře spojení.</string>
+	<string name="fd_keep_rule_no_one">Tento telefon neudržuje otevřená spojení s nikým. Otevře ho, když má co poslat, a zavře ho po době bez zpráv (%1$s). Kontakt, který spojení udržuje, ho přesto může otevřít. Kdo sleduje síť poblíž kteréhokoli z obou telefonů, pozná, kdy byla odeslána zpráva, protože hned poté se otevře spojení.</string>
 </resources>

@@ -3415,11 +3415,8 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="fd_keep_favourites">Favourites</string>
 	<string name="fd_keep_no_one">No one</string>
 	<string name="fd_keep_price_everyone">Every contact keeps a live link, so messages arrive fast. This uses the most data and battery.</string>
-	<string name="fd_keep_price_favourites">Only pinned chats keep a live link. For others, Zerion opens one when there is something to send, which can take a few minutes.</string>
-	<string name="fd_keep_price_no_one">No link stays open. Zerion opens one when there is something to send, which can take a few minutes.</string>
 	<string name="fd_per_contact_label">Per contact, since you signed in</string>
 	<string name="fd_per_contact_empty">No contact has used data yet.</string>
-	<string name="fd_contact_removed">Removed contact</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<plurals name="gh_members_button">
 		<item quantity="one">Group members, %d member</item>
@@ -3504,4 +3501,6 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="xr_sent_copy_txid">Copy transaction ID</string>
 	<string name="vh_wallet_own_password">This wallet has its own password. Open it to see the balance.</string>
 	<string name="sp_panic_none_chosen">No action is chosen for a panic app yet, so a panic app does nothing. Pick one below. The panic button in Settings signs you out.</string>
+	<string name="fd_keep_rule_favourites">Links stay open with your pinned chats. With other contacts this phone does not keep a link open. It opens one when it has something to send and closes it after %1$s without messages. A contact who keeps links can still open one. Someone watching the network near either phone can tell when a message was sent, because a link opens right after it.</string>
+	<string name="fd_keep_rule_no_one">This phone does not keep links open with anyone. It opens one when it has something to send and closes it after %1$s without messages. A contact who keeps links can still open one. Someone watching the network near either phone can tell when a message was sent, because a link opens right after it.</string>
 </resources>

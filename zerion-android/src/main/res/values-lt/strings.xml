@@ -3476,11 +3476,8 @@
 	<string name="fd_keep_favourites">Mėgstamais</string>
 	<string name="fd_keep_no_one">Niekuo</string>
 	<string name="fd_keep_price_everyone">Su kiekvienu adresatu palaikomas aktyvus ryšys, todėl žinutės ateina greitai. Taip sunaudojama daugiausia duomenų ir baterijos.</string>
-	<string name="fd_keep_price_favourites">Aktyvus ryšys palaikomas tik su prisegtais pokalbiais. Kitiems Zerion atveria ryšį, kai yra ką siųsti, o tai gali užtrukti kelias minutes.</string>
-	<string name="fd_keep_price_no_one">Joks ryšys nelieka atviras. Zerion atveria ryšį, kai yra ką siųsti, o tai gali užtrukti kelias minutes.</string>
 	<string name="fd_per_contact_label">Pagal adresatą, nuo prisijungimo</string>
 	<string name="fd_per_contact_empty">Dar nė vienas adresatas nesunaudojo duomenų.</string>
-	<string name="fd_contact_removed">Pašalintas adresatas</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Viešas</string>
 	<string name="gh_create_public_summary">Skaityti gali visi, kas turi nuorodą.</string>
@@ -3583,4 +3580,8 @@
 		<item quantity="many">Matyta prieš %d dienos</item>
 		<item quantity="other">Matyta prieš %d dienų</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Ši piniginė turi savo slaptažodį. Atidarykite ją, kad matytumėte likutį.</string>
+	<string name="sp_panic_none_chosen">Panikos programėlei dar nepasirinktas joks veiksmas, todėl panikos programėlė nieko nedaro. Pasirinkite vieną žemiau. Panikos mygtukas Nustatymuose jus atjungia.</string>
+	<string name="fd_keep_rule_favourites">Ryšiai lieka atviri su jūsų prisegtais pokalbiais. Su kitais adresatais šis telefonas atviro ryšio nelaiko. Jis atidaro ryšį, kai turi ką siųsti, ir uždaro jį, kai praeina %1$s be žinučių. Adresatas, kuris palaiko ryšius, vis tiek gali atidaryti ryšį. Kas stebi tinklą prie bet kurio iš telefonų, gali sužinoti, kada žinutė buvo išsiųsta, nes ryšys atsidaro iškart po jos.</string>
+	<string name="fd_keep_rule_no_one">Šis telefonas su niekuo nelaiko atvirų ryšių. Jis atidaro ryšį, kai turi ką siųsti, ir uždaro jį, kai praeina %1$s be žinučių. Adresatas, kuris palaiko ryšius, vis tiek gali atidaryti ryšį. Kas stebi tinklą prie bet kurio iš telefonų, gali sužinoti, kada žinutė buvo išsiųsta, nes ryšys atsidaro iškart po jos.</string>
 </resources>

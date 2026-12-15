@@ -3330,11 +3330,8 @@
 	<string name="fd_keep_favourites">Gogokoekin</string>
 	<string name="fd_keep_no_one">Inorekin ez</string>
 	<string name="fd_keep_price_everyone">Kontaktu bakoitzak konexio aktibo bat mantentzen du, beraz mezuak azkar iristen dira. Honek erabiltzen ditu datu eta bateria gehien.</string>
-	<string name="fd_keep_price_favourites">Finkatutako txatek soilik mantentzen dute konexio aktibo bat. Besteentzat, Zerionek bat irekitzen du zerbait bidaltzeko dagoenean, eta horrek minutu batzuk behar izan ditzake.</string>
-	<string name="fd_keep_price_no_one">Ez da konexiorik irekita geratzen. Zerionek bat irekitzen du zerbait bidaltzeko dagoenean, eta horrek minutu batzuk behar izan ditzake.</string>
 	<string name="fd_per_contact_label">Kontaktuka, saioa hasi zenuenetik</string>
 	<string name="fd_per_contact_empty">Oraindik ez du kontakturik daturik erabili.</string>
-	<string name="fd_contact_removed">Kendutako kontaktua</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Publikoa</string>
 	<string name="gh_create_public_summary">Esteka duen edonork irakur dezake.</string>
@@ -3425,4 +3422,8 @@
 		<item quantity="one">Duela %d egun ikusia</item>
 		<item quantity="other">Duela %d egun ikusia</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Diruzorro honek bere pasahitza du. Ireki saldoa ikusteko.</string>
+	<string name="sp_panic_none_chosen">Oraindik ez da ekintzarik aukeratu larrialdi-aplikazio baterako, beraz larrialdi-aplikazio batek ez du ezer egiten. Aukeratu bat behean. Ezarpenetako larrialdi-botoiak zure saioa amaitzen du.</string>
+	<string name="fd_keep_rule_favourites">Konexioak irekita geratzen dira zure elkarrizketa finkatuekin. Beste kontaktuekin, telefono honek ez du konexiorik irekita mantentzen. Bidaltzeko zerbait duenean konexio bat irekitzen du, eta %1$s mezurik gabe igarotakoan ixten du. Konexioak mantentzen dituen kontaktu batek konexio bat ireki dezake hala ere. Bi telefonoetako edozeinen inguruan sarea zaintzen duen norbaitek jakin dezake noiz bidali den mezu bat, mezuaren ondoren berehala konexio bat irekitzen delako.</string>
+	<string name="fd_keep_rule_no_one">Telefono honek ez du konexiorik irekita mantentzen inorekin. Bidaltzeko zerbait duenean konexio bat irekitzen du, eta %1$s mezurik gabe igarotakoan ixten du. Konexioak mantentzen dituen kontaktu batek konexio bat ireki dezake hala ere. Bi telefonoetako edozeinen inguruan sarea zaintzen duen norbaitek jakin dezake noiz bidali den mezu bat, mezuaren ondoren berehala konexio bat irekitzen delako.</string>
 </resources>

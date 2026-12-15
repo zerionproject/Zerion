@@ -3476,11 +3476,8 @@
 	<string name="fd_keep_favourites">Ulubione</string>
 	<string name="fd_keep_no_one">Nikt</string>
 	<string name="fd_keep_price_everyone">Każdy kontakt ma otwarte połączenie, więc wiadomości docierają szybko. To zużywa najwięcej danych i baterii.</string>
-	<string name="fd_keep_price_favourites">Otwarte połączenie mają tylko przypięte czaty. Dla pozostałych Zerion otwiera je, gdy jest coś do wysłania, co może potrwać kilka minut.</string>
-	<string name="fd_keep_price_no_one">Żadne połączenie nie pozostaje otwarte. Zerion otwiera je, gdy jest coś do wysłania, co może potrwać kilka minut.</string>
 	<string name="fd_per_contact_label">Według kontaktu, od zalogowania</string>
 	<string name="fd_per_contact_empty">Żaden kontakt nie użył jeszcze danych.</string>
-	<string name="fd_contact_removed">Usunięty kontakt</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Publiczny</string>
 	<string name="gh_create_public_summary">Czytać może każdy, kto ma link.</string>
@@ -3583,4 +3580,8 @@
 		<item quantity="many">Widziano %d dni temu</item>
 		<item quantity="other">Widziano %d dnia temu</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Ten portfel ma własne hasło. Otwórz go, aby zobaczyć saldo.</string>
+	<string name="sp_panic_none_chosen">Dla aplikacji awaryjnej nie wybrano jeszcze żadnej akcji, więc aplikacja awaryjna nic nie robi. Wybierz jedną poniżej. Przycisk awaryjny w Ustawieniach wylogowuje cię.</string>
+	<string name="fd_keep_rule_favourites">Połączenia pozostają otwarte z twoimi przypiętymi rozmowami. Z innymi kontaktami ten telefon nie utrzymuje otwartego połączenia. Otwiera połączenie, gdy ma coś do wysłania, i zamyka je, gdy przez %1$s nie ma wiadomości. Kontakt, który utrzymuje połączenia, nadal może otworzyć połączenie. Ktoś, kto obserwuje sieć w pobliżu któregokolwiek z telefonów, może poznać, kiedy wysłano wiadomość, bo zaraz po niej otwiera się połączenie.</string>
+	<string name="fd_keep_rule_no_one">Ten telefon nie utrzymuje otwartych połączeń z nikim. Otwiera połączenie, gdy ma coś do wysłania, i zamyka je, gdy przez %1$s nie ma wiadomości. Kontakt, który utrzymuje połączenia, nadal może otworzyć połączenie. Ktoś, kto obserwuje sieć w pobliżu któregokolwiek z telefonów, może poznać, kiedy wysłano wiadomość, bo zaraz po niej otwiera się połączenie.</string>
 </resources>

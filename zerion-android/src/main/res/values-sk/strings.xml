@@ -3476,11 +3476,8 @@
 	<string name="fd_keep_favourites">Obľúbenými</string>
 	<string name="fd_keep_no_one">Nikým</string>
 	<string name="fd_keep_price_everyone">Každý kontakt má živé spojenie, takže správy prichádzajú rýchlo. Spotrebuje to najviac dát a batérie.</string>
-	<string name="fd_keep_price_favourites">Živé spojenie majú len pripnuté konverzácie. Pre ostatné Zerion otvorí spojenie, keď je čo odoslať, čo môže trvať niekoľko minút.</string>
-	<string name="fd_keep_price_no_one">Žiadne spojenie nezostáva otvorené. Zerion ho otvorí, keď je čo odoslať, čo môže trvať niekoľko minút.</string>
 	<string name="fd_per_contact_label">Podľa kontaktu, od prihlásenia</string>
 	<string name="fd_per_contact_empty">Zatiaľ žiadny kontakt nepoužil dáta.</string>
-	<string name="fd_contact_removed">Odstránený kontakt</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Verejný</string>
 	<string name="gh_create_public_summary">Čítať môže ktokoľvek, kto má odkaz.</string>
@@ -3583,4 +3580,8 @@
 		<item quantity="many">Videné pred %d dňami</item>
 		<item quantity="other">Videné pred %d dňami</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Táto peňaženka má vlastné heslo. Otvorte ju, aby ste videli zostatok.</string>
+	<string name="sp_panic_none_chosen">Pre aplikáciu paniky zatiaľ nie je zvolená žiadna akcia, takže aplikácia paniky nič nerobí. Vyberte jednu nižšie. Tlačidlo paniky v Nastaveniach vás odhlási.</string>
+	<string name="fd_keep_rule_favourites">Spojenia zostávajú otvorené s vašimi pripnutými konverzáciami. S ostatnými kontaktmi tento telefón nedrží otvorené spojenie. Otvorí spojenie, keď má čo poslať, a zatvorí ho, keď uplynie %1$s bez správ. Kontakt, ktorý udržiava spojenia, môže spojenie aj tak otvoriť. Niekto, kto sleduje sieť pri ktoromkoľvek z telefónov, môže zistiť, kedy bola správa odoslaná, pretože hneď po nej sa otvorí spojenie.</string>
+	<string name="fd_keep_rule_no_one">Tento telefón nedrží otvorené spojenia s nikým. Otvorí spojenie, keď má čo poslať, a zatvorí ho, keď uplynie %1$s bez správ. Kontakt, ktorý udržiava spojenia, môže spojenie aj tak otvoriť. Niekto, kto sleduje sieť pri ktoromkoľvek z telefónov, môže zistiť, kedy bola správa odoslaná, pretože hneď po nej sa otvorí spojenie.</string>
 </resources>

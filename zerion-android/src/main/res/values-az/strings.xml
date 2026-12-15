@@ -3278,11 +3278,8 @@
 	<string name="fd_keep_favourites">Seçilmişlər</string>
 	<string name="fd_keep_no_one">Heç kim</string>
 	<string name="fd_keep_price_everyone">Hər kontakt canlı bağlantı saxlayır, buna görə mesajlar tez çatır. Bu, ən çox məlumat və batareya sərf edir.</string>
-	<string name="fd_keep_price_favourites">Yalnız sancaqlanmış söhbətlər canlı bağlantı saxlayır. Digərləri üçün Zerion göndəriləcək nəsə olanda bağlantı açır, bu bir neçə dəqiqə çəkə bilər.</string>
-	<string name="fd_keep_price_no_one">Heç bir bağlantı açıq qalmır. Zerion göndəriləcək nəsə olanda bağlantı açır, bu bir neçə dəqiqə çəkə bilər.</string>
 	<string name="fd_per_contact_label">Kontaktlar üzrə, daxil olduğunuzdan bəri</string>
 	<string name="fd_per_contact_empty">Hələ heç bir kontakt məlumat istifadə etməyib.</string>
-	<string name="fd_contact_removed">Silinmiş kontakt</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Açıq</string>
 	<string name="gh_create_public_summary">Keçidi olan hər kəs oxuya bilər.</string>
@@ -3373,4 +3370,8 @@
 		<item quantity="one">%d gün əvvəl görünüb</item>
 		<item quantity="other">%d gün əvvəl görünüb</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Bu pul kisəsinin öz parolu var. Balansı görmək üçün onu açın.</string>
+	<string name="sp_panic_none_chosen">Təhlükə tətbiqi üçün hələ heç bir əməl seçilməyib, buna görə təhlükə tətbiqi heç nə etmir. Aşağıdan birini seçin. Quraşdırmalardakı təhlükə düyməsi sizi hesabdan çıxarır.</string>
+	<string name="fd_keep_rule_favourites">Bağlantılar sancaqlanmış söhbətlərinizlə açıq qalır. Digər kontaktlarla bu telefon bağlantını açıq saxlamır. Göndərəcək bir şey olanda bağlantı açır və %1$s mesajsız keçdikdən sonra onu bağlayır. Bağlantıları açıq saxlayan kontakt yenə də bağlantı aça bilər. Telefonlardan hər hansı birinin yaxınlığında şəbəkəni izləyən biri mesajın nə vaxt göndərildiyini bilə bilər, çünki dərhal sonra bağlantı açılır.</string>
+	<string name="fd_keep_rule_no_one">Bu telefon heç kimlə bağlantıları açıq saxlamır. Göndərəcək bir şey olanda bağlantı açır və %1$s mesajsız keçdikdən sonra onu bağlayır. Bağlantıları açıq saxlayan kontakt yenə də bağlantı aça bilər. Telefonlardan hər hansı birinin yaxınlığında şəbəkəni izləyən biri mesajın nə vaxt göndərildiyini bilə bilər, çünki dərhal sonra bağlantı açılır.</string>
 </resources>

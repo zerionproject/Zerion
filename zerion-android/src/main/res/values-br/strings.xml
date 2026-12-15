@@ -3472,11 +3472,8 @@
 	<string name="fd_keep_favourites">Muiañ-karet</string>
 	<string name="fd_keep_no_one">Den ebet</string>
 	<string name="fd_keep_price_everyone">Pep darempred a vir ul liamm bev, neuze e erru buan ar c\'hemennadennoù. Implijout a ra ar muiañ a roadennoù hag a vatiri.</string>
-	<string name="fd_keep_price_favourites">An divizoù spilhennet hepken a vir ul liamm bev. Evit ar re all, Zerion a zigor unan pa vez un dra bennak da gas, ar pezh a c\'hall padout un nebeud munutennoù.</string>
-	<string name="fd_keep_price_no_one">Liamm ebet ne chom digor. Zerion a zigor unan pa vez un dra bennak da gas, ar pezh a c\'hall padout un nebeud munutennoù.</string>
 	<string name="fd_per_contact_label">Dre zarempred, abaoe ma\'z oc\'h kevreet</string>
 	<string name="fd_per_contact_empty">Darempred ebet n\'en deus implijet roadennoù c\'hoazh.</string>
-	<string name="fd_contact_removed">Darempred dilamet</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Foran</string>
 	<string name="gh_create_public_summary">Forzh piv en deus an ere a c\'hall lenn.</string>
@@ -3585,4 +3582,8 @@
 		<item quantity="many">Gwelet %d devezh zo</item>
 		<item quantity="other">Gwelet %d devezh zo</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Ur ger-tremen dezhi he-unan he deus ar yalc\'h-mañ. Digorit anezhi evit gwelet ar c\'hempouez.</string>
+	<string name="sp_panic_none_chosen">N\'eus bet dibabet ober ebet c\'hoazh evit un arload panik, neuze ne ra netra un arload panik. Dibabit unan amañ dindan. Ar bouton panik en Arventennoù a zigevre ac\'hanoc\'h.</string>
+	<string name="fd_keep_rule_favourites">Al liammoù a chom digor gant ho kaozeadennoù spilhennet. Gant an darempredoù all ne vir ket ar pellgomzer-mañ ul liamm digor. Digeriñ a ra unan pa en deus un dra bennak da gas, hag e serr anezhañ goude %1$s hep kemennadenn. Un darempred a vir liammoù a c\'hall digeriñ unan memes tra. Unan bennak a spi ar rouedad tost d\'unan pe d\'egile eus ar pellgomzerioù a c\'hall gouzout pegoulz e oa bet kaset ur gemennadenn, rak ul liamm a zigor diouzhtu goude.</string>
+	<string name="fd_keep_rule_no_one">Ne vir ket ar pellgomzer-mañ liammoù digor gant den ebet. Digeriñ a ra unan pa en deus un dra bennak da gas, hag e serr anezhañ goude %1$s hep kemennadenn. Un darempred a vir liammoù a c\'hall digeriñ unan memes tra. Unan bennak a spi ar rouedad tost d\'unan pe d\'egile eus ar pellgomzerioù a c\'hall gouzout pegoulz e oa bet kaset ur gemennadenn, rak ul liamm a zigor diouzhtu goude.</string>
 </resources>

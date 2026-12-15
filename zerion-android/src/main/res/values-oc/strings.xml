@@ -3329,11 +3329,8 @@
 	<string name="fd_keep_favourites">Favorits</string>
 	<string name="fd_keep_no_one">Degun</string>
 	<string name="fd_keep_price_everyone">Cada contacte garda un ligam dobèrt, doncas los messatges arriban lèu. Aquò utiliza lo mai de donadas e de batariá.</string>
-	<string name="fd_keep_price_favourites">Sonque las discussions penjadas gardan un ligam dobèrt. Pels autres, Zerion ne dobrís un quand i a quicòm de mandar, çò que pòt prendre qualques minutas.</string>
-	<string name="fd_keep_price_no_one">Cap de ligam demòra pas dobèrt. Zerion ne dobrís un quand i a quicòm de mandar, çò que pòt prendre qualques minutas.</string>
 	<string name="fd_per_contact_label">Per contacte, dempuèi vòstra connexion</string>
 	<string name="fd_per_contact_empty">Cap de contacte a pas encara utilizat de donadas.</string>
-	<string name="fd_contact_removed">Contacte suprimit</string>
 	<string name="fd_contact_row_description">%1$s, %2$s</string>
 	<string name="gh_create_public_title">Public</string>
 	<string name="gh_create_public_summary">Tot lo monde qu’a lo ligam pòt legir.</string>
@@ -3424,4 +3421,8 @@
 		<item quantity="one">Vist i a %d jorn</item>
 		<item quantity="other">Vist i a %d jorns</item>
 	</plurals>
+	<string name="vh_wallet_own_password">Aquesta portafuèlha a son pròpri senhal. Dobrissètz-la per veire lo saldo.</string>
+	<string name="sp_panic_none_chosen">Cap d’accion es pas encara causida per una aplicacion d’urgéncia, doncas una aplicacion d’urgéncia fa pas res. Causissètz-ne una çai-jos. Lo boton d’urgéncia dins Paramètres vos desconnècta.</string>
+	<string name="fd_keep_rule_favourites">Los ligams demòran dobèrts amb vòstras conversacions penjadas. Amb los autres contactes, aqueste telefòn garda pas cap de ligam dobèrt. Ne dobrís un quand a quicòm de mandar e lo tampa aprèp %1$s sens messatge. Un contacte que garda de ligams dobèrts pòt totjorn ne dobrir un. Qualqu’un qu’espia la ret prèp d’un dels dos telefòns pòt saber quand un messatge es estat mandat, perque un ligam se dobrís just aprèp.</string>
+	<string name="fd_keep_rule_no_one">Aqueste telefòn garda pas de ligams dobèrts amb degun. Ne dobrís un quand a quicòm de mandar e lo tampa aprèp %1$s sens messatge. Un contacte que garda de ligams dobèrts pòt totjorn ne dobrir un. Qualqu’un qu’espia la ret prèp d’un dels dos telefòns pòt saber quand un messatge es estat mandat, perque un ligam se dobrís just aprèp.</string>
 </resources>
