@@ -57,4 +57,22 @@ public class SpCursorTest {
 		assertThrows(IOException.class, () ->
 				wallet(down).scanSilentPayments(ORACLE, 800000, 100));
 	}
+
+	@Test
+	public void aLockDuringTheScanStopsAtTheNextBlock() {
+		BtcWallet[] ref = {null};
+		int[] blocks = {0};
+		SilentPaymentScanner.Fetcher fetcher = (url, tag) -> {
+			if (url.contains("block-height")) {
+				return "{\"block_height\":800005}";
+			}
+			blocks[0]++;
+			ref[0].close();
+			return "[]";
+		};
+		ref[0] = wallet(fetcher);
+		assertThrows(IOException.class,
+				() -> ref[0].scanSilentPayments(ORACLE, 800000, 100));
+		assertEquals("no block is read after the lock", 1, blocks[0]);
+	}
 }

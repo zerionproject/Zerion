@@ -133,4 +133,21 @@ public class SpSweepPlanTest {
 				() -> g.authorize("A", true, null));
 		assertNull(g.pending());
 	}
+
+	@Test
+	public void aLockDuringTheCoinCheckStopsThePlan() {
+		FakeElectrum backend = new FakeElectrum();
+		BtcWallet[] ref = {null};
+		ref[0] = new BtcWallet(MNEMONIC.toCharArray(), 0, 9999, "primary.onion",
+				50001, "walletA", (endpoint, socksPort, tag) -> {
+					ref[0].close();
+					return backend;
+				}, (url, tag) -> null);
+		List<SilentPaymentScanner.Found> utxos = Collections.singletonList(
+				found(backend, "aa".repeat(32), 100_000));
+		java.io.IOException thrown = assertThrows(java.io.IOException.class,
+				() -> ref[0].planSweepSilentPayments(utxos, DESTINATION, 5.0));
+		assertEquals(BtcWallet.ERR_PLAN_CHANGED, thrown.getMessage());
+		assertTrue(backend.broadcasts.isEmpty());
+	}
 }

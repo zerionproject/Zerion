@@ -55,6 +55,8 @@ public class BtcWallet {
 			"Amount is too low to send after the fee";
 	static final String ERR_PLAN_CHANGED =
 			"The transaction changed; review again";
+	public static final String ERR_NOT_RECORDED =
+			"The payment could not be recorded; nothing was sent";
 
 	public static final int GAP_LIMIT = 20;
 	static final int MAX_CHAIN_INDEX = 2000;
@@ -1275,6 +1277,16 @@ public class BtcWallet {
 
 	private void requireReviewedOutputs(SendPlan plan, long inSat)
 			throws IOException {
+		requireOpen();
+		try {
+			checkReviewedOutputs(plan, inSat);
+		} catch (IllegalStateException closed) {
+			throw new IOException(ERR_PLAN_CHANGED);
+		}
+	}
+
+	private void checkReviewedOutputs(SendPlan plan, long inSat)
+			throws IOException {
 		long outSat = 0;
 		for (BtcTx.Output o : plan.outputs) {
 			if (o.valueSat <= 0) {
@@ -1362,18 +1374,25 @@ public class BtcWallet {
 			throw e;
 		}
 		if (isClosed()) {
-			try {
-				c.close();
-			} catch (Throwable ignored) {
-			}
+			closeQuietly(c);
 			throw new IOException(ERR_PLAN_CHANGED);
 		}
 		PendingTx pending = new PendingTx(
 				java.util.UUID.randomUUID().toString(), localTxid, rawHex,
 				outpoints, PendingTx.BROADCASTING, System.currentTimeMillis(),
 				netSat);
-		try (ElectrumRpc conn = c) {
+		try {
 			pendingLog.put(pending);
+		} catch (Throwable notSaved) {
+			closeQuietly(c);
+			throw new IOException(ERR_NOT_RECORDED, notSaved);
+		}
+		if (isClosed()) {
+			closeQuietly(c);
+			safePut(pending.withState(PendingTx.FAILED));
+			throw new IOException(ERR_PLAN_CHANGED);
+		}
+		try (ElectrumRpc conn = c) {
 			String accepted = conn.broadcast(rawHex);
 			if (!localTxid.equalsIgnoreCase(accepted)) {
 				safePut(pending.withState(PendingTx.POSSIBLY_SENT));
@@ -1385,6 +1404,13 @@ public class BtcWallet {
 		} catch (IOException e) {
 			safePut(pending.withState(PendingTx.POSSIBLY_SENT));
 			throw new BroadcastUncertainException(localTxid, e);
+		}
+	}
+
+	private static void closeQuietly(ElectrumRpc c) {
+		try {
+			c.close();
+		} catch (Throwable ignored) {
 		}
 	}
 
@@ -1429,19 +1455,32 @@ public class BtcWallet {
 		if (tip == null) {
 			throw new IOException(ERR_ORACLE_UNREACHABLE);
 		}
-		byte[] scanPriv = keys.silentScanPriv();
-		byte[] spendPub = keys.silentSpendPub();
-		int from = Math.max(fromHeight, 1);
-		int cap = Math.min(tip, from + maxBlocks - 1);
-		List<SilentPaymentScanner.Found> found = new ArrayList<>();
-		int scannedTo = from - 1;
-		for (int h = from; h <= cap; h++) {
-			found.addAll(SilentPaymentScanner.scanBlock(oracle, h, scanPriv,
-					spendPub, TorIsolation.silentPayment(isolationTag),
-					spFetcher));
-			scannedTo = h;
+		requireOpen();
+		byte[] scanPriv;
+		byte[] spendPub;
+		try {
+			scanPriv = keys.silentScanPriv();
+			spendPub = keys.silentSpendPub();
+		} catch (IllegalStateException closed) {
+			throw new IOException(ERR_PLAN_CHANGED);
 		}
-		return new SpScanResult(scannedTo, found);
+		try {
+			int from = Math.max(fromHeight, 1);
+			int cap = Math.min(tip, from + maxBlocks - 1);
+			List<SilentPaymentScanner.Found> found = new ArrayList<>();
+			int scannedTo = from - 1;
+			for (int h = from; h <= cap; h++) {
+				requireOpen();
+				found.addAll(SilentPaymentScanner.scanBlock(oracle, h, scanPriv,
+						spendPub, TorIsolation.silentPayment(isolationTag),
+						spFetcher));
+				scannedTo = h;
+			}
+			requireOpen();
+			return new SpScanResult(scannedTo, found);
+		} finally {
+			java.util.Arrays.fill(scanPriv, (byte) 0);
+		}
 	}
 
 	public static final class SpSweepPlan {
@@ -1524,35 +1563,43 @@ public class BtcWallet {
 		if (!SilentPayment.selfTest() || !TaprootSign.selfTest()) {
 			throw new IOException(ERR_SP_SELF_CHECK);
 		}
-		java.math.BigInteger spendPriv =
-				keys.silentSpendPriv();
 		java.math.BigInteger curveN = org.bitcoinj.core.ECKey.CURVE.getN();
 		double rate = sanitizeRate(feeRate);
 		List<String> outpoints = new ArrayList<>();
+		requireOpen();
 		try (ElectrumRpc c = openScan()) {
-			List<BtcTx.TaprootInput> inputs = new ArrayList<>();
-			long sumIn = 0;
+			List<SilentPaymentScanner.Found> unspent = new ArrayList<>();
+			List<byte[]> scripts = new ArrayList<>();
 			for (SilentPaymentScanner.Found u : found) {
 				byte[] spk = new byte[2 + u.xonly.length];
 				spk[0] = 0x51;
 				spk[1] = 0x20;
 				System.arraycopy(u.xonly, 0, spk, 2, u.xonly.length);
 				String sh = BtcKeys.scriptHashOfBytes(spk);
-				boolean stillUnspent = false;
 				for (ElectrumClient.Utxo x : c.listUnspent(sh)) {
 					if (x.txHash.equals(u.txid) && x.txPos == u.vout
 							&& x.value == u.valueSat) {
-						stillUnspent = true;
+						unspent.add(u);
+						scripts.add(spk);
 						break;
 					}
 				}
-				if (!stillUnspent) {
-					continue;
-				}
+			}
+			requireOpen();
+			java.math.BigInteger spendPriv;
+			try {
+				spendPriv = keys.silentSpendPriv();
+			} catch (IllegalStateException closed) {
+				throw new IOException(ERR_PLAN_CHANGED);
+			}
+			List<BtcTx.TaprootInput> inputs = new ArrayList<>();
+			long sumIn = 0;
+			for (int i = 0; i < unspent.size(); i++) {
+				SilentPaymentScanner.Found u = unspent.get(i);
 				java.math.BigInteger priv = spendPriv.add(
 						new java.math.BigInteger(1, u.tweak)).mod(curveN);
 				inputs.add(new BtcTx.TaprootInput(u.txid, u.vout, u.valueSat,
-						spk, priv));
+						scripts.get(i), priv));
 				outpoints.add(u.txid + ":" + u.vout);
 				sumIn += u.valueSat;
 			}

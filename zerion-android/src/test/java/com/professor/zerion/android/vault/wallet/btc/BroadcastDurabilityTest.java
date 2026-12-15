@@ -25,7 +25,7 @@ public class BroadcastDurabilityTest {
 	private static final String TX0 =
 			"2222222222222222222222222222222222222222222222222222222222222222";
 
-	static final class MemLog implements PendingLog {
+	static class MemLog implements PendingLog {
 		final Map<String, PendingTx> map = new LinkedHashMap<>();
 		final List<String> stateHistory = new ArrayList<>();
 
@@ -283,5 +283,68 @@ public class BroadcastDurabilityTest {
 			w.scan();
 		}
 		assertEquals(PendingTx.POSSIBLY_SENT, log.map.get("p1").state);
+	}
+
+	@Test
+	public void aRecordThatCannotBeSavedMeansNothingIsBroadcast() {
+		FakeElectrum e = new FakeElectrum();
+		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
+		MemLog log = new MemLog() {
+			@Override
+			public void put(PendingTx tx) {
+				if (PendingTx.BROADCASTING.equals(tx.state)) {
+					throw new RuntimeException("disk full");
+				}
+				super.put(tx);
+			}
+		};
+		IOException thrown = assertThrows(IOException.class,
+				() -> wallet(e, log).send(DEST, 50000, 1.0, false));
+		assertFalse(thrown instanceof BroadcastUncertainException);
+		assertEquals(BtcWallet.ERR_NOT_RECORDED, thrown.getMessage());
+		assertTrue("nothing reached a server", e.broadcasts.isEmpty());
+	}
+
+	@Test
+	public void aLockAfterTheRecordMeansNothingIsBroadcast() {
+		FakeElectrum e = new FakeElectrum();
+		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
+		BtcWallet[] ref = {null};
+		MemLog log = new MemLog() {
+			@Override
+			public void put(PendingTx tx) {
+				super.put(tx);
+				if (PendingTx.BROADCASTING.equals(tx.state)) ref[0].close();
+			}
+		};
+		ref[0] = wallet(e, log);
+		IOException thrown = assertThrows(IOException.class,
+				() -> ref[0].send(DEST, 50000, 1.0, false));
+		assertFalse(thrown instanceof BroadcastUncertainException);
+		assertTrue("nothing reached a server", e.broadcasts.isEmpty());
+		assertEquals(PendingTx.FAILED, log.only().state);
+	}
+
+	@Test
+	public void aBroadcastingRecordHoldsTheCoinsAfterARelock()
+			throws IOException {
+		FakeElectrum e = new FakeElectrum();
+		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
+		MemLog log = new MemLog() {
+			@Override
+			public void put(PendingTx tx) {
+				if (!PendingTx.BROADCASTING.equals(tx.state)) {
+					throw new RuntimeException("disk full");
+				}
+				super.put(tx);
+			}
+		};
+		BtcWallet first = wallet(e, log);
+		first.send(DEST, 50000, 1.0, false);
+		assertEquals(1, e.broadcasts.size());
+		assertEquals(PendingTx.BROADCASTING, log.only().state);
+		first.close();
+		assertEquals("the coins stay held after a relock", 0,
+				wallet(e, log).scan().balanceSat);
 	}
 }

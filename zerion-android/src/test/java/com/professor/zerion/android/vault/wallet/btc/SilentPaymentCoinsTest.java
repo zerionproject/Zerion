@@ -145,4 +145,17 @@ public class SilentPaymentCoinsTest {
 			error.compareAndSet(null, t);
 		}
 	}
+
+	@Test
+	public void aScanFromBeforeAClearAddsNothing() throws Exception {
+		SilentPaymentCoins coins = new SilentPaymentCoins();
+		long before = coins.epoch();
+		coins.clear();
+		assertNull(coins.addFound("w1",
+				Collections.singletonList(coin("a", 0, 1)), before));
+		assertEquals(0, coins.totals()[1]);
+		assertNotNull(coins.addFound("w1",
+				Collections.singletonList(coin("a", 0, 1)), coins.epoch()));
+		assertEquals(1, coins.totals()[1]);
+	}
 }

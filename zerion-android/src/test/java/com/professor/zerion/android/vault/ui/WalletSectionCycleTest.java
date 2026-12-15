@@ -962,6 +962,9 @@ public class WalletSectionCycleTest {
 		assertNull("a close before the open finished wins",
 				VaultViewModelRig.field(vm, "openBtc"));
 		assertNull(vm.getWalletOpened().getValue());
+		assertNull(VaultViewModelRig.field(vm, "currentWalletId"));
+		assertNull(((androidx.lifecycle.LiveData<?>) VaultViewModelRig.field(vm,
+				"btcReceiveAddress")).getValue());
 		assertTrue(vm.walletSessionValid());
 	}
 
