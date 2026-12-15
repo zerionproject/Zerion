@@ -291,6 +291,65 @@ public class ZtpConnectionHandlerTest {
 		assertTrue(provider.closed.isEmpty());
 	}
 
+	@Test(timeout = 30_000)
+	public void bothSidesCountTheBytesOfASessionForTheContact()
+			throws Exception {
+		SecretKey rootKey = randomRootKey();
+		Map<Integer, StoredContactSession> aliceStored = new HashMap<>();
+		aliceStored.put(2, new StoredContactSession(rootKey, true));
+		Map<Integer, StoredContactSession> bobStored = new HashMap<>();
+		bobStored.put(1, new StoredContactSession(rootKey, false));
+		ZwfTagRecogniser bobRecogniser =
+				new ZwfTagRecogniser(crypto, REPLAY_WINDOW_SIZE);
+		bobRecogniser.register(1,
+				sessionFactory.deriveRecvTagKey(rootKey, false), 0);
+		FakeProvider aliceProvider = new FakeProvider(
+				new ZwfTagRecogniser(crypto, REPLAY_WINDOW_SIZE), aliceStored);
+		FakeProvider bobProvider = new FakeProvider(bobRecogniser, bobStored);
+		ExchangeRunner runner = new ExchangeRunner(6);
+		TrafficMeterImpl aliceMeter = new TrafficMeterImpl();
+		TrafficMeterImpl bobMeter = new TrafficMeterImpl();
+		aliceMeter.startService();
+		bobMeter.startService();
+		ZtpConnectionHandlerImpl alice =
+				meteredHandler(aliceProvider, runner, aliceMeter);
+		ZtpConnectionHandlerImpl bob =
+				meteredHandler(bobProvider, runner, bobMeter);
+		Pipes p = new Pipes();
+
+		runBoth(() -> alice.handleOutgoing(TorConstants.ID, 2, p.aIn, p.aOut),
+				() -> bob.handleIncoming(TorConstants.ID, p.bIn, p.bOut),
+				runner);
+
+		assertExchanged(runner, aliceProvider, bobProvider);
+		org.zerionproject.core.api.connection.TrafficMeter.Snapshot a =
+				aliceMeter.snapshot();
+		org.zerionproject.core.api.connection.TrafficMeter.Snapshot b =
+				bobMeter.snapshot();
+		assertNotNull(a);
+		assertNotNull(b);
+		assertEquals(1, a.getContacts().size());
+		assertEquals(2, a.getContacts().get(0).getContactId());
+		assertEquals(1, b.getContacts().size());
+		assertEquals(1, b.getContacts().get(0).getContactId());
+		assertTrue(a.getSent() > 0);
+		assertTrue(a.getReceived() > 0);
+		assertTrue("the incoming side counts what it accepted",
+				b.getReceived() > 0 && b.getSent() > 0);
+	}
+
+	private ZtpConnectionHandlerImpl meteredHandler(
+			ZtpSessionProvider provider, ZppConnectionRunner runner,
+			org.zerionproject.core.api.connection.TrafficMeter meter) {
+		ZtpConnectionEstablisher establisher = new ZtpConnectionEstablisher(
+				crypto, ratchet, mode3FullRatchet, sessionFactory,
+				new ZwfStreamCounter(new MemStore()), cipherFactory());
+		return new ZtpConnectionHandlerImpl(establisher, provider, runner,
+				noOpConnectionRegistry(),
+				new org.zerionproject.core.test.PermissiveOnionClientAuth(),
+				null, meter);
+	}
+
 	private SecretKey randomRootKey() {
 		byte[] rootBytes = new byte[SecretKey.LENGTH];
 		crypto.getSecureRandom().nextBytes(rootBytes);

@@ -3,6 +3,7 @@ package org.zerionproject.transport;
 import org.zerionproject.core.api.FormatException;
 import org.zerionproject.core.api.connection.ConnectionRegistry;
 import org.zerionproject.core.api.connection.InterruptibleConnection;
+import org.zerionproject.core.api.connection.TrafficMeter;
 import org.zerionproject.core.api.contact.ContactId;
 import org.zerionproject.core.api.plugin.TransportId;
 import org.zerionproject.core.api.sync.Priority;
@@ -37,6 +38,7 @@ public class ZtpConnectionHandlerImpl implements ZtpConnectionHandler {
 	private final SecureRandom random = new SecureRandom();
 	@Nullable
 	private final RootEvolutionManager evolutions;
+	private final TrafficMeter trafficMeter;
 
 	private final Map<Integer, TransportSession> liveSessions =
 			new ConcurrentHashMap<>();
@@ -58,6 +60,20 @@ public class ZtpConnectionHandlerImpl implements ZtpConnectionHandler {
 			org.zerionproject.core.api.plugin.OnionClientAuthManager
 					inboundPolicy,
 			@Nullable RootEvolutionManager evolutions) {
+		this(establisher, sessionProvider, connectionRunner,
+				connectionRegistry, inboundPolicy, evolutions,
+				TrafficMeter.NONE);
+	}
+
+	public ZtpConnectionHandlerImpl(ZtpConnectionEstablisher establisher,
+			ZtpSessionProvider sessionProvider,
+			ZppConnectionRunner connectionRunner,
+			ConnectionRegistry connectionRegistry,
+			org.zerionproject.core.api.plugin.OnionClientAuthManager
+					inboundPolicy,
+			@Nullable RootEvolutionManager evolutions,
+			TrafficMeter trafficMeter) {
+		this.trafficMeter = trafficMeter;
 		this.inboundPolicy = inboundPolicy;
 		this.establisher = establisher;
 		this.sessionProvider = sessionProvider;
@@ -306,6 +322,9 @@ public class ZtpConnectionHandlerImpl implements ZtpConnectionHandler {
 			wipe(stored.getRootKeys());
 			return;
 		}
+		TrafficMeter.Counter traffic = trafficMeter.forContact(contactId);
+		in = MeteredStreams.in(in, traffic);
+		out = MeteredStreams.out(out, traffic);
 		ZwfDuplexConnection connection = null;
 		AtomicBoolean registered = new AtomicBoolean(false);
 		AtomicBoolean counted = new AtomicBoolean(false);
