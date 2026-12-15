@@ -69,7 +69,7 @@ public class ZwfMode3FullStreamEncrypter {
 	private int streamMessageNumber;
 	private long frameNumber;
 	private boolean writeTag, writeStreamHeader;
-	private boolean x25519Required;
+	private boolean x25519Sent;
 
 	public ZwfMode3FullStreamEncrypter(OutputStream out, AuthenticatedCipher cipher,
 			PcsRatchet ratchet, Mode3FullRatchet mode3FullRatchet, long streamId,
@@ -128,10 +128,6 @@ public class ZwfMode3FullStreamEncrypter {
 		receivedSinceRotation = counter;
 	}
 
-	public void setX25519Required(boolean required) {
-		x25519Required = required;
-	}
-
 	public int getMaxPayloadLength() {
 		return maxPayloadFor(headerCodec.getMode3FullHeaderSize());
 	}
@@ -171,6 +167,7 @@ public class ZwfMode3FullStreamEncrypter {
 		SecretKey nextStreamChainKey = streamKdf.getNewChainKey();
 		messageNumber = streamMessageNumber;
 
+		boolean committed = false;
 		if (directionLock != null) directionLock.lock();
 		try {
 			Mode3FullState m3fState = sendState.getMode3FullState();
@@ -196,12 +193,16 @@ public class ZwfMode3FullStreamEncrypter {
 			} catch (RuntimeException e) {
 				throw new IOException("Mode 3-Full peer key rejected");
 			}
-			if (x25519Required && mode3FullSend.getSharedSecret() != null
-					&& !mode3FullSend.isX25519Hybrid()) {
-				byte[] refused = mode3FullSend.getSharedSecret();
-				Arrays.fill(refused, (byte) 0);
+			byte[] sendSecret = mode3FullSend.getSharedSecret();
+			if (sendSecret != null && !mode3FullSend.isX25519Hybrid()
+					&& (x25519Sent || m3fState.getTheirActiveX25519Pk() != null)) {
+				Arrays.fill(sendSecret, (byte) 0);
+				if (mode3FullSend.isRotated()) {
+					mode3FullSend.getNewState().getOurActiveKeyPair().destroy();
+				}
 				throw new IOException("Mode 3-Full X25519 step required");
 			}
+			if (mode3FullSend.isX25519Hybrid()) x25519Sent = true;
 			ownSendsSinceRotation = mode3FullSend.isRotated() ? 0
 					: ownSendsSinceRotation + 1;
 			if (mode3FullSend.isRotated() && received != null) {
@@ -211,8 +212,13 @@ public class ZwfMode3FullStreamEncrypter {
 			if (m3fCallback != null) {
 				m3fCallback.accept(mode3FullSend.getNewState());
 			}
+			committed = true;
 		} finally {
 			if (directionLock != null) directionLock.unlock();
+			if (!committed) {
+				classicalMessageKey.clear();
+				nextStreamChainKey.clear();
+			}
 		}
 		bodyMessageKey = classicalMessageKey;
 		byte[] ss = mode3FullSend.getSharedSecret();

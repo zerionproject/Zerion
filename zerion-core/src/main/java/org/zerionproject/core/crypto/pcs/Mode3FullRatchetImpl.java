@@ -111,7 +111,7 @@ class Mode3FullRatchetImpl implements Mode3FullRatchet {
 		if (hybrid) {
 			byte[] pqSecret = sharedSecret;
 			try {
-				sharedSecret = x25519.combine(nextKp, theirX25519, pqSecret,
+				sharedSecret = x25519.combine(nextKp, theirX25519, pqSecret, ct,
 						nextKp.getX25519PublicKey(), theirX25519);
 			} catch (GeneralSecurityException e) {
 				if (rotate) nextKp.destroy();
@@ -171,7 +171,7 @@ class Mode3FullRatchetImpl implements Mode3FullRatchet {
 				byte[] pqSecret = sharedSecret;
 				try {
 					sharedSecret = x25519.combine(kp, theirX25519Pk, pqSecret,
-							theirX25519Pk, kp.getX25519PublicKey());
+							ciphertext, theirX25519Pk, kp.getX25519PublicKey());
 				} catch (GeneralSecurityException e) {
 					throw new PcsException("Mode 3-Full X25519 agreement failed");
 				} finally {
@@ -181,9 +181,11 @@ class Mode3FullRatchetImpl implements Mode3FullRatchet {
 			}
 		}
 
-		Mode3FullState newState = state.withRecvAdvanceUnpruned(theirNewPqPk,
-				theirX25519Pk == null ? null : theirX25519Pk.clone(),
-				sharedSecret == null ? null : kpId);
+		KpId used = sharedSecret == null ? null : kpId;
+		Mode3FullState newState = theirX25519Pk == null
+				? state.withRecvAdvanceUnprunedMlKemOnly(theirNewPqPk, used)
+				: state.withRecvAdvanceUnprunedHybrid(theirNewPqPk,
+						theirX25519Pk.clone(), used);
 		return new PqRecvResult(sharedSecret, newState, hybrid);
 	}
 

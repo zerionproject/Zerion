@@ -296,7 +296,8 @@ public class ZwfMode3FullStreamIntegrationTest {
 		SecretKey streamHeaderKey = randomKey();
 		byte[] tag = randomBytes(TAG_LENGTH);
 		Mode3FullState receiverInitial = mode3FullRatchet.createInitialState();
-		MlKemKeyPair next = mlKemProvider.generateKeyPair();
+		MlKemKeyPair next =
+				mode3FullRatchet.createInitialState().getOurActiveKeyPair();
 		AtomicReference<Mode3FullState> receiverShared =
 				new AtomicReference<>(receiverInitial.withSendAdvance(next));
 		AtomicReference<Mode3FullState> senderShared = new AtomicReference<>(
@@ -313,8 +314,8 @@ public class ZwfMode3FullStreamIntegrationTest {
 		int perKey = MODE3_FULL_MAX_RECV_FRAMES_PER_KEY_PAIR;
 		for (int i = 0; i < 2 * perKey; i++) {
 			if (i == perKey) {
-				senderShared.set(senderShared.get()
-						.withRecvAdvance(next.getEncapsulationKey()));
+				senderShared.set(senderShared.get().withRecvAdvanceHybrid(
+						next.getEncapsulationKey(), next.getX25519PublicKey()));
 			}
 			byte[] m = ("frame-" + i).getBytes();
 			enc.writeFrame(m, m.length, false);

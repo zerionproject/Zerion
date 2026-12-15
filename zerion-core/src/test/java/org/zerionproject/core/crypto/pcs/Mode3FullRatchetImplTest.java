@@ -130,7 +130,7 @@ public class Mode3FullRatchetImplTest {
 		MlKemKeyPair bobKp = mlKemProvider.generateKeyPair();
 
 		Mode3FullState aliceState = ratchet.createInitialState()
-				.withRecvAdvance(bobKp.getEncapsulationKey());
+				.withRecvAdvanceMlKemOnly(bobKp.getEncapsulationKey());
 
 		PqSendResult aliceSend = ratchet.pqEncapsulateSend(aliceState, 0, 0);
 
@@ -193,7 +193,7 @@ public class Mode3FullRatchetImplTest {
 	public void testSenderRotatesActiveKeyPairPeriodically() {
 		Mode3FullState state = ratchet.createInitialState();
 		MlKemKeyPair peer = mlKemProvider.generateKeyPair();
-		state = state.withRecvAdvance(peer.getEncapsulationKey());
+		state = state.withRecvAdvanceMlKemOnly(peer.getEncapsulationKey());
 		MlKemKeyPair before = state.getOurActiveKeyPair();
 
 		Mode3FullState afterOne = ratchet.pqEncapsulateSend(state, 0, 0).getNewState();
@@ -215,7 +215,7 @@ public class Mode3FullRatchetImplTest {
 	public void testSixteenReceivedFramesRotateAtTheNextSend() {
 		Mode3FullState state = ratchet.createInitialState();
 		MlKemKeyPair peer = mlKemProvider.generateKeyPair();
-		state = state.withRecvAdvance(peer.getEncapsulationKey());
+		state = state.withRecvAdvanceMlKemOnly(peer.getEncapsulationKey());
 		byte[] before = state.getOurActiveKeyPair().getEncapsulationKey();
 
 		PqSendResult early = ratchet.pqEncapsulateSend(state, 0,
@@ -233,7 +233,7 @@ public class Mode3FullRatchetImplTest {
 
 	@Test
 	public void testReceivedFramesDoNotRotatePastTheRetentionBound() {
-		Mode3FullState state = ratchet.createInitialState().withRecvAdvance(
+		Mode3FullState state = ratchet.createInitialState().withRecvAdvanceMlKemOnly(
 				mlKemProvider.generateKeyPair().getEncapsulationKey());
 		for (int i = 0; i < MODE3_FULL_RECV_SK_LRU_SIZE; i++) {
 			state = state.withSendAdvance(mlKemProvider.generateKeyPair());
@@ -248,7 +248,7 @@ public class Mode3FullRatchetImplTest {
 			throws Exception {
 		Mode3FullState state = ratchet.createInitialState();
 		MlKemKeyPair peer = mlKemProvider.generateKeyPair();
-		state = state.withRecvAdvance(peer.getEncapsulationKey());
+		state = state.withRecvAdvanceMlKemOnly(peer.getEncapsulationKey());
 		MlKemKeyPair before = state.getOurActiveKeyPair();
 
 		long osr = 0;
@@ -260,7 +260,7 @@ public class Mode3FullRatchetImplTest {
 			state = r.getNewState();
 			if (r.isRotated()) rotatedWithinBound = true;
 			MlKemKeyPair peerNext = mlKemProvider.generateKeyPair();
-			state = state.withRecvAdvance(peerNext.getEncapsulationKey());
+			state = state.withRecvAdvanceMlKemOnly(peerNext.getEncapsulationKey());
 		}
 
 		assertTrue("our ML-KEM key pair must rotate within the own-send bound "
@@ -277,7 +277,7 @@ public class Mode3FullRatchetImplTest {
 		for (long seed : seeds) {
 			java.util.Random rnd = new java.util.Random(seed);
 			Mode3FullState state = ratchet.createInitialState();
-			state = state.withRecvAdvance(
+			state = state.withRecvAdvanceMlKemOnly(
 					mlKemProvider.generateKeyPair().getEncapsulationKey());
 			long osr = 0;
 			byte[] activeKp =
@@ -296,7 +296,7 @@ public class Mode3FullRatchetImplTest {
 							osr <= MODE3_FULL_SEND_ROTATION_INTERVAL - 1);
 					state = r.getNewState();
 				} else {
-					Mode3FullState afterRecv = state.withRecvAdvance(
+					Mode3FullState afterRecv = state.withRecvAdvanceMlKemOnly(
 							mlKemProvider.generateKeyPair()
 									.getEncapsulationKey());
 					assertArrayEquals("a receive must not rotate our keypair",
@@ -311,7 +311,7 @@ public class Mode3FullRatchetImplTest {
 	@Test
 	public void rotationBoundaryIsExactlyTheInterval() throws Exception {
 		Mode3FullState state = ratchet.createInitialState()
-				.withRecvAdvance(
+				.withRecvAdvanceMlKemOnly(
 						mlKemProvider.generateKeyPair().getEncapsulationKey());
 		byte[] kp = state.getOurActiveKeyPair().getEncapsulationKey();
 		for (long osr = 0; osr < MODE3_FULL_SEND_ROTATION_INTERVAL - 1; osr++) {
@@ -333,7 +333,7 @@ public class Mode3FullRatchetImplTest {
 		Mode3FullState state = ratchet.createInitialState();
 		byte[] attackerOldSk = state.getOurActiveKeyPair()
 				.getDecapsulationKey().clone();
-		state = state.withRecvAdvance(
+		state = state.withRecvAdvanceMlKemOnly(
 				mlKemProvider.generateKeyPair().getEncapsulationKey());
 
 		PqSendResult rotated = ratchet.pqEncapsulateSend(state,
@@ -361,7 +361,7 @@ public class Mode3FullRatchetImplTest {
 	public void testLruEvictsBeyondConfiguredSize() {
 		Mode3FullState state = ratchet.createInitialState();
 		MlKemKeyPair peer = mlKemProvider.generateKeyPair();
-		state = state.withRecvAdvance(peer.getEncapsulationKey());
+		state = state.withRecvAdvanceMlKemOnly(peer.getEncapsulationKey());
 
 		int sends = (MODE3_FULL_RECV_SK_LRU_SIZE + 2)
 				* MODE3_FULL_SEND_ROTATION_INTERVAL;

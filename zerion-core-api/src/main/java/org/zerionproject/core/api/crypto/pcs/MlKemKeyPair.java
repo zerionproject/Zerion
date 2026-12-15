@@ -5,7 +5,7 @@ import org.briarproject.nullsafety.NotNullByDefault;
 import java.util.Arrays;
 
 import javax.annotation.Nullable;
-import javax.annotation.concurrent.Immutable;
+import javax.annotation.concurrent.NotThreadSafe;
 
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.DH_PUBLIC_KEY_SIZE;
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MLKEM_DECAPSULATION_KEY_SIZE;
@@ -13,7 +13,7 @@ import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MLKEM_EK_SEED_S
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MLKEM_EK_VECTOR_SIZE;
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MLKEM_ENCAPSULATION_KEY_SIZE;
 
-@Immutable
+@NotThreadSafe
 @NotNullByDefault
 public class MlKemKeyPair {
 

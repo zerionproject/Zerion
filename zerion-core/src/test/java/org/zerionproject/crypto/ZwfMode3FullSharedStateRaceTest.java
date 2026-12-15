@@ -581,7 +581,7 @@ public class ZwfMode3FullSharedStateRaceTest {
 	public void unknownKeyPairIdIsRefused() throws Exception {
 		Peer[] p = connectedPair();
 		Peer a = p[0], b = p[1];
-		Mode3FullState foreign = a.shared.get().withRecvAdvance(
+		Mode3FullState foreign = a.shared.get().withRecvAdvanceMlKemOnly(
 				mode3FullRatchet.createInitialState().getOurActiveKeyPair()
 						.getEncapsulationKey());
 		FrozenStream stream = new FrozenStream(a, b, foreign, 9L);

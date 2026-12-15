@@ -17,6 +17,8 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.util.Arrays;
@@ -31,6 +33,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MLKEM_CIPHERTEXT_SIZE;
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MODE3_FULL_SEND_ROTATION_INTERVAL;
+import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MODE3_FULL_X25519_MLKEM_LABEL;
 
 public class Mode3FullX25519RatchetTest {
 
@@ -85,24 +88,77 @@ public class Mode3FullX25519RatchetTest {
 		MlKemKeyPair bob = withX25519(mlKem.generateKeyPair(), bobPub,
 				bobPriv);
 		byte[] ss = range(0x00);
+		byte[] ct = ciphertext();
 		SecretKey mk = new SecretKey(range(0x20));
 		SecretKey ck = new SecretKey(range(0x40));
 
-		byte[] atSender = x25519.combine(alice, bobPub, ss, alicePub, bobPub);
-		byte[] atReceiver = x25519.combine(bob, alicePub, ss, alicePub,
-				bobPub);
-
 		byte[] hs = hex(
-				"8a727d124be2ed97e41f7a12dca78b5afa7057f7e09fe6ffd170195a8fe3d815");
-		assertArrayEquals(hs, atSender);
-		assertArrayEquals(hs, atReceiver);
+				"2cc415c89b78241890958f93248a1629b1d2231586c6fa4fb9d15bf8fc30e280");
+		assertArrayEquals(hs,
+				x25519.combine(alice, bobPub, ss, ct, alicePub, bobPub));
+		assertArrayEquals(hs,
+				x25519.combine(bob, alicePub, ss, ct, alicePub, bobPub));
+		byte[] fromBob = hex(
+				"ba612b6ad30670bae6a154ad0bb7b364beecb4825e41df13f8e0afd3fae9a5e1");
+		assertArrayEquals(fromBob,
+				x25519.combine(bob, alicePub, ss, ct, bobPub, alicePub));
+		assertArrayEquals(fromBob,
+				x25519.combine(alice, bobPub, ss, ct, bobPub, alicePub));
 		assertArrayEquals(hex(
-				"2f737be70372df12361851d6ef742d80730037524c9173d22923cf13f53501db"),
+				"537f6566945503ea05802ef87be27251bb75348ca12031cbf81dbb358332da48"),
 				ratchet.deriveX25519MlKemMessageKey(mk, hs).getBytes());
 		assertArrayEquals(hex(
-				"422b9964aa4bec122a95ed5876cc85a8902233b741d52f83aea0427a3c27bdf1"),
+				"be53aa0fd3f244b77f98872a1f565c33fd528612b416e4c252e74252cb58b15b"),
 				ratchet.mixX25519MlKemSecretIntoChainKey(ck, hs).getBytes());
 		assertArrayEquals(range(0x00), ss);
+		byte[] otherCt = ct.clone();
+		otherCt[0] ^= 1;
+		assertFalse(Arrays.equals(hs,
+				x25519.combine(alice, bobPub, ss, otherCt, alicePub, bobPub)));
+	}
+
+	@Test
+	public void theRatchetPutsTheSenderKeyFirstInBothDirections()
+			throws Exception {
+		KeyParser parser = crypto.getAgreementKeyParser();
+		byte[] alicePub = hex(
+				"8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a");
+		byte[] bobPub = hex(
+				"de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f");
+		MlKemKeyPair alice = withX25519(mlKem.generateKeyPair(), alicePub,
+				parser.parsePrivateKey(hex(
+						"77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a"))
+						.getEncoded());
+		MlKemKeyPair bob = withX25519(mlKem.generateKeyPair(), bobPub,
+				parser.parsePrivateKey(hex(
+						"5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb"))
+						.getEncoded());
+		Mode3FullRatchetImpl fixed =
+				new Mode3FullRatchetImpl(crypto, new FixedMlKem(mlKem));
+		Mode3FullState aliceState = new Mode3FullState(bob.getEncapsulationKey(),
+				bobPub, alice, new LinkedHashMap<>(), 0, null);
+		Mode3FullState bobState = new Mode3FullState(alice.getEncapsulationKey(),
+				alicePub, bob, new LinkedHashMap<>(), 0, null);
+
+		PqSendResult fromAlice = fixed.pqEncapsulateSend(aliceState, 0, 0);
+		assertFalse(fromAlice.isRotated());
+		assertArrayEquals(alicePub, fromAlice.getX25519Advertise());
+		byte[] hs = hex(
+				"2cc415c89b78241890958f93248a1629b1d2231586c6fa4fb9d15bf8fc30e280");
+		assertArrayEquals(hs, fromAlice.getSharedSecret());
+		assertArrayEquals(hs, fixed.pqDecapsulateRecv(bobState,
+				fromAlice.getKpIdUsed(), fromAlice.getCiphertext(),
+				fromAlice.getPkAdvertise(), fromAlice.getX25519Advertise())
+				.getSharedSecret());
+
+		PqSendResult fromBob = fixed.pqEncapsulateSend(bobState, 0, 0);
+		byte[] hsBob = hex(
+				"ba612b6ad30670bae6a154ad0bb7b364beecb4825e41df13f8e0afd3fae9a5e1");
+		assertArrayEquals(hsBob, fromBob.getSharedSecret());
+		assertArrayEquals(hsBob, fixed.pqDecapsulateRecv(aliceState,
+				fromBob.getKpIdUsed(), fromBob.getCiphertext(),
+				fromBob.getPkAdvertise(), fromBob.getX25519Advertise())
+				.getSharedSecret());
 	}
 
 	@Test
@@ -131,7 +187,7 @@ public class Mode3FullX25519RatchetTest {
 		Mode3FullState s = ratchet.createInitialState();
 		MlKemKeyPair first = s.getOurActiveKeyPair();
 		assertTrue(first.hasX25519());
-		s = s.withRecvAdvance(mlKem.generateKeyPair().getEncapsulationKey());
+		s = s.withRecvAdvanceMlKemOnly(mlKem.generateKeyPair().getEncapsulationKey());
 		PqSendResult r = ratchet.pqEncapsulateSend(s,
 				MODE3_FULL_SEND_ROTATION_INTERVAL - 1, 0);
 		assertTrue(r.isRotated());
@@ -262,27 +318,69 @@ public class Mode3FullX25519RatchetTest {
 				fail();
 			} catch (PcsException expected) {
 			}
+			try {
+				state.withRecvAdvanceHybrid(peerPk, key);
+				fail();
+			} catch (IllegalArgumentException expected) {
+			}
 		}
 		assertTrue(Mode3FullX25519.isAcceptablePublicKey(honest));
 	}
 
 	@Test
 	public void anAllZeroAgreementIsRefused() throws Exception {
-		MlKemKeyPair own = ratchet.createInitialState().getOurActiveKeyPair();
 		for (String s : SMALL_ORDER) {
 			try {
-				crypto.deriveSharedSecret("test", new AgreementPublicKey(hex(s)),
+				crypto.deriveSharedSecret(MODE3_FULL_X25519_MLKEM_LABEL,
+						new AgreementPublicKey(hex(s)),
 						crypto.generateAgreementKeyPair());
 				fail();
 			} catch (GeneralSecurityException expected) {
 			}
+			CryptoComponent zeroAgreement = agreeingWith(hex(s));
+			Mode3FullRatchetImpl r = new Mode3FullRatchetImpl(zeroAgreement,
+					mlKem);
+			Mode3FullState[] alice = {r.createInitialState()};
+			Mode3FullState[] bob = {r.createInitialState()};
+			receive(r, bob, send(r, alice, 0), true);
 			try {
-				x25519.combine(own, hex(s), range(0), hex(s),
-						own.getX25519PublicKey());
+				send(r, bob, 0);
 				fail();
-			} catch (GeneralSecurityException expected) {
+			} catch (IllegalStateException expected) {
+				assertTrue(expected.getCause()
+						instanceof GeneralSecurityException);
+			}
+			Mode3FullState[] sender = {ratchet.createInitialState()};
+			Mode3FullState[] receiver = {r.createInitialState()};
+			receive(ratchet, sender, send(r, receiver, 0), true);
+			PqSendResult honest = send(ratchet, sender, 1);
+			assertTrue(Mode3FullX25519.isAcceptablePublicKey(
+					honest.getX25519Advertise()));
+			try {
+				receive(r, receiver, honest, true);
+				fail();
+			} catch (PcsException expected) {
 			}
 		}
+	}
+
+	private CryptoComponent agreeingWith(byte[] smallOrder) {
+		return (CryptoComponent) Proxy.newProxyInstance(
+				CryptoComponent.class.getClassLoader(),
+				new Class<?>[] {CryptoComponent.class}, (proxy, method, args) -> {
+					Object[] a = args;
+					if (method.getName().equals("deriveSharedSecret")
+							&& args.length == 4
+							&& MODE3_FULL_X25519_MLKEM_LABEL.equals(args[0])) {
+						a = args.clone();
+						a[1] = new AgreementPublicKey(smallOrder);
+					}
+					try {
+						return method.invoke(crypto, a);
+					} catch (InvocationTargetException e) {
+						throw e.getCause();
+					}
+				});
 	}
 
 	@Test
@@ -344,7 +442,8 @@ public class Mode3FullX25519RatchetTest {
 			throws GeneralSecurityException {
 		byte[] mlKemSecret = sha256(frame.getCiphertext());
 		return x25519.combine(copied, frame.getX25519Advertise(), mlKemSecret,
-				frame.getX25519Advertise(), copied.getX25519PublicKey());
+				frame.getCiphertext(), frame.getX25519Advertise(),
+				copied.getX25519PublicKey());
 	}
 
 	private void assertStep(PqSendResult sent, PqRecvResult received) {
@@ -403,6 +502,12 @@ public class Mode3FullX25519RatchetTest {
 		}
 	}
 
+	private static byte[] ciphertext() {
+		byte[] ct = new byte[MLKEM_CIPHERTEXT_SIZE];
+		for (int i = 0; i < ct.length; i++) ct[i] = (byte) (0x60 + i);
+		return ct;
+	}
+
 	private static byte[] range(int start) {
 		byte[] b = new byte[32];
 		for (int i = 0; i < 32; i++) b[i] = (byte) (start + i);
@@ -415,6 +520,49 @@ public class Mode3FullX25519RatchetTest {
 			out[i] = (byte) Integer.parseInt(s.substring(2 * i, 2 * i + 2), 16);
 		}
 		return out;
+	}
+
+	private static final class FixedMlKem implements MlKemProvider {
+
+		private final MlKemProvider real;
+
+		private FixedMlKem(MlKemProvider real) {
+			this.real = real;
+		}
+
+		@Override
+		public MlKemKeyPair generateKeyPair() {
+			return real.generateKeyPair();
+		}
+
+		@Override
+		public MlKemEncapsulation encapsulate(byte[] encapsulationKey) {
+			return new MlKemEncapsulation(ciphertext(), range(0x00));
+		}
+
+		@Override
+		public boolean isValidEncapsulationKey(byte[] encapsulationKey) {
+			return real.isValidEncapsulationKey(encapsulationKey);
+		}
+
+		@Override
+		public byte[] decapsulate(byte[] decapsulationKey, byte[] ciphertext) {
+			if (!Arrays.equals(ciphertext(), ciphertext)) {
+				throw new AssertionError();
+			}
+			return range(0x00);
+		}
+
+		@Override
+		public byte[] hashEkSeedAndVector(byte[] ekSeed, byte[] ekVector) {
+			return real.hashEkSeedAndVector(ekSeed, ekVector);
+		}
+
+		@Override
+		public boolean verifyEkHash(byte[] ekSeed, byte[] ekVector,
+				byte[] expectedHash) {
+			return real.verifyEkHash(ekSeed, ekVector, expectedHash);
+		}
 	}
 
 	private static final class SecretFromCiphertext implements MlKemProvider {

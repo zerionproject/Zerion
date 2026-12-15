@@ -86,11 +86,7 @@ public class ZwfMode3FullStreamDecrypter {
 	private int lastRecvKpIdFrames;
 	private int maxRecvFramesPerKeyPair =
 			MODE3_FULL_MAX_RECV_FRAMES_PER_KEY_PAIR;
-	private boolean x25519Required;
 	private boolean x25519Seen;
-	private boolean x25519StepReported;
-	@Nullable
-	private Runnable x25519StepListener;
 
 	public ZwfMode3FullStreamDecrypter(InputStream in, AuthenticatedCipher cipher,
 			PcsRatchet ratchet, Mode3FullRatchet mode3FullRatchet,
@@ -154,12 +150,6 @@ public class ZwfMode3FullStreamDecrypter {
 		maxRecvFramesPerKeyPair = max;
 	}
 
-	public void setX25519Policy(boolean required,
-			@Nullable Runnable onFirstX25519Step) {
-		x25519Required = required;
-		x25519StepListener = onFirstX25519Step;
-	}
-
 	public boolean lastFrameCarriedPqSecret() {
 		return lastFramePq;
 	}
@@ -220,8 +210,7 @@ public class ZwfMode3FullStreamDecrypter {
 			if (m3fHeader.getMessageNumber() != streamMessageNumber)
 				throw new FormatException();
 			boolean x25519 = m3fHeader.hasX25519Ratchet();
-			if (!x25519 && (x25519Required || x25519Seen))
-				throw new FormatException();
+			if (!x25519 && x25519Seen) throw new FormatException();
 
 			KpId kpId = parseKpId(m3fHeader.getKpId());
 			int kpIdFrames = Objects.equals(kpId, lastRecvKpId)
@@ -263,6 +252,10 @@ public class ZwfMode3FullStreamDecrypter {
 					}
 					if (ss == null && pqConfirmedRecv)
 						throw new FormatException();
+					if (ss != null && !x25519Mixed && (x25519 || x25519Seen)) {
+						Arrays.fill(ss, (byte) 0);
+						throw new FormatException();
+					}
 					if (ss != null && x25519Mixed) {
 						pqSecretMixed = true;
 						bodyMK = mode3FullRatchet.deriveX25519MlKemMessageKey(
@@ -309,17 +302,6 @@ public class ZwfMode3FullStreamDecrypter {
 				}
 				if (pqSecretMixed) pqConfirmedRecv = true;
 				if (x25519) x25519Seen = true;
-				if (x25519Mixed && !x25519StepReported) {
-					x25519StepReported = true;
-					Runnable l = x25519StepListener;
-					if (l != null) {
-						try {
-							l.run();
-						} catch (RuntimeException e) {
-							throw new FormatException();
-						}
-					}
-				}
 			}
 
 			if (actualPayloadLength > payloadOut.length)

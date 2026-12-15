@@ -1,7 +1,6 @@
 package org.zerionproject.transport;
 
-import org.zerionproject.core.api.contact.Contact;
-import org.zerionproject.core.api.contact.ContactId;
+import org.zerionproject.core.api.FormatException;
 import org.zerionproject.core.api.crypto.CryptoComponent;
 import org.zerionproject.core.api.crypto.SecretKey;
 import org.zerionproject.core.api.crypto.pcs.KpId;
@@ -12,11 +11,6 @@ import org.zerionproject.core.api.crypto.pcs.Mode3FullState;
 import org.zerionproject.core.api.crypto.pcs.PcsException;
 import org.zerionproject.core.api.crypto.pcs.PcsRatchet;
 import org.zerionproject.core.api.crypto.pcs.PcsSessionState;
-import org.zerionproject.core.api.db.DbException;
-import org.zerionproject.core.api.identity.AuthorId;
-import org.zerionproject.core.api.db.Transaction;
-import org.zerionproject.core.api.settings.Settings;
-import org.zerionproject.core.api.settings.SettingsManager;
 import org.zerionproject.core.crypto.AuthenticatedCipher;
 import org.zerionproject.core.crypto.XSalsa20Poly1305AuthenticatedCipher;
 import org.zerionproject.core.crypto.pcs.PcsRatchetImpl;
@@ -38,21 +32,23 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
-import static org.zerionproject.core.test.TestUtils.getAuthor;
-import static org.zerionproject.core.test.TestUtils.getContact;
-import static org.zerionproject.core.test.TestUtils.getRandomId;
+import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MODE3_FULL_SEND_ROTATION_INTERVAL;
 
 public class Mode3FullX25519NegotiationTest {
+
+	private static final String STEP_REQUIRED =
+			"Mode 3-Full X25519 step required";
 
 	private CryptoComponent crypto;
 	private PcsRatchet ratchet;
@@ -88,19 +84,21 @@ public class Mode3FullX25519NegotiationTest {
 	}
 
 	@Test(timeout = 60_000)
-	public void twoCurrentSidesRunTheStepAndRecordItOnce() throws Exception {
-		AtomicInteger aliceSteps = new AtomicInteger();
-		AtomicInteger bobSteps = new AtomicInteger();
-		Link l = connect(randomRoot(), current, current);
-		l.alice.setX25519Policy(false, aliceSteps::incrementAndGet);
-		l.bob.setX25519Policy(false, bobSteps::incrementAndGet);
+	public void twoCurrentSidesRunTheStepOnEveryFrameWithASecret()
+			throws Exception {
+		Counting alice = new Counting(current);
+		Counting bob = new Counting(current);
+		Link l = connect(randomRoot(), alice, bob);
 		for (int i = 0; i < 40; i++) {
 			aliceToBob(l, "a" + i);
 			bobToAlice(l, "b" + i);
 		}
-		assertEquals(1, aliceSteps.get());
-		assertEquals(1, bobSteps.get());
-		assertTrue(l.alice.lastFrameCarriedPqSecret());
+		assertEquals(0, alice.plainSends.get());
+		assertEquals(0, bob.plainSends.get());
+		assertEquals(0, alice.plainReceives.get());
+		assertEquals(0, bob.plainReceives.get());
+		assertTrue(alice.hybridSends.get() >= 39);
+		assertTrue(bob.hybridReceives.get() >= 39);
 		assertArrayEquals(l.bob.currentMode3FullState().getOurActiveKeyPair()
 						.getX25519PublicKey(),
 				l.alice.currentMode3FullState().getTheirActiveX25519Pk());
@@ -113,37 +111,46 @@ public class Mode3FullX25519NegotiationTest {
 	@Test(timeout = 60_000)
 	public void anOlderPeerInteroperatesInBothRoles() throws Exception {
 		for (boolean olderIsAlice : new boolean[] {true, false}) {
-			AtomicInteger steps = new AtomicInteger();
+			Counting now = new Counting(current);
 			Mode3FullRatchet older = new OlderRatchet(current, false);
-			Link l = olderIsAlice ? connect(randomRoot(), older, current)
-					: connect(randomRoot(), current, older);
-			ZwfDuplexConnection now = olderIsAlice ? l.bob : l.alice;
-			now.setX25519Policy(false, steps::incrementAndGet);
+			Link l = olderIsAlice ? connect(randomRoot(), older, now)
+					: connect(randomRoot(), now, older);
 			for (int i = 0; i < 40; i++) {
 				aliceToBob(l, "a" + i);
 				bobToAlice(l, "b" + i);
 			}
-			assertEquals(0, steps.get());
+			assertEquals(0, now.hybridSends.get());
+			assertEquals(0, now.hybridReceives.get());
+			assertTrue(now.plainSends.get() >= 39);
 			assertTrue(l.alice.lastFrameCarriedPqSecret());
 			assertTrue(l.bob.lastFrameCarriedPqSecret());
-			assertNull(now.currentMode3FullState().getTheirActiveX25519Pk());
+			ZwfDuplexConnection side = olderIsAlice ? l.bob : l.alice;
+			assertNull(side.currentMode3FullState().getTheirActiveX25519Pk());
 			l.close();
 		}
 	}
 
 	@Test(timeout = 60_000)
-	public void aContactRecordedAsUsingTheStepRefusesAnOlderPeer()
+	public void eachConnectionDecidesForItselfSoAnOlderBuildStillConnects()
 			throws Exception {
-		Link l = connect(randomRoot(), new OlderRatchet(current, false),
-				current);
-		l.bob.setX25519Policy(true, null);
-		l.alice.sendMessage(utf8("opening"));
-		try {
-			l.bob.receiveMessage();
-			fail();
-		} catch (IOException expected) {
+		SecretKey root = randomRoot();
+		Counting first = new Counting(current);
+		Link hybrid = connect(root, current, first);
+		aliceToBob(hybrid, "one");
+		bobToAlice(hybrid, "two");
+		aliceToBob(hybrid, "three");
+		assertTrue(first.hybridReceives.get() > 0);
+		hybrid.close();
+
+		Counting second = new Counting(current);
+		Link older = connect(root, new OlderRatchet(current, false), second);
+		for (int i = 0; i < 4; i++) {
+			aliceToBob(older, "a" + i);
+			bobToAlice(older, "b" + i);
 		}
-		l.close();
+		assertEquals(0, second.hybridReceives.get());
+		assertTrue(older.bob.lastFrameCarriedPqSecret());
+		older.close();
 	}
 
 	@Test(timeout = 60_000)
@@ -151,17 +158,14 @@ public class Mode3FullX25519NegotiationTest {
 			throws Exception {
 		OlderRatchet switching = new OlderRatchet(current, true);
 		Link l = connect(randomRoot(), switching, current);
-		for (int i = 0; i < 4; i++) {
-			aliceToBob(l, "a" + i);
-			bobToAlice(l, "b" + i);
-		}
+		aliceToBob(l, "opening with the flag");
 		switching.older.set(true);
 		l.alice.sendMessage(utf8("downgraded"));
 		try {
 			l.bob.receiveMessage();
 			fail("a frame without the flag must not open once the peer "
 					+ "has sent one with it");
-		} catch (IOException expected) {
+		} catch (FormatException expected) {
 		}
 		l.close();
 	}
@@ -178,127 +182,156 @@ public class Mode3FullX25519NegotiationTest {
 		l.close();
 	}
 
-	@Test
-	public void aSenderRecordedAsUsingTheStepRefusesToSendWithoutIt()
-			throws Exception {
-		Mode3FullState state = current.createInitialState().withRecvAdvance(
-				mlKem.generateKeyPair().getEncapsulationKey());
-		SecretKey root = randomRoot();
-		PcsSessionState s = PcsSessionState.createInitialMode3Full(root, root,
-				null, state);
-		byte[] tag = new byte[16];
-		byte[] nonce = new byte[24];
-		ZwfMode3FullStreamEncrypter required = new ZwfMode3FullStreamEncrypter(
-				new ByteArrayOutputStream(),
-				new XSalsa20Poly1305AuthenticatedCipher(), ratchet, current, 1,
-				tag, nonce, randomRoot(), s, null);
-		required.setX25519Required(true);
-		try {
-			required.writeFrame(new byte[1], 1, false);
-			fail();
-		} catch (IOException expected) {
-		}
-		ZwfMode3FullStreamEncrypter notRequired =
-				new ZwfMode3FullStreamEncrypter(new ByteArrayOutputStream(),
-						new XSalsa20Poly1305AuthenticatedCipher(), ratchet,
-						current, 1, tag, nonce, randomRoot(), s, null);
-		notRequired.writeFrame(new byte[1], 1, false);
-	}
-
 	@Test(timeout = 60_000)
-	public void theEstablisherRecordsTheStepAndRefusesAFallbackNextTime()
+	public void aFlaggedFrameWhoseSecretIsNotCombinedIsRefused()
 			throws Exception {
-		MemSettings settings = new MemSettings();
-		Mode3FullX25519Store store = new Mode3FullX25519Store(settings);
-		SecretKey root = randomRoot();
-		ZwfStreamCounter aliceCounter = new ZwfStreamCounter(new MemStore());
-		ZwfStreamCounter bobCounter = new ZwfStreamCounter(new MemStore());
-
-		Link first = connectVia(root, current, store, aliceCounter, bobCounter);
-		assertFalse(store.isRequired(2));
-		aliceToBob(first, "one");
-		bobToAlice(first, "two");
-		aliceToBob(first, "three");
-		assertTrue(store.isRequired(2));
-		first.close();
-
-		Mode3FullX25519Store restarted = new Mode3FullX25519Store(settings);
-		assertTrue(restarted.isRequired(2));
-		Link second = connectVia(root, new OlderRatchet(current, false),
-				restarted, aliceCounter, bobCounter);
-		second.alice.sendMessage(utf8("downgraded"));
-		try {
-			second.bob.receiveMessage();
-			fail();
-		} catch (IOException expected) {
-		}
-		second.close();
-	}
-
-	@Test
-	public void theRecordIsClearedWhenTheContactIsAddedRemovedOrReKeyed()
-			throws Exception {
-		MemSettings settings = new MemSettings();
-		Mode3FullX25519Store store = new Mode3FullX25519Store(settings);
-		ContactId c = new ContactId(7);
-		store.markUsed(7);
-		assertTrue(store.isRequired(7));
-		store.convertingPendingContact(null, null, c);
-		assertFalse(store.isRequired(7));
-		store.markUsed(7);
-		store.removingContact(null, contact(c));
-		assertFalse(store.isRequired(7));
-		store.markUsed(7);
-		store.addingContact(null, contact(c));
-		assertFalse(store.isRequired(7));
-		store.markUsed(8);
-		assertTrue(store.isRequired(8));
-		assertFalse(store.isRequired(7));
-	}
-
-	@Test
-	public void anUnreadableRecordCountsAsSetAndAnUnwritableOneFails() {
-		MemSettings settings = new MemSettings();
-		settings.failing = true;
-		Mode3FullX25519Store store = new Mode3FullX25519Store(settings);
-		assertTrue(store.isRequired(3));
-		try {
-			store.markUsed(3);
-			fail();
-		} catch (IllegalStateException expected) {
-		}
-	}
-
-	@Test(timeout = 60_000)
-	public void aFailedWriteOfTheRecordClosesTheConnection() throws Exception {
-		Link l = connect(randomRoot(), current, current);
-		l.bob.setX25519Policy(false, () -> {
-			throw new IllegalStateException();
-		});
+		Link l = connect(randomRoot(), current, new UncombinedReceiver(current));
 		aliceToBob(l, "opening");
 		bobToAlice(l, "answer");
-		l.alice.sendMessage(utf8("with the step"));
+		l.alice.sendMessage(utf8("flagged with a secret"));
 		try {
 			l.bob.receiveMessage();
 			fail();
-		} catch (IOException expected) {
+		} catch (FormatException expected) {
 		}
 		l.close();
 	}
 
-	private static Contact contact(
-			ContactId c) {
-		return getContact(c, getAuthor(), new AuthorId(getRandomId()), true);
+	@Test(timeout = 60_000)
+	public void aSenderThatRanTheStepRefusesToSendWithoutIt()
+			throws Exception {
+		OlderRatchet switching = new OlderRatchet(current, true);
+		Link l = connect(randomRoot(), switching, current);
+		for (int i = 0; i < 4; i++) {
+			aliceToBob(l, "a" + i);
+			bobToAlice(l, "b" + i);
+		}
+		switching.sendOnlyOlder.set(true);
+		try {
+			l.alice.sendMessage(utf8("downgraded"));
+			fail();
+		} catch (IOException expected) {
+			assertEquals(STEP_REQUIRED, expected.getMessage());
+		}
+		l.close();
 	}
 
-	private static final class OlderRatchet implements Mode3FullRatchet {
+	@Test
+	public void aSenderHoldingThePeersKeyRefusesAStepWithoutItAndWipesTheRotatedKeyPair()
+			throws Exception {
+		Mode3FullState peer = current.createInitialState();
+		Mode3FullState state = current.createInitialState()
+				.withRecvAdvanceHybrid(
+						peer.getOurActiveKeyPair().getEncapsulationKey(),
+						peer.getOurActiveKeyPair().getX25519PublicKey());
+		AtomicReference<Mode3FullRatchet.PqSendResult> made =
+				new AtomicReference<>();
+		Mode3FullRatchet rotatingWithout = new OlderRatchet(current, false) {
+			@Override
+			public PqSendResult pqEncapsulateSend(Mode3FullState s,
+					long ownSends, long received) {
+				PqSendResult r = super.pqEncapsulateSend(s,
+						MODE3_FULL_SEND_ROTATION_INTERVAL - 1, received);
+				made.set(r);
+				return r;
+			}
+		};
+		SecretKey root = randomRoot();
+		PcsSessionState s = PcsSessionState.createInitialMode3Full(root, root,
+				null, state);
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		ZwfMode3FullStreamEncrypter encrypter = new ZwfMode3FullStreamEncrypter(
+				out, new XSalsa20Poly1305AuthenticatedCipher(), ratchet,
+				rotatingWithout, 1, new byte[16], new byte[24], randomRoot(), s,
+				null);
+		try {
+			encrypter.writeFrame(new byte[1], 1, false);
+			fail();
+		} catch (IOException expected) {
+			assertEquals(STEP_REQUIRED, expected.getMessage());
+		}
+		Mode3FullRatchet.PqSendResult refused = made.get();
+		assertNotNull(refused);
+		assertTrue(refused.isRotated());
+		assertTrue(refused.getNewState().getOurActiveKeyPair().isDestroyed());
+		assertArrayEquals(new byte[32], refused.getSharedSecret());
+		assertTrue(out.size() < 4096);
 
-		private final Mode3FullRatchet delegate;
-		private final boolean startCurrent;
+		ZwfMode3FullStreamEncrypter hybrid = new ZwfMode3FullStreamEncrypter(
+				new ByteArrayOutputStream(),
+				new XSalsa20Poly1305AuthenticatedCipher(), ratchet, current, 1,
+				new byte[16], new byte[24], randomRoot(),
+				PcsSessionState.createInitialMode3Full(root, root, null,
+						current.createInitialState().withRecvAdvanceHybrid(
+								peer.getOurActiveKeyPair().getEncapsulationKey(),
+								peer.getOurActiveKeyPair()
+										.getX25519PublicKey())),
+				null);
+		hybrid.writeFrame(new byte[1], 1, false);
+	}
+
+	private static class Counting extends Delegating {
+
+		final AtomicInteger hybridSends = new AtomicInteger();
+		final AtomicInteger plainSends = new AtomicInteger();
+		final AtomicInteger hybridReceives = new AtomicInteger();
+		final AtomicInteger plainReceives = new AtomicInteger();
+
+		Counting(Mode3FullRatchet delegate) {
+			super(delegate);
+		}
+
+		@Override
+		public PqSendResult pqEncapsulateSend(Mode3FullState state,
+				long ownSends, long received) {
+			PqSendResult r = delegate.pqEncapsulateSend(state, ownSends,
+					received);
+			if (r.getSharedSecret() != null) {
+				(r.isX25519Hybrid() ? hybridSends : plainSends)
+						.incrementAndGet();
+			}
+			return r;
+		}
+
+		@Override
+		public PqRecvResult pqDecapsulateRecv(Mode3FullState state, KpId kpId,
+				byte[] ciphertext, byte[] theirNewPqPk,
+				@Nullable byte[] theirX25519Pk) throws PcsException {
+			PqRecvResult r = delegate.pqDecapsulateRecv(state, kpId, ciphertext,
+					theirNewPqPk, theirX25519Pk);
+			if (r.getSharedSecret() != null) {
+				(r.isX25519Hybrid() ? hybridReceives : plainReceives)
+						.incrementAndGet();
+			}
+			return r;
+		}
+	}
+
+	private static class UncombinedReceiver extends OlderRatchet {
+
+		UncombinedReceiver(Mode3FullRatchet delegate) {
+			super(delegate, false);
+		}
+
+		@Override
+		public PqRecvResult pqDecapsulateRecv(Mode3FullState state, KpId kpId,
+				byte[] ciphertext, byte[] theirNewPqPk,
+				@Nullable byte[] theirX25519Pk) throws PcsException {
+			PqRecvResult r = delegate.pqDecapsulateRecv(strip(state), kpId,
+					ciphertext, theirNewPqPk, theirX25519Pk);
+			return new PqRecvResult(r.getSharedSecret(), strip(r.getNewState()),
+					r.isX25519Hybrid());
+		}
+	}
+
+	private static class OlderRatchet extends Delegating {
+
 		final AtomicBoolean older = new AtomicBoolean();
+		final AtomicBoolean sendOnlyOlder = new AtomicBoolean();
+		private final boolean startCurrent;
 
 		OlderRatchet(Mode3FullRatchet delegate, boolean startCurrent) {
-			this.delegate = delegate;
+			super(delegate);
 			this.startCurrent = startCurrent;
 			older.set(!startCurrent);
 		}
@@ -312,14 +345,84 @@ public class Mode3FullX25519NegotiationTest {
 		@Override
 		public PqSendResult pqEncapsulateSend(Mode3FullState state,
 				long ownSends, long received) {
-			if (!older.get()) {
+			if (!older.get() && !sendOnlyOlder.get()) {
 				return delegate.pqEncapsulateSend(state, ownSends, received);
 			}
 			PqSendResult r = delegate.pqEncapsulateSend(strip(state),
 					ownSends, received);
 			return new PqSendResult(r.getPkAdvertise(), r.getCiphertext(),
 					r.getKpIdUsed(), r.getSharedSecret(),
-					strip(r.getNewState()), r.isRotated());
+					strip(r.getNewState()), r.isRotated(), null, false);
+		}
+
+		@Override
+		public PqRecvResult pqDecapsulateRecv(Mode3FullState state, KpId kpId,
+				byte[] ciphertext, byte[] theirNewPqPk,
+				@Nullable byte[] theirX25519Pk) throws PcsException {
+			if (!older.get()) {
+				return delegate.pqDecapsulateRecv(state, kpId, ciphertext,
+						theirNewPqPk, theirX25519Pk);
+			}
+			PqRecvResult r = delegate.pqDecapsulateRecv(strip(state), kpId,
+					ciphertext, theirNewPqPk, null);
+			return new PqRecvResult(r.getSharedSecret(), r.getNewState(),
+					r.getSharedSecret() != null);
+		}
+
+		@Override
+		public SecretKey deriveX25519MlKemMessageKey(SecretKey mk, byte[] hs) {
+			return older.get() ? delegate.deriveHybridMessageKey(mk, hs)
+					: delegate.deriveX25519MlKemMessageKey(mk, hs);
+		}
+
+		@Override
+		public SecretKey mixX25519MlKemSecretIntoChainKey(SecretKey ck,
+				byte[] hs) {
+			return older.get() ? delegate.mixPqSecretIntoChainKey(ck, hs)
+					: delegate.mixX25519MlKemSecretIntoChainKey(ck, hs);
+		}
+
+		static Mode3FullState strip(Mode3FullState s) {
+			LinkedHashMap<KpId, MlKemKeyPair> recent = new LinkedHashMap<>();
+			for (Map.Entry<KpId, MlKemKeyPair> e :
+					s.getRecentKeyPairs().entrySet()) {
+				recent.put(e.getKey(), strip(e.getValue()));
+			}
+			return new Mode3FullState(s.getTheirActivePqPk(), null,
+					strip(s.getOurActiveKeyPair()), recent,
+					s.getMessageCounter(), s.getPeerUsedKpId());
+		}
+
+		private static MlKemKeyPair strip(MlKemKeyPair kp) {
+			return new MlKemKeyPair(kp.getEncapsulationKey(),
+					kp.getDecapsulationKey(), kp.getEkSeed(),
+					kp.getEkVector()) {
+				@Override
+				public void destroy() {
+					super.destroy();
+					kp.destroy();
+				}
+			};
+		}
+	}
+
+	private abstract static class Delegating implements Mode3FullRatchet {
+
+		final Mode3FullRatchet delegate;
+
+		Delegating(Mode3FullRatchet delegate) {
+			this.delegate = delegate;
+		}
+
+		@Override
+		public Mode3FullState createInitialState() {
+			return delegate.createInitialState();
+		}
+
+		@Override
+		public PqSendResult pqEncapsulateSend(Mode3FullState state,
+				long ownSends, long received) {
+			return delegate.pqEncapsulateSend(state, ownSends, received);
 		}
 
 		@Override
@@ -333,12 +436,8 @@ public class Mode3FullX25519NegotiationTest {
 		public PqRecvResult pqDecapsulateRecv(Mode3FullState state, KpId kpId,
 				byte[] ciphertext, byte[] theirNewPqPk,
 				@Nullable byte[] theirX25519Pk) throws PcsException {
-			if (!older.get()) {
-				return delegate.pqDecapsulateRecv(state, kpId, ciphertext,
-						theirNewPqPk, theirX25519Pk);
-			}
-			return delegate.pqDecapsulateRecv(strip(state), kpId, ciphertext,
-					theirNewPqPk, null);
+			return delegate.pqDecapsulateRecv(state, kpId, ciphertext,
+					theirNewPqPk, theirX25519Pk);
 		}
 
 		@Override
@@ -361,58 +460,6 @@ public class Mode3FullX25519NegotiationTest {
 		public SecretKey mixX25519MlKemSecretIntoChainKey(SecretKey ck,
 				byte[] hs) {
 			return delegate.mixX25519MlKemSecretIntoChainKey(ck, hs);
-		}
-
-		private static Mode3FullState strip(Mode3FullState s) {
-			LinkedHashMap<KpId, MlKemKeyPair> recent = new LinkedHashMap<>();
-			for (Map.Entry<KpId, MlKemKeyPair> e :
-					s.getRecentKeyPairs().entrySet()) {
-				recent.put(e.getKey(), strip(e.getValue()));
-			}
-			return new Mode3FullState(s.getTheirActivePqPk(), null,
-					strip(s.getOurActiveKeyPair()), recent,
-					s.getMessageCounter(), s.getPeerUsedKpId());
-		}
-
-		private static MlKemKeyPair strip(MlKemKeyPair kp) {
-			return new MlKemKeyPair(kp.getEncapsulationKey(),
-					kp.getDecapsulationKey(), kp.getEkSeed(),
-					kp.getEkVector());
-		}
-	}
-
-	private static final class MemSettings implements SettingsManager {
-
-		private final Map<String, Settings> stored = new HashMap<>();
-		boolean failing;
-
-		@Override
-		public synchronized Settings getSettings(String namespace)
-				throws DbException {
-			if (failing) throw new DbException();
-			Settings copy = new Settings();
-			Settings s = stored.get(namespace);
-			if (s != null) copy.putAll(s);
-			return copy;
-		}
-
-		@Override
-		public Settings getSettings(Transaction txn, String namespace)
-				throws DbException {
-			return getSettings(namespace);
-		}
-
-		@Override
-		public synchronized void mergeSettings(Settings s, String namespace)
-				throws DbException {
-			if (failing) throw new DbException();
-			stored.computeIfAbsent(namespace, n -> new Settings()).putAll(s);
-		}
-
-		@Override
-		public void mergeSettings(Transaction txn, Settings s,
-				String namespace) throws DbException {
-			mergeSettings(s, namespace);
 		}
 	}
 
@@ -474,27 +521,6 @@ public class Mode3FullX25519NegotiationTest {
 		ZwfDuplexConnection bob = new ZwfDuplexConnection(2, bobSession,
 				new ZwfStreamCounter(new MemStore()), crypto, ratchet,
 				bobRatchet, cipherFactory(), bIn, bOut);
-		return new Link(alice, bob);
-	}
-
-	private Link connectVia(SecretKey root, Mode3FullRatchet aliceRatchet,
-			Mode3FullX25519Store bobStore, ZwfStreamCounter aliceCounter,
-			ZwfStreamCounter bobCounter) throws IOException {
-		ZtpConnectionEstablisher aliceSide = new ZtpConnectionEstablisher(
-				crypto, ratchet, aliceRatchet,
-				new ZwfSessionFactory(crypto, aliceRatchet), aliceCounter,
-				cipherFactory());
-		ZtpConnectionEstablisher bobSide = new ZtpConnectionEstablisher(
-				crypto, ratchet, current, new ZwfSessionFactory(crypto, current),
-				bobCounter, cipherFactory(), bobStore);
-		PipedOutputStream aOut = new PipedOutputStream();
-		PipedInputStream bIn = new PipedInputStream(aOut, 1 << 20);
-		PipedOutputStream bOut = new PipedOutputStream();
-		PipedInputStream aIn = new PipedInputStream(bOut, 1 << 20);
-		ZwfDuplexConnection alice = aliceSide.resume(1,
-				new SecretKey(root.getBytes().clone()), true, aIn, aOut);
-		ZwfDuplexConnection bob = bobSide.resume(2,
-				new SecretKey(root.getBytes().clone()), false, bIn, bOut);
 		return new Link(alice, bob);
 	}
 
