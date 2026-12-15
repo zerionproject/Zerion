@@ -3533,4 +3533,6 @@ Umepoteza nenosiri.</string>
 	<string name="uw3_section_enter_again">Pochi hazikufunguka. Weka PIN au nenosiri tena.</string>
 	<string name="uw4_send_busy">Malipo mengine bado yanatumwa. Subiri yakamilike, kisha jaribu tena.</string>
 	<string name="uw5_send_not_recorded">Rekodi ya malipo haya haikuweza kuhifadhiwa, kwa hivyo hakuna kilichotumwa. Jaribu tena.</string>
+	<string name="uw6_plan_changed">Malipo yamebadilika au pochi limefungwa. Hakuna kilichotumwa. Yakague tena.</string>
+	<string name="uw6_pending_unreadable">Rekodi ya malipo ya awali haikuweza kusomwa, kwa hivyo hakuna kilichotumwa. Jaribu tena.</string>
 </resources>

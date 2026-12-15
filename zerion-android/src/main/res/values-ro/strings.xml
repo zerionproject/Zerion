@@ -3613,4 +3613,6 @@
 	<string name="uw3_section_enter_again">Portofelele nu s-au deschis. Introduceți din nou PIN-ul sau parola.</string>
 	<string name="uw4_send_busy">O altă plată este încă în curs de trimitere. Așteptați să se termine, apoi încercați din nou.</string>
 	<string name="uw5_send_not_recorded">Nu s-a putut salva o înregistrare a acestei plăți, așa că nu s-a trimis nimic. Încercați din nou.</string>
+	<string name="uw6_plan_changed">Plata s-a schimbat sau portofelul s-a închis. Nu s-a trimis nimic. Verificați-o din nou.</string>
+	<string name="uw6_pending_unreadable">Nu s-a putut citi înregistrarea plăților anterioare, așa că nu s-a trimis nimic. Încercați din nou.</string>
 </resources>

@@ -3542,4 +3542,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="uw3_section_enter_again">Portofolet nuk u hapën. Shkruaj përsëri PIN-in ose fjalëkalimin.</string>
 	<string name="uw4_send_busy">Një pagesë tjetër po dërgohet ende. Prit të përfundojë, pastaj provo përsëri.</string>
 	<string name="uw5_send_not_recorded">Nuk u ruajt dot një regjistrim i kësaj pagese, ndaj nuk u dërgua asgjë. Provo përsëri.</string>
+	<string name="uw6_plan_changed">Pagesa ndryshoi ose portofoli u mbyll. Nuk u dërgua asgjë. Rishikoje përsëri.</string>
+	<string name="uw6_pending_unreadable">Nuk u lexua dot regjistrimi i pagesave të mëparshme, ndaj nuk u dërgua asgjë. Provo përsëri.</string>
 </resources>

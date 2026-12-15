@@ -3688,4 +3688,6 @@
 	<string name="uw3_section_enter_again">N\'int ket digor ar yalc\'hoù. Skrivit ar PIN pe ar ger-tremen en-dro.</string>
 	<string name="uw4_send_busy">Ur paeamant all a vez kaset c\'hoazh. Gortozit ma vo echu, ha klaskit en-dro.</string>
 	<string name="uw5_send_not_recorded">N\'eus ket bet gallet enrollañ un diell eus ar paeamant-mañ, setu n\'eus netra bet kaset. Klaskit en-dro.</string>
+	<string name="uw6_plan_changed">Cheñchet eo ar paeamant pe serret eo ar yalc\'h. N\'eus netra bet kaset. Gwiriit en-dro.</string>
+	<string name="uw6_pending_unreadable">N\'eus ket bet gallet lenn an diell eus ar paeamantoù kent, setu n\'eus netra bet kaset. Klaskit en-dro.</string>
 </resources>

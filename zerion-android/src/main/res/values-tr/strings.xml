@@ -3546,4 +3546,6 @@
 	<string name="uw3_section_enter_again">Cüzdanlar açılmadı. PIN veya parolayı tekrar girin.</string>
 	<string name="uw4_send_busy">Başka bir ödeme hâlâ gönderiliyor. Bitmesini bekleyin, sonra tekrar deneyin.</string>
 	<string name="uw5_send_not_recorded">Bu ödemenin kaydı kaydedilemedi, bu yüzden hiçbir şey gönderilmedi. Tekrar deneyin.</string>
+	<string name="uw6_plan_changed">Ödeme değişti ya da cüzdan kapandı. Hiçbir şey gönderilmedi. Lütfen tekrar gözden geçirin.</string>
+	<string name="uw6_pending_unreadable">Önceki ödemelerin kaydı okunamadı, bu yüzden hiçbir şey gönderilmedi. Tekrar deneyin.</string>
 </resources>

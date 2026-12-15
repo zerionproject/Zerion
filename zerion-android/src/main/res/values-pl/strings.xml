@@ -3685,4 +3685,6 @@
 	<string name="uw3_section_enter_again">Portfele się nie otworzyły. Wpisz PIN lub hasło jeszcze raz.</string>
 	<string name="uw4_send_busy">Inna płatność jest nadal wysyłana. Poczekaj, aż się zakończy, i spróbuj ponownie.</string>
 	<string name="uw5_send_not_recorded">Nie udało się zapisać wpisu o tej płatności, więc nic nie zostało wysłane. Spróbuj ponownie.</string>
+	<string name="uw6_plan_changed">Płatność uległa zmianie lub portfel został zamknięty. Nic nie zostało wysłane. Sprawdź ją jeszcze raz.</string>
+	<string name="uw6_pending_unreadable">Nie udało się odczytać wpisu o wcześniejszych płatnościach, więc nic nie zostało wysłane. Spróbuj ponownie.</string>
 </resources>

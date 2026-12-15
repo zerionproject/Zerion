@@ -3545,4 +3545,6 @@
 	<string name="uw3_section_enter_again">کیف پول‌ها باز نشدند. پین یا رمز عبور را دوباره وارد کنید.</string>
 	<string name="uw4_send_busy">پرداخت دیگری هنوز در حال ارسال است. صبر کنید تا تمام شود، سپس دوباره تلاش کنید.</string>
 	<string name="uw5_send_not_recorded">ذخیرهٔ سابقهٔ این پرداخت ممکن نشد، بنابراین چیزی ارسال نشد. دوباره تلاش کنید.</string>
+	<string name="uw6_plan_changed">پرداخت تغییر کرد یا کیف پول بسته شد. چیزی ارسال نشد. دوباره آن را بررسی کنید.</string>
+	<string name="uw6_pending_unreadable">خواندن سابقهٔ پرداخت‌های قبلی ممکن نشد، بنابراین چیزی ارسال نشد. دوباره تلاش کنید.</string>
 </resources>

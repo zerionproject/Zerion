@@ -3613,4 +3613,6 @@
 	<string name="uw3_section_enter_again">I portafogli non si sono aperti. Inserisci di nuovo il PIN o la password.</string>
 	<string name="uw4_send_busy">Un altro pagamento è ancora in corso di invio. Attendi che finisca, poi riprova.</string>
 	<string name="uw5_send_not_recorded">Impossibile salvare una registrazione di questo pagamento, quindi non è stato inviato nulla. Riprova.</string>
+	<string name="uw6_plan_changed">Il pagamento è cambiato o il portafoglio è stato chiuso. Non è stato inviato nulla. Controllalo di nuovo.</string>
+	<string name="uw6_pending_unreadable">Impossibile leggere la registrazione dei pagamenti precedenti, quindi non è stato inviato nulla. Riprova.</string>
 </resources>

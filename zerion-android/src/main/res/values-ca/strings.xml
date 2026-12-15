@@ -3542,4 +3542,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="uw3_section_enter_again">Els moneders no s\'han obert. Introdueix el PIN o la contrasenya un altre cop.</string>
 	<string name="uw4_send_busy">Encara s\'està enviant un altre pagament. Espera que acabi i torna-ho a provar.</string>
 	<string name="uw5_send_not_recorded">No s\'ha pogut desar un registre d\'aquest pagament, així que no s\'ha enviat res. Torna-ho a provar.</string>
+	<string name="uw6_plan_changed">El pagament ha canviat o el moneder s\'ha tancat. No s\'ha enviat res. Revisa\'l de nou.</string>
+	<string name="uw6_pending_unreadable">No s\'ha pogut llegir el registre dels pagaments anteriors, així que no s\'ha enviat res. Torna-ho a provar.</string>
 </resources>

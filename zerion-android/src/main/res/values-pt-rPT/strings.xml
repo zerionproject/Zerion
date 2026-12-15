@@ -3621,4 +3621,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="uw3_section_enter_again">As carteiras não abriram. Introduza novamente o PIN ou a palavra-passe.</string>
 	<string name="uw4_send_busy">Outro pagamento ainda está a ser enviado. Aguarde que termine e tente novamente.</string>
 	<string name="uw5_send_not_recorded">Não foi possível guardar um registo deste pagamento, por isso nada foi enviado. Tente novamente.</string>
+	<string name="uw6_plan_changed">O pagamento mudou ou a carteira foi fechada. Nada foi enviado. Reveja-o novamente.</string>
+	<string name="uw6_pending_unreadable">Não foi possível ler o registo dos pagamentos anteriores, por isso nada foi enviado. Tente novamente.</string>
 </resources>

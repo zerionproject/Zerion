@@ -3545,4 +3545,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="uw3_section_enter_again">De portemonnees gingen niet open. Voer de pincode of het wachtwoord opnieuw in.</string>
 	<string name="uw4_send_busy">Een andere betaling wordt nog verzonden. Wacht tot die klaar is en probeer het dan opnieuw.</string>
 	<string name="uw5_send_not_recorded">Er kon geen registratie van deze betaling worden opgeslagen, dus er is niets verzonden. Probeer het opnieuw.</string>
+	<string name="uw6_plan_changed">De betaling is gewijzigd of de portemonnee is gesloten. Er is niets verzonden. Controleer hem opnieuw.</string>
+	<string name="uw6_pending_unreadable">De registratie van eerdere betalingen kon niet worden gelezen, dus er is niets verzonden. Probeer het opnieuw.</string>
 </resources>

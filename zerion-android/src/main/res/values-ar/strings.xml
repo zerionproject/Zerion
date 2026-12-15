@@ -3836,4 +3836,6 @@
 	<string name="uw3_section_enter_again">لم تُفتح المحافظ. أدخل رمز PIN أو كلمة المرور مرة أخرى.</string>
 	<string name="uw4_send_busy">لا تزال دفعة أخرى قيد الإرسال. انتظر حتى تنتهي، ثم حاول مرة أخرى.</string>
 	<string name="uw5_send_not_recorded">تعذّر حفظ سجلّ لهذه الدفعة، لذلك لم يُرسَل شيء. حاول مرة أخرى.</string>
+	<string name="uw6_plan_changed">تغيّرت الدفعة أو أُغلقت المحفظة. لم يُرسَل شيء. راجعها مرة أخرى.</string>
+	<string name="uw6_pending_unreadable">تعذّرت قراءة سجلّ الدفعات السابقة، لذلك لم يُرسَل شيء. حاول مرة أخرى.</string>
 </resources>

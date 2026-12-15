@@ -3535,4 +3535,6 @@
 	<string name="uw3_section_enter_again">As carteiras non se abriron. Introduce de novo o PIN ou o contrasinal.</string>
 	<string name="uw4_send_busy">Aínda se está a enviar outro pagamento. Agarda a que remate e téntao de novo.</string>
 	<string name="uw5_send_not_recorded">Non se puido gardar un rexistro deste pagamento, así que non se enviou nada. Téntao de novo.</string>
+	<string name="uw6_plan_changed">O pagamento cambiou ou a carteira pechouse. Non se enviou nada. Revísao de novo.</string>
+	<string name="uw6_pending_unreadable">Non se puido ler o rexistro dos pagamentos anteriores, así que non se enviou nada. Téntao de novo.</string>
 </resources>

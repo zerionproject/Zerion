@@ -3685,4 +3685,6 @@
 	<string name="uw3_section_enter_again">Peňaženky sa neotvorili. Zadajte PIN alebo heslo znova.</string>
 	<string name="uw4_send_busy">Iná platba sa ešte odosiela. Počkajte, kým sa dokončí, a skúste to znova.</string>
 	<string name="uw5_send_not_recorded">Záznam o tejto platbe sa nepodarilo uložiť, a preto sa nič neodoslalo. Skúste to znova.</string>
+	<string name="uw6_plan_changed">Platba sa zmenila alebo sa peňaženka zavrela. Nič sa neodoslalo. Skontrolujte ju znova.</string>
+	<string name="uw6_pending_unreadable">Záznam o predchádzajúcich platbách sa nepodarilo prečítať, a preto sa nič neodoslalo. Skúste to znova.</string>
 </resources>

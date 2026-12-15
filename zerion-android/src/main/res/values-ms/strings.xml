@@ -3401,4 +3401,6 @@
 	<string name="uw3_section_enter_again">Dompet tidak dibuka. Masukkan PIN atau kata laluan sekali lagi.</string>
 	<string name="uw4_send_busy">Pembayaran lain masih sedang dihantar. Tunggu sehingga selesai, kemudian cuba lagi.</string>
 	<string name="uw5_send_not_recorded">Rekod pembayaran ini tidak dapat disimpan, jadi tiada apa yang dihantar. Cuba lagi.</string>
+	<string name="uw6_plan_changed">Pembayaran telah berubah atau dompet telah ditutup. Tiada apa yang dihantar. Semak semula.</string>
+	<string name="uw6_pending_unreadable">Rekod pembayaran terdahulu tidak dapat dibaca, jadi tiada apa yang dihantar. Cuba lagi.</string>
 </resources>

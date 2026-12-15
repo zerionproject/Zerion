@@ -3539,4 +3539,6 @@
 	<string name="uw3_section_enter_again">Veskin opnuðust ekki. Sláðu aftur inn PIN-númerið eða lykilorðið.</string>
 	<string name="uw4_send_busy">Önnur greiðsla er enn í sendingu. Bíddu þar til henni lýkur og reyndu svo aftur.</string>
 	<string name="uw5_send_not_recorded">Ekki var hægt að vista skrá um þessa greiðslu, þannig að ekkert var sent. Reyndu aftur.</string>
+	<string name="uw6_plan_changed">Greiðslan breyttist eða veskinu var lokað. Ekkert var sent. Farðu yfir hana aftur.</string>
+	<string name="uw6_pending_unreadable">Ekki var hægt að lesa skrá um fyrri greiðslur, þannig að ekkert var sent. Reyndu aftur.</string>
 </resources>

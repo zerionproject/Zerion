@@ -3547,4 +3547,6 @@
 	<string name="uw3_section_enter_again">Novčanici se nisu otvorili. Ponovo unesi PIN ili lozinku.</string>
 	<string name="uw4_send_busy">Druga uplata se još šalje. Sačekaj da se završi, pa pokušaj ponovo.</string>
 	<string name="uw5_send_not_recorded">Nije bilo moguće sačuvati zapis o ovoj uplati, pa ništa nije poslato. Pokušaj ponovo.</string>
+	<string name="uw6_plan_changed">Uplata je promenjena ili je novčanik zatvoren. Ništa nije poslato. Pregledaj je ponovo.</string>
+	<string name="uw6_pending_unreadable">Nije bilo moguće pročitati zapis o ranijim uplatama, pa ništa nije poslato. Pokušaj ponovo.</string>
 </resources>
