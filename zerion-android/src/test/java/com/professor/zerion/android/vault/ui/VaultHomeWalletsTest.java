@@ -106,7 +106,7 @@ public class VaultHomeWalletsTest {
 		List<VaultHomeWallets.Row> rows = VaultHomeWallets.rows(
 				Collections.singletonList(
 						record("b1", WalletCoin.BTC, "Daily")),
-				new HashMap<>(), null, VaultHomeWallets.Fiat.NONE);
+				new HashMap<>(), null, VaultHomeWallets.Fiat.NONE, id -> false);
 		assertEquals(2, rows.size());
 		VaultHomeWallets.Row btc = rows.get(0);
 		assertEquals(VaultHomeWallets.State.NOT_OPENED, btc.state);
@@ -131,7 +131,7 @@ public class VaultHomeWalletsTest {
 						record("x1", WalletCoin.XMR, "Savings")),
 				merge(seen("b1", 4_120_000L, NOW - 2 * 3_600_000L),
 						seen("x1", 1_840_000_000_000L, NOW - 20_000L)),
-				null, VaultHomeWallets.Fiat.NONE);
+				null, VaultHomeWallets.Fiat.NONE, id -> false);
 		FragmentActivity a = host();
 		View btc = bound(a, rows.get(0));
 		assertEquals("0.0412 BTC", text(btc, R.id.vh_wallet_balance));
@@ -168,7 +168,8 @@ public class VaultHomeWalletsTest {
 		List<VaultHomeWallets.Row> rows = VaultHomeWallets.rows(
 				Arrays.asList(record("b1", WalletCoin.BTC, "Old"),
 						record("x1", WalletCoin.XMR, "Older")),
-				new HashMap<>(), settings, VaultHomeWallets.Fiat.NONE);
+				new HashMap<>(), settings, VaultHomeWallets.Fiat.NONE,
+				id -> false);
 		assertEquals("Renamed", rows.get(0).name);
 		assertEquals("Monero main", rows.get(1).name);
 	}
@@ -189,7 +190,7 @@ public class VaultHomeWalletsTest {
 		List<VaultHomeWallets.Row> rows = VaultHomeWallets.rows(
 				Collections.singletonList(
 						record("b1", WalletCoin.BTC, "Daily")),
-				seen("b1", 4_120_000L, NOW), settings, fiat);
+				seen("b1", 4_120_000L, NOW), settings, fiat, id -> false);
 		FragmentActivity a = host();
 		View v = bound(a, rows.get(0));
 		assertEquals(View.VISIBLE,
@@ -225,7 +226,7 @@ public class VaultHomeWalletsTest {
 		vm.loadHomeWallets();
 		settle();
 		assertClosed(vm.getHomeWallets().getValue());
-		assertNull(vm.readHomeWallets());
+		assertNull(vm.readHomeWallets(id -> true));
 
 		rig.unlockWalletSection(vm, "wallet-pass");
 		vm.loadHomeWallets();
@@ -317,7 +318,7 @@ public class VaultHomeWalletsTest {
 						new WalletRecord("x1", WalletCoin.XMR, "Savings", 0,
 								true)),
 				merge(seen("b1", 4_120_000L, NOW), seen("x1", 9L, NOW)),
-				settings, VaultHomeWallets.fiatFrom(settings, NOW));
+				settings, VaultHomeWallets.fiatFrom(settings, NOW), id -> false);
 		FragmentActivity a = host();
 		for (VaultHomeWallets.Row row : rows) {
 			assertEquals(VaultHomeWallets.State.OWN_PASSWORD, row.state);
@@ -334,6 +335,54 @@ public class VaultHomeWalletsTest {
 	}
 
 	@Test
+	public void aMoneroWalletThatOpensWithoutItsPasswordShowsItsBalance()
+			throws Exception {
+		JSONObject settings = new JSONObject();
+		settings.put("xmrPriceRates", "{\"usd\":150,\"eur\":140}");
+		settings.put("xmrPriceAt", NOW);
+		List<VaultHomeWallets.Row> rows = VaultHomeWallets.rows(
+				Arrays.asList(new WalletRecord("b1", WalletCoin.BTC, "Locked",
+						0, true),
+						new WalletRecord("x1", WalletCoin.XMR, "Savings", 0,
+								true)),
+				merge(seen("b1", 4_120_000L, NOW),
+						seen("x1", 1_840_000_000_000L, NOW)),
+				settings, VaultHomeWallets.fiatFrom(settings, NOW),
+				id -> true);
+		assertEquals(VaultHomeWallets.State.OWN_PASSWORD, rows.get(0).state);
+		assertFalse(rows.get(0).showsAmount());
+		assertEquals(VaultHomeWallets.State.SEEN, rows.get(1).state);
+		FragmentActivity a = host();
+		View xmr = bound(a, rows.get(1));
+		assertEquals("1.84 XMR", text(xmr, R.id.vh_wallet_balance));
+		assertEquals("About €257.60", text(xmr, R.id.vh_wallet_fiat));
+	}
+
+	@Test
+	public void theHomeKeepsAMoneroBalanceOnlyWhileThatWalletOpensWithoutItsPassword()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "wallet-pass");
+		String xmr = rig.store.createWallet(WalletCoin.XMR, "Savings",
+				WORDS.toCharArray(), "own wallet pass".toCharArray());
+		new WalletBalanceCache(rig.store, () -> rig.vault.unlocked,
+				id -> true).remember(xmr, 3_000_000_000_000L);
+		vm.loadHomeWallets(id -> true);
+		settle();
+		List<VaultHomeWallets.Row> rows = vm.getHomeWallets().getValue();
+		assertEquals(VaultHomeWallets.State.SEEN, rows.get(1).state);
+		assertEquals(3_000_000_000_000L, rows.get(1).amount);
+		vm.loadHomeWallets(id -> false);
+		settle();
+		rows = vm.getHomeWallets().getValue();
+		assertEquals(VaultHomeWallets.State.OWN_PASSWORD, rows.get(1).state);
+		assertFalse(rows.get(1).showsAmount());
+		assertTrue(rig.store.walletIdsWithSecret(
+				WalletBalanceCache.ITEM_NAME).isEmpty());
+	}
+
+	@Test
 	public void theHomeRemovesAStoredBalanceOfAWalletWithItsOwnPassword()
 			throws Exception {
 		VaultViewModelRig rig = new VaultViewModelRig();
@@ -343,7 +392,7 @@ public class VaultHomeWalletsTest {
 				WORDS.toCharArray(), "own wallet pass".toCharArray());
 		rig.store.writeWalletSecret(locked, WalletBalanceCache.ITEM_NAME,
 				new byte[17]);
-		vm.loadHomeWallets();
+		vm.loadHomeWallets(id -> true);
 		settle();
 		List<VaultHomeWallets.Row> rows = vm.getHomeWallets().getValue();
 		assertEquals(locked, rows.get(0).walletId);

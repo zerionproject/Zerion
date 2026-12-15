@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
@@ -39,6 +40,7 @@ public final class WalletBalanceCache {
 	private final XmrStore store;
 	private final BooleanSupplier open;
 	private final LongSupplier clock;
+	private final Predicate<String> moneroViewable;
 	private final Map<String, Seen> written = new HashMap<>();
 	private final Set<String> ownPassword = new HashSet<>();
 
@@ -48,9 +50,31 @@ public final class WalletBalanceCache {
 
 	public WalletBalanceCache(XmrStore store, BooleanSupplier open,
 			LongSupplier clock) {
+		this(store, open, clock, id -> false);
+	}
+
+	public WalletBalanceCache(XmrStore store, BooleanSupplier open,
+			Predicate<String> moneroViewable) {
+		this(store, open, System::currentTimeMillis, moneroViewable);
+	}
+
+	public WalletBalanceCache(XmrStore store, BooleanSupplier open,
+			LongSupplier clock, Predicate<String> moneroViewable) {
 		this.store = store;
 		this.open = open;
 		this.clock = clock;
+		this.moneroViewable = moneroViewable;
+	}
+
+	public static boolean shownWithoutOwnPassword(WalletRecord w,
+			Predicate<String> moneroViewable) {
+		if (!w.hasPassword) return true;
+		if (w.coin != WalletCoin.XMR) return false;
+		try {
+			return moneroViewable.test(w.id);
+		} catch (RuntimeException e) {
+			return false;
+		}
 	}
 
 	public boolean remember(String walletId, long amount) {
@@ -66,15 +90,24 @@ public final class WalletBalanceCache {
 			}
 			if (ownPassword.contains(walletId)) return false;
 		}
-		Boolean plain = withoutOwnPassword(walletId);
-		if (plain == null) return false;
-		if (!plain) {
+		WalletRecord record = recordOf(walletId);
+		if (record == null) return false;
+		boolean allowed;
+		try {
+			allowed = quietly(() ->
+					shownWithoutOwnPassword(record, moneroViewable));
+		} catch (Throwable e) {
+			allowed = false;
+		}
+		if (!allowed) {
 			try {
 				forget(walletId);
 			} catch (Throwable ignored) {
 			}
-			synchronized (written) {
-				ownPassword.add(walletId);
+			if (record.coin != WalletCoin.XMR) {
+				synchronized (written) {
+					ownPassword.add(walletId);
+				}
 			}
 			return false;
 		}
@@ -137,7 +170,7 @@ public final class WalletBalanceCache {
 	}
 
 	@Nullable
-	private Boolean withoutOwnPassword(String walletId) {
+	private WalletRecord recordOf(String walletId) {
 		List<WalletRecord> all;
 		try {
 			all = quietly(store::listWallets);
@@ -145,7 +178,7 @@ public final class WalletBalanceCache {
 			return null;
 		}
 		for (WalletRecord w : all) {
-			if (w.id.equals(walletId)) return !w.hasPassword;
+			if (w.id.equals(walletId)) return w;
 		}
 		return null;
 	}

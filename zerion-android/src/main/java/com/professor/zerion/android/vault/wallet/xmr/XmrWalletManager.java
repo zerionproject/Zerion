@@ -369,7 +369,8 @@ public final class XmrWalletManager
 				seenBalances.get();
 		if (c != null) return c;
 		c = new com.professor.zerion.android.vault.wallet.WalletBalanceCache(
-				walletStore, vaultManager::isUnlocked);
+				walletStore, vaultManager::isUnlocked,
+				id -> !needsPasswordToOpen(id));
 		if (seenBalances.compareAndSet(null, c)) {
 			vaultManager.addLockListener(c::forgetMemory);
 			return c;

@@ -1057,13 +1057,18 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	public void loadHomeWallets() {
+		loadHomeWallets(id -> false);
+	}
+
+	public void loadHomeWallets(
+			java.util.function.Predicate<String> moneroViewable) {
 		if (!walletSessionValid()) {
 			homeWallets.postValue(VaultHomeWallets.closed());
 			return;
 		}
 		long generation = vaultManager.getLockGeneration();
 		dbExecutor.execute(() -> {
-			List<VaultHomeWallets.Row> rows = readHomeWallets();
+			List<VaultHomeWallets.Row> rows = readHomeWallets(moneroViewable);
 			boolean current = rows != null && walletSessionValid()
 					&& generation == vaultManager.getLockGeneration();
 			homeWallets.postValue(current ? rows : VaultHomeWallets.closed());
@@ -1071,19 +1076,23 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	@Nullable
-	List<VaultHomeWallets.Row> readHomeWallets() {
+	List<VaultHomeWallets.Row> readHomeWallets(
+			java.util.function.Predicate<String> moneroViewable) {
 		if (!walletSessionValid()) return null;
 		try {
 			List<WalletRecord> all = walletStore.listWallets();
 			Set<String> plain = new HashSet<>();
 			for (WalletRecord w : all) {
-				if (!w.hasPassword) plain.add(w.id);
+				if (com.professor.zerion.android.vault.wallet.WalletBalanceCache
+						.shownWithoutOwnPassword(w, moneroViewable)) {
+					plain.add(w.id);
+				}
 			}
 			pruneSeenBalances(plain);
 			Map<String, com.professor.zerion.android.vault.wallet
 					.WalletBalanceCache.Seen> seen = new HashMap<>();
 			for (WalletRecord w : all) {
-				if (w.hasPassword) continue;
+				if (!plain.contains(w.id)) continue;
 				com.professor.zerion.android.vault.wallet.WalletBalanceCache
 						.Seen s = seenBalances.read(w.id);
 				if (s != null) seen.put(w.id, s);
@@ -1091,7 +1100,7 @@ public class VaultViewModel extends AndroidViewModel {
 			org.json.JSONObject settings = walletSettings.readIfPresent();
 			return VaultHomeWallets.rows(all, seen, settings,
 					VaultHomeWallets.fiatFrom(settings,
-							System.currentTimeMillis()));
+							System.currentTimeMillis()), plain::contains);
 		} catch (Throwable e) {
 			return null;
 		}

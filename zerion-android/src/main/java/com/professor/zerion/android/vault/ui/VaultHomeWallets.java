@@ -100,7 +100,8 @@ public final class VaultHomeWallets {
 
 	public static List<Row> rows(List<WalletRecord> wallets,
 			Map<String, WalletBalanceCache.Seen> seen,
-			@Nullable JSONObject settings, Fiat fiat) {
+			@Nullable JSONObject settings, Fiat fiat,
+			java.util.function.Predicate<String> moneroViewable) {
 		List<Row> out = new ArrayList<>();
 		for (WalletCoin coin : WalletCoin.values()) {
 			boolean any = false;
@@ -109,7 +110,8 @@ public final class VaultHomeWallets {
 				any = true;
 				String name = displayName(settings, w);
 				WalletBalanceCache.Seen s = seen.get(w.id);
-				if (w.hasPassword) {
+				if (!WalletBalanceCache.shownWithoutOwnPassword(w,
+						moneroViewable)) {
 					out.add(new Row(coin, w.id, name, State.OWN_PASSWORD, 0, 0,
 							0, ""));
 				} else if (s == null) {

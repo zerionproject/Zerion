@@ -128,7 +128,24 @@ public class VaultDashboardFragment extends BaseFragment {
 		super.onResume();
 		checkVaultState();
 		showAutolock();
-		viewModel.loadHomeWallets();
+		viewModel.loadHomeWallets(moneroViewable());
+	}
+
+	private java.util.function.Predicate<String> moneroViewable() {
+		XmrViewModel xmr;
+		try {
+			xmr = new ViewModelProvider(requireActivity(), viewModelFactory)
+					.get(XmrViewModel.class);
+		} catch (RuntimeException e) {
+			return id -> false;
+		}
+		return id -> {
+			try {
+				return !xmr.needsPasswordToOpen(id);
+			} catch (RuntimeException e) {
+				return false;
+			}
+		};
 	}
 
 	static String autolockLabel(android.content.res.Resources res,

@@ -214,14 +214,62 @@ public class WalletBalanceCacheTest {
 	}
 
 	@Test
-	public void aMoneroWalletWithItsOwnPasswordNeverGetsASeenBalance()
+	public void aMoneroWalletThatNeedsItsPasswordToOpenGetsNoSeenBalance()
 			throws Exception {
 		InMemoryVault vault = new InMemoryVault();
 		WalletStore store = new WalletStore(vault.manager);
 		String xmr = store.createWallet(WalletCoin.XMR, "Savings",
 				WORDS.toCharArray(), "wallet own pass".toCharArray());
+		store.writeWalletSecret(xmr, WalletBalanceCache.ITEM_NAME,
+				WalletBalanceCache.encode(55L, now.get()));
 		assertFalse(cache(vault, store).remember(xmr, 1_000L));
+		assertFalse(new WalletBalanceCache(store, () -> vault.unlocked,
+				now::get, id -> false).remember(xmr, 1_000L));
 		assertEquals(0, seenItems(vault));
+	}
+
+	@Test
+	public void aMoneroWalletThatOpensWithoutItsPasswordKeepsItsSeenBalance()
+			throws Exception {
+		InMemoryVault vault = new InMemoryVault();
+		WalletStore store = new WalletStore(vault.manager);
+		String xmr = store.createWallet(WalletCoin.XMR, "Savings",
+				WORDS.toCharArray(), "wallet own pass".toCharArray());
+		java.util.concurrent.atomic.AtomicBoolean viewable =
+				new java.util.concurrent.atomic.AtomicBoolean(false);
+		WalletBalanceCache cache = new WalletBalanceCache(store,
+				() -> vault.unlocked, now::get, id -> viewable.get());
+		assertFalse(cache.remember(xmr, 1_000L));
+		viewable.set(true);
+		assertTrue(cache.remember(xmr, 1_000L));
+		assertEquals(1_000L, cache.read(xmr).amount);
+		assertEquals(1, seenItems(vault));
+	}
+
+	@Test
+	public void aBitcoinWalletWithItsOwnPasswordStaysExcludedWhateverMoneroAllows()
+			throws Exception {
+		InMemoryVault vault = new InMemoryVault();
+		WalletStore store = new WalletStore(vault.manager);
+		String btc = store.createWallet(WalletCoin.BTC, "Locked",
+				WORDS.toCharArray(), "wallet own pass".toCharArray());
+		assertFalse(new WalletBalanceCache(store, () -> vault.unlocked,
+				now::get, id -> true).remember(btc, 1_000L));
+		assertEquals(0, seenItems(vault));
+		assertFalse(WalletBalanceCache.shownWithoutOwnPassword(
+				new WalletRecord("b", WalletCoin.BTC, "B", 0, true),
+				id -> true));
+		assertTrue(WalletBalanceCache.shownWithoutOwnPassword(
+				new WalletRecord("x", WalletCoin.XMR, "X", 0, true),
+				id -> true));
+		assertFalse(WalletBalanceCache.shownWithoutOwnPassword(
+				new WalletRecord("x", WalletCoin.XMR, "X", 0, true),
+				id -> {
+					throw new IllegalStateException();
+				}));
+		assertTrue(WalletBalanceCache.shownWithoutOwnPassword(
+				new WalletRecord("b", WalletCoin.BTC, "B", 0, false),
+				id -> false));
 	}
 
 	@Test

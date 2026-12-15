@@ -80,8 +80,9 @@ public class XmrSeenBalanceTest {
 	}
 
 	@Test
-	public void aMoneroWalletWithItsOwnPasswordIsNeverStoredAndLosesAnOldValue()
+	public void aMoneroWalletThatNeedsItsPasswordToOpenIsNotStored()
 			throws Exception {
+		assertTrue(mgr.needsPasswordToOpen("x2"));
 		assertFalse(mgr.seenBalanceCache().remember("x2", 1_000L));
 		verify(store, never()).writeWalletSecret(eq("x2"), anyString(),
 				any());
