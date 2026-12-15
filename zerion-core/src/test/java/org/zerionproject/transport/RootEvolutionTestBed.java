@@ -181,15 +181,47 @@ final class RootEvolutionTestBed {
 			return KeyProgress.read(s, id);
 		}
 
+		final Map<Integer, Long> generations =
+				new java.util.concurrent.ConcurrentHashMap<>();
+
 		@Override
-		public synchronized void saveProgress(ContactId c, KeyProgress p) {
-			Settings s = new Settings();
-			p.writeProgress(s, c.getInt());
-			progressSettings.put(c.getInt(), s);
+		public long progressGeneration(ContactId c) {
+			Long g = generations.get(c.getInt());
+			return g == null ? 0 : g;
+		}
+
+		synchronized void forgetProgress(ContactId c) {
+			progressSettings.remove(c.getInt());
+			ratchetStalled.remove(c.getInt());
+			notRenewing.remove(c.getInt());
+			generations.put(c.getInt(), progressGeneration(c) + 1);
 		}
 
 		@Override
-		public void markRatchetStalled(ContactId c, boolean flag) {
+		@Nullable
+		synchronized KeyProgress.Change updateProgress(ContactId c,
+				long generation,
+				java.util.function.UnaryOperator<KeyProgress> step) {
+			if (removed.contains(c.getInt())) return null;
+			if (generation != KeyProgress.ANY_GENERATION
+					&& generation != progressGeneration(c)) {
+				return null;
+			}
+			KeyProgress p = progress(c);
+			KeyProgress next = step.apply(p);
+			Settings s = new Settings();
+			next.writeProgress(s, c.getInt());
+			progressSettings.put(c.getInt(), s);
+			if (next.isNotRenewing() != p.isNotRenewing()) {
+				markNotRenewing(c, next.isNotRenewing());
+			}
+			if (next.isRatchetStalled() != p.isRatchetStalled()) {
+				markRatchetStalled(c, next.isRatchetStalled());
+			}
+			return new KeyProgress.Change(p, next);
+		}
+
+		void markRatchetStalled(ContactId c, boolean flag) {
 			if (flag) {
 				if (ratchetStalled.add(c.getInt())) {
 					ratchetStalledRaised.incrementAndGet();
@@ -729,8 +761,10 @@ final class RootEvolutionTestBed {
 
 				@Override
 				public void onFrameAccepted(boolean underOlderKey,
-						boolean ownStepAcknowledged) {
-					inner.onFrameAccepted(underOlderKey, ownStepAcknowledged);
+						boolean ownStepAcknowledged, long framesSentAhead,
+						boolean atKeyPairLimit) {
+					inner.onFrameAccepted(underOlderKey, ownStepAcknowledged,
+							framesSentAhead, atKeyPairLimit);
 				}
 
 				@Override

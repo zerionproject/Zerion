@@ -538,7 +538,7 @@ public class RootEvolutionDeadlineTest {
 	@Test
 	public void aConnectionClosedBesideAnotherOneIsNotCountedAsStalled() {
 		RootEvolutionManager m = manager(alice);
-		m.evolved(BOB);
+		m.evolved(BOB, 0);
 		alice.store.setPeerEvolves(BOB);
 		bed.passTime();
 		RootEvolution first = new RootEvolution(m, BOB, true);
@@ -553,7 +553,7 @@ public class RootEvolutionDeadlineTest {
 				m.recentlyStalled(ALICE_SEES_BOB));
 		second.close();
 		assertTrue(m.recentlyStalled(ALICE_SEES_BOB));
-		m.evolved(BOB);
+		m.evolved(BOB, 0);
 		assertFalse(m.recentlyStalled(ALICE_SEES_BOB));
 	}
 
@@ -585,7 +585,7 @@ public class RootEvolutionDeadlineTest {
 	public void anEvolutionIsDueTenMinutesAfterTheLastOneOrWhenTheClockWentBack() {
 		RootEvolutionManager m = manager(alice);
 		assertTrue(m.isDue(BOB));
-		m.evolved(BOB);
+		m.evolved(BOB, 0);
 		assertFalse(m.isDue(BOB));
 		assertEquals(bed.clock.get(), alice.store.evolvedAt(BOB));
 		assertEquals(LONG_MS, m.untilLiveEvolution(BOB));
@@ -597,7 +597,7 @@ public class RootEvolutionDeadlineTest {
 		assertTrue(m.isDue(BOB));
 		m.proved(BOB);
 		assertTrue("a root only one side holds does not count", m.isDue(BOB));
-		m.evolved(BOB);
+		m.evolved(BOB, 0);
 		bed.clock.addAndGet(-5_000);
 		assertTrue(m.isDue(BOB));
 		assertEquals(LONG_MS, m.untilLiveEvolution(BOB));

@@ -92,14 +92,15 @@ public class RootEvolutionManagerTest {
 		assertTrue("a connection on which no renewal was outstanding but"
 				+ " none completed cleared the mark",
 				store.isOutOfSync(contact));
-		manager.keyProgressEnded(contact, true,
-				new KeyProgress.RatchetReport(true, 1, 1, 0, 0));
+		manager.keyProgressEnded(contact, manager.progressGeneration(contact),
+				true, false, new KeyProgress.RatchetReport(true, 1, 1, 0, 0,
+				0, 0, false));
 		assertTrue("a completed ratchet step cleared the root mark",
 				store.isOutOfSync(contact));
 		manager.dialEnded(contact, false);
 		assertTrue("the dial that authenticated did not end the run of"
 				+ " failed dials", store.isOutOfSync(contact));
-		manager.evolved(contact);
+		manager.evolved(contact, 0);
 		assertFalse(store.isOutOfSync(contact));
 	}
 
@@ -127,7 +128,7 @@ public class RootEvolutionManagerTest {
 		assertFalse("an offer from the peer",
 				manager.peerPauseRemembered(other));
 		manager.peerGreeted(other, true);
-		manager.evolved(other);
+		manager.evolved(other, 0);
 		assertFalse("a renewal that completed",
 				manager.peerPauseRemembered(other));
 		assertEquals(0, manager.peerPausesRemembered());
@@ -247,7 +248,7 @@ public class RootEvolutionManagerTest {
 		manager.connectionEnded(contact, false);
 		assertTrue("the warning went away without a renewal",
 				store.isNotRenewing(contact));
-		manager.evolved(contact);
+		manager.evolved(contact, 0);
 		assertFalse(store.isNotRenewing(contact));
 		assertEquals(0, store.stalls(contact)[0]);
 		manager.connectionEnded(contact, true);
@@ -284,7 +285,7 @@ public class RootEvolutionManagerTest {
 		manager.connectionEnded(contact, true);
 		assertEquals(2, store.stalls(contact)[0]);
 		assertTrue(store.isNotRenewing(contact));
-		manager.evolved(contact);
+		manager.evolved(contact, 0);
 		assertFalse(store.isNotRenewing(contact));
 		assertEquals(0, store.stalls(contact)[0]);
 	}
@@ -328,7 +329,7 @@ public class RootEvolutionManagerTest {
 		manager.connectionEnded(contact, true);
 		manager.connectionEnded(contact, true);
 		clock.addAndGet(RootEvolutionManager.NOT_RENEWING_AFTER_LONG_MS);
-		manager.evolved(contact);
+		manager.evolved(contact, 0);
 		assertEquals(0, store.stalls(contact)[0]);
 		assertEquals(0, store.notRenewingRaised.get());
 		manager.connectionEnded(contact, true);
@@ -355,7 +356,7 @@ public class RootEvolutionManagerTest {
 		manager.connectionEnded(contact, true);
 		assertEquals("counted once per group", 2, store.stalls(contact)[0]);
 		manager.stalledBesideAnother(contact);
-		manager.evolved(contact);
+		manager.evolved(contact, 0);
 		manager.connectionEnded(contact, false);
 		assertEquals("a renewal forgets the stall beside it", 0,
 				store.stalls(contact)[0]);
@@ -468,7 +469,7 @@ public class RootEvolutionManagerTest {
 				store.isNotRenewing(contact));
 		assertEquals(2, store.stalls(contact)[0]);
 		assertEquals(1, store.notRenewingRaised.get());
-		manager.evolved(contact);
+		manager.evolved(contact, 0);
 		assertFalse(store.isNotRenewing(contact));
 	}
 

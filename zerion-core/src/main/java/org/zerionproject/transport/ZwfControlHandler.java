@@ -40,7 +40,8 @@ public interface ZwfControlHandler {
 	}
 
 	default void onFrameAccepted(boolean underOlderKey,
-			boolean ownStepAcknowledged) {
+			boolean ownStepAcknowledged, long framesSentAhead,
+			boolean atKeyPairLimit) {
 	}
 
 	default void onPeerKeyAdopted() {

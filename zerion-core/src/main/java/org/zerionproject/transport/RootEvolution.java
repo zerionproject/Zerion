@@ -81,6 +81,11 @@ public class RootEvolution implements ZwfControlHandler {
 	private long ratchetAdoptedAt;
 	private long staleSinceAcknowledged;
 	private long firstStaleAt;
+	private long lastStaleAt;
+	private long sentAheadAtLastStale;
+	private boolean reachedLimit = false;
+	private volatile long progressGeneration = -1;
+	private volatile boolean storedPendingHere = false;
 
 	RootEvolution(RootEvolutionManager manager, ContactId contactId,
 			boolean alice) {
@@ -97,6 +102,7 @@ public class RootEvolution implements ZwfControlHandler {
 		ReentrantLock lock = manager.lock(contactId);
 		lock.lock();
 		try {
+			progressGeneration = manager.progressGeneration(contactId);
 			ContactRootKeys keys = store.load(contactId);
 			long epoch = 0;
 			if (keys != null) {
@@ -388,7 +394,7 @@ public class RootEvolution implements ZwfControlHandler {
 				if (keys.getPending() == null) return;
 				if (epoch != keys.getPendingEpoch()) return;
 				if (store.promote(contactId, keys.getEpoch())) {
-					manager.evolved(contactId);
+					manager.evolved(contactId, keys.getEpoch());
 				}
 			} finally {
 				wipe(keys);
@@ -406,7 +412,8 @@ public class RootEvolution implements ZwfControlHandler {
 
 	@Override
 	public void onFrameAccepted(boolean underOlderKey,
-			boolean ownStepAcknowledged) {
+			boolean ownStepAcknowledged, long framesSentAhead,
+			boolean atKeyPairLimit) {
 		long now = manager.now();
 		synchronized (ratchetLock) {
 			if (ownStepAcknowledged) {
@@ -414,10 +421,18 @@ public class RootEvolution implements ZwfControlHandler {
 				ratchetAcknowledgedAt = now;
 				staleSinceAcknowledged = 0;
 				firstStaleAt = 0;
+				lastStaleAt = 0;
+				sentAheadAtLastStale = 0;
+				reachedLimit = false;
 			}
-			if (underOlderKey && staleSinceAcknowledged < Long.MAX_VALUE) {
+			if (underOlderKey) {
 				if (staleSinceAcknowledged == 0) firstStaleAt = now;
-				staleSinceAcknowledged++;
+				if (staleSinceAcknowledged < Long.MAX_VALUE) {
+					staleSinceAcknowledged++;
+				}
+				lastStaleAt = now;
+				sentAheadAtLastStale = framesSentAhead;
+				if (atKeyPairLimit) reachedLimit = true;
 			}
 		}
 	}
@@ -434,7 +449,8 @@ public class RootEvolution implements ZwfControlHandler {
 		synchronized (ratchetLock) {
 			return new KeyProgress.RatchetReport(ratchetAcknowledged,
 					ratchetAcknowledgedAt, ratchetAdoptedAt,
-					staleSinceAcknowledged, firstStaleAt);
+					staleSinceAcknowledged, firstStaleAt, lastStaleAt,
+					sentAheadAtLastStale, reachedLimit);
 		}
 	}
 
@@ -466,8 +482,8 @@ public class RootEvolution implements ZwfControlHandler {
 					boolean owed = manager.isEnforcing() && !outdatedPeer
 							&& !closingAsRedundant && !selfPaused
 							&& !peerPaused && !peerSaidPaused && !paused();
-					manager.keyProgressEnded(contactId, owed,
-							ratchetReport());
+					manager.keyProgressEnded(contactId, progressGeneration,
+							owed, storedPendingHere, ratchetReport());
 				}
 			}
 			manager.unwatch(contactId, this);
@@ -588,7 +604,7 @@ public class RootEvolution implements ZwfControlHandler {
 		if (pending != null) {
 			if (peerHasPending && verifyPendingId(keys, peerPendingId)) {
 				if (!alice && store.promote(contactId, e)) {
-					manager.evolved(contactId);
+					manager.evolved(contactId, e);
 					sendDone(keys, e);
 				} else if (alice && keys.isPendingConfirmed()) {
 					resendConfirm(keys, e);
@@ -674,7 +690,9 @@ public class RootEvolution implements ZwfControlHandler {
 					next.confirmKey, next.pendingIdKey, false)) {
 				return;
 			}
-			manager.pendingStored(contactId, e);
+			if (manager.pendingStored(contactId, progressGeneration, e)) {
+				storedPendingHere = true;
+			}
 			send(RootEvolutionRecord.resp(version, e, responderX25519,
 					enc.getCiphertext(),
 					evolutionCrypto.responderConfirmWith(next.confirmKey,
@@ -726,7 +744,9 @@ public class RootEvolution implements ZwfControlHandler {
 					next.confirmKey, next.pendingIdKey, true)) {
 				return;
 			}
-			manager.pendingStored(contactId, e);
+			if (manager.pendingStored(contactId, progressGeneration, e)) {
+				storedPendingHere = true;
+			}
 			manager.proved(contactId);
 			send(RootEvolutionRecord.confirm(version, e,
 					evolutionCrypto.initiatorConfirmWith(next.confirmKey,
@@ -758,7 +778,7 @@ public class RootEvolution implements ZwfControlHandler {
 				confirmKey.clear();
 			}
 			if (!store.promote(contactId, e)) return;
-			manager.evolved(contactId);
+			manager.evolved(contactId, e);
 			sendDone(keys, e);
 		} finally {
 			wipe(keys);
@@ -781,7 +801,7 @@ public class RootEvolution implements ZwfControlHandler {
 			} finally {
 				confirmKey.clear();
 			}
-			if (store.promote(contactId, e)) manager.evolved(contactId);
+			if (store.promote(contactId, e)) manager.evolved(contactId, e);
 		} finally {
 			wipe(keys);
 		}

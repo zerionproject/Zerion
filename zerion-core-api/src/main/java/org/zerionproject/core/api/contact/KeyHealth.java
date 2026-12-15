@@ -8,5 +8,7 @@ public enum KeyHealth {
 
 	NOT_RENEWING,
 
+	CONNECTIONS_REFUSED,
+
 	OUT_OF_SYNC
 }

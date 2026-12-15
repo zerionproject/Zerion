@@ -358,28 +358,35 @@ public class RootEvolutionManager {
 		}
 	}
 
-	void pendingStored(ContactId c, long fromEpoch) {
-		KeyProgress p = store.progress(c);
-		if (p == null) return;
-		KeyProgress next = p.pendingStored(now(), fromEpoch + 1);
-		if (next != p) store.saveProgress(c, next);
+	long progressGeneration(ContactId c) {
+		return store.progressGeneration(c);
 	}
 
-	void keyProgressEnded(ContactId c, boolean owed,
-			KeyProgress.RatchetReport ratchet) {
-		if (!owed && ratchet.isEmpty()) return;
-		KeyProgress p = store.progress(c);
-		if (p == null) return;
+	boolean pendingStored(ContactId c, long generation, long fromEpoch) {
 		long now = now();
-		KeyProgress next = p.connectionEnded(now, owed, owed && isDue(c),
-				ratchet);
-		store.saveProgress(c, next);
-		if (owed && next.rootStalledAt(now)) store.markNotRenewing(c, true);
-		if (ratchet.completed()) {
-			if (p.isRatchetStalled()) store.markRatchetStalled(c, false);
-		} else if (ratchet.counted() && next.ratchetStalledAt(now)) {
-			store.markRatchetStalled(c, true);
-		}
+		KeyProgress.Change ch = store.updateProgress(c, generation,
+				p -> p.pendingStored(now, fromEpoch + 1));
+		return ch != null && ch.after != ch.before;
+	}
+
+	void keyProgressEnded(ContactId c, long generation, boolean owed,
+			boolean storedPendingHere, KeyProgress.RatchetReport ratchet) {
+		if (!owed && ratchet.isEmpty()) return;
+		long now = now();
+		boolean due = owed && isDue(c);
+		store.updateProgress(c, generation, p -> {
+			KeyProgress next = p.connectionEnded(now, owed, due,
+					storedPendingHere, ratchet);
+			if (owed && next.rootStalledAt(now)) {
+				next = next.withNotRenewing(true);
+			}
+			if (ratchet.completed()) {
+				next = next.withRatchetStalled(false);
+			} else if (ratchet.counted() && next.ratchetStalledAt(now)) {
+				next = next.withRatchetStalled(true);
+			}
+			return next;
+		});
 	}
 
 	@Nullable
@@ -450,7 +457,7 @@ public class RootEvolutionManager {
 		lastEvolution.put(c.getInt(), now());
 	}
 
-	void evolved(ContactId c) {
+	void evolved(ContactId c, long fromEpoch) {
 		long now = now();
 		lastEvolution.put(c.getInt(), now);
 		stalledAt.remove(c.getInt());
@@ -458,22 +465,11 @@ public class RootEvolutionManager {
 		peerPauses.remove(c.getInt());
 		pausedInRun.remove(c.getInt());
 		store.renewed(c, now);
-		renewedProgress(c, now);
+		store.updateProgress(c, KeyProgress.ANY_GENERATION,
+				p -> p.renewed(now, fromEpoch + 1));
 		Set<RootEvolution> set = watchers.get(c.getInt());
 		if (set == null) return;
 		for (RootEvolution e : set) e.onEvolved();
-	}
-
-	private void renewedProgress(ContactId c, long now) {
-		KeyProgress p = store.progress(c);
-		if (p == null) return;
-		long epoch = -1;
-		ContactRootKeys keys = store.load(c);
-		if (keys != null) {
-			epoch = keys.getEpoch();
-			keys.clear();
-		}
-		store.saveProgress(c, p.renewed(now, epoch));
 	}
 
 	@Nullable

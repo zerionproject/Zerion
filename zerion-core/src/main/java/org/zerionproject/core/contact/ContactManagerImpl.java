@@ -288,7 +288,8 @@ class ContactManagerImpl implements ContactManager, EventListener {
 				.NOT_RENEWING_KEY_PREFIX + c.getInt(), false);
 		s.putBoolean(org.zerionproject.transport.RootKeyStore
 				.UPDATE_REQUIRED_KEY_PREFIX + c.getInt(), false);
-		org.zerionproject.transport.KeyProgress.forget(s, c.getInt());
+		org.zerionproject.transport.KeyProgress.forget(
+				db.getSettings(txn, CONNECTION_KEYS_NAMESPACE), s, c.getInt());
 		db.mergeSettings(txn, s, CONNECTION_KEYS_NAMESPACE);
 		txn.attach(new org.zerionproject.core.api.contact.event
 				.ContactKeysReplacedEvent(c));
@@ -641,7 +642,7 @@ class ContactManagerImpl implements ContactManager, EventListener {
 		return db.transactionWithResult(true, txn ->
 				org.zerionproject.transport.KeyProgress.health(
 						db.getSettings(txn, CONNECTION_KEYS_NAMESPACE),
-						c.getInt()));
+						c.getInt(), clock.currentTimeMillis()));
 	}
 
 	@Override
@@ -797,7 +798,9 @@ class ContactManagerImpl implements ContactManager, EventListener {
 				.NOT_RENEWING_KEY_PREFIX + c.getInt(), false);
 		forgotten.putBoolean(org.zerionproject.transport.RootKeyStore
 				.UPDATE_REQUIRED_KEY_PREFIX + c.getInt(), false);
-		org.zerionproject.transport.KeyProgress.forget(forgotten, c.getInt());
+		org.zerionproject.transport.KeyProgress.forget(
+				db.getSettings(txn, CONNECTION_KEYS_NAMESPACE), forgotten,
+				c.getInt());
 		db.mergeSettings(txn, forgotten, CONNECTION_KEYS_NAMESPACE);
 	}
 

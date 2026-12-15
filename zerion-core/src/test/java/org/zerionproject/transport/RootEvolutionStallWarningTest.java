@@ -214,7 +214,7 @@ public class RootEvolutionStallWarningTest {
 
 	private RootEvolutionManager aliceKnowsThatBobRenews() {
 		RootEvolutionManager m = manager(alice);
-		m.evolved(BOB);
+		m.evolved(BOB, 0);
 		alice.store.setPeerEvolves(BOB);
 		alice.store.setPeerEnforces(BOB, true);
 		return m;
@@ -351,7 +351,7 @@ public class RootEvolutionStallWarningTest {
 	@Test
 	public void aConnectionThatNeverAuthenticatedOrRanBesideAnotherIsNotCounted() {
 		RootEvolutionManager m = manager(alice);
-		m.evolved(BOB);
+		m.evolved(BOB, 0);
 		alice.store.setPeerEvolves(BOB);
 		alice.store.setPeerEnforces(BOB, true);
 		bed.passTime();
@@ -387,7 +387,7 @@ public class RootEvolutionStallWarningTest {
 	public void aMissingGreetingFromAPeerNotKnownToRenewIsCountedOnlyAtTheDeadline()
 			throws Exception {
 		RootEvolutionManager m = manager(alice);
-		m.evolved(BOB);
+		m.evolved(BOB, 0);
 		alice.store.setPeerEvolves(BOB);
 		assertFalse(alice.store.peerEnforces(BOB));
 		bed.passTime();
@@ -444,7 +444,7 @@ public class RootEvolutionStallWarningTest {
 	@Test
 	public void aConnectionThisSideClosedAsRedundantIsNotCountedForAPeerThatRenews() {
 		RootEvolutionManager m = manager(alice);
-		m.evolved(BOB);
+		m.evolved(BOB, 0);
 		alice.store.setPeerEvolves(BOB);
 		alice.store.setPeerEnforces(BOB, true);
 		alice.store.markOutOfSync(BOB, true);
@@ -504,7 +504,7 @@ public class RootEvolutionStallWarningTest {
 	public void aConnectionThisSideClosedAsRedundantIsNotCountedForAPeerNotKnownToRenew()
 			throws Exception {
 		RootEvolutionManager m = manager(alice);
-		m.evolved(BOB);
+		m.evolved(BOB, 0);
 		alice.store.setPeerEvolves(BOB);
 		assertFalse(alice.store.peerEnforces(BOB));
 		alice.store.markOutOfSync(BOB, true);
@@ -568,7 +568,7 @@ public class RootEvolutionStallWarningTest {
 	@Test
 	public void aRunDueByTimeRaisesNothingWhenAConnectionStartsOrThePeerIsPaused() {
 		RootEvolutionManager m = manager(alice);
-		m.evolved(BOB);
+		m.evolved(BOB, 0);
 		alice.store.setPeerEvolves(BOB);
 		alice.store.setPeerEnforces(BOB, true);
 		long firstStalledAt = bed.clock.get();
@@ -895,7 +895,7 @@ public class RootEvolutionStallWarningTest {
 	@Test
 	public void aPausedSideKeepsTheOutOfSyncMarkAlsoOnThePeersGreeting() {
 		RootEvolutionManager m = manager(alice);
-		m.evolved(BOB);
+		m.evolved(BOB, 0);
 		alice.store.setPeerEvolves(BOB);
 		bed.passTime();
 		alice.store.paused = true;

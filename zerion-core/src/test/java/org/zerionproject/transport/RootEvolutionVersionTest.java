@@ -352,8 +352,8 @@ public class RootEvolutionVersionTest {
 			Device current = silentAlice ? bob : alice;
 			manager(current).setTimings(1_500,
 					RootEvolutionManager.LIVE_EVOLUTION_INTERVAL_MS);
-			manager(alice).evolved(peer(alice));
-			manager(bob).evolved(peer(bob));
+			manager(alice).evolved(peer(alice), 0);
+			manager(bob).evolved(peer(bob), 0);
 			silent.withheld = KIND_HELLO;
 			String where = "silent " + silent.name;
 			RootEvolutionTestBed.Live live = bed.new Live(alice, bob);
@@ -584,8 +584,8 @@ public class RootEvolutionVersionTest {
 		alice.resetKeys(new ContactRootKeys(0, copy(pairingRoot),
 				copy(pending), true));
 		bob.resetKeys(new ContactRootKeys(1, copy(pending), null, false));
-		manager(alice).evolved(peer(alice));
-		manager(bob).evolved(peer(bob));
+		manager(alice).evolved(peer(alice), 0);
+		manager(bob).evolved(peer(bob), 0);
 		completeWithoutTime(alice, bob, false, "bob promoted");
 		assertEquals(1, alice.keys().getEpoch());
 		assertTrue(Arrays.equals(pending.getBytes(),

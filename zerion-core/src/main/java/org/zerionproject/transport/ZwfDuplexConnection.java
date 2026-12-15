@@ -77,13 +77,21 @@ public class ZwfDuplexConnection {
 	private final OutputStream rawOut;
 	private final InputStream rawIn;
 	@Nullable
-	private KpId lastPeerUsedKpId;
+	private volatile KpId lastPeerUsedKpId;
 	@Nullable
 	private MlKemKeyPair lastActiveKeyPair;
 	@Nullable
 	private KpId lastActiveKpId;
 	@Nullable
+	private MlKemKeyPair sentActiveKeyPair;
+	@Nullable
+	private KpId sentActiveKpId;
+	@Nullable
 	private byte[] lastAdoptedPeerKey;
+	private final AtomicLong framesSentAhead = new AtomicLong();
+	@Nullable
+	private KpId runKpId;
+	private long framesOnRunKpId;
 
 	public ZwfDuplexConnection(int contactId, ZwfSession session,
 			ZwfStreamCounter counter, CryptoComponent crypto, PcsRatchet ratchet,
@@ -120,6 +128,13 @@ public class ZwfDuplexConnection {
 		this.recogniser.register(contactId, tagKeys, recvHighWater);
 		this.sharedM3f = new AtomicReference<>(
 				session.getSendState().getMode3FullState());
+		Mode3FullState initial = sharedM3f.get();
+		if (initial != null) {
+			lastPeerUsedKpId = initial.getPeerUsedKpId();
+			runKpId = lastPeerUsedKpId;
+			byte[] theirs = initial.getTheirActivePqPk();
+			if (theirs != null) lastAdoptedPeerKey = theirs.clone();
+		}
 	}
 
 	public void setFirstFrameListener(@Nullable LongConsumer listener) {
@@ -176,6 +191,15 @@ public class ZwfDuplexConnection {
 		ZwfControlHandler h = controlHandler;
 		Mode3FullState s = sharedM3f.get();
 		if (h == null || s == null) return;
+		MlKemKeyPair active = s.getOurActiveKeyPair();
+		if (active != sentActiveKeyPair || sentActiveKpId == null) {
+			sentActiveKeyPair = active;
+			sentActiveKpId = KpId.of(active.getEncapsulationKey());
+		}
+		KpId peerUses = lastPeerUsedKpId;
+		if (peerUses == null || !peerUses.equals(sentActiveKpId)) {
+			framesSentAhead.incrementAndGet();
+		}
 		byte[] theirs = s.getTheirActivePqPk();
 		if (theirs == null || Arrays.equals(theirs, lastAdoptedPeerKey)) return;
 		lastAdoptedPeerKey = theirs.clone();
@@ -188,14 +212,25 @@ public class ZwfDuplexConnection {
 		if (h == null || s == null) return;
 		KpId used = s.getPeerUsedKpId();
 		boolean acknowledged = used != null && !used.equals(lastPeerUsedKpId);
-		if (acknowledged) lastPeerUsedKpId = used;
+		if (acknowledged) {
+			lastPeerUsedKpId = used;
+			framesSentAhead.set(0);
+		}
+		if (used != null && used.equals(runKpId)) {
+			if (framesOnRunKpId < Long.MAX_VALUE) framesOnRunKpId++;
+		} else {
+			runKpId = used;
+			framesOnRunKpId = used == null ? 0 : 1;
+		}
 		MlKemKeyPair active = s.getOurActiveKeyPair();
 		if (active != lastActiveKeyPair || lastActiveKpId == null) {
 			lastActiveKeyPair = active;
 			lastActiveKpId = KpId.of(active.getEncapsulationKey());
 		}
-		h.onFrameAccepted(used == null || !used.equals(lastActiveKpId),
-				acknowledged);
+		boolean underOlderKey = used == null || !used.equals(lastActiveKpId);
+		h.onFrameAccepted(underOlderKey, acknowledged, framesSentAhead.get(),
+				underOlderKey && used != null
+						&& framesOnRunKpId >= maxRecvFramesPerKeyPair);
 	}
 
 	public void closeStreams() {

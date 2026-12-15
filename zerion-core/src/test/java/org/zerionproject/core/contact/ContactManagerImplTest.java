@@ -321,6 +321,9 @@ public class ContactManagerImplTest extends BrambleMockTestCase {
 			oneOf(db).getContact(txn, contactId);
 			will(returnValue(contact));
 			oneOf(db).removeContact(txn, contactId);
+			oneOf(db).getSettings(txn,
+					ContactManagerImpl.CONNECTION_KEYS_NAMESPACE);
+			will(returnValue(stored()));
 			oneOf(db).mergeSettings(with(txn),
 					with(any(org.zerionproject.core.api.settings.Settings
 							.class)),
@@ -341,6 +344,9 @@ public class ContactManagerImplTest extends BrambleMockTestCase {
 			oneOf(db).getContact(txn, contactId);
 			will(returnValue(contact));
 			oneOf(db).removeContact(txn, contactId);
+			oneOf(db).getSettings(txn,
+					ContactManagerImpl.CONNECTION_KEYS_NAMESPACE);
+			will(returnValue(stored()));
 			oneOf(db).mergeSettings(with(txn),
 					with(any(org.zerionproject.core.api.settings.Settings
 							.class)),
@@ -360,6 +366,17 @@ public class ContactManagerImplTest extends BrambleMockTestCase {
 				.UPDATE_REQUIRED_KEY_PREFIX + contactId.getInt();
 		assertTrue(merged.get().containsKey(key));
 		assertEquals("false", merged.get().get(key));
+		assertEquals(4, merged.get().getLong(
+				org.zerionproject.transport.KeyProgress.GENERATION_KEY_PREFIX
+						+ contactId.getInt(), 0));
+	}
+
+	private org.zerionproject.core.api.settings.Settings stored() {
+		org.zerionproject.core.api.settings.Settings s =
+				new org.zerionproject.core.api.settings.Settings();
+		s.putLong(org.zerionproject.transport.KeyProgress.GENERATION_KEY_PREFIX
+				+ contactId.getInt(), 3);
+		return s;
 	}
 
 	@Test
@@ -846,6 +863,10 @@ public class ContactManagerImplTest extends BrambleMockTestCase {
 				DatabaseComponent.PCS_SLOT_TRANSPORT_ROOT_PENDING);
 		e.oneOf(pcsStateManager).initializePairingRoot(txn, contactId,
 				rootKey);
+		e.oneOf(db).getSettings(txn,
+				ContactManagerImpl.CONNECTION_KEYS_NAMESPACE);
+		e.will(e.returnValue(new org.zerionproject.core.api.settings
+				.Settings()));
 		e.oneOf(db).mergeSettings(e.with(txn), e.with(e.any(
 				org.zerionproject.core.api.settings.Settings.class)),
 				e.with(ContactManagerImpl.CONNECTION_KEYS_NAMESPACE));

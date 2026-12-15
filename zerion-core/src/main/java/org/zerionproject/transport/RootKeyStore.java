@@ -12,6 +12,7 @@ import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.UnaryOperator;
 
 import javax.annotation.Nullable;
 import javax.annotation.concurrent.ThreadSafe;
@@ -398,31 +399,49 @@ public class RootKeyStore {
 		}
 	}
 
-	public void saveProgress(ContactId c, KeyProgress p) {
+	public long progressGeneration(ContactId c) {
 		try {
-			db.transaction(false, txn -> {
-				Settings s = new Settings();
-				p.writeProgress(s, c.getInt());
-				db.mergeSettings(txn, s, SETTINGS_NAMESPACE);
-			});
+			return db.transactionWithResult(true, txn -> KeyProgress.generation(
+					db.getSettings(txn, SETTINGS_NAMESPACE), c.getInt()));
 		} catch (DbException e) {
+			return -1;
 		}
 	}
 
-	public void markRatchetStalled(ContactId c, boolean stalled) {
+	@Nullable
+	KeyProgress.Change updateProgress(ContactId c, long generation,
+			UnaryOperator<KeyProgress> step) {
 		try {
-			db.transaction(false, txn -> {
-				String key = KeyProgress.RATCHET_STALLED_KEY_PREFIX + c.getInt();
-				boolean before = db.getSettings(txn, SETTINGS_NAMESPACE)
-						.getBoolean(key, false);
-				if (before == stalled) return;
+			return db.transactionWithNullableResult(false, txn -> {
+				db.getContact(txn, c);
+				int id = c.getInt();
+				Settings before = db.getSettings(txn, SETTINGS_NAMESPACE);
+				if (generation != KeyProgress.ANY_GENERATION
+						&& generation != KeyProgress.generation(before, id)) {
+					return null;
+				}
+				KeyProgress p = KeyProgress.read(before, id);
+				KeyProgress next = step.apply(p);
 				Settings s = new Settings();
-				s.putBoolean(key, stalled);
+				next.writeProgress(s, id);
+				if (next.isNotRenewing() != p.isNotRenewing()) {
+					s.putBoolean(NOT_RENEWING_KEY_PREFIX + id,
+							next.isNotRenewing());
+					txn.attach(new org.zerionproject.core.api.contact.event
+							.ContactKeyRenewalEvent(c, next.isNotRenewing()));
+				}
+				if (next.isRatchetStalled() != p.isRatchetStalled()) {
+					s.putBoolean(KeyProgress.RATCHET_STALLED_KEY_PREFIX + id,
+							next.isRatchetStalled());
+					txn.attach(new org.zerionproject.core.api.contact.event
+							.ContactKeyRenewalEvent(c,
+							next.isRatchetStalled()));
+				}
 				db.mergeSettings(txn, s, SETTINGS_NAMESPACE);
-				txn.attach(new org.zerionproject.core.api.contact.event
-						.ContactKeyRenewalEvent(c, stalled));
+				return new KeyProgress.Change(p, next);
 			});
 		} catch (DbException e) {
+			return null;
 		}
 	}
 

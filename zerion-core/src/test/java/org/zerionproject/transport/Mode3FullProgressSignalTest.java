@@ -23,6 +23,7 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MODE3_FULL_MAX_RECV_FRAMES_PER_KEY_PAIR;
 import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MODE3_FULL_SEND_ROTATION_INTERVAL;
 import static org.zerionproject.transport.KeyProgress.RATCHET_STALE_FRAMES;
 
@@ -73,6 +74,8 @@ public class Mode3FullProgressSignalTest {
 		int acknowledged;
 		int underOlderKeySinceAcknowledged;
 		int adopted;
+		long sentAheadAtLastStale;
+		int limitFirstSeenAtFrame;
 
 		@Override
 		public void start(Sender sender) {
@@ -88,13 +91,20 @@ public class Mode3FullProgressSignalTest {
 
 		@Override
 		public void onFrameAccepted(boolean underOlderKey,
-				boolean ownStepAcknowledged) {
+				boolean ownStepAcknowledged, long framesSentAhead,
+				boolean atKeyPairLimit) {
 			frames++;
 			if (ownStepAcknowledged) {
 				acknowledged++;
 				underOlderKeySinceAcknowledged = 0;
 			}
-			if (underOlderKey) underOlderKeySinceAcknowledged++;
+			if (underOlderKey) {
+				underOlderKeySinceAcknowledged++;
+				sentAheadAtLastStale = framesSentAhead;
+			}
+			if (atKeyPairLimit && limitFirstSeenAtFrame == 0) {
+				limitFirstSeenAtFrame = frames;
+			}
 		}
 
 		@Override
@@ -190,6 +200,8 @@ public class Mode3FullProgressSignalTest {
 					l.aliceSees.adopted >= 3);
 			assertEquals(MODE3_FULL_SEND_ROTATION_INTERVAL * 3,
 					l.aliceSees.frames);
+			assertEquals(0, l.aliceSees.limitFirstSeenAtFrame);
+			assertEquals(0, l.bobSees.limitFirstSeenAtFrame);
 		} finally {
 			l.close();
 		}
@@ -219,10 +231,42 @@ public class Mode3FullProgressSignalTest {
 					l.aliceSees.acknowledged);
 			assertEquals(RATCHET_STALE_FRAMES,
 					l.aliceSees.underOlderKeySinceAcknowledged);
-			KeyProgress.RatchetReport report = new KeyProgress.RatchetReport(
-					true, 1, 1, l.aliceSees.underOlderKeySinceAcknowledged, 1);
-			assertTrue(report.endedStalled());
-			assertFalse(report.completed());
+			assertTrue("the frames held back were not counted as sent ahead",
+					l.aliceSees.sentAheadAtLastStale >= 1);
+			assertEquals(0, l.aliceSees.limitFirstSeenAtFrame);
+		} finally {
+			l.close();
+		}
+	}
+
+	@Test(timeout = 60_000)
+	public void theOldKeyPairLimitIsSeenOnTheLastFrameItAccepts()
+			throws Exception {
+		Link l = connect();
+		try {
+			for (int i = 0; i < 3; i++) {
+				aliceToBob(l, "a" + i);
+				bobToAlice(l, "b" + i);
+			}
+			l.aliceWire.blocked = true;
+			for (int i = 0; i <= MODE3_FULL_SEND_ROTATION_INTERVAL; i++) {
+				l.alice.sendMessage(utf8("held " + i));
+			}
+			boolean refused = false;
+			for (int i = 0; i < MODE3_FULL_MAX_RECV_FRAMES_PER_KEY_PAIR * 2
+					&& !refused; i++) {
+				l.bob.sendMessage(utf8("b " + i));
+				try {
+					l.alice.receiveMessage();
+				} catch (IOException e) {
+					refused = true;
+				}
+			}
+			assertTrue("the old key pair limit never closed the stream",
+					refused);
+			assertTrue(l.aliceSees.limitFirstSeenAtFrame > 0);
+			assertEquals("the limit was reported before the last frame",
+					l.aliceSees.frames, l.aliceSees.limitFirstSeenAtFrame);
 		} finally {
 			l.close();
 		}
