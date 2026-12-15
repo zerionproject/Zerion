@@ -1,5 +1,7 @@
 package com.professor.zerion.android.util;
 
+import android.icu.text.BreakIterator;
+
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.text.Normalizer;
@@ -13,10 +15,12 @@ public final class SenderText {
 
 	public static final int MAX_NAME_CODE_POINTS = 64;
 	public static final int MAX_LINE_CODE_POINTS = 512;
+	public static final int MAX_REACTION_CODE_POINTS = 16;
 	public static final int MAX_BODY_CHARS =
 			MAX_DELIVERABLE_PRIVATE_MESSAGE_TEXT_LENGTH;
-	static final int MAX_NAME_MARKS = 4;
-	static final int MAX_TEXT_MARKS = 8;
+	static final int MAX_NAME_MARKS = 8;
+	static final int MAX_TEXT_MARKS = 12;
+	private static final int BOUNDARY_CONTEXT = 256;
 
 	private static final String ELLIPSIS = "\u2026";
 	private static final int JOINER = 0x200D;
@@ -30,7 +34,9 @@ public final class SenderText {
 
 	public static String name(@Nullable String s) {
 		if (s == null || s.isEmpty()) return "";
-		String clean = DisplayNames.clean(s);
+		boolean cut = s.length() > precut(MAX_NAME_CODE_POINTS);
+		String clean = DisplayNames.clean(
+				cut ? cutChars(s, precut(MAX_NAME_CODE_POINTS)) : s);
 		StringBuilder out = new StringBuilder(clean.length());
 		boolean space = false;
 		int i = 0;
@@ -47,7 +53,7 @@ public final class SenderText {
 			out.appendCodePoint(cp);
 		}
 		String flat = limitMarks(nfc(out.toString()), MAX_NAME_MARKS);
-		return capCodePoints(flat, MAX_NAME_CODE_POINTS);
+		return cutGraphemes(flat, MAX_NAME_CODE_POINTS, cut);
 	}
 
 	public static String isolatedName(@Nullable String s) {
@@ -56,10 +62,10 @@ public final class SenderText {
 
 	public static String line(@Nullable String s) {
 		if (s == null || s.isEmpty()) return "";
-		String body = body(s);
-		StringBuilder out = new StringBuilder(Math.min(body.length(),
-				MAX_LINE_CODE_POINTS * 2 + 2));
-		int count = 0;
+		boolean cut = s.length() > precut(MAX_LINE_CODE_POINTS);
+		String body = body(cut ? cutChars(s, precut(MAX_LINE_CODE_POINTS))
+				: s);
+		StringBuilder out = new StringBuilder(body.length());
 		boolean space = false;
 		int i = 0;
 		while (i < body.length()) {
@@ -69,25 +75,33 @@ public final class SenderText {
 				space = out.length() > 0;
 				continue;
 			}
-			if (space) {
-				if (count >= MAX_LINE_CODE_POINTS) {
-					return out + ELLIPSIS;
-				}
-				out.append(' ');
-				count++;
-				space = false;
-			}
-			if (count >= MAX_LINE_CODE_POINTS) return out + ELLIPSIS;
+			if (space) out.append(' ');
+			space = false;
 			out.appendCodePoint(cp);
-			count++;
 		}
-		return out.toString();
+		return cutGraphemes(out.toString(), MAX_LINE_CODE_POINTS, cut);
+	}
+
+	public static String reaction(@Nullable String s) {
+		if (s == null || s.length() > precut(MAX_REACTION_CODE_POINTS)) {
+			return "";
+		}
+		String line = line(s);
+		if (line.codePointCount(0, line.length()) > MAX_REACTION_CODE_POINTS) {
+			return "";
+		}
+		return line;
+	}
+
+	public static String cutGraphemes(String s, int maxCodePoints) {
+		return cutGraphemes(s, maxCodePoints, false);
 	}
 
 	public static String body(@Nullable String s) {
 		if (s == null || s.isEmpty()) return "";
 		String capped = s.length() > MAX_BODY_CHARS
-				? cutChars(s, MAX_BODY_CHARS) + ELLIPSIS : s;
+				? s.substring(0, boundaryAtOrBefore(s, MAX_BODY_CHARS))
+						+ ELLIPSIS : s;
 		if (!needsWork(capped)) return nfc(capped);
 		StringBuilder out = new StringBuilder(capped.length());
 		int i = 0;
@@ -165,7 +179,8 @@ public final class SenderText {
 		if (isDirectionControl(cp)) return false;
 		if (cp == 0x200E || cp == 0x200F || cp == 0x061C) return true;
 		if (cp == JOINER || cp == NON_JOINER) {
-			return visible(prev) && visible(next);
+			return (visible(prev) && visible(next)) || joinsArabic(prev)
+					|| joinsArabic(next);
 		}
 		if (cp == ZERO_WIDTH_SPACE) {
 			return breaksWithoutSpaces(prev) && breaksWithoutSpaces(next);
@@ -179,7 +194,19 @@ public final class SenderText {
 			int last = Character.codePointBefore(out, out.length());
 			return last == BLACK_FLAG || (last >= 0xE0020 && last <= 0xE007F);
 		}
-		return isPrependedMark(cp);
+		return isPrependedMark(cp) || isScriptFormat(cp);
+	}
+
+	private static boolean isScriptFormat(int cp) {
+		return (cp >= 0x13430 && cp <= 0x1345F)
+				|| (cp >= 0x1BCA0 && cp <= 0x1BCA3);
+	}
+
+	private static boolean joinsArabic(int cp) {
+		return isScript(cp, Character.UnicodeScript.ARABIC)
+				|| isScript(cp, Character.UnicodeScript.SYRIAC)
+				|| isScript(cp, Character.UnicodeScript.NKO)
+				|| isScript(cp, Character.UnicodeScript.MANDAIC);
 	}
 
 	private static boolean isPrependedMark(int cp) {
@@ -246,9 +273,35 @@ public final class SenderText {
 		return out == null ? s : out.toString();
 	}
 
-	private static String capCodePoints(String s, int max) {
-		if (s.codePointCount(0, s.length()) <= max) return s;
-		return s.substring(0, s.offsetByCodePoints(0, max)) + ELLIPSIS;
+	private static int precut(int maxCodePoints) {
+		return maxCodePoints * 8 + 64;
+	}
+
+	private static String cutGraphemes(String s, int maxCodePoints,
+			boolean alreadyCut) {
+		if (s.codePointCount(0, s.length()) <= maxCodePoints) {
+			return alreadyCut ? s + ELLIPSIS : s;
+		}
+		int end = boundaryAtOrBefore(s, s.offsetByCodePoints(0, maxCodePoints));
+		return s.substring(0, end) + ELLIPSIS;
+	}
+
+	public static int boundaryAtOrBefore(String s, int index) {
+		if (index >= s.length()) return s.length();
+		if (index <= 0) return 0;
+		int from = Math.max(0, index - BOUNDARY_CONTEXT);
+		if (from > 0 && Character.isLowSurrogate(s.charAt(from))) from--;
+		int to = Math.min(s.length(), index + BOUNDARY_CONTEXT);
+		BreakIterator it = BreakIterator.getCharacterInstance();
+		it.setText(s.substring(from, to));
+		int local = index - from;
+		int b = it.isBoundary(local) ? local : it.preceding(local);
+		if (b == BreakIterator.DONE || b + from <= 0) {
+			int end = index;
+			if (Character.isLowSurrogate(s.charAt(end))) end--;
+			return end;
+		}
+		return b + from;
 	}
 
 	private static String cutChars(String s, int max) {

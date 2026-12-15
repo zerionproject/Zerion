@@ -42,7 +42,6 @@ import com.professor.zerion.android.selection.SelectionRows;
 import com.professor.zerion.android.util.ActionSheet;
 import com.professor.zerion.android.util.ConfirmSheet;
 import com.professor.zerion.android.util.Feedback;
-import com.professor.zerion.android.util.DisplayNames;
 import com.professor.zerion.android.util.ReactionSheet;
 
 import org.zerionproject.core.api.db.DbException;
@@ -711,7 +710,7 @@ public class ChannelFeedActivity extends ZerionActivity
 				takeBackReturned();
 				adapter.setQueuedReactions(queuedReactions);
 				adapter.setAuthors(finalState == null ? ""
-						: DisplayNames.clean(finalState.getName()).trim(),
+						: SenderText.name(finalState.getName()),
 						ChannelAvatars.key(channelId), editorNames,
 						weArePublisher, memberPoster);
 				adapter.setOwnEditor(myEditorKey.length > 0);
@@ -760,7 +759,7 @@ public class ChannelFeedActivity extends ZerionActivity
 			for (org.zerionproject.app.api.channel.ChannelSubscriber sub
 					: channelManager.getAnnouncedSubscribers(channelId)) {
 				String key = bytesToHex(sub.getEd25519PubKey());
-				String name = DisplayNames.clean(sub.getDisplayName()).trim();
+				String name = SenderText.name(sub.getDisplayName());
 				if (wanted.contains(key) && !name.isEmpty()) {
 					names.put(key, name);
 				}
@@ -2529,7 +2528,7 @@ public class ChannelFeedActivity extends ZerionActivity
 		ChannelPost.MemberAuthor a = post.getMemberAuthor();
 		if (a == null || !weArePublisher) return;
 		ChannelMemberSheet.open(this, channelManager, ioExecutor, channelId,
-				a.getEd25519PubKey(), DisplayNames.clean(a.getName()),
+				a.getEd25519PubKey(), SenderText.name(a.getName()),
 				a.getMlDsaPubKey(), this::loadChannel);
 	}
 
@@ -2852,7 +2851,7 @@ public class ChannelFeedActivity extends ZerionActivity
 			if (member != null) {
 				String hex = bytesToHex(member.getEd25519PubKey());
 				String mine = ownerView ? null : editorNames.get(hex);
-				String name = DisplayNames.clean(member.getName()).trim();
+				String name = SenderText.name(member.getName());
 				badge = R.string.channels_member_role_subscriber;
 				editorTag = true;
 				avatarKey = hex;
@@ -3173,6 +3172,7 @@ public class ChannelFeedActivity extends ZerionActivity
 				commentBadge.setVisibility(View.GONE);
 				commentBadge.setOnClickListener(null);
 			}
+			String cleanBody = deleted ? "" : SenderText.body(p.getBody());
 			if (deleted) {
 				body.setText(R.string.channels_post_deleted);
 				body.setTypeface(bodyTypeface, android.graphics.Typeface.ITALIC);
@@ -3182,14 +3182,13 @@ public class ChannelFeedActivity extends ZerionActivity
 			} else {
 				body.setTypeface(bodyTypeface);
 				body.setTextColor(bodyColor);
-				body.setText(SenderText.body(p.getBody()));
+				body.setText(cleanBody);
 				reactButton.setVisibility(View.VISIBLE);
 				reactButton.setOnClickListener(v ->
 						reactTapListener.onReactTap(p));
 			}
-			String bodyText = p.getBody();
-			if (!deleted && (bodyText.indexOf('.') >= 0
-					|| bodyText.indexOf(':') >= 0)) {
+			if (!deleted && (cleanBody.indexOf('.') >= 0
+					|| cleanBody.indexOf(':') >= 0)) {
 				com.professor.zerion.android.untrusted.Untrusted.linkify(
 						body, url -> {
 							android.content.Context bc = body.getContext();
@@ -3207,7 +3206,7 @@ public class ChannelFeedActivity extends ZerionActivity
 									f.getUniqueTag());
 						});
 			}
-			body.setVisibility(!deleted && p.getBody().trim().isEmpty()
+			body.setVisibility(!deleted && cleanBody.trim().isEmpty()
 					? View.GONE : View.VISIBLE);
 			bindAttachments(p, attachmentTapListener, shown.thumbnails);
 			bindReactions(shown.reactions);
@@ -3232,7 +3231,7 @@ public class ChannelFeedActivity extends ZerionActivity
 			bindFooter(shown.commentsOn, !deleted, ttlShown);
 			bubble.setContentDescription(describe(ctx, shown, time,
 					deleted ? ctx.getString(R.string.channels_post_deleted)
-							: SenderText.line(p.getBody()), commentsLabel));
+							: cleanBody, commentsLabel));
 		}
 
 		static String describe(android.content.Context ctx, Shown shown,

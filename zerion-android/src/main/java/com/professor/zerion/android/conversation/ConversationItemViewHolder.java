@@ -289,7 +289,8 @@ abstract class ConversationItemViewHolder extends ViewHolder {
 			text.setText("");
 			return;
 		}
-		String body = trim(SenderText.body(item.getText()));
+		String body = trim(item instanceof ConversationMessageItem
+				? SenderText.body(item.getText()) : item.getText());
 		if (!com.professor.zerion.android.channel
 				.ChannelInviteSpanUtil.apply(text, body)) {
 			text.setText(body);
@@ -301,16 +302,20 @@ abstract class ConversationItemViewHolder extends ViewHolder {
 
 	void bindReactions(ConversationItem item) {
 		if (reactionsView == null) return;
+		StringBuilder sb = new StringBuilder();
 		if (item.hasReactions()) {
-			StringBuilder sb = new StringBuilder();
 			for (Map.Entry<String, Integer> entry :
 					item.getReactions().entrySet()) {
+				String key = SenderText.reaction(entry.getKey());
+				if (key.isEmpty()) continue;
 				if (sb.length() > 0) sb.append("  ");
-				sb.append(entry.getKey());
+				sb.append(key);
 				if (entry.getValue() > 1) {
 					sb.append(" ").append(entry.getValue());
 				}
 			}
+		}
+		if (sb.length() > 0) {
 			reactionsView.setText(sb.toString());
 			reactionsView.setVisibility(VISIBLE);
 			reactionsView.setOnClickListener(v -> {

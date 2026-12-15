@@ -4,7 +4,7 @@ import android.content.res.Resources;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.homelist.HomePreview;
-import com.professor.zerion.android.util.DisplayNames;
+import com.professor.zerion.android.util.SenderText;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 import org.zerionproject.app.api.grouptr.GroupTrIncognitoNames;
@@ -44,7 +44,7 @@ final class GroupRowPreview {
 	static Map<String, String> memberNames(GroupTrState s) {
 		Map<String, String> names = new HashMap<>();
 		for (GroupTrMember m : s.getMembers()) {
-			String name = DisplayNames.clean(m.getName()).trim();
+			String name = SenderText.name(m.getName());
 			if (!name.isEmpty()) {
 				names.put(StringUtils.toHexString(m.getPubKey()), name);
 			}

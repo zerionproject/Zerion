@@ -2,6 +2,7 @@ package com.professor.zerion.android.conversation;
 
 import android.content.Context;
 
+import org.zerionproject.core.api.identity.Author;
 import org.zerionproject.core.api.sync.MessageId;
 import com.professor.zerion.R;
 import com.professor.zerion.android.attachment.AttachmentItem;
@@ -21,7 +22,6 @@ import androidx.lifecycle.LiveData;
 
 import static java.util.Collections.emptyList;
 import static com.professor.zerion.android.conversation.ConversationRequestItem.RequestType.INTRODUCTION;
-import static com.professor.zerion.android.util.UiUtils.getContactDisplayName;
 
 import com.professor.zerion.android.conversation.voice.LegacyCallSignal;
 import com.professor.zerion.android.util.DisplayNames;
@@ -155,14 +155,28 @@ class ConversationVisitor implements
 				? SecretNotes.quotable(ctx, replyText)
 				: ctx.getString(R.string.reply_original_unavailable));
 	}
+
+	static String introducedName(Author author, @Nullable String alias,
+			boolean isolated) {
+		String name = SenderText.name(author.getName());
+		if (name.isEmpty()) name = DisplayNames.PLACEHOLDER;
+		if (alias == null) return isolated ? DisplayNames.isolate(name) : name;
+		return String.format("%s (%s)",
+				DisplayNames.isolate(SenderText.name(alias)),
+				DisplayNames.isolate(name));
+	}
+
 	private String getContactNameOrDefault() {
 		String name = contactName.getValue();
-		return name != null ? name : "";
+		return name != null
+				? androidx.core.text.BidiFormatter.getInstance().unicodeWrap(name)
+				: "";
 	}
 
 	@Override
 	public ConversationItem visitIntroductionRequest(IntroductionRequest r) {
-		String name = getContactDisplayName(r.getNameable(), r.getAlias());
+		String subject = introducedName(r.getNameable(), r.getAlias(), false);
+		String name = introducedName(r.getNameable(), r.getAlias(), true);
 		if (r.isLocal()) {
 			String text = ctx.getString(R.string.introduction_request_sent,
 					getContactNameOrDefault(), name);
@@ -186,16 +200,15 @@ class ConversationVisitor implements
 			ConversationRequestItem item = new ConversationRequestItem(
 					R.layout.list_item_conversation_request, text, contactName,
 					INTRODUCTION, r);
-			item.setSubjectName(name);
+			item.setSubjectName(subject);
 			return item;
 		}
 	}
 
 	@Override
 	public ConversationItem visitIntroductionResponse(IntroductionResponse r) {
-		String introducedAuthor =
-				getContactDisplayName(r.getIntroducedAuthor(),
-						r.getIntroducedAuthorInfo().getAlias());
+		String introducedAuthor = introducedName(r.getIntroducedAuthor(),
+				r.getIntroducedAuthorInfo().getAlias(), true);
 		if (r.isLocal()) {
 			String text;
 			if (r.wasAccepted()) {

@@ -145,6 +145,76 @@ public class SenderTextTest {
 		assertEquals(fits, SenderText.body(fits));
 	}
 
+	private static String cps(int... cps) {
+		return new String(cps, 0, cps.length);
+	}
+
+	@Test
+	public void aCutNeverSplitsWhatIsShownAsOneCharacter() {
+		String ellipsis = cps(0x2026);
+		String before = repeat("a", SenderText.MAX_NAME_CODE_POINTS - 1);
+		String family = cps(0x1F468, 0x200D, 0x1F469, 0x200D, 0x1F467);
+		String flag = cps(0x1F1F3, 0x1F1F1);
+		String accented = "q" + cps(0x0301);
+		for (String tail : new String[] {family, flag, accented}) {
+			assertEquals(before + ellipsis, SenderText.name(before + tail));
+		}
+		String lineBefore = repeat("b", SenderText.MAX_LINE_CODE_POINTS - 1);
+		assertEquals(lineBefore + ellipsis,
+				SenderText.line(lineBefore + family + " more"));
+		String bodyBefore = repeat("c", SenderText.MAX_BODY_CHARS - 1);
+		assertEquals(bodyBefore + ellipsis,
+				SenderText.body(bodyBefore + family));
+	}
+
+	@Test
+	public void veryLongInputIsCutBeforeItIsCleaned() {
+		String name = SenderText.name(repeat("n", 200_000));
+		assertEquals(SenderText.MAX_NAME_CODE_POINTS + 1, name.length());
+		String line = SenderText.line(repeat("l ", 200_000));
+		assertTrue(line.codePointCount(0, line.length())
+				<= SenderText.MAX_LINE_CODE_POINTS + 1);
+		assertTrue(line.endsWith(cps(0x2026)));
+		String flood = SenderText.line(repeat(cps(0x200B), 200_000) + "x");
+		assertTrue(flood.length() <= 2);
+	}
+
+	@Test
+	public void joinersNextToArabicLettersStay() {
+		String wordEnd = cps(0x0644, 0x200D) + " " + cps(0x0645);
+		assertEquals(wordEnd, SenderText.body(wordEnd));
+		String nonJoiner = cps(0x0645, 0x06CC, 0x200C);
+		assertEquals(nonJoiner, SenderText.body(nonJoiner));
+		String syriac = cps(0x0710, 0x200D);
+		assertEquals(syriac, SenderText.body(syriac));
+		assertEquals("ab", SenderText.body("ab" + cps(0x200D)));
+	}
+
+	@Test
+	public void hieroglyphFormatControlsStay() {
+		String joined = cps(0x13000, 0x13430, 0x13001);
+		assertEquals(joined, SenderText.body(joined));
+		String shorthand = cps(0x1BC00, 0x1BCA0, 0x1BC01);
+		assertEquals(shorthand, SenderText.body(shorthand));
+	}
+
+	@Test
+	public void namesKeepTallStacksUpToTheLimit() {
+		String stack = "q" + repeat(cps(0x0301), SenderText.MAX_NAME_MARKS);
+		assertEquals(stack, SenderText.name(stack));
+		assertTrue(SenderText.MAX_NAME_MARKS >= 8);
+	}
+
+	@Test
+	public void reactionsAreShortCleanLines() {
+		String thumb = cps(0x1F44D);
+		assertEquals(thumb, SenderText.reaction(thumb));
+		assertEquals(thumb, SenderText.reaction(RLO + thumb));
+		assertEquals("", SenderText.reaction(repeat("x", 40)));
+		assertEquals("", SenderText.reaction(repeat(thumb, 10_000)));
+		assertEquals("", SenderText.reaction(null));
+	}
+
 	@Test
 	public void anIsolatedNameHasNoHiddenCharactersInside() {
 		String isolated = SenderText.isolatedName(RLO + "Eve");

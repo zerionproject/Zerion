@@ -192,8 +192,7 @@ public class ChannelListFragment extends BaseFragment
 		if (preview.isEmpty()) {
 			preview = ChannelAccessLabel.withRole(ctx, s);
 		} else if (latest != null && latest.getMemberAuthor() != null) {
-			String author = com.professor.zerion.android.util.DisplayNames
-					.clean(latest.getMemberAuthor().getName()).trim();
+			String author = SenderText.name(latest.getMemberAuthor().getName());
 			String role = ctx.getString(R.string.channels_member_role_subscriber);
 			sender = author.isEmpty() ? role : ctx.getString(
 					R.string.channels_post_card_parts,
@@ -506,8 +505,7 @@ public class ChannelListFragment extends BaseFragment
 		try {
 			ChannelState s = channelManager.getChannel(channelId);
 			return s == null ? ""
-					: com.professor.zerion.android.util.DisplayNames
-							.clean(s.getName()).trim();
+					: SenderText.name(s.getName());
 		} catch (DbException e) {
 			return "";
 		}

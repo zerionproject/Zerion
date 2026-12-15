@@ -4,12 +4,15 @@ import android.content.Context;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.homelist.HomePreview;
+import com.professor.zerion.android.util.DisplayNames;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
 import org.zerionproject.app.api.grouptr.GroupTrInvitationHeader;
 import org.zerionproject.app.api.messaging.PrivateMessageHeader;
+import org.zerionproject.core.api.identity.Author;
+import org.zerionproject.core.api.identity.AuthorId;
 import org.zerionproject.core.api.sync.GroupId;
 import org.zerionproject.core.api.sync.MessageId;
 
@@ -25,6 +28,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.zerionproject.core.test.TestUtils.getRandomBytes;
 import static org.zerionproject.core.test.TestUtils.getRandomId;
+import static org.zerionproject.core.test.TestUtils.getSignaturePublicKey;
+import static org.zerionproject.core.api.identity.Author.FORMAT_VERSION;
 
 @RunWith(AndroidJUnit4.class)
 @Config(sdk = 29)
@@ -88,6 +93,40 @@ public class SenderMetadataDisplayTest {
 				new MutableLiveData<>("Bob"));
 		item.setText("pay" + RLO + "lap\u200B.com\nsecond line");
 		assertEquals("paylap.com", PinnedPreview.of(ctx, item, null));
+	}
+
+	@Test
+	public void hiddenCallRowsAreMarkedReadWhenTheChatOpens() {
+		assertTrue(ConversationViewModel.hiddenRow(CALL_TEXT));
+		assertTrue(ConversationViewModel.hiddenRow("\0ZSIG\1\0{}"));
+		assertFalse(ConversationViewModel.hiddenRow("hello"));
+		assertFalse(ConversationViewModel.hiddenRow(null));
+	}
+
+	@Test
+	public void anIntroducedNameIsCleanedAndKeepsItsIsolation() {
+		String hebrew = new String(new int[] {0x05D0, 0x05D1, 0x05D2}, 0, 3);
+		Author author = new Author(new AuthorId(getRandomId()), FORMAT_VERSION,
+				RLO + hebrew + "\u0007", getSignaturePublicKey());
+		String shown = ConversationVisitor.introducedName(author, null, true);
+		assertEquals(DisplayNames.isolate(hebrew), shown);
+		assertFalse(shown.contains(RLO));
+		assertEquals(hebrew,
+				ConversationVisitor.introducedName(author, null, false));
+		String aliased = ConversationVisitor.introducedName(author,
+				"Dan" + RLO, true);
+		assertFalse(aliased.contains(RLO));
+		assertTrue(aliased.contains("Dan"));
+	}
+
+	@Test
+	public void aHomeListPreviewIsNotCutInsideAnEmoji() {
+		String family = new String(new int[] {0x1F468, 0x200D, 0x1F469}, 0, 3);
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < HomePreview.MAX_CHARS - 1; i++) sb.append('a');
+		String before = sb.toString();
+		assertEquals(before + new String(new int[] {0x2026}, 0, 1),
+				HomePreview.oneLine(before + family));
 	}
 
 	@Test

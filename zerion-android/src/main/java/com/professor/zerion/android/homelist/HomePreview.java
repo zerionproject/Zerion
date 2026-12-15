@@ -19,8 +19,7 @@ public final class HomePreview {
 		if (text == null) return "";
 		String flat = SenderText.line(text);
 		if (flat.length() <= MAX_CHARS) return flat;
-		int end = MAX_CHARS;
-		if (Character.isHighSurrogate(flat.charAt(end - 1))) end--;
-		return flat.substring(0, end) + ELLIPSIS;
+		return flat.substring(0, SenderText.boundaryAtOrBefore(flat, MAX_CHARS))
+				+ ELLIPSIS;
 	}
 }
