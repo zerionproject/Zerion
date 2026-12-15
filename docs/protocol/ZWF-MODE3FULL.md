@@ -254,6 +254,20 @@ connections; the limit bounds an adversary that holds back this side's frames
 while letting the peer's through. Android applies the receive trigger and the
 limit from 3.0.19; the iOS app applies neither.
 
+Health signal. From 3.0.20 the limit is also reported. Android notes, per
+contact and across restarts, when the peer last moved to a newer key pair of
+this side and how many frames it accepted under an older key pair, or before
+the peer used any, since then. A connection that ends with 64 or more such
+frames counts as stalled. Three stalled connections in a row, two with an
+hour or more between them, or 512 such frames in all make the chat say that
+the encryption was refreshed one way only, with the advice to check the
+connection and, if it stays, to meet or exchange links again. Only a
+connection on which the peer moved to a newer key pair and that did not end
+stalled clears it; a connection that authenticates but on which the peer
+never moves clears nothing. This is observed at the connection and changes
+nothing in the frames or the ratchet; ZWF-ROOT-EVOLUTION.md, "Key progress",
+has the details.
+
 What each part gives. The one-way chain gives forward secrecy within a stream
 against a copy of its current chain key. Against a later copy of the persisted
 contact root key, forward secrecy comes from the ML-KEM layer: every

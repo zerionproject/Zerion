@@ -465,8 +465,7 @@ diverged roots apart from other dials that end before Bob's first frame:
 Bob having removed the contact while his old address still answers, which
 shows the same mark (the in-app notice names both causes), or six
 connections in a row lost to the network at that point, which shows it until
-an evolution completes or a connection on which no evolution was due
-authenticates (see "Renewal that does not complete"). Beside this mark each
+an evolution completes (see "Key progress"). Beside this mark each
 side keeps a run of connections on which the peer authenticated but no due
 renewal completed, or on which the peer's HELLO never arrived while records
 were held for it; when such a connection is counted, the run raises the
@@ -513,8 +512,8 @@ Re-add contact. A copier of a contact's identity can still ask to reconnect
 through a request marked as such: the receiver is warned that accepting
 replaces that contact's keys and must confirm, and, as above, the displaced
 real peer sees the keys out of sync. The mark clears when an evolution
-completes, when a connection with no evolution outstanding authenticates,
-or when the contact is re-keyed. No automatic recovery from persisted secrets is
+completes or when the contact is re-keyed (up to 3.0.19 also when a
+connection with no evolution outstanding authenticated). No automatic recovery from persisted secrets is
 offered: a copier of the database holds those secrets too, so anything that
 let two diverged devices re-key without a new out-of-band exchange would let
 the copier back in and defeat the property this document provides.
@@ -646,8 +645,9 @@ connection. A notice the run raised before the pause stays, the six in a
 row rule counts through a pause, and a pause this side did not learn from a
 HELLO since its last restart, its own pause included, is not taken off.
 Once the contact is marked, the conversation and the contact's
-details say that the connection keys are not being renewed, that a poor
-network can cause it, and offer to re-add the contact. The run and the mark
+details say that the encryption is not being refreshed, that a weak or
+blocked network is the usual cause and to check the connection, and, if the
+notice stays, to meet and scan each other's code or exchange links again. The run and the mark
 are cleared only by a
 completed evolution with the contact (`RootKeyStore.renewed`, which also
 clears the out-of-sync mark, since a completed evolution proves that the peer
@@ -665,23 +665,13 @@ connections brings the notice forward; a clock that went back starts the run
 again.
 
 The out-of-sync mark is no longer cleared by a dial that merely
-authenticated. It clears when an evolution completes, or when a connection on
-which the peer authenticated ends with no evolution outstanding and with the
-peer's HELLO received: the peer does not wait for evolutions (an earlier
-release, iOS), either side has said in its HELLO that it is paused, or this
-side made a new root current less than ten minutes ago. In every other case,
-a connection whose HELLO never arrived included, an authenticated connection
-leaves the mark as it is. A side that is paused when a connection starts holds no records on it,
-waits for no HELLO and counts nothing (a pause that begins while a
-connection still waits for its HELLO takes effect at the next connection), but its own pause does not waive the
-greeting: on a paused side too the mark is cleared only by a connection on
-which the peer's HELLO arrived. The one connection that clears the mark
-without a HELLO is a connection to a contact that owes no greeting: its
-root has never evolved, it has never sent a HELLO and it is not recorded as
-waiting for evolutions. A stream that authenticated is all such a contact
-can show, on a paused side or not, as before.
-Ordinary records, which between two 3.0.19 sides do not
-flow before a due evolution anyway, can therefore not paper over a stalled
+authenticated. From 3.0.20 it clears only when an evolution completes, when
+the contact is re-keyed or when it is removed; no connection that completes
+no evolution clears it, whether the peer greeted, said it is paused, owed no
+greeting or had no evolution due (up to 3.0.19 such a connection with the
+peer's HELLO, or with a contact that owed none, cleared it). A side whose
+evolutions are paused therefore keeps the mark until the first evolution
+after the pause. Ordinary records can therefore not paper over a stalled
 rotation on either side. The run of failed dials that raises the mark is
 still ended by a dial that authenticates, so the mark is not raised by
 failures spread over authenticated connections; the run of stalled
@@ -723,7 +713,7 @@ and causes no notice.
 real connection code on both sides, the hour and the day bounds counted at
 the stalled connection that reaches them, a run that is old enough and
 raises nothing when a connection starts or renews, a paused peer and a
-not-due connection, an earlier release, a withheld greeting that is counted
+not-due connection that leave the out-of-sync mark, an earlier release, a withheld greeting that is counted
 at the deadline and not before for a peer not known to renew, a connection
 this side closed as redundant for both kinds of peer, the lower of two
 dials closed by the connection registry, a peer whose pause is remembered
@@ -731,7 +721,7 @@ over connections that end before its greeting (for the length of a pause,
 until a greeting without the flag, and not past a clock that went back), a
 connection that ended beside the one on which the peer says it is paused,
 the time of a remembered pause left out of the day between two stalls, a
-paused side that clears the out-of-sync mark only on the greeting, an
+paused side that keeps the out-of-sync mark also on the greeting, an
 offer from the peer that ends a remembered pause, a connection closed
 because its contact was removed that is not counted, two such connections
 that leave nothing for a contact added later, and the
@@ -744,6 +734,117 @@ the deadline, the counting and the stored state;
 `ZtpSessionProviderContactStateTest` checks that removal and re-key reach
 the transport layer and that loaded root keys are cleared when a contact
 cannot be registered.
+
+## Key progress
+
+From 3.0.20 every key health notice is derived from one state kept per
+contact in the settings table beside the other evolution state
+(`KeyProgress`, read and written through `RootKeyStore`; no schema change).
+It holds:
+
+- the time and epoch of the last completed evolution (`evolvedAt.`,
+  `evolvedEpoch.`);
+- when a pending root was first stored at the current epoch, the epoch it is
+  for, and how many connections ended while it stayed pending
+  (`pendingSince.`, `pendingEpoch.`, `pendingConnections.`); a pending root
+  that is replaced or dropped at the same epoch keeps the time of the first;
+- how many connections ended while an evolution was due and none completed
+  since the last completed evolution, and when the first of them ended
+  (`unrenewed.`, `unrenewedSince.`);
+- the run of stalled connections of "Renewal that does not complete"
+  (`stalls.`, `stalledSince.`);
+- for the Mode 3-Full ratchet (ZWF-MODE3FULL.md): when the peer last moved
+  to a newer key pair of this side, which completes a step for the frames
+  this side receives (`ratchetAckedAt.`); when this side last started to
+  encapsulate to a newer key of the peer, which completes a step for the
+  frames it sends (`ratchetAdoptedAt.`); how many frames this side accepted
+  under an older key pair of its own, or before the peer used any, since the
+  peer last moved to a newer one, and when the first of them arrived
+  (`ratchetUnacked.`, `ratchetUnackedSince.`); and a run of connections that
+  ended with this side's newest step unanswered (`ratchetStalls.`,
+  `ratchetStalledSince.`);
+- three marks: out of sync, not renewing (`notRenewing.`) and renewed one
+  way (`ratchetStalled.`).
+
+A connection adds to the root counters only if the peer's stream or a record
+from it authenticated on it, this side did not close it as redundant, did
+not refuse the peer's version, waits for evolutions itself, and neither
+side was paused (this side at the start of the connection or at its end, the
+peer by its HELLO or by a pause remembered from one). It adds to
+`unrenewed.` only if an evolution was due when it ended. The ratchet
+figures are taken from every connection on which the peer authenticated,
+paused or not, as long as the contact still exists. The ratchet is
+observed at the connection (`ZwfDuplexConnection`), which after every frame
+that authenticated compares the key pair the peer last used with the one it
+used before and with this side's newest, and after every frame it sends
+compares the peer's key with the one it last used. The ratchet's own
+cryptography is unchanged. The per-connection figures are stored when the
+connection ends; a connection cut by a crash of the app stores nothing.
+
+Thresholds, as named constants in `KeyProgress`. Besides the three rules of
+"Renewal that does not complete", the not-renewing mark is raised when a
+connection ends and
+
+4. a pending root has stayed pending for `PENDING_ROOT_STALLED_AFTER_MS`
+   (one hour) or more and `PENDING_ROOT_STALLED_AFTER_CONNECTIONS` (2)
+   counted connections ended while it was pending: any connection on which
+   both sides take part completes a stored root within a round trip, and
+   the root a party that cuts the exchange after RESP leaves behind is
+   exactly such a root;
+5. `UNRENEWED_AFTER_CONNECTIONS` (12) counted connections ended with an
+   evolution due since the last completed one, or
+   `UNRENEWED_AFTER_LONG_MS_MIN_CONNECTIONS` (4) of them with
+   `UNRENEWED_AFTER_LONG_MS` (48 hours) or more between the end of the first
+   and now. This rule ignores the exceptions of "Renewal that does not
+   complete" (a greeting withheld from a peer not known to wait, connections
+   ending beside another), so it bounds how long a pair can keep using one
+   root while it keeps connecting. 48 hours is longer than a pause after a
+   backup on each side in turn; twelve due connections without one completed
+   evolution do not happen on a network that works at all.
+
+The renewed-one-way mark is raised when a connection ends and
+
+6. the connection ended with at least `RATCHET_STALE_FRAMES` (64, half of
+   `MODE3_FULL_MAX_RECV_FRAMES_PER_KEY_PAIR`) frames accepted under an older
+   key pair since the peer last moved to a newer one; such connections are
+   counted in a run, and the mark is raised when the run holds
+   `RATCHET_STALLED_AFTER_CONNECTIONS` (3), or
+   `RATCHET_STALLED_AFTER_MS_MIN_CONNECTIONS` (2) with
+   `RATCHET_STALLED_AFTER_MS` (one hour) or more between the end of the
+   first and now; or
+7. `RATCHET_STALLED_AFTER_FRAMES` (512) frames have been accepted under an
+   older key pair since the peer last moved to a newer one, across
+   connections.
+
+In normal traffic a key pair carries about 16 to 30 frames of the peer and
+the peer moves on within a round trip of the advertisement, so 64 is well
+above what an ordinary connection leaves, while a party that holds back this
+side's frames leaves close to 128 before the old-key limit of ZWF-MODE3FULL.md
+closes the connection.
+
+Only completed progress clears a mark. The out-of-sync and not-renewing
+marks, the stalled run and the root counters are cleared by a completed
+evolution (`RootEvolutionManager.evolved`), by re-keying the contact and by
+removing it. The renewed-one-way mark and its run are cleared by a
+connection on which the peer moved to a newer key pair of this side and that
+did not end with 64 or more frames under an older key pair since the peer's
+last move, and by re-keying or removing the contact; a connection on which
+the peer never moved, however long it authenticated, clears nothing. A
+connection that completes no step never clears or resets anything: it can
+only add to the counters. The conversation shows the mark with the highest
+priority (out of sync, then not renewing, then renewed one way) through
+`ContactManager.getKeyHealth`; the texts say that a weak or blocked network
+is the usual cause, to check the connection, and, if the notice stays, to
+meet and scan each other's code or exchange links again.
+`KeyProgressTest` raises the not-renewing mark by count and by time for a
+root that stays pending and for due connections without a completed
+evolution, shows that authenticated connections without progress never
+clear it and that a completed evolution does, raises the renewed-one-way
+mark for a ratchet whose steps go unanswered, by count, by time and by
+frames, clears it only on a step the peer answers, and keeps the state
+across a restart of the database; `Mode3FullProgressSignalTest` checks on
+two connected `ZwfDuplexConnection`s that a side whose frames are dropped
+sees no answered step while the other side's frames keep arriving.
 
 ## Compatibility
 
