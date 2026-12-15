@@ -1,6 +1,7 @@
 package org.zerionproject.core.crypto.pcs;
 
 import org.zerionproject.core.api.crypto.CryptoComponent;
+import org.zerionproject.core.api.crypto.KeyPair;
 import org.zerionproject.core.api.crypto.SecretKey;
 import org.zerionproject.core.api.crypto.pcs.KpId;
 import org.zerionproject.core.api.crypto.pcs.MlKemEncapsulation;
@@ -14,6 +15,7 @@ import org.briarproject.nullsafety.NotNullByDefault;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 import javax.inject.Inject;
@@ -36,9 +38,14 @@ class Mode3FullRatchetImpl implements Mode3FullRatchet {
 
 	@Inject
 	Mode3FullRatchetImpl(CryptoComponent crypto, MlKemProvider mlKemProvider) {
+		this(crypto, mlKemProvider, crypto::generateAgreementKeyPair);
+	}
+
+	Mode3FullRatchetImpl(CryptoComponent crypto, MlKemProvider mlKemProvider,
+			Supplier<KeyPair> x25519KeyPairs) {
 		this.crypto = crypto;
 		this.mlKemProvider = mlKemProvider;
-		this.x25519 = new Mode3FullX25519(crypto);
+		this.x25519 = new Mode3FullX25519(crypto, x25519KeyPairs);
 	}
 
 	@Override

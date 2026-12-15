@@ -1,6 +1,8 @@
 package org.zerionproject.tools;
 
 import org.zerionproject.core.api.FormatException;
+import org.zerionproject.core.api.crypto.AgreementPrivateKey;
+import org.zerionproject.core.api.crypto.AgreementPublicKey;
 import org.zerionproject.core.api.crypto.CryptoComponent;
 import org.zerionproject.core.api.crypto.KeyPair;
 import org.zerionproject.core.api.crypto.KeyParser;
@@ -27,6 +29,7 @@ import org.zerionproject.transport.ZwfSessionFactory;
 import org.zerionproject.wire.StreamCounterStore;
 import org.zerionproject.wire.ZwfStreamCounter;
 import org.briarproject.nullsafety.NotNullByDefault;
+import org.bouncycastle.math.ec.rfc7748.X25519;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -47,6 +50,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
@@ -846,10 +850,20 @@ public final class TranscriptSimulator {
 		Class<?> ratchetImpl = Class.forName(
 				"org.zerionproject.core.crypto.pcs.Mode3FullRatchetImpl");
 		Constructor<?> ratchetCtor = ratchetImpl.getDeclaredConstructor(
-				CryptoComponent.class, MlKemProvider.class);
+				CryptoComponent.class, MlKemProvider.class, Supplier.class);
 		ratchetCtor.setAccessible(true);
+		Supplier<KeyPair> x25519KeyPairs = () -> x25519KeyPair(random);
 		return (Mode3FullRatchet) ratchetCtor.newInstance(crypto,
-				mlKemProvider);
+				mlKemProvider, x25519KeyPairs);
+	}
+
+	private static KeyPair x25519KeyPair(SecureRandom random) {
+		byte[] priv = new byte[X25519.SCALAR_SIZE];
+		X25519.generatePrivateKey(random, priv);
+		byte[] pub = new byte[X25519.POINT_SIZE];
+		X25519.generatePublicKey(priv, 0, pub, 0);
+		return new KeyPair(new AgreementPublicKey(pub),
+				new AgreementPrivateKey(priv));
 	}
 
 	private static BdfWriterFactory newBdfWriterFactory()

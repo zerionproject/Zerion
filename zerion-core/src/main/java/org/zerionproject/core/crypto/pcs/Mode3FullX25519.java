@@ -10,6 +10,7 @@ import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
+import java.util.function.Supplier;
 
 import javax.annotation.concurrent.Immutable;
 
@@ -20,13 +21,19 @@ import static org.zerionproject.core.api.crypto.pcs.PcsConstants.MODE3_FULL_X255
 class Mode3FullX25519 {
 
 	private final CryptoComponent crypto;
+	private final Supplier<KeyPair> keyPairs;
 
 	Mode3FullX25519(CryptoComponent crypto) {
+		this(crypto, crypto::generateAgreementKeyPair);
+	}
+
+	Mode3FullX25519(CryptoComponent crypto, Supplier<KeyPair> keyPairs) {
 		this.crypto = crypto;
+		this.keyPairs = keyPairs;
 	}
 
 	MlKemKeyPair withFreshKey(MlKemKeyPair mlKem) {
-		KeyPair x = crypto.generateAgreementKeyPair();
+		KeyPair x = keyPairs.get();
 		byte[] pub = x.getPublic().getEncoded();
 		byte[] priv = x.getPrivate().getEncoded();
 		try {
