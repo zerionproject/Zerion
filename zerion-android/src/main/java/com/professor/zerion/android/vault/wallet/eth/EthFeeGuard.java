@@ -35,7 +35,7 @@ public final class EthFeeGuard {
 	public static final int FEE_VERSUS_AMOUNT_PERCENT = 10;
 	static final double HOURLY_RISE = 1.5;
 	static final long HOUR_MS = 3_600_000L;
-	private static final double MAX_RISE_HOURS = 24.0;
+	static final double MAX_RISE_HOURS = 3.0;
 
 	public enum GasKind { ETH_PLAIN, ETH_TO_CONTRACT, TOKEN, ROUTER_DEPOSIT }
 
@@ -165,9 +165,14 @@ public final class EthFeeGuard {
 				.compareTo(lowBase.multiply(BigInteger.valueOf(
 						100 + BASE_DISAGREE_PERCENT))) > 0;
 		boolean tipDisagree = factorApart(normals) || factorApart(fasts);
+		boolean agreeAll = true;
+		for (EthRpc.FeeHistory h : sources) {
+			if (!h.sameAs(sources.get(0))) agreeAll = false;
+		}
 		boolean corroborated = trustedAlone
-				|| (sources.size() >= 2 && !baseDisagree);
+				|| (sources.size() >= 2 && agreeAll);
 		load();
+		if (!corroborated && baseline == null) return null;
 		long now = clock.now();
 		BigInteger base = highBase;
 		boolean riseLimited = false;
@@ -185,10 +190,10 @@ public final class EthFeeGuard {
 			baselineAt = now;
 			save();
 		}
-		BigInteger normal = boundedHigh(normals);
-		BigInteger fast = boundedHigh(fasts).max(normal);
-		return new Estimate(base, normal, fast, baseDisagree || tipDisagree,
-				riseLimited);
+		BigInteger normal = Collections.min(normals);
+		BigInteger fast = Collections.min(fasts).max(normal);
+		return new Estimate(base, normal, fast,
+				!corroborated || baseDisagree || tipDisagree, riseLimited);
 	}
 
 	@Nullable
@@ -236,12 +241,6 @@ public final class EthFeeGuard {
 		BigInteger hi = Collections.max(values);
 		return hi.compareTo(lo.multiply(BigInteger.valueOf(
 				TIP_DISAGREE_FACTOR))) > 0;
-	}
-
-	private static BigInteger boundedHigh(List<BigInteger> values) {
-		BigInteger lo = Collections.min(values);
-		BigInteger hi = Collections.max(values);
-		return hi.min(lo.multiply(BigInteger.valueOf(TIP_DISAGREE_FACTOR)));
 	}
 
 	private static BigInteger scale(BigInteger v, double factor) {

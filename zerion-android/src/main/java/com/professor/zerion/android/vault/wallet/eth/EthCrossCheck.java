@@ -16,8 +16,6 @@ public final class EthCrossCheck {
 
 	public static final int MAX_HEAD_SPREAD = 3;
 	public static final long REVERT_CODE = 3L;
-	public static final long SERVER_ERROR_CODE = -32000L;
-	public static final long VM_ERROR_CODE = -32015L;
 
 	public enum Status { AGREED, DISAGREE, UNAVAILABLE, WRONG_CHAIN }
 
@@ -32,7 +30,7 @@ public final class EthCrossCheck {
 
 		Outcome(Status status, @Nullable T value, List<T> perSource) {
 			this.status = status;
-			this.value = value;
+			this.value = status == Status.AGREED ? value : null;
 			this.perSource = Collections.unmodifiableList(perSource);
 		}
 
@@ -118,9 +116,9 @@ public final class EthCrossCheck {
 		if (trustedAlone ? sources.size() != 1 : sources.size() != 2) {
 			throw new IllegalArgumentException("sources");
 		}
-		if (!trustedAlone && sources.get(0).endpoint()
-				.sameOperator(sources.get(1).endpoint())) {
-			throw new IllegalArgumentException("same operator");
+		if (!trustedAlone && !EthEndpointConfig.pairable(
+				sources.get(0).endpoint(), sources.get(1).endpoint())) {
+			throw new IllegalArgumentException("not independent");
 		}
 		this.sources = Collections.unmodifiableList(new ArrayList<>(sources));
 		this.trustedAlone = trustedAlone;
@@ -133,9 +131,9 @@ public final class EthCrossCheck {
 			EthEndpointConfig.Health health) {
 		if (!plan.complete()) return null;
 		List<EthRpc> rpcs = new ArrayList<>();
-		for (int i = 0; i < plan.sources.size(); i++) {
-			rpcs.add(new EthRpc(transport, plan.sources.get(i),
-					EthTorIsolation.read(walletId, i)));
+		for (EthEndpoint e : plan.sources) {
+			rpcs.add(new EthRpc(transport, e,
+					EthTorIsolation.read(walletId, e)));
 		}
 		return new EthCrossCheck(rpcs, plan.trustedAlone, health);
 	}
@@ -148,6 +146,16 @@ public final class EthCrossCheck {
 		return trustedAlone;
 	}
 
+	public boolean chainVerified() {
+		for (EthRpc rpc : sources) {
+			if (health.state(rpc.endpoint())
+					!= EthEndpointConfig.Health.State.OK) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	public static Status chainOk(EthRpc rpc, EthEndpointConfig.Health health) {
 		try {
 			long id = rpc.chainId();
@@ -156,7 +164,9 @@ public final class EthCrossCheck {
 				return Status.WRONG_CHAIN;
 			}
 			health.markOk(rpc.endpoint());
-			return Status.AGREED;
+			return health.state(rpc.endpoint())
+					== EthEndpointConfig.Health.State.OK
+					? Status.AGREED : Status.WRONG_CHAIN;
 		} catch (EthRpc.RpcException e) {
 			health.markUnreachable(rpc.endpoint());
 			return Status.UNAVAILABLE;
@@ -175,7 +185,12 @@ public final class EthCrossCheck {
 		return out;
 	}
 
+	private <T> Outcome<T> notVerified() {
+		return new Outcome<>(Status.UNAVAILABLE, null, new ArrayList<>());
+	}
+
 	public Outcome<Head> heads() {
+		if (!chainVerified()) return notVerified();
 		List<Long> numbers = new ArrayList<>();
 		for (EthRpc rpc : sources) {
 			try {
@@ -190,11 +205,9 @@ public final class EthCrossCheck {
 		long high = Collections.max(numbers);
 		List<Head> per = new ArrayList<>();
 		for (long n : numbers) per.add(new Head(n, n));
-		Head head = new Head(low, high);
-		if (high - low > MAX_HEAD_SPREAD) {
-			return new Outcome<>(Status.DISAGREE, head, per);
-		}
-		return new Outcome<>(Status.AGREED, head, per);
+		Status s = high - low > MAX_HEAD_SPREAD ? Status.DISAGREE
+				: Status.AGREED;
+		return new Outcome<>(s, new Head(low, high), per);
 	}
 
 	public Outcome<BigInteger> balance(EthAddress owner, long block) {
@@ -227,7 +240,10 @@ public final class EthCrossCheck {
 		return all(rpc -> rpc.getCode(address, block), Arrays::equals);
 	}
 
-	public Outcome<EthNonce.Reading> nonces(EthAddress address) {
+	public Outcome<EthNonce.Reading> nonces(EthAddress address,
+			int unconsumedOwn) {
+		if (unconsumedOwn < 0) throw new IllegalArgumentException("count");
+		if (!chainVerified()) return notVerified();
 		List<BigInteger> pending = new ArrayList<>();
 		List<BigInteger> latest = new ArrayList<>();
 		for (EthRpc rpc : sources) {
@@ -245,35 +261,32 @@ public final class EthCrossCheck {
 		EthNonce.Reading reading = new EthNonce.Reading(pending, latest);
 		List<EthNonce.Reading> per = new ArrayList<>();
 		per.add(reading);
-		return new Outcome<>(Status.AGREED, reading, per);
+		Status s = EthNonce.plausible(reading, unconsumedOwn) ? Status.AGREED
+				: Status.DISAGREE;
+		return new Outcome<>(s, reading, per);
 	}
 
-	public Outcome<List<EthRpc.FeeHistory>> feeHistories() {
-		List<EthRpc.FeeHistory> out = new ArrayList<>();
-		for (EthRpc rpc : sources) {
-			try {
-				out.add(rpc.feeHistory(EthFeeGuard.HISTORY_BLOCKS,
-						EthRpc.Block.latest(), EthFeeGuard.PERCENTILES));
-			} catch (EthRpc.RpcException e) {
-				noteFailure(rpc, e);
-				return new Outcome<>(Status.UNAVAILABLE, null,
-						new ArrayList<>());
-			}
-		}
-		List<List<EthRpc.FeeHistory>> per = new ArrayList<>();
-		per.add(out);
-		return new Outcome<>(Status.AGREED, out, per);
+	public Outcome<EthRpc.FeeHistory> feeHistories(long headLow) {
+		EthRpc.Block at = EthRpc.Block.number(headLow);
+		return all(rpc -> rpc.feeHistory(EthFeeGuard.HISTORY_BLOCKS, at,
+				EthFeeGuard.PERCENTILES), EthRpc.FeeHistory::sameAs);
 	}
 
 	@Nullable
-	public EthFeeGuard.Estimate fees(EthFeeGuard guard) {
-		Outcome<List<EthRpc.FeeHistory>> h = feeHistories();
-		if (!h.agreed() || h.value == null) return null;
-		return guard.estimate(h.value, trustedAlone);
+	public EthFeeGuard.Estimate fees(EthFeeGuard guard, long headLow) {
+		Outcome<EthRpc.FeeHistory> h = feeHistories(headLow);
+		if (h.status == Status.AGREED || h.status == Status.DISAGREE) {
+			return guard.estimate(h.perSource, trustedAlone);
+		}
+		return null;
 	}
 
 	public Simulation simulate(EthAddress from, EthAddress to, BigInteger value,
 			byte[] data) {
+		if (!chainVerified()) {
+			return new Simulation(SimStatus.UNAVAILABLE, new ArrayList<>(),
+					null);
+		}
 		List<BigInteger> estimates = new ArrayList<>();
 		byte[] firstReturn = null;
 		boolean wouldFail = false;
@@ -317,11 +330,11 @@ public final class EthCrossCheck {
 	}
 
 	static boolean isRevert(EthRpc.RpcException e) {
-		return e.errorReply() && (e.code == REVERT_CODE
-				|| e.code == SERVER_ERROR_CODE || e.code == VM_ERROR_CODE);
+		return e.errorReply() && e.code == REVERT_CODE && e.hasData;
 	}
 
 	public Outcome<EthRpc.Receipt> receipt(byte[] txHash) {
+		if (!chainVerified()) return notVerified();
 		List<EthRpc.Receipt> per = new ArrayList<>();
 		for (EthRpc rpc : sources) {
 			try {
@@ -334,8 +347,7 @@ public final class EthCrossCheck {
 		}
 		EthRpc.Receipt first = per.get(0);
 		for (EthRpc.Receipt r : per) {
-			if (first == null ? r != null
-					: r == null || !first.sameInclusion(r)) {
+			if (first == null ? r != null : r == null || !first.sameAs(r)) {
 				return new Outcome<>(Status.DISAGREE, null, per);
 			}
 		}
@@ -408,6 +420,7 @@ public final class EthCrossCheck {
 	}
 
 	private <T> Outcome<T> all(Read<T> read, Same<T> same) {
+		if (!chainVerified()) return notVerified();
 		List<T> per = new ArrayList<>();
 		for (EthRpc rpc : sources) {
 			try {

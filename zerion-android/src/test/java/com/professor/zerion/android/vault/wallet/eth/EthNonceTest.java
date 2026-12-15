@@ -59,12 +59,45 @@ public class EthNonceTest {
 	}
 
 	@Test
-	public void latestAboveAJournalNonceMeansMinedOrReplaced() {
+	public void oneSourceAloneNeverMarksANonceConsumed() {
 		EthNonce.Reading r = reading(6, 6, 5, 5);
-		assertTrue(EthNonce.minedOrReplaced(n(5), r));
+		assertFalse(EthNonce.minedOrReplaced(n(5), r));
+		assertEquals(EthNonce.Inclusion.CHECKING, EthNonce.inclusion(n(5), r));
 		assertFalse(EthNonce.consumedOnAll(n(5), r));
 		assertTrue(EthNonce.consumedOnAll(n(4), r));
-		assertFalse(EthNonce.minedOrReplaced(n(6), r));
+		assertTrue(EthNonce.minedOrReplaced(n(4), r));
+		assertEquals(EthNonce.Inclusion.CONSUMED, EthNonce.inclusion(n(4), r));
+		assertEquals(EthNonce.Inclusion.PENDING, EthNonce.inclusion(n(6), r));
+	}
+
+	@Test
+	public void readingsBeyondWhatOurSendsExplainAreImplausible() {
+		assertTrue(EthNonce.plausible(reading(5, 5, 5, 5), 0));
+		assertTrue(EthNonce.plausible(reading(7, 5, 5, 5), 0));
+		assertFalse(EthNonce.plausible(reading(8, 5, 5, 5), 0));
+		assertTrue(EthNonce.plausible(reading(8, 5, 5, 5), 1));
+		assertFalse(EthNonce.plausible(reading(1005, 1005, 5, 5), 0));
+		assertFalse(EthNonce.plausible(reading(1005, 5, 5, 5), 10));
+		assertFalse("latest values too far apart",
+				EthNonce.plausible(reading(9, 9, 5, 5), 1));
+		assertTrue(EthNonce.plausible(reading(9, 9, 5, 5), 2));
+		try {
+			EthNonce.plausible(reading(5, 5, 5, 5), -1);
+			fail();
+		} catch (IllegalArgumentException expected) {
+		}
+	}
+
+	@Test
+	public void floorCanBeReleasedOnlyAfterADayAboveLatestOnBoth() {
+		long t = 5_000_000L;
+		long day = EthNonce.FLOOR_RELEASE_AFTER_MS;
+		EthNonce.Reading r = reading(5, 5, 5, 5);
+		assertTrue(EthNonce.floorReleasable(n(5), t, t + day, r));
+		assertTrue(EthNonce.floorReleasable(n(9), t, t + day, r));
+		assertFalse(EthNonce.floorReleasable(n(5), t, t + day - 1, r));
+		assertFalse("consumed on one source",
+				EthNonce.floorReleasable(n(5), t, t + day, reading(6, 6, 5, 5)));
 	}
 
 	@Test
@@ -90,8 +123,10 @@ public class EthNonceTest {
 		assertTrue(EthNonce.replaceable(true, false, n(5), r));
 		assertFalse(EthNonce.replaceable(false, false, n(5), r));
 		assertFalse(EthNonce.replaceable(true, true, n(5), r));
+		assertTrue("one source cannot block a speed up",
+				EthNonce.replaceable(true, false, n(5), reading(6, 6, 6, 5)));
 		assertFalse(EthNonce.replaceable(true, false, n(5),
-				reading(6, 6, 6, 5)));
+				reading(6, 6, 6, 6)));
 	}
 
 	@Test
