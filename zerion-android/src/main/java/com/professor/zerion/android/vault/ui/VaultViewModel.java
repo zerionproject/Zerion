@@ -1075,12 +1075,15 @@ public class VaultViewModel extends AndroidViewModel {
 		if (!walletSessionValid()) return null;
 		try {
 			List<WalletRecord> all = walletStore.listWallets();
-			Set<String> ids = new HashSet<>();
-			for (WalletRecord w : all) ids.add(w.id);
-			pruneSeenBalances(ids);
+			Set<String> plain = new HashSet<>();
+			for (WalletRecord w : all) {
+				if (!w.hasPassword) plain.add(w.id);
+			}
+			pruneSeenBalances(plain);
 			Map<String, com.professor.zerion.android.vault.wallet
 					.WalletBalanceCache.Seen> seen = new HashMap<>();
 			for (WalletRecord w : all) {
+				if (w.hasPassword) continue;
 				com.professor.zerion.android.vault.wallet.WalletBalanceCache
 						.Seen s = seenBalances.read(w.id);
 				if (s != null) seen.put(w.id, s);

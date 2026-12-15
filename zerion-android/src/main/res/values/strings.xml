@@ -3502,4 +3502,5 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="xr_send_all_no_fit">The wallet could not fit a payment of everything you can spend together with its fee.</string>
 	<string name="xr_send_all_wallet_says">Wallet message: %1$s</string>
 	<string name="xr_sent_copy_txid">Copy transaction ID</string>
+	<string name="vh_wallet_own_password">This wallet has its own password. Open it to see the balance.</string>
 </resources>

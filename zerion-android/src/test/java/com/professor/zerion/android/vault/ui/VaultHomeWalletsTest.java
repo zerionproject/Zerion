@@ -305,6 +305,95 @@ public class VaultHomeWalletsTest {
 				WalletBalanceCache.ITEM_NAME).isEmpty());
 	}
 
+	@Test
+	public void aWalletWithItsOwnPasswordShowsNoAmountEvenIfOneWasGiven()
+			throws Exception {
+		JSONObject settings = new JSONObject();
+		settings.put("priceRates", "{\"EUR\":50000}");
+		settings.put("priceAt", NOW);
+		List<VaultHomeWallets.Row> rows = VaultHomeWallets.rows(
+				Arrays.asList(new WalletRecord("b1", WalletCoin.BTC, "Locked",
+						0, true),
+						new WalletRecord("x1", WalletCoin.XMR, "Savings", 0,
+								true)),
+				merge(seen("b1", 4_120_000L, NOW), seen("x1", 9L, NOW)),
+				settings, VaultHomeWallets.fiatFrom(settings, NOW));
+		FragmentActivity a = host();
+		for (VaultHomeWallets.Row row : rows) {
+			assertEquals(VaultHomeWallets.State.OWN_PASSWORD, row.state);
+			assertFalse(row.showsAmount());
+			assertFalse(row.showsFiat());
+			View v = bound(a, row);
+			assertEquals(View.GONE,
+					v.findViewById(R.id.vh_wallet_balance).getVisibility());
+			assertEquals(View.GONE,
+					v.findViewById(R.id.vh_wallet_fiat).getVisibility());
+			assertEquals(a.getString(R.string.vh_wallet_own_password),
+					text(v, R.id.vh_wallet_line));
+		}
+	}
+
+	@Test
+	public void theHomeRemovesAStoredBalanceOfAWalletWithItsOwnPassword()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "wallet-pass");
+		String locked = rig.store.createWallet(WalletCoin.BTC, "Locked",
+				WORDS.toCharArray(), "own wallet pass".toCharArray());
+		rig.store.writeWalletSecret(locked, WalletBalanceCache.ITEM_NAME,
+				new byte[17]);
+		vm.loadHomeWallets();
+		settle();
+		List<VaultHomeWallets.Row> rows = vm.getHomeWallets().getValue();
+		assertEquals(locked, rows.get(0).walletId);
+		assertEquals(VaultHomeWallets.State.OWN_PASSWORD, rows.get(0).state);
+		assertFalse(rows.get(0).showsAmount());
+		assertTrue(rig.store.walletIdsWithSecret(
+				WalletBalanceCache.ITEM_NAME).isEmpty());
+	}
+
+	@Test
+	public void aBitcoinWalletWithItsOwnPasswordIsNeverStoredAfterASync()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "wallet-pass");
+		String locked = rig.store.createWallet(WalletCoin.BTC, "Locked",
+				WORDS.toCharArray(), "own wallet pass".toCharArray());
+		setCurrentWallet(vm, locked);
+		VaultViewModelRig.invoke(vm, "rememberSeenBtc",
+				new Class<?>[] {long.class}, 900L);
+		assertTrue(rig.store.walletIdsWithSecret(
+				WalletBalanceCache.ITEM_NAME).isEmpty());
+	}
+
+	@Test
+	public void addingAPasswordToAWalletRemovesItsStoredBalance()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "wallet-pass");
+		String id = rig.store.createWallet(WalletCoin.BTC, "Daily",
+				WORDS.toCharArray(), null);
+		new WalletBalanceCache(rig.store, () -> rig.vault.unlocked)
+				.remember(id, 700L);
+		assertEquals(Collections.singletonList(id), rig.store
+				.walletIdsWithSecret(WalletBalanceCache.ITEM_NAME));
+		vm.changeBtcWalletPassword(id, "Daily", new char[0],
+				"own wallet pass".toCharArray());
+		settle();
+		List<WalletRecord> now = rig.store.listWallets();
+		assertEquals(1, now.size());
+		assertTrue(now.get(0).hasPassword);
+		assertTrue(rig.store.walletIdsWithSecret(
+				WalletBalanceCache.ITEM_NAME).isEmpty());
+		vm.loadHomeWallets();
+		settle();
+		assertEquals(VaultHomeWallets.State.OWN_PASSWORD,
+				vm.getHomeWallets().getValue().get(0).state);
+	}
+
 	private static void setCurrentWallet(VaultViewModel vm, String id)
 			throws Exception {
 		java.lang.reflect.Field f =

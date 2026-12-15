@@ -196,6 +196,21 @@ public class VaultSeenBalanceStorageTest {
 	}
 
 	@Test
+	public void aWalletWithItsOwnPasswordGetsNoSeenBalanceInTheVault()
+			throws Exception {
+		VaultManager m = process();
+		m.createVault(PASSWORD.clone());
+		WalletStore store = new WalletStore(m);
+		String id = store.createWallet(WalletCoin.BTC, "Locked",
+				WORDS.toCharArray(), "own wallet pass 7&Kp".toCharArray());
+		WalletBalanceCache cache = new WalletBalanceCache(store, m::isUnlocked);
+		assertFalse(cache.remember(id, AMOUNT));
+		assertNull(cache.read(id));
+		assertTrue(store.walletIdsWithSecret(WalletBalanceCache.ITEM_NAME)
+				.isEmpty());
+	}
+
+	@Test
 	public void deletingTheWalletRemovesItsSeenBalanceFromTheVault()
 			throws Exception {
 		VaultManager m = process();

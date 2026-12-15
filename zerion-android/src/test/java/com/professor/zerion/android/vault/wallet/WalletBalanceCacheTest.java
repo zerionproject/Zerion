@@ -34,6 +34,12 @@ public class WalletBalanceCacheTest {
 		return new WalletBalanceCache(store, () -> vault.unlocked, now::get);
 	}
 
+	private static String wallet(WalletStore store, String name)
+			throws Exception {
+		return store.createWallet(WalletCoin.BTC, name, WORDS.toCharArray(),
+				null);
+	}
+
 	private static int seenItems(InMemoryVault vault) {
 		int n = 0;
 		for (VaultItem i : vault.list()) {
@@ -71,10 +77,11 @@ public class WalletBalanceCacheTest {
 		InMemoryVault vault = new InMemoryVault();
 		WalletStore store = new WalletStore(vault.manager);
 		WalletBalanceCache cache = cache(vault, store);
-		cache.remember("w1", 100L);
+		String w1 = wallet(store, "Main");
+		cache.remember(w1, 100L);
 		now.addAndGet(30_000L);
-		assertTrue(cache.remember("w1", 250L));
-		WalletBalanceCache.Seen seen = cache.read("w1");
+		assertTrue(cache.remember(w1, 250L));
+		WalletBalanceCache.Seen seen = cache.read(w1);
 		assertNotNull(seen);
 		assertEquals(250L, seen.amount);
 		assertEquals(now.get(), seen.at);
@@ -87,14 +94,15 @@ public class WalletBalanceCacheTest {
 		InMemoryVault vault = new InMemoryVault();
 		WalletStore store = new WalletStore(vault.manager);
 		WalletBalanceCache cache = cache(vault, store);
+		String w1 = wallet(store, "Main");
 		long first = now.get();
-		assertTrue(cache.remember("w1", 100L));
+		assertTrue(cache.remember(w1, 100L));
 		now.addAndGet(60_000L);
-		assertFalse(cache.remember("w1", 100L));
-		assertEquals(first, cache.read("w1").at);
+		assertFalse(cache.remember(w1, 100L));
+		assertEquals(first, cache.read(w1).at);
 		now.addAndGet(WalletBalanceCache.REWRITE_AFTER_MS);
-		assertTrue(cache.remember("w1", 100L));
-		assertEquals(now.get(), cache.read("w1").at);
+		assertTrue(cache.remember(w1, 100L));
+		assertEquals(now.get(), cache.read(w1).at);
 	}
 
 	@Test
@@ -103,13 +111,15 @@ public class WalletBalanceCacheTest {
 		InMemoryVault vault = new InMemoryVault();
 		WalletStore store = new WalletStore(vault.manager);
 		WalletBalanceCache cache = cache(vault, store);
-		cache.remember("w1", 100L);
+		String w1 = wallet(store, "Main");
+		String w2 = wallet(store, "Other");
+		cache.remember(w1, 100L);
 		vault.unlocked = false;
-		assertNull(cache.read("w1"));
-		assertFalse(cache.remember("w2", 300L));
+		assertNull(cache.read(w1));
+		assertFalse(cache.remember(w2, 300L));
 		vault.unlocked = true;
-		assertNull(cache.read("w2"));
-		assertEquals(100L, cache.read("w1").amount);
+		assertNull(cache.read(w2));
+		assertEquals(100L, cache.read(w1).amount);
 	}
 
 	@Test
@@ -117,11 +127,12 @@ public class WalletBalanceCacheTest {
 		InMemoryVault vault = new InMemoryVault();
 		WalletStore store = new WalletStore(vault.manager);
 		WalletBalanceCache cache = cache(vault, store);
-		cache.remember("w1", 100L);
+		String w1 = wallet(store, "Main");
+		cache.remember(w1, 100L);
 		assertTrue(cache.holdsMemory());
 		cache.forgetMemory();
 		assertFalse(cache.holdsMemory());
-		assertTrue(cache.remember("w1", 100L));
+		assertTrue(cache.remember(w1, 100L));
 	}
 
 	@Test
@@ -149,9 +160,10 @@ public class WalletBalanceCacheTest {
 		InMemoryVault vault = new InMemoryVault();
 		WalletStore store = new WalletStore(vault.manager);
 		WalletBalanceCache cache = cache(vault, store);
-		cache.remember("w1", 7L);
-		cache.forget("w1");
-		assertNull(cache.read("w1"));
+		String w1 = wallet(store, "Main");
+		cache.remember(w1, 7L);
+		cache.forget(w1);
+		assertNull(cache.read(w1));
 		assertEquals(0, seenItems(vault));
 		assertFalse(cache.holdsMemory());
 	}
@@ -177,7 +189,46 @@ public class WalletBalanceCacheTest {
 	public void negativeAmountsAreNotStored() throws Exception {
 		InMemoryVault vault = new InMemoryVault();
 		WalletStore store = new WalletStore(vault.manager);
-		assertFalse(cache(vault, store).remember("w1", -5L));
+		assertFalse(cache(vault, store).remember(wallet(store, "Main"), -5L));
+		assertEquals(0, seenItems(vault));
+	}
+
+	@Test
+	public void aWalletWithItsOwnPasswordNeverGetsASeenBalance()
+			throws Exception {
+		InMemoryVault vault = new InMemoryVault();
+		WalletStore store = new WalletStore(vault.manager);
+		String locked = store.createWallet(WalletCoin.BTC, "Locked",
+				WORDS.toCharArray(), "wallet own pass".toCharArray());
+		store.writeWalletSecret(locked, WalletBalanceCache.ITEM_NAME,
+				WalletBalanceCache.encode(55L, now.get()));
+		assertEquals(1, seenItems(vault));
+		WalletBalanceCache cache = cache(vault, store);
+		assertFalse(cache.remember(locked, 99L));
+		assertEquals(0, seenItems(vault));
+		assertNull(cache.read(locked));
+		assertFalse(cache.remember(locked, 99L));
+		assertEquals(0, seenItems(vault));
+		cache.forgetMemory();
+		assertFalse(cache.holdsMemory());
+	}
+
+	@Test
+	public void aMoneroWalletWithItsOwnPasswordNeverGetsASeenBalance()
+			throws Exception {
+		InMemoryVault vault = new InMemoryVault();
+		WalletStore store = new WalletStore(vault.manager);
+		String xmr = store.createWallet(WalletCoin.XMR, "Savings",
+				WORDS.toCharArray(), "wallet own pass".toCharArray());
+		assertFalse(cache(vault, store).remember(xmr, 1_000L));
+		assertEquals(0, seenItems(vault));
+	}
+
+	@Test
+	public void anUnknownWalletGetsNoSeenBalance() throws Exception {
+		InMemoryVault vault = new InMemoryVault();
+		WalletStore store = new WalletStore(vault.manager);
+		assertFalse(cache(vault, store).remember("not-a-wallet", 5L));
 		assertEquals(0, seenItems(vault));
 	}
 }

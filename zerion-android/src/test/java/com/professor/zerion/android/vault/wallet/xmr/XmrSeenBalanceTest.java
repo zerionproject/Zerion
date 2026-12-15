@@ -1,6 +1,8 @@
 package com.professor.zerion.android.vault.wallet.xmr;
 
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
+import com.professor.zerion.android.vault.wallet.WalletRecord;
 
 import org.junit.After;
 import org.junit.Before;
@@ -54,6 +56,9 @@ public class XmrSeenBalanceTest {
 		}).when(gate).addLockListener(any());
 		store = mock(XmrStore.class);
 		when(store.settingsMonitor()).thenReturn(new Object());
+		when(store.listWallets()).thenReturn(java.util.Arrays.asList(
+				new WalletRecord("x1", WalletCoin.XMR, "Plain", 0, false),
+				new WalletRecord("x2", WalletCoin.XMR, "Savings", 0, true)));
 		mgr = new XmrWalletManager(tmpBase, gate, store,
 				new FakeMoneroEngine(), Runnable::run);
 	}
@@ -72,6 +77,15 @@ public class XmrSeenBalanceTest {
 		assertTrue(cache.remember("x1", 1_000_000_000_000L));
 		verify(store).writeWalletSecret(eq("x1"),
 				eq(WalletBalanceCache.ITEM_NAME), any());
+	}
+
+	@Test
+	public void aMoneroWalletWithItsOwnPasswordIsNeverStoredAndLosesAnOldValue()
+			throws Exception {
+		assertFalse(mgr.seenBalanceCache().remember("x2", 1_000L));
+		verify(store, never()).writeWalletSecret(eq("x2"), anyString(),
+				any());
+		verify(store).removeWalletSecret("x2", WalletBalanceCache.ITEM_NAME);
 	}
 
 	@Test

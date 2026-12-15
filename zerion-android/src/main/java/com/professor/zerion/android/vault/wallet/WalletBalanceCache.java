@@ -7,7 +7,10 @@ import org.briarproject.nullsafety.NotNullByDefault;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
@@ -37,6 +40,7 @@ public final class WalletBalanceCache {
 	private final BooleanSupplier open;
 	private final LongSupplier clock;
 	private final Map<String, Seen> written = new HashMap<>();
+	private final Set<String> ownPassword = new HashSet<>();
 
 	public WalletBalanceCache(XmrStore store, BooleanSupplier open) {
 		this(store, open, System::currentTimeMillis);
@@ -60,6 +64,19 @@ public final class WalletBalanceCache {
 					&& now - last.at < REWRITE_AFTER_MS) {
 				return false;
 			}
+			if (ownPassword.contains(walletId)) return false;
+		}
+		Boolean plain = withoutOwnPassword(walletId);
+		if (plain == null) return false;
+		if (!plain) {
+			try {
+				forget(walletId);
+			} catch (Throwable ignored) {
+			}
+			synchronized (written) {
+				ownPassword.add(walletId);
+			}
+			return false;
 		}
 		byte[] value = encode(amount, now);
 		try {
@@ -109,13 +126,28 @@ public final class WalletBalanceCache {
 	public void forgetMemory() {
 		synchronized (written) {
 			written.clear();
+			ownPassword.clear();
 		}
 	}
 
 	public boolean holdsMemory() {
 		synchronized (written) {
-			return !written.isEmpty();
+			return !written.isEmpty() || !ownPassword.isEmpty();
 		}
+	}
+
+	@Nullable
+	private Boolean withoutOwnPassword(String walletId) {
+		List<WalletRecord> all;
+		try {
+			all = quietly(store::listWallets);
+		} catch (Throwable e) {
+			return null;
+		}
+		for (WalletRecord w : all) {
+			if (w.id.equals(walletId)) return !w.hasPassword;
+		}
+		return null;
 	}
 
 	static byte[] encode(long amount, long at) {

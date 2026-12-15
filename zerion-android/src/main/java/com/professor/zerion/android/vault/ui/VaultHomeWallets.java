@@ -32,7 +32,7 @@ public final class VaultHomeWallets {
 	private static final long HOUR_MS = 60L * MINUTE_MS;
 	private static final long DAY_MS = 24L * HOUR_MS;
 
-	public enum State { CLOSED, NO_WALLET, NOT_OPENED, SEEN }
+	public enum State { CLOSED, NO_WALLET, NOT_OPENED, OWN_PASSWORD, SEEN }
 
 	public static final class Row {
 
@@ -109,7 +109,10 @@ public final class VaultHomeWallets {
 				any = true;
 				String name = displayName(settings, w);
 				WalletBalanceCache.Seen s = seen.get(w.id);
-				if (s == null) {
+				if (w.hasPassword) {
+					out.add(new Row(coin, w.id, name, State.OWN_PASSWORD, 0, 0,
+							0, ""));
+				} else if (s == null) {
 					out.add(new Row(coin, w.id, name, State.NOT_OPENED, 0, 0,
 							0, ""));
 				} else {
@@ -214,6 +217,8 @@ public final class VaultHomeWallets {
 				return seenText(res, row.at, now);
 			case NOT_OPENED:
 				return res.getString(R.string.vh_wallet_not_opened);
+			case OWN_PASSWORD:
+				return res.getString(R.string.vh_wallet_own_password);
 			case NO_WALLET:
 				return res.getString(R.string.vh_wallet_none);
 			default:
