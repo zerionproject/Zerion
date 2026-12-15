@@ -20,6 +20,8 @@ public final class EthAddressGuard {
 	private static final List<EthAddress> ROUTERS =
 			Collections.unmodifiableList(Arrays.asList(
 					pinned(ROUTER_V4_1), pinned(ROUTER_V6_1)));
+	private static final List<EthAddress> DEPOSIT_ROUTERS =
+			Collections.singletonList(pinned(ROUTER_V4_1));
 
 	public enum Verdict {
 		OK,
@@ -67,6 +69,10 @@ public final class EthAddressGuard {
 
 	public static List<EthAddress> routers() {
 		return ROUTERS;
+	}
+
+	public static List<EthAddress> depositRouters() {
+		return DEPOSIT_ROUTERS;
 	}
 
 	public static Result checkInput(String text, EthAddress own,

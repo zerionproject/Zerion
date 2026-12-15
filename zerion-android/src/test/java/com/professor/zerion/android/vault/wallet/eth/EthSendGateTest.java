@@ -99,9 +99,12 @@ public class EthSendGateTest {
 		EthSendGate kept = new EthSendGate(f.store::loadMnemonicChars, f.guard,
 				f.monotonic::get, f.vault, true);
 		assertTrue(WalletLockHooks.isRegistered(kept));
+		assertEquals(2, f.vault.listeners.size());
 		kept.close();
 		assertFalse(WalletLockHooks.isRegistered(kept));
-		assertEquals(2, f.vault.listeners.size());
+		assertEquals(1, f.vault.listeners.size());
+		f.gate.close();
+		assertTrue(f.vault.listeners.isEmpty());
 	}
 
 	@Test
@@ -119,6 +122,20 @@ public class EthSendGateTest {
 		} finally {
 			kept.close();
 		}
+	}
+
+	@Test
+	public void aStoredPhraseThatDoesNotMatchTheAddressIsRefused()
+			throws Exception {
+		EthFixture f = new EthFixture();
+		EthSendPlan plan = f.prepareEth();
+		f.store.mnemonics.put(f.walletId, ("zoo zoo zoo zoo zoo zoo zoo zoo "
+				+ "zoo zoo zoo wrong").toCharArray());
+		reason(EthWalletException.Reason.ADDRESS_MISMATCH,
+				() -> f.gate.authorize(plan, null));
+		assertNull(f.gate.activeAuthorization());
+		char[] loaded = f.store.handedOut.get(f.store.handedOut.size() - 1);
+		assertArrayEquals(new char[loaded.length], loaded);
 	}
 
 	@Test

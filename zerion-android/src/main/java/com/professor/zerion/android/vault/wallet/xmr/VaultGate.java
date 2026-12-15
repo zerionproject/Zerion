@@ -9,4 +9,7 @@ public interface VaultGate {
 	long getLockGeneration();
 
 	void addLockListener(Runnable listener);
+
+	default void removeLockListener(Runnable listener) {
+	}
 }

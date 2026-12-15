@@ -241,23 +241,72 @@ public class EthWalletTest {
 		assertEquals(1, rows.size());
 		assertEquals(WalletBalanceCache.Asset.ETH, rows.get(0).asset);
 		assertEquals(ETH.multiply(BigInteger.valueOf(2)), rows.get(0).amount);
-		assertEquals(BigInteger.valueOf(1001), rows.get(0).fromBlock);
-		assertEquals(BigInteger.valueOf(1050), rows.get(0).block);
+		assertEquals(BigInteger.valueOf(989), rows.get(0).fromBlock);
+		assertEquals(BigInteger.valueOf(1038), rows.get(0).block);
 		assertNull(rows.get(0).counterparty);
 	}
 
 	@Test
-	public void malformedLogsLeaveHistoryUntouched() throws Exception {
+	public void aFailingRangeBecomesAVisibleGapInsteadOfFreezingHistory()
+			throws Exception {
 		EthFixture f = new EthFixture();
-		f.wallet.verifyTokens();
 		f.source.logs.add(new EthChainSource.Log(OTHER, Arrays.asList(
 				EthTokens.transferTopic(), Abi.addressWord(OTHER),
 				Abi.addressWord(OWN)), FakeChainSource.word(5),
 				EthJournalTest.hash(1), 0, BigInteger.valueOf(700)));
+		for (int i = 1; i < EthHistoryScanner.MAX_RANGE_FAILURES; i++) {
+			f.wallet.poll();
+			EthHistory h = f.journals.readHistory(f.walletId);
+			assertNotNull(h);
+			assertEquals(BigInteger.valueOf(699), h.scannedTo);
+			assertEquals(i, h.failures);
+		}
+		f.wallet.poll();
+		EthHistory h = f.journals.readHistory(f.walletId);
+		assertNotNull(h);
+		assertEquals(BigInteger.valueOf(988), h.scannedTo);
+		assertEquals(0, h.failures);
+		List<EthWallet.HistoryRow> rows = f.wallet.history();
+		assertEquals(1, rows.size());
+		assertEquals(EthWallet.HistoryRow.Direction.GAP, rows.get(0).direction);
+		assertEquals(BigInteger.valueOf(700), rows.get(0).fromBlock);
+		assertEquals(BigInteger.valueOf(799), rows.get(0).block);
+		for (BigInteger[] r : f.source.logRanges) {
+			assertTrue(r[1].subtract(r[0]).compareTo(BigInteger.valueOf(100))
+					< 0);
+			assertTrue(r[1].compareTo(BigInteger.valueOf(988)) <= 0);
+		}
+	}
+
+	@Test
+	public void historyWaitsForEveryTokenAndForTheHeadBeforeReadingBalances()
+			throws Exception {
+		EthFixture f = new EthFixture();
+		f.source.token(EthTokens.DAI, 8, "DAI");
 		f.wallet.poll();
 		EthHistory h = f.journals.readHistory(f.walletId);
 		assertNotNull(h);
 		assertNull(h.scannedTo);
+		assertTrue(f.source.logRanges.isEmpty());
+
+		EthFixture far = new EthFixture();
+		far.source.head = BigInteger.valueOf(100_000);
+		far.source.finalized = BigInteger.valueOf(99_900);
+		far.wallet.poll();
+		EthHistory behind = far.journals.readHistory(far.walletId);
+		assertNotNull(behind);
+		assertEquals(BigInteger.valueOf(500 + 100
+				* EthHistoryScanner.CHUNKS_PER_SCAN - 1), behind.scannedTo);
+		assertNull(behind.baselineBlock);
+		assertTrue(far.source.balanceBlocks.isEmpty());
+		for (int i = 0; i < 60; i++) far.wallet.poll();
+		EthHistory caught = far.journals.readHistory(far.walletId);
+		assertNotNull(caught);
+		assertEquals(BigInteger.valueOf(99_988), caught.scannedTo);
+		assertEquals(BigInteger.valueOf(99_988), caught.baselineBlock);
+		for (BigInteger b : far.source.balanceBlocks) {
+			assertEquals(BigInteger.valueOf(99_988), b);
+		}
 	}
 
 	@Test
@@ -358,5 +407,220 @@ public class EthWalletTest {
 				c.rates.get(WalletBalanceCache.Asset.DAI, "EUR"));
 		settings.removeWallet("abc");
 		assertNull(settings.address("abc"));
+	}
+
+	@Test
+	public void sendRechecksThePlanAgainstTheJournal() throws Exception {
+		EthFixture f = new EthFixture();
+		EthSendPlan first = f.prepareEth();
+		EthSendPlan stale = f.prepareEth();
+		assertEquals(first.firstNonce(), stale.firstNonce());
+		f.wallet.send(f.gate, f.gate.authorize(first, null), first);
+		EthSendGate.Authorization auth = f.gate.authorize(stale, null);
+		reason(EthWalletException.Reason.REVIEW_AGAIN,
+				() -> f.wallet.send(f.gate, auth, stale));
+		assertTrue(auth.isInvalidated());
+		assertEquals(1, f.source.broadcasts.size());
+
+		byte[] hash = Keccak.hash(f.source.broadcasts.get(0));
+		EthSendPlan speed = f.wallet.prepareSpeedUp(hash);
+		EthTx t = speed.steps().get(0).tx;
+		EthTx moved = EthTx.mainnet(t.nonce().add(BigInteger.ONE),
+				t.maxPriorityFeePerGas(), t.maxFeePerGas(),
+				EthSendPlan.GAS_PLAIN, OWN, BigInteger.ZERO, new byte[0]);
+		EthSendPlan elsewhere = EthSendPlan.create(f.walletId, OWN,
+				EthSendPlan.Purpose.CANCEL, Collections.singletonList(
+						new EthSendPlan.Step(EthJournal.Kind.CANCEL, moved, null,
+								OWN, BigInteger.ZERO, false)), hash, null, null,
+				java.util.EnumSet.noneOf(EthSendPlan.Warning.class),
+				EthSendPlan.GWEI);
+		EthSendGate.Authorization wrongNonce =
+				f.gate.authorize(elsewhere, null);
+		reason(EthWalletException.Reason.REVIEW_AGAIN,
+				() -> f.wallet.send(f.gate, wrongNonce, elsewhere));
+
+		f.source.receipt(hash, 1, 995, (byte) 2, Collections.emptyList());
+		f.wallet.poll();
+		EthSendGate.Authorization late = f.gate.authorize(speed, null);
+		reason(EthWalletException.Reason.REVIEW_AGAIN,
+				() -> f.wallet.send(f.gate, late, speed));
+		assertEquals(1, f.source.broadcasts.size());
+	}
+
+	@Test
+	public void anUnrecordedNotSentStaysQueuedAndBlocksNewSends()
+			throws Exception {
+		EthFixture f = new EthFixture();
+		EthSendPlan plan = f.prepareEth();
+		EthSendGate.Authorization auth = f.gate.authorize(plan, null);
+		f.source.outcome = EthChainSource.Broadcast.Outcome.NOT_SENT;
+		f.store.failAfter = f.store.writes + 1;
+		EthWallet.SendResult result = f.wallet.send(f.gate, auth, plan);
+		assertEquals(Collections.singletonList(EthJournal.State.SIGNED),
+				result.states);
+		assertTrue(result.anySent());
+		byte[] hash = result.txHashes().get(0);
+		assertEquals(EthJournal.State.SIGNED, f.journal().find(hash).state);
+		f.store.failAfter = -1;
+		reason(EthWalletException.Reason.QUEUED_SEND_PENDING, f::prepareEth);
+
+		EthSendPlan cancel = f.wallet.prepareCancel(hash);
+		assertEquals(plan.firstNonce(), cancel.firstNonce());
+		f.source.outcome = EthChainSource.Broadcast.Outcome.ACCEPTED;
+		f.wallet.send(f.gate, f.gate.authorize(cancel, null), cancel);
+		assertEquals(2, f.source.broadcasts.size());
+		f.wallet.poll();
+		assertEquals(2, f.source.broadcasts.size());
+		assertEquals(EthJournal.State.SIGNED, f.journal().find(hash).state);
+		assertFalse(f.journal().hasQueued());
+		f.prepareEth();
+
+		EthFixture g = new EthFixture();
+		EthSendPlan p = g.prepareEth();
+		EthSendGate.Authorization a = g.gate.authorize(p, null);
+		g.source.outcome = EthChainSource.Broadcast.Outcome.NOT_SENT;
+		g.store.failAfter = g.store.writes + 1;
+		byte[] queued = g.wallet.send(g.gate, a, p).txHashes().get(0);
+		g.store.failAfter = -1;
+		g.source.outcome = EthChainSource.Broadcast.Outcome.ACCEPTED;
+		g.wallet.poll();
+		assertEquals(2, g.source.broadcasts.size());
+		assertArrayEquals(g.source.broadcasts.get(0),
+				g.source.broadcasts.get(1));
+		assertEquals(EthJournal.State.SENT, g.journal().find(queued).state);
+		g.prepareEth();
+	}
+
+	@Test
+	public void twoWalletObjectsNeverLoseEachOthersJournalUpdates()
+			throws Exception {
+		EthFixture f = new EthFixture();
+		EthWallet second = new EthWallet(f.walletId, OWN, f.source,
+				new EthJournalStore(f.store), null, BigInteger.valueOf(500),
+				f.wall::get);
+		java.util.concurrent.CountDownLatch inBroadcast =
+				new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.CountDownLatch release =
+				new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.CountDownLatch polled =
+				new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.atomic.AtomicBoolean once =
+				new java.util.concurrent.atomic.AtomicBoolean();
+		f.source.onBroadcast = () -> {
+			if (!once.compareAndSet(false, true)) return;
+			inBroadcast.countDown();
+			try {
+				release.await();
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
+		};
+		EthSendPlan plan = f.prepareEth();
+		EthSendGate.Authorization auth = f.gate.authorize(plan, null);
+		java.util.concurrent.atomic.AtomicReference<Exception> failure =
+				new java.util.concurrent.atomic.AtomicReference<>();
+		Thread sender = new Thread(() -> {
+			try {
+				f.wallet.send(f.gate, auth, plan);
+			} catch (Exception e) {
+				failure.set(e);
+			}
+		});
+		sender.start();
+		assertTrue(inBroadcast.await(10, java.util.concurrent.TimeUnit.SECONDS));
+		Thread poller = new Thread(() -> {
+			try {
+				second.poll();
+			} catch (Exception e) {
+				failure.set(e);
+			}
+			polled.countDown();
+		});
+		poller.start();
+		assertFalse(polled.await(300,
+				java.util.concurrent.TimeUnit.MILLISECONDS));
+		release.countDown();
+		sender.join(10_000);
+		poller.join(10_000);
+		assertNull(failure.get());
+		assertEquals(1, f.source.broadcasts.size());
+		EthJournal.Record r = f.journal().find(
+				Keccak.hash(f.source.broadcasts.get(0)));
+		assertNotNull(r);
+		assertEquals(EthJournal.State.SENT, r.state);
+	}
+
+	@Test
+	public void pendingSendsCountAgainstTheBalance() throws Exception {
+		EthFixture f = new EthFixture();
+		BigInteger half = ETH.divide(BigInteger.valueOf(2));
+		EthSendPlan p0 = f.wallet.prepare(f.eth(half), null, "USD");
+		f.wallet.send(f.gate, f.gate.authorize(p0, null), p0);
+		reason(EthWalletException.Reason.INSUFFICIENT_FUNDS,
+				() -> f.wallet.prepare(f.eth(half), null, "USD"));
+		f.wallet.prepare(f.eth(ETH.divide(BigInteger.TEN)), null, "USD");
+
+		EthFixture g = new EthFixture();
+		g.source.estimate = BigInteger.valueOf(50_000);
+		BigInteger dai = ETH.multiply(BigInteger.TEN);
+		g.source.tokenBalance(EthTokens.DAI, OWN, dai);
+		EthSendPlan p = g.wallet.prepare(g.token(WalletBalanceCache.Asset.DAI,
+				BigInteger.valueOf(6).multiply(ETH)), null, "USD");
+		g.wallet.send(g.gate, g.gate.authorize(p, null), p);
+		reason(EthWalletException.Reason.INSUFFICIENT_FUNDS, () ->
+				g.wallet.prepare(g.token(WalletBalanceCache.Asset.DAI,
+						BigInteger.valueOf(5).multiply(ETH)), null, "USD"));
+		g.wallet.prepare(g.token(WalletBalanceCache.Asset.DAI,
+				BigInteger.valueOf(4).multiply(ETH)), null, "USD");
+	}
+
+	@Test
+	public void storedAddressIsVerifiedAndDeleteRemovesEverything()
+			throws Exception {
+		EthFakeStore store = new EthFakeStore();
+		EthSettings settings = new EthSettings(store);
+		EthJournalStore journals = new EthJournalStore(store);
+		String id = EthWalletSetup.create(store, settings, "Main",
+				EthFakeStore.WORDS.toCharArray(), "pw".toCharArray(), null);
+		assertEquals(OWN, EthWalletSetup.verifiedAddress(store, settings, id,
+				"pw".toCharArray()));
+		char[] loaded = store.handedOut.get(store.handedOut.size() - 1);
+		assertArrayEquals(new char[loaded.length], loaded);
+		try {
+			EthWalletSetup.verifiedAddress(store, settings, id,
+					"no".toCharArray());
+			fail();
+		} catch (EthWalletException e) {
+			assertEquals(EthWalletException.Reason.WRONG_PASSWORD, e.reason());
+		}
+		settings.saveWallet(id, "Main", DEST, null);
+		try {
+			EthWalletSetup.verifiedAddress(store, settings, id,
+					"pw".toCharArray());
+			fail();
+		} catch (EthWalletException e) {
+			assertEquals(EthWalletException.Reason.ADDRESS_MISMATCH, e.reason());
+		}
+
+		journals.writeDurably(id, EthJournal.empty().put(
+				EthJournalTest.record(1, 1)));
+		assertTrue(journals.writeHistory(id, EthHistory.empty()));
+		EthWalletSetup.delete(store, settings, journals, null, id);
+		assertTrue(store.wallets.isEmpty());
+		assertTrue(store.secrets.isEmpty());
+		assertNull(settings.address(id));
+		assertFalse(settings.journalExists(id));
+		assertEquals(EthJournalStore.Kind.ABSENT, journals.read(id).kind);
+	}
+
+	@Test
+	public void pricesExistOnlyForDollarsAndEuros() throws Exception {
+		EthPrice.Rates rates = EthPrice.Rates.parse("ETH:USD:3000;ETH:EUR:2800");
+		assertEquals(new BigDecimal("3000"),
+				rates.get(WalletBalanceCache.Asset.ETH, "USD"));
+		assertEquals(new BigDecimal("2800"),
+				rates.get(WalletBalanceCache.Asset.ETH, "EUR"));
+		assertNull(rates.get(WalletBalanceCache.Asset.ETH, "GBP"));
+		assertNull(rates.fiatValue(WalletBalanceCache.Asset.ETH, ETH, "CHF"));
 	}
 }

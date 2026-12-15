@@ -42,8 +42,11 @@ public class EthJournalTest {
 		EthJournal.Record b = record(2, 5).included(EthJournal.State.CONFIRMED,
 				BigInteger.valueOf(77), hash(9), BigInteger.valueOf(210_000),
 				EthJournal.Outcome.SUCCEEDED, 1002);
-		EthJournal.Record c = record(3, 4).replacedBy(hash(2), 1003);
-		EthJournal j = EthJournal.empty().put(a).put(b).put(c);
+		EthJournal.Record c = record(3, 4).replacedBy(hash(2),
+				BigInteger.valueOf(990), 1003).settled(1004);
+		EthJournal.Record d = record(4, 6).unmined(EthJournal.State.SENT, 1001)
+				.dropCandidate(BigInteger.valueOf(880), 1005);
+		EthJournal j = EthJournal.empty().put(a).put(b).put(c).put(d);
 		EthJournal back = EthJournal.fromBytes(j.toBytes());
 		assertEquals(j.serialize(), back.serialize());
 		EthJournal.Record rb = back.find(hash(2));
@@ -55,7 +58,10 @@ public class EthJournalTest {
 		assertArrayEquals(new byte[] {2, 3, 4}, back.find(hash(1)).raw());
 		assertNull(back.find(hash(3)).raw());
 		assertArrayEquals(hash(2), back.find(hash(3)).replacedBy);
-		assertEquals(2, back.active().size());
+		assertFalse(back.find(hash(3)).watched());
+		assertEquals(BigInteger.valueOf(880), back.find(hash(4)).watchBlock);
+		assertNull(back.find(hash(1)).watchBlock);
+		assertEquals(3, back.active().size());
 	}
 
 	@Test
@@ -85,24 +91,31 @@ public class EthJournalTest {
 	@Test
 	public void localFloorIgnoresOnlyNotSent() {
 		EthJournal j = EthJournal.empty().put(record(1, 4))
-				.put(record(2, 9).withState(EthJournal.State.NOT_SENT, 1001));
+				.put(record(2, 9).notSent(1001));
 		assertEquals(BigInteger.valueOf(5), j.localFloor());
-		j = j.put(record(3, 6).withState(EthJournal.State.DROPPED, 1002));
+		j = j.put(record(3, 6).dropped(BigInteger.TEN, 1002));
 		assertEquals(BigInteger.valueOf(7), j.localFloor());
 		assertEquals(BigInteger.ZERO, EthJournal.empty().localFloor());
 	}
 
 	@Test
 	public void terminalRecordsDropRawBytesAndPruningKeepsActive() {
-		assertNull(record(1, 1).withState(EthJournal.State.DROPPED, 2000).raw());
-		EthJournal j = EthJournal.empty().put(record(1, 0));
-		for (int i = 2; i < EthJournal.MAX_RECORDS + 20; i++) {
-			j = j.put(record(i, i).withState(EthJournal.State.DROPPED, 1001));
+		EthJournal.Record watched = record(1, 1).dropped(BigInteger.TEN, 2000);
+		assertNotNull(watched.raw());
+		assertTrue(watched.watched());
+		assertNull(watched.settled(2001).raw());
+		assertNull(record(1, 1).notSent(2000).raw());
+		EthJournal j = EthJournal.empty().put(record(1, 0))
+				.put(record(2, 1).dropped(BigInteger.TEN, 1001));
+		for (int i = 3; i < EthJournal.MAX_RECORDS + 20; i++) {
+			j = j.put(record(i, i).dropped(BigInteger.TEN, 1001)
+					.settled(1001));
 		}
 		assertEquals(EthJournal.MAX_RECORDS, j.records().size());
 		assertNotNull(j.find(hash(1)));
 		assertTrue(j.find(hash(1)).state.active());
-		assertNull(j.find(hash(2)));
+		assertNotNull(j.find(hash(2)));
+		assertNull(j.find(hash(3)));
 	}
 
 	@Test
@@ -118,6 +131,70 @@ public class EthJournalTest {
 		assertEquals(EthJournalStore.Kind.CORRUPTED, s.kind);
 		assertFalse(s.usable());
 		assertTrue(store.secrets.containsKey("w/" + EthJournalStore.JOURNAL_ITEM));
+	}
+
+	@Test
+	public void aMissingJournalIsUnusableOnceOneWasWritten() throws Exception {
+		EthFakeStore store = new EthFakeStore();
+		EthJournalStore js = new EthJournalStore(store);
+		assertTrue(js.read("w").usable());
+		js.writeDurably("w", EthJournal.empty().put(record(1, 1)));
+		assertTrue(new EthSettings(store).journalExists("w"));
+		store.secrets.remove("w/" + EthJournalStore.JOURNAL_ITEM);
+		EthJournalStore.Status s = js.read("w");
+		assertEquals(EthJournalStore.Kind.CORRUPTED, s.kind);
+		assertFalse(s.usable());
+		assertEquals(EthJournalStore.Kind.ABSENT, js.read("other").kind);
+		store.settings = "{";
+		assertFalse(js.read("other").usable());
+	}
+
+	@Test
+	public void journalHistoryAndSettingsMoveToANewWalletId()
+			throws Exception {
+		EthFakeStore store = new EthFakeStore();
+		EthJournalStore js = new EthJournalStore(store);
+		EthSettings settings = new EthSettings(store);
+		settings.saveWallet("old", "Main", DEST, BigInteger.valueOf(42));
+		EthJournal journal = EthJournal.empty().put(record(1, 1));
+		js.writeDurably("old", journal);
+		EthHistory history = EthHistory.empty().withStart(BigInteger.ONE);
+		assertTrue(js.writeHistory("old", history));
+		js.move("old", "new");
+		settings.move("old", "new");
+		assertTrue(js.read("new").journal.sameAs(journal));
+		assertEquals(history.serialize(), js.readHistory("new").serialize());
+		assertEquals(DEST, settings.address("new"));
+		assertEquals(BigInteger.valueOf(42), settings.startBlock("new"));
+		assertTrue(settings.journalExists("new"));
+		assertNull(settings.address("old"));
+		assertFalse(settings.journalExists("old"));
+		assertFalse(store.secrets.containsKey("old/"
+				+ EthJournalStore.JOURNAL_ITEM));
+		assertFalse(store.secrets.containsKey("old/"
+				+ EthJournalStore.HISTORY_ITEM));
+		js.move("new", "again");
+		js.move("new", "again");
+		assertTrue(js.read("again").journal.sameAs(journal));
+
+		js.writeDurably("x", EthJournal.empty().put(record(2, 2)));
+		js.writeDurably("y", EthJournal.empty().put(record(3, 3)));
+		try {
+			js.move("x", "y");
+			fail();
+		} catch (EthWalletException e) {
+			assertEquals(EthWalletException.Reason.STORAGE_FAILED, e.reason());
+		}
+		assertNotNull(js.read("x").journal.find(hash(2)));
+		store.corruptReadBack = true;
+		try {
+			js.move("x", "z");
+			fail();
+		} catch (EthWalletException e) {
+			assertEquals(EthWalletException.Reason.STORAGE_FAILED, e.reason());
+		}
+		store.corruptReadBack = false;
+		assertNotNull(js.read("x").journal.find(hash(2)));
 	}
 
 	@Test

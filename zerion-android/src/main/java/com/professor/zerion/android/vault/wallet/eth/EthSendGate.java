@@ -116,6 +116,7 @@ public final class EthSendGate implements WalletLockHooks.Gate {
 	private final VaultGate vault;
 	private final long ttlMs;
 	private final boolean registered;
+	private final Runnable lockListener;
 	private final AtomicBoolean closed = new AtomicBoolean(false);
 	private final AtomicReference<Authorization> active =
 			new AtomicReference<>();
@@ -133,14 +134,20 @@ public final class EthSendGate implements WalletLockHooks.Gate {
 		this.vault = vault;
 		this.ttlMs = Math.min(ttlMs, TTL_MS);
 		this.registered = registerWithLockHooks;
-		vault.addLockListener(this::invalidateActive);
+		this.lockListener = this::invalidateActive;
+		vault.addLockListener(lockListener);
 		if (registerWithLockHooks) WalletLockHooks.register(this);
 	}
 
 	public void close() {
 		closed.set(true);
 		if (registered) WalletLockHooks.unregister(this);
+		vault.removeLockListener(lockListener);
 		invalidateActive();
+	}
+
+	void discard(Authorization auth) {
+		invalidate(auth);
 	}
 
 	@Override
@@ -177,6 +184,16 @@ public final class EthSendGate implements WalletLockHooks.Gate {
 						|| password.length == 0
 						? EthWalletException.Reason.EMPTY_PASSWORD
 						: EthWalletException.Reason.WRONG_PASSWORD);
+			}
+			EthAddress derived;
+			try {
+				derived = EthKeys.address(mnemonic);
+			} catch (GeneralSecurityException | RuntimeException e) {
+				derived = null;
+			}
+			if (derived == null || !derived.equals(plan.sender())) {
+				throw new EthWalletException(
+						EthWalletException.Reason.ADDRESS_MISMATCH);
 			}
 			for (EthSendPlan.Step s : plan.steps()) {
 				byte[] bytes;

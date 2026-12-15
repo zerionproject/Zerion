@@ -124,30 +124,120 @@ public class EthSendPlanTest {
 		}
 	}
 
-	@Test
-	public void bundlesNeedConsecutiveNoncesAndAddUpFees() throws Exception {
-		BigInteger serves = BigInteger.valueOf(9_000_000);
-		List<EthSendPlan.Step> steps = new ArrayList<>();
-		steps.add(new EthSendPlan.Step(EthJournal.Kind.APPROVE,
-				tx(5, EthTokens.USDT.contract, BigInteger.ZERO,
-						Erc20Calls.approve(DEST, BigInteger.ZERO, serves, 6),
-						GAS), EthTokens.USDT, DEST, BigInteger.ZERO, false));
-		steps.add(new EthSendPlan.Step(EthJournal.Kind.APPROVE,
-				tx(6, EthTokens.USDT.contract, BigInteger.ZERO,
-						Erc20Calls.approve(DEST, serves, serves, 6), GAS),
-				EthTokens.USDT, DEST, serves, false));
-		EthSendPlan p = plan(EthSendPlan.Purpose.APPROVE, steps, null, serves);
-		assertEquals(GAS.multiply(GWEI.multiply(BigInteger.valueOf(30)))
-				.multiply(BigInteger.valueOf(2)), p.feeCap());
-		assertEquals(GAS.multiply(GWEI.multiply(BigInteger.valueOf(2)))
-				.multiply(BigInteger.valueOf(2)), p.expectedFee());
-		Collections.reverse(steps);
+	private static final EthAddress ROUTER =
+			EthAddress.parse(EthAddressGuard.ROUTER_V4_1);
+	private static final EthAddress OLD_ROUTER =
+			EthAddress.parse(EthAddressGuard.ROUTER_V6_1);
+	private static final EthAddress NO_ASSET =
+			EthAddress.fromBytes(new byte[20]);
+
+	private static EthSendPlan.Step approveStep(long nonce, EthTokens.Token t,
+			EthAddress spender, BigInteger amount, BigInteger serves) {
+		return new EthSendPlan.Step(EthJournal.Kind.APPROVE,
+				tx(nonce, t.contract, BigInteger.ZERO,
+						Erc20Calls.approve(spender, amount, serves, t.decimals),
+						GAS), t, spender, amount, false);
+	}
+
+	private static EthSendPlan.Step depositStep(long nonce,
+			EthTokens.Token t, EthAddress router, EthAddress asset,
+			BigInteger amount) {
+		byte[] data = Erc20Calls.depositWithExpiry(OTHER, asset, amount,
+				"=:BTC.BTC:bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+				BigInteger.valueOf(1_765_810_000L));
+		boolean eth = asset.isZero();
+		return new EthSendPlan.Step(EthJournal.Kind.ROUTER_DEPOSIT,
+				tx(nonce, router, eth ? amount : BigInteger.ZERO, data, GAS),
+				eth ? null : t, OTHER, amount, false);
+	}
+
+	private static EthSendPlan bundle(List<EthSendPlan.Step> steps,
+			BigInteger serves) throws EthWalletException {
+		return EthSendPlan.create("w", OWN, EthSendPlan.Purpose.ROUTER_DEPOSIT,
+				steps, null, new byte[32], serves,
+				EnumSet.noneOf(EthSendPlan.Warning.class), GWEI);
+	}
+
+	private static void invalidBundle(List<EthSendPlan.Step> steps,
+			BigInteger serves) {
 		try {
-			plan(EthSendPlan.Purpose.APPROVE, steps, null, serves);
+			bundle(steps, serves);
 			fail();
 		} catch (EthWalletException e) {
 			assertEquals(EthWalletException.Reason.INVALID_PLAN, e.reason());
 		}
+	}
+
+	private static void invalidApprove(EthSendPlan.Step step,
+			BigInteger serves) {
+		try {
+			plan(EthSendPlan.Purpose.APPROVE, Collections.singletonList(step),
+					null, serves);
+			fail();
+		} catch (EthWalletException e) {
+			assertEquals(EthWalletException.Reason.INVALID_PLAN, e.reason());
+		}
+	}
+
+	@Test
+	public void bundlesNeedConsecutiveNoncesAndAddUpFees() throws Exception {
+		BigInteger serves = BigInteger.valueOf(9_000_000);
+		EthTokens.Token usdt = EthTokens.USDT;
+		List<EthSendPlan.Step> steps = new ArrayList<>();
+		steps.add(approveStep(5, usdt, ROUTER, BigInteger.ZERO, serves));
+		steps.add(approveStep(6, usdt, ROUTER, serves, serves));
+		steps.add(depositStep(7, usdt, ROUTER, usdt.contract, serves));
+		EthSendPlan p = bundle(steps, serves);
+		assertEquals(GAS.multiply(GWEI.multiply(BigInteger.valueOf(30)))
+				.multiply(BigInteger.valueOf(3)), p.feeCap());
+		assertEquals(GAS.multiply(GWEI.multiply(BigInteger.valueOf(2)))
+				.multiply(BigInteger.valueOf(3)), p.expectedFee());
+		List<EthSendPlan.Step> gap = new ArrayList<>(steps);
+		gap.set(1, approveStep(9, usdt, ROUTER, serves, serves));
+		invalidBundle(gap, serves);
+		List<EthSendPlan.Step> reversed = new ArrayList<>(steps);
+		Collections.reverse(reversed);
+		invalidBundle(reversed, serves);
+	}
+
+	@Test
+	public void approvalsOnlyServeTheirOwnDepositThroughThePinnedRouter()
+			throws Exception {
+		BigInteger serves = BigInteger.valueOf(9_000_000);
+		EthTokens.Token usdt = EthTokens.USDT;
+		plan(EthSendPlan.Purpose.APPROVE, Collections.singletonList(
+				approveStep(0, usdt, ROUTER, BigInteger.ZERO, BigInteger.ZERO)),
+				null, BigInteger.ZERO);
+		invalidApprove(approveStep(0, usdt, ROUTER, serves, serves), serves);
+		invalidApprove(approveStep(0, usdt, ROUTER, BigInteger.ZERO, serves),
+				serves);
+		invalidApprove(approveStep(0, usdt, DEST, BigInteger.ZERO,
+				BigInteger.ZERO), BigInteger.ZERO);
+		invalidApprove(approveStep(0, usdt, OLD_ROUTER, BigInteger.ZERO,
+				BigInteger.ZERO), BigInteger.ZERO);
+
+		bundle(Arrays.asList(approveStep(1, usdt, ROUTER, serves, serves),
+				depositStep(2, usdt, ROUTER, usdt.contract, serves)), serves);
+		invalidBundle(Arrays.asList(
+				approveStep(1, usdt, OLD_ROUTER, serves, serves),
+				depositStep(2, usdt, OLD_ROUTER, usdt.contract, serves)),
+				serves);
+		invalidBundle(Collections.singletonList(
+				depositStep(2, usdt, OLD_ROUTER, usdt.contract, serves)),
+				serves);
+		invalidBundle(Arrays.asList(
+				approveStep(1, EthTokens.DAI, ROUTER, serves, serves),
+				depositStep(2, usdt, ROUTER, usdt.contract, serves)), serves);
+		BigInteger more = serves.add(BigInteger.ONE);
+		invalidBundle(Arrays.asList(approveStep(1, usdt, ROUTER, more, more),
+				depositStep(2, usdt, ROUTER, usdt.contract, serves)), more);
+		invalidBundle(Arrays.asList(
+				approveStep(1, usdt, ROUTER, serves, serves),
+				depositStep(2, usdt, ROUTER, NO_ASSET, serves)), serves);
+		bundle(Collections.singletonList(
+				depositStep(2, usdt, ROUTER, NO_ASSET, serves)), null);
+		invalidBundle(Collections.singletonList(
+				depositStep(2, usdt, ROUTER, NO_ASSET, serves)), serves);
 	}
 
 	@Test

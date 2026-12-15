@@ -28,6 +28,7 @@ final class EthFakeStore implements XmrStore {
 	boolean failWrites;
 	boolean corruptReadBack;
 	int writes;
+	int failAfter = -1;
 	private int next;
 
 	@Override
@@ -103,7 +104,9 @@ final class EthFakeStore implements XmrStore {
 	@Override
 	public void writeWalletSecret(String walletId, String name, byte[] value)
 			throws Exception {
-		if (failWrites) throw new IllegalStateException("write");
+		if (failWrites || (failAfter >= 0 && writes >= failAfter)) {
+			throw new IllegalStateException("write");
+		}
 		writes++;
 		secrets.put(walletId + "/" + name, value.clone());
 	}

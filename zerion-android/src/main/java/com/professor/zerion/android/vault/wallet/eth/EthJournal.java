@@ -22,7 +22,7 @@ public final class EthJournal {
 	public static final int MAX_ACTIVE = 64;
 
 	private static final String MAGIC = "ZETHJ1";
-	private static final int FIELDS = 21;
+	private static final int FIELDS = 22;
 	private static final String NONE = "-";
 	private static final Pattern HASH = Pattern.compile("^[0-9a-f]{64}$");
 	private static final Pattern ADDRESS = Pattern.compile("^[0-9a-f]{40}$");
@@ -113,6 +113,8 @@ public final class EthJournal {
 		public final String link;
 		public final long createdAt;
 		public final long updatedAt;
+		@Nullable
+		public final BigInteger watchBlock;
 
 		Record(byte[] txHash, BigInteger nonce, Kind kind, EthAddress to,
 				BigInteger value, @Nullable WalletBalanceCache.Asset asset,
@@ -121,7 +123,8 @@ public final class EthJournal {
 				@Nullable byte[] blockHash, @Nullable BigInteger feePaid,
 				Outcome outcome, @Nullable byte[] replacedBy,
 				@Nullable byte[] replaces, String bundle,
-				@Nullable String link, long createdAt, long updatedAt) {
+				@Nullable String link, long createdAt, long updatedAt,
+				@Nullable BigInteger watchBlock) {
 			if (txHash.length != Keccak.HASH_LENGTH) throw bad();
 			if (nonce.signum() < 0 || nonce.compareTo(EthTx.MAX_NONCE) > 0) {
 				throw bad();
@@ -150,6 +153,11 @@ public final class EthJournal {
 			if (!BUNDLE.matcher(bundle).matches()) throw bad();
 			if (link != null && !LINK.matcher(link).matches()) throw bad();
 			if (createdAt <= 0 || updatedAt < createdAt) throw bad();
+			if (watchBlock != null && (watchBlock.signum() < 0
+					|| state.included() || state == State.NOT_SENT)) {
+				throw bad();
+			}
+			if ((state == State.REPLACED) != (replacedBy != null)) throw bad();
 			this.txHash = txHash.clone();
 			this.nonce = nonce;
 			this.kind = kind;
@@ -171,6 +179,7 @@ public final class EthJournal {
 			this.link = link;
 			this.createdAt = createdAt;
 			this.updatedAt = updatedAt;
+			this.watchBlock = watchBlock;
 		}
 
 		public static Record signed(byte[] txHash, EthTx tx, Kind kind,
@@ -181,7 +190,7 @@ public final class EthJournal {
 			return new Record(txHash, tx.nonce(), kind, tx.to(), tx.value(),
 					asset, counterparty, amount, tx.maxFeeTotal(), raw,
 					State.SIGNED, null, null, null, Outcome.PENDING, null,
-					replaces, bundle, link, now, now);
+					replaces, bundle, link, now, now, null);
 		}
 
 		public String hashHex() {
@@ -197,12 +206,18 @@ public final class EthJournal {
 			return Arrays.equals(txHash, other);
 		}
 
-		public Record withState(State next, long now) {
-			byte[] keepRaw = next.active() ? raw : null;
+		public boolean watched() {
+			if (state.active()) return true;
+			return (state == State.REPLACED || state == State.DROPPED)
+					&& watchBlock != null;
+		}
+
+		public Record notSent(long now) {
+			if (!state.unmined()) throw new IllegalArgumentException("state");
 			return new Record(txHash, nonce, kind, to, value, asset,
-					counterparty, amount, feeCap, keepRaw, next, block,
-					blockHash, feePaid, outcome, replacedBy, replaces, bundle,
-					link, createdAt, Math.max(updatedAt, now));
+					counterparty, amount, feeCap, null, State.NOT_SENT, null,
+					null, null, outcome, null, replaces, bundle, link, createdAt,
+					Math.max(updatedAt, now), null);
 		}
 
 		public Record unmined(State next, long now) {
@@ -210,7 +225,22 @@ public final class EthJournal {
 			return new Record(txHash, nonce, kind, to, value, asset,
 					counterparty, amount, feeCap, raw, next, null, null, null,
 					Outcome.PENDING, null, replaces, bundle, link, createdAt,
-					Math.max(updatedAt, now));
+					Math.max(updatedAt, now), null);
+		}
+
+		public Record dropCandidate(@Nullable BigInteger atHead, long now) {
+			if (!state.unmined()) throw new IllegalArgumentException("state");
+			return new Record(txHash, nonce, kind, to, value, asset,
+					counterparty, amount, feeCap, raw, state, null, null, null,
+					outcome, null, replaces, bundle, link, createdAt,
+					Math.max(updatedAt, now), atHead);
+		}
+
+		public Record dropped(BigInteger atHead, long now) {
+			return new Record(txHash, nonce, kind, to, value, asset,
+					counterparty, amount, feeCap, raw, State.DROPPED, null,
+					null, null, Outcome.FAILED, null, replaces, bundle, link,
+					createdAt, Math.max(updatedAt, now), atHead);
 		}
 
 		public Record included(State next, BigInteger atBlock,
@@ -220,14 +250,24 @@ public final class EthJournal {
 			return new Record(txHash, nonce, kind, to, value, asset,
 					counterparty, amount, feeCap, keepRaw, next, atBlock,
 					atBlockHash, fee, result, null, replaces, bundle, link,
-					createdAt, Math.max(updatedAt, now));
+					createdAt, Math.max(updatedAt, now), null);
 		}
 
-		public Record replacedBy(byte[] winner, long now) {
+		public Record replacedBy(byte[] winner, BigInteger atHead, long now) {
 			return new Record(txHash, nonce, kind, to, value, asset,
-					counterparty, amount, feeCap, null, State.REPLACED, null,
+					counterparty, amount, feeCap, raw, State.REPLACED, null,
 					null, null, Outcome.FAILED, winner, replaces, bundle, link,
-					createdAt, Math.max(updatedAt, now));
+					createdAt, Math.max(updatedAt, now), atHead);
+		}
+
+		public Record settled(long now) {
+			if (state != State.REPLACED && state != State.DROPPED) {
+				throw new IllegalArgumentException("state");
+			}
+			return new Record(txHash, nonce, kind, to, value, asset,
+					counterparty, amount, feeCap, null, state, null, null, null,
+					outcome, replacedBy, replaces, bundle, link, createdAt,
+					Math.max(updatedAt, now), null);
 		}
 
 		String serialize() {
@@ -253,6 +293,7 @@ public final class EthJournal {
 			f[18] = link == null ? NONE : link;
 			f[19] = Long.toString(createdAt);
 			f[20] = Long.toString(updatedAt);
+			f[21] = watchBlock == null ? NONE : watchBlock.toString();
 			return String.join(",", f);
 		}
 
@@ -272,7 +313,8 @@ public final class EthJournal {
 					f[15].equals(NONE) ? null : hash(f[15]),
 					f[16].equals(NONE) ? null : hash(f[16]), f[17],
 					f[18].equals(NONE) ? null : f[18], longValue(f[19]),
-					longValue(f[20]));
+					longValue(f[20]),
+					f[21].equals(NONE) ? null : decimal(f[21]));
 		}
 	}
 
@@ -294,6 +336,29 @@ public final class EthJournal {
 		List<Record> out = new ArrayList<>();
 		for (Record r : records) if (r.state.active()) out.add(r);
 		return out;
+	}
+
+	public List<Record> watched() {
+		List<Record> out = new ArrayList<>();
+		for (Record r : records) if (r.watched()) out.add(r);
+		return out;
+	}
+
+	public boolean hasQueued() {
+		for (Record r : records) {
+			if (r.state == State.SIGNED && !replacementRecorded(r)) return true;
+		}
+		return false;
+	}
+
+	public boolean replacementRecorded(Record r) {
+		for (Record o : records) {
+			if (o.nonce.equals(r.nonce) && !o.sameHash(r.txHash)
+					&& o.state != State.NOT_SENT) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public boolean hasUnmined() {
@@ -353,7 +418,7 @@ public final class EthJournal {
 		if (excess <= 0) return all;
 		List<Record> out = new ArrayList<>(all);
 		for (int i = 0; i < out.size() && excess > 0; ) {
-			if (!out.get(i).state.active()) {
+			if (!out.get(i).watched()) {
 				out.remove(i);
 				excess--;
 			} else {

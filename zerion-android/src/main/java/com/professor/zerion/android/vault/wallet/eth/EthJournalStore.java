@@ -7,6 +7,7 @@ import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.util.Arrays;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
@@ -37,10 +38,19 @@ public final class EthJournalStore {
 		}
 	}
 
+	private static final ConcurrentHashMap<String, Object> LOCKS =
+			new ConcurrentHashMap<>();
+
 	private final XmrStore store;
+	private final EthSettings settings;
 
 	public EthJournalStore(XmrStore store) {
 		this.store = store;
+		this.settings = new EthSettings(store);
+	}
+
+	static Object lockFor(String walletId) {
+		return LOCKS.computeIfAbsent(walletId, k -> new Object());
 	}
 
 	public Status read(String walletId) {
@@ -50,7 +60,10 @@ public final class EthJournalStore {
 		} catch (Exception e) {
 			return new Status(Kind.CORRUPTED, EthJournal.empty());
 		}
-		if (raw == null) return new Status(Kind.ABSENT, EthJournal.empty());
+		if (raw == null) {
+			return new Status(settings.journalExists(walletId)
+					? Kind.CORRUPTED : Kind.ABSENT, EthJournal.empty());
+		}
 		try {
 			return new Status(Kind.PRESENT, EthJournal.fromBytes(raw));
 		} catch (EthDecodeException e) {
@@ -75,6 +88,9 @@ public final class EthJournalStore {
 						EthWalletException.Reason.STORAGE_FAILED);
 			}
 			Arrays.fill(back, (byte) 0);
+			if (!settings.journalExists(walletId)) {
+				settings.markJournal(walletId);
+			}
 		} catch (EthWalletException e) {
 			throw e;
 		} catch (Exception e) {
@@ -119,11 +135,73 @@ public final class EthJournalStore {
 	}
 
 	public void remove(String walletId) throws Exception {
-		quietly(() -> {
-			store.removeWalletSecret(walletId, JOURNAL_ITEM);
-			store.removeWalletSecret(walletId, HISTORY_ITEM);
-			return null;
-		});
+		synchronized (lockFor(walletId)) {
+			quietly(() -> {
+				store.removeWalletSecret(walletId, JOURNAL_ITEM);
+				store.removeWalletSecret(walletId, HISTORY_ITEM);
+				return null;
+			});
+		}
+	}
+
+	public void move(String oldId, String newId) throws EthWalletException {
+		if (oldId.isEmpty() || newId.isEmpty() || oldId.equals(newId)) {
+			throw new IllegalArgumentException("wallet");
+		}
+		boolean first = oldId.compareTo(newId) < 0;
+		synchronized (lockFor(first ? oldId : newId)) {
+			synchronized (lockFor(first ? newId : oldId)) {
+				moveLocked(oldId, newId);
+			}
+		}
+	}
+
+	private void moveLocked(String oldId, String newId)
+			throws EthWalletException {
+		String[] items = {JOURNAL_ITEM, HISTORY_ITEM};
+		try {
+			for (String item : items) {
+				byte[] value = quietly(() -> store.readWalletSecret(oldId, item));
+				byte[] present = quietly(() ->
+						store.readWalletSecret(newId, item));
+				try {
+					if (present != null) {
+						if (value != null && !Arrays.equals(present, value)) {
+							throw new EthWalletException(
+									EthWalletException.Reason.STORAGE_FAILED);
+						}
+						continue;
+					}
+					if (value == null) continue;
+					quietly(() -> {
+						store.writeWalletSecret(newId, item, value);
+						return null;
+					});
+					byte[] back = quietly(() ->
+							store.readWalletSecret(newId, item));
+					boolean same = back != null && Arrays.equals(back, value);
+					if (back != null) Arrays.fill(back, (byte) 0);
+					if (!same) {
+						throw new EthWalletException(
+								EthWalletException.Reason.STORAGE_FAILED);
+					}
+				} finally {
+					if (value != null) Arrays.fill(value, (byte) 0);
+					if (present != null) Arrays.fill(present, (byte) 0);
+				}
+			}
+			for (String item : items) {
+				quietly(() -> {
+					store.removeWalletSecret(oldId, item);
+					return null;
+				});
+			}
+		} catch (EthWalletException e) {
+			throw e;
+		} catch (Exception e) {
+			throw new EthWalletException(
+					EthWalletException.Reason.STORAGE_FAILED);
+		}
 	}
 
 	private <T> T quietly(Callable<T> access) throws Exception {

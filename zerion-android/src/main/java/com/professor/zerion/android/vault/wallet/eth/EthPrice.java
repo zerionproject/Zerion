@@ -65,7 +65,9 @@ public final class EthPrice {
 
 		@Nullable
 		public BigDecimal get(WalletBalanceCache.Asset asset, String currency) {
-			return ("EUR".equals(currency) ? eur : usd).get(asset);
+			if ("USD".equals(currency)) return usd.get(asset);
+			if ("EUR".equals(currency)) return eur.get(asset);
+			return null;
 		}
 
 		public boolean isEmpty() {

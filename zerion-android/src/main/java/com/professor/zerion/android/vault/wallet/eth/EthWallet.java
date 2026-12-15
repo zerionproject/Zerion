@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -83,7 +84,8 @@ public final class EthWallet {
 		public enum Direction {
 			OUT,
 			IN,
-			OUT_OTHER
+			OUT_OTHER,
+			GAP
 		}
 
 		public final Direction direction;
@@ -234,6 +236,9 @@ public final class EthWallet {
 			@Nullable EthPrice.Rates rates, String currency)
 			throws EthWalletException {
 		EthJournal journal = usableJournal();
+		if (journal.hasQueued()) {
+			throw fail(EthWalletException.Reason.QUEUED_SEND_PENDING);
+		}
 		if (journal.active().size() >= EthJournal.MAX_ACTIVE) {
 			throw fail(EthWalletException.Reason.TOO_MANY_PENDING);
 		}
@@ -304,7 +309,7 @@ public final class EthWallet {
 		if (feeCap.compareTo(EthSendPlan.TX_FEE_CAP) > 0) {
 			throw fail(EthWalletException.Reason.FEE_TOO_HIGH);
 		}
-		checkFunds(token, request.amount, feeCap);
+		checkFunds(journal, token, request.amount, feeCap);
 		if (highFeeRatio(token, request.amount, feeCap, rates, currency)) {
 			warnings.add(EthSendPlan.Warning.HIGH_FEE_RATIO);
 		}
@@ -423,10 +428,25 @@ public final class EthWallet {
 	public synchronized SendResult send(EthSendGate gate,
 			EthSendGate.Authorization auth, EthSendPlan plan)
 			throws EthWalletException {
-		if (!plan.walletId().equals(walletId) || !plan.sender().equals(own)) {
-			throw fail(EthWalletException.Reason.TRANSACTION_MUTATED);
+		synchronized (EthJournalStore.lockFor(walletId)) {
+			return sendLocked(gate, auth, plan);
 		}
-		EthJournal journal = usableJournal();
+	}
+
+	private SendResult sendLocked(EthSendGate gate,
+			EthSendGate.Authorization auth, EthSendPlan plan)
+			throws EthWalletException {
+		EthJournal journal;
+		try {
+			if (!plan.walletId().equals(walletId) || !plan.sender().equals(own)) {
+				throw fail(EthWalletException.Reason.TRANSACTION_MUTATED);
+			}
+			journal = usableJournal();
+			requireCurrent(journal, plan);
+		} catch (EthWalletException e) {
+			gate.discard(auth);
+			throw e;
+		}
 		List<byte[]> bytes = gate.consume(auth, plan);
 		List<byte[]> hashes = new ArrayList<>();
 		List<EthJournal.State> states = new ArrayList<>();
@@ -445,8 +465,8 @@ public final class EthWallet {
 						s.counterparty, s.amount, bytes.get(i), plan.replaces(),
 						bundle, null, now));
 			}
-			journal = journal.putAll(records);
-			journals.writeDurably(walletId, journal);
+			EthJournal stored = journal.putAll(records);
+			journals.writeDurably(walletId, stored);
 			boolean stop = false;
 			for (int i = 0; i < bytes.size(); i++) {
 				EthJournal.State state;
@@ -457,21 +477,54 @@ public final class EthWallet {
 					if (state == EthJournal.State.NOT_SENT) stop = true;
 				}
 				Arrays.fill(bytes.get(i), (byte) 0);
-				states.add(state);
-				EthJournal.Record r = journal.find(hashes.get(i));
-				if (r != null) {
-					journal = journal.put(state == EthJournal.State.NOT_SENT
-							? r.withState(state, clock.getAsLong())
-							: r.unmined(state, clock.getAsLong()));
-					try {
-						journals.writeDurably(walletId, journal);
-					} catch (EthWalletException ignored) {
-					}
+				EthJournal.Record r = stored.find(hashes.get(i));
+				if (r == null) {
+					states.add(EthJournal.State.SIGNED);
+					continue;
+				}
+				long at = clock.getAsLong();
+				EthJournal next = stored.put(state == EthJournal.State.NOT_SENT
+						? r.notSent(at) : r.unmined(state, at));
+				try {
+					journals.writeDurably(walletId, next);
+					stored = next;
+					states.add(state);
+				} catch (EthWalletException e) {
+					states.add(EthJournal.State.SIGNED);
 				}
 			}
 			return new SendResult(hashes, states);
 		} finally {
 			for (byte[] b : bytes) Arrays.fill(b, (byte) 0);
+		}
+	}
+
+	private static void requireCurrent(EthJournal journal, EthSendPlan plan)
+			throws EthWalletException {
+		EthSendPlan.Purpose p = plan.purpose();
+		if (p == EthSendPlan.Purpose.SPEED_UP
+				|| p == EthSendPlan.Purpose.CANCEL) {
+			byte[] replaces = plan.replaces();
+			EthJournal.Record r = replaces == null ? null
+					: journal.find(replaces);
+			if (r == null || !r.nonce.equals(plan.firstNonce())
+					|| !EthPendingTracker.offersReplacement(journal, r)) {
+				throw fail(EthWalletException.Reason.REVIEW_AGAIN);
+			}
+			return;
+		}
+		if (journal.hasQueued()) {
+			throw fail(EthWalletException.Reason.QUEUED_SEND_PENDING);
+		}
+		if (plan.firstNonce().compareTo(journal.localFloor()) < 0) {
+			throw fail(EthWalletException.Reason.REVIEW_AGAIN);
+		}
+		for (EthSendPlan.Step s : plan.steps()) {
+			for (EthJournal.Record o : journal.withNonce(s.tx.nonce())) {
+				if (o.state != EthJournal.State.NOT_SENT) {
+					throw fail(EthWalletException.Reason.REVIEW_AGAIN);
+				}
+			}
 		}
 	}
 
@@ -494,6 +547,12 @@ public final class EthWallet {
 	}
 
 	public synchronized EthJournal poll() throws EthWalletException {
+		synchronized (EthJournalStore.lockFor(walletId)) {
+			return pollLocked();
+		}
+	}
+
+	private EthJournal pollLocked() throws EthWalletException {
 		EthJournal journal = usableJournal();
 		long now = clock.getAsLong();
 		EthJournal next = journal;
@@ -504,6 +563,8 @@ public final class EthWallet {
 			next = journal;
 		}
 		if (!next.sameAs(journal)) journals.writeDurably(walletId, next);
+		verifyTokens();
+		if (!verified.containsAll(EthTokens.enabled())) return next;
 		EthHistory history = journals.readHistory(walletId);
 		if (history != null) {
 			if (history.startBlock == null && startBlock != null) {
@@ -530,6 +591,7 @@ public final class EthWallet {
 		EthJournal j = journal;
 		for (EthJournal.Record r : signed) {
 			if (nonces.latestHigh.compareTo(r.nonce) > 0) continue;
+			if (j.replacementRecorded(r)) continue;
 			byte[] raw = r.raw();
 			if (raw == null) continue;
 			try {
@@ -572,6 +634,13 @@ public final class EthWallet {
 				HistoryRow.Direction d = e.kind == EthHistory.Kind.TOKEN_OUT_OTHER
 						? HistoryRow.Direction.OUT_OTHER
 						: HistoryRow.Direction.IN;
+				if (e.kind == EthHistory.Kind.GAP) {
+					rows.add(new HistoryRow(HistoryRow.Direction.GAP, e.asset,
+							e.amount, null, null, null,
+							EthJournal.Outcome.UNCLEAR, e.toBlock, e.fromBlock,
+							EthPoisonGuard.Row.SHOWN, false, false, 0));
+					continue;
+				}
 				EthPoisonGuard.Row visibility = EthPoisonGuard.rowFor(
 						d == HistoryRow.Direction.IN, token, e.amount);
 				rows.add(new HistoryRow(d, e.asset, e.amount, e.counterparty,
@@ -661,11 +730,29 @@ public final class EthWallet {
 		return gas;
 	}
 
-	private void checkFunds(@Nullable EthTokens.Token token, BigInteger amount,
+	private void checkFunds(EthJournal journal,
+			@Nullable EthTokens.Token token, BigInteger amount,
 			BigInteger feeCap) throws EthWalletException {
+		Map<BigInteger, BigInteger> ethOut = new HashMap<>();
+		Map<BigInteger, BigInteger> tokenOut = new HashMap<>();
+		for (EthJournal.Record r : journal.records()) {
+			if (!r.state.unmined()) continue;
+			ethOut.merge(r.nonce, r.value.add(r.feeCap), BigInteger::max);
+			if (token != null && r.asset == token.asset
+					&& (r.kind == EthJournal.Kind.TOKEN_TRANSFER
+					|| r.kind == EthJournal.Kind.ROUTER_DEPOSIT)) {
+				tokenOut.merge(r.nonce, r.amount, BigInteger::max);
+			}
+		}
+		BigInteger pendingEth = BigInteger.ZERO;
+		for (BigInteger v : ethOut.values()) pendingEth = pendingEth.add(v);
+		BigInteger pendingToken = BigInteger.ZERO;
+		for (BigInteger v : tokenOut.values()) {
+			pendingToken = pendingToken.add(v);
+		}
 		try {
 			BigInteger head = source.head();
-			BigInteger eth = source.balance(own, head);
+			BigInteger eth = source.balance(own, head).subtract(pendingEth);
 			if (token == null) {
 				if (eth.compareTo(amount.add(feeCap)) < 0) {
 					throw fail(EthWalletException.Reason.INSUFFICIENT_FUNDS);
@@ -673,7 +760,7 @@ public final class EthWallet {
 				return;
 			}
 			BigInteger held = Abi.decodeUint256(source.call(token.contract,
-					Erc20Calls.balanceOf(own), head));
+					Erc20Calls.balanceOf(own), head)).subtract(pendingToken);
 			if (held.compareTo(amount) < 0 || eth.compareTo(feeCap) < 0) {
 				throw fail(EthWalletException.Reason.INSUFFICIENT_FUNDS);
 			}
