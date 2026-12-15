@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:fillViewport="true">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingHorizontal="16dp"
+		android:paddingTop="8dp"
+		android:paddingBottom="16dp">
+
+		<LinearLayout style="@style/Zerion.Vault.Card">
+
+			<TextView
+				android:id="@+id/uw_btc_review_kicker"
+				style="@style/Zerion.Vault.Kicker.Accent"
+				android:text="@string/wallet_xmr_send_you_send" />
+
+			<TextView
+				android:id="@+id/uw_btc_review_amount"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="6dp"
+				android:fontFamily="@font/plex_mono_medium"
+				android:textAppearance="@style/TextAppearance.Zerion.Vault.Figure"
+				android:textColor="?attr/zerionColorOnSurface" />
+
+			<TextView
+				android:id="@+id/uw_btc_review_all_note"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:text="@string/uw_btc_review_all_note"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				android:visibility="gone" />
+
+			<View
+				android:layout_width="match_parent"
+				android:layout_height="1dp"
+				android:layout_marginVertical="12dp"
+				android:background="?attr/zerionColorDivider" />
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:text="@string/wallet_send_recipient"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			<TextView
+				android:id="@+id/uw_btc_review_to"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="2dp"
+				android:fontFamily="@font/plex_mono_regular"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurface"
+				android:textIsSelectable="true" />
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="10dp"
+				android:orientation="horizontal">
+
+				<TextView
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginEnd="12dp"
+					android:layout_weight="1"
+					android:text="@string/wallet_send_fee_label"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+				<TextView
+					android:id="@+id/uw_btc_review_fee"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:fontFamily="@font/plex_mono_regular"
+					android:gravity="end"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorOnSurface" />
+
+			</LinearLayout>
+
+			<TextView
+				android:id="@+id/uw_btc_review_fee_detail"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="2dp"
+				android:gravity="end"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			<LinearLayout
+				android:id="@+id/uw_btc_review_total_row"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical">
+
+				<View
+					android:layout_width="match_parent"
+					android:layout_height="1dp"
+					android:layout_marginVertical="12dp"
+					android:background="?attr/zerionColorDivider" />
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center_vertical"
+					android:orientation="horizontal">
+
+					<TextView
+						android:layout_width="0dp"
+						android:layout_height="wrap_content"
+						android:layout_marginEnd="12dp"
+						android:layout_weight="1"
+						android:text="@string/wallet_send_total"
+						android:textAppearance="@style/TextAppearance.Zerion.Title"
+						android:textColor="?attr/zerionColorOnSurface" />
+
+					<TextView
+						android:id="@+id/uw_btc_review_total"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:fontFamily="@font/plex_mono_medium"
+						android:textAppearance="@style/TextAppearance.Zerion.Title"
+						android:textColor="?attr/zerionColorOnSurface" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+		<TextView
+			android:id="@+id/uw_btc_review_warning"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="12dp"
+			android:paddingHorizontal="4dp"
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+			android:textColor="?attr/zerionColorWarning"
+			android:visibility="gone" />
+
+		<LinearLayout
+			android:id="@+id/uw_btc_review_privacy_card"
+			style="@style/Zerion.Vault.Card"
+			android:layout_marginTop="12dp">
+
+			<TextView
+				android:id="@+id/uw_btc_review_privacy_level"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:textAppearance="@style/TextAppearance.Zerion.Title" />
+
+			<TextView
+				android:id="@+id/uw_btc_review_privacy_details"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/uw_btc_review_cred_card"
+			style="@style/Zerion.Vault.Card"
+			android:layout_marginTop="16dp">
+
+			<TextView
+				android:id="@+id/uw_btc_review_cred_title"
+				style="@style/Zerion.Vault.Kicker" />
+
+			<com.google.android.material.textfield.TextInputLayout
+				android:id="@+id/uw_btc_review_til_pin"
+				style="@style/Zerion.TextInput.Login.Themed"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="6dp"
+				android:hint="@string/uw_section_password_hint"
+				app:endIconMode="password_toggle"
+				app:errorAccessibilityLiveRegion="1"
+				app:errorEnabled="true">
+
+				<com.google.android.material.textfield.TextInputEditText
+					android:id="@+id/uw_btc_review_pin"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:imeOptions="flagNoPersonalizedLearning"
+					android:importantForAutofill="no"
+					android:inputType="textPassword"
+					android:privateImeOptions="nm"
+					android:saveEnabled="false" />
+
+			</com.google.android.material.textfield.TextInputLayout>
+
+			<TextView
+				android:id="@+id/uw_btc_review_cred_hint"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:text="@string/uw_btc_review_cred_hint"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		</LinearLayout>
+
+	</LinearLayout>
+
+</ScrollView>

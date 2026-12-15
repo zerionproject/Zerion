@@ -35,6 +35,7 @@ import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.contact.add.remote.QrCodeUtils;
 import com.professor.zerion.android.fragment.BaseFragment;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
 import com.professor.zerion.android.vault.wallet.btc.BtcWallet;
@@ -140,6 +141,53 @@ public class VaultWalletFragment extends BaseFragment {
 	private androidx.appcompat.app.AlertDialog preparingDialog;
 	private androidx.appcompat.app.AlertDialog unlockingDialog;
 	private WalletRecord pendingOpen;
+	@Nullable
+	private WalletPasswordScreen unlockScreen;
+	@Nullable
+	private WalletSectionGate gate;
+	private boolean moneroRestore;
+	private static final int STAGE_NONE = 0;
+	private static final int STAGE_FORM = 1;
+	private static final int STAGE_PREPARING = 2;
+	private static final int STAGE_REVIEW = 3;
+	private static final int STAGE_AUTHORIZING = 4;
+	private static final int STAGE_RESULT = 5;
+	private int sendStage = STAGE_NONE;
+	@Nullable
+	private android.app.Dialog sendDialog;
+	@Nullable
+	private android.app.Dialog receiveScreen;
+	@Nullable
+	private SendRequest lastRequest;
+	@Nullable
+	private VaultViewModel.SendReview lastReview;
+	private boolean reviewRetry;
+
+	static final class SendRequest {
+		final String to;
+		final String amountText;
+		final int unit;
+		final long sat;
+		final boolean sweep;
+		final int feeChoice;
+		final double rate;
+		@Nullable
+		final java.util.Set<String> manual;
+
+		SendRequest(String to, String amountText, int unit, long sat,
+				boolean sweep, int feeChoice, double rate,
+				@Nullable java.util.Set<String> manual) {
+			this.to = to;
+			this.amountText = amountText;
+			this.unit = unit;
+			this.sat = sat;
+			this.sweep = sweep;
+			this.feeChoice = feeChoice;
+			this.rate = rate;
+			this.manual = manual;
+		}
+	}
+
 	private TextView networkLine;
 	private TextView busyText;
 
@@ -307,7 +355,8 @@ public class VaultWalletFragment extends BaseFragment {
 		v.findViewById(R.id.btn_scan).setOnClickListener(x -> launchScanner());
 		settingsGear = v.findViewById(R.id.wallet_settings);
 		settingsGear.setOnClickListener(x -> showWalletSettings());
-		settingsGear.setVisibility(View.GONE);
+		settingsGear.setContentDescription(
+				getString(R.string.wallet_settings_title));
 		networkLine = v.findViewById(R.id.vt_wallet_network);
 		busyText = v.findViewById(R.id.vt_wallet_busy_text);
 		v.findViewById(R.id.vt_wallet_backup_card).setOnClickListener(
@@ -322,6 +371,12 @@ public class VaultWalletFragment extends BaseFragment {
 		requireActivity().getOnBackPressedDispatcher()
 				.addCallback(getViewLifecycleOwner(), backCallback);
 
+		gate = new WalletSectionGate(this, viewModel, coin -> {
+			if (coin == WalletCoin.XMR) {
+				showNextFragment(XmrWalletFragment.adding(moneroRestore));
+			}
+		}).onRelock(this::leaveSection);
+		gate.observe(getViewLifecycleOwner());
 		observe();
 		viewModel.loadWallets();
 		return v;
@@ -337,12 +392,37 @@ public class VaultWalletFragment extends BaseFragment {
 		});
 		viewModel.getWalletError().observe(getViewLifecycleOwner(), ev -> {
 			String err = ev == null ? null : ev.getIfNotHandled();
-			if (err != null && !err.isEmpty()) {
-				toast(err);
+			if (err == null || err.isEmpty()) {
+				return;
 			}
-			if (err != null && !err.isEmpty() && pendingOpen != null) {
+			if (pendingOpen != null) {
 				pendingOpen = null;
 				dismissUnlocking();
+				WalletPasswordScreen screen = unlockScreen;
+				if (screen != null && screen.isShowing()) {
+					screen.error(err);
+					return;
+				}
+			}
+			if (sendStage == STAGE_AUTHORIZING) {
+				return;
+			}
+			if (sendStage == STAGE_PREPARING) {
+				returnToForm();
+			}
+			if (gate != null && gate.isShowing()) {
+				return;
+			}
+			toast(err);
+			if (!viewModel.walletSessionValid()) {
+				leaveSection();
+			}
+		});
+		viewModel.getBtcSendOutcome().observe(getViewLifecycleOwner(), ev -> {
+			VaultViewModel.BtcSendOutcome o = ev == null ? null
+					: ev.getIfNotHandled();
+			if (o != null) {
+				onSendOutcome(o);
 			}
 		});
 		viewModel.getBtcBalanceSat().observe(getViewLifecycleOwner(), sat -> {
@@ -460,7 +540,7 @@ public class VaultWalletFragment extends BaseFragment {
 			}
 		});
 		viewModel.getWalletPreparing().observe(getViewLifecycleOwner(), p -> {
-			if (p != null && p) {
+			if (p != null && p && sendStage != STAGE_PREPARING) {
 				showPreparing();
 			} else {
 				dismissPreparing();
@@ -527,7 +607,8 @@ public class VaultWalletFragment extends BaseFragment {
 		});
 		viewModel.getBtcTxid().observe(getViewLifecycleOwner(), ev -> {
 			String txid = ev == null ? null : ev.getIfNotHandled();
-			if (txid != null && !txid.isEmpty()) {
+			if (txid != null && !txid.isEmpty()
+					&& sendStage != STAGE_AUTHORIZING) {
 				toast(getString(R.string.wallet_sent, shorten(txid)));
 			}
 		});
@@ -577,6 +658,7 @@ public class VaultWalletFragment extends BaseFragment {
 
 	private void onWalletOpened(String walletId) {
 		dismissUnlocking();
+		dismissUnlockScreen();
 		WalletRecord w = pendingOpen;
 		if (w == null || !w.id.equals(walletId)) {
 			return;
@@ -605,37 +687,28 @@ public class VaultWalletFragment extends BaseFragment {
 	}
 
 	private void promptWalletPassword(WalletRecord w) {
-		Context ctx = requireContext();
-		TextInputLayout til = new TextInputLayout(ctx);
-		TextInputEditText input = new TextInputEditText(til.getContext());
-		input.setHint(R.string.wallet_password_prompt);
-		input.setInputType(InputType.TYPE_CLASS_TEXT
-				| InputType.TYPE_TEXT_VARIATION_PASSWORD);
-		til.addView(input);
-		int p = dp(20);
-		til.setPadding(p, 0, p, 0);
-		androidx.appcompat.app.AlertDialog dlg =
-				new SecureAlertDialogBuilder(ctx)
-						.setTitle(R.string.wallet_password_prompt)
-						.setView(til)
-						.setCancelable(false)
-						.setPositiveButton(android.R.string.ok, null)
-						.setNegativeButton(android.R.string.cancel,
-								(d, wch) -> backToList())
-						.create();
-		dlg.setOnShowListener(dd -> dlg.getButton(
-				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-				.setOnClickListener(x -> {
-					char[] pw = chars(input);
-					if (pw.length == 0) {
-						toast(getString(R.string.wallet_password_required));
-						return;
-					}
-					requestOpen(w, pw);
-					dlg.dismiss();
-				}));
-		track(dlg);
-		dlg.show();
+		dismissUnlockScreen();
+		unlockScreen = WalletPasswordScreen.forWallet(requireContext(),
+				WalletCoin.BTC, w.name,
+				getString(R.string.uw_wallet_open_subtitle),
+				R.string.uw_wallet_open)
+				.onClose(() -> {
+					pendingOpen = null;
+					unlockScreen = null;
+				})
+				.onSubmit(entry -> {
+					pendingOpen = w;
+					viewModel.openBtcWallet(w.id, entry.password);
+				})
+				.show();
+	}
+
+	private void dismissUnlockScreen() {
+		WalletPasswordScreen screen = unlockScreen;
+		unlockScreen = null;
+		if (screen != null) {
+			screen.dismiss();
+		}
 	}
 
 	private void renderHistory(@Nullable List<BtcWallet.TxSummary> history) {
@@ -772,7 +845,10 @@ public class VaultWalletFragment extends BaseFragment {
 				known != null && known.isEmpty(), null, (coin, restore) -> {
 					if (!isAdded()) return;
 					if (WalletChooserScreen.COIN_MONERO.equals(coin)) {
-						showNextFragment(XmrWalletFragment.adding(restore));
+						moneroRestore = restore;
+						if (gate != null) {
+							gate.open(WalletCoin.XMR);
+						}
 					} else if (restore) {
 						showImportDialog();
 					} else {
@@ -893,73 +969,76 @@ public class VaultWalletFragment extends BaseFragment {
 			viewModel.ensureReceiveAddress();
 			return;
 		}
+		if (!isAdded()) {
+			return;
+		}
+		if (receiveScreen != null && receiveScreen.isShowing()) {
+			receiveScreen.dismiss();
+		}
 		Context ctx = requireContext();
-		LinearLayout box = new LinearLayout(ctx);
-		box.setOrientation(LinearLayout.VERTICAL);
-		box.setGravity(Gravity.CENTER_HORIZONTAL);
-		int p = dp(20);
-		box.setPadding(p, p, p, 0);
-
-		Bitmap qr = QrCodeUtils.generateQrCode(addr, dp(220));
-		if (qr != null) {
-			ImageView img = new ImageView(ctx);
-			img.setImageBitmap(qr);
-			LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(
-					dp(220), dp(220));
-			img.setLayoutParams(ip);
-			box.addView(img);
+		VaultSecureScreen screen = VaultSecureScreen.open(ctx,
+				R.layout.uw_screen_btc_receive);
+		ImageView qr = screen.find(R.id.uw_receive_qr);
+		Bitmap bmp = QrCodeUtils.generateQrCode(addr, dp(220));
+		if (bmp != null) {
+			qr.setImageBitmap(bmp);
 		}
-		TextView addrView = new TextView(ctx);
-		addrView.setText(addr);
-		addrView.setTextIsSelectable(true);
-		addrView.setPadding(0, dp(16), 0, 0);
-		addrView.setTextColor(colorAttr(android.R.attr.textColorPrimary));
-		box.addView(addrView);
-
-		if (!walletOnline) {
-			TextView offline = new TextView(ctx);
-			offline.setText(R.string.wallet_receive_offline);
-			offline.setPadding(0, dp(12), 0, 0);
-			offline.setGravity(Gravity.CENTER);
-			offline.setTextColor(colorRes(R.color.zerion_warning_text));
-			box.addView(offline);
-		}
-
-		track(new SecureAlertDialogBuilder(ctx)
-				.setTitle(R.string.wallet_receive_title)
-				.setMessage(R.string.wallet_receive_hint)
-				.setView(box)
-				.setPositiveButton(R.string.wallet_copy_address, (d, w) -> {
-					SecureClipboard.copy(ctx, "btc", addr);
-					toast(getString(R.string.wallet_address_copied));
-				})
-				.setNeutralButton(R.string.wallet_receive_new, (d, w) -> {
-					reopenReceive = true;
-					viewModel.newReceiveAddress();
-				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.show());
+		((TextView) screen.find(R.id.uw_receive_address)).setText(
+				XmrWalletDetailFragment.groupedAddress(addr));
+		screen.find(R.id.uw_receive_offline).setVisibility(
+				walletOnline ? View.GONE : View.VISIBLE);
+		android.app.Dialog dlg = screen.dialog;
+		screen.find(R.id.uw_receive_back).setOnClickListener(
+				x -> dlg.dismiss());
+		screen.find(R.id.uw_receive_copy).setOnClickListener(x -> {
+			SecureClipboard.copy(ctx, "btc", addr);
+			toast(getString(R.string.wallet_address_copied));
+		});
+		screen.find(R.id.uw_receive_share).setOnClickListener(x -> {
+			android.content.Intent i = new android.content.Intent(
+					android.content.Intent.ACTION_SEND);
+			i.setType("text/plain");
+			i.putExtra(android.content.Intent.EXTRA_TEXT, addr);
+			startActivity(android.content.Intent.createChooser(i,
+					getString(R.string.wallet_xmr_share)));
+		});
+		screen.find(R.id.uw_receive_new).setOnClickListener(x -> {
+			reopenReceive = true;
+			viewModel.newReceiveAddress();
+		});
+		receiveScreen = track(dlg);
+		dlg.show();
 	}
 
 	private void showSendDialog() {
+		if (!isAdded()) {
+			return;
+		}
 		final java.util.Set<String> manual = manualCoins;
 		manualCoins = null;
+		SendRequest prior = lastRequest;
+		lastRequest = null;
 		Context ctx = requireContext();
 		View form = LayoutInflater.from(ctx)
-				.inflate(R.layout.dialog_wallet_send, null);
-		TextView available = form.findViewById(R.id.send_available);
-		TextInputLayout tilAddress = form.findViewById(R.id.til_address);
-		TextInputEditText address = form.findViewById(R.id.send_address);
-		TextInputEditText amount = form.findViewById(R.id.send_amount);
-		View maxBtn = form.findViewById(R.id.send_max);
+				.inflate(R.layout.uw_btc_send_form, null, false);
+		TextInputLayout tilAddress = form.findViewById(R.id.uw_btc_til_address);
+		TextInputEditText address = form.findViewById(R.id.uw_btc_address);
+		TextView addressCheck = form.findViewById(R.id.uw_btc_address_check);
+		TextInputLayout tilAmount = form.findViewById(R.id.uw_btc_til_amount);
+		TextInputEditText amount = form.findViewById(R.id.uw_btc_amount);
+		TextView fiatEquiv = form.findViewById(R.id.uw_btc_equiv);
+		View unitToggle = form.findViewById(R.id.uw_btc_unit_toggle);
+		com.google.android.material.button.MaterialButton maxBtn =
+				form.findViewById(R.id.uw_btc_max);
 		com.google.android.material.button.MaterialButtonToggleGroup feeToggle =
-				form.findViewById(R.id.fee_toggle);
-		TextView feeDetail = form.findViewById(R.id.fee_detail);
+				form.findViewById(R.id.uw_btc_fee_toggle);
+		TextView feeDetail = form.findViewById(R.id.uw_btc_fee_detail);
 
-		Long bal = viewModel.getBtcBalanceSat().getValue();
-		available.setText(bal == null ? "—" : formatBtc(bal));
-
-		final int[] feeBtnIds = {R.id.fee_eco, R.id.fee_norm, R.id.fee_prio};
+		if (prior != null) {
+			feeChoice = prior.feeChoice;
+		}
+		final int[] feeBtnIds = {R.id.uw_btc_fee_eco, R.id.uw_btc_fee_norm,
+				R.id.uw_btc_fee_prio};
 		feeToggle.check(feeBtnIds[feeChoice]);
 		feeDetail.setText(feeDetailText());
 		feeToggle.addOnButtonCheckedListener((g, checkedId, isChecked) -> {
@@ -973,13 +1052,15 @@ public class VaultWalletFragment extends BaseFragment {
 			}
 		});
 
-		TextView fiatEquiv = form.findViewById(R.id.send_fiat_equiv);
-		View unitToggle = form.findViewById(R.id.send_unit_toggle);
-		TextInputLayout tilAmount = form.findViewById(R.id.til_amount);
 		final int[] unit = {0};
+		final boolean[] ignore = {false};
+		final boolean[] sweep = {false};
 		Runnable refreshEquiv = () -> {
 			tilAmount.setSuffixText(unitName(unit[0]));
 			fiatEquiv.setText(sendEquivText(unit[0], text(amount)));
+			maxBtn.setChecked(sweep[0]);
+			tilAmount.setHelperText(sweep[0]
+					? getString(R.string.uw_btc_max_helper) : null);
 		};
 		unitToggle.setVisibility(rates != null && fiatPrice() > 0
 				? View.VISIBLE : View.GONE);
@@ -989,15 +1070,21 @@ public class VaultWalletFragment extends BaseFragment {
 			} else {
 				unit[0] = (unit[0] + 1) % 3;
 			}
+			ignore[0] = true;
+			sweep[0] = false;
+			ignore[0] = false;
 			refreshEquiv.run();
 		});
-		refreshEquiv.run();
 
-		final boolean[] ignore = {false};
-		final boolean[] sweep = {false};
 		maxBtn.setOnClickListener(v -> {
+			if (sweep[0]) {
+				sweep[0] = false;
+				refreshEquiv.run();
+				return;
+			}
 			Long b = viewModel.getBtcBalanceSat().getValue();
 			if (b == null || b <= 0) {
+				refreshEquiv.run();
 				return;
 			}
 			sweep[0] = true;
@@ -1021,62 +1108,404 @@ public class VaultWalletFragment extends BaseFragment {
 				if (!ignore[0]) {
 					sweep[0] = false;
 				}
+				tilAmount.setError(null);
 				refreshEquiv.run();
 			}
 		});
+		address.addTextChangedListener(new android.text.TextWatcher() {
+			public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+			}
 
+			public void onTextChanged(CharSequence s, int a, int b, int c) {
+			}
+
+			public void afterTextChanged(android.text.Editable s) {
+				tilAddress.setError(null);
+				showAddressCheck(addressCheck, s.toString());
+			}
+		});
+
+		if (prior != null) {
+			address.setText(prior.to);
+			unit[0] = prior.unit;
+			ignore[0] = true;
+			amount.setText(prior.amountText);
+			sweep[0] = prior.sweep;
+			ignore[0] = false;
+		}
 		if (pendingScanAddress != null) {
 			address.setText(pendingScanAddress);
 			pendingScanAddress = null;
 		}
 		if (pendingScanAmount != null) {
+			unit[0] = 0;
 			amount.setText(pendingScanAmount);
 			pendingScanAmount = null;
 		}
+		refreshEquiv.run();
+		final java.util.Set<String> coinsChosen = manual != null ? manual
+				: prior != null ? prior.manual : null;
 
 		viewModel.loadFeeOptions();
 
-		androidx.appcompat.app.AlertDialog dlg =
-				new SecureAlertDialogBuilder(ctx)
-						.setTitle(R.string.wallet_send_title)
-						.setView(form)
-						.setPositiveButton(R.string.wallet_send_review, null)
-						.setNegativeButton(android.R.string.cancel, null)
-						.create();
-		form.findViewById(R.id.send_paste).setOnClickListener(v -> {
+		VaultSendFrame frame = VaultSendFrame.open(ctx,
+				R.string.wallet_send_title, form);
+		android.app.Dialog dlg = frame.dialog;
+		Long bal = viewModel.getBtcBalanceSat().getValue();
+		if (bal == null) {
+			frame.pill.setVisibility(View.GONE);
+		} else {
+			frame.pill.setText(getString(R.string.uw_btc_send_available_pill,
+					formatBtc(bal)));
+		}
+		form.findViewById(R.id.uw_btc_paste).setOnClickListener(v -> {
 			String clip = readClipboard();
 			if (clip != null && !clip.isEmpty()) {
 				address.setText(clip.trim());
 			}
 		});
 		tilAddress.setEndIconOnClickListener(v -> {
-			dlg.dismiss();
+			finishSend();
 			launchScanner();
 		});
-		dlg.setOnShowListener(dd -> dlg.getButton(
-				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-				.setOnClickListener(x -> {
-					String to = text(address);
-					if (to.isEmpty()) {
-						toast(getString(R.string.wallet_send_no_recipient));
-						return;
-					}
-					long sat = 0;
-					if (!sweep[0]) {
-						sat = computeSats(unit[0], text(amount));
-						if (sat <= 0) {
-							toast(getString(R.string.wallet_amount_invalid));
-							return;
-						}
-					}
-					double rate = feeOptions != null
-							&& feeChoice < feeOptions.length
-							? feeOptions[feeChoice] : feeRate;
-					dlg.dismiss();
-					confirmSend(to, sat, sweep[0], rate, manual);
-				}));
-		track(dlg);
-		dlg.show();
+		dlg.setOnCancelListener(d -> finishSend());
+		frame.back.setOnClickListener(x -> finishSend());
+		frame.secondary.setVisibility(View.GONE);
+		frame.primary.setText(R.string.wallet_send_review);
+		frame.primary.setOnClickListener(x -> {
+			String to = text(address);
+			if (to.isEmpty()) {
+				tilAddress.setError(getString(R.string.wallet_send_no_recipient));
+				return;
+			}
+			if (!com.professor.zerion.android.vault.wallet.btc.BtcKeys
+					.isValidAddress(to)) {
+				tilAddress.setError(getString(R.string.wallet_send_bad_address));
+				return;
+			}
+			long sat = 0;
+			if (!sweep[0]) {
+				sat = computeSats(unit[0], text(amount));
+				if (sat <= 0) {
+					tilAmount.setError(getString(R.string.wallet_amount_invalid));
+					return;
+				}
+			}
+			double rate = feeOptions != null
+					&& feeChoice < feeOptions.length
+					? feeOptions[feeChoice] : feeRate;
+			SendRequest req = new SendRequest(to, text(amount), unit[0], sat,
+					sweep[0], feeChoice, rate, coinsChosen);
+			lastRequest = req;
+			startPrepare(req);
+		});
+		sendStage = STAGE_FORM;
+		swapSendDialog(dlg);
+	}
+
+	private void showAddressCheck(TextView line, String raw) {
+		String address = raw.trim();
+		if (address.length() < MIN_ADDRESS_LENGTH) {
+			line.setVisibility(View.GONE);
+			return;
+		}
+		boolean valid = com.professor.zerion.android.vault.wallet.btc.BtcKeys
+				.isValidAddress(address);
+		line.setText(valid ? R.string.uw_btc_address_ok
+				: R.string.wallet_send_bad_address);
+		line.setTextColor(colorAttr(valid ? R.attr.zerionColorSuccess
+				: R.attr.zerionColorDangerText));
+		line.setVisibility(View.VISIBLE);
+	}
+
+	private static final int MIN_ADDRESS_LENGTH = 26;
+
+	private void startPrepare(SendRequest req) {
+		String pj = pendingPayjoinUri;
+		boolean payjoin = pj != null && req.manual == null
+				&& com.professor.zerion.android.vault.wallet.btc.payjoin
+				.PayjoinAvailability.canOffer(pj)
+				&& com.professor.zerion.android.vault.wallet.btc.payjoin.PayjoinUri
+				.detect(pj).address.equals(req.to);
+		if (payjoin) {
+			finishSend();
+			lastRequest = req;
+		} else {
+			sendStage = STAGE_PREPARING;
+			showSendProgress(R.string.wallet_preparing_tx);
+		}
+		confirmSend(req.to, req.sat, req.sweep, req.rate, req.manual);
+	}
+
+	private void returnToForm() {
+		SendRequest req = lastRequest;
+		if (req != null) {
+			manualCoins = req.manual;
+		}
+		showSendDialog();
+		lastRequest = req;
+	}
+
+	private void showSendProgress(int labelRes) {
+		if (!isAdded()) {
+			return;
+		}
+		VaultSecureScreen screen = VaultSecureScreen.open(requireContext(),
+				R.layout.vt_screen_send_progress);
+		((TextView) screen.find(R.id.vt_progress_label)).setText(labelRes);
+		screen.dialog.setCancelable(false);
+		swapSendDialog(screen.dialog);
+	}
+
+	private void swapSendDialog(android.app.Dialog next) {
+		android.app.Dialog old = sendDialog;
+		sendDialog = next;
+		next.show();
+		if (old != null && old != next) {
+			old.dismiss();
+		}
+	}
+
+	private void finishSend() {
+		sendStage = STAGE_NONE;
+		lastReview = null;
+		lastRequest = null;
+		reviewRetry = false;
+		android.app.Dialog old = sendDialog;
+		sendDialog = null;
+		if (old != null) {
+			old.dismiss();
+		}
+	}
+
+	private void onSendOutcome(VaultViewModel.BtcSendOutcome o) {
+		if (sendStage != STAGE_AUTHORIZING) {
+			return;
+		}
+		switch (o.kind) {
+			case VaultViewModel.BtcSendOutcome.SENT:
+				showSendSent(o.txid);
+				break;
+			case VaultViewModel.BtcSendOutcome.UNCERTAIN:
+				showSendResult("!", R.color.zerion_warning_fill,
+						R.string.wallet_xmr_tx_state_unresolved,
+						getString(R.string.uw_btc_send_uncertain_title), null,
+						o.message == null
+								? getString(R.string.wallet_send_uncertain)
+								: o.message,
+						null, false);
+				break;
+			case VaultViewModel.BtcSendOutcome.DENIED:
+				if (!viewModel.walletSessionValid()) {
+					finishSend();
+					toast(getString(R.string.uw_section_relocked));
+					leaveSection();
+					return;
+				}
+				SendRequest req = lastRequest;
+				if (req == null) {
+					finishSend();
+					return;
+				}
+				reviewRetry = true;
+				sendStage = STAGE_PREPARING;
+				showSendProgress(R.string.wallet_preparing_tx);
+				viewModel.prepareSend(req.to, req.sat, req.rate, req.sweep,
+						req.manual, false);
+				break;
+			default:
+				showSendResult("\u00d7", R.color.zerion_error_fill,
+						R.string.wallet_xmr_tx_state_failed,
+						getString(R.string.uw_btc_send_failed_title), null,
+						o.message == null
+								? getString(R.string.wallet_send_failed)
+								: o.message,
+						null, true);
+				break;
+		}
+	}
+
+	private void showSendSent(@Nullable String txid) {
+		VaultViewModel.SendReview r = lastReview;
+		String amount = r == null ? null
+				: getString(R.string.wallet_xmr_send_sent_body,
+						formatBtc(r.amountSat));
+		showSendResult("\u2197", R.color.zerion_success_fill,
+				R.string.wallet_xmr_tx_state_pending,
+				getString(R.string.wallet_xmr_send_sent), amount,
+				getString(R.string.wallet_xmr_send_pending), txid, false);
+	}
+
+	private void showSendResult(String glyph, int badgeColorRes, int stateRes,
+			String headline, @Nullable String amount, String subtext,
+			@Nullable String txid, boolean offerEdit) {
+		if (!isAdded()) {
+			return;
+		}
+		View v = LayoutInflater.from(requireContext()).inflate(
+				R.layout.fragment_xmr_send_result, null, false);
+		TextView badge = v.findViewById(R.id.result_badge);
+		badge.setText(glyph);
+		badge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+				colorRes(badgeColorRes)));
+		((TextView) v.findViewById(R.id.result_headline)).setText(headline);
+		if (amount != null && !amount.isEmpty()) {
+			TextView amt = v.findViewById(R.id.result_amount);
+			amt.setText(amount);
+			amt.setVisibility(View.VISIBLE);
+		}
+		((TextView) v.findViewById(R.id.result_subtext)).setText(subtext);
+		com.google.android.material.button.MaterialButton primary =
+				v.findViewById(R.id.result_primary);
+		com.google.android.material.button.MaterialButton secondary =
+				v.findViewById(R.id.result_secondary);
+		if (offerEdit) {
+			primary.setText(R.string.wallet_xmr_send_edit);
+			primary.setOnClickListener(x -> returnToForm());
+			secondary.setText(R.string.wallet_xmr_send_done);
+			secondary.setVisibility(View.VISIBLE);
+			secondary.setOnClickListener(x -> finishSend());
+		} else {
+			primary.setText(R.string.wallet_xmr_send_done);
+			primary.setOnClickListener(x -> finishSend());
+		}
+		showResultStatus(v, stateRes, txid);
+		VaultSendFrame frame = VaultSendFrame.open(requireContext(), 0, v);
+		android.app.Dialog dlg = frame.dialog;
+		frame.pill.setVisibility(View.GONE);
+		frame.primary.setVisibility(View.GONE);
+		frame.secondary.setVisibility(View.GONE);
+		dlg.setCancelable(true);
+		dlg.setOnCancelListener(d -> finishSend());
+		frame.back.setOnClickListener(x -> finishSend());
+		sendStage = STAGE_RESULT;
+		swapSendDialog(dlg);
+	}
+
+	private void showResultStatus(View result, int stateRes,
+			@Nullable String txid) {
+		LinearLayout card = result.findViewById(R.id.vt_result_status_card);
+		card.setVisibility(View.VISIBLE);
+		TextView state = statusRow(card, getString(R.string.wallet_xmr_tx_state),
+				getString(stateRes));
+		state.setTextColor(colorRes(stateRes == R.string.wallet_xmr_tx_state_failed
+				? R.color.zerion_destructive_text
+				: R.color.zerion_warning_text));
+		VaultViewModel.SendReview r = lastReview;
+		if (r != null && stateRes == R.string.wallet_xmr_tx_state_pending) {
+			statusRow(card, getString(R.string.wallet_send_amount_label),
+					formatBtc(r.amountSat));
+			statusRow(card, getString(R.string.wallet_send_fee_label),
+					formatBtc(r.feeSat));
+			statusRow(card, getString(R.string.wallet_send_total),
+					formatBtc(r.amountSat + r.feeSat));
+		}
+		if (txid == null || txid.isEmpty()) {
+			return;
+		}
+		View row = LayoutInflater.from(requireContext()).inflate(
+				R.layout.xr_row_txid, card, false);
+		((TextView) row.findViewById(R.id.xr_txid_value)).setText(txid);
+		row.findViewById(R.id.xr_txid_copy).setOnClickListener(x -> {
+			copyToClipboard(txid);
+			toast(getString(R.string.uw_btc_txid_copied));
+		});
+		card.addView(row);
+	}
+
+	private TextView statusRow(LinearLayout card, String label, String value) {
+		View row = LayoutInflater.from(requireContext()).inflate(
+				R.layout.vt_row_send_status, card, false);
+		((TextView) row.findViewById(R.id.vt_status_label)).setText(label);
+		TextView shown = row.findViewById(R.id.vt_status_value);
+		shown.setText(value);
+		card.addView(row);
+		return shown;
+	}
+
+	private static final class BtcReview {
+		final VaultSendFrame frame;
+		final TextInputLayout til;
+		final TextInputEditText pin;
+
+		BtcReview(VaultSendFrame frame, TextInputLayout til,
+				TextInputEditText pin) {
+			this.frame = frame;
+			this.til = til;
+			this.pin = pin;
+		}
+	}
+
+	private BtcReview btcReview(int titleRes, String amountText, boolean all,
+			String to, String fee, @Nullable String feeDetail,
+			@Nullable String total, String warnings,
+			@Nullable PrivacyAnalyzer.Analysis analysis) {
+		Context ctx = requireContext();
+		View v = LayoutInflater.from(ctx).inflate(R.layout.uw_btc_send_review,
+				null, false);
+		((TextView) v.findViewById(R.id.uw_btc_review_amount))
+				.setText(amountText);
+		if (all) {
+			v.findViewById(R.id.uw_btc_review_all_note)
+					.setVisibility(View.VISIBLE);
+		}
+		((TextView) v.findViewById(R.id.uw_btc_review_to)).setText(to);
+		((TextView) v.findViewById(R.id.uw_btc_review_fee)).setText(fee);
+		TextView detail = v.findViewById(R.id.uw_btc_review_fee_detail);
+		if (feeDetail == null || feeDetail.isEmpty()) {
+			detail.setVisibility(View.GONE);
+		} else {
+			detail.setText(feeDetail);
+		}
+		if (total == null) {
+			v.findViewById(R.id.uw_btc_review_total_row)
+					.setVisibility(View.GONE);
+		} else {
+			((TextView) v.findViewById(R.id.uw_btc_review_total))
+					.setText(total);
+		}
+		if (!warnings.isEmpty()) {
+			TextView w = v.findViewById(R.id.uw_btc_review_warning);
+			w.setText(warnings);
+			w.setVisibility(View.VISIBLE);
+		}
+		if (analysis == null) {
+			v.findViewById(R.id.uw_btc_review_privacy_card)
+					.setVisibility(View.GONE);
+		} else {
+			TextView level = v.findViewById(R.id.uw_btc_review_privacy_level);
+			level.setText(privacyLevelLabel(analysis.level));
+			level.setTextColor(privacyLevelColor(analysis.level));
+			((TextView) v.findViewById(R.id.uw_btc_review_privacy_details))
+					.setText(privacyDetailsText(analysis));
+		}
+		boolean usePin = viewModel.sectionUsesPin(WalletCoin.BTC);
+		((TextView) v.findViewById(R.id.uw_btc_review_cred_title))
+				.setText(WalletSectionGate.credentialLabel(usePin));
+		TextInputLayout til = v.findViewById(R.id.uw_btc_review_til_pin);
+		til.setHint(getString(usePin ? R.string.uw_section_pin_hint
+				: R.string.uw_section_password_hint));
+		TextInputEditText field = v.findViewById(R.id.uw_btc_review_pin);
+		field.setInputType(WalletPasswordScreen.inputType(usePin));
+		field.addTextChangedListener(new android.text.TextWatcher() {
+			public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+			}
+
+			public void onTextChanged(CharSequence s, int a, int b, int c) {
+			}
+
+			public void afterTextChanged(android.text.Editable s) {
+				if (s.length() > 0) {
+					til.setError(null);
+				}
+			}
+		});
+		VaultSendFrame frame = VaultSendFrame.open(ctx, titleRes, v);
+		frame.pill.setText(R.string.wallet_auth_send_title);
+		frame.primary.setText(R.string.wallet_xmr_send_confirm);
+		frame.secondary.setText(R.string.wallet_xmr_send_edit);
+		frame.dialog.setOnDismissListener(d -> clearField(field));
+		return new BtcReview(frame, til, field);
 	}
 
 	private void confirmSend(String to, long sat, boolean sweep, double rate,
@@ -1218,107 +1647,96 @@ public class VaultWalletFragment extends BaseFragment {
 	private void showPayjoinReview(com.professor.zerion.android.vault.wallet.btc
 			.PayjoinReviewData data) {
 		dismissPayjoinProgress();
-		android.content.Context ctx = getContext();
-		if (ctx == null || data == null) {
+		if (getContext() == null || data == null) {
 			return;
 		}
-		String body = getString(R.string.payjoin_review_body, data.recipient,
-				data.amountSat, data.feeSat, data.totalSat,
-				data.analysis.level.name());
-		final android.widget.EditText pin = new android.widget.EditText(ctx);
-		pin.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-				| android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-		track(new SecureAlertDialogBuilder(ctx)
-				.setTitle(R.string.payjoin_review_title)
-				.setMessage(body)
-				.setView(pin)
-				.setPositiveButton(android.R.string.ok, (d, w) ->
-						viewModel.authorizePayjoin(chars(pin),
-								data.fingerprint))
-				.setNegativeButton(android.R.string.cancel,
-						(d, w) -> viewModel.cancelPayjoin())
-				.show());
+		BtcReview r = btcReview(R.string.payjoin_review_title,
+				formatBtc(data.amountSat), false, data.recipient,
+				formatBtc(data.feeSat), null, formatBtc(data.totalSat), "",
+				data.analysis);
+		TextInputEditText pin = r.pin;
+		android.app.Dialog dlg = r.frame.dialog;
+		Runnable cancel = () -> {
+			viewModel.cancelPayjoin();
+			finishSend();
+		};
+		dlg.setOnCancelListener(d -> cancel.run());
+		r.frame.back.setOnClickListener(x -> cancel.run());
+		r.frame.secondary.setText(android.R.string.cancel);
+		r.frame.secondary.setOnClickListener(x -> cancel.run());
+		r.frame.primary.setOnClickListener(x -> {
+			char[] cred = chars(pin);
+			if (cred.length == 0) {
+				r.til.setError(getString(R.string.uw_section_empty));
+				return;
+			}
+			finishSend();
+			viewModel.authorizePayjoin(cred, data.fingerprint);
+		});
+		sendStage = STAGE_REVIEW;
+		swapSendDialog(dlg);
 	}
 
 	private void showAuthSendDialog(
 			@Nullable VaultViewModel.SendReview review) {
-		if (review == null) {
+		if (review == null || !isAdded()) {
 			return;
 		}
-		Context ctx = requireContext();
-		LinearLayout box = new LinearLayout(ctx);
-		box.setOrientation(LinearLayout.VERTICAL);
-		int p = dp(20);
-		box.setPadding(p, dp(8), p, 0);
-
-		TextView privacyLevel = new TextView(ctx);
-		privacyLevel.setText(privacyLevelLabel(review.analysis.level));
-		privacyLevel.setTextColor(privacyLevelColor(review.analysis.level));
-		privacyLevel.setTextSize(15);
-		privacyLevel.setTypeface(privacyLevel.getTypeface(),
-				android.graphics.Typeface.BOLD);
-		box.addView(privacyLevel);
-
-		TextView privacyDetails = new TextView(ctx);
-		privacyDetails.setText(privacyDetailsText(review.analysis));
-		privacyDetails.setTextColor(colorRes(R.color.zerion_text_secondary));
-		privacyDetails.setTextSize(13);
-		privacyDetails.setPadding(0, dp(4), 0, dp(10));
-		box.addView(privacyDetails);
-
-		TextView summary = new TextView(ctx);
-		String amountLine = review.sweep ? getString(R.string.wallet_send_all)
-				: formatBtc(review.amountSat);
+		lastReview = review;
 		String rateText = String.format(java.util.Locale.US, "%.1f",
 				review.feeRateSatPerVb);
 		String feeDetail = review.sweep
 				? getString(R.string.wallet_send_fee, rateText)
 				: getString(R.string.wallet_send_fee_rate_detail, rateText,
 						review.feePercentOfAmount);
-		String highFee = !review.sweep && review.feePercentOfAmount
+		StringBuilder warnings = new StringBuilder();
+		if (!review.sweep && review.feePercentOfAmount
 				>= com.professor.zerion.android.vault.wallet.btc.BtcWallet
-				.HIGH_FEE_PERCENT
-				? getString(R.string.wallet_send_fee_high_warning,
-						review.feePercentOfAmount) + "\n\n"
-				: "";
-		String feeJump = (review.feeJump
-				? getString(R.string.wallet_send_fee_jump_warning) + "\n\n"
-				: "")
-				+ (review.feeServersDisagree
-				? getString(R.string.wallet_send_fee_disagree_warning)
-						+ "\n\n"
-				: "");
-		summary.setText(getString(R.string.wallet_send_to) + ":\n"
-				+ review.toAddress + "\n\n"
-				+ getString(R.string.wallet_send_amount_label) + ":  "
-				+ amountLine + "\n"
-				+ getString(R.string.wallet_send_fee_label) + ":  "
-				+ formatBtc(review.feeSat) + " (" + review.feeSat + " sat, "
-				+ feeDetail + ")\n\n"
-				+ highFee
-				+ feeJump
-				+ getString(R.string.wallet_auth_send_message));
-		summary.setTextColor(colorRes(R.color.zerion_text_primary));
-		summary.setTextSize(13);
-		box.addView(summary);
-		TextInputEditText pin = field(ctx, box, R.string.wallet_auth_send_hint,
-				InputType.TYPE_CLASS_TEXT
-						| InputType.TYPE_TEXT_VARIATION_PASSWORD);
-		track(new SecureAlertDialogBuilder(ctx)
-				.setTitle(R.string.wallet_auth_send_title)
-				.setView(box)
-				.setPositiveButton(R.string.wallet_auth_send_button, (d, w) -> {
-					char[] cred = chars(pin);
-					if (cred.length == 0) {
-						viewModel.cancelSend();
-						return;
-					}
-					viewModel.authorizeAndSend(cred, review.fingerprint);
-				})
-				.setNegativeButton(android.R.string.cancel,
-						(d, w) -> viewModel.cancelSend())
-				.setOnCancelListener(d -> viewModel.cancelSend())
-				.show());
+				.HIGH_FEE_PERCENT) {
+			warnings.append(getString(R.string.wallet_send_fee_high_warning,
+					review.feePercentOfAmount));
+		}
+		if (review.feeJump) {
+			if (warnings.length() > 0) warnings.append("\n\n");
+			warnings.append(getString(R.string.wallet_send_fee_jump_warning));
+		}
+		if (review.feeServersDisagree) {
+			if (warnings.length() > 0) warnings.append("\n\n");
+			warnings.append(getString(
+					R.string.wallet_send_fee_disagree_warning));
+		}
+		BtcReview r = btcReview(R.string.wallet_send_review,
+				formatBtc(review.amountSat), review.sweep, review.toAddress,
+				formatBtc(review.feeSat) + " (" + review.feeSat + " sat)",
+				feeDetail, formatBtc(review.amountSat + review.feeSat),
+				warnings.toString(), review.analysis);
+		TextInputEditText pin = r.pin;
+		if (reviewRetry) {
+			reviewRetry = false;
+			r.til.setError(getString(viewModel.sectionThrottled(WalletCoin.BTC)
+					? R.string.wallet_auth_too_many
+					: R.string.uw_section_wrong));
+		}
+		android.app.Dialog dlg = r.frame.dialog;
+		Runnable edit = () -> {
+			viewModel.cancelSend();
+			returnToForm();
+		};
+		dlg.setOnCancelListener(d -> edit.run());
+		r.frame.back.setOnClickListener(x -> edit.run());
+		r.frame.secondary.setOnClickListener(x -> edit.run());
+		r.frame.primary.setOnClickListener(x -> {
+			char[] cred = chars(pin);
+			if (cred.length == 0) {
+				r.til.setError(getString(R.string.uw_section_empty));
+				return;
+			}
+			sendStage = STAGE_AUTHORIZING;
+			showSendProgress(R.string.uw_btc_signing);
+			viewModel.authorizeAndSend(cred, review.fingerprint);
+		});
+		sendStage = STAGE_REVIEW;
+		swapSendDialog(dlg);
 	}
 
 	private String unitName(int unit) {
@@ -1440,36 +1858,17 @@ public class VaultWalletFragment extends BaseFragment {
 	}
 
 	private void promptDeleteAuth(String id) {
-		Context ctx = requireContext();
-		TextInputLayout til = new TextInputLayout(ctx);
-		TextInputEditText input = new TextInputEditText(til.getContext());
-		input.setHint(R.string.wallet_password_prompt);
-		input.setInputType(InputType.TYPE_CLASS_TEXT
-				| InputType.TYPE_TEXT_VARIATION_PASSWORD);
-		til.addView(input);
-		int p = dp(20);
-		til.setPadding(p, 0, p, 0);
-		androidx.appcompat.app.AlertDialog dlg =
-				new SecureAlertDialogBuilder(ctx)
-						.setTitle(R.string.wallet_delete)
-						.setMessage(R.string.wallet_delete_auth_hint)
-						.setView(til)
-						.setPositiveButton(R.string.wallet_delete, null)
-						.setNegativeButton(android.R.string.cancel, null)
-						.create();
-		dlg.setOnShowListener(dd -> dlg.getButton(
-				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-				.setOnClickListener(x -> {
-					char[] pw = chars(input);
-					if (pw.length == 0) {
-						toast(getString(R.string.wallet_password_required));
-						return;
-					}
-					viewModel.deleteWalletWithAuth(id, pw);
-					dlg.dismiss();
-				}));
-		track(dlg);
-		dlg.show();
+		boolean usePin = viewModel.sectionUsesPin(WalletCoin.BTC);
+		track(WalletPasswordScreen.forSection(requireContext(), WalletCoin.BTC,
+				usePin, getString(R.string.wallet_delete),
+				getString(usePin ? R.string.uw_btc_delete_subtitle_pin
+						: R.string.uw_btc_delete_subtitle_password),
+				R.string.wallet_delete)
+				.icon(R.drawable.ic_delete)
+				.closeOnSubmit()
+				.onSubmit(entry -> viewModel.deleteWalletWithAuth(id,
+						entry.password))
+				.show().dialog);
 	}
 
 	private void showBackup() {
@@ -1477,22 +1876,13 @@ public class VaultWalletFragment extends BaseFragment {
 		if (id == null) {
 			return;
 		}
-		Context ctx = requireContext();
-		TextInputLayout til = new TextInputLayout(ctx);
-		TextInputEditText input = new TextInputEditText(til.getContext());
-		input.setHint(R.string.wallet_password_prompt);
-		input.setInputType(InputType.TYPE_CLASS_TEXT
-				| InputType.TYPE_TEXT_VARIATION_PASSWORD);
-		til.addView(input);
-		int p = dp(20);
-		til.setPadding(p, 0, p, 0);
-		track(new SecureAlertDialogBuilder(ctx)
-				.setTitle(R.string.wallet_backup_title)
-				.setView(til)
-				.setPositiveButton(android.R.string.ok, (d, w) ->
-						viewModel.revealSeed(id, chars(input)))
-				.setNegativeButton(android.R.string.cancel, null)
-				.show());
+		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.BTC,
+				getString(R.string.wallet_backup_title), openWalletTitle(),
+				R.string.wallet_show_recovery)
+				.icon(R.drawable.ic_key)
+				.closeOnSubmit()
+				.onSubmit(entry -> viewModel.revealSeed(id, entry.password))
+				.show().dialog);
 	}
 
 	private String openWalletTitle() {
@@ -1518,7 +1908,13 @@ public class VaultWalletFragment extends BaseFragment {
 						this::saveFiatShown)
 				.action(R.drawable.ic_wifi_tethering,
 						R.string.wallet_settings_nodes,
-						this::showNodesDialog);
+						this::showNodesDialog)
+				.action(R.drawable.ic_lock,
+						R.string.uw_section_change_action, () -> {
+							if (gate != null) {
+								gate.change(WalletCoin.BTC);
+							}
+						});
 		if (openWalletId != null) {
 			sheet.action(R.drawable.ic_edit, R.string.wallet_settings_rename,
 					this::showRenameDialog);
@@ -1751,12 +2147,20 @@ public class VaultWalletFragment extends BaseFragment {
 		if (prompt == null) {
 			return;
 		}
+		if (sendStage == STAGE_PREPARING) {
+			returnToForm();
+		}
 		track(new SecureAlertDialogBuilder(requireContext())
 				.setTitle(R.string.wallet_merge_title)
 				.setMessage(getString(R.string.wallet_merge_msg,
 						prompt.clusterCount))
-				.setPositiveButton(R.string.wallet_merge_proceed, (d, w) ->
-						viewModel.confirmSendMerge(prompt))
+				.setPositiveButton(R.string.wallet_merge_proceed, (d, w) -> {
+					if (sendStage == STAGE_FORM) {
+						sendStage = STAGE_PREPARING;
+						showSendProgress(R.string.wallet_preparing_tx);
+					}
+					viewModel.confirmSendMerge(prompt);
+				})
 				.setNegativeButton(android.R.string.cancel, null)
 				.show());
 	}
@@ -1974,30 +2378,20 @@ public class VaultWalletFragment extends BaseFragment {
 		if (id == null) {
 			return;
 		}
-		Context ctx = requireContext();
-		LinearLayout box = new LinearLayout(ctx);
-		box.setOrientation(LinearLayout.VERTICAL);
-		int p = dp(20);
-		box.setPadding(p, dp(8), p, 0);
-		TextInputEditText name = field(ctx, box, R.string.wallet_rename_hint,
-				InputType.TYPE_CLASS_TEXT);
-		TextInputEditText pw = field(ctx, box, R.string.wallet_password_prompt,
-				InputType.TYPE_CLASS_TEXT
-						| InputType.TYPE_TEXT_VARIATION_PASSWORD);
-		track(new SecureAlertDialogBuilder(ctx)
-				.setTitle(R.string.wallet_rename_title)
-				.setView(box)
-				.setPositiveButton(R.string.wallet_settings_rename, (d, w) -> {
-					String n = text(name);
-					char[] c = chars(pw);
-					if (n.isEmpty() || c.length == 0) {
-						return;
-					}
-					viewModel.renameBtcWallet(id, n, c);
+		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.BTC,
+				getString(R.string.wallet_rename_title), "",
+				R.string.wallet_settings_rename)
+				.icon(R.drawable.ic_edit)
+				.extraField(R.string.uw_wallet_name_hint,
+						InputType.TYPE_CLASS_TEXT
+								| InputType.TYPE_TEXT_FLAG_CAP_SENTENCES,
+						openWalletTitle(), true)
+				.closeOnSubmit()
+				.onSubmit(entry -> {
+					viewModel.renameBtcWallet(id, entry.extra, entry.password);
 					backToList();
 				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.show());
+				.show().dialog);
 	}
 
 	private void showChangePasswordDialog() {
@@ -2006,48 +2400,24 @@ public class VaultWalletFragment extends BaseFragment {
 			return;
 		}
 		String name = headerTitle.getText().toString();
-		Context ctx = requireContext();
-		LinearLayout box = new LinearLayout(ctx);
-		box.setOrientation(LinearLayout.VERTICAL);
-		int p = dp(20);
-		box.setPadding(p, dp(8), p, 0);
-		TextInputEditText oldPw = field(ctx, box, R.string.wallet_change_pw_old,
-				InputType.TYPE_CLASS_TEXT
-						| InputType.TYPE_TEXT_VARIATION_PASSWORD);
-		TextInputEditText newPw = field(ctx, box, R.string.wallet_change_pw_new,
-				InputType.TYPE_CLASS_TEXT
-						| InputType.TYPE_TEXT_VARIATION_PASSWORD);
-		TextInputEditText confirm = field(ctx, box,
-				R.string.wallet_password_confirm_hint,
-				InputType.TYPE_CLASS_TEXT
-						| InputType.TYPE_TEXT_VARIATION_PASSWORD);
-		androidx.appcompat.app.AlertDialog dlg =
-				new SecureAlertDialogBuilder(ctx)
-						.setTitle(R.string.wallet_change_pw_title)
-						.setView(box)
-						.setPositiveButton(R.string.wallet_settings_change_pw,
-								null)
-						.setNegativeButton(android.R.string.cancel, null)
-						.create();
-		dlg.setOnShowListener(dd -> dlg.getButton(
-				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-				.setOnClickListener(x -> {
-					char[] o = chars(oldPw);
-					char[] nw = chars(newPw);
-					if (o.length == 0 || nw.length < 6) {
-						toast(getString(R.string.wallet_auth_too_short));
+		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.BTC,
+				getString(R.string.wallet_change_pw_title), name,
+				R.string.wallet_settings_change_pw)
+				.icon(R.drawable.ic_key)
+				.askCurrent(R.string.uw_current_hint, false)
+				.newPassword()
+				.closeOnSubmit()
+				.onSubmit(entry -> {
+					char[] old = entry.current;
+					if (old == null) {
+						entry.wipe();
 						return;
 					}
-					if (!java.util.Arrays.equals(nw, chars(confirm))) {
-						toast(getString(R.string.wallet_password_mismatch));
-						return;
-					}
-					viewModel.changeBtcWalletPassword(id, name, o, nw);
-					dlg.dismiss();
+					viewModel.changeBtcWalletPassword(id, name, old,
+							entry.password);
 					backToList();
-				}));
-		track(dlg);
-		dlg.show();
+				})
+				.show().dialog);
 	}
 
 	private void showCurrencyPicker() {
@@ -2213,52 +2583,40 @@ public class VaultWalletFragment extends BaseFragment {
 
 	private void showSpSweepReviewDialog(
 			@Nullable VaultViewModel.SpSweepReview review) {
-		if (review == null) {
+		if (review == null || !isAdded()) {
 			return;
 		}
-		Context ctx = requireContext();
-		LinearLayout box = new LinearLayout(ctx);
-		box.setOrientation(LinearLayout.VERTICAL);
-		int p = dp(20);
-		box.setPadding(p, dp(8), p, 0);
-		TextView summary = new TextView(ctx);
-		summary.setText(getString(R.string.wallet_send_to) + ":\n"
-				+ review.toAddress + "\n\n"
-				+ getString(R.string.wallet_send_amount_label) + ":  "
-				+ formatBtc(review.amountSat) + "\n"
-				+ getString(R.string.wallet_send_fee_label) + ":  "
-				+ review.feeSat + " sats\n\n"
-				+ getString(R.string.wallet_auth_send_message));
-		summary.setTextColor(colorRes(R.color.zerion_text_primary));
-		summary.setTextSize(13);
-		box.addView(summary);
-		TextInputEditText pin = field(ctx, box, R.string.wallet_auth_send_hint,
-				InputType.TYPE_CLASS_TEXT
-						| InputType.TYPE_TEXT_VARIATION_PASSWORD);
-		track(new SecureAlertDialogBuilder(ctx)
-				.setTitle(R.string.wallet_sp_move)
-				.setView(box)
-				.setPositiveButton(R.string.wallet_auth_send_button, (d, w) -> {
-					char[] cred = chars(pin);
-					if (cred.length == 0) {
-						viewModel.cancelSpSweep();
-						return;
-					}
-					viewModel.authorizeSpSweep(cred, review.fingerprint);
-				})
-				.setNegativeButton(android.R.string.cancel,
-						(d, w) -> viewModel.cancelSpSweep())
-				.setOnCancelListener(d -> viewModel.cancelSpSweep())
-				.show());
+		BtcReview r = btcReview(R.string.wallet_sp_move,
+				formatBtc(review.amountSat), false, review.toAddress,
+				formatBtc(review.feeSat) + " (" + review.feeSat + " sat)", null,
+				formatBtc(review.amountSat + review.feeSat), "", null);
+		TextInputEditText pin = r.pin;
+		android.app.Dialog dlg = r.frame.dialog;
+		Runnable cancel = () -> {
+			viewModel.cancelSpSweep();
+			finishSend();
+		};
+		dlg.setOnCancelListener(d -> cancel.run());
+		r.frame.back.setOnClickListener(x -> cancel.run());
+		r.frame.secondary.setText(android.R.string.cancel);
+		r.frame.secondary.setOnClickListener(x -> cancel.run());
+		r.frame.primary.setOnClickListener(x -> {
+			char[] cred = chars(pin);
+			if (cred.length == 0) {
+				r.til.setError(getString(R.string.uw_section_empty));
+				return;
+			}
+			finishSend();
+			viewModel.authorizeSpSweep(cred, review.fingerprint);
+		});
+		sendStage = STAGE_REVIEW;
+		swapSendDialog(dlg);
 	}
 
 	private void showDetail(boolean detail) {
 		listScroll.setVisibility(detail ? View.GONE : View.VISIBLE);
 		detailScroll.setVisibility(detail ? View.VISIBLE : View.GONE);
 		fabAdd.setVisibility(detail ? View.GONE : View.VISIBLE);
-		if (settingsGear != null) {
-			settingsGear.setVisibility(detail ? View.VISIBLE : View.GONE);
-		}
 		if (!detail) {
 			headerTitle.setText(R.string.wallet_card_title);
 		}
@@ -2299,6 +2657,9 @@ public class VaultWalletFragment extends BaseFragment {
 	@Override
 	public void onPause() {
 		super.onPause();
+		if (sendStage == STAGE_REVIEW && lastReview != null) {
+			returnToForm();
+		}
 		viewModel.cancelSend();
 		viewModel.onPayjoinInterrupted();
 		dismissPayjoinProgress();
@@ -2308,10 +2669,19 @@ public class VaultWalletFragment extends BaseFragment {
 	public void onStart() {
 		super.onStart();
 		if (!viewModel.walletSessionValid()) {
-			viewModel.resetWalletSession();
-			if (isAdded()) {
-				showNextFragment(VaultDashboardFragment.newInstance());
-			}
+			leaveSection();
+		}
+	}
+
+	private void leaveSection() {
+		if (gate != null) {
+			gate.dismiss();
+		}
+		dismissUnlockScreen();
+		finishSend();
+		viewModel.resetWalletSession();
+		if (isAdded()) {
+			showNextFragment(VaultDashboardFragment.newInstance());
 		}
 	}
 
@@ -2323,6 +2693,11 @@ public class VaultWalletFragment extends BaseFragment {
 		dismissPayjoinProgress();
 		dismissPreparing();
 		dismissUnlocking();
+		dismissUnlockScreen();
+		if (gate != null) {
+			gate.dismiss();
+		}
+		finishSend();
 		dismissTrackedDialogs();
 		pendingOpen = null;
 		stopPolling();
