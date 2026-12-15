@@ -6,7 +6,8 @@ authenticated cipher and by the Mode 3-Full ratchet. The ratchet gives forward
 secrecy through its one-way symmetric chain, and post-quantum confidentiality
 and post-compromise security within a connection through the ML-KEM layer.
 From 3.0.20, between two peers that both announce it, every ML-KEM step also
-carries a fresh X25519 agreement, combined with the ML-KEM secret in one KDF,
+carries an X25519 agreement between the current key pairs of both sides,
+combined with the ML-KEM secret in one hash,
 so post-compromise security within a connection rests on X25519 and
 ML-KEM-768 together; with a peer that does not announce it (Android 3.0.19
 and earlier, iOS) it rests on the ML-KEM layer alone (see "The ratchet" and
@@ -169,9 +170,9 @@ resends until the contact acknowledges them; the frame layer does not.
 
 Zerion runs a symmetric chain per stream with a post-quantum layer folded into
 it. From 3.0.20, between two peers that both announce it, each frame that
-carries an ML-KEM secret also carries a fresh X25519 agreement, and the two
-secrets enter the chain and the body key through one KDF (see "The X25519
-step"). With a peer that does not announce it the 32-byte `dhPublicKey` field
+carries an ML-KEM secret also carries an X25519 agreement between the
+current key pairs of both sides, and the two secrets enter the chain and the
+body key through one hash (see "The X25519 step"). With a peer that does not announce it the 32-byte `dhPublicKey` field
 of the header is ignored and only the ML-KEM secret is mixed in, as up to
 3.0.19 (Android 3.0.15 to 3.0.19 send the field as zeros, Android 3.0.14 and
 earlier sent a fixed X25519 key there, iOS sends a fixed key; no Android 3.0.x
@@ -290,15 +291,18 @@ root evolution it does not take part in.
 
 ## The X25519 step
 
-From 3.0.20 the ratchet step of a frame combines the ML-KEM-768 secret with a
-fresh X25519 agreement, between two peers that both announce it.
+From 3.0.20 the ratchet step of a frame combines the ML-KEM-768 secret with an
+X25519 agreement between the current key pairs of both sides, between two
+peers that both announce it. The ML-KEM secret is new on every frame; the
+X25519 value stays the same from frame to frame until either side rotates its
+key pair, so it adds healing at each rotation, not on every frame.
 
 Key pairs. Every ML-KEM key pair a side makes (the one each connection starts
-with and every rotation) gets a fresh X25519 key pair made at the same
-moment. The two are kept, looked up by the ML-KEM key-pair id, retained,
-pruned and zeroized together, so the rotation rules, the 32 retained key pairs
-and the old-key limit above apply to both. Nothing of it is stored: like the
-rest of the Mode 3-Full state it lives for one connection.
+with and every rotation) gets a new X25519 key pair made at the same moment.
+The two are kept, looked up by the ML-KEM key-pair id, retained, pruned and
+zeroized together, so the rotation rules, the 32 retained key pairs and the
+old-key limit above apply to both. Nothing of it is stored: like the rest of
+the Mode 3-Full state it lives for one connection.
 
 Announcement. A 3.0.20 side sets `FLAG_X25519_RATCHET` (0x20) on every frame,
 opening frames included, and writes into `dhPublicKey` the X25519 public key
@@ -324,8 +328,9 @@ ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f
 ```
 
 The two further small-order encodings `ed...7f` and `ee...7f` are refused as
-not below 2^255 - 19. An X25519 result of all zeros is refused as well, on
-both sides (`CryptoComponentImpl.performRawKeyAgreement`).
+not below 2^255 - 19. The same check guards every peer key the Mode 3-Full
+state holds (`Mode3FullX25519Keys`). An X25519 result of all zeros is refused
+as well, on both sides (`CryptoComponentImpl.performRawKeyAgreement`).
 
 When the step runs. A frame that carries an ML-KEM secret runs the X25519 step
 when both sides announced it. The sender runs it when it holds an X25519 key
@@ -345,19 +350,23 @@ the label and every input with its length as a big-endian uint32.
 ```
 x       = X25519(own private key, peer public key)
 hs      = H("org.zerionproject/MODE3FULL_X25519_MLKEM_V1",
-            x, ss, X_sender, X_recipient)
+            x, ss, ct, X_sender, X_recipient)
 mk_body = KDF("org.zerionproject/MODE3FULL_X25519_MLKEM_MK_V1", mk, hs)
 ck'     = KDF("org.zerionproject/MODE3FULL_X25519_MLKEM_CK_V1", ck_next, hs)
 ```
 
-- `ss` is the frame's ML-KEM-768 shared secret.
+- `ss` is the frame's ML-KEM-768 shared secret and `ct` the frame's 1088-byte
+  ML-KEM-768 ciphertext (KEM_CT), so `hs` is bound to the exact ciphertext the
+  secret came from.
 - The sender uses the private key of the key pair it advertises in this frame
   (the new one when the frame rotates) and the peer's X25519 key that came
   with the ML-KEM key it encapsulates to. The receiver uses the private key of
   its key pair named by KP_ID and the frame's `dhPublicKey`. Both reach the
   same `x`.
 - `X_sender` is the frame's `dhPublicKey`; `X_recipient` is the X25519 public
-  key of the recipient's key pair named by KP_ID.
+  key of the recipient's key pair named by KP_ID. The order follows the
+  direction of the frame, so the same inputs give a different `hs` in each
+  direction.
 - `mk` and `ck_next` are the classical message key and next chain key that the
   chain KDF produced for this frame (see "The ratchet"). `mk_body` seals the
   body segment of this frame; `ck'` replaces `ck_next` as the chain key of the
@@ -373,34 +382,46 @@ serve one purpose each; neither is an input of the step that produces it.
 derived, the replaced chain key at once and `mk_body` after the body segment.
 
 Known-answer vector (`Mode3FullX25519RatchetTest`): with the X25519 key pairs
-of RFC 7748 section 6.1, Alice sending to Bob, `ss` the bytes 0x00 to 0x1f,
-`mk` the bytes 0x20 to 0x3f and `ck_next` the bytes 0x40 to 0x5f:
+of RFC 7748 section 6.1 (Alice and Bob), `ss` the bytes 0x00 to 0x1f, `ct` the
+1088 bytes `(0x60 + i) mod 256`, `mk` the bytes 0x20 to 0x3f and `ck_next` the
+bytes 0x40 to 0x5f:
 
 ```
-x       = 4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742
-hs      = 8a727d124be2ed97e41f7a12dca78b5afa7057f7e09fe6ffd170195a8fe3d815
-mk_body = 2f737be70372df12361851d6ef742d80730037524c9173d22923cf13f53501db
-ck'     = 422b9964aa4bec122a95ed5876cc85a8902233b741d52f83aea0427a3c27bdf1
+x            = 4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742
+hs (A to B)  = 2cc415c89b78241890958f93248a1629b1d2231586c6fa4fb9d15bf8fc30e280
+hs (B to A)  = ba612b6ad30670bae6a154ad0bb7b364beecb4825e41df13f8e0afd3fae9a5e1
+mk_body      = 537f6566945503ea05802ef87be27251bb75348ca12031cbf81dbb358332da48
+ck'          = be53aa0fd3f244b77f98872a1f565c33fd528612b416e4c252e74252cb58b15b
 ```
 
-No fallback once used. A side refuses, and closes the connection on, a frame
-without the flag after a frame with the flag has authenticated on the same
-connection. When the first frame that ran the X25519 step authenticates in
-full, the side records the contact (`Mode3FullX25519Store`, settings
-namespace `org.zerionproject.transport.mode3FullX25519`, key
-`required.<contact id>`). On every later connection with that contact it then
-refuses every frame without the flag, opening frames included, and refuses to
-send a frame that carries an ML-KEM secret without the X25519 step. If the
-record cannot be read the contact is treated as recorded; if it cannot be
-written the frame is refused and the connection closes, and the next
-connection tries again. The record is cleared when the contact is added, when
-it is removed and when its keys are replaced by a new pairing, so a contact
-id used again and a re-pairing start without it. A frame from a contact that
-announced the step therefore cannot be accepted with the ML-KEM-only
-derivation: on the first connection the flag in the authenticated header
-decides, and afterwards the record does. Only someone who holds the stream
-chain keys can make a frame without the flag on the first connection, and
-such a party can forge any frame of that stream anyway (see "The ratchet").
+`mk_body` and `ck'` are for the frame from Alice to Bob. A second vector
+(`ZwfMode3FullX25519StreamVectorTest`) runs the same keys, `ss` and `ct`
+through the stream encrypter and decrypter in both directions (root key the
+bytes 0x80 to 0x9f, stream header nonce the bytes 0xb0 to 0xc7, stream 7 from
+Alice and stream 9 from Bob, two frames each) and pins the SHA-256 of every
+body segment, so a change in the order of the keys, the labels or the chain
+is caught on the wire format itself. Both vectors were computed separately
+from the RFC 7748 keys outside the code base.
+
+Per connection, not per contact. A side refuses, and closes the connection on,
+a frame without the flag after a frame with the flag has authenticated on the
+same connection, and a frame with the flag whose ML-KEM secret it could not
+combine with the X25519 step. A sender that has run the step on a connection,
+or holds the peer's X25519 key, refuses to send an ML-KEM secret without the
+step; it zeroes that secret, a key pair it has just made and the frame's
+message and chain keys before it closes the connection. Nothing is recorded
+across connections: each new connection decides afresh from the flag in its
+own authenticated frames, so the step is opportunistic per connection between
+two 3.0.20 phones. A persistent per-contact record would stop no attacker
+that could make use of its absence: across connections only a holder of the
+contact root key can produce frames without the flag, and such a party can
+run the X25519 step itself as a man in the middle. A record would however
+lock out for good a contact whose phone goes back to an earlier build (a
+restored backup, an older package installed again) and would fix flag 0x20 in
+place for every later release. Within a connection, only someone who holds
+the stream chain keys can make a frame without the flag after one with it,
+and such a party can forge any frame of that stream anyway (see "The
+ratchet").
 
 What it adds. After a copy of a side's state (its ML-KEM and X25519 private
 keys and the chain keys), its outgoing frames heal through the encapsulation
@@ -411,9 +432,11 @@ key pair made after the copy, the peer's encapsulation and its agreement both
 target a key pair the copier never saw. From then on a recorded frame stays
 closed to the copier unless it breaks both X25519 and ML-KEM-768. The healing
 statements of "The ratchet" (an attacker who only observes after the copy,
-the old-key limit, the pause at 32 retained key pairs) apply unchanged.
-Confidentiality against an attacker who records now and later breaks X25519
-rests on ML-KEM-768 as before.
+the old-key limit, the pause at 32 retained key pairs) apply unchanged, and
+an attacker who holds the contact root key and is active can stay in position
+until a root evolution it does not take part in. Confidentiality against an
+attacker who records now and later breaks X25519 rests on ML-KEM-768 as
+before.
 
 ## Stream identifiers and replay
 
