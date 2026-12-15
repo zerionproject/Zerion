@@ -71,8 +71,6 @@ public class DisplayFragment extends Fragment {
 	private TextView accentValue;
 	private View accentPreview;
 
-	private String[] languageTags;
-	private CharSequence[] languageEntries;
 	private String currentLanguage = "default";
 	private String currentTheme;
 	private int currentAppIcon;
@@ -118,9 +116,8 @@ public class DisplayFragment extends Fragment {
 		accentPreview = view.findViewById(R.id.accent_preview);
 
 		loadCurrentSettings();
-		setupLanguageEntries();
 
-		languageCard.setOnClickListener(v -> showLanguageDialog());
+		languageCard.setOnClickListener(v -> showLanguagePage());
 		themeCard.setOnClickListener(v -> showThemeDialog());
 		if (appIconCard != null) {
 			appIconCard.setOnClickListener(v -> showAppIconDialog());
@@ -168,38 +165,6 @@ public class DisplayFragment extends Fragment {
 		updateAccentDisplay();
 	}
 
-	private void setupLanguageEntries() {
-		String[] tags = getResources().getStringArray(R.array.pref_language_values);
-		List<CharSequence> entries = new ArrayList<>(tags.length);
-		List<String> entryValues = new ArrayList<>(tags.length);
-
-		for (String tag : tags) {
-			if (tag.equals("default")) {
-				entries.add(getString(R.string.pref_language_default));
-				entryValues.add(tag);
-				continue;
-			}
-			Locale locale = Localizer.getLocaleFromTag(tag);
-			if (locale == null) continue;
-
-			String nativeName = locale.getDisplayName(locale);
-
-			if (nativeName.equals(tag)) {
-				String tmp = locale.getDisplayLanguage(Locale.ENGLISH);
-				if (!tmp.isEmpty() && !tmp.equals(nativeName)) {
-					nativeName = tmp;
-				}
-			}
-
-			entries.add("\u200E" + nativeName.substring(0, 1).toUpperCase()
-					+ nativeName.substring(1));
-			entryValues.add(tag);
-		}
-
-		languageEntries = entries.toArray(new CharSequence[0]);
-		languageTags = entryValues.toArray(new String[0]);
-	}
-
 	private void updateLanguageDisplay() {
 		if (currentLanguage.equals("default")) {
 			languageValue.setText(R.string.pref_language_default);
@@ -232,45 +197,14 @@ public class DisplayFragment extends Fragment {
 		}
 	}
 
-	private void showLanguageDialog() {
-		int selectedIndex = 0;
-		for (int i = 0; i < languageTags.length; i++) {
-			if (languageTags[i].equals(currentLanguage)) {
-				selectedIndex = i;
-				break;
-			}
-		}
-
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.pref_language_title)
-				.setSingleChoiceItems(languageEntries, selectedIndex, (dialog, which) -> {
-					String newLanguage = languageTags[which];
-					if (!currentLanguage.equals(newLanguage)) {
-						showLanguageChangeConfirmation(newLanguage);
-					}
-					dialog.dismiss();
-				})
-				.setNegativeButton(R.string.cancel, null)
-				.show();
-	}
-
-	private void showLanguageChangeConfirmation(String newLanguage) {
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.pref_language_title)
-				.setMessage(R.string.pref_language_changed)
-				.setPositiveButton(android.R.string.ok, (d, i) -> {
-					EarlyPrefs.setLanguage(requireContext(), newLanguage);
-					Localizer.forceReinitialize(newLanguage);
-					Localizer.getInstance().updateResources(
-							requireContext().getApplicationContext());
-					Intent intent = new Intent(getContext(), ENTRY_ACTIVITY);
-					intent.setFlags(FLAG_ACTIVITY_CLEAR_TASK | FLAG_ACTIVITY_NEW_TASK);
-					requireActivity().startActivity(intent);
-					requireActivity().finish();
-				})
-				.setNegativeButton(R.string.cancel, null)
-				.setCancelable(false)
-				.show();
+	private void showLanguagePage() {
+		androidx.fragment.app.FragmentManager fm =
+				requireActivity().getSupportFragmentManager();
+		if (fm.isStateSaved()) return;
+		fm.beginTransaction()
+				.replace(R.id.fragmentContainer, new LanguageFragment())
+				.addToBackStack(null)
+				.commit();
 	}
 
 	private void showThemeDialog() {

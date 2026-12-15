@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	style="@style/Zerion.Settings.Row.Clickable">
+
+	<TextView
+		android:id="@+id/sp_language_name"
+		style="@style/St.RowTitle"
+		android:layout_width="0dp"
+		android:layout_weight="1" />
+
+	<RadioButton
+		android:id="@+id/sp_language_mark"
+		style="@style/SyRadioCardMark"
+		android:layout_marginStart="12dp"
+		android:layout_marginEnd="0dp" />
+
+</LinearLayout>
