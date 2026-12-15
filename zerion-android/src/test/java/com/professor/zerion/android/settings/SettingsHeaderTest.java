@@ -1,10 +1,9 @@
 package com.professor.zerion.android.settings;
 
-import android.content.ClipboardManager;
-import android.content.Context;
 import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import com.professor.zerion.R;
@@ -16,12 +15,15 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.annotation.Config;
-import org.robolectric.shadows.ShadowToast;
 
 import androidx.fragment.app.Fragment;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -132,20 +134,27 @@ public class SettingsHeaderTest {
 	}
 
 	@Test
-	public void theSecurityReviewsRowCopiesTheReportsAddress() {
+	public void theSecurityReviewsAreLeftToTheAboutPage() {
 		SettingsActivity activity = activity();
-		forgetStartedActivities(activity);
-		page(activity).requireView()
-				.findViewById(R.id.st_security_reviews_card).performClick();
-		idle();
-		ClipboardManager clipboard = (ClipboardManager) activity
-				.getSystemService(Context.CLIPBOARD_SERVICE);
-		assertEquals(SettingsLinks.SECURITY_REVIEWS, clipboard
-				.getPrimaryClip().getItemAt(0).getText().toString());
-		assertEquals(activity.getString(
-						R.string.zerion_url_copied_open_in_tor_browser),
-				ShadowToast.getTextOfLatestToast());
-		assertNull(shadowOf(activity).getNextStartedActivity());
+		List<String> texts = new ArrayList<>();
+		collectTexts(page(activity).requireView(), texts);
+		assertFalse(texts.isEmpty());
+		assertFalse(texts.contains(
+				activity.getString(R.string.st_security_reviews_title)));
+		assertFalse(texts.contains(
+				activity.getString(R.string.st_security_reviews_summary)));
+	}
+
+	private static void collectTexts(View view, List<String> out) {
+		if (view instanceof TextView) {
+			out.add(((TextView) view).getText().toString());
+		}
+		if (view instanceof ViewGroup) {
+			ViewGroup group = (ViewGroup) view;
+			for (int i = 0; i < group.getChildCount(); i++) {
+				collectTexts(group.getChildAt(i), out);
+			}
+		}
 	}
 
 	@Test
