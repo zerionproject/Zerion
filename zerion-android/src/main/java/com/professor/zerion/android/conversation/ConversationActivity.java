@@ -692,7 +692,8 @@ public class ConversationActivity extends ZerionActivity
 		KeyHealth health = viewModel.getKeyHealth().getValue();
 		boolean outOfSync = health == KeyHealth.OUT_OF_SYNC;
 		boolean notRenewing = health == KeyHealth.NOT_RENEWING
-				|| health == KeyHealth.RENEWED_ONE_WAY;
+				|| health == KeyHealth.RENEWED_ONE_WAY
+				|| health == KeyHealth.CONNECTIONS_REFUSED;
 		boolean updateRequired = Boolean.TRUE.equals(
 				viewModel.isUpdateRequired().getValue());
 		TextView updateBanner = findViewById(R.id.contactUpdateRequiredBanner);
@@ -707,9 +708,8 @@ public class ConversationActivity extends ZerionActivity
 		}
 		TextView notRenewingBanner = findViewById(R.id.keysNotRenewingBanner);
 		if (notRenewingBanner != null) {
-			notRenewingBanner.setText(health == KeyHealth.RENEWED_ONE_WAY
-					? R.string.kh_one_way_banner
-					: R.string.kh_not_renewed_banner);
+			notRenewingBanner.setText(KeyHealthTexts.banner(
+					health == null ? KeyHealth.HEALTHY : health));
 			notRenewingBanner.setVisibility(!updateRequired && !outOfSync
 					&& notRenewing ? View.VISIBLE : View.GONE);
 		}
