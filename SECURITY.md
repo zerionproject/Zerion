@@ -7,6 +7,8 @@ Report security issues privately, in one of two ways:
 - a [private GitHub security advisory](https://github.com/zerionproject/Zerion/security/advisories/new) (preferred: the thread stays private until a fix is released), or
 - email to `support@zerion.chat`; a throwaway address over Tor is fine.
 
+The website lists the same two contacts in machine-readable form at https://zerion.chat/.well-known/security.txt (RFC 9116).
+
 Include a description, steps to reproduce, the affected component and your assessment of the impact. Text is enough to start; we will arrange a channel for files or a proof of concept. We read every report, will not pursue legal action against good-faith researchers, credit reporters with their permission, and disclose publicly after a fix is released. We ask for 90 days before public disclosure. There is no bug bounty.
 
 In scope: the Android application, its cryptography, the Tor and I2P integration, the mesh transport, the vault and wallets, the build and release tooling. Out of scope: the website, social engineering, attacks that require physical possession of an unlocked device, denial of service, and issues in third-party dependencies (report those upstream).
