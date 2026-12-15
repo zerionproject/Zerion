@@ -68,6 +68,10 @@ public class EthWalletFragment extends BaseFragment {
 	private boolean nodesRequested;
 	private boolean blockedShown;
 	private boolean reuseRequested;
+	private boolean backupOffered;
+	private int viewGeneration;
+	@Nullable
+	private Dialog phraseDialog;
 	@Nullable
 	private Dialog sectionDialog;
 	@Nullable
@@ -113,6 +117,7 @@ public class EthWalletFragment extends BaseFragment {
 				x -> openNodeSettings());
 		v.findViewById(R.id.eth_fab_add).setOnClickListener(x -> showChooser());
 		Bundle args = getArguments();
+		backupOffered = false;
 		pendingStart = args == null ? 0 : args.getInt(ARG_START, 0);
 		if (args != null) args.remove(ARG_START);
 		observe();
@@ -129,14 +134,21 @@ public class EthWalletFragment extends BaseFragment {
 	public void onDestroyView() {
 		super.onDestroyView();
 		dismissBusy();
+		closeDialogs(null);
+		sectionDialog = null;
+	}
+
+	private void closeDialogs(@Nullable Dialog keep) {
+		viewGeneration++;
+		phraseDialog = null;
 		for (Dialog d : new ArrayList<>(trackedDialogs)) {
+			if (d == keep) continue;
 			try {
 				if (d.isShowing()) d.dismiss();
 			} catch (RuntimeException ignored) {
 			}
+			trackedDialogs.remove(d);
 		}
-		trackedDialogs.clear();
-		sectionDialog = null;
 	}
 
 	private void observe() {
@@ -155,11 +167,21 @@ public class EthWalletFragment extends BaseFragment {
 			EthViewModel.Created c = ev == null ? null : ev.getIfNotHandled();
 			if (c == null) return;
 			if (c.phrase != null) {
-				track(RecoveryPhraseDialog.create(requireContext(), c.name,
-						c.phrase)).show();
+				if (viewModel.claim(c.phrase)) {
+					showPhrase(c.walletId, c.name, c.phrase);
+				}
 			} else {
 				toast(getString(R.string.eth_wallet_added));
 			}
+		});
+		viewModel.getPhrase().observe(getViewLifecycleOwner(), ev -> {
+			EthViewModel.Phrase p = ev == null ? null : ev.getIfNotHandled();
+			if (p == null || !viewModel.claim(p.words)) return;
+			EthViewModel.WalletItem w = item(p.walletId);
+			EthViewModel.Backup b = viewModel.pendingBackup();
+			String name = w != null ? w.name : b != null
+					&& b.walletId.equals(p.walletId) ? b.name : "";
+			showPhrase(p.walletId, name, p.words);
 		});
 		viewModel.getOpened().observe(getViewLifecycleOwner(), ev -> {
 			String id = ev == null ? null : ev.getIfNotHandled();
@@ -216,6 +238,7 @@ public class EthWalletFragment extends BaseFragment {
 		if (!open) {
 			listContainer.removeAllViews();
 			emptyView.setVisibility(View.GONE);
+			closeDialogs(sectionDialog);
 		}
 		switch (s) {
 			case NEEDS_SETUP:
@@ -236,7 +259,46 @@ public class EthWalletFragment extends BaseFragment {
 				pendingStart = 0;
 				if (start == START_RESTORE) showRestoreDialog();
 				else if (start == START_CREATE) chooseSeedSource();
+				else offerBackup();
 		}
+	}
+
+	private void showPhrase(String walletId, String name, char[] words) {
+		backupOffered = true;
+		int generation = viewGeneration;
+		Dialog d = RecoveryPhraseDialog.create(requireContext(), name, words,
+				() -> {
+					viewModel.release(words);
+					if (generation == viewGeneration) {
+						viewModel.backupShown(walletId);
+					}
+				});
+		phraseDialog = track(d);
+		d.show();
+	}
+
+	private void offerBackup() {
+		if (backupOffered) return;
+		if (phraseDialog != null && phraseDialog.isShowing()) return;
+		EthViewModel.Backup b = viewModel.pendingBackup();
+		if (b == null) return;
+		backupOffered = true;
+		track(new SecureAlertDialogBuilder(requireContext())
+				.setTitle(R.string.eth_backup_pending_title)
+				.setMessage(getString(R.string.eth_backup_pending_body, b.name))
+				.setPositiveButton(R.string.eth_backup_pending_show,
+						(d, w) -> askBackupPassword(b))
+				.setNegativeButton(R.string.eth_backup_pending_later, null)
+				.create()).show();
+	}
+
+	private void askBackupPassword(EthViewModel.Backup b) {
+		if (!requireOpen()) return;
+		track(EthPasswordPrompt.create(requireContext(),
+				R.string.eth_backup_pending_title,
+				R.string.eth_backup_pending_password,
+				R.string.wallet_password_prompt, false, android.R.string.ok,
+				pw -> viewModel.revealPhrase(b.walletId, true, pw))).show();
 	}
 
 	private boolean sectionShowing() {

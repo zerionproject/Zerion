@@ -42,6 +42,12 @@ final class RecoveryPhraseDialog {
 	}
 
 	static Dialog create(Context ctx, String walletName, char[] seed) {
+		return create(ctx, walletName, seed, () -> {
+		});
+	}
+
+	static Dialog create(Context ctx, String walletName, char[] seed,
+			Runnable closed) {
 		Dialog dialog = new Dialog(ctx, R.style.ZerionFullScreenDialogTheme);
 		DialogThemes.applyOverlays(dialog.getContext());
 		View v = LayoutInflater.from(dialog.getContext())
@@ -106,6 +112,7 @@ final class RecoveryPhraseDialog {
 			XmrRecoveryPhraseFragment.clearWords(wordViews);
 			Arrays.fill(words, "");
 			Arrays.fill(seed, '\0');
+			closed.run();
 		});
 		return dialog;
 	}

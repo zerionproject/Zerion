@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.professor.zerion.R;
+import com.professor.zerion.android.vault.VaultManager;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.WalletStore;
@@ -26,9 +27,18 @@ import org.briarproject.nullsafety.NotNullByDefault;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 import javax.inject.Inject;
@@ -90,6 +100,28 @@ public class EthViewModel extends AndroidViewModel {
 		}
 	}
 
+	static final class Phrase {
+
+		final String walletId;
+		final char[] words;
+
+		Phrase(String walletId, char[] words) {
+			this.walletId = walletId;
+			this.words = words;
+		}
+	}
+
+	static final class Backup {
+
+		final String walletId;
+		final String name;
+
+		Backup(String walletId, String name) {
+			this.walletId = walletId;
+			this.name = name;
+		}
+	}
+
 	static final class DeleteCheck {
 
 		final String walletId;
@@ -105,7 +137,21 @@ public class EthViewModel extends AndroidViewModel {
 
 	private final EthWalletManager manager;
 	private final WalletStore store;
+	private final VaultManager vault;
 	private final Executor executor;
+	@Nullable
+	private final ExecutorService ownExecutor;
+	private final Runnable lockHook = this::onVaultLocked;
+	private final Object state = new Object();
+	private final AtomicLong lockEpoch = new AtomicLong();
+	@Nullable
+	private volatile Section known;
+	private volatile boolean pin;
+	@Nullable
+	private volatile String openId;
+	private final Set<char[]> secrets =
+			Collections.newSetFromMap(new IdentityHashMap<>());
+	private final Map<String, String> backups = new LinkedHashMap<>();
 
 	private final MutableLiveData<Section> section = new MutableLiveData<>();
 	private final MutableLiveData<List<WalletItem>> wallets =
@@ -127,7 +173,7 @@ public class EthViewModel extends AndroidViewModel {
 	private final MutableLiveData<Event<Confirm>> confirm =
 			new MutableLiveData<>();
 	private final MutableLiveData<Event<Sent>> sent = new MutableLiveData<>();
-	private final MutableLiveData<Event<char[]>> phrase = new MutableLiveData<>();
+	private final MutableLiveData<Event<Phrase>> phrase = new MutableLiveData<>();
 	private final MutableLiveData<Event<String>> deleted = new MutableLiveData<>();
 	private final MutableLiveData<Event<String>> passwordChanged =
 			new MutableLiveData<>();
@@ -139,27 +185,36 @@ public class EthViewModel extends AndroidViewModel {
 			new MutableLiveData<>();
 	private final MutableLiveData<Event<Boolean>> senderChecked =
 			new MutableLiveData<>();
-	private final java.util.Set<String> pendingRefused =
-			java.util.Collections.newSetFromMap(
-					new java.util.concurrent.ConcurrentHashMap<>());
+	private final Set<String> pendingRefused =
+			Collections.newSetFromMap(new ConcurrentHashMap<>());
 
 	@Inject
 	public EthViewModel(Application application, EthWalletManager manager,
-			WalletStore store) {
-		this(application, manager, store, Executors.newSingleThreadExecutor(
-				r -> {
+			WalletStore store, VaultManager vault) {
+		this(application, manager, store, vault,
+				Executors.newSingleThreadExecutor(r -> {
 					Thread t = new Thread(r, "EthUi");
 					t.setDaemon(true);
 					return t;
-				}));
+				}), true);
 	}
 
 	EthViewModel(Application application, EthWalletManager manager,
-			WalletStore store, Executor executor) {
+			WalletStore store, VaultManager vault, Executor executor) {
+		this(application, manager, store, vault, executor, false);
+	}
+
+	private EthViewModel(Application application, EthWalletManager manager,
+			WalletStore store, VaultManager vault, Executor executor,
+			boolean owned) {
 		super(application);
 		this.manager = manager;
 		this.store = store;
+		this.vault = vault;
 		this.executor = executor;
+		this.ownExecutor = owned && executor instanceof ExecutorService
+				? (ExecutorService) executor : null;
+		vault.addLockListener(lockHook);
 	}
 
 	LiveData<Section> getSection() {
@@ -214,7 +269,7 @@ public class EthViewModel extends AndroidViewModel {
 		return sent;
 	}
 
-	LiveData<Event<char[]>> getPhrase() {
+	LiveData<Event<Phrase>> getPhrase() {
 		return phrase;
 	}
 
@@ -243,20 +298,66 @@ public class EthViewModel extends AndroidViewModel {
 	}
 
 	boolean sectionOpen() {
-		return manager.sectionUnlocked();
+		return known == Section.OPEN;
 	}
 
 	boolean credentialIsPin() {
-		return manager.credentialIsPin();
+		return pin;
 	}
 
 	@Nullable
 	String openWalletId() {
-		return manager.openWalletId();
+		return known == Section.OPEN ? openId : null;
+	}
+
+	boolean claim(char[] secret) {
+		synchronized (secrets) {
+			if (known == Section.OPEN && secrets.contains(secret)) return true;
+			secrets.remove(secret);
+		}
+		Arrays.fill(secret, '\0');
+		return false;
+	}
+
+	void release(char[] secret) {
+		Arrays.fill(secret, '\0');
+		synchronized (secrets) {
+			secrets.remove(secret);
+		}
+	}
+
+	@Nullable
+	Backup pendingBackup() {
+		synchronized (backups) {
+			Iterator<Map.Entry<String, String>> it =
+					backups.entrySet().iterator();
+			if (!it.hasNext()) return null;
+			Map.Entry<String, String> e = it.next();
+			return new Backup(e.getKey(), e.getValue());
+		}
+	}
+
+	void backupShown(String walletId) {
+		synchronized (backups) {
+			backups.remove(walletId);
+		}
+	}
+
+	private void hold(char[] secret) {
+		synchronized (secrets) {
+			secrets.add(secret);
+		}
+	}
+
+	private void wipeSecrets() {
+		synchronized (secrets) {
+			for (char[] s : secrets) Arrays.fill(s, '\0');
+			secrets.clear();
+		}
 	}
 
 	void refreshSection() {
-		run(() -> section.postValue(sectionNow()), false);
+		run(this::publishSection, false);
 	}
 
 	private Section sectionNow() {
@@ -264,6 +365,72 @@ public class EthViewModel extends AndroidViewModel {
 		if (!manager.credentialExists()) return Section.NEEDS_SETUP;
 		if (manager.credentialThrottled()) return Section.THROTTLED;
 		return Section.LOCKED;
+	}
+
+	private void publishSection() {
+		long epoch = lockEpoch.get();
+		Section s = sectionNow();
+		boolean isPin = s != Section.NEEDS_SETUP && manager.credentialIsPin();
+		String id = s == Section.OPEN ? manager.openWalletId() : null;
+		synchronized (state) {
+			if (epoch != lockEpoch.get()) return;
+			pin = isPin;
+			openId = id;
+			known = s;
+			section.postValue(s);
+		}
+	}
+
+	private void publishQuietly() {
+		try {
+			publishSection();
+		} catch (Throwable ignored) {
+		}
+	}
+
+	private void forget() {
+		synchronized (state) {
+			lockEpoch.incrementAndGet();
+			openId = null;
+			if (known == Section.OPEN) {
+				known = Section.LOCKED;
+				section.postValue(Section.LOCKED);
+			}
+		}
+		wipeSecrets();
+		clearData();
+	}
+
+	private void clearData() {
+		wallets.postValue(null);
+		bitcoinWallets.postValue(null);
+		created.postValue(null);
+		opened.postValue(null);
+		balances.postValue(null);
+		history.postValue(null);
+		receive.postValue(null);
+		plan.postValue(null);
+		confirm.postValue(null);
+		sent.postValue(null);
+		phrase.postValue(null);
+		deleted.postValue(null);
+		passwordChanged.postValue(null);
+		renamed.postValue(null);
+		nodeConfig.postValue(null);
+		deleteCheck.postValue(null);
+		senderChecked.postValue(null);
+	}
+
+	private void onVaultLocked() {
+		forget();
+		try {
+			executor.execute(() -> {
+				wipeSecrets();
+				clearData();
+				publishQuietly();
+			});
+		} catch (RejectedExecutionException ignored) {
+		}
 	}
 
 	void setupSection(boolean pin, char[] value) {
@@ -279,7 +446,7 @@ public class EthViewModel extends AndroidViewModel {
 			} finally {
 				Arrays.fill(value, '\0');
 				Arrays.fill(again, '\0');
-				section.postValue(sectionNow());
+				publishQuietly();
 			}
 		}, true);
 	}
@@ -293,14 +460,19 @@ public class EthViewModel extends AndroidViewModel {
 				}
 			} finally {
 				Arrays.fill(value, '\0');
-				section.postValue(sectionNow());
+				publishQuietly();
 			}
 		}, true);
 	}
 
 	void lockSection() {
-		manager.lockSection();
-		section.postValue(sectionNow());
+		forget();
+		run(() -> {
+			manager.lockSection();
+			wipeSecrets();
+			clearData();
+			publishSection();
+		}, false);
 	}
 
 	void loadWallets() {
@@ -335,6 +507,10 @@ public class EthViewModel extends AndroidViewModel {
 			try {
 				words = manager.newPhrase();
 				String id = manager.create(name, words.clone(), password);
+				synchronized (backups) {
+					backups.put(id, name);
+				}
+				hold(words);
 				created.postValue(new Event<>(new Created(id, name, words)));
 				words = null;
 				wallets.postValue(items(manager.wallets()));
@@ -383,14 +559,25 @@ public class EthViewModel extends AndroidViewModel {
 
 	void open(String walletId) {
 		run(() -> {
-			balances.postValue(manager.open(walletId));
-			history.postValue(manager.history(walletId));
+			long epoch = lockEpoch.get();
+			EthBalances b = manager.open(walletId);
+			List<EthWallet.HistoryRow> h = manager.history(walletId);
+			synchronized (state) {
+				if (epoch != lockEpoch.get() || known != Section.OPEN) {
+					throw new EthWalletException(
+							EthWalletException.Reason.SESSION_INVALIDATED);
+				}
+				openId = walletId;
+			}
+			balances.postValue(b);
+			history.postValue(h);
 			opened.postValue(new Event<>(walletId));
 		}, true);
 	}
 
 	void close() {
-		manager.close();
+		openId = null;
+		run(manager::close, false);
 	}
 
 	void showCached(String walletId) {
@@ -417,7 +604,7 @@ public class EthViewModel extends AndroidViewModel {
 
 	void startPolling(String walletId) {
 		run(() -> manager.startPolling(walletId, (id, b) -> {
-			if (!id.equals(walletId)) return;
+			if (!id.equals(walletId) || known != Section.OPEN) return;
 			balances.postValue(b);
 			try {
 				history.postValue(manager.history(id));
@@ -427,7 +614,7 @@ public class EthViewModel extends AndroidViewModel {
 	}
 
 	void stopPolling() {
-		manager.stopPolling();
+		run(manager::stopPolling, false);
 	}
 
 	void prepare(String walletId, EthWallet.SendRequest request,
@@ -522,6 +709,7 @@ public class EthViewModel extends AndroidViewModel {
 				manager.delete(walletId, credential, walletPassword,
 						acknowledgePending);
 				pendingRefused.remove(walletId);
+				backupShown(walletId);
 				deleted.postValue(new Event<>(walletId));
 				wallets.postValue(items(manager.wallets()));
 			} catch (EthWalletException e) {
@@ -584,12 +772,13 @@ public class EthViewModel extends AndroidViewModel {
 					}
 					words = loadPhrase(walletId, null);
 				}
-				phrase.postValue(new Event<>(words));
+				hold(words);
+				phrase.postValue(new Event<>(new Phrase(walletId, words)));
 				words = null;
 			} finally {
 				if (words != null) Arrays.fill(words, '\0');
 				Arrays.fill(secret, '\0');
-				section.postValue(sectionNow());
+				publishQuietly();
 			}
 		}, true);
 	}
@@ -636,34 +825,38 @@ public class EthViewModel extends AndroidViewModel {
 
 	private void run(Task task, boolean showBusy) {
 		if (showBusy) busy.postValue(true);
-		executor.execute(() -> {
-			try {
-				task.run();
-			} catch (Throwable t) {
-				fail(t);
-			} finally {
-				if (showBusy) busy.postValue(false);
-			}
-		});
+		try {
+			executor.execute(() -> {
+				try {
+					task.run();
+				} catch (Throwable t) {
+					fail(t);
+				} finally {
+					if (showBusy) busy.postValue(false);
+				}
+			});
+		} catch (RejectedExecutionException e) {
+			if (showBusy) busy.postValue(false);
+		}
 	}
 
 	private void fail(Throwable t) {
 		error.postValue(new Event<>(EthErrorText.messageFor(t)));
 		if (t instanceof EthWalletException && ((EthWalletException) t).reason()
 				== EthWalletException.Reason.SESSION_INVALIDATED) {
-			section.postValue(sectionNow());
+			publishQuietly();
 		}
 	}
 
 	@Override
 	protected void onCleared() {
-		manager.stopPolling();
-		Event<Created> c = created.getValue();
-		Created left = c == null ? null : c.getIfNotHandled();
-		if (left != null && left.phrase != null) Arrays.fill(left.phrase, '\0');
-		Event<char[]> p = phrase.getValue();
-		char[] words = p == null ? null : p.getIfNotHandled();
-		if (words != null) Arrays.fill(words, '\0');
+		vault.removeLockListener(lockHook);
+		wipeSecrets();
+		try {
+			executor.execute(manager::stopPolling);
+		} catch (RejectedExecutionException ignored) {
+		}
+		if (ownExecutor != null) ownExecutor.shutdown();
 		super.onCleared();
 	}
 }

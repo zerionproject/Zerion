@@ -63,6 +63,11 @@ final class EthSendReviewDialog {
 	final LinearLayout warnings;
 	@Nullable
 	AlertDialog clipboardWarning;
+	private boolean finished;
+	@Nullable
+	private char[] heldCredential;
+	@Nullable
+	private char[] heldPassword;
 
 	private EthSendReviewDialog(VaultSecureScreen screen, View content) {
 		dialog = screen.dialog;
@@ -178,12 +183,16 @@ final class EthSendReviewDialog {
 		confirm.setText(R.string.eth_review_confirm);
 		edit.setText(R.string.eth_review_edit);
 		dialog.setOnCancelListener(d -> {
+			if (finished) return;
+			finished = true;
+			dropHeld();
 			clear();
 			host.cancelled();
 		});
 		edit.setOnClickListener(v -> dialog.cancel());
 		back.setOnClickListener(v -> dialog.cancel());
 		confirm.setOnClickListener(v -> {
+			if (finished) return;
 			if (needsFeeConsent && !highFee.isChecked()) {
 				highFee.setError(ctx.getString(R.string.eth_review_high_fee_needed));
 				highFee.requestFocus();
@@ -206,6 +215,7 @@ final class EthSendReviewDialog {
 				warnClipboard(ctx, cred, pw, host);
 				return;
 			}
+			finished = true;
 			dialog.dismiss();
 			host.authorize(cred, pw);
 		});
@@ -213,26 +223,59 @@ final class EthSendReviewDialog {
 
 	private void warnClipboard(Context ctx, char[] cred, @Nullable char[] pw,
 			Host host) {
-		boolean[] handed = {false};
+		dropHeld();
+		heldCredential = cred;
+		heldPassword = pw;
 		AlertDialog warning = new SecureAlertDialogBuilder(ctx)
 				.protectSecrets()
 				.setTitle(R.string.eth_clipboard_changed_title)
 				.setMessage(R.string.eth_clipboard_changed_body)
 				.setPositiveButton(R.string.eth_clipboard_send_anyway, (d, w) -> {
-					handed[0] = true;
+					char[] c = heldCredential;
+					char[] p = heldPassword;
+					heldCredential = null;
+					heldPassword = null;
+					clipboardWarning = null;
+					if (finished || c == null) {
+						if (c != null) Arrays.fill(c, '\0');
+						if (p != null) Arrays.fill(p, '\0');
+						return;
+					}
+					finished = true;
 					dialog.dismiss();
-					host.authorize(cred, pw);
+					host.authorize(c, p);
 				})
-				.setNegativeButton(android.R.string.cancel, null)
+				.setNegativeButton(android.R.string.cancel, (d, w) -> dropHeld())
 				.create();
 		warning.setOnDismissListener(d -> {
-			if (!handed[0]) {
-				Arrays.fill(cred, '\0');
-				if (pw != null) Arrays.fill(pw, '\0');
+			if (clipboardWarning == warning) {
+				clipboardWarning = null;
+				dropHeld();
 			}
 		});
 		clipboardWarning = warning;
 		warning.show();
+	}
+
+	boolean isOpen() {
+		return !finished;
+	}
+
+	void close() {
+		finished = true;
+		dropHeld();
+		AlertDialog w = clipboardWarning;
+		clipboardWarning = null;
+		if (w != null && w.isShowing()) w.dismiss();
+		clear();
+		if (dialog.isShowing()) dialog.dismiss();
+	}
+
+	private void dropHeld() {
+		if (heldCredential != null) Arrays.fill(heldCredential, '\0');
+		if (heldPassword != null) Arrays.fill(heldPassword, '\0');
+		heldCredential = null;
+		heldPassword = null;
 	}
 
 	private void clear() {

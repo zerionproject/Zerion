@@ -57,6 +57,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import javax.inject.Inject;
 
@@ -71,6 +72,9 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private static final String ARG_ID = "walletId";
 	private static final String ARG_NAME = "walletName";
 	private static final String ARG_PASSWORD = "walletHasPassword";
+	private static final String SCAN_SCHEME = "ethereum:";
+	private static final Pattern SCAN_ADDRESS =
+			Pattern.compile("^0x[0-9a-fA-F]{40}$");
 
 	@Inject
 	ViewModelProvider.Factory viewModelFactory;
@@ -93,8 +97,12 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private VaultSecureScreen sendScreen;
 	@Nullable
 	private EthSendReviewDialog review;
+	private boolean reviewPending;
 	@Nullable
-	private String pasted;
+	private String formPasted;
+	@Nullable
+	private String reviewPasted;
+	private int viewGeneration;
 	private final List<Dialog> trackedDialogs = new ArrayList<>();
 
 	private final ActivityResultLauncher<Intent> scanLauncher =
@@ -110,11 +118,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 						String address = link == null ? null
 								: scannedAddress(link);
 						if (address == null) {
-							toast(getString(R.string.eth_scan_invalid));
+							toast(getString(R.string.eth_scan_only_address));
 							return;
 						}
 						if (sendScreen != null && sendScreen.dialog.isShowing()) {
-							pasted = null;
+							formPasted = null;
 							((EditText) sendScreen.find(R.id.eth_send_address))
 									.setText(address);
 						}
@@ -192,10 +200,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 	@Override
 	public void onStop() {
 		viewModel.stopPolling();
-		if (review != null) {
-			review.dialog.cancel();
-			review = null;
-		}
+		closeReview();
 		super.onStop();
 	}
 
@@ -203,6 +208,12 @@ public class EthWalletDetailFragment extends BaseFragment {
 	public void onDestroyView() {
 		super.onDestroyView();
 		dismissBusy();
+		closeAll();
+	}
+
+	private void closeAll() {
+		viewGeneration++;
+		closeReview();
 		for (Dialog d : new ArrayList<>(trackedDialogs)) {
 			try {
 				if (d.isShowing()) d.dismiss();
@@ -211,6 +222,23 @@ public class EthWalletDetailFragment extends BaseFragment {
 		}
 		trackedDialogs.clear();
 		sendScreen = null;
+		formPasted = null;
+		reviewPasted = null;
+	}
+
+	private void closeReview() {
+		reviewPending = false;
+		EthSendReviewDialog r = review;
+		review = null;
+		if (r != null) r.close();
+	}
+
+	private boolean reviewBusy() {
+		if (reviewPending || (review != null && review.isOpen())) {
+			toast(getString(R.string.eth_review_busy));
+			return true;
+		}
+		return false;
 	}
 
 	private boolean walletOpen() {
@@ -226,7 +254,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	private void observe() {
 		viewModel.getSection().observe(getViewLifecycleOwner(), s -> {
-			if (s != null && s != EthViewModel.Section.OPEN) leave();
+			if (s != null && s != EthViewModel.Section.OPEN) {
+				closeAll();
+				leave();
+			}
 		});
 		viewModel.getBalances().observe(getViewLifecycleOwner(),
 				this::renderBalances);
@@ -238,7 +269,9 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 		viewModel.getError().observe(getViewLifecycleOwner(), ev -> {
 			Integer res = ev == null ? null : ev.getIfNotHandled();
-			if (res != null) showError(res);
+			if (res == null) return;
+			reviewPending = false;
+			showError(res);
 		});
 		viewModel.getReceive().observe(getViewLifecycleOwner(), ev -> {
 			EthAddress a = ev == null ? null : ev.getIfNotHandled();
@@ -246,7 +279,9 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 		viewModel.getConfirm().observe(getViewLifecycleOwner(), ev -> {
 			EthViewModel.Confirm c = ev == null ? null : ev.getIfNotHandled();
-			if (c != null) askConfirmation(c);
+			if (c == null) return;
+			reviewPending = false;
+			askConfirmation(c);
 		});
 		viewModel.getPlan().observe(getViewLifecycleOwner(), ev -> {
 			EthSendPlan p = ev == null ? null : ev.getIfNotHandled();
@@ -257,11 +292,20 @@ public class EthWalletDetailFragment extends BaseFragment {
 			if (s != null) showResult(s);
 		});
 		viewModel.getPhrase().observe(getViewLifecycleOwner(), ev -> {
-			char[] words = ev == null ? null : ev.getIfNotHandled();
-			if (words != null) {
-				track(RecoveryPhraseDialog.create(requireContext(), walletName,
-						words)).show();
+			EthViewModel.Phrase p = ev == null ? null : ev.getIfNotHandled();
+			if (p == null || !viewModel.claim(p.words)) return;
+			if (!p.walletId.equals(walletId)) {
+				viewModel.release(p.words);
+				return;
 			}
+			int generation = viewGeneration;
+			track(RecoveryPhraseDialog.create(requireContext(), walletName,
+					p.words, () -> {
+						viewModel.release(p.words);
+						if (generation == viewGeneration) {
+							viewModel.backupShown(p.walletId);
+						}
+					})).show();
 		});
 		viewModel.getRenamed().observe(getViewLifecycleOwner(), ev -> {
 			String name = ev == null ? null : ev.getIfNotHandled();
@@ -483,9 +527,19 @@ public class EthWalletDetailFragment extends BaseFragment {
 		}
 		if (r.replaceable && hash != null) {
 			sheet.action(R.drawable.ic_call_made, R.string.eth_tx_speed_up,
-					() -> viewModel.prepareSpeedUp(walletId, hash.clone()));
+					() -> {
+						if (reviewBusy()) return;
+						reviewPending = true;
+						reviewPasted = null;
+						viewModel.prepareSpeedUp(walletId, hash.clone());
+					});
 			sheet.danger(R.drawable.ic_close, R.string.eth_tx_cancel,
-					() -> viewModel.prepareCancel(walletId, hash.clone()));
+					() -> {
+						if (reviewBusy()) return;
+						reviewPending = true;
+						reviewPasted = null;
+						viewModel.prepareCancel(walletId, hash.clone());
+					});
 		}
 		track(sheet.create()).show();
 	}
@@ -526,15 +580,12 @@ public class EthWalletDetailFragment extends BaseFragment {
 	@Nullable
 	static String scannedAddress(String link) {
 		String t = link.trim();
-		if (t.regionMatches(true, 0, "ethereum:", 0, 9)) t = t.substring(9);
-		if (t.regionMatches(true, 0, "pay-", 0, 4)) return null;
-		int end = t.length();
-		for (char c : new char[] {'@', '?', '/'}) {
-			int i = t.indexOf(c);
-			if (i >= 0 && i < end) end = i;
+		if (!t.regionMatches(true, 0, SCAN_SCHEME, 0, SCAN_SCHEME.length())) {
+			return null;
 		}
-		t = t.substring(0, end);
-		return EthAddress.form(t) == EthAddress.Form.MALFORMED ? null : t;
+		String a = t.substring(SCAN_SCHEME.length());
+		if (!SCAN_ADDRESS.matcher(a).matches()) return null;
+		return EthAddress.form(a) == EthAddress.Form.MALFORMED ? null : a;
 	}
 
 	@Nullable
@@ -556,7 +607,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		VaultSecureScreen screen = VaultSecureScreen.open(ctx,
 				R.layout.vt_screen_send_frame);
 		sendScreen = screen;
-		pasted = null;
+		formPasted = null;
 		ViewGroup frame = screen.find(R.id.vt_frame_content);
 		View form = LayoutInflater.from(screen.dialog.getContext()).inflate(
 				R.layout.eth_send_form, frame, false);
@@ -604,7 +655,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 				toast(getString(R.string.eth_clipboard_empty));
 				return;
 			}
-			pasted = clip;
+			formPasted = clip;
 			address.setText(clip);
 		});
 		MaterialButton primary = screen.find(R.id.vt_frame_primary);
@@ -630,14 +681,21 @@ public class EthWalletDetailFragment extends BaseFragment {
 				amountLayout.setError(getString(R.string.eth_error_amount));
 				return;
 			}
-			if (pasted != null && !pasted.equals(to)) pasted = null;
+			if (formPasted != null && !formPasted.equals(to)) formPasted = null;
+			if (reviewBusy()) return;
+			reviewPending = true;
+			reviewPasted = formPasted;
 			viewModel.prepare(walletId, new EthWallet.SendRequest(a, to, value,
 					false, false, null,
 					speed.getCheckedButtonId() == R.id.eth_speed_fast),
 					RATIO_CURRENCY);
 		});
 		screen.dialog.setOnDismissListener(d -> {
-			if (sendScreen == screen) sendScreen = null;
+			if (sendScreen == screen) {
+				sendScreen = null;
+				formPasted = null;
+				reviewPasted = null;
+			}
 		});
 		track(screen.dialog).show();
 	}
@@ -687,19 +745,47 @@ public class EthWalletDetailFragment extends BaseFragment {
 	}
 
 	private void prepareAgain(EthViewModel.Confirm c, @Nullable String retyped) {
+		if (reviewBusy()) return;
+		reviewPending = true;
 		viewModel.prepare(walletId, confirmed(c.request, c.reason, retyped),
 				RATIO_CURRENCY);
 	}
 
+	static boolean fromSendForm(EthSendPlan plan) {
+		return plan.purpose() != EthSendPlan.Purpose.SPEED_UP
+				&& plan.purpose() != EthSendPlan.Purpose.CANCEL;
+	}
+
 	private void showReview(EthSendPlan plan) {
-		if (review != null) review.dialog.cancel();
-		String pastedNow = pasted;
-		review = EthSendReviewDialog.open(requireContext(), plan, hasPassword,
-				viewModel.credentialIsPin(), pastedNow, this::clipboardText,
-				new EthSendReviewDialog.Host() {
+		reviewPending = false;
+		if (review != null && review.isOpen()) {
+			toast(getString(R.string.eth_review_busy));
+			return;
+		}
+		if (!walletOpen()) {
+			leave();
+			return;
+		}
+		boolean fromForm = fromSendForm(plan);
+		if (fromForm && (sendScreen == null || !sendScreen.dialog.isShowing())) {
+			return;
+		}
+		String pastedNow = fromForm ? reviewPasted : null;
+		reviewPasted = null;
+		EthSendReviewDialog[] self = new EthSendReviewDialog[1];
+		EthSendReviewDialog made = EthSendReviewDialog.open(requireContext(),
+				plan, hasPassword, viewModel.credentialIsPin(), pastedNow,
+				this::clipboardText, new EthSendReviewDialog.Host() {
 					@Override
 					public void authorize(char[] credential,
 							@Nullable char[] walletPassword) {
+						if (review != self[0]) {
+							Arrays.fill(credential, '\0');
+							if (walletPassword != null) {
+								Arrays.fill(walletPassword, '\0');
+							}
+							return;
+						}
 						review = null;
 						if (sendScreen != null) sendScreen.dialog.dismiss();
 						viewModel.authorizeAndSend(plan, credential,
@@ -708,10 +794,12 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 					@Override
 					public void cancelled() {
-						review = null;
+						if (review == self[0]) review = null;
 					}
 				});
-		track(review.dialog).show();
+		self[0] = made;
+		review = made;
+		track(made.dialog).show();
 	}
 
 	@StringRes

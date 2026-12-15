@@ -41,7 +41,8 @@ public class EthViewModelTest {
 	public void setUp() throws Exception {
 		rig = new VaultViewModelRig();
 		manager = new EthWalletManager(rig.vault.manager, rig.store, () -> 0);
-		vm = new EthViewModel(rig.app, manager, rig.store, Runnable::run);
+		vm = new EthViewModel(rig.app, manager, rig.store, rig.vault.manager,
+				Runnable::run);
 	}
 
 	private static void idle() {
@@ -120,6 +121,120 @@ public class EthViewModelTest {
 	}
 
 	@Test
+	public void aPinSectionIsKnownWithoutAskingTheStoreAgain() {
+		vm.setupSection(true, "2468".toCharArray());
+		idle();
+		assertTrue(vm.sectionOpen());
+		assertTrue(vm.credentialIsPin());
+		vm.lockSection();
+		idle();
+		assertFalse(vm.sectionOpen());
+		assertTrue(vm.credentialIsPin());
+		assertNull(vm.openWalletId());
+	}
+
+	@Test
+	public void aVaultLockWipesPendingPhrasesAndForgetsTheWallets()
+			throws Exception {
+		open("section-pass");
+		vm.createNew("Main", "wallet-pass".toCharArray());
+		vm.loadNodeConfig();
+		idle();
+		Event<EthViewModel.Created> pending = vm.getCreated().getValue();
+		assertNotNull(pending);
+		assertNotNull(vm.getWallets().getValue());
+		assertNotNull(vm.getNodeConfig().getValue());
+		rig.vault.unlocked = false;
+		rig.vault.lockGeneration++;
+		rig.vault.runLockListeners();
+		idle();
+		EthViewModel.Created c = pending.getIfNotHandled();
+		assertNotNull(c);
+		assertTrue(Arrays.equals(new char[c.phrase.length], c.phrase));
+		assertFalse(vm.claim(c.phrase));
+		assertFalse(vm.sectionOpen());
+		assertNull(vm.openWalletId());
+		assertFalse(EthViewModel.Section.OPEN == vm.getSection().getValue());
+		assertNull(vm.getCreated().getValue());
+		assertNull(vm.getPhrase().getValue());
+		assertNull(vm.getWallets().getValue());
+		assertNull(vm.getBalances().getValue());
+		assertNull(vm.getHistory().getValue());
+		assertNull(vm.getNodeConfig().getValue());
+		assertNull(vm.getPlan().getValue());
+		assertNull(vm.getReceive().getValue());
+	}
+
+	@Test
+	public void aShownPhraseIsWipedWhenTheVaultLocks() throws Exception {
+		open("section-pass");
+		vm.restore("Restored", WORDS.toCharArray(), "wallet-pass".toCharArray(),
+				null);
+		idle();
+		EthViewModel.Created c = taken(vm.getCreated());
+		vm.revealPhrase(c.walletId, true, "wallet-pass".toCharArray());
+		idle();
+		EthViewModel.Phrase p = taken(vm.getPhrase());
+		assertNotNull(p);
+		assertTrue(vm.claim(p.words));
+		rig.vault.unlocked = false;
+		rig.vault.lockGeneration++;
+		rig.vault.runLockListeners();
+		idle();
+		assertTrue(Arrays.equals(new char[p.words.length], p.words));
+		assertFalse(vm.claim(p.words));
+	}
+
+	@Test
+	public void aNewWalletKeepsItsBackupUntilThePhraseWasShown()
+			throws Exception {
+		open("section-pass");
+		vm.createNew("Main", "wallet-pass".toCharArray());
+		idle();
+		EthViewModel.Created c = taken(vm.getCreated());
+		assertNotNull(c);
+		assertTrue(vm.claim(c.phrase));
+		vm.release(c.phrase);
+		assertEquals('\0', c.phrase[0]);
+		EthViewModel.Backup b = vm.pendingBackup();
+		assertNotNull(b);
+		assertEquals(c.walletId, b.walletId);
+		assertEquals("Main", b.name);
+		char[] wrong = "other-pass".toCharArray();
+		vm.revealPhrase(b.walletId, true, wrong);
+		idle();
+		assertNull(taken(vm.getPhrase()));
+		assertEquals('\0', wrong[0]);
+		assertNotNull(vm.pendingBackup());
+		vm.revealPhrase(b.walletId, true, "wallet-pass".toCharArray());
+		idle();
+		EthViewModel.Phrase p = taken(vm.getPhrase());
+		assertNotNull(p);
+		assertEquals(c.walletId, p.walletId);
+		assertTrue(vm.claim(p.words));
+		assertEquals(12, new String(p.words).trim().split(" +").length);
+		vm.backupShown(p.walletId);
+		assertNull(vm.pendingBackup());
+	}
+
+	@Test
+	public void clearingTheModelStopsItsWorkerAndItsLockListener()
+			throws Exception {
+		int before = rig.vault.lockListeners.size();
+		EthViewModel own = new EthViewModel(rig.app, manager, rig.store,
+				rig.vault.manager);
+		assertEquals(before + 1, rig.vault.lockListeners.size());
+		own.onCleared();
+		assertEquals(before, rig.vault.lockListeners.size());
+		own.refreshSection();
+		for (int i = 0; i < 20; i++) {
+			Thread.sleep(10);
+			idle();
+		}
+		assertNull(own.getSection().getValue());
+	}
+
+	@Test
 	public void theRecoveryPhraseNeedsTheWalletPassword() throws Exception {
 		open("section-pass");
 		vm.restore("Restored", WORDS.toCharArray(), "wallet-pass".toCharArray(),
@@ -137,9 +252,10 @@ public class EthViewModelTest {
 		assertEquals('\0', wrong[0]);
 		vm.revealPhrase(c.walletId, true, "wallet-pass".toCharArray());
 		idle();
-		char[] words = taken(vm.getPhrase());
-		assertNotNull(words);
-		assertTrue(Arrays.equals(WORDS.toCharArray(), words));
+		EthViewModel.Phrase shown = taken(vm.getPhrase());
+		assertNotNull(shown);
+		assertEquals(c.walletId, shown.walletId);
+		assertTrue(Arrays.equals(WORDS.toCharArray(), shown.words));
 		vm.lockSection();
 		vm.revealPhrase(c.walletId, true, "wallet-pass".toCharArray());
 		idle();

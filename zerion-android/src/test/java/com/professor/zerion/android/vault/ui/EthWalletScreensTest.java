@@ -275,9 +275,27 @@ public class EthWalletScreensTest {
 		assertNull(EthWalletDetailFragment.parseAmount(
 				WalletBalanceCache.Asset.ETH, "1e3"));
 		String addr = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed";
-		assertEquals(addr, EthWalletDetailFragment.scannedAddress(addr));
 		assertEquals(addr, EthWalletDetailFragment.scannedAddress(
+				"ethereum:" + addr));
+		assertEquals(addr, EthWalletDetailFragment.scannedAddress(
+				" ETHEREUM:" + addr + "\n"));
+		assertNull(EthWalletDetailFragment.scannedAddress(addr));
+		assertNull(EthWalletDetailFragment.scannedAddress(
 				"ethereum:" + addr + "@1?value=1e18"));
+		assertNull(EthWalletDetailFragment.scannedAddress(
+				"ethereum:" + addr + "@1"));
+		assertNull(EthWalletDetailFragment.scannedAddress(
+				"ethereum:" + addr + "?value=1"));
+		assertNull(EthWalletDetailFragment.scannedAddress(
+				"ethereum:" + addr + "/transfer"));
+		assertNull(EthWalletDetailFragment.scannedAddress(
+				"ethereum:" + addr + "0"));
+		assertNull(EthWalletDetailFragment.scannedAddress(
+				"ethereum:" + addr + " extra"));
+		assertNull(EthWalletDetailFragment.scannedAddress(
+				"ethereum:" + addr.substring(2)));
+		assertNull(EthWalletDetailFragment.scannedAddress(
+				"ethereum://" + addr));
 		assertNull(EthWalletDetailFragment.scannedAddress("ethereum:pay-" + addr));
 		assertNull(EthWalletDetailFragment.scannedAddress("vitalik.eth"));
 		assertNull(EthWalletDetailFragment.scannedAddress("bitcoin:bc1qxyz"));

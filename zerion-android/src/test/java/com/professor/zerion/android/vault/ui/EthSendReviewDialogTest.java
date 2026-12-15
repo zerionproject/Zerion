@@ -253,6 +253,67 @@ public class EthSendReviewDialogTest {
 	}
 
 	@Test
+	public void closingTheReviewClosesTheClipboardWarningAndSendsNothing()
+			throws Exception {
+		FragmentActivity a = host();
+		Recorder r = new Recorder();
+		String typed = DEST.toChecksumString();
+		EthSendReviewDialog d = open(a, ethPlan(), true, typed,
+				"0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAee", r);
+		d.credential.setText("2468");
+		d.walletPassword.setText("wallet pass");
+		d.confirm.performClick();
+		idle();
+		AlertDialog warning = d.clipboardWarning;
+		assertNotNull(warning);
+		assertTrue(warning.isShowing());
+		assertTrue(d.isOpen());
+		d.close();
+		idle();
+		assertFalse(d.isOpen());
+		assertFalse(warning.isShowing());
+		assertNull(d.clipboardWarning);
+		assertFalse(d.dialog.isShowing());
+		warning.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+		d.dialog.cancel();
+		d.confirm.performClick();
+		idle();
+		assertTrue(r.credentials.isEmpty());
+		assertEquals(0, r.cancelled);
+	}
+
+	@Test
+	public void aCancelledReviewReportsOnceAndNeverSends() throws Exception {
+		FragmentActivity a = host();
+		Recorder r = new Recorder();
+		EthSendReviewDialog d = open(a, ethPlan(), false, null, null, r);
+		d.credential.setText("2468");
+		d.dialog.cancel();
+		d.dialog.cancel();
+		idle();
+		assertEquals(1, r.cancelled);
+		assertFalse(d.isOpen());
+		d.credential.setText("2468");
+		d.confirm.performClick();
+		idle();
+		assertTrue(r.credentials.isEmpty());
+	}
+
+	@Test
+	public void onlyASendFromTheFormCarriesThePastedAddress() throws Exception {
+		assertTrue(EthWalletDetailFragment.fromSendForm(ethPlan()));
+		assertTrue(EthWalletDetailFragment.fromSendForm(usdtPlan()));
+		EthSendPlan speedUp = EthSendPlan.create("w", OWN,
+				EthSendPlan.Purpose.SPEED_UP, Collections.singletonList(
+						new EthSendPlan.Step(EthJournal.Kind.ETH_TRANSFER,
+								tx(DEST, HALF_ETH, new byte[0],
+										EthSendPlan.GAS_PLAIN), null, DEST,
+								HALF_ETH, false)), new byte[32], null, null,
+				EnumSet.noneOf(EthSendPlan.Warning.class), GWEI);
+		assertFalse(EthWalletDetailFragment.fromSendForm(speedUp));
+	}
+
+	@Test
 	public void anUnchangedClipboardSendsWithoutAWarning() throws Exception {
 		FragmentActivity a = host();
 		Recorder r = new Recorder();

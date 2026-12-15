@@ -244,4 +244,11 @@
 	<string name="eth_error_migration_pending">The wallet is still updating its stored data. Try again in a moment.</string>
 	<string name="eth_error_password_unchanged">The password was not changed. The old password still works.</string>
 	<string name="eth_error_address_mismatch">The stored address does not match the wallet keys. Restore the wallet from its phrase.</string>
+	<string name="eth_scan_only_address">Only a code with an Ethereum address and nothing else can be used here.</string>
+	<string name="eth_review_busy">A send is already being checked. Finish or cancel it first.</string>
+	<string name="eth_backup_pending_title">Finish your backup</string>
+	<string name="eth_backup_pending_body">The recovery phrase of %1$s closed before you were done with it. Show it again and write it down.</string>
+	<string name="eth_backup_pending_password">Enter the wallet password to show the recovery phrase.</string>
+	<string name="eth_backup_pending_show">Show phrase</string>
+	<string name="eth_backup_pending_later">Later</string>
 </resources>
