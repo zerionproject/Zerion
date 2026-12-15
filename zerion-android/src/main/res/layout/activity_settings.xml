@@ -51,6 +51,84 @@
 				tools:text="2 of 3 on"
 				tools:visibility="visible" />
 
+			<LinearLayout
+				android:id="@+id/sp_header_panic"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="12dp"
+				android:gravity="center_vertical"
+				android:orientation="horizontal"
+				android:visibility="gone"
+				tools:visibility="visible">
+
+				<LinearLayout
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginEnd="10dp"
+					android:gravity="end"
+					android:importantForAccessibility="noHideDescendants"
+					android:orientation="vertical">
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:letterSpacing="0.12"
+						android:maxLines="1"
+						android:text="@string/sp_panic_label"
+						android:textAllCaps="true"
+						android:textAppearance="@style/TextAppearance.Zerion.Meta"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+					<TextView
+						android:id="@+id/sp_header_panic_subtitle"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:maxWidth="140dp"
+						android:maxLines="2"
+						android:gravity="end"
+						android:text="@string/sp_panic_hold_sign_out"
+						android:textAppearance="@style/TextAppearance.Zerion.Caption"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+				</LinearLayout>
+
+				<FrameLayout
+					android:id="@+id/sp_header_panic_button"
+					android:layout_width="56dp"
+					android:layout_height="56dp"
+					android:clickable="true"
+					android:focusable="true"
+					android:contentDescription="@string/sp_panic_label">
+
+					<com.google.android.material.progressindicator.CircularProgressIndicator
+						android:id="@+id/sp_header_panic_ring"
+						android:layout_width="56dp"
+						android:layout_height="56dp"
+						android:importantForAccessibility="no"
+						android:max="1000"
+						android:progress="0"
+						app:indicatorColor="?attr/zerionColorOnSurface"
+						app:indicatorInset="0dp"
+						app:indicatorSize="56dp"
+						app:trackColor="?attr/zerionColorDivider"
+						app:trackThickness="4dp" />
+
+					<ImageView
+						android:id="@+id/sp_header_panic_circle"
+						android:layout_width="44dp"
+						android:layout_height="44dp"
+						android:layout_gravity="center"
+						android:background="@drawable/sp_bg_panic_button"
+						android:importantForAccessibility="no"
+						android:padding="11dp"
+						android:scaleType="fitCenter"
+						android:src="@drawable/ic_warning"
+						app:tint="?attr/zerionColorBackground" />
+
+				</FrameLayout>
+
+			</LinearLayout>
+
 		</LinearLayout>
 
 		<TextView

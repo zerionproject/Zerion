@@ -1,13 +1,20 @@
 package com.professor.zerion.android.settings;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.professor.zerion.R;
+import com.professor.zerion.android.AppModule;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.activity.ZerionActivity;
+import com.professor.zerion.android.panic.PanicActions;
+import com.professor.zerion.android.util.ConfirmSheet;
+import com.professor.zerion.android.util.UiUtils;
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
 
@@ -35,6 +42,12 @@ public class SettingsActivity extends ZerionActivity
 	private TextView headerChip;
 	@Nullable
 	private Fragment chipOwner;
+	@Nullable
+	private View panicButton;
+	@Nullable
+	private PanicHold panicHold;
+	@Nullable
+	private Fragment panicOwner;
 
 	@Override
 	public void injectActivity(ActivityComponent component) {
@@ -52,12 +65,17 @@ public class SettingsActivity extends ZerionActivity
 		headerTitle.setText(getTitle());
 		findViewById(R.id.st_header_back)
 				.setOnClickListener(v -> onBackPressed());
+		panicButton = findViewById(R.id.sp_header_panic);
+		panicHold = new PanicHold(findViewById(R.id.sp_header_panic_button),
+				findViewById(R.id.sp_header_panic_ring), this::runPanic,
+				this::showPanicHint, this::confirmPanic);
 		getSupportFragmentManager().registerFragmentLifecycleCallbacks(
 				new FragmentManager.FragmentLifecycleCallbacks() {
 					@Override
 					public void onFragmentStopped(FragmentManager fm,
 							Fragment f) {
 						hideHeaderChip(f);
+						hidePanicButton(f);
 					}
 				}, false);
 
@@ -127,6 +145,65 @@ public class SettingsActivity extends ZerionActivity
 			pref.setEnabled(true);
 			pref.setPersistent(true);
 		}
+	}
+
+	void showPanicButton(Fragment owner) {
+		if (panicButton == null || panicHold == null) return;
+		panicOwner = owner;
+		boolean wipe = PanicActions.buttonWipes(uiPrefs());
+		TextView subtitle = findViewById(R.id.sp_header_panic_subtitle);
+		subtitle.setText(wipe ? R.string.sp_panic_hold_wipe
+				: R.string.sp_panic_hold_sign_out);
+		View circle = findViewById(R.id.sp_header_panic_circle);
+		circle.setActivated(wipe);
+		circle.setBackgroundResource(wipe ? R.drawable.sp_bg_panic_button_danger
+				: R.drawable.sp_bg_panic_button);
+		CircularProgressIndicator ring =
+				findViewById(R.id.sp_header_panic_ring);
+		ring.setIndicatorColor(UiUtils.resolveColorAttribute(this, wipe
+				? R.attr.zerionColorDangerText : R.attr.zerionColorOnSurface));
+		View button = findViewById(R.id.sp_header_panic_button);
+		button.setContentDescription(getString(
+				R.string.sp_panic_button_description, subtitle.getText()));
+		panicHold.describe(getString(R.string.sp_panic_open_confirm));
+		panicHold.reset();
+		panicButton.setVisibility(View.VISIBLE);
+	}
+
+	void hidePanicButton(Fragment owner) {
+		if (panicButton == null || owner != panicOwner) return;
+		panicOwner = null;
+		if (panicHold != null) panicHold.reset();
+		panicButton.setVisibility(View.GONE);
+	}
+
+	private SharedPreferences uiPrefs() {
+		return AppModule.getAndroidComponent(this).uiPreferences();
+	}
+
+	private void showPanicHint() {
+		Toast.makeText(this, R.string.sp_panic_hint, Toast.LENGTH_SHORT)
+				.show();
+	}
+
+	private void confirmPanic() {
+		if (isFinishing()) return;
+		boolean wipe = PanicActions.buttonWipes(uiPrefs());
+		ConfirmSheet sheet = new ConfirmSheet(this)
+				.icon(R.drawable.ic_warning, wipe)
+				.title(getString(R.string.sp_panic_confirm_title))
+				.message(getString(wipe ? R.string.sp_panic_confirm_wipe
+						: R.string.sp_panic_confirm_sign_out));
+		if (wipe) {
+			sheet.danger(R.string.sp_panic_wipe_title, this::runPanic);
+		} else {
+			sheet.primary(R.string.sp_panic_sign_out_title, this::runPanic);
+		}
+		sheet.secondary(R.string.cancel, null).show();
+	}
+
+	void runPanic() {
+		signOut(true, PanicActions.buttonWipes(uiPrefs()));
 	}
 
 	public void requestProfileSignOut() {

@@ -241,6 +241,37 @@
 			</LinearLayout>
 
 			<LinearLayout
+				android:id="@+id/sp_bridges_card"
+				style="@style/Zerion.Settings.Row.Clickable">
+
+				<ImageView
+					style="@style/St.RowIcon"
+					android:src="@drawable/transport_tor" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/bridges_title" />
+
+					<TextView
+						style="@style/St.RowSummary"
+						android:text="@string/bridges_row_summary" />
+
+				</LinearLayout>
+
+				<TextView
+					android:id="@+id/sp_bridges_value"
+					style="@style/St.RowValue"
+					android:text="@string/bridges_status_automatic" />
+
+				<ImageView
+					style="@style/St.Chevron" />
+
+			</LinearLayout>
+
+			<LinearLayout
 				android:id="@+id/updates_card"
 				style="@style/Zerion.Settings.Row.Clickable">
 
@@ -321,11 +352,12 @@
 						style="@style/St.RowTitle"
 						android:text="@string/panic_setting_title" />
 
-					<TextView
-						style="@style/St.RowSummary"
-						android:text="@string/panic_setting_hint" />
-
 				</LinearLayout>
+
+				<TextView
+					android:id="@+id/sp_panic_value"
+					style="@style/St.RowValue"
+					android:text="@string/sp_panic_sign_out_title" />
 
 				<ImageView
 					style="@style/St.Chevron" />

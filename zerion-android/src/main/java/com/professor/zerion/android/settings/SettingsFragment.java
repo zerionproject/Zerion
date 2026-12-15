@@ -61,6 +61,7 @@ public class SettingsFragment extends Fragment {
 	private TextView identityFingerprint;
 	private TextView displayValue;
 	private TextView decoyValue;
+	private TextView panicValue;
 	@Nullable
 	private com.professor.zerion.android.contact.identity.IdentityDisplay.Own
 			ownFingerprint;
@@ -157,6 +158,13 @@ public class SettingsFragment extends Fragment {
 						.PanicPreferencesActivity.class))));
 		view.findViewById(R.id.st_decoy_card).setOnClickListener(v ->
 				withAccountPassword(() -> open(DecoyFragment.unlocked())));
+		panicValue = view.findViewById(R.id.sp_panic_value);
+		TextView bridgesValue = view.findViewById(R.id.sp_bridges_value);
+		view.findViewById(R.id.sp_bridges_card)
+				.setOnClickListener(v -> open(new BridgesFragment()));
+		viewModel.connectionsManager.torNetwork().observe(
+				getViewLifecycleOwner(), network -> bridgesValue.setText(
+						BridgesFragment.statusLabel(network)));
 		view.findViewById(R.id.st_security_reviews_card).setOnClickListener(
 				v -> SettingsLinks.copyForTorBrowser(requireContext(),
 						SettingsLinks.SECURITY_REVIEWS));
@@ -240,6 +248,14 @@ public class SettingsFragment extends Fragment {
 		decoyValue.setText(com.professor.zerion.android.decoy.DecoyConfig
 				.isEnabled(requireContext())
 				? R.string.st_value_on : R.string.off);
+		panicValue.setText(com.professor.zerion.android.panic.PanicActions
+				.buttonWipes(getAndroidComponent(requireContext())
+						.uiPreferences())
+				? R.string.sp_panic_wipe_title
+				: R.string.sp_panic_sign_out_title);
+		if (getActivity() instanceof SettingsActivity) {
+			((SettingsActivity) getActivity()).showPanicButton(this);
+		}
 	}
 
 	@Override
