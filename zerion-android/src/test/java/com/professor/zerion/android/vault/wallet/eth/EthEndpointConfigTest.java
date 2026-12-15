@@ -226,15 +226,92 @@ public class EthEndpointConfigTest {
 	}
 
 	@Test
-	public void missingOrMalformedSettingsGiveDefaults() {
+	public void missingSettingsGiveDefaults() {
 		SettingsStore store = new SettingsStore();
 		EthEndpointConfig d = EthEndpointConfig.load(store);
+		assertFalse(d.blocked);
 		assertFalse(d.hasOwnNode());
 		assertEquals("", d.readA);
-		store.settings = "{not json";
-		assertEquals("", EthEndpointConfig.load(store).readA);
-		store.settings = "{\"eth\":{\"_nodes\":5}}";
-		assertEquals("", EthEndpointConfig.load(store).readA);
+		store.settings = "{\"xmr\":{}}";
+		assertFalse(EthEndpointConfig.load(store).blocked);
+		store.settings = "{\"eth\":{\"w1\":{}}}";
+		assertFalse(EthEndpointConfig.load(store).blocked);
+	}
+
+	@Test
+	public void unreadableSettingsBlockReadsUntilConfirmed() throws Exception {
+		SettingsStore store = new SettingsStore();
+		String[] bad = {
+				"{not json",
+				"{\"eth\":5}",
+				"{\"eth\":{\"_nodes\":5}}",
+				"{\"eth\":{\"_nodes\":{\"readA\":5}}}",
+				"{\"eth\":{\"_nodes\":{\"ownCrossCheck\":\"yes\"}}}",
+				"{\"eth\":{\"_nodes\":{\"own\":\"https://x.example.org\"}}}"
+		};
+		for (String b : bad) {
+			store.settings = b;
+			EthEndpointConfig cfg = EthEndpointConfig.load(store);
+			assertTrue(b, cfg.blocked);
+			assertFalse(cfg.isValid());
+			assertFalse(cfg.readPlan(new EthEndpointConfig.Health()).complete());
+			assertTrue(cfg.readPlan(new EthEndpointConfig.Health())
+					.sources.isEmpty());
+			assertEquals(null, cfg.sendEndpoint());
+			assertEquals(null, cfg.readAEndpoint());
+			assertTrue(cfg.publicReadCandidates().isEmpty());
+		}
+		try {
+			EthEndpointConfig.blockedUntilConfirmed().save(store);
+			fail();
+		} catch (IllegalArgumentException expected) {
+		}
+		store.settings = "{\"eth\":5}";
+		EthEndpointConfig.defaults().save(store);
+		assertFalse(EthEndpointConfig.load(store).blocked);
+	}
+
+	@Test
+	public void twoUserEntriesAreNeverPairedWithEachOther() {
+		EthEndpointConfig cfg = EthEndpointConfig.defaults()
+				.withReadA("https://rpc.example.org")
+				.withReadB("https://rpc.example.net");
+		EthEndpointConfig.Health h = new EthEndpointConfig.Health();
+		EthEndpointConfig.ReadPlan plan = cfg.readPlan(h);
+		assertTrue(plan.complete());
+		assertEquals(cfg.readAEndpoint(), plan.sources.get(0));
+		assertEquals(cfg.fallbackReadEndpoint(), plan.sources.get(1));
+		h.markUnreachable(cfg.fallbackReadEndpoint());
+		assertFalse(cfg.readPlan(h).complete());
+		assertFalse(EthEndpointConfig.pairable(cfg.readAEndpoint(),
+				cfg.readBEndpoint()));
+	}
+
+	@Test
+	public void ownNodeIsCrossCheckedOnlyAgainstADefault() {
+		EthEndpointConfig cfg = EthEndpointConfig.defaults()
+				.withReadA("https://rpc.example.org").withOwnNode(OWN, true);
+		EthEndpointConfig.ReadPlan plan =
+				cfg.readPlan(new EthEndpointConfig.Health());
+		assertTrue(plan.complete());
+		assertEquals(cfg.readBEndpoint(), plan.sources.get(1));
+		assertEquals(EthEndpoint.Source.DEFAULT, plan.sources.get(1).source);
+	}
+
+	@Test
+	public void sendOperatorMustDifferFromTheReadOperators() {
+		EthEndpointConfig.Health h = new EthEndpointConfig.Health();
+		assertTrue(EthEndpointConfig.defaults().readPlan(h)
+				.sendOperatorDistinct);
+		EthEndpointConfig sameAsB = EthEndpointConfig.defaults()
+				.withSend("https://x.allnodes.com");
+		assertTrue(sameAsB.isValid());
+		assertFalse(sameAsB.readPlan(h).sendOperatorDistinct);
+		EthEndpointConfig sameAsA = EthEndpointConfig.defaults()
+				.withSend("https://eth.drpc.org");
+		assertFalse(sameAsA.readPlan(h).sendOperatorDistinct);
+		assertFalse(EthEndpointConfig.blockedUntilConfirmed().readPlan(h)
+				.sendOperatorDistinct);
 	}
 
 	@Test

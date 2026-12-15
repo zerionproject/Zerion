@@ -13,6 +13,9 @@ public class EthEndpointTest {
 	private static final String ONION =
 			"7ikxpzt676bjj3vvgdfafryn3qtyvhf4oscja3wzv6ga2nzo2z3ugoqd.onion";
 
+	private static final String OTHER_ONION =
+			"2chk3x3x2iyreog6y2vhljpraqmwiqdmmafhiiab443t7xyfeadqfuad.onion";
+
 	private static EthEndpoint user(String url) {
 		return EthEndpoint.tryParse(url, EthEndpoint.Role.READ,
 				EthEndpoint.Source.USER, 100);
@@ -82,7 +85,7 @@ public class EthEndpointTest {
 		assertNull(user("https://singlelabel"));
 		assertNull(user("http://abc.onion"));
 		assertNull(user("http://" + ONION.replace('7', '1')));
-		assertNull(user("https://nöde.example.org"));
+		assertNull(user("https://n\u00f6de.example.org"));
 		assertNull(user("https://node.example.org/a b"));
 		assertNull(user("https://node.example.org:0"));
 		assertNull(user("https://node.example.org:70000"));
@@ -118,14 +121,43 @@ public class EthEndpointTest {
 		EthEndpoint a = user("https://rpc.example.org");
 		EthEndpoint b = user("https://eth.example.org/x");
 		EthEndpoint c = user("https://rpc.example.net");
-		EthEndpoint o = user("http://" + ONION);
+		EthEndpoint o = user("http://" + OTHER_ONION);
 		assertNotNull(a);
 		assertNotNull(b);
 		assertNotNull(c);
 		assertNotNull(o);
 		assertTrue(a.sameOperator(b));
 		assertFalse(a.sameOperator(c));
-		assertEquals(ONION, o.operator());
+		assertEquals(OTHER_ONION, o.operator());
 		assertFalse(o.sameOperator(a));
+	}
+
+	@Test
+	public void defaultsCarryTheirPinnedOperators() {
+		EthEndpointConfig d = EthEndpointConfig.defaults();
+		assertEquals(EthEndpoint.OPERATOR_DRPC, d.readAEndpoint().operator());
+		assertEquals(EthEndpoint.OPERATOR_PUBLICNODE,
+				d.readBEndpoint().operator());
+		assertEquals(EthEndpoint.OPERATOR_MEVBLOCKER,
+				d.fallbackReadEndpoint().operator());
+		assertEquals(EthEndpoint.OPERATOR_FLASHBOTS,
+				d.sendEndpoint().operator());
+	}
+
+	@Test
+	public void userEntriesOfAPinnedOperatorGetThatOperator() {
+		EthEndpointConfig d = EthEndpointConfig.defaults();
+		EthEndpoint drpc = user("https://eth.drpc.org");
+		EthEndpoint allnodes = user("https://ethereum.allnodes.com/rpc");
+		EthEndpoint fb = user("https://rpc.flashbots.net");
+		assertNotNull(drpc);
+		assertNotNull(allnodes);
+		assertNotNull(fb);
+		assertTrue(drpc.sameOperator(d.readAEndpoint()));
+		assertTrue(allnodes.sameOperator(d.readBEndpoint()));
+		assertTrue(fb.sameOperator(d.sendEndpoint()));
+		assertEquals("allnodes.com", allnodes.registrableDomain());
+		assertTrue(drpc.userEntered());
+		assertFalse(d.readAEndpoint().userEntered());
 	}
 }

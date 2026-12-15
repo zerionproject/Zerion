@@ -15,6 +15,7 @@ import javax.crypto.spec.SecretKeySpec;
 @NotNullByDefault
 public final class EthTorIsolation {
 
+	public static final String READ = "eth-read";
 	public static final String READ_A = "eth-read-a";
 	public static final String READ_B = "eth-read-b";
 	public static final String SEND = "eth-send";
@@ -24,7 +25,7 @@ public final class EthTorIsolation {
 	public static final String THOR_STATUS = "thor-status";
 
 	public static final List<String> PURPOSES = Collections.unmodifiableList(
-			Arrays.asList(READ_A, READ_B, SEND, PRICE, THOR_A, THOR_B,
+			Arrays.asList(READ, READ_A, READ_B, SEND, PRICE, THOR_A, THOR_B,
 					THOR_STATUS));
 
 	static final String TAG_PREFIX = "ze-";
@@ -65,14 +66,22 @@ public final class EthTorIsolation {
 		return tag(walletId, THOR_STATUS);
 	}
 
-	public static String read(String walletId, int slot) {
-		if (slot == 0) return readA(walletId);
-		if (slot == 1) return readB(walletId);
-		throw new IllegalArgumentException("slot");
+	public static String read(String walletId, EthEndpoint endpoint) {
+		return tag(walletId, READ, endpoint.id());
+	}
+
+	public static String send(String walletId, EthEndpoint endpoint) {
+		return tag(walletId, SEND, endpoint.id());
 	}
 
 	public static String tag(String walletId, String purpose) {
-		return tagWithSecret(walletId, purpose, PROCESS_SECRET);
+		return tagWithSecret(walletId, purpose, "", PROCESS_SECRET);
+	}
+
+	public static String tag(String walletId, String purpose,
+			String endpointId) {
+		if (endpointId.isEmpty()) throw new IllegalArgumentException("endpoint");
+		return tagWithSecret(walletId, purpose, endpointId, PROCESS_SECRET);
 	}
 
 	public static String ephemeral() {
@@ -80,7 +89,7 @@ public final class EthTorIsolation {
 	}
 
 	static String tagWithSecret(String walletId, String purpose,
-			byte[] secret) {
+			String endpointId, byte[] secret) {
 		if (walletId.isEmpty()) throw new IllegalArgumentException("wallet");
 		if (!PURPOSES.contains(purpose)) {
 			throw new IllegalArgumentException("purpose");
@@ -91,6 +100,10 @@ public final class EthTorIsolation {
 			mac.update(walletId.getBytes(StandardCharsets.UTF_8));
 			mac.update((byte) 0);
 			mac.update(purpose.getBytes(StandardCharsets.UTF_8));
+			if (!endpointId.isEmpty()) {
+				mac.update((byte) 0);
+				mac.update(endpointId.getBytes(StandardCharsets.UTF_8));
+			}
 			return TAG_PREFIX + hex(mac.doFinal()).substring(0, TAG_HEX_CHARS);
 		} catch (GeneralSecurityException e) {
 			throw new IllegalStateException(e);
