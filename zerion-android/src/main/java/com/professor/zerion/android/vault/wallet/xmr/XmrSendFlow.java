@@ -127,6 +127,81 @@ public final class XmrSendFlow {
 		}
 	}
 
+	public void prepareAll(String destination, long capAtomic, int priority,
+			byte[] primaryFingerprint)
+			throws XmrError.XmrException, XmrMaxAmount.NoFit {
+		if (state != State.INPUT) throw fail(XmrError.UNKNOWN);
+		state = State.VALIDATING;
+
+		if (journalStore.isQuarantined(walletId)) {
+			state = State.FAILED;
+			throw new XmrError.XmrException(XmrError.SPEND_QUARANTINED);
+		}
+		if (capAtomic <= 0) throw fail(XmrError.SEND_SNAPSHOT_INVALID);
+		MoneroEngine.AddressKind kind = engine.addressKind(destination);
+		if (kind == MoneroEngine.AddressKind.INVALID) {
+			throw fail(XmrError.SEND_SNAPSHOT_INVALID);
+		}
+		if (!guard.sessionValid()
+				|| !walletId.equals(guard.currentWalletId())) {
+			throw fail(XmrError.SESSION_INVALIDATED);
+		}
+
+		state = State.PREPARING;
+		session.pauseRefresh();
+		session.stopRefresh();
+		if (!session.waitRefreshIdle(refreshIdleTimeoutMs)) {
+			resumeRefresh();
+			throw fail(XmrError.BUSY);
+		}
+		if (!stillPreparing()) {
+			resumeRefresh();
+			throw fail(XmrError.SESSION_INVALIDATED);
+		}
+
+		long amountAtomic;
+		try {
+			amountAtomic = XmrMaxAmount.fit(session, destination, capAtomic,
+					priority, account, this::stillPreparing);
+		} catch (XmrMaxAmount.NoFit noFit) {
+			resumeRefresh();
+			if (!stillPreparing()) throw fail(XmrError.SESSION_INVALIDATED);
+			state = State.FAILED;
+			throw noFit;
+		} catch (RuntimeException e) {
+			resumeRefresh();
+			throw fail(XmrError.UNKNOWN);
+		}
+		if (!stillPreparing()) {
+			resumeRefresh();
+			throw fail(XmrError.SESSION_INVALIDATED);
+		}
+
+		MoneroEngine.Prepared p =
+				session.prepare(destination, amountAtomic, priority, account);
+		if (p == null) {
+			resumeRefresh();
+			throw fail(XmrError.UNKNOWN);
+		}
+		try {
+			XmrSendSnapshot s = XmrSendSnapshot.fromPrepared(walletId,
+					primaryFingerprint, XmrSendSnapshot.NETWORK_MAINNET,
+					destination, kind, p);
+			this.prepared = p;
+			this.snapshot = s;
+			state = State.REVIEW_READY;
+		} catch (XmrError.XmrException invalid) {
+			p.close();
+			resumeRefresh();
+			throw fail(invalid.error);
+		}
+	}
+
+	private boolean stillPreparing() {
+		return state == State.PREPARING && guard.sessionValid()
+				&& walletId.equals(guard.currentWalletId());
+	}
+
 	public void authorize(char[] password) throws XmrError.XmrException {
 		if (state != State.REVIEW_READY || snapshot == null || prepared == null) {
 			throw fail(XmrError.UNKNOWN);

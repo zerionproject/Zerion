@@ -4,6 +4,7 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -1609,6 +1610,105 @@ public class XmrWalletManagerTest {
 				assertEquals(0, ((FakeMoneroEngine.FakePrepared) p).commits);
 			}
 		}
+	}
+
+	@Test(timeout = 90_000)
+	public void sendingEverythingFindsAFeeAboveTheFirstGuess()
+			throws Exception {
+		try (Live live = new Live()) {
+			live.openView();
+			long unlocked = 1_000_000_000_000L;
+			long fee = 3 * XmrMaxAmount.FIRST_FEE_ESTIMATE;
+			engine.unlockedForNewSpendSessions = unlocked;
+			engine.preparer = amount -> {
+				FakeMoneroEngine.FakePrepared p =
+						new FakeMoneroEngine.FakePrepared();
+				if (amount + fee > unlocked) {
+					p.status = 1;
+					p.error = "not enough money to transfer";
+					return p;
+				}
+				p.ids.add(T1);
+				p.count = 1;
+				p.amount = amount;
+				p.fee = fee;
+				p.change = unlocked - amount - fee;
+				return p;
+			};
+			live.m.prepareSendAll(live.id, "w", DEST, unlocked, 0,
+					"pass".toCharArray());
+			awaitTrue(() -> live.kind() == XmrSendUiState.Kind.REVIEW
+					|| live.kind() == XmrSendUiState.Kind.FAILED, AWAIT_MS);
+			XmrSendUiState st = live.m.getSendState().getValue();
+			assertNotNull(st);
+			assertEquals(XmrSendUiState.Kind.REVIEW, st.kind);
+			XmrSendUiState.Review r = st.review();
+			assertNotNull(r);
+			assertEquals(unlocked - fee, r.amountAtomic);
+			assertEquals(unlocked, r.totalDebitAtomic);
+			assertEquals("the first round was too big",
+					unlocked - XmrMaxAmount.FIRST_FEE_ESTIMATE,
+					(long) engine.preparedAmounts.get(0));
+			for (MoneroEngine.Prepared p : engine.handedOut) {
+				assertEquals(0, ((FakeMoneroEngine.FakePrepared) p).commits);
+			}
+		}
+	}
+
+	@Test(timeout = 90_000)
+	public void aLockWhileSendingEverythingStopsTheRounds() throws Exception {
+		try (Live live = new Live()) {
+			live.openView();
+			long unlocked = 1_000_000_000_000L;
+			engine.unlockedForNewSpendSessions = unlocked;
+			java.util.concurrent.atomic.AtomicInteger built =
+					new java.util.concurrent.atomic.AtomicInteger();
+			engine.preparer = amount -> {
+				if (built.incrementAndGet() == 1) vault.fireLock();
+				FakeMoneroEngine.FakePrepared p =
+						new FakeMoneroEngine.FakePrepared();
+				p.status = 1;
+				p.error = "not enough money to transfer";
+				return p;
+			};
+			live.m.prepareSendAll(live.id, "w", DEST, unlocked, 0,
+					"pass".toCharArray());
+			awaitTrue(() -> live.kind() == XmrSendUiState.Kind.FAILED,
+					AWAIT_MS);
+			XmrSendUiState st = live.m.getSendState().getValue();
+			assertNotNull(st);
+			assertEquals(XmrError.SESSION_INVALIDATED, st.error);
+			assertEquals("no build runs after the lock", 1, built.get());
+			awaitTrue(() -> !live.m.isExclusiveBusy(), AWAIT_MS);
+			awaitTrue(() -> engine.lastSpendOpened.closed, AWAIT_MS);
+			for (MoneroEngine.Prepared p : engine.handedOut) {
+				assertTrue(p.isDisposed());
+				assertEquals(0, ((FakeMoneroEngine.FakePrepared) p).commits);
+			}
+		}
+	}
+
+	@Test
+	public void aSavedReceiveLabelIsConfirmedOnlyWhenStored()
+			throws Exception {
+		String id = openedForReceive();
+		mgr.showReceiveAddress(id);
+		List<Boolean> results = new ArrayList<>();
+		mgr.saveReceiveLabel(id, 1, "Ferry fund", results::add);
+		assertEquals(java.util.Collections.singletonList(true), results);
+		assertNull(lastError());
+
+		store.failSettingsWrite = true;
+		try {
+			mgr.saveReceiveLabel(id, 1, "Boat", results::add);
+		} finally {
+			store.failSettingsWrite = false;
+		}
+		assertEquals(java.util.Arrays.asList(true, false), results);
+		assertEquals(XmrError.UNKNOWN, lastError());
+		String settings = store.readSettings();
+		assertNotNull(settings);
+		assertFalse(settings.contains("Boat"));
 	}
 
 	@Test(timeout = 90_000)

@@ -178,6 +178,85 @@ public class XmrMaxAmountTest {
 	}
 
 	@Test
+	public void aShortRoundIsInvisibleToPlainPrepareLikeOnThePhone() {
+		FakeMoneroEngine.FakeSession s = wallet(XMR, a -> 30_000_000L);
+		assertNull("a failed build comes back empty, as from the native engine",
+				s.prepare(DEST, XMR, 0, 0));
+		assertEquals(1, made.size());
+		assertTrue(made.get(0).disposed);
+	}
+
+	@Test
+	public void aFirstGuessBelowTheFeeStillFindsTheMaximum() throws Exception {
+		long fee = 3 * XmrMaxAmount.FIRST_FEE_ESTIMATE / 2;
+		FakeMoneroEngine.FakeSession s = wallet(XMR, a -> fee);
+		long max = XmrMaxAmount.fit(s, DEST, XMR, 0, 0);
+		assertEquals(XMR - fee, max);
+		assertEquals("the first round is refused for lack of money", 1,
+				made.get(0).status);
+		assertTrue(made.size() <= XmrMaxAmount.MAX_ROUNDS);
+		assertNothingLeftOrSent();
+	}
+
+	@Test
+	public void aFeeThatRisesBetweenRoundsStillFits() throws Exception {
+		long[] calls = {0};
+		LongUnaryOperator feeFor = a -> 110_000_000L + 10_000_000L * calls[0]++;
+		FakeMoneroEngine.FakeSession s = wallet(XMR, feeFor);
+		long max = XmrMaxAmount.fit(s, DEST, XMR, 0, 0);
+		assertTrue(max > 0);
+		boolean fitted = false;
+		for (FakeMoneroEngine.FakePrepared p : made) {
+			if (p.status == 0 && p.amount == max) {
+				fitted = true;
+				assertTrue("the fitted amount and its fee fit the balance",
+						p.amount + p.fee <= XMR);
+			}
+		}
+		assertTrue("the answer was built and fitted", fitted);
+		assertTrue("little stays behind",
+				XMR - max <= 2 * XmrMaxAmount.FIRST_FEE_ESTIMATE);
+		assertTrue(made.size() <= XmrMaxAmount.MAX_ROUNDS);
+		assertNothingLeftOrSent();
+	}
+
+	@Test
+	public void aRoundWithNoTransactionCountsAsTooBig() throws Exception {
+		long fee = 30_000_000L;
+		FakeMoneroEngine.FakeSession s = engine.new FakeSession(0);
+		s.unlockedValue = XMR;
+		engine.preparer = amount -> {
+			if (amount + fee > XMR) return null;
+			FakeMoneroEngine.FakePrepared p =
+					new FakeMoneroEngine.FakePrepared();
+			p.amount = amount;
+			p.fee = fee;
+			p.count = 1;
+			made.add(p);
+			return p;
+		};
+		long max = XmrMaxAmount.fit(s, DEST, XMR, 0, 0);
+		assertTrue(max > 0);
+		assertTrue(max + fee <= XMR);
+		assertNothingLeftOrSent();
+	}
+
+	@Test
+	public void aStopRequestEndsTheRounds() {
+		FakeMoneroEngine.FakeSession s =
+				wallet(XMR, a -> 3 * XmrMaxAmount.FIRST_FEE_ESTIMATE);
+		int[] asked = {0};
+		try {
+			XmrMaxAmount.fit(s, DEST, XMR, 0, 0, () -> asked[0]++ < 1);
+			fail("stopped before anything fitted");
+		} catch (XmrMaxAmount.NoFit noFit) {
+			assertEquals(SHORT, noFit.walletError);
+		}
+		assertEquals("no build after the stop", 1, made.size());
+		assertNothingLeftOrSent();
+	}
+
+	@Test
 	public void onlyShortOfMoneyMessagesGrowTheGuess() {
 		assertTrue(XmrMaxAmount.shortOfFunds(SHORT));
 		assertTrue(XmrMaxAmount.shortOfFunds("Not enough money in unlocked"));

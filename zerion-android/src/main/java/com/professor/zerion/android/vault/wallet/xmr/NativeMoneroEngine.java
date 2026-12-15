@@ -342,6 +342,18 @@ public final class NativeMoneroEngine implements MoneroEngine {
 			return p;
 		}
 
+		@Nullable
+		@Override
+		public Prepared prepareTrial(String address, long amountAtomic,
+				int priority, long account) {
+			if (closed.get()) return null;
+			if (!acceptableJniString(address, MAX_ADDRESS_CHARS)) return null;
+			long tx = NativeMonero.nPrepare(h, address, amountAtomic, priority,
+					account);
+			if (tx == 0) return null;
+			return new NativePrepared(h, tx);
+		}
+
 		@Override
 		public boolean waitRefreshIdle(long timeoutMs) {
 			long deadline = System.currentTimeMillis() + Math.max(0, timeoutMs);

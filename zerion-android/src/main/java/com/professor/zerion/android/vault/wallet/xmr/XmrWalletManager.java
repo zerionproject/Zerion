@@ -780,12 +780,19 @@ public final class XmrWalletManager
 					sendFlow = flow;
 					sendState.postValue(XmrSendUiState.preparing());
 					int pri = priority < 0 ? 0 : (priority > 4 ? 4 : priority);
-					long amt = sendAll
-							? fitAllOrReport(sp, destination, amountAtomic, pri)
-							: amountAtomic;
-					if (sendAll && amt <= 0) return;
-					flow.prepare(destination, amt, pri,
-							sha256Bytes(sp.address(0, 0)));
+					if (sendAll) {
+						try {
+							flow.prepareAll(destination, amountAtomic, pri,
+									sha256Bytes(sp.address(0, 0)));
+						} catch (XmrMaxAmount.NoFit noFit) {
+							sendState.postValue(XmrSendUiState.failed(
+									XmrError.SEND_ALL_NO_FIT, noFit.walletError));
+							return;
+						}
+					} else {
+						flow.prepare(destination, amountAtomic, pri,
+								sha256Bytes(sp.address(0, 0)));
+					}
 					XmrSendSnapshot snap = flow.snapshot();
 					if (snap == null) throw new XmrError.XmrException(
 							XmrError.UNKNOWN);
@@ -1395,6 +1402,23 @@ public final class XmrWalletManager
 		});
 	}
 
+	public void saveReceiveLabel(String walletId, int index,
+			@Nullable String label,
+			java.util.function.Consumer<Boolean> done) {
+		cryptoExecutor.execute(() -> {
+			boolean ok = false;
+			try {
+				new XmrSubaddressLedger(new XmrReceiveJsonStore(walletStore,
+						walletId)).setLabel(index, label);
+				ok = true;
+			} catch (Throwable e) {
+				error.postValue(new Event<>(XmrError.UNKNOWN));
+			}
+			if (ok) loadReceiveList(walletId);
+			done.accept(ok);
+		});
+	}
+
 	public void showReceiveAddress(String walletId) {
 		cryptoExecutor.execute(() -> {
 			try {
@@ -1431,20 +1455,6 @@ public final class XmrWalletManager
 			char[] walletPassword) {
 		prepareSend(walletId, walletLabel, destination, capAtomic, true,
 				priority, walletPassword);
-	}
-
-	private long fitAllOrReport(MoneroEngine.Session spend, String destination,
-			long capAtomic, int priority) {
-		try {
-			return XmrMaxAmount.fit(spend, destination, capAtomic, priority, 0);
-		} catch (XmrMaxAmount.NoFit noFit) {
-			sendState.postValue(XmrSendUiState.failed(XmrError.SEND_ALL_NO_FIT,
-					noFit.walletError));
-			return -1;
-		} catch (Throwable t) {
-			sendState.postValue(XmrSendUiState.failed(XmrError.SEND_ALL_NO_FIT));
-			return -1;
-		}
 	}
 
 	private boolean isXmrWallet(String walletId) {

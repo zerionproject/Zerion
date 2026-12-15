@@ -72,6 +72,12 @@ public interface MoneroEngine {
 		Prepared prepare(String address, long amountAtomic, int priority,
 				long account);
 
+		@Nullable
+		default Prepared prepareTrial(String address, long amountAtomic,
+				int priority, long account) {
+			return prepare(address, amountAtomic, priority, account);
+		}
+
 		boolean waitRefreshIdle(long timeoutMs);
 
 		java.util.List<XmrTxLookup> lookupTxs(java.util.List<String> txids,

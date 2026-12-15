@@ -204,10 +204,11 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void setReceiveLabel(String walletId, int index,
-			@androidx.annotation.Nullable String label) {
-		manager.setReceiveLabel(walletId, index,
+			@androidx.annotation.Nullable String label,
+			java.util.function.Consumer<Boolean> done) {
+		manager.saveReceiveLabel(walletId, index,
 				com.professor.zerion.android.vault.wallet.xmr
-						.XmrSubaddressLedger.cleanLabel(label));
+						.XmrSubaddressLedger.cleanLabel(label), done);
 	}
 
 	public void loadWallets() {

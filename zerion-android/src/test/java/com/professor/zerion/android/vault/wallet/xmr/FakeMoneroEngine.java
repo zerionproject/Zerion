@@ -437,7 +437,19 @@ public final class FakeMoneroEngine implements MoneroEngine {
 		@Nullable
 		@Override
 		public Prepared prepare(String a, long amt, int pri, long acc) {
+			Prepared p = prepareTrial(a, amt, pri, acc);
+			if (p != null && p.status() != 0) {
+				p.close();
+				return null;
+			}
+			return p;
+		}
+
+		@Nullable
+		@Override
+		public Prepared prepareTrial(String a, long amt, int pri, long acc) {
 			prepareCalls++;
+			if (closed) return null;
 			java.util.function.LongFunction<Prepared> make = preparer;
 			Prepared p = make != null ? make.apply(amt)
 					: nextPrepared != null ? nextPrepared

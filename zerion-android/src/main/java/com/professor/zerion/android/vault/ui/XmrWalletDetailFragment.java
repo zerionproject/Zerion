@@ -1416,10 +1416,20 @@ public class XmrWalletDetailFragment extends BaseFragment {
 					.XmrSubaddressLedger.cleanLabel(typed);
 			String now = clean == null ? "" : clean;
 			if (now.equals(saved[0])) return;
+			final String before = saved[0];
 			saved[0] = now;
-			viewModel.setReceiveLabel(walletId, a.index, clean);
-			number.setText(receiveNumber(getResources(), a.index, clean));
-			toast(getString(R.string.xr_receive_label_saved));
+			viewModel.setReceiveLabel(walletId, a.index, clean,
+					ok -> new android.os.Handler(android.os.Looper
+							.getMainLooper()).post(() -> {
+						if (!isAdded()) return;
+						if (ok) {
+							number.setText(receiveNumber(getResources(),
+									a.index, clean));
+							toast(getString(R.string.xr_receive_label_saved));
+						} else if (now.equals(saved[0])) {
+							saved[0] = before;
+						}
+					}));
 		};
 		label.setOnEditorActionListener((v, actionId, event) -> {
 			if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {

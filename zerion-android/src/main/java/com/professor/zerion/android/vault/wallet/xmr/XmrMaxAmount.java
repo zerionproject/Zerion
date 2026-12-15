@@ -5,6 +5,7 @@ import androidx.annotation.Nullable;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
 
 @NotNullByDefault
 public final class XmrMaxAmount {
@@ -27,6 +28,13 @@ public final class XmrMaxAmount {
 
 	public static long fit(MoneroEngine.Session session, String destination,
 			long capAtomic, int priority, long account) throws NoFit {
+		return fit(session, destination, capAtomic, priority, account,
+				() -> true);
+	}
+
+	public static long fit(MoneroEngine.Session session, String destination,
+			long capAtomic, int priority, long account,
+			BooleanSupplier keepGoing) throws NoFit {
 		long unlocked = session.unlockedBalance(account);
 		long budget = Math.min(unlocked, capAtomic);
 		if (budget <= 0) throw new NoFit(null);
@@ -36,9 +44,15 @@ public final class XmrMaxAmount {
 		String lastError = null;
 		for (int round = 0; round < MAX_ROUNDS; round++) {
 			if (amount <= 0 || amount <= best || amount >= tooBig) break;
-			MoneroEngine.Prepared p =
-					session.prepare(destination, amount, priority, account);
-			if (p == null) break;
+			if (!keepGoing.getAsBoolean()) break;
+			MoneroEngine.Prepared p = session.prepareTrial(destination, amount,
+					priority, account);
+			if (p == null) {
+				tooBig = amount;
+				amount = best >= 0 ? between(best, tooBig)
+						: budget - grow(budget - amount);
+				continue;
+			}
 			long fee;
 			try {
 				if (p.status() != 0) {
