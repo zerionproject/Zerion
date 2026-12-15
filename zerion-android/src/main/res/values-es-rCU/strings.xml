@@ -443,10 +443,6 @@
   <string name="panic_app_setting_none">Ninguno</string>
   <string name="dialog_title_connect_panic_app">Confirma Aplicación de pánico</string>
   <string name="dialog_message_connect_panic_app">¿Estás seguro de que quieres permitir %1$s para desencadenar acciones destructivas del botón de pánico?</string>
-  <string name="panic_setting_signout_title">Cerrar sesión</string>
-  <string name="panic_setting_signout_summary">Cierra sesión en Zerion si se presiona un botón de pánico</string>
-  <string name="purge_setting_title">Borrar cuenta</string>
-  <string name="purge_setting_summary">Eliminar tu cuenta de Zerion si se pulsa el botón de pánico. Precaución: Esto eliminará permanentemente tus identidades, contactos y mensajes.</string>
   
   <string name="notification_settings_title">Notificaciones </string>
   <string name="notify_sign_in_title">Recuérdame iniciar sesión</string>
