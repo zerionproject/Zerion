@@ -3684,4 +3684,5 @@
 	<string name="uw3_section_saved_enter">PIN-код або пароль збережено. Введіть його, щоб відкрити ці гаманці.</string>
 	<string name="uw3_section_enter_again">Гаманці не відкрилися. Введіть PIN-код або пароль ще раз.</string>
 	<string name="uw4_send_busy">Інший платіж ще надсилається. Дочекайтеся його завершення й спробуйте ще раз.</string>
+	<string name="uw5_send_not_recorded">Не вдалося зберегти запис про цей платіж, тому нічого не надіслано. Спробуйте ще раз.</string>
 </resources>

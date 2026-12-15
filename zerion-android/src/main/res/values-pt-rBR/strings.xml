@@ -3622,4 +3622,5 @@
 	<string name="uw3_section_saved_enter">O PIN ou a senha está salvo. Digite-o para abrir estas carteiras.</string>
 	<string name="uw3_section_enter_again">As carteiras não abriram. Digite o PIN ou a senha novamente.</string>
 	<string name="uw4_send_busy">Outro pagamento ainda está sendo enviado. Aguarde ele terminar e tente novamente.</string>
+	<string name="uw5_send_not_recorded">Não foi possível salvar um registro deste pagamento, então nada foi enviado. Tente novamente.</string>
 </resources>

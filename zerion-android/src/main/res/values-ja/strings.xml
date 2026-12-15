@@ -3473,4 +3473,5 @@
 	<string name="uw3_section_saved_enter">PIN またはパスワードは保存されています。これらのウォレットを開くには入力してください。</string>
 	<string name="uw3_section_enter_again">ウォレットを開けませんでした。PIN またはパスワードをもう一度入力してください。</string>
 	<string name="uw4_send_busy">別の支払いをまだ送信中です。完了するまでお待ちいただき、もう一度お試しください。</string>
+	<string name="uw5_send_not_recorded">この支払いの記録を保存できなかったため、何も送信されていません。もう一度お試しください。</string>
 </resources>

@@ -3540,4 +3540,5 @@
 	<string name="uw3_section_saved_enter">PIN ან პაროლი შენახულია. შეიყვანეთ ის ამ საფულეების გასახსნელად.</string>
 	<string name="uw3_section_enter_again">საფულეები არ გაიხსნა. შეიყვანეთ PIN ან პაროლი ხელახლა.</string>
 	<string name="uw4_send_busy">სხვა გადახდა ჯერ კიდევ იგზავნება. დაელოდეთ დასრულებას და სცადეთ ხელახლა.</string>
+	<string name="uw5_send_not_recorded">ამ გადახდის ჩანაწერის შენახვა ვერ მოხერხდა, ამიტომ არაფერი გაიგზავნა. სცადეთ ხელახლა.</string>
 </resources>

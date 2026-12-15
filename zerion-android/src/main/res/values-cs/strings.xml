@@ -3684,4 +3684,5 @@
 	<string name="uw3_section_saved_enter">PIN nebo heslo je uloženo. Zadejte jej pro otevření těchto peněženek.</string>
 	<string name="uw3_section_enter_again">Peněženky se neotevřely. Zadejte PIN nebo heslo znovu.</string>
 	<string name="uw4_send_busy">Jiná platba se stále odesílá. Počkejte, až skončí, a zkuste to znovu.</string>
+	<string name="uw5_send_not_recorded">Záznam o této platbě se nepodařilo uložit, a proto nebylo nic odesláno. Zkuste to znovu.</string>
 </resources>

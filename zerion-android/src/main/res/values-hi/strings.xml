@@ -3536,4 +3536,5 @@
 	<string name="uw3_section_saved_enter">पिन या पासवर्ड सहेजा गया है। इन वॉलेट को खोलने के लिए उसे डालें।</string>
 	<string name="uw3_section_enter_again">वॉलेट नहीं खुले। पिन या पासवर्ड फिर से डालें।</string>
 	<string name="uw4_send_busy">एक और भुगतान अभी भेजा जा रहा है। उसके पूरा होने तक इंतज़ार करें, फिर दोबारा कोशिश करें।</string>
+	<string name="uw5_send_not_recorded">इस भुगतान का रिकॉर्ड सहेजा नहीं जा सका, इसलिए कुछ भी नहीं भेजा गया। दोबारा कोशिश करें।</string>
 </resources>

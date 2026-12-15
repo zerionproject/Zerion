@@ -3464,4 +3464,5 @@
 	<string name="uw3_section_saved_enter">PIN 또는 비밀번호가 저장되어 있습니다. 이 지갑들을 열려면 입력하세요.</string>
 	<string name="uw3_section_enter_again">지갑이 열리지 않았습니다. PIN 또는 비밀번호를 다시 입력하세요.</string>
 	<string name="uw4_send_busy">다른 결제를 아직 보내는 중입니다. 끝날 때까지 기다린 뒤 다시 시도하세요.</string>
+	<string name="uw5_send_not_recorded">이 결제의 기록을 저장할 수 없어서 아무것도 보내지 않았습니다. 다시 시도하세요.</string>
 </resources>

@@ -3633,4 +3633,5 @@
 	<string name="uw3_section_saved_enter">ה-PIN או הסיסמה נשמרו. יש להזין אותם כדי לפתוח את הארנקים האלה.</string>
 	<string name="uw3_section_enter_again">הארנקים לא נפתחו. יש להזין שוב את ה-PIN או הסיסמה.</string>
 	<string name="uw4_send_busy">תשלום אחר עדיין נשלח. יש להמתין לסיומו ואז לנסות שוב.</string>
+	<string name="uw5_send_not_recorded">לא ניתן היה לשמור רשומה של התשלום הזה, ולכן דבר לא נשלח. יש לנסות שוב.</string>
 </resources>

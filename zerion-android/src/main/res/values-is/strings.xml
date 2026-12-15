@@ -3538,4 +3538,5 @@
 	<string name="uw3_section_saved_enter">PIN-númerið eða lykilorðið er vistað. Sláðu það inn til að opna þessi veski.</string>
 	<string name="uw3_section_enter_again">Veskin opnuðust ekki. Sláðu aftur inn PIN-númerið eða lykilorðið.</string>
 	<string name="uw4_send_busy">Önnur greiðsla er enn í sendingu. Bíddu þar til henni lýkur og reyndu svo aftur.</string>
+	<string name="uw5_send_not_recorded">Ekki var hægt að vista skrá um þessa greiðslu, þannig að ekkert var sent. Reyndu aftur.</string>
 </resources>

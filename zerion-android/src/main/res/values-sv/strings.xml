@@ -3540,4 +3540,5 @@
 	<string name="uw3_section_saved_enter">PIN-koden eller lösenordet är sparat. Ange det för att öppna de här plånböckerna.</string>
 	<string name="uw3_section_enter_again">Plånböckerna öppnades inte. Ange PIN-koden eller lösenordet igen.</string>
 	<string name="uw4_send_busy">En annan betalning skickas fortfarande. Vänta tills den är klar och försök sedan igen.</string>
+	<string name="uw5_send_not_recorded">Det gick inte att spara en post om den här betalningen, så ingenting skickades. Försök igen.</string>
 </resources>

@@ -3471,4 +3471,5 @@
 	<string name="uw3_section_saved_enter">Guardáronse el PIN o la contraseña. Introduzlos pa abrir estes carteres.</string>
 	<string name="uw3_section_enter_again">Les carteres nun s\'abrieron. Introduz el PIN o la contraseña otra vegada.</string>
 	<string name="uw4_send_busy">Entá se ta unviando otru pagu. Espera a que acabe y volvi probar.</string>
+	<string name="uw5_send_not_recorded">Nun se pudo guardar un rexistru d\'esti pagu, polo que nun s\'unvió nada. Volvi probar.</string>
 </resources>

@@ -3620,4 +3620,5 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="uw3_section_saved_enter">O PIN ou a palavra-passe está guardado. Introduza-o para abrir estas carteiras.</string>
 	<string name="uw3_section_enter_again">As carteiras não abriram. Introduza novamente o PIN ou a palavra-passe.</string>
 	<string name="uw4_send_busy">Outro pagamento ainda está a ser enviado. Aguarde que termine e tente novamente.</string>
+	<string name="uw5_send_not_recorded">Não foi possível guardar um registo deste pagamento, por isso nada foi enviado. Tente novamente.</string>
 </resources>

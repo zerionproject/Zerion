@@ -3524,4 +3524,5 @@
 	<string name="uw3_section_saved_enter">PIN-от или лозинката се зачувани. Внеси ги за да ги отвориш овие паричници.</string>
 	<string name="uw3_section_enter_again">Паричниците не се отворија. Внеси го PIN-от или лозинката повторно.</string>
 	<string name="uw4_send_busy">Друго плаќање сè уште се испраќа. Почекај да заврши, па обиди се повторно.</string>
+	<string name="uw5_send_not_recorded">Не можеше да се зачува запис за ова плаќање, па ништо не беше испратено. Обиди се повторно.</string>
 </resources>

@@ -3550,4 +3550,5 @@
 	<string name="uw3_section_saved_enter">Deine PIN oder dein Passwort ist gespeichert. Gib sie ein, um diese Wallets zu öffnen.</string>
 	<string name="uw3_section_enter_again">Die Wallets wurden nicht geöffnet. Gib die PIN oder das Passwort erneut ein.</string>
 	<string name="uw4_send_busy">Eine andere Zahlung wird noch gesendet. Warte, bis sie fertig ist, und versuche es dann erneut.</string>
+	<string name="uw5_send_not_recorded">Ein Eintrag zu dieser Zahlung konnte nicht gespeichert werden, deshalb wurde nichts gesendet. Versuche es erneut.</string>
 </resources>

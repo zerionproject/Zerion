@@ -3472,4 +3472,5 @@
 	<string name="uw3_section_saved_enter">PIN 或密碼已儲存。請輸入它以開啟這些錢包。</string>
 	<string name="uw3_section_enter_again">錢包未能開啟。請重新輸入 PIN 或密碼。</string>
 	<string name="uw4_send_busy">另一筆付款仍在傳送中。請等待完成後再試一次。</string>
+	<string name="uw5_send_not_recorded">無法儲存這筆付款的記錄，因此沒有傳送任何內容。請再試一次。</string>
 </resources>

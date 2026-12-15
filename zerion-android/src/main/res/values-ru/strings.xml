@@ -3689,4 +3689,5 @@
 	<string name="uw3_section_saved_enter">PIN-код или пароль сохранён. Введите его, чтобы открыть эти кошельки.</string>
 	<string name="uw3_section_enter_again">Кошельки не открылись. Введите PIN-код или пароль ещё раз.</string>
 	<string name="uw4_send_busy">Другой платёж ещё отправляется. Дождитесь его завершения и попробуйте снова.</string>
+	<string name="uw5_send_not_recorded">Не удалось сохранить запись об этом платеже, поэтому ничего не отправлено. Попробуйте снова.</string>
 </resources>

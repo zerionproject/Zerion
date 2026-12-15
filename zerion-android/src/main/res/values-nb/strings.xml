@@ -3543,4 +3543,5 @@
 	<string name="uw3_section_saved_enter">PIN-koden eller passordet er lagret. Skriv det inn for å åpne disse lommebøkene.</string>
 	<string name="uw3_section_enter_again">Lommebøkene ble ikke åpnet. Skriv inn PIN-koden eller passordet på nytt.</string>
 	<string name="uw4_send_busy">En annen betaling sendes fortsatt. Vent til den er ferdig, og prøv så igjen.</string>
+	<string name="uw5_send_not_recorded">Kunne ikke lagre en oppføring av denne betalingen, så ingenting ble sendt. Prøv igjen.</string>
 </resources>

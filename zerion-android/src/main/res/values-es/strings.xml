@@ -3622,4 +3622,5 @@
 	<string name="uw3_section_saved_enter">El PIN o la contraseña están guardados. Introdúcelos para abrir estos monederos.</string>
 	<string name="uw3_section_enter_again">Los monederos no se abrieron. Introduce de nuevo el PIN o la contraseña.</string>
 	<string name="uw4_send_busy">Todavía se está enviando otro pago. Espera a que termine e inténtalo de nuevo.</string>
+	<string name="uw5_send_not_recorded">No se pudo guardar un registro de este pago, así que no se envió nada. Inténtalo de nuevo.</string>
 </resources>

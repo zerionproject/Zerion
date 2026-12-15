@@ -3532,4 +3532,5 @@ Umepoteza nenosiri.</string>
 	<string name="uw3_section_saved_enter">PIN au nenosiri limehifadhiwa. Liweke ili kufungua pochi hizi.</string>
 	<string name="uw3_section_enter_again">Pochi hazikufunguka. Weka PIN au nenosiri tena.</string>
 	<string name="uw4_send_busy">Malipo mengine bado yanatumwa. Subiri yakamilike, kisha jaribu tena.</string>
+	<string name="uw5_send_not_recorded">Rekodi ya malipo haya haikuweza kuhifadhiwa, kwa hivyo hakuna kilichotumwa. Jaribu tena.</string>
 </resources>

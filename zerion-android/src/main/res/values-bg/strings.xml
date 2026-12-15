@@ -3536,4 +3536,5 @@
 	<string name="uw3_section_saved_enter">PIN или паролата е запазена. Въведи я, за да отвориш тези портфейли.</string>
 	<string name="uw3_section_enter_again">Портфейлите не се отвориха. Въведи отново PIN или паролата.</string>
 	<string name="uw4_send_busy">Друго плащане все още се изпраща. Изчакай да приключи и опитай отново.</string>
+	<string name="uw5_send_not_recorded">Не можа да се запази запис за това плащане, затова нищо не беше изпратено. Опитай отново.</string>
 </resources>
