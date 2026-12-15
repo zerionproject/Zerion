@@ -653,32 +653,6 @@
 			</LinearLayout>
 
 			<LinearLayout
-				android:id="@+id/st_security_reviews_card"
-				style="@style/Zerion.Settings.Row.Clickable">
-
-				<ImageView
-					style="@style/St.RowIcon"
-					android:src="@drawable/ic_shield_lock" />
-
-				<LinearLayout
-					style="@style/St.RowText">
-
-					<TextView
-						style="@style/St.RowTitle"
-						android:text="@string/st_security_reviews_title" />
-
-					<TextView
-						style="@style/St.RowSummary"
-						android:text="@string/st_security_reviews_summary" />
-
-				</LinearLayout>
-
-				<ImageView
-					style="@style/St.Chevron" />
-
-			</LinearLayout>
-
-			<LinearLayout
 				android:id="@+id/about_card"
 				style="@style/Zerion.Settings.Row.Clickable">
 
