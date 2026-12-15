@@ -2988,7 +2988,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Sair</string>
 	<string name="pref_exit_on_lock_screen_title">Mostrar Sair na tela de bloqueio</string>
 	<string name="pref_exit_on_lock_screen_summary">Mostra a notificação do Zerion com Sair na tela de bloqueio, para você fechar sua conta sem desbloquear o telefone. Qualquer pessoa que veja a tela de bloqueio pode ver que o Zerion está em execução.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Sair. Isso fecha sua conta e apaga as chaves dela da memória. Nenhuma mensagem chega até você entrar de novo.</string>
 	<string name="vault_biometric_summary">Abre o cofre com sua impressão digital ou seu rosto depois que você digitou a senha do cofre uma vez desde que entrou. A senha é pedida de novo após 24 horas. Qualquer pessoa que consiga fazer você tocar no sensor pode abrir o cofre dessa forma.</string>
 	<string name="vault_biometric_confirm_message">Digite a senha do cofre para ativar.</string>
 	<string name="vault_biometric_turn_on">Ativar</string>
@@ -3398,4 +3397,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">O outro celular usa uma versão anterior do Zerion. Peça para atualizar e tente novamente.</string>
 	<string name="contact_update_required_banner">Este contato precisa atualizar o Zerion para continuar falando com você. As mensagens aguardam no seu celular até a atualização.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Sair. Isso fecha sua conta e apaga as chaves dela da memória. Enquanto você estiver desconectado, nenhuma mensagem chega e nada é enviado até você entrar de novo.</string>
+	<string name="sz_lock_timeout_action_explained">Bloquear mantém você conectado. Sair fecha sua conta e apaga as chaves dela da memória. Enquanto você estiver desconectado, nenhuma mensagem chega e nada é enviado até você entrar de novo.</string>
+	<string name="sz_tile_row_title">Sair pelas configurações rápidas</string>
+	<string name="sz_tile_row_summary_add">Um botão Sair nas configurações rápidas que funciona com o telefone bloqueado. Na tela de bloqueio, ele mostra só a palavra Sair e um ícone de energia. Depois do desbloqueio, o editor das configurações rápidas e um toque longo no botão mostram o nome do app. Alguns telefones não abrem as configurações rápidas na tela de bloqueio. Depois de uma reinicialização, o estado ligado ou desligado dele pode estar desatualizado. Toque para adicionar.</string>
+	<string name="sz_tile_row_summary_manual">Um botão Sair nas configurações rápidas que funciona com o telefone bloqueado. Na tela de bloqueio, ele mostra só a palavra Sair e um ícone de energia. Depois do desbloqueio, o editor das configurações rápidas e um toque longo no botão mostram o nome do app. Alguns telefones não abrem as configurações rápidas na tela de bloqueio. Depois de uma reinicialização, o estado ligado ou desligado dele pode estar desatualizado. Para adicionar, abra as configurações rápidas, toque no botão de editar e arraste Sair para os seus blocos.</string>
+	<string name="sz_tile_added">Sair agora está nas configurações rápidas</string>
+	<string name="sz_tile_already_added">Sair já está nas configurações rápidas</string>
 </resources>

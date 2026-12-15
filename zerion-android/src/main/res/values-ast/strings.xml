@@ -2860,7 +2860,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Colar</string>
 	<string name="pref_exit_on_lock_screen_title">Salir na pantalla de bloquéu</string>
 	<string name="pref_exit_on_lock_screen_summary">Amuesa l\'avisu de Zerion con Salir na pantalla de bloquéu, pa que pueas zarrar la cuenta ensin desbloquiar el teléfonu. Cualquiera que vea la pantalla de bloquéu pue ver que Zerion ta funcionando.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Colar. Esto zarra la to cuenta y borra les sos claves de la memoria. Nun aporten mensaxes hasta qu\'anicies sesión otra vegada.</string>
 	<string name="vault_biometric_summary">Abre la caxa fuerte cola to buelga o la to cara dempués d\'escribir la contraseña de la caxa fuerte una vegada dende qu\'aniciasti sesión. La contraseña vuelve pidise pasaes 24 hores. Cualquiera que pueda facete tocar el sensor pue abrir la caxa fuerte d\'esta manera.</string>
 	<string name="vault_biometric_confirm_message">Escribi la contraseña de la caxa fuerte p\'activar esto.</string>
 	<string name="vault_biometric_turn_on">Activar</string>
@@ -3254,4 +3253,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">El otru teléfonu usa una versión anterior de Zerion. Pídi-y que lo anueve y volvi tentalo.</string>
 	<string name="contact_update_required_banner">Esti contactu tien d\'anovar Zerion pa siguir falando contigo. Los mensaxes esperen nel to teléfonu hasta que lo anueve.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Colar. Esto zarra la to cuenta y borra les sos claves de la memoria. Mentanto tengas la sesión zarrada, nun lleguen mensaxes y nun s\'unvia nada hasta qu\'anicies sesión de nuevo.</string>
+	<string name="sz_lock_timeout_action_explained">Bloquiar caltién la sesión aniciada. Colar zarra la to cuenta y borra les sos claves de la memoria. Mentanto tengas la sesión zarrada, nun lleguen mensaxes y nun s\'unvia nada hasta qu\'anicies sesión de nuevo.</string>
+	<string name="sz_tile_row_title">Colar dende los axustes rápidos</string>
+	<string name="sz_tile_row_summary_add">Un botón Colar pa los axustes rápidos que funciona col teléfonu bloquiáu. Na pantalla de bloquéu namás amuesa la pallabra Colar y un iconu d\'encendíu. Tres desbloquiar, l\'editor de los axustes rápidos y un toque llargu nel botón amuesen el nome de l\'aplicación. Dalgunos teléfonos nun abren los axustes rápidos na pantalla de bloquéu. Tres un reaniciu, el so estáu activáu o desactiváu pue nun tar anováu. Toca p\'amestalu.</string>
+	<string name="sz_tile_row_summary_manual">Un botón Colar pa los axustes rápidos que funciona col teléfonu bloquiáu. Na pantalla de bloquéu namás amuesa la pallabra Colar y un iconu d\'encendíu. Tres desbloquiar, l\'editor de los axustes rápidos y un toque llargu nel botón amuesen el nome de l\'aplicación. Dalgunos teléfonos nun abren los axustes rápidos na pantalla de bloquéu. Tres un reaniciu, el so estáu activáu o desactiváu pue nun tar anováu. P\'amestalu, abri los axustes rápidos, toca\'l botón d\'edición y arrastra Colar ente los tos iconos.</string>
+	<string name="sz_tile_added">Amestóse Colar a los axustes rápidos</string>
+	<string name="sz_tile_already_added">Colar yá ta nos axustes rápidos</string>
 </resources>

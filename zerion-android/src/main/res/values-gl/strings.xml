@@ -2923,7 +2923,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Pechar sesión</string>
 	<string name="pref_exit_on_lock_screen_title">Amosar Saír na pantalla de bloqueo</string>
 	<string name="pref_exit_on_lock_screen_summary">Amosa a notificación de Zerion con Saír na pantalla de bloqueo, para que poidas pechar a túa conta sen desbloquear o teléfono. Calquera que vexa a pantalla de bloqueo pode ver que Zerion está en execución.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Pechar sesión. Isto pecha a túa conta e borra as súas chaves da memoria. Non chegan mensaxes ata que volvas iniciar sesión.</string>
 	<string name="vault_biometric_summary">Abre o cofre coa túa impresión dixital ou a túa cara despois de escribires o contrasinal do cofre unha vez desde que iniciaches sesión. O contrasinal pídese de novo pasadas 24 horas. Calquera que poida facerche tocar o sensor pode abrir o cofre deste xeito.</string>
 	<string name="vault_biometric_confirm_message">Escribe o contrasinal do cofre para activalo.</string>
 	<string name="vault_biometric_turn_on">Activar</string>
@@ -3317,4 +3316,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">O outro teléfono usa unha versión anterior de Zerion. Pídelle que actualice e téntao de novo.</string>
 	<string name="contact_update_required_banner">Este contacto ten que actualizar Zerion para seguir falando contigo. As mensaxes agardan no teu teléfono ata que actualice.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Finalizar sesión. Isto pecha a túa conta e borra as súas chaves da memoria. Mentres tes a sesión pechada, non chega ningunha mensaxe e non se envía nada ata que inicies sesión de novo.</string>
+	<string name="sz_lock_timeout_action_explained">Bloquear mantén a túa sesión iniciada. Finalizar sesión pecha a túa conta e borra as súas chaves da memoria. Mentres tes a sesión pechada, non chega ningunha mensaxe e non se envía nada ata que inicies sesión de novo.</string>
+	<string name="sz_tile_row_title">Finalizar sesión desde a configuración rápida</string>
+	<string name="sz_tile_row_summary_add">Un botón Finalizar sesión para a configuración rápida que funciona co teléfono bloqueado. Na pantalla de bloqueo só mostra as palabras Finalizar sesión e unha icona de acendido. Despois de desbloquear, o editor da configuración rápida e unha pulsación longa no botón mostran o nome da aplicación. Algúns teléfonos non abren a configuración rápida na pantalla de bloqueo. Despois dun reinicio, o seu estado activado ou desactivado pode non estar actualizado. Toca para engadilo.</string>
+	<string name="sz_tile_row_summary_manual">Un botón Finalizar sesión para a configuración rápida que funciona co teléfono bloqueado. Na pantalla de bloqueo só mostra as palabras Finalizar sesión e unha icona de acendido. Despois de desbloquear, o editor da configuración rápida e unha pulsación longa no botón mostran o nome da aplicación. Algúns teléfonos non abren a configuración rápida na pantalla de bloqueo. Despois dun reinicio, o seu estado activado ou desactivado pode non estar actualizado. Para engadilo, abre a configuración rápida, toca o botón de editar e arrastra Finalizar sesión aos teus mosaicos.</string>
+	<string name="sz_tile_added">Finalizar sesión está agora na configuración rápida</string>
+	<string name="sz_tile_already_added">Finalizar sesión xa está na configuración rápida</string>
 </resources>

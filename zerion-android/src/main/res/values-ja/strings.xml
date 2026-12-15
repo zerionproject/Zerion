@@ -2885,7 +2885,6 @@
 	<string name="pref_lock_timeout_action_sign_out">サインアウト</string>
 	<string name="pref_exit_on_lock_screen_title">ロック画面に「終了」を表示</string>
 	<string name="pref_exit_on_lock_screen_summary">「終了」ボタン付きの Zerion の通知をロック画面に表示します。端末のロックを解除せずにアカウントを閉じることができます。ロック画面を見た人には、Zerion が動作中であることがわかります。</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">サインアウトします。アカウントが閉じられ、そのキーがメモリから消去されます。もう一度サインインするまでメッセージは届きません。</string>
 	<string name="vault_biometric_summary">サインイン後に保管庫のパスワードを一度入力すると、それ以降は指紋または顔で保管庫を開けます。24 時間が経過すると、もう一度パスワードが求められます。あなたにセンサーを触らせることができる人は誰でも、この方法で保管庫を開けます。</string>
 	<string name="vault_biometric_confirm_message">オンにするには、保管庫のパスワードを入力してください。</string>
 	<string name="vault_biometric_turn_on">オンにする</string>
@@ -3263,4 +3262,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">相手の端末では古いバージョンの Zerion が動作しています。更新を依頼してから、もう一度お試しください。</string>
 	<string name="contact_update_required_banner">この連絡先とやり取りを続けるには、相手が Zerion を更新する必要があります。更新されるまで、メッセージはこの端末で待機します。</string>
+	<string name="sz_lock_timeout_sign_out_summary">サインアウト。アカウントを閉じ、その鍵をメモリから消去します。サインアウト中は、再びサインインするまでメッセージは届かず、何も送信されません。</string>
+	<string name="sz_lock_timeout_action_explained">ロックではサインインしたままになります。 サインアウトはアカウントを閉じ、その鍵をメモリから消去します。サインアウト中は、再びサインインするまでメッセージは届かず、何も送信されません。</string>
+	<string name="sz_tile_row_title">クイック設定からサインアウト</string>
+	<string name="sz_tile_row_summary_add">ロック中の端末でも使える、クイック設定用のサインアウト ボタンです。ロック画面では「サインアウト」の文字と電源アイコンだけが表示されます。ロック解除後は、クイック設定の編集画面とボタンの長押しでアプリ名が表示されます。端末によってはロック画面でクイック設定を開けません。再起動後は、オンまたはオフの状態が最新でない場合があります。 タップして追加します。</string>
+	<string name="sz_tile_row_summary_manual">ロック中の端末でも使える、クイック設定用のサインアウト ボタンです。ロック画面では「サインアウト」の文字と電源アイコンだけが表示されます。ロック解除後は、クイック設定の編集画面とボタンの長押しでアプリ名が表示されます。端末によってはロック画面でクイック設定を開けません。再起動後は、オンまたはオフの状態が最新でない場合があります。 追加するには、クイック設定を開き、編集ボタンをタップして、「サインアウト」をタイルにドラッグします。</string>
+	<string name="sz_tile_added">サインアウトがクイック設定に追加されました</string>
+	<string name="sz_tile_already_added">サインアウトはすでにクイック設定にあります</string>
 </resources>

@@ -3027,7 +3027,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Wyloguj się</string>
 	<string name="pref_exit_on_lock_screen_title">Przycisk Zakończ na ekranie blokady</string>
 	<string name="pref_exit_on_lock_screen_summary">Pokazuje na ekranie blokady powiadomienie Zerion z przyciskiem Zakończ, dzięki czemu możesz zamknąć konto bez odblokowywania telefonu. Każdy, kto widzi ekran blokady, zobaczy, że Zerion działa.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Wyloguj się. To zamyka konto i usuwa jego klucze z pamięci. Wiadomości nie dotrą, dopóki nie zalogujesz się ponownie.</string>
 	<string name="vault_biometric_summary">Otwiera sejf odciskiem palca lub twarzą, jeśli od zalogowania hasło sejfu zostało już raz wpisane. Po 24 godzinach hasło jest wymagane ponownie. Każdy, kto zmusi cię do dotknięcia czujnika, może w ten sposób otworzyć sejf.</string>
 	<string name="vault_biometric_confirm_message">Wpisz hasło sejfu, aby to włączyć.</string>
 	<string name="vault_biometric_turn_on">Włącz</string>
@@ -3453,4 +3452,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Na drugim telefonie działa starsza wersja Zerion. Poproś o aktualizację i spróbuj ponownie.</string>
 	<string name="contact_update_required_banner">Ten kontakt musi zaktualizować Zerion, abyście mogli dalej rozmawiać. Wiadomości czekają na Twoim telefonie do czasu aktualizacji.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Wyloguj się. To zamyka twoje konto i usuwa jego klucze z pamięci. Po wylogowaniu żadne wiadomości nie docierają i nic nie jest wysyłane, dopóki nie zalogujesz się ponownie.</string>
+	<string name="sz_lock_timeout_action_explained">Zablokuj nie wylogowuje. Wyloguj się zamyka twoje konto i usuwa jego klucze z pamięci. Po wylogowaniu żadne wiadomości nie docierają i nic nie jest wysyłane, dopóki nie zalogujesz się ponownie.</string>
+	<string name="sz_tile_row_title">Wyloguj się w szybkich ustawieniach</string>
+	<string name="sz_tile_row_summary_add">Przycisk Wyloguj się w szybkich ustawieniach, który działa na zablokowanym telefonie. Na ekranie blokady pokazuje tylko słowa Wyloguj się i ikonę zasilania. Po odblokowaniu edytor szybkich ustawień i długie naciśnięcie przycisku pokazują nazwę aplikacji. Niektóre telefony nie otwierają szybkich ustawień na ekranie blokady. Po ponownym uruchomieniu jego stan włączenia lub wyłączenia może być nieaktualny. Dotknij, aby go dodać.</string>
+	<string name="sz_tile_row_summary_manual">Przycisk Wyloguj się w szybkich ustawieniach, który działa na zablokowanym telefonie. Na ekranie blokady pokazuje tylko słowa Wyloguj się i ikonę zasilania. Po odblokowaniu edytor szybkich ustawień i długie naciśnięcie przycisku pokazują nazwę aplikacji. Niektóre telefony nie otwierają szybkich ustawień na ekranie blokady. Po ponownym uruchomieniu jego stan włączenia lub wyłączenia może być nieaktualny. Aby go dodać, otwórz szybkie ustawienia, dotknij przycisku edycji i przeciągnij Wyloguj się do swoich kafelków.</string>
+	<string name="sz_tile_added">Przycisk Wyloguj się jest teraz w szybkich ustawieniach</string>
+	<string name="sz_tile_already_added">Przycisk Wyloguj się jest już w szybkich ustawieniach</string>
 </resources>

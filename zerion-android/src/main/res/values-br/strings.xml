@@ -3007,7 +3007,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Digevreañ</string>
 	<string name="pref_exit_on_lock_screen_title">Kuitaat war ar skramm prennet</string>
 	<string name="pref_exit_on_lock_screen_summary">Diskouez a ra kemenn Zerion gant Kuitaat war ar skramm prennet, evit ma c\'hallot serriñ ho kont hep dibrennañ ar pellgomzer. An holl re a wel ar skramm prennet a c\'hall gwelet emañ Zerion o vont en-dro.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Digevreañ. Serriñ a ra ho kont ha diverkañ a ra hec\'h alc\'hwezioù eus ar memor. Ne erruo kemennadenn ebet ken na viot kevreet en-dro.</string>
 	<string name="vault_biometric_summary">Digeriñ a ra ar c\'hofr-kreñv gant ho roudenn-viz pe ho tremm, ur wech m\'ho peus skrivet ger-tremen ar c\'hofr-kreñv ur wech abaoe m\'oc\'h kevreet. Goulennet e vez ar ger-tremen en-dro goude 24 eurvezh. Kement den a c\'hall lakaat ac\'hanoc\'h da douchañ ar c\'hapter a c\'hall digeriñ ar c\'hofr-kreñv evel-se.</string>
 	<string name="vault_biometric_confirm_message">Skrivit ger-tremen ar c\'hofr-kreñv evit gweredekaat an dra-mañ.</string>
 	<string name="vault_biometric_turn_on">Gweredekaat</string>
@@ -3449,4 +3448,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Ur stumm koshoc\'h eus Zerion a zo war ar pellgomzer all. Goulennit outañ hizivaat ha klaskit en-dro.</string>
 	<string name="contact_update_required_banner">Ret eo d\'an darempred-mañ hizivaat Zerion evit kenderc\'hel da gomz ganeoc\'h. Gortoz a ra ar c\'hemennadennoù war ho pellgomzer betek ma vo hizivaet.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Digevreañ. Serriñ a ra ho kont ha diverkañ a ra he alc\'hwezioù eus ar memor. E-pad ma vezit digevreet, ne zegouezh kemennadenn ebet ha ne vez kaset netra betek ma kevreot en-dro.</string>
+	<string name="sz_lock_timeout_action_explained">Prennañ a vir ac\'hanoc\'h kevreet. Digevreañ a serr ho kont hag a ziverk he alc\'hwezioù eus ar memor. E-pad ma vezit digevreet, ne zegouezh kemennadenn ebet ha ne vez kaset netra betek ma kevreot en-dro.</string>
+	<string name="sz_tile_row_title">Digevreañ diwar an arventennoù prim</string>
+	<string name="sz_tile_row_summary_add">Ur bouton Digevreañ evit an arventennoù prim hag a ya en-dro war ur pellgomzer prennet. War ar skramm prennet ne ziskouez nemet ar ger Digevreañ hag un arlun enaouiñ. Goude dibrennañ, embanner an arventennoù prim hag ur pouez hir war ar bouton a ziskouez anv an arload. Pellgomzerioù zo ne zigoront ket an arventennoù prim war ar skramm prennet. Goude adloc\'hañ e c\'hall e stad enaouet pe lazhet bezañ diamzeret. Stokit evit e ouzhpennañ.</string>
+	<string name="sz_tile_row_summary_manual">Ur bouton Digevreañ evit an arventennoù prim hag a ya en-dro war ur pellgomzer prennet. War ar skramm prennet ne ziskouez nemet ar ger Digevreañ hag un arlun enaouiñ. Goude dibrennañ, embanner an arventennoù prim hag ur pouez hir war ar bouton a ziskouez anv an arload. Pellgomzerioù zo ne zigoront ket an arventennoù prim war ar skramm prennet. Goude adloc\'hañ e c\'hall e stad enaouet pe lazhet bezañ diamzeret. Evit e ouzhpennañ, digorit an arventennoù prim, stokit war ar bouton kemmañ ha riklit Digevreañ e-touez ho karrezennoù.</string>
+	<string name="sz_tile_added">Emañ Digevreañ en arventennoù prim bremañ</string>
+	<string name="sz_tile_already_added">Emañ Digevreañ en arventennoù prim dija</string>
 </resources>

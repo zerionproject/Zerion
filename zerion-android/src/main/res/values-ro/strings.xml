@@ -2978,7 +2978,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Deconectare</string>
 	<string name="pref_exit_on_lock_screen_title">Butonul Ieșiți pe ecranul de blocare</string>
 	<string name="pref_exit_on_lock_screen_summary">Afișează pe ecranul de blocare notificarea Zerion cu butonul Ieșiți, astfel încât să vă puteți închide contul fără a debloca telefonul. Oricine vede ecranul de blocare poate vedea că Zerion rulează.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Deconectare. Aceasta vă închide contul și îi șterge cheile din memorie. Nu sosesc mesaje până când vă autentificați din nou.</string>
 	<string name="vault_biometric_summary">Deschide seiful cu amprenta sau cu fața după ce ați introdus o dată parola seifului de la autentificare. Parola este cerută din nou după 24 de ore. Oricine vă poate face să atingeți senzorul poate deschide seiful în acest fel.</string>
 	<string name="vault_biometric_confirm_message">Introduceți parola seifului pentru a activa această opțiune.</string>
 	<string name="vault_biometric_turn_on">Activați</string>
@@ -3388,4 +3387,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Celălalt telefon folosește o versiune mai veche de Zerion. Cereți actualizarea și încercați din nou.</string>
 	<string name="contact_update_required_banner">Acest contact trebuie să actualizeze Zerion pentru a continua să vorbiți. Mesajele așteaptă pe telefonul dvs. până la actualizare.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Deconectare. Aceasta vă închide contul și îi șterge cheile din memorie. Cât timp sunteți deconectat, nu sosesc mesaje și nu se trimite nimic până nu vă autentificați din nou.</string>
+	<string name="sz_lock_timeout_action_explained">Blocarea vă păstrează conectat. Deconectare vă închide contul și îi șterge cheile din memorie. Cât timp sunteți deconectat, nu sosesc mesaje și nu se trimite nimic până nu vă autentificați din nou.</string>
+	<string name="sz_tile_row_title">Deconectare din setările rapide</string>
+	<string name="sz_tile_row_summary_add">Un buton Deconectare pentru setările rapide care funcționează pe un telefon blocat. Pe ecranul de blocare afișează doar cuvântul Deconectare și o pictogramă de alimentare. După deblocare, editorul setărilor rapide și o apăsare lungă pe buton afișează numele aplicației. Unele telefoane nu deschid setările rapide pe ecranul de blocare. După o repornire, starea sa activată sau dezactivată poate fi neactualizată. Atingeți pentru a-l adăuga.</string>
+	<string name="sz_tile_row_summary_manual">Un buton Deconectare pentru setările rapide care funcționează pe un telefon blocat. Pe ecranul de blocare afișează doar cuvântul Deconectare și o pictogramă de alimentare. După deblocare, editorul setărilor rapide și o apăsare lungă pe buton afișează numele aplicației. Unele telefoane nu deschid setările rapide pe ecranul de blocare. După o repornire, starea sa activată sau dezactivată poate fi neactualizată. Pentru a-l adăuga, deschideți setările rapide, atingeți butonul de editare și trageți Deconectare printre casetele dvs.</string>
+	<string name="sz_tile_added">Deconectare este acum în setările rapide</string>
+	<string name="sz_tile_already_added">Deconectare este deja în setările rapide</string>
 </resources>

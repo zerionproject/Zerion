@@ -2812,7 +2812,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Daftar keluar</string>
 	<string name="pref_exit_on_lock_screen_title">Keluar pada skrin kunci</string>
 	<string name="pref_exit_on_lock_screen_summary">Menunjukkan pemberitahuan Zerion dengan Keluar pada skrin kunci, supaya anda boleh menutup akaun tanpa membuka kunci telefon. Sesiapa yang melihat skrin kunci boleh nampak bahawa Zerion sedang berjalan.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Daftar keluar. Ini menutup akaun anda dan mengosongkan kuncinya daripada memori. Tiada mesej akan sampai sehingga anda mendaftar masuk semula.</string>
 	<string name="vault_biometric_summary">Membuka bilik kebal dengan cap jari atau wajah anda selepas anda menaip kata laluan bilik kebal sekali sejak mendaftar masuk. Kata laluan diminta semula selepas 24 jam. Sesiapa yang boleh membuat anda menyentuh penderia boleh membuka bilik kebal dengan cara ini.</string>
 	<string name="vault_biometric_confirm_message">Taip kata laluan bilik kebal untuk menghidupkannya.</string>
 	<string name="vault_biometric_turn_on">Hidupkan</string>
@@ -3190,4 +3189,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Telefon yang satu lagi menggunakan Zerion versi lama. Minta mereka kemas kini dan cuba lagi.</string>
 	<string name="contact_update_required_banner">Kenalan ini perlu mengemas kini Zerion untuk terus berbual dengan anda. Mesej menunggu pada telefon anda sehingga mereka mengemas kini.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Daftar Keluar. Ini menutup akaun anda dan mengosongkan kuncinya daripada memori. Semasa anda didaftar keluar, tiada mesej diterima dan tiada apa-apa dihantar sehingga anda mendaftar masuk semula.</string>
+	<string name="sz_lock_timeout_action_explained">Kunci mengekalkan anda dalam keadaan didaftar masuk. Daftar Keluar menutup akaun anda dan mengosongkan kuncinya daripada memori. Semasa anda didaftar keluar, tiada mesej diterima dan tiada apa-apa dihantar sehingga anda mendaftar masuk semula.</string>
+	<string name="sz_tile_row_title">Daftar Keluar daripada Tetapan Pantas</string>
+	<string name="sz_tile_row_summary_add">Butang Daftar Keluar untuk Tetapan Pantas yang berfungsi pada telefon yang dikunci. Pada skrin kunci, butang ini hanya menunjukkan perkataan Daftar Keluar dan ikon kuasa. Selepas buka kunci, editor Tetapan Pantas dan tekan lama pada butang menunjukkan nama aplikasi. Sesetengah telefon tidak membuka Tetapan Pantas pada skrin kunci. Selepas mula semula, keadaan hidup atau matinya mungkin tidak terkini. Ketik untuk menambahkannya.</string>
+	<string name="sz_tile_row_summary_manual">Butang Daftar Keluar untuk Tetapan Pantas yang berfungsi pada telefon yang dikunci. Pada skrin kunci, butang ini hanya menunjukkan perkataan Daftar Keluar dan ikon kuasa. Selepas buka kunci, editor Tetapan Pantas dan tekan lama pada butang menunjukkan nama aplikasi. Sesetengah telefon tidak membuka Tetapan Pantas pada skrin kunci. Selepas mula semula, keadaan hidup atau matinya mungkin tidak terkini. Untuk menambahkannya, buka Tetapan Pantas, ketik butang edit dan seret Daftar Keluar ke dalam jubin anda.</string>
+	<string name="sz_tile_added">Daftar Keluar kini dalam Tetapan Pantas</string>
+	<string name="sz_tile_already_added">Daftar Keluar sudah ada dalam Tetapan Pantas</string>
 </resources>

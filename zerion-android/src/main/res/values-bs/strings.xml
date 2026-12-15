@@ -2910,7 +2910,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Odjava</string>
 	<string name="pref_exit_on_lock_screen_title">Dugme „Izađi“ na zaključanom ekranu</string>
 	<string name="pref_exit_on_lock_screen_summary">Prikazuje Zerion obavještenje s dugmetom „Izađi“ na zaključanom ekranu, pa možeš zatvoriti račun bez otključavanja telefona. Svako ko vidi zaključani ekran može vidjeti da Zerion radi.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Odjava. Ovo zatvara tvoj račun i briše njegove ključeve iz memorije. Poruke ne stižu dok se ponovo ne prijaviš.</string>
 	<string name="vault_biometric_summary">Otvara sef otiskom prsta ili licem nakon što od prijave jednom ukucaš lozinku sefa. Lozinka se ponovo traži nakon 24 sata. Svako ko te može natjerati da dodirneš senzor može ovako otvoriti sef.</string>
 	<string name="vault_biometric_confirm_message">Ukucaj lozinku sefa da ovo uključiš.</string>
 	<string name="vault_biometric_turn_on">Uključi</string>
@@ -3320,4 +3319,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Drugi telefon koristi stariju verziju Zeriona. Zamolite ih da ažuriraju i pokušajte ponovo.</string>
 	<string name="contact_update_required_banner">Ovaj kontakt mora ažurirati Zerion da biste nastavili razgovarati. Poruke čekaju na vašem telefonu dok ne ažurira.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Odjava. Ovo zatvara tvoj račun i briše njegove ključeve iz memorije. Dok si odjavljen, poruke ne stižu i ništa se ne šalje, sve do ponovne prijave.</string>
+	<string name="sz_lock_timeout_action_explained">Zaključavanje te ostavlja prijavljenim. Odjava zatvara tvoj račun i briše njegove ključeve iz memorije. Dok si odjavljen, poruke ne stižu i ništa se ne šalje, sve do ponovne prijave.</string>
+	<string name="sz_tile_row_title">Odjava iz brzih postavki</string>
+	<string name="sz_tile_row_summary_add">Dugme Odjava za brze postavke koje radi na zaključanom telefonu. Na zaključanom ekranu prikazuje samo riječ Odjava i ikonu napajanja. Nakon otključavanja, uređivač brzih postavki i dugi pritisak na dugme prikazuju naziv aplikacije. Neki telefoni ne otvaraju brze postavke na zaključanom ekranu. Nakon ponovnog pokretanja, njegovo stanje uključeno ili isključeno može biti zastarjelo. Dodirni da ga dodaš.</string>
+	<string name="sz_tile_row_summary_manual">Dugme Odjava za brze postavke koje radi na zaključanom telefonu. Na zaključanom ekranu prikazuje samo riječ Odjava i ikonu napajanja. Nakon otključavanja, uređivač brzih postavki i dugi pritisak na dugme prikazuju naziv aplikacije. Neki telefoni ne otvaraju brze postavke na zaključanom ekranu. Nakon ponovnog pokretanja, njegovo stanje uključeno ili isključeno može biti zastarjelo. Da ga dodaš, otvori brze postavke, dodirni dugme za uređivanje i prevuci Odjava među svoje pločice.</string>
+	<string name="sz_tile_added">Odjava je sada u brzim postavkama</string>
+	<string name="sz_tile_already_added">Odjava je već u brzim postavkama</string>
 </resources>

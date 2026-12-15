@@ -2986,7 +2986,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="pref_lock_timeout_action_sign_out">Terminar sessão</string>
 	<string name="pref_exit_on_lock_screen_title">Mostrar Sair no ecrã de bloqueio</string>
 	<string name="pref_exit_on_lock_screen_summary">Mostra a notificação do Zerion com Sair no ecrã de bloqueio, para poder fechar a sua conta sem desbloquear o telemóvel. Qualquer pessoa que veja o ecrã de bloqueio pode ver que o Zerion está em execução.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Terminar sessão. Isto fecha a sua conta e apaga as respetivas chaves da memória. Não chegam mensagens até voltar a iniciar sessão.</string>
 	<string name="vault_biometric_summary">Abre o cofre com a sua impressão digital ou o seu rosto depois de ter escrito a palavra-passe do cofre uma vez desde que iniciou sessão. A palavra-passe volta a ser pedida após 24 horas. Quem conseguir que toque no sensor pode abrir o cofre desta forma.</string>
 	<string name="vault_biometric_confirm_message">Escreva a palavra-passe do cofre para ativar esta opção.</string>
 	<string name="vault_biometric_turn_on">Ativar</string>
@@ -3396,4 +3395,11 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	</plurals>
 	<string name="pairing_peer_outdated">O outro telemóvel usa uma versão anterior do Zerion. Peça para atualizar e tente novamente.</string>
 	<string name="contact_update_required_banner">Este contacto tem de atualizar o Zerion para continuar a falar consigo. As mensagens aguardam no seu telemóvel até à atualização.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Sair. Isto fecha a sua conta e apaga as chaves dela da memória. Enquanto tiver a sessão terminada, não chegam mensagens e nada é enviado até voltar a iniciar sessão.</string>
+	<string name="sz_lock_timeout_action_explained">Bloquear mantém a sessão iniciada. Sair fecha a sua conta e apaga as chaves dela da memória. Enquanto tiver a sessão terminada, não chegam mensagens e nada é enviado até voltar a iniciar sessão.</string>
+	<string name="sz_tile_row_title">Sair a partir das definições rápidas</string>
+	<string name="sz_tile_row_summary_add">Um botão Sair para as definições rápidas que funciona com o telemóvel bloqueado. No ecrã de bloqueio, mostra apenas a palavra Sair e um ícone de energia. Depois de desbloquear, o editor das definições rápidas e um toque longo no botão mostram o nome da aplicação. Alguns telemóveis não abrem as definições rápidas no ecrã de bloqueio. Depois de um reinício, o estado ligado ou desligado pode estar desatualizado. Toque para o adicionar.</string>
+	<string name="sz_tile_row_summary_manual">Um botão Sair para as definições rápidas que funciona com o telemóvel bloqueado. No ecrã de bloqueio, mostra apenas a palavra Sair e um ícone de energia. Depois de desbloquear, o editor das definições rápidas e um toque longo no botão mostram o nome da aplicação. Alguns telemóveis não abrem as definições rápidas no ecrã de bloqueio. Depois de um reinício, o estado ligado ou desligado pode estar desatualizado. Para o adicionar, abra as definições rápidas, toque no botão de edição e arraste Sair para os seus mosaicos.</string>
+	<string name="sz_tile_added">Sair está agora nas definições rápidas</string>
+	<string name="sz_tile_already_added">Sair já está nas definições rápidas</string>
 </resources>

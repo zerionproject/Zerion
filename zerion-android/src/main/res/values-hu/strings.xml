@@ -2933,7 +2933,6 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 	<string name="pref_lock_timeout_action_sign_out">Kijelentkezés</string>
 	<string name="pref_exit_on_lock_screen_title">Kilépés gomb a lezárási képernyőn</string>
 	<string name="pref_exit_on_lock_screen_summary">A lezárási képernyőn megjeleníti a Zerion értesítését a Kilépés gombbal, így a telefon feloldása nélkül is bezárhatja a fiókját. Aki látja a lezárási képernyőt, láthatja, hogy a Zerion fut.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Kijelentkezés. Ez bezárja a fiókját, és törli a kulcsait a memóriából. Amíg újra be nem jelentkezik, nem érkeznek üzenetek.</string>
 	<string name="vault_biometric_summary">Ujjlenyomattal vagy arccal nyitja a széfet, miután a bejelentkezés óta egyszer beírta a széf jelszavát. 24 óra elteltével újra kéri a jelszót. Bárki, aki rá tudja venni, hogy megérintse az érzékelőt, így kinyithatja a széfet.</string>
 	<string name="vault_biometric_confirm_message">A bekapcsoláshoz írja be a széf jelszavát.</string>
 	<string name="vault_biometric_turn_on">Bekapcsolás</string>
@@ -3327,4 +3326,11 @@ Vigyázat: Ez végleg törli az identitásait, kapcsolatait és üzeneteit</stri
 	</plurals>
 	<string name="pairing_peer_outdated">A másik telefonon a Zerion régebbi verziója fut. Kérje meg, hogy frissítsen, majd próbálja újra.</string>
 	<string name="contact_update_required_banner">Ennek a partnernek frissítenie kell a Zeriont, hogy tovább beszélgethessenek. Az üzenetek a telefonján várnak, amíg nem frissít.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Kijelentkezés. Ez bezárja a fiókját, és törli a kulcsait a memóriából. Kijelentkezett állapotban nem érkeznek üzenetek, és semmi nem kerül elküldésre, amíg újra be nem jelentkezik.</string>
+	<string name="sz_lock_timeout_action_explained">A zárolás bejelentkezve tartja Önt. A Kijelentkezés bezárja a fiókját, és törli a kulcsait a memóriából. Kijelentkezett állapotban nem érkeznek üzenetek, és semmi nem kerül elküldésre, amíg újra be nem jelentkezik.</string>
+	<string name="sz_tile_row_title">Kijelentkezés a gyorsbeállításokból</string>
+	<string name="sz_tile_row_summary_add">Kijelentkezés gomb a gyorsbeállításokhoz, amely zárolt telefonon is működik. A lezárási képernyőn csak a Kijelentkezés szót és egy bekapcsológomb-ikont mutat. Feloldás után a gyorsbeállítások szerkesztője és a gomb hosszú megnyomása megmutatja az alkalmazás nevét. Egyes telefonok a lezárási képernyőn nem nyitják meg a gyorsbeállításokat. Újraindítás után a be- vagy kikapcsolt állapota elavult lehet. Koppintson a hozzáadáshoz.</string>
+	<string name="sz_tile_row_summary_manual">Kijelentkezés gomb a gyorsbeállításokhoz, amely zárolt telefonon is működik. A lezárási képernyőn csak a Kijelentkezés szót és egy bekapcsológomb-ikont mutat. Feloldás után a gyorsbeállítások szerkesztője és a gomb hosszú megnyomása megmutatja az alkalmazás nevét. Egyes telefonok a lezárási képernyőn nem nyitják meg a gyorsbeállításokat. Újraindítás után a be- vagy kikapcsolt állapota elavult lehet. A hozzáadáshoz nyissa meg a gyorsbeállításokat, koppintson a szerkesztés gombra, és húzza a Kijelentkezés elemet a csempék közé.</string>
+	<string name="sz_tile_added">A Kijelentkezés most már a gyorsbeállításokban van</string>
+	<string name="sz_tile_already_added">A Kijelentkezés már a gyorsbeállításokban van</string>
 </resources>

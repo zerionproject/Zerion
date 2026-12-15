@@ -2933,7 +2933,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="pref_lock_timeout_action_sign_out">Uitloggen</string>
 	<string name="pref_exit_on_lock_screen_title">Afsluiten op het vergrendelscherm</string>
 	<string name="pref_exit_on_lock_screen_summary">Toont de Zerion-melding met Afsluiten op het vergrendelscherm, zodat je je account kunt sluiten zonder de telefoon te ontgrendelen. Iedereen die het vergrendelscherm ziet, kan zien dat Zerion actief is.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Uitloggen. Dit sluit je account en wist de sleutels uit het geheugen. Er komen geen berichten binnen tot je weer inlogt.</string>
 	<string name="vault_biometric_summary">Opent de kluis met je vingerafdruk of gezicht nadat je het kluiswachtwoord één keer hebt getypt sinds het inloggen. Na 24 uur wordt het wachtwoord opnieuw gevraagd. Iedereen die je de sensor kan laten aanraken, kan de kluis zo openen.</string>
 	<string name="vault_biometric_confirm_message">Typ het kluiswachtwoord om dit in te schakelen.</string>
 	<string name="vault_biometric_turn_on">Inschakelen</string>
@@ -3327,4 +3326,11 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	</plurals>
 	<string name="pairing_peer_outdated">De andere telefoon gebruikt een oudere versie van Zerion. Vraag om bij te werken en probeer het opnieuw.</string>
 	<string name="contact_update_required_banner">Dit contact moet Zerion bijwerken om met je te blijven praten. Berichten wachten op je telefoon tot het contact heeft bijgewerkt.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Log uit. Dit sluit je account en wist de sleutels ervan uit het geheugen. Zolang je uitgelogd bent, komen er geen berichten binnen en wordt er niets verstuurd totdat je weer inlogt.</string>
+	<string name="sz_lock_timeout_action_explained">Vergrendelen houdt je ingelogd. Log uit sluit je account en wist de sleutels ervan uit het geheugen. Zolang je uitgelogd bent, komen er geen berichten binnen en wordt er niets verstuurd totdat je weer inlogt.</string>
+	<string name="sz_tile_row_title">Log uit via snelle instellingen</string>
+	<string name="sz_tile_row_summary_add">Een Log uit-knop voor snelle instellingen die werkt op een vergrendelde telefoon. Op het vergrendelscherm toont hij alleen de woorden Log uit en een aan/uit-pictogram. Na ontgrendelen tonen de editor van snelle instellingen en lang drukken op de knop de naam van de app. Sommige telefoons openen snelle instellingen niet op het vergrendelscherm. Na een herstart kan de aan- of uit-status verouderd zijn. Tik om hem toe te voegen.</string>
+	<string name="sz_tile_row_summary_manual">Een Log uit-knop voor snelle instellingen die werkt op een vergrendelde telefoon. Op het vergrendelscherm toont hij alleen de woorden Log uit en een aan/uit-pictogram. Na ontgrendelen tonen de editor van snelle instellingen en lang drukken op de knop de naam van de app. Sommige telefoons openen snelle instellingen niet op het vergrendelscherm. Na een herstart kan de aan- of uit-status verouderd zijn. Om hem toe te voegen open je snelle instellingen, tik je op de knop Bewerken en sleep je Log uit naar je tegels.</string>
+	<string name="sz_tile_added">Log uit staat nu in snelle instellingen</string>
+	<string name="sz_tile_already_added">Log uit staat al in snelle instellingen</string>
 </resources>

@@ -2930,7 +2930,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="pref_lock_timeout_action_sign_out">Dil nga llogaria</string>
 	<string name="pref_exit_on_lock_screen_title">Butoni “Dil” në ekranin e kyçjes</string>
 	<string name="pref_exit_on_lock_screen_summary">Shfaq në ekranin e kyçjes njoftimin e Zerion-it me butonin “Dil”, që ta mbyllësh llogarinë pa e shkyçur telefonin. Kushdo që e sheh ekranin e kyçjes mund të shohë se Zerion-i është duke punuar.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Dil nga llogaria. Kjo e mbyll llogarinë tënde dhe i fshin kyçet e saj nga kujtesa. Nuk vjen asnjë mesazh derisa të hysh sërish.</string>
 	<string name="vault_biometric_summary">E hap kasafortën me shenjën e gishtit ose me fytyrën, pasi ta kesh shkruar një herë fjalëkalimin e kasafortës që nga hyrja. Fjalëkalimi kërkohet sërish pas 24 orësh. Kushdo që mund të të detyrojë ta prekësh ndijuesin mund ta hapë kasafortën në këtë mënyrë.</string>
 	<string name="vault_biometric_confirm_message">Shkruaj fjalëkalimin e kasafortës që ta aktivizosh këtë.</string>
 	<string name="vault_biometric_turn_on">Aktivizo</string>
@@ -3324,4 +3323,11 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	</plurals>
 	<string name="pairing_peer_outdated">Telefoni tjetër përdor një version më të vjetër të Zerion. Kërkojini ta përditësojë dhe provoni përsëri.</string>
 	<string name="contact_update_required_banner">Ky kontakt duhet të përditësojë Zerion për të vazhduar bisedën me ju. Mesazhet presin në telefonin tuaj derisa të përditësojë.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Dilni. Kjo mbyll llogarinë tuaj dhe fshin çelësat e saj nga memoria. Ndërsa jeni jashtë llogarisë, nuk mbërrijnë mesazhe dhe nuk dërgohet asgjë derisa të hyni sërish.</string>
+	<string name="sz_lock_timeout_action_explained">Kyçja nuk ju nxjerr nga llogaria. “Dilni” e mbyll llogarinë tuaj dhe fshin çelësat e saj nga memoria. Ndërsa jeni jashtë llogarisë, nuk mbërrijnë mesazhe dhe nuk dërgohet asgjë derisa të hyni sërish.</string>
+	<string name="sz_tile_row_title">“Dilni” te cilësimet e shpejta</string>
+	<string name="sz_tile_row_summary_add">Një buton “Dilni” për cilësimet e shpejta që punon në telefon të kyçur. Në ekranin e kyçjes shfaq vetëm fjalën “Dilni” dhe një ikonë energjie. Pas shkyçjes, redaktuesi i cilësimeve të shpejta dhe një shtypje e gjatë mbi butonin shfaqin emrin e aplikacionit. Disa telefona nuk i hapin cilësimet e shpejta në ekranin e kyçjes. Pas një rinisjeje, gjendja e tij aktive ose joaktive mund të mos jetë e përditësuar. Prekeni për ta shtuar.</string>
+	<string name="sz_tile_row_summary_manual">Një buton “Dilni” për cilësimet e shpejta që punon në telefon të kyçur. Në ekranin e kyçjes shfaq vetëm fjalën “Dilni” dhe një ikonë energjie. Pas shkyçjes, redaktuesi i cilësimeve të shpejta dhe një shtypje e gjatë mbi butonin shfaqin emrin e aplikacionit. Disa telefona nuk i hapin cilësimet e shpejta në ekranin e kyçjes. Pas një rinisjeje, gjendja e tij aktive ose joaktive mund të mos jetë e përditësuar. Për ta shtuar, hapni cilësimet e shpejta, prekni butonin e redaktimit dhe tërhiqeni “Dilni” te pllakëzat tuaja.</string>
+	<string name="sz_tile_added">“Dilni” tani është te cilësimet e shpejta</string>
+	<string name="sz_tile_already_added">“Dilni” është tashmë te cilësimet e shpejta</string>
 </resources>

@@ -3027,7 +3027,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Atsijungti</string>
 	<string name="pref_exit_on_lock_screen_title">Mygtukas „Išeiti“ užrakinimo ekrane</string>
 	<string name="pref_exit_on_lock_screen_summary">Užrakinimo ekrane rodo Zerion pranešimą su mygtuku „Išeiti“, kad galėtumėte užverti paskyrą neatrakinę telefono. Kiekvienas, kas mato užrakinimo ekraną, matys, kad Zerion veikia.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Atsijungti. Tai užveria jūsų paskyrą ir išvalo jos raktus iš atminties. Kol vėl neprisijungsite, žinutės neateis.</string>
 	<string name="vault_biometric_summary">Atveria saugyklą piršto atspaudu arba veidu, jei po prisijungimo jau kartą įvedėte saugyklos slaptažodį. Po 24 valandų slaptažodžio prašoma iš naujo. Kiekvienas, kas gali priversti jus paliesti jutiklį, gali taip atverti saugyklą.</string>
 	<string name="vault_biometric_confirm_message">Norėdami tai įjungti, įveskite saugyklos slaptažodį.</string>
 	<string name="vault_biometric_turn_on">Įjungti</string>
@@ -3453,4 +3452,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Kitame telefone veikia senesnė Zerion versija. Paprašykite atnaujinti ir bandykite dar kartą.</string>
 	<string name="contact_update_required_banner">Šis kontaktas turi atnaujinti Zerion, kad galėtumėte toliau bendrauti. Žinutės laukia jūsų telefone, kol jis atnaujins.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Atsijungti. Tai uždaro jūsų paskyrą ir išvalo jos raktus iš atminties. Kol esate atsijungę, žinutės negaunamos ir niekas nesiunčiama, iki vėl prisijungsite.</string>
+	<string name="sz_lock_timeout_action_explained">Užrakinus jūs liekate prisijungę. Pasirinkus Atsijungti, jūsų paskyra uždaroma ir jos raktai išvalomi iš atminties. Kol esate atsijungę, žinutės negaunamos ir niekas nesiunčiama, iki vėl prisijungsite.</string>
+	<string name="sz_tile_row_title">Atsijungti iš sparčiųjų nustatymų</string>
+	<string name="sz_tile_row_summary_add">Mygtukas Atsijungti spartiesiems nustatymams, veikiantis ir užrakintame telefone. Užrakinimo ekrane jis rodo tik žodį Atsijungti ir maitinimo piktogramą. Atrakinus, programėlės pavadinimas rodomas sparčiųjų nustatymų redaktoriuje ir ilgai paspaudus mygtuką. Kai kurie telefonai užrakinimo ekrane neatidaro sparčiųjų nustatymų. Paleidus iš naujo, jo įjungimo ar išjungimo būsena gali būti pasenusi. Bakstelėkite, kad pridėtumėte.</string>
+	<string name="sz_tile_row_summary_manual">Mygtukas Atsijungti spartiesiems nustatymams, veikiantis ir užrakintame telefone. Užrakinimo ekrane jis rodo tik žodį Atsijungti ir maitinimo piktogramą. Atrakinus, programėlės pavadinimas rodomas sparčiųjų nustatymų redaktoriuje ir ilgai paspaudus mygtuką. Kai kurie telefonai užrakinimo ekrane neatidaro sparčiųjų nustatymų. Paleidus iš naujo, jo įjungimo ar išjungimo būsena gali būti pasenusi. Norėdami jį pridėti, atidarykite sparčiuosius nustatymus, bakstelėkite redagavimo mygtuką ir nuvilkite Atsijungti į savo plyteles.</string>
+	<string name="sz_tile_added">Atsijungti dabar yra sparčiuosiuose nustatymuose</string>
+	<string name="sz_tile_already_added">Atsijungti jau yra sparčiuosiuose nustatymuose</string>
 </resources>

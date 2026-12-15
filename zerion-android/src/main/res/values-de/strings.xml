@@ -2939,7 +2939,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Abmelden</string>
 	<string name="pref_exit_on_lock_screen_title">Beenden auf dem Sperrbildschirm</string>
 	<string name="pref_exit_on_lock_screen_summary">Zeigt die Zerion-Benachrichtigung mit Beenden auf dem Sperrbildschirm an, damit du dein Konto schließen kannst, ohne das Telefon zu entsperren. Jeder, der den Sperrbildschirm sieht, kann sehen, dass Zerion läuft.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Abmelden. Das schließt dein Konto und löscht seine Schlüssel aus dem Speicher. Bis du dich wieder anmeldest, kommen keine Nachrichten an.</string>
 	<string name="vault_biometric_summary">Öffnet den Tresor mit deinem Fingerabdruck oder Gesicht, nachdem du das Tresor-Passwort seit der Anmeldung einmal eingegeben hast. Nach 24 Stunden wird das Passwort erneut abgefragt. Jeder, der dich dazu bringen kann, den Sensor zu berühren, kann den Tresor auf diese Weise öffnen.</string>
 	<string name="vault_biometric_confirm_message">Gib das Tresor-Passwort ein, um dies zu aktivieren.</string>
 	<string name="vault_biometric_turn_on">Aktivieren</string>
@@ -3333,4 +3332,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Auf dem anderen Telefon läuft eine ältere Zerion-Version. Bitte die Person um ein Update und versuche es erneut.</string>
 	<string name="contact_update_required_banner">Dieser Kontakt muss Zerion aktualisieren, damit ihr weiter schreiben könnt. Nachrichten warten auf deinem Telefon, bis das Update erfolgt ist.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Abmelden. Dadurch wird dein Konto geschlossen und seine Schlüssel werden aus dem Speicher gelöscht. Solange du abgemeldet bist, kommen keine Nachrichten an und nichts wird gesendet, bis du dich wieder anmeldest.</string>
+	<string name="sz_lock_timeout_action_explained">Sperren hält dich angemeldet. Abmelden schließt dein Konto und löscht seine Schlüssel aus dem Speicher. Solange du abgemeldet bist, kommen keine Nachrichten an und nichts wird gesendet, bis du dich wieder anmeldest.</string>
+	<string name="sz_tile_row_title">Abmelden über die Schnelleinstellungen</string>
+	<string name="sz_tile_row_summary_add">Eine Schaltfläche Abmelden für die Schnelleinstellungen, die auch bei gesperrtem Telefon funktioniert. Auf dem Sperrbildschirm zeigt sie nur das Wort Abmelden und ein Ein/Aus-Symbol. Nach dem Entsperren zeigen der Editor der Schnelleinstellungen und langes Drücken auf die Schaltfläche den App-Namen. Manche Telefone öffnen die Schnelleinstellungen auf dem Sperrbildschirm nicht. Nach einem Neustart kann ihr Ein- oder Aus-Zustand veraltet sein. Tippe, um sie hinzuzufügen.</string>
+	<string name="sz_tile_row_summary_manual">Eine Schaltfläche Abmelden für die Schnelleinstellungen, die auch bei gesperrtem Telefon funktioniert. Auf dem Sperrbildschirm zeigt sie nur das Wort Abmelden und ein Ein/Aus-Symbol. Nach dem Entsperren zeigen der Editor der Schnelleinstellungen und langes Drücken auf die Schaltfläche den App-Namen. Manche Telefone öffnen die Schnelleinstellungen auf dem Sperrbildschirm nicht. Nach einem Neustart kann ihr Ein- oder Aus-Zustand veraltet sein. Um sie hinzuzufügen, öffne die Schnelleinstellungen, tippe auf die Schaltfläche zum Bearbeiten und ziehe Abmelden zu deinen Kacheln.</string>
+	<string name="sz_tile_added">Abmelden ist jetzt in den Schnelleinstellungen</string>
+	<string name="sz_tile_already_added">Abmelden ist bereits in den Schnelleinstellungen</string>
 </resources>

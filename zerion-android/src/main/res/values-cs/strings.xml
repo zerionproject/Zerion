@@ -3027,7 +3027,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Odhlásit se</string>
 	<string name="pref_exit_on_lock_screen_title">Tlačítko Ukončit na obrazovce uzamčení</string>
 	<string name="pref_exit_on_lock_screen_summary">Zobrazí na obrazovce uzamčení oznámení Zerionu s tlačítkem Ukončit, takže můžete účet zavřít bez odemknutí telefonu. Každý, kdo vidí obrazovku uzamčení, uvidí, že Zerion běží.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Odhlásit se. Tím se váš účet zavře a jeho klíče se vymažou z paměti. Dokud se znovu nepřihlásíte, nepřijdou žádné zprávy.</string>
 	<string name="vault_biometric_summary">Otevře trezor otiskem prstu nebo obličejem poté, co jste od přihlášení jednou zadali heslo trezoru. Po 24 hodinách je heslo vyžadováno znovu. Kdokoli, kdo vás přiměje dotknout se snímače, může trezor takto otevřít.</string>
 	<string name="vault_biometric_confirm_message">Pro zapnutí zadejte heslo trezoru.</string>
 	<string name="vault_biometric_turn_on">Zapnout</string>
@@ -3453,4 +3452,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Druhý telefon používá starší verzi Zerionu. Požádejte o aktualizaci a zkuste to znovu.</string>
 	<string name="contact_update_required_banner">Tento kontakt musí aktualizovat Zerion, abyste si mohli dál psát. Zprávy čekají ve vašem telefonu, dokud neaktualizuje.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Odhlásit se. Tím se zavře váš účet a jeho klíče se vymažou z paměti. Po dobu odhlášení nepřicházejí žádné zprávy a nic se neodesílá, dokud se znovu nepřihlásíte.</string>
+	<string name="sz_lock_timeout_action_explained">Zamknutí vás ponechá přihlášené. Odhlášení zavře váš účet a vymaže jeho klíče z paměti. Po dobu odhlášení nepřicházejí žádné zprávy a nic se neodesílá, dokud se znovu nepřihlásíte.</string>
+	<string name="sz_tile_row_title">Odhlášení z rychlého nastavení</string>
+	<string name="sz_tile_row_summary_add">Tlačítko Odhlásit se pro rychlé nastavení, které funguje i na zamčeném telefonu. Na obrazovce uzamčení zobrazuje jen slova Odhlásit se a ikonu napájení. Po odemknutí zobrazí název aplikace editor rychlého nastavení a dlouhé stisknutí tlačítka. Některé telefony na obrazovce uzamčení rychlé nastavení neotevřou. Po restartu může být jeho stav zapnuto nebo vypnuto zastaralý. Klepnutím ho přidáte.</string>
+	<string name="sz_tile_row_summary_manual">Tlačítko Odhlásit se pro rychlé nastavení, které funguje i na zamčeném telefonu. Na obrazovce uzamčení zobrazuje jen slova Odhlásit se a ikonu napájení. Po odemknutí zobrazí název aplikace editor rychlého nastavení a dlouhé stisknutí tlačítka. Některé telefony na obrazovce uzamčení rychlé nastavení neotevřou. Po restartu může být jeho stav zapnuto nebo vypnuto zastaralý. Chcete-li ho přidat, otevřete rychlé nastavení, klepněte na tlačítko úprav a přetáhněte Odhlásit se mezi své dlaždice.</string>
+	<string name="sz_tile_added">Odhlásit se je nyní v rychlém nastavení</string>
+	<string name="sz_tile_already_added">Odhlásit se už je v rychlém nastavení</string>
 </resources>

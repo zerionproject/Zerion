@@ -2861,7 +2861,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Çıxış</string>
 	<string name="pref_exit_on_lock_screen_title">Kilid ekranında «Çıxış» düyməsi</string>
 	<string name="pref_exit_on_lock_screen_summary">Zerion bildirişini «Çıxış» düyməsi ilə birlikdə kilid ekranında göstərir, beləliklə telefonun kilidini açmadan hesabınızı bağlaya bilərsiniz. Kilid ekranını görən hər kəs Zerion-un işlədiyini görə bilər.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Çıxış. Hesabınız bağlanır və açarları yaddaşdan silinir. Yenidən daxil olana qədər mesaj gəlmir.</string>
 	<string name="vault_biometric_summary">Daxil olduqdan sonra seyf parolunu bir dəfə yazmısınızsa, seyfi barmaq iziniz və ya üzünüzlə açır. Parol 24 saatdan sonra yenidən soruşulur. Sizi sensora toxunmağa məcbur edə bilən hər kəs seyfi bu yolla aça bilər.</string>
 	<string name="vault_biometric_confirm_message">Bunu aktiv etmək üçün seyf parolunu yazın.</string>
 	<string name="vault_biometric_turn_on">Aktiv et</string>
@@ -3255,4 +3254,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Digər telefonda Zerion-un köhnə versiyası işləyir. Ondan yeniləməsini xahiş edin və yenidən cəhd edin.</string>
 	<string name="contact_update_required_banner">Sizinlə əlaqəni davam etdirmək üçün bu kontakt Zerion-u yeniləməlidir. Mesajlar o yeniləyənə qədər telefonunuzda gözləyir.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Çıxış. Bu, hesabınızı bağlayır və onun açarlarını yaddaşdan silir. Çıxış etdiyiniz müddətdə, yenidən daxil olana qədər heç bir mesaj gəlmir və heç nə göndərilmir.</string>
+	<string name="sz_lock_timeout_action_explained">Kilid sizi daxil olmuş vəziyyətdə saxlayır. Çıxış hesabınızı bağlayır və onun açarlarını yaddaşdan silir. Çıxış etdiyiniz müddətdə, yenidən daxil olana qədər heç bir mesaj gəlmir və heç nə göndərilmir.</string>
+	<string name="sz_tile_row_title">Sürətli ayarlardan çıxış</string>
+	<string name="sz_tile_row_summary_add">Sürətli ayarlar üçün kilidli telefonda da işləyən Çıxış düyməsi. Kilid ekranında yalnız Çıxış sözünü və qidalanma ikonunu göstərir. Kilidi açdıqdan sonra sürətli ayarlar redaktoru və düyməyə uzun basmaq tətbiqin adını göstərir. Bəzi telefonlar kilid ekranında sürətli ayarları açmır. Yenidən başladıqdan sonra onun açıq və ya bağlı vəziyyəti köhnəlmiş ola bilər. Əlavə etmək üçün toxunun.</string>
+	<string name="sz_tile_row_summary_manual">Sürətli ayarlar üçün kilidli telefonda da işləyən Çıxış düyməsi. Kilid ekranında yalnız Çıxış sözünü və qidalanma ikonunu göstərir. Kilidi açdıqdan sonra sürətli ayarlar redaktoru və düyməyə uzun basmaq tətbiqin adını göstərir. Bəzi telefonlar kilid ekranında sürətli ayarları açmır. Yenidən başladıqdan sonra onun açıq və ya bağlı vəziyyəti köhnəlmiş ola bilər. Əlavə etmək üçün sürətli ayarları açın, redaktə düyməsinə toxunun və Çıxış düyməsini plitələrinizin arasına sürükləyin.</string>
+	<string name="sz_tile_added">Çıxış sürətli ayarlara əlavə edildi</string>
+	<string name="sz_tile_already_added">Çıxış artıq sürətli ayarlardadır</string>
 </resources>

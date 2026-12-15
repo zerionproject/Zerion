@@ -2981,7 +2981,6 @@ copies des messages que vous envoyez.
 	<string name="pref_lock_timeout_action_sign_out">Se déconnecter</string>
 	<string name="pref_exit_on_lock_screen_title">Quitter sur l\'écran de verrouillage</string>
 	<string name="pref_exit_on_lock_screen_summary">Affiche la notification Zerion avec Quitter sur l\'écran de verrouillage, pour que vous puissiez fermer votre compte sans déverrouiller le téléphone. Toute personne qui voit l\'écran de verrouillage peut voir que Zerion est en cours d\'exécution.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Se déconnecter. Cela ferme votre compte et efface ses clés de la mémoire. Aucun message n\'arrive tant que vous ne vous reconnectez pas.</string>
 	<string name="vault_biometric_summary">Ouvre le coffre avec votre empreinte ou votre visage, après que vous avez saisi une fois le mot de passe du coffre depuis votre connexion. Le mot de passe est redemandé au bout de 24 heures. Toute personne capable de vous faire toucher le capteur peut ouvrir le coffre de cette façon.</string>
 	<string name="vault_biometric_confirm_message">Saisissez le mot de passe du coffre pour activer cette option.</string>
 	<string name="vault_biometric_turn_on">Activer</string>
@@ -3391,4 +3390,11 @@ copies des messages que vous envoyez.
 	</plurals>
 	<string name="pairing_peer_outdated">L\'autre téléphone utilise une ancienne version de Zerion. Demandez une mise à jour et réessayez.</string>
 	<string name="contact_update_required_banner">Ce contact doit mettre à jour Zerion pour continuer à échanger avec vous. Les messages attendent sur votre téléphone jusqu\'à la mise à jour.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Déconnexion. Cela ferme votre compte et efface ses clés de la mémoire. Tant que vous êtes déconnecté, aucun message n\'arrive et rien n\'est envoyé, jusqu\'à ce que vous vous reconnectiez.</string>
+	<string name="sz_lock_timeout_action_explained">Le verrouillage vous garde connecté. La déconnexion ferme votre compte et efface ses clés de la mémoire. Tant que vous êtes déconnecté, aucun message n\'arrive et rien n\'est envoyé, jusqu\'à ce que vous vous reconnectiez.</string>
+	<string name="sz_tile_row_title">Déconnexion depuis les réglages rapides</string>
+	<string name="sz_tile_row_summary_add">Un bouton Déconnexion pour les réglages rapides, qui fonctionne sur un téléphone verrouillé. Sur l\'écran de verrouillage, il affiche seulement le mot Déconnexion et une icône Marche/Arrêt. Après le déverrouillage, l\'éditeur des réglages rapides et un appui long sur le bouton affichent le nom de l\'application. Certains téléphones n\'ouvrent pas les réglages rapides sur l\'écran de verrouillage. Après un redémarrage, son état activé ou désactivé peut ne pas être à jour. Appuyez pour l\'ajouter.</string>
+	<string name="sz_tile_row_summary_manual">Un bouton Déconnexion pour les réglages rapides, qui fonctionne sur un téléphone verrouillé. Sur l\'écran de verrouillage, il affiche seulement le mot Déconnexion et une icône Marche/Arrêt. Après le déverrouillage, l\'éditeur des réglages rapides et un appui long sur le bouton affichent le nom de l\'application. Certains téléphones n\'ouvrent pas les réglages rapides sur l\'écran de verrouillage. Après un redémarrage, son état activé ou désactivé peut ne pas être à jour. Pour l\'ajouter, ouvrez les réglages rapides, appuyez sur le bouton de modification et faites glisser Déconnexion parmi vos tuiles.</string>
+	<string name="sz_tile_added">Déconnexion est maintenant dans les réglages rapides</string>
+	<string name="sz_tile_already_added">Déconnexion est déjà dans les réglages rapides</string>
 </resources>

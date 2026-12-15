@@ -2930,7 +2930,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="pref_lock_timeout_action_sign_out">Tanca la sessió</string>
 	<string name="pref_exit_on_lock_screen_title">Mostra Surt a la pantalla de bloqueig</string>
 	<string name="pref_exit_on_lock_screen_summary">Mostra la notificació de Zerion amb Surt a la pantalla de bloqueig, perquè puguis tancar el compte sense desbloquejar el telèfon. Qualsevol persona que vegi la pantalla de bloqueig pot veure que Zerion s\'està executant.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Tanca la sessió. Això tanca el compte i n\'esborra les claus de la memòria. No arriba cap missatge fins que tornis a iniciar la sessió.</string>
 	<string name="vault_biometric_summary">Obre la caixa forta amb l\'empremta o la cara després que hagis escrit la contrasenya de la caixa forta una vegada des que has iniciat la sessió. La contrasenya es torna a demanar al cap de 24 hores. Qualsevol persona que et pugui fer tocar el sensor pot obrir la caixa forta d\'aquesta manera.</string>
 	<string name="vault_biometric_confirm_message">Escriu la contrasenya de la caixa forta per activar-ho.</string>
 	<string name="vault_biometric_turn_on">Activa</string>
@@ -3324,4 +3323,11 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	</plurals>
 	<string name="pairing_peer_outdated">L\'altre telèfon fa servir una versió anterior de Zerion. Demaneu-li que l\'actualitzi i torneu-ho a provar.</string>
 	<string name="contact_update_required_banner">Aquest contacte ha d\'actualitzar Zerion per continuar parlant amb vosaltres. Els missatges esperen al vostre telèfon fins que actualitzi.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Tanca la sessió. Això tanca el teu compte i n\'esborra les claus de la memòria. Mentre tinguis la sessió tancada, no arriba cap missatge i no s\'envia res fins que tornis a iniciar la sessió.</string>
+	<string name="sz_lock_timeout_action_explained">Bloquejar manté la sessió iniciada. Tancar la sessió tanca el teu compte i n\'esborra les claus de la memòria. Mentre tinguis la sessió tancada, no arriba cap missatge i no s\'envia res fins que tornis a iniciar la sessió.</string>
+	<string name="sz_tile_row_title">Tanca la sessió des de la configuració ràpida</string>
+	<string name="sz_tile_row_summary_add">Un botó Tanca la sessió per a la configuració ràpida que funciona amb el telèfon bloquejat. A la pantalla de bloqueig només mostra les paraules Tanca la sessió i una icona d\'engegada. Després de desbloquejar, l\'editor de la configuració ràpida i una pulsació llarga al botó mostren el nom de l\'aplicació. Alguns telèfons no obren la configuració ràpida a la pantalla de bloqueig. Després d\'un reinici, el seu estat activat o desactivat pot no estar actualitzat. Toca per afegir-lo.</string>
+	<string name="sz_tile_row_summary_manual">Un botó Tanca la sessió per a la configuració ràpida que funciona amb el telèfon bloquejat. A la pantalla de bloqueig només mostra les paraules Tanca la sessió i una icona d\'engegada. Després de desbloquejar, l\'editor de la configuració ràpida i una pulsació llarga al botó mostren el nom de l\'aplicació. Alguns telèfons no obren la configuració ràpida a la pantalla de bloqueig. Després d\'un reinici, el seu estat activat o desactivat pot no estar actualitzat. Per afegir-lo, obre la configuració ràpida, toca el botó d\'edició i arrossega Tanca la sessió entre les teves icones.</string>
+	<string name="sz_tile_added">Tanca la sessió s\'ha afegit a la configuració ràpida</string>
+	<string name="sz_tile_already_added">Tanca la sessió ja és a la configuració ràpida</string>
 </resources>

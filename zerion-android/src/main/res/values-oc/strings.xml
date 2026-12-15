@@ -2912,7 +2912,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Se desconnectar</string>
 	<string name="pref_exit_on_lock_screen_title">Sortir sus l’ecran de verrolhatge</string>
 	<string name="pref_exit_on_lock_screen_summary">Aficha la notificacion de Zerion amb Sortir sus l’ecran de verrolhatge, per que poscatz tampar vòstre compte sens desverrolhar lo telefòn. Tota persona que vei l’ecran de verrolhatge pòt veire que Zerion es en foncionament.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Se desconnectar. Aquò tampa vòstre compte e escafa sas claus de la memòria. Cap de messatge arribarà pas abans que vos tornetz connectar.</string>
 	<string name="vault_biometric_summary">Dobrís lo còfre amb vòstra detada o vòstra cara un còp qu’avètz picat lo senhal del còfre una vegada dempuèi la connexion. Lo senhal es tornat demandar aprèp 24 oras. Tota persona que vos pòt far tocar lo captaire pòt dobrir lo còfre d’aqueste biais.</string>
 	<string name="vault_biometric_confirm_message">Picatz lo senhal del còfre per activar aquò.</string>
 	<string name="vault_biometric_turn_on">Activar</string>
@@ -3306,4 +3305,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">L\'autre telefòn utiliza una version mai anciana de Zerion. Demandatz una mesa a jorn e tornatz ensajar.</string>
 	<string name="contact_update_required_banner">Aqueste contacte deu metre a jorn Zerion per contunhar de parlar amb vos. Los messatges espèran sus vòstre telefòn fins a la mesa a jorn.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Se desconnectar. Aquò tampa vòstre compte e escafa sas claus de la memòria. Tant que sètz desconnectat, arriba pas cap de messatge e se manda pas res fins que vos tornetz connectar.</string>
+	<string name="sz_lock_timeout_action_explained">Verrolhar vos garda connectat. Se desconnectar tampa vòstre compte e escafa sas claus de la memòria. Tant que sètz desconnectat, arriba pas cap de messatge e se manda pas res fins que vos tornetz connectar.</string>
+	<string name="sz_tile_row_title">Se desconnectar dempuèi los paramètres rapids</string>
+	<string name="sz_tile_row_summary_add">Un boton Se desconnectar pels paramètres rapids que fonciona sus un telefòn verrolhat. Sus l’ecran de verrolhatge, aficha sonque los mots Se desconnectar e una icòna d’alimentacion. Aprèp lo desverrolhatge, l’editor dels paramètres rapids e un quichar long sul boton mòstran lo nom de l’aplicacion. Unes telefòns dobrisson pas los paramètres rapids sus l’ecran de verrolhatge. Aprèp un reaviament, son estat actiu o inactiu pòt èsser obsolet. Tocatz per l’apondre.</string>
+	<string name="sz_tile_row_summary_manual">Un boton Se desconnectar pels paramètres rapids que fonciona sus un telefòn verrolhat. Sus l’ecran de verrolhatge, aficha sonque los mots Se desconnectar e una icòna d’alimentacion. Aprèp lo desverrolhatge, l’editor dels paramètres rapids e un quichar long sul boton mòstran lo nom de l’aplicacion. Unes telefòns dobrisson pas los paramètres rapids sus l’ecran de verrolhatge. Aprèp un reaviament, son estat actiu o inactiu pòt èsser obsolet. Per l’apondre, dobrissètz los paramètres rapids, tocatz lo boton de modificacion e desplaçatz Se desconnectar dins vòstres blòcs.</string>
+	<string name="sz_tile_added">Se desconnectar es ara dins los paramètres rapids</string>
+	<string name="sz_tile_already_added">Se desconnectar es ja dins los paramètres rapids</string>
 </resources>

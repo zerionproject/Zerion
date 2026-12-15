@@ -2907,7 +2907,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Kirjaudu ulos</string>
 	<string name="pref_exit_on_lock_screen_title">Poistu-painike lukitusnäytöllä</string>
 	<string name="pref_exit_on_lock_screen_summary">Näyttää Zerion-ilmoituksen ja Poistu-painikkeen lukitusnäytöllä, jotta voit sulkea tilisi avaamatta puhelimen lukitusta. Kuka tahansa lukitusnäytön näkevä näkee, että Zerion on käynnissä.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Kirjaudu ulos. Tämä sulkee tilisi ja tyhjentää sen avaimet muistista. Viestejä ei saavu ennen kuin kirjaudut uudelleen sisään.</string>
 	<string name="vault_biometric_summary">Avaa holvin sormenjäljellä tai kasvoilla, kun olet kirjoittanut holvin salasanan kerran sisäänkirjautumisen jälkeen. Salasana kysytään uudelleen 24 tunnin kuluttua. Kuka tahansa, joka saa sinut koskettamaan tunnistinta, voi avata holvin tällä tavalla.</string>
 	<string name="vault_biometric_confirm_message">Ota tämä käyttöön kirjoittamalla holvin salasana.</string>
 	<string name="vault_biometric_turn_on">Ota käyttöön</string>
@@ -3301,4 +3300,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Toisessa puhelimessa on vanhempi Zerion. Pyydä päivittämään ja yritä uudelleen.</string>
 	<string name="contact_update_required_banner">Tämän yhteystiedon on päivitettävä Zerion, jotta voitte jatkaa keskustelua. Viestit odottavat puhelimessasi, kunnes päivitys on tehty.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Kirjaudu ulos. Tämä sulkee tilisi ja tyhjentää sen avaimet muistista. Kun olet kirjautunut ulos, viestejä ei tule eikä mitään lähetetä ennen kuin kirjaudut uudelleen sisään.</string>
+	<string name="sz_lock_timeout_action_explained">Lukitseminen pitää sinut kirjautuneena. Uloskirjautuminen sulkee tilisi ja tyhjentää sen avaimet muistista. Kun olet kirjautunut ulos, viestejä ei tule eikä mitään lähetetä ennen kuin kirjaudut uudelleen sisään.</string>
+	<string name="sz_tile_row_title">Kirjaudu ulos pika-asetuksista</string>
+	<string name="sz_tile_row_summary_add">Kirjaudu ulos -painike pika-asetuksiin, joka toimii lukitussa puhelimessa. Lukitusnäytöllä se näyttää vain sanat Kirjaudu ulos ja virtakuvakkeen. Lukituksen avaamisen jälkeen pika-asetusten muokkausnäkymä ja painikkeen pitkä painallus näyttävät sovelluksen nimen. Jotkin puhelimet eivät avaa pika-asetuksia lukitusnäytöllä. Uudelleenkäynnistyksen jälkeen sen päällä- tai pois-tila voi olla vanhentunut. Lisää se napauttamalla.</string>
+	<string name="sz_tile_row_summary_manual">Kirjaudu ulos -painike pika-asetuksiin, joka toimii lukitussa puhelimessa. Lukitusnäytöllä se näyttää vain sanat Kirjaudu ulos ja virtakuvakkeen. Lukituksen avaamisen jälkeen pika-asetusten muokkausnäkymä ja painikkeen pitkä painallus näyttävät sovelluksen nimen. Jotkin puhelimet eivät avaa pika-asetuksia lukitusnäytöllä. Uudelleenkäynnistyksen jälkeen sen päällä- tai pois-tila voi olla vanhentunut. Lisää se avaamalla pika-asetukset, napauttamalla muokkauspainiketta ja vetämällä Kirjaudu ulos ruutujesi joukkoon.</string>
+	<string name="sz_tile_added">Kirjaudu ulos on nyt pika-asetuksissa</string>
+	<string name="sz_tile_already_added">Kirjaudu ulos on jo pika-asetuksissa</string>
 </resources>

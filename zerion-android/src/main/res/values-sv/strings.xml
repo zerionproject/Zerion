@@ -2929,7 +2929,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Logga ut</string>
 	<string name="pref_exit_on_lock_screen_title">Avsluta på låsskärmen</string>
 	<string name="pref_exit_on_lock_screen_summary">Visar Zerion-aviseringen med Avsluta på låsskärmen, så att du kan stänga ditt konto utan att låsa upp telefonen. Alla som ser låsskärmen kan se att Zerion körs.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Logga ut. Detta stänger ditt konto och rensar dess nycklar ur minnet. Inga meddelanden kommer fram förrän du loggar in igen.</string>
 	<string name="vault_biometric_summary">Öppnar valvet med ditt fingeravtryck eller ansikte när du har skrivit valvlösenordet en gång sedan du loggade in. Lösenordet efterfrågas igen efter 24 timmar. Den som kan få dig att röra vid sensorn kan öppna valvet på det här sättet.</string>
 	<string name="vault_biometric_confirm_message">Skriv valvlösenordet för att slå på detta.</string>
 	<string name="vault_biometric_turn_on">Slå på</string>
@@ -3323,4 +3322,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Den andra telefonen kör en äldre version av Zerion. Be dem uppdatera och försök igen.</string>
 	<string name="contact_update_required_banner">Den här kontakten måste uppdatera Zerion för att ni ska kunna fortsätta prata. Meddelanden väntar i din telefon tills de uppdaterar.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Logga ut. Det stänger ditt konto och rensar dess nycklar ur minnet. Medan du är utloggad kommer inga meddelanden fram och inget skickas förrän du loggar in igen.</string>
+	<string name="sz_lock_timeout_action_explained">Lås håller dig inloggad. Logga ut stänger ditt konto och rensar dess nycklar ur minnet. Medan du är utloggad kommer inga meddelanden fram och inget skickas förrän du loggar in igen.</string>
+	<string name="sz_tile_row_title">Logga ut från snabbinställningar</string>
+	<string name="sz_tile_row_summary_add">En Logga ut-knapp för snabbinställningar som fungerar på en låst telefon. På låsskärmen visar den bara orden Logga ut och en strömikon. Efter upplåsning visar redigeraren för snabbinställningar och ett långt tryck på knappen appens namn. Vissa telefoner öppnar inte snabbinställningar på låsskärmen. Efter en omstart kan dess på- eller av-läge vara inaktuellt. Tryck för att lägga till den.</string>
+	<string name="sz_tile_row_summary_manual">En Logga ut-knapp för snabbinställningar som fungerar på en låst telefon. På låsskärmen visar den bara orden Logga ut och en strömikon. Efter upplåsning visar redigeraren för snabbinställningar och ett långt tryck på knappen appens namn. Vissa telefoner öppnar inte snabbinställningar på låsskärmen. Efter en omstart kan dess på- eller av-läge vara inaktuellt. Lägg till den genom att öppna snabbinställningar, trycka på redigeringsknappen och dra Logga ut till dina rutor.</string>
+	<string name="sz_tile_added">Logga ut finns nu i snabbinställningar</string>
+	<string name="sz_tile_already_added">Logga ut finns redan i snabbinställningar</string>
 </resources>

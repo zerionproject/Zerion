@@ -2913,7 +2913,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Amaitu saioa</string>
 	<string name="pref_exit_on_lock_screen_title">Irten pantaila blokeatuan</string>
 	<string name="pref_exit_on_lock_screen_summary">Zerion-en jakinarazpena Irten botoiarekin erakusten du pantaila blokeatuan, telefonoa desblokeatu gabe zure kontua itxi ahal izateko. Pantaila blokeatua ikusten duen edonork ikus dezake Zerion martxan dagoela.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Amaitu saioa. Honek zure kontua ixten du eta haren gakoak memoriatik garbitzen ditu. Ez da mezurik iritsiko saioa berriro hasi arte.</string>
 	<string name="vault_biometric_summary">Kutxa zure hatz-markarekin edo aurpegiarekin irekitzen du, saioa hasi ondoren kutxaren pasahitza behin idatzi baduzu. Pasahitza berriro eskatzen da 24 orduren buruan. Sentsorea ukiarazten dizun edonork ireki dezake kutxa modu honetan.</string>
 	<string name="vault_biometric_confirm_message">Idatzi kutxaren pasahitza hau aktibatzeko.</string>
 	<string name="vault_biometric_turn_on">Aktibatu</string>
@@ -3307,4 +3306,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Beste telefonoak Zerion-en bertsio zaharragoa du. Eskatu eguneratzeko eta saiatu berriro.</string>
 	<string name="contact_update_required_banner">Kontaktu honek Zerion eguneratu behar du zurekin hitz egiten jarraitzeko. Mezuek zure telefonoan itxarongo dute eguneratu arte.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Amaitu saioa. Honek zure kontua ixten du eta haren gakoak memoriatik ezabatzen ditu. Saioa amaituta duzun bitartean, ez da mezurik iristen eta ez da ezer bidaltzen saioa berriro hasi arte.</string>
+	<string name="sz_lock_timeout_action_explained">Blokeatzeak saioa hasita mantentzen du. Saioa amaitzeak zure kontua ixten du eta haren gakoak memoriatik ezabatzen ditu. Saioa amaituta duzun bitartean, ez da mezurik iristen eta ez da ezer bidaltzen saioa berriro hasi arte.</string>
+	<string name="sz_tile_row_title">Amaitu saioa ezarpen bizkorretatik</string>
+	<string name="sz_tile_row_summary_add">Ezarpen bizkorretarako Amaitu saioa botoi bat, telefonoa blokeatuta dagoenean ere funtzionatzen duena. Pantaila blokeatuan Amaitu saioa hitzak eta pizteko ikono bat baino ez ditu erakusten. Desblokeatu ondoren, ezarpen bizkorren editoreak eta botoia luze sakatzeak aplikazioaren izena erakusten dute. Telefono batzuek ez dituzte ezarpen bizkorrak irekitzen pantaila blokeatuan. Berrabiarazi ondoren, aktibatuta edo desaktibatuta dagoen egoera zaharkituta egon daiteke. Sakatu gehitzeko.</string>
+	<string name="sz_tile_row_summary_manual">Ezarpen bizkorretarako Amaitu saioa botoi bat, telefonoa blokeatuta dagoenean ere funtzionatzen duena. Pantaila blokeatuan Amaitu saioa hitzak eta pizteko ikono bat baino ez ditu erakusten. Desblokeatu ondoren, ezarpen bizkorren editoreak eta botoia luze sakatzeak aplikazioaren izena erakusten dute. Telefono batzuek ez dituzte ezarpen bizkorrak irekitzen pantaila blokeatuan. Berrabiarazi ondoren, aktibatuta edo desaktibatuta dagoen egoera zaharkituta egon daiteke. Gehitzeko, ireki ezarpen bizkorrak, sakatu editatzeko botoia eta arrastatu Amaitu saioa zure laukietara.</string>
+	<string name="sz_tile_added">Amaitu saioa ezarpen bizkorretan dago orain</string>
+	<string name="sz_tile_already_added">Amaitu saioa dagoeneko ezarpen bizkorretan dago</string>
 </resources>

@@ -2988,7 +2988,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Cerrar sesión</string>
 	<string name="pref_exit_on_lock_screen_title">Salir en la pantalla de bloqueo</string>
 	<string name="pref_exit_on_lock_screen_summary">Muestra la notificación de Zerion con Salir en la pantalla de bloqueo, para que puedas cerrar tu cuenta sin desbloquear el teléfono. Cualquiera que vea la pantalla de bloqueo puede ver que Zerion está en ejecución.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Cerrar sesión. Esto cierra tu cuenta y borra sus claves de la memoria. No llegan mensajes hasta que vuelvas a iniciar sesión.</string>
 	<string name="vault_biometric_summary">Abre el baúl con tu huella o tu rostro después de que hayas escrito la contraseña del baúl una vez desde que iniciaste sesión. La contraseña se vuelve a pedir pasadas 24 horas. Cualquiera que pueda hacerte tocar el sensor puede abrir el baúl de esta forma.</string>
 	<string name="vault_biometric_confirm_message">Escribe la contraseña del baúl para activarlo.</string>
 	<string name="vault_biometric_turn_on">Activar</string>
@@ -3398,4 +3397,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">El otro teléfono usa una versión anterior de Zerion. Pídele que actualice y vuelve a intentarlo.</string>
 	<string name="contact_update_required_banner">Este contacto tiene que actualizar Zerion para seguir hablando contigo. Los mensajes esperan en tu teléfono hasta que actualice.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Cerrar sesión. Esto cierra tu cuenta y borra sus claves de la memoria. Mientras tengas la sesión cerrada, no llegan mensajes y no se envía nada hasta que vuelvas a iniciar sesión.</string>
+	<string name="sz_lock_timeout_action_explained">Bloquear mantiene tu sesión iniciada. Cerrar sesión cierra tu cuenta y borra sus claves de la memoria. Mientras tengas la sesión cerrada, no llegan mensajes y no se envía nada hasta que vuelvas a iniciar sesión.</string>
+	<string name="sz_tile_row_title">Cerrar sesión desde los ajustes rápidos</string>
+	<string name="sz_tile_row_summary_add">Un botón Cerrar sesión para los ajustes rápidos que funciona con el teléfono bloqueado. En la pantalla de bloqueo solo muestra las palabras Cerrar sesión y un icono de encendido. Tras desbloquear, el editor de ajustes rápidos y una pulsación larga en el botón muestran el nombre de la aplicación. Algunos teléfonos no abren los ajustes rápidos en la pantalla de bloqueo. Tras un reinicio, su estado activado o desactivado puede no estar actualizado. Toca para añadirlo.</string>
+	<string name="sz_tile_row_summary_manual">Un botón Cerrar sesión para los ajustes rápidos que funciona con el teléfono bloqueado. En la pantalla de bloqueo solo muestra las palabras Cerrar sesión y un icono de encendido. Tras desbloquear, el editor de ajustes rápidos y una pulsación larga en el botón muestran el nombre de la aplicación. Algunos teléfonos no abren los ajustes rápidos en la pantalla de bloqueo. Tras un reinicio, su estado activado o desactivado puede no estar actualizado. Para añadirlo, abre los ajustes rápidos, toca el botón de editar y arrastra Cerrar sesión a tus iconos.</string>
+	<string name="sz_tile_added">Cerrar sesión se ha añadido a los ajustes rápidos</string>
+	<string name="sz_tile_already_added">Cerrar sesión ya está en los ajustes rápidos</string>
 </resources>

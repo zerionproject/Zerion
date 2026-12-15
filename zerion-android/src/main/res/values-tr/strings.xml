@@ -2934,7 +2934,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Oturumu kapat</string>
 	<string name="pref_exit_on_lock_screen_title">Kilit ekranında “Çık” düğmesi</string>
 	<string name="pref_exit_on_lock_screen_summary">Zerion bildirimini “Çık” düğmesiyle birlikte kilit ekranında gösterir; böylece telefonun kilidini açmadan hesabınızı kapatabilirsiniz. Kilit ekranını gören herkes Zerion\'un çalıştığını görebilir.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Oturumu kapat. Hesabınız kapatılır ve anahtarları bellekten silinir. Yeniden oturum açana kadar ileti gelmez.</string>
 	<string name="vault_biometric_summary">Oturum açtıktan sonra kasa parolasını bir kez yazdıysanız kasayı parmak iziniz veya yüzünüzle açar. Parola 24 saat sonra yeniden sorulur. Sizi sensöre dokunmaya zorlayabilen herkes kasayı bu yolla açabilir.</string>
 	<string name="vault_biometric_confirm_message">Bunu açmak için kasa parolasını yazın.</string>
 	<string name="vault_biometric_turn_on">Aç</string>
@@ -3328,4 +3327,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Diğer telefonda Zerion\'un eski bir sürümü çalışıyor. Güncellemesini isteyin ve tekrar deneyin.</string>
 	<string name="contact_update_required_banner">Bu kişinin sizinle konuşmaya devam etmek için Zerion\'u güncellemesi gerekiyor. Mesajlar güncelleme yapılana kadar telefonunuzda bekler.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Oturumu kapat. Bu, hesabınızı kapatır ve anahtarlarını bellekten siler. Oturum kapalıyken, yeniden oturum açana kadar ileti gelmez ve hiçbir şey gönderilmez.</string>
+	<string name="sz_lock_timeout_action_explained">Kilitle, oturumunuzu açık tutar. Oturumu kapat, hesabınızı kapatır ve anahtarlarını bellekten siler. Oturum kapalıyken, yeniden oturum açana kadar ileti gelmez ve hiçbir şey gönderilmez.</string>
+	<string name="sz_tile_row_title">Hızlı Ayarlar\'dan Oturumu kapat</string>
+	<string name="sz_tile_row_summary_add">Kilitli telefonda çalışan, Hızlı Ayarlar için bir “Oturumu kapat” düğmesi. Kilit ekranında yalnızca “Oturumu kapat” sözcüklerini ve bir güç simgesini gösterir. Kilit açıldıktan sonra Hızlı Ayarlar düzenleyicisi ve düğmeye uzun basma uygulama adını gösterir. Bazı telefonlar kilit ekranında Hızlı Ayarlar\'ı açmaz. Yeniden başlatmadan sonra açık veya kapalı durumu güncel olmayabilir. Eklemek için dokunun.</string>
+	<string name="sz_tile_row_summary_manual">Kilitli telefonda çalışan, Hızlı Ayarlar için bir “Oturumu kapat” düğmesi. Kilit ekranında yalnızca “Oturumu kapat” sözcüklerini ve bir güç simgesini gösterir. Kilit açıldıktan sonra Hızlı Ayarlar düzenleyicisi ve düğmeye uzun basma uygulama adını gösterir. Bazı telefonlar kilit ekranında Hızlı Ayarlar\'ı açmaz. Yeniden başlatmadan sonra açık veya kapalı durumu güncel olmayabilir. Eklemek için Hızlı Ayarlar\'ı açın, düzenle düğmesine dokunun ve “Oturumu kapat” düğmesini kutucuklarınızın arasına sürükleyin.</string>
+	<string name="sz_tile_added">“Oturumu kapat” artık Hızlı Ayarlar\'da</string>
+	<string name="sz_tile_already_added">“Oturumu kapat” zaten Hızlı Ayarlar\'da</string>
 </resources>

@@ -2932,7 +2932,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Logg ut</string>
 	<string name="pref_exit_on_lock_screen_title">Avslutt på låseskjermen</string>
 	<string name="pref_exit_on_lock_screen_summary">Viser Zerion-varselet med Avslutt på låseskjermen, slik at du kan lukke kontoen din uten å låse opp telefonen. Alle som ser låseskjermen, kan se at Zerion kjører.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Logg ut. Dette lukker kontoen din og fjerner nøklene fra minnet. Ingen meldinger kommer inn før du logger inn igjen.</string>
 	<string name="vault_biometric_summary">Åpner hvelvet med fingeravtrykket eller ansiktet ditt etter at du har skrevet inn hvelvpassordet én gang siden du logget inn. Du blir bedt om passordet igjen etter 24 timer. Alle som kan få deg til å berøre sensoren, kan åpne hvelvet på denne måten.</string>
 	<string name="vault_biometric_confirm_message">Skriv inn hvelvpassordet for å slå på dette.</string>
 	<string name="vault_biometric_turn_on">Slå på</string>
@@ -3326,4 +3325,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Den andre telefonen kjører en eldre versjon av Zerion. Be dem oppdatere og prøv igjen.</string>
 	<string name="contact_update_required_banner">Denne kontakten må oppdatere Zerion for å fortsette å snakke med deg. Meldinger venter på telefonen din til de oppdaterer.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Logg ut. Dette lukker kontoen din og fjerner nøklene fra minnet. Mens du er logget ut, kommer ingen meldinger og ingenting sendes før du logger inn igjen.</string>
+	<string name="sz_lock_timeout_action_explained">Lås holder deg innlogget. Logg ut lukker kontoen din og fjerner nøklene fra minnet. Mens du er logget ut, kommer ingen meldinger og ingenting sendes før du logger inn igjen.</string>
+	<string name="sz_tile_row_title">Logg ut fra hurtiginnstillinger</string>
+	<string name="sz_tile_row_summary_add">En Logg ut-knapp for hurtiginnstillinger som virker på en låst telefon. På låseskjermen viser den bare ordene Logg ut og et av/på-ikon. Etter opplåsing viser redigeringsvisningen for hurtiginnstillinger og et langt trykk på knappen navnet på appen. Noen telefoner åpner ikke hurtiginnstillinger på låseskjermen. Etter en omstart kan på- eller av-tilstanden være utdatert. Trykk for å legge den til.</string>
+	<string name="sz_tile_row_summary_manual">En Logg ut-knapp for hurtiginnstillinger som virker på en låst telefon. På låseskjermen viser den bare ordene Logg ut og et av/på-ikon. Etter opplåsing viser redigeringsvisningen for hurtiginnstillinger og et langt trykk på knappen navnet på appen. Noen telefoner åpner ikke hurtiginnstillinger på låseskjermen. Etter en omstart kan på- eller av-tilstanden være utdatert. For å legge den til åpner du hurtiginnstillinger, trykker på redigeringsknappen og drar Logg ut inn blant brikkene dine.</string>
+	<string name="sz_tile_added">Logg ut er nå i hurtiginnstillinger</string>
+	<string name="sz_tile_already_added">Logg ut er allerede i hurtiginnstillinger</string>
 </resources>

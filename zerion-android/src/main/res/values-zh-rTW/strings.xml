@@ -2884,7 +2884,6 @@
 	<string name="pref_lock_timeout_action_sign_out">登出</string>
 	<string name="pref_exit_on_lock_screen_title">在鎖定畫面上顯示「結束」</string>
 	<string name="pref_exit_on_lock_screen_summary">在鎖定畫面上顯示附有「結束」按鈕的 Zerion 通知，讓您不必解鎖手機就能關閉帳戶。任何看到鎖定畫面的人都能看出 Zerion 正在執行。</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">登出。這會關閉您的帳戶，並從記憶體中清除其金鑰。在您再次登入之前，不會收到任何訊息。</string>
 	<string name="vault_biometric_summary">登入後只要輸入過一次保險庫密碼，就可以用指紋或臉部開啟保險庫。24 小時後會再次要求輸入密碼。任何能迫使您觸碰感應器的人，都可以用這種方式開啟保險庫。</string>
 	<string name="vault_biometric_confirm_message">輸入保險庫密碼以開啟此功能。</string>
 	<string name="vault_biometric_turn_on">開啟</string>
@@ -3262,4 +3261,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">對方手機執行的是舊版 Zerion。請對方更新後再試一次。</string>
 	<string name="contact_update_required_banner">此聯絡人需要更新 Zerion 才能繼續與你對話。在對方更新之前，訊息會在你的手機上等候。</string>
+	<string name="sz_lock_timeout_sign_out_summary">登出。這會關閉您的帳戶並從記憶體中清除其金鑰。登出期間不會收到訊息，也不會傳送任何內容，直到您再次登入。</string>
+	<string name="sz_lock_timeout_action_explained">鎖定會讓您保持登入。登出會關閉您的帳戶並從記憶體中清除其金鑰。登出期間不會收到訊息，也不會傳送任何內容，直到您再次登入。</string>
+	<string name="sz_tile_row_title">從快速設定登出</string>
+	<string name="sz_tile_row_summary_add">一個用於快速設定的「登出」按鈕，在手機鎖定時也能使用。在鎖定畫面上，它只顯示「登出」兩個字和一個電源圖示。解鎖後，快速設定編輯器和長按該按鈕會顯示應用程式名稱。部分手機不會在鎖定畫面上開啟快速設定。重新啟動後，其開啟或關閉狀態可能不是最新的。輕觸即可新增。</string>
+	<string name="sz_tile_row_summary_manual">一個用於快速設定的「登出」按鈕，在手機鎖定時也能使用。在鎖定畫面上，它只顯示「登出」兩個字和一個電源圖示。解鎖後，快速設定編輯器和長按該按鈕會顯示應用程式名稱。部分手機不會在鎖定畫面上開啟快速設定。重新啟動後，其開啟或關閉狀態可能不是最新的。如要新增，請開啟快速設定，輕觸編輯按鈕，然後將「登出」拖曳到您的圖塊中。</string>
+	<string name="sz_tile_added">「登出」現已在快速設定中</string>
+	<string name="sz_tile_already_added">「登出」已在快速設定中</string>
 </resources>

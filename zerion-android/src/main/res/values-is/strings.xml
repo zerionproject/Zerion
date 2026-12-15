@@ -2927,7 +2927,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Skrá út</string>
 	<string name="pref_exit_on_lock_screen_title">Hætta á lásskjánum</string>
 	<string name="pref_exit_on_lock_screen_summary">Sýnir Zerion-tilkynninguna með Hætta á lásskjánum svo þú getir lokað notandaaðganginum þínum án þess að aflæsa símanum. Allir sem sjá lásskjáinn geta séð að Zerion er í gangi.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Skrá út. Þetta lokar notandaaðganginum þínum og hreinsar lykla hans úr minni. Engin skilaboð berast fyrr en þú skráir þig inn aftur.</string>
 	<string name="vault_biometric_summary">Opnar hvelfinguna með fingrafari þínu eða andliti eftir að þú hefur slegið inn lykilorð hvelfingarinnar einu sinni frá því að þú skráðir þig inn. Beðið er um lykilorðið aftur eftir 24 klukkustundir. Hver sem getur fengið þig til að snerta skynjarann getur opnað hvelfinguna á þennan hátt.</string>
 	<string name="vault_biometric_confirm_message">Sláðu inn lykilorð hvelfingarinnar til að kveikja á þessu.</string>
 	<string name="vault_biometric_turn_on">Kveikja</string>
@@ -3321,4 +3320,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">Hinn síminn keyrir eldri útgáfu af Zerion. Biddu viðkomandi að uppfæra og reyndu aftur.</string>
 	<string name="contact_update_required_banner">Þessi tengiliður þarf að uppfæra Zerion til að halda áfram að tala við þig. Skilaboð bíða í símanum þínum þar til uppfært hefur verið.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Skrá út. Þetta lokar notandaaðganginum þínum og hreinsar lykla hans úr minni. Á meðan þú ert skráð/ur út berast engin skilaboð og ekkert er sent fyrr en þú skráir þig aftur inn.</string>
+	<string name="sz_lock_timeout_action_explained">Læsing skráir þig ekki út. Skrá út lokar notandaaðganginum þínum og hreinsar lykla hans úr minni. Á meðan þú ert skráð/ur út berast engin skilaboð og ekkert er sent fyrr en þú skráir þig aftur inn.</string>
+	<string name="sz_tile_row_title">Skrá út úr flýtistillingum</string>
+	<string name="sz_tile_row_summary_add">Skrá út-hnappur fyrir flýtistillingar sem virkar á læstum síma. Á lásskjánum sýnir hann aðeins orðin Skrá út og aflstákn. Eftir aflæsingu birtist heiti forritsins í ritli flýtistillinga og þegar haldið er inni á hnappnum. Sumir símar opna ekki flýtistillingar á lásskjánum. Eftir endurræsingu getur staða hans, kveikt eða slökkt, verið úrelt. Ýttu til að bæta honum við.</string>
+	<string name="sz_tile_row_summary_manual">Skrá út-hnappur fyrir flýtistillingar sem virkar á læstum síma. Á lásskjánum sýnir hann aðeins orðin Skrá út og aflstákn. Eftir aflæsingu birtist heiti forritsins í ritli flýtistillinga og þegar haldið er inni á hnappnum. Sumir símar opna ekki flýtistillingar á lásskjánum. Eftir endurræsingu getur staða hans, kveikt eða slökkt, verið úrelt. Til að bæta honum við skaltu opna flýtistillingar, ýta á breytingahnappinn og draga Skrá út í reitina þína.</string>
+	<string name="sz_tile_added">Skrá út er nú í flýtistillingum</string>
+	<string name="sz_tile_already_added">Skrá út er nú þegar í flýtistillingum</string>
 </resources>

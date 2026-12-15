@@ -2921,7 +2921,6 @@ Umepoteza nenosiri.</string>
 	<string name="pref_lock_timeout_action_sign_out">Toka kwenye akaunti</string>
 	<string name="pref_exit_on_lock_screen_title">Kitufe cha Ondoka kwenye skrini iliyofungwa</string>
 	<string name="pref_exit_on_lock_screen_summary">Huonyesha arifa ya Zerion yenye kitufe cha Ondoka kwenye skrini iliyofungwa, ili uweze kufunga akaunti yako bila kufungua simu. Yeyote anayeona skrini iliyofungwa anaweza kuona kuwa Zerion inaendeshwa.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Toka kwenye akaunti. Hatua hii hufunga akaunti yako na kufuta funguo zake kwenye kumbukumbu. Hakuna ujumbe utakaofika hadi uingie tena.</string>
 	<string name="vault_biometric_summary">Hufungua Hazina kwa alama ya kidole au uso wako baada ya kuandika nenosiri la Hazina mara moja tangu uingie. Nenosiri huombwa tena baada ya saa 24. Yeyote anayeweza kukufanya uguse kihisi anaweza kufungua Hazina kwa njia hii.</string>
 	<string name="vault_biometric_confirm_message">Andika nenosiri la Hazina ili kuwasha kipengele hiki.</string>
 	<string name="vault_biometric_turn_on">Washa</string>
@@ -3315,4 +3314,11 @@ Umepoteza nenosiri.</string>
 	</plurals>
 	<string name="pairing_peer_outdated">Simu nyingine inatumia toleo la zamani la Zerion. Waombe wasasishe kisha ujaribu tena.</string>
 	<string name="contact_update_required_banner">Mwasiliani huyu anahitaji kusasisha Zerion ili kuendelea kuzungumza nawe. Ujumbe unasubiri kwenye simu yako hadi wasasishe.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Kutoka. Hii hufunga akaunti yako na kufuta funguo zake kwenye kumbukumbu. Ukiwa umetoka, hakuna ujumbe unaofika na hakuna kinachotumwa hadi uingie tena.</string>
+	<string name="sz_lock_timeout_action_explained">Kufunga hukuacha ukiwa umeingia. Kutoka hufunga akaunti yako na kufuta funguo zake kwenye kumbukumbu. Ukiwa umetoka, hakuna ujumbe unaofika na hakuna kinachotumwa hadi uingie tena.</string>
+	<string name="sz_tile_row_title">Kutoka kupitia mipangilio ya haraka</string>
+	<string name="sz_tile_row_summary_add">Kitufe cha Kutoka kwa mipangilio ya haraka kinachofanya kazi kwenye simu iliyofungwa. Kwenye skrini iliyofungwa kinaonyesha tu neno Kutoka na aikoni ya nishati. Baada ya kufungua simu, kihariri cha mipangilio ya haraka na kubonyeza kitufe kwa muda mrefu huonyesha jina la programu. Baadhi ya simu hazifungui mipangilio ya haraka kwenye skrini iliyofungwa. Baada ya kuwasha upya, hali yake ya kuwashwa au kuzimwa inaweza kuwa si ya sasa. Gusa ili ukiongeze.</string>
+	<string name="sz_tile_row_summary_manual">Kitufe cha Kutoka kwa mipangilio ya haraka kinachofanya kazi kwenye simu iliyofungwa. Kwenye skrini iliyofungwa kinaonyesha tu neno Kutoka na aikoni ya nishati. Baada ya kufungua simu, kihariri cha mipangilio ya haraka na kubonyeza kitufe kwa muda mrefu huonyesha jina la programu. Baadhi ya simu hazifungui mipangilio ya haraka kwenye skrini iliyofungwa. Baada ya kuwasha upya, hali yake ya kuwashwa au kuzimwa inaweza kuwa si ya sasa. Ili ukiongeze, fungua mipangilio ya haraka, gusa kitufe cha kuhariri na ukiburute Kutoka kwenye vigae vyako.</string>
+	<string name="sz_tile_added">Kitufe cha Kutoka sasa kiko kwenye mipangilio ya haraka</string>
+	<string name="sz_tile_already_added">Kitufe cha Kutoka tayari kiko kwenye mipangilio ya haraka</string>
 </resources>

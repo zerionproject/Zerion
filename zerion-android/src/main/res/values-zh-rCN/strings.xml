@@ -2888,7 +2888,6 @@
 	<string name="pref_lock_timeout_action_sign_out">登出</string>
 	<string name="pref_exit_on_lock_screen_title">在锁定屏幕上显示“退出”</string>
 	<string name="pref_exit_on_lock_screen_summary">在锁定屏幕上显示带有“退出”按钮的 Zerion 通知，让你无需解锁手机即可关闭账户。任何看到锁定屏幕的人都能看出 Zerion 正在运行。</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">登出。这会关闭你的账户，并从内存中清除其密钥。在你再次登录之前，不会收到任何消息。</string>
 	<string name="vault_biometric_summary">登录后只要输入过一次保险库密码，就可以用指纹或面部打开保险库。24 小时后会再次要求输入密码。任何能迫使你触碰传感器的人，都可以用这种方式打开保险库。</string>
 	<string name="vault_biometric_confirm_message">输入保险库密码以开启此功能。</string>
 	<string name="vault_biometric_turn_on">开启</string>
@@ -3266,4 +3265,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">对方手机运行的是旧版 Zerion。请让对方更新后再试。</string>
 	<string name="contact_update_required_banner">此联系人需要更新 Zerion 才能继续与你交流。在对方更新之前，消息会在你的手机上等待。</string>
+	<string name="sz_lock_timeout_sign_out_summary">登出。这会关闭你的账户并从内存中清除其密钥。登出期间不会收到消息，也不会发送任何内容，直到你再次登录。</string>
+	<string name="sz_lock_timeout_action_explained">锁定会让你保持登录。登出会关闭你的账户并从内存中清除其密钥。登出期间不会收到消息，也不会发送任何内容，直到你再次登录。</string>
+	<string name="sz_tile_row_title">从快捷设置登出</string>
+	<string name="sz_tile_row_summary_add">一个用于快捷设置的“登出”按钮，在手机锁定时也能使用。在锁定屏幕上，它只显示“登出”两个字和一个电源图标。解锁后，快捷设置编辑器和长按该按钮会显示应用名称。部分手机不会在锁定屏幕上打开快捷设置。重启后，它的开启或关闭状态可能不是最新的。点按即可添加。</string>
+	<string name="sz_tile_row_summary_manual">一个用于快捷设置的“登出”按钮，在手机锁定时也能使用。在锁定屏幕上，它只显示“登出”两个字和一个电源图标。解锁后，快捷设置编辑器和长按该按钮会显示应用名称。部分手机不会在锁定屏幕上打开快捷设置。重启后，它的开启或关闭状态可能不是最新的。要添加它，请打开快捷设置，点按编辑按钮，然后将“登出”拖到你的图块中。</string>
+	<string name="sz_tile_added">“登出”现已在快捷设置中</string>
+	<string name="sz_tile_already_added">“登出”已在快捷设置中</string>
 </resources>

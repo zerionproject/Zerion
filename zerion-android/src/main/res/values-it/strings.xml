@@ -2978,7 +2978,6 @@
 	<string name="pref_lock_timeout_action_sign_out">Esci</string>
 	<string name="pref_exit_on_lock_screen_title">Mostra Esci nella schermata di blocco</string>
 	<string name="pref_exit_on_lock_screen_summary">Mostra la notifica di Zerion con Esci nella schermata di blocco, così puoi chiudere il tuo account senza sbloccare il telefono. Chiunque veda la schermata di blocco può vedere che Zerion è in esecuzione.</string>
-	<string name="pref_lock_timeout_action_sign_out_summary">Esci. Chiude il tuo account e cancella le sue chiavi dalla memoria. Non arrivano messaggi finché non accedi di nuovo.</string>
 	<string name="vault_biometric_summary">Apre il vault con la tua impronta o il tuo volto dopo che hai digitato la password del vault una volta dall\'accesso. La password viene richiesta di nuovo dopo 24 ore. Chiunque possa farti toccare il sensore può aprire il vault in questo modo.</string>
 	<string name="vault_biometric_confirm_message">Digita la password del vault per attivarlo.</string>
 	<string name="vault_biometric_turn_on">Attiva</string>
@@ -3388,4 +3387,11 @@
 	</plurals>
 	<string name="pairing_peer_outdated">L\'altro telefono usa una versione meno recente di Zerion. Chiedi di aggiornarla e riprova.</string>
 	<string name="contact_update_required_banner">Questo contatto deve aggiornare Zerion per continuare a scriverti. I messaggi restano in attesa sul tuo telefono fino all\'aggiornamento.</string>
+	<string name="sz_lock_timeout_sign_out_summary">Esci. Chiude il tuo account e cancella le sue chiavi dalla memoria. Mentre sei disconnesso non arrivano messaggi e non viene inviato nulla finché non accedi di nuovo.</string>
+	<string name="sz_lock_timeout_action_explained">Con Blocca resti connesso. Esci chiude il tuo account e cancella le sue chiavi dalla memoria. Mentre sei disconnesso non arrivano messaggi e non viene inviato nulla finché non accedi di nuovo.</string>
+	<string name="sz_tile_row_title">Esci dalle impostazioni rapide</string>
+	<string name="sz_tile_row_summary_add">Un pulsante Esci per le impostazioni rapide che funziona con il telefono bloccato. Sulla schermata di blocco mostra solo la parola Esci e un\'icona di accensione. Dopo lo sblocco, l\'editor delle impostazioni rapide e la pressione prolungata sul pulsante mostrano il nome dell\'app. Alcuni telefoni non aprono le impostazioni rapide sulla schermata di blocco. Dopo un riavvio, il suo stato attivo o disattivo potrebbe non essere aggiornato. Tocca per aggiungerlo.</string>
+	<string name="sz_tile_row_summary_manual">Un pulsante Esci per le impostazioni rapide che funziona con il telefono bloccato. Sulla schermata di blocco mostra solo la parola Esci e un\'icona di accensione. Dopo lo sblocco, l\'editor delle impostazioni rapide e la pressione prolungata sul pulsante mostrano il nome dell\'app. Alcuni telefoni non aprono le impostazioni rapide sulla schermata di blocco. Dopo un riavvio, il suo stato attivo o disattivo potrebbe non essere aggiornato. Per aggiungerlo, apri le impostazioni rapide, tocca il pulsante di modifica e trascina Esci tra i tuoi riquadri.</string>
+	<string name="sz_tile_added">Esci ora è nelle impostazioni rapide</string>
+	<string name="sz_tile_already_added">Esci è già nelle impostazioni rapide</string>
 </resources>
