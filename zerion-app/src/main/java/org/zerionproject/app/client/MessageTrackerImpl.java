@@ -12,6 +12,7 @@ import org.zerionproject.core.api.sync.Message;
 import org.zerionproject.core.api.sync.MessageId;
 import org.zerionproject.core.api.system.Clock;
 import org.zerionproject.app.api.client.MessageTracker;
+import org.zerionproject.app.api.messaging.SenderTime;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import javax.annotation.Nullable;
@@ -66,7 +67,9 @@ class MessageTrackerImpl implements MessageTracker {
 		GroupCount c = getGroupCount(txn, g);
 		int msgCount = c.getMsgCount() + 1;
 		int unreadCount = c.getUnreadCount() + (read ? 0 : 1);
-		long latestMsgTime = Math.max(c.getLatestMsgTime(), time);
+		long shown = Math.min(time,
+				SenderTime.latestShown(clock.currentTimeMillis()));
+		long latestMsgTime = Math.max(c.getLatestMsgTime(), shown);
 		storeGroupCount(txn, g, new GroupCount(msgCount, unreadCount,
 				latestMsgTime));
 	}

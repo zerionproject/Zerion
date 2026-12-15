@@ -4985,6 +4985,7 @@ class ChannelManagerImpl
 		} catch (GeneralSecurityException ex) {
 			return null;
 		}
+		if (plaintext.length != target.getSizeBytes()) return null;
 		return new org.zerionproject.app.api.channel.AttachmentBlob(
 				plaintext, target.getMimeType());
 	}

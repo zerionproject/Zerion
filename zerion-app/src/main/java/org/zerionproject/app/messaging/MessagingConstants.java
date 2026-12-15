@@ -35,6 +35,8 @@ interface MessagingConstants {
 	String MSG_KEY_VIEW_ONCE_CLEARED = "viewOnceCleared";
 	String MSG_KEY_VIEW_ONCE_PENDING = "viewOncePending";
 
+	String MSG_KEY_RECEIVED_AHEAD = "receivedAhead";
+
 	String GROUP_KEY_PINNED_MESSAGE_ID = "pinnedMessageId";
 	String GROUP_KEY_PINNED_LOCAL = "pinnedLocal";
 	String GROUP_KEY_PINNED_AT = "pinnedAt";

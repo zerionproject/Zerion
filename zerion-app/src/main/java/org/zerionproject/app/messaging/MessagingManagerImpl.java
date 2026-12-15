@@ -1,5 +1,6 @@
 package org.zerionproject.app.messaging;
 
+import org.zerionproject.app.api.messaging.SenderTime;
 import org.zerionproject.core.api.FormatException;
 import org.zerionproject.core.api.UniqueId;
 import org.zerionproject.core.api.cleanup.CleanupHook;
@@ -121,6 +122,7 @@ import static org.zerionproject.app.messaging.MessageTypes.PRIVATE_MESSAGE;
 import static org.zerionproject.app.messaging.MessagingConstants.BODY_SALT_LENGTH;
 import static org.zerionproject.app.messaging.MessagingConstants.MISSING_ATTACHMENT_CLEANUP_DURATION_MS;
 import static org.zerionproject.app.messaging.MessagingConstants.MSG_KEY_ATTACHMENT_HEADERS;
+import static org.zerionproject.app.messaging.MessagingConstants.MSG_KEY_RECEIVED_AHEAD;
 import static org.zerionproject.app.messaging.MessagingConstants.MSG_KEY_AUTO_DELETE_TIMER;
 import static org.zerionproject.app.messaging.MessagingConstants.MSG_KEY_EDITED_AT;
 import static org.zerionproject.app.messaging.MessagingConstants.MSG_KEY_EDITED_TEXT;
@@ -503,6 +505,7 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 			throw new InvalidMessageException();
 		}
 		long timestamp = meta.getLong(MSG_KEY_TIMESTAMP);
+		long shownTime = noteIfAhead(txn, m.getId(), timestamp);
 		boolean local = meta.getBoolean(MSG_KEY_LOCAL);
 		boolean read = meta.getBoolean(MSG_KEY_READ);
 		long timer = meta.getLong(MSG_KEY_AUTO_DELETE_TIMER,
@@ -515,7 +518,7 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 				|| meta.getOptionalLong(MSG_KEY_EDITED_AT) != null;
 		applyPendingPin(txn, groupId, m.getId(), meta, controls);
 		PrivateMessageHeader header =
-				new PrivateMessageHeader(m.getId(), groupId, timestamp, local,
+				new PrivateMessageHeader(m.getId(), groupId, shownTime, local,
 						read, false, false, hasText, headers, timer,
 						replyToId, false, edited,
 						meta.getBoolean(MSG_KEY_VIEW_ONCE, false), false);
@@ -530,6 +533,23 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 		autoDeleteManager.receiveAutoDeleteTimer(txn, contactId, timer,
 				timestamp);
 		if (!headers.isEmpty()) stopAttachmentCleanupTimers(txn, m, headers);
+	}
+
+	private long noteIfAhead(Transaction txn, MessageId id, long timestamp)
+			throws DbException, FormatException {
+		long now = clock.currentTimeMillis();
+		if (!SenderTime.isAhead(timestamp, now)) return timestamp;
+		BdfDictionary arrival = new BdfDictionary();
+		arrival.put(MSG_KEY_RECEIVED_AHEAD, now);
+		clientHelper.mergeMessageMetadata(txn, id, arrival);
+		return SenderTime.shown(timestamp, now);
+	}
+
+	private long markIfAhead(BdfDictionary meta, long timestamp) {
+		long now = clock.currentTimeMillis();
+		if (!SenderTime.isAhead(timestamp, now)) return timestamp;
+		meta.put(MSG_KEY_RECEIVED_AHEAD, now);
+		return SenderTime.shown(timestamp, now);
 	}
 
 	private List<AttachmentHeader> parseAttachmentHeaders(GroupId g,
@@ -867,6 +887,7 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 			if (isDeletedForEveryone(txn, groupId, meshSenderId)) return;
 			BdfDictionary meta = new BdfDictionary();
 			meta.put(MSG_KEY_TIMESTAMP, timestamp);
+			long shownTime = markIfAhead(meta, timestamp);
 			meta.put(MSG_KEY_LOCAL, false);
 			meta.put(MSG_KEY_READ, false);
 			meta.put(MSG_KEY_MESH, true);
@@ -880,7 +901,7 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 			}
 			clientHelper.addLocalMessage(txn, m, meta, false, false);
 			PrivateMessageHeader header = new PrivateMessageHeader(m.getId(),
-					groupId, timestamp, false, false, false, false, true,
+					groupId, shownTime, false, false, false, false, true,
 					emptyList(), NO_AUTO_DELETE_TIMER, replyToId, true);
 			txn.attach(new PrivateMessageReceivedEvent(header, contactId));
 			conversationManager.trackIncomingMessage(txn, m);
@@ -993,6 +1014,7 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 
 				BdfDictionary pmMeta = new BdfDictionary();
 				pmMeta.put(MSG_KEY_TIMESTAMP, timestamp);
+				long shownTime = markIfAhead(pmMeta, timestamp);
 				pmMeta.put(MSG_KEY_LOCAL, false);
 				pmMeta.put(MSG_KEY_READ, false);
 				pmMeta.put(MSG_KEY_MESH, true);
@@ -1004,7 +1026,7 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 				AttachmentHeader header = new AttachmentHeader(groupId,
 						att.getId(), contentType);
 				PrivateMessageHeader h = new PrivateMessageHeader(pm.getId(),
-						groupId, timestamp, false, false, false, false, false,
+						groupId, shownTime, false, false, false, false, false,
 						java.util.Collections.singletonList(header),
 						NO_AUTO_DELETE_TIMER, null, true);
 				txn.attach(new PrivateMessageReceivedEvent(h, contactId));
@@ -1555,7 +1577,8 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 			return null;
 		Long timestampOpt = meta.getOptionalLong(MSG_KEY_TIMESTAMP);
 		if (timestampOpt == null) return null;
-		long timestamp = timestampOpt;
+		long timestamp = SenderTime.shown(timestampOpt,
+				meta.getLong(MSG_KEY_RECEIVED_AHEAD, 0L));
 		boolean local = meta.getBoolean(MSG_KEY_LOCAL);
 		boolean read = meta.getBoolean(MSG_KEY_READ);
 		boolean mesh = meta.getBoolean(MSG_KEY_MESH, false);
@@ -1969,8 +1992,9 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 				if (!isCountedMessage(meta)) return;
 				counts[0]++;
 				if (!meta.getBoolean(MSG_KEY_READ, false)) counts[1]++;
-				latest[0] = Math.max(latest[0],
-						meta.getLong(MSG_KEY_TIMESTAMP, 0L));
+				latest[0] = Math.max(latest[0], SenderTime.shown(
+						meta.getLong(MSG_KEY_TIMESTAMP, 0L),
+						meta.getLong(MSG_KEY_RECEIVED_AHEAD, 0L)));
 			});
 			messageTracker.resetGroupCount(txn, g, counts[0], counts[1],
 					latest[0]);
@@ -2110,11 +2134,12 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 		}
 		applyPendingPin(txn, groupId, m.getId(), meta, controls);
 		long timestamp = meta.getLong(MSG_KEY_TIMESTAMP);
+		long shownTime = noteIfAhead(txn, m.getId(), timestamp);
 		boolean local = meta.getBoolean(MSG_KEY_LOCAL);
 		boolean read = meta.getBoolean(MSG_KEY_READ);
 		boolean hasText = meta.getBoolean(MSG_KEY_HAS_TEXT);
 		PrivateMessageHeader header = new PrivateMessageHeader(
-				m.getId(), groupId, timestamp, local, read,
+				m.getId(), groupId, shownTime, local, read,
 				false, false, hasText, java.util.Collections.emptyList(),
 				NO_AUTO_DELETE_TIMER);
 		ContactId contactId = getContactId(txn, groupId);

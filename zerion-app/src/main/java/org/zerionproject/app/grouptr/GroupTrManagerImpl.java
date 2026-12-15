@@ -1723,7 +1723,7 @@ class GroupTrManagerImpl
 					continue;
 				}
 				if (newest == null
-						|| p.getTimestamp() >= newest.getTimestamp()) {
+						|| p.getShownTime() >= newest.getShownTime()) {
 					newest = p;
 				}
 			}
@@ -1736,7 +1736,7 @@ class GroupTrManagerImpl
 		if (body == null) body = new byte[0];
 		GroupTrPostSummary.Kind kind = summaryKindOf(body);
 		return new GroupTrPostSummary(p.getSenderPubKey(), p.getSenderName(),
-				kind, summaryText(kind, body), p.getTimestamp(),
+				kind, summaryText(kind, body), p.getShownTime(),
 				p.getExpiryTime());
 	}
 
@@ -1823,7 +1823,7 @@ class GroupTrManagerImpl
 			}
 		});
 		candidates.sort((a, b) -> Long.compare(
-				b.record.post.getTimestamp(), a.record.post.getTimestamp()));
+				b.record.post.getShownTime(), a.record.post.getShownTime()));
 		boolean certain = true;
 		for (Candidate c : candidates) {
 			if (c.unchecked && !checksOut(state, c.record)) continue;
@@ -1860,7 +1860,7 @@ class GroupTrManagerImpl
 			if (known != GroupTrPostSummary.Kind.TEXT) {
 				return new GroupTrPostSummary(r.post.getSenderPubKey(),
 						r.post.getSenderName(), known, "",
-						r.post.getTimestamp(), r.expiryTime());
+						r.post.getShownTime(), r.expiryTime());
 			}
 		}
 		byte[] body = r.post.getBody();
@@ -1870,7 +1870,7 @@ class GroupTrManagerImpl
 		GroupTrPostSummary.Kind kind = summaryKindOf(body);
 		return new GroupTrPostSummary(r.post.getSenderPubKey(),
 				r.post.getSenderName(), kind, summaryText(kind, body),
-				r.post.getTimestamp(), r.expiryTime());
+				r.post.getShownTime(), r.expiryTime());
 	}
 
 	private void recordKind(MessageId id, byte[] body) {
@@ -2069,7 +2069,7 @@ class GroupTrManagerImpl
 			if (sender == senderKeys.size()) {
 				senderKeys.add(p.getSenderPubKey());
 			}
-			StoredPost sp = new StoredPost(ids.get(i), p.getTimestamp(),
+			StoredPost sp = new StoredPost(ids.get(i), p.getShownTime(),
 					stored.size(), sender, r.bodyLength, checked);
 			stored.add(sp);
 			if (p.isLocal()) {
@@ -2094,7 +2094,7 @@ class GroupTrManagerImpl
 				senderKeys.add(r.post.getSenderPubKey());
 			}
 			stored.add(new StoredPost(undecided.get(u),
-					r.post.getTimestamp(), stored.size(), sender,
+					r.post.getShownTime(), stored.size(), sender,
 					r.bodyLength, true));
 		}
 		undecided.clear();
@@ -2127,7 +2127,7 @@ class GroupTrManagerImpl
 				if (!cachedBefore.contains(p)) addIfAbsent(merged, p);
 			}
 			merged.sort((a, b) ->
-					Long.compare(a.getTimestamp(), b.getTimestamp()));
+					Long.compare(a.getShownTime(), b.getShownTime()));
 			java.util.ArrayDeque<GroupTrPost> next =
 					new java.util.ArrayDeque<>(merged);
 			capCache(next);

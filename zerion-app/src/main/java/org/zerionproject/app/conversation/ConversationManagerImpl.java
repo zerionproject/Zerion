@@ -1,5 +1,6 @@
 package org.zerionproject.app.conversation;
 
+import org.zerionproject.app.api.messaging.SenderTime;
 import org.zerionproject.core.api.client.ClientHelper;
 import org.zerionproject.core.api.contact.ContactId;
 import org.zerionproject.core.api.db.DatabaseComponent;
@@ -141,7 +142,8 @@ class ConversationManagerImpl implements ConversationManager {
 			throws DbException {
 		long now = clock.currentTimeMillis();
 		GroupCount gc = getGroupCount(txn, c);
-		return max(now, gc.getLatestMsgTime() + 1);
+		long after = gc.getLatestMsgTime() + 1;
+		return max(now, Math.min(after, SenderTime.latestShown(now)));
 	}
 
 	@Override

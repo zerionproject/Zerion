@@ -1,6 +1,7 @@
 package org.zerionproject.app.api.grouptr;
 
 import org.briarproject.nullsafety.NotNullByDefault;
+import org.zerionproject.app.api.messaging.SenderTime;
 
 import javax.annotation.Nullable;
 import javax.annotation.concurrent.Immutable;
@@ -105,6 +106,11 @@ public class GroupTrPost {
 
 	public long getTimestamp() {
 		return timestamp;
+	}
+
+	public long getShownTime() {
+		if (local) return timestamp;
+		return SenderTime.shown(timestamp, timerStart);
 	}
 
 	public long getEpoch() {
