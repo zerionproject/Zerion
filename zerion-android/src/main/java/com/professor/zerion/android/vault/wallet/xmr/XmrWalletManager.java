@@ -37,6 +37,8 @@ public final class XmrWalletManager
 
 	private final XmrSyncManager syncManager;
 	private volatile int torSocksPort = -1;
+	@Nullable
+	private volatile XmrNodeConfig nodeConfig;
 	private volatile List<XmrNode> syncNodes =
 			XmrNodeSelector.failoverOrder(null, new ArrayList<>(), true, null);
 
@@ -1211,22 +1213,30 @@ public final class XmrWalletManager
 	public void reloadNodeConfig() {
 		cryptoExecutor.execute(() -> {
 			try {
-				this.syncNodes = XmrNodeConfig.load(walletStore).toFailoverList();
+				XmrNodeConfig loaded = XmrNodeConfig.load(walletStore);
+				this.nodeConfig = loaded;
+				this.syncNodes = loaded.toFailoverList();
 			} catch (Throwable ignored) {
 			}
 		});
 	}
 
 	public XmrNodeConfig currentNodeConfig() {
-		return XmrNodeConfig.load(walletStore);
+		XmrNodeConfig cached = nodeConfig;
+		if (cached != null) return cached;
+		XmrNodeConfig loaded = XmrNodeConfig.load(walletStore);
+		nodeConfig = loaded;
+		return loaded;
 	}
 
 	public void saveNodeConfig(XmrNodeConfig config) {
+		nodeConfig = config;
 		cryptoExecutor.execute(() -> {
 			try {
 				config.save(walletStore);
 				this.syncNodes = config.toFailoverList();
 			} catch (Throwable ignored) {
+				this.nodeConfig = null;
 			}
 		});
 	}
@@ -2249,6 +2259,7 @@ public final class XmrWalletManager
 	}
 
 	private void invalidateSession() {
+		nodeConfig = null;
 		syncManager.stop();
 		wipePendingSeed();
 		invalidateSendFlow();

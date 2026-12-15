@@ -73,6 +73,12 @@ public class VaultManager
 	private volatile VaultHeader currentHeader;
 	private byte[] vaultMasterKey;
 	private volatile long lastActivityTime;
+	private final ThreadLocal<int[]> quietDepth = new ThreadLocal<int[]>() {
+		@Override
+		protected int[] initialValue() {
+			return new int[1];
+		}
+	};
 	private volatile boolean isUnlocked = false;
 	private static final java.util.concurrent.ScheduledExecutorService
 			AUTO_LOCK_EXECUTOR = java.util.concurrent.Executors
@@ -1244,6 +1250,7 @@ public class VaultManager
 	}
 
 	public synchronized void updateActivity() {
+		if (quietDepth.get()[0] > 0) return;
 		lastActivityTime = android.os.SystemClock.elapsedRealtime();
 	}
 
@@ -1253,13 +1260,14 @@ public class VaultManager
 		}
 	}
 
-	public synchronized <T> T withoutActivityRefresh(
+	public <T> T withoutActivityRefresh(
 			java.util.concurrent.Callable<T> access) throws Exception {
-		long saved = lastActivityTime;
+		int[] depth = quietDepth.get();
+		depth[0]++;
 		try {
 			return access.call();
 		} finally {
-			lastActivityTime = saved;
+			depth[0]--;
 		}
 	}
 
