@@ -257,8 +257,11 @@ limit from 3.0.19; the iOS app applies neither.
 Health signal. From 3.0.20 the limit is also reported. Android notes, per
 contact and across restarts, when the peer last moved to a newer key pair of
 this side and how many frames it accepted under an older key pair, or before
-the peer used any, since then. A connection that ends with 64 or more such
-frames counts as stalled. Three stalled connections in a row, two with an
+the peer used any, since then. A connection counts as stalled when it
+reaches this limit under an older key pair, or when it ends with 64 or more
+such frames, the last of them 30 seconds or more after the first and after
+this side sent 16 frames without the peer moving, so frames only in flight
+at a rotation do not count. Three stalled connections in a row, two with an
 hour or more between them, or 512 such frames in all make the chat say that
 the encryption was refreshed one way only, with the advice to check the
 connection and, if it stays, to meet or exchange links again. Only a

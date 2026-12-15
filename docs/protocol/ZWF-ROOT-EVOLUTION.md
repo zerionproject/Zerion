@@ -745,9 +745,11 @@ It holds:
 - the time and epoch of the last completed evolution (`evolvedAt.`,
   `evolvedEpoch.`);
 - when a pending root was first stored at the current epoch, the epoch it is
-  for, and how many connections ended while it stayed pending
-  (`pendingSince.`, `pendingEpoch.`, `pendingConnections.`); a pending root
-  that is replaced or dropped at the same epoch keeps the time of the first;
+  for, and how many connections ended after the one that stored it while it
+  stayed pending, and when the first of them ended (`pendingSince.`,
+  `pendingEpoch.`, `pendingConnections.`, `pendingCountedSince.`); a pending
+  root that is replaced or dropped at the same epoch keeps the time of the
+  first;
 - how many connections ended while an evolution was due and none completed
   since the last completed evolution, and when the first of them ended
   (`unrenewed.`, `unrenewedSince.`);
@@ -764,7 +766,9 @@ It holds:
   ended with this side's newest step unanswered (`ratchetStalls.`,
   `ratchetStalledSince.`);
 - three marks: out of sync, not renewing (`notRenewing.`) and renewed one
-  way (`ratchetStalled.`).
+  way (`ratchetStalled.`);
+- a generation (`progressGeneration.`) that re-keying or removing the contact
+  moves on.
 
 A connection adds to the root counters only if the peer's stream or a record
 from it authenticated on it, this side did not close it as redundant, did
@@ -777,20 +781,30 @@ paused or not, as long as the contact still exists. The ratchet is
 observed at the connection (`ZwfDuplexConnection`), which after every frame
 that authenticated compares the key pair the peer last used with the one it
 used before and with this side's newest, and after every frame it sends
-compares the peer's key with the one it last used. The ratchet's own
+compares the peer's key with the one it last used; it also counts the frames
+it sent while the peer had not yet moved to this side's newest key pair, and
+the frames accepted in a row under one older key pair. The ratchet's own
 cryptography is unchanged. The per-connection figures are stored when the
-connection ends; a connection cut by a crash of the app stores nothing.
+connection ends; a connection cut by a crash of the app stores nothing. A
+connection reads the generation when it starts, and every write of the
+state (when a root is stored as pending and when the connection ends) is one
+transaction that checks that the contact still exists and that the
+generation is unchanged; otherwise it writes nothing, so a connection opened
+before a re-key or a removal cannot add to the new record or leave figures
+of a removed contact behind.
 
 Thresholds, as named constants in `KeyProgress`. Besides the three rules of
 "Renewal that does not complete", the not-renewing mark is raised when a
 connection ends and
 
-4. a pending root has stayed pending for `PENDING_ROOT_STALLED_AFTER_MS`
-   (one hour) or more and `PENDING_ROOT_STALLED_AFTER_CONNECTIONS` (2)
-   counted connections ended while it was pending: any connection on which
-   both sides take part completes a stored root within a round trip, and
-   the root a party that cuts the exchange after RESP leaves behind is
-   exactly such a root;
+4. a pending root has stayed pending while further counted connections
+   ended, by the same three rules as "Renewal that does not complete" (six
+   of them, three with an hour or more between the end of the first and now,
+   or two with a day or more), not counting the connection that first
+   stored it: any connection on which both sides take part completes a
+   stored root within a round trip, and the root a party that cuts the
+   exchange after RESP leaves behind is exactly such a root, while a single
+   cut exchange followed by one dropped reconnect is not enough;
 5. `UNRENEWED_AFTER_CONNECTIONS` (12) counted connections ended with an
    evolution due since the last completed one, or
    `UNRENEWED_AFTER_LONG_MS_MIN_CONNECTIONS` (4) of them with
@@ -804,10 +818,16 @@ connection ends and
 
 The renewed-one-way mark is raised when a connection ends and
 
-6. the connection ended with at least `RATCHET_STALE_FRAMES` (64, half of
-   `MODE3_FULL_MAX_RECV_FRAMES_PER_KEY_PAIR`) frames accepted under an older
-   key pair since the peer last moved to a newer one; such connections are
-   counted in a run, and the mark is raised when the run holds
+6. the connection ended stalled: it accepted the most frames in a row under
+   one older key pair that the old-key limit of ZWF-MODE3FULL.md allows
+   (`MODE3_FULL_MAX_RECV_FRAMES_PER_KEY_PAIR`, 128), or it ended with at
+   least `RATCHET_STALE_FRAMES` (64, half of that limit) frames accepted
+   under an older key pair since the peer last moved to a newer one, the
+   last of them `RATCHET_STALE_GRACE_MS` (30 seconds) or more after the
+   first, and by then this side had sent at least
+   `RATCHET_STALE_MIN_FRAMES_SENT` (16, one rotation interval) frames since
+   the peer last moved; such connections are counted in a run, and the mark
+   is raised when the run holds
    `RATCHET_STALLED_AFTER_CONNECTIONS` (3), or
    `RATCHET_STALLED_AFTER_MS_MIN_CONNECTIONS` (2) with
    `RATCHET_STALLED_AFTER_MS` (one hour) or more between the end of the
@@ -817,10 +837,15 @@ The renewed-one-way mark is raised when a connection ends and
    connections.
 
 In normal traffic a key pair carries about 16 to 30 frames of the peer and
-the peer moves on within a round trip of the advertisement, so 64 is well
-above what an ordinary connection leaves, while a party that holds back this
-side's frames leaves close to 128 before the old-key limit of ZWF-MODE3FULL.md
-closes the connection.
+the peer moves on within a round trip of the advertisement. Frames that are
+only in flight when this side rotates (a bulk transfer over a slow path, or
+a connection that drops soon after a rotation) can still number 64 or more,
+but they stop within a round trip; the 30 seconds and the 16 frames sent
+without an answer keep them from counting. A party that holds back this
+side's frames while letting the peer's through is still caught: either the
+peer's frames reach the old-key limit, which counts at once without the
+grace, or the connection is cut earlier with no step answered, and those
+frames add to rule 7, which has no grace.
 
 Only completed progress clears a mark. The out-of-sync and not-renewing
 marks, the stalled run and the root counters are cleared by a completed
@@ -835,16 +860,26 @@ only add to the counters. The conversation shows the mark with the highest
 priority (out of sync, then not renewing, then renewed one way) through
 `ContactManager.getKeyHealth`; the texts say that a weak or blocked network
 is the usual cause, to check the connection, and, if the notice stays, to
-meet and scan each other's code or exchange links again.
+meet and scan each other's code or exchange links again. While evolutions are
+paused on this side after a backup, or for a peer not known to evolve, the
+out-of-sync mark stays but is shown as `CONNECTIONS_REFUSED`: some
+connections were refused and the encryption cannot be refreshed at the
+moment, so the chat can go on while messages arrive, and the contact should
+be re-added if they stop.
 `KeyProgressTest` raises the not-renewing mark by count and by time for a
-root that stays pending and for due connections without a completed
-evolution, shows that authenticated connections without progress never
-clear it and that a completed evolution does, raises the renewed-one-way
-mark for a ratchet whose steps go unanswered, by count, by time and by
-frames, clears it only on a step the peer answers, and keeps the state
-across a restart of the database; `Mode3FullProgressSignalTest` checks on
-two connected `ZwfDuplexConnection`s that a side whose frames are dropped
-sees no answered step while the other side's frames keep arriving.
+root that stays pending (not counting the storing connection) and for due
+connections without a completed evolution, shows that authenticated
+connections without progress never clear it and that a completed evolution
+does, raises the renewed-one-way mark for a ratchet whose steps go
+unanswered, by count, by time, by frames and at the old-key limit, does not
+count frames in flight at a rotation, clears it only on a step the peer
+answers, ignores writes of a connection opened before a re-key or a
+removal, shows the refused variant while paused or for a peer not known to
+evolve, and keeps the state across a restart of the database;
+`Mode3FullProgressSignalTest` checks on two connected `ZwfDuplexConnection`s
+that a side whose frames are dropped sees no answered step while the other
+side's frames keep arriving, and that the old-key limit is reported on the
+last frame it lets through.
 
 ## Compatibility
 
