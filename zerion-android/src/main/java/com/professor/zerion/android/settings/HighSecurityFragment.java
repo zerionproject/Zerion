@@ -42,8 +42,6 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Executor;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -75,6 +73,8 @@ public class HighSecurityFragment extends Fragment {
 	@Nullable
 	Executor background;
 	@Nullable
+	Executor io;
+	@Nullable
 	Checks checks;
 	@Nullable
 	AccountManager accountManager;
@@ -83,14 +83,16 @@ public class HighSecurityFragment extends Fragment {
 
 	private final StoredToggle toggles = new StoredToggle();
 	private final Handler main = new Handler(Looper.getMainLooper());
-	private final ExecutorService kdfExecutor =
-			Executors.newSingleThreadExecutor();
 	private final Map<Item, View> rows = new EnumMap<>(Item.class);
 
 	@Nullable
 	private Snapshot snapshot;
+	@Nullable
+	private Boolean tamperKnown;
 	private boolean tamperPasses = true;
+	private boolean screenLock = true;
 	private boolean busy;
+	private Set<Item> unsaved = Collections.emptySet();
 
 	private MaterialSwitch mainSwitch;
 	private TextView statusText;
@@ -110,21 +112,13 @@ public class HighSecurityFragment extends Fragment {
 					c.uiPreferences(), c.profilePreferences());
 		}
 		if (background == null) background = c.databaseExecutor();
+		if (io == null) io = c.ioExecutor();
 		if (accountManager == null) accountManager = c.accountManager();
-		if (bruteForce == null) {
-			bruteForce = new BruteForceProtection(c.securePreferences(),
-					c.accountManager());
-		}
+		if (bruteForce == null) bruteForce = c.bruteForceProtection();
 		if (checks == null) {
 			checks = new DeviceChecks(context.getApplicationContext(),
 					c.antiForensics(), c.uiPreferences());
 		}
-	}
-
-	@Override
-	public void onDestroy() {
-		super.onDestroy();
-		kdfExecutor.shutdownNow();
 	}
 
 	@Nullable
@@ -252,10 +246,15 @@ public class HighSecurityFragment extends Fragment {
 	}
 
 	@StringRes
-	static int statusLabel(@Nullable Status status) {
+	static int statusLabel(@Nullable Status status, boolean screenLock) {
 		if (status == null || !status.on) return R.string.hs_status_off;
-		return status.changed() ? R.string.hs_status_changed
+		if (status.changed()) return R.string.hs_status_changed;
+		return limited(status, screenLock) ? R.string.hs_status_on_limited
 				: R.string.hs_status_on;
+	}
+
+	static boolean limited(Status status, boolean screenLock) {
+		return status.on && (!status.notUsed.isEmpty() || !screenLock);
 	}
 
 	private HighSecurityStores stores() {
@@ -276,9 +275,28 @@ public class HighSecurityFragment extends Fragment {
 		e.execute(task);
 	}
 
+	private void onIo(Runnable task) {
+		Executor e = io;
+		if (e == null) throw new IllegalStateException();
+		e.execute(task);
+	}
+
 	private void load() {
 		HighSecurityStores s = stores();
 		Checks c = checks();
+		screenLock = safely(c::hasScreenLock);
+		if (tamperKnown == null) {
+			onIo(() -> {
+				boolean passes = passes(c);
+				main.post(() -> {
+					tamperKnown = passes;
+					tamperPasses = passes;
+					if (isAdded() && getView() != null && snapshot != null) {
+						show(snapshot);
+					}
+				});
+			});
+		}
 		run(() -> {
 			Snapshot read;
 			try {
@@ -286,11 +304,9 @@ public class HighSecurityFragment extends Fragment {
 			} catch (DbException | RuntimeException e) {
 				read = null;
 			}
-			boolean passes = passes(c);
 			Snapshot loaded = read;
 			main.post(() -> {
 				if (!isAdded() || getView() == null) return;
-				tamperPasses = passes;
 				show(loaded);
 			});
 		});
@@ -326,11 +342,13 @@ public class HighSecurityFragment extends Fragment {
 		Status status = HighSecurity.status(s);
 		mainSwitch.setEnabled(true);
 		toggles.show(mainSwitch, status.on);
-		statusText.setText(statusLabel(status));
+		statusText.setText(statusLabel(status, screenLock));
 		if (status.changed()) {
 			int n = status.loosened.size();
 			statusDetail.setText(getResources().getQuantityString(
 					R.plurals.hs_status_changed_detail, n, n));
+		} else if (limited(status, screenLock)) {
+			statusDetail.setText(R.string.hs_status_on_limited_detail);
 		} else {
 			statusDetail.setText(status.on ? R.string.hs_status_on_detail
 					: R.string.hs_status_off_detail);
@@ -359,14 +377,16 @@ public class HighSecurityFragment extends Fragment {
 	@StringRes
 	private int noteFor(Item item, String value, Status status) {
 		if (status.on && status.loosened.contains(item)) {
-			return R.string.hs_note_changed;
+			return unsaved.contains(item) ? R.string.hs_note_not_saved
+					: R.string.hs_note_changed;
 		}
 		Checks c = checks();
 		if (item == Item.TAMPER_CHECK && (status.notUsed.contains(item)
 				|| (!status.on && !tamperPasses))) {
 			return R.string.hs_note_not_used;
 		}
-		if (item == Item.APP_LOCK && !safely(c::hasScreenLock)) {
+		if ((item == Item.APP_LOCK || item == Item.SIGN_OUT_ON_TIMEOUT)
+				&& !screenLock) {
 			return R.string.hs_note_needs_screen_lock;
 		}
 		if (item == Item.USB_SIGN_OUT && Boolean.parseBoolean(value)
@@ -392,10 +412,10 @@ public class HighSecurityFragment extends Fragment {
 		Activity activity = getActivity();
 		if (!(activity instanceof SettingsActivity) || !isResumed()) return;
 		int dot = status == null || !status.on ? 0
-				: status.changed() ? R.drawable.ic_dot_warning
-				: R.drawable.ic_dot_success;
+				: status.changed() || limited(status, screenLock)
+				? R.drawable.ic_dot_warning : R.drawable.ic_dot_success;
 		((SettingsActivity) activity).showHeaderChip(this,
-				getString(statusLabel(status)), dot);
+				getString(statusLabel(status, screenLock)), dot);
 	}
 
 	private boolean refuseUnsavedSetting() {
@@ -411,10 +431,26 @@ public class HighSecurityFragment extends Fragment {
 
 	private void mainToggled(CompoundButton toggle, boolean on) {
 		Snapshot s = snapshot;
-		toggles.show(toggle, s != null && s.on());
-		if (busy || s == null || refuseUnsavedSetting()) return;
+		if (busy || s == null || refuseUnsavedSetting()) {
+			toggles.show(toggle, s != null && s.on());
+			return;
+		}
 		if (on) confirmTurnOn(false);
 		else askRestore();
+	}
+
+	private void showSwitchAsStored() {
+		if (busy || !isAdded() || getView() == null) return;
+		Snapshot s = snapshot;
+		toggles.show(mainSwitch, s != null && s.on());
+	}
+
+	private void appendLines(StringBuilder text, Map<Item, String> values) {
+		for (Map.Entry<Item, String> e : values.entrySet()) {
+			text.append("\n\u2022 ").append(getString(R.string.hs_value_line,
+					getString(titleOf(e.getKey())),
+					describe(requireContext(), e.getKey(), e.getValue())));
+		}
 	}
 
 	String changesMessage(Snapshot s, boolean passes) {
@@ -424,11 +460,7 @@ public class HighSecurityFragment extends Fragment {
 			text.append(getString(R.string.hs_confirm_on_nothing));
 		} else {
 			text.append(getString(R.string.hs_confirm_on_intro));
-			for (Map.Entry<Item, String> e : plan.writes.entrySet()) {
-				text.append("\n• ").append(getString(R.string.hs_value_line,
-						getString(titleOf(e.getKey())),
-						describe(requireContext(), e.getKey(), e.getValue())));
-			}
+			appendLines(text, plan.writes);
 		}
 		if (plan.writes.containsKey(Item.SIGN_OUT_ON_TIMEOUT)) {
 			text.append("\n\n").append(getString(
@@ -447,7 +479,10 @@ public class HighSecurityFragment extends Fragment {
 
 	private void confirmTurnOn(boolean again) {
 		Snapshot s = snapshot;
-		if (busy || s == null || !isAdded() || refuseUnsavedSetting()) return;
+		if (busy || s == null || !isAdded() || refuseUnsavedSetting()) {
+			showSwitchAsStored();
+			return;
+		}
 		new SecureAlertDialogBuilder(requireContext())
 				.setTitle(again ? R.string.hs_confirm_again_title
 						: R.string.hs_confirm_on_title)
@@ -455,6 +490,7 @@ public class HighSecurityFragment extends Fragment {
 				.setPositiveButton(again ? R.string.hs_confirm_again_action
 						: R.string.hs_confirm_on_action, (d, w) -> turnOn())
 				.setNegativeButton(R.string.cancel, null)
+				.setOnDismissListener(d -> showSwitchAsStored())
 				.show();
 	}
 
@@ -463,22 +499,55 @@ public class HighSecurityFragment extends Fragment {
 		busy = true;
 		HighSecurityStores s = stores();
 		Checks c = checks();
+		Boolean known = tamperKnown;
 		run(() -> {
-			Result result = s.turnOn(unavailable(passes(c)));
-			main.post(() -> afterWrite(result));
+			boolean passes = known != null ? known : passes(c);
+			Result result = s.turnOn(unavailable(passes));
+			Set<Item> notSaved = s.unsaved();
+			main.post(() -> afterWrite(result, notSaved));
 		});
 	}
 
+	String restoreMessage(Snapshot s) {
+		Plan plan = HighSecurity.turnOff(s, true);
+		StringBuilder text = new StringBuilder(getString(
+				R.string.hs_off_message));
+		text.append("\n\n");
+		if (plan.writes.isEmpty()) {
+			text.append(getString(R.string.hs_off_nothing));
+		} else {
+			text.append(getString(R.string.hs_off_changes));
+			appendLines(text, plan.writes);
+		}
+		boolean phoneWide = false;
+		for (Item item : plan.writes.keySet()) phoneWide |= item.phoneWide();
+		if (phoneWide) {
+			text.append("\n\n").append(getString(R.string.hs_off_phone_wide));
+		}
+		if (!plan.kept.isEmpty()) {
+			text.append("\n\n").append(getString(R.string.hs_off_kept));
+			for (Item item : plan.kept) {
+				text.append("\n\u2022 ").append(getString(titleOf(item)));
+			}
+		}
+		return text.toString();
+	}
+
 	private void askRestore() {
-		if (!isAdded()) return;
+		Snapshot s = snapshot;
+		if (!isAdded() || s == null) {
+			showSwitchAsStored();
+			return;
+		}
 		new SecureAlertDialogBuilder(requireContext())
 				.setTitle(R.string.hs_off_title)
-				.setMessage(R.string.hs_off_message)
+				.setMessage(restoreMessage(s))
 				.setPositiveButton(R.string.hs_off_restore,
 						(d, w) -> turnOff(true))
 				.setNegativeButton(R.string.hs_off_keep,
 						(d, w) -> turnOff(false))
 				.setNeutralButton(R.string.cancel, null)
+				.setOnDismissListener(d -> showSwitchAsStored())
 				.show();
 	}
 
@@ -488,12 +557,14 @@ public class HighSecurityFragment extends Fragment {
 		HighSecurityStores s = stores();
 		run(() -> {
 			Result result = s.turnOff(restore);
-			main.post(() -> afterWrite(result));
+			Set<Item> notSaved = s.unsaved();
+			main.post(() -> afterWrite(result, notSaved));
 		});
 	}
 
-	private void afterWrite(Result result) {
+	private void afterWrite(Result result, Set<Item> notSaved) {
 		busy = false;
+		unsaved = notSaved;
 		if (!isAdded()) return;
 		if (result == Result.NOT_SAVED) {
 			toast(R.string.security_settings_not_saved);
@@ -539,8 +610,9 @@ public class HighSecurityFragment extends Fragment {
 	private void withAccountPassword(Runnable granted, Runnable refused) {
 		AccountManager account = accountManager;
 		if (!isAdded() || account == null) return;
-		AccountPasswordGate.prompt(requireContext(), account, kdfExecutor,
-				main, R.string.settings_password_required_title,
+		Executor e = io;
+		if (e == null) return;
+		AccountPasswordGate.prompt(requireContext(), account, e, main, R.string.settings_password_required_title,
 				R.string.settings_password_required_message,
 				() -> {
 					if (isAdded()) granted.run();
@@ -596,6 +668,7 @@ public class HighSecurityFragment extends Fragment {
 			saveEraseUsb(false);
 			return;
 		}
+		if (!isAdded()) return;
 		String message = getString(R.string.hs_erase_usb_confirm_message);
 		if (safely(checks()::usbConnected)) {
 			message += "\n\n" + getString(R.string.hs_erase_usb_connected);
@@ -613,30 +686,54 @@ public class HighSecurityFragment extends Fragment {
 
 	private void saveEraseUsb(boolean on) {
 		if (!isAdded()) return;
-		Snapshot s = snapshot;
-		boolean keepSignOut = s != null && s.applied(Item.USB_SIGN_OUT);
-		boolean saved = stores().device().edit()
-				.putBoolean(HardenedModeEvaluator.PREF_HARDENED_USB_PANIC,
-						on || keepSignOut)
-				.putBoolean(HardenedModeEvaluator.PREF_HARDENED_USB_PANIC_WIPE,
-						on)
-				.commit();
-		if (!saved) toast(R.string.security_settings_not_saved);
-		applyNow();
-		showEraseOptions();
-		if (saved && UsbPanicSwitch.isOn(stores().device())
-				&& safely(checks()::usbPanicFailed)) {
-			toast(R.string.hardened_mode_usb_panic_unavailable);
-		}
-		load();
+		SharedPreferences device = stores().device();
+		Checks c = checks();
+		onIo(() -> {
+			SharedPreferences.Editor edit = device.edit().putBoolean(
+					HardenedModeEvaluator.PREF_HARDENED_USB_PANIC_WIPE, on);
+			if (on) {
+				edit.putBoolean(HardenedModeEvaluator.PREF_HARDENED_USB_PANIC,
+						true);
+			}
+			boolean saved = commit(edit);
+			boolean unavailable = saved && UsbPanicSwitch.isOn(device)
+					&& safely(c::usbPanicFailed);
+			main.post(() -> {
+				if (!isAdded() || getView() == null) return;
+				if (!saved) toast(R.string.security_settings_not_saved);
+				applyNow();
+				showEraseOptions();
+				if (unavailable) {
+					toast(R.string.hardened_mode_usb_panic_unavailable);
+				}
+				load();
+			});
+		});
 	}
 
 	private void disappearingToggled(CompoundButton toggle, boolean on) {
-		boolean saved = stores().profile().edit()
-				.putLong(PREF_DEFAULT_TIMER, on ? DISAPPEARING_WEEK : -1L)
-				.commit();
-		if (!saved) toast(R.string.security_settings_not_saved);
-		showEraseOptions();
+		if (refuseUnsavedSetting()) {
+			toggles.show(toggle, !on);
+			return;
+		}
+		SharedPreferences profile = stores().profile();
+		onIo(() -> {
+			boolean saved = commit(profile.edit().putLong(PREF_DEFAULT_TIMER,
+					on ? DISAPPEARING_WEEK : -1L));
+			main.post(() -> {
+				if (!isAdded() || getView() == null) return;
+				if (!saved) toast(R.string.security_settings_not_saved);
+				showEraseOptions();
+			});
+		});
+	}
+
+	private static boolean commit(SharedPreferences.Editor edit) {
+		try {
+			return edit.commit();
+		} catch (RuntimeException e) {
+			return false;
+		}
 	}
 
 	static final class DeviceChecks implements Checks {

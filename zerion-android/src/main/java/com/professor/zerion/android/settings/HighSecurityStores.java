@@ -13,7 +13,9 @@ import org.zerionproject.core.api.db.DbException;
 import org.zerionproject.core.api.settings.Settings;
 import org.zerionproject.core.api.settings.SettingsManager;
 
+import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -29,6 +31,7 @@ final class HighSecurityStores {
 	private final SettingsManager settings;
 	private final SharedPreferences device;
 	private final SharedPreferences profile;
+	private volatile Set<Item> unsaved = Collections.emptySet();
 
 	HighSecurityStores(SettingsManager settings, SharedPreferences device,
 			SharedPreferences profile) {
@@ -54,12 +57,14 @@ final class HighSecurityStores {
 		for (Item item : Item.values()) {
 			values.put(item, valueOf(item, main, tor));
 			copy(main, item.rememberedKey(), state);
+			copy(main, item.writtenKey(), state);
 		}
 		return new Snapshot(values, state, device.getBoolean(
 				HardenedModeEvaluator.PREF_HARDENED_USB_PANIC_WIPE, false));
 	}
 
 	Result turnOn(Set<Item> unavailable) {
+		unsaved = Collections.emptySet();
 		if (!profileWritable()) return Result.NOT_SAVED;
 		Snapshot snapshot;
 		try {
@@ -68,15 +73,21 @@ final class HighSecurityStores {
 			return Result.NOT_SAVED;
 		}
 		Plan plan = HighSecurity.turnOn(snapshot, unavailable);
+		Map<Item, String> before = new EnumMap<>(Item.class);
+		for (Item item : plan.writes.keySet()) {
+			before.put(item, snapshot.value(item));
+		}
+		if (!commitPreferences(plan.writes)) return undo(before);
 		try {
 			settings.mergeSettings(databasePart(plan));
 		} catch (DbException | RuntimeException e) {
-			return Result.NOT_SAVED;
+			return undo(before);
 		}
-		return commitPreferences(plan) ? Result.DONE : Result.PARTLY;
+		return Result.DONE;
 	}
 
 	Result turnOff(boolean restore) {
+		unsaved = Collections.emptySet();
 		if (!profileWritable()) return Result.NOT_SAVED;
 		Snapshot snapshot;
 		try {
@@ -85,15 +96,37 @@ final class HighSecurityStores {
 			return Result.NOT_SAVED;
 		}
 		Plan plan = HighSecurity.turnOff(snapshot, restore);
-		if (!commitPreferences(plan)) {
+		if (!commitPreferences(plan.writes)) {
+			unsaved = inPreferences(plan.writes);
 			return plan.writes.isEmpty() ? Result.NOT_SAVED : Result.PARTLY;
 		}
 		try {
 			settings.mergeSettings(databasePart(plan));
 		} catch (DbException | RuntimeException e) {
+			unsaved = inPreferences(plan.writes);
 			return plan.writes.isEmpty() ? Result.NOT_SAVED : Result.PARTLY;
 		}
 		return Result.DONE;
+	}
+
+	Set<Item> unsaved() {
+		return unsaved;
+	}
+
+	private Result undo(Map<Item, String> before) {
+		if (commitPreferences(before)) return Result.NOT_SAVED;
+		unsaved = inPreferences(before);
+		return Result.PARTLY;
+	}
+
+	private static Set<Item> inPreferences(Map<Item, String> writes) {
+		Set<Item> out = EnumSet.noneOf(Item.class);
+		for (Item item : writes.keySet()) {
+			if (item.place == Place.DEVICE || item.place == Place.PROFILE) {
+				out.add(item);
+			}
+		}
+		return Collections.unmodifiableSet(out);
 	}
 
 	private boolean profileWritable() {
@@ -119,12 +152,12 @@ final class HighSecurityStores {
 		return out;
 	}
 
-	private boolean commitPreferences(Plan plan) {
+	private boolean commitPreferences(Map<Item, String> writes) {
 		SharedPreferences.Editor onDevice = device.edit();
 		SharedPreferences.Editor inProfile = profile.edit();
 		boolean deviceChanges = false;
 		boolean profileChanges = false;
-		for (Map.Entry<Item, String> e : plan.writes.entrySet()) {
+		for (Map.Entry<Item, String> e : writes.entrySet()) {
 			Item item = e.getKey();
 			boolean on = Boolean.parseBoolean(e.getValue());
 			if (item.place == Place.DEVICE) {

@@ -180,6 +180,73 @@ public class HighSecurityStoresTest {
 	}
 
 	@Test
+	public void whenSavingToTheDatabaseFailsTheOtherSettingsAreUndone()
+			throws Exception {
+		device.edit().putBoolean(SecurityFragment.PREF_SCREENSHOT_PROTECTION,
+				false).commit();
+		database.failingWrites = true;
+		HighSecurityStores stores = stores();
+		assertEquals(Result.NOT_SAVED, stores.turnOn(Collections.emptySet()));
+		assertTrue(stores.unsaved().isEmpty());
+		assertFalse(device.getBoolean(
+				SecurityFragment.PREF_SCREENSHOT_PROTECTION, true));
+		assertFalse(device.getBoolean(
+				HardenedModeEvaluator.PREF_HARDENED_TAMPER, false));
+		assertFalse(device.getBoolean(
+				HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, false));
+		assertTrue(profile.getBoolean(
+				SecurityFragment.PREF_TYPING_INDICATORS, true));
+		assertTrue(profile.getBoolean(
+				NotificationsFragment.PREF_NOTIFY_QUICK_REPLY, true));
+		database.failingWrites = false;
+		assertFalse(HighSecurity.status(stores.read()).on);
+	}
+
+	@Test
+	public void aRestoreTheDatabaseRefusesIsReportedAsNotSaved()
+			throws Exception {
+		HighSecurityStores stores = stores();
+		assertEquals(Result.DONE, stores.turnOn(Collections.emptySet()));
+		database.failingWrites = true;
+		assertEquals(Result.PARTLY, stores.turnOff(true));
+		assertTrue(stores.unsaved().contains(Item.TYPING));
+		assertTrue(stores.unsaved().contains(Item.TAMPER_CHECK));
+		assertFalse(stores.unsaved().contains(Item.APP_LOCK));
+	}
+
+	@Test
+	public void anotherAccountRestoringAPhoneWideSettingIsShownAsChanged()
+			throws Exception {
+		device.edit().putBoolean(SecurityFragment.PREF_SCREENSHOT_PROTECTION,
+				false).commit();
+		HighSecurityStores first = stores();
+		MemorySettings otherDatabase = new MemorySettings();
+		SharedPreferences otherProfile = app.getSharedPreferences(
+				"hs-other-profile", Context.MODE_PRIVATE);
+		HighSecurityStores second = new HighSecurityStores(otherDatabase,
+				device, otherProfile);
+		assertEquals(Result.DONE, first.turnOn(Collections.emptySet()));
+		assertEquals(Result.DONE, second.turnOn(Collections.emptySet()));
+		assertEquals("true", second.read().remembered(Item.SCREENSHOTS));
+
+		assertEquals(Result.DONE, first.turnOff(true));
+		assertFalse(device.getBoolean(
+				SecurityFragment.PREF_SCREENSHOT_PROTECTION, true));
+		HighSecurity.Status status = HighSecurity.status(second.read());
+		assertTrue(status.changed());
+		assertEquals(EnumSet.of(Item.SCREENSHOTS, Item.TAMPER_CHECK,
+				Item.USB_SIGN_OUT), status.loosened);
+		assertFalse(otherProfile.getBoolean(
+				SecurityFragment.PREF_TYPING_INDICATORS, true));
+
+		assertEquals(Result.DONE, second.turnOff(true));
+		assertFalse(device.getBoolean(
+				SecurityFragment.PREF_SCREENSHOT_PROTECTION, true));
+		assertTrue(otherProfile.getBoolean(
+				SecurityFragment.PREF_TYPING_INDICATORS, false));
+	}
+
+	@Test
 	public void aCheckThePhoneFailsIsNotTurnedOn() throws Exception {
 		HighSecurityStores stores = stores();
 		assertEquals(Result.DONE,

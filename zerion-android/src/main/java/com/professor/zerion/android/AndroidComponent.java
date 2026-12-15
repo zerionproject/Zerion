@@ -166,6 +166,8 @@ public interface AndroidComponent
 
 	AccountManager accountManager();
 
+	com.professor.zerion.android.login.BruteForceProtection bruteForceProtection();
+
 	LockManager lockManager();
 
 	com.professor.zerion.android.security.AntiForensics antiForensics();

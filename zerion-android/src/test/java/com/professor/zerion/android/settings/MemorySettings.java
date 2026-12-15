@@ -12,6 +12,7 @@ final class MemorySettings implements SettingsManager {
 
 	private final Map<String, Settings> stored = new HashMap<>();
 	boolean failing;
+	boolean failingWrites;
 
 	@Override
 	public synchronized Settings getSettings(String namespace)
@@ -32,7 +33,7 @@ final class MemorySettings implements SettingsManager {
 	@Override
 	public synchronized void mergeSettings(Settings s, String namespace)
 			throws DbException {
-		if (failing) throw new DbException();
+		if (failing || failingWrites) throw new DbException();
 		Settings target = stored.get(namespace);
 		if (target == null) {
 			target = new Settings();
@@ -50,7 +51,7 @@ final class MemorySettings implements SettingsManager {
 	@Override
 	public synchronized void mergeSettings(Map<String, Settings> byNamespace)
 			throws DbException {
-		if (failing) throw new DbException();
+		if (failing || failingWrites) throw new DbException();
 		for (Map.Entry<String, Settings> e : byNamespace.entrySet()) {
 			mergeSettings(e.getValue(), e.getKey());
 		}

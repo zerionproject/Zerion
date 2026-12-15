@@ -19,6 +19,7 @@ final class HighSecurity {
 
 	static final String PREF_ON = "hs_on";
 	static final String PREF_WAS = "hs_was_";
+	static final String PREF_SET = "hs_set_";
 	static final int LONGEST_LOCK_MINUTES = 5;
 	static final String DEFAULT_LOCK_MINUTES = "5";
 
@@ -86,6 +87,14 @@ final class HighSecurity {
 		String rememberedKey() {
 			return PREF_WAS + id;
 		}
+
+		String writtenKey() {
+			return PREF_SET + id;
+		}
+
+		boolean phoneWide() {
+			return place == Place.DEVICE;
+		}
 	}
 
 	static int minutes(String value) {
@@ -124,6 +133,12 @@ final class HighSecurity {
 			return v == null || v.isEmpty() ? null : v;
 		}
 
+		@Nullable
+		String wrote(Item item) {
+			String v = state.get(item.writtenKey());
+			return v == null || v.isEmpty() ? null : v;
+		}
+
 		boolean applied(Item item) {
 			return on() && remembered(item) != null;
 		}
@@ -153,6 +168,7 @@ final class HighSecurity {
 	static final class Plan {
 
 		final Map<Item, String> writes = new EnumMap<>(Item.class);
+		final Set<Item> kept = EnumSet.noneOf(Item.class);
 		final Settings state = new Settings();
 		final boolean turningOn;
 
@@ -184,10 +200,10 @@ final class HighSecurity {
 		for (Item item : Item.values()) {
 			if (item.mayBeSkipped() && unavailable.contains(item)) continue;
 			String current = s.value(item);
+			String target = item.strictFrom(current);
 			if (!s.applied(item)) plan.state.put(item.rememberedKey(), current);
-			if (!item.isStrict(current)) {
-				plan.writes.put(item, item.strictFrom(current));
-			}
+			plan.state.put(item.writtenKey(), target);
+			if (!target.equals(current)) plan.writes.put(item, target);
 		}
 		return plan;
 	}
@@ -197,11 +213,18 @@ final class HighSecurity {
 		plan.state.putBoolean(PREF_ON, false);
 		for (Item item : Item.values()) {
 			plan.state.put(item.rememberedKey(), "");
+			plan.state.put(item.writtenKey(), "");
 			if (!restore) continue;
 			String was = s.remembered(item);
 			if (was == null) continue;
 			if (item == Item.USB_SIGN_OUT && s.usbWipes) continue;
-			if (!was.equals(s.value(item))) plan.writes.put(item, was);
+			String current = s.value(item);
+			if (was.equals(current)) continue;
+			if (!current.equals(s.wrote(item))) {
+				plan.kept.add(item);
+				continue;
+			}
+			plan.writes.put(item, was);
 		}
 		return plan;
 	}

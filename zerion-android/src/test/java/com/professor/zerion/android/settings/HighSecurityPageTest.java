@@ -57,6 +57,7 @@ public class HighSecurityPageTest {
 	private SharedPreferences profile;
 	private BruteForceProtection erase;
 	private boolean tamperPasses = true;
+	private boolean screenLock = true;
 
 	@Before
 	public void setUp() {
@@ -98,7 +99,7 @@ public class HighSecurityPageTest {
 				R.string.hs_confirm_on_cover)));
 		assertTrue(message, message.contains(page.getString(
 				R.string.hs_confirm_on_sign_out)));
-		assertFalse(toggle.isChecked());
+		assertTrue(toggle.isChecked());
 		assertNull(database.get(SETTINGS_NAMESPACE, HighSecurity.PREF_ON));
 
 		confirm.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
@@ -146,7 +147,18 @@ public class HighSecurityPageTest {
 		assertEquals(page.getString(R.string.hs_off_keep),
 				ask.getButton(DialogInterface.BUTTON_NEGATIVE).getText()
 						.toString());
-		assertTrue(toggle.isChecked());
+		assertFalse(toggle.isChecked());
+		String message = message(ask);
+		assertTrue(message, message.contains(page.getString(
+				R.string.hs_off_changes)));
+		assertTrue(message, message.contains(page.getString(
+				R.string.hs_value_line,
+				page.getString(R.string.pref_screenshot_protection_title),
+				page.getString(R.string.off))));
+		assertTrue(message, message.contains(page.getString(
+				R.string.hs_off_phone_wide)));
+		assertFalse(message, message.contains(page.getString(
+				R.string.hs_off_kept)));
 		ask.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
 		idle();
 
@@ -242,12 +254,78 @@ public class HighSecurityPageTest {
 		idle();
 		assertFalse(device.getBoolean(
 				HardenedModeEvaluator.PREF_HARDENED_TAMPER, false));
-		assertEquals(page.getString(R.string.hs_status_on),
+		assertEquals(page.getString(R.string.hs_status_on_limited),
 				text(page, R.id.hs_status));
+		assertEquals(page.getString(R.string.hs_status_on_limited_detail),
+				text(page, R.id.hs_status_detail));
 		TextView note = row(page, Item.TAMPER_CHECK)
 				.findViewById(R.id.hs_item_note);
 		assertEquals(page.getString(R.string.hs_note_not_used),
 				note.getText().toString());
+		TextView chip = page.requireActivity().findViewById(R.id.st_header_chip);
+		assertEquals(page.getString(R.string.hs_status_on_limited),
+				chip.getText().toString());
+	}
+
+	@Test
+	public void withoutAScreenLockTheLockRowsSayWhyAndItIsNotShownAsFullyOn() {
+		screenLock = false;
+		stores().turnOn(Collections.emptySet());
+		HighSecurityFragment page = host();
+		assertEquals(page.getString(R.string.hs_status_on_limited),
+				text(page, R.id.hs_status));
+		for (Item item : new Item[] {Item.APP_LOCK, Item.SIGN_OUT_ON_TIMEOUT}) {
+			TextView note = row(page, item).findViewById(R.id.hs_item_note);
+			assertEquals(item.name(), View.VISIBLE, note.getVisibility());
+			assertEquals(item.name(),
+					page.getString(R.string.hs_note_needs_screen_lock),
+					note.getText().toString());
+		}
+	}
+
+	@Test
+	public void restoreListsWhatChangesAndLeavesWhatYouChangedYourself()
+			throws Exception {
+		org.zerionproject.core.api.settings.Settings lock =
+				new org.zerionproject.core.api.settings.Settings();
+		lock.putInt(SecurityFragment.PREF_SCREEN_LOCK_TIMEOUT, 60);
+		database.mergeSettings(lock, SETTINGS_NAMESPACE);
+		stores().turnOn(Collections.emptySet());
+		lock.putInt(SecurityFragment.PREF_SCREEN_LOCK_TIMEOUT, 1);
+		database.mergeSettings(lock, SETTINGS_NAMESPACE);
+		HighSecurityFragment page = host();
+		press(view(page, R.id.hs_switch));
+		AlertDialog ask = latestDialog();
+		String message = message(ask);
+		assertTrue(message, message.contains(page.getString(
+				R.string.hs_off_kept)));
+		assertTrue(message, message.contains("\u2022 " + page.getString(
+				R.string.pref_lock_timeout_title)));
+		assertTrue(message, message.contains(page.getString(
+				R.string.hs_value_line, page.getString(R.string.pref_lock_title),
+				page.getString(R.string.off))));
+		ask.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+		idle();
+		assertEquals("1", database.get(SETTINGS_NAMESPACE,
+				SecurityFragment.PREF_SCREEN_LOCK_TIMEOUT));
+		assertEquals("false", database.get(SETTINGS_NAMESPACE,
+				SecurityFragment.PREF_SCREEN_LOCK));
+	}
+
+	@Test
+	public void aRestoreThatCouldNotBeSavedIsNotShownAsChangedByHand() {
+		stores().turnOn(Collections.emptySet());
+		HighSecurityFragment page = host();
+		database.failingWrites = true;
+		press(view(page, R.id.hs_switch));
+		latestDialog().getButton(DialogInterface.BUTTON_POSITIVE)
+				.performClick();
+		idle();
+		TextView note = row(page, Item.TYPING).findViewById(R.id.hs_item_note);
+		assertEquals(View.VISIBLE, note.getVisibility());
+		assertEquals(page.getString(R.string.hs_note_not_saved),
+				note.getText().toString());
+		assertTrue(((CompoundButton) view(page, R.id.hs_switch)).isChecked());
 	}
 
 	@Test
@@ -304,8 +382,27 @@ public class HighSecurityPageTest {
 		press(usb);
 		assertFalse(device.getBoolean(
 				HardenedModeEvaluator.PREF_HARDENED_USB_PANIC_WIPE, true));
+		assertTrue(device.getBoolean(
+				HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, false));
+	}
+
+	@Test
+	public void turningErasingOverUsbOffKeepsASignOutYouTurnedOnYourself() {
+		device.edit()
+				.putBoolean(HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, true)
+				.putBoolean(HardenedModeEvaluator.PREF_HARDENED_USB_PANIC_WIPE,
+						true)
+				.commit();
+		HighSecurityFragment page = host();
+		CompoundButton usb = view(page, R.id.hs_erase_usb_switch);
+		assertTrue(usb.isChecked());
+		press(usb);
+		assertFalse(usb.isChecked());
 		assertFalse(device.getBoolean(
-				HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, true));
+				HardenedModeEvaluator.PREF_HARDENED_USB_PANIC_WIPE, true));
+		assertTrue(device.getBoolean(
+				HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, false));
+		assertNull(database.get(SETTINGS_NAMESPACE, HighSecurity.PREF_ON));
 	}
 
 	@Test
@@ -370,6 +467,7 @@ public class HighSecurityPageTest {
 		HighSecurityFragment page = new HighSecurityFragment();
 		page.stores = stores();
 		page.background = Runnable::run;
+		page.io = Runnable::run;
 		page.bruteForce = erase;
 		page.accountManager = mock(AccountManager.class);
 		page.checks = new HighSecurityFragment.Checks() {
@@ -380,7 +478,7 @@ public class HighSecurityPageTest {
 
 			@Override
 			public boolean hasScreenLock() {
-				return true;
+				return screenLock;
 			}
 
 			@Override

@@ -231,4 +231,67 @@ public class HighSecurityTest {
 		assertFalse(status.changed());
 		assertFalse(status.fullyOn());
 	}
+
+	@Test
+	public void restoringLeavesValuesChangedOnPurposeWhileOn() {
+		Map<Item, String> values = defaults();
+		values.put(Item.LOCK_TIMEOUT, "60");
+		values.put(Item.SCREENSHOTS, "false");
+		Snapshot before = snapshot(values, new Settings());
+		Snapshot on = after(before, HighSecurity.turnOn(before,
+				Collections.emptySet()));
+		Map<Item, String> changed = new EnumMap<>(on.values);
+		changed.put(Item.LOCK_TIMEOUT, "1");
+		changed.put(Item.COVER_TRAFFIC, "false");
+		Snapshot byHand = new Snapshot(changed, on.state, false);
+		Plan restore = HighSecurity.turnOff(byHand, true);
+		assertFalse(restore.writes.containsKey(Item.LOCK_TIMEOUT));
+		assertFalse(restore.writes.containsKey(Item.COVER_TRAFFIC));
+		assertEquals(EnumSet.of(Item.LOCK_TIMEOUT), restore.kept);
+		assertEquals("false", restore.writes.get(Item.SCREENSHOTS));
+		assertEquals("false", restore.writes.get(Item.APP_LOCK));
+		Snapshot off = after(byHand, restore);
+		assertEquals("1", off.value(Item.LOCK_TIMEOUT));
+		assertNull(off.wrote(Item.LOCK_TIMEOUT));
+	}
+
+	@Test
+	public void aPhoneWideSettingRestoredByAnotherAccountShowsAsChanged() {
+		Map<Item, String> phone = defaults();
+		phone.put(Item.SCREENSHOTS, "false");
+		Snapshot first = snapshot(phone, new Settings());
+		Snapshot firstOn = after(first, HighSecurity.turnOn(first,
+				Collections.emptySet()));
+		Map<Item, String> secondValues = new EnumMap<>(Item.class);
+		for (Item item : Item.values()) {
+			secondValues.put(item, item.phoneWide() ? firstOn.value(item)
+					: item.byDefault);
+		}
+		Snapshot second = snapshot(secondValues, new Settings());
+		Snapshot secondOn = after(second, HighSecurity.turnOn(second,
+				Collections.emptySet()));
+		assertEquals("true", secondOn.remembered(Item.SCREENSHOTS));
+
+		Plan firstOff = HighSecurity.turnOff(firstOn, true);
+		assertEquals("false", firstOff.writes.get(Item.SCREENSHOTS));
+		Map<Item, String> now = new EnumMap<>(secondOn.values);
+		now.put(Item.SCREENSHOTS, firstOff.writes.get(Item.SCREENSHOTS));
+		Status seenBySecond = HighSecurity.status(
+				new Snapshot(now, secondOn.state, false));
+		assertTrue(seenBySecond.changed());
+		assertFalse(seenBySecond.fullyOn());
+		assertEquals(EnumSet.of(Item.SCREENSHOTS), seenBySecond.loosened);
+	}
+
+	@Test
+	public void onlyScreenshotsTamperAndUsbArePhoneWide() {
+		assertEquals(EnumSet.of(Item.SCREENSHOTS, Item.TAMPER_CHECK,
+				Item.USB_SIGN_OUT), phoneWide());
+	}
+
+	private static EnumSet<Item> phoneWide() {
+		EnumSet<Item> out = EnumSet.noneOf(Item.class);
+		for (Item item : Item.values()) if (item.phoneWide()) out.add(item);
+		return out;
+	}
 }

@@ -380,7 +380,9 @@ public class SecurityFragment extends Fragment {
 			mainHandler.post(() -> {
 				if (!isAdded() || getView() == null) return;
 				highSecurityValue.setText(shown == null ? ""
-						: getString(HighSecurityFragment.statusLabel(shown)));
+						: getString(HighSecurityFragment.statusLabel(shown,
+						com.professor.zerion.android.util.UiUtils
+								.hasScreenLock(requireContext()))));
 			});
 		});
 	}
