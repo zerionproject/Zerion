@@ -12,6 +12,7 @@ public final class RlpStrictDecoder {
 
 	public static final int MAX_DEPTH = 32;
 	public static final int MAX_INPUT = 4 * 1024 * 1024;
+	public static final int MAX_ITEMS = 16 * 1024;
 
 	public static final class Item {
 
@@ -63,6 +64,7 @@ public final class RlpStrictDecoder {
 	}
 
 	private final byte[] in;
+	private int count;
 
 	private RlpStrictDecoder(byte[] in) {
 		this.in = in;
@@ -83,6 +85,7 @@ public final class RlpStrictDecoder {
 	private Item item(int pos, int limit, int depth, int[] end)
 			throws EthDecodeException {
 		if (depth > MAX_DEPTH) throw new EthDecodeException("depth");
+		if (++count > MAX_ITEMS) throw new EthDecodeException("items");
 		if (pos >= limit) throw new EthDecodeException("truncated");
 		int prefix = in[pos] & 0xFF;
 		if (prefix < Rlp.STRING_OFFSET) {

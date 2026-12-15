@@ -93,6 +93,19 @@ public class EthSelfCheckTest {
 		mutated(other, tx, OWN, "other chain");
 	}
 
+	@Test
+	public void oversizedOrTruncatedBytesAreRefusedAndDestroyed()
+			throws Exception {
+		EthTx tx = reviewed();
+		byte[] signed = tx.sign(KEY).encoded();
+		byte[] oversized = new byte[EthTx.MAX_SIGNED + 1];
+		System.arraycopy(signed, 0, oversized, 0, signed.length);
+		mutated(oversized, tx, OWN, "oversized");
+		byte[] truncated = java.util.Arrays.copyOf(signed, signed.length - 1);
+		mutated(truncated, tx, OWN, "truncated");
+		mutated(new byte[0], tx, OWN, "empty");
+	}
+
 	private static void mutated(byte[] bytes, EthTx reviewed,
 			EthAddress sender, String label) {
 		try {

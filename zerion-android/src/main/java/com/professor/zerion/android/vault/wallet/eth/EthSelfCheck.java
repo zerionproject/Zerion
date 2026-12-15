@@ -76,8 +76,7 @@ public final class EthSelfCheck {
 			if (!checkRlp()) return false;
 			if (!checkEip155(key)) return false;
 			return checkEip1559(key);
-		} catch (RuntimeException | ExceptionInInitializerError
-				| EthDecodeException e) {
+		} catch (RuntimeException | LinkageError | EthDecodeException e) {
 			return false;
 		} finally {
 			Arrays.fill(key, (byte) 0);
@@ -143,13 +142,9 @@ public final class EthSelfCheck {
 
 	public static byte[] verifySigned(byte[] signedBytes, EthTx reviewed,
 			EthAddress sender) throws GeneralSecurityException {
+		boolean ok = false;
 		try {
 			require();
-		} catch (GeneralSecurityException e) {
-			Arrays.fill(signedBytes, (byte) 0);
-			throw e;
-		}
-		try {
 			if (reviewed.chainId() != EthTx.MAINNET_CHAIN_ID) {
 				throw new TransactionMutatedException();
 			}
@@ -168,13 +163,13 @@ public final class EthSelfCheck {
 			if (!Arrays.equals(decoded.encoded(), signedBytes)) {
 				throw new TransactionMutatedException();
 			}
-			return Keccak.hash(signedBytes);
-		} catch (EthDecodeException | RuntimeException e) {
-			Arrays.fill(signedBytes, (byte) 0);
+			byte[] hash = Keccak.hash(signedBytes);
+			ok = true;
+			return hash;
+		} catch (EthDecodeException | RuntimeException | LinkageError e) {
 			throw new TransactionMutatedException();
-		} catch (TransactionMutatedException e) {
-			Arrays.fill(signedBytes, (byte) 0);
-			throw e;
+		} finally {
+			if (!ok) Arrays.fill(signedBytes, (byte) 0);
 		}
 	}
 }

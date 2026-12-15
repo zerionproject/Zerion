@@ -43,8 +43,10 @@ public final class Erc20Calls {
 	public static final String DEPOSIT_WITH_EXPIRY_HEX = "44bc937b";
 
 	public static final int MAX_MEMO = 250;
-	public static final BigInteger MAX_APPROVE =
-			BigInteger.ONE.shiftLeft(128).subtract(BigInteger.ONE);
+	public static final BigInteger MAX_APPROVE_18_DECIMALS =
+			BigInteger.ONE.shiftLeft(96).subtract(BigInteger.ONE);
+	public static final BigInteger MAX_APPROVE_6_DECIMALS =
+			BigInteger.ONE.shiftLeft(64).subtract(BigInteger.ONE);
 	public static final BigInteger MAX_EXPIRATION =
 			BigInteger.valueOf(Long.MAX_VALUE);
 
@@ -132,8 +134,15 @@ public final class Erc20Calls {
 				Abi.Arg.uint256(amount));
 	}
 
-	public static byte[] approve(EthAddress spender, BigInteger amount) {
-		checkApprove(amount);
+	public static BigInteger maxApprove(int tokenDecimals) {
+		if (tokenDecimals == 18) return MAX_APPROVE_18_DECIMALS;
+		if (tokenDecimals == 6) return MAX_APPROVE_6_DECIMALS;
+		throw new IllegalArgumentException("token decimals");
+	}
+
+	public static byte[] approve(EthAddress spender, BigInteger amount,
+			BigInteger expected, int tokenDecimals) {
+		checkApprove(amount, expected, tokenDecimals);
 		return Abi.call(APPROVE.clone(), Abi.Arg.address(spender),
 				Abi.Arg.uint256(amount));
 	}
@@ -194,12 +203,14 @@ public final class Erc20Calls {
 				Abi.wordUint(calldata, 4 + Abi.WORD));
 	}
 
-	public static Approve decodeApprove(byte[] calldata)
-			throws EthDecodeException {
+	public static Approve decodeApprove(byte[] calldata, BigInteger expected,
+			int tokenDecimals) throws EthDecodeException {
 		checkSelector(calldata, APPROVE, TWO_WORD_CALL);
 		BigInteger amount = Abi.wordUint(calldata, 4 + Abi.WORD);
-		if (amount.compareTo(MAX_APPROVE) > 0) {
-			throw new EthDecodeException("unlimited approval");
+		try {
+			checkApprove(amount, expected, tokenDecimals);
+		} catch (IllegalArgumentException e) {
+			throw new EthDecodeException("approval amount");
 		}
 		return new Approve(Abi.wordAddress(calldata, 4), amount);
 	}
@@ -241,8 +252,13 @@ public final class Erc20Calls {
 		}
 	}
 
-	private static void checkApprove(BigInteger amount) {
-		if (amount.signum() < 0 || amount.compareTo(MAX_APPROVE) > 0) {
+	private static void checkApprove(BigInteger amount, BigInteger expected,
+			int tokenDecimals) {
+		BigInteger max = maxApprove(tokenDecimals);
+		if (expected.signum() < 0 || expected.compareTo(max) > 0) {
+			throw new IllegalArgumentException("approval amount");
+		}
+		if (amount.signum() != 0 && !amount.equals(expected)) {
 			throw new IllegalArgumentException("approval amount");
 		}
 	}
