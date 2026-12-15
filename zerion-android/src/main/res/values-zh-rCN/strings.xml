@@ -611,7 +611,6 @@
 	<string name="conversation_subtitle_online">在线 · 端到端加密</string>
 	<string name="conversation_subtitle_online_mesh">通过网状网络在线 · 端到端加密</string>
 	<string name="unlock_subtitle">使用你的指纹或设备凭据</string>
-	<string name="splash_tagline">通过 Tor 进行私密通信</string>
 	<string name="setup_step_indicator">第 %1$d 步，共 %2$d 步</string>
 	<string name="change_password_summary">更新你的账户密码</string>
 	<string name="settings_section_about">关于</string>

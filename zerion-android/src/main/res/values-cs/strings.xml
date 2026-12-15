@@ -859,7 +859,6 @@
 	<string name="conversation_subtitle_online">Online · Koncově šifrováno</string>
 	<string name="conversation_subtitle_online_mesh">Online přes síť mesh · Koncově šifrováno</string>
 	<string name="unlock_subtitle">Použijte otisk prstu nebo zámek obrazovky zařízení</string>
-	<string name="splash_tagline">Soukromé zprávy přes Tor</string>
 	<string name="setup_step_indicator">Krok %1$d z %2$d</string>
 	<string name="change_password_summary">Změnit heslo k účtu</string>
 	<string name="settings_section_about">O APLIKACI</string>

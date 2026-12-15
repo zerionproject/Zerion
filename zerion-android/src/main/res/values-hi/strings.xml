@@ -884,7 +884,6 @@
 	<string name="conversation_subtitle_online">ऑनलाइन · एंड-टू-एंड एन्क्रिप्टेड</string>
 	<string name="conversation_subtitle_online_mesh">मेश के ज़रिए ऑनलाइन · एंड-टू-एंड एन्क्रिप्टेड</string>
 	<string name="unlock_subtitle">अपना फ़िंगरप्रिंट या डिवाइस क्रेडेंशियल इस्तेमाल करें</string>
-	<string name="splash_tagline">Tor पर निजी मैसेजिंग</string>
 	<string name="setup_step_indicator">%2$d में से चरण %1$d</string>
 	<string name="change_password_summary">अपने खाते का पासवर्ड बदलें</string>
 	<string name="settings_section_about">ऐप के बारे में</string>

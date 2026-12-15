@@ -134,7 +134,6 @@
 	<string name="conversation_subtitle_online">Online · End-to-end encrypted</string>
 	<string name="conversation_subtitle_online_mesh">Online via mesh · End-to-end encrypted</string>
 	<string name="unlock_subtitle">Use your fingerprint or device credentials</string>
-	<string name="splash_tagline">Private messaging over Tor</string>
 	<string name="setup_step_indicator">Step %1$d of %2$d</string>
 	<string name="change_password_summary">Update your account password</string>
 	<string name="settings_section_about">ABOUT</string>

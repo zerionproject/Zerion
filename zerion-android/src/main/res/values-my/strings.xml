@@ -799,7 +799,6 @@
 	<string name="conversation_subtitle_online">လိုင်းတက်နေသည် · အစမှအဆုံး ကုဒ်ဝှက်ထားသည်</string>
 	<string name="conversation_subtitle_online_mesh">မက်ရှ်မှတစ်ဆင့် လိုင်းတက်နေသည် · အစမှအဆုံး ကုဒ်ဝှက်ထားသည်</string>
 	<string name="unlock_subtitle">သင်၏ လက်ဗွေ သို့မဟုတ် စက်၏ သော့ဖွင့်ကုဒ်ကို သုံးပါ</string>
-	<string name="splash_tagline">Tor မှတစ်ဆင့် ကိုယ်ရေးလုံခြုံသော မက်ဆေ့ချ်ပို့ခြင်း</string>
 	<string name="setup_step_indicator">အဆင့် %2$d ခုအနက် %1$d</string>
 	<string name="change_password_summary">သင့်အကောင့် စကားဝှက်ကို ပြောင်းပါ</string>
 	<string name="settings_section_about">အကြောင်း</string>

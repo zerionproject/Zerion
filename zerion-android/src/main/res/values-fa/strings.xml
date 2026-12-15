@@ -820,7 +820,6 @@
 	<string name="conversation_subtitle_online">آنلاین · رمزگذاری سرتاسری</string>
 	<string name="conversation_subtitle_online_mesh">آنلاین از طریق شبکه مش · رمزگذاری سرتاسری</string>
 	<string name="unlock_subtitle">از اثر انگشت یا قفل صفحه دستگاه خود استفاده کنید</string>
-	<string name="splash_tagline">پیام‌رسانی خصوصی از طریق Tor</string>
 	<string name="setup_step_indicator">مرحله %1$d از %2$d</string>
 	<string name="change_password_summary">رمز عبور حساب کاربری خود را تغییر دهید</string>
 	<string name="settings_section_about">درباره</string>

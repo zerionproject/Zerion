@@ -727,7 +727,6 @@
 	<string name="conversation_subtitle_online">Na vezi · Šifrovano od kraja do kraja</string>
 	<string name="conversation_subtitle_online_mesh">Na vezi preko mesh mreže · Šifrovano od kraja do kraja</string>
 	<string name="unlock_subtitle">Koristi otisak prsta ili akreditive uređaja</string>
-	<string name="splash_tagline">Privatna razmena poruka preko Tor mreže</string>
 	<string name="setup_step_indicator">Korak %1$d od %2$d</string>
 	<string name="change_password_summary">Promeni lozinku naloga</string>
 	<string name="settings_section_about">O APLIKACIJI</string>

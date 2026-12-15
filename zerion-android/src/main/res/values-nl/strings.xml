@@ -604,7 +604,6 @@
 	<string name="conversation_subtitle_online">Online · End-to-end versleuteld</string>
 	<string name="conversation_subtitle_online_mesh">Online via mesh · End-to-end versleuteld</string>
 	<string name="unlock_subtitle">Gebruik je vingerafdruk of apparaatgegevens</string>
-	<string name="splash_tagline">Privéberichten via Tor</string>
 	<string name="setup_step_indicator">Stap %1$d van %2$d</string>
 	<string name="change_password_summary">Werk het wachtwoord van je account bij</string>
 	<string name="settings_section_about">OVER</string>

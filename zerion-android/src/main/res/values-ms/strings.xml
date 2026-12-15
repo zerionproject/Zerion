@@ -496,7 +496,6 @@
 	<string name="conversation_subtitle_online">Dalam talian · Disulitkan hujung ke hujung</string>
 	<string name="conversation_subtitle_online_mesh">Dalam talian melalui mesh · Disulitkan hujung ke hujung</string>
 	<string name="unlock_subtitle">Gunakan cap jari atau bukti kelayakan peranti anda</string>
-	<string name="splash_tagline">Pemesejan peribadi melalui Tor</string>
 	<string name="setup_step_indicator">Langkah %1$d daripada %2$d</string>
 	<string name="change_password_summary">Kemas kini kata laluan akaun anda</string>
 	<string name="settings_section_about">PERIHAL</string>

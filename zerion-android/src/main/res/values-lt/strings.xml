@@ -970,7 +970,6 @@
 	<string name="conversation_subtitle_online">Tinkle · Ištisai šifruota</string>
 	<string name="conversation_subtitle_online_mesh">Tinkle per mesh tinklą · Ištisai šifruota</string>
 	<string name="unlock_subtitle">Naudokite piršto atspaudą arba įrenginio prisijungimo duomenis</string>
-	<string name="splash_tagline">Privatus susirašinėjimas per Tor</string>
 	<string name="setup_step_indicator">%1$d žingsnis iš %2$d</string>
 	<string name="change_password_summary">Pakeiskite paskyros slaptažodį</string>
 	<string name="settings_section_about">APIE</string>

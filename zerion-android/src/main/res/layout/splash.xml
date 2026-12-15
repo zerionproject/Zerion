@@ -1,85 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:id="@+id/spLoading"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
-	android:background="@drawable/bg_zerion_gradient">
-
-	<com.professor.zerion.android.view.ParticleFieldView
-		android:id="@+id/particle_field_view"
-		android:layout_width="match_parent"
-		android:layout_height="match_parent" />
+	android:background="@drawable/bg_window"
+	android:clipChildren="false">
 
 	<LinearLayout
-		android:layout_width="wrap_content"
+		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_gravity="center"
+		android:clipChildren="false"
 		android:gravity="center_horizontal"
 		android:orientation="vertical">
 
-		<LinearLayout
-			android:id="@+id/logoView"
-			android:layout_width="wrap_content"
+		<com.professor.zerion.android.splash.ZerionMarkView
+			android:id="@+id/spMark"
+			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:alpha="0"
-			android:contentDescription="@string/app_name"
-			android:gravity="center_horizontal"
-			android:orientation="vertical">
-
-			<FrameLayout
-				android:layout_width="176dp"
-				android:layout_height="176dp"
-				android:importantForAccessibility="noHideDescendants">
-
-				<View
-					android:layout_width="match_parent"
-					android:layout_height="match_parent"
-					android:alpha="0.35"
-					android:background="@drawable/bg_lock_ring" />
-
-				<View
-					android:layout_width="128dp"
-					android:layout_height="128dp"
-					android:layout_gravity="center"
-					android:alpha="0.6"
-					android:background="@drawable/bg_lock_ring" />
-
-				<ImageView
-					android:layout_width="56dp"
-					android:layout_height="56dp"
-					android:layout_gravity="center"
-					android:importantForAccessibility="no"
-					android:src="@drawable/logo"
-					app:tint="?attr/zerionColorAccentIcon" />
-
-			</FrameLayout>
-
-			<TextView
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="32dp"
-				android:fontFamily="@font/space_grotesk"
-				android:importantForAccessibility="no"
-				android:includeFontPadding="false"
-				android:text="@string/app_name"
-				android:textColor="?attr/zerionColorOnSurface"
-				android:textFontWeight="700"
-				android:textSize="40sp" />
-
-		</LinearLayout>
+			android:importantForAccessibility="no" />
 
 		<TextView
-			android:id="@+id/splashTagline"
+			android:id="@+id/spStatus"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:layout_marginTop="12dp"
-			android:alpha="0"
-			android:letterSpacing="0.12"
-			android:text="@string/splash_tagline"
+			android:layout_marginTop="26dp"
+			android:fontFamily="@font/plex_mono_regular"
+			android:letterSpacing="0.24"
+			android:text="@string/sp_starting"
 			android:textAllCaps="true"
-			android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
-			android:textColor="?attr/zerionColorAccentText"
-			android:textSize="12sp" />
+			android:textAppearance="@style/TextAppearance.Zerion.Meta"
+			android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
 	</LinearLayout>
 

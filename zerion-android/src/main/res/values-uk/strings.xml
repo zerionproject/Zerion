@@ -967,7 +967,6 @@
 	<string name="conversation_subtitle_online">У мережі · Наскрізне шифрування</string>
 	<string name="conversation_subtitle_online_mesh">У мережі через mesh · Наскрізне шифрування</string>
 	<string name="unlock_subtitle">Використайте відбиток пальця або спосіб розблокування пристрою</string>
-	<string name="splash_tagline">Приватне листування через Tor</string>
 	<string name="setup_step_indicator">Крок %1$d з %2$d</string>
 	<string name="change_password_summary">Оновіть пароль облікового запису</string>
 	<string name="settings_section_about">ПРО ЗАСТОСУНОК</string>

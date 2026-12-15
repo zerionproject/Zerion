@@ -337,7 +337,6 @@
 	<string name="conversation_subtitle_online">En llinia · Cifráu de puntu a puntu</string>
 	<string name="conversation_subtitle_online_mesh">En llinia pela rede en malla · Cifráu de puntu a puntu</string>
 	<string name="unlock_subtitle">Usa la to buelga dixital o les credenciales del dispositivu</string>
-	<string name="splash_tagline">Mensaxería privada per Tor</string>
 	<string name="setup_step_indicator">Pasu %1$d de %2$d</string>
 	<string name="change_password_summary">Anova la contraseña de la cuenta</string>
 	<string name="settings_section_about">TOCANTE A</string>

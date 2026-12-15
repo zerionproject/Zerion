@@ -970,7 +970,6 @@
 	<string name="conversation_subtitle_online">Online · Šifrované end-to-end</string>
 	<string name="conversation_subtitle_online_mesh">Online cez mesh · Šifrované end-to-end</string>
 	<string name="unlock_subtitle">Použite odtlačok prsta alebo prihlasovacie údaje zariadenia</string>
-	<string name="splash_tagline">Súkromné správy cez Tor</string>
 	<string name="setup_step_indicator">Krok %1$d z %2$d</string>
 	<string name="change_password_summary">Zmeňte heslo svojho účtu</string>
 	<string name="settings_section_about">O APLIKÁCII</string>

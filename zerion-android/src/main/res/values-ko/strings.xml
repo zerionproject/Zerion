@@ -542,7 +542,6 @@
 	<string name="conversation_subtitle_online">온라인 · 종단 간 암호화됨</string>
 	<string name="conversation_subtitle_online_mesh">메시로 온라인 · 종단 간 암호화됨</string>
 	<string name="unlock_subtitle">지문 또는 기기 자격 증명을 사용하세요</string>
-	<string name="splash_tagline">Tor를 통한 비공개 메시징</string>
 	<string name="setup_step_indicator">%2$d단계 중 %1$d단계</string>
 	<string name="change_password_summary">계정 비밀번호 업데이트</string>
 	<string name="settings_section_about">정보</string>

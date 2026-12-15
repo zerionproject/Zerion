@@ -1,16 +1,15 @@
 package com.professor.zerion.android.splash;
 
-import android.animation.AnimatorSet;
-import android.animation.ObjectAnimator;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.transition.Fade;
 import android.view.View;
 import android.view.WindowManager;
-import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
 
 import org.zerionproject.core.api.account.AccountManager;
 import org.zerionproject.core.api.lifecycle.LifecycleManager;
@@ -24,6 +23,8 @@ import org.briarproject.nullsafety.ParametersNotNullByDefault;
 import javax.annotation.Nullable;
 import javax.inject.Inject;
 
+import androidx.core.view.OneShotPreDrawListener;
+
 import static android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP;
 import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
 import static com.professor.zerion.android.ZerionApplication.ENTRY_ACTIVITY;
@@ -32,7 +33,15 @@ import static com.professor.zerion.android.ZerionApplication.ENTRY_ACTIVITY;
 @ParametersNotNullByDefault
 public class SplashScreenActivity extends BaseActivity {
 
+	private static final long STATUS_DELAY_MS = 200;
+	private static final long STATUS_FADE_MS = 450;
+	private static final float STATUS_RISE_DP = 6f;
+	private static final long BOUND_SLACK_MS = 100;
+
+	private static volatile boolean shownThisProcess = false;
+
 	private final Handler mainHandler = new Handler(Looper.getMainLooper());
+	private boolean movedOn = false;
 
 	@Inject
 	protected AccountManager accountManager;
@@ -92,70 +101,71 @@ public class SplashScreenActivity extends BaseActivity {
 		});
 
 		if (accountManager.hasDatabaseKey()) {
-			startNextActivity(ENTRY_ACTIVITY);
+			startNextActivity(ENTRY_ACTIVITY, false);
 			finish();
 		} else {
 			setContentView(R.layout.splash);
+			boolean playing = showLoading();
+			long shownAt = SystemClock.uptimeMillis();
 
-			applyLogoDecodeEffect();
-
-			int duration =
-					getResources().getInteger(R.integer.splashScreenDuration);
-			mainHandler.postDelayed(() -> {
-				if (isFinishing()) return;
-
-					startNextActivity(ENTRY_ACTIVITY);
-				supportFinishAfterTransition();
-			}, duration);
+			View decor = getWindow().getDecorView();
+			OneShotPreDrawListener.add(decor, () -> decor.post(() ->
+					afterFirstFrame(holdMs(playing,
+							SystemClock.uptimeMillis() - shownAt))));
+			mainHandler.postDelayed(this::moveOn, latestMs(playing,
+					getResources().getInteger(R.integer.splashScreenDuration)));
 		}
 	}
 
-	private void applyLogoDecodeEffect() {
-		View logo = findViewById(R.id.logoView);
-		View tagline = findViewById(R.id.splashTagline);
-		if (logo == null) return;
+	static long holdMs(boolean playing, long sinceShownMs) {
+		if (!playing) return 0;
+		return Math.max(0, ZerionMarkView.DRAW_END - sinceShownMs);
+	}
 
-		logo.setAlpha(0f);
-		logo.setScaleX(0.8f);
-		logo.setScaleY(0.8f);
+	static long latestMs(boolean playing, long boundMs) {
+		if (!playing) return boundMs;
+		return Math.max(boundMs, ZerionMarkView.DRAW_END + BOUND_SLACK_MS);
+	}
 
-		ObjectAnimator fadeIn = ObjectAnimator.ofFloat(logo, "alpha", 0f, 1f);
-		fadeIn.setDuration(1000);
-		fadeIn.setInterpolator(new AccelerateDecelerateInterpolator());
-
-		ObjectAnimator scaleX = ObjectAnimator.ofFloat(logo, "scaleX", 0.8f, 1f);
-		scaleX.setDuration(1000);
-		scaleX.setInterpolator(new AccelerateDecelerateInterpolator());
-
-		ObjectAnimator scaleY = ObjectAnimator.ofFloat(logo, "scaleY", 0.8f, 1f);
-		scaleY.setDuration(1000);
-		scaleY.setInterpolator(new AccelerateDecelerateInterpolator());
-
-		AnimatorSet animatorSet = new AnimatorSet();
-		animatorSet.playTogether(fadeIn, scaleX, scaleY);
-		animatorSet.setStartDelay(300);
-		animatorSet.start();
-
-		if (tagline != null) {
-			tagline.setAlpha(0f);
-			tagline.setTranslationY(8f);
-			ObjectAnimator tFade =
-					ObjectAnimator.ofFloat(tagline, "alpha", 0f, 1f);
-			tFade.setDuration(700);
-			tFade.setStartDelay(900);
-			tFade.setInterpolator(new AccelerateDecelerateInterpolator());
-			ObjectAnimator tRise =
-					ObjectAnimator.ofFloat(tagline, "translationY", 8f, 0f);
-			tRise.setDuration(700);
-			tRise.setStartDelay(900);
-			tRise.setInterpolator(new AccelerateDecelerateInterpolator());
-			AnimatorSet tSet = new AnimatorSet();
-			tSet.playTogether(tFade, tRise);
-			tSet.start();
+	private void afterFirstFrame(long holdMs) {
+		if (holdMs <= 0) {
+			moveOn();
+		} else {
+			mainHandler.postDelayed(this::moveOn, holdMs);
 		}
 	}
 
-	private void startNextActivity(Class<? extends Activity> activityClass) {
+	private boolean showLoading() {
+		ZerionMarkView mark = findViewById(R.id.spMark);
+		View status = findViewById(R.id.spStatus);
+		boolean still = shownThisProcess
+				|| !ZerionMarkView.motionAllowed(this);
+		shownThisProcess = true;
+		if (still) {
+			mark.showStill();
+			return false;
+		}
+		mark.play();
+		status.setAlpha(0f);
+		status.setTranslationY(STATUS_RISE_DP
+				* getResources().getDisplayMetrics().density);
+		status.animate().alpha(1f).translationY(0f)
+				.setStartDelay(STATUS_DELAY_MS)
+				.setDuration(STATUS_FADE_MS)
+				.setInterpolator(new DecelerateInterpolator());
+		return true;
+	}
+
+	private void moveOn() {
+		if (movedOn || isFinishing() || isDestroyed()) return;
+		movedOn = true;
+		mainHandler.removeCallbacksAndMessages(null);
+		startNextActivity(ENTRY_ACTIVITY, true);
+		supportFinishAfterTransition();
+	}
+
+	private void startNextActivity(Class<? extends Activity> activityClass,
+			boolean fadeOut) {
 		if (com.professor.zerion.android.util.AppTasks
 				.moveMainTaskToFront(this)) {
 			overridePendingTransition(0, 0);
@@ -164,13 +174,19 @@ public class SplashScreenActivity extends BaseActivity {
 		Intent i = new Intent(this, activityClass);
 		i.addFlags(FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TOP);
 		startActivity(i);
-		overridePendingTransition(0, 0);
+		if (fadeOut) {
+			overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+		} else {
+			overridePendingTransition(0, 0);
+		}
 	}
 
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
 		mainHandler.removeCallbacksAndMessages(null);
+		ZerionMarkView mark = findViewById(R.id.spMark);
+		if (mark != null) mark.stop();
 	}
 
 	@Override
