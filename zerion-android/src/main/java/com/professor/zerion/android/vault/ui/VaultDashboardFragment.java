@@ -253,10 +253,26 @@ public class VaultDashboardFragment extends BaseFragment {
 			View v = inflater.inflate(R.layout.vh_row_wallet, walletRows,
 					false);
 			bindWalletRow(v, row, now);
-			String target = row.coin == com.professor.zerion.android.vault
-					.wallet.WalletCoin.BTC ? TARGET_BITCOIN : TARGET_MONERO;
-			v.setOnClickListener(x -> openWallets(target));
+			String target = targetFor(row.coin);
+			if (target != null) {
+				v.setOnClickListener(x -> openWallets(target));
+			} else {
+				v.setClickable(false);
+			}
 			walletRows.addView(v);
+		}
+	}
+
+	@Nullable
+	static String targetFor(
+			com.professor.zerion.android.vault.wallet.WalletCoin coin) {
+		switch (coin) {
+			case BTC:
+				return TARGET_BITCOIN;
+			case XMR:
+				return TARGET_MONERO;
+			default:
+				return null;
 		}
 	}
 
@@ -271,7 +287,7 @@ public class VaultDashboardFragment extends BaseFragment {
 		TextView balance = v.findViewById(R.id.vh_wallet_balance);
 		TextView fiat = v.findViewById(R.id.vh_wallet_fiat);
 		if (row.showsAmount()) {
-			balance.setText(VaultHomeWallets.amountText(row.coin, row.amount));
+			balance.setText(VaultHomeWallets.amountText(row));
 			balance.setVisibility(View.VISIBLE);
 		} else {
 			balance.setText("");

@@ -5,7 +5,8 @@ import org.briarproject.nullsafety.NotNullByDefault;
 @NotNullByDefault
 public enum WalletCoin {
 	BTC("BTC", "Bitcoin"),
-	XMR("XMR", "Monero");
+	XMR("XMR", "Monero"),
+	ETH("ETH", "Ethereum");
 
 	private final String code;
 	private final String label;

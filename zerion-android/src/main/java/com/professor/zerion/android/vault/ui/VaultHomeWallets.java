@@ -15,8 +15,11 @@ import org.briarproject.nullsafety.NotNullByDefault;
 import org.json.JSONObject;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -45,10 +48,19 @@ public final class VaultHomeWallets {
 		public final long at;
 		public final double fiatRate;
 		public final String currency;
+		public final Map<WalletBalanceCache.Asset, BigInteger> assets;
 
 		Row(WalletCoin coin, @Nullable String walletId, String name,
 				State state, long amount, long at, double fiatRate,
 				String currency) {
+			this(coin, walletId, name, state, amount, at, fiatRate, currency,
+					Collections.emptyMap());
+		}
+
+		Row(WalletCoin coin, @Nullable String walletId, String name,
+				State state, long amount, long at, double fiatRate,
+				String currency,
+				Map<WalletBalanceCache.Asset, BigInteger> assets) {
 			this.coin = coin;
 			this.walletId = walletId;
 			this.name = name;
@@ -57,6 +69,8 @@ public final class VaultHomeWallets {
 			this.at = at;
 			this.fiatRate = fiatRate;
 			this.currency = currency;
+			this.assets = assets.isEmpty() ? Collections.emptyMap()
+					: Collections.unmodifiableMap(new EnumMap<>(assets));
 		}
 
 		public boolean showsAmount() {
@@ -83,7 +97,14 @@ public final class VaultHomeWallets {
 		}
 
 		double rateFor(WalletCoin coin) {
-			return coin == WalletCoin.BTC ? btcRate : xmrRate;
+			switch (coin) {
+				case BTC:
+					return btcRate;
+				case XMR:
+					return xmrRate;
+				default:
+					return 0;
+			}
 		}
 	}
 
@@ -93,6 +114,7 @@ public final class VaultHomeWallets {
 	public static List<Row> closed() {
 		List<Row> out = new ArrayList<>();
 		for (WalletCoin coin : WalletCoin.values()) {
+			if (!listedWithoutWallet(coin)) continue;
 			out.add(new Row(coin, null, "", State.CLOSED, 0, 0, 0, ""));
 		}
 		return Collections.unmodifiableList(out);
@@ -114,25 +136,50 @@ public final class VaultHomeWallets {
 						moneroViewable)) {
 					out.add(new Row(coin, w.id, name, State.OWN_PASSWORD, 0, 0,
 							0, ""));
-				} else if (s == null) {
+				} else if (s == null || s.hasAssets()
+						!= WalletBalanceCache.holdsAssets(coin)) {
 					out.add(new Row(coin, w.id, name, State.NOT_OPENED, 0, 0,
 							0, ""));
+				} else if (s.hasAssets()) {
+					out.add(new Row(coin, w.id, name, State.SEEN, 0, s.at,
+							fiat.rateFor(coin), fiat.currency, s.assets()));
 				} else {
 					out.add(new Row(coin, w.id, name, State.SEEN, s.amount,
 							s.at, fiat.rateFor(coin), fiat.currency));
 				}
 			}
-			if (!any) {
+			if (!any && listedWithoutWallet(coin)) {
 				out.add(new Row(coin, null, "", State.NO_WALLET, 0, 0, 0, ""));
 			}
 		}
 		return Collections.unmodifiableList(out);
 	}
 
+	static boolean listedWithoutWallet(WalletCoin coin) {
+		switch (coin) {
+			case BTC:
+			case XMR:
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	static String settingsSection(WalletCoin coin) {
+		switch (coin) {
+			case BTC:
+				return "btc";
+			case XMR:
+				return "xmr";
+			default:
+				return "eth";
+		}
+	}
+
 	static String displayName(@Nullable JSONObject settings, WalletRecord w) {
 		if (settings != null) {
 			JSONObject section = settings.optJSONObject(
-					w.coin == WalletCoin.BTC ? "btc" : "xmr");
+					settingsSection(w.coin));
 			JSONObject entry = section == null ? null
 					: section.optJSONObject(w.id);
 			String nm = entry == null ? "" : entry.optString("nm", "");
@@ -178,9 +225,55 @@ public final class VaultHomeWallets {
 		return at > 0 && now >= at && now - at <= maxAge;
 	}
 
+	static String amountText(Row row) {
+		if (WalletBalanceCache.holdsAssets(row.coin)) {
+			return assetsText(row.assets);
+		}
+		return amountText(row.coin, row.amount);
+	}
+
 	static String amountText(WalletCoin coin, long amount) {
-		if (coin == WalletCoin.BTC) return BtcAmountText.formatBtc(amount);
-		return xmrText(amount) + " XMR";
+		switch (coin) {
+			case BTC:
+				return BtcAmountText.formatBtc(amount);
+			case XMR:
+				return xmrText(amount) + " XMR";
+			default:
+				return assetText(WalletBalanceCache.Asset.ETH,
+						BigInteger.valueOf(Math.max(0, amount)));
+		}
+	}
+
+	static String assetsText(Map<WalletBalanceCache.Asset, BigInteger> assets) {
+		StringBuilder sb = new StringBuilder();
+		for (WalletBalanceCache.Asset a : WalletBalanceCache.Asset.values()) {
+			BigInteger v = assets.get(a);
+			if (v == null || v.signum() < 0) continue;
+			if (a != WalletBalanceCache.Asset.ETH
+					&& shown(a, v).signum() == 0) {
+				continue;
+			}
+			if (sb.length() > 0) sb.append(", ");
+			sb.append(assetText(a, v));
+		}
+		if (sb.length() == 0) {
+			return assetText(WalletBalanceCache.Asset.ETH, BigInteger.ZERO);
+		}
+		return sb.toString();
+	}
+
+	static String assetText(WalletBalanceCache.Asset asset, BigInteger atomic) {
+		BigDecimal v = shown(asset, atomic);
+		return String.format(Locale.US, "%,." + v.scale() + "f", v) + " "
+				+ asset.symbol;
+	}
+
+	private static BigDecimal shown(WalletBalanceCache.Asset asset,
+			BigInteger atomic) {
+		int places = asset == WalletBalanceCache.Asset.ETH ? 6 : 2;
+		BigDecimal v = new BigDecimal(atomic, asset.decimals)
+				.setScale(places, RoundingMode.DOWN).stripTrailingZeros();
+		return v.scale() < 0 ? v.setScale(0) : v;
 	}
 
 	static String xmrText(long atomic) {
@@ -190,8 +283,17 @@ public final class VaultHomeWallets {
 	}
 
 	static String fiatText(Row row) {
-		double units = row.coin == WalletCoin.BTC ? row.amount / 1e8
-				: row.amount / 1e12;
+		double units;
+		switch (row.coin) {
+			case BTC:
+				units = row.amount / 1e8;
+				break;
+			case XMR:
+				units = row.amount / 1e12;
+				break;
+			default:
+				return "";
+		}
 		return BtcAmountText.symbolFor(row.currency)
 				+ String.format(Locale.US, "%,.2f", units * row.fiatRate);
 	}
@@ -230,7 +332,13 @@ public final class VaultHomeWallets {
 
 	static String nameText(Resources res, Row row) {
 		if (!row.name.isEmpty()) return row.name;
-		return res.getString(row.coin == WalletCoin.BTC
-				? R.string.wallet_asset_bitcoin : R.string.wallet_asset_monero);
+		switch (row.coin) {
+			case BTC:
+				return res.getString(R.string.wallet_asset_bitcoin);
+			case XMR:
+				return res.getString(R.string.wallet_asset_monero);
+			default:
+				return row.coin.getLabel();
+		}
 	}
 }
