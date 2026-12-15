@@ -31,7 +31,7 @@ public final class UsbPanicSwitch {
 	private final SharedPreferences uiPrefs;
 	private final Guard guard;
 	private final Runnable refresh;
-	private boolean quiet;
+	private final StoredToggle stored = new StoredToggle();
 
 	public UsbPanicSwitch(Fragment host, SharedPreferences uiPrefs,
 			Guard guard, Runnable refresh) {
@@ -57,20 +57,11 @@ public final class UsbPanicSwitch {
 	}
 
 	public void bind(CompoundButton toggle) {
-		toggle.setSaveEnabled(false);
-		toggle.setOnCheckedChangeListener((button, on) -> {
-			if (!quiet) toggled(button, on);
-		});
+		stored.bind(toggle, this::toggled);
 	}
 
 	public void show(CompoundButton toggle, boolean on) {
-		quiet = true;
-		try {
-			toggle.setPressed(false);
-			toggle.setChecked(on);
-		} finally {
-			quiet = false;
-		}
+		stored.show(toggle, on);
 	}
 
 	private void toggled(CompoundButton toggle, boolean on) {

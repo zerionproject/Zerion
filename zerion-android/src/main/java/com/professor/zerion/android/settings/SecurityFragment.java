@@ -103,6 +103,7 @@ public class SecurityFragment extends Fragment {
 	private MaterialSwitch hardenedUsbSwitch;
 	private TextView hardenedSummary;
 	private UsbPanicSwitch usbPanic;
+	private final StoredToggle hardenedToggles = new StoredToggle();
 	private TextView decoyValue;
 
 	private String[] timeoutEntries;
@@ -384,27 +385,21 @@ public class SecurityFragment extends Fragment {
 		usbPanic = new UsbPanicSwitch(this, uiPrefs, () -> antiForensics,
 				this::refreshHardenedSummary);
 		refreshHardenedSummary();
-		hardenedBootSwitch.setOnCheckedChangeListener((button, on) -> {
-			if (button.isPressed()) {
+		hardenedToggles.bind(hardenedBootSwitch, (button, on) ->
 				saveHardenedOption(button, com.professor.zerion.android
 						.security.HardenedModeEvaluator.PREF_HARDENED_BOOT,
-						on);
-			}
-		});
-		hardenedTamperSwitch.setOnCheckedChangeListener((button, on) -> {
-			if (button.isPressed()) {
+						on));
+		hardenedToggles.bind(hardenedTamperSwitch, (button, on) ->
 				saveHardenedOption(button, com.professor.zerion.android
 						.security.HardenedModeEvaluator.PREF_HARDENED_TAMPER,
-						on);
-			}
-		});
+						on));
 		usbPanic.bind(hardenedUsbSwitch);
 	}
 
 	private void saveHardenedOption(CompoundButton toggle, String key,
 			boolean on) {
 		if (refuseUnsavedSetting()) {
-			revert(toggle, !on);
+			hardenedToggles.show(toggle, !on);
 			return;
 		}
 		if (!uiPrefs.edit().putBoolean(key, on).commit()) {
@@ -419,11 +414,6 @@ public class SecurityFragment extends Fragment {
 		usbPanic.afterSaved();
 	}
 
-	private static void showStored(CompoundButton toggle, boolean on) {
-		toggle.setPressed(false);
-		toggle.setChecked(on);
-	}
-
 	static boolean usbPanicFailed(boolean usbPanicOn,
 			com.professor.zerion.android.security.AntiForensics.UsbPanicState
 					state) {
@@ -435,10 +425,11 @@ public class SecurityFragment extends Fragment {
 		if (hardenedSummary == null || !isAdded()) return;
 		boolean usbPanicOn = hardenedPref(com.professor.zerion.android
 				.security.HardenedModeEvaluator.PREF_HARDENED_USB_PANIC);
-		showStored(hardenedBootSwitch, hardenedPref(com.professor.zerion
-				.android.security.HardenedModeEvaluator.PREF_HARDENED_BOOT));
-		showStored(hardenedTamperSwitch, hardenedPref(com.professor.zerion
-				.android.security.HardenedModeEvaluator
+		hardenedToggles.show(hardenedBootSwitch, hardenedPref(com.professor
+				.zerion.android.security.HardenedModeEvaluator
+				.PREF_HARDENED_BOOT));
+		hardenedToggles.show(hardenedTamperSwitch, hardenedPref(com.professor
+				.zerion.android.security.HardenedModeEvaluator
 				.PREF_HARDENED_TAMPER));
 		usbPanic.show(hardenedUsbSwitch, usbPanicOn);
 		boolean failed = usbPanicFailed(usbPanicOn,
