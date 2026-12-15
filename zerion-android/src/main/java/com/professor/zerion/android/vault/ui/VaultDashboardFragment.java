@@ -253,12 +253,7 @@ public class VaultDashboardFragment extends BaseFragment {
 			View v = inflater.inflate(R.layout.vh_row_wallet, walletRows,
 					false);
 			bindWalletRow(v, row, now);
-			String target = targetFor(row.coin);
-			if (target != null) {
-				v.setOnClickListener(x -> openWallets(target));
-			} else {
-				v.setClickable(false);
-			}
+			bindRowAction(v, targetFor(row.coin), this::openWallets);
 			walletRows.addView(v);
 		}
 	}
@@ -274,6 +269,20 @@ public class VaultDashboardFragment extends BaseFragment {
 			default:
 				return null;
 		}
+	}
+
+	static void bindRowAction(View v, @Nullable String target,
+			java.util.function.Consumer<String> open) {
+		if (target != null) {
+			v.setOnClickListener(x -> open.accept(target));
+			return;
+		}
+		v.setClickable(false);
+		v.setLongClickable(false);
+		v.setFocusable(false);
+		v.setBackground(null);
+		View chevron = v.findViewById(R.id.vh_wallet_chevron);
+		if (chevron != null) chevron.setVisibility(View.GONE);
 	}
 
 	static void bindWalletRow(View v, VaultHomeWallets.Row row, long now) {
