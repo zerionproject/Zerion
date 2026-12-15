@@ -111,6 +111,13 @@ final class VaultViewModelRig {
 		assertTrue(vm.walletSessionValid());
 	}
 
+	void unlockMoneroSection(VaultViewModel vm, String credential)
+			throws Exception {
+		vm.setupMoneroAuth("PASSWORD", credential.toCharArray());
+		settle();
+		assertTrue(vm.moneroSessionValid());
+	}
+
 	void open(VaultViewModel vm, String walletId) throws Exception {
 		vm.openBtcWallet(walletId, null);
 		settle();

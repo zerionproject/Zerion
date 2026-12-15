@@ -102,8 +102,21 @@ public final class VaultHomeWallets {
 			Map<String, WalletBalanceCache.Seen> seen,
 			@Nullable JSONObject settings, Fiat fiat,
 			java.util.function.Predicate<String> moneroViewable) {
+		return rows(wallets, seen, settings, fiat, moneroViewable,
+				java.util.EnumSet.allOf(WalletCoin.class));
+	}
+
+	public static List<Row> rows(List<WalletRecord> wallets,
+			Map<String, WalletBalanceCache.Seen> seen,
+			@Nullable JSONObject settings, Fiat fiat,
+			java.util.function.Predicate<String> moneroViewable,
+			java.util.Set<WalletCoin> open) {
 		List<Row> out = new ArrayList<>();
 		for (WalletCoin coin : WalletCoin.values()) {
+			if (!open.contains(coin)) {
+				out.add(new Row(coin, null, "", State.CLOSED, 0, 0, 0, ""));
+				continue;
+			}
 			boolean any = false;
 			for (WalletRecord w : wallets) {
 				if (w.coin != coin) continue;
@@ -224,7 +237,7 @@ public final class VaultHomeWallets {
 			case NO_WALLET:
 				return res.getString(R.string.vh_wallet_none);
 			default:
-				return res.getString(R.string.vt_home_wallet_closed);
+				return res.getString(R.string.uw_home_wallet_locked);
 		}
 	}
 

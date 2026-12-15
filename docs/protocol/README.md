@@ -80,7 +80,7 @@ All layers share one primitive set.
 | Signature (classical) | Ed25519 |
 | Hashing, MAC and key derivation (messaging core) | keyed BLAKE2b-256 with domain-separated labels (`CryptoComponentImpl`) |
 | Identifiers and fingerprints | SHA-256 (ML-KEM key-pair ids, mesh discovery); SHA-512 in the Tor rendezvous derivation; SHA3-256 for the ML-KEM key-seed hash |
-| Password stretching | Argon2id (account database key, vault, wallets); PBKDF2-HMAC-SHA256 (duress password, Bitcoin section credential); legacy scrypt files still open |
+| Password stretching | Argon2id (account database key, vault, wallets); PBKDF2-HMAC-SHA256 (duress password, Bitcoin and Monero section credentials); legacy scrypt files still open |
 | Vault and calls | AES-256-GCM; HKDF-SHA256 and HMAC-SHA256 for vault chunk keys and call endpoint keys |
 
 Public keys and signatures are hybrid: a classical key concatenated with a

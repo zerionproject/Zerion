@@ -92,7 +92,7 @@ public class VaultHomeWalletsTest {
 			View v = bound(a, row);
 			assertEquals(View.GONE,
 					v.findViewById(R.id.vh_wallet_balance).getVisibility());
-			assertEquals(a.getString(R.string.vt_home_wallet_closed),
+			assertEquals(a.getString(R.string.uw_home_wallet_locked),
 					text(v, R.id.vh_wallet_line));
 		}
 		assertEquals(a.getString(R.string.wallet_asset_bitcoin),
@@ -235,6 +235,16 @@ public class VaultHomeWalletsTest {
 		assertEquals(2, rows.size());
 		assertEquals(btc, rows.get(0).walletId);
 		assertEquals(VaultHomeWallets.State.NOT_OPENED, rows.get(0).state);
+		assertEquals(VaultHomeWallets.State.CLOSED, rows.get(1).state);
+		assertFalse(rows.get(1).showsAmount());
+
+		rig.unlockMoneroSection(vm, "monero-pass");
+		vm.loadHomeWallets();
+		settle();
+		rows = vm.getHomeWallets().getValue();
+		assertEquals(2, rows.size());
+		assertEquals(btc, rows.get(0).walletId);
+		assertEquals(VaultHomeWallets.State.NOT_OPENED, rows.get(0).state);
 		assertEquals(xmr, rows.get(1).walletId);
 		assertEquals(VaultHomeWallets.State.SEEN, rows.get(1).state);
 		assertEquals(2_500_000_000_000L, rows.get(1).amount);
@@ -364,6 +374,7 @@ public class VaultHomeWalletsTest {
 		VaultViewModelRig rig = new VaultViewModelRig();
 		VaultViewModel vm = rig.newModel();
 		rig.unlockWalletSection(vm, "wallet-pass");
+		rig.unlockMoneroSection(vm, "monero-pass");
 		String xmr = rig.store.createWallet(WalletCoin.XMR, "Savings",
 				WORDS.toCharArray(), "own wallet pass".toCharArray());
 		new WalletBalanceCache(rig.store, () -> rig.vault.unlocked,

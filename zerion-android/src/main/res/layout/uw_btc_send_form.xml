@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:fillViewport="true">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingHorizontal="16dp"
+		android:paddingTop="8dp"
+		android:paddingBottom="16dp">
+
+		<LinearLayout style="@style/Zerion.Vault.Card">
+
+			<com.google.android.material.textfield.TextInputLayout
+				android:id="@+id/uw_btc_til_address"
+				style="@style/Zerion.TextInput.Login.Themed"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:hint="@string/wallet_send_recipient"
+				app:endIconContentDescription="@string/wallet_scan"
+				app:endIconDrawable="@drawable/ic_camera_24dp"
+				app:endIconMode="custom">
+
+				<com.google.android.material.textfield.TextInputEditText
+					android:id="@+id/uw_btc_address"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:fontFamily="@font/plex_mono_regular"
+					android:importantForAutofill="no"
+					android:inputType="textNoSuggestions|textMultiLine"
+					android:maxLines="3"
+					android:saveEnabled="false" />
+
+			</com.google.android.material.textfield.TextInputLayout>
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:gravity="center_vertical"
+				android:orientation="horizontal">
+
+				<TextView
+					android:id="@+id/uw_btc_address_check"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:accessibilityLiveRegion="polite"
+					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+					android:textColor="?attr/zerionColorOnSurfaceMuted"
+					android:visibility="gone" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/uw_btc_paste"
+					style="@style/Zerion.Button.Text"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:minHeight="48dp"
+					android:text="@string/wallet_send_paste"
+					app:icon="@drawable/ic_content_paste"
+					app:iconGravity="textStart"
+					app:iconTint="?attr/zerionColorAccentIcon" />
+
+			</LinearLayout>
+
+			<com.google.android.material.textfield.TextInputLayout
+				android:id="@+id/uw_btc_til_amount"
+				style="@style/Zerion.TextInput.Login.Themed"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:hint="@string/wallet_send_amount"
+				app:helperTextEnabled="true"
+				app:suffixText="BTC">
+
+				<com.google.android.material.textfield.TextInputEditText
+					android:id="@+id/uw_btc_amount"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:fontFamily="@font/plex_mono_medium"
+					android:importantForAutofill="no"
+					android:inputType="numberDecimal"
+					android:saveEnabled="false"
+					android:textAppearance="@style/TextAppearance.Zerion.Vault.Figure" />
+
+			</com.google.android.material.textfield.TextInputLayout>
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:gravity="center_vertical"
+				android:orientation="horizontal">
+
+				<TextView
+					android:id="@+id/uw_btc_equiv"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+					android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/uw_btc_unit_toggle"
+					style="@style/Zerion.Button.Text"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:minHeight="48dp"
+					android:text="@string/wallet_send_switch_currency" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/uw_btc_max"
+					style="@style/Zerion.Vault.Chip"
+					android:layout_width="wrap_content"
+					android:layout_marginStart="8dp"
+					android:text="@string/xr_send_max" />
+
+			</LinearLayout>
+
+			<TextView
+				style="@style/Zerion.Vault.Kicker"
+				android:layout_marginTop="16dp"
+				android:text="@string/wallet_send_fee_label" />
+
+			<com.google.android.material.button.MaterialButtonToggleGroup
+				android:id="@+id/uw_btc_fee_toggle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="6dp"
+				app:selectionRequired="true"
+				app:singleSelection="true">
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/uw_btc_fee_eco"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:minHeight="48dp"
+					android:text="@string/wallet_fee_economy"
+					android:textColor="@color/zerion_toggle_text"
+					app:strokeColor="?attr/zerionColorOutline" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/uw_btc_fee_norm"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:minHeight="48dp"
+					android:text="@string/wallet_fee_normal"
+					android:textColor="@color/zerion_toggle_text"
+					app:strokeColor="?attr/zerionColorOutline" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/uw_btc_fee_prio"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:minHeight="48dp"
+					android:text="@string/wallet_fee_priority"
+					android:textColor="@color/zerion_toggle_text"
+					app:strokeColor="?attr/zerionColorOutline" />
+
+			</com.google.android.material.button.MaterialButtonToggleGroup>
+
+			<TextView
+				android:id="@+id/uw_btc_fee_detail"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			<TextView
+				android:id="@+id/uw_btc_send_note"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:text="@string/uw_btc_send_note"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		</LinearLayout>
+
+	</LinearLayout>
+
+</ScrollView>

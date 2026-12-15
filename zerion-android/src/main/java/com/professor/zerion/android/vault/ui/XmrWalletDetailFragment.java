@@ -26,6 +26,7 @@ import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.contact.add.remote.QrCodeUtils;
 import com.professor.zerion.android.fragment.BaseFragment;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.xmr.MoneroEngine;
 import com.professor.zerion.android.vault.wallet.xmr.MoneroUri;
 import com.professor.zerion.android.vault.wallet.xmr.XmrError;
@@ -104,6 +105,26 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		}
 		if (reviewHint != null) {
 			reviewHint.setText(R.string.wallet_xmr_send_authorize_hint);
+		}
+	}
+
+	@Override
+	public void onStart() {
+		super.onStart();
+		VaultViewModel vault = new ViewModelProvider(requireActivity(),
+				viewModelFactory).get(VaultViewModel.class);
+		if (!vault.moneroSessionValid()) {
+			dropSendPassword();
+			if (sendFlowActive) {
+				sendFlowActive = false;
+				lastReview = null;
+				viewModel.cancelSend();
+			}
+			dismissSendDialog();
+			dismissTrackedDialogs();
+			viewModel.closeSession();
+			vault.resetMoneroSession();
+			showNextFragment(VaultDashboardFragment.newInstance());
 		}
 	}
 
@@ -1626,36 +1647,18 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void showRename() {
-		final android.widget.EditText name =
-				new android.widget.EditText(requireContext());
-		name.setHint(R.string.wallet_rename);
-		name.setSingleLine(true);
-		final android.widget.EditText pw =
-				new android.widget.EditText(requireContext());
-		pw.setHint(R.string.wallet_password_prompt);
-		pw.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-				| android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-		pw.setSaveEnabled(false);
-		LinearLayout box = new LinearLayout(requireContext());
-		box.setOrientation(LinearLayout.VERTICAL);
-		int p = dp(20);
-		box.setPadding(p, dp(8), p, 0);
-		box.addView(name);
-		box.addView(pw);
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.wallet_rename)
-				.setView(box)
-				.setPositiveButton(android.R.string.ok, (d, w) -> {
-					String nm = name.getText().toString().trim();
-					char[] p1 = extract(pw);
-					if (!nm.isEmpty() && p1.length > 0) {
-						viewModel.renameWallet(walletId, nm, p1);
-					} else {
-						java.util.Arrays.fill(p1, '\0');
-					}
-				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.create()).show();
+		if (!isAdded()) return;
+		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.XMR,
+				getString(R.string.wallet_rename), "", R.string.wallet_rename)
+				.icon(R.drawable.ic_edit)
+				.extraField(R.string.uw_wallet_name_hint,
+						android.text.InputType.TYPE_CLASS_TEXT
+								| android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES,
+						walletName, true)
+				.closeOnSubmit()
+				.onSubmit(entry -> viewModel.renameWallet(walletId, entry.extra,
+						entry.password))
+				.show().dialog);
 	}
 
 	private void showDelete() {
@@ -1681,25 +1684,14 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void promptPassword(int titleRes, PwSink sink) {
-		final android.widget.EditText pw =
-				new android.widget.EditText(requireContext());
-		pw.setHint(R.string.wallet_password_prompt);
-		pw.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-				| android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-		pw.setSaveEnabled(false);
-		int p = dp(20);
-		LinearLayout box = new LinearLayout(requireContext());
-		box.setPadding(p, dp(8), p, 0);
-		box.addView(pw);
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(titleRes)
-				.setView(box)
-				.setPositiveButton(android.R.string.ok, (d, w) -> {
-					char[] p1 = extract(pw);
-					if (p1.length > 0) sink.accept(p1);
-				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.create()).show();
+		if (!isAdded()) return;
+		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.XMR,
+				getString(titleRes), walletName, titleRes)
+				.icon(titleRes == R.string.wallet_delete ? R.drawable.ic_delete
+						: R.drawable.ic_key)
+				.closeOnSubmit()
+				.onSubmit(entry -> sink.accept(entry.password))
+				.show().dialog);
 	}
 
 	private static char[] extract(android.widget.EditText e) {
