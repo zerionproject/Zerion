@@ -45,6 +45,8 @@ Both must show the SHA-256 above (`apksigner` prints it as the
 carries Google's app signing certificate instead (next section) and does not
 check release announcements.
 
+To rebuild a published APK from its release tag and compare it with the published file, follow [REPRODUCE.md](REPRODUCE.md).
+
 ## Certificates the app accepts
 
 The app knows exactly two signing certificates. They are named in
