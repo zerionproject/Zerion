@@ -103,7 +103,7 @@ public class SecurityFragment extends Fragment {
 	private MaterialSwitch hardenedUsbSwitch;
 	private TextView hardenedSummary;
 	private UsbPanicSwitch usbPanic;
-	private final StoredToggle hardenedToggles = new StoredToggle();
+	private final StoredToggle toggles = new StoredToggle();
 	private TextView decoyValue;
 
 	private String[] timeoutEntries;
@@ -170,21 +170,19 @@ public class SecurityFragment extends Fragment {
 
 		setupAppLockSwitch();
 
-		screenshotProtectionSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-			if (buttonView.isPressed()) {
-				if (refuseUnsavedSetting()) {
-					revert(buttonView, !isChecked);
-					return;
-				}
-				if (!uiPrefs.edit()
-						.putBoolean(PREF_SCREENSHOT_PROTECTION, isChecked)
-						.commit()) {
-					showToast(R.string.security_settings_not_saved);
-					revert(buttonView, !isChecked);
-					return;
-				}
-				securityManager.applyScreenshotProtection(requireActivity());
+		toggles.bind(screenshotProtectionSwitch, (buttonView, isChecked) -> {
+			if (refuseUnsavedSetting()) {
+				toggles.show(buttonView, !isChecked);
+				return;
 			}
+			if (!uiPrefs.edit()
+					.putBoolean(PREF_SCREENSHOT_PROTECTION, isChecked)
+					.commit()) {
+				showToast(R.string.security_settings_not_saved);
+				toggles.show(buttonView, !isChecked);
+				return;
+			}
+			securityManager.applyScreenshotProtection(requireActivity());
 		});
 
 		lockTimeoutCard.setOnClickListener(v -> showTimeoutDialog());
@@ -192,18 +190,12 @@ public class SecurityFragment extends Fragment {
 				showTimeoutActionDialog());
 		MaterialSwitch exitOnLockScreen = view.findViewById(
 				R.id.exit_on_lock_screen_switch);
+		toggles.bind(exitOnLockScreen, (button, checked) ->
+				viewModel.settingsStore.putBoolean(
+						PREF_EXIT_ON_LOCK_SCREEN, checked));
 		viewModel.getExitOnLockScreen().observe(getViewLifecycleOwner(),
-				shown -> {
-					exitOnLockScreen.setOnCheckedChangeListener(null);
-					exitOnLockScreen.setChecked(Boolean.TRUE.equals(shown));
-					exitOnLockScreen.setOnCheckedChangeListener(
-							(button, checked) -> {
-								if (button.isPressed()) {
-									viewModel.settingsStore.putBoolean(
-											PREF_EXIT_ON_LOCK_SCREEN, checked);
-								}
-							});
-				});
+				shown -> toggles.show(exitOnLockScreen,
+						Boolean.TRUE.equals(shown)));
 
 		setupSignOutTileRow(view);
 
@@ -213,30 +205,24 @@ public class SecurityFragment extends Fragment {
 		typingIndicatorsSwitch = view.findViewById(R.id.typing_indicators_switch);
 		boolean typingEnabled =
 				profilePrefs.getBoolean(PREF_TYPING_INDICATORS, true);
-		typingIndicatorsSwitch.setChecked(typingEnabled);
-		typingIndicatorsSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-			if (buttonView.isPressed()) {
+		toggles.show(typingIndicatorsSwitch, typingEnabled);
+		toggles.bind(typingIndicatorsSwitch, (buttonView, isChecked) ->
 				profilePrefs.edit().putBoolean(PREF_TYPING_INDICATORS,
-						isChecked).apply();
-			}
-		});
+						isChecked).apply());
 
 		voiceCallsSwitch = view.findViewById(R.id.voice_calls_switch);
 		if (voiceCallsSwitch != null) {
 			boolean voiceEnabled = profilePrefs.getBoolean(
 					PREF_VOICE_CALLS_ENABLED, true);
-			voiceCallsSwitch.setChecked(voiceEnabled);
-			voiceCallsSwitch.setOnCheckedChangeListener(
-					(buttonView, isChecked) -> {
-				if (buttonView.isPressed()) {
-					profilePrefs.edit().putBoolean(PREF_VOICE_CALLS_ENABLED,
-							isChecked).apply();
-					if (!isChecked && videoCallsSwitch != null
-							&& videoCallsSwitch.isChecked()) {
-						videoCallsSwitch.setChecked(false);
-						profilePrefs.edit().putBoolean(
-								PREF_VIDEO_CALLS_ENABLED, false).apply();
-					}
+			toggles.show(voiceCallsSwitch, voiceEnabled);
+			toggles.bind(voiceCallsSwitch, (buttonView, isChecked) -> {
+				profilePrefs.edit().putBoolean(PREF_VOICE_CALLS_ENABLED,
+						isChecked).apply();
+				if (!isChecked && videoCallsSwitch != null
+						&& videoCallsSwitch.isChecked()) {
+					toggles.show(videoCallsSwitch, false);
+					profilePrefs.edit().putBoolean(
+							PREF_VIDEO_CALLS_ENABLED, false).apply();
 				}
 			});
 		}
@@ -245,16 +231,13 @@ public class SecurityFragment extends Fragment {
 		if (videoCallsSwitch != null) {
 			boolean videoEnabled = profilePrefs.getBoolean(
 					PREF_VIDEO_CALLS_ENABLED, false);
-			videoCallsSwitch.setChecked(videoEnabled);
-			videoCallsSwitch.setOnCheckedChangeListener(
-					(buttonView, isChecked) -> {
-				if (buttonView.isPressed()) {
-					if (isChecked) {
-						showVideoCallsBetaDialog();
-					} else {
-						profilePrefs.edit().putBoolean(
-								PREF_VIDEO_CALLS_ENABLED, false).apply();
-					}
+			toggles.show(videoCallsSwitch, videoEnabled);
+			toggles.bind(videoCallsSwitch, (buttonView, isChecked) -> {
+				if (isChecked) {
+					showVideoCallsBetaDialog();
+				} else {
+					profilePrefs.edit().putBoolean(
+							PREF_VIDEO_CALLS_ENABLED, false).apply();
 				}
 			});
 		}
@@ -267,21 +250,19 @@ public class SecurityFragment extends Fragment {
 		wipeOnFailedLoginsSwitch =
 				view.findViewById(R.id.wipe_on_failed_logins_switch);
 		if (wipeOnFailedLoginsSwitch != null) {
-			wipeOnFailedLoginsSwitch.setChecked(
+			toggles.show(wipeOnFailedLoginsSwitch,
 					bruteForceProtection.isWipeOnRepeatedFailures());
-			wipeOnFailedLoginsSwitch.setOnCheckedChangeListener(
-					(buttonView, isChecked) -> {
-				if (!buttonView.isPressed()) return;
+			toggles.bind(wipeOnFailedLoginsSwitch, (buttonView, isChecked) -> {
 				if (refuseUnsavedSetting()) {
-					revert(buttonView, !isChecked);
+					toggles.show(buttonView, !isChecked);
 					return;
 				}
 				if (isChecked) {
 					withAccountPassword(this::showWipeOnFailedLoginsDialog,
-							() -> wipeOnFailedLoginsSwitch.setChecked(false));
+							() -> toggles.show(wipeOnFailedLoginsSwitch, false));
 				} else {
 					withAccountPassword(() -> saveWipeOnFailedLogins(false),
-							() -> wipeOnFailedLoginsSwitch.setChecked(true));
+							() -> toggles.show(wipeOnFailedLoginsSwitch, true));
 				}
 			});
 		}
@@ -317,15 +298,10 @@ public class SecurityFragment extends Fragment {
 		return true;
 	}
 
-	private static void revert(CompoundButton toggle, boolean checked) {
-		toggle.setPressed(false);
-		toggle.setChecked(checked);
-	}
-
 	private void saveWipeOnFailedLogins(boolean enabled) {
 		if (refuseUnsavedSetting()) {
 			if (wipeOnFailedLoginsSwitch != null) {
-				revert(wipeOnFailedLoginsSwitch,
+				toggles.show(wipeOnFailedLoginsSwitch,
 						bruteForceProtection.isWipeOnRepeatedFailures());
 			}
 			return;
@@ -333,7 +309,7 @@ public class SecurityFragment extends Fragment {
 		if (bruteForceProtection.setWipeOnRepeatedFailures(enabled)) return;
 		showToast(R.string.security_settings_not_saved);
 		if (wipeOnFailedLoginsSwitch != null) {
-			revert(wipeOnFailedLoginsSwitch,
+			toggles.show(wipeOnFailedLoginsSwitch,
 					bruteForceProtection.isWipeOnRepeatedFailures());
 		}
 	}
@@ -385,11 +361,11 @@ public class SecurityFragment extends Fragment {
 		usbPanic = new UsbPanicSwitch(this, uiPrefs, () -> antiForensics,
 				this::refreshHardenedSummary);
 		refreshHardenedSummary();
-		hardenedToggles.bind(hardenedBootSwitch, (button, on) ->
+		toggles.bind(hardenedBootSwitch, (button, on) ->
 				saveHardenedOption(button, com.professor.zerion.android
 						.security.HardenedModeEvaluator.PREF_HARDENED_BOOT,
 						on));
-		hardenedToggles.bind(hardenedTamperSwitch, (button, on) ->
+		toggles.bind(hardenedTamperSwitch, (button, on) ->
 				saveHardenedOption(button, com.professor.zerion.android
 						.security.HardenedModeEvaluator.PREF_HARDENED_TAMPER,
 						on));
@@ -399,7 +375,7 @@ public class SecurityFragment extends Fragment {
 	private void saveHardenedOption(CompoundButton toggle, String key,
 			boolean on) {
 		if (refuseUnsavedSetting()) {
-			hardenedToggles.show(toggle, !on);
+			toggles.show(toggle, !on);
 			return;
 		}
 		if (!uiPrefs.edit().putBoolean(key, on).commit()) {
@@ -425,10 +401,10 @@ public class SecurityFragment extends Fragment {
 		if (hardenedSummary == null || !isAdded()) return;
 		boolean usbPanicOn = hardenedPref(com.professor.zerion.android
 				.security.HardenedModeEvaluator.PREF_HARDENED_USB_PANIC);
-		hardenedToggles.show(hardenedBootSwitch, hardenedPref(com.professor
+		toggles.show(hardenedBootSwitch, hardenedPref(com.professor
 				.zerion.android.security.HardenedModeEvaluator
 				.PREF_HARDENED_BOOT));
-		hardenedToggles.show(hardenedTamperSwitch, hardenedPref(com.professor
+		toggles.show(hardenedTamperSwitch, hardenedPref(com.professor
 				.zerion.android.security.HardenedModeEvaluator
 				.PREF_HARDENED_TAMPER));
 		usbPanic.show(hardenedUsbSwitch, usbPanicOn);
@@ -467,9 +443,9 @@ public class SecurityFragment extends Fragment {
 						R.string.pref_wipe_on_failed_logins_confirm_button,
 						(d, w) -> saveWipeOnFailedLogins(true))
 				.setNegativeButton(android.R.string.cancel,
-						(d, w) -> wipeOnFailedLoginsSwitch.setChecked(false))
+						(d, w) -> toggles.show(wipeOnFailedLoginsSwitch, false))
 				.setOnCancelListener(
-						d -> wipeOnFailedLoginsSwitch.setChecked(false))
+						d -> toggles.show(wipeOnFailedLoginsSwitch, false))
 				.show();
 	}
 
@@ -484,14 +460,14 @@ public class SecurityFragment extends Fragment {
 							true).apply();
 					if (voiceCallsSwitch != null
 							&& !voiceCallsSwitch.isChecked()) {
-						voiceCallsSwitch.setChecked(true);
+						toggles.show(voiceCallsSwitch, true);
 						profilePrefs.edit().putBoolean(
 								PREF_VOICE_CALLS_ENABLED, true).apply();
 					}
 				})
 				.setNegativeButton(R.string.cancel, (dialog, which) -> {
 					if (videoCallsSwitch != null) {
-						videoCallsSwitch.setChecked(false);
+						toggles.show(videoCallsSwitch, false);
 					}
 				})
 				.show();
@@ -508,21 +484,18 @@ public class SecurityFragment extends Fragment {
 	private void setupAppLockSwitch() {
 		if (hasScreenLock(requireActivity())) {
 			lockSwitch.setEnabled(true);
+			toggles.bind(lockSwitch, (buttonView, isChecked) ->
+					viewModel.settingsStore.putBoolean(PREF_SCREEN_LOCK,
+							isChecked));
 			viewModel.getScreenLockEnabled().observe(getViewLifecycleOwner(), enabled -> {
-				lockSwitch.setOnCheckedChangeListener(null);
-				lockSwitch.setChecked(enabled);
+				toggles.show(lockSwitch, enabled);
 				lockTimeoutCard.setEnabled(enabled);
 				lockTimeoutCard.setAlpha(enabled ? 1.0f : 0.6f);
 				updateTimeoutActionRow();
-				lockSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-					if (buttonView.isPressed()) {
-						viewModel.settingsStore.putBoolean(PREF_SCREEN_LOCK, isChecked);
-					}
-				});
 			});
 		} else {
 			lockSwitch.setEnabled(false);
-			lockSwitch.setChecked(false);
+			toggles.show(lockSwitch, false);
 			lockTimeoutCard.setEnabled(false);
 			lockTimeoutCard.setAlpha(0.6f);
 			updateTimeoutActionRow();
@@ -532,7 +505,7 @@ public class SecurityFragment extends Fragment {
 	private void observeSettings() {
 		boolean screenshotProtection = uiPrefs.getBoolean(
 				PREF_SCREENSHOT_PROTECTION, true);
-		screenshotProtectionSwitch.setChecked(screenshotProtection);
+		toggles.show(screenshotProtectionSwitch, screenshotProtection);
 
 		viewModel.getScreenLockTimeout().observe(getViewLifecycleOwner(), timeout -> {
 			updateTimeoutDisplay(timeout);
