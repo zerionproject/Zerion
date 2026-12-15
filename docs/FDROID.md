@@ -161,10 +161,13 @@ decoding and apart from the version and commit, from the recipe pinned in
 `scripts/fdroid-recipe.yml`; a recipe change in fdroiddata therefore comes
 with a reviewed change to that file (`scripts/fdroid-metadata.py`).
 
-Earlier builds ran without it. The fdroiddata entries for 2.0.1 to 3.0.3, the
-versions F-Droid has published so far, carry `rm: gradle/verification-metadata.xml`
-and stay in fdroiddata as history; the recipes behind the APKs published here
-for 3.0.12 to 3.0.14 removed the file as well. Those builds used the strictly
+Earlier builds ran without it. The fdroiddata entries for 2.0.1 to 3.0.3
+carry `rm: gradle/verification-metadata.xml` and stay in fdroiddata as
+history. The entries that follow them there are 3.0.17, 3.0.18 and 3.0.19
+(checked 2026-12-15), none of which removes the file, and F-Droid has
+published each of the three (`channels.fdroid` in
+`docs/release-manifest.json` and that file's history). The recipes behind the
+APKs published here for 3.0.12 to 3.0.14 removed the file as well. Those builds used the strictly
 locked versions without checksum and signature verification, and their
 dependency integrity rested on the locked versions, HTTPS downloads and the
 release-time comparison with an independent build that kept the metadata
