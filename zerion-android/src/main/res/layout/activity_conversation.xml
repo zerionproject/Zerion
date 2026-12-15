@@ -346,7 +346,7 @@
             android:background="@drawable/bg_chat_banner"
             android:textColor="?attr/zerionColorOnSurface"
             android:gravity="center_vertical"
-            android:text="@string/identity_keys_not_renewing_banner"
+            android:text="@string/kh_not_renewed_banner"
             android:clickable="true"
             android:focusable="true"
             android:visibility="gone"

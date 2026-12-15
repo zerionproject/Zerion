@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="kh_out_of_sync_message">This contact\'s phone answers but no longer accepts this connection. A network that keeps cutting the connection can cause this, so check your connection first: the notice goes away by itself once the encryption is refreshed. If it stays, one of you may have restored an older backup, or this contact removed you. Then meet and scan each other\'s code, or exchange links again. Your conversation history is kept.</string>
+	<string name="kh_not_renewed_title">Encryption not refreshed</string>
+	<string name="kh_not_renewed_message">Zerion refreshes the encryption of this chat regularly. With this contact the last refreshes did not finish, although the connection opened. A weak or blocked network is the usual cause. Check your connection and keep Zerion open while you are both online. If this notice is still here after a day, meet and scan each other\'s code, or exchange links again. Your conversation history is kept.</string>
+	<string name="kh_not_renewed_banner">Encryption not refreshed. Tap for details</string>
+	<string name="kh_one_way_title">Encryption refreshed one way only</string>
+	<string name="kh_one_way_message">Messages from this contact arrive, but what this phone sends does not seem to reach them, so the encryption of the messages coming to you is not being refreshed. A network that drops part of the traffic is the usual cause. Check your connection and try again later. If this notice stays, meet and scan each other\'s code, or exchange links again. Your conversation history is kept.</string>
+	<string name="kh_one_way_banner">Encryption refreshed one way only. Tap for details</string>
+</resources>

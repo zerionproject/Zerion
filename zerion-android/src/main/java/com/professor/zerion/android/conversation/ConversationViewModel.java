@@ -18,6 +18,7 @@ import org.zerionproject.core.api.event.EventBus;
 import org.zerionproject.core.api.event.EventListener;
 import org.zerionproject.core.api.sync.event.MessagesAckedEvent;
 import org.zerionproject.core.api.sync.event.MessagesSentEvent;
+import org.zerionproject.core.api.contact.KeyHealth;
 import org.zerionproject.core.api.contact.event.ContactConnectionKeysEvent;
 import org.zerionproject.core.api.contact.event.ContactKeyRenewalEvent;
 import org.zerionproject.core.api.contact.event.ContactRemovedEvent;
@@ -211,10 +212,8 @@ public class ConversationViewModel extends DbViewModel
 			new MutableLiveData<>();
 	private final MutableLiveData<Boolean> meshOnline =
 			new MutableLiveData<>();
-	private final MutableLiveData<Boolean> keysOutOfSync =
-			new MutableLiveData<>(false);
-	private final MutableLiveData<Boolean> keysNotRenewing =
-			new MutableLiveData<>(false);
+	private final MutableLiveData<KeyHealth> keyHealth =
+			new MutableLiveData<>(KeyHealth.HEALTHY);
 	private final MutableLiveData<Boolean> updateRequired =
 			new MutableLiveData<>(false);
 
@@ -386,14 +385,10 @@ public class ConversationViewModel extends DbViewModel
 			}
 		} else if (e instanceof ContactConnectionKeysEvent) {
 			ContactConnectionKeysEvent k = (ContactConnectionKeysEvent) e;
-			if (k.getContactId().equals(contactId)) {
-				keysOutOfSync.postValue(k.isOutOfSync());
-			}
+			if (k.getContactId().equals(contactId)) loadKeyHealth(contactId);
 		} else if (e instanceof ContactKeyRenewalEvent) {
 			ContactKeyRenewalEvent k = (ContactKeyRenewalEvent) e;
-			if (k.getContactId().equals(contactId)) {
-				keysNotRenewing.postValue(k.isStalled());
-			}
+			if (k.getContactId().equals(contactId)) loadKeyHealth(contactId);
 		} else if (e instanceof ContactUpdateRequiredEvent) {
 			ContactUpdateRequiredEvent u = (ContactUpdateRequiredEvent) e;
 			if (u.getContactId().equals(contactId)) {
@@ -515,10 +510,7 @@ public class ConversationViewModel extends DbViewModel
 				Contact c = contactManager.getContact(contactId);
 				AuthorInfo authorInfo = authorManager.getAuthorInfo(c);
 				contactItem.postValue(new ContactItem(c, authorInfo));
-				keysOutOfSync.postValue(
-						contactManager.isConnectionOutOfSync(contactId));
-				keysNotRenewing.postValue(
-						contactManager.isConnectionRenewalStalled(contactId));
+				keyHealth.postValue(contactManager.getKeyHealth(contactId));
 				updateRequired.postValue(
 						contactManager.isUpdateRequired(contactId));
 				long timer = db.transactionWithResult(true, txn ->
@@ -527,6 +519,16 @@ public class ConversationViewModel extends DbViewModel
 				checkFeaturesAndOnboarding(contactId);
 			} catch (NoSuchContactException e) {
 				contactDeleted.postValue(true);
+			} catch (DbException e) {
+				handleException(e);
+			}
+		});
+	}
+
+	private void loadKeyHealth(ContactId c) {
+		runOnDbThread(() -> {
+			try {
+				keyHealth.postValue(contactManager.getKeyHealth(c));
 			} catch (DbException e) {
 				handleException(e);
 			}
@@ -1613,12 +1615,8 @@ public class ConversationViewModel extends DbViewModel
 		return contactConnected;
 	}
 
-	LiveData<Boolean> areKeysOutOfSync() {
-		return keysOutOfSync;
-	}
-
-	LiveData<Boolean> areKeysNotRenewing() {
-		return keysNotRenewing;
+	LiveData<KeyHealth> getKeyHealth() {
+		return keyHealth;
 	}
 
 	LiveData<Boolean> isUpdateRequired() {

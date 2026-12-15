@@ -28,6 +28,7 @@ import org.zerionproject.core.api.FormatException;
 import org.zerionproject.core.api.Pair;
 import org.zerionproject.core.api.connection.ConnectionRegistry;
 import org.zerionproject.core.api.contact.ContactId;
+import org.zerionproject.core.api.contact.KeyHealth;
 import org.zerionproject.core.api.db.DatabaseExecutor;
 import org.zerionproject.core.api.db.DbException;
 import org.zerionproject.core.api.lifecycle.IoExecutor;
@@ -330,9 +331,7 @@ public class ConversationActivity extends ZerionActivity
 			introductionSupported = Boolean.TRUE.equals(supported);
 			invalidateOptionsMenu();
 		});
-		viewModel.areKeysOutOfSync().observe(this, outOfSync ->
-				updateKeysBanner());
-		viewModel.areKeysNotRenewing().observe(this, notRenewing ->
+		viewModel.getKeyHealth().observe(this, health ->
 				updateKeysBanner());
 		viewModel.isUpdateRequired().observe(this, required ->
 				updateKeysBanner());
@@ -679,19 +678,21 @@ public class ConversationActivity extends ZerionActivity
 		}
 		TextView keysBanner = findViewById(R.id.keysOutOfSyncBanner);
 		if (keysBanner != null) {
-			keysBanner.setOnClickListener(v -> showKeysSheet(true));
+			keysBanner.setOnClickListener(
+					v -> showKeysSheet(KeyHealth.OUT_OF_SYNC));
 		}
 		TextView renewalBanner = findViewById(R.id.keysNotRenewingBanner);
 		if (renewalBanner != null) {
-			renewalBanner.setOnClickListener(v -> showKeysSheet(false));
+			renewalBanner.setOnClickListener(
+					v -> showKeysSheet(viewModel.getKeyHealth().getValue()));
 		}
 	}
 
 	private void updateKeysBanner() {
-		boolean outOfSync = Boolean.TRUE.equals(
-				viewModel.areKeysOutOfSync().getValue());
-		boolean notRenewing = Boolean.TRUE.equals(
-				viewModel.areKeysNotRenewing().getValue());
+		KeyHealth health = viewModel.getKeyHealth().getValue();
+		boolean outOfSync = health == KeyHealth.OUT_OF_SYNC;
+		boolean notRenewing = health == KeyHealth.NOT_RENEWING
+				|| health == KeyHealth.RENEWED_ONE_WAY;
 		boolean updateRequired = Boolean.TRUE.equals(
 				viewModel.isUpdateRequired().getValue());
 		TextView updateBanner = findViewById(R.id.contactUpdateRequiredBanner);
@@ -706,6 +707,9 @@ public class ConversationActivity extends ZerionActivity
 		}
 		TextView notRenewingBanner = findViewById(R.id.keysNotRenewingBanner);
 		if (notRenewingBanner != null) {
+			notRenewingBanner.setText(health == KeyHealth.RENEWED_ONE_WAY
+					? R.string.kh_one_way_banner
+					: R.string.kh_not_renewed_banner);
 			notRenewingBanner.setVisibility(!updateRequired && !outOfSync
 					&& notRenewing ? View.VISIBLE : View.GONE);
 		}
@@ -2506,15 +2510,12 @@ public class ConversationActivity extends ZerionActivity
 		return shown;
 	}
 
-	private void showKeysSheet(boolean outOfSync) {
+	private void showKeysSheet(@Nullable KeyHealth health) {
+		if (health == null || health == KeyHealth.HEALTHY) return;
 		new ConfirmSheet(this)
 				.icon(R.drawable.ic_key, false)
-				.title(getString(outOfSync
-						? R.string.identity_keys_out_of_sync_title
-						: R.string.identity_keys_not_renewing_title))
-				.message(getString(outOfSync
-						? R.string.identity_keys_out_of_sync_message
-						: R.string.identity_keys_not_renewing_message))
+				.title(getString(KeyHealthTexts.title(health)))
+				.message(getString(KeyHealthTexts.message(health)))
 				.note(getString(R.string.identity_readd_contact_hint))
 				.primary(R.string.identity_exchange_links_again,
 						this::exchangeLinksAgain)

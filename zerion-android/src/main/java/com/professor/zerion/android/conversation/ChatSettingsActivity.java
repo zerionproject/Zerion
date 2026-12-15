@@ -168,9 +168,7 @@ public class ChatSettingsActivity extends ZerionActivity {
 				new ContactConnectionSection(findViewById(R.id.connection_rows));
 		connectionViewModel.setContactId(contactId);
 		connectionViewModel.getLines().observe(this, connectionSection::show);
-		viewModel.areKeysOutOfSync().observe(this, outOfSync ->
-				updateKeysCard());
-		viewModel.areKeysNotRenewing().observe(this, notRenewing ->
+		viewModel.getKeyHealth().observe(this, health ->
 				updateKeysCard());
 
 		viewModel.getIdentityKeys().observeEvent(this, keys -> {
@@ -350,22 +348,14 @@ public class ChatSettingsActivity extends ZerionActivity {
 	}
 
 	private void updateKeysCard() {
-		boolean outOfSync = Boolean.TRUE.equals(
-				viewModel.areKeysOutOfSync().getValue());
-		boolean notRenewing = Boolean.TRUE.equals(
-				viewModel.areKeysNotRenewing().getValue());
-		if (outOfSync) {
-			keysOutOfSyncTitle.setText(
-					R.string.identity_keys_out_of_sync_title);
-			keysOutOfSyncMessage.setText(
-					R.string.identity_keys_out_of_sync_message);
-		} else if (notRenewing) {
-			keysOutOfSyncTitle.setText(
-					R.string.identity_keys_not_renewing_title);
-			keysOutOfSyncMessage.setText(
-					R.string.identity_keys_not_renewing_message);
+		org.zerionproject.core.api.contact.KeyHealth health =
+				viewModel.getKeyHealth().getValue();
+		boolean shown = health != null && health
+				!= org.zerionproject.core.api.contact.KeyHealth.HEALTHY;
+		if (shown) {
+			keysOutOfSyncTitle.setText(KeyHealthTexts.title(health));
+			keysOutOfSyncMessage.setText(KeyHealthTexts.message(health));
 		}
-		keysOutOfSyncCard.setVisibility(outOfSync || notRenewing
-				? View.VISIBLE : View.GONE);
+		keysOutOfSyncCard.setVisibility(shown ? View.VISIBLE : View.GONE);
 	}
 }

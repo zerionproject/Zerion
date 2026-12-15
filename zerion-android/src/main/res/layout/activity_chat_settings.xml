@@ -511,7 +511,7 @@
 						<TextView
 							android:id="@+id/keys_out_of_sync_message"
 							style="@style/Zerion.Settings.Row.Summary"
-							android:text="@string/identity_keys_out_of_sync_message" />
+							android:text="@string/kh_out_of_sync_message" />
 
 					</LinearLayout>
 
