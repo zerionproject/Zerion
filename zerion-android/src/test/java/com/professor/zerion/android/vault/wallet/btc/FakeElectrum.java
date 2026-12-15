@@ -48,11 +48,16 @@ final class FakeElectrum implements ElectrumRpc {
 	}
 
 	String rawHistoryReply;
+	final java.util.Set<String> failUnspent = new java.util.HashSet<>();
+	final java.util.Set<String> failHistory = new java.util.HashSet<>();
 
 	@Override
 	public List<ElectrumClient.HistItem> getHistory(String scriptHash)
 			throws IOException {
 		getHistoryCalls++;
+		if (failHistory.contains(scriptHash)) {
+			throw new IOException("connection reset");
+		}
 		if (rawHistoryReply != null) {
 			return ElectrumClient.parseHistory(rawHistoryReply);
 		}
@@ -61,7 +66,11 @@ final class FakeElectrum implements ElectrumRpc {
 	}
 
 	@Override
-	public List<ElectrumClient.Utxo> listUnspent(String scriptHash) {
+	public List<ElectrumClient.Utxo> listUnspent(String scriptHash)
+			throws IOException {
+		if (failUnspent.contains(scriptHash)) {
+			throw new IOException("connection reset");
+		}
 		List<ElectrumClient.Utxo> u = unspent.get(scriptHash);
 		return u == null ? new ArrayList<>() : new ArrayList<>(u);
 	}

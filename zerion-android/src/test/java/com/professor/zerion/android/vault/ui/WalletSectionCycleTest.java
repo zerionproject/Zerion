@@ -1397,6 +1397,86 @@ public class WalletSectionCycleTest {
 		open.set(vm, null);
 	}
 
+	@Test
+	public void aReviewFinishingDuringAnAuthorizeIsNotShown() throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		com.professor.zerion.android.vault.wallet.btc.BtcWallet w =
+				org.mockito.Mockito.mock(
+						com.professor.zerion.android.vault.wallet.btc.BtcWallet
+								.class);
+		java.lang.reflect.Field open =
+				VaultViewModel.class.getDeclaredField("openBtc");
+		open.setAccessible(true);
+		open.set(vm, w);
+		java.util.concurrent.atomic.AtomicBoolean sending =
+				(java.util.concurrent.atomic.AtomicBoolean) VaultViewModelRig
+						.field(vm, "sending");
+		org.mockito.Mockito.when(w.walletId()).thenReturn("w1");
+		java.lang.reflect.Constructor<com.professor.zerion.android.vault.wallet
+				.btc.BtcWallet.FeeReview> feeCtor = com.professor.zerion.android
+				.vault.wallet.btc.BtcWallet.FeeReview.class
+				.getDeclaredConstructor(boolean.class, boolean.class);
+		feeCtor.setAccessible(true);
+		org.mockito.Mockito.when(w.feeReview(
+				org.mockito.ArgumentMatchers.anyDouble()))
+				.thenReturn(feeCtor.newInstance(false, false));
+		com.professor.zerion.android.vault.wallet.btc.BtcWallet.SendPlan plan =
+				org.mockito.Mockito.mock(com.professor.zerion.android.vault
+						.wallet.btc.BtcWallet.SendPlan.class);
+		org.mockito.Mockito.when(w.planSend(
+				org.mockito.ArgumentMatchers.anyString(),
+				org.mockito.ArgumentMatchers.anyLong(),
+				org.mockito.ArgumentMatchers.anyDouble(),
+				org.mockito.ArgumentMatchers.anyBoolean(),
+				org.mockito.ArgumentMatchers.any(),
+				org.mockito.ArgumentMatchers.anyBoolean())).thenAnswer(inv -> {
+					sending.set(true);
+					return plan;
+				});
+		java.lang.reflect.Constructor<com.professor.zerion.android.vault.wallet
+				.btc.BtcWallet.SpSweepPlan> sweepCtor = com.professor.zerion
+				.android.vault.wallet.btc.BtcWallet.SpSweepPlan.class
+				.getDeclaredConstructor(String.class, long.class, long.class,
+						List.class, String.class, List.class, List.class,
+						long.class);
+		sweepCtor.setAccessible(true);
+		com.professor.zerion.android.vault.wallet.btc.BtcWallet.SpSweepPlan
+				sweep = sweepCtor.newInstance("bc1qdest", 100L, 10L,
+				java.util.Collections.singletonList("t:0"), "f",
+				new java.util.ArrayList<>(), new java.util.ArrayList<>(), -110L);
+		org.mockito.Mockito.when(w.planSweepSilentPayments(
+				org.mockito.ArgumentMatchers.any(),
+				org.mockito.ArgumentMatchers.anyString(),
+				org.mockito.ArgumentMatchers.anyDouble())).thenAnswer(inv -> {
+					sending.set(true);
+					return sweep;
+				});
+		String busy = rig.app.getString(R.string.uw4_send_busy);
+
+		vm.prepareSend("bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu", 40000,
+				2.0, false, null, false);
+		settle();
+		assertEquals(busy, vm.getWalletError().getValue().getIfNotHandled());
+		assertNull(vm.getWalletSendReview().getValue());
+		com.professor.zerion.android.vault.wallet.btc.SendGate gate =
+				(com.professor.zerion.android.vault.wallet.btc.SendGate)
+						VaultViewModelRig.field(vm, "sendGate");
+		assertNull(gate.pending());
+
+		sending.set(false);
+		vm.prepareSpSweep("bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu", 2.0);
+		settle();
+		assertEquals(busy, vm.getWalletError().getValue().getIfNotHandled());
+		assertNull(vm.getSpSweepReview().getValue());
+		com.professor.zerion.android.vault.wallet.btc.SpSweepGate sweepGate =
+				(com.professor.zerion.android.vault.wallet.btc.SpSweepGate)
+						VaultViewModelRig.field(vm, "spSweepGate");
+		assertNull(sweepGate.pending());
+		sending.set(false);
+		open.set(vm, null);
+	}
+
 	static void assertRefused(VaultViewModel vm, WalletCoin coin, int reason) {
 		VaultViewModel.SetupRefusal r =
 				vm.getSectionRefused().getValue().getIfNotHandled();

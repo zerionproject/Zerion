@@ -193,6 +193,9 @@ public class BtcWalletSettingsTest {
 				java.io.IOException.class, () -> w.planSend(before, dest, 0,
 						2.0, true, null, false));
 		assertEquals(BtcWallet.ERR_NO_COINS, max.getMessage());
+		BtcWallet.ScanResult fresh = w.scan();
+		assertEquals("a fresh scan holds the coins too", 0, fresh.balanceSat);
+		assertEquals(100000, fresh.heldSat);
 	}
 
 	@Test

@@ -51,8 +51,7 @@ public final class PendingTx {
 	}
 
 	public boolean holdsCoins() {
-		return BROADCASTING.equals(state) || POSSIBLY_SENT.equals(state)
-				|| SENT.equals(state);
+		return !FAILED.equals(state) && !SETTLED.equals(state);
 	}
 
 	public boolean isUnresolved() {

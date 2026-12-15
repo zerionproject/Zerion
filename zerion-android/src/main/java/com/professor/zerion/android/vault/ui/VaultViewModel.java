@@ -923,7 +923,11 @@ public class VaultViewModel extends AndroidViewModel {
 	private volatile SpSweepReview lastSpSweepReview;
 
 	public void authorizeSpSweep(char[] credential, String reviewedFingerprint) {
-		if (!sending.compareAndSet(false, true)) {
+		boolean started;
+		synchronized (sendGate) {
+			started = sending.compareAndSet(false, true);
+		}
+		if (!started) {
 			SecureMemory.shred(credential);
 			walletError.postValue(new Event<>(getApplication()
 					.getString(R.string.uw4_send_busy)));
