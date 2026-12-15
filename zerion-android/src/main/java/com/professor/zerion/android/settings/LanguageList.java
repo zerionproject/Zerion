@@ -51,7 +51,7 @@ final class LanguageList {
 					nativeName = tmp;
 				}
 			}
-			entries.add("‎" + nativeName.substring(0, 1).toUpperCase()
+			entries.add("\u200E" + nativeName.substring(0, 1).toUpperCase()
 					+ nativeName.substring(1));
 			entryValues.add(tag);
 		}

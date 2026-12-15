@@ -227,7 +227,7 @@ public class XmrSubaddressLedgerTest {
 		assertNull(XmrSubaddressLedger.cleanLabel("   \n\t "));
 		assertEquals("Ferry fund",
 				XmrSubaddressLedger.cleanLabel("  Ferry \n\n fund  "));
-		assertEquals("ab", XmrSubaddressLedger.cleanLabel("a‮b"));
+		assertEquals("ab", XmrSubaddressLedger.cleanLabel("a\u202Eb"));
 		StringBuilder longer = new StringBuilder();
 		for (int i = 0; i < 60; i++) longer.append('x');
 		assertEquals(XmrSubaddressLedger.MAX_LABEL_LENGTH,

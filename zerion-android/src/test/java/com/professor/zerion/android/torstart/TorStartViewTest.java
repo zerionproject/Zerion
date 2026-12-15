@@ -178,7 +178,7 @@ public class TorStartViewTest {
 
 	@Test
 	public void theWordingFollowsTheTextRules() throws Exception {
-		File file = new File("src/main/res/values/strings_ts.xml");
+		File file = new File("src/main/res/values/strings.xml");
 		NodeList strings = DocumentBuilderFactory.newInstance()
 				.newDocumentBuilder().parse(file).getDocumentElement()
 				.getElementsByTagName("string");
@@ -186,6 +186,9 @@ public class TorStartViewTest {
 		for (int i = 0; i < strings.getLength(); i++) {
 			Element e = (Element) strings.item(i);
 			String name = e.getAttribute("name");
+			if (!name.startsWith("ts_")) {
+				continue;
+			}
 			String text = e.getTextContent();
 			String lower = text.toLowerCase(Locale.ROOT);
 			assertTrue(name, name.startsWith("ts_"));

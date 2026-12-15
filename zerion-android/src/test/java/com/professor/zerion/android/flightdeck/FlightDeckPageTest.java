@@ -38,9 +38,7 @@ public class FlightDeckPageTest {
 
 	private static final String CONNECTIONS = "src/main/java/com/professor/"
 			+ "zerion/android/settings/ConnectionsFragment.java";
-	private static final String STRINGS = "src/main/res/values/strings_fd.xml";
-	private static final String MORE_STRINGS =
-			"src/main/res/values/strings_fd2.xml";
+	private static final String STRINGS = "src/main/res/values/strings.xml";
 	private static final long START = 1_800_000_000_000L;
 
 	private static View inflate(int layout) {
@@ -264,9 +262,14 @@ public class FlightDeckPageTest {
 	@Test
 	public void theWordingCountsFromSignInAndStaysOnThePhone()
 			throws Exception {
-		String strings = new String(Files.readAllBytes(Paths.get(STRINGS)),
-				StandardCharsets.UTF_8) + new String(Files.readAllBytes(
-				Paths.get(MORE_STRINGS)), StandardCharsets.UTF_8);
+		String all = new String(Files.readAllBytes(Paths.get(STRINGS)),
+				StandardCharsets.UTF_8);
+		StringBuilder own = new StringBuilder();
+		java.util.regex.Matcher m = java.util.regex.Pattern.compile(
+				"<(string|plurals) name=\"fd_[^\"]*\".*?</\\1>",
+				java.util.regex.Pattern.DOTALL).matcher(all);
+		while (m.find()) own.append(m.group()).append('\n');
+		String strings = own.toString();
 		String lower = strings.toLowerCase(Locale.ROOT);
 		assertFalse(lower.contains("today"));
 		assertFalse(lower.contains("relay"));

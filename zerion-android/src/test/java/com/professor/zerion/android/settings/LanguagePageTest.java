@@ -93,7 +93,7 @@ public class LanguagePageTest {
 					nativeName = english;
 				}
 			}
-			assertEquals(tags[i], "‎"
+			assertEquals(tags[i], "\u200E"
 							+ nativeName.substring(0, 1).toUpperCase()
 							+ nativeName.substring(1),
 					name(rows.getChildAt(i)));
