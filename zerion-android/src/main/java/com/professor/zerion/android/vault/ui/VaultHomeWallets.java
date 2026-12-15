@@ -9,6 +9,9 @@ import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
 import com.professor.zerion.android.vault.wallet.btc.BtcPrice;
 import com.professor.zerion.android.vault.wallet.btc.BtcWalletSettings;
+import com.professor.zerion.android.vault.wallet.eth.EthPrice;
+import com.professor.zerion.android.vault.wallet.eth.EthSettings;
+import com.professor.zerion.android.vault.wallet.eth.EthWalletManager;
 import com.professor.zerion.android.vault.wallet.xmr.XmrPrice;
 
 import org.briarproject.nullsafety.NotNullByDefault;
@@ -89,11 +92,33 @@ public final class VaultHomeWallets {
 		final String currency;
 		final double btcRate;
 		final double xmrRate;
+		@Nullable
+		final EthPrice.Rates ethRates;
 
 		Fiat(String currency, double btcRate, double xmrRate) {
+			this(currency, btcRate, xmrRate, null);
+		}
+
+		Fiat(String currency, double btcRate, double xmrRate,
+				@Nullable EthPrice.Rates ethRates) {
 			this.currency = currency;
 			this.btcRate = btcRate;
 			this.xmrRate = xmrRate;
+			this.ethRates = ethRates;
+		}
+
+		double valueOf(Map<WalletBalanceCache.Asset, BigInteger> assets) {
+			if (ethRates == null) return 0;
+			BigDecimal total = BigDecimal.ZERO;
+			for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e
+					: assets.entrySet()) {
+				if (e.getValue().signum() <= 0) continue;
+				BigDecimal v = ethRates.fiatValue(e.getKey(), e.getValue(),
+						currency);
+				if (v == null) return 0;
+				total = total.add(v);
+			}
+			return total.doubleValue();
 		}
 
 		double rateFor(WalletCoin coin) {
@@ -124,6 +149,15 @@ public final class VaultHomeWallets {
 			Map<String, WalletBalanceCache.Seen> seen,
 			@Nullable JSONObject settings, Fiat fiat,
 			java.util.function.Predicate<String> moneroViewable) {
+		return rows(wallets, seen, settings, fiat, moneroViewable,
+				coin -> coin != WalletCoin.ETH);
+	}
+
+	public static List<Row> rows(List<WalletRecord> wallets,
+			Map<String, WalletBalanceCache.Seen> seen,
+			@Nullable JSONObject settings, Fiat fiat,
+			java.util.function.Predicate<String> moneroViewable,
+			java.util.function.Predicate<WalletCoin> sectionOpen) {
 		List<Row> out = new ArrayList<>();
 		for (WalletCoin coin : WalletCoin.values()) {
 			boolean any = false;
@@ -132,7 +166,10 @@ public final class VaultHomeWallets {
 				any = true;
 				String name = displayName(settings, w);
 				WalletBalanceCache.Seen s = seen.get(w.id);
-				if (!WalletBalanceCache.shownWithoutOwnPassword(w,
+				if (!open(sectionOpen, coin)) {
+					out.add(new Row(coin, w.id, name, State.CLOSED, 0, 0, 0,
+							""));
+				} else if (!WalletBalanceCache.shownWithoutOwnPassword(w,
 						moneroViewable)) {
 					out.add(new Row(coin, w.id, name, State.OWN_PASSWORD, 0, 0,
 							0, ""));
@@ -142,7 +179,8 @@ public final class VaultHomeWallets {
 							0, ""));
 				} else if (s.hasAssets()) {
 					out.add(new Row(coin, w.id, name, State.SEEN, 0, s.at,
-							fiat.rateFor(coin), fiat.currency, s.assets()));
+							fiat.valueOf(s.assets()), fiat.currency,
+							s.assets()));
 				} else {
 					out.add(new Row(coin, w.id, name, State.SEEN, s.amount,
 							s.at, fiat.rateFor(coin), fiat.currency));
@@ -153,6 +191,16 @@ public final class VaultHomeWallets {
 			}
 		}
 		return Collections.unmodifiableList(out);
+	}
+
+	private static boolean open(
+			java.util.function.Predicate<WalletCoin> sectionOpen,
+			WalletCoin coin) {
+		try {
+			return sectionOpen.test(coin);
+		} catch (RuntimeException e) {
+			return false;
+		}
 	}
 
 	static boolean listedWithoutWallet(WalletCoin coin) {
@@ -217,8 +265,20 @@ public final class VaultHomeWallets {
 				xmr = 0;
 			}
 		}
-		if (btc <= 0 && xmr <= 0) return Fiat.NONE;
-		return new Fiat(currency, btc, xmr);
+		EthPrice.Rates eth = null;
+		String ethText = settings.optString(EthSettings.PRICE_RATES, "");
+		if (xmrCurrency && !ethText.isEmpty() && fresh(
+				settings.optLong(EthSettings.PRICE_AT, 0), now,
+				EthWalletManager.RATES_FRESH_MS)) {
+			try {
+				EthPrice.Rates parsed = EthPrice.Rates.parse(ethText);
+				if (!parsed.isEmpty()) eth = parsed;
+			} catch (RuntimeException e) {
+				eth = null;
+			}
+		}
+		if (btc <= 0 && xmr <= 0 && eth == null) return Fiat.NONE;
+		return new Fiat(currency, btc, xmr, eth);
 	}
 
 	private static boolean fresh(long at, long now, long maxAge) {
@@ -291,6 +351,10 @@ public final class VaultHomeWallets {
 			case XMR:
 				units = row.amount / 1e12;
 				break;
+			case ETH:
+				if (row.fiatRate <= 0) return "";
+				return BtcAmountText.symbolFor(row.currency)
+						+ String.format(Locale.US, "%,.2f", row.fiatRate);
 			default:
 				return "";
 		}

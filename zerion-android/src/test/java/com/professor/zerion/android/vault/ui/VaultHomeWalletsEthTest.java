@@ -102,7 +102,7 @@ public class VaultHomeWalletsEthTest {
 				WalletBalanceCache.Asset.USDC, BigInteger.ZERO), NOW - 20_000L));
 		List<VaultHomeWallets.Row> rows = VaultHomeWallets.rows(
 				Collections.singletonList(eth("e1", "Main", false)), seen, null,
-				VaultHomeWallets.Fiat.NONE, id -> false);
+				VaultHomeWallets.Fiat.NONE, id -> false, coin -> true);
 		assertEquals(3, rows.size());
 		VaultHomeWallets.Row row = rows.get(2);
 		assertEquals(WalletCoin.ETH, row.coin);
@@ -148,7 +148,7 @@ public class VaultHomeWalletsEthTest {
 		List<VaultHomeWallets.Row> rows = VaultHomeWallets.rows(
 				Arrays.asList(new WalletRecord("b1", WalletCoin.BTC, "Daily", 0,
 						false), eth("e1", "Main", false)), seen, null,
-				VaultHomeWallets.Fiat.NONE, id -> false);
+				VaultHomeWallets.Fiat.NONE, id -> false, coin -> true);
 		assertEquals(VaultHomeWallets.State.NOT_OPENED, rows.get(0).state);
 		assertEquals(VaultHomeWallets.State.NOT_OPENED, rows.get(2).state);
 		assertFalse(rows.get(2).showsAmount());
@@ -161,7 +161,7 @@ public class VaultHomeWalletsEthTest {
 				WalletBalanceCache.Asset.ETH, WEI), NOW));
 		List<VaultHomeWallets.Row> rows = VaultHomeWallets.rows(
 				Collections.singletonList(eth("e1", "Locked", true)), seen, null,
-				VaultHomeWallets.Fiat.NONE, id -> true);
+				VaultHomeWallets.Fiat.NONE, id -> true, coin -> true);
 		VaultHomeWallets.Row row = rows.get(2);
 		assertEquals(VaultHomeWallets.State.OWN_PASSWORD, row.state);
 		assertFalse(row.showsAmount());
@@ -211,8 +211,84 @@ public class VaultHomeWalletsEthTest {
 	}
 
 	@Test
-	public void anEthereumRowOpensNoWalletScreenYet() {
-		assertNull(VaultDashboardFragment.targetFor(WalletCoin.ETH));
+	public void anEthereumWalletShowsFiatOnlyFromItsOwnFreshPrices()
+			throws Exception {
+		JSONObject settings = new JSONObject();
+		settings.put("currency", "EUR");
+		settings.put("ethPriceRates", "ETH:EUR:2000;DAI:EUR:0.92");
+		settings.put("ethPriceAt", NOW - 60_000L);
+		VaultHomeWallets.Fiat fiat = VaultHomeWallets.fiatFrom(settings, NOW);
+		Map<String, WalletBalanceCache.Seen> seen = new HashMap<>();
+		seen.put("e1", new WalletBalanceCache.Seen(balances(
+				WalletBalanceCache.Asset.ETH, WEI.divide(BigInteger.valueOf(2)),
+				WalletBalanceCache.Asset.DAI, WEI.multiply(BigInteger.TEN)), NOW));
+		VaultHomeWallets.Row row = VaultHomeWallets.rows(
+				Collections.singletonList(eth("e1", "Main", false)), seen,
+				settings, fiat, id -> false, coin -> true).get(2);
+		assertTrue(row.showsFiat());
+		assertEquals("\u20ac1,009.20", VaultHomeWallets.fiatText(row));
+
+		seen.put("e1", new WalletBalanceCache.Seen(balances(
+				WalletBalanceCache.Asset.ETH, WEI,
+				WalletBalanceCache.Asset.USDT, BigInteger.valueOf(5_000_000L)),
+				NOW));
+		VaultHomeWallets.Row noStablePrice = VaultHomeWallets.rows(
+				Collections.singletonList(eth("e1", "Main", false)), seen,
+				settings, fiat, id -> false, coin -> true).get(2);
+		assertFalse(noStablePrice.showsFiat());
+
+		settings.put("ethPriceAt", NOW - 2L * 60L * 60L * 1000L);
+		VaultHomeWallets.Row stale = VaultHomeWallets.rows(
+				Collections.singletonList(eth("e1", "Main", false)), seen,
+				settings, VaultHomeWallets.fiatFrom(settings, NOW),
+				id -> false, coin -> true).get(2);
+		assertFalse(stale.showsFiat());
+	}
+
+	@Test
+	public void noEthereumBalanceIsShownWhileItsSectionIsLocked()
+			throws Exception {
+		JSONObject settings = new JSONObject();
+		settings.put("currency", "EUR");
+		settings.put("ethPriceRates", "ETH:EUR:2000");
+		settings.put("ethPriceAt", NOW);
+		Map<String, WalletBalanceCache.Seen> seen = new HashMap<>();
+		seen.put("e1", new WalletBalanceCache.Seen(balances(
+				WalletBalanceCache.Asset.ETH, WEI), NOW));
+		List<WalletRecord> wallets = Arrays.asList(new WalletRecord("b1",
+				WalletCoin.BTC, "Daily", 0, false), eth("e1", "Main", false));
+		Map<String, WalletBalanceCache.Seen> both = new HashMap<>(seen);
+		both.put("b1", new WalletBalanceCache.Seen(5L, NOW));
+		for (List<VaultHomeWallets.Row> rows : Arrays.asList(
+				VaultHomeWallets.rows(wallets, both, settings,
+						VaultHomeWallets.fiatFrom(settings, NOW), id -> false),
+				VaultHomeWallets.rows(wallets, both, settings,
+						VaultHomeWallets.fiatFrom(settings, NOW), id -> false,
+						coin -> coin != WalletCoin.ETH))) {
+			VaultHomeWallets.Row row = rows.get(2);
+			assertEquals(WalletCoin.ETH, row.coin);
+			assertEquals(VaultHomeWallets.State.CLOSED, row.state);
+			assertFalse(row.showsAmount());
+			assertFalse(row.showsFiat());
+			View v = bound(host(), row);
+			assertEquals(View.GONE,
+					v.findViewById(R.id.vh_wallet_balance).getVisibility());
+			assertEquals(View.GONE,
+					v.findViewById(R.id.vh_wallet_fiat).getVisibility());
+			assertEquals(VaultHomeWallets.State.SEEN, rows.get(0).state);
+		}
+		VaultHomeWallets.Row failing = VaultHomeWallets.rows(wallets, both,
+				settings, VaultHomeWallets.fiatFrom(settings, NOW), id -> false,
+				coin -> {
+					throw new IllegalStateException();
+				}).get(2);
+		assertEquals(VaultHomeWallets.State.CLOSED, failing.state);
+	}
+
+	@Test
+	public void anEthereumRowOpensTheEthereumScreen() {
+		assertEquals("ethereum", VaultDashboardFragment.targetFor(
+				WalletCoin.ETH));
 		assertEquals("bitcoin", VaultDashboardFragment.targetFor(
 				WalletCoin.BTC));
 		assertEquals("monero", VaultDashboardFragment.targetFor(
@@ -225,8 +301,7 @@ public class VaultHomeWalletsEthTest {
 		View inert = LayoutInflater.from(a).inflate(R.layout.vh_row_wallet,
 				new FrameLayout(a), false);
 		List<String> opened = new java.util.ArrayList<>();
-		VaultDashboardFragment.bindRowAction(inert,
-				VaultDashboardFragment.targetFor(WalletCoin.ETH), opened::add);
+		VaultDashboardFragment.bindRowAction(inert, null, opened::add);
 		assertFalse(inert.isClickable());
 		assertFalse(inert.isLongClickable());
 		assertFalse(inert.isFocusable());
@@ -274,7 +349,28 @@ public class VaultHomeWalletsEthTest {
 		assertEquals(3, rows.size());
 		VaultHomeWallets.Row row = rows.get(2);
 		assertEquals(id, row.walletId);
+		assertEquals(VaultHomeWallets.State.CLOSED, row.state);
+		assertFalse(row.showsAmount());
+
+		com.professor.zerion.android.vault.wallet.eth.EthWalletManager eth =
+				new com.professor.zerion.android.vault.wallet.eth
+						.EthWalletManager(rig.vault.manager, rig.store, () -> 0);
+		vm.useEthWallets(eth);
+		vm.loadHomeWallets();
+		settle();
+		assertEquals(VaultHomeWallets.State.CLOSED,
+				vm.getHomeWallets().getValue().get(2).state);
+		eth.setupCredential("PASSWORD", "eth-section".toCharArray());
+		assertTrue(eth.unlockSection("eth-section".toCharArray()));
+		vm.loadHomeWallets();
+		settle();
+		row = vm.getHomeWallets().getValue().get(2);
 		assertEquals(VaultHomeWallets.State.SEEN, row.state);
 		assertEquals("10 ETH", VaultHomeWallets.amountText(row));
+		eth.lockSection();
+		vm.loadHomeWallets();
+		settle();
+		assertEquals(VaultHomeWallets.State.CLOSED,
+				vm.getHomeWallets().getValue().get(2).state);
 	}
 }

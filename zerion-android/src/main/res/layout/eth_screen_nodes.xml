@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient"
+	android:orientation="vertical">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingHorizontal="16dp"
+		android:paddingVertical="8dp">
+
+		<ImageButton
+			android:id="@+id/eth_nodes_back"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:background="@drawable/bg_circle_button"
+			android:contentDescription="@string/abc_action_bar_up_description"
+			android:padding="13dp"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_arrow_back"
+			app:tint="?attr/zerionColorOnSurface" />
+
+		<View
+			android:layout_width="0dp"
+			android:layout_height="1dp"
+			android:layout_weight="1" />
+
+		<TextView
+			style="@style/Zerion.Vault.Pill"
+			android:text="@string/eth_nodes_pill" />
+
+	</LinearLayout>
+
+	<ScrollView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingHorizontal="16dp"
+			android:paddingBottom="16dp">
+
+			<TextView
+				style="@style/Zerion.Vault.ScreenTitle"
+				android:paddingHorizontal="4dp"
+				android:text="@string/eth_nodes_title" />
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:paddingHorizontal="4dp"
+				android:text="@string/eth_nodes_intro"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			<TextView
+				android:id="@+id/eth_nodes_blocked"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="12dp"
+				android:background="@drawable/bg_chat_banner"
+				android:drawablePadding="12dp"
+				android:gravity="center_vertical"
+				android:minHeight="48dp"
+				android:paddingHorizontal="16dp"
+				android:paddingVertical="10dp"
+				android:text="@string/eth_nodes_blocked"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurface"
+				android:visibility="gone"
+				app:drawableStartCompat="@drawable/ic_warning"
+				app:drawableTint="?attr/zerionColorWarning" />
+
+			<LinearLayout
+				style="@style/Zerion.Vault.Card"
+				android:layout_marginTop="12dp">
+
+				<TextView
+					style="@style/Zerion.Vault.Kicker.Accent"
+					android:accessibilityHeading="true"
+					android:text="@string/eth_nodes_read_a" />
+
+				<com.google.android.material.textfield.TextInputLayout
+					android:id="@+id/eth_til_read_a"
+					style="@style/Zerion.TextInput.Login.Themed"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="6dp"
+					android:hint="@string/eth_nodes_default_hint">
+
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/eth_node_read_a"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:importantForAutofill="no"
+						android:inputType="textUri|textNoSuggestions"
+						android:maxLines="2" />
+
+				</com.google.android.material.textfield.TextInputLayout>
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center_vertical"
+					android:orientation="horizontal">
+
+					<TextView
+						android:id="@+id/eth_node_read_a_state"
+						android:layout_width="0dp"
+						android:layout_height="wrap_content"
+						android:layout_weight="1"
+						android:accessibilityLiveRegion="polite"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+					<com.google.android.material.button.MaterialButton
+						android:id="@+id/eth_node_read_a_check"
+						style="@style/Zerion.Button.Text"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:minHeight="48dp"
+						android:text="@string/eth_nodes_check" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+			<LinearLayout
+				style="@style/Zerion.Vault.Card"
+				android:layout_marginTop="12dp">
+
+				<TextView
+					style="@style/Zerion.Vault.Kicker.Accent"
+					android:accessibilityHeading="true"
+					android:text="@string/eth_nodes_read_b" />
+
+				<com.google.android.material.textfield.TextInputLayout
+					android:id="@+id/eth_til_read_b"
+					style="@style/Zerion.TextInput.Login.Themed"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="6dp"
+					android:hint="@string/eth_nodes_default_hint">
+
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/eth_node_read_b"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:importantForAutofill="no"
+						android:inputType="textUri|textNoSuggestions"
+						android:maxLines="2" />
+
+				</com.google.android.material.textfield.TextInputLayout>
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center_vertical"
+					android:orientation="horizontal">
+
+					<TextView
+						android:id="@+id/eth_node_read_b_state"
+						android:layout_width="0dp"
+						android:layout_height="wrap_content"
+						android:layout_weight="1"
+						android:accessibilityLiveRegion="polite"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+					<com.google.android.material.button.MaterialButton
+						android:id="@+id/eth_node_read_b_check"
+						style="@style/Zerion.Button.Text"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:minHeight="48dp"
+						android:text="@string/eth_nodes_check" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+			<LinearLayout
+				style="@style/Zerion.Vault.Card"
+				android:layout_marginTop="12dp">
+
+				<TextView
+					style="@style/Zerion.Vault.Kicker.Accent"
+					android:accessibilityHeading="true"
+					android:text="@string/eth_nodes_send" />
+
+				<com.google.android.material.textfield.TextInputLayout
+					android:id="@+id/eth_til_send"
+					style="@style/Zerion.TextInput.Login.Themed"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="6dp"
+					android:hint="@string/eth_nodes_default_hint">
+
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/eth_node_send"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:importantForAutofill="no"
+						android:inputType="textUri|textNoSuggestions"
+						android:maxLines="2" />
+
+				</com.google.android.material.textfield.TextInputLayout>
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center_vertical"
+					android:orientation="horizontal">
+
+					<TextView
+						android:id="@+id/eth_node_send_state"
+						android:layout_width="0dp"
+						android:layout_height="wrap_content"
+						android:layout_weight="1"
+						android:accessibilityLiveRegion="polite"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+					<com.google.android.material.button.MaterialButton
+						android:id="@+id/eth_node_send_check"
+						style="@style/Zerion.Button.Text"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:minHeight="48dp"
+						android:text="@string/eth_nodes_check" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+			<LinearLayout
+				style="@style/Zerion.Vault.Card"
+				android:layout_marginTop="12dp">
+
+				<TextView
+					style="@style/Zerion.Vault.Kicker.Accent"
+					android:accessibilityHeading="true"
+					android:text="@string/eth_nodes_own" />
+
+				<com.google.android.material.textfield.TextInputLayout
+					android:id="@+id/eth_til_own"
+					style="@style/Zerion.TextInput.Login.Themed"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="6dp"
+					android:hint="@string/eth_nodes_own_hint">
+
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/eth_node_own"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:importantForAutofill="no"
+						android:inputType="textUri|textNoSuggestions"
+						android:maxLines="2" />
+
+				</com.google.android.material.textfield.TextInputLayout>
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center_vertical"
+					android:orientation="horizontal">
+
+					<TextView
+						android:id="@+id/eth_node_own_state"
+						android:layout_width="0dp"
+						android:layout_height="wrap_content"
+						android:layout_weight="1"
+						android:accessibilityLiveRegion="polite"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+					<com.google.android.material.button.MaterialButton
+						android:id="@+id/eth_node_own_check"
+						style="@style/Zerion.Button.Text"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:minHeight="48dp"
+						android:text="@string/eth_nodes_check" />
+
+				</LinearLayout>
+
+				<com.google.android.material.materialswitch.MaterialSwitch
+					android:id="@+id/eth_node_cross_check"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:minHeight="48dp"
+					android:text="@string/eth_nodes_cross_check"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorOnSurface" />
+
+				<TextView
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="4dp"
+					android:text="@string/eth_nodes_own_note"
+					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+					android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+	</ScrollView>
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/eth_nodes_save"
+		style="@style/Zerion.Button.Primary.Themed"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="20dp"
+		android:layout_marginTop="8dp"
+		android:layout_marginBottom="16dp"
+		android:text="@string/eth_nodes_save" />
+
+</LinearLayout>

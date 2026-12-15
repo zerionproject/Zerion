@@ -773,6 +773,8 @@ public class VaultWalletFragment extends BaseFragment {
 					if (!isAdded()) return;
 					if (WalletChooserScreen.COIN_MONERO.equals(coin)) {
 						showNextFragment(XmrWalletFragment.adding(restore));
+					} else if (WalletChooserScreen.COIN_ETHEREUM.equals(coin)) {
+						showNextFragment(EthWalletFragment.adding(restore));
 					} else if (restore) {
 						showImportDialog();
 					} else {

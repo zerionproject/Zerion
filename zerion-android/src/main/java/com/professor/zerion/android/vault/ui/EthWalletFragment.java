@@ -1,0 +1,690 @@
+package com.professor.zerion.android.vault.ui;
+
+import android.app.Dialog;
+import android.content.Context;
+import android.os.Bundle;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.annotation.VisibleForTesting;
+import androidx.appcompat.app.AlertDialog;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.google.android.material.checkbox.MaterialCheckBox;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+import com.professor.zerion.R;
+import com.professor.zerion.android.activity.ActivityComponent;
+import com.professor.zerion.android.fragment.BaseFragment;
+import com.professor.zerion.android.security.SecureAlertDialogBuilder;
+import com.professor.zerion.android.util.ActionSheet;
+import com.professor.zerion.android.vault.wallet.WalletRecord;
+import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
+
+import org.briarproject.nullsafety.MethodsNotNullByDefault;
+import org.briarproject.nullsafety.ParametersNotNullByDefault;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import javax.inject.Inject;
+
+@MethodsNotNullByDefault
+@ParametersNotNullByDefault
+public class EthWalletFragment extends BaseFragment {
+
+	public static final String TAG = "EthWalletFragment";
+
+	static final int PIN_MIN = 4;
+	static final int PASSWORD_MIN = 6;
+
+	private static final String ARG_START = "eth_start";
+	private static final int START_CREATE = 1;
+	private static final int START_RESTORE = 2;
+
+	@Inject
+	ViewModelProvider.Factory viewModelFactory;
+
+	private EthViewModel viewModel;
+	private LinearLayout listContainer;
+	private TextView emptyView;
+	private TextView lockedBanner;
+	private int pendingStart;
+	private boolean nodesRequested;
+	private boolean blockedShown;
+	private boolean reuseRequested;
+	@Nullable
+	private Dialog sectionDialog;
+	@Nullable
+	private Dialog busyDialog;
+	private final List<Dialog> trackedDialogs = new ArrayList<>();
+
+	public static EthWalletFragment newInstance() {
+		return new EthWalletFragment();
+	}
+
+	public static EthWalletFragment adding(boolean restore) {
+		EthWalletFragment f = new EthWalletFragment();
+		Bundle args = new Bundle();
+		args.putInt(ARG_START, restore ? START_RESTORE : START_CREATE);
+		f.setArguments(args);
+		return f;
+	}
+
+	@Override
+	public String getUniqueTag() {
+		return TAG;
+	}
+
+	@Override
+	public void injectFragment(ActivityComponent component) {
+		component.inject(this);
+	}
+
+	@Nullable
+	@Override
+	public View onCreateView(LayoutInflater inflater,
+			@Nullable ViewGroup container, @Nullable Bundle state) {
+		viewModel = new ViewModelProvider(requireActivity(), viewModelFactory)
+				.get(EthViewModel.class);
+		View v = inflater.inflate(R.layout.fragment_eth_list, container, false);
+		listContainer = v.findViewById(R.id.eth_wallets_container);
+		emptyView = v.findViewById(R.id.eth_wallet_empty);
+		lockedBanner = v.findViewById(R.id.eth_list_locked);
+		lockedBanner.setOnClickListener(x -> viewModel.refreshSection());
+		v.findViewById(R.id.eth_list_back).setOnClickListener(
+				x -> showNextFragment(VaultDashboardFragment.newInstance()));
+		v.findViewById(R.id.eth_list_settings).setOnClickListener(
+				x -> openNodeSettings());
+		v.findViewById(R.id.eth_fab_add).setOnClickListener(x -> showChooser());
+		Bundle args = getArguments();
+		pendingStart = args == null ? 0 : args.getInt(ARG_START, 0);
+		if (args != null) args.remove(ARG_START);
+		observe();
+		return v;
+	}
+
+	@Override
+	public void onResume() {
+		super.onResume();
+		viewModel.refreshSection();
+	}
+
+	@Override
+	public void onDestroyView() {
+		super.onDestroyView();
+		dismissBusy();
+		for (Dialog d : new ArrayList<>(trackedDialogs)) {
+			try {
+				if (d.isShowing()) d.dismiss();
+			} catch (RuntimeException ignored) {
+			}
+		}
+		trackedDialogs.clear();
+		sectionDialog = null;
+	}
+
+	private void observe() {
+		viewModel.getSection().observe(getViewLifecycleOwner(),
+				this::onSection);
+		viewModel.getWallets().observe(getViewLifecycleOwner(), this::render);
+		viewModel.getBusy().observe(getViewLifecycleOwner(), busy -> {
+			if (busy != null && busy) showBusy();
+			else dismissBusy();
+		});
+		viewModel.getError().observe(getViewLifecycleOwner(), ev -> {
+			Integer res = ev == null ? null : ev.getIfNotHandled();
+			if (res != null) toast(getString(res));
+		});
+		viewModel.getCreated().observe(getViewLifecycleOwner(), ev -> {
+			EthViewModel.Created c = ev == null ? null : ev.getIfNotHandled();
+			if (c == null) return;
+			if (c.phrase != null) {
+				track(RecoveryPhraseDialog.create(requireContext(), c.name,
+						c.phrase)).show();
+			} else {
+				toast(getString(R.string.eth_wallet_added));
+			}
+		});
+		viewModel.getOpened().observe(getViewLifecycleOwner(), ev -> {
+			String id = ev == null ? null : ev.getIfNotHandled();
+			if (id == null) return;
+			EthViewModel.WalletItem w = item(id);
+			showNextFragment(EthWalletDetailFragment.newInstance(id,
+					w == null ? "" : w.name, w != null && w.hasPassword));
+		});
+		viewModel.getBitcoinWallets().observe(getViewLifecycleOwner(), list -> {
+			if (!reuseRequested || list == null) return;
+			reuseRequested = false;
+			chooseBitcoinWallet(list);
+		});
+		viewModel.getNodeConfig().observe(getViewLifecycleOwner(), cfg -> {
+			if (cfg == null) return;
+			boolean blocked = cfg.blocked && !blockedShown;
+			if (!nodesRequested && !blocked) return;
+			nodesRequested = false;
+			if (cfg.blocked) blockedShown = true;
+			track(EthNodeSettings.open(requireContext(), cfg,
+					nodeHost(viewModel)).dialog).show();
+		});
+	}
+
+	static EthNodeSettings.Host nodeHost(EthViewModel vm) {
+		return new EthNodeSettings.Host() {
+			@Override
+			public void save(EthEndpointConfig config) {
+				vm.saveNodeConfig(config);
+			}
+
+			@Override
+			public EthEndpointConfig.Health.State state(
+					com.professor.zerion.android.vault.wallet.eth.EthEndpoint e) {
+				return vm.nodeState(e);
+			}
+
+			@Override
+			public void check(
+					com.professor.zerion.android.vault.wallet.eth.EthEndpoint e,
+					java.util.function.Consumer<EthEndpointConfig.Health.State> d) {
+				vm.checkNode(e, d);
+			}
+		};
+	}
+
+	@VisibleForTesting
+	void onSection(@Nullable EthViewModel.Section s) {
+		if (s == null || !isAdded()) return;
+		boolean open = s == EthViewModel.Section.OPEN;
+		lockedBanner.setVisibility(open ? View.GONE : View.VISIBLE);
+		lockedBanner.setText(s == EthViewModel.Section.THROTTLED
+				? R.string.eth_section_throttled : R.string.eth_section_locked);
+		if (!open) {
+			listContainer.removeAllViews();
+			emptyView.setVisibility(View.GONE);
+		}
+		switch (s) {
+			case NEEDS_SETUP:
+				showSetupDialog();
+				break;
+			case LOCKED:
+				showUnlockDialog();
+				break;
+			case THROTTLED:
+				break;
+			default:
+				if (sectionDialog != null && sectionDialog.isShowing()) {
+					sectionDialog.dismiss();
+				}
+				viewModel.loadWallets();
+				viewModel.loadNodeConfig();
+				int start = pendingStart;
+				pendingStart = 0;
+				if (start == START_RESTORE) showRestoreDialog();
+				else if (start == START_CREATE) chooseSeedSource();
+		}
+	}
+
+	private boolean sectionShowing() {
+		return sectionDialog != null && sectionDialog.isShowing();
+	}
+
+	@VisibleForTesting
+	@Nullable
+	static String checkNewCredential(boolean pin, char[] value, char[] again) {
+		if (value.length < (pin ? PIN_MIN : PASSWORD_MIN)) return "short";
+		if (pin) {
+			for (char c : value) {
+				if (c < '0' || c > '9') return "digits";
+			}
+		}
+		if (!Arrays.equals(value, again)) return "mismatch";
+		return null;
+	}
+
+	private void showSetupDialog() {
+		if (sectionShowing()) return;
+		Context ctx = requireContext();
+		LinearLayout box = column();
+		TextView about = new TextView(ctx);
+		about.setText(R.string.eth_section_setup_body);
+		about.setTextAppearance(R.style.TextAppearance_Zerion_BodySmall);
+		box.addView(about);
+		RadioGroup types = new RadioGroup(ctx);
+		types.setOrientation(RadioGroup.HORIZONTAL);
+		RadioButton pin = new RadioButton(ctx);
+		pin.setId(View.generateViewId());
+		pin.setText(R.string.wallet_auth_pin);
+		pin.setMinHeight(dp(48));
+		RadioButton pwd = new RadioButton(ctx);
+		pwd.setId(View.generateViewId());
+		pwd.setText(R.string.wallet_auth_password);
+		pwd.setMinHeight(dp(48));
+		types.addView(pin);
+		types.addView(pwd);
+		types.check(pin.getId());
+		box.addView(types);
+		TextInputLayout credLayout = new TextInputLayout(ctx);
+		TextInputEditText cred = field(box, credLayout,
+				R.string.wallet_auth_enter, true);
+		TextInputLayout confirmLayout = new TextInputLayout(ctx);
+		TextInputEditText confirm = field(box, confirmLayout,
+				R.string.wallet_auth_confirm, true);
+		Runnable applyType = () -> {
+			int it = types.getCheckedRadioButtonId() == pin.getId()
+					? InputType.TYPE_CLASS_NUMBER
+					| InputType.TYPE_NUMBER_VARIATION_PASSWORD
+					: InputType.TYPE_CLASS_TEXT
+					| InputType.TYPE_TEXT_VARIATION_PASSWORD;
+			cred.setInputType(it);
+			confirm.setInputType(it);
+		};
+		types.setOnCheckedChangeListener((g, id) -> applyType.run());
+		applyType.run();
+		AlertDialog dlg = new SecureAlertDialogBuilder(ctx)
+				.setTitle(R.string.eth_section_setup_title)
+				.setView(scroll(box))
+				.setPositiveButton(R.string.wallet_auth_set, null)
+				.setNegativeButton(android.R.string.cancel, null)
+				.create();
+		dlg.setOnShowListener(d -> dlg.getButton(AlertDialog.BUTTON_POSITIVE)
+				.setOnClickListener(x -> {
+					boolean isPin = types.getCheckedRadioButtonId() == pin.getId();
+					char[] c1 = EthSendReviewDialog.chars(cred);
+					char[] c2 = EthSendReviewDialog.chars(confirm);
+					String problem = checkNewCredential(isPin, c1, c2);
+					Arrays.fill(c2, '\0');
+					if (problem != null) {
+						Arrays.fill(c1, '\0');
+						credLayout.setError(getString(credentialProblem(problem,
+								isPin)));
+						return;
+					}
+					dlg.dismiss();
+					viewModel.setupSection(isPin, c1);
+				}));
+		dlg.setOnDismissListener(d -> {
+			clear(cred);
+			clear(confirm);
+		});
+		sectionDialog = track(dlg);
+		dlg.show();
+	}
+
+	@StringRes
+	static int credentialProblem(String problem, boolean pin) {
+		switch (problem) {
+			case "short":
+				return pin ? R.string.eth_section_pin_short
+						: R.string.eth_section_password_short;
+			case "digits":
+				return R.string.eth_section_pin_digits;
+			default:
+				return R.string.wallet_auth_mismatch;
+		}
+	}
+
+	private void showUnlockDialog() {
+		if (sectionShowing()) return;
+		AlertDialog dlg = EthPasswordPrompt.create(requireContext(),
+				R.string.eth_section_unlock_title,
+				R.string.eth_section_unlock_body,
+				R.string.eth_section_credential_hint,
+				viewModel.credentialIsPin(), R.string.eth_section_unlock,
+				viewModel::unlockSection);
+		sectionDialog = track(dlg);
+		dlg.show();
+	}
+
+	private boolean requireOpen() {
+		if (viewModel.sectionOpen()) return true;
+		viewModel.refreshSection();
+		return false;
+	}
+
+	private void openNodeSettings() {
+		if (!requireOpen()) return;
+		nodesRequested = true;
+		viewModel.loadNodeConfig();
+	}
+
+	private void showChooser() {
+		if (!requireOpen()) return;
+		List<EthViewModel.WalletItem> known = viewModel.getWallets().getValue();
+		track(WalletChooserScreen.create(requireContext(),
+				WalletChooserScreen.COIN_ETHEREUM,
+				known != null && known.isEmpty(), null, (coin, restore) -> {
+					if (!isAdded()) return;
+					if (WalletChooserScreen.COIN_BITCOIN.equals(coin)) {
+						showNextFragment(VaultWalletFragment.adding(restore));
+					} else if (WalletChooserScreen.COIN_MONERO.equals(coin)) {
+						showNextFragment(XmrWalletFragment.adding(restore));
+					} else if (restore) {
+						showRestoreDialog();
+					} else {
+						chooseSeedSource();
+					}
+				})).show();
+	}
+
+	private void chooseSeedSource() {
+		if (!requireOpen()) return;
+		track(new ActionSheet(requireContext())
+				.title(getString(R.string.eth_seed_title))
+				.subtitle(getString(R.string.eth_seed_subtitle))
+				.action(R.drawable.ic_key, R.string.eth_seed_new,
+						this::showCreateScreen)
+				.action(R.drawable.ic_wallet_24dp, R.string.eth_seed_reuse,
+						() -> {
+							reuseRequested = true;
+							viewModel.loadBitcoinWallets();
+						})
+				.create()).show();
+	}
+
+	private void showCreateScreen() {
+		WalletCreateScreen screen = WalletCreateScreen.open(requireContext(),
+				R.string.eth_asset_name, R.string.eth_create_info);
+		screen.create.setOnClickListener(x -> {
+			char[] p1 = EthSendReviewDialog.chars(screen.password);
+			char[] p2 = EthSendReviewDialog.chars(screen.confirm);
+			String nm = text(screen.name);
+			boolean ok = !nm.isEmpty() && p1.length > 0 && Arrays.equals(p1, p2);
+			Arrays.fill(p2, '\0');
+			if (!ok) {
+				Arrays.fill(p1, '\0');
+				toast(getString(R.string.eth_create_invalid));
+				return;
+			}
+			screen.dialog.dismiss();
+			viewModel.createNew(nm, p1);
+		});
+		track(screen.dialog).show();
+	}
+
+	private void showRestoreDialog() {
+		if (!requireOpen()) return;
+		Context ctx = requireContext();
+		LinearLayout box = column();
+		EditText name = field(box, new TextInputLayout(ctx),
+				R.string.wallet_name_hint, false);
+		EditText phrase = field(box, new TextInputLayout(ctx),
+				R.string.eth_restore_phrase_hint, false);
+		phrase.setMinLines(3);
+		phrase.setMaxLines(8);
+		IncognitoInputHelper.configureSecretPhraseField(phrase);
+		TextInputLayout dateLayout = new TextInputLayout(ctx);
+		EditText date = startDateField(box, dateLayout);
+		EditText pw = field(box, new TextInputLayout(ctx),
+				R.string.wallet_password_prompt, true);
+		EditText again = field(box, new TextInputLayout(ctx),
+				R.string.wallet_auth_confirm, true);
+		AlertDialog dlg = new SecureAlertDialogBuilder(ctx)
+				.setTitle(R.string.eth_restore_title)
+				.setView(scroll(box))
+				.setPositiveButton(R.string.eth_restore_ok, null)
+				.setNegativeButton(android.R.string.cancel, null)
+				.create();
+		dlg.setOnShowListener(d -> dlg.getButton(AlertDialog.BUTTON_POSITIVE)
+				.setOnClickListener(x -> {
+					Long from;
+					try {
+						from = EthText.parseStartDate(text(date));
+					} catch (IllegalArgumentException e) {
+						dateLayout.setError(getString(
+								R.string.eth_start_date_invalid));
+						return;
+					}
+					String nm = text(name);
+					char[] words = EthSendReviewDialog.chars(phrase);
+					char[] p1 = EthSendReviewDialog.chars(pw);
+					char[] p2 = EthSendReviewDialog.chars(again);
+					boolean ok = !nm.isEmpty() && words.length > 0
+							&& p1.length > 0 && Arrays.equals(p1, p2);
+					Arrays.fill(p2, '\0');
+					if (!ok) {
+						Arrays.fill(words, '\0');
+						Arrays.fill(p1, '\0');
+						toast(getString(R.string.eth_restore_invalid));
+						return;
+					}
+					dlg.dismiss();
+					viewModel.restore(nm, words, p1, from);
+				}));
+		dlg.setOnDismissListener(d -> {
+			clear(phrase);
+			clear(pw);
+			clear(again);
+		});
+		track(dlg).show();
+	}
+
+	private void chooseBitcoinWallet(List<WalletRecord> list) {
+		if (list.isEmpty()) {
+			toast(getString(R.string.eth_reuse_none));
+			return;
+		}
+		ActionSheet sheet = new ActionSheet(requireContext())
+				.title(getString(R.string.eth_reuse_pick));
+		for (WalletRecord r : list) {
+			sheet.action(R.drawable.ic_wallet_24dp, r.name,
+					() -> showReuseDialog(r));
+		}
+		track(sheet.create()).show();
+	}
+
+	private void showReuseDialog(WalletRecord btc) {
+		if (!requireOpen()) return;
+		Context ctx = requireContext();
+		LinearLayout box = column();
+		TextView warning = new TextView(ctx);
+		warning.setText(getString(R.string.eth_reuse_warning, btc.name));
+		warning.setTextAppearance(R.style.TextAppearance_Zerion_Body);
+		box.addView(warning);
+		MaterialCheckBox understood = new MaterialCheckBox(ctx);
+		understood.setText(R.string.eth_reuse_understood);
+		understood.setMinHeight(dp(48));
+		box.addView(understood);
+		TextInputLayout btcCredLayout = new TextInputLayout(ctx);
+		EditText btcCred = field(box, btcCredLayout,
+				R.string.eth_reuse_btc_credential, true);
+		EditText btcPw = null;
+		if (btc.hasPassword) {
+			btcPw = field(box, new TextInputLayout(ctx),
+					R.string.eth_reuse_btc_password, true);
+		}
+		EditText name = field(box, new TextInputLayout(ctx),
+				R.string.wallet_name_hint, false);
+		TextInputLayout dateLayout = new TextInputLayout(ctx);
+		EditText date = startDateField(box, dateLayout);
+		EditText pw = field(box, new TextInputLayout(ctx),
+				R.string.wallet_password_prompt, true);
+		EditText again = field(box, new TextInputLayout(ctx),
+				R.string.wallet_auth_confirm, true);
+		EditText btcPwField = btcPw;
+		AlertDialog dlg = new SecureAlertDialogBuilder(ctx)
+				.setTitle(R.string.eth_reuse_title)
+				.setView(scroll(box))
+				.setPositiveButton(R.string.eth_reuse_ok, null)
+				.setNegativeButton(android.R.string.cancel, null)
+				.create();
+		dlg.setOnShowListener(d -> dlg.getButton(AlertDialog.BUTTON_POSITIVE)
+				.setOnClickListener(x -> {
+					if (!understood.isChecked()) {
+						toast(getString(R.string.eth_reuse_tick));
+						return;
+					}
+					Long from;
+					try {
+						from = EthText.parseStartDate(text(date));
+					} catch (IllegalArgumentException e) {
+						dateLayout.setError(getString(
+								R.string.eth_start_date_invalid));
+						return;
+					}
+					String nm = text(name);
+					char[] cred = EthSendReviewDialog.chars(btcCred);
+					char[] bp = btcPwField == null ? null
+							: EthSendReviewDialog.chars(btcPwField);
+					char[] p1 = EthSendReviewDialog.chars(pw);
+					char[] p2 = EthSendReviewDialog.chars(again);
+					boolean ok = !nm.isEmpty() && cred.length > 0
+							&& (bp == null || bp.length > 0)
+							&& p1.length > 0 && Arrays.equals(p1, p2);
+					Arrays.fill(p2, '\0');
+					if (!ok) {
+						Arrays.fill(cred, '\0');
+						if (bp != null) Arrays.fill(bp, '\0');
+						Arrays.fill(p1, '\0');
+						toast(getString(R.string.eth_reuse_invalid));
+						return;
+					}
+					dlg.dismiss();
+					viewModel.reuseBitcoin(btc.id, cred, bp, nm, p1, from);
+				}));
+		dlg.setOnDismissListener(d -> {
+			clear(btcCred);
+			if (btcPwField != null) clear(btcPwField);
+			clear(pw);
+			clear(again);
+		});
+		track(dlg).show();
+	}
+
+	private EditText startDateField(LinearLayout box, TextInputLayout til) {
+		TextView note = new TextView(requireContext());
+		note.setText(R.string.eth_start_date_note);
+		note.setTextAppearance(R.style.TextAppearance_Zerion_BodySmall);
+		note.setPadding(0, dp(8), 0, 0);
+		box.addView(note);
+		EditText date = field(box, til, R.string.eth_start_date_hint, false);
+		date.setInputType(InputType.TYPE_CLASS_DATETIME
+				| InputType.TYPE_DATETIME_VARIATION_DATE);
+		return date;
+	}
+
+	@Nullable
+	private EthViewModel.WalletItem item(String id) {
+		List<EthViewModel.WalletItem> ws = viewModel.getWallets().getValue();
+		if (ws != null) {
+			for (EthViewModel.WalletItem w : ws) {
+				if (w.id.equals(id)) return w;
+			}
+		}
+		return null;
+	}
+
+	private void render(@Nullable List<EthViewModel.WalletItem> wallets) {
+		listContainer.removeAllViews();
+		if (!viewModel.sectionOpen()) {
+			emptyView.setVisibility(View.GONE);
+			return;
+		}
+		if (wallets == null || wallets.isEmpty()) {
+			emptyView.setVisibility(View.VISIBLE);
+			return;
+		}
+		emptyView.setVisibility(View.GONE);
+		LayoutInflater inf = LayoutInflater.from(requireContext());
+		for (EthViewModel.WalletItem w : wallets) {
+			View row = inf.inflate(R.layout.item_vault_wallet, listContainer,
+					false);
+			((TextView) row.findViewById(R.id.wallet_row_name)).setText(w.name);
+			((TextView) row.findViewById(R.id.wallet_row_coin))
+					.setText(R.string.eth_asset_name);
+			row.setOnClickListener(x -> {
+				if (requireOpen()) viewModel.open(w.id);
+			});
+			listContainer.addView(row);
+		}
+	}
+
+	private void showBusy() {
+		if (busyDialog != null && busyDialog.isShowing()) return;
+		LinearLayout box = new LinearLayout(requireContext());
+		box.setOrientation(LinearLayout.HORIZONTAL);
+		box.setGravity(Gravity.CENTER_VERTICAL);
+		int p = dp(24);
+		box.setPadding(p, p, p, p);
+		box.addView(new ProgressBar(requireContext()));
+		TextView t = new TextView(requireContext());
+		t.setText(R.string.eth_working);
+		t.setPadding(dp(16), 0, 0, 0);
+		box.addView(t);
+		busyDialog = new SecureAlertDialogBuilder(requireContext())
+				.setView(box)
+				.setCancelable(false)
+				.create();
+		busyDialog.show();
+	}
+
+	private void dismissBusy() {
+		if (busyDialog != null) {
+			busyDialog.dismiss();
+			busyDialog = null;
+		}
+	}
+
+	private <T extends Dialog> T track(T d) {
+		trackedDialogs.add(d);
+		return d;
+	}
+
+	private LinearLayout column() {
+		LinearLayout box = new LinearLayout(requireContext());
+		box.setOrientation(LinearLayout.VERTICAL);
+		int p = dp(20);
+		box.setPadding(p, dp(8), p, 0);
+		return box;
+	}
+
+	private ScrollView scroll(View content) {
+		ScrollView s = new ScrollView(requireContext());
+		s.addView(content);
+		return s;
+	}
+
+	private TextInputEditText field(LinearLayout parent, TextInputLayout til,
+			@StringRes int hint, boolean password) {
+		TextInputEditText et = new TextInputEditText(til.getContext());
+		et.setHint(hint);
+		et.setSaveEnabled(false);
+		if (password) {
+			et.setInputType(InputType.TYPE_CLASS_TEXT
+					| InputType.TYPE_TEXT_VARIATION_PASSWORD);
+		}
+		til.addView(et);
+		parent.addView(til);
+		return et;
+	}
+
+	private static String text(EditText e) {
+		return e.getText() == null ? "" : e.getText().toString().trim();
+	}
+
+	private static void clear(EditText e) {
+		if (e.getText() != null) e.getText().clear();
+	}
+
+	private int dp(int v) {
+		return Math.round(v * getResources().getDisplayMetrics().density);
+	}
+
+	private void toast(String s) {
+		if (isAdded()) Toast.makeText(requireContext(), s, Toast.LENGTH_SHORT)
+				.show();
+	}
+}

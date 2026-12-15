@@ -16,6 +16,7 @@ import com.professor.zerion.android.vault.model.VaultItem;
 import com.professor.zerion.android.vault.util.BookmarkRules;
 import com.professor.zerion.android.vault.utils.SecureMemory;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
+import com.professor.zerion.android.vault.wallet.eth.EthWalletManager;
 import com.professor.zerion.android.vault.wallet.WalletFileWiper;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.WalletStore;
@@ -163,6 +164,8 @@ public class VaultViewModel extends AndroidViewModel {
 	@Nullable
 	private volatile java.util.Set<String> lastTxids;
 	@Nullable
+	private volatile EthWalletManager ethWallets;
+	@Nullable
 	private volatile Long lastBalance;
 	@Nullable
 	private volatile List<BtcWallet.TxSummary> lastSummaries;
@@ -193,6 +196,16 @@ public class VaultViewModel extends AndroidViewModel {
 				android.os.SystemClock::elapsedRealtime);
 		vaultManager.addLockListener(lockHook);
 		refreshVaultState();
+	}
+
+	@Inject
+	void useEthWallets(EthWalletManager manager) {
+		ethWallets = manager;
+	}
+
+	private boolean ethSectionOpen() {
+		EthWalletManager m = ethWallets;
+		return m != null && m.sectionUnlocked();
 	}
 
 	public LiveData<List<WalletRecord>> getWallets() {
@@ -1102,7 +1115,8 @@ public class VaultViewModel extends AndroidViewModel {
 			org.json.JSONObject settings = walletSettings.readIfPresent();
 			return VaultHomeWallets.rows(all, seen, settings,
 					VaultHomeWallets.fiatFrom(settings,
-							System.currentTimeMillis()), plain::contains);
+							System.currentTimeMillis()), plain::contains,
+					coin -> coin != WalletCoin.ETH || ethSectionOpen());
 		} catch (Throwable e) {
 			return null;
 		}

@@ -34,6 +34,7 @@ public class VaultDashboardFragment extends BaseFragment {
 	private static final String STATE_WALLET_TARGET = "vt_wallet_target";
 	private static final String TARGET_BITCOIN = "bitcoin";
 	private static final String TARGET_MONERO = "monero";
+	private static final String TARGET_ETHEREUM = "ethereum";
 	private static final String TARGET_ADD = "add";
 
 	private VaultViewModel viewModel;
@@ -266,6 +267,8 @@ public class VaultDashboardFragment extends BaseFragment {
 				return TARGET_BITCOIN;
 			case XMR:
 				return TARGET_MONERO;
+			case ETH:
+				return TARGET_ETHEREUM;
 			default:
 				return null;
 		}
@@ -360,6 +363,8 @@ public class VaultDashboardFragment extends BaseFragment {
 					if (!isAdded()) return;
 					if (WalletChooserScreen.COIN_MONERO.equals(coin)) {
 						showNextFragment(XmrWalletFragment.adding(restore));
+					} else if (WalletChooserScreen.COIN_ETHEREUM.equals(coin)) {
+						showNextFragment(EthWalletFragment.adding(restore));
 					} else {
 						showNextFragment(VaultWalletFragment.adding(restore));
 					}
@@ -374,6 +379,8 @@ public class VaultDashboardFragment extends BaseFragment {
 			showNextFragment(VaultWalletFragment.newInstance());
 		} else if (TARGET_MONERO.equals(target)) {
 			showNextFragment(XmrWalletFragment.newInstance());
+		} else if (TARGET_ETHEREUM.equals(target)) {
+			showNextFragment(EthWalletFragment.newInstance());
 		} else if (TARGET_ADD.equals(target)) {
 			showChooser();
 		}

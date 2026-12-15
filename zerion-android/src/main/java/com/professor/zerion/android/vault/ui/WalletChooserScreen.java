@@ -22,6 +22,7 @@ final class WalletChooserScreen {
 
 	static final String COIN_BITCOIN = "bitcoin";
 	static final String COIN_MONERO = "monero";
+	static final String COIN_ETHEREUM = "ethereum";
 
 	interface Host {
 		void chosen(String coin, boolean restore);
@@ -50,25 +51,37 @@ final class WalletChooserScreen {
 				.setText(moneroAbout(moneroOverTor));
 		View bitcoin = screen.find(R.id.vt_chooser_bitcoin);
 		View monero = screen.find(R.id.vt_chooser_monero);
+		View ethereum = screen.find(R.id.vt_chooser_ethereum);
 		RadioButton bitcoinRadio = screen.find(R.id.vt_chooser_bitcoin_radio);
 		RadioButton moneroRadio = screen.find(R.id.vt_chooser_monero_radio);
-		String[] coin = {COIN_MONERO.equals(preselected)
-				? COIN_MONERO : COIN_BITCOIN};
+		RadioButton ethereumRadio = screen.find(R.id.vt_chooser_ethereum_radio);
+		String[] coin = {COIN_MONERO.equals(preselected) ? COIN_MONERO
+				: COIN_ETHEREUM.equals(preselected) ? COIN_ETHEREUM
+				: COIN_BITCOIN};
 		Runnable show = () -> {
 			boolean btc = COIN_BITCOIN.equals(coin[0]);
+			boolean xmr = COIN_MONERO.equals(coin[0]);
+			boolean eth = COIN_ETHEREUM.equals(coin[0]);
 			bitcoin.setSelected(btc);
-			monero.setSelected(!btc);
+			monero.setSelected(xmr);
+			ethereum.setSelected(eth);
 			bitcoinRadio.setChecked(btc);
-			moneroRadio.setChecked(!btc);
+			moneroRadio.setChecked(xmr);
+			ethereumRadio.setChecked(eth);
 		};
 		asRadio(bitcoin, bitcoinRadio);
 		asRadio(monero, moneroRadio);
+		asRadio(ethereum, ethereumRadio);
 		bitcoin.setOnClickListener(v -> {
 			coin[0] = COIN_BITCOIN;
 			show.run();
 		});
 		monero.setOnClickListener(v -> {
 			coin[0] = COIN_MONERO;
+			show.run();
+		});
+		ethereum.setOnClickListener(v -> {
+			coin[0] = COIN_ETHEREUM;
 			show.run();
 		});
 		show.run();

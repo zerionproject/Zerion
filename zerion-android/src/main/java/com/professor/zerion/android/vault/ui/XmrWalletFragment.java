@@ -258,6 +258,8 @@ public class XmrWalletFragment extends BaseFragment {
 					if (!isAdded()) return;
 					if (WalletChooserScreen.COIN_BITCOIN.equals(coin)) {
 						showNextFragment(VaultWalletFragment.adding(restore));
+					} else if (WalletChooserScreen.COIN_ETHEREUM.equals(coin)) {
+						showNextFragment(EthWalletFragment.adding(restore));
 					} else if (restore) {
 						showImportDialog();
 					} else {
