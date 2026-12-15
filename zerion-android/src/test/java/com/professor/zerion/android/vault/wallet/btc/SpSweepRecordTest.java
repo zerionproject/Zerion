@@ -1,0 +1,225 @@
+package com.professor.zerion.android.vault.wallet.btc;
+
+import org.junit.Test;
+
+import java.io.IOException;
+import java.math.BigInteger;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+public class SpSweepRecordTest {
+
+	private static final String MNEMONIC =
+			"abandon abandon abandon abandon abandon abandon abandon abandon "
+					+ "abandon abandon abandon about";
+	private static final String DESTINATION =
+			"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4";
+	private static final String COIN_TX = "ab".repeat(32);
+	private static final String SWEEP_TX = "cd".repeat(32);
+
+	private static BtcWallet wallet(FakeElectrum backend, PendingLog log) {
+		BtcWallet w = new BtcWallet(MNEMONIC.toCharArray(), 0, 9999,
+				"primary.onion", 50001, "walletA",
+				(endpoint, socksPort, tag) -> backend, (url, tag) -> null);
+		w.setPendingLog(log);
+		return w;
+	}
+
+	private static byte[] script(byte[] xonly) {
+		byte[] spk = new byte[34];
+		spk[0] = 0x51;
+		spk[1] = 0x20;
+		System.arraycopy(xonly, 0, spk, 2, 32);
+		return spk;
+	}
+
+	private static SilentPaymentScanner.Found coin(FakeElectrum backend,
+			byte[] xonly, byte[] tweak) {
+		backend.addUtxo(BtcKeys.scriptHashOfBytes(script(xonly)), COIN_TX, 0,
+				100_000);
+		return new SilentPaymentScanner.Found(COIN_TX, 0, 100_000, xonly,
+				tweak);
+	}
+
+	private static byte[] randomBytes() {
+		byte[] b = new byte[32];
+		new SecureRandom().nextBytes(b);
+		return b;
+	}
+
+	private static SilentPaymentScanner.Found ownCoin(FakeElectrum backend)
+			throws Exception {
+		byte[] tweak = randomBytes();
+		tweak[0] &= 0x7f;
+		BtcKeys.Account account =
+				BtcKeys.Account.fromMnemonic(MNEMONIC.toCharArray(), 0);
+		BigInteger priv = account.silentSpendPriv().add(new BigInteger(1, tweak))
+				.mod(org.bitcoinj.core.ECKey.CURVE.getN());
+		account.close();
+		byte[] pub = org.bitcoinj.core.ECKey.fromPrivate(priv).getPubKey();
+		return coin(backend, Arrays.copyOfRange(pub, 1, 33), tweak);
+	}
+
+	private static PendingTx sweepRecord(SilentPaymentScanner.Found c,
+			String state, long createdAt) {
+		return new PendingTx("p1", SWEEP_TX, "00",
+				Collections.singletonList(c.txid + ":" + c.vout), state,
+				createdAt, -c.valueSat, true, Collections.singletonList(
+						BtcKeys.scriptHashOfBytes(script(c.xonly))));
+	}
+
+	@Test
+	public void aSweepIsRecordedWithItsSilentPaymentInputs() throws Exception {
+		FakeElectrum backend = new FakeElectrum();
+		BroadcastDurabilityTest.MemLog log = new BroadcastDurabilityTest.MemLog();
+		BtcWallet w = wallet(backend, log);
+		SilentPaymentScanner.Found c = ownCoin(backend);
+		BtcWallet.SpSweepPlan plan = w.planSweepSilentPayments(
+				Collections.singletonList(c), DESTINATION, 5.0);
+		w.signSpSweep(plan);
+		PendingTx record = log.only();
+		assertEquals(PendingTx.SENT, record.state);
+		assertTrue(record.silent);
+		assertEquals(Collections.singletonList(
+				BtcKeys.scriptHashOfBytes(script(c.xonly))),
+				record.inputScripts);
+		IOException again = assertThrows(IOException.class,
+				() -> w.planSweepSilentPayments(Collections.singletonList(c),
+						DESTINATION, 5.0));
+		assertEquals(BtcWallet.ERR_SP_NONE, again.getMessage());
+	}
+
+	@Test
+	public void aSecondSweepOfTheSameCoinsIsRefusedAtSign() throws Exception {
+		FakeElectrum backend = new FakeElectrum();
+		BroadcastDurabilityTest.MemLog log = new BroadcastDurabilityTest.MemLog();
+		BtcWallet w = wallet(backend, log);
+		SilentPaymentScanner.Found c = ownCoin(backend);
+		BtcWallet.SpSweepPlan a = w.planSweepSilentPayments(
+				Collections.singletonList(c), DESTINATION, 5.0);
+		BtcWallet.SpSweepPlan b = w.planSweepSilentPayments(
+				Collections.singletonList(c), DESTINATION, 7.0);
+		w.signSpSweep(a);
+		IOException refused = assertThrows(IOException.class,
+				() -> w.signSpSweep(b));
+		assertEquals(BtcWallet.ERR_PLAN_CHANGED, refused.getMessage());
+		assertEquals(1, backend.broadcasts.size());
+	}
+
+	@Test
+	public void aRegularScanNeverSettlesASilentPaymentRecord()
+			throws Exception {
+		FakeElectrum backend = new FakeElectrum();
+		BroadcastDurabilityTest.MemLog log = new BroadcastDurabilityTest.MemLog();
+		BtcWallet w = wallet(backend, log);
+		SilentPaymentScanner.Found c = coin(backend, randomBytes(), randomBytes());
+		log.put(sweepRecord(c, PendingTx.POSSIBLY_SENT,
+				System.currentTimeMillis()));
+		for (int i = 0; i < 4; i++) {
+			w.scan();
+			assertEquals(PendingTx.POSSIBLY_SENT, log.map.get("p1").state);
+		}
+		backend.txs.put(SWEEP_TX, "00");
+		w.scan();
+		assertEquals("a known sweep is sent, not settled", PendingTx.SENT,
+				log.map.get("p1").state);
+		assertTrue(!log.stateHistory.contains(PendingTx.SETTLED));
+		IOException held = assertThrows(IOException.class,
+				() -> w.planSweepSilentPayments(Collections.singletonList(c),
+						DESTINATION, 5.0));
+		assertEquals(BtcWallet.ERR_SP_NONE, held.getMessage());
+	}
+
+	@Test
+	public void aRejectedSweepFreesItsCoinsAfterTheMissRule() throws Exception {
+		FakeElectrum backend = new FakeElectrum();
+		BroadcastDurabilityTest.MemLog log = new BroadcastDurabilityTest.MemLog();
+		BtcWallet w = wallet(backend, log);
+		SilentPaymentScanner.Found c = coin(backend, randomBytes(), randomBytes());
+		log.put(sweepRecord(c, PendingTx.POSSIBLY_SENT, 0L));
+		for (int i = 0; i < 2; i++) {
+			w.scan();
+			assertEquals(PendingTx.POSSIBLY_SENT, log.map.get("p1").state);
+			IOException held = assertThrows(IOException.class,
+					() -> w.planSweepSilentPayments(
+							Collections.singletonList(c), DESTINATION, 5.0));
+			assertEquals(BtcWallet.ERR_SP_NONE, held.getMessage());
+		}
+		w.scan();
+		assertEquals(PendingTx.FAILED, log.map.get("p1").state);
+		assertEquals("the coin can be swept again",
+				Collections.singletonList(c.txid + ":" + c.vout),
+				w.planSweepSilentPayments(Collections.singletonList(c),
+						DESTINATION, 5.0).outpoints);
+	}
+
+	@Test
+	public void aRecentRejectedSweepStaysHeldDuringTheGrace() throws Exception {
+		FakeElectrum backend = new FakeElectrum();
+		BroadcastDurabilityTest.MemLog log = new BroadcastDurabilityTest.MemLog();
+		BtcWallet w = wallet(backend, log);
+		SilentPaymentScanner.Found c = coin(backend, randomBytes(), randomBytes());
+		log.put(sweepRecord(c, PendingTx.POSSIBLY_SENT,
+				System.currentTimeMillis()));
+		for (int i = 0; i < 5; i++) {
+			w.scan();
+		}
+		assertEquals(PendingTx.POSSIBLY_SENT, log.map.get("p1").state);
+	}
+
+	@Test
+	public void anUnreachableLookupChangesNothing() throws Exception {
+		FakeElectrum backend = new FakeElectrum();
+		BroadcastDurabilityTest.MemLog log = new BroadcastDurabilityTest.MemLog();
+		BtcWallet w = wallet(backend, log);
+		SilentPaymentScanner.Found c = coin(backend, randomBytes(), randomBytes());
+		log.put(sweepRecord(c, PendingTx.POSSIBLY_SENT, 0L));
+		backend.transportErrorOnGetTransaction = true;
+		for (int i = 0; i < 5; i++) {
+			w.scan();
+		}
+		assertEquals(PendingTx.POSSIBLY_SENT, log.map.get("p1").state);
+	}
+
+	@Test
+	public void aConfirmedSweepIsSettledAndItsCoinsStaySpent()
+			throws Exception {
+		FakeElectrum backend = new FakeElectrum();
+		BroadcastDurabilityTest.MemLog log = new BroadcastDurabilityTest.MemLog();
+		BtcWallet w = wallet(backend, log);
+		SilentPaymentScanner.Found c = coin(backend, randomBytes(), randomBytes());
+		String sh = BtcKeys.scriptHashOfBytes(script(c.xonly));
+		log.put(sweepRecord(c, PendingTx.POSSIBLY_SENT,
+				System.currentTimeMillis()));
+		backend.unspent.remove(sh);
+		backend.history.get(sh).add(new ElectrumClient.HistItem(SWEEP_TX, 0));
+		w.scan();
+		assertEquals("a sweep still in the mempool stays held", PendingTx.SENT,
+				log.map.get("p1").state);
+		List<ElectrumClient.HistItem> confirmed = new ArrayList<>();
+		for (ElectrumClient.HistItem h : backend.history.get(sh)) {
+			confirmed.add(new ElectrumClient.HistItem(h.txHash,
+					h.height > 0 ? h.height : backend.tip));
+		}
+		backend.history.put(sh, confirmed);
+		w.scan();
+		assertEquals(PendingTx.SETTLED, log.map.get("p1").state);
+		IOException spent = assertThrows(IOException.class,
+				() -> w.planSweepSilentPayments(Collections.singletonList(c),
+						DESTINATION, 5.0));
+		assertEquals(BtcWallet.ERR_SP_NONE, spent.getMessage());
+		int writes = log.stateHistory.size();
+		w.scan();
+		assertEquals("a settled record is left alone", writes,
+				log.stateHistory.size());
+		assertNotEquals(PendingTx.FAILED, log.map.get("p1").state);
+	}
+}

@@ -1336,6 +1336,67 @@ public class WalletSectionCycleTest {
 		assertFalse(rows.get(1).showsAmount());
 	}
 
+	@Test
+	public void cancellingASweepLeavesTheSendReviewAlone() throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		long send = (Long) VaultViewModelRig.field(vm, "sendEpoch");
+		long sweep = (Long) VaultViewModelRig.field(vm, "spSweepEpoch");
+		vm.cancelSpSweep();
+		assertEquals(send, (long) (Long) VaultViewModelRig.field(vm, "sendEpoch"));
+		assertEquals(sweep + 1,
+				(long) (Long) VaultViewModelRig.field(vm, "spSweepEpoch"));
+		vm.cancelSend();
+		assertEquals(sweep + 1,
+				(long) (Long) VaultViewModelRig.field(vm, "spSweepEpoch"));
+		assertEquals(send + 1,
+				(long) (Long) VaultViewModelRig.field(vm, "sendEpoch"));
+		vm.dropReviewedPlans();
+		assertEquals(send + 2,
+				(long) (Long) VaultViewModelRig.field(vm, "sendEpoch"));
+		assertEquals(sweep + 2,
+				(long) (Long) VaultViewModelRig.field(vm, "spSweepEpoch"));
+		settle();
+	}
+
+	@Test
+	public void noNewReviewStartsWhileAPaymentIsBeingAuthorized()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		com.professor.zerion.android.vault.wallet.btc.BtcWallet w =
+				org.mockito.Mockito.mock(
+						com.professor.zerion.android.vault.wallet.btc.BtcWallet
+								.class);
+		java.lang.reflect.Field open =
+				VaultViewModel.class.getDeclaredField("openBtc");
+		open.setAccessible(true);
+		open.set(vm, w);
+		((java.util.concurrent.atomic.AtomicBoolean) VaultViewModelRig.field(vm,
+				"sending")).set(true);
+		String busy = rig.app.getString(R.string.uw4_send_busy);
+		vm.prepareSend("bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu", 40000,
+				2.0, false, null, false);
+		settle();
+		assertEquals(busy, vm.getWalletError().getValue().getIfNotHandled());
+		vm.prepareSpSweep("bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu", 2.0);
+		settle();
+		assertEquals(busy, vm.getWalletError().getValue().getIfNotHandled());
+		org.mockito.Mockito.verify(w, org.mockito.Mockito.never()).planSend(
+				org.mockito.ArgumentMatchers.anyString(),
+				org.mockito.ArgumentMatchers.anyLong(),
+				org.mockito.ArgumentMatchers.anyDouble(),
+				org.mockito.ArgumentMatchers.anyBoolean(),
+				org.mockito.ArgumentMatchers.any(),
+				org.mockito.ArgumentMatchers.anyBoolean());
+		org.mockito.Mockito.verify(w, org.mockito.Mockito.never())
+				.planSweepSilentPayments(org.mockito.ArgumentMatchers.any(),
+						org.mockito.ArgumentMatchers.anyString(),
+						org.mockito.ArgumentMatchers.anyDouble());
+		assertNull(vm.getWalletSendReview().getValue());
+		open.set(vm, null);
+	}
+
 	static void assertRefused(VaultViewModel vm, WalletCoin coin, int reason) {
 		VaultViewModel.SetupRefusal r =
 				vm.getSectionRefused().getValue().getIfNotHandled();

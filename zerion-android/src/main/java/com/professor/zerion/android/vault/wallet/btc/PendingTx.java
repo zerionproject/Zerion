@@ -21,9 +21,18 @@ public final class PendingTx {
 	public final String state;
 	public final long createdAt;
 	public final long netSat;
+	public final boolean silent;
+	public final List<String> inputScripts;
 
 	public PendingTx(String id, String txid, String rawHex,
 			List<String> outpoints, String state, long createdAt, long netSat) {
+		this(id, txid, rawHex, outpoints, state, createdAt, netSat, false,
+				new ArrayList<>());
+	}
+
+	public PendingTx(String id, String txid, String rawHex,
+			List<String> outpoints, String state, long createdAt, long netSat,
+			boolean silent, List<String> inputScripts) {
 		this.id = id;
 		this.txid = txid;
 		this.rawHex = rawHex;
@@ -31,11 +40,19 @@ public final class PendingTx {
 		this.state = state;
 		this.createdAt = createdAt;
 		this.netSat = netSat;
+		this.silent = silent;
+		this.inputScripts = inputScripts;
 	}
 
 	public PendingTx withState(String newState) {
 		return new PendingTx(id, txid, rawHex, new ArrayList<>(outpoints),
-				newState, createdAt, netSat);
+				newState, createdAt, netSat, silent,
+				new ArrayList<>(inputScripts));
+	}
+
+	public boolean holdsCoins() {
+		return BROADCASTING.equals(state) || POSSIBLY_SENT.equals(state)
+				|| SENT.equals(state);
 	}
 
 	public boolean isUnresolved() {

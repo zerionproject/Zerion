@@ -73,6 +73,7 @@ public class VaultWalletFragment extends BaseFragment {
 	private TextView balanceValue;
 	private TextView balanceFiat;
 	private TextView syncStatus;
+	private TextView heldNote;
 	private boolean busyNow;
 	@Nullable
 	private com.professor.zerion.android.vault.wallet.btc.BtcPrice.Rates rates;
@@ -345,6 +346,7 @@ public class VaultWalletFragment extends BaseFragment {
 		progress = v.findViewById(R.id.wallet_status_row);
 		syncStatus = v.findViewById(R.id.wallet_sync_status);
 		syncStatus.setText(getString(R.string.wallet_sync_synced));
+		heldNote = v.findViewById(R.id.wallet_held_note);
 		fabAdd = v.findViewById(R.id.fab_add);
 
 		fabAdd.setOnClickListener(x -> showAddDialog());
@@ -438,6 +440,9 @@ public class VaultWalletFragment extends BaseFragment {
 		viewModel.getPriceStale().observe(getViewLifecycleOwner(), s -> {
 			priceStale = s != null && s;
 		});
+		viewModel.getBtcHeldSat().observe(getViewLifecycleOwner(), held ->
+				heldNote.setVisibility(held != null && held > 0
+						? View.VISIBLE : View.GONE));
 		viewModel.getShowFiat().observe(getViewLifecycleOwner(), show -> {
 			if (show != null) {
 				applyFiatShown(show);

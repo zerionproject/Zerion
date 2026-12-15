@@ -76,6 +76,7 @@ public class VaultViewModel extends AndroidViewModel {
 		WALLET_ERRORS.put(BtcWallet.ERR_AMOUNT_AFTER_FEE, R.string.wallet_err_amount_after_fee);
 		WALLET_ERRORS.put(BtcWallet.ERR_NOT_RECORDED, R.string.uw5_send_not_recorded);
 		WALLET_ERRORS.put(BtcWallet.ERR_PLAN_CHANGED, R.string.uw6_plan_changed);
+		WALLET_ERRORS.put(BtcWallet.ERR_WALLET_CLOSED, R.string.uw7_wallet_closed);
 		WALLET_ERRORS.put(BtcWallet.ERR_PENDING_UNREADABLE,
 				R.string.uw6_pending_unreadable);
 	}
@@ -145,6 +146,7 @@ public class VaultViewModel extends AndroidViewModel {
 	private final MutableLiveData<List<WalletRecord>> wallets =
 			new MutableLiveData<>(new ArrayList<>());
 	private final MutableLiveData<Long> btcBalanceSat = new MutableLiveData<>();
+	private final MutableLiveData<Long> btcHeldSat = new MutableLiveData<>();
 	private final MutableLiveData<String> btcReceiveAddress = new MutableLiveData<>();
 	private final MutableLiveData<List<BtcWallet.TxSummary>> btcHistory =
 			new MutableLiveData<>();
@@ -247,6 +249,10 @@ public class VaultViewModel extends AndroidViewModel {
 
 	public LiveData<Long> getBtcBalanceSat() {
 		return btcBalanceSat;
+	}
+
+	public LiveData<Long> getBtcHeldSat() {
+		return btcHeldSat;
 	}
 
 	public LiveData<String> getBtcReceiveAddress() {
@@ -870,9 +876,13 @@ public class VaultViewModel extends AndroidViewModel {
 	public void prepareSpSweep(String toAddress, double feeRate) {
 		BtcWallet w = openBtc;
 		if (w == null) return;
+		if (sending.get()) {
+			postSendBusy();
+			return;
+		}
 		long epoch;
 		synchronized (sendGate) {
-			epoch = sendEpoch;
+			epoch = spSweepEpoch;
 		}
 		spBusy.postValue(true);
 		WALLET_EXECUTOR.execute(() -> {
@@ -881,7 +891,11 @@ public class VaultViewModel extends AndroidViewModel {
 						spCoins.snapshot(w.walletId()), toAddress, feeRate);
 				SpSweepReview review = new SpSweepReview(plan);
 				synchronized (sendGate) {
-					if (sendEpoch != epoch || openBtc != w || w.isClosed()) {
+					if (spSweepEpoch != epoch || openBtc != w || w.isClosed()) {
+						return;
+					}
+					if (sending.get()) {
+						postSendBusy();
 						return;
 					}
 					spSweepGate.prepare(plan, w.walletId());
@@ -899,7 +913,7 @@ public class VaultViewModel extends AndroidViewModel {
 
 	public void cancelSpSweep() {
 		synchronized (sendGate) {
-			sendEpoch++;
+			spSweepEpoch++;
 			lastSpSweepReview = null;
 		}
 		WALLET_EXECUTOR.execute(spSweepGate::clear);
@@ -2019,6 +2033,7 @@ public class VaultViewModel extends AndroidViewModel {
 	void dropReviewedPlans() {
 		synchronized (sendGate) {
 			sendEpoch++;
+			spSweepEpoch++;
 			sendGate.clear();
 		}
 		lastSpSweepReview = null;
@@ -2049,6 +2064,7 @@ public class VaultViewModel extends AndroidViewModel {
 		if (previous != null) previous.close();
 		walletBusy.postValue(false);
 		btcBalanceSat.postValue(null);
+		btcHeldSat.postValue(null);
 		btcReceiveAddress.postValue(null);
 		btcHistory.postValue(new ArrayList<>());
 	}
@@ -2114,6 +2130,7 @@ public class VaultViewModel extends AndroidViewModel {
 			sendGate = new com.professor.zerion.android.vault.wallet.btc
 			.SendGate();
 	private long sendEpoch = 0;
+	private long spSweepEpoch = 0;
 	@Nullable
 	private BtcWallet.SendPlan takenPlan;
 	private final MutableLiveData<Event<SendReview>> walletSendReview =
@@ -2142,6 +2159,10 @@ public class VaultViewModel extends AndroidViewModel {
 	public void prepareSend(String toAddress, long amountSat, double feeRate,
 			boolean sweep, @Nullable java.util.Set<String> manualOutpoints,
 			boolean allowClusterMerge) {
+		if (sending.get()) {
+			postSendBusy();
+			return;
+		}
 		long epoch;
 		synchronized (sendGate) {
 			epoch = sendEpoch;
@@ -2173,6 +2194,10 @@ public class VaultViewModel extends AndroidViewModel {
 						w.feeReview(feeRate));
 				synchronized (sendGate) {
 					if (sendEpoch != epoch) return;
+					if (sending.get()) {
+						postSendBusy();
+						return;
+					}
 					sendGate.prepare(plan, w.walletId());
 					walletSendReview.postValue(new Event<>(review));
 				}
@@ -2195,6 +2220,11 @@ public class VaultViewModel extends AndroidViewModel {
 
 	public void cancelSend() {
 		dropSendPlan();
+	}
+
+	private void postSendBusy() {
+		walletError.postValue(new Event<>(getApplication()
+				.getString(R.string.uw4_send_busy)));
 	}
 
 	public static final class BtcSendOutcome {
@@ -2517,6 +2547,7 @@ public class VaultViewModel extends AndroidViewModel {
 			}
 			lastBalance = r.balanceSat;
 			btcBalanceSat.postValue(r.balanceSat);
+			btcHeldSat.postValue(r.heldSat);
 			rememberSeenBtc(r.balanceSat);
 
 			int shown = receiveIndex.get();

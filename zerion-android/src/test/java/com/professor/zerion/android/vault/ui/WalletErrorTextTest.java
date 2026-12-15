@@ -18,6 +18,8 @@ import java.lang.reflect.Modifier;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(AndroidJUnit4.class)
@@ -53,6 +55,29 @@ public class WalletErrorTextTest {
 		assertEquals(ctx.getString(R.string.wallet_err_invalid_address),
 				VaultViewModel.walletErrorText(ctx,
 						new IOException(BtcWallet.ERR_INVALID_ADDRESS),
+						R.string.wallet_send_failed));
+	}
+
+	@Test
+	public void aClosedWalletScanHasItsOwnNeutralText() {
+		Context ctx = RuntimeEnvironment.getApplication();
+		String closed = VaultViewModel.walletErrorText(ctx,
+				new IOException(BtcWallet.ERR_WALLET_CLOSED),
+				R.string.wallet_network_failed);
+		assertEquals(ctx.getString(R.string.uw7_wallet_closed), closed);
+		assertNotEquals(ctx.getString(R.string.uw6_plan_changed), closed);
+		assertFalse(closed.contains("sent"));
+		assertEquals(ctx.getString(R.string.uw6_plan_changed),
+				VaultViewModel.walletErrorText(ctx,
+						new IOException(BtcWallet.ERR_PLAN_CHANGED),
+						R.string.wallet_send_failed));
+		assertEquals(ctx.getString(R.string.uw6_pending_unreadable),
+				VaultViewModel.walletErrorText(ctx,
+						new IOException(BtcWallet.ERR_PENDING_UNREADABLE),
+						R.string.wallet_send_failed));
+		assertEquals(ctx.getString(R.string.uw5_send_not_recorded),
+				VaultViewModel.walletErrorText(ctx,
+						new IOException(BtcWallet.ERR_NOT_RECORDED),
 						R.string.wallet_send_failed));
 	}
 

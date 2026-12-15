@@ -181,7 +181,44 @@ public class BtcWalletSettingsTest {
 		BtcWallet w = new BtcWallet(mnemonic.toCharArray(), 0, 9999, "host",
 				50001, "walletA", new FakeElectrum.RecordingFactory(e),
 				(url, tag) -> null);
+		BtcWallet.ScanResult before = w.scan();
+		assertEquals(100000, before.balanceSat);
 		w.setPendingLog(log);
-		assertEquals("the recorded coins stay held", 0, w.scan().balanceSat);
+		String dest = "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu";
+		java.io.IOException amount = org.junit.Assert.assertThrows(
+				java.io.IOException.class, () -> w.planSend(before, dest, 40000,
+						2.0, false, null, false));
+		assertEquals(BtcWallet.ERR_INSUFFICIENT, amount.getMessage());
+		java.io.IOException max = org.junit.Assert.assertThrows(
+				java.io.IOException.class, () -> w.planSend(before, dest, 0,
+						2.0, true, null, false));
+		assertEquals(BtcWallet.ERR_NO_COINS, max.getMessage());
+	}
+
+	@Test
+	public void aSilentPaymentRecordKeepsItsMarkAfterARestart()
+			throws Exception {
+		settings.pendingLog("walletA").put(new PendingTx("p1", "7".repeat(64),
+				"00", Collections.singletonList("8".repeat(64) + ":1"),
+				PendingTx.POSSIBLY_SENT, 5L, -100000, true,
+				Collections.singletonList("9".repeat(64))));
+		settings.pendingLog("walletA").put(new PendingTx("p2", "6".repeat(64),
+				"00", Collections.singletonList("5".repeat(64) + ":0"),
+				PendingTx.SENT, 6L, -1000));
+		List<PendingTx> read = new BtcWalletSettings(
+				new WalletStore(vault.manager)).pendingLog("walletA")
+				.allOrThrow();
+		assertEquals(2, read.size());
+		PendingTx silent = read.get(0).id.equals("p1") ? read.get(0)
+				: read.get(1);
+		PendingTx regular = silent == read.get(0) ? read.get(1) : read.get(0);
+		assertTrue(silent.silent);
+		assertEquals(Collections.singletonList("9".repeat(64)),
+				silent.inputScripts);
+		assertTrue(silent.withState(PendingTx.SENT).silent);
+		assertEquals(silent.inputScripts,
+				silent.withState(PendingTx.SENT).inputScripts);
+		assertFalse(regular.silent);
+		assertTrue(regular.inputScripts.isEmpty());
 	}
 }

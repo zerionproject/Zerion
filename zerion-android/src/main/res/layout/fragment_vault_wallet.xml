@@ -159,6 +159,16 @@
                         android:textColor="?attr/zerionColorOnSurfaceMuted"
                         android:visibility="gone" />
 
+                    <TextView
+                        android:id="@+id/wallet_held_note"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/uw7_coins_held"
+                        android:textAppearance="@style/TextAppearance.Zerion.Meta"
+                        android:textColor="?attr/zerionColorOnSurfaceMuted"
+                        android:visibility="gone" />
+
                     <LinearLayout
                         android:id="@+id/wallet_status_row"
                         android:layout_width="wrap_content"

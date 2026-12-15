@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+	<string name="uw7_coins_held">Some coins are held until an earlier payment confirms or fails.</string>
+	<string name="uw7_wallet_closed">The wallet was closed. Open it to check again.</string>
+</resources>

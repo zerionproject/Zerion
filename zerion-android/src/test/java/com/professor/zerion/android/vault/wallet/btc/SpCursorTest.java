@@ -71,8 +71,47 @@ public class SpCursorTest {
 			return "[]";
 		};
 		ref[0] = wallet(fetcher);
-		assertThrows(IOException.class,
+		IOException thrown = assertThrows(IOException.class,
 				() -> ref[0].scanSilentPayments(ORACLE, 800000, 100));
+		assertEquals(BtcWallet.ERR_WALLET_CLOSED, thrown.getMessage());
 		assertEquals("no block is read after the lock", 1, blocks[0]);
+	}
+
+	@Test
+	public void aBlockStopsBeforeItsOutputsWhenTheWalletCloses() {
+		java.util.List<String> urls = new java.util.ArrayList<>();
+		SilentPaymentScanner.Fetcher fetcher = (url, tag) -> {
+			urls.add(url);
+			if (url.contains("/tweaks/")) {
+				return "[\"02" + "11".repeat(32) + "\"]";
+			}
+			return "[]";
+		};
+		IOException thrown = assertThrows(IOException.class,
+				() -> SilentPaymentScanner.scanBlock(ORACLE, 800000,
+						new byte[32], new byte[33], "w", fetcher, () -> {
+							throw new IOException(BtcWallet.ERR_WALLET_CLOSED);
+						}));
+		assertEquals(BtcWallet.ERR_WALLET_CLOSED, thrown.getMessage());
+		assertEquals(1, urls.size());
+		assertTrue(urls.get(0).contains("/tweaks/"));
+	}
+
+	@Test
+	public void anOpenWalletReadsTheOutputsOfABlock() throws IOException {
+		java.util.List<String> urls = new java.util.ArrayList<>();
+		SilentPaymentScanner.Fetcher fetcher = (url, tag) -> {
+			urls.add(url);
+			if (url.contains("/tweaks/")) {
+				return "[\"02" + "11".repeat(32) + "\"]";
+			}
+			return "[]";
+		};
+		int[] checks = {0};
+		SilentPaymentScanner.scanBlock(ORACLE, 800000, new byte[32],
+				new byte[33], "w", fetcher, () -> checks[0]++);
+		assertEquals(2, urls.size());
+		assertTrue(urls.get(1).contains("/utxos/"));
+		assertEquals(1, checks[0]);
 	}
 }

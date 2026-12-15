@@ -391,6 +391,14 @@ public final class BtcWalletSettings {
 			ops.put(op);
 		}
 		r.put("outpoints", ops);
+		if (tx.silent) {
+			r.put("silent", true);
+			JSONArray scripts = new JSONArray();
+			for (String sh : tx.inputScripts) {
+				scripts.put(sh);
+			}
+			r.put("inputScripts", scripts);
+		}
 		return r;
 	}
 
@@ -425,10 +433,18 @@ public final class BtcWalletSettings {
 							ops.add(oa.getString(j));
 						}
 					}
+					List<String> scripts = new ArrayList<>();
+					JSONArray sa = r.optJSONArray("inputScripts");
+					if (sa != null) {
+						for (int j = 0; j < sa.length(); j++) {
+							scripts.add(sa.getString(j));
+						}
+					}
 					out.add(new PendingTx(r.optString("id"),
 							r.optString("txid"), r.optString("rawHex"), ops,
 							r.optString("state"), r.optLong("createdAt"),
-							r.optLong("netSat")));
+							r.optLong("netSat"), r.optBoolean("silent", false),
+							scripts));
 				}
 				return out;
 			}
