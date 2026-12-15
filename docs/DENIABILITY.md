@@ -86,6 +86,18 @@ binds an identity to content in a way a third party can check.
   signed bundle or the signed envelope, and it pairs only with a phone that
   separates its keys (3.0.19 or later), so these forms exist only in records
   made before.
+- **The account ML-DSA-65 key, for a contact that does not hold it yet.**
+  When a phone's record of a contact lacks that contact's ML-DSA-65 key, its
+  hello in the root key renewal sets the flag that asks for it, and the
+  contact answers with its ML-DSA-65 public key and an Ed25519 signature by
+  its account identity key over that public key, under the label
+  `org.zerionproject.transport/CONTACT_ML_DSA_IDENTITY_V1`
+  (`ContactIdentityExchange`). The receiving phone stores the key only when
+  the signature verifies under the Ed25519 key it already holds for that
+  contact. The signed value is the public key alone, with no contact,
+  session or time in it, so the signature is the same towards every contact
+  and anyone who holds it can check that the two public keys belong to one
+  account. It binds two keys, not content.
 - **Re-adding a contact you already have, and in-person pairings** (a QR code
   scanned in person, the nearby pairing) carry the identity signatures of the
   contact exchange, also from 3.0.20, because replacing a stored
