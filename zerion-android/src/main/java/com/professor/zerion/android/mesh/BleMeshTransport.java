@@ -157,6 +157,8 @@ public class BleMeshTransport implements MeshLink {
 	private final AndroidWakeLockManager wakeLocks;
 	@Nullable
 	private final TaskScheduler scheduler;
+	private volatile org.zerionproject.core.api.connection.TrafficMeter
+			trafficMeter = org.zerionproject.core.api.connection.TrafficMeter.NONE;
 	private final AtomicReference<Runnable> swapRelease =
 			new AtomicReference<>();
 	private volatile long advertisingRetryMs = ADVERTISING_RETRY_MS;
@@ -738,6 +740,11 @@ public class BleMeshTransport implements MeshLink {
 		}
 	}
 
+	public void setTrafficMeter(
+			org.zerionproject.core.api.connection.TrafficMeter meter) {
+		trafficMeter = meter;
+	}
+
 	public void setShortRange(boolean shortRange) {
 		int level = shortRange ? AdvertisingSetParameters.TX_POWER_LOW
 				: AdvertisingSetParameters.TX_POWER_MEDIUM;
@@ -845,6 +852,10 @@ public class BleMeshTransport implements MeshLink {
 			synchronized (ch) {
 				ch.out.write(framed);
 				ch.out.flush();
+			}
+			Integer contact = linkedContact.get(key);
+			if (contact != null) {
+				trafficMeter.forContact(contact).sent(framed.length);
 			}
 		} catch (java.io.IOException | RuntimeException e) {
 			closeChannel(key, ch);
@@ -978,6 +989,10 @@ public class BleMeshTransport implements MeshLink {
 				}
 				byte[] frame = new byte[length];
 				in.readFully(frame);
+				if (proved) {
+					trafficMeter.forContact(linkedContact.getOrDefault(key, -1))
+							.received(length + 4L);
+				}
 				onFrame(key, frame);
 			}
 		} catch (java.io.IOException | RuntimeException e) {

@@ -121,6 +121,8 @@ public interface AndroidComponent
 
 	ConnectionRegistry connectionRegistry();
 
+	org.zerionproject.core.api.connection.TrafficMeter trafficMeter();
+
 	ContactManager contactManager();
 
 	org.zerionproject.core.api.contact.request.ContactRequestManager contactRequestManager();

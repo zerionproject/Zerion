@@ -74,6 +74,8 @@ public class MeshManager {
 	private volatile BleMeshTransport.PrivatePeers linkKeys;
 	@Nullable
 	private volatile AsyncMeshDelivery.SenderLinkKeys senderLinkKeys;
+	private volatile org.zerionproject.core.api.connection.TrafficMeter
+			trafficMeter = org.zerionproject.core.api.connection.TrafficMeter.NONE;
 
 	private static final BleMeshTransport.PrivatePeers NO_PEERS =
 			new BleMeshTransport.PrivatePeers() {
@@ -111,6 +113,11 @@ public class MeshManager {
 
 	public void setLinkKeys(@Nullable BleMeshTransport.PrivatePeers keys) {
 		linkKeys = keys;
+	}
+
+	public void setTrafficMeter(
+			org.zerionproject.core.api.connection.TrafficMeter meter) {
+		trafficMeter = meter;
 	}
 
 	public void setSenderLinkKeys(
@@ -169,6 +176,7 @@ public class MeshManager {
 						this::maskBluetoothName, this::notifyPeerConnected,
 						wakeLocks, scheduler);
 		ble = bleTransport;
+		bleTransport.setTrafficMeter(trafficMeter);
 		Settings meshSettings =
 				settingsManager.getSettings(MeshController.MESH_NAMESPACE);
 		bleTransport.setShortRange(meshSettings.getBoolean(
