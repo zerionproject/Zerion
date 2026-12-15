@@ -102,6 +102,7 @@ public class SecurityFragment extends Fragment {
 	private MaterialSwitch hardenedTamperSwitch;
 	private MaterialSwitch hardenedUsbSwitch;
 	private TextView hardenedSummary;
+	private UsbPanicSwitch usbPanic;
 	private TextView decoyValue;
 
 	private String[] timeoutEntries;
@@ -380,6 +381,8 @@ public class SecurityFragment extends Fragment {
 				view.findViewById(R.id.st_hardened_tamper_switch);
 		hardenedUsbSwitch = view.findViewById(R.id.st_hardened_usb_switch);
 		hardenedSummary = view.findViewById(R.id.hardened_mode_summary);
+		usbPanic = new UsbPanicSwitch(this, uiPrefs, () -> antiForensics,
+				this::refreshHardenedSummary);
 		refreshHardenedSummary();
 		hardenedBootSwitch.setOnCheckedChangeListener((button, on) -> {
 			if (button.isPressed()) {
@@ -415,77 +418,11 @@ public class SecurityFragment extends Fragment {
 	}
 
 	private void onUsbPanicToggled(boolean on) {
-		if (refuseUnsavedSetting()) {
-			revert(hardenedUsbSwitch, !on);
-			return;
-		}
-		if (!on) {
-			saveUsbPanic(false, false);
-			return;
-		}
-		new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.hardened_mode_usb_confirm_title)
-				.setMessage(usbConfirmMessage(requireContext(),
-						antiForensics.isDataTransferActive()))
-				.setPositiveButton(
-						R.string.hardened_mode_usb_confirm_action,
-						(d, w) -> showUsbPanicScopeSheet())
-				.setNegativeButton(android.R.string.cancel,
-						(d, w) -> refreshHardenedSummary())
-				.setOnCancelListener(d -> refreshHardenedSummary())
-				.show();
-	}
-
-	private void showUsbPanicScopeSheet() {
-		com.google.android.material.bottomsheet.BottomSheetDialog sheet =
-				new ActionSheet(requireContext())
-						.title(getString(
-								R.string.hardened_mode_usb_scope_title))
-						.option(R.string.hardened_mode_usb_scope_signout,
-								false, () -> saveUsbPanic(true, false))
-						.option(R.string.hardened_mode_usb_scope_wipe,
-								false, () -> saveUsbPanic(true, true))
-						.create();
-		sheet.setOnDismissListener(d -> refreshHardenedSummary());
-		sheet.show();
-	}
-
-	private void saveUsbPanic(boolean on, boolean wipes) {
-		if (!isAdded()) return;
-		if (refuseUnsavedSetting()) {
-			refreshHardenedSummary();
-			return;
-		}
-		boolean saved = uiPrefs.edit()
-				.putBoolean(com.professor.zerion.android.security
-						.HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, on)
-				.putBoolean(com.professor.zerion.android.security
-						.HardenedModeEvaluator
-						.PREF_HARDENED_USB_PANIC_WIPE, wipes)
-				.commit();
-		if (!saved) {
-			showToast(R.string.security_settings_not_saved);
-			refreshHardenedSummary();
-			return;
-		}
-		afterHardenedSaved();
+		usbPanic.toggled(hardenedUsbSwitch, on);
 	}
 
 	private void afterHardenedSaved() {
-		android.app.Activity activity = getActivity();
-		if (activity instanceof com.professor.zerion.android.activity
-				.ZerionActivity) {
-			((com.professor.zerion.android.activity.ZerionActivity) activity)
-					.armUsbPanicIfConfigured();
-		}
-		refreshHardenedSummary();
-		if (usbPanicFailed(hardenedPref(com.professor.zerion.android.security
-						.HardenedModeEvaluator.PREF_HARDENED_USB_PANIC),
-				antiForensics.getUsbPanicState())) {
-			Toast.makeText(requireContext(),
-					R.string.hardened_mode_usb_panic_unavailable,
-					Toast.LENGTH_LONG).show();
-		}
+		usbPanic.afterSaved();
 	}
 
 	private static void showStored(CompoundButton toggle, boolean on) {

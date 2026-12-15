@@ -13,13 +13,17 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
+import android.widget.RadioButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.professor.zerion.R;
 import com.professor.zerion.android.AppModule;
 import com.professor.zerion.android.ZerionApplication;
+import com.professor.zerion.android.security.AntiForensics;
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
+import com.professor.zerion.android.settings.UsbPanicSwitch;
 import com.professor.zerion.android.util.ActionSheet;
 
 import java.util.ArrayList;
@@ -28,6 +32,9 @@ import java.util.List;
 import javax.annotation.Nullable;
 import javax.inject.Inject;
 
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.fragment.app.Fragment;
 import info.guardianproject.panic.PanicResponder;
 
@@ -45,12 +52,17 @@ public class PanicPreferencesFragment extends Fragment {
 	@AppModule.UiPrefs
 	SharedPreferences uiPrefs;
 
+	@Inject
+	AntiForensics antiForensics;
+
 	private PackageManager pm;
-	private CompoundButton lockSwitch, purgeSwitch;
-	private TextView lockSummary, appName, appHint;
+	private View signOutCard, wipeCard;
+	private RadioButton signOutMark, wipeMark;
+	private CompoundButton usbSwitch;
+	private TextView usbSummary, appName, appHint;
 	private ImageView appIcon;
 	private PanicSettingsStore store;
-	private boolean showing;
+	private UsbPanicSwitch usbPanic;
 
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -72,63 +84,98 @@ public class PanicPreferencesFragment extends Fragment {
 	public void onViewCreated(View view, @Nullable Bundle savedInstanceState) {
 		super.onViewCreated(view, savedInstanceState);
 		pm = requireActivity().getPackageManager();
-		lockSwitch = view.findViewById(R.id.st_panic_lock_switch);
-		purgeSwitch = view.findViewById(R.id.st_panic_purge_switch);
-		lockSummary = view.findViewById(R.id.st_panic_lock_summary);
+		signOutCard = view.findViewById(R.id.sp_panic_sign_out_card);
+		wipeCard = view.findViewById(R.id.sp_panic_wipe_card);
+		signOutMark = view.findViewById(R.id.sp_panic_sign_out_mark);
+		wipeMark = view.findViewById(R.id.sp_panic_wipe_mark);
+		usbSwitch = view.findViewById(R.id.sp_panic_usb_switch);
+		usbSummary = view.findViewById(R.id.sp_panic_usb_summary);
 		appName = view.findViewById(R.id.st_panic_app_name);
 		appHint = view.findViewById(R.id.st_panic_app_hint);
 		appIcon = view.findViewById(R.id.st_panic_app_icon);
-		lockSwitch.setSaveEnabled(false);
-		purgeSwitch.setSaveEnabled(false);
-		lockSwitch.setOnCheckedChangeListener((button, on) -> {
-			if (showing) return;
-			if (!on) store(purgeSwitch, KEY_PURGE, false);
-			uiPrefs.edit().putBoolean(KEY_LOCK, on).apply();
-		});
-		purgeSwitch.setOnCheckedChangeListener((button, on) -> {
-			if (showing) return;
-			if (on) store(lockSwitch, KEY_LOCK, true);
-			uiPrefs.edit().putBoolean(KEY_PURGE, on).apply();
+		usbSwitch.setSaveEnabled(false);
+		signOutCard.setOnClickListener(
+				v -> choose(PanicActions.Choice.SIGN_OUT));
+		wipeCard.setOnClickListener(v -> choose(PanicActions.Choice.WIPE));
+		actsAsRadio(signOutCard);
+		actsAsRadio(wipeCard);
+		usbPanic = new UsbPanicSwitch(this, uiPrefs, () -> antiForensics,
+				this::showUsbPanic);
+		usbSwitch.setOnCheckedChangeListener((button, on) -> {
+			if (button.isPressed()) usbPanic.toggled(button, on);
 		});
 		view.findViewById(R.id.st_panic_app_card)
 				.setOnClickListener(v -> showAppChooser());
 	}
 
-	public boolean isSignOutEnabled() {
-		return lockSwitch.isEnabled();
+	private static void actsAsRadio(View card) {
+		ViewCompat.setAccessibilityDelegate(card,
+				new AccessibilityDelegateCompat() {
+					@Override
+					public void onInitializeAccessibilityNodeInfo(View host,
+							AccessibilityNodeInfoCompat info) {
+						super.onInitializeAccessibilityNodeInfo(host, info);
+						info.setClassName(RadioButton.class.getName());
+						info.setCheckable(true);
+						info.setChecked(host.isSelected());
+					}
+				});
 	}
 
-	public boolean isSignOutChecked() {
-		return lockSwitch.isChecked();
+	@Nullable
+	public PanicActions.Choice shownChoice() {
+		if (wipeCard.isSelected()) return PanicActions.Choice.WIPE;
+		if (signOutCard.isSelected()) return PanicActions.Choice.SIGN_OUT;
+		return null;
 	}
 
-	public boolean isDeleteEnabled() {
-		return purgeSwitch.isEnabled();
+	public boolean isUsbPanicShownOn() {
+		return usbSwitch.isChecked();
 	}
 
-	public boolean isDeleteChecked() {
-		return purgeSwitch.isChecked();
+	public CharSequence usbPanicSummary() {
+		return usbSummary.getText();
 	}
 
-	public CharSequence signOutSummary() {
-		return lockSummary.getText();
+	private void choose(PanicActions.Choice choice) {
+		if (!PanicActions.choose(uiPrefs, choice)) {
+			Toast.makeText(requireContext(),
+					R.string.security_settings_not_saved,
+					Toast.LENGTH_SHORT).show();
+		}
+		showChoice();
 	}
 
-	private void store(CompoundButton toggle, String key, boolean on) {
-		show(toggle, on);
-		uiPrefs.edit().putBoolean(key, on).apply();
+	private void showChoice() {
+		PanicActions.Choice choice = PanicActions.configured(uiPrefs);
+		boolean wipe = choice == PanicActions.Choice.WIPE;
+		boolean signOut = choice == PanicActions.Choice.SIGN_OUT;
+		signOutCard.setSelected(signOut);
+		signOutMark.setChecked(signOut);
+		wipeCard.setSelected(wipe);
+		wipeMark.setChecked(wipe);
 	}
 
-	private void show(CompoundButton toggle, boolean on) {
-		showing = true;
-		toggle.setChecked(on);
-		showing = false;
+	private void showUsbPanic() {
+		if (!isAdded()) return;
+		boolean on = UsbPanicSwitch.isOn(uiPrefs);
+		usbSwitch.setPressed(false);
+		usbSwitch.setChecked(on);
+		if (on && usbPanic.failed()) {
+			usbSummary.setText(R.string.hardened_mode_usb_panic_unavailable);
+		} else if (!on) {
+			usbSummary.setText(R.string.sp_panic_usb_off);
+		} else {
+			usbSummary.setText(UsbPanicSwitch.wipes(uiPrefs)
+					? R.string.sp_panic_usb_wipe
+					: R.string.sp_panic_usb_sign_out);
+		}
 	}
 
 	private void updatePreferences() {
 		Activity activity = requireActivity();
-		show(lockSwitch, uiPrefs.getBoolean(KEY_LOCK, true));
-		show(purgeSwitch, uiPrefs.getBoolean(KEY_PURGE, false));
+		showChoice();
+		showUsbPanic();
 
 		if (store.checkForDisconnectIntent(activity)) {
 			activity.finish();
@@ -182,11 +229,9 @@ public class PanicPreferencesFragment extends Fragment {
 		showPanicApp(packageName);
 
 		if (packageName.equals(PACKAGE_NAME_NONE)) {
-			store(purgeSwitch, KEY_PURGE, false);
-			purgeSwitch.setEnabled(false);
+			uiPrefs.edit().putBoolean(KEY_PURGE, false).apply();
+			showChoice();
 			a.setResult(RESULT_CANCELED);
-		} else {
-			purgeSwitch.setEnabled(true);
 		}
 	}
 
@@ -210,10 +255,6 @@ public class PanicPreferencesFragment extends Fragment {
 			appName.setText(R.string.panic_app_setting_summary);
 			appIcon.setImageDrawable(null);
 			appIcon.setVisibility(View.GONE);
-
-			purgeSwitch.setEnabled(false);
-			lockSwitch.setEnabled(false);
-			lockSummary.setText(R.string.st_panic_signout_needs_app);
 		} else {
 			try {
 				CharSequence label = pm.getApplicationLabel(
@@ -223,10 +264,6 @@ public class PanicPreferencesFragment extends Fragment {
 				appIcon.setImageDrawable(
 						pm.getApplicationIcon(triggerPackageName));
 				appIcon.setVisibility(View.VISIBLE);
-
-				purgeSwitch.setEnabled(true);
-				lockSwitch.setEnabled(true);
-				lockSummary.setText(R.string.panic_setting_signout_summary);
 			} catch (PackageManager.NameNotFoundException e) {
 				Activity a = getActivity();
 				if (a != null) {

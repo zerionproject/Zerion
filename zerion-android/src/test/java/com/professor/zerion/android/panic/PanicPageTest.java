@@ -59,43 +59,42 @@ public class PanicPageTest {
 	private final Application app = RuntimeEnvironment.getApplication();
 
 	@Test
-	public void turningSignOutOffAlsoTurnsDeleteOff() {
+	public void choosingSignMeOutTurnsTheWipeOff() {
 		connectPanicApp();
 		prefs().edit()
 				.putBoolean(PanicPreferencesFragment.KEY_LOCK, true)
 				.putBoolean(PanicPreferencesFragment.KEY_PURGE, true)
 				.commit();
 		PanicPreferencesFragment page = shown();
-		assertTrue(page.isSignOutChecked());
-		assertTrue(page.isDeleteChecked());
-		press(page, R.id.st_panic_lock_switch);
-		assertEquals("sign out false, delete false", stored());
-		assertFalse(page.isDeleteChecked());
+		assertEquals(PanicActions.Choice.WIPE, page.shownChoice());
+		press(page, R.id.sp_panic_sign_out_card);
+		assertEquals("sign out true, delete false", stored());
+		assertEquals(PanicActions.Choice.SIGN_OUT, page.shownChoice());
 	}
 
 	@Test
-	public void turningDeleteOnAlsoTurnsSignOutOn() {
+	public void choosingWipeAlsoKeepsSignOutOn() {
 		connectPanicApp();
 		prefs().edit()
 				.putBoolean(PanicPreferencesFragment.KEY_LOCK, false)
 				.putBoolean(PanicPreferencesFragment.KEY_PURGE, false)
 				.commit();
 		PanicPreferencesFragment page = shown();
-		press(page, R.id.st_panic_purge_switch);
+		assertNull(page.shownChoice());
+		press(page, R.id.sp_panic_wipe_card);
 		assertEquals("sign out true, delete true", stored());
-		assertTrue(page.isSignOutChecked());
+		assertEquals(PanicActions.Choice.WIPE, page.shownChoice());
 	}
 
 	@Test
-	public void theSwitchesStartAsThePanicResponderReadsThem() {
+	public void theCardsStartAsThePanicResponderReadsThem() {
 		connectPanicApp();
 		PanicPreferencesFragment page = shown();
-		assertTrue(page.isSignOutChecked());
-		assertFalse(page.isDeleteChecked());
+		assertEquals(PanicActions.Choice.SIGN_OUT, page.shownChoice());
 	}
 
 	@Test
-	public void withoutAPanicAppTheHintIsShownAndNothingCanBeSet() {
+	public void withoutAPanicAppTheHintIsShown() {
 		PanicPreferencesFragment page = shown();
 		TextView hint = page.requireView()
 				.findViewById(R.id.st_panic_app_hint);
@@ -106,8 +105,6 @@ public class PanicPageTest {
 				.findViewById(R.id.st_panic_app_name);
 		assertEquals(app.getString(R.string.panic_app_setting_summary),
 				name.getText().toString());
-		assertFalse(page.isSignOutEnabled());
-		assertFalse(page.isDeleteEnabled());
 	}
 
 	@Test
@@ -125,10 +122,7 @@ public class PanicPageTest {
 		idle();
 		assertNull(new PanicSettingsStore(prefs()).getTriggerPackageName());
 		assertEquals("sign out true, delete false", stored());
-		assertFalse(page.isDeleteEnabled());
-		assertFalse(page.isSignOutEnabled());
-		assertEquals(app.getString(R.string.st_panic_signout_needs_app),
-				page.signOutSummary().toString());
+		assertEquals(PanicActions.Choice.SIGN_OUT, page.shownChoice());
 	}
 
 	@Test
@@ -156,10 +150,6 @@ public class PanicPageTest {
 				new PanicSettingsStore(prefs()).getTriggerPackageName());
 		assertEquals(PANIC_APP, prefs().getString(
 				PanicPreferencesFragment.KEY_PANIC_APP, null));
-		assertTrue(page.isSignOutEnabled());
-		assertTrue(page.isDeleteEnabled());
-		assertEquals(app.getString(R.string.panic_setting_signout_summary),
-				page.signOutSummary().toString());
 	}
 
 	private ViewGroup chooserRows(PanicPreferencesFragment page) {
@@ -206,9 +196,9 @@ public class PanicPageTest {
 	}
 
 	private static void press(PanicPreferencesFragment page, int id) {
-		CompoundButton toggle = page.requireView().findViewById(id);
-		assertTrue(toggle.isEnabled());
-		toggle.performClick();
+		View card = page.requireView().findViewById(id);
+		assertTrue(card.isEnabled());
+		card.performClick();
 		idle();
 	}
 

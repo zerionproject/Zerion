@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="sp_panic_label">Panic</string>
+	<string name="sp_panic_hold_sign_out">Hold to sign out</string>
+	<string name="sp_panic_hold_wipe">Hold to erase everything</string>
+	<string name="sp_panic_hint">Press and hold the panic button to use it</string>
+	<string name="sp_panic_button_description">Panic button. %1$s</string>
+	<string name="sp_panic_open_confirm">Use the panic button</string>
+	<string name="sp_panic_confirm_title">Use the panic button now?</string>
+	<string name="sp_panic_confirm_sign_out">Zerion signs you out and closes. Your account stays on this phone.</string>
+	<string name="sp_panic_confirm_wipe">Zerion erases every profile, the vault and the wallets on this phone, then closes. This cannot be undone.</string>
+	<string name="sp_panic_intro">Choose what Zerion does when you hold the panic button in Settings or when a panic button app fires. USB panic has its own switch below.</string>
+	<string name="sp_panic_action_header">When the panic button or a panic app fires</string>
+	<string name="sp_panic_sign_out_title">Sign me out</string>
+	<string name="sp_panic_sign_out_summary">Keeps my account. Sign in again later.</string>
+	<string name="sp_panic_wipe_title">Wipe everything</string>
+	<string name="sp_panic_wipe_summary">Erases every profile, the vault and the wallets. This cannot be undone.</string>
+	<string name="sp_panic_usb_header">USB panic</string>
+	<string name="sp_panic_usb_off">Off</string>
+	<string name="sp_panic_usb_sign_out">On: signs you out</string>
+	<string name="sp_panic_usb_wipe">On: wipes everything</string>
+</resources>

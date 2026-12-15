@@ -16,9 +16,6 @@ import info.guardianproject.GuardianProjectRSA4096;
 import info.guardianproject.panic.Panic;
 import info.guardianproject.trustedintents.TrustedIntents;
 
-import static com.professor.zerion.android.panic.PanicPreferencesFragment.KEY_LOCK;
-import static com.professor.zerion.android.panic.PanicPreferencesFragment.KEY_PURGE;
-
 @MethodsNotNullByDefault
 @ParametersNotNullByDefault
 public class PanicResponderActivity extends ZerionActivity {
@@ -41,9 +38,10 @@ public class PanicResponderActivity extends ZerionActivity {
 		if (intent != null && Panic.isTriggerIntent(intent)
 				&& new PanicSettingsStore(uiPrefs)
 						.receivedTriggerFromConnectedApp(this)) {
-			if (uiPrefs.getBoolean(KEY_PURGE, false)) {
+			PanicActions.Choice choice = PanicActions.configured(uiPrefs);
+			if (choice == PanicActions.Choice.WIPE) {
 				signOut(true, true);
-			} else if (uiPrefs.getBoolean(KEY_LOCK, true)) {
+			} else if (choice == PanicActions.Choice.SIGN_OUT) {
 				signOut(true, false);
 			}
 		}

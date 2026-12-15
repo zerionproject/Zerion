@@ -24,6 +24,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(AndroidJUnit4.class)
@@ -83,7 +84,8 @@ public class PanicSettingsTest {
 		shadowOf(Looper.getMainLooper()).idle();
 		assertEquals("erase on panic shown on, as stored",
 				"erase on panic shown "
-						+ (f.isDeleteChecked() ? "on" : "off")
+						+ (f.shownChoice() == PanicActions.Choice.WIPE
+						? "on" : "off")
 						+ ", as stored");
 	}
 
@@ -103,36 +105,42 @@ public class PanicSettingsTest {
 	}
 
 	@Test
-	public void signOutOnPanicWaitsForAConnectedApp() {
+	public void theActionCanBeChosenWithoutAConnectedApp() {
 		encrypted().edit()
 				.remove(PanicSettingsStore.KEY_TRIGGER_PACKAGE)
 				.putBoolean(PanicPreferencesFragment.KEY_LOCK, true)
+				.putBoolean(PanicPreferencesFragment.KEY_PURGE, false)
 				.commit();
 		PanicPreferencesFragment screen = shownPanicScreen();
-		assertEquals("sign out off without an app: "
-						+ app.getString(R.string.st_panic_signout_needs_app),
-				"sign out " + (screen.isSignOutEnabled() ? "on" : "off")
-						+ " without an app: " + screen.signOutSummary());
-		assertFalse(screen.isDeleteEnabled());
+		assertEquals(PanicActions.Choice.SIGN_OUT, screen.shownChoice());
+		assertTrue(screen.requireView()
+				.findViewById(R.id.sp_panic_sign_out_card).isEnabled());
+		assertTrue(screen.requireView()
+				.findViewById(R.id.sp_panic_wipe_card).isEnabled());
+		assertEquals(app.getString(R.string.panic_app_setting_summary),
+				((android.widget.TextView) screen.requireView()
+						.findViewById(R.id.st_panic_app_name)).getText()
+						.toString());
 	}
 
 	@Test
-	public void signOutOnPanicCanBeSetOnceAnAppIsConnected() {
+	public void aConnectedAppIsShownByName() {
 		android.content.pm.PackageInfo info =
 				new android.content.pm.PackageInfo();
 		info.packageName = "org.example.panic";
 		info.applicationInfo = new android.content.pm.ApplicationInfo();
 		info.applicationInfo.packageName = info.packageName;
+		info.applicationInfo.nonLocalizedLabel = "Example panic";
 		shadowOf(app.getPackageManager()).installPackage(info);
 		encrypted().edit()
 				.putString(PanicSettingsStore.KEY_TRIGGER_PACKAGE,
 						"org.example.panic")
 				.commit();
 		PanicPreferencesFragment screen = shownPanicScreen();
-		assertEquals(true, screen.isSignOutEnabled());
-		assertEquals(true, screen.isDeleteEnabled());
-		assertEquals(app.getString(R.string.panic_setting_signout_summary),
-				String.valueOf(screen.signOutSummary()));
+		assertEquals("Example panic", ((android.widget.TextView) screen
+				.requireView().findViewById(R.id.st_panic_app_name))
+				.getText().toString());
+		assertEquals(PanicActions.Choice.SIGN_OUT, screen.shownChoice());
 	}
 
 	private PanicPreferencesFragment shownPanicScreen() {
