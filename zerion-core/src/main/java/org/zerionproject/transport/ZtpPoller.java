@@ -79,6 +79,8 @@ public class ZtpPoller implements EventListener {
 	private final Map<Integer, Long> slowReachOutAt = new ConcurrentHashMap<>();
 	private final Map<Integer, Long> connectedSince = new ConcurrentHashMap<>();
 	private final Set<Integer> quietWaited = ConcurrentHashMap.newKeySet();
+	private final Set<Integer> reachQueued = ConcurrentHashMap.newKeySet();
+	private final Set<Integer> checkQueued = ConcurrentHashMap.newKeySet();
 	private volatile long arrivedFrom = 0;
 	private volatile long arrivedUntil = 0;
 	private volatile boolean arrivedRefreshed = false;
@@ -168,19 +170,38 @@ public class ZtpPoller implements EventListener {
 		LinkKeepingPolicy k = keeping;
 		if (k == null || k.keepsEveryone()) return;
 		k.notePending(contactId);
+		if (connected.test(contactId) || reachingOut(contactId)) return;
+		if (!reachQueued.add(contactId)) return;
 		ioExecutor.execute(() -> {
-			if (!running) return;
-			Contact c;
 			try {
-				c = contactManager.getContact(new ContactId(contactId));
-			} catch (DbException | RuntimeException e) {
-				return;
+				reachFor(contactId, false);
+			} finally {
+				reachQueued.remove(contactId);
 			}
-			if (isDesignatedDialer(c) || connected.test(contactId)) return;
-			long now = clock.getAsLong();
-			ReachOut r = reachOuts.get(contactId);
-			if (r == null || now >= r.until) reachOut(contactId, now);
 		});
+	}
+
+	private boolean reachingOut(int contactId) {
+		ReachOut r = reachOuts.get(contactId);
+		return r != null && clock.getAsLong() < r.until;
+	}
+
+	private void reachFor(int contactId, boolean dial) {
+		if (!running) return;
+		Contact c;
+		try {
+			c = contactManager.getContact(new ContactId(contactId));
+		} catch (DbException | RuntimeException e) {
+			return;
+		}
+		if (connected.test(contactId)) return;
+		if (isDesignatedDialer(c)) {
+			if (dial) connect(c, true);
+			return;
+		}
+		long now = clock.getAsLong();
+		ReachOut r = reachOuts.get(contactId);
+		if (r == null || now >= r.until) reachOut(contactId, now);
 	}
 
 	private void sharedAgain(GroupVisibilityUpdatedEvent e) {
@@ -189,9 +210,21 @@ public class ZtpPoller implements EventListener {
 		if (k == null || k.keepsEveryone()) return;
 		for (ContactId c : e.getAffectedContacts()) {
 			int id = c.getInt();
-			notePending(id);
-			ioExecutor.execute(() -> connect(id, true));
+			if (connected.test(id)) continue;
+			if (!checkQueued.add(id)) continue;
+			ioExecutor.execute(() -> {
+				try {
+					if (running && k.refreshPending(id)) reachFor(id, true);
+				} finally {
+					checkQueued.remove(id);
+				}
+			});
 		}
+	}
+
+	private boolean closedIdle(int contactId) {
+		IdleLinkCloser idle = idleLinks;
+		return idle != null && idle.closedIdleRecently(contactId);
 	}
 
 	private void sweepIdleLinks() {
@@ -476,7 +509,9 @@ public class ZtpPoller implements EventListener {
 			nextDialAt.remove(contactId);
 			quietWaited.remove(contactId);
 			lastConnectedAt.put(contactId, now);
-			refreshOwed.put(contactId, new DropRefresh());
+			if (!closedIdle(contactId)) {
+				refreshOwed.put(contactId, new DropRefresh());
+			}
 		} else if (backoffEpoch.get() == epoch) {
 			int streak = failStreak.merge(contactId, 1, Integer::sum);
 			if (streak >= REFRESH_AFTER_FAILURES
@@ -554,7 +589,9 @@ public class ZtpPoller implements EventListener {
 		if (k != null && !k.keepsEveryone()) {
 			failStreak.remove(contactId);
 			nextDialAt.remove(contactId);
-			refreshOwed.put(contactId, new DropRefresh());
+			if (!closedIdle(contactId)) {
+				refreshOwed.put(contactId, new DropRefresh());
+			}
 			ioExecutor.execute(() -> redialIfKept(k, contactId, now));
 			return;
 		}

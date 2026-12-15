@@ -105,6 +105,8 @@ public class ZtpPollerLinkKeepingTest {
 	private final ManualScheduler scheduler = new ManualScheduler();
 	private final AtomicInteger contactReads = new AtomicInteger();
 	private final AtomicInteger pendingChecks = new AtomicInteger();
+	private final AtomicInteger refreshes = new AtomicInteger();
+	private LinkKeepingPolicy policy;
 	private final List<Runnable> queued =
 			Collections.synchronizedList(new ArrayList<>());
 	private final OverlayTransport transport = new OverlayTransport() {
@@ -127,6 +129,7 @@ public class ZtpPollerLinkKeepingTest {
 
 		@Override
 		public void refreshPeerDescriptors() {
+			refreshes.incrementAndGet();
 		}
 
 		@Override
@@ -183,7 +186,7 @@ public class ZtpPollerLinkKeepingTest {
 		poller.clock = now::get;
 		poller.setConnectedCheck(connected::contains);
 		if (withPolicy) {
-			LinkKeepingPolicy policy = new LinkKeepingPolicy(id -> {
+			policy = new LinkKeepingPolicy(id -> {
 				pendingChecks.incrementAndGet();
 				return pending.contains(id);
 			});
@@ -411,7 +414,97 @@ public class ZtpPollerLinkKeepingTest {
 		assertEquals(0, pendingChecks.get());
 		assertEquals(0, contactReads.get());
 		runQueued();
-		assertTrue(contactReads.get() > 0);
+		assertTrue(pendingChecks.get() > 0);
+	}
+
+	@Test
+	public void aConnectedContactQueuesNoWorkForANewMessage()
+			throws Exception {
+		ZtpPoller poller = poller(false, KEEP_LINKS_NO_ONE, true,
+				queued::add);
+		connected.add(SECOND.getInt());
+		poller.eventOccurred(new MessageToAckEvent(SECOND));
+		poller.eventOccurred(sharedWith(SECOND));
+		poller.eventOccurred(new GroupVisibilityUpdatedEvent(
+				Group.Visibility.SHARED, Collections.singletonList(SECOND)));
+		assertTrue(queued.isEmpty());
+	}
+
+	@Test
+	public void repeatedMessagesQueueOneTaskPerContact() throws Exception {
+		ZtpPoller poller = poller(false, KEEP_LINKS_NO_ONE, true,
+				queued::add);
+		for (int i = 0; i < 5; i++) {
+			poller.eventOccurred(new MessageToAckEvent(SECOND));
+			poller.eventOccurred(new GroupVisibilityUpdatedEvent(
+					Group.Visibility.SHARED,
+					Collections.singletonList(SECOND)));
+		}
+		assertEquals(2, queued.size());
+		runQueued();
+		poller.eventOccurred(new MessageToAckEvent(SECOND));
+		assertTrue("an open reach out window needs no new task",
+				queued.isEmpty());
+	}
+
+	@Test
+	public void sharingAGroupAgainDoesNotDialWhenNothingWaits()
+			throws Exception {
+		ZtpPoller poller = poller(true, KEEP_LINKS_NO_ONE, true);
+		poller.eventOccurred(new GroupVisibilityUpdatedEvent(
+				Group.Visibility.SHARED, Arrays.asList(FIRST, SECOND)));
+		assertEquals(0, dials.size());
+		assertEquals(2, pendingChecks.get());
+		pending.add(FIRST.getInt());
+		poller.eventOccurred(new GroupVisibilityUpdatedEvent(
+				Group.Visibility.SHARED, Arrays.asList(FIRST, SECOND)));
+		assertEquals(1, dialsTo(FIRST));
+		assertEquals(0, dialsTo(SECOND));
+	}
+
+	private void dropAfterIdleClose(ZtpPoller poller, boolean closedIdle) {
+		IdleLinkCloser idle = new IdleLinkCloser(policy);
+		idle.clock = now::get;
+		poller.setIdleLinks(idle);
+		poller.eventOccurred(new ContactConnectedEvent(FIRST));
+		IdleLinkCloser.Link link = idle.dialedLinkOpened(FIRST.getInt(),
+				new org.zerionproject.core.api.connection
+						.InterruptibleConnection() {
+					@Override
+					public void interruptOutgoingSession() {
+					}
+
+					@Override
+					public void forceClose() {
+					}
+				});
+		now.addAndGet(IdleLinkCloser.IDLE_CLOSE_MS);
+		if (closedIdle) idle.sweep();
+		idle.dialedLinkClosed(link);
+		poller.eventOccurred(new ContactDisconnectedEvent(FIRST));
+		pending.add(FIRST.getInt());
+		poller.eventOccurred(new MessageToAckEvent(FIRST));
+		for (int i = 0; i < 3; i++) {
+			now.addAndGet(AFTER_BACKOFF);
+			scheduler.runSweep();
+		}
+	}
+
+	@Test
+	public void anIdleCloseIsNotTreatedAsADrop() throws Exception {
+		ZtpPoller poller = poller(true, KEEP_LINKS_NO_ONE, true);
+		dropAfterIdleClose(poller, true);
+		assertTrue(dialsTo(FIRST) >= ZtpPoller.REFRESH_AFTER_FAILURES);
+		assertEquals("no descriptor refresh after closing a quiet link", 0,
+				refreshes.get());
+	}
+
+	@Test
+	public void aRealDropStillRefreshesAfterFailedDials() throws Exception {
+		ZtpPoller poller = poller(true, KEEP_LINKS_NO_ONE, true);
+		dropAfterIdleClose(poller, false);
+		assertTrue(dialsTo(FIRST) >= ZtpPoller.REFRESH_AFTER_FAILURES);
+		assertTrue(refreshes.get() > 0);
 	}
 
 	@Test

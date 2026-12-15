@@ -115,8 +115,11 @@ public class LinkKeepingPolicy implements LinkKeeping {
 	}
 
 	public boolean mayClose(int contactId) {
-		int m = mode;
-		if (m == KEEP_LINKS_EVERYONE) return false;
+		return mayClose(contactId, mode);
+	}
+
+	public boolean mayClose(int contactId, int m) {
+		if (m == KEEP_LINKS_EVERYONE || mode != m) return false;
 		if (m == KEEP_LINKS_FAVOURITES && isFavourite(contactId)) return false;
 		if (isBusy()) return false;
 		long now = clock.getAsLong();
@@ -134,6 +137,30 @@ public class LinkKeepingPolicy implements LinkKeeping {
 			return false;
 		}
 		return mode == m;
+	}
+
+	public boolean whileModeIs(int expected, Runnable action) {
+		synchronized (this) {
+			if (expected == KEEP_LINKS_EVERYONE || mode != expected) {
+				return false;
+			}
+			action.run();
+			return true;
+		}
+	}
+
+	public boolean refreshPending(int contactId) {
+		boolean pending;
+		try {
+			pending = pendingCheck.hasPending(contactId);
+		} catch (NoSuchContactException e) {
+			forget(contactId);
+			return false;
+		} catch (DbException | RuntimeException e) {
+			pending = true;
+		}
+		if (pending) notePending(contactId);
+		return pending;
 	}
 
 	public boolean isBusy() {
