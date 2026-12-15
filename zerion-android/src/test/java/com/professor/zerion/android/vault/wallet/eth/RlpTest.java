@@ -147,6 +147,40 @@ public class RlpTest {
 		}
 	}
 
+	@Test
+	public void depthBoundaryIsExact() throws Exception {
+		RlpStrictDecoder.decode(hex(buildNested(RlpStrictDecoder.MAX_DEPTH)));
+		refused(buildNested(RlpStrictDecoder.MAX_DEPTH + 1));
+		assertEquals(33, RlpStrictDecoder.MAX_DEPTH + 1);
+	}
+
+	@Test
+	public void itemCountIsCapped() throws Exception {
+		byte[] atCap = manySingleBytes(RlpStrictDecoder.MAX_ITEMS - 1);
+		assertEquals(RlpStrictDecoder.MAX_ITEMS - 1,
+				RlpStrictDecoder.decode(atCap).items().size());
+		refused(toHex(manySingleBytes(RlpStrictDecoder.MAX_ITEMS)));
+		refused(toHex(manySingleBytes(1_000_000)));
+	}
+
+	@Test
+	public void signedDecoderRefusesOversizedInputBeforeDecoding() {
+		byte[] big = new byte[EthTx.MAX_SIGNED + 1];
+		big[0] = EthTx.TYPE;
+		try {
+			EthTx.decodeSigned(big);
+			fail();
+		} catch (EthDecodeException e) {
+			assertEquals("size", e.getMessage());
+		}
+	}
+
+	private static byte[] manySingleBytes(int count) {
+		byte[][] items = new byte[count][];
+		for (int i = 0; i < count; i++) items[i] = new byte[] {0x01};
+		return Rlp.encodeList(items);
+	}
+
 	private static String buildNested(int depth) {
 		byte[] cur = Rlp.encodeList();
 		for (int i = 0; i < depth; i++) cur = Rlp.encodeList(cur);

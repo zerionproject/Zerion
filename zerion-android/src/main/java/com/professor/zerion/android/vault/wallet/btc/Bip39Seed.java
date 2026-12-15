@@ -94,7 +94,7 @@ public final class Bip39Seed {
 		return word.length() - len;
 	}
 
-	static byte[] fromMnemonic(char[] words) throws GeneralSecurityException {
+	public static byte[] fromMnemonic(char[] words) throws GeneralSecurityException {
 		byte[] password = normalizedBytes(words);
 		try {
 			return pbkdf2HmacSha512(password, SALT, ROUNDS, SEED_BYTES);

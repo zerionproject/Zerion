@@ -57,11 +57,11 @@ public class Erc20CallsTest {
 
 	@Test
 	public void approveAllowanceAndBalanceLayouts() throws Exception {
-		byte[] ap = Erc20Calls.approve(A, BigInteger.ZERO);
+		byte[] ap = Erc20Calls.approve(A, BigInteger.ZERO, BigInteger.TEN, 18);
 		assertEquals("095ea7b3", toHex(Arrays.copyOf(ap, 4)));
 		assertEquals(pad("5aaeb6053f3e94c9b9a09f33669435e7ef1beaed"), word(0, ap));
 		assertEquals(pad(""), word(1, ap));
-		assertEquals(A, Erc20Calls.decodeApprove(ap).spender);
+		assertEquals(A, Erc20Calls.decodeApprove(ap, BigInteger.TEN, 18).spender);
 
 		byte[] al = Erc20Calls.allowance(A, B);
 		assertEquals(68, al.length);
@@ -87,23 +87,69 @@ public class Erc20CallsTest {
 
 	@Test
 	public void unlimitedApprovalIsRefused() {
+		BigInteger plan = BigInteger.valueOf(250_000_000L);
 		BigInteger[] bad = {
 				EthTx.MAX_UINT256, BigInteger.ONE.shiftLeft(255),
-				Erc20Calls.MAX_APPROVE.add(BigInteger.ONE),
+				BigInteger.ONE.shiftLeft(128).subtract(BigInteger.ONE),
+				Erc20Calls.MAX_APPROVE_6_DECIMALS,
+				plan.add(BigInteger.ONE), plan.subtract(BigInteger.ONE),
 				BigInteger.ONE.negate()
 		};
 		for (BigInteger v : bad) {
 			try {
-				Erc20Calls.approve(A, v);
+				Erc20Calls.approve(A, v, plan, 6);
 				fail(v.toString());
 			} catch (IllegalArgumentException expected) {
 			}
 		}
-		Erc20Calls.approve(A, Erc20Calls.MAX_APPROVE);
+		Erc20Calls.approve(A, plan, plan, 6);
+		Erc20Calls.approve(A, BigInteger.ZERO, plan, 6);
 		byte[] unlimited = concat(hex("095ea7b3"), Abi.addressWord(A),
 				Abi.uint256Word(EthTx.MAX_UINT256));
 		try {
-			Erc20Calls.decodeApprove(unlimited);
+			Erc20Calls.decodeApprove(unlimited, EthTx.MAX_UINT256, 18);
+			fail();
+		} catch (EthDecodeException expected) {
+		}
+	}
+
+	@Test
+	public void approvalMustEqualThePlanOrZero() throws Exception {
+		BigInteger plan = new BigInteger("1500000000000000000");
+		byte[] exact = Erc20Calls.approve(B, plan, plan, 18);
+		assertEquals(plan, Erc20Calls.decodeApprove(exact, plan, 18).amount);
+		byte[] reset = Erc20Calls.approve(B, BigInteger.ZERO, plan, 18);
+		assertEquals(BigInteger.ZERO,
+				Erc20Calls.decodeApprove(reset, plan, 18).amount);
+		try {
+			Erc20Calls.decodeApprove(exact, plan.add(BigInteger.ONE), 18);
+			fail();
+		} catch (EthDecodeException expected) {
+		}
+	}
+
+	@Test
+	public void approvalHasAHardUpperBoundPerToken() {
+		Erc20Calls.approve(A, Erc20Calls.MAX_APPROVE_18_DECIMALS,
+				Erc20Calls.MAX_APPROVE_18_DECIMALS, 18);
+		Erc20Calls.approve(A, Erc20Calls.MAX_APPROVE_6_DECIMALS,
+				Erc20Calls.MAX_APPROVE_6_DECIMALS, 6);
+		BigInteger over18 = Erc20Calls.MAX_APPROVE_18_DECIMALS.add(BigInteger.ONE);
+		BigInteger over6 = Erc20Calls.MAX_APPROVE_6_DECIMALS.add(BigInteger.ONE);
+		Object[][] bad = {{over18, 18}, {over6, 6}, {BigInteger.ONE, 8},
+				{BigInteger.ONE, 0}};
+		for (Object[] c : bad) {
+			try {
+				Erc20Calls.approve(A, (BigInteger) c[0], (BigInteger) c[0],
+						(Integer) c[1]);
+				fail(c[0] + " " + c[1]);
+			} catch (IllegalArgumentException expected) {
+			}
+		}
+		byte[] over = concat(hex("095ea7b3"), Abi.addressWord(A),
+				Abi.uint256Word(over6));
+		try {
+			Erc20Calls.decodeApprove(over, over6, 6);
 			fail();
 		} catch (EthDecodeException expected) {
 		}
@@ -201,7 +247,7 @@ public class Erc20CallsTest {
 
 		byte[] transfer = Erc20Calls.transfer(B, BigInteger.ONE);
 		try {
-			Erc20Calls.decodeApprove(transfer);
+			Erc20Calls.decodeApprove(transfer, BigInteger.ONE, 18);
 			fail();
 		} catch (EthDecodeException expected) {
 		}

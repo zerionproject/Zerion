@@ -14,6 +14,7 @@ public final class EthTx {
 	public static final long MAINNET_CHAIN_ID = 1L;
 	public static final int TYPE = 2;
 	public static final int MAX_DATA = 128 * 1024;
+	public static final int MAX_SIGNED = MAX_DATA + 1024;
 	public static final BigInteger MAX_UINT256 =
 			BigInteger.ONE.shiftLeft(256).subtract(BigInteger.ONE);
 	public static final BigInteger MAX_NONCE =
@@ -220,6 +221,7 @@ public final class EthTx {
 	}
 
 	static Signed decodeSignedAnyChain(byte[] raw) throws EthDecodeException {
+		if (raw.length > MAX_SIGNED) throw new EthDecodeException("size");
 		if (raw.length < 2 || raw[0] != TYPE) {
 			throw new EthDecodeException("type");
 		}
