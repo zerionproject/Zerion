@@ -124,6 +124,11 @@ public class XmrFiatSwitchTest {
 		}
 
 		@Override
+		public boolean isLockedNow() {
+			return false;
+		}
+
+		@Override
 		public long getLockGeneration() {
 			return 1;
 		}

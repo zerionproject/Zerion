@@ -79,6 +79,14 @@ public class MoneroSectionRefusalTest {
 		char[] send = "pw".toCharArray();
 		x.confirmSend(send);
 		x.prepareSend("id", "w", "addr", 1, 0, "other".toCharArray());
+		x.loadWallets();
+		x.loadBackupState("id");
+		x.saveShowFiat(true);
+		assertNull(x.getNodeConfig());
+		assertTrue(x.needsPasswordToOpen("id"));
+		boolean[] answered = {false};
+		x.whenSpendQuarantined("id", q -> answered[0] = true);
+		x.whenNeedsPassword("id", n -> answered[0] = true);
 
 		verify(m, never()).revealSeed(anyString(), any());
 		verify(m, never()).renameWallet(anyString(), anyString(), any());
@@ -106,6 +114,17 @@ public class MoneroSectionRefusalTest {
 				anyLong(), anyInt(), any());
 		verify(m).refuseClosedSectionSend(send);
 		assertEquals(false, saved[0]);
+		verify(m, never()).loadWallets();
+		verify(m, never()).reloadNodeConfig();
+		verify(m, never()).loadBackupState(anyString());
+		verify(m, never()).saveShowFiat(anyBoolean());
+		verify(m, never()).cachedNodeConfig();
+		verify(m, never()).currentNodeConfig();
+		verify(m, never()).isSpendQuarantined(anyString());
+		verify(m, never()).needsPasswordToOpen(anyString());
+		verify(m, never()).whenSpendQuarantined(anyString(), any());
+		verify(m, never()).whenNeedsPassword(anyString(), any());
+		assertEquals(false, answered[0]);
 	}
 
 	private static ViewModelProvider.Factory factoryFor(VaultViewModel vm) {

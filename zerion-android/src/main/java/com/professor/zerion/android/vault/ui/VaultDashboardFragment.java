@@ -341,9 +341,11 @@ public class VaultDashboardFragment extends BaseFragment {
 	@Nullable
 	private Boolean moneroOverTor() {
 		try {
-			return new ViewModelProvider(requireActivity(), viewModelFactory)
-					.get(XmrViewModel.class).getNodeConfig().mode
-					!= com.professor.zerion.android.vault.wallet.xmr
+			com.professor.zerion.android.vault.wallet.xmr.XmrNodeConfig cfg =
+					new ViewModelProvider(requireActivity(), viewModelFactory)
+							.get(XmrViewModel.class).getNodeConfig();
+			if (cfg == null) return null;
+			return cfg.mode != com.professor.zerion.android.vault.wallet.xmr
 					.XmrNodeConfig.Mode.DIRECT;
 		} catch (RuntimeException e) {
 			return null;

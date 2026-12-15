@@ -29,7 +29,8 @@ import static org.robolectric.Shadows.shadowOf;
 final class VaultViewModelRig {
 
 	static final String[] EXECUTORS =
-			{"CRYPTO_EXECUTOR", "WALLET_EXECUTOR", "DERIVE_EXECUTOR"};
+			{"AUTH_EXECUTOR", "CRYPTO_EXECUTOR", "WALLET_EXECUTOR",
+					"DERIVE_EXECUTOR"};
 
 	final Application app = ApplicationProvider.getApplicationContext();
 	final InMemoryVault vault;

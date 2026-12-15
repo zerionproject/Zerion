@@ -359,7 +359,9 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private void showNetwork() {
 		com.professor.zerion.android.vault.wallet.xmr.XmrNodeConfig.Mode mode;
 		try {
-			mode = viewModel.getNodeConfig().mode;
+			com.professor.zerion.android.vault.wallet.xmr.XmrNodeConfig cfg =
+					viewModel.getNodeConfig();
+			mode = cfg == null ? null : cfg.mode;
 		} catch (RuntimeException e) {
 			mode = null;
 		}
@@ -537,10 +539,17 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 	private void showSendDialog() {
 		if (!isAdded()) return;
-		if (viewModel.isSpendQuarantined(walletId)) {
-			showSendQuarantined();
-			return;
-		}
+		viewModel.whenSpendQuarantined(walletId, quarantined -> {
+			if (!isAdded()) return;
+			if (quarantined) {
+				showSendQuarantined();
+			} else {
+				showSendForm();
+			}
+		});
+	}
+
+	private void showSendForm() {
 		View form = getLayoutInflater().inflate(R.layout.dialog_xmr_send,
 				null, false);
 
@@ -1530,7 +1539,12 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void showSettings() {
-		final boolean quarantined = viewModel.isSpendQuarantined(walletId);
+		viewModel.whenSpendQuarantined(walletId, quarantined -> {
+			if (isAdded()) showSettings(quarantined);
+		});
+	}
+
+	private void showSettings(boolean quarantined) {
 		com.professor.zerion.android.util.ActionSheet sheet =
 				new com.professor.zerion.android.util.ActionSheet(
 						requireContext())
@@ -1662,7 +1676,13 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void showDelete() {
-		if (viewModel.isSpendQuarantined(walletId)) {
+		viewModel.whenSpendQuarantined(walletId, quarantined -> {
+			if (isAdded()) showDelete(quarantined);
+		});
+	}
+
+	private void showDelete(boolean quarantined) {
+		if (quarantined) {
 			track(new SecureAlertDialogBuilder(requireContext())
 					.setTitle(R.string.wallet_delete)
 					.setMessage(R.string.wallet_xmr_delete_unresolved_body)

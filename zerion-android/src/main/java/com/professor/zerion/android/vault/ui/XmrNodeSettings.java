@@ -33,6 +33,7 @@ final class XmrNodeSettings {
 	static void choose(Fragment f, XmrViewModel vm) {
 		Context ctx = f.requireContext();
 		XmrNodeConfig cfg = vm.getNodeConfig();
+		if (cfg == null) return;
 		XmrNodeConfig.Mode[] modes = XmrNodeConfig.Mode.values();
 		int[] titles = {
 				R.string.wallet_xmr_node_own,
@@ -208,6 +209,7 @@ final class XmrNodeSettings {
 
 	static void promptIfPaused(Fragment f, XmrViewModel vm) {
 		XmrNodeConfig cfg = vm.getNodeConfig();
+		if (cfg == null) return;
 		XmrNode paused = cfg.pausedNode();
 		if (paused == null || cfg.pausePrompted || !f.isAdded()) return;
 		new SecureAlertDialogBuilder(f.requireContext())

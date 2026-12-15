@@ -81,6 +81,25 @@ public class WalletCredentialTest {
 	}
 
 	@Test
+	public void aFailureNeverWritesACountBelowTheStoredOne()
+			throws Exception {
+		WalletCredential c = credential();
+		c.setup("PIN", "2468".toCharArray());
+		WalletCredential other = credential();
+		c.restoreFailures();
+		other.restoreFailures();
+		settings.writeQuiet(settings.readQuiet().put("authFailures", 2));
+		assertTrue("the stored count reaches the relock",
+				c.recordFailure());
+		assertEquals(3, settings.readQuiet().getInt("authFailures"));
+		assertTrue(c.isThrottled());
+		assertTrue(other.recordFailure());
+		assertEquals(4, settings.readQuiet().getInt("authFailures"));
+		c.recordSuccess();
+		assertEquals(0, settings.readQuiet().getInt("authFailures"));
+	}
+
+	@Test
 	public void aReadErrorIsNotAWrongEntryAndRestoresNothing()
 			throws Exception {
 		InMemoryVault vault = new InMemoryVault();
@@ -91,7 +110,11 @@ public class WalletCredentialTest {
 		own.writeQuiet(own.readQuiet().put("authFailures", 4));
 		org.mockito.Mockito.doThrow(new RuntimeException("disk"))
 				.when(vault.manager).listItems();
-		c.restoreFailures();
+		try {
+			c.restoreFailures();
+			throw new AssertionError("a read error restored a count");
+		} catch (WalletCredential.UnreadableException expected) {
+		}
 		assertFalse(c.isThrottled());
 		try {
 			c.isPin();

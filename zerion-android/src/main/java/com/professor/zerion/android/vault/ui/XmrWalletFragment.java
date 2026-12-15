@@ -306,7 +306,9 @@ public class XmrWalletFragment extends BaseFragment {
 	private void showAddSheet() {
 		Boolean overTor;
 		try {
-			overTor = viewModel.getNodeConfig().mode
+			com.professor.zerion.android.vault.wallet.xmr.XmrNodeConfig cfg =
+					viewModel.getNodeConfig();
+			overTor = cfg == null ? null : cfg.mode
 					!= com.professor.zerion.android.vault.wallet.xmr
 					.XmrNodeConfig.Mode.DIRECT;
 		} catch (RuntimeException e) {
@@ -396,12 +398,12 @@ public class XmrWalletFragment extends BaseFragment {
 	}
 
 	private void openWallet(WalletRecord w) {
-		boolean needsPw;
-		try {
-			needsPw = viewModel.needsPasswordToOpen(w.id);
-		} catch (RuntimeException e) {
-			needsPw = true;
-		}
+		viewModel.whenNeedsPassword(w.id, needsPw -> {
+			if (isAdded()) openWallet(w, needsPw);
+		});
+	}
+
+	private void openWallet(WalletRecord w, boolean needsPw) {
 		if (needsPw) {
 			showUnlockDialog(w);
 		} else {

@@ -124,12 +124,14 @@ public final class WalletCredential {
 
 	public void restoreFailures() {
 		if (failuresRestored) return;
+		int stored;
 		try {
-			throttle.restoreFailures(
-					settings.readQuiet().optInt(keyFailures, 0));
-			failuresRestored = true;
-		} catch (Throwable ignored) {
+			stored = settings.readQuiet().optInt(keyFailures, 0);
+		} catch (Throwable e) {
+			throw new UnreadableException(e);
 		}
+		throttle.restoreFailures(Math.max(stored, throttle.failures()));
+		failuresRestored = true;
 	}
 
 	public boolean isThrottled() {
@@ -164,20 +166,28 @@ public final class WalletCredential {
 
 	public boolean recordFailure() {
 		boolean relock = throttle.recordFailure();
-		persistFailures(throttle.failures());
-		return relock;
+		int counted = persistFailures(throttle.failures());
+		if (counted > throttle.failures()) {
+			throttle.restoreFailures(counted);
+		}
+		return relock || counted >= WalletCredentialThrottle
+				.FAILURES_BEFORE_RELOCK;
 	}
 
-	private void persistFailures(int failures) {
+	private int persistFailures(int failures) {
 		try {
 			synchronized (settings.lock()) {
 				JSONObject o = settings.readQuiet();
-				if (o.optInt(keyFailures, 0) != failures) {
-					o.put(keyFailures, failures);
+				int stored = o.optInt(keyFailures, 0);
+				int next = failures == 0 ? 0 : Math.max(stored + 1, failures);
+				if (stored != next) {
+					o.put(keyFailures, next);
 					settings.writeQuiet(o);
 				}
+				return next;
 			}
 		} catch (Throwable ignored) {
+			return failures;
 		}
 	}
 

@@ -64,6 +64,7 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void saveShowFiat(boolean show) {
+		if (!manager.sectionOpen()) return;
 		manager.saveShowFiat(show);
 	}
 
@@ -82,6 +83,7 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void loadBackupState(String walletId) {
+		if (!manager.sectionOpen()) return;
 		manager.loadBackupState(walletId);
 	}
 
@@ -90,9 +92,11 @@ public class XmrViewModel extends AndroidViewModel {
 		manager.setBackupVerified(walletId, verified);
 	}
 
+	@androidx.annotation.Nullable
 	public com.professor.zerion.android.vault.wallet.xmr.XmrNodeConfig
 			getNodeConfig() {
-		return manager.currentNodeConfig();
+		if (!manager.sectionOpen()) return null;
+		return manager.cachedNodeConfig();
 	}
 
 	public void saveNodeConfig(
@@ -195,8 +199,13 @@ public class XmrViewModel extends AndroidViewModel {
 		return manager.getSendState();
 	}
 
-	public boolean isSpendQuarantined(String walletId) {
-		return manager.isSpendQuarantined(walletId);
+	public void whenSpendQuarantined(String walletId,
+			java.util.function.Consumer<Boolean> then) {
+		if (!manager.sectionOpen()) return;
+		java.util.concurrent.Executor main = androidx.core.content.ContextCompat
+				.getMainExecutor(getApplication());
+		manager.whenSpendQuarantined(walletId,
+				q -> main.execute(() -> then.accept(q)));
 	}
 
 	public boolean isValidXmrAddress(String address) {
@@ -228,7 +237,17 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public boolean needsPasswordToOpen(String walletId) {
+		if (!manager.sectionOpen()) return true;
 		return manager.needsPasswordToOpen(walletId);
+	}
+
+	public void whenNeedsPassword(String walletId,
+			java.util.function.Consumer<Boolean> then) {
+		if (!manager.sectionOpen()) return;
+		java.util.concurrent.Executor main = androidx.core.content.ContextCompat
+				.getMainExecutor(getApplication());
+		manager.whenNeedsPassword(walletId,
+				n -> main.execute(() -> then.accept(n)));
 	}
 
 	public void cancelSend() {
@@ -248,6 +267,8 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void loadWallets() {
+		if (!manager.sectionOpen()) return;
+		manager.reloadNodeConfig();
 		manager.loadWallets();
 	}
 

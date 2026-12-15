@@ -2072,6 +2072,60 @@ public class XmrWalletManagerTest {
 	}
 
 	@Test
+	public void aVaultLockClosesTheMoneroSectionOnce() {
+		Thread caller = Thread.currentThread();
+		int[] teardowns = {0};
+		XmrWalletManager bound = new XmrWalletManager(tmpBase, vault, store,
+				engine, Runnable::run, r -> {
+					if (Thread.currentThread() == caller) teardowns[0]++;
+					r.run();
+				});
+		bound.bindToSection();
+		try {
+			openSectionGuard();
+			store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+			bound.openWallet("id", "pw".toCharArray());
+			assertTrue(bound.isSessionValid());
+			int before = teardowns[0];
+			vault.fireLock();
+			assertFalse(bound.isSessionValid());
+			assertEquals("one teardown per lock", 1, teardowns[0] - before);
+			vault.unlocked = true;
+			before = teardowns[0];
+			vault.fireLock();
+			assertEquals("a closed section is not closed again", 0,
+					teardowns[0] - before);
+		} finally {
+			MoneroSectionGuard.onClose(null);
+		}
+	}
+
+	@Test
+	public void aBoundManagerLoadsNothingWhileTheSectionIsClosed() {
+		MoneroSectionGuard.close();
+		mgr.bindToSection();
+		try {
+			int reads = store.settingsReads;
+			mgr.loadWallets();
+			mgr.loadBackupState("id");
+			mgr.saveShowFiat(true);
+			mgr.reloadNodeConfig();
+			assertNull(mgr.cachedNodeConfig());
+			boolean[] answered = {false};
+			mgr.whenSpendQuarantined("id", q -> answered[0] = true);
+			mgr.whenNeedsPassword("id", n -> answered[0] = true);
+			assertNull(mgr.getWallets().getValue());
+			assertEquals(reads, store.settingsReads);
+			assertFalse(answered[0]);
+			openSectionGuard();
+			mgr.whenSpendQuarantined("id", q -> answered[0] = true);
+			assertTrue(answered[0]);
+		} finally {
+			MoneroSectionGuard.onClose(null);
+		}
+	}
+
+	@Test
 	public void closingTheMoneroSectionClosesTheOpenWallet() {
 		mgr.bindToSection();
 		try {
@@ -2120,6 +2174,11 @@ public class XmrWalletManagerTest {
 		}
 
 		@Override
+		public boolean isLockedNow() {
+			return !unlocked;
+		}
+
+		@Override
 		public long getLockGeneration() {
 			return generation;
 		}
@@ -2158,6 +2217,7 @@ public class XmrWalletManagerTest {
 		volatile java.util.concurrent.CountDownLatch holdLoad;
 		@Nullable
 		String settings;
+		int settingsReads;
 		@Nullable
 		char[] lastCreatePassword;
 
@@ -2186,6 +2246,7 @@ public class XmrWalletManagerTest {
 
 		@Override
 		public List<WalletRecord> listWallets() {
+			settingsReads++;
 			return new ArrayList<>(records);
 		}
 
@@ -2206,6 +2267,7 @@ public class XmrWalletManagerTest {
 		@Nullable
 		@Override
 		public String readSettings() {
+			settingsReads++;
 			return settings;
 		}
 
@@ -2250,6 +2312,7 @@ public class XmrWalletManagerTest {
 		@Nullable
 		@Override
 		public String readSpendJournal(String walletId) {
+			settingsReads++;
 			return journals.get(walletId);
 		}
 

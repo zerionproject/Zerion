@@ -1297,6 +1297,15 @@ public class VaultWalletFragment extends BaseFragment {
 								: o.message,
 						null, false);
 				break;
+			case VaultViewModel.BtcSendOutcome.BUSY:
+				if (o.message != null) toast(o.message);
+				VaultViewModel.SendReview again = lastReview;
+				if (again == null) {
+					finishSend();
+				} else {
+					showAuthSendDialog(again);
+				}
+				break;
 			case VaultViewModel.BtcSendOutcome.DENIED:
 				if (!viewModel.walletSessionValid()) {
 					finishSend();
@@ -1667,11 +1676,15 @@ public class VaultWalletFragment extends BaseFragment {
 		r.frame.secondary.setText(android.R.string.cancel);
 		r.frame.secondary.setOnClickListener(x -> cancel.run());
 		r.frame.primary.setOnClickListener(x -> {
+			if (sendStage != STAGE_REVIEW) {
+				return;
+			}
 			char[] cred = chars(pin);
 			if (cred.length == 0) {
 				r.til.setError(getString(R.string.uw_section_empty));
 				return;
 			}
+			x.setEnabled(false);
 			finishSend();
 			viewModel.authorizePayjoin(cred, data.fingerprint);
 		});
