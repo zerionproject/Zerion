@@ -16,8 +16,9 @@ Names (names in contact requests and in the "same link" dialogs, group names, gr
 - invisible Hangul filler letters are removed, so a name cannot look empty
 - any run of spaces becomes one space, and the name is trimmed
 - the name is put into Unicode normal form C
-- at most four stacked combining marks follow one letter
-- the name is cut at 64 characters with an ellipsis
+- at most eight stacked combining marks follow one letter; the tallest stacks in everyday writing, such as Tibetan stacks for Sanskrit words or Myanmar syllables, stay at or below eight, while longer runs are only used to make text tower over the lines around it
+- the name is cut at 64 characters with an ellipsis; the cut moves back to the start of the last whole character, so it never splits a joined emoji, a flag or a letter from its marks
+- very long input is shortened to a safe length before it is cleaned, so a huge name costs no more work than a long one
 - where a name sits inside a sentence, it is wrapped so that right to left letters in the name cannot reorder the sentence around it
 
 Message text (private messages, edited text, secret notes, introduction text, group posts, channel posts and comments, the note in a contact request):
@@ -25,11 +26,14 @@ Message text (private messages, edited text, secret notes, introduction text, gr
 - line breaks and tabs stay; carriage returns and Unicode line and paragraph separators become plain line breaks
 - other control characters are removed
 - direction overrides, embeddings and isolates are removed, so a message cannot make a link or a file name read backwards; the left to right, right to left and Arabic letter marks stay because mixed language text needs them
-- zero width joiners and non joiners stay only between two visible characters; a zero width space stays only between letters of Thai, Lao, Khmer, Myanmar or Tibetan, where it marks word breaks; the Mongolian vowel separator stays only between Mongolian letters; the Arabic and Syriac signs that are written before numbers stay
+- zero width joiners and non joiners stay between two visible characters, and also next to an Arabic, Syriac, N'Ko or Mandaic letter, where they choose the letter form at the end or start of a word; a zero width space stays only between letters of Thai, Lao, Khmer, Myanmar or Tibetan, where it marks word breaks; the Mongolian vowel separator stays only between Mongolian letters; the Arabic and Syriac signs that are written before numbers stay; the Egyptian hieroglyph and shorthand format controls, which arrange signs into groups, stay
 - other invisible formatting characters, such as the word joiner, the byte order mark and the soft hyphen, are removed
-- the text is put into normal form C, at most eight stacked combining marks follow one letter, and text longer than the most a stock sender can deliver in one private message (about one million characters) is cut with an ellipsis
+- the text is put into normal form C, at most twelve stacked combining marks follow one letter, and text longer than the most a stock sender can deliver in one private message (about one million characters) is cut with an ellipsis at the start of the last whole character
+- normal form C also replaces CJK compatibility ideographs with their unified form; this changes only what is shown, and copying still gives the sent text
 
-Single lines (previews in the home list, the pinned message banner, reply quotes, reactions in channels) use the message rules, then join all lines with single spaces and stop at 512 characters.
+Single lines (previews in the home list, the pinned message banner, reply quotes) use the message rules, then join all lines with single spaces and stop at 512 characters, again at the start of the last whole character. Very long input is shortened before it is cleaned. Reactions in private chats and in channels use the single line rules and are not shown when they are longer than 16 characters.
+
+Text that the app writes itself, such as notices about invitations and introductions, is not passed through the message cleaner, because that would also remove the wrapping the app puts around names. Instead the names inside it are cleaned and wrapped before the notice is put together.
 
 Copying a message copies the text the sender sent, not the cleaned text.
 
@@ -41,7 +45,7 @@ New in this version:
 
 - A private message dated more than 5 minutes after it arrived is shown and sorted at the time it arrived plus 5 minutes. Only for those messages, the phone stores the arrival time next to the message. The sender's own time is kept and still used where the protocol needs it (the disappearing timer setting, edit and pin order).
 - The chat list uses the same rule, so a contact can no longer keep their chat at the top for a day by dating messages ahead.
-- When you send a message, your phone used to date it at least one millisecond after the newest message in the chat, including your contact's. A contact who dated a message a day ahead therefore made your replies carry a time a day ahead as well. This bump is now limited to 5 minutes ahead of your own clock.
+- When you send a message, your phone dates it at least one millisecond after the newest message in the chat, including your contact's, using the time your contact's phone gave. This stays as it was, with no limit, because two parts of the protocol depend on it: an introduction stops when a reply is not dated after the request, and the disappearing timer setting ignores a change that is not newer than the last one, so a contact whose clock runs fast would otherwise undo your timer change. Your phone keeps that newest sender time apart from the corrected time it uses for display and sorting. A reply to a contact whose clock is ahead therefore carries the later time, and your own chat shows it at that time.
 - A group post is shown and sorted at its arrival time plus 5 minutes when it is dated later than that. Group posts already stored their arrival time, which also starts their disappearing timer.
 - Disappearing timers do not change. Private messages count down from when you read them, group posts from when they arrived, channel posts from the time the channel owner stamped them; none of this uses the corrected time.
 
@@ -62,7 +66,7 @@ New in this version:
 | View once | a flag | only with exactly one image or video and no text | the media opens once | nothing else |
 | Voice memo length | stated in the memo text | the stated length inside the encrypted payload is range checked | the player shows the length of the decoded audio, not the stated one | the stated number |
 | Link preview | title, description, address, image | address must be printable ASCII http or https with a host; title and description lose control and formatting characters | the preview card | the words; this version never sends previews |
-| Call log text | a text that starts with `VOICE_CALL:` | none | new: ignored when it comes from a contact, because calls are logged from signed call records only and no current release sends this text | nothing |
+| Call log text and old call signals | a text that starts with `VOICE_CALL:` or with the old in-band call signal marker | new: refused on arrival, in chats and over the nearby mesh | nothing; calls are logged from signed call records only and no current release sends these texts. Such messages received before this version are not shown and count as read when the chat is opened | nothing |
 
 ## Groups
 
@@ -105,7 +109,7 @@ Channel post times are not corrected on arrival because the subscriber keeps no 
 | Request name | the requester | 1 to 50 bytes; control and direction characters removed before storage | request list and detail | the words; new: cleaned again at display |
 | Request note | the requester | up to 200 characters and 800 bytes | request detail | the words; new: cleaned at display |
 | Request time | the requester | not negative | only a notice when the clocks differ by more than two days | the number |
-| Introduced name | the introducer | 1 to 50 bytes | introduction card | the words until both sides finish the exchange, which binds the name |
+| Introduced name | the introducer | 1 to 50 bytes | introduction card and notices | the words until both sides finish the exchange, which binds the name; new: cleaned, capped and wrapped in notices |
 | Introduction text | the introducer | length | introduction notice | the words; new: cleaned at display |
 | Avatar | the contact | type up to 80 bytes, size up to the message limit | picture | the picture; the bytes are checked before decoding |
 
@@ -119,7 +123,7 @@ Checked in this version:
 - Photos are re-encoded as JPEG without camera data. Their pixel size is the camera size divided by a power of two, which can hint at the camera; changing that belongs to the image pipeline and is not part of this change.
 - Group voice and video posts state their length in milliseconds.
 - No file names are sent in chats, groups or channels.
-- Your replies are no longer dated far ahead because of a contact's clock (see Sender clock).
+- Your replies are still dated after the newest message from your contact, because introductions and timer changes depend on that order (see Sender clock).
 
 ## Known gaps
 
@@ -133,3 +137,6 @@ These are still up to the sender and are not changed here:
 - Voice memos in private chats are sent in the older message form, which carries no disappearing timer. The memo itself therefore never disappears, and the receiving phone switches its disappearing messages setting for that chat off, as it does for any message without a timer. Fixing this needs a change on the sending side together with the timer code.
 - Channel post expiry and post times are trusted from the channel owner, who also controls the channel. A very large expiry value can add up past the largest number and make a post look expired at once.
 - A group settings record and a group pin are ordered by their own signed time, which is not checked against the clock.
+- Group invitations and introduction notices in a private chat are still shown and sorted at the time the sender gave them; only private messages and link previews get the arrival correction.
+- Private messages that arrived before this version were stored without an arrival time, so a message dated ahead before the upgrade keeps its sender time in the chat and the chat list. Because nothing more than 24 hours ahead was accepted, such a time is in the past at most a day later.
+- A reply to a contact whose clock is ahead carries that contact's later time, as described under Sender clock, and is shown at that time on both phones.
