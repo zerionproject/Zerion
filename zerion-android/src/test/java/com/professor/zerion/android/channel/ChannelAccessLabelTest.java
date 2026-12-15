@@ -4,7 +4,6 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Looper;
-import android.widget.CheckBox;
 import android.widget.RadioButton;
 import android.widget.TextView;
 
@@ -222,22 +221,23 @@ public class ChannelAccessLabelTest {
 		RadioButton open = dialog.findViewById(R.id.channelCreatePublicRadio);
 		RadioButton invited =
 				dialog.findViewById(R.id.channelCreateClosedRadio);
-		CheckBox approval = dialog.findViewById(
-				R.id.channelCreateRequireApprovalCheckbox);
+		RadioButton approval = dialog.findViewById(
+				R.id.channelCreateApprovalRadio);
 		assertTrue(open.isChecked());
-		assertFalse(approval.isEnabled());
+		assertFalse(invited.isChecked());
 		assertFalse(approval.isChecked());
 
-		invited.performClick();
-		shadowOf(Looper.getMainLooper()).idle();
-		assertTrue(approval.isEnabled());
 		approval.performClick();
+		shadowOf(Looper.getMainLooper()).idle();
 		assertTrue(approval.isChecked());
+		assertFalse("approval and public exclude each other",
+				open.isChecked());
 
 		open.performClick();
 		shadowOf(Looper.getMainLooper()).idle();
-		assertFalse(approval.isEnabled());
+		assertTrue(open.isChecked());
 		assertFalse(approval.isChecked());
+		assertFalse(invited.isChecked());
 	}
 
 	@Test
@@ -250,9 +250,11 @@ public class ChannelAccessLabelTest {
 		TextInputEditText name =
 				dialog.findViewById(R.id.channelCreateNameInput);
 		name.setText("News");
-		CheckBox approval = dialog.findViewById(
-				R.id.channelCreateRequireApprovalCheckbox);
+		RadioButton approval = dialog.findViewById(
+				R.id.channelCreateApprovalRadio);
 		approval.performClick();
+		RadioButton open = dialog.findViewById(R.id.channelCreatePublicRadio);
+		open.performClick();
 		dialog.findViewById(R.id.channelCreateButton).performClick();
 		runBackgroundWork();
 		verify(manager).createChannel("News", "", true, false);

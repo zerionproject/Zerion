@@ -240,12 +240,17 @@ public class ChannelAccessRequestWordingTest {
 	}
 
 	@Test
-	public void theRequestsTitleCountsTheRequests() {
+	public void theRequestsAreCountedBesideTheTitle() {
 		ProbePending screen = open();
 		Toolbar toolbar = screen.findViewById(
 				R.id.pendingApplicationsToolbar);
-		assertEquals("Access requests (1)",
+		assertEquals("Access requests",
 				String.valueOf(toolbar.getTitle()));
+		TextView waiting = screen.findViewById(R.id.pendingWaitingChip);
+		assertEquals(View.VISIBLE, waiting.getVisibility());
+		assertEquals(screen.getResources().getQuantityString(
+				R.plurals.gc_waiting_count, 1, 1),
+				waiting.getText().toString());
 	}
 
 	private static void sendRequest() {

@@ -128,6 +128,7 @@ public class ChannelFeedActivity extends ZerionActivity
 			attachmentPicker;
 	private LinearLayout pinnedBanner;
 	private TextView pinnedBannerText;
+	private TextView pinnedBannerMeta;
 	private android.widget.ImageButton pinnedBannerClose;
 	private TextView approvalBanner;
 	private boolean applying = false;
@@ -221,6 +222,7 @@ public class ChannelFeedActivity extends ZerionActivity
 				new String[]{"*/*"}));
 		pinnedBanner = findViewById(R.id.channelPinnedBanner);
 		pinnedBannerText = findViewById(R.id.channelPinnedBannerText);
+		pinnedBannerMeta = findViewById(R.id.channelPinnedBannerMeta);
 		pinnedBannerClose = findViewById(R.id.channelPinnedBannerClose);
 		approvalBanner = findViewById(R.id.channelApprovalBanner);
 		noticeBanner = findViewById(R.id.channelNoticeBanner);
@@ -264,6 +266,11 @@ public class ChannelFeedActivity extends ZerionActivity
 					@Override
 					public void onLongPress(ChannelPost post) {
 						startOrToggle(post);
+					}
+
+					@Override
+					public void onMenu(ChannelPost post) {
+						showPostMenu(post);
 					}
 
 					@Override
@@ -1452,13 +1459,15 @@ public class ChannelFeedActivity extends ZerionActivity
 	}
 
 	private void bindOwnerPanel() {
-		if (!weArePublisher) {
+		if (!ChannelOwnerPanel.panelShown(weArePublisher)) {
 			ownerPanel.setVisibility(View.GONE);
 			return;
 		}
 		ownerPanel.setVisibility(View.VISIBLE);
-		ownerCard.setVisibility(typing ? View.GONE : View.VISIBLE);
-		if (waitingRequests > 0) {
+		ownerCard.setVisibility(ChannelOwnerPanel.cardShown(weArePublisher,
+				typing) ? View.VISIBLE : View.GONE);
+		if (ChannelOwnerPanel.requestsShown(weArePublisher,
+				waitingRequests)) {
 			requestsCount.setText(String.valueOf(waitingRequests));
 			requestsBanner.setContentDescription(getString(
 					R.string.channels_access_requests_count,
@@ -1490,9 +1499,8 @@ public class ChannelFeedActivity extends ZerionActivity
 			return;
 		}
 		pinnedBanner.setVisibility(View.VISIBLE);
-		pinnedBannerText.setText(target.isWithheld()
-				? getString(R.string.channels_post_withheld)
-				: target.getBody());
+		pinnedBannerText.setText(CommentedPost.body(this, target));
+		pinnedBannerMeta.setText(CommentedPost.roleAndTime(this, target));
 		final int idx = targetIndex;
 		pinnedBanner.setOnClickListener(v ->
 				recycler.smoothScrollToPosition(idx));
@@ -1679,7 +1687,10 @@ public class ChannelFeedActivity extends ZerionActivity
 
 	@Override
 	public Set<SelectionAction> offeredActions() {
-		List<ChannelPost> chosen = selectedPosts();
+		return offeredFor(selectedPosts());
+	}
+
+	private EnumSet<SelectionAction> offeredFor(List<ChannelPost> chosen) {
 		EnumSet<SelectionAction> offered =
 				EnumSet.noneOf(SelectionAction.class);
 		if (chosen.isEmpty()) return offered;
@@ -1732,6 +1743,24 @@ public class ChannelFeedActivity extends ZerionActivity
 			return;
 		}
 		finishSelection();
+		perform(chosen, action);
+	}
+
+	private void showPostMenu(ChannelPost post) {
+		if (post.isWithheld()) return;
+		if (tapWhileSelecting(post)) return;
+		List<ChannelPost> one = java.util.Collections.singletonList(post);
+		ChannelPostMenu.build(new com.professor.zerion.android.util
+						.ActionSheet(this), offeredFor(one), action -> {
+					if (action == SelectionAction.DELETE) {
+						confirmDelete(one);
+					} else {
+						perform(one, action);
+					}
+				}).show();
+	}
+
+	private void perform(List<ChannelPost> chosen, SelectionAction action) {
 		ChannelPost post = chosen.get(0);
 		switch (action) {
 			case COPY:
@@ -2703,6 +2732,8 @@ public class ChannelFeedActivity extends ZerionActivity
 		interface OnPostSelection {
 			void onLongPress(ChannelPost post);
 
+			void onMenu(ChannelPost post);
+
 			boolean onTap(ChannelPost post);
 		}
 
@@ -2976,7 +3007,7 @@ public class ChannelFeedActivity extends ZerionActivity
 				holder.bindMenu(null);
 				return;
 			}
-			holder.bindMenu(() -> selection.onLongPress(p));
+			holder.bindMenu(() -> selection.onMenu(p));
 			SelectionRows.mark(holder.itemView,
 					selected.contains(p.getSeqNum()));
 			View.OnLongClickListener press = v -> {

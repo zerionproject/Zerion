@@ -113,27 +113,23 @@
 
 				<RadioButton
 					android:id="@+id/channelCreatePublicRadio"
-					style="@style/GcOptionCard"
-					android:checked="true"
-					android:text="@string/channels_create_public_option"
-					android:buttonTint="?attr/zerionColorAccentIcon" />
+					style="@style/GhOptionCard"
+					android:contentDescription="@string/channels_create_public_option"
+					android:checked="true" />
 
 				<RadioButton
 					android:id="@+id/channelCreateClosedRadio"
-					style="@style/GcOptionCard"
-					android:layout_marginTop="8dp"
-					android:text="@string/channels_create_private_option"
-					android:buttonTint="?attr/zerionColorAccentIcon" />
+					style="@style/GhOptionCard"
+					android:contentDescription="@string/channels_create_private_option"
+					android:layout_marginTop="8dp" />
+
+				<RadioButton
+					android:id="@+id/channelCreateApprovalRadio"
+					style="@style/GhOptionCard"
+					android:contentDescription="@string/channels_create_approval_required"
+					android:layout_marginTop="8dp" />
 
 			</RadioGroup>
-
-			<com.google.android.material.checkbox.MaterialCheckBox
-				android:id="@+id/channelCreateRequireApprovalCheckbox"
-				style="@style/GcOptionCard"
-				android:layout_marginTop="8dp"
-				android:text="@string/channels_create_approval_required"
-				app:buttonIconTint="?attr/zerionColorSurface"
-				app:buttonTint="?attr/zerionColorAccentIcon" />
 
 			<LinearLayout
 				android:layout_width="match_parent"

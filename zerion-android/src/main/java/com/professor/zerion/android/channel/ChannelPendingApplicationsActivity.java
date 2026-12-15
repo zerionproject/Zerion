@@ -95,7 +95,8 @@ public class ChannelPendingApplicationsActivity extends ZerionActivity {
 		renewButton = findViewById(R.id.pendingRenewButton);
 		renewNote = findViewById(R.id.pendingRenewNote);
 		renewButton.setOnClickListener(v -> confirmRenew());
-		adapter = new PendingAdapter(this::confirmApprove, this::confirmDeny);
+		adapter = new PendingAdapter(this::confirmApprove, this::confirmDeny,
+				this::showCode);
 		recycler.setLayoutManager(new LinearLayoutManager(this));
 		recycler.setAdapter(adapter);
 	}
@@ -193,10 +194,35 @@ public class ChannelPendingApplicationsActivity extends ZerionActivity {
 			emptyView.setVisibility(View.GONE);
 			adapter.setItems(apps);
 		}
-		String title = getString(R.string.channels_access_requests_count,
-				apps.size());
+		String title = getString(R.string.channels_access_requests_title);
 		toolbar.setTitle(title);
 		setTitle(title);
+	}
+
+	static String fullCode(ChannelApplication app) {
+		return ChannelMember.safetyCode(app.getApplicantEd25519(),
+				app.getApplicantMlDsa());
+	}
+
+	static String shortCode(String full) {
+		String[] groups = full.trim().split(" ");
+		if (groups.length <= 2) return full.trim();
+		return groups[0] + " " + groups[1];
+	}
+
+	private void showCode(ChannelApplication app) {
+		String code = fullCode(app);
+		if (code.isEmpty()) return;
+		String shown = DisplayNames.clean(app.getDisplayName()).trim();
+		new SecureAlertDialogBuilder(this)
+				.setTitle(R.string.channels_member_safety_code)
+				.setMessage(getString(
+						R.string.channels_member_safety_code_message,
+						shown.isEmpty() ? getString(
+								R.string.channels_delegations_unnamed_person)
+								: shown, code))
+				.setPositiveButton(android.R.string.ok, null)
+				.show();
 	}
 
 	private void confirmApprove(ChannelApplication app) {
@@ -267,10 +293,12 @@ public class ChannelPendingApplicationsActivity extends ZerionActivity {
 		private List<ChannelApplication> items = new ArrayList<>();
 		private final OnAction onApprove;
 		private final OnAction onDeny;
+		private final OnAction onCode;
 
-		PendingAdapter(OnAction onApprove, OnAction onDeny) {
+		PendingAdapter(OnAction onApprove, OnAction onDeny, OnAction onCode) {
 			this.onApprove = onApprove;
 			this.onDeny = onDeny;
+			this.onCode = onCode;
 		}
 
 		void setItems(List<ChannelApplication> apps) {
@@ -295,6 +323,7 @@ public class ChannelPendingApplicationsActivity extends ZerionActivity {
 			h.bind(app);
 			h.approveButton.setOnClickListener(v -> onApprove.onAction(app));
 			h.denyButton.setOnClickListener(v -> onDeny.onAction(app));
+			h.idLine.setOnClickListener(v -> onCode.onAction(app));
 		}
 
 		@Override
@@ -309,6 +338,7 @@ public class ChannelPendingApplicationsActivity extends ZerionActivity {
 		final TextView name;
 		final TextView subtitle;
 		final TextView avatar;
+		final TextView idLine;
 		final View approveButton;
 		final View denyButton;
 
@@ -317,6 +347,7 @@ public class ChannelPendingApplicationsActivity extends ZerionActivity {
 			name = itemView.findViewById(R.id.applicantName);
 			subtitle = itemView.findViewById(R.id.applicantSubtitle);
 			avatar = itemView.findViewById(R.id.applicantAvatar);
+			idLine = itemView.findViewById(R.id.applicantIdLine);
 			approveButton = itemView.findViewById(
 					R.id.applicantApproveButton);
 			denyButton = itemView.findViewById(R.id.applicantDenyButton);
@@ -337,6 +368,18 @@ public class ChannelPendingApplicationsActivity extends ZerionActivity {
 					R.string.channels_post_card_parts,
 					ctx.getString(R.string.channels_pending_deny),
 					name.getText()));
+			String code = fullCode(app);
+			if (code.isEmpty()) {
+				idLine.setVisibility(View.GONE);
+			} else {
+				idLine.setText(ctx.getString(R.string.gh_request_id,
+						shortCode(code)));
+				androidx.core.view.ViewCompat.replaceAccessibilityAction(idLine,
+						androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+								.AccessibilityActionCompat.ACTION_CLICK,
+						ctx.getString(R.string.gh_request_id_action), null);
+				idLine.setVisibility(View.VISIBLE);
+			}
 			subtitle.setText(ctx.getString(
 					R.string.channels_access_request_when,
 					com.professor.zerion.android.util.HourTimes.withDay(ctx,

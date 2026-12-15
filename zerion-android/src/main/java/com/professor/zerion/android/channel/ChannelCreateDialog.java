@@ -6,19 +6,27 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.graphics.Typeface;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
+import android.text.style.TextAppearanceSpan;
 
 import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.SecureDialogs;
 import com.professor.zerion.android.util.DialogThemes;
+import com.professor.zerion.android.util.UiUtils;
 import com.professor.zerion.android.vault.ui.IncognitoInputHelper;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
+import androidx.annotation.StringRes;
 import androidx.annotation.UiThread;
 import androidx.appcompat.app.AppCompatDialog;
 
@@ -66,11 +74,16 @@ final class ChannelCreateDialog {
 				R.id.channelCreateDescriptionInput);
 		RadioGroup group = view.findViewById(
 				R.id.channelCreateVisibilityGroup);
-		MaterialCheckBox approval = view.findViewById(
-				R.id.channelCreateRequireApprovalCheckbox);
-		matchApprovalToAccess(group, approval);
-		group.setOnCheckedChangeListener((g, checkedId) ->
-				matchApprovalToAccess(group, approval));
+		Context themed = dialog.getContext();
+		((RadioButton) view.findViewById(R.id.channelCreatePublicRadio))
+				.setText(option(themed, R.string.gh_create_public_title,
+						R.string.gh_create_public_summary));
+		((RadioButton) view.findViewById(R.id.channelCreateClosedRadio))
+				.setText(option(themed, R.string.gh_create_private_title,
+						R.string.gh_create_private_summary));
+		((RadioButton) view.findViewById(R.id.channelCreateApprovalRadio))
+				.setText(option(themed, R.string.gh_create_approval_title,
+						R.string.gh_create_approval_summary));
 		view.findViewById(R.id.channelCreateButton).setOnClickListener(v -> {
 			String name = text(nameInput);
 			if (name.isEmpty()) {
@@ -81,7 +94,9 @@ final class ChannelCreateDialog {
 			}
 			nameLayout.setError(null);
 			boolean publicChannel = isPublic(group);
-			boolean requiresApproval = !publicChannel && approval.isChecked();
+			boolean requiresApproval = !publicChannel
+					&& group.getCheckedRadioButtonId()
+					== R.id.channelCreateApprovalRadio;
 			dialog.dismiss();
 			onCreate.create(name, text(descInput), publicChannel,
 					requiresApproval);
@@ -100,10 +115,22 @@ final class ChannelCreateDialog {
 				== R.id.channelCreatePublicRadio;
 	}
 
-	private static void matchApprovalToAccess(RadioGroup group,
-			MaterialCheckBox approval) {
-		boolean publicChannel = isPublic(group);
-		approval.setEnabled(!publicChannel);
-		if (publicChannel) approval.setChecked(false);
+	static CharSequence option(Context ctx, @StringRes int title,
+			@StringRes int summary) {
+		String head = ctx.getString(title);
+		String body = ctx.getString(summary);
+		SpannableStringBuilder out = new SpannableStringBuilder(head);
+		out.setSpan(new StyleSpan(Typeface.BOLD), 0, head.length(),
+				Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		out.append('\n');
+		int start = out.length();
+		out.append(body);
+		out.setSpan(new TextAppearanceSpan(ctx,
+						R.style.TextAppearance_Zerion_BodySmall), start,
+				out.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		out.setSpan(new ForegroundColorSpan(UiUtils.resolveColorAttribute(ctx,
+						R.attr.zerionColorOnSurfaceMuted)), start, out.length(),
+				Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		return out;
 	}
 }

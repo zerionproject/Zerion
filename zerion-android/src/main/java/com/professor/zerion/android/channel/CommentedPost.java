@@ -47,6 +47,13 @@ final class CommentedPost {
 				UiUtils.formatChannelHour(ctx, post.getTimestampHourMs()));
 	}
 
+	static String roleAndTime(Context ctx, ChannelPost post) {
+		return ctx.getString(R.string.gc_two_parts,
+				ctx.getString(role(post.isMemberPost(),
+						post.getDelegateSignerEd25519PubKey() != null)),
+				UiUtils.formatChannelHour(ctx, post.getTimestampHourMs()));
+	}
+
 	static String body(Context ctx, ChannelPost post) {
 		if (post.isWithheld()) {
 			return ctx.getString(R.string.channels_post_withheld);

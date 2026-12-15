@@ -3,7 +3,6 @@ package com.professor.zerion.android.channel;
 import android.app.Dialog;
 import android.os.Looper;
 import android.view.WindowManager;
-import android.widget.CheckBox;
 import android.widget.RadioButton;
 
 import com.google.android.material.textfield.TextInputEditText;
@@ -73,20 +72,72 @@ public class ChannelScreenRulesTest {
 				R.id.channelCreateNameInput)).setText("  News ");
 		((TextInputEditText) dialog.findViewById(
 				R.id.channelCreateDescriptionInput)).setText("Daily");
-		RadioButton closed = dialog.findViewById(
-				R.id.channelCreateClosedRadio);
-		CheckBox approval = dialog.findViewById(
-				R.id.channelCreateRequireApprovalCheckbox);
-		assertFalse(approval.isEnabled());
-		closed.performClick();
-		shadowOf(Looper.getMainLooper()).idle();
-		assertTrue(approval.isEnabled());
+		RadioButton approval = dialog.findViewById(
+				R.id.channelCreateApprovalRadio);
 		approval.performClick();
+		shadowOf(Looper.getMainLooper()).idle();
 		dialog.findViewById(R.id.channelCreateButton).performClick();
 		shadowOf(Looper.getMainLooper()).idle();
 		assertFalse(dialog.isShowing());
 		assertEquals(1, created.size());
 		assertEquals("News|Daily|false|true", created.get(0));
+	}
+
+	@Test
+	public void eachOfTheThreeChoicesIsHandedOverAsChosen() {
+		int[] radios = {R.id.channelCreatePublicRadio,
+				R.id.channelCreateClosedRadio, R.id.channelCreateApprovalRadio};
+		String[] expected = {"News||true|false", "News||false|false",
+				"News||false|true"};
+		for (int i = 0; i < radios.length; i++) {
+			created.clear();
+			Dialog dialog = open();
+			((TextInputEditText) dialog.findViewById(
+					R.id.channelCreateNameInput)).setText("News");
+			((RadioButton) dialog.findViewById(radios[i])).performClick();
+			dialog.findViewById(R.id.channelCreateButton).performClick();
+			shadowOf(Looper.getMainLooper()).idle();
+			assertEquals(1, created.size());
+			assertEquals(expected[i], created.get(0));
+		}
+	}
+
+	@Test
+	public void eachChoiceShowsATitleAndWhatItMeans() {
+		Dialog dialog = open();
+		android.content.Context ctx = dialog.getContext();
+		int[][] choices = {
+				{R.id.channelCreatePublicRadio, R.string.gh_create_public_title,
+						R.string.gh_create_public_summary},
+				{R.id.channelCreateClosedRadio,
+						R.string.gh_create_private_title,
+						R.string.gh_create_private_summary},
+				{R.id.channelCreateApprovalRadio,
+						R.string.gh_create_approval_title,
+						R.string.gh_create_approval_summary}};
+		for (int[] c : choices) {
+			String shown = ((RadioButton) dialog.findViewById(c[0]))
+					.getText().toString();
+			assertEquals(ctx.getString(c[1]) + "\n" + ctx.getString(c[2]),
+					shown);
+		}
+	}
+
+	@Test
+	public void theChoiceTextsSayWhatEachKindMeans() {
+		Dialog dialog = open();
+		android.content.Context ctx = dialog.getContext();
+		String open = ctx.getString(R.string.gh_create_public_summary);
+		String invited = ctx.getString(R.string.gh_create_private_summary);
+		assertFalse(open, open.contains("invite"));
+		assertTrue(invited, invited.contains("invite link"));
+		assertTrue(invited, invited.contains("Renew"));
+		assertEquals(ctx.getString(R.string.channels_row_approval_required),
+				ctx.getString(R.string.gh_create_approval_title));
+		assertEquals(ctx.getString(R.string.channels_create_approval_required),
+				String.valueOf(dialog.findViewById(
+						R.id.channelCreateApprovalRadio)
+						.getContentDescription()));
 	}
 
 	@Test

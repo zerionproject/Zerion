@@ -170,66 +170,80 @@
 
 	<LinearLayout
 		android:id="@+id/channelPinnedBanner"
-		android:layout_width="match_parent"
+		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		android:background="?attr/selectableItemBackground"
+		android:layout_marginStart="12dp"
+		android:layout_marginEnd="12dp"
+		android:layout_marginTop="6dp"
+		android:background="@drawable/bg_channel_card"
 		android:clickable="true"
 		android:focusable="true"
-		android:gravity="center_vertical"
-		android:orientation="horizontal"
+		android:foreground="?attr/selectableItemBackground"
+		android:orientation="vertical"
 		android:paddingStart="16dp"
-		android:paddingEnd="8dp"
-		android:paddingTop="10dp"
-		android:paddingBottom="10dp"
+		android:paddingEnd="4dp"
+		android:paddingTop="4dp"
+		android:paddingBottom="12dp"
 		android:visibility="gone"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/channelOwnerPanel"
 		tools:visibility="visible">
 
-		<View
-			android:layout_width="3dp"
-			android:layout_height="32dp"
-			android:layout_marginEnd="10dp"
-			android:background="?attr/zerionColorAccentIcon" />
-
 		<LinearLayout
-			android:layout_width="0dp"
+			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:layout_weight="1"
-			android:orientation="vertical">
+			android:gravity="center_vertical"
+			android:minHeight="48dp"
+			android:orientation="horizontal">
 
 			<TextView
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
+				android:layout_marginEnd="8dp"
+				android:letterSpacing="0.06"
+				android:maxLines="1"
 				android:text="@string/channels_pinned_label"
 				android:textColor="?attr/zerionColorAccentText"
 				android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong" />
 
 			<TextView
-				android:id="@+id/channelPinnedBannerText"
-				android:layout_width="match_parent"
+				android:id="@+id/channelPinnedBannerMeta"
+				android:layout_width="0dp"
 				android:layout_height="wrap_content"
+				android:layout_weight="1"
 				android:ellipsize="end"
+				android:letterSpacing="0.06"
 				android:maxLines="1"
-				android:textColor="?attr/zerionColorOnSurface"
-				tools:text="Today's notes: the new disclosure rules drop on Friday."
-				android:textAppearance="@style/TextAppearance.Zerion.BodySmall" />
+				android:textAllCaps="true"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				tools:text="Owner · around 08:40"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta" />
+
+			<ImageButton
+				android:id="@+id/channelPinnedBannerClose"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:background="?attr/selectableItemBackgroundBorderless"
+				android:contentDescription="@string/channels_action_unpin"
+				android:padding="14dp"
+				android:src="@drawable/ic_close"
+				android:visibility="gone"
+				app:tint="?attr/zerionColorOnSurfaceMuted"
+				tools:visibility="visible" />
 
 		</LinearLayout>
 
-		<ImageButton
-			android:id="@+id/channelPinnedBannerClose"
-			android:layout_width="48dp"
-			android:layout_height="48dp"
-			android:layout_marginTop="-4dp"
-			android:layout_marginBottom="-4dp"
-			android:layout_marginEnd="-4dp"
-			android:background="?attr/selectableItemBackgroundBorderless"
-			android:contentDescription="@string/channels_action_unpin"
-			android:padding="14dp"
-			android:src="@drawable/ic_close"
-			android:visibility="gone"
-			app:tint="?attr/zerionColorOnSurfaceMuted"
-			tools:visibility="visible" />
+		<TextView
+			android:id="@+id/channelPinnedBannerText"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="12dp"
+			android:ellipsize="end"
+			android:maxLines="3"
+			android:textColor="?attr/zerionColorOnSurface"
+			tools:text="Route update: the north trail is closed until Sunday."
+			android:textAppearance="@style/TextAppearance.Zerion.Body" />
 
 	</LinearLayout>
 
