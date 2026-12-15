@@ -33,6 +33,31 @@ public final class EthRpc {
 				socksPort.getAsInt(), tag, max);
 	}
 
+	public static final class Posted {
+
+		public final boolean written;
+		@Nullable
+		public final String reply;
+
+		public Posted(boolean written, @Nullable String reply) {
+			this.written = written;
+			this.reply = written ? reply : null;
+		}
+	}
+
+	public interface SendTransport {
+		Posted post(String url, String body, String isolationTag,
+				int maxResponseBody);
+	}
+
+	public static SendTransport torSend(IntSupplier socksPort) {
+		return (url, body, tag, max) -> {
+			TorHttp.Posted p = TorHttp.postJsonReportingWrite(url, body,
+					socksPort.getAsInt(), tag, max);
+			return new Posted(p.written, p.body);
+		};
+	}
+
 	public static final int MAX_RESPONSE = TorHttp.POST_MAX_BODY;
 	public static final int MAX_LOGS_RESPONSE = TorHttp.POST_MAX_BODY_LARGE;
 	public static final int MAX_CALL_RESULT = 64 * 1024;
@@ -368,11 +393,18 @@ public final class EthRpc {
 
 		public final boolean echoed;
 		public final boolean errorReply;
+		public final boolean written;
 		public final byte[] txHash;
 
 		SendResult(boolean echoed, boolean errorReply, byte[] txHash) {
-			this.echoed = echoed;
-			this.errorReply = errorReply;
+			this(echoed, errorReply, true, txHash);
+		}
+
+		SendResult(boolean echoed, boolean errorReply, boolean written,
+				byte[] txHash) {
+			this.echoed = echoed && written;
+			this.errorReply = errorReply && written;
+			this.written = written;
 			this.txHash = txHash;
 		}
 
@@ -538,6 +570,31 @@ public final class EthRpc {
 		}
 	}
 
+	public SendResult sendRawTransaction(byte[] signed, SendTransport via) {
+		byte[] ours = Keccak.hash(signed);
+		long id = nextId.getAndIncrement();
+		Posted posted = via.post(endpoint.url, envelope(id,
+				"eth_sendRawTransaction", str(hex(signed))), isolationTag,
+				MAX_RESPONSE);
+		if (!posted.written) return new SendResult(false, false, false, ours);
+		String reply = posted.reply;
+		if (reply == null || reply.length() > MAX_RESPONSE) {
+			return new SendResult(false, false, true, ours);
+		}
+		try {
+			byte[] echoed = hash(parseReply(reply, id));
+			return new SendResult(Arrays.equals(echoed, ours), false, true,
+					ours);
+		} catch (RpcException e) {
+			return new SendResult(false, e.errorReply(), true, ours);
+		}
+	}
+
+	private static String envelope(long id, String method, String params) {
+		return "{\"jsonrpc\":\"2.0\",\"id\":" + id + ",\"method\":"
+				+ str(method) + ",\"params\":[" + params + "]}";
+	}
+
 	private static boolean matchesTopics(Log log, List<byte[]> want) {
 		for (int i = 0; i < want.size(); i++) {
 			byte[] w = want.get(i);
@@ -565,8 +622,7 @@ public final class EthRpc {
 	Object request(String method, String params, int maxResponse)
 			throws RpcException {
 		long id = nextId.getAndIncrement();
-		String body = "{\"jsonrpc\":\"2.0\",\"id\":" + id + ",\"method\":"
-				+ str(method) + ",\"params\":[" + params + "]}";
+		String body = envelope(id, method, params);
 		String reply = transport.post(endpoint.url, body, isolationTag,
 				maxResponse);
 		if (reply == null) throw new RpcException(RpcException.Kind.TRANSPORT);

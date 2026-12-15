@@ -23,6 +23,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
@@ -126,6 +127,34 @@ public final class TorHttp {
 				readTimeoutMs, deadlineMs);
 	}
 
+	public static final class Posted {
+
+		public final boolean written;
+		@Nullable
+		public final String body;
+
+		Posted(boolean written, @Nullable String body) {
+			this.written = written;
+			this.body = body;
+		}
+	}
+
+	public static Posted postJsonReportingWrite(String url, String body,
+			int socksPort, String isolationTag, int maxResponseBody) {
+		if (maxResponseBody <= 0 || maxResponseBody > POST_MAX_BODY_LARGE) {
+			return new Posted(false, null);
+		}
+		byte[] payload = utf8(body);
+		if (payload == null || payload.length == 0
+				|| payload.length > MAX_REQUEST_BODY) {
+			return new Posted(false, null);
+		}
+		AtomicBoolean written = new AtomicBoolean(false);
+		String reply = fetch(url, payload, maxResponseBody, socksPort,
+				isolationTag, READ_TIMEOUT_MS, RESPONSE_DEADLINE_MS, written);
+		return new Posted(written.get(), reply);
+	}
+
 	@Nullable
 	private static byte[] utf8(String s) {
 		try {
@@ -145,6 +174,15 @@ public final class TorHttp {
 	private static String fetch(String url, @Nullable byte[] postBody,
 			int maxBody, int socksPort, String isolationTag,
 			int readTimeoutMs, int deadlineMs) {
+		return fetch(url, postBody, maxBody, socksPort, isolationTag,
+				readTimeoutMs, deadlineMs, null);
+	}
+
+	@Nullable
+	private static String fetch(String url, @Nullable byte[] postBody,
+			int maxBody, int socksPort, String isolationTag,
+			int readTimeoutMs, int deadlineMs,
+			@Nullable AtomicBoolean written) {
 		if (socksPort <= 0) {
 			return null;
 		}
@@ -171,7 +209,7 @@ public final class TorHttp {
 					TimeUnit.MILLISECONDS);
 			try {
 				return exchange(socket, target, postBody, maxBody,
-						readTimeoutMs, deadlineMs);
+						readTimeoutMs, deadlineMs, written);
 			} finally {
 				deadline.cancel(false);
 			}
@@ -185,7 +223,8 @@ public final class TorHttp {
 	@Nullable
 	private static String exchange(Socket socket, Target target,
 			@Nullable byte[] postBody, int maxBody, int readTimeoutMs,
-			int deadlineMs) throws IOException {
+			int deadlineMs, @Nullable AtomicBoolean written)
+			throws IOException {
 		String host = target.host;
 		Socket stream = socket;
 		if (target.https) {
@@ -221,6 +260,7 @@ public final class TorHttp {
 				request.length() + postBody.length);
 		whole.write(request.getBytes(StandardCharsets.US_ASCII));
 		whole.write(postBody);
+		if (written != null) written.set(true);
 		out.write(whole.toByteArray());
 		out.flush();
 		return readResponse(stream, maxBody, readTimeoutMs, deadlineMs, true);
