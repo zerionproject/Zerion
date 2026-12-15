@@ -1,14 +1,17 @@
 package org.zerionproject.transport;
 
 import org.zerionproject.core.api.connection.TrafficMeter;
+import org.zerionproject.core.api.contact.event.ContactRemovedEvent;
+import org.zerionproject.core.api.event.Event;
+import org.zerionproject.core.api.event.EventListener;
 import org.zerionproject.core.api.lifecycle.Service;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicLongArray;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.LongSupplier;
 
 import javax.annotation.Nullable;
@@ -17,32 +20,47 @@ import javax.inject.Inject;
 
 @ThreadSafe
 @NotNullByDefault
-public class TrafficMeterImpl implements TrafficMeter, Service {
+public class TrafficMeterImpl implements TrafficMeter, Service, EventListener {
 
-	static final int MAX_HOURS = 24 * 31;
+	static final int HOURS_PER_DAY = 24;
+	static final int MAX_DAYS = 31;
+	static final int MAX_HOURS = HOURS_PER_DAY * MAX_DAYS;
 	static final int MAX_CONTACT_ID = 1 << 20;
 
-	private final LongSupplier clock;
+	private final LongSupplier wallClock;
+	private final LongSupplier monotonicClock;
 	@Nullable
 	private volatile Session session;
 
 	@Inject
 	public TrafficMeterImpl() {
-		this(System::currentTimeMillis);
+		this(System::currentTimeMillis, () -> System.nanoTime() / 1_000_000L);
 	}
 
-	TrafficMeterImpl(LongSupplier clock) {
-		this.clock = clock;
+	TrafficMeterImpl(LongSupplier wallClock, LongSupplier monotonicClock) {
+		this.wallClock = wallClock;
+		this.monotonicClock = monotonicClock;
 	}
 
 	@Override
 	public void startService() {
-		session = new Session(clock, clock.getAsLong());
+		session = new Session(monotonicClock, wallClock.getAsLong(),
+				monotonicClock.getAsLong());
 	}
 
 	@Override
 	public void stopService() {
 		session = null;
+	}
+
+	@Override
+	public void eventOccurred(Event e) {
+		if (e instanceof ContactRemovedEvent) {
+			Session s = session;
+			if (s != null) {
+				s.remove(((ContactRemovedEvent) e).getContactId().getInt());
+			}
+		}
 	}
 
 	@Override
@@ -59,22 +77,36 @@ public class TrafficMeterImpl implements TrafficMeter, Service {
 	public Snapshot snapshot() {
 		Session s = session;
 		if (s == null) return null;
-		long now = clock.getAsLong();
-		int hours = s.hour(now) + 1;
+		int hours = s.currentHour() + 1;
 		long[] sent = new long[hours];
 		long[] received = new long[hours];
-		for (int i = 0; i < hours; i++) {
-			sent[i] = s.hourlySent.get(i);
-			received[i] = s.hourlyReceived.get(i);
-		}
+		long totalSent = 0;
+		long totalReceived = 0;
 		List<ContactTraffic> contacts = new ArrayList<>();
 		for (ContactCounter c : s.byId) {
 			if (c == null) continue;
-			long out = c.sent.get();
-			long in = c.received.get();
+			long out = 0;
+			long in = 0;
+			for (int day = 0; day < MAX_DAYS; day++) {
+				AtomicLongArray d = c.days.get(day);
+				if (d == null) continue;
+				for (int h = 0; h < HOURS_PER_DAY; h++) {
+					int hour = day * HOURS_PER_DAY + h;
+					long o = d.get(2 * h);
+					long i = d.get(2 * h + 1);
+					out += o;
+					in += i;
+					int slot = Math.min(hour, hours - 1);
+					sent[slot] += o;
+					received[slot] += i;
+				}
+			}
 			if (out + in > 0) contacts.add(new ContactTraffic(c.id, out, in));
+			totalSent += out;
+			totalReceived += in;
 		}
-		return new Snapshot(s.startedAt, now, s.sent.get(), s.received.get(),
+		long takenAt = s.startedAt + s.elapsed();
+		return new Snapshot(s.startedAt, takenAt, totalSent, totalReceived,
 				sent, received, contacts);
 	}
 
@@ -82,28 +114,23 @@ public class TrafficMeterImpl implements TrafficMeter, Service {
 
 		private final LongSupplier clock;
 		private final long startedAt;
-		private final AtomicLong sent = new AtomicLong();
-		private final AtomicLong received = new AtomicLong();
-		private final AtomicLongArray hourlySent =
-				new AtomicLongArray(MAX_HOURS);
-		private final AtomicLongArray hourlyReceived =
-				new AtomicLongArray(MAX_HOURS);
+		private final long startedMono;
 		private volatile ContactCounter[] byId = new ContactCounter[0];
 
-		private Session(LongSupplier clock, long startedAt) {
+		private Session(LongSupplier clock, long startedAt, long startedMono) {
 			this.clock = clock;
 			this.startedAt = startedAt;
+			this.startedMono = startedMono;
 		}
 
-		private int hour(long now) {
-			long elapsed = now - startedAt;
-			if (elapsed <= 0) return 0;
-			long hour = elapsed / HOUR_MS;
-			return hour >= MAX_HOURS ? MAX_HOURS - 1 : (int) hour;
+		private long elapsed() {
+			long elapsed = clock.getAsLong() - startedMono;
+			return elapsed <= 0 ? 0 : elapsed;
 		}
 
 		private int currentHour() {
-			return hour(clock.getAsLong());
+			long hour = elapsed() / HOUR_MS;
+			return hour >= MAX_HOURS ? MAX_HOURS - 1 : (int) hour;
 		}
 
 		private ContactCounter counter(int contactId) {
@@ -125,14 +152,27 @@ public class TrafficMeterImpl implements TrafficMeter, Service {
 				return c;
 			}
 		}
+
+		private void remove(int contactId) {
+			synchronized (this) {
+				ContactCounter[] all = byId;
+				if (contactId < 0 || contactId >= all.length
+						|| all[contactId] == null) {
+					return;
+				}
+				ContactCounter[] copy = all.clone();
+				copy[contactId] = null;
+				byId = copy;
+			}
+		}
 	}
 
 	private static final class ContactCounter implements Counter {
 
 		private final Session session;
 		private final int id;
-		private final AtomicLong sent = new AtomicLong();
-		private final AtomicLong received = new AtomicLong();
+		private final AtomicReferenceArray<AtomicLongArray> days =
+				new AtomicReferenceArray<>(MAX_DAYS);
 
 		private ContactCounter(Session session, int id) {
 			this.session = session;
@@ -141,18 +181,24 @@ public class TrafficMeterImpl implements TrafficMeter, Service {
 
 		@Override
 		public void sent(long bytes) {
-			if (bytes <= 0) return;
-			sent.addAndGet(bytes);
-			session.sent.addAndGet(bytes);
-			session.hourlySent.addAndGet(session.currentHour(), bytes);
+			if (bytes > 0) add(0, bytes);
 		}
 
 		@Override
 		public void received(long bytes) {
-			if (bytes <= 0) return;
-			received.addAndGet(bytes);
-			session.received.addAndGet(bytes);
-			session.hourlyReceived.addAndGet(session.currentHour(), bytes);
+			if (bytes > 0) add(1, bytes);
+		}
+
+		private void add(int direction, long bytes) {
+			int hour = session.currentHour();
+			int day = hour / HOURS_PER_DAY;
+			AtomicLongArray d = days.get(day);
+			if (d == null) {
+				days.compareAndSet(day, null,
+						new AtomicLongArray(2 * HOURS_PER_DAY));
+				d = days.get(day);
+			}
+			d.addAndGet(2 * (hour % HOURS_PER_DAY) + direction, bytes);
 		}
 	}
 }

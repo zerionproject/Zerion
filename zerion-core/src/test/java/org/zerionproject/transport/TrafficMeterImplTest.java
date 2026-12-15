@@ -1,6 +1,8 @@
 package org.zerionproject.transport;
 
 import org.zerionproject.core.api.connection.TrafficMeter;
+import org.zerionproject.core.api.contact.ContactId;
+import org.zerionproject.core.api.contact.event.ContactRemovedEvent;
 import org.junit.Test;
 
 import java.io.ByteArrayInputStream;
@@ -18,7 +20,9 @@ import static org.junit.Assert.assertTrue;
 public class TrafficMeterImplTest {
 
 	private final AtomicLong now = new AtomicLong(1_800_000_000_000L);
-	private final TrafficMeterImpl meter = new TrafficMeterImpl(now::get);
+	private final AtomicLong wall = new AtomicLong(1_900_000_000_000L);
+	private final TrafficMeterImpl meter =
+			new TrafficMeterImpl(wall::get, now::get);
 
 	@Test
 	public void nothingIsCountedBeforeSignIn() {
@@ -129,5 +133,54 @@ public class TrafficMeterImplTest {
 		ByteArrayInputStream source = new ByteArrayInputStream(new byte[1]);
 		assertSame(sink, MeteredStreams.out(sink, TrafficMeter.NO_COUNT));
 		assertSame(source, MeteredStreams.in(source, TrafficMeter.NO_COUNT));
+	}
+
+	@Test
+	public void hoursFollowTheElapsedTimeNotTheWallClock() {
+		meter.startService();
+		long signedIn = wall.get();
+		meter.forContact(1).sent(10);
+		wall.addAndGet(-TrafficMeter.HOUR_MS * 5);
+		now.addAndGet(TrafficMeter.HOUR_MS + 1);
+		meter.forContact(1).sent(20);
+		wall.addAndGet(TrafficMeter.HOUR_MS * 40);
+		meter.forContact(1).sent(30);
+		TrafficMeter.Snapshot s = meter.snapshot();
+		assertNotNull(s);
+		assertEquals(2, s.getHours());
+		assertEquals(10, s.getHourTotal(0));
+		assertEquals(50, s.getHourTotal(1));
+		assertEquals("the wall clock only labels the start", signedIn,
+				s.getStartedAt());
+		assertEquals(signedIn + TrafficMeter.HOUR_MS + 1, s.getTakenAt());
+	}
+
+	@Test
+	public void aRemovedContactLeavesNoRowAndNoBytes() {
+		meter.startService();
+		TrafficMeter.Counter gone = meter.forContact(4);
+		gone.sent(100);
+		now.addAndGet(TrafficMeter.HOUR_MS);
+		gone.received(60);
+		meter.forContact(5).sent(7);
+		meter.eventOccurred(new ContactRemovedEvent(new ContactId(4)));
+		gone.sent(1000);
+		TrafficMeter.Snapshot s = meter.snapshot();
+		assertNotNull(s);
+		assertEquals(1, s.getContacts().size());
+		assertEquals(5, s.getContacts().get(0).getContactId());
+		assertEquals(7, s.getTotal());
+		assertEquals(0, s.getHourTotal(0));
+		assertEquals(7, s.getHourTotal(1));
+		meter.forContact(4).sent(3);
+		TrafficMeter.Snapshot after = meter.snapshot();
+		assertNotNull(after);
+		assertEquals("a new link starts from zero", 10, after.getTotal());
+	}
+
+	@Test
+	public void removingAContactBeforeSignInChangesNothing() {
+		meter.eventOccurred(new ContactRemovedEvent(new ContactId(4)));
+		assertNull(meter.snapshot());
 	}
 }
