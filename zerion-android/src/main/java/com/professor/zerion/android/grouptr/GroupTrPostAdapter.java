@@ -1,5 +1,6 @@
 package com.professor.zerion.android.grouptr;
 
+import com.professor.zerion.android.util.SenderText;
 import android.graphics.Bitmap;
 import android.text.format.Formatter;
 import android.view.LayoutInflater;
@@ -143,7 +144,7 @@ class GroupTrPostAdapter
 				String text = r.text();
 				String t = text == null ? "" : text;
 				int nl = t.indexOf('\n');
-				return nl >= 0 ? t.substring(0, nl) : t;
+				return SenderText.line(nl >= 0 ? t.substring(0, nl) : t);
 		}
 	}
 
@@ -378,7 +379,7 @@ class GroupTrPostAdapter
 
 	long timeAt(int position) {
 		GroupPostRow r = rowAt(position);
-		return r == null ? -1L : r.post.getTimestamp();
+		return r == null ? -1L : r.post.getShownTime();
 	}
 
 	@Nullable
@@ -753,7 +754,7 @@ class GroupTrPostAdapter
 					: pending.getState();
 			TextView meta = meta();
 			if (meta != null) {
-				MessageStates.bind(meta, cb.formatTime(p.getTimestamp()),
+				MessageStates.bind(meta, cb.formatTime(p.getShownTime()),
 						state);
 				if (pending != null) {
 					RowStates.of(meta).saw(meta, pending.key(), state,
@@ -875,17 +876,19 @@ class GroupTrPostAdapter
 			bindQuote(p, parsed);
 			TextView body = postText;
 			if (body == null) return;
+			String shown = parsed.text == null ? null
+					: SenderText.body(parsed.text);
 			if (!com.professor.zerion.android.channel.ChannelInviteSpanUtil
-					.apply(body, parsed.text)) {
-				body.setText(parsed.text);
-				if (parsed.text != null && (parsed.text.indexOf('.') >= 0
-						|| parsed.text.indexOf(':') >= 0)) {
+					.apply(body, shown)) {
+				body.setText(shown);
+				if (shown != null && (shown.indexOf('.') >= 0
+						|| shown.indexOf(':') >= 0)) {
 					Untrusted.linkify(body,
 							url -> showLinkDialog(body, url));
 				}
 			}
 			if (postTime != null) {
-				postTime.setText(cb.formatTime(p.getTimestamp()));
+				postTime.setText(cb.formatTime(p.getShownTime()));
 			}
 		}
 
@@ -896,7 +899,7 @@ class GroupTrPostAdapter
 				voiceDuration.setText(cb.formatDuration(parsed.durationMs));
 			}
 			if (voiceTime != null) {
-				voiceTime.setText(cb.formatTime(p.getTimestamp()));
+				voiceTime.setText(cb.formatTime(p.getShownTime()));
 			}
 			byte[] audio = parsed.payload;
 			playBtn.setImageResource(R.drawable.ic_play_arrow_24dp);
@@ -911,7 +914,7 @@ class GroupTrPostAdapter
 			if (img == null) return;
 			mediaImage = img;
 			if (imageTime != null) {
-				imageTime.setText(cb.formatTime(p.getTimestamp()));
+				imageTime.setText(cb.formatTime(p.getShownTime()));
 			}
 			byte[] bytes = parsed.payload;
 			String mime = parsed.mime;
@@ -949,7 +952,7 @@ class GroupTrPostAdapter
 				videoDuration.setText(cb.formatDuration(parsed.durationMs));
 			}
 			if (videoTime != null) {
-				videoTime.setText(cb.formatTime(p.getTimestamp()));
+				videoTime.setText(cb.formatTime(p.getShownTime()));
 			}
 			byte[] bytes = parsed.payload;
 			String mime = parsed.mime;

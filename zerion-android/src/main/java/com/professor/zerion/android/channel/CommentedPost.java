@@ -1,5 +1,6 @@
 package com.professor.zerion.android.channel;
 
+import com.professor.zerion.android.util.SenderText;
 import android.content.Context;
 
 import com.professor.zerion.R;
@@ -61,7 +62,7 @@ final class CommentedPost {
 		if (ChannelConstants.DELETED_POST_PLACEHOLDER.equals(post.getBody())) {
 			return ctx.getString(R.string.channels_post_deleted);
 		}
-		String text = post.getBody().trim();
+		String text = SenderText.body(post.getBody()).trim();
 		if (!text.isEmpty()) return text;
 		if (post.getAttachments().isEmpty()) return "";
 		ChannelPost.ChannelAttachment first = post.getAttachments().get(0);

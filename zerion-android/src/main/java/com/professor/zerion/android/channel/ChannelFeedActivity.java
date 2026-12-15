@@ -1,5 +1,6 @@
 package com.professor.zerion.android.channel;
 
+import com.professor.zerion.android.util.SenderText;
 import com.professor.zerion.android.vault.utils.SecureMemory;
 
 import android.content.Context;
@@ -3181,7 +3182,7 @@ public class ChannelFeedActivity extends ZerionActivity
 			} else {
 				body.setTypeface(bodyTypeface);
 				body.setTextColor(bodyColor);
-				body.setText(p.getBody());
+				body.setText(SenderText.body(p.getBody()));
 				reactButton.setVisibility(View.VISIBLE);
 				reactButton.setOnClickListener(v ->
 						reactTapListener.onReactTap(p));
@@ -3231,7 +3232,7 @@ public class ChannelFeedActivity extends ZerionActivity
 			bindFooter(shown.commentsOn, !deleted, ttlShown);
 			bubble.setContentDescription(describe(ctx, shown, time,
 					deleted ? ctx.getString(R.string.channels_post_deleted)
-							: p.getBody(), commentsLabel));
+							: SenderText.line(p.getBody()), commentsLabel));
 		}
 
 		static String describe(android.content.Context ctx, Shown shown,
@@ -3360,8 +3361,9 @@ public class ChannelFeedActivity extends ZerionActivity
 				android.content.Context ctx = itemView.getContext();
 				mime.setText(AttachmentKinds.describe(ctx,
 						att.getMimeType()));
-				size.setText(android.text.format.Formatter
-						.formatShortFileSize(ctx, att.getSizeBytes()));
+				size.setText(att.getSizeBytes() < 0 ? ""
+						: android.text.format.Formatter.formatShortFileSize(
+								ctx, att.getSizeBytes()));
 				icon.setImageResource(AttachmentKinds.icon(
 						att.getMimeType()));
 				row.setContentDescription(AttachmentKinds.describe(ctx,
@@ -3411,9 +3413,14 @@ public class ChannelFeedActivity extends ZerionActivity
 			java.util.LinkedHashMap<String, Integer> counts =
 					new java.util.LinkedHashMap<>();
 			for (ChannelReaction r : all) {
-				Integer prev = counts.get(r.getEmoji());
-				counts.put(r.getEmoji(),
-						(prev == null ? 0 : prev) + 1);
+				String key = ChannelReactionLabels.shown(r.getEmoji());
+				if (key.isEmpty()) continue;
+				Integer prev = counts.get(key);
+				counts.put(key, (prev == null ? 0 : prev) + 1);
+			}
+			if (counts.isEmpty()) {
+				reactionsView.setVisibility(View.GONE);
+				return;
 			}
 			StringBuilder sb = new StringBuilder();
 			for (java.util.Map.Entry<String, Integer> entry

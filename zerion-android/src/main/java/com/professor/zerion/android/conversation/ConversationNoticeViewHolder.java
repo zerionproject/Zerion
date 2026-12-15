@@ -1,5 +1,6 @@
 package com.professor.zerion.android.conversation;
 
+import com.professor.zerion.android.util.SenderText;
 import android.view.View;
 import android.widget.TextView;
 
@@ -44,7 +45,7 @@ class ConversationNoticeViewHolder extends ConversationItemViewHolder {
 					R.drawable.notice_out);
 		} else {
 			msgText.setVisibility(VISIBLE);
-			msgText.setText(trim(text));
+			msgText.setText(trim(SenderText.body(text)));
 			Untrusted.linkify(msgText, listener::onLinkClick);
 			layout.setBackgroundResource(isIncoming() ?
 					R.drawable.notice_in_bottom : R.drawable.notice_out_bottom);

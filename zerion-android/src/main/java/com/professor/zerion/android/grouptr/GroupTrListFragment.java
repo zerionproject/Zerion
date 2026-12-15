@@ -1,5 +1,6 @@
 package com.professor.zerion.android.grouptr;
 
+import com.professor.zerion.android.util.SenderText;
 import android.content.res.Resources;
 import android.os.Bundle;
 import android.os.Handler;
@@ -251,7 +252,7 @@ public class GroupTrListFragment extends BaseFragment
 	}
 
 	static String groupName(Resources res, String name) {
-		String clean = DisplayNames.clean(name).trim();
+		String clean = SenderText.name(name);
 		return clean.isEmpty() ? res.getString(R.string.grouptr_unnamed_group)
 				: clean;
 	}
@@ -261,8 +262,10 @@ public class GroupTrListFragment extends BaseFragment
 		String name = groupName(res, p.getGroupName());
 		return new HomeInvite(keys.next("invite", StringUtils.toHexString(
 				p.getGroupId())), res.getString(
-				R.string.grouptr_pending_invite_title, name,
-				p.getCreatorName()), name, p.getGroupId());
+				R.string.grouptr_pending_invite_title,
+				DisplayNames.isolate(name),
+				SenderText.isolatedName(p.getCreatorName())), name,
+				p.getGroupId());
 	}
 
 	private HomeRow row(Resources res, GroupTrState s, @Nullable byte[] me,

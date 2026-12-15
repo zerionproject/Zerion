@@ -1,6 +1,6 @@
 package com.professor.zerion.android.grouptr;
 
-import com.professor.zerion.android.util.DisplayNames;
+import com.professor.zerion.android.util.SenderText;
 import org.briarproject.nullsafety.NotNullByDefault;
 import org.zerionproject.app.api.grouptr.GroupTrIncognitoNames;
 import org.zerionproject.app.api.grouptr.GroupTrMember;
@@ -27,8 +27,8 @@ final class GroupTrSenderLabel {
 
 	static String label(@Nullable String known, @Nullable String chosen,
 			String chosenFormat, String unverifiedFormat) {
-		String alias = DisplayNames.clean(chosen).trim();
-		String shown = DisplayNames.clean(known).trim();
+		String alias = SenderText.name(chosen);
+		String shown = SenderText.name(known);
 		if (!shown.isEmpty()) {
 			return alias.isEmpty() || alias.equals(shown) ? shown
 					: String.format(Locale.ROOT, chosenFormat, shown, alias);
@@ -47,8 +47,8 @@ final class GroupTrSenderLabel {
 	}
 
 	static String initial(@Nullable String known, @Nullable String chosen) {
-		String shown = DisplayNames.clean(known).trim();
-		if (shown.isEmpty()) shown = DisplayNames.clean(chosen).trim();
+		String shown = SenderText.name(known);
+		if (shown.isEmpty()) shown = SenderText.name(chosen);
 		if (shown.isEmpty()) return "?";
 		return new String(Character.toChars(shown.codePointAt(0)))
 				.toUpperCase(Locale.getDefault());
@@ -59,8 +59,8 @@ final class GroupTrSenderLabel {
 		for (GroupTrPost p : posts) {
 			String key = hex(p.getSenderPubKey());
 			Long seen = first.get(key);
-			if (seen == null || p.getTimestamp() < seen) {
-				first.put(key, p.getTimestamp());
+			if (seen == null || p.getShownTime() < seen) {
+				first.put(key, p.getShownTime());
 			}
 		}
 		return first;

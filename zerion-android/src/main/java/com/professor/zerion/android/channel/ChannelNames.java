@@ -1,9 +1,9 @@
 package com.professor.zerion.android.channel;
 
+import com.professor.zerion.android.util.SenderText;
 import android.content.Context;
 
 import com.professor.zerion.R;
-import com.professor.zerion.android.util.DisplayNames;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
@@ -16,7 +16,7 @@ final class ChannelNames {
 	}
 
 	static String shown(Context ctx, @Nullable String name) {
-		String clean = DisplayNames.clean(name).trim();
+		String clean = SenderText.name(name);
 		return clean.isEmpty() ? ctx.getString(R.string.channels_button)
 				: clean;
 	}

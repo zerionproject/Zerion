@@ -1,5 +1,6 @@
 package com.professor.zerion.android.contact.add.remote;
 
+import com.professor.zerion.android.util.SenderText;
 import android.content.Context;
 import android.content.DialogInterface.OnClickListener;
 import android.content.Intent;
@@ -230,8 +231,10 @@ public class NicknameFragment extends BaseFragment {
 				R.string.duplicate_link_dialog_text_1, listener);
 	}
 
-	private void showSameLinkDialog(String name1, String name2,
+	private void showSameLinkDialog(String rawName1, String rawName2,
 			@StringRes int existsRes, OnClickListener samePersonListener) {
+		String name1 = SenderText.isolatedName(rawName1);
+		String name2 = SenderText.isolatedName(rawName2);
 		Context ctx = requireContext();
 		SecureAlertDialogBuilder b = new SecureAlertDialogBuilder(ctx,
 				R.style.ZerionDialogTheme_Neutral);
@@ -248,7 +251,9 @@ public class NicknameFragment extends BaseFragment {
 		b.show();
 	}
 
-	private void showWarningDialog(String name1, String name2) {
+	private void showWarningDialog(String rawName1, String rawName2) {
+		String name1 = SenderText.isolatedName(rawName1);
+		String name2 = SenderText.isolatedName(rawName2);
 		Context ctx = requireContext();
 		SecureAlertDialogBuilder b = new SecureAlertDialogBuilder(ctx,
 				R.style.ZerionDialogTheme);

@@ -24,6 +24,8 @@ import static com.professor.zerion.android.conversation.ConversationRequestItem.
 import static com.professor.zerion.android.util.UiUtils.getContactDisplayName;
 
 import com.professor.zerion.android.conversation.voice.LegacyCallSignal;
+import com.professor.zerion.android.util.DisplayNames;
+import com.professor.zerion.android.util.SenderText;
 
 @NotNullByDefault
 class ConversationVisitor implements
@@ -69,6 +71,7 @@ class ConversationVisitor implements
 			String text = textCache.getText(h.getId());
 			if (text != null) {
 				if (text.startsWith("VOICE_CALL:")) {
+					if (!h.isLocal()) return null;
 					return parseVoiceCallMessage(text, h);
 				}
 				if (LegacyCallSignal.isSignal(text)) {
@@ -241,7 +244,10 @@ class ConversationVisitor implements
 	@Override
 	public ConversationItem visitGroupTrInvitation(
 			GroupTrInvitationHeader h) {
-		String groupName = h.getGroupName();
+		String cleanName = SenderText.name(h.getGroupName());
+		String groupName = cleanName.isEmpty() ? ""
+				: DisplayNames.isolate(cleanName);
+		String creatorName = SenderText.isolatedName(h.getCreatorName());
 		if (h.isLocal()) {
 			String text = groupName.isEmpty()
 					? ctx.getString(
@@ -258,10 +264,10 @@ class ConversationVisitor implements
 		if (h.isMemberInvite() && groupName.isEmpty()) {
 			text = ctx.getString(
 					R.string.grouptr_member_invitation_received_no_name,
-					getContactNameOrDefault(), h.getCreatorName());
+					getContactNameOrDefault(), creatorName);
 		} else if (h.isMemberInvite()) {
 			text = ctx.getString(R.string.grouptr_member_invitation_received,
-					getContactNameOrDefault(), groupName, h.getCreatorName());
+					getContactNameOrDefault(), groupName, creatorName);
 		} else if (groupName.isEmpty()) {
 			text = ctx.getString(R.string.grouptr_invitation_received_no_name,
 					getContactNameOrDefault());

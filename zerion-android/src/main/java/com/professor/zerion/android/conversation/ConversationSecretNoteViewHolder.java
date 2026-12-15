@@ -1,5 +1,6 @@
 package com.professor.zerion.android.conversation;
 
+import com.professor.zerion.android.util.SenderText;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -120,7 +121,7 @@ class ConversationSecretNoteViewHolder extends ConversationItemViewHolder {
 			secretSubtitle.setText(R.string.secret_note_expired);
 			return;
 		}
-		secretContent.setText(content);
+		secretContent.setText(SenderText.body(content));
 		secretContent.setVisibility(VISIBLE);
 		secretSubtitle.setText(secretSubtitle.getContext().getString(
 				R.string.secret_note_deletes_in, secretNotes.secondsLeft(id)));

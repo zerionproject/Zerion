@@ -1,5 +1,6 @@
 package com.professor.zerion.android.conversation;
 
+import com.professor.zerion.android.util.SenderText;
 import android.content.Context;
 
 import com.professor.zerion.R;
@@ -38,7 +39,7 @@ final class PinnedPreview {
 				return ctx.getString(R.string.voice_message);
 			}
 			int nl = t.indexOf('\n');
-			return nl >= 0 ? t.substring(0, nl) : t;
+			return SenderText.line(nl >= 0 ? t.substring(0, nl) : t);
 		}
 		PrivateMessageHeader h = ((ConversationMessageItem) item).getHeader();
 		List<AttachmentHeader> attachments = h == null

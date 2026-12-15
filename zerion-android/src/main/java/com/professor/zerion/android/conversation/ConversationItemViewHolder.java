@@ -1,5 +1,6 @@
 package com.professor.zerion.android.conversation;
 
+import com.professor.zerion.android.util.SenderText;
 import android.content.Context;
 import android.view.View;
 import android.widget.ImageView;
@@ -288,7 +289,7 @@ abstract class ConversationItemViewHolder extends ViewHolder {
 			text.setText("");
 			return;
 		}
-		String body = trim(item.getText());
+		String body = trim(SenderText.body(item.getText()));
 		if (!com.professor.zerion.android.channel
 				.ChannelInviteSpanUtil.apply(text, body)) {
 			text.setText(body);
@@ -415,6 +416,7 @@ abstract class ConversationItemViewHolder extends ViewHolder {
 			if (item.hasReplyContext()) {
 				String replyTextContent = item.getReplyToText();
 				if (replyTextContent != null) {
+					replyTextContent = SenderText.line(replyTextContent);
 					Context ctx = replyText.getContext();
 					String name = item.getContactName() != null ?
 							item.getContactName().getValue() : null;

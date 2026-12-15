@@ -1,5 +1,6 @@
 package com.professor.zerion.android.contact.request;
 
+import com.professor.zerion.android.util.SenderText;
 import android.content.Context;
 
 import com.professor.zerion.R;
@@ -232,8 +233,8 @@ public final class RequestRow {
 				index(pendings);
 		List<RequestRow> rows = new ArrayList<>();
 		for (IncomingRequestInfo r : incoming) {
-			String name = r.getName();
-			String title = name == null || name.isEmpty()
+			String name = SenderText.name(r.getName());
+			String title = name.isEmpty()
 					? ctx.getString(R.string.requests_unnamed) : name;
 			String via = via(ctx, r);
 			int s = r.getState();

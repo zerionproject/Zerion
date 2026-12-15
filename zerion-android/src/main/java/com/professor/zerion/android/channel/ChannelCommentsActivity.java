@@ -1,5 +1,6 @@
 package com.professor.zerion.android.channel;
 
+import com.professor.zerion.android.util.SenderText;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -1473,7 +1474,7 @@ public class ChannelCommentsActivity extends ZerionActivity
 			} else {
 				authorTag.setVisibility(View.GONE);
 			}
-			body.setText(c.getBody());
+			body.setText(SenderText.body(c.getBody()));
 			if (byMe) return;
 			String key = ChannelAvatars.person(c.getAuthorEd25519PubKey());
 			avatar.setText(ChannelSettingsActivity.initial(

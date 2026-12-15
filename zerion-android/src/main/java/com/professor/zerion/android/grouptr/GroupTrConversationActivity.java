@@ -1,5 +1,6 @@
 package com.professor.zerion.android.grouptr;
 
+import com.professor.zerion.android.util.SenderText;
 import com.professor.zerion.android.vault.utils.SecureMemory;
 
 import android.Manifest;
@@ -707,7 +708,7 @@ public class GroupTrConversationActivity extends ZerionActivity
 			recordingOverlay.setVisibility(View.GONE);
 		} else if (waitingForAdmin) {
 			banner.setText(getString(R.string.grouptr_waiting_for_admin,
-					s.getCreatorName()));
+					SenderText.isolatedName(s.getCreatorName())));
 			banner.setVisibility(View.VISIBLE);
 			composerRow.setVisibility(View.GONE);
 			recordingOverlay.setVisibility(View.GONE);
@@ -1163,7 +1164,7 @@ public class GroupTrConversationActivity extends ZerionActivity
 		if (!mine) info.line(R.string.message_info_from, senderLabel(p));
 		info.line(R.string.message_info_sent,
 				com.professor.zerion.android.util.UiUtils.formatDateAbsolute(
-						this, p.getTimestamp()));
+						this, p.getShownTime()));
 		MessageState delivery = mine ? postAdapter.deliveryOf(
 				GroupTrPostAdapter.key(p)) : null;
 		if (delivery != null) {
@@ -1771,7 +1772,7 @@ public class GroupTrConversationActivity extends ZerionActivity
 	private void openMediaFullscreen(GroupTrPost p, byte[] bytes,
 			@Nullable String mime, boolean isVideo) {
 		MediaViewer.Item item = new MediaViewer.Item(bytes, mime)
-				.titled(senderLabel(p), p.getTimestamp())
+				.titled(senderLabel(p), p.getShownTime())
 				.secure(forceScreenshotProtection())
 				.from(MediaViewer.groupScope(groupId), MediaViewer.groupPost(
 						groupId, GroupTrPostAdapter.key(p)))

@@ -1,5 +1,6 @@
 package com.professor.zerion.android.contact.request;
 
+import com.professor.zerion.android.util.SenderText;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -273,7 +274,8 @@ public class RequestsController {
 	public void onReAddRefused(String name) {
 		if (undoBar == null) {
 			Snackbar.make(root, activity.getString(
-					R.string.requests_readd_needs_both_phones, name),
+					R.string.requests_readd_needs_both_phones,
+					SenderText.isolatedName(name)),
 					Snackbar.LENGTH_LONG).show();
 		}
 		reload();
@@ -438,7 +440,7 @@ public class RequestsController {
 		((TextView) v.findViewById(R.id.requestDetailTime))
 				.setText(formatDate(activity, r.getReceivedAt()));
 		TextView note = v.findViewById(R.id.requestDetailNote);
-		String text = r.getNote();
+		String text = SenderText.body(r.getNote()).trim();
 		com.professor.zerion.android.util.UiUtils.keepLinkActionsInApp(note);
 		if (text != null && !text.isEmpty()) {
 			note.setText(text);

@@ -1,5 +1,7 @@
 package com.professor.zerion.android.channel;
 
+import com.professor.zerion.android.util.DisplayNames;
+import com.professor.zerion.android.util.SenderText;
 import android.content.Context;
 import android.content.res.Resources;
 import android.os.Bundle;
@@ -139,13 +141,14 @@ public class ChannelListFragment extends BaseFragment
 		ioExecutor.execute(() -> {
 			List<HomeItem> items = new ArrayList<>();
 			HomeKeys keys = new HomeKeys();
-			for (String name : ownerDeletedNames()) {
-				items.add(new HomeNotice(keys.next("deleted", name),
+			for (String stored : ownerDeletedNames()) {
+				String name = SenderText.name(stored);
+				items.add(new HomeNotice(keys.next("deleted", stored),
 						name.isEmpty()
 						? res.getString(
 								R.string.channels_owner_deleted_notice_unnamed)
 						: res.getString(R.string.channels_owner_deleted_notice,
-								name), name));
+								DisplayNames.isolate(name)), stored));
 			}
 			List<HomeRow> rows = new ArrayList<>();
 			boolean failed = false;

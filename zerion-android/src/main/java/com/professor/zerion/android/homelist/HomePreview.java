@@ -1,5 +1,7 @@
 package com.professor.zerion.android.homelist;
 
+import com.professor.zerion.android.util.SenderText;
+
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import javax.annotation.Nullable;
@@ -15,7 +17,7 @@ public final class HomePreview {
 
 	public static String oneLine(@Nullable String text) {
 		if (text == null) return "";
-		String flat = text.replace('\n', ' ').replace('\r', ' ').trim();
+		String flat = SenderText.line(text);
 		if (flat.length() <= MAX_CHARS) return flat;
 		int end = MAX_CHARS;
 		if (Character.isHighSurrogate(flat.charAt(end - 1))) end--;
