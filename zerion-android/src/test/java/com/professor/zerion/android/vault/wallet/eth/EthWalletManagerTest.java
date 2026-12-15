@@ -3,6 +3,7 @@ package com.professor.zerion.android.vault.wallet.eth;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
 import com.professor.zerion.android.vault.InMemoryVault;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.WalletLockHooks;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.WalletStore;
@@ -54,12 +55,15 @@ public class EthWalletManagerTest {
 	private final EthEndpointConfig cfg = EthEndpointConfig.defaults();
 	private final EthNetFake.Node a = node();
 	private final EthNetFake.Node b = node();
+	private final EthNetFake.Node s = node();
 	private final EthNetFake net = new EthNetFake()
 			.on(cfg.readAEndpoint().url, a)
-			.on(cfg.readBEndpoint().url, b);
+			.on(cfg.readBEndpoint().url, b)
+			.on(cfg.sendEndpoint().url, s);
 	private final List<String> sendTags = new ArrayList<>();
 	private final List<String> priceTags = new ArrayList<>();
 	private final Steps steps = new Steps();
+	private final WalletCredential bitcoin;
 	private final EthWalletManager manager;
 
 	public EthWalletManagerTest() throws Exception {
@@ -67,7 +71,8 @@ public class EthWalletManagerTest {
 				new WalletStore(new InMemoryVault().manager));
 		WalletCredential credential = WalletCredential.forSection(
 				sectionSettings, clock::get, EthSettings.SECTION);
-		manager = new EthWalletManager(vault, store, credential,
+		bitcoin = new WalletCredential(sectionSettings, clock::get);
+		manager = new EthWalletManager(vault, store, credential, bitcoin,
 				new WalletBalanceCache(store, () -> vault.unlocked), net,
 				this::echo, (url, tag) -> {
 					priceTags.add(tag);
@@ -169,8 +174,6 @@ public class EthWalletManagerTest {
 		assertFalse(root.has("authHash"));
 		assertTrue(root.getJSONObject(EthSettings.SECTION)
 				.getJSONObject("_auth").has("authHash"));
-		WalletCredential bitcoin = new WalletCredential(sectionSettings,
-				clock::get);
 		assertFalse(bitcoin.exists());
 		bitcoin.setup("PASSWORD", "btc-secret".toCharArray());
 		assertTrue(bitcoin.exists());
@@ -180,11 +183,8 @@ public class EthWalletManagerTest {
 		assertFalse(manager.unlockSection("btc-secret".toCharArray()));
 		assertTrue(manager.unlockSection(PIN.toCharArray()));
 		assertTrue(bitcoin.matches("btc-secret".toCharArray()));
-		try {
-			manager.setupCredential("PIN", "1111".toCharArray());
-			fail();
-		} catch (EthWalletException expected) {
-		}
+		reason(EthWalletException.Reason.CREDENTIAL_EXISTS,
+				() -> manager.setupCredential("PIN", "1111".toCharArray()));
 		manager.changeCredential(PIN.toCharArray(), "PASSWORD",
 				"longer".toCharArray());
 		assertFalse(manager.credentialIsPin());
@@ -196,11 +196,11 @@ public class EthWalletManagerTest {
 	public void repeatedFailuresLockTheSection() throws Exception {
 		String id = createOpen(null);
 		reason(EthWalletException.Reason.WRONG_PASSWORD,
-				() -> manager.delete(id, "0000".toCharArray()));
+				() -> manager.delete(id, "0000".toCharArray(), null, false));
 		reason(EthWalletException.Reason.WRONG_PASSWORD,
-				() -> manager.delete(id, "0000".toCharArray()));
+				() -> manager.delete(id, "0000".toCharArray(), null, false));
 		reason(EthWalletException.Reason.SESSION_INVALIDATED,
-				() -> manager.delete(id, "0000".toCharArray()));
+				() -> manager.delete(id, "0000".toCharArray(), null, false));
 		assertFalse(manager.sectionUnlocked());
 		assertNull(manager.openWalletId());
 		assertEquals(1, store.wallets.size());
@@ -351,10 +351,14 @@ public class EthWalletManagerTest {
 		store.writeWalletSecret(id, EthJournalStore.JOURNAL_ITEM,
 				new byte[] {4});
 		manager.refreshBalances(id);
+		reason(EthWalletException.Reason.JOURNAL_UNREADABLE,
+				() -> manager.delete(id, PIN.toCharArray(), null, false));
 		reason(EthWalletException.Reason.WRONG_PASSWORD,
-				() -> manager.delete(id, "9999".toCharArray()));
+				() -> manager.delete(id, "9999".toCharArray(), null, true));
 		assertEquals(1, store.wallets.size());
-		manager.delete(id, PIN.toCharArray());
+		char[] pin = PIN.toCharArray();
+		manager.delete(id, pin, null, true);
+		assertArrayEquals(new char[4], pin);
 		assertTrue(store.wallets.isEmpty());
 		assertNull(store.readWalletSecret(id, EthJournalStore.JOURNAL_ITEM));
 		assertNull(new EthSettings(store).address(id));
@@ -409,5 +413,462 @@ public class EthWalletManagerTest {
 		assertTrue(Arrays.asList(id, plain).containsAll(
 				Arrays.asList(store.wallets.get(0).id,
 						store.wallets.get(1).id)));
+	}
+
+	private static final byte[] JOURNAL = {7, 7, 7};
+	private static final byte[] HISTORY = {8, 8};
+	private static final String FEE = "{\"base\":1}";
+
+	private EthWallet.SendRequest tenth() {
+		return new EthWallet.SendRequest(WalletBalanceCache.Asset.ETH,
+				EthFixture.DEST.toChecksumString(),
+				EthFixture.ETH.divide(BigInteger.TEN), false, false, null,
+				false);
+	}
+
+	private JSONObject ethSection() throws Exception {
+		return new JSONObject(store.settings)
+				.getJSONObject(EthSettings.SECTION);
+	}
+
+	private void putInEth(String key, JSONObject value) throws Exception {
+		JSONObject root = new JSONObject(store.settings);
+		root.getJSONObject(EthSettings.SECTION).put(key, value);
+		store.settings = root.toString();
+	}
+
+	private String seeded() throws Exception {
+		String id = createOpen("oldpass");
+		store.writeWalletSecret(id, EthJournalStore.JOURNAL_ITEM, JOURNAL);
+		store.writeWalletSecret(id, EthJournalStore.HISTORY_ITEM, HISTORY);
+		putInEth(EthWalletManager.FEE_KEY, new JSONObject().put(id, FEE));
+		return id;
+	}
+
+	private void resetHooks() {
+		store.failSettingsAt = -1;
+		store.settingsWrites = 0;
+		store.failAfter = -1;
+		store.writes = 0;
+		store.failDelete.clear();
+		store.failRemove.clear();
+	}
+
+	private void assertOnly(String id, String password) throws Exception {
+		List<WalletRecord> listed = manager.wallets();
+		assertEquals(1, listed.size());
+		assertEquals(id, listed.get(0).id);
+		assertEquals(1, store.wallets.size());
+		assertEquals(id, store.wallets.get(0).id);
+		JSONObject eth = ethSection();
+		assertFalse(eth.has(EthWalletManager.MOVE_KEY));
+		assertArrayEquals(JOURNAL, store.readWalletSecret(id,
+				EthJournalStore.JOURNAL_ITEM));
+		assertArrayEquals(HISTORY, store.readWalletSecret(id,
+				EthJournalStore.HISTORY_ITEM));
+		for (String key : store.secrets.keySet()) {
+			assertTrue(key, key.startsWith(id + "/"));
+		}
+		assertEquals(EthFixture.OWN, new EthSettings(store).address(id));
+		JSONObject fee = eth.getJSONObject(EthWalletManager.FEE_KEY);
+		assertEquals(1, fee.length());
+		assertEquals(FEE, fee.getString(id));
+		for (java.util.Iterator<String> k = eth.keys(); k.hasNext(); ) {
+			String key = k.next();
+			assertTrue(key, key.startsWith("_") || key.equals(id));
+		}
+		assertNotNull(store.loadMnemonicChars(id, password.toCharArray()));
+		assertNotNull(manager.open(id));
+	}
+
+	@Test
+	public void pollingDoesNotCountAsVaultActivity() throws Exception {
+		InMemoryVault memory = new InMemoryVault();
+		WalletStore backing = new WalletStore(memory.manager);
+		BtcWalletSettings both = new BtcWalletSettings(backing);
+		Steps own = new Steps();
+		EthWalletManager m = new EthWalletManager(memory.manager, backing,
+				WalletCredential.forSection(both, clock::get,
+						EthSettings.SECTION),
+				new WalletCredential(both, clock::get),
+				new WalletBalanceCache(backing, () -> memory.unlocked), net,
+				this::echo, (url, tag) -> "{\"error\":[],\"result\":{\"X\":"
+						+ "{\"c\":[\"1.00\",\"0.1\"]}}}",
+				own, wall::get, clock::get, bound -> bound / 2);
+		m.setupCredential("PIN", PIN.toCharArray());
+		assertTrue(m.unlockSection(PIN.toCharArray()));
+		String id = m.create("main", EthFakeStore.WORDS.toCharArray(), null);
+		m.open(id);
+		List<String> polled = new ArrayList<>();
+		m.startPolling(id, (w, bal) -> polled.add(w));
+		long before = memory.lastActivityTime;
+		own.run(0);
+		assertEquals(1, polled.size());
+		assertEquals(before, memory.lastActivityTime);
+		wall.addAndGet(EthWalletManager.PRICE_EVERY_MS * 2);
+		own.run(1);
+		assertEquals(2, polled.size());
+		assertEquals(before, memory.lastActivityTime);
+		assertNotNull(m.rates());
+		assertEquals(before, memory.lastActivityTime);
+		m.wallets();
+		assertNotEquals(before, memory.lastActivityTime);
+	}
+
+	@Test
+	public void deleteWaitsForPendingTransactionsUnlessAcknowledged()
+			throws Exception {
+		String id = createOpen(null);
+		manager.refreshBalances(id);
+		EthSendPlan plan = manager.prepare(id, tenth(), "USD");
+		manager.send(manager.authorize(plan, PIN.toCharArray(), null), plan);
+		char[] pin = PIN.toCharArray();
+		reason(EthWalletException.Reason.PENDING_TRANSACTIONS,
+				() -> manager.delete(id, pin, null, false));
+		assertArrayEquals(new char[4], pin);
+		assertEquals(1, store.wallets.size());
+		assertEquals(id, manager.openWalletId());
+		Map<WalletBalanceCache.Asset, BigInteger> known =
+				manager.lastKnownNonZeroBalances(id);
+		assertEquals(EthFixture.ETH, known.get(WalletBalanceCache.Asset.ETH));
+		for (BigInteger v : known.values()) assertEquals(1, v.signum());
+		manager.delete(id, PIN.toCharArray(), null, true);
+		assertTrue(store.wallets.isEmpty());
+		assertNull(store.readWalletSecret(id, EthJournalStore.JOURNAL_ITEM));
+	}
+
+	@Test
+	public void deleteNeedsTheWalletsOwnPasswordWhenItHasOne()
+			throws Exception {
+		String id = createOpen("walletpw");
+		reason(EthWalletException.Reason.EMPTY_PASSWORD,
+				() -> manager.delete(id, PIN.toCharArray(), null, false));
+		char[] wrong = "nottheone".toCharArray();
+		char[] pin = PIN.toCharArray();
+		reason(EthWalletException.Reason.WRONG_PASSWORD,
+				() -> manager.delete(id, pin, wrong, false));
+		assertArrayEquals(new char[9], wrong);
+		assertArrayEquals(new char[4], pin);
+		assertEquals(1, store.wallets.size());
+		assertTrue(manager.sectionUnlocked());
+		char[] right = "walletpw".toCharArray();
+		manager.delete(id, PIN.toCharArray(), right, false);
+		assertArrayEquals(new char[8], right);
+		assertTrue(store.wallets.isEmpty());
+	}
+
+	@Test
+	public void aClosedWalletWritesNothingAfterDelete() throws Exception {
+		String id = store.addWallet(WalletCoin.ETH, EthFakeStore.WORDS, null);
+		EthJournalStore journals = new EthJournalStore(store);
+		EthEndpointConfig.Health health = new EthEndpointConfig.Health();
+		EthWallet w = new EthWallet(id, EthFixture.OWN,
+				new EthNetworkSource(id, () -> cfg, () -> health, net,
+						this::echo, EthFeeGuard.inMemory()),
+				journals, null, null, wall::get);
+		w.close();
+		assertTrue(w.isClosed());
+		reason(EthWalletException.Reason.SESSION_INVALIDATED, w::poll);
+		assertTrue(store.secrets.isEmpty());
+		assertTrue(journals.writeHistory(id, EthHistory.empty()));
+		store.deleteWallet(id);
+		store.secrets.clear();
+		assertFalse(journals.writeHistory(id, EthHistory.empty()));
+		assertTrue(store.secrets.isEmpty());
+	}
+
+	@Test
+	public void pollingStopsWritingOnceTheWalletIsDeleted() throws Exception {
+		String id = createOpen(null);
+		List<String> polled = new ArrayList<>();
+		manager.startPolling(id, (w, bal) -> polled.add(w));
+		manager.delete(id, PIN.toCharArray(), null, false);
+		store.secrets.clear();
+		steps.runAll();
+		assertTrue(polled.isEmpty());
+		assertTrue(store.secrets.isEmpty());
+	}
+
+	@Test
+	public void aFailedPasswordChangeLeavesTheOldWalletWhole()
+			throws Exception {
+		String id = seeded();
+		String[] modes = {"marker", "journal", "settings", "fee", "delete"};
+		for (String mode : modes) {
+			resetHooks();
+			switch (mode) {
+				case "marker":
+					store.failSettingsAt = 0;
+					break;
+				case "journal":
+					store.failAfter = 1;
+					break;
+				case "settings":
+					store.failSettingsAt = 1;
+					break;
+				case "fee":
+					store.failSettingsAt = 2;
+					break;
+				default:
+					store.failDelete.add(id);
+					break;
+			}
+			char[] oldPw = "oldpass".toCharArray();
+			char[] newPw = "newpass".toCharArray();
+			try {
+				manager.changePassword(id, oldPw, newPw);
+				fail(mode);
+			} catch (EthWalletException e) {
+				assertEquals(mode, EthWalletException.Reason.STORAGE_FAILED,
+						e.reason());
+			}
+			assertArrayEquals(new char[7], oldPw);
+			assertArrayEquals(new char[7], newPw);
+			resetHooks();
+			assertOnly(id, "oldpass");
+			assertEquals(id, manager.openWalletId());
+		}
+	}
+
+	@Test
+	public void aPasswordChangeFinishesItsCleanupOnTheNextOpen()
+			throws Exception {
+		String id = seeded();
+		store.failRemove.add(id);
+		String newId = manager.changePassword(id, "oldpass".toCharArray(),
+				"newpass".toCharArray());
+		assertTrue(ethSection().has(EthWalletManager.MOVE_KEY));
+		assertNull(manager.openWalletId());
+		assertEquals(1, store.wallets.size());
+		assertEquals(newId, store.wallets.get(0).id);
+		reason(EthWalletException.Reason.MIGRATION_PENDING,
+				() -> manager.open(newId));
+		store.failRemove.clear();
+		assertOnly(newId, "newpass");
+		resetHooks();
+		String third = manager.changePassword(newId, "newpass".toCharArray(),
+				"thirdpass".toCharArray());
+		store.failSettingsAt = -1;
+		assertOnly(third, "thirdpass");
+		assertEquals(third, manager.openWalletId());
+		for (int at = 3; at <= 5; at++) {
+			String from = manager.openWalletId();
+			resetHooks();
+			store.failSettingsAt = at;
+			String to = manager.changePassword(from, "thirdpass".toCharArray(),
+					"thirdpass".toCharArray());
+			assertNotEquals(from, to);
+			resetHooks();
+			assertOnly(to, "thirdpass");
+		}
+	}
+
+	@Test
+	public void aPasswordChangeCutShortIsHealedFromTheMarker()
+			throws Exception {
+		String id = seeded();
+		EthSettings settings = new EthSettings(store);
+		String to = store.addWallet(WalletCoin.ETH, EthFakeStore.WORDS, "x");
+		putInEth(EthWalletManager.MOVE_KEY, new JSONObject().put(id, to));
+		assertEquals(1, manager.wallets().size());
+		assertOnly(id, "oldpass");
+		to = store.addWallet(WalletCoin.ETH, EthFakeStore.WORDS, "x");
+		store.writeWalletSecret(to, EthJournalStore.JOURNAL_ITEM, JOURNAL);
+		store.writeWalletSecret(to, EthJournalStore.HISTORY_ITEM, HISTORY);
+		settings.copy(id, to);
+		putInEth(EthWalletManager.MOVE_KEY, new JSONObject().put(id, to));
+		assertOnly(id, "oldpass");
+		to = store.addWallet(WalletCoin.ETH, EthFakeStore.WORDS, "x");
+		settings.copy(id, to);
+		store.deleteWallet(to);
+		putInEth(EthWalletManager.MOVE_KEY, new JSONObject().put(id, to));
+		assertOnly(id, "oldpass");
+		to = store.addWallet(WalletCoin.ETH, EthFakeStore.WORDS, "x");
+		store.failDelete.add(to);
+		putInEth(EthWalletManager.MOVE_KEY, new JSONObject().put(id, to));
+		List<WalletRecord> listed = manager.wallets();
+		assertEquals(1, listed.size());
+		assertEquals(id, listed.get(0).id);
+		String pendingTo = to;
+		reason(EthWalletException.Reason.MIGRATION_PENDING,
+				() -> manager.open(id));
+		reason(EthWalletException.Reason.MIGRATION_PENDING,
+				() -> manager.open(pendingTo));
+		reason(EthWalletException.Reason.MIGRATION_PENDING,
+				() -> manager.delete(id, PIN.toCharArray(), null, true));
+		store.failDelete.clear();
+		assertOnly(id, "oldpass");
+	}
+
+	@Test
+	public void aCutShortChangeRollsForwardOnceTheOldWalletIsGone()
+			throws Exception {
+		String id = seeded();
+		String to = store.addWallet(WalletCoin.ETH, EthFakeStore.WORDS, "x");
+		store.writeWalletSecret(to, EthJournalStore.JOURNAL_ITEM, JOURNAL);
+		store.writeWalletSecret(to, EthJournalStore.HISTORY_ITEM, HISTORY);
+		new EthSettings(store).copy(id, to);
+		putInEth(EthWalletManager.FEE_KEY,
+				new JSONObject().put(id, FEE).put(to, FEE));
+		putInEth(EthWalletManager.MOVE_KEY, new JSONObject().put(id, to));
+		store.deleteWallet(id);
+		assertOnly(to, "x");
+		String second = seededAgain(to);
+		assertNotNull(second);
+	}
+
+	private String seededAgain(String keep) throws Exception {
+		String to = store.addWallet(WalletCoin.ETH, EthFakeStore.WORDS, "y");
+		store.removeWalletSecret(keep, EthJournalStore.JOURNAL_ITEM);
+		store.writeWalletSecret(to, EthJournalStore.JOURNAL_ITEM, JOURNAL);
+		putInEth(EthWalletManager.MOVE_KEY, new JSONObject().put(keep, to));
+		manager.wallets();
+		assertEquals(1, store.wallets.size());
+		assertEquals(to, store.wallets.get(0).id);
+		assertArrayEquals(JOURNAL, store.readWalletSecret(to,
+				EthJournalStore.JOURNAL_ITEM));
+		assertEquals(EthFixture.OWN, new EthSettings(store).address(to));
+		assertFalse(ethSection().has(EthWalletManager.MOVE_KEY));
+		return to;
+	}
+
+	@Test
+	public void aSendNeedsASendEndpointRunByAnotherOperator()
+			throws Exception {
+		String id = createOpen(null);
+		assertTrue(manager.sendOperatorDistinct(id));
+		manager.saveNodeConfig(cfg.withSend("https://rpc2.publicnode.com"));
+		manager.refreshBalances(id);
+		assertFalse(manager.sendOperatorDistinct(id));
+		reason(EthWalletException.Reason.SEND_OPERATOR_NOT_DISTINCT,
+				() -> manager.prepare(id, tenth(), "USD"));
+		assertTrue(sendTags.isEmpty());
+	}
+
+	@Test
+	public void aSendEndpointOnAnotherChainIsNeverWrittenTo() throws Exception {
+		String id = createOpen(null);
+		s.chainId = 5;
+		EthSendPlan plan = manager.prepare(id, tenth(), "USD");
+		EthWallet.SendResult sent = manager.send(
+				manager.authorize(plan, PIN.toCharArray(), null), plan);
+		assertFalse(sent.anySent());
+		assertTrue(sendTags.isEmpty());
+		assertEquals(EthEndpointConfig.Health.State.WRONG_CHAIN,
+				manager.nodeState(cfg.sendEndpoint()));
+	}
+
+	@Test
+	public void savingNodeSettingsVoidsAnApprovedSend() throws Exception {
+		String id = createOpen(null);
+		EthSendPlan plan = manager.prepare(id, tenth(), "USD");
+		EthSendGate.Authorization auth = manager.authorize(plan,
+				PIN.toCharArray(), null);
+		manager.saveNodeConfig(cfg);
+		assertTrue(auth.isInvalidated());
+		try {
+			manager.send(auth, plan);
+			fail();
+		} catch (EthWalletException expected) {
+		}
+		assertTrue(sendTags.isEmpty());
+	}
+
+	@Test
+	public void reusingABitcoinPhraseNeedsTheBitcoinCredentialAndAsStrongAPassword()
+			throws Exception {
+		unlock();
+		String btc = store.addWallet(WalletCoin.BTC, EthFakeStore.WORDS,
+				"btcpass1");
+		char[] none = "anything".toCharArray();
+		reason(EthWalletException.Reason.WRONG_PASSWORD,
+				() -> manager.reuseBitcoinPhrase(btc, none,
+						"btcpass1".toCharArray(), "e",
+						"longerpass".toCharArray(), null));
+		assertArrayEquals(new char[8], none);
+		bitcoin.setup("PASSWORD", "btc-secret".toCharArray());
+		reason(EthWalletException.Reason.WRONG_PASSWORD,
+				() -> manager.reuseBitcoinPhrase(btc, "btc-wrong".toCharArray(),
+						"btcpass1".toCharArray(), "e",
+						"longerpass".toCharArray(), null));
+		reason(EthWalletException.Reason.WRONG_PASSWORD,
+				() -> manager.reuseBitcoinPhrase(btc,
+						"btc-secret".toCharArray(), "btcwrong".toCharArray(),
+						"e", "longerpass".toCharArray(), null));
+		reason(EthWalletException.Reason.WEAK_PASSWORD,
+				() -> manager.reuseBitcoinPhrase(btc,
+						"btc-secret".toCharArray(), "btcpass1".toCharArray(),
+						"e", null, null));
+		char[] shorter = "short".toCharArray();
+		reason(EthWalletException.Reason.WEAK_PASSWORD,
+				() -> manager.reuseBitcoinPhrase(btc,
+						"btc-secret".toCharArray(), "btcpass1".toCharArray(),
+						"e", shorter, null));
+		assertArrayEquals(new char[5], shorter);
+		assertEquals(1, store.wallets.size());
+		char[] cred = "btc-secret".toCharArray();
+		char[] btcPw = "btcpass1".toCharArray();
+		char[] ethPw = "longerpass".toCharArray();
+		String id = manager.reuseBitcoinPhrase(btc, cred, btcPw, "e", ethPw,
+				null);
+		assertArrayEquals(new char[10], cred);
+		assertArrayEquals(new char[8], btcPw);
+		assertArrayEquals(new char[10], ethPw);
+		assertEquals(EthFixture.OWN, new EthSettings(store).address(id));
+		String open = store.addWallet(WalletCoin.BTC, EthFakeStore.WORDS, null);
+		String plain = manager.reuseBitcoinPhrase(open,
+				"btc-secret".toCharArray(), null, "p", null, null);
+		assertEquals(EthFixture.OWN, new EthSettings(store).address(plain));
+		assertTrue(manager.sectionUnlocked());
+	}
+
+	@Test
+	public void theSectionCredentialHasATypeAndAMinimumLength()
+			throws Exception {
+		reason(EthWalletException.Reason.INVALID_CREDENTIAL,
+				() -> manager.setupCredential("PIN", "123".toCharArray()));
+		reason(EthWalletException.Reason.INVALID_CREDENTIAL,
+				() -> manager.setupCredential("PASSWORD", "12345".toCharArray()));
+		char[] other = "123456".toCharArray();
+		reason(EthWalletException.Reason.INVALID_CREDENTIAL,
+				() -> manager.setupCredential("PATTERN", other));
+		assertArrayEquals(new char[6], other);
+		assertFalse(manager.credentialExists());
+		manager.setupCredential("PIN", PIN.toCharArray());
+		assertTrue(manager.unlockSection(PIN.toCharArray()));
+		reason(EthWalletException.Reason.INVALID_CREDENTIAL,
+				() -> manager.changeCredential(PIN.toCharArray(), "PASSWORD",
+						"short".toCharArray()));
+		assertTrue(manager.credentialIsPin());
+		assertTrue(manager.unlockSection(PIN.toCharArray()));
+		assertEquals(4, EthWalletManager.MIN_PIN);
+		assertEquals(6, EthWalletManager.MIN_PASSWORD);
+	}
+
+	@Test
+	public void eachWalletKeepsItsOwnPriceCadence() throws Exception {
+		String first = createOpen(null);
+		String second = manager.create("two", EthFakeStore.WORDS.toCharArray(),
+				null);
+		manager.startPolling(first, (w, bal) -> { });
+		steps.run(0);
+		int afterFirst = priceTags.size();
+		assertTrue(afterFirst > 0);
+		wall.addAndGet(EthWalletManager.PRICE_EVERY_MS);
+		steps.run(1);
+		assertEquals(afterFirst, priceTags.size());
+		manager.open(second);
+		manager.startPolling(second, (w, bal) -> { });
+		steps.run(steps.tasks.size() - 1);
+		assertTrue(priceTags.size() > afterFirst);
+		for (int i = afterFirst; i < priceTags.size(); i++) {
+			assertEquals(EthTorIsolation.price(second), priceTags.get(i));
+		}
+		int afterSecond = priceTags.size();
+		manager.open(first);
+		manager.startPolling(first, (w, bal) -> { });
+		wall.addAndGet(EthWalletManager.PRICE_EVERY_MS / 2);
+		steps.run(steps.tasks.size() - 1);
+		assertTrue(priceTags.size() > afterSecond);
 	}
 }

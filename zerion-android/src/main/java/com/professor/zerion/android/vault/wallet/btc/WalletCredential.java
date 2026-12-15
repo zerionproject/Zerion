@@ -103,6 +103,25 @@ public final class WalletCredential {
 		}
 	}
 
+	public boolean setupIfAbsent(String type, char[] credential)
+			throws Exception {
+		byte[] salt = new byte[SALT_BYTES];
+		new SecureRandom().nextBytes(salt);
+		byte[] hash = pbkdf2(credential, salt, ITERATIONS, HASH_BYTES);
+		synchronized (settings.lock()) {
+			JSONObject root = settings.read();
+			JSONObject o = view(root);
+			if (o.has("authHash")) return false;
+			o.put("authType", type);
+			o.put("authSalt", Base64.encodeToString(salt, Base64.NO_WRAP));
+			o.put("authHash", Base64.encodeToString(hash, Base64.NO_WRAP));
+			o.put("authIter", ITERATIONS);
+			attach(root, o);
+			settings.write(root);
+			return true;
+		}
+	}
+
 	public boolean isPin() {
 		try {
 			synchronized (settings.lock()) {

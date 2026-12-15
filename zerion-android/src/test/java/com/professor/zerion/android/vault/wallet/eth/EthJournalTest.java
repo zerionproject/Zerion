@@ -1,6 +1,8 @@
 package com.professor.zerion.android.vault.wallet.eth;
 
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
+import com.professor.zerion.android.vault.wallet.WalletRecord;
 
 import org.junit.Test;
 
@@ -155,6 +157,8 @@ public class EthJournalTest {
 		EthFakeStore store = new EthFakeStore();
 		EthJournalStore js = new EthJournalStore(store);
 		EthSettings settings = new EthSettings(store);
+		store.wallets.add(new WalletRecord("old", WalletCoin.ETH, "Main", 1,
+				false));
 		settings.saveWallet("old", "Main", DEST, BigInteger.valueOf(42));
 		EthJournal journal = EthJournal.empty().put(record(1, 1));
 		js.writeDurably("old", journal);

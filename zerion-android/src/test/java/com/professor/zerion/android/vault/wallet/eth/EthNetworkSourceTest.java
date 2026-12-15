@@ -38,11 +38,13 @@ public class EthNetworkSourceTest {
 	private final EthNetFake.Node b = new EthNetFake.Node();
 	private final EthNetFake.Node f = new EthNetFake.Node();
 	private final EthNetFake.Node own = new EthNetFake.Node();
+	private final EthNetFake.Node send = new EthNetFake.Node();
 	private final EthNetFake net = new EthNetFake()
 			.on(cfg.readAEndpoint().url, a)
 			.on(cfg.readBEndpoint().url, b)
 			.on(cfg.fallbackReadEndpoint().url, f)
-			.on(OWN, own);
+			.on(OWN, own)
+			.on(cfg.sendEndpoint().url, send);
 	private final Sender sender = new Sender();
 	private final EthNetworkSource source = new EthNetworkSource(WALLET,
 			() -> cfg, () -> health, net, sender, EthFeeGuard.inMemory());
@@ -392,7 +394,48 @@ public class EthNetworkSourceTest {
 		assertFalse(sender.tags.get(0).equals(
 				EthTorIsolation.read(WALLET, cfg.readAEndpoint())));
 		assertTrue(sender.bodies.get(0).contains("eth_sendRawTransaction"));
-		assertTrue(net.calls.isEmpty());
+		assertEquals(1, net.calls.size());
+		EthNetFake.Call check = net.calls.get(0);
+		assertEquals(cfg.sendEndpoint().url, check.url);
+		assertEquals("eth_chainId", check.method);
+		assertTrue(check.tag.startsWith(EthTorIsolation.EPHEMERAL_PREFIX));
+		assertEquals(EthChainSource.Broadcast.Outcome.ACCEPTED,
+				source.broadcast(signed()).outcome);
+		assertEquals(1, net.calls.size());
+	}
+
+	@Test
+	public void aSendEndpointOnAnotherChainIsNeverWrittenTo() {
+		send.chainId = 5;
+		assertEquals(EthChainSource.Broadcast.Outcome.NOT_SENT,
+				source.broadcast(signed()).outcome);
+		assertEquals(EthChainSource.Broadcast.Outcome.NOT_SENT,
+				source.broadcast(signed()).outcome);
+		assertTrue(sender.urls.isEmpty());
+		assertEquals(EthEndpointConfig.Health.State.WRONG_CHAIN,
+				health.state(cfg.sendEndpoint()));
+	}
+
+	@Test
+	public void anUnreachableSendEndpointIsCheckedAgainBeforeTheNextSend() {
+		send.down = true;
+		assertEquals(EthChainSource.Broadcast.Outcome.NOT_SENT,
+				source.broadcast(signed()).outcome);
+		assertTrue(sender.urls.isEmpty());
+		send.down = false;
+		assertEquals(EthChainSource.Broadcast.Outcome.ACCEPTED,
+				source.broadcast(signed()).outcome);
+		assertEquals(1, sender.urls.size());
+	}
+
+	@Test
+	public void aSendEndpointRunByAReadOperatorIsRefused() {
+		assertTrue(source.sendOperatorDistinct());
+		cfg = cfg.withSend("https://rpc2.publicnode.com");
+		assertFalse(source.sendOperatorDistinct());
+		assertEquals(EthChainSource.Broadcast.Outcome.NOT_SENT,
+				source.broadcast(signed()).outcome);
+		assertTrue(sender.urls.isEmpty());
 	}
 
 	@Test

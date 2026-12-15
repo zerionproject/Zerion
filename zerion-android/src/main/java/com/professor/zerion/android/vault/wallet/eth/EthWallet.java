@@ -146,6 +146,7 @@ public final class EthWallet {
 	private final Set<EthTokens.Token> verified = new LinkedHashSet<>();
 	private final Set<EthTokens.Token> failed = new LinkedHashSet<>();
 	private EthBalances lastGood;
+	private volatile boolean closed;
 
 	public EthWallet(String walletId, EthAddress address, EthChainSource source,
 			EthJournalStore journals, @Nullable WalletBalanceCache cache,
@@ -433,9 +434,27 @@ public final class EthWallet {
 		}
 	}
 
+	void close() {
+		synchronized (EthJournalStore.lockFor(walletId)) {
+			closed = true;
+		}
+	}
+
+	public boolean isClosed() {
+		return closed;
+	}
+
+	private void requireOpen() throws EthWalletException {
+		if (closed) {
+			throw new EthWalletException(
+					EthWalletException.Reason.SESSION_INVALIDATED);
+		}
+	}
+
 	private SendResult sendLocked(EthSendGate gate,
 			EthSendGate.Authorization auth, EthSendPlan plan)
 			throws EthWalletException {
+		requireOpen();
 		EthJournal journal;
 		try {
 			if (!plan.walletId().equals(walletId) || !plan.sender().equals(own)) {
@@ -553,6 +572,7 @@ public final class EthWallet {
 	}
 
 	private EthJournal pollLocked() throws EthWalletException {
+		requireOpen();
 		EthJournal journal = usableJournal();
 		long now = clock.getAsLong();
 		EthJournal next = journal;
