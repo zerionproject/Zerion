@@ -98,6 +98,24 @@ public final class VaultHomeWallets {
 		return Collections.unmodifiableList(out);
 	}
 
+	static List<Row> closeCoin(List<Row> rows, WalletCoin closing) {
+		List<Row> out = new ArrayList<>();
+		for (WalletCoin coin : WalletCoin.values()) {
+			boolean any = false;
+			if (coin != closing) {
+				for (Row r : rows) {
+					if (r.coin != coin) continue;
+					out.add(r);
+					any = true;
+				}
+			}
+			if (!any) {
+				out.add(new Row(coin, null, "", State.CLOSED, 0, 0, 0, ""));
+			}
+		}
+		return Collections.unmodifiableList(out);
+	}
+
 	public static List<Row> rows(List<WalletRecord> wallets,
 			Map<String, WalletBalanceCache.Seen> seen,
 			@Nullable JSONObject settings, Fiat fiat,

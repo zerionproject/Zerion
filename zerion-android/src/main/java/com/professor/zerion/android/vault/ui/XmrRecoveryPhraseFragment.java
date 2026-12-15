@@ -245,6 +245,23 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 	}
 
 	@Override
+	public void onStart() {
+		super.onStart();
+		leaveIfSectionClosed();
+	}
+
+	void leaveIfSectionClosed() {
+		VaultViewModel vault = new ViewModelProvider(requireActivity(),
+				viewModelFactory).get(VaultViewModel.class);
+		if (!vault.moneroSessionValid()) {
+			clearSecrets();
+			if (viewModel != null) viewModel.closeSession();
+			vault.resetMoneroSession();
+			showNextFragment(VaultDashboardFragment.newInstance());
+		}
+	}
+
+	@Override
 	public void onDestroyView() {
 		clearSecrets();
 		quiz = null;

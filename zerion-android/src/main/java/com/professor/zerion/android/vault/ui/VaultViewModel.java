@@ -159,10 +159,25 @@ public class VaultViewModel extends AndroidViewModel {
 			new MutableLiveData<>();
 	private final MutableLiveData<String> moneroAuthState =
 			new MutableLiveData<>();
-	private final MutableLiveData<Event<Boolean>> sectionAuthChanged =
+	private final MutableLiveData<Event<Integer>> sectionAuthChanged =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<String>> sectionAuthError =
 			new MutableLiveData<>();
 	private volatile boolean moneroSectionUnlocked = false;
 	private volatile long moneroAuthGeneration = -1;
+	private final Object sectionLock = new Object();
+	private long walletResets = 0;
+	private long moneroResets = 0;
+	private volatile boolean btcAuthPin = false;
+	private volatile boolean xmrAuthPin = false;
+	static final String AUTH_SETUP = "setup";
+	static final String AUTH_VERIFY = "verify";
+	static final String AUTH_ADOPT = "adopt";
+	static final String AUTH_ERROR = "error";
+	static final int CHANGE_DENIED = 0;
+	static final int CHANGE_DONE = 1;
+	static final int CHANGE_FAILED = 2;
+	static final int CHANGE_RELOCKED = 3;
 
 	@Nullable
 	private final Provider<WalletFileWiper> walletFiles;
@@ -856,6 +871,9 @@ public class VaultViewModel extends AndroidViewModel {
 	public void authorizeSpSweep(char[] credential, String reviewedFingerprint) {
 		if (!sending.compareAndSet(false, true)) {
 			SecureMemory.shred(credential);
+			spSweepGate.clear();
+			walletError.postValue(new Event<>(getApplication()
+					.getString(R.string.uw2_send_busy)));
 			return;
 		}
 		BtcWallet w = openBtc;
@@ -949,9 +967,12 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	public void resetWalletSession() {
-		walletSectionUnlocked = false;
-		walletAuthGeneration = -1;
-		forgetHomeBalances();
+		synchronized (sectionLock) {
+			walletSectionUnlocked = false;
+			walletAuthGeneration = -1;
+			walletResets++;
+		}
+		forgetHomeBalances(WalletCoin.BTC);
 		closeBtcWallet();
 	}
 
@@ -967,14 +988,48 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	public void resetMoneroSession() {
-		moneroSectionUnlocked = false;
-		moneroAuthGeneration = -1;
-		forgetHomeBalances();
+		synchronized (sectionLock) {
+			moneroSectionUnlocked = false;
+			moneroAuthGeneration = -1;
+			moneroResets++;
+			com.professor.zerion.android.vault.wallet.xmr.MoneroSectionGuard
+					.close();
+		}
+		forgetHomeBalances(WalletCoin.XMR);
 	}
 
 	void resetWalletSections() {
 		resetWalletSession();
 		resetMoneroSession();
+		seenBalances.forgetMemory();
+	}
+
+	private long[] sectionTicket(WalletCoin coin) {
+		synchronized (sectionLock) {
+			return new long[] {vaultManager.getLockGeneration(),
+					coin == WalletCoin.XMR ? moneroResets : walletResets};
+		}
+	}
+
+	private boolean openSection(WalletCoin coin, long[] ticket) {
+		synchronized (sectionLock) {
+			if (!vaultManager.isUnlocked()
+					|| vaultManager.getLockGeneration() != ticket[0]) {
+				return false;
+			}
+			if (coin == WalletCoin.XMR) {
+				if (moneroResets != ticket[1]) return false;
+				moneroAuthGeneration = ticket[0];
+				moneroSectionUnlocked = true;
+				com.professor.zerion.android.vault.wallet.xmr
+						.MoneroSectionGuard.open(ticket[0]);
+			} else {
+				if (walletResets != ticket[1]) return false;
+				walletAuthGeneration = ticket[0];
+				walletSectionUnlocked = true;
+			}
+			return true;
+		}
 	}
 
 	public LiveData<Boolean> getMoneroGateGranted() {
@@ -993,8 +1048,17 @@ public class VaultViewModel extends AndroidViewModel {
 		moneroAuthState.postValue(null);
 	}
 
-	public LiveData<Event<Boolean>> getSectionAuthChanged() {
+	public LiveData<Event<Integer>> getSectionAuthChanged() {
 		return sectionAuthChanged;
+	}
+
+	public LiveData<Event<String>> getSectionAuthError() {
+		return sectionAuthError;
+	}
+
+	private void postStorageError() {
+		sectionAuthError.postValue(new Event<>(getApplication().getString(
+				R.string.uw2_section_storage_failed)));
 	}
 
 	public void beginMoneroAccess() {
@@ -1004,26 +1068,72 @@ public class VaultViewModel extends AndroidViewModel {
 		}
 		resetMoneroSession();
 		CRYPTO_EXECUTOR.execute(() -> {
-			boolean hasAuth = moneroCredential.exists();
-			moneroAuthState.postValue(hasAuth ? "verify" : "setup");
+			String state;
+			try {
+				if (moneroCredential.exists()) {
+					xmrAuthPin = moneroCredential.isPin();
+					state = AUTH_VERIFY;
+				} else if (walletCredential.exists()) {
+					xmrAuthPin = walletCredential.isPin();
+					state = AUTH_ADOPT;
+				} else {
+					state = AUTH_SETUP;
+				}
+			} catch (Throwable e) {
+				state = AUTH_ERROR;
+			}
+			moneroAuthState.postValue(state);
 		});
 	}
 
 	public void setupMoneroAuth(String type, char[] credential) {
+		long[] ticket = sectionTicket(WalletCoin.XMR);
 		walletGateBusy.postValue(true);
 		CRYPTO_EXECUTOR.execute(() -> {
 			try {
-				if (!vaultManager.isUnlocked() || moneroCredential.exists()) {
+				if (!vaultManager.isUnlocked() || moneroCredential.exists()
+						|| walletCredential.exists()) {
 					moneroGateGranted.postValue(false);
 					return;
 				}
 				moneroCredential.setup(type, credential);
-				moneroSectionUnlocked = true;
-				moneroAuthGeneration = vaultManager.getLockGeneration();
-				moneroGateGranted.postValue(true);
+				xmrAuthPin = "PIN".equals(type);
+				moneroGateGranted.postValue(
+						openSection(WalletCoin.XMR, ticket));
+			} catch (IllegalStateException e) {
+				moneroGateGranted.postValue(false);
 			} catch (Throwable e) {
-				walletError.postValue(new Event<>(getApplication().getString(
-						R.string.wallet_open_failed)));
+				postStorageError();
+			} finally {
+				SecureMemory.shred(credential);
+				walletGateBusy.postValue(false);
+			}
+		});
+	}
+
+	public void adoptMoneroAuth(char[] credential) {
+		long[] ticket = sectionTicket(WalletCoin.XMR);
+		walletGateBusy.postValue(true);
+		CRYPTO_EXECUTOR.execute(() -> {
+			try {
+				boolean ok = vaultManager.isUnlocked()
+						&& verifyWalletCredential(credential);
+				if (!ok) {
+					if (walletCredential.isThrottled()) {
+						walletError.postValue(new Event<>(getApplication()
+								.getString(R.string.wallet_auth_too_many)));
+					}
+					moneroGateGranted.postValue(false);
+					return;
+				}
+				moneroCredential.adoptFrom(walletCredential);
+				xmrAuthPin = moneroCredential.isPin();
+				moneroGateGranted.postValue(
+						openSection(WalletCoin.XMR, ticket));
+			} catch (IllegalStateException e) {
+				moneroGateGranted.postValue(false);
+			} catch (Throwable e) {
+				postStorageError();
 			} finally {
 				SecureMemory.shred(credential);
 				walletGateBusy.postValue(false);
@@ -1032,23 +1142,22 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	public boolean isMoneroAuthPin() {
-		return moneroCredential.isPin();
+		return xmrAuthPin;
 	}
 
 	public void verifyMoneroAuth(char[] credential) {
+		long[] ticket = sectionTicket(WalletCoin.XMR);
 		walletGateBusy.postValue(true);
 		CRYPTO_EXECUTOR.execute(() -> {
 			boolean ok = vaultManager.isUnlocked()
 					&& verifyMoneroCredential(credential);
 			SecureMemory.shred(credential);
-			if (ok) {
-				moneroSectionUnlocked = true;
-				moneroAuthGeneration = vaultManager.getLockGeneration();
-			} else if (moneroCredential.isThrottled()) {
+			boolean granted = ok && openSection(WalletCoin.XMR, ticket);
+			if (!ok && moneroCredential.isThrottled()) {
 				walletError.postValue(new Event<>(getApplication().getString(
 						R.string.wallet_auth_too_many)));
 			}
-			moneroGateGranted.postValue(ok);
+			moneroGateGranted.postValue(granted);
 			walletGateBusy.postValue(false);
 		});
 	}
@@ -1059,15 +1168,14 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	boolean sectionUsesPin(WalletCoin coin) {
-		return coin == WalletCoin.XMR ? moneroCredential.isPin()
-				: walletCredential.isPin();
+		return coin == WalletCoin.XMR ? xmrAuthPin : btcAuthPin;
 	}
 
 	public void changeSectionAuth(WalletCoin coin, char[] current, String type,
 			char[] next) {
 		walletGateBusy.postValue(true);
 		CRYPTO_EXECUTOR.execute(() -> {
-			boolean changed = false;
+			int result = CHANGE_DENIED;
 			try {
 				boolean open = sectionOpen(coin);
 				boolean ok = open && (coin == WalletCoin.XMR
@@ -1076,18 +1184,28 @@ public class VaultViewModel extends AndroidViewModel {
 				if (ok && sectionOpen(coin)) {
 					WalletCredential c = coin == WalletCoin.XMR
 							? moneroCredential : walletCredential;
-					c.setup(type, next);
-					changed = true;
-				} else if (open && sectionThrottled(coin)) {
+					try {
+						c.replace(type, next);
+						boolean pin = "PIN".equals(type);
+						if (coin == WalletCoin.XMR) {
+							xmrAuthPin = pin;
+						} else {
+							btcAuthPin = pin;
+						}
+						result = CHANGE_DONE;
+					} catch (Throwable e) {
+						result = CHANGE_FAILED;
+					}
+				} else if (!sectionOpen(coin)) {
+					result = CHANGE_RELOCKED;
+				} else if (sectionThrottled(coin)) {
 					walletError.postValue(new Event<>(getApplication()
 							.getString(R.string.wallet_auth_too_many)));
 				}
-			} catch (Throwable e) {
-				changed = false;
 			} finally {
 				SecureMemory.shred(current);
 				SecureMemory.shred(next);
-				sectionAuthChanged.postValue(new Event<>(changed));
+				sectionAuthChanged.postValue(new Event<>(result));
 				walletGateBusy.postValue(false);
 			}
 		});
@@ -1127,8 +1245,8 @@ public class VaultViewModel extends AndroidViewModel {
 
 	public void noteHomeBalance(String coin, @Nullable String shown) {
 		if (shown == null || shown.trim().isEmpty()) return;
-		if (!homeCoinOpen(coin)) return;
 		synchronized (homeBalanceByCoin) {
+			if (!homeCoinOpen(coin)) return;
 			homeBalanceByCoin.put(coin, shown);
 			homeBalances.postValue(new HashMap<>(homeBalanceByCoin));
 		}
@@ -1209,12 +1327,25 @@ public class VaultViewModel extends AndroidViewModel {
 		}
 	}
 
-	private void forgetHomeBalances() {
+	private long homeEpoch = 0;
+	private List<VaultHomeWallets.Row> shownHomeRows = VaultHomeWallets.closed();
+
+	private void forgetHomeBalances(WalletCoin coin) {
 		synchronized (homeBalanceByCoin) {
-			homeBalanceByCoin.clear();
-			homeBalances.postValue(new HashMap<>());
+			homeEpoch++;
+			homeBalanceByCoin.remove(coin == WalletCoin.XMR ? COIN_XMR
+					: COIN_BTC);
+			homeBalances.postValue(new HashMap<>(homeBalanceByCoin));
+			shownHomeRows = VaultHomeWallets.closeCoin(shownHomeRows, coin);
+			homeWallets.postValue(shownHomeRows);
 		}
-		forgetHomeWallets();
+	}
+
+	private void showHomeRows(List<VaultHomeWallets.Row> rows) {
+		synchronized (homeBalanceByCoin) {
+			shownHomeRows = rows;
+			homeWallets.postValue(rows);
+		}
 	}
 
 	private final com.professor.zerion.android.vault.wallet.WalletBalanceCache
@@ -1239,8 +1370,12 @@ public class VaultViewModel extends AndroidViewModel {
 
 	public void loadHomeWallets(
 			java.util.function.Predicate<String> moneroViewable) {
+		long epoch;
+		synchronized (homeBalanceByCoin) {
+			epoch = homeEpoch;
+		}
 		if (openSections().isEmpty()) {
-			homeWallets.postValue(VaultHomeWallets.closed());
+			showHomeRows(VaultHomeWallets.closed());
 			return;
 		}
 		long generation = vaultManager.getLockGeneration();
@@ -1248,10 +1383,14 @@ public class VaultViewModel extends AndroidViewModel {
 			Set<WalletCoin> open = openSections();
 			List<VaultHomeWallets.Row> rows =
 					readHomeWallets(moneroViewable, open);
-			boolean current = rows != null
-					&& openSections().containsAll(open)
-					&& generation == vaultManager.getLockGeneration();
-			homeWallets.postValue(current ? rows : VaultHomeWallets.closed());
+			synchronized (homeBalanceByCoin) {
+				if (homeEpoch != epoch) return;
+				boolean current = rows != null
+						&& openSections().containsAll(open)
+						&& generation == vaultManager.getLockGeneration();
+				shownHomeRows = current ? rows : VaultHomeWallets.closed();
+				homeWallets.postValue(shownHomeRows);
+			}
 		});
 	}
 
@@ -1312,7 +1451,13 @@ public class VaultViewModel extends AndroidViewModel {
 
 	private void forgetHomeWallets() {
 		seenBalances.forgetMemory();
-		homeWallets.postValue(VaultHomeWallets.closed());
+		synchronized (homeBalanceByCoin) {
+			homeEpoch++;
+			homeBalanceByCoin.clear();
+			homeBalances.postValue(new HashMap<>());
+			shownHomeRows = VaultHomeWallets.closed();
+			homeWallets.postValue(shownHomeRows);
+		}
 	}
 
 	public void beginWalletAccess() {
@@ -1322,12 +1467,23 @@ public class VaultViewModel extends AndroidViewModel {
 		}
 		resetWalletSession();
 		CRYPTO_EXECUTOR.execute(() -> {
-			boolean hasAuth = walletCredential.exists();
-			walletAuthState.postValue(hasAuth ? "verify" : "setup");
+			String state;
+			try {
+				if (walletCredential.exists()) {
+					btcAuthPin = walletCredential.isPin();
+					state = AUTH_VERIFY;
+				} else {
+					state = AUTH_SETUP;
+				}
+			} catch (Throwable e) {
+				state = AUTH_ERROR;
+			}
+			walletAuthState.postValue(state);
 		});
 	}
 
 	public void setupWalletAuth(String type, char[] credential) {
+		long[] ticket = sectionTicket(WalletCoin.BTC);
 		walletGateBusy.postValue(true);
 		CRYPTO_EXECUTOR.execute(() -> {
 			try {
@@ -1336,12 +1492,12 @@ public class VaultViewModel extends AndroidViewModel {
 					return;
 				}
 				walletCredential.setup(type, credential);
-				walletSectionUnlocked = true;
-				walletAuthGeneration = vaultManager.getLockGeneration();
-				walletGateGranted.postValue(true);
+				btcAuthPin = "PIN".equals(type);
+				walletGateGranted.postValue(openSection(WalletCoin.BTC, ticket));
+			} catch (IllegalStateException e) {
+				walletGateGranted.postValue(false);
 			} catch (Throwable e) {
-				walletError.postValue(new Event<>(getApplication().getString(
-						R.string.wallet_open_failed)));
+				postStorageError();
 			} finally {
 				SecureMemory.shred(credential);
 				walletGateBusy.postValue(false);
@@ -1350,21 +1506,22 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	public boolean isWalletAuthPin() {
-		return walletCredential.isPin();
+		return btcAuthPin;
 	}
 
 	public void verifyWalletAuth(char[] credential) {
+		long[] ticket = sectionTicket(WalletCoin.BTC);
 		walletGateBusy.postValue(true);
 		CRYPTO_EXECUTOR.execute(() -> {
-			boolean ok = verifyWalletCredential(credential);
-			if (ok) {
-				walletSectionUnlocked = true;
-				walletAuthGeneration = vaultManager.getLockGeneration();
-			} else if (walletCredential.isThrottled()) {
+			boolean ok = vaultManager.isUnlocked()
+					&& verifyWalletCredential(credential);
+			SecureMemory.shred(credential);
+			boolean granted = ok && openSection(WalletCoin.BTC, ticket);
+			if (!ok && walletCredential.isThrottled()) {
 				walletError.postValue(new Event<>(getApplication().getString(
 						R.string.wallet_auth_too_many)));
 			}
-			walletGateGranted.postValue(ok);
+			walletGateGranted.postValue(granted);
 			walletGateBusy.postValue(false);
 		});
 	}
@@ -1649,8 +1806,18 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	void dropReviewedPlans() {
-		sendGate.clear();
+		synchronized (sendGate) {
+			sendEpoch++;
+			sendGate.clear();
+		}
 		spSweepGate.clear();
+	}
+
+	private void dropSendPlan() {
+		synchronized (sendGate) {
+			sendEpoch++;
+			sendGate.clear();
+		}
 	}
 
 	public void closeBtcWallet() {
@@ -1729,6 +1896,7 @@ public class VaultViewModel extends AndroidViewModel {
 	private final com.professor.zerion.android.vault.wallet.btc.SendGate
 			sendGate = new com.professor.zerion.android.vault.wallet.btc
 			.SendGate();
+	private long sendEpoch = 0;
 	private final MutableLiveData<Event<SendReview>> walletSendReview =
 			new MutableLiveData<>();
 
@@ -1755,6 +1923,10 @@ public class VaultViewModel extends AndroidViewModel {
 	public void prepareSend(String toAddress, long amountSat, double feeRate,
 			boolean sweep, @Nullable java.util.Set<String> manualOutpoints,
 			boolean allowClusterMerge) {
+		long epoch;
+		synchronized (sendGate) {
+			epoch = sendEpoch;
+		}
 		walletBusy.postValue(true);
 		CRYPTO_EXECUTOR.execute(() -> {
 			try {
@@ -1778,10 +1950,13 @@ public class VaultViewModel extends AndroidViewModel {
 						walletPreparing.postValue(false);
 					}
 				}
-				sendGate.prepare(plan, w.walletId());
-				walletSendReview.postValue(new Event<>(
-						new SendReview(plan, w.analyzePlan(plan),
-								w.feeReview(feeRate))));
+				SendReview review = new SendReview(plan, w.analyzePlan(plan),
+						w.feeReview(feeRate));
+				synchronized (sendGate) {
+					if (sendEpoch != epoch) return;
+					sendGate.prepare(plan, w.walletId());
+					walletSendReview.postValue(new Event<>(review));
+				}
 			} catch (com.professor.zerion.android.vault.wallet.btc.privacy
 					.PrivacyMergeException e) {
 				walletMergePrompt.postValue(new MergePrompt(toAddress, amountSat,
@@ -1796,7 +1971,7 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	public void cancelSend() {
-		WALLET_EXECUTOR.execute(sendGate::clear);
+		dropSendPlan();
 	}
 
 	public static final class BtcSendOutcome {
@@ -1835,6 +2010,9 @@ public class VaultViewModel extends AndroidViewModel {
 	public void authorizeAndSend(char[] credential, String reviewedFingerprint) {
 		if (!sending.compareAndSet(false, true)) {
 			SecureMemory.shred(credential);
+			dropSendPlan();
+			postSendOutcome(BtcSendOutcome.FAILED, null,
+					getApplication().getString(R.string.uw2_send_busy));
 			return;
 		}
 		walletBusy.postValue(true);

@@ -28,6 +28,10 @@ public final class VaultProbeScreens {
 				@Nullable ViewGroup container, @Nullable Bundle state) {
 			return new View(requireContext());
 		}
+
+		@Override
+		void leaveIfSectionClosed() {
+		}
 	}
 
 	public static class ProbeVaultScreen extends BaseFragment {

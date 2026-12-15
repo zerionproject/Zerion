@@ -30,6 +30,12 @@ public class XmrViewModel extends AndroidViewModel {
 		return manager;
 	}
 
+	private boolean sectionOpen(char[]... secrets) {
+		if (manager.sectionOpen()) return true;
+		manager.refuseClosedSection(secrets);
+		return false;
+	}
+
 	public void refreshNow() {
 		manager.refreshNow();
 	}
@@ -62,7 +68,12 @@ public class XmrViewModel extends AndroidViewModel {
 
 	@androidx.annotation.Nullable
 	public char[] takeRecoverySeed(String walletId) {
-		return manager.takePendingSeed(walletId);
+		char[] seed = manager.takePendingSeed(walletId);
+		if (seed != null && !manager.sectionOpen()) {
+			java.util.Arrays.fill(seed, '\0');
+			return null;
+		}
+		return seed;
 	}
 
 	public LiveData<Boolean> getBackupVerified() {
@@ -130,10 +141,12 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void newReceiveAddress(String walletId) {
+		if (!sectionOpen()) return;
 		manager.newReceiveAddress(walletId);
 	}
 
 	public void showReceiveAddress(String walletId) {
+		if (!sectionOpen()) return;
 		manager.showReceiveAddress(walletId);
 	}
 
@@ -145,6 +158,10 @@ public class XmrViewModel extends AndroidViewModel {
 	public void prepareSendAll(String walletId, String walletLabel,
 			String destination, long capAtomic, int priority,
 			char[] walletPassword) {
+		if (!manager.sectionOpen()) {
+			manager.refuseClosedSectionSend(walletPassword);
+			return;
+		}
 		manager.prepareSendAll(walletId, walletLabel, destination, capAtomic,
 				priority, walletPassword);
 	}
@@ -183,15 +200,25 @@ public class XmrViewModel extends AndroidViewModel {
 	public void prepareSend(String walletId, String walletLabel,
 			String destination, long amountAtomic, int priority,
 			char[] walletPassword) {
+		if (!manager.sectionOpen()) {
+			manager.refuseClosedSectionSend(walletPassword);
+			return;
+		}
 		manager.prepareSend(walletId, walletLabel, destination, amountAtomic,
 				priority, walletPassword);
 	}
 
 	public void confirmSend(char[] walletPassword) {
+		if (!manager.sectionOpen()) {
+			manager.cancelSend();
+			manager.refuseClosedSectionSend(walletPassword);
+			return;
+		}
 		manager.confirmSend(walletPassword);
 	}
 
 	public void openWalletForView(String walletId) {
+		if (!sectionOpen()) return;
 		manager.openWalletForView(walletId);
 	}
 
@@ -216,36 +243,44 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void createWallet(String name, char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.createWallet(name, password);
 	}
 
 	public void importWallet(String name, char[] seed, long restoreHeight,
 			char[] password) {
+		if (!sectionOpen(seed, password)) return;
 		manager.importWallet(name, seed, restoreHeight, password);
 	}
 
 	public void openWallet(String walletId, char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.openWallet(walletId, password);
 	}
 
 	public void revealSeed(String walletId, char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.revealSeed(walletId, password);
 	}
 
 	public void renameWallet(String walletId, String newName, char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.renameWallet(walletId, newName, password);
 	}
 
 	public void deleteWallet(String walletId, char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.deleteWallet(walletId, password);
 	}
 
 	public void deleteWalletAcknowledgingUnresolvedSend(String walletId,
 			char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.deleteWallet(walletId, password, true);
 	}
 
 	public void releaseUnresolvedSend(String walletId, char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.releaseUnresolvedSend(walletId, password);
 	}
 
@@ -254,6 +289,7 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void rescan(String walletId, char[] password, long restoreHeight) {
+		if (!sectionOpen(password)) return;
 		manager.rescan(walletId, password, restoreHeight);
 	}
 
