@@ -3676,4 +3676,8 @@
 	<string name="uw_btc_receive_note">Давайте кожному платнику нову адресу, щоб їхні платежі не були пов\'язані.</string>
 	<string name="uw_btc_delete_subtitle_pin">Введіть PIN-код гаманців, щоб видалити цей гаманець з цього телефона. Це не можна скасувати.</string>
 	<string name="uw_btc_delete_subtitle_password">Введіть пароль гаманців, щоб видалити цей гаманець з цього телефона. Це не можна скасувати.</string>
+	<string name="uw2_section_adopt_subtitle">Введіть PIN-код або пароль Ваших гаманців Bitcoin. Відтепер він відкриває і Ваші гаманці Monero. Ви можете змінити його пізніше.</string>
+	<string name="uw2_section_storage_failed">Не вдалося зберегти PIN-код або пароль. Спробуйте ще раз.</string>
+	<string name="uw2_section_setup_refused">PIN-код або пароль уже встановлено. Введіть його, щоб відкрити ці гаманці.</string>
+	<string name="uw2_send_busy">Зараз надсилається інший платіж. Спробуйте ще раз, коли він завершиться.</string>
 </resources>

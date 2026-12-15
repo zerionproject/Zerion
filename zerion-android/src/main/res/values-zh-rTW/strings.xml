@@ -3464,4 +3464,8 @@
 	<string name="uw_btc_receive_note">給每位付款人一個新位址，這樣他們的付款不會被關聯起來。</string>
 	<string name="uw_btc_delete_subtitle_pin">輸入錢包 PIN，將此錢包從這支手機刪除。此操作無法復原。</string>
 	<string name="uw_btc_delete_subtitle_password">輸入錢包密碼，將此錢包從這支手機刪除。此操作無法復原。</string>
+	<string name="uw2_section_adopt_subtitle">請輸入 Bitcoin 錢包的 PIN 或密碼。今後它也會用於開啟 Monero 錢包。你可以稍後變更。</string>
+	<string name="uw2_section_storage_failed">無法儲存 PIN 或密碼。請重試。</string>
+	<string name="uw2_section_setup_refused">已設定 PIN 或密碼。請輸入它以開啟這些錢包。</string>
+	<string name="uw2_send_busy">正在傳送另一筆付款。請在完成後重試。</string>
 </resources>

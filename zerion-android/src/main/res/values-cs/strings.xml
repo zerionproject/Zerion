@@ -3676,4 +3676,8 @@
 	<string name="uw_btc_receive_note">Každému plátci dejte novou adresu, aby se jeho platby nespojily.</string>
 	<string name="uw_btc_delete_subtitle_pin">Zadejte PIN peněženek a odstraňte tuto peněženku z tohoto telefonu. Nelze to vrátit zpět.</string>
 	<string name="uw_btc_delete_subtitle_password">Zadejte heslo peněženek a odstraňte tuto peněženku z tohoto telefonu. Nelze to vrátit zpět.</string>
+	<string name="uw2_section_adopt_subtitle">Zadejte PIN nebo heslo svých peněženek Bitcoin. Odteď otevírá i vaše peněženky Monero. Můžete jej později změnit.</string>
+	<string name="uw2_section_storage_failed">PIN nebo heslo se nepodařilo uložit. Zkuste to znovu.</string>
+	<string name="uw2_section_setup_refused">PIN nebo heslo už je nastaveno. Zadejte jej pro otevření těchto peněženek.</string>
+	<string name="uw2_send_busy">Odesílá se jiná platba. Zkuste to znovu, až skončí.</string>
 </resources>

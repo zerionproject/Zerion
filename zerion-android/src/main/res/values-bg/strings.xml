@@ -3528,4 +3528,8 @@
 	<string name="uw_btc_receive_note">Давай на всеки платец нов адрес, за да не се свързват плащанията им.</string>
 	<string name="uw_btc_delete_subtitle_pin">Въведи PIN на портфейлите, за да изтриеш този портфейл от този телефон. Това не може да се отмени.</string>
 	<string name="uw_btc_delete_subtitle_password">Въведи паролата на портфейлите, за да изтриеш този портфейл от този телефон. Това не може да се отмени.</string>
+	<string name="uw2_section_adopt_subtitle">Въведи PIN или парола на твоите Bitcoin портфейли. Оттук нататък тя отваря и твоите Monero портфейли. Можеш да я промениш по-късно.</string>
+	<string name="uw2_section_storage_failed">PIN или паролата не можа да се запази. Опитай отново.</string>
+	<string name="uw2_section_setup_refused">Вече е зададен PIN или парола. Въведи го, за да отвориш тези портфейли.</string>
+	<string name="uw2_send_busy">Изпраща се друго плащане. Опитай отново, когато приключи.</string>
 </resources>

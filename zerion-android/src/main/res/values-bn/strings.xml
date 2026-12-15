@@ -3533,4 +3533,8 @@
 	<string name="uw_btc_receive_note">প্রত্যেক প্রদানকারীকে নতুন ঠিকানা দিন, যাতে তাদের পেমেন্টগুলো একসঙ্গে যুক্ত না হয়।</string>
 	<string name="uw_btc_delete_subtitle_pin">এই ফোন থেকে এই ওয়ালেট মুছতে ওয়ালেটের PIN লিখুন। এটি আর ফেরানো যায় না।</string>
 	<string name="uw_btc_delete_subtitle_password">এই ফোন থেকে এই ওয়ালেট মুছতে ওয়ালেটের পাসওয়ার্ড লিখুন। এটি আর ফেরানো যায় না।</string>
+	<string name="uw2_section_adopt_subtitle">আপনার Bitcoin ওয়ালেটের PIN বা পাসওয়ার্ড লিখুন। এখন থেকে এটি আপনার Monero ওয়ালেটও খুলবে। পরে এটি পরিবর্তন করতে পারবেন।</string>
+	<string name="uw2_section_storage_failed">PIN বা পাসওয়ার্ড সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।</string>
+	<string name="uw2_section_setup_refused">একটি PIN বা পাসওয়ার্ড আগে থেকেই সেট করা আছে। এই ওয়ালেটগুলো খুলতে সেটি লিখুন।</string>
+	<string name="uw2_send_busy">আরেকটি পেমেন্ট পাঠানো হচ্ছে। শেষ হলে আবার চেষ্টা করুন।</string>
 </resources>

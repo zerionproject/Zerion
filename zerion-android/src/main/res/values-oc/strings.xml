@@ -3515,4 +3515,8 @@
 	<string name="uw_btc_receive_note">Donatz a cada pagaire una adreça novèla per que lors pagaments siguen pas ligats entre eles.</string>
 	<string name="uw_btc_delete_subtitle_pin">Picatz lo còdi PIN de las portafuèlhas per suprimir aquesta portafuèlha d’aqueste telefòn. Aquò se pòt pas anullar.</string>
 	<string name="uw_btc_delete_subtitle_password">Picatz lo senhal de las portafuèlhas per suprimir aquesta portafuèlha d’aqueste telefòn. Aquò se pòt pas anullar.</string>
+	<string name="uw2_section_adopt_subtitle">Picatz lo còdi PIN o lo senhal de vòstras portafuèlhas Bitcoin. D\'ara enlà dobrís tanben vòstras portafuèlhas Monero. Lo podètz cambiar mai tard.</string>
+	<string name="uw2_section_storage_failed">Impossible d\'enregistrar lo còdi PIN o lo senhal. Tornatz ensajar.</string>
+	<string name="uw2_section_setup_refused">Un còdi PIN o un senhal es ja definit. Picatz-lo per dobrir aquestas portafuèlhas.</string>
+	<string name="uw2_send_busy">Un autre paga es en cors d\'enviament. Tornatz ensajar quand serà acabat.</string>
 </resources>

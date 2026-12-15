@@ -3676,4 +3676,8 @@
 	<string name="uw_btc_receive_note">Podawaj każdemu płatnikowi nowy adres, aby ich płatności nie były ze sobą powiązane.</string>
 	<string name="uw_btc_delete_subtitle_pin">Wpisz PIN do portfeli, aby usunąć ten portfel z tego telefonu. Tej operacji nie można cofnąć.</string>
 	<string name="uw_btc_delete_subtitle_password">Wpisz hasło do portfeli, aby usunąć ten portfel z tego telefonu. Tej operacji nie można cofnąć.</string>
+	<string name="uw2_section_adopt_subtitle">Wpisz PIN lub hasło swoich portfeli Bitcoin. Od teraz otwiera ono także Twoje portfele Monero. Możesz je później zmienić.</string>
+	<string name="uw2_section_storage_failed">Nie udało się zapisać PIN-u lub hasła. Spróbuj ponownie.</string>
+	<string name="uw2_section_setup_refused">PIN lub hasło jest już ustawione. Wpisz je, aby otworzyć te portfele.</string>
+	<string name="uw2_send_busy">Trwa wysyłanie innej płatności. Spróbuj ponownie, gdy się zakończy.</string>
 </resources>

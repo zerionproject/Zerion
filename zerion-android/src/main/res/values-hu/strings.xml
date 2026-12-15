@@ -3535,4 +3535,8 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="uw_btc_receive_note">Minden fizetőnek adjon új címet, hogy a befizetéseik ne legyenek összekapcsolhatók.</string>
 	<string name="uw_btc_delete_subtitle_pin">A pénztárca telefonról való törléséhez adja meg a pénztárcák PIN-kódját. Ez nem vonható vissza.</string>
 	<string name="uw_btc_delete_subtitle_password">A pénztárca telefonról való törléséhez adja meg a pénztárcák jelszavát. Ez nem vonható vissza.</string>
+	<string name="uw2_section_adopt_subtitle">Adja meg a Bitcoin-pénztárcái PIN-kódját vagy jelszavát. Mostantól a Monero-pénztárcáit is ez nyitja meg. Később módosíthatja.</string>
+	<string name="uw2_section_storage_failed">A PIN-kódot vagy a jelszót nem sikerült menteni. Próbálja újra.</string>
+	<string name="uw2_section_setup_refused">PIN-kód vagy jelszó már be van állítva. Adja meg a pénztárcák megnyitásához.</string>
+	<string name="uw2_send_busy">Egy másik fizetés küldése folyamatban van. Próbálja újra, amikor végzett.</string>
 </resources>

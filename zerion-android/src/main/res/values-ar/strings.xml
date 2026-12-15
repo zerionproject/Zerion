@@ -3827,4 +3827,8 @@
 	<string name="uw_btc_receive_note">أعطِ كل شخص يدفع لك عنوانًا جديدًا حتى لا تترابط دفعاتهم.</string>
 	<string name="uw_btc_delete_subtitle_pin">أدخل رمز PIN للمحافظ لحذف هذه المحفظة من هذا الهاتف. لا يمكن التراجع عن ذلك.</string>
 	<string name="uw_btc_delete_subtitle_password">أدخل كلمة مرور المحافظ لحذف هذه المحفظة من هذا الهاتف. لا يمكن التراجع عن ذلك.</string>
+	<string name="uw2_section_adopt_subtitle">أدخل رمز PIN أو كلمة مرور محافظ Bitcoin. من الآن سيفتح أيضًا محافظ Monero. يمكنك تغييره لاحقًا.</string>
+	<string name="uw2_section_storage_failed">تعذّر حفظ رمز PIN أو كلمة المرور. حاول مرة أخرى.</string>
+	<string name="uw2_section_setup_refused">تم تعيين رمز PIN أو كلمة مرور بالفعل. أدخله لفتح هذه المحافظ.</string>
+	<string name="uw2_send_busy">يجري إرسال دفعة أخرى. حاول مرة أخرى بعد اكتمالها.</string>
 </resources>

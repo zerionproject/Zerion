@@ -3542,4 +3542,8 @@
 	<string name="uw_btc_receive_note">Gib jedem Zahlenden eine neue Adresse, damit seine Zahlungen nicht verknüpft werden.</string>
 	<string name="uw_btc_delete_subtitle_pin">Gib die Wallet-PIN ein, um diese Wallet von diesem Telefon zu löschen. Das kann nicht rückgängig gemacht werden.</string>
 	<string name="uw_btc_delete_subtitle_password">Gib das Wallet-Passwort ein, um diese Wallet von diesem Telefon zu löschen. Das kann nicht rückgängig gemacht werden.</string>
+	<string name="uw2_section_adopt_subtitle">Gib die PIN oder das Passwort deiner Bitcoin-Wallets ein. Ab jetzt öffnet sie auch deine Monero-Wallets. Du kannst sie später ändern.</string>
+	<string name="uw2_section_storage_failed">Die PIN oder das Passwort konnte nicht gespeichert werden. Versuche es erneut.</string>
+	<string name="uw2_section_setup_refused">Eine PIN oder ein Passwort ist bereits festgelegt. Gib sie ein, um diese Wallets zu öffnen.</string>
+	<string name="uw2_send_busy">Eine andere Zahlung wird gerade gesendet. Versuche es erneut, wenn sie fertig ist.</string>
 </resources>

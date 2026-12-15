@@ -3530,4 +3530,8 @@
 	<string name="uw_btc_receive_note">Gefðu hverjum greiðanda nýtt vistfang svo greiðslur þeirra tengist ekki.</string>
 	<string name="uw_btc_delete_subtitle_pin">Sláðu inn PIN-númer veskjanna til að eyða þessu veski úr þessum síma. Ekki er hægt að afturkalla þetta.</string>
 	<string name="uw_btc_delete_subtitle_password">Sláðu inn lykilorð veskjanna til að eyða þessu veski úr þessum síma. Ekki er hægt að afturkalla þetta.</string>
+	<string name="uw2_section_adopt_subtitle">Sláðu inn PIN-númer eða lykilorð Bitcoin-veskjanna þinna. Héðan í frá opnar það líka Monero-veskin þín. Þú getur breytt því síðar.</string>
+	<string name="uw2_section_storage_failed">Ekki tókst að vista PIN-númerið eða lykilorðið. Reyndu aftur.</string>
+	<string name="uw2_section_setup_refused">PIN-númer eða lykilorð er þegar stillt. Sláðu það inn til að opna þessi veski.</string>
+	<string name="uw2_send_busy">Verið er að senda aðra greiðslu. Reyndu aftur þegar henni er lokið.</string>
 </resources>

@@ -3536,4 +3536,8 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="uw_btc_receive_note">Geef elke betaler een nieuw adres, zodat hun betalingen niet aan elkaar gekoppeld worden.</string>
 	<string name="uw_btc_delete_subtitle_pin">Voer de pincode voor de portemonnees in om deze portemonnee van deze telefoon te verwijderen. Dit kan niet ongedaan worden gemaakt.</string>
 	<string name="uw_btc_delete_subtitle_password">Voer het wachtwoord voor de portemonnees in om deze portemonnee van deze telefoon te verwijderen. Dit kan niet ongedaan worden gemaakt.</string>
+	<string name="uw2_section_adopt_subtitle">Voer de pincode of het wachtwoord van je Bitcoin-portemonnees in. Vanaf nu opent het ook je Monero-portemonnees. Je kunt het later wijzigen.</string>
+	<string name="uw2_section_storage_failed">De pincode of het wachtwoord kon niet worden opgeslagen. Probeer het opnieuw.</string>
+	<string name="uw2_section_setup_refused">Er is al een pincode of wachtwoord ingesteld. Voer het in om deze portemonnees te openen.</string>
+	<string name="uw2_send_busy">Er wordt al een andere betaling verstuurd. Probeer het opnieuw als die klaar is.</string>
 </resources>

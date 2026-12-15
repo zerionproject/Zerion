@@ -3625,4 +3625,8 @@
 	<string name="uw_btc_receive_note">יש לתת לכל משלם כתובת חדשה כדי שהתשלומים שלהם לא יקושרו זה לזה.</string>
 	<string name="uw_btc_delete_subtitle_pin">יש להזין את ה-PIN של הארנקים כדי למחוק את הארנק הזה מהטלפון הזה. אי אפשר לבטל זאת.</string>
 	<string name="uw_btc_delete_subtitle_password">יש להזין את סיסמת הארנקים כדי למחוק את הארנק הזה מהטלפון הזה. אי אפשר לבטל זאת.</string>
+	<string name="uw2_section_adopt_subtitle">יש להזין את ה-PIN או הסיסמה של ארנקי Bitcoin שלך. מעכשיו הם פותחים גם את ארנקי Monero שלך. אפשר לשנות אותם מאוחר יותר.</string>
+	<string name="uw2_section_storage_failed">לא ניתן היה לשמור את ה-PIN או הסיסמה. יש לנסות שוב.</string>
+	<string name="uw2_section_setup_refused">PIN או סיסמה כבר הוגדרו. יש להזין אותם כדי לפתוח את הארנקים האלה.</string>
+	<string name="uw2_send_busy">תשלום אחר נשלח כרגע. יש לנסות שוב כשהוא יסתיים.</string>
 </resources>

@@ -3463,4 +3463,8 @@
 	<string name="uw_btc_receive_note">Da a cada pagador una direición nueva pa que los sos pagos nun queden enllazaos.</string>
 	<string name="uw_btc_delete_subtitle_pin">Introduz el PIN de les carteres pa desaniciar esta cartera d\'esti teléfonu. Esto nun se pue desfacer.</string>
 	<string name="uw_btc_delete_subtitle_password">Introduz la contraseña de les carteres pa desaniciar esta cartera d\'esti teléfonu. Esto nun se pue desfacer.</string>
+	<string name="uw2_section_adopt_subtitle">Introduz el PIN o la contraseña de les tos carteres Bitcoin. Dende agora tamién abre les tos carteres Monero. Pues camudalo más sero.</string>
+	<string name="uw2_section_storage_failed">Nun se pudo guardar el PIN o la contraseña. Inténtalo otra vegada.</string>
+	<string name="uw2_section_setup_refused">Ya hai un PIN o una contraseña establecíos. Introduzlos pa abrir estes carteres.</string>
+	<string name="uw2_send_busy">Ta unviándose otru pagu. Inténtalo otra vegada cuando acabe.</string>
 </resources>

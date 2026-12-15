@@ -3510,4 +3510,8 @@
 	<string name="uw_btc_receive_note">Anna jokaiselle maksajalle uusi osoite, jotta heidän maksujaan ei yhdistetä toisiinsa.</string>
 	<string name="uw_btc_delete_subtitle_pin">Poista tämä lompakko tästä puhelimesta antamalla lompakoiden PIN. Tätä ei voi perua.</string>
 	<string name="uw_btc_delete_subtitle_password">Poista tämä lompakko tästä puhelimesta antamalla lompakoiden salasana. Tätä ei voi perua.</string>
+	<string name="uw2_section_adopt_subtitle">Anna Bitcoin-lompakoidesi PIN tai salasana. Tästä lähtien se avaa myös Monero-lompakkosi. Voit vaihtaa sen myöhemmin.</string>
+	<string name="uw2_section_storage_failed">PIN-koodin tai salasanan tallennus epäonnistui. Yritä uudelleen.</string>
+	<string name="uw2_section_setup_refused">PIN tai salasana on jo asetettu. Anna se avataksesi nämä lompakot.</string>
+	<string name="uw2_send_busy">Toista maksua lähetetään parhaillaan. Yritä uudelleen, kun se on valmis.</string>
 </resources>

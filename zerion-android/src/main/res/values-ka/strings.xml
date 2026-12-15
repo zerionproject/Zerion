@@ -3532,4 +3532,8 @@
 	<string name="uw_btc_receive_note">თითოეულ გადამხდელს მიეცით ახალი მისამართი, რომ მათი გადახდები ერთმანეთს არ დაუკავშირდეს.</string>
 	<string name="uw_btc_delete_subtitle_pin">ამ საფულის ამ ტელეფონიდან წასაშლელად შეიყვანეთ საფულეების PIN. ამის გაუქმება შეუძლებელია.</string>
 	<string name="uw_btc_delete_subtitle_password">ამ საფულის ამ ტელეფონიდან წასაშლელად შეიყვანეთ საფულეების პაროლი. ამის გაუქმება შეუძლებელია.</string>
+	<string name="uw2_section_adopt_subtitle">შეიყვანეთ თქვენი Bitcoin საფულეების PIN ან პაროლი. ამიერიდან ის თქვენს Monero საფულეებსაც გახსნის. მოგვიანებით შეგიძლიათ შეცვალოთ.</string>
+	<string name="uw2_section_storage_failed">PIN-ის ან პაროლის შენახვა ვერ მოხერხდა. სცადეთ ხელახლა.</string>
+	<string name="uw2_section_setup_refused">PIN ან პაროლი უკვე დაყენებულია. შეიყვანეთ ის ამ საფულეების გასახსნელად.</string>
+	<string name="uw2_send_busy">სხვა გადახდა იგზავნება. სცადეთ ხელახლა, როცა დასრულდება.</string>
 </resources>

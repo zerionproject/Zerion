@@ -3679,4 +3679,8 @@
 	<string name="uw_btc_receive_note">Roit ur chomlec\'h nevez da bep paeer, evit na vo ket staget o fae-mañ an eil d\'egile.</string>
 	<string name="uw_btc_delete_subtitle_pin">Skrivit PIN ar yalc\'hoù evit dilemel ar yalc\'h-mañ eus ar pellgomzer-mañ. Ne c\'haller ket dizober.</string>
 	<string name="uw_btc_delete_subtitle_password">Skrivit ger-tremen ar yalc\'hoù evit dilemel ar yalc\'h-mañ eus ar pellgomzer-mañ. Ne c\'haller ket dizober.</string>
+	<string name="uw2_section_adopt_subtitle">Skrivit PIN pe ger-tremen ho yalc\'hoù Bitcoin. A-vremañ e tigor ivez ho yalc\'hoù Monero. Gallout a rit e cheñch diwezhatoc\'h.</string>
+	<string name="uw2_section_storage_failed">Ne c\'haller ket enrollañ ar PIN pe ar ger-tremen. Klaskit en-dro.</string>
+	<string name="uw2_section_setup_refused">Un PIN pe ur ger-tremen zo termenet dija. Skrivit anezhañ evit digeriñ ar yalc\'hoù-mañ.</string>
+	<string name="uw2_send_busy">Un dioc\'h all zo o vezañ kaset. Klaskit en-dro pa vo echu.</string>
 </resources>

@@ -3535,4 +3535,8 @@
 	<string name="uw_btc_receive_note">Gi hver som betaler deg en ny adresse, så betalingene deres ikke blir koblet sammen.</string>
 	<string name="uw_btc_delete_subtitle_pin">Skriv inn PIN-koden for lommebøkene for å slette denne lommeboken fra denne telefonen. Dette kan ikke angres.</string>
 	<string name="uw_btc_delete_subtitle_password">Skriv inn passordet for lommebøkene for å slette denne lommeboken fra denne telefonen. Dette kan ikke angres.</string>
+	<string name="uw2_section_adopt_subtitle">Skriv inn PIN-koden eller passordet for Bitcoin-lommebøkene dine. Fra nå av åpner det også Monero-lommebøkene dine. Du kan endre det senere.</string>
+	<string name="uw2_section_storage_failed">Kunne ikke lagre PIN-koden eller passordet. Prøv igjen.</string>
+	<string name="uw2_section_setup_refused">En PIN-kode eller et passord er allerede satt. Skriv det inn for å åpne disse lommebøkene.</string>
+	<string name="uw2_send_busy">En annen betaling sendes. Prøv igjen når den er ferdig.</string>
 </resources>

@@ -3614,4 +3614,8 @@
 	<string name="uw_btc_receive_note">Da a cada pagador una dirección nueva para que sus pagos no queden vinculados.</string>
 	<string name="uw_btc_delete_subtitle_pin">Introduce el PIN de los monederos para eliminar este monedero de este teléfono. No se puede deshacer.</string>
 	<string name="uw_btc_delete_subtitle_password">Introduce la contraseña de los monederos para eliminar este monedero de este teléfono. No se puede deshacer.</string>
+	<string name="uw2_section_adopt_subtitle">Introduce el PIN o la contraseña de tus monederos Bitcoin. A partir de ahora también abre tus monederos Monero. Puedes cambiarlo más tarde.</string>
+	<string name="uw2_section_storage_failed">No se pudo guardar el PIN o la contraseña. Inténtalo de nuevo.</string>
+	<string name="uw2_section_setup_refused">Ya hay un PIN o una contraseña establecidos. Introdúcelos para abrir estos monederos.</string>
+	<string name="uw2_send_busy">Se está enviando otro pago. Inténtalo de nuevo cuando termine.</string>
 </resources>

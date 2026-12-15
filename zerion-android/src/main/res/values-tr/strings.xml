@@ -3537,4 +3537,8 @@
 	<string name="uw_btc_receive_note">Ödemelerin birbirine bağlanmaması için her ödeme yapana yeni bir adres verin.</string>
 	<string name="uw_btc_delete_subtitle_pin">Bu cüzdanı bu telefondan silmek için cüzdanların PIN\'ini girin. Bu geri alınamaz.</string>
 	<string name="uw_btc_delete_subtitle_password">Bu cüzdanı bu telefondan silmek için cüzdanların parolasını girin. Bu geri alınamaz.</string>
+	<string name="uw2_section_adopt_subtitle">Bitcoin cüzdanlarınızın PIN\'ini veya parolasını girin. Bundan sonra Monero cüzdanlarınızı da açar. Daha sonra değiştirebilirsiniz.</string>
+	<string name="uw2_section_storage_failed">PIN veya parola kaydedilemedi. Tekrar deneyin.</string>
+	<string name="uw2_section_setup_refused">Bir PIN veya parola zaten ayarlanmış. Bu cüzdanları açmak için girin.</string>
+	<string name="uw2_send_busy">Başka bir ödeme gönderiliyor. Bitince tekrar deneyin.</string>
 </resources>

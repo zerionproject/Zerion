@@ -3465,4 +3465,8 @@
 	<string name="uw_btc_receive_note">支払う人ごとに新しいアドレスを渡すと、それぞれの支払いが結び付けられません。</string>
 	<string name="uw_btc_delete_subtitle_pin">このウォレットをこの電話から削除するには、ウォレットの PIN を入力してください。この操作は元に戻せません。</string>
 	<string name="uw_btc_delete_subtitle_password">このウォレットをこの電話から削除するには、ウォレットのパスワードを入力してください。この操作は元に戻せません。</string>
+	<string name="uw2_section_adopt_subtitle">Bitcoin ウォレットの PIN またはパスワードを入力してください。今後は Monero ウォレットも同じもので開きます。あとで変更できます。</string>
+	<string name="uw2_section_storage_failed">PIN またはパスワードを保存できませんでした。もう一度お試しください。</string>
+	<string name="uw2_section_setup_refused">PIN またはパスワードはすでに設定されています。これらのウォレットを開くには入力してください。</string>
+	<string name="uw2_send_busy">別の支払いを送信中です。完了してからもう一度お試しください。</string>
 </resources>

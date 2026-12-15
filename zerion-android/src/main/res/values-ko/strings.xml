@@ -3456,4 +3456,8 @@
 	<string name="uw_btc_receive_note">결제하는 사람마다 새 주소를 주면 결제들이 서로 연결되지 않습니다.</string>
 	<string name="uw_btc_delete_subtitle_pin">이 지갑을 이 휴대폰에서 삭제하려면 지갑 PIN을 입력하세요. 되돌릴 수 없습니다.</string>
 	<string name="uw_btc_delete_subtitle_password">이 지갑을 이 휴대폰에서 삭제하려면 지갑 비밀번호를 입력하세요. 되돌릴 수 없습니다.</string>
+	<string name="uw2_section_adopt_subtitle">Bitcoin 지갑의 PIN 또는 비밀번호를 입력하세요. 이제부터 Monero 지갑도 이것으로 열립니다. 나중에 변경할 수 있습니다.</string>
+	<string name="uw2_section_storage_failed">PIN 또는 비밀번호를 저장하지 못했습니다. 다시 시도하세요.</string>
+	<string name="uw2_section_setup_refused">PIN 또는 비밀번호가 이미 설정되어 있습니다. 이 지갑들을 열려면 입력하세요.</string>
+	<string name="uw2_send_busy">다른 결제를 보내는 중입니다. 완료된 후 다시 시도하세요.</string>
 </resources>

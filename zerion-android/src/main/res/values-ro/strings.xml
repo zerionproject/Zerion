@@ -3604,4 +3604,8 @@
 	<string name="uw_btc_receive_note">Dați fiecărui plătitor o adresă nouă, ca plățile lor să nu fie legate între ele.</string>
 	<string name="uw_btc_delete_subtitle_pin">Introduceți PIN-ul portofelelor ca să ștergeți acest portofel de pe acest telefon. Acțiunea nu poate fi anulată.</string>
 	<string name="uw_btc_delete_subtitle_password">Introduceți parola portofelelor ca să ștergeți acest portofel de pe acest telefon. Acțiunea nu poate fi anulată.</string>
+	<string name="uw2_section_adopt_subtitle">Introduceți PIN-ul sau parola portofelelor dvs. Bitcoin. De acum înainte, el deschide și portofelele dvs. Monero. Îl puteți schimba mai târziu.</string>
+	<string name="uw2_section_storage_failed">PIN-ul sau parola nu a putut fi salvat. Încercați din nou.</string>
+	<string name="uw2_section_setup_refused">Un PIN sau o parolă este deja setat. Introduceți-l pentru a deschide aceste portofele.</string>
+	<string name="uw2_send_busy">Se trimite o altă plată. Încercați din nou când se termină.</string>
 </resources>

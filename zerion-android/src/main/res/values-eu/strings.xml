@@ -3516,4 +3516,8 @@
 	<string name="uw_btc_receive_note">Eman ordaintzaile bakoitzari helbide berri bat, haien ordainketak lotuta ez geratzeko.</string>
 	<string name="uw_btc_delete_subtitle_pin">Sartu diruzorroen PINa diruzorro hau telefono honetatik ezabatzeko. Ezin da desegin.</string>
 	<string name="uw_btc_delete_subtitle_password">Sartu diruzorroen pasahitza diruzorro hau telefono honetatik ezabatzeko. Ezin da desegin.</string>
+	<string name="uw2_section_adopt_subtitle">Sartu zure Bitcoin diruzorroen PINa edo pasahitza. Hemendik aurrera zure Monero diruzorroak ere irekiko ditu. Geroago alda dezakezu.</string>
+	<string name="uw2_section_storage_failed">Ezin izan da PINa edo pasahitza gorde. Saiatu berriro.</string>
+	<string name="uw2_section_setup_refused">PIN bat edo pasahitz bat ezarrita dago jada. Sartu diruzorro hauek irekitzeko.</string>
+	<string name="uw2_send_busy">Beste ordainketa bat bidaltzen ari da. Saiatu berriro amaitzen denean.</string>
 </resources>

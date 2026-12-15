@@ -3604,4 +3604,8 @@
 	<string name="uw_btc_receive_note">Dai a ogni pagatore un indirizzo nuovo, così i loro pagamenti non risultano collegati.</string>
 	<string name="uw_btc_delete_subtitle_pin">Inserisci il PIN dei portafogli per eliminare questo portafoglio da questo telefono. Non si può annullare.</string>
 	<string name="uw_btc_delete_subtitle_password">Inserisci la password dei portafogli per eliminare questo portafoglio da questo telefono. Non si può annullare.</string>
+	<string name="uw2_section_adopt_subtitle">Inserisci il PIN o la password dei tuoi portafogli Bitcoin. D\'ora in poi apre anche i tuoi portafogli Monero. Puoi cambiarlo più tardi.</string>
+	<string name="uw2_section_storage_failed">Impossibile salvare il PIN o la password. Riprova.</string>
+	<string name="uw2_section_setup_refused">Un PIN o una password è già impostato. Inseriscilo per aprire questi portafogli.</string>
+	<string name="uw2_send_busy">Un altro pagamento è in corso di invio. Riprova quando è terminato.</string>
 </resources>

@@ -3536,4 +3536,8 @@
 	<string name="uw_btc_receive_note">به هر پرداخت‌کننده یک نشانی جدید بدهید تا پرداخت‌های او به هم مرتبط نشوند.</string>
 	<string name="uw_btc_delete_subtitle_pin">برای حذف این کیف پول از این تلفن، پین کیف پول‌ها را وارد کنید. این کار قابل بازگشت نیست.</string>
 	<string name="uw_btc_delete_subtitle_password">برای حذف این کیف پول از این تلفن، رمز عبور کیف پول‌ها را وارد کنید. این کار قابل بازگشت نیست.</string>
+	<string name="uw2_section_adopt_subtitle">پین یا رمز عبور کیف پول‌های Bitcoin خود را وارد کنید. از این پس کیف پول‌های Monero شما را هم باز می‌کند. بعداً می‌توانید آن را تغییر دهید.</string>
+	<string name="uw2_section_storage_failed">ذخیره پین یا رمز عبور ممکن نشد. دوباره تلاش کنید.</string>
+	<string name="uw2_section_setup_refused">پین یا رمز عبور از قبل تنظیم شده است. برای باز کردن این کیف پول‌ها آن را وارد کنید.</string>
+	<string name="uw2_send_busy">پرداخت دیگری در حال ارسال است. وقتی تمام شد دوباره تلاش کنید.</string>
 </resources>
