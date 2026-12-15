@@ -1,10 +1,11 @@
 package com.professor.zerion.android.conversation;
 
-import android.text.util.Linkify;
 import android.view.View;
 import android.widget.TextView;
 
 import com.professor.zerion.R;
+import com.professor.zerion.android.untrusted.Untrusted;
+
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import androidx.annotation.CallSuper;
@@ -15,7 +16,6 @@ import static android.view.View.VISIBLE;
 import static org.zerionproject.core.util.StringUtils.isNullOrEmpty;
 import static org.zerionproject.core.util.StringUtils.trim;
 import static com.professor.zerion.android.util.UiUtils.keepLinkActionsInApp;
-import static com.professor.zerion.android.util.UiUtils.makeLinksClickable;
 
 @UiThread
 @NotNullByDefault
@@ -45,8 +45,7 @@ class ConversationNoticeViewHolder extends ConversationItemViewHolder {
 		} else {
 			msgText.setVisibility(VISIBLE);
 			msgText.setText(trim(text));
-			Linkify.addLinks(msgText, Linkify.WEB_URLS);
-			makeLinksClickable(msgText, listener::onLinkClick);
+			Untrusted.linkify(msgText, listener::onLinkClick);
 			layout.setBackgroundResource(isIncoming() ?
 					R.drawable.notice_in_bottom : R.drawable.notice_out_bottom);
 		}

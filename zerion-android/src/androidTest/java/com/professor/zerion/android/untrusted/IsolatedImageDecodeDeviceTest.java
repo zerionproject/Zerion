@@ -1,4 +1,4 @@
-package com.professor.zerion.android.attachment;
+package com.professor.zerion.android.untrusted;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -16,8 +16,6 @@ import android.os.Process;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
-
-import com.professor.zerion.android.util.ReceivedImageGate;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

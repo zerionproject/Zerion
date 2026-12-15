@@ -291,9 +291,9 @@ public class VaultGalleryFragment extends BaseFragment {
 			@Override
 			public void onContentRetrieved(byte[] content) {
 				new Thread(() -> {
-					android.graphics.Bitmap bitmap = com.professor.zerion.android.util
+					android.graphics.Bitmap bitmap = com.professor.zerion.android.untrusted
 							.SafeImageDecoder.decode(content,
-									com.professor.zerion.android.util
+									com.professor.zerion.android.untrusted
 											.SafeImageDecoder.MAX_DIMENSION);
 
 					if (bitmap == null) {

@@ -79,7 +79,8 @@ public class ChatViewerMemoryTest {
 				new GroupId(getRandomId()), new MessageId(getRandomId()),
 				"image/jpeg");
 		com.bumptech.glide.RequestBuilder<?> request =
-				ImageFragment.viewerRequest(Glide.with(ctx), header);
+				ImageFragment.viewerRequest(com.professor.zerion.android
+						.untrusted.Untrusted.picture(Glide.with(ctx), header));
 		org.junit.Assert.assertFalse("the full picture is cached in memory",
 				request.isMemoryCacheable());
 		org.junit.Assert.assertEquals(

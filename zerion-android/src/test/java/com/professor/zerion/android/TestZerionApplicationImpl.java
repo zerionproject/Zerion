@@ -45,8 +45,8 @@ public class TestZerionApplicationImpl extends ZerionApplicationImpl
 
 	@Override
 	protected void installImageDecoder() {
-		com.professor.zerion.android.util.ReceivedImageGate.useDecoder(
-				com.professor.zerion.android.util.SafeImageDecoder::decode);
+		com.professor.zerion.android.untrusted.ReceivedImageGate.useDecoder(
+				com.professor.zerion.android.untrusted.SafeImageDecoder::decode);
 	}
 
 	private static void shutDownEarlierApplication() {

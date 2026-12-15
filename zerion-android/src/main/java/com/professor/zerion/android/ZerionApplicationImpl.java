@@ -83,8 +83,8 @@ public class ZerionApplicationImpl extends Application
 	}
 
 	protected void installImageDecoder() {
-		com.professor.zerion.android.util.ReceivedImageGate.useDecoder(
-				new com.professor.zerion.android.attachment
+		com.professor.zerion.android.untrusted.ReceivedImageGate.useDecoder(
+				new com.professor.zerion.android.untrusted
 						.IsolatedImageDecoder(this));
 	}
 

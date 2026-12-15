@@ -16,7 +16,6 @@ import android.text.format.DateUtils;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
-import android.text.style.URLSpan;
 import android.transition.Transition;
 import android.util.TypedValue;
 import android.view.KeyEvent;
@@ -35,7 +34,6 @@ import org.zerionproject.core.api.identity.Author;
 import org.zerionproject.core.api.system.AndroidExecutor;
 import org.zerionproject.core.util.StringUtils;
 import com.professor.zerion.R;
-import com.professor.zerion.android.view.ArticleMovementMethod;
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
 
@@ -51,8 +49,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.UiThread;
 import androidx.core.content.ContextCompat;
 import androidx.core.hardware.fingerprint.FingerprintManagerCompat;
-import androidx.core.text.HtmlCompat;
-import androidx.core.util.Consumer;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
@@ -253,34 +249,8 @@ public class UiUtils {
 		return builder;
 	}
 
-	public static Spanned getSpanned(@Nullable String s) {
-		return HtmlCompat.fromHtml(s, HtmlCompat.FROM_HTML_MODE_LEGACY);
-	}
-
 	public static void keepLinkActionsInApp(@Nullable TextView v) {
 		if (v != null) v.setTextClassifier(TextClassifier.NO_OP);
-	}
-
-	public static void makeLinksClickable(TextView v,
-			Consumer<String> onLinkClicked) {
-		keepLinkActionsInApp(v);
-		SpannableStringBuilder ssb = new SpannableStringBuilder(v.getText());
-		URLSpan[] spans = ssb.getSpans(0, ssb.length(), URLSpan.class);
-		for (URLSpan span : spans) {
-			int start = ssb.getSpanStart(span);
-			int end = ssb.getSpanEnd(span);
-			String url = span.getURL();
-			ssb.removeSpan(span);
-			ClickableSpan cSpan = new ClickableSpan() {
-				@Override
-				public void onClick(View v2) {
-					onLinkClicked.accept(url);
-				}
-			};
-			ssb.setSpan(cSpan, start, end, 0);
-		}
-		v.setText(ssb);
-		v.setMovementMethod(ArticleMovementMethod.getInstance());
 	}
 
 	public static void onSingleLinkClick(TextView textView, Runnable runnable) {

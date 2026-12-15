@@ -1,11 +1,7 @@
 package com.professor.zerion.android.attachment;
 
-import android.content.ContentResolver;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.ColorSpace;
 import android.graphics.Matrix;
-import android.net.Uri;
 
 import com.bumptech.glide.util.MarkEnforcingInputStream;
 
@@ -61,23 +57,6 @@ public final class ImageOrientation {
 		return orientation < ORIENTATION_NORMAL
 				|| orientation > ORIENTATION_ROTATE_270 ? ORIENTATION_NORMAL
 				: orientation;
-	}
-
-	@Nullable
-	public static Bitmap decodeUpright(ContentResolver resolver, Uri uri,
-			BitmapFactory.Options options) throws IOException {
-		int orientation;
-		try (InputStream in = resolver.openInputStream(uri)) {
-			if (in == null) throw new IOException("could not open image");
-			orientation = of(in);
-		}
-		options.inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB);
-		Bitmap bitmap;
-		try (InputStream in = resolver.openInputStream(uri)) {
-			if (in == null) throw new IOException("could not open image");
-			bitmap = BitmapFactory.decodeStream(in, null, options);
-		}
-		return bitmap == null ? null : upright(bitmap, orientation);
 	}
 
 	public static Bitmap upright(Bitmap bitmap, int orientation) {

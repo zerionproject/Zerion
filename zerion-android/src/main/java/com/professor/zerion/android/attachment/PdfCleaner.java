@@ -89,7 +89,7 @@ public final class PdfCleaner {
 		List<CleanPdfPages.Page> pages = CleanPdfPages.read(drawn);
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 		CleanPdfWriter writer = new CleanPdfWriter(out, maxBytes);
-		com.professor.zerion.android.util.ReceivedImageGate.releaseDecoder();
+		com.professor.zerion.android.untrusted.ReceivedImageGate.releaseDecoder();
 		try {
 			for (CleanPdfPages.Page page : pages) {
 				writer.addPage(reencodedPage(page), page.width, page.height,
@@ -99,7 +99,7 @@ public final class PdfCleaner {
 		} catch (CleanPdfWriter.TooLargeException e) {
 			throw MediaRefusedException.tooLarge("cleaned document too large");
 		} finally {
-			com.professor.zerion.android.util.ReceivedImageGate
+			com.professor.zerion.android.untrusted.ReceivedImageGate
 					.releaseDecoder();
 		}
 		return out.toByteArray();
@@ -116,18 +116,18 @@ public final class PdfCleaner {
 		}
 		byte[] source = java.util.Arrays.copyOfRange(page.source, page.offset,
 				page.offset + page.length);
-		if (!com.professor.zerion.android.util.ReceivedImageGate
+		if (!com.professor.zerion.android.untrusted.ReceivedImageGate
 				.isSequentialJpeg(source)) {
 			throw new IOException("page image is not a plain JPEG");
 		}
-		source = com.professor.zerion.android.util.ReceivedImageGate
+		source = com.professor.zerion.android.untrusted.ReceivedImageGate
 				.checked(source, (int) MAX_PDF_BYTES);
-		long size = com.professor.zerion.android.util.ReceivedImageGate
+		long size = com.professor.zerion.android.untrusted.ReceivedImageGate
 				.dimensions(source);
 		if (size != ((long) page.width << 32 | page.height)) {
 			throw new IOException("page image does not match its page");
 		}
-		Bitmap bitmap = com.professor.zerion.android.util.ReceivedImageGate
+		Bitmap bitmap = com.professor.zerion.android.untrusted.ReceivedImageGate
 				.decodeChecked(source, PdfFlattenService.MAX_SIDE_PX);
 		if (bitmap == null) throw new IOException("page image unreadable");
 		if (bitmap.getWidth() != page.width

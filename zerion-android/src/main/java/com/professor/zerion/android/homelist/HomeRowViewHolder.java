@@ -7,6 +7,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.bumptech.glide.Glide;
+import com.professor.zerion.android.untrusted.Untrusted;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.signature.ObjectKey;
 import com.google.android.material.imageview.ShapeableImageView;
@@ -157,8 +158,7 @@ final class HomeRowViewHolder extends RecyclerView.ViewHolder {
 			showsPhoto = true;
 			avatarText.setVisibility(View.GONE);
 			avatarImage.setVisibility(View.VISIBLE);
-			Glide.with(avatarImage)
-					.load(photo)
+			Untrusted.picture(Glide.with(avatarImage), photo)
 					.diskCacheStrategy(DiskCacheStrategy.NONE)
 					.centerCrop()
 					.signature(new ObjectKey(photo.getMessageId().getBytes()))

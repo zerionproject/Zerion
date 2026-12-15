@@ -1,4 +1,4 @@
-package com.professor.zerion.android.util;
+package com.professor.zerion.android.untrusted;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
@@ -97,6 +97,63 @@ public final class ExternalViewerTypes {
 			"script", "svg", "smil", "scpls", "bittorrent", "mimearchive",
 			"webarchive", "webbundle", "xspf", "realaudio", "realmedia",
 			"ms-asx", "ms-wax", "ms-wvx", "ms-wmx", "ms-wpl", "sdp"};
+
+	private static final Set<String> HANDED_OVER = new HashSet<>(Arrays.asList(
+			"application/pdf",
+			"application/zip",
+			"application/gzip",
+			"application/msword",
+			"application/vnd.ms-excel",
+			"application/vnd.ms-powerpoint",
+			"application/rtf",
+			"application/pgp-encrypted",
+			"application/pgp-signature",
+			"image/jpeg",
+			"image/pjpeg",
+			"image/png",
+			"image/gif",
+			"image/webp",
+			"image/heic",
+			"image/heif",
+			"image/heic-sequence",
+			"image/heif-sequence",
+			"image/avif",
+			"image/bmp",
+			"image/x-ms-bmp",
+			"image/tiff",
+			"image/jxl",
+			"image/jp2",
+			"video/mp4",
+			"video/3gpp",
+			"video/3gpp2",
+			"video/quicktime",
+			"video/webm",
+			"video/x-matroska",
+			"video/x-m4v",
+			"audio/mpeg",
+			"audio/mp3",
+			"audio/mp4",
+			"audio/x-m4a",
+			"audio/aac",
+			"audio/x-aac",
+			"audio/ogg",
+			"audio/opus",
+			"audio/flac",
+			"audio/x-flac",
+			"audio/wav",
+			"audio/x-wav",
+			"audio/wave",
+			"audio/vnd.wave",
+			"audio/amr",
+			"audio/amr-wb",
+			"audio/3gpp",
+			"audio/3gp",
+			"audio/webm",
+			"audio/x-matroska"));
+
+	private static final String[] HANDED_OVER_FAMILIES = {
+			"application/vnd.openxmlformats-officedocument.",
+			"application/vnd.oasis.opendocument."};
 
 	private static final Set<String> TOP_LEVEL = new HashSet<>(Arrays.asList(
 			"application", "image", "video", "audio", "text", "message",
@@ -418,7 +475,19 @@ public final class ExternalViewerTypes {
 				&& loadsOtherMovies(rest)) {
 			return null;
 		}
-		return type;
+		return handedOver(type);
+	}
+
+	static String handedOver(String type) {
+		if (TEXT.equals(type) || OPAQUE.equals(type)) return type;
+		if (HANDED_OVER.contains(type)) return type;
+		for (String family : HANDED_OVER_FAMILIES) {
+			if (type.startsWith(family) && type.length() > family.length()
+					&& !type.contains("macro")) {
+				return type;
+			}
+		}
+		return OPAQUE;
 	}
 
 	static long afterLeadingTags(Source source) throws IOException {

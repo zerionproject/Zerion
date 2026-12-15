@@ -18,16 +18,14 @@ import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
 import com.github.chrisbanes.photoview.PhotoView;
 
-import org.zerionproject.app.api.attachment.AttachmentHeader;
 import org.zerionproject.core.api.sync.MessageId;
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.activity.BaseActivity;
 import com.professor.zerion.android.attachment.AttachmentItem;
-import com.professor.zerion.android.util.ReceivedImageGate;
+import com.professor.zerion.android.untrusted.Untrusted;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestBuilder;
-import com.bumptech.glide.RequestManager;
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 
 import java.util.concurrent.Executor;
@@ -206,7 +204,7 @@ public class ImageFragment extends Fragment
 		Object ticket = new Object();
 		decoding = ticket;
 		decoder.execute(() -> {
-			Bitmap bmp = ReceivedImageGate.decode(data, size);
+			Bitmap bmp = Untrusted.image(data, size);
 			MAIN.post(() -> onDecoded(ticket, bmp));
 		});
 	}
@@ -236,14 +234,13 @@ public class ImageFragment extends Fragment
 		return Math.max(1024, Math.min(2560, longest));
 	}
 
-	static RequestBuilder<Drawable> viewerRequest(RequestManager glide,
-			AttachmentHeader header) {
-		return glide.load(header).diskCacheStrategy(NONE)
-				.skipMemoryCache(true);
+	static RequestBuilder<Drawable> viewerRequest(
+			RequestBuilder<Drawable> picture) {
+		return picture.diskCacheStrategy(NONE).skipMemoryCache(true);
 	}
 
 	private void loadImage(AttachmentItem a) {
-		viewerRequest(Glide.with(this), a.getHeader())
+		viewerRequest(Untrusted.picture(Glide.with(this), a.getHeader()))
 				.error(ERROR_RES)
 				.addListener(this)
 				.into(photoView);

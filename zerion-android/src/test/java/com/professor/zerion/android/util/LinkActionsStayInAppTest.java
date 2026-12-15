@@ -8,6 +8,7 @@ import android.view.textclassifier.TextClassifier;
 import android.widget.TextView;
 
 import com.professor.zerion.R;
+import com.professor.zerion.android.untrusted.Untrusted;
 import com.professor.zerion.android.widget.DonationDialogFragment;
 import com.professor.zerion.android.widget.LinkDialogFragment;
 
@@ -43,7 +44,7 @@ public class LinkActionsStayInAppTest {
 		s.setSpan(new URLSpan("https://example.org/"), 4, s.length(),
 				Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 		v.setText(s);
-		UiUtils.makeLinksClickable(v, url -> {
+		Untrusted.linksStayInApp(v, url -> {
 		});
 		assertSame(TextClassifier.NO_OP, v.getTextClassifier());
 	}

@@ -2,6 +2,7 @@ package com.professor.zerion.android.util;
 
 import android.content.Context;
 
+import com.professor.zerion.android.untrusted.ExternalHandoff;
 import com.professor.zerion.android.vault.utils.SecureMemory;
 
 import org.briarproject.nullsafety.NotNullByDefault;

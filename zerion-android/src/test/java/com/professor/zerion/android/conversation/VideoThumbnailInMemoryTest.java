@@ -20,11 +20,18 @@ public class VideoThumbnailInMemoryTest {
 		String src = new String(Files.readAllBytes(Paths.get(
 				"src/main/java/com/professor/zerion/android/conversation/"
 						+ "ImageViewHolder.java")), StandardCharsets.UTF_8);
+		String frames = new String(Files.readAllBytes(Paths.get(
+				"src/main/java/com/professor/zerion/android/untrusted/"
+						+ "Untrusted.java")), StandardCharsets.UTF_8);
 		assertFalse("the thumbnail copies the video to a file",
-				src.contains("createTempFile"));
-		assertFalse(src.contains("FileOutputStream"));
+				src.contains("createTempFile")
+						|| frames.contains("createTempFile"));
+		assertFalse(src.contains("FileOutputStream")
+				|| frames.contains("FileOutputStream"));
+		assertTrue("the thumbnail is not taken by the checkpoint",
+				src.contains("Untrusted.videoFrame("));
 		assertTrue("the thumbnail is not read from memory",
-				src.contains("ByteArrayMediaDataSource"));
+				frames.contains("new ByteArrayMediaDataSource(video)"));
 	}
 
 	@Test
@@ -64,7 +71,8 @@ public class VideoThumbnailInMemoryTest {
 				src.replaceAll("\\s+", "")
 						.contains("dbExecutor,THUMBNAIL_DECODE_EXECUTOR);"));
 		int decode = src.indexOf("private void decodeThumbnail(");
-		String decoder = src.substring(decode, src.indexOf("setDataSource(", decode));
+		String decoder = src.substring(decode,
+				src.indexOf("Untrusted.videoFrame(", decode));
 		assertTrue("the frame is taken for a row that moved on",
 				decoder.contains("token != bound"));
 		assertTrue(decoder.contains("VIDEO_THUMB_CACHE.get(thumbKey)"));

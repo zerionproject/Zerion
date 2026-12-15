@@ -3,7 +3,6 @@ package com.professor.zerion.android.vault.utils;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.media.MediaCodec;
 import android.media.MediaExtractor;
 import android.media.MediaFormat;
@@ -128,14 +127,14 @@ public class MetadataStripper {
 				&& data[2] == 'N' && data[3] == 'G') {
 			return "image/png";
 		}
-		if (com.professor.zerion.android.util.MediaMagic.isRiff(data, "WEBP")) {
+		if (com.professor.zerion.android.untrusted.MediaMagic.isRiff(data, "WEBP")) {
 			return "image/webp";
 		}
-		if (com.professor.zerion.android.util.SafeImageDecoder
+		if (com.professor.zerion.android.untrusted.SafeImageDecoder
 				.hasAllowedMagic(data) || isReencodableForSending(data)) {
 			return "image/jpeg";
 		}
-		if (com.professor.zerion.android.util.MediaMagic.isIsoMedia(data)) {
+		if (com.professor.zerion.android.untrusted.MediaMagic.isIsoMedia(data)) {
 			return "video/mp4";
 		}
 		if (com.professor.zerion.android.attachment.AttachmentDocuments
@@ -166,37 +165,19 @@ public class MetadataStripper {
 
 	private byte[] stripImageMetadata(byte[] imageData, String mimeType)
 			throws IOException {
-		boolean known = com.professor.zerion.android.util
+		boolean known = com.professor.zerion.android.untrusted
 				.SafeImageDecoder.hasAllowedMagic(imageData);
 		if (!known && !isReencodableForSending(imageData)) {
 			throw new IOException("unsupported image format");
 		}
-		BitmapFactory.Options bounds = probeDimensions(imageData);
-		if (bounds == null) {
-			throw new IOException("unsupported image format");
-		}
-
-		int maxDimension = 4096;
-		int sampleSize = boundedSampleSize(bounds.outWidth, bounds.outHeight,
-				maxDimension);
-
-		BitmapFactory.Options options = new BitmapFactory.Options();
-		options.inJustDecodeBounds = false;
-		options.inSampleSize = sampleSize;
-		options.inPreferredConfig = Bitmap.Config.ARGB_8888;
-		options.inPreferredColorSpace = android.graphics.ColorSpace.get(
-				android.graphics.ColorSpace.Named.SRGB);
-
-		Bitmap bitmap = BitmapFactory.decodeByteArray(imageData, 0, imageData.length, options);
-		if (bitmap == null) {
-			throw new IOException("undecodable image");
-		}
+		Bitmap bitmap = com.professor.zerion.android.attachment.OwnMedia
+				.decodePicked(imageData, 4096);
 		return encodedUpright(bitmap, imageData, mimeType);
 	}
 
 	public byte[] stripReceivedImageOrThrow(byte[] imageData, String mimeType)
 			throws IOException {
-		Bitmap bitmap = com.professor.zerion.android.util.ReceivedImageGate
+		Bitmap bitmap = com.professor.zerion.android.untrusted.ReceivedImageGate
 				.decodeAlone(imageData, 4096);
 		if (bitmap == null) {
 			throw com.professor.zerion.android.attachment.MediaRefusedException
@@ -243,29 +224,8 @@ public class MetadataStripper {
 	}
 
 	public static boolean isReencodableForSending(byte[] data) {
-		return com.professor.zerion.android.util.MediaMagic.isBmp(data)
-				|| com.professor.zerion.android.util.MediaMagic.isAvif(data);
-	}
-
-	@Nullable
-	private static BitmapFactory.Options probeDimensions(byte[] data) {
-		BitmapFactory.Options bounds = new BitmapFactory.Options();
-		bounds.inJustDecodeBounds = true;
-		BitmapFactory.decodeByteArray(data, 0, data.length, bounds);
-		if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
-		int max = com.professor.zerion.android.util.SafeImageDecoder
-				.MAX_DIMENSION;
-		if (bounds.outWidth > max || bounds.outHeight > max) return null;
-		return bounds;
-	}
-
-	static int boundedSampleSize(int width, int height, int maxDimension) {
-		int sampleSize = 1;
-		while (width / sampleSize > maxDimension
-				|| height / sampleSize > maxDimension) {
-			sampleSize *= 2;
-		}
-		return sampleSize;
+		return com.professor.zerion.android.untrusted.MediaMagic.isBmp(data)
+				|| com.professor.zerion.android.untrusted.MediaMagic.isAvif(data);
 	}
 
 	private static void secureDelete(File f) {

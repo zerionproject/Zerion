@@ -1,6 +1,6 @@
 package com.professor.zerion.android.attachment;
 
-import com.professor.zerion.android.util.SafeImageDecoder;
+import com.professor.zerion.android.untrusted.SafeImageDecoder;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 

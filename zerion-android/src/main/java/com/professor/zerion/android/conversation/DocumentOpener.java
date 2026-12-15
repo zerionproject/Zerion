@@ -6,8 +6,8 @@ import android.widget.Toast;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.attachment.AttachmentRetriever;
-import com.professor.zerion.android.util.ExternalHandoff;
-import com.professor.zerion.android.util.ExternalViewerTypes;
+import com.professor.zerion.android.untrusted.Untrusted;
+import com.professor.zerion.android.untrusted.ExternalViewerTypes;
 import com.professor.zerion.android.vault.utils.SecureMemory;
 
 import org.briarproject.nullsafety.NotNullByDefault;
@@ -55,7 +55,7 @@ final class DocumentOpener {
 				}
 				a.runOnUiThread(() -> {
 					if (a.isFinishing() || a.isDestroyed()) return;
-					ExternalHandoff.open(a, HANDOFF, content, viewType,
+					Untrusted.openFile(a, HANDOFF, content, viewType,
 							() -> toast(a, R.string.media_document_open_failed),
 							() -> toast(a, R.string.media_document_no_app));
 				});

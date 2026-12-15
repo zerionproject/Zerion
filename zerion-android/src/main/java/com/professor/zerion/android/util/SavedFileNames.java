@@ -4,6 +4,8 @@ import android.content.ContentResolver;
 import android.net.Uri;
 import android.provider.DocumentsContract;
 
+import com.professor.zerion.android.untrusted.SafeFileNames;
+
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.io.FileNotFoundException;

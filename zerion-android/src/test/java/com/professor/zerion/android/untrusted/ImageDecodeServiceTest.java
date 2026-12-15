@@ -1,11 +1,7 @@
-package com.professor.zerion.android.attachment;
+package com.professor.zerion.android.untrusted;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-
-import com.professor.zerion.android.attachment.media.Size;
-import com.professor.zerion.android.util.ReceivedImageGate;
-import com.professor.zerion.android.util.SafeImageDecoder;
 
 import org.junit.After;
 import org.junit.Test;
@@ -13,9 +9,7 @@ import org.junit.runner.RunWith;
 import org.mockito.MockedStatic;
 import org.robolectric.annotation.Config;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.util.Arrays;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -26,7 +20,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mockStatic;
@@ -41,7 +34,7 @@ public class ImageDecodeServiceTest {
 		ReceivedImageGate.useDecoder(SafeImageDecoder::decode);
 	}
 
-	private static byte[] jpeg(int width, int height, int orientation) {
+	public static byte[] jpeg(int width, int height, int orientation) {
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 		out.write(0xFF);
 		out.write(0xD8);
@@ -61,7 +54,7 @@ public class ImageDecodeServiceTest {
 		return out.toByteArray();
 	}
 
-	private static byte[] jpeg(int width, int height) {
+	public static byte[] jpeg(int width, int height) {
 		return jpeg(width, height, 0);
 	}
 
@@ -158,34 +151,5 @@ public class ImageDecodeServiceTest {
 		assertNull(decoder.decode(jpeg(800, 600), 512));
 		assertNull(decoder.decodeAlone(jpeg(800, 600), 512));
 		decoder.release();
-	}
-
-	private static String measured(byte[] image) throws IOException {
-		Size size = AttachmentRetrieverImpl.measured(
-				new ByteArrayInputStream(image));
-		return size.getWidth() + "x" + size.getHeight() + " "
-				+ size.getMimeType();
-	}
-
-	@Test
-	public void aBubbleIsMeasuredFromTheHeaderAndTurnedTheWayItIsShown()
-			throws IOException {
-		assertEquals("800x600 image/jpeg", measured(jpeg(800, 600)));
-		assertEquals("800x600 image/jpeg", measured(jpeg(800, 600, 1)));
-		assertEquals("800x600 image/jpeg", measured(jpeg(800, 600, 3)));
-		for (int turned : new int[] {5, 6, 7, 8}) {
-			assertEquals("600x800 image/jpeg",
-					measured(jpeg(800, 600, turned)));
-		}
-		byte[] gif = {'G', 'I', 'F', '8', '9', 'a', 3, 0, 2, 0, 0, 0, 0, 0x2C,
-				0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 1, 0, 0x3B};
-		assertEquals("3x2 image/gif", measured(gif));
-		try {
-			measured(jpeg(9000, 9000));
-			fail("an image over the pixel limit was measured");
-		} catch (IOException expected) {
-			assertEquals("image dimensions not accepted",
-					expected.getMessage());
-		}
 	}
 }

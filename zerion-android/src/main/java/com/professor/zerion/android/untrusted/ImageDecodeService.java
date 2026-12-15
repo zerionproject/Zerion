@@ -1,4 +1,4 @@
-package com.professor.zerion.android.attachment;
+package com.professor.zerion.android.untrusted;
 
 import android.app.Service;
 import android.content.Intent;
@@ -10,8 +10,6 @@ import android.os.IBinder;
 import android.os.Parcel;
 import android.os.Process;
 import android.os.SharedMemory;
-
-import com.professor.zerion.android.util.ReceivedImageGate;
 
 import java.nio.ByteBuffer;
 import java.util.concurrent.Executors;

@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.professor.zerion.android.untrusted.Untrusted;
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.activity.ZerionActivity;
@@ -446,8 +447,7 @@ public class AllMediaActivity extends ZerionActivity {
 			}
 
 			private void loadThumbnail(MediaItem item, ImageView imageView) {
-				Glide.with(imageView)
-						.load(item.header)
+				Untrusted.picture(Glide.with(imageView), item.header)
 						.diskCacheStrategy(NONE)
 						.error(R.drawable.ic_image)
 						.centerCrop()

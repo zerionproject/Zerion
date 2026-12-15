@@ -2,6 +2,8 @@ package com.professor.zerion.android.util;
 
 import android.content.Context;
 
+import com.professor.zerion.android.untrusted.ExternalHandoff;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RuntimeEnvironment;

@@ -22,8 +22,8 @@ import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.activity.ZerionActivity;
 import com.professor.zerion.android.attachment.AttachmentItem;
 import com.professor.zerion.android.attachment.SaveCleanCopy;
-import com.professor.zerion.android.util.ExternalHandoff;
-import com.professor.zerion.android.util.ExternalViewerTypes;
+import com.professor.zerion.android.untrusted.ExternalViewerTypes;
+import com.professor.zerion.android.untrusted.Untrusted;
 import com.professor.zerion.android.util.ZerionSnackbarBuilder;
 import com.professor.zerion.android.view.PullDownLayout;
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
@@ -438,7 +438,7 @@ public class ImageActivity extends ZerionActivity
 	}
 
 	private void handOff(byte[] copy, String type) {
-		ExternalHandoff.openCopy(this, ioExecutor, copy, type,
+		Untrusted.openFileCopy(this, ioExecutor, copy, type,
 				() -> showError(R.string.media_document_open_failed),
 				() -> showError(R.string.media_document_no_app));
 	}

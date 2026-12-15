@@ -7,8 +7,6 @@ import android.content.ContentResolver;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -1766,22 +1764,8 @@ public class GroupTrConversationActivity extends ZerionActivity
 
 	@Nullable
 	private Bitmap extractVideoThumb(byte[] videoBytes) {
-		if (!com.professor.zerion.android.util.MediaMagic.isVideo(videoBytes)) {
-			return null;
-		}
-		MediaMetadataRetriever mmr = new MediaMetadataRetriever();
-		try {
-			mmr.setDataSource(new com.professor.zerion.android.util
-					.ByteArrayMediaDataSource(videoBytes));
-			return mmr.getFrameAtTime(0);
-		} catch (RuntimeException ex) {
-			return null;
-		} finally {
-			try {
-				mmr.release();
-			} catch (IOException ignored) {
-			}
-		}
+		return com.professor.zerion.android.untrusted.Untrusted
+				.firstVideoFrame(videoBytes);
 	}
 
 	private void openMediaFullscreen(GroupTrPost p, byte[] bytes,
@@ -2064,7 +2048,8 @@ public class GroupTrConversationActivity extends ZerionActivity
 				});
 				return;
 			}
-			long durationMs = probeVideoDurationMs(uri);
+			long durationMs = com.professor.zerion.android.attachment
+					.OwnMedia.videoDurationMs(this, uri);
 			byte[] body = GroupTrBody.encodeVideo(cleaned.getData(),
 					cleaned.getMimeType(), durationMs);
 			sendBodyAsync(body);
@@ -2079,29 +2064,8 @@ public class GroupTrConversationActivity extends ZerionActivity
 	@Nullable
 	private byte[] readImageDownscaledJpeg(Uri uri)
 			throws ImageTooLargeException {
-		ContentResolver cr = getContentResolver();
-		BitmapFactory.Options probe = new BitmapFactory.Options();
-		probe.inJustDecodeBounds = true;
-		try (InputStream in = cr.openInputStream(uri)) {
-			if (in == null) return null;
-			BitmapFactory.decodeStream(in, null, probe);
-		} catch (IOException ex) {
-			return null;
-		}
-		int sample = 1;
-		while ((probe.outWidth / sample) > MAX_IMAGE_DIM
-				|| (probe.outHeight / sample) > MAX_IMAGE_DIM) {
-			sample *= 2;
-		}
-		BitmapFactory.Options opts = new BitmapFactory.Options();
-		opts.inSampleSize = sample;
-		Bitmap bitmap;
-		try {
-			bitmap = com.professor.zerion.android.attachment.ImageOrientation
-					.decodeUpright(cr, uri, opts);
-		} catch (IOException ex) {
-			return null;
-		}
+		Bitmap bitmap = com.professor.zerion.android.attachment.OwnMedia
+				.decodeWithin(getContentResolver(), uri, MAX_IMAGE_DIM);
 		if (bitmap == null) return null;
 		byte[] fitted;
 		try {
@@ -2137,23 +2101,6 @@ public class GroupTrConversationActivity extends ZerionActivity
 			return out.toByteArray();
 		} catch (IOException ex) {
 			return null;
-		}
-	}
-
-	private long probeVideoDurationMs(Uri uri) {
-		MediaMetadataRetriever mmr = new MediaMetadataRetriever();
-		try {
-			mmr.setDataSource(this, uri);
-			String d = mmr.extractMetadata(
-					MediaMetadataRetriever.METADATA_KEY_DURATION);
-			return d == null ? 0L : Long.parseLong(d);
-		} catch (RuntimeException ex) {
-			return 0L;
-		} finally {
-			try {
-				mmr.release();
-			} catch (IOException ignored) {
-			}
 		}
 	}
 

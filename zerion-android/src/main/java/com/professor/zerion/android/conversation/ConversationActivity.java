@@ -910,8 +910,8 @@ public class ConversationActivity extends ZerionActivity
 			if (!photoFile.getParentFile().exists()) {
 				photoFile.getParentFile().mkdirs();
 			}
-			photoUri = androidx.core.content.FileProvider.getUriForFile(this,
-					getPackageName() + ".fileprovider", photoFile);
+			photoUri = com.professor.zerion.android.attachment.OwnMedia
+					.cameraUri(this, photoFile);
 			takePictureIntent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, photoUri);
 			takePictureIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
 			startActivityForResult(takePictureIntent, REQUEST_TAKE_PHOTO);
@@ -930,8 +930,8 @@ public class ConversationActivity extends ZerionActivity
 			if (!recordedVideoFile.getParentFile().exists()) {
 				recordedVideoFile.getParentFile().mkdirs();
 			}
-			videoUri = androidx.core.content.FileProvider.getUriForFile(this,
-					getPackageName() + ".fileprovider", recordedVideoFile);
+			videoUri = com.professor.zerion.android.attachment.OwnMedia
+					.cameraUri(this, recordedVideoFile);
 			takeVideoIntent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, videoUri);
 			takeVideoIntent.putExtra(android.provider.MediaStore.EXTRA_VIDEO_QUALITY, 0);
 			takeVideoIntent.putExtra(android.provider.MediaStore.EXTRA_DURATION_LIMIT, 60);
@@ -978,8 +978,8 @@ public class ConversationActivity extends ZerionActivity
 					return;
 				}
 
-				Uri finalizedUri = androidx.core.content.FileProvider.getUriForFile(this,
-						getPackageName() + ".fileprovider", finalizedFile);
+				Uri finalizedUri = com.professor.zerion.android.attachment
+						.OwnMedia.cameraUri(this, finalizedFile);
 
 				runOnUiThread(() -> {
 					if (sendController instanceof TextAttachmentController) {
@@ -2652,35 +2652,10 @@ public class ConversationActivity extends ZerionActivity
 	}
 
 	@Nullable
-	private android.graphics.Bitmap decodeBoundedForMesh(Uri uri, int maxDim) {
-		android.graphics.BitmapFactory.Options bounds =
-				new android.graphics.BitmapFactory.Options();
-		bounds.inJustDecodeBounds = true;
-		try (java.io.InputStream is =
-				getContentResolver().openInputStream(uri)) {
-			android.graphics.BitmapFactory.decodeStream(is, null, bounds);
-		} catch (Exception e) {
-			return null;
-		}
-		int longest = Math.max(bounds.outWidth, bounds.outHeight);
-		if (longest <= 0) return null;
-		int sample = 1;
-		while (longest / sample > maxDim * 2) sample *= 2;
-		android.graphics.BitmapFactory.Options opts =
-				new android.graphics.BitmapFactory.Options();
-		opts.inSampleSize = sample;
-		try {
-			return com.professor.zerion.android.attachment.ImageOrientation
-					.decodeUpright(getContentResolver(), uri, opts);
-		} catch (Exception e) {
-			return null;
-		}
-	}
-
-	@Nullable
 	private byte[] recompressForMesh(Uri uri) {
 		int maxDim = 1280;
-		android.graphics.Bitmap bmp = decodeBoundedForMesh(uri, maxDim);
+		android.graphics.Bitmap bmp = com.professor.zerion.android.attachment
+				.OwnMedia.decodeAround(getContentResolver(), uri, maxDim);
 		if (bmp == null) return null;
 		int cap = com.professor.zerion.android.mesh.MeshAttachmentSender
 				.MAX_MESH_PHOTO_BYTES;

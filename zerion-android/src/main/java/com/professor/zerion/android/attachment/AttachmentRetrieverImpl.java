@@ -78,16 +78,16 @@ class AttachmentRetrieverImpl implements AttachmentRetriever {
 	}
 
 	static Size measured(InputStream in) throws java.io.IOException {
-		byte[] image = com.professor.zerion.android.util.ReceivedImageGate
+		byte[] image = com.professor.zerion.android.untrusted.ReceivedImageGate
 				.checked(in);
-		long size = com.professor.zerion.android.util.ReceivedImageGate
+		long size = com.professor.zerion.android.untrusted.ReceivedImageGate
 				.dimensions(image);
 		if (size == -1) throw new java.io.IOException("image not measured");
 		int width = (int) (size >> 32);
 		int height = (int) size;
 		boolean turned =
 				ImageOrientation.swapsSides(ImageOrientation.of(image));
-		String mime = com.professor.zerion.android.util.ReceivedImageGate
+		String mime = com.professor.zerion.android.untrusted.ReceivedImageGate
 				.mimeType(image);
 		return turned ? new Size(height, width, mime)
 				: new Size(width, height, mime);

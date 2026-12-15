@@ -10,8 +10,8 @@ import android.os.SystemClock;
 import android.widget.Toast;
 
 import com.professor.zerion.R;
-import com.professor.zerion.android.util.ExternalViewerTypes;
-import com.professor.zerion.android.util.ReceivedImageGate;
+import com.professor.zerion.android.untrusted.ExternalViewerTypes;
+import com.professor.zerion.android.untrusted.ReceivedImageGate;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 

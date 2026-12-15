@@ -19,7 +19,7 @@ import com.bumptech.glide.load.engine.Resource;
 import com.bumptech.glide.load.model.ModelLoader;
 import com.bumptech.glide.load.resource.gif.ByteBufferGifDecoder;
 import com.bumptech.glide.load.resource.gif.GifDrawable;
-import com.professor.zerion.android.util.ReceivedImageGate;
+import com.professor.zerion.android.untrusted.ReceivedImageGate;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

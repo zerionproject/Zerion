@@ -6,6 +6,7 @@ import android.content.Context;
 import android.os.PersistableBundle;
 
 import com.professor.zerion.android.security.TestAndroidKeyStore;
+import com.professor.zerion.android.untrusted.UntrustedTestAccess;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -57,9 +58,10 @@ public class UtilStaticIsolationTest {
 
 	private void assertNothingStagedAndLeaveACopy() throws IOException {
 		assertNull("a hand-off staged by an earlier test",
-				ExternalHandoff.current());
-		ExternalHandoff.stage(ctx, new byte[] {1, 2, 3}, "application/pdf");
-		assertNotNull(ExternalHandoff.current());
+				UntrustedTestAccess.staged());
+		UntrustedTestAccess.stage(ctx, new byte[] {1, 2, 3},
+				"application/pdf");
+		assertNotNull(UntrustedTestAccess.staged());
 	}
 
 	private void assertNoRememberedCopyAndLeaveOne() {

@@ -47,8 +47,8 @@ import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.activity.ZerionActivity;
 import com.professor.zerion.android.attachment.AttachmentItem;
 import com.professor.zerion.android.attachment.SaveCleanCopy;
-import com.professor.zerion.android.util.ExternalHandoff;
-import com.professor.zerion.android.util.ExternalViewerTypes;
+import com.professor.zerion.android.untrusted.ExternalViewerTypes;
+import com.professor.zerion.android.untrusted.Untrusted;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -522,7 +522,7 @@ public class VideoPlayerActivity extends ZerionActivity
 
 	private void startPlayback(byte[] video) {
 		if (isFinishing() || isDestroyed()) return;
-		if (!com.professor.zerion.android.util.MediaMagic.isVideo(video)) {
+		if (!com.professor.zerion.android.untrusted.MediaMagic.isVideo(video)) {
 			showLoading(false);
 			showError(getString(R.string.video_playback_error));
 			wipeVideo();
@@ -797,7 +797,7 @@ public class VideoPlayerActivity extends ZerionActivity
 				toast(R.string.video_playback_error);
 				return;
 			}
-			ExternalHandoff.openCopy(this, ioExecutor, data, type,
+			Untrusted.openFileCopy(this, ioExecutor, data, type,
 					() -> toast(R.string.video_playback_error),
 					() -> toast(R.string.media_document_no_app));
 		}, R.string.video_playback_error);

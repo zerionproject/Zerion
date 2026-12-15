@@ -23,8 +23,8 @@ import com.professor.zerion.android.util.ActivityLaunchers.CreateDocumentAdvance
 import com.professor.zerion.android.util.ActivityLaunchers.OpenDocumentAdvanced;
 import com.professor.zerion.android.util.CacheSweeper;
 import com.professor.zerion.android.util.PickedUris;
-import com.professor.zerion.android.util.ReceivedImageGate;
-import com.professor.zerion.android.util.SafeFileNames;
+import com.professor.zerion.android.untrusted.ReceivedImageGate;
+import com.professor.zerion.android.untrusted.SafeFileNames;
 import com.professor.zerion.android.util.SavedFileNames;
 import com.professor.zerion.android.vault.utils.MetadataStripper;
 import com.professor.zerion.android.vault.utils.SecureMemory;

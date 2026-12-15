@@ -188,11 +188,11 @@ public class VaultGalleryAdapter extends RecyclerView.Adapter<VaultGalleryAdapte
 				return;
 			}
 
-			if (!com.professor.zerion.android.util
+			if (!com.professor.zerion.android.untrusted
 					.SafeImageDecoder.hasAllowedMagic(content)) {
 				return;
 			}
-			BitmapFactory.Options bounds = com.professor.zerion.android.util
+			BitmapFactory.Options bounds = com.professor.zerion.android.untrusted
 					.SafeImageDecoder.probeBounds(content);
 			if (bounds == null) {
 				return;

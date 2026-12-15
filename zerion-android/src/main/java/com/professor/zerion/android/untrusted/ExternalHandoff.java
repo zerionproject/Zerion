@@ -1,4 +1,4 @@
-package com.professor.zerion.android.util;
+package com.professor.zerion.android.untrusted;
 
 import android.app.Activity;
 import android.app.Application;
@@ -127,22 +127,22 @@ public final class ExternalHandoff {
 				|| type.startsWith("audio/"));
 	}
 
-	public static void open(Activity activity, Executor io, byte[] content,
+	static void open(Activity activity, Executor io, byte[] content,
 			String type, Runnable onFailure) {
 		open(activity, io, content, type, onFailure, onFailure, false);
 	}
 
-	public static void open(Activity activity, Executor io, byte[] content,
+	static void open(Activity activity, Executor io, byte[] content,
 			String type, Runnable onRefused, Runnable onNoApp) {
 		open(activity, io, content, type, onRefused, onNoApp, false);
 	}
 
-	public static void openCopy(Activity activity, Executor io, byte[] copy,
+	static void openCopy(Activity activity, Executor io, byte[] copy,
 			String type, Runnable onFailure) {
 		open(activity, io, copy, type, onFailure, onFailure, true);
 	}
 
-	public static void openCopy(Activity activity, Executor io, byte[] copy,
+	static void openCopy(Activity activity, Executor io, byte[] copy,
 			String type, Runnable onRefused, Runnable onNoApp) {
 		open(activity, io, copy, type, onRefused, onNoApp, true);
 	}

@@ -25,7 +25,7 @@ import com.professor.zerion.android.selection.RowActions;
 import com.professor.zerion.android.selection.SelectedFill;
 import com.professor.zerion.android.selection.SelectionAction;
 import com.professor.zerion.android.selection.SelectionRows;
-import com.professor.zerion.android.util.ReceivedImageGate;
+import com.professor.zerion.android.untrusted.Untrusted;
 
 import org.zerionproject.app.api.grouptr.GroupTrBody;
 import org.zerionproject.app.api.grouptr.GroupTrPost;
@@ -880,11 +880,8 @@ class GroupTrPostAdapter
 				body.setText(parsed.text);
 				if (parsed.text != null && (parsed.text.indexOf('.') >= 0
 						|| parsed.text.indexOf(':') >= 0)) {
-					android.text.util.Linkify.addLinks(body,
-							android.text.util.Linkify.WEB_URLS);
-					com.professor.zerion.android.util.UiUtils
-							.makeLinksClickable(body,
-									url -> showLinkDialog(body, url));
+					Untrusted.linkify(body,
+							url -> showLinkDialog(body, url));
 				}
 			}
 			if (postTime != null) {
@@ -933,7 +930,7 @@ class GroupTrPostAdapter
 			Object token = new Object();
 			imageToken = token;
 			decoder.execute(() -> {
-				Bitmap bmp = ReceivedImageGate.decode(bytes, 1024);
+				Bitmap bmp = Untrusted.image(bytes, 1024);
 				if (bmp == null) return;
 				GroupTrMediaCache.put(cacheKey, bmp);
 				img.post(() -> {

@@ -6,8 +6,7 @@ public final class TestUtilStatics {
 	}
 
 	public static void reset() {
-		ExternalHandoff.resetForTests();
-		ExternalHandoff.cleaner = ExternalHandoff.AS_IS;
+		com.professor.zerion.android.untrusted.UntrustedTestAccess.reset();
 		SecureClipboard.resetForTests();
 		com.professor.zerion.android.conversation.MediaViewer.clearAll();
 	}

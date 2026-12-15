@@ -1,7 +1,6 @@
 package com.professor.zerion.android.conversation;
 
 import android.content.Context;
-import android.text.util.Linkify;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -13,7 +12,7 @@ import com.professor.zerion.android.selection.RowActions;
 import com.professor.zerion.android.selection.SelectedFill;
 import com.professor.zerion.android.selection.SelectionAction;
 import com.professor.zerion.android.selection.SelectionRows;
-import com.professor.zerion.android.util.BrowserGuard;
+import com.professor.zerion.android.untrusted.Untrusted;
 import org.zerionproject.app.api.messaging.LinkPreview;
 import org.briarproject.nullsafety.NotNullByDefault;
 import org.zerionproject.core.api.sync.MessageId;
@@ -33,7 +32,6 @@ import static org.zerionproject.core.util.StringUtils.trim;
 import static com.professor.zerion.android.util.UiUtils.formatDate;
 import static com.professor.zerion.android.util.UiUtils.formatDuration;
 import static com.professor.zerion.android.util.UiUtils.keepLinkActionsInApp;
-import static com.professor.zerion.android.util.UiUtils.makeLinksClickable;
 import static org.zerionproject.app.api.autodelete.AutoDeleteConstants.NO_AUTO_DELETE_TIMER;
 
 @UiThread
@@ -295,8 +293,7 @@ abstract class ConversationItemViewHolder extends ViewHolder {
 				.ChannelInviteSpanUtil.apply(text, body)) {
 			text.setText(body);
 			if (body.indexOf('.') >= 0 || body.indexOf(':') >= 0) {
-				Linkify.addLinks(text, Linkify.WEB_URLS);
-				makeLinksClickable(text, listener::onLinkClick);
+				Untrusted.linkify(text, listener::onLinkClick);
 			}
 		}
 	}
@@ -369,9 +366,8 @@ abstract class ConversationItemViewHolder extends ViewHolder {
 					int generation = PREVIEW_GENERATION.get();
 					PREVIEW_DECODER.execute(() -> {
 						android.graphics.Bitmap bitmap =
-								com.professor.zerion.android.util
-										.ReceivedImageGate.decode(previewImage,
-												PREVIEW_IMAGE_MAX_SIDE);
+								Untrusted.image(previewImage,
+										PREVIEW_IMAGE_MAX_SIDE);
 						if (bitmap == null) {
 							target.post(() -> {
 								if (key.equals(target.getTag(
@@ -407,9 +403,9 @@ abstract class ConversationItemViewHolder extends ViewHolder {
 	}
 
 	static String previewDomainLabel(Context ctx, String url) {
-		String host = BrowserGuard.webHost(url);
+		String host = Untrusted.host(url);
 		if (host == null) return ctx.getString(R.string.link_unsupported);
-		if (!BrowserGuard.hostNeedsAlphabetNote(url)) return host;
+		if (!Untrusted.hostNeedsNote(url)) return host;
 		return host + " "
 				+ ctx.getString(R.string.link_host_other_alphabet_mark);
 	}

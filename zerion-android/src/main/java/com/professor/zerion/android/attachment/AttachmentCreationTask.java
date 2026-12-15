@@ -10,7 +10,7 @@ import org.zerionproject.core.api.db.DbException;
 import org.zerionproject.core.api.lifecycle.IoExecutor;
 import org.zerionproject.core.api.sync.GroupId;
 import com.professor.zerion.android.attachment.media.ImageCompressor;
-import com.professor.zerion.android.util.MediaMagic;
+import com.professor.zerion.android.untrusted.MediaMagic;
 import com.professor.zerion.android.vault.utils.MetadataStripper;
 import org.zerionproject.app.api.attachment.AttachmentHeader;
 import org.zerionproject.app.api.messaging.MessagingManager;

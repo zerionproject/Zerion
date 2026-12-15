@@ -764,7 +764,7 @@
 			android:process=":pdfclean" />
 
 		<service
-			android:name=".android.attachment.ImageDecodeService"
+			android:name=".android.untrusted.ImageDecodeService"
 			android:exported="false"
 			android:isolatedProcess="true"
 			android:process=":imgdecode" />

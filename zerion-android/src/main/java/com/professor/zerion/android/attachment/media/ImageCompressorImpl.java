@@ -67,19 +67,19 @@ class ImageCompressorImpl implements ImageCompressor {
 			throws IOException {
 		is = new BufferedInputStream(is);
 		is.mark(16);
-		byte[] head = com.professor.zerion.android.util
+		byte[] head = com.professor.zerion.android.untrusted
 				.SafeImageDecoder.sniffHead(is);
 		if (head == null
-				|| !com.professor.zerion.android.util
+				|| !com.professor.zerion.android.untrusted
 						.SafeImageDecoder.hasAllowedMagic(head)) {
 			throw new IOException("unsupported image format");
 		}
 		is.reset();
 		Size size = imageSizeCalculator.getSize(is, contentType);
 		if (size.hasError()) throw new IOException();
-		if (size.getWidth() > com.professor.zerion.android.util
+		if (size.getWidth() > com.professor.zerion.android.untrusted
 				.SafeImageDecoder.MAX_DIMENSION
-				|| size.getHeight() > com.professor.zerion.android.util
+				|| size.getHeight() > com.professor.zerion.android.untrusted
 						.SafeImageDecoder.MAX_DIMENSION) {
 			throw new IOException("image dimensions too large");
 		}

@@ -1,4 +1,4 @@
-package com.professor.zerion.android.util;
+package com.professor.zerion.android.untrusted;
 
 import org.junit.Test;
 
@@ -23,17 +23,21 @@ public class FileProviderStagingTest {
 	@Test
 	public void everyScreenThatOpensReceivedFilesUsesTheHandoff()
 			throws Exception {
+		String checkpoint = read(SRC + "untrusted/Untrusted.java");
+		assertTrue(checkpoint.contains("ExternalHandoff.open(")
+				&& checkpoint.contains("ExternalHandoff.openCopy("));
+		assertFalse(checkpoint.contains("FileProvider.getUriForFile"));
 		String opener = read(SRC + "conversation/DocumentOpener.java");
 		assertTrue("the document opener hands over through the hand-off",
-				opener.contains("ExternalHandoff.open("));
+				opener.contains("Untrusted.openFile("));
 		assertFalse(opener.contains("FileProvider.getUriForFile"));
 		for (String screen : new String[] {"channel/ChannelFeedActivity.java",
 				"conversation/DocumentOpener.java",
 				"conversation/ImageActivity.java",
 				"conversation/VideoPlayerActivity.java"}) {
 			String s = read(SRC + screen);
-			assertTrue(screen, s.contains("ExternalHandoff.open(")
-					|| s.contains("ExternalHandoff.openCopy(")
+			assertTrue(screen, s.contains("Untrusted.openFile(")
+					|| s.contains("Untrusted.openFileCopy(")
 					|| s.contains("DocumentOpener.open("));
 			assertFalse(screen + " still serves a copy of its own",
 					s.contains("FileProvider.getUriForFile"));
@@ -42,7 +46,8 @@ public class FileProviderStagingTest {
 				"conversation/ConversationActivity.java"}) {
 			String s = read(SRC + screen);
 			assertTrue(screen, s.contains("DocumentOpener.open("));
-			assertFalse(screen, s.contains("ExternalHandoff.open("));
+			assertFalse(screen, s.contains("ExternalHandoff.open(")
+					|| s.contains("Untrusted.openFile("));
 		}
 		assertFalse(read(SRC + "conversation/AllMediaActivity.java")
 				.contains("FileProvider.getUriForFile"));
@@ -54,10 +59,11 @@ public class FileProviderStagingTest {
 		for (String screen : new String[] {"conversation/ImageActivity.java",
 				"conversation/VideoPlayerActivity.java"}) {
 			String s = read(SRC + screen);
-			assertTrue(screen, s.contains("ExternalHandoff.openCopy(")
+			assertTrue(screen, s.contains("Untrusted.openFileCopy(")
 					&& s.contains("SaveCleanCopy.startCopy("));
 			assertFalse(screen + " leaves a copy for the collector",
 					s.contains("ExternalHandoff.open(")
+							|| s.contains("Untrusted.openFile(")
 							|| s.contains("SaveCleanCopy.start("));
 		}
 	}

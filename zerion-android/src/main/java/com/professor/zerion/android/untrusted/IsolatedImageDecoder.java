@@ -1,4 +1,4 @@
-package com.professor.zerion.android.attachment;
+package com.professor.zerion.android.untrusted;
 
 import android.content.ComponentName;
 import android.content.Context;
@@ -12,8 +12,6 @@ import android.os.RemoteException;
 import android.os.SharedMemory;
 import android.system.ErrnoException;
 import android.system.OsConstants;
-
-import com.professor.zerion.android.util.ReceivedImageGate;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 

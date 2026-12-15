@@ -1,4 +1,6 @@
-package com.professor.zerion.android.util;
+package com.professor.zerion.android.untrusted;
+
+import com.professor.zerion.android.util.SavedFileNames;
 
 import org.junit.Test;
 

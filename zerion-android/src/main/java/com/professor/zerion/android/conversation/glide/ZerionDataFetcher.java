@@ -6,7 +6,7 @@ import com.bumptech.glide.Priority;
 import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.data.DataFetcher;
 import com.professor.zerion.android.attachment.ImageOrientation;
-import com.professor.zerion.android.util.ReceivedImageGate;
+import com.professor.zerion.android.untrusted.ReceivedImageGate;
 
 import org.zerionproject.core.api.db.DatabaseExecutor;
 import org.zerionproject.core.api.db.DbException;

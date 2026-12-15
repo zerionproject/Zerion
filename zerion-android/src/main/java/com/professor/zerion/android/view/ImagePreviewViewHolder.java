@@ -16,6 +16,7 @@ import com.professor.zerion.R;
 import com.professor.zerion.android.attachment.AttachmentItem;
 import com.professor.zerion.android.attachment.media.VideoThumbnailExtractor;
 import com.bumptech.glide.Glide;
+import com.professor.zerion.android.untrusted.Untrusted;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.util.concurrent.Executor;
@@ -85,8 +86,7 @@ class ImagePreviewViewHolder extends ViewHolder {
 	}
 
 	private void loadImage(AttachmentItem attachmentItem) {
-		Glide.with(imageView)
-				.load(attachmentItem.getHeader())
+		Untrusted.picture(Glide.with(imageView), attachmentItem.getHeader())
 				.diskCacheStrategy(NONE)
 				.skipMemoryCache(true)
 				.error(ERROR_RES)
@@ -126,8 +126,7 @@ class ImagePreviewViewHolder extends ViewHolder {
 			imageView.post(() -> {
 				progressBar.setVisibility(INVISIBLE);
 				if (thumbnail != null) {
-					Glide.with(imageView)
-							.load(thumbnail)
+					Untrusted.picture(Glide.with(imageView), thumbnail)
 							.diskCacheStrategy(NONE)
 							.error(ERROR_RES)
 							.downsample(FIT_CENTER)

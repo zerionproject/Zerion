@@ -13,9 +13,9 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.professor.zerion.R;
-import com.professor.zerion.android.util.BrowserGuard;
 import com.professor.zerion.android.util.SecureClipboard;
 import com.professor.zerion.android.util.UiUtils;
+import com.professor.zerion.android.untrusted.Untrusted;
 
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
@@ -72,21 +72,21 @@ public class LinkDialogFragment extends BottomSheetDialogFragment {
 
 		TextView urlView = v.findViewById(R.id.urlView);
 		UiUtils.keepLinkActionsInApp(urlView);
-		urlView.setText(BrowserGuard.shown(url));
+		urlView.setText(Untrusted.shownLink(url));
 
 		v.findViewById(R.id.alphabetCard).setVisibility(
-				BrowserGuard.hostNeedsAlphabetNote(url) ? View.VISIBLE
+				Untrusted.hostNeedsNote(url) ? View.VISIBLE
 						: View.GONE);
 
 		v.findViewById(R.id.copyButton).setOnClickListener(v1 -> {
-			String address = BrowserGuard.opened(url);
+			String address = Untrusted.linkTarget(url);
 			SecureClipboard.copy(ctx, "link", address == null ? url : address);
 			Toast.makeText(ctx, R.string.browser_warning_link_copied,
 					Toast.LENGTH_SHORT).show();
 		});
 
 		v.findViewById(R.id.openButton).setOnClickListener(v1 -> {
-			BrowserGuard.openUrl(ctx, url);
+			Untrusted.openLink(ctx, url);
 			Dialog d = getDialog();
 			if (d != null) d.dismiss();
 		});

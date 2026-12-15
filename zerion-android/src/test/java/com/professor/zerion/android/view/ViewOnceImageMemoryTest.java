@@ -25,7 +25,8 @@ public class ViewOnceImageMemoryTest {
 			throws IOException {
 		String preview = source("src/main/java/com/professor/zerion/android/"
 				+ "view/ImagePreviewViewHolder.java");
-		int load = preview.indexOf(".load(attachmentItem.getHeader())");
+		int load = preview.indexOf(
+				"Untrusted.picture(Glide.with(imageView), attachmentItem.getHeader())");
 		assertTrue(load > 0);
 		String chain = preview.substring(load, preview.indexOf(";", load));
 		assertTrue(chain.contains(".skipMemoryCache(true)"));

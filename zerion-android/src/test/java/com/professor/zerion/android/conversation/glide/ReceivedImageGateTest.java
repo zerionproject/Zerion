@@ -4,9 +4,9 @@ import android.graphics.Bitmap;
 
 import com.bumptech.glide.Priority;
 import com.bumptech.glide.load.data.DataFetcher;
-import com.professor.zerion.android.util.MediaMagic;
-import com.professor.zerion.android.util.ReceivedImageGate;
-import com.professor.zerion.android.util.SafeImageDecoder;
+import com.professor.zerion.android.untrusted.MediaMagic;
+import com.professor.zerion.android.untrusted.ReceivedImageGate;
+import com.professor.zerion.android.untrusted.SafeImageDecoder;
 
 import org.junit.After;
 import org.junit.Test;

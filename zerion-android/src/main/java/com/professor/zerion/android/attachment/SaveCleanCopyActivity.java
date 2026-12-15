@@ -83,7 +83,7 @@ public class SaveCleanCopyActivity extends AppCompatActivity {
 			SharedMediaSanitizer.Cleaned clean = null;
 			if (raw != null) {
 				try {
-					byte[] checked = com.professor.zerion.android.util
+					byte[] checked = com.professor.zerion.android.untrusted
 							.ReceivedImageGate.checkedIfImage(raw.data);
 					clean = new SharedMediaSanitizer(app, true).sanitize(
 							raw.mimeType, checked, SaveCleanCopy.MAX_BYTES);

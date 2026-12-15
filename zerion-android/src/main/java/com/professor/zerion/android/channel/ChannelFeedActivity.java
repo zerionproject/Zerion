@@ -2237,8 +2237,8 @@ public class ChannelFeedActivity extends ZerionActivity
 				String ck = bytesToHex(att.getBlobHash());
 				android.graphics.Bitmap bmp = FEED_THUMB_CACHE.get(ck);
 				if (bmp == null || bmp.isRecycled()) {
-					bmp = com.professor.zerion.android.util.ReceivedImageGate
-							.decode(content, 1280);
+					bmp = com.professor.zerion.android.untrusted.Untrusted
+							.image(content, 1280);
 					if (bmp != null) FEED_THUMB_CACHE.put(ck, bmp);
 				}
 				if (bmp != null) {
@@ -2258,7 +2258,7 @@ public class ChannelFeedActivity extends ZerionActivity
 						showInViewer(post, content, mime, true));
 				return;
 			}
-			String viewType = com.professor.zerion.android.util
+			String viewType = com.professor.zerion.android.untrusted
 					.ExternalViewerTypes.typeForContent(mime,
 							blob.getPlaintextBytes());
 			if (viewType == null) {
@@ -2274,7 +2274,7 @@ public class ChannelFeedActivity extends ZerionActivity
 				return;
 			}
 			runOnUiThreadUnlessDestroyed(() -> com.professor.zerion.android
-					.util.ExternalHandoff.open(this, ioExecutor,
+					.untrusted.Untrusted.openFile(this, ioExecutor,
 							blob.getPlaintextBytes(), viewType,
 							() -> Toast.makeText(this,
 									R.string.media_document_open_failed,
@@ -2410,7 +2410,8 @@ public class ChannelFeedActivity extends ZerionActivity
 				}
 				byte[] thumb = null;
 				if (cleaned.getMimeType().startsWith("video/")) {
-					thumb = extractVideoThumbnail(uri);
+					thumb = com.professor.zerion.android.attachment.OwnMedia
+							.videoThumbnailJpeg(this, uri);
 				}
 				specs.add(new AttachmentSpec(cleaned.getMimeType(),
 						cleaned.getData(), null, thumb));
@@ -2443,50 +2444,6 @@ public class ChannelFeedActivity extends ZerionActivity
 		} catch (org.zerionproject.app.api.channel
 				.ChannelSentNotSavedException sent) {
 		}
-	}
-
-	@Nullable
-	private byte[] extractVideoThumbnail(android.net.Uri uri) {
-		android.media.MediaMetadataRetriever mmr =
-				new android.media.MediaMetadataRetriever();
-		try {
-			mmr.setDataSource(this, uri);
-			android.graphics.Bitmap frame = mmr.getFrameAtTime(
-					1_000_000L,
-					android.media.MediaMetadataRetriever
-							.OPTION_CLOSEST_SYNC);
-			if (frame == null) return null;
-			android.graphics.Bitmap scaled = scaleForThumbnail(frame);
-			java.io.ByteArrayOutputStream out =
-					new java.io.ByteArrayOutputStream();
-			scaled.compress(
-					android.graphics.Bitmap.CompressFormat.JPEG, 70,
-					out);
-			if (scaled != frame) scaled.recycle();
-			frame.recycle();
-			return com.professor.zerion.android.attachment.ImageScrubber
-					.scrub(out.toByteArray());
-		} catch (java.io.IOException | RuntimeException ex) {
-			return null;
-		} finally {
-			try {
-				mmr.release();
-			} catch (java.io.IOException ignored) {
-			}
-		}
-	}
-
-	private static android.graphics.Bitmap scaleForThumbnail(
-			android.graphics.Bitmap src) {
-		int maxDim = 320;
-		int w = src.getWidth();
-		int h = src.getHeight();
-		if (w <= maxDim && h <= maxDim) return src;
-		float scale = (float) maxDim / Math.max(w, h);
-		int newW = Math.round(w * scale);
-		int newH = Math.round(h * scale);
-		return android.graphics.Bitmap.createScaledBitmap(src, newW,
-				newH, true);
 	}
 
 	private void setComposeBusy(boolean busy) {
@@ -3232,9 +3189,7 @@ public class ChannelFeedActivity extends ZerionActivity
 			String bodyText = p.getBody();
 			if (!deleted && (bodyText.indexOf('.') >= 0
 					|| bodyText.indexOf(':') >= 0)) {
-				android.text.util.Linkify.addLinks(body,
-						android.text.util.Linkify.WEB_URLS);
-				com.professor.zerion.android.util.UiUtils.makeLinksClickable(
+				com.professor.zerion.android.untrusted.Untrusted.linkify(
 						body, url -> {
 							android.content.Context bc = body.getContext();
 							if (!(bc instanceof
@@ -3429,9 +3384,8 @@ public class ChannelFeedActivity extends ZerionActivity
 						thumb.setTag(token);
 						THUMB_DECODE_EXECUTOR.execute(() -> {
 							android.graphics.Bitmap bmp =
-									com.professor.zerion.android.util
-											.ReceivedImageGate.decode(
-													decrypted, 1280);
+									com.professor.zerion.android.untrusted
+											.Untrusted.image(decrypted, 1280);
 							if (bmp == null) return;
 							FEED_THUMB_CACHE.put(ck, bmp);
 							thumb.post(() -> {

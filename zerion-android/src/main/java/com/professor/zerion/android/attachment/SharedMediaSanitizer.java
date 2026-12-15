@@ -5,8 +5,8 @@ import android.content.Context;
 import android.net.Uri;
 
 import com.professor.zerion.android.util.CacheSweeper;
-import com.professor.zerion.android.util.MediaMagic;
-import com.professor.zerion.android.util.SafeImageDecoder;
+import com.professor.zerion.android.untrusted.MediaMagic;
+import com.professor.zerion.android.untrusted.SafeImageDecoder;
 import com.professor.zerion.android.vault.utils.MetadataStripper;
 import com.professor.zerion.android.vault.utils.SecureMemory;
 
@@ -122,9 +122,9 @@ public class SharedMediaSanitizer {
 				}
 				long pixels = (long) ((gif[6] & 0xFF) | (gif[7] & 0xFF) << 8)
 						* ((gif[8] & 0xFF) | (gif[9] & 0xFF) << 8);
-				if (!com.professor.zerion.android.util.ReceivedImageGate
+				if (!com.professor.zerion.android.untrusted.ReceivedImageGate
 						.isAcceptedFormat(gif) || pixels > com.professor
-						.zerion.android.util.ReceivedImageGate.MAX_PIXELS) {
+						.zerion.android.untrusted.ReceivedImageGate.MAX_PIXELS) {
 					throw MediaRefusedException.tooLarge(
 							"animation has too many frames or pixels");
 				}
@@ -205,7 +205,7 @@ public class SharedMediaSanitizer {
 	private static byte[] rebuiltGif(byte[] data) {
 		try {
 			byte[] gif = GifMetadataStripper.withoutMetadata(data);
-			return com.professor.zerion.android.util.ReceivedImageGate
+			return com.professor.zerion.android.untrusted.ReceivedImageGate
 					.gifFrames(gif) < 1 ? null : gif;
 		} catch (IOException e) {
 			return null;

@@ -9,7 +9,7 @@ import com.bumptech.glide.load.model.ModelLoaderFactory;
 import com.bumptech.glide.load.model.MultiModelLoaderFactory;
 import com.bumptech.glide.signature.ObjectKey;
 import com.professor.zerion.android.ZerionApplication;
-import com.professor.zerion.android.util.ReceivedImageGate;
+import com.professor.zerion.android.untrusted.ReceivedImageGate;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 import org.zerionproject.app.api.attachment.AttachmentHeader;

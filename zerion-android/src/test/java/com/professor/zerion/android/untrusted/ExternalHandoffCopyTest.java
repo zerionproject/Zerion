@@ -1,4 +1,4 @@
-package com.professor.zerion.android.util;
+package com.professor.zerion.android.untrusted;
 
 import android.app.Activity;
 import android.app.Dialog;

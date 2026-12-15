@@ -4,7 +4,6 @@ import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
-import android.media.MediaMetadataRetriever;
 import android.text.format.Formatter;
 import android.util.LruCache;
 import android.view.View;
@@ -27,7 +26,7 @@ import com.professor.zerion.android.attachment.AttachmentKinds;
 import com.professor.zerion.android.conversation.glide.ZerionImageTransformation;
 import com.bumptech.glide.Glide;
 import com.professor.zerion.android.conversation.glide.Radii;
-import com.professor.zerion.android.util.ByteArrayMediaDataSource;
+import com.professor.zerion.android.untrusted.Untrusted;
 import com.professor.zerion.android.util.UiUtils;
 import org.zerionproject.app.api.attachment.Attachment;
 import org.zerionproject.app.api.attachment.AttachmentNotYetAvailableException;
@@ -405,8 +404,7 @@ public class ImageViewHolder extends ViewHolder {
 
 	private void loadImage(AttachmentItem a, Radii r) {
 		Transformation<Bitmap> transformation = new ZerionImageTransformation(r);
-		Glide.with(imageView)
-				.load(a.getHeader())
+		Untrusted.picture(Glide.with(imageView), a.getHeader())
 				.diskCacheStrategy(NONE)
 				.error(ERROR_RES)
 				.listener(new Broken(bound))
@@ -417,8 +415,7 @@ public class ImageViewHolder extends ViewHolder {
 	}
 
 	private void loadStickerImage(AttachmentItem a) {
-		Glide.with(imageView)
-				.load(a.getHeader())
+		Untrusted.picture(Glide.with(imageView), a.getHeader())
 				.diskCacheStrategy(NONE)
 				.error(ERROR_RES)
 				.listener(new Broken(bound))
@@ -496,8 +493,7 @@ public class ImageViewHolder extends ViewHolder {
 			if (token != bound) return;
 			Transformation<Bitmap> transformation =
 					new ZerionImageTransformation(r);
-			Glide.with(imageView)
-					.load(thumbnail)
+			Untrusted.picture(Glide.with(imageView), thumbnail)
 					.diskCacheStrategy(NONE)
 					.error(ERROR_RES)
 					.listener(new Broken(token))
@@ -533,7 +529,7 @@ public class ImageViewHolder extends ViewHolder {
 				try (InputStream is = attachment.getStream()) {
 					video = readBounded(is, MAX_ATTACHMENT_SIZE);
 				}
-				if (video == null || !com.professor.zerion.android.util
+				if (video == null || !com.professor.zerion.android.untrusted
 						.MediaMagic.isVideo(video)) {
 					showVideoFallback(token);
 					return;
@@ -620,30 +616,12 @@ public class ImageViewHolder extends ViewHolder {
 			renderVideoThumbnail(ready, r, token);
 			return;
 		}
-		MediaMetadataRetriever retriever = null;
-		try {
-			retriever = new MediaMetadataRetriever();
-			retriever.setDataSource(new ByteArrayMediaDataSource(video));
-			Bitmap thumbnail = retriever.getFrameAtTime(0,
-					MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
-			if (thumbnail == null) {
-				thumbnail = retriever.getFrameAtTime();
-			}
-			if (thumbnail != null) {
-				VIDEO_THUMB_CACHE.put(thumbKey, thumbnail);
-				renderVideoThumbnail(thumbnail, r, token);
-			} else {
-				showVideoFallback(token);
-			}
-		} catch (Exception e) {
+		Bitmap thumbnail = Untrusted.videoFrame(video);
+		if (thumbnail != null) {
+			VIDEO_THUMB_CACHE.put(thumbKey, thumbnail);
+			renderVideoThumbnail(thumbnail, r, token);
+		} else {
 			showVideoFallback(token);
-		} finally {
-			if (retriever != null) {
-				try {
-					retriever.release();
-				} catch (Exception ignored) {
-				}
-			}
 		}
 	}
 

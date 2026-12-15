@@ -721,7 +721,7 @@ public class VaultDocumentsFragment extends BaseFragment {
 	}
 
 	static String safeExportName(String name) {
-		return com.professor.zerion.android.util.SafeFileNames.sanitize(name,
+		return com.professor.zerion.android.untrusted.SafeFileNames.sanitize(name,
 				"vault-item");
 	}
 

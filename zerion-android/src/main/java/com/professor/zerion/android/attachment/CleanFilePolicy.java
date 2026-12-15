@@ -1,7 +1,7 @@
 package com.professor.zerion.android.attachment;
 
 import com.professor.zerion.R;
-import com.professor.zerion.android.util.MediaMagic;
+import com.professor.zerion.android.untrusted.MediaMagic;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 

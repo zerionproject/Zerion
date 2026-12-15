@@ -124,7 +124,12 @@ public class VideoUIRoutingTest {
 	public void testVideoRouting_UsesMediaMetadataRetriever() throws IOException {
 		String sourceCode = readSourceFile();
 
-		boolean usesMediaRetriever = sourceCode.contains("MediaMetadataRetriever");
+		String frames = new String(java.nio.file.Files.readAllBytes(
+				new File(new File(IMAGE_VIEW_HOLDER_PATH).getParentFile()
+						.getParentFile(), "untrusted/Untrusted.java").toPath()),
+				java.nio.charset.StandardCharsets.UTF_8);
+		boolean usesMediaRetriever = sourceCode.contains("Untrusted.videoFrame(")
+				&& frames.contains("MediaMetadataRetriever");
 
 		assertTrue(
 				"Video thumbnail loading should use MediaMetadataRetriever",

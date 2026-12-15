@@ -17,6 +17,7 @@ import org.zerionproject.core.api.identity.AuthorId;
 import com.professor.zerion.R;
 import com.professor.zerion.android.contact.ContactItem;
 import com.bumptech.glide.Glide;
+import com.professor.zerion.android.untrusted.Untrusted;
 import com.professor.zerion.android.util.UiUtils;
 import org.zerionproject.app.api.identity.AuthorInfo;
 
@@ -108,8 +109,7 @@ public class AuthorView extends ConstraintLayout {
 					.clear(v);
 			v.setImageDrawable(identicon);
 		} else {
-			Glide.with(v)
-					.load(info.getAvatarHeader())
+			Untrusted.picture(Glide.with(v), info.getAvatarHeader())
 					.diskCacheStrategy(DiskCacheStrategy.NONE)
 					.centerCrop()
 					.signature(new ObjectKey(info.getAvatarHeader().getMessageId().getBytes()))
