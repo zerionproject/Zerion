@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+import re
+import sys
+
+lemma = sys.argv[1] if len(sys.argv) > 1 else ''
+lines = sys.stdin.read().splitlines()
+goals = []
+for line in lines:
+    m = re.match(r'^\s*(\d+):\s*(.*)$', line)
+    if m:
+        goals.append((m.group(1), m.group(2)))
+
+state = ('BobCur(', 'AliceCur(', 'BobPending(', 'AlicePending(', 'AliceOffer(')
+first_ku = ('!KU( ~', "!KU( kdf('root_evolve'", "!KU( 'g'^", '!KU( h(<\'root_evolve_dh\'')
+slow_ku = ("!KU( kdf('dir_", "!KU( kdf('transport'", "!KU( kdf('epoch_chain'", '!KU( senc(')
+
+ranks = [[] for _ in range(7)]
+for idx, g in goals:
+    if '∥' in g and "K( kdf('root_evolve'" in g:
+        ranks[0].append(idx)
+    elif lemma == 'post_compromise_security_alice' and g.startswith(('AliceOffer(', 'BobAnswers(')):
+        ranks[0].append(idx)
+    elif g.startswith(first_ku):
+        ranks[1].append(idx)
+    elif 'splitEqs' in g or '∥' in g:
+        ranks[2].append(idx)
+    elif g.startswith(slow_ku):
+        ranks[5].append(idx)
+    elif g.startswith('!KU('):
+        ranks[3].append(idx)
+    elif any(s in g for s in state):
+        ranks[6].append(idx)
+    else:
+        ranks[4].append(idx)
+
+for r in ranks:
+    for idx in r:
+        print(idx)
