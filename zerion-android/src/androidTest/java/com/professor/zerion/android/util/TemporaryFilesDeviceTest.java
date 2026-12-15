@@ -4,6 +4,8 @@ import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 
 import com.professor.zerion.android.grouptr.voice.GroupTrVoicePlayer;
+import com.professor.zerion.android.untrusted.ExternalHandoff;
+import com.professor.zerion.android.untrusted.UntrustedDeviceAccess;
 import com.professor.zerion.android.vault.utils.PlaintextDescriptor;
 
 import org.junit.After;
@@ -73,7 +75,7 @@ public class TemporaryFilesDeviceTest {
 	@Test
 	public void aCopyHandedToAViewerIsPrivateRandomlyNamedAndRemoved()
 			throws Exception {
-		File staged = ExternalHandoff.stage(dirs, CONTENT, "application/pdf");
+		File staged = UntrustedDeviceAccess.stage(dirs, CONTENT, "application/pdf");
 		assertTrue(staged.getName(), staged.getName().matches("[0-9a-f]{32}\\.pdf"));
 		assertNameCarriesNoContent(staged);
 		IsolatedDirs.assertPrivate(staged);

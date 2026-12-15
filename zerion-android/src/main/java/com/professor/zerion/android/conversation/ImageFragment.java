@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 
 import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.request.BaseRequestOptions;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
 import com.github.chrisbanes.photoview.PhotoView;
@@ -25,7 +26,6 @@ import com.professor.zerion.android.activity.BaseActivity;
 import com.professor.zerion.android.attachment.AttachmentItem;
 import com.professor.zerion.android.untrusted.Untrusted;
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.RequestBuilder;
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 
 import java.util.concurrent.Executor;
@@ -234,8 +234,7 @@ public class ImageFragment extends Fragment
 		return Math.max(1024, Math.min(2560, longest));
 	}
 
-	static RequestBuilder<Drawable> viewerRequest(
-			RequestBuilder<Drawable> picture) {
+	static <T extends BaseRequestOptions<T>> T viewerRequest(T picture) {
 		return picture.diskCacheStrategy(NONE).skipMemoryCache(true);
 	}
 

@@ -1,5 +1,6 @@
 package com.professor.zerion.android.untrusted;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.os.Looper;
 import android.text.SpannableString;
@@ -16,6 +17,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.annotation.Config;
 
+import java.io.IOException;
 import java.net.IDN;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -24,6 +26,7 @@ import java.util.List;
 import java.util.Locale;
 
 import androidx.fragment.app.FragmentActivity;
+import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import static org.junit.Assert.assertEquals;
@@ -31,6 +34,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(AndroidJUnit4.class)
@@ -90,27 +94,62 @@ public class UntrustedTest {
 
 	@Test
 	public void typesOutsideTheListAreHandedOverAsOpaqueOrRefused() {
-		assertEquals(ExternalViewerTypes.OPAQUE, ExternalViewerTypes
-				.typeForContent("application/x-unknown-tool", PLAIN));
-		assertEquals(ExternalViewerTypes.OPAQUE, ExternalViewerTypes
-				.typeForContent("font/ttf", PLAIN));
-		assertEquals(ExternalViewerTypes.OPAQUE, ExternalViewerTypes
+		assertEquals("image/x-rare-viewer", ExternalViewerTypes
 				.typeForContent("image/x-rare-viewer", jpeg(80, 60)));
-		assertEquals(ExternalViewerTypes.OPAQUE, ExternalViewerTypes
-				.typeForContent("application/vnd.ms-word.document"
-						+ ".macroenabled.12", PLAIN));
+		for (String t : new String[] {"application/x-unknown-tool",
+				"font/ttf", "image/x-rare-viewer", "video/mpeg", "video/avi",
+				"application/gzip", "application/x-gzip", "application/msword",
+				"application/vnd.ms-excel", "application/vnd.ms-powerpoint",
+				"application/vnd.ms-word.document.macroenabled.12",
+				"application/vnd.openxmlformats-officedocument.presentationml"
+						+ ".slideshow",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml"
+						+ ".template",
+				"application/vnd.oasis.opendocument.text-template",
+				"application/vnd.oasis.opendocument.database",
+				"application/vnd.oasis.opendocument.base"}) {
+			assertEquals(t, ExternalViewerTypes.OPAQUE,
+					ExternalViewerTypes.handedOver(t));
+		}
+		assertEquals("application/zip", ExternalViewerTypes.handedOver(
+				"application/x-zip-compressed"));
+		assertEquals("application/zip",
+				ExternalViewerTypes.handedOver("application/x-zip"));
 		assertNull(ExternalViewerTypes.typeForContent(
 				"application/vnd.android.package-archive", PLAIN));
 		assertNull(ExternalViewerTypes.typeForContent(
 				"application/x-pkcs12", PLAIN));
 		assertNull(ExternalViewerTypes.typeForContent(
 				"x-scheme-handler/http", PLAIN));
+		for (String t : new String[] {"application/pdf", "application/zip",
+				"image/jpeg", "video/mp4", "audio/mpeg",
+				"application/vnd.oasis.opendocument.spreadsheet",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml"
+						+ ".document"}) {
+			assertEquals(t, t, ExternalViewerTypes.handedOver(t));
+		}
 		assertEquals("application/pdf",
 				ExternalViewerTypes.typeForContent("application/pdf", PLAIN));
 		assertEquals("image/jpeg",
 				ExternalViewerTypes.typeForContent("image/jpeg", jpeg(80, 60)));
-		String sheet = "application/vnd.oasis.opendocument.spreadsheet";
-		assertEquals(sheet, ExternalViewerTypes.typeForContent(sheet, PLAIN));
+	}
+
+	@Test
+	public void aTypeOffTheListCannotBeStaged() throws Exception {
+		Context ctx = ApplicationProvider.getApplicationContext();
+		for (String t : new String[] {"application/gzip", "font/ttf",
+				"application/msword"}) {
+			try {
+				UntrustedTestAccess.stage(ctx, PLAIN.clone(), t);
+				fail(t);
+			} catch (IOException expected) {
+				assertNull(UntrustedTestAccess.staged());
+			}
+		}
+		assertNotNull(UntrustedTestAccess.stage(ctx, PLAIN.clone(),
+				ExternalViewerTypes.OPAQUE));
+		ExternalHandoff.end(ctx);
+		assertNull(UntrustedTestAccess.staged());
 	}
 
 	@Test

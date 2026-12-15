@@ -40,7 +40,7 @@ public final class DisplayNames {
 		return BidiFormatter.getInstance().unicodeWrap(clean(name));
 	}
 
-	static boolean hidden(int cp) {
+	public static boolean hidden(int cp) {
 		switch (Character.getType(cp)) {
 			case Character.CONTROL:
 			case Character.FORMAT:

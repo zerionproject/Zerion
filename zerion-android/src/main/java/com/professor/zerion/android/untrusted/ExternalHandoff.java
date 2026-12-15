@@ -149,7 +149,8 @@ public final class ExternalHandoff {
 
 	private static void open(Activity activity, Executor io, byte[] content,
 			String type, Runnable onRefused, Runnable onNoApp, boolean owned) {
-		if (!asksFirst(type)) {
+		if (!asksFirst(ExternalViewerTypes.handedOver(
+				ExternalViewerTypes.effectiveType(type)))) {
 			stageAndLaunch(activity, io, content, type, onRefused, onNoApp,
 					owned);
 			return;
@@ -184,7 +185,8 @@ public final class ExternalHandoff {
 			Prepared ready = null;
 			try {
 				ready = cleaner.prepare(app, content, type);
-				shown = checkedType(ready.type, ready.content);
+				shown = ExternalViewerTypes.handedOver(
+						checkedType(ready.type, ready.content));
 				file = stage(app, ready.content, shown);
 			} catch (IOException | RuntimeException e) {
 				activity.runOnUiThread(onRefused);
@@ -216,7 +218,8 @@ public final class ExternalHandoff {
 
 	static File stage(Context ctx, byte[] content, String type)
 			throws IOException {
-		if (!checkedType(type, content).equals(type)) {
+		if (!checkedType(type, content).equals(type)
+				|| !ExternalViewerTypes.handedOver(type).equals(type)) {
 			throw new IOException("content does not open as the given type");
 		}
 		end(ctx);

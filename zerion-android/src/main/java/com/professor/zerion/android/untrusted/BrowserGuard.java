@@ -304,7 +304,7 @@ public final class BrowserGuard {
 			while (i < rest.length()) {
 				int cp = rest.codePointAt(i);
 				i += Character.charCount(cp);
-				if (!hidden(cp)) {
+				if (!DisplayNames.hidden(cp)) {
 					out.appendCodePoint(cp);
 					continue;
 				}
@@ -316,21 +316,6 @@ public final class BrowserGuard {
 				}
 			}
 			return out.toString();
-		}
-
-		private static boolean hidden(int cp) {
-			switch (Character.getType(cp)) {
-				case Character.CONTROL:
-				case Character.FORMAT:
-				case Character.SURROGATE:
-				case Character.LINE_SEPARATOR:
-				case Character.PARAGRAPH_SEPARATOR:
-					return true;
-				case Character.PRIVATE_USE:
-					return cp > 0xFFFF;
-				default:
-					return false;
-			}
 		}
 
 		private static boolean isPort(String port) {

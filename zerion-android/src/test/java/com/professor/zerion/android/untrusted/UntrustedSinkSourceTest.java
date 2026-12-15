@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -26,6 +27,8 @@ import static org.junit.Assert.assertTrue;
 public class UntrustedSinkSourceTest {
 
 	private static final String SOURCES = "src/main/java";
+	private static final String[] OTHER_SOURCES = {"debug", "release",
+			"screenshotDebug"};
 	private static final String CHECKPOINT =
 			"com/professor/zerion/android/untrusted/";
 
@@ -35,10 +38,16 @@ public class UntrustedSinkSourceTest {
 	private static final String LINKS = "turns text into links";
 	private static final String PICTURES = "feeds the image library";
 	private static final String HOSTS = "renders a host in another alphabet";
+	private static final String PLAYBACK = "plays or parses media";
+	private static final String OWN_MEDIA = "decodes the user's own media";
 
 	private static final Map<String, List<Pattern>> SINKS = sinks();
 
 	private static final Map<String, Set<String>> OWN_CONTENT = ownContent();
+
+	private static final Set<String> MEDIA_FRAMEWORK = mediaFramework();
+
+	private static final Set<String> OWN_MEDIA_CALLERS = ownMediaCallers();
 
 	private static Map<String, List<Pattern>> sinks() {
 		Map<String, List<Pattern>> m = new LinkedHashMap<>();
@@ -51,7 +60,11 @@ public class UntrustedSinkSourceTest {
 				"ThumbnailUtils\\.",
 				"\\.loadThumbnail\\(",
 				"(?<!super)\\.setImageURI\\(",
-				"SafeImageDecoder\\.(decode|decodeFromStream|probeBounds)\\("));
+				"SafeImageDecoder\\.(decode|decodeFromStream|probeBounds)\\(",
+				"import static android\\.graphics\\.(BitmapFactory|ImageDecoder"
+						+ "|BitmapRegionDecoder|Movie)\\.",
+				"import static android\\.graphics\\.drawable\\.Drawable\\.",
+				"import static android\\.media\\.ThumbnailUtils\\."));
 		m.put(FRAMES, patterns(word("MediaMetadataRetriever")));
 		m.put(HANDOFF, patterns(
 				"new Intent\\((android\\.content\\.)?(Intent\\.)?ACTION_VIEW",
@@ -61,12 +74,53 @@ public class UntrustedSinkSourceTest {
 				word("EXTRA_STREAM"),
 				word("ACTION_SEND_MULTIPLE"),
 				"ClipData\\.new(Raw)?Uri",
+				word("ClipData") + "\\.Item\\(",
 				"grantUriPermission\\(",
-				"Intent\\.parseUri"));
+				"Intent\\.parseUri",
+				"\"android\\.intent\\.action\\.VIEW\"",
+				"\\.(setStream|addStream)\\("));
 		m.put(LINKS, patterns("Linkify\\.", word("URLSpan"), "fromHtml\\("));
-		m.put(PICTURES, patterns(word("RequestManager"), word("GlideApp")));
+		m.put(PICTURES, patterns(word("RequestManager"), word("GlideApp"),
+				word("RequestBuilder")));
 		m.put(HOSTS, patterns("IDN\\.toUnicode"));
+		m.put(PLAYBACK, patterns(word("MediaPlayer"), word("ExoPlayer"),
+				word("MediaExtractor"), word("MediaCodec"), word("PdfRenderer"),
+				word("VideoView"), word("MediaMuxer")));
+		m.put(OWN_MEDIA, patterns(word("OwnMedia") + "\\.\\w+\\(",
+				"import static com\\.professor\\.zerion\\.android\\.attachment"
+						+ "\\.OwnMedia\\."));
 		return m;
+	}
+
+	private static Set<String> mediaFramework() {
+		Set<String> s = new TreeSet<>();
+		for (String file : new String[] {
+				"conversation/VoiceMessageViewHolder.java",
+				"grouptr/voice/GroupTrVoicePlayer.java",
+				"conversation/VideoPlayerActivity.java",
+				"conversation/voice/OpusDecoder.java",
+				"conversation/voice/OpusEncoder.java",
+				"conversation/voice/VideoDecoder.java",
+				"conversation/voice/VideoEncoder.java",
+				"vault/utils/MetadataStripper.java",
+				"attachment/PdfFlattenService.java",
+				"vault/ui/VaultDocumentViewerFragment.java"}) {
+			s.add("com/professor/zerion/android/" + file);
+		}
+		return s;
+	}
+
+	private static Set<String> ownMediaCallers() {
+		Set<String> s = new TreeSet<>();
+		for (String file : new String[] {
+				"conversation/ConversationActivity.java",
+				"grouptr/GroupTrConversationActivity.java",
+				"channel/ChannelFeedActivity.java",
+				"sticker/StickerImporter.java",
+				"vault/utils/MetadataStripper.java"}) {
+			s.add("com/professor/zerion/android/" + file);
+		}
+		return s;
 	}
 
 	private static Map<String, Set<String>> ownContent() {
@@ -110,6 +164,20 @@ public class UntrustedSinkSourceTest {
 		File root = new File(SOURCES);
 		assertTrue(root.getAbsolutePath(), root.isDirectory());
 		Map<String, String> out = new TreeMap<>();
+		read(root, "", out);
+		assertTrue("scanned only " + out.size() + " files", out.size() > 500);
+		int main = out.size();
+		for (String set : OTHER_SOURCES) {
+			File other = new File("src/" + set + "/java");
+			if (other.isDirectory()) read(other, set + ":", out);
+		}
+		assertTrue("the debug and release sources were not scanned",
+				out.size() > main);
+		return out;
+	}
+
+	private static void read(File root, String prefix,
+			Map<String, String> out) throws IOException {
 		List<Path> paths = new ArrayList<>();
 		try (Stream<Path> walk = Files.walk(root.toPath())) {
 			walk.filter(Files::isRegularFile)
@@ -117,14 +185,12 @@ public class UntrustedSinkSourceTest {
 					.forEach(paths::add);
 		}
 		for (Path p : paths) {
-			String name = root.toPath().relativize(p).toString()
+			String name = prefix + root.toPath().relativize(p).toString()
 					.replace(File.separatorChar, '/');
 			String text = new String(Files.readAllBytes(p),
 					StandardCharsets.UTF_8);
 			out.put(name, flat(text));
 		}
-		assertTrue("scanned only " + out.size() + " files", out.size() > 500);
-		return out;
 	}
 
 	private static Set<String> sinksIn(String flat) {
@@ -138,7 +204,20 @@ public class UntrustedSinkSourceTest {
 			}
 		}
 		if (loadsIntoTheImageLibrary(flat)) found.add(PICTURES);
+		if (usesTheImageLibrary(flat) && LOAD.matcher(flat).find()) {
+			found.add(PICTURES);
+		}
 		return found;
+	}
+
+	private static final Pattern LOAD = Pattern.compile("\\)\\.load\\(");
+
+	private static final Pattern IMAGE_LIBRARY = Pattern.compile(
+			"com\\.bumptech\\.glide|" + word("Glide") + "|"
+					+ word("RequestBuilder") + "|Untrusted\\.picture\\(");
+
+	private static boolean usesTheImageLibrary(String flat) {
+		return IMAGE_LIBRARY.matcher(flat).find();
 	}
 
 	private static final Pattern GLIDE_WITH = Pattern.compile("Glide\\.with\\(");
@@ -170,8 +249,10 @@ public class UntrustedSinkSourceTest {
 		for (Map.Entry<String, String> e : sources().entrySet()) {
 			String file = e.getKey();
 			if (file.startsWith(CHECKPOINT)) continue;
-			Set<String> allowed = OWN_CONTENT.containsKey(file)
-					? OWN_CONTENT.get(file) : Collections.emptySet();
+			Set<String> allowed = new HashSet<>(OWN_CONTENT.containsKey(file)
+					? OWN_CONTENT.get(file) : Collections.emptySet());
+			if (MEDIA_FRAMEWORK.contains(file)) allowed.add(PLAYBACK);
+			if (OWN_MEDIA_CALLERS.contains(file)) allowed.add(OWN_MEDIA);
 			for (String sink : sinksIn(e.getValue())) {
 				if (!allowed.contains(sink)) {
 					problems.add(file + " " + sink
@@ -200,7 +281,20 @@ public class UntrustedSinkSourceTest {
 				}
 			}
 		}
+		check(sources, MEDIA_FRAMEWORK, PLAYBACK, problems);
+		check(sources, OWN_MEDIA_CALLERS, OWN_MEDIA, problems);
 		assertEquals(String.join("\n", problems), 0, problems.size());
+	}
+
+	private static void check(Map<String, String> sources, Set<String> files,
+			String sink, List<String> problems) {
+		for (String file : files) {
+			String flat = sources.get(file);
+			if (flat == null) problems.add(file + " no longer exists");
+			else if (!sinksIn(flat).contains(sink)) {
+				problems.add(file + " no longer " + sink);
+			}
+		}
 	}
 
 	@Test
@@ -224,6 +318,27 @@ public class UntrustedSinkSourceTest {
 		assertTrue(sinksIn(flat("android.graphics.BitmapFactory\n\t.decodeStream(in);"))
 				.contains(DECODE));
 		assertTrue(!sinksIn(flat("ContactRequestManager m;")).contains(PICTURES));
+		assertTrue(sinksIn(flat("import com.bumptech.glide.Glide;\n"
+				+ "Untrusted.picture(m, h)\n\t.load(other).into(v);"))
+				.contains(PICTURES));
+		assertTrue(!sinksIn(flat("import com.bumptech.glide.Glide;\n"
+				+ "ks.load(null);")).contains(PICTURES));
+		assertTrue(sinksIn(flat("RequestBuilder<Drawable> b = x;"))
+				.contains(PICTURES));
+		assertTrue(sinksIn(flat("import static android.graphics.BitmapFactory"
+				+ ".decodeStream;")).contains(DECODE));
+		assertTrue(sinksIn(flat("i.setClipData(new ClipData(d, t,\n\tnew "
+				+ "ClipData.Item(uri)));")).contains(HANDOFF));
+		assertTrue(sinksIn(flat("new Intent(\"android.intent.action.VIEW\")"))
+				.contains(HANDOFF));
+		assertTrue(sinksIn(flat("new IntentBuilder(a).setStream(uri)"))
+				.contains(HANDOFF));
+		assertTrue(sinksIn(flat("MediaPlayer p = new MediaPlayer();"))
+				.contains(PLAYBACK));
+		assertTrue(sinksIn(flat("new ExoPlayer.Builder(c).build()"))
+				.contains(PLAYBACK));
+		assertTrue(sinksIn(flat("OwnMedia\n\t.decodePicked(bytes, 10)"))
+				.contains(OWN_MEDIA));
 	}
 
 	@Test

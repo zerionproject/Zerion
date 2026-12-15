@@ -549,4 +549,29 @@ public class ExternalHandoffTest {
 		assertTrue("a copy was left: " + Arrays.toString(left),
 				left == null || left.length == 0);
 	}
+
+	@Test
+	public void aTypeOffTheListKeepsItsRouteButLeavesAsUnknown()
+			throws Exception {
+		assertEquals("video/mpeg",
+				ExternalViewerTypes.typeForContent("video/mpeg", video()));
+		assertEquals("image/x-icon",
+				ExternalViewerTypes.typeForContent("image/x-icon", jpeg()));
+		ChannelAttachmentHandoffTest.HandoffFeed s = screen().get();
+		Intent video = openAndConfirm(s, video(), "video/mpeg");
+		assertNotNull(video);
+		assertEquals(ExternalViewerTypes.OPAQUE, video.getType());
+		Intent picture = openAndConfirm(s, jpeg(), "image/x-icon");
+		assertNotNull(picture);
+		assertEquals(ExternalViewerTypes.OPAQUE, picture.getType());
+		Intent archive = openAndConfirm(s, zip("readme.txt"),
+				"application/x-zip-compressed");
+		assertNotNull(archive);
+		assertEquals("application/zip", archive.getType());
+		Intent packed = openAndConfirm(s, zip("readme.txt"),
+				"application/gzip");
+		assertNotNull(packed);
+		assertEquals(ExternalViewerTypes.OPAQUE, packed.getType());
+		assertTrue(failures.isEmpty());
+	}
 }

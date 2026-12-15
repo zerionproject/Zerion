@@ -6,8 +6,10 @@ import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -101,11 +103,17 @@ public final class ExternalViewerTypes {
 	private static final Set<String> HANDED_OVER = new HashSet<>(Arrays.asList(
 			"application/pdf",
 			"application/zip",
-			"application/gzip",
-			"application/msword",
-			"application/vnd.ms-excel",
-			"application/vnd.ms-powerpoint",
 			"application/rtf",
+			"application/vnd.openxmlformats-officedocument.wordprocessingml"
+					+ ".document",
+			"application/vnd.openxmlformats-officedocument.spreadsheetml"
+					+ ".sheet",
+			"application/vnd.openxmlformats-officedocument.presentationml"
+					+ ".presentation",
+			"application/vnd.oasis.opendocument.text",
+			"application/vnd.oasis.opendocument.spreadsheet",
+			"application/vnd.oasis.opendocument.presentation",
+			"application/vnd.oasis.opendocument.graphics",
 			"application/pgp-encrypted",
 			"application/pgp-signature",
 			"image/jpeg",
@@ -151,9 +159,13 @@ public final class ExternalViewerTypes {
 			"audio/webm",
 			"audio/x-matroska"));
 
-	private static final String[] HANDED_OVER_FAMILIES = {
-			"application/vnd.openxmlformats-officedocument.",
-			"application/vnd.oasis.opendocument."};
+	private static final Map<String, String> HANDED_OVER_AS =
+			new HashMap<>();
+
+	static {
+		HANDED_OVER_AS.put("application/x-zip-compressed", "application/zip");
+		HANDED_OVER_AS.put("application/x-zip", "application/zip");
+	}
 
 	private static final Set<String> TOP_LEVEL = new HashSet<>(Arrays.asList(
 			"application", "image", "video", "audio", "text", "message",
@@ -475,18 +487,14 @@ public final class ExternalViewerTypes {
 				&& loadsOtherMovies(rest)) {
 			return null;
 		}
-		return handedOver(type);
+		return type;
 	}
 
 	static String handedOver(String type) {
 		if (TEXT.equals(type) || OPAQUE.equals(type)) return type;
+		String standard = HANDED_OVER_AS.get(type);
+		if (standard != null) return standard;
 		if (HANDED_OVER.contains(type)) return type;
-		for (String family : HANDED_OVER_FAMILIES) {
-			if (type.startsWith(family) && type.length() > family.length()
-					&& !type.contains("macro")) {
-				return type;
-			}
-		}
 		return OPAQUE;
 	}
 

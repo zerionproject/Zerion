@@ -3,6 +3,8 @@ package com.professor.zerion.android.util;
 import android.os.Process;
 import android.os.SystemClock;
 
+import com.professor.zerion.android.untrusted.ExternalHandoff;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
