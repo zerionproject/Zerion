@@ -305,6 +305,11 @@ public class NavDrawerActivity extends ZerionActivity implements
 		tabVault = findViewById(R.id.tabVault);
 		fabCompose = findViewById(R.id.fabCompose);
 		searchButton = findViewById(R.id.hmSearchButton);
+		findViewById(R.id.hmJoinButton).setOnClickListener(v -> {
+			com.professor.zerion.android.channel.ChannelListFragment f =
+					shownChannelList();
+			if (f != null) f.showJoinDialog();
+		});
 		countLine = findViewById(R.id.hmCountLine);
 		searchBar = findViewById(R.id.hmSearchBar);
 		searchField = findViewById(R.id.hmSearchField);
@@ -1004,11 +1009,14 @@ public class NavDrawerActivity extends ZerionActivity implements
 			fabCompose.setVisibility(VISIBLE);
 			searchButton.setVisibility(VISIBLE);
 			countLine.setVisibility(VISIBLE);
+			findViewById(R.id.hmJoinButton).setVisibility(
+					isMainChannels ? VISIBLE : GONE);
 		} else {
 			closeSearch();
 			fabCompose.setVisibility(GONE);
 			searchButton.setVisibility(GONE);
 			countLine.setVisibility(GONE);
+			findViewById(R.id.hmJoinButton).setVisibility(GONE);
 		}
 	}
 

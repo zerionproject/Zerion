@@ -167,6 +167,22 @@
 			android:src="@drawable/ic_search"
 			app:layout_goneMarginEnd="8dp"
 			app:layout_constraintBottom_toBottomOf="@+id/toolbarTitle"
+			app:layout_constraintEnd_toStartOf="@+id/hmJoinButton"
+			app:layout_constraintTop_toTopOf="@+id/toolbarTitle"
+			app:tint="?attr/zerionColorOnSurface" />
+
+		<ImageButton
+			android:id="@+id/hmJoinButton"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:layout_marginEnd="8dp"
+			android:background="@drawable/bg_circle_button"
+			android:contentDescription="@string/channels_action_join"
+			android:padding="13dp"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_link"
+			android:visibility="gone"
+			app:layout_constraintBottom_toBottomOf="@+id/toolbarTitle"
 			app:layout_constraintEnd_toStartOf="@+id/fabCompose"
 			app:layout_constraintTop_toTopOf="@+id/toolbarTitle"
 			app:tint="?attr/zerionColorOnSurface" />
