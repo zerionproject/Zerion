@@ -24,8 +24,7 @@ import org.briarproject.nullsafety.ParametersNotNullByDefault;
 import org.zerionproject.core.api.account.AccountManager;
 
 import java.util.Arrays;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.Executor;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -38,8 +37,8 @@ import static com.professor.zerion.android.AppModule.getAndroidComponent;
 @ParametersNotNullByDefault
 public class DecoyFragment extends Fragment {
 
-	private final ExecutorService kdfExecutor =
-			Executors.newSingleThreadExecutor();
+	@Nullable
+	Executor io;
 	private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
 	@Nullable
@@ -58,6 +57,18 @@ public class DecoyFragment extends Fragment {
 		DecoyFragment fragment = new DecoyFragment();
 		fragment.unlocked = true;
 		return fragment;
+	}
+
+	@Override
+	public void onAttach(@NonNull Context context) {
+		super.onAttach(context);
+		if (io == null) io = getAndroidComponent(context).ioExecutor();
+	}
+
+	Executor passwordExecutor() {
+		Executor e = io;
+		if (e == null) throw new IllegalStateException();
+		return e;
 	}
 
 	@Nullable
@@ -117,12 +128,6 @@ public class DecoyFragment extends Fragment {
 		window.setAttributes(attrs);
 	}
 
-	@Override
-	public void onDestroy() {
-		super.onDestroy();
-		kdfExecutor.shutdown();
-	}
-
 	private SecurityManager securityManager() {
 		return getAndroidComponent(requireContext()).securityManager();
 	}
@@ -144,7 +149,7 @@ public class DecoyFragment extends Fragment {
 		AccountManager account = accountManager != null ? accountManager
 				: getAndroidComponent(requireContext()).accountManager();
 		AccountPasswordGate.prompt(requireContext(), account,
-				kdfExecutor, mainHandler,
+				passwordExecutor(), mainHandler,
 				R.string.settings_password_required_title,
 				R.string.settings_password_required_message,
 				() -> {
@@ -230,7 +235,7 @@ public class DecoyFragment extends Fragment {
 		clear(codeInput);
 		clear(confirmInput);
 		saveButton.setEnabled(false);
-		kdfExecutor.execute(() -> {
+		passwordExecutor().execute(() -> {
 			try {
 				DecoyConfig.setUnlockCode(appContext, a);
 				mainHandler.post(() -> {

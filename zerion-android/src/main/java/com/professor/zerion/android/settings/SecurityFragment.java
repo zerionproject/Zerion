@@ -80,6 +80,10 @@ public class SecurityFragment extends Fragment {
 	@Inject
 	com.professor.zerion.android.security.AntiForensics antiForensics;
 
+	@Inject
+	@org.zerionproject.core.api.lifecycle.IoExecutor
+	java.util.concurrent.Executor ioExecutor;
+
 	private SettingsViewModel viewModel;
 	private WipePasswordManager wipePasswordManager;
 
@@ -114,8 +118,6 @@ public class SecurityFragment extends Fragment {
 	private String[] timeoutEntries;
 	private String[] timeoutValues;
 
-	private final java.util.concurrent.ExecutorService kdfExecutor =
-			java.util.concurrent.Executors.newSingleThreadExecutor();
 	private final android.os.Handler mainHandler =
 			new android.os.Handler(android.os.Looper.getMainLooper());
 
@@ -127,10 +129,8 @@ public class SecurityFragment extends Fragment {
 				.get(SettingsViewModel.class);
 	}
 
-	@Override
-	public void onDestroy() {
-		super.onDestroy();
-		kdfExecutor.shutdownNow();
+	java.util.concurrent.Executor passwordExecutor() {
+		return ioExecutor;
 	}
 
 	@Nullable
@@ -325,7 +325,7 @@ public class SecurityFragment extends Fragment {
 	private void withAccountPassword(Runnable granted, Runnable refused) {
 		if (!isAdded()) return;
 		AccountPasswordGate.prompt(requireContext(), accountManager,
-				kdfExecutor, mainHandler,
+				ioExecutor, mainHandler,
 				R.string.settings_password_required_title,
 				R.string.settings_password_required_message,
 				() -> {
@@ -840,7 +840,7 @@ public class SecurityFragment extends Fragment {
 						wdlg.dismiss();
 						WipePasswordManager mgr = getWipePasswordManager();
 						final char[] pwToSet = pw1;
-						kdfExecutor.execute(() -> {
+						ioExecutor.execute(() -> {
 							boolean ok = mgr != null
 									&& mgr.setWipePassword(pwToSet);
 							java.util.Arrays.fill(pwToSet, '\0');
