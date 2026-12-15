@@ -3547,4 +3547,6 @@
 	<string name="uw5_send_not_recorded">ذخیرهٔ سابقهٔ این پرداخت ممکن نشد، بنابراین چیزی ارسال نشد. دوباره تلاش کنید.</string>
 	<string name="uw6_plan_changed">پرداخت تغییر کرد یا کیف پول بسته شد. چیزی ارسال نشد. دوباره آن را بررسی کنید.</string>
 	<string name="uw6_pending_unreadable">خواندن سابقهٔ پرداخت‌های قبلی ممکن نشد، بنابراین چیزی ارسال نشد. دوباره تلاش کنید.</string>
+	<string name="uw7_coins_held">برخی کوین‌ها تا زمانی که پرداخت قبلی تأیید یا ناموفق شود نگه داشته می‌شوند.</string>
+	<string name="uw7_wallet_closed">کیف پول بسته شد. برای بررسی دوباره آن را باز کنید.</string>
 </resources>

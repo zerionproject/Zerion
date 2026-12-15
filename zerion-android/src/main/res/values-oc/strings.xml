@@ -3526,4 +3526,6 @@
 	<string name="uw5_send_not_recorded">Es pas estat possible d\'enregistrar una traça d\'aqueste pagament, doncas res es pas estat mandat. Tornatz ensajar.</string>
 	<string name="uw6_plan_changed">Lo pagament a cambiat o lo portafuèlha es estat tampat. Res es pas estat mandat. Tornatz-lo verificar.</string>
 	<string name="uw6_pending_unreadable">Es pas estat possible de legir la traça dels pagaments precedents, doncas res es pas estat mandat. Tornatz ensajar.</string>
+	<string name="uw7_coins_held">Qualques pèças son retengudas fins qu\'un pagament anterior siá confirmat o fracasse.</string>
+	<string name="uw7_wallet_closed">Lo portafuèlha es estat tampat. Dobrissètz-lo per tornar verificar.</string>
 </resources>

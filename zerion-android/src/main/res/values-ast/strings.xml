@@ -3474,4 +3474,6 @@
 	<string name="uw5_send_not_recorded">Nun se pudo guardar un rexistru d\'esti pagu, polo que nun s\'unvió nada. Volvi probar.</string>
 	<string name="uw6_plan_changed">El pagu camudó o la cartera se zarró. Nun s\'unvió nada. Revísalu otra vegada.</string>
 	<string name="uw6_pending_unreadable">Nun se pudo lleer el rexistru de los pagos anteriores, polo que nun s\'unvió nada. Volvi probar.</string>
+	<string name="uw7_coins_held">Dalgunes monedes queden retenides hasta que un pagu anterior se confirme o fallie.</string>
+	<string name="uw7_wallet_closed">La cartera se zarró. Ábrila pa comprobar otra vegada.</string>
 </resources>

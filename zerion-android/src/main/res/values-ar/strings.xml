@@ -3838,4 +3838,6 @@
 	<string name="uw5_send_not_recorded">تعذّر حفظ سجلّ لهذه الدفعة، لذلك لم يُرسَل شيء. حاول مرة أخرى.</string>
 	<string name="uw6_plan_changed">تغيّرت الدفعة أو أُغلقت المحفظة. لم يُرسَل شيء. راجعها مرة أخرى.</string>
 	<string name="uw6_pending_unreadable">تعذّرت قراءة سجلّ الدفعات السابقة، لذلك لم يُرسَل شيء. حاول مرة أخرى.</string>
+	<string name="uw7_coins_held">يتم إبقاء بعض العملات محجوزة إلى أن تتأكد دفعة سابقة أو تفشل.</string>
+	<string name="uw7_wallet_closed">أُغلقت المحفظة. افتحها للتحقق مرة أخرى.</string>
 </resources>

@@ -3543,4 +3543,6 @@
 	<string name="uw5_send_not_recorded">Det gick inte att spara en post om den här betalningen, så ingenting skickades. Försök igen.</string>
 	<string name="uw6_plan_changed">Betalningen ändrades eller plånboken stängdes. Ingenting skickades. Granska den igen.</string>
 	<string name="uw6_pending_unreadable">Det gick inte att läsa posten om tidigare betalningar, så ingenting skickades. Försök igen.</string>
+	<string name="uw7_coins_held">Vissa mynt hålls tillbaka tills en tidigare betalning bekräftas eller misslyckas.</string>
+	<string name="uw7_wallet_closed">Plånboken stängdes. Öppna den för att kontrollera igen.</string>
 </resources>

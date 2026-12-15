@@ -3687,4 +3687,6 @@
 	<string name="uw5_send_not_recorded">Záznam o této platbě se nepodařilo uložit, a proto nebylo nic odesláno. Zkuste to znovu.</string>
 	<string name="uw6_plan_changed">Platba se změnila nebo se peněženka zavřela. Nic nebylo odesláno. Zkontrolujte ji znovu.</string>
 	<string name="uw6_pending_unreadable">Záznam o dřívějších platbách se nepodařilo přečíst, a proto nebylo nic odesláno. Zkuste to znovu.</string>
+	<string name="uw7_coins_held">Některé mince jsou zadrženy, dokud se dřívější platba nepotvrdí nebo neselže.</string>
+	<string name="uw7_wallet_closed">Peněženka byla zavřena. Otevřete ji a zkontrolujte to znovu.</string>
 </resources>

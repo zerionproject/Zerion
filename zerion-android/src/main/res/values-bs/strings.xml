@@ -3547,4 +3547,6 @@
 	<string name="uw5_send_not_recorded">Nije bilo moguće sačuvati zapis o ovom plaćanju, pa ništa nije poslano. Pokušaj ponovo.</string>
 	<string name="uw6_plan_changed">Plaćanje je promijenjeno ili je novčanik zatvoren. Ništa nije poslano. Pregledaj ga ponovo.</string>
 	<string name="uw6_pending_unreadable">Nije bilo moguće pročitati zapis o ranijim plaćanjima, pa ništa nije poslano. Pokušaj ponovo.</string>
+	<string name="uw7_coins_held">Neki novčići se zadržavaju dok se ranije plaćanje ne potvrdi ili ne propadne.</string>
+	<string name="uw7_wallet_closed">Novčanik je zatvoren. Otvori ga da provjeriš ponovo.</string>
 </resources>

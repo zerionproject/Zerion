@@ -3548,4 +3548,6 @@
 	<string name="uw5_send_not_recorded">Bu ödemenin kaydı kaydedilemedi, bu yüzden hiçbir şey gönderilmedi. Tekrar deneyin.</string>
 	<string name="uw6_plan_changed">Ödeme değişti ya da cüzdan kapandı. Hiçbir şey gönderilmedi. Lütfen tekrar gözden geçirin.</string>
 	<string name="uw6_pending_unreadable">Önceki ödemelerin kaydı okunamadı, bu yüzden hiçbir şey gönderilmedi. Tekrar deneyin.</string>
+	<string name="uw7_coins_held">Önceki bir ödeme onaylanana ya da başarısız olana kadar bazı coinler bekletilir.</string>
+	<string name="uw7_wallet_closed">Cüzdan kapandı. Tekrar kontrol etmek için açın.</string>
 </resources>

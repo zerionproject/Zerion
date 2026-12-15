@@ -3636,4 +3636,6 @@
 	<string name="uw5_send_not_recorded">לא ניתן היה לשמור רשומה של התשלום הזה, ולכן דבר לא נשלח. יש לנסות שוב.</string>
 	<string name="uw6_plan_changed">התשלום השתנה או שהארנק נסגר. דבר לא נשלח. יש לבדוק אותו שוב.</string>
 	<string name="uw6_pending_unreadable">לא ניתן היה לקרוא את הרשומה של תשלומים קודמים, ולכן דבר לא נשלח. יש לנסות שוב.</string>
+	<string name="uw7_coins_held">חלק מהמטבעות מוחזקים עד שתשלום קודם יאושר או ייכשל.</string>
+	<string name="uw7_wallet_closed">הארנק נסגר. יש לפתוח אותו כדי לבדוק שוב.</string>
 </resources>

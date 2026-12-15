@@ -3625,4 +3625,6 @@
 	<string name="uw5_send_not_recorded">No se pudo guardar un registro de este pago, así que no se envió nada. Inténtalo de nuevo.</string>
 	<string name="uw6_plan_changed">El pago cambió o el monedero se cerró. No se envió nada. Revísalo de nuevo.</string>
 	<string name="uw6_pending_unreadable">No se pudo leer el registro de los pagos anteriores, así que no se envió nada. Inténtalo de nuevo.</string>
+	<string name="uw7_coins_held">Algunas monedas se retienen hasta que un pago anterior se confirme o falle.</string>
+	<string name="uw7_wallet_closed">El monedero se cerró. Ábrelo para comprobar de nuevo.</string>
 </resources>

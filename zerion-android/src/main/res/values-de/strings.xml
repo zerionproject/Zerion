@@ -3553,4 +3553,6 @@
 	<string name="uw5_send_not_recorded">Ein Eintrag zu dieser Zahlung konnte nicht gespeichert werden, deshalb wurde nichts gesendet. Versuche es erneut.</string>
 	<string name="uw6_plan_changed">Die Zahlung hat sich geändert oder die Wallet wurde geschlossen. Es wurde nichts gesendet. Prüfe sie noch einmal.</string>
 	<string name="uw6_pending_unreadable">Der Eintrag zu früheren Zahlungen konnte nicht gelesen werden, deshalb wurde nichts gesendet. Versuche es erneut.</string>
+	<string name="uw7_coins_held">Einige Coins werden zurückgehalten, bis eine frühere Zahlung bestätigt wird oder fehlschlägt.</string>
+	<string name="uw7_wallet_closed">Die Wallet wurde geschlossen. Öffne sie, um erneut zu prüfen.</string>
 </resources>

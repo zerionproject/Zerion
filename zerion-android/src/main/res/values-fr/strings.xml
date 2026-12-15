@@ -3618,4 +3618,6 @@ copies des messages que vous envoyez.
 	<string name="uw5_send_not_recorded">Impossible d\'enregistrer une trace de ce paiement, donc rien n\'a été envoyé. Réessayez.</string>
 	<string name="uw6_plan_changed">Le paiement a changé ou le portefeuille s\'est fermé. Rien n\'a été envoyé. Vérifiez-le à nouveau.</string>
 	<string name="uw6_pending_unreadable">Impossible de lire la trace des paiements précédents, donc rien n\'a été envoyé. Réessayez.</string>
+	<string name="uw7_coins_held">Certaines pièces sont retenues jusqu\'à ce qu\'un paiement précédent soit confirmé ou échoue.</string>
+	<string name="uw7_wallet_closed">Le portefeuille a été fermé. Ouvrez-le pour vérifier à nouveau.</string>
 </resources>

@@ -3521,4 +3521,6 @@
 	<string name="uw5_send_not_recorded">Tämän maksun tietoa ei voitu tallentaa, joten mitään ei lähetetty. Yritä uudelleen.</string>
 	<string name="uw6_plan_changed">Maksu muuttui tai lompakko suljettiin. Mitään ei lähetetty. Tarkista se uudelleen.</string>
 	<string name="uw6_pending_unreadable">Aiempien maksujen tietoa ei voitu lukea, joten mitään ei lähetetty. Yritä uudelleen.</string>
+	<string name="uw7_coins_held">Osa kolikoista pidetään pidätettynä, kunnes aiempi maksu vahvistuu tai epäonnistuu.</string>
+	<string name="uw7_wallet_closed">Lompakko suljettiin. Avaa se tarkistaaksesi uudelleen.</string>
 </resources>

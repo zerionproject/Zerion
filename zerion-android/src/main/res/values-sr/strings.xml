@@ -3549,4 +3549,6 @@
 	<string name="uw5_send_not_recorded">Nije bilo moguće sačuvati zapis o ovoj uplati, pa ništa nije poslato. Pokušaj ponovo.</string>
 	<string name="uw6_plan_changed">Uplata je promenjena ili je novčanik zatvoren. Ništa nije poslato. Pregledaj je ponovo.</string>
 	<string name="uw6_pending_unreadable">Nije bilo moguće pročitati zapis o ranijim uplatama, pa ništa nije poslato. Pokušaj ponovo.</string>
+	<string name="uw7_coins_held">Neki novčići se zadržavaju dok se ranija uplata ne potvrdi ili ne propadne.</string>
+	<string name="uw7_wallet_closed">Novčanik je zatvoren. Otvori ga da proveriš ponovo.</string>
 </resources>

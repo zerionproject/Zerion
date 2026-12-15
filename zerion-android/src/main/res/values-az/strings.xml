@@ -3475,4 +3475,6 @@
 	<string name="uw5_send_not_recorded">Bu ödənişin qeydini saxlamaq mümkün olmadı, ona görə heç nə göndərilmədi. Yenidən cəhd edin.</string>
 	<string name="uw6_plan_changed">Ödəniş dəyişdi və ya pul kisəsi bağlandı. Heç nə göndərilmədi. Onu yenidən yoxlayın.</string>
 	<string name="uw6_pending_unreadable">Əvvəlki ödənişlərin qeydini oxumaq mümkün olmadı, ona görə heç nə göndərilmədi. Yenidən cəhd edin.</string>
+	<string name="uw7_coins_held">Bəzi sikkələr əvvəlki ödəniş təsdiqlənənə və ya uğursuz olana qədər saxlanılır.</string>
+	<string name="uw7_wallet_closed">Pul kisəsi bağlandı. Yenidən yoxlamaq üçün onu açın.</string>
 </resources>

@@ -3687,4 +3687,6 @@
 	<string name="uw5_send_not_recorded">Nie udało się zapisać wpisu o tej płatności, więc nic nie zostało wysłane. Spróbuj ponownie.</string>
 	<string name="uw6_plan_changed">Płatność uległa zmianie lub portfel został zamknięty. Nic nie zostało wysłane. Sprawdź ją jeszcze raz.</string>
 	<string name="uw6_pending_unreadable">Nie udało się odczytać wpisu o wcześniejszych płatnościach, więc nic nie zostało wysłane. Spróbuj ponownie.</string>
+	<string name="uw7_coins_held">Niektóre monety są wstrzymane, dopóki wcześniejsza płatność nie zostanie potwierdzona lub nie zakończy się niepowodzeniem.</string>
+	<string name="uw7_wallet_closed">Portfel został zamknięty. Otwórz go, aby sprawdzić ponownie.</string>
 </resources>

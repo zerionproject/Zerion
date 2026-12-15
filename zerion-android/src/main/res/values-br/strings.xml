@@ -3690,4 +3690,6 @@
 	<string name="uw5_send_not_recorded">N\'eus ket bet gallet enrollañ un diell eus ar paeamant-mañ, setu n\'eus netra bet kaset. Klaskit en-dro.</string>
 	<string name="uw6_plan_changed">Cheñchet eo ar paeamant pe serret eo ar yalc\'h. N\'eus netra bet kaset. Gwiriit en-dro.</string>
 	<string name="uw6_pending_unreadable">N\'eus ket bet gallet lenn an diell eus ar paeamantoù kent, setu n\'eus netra bet kaset. Klaskit en-dro.</string>
+	<string name="uw7_coins_held">Derc\'hel a reer lod eus ar pezhioù betek ma vo kadarnaet pe c\'hwitet ur paeamant kent.</string>
+	<string name="uw7_wallet_closed">Serret eo bet ar yalc\'h. Digorit anezhañ evit gwiriañ en-dro.</string>
 </resources>

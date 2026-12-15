@@ -3615,4 +3615,6 @@
 	<string name="uw5_send_not_recorded">Impossibile salvare una registrazione di questo pagamento, quindi non è stato inviato nulla. Riprova.</string>
 	<string name="uw6_plan_changed">Il pagamento è cambiato o il portafoglio è stato chiuso. Non è stato inviato nulla. Controllalo di nuovo.</string>
 	<string name="uw6_pending_unreadable">Impossibile leggere la registrazione dei pagamenti precedenti, quindi non è stato inviato nulla. Riprova.</string>
+	<string name="uw7_coins_held">Alcune monete sono trattenute finché un pagamento precedente non viene confermato o non riesce.</string>
+	<string name="uw7_wallet_closed">Il portafoglio è stato chiuso. Aprilo per controllare di nuovo.</string>
 </resources>

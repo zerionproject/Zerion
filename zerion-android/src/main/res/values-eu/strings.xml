@@ -3527,4 +3527,6 @@
 	<string name="uw5_send_not_recorded">Ezin izan da ordainketa honen erregistroa gorde, beraz ez da ezer bidali. Saiatu berriro.</string>
 	<string name="uw6_plan_changed">Ordainketa aldatu da edo diruzorroa itxi da. Ez da ezer bidali. Berrikusi berriro.</string>
 	<string name="uw6_pending_unreadable">Ezin izan da aurreko ordainketen erregistroa irakurri, beraz ez da ezer bidali. Saiatu berriro.</string>
+	<string name="uw7_coins_held">Zenbait txanpon atxikita daude, aurreko ordainketa bat berretsi edo huts egin arte.</string>
+	<string name="uw7_wallet_closed">Diruzorroa itxi da. Ireki ezazu berriro egiaztatzeko.</string>
 </resources>

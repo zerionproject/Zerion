@@ -3615,4 +3615,6 @@
 	<string name="uw5_send_not_recorded">Nu s-a putut salva o înregistrare a acestei plăți, așa că nu s-a trimis nimic. Încercați din nou.</string>
 	<string name="uw6_plan_changed">Plata s-a schimbat sau portofelul s-a închis. Nu s-a trimis nimic. Verificați-o din nou.</string>
 	<string name="uw6_pending_unreadable">Nu s-a putut citi înregistrarea plăților anterioare, așa că nu s-a trimis nimic. Încercați din nou.</string>
+	<string name="uw7_coins_held">Unele monede sunt reținute până când o plată anterioară este confirmată sau eșuează.</string>
+	<string name="uw7_wallet_closed">Portofelul a fost închis. Deschideți-l pentru a verifica din nou.</string>
 </resources>

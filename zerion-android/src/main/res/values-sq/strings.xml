@@ -3544,4 +3544,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="uw5_send_not_recorded">Nuk u ruajt dot një regjistrim i kësaj pagese, ndaj nuk u dërgua asgjë. Provo përsëri.</string>
 	<string name="uw6_plan_changed">Pagesa ndryshoi ose portofoli u mbyll. Nuk u dërgua asgjë. Rishikoje përsëri.</string>
 	<string name="uw6_pending_unreadable">Nuk u lexua dot regjistrimi i pagesave të mëparshme, ndaj nuk u dërgua asgjë. Provo përsëri.</string>
+	<string name="uw7_coins_held">Disa monedha mbahen derisa një pagesë e mëparshme të konfirmohet ose të dështojë.</string>
+	<string name="uw7_wallet_closed">Portofoli u mbyll. Hape që të kontrollosh përsëri.</string>
 </resources>

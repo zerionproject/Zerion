@@ -3479,4 +3479,6 @@
 	<string name="uw5_send_not_recorded">无法保存这笔付款的记录，因此没有发送任何内容。请重试。</string>
 	<string name="uw6_plan_changed">付款已更改或钱包已关闭。没有发送任何内容。请重新检查。</string>
 	<string name="uw6_pending_unreadable">无法读取之前付款的记录，因此没有发送任何内容。请重试。</string>
+	<string name="uw7_coins_held">部分币会被暂时扣留，直到之前的付款确认或失败。</string>
+	<string name="uw7_wallet_closed">钱包已关闭。请打开它以重新检查。</string>
 </resources>

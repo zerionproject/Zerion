@@ -3625,4 +3625,6 @@
 	<string name="uw5_send_not_recorded">Não foi possível salvar um registro deste pagamento, então nada foi enviado. Tente novamente.</string>
 	<string name="uw6_plan_changed">O pagamento mudou ou a carteira foi fechada. Nada foi enviado. Revise-o novamente.</string>
 	<string name="uw6_pending_unreadable">Não foi possível ler o registro dos pagamentos anteriores, então nada foi enviado. Tente novamente.</string>
+	<string name="uw7_coins_held">Algumas moedas ficam retidas até que um pagamento anterior seja confirmado ou falhe.</string>
+	<string name="uw7_wallet_closed">A carteira foi fechada. Abra-a para verificar novamente.</string>
 </resources>

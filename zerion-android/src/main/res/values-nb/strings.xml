@@ -3546,4 +3546,6 @@
 	<string name="uw5_send_not_recorded">Kunne ikke lagre en oppføring av denne betalingen, så ingenting ble sendt. Prøv igjen.</string>
 	<string name="uw6_plan_changed">Betalingen ble endret, eller lommeboken ble lukket. Ingenting ble sendt. Se over den på nytt.</string>
 	<string name="uw6_pending_unreadable">Kunne ikke lese oppføringen av tidligere betalinger, så ingenting ble sendt. Prøv igjen.</string>
+	<string name="uw7_coins_held">Noen mynter holdes tilbake til en tidligere betaling er bekreftet eller mislykkes.</string>
+	<string name="uw7_wallet_closed">Lommeboken ble lukket. Åpne den for å sjekke på nytt.</string>
 </resources>

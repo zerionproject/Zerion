@@ -3547,4 +3547,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="uw5_send_not_recorded">Er kon geen registratie van deze betaling worden opgeslagen, dus er is niets verzonden. Probeer het opnieuw.</string>
 	<string name="uw6_plan_changed">De betaling is gewijzigd of de portemonnee is gesloten. Er is niets verzonden. Controleer hem opnieuw.</string>
 	<string name="uw6_pending_unreadable">De registratie van eerdere betalingen kon niet worden gelezen, dus er is niets verzonden. Probeer het opnieuw.</string>
+	<string name="uw7_coins_held">Sommige munten worden vastgehouden totdat een eerdere betaling is bevestigd of mislukt.</string>
+	<string name="uw7_wallet_closed">De portemonnee is gesloten. Open hem om opnieuw te controleren.</string>
 </resources>

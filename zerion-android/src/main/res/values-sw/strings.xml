@@ -3535,4 +3535,6 @@ Umepoteza nenosiri.</string>
 	<string name="uw5_send_not_recorded">Rekodi ya malipo haya haikuweza kuhifadhiwa, kwa hivyo hakuna kilichotumwa. Jaribu tena.</string>
 	<string name="uw6_plan_changed">Malipo yamebadilika au pochi limefungwa. Hakuna kilichotumwa. Yakague tena.</string>
 	<string name="uw6_pending_unreadable">Rekodi ya malipo ya awali haikuweza kusomwa, kwa hivyo hakuna kilichotumwa. Jaribu tena.</string>
+	<string name="uw7_coins_held">Baadhi ya sarafu zimeshikiliwa hadi malipo ya awali yathibitishwe au yashindwe.</string>
+	<string name="uw7_wallet_closed">Pochi limefungwa. Lifungue ili kukagua tena.</string>
 </resources>

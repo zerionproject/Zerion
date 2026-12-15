@@ -3687,4 +3687,6 @@
 	<string name="uw5_send_not_recorded">Šio mokėjimo įrašo išsaugoti nepavyko, todėl nieko neišsiųsta. Bandykite dar kartą.</string>
 	<string name="uw6_plan_changed">Mokėjimas pasikeitė arba piniginė buvo uždaryta. Nieko neišsiųsta. Peržiūrėkite jį dar kartą.</string>
 	<string name="uw6_pending_unreadable">Ankstesnių mokėjimų įrašo perskaityti nepavyko, todėl nieko neišsiųsta. Bandykite dar kartą.</string>
+	<string name="uw7_coins_held">Kai kurios monetos sulaikomos, kol ankstesnis mokėjimas bus patvirtintas arba nepavyks.</string>
+	<string name="uw7_wallet_closed">Piniginė buvo uždaryta. Atidarykite ją, kad patikrintumėte dar kartą.</string>
 </resources>
