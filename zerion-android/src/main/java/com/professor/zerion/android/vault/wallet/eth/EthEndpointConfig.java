@@ -201,7 +201,7 @@ public final class EthEndpointConfig {
 	public static EthEndpointConfig load(XmrStore store) {
 		try {
 			synchronized (store.settingsMonitor()) {
-				String json = store.readSettings();
+				String json = EthQuiet.read(store);
 				if (json == null) return defaults();
 				JSONObject root = new JSONObject(json);
 				if (!root.has(SETTINGS_ROOT)) return defaults();
@@ -244,7 +244,7 @@ public final class EthEndpointConfig {
 	public void save(XmrStore store) throws Exception {
 		if (!isValid()) throw new IllegalArgumentException("invalid entry");
 		synchronized (store.settingsMonitor()) {
-			String json = store.readSettings();
+			String json = EthQuiet.read(store);
 			JSONObject root = json == null ? new JSONObject()
 					: new JSONObject(json);
 			JSONObject eth = root.optJSONObject(SETTINGS_ROOT);
@@ -257,7 +257,7 @@ public final class EthEndpointConfig {
 			n.put("ownCrossCheck", ownCrossCheck);
 			eth.put(SETTINGS_KEY, n);
 			root.put(SETTINGS_ROOT, eth);
-			store.writeSettings(root.toString());
+			EthQuiet.write(store, root.toString());
 		}
 	}
 

@@ -7,8 +7,10 @@ import com.professor.zerion.android.vault.wallet.xmr.XmrStore;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
@@ -29,6 +31,10 @@ final class EthFakeStore implements XmrStore {
 	boolean corruptReadBack;
 	int writes;
 	int failAfter = -1;
+	int settingsWrites;
+	int failSettingsAt = -1;
+	final Set<String> failDelete = new HashSet<>();
+	final Set<String> failRemove = new HashSet<>();
 	private int next;
 
 	@Override
@@ -71,6 +77,9 @@ final class EthFakeStore implements XmrStore {
 
 	@Override
 	public void deleteWallet(String walletId) {
+		if (failDelete.contains(walletId)) {
+			throw new IllegalStateException("delete");
+		}
 		wallets.removeIf(w -> w.id.equals(walletId));
 		mnemonics.remove(walletId);
 	}
@@ -83,6 +92,9 @@ final class EthFakeStore implements XmrStore {
 
 	@Override
 	public void writeSettings(String json) {
+		if (settingsWrites++ == failSettingsAt) {
+			throw new IllegalStateException("settings");
+		}
 		settings = json;
 	}
 
@@ -113,6 +125,9 @@ final class EthFakeStore implements XmrStore {
 
 	@Override
 	public void removeWalletSecret(String walletId, String name) {
+		if (failRemove.contains(walletId)) {
+			throw new IllegalStateException("remove");
+		}
 		secrets.remove(walletId + "/" + name);
 	}
 

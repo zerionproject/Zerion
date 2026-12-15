@@ -27,6 +27,9 @@ public final class InMemoryVault {
 			new java.util.concurrent.CopyOnWriteArrayList<>();
 	public final java.util.Queue<Exception> deleteFailures =
 			new java.util.concurrent.ConcurrentLinkedQueue<>();
+	public volatile long lastActivityTime;
+	private final java.util.concurrent.atomic.AtomicLong activityClock =
+			new java.util.concurrent.atomic.AtomicLong(5_000L);
 
 	private final Map<String, VaultItem> items = new LinkedHashMap<>();
 	private final Map<String, byte[]> contents = new HashMap<>();
@@ -46,7 +49,10 @@ public final class InMemoryVault {
 			lockListeners.remove((Runnable) a.getArgument(0));
 			return null;
 		}).when(manager).removeLockListener(any());
-		when(manager.listItems()).thenAnswer(a -> list());
+		when(manager.listItems()).thenAnswer(a -> {
+			touch();
+			return list();
+		});
 		when(manager.addItem(any(), anyString(), any())).thenAnswer(a ->
 				add(a.getArgument(0), a.getArgument(1), a.getArgument(2),
 						null));
@@ -74,8 +80,18 @@ public final class InMemoryVault {
 			remove(a.getArgument(0));
 			return null;
 		}).when(manager).deleteItem(anyString());
-		when(manager.withoutActivityRefresh(any())).thenAnswer(a ->
-				((Callable<?>) a.getArgument(0)).call());
+		when(manager.withoutActivityRefresh(any())).thenAnswer(a -> {
+			long saved = lastActivityTime;
+			try {
+				return ((Callable<?>) a.getArgument(0)).call();
+			} finally {
+				lastActivityTime = saved;
+			}
+		});
+	}
+
+	private void touch() {
+		lastActivityTime = activityClock.incrementAndGet();
 	}
 
 	public void runLockListeners() {
@@ -104,6 +120,7 @@ public final class InMemoryVault {
 
 	private synchronized VaultItem add(VaultItem.ItemType type, String name,
 			byte[] content, @Nullable char[] password) {
+		touch();
 		VaultItem created = password == null
 				? VaultItem.createNew(type, name, content.length, new byte[0],
 						new byte[0])
@@ -124,6 +141,7 @@ public final class InMemoryVault {
 
 	private synchronized byte[] content(String id, @Nullable char[] password,
 			boolean withPassword) {
+		touch();
 		byte[] c = contents.get(id);
 		if (c == null) throw new IllegalArgumentException("no item " + id);
 		char[] expected = passwords.get(id);
@@ -135,10 +153,12 @@ public final class InMemoryVault {
 	}
 
 	private synchronized boolean hasPassword(String id) {
+		touch();
 		return passwords.containsKey(id);
 	}
 
 	private synchronized void remove(String id) {
+		touch();
 		items.remove(id);
 		contents.remove(id);
 		passwords.remove(id);

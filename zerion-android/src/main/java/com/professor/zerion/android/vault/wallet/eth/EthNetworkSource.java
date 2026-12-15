@@ -227,12 +227,34 @@ public final class EthNetworkSource implements EthChainSource {
 		return out;
 	}
 
+	public boolean sendOperatorDistinct() {
+		EthEndpointConfig cfg = config.get();
+		EthEndpointConfig.ReadPlan plan = cfg.readPlan(health.get());
+		if (plan.complete()) return plan.sendOperatorDistinct;
+		EthEndpoint send = cfg.sendEndpoint();
+		if (send == null) return false;
+		for (EthEndpoint e : relevantReads(cfg)) {
+			if (e.sameOperator(send)) return false;
+		}
+		return true;
+	}
+
 	@Override
 	public Broadcast broadcast(byte[] signedTx) {
 		EthEndpoint send = config.get().sendEndpoint();
-		if (send == null || health.get().state(send)
-				== EthEndpointConfig.Health.State.WRONG_CHAIN) {
+		EthEndpointConfig.Health h = health.get();
+		if (send == null || !sendOperatorDistinct()) {
 			return new Broadcast(Broadcast.Outcome.NOT_SENT, null);
+		}
+		if (h.state(send) != EthEndpointConfig.Health.State.OK) {
+			try {
+				h.check(reads, send);
+			} catch (RuntimeException e) {
+				return new Broadcast(Broadcast.Outcome.NOT_SENT, null);
+			}
+			if (h.state(send) != EthEndpointConfig.Health.State.OK) {
+				return new Broadcast(Broadcast.Outcome.NOT_SENT, null);
+			}
 		}
 		EthRpc.SendResult r;
 		try {
@@ -270,8 +292,7 @@ public final class EthNetworkSource implements EthChainSource {
 		throw fail(EthSourceException.Reason.UNREACHABLE);
 	}
 
-	private static boolean wrongChainConfigured(EthEndpointConfig cfg,
-			EthEndpointConfig.Health h) {
+	private static List<EthEndpoint> relevantReads(EthEndpointConfig cfg) {
 		List<EthEndpoint> relevant = new ArrayList<>();
 		if (cfg.hasOwnNode()) {
 			EthEndpoint own = cfg.ownNodeEndpoint();
@@ -280,7 +301,12 @@ public final class EthNetworkSource implements EthChainSource {
 		} else {
 			relevant.addAll(cfg.publicReadCandidates());
 		}
-		for (EthEndpoint e : relevant) {
+		return relevant;
+	}
+
+	private static boolean wrongChainConfigured(EthEndpointConfig cfg,
+			EthEndpointConfig.Health h) {
+		for (EthEndpoint e : relevantReads(cfg)) {
 			if (h.state(e) == EthEndpointConfig.Health.State.WRONG_CHAIN) {
 				return true;
 			}

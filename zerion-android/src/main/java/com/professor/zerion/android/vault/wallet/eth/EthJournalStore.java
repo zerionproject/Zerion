@@ -1,5 +1,7 @@
 package com.professor.zerion.android.vault.wallet.eth;
 
+import com.professor.zerion.android.vault.wallet.WalletCoin;
+import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.WalletStore;
 import com.professor.zerion.android.vault.wallet.xmr.XmrStore;
 
@@ -120,6 +122,7 @@ public final class EthJournalStore {
 	}
 
 	public boolean writeHistory(String walletId, EthHistory history) {
+		if (!recordExists(walletId)) return false;
 		byte[] value = history.toBytes();
 		try {
 			quietly(() -> {
@@ -144,19 +147,41 @@ public final class EthJournalStore {
 		}
 	}
 
+	private boolean recordExists(String walletId) {
+		try {
+			for (WalletRecord w : quietly(store::listWallets)) {
+				if (w.id.equals(walletId) && w.coin == WalletCoin.ETH) {
+					return true;
+				}
+			}
+		} catch (Exception e) {
+			return false;
+		}
+		return false;
+	}
+
 	public void move(String oldId, String newId) throws EthWalletException {
+		transfer(oldId, newId, true);
+	}
+
+	public void copy(String oldId, String newId) throws EthWalletException {
+		transfer(oldId, newId, false);
+	}
+
+	private void transfer(String oldId, String newId, boolean removeOld)
+			throws EthWalletException {
 		if (oldId.isEmpty() || newId.isEmpty() || oldId.equals(newId)) {
 			throw new IllegalArgumentException("wallet");
 		}
 		boolean first = oldId.compareTo(newId) < 0;
 		synchronized (lockFor(first ? oldId : newId)) {
 			synchronized (lockFor(first ? newId : oldId)) {
-				moveLocked(oldId, newId);
+				transferLocked(oldId, newId, removeOld);
 			}
 		}
 	}
 
-	private void moveLocked(String oldId, String newId)
+	private void transferLocked(String oldId, String newId, boolean removeOld)
 			throws EthWalletException {
 		String[] items = {JOURNAL_ITEM, HISTORY_ITEM};
 		try {
@@ -190,6 +215,7 @@ public final class EthJournalStore {
 					if (present != null) Arrays.fill(present, (byte) 0);
 				}
 			}
+			if (!removeOld) return;
 			for (String item : items) {
 				quietly(() -> {
 					store.removeWalletSecret(oldId, item);

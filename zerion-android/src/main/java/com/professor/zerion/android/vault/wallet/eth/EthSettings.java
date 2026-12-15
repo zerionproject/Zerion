@@ -43,7 +43,7 @@ public final class EthSettings {
 	}
 
 	private JSONObject read() throws Exception {
-		String json = store.readSettings();
+		String json = EthQuiet.read(store);
 		return json == null ? new JSONObject() : new JSONObject(json);
 	}
 
@@ -117,6 +117,18 @@ public final class EthSettings {
 	}
 
 	public void move(String oldId, String newId) throws Exception {
+		synchronized (store.settingsMonitor()) {
+			if (!copy(oldId, newId)) return;
+			JSONObject all = read();
+			JSONObject back = all.optJSONObject(SECTION);
+			if (back == null) throw new IllegalStateException("read back");
+			back.remove(oldId);
+			all.put(SECTION, back);
+			EthQuiet.write(store, all.toString());
+		}
+	}
+
+	public boolean copy(String oldId, String newId) throws Exception {
 		if (oldId.isEmpty() || newId.isEmpty() || oldId.equals(newId)) {
 			throw new IllegalArgumentException("wallet");
 		}
@@ -124,23 +136,21 @@ public final class EthSettings {
 			JSONObject o = read();
 			JSONObject section = o.optJSONObject(SECTION);
 			JSONObject w = section == null ? null : section.optJSONObject(oldId);
-			if (w == null) return;
+			if (w == null) return false;
 			JSONObject present = section.optJSONObject(newId);
-			if (present != null && !same(present, w)) {
-				throw new IllegalStateException("target");
+			if (present != null) {
+				if (!same(present, w)) throw new IllegalStateException("target");
+				return true;
 			}
 			section.put(newId, new JSONObject(w.toString()));
 			o.put(SECTION, section);
-			store.writeSettings(o.toString());
+			EthQuiet.write(store, o.toString());
 			JSONObject back = read().optJSONObject(SECTION);
-			JSONObject moved = back == null ? null : back.optJSONObject(newId);
-			if (moved == null || !same(moved, w)) {
+			JSONObject copied = back == null ? null : back.optJSONObject(newId);
+			if (copied == null || !same(copied, w)) {
 				throw new IllegalStateException("read back");
 			}
-			back.remove(oldId);
-			JSONObject all = read();
-			all.put(SECTION, back);
-			store.writeSettings(all.toString());
+			return true;
 		}
 	}
 
@@ -164,7 +174,7 @@ public final class EthSettings {
 			if (section != null && section.has(walletId)) {
 				section.remove(walletId);
 				o.put(SECTION, section);
-				store.writeSettings(o.toString());
+				EthQuiet.write(store, o.toString());
 			}
 		}
 	}
@@ -175,7 +185,7 @@ public final class EthSettings {
 				JSONObject o = read();
 				o.put(PRICE_RATES, rates.serialize());
 				o.put(PRICE_AT, now);
-				store.writeSettings(o.toString());
+				EthQuiet.write(store, o.toString());
 			}
 		} catch (Exception ignored) {
 		}
@@ -209,7 +219,7 @@ public final class EthSettings {
 			m.apply(w);
 			section.put(walletId, w);
 			o.put(SECTION, section);
-			store.writeSettings(o.toString());
+			EthQuiet.write(store, o.toString());
 		}
 	}
 }
