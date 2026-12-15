@@ -299,7 +299,7 @@ public class GroupTrListFragment extends BaseFragment
 			preview = res.getQuantityString(R.plurals.grouptr_member_count,
 					members, members);
 		}
-		return HomeRow.builder("group:" + StringUtils.toHexString(gid),
+		return HomeRow.builder(GroupHeader.avatarKey(gid),
 				groupName(res, s.getName()))
 				.time(time)
 				.preview(sender, preview)

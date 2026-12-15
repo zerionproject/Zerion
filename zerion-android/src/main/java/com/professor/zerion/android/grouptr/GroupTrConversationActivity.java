@@ -406,6 +406,8 @@ public class GroupTrConversationActivity extends ZerionActivity
 		titleBlock.setOnClickListener(v -> openSettings());
 		findViewById(R.id.groupMembersButton)
 				.setOnClickListener(v -> openSettings());
+		findViewById(R.id.groupMenuButton)
+				.setOnClickListener(v -> showGroupMenu());
 		composerEmoji = ComposerEmoji.attach(
 				findViewById(android.R.id.content),
 				findViewById(R.id.emojiButton), input);
@@ -659,11 +661,17 @@ public class GroupTrConversationActivity extends ZerionActivity
 		String name = GroupTrListFragment.groupName(getResources(),
 				s.getName());
 		titleView.setText(name);
-		String initial = name.isEmpty() ? "?"
-				: new String(Character.toChars(name.codePointAt(0)))
-						.toUpperCase();
-		avatarView.setText(initial);
+		avatarView.setText(GroupHeader.initial(name));
+		com.professor.zerion.android.homelist.HomeAvatarPalette palette =
+				com.professor.zerion.android.homelist.HomeAvatarPalette
+						.load(this);
+		avatarView.setBackgroundTintList(
+				android.content.res.ColorStateList.valueOf(
+						palette.fillFor(GroupHeader.avatarKey(groupId))));
+		avatarView.setTextColor(palette.getLabel());
 		int memberCount = s.getMembers().size();
+		findViewById(R.id.groupMembersButton).setContentDescription(
+				GroupHeader.membersButtonLabel(getResources(), memberCount));
 		String subtitle = getResources().getQuantityString(
 				R.plurals.grouptr_member_count, memberCount, memberCount);
 		if (s.isDissolved()) {
@@ -1330,6 +1338,19 @@ public class GroupTrConversationActivity extends ZerionActivity
 
 	private void openSettings() {
 		startActivity(GroupTrAdminActivity.intent(this, groupId));
+	}
+
+	private void showGroupMenu() {
+		new com.professor.zerion.android.util.ActionSheet(this)
+				.title(titleView.getText())
+				.action(R.drawable.ic_settings,
+						R.string.grouptr_group_settings, this::openSettings)
+				.action(R.drawable.ic_person,
+						R.string.grouptr_stealth_name_set,
+						this::showStealthNameDialog)
+				.action(R.drawable.ic_timer, R.string.grouptr_default_ttl_set,
+						this::showTtlDialog)
+				.show();
 	}
 
 	private boolean groupRendered = false;

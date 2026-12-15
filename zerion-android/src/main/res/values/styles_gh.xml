@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+	<style name="GhOptionCard">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">@drawable/gh_bg_option_card</item>
+		<item name="android:buttonTint">?attr/zerionColorAccentIcon</item>
+		<item name="android:minHeight">56dp</item>
+		<item name="android:paddingStart">8dp</item>
+		<item name="android:paddingEnd">16dp</item>
+		<item name="android:paddingTop">14dp</item>
+		<item name="android:paddingBottom">14dp</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Body</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+</resources>

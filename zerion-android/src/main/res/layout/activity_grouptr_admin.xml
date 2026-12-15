@@ -539,10 +539,12 @@
 				android:id="@+id/dangerContainer"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginStart="24dp"
-				android:layout_marginEnd="24dp"
+				android:layout_marginStart="16dp"
+				android:layout_marginEnd="16dp"
 				android:layout_marginTop="24dp"
-				android:orientation="vertical">
+				android:background="@drawable/gh_bg_danger_card"
+				android:orientation="vertical"
+				android:padding="16dp">
 
 				<TextView
 					android:layout_width="match_parent"
@@ -552,7 +554,7 @@
 					android:paddingBottom="8dp"
 					android:textAllCaps="true"
 					android:text="@string/grouptr_admin_section_danger"
-					android:textColor="?attr/zerionColorOnSurfaceMuted"
+					android:textColor="?attr/zerionColorDangerText"
 					android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong" />
 
 				<com.google.android.material.button.MaterialButton

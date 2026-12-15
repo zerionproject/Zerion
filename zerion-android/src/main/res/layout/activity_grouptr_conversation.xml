@@ -95,6 +95,16 @@
 			</LinearLayout>
 
 			<ImageButton
+				android:id="@+id/groupMenuButton"
+				style="@style/Zerion.HeaderButton"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:layout_gravity="end|center_vertical"
+				android:contentDescription="@string/selection_more_description"
+				android:src="@drawable/ic_more_vert"
+				app:tint="?attr/zerionColorOnSurface" />
+
+			<ImageButton
 				android:id="@+id/groupMembersButton"
 				style="@style/Zerion.HeaderButton"
 				android:layout_width="48dp"
