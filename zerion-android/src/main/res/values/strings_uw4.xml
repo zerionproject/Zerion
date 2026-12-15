@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-	<string name="uw4_send_busy">Another payment is still being sent. Wait for it to finish, then try again.</string>
-</resources>
