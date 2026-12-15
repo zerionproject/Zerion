@@ -15,9 +15,45 @@
 		android:paddingBottom="32dp">
 
 		<LinearLayout
-			android:id="@+id/st_hardened_group"
 			style="@style/St.Group"
 			android:layout_marginTop="8dp">
+
+			<LinearLayout
+				android:id="@+id/hs_card"
+				style="@style/Zerion.Settings.Row.Clickable">
+
+				<ImageView
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_shield_lock" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/hs_title" />
+
+					<TextView
+						style="@style/St.RowSummary"
+						android:text="@string/hs_row_summary" />
+
+				</LinearLayout>
+
+				<TextView
+					android:id="@+id/hs_value"
+					style="@style/St.RowValue" />
+
+				<ImageView
+					style="@style/St.Chevron" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/st_hardened_group"
+			style="@style/St.Group"
+			android:layout_marginTop="16dp">
 
 			<TextView
 				style="@style/Zerion.Settings.SectionHeader"

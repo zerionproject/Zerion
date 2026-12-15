@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	style="@style/Zerion.Settings.Row"
+	android:focusable="true">
+
+	<LinearLayout
+		style="@style/St.RowText">
+
+		<TextView
+			android:id="@+id/hs_item_title"
+			style="@style/St.RowTitle" />
+
+		<TextView
+			android:id="@+id/hs_item_why"
+			style="@style/St.RowSummary" />
+
+		<TextView
+			android:id="@+id/hs_item_note"
+			style="@style/St.RowSummary"
+			android:textColor="?attr/zerionColorDangerText"
+			android:visibility="gone" />
+
+	</LinearLayout>
+
+	<TextView
+		android:id="@+id/hs_item_value"
+		style="@style/St.RowValue" />
+
+</LinearLayout>

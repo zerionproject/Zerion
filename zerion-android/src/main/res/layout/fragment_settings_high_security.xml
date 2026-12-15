@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingHorizontal="16dp"
+		android:paddingBottom="32dp">
+
+		<LinearLayout
+			style="@style/St.Group"
+			android:layout_marginTop="8dp">
+
+			<LinearLayout
+				style="@style/Zerion.Settings.Row">
+
+				<ImageView
+					style="@style/St.RowIcon"
+					android:src="@drawable/ic_shield_lock" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle"
+						android:text="@string/hs_title" />
+
+					<TextView
+						android:id="@+id/hs_status"
+						style="@style/St.RowSummary"
+						android:accessibilityLiveRegion="polite" />
+
+				</LinearLayout>
+
+				<com.google.android.material.materialswitch.MaterialSwitch
+					android:id="@+id/hs_switch"
+					style="@style/St.Switch"
+					android:contentDescription="@string/hs_title"
+					android:enabled="false" />
+
+			</LinearLayout>
+
+			<TextView
+				android:id="@+id/hs_status_detail"
+				style="@style/St.RowSummary"
+				android:layout_width="match_parent"
+				android:layout_marginStart="16dp"
+				android:layout_marginEnd="16dp"
+				android:layout_marginBottom="8dp" />
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/hs_reapply"
+				style="@style/Zerion.Button.Outlined.Row"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="16dp"
+				android:layout_marginBottom="8dp"
+				android:minHeight="48dp"
+				android:text="@string/hs_reapply"
+				android:visibility="gone" />
+
+		</LinearLayout>
+
+		<TextView
+			style="@style/Zerion.Settings.SectionFooter"
+			android:text="@string/hs_intro" />
+
+		<LinearLayout
+			android:id="@+id/hs_items"
+			style="@style/St.Group"
+			android:layout_marginTop="16dp">
+
+			<TextView
+				style="@style/Zerion.Settings.SectionHeader"
+				android:layout_marginStart="16dp"
+				android:layout_marginTop="12dp"
+				android:layout_marginBottom="2dp"
+				android:text="@string/hs_section_changes"
+				android:textColor="?attr/zerionColorAccentText" />
+
+		</LinearLayout>
+
+		<LinearLayout
+			style="@style/St.Group"
+			android:layout_marginTop="16dp"
+			android:background="@drawable/bg_settings_group_danger">
+
+			<TextView
+				style="@style/Zerion.Settings.SectionHeader"
+				android:layout_marginStart="16dp"
+				android:layout_marginTop="12dp"
+				android:layout_marginBottom="2dp"
+				android:text="@string/hs_section_erase"
+				android:textColor="?attr/zerionColorDangerText" />
+
+			<LinearLayout
+				style="@style/Zerion.Settings.Row">
+
+				<ImageView
+					style="@style/St.RowIcon.Danger"
+					android:src="@drawable/ic_warning" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle.Danger"
+						android:text="@string/pref_wipe_on_failed_logins_title" />
+
+					<TextView
+						style="@style/St.RowSummary"
+						android:text="@string/pref_wipe_on_failed_logins_summary" />
+
+				</LinearLayout>
+
+				<com.google.android.material.materialswitch.MaterialSwitch
+					android:id="@+id/hs_erase_passwords_switch"
+					style="@style/St.Switch"
+					android:contentDescription="@string/pref_wipe_on_failed_logins_title" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				style="@style/Zerion.Settings.Row">
+
+				<ImageView
+					style="@style/St.RowIcon.Danger"
+					android:src="@drawable/ic_warning" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle.Danger"
+						android:text="@string/hs_erase_usb_title" />
+
+					<TextView
+						style="@style/St.RowSummary"
+						android:text="@string/hs_erase_usb_summary" />
+
+				</LinearLayout>
+
+				<com.google.android.material.materialswitch.MaterialSwitch
+					android:id="@+id/hs_erase_usb_switch"
+					style="@style/St.Switch"
+					android:contentDescription="@string/hs_erase_usb_title" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				style="@style/Zerion.Settings.Row">
+
+				<ImageView
+					style="@style/St.RowIcon.Danger"
+					android:src="@drawable/ic_timer" />
+
+				<LinearLayout
+					style="@style/St.RowText">
+
+					<TextView
+						style="@style/St.RowTitle.Danger"
+						android:text="@string/hs_disappearing_title" />
+
+					<TextView
+						android:id="@+id/hs_disappearing_summary"
+						style="@style/St.RowSummary" />
+
+				</LinearLayout>
+
+				<com.google.android.material.materialswitch.MaterialSwitch
+					android:id="@+id/hs_disappearing_switch"
+					style="@style/St.Switch"
+					android:contentDescription="@string/hs_disappearing_title" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+		<TextView
+			style="@style/Zerion.Settings.SectionFooter"
+			android:text="@string/hs_erase_footer" />
+
+	</LinearLayout>
+
+</ScrollView>

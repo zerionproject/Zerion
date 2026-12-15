@@ -105,6 +105,11 @@ public class SecurityFragment extends Fragment {
 	private UsbPanicSwitch usbPanic;
 	private final StoredToggle toggles = new StoredToggle();
 	private TextView decoyValue;
+	private TextView highSecurityValue;
+	@Nullable
+	HighSecurityStores highSecurityStores;
+	@Nullable
+	java.util.concurrent.Executor highSecurityExecutor;
 
 	private String[] timeoutEntries;
 	private String[] timeoutValues;
@@ -160,6 +165,9 @@ public class SecurityFragment extends Fragment {
 		changePasswordCard = view.findViewById(R.id.change_password_card);
 		wipePasswordCard = view.findViewById(R.id.wipe_password_card);
 		wipePasswordSummary = view.findViewById(R.id.wipe_password_summary);
+		highSecurityValue = view.findViewById(R.id.hs_value);
+		view.findViewById(R.id.hs_card).setOnClickListener(v ->
+				openHighSecurityPage());
 		decoyValue = view.findViewById(R.id.st_decoy_value);
 		view.findViewById(R.id.st_decoy_card).setOnClickListener(v ->
 				withAccountPassword(this::openDecoyPage, () -> {
@@ -337,6 +345,46 @@ public class SecurityFragment extends Fragment {
 				.commit();
 	}
 
+	private void openHighSecurityPage() {
+		androidx.fragment.app.FragmentManager fm =
+				requireActivity().getSupportFragmentManager();
+		if (fm.isStateSaved()) return;
+		fm.beginTransaction()
+				.replace(R.id.fragmentContainer, new HighSecurityFragment())
+				.addToBackStack(null)
+				.commit();
+	}
+
+	private void showHighSecurityState() {
+		HighSecurityStores stores = highSecurityStores;
+		java.util.concurrent.Executor executor = highSecurityExecutor;
+		if (stores == null || executor == null) {
+			com.professor.zerion.android.AndroidComponent c =
+					getAndroidComponent(requireContext());
+			if (stores == null) {
+				stores = new HighSecurityStores(c.settingsManager(), uiPrefs,
+						profilePrefs);
+			}
+			if (executor == null) executor = c.databaseExecutor();
+		}
+		HighSecurityStores from = stores;
+		executor.execute(() -> {
+			HighSecurity.Status status;
+			try {
+				status = HighSecurity.status(from.read());
+			} catch (org.zerionproject.core.api.db.DbException
+					| RuntimeException e) {
+				status = null;
+			}
+			HighSecurity.Status shown = status;
+			mainHandler.post(() -> {
+				if (!isAdded() || getView() == null) return;
+				highSecurityValue.setText(shown == null ? ""
+						: getString(HighSecurityFragment.statusLabel(shown)));
+			});
+		});
+	}
+
 	private boolean hardenedPref(String key) {
 		return uiPrefs.getBoolean(key, false);
 	}
@@ -429,6 +477,7 @@ public class SecurityFragment extends Fragment {
 	public void onResume() {
 		super.onResume();
 		refreshHardenedSummary();
+		showHighSecurityState();
 		decoyValue.setText(com.professor.zerion.android.decoy.DecoyConfig
 				.isEnabled(requireContext())
 				? R.string.st_value_on : R.string.off);
