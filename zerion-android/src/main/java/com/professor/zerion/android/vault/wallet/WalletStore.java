@@ -117,6 +117,33 @@ public class WalletStore
 
 	public void deleteWallet(String walletId) throws Exception {
 		vaultManager.deleteItem(walletId);
+		try {
+			removeWalletSecret(walletId, WalletBalanceCache.ITEM_NAME);
+		} catch (Exception ignored) {
+		}
+	}
+
+	public <T> T quietly(java.util.concurrent.Callable<T> access)
+			throws Exception {
+		return vaultManager.withoutActivityRefresh(access);
+	}
+
+	public List<String> walletIdsWithSecret(String name) throws Exception {
+		List<String> out = new ArrayList<>();
+		String prefix = SECRET_CODE + NAME_SEP;
+		String suffix = NAME_SEP + name;
+		for (VaultItem item : vaultManager.listItems()) {
+			if (item.type != VaultItem.ItemType.WALLET
+					|| !item.name.startsWith(prefix)
+					|| !item.name.endsWith(suffix)) {
+				continue;
+			}
+			int end = item.name.length() - suffix.length();
+			if (end > prefix.length()) {
+				out.add(item.name.substring(prefix.length(), end));
+			}
+		}
+		return out;
 	}
 
 	private static final String SECRET_CODE = "SEC";

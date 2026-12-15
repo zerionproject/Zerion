@@ -356,6 +356,35 @@ public final class XmrWalletManager
 					bal, unl, s.nodeLabel, s.error, s.checking);
 		}
 		syncStatus.postValue(s);
+		rememberSeenBalance(s);
+	}
+
+	private final java.util.concurrent.atomic.AtomicReference<
+			com.professor.zerion.android.vault.wallet.WalletBalanceCache>
+			seenBalances = new java.util.concurrent.atomic.AtomicReference<>();
+
+	com.professor.zerion.android.vault.wallet.WalletBalanceCache
+			seenBalanceCache() {
+		com.professor.zerion.android.vault.wallet.WalletBalanceCache c =
+				seenBalances.get();
+		if (c != null) return c;
+		c = new com.professor.zerion.android.vault.wallet.WalletBalanceCache(
+				walletStore, vaultManager::isUnlocked);
+		if (seenBalances.compareAndSet(null, c)) {
+			vaultManager.addLockListener(c::forgetMemory);
+			return c;
+		}
+		return seenBalances.get();
+	}
+
+	private void rememberSeenBalance(XmrSyncStatus s) {
+		if (s.state != XmrSyncState.SYNCED || !s.scanComplete()) return;
+		String id = openWalletId();
+		if (id == null) return;
+		try {
+			seenBalanceCache().remember(id, s.balanceAtomic);
+		} catch (Throwable ignored) {
+		}
 	}
 
 	private void publishHistoryWithOverlay(List<XmrTxInfo> canonical) {
