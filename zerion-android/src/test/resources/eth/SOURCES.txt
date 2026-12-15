@@ -1,0 +1,94 @@
+file: rlp/rlptest.json
+copy: verbatim
+url: https://raw.githubusercontent.com/ethereum/tests/c67e485ff8b5be9abc8ad15345ec21aa22e290d9/RLPTests/rlptest.json
+fetched: 2026-12-15
+sha256: dd11055db749a21d8ee7aae7810ac30d19a89e2c6dadba9967f7bd567ad5fc00
+
+file: rlp/invalidRLPTest.json
+copy: verbatim
+url: https://raw.githubusercontent.com/ethereum/tests/c67e485ff8b5be9abc8ad15345ec21aa22e290d9/RLPTests/invalidRLPTest.json
+fetched: 2026-12-15
+sha256: f90bf5745d21bfa7fbfeabaf5b6d1c66bae10051b1c0a054eecd424d488385d7
+
+file: ttEIP1559/GasLimitPriceProductOverflow.json
+copy: verbatim
+url: https://raw.githubusercontent.com/ethereum/tests/c67e485ff8b5be9abc8ad15345ec21aa22e290d9/TransactionTests/ttEIP1559/GasLimitPriceProductOverflow.json
+fetched: 2026-12-15
+sha256: 4fe79824bfef332a376d010b121c542cd93d0e5c6b912926643bb2d9911aacb2
+
+file: ttEIP1559/GasLimitPriceProductOverflowtMinusOne.json
+copy: verbatim
+url: https://raw.githubusercontent.com/ethereum/tests/c67e485ff8b5be9abc8ad15345ec21aa22e290d9/TransactionTests/ttEIP1559/GasLimitPriceProductOverflowtMinusOne.json
+fetched: 2026-12-15
+sha256: f55540f177709ddca7bc2ce5687f7efa87ea40dcfded2ef1c3fe0a6a1faf326d
+
+file: ttEIP1559/GasLimitPriceProductPlusOneOverflow.json
+copy: verbatim
+url: https://raw.githubusercontent.com/ethereum/tests/c67e485ff8b5be9abc8ad15345ec21aa22e290d9/TransactionTests/ttEIP1559/GasLimitPriceProductPlusOneOverflow.json
+fetched: 2026-12-15
+sha256: 001a6943017f7511f93e3d93d8f09b4999e1e8e322405c12b2f62ef28b010a11
+
+file: ttEIP1559/maxFeePerGas00prefix.json
+copy: verbatim
+url: https://raw.githubusercontent.com/ethereum/tests/c67e485ff8b5be9abc8ad15345ec21aa22e290d9/TransactionTests/ttEIP1559/maxFeePerGas00prefix.json
+fetched: 2026-12-15
+sha256: 20389c8758b06db2509b4b854657cabe97b839bdff37e53e102b4118a65baaa6
+
+file: ttEIP1559/maxFeePerGas32BytesValue.json
+copy: verbatim
+url: https://raw.githubusercontent.com/ethereum/tests/c67e485ff8b5be9abc8ad15345ec21aa22e290d9/TransactionTests/ttEIP1559/maxFeePerGas32BytesValue.json
+fetched: 2026-12-15
+sha256: 73e5606fd219481bf3ab1ffa251bf26c1e0859b020c2a6cf23553dc583be2488
+
+file: ttEIP1559/maxFeePerGasOverflow.json
+copy: verbatim
+url: https://raw.githubusercontent.com/ethereum/tests/c67e485ff8b5be9abc8ad15345ec21aa22e290d9/TransactionTests/ttEIP1559/maxFeePerGasOverflow.json
+fetched: 2026-12-15
+sha256: 856186b0682493612af234ac7cbfe454236cfc7ddebf3f1259e737ab15d7199d
+
+file: ttEIP1559/maxPriorityFeePerGas00prefix.json
+copy: verbatim
+url: https://raw.githubusercontent.com/ethereum/tests/c67e485ff8b5be9abc8ad15345ec21aa22e290d9/TransactionTests/ttEIP1559/maxPriorityFeePerGas00prefix.json
+fetched: 2026-12-15
+sha256: 6c4a0c7487d67ea9d09b4e935d4734f159b130d1130a9b5d486b17690168d764
+
+file: ttEIP1559/maxPriorityFeePerGasOverflow.json
+copy: verbatim
+url: https://raw.githubusercontent.com/ethereum/tests/c67e485ff8b5be9abc8ad15345ec21aa22e290d9/TransactionTests/ttEIP1559/maxPriorityFeePerGasOverflow.json
+fetched: 2026-12-15
+sha256: 9904cc5ac39ad4340636cf541209fa23a88d3e34088fa236fcbbf05188bd8182
+
+file: ttEIP1559/maxPriorityFeePerGass32BytesValue.json
+copy: verbatim
+url: https://raw.githubusercontent.com/ethereum/tests/c67e485ff8b5be9abc8ad15345ec21aa22e290d9/TransactionTests/ttEIP1559/maxPriorityFeePerGass32BytesValue.json
+fetched: 2026-12-15
+sha256: 79411bac6a6425efa42bfe5399106dbe64843ae0c7420d4a0a3f901932913b22
+
+file: eip55-vectors.txt
+copy: extract, the eight addresses of the Test Cases section, in order
+url: https://raw.githubusercontent.com/ethereum/ERCs/5653da1b018f9e1a54eb18cb425ab7de2f34cff4/ERCS/erc-55.md
+fetched: 2026-12-15
+sha256: 54a9b25ffcd12966c60d6abd6584734d2793734f266fbe41118e6ee52b05dc9e
+
+file: eip155-vector.txt
+copy: extract, the Example section
+url: https://raw.githubusercontent.com/ethereum/EIPs/4dd743554f61b153d43112104d1d2df3217e9083/EIPS/eip-155.md
+fetched: 2026-12-15
+sha256: 3c208813585d8fca67a92d908ece47402f87a18a14f1b20ee5ebcb3e702dcc9c
+
+file: eip1559-web3j-vector.txt
+copy: extract, testEip1559Transaction and createEip1559RawTransaction
+url: https://raw.githubusercontent.com/LFDT-web3j/web3j/d6b9b5be8a03e7c886c092c08e90f9d8145387b1/crypto/src/test/java/org/web3j/crypto/TransactionEncoderTest.java
+fetched: 2026-12-15
+sha256: ccd92de98eaba224324837aa05977f364c7741c09336b10a5af6828b71881f21
+key-url: https://raw.githubusercontent.com/LFDT-web3j/web3j/d6b9b5be8a03e7c886c092c08e90f9d8145387b1/crypto/src/test/java/org/web3j/crypto/SampleKeys.java
+key-sha256: 133989b2b5e37d88ddc8a6c72b58a5df521a624ee141f44f64661bcf8f19eca0
+
+file: bip44-vector.txt
+copy: extract, the Ethereum m/44'/60'/0'/0/0 line for the abandon about phrase
+url: https://raw.githubusercontent.com/hdwallet-io/python-hdwallet/55c318570adcbc6919496f7f1fa52cd6c52c272a/README.md
+fetched: 2026-12-15
+sha256: 62553c1e2c0cba2834128e37a4b004bb7de1966b9e54e68f3d535262704b3ae7
+second-url: https://raw.githubusercontent.com/Nethereum/Nethereum/cde9ee8d69a08f700398abfd5a8c5d1a7bbdfd3f/src/Nethereum.Wallet/README.md
+second-sha256: 65e6308f388983d119b042689569cf2629e159e401fdaf30d532fce70ae9b7d3
+confirmed: EthKeys on bitcoinj HDKeyDerivation and BouncyCastle Keccak, and a separate from-scratch computation with its own PBKDF2, BIP32, secp256k1 and Keccak, both give this key and address
