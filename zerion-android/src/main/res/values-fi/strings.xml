@@ -3517,4 +3517,5 @@
 	<string name="uw3_section_read_failed">PIN-koodin tai salasanan lukeminen epäonnistui. Yritä uudelleen.</string>
 	<string name="uw3_section_saved_enter">PIN tai salasana on tallennettu. Anna se avataksesi nämä lompakot.</string>
 	<string name="uw3_section_enter_again">Lompakot eivät avautuneet. Anna PIN tai salasana uudelleen.</string>
+	<string name="uw4_send_busy">Toista maksua lähetetään vielä. Odota, että se valmistuu, ja yritä sitten uudelleen.</string>
 </resources>

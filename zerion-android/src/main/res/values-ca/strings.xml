@@ -3540,4 +3540,5 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="uw3_section_read_failed">No s\'ha pogut llegir el PIN o la contrasenya. Torna-ho a provar.</string>
 	<string name="uw3_section_saved_enter">S\'han desat el PIN o la contrasenya. Introdueix-los per obrir aquests moneders.</string>
 	<string name="uw3_section_enter_again">Els moneders no s\'han obert. Introdueix el PIN o la contrasenya un altre cop.</string>
+	<string name="uw4_send_busy">Encara s\'està enviant un altre pagament. Espera que acabi i torna-ho a provar.</string>
 </resources>

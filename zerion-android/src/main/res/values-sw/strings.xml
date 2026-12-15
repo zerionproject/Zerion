@@ -3531,4 +3531,5 @@ Umepoteza nenosiri.</string>
 	<string name="uw3_section_read_failed">Imeshindwa kusoma PIN au nenosiri. Jaribu tena.</string>
 	<string name="uw3_section_saved_enter">PIN au nenosiri limehifadhiwa. Liweke ili kufungua pochi hizi.</string>
 	<string name="uw3_section_enter_again">Pochi hazikufunguka. Weka PIN au nenosiri tena.</string>
+	<string name="uw4_send_busy">Malipo mengine bado yanatumwa. Subiri yakamilike, kisha jaribu tena.</string>
 </resources>

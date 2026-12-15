@@ -3549,4 +3549,5 @@
 	<string name="uw3_section_read_failed">Die PIN oder das Passwort konnte nicht gelesen werden. Versuche es erneut.</string>
 	<string name="uw3_section_saved_enter">Deine PIN oder dein Passwort ist gespeichert. Gib sie ein, um diese Wallets zu öffnen.</string>
 	<string name="uw3_section_enter_again">Die Wallets wurden nicht geöffnet. Gib die PIN oder das Passwort erneut ein.</string>
+	<string name="uw4_send_busy">Eine andere Zahlung wird noch gesendet. Warte, bis sie fertig ist, und versuche es dann erneut.</string>
 </resources>

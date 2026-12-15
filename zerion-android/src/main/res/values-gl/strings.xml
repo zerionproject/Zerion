@@ -3533,4 +3533,5 @@
 	<string name="uw3_section_read_failed">Non se puido ler o PIN ou o contrasinal. Téntao de novo.</string>
 	<string name="uw3_section_saved_enter">O PIN ou o contrasinal está gardado. Introdúceo para abrir estas carteiras.</string>
 	<string name="uw3_section_enter_again">As carteiras non se abriron. Introduce de novo o PIN ou o contrasinal.</string>
+	<string name="uw4_send_busy">Aínda se está a enviar outro pagamento. Agarda a que remate e téntao de novo.</string>
 </resources>

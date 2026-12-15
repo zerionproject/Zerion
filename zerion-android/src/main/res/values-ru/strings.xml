@@ -3688,4 +3688,5 @@
 	<string name="uw3_section_read_failed">Не удалось прочитать PIN-код или пароль. Попробуйте ещё раз.</string>
 	<string name="uw3_section_saved_enter">PIN-код или пароль сохранён. Введите его, чтобы открыть эти кошельки.</string>
 	<string name="uw3_section_enter_again">Кошельки не открылись. Введите PIN-код или пароль ещё раз.</string>
+	<string name="uw4_send_busy">Другой платёж ещё отправляется. Дождитесь его завершения и попробуйте снова.</string>
 </resources>

@@ -3683,4 +3683,5 @@
 	<string name="uw3_section_read_failed">Nepavyko nuskaityti PIN kodo ar slaptažodžio. Bandykite dar kartą.</string>
 	<string name="uw3_section_saved_enter">PIN kodas arba slaptažodis išsaugotas. Įveskite jį, kad atidarytumėte šias pinigines.</string>
 	<string name="uw3_section_enter_again">Piniginės neatsidarė. Dar kartą įveskite PIN kodą arba slaptažodį.</string>
+	<string name="uw4_send_busy">Kitas mokėjimas dar siunčiamas. Palaukite, kol baigsis, ir bandykite dar kartą.</string>
 </resources>

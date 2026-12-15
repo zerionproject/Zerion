@@ -3683,4 +3683,5 @@
 	<string name="uw3_section_read_failed">Не вдалося прочитати PIN-код або пароль. Спробуйте ще раз.</string>
 	<string name="uw3_section_saved_enter">PIN-код або пароль збережено. Введіть його, щоб відкрити ці гаманці.</string>
 	<string name="uw3_section_enter_again">Гаманці не відкрилися. Введіть PIN-код або пароль ще раз.</string>
+	<string name="uw4_send_busy">Інший платіж ще надсилається. Дочекайтеся його завершення й спробуйте ще раз.</string>
 </resources>

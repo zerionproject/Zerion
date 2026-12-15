@@ -3683,4 +3683,5 @@
 	<string name="uw3_section_read_failed">PIN alebo heslo sa nepodarilo prečítať. Skúste to znova.</string>
 	<string name="uw3_section_saved_enter">PIN alebo heslo je uložené. Zadajte ho na otvorenie týchto peňaženiek.</string>
 	<string name="uw3_section_enter_again">Peňaženky sa neotvorili. Zadajte PIN alebo heslo znova.</string>
+	<string name="uw4_send_busy">Iná platba sa ešte odosiela. Počkajte, kým sa dokončí, a skúste to znova.</string>
 </resources>

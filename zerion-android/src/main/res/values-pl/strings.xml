@@ -3683,4 +3683,5 @@
 	<string name="uw3_section_read_failed">Nie udało się odczytać PIN-u lub hasła. Spróbuj ponownie.</string>
 	<string name="uw3_section_saved_enter">PIN lub hasło jest zapisane. Wpisz je, aby otworzyć te portfele.</string>
 	<string name="uw3_section_enter_again">Portfele się nie otworzyły. Wpisz PIN lub hasło jeszcze raz.</string>
+	<string name="uw4_send_busy">Inna płatność jest nadal wysyłana. Poczekaj, aż się zakończy, i spróbuj ponownie.</string>
 </resources>

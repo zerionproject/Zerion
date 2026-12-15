@@ -3540,4 +3540,5 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="uw3_section_read_failed">PIN-i ose fjalëkalimi nuk u lexua. Provo përsëri.</string>
 	<string name="uw3_section_saved_enter">PIN-i ose fjalëkalimi u ruajt. Shkruaje për të hapur këto portofole.</string>
 	<string name="uw3_section_enter_again">Portofolet nuk u hapën. Shkruaj përsëri PIN-in ose fjalëkalimin.</string>
+	<string name="uw4_send_busy">Një pagesë tjetër po dërgohet ende. Prit të përfundojë, pastaj provo përsëri.</string>
 </resources>

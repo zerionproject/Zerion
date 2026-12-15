@@ -3522,4 +3522,5 @@
 	<string name="uw3_section_read_failed">Impossible de legir lo còdi PIN o lo senhal. Tornatz ensajar.</string>
 	<string name="uw3_section_saved_enter">Lo còdi PIN o lo senhal es enregistrat. Picatz-lo per dobrir aquestas portafuèlhas.</string>
 	<string name="uw3_section_enter_again">Las portafuèlhas se son pas dobertas. Picatz tornamai lo còdi PIN o lo senhal.</string>
+	<string name="uw4_send_busy">Un autre pagament es encara en cors de mandadís. Esperatz qu\'acabe, puèi tornatz ensajar.</string>
 </resources>

@@ -3543,4 +3543,5 @@
 	<string name="uw3_section_read_failed">PIN ili lozinku nije moguće pročitati. Pokušaj ponovo.</string>
 	<string name="uw3_section_saved_enter">PIN ili lozinka je sačuvan. Unesi ga da otvoriš ove novčanike.</string>
 	<string name="uw3_section_enter_again">Novčanici se nisu otvorili. Ponovo unesi PIN ili lozinku.</string>
+	<string name="uw4_send_busy">Drugo plaćanje se još šalje. Sačekaj da završi, pa pokušaj ponovo.</string>
 </resources>

@@ -3611,4 +3611,5 @@
 	<string name="uw3_section_read_failed">Nu s-au putut citi PIN-ul sau parola. Încercați din nou.</string>
 	<string name="uw3_section_saved_enter">PIN-ul sau parola este salvat. Introduceți-l pentru a deschide aceste portofele.</string>
 	<string name="uw3_section_enter_again">Portofelele nu s-au deschis. Introduceți din nou PIN-ul sau parola.</string>
+	<string name="uw4_send_busy">O altă plată este încă în curs de trimitere. Așteptați să se termine, apoi încercați din nou.</string>
 </resources>

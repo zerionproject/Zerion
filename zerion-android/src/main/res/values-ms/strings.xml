@@ -3399,4 +3399,5 @@
 	<string name="uw3_section_read_failed">PIN atau kata laluan tidak dapat dibaca. Cuba lagi.</string>
 	<string name="uw3_section_saved_enter">PIN atau kata laluan anda telah disimpan. Masukkannya untuk membuka dompet ini.</string>
 	<string name="uw3_section_enter_again">Dompet tidak dibuka. Masukkan PIN atau kata laluan sekali lagi.</string>
+	<string name="uw4_send_busy">Pembayaran lain masih sedang dihantar. Tunggu sehingga selesai, kemudian cuba lagi.</string>
 </resources>

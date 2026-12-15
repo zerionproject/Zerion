@@ -3537,4 +3537,5 @@
 	<string name="uw3_section_read_failed">Ekki tókst að lesa PIN-númerið eða lykilorðið. Reyndu aftur.</string>
 	<string name="uw3_section_saved_enter">PIN-númerið eða lykilorðið er vistað. Sláðu það inn til að opna þessi veski.</string>
 	<string name="uw3_section_enter_again">Veskin opnuðust ekki. Sláðu aftur inn PIN-númerið eða lykilorðið.</string>
+	<string name="uw4_send_busy">Önnur greiðsla er enn í sendingu. Bíddu þar til henni lýkur og reyndu svo aftur.</string>
 </resources>

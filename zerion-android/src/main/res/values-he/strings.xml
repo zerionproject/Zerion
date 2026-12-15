@@ -3632,4 +3632,5 @@
 	<string name="uw3_section_read_failed">לא ניתן היה לקרוא את ה-PIN או הסיסמה. יש לנסות שוב.</string>
 	<string name="uw3_section_saved_enter">ה-PIN או הסיסמה נשמרו. יש להזין אותם כדי לפתוח את הארנקים האלה.</string>
 	<string name="uw3_section_enter_again">הארנקים לא נפתחו. יש להזין שוב את ה-PIN או הסיסמה.</string>
+	<string name="uw4_send_busy">תשלום אחר עדיין נשלח. יש להמתין לסיומו ואז לנסות שוב.</string>
 </resources>

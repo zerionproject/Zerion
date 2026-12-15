@@ -3473,4 +3473,5 @@
 	<string name="uw3_section_read_failed">PIN သို့မဟုတ် စကားဝှက်ကို ဖတ်၍မရပါ။ ထပ်ကြိုးစားပါ။</string>
 	<string name="uw3_section_saved_enter">PIN သို့မဟုတ် စကားဝှက်ကို သိမ်းပြီးဖြစ်သည်။ ဤပိုက်ဆံအိတ်များကို ဖွင့်ရန် ၎င်းကို ထည့်ပါ။</string>
 	<string name="uw3_section_enter_again">ပိုက်ဆံအိတ်များ မဖွင့်ရပါ။ PIN သို့မဟုတ် စကားဝှက်ကို ထပ်ထည့်ပါ။</string>
+	<string name="uw4_send_busy">အခြား ငွေပေးချေမှုတစ်ခု ပို့နေဆဲ ဖြစ်သည်။ ပြီးဆုံးသည်အထိ စောင့်ပြီးနောက် ထပ်ကြိုးစားပါ။</string>
 </resources>

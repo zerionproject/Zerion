@@ -3686,4 +3686,5 @@
 	<string name="uw3_section_read_failed">Ne c\'haller ket lenn ar PIN pe ar ger-tremen. Klaskit en-dro.</string>
 	<string name="uw3_section_saved_enter">Enrollet eo ho PIN pe ho ker-tremen. Skrivit anezhañ evit digeriñ ar yalc\'hoù-mañ.</string>
 	<string name="uw3_section_enter_again">N\'int ket digor ar yalc\'hoù. Skrivit ar PIN pe ar ger-tremen en-dro.</string>
+	<string name="uw4_send_busy">Ur paeamant all a vez kaset c\'hoazh. Gortozit ma vo echu, ha klaskit en-dro.</string>
 </resources>

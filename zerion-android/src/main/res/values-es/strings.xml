@@ -3621,4 +3621,5 @@
 	<string name="uw3_section_read_failed">No se pudo leer el PIN o la contraseña. Inténtalo de nuevo.</string>
 	<string name="uw3_section_saved_enter">El PIN o la contraseña están guardados. Introdúcelos para abrir estos monederos.</string>
 	<string name="uw3_section_enter_again">Los monederos no se abrieron. Introduce de nuevo el PIN o la contraseña.</string>
+	<string name="uw4_send_busy">Todavía se está enviando otro pago. Espera a que termine e inténtalo de nuevo.</string>
 </resources>

@@ -3544,4 +3544,5 @@
 	<string name="uw3_section_read_failed">PIN veya parola okunamadı. Tekrar deneyin.</string>
 	<string name="uw3_section_saved_enter">PIN veya parolanız kaydedildi. Bu cüzdanları açmak için girin.</string>
 	<string name="uw3_section_enter_again">Cüzdanlar açılmadı. PIN veya parolayı tekrar girin.</string>
+	<string name="uw4_send_busy">Başka bir ödeme hâlâ gönderiliyor. Bitmesini bekleyin, sonra tekrar deneyin.</string>
 </resources>

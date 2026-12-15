@@ -3523,4 +3523,5 @@
 	<string name="uw3_section_read_failed">Ezin izan da PINa edo pasahitza irakurri. Saiatu berriro.</string>
 	<string name="uw3_section_saved_enter">PINa edo pasahitza gordeta dago. Sartu diruzorro hauek irekitzeko.</string>
 	<string name="uw3_section_enter_again">Diruzorroak ez dira ireki. Sartu berriro PINa edo pasahitza.</string>
+	<string name="uw4_send_busy">Beste ordainketa bat bidaltzen ari da oraindik. Itxaron amaitu arte eta saiatu berriro.</string>
 </resources>

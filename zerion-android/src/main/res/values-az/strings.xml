@@ -3471,4 +3471,5 @@
 	<string name="uw3_section_read_failed">PIN və ya parolu oxumaq mümkün olmadı. Yenidən cəhd edin.</string>
 	<string name="uw3_section_saved_enter">PIN və ya parol saxlanıldı. Bu pul kisələrini açmaq üçün onu daxil edin.</string>
 	<string name="uw3_section_enter_again">Pul kisələri açılmadı. PIN və ya parolu yenidən daxil edin.</string>
+	<string name="uw4_send_busy">Başqa bir ödəniş hələ göndərilir. Bitməsini gözləyin, sonra yenidən cəhd edin.</string>
 </resources>

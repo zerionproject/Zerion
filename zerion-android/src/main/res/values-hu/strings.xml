@@ -3542,4 +3542,5 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="uw3_section_read_failed">A PIN-kódot vagy a jelszót nem sikerült kiolvasni. Próbálja újra.</string>
 	<string name="uw3_section_saved_enter">A PIN-kód vagy a jelszó mentve van. Adja meg a pénztárcák megnyitásához.</string>
 	<string name="uw3_section_enter_again">A pénztárcák nem nyíltak meg. Adja meg újra a PIN-kódot vagy a jelszót.</string>
+	<string name="uw4_send_busy">Egy másik fizetés még küldés alatt van. Várja meg, amíg befejeződik, majd próbálja újra.</string>
 </resources>

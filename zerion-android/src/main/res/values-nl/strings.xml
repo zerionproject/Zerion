@@ -3543,4 +3543,5 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="uw3_section_read_failed">De pincode of het wachtwoord kon niet worden gelezen. Probeer het opnieuw.</string>
 	<string name="uw3_section_saved_enter">Je pincode of wachtwoord is opgeslagen. Voer het in om deze portemonnees te openen.</string>
 	<string name="uw3_section_enter_again">De portemonnees gingen niet open. Voer de pincode of het wachtwoord opnieuw in.</string>
+	<string name="uw4_send_busy">Een andere betaling wordt nog verzonden. Wacht tot die klaar is en probeer het dan opnieuw.</string>
 </resources>

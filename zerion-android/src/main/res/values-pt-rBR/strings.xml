@@ -3621,4 +3621,5 @@
 	<string name="uw3_section_read_failed">Não foi possível ler o PIN ou a senha. Tente novamente.</string>
 	<string name="uw3_section_saved_enter">O PIN ou a senha está salvo. Digite-o para abrir estas carteiras.</string>
 	<string name="uw3_section_enter_again">As carteiras não abriram. Digite o PIN ou a senha novamente.</string>
+	<string name="uw4_send_busy">Outro pagamento ainda está sendo enviado. Aguarde ele terminar e tente novamente.</string>
 </resources>

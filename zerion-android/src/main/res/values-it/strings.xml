@@ -3611,4 +3611,5 @@
 	<string name="uw3_section_read_failed">Impossibile leggere il PIN o la password. Riprova.</string>
 	<string name="uw3_section_saved_enter">Il PIN o la password è salvato. Inseriscilo per aprire questi portafogli.</string>
 	<string name="uw3_section_enter_again">I portafogli non si sono aperti. Inserisci di nuovo il PIN o la password.</string>
+	<string name="uw4_send_busy">Un altro pagamento è ancora in corso di invio. Attendi che finisca, poi riprova.</string>
 </resources>

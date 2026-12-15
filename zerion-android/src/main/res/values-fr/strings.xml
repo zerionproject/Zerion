@@ -3614,4 +3614,5 @@ copies des messages que vous envoyez.
 	<string name="uw3_section_read_failed">Impossible de lire le PIN ou le mot de passe. Réessayez.</string>
 	<string name="uw3_section_saved_enter">Le PIN ou le mot de passe est enregistré. Saisissez-le pour ouvrir ces portefeuilles.</string>
 	<string name="uw3_section_enter_again">Les portefeuilles ne se sont pas ouverts. Saisissez à nouveau le PIN ou le mot de passe.</string>
+	<string name="uw4_send_busy">Un autre paiement est encore en cours d\'envoi. Attendez qu\'il se termine, puis réessayez.</string>
 </resources>

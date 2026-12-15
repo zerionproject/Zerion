@@ -3535,4 +3535,5 @@
 	<string name="uw3_section_read_failed">PIN или паролата не можа да се прочете. Опитай отново.</string>
 	<string name="uw3_section_saved_enter">PIN или паролата е запазена. Въведи я, за да отвориш тези портфейли.</string>
 	<string name="uw3_section_enter_again">Портфейлите не се отвориха. Въведи отново PIN или паролата.</string>
+	<string name="uw4_send_busy">Друго плащане все още се изпраща. Изчакай да приключи и опитай отново.</string>
 </resources>

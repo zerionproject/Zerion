@@ -3540,4 +3540,5 @@
 	<string name="uw3_section_read_failed">PIN বা পাসওয়ার্ড পড়া যায়নি। আবার চেষ্টা করুন।</string>
 	<string name="uw3_section_saved_enter">আপনার PIN বা পাসওয়ার্ড সংরক্ষিত আছে। এই ওয়ালেটগুলো খুলতে সেটি লিখুন।</string>
 	<string name="uw3_section_enter_again">ওয়ালেটগুলো খোলেনি। PIN বা পাসওয়ার্ড আবার লিখুন।</string>
+	<string name="uw4_send_busy">আরেকটি পেমেন্ট এখনও পাঠানো হচ্ছে। এটি শেষ হওয়া পর্যন্ত অপেক্ষা করুন, তারপর আবার চেষ্টা করুন।</string>
 </resources>
