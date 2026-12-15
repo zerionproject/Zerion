@@ -3536,5 +3536,4 @@
 	<string name="uw2_section_adopt_subtitle">আপনার Bitcoin ওয়ালেটের PIN বা পাসওয়ার্ড লিখুন। এখন থেকে এটি আপনার Monero ওয়ালেটও খুলবে। পরে এটি পরিবর্তন করতে পারবেন।</string>
 	<string name="uw2_section_storage_failed">PIN বা পাসওয়ার্ড সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।</string>
 	<string name="uw2_section_setup_refused">একটি PIN বা পাসওয়ার্ড আগে থেকেই সেট করা আছে। এই ওয়ালেটগুলো খুলতে সেটি লিখুন।</string>
-	<string name="uw2_send_busy">আরেকটি পেমেন্ট পাঠানো হচ্ছে। শেষ হলে আবার চেষ্টা করুন।</string>
 </resources>

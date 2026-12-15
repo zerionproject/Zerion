@@ -3617,5 +3617,4 @@
 	<string name="uw2_section_adopt_subtitle">Digite o PIN ou a senha das suas carteiras Bitcoin. A partir de agora ele também abre suas carteiras Monero. Você pode alterá-lo depois.</string>
 	<string name="uw2_section_storage_failed">Não foi possível salvar o PIN ou a senha. Tente novamente.</string>
 	<string name="uw2_section_setup_refused">Já existe um PIN ou uma senha definidos. Digite-os para abrir estas carteiras.</string>
-	<string name="uw2_send_busy">Outro pagamento está sendo enviado. Tente novamente quando ele terminar.</string>
 </resources>

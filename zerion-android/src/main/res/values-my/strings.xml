@@ -3469,5 +3469,4 @@
 	<string name="uw2_section_adopt_subtitle">သင့် Bitcoin ပိုက်ဆံအိတ်များ၏ PIN သို့မဟုတ် စကားဝှက်ကို ထည့်ပါ။ ယခုမှစ၍ ၎င်းသည် သင့် Monero ပိုက်ဆံအိတ်များကိုလည်း ဖွင့်ပေးမည်။ နောက်မှ ပြောင်းနိုင်သည်။</string>
 	<string name="uw2_section_storage_failed">PIN သို့မဟုတ် စကားဝှက်ကို သိမ်း၍မရပါ။ ထပ်ကြိုးစားပါ။</string>
 	<string name="uw2_section_setup_refused">PIN သို့မဟုတ် စကားဝှက် သတ်မှတ်ပြီးသားဖြစ်သည်။ ဤပိုက်ဆံအိတ်များကို ဖွင့်ရန် ၎င်းကို ထည့်ပါ။</string>
-	<string name="uw2_send_busy">အခြားငွေပေးချေမှုတစ်ခု ပို့နေသည်။ ပြီးသွားသောအခါ ထပ်ကြိုးစားပါ။</string>
 </resources>

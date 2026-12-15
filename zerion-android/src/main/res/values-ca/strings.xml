@@ -3536,5 +3536,4 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="uw2_section_adopt_subtitle">Introdueix el PIN o la contrasenya dels teus moneders de Bitcoin. A partir d\'ara també obre els teus moneders de Monero. Pots canviar-lo més tard.</string>
 	<string name="uw2_section_storage_failed">No s\'ha pogut desar el PIN o la contrasenya. Torna-ho a provar.</string>
 	<string name="uw2_section_setup_refused">Ja hi ha un PIN o una contrasenya definits. Introdueix-los per obrir aquests moneders.</string>
-	<string name="uw2_send_busy">S\'està enviant un altre pagament. Torna-ho a provar quan hagi acabat.</string>
 </resources>

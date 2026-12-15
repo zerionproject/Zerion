@@ -3519,5 +3519,4 @@
 	<string name="uw2_section_adopt_subtitle">Внеси го PIN-от или лозинката на твоите Bitcoin паричници. Од сега тој ги отвора и твоите Monero паричници. Можеш да го промениш подоцна.</string>
 	<string name="uw2_section_storage_failed">PIN-от или лозинката не може да се зачува. Обиди се повторно.</string>
 	<string name="uw2_section_setup_refused">PIN или лозинка е веќе поставен. Внеси го за да ги отвориш овие паричници.</string>
-	<string name="uw2_send_busy">Се испраќа друга уплата. Обиди се повторно кога ќе заврши.</string>
 </resources>

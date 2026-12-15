@@ -3529,5 +3529,4 @@
 	<string name="uw2_section_adopt_subtitle">Introduce o PIN ou o contrasinal das túas carteiras Bitcoin. A partir de agora tamén abre as túas carteiras Monero. Podes cambialo máis tarde.</string>
 	<string name="uw2_section_storage_failed">Non se puido gardar o PIN ou o contrasinal. Téntao de novo.</string>
 	<string name="uw2_section_setup_refused">Xa hai un PIN ou un contrasinal definidos. Introdúceos para abrir estas carteiras.</string>
-	<string name="uw2_send_busy">Estase enviando outro pagamento. Téntao de novo cando remate.</string>
 </resources>

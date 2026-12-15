@@ -3610,5 +3610,4 @@ copies des messages que vous envoyez.
 	<string name="uw2_section_adopt_subtitle">Saisissez le PIN ou le mot de passe de vos portefeuilles Bitcoin. Désormais, il ouvre aussi vos portefeuilles Monero. Vous pouvez le changer plus tard.</string>
 	<string name="uw2_section_storage_failed">Impossible d\'enregistrer le PIN ou le mot de passe. Réessayez.</string>
 	<string name="uw2_section_setup_refused">Un PIN ou un mot de passe est déjà défini. Saisissez-le pour ouvrir ces portefeuilles.</string>
-	<string name="uw2_send_busy">Un autre paiement est en cours d\'envoi. Réessayez quand il sera terminé.</string>
 </resources>

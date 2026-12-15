@@ -3830,5 +3830,4 @@
 	<string name="uw2_section_adopt_subtitle">أدخل رمز PIN أو كلمة مرور محافظ Bitcoin. من الآن سيفتح أيضًا محافظ Monero. يمكنك تغييره لاحقًا.</string>
 	<string name="uw2_section_storage_failed">تعذّر حفظ رمز PIN أو كلمة المرور. حاول مرة أخرى.</string>
 	<string name="uw2_section_setup_refused">تم تعيين رمز PIN أو كلمة مرور بالفعل. أدخله لفتح هذه المحافظ.</string>
-	<string name="uw2_send_busy">يجري إرسال دفعة أخرى. حاول مرة أخرى بعد اكتمالها.</string>
 </resources>

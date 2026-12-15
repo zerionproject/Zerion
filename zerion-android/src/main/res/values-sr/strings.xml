@@ -3541,5 +3541,4 @@
 	<string name="uw2_section_adopt_subtitle">Unesi PIN ili lozinku svojih Bitcoin novčanika. Od sada ona otvara i tvoje Monero novčanike. Možeš je promeniti kasnije.</string>
 	<string name="uw2_section_storage_failed">PIN ili lozinku nije moguće sačuvati. Pokušaj ponovo.</string>
 	<string name="uw2_section_setup_refused">PIN ili lozinka je već postavljen. Unesi ga da otvoriš ove novčanike.</string>
-	<string name="uw2_send_busy">Šalje se druga uplata. Pokušaj ponovo kada se završi.</string>
 </resources>
