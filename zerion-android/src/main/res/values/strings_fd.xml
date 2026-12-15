@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="fd_title">Flight deck</string>
+	<string name="fd_row_summary">Data used since you signed in, and which links stay open</string>
+	<string name="fd_subtitle">Measured on this phone. Never sent anywhere.</string>
+	<string name="fd_pill">On this phone only</string>
+	<string name="fd_data_label">Since you signed in</string>
+	<string name="fd_data_sent">↑ %1$s</string>
+	<string name="fd_data_received">↓ %1$s</string>
+	<string name="fd_data_sent_description">Sent %1$s</string>
+	<string name="fd_data_received_description">Received %1$s</string>
+	<string name="fd_data_scope">Counts data on links with your contacts, over Tor and the nearby mesh. Cleared when you sign out or exit.</string>
+	<string name="fd_axis_now">Now</string>
+	<string name="fd_chart_description">Data by hour since you signed in. Busiest hour: %1$s.</string>
+	<string name="fd_chart_empty">No data has moved on contact links since you signed in.</string>
+	<string name="fd_no_numbers">Numbers appear here while you are signed in.</string>
+	<string name="fd_cover_label">Cover traffic</string>
+	<string name="fd_cover_off">Off</string>
+	<string name="fd_cover_on">On</string>
+	<string name="fd_cover_off_detail">Off by default. You can turn it on in Connections.</string>
+	<string name="fd_cover_on_short">One frame about every %1$s seconds on each live link</string>
+	<string name="fd_cover_on_detail">While it is on, each live link carries one same-size frame about every %1$s seconds each way, and about every %2$s seconds for %3$s after a message. This happens only with contacts who also turned it on.</string>
+	<plurals name="fd_minutes">
+		<item quantity="one">%d minute</item>
+		<item quantity="other">%d minutes</item>
+	</plurals>
+	<string name="fd_cover_about_title">What cover traffic does</string>
+	<string name="fd_links_label">Live links</string>
+	<plurals name="fd_links_count">
+		<item quantity="one">%d contact</item>
+		<item quantity="other">%d contacts</item>
+	</plurals>
+	<string name="fd_links_detail">Open right now</string>
+	<string name="fd_keep_label">Keep live links with</string>
+	<string name="fd_keep_everyone">Everyone</string>
+	<string name="fd_keep_favourites">Favourites</string>
+	<string name="fd_keep_no_one">No one</string>
+	<string name="fd_keep_price_everyone">Every contact keeps a live link, so messages arrive fast. This uses the most data and battery.</string>
+	<string name="fd_keep_price_favourites">Only pinned chats keep a live link. For others, Zerion opens one when there is something to send, which can take a few minutes.</string>
+	<string name="fd_keep_price_no_one">No link stays open. Zerion opens one when there is something to send, which can take a few minutes.</string>
+	<string name="fd_per_contact_label">Per contact, since you signed in</string>
+	<string name="fd_per_contact_empty">No contact has used data yet.</string>
+	<string name="fd_contact_removed">Removed contact</string>
+	<string name="fd_contact_row_description">%1$s, %2$s</string>
+</resources>

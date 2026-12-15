@@ -188,6 +188,8 @@ public class ConnectionsFragment extends Fragment {
 		setupTorMethodCards(view);
 		view.findViewById(R.id.bridges_card)
 				.setOnClickListener(v -> showBridges());
+		view.findViewById(R.id.fd_flight_deck_row)
+				.setOnClickListener(v -> showFlightDeck());
 		debugCountryCard = view.findViewById(R.id.debug_country_card);
 		debugCountryValue = view.findViewById(R.id.debug_country_value);
 		debugCountryCard.setOnClickListener(v -> showDebugCountryDialog());
@@ -681,6 +683,15 @@ public class ConnectionsFragment extends Fragment {
 	private void showBridges() {
 		requireActivity().getSupportFragmentManager().beginTransaction()
 				.replace(R.id.fragmentContainer, new BridgesFragment())
+				.addToBackStack(null)
+				.commit();
+	}
+
+	private void showFlightDeck() {
+		requireActivity().getSupportFragmentManager().beginTransaction()
+				.replace(R.id.fragmentContainer,
+						new com.professor.zerion.android.flightdeck
+								.FlightDeckFragment())
 				.addToBackStack(null)
 				.commit();
 	}

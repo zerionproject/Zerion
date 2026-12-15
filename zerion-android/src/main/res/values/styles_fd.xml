@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+	<style name="FdCard">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">12dp</item>
+		<item name="android:background">@drawable/bg_settings_group</item>
+		<item name="android:orientation">vertical</item>
+		<item name="android:padding">18dp</item>
+	</style>
+
+	<style name="FdCardLabel">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:accessibilityHeading">true</item>
+		<item name="android:letterSpacing">0.08</item>
+		<item name="android:textAllCaps">true</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta.Strong</item>
+		<item name="android:textColor">?attr/zerionColorAccentText</item>
+	</style>
+
+	<style name="FdCardValue">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">6dp</item>
+		<item name="android:fontFamily">@font/space_grotesk</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Title</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="FdCardDetail">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">4dp</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Caption</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="FdTotal">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">4dp</item>
+		<item name="android:fontFamily">@font/space_grotesk</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Headline</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="FdFigure">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_gravity">end</item>
+		<item name="android:fontFamily">@font/plex_mono_regular</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.BodySmall</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="FdAxis">
+		<item name="android:layout_width">0dp</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+		<item name="android:letterSpacing">0.06</item>
+		<item name="android:textAllCaps">true</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="FdKeepButton" parent="Widget.Material3.Button.OutlinedButton">
+		<item name="android:layout_width">0dp</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:paddingStart">4dp</item>
+		<item name="android:paddingEnd">4dp</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.BodySmall</item>
+		<item name="android:textColor">@color/zerion_toggle_text</item>
+		<item name="strokeColor">?attr/zerionColorOutline</item>
+	</style>
+
+</resources>
