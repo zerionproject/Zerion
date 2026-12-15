@@ -171,7 +171,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		v.findViewById(R.id.eth_btn_receive).setOnClickListener(
 				x -> askReceive());
 		v.findViewById(R.id.eth_btn_send).setOnClickListener(
-				x -> showSendForm());
+				x -> viewModel.checkSender(walletId));
 		v.findViewById(R.id.eth_btn_refresh).setOnClickListener(
 				x -> viewModel.refresh(walletId));
 		observe();
@@ -286,6 +286,16 @@ public class EthWalletDetailFragment extends BaseFragment {
 				toast(getString(R.string.wallet_deleted));
 				leave();
 			}
+		});
+		viewModel.getDeleteCheck().observe(getViewLifecycleOwner(), ev -> {
+			EthViewModel.DeleteCheck c = ev == null ? null : ev.getIfNotHandled();
+			if (c != null && c.walletId.equals(walletId)) askDelete(c);
+		});
+		viewModel.getSenderChecked().observe(getViewLifecycleOwner(), ev -> {
+			Boolean distinct = ev == null ? null : ev.getIfNotHandled();
+			if (distinct == null) return;
+			if (distinct) showSendForm();
+			else showError(R.string.eth_error_send_node);
 		});
 		viewModel.getNodeConfig().observe(getViewLifecycleOwner(), cfg -> {
 			if (cfg == null || !nodesRequested) return;
@@ -752,7 +762,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 				.action(R.drawable.ic_lock, R.string.eth_change_password,
 						this::askChangePassword)
 				.danger(R.drawable.ic_delete, R.string.wallet_delete,
-						this::askDelete)
+						() -> viewModel.prepareDelete(walletId))
 				.create()).show();
 	}
 
@@ -831,11 +841,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 	}
 
 	@VisibleForTesting
-	AlertDialog askDelete() {
+	AlertDialog askDelete(EthViewModel.DeleteCheck check) {
 		Context ctx = requireContext();
-		boolean pending = EthText.hasUnminedSends(
-				viewModel.getHistory().getValue());
-		boolean funds = viewModel.holdsFunds(walletId);
+		boolean pending = check.pending;
+		boolean funds = check.holdsFunds;
 		LinearLayout box = column();
 		TextView body = new TextView(ctx);
 		StringBuilder sb = new StringBuilder(getString(R.string.eth_delete_body));

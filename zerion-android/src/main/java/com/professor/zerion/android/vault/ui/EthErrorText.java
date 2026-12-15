@@ -96,24 +96,17 @@ final class EthErrorText {
 				return R.string.eth_error_queued;
 			case ADDRESS_MISMATCH:
 				return R.string.eth_error_address_mismatch;
-			default:
-				return byName(reason.name());
-		}
-	}
-
-	static int byName(String reason) {
-		switch (reason) {
-			case "PENDING_TRANSACTIONS":
+			case PENDING_TRANSACTIONS:
 				return R.string.eth_error_pending_transactions;
-			case "SEND_OPERATOR_NOT_DISTINCT":
+			case SEND_OPERATOR_NOT_DISTINCT:
 				return R.string.eth_error_send_node;
-			case "WEAK_PASSWORD":
+			case WEAK_PASSWORD:
 				return R.string.eth_error_weak_password;
-			case "INVALID_CREDENTIAL":
+			case INVALID_CREDENTIAL:
 				return R.string.eth_error_invalid_credential;
-			case "CREDENTIAL_EXISTS":
+			case CREDENTIAL_EXISTS:
 				return R.string.eth_error_credential_exists;
-			case "MIGRATION_PENDING":
+			case MIGRATION_PENDING:
 				return R.string.eth_error_migration_pending;
 			default:
 				return R.string.eth_error_generic;

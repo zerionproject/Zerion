@@ -166,33 +166,94 @@ public class EthViewModelTest {
 				taken(vm.getError()));
 		assertNull(taken(vm.getCreated()));
 		assertEquals('\0', password[0]);
+		assertEquals(0, ethWallets());
+
+		VaultViewModel bitcoin = rig.newModel();
+		rig.unlockWalletSection(bitcoin, "bitcoin-section");
+		char[] wrong = "not-bitcoin".toCharArray();
+		vm.reuseBitcoin(btc, wrong, null, "Shared",
+				"wallet-pass".toCharArray(), null);
+		idle();
+		assertEquals(Integer.valueOf(R.string.eth_error_wrong_password),
+				taken(vm.getError()));
+		assertEquals('\0', wrong[0]);
+		assertEquals(0, ethWallets());
+
+		vm.reuseBitcoin(btc, "bitcoin-section".toCharArray(), null, "Shared",
+				"wallet-pass".toCharArray(), null);
+		idle();
+		EthViewModel.Created c = taken(vm.getCreated());
+		assertNotNull(c);
+		assertNull(c.phrase);
+		assertEquals(1, ethWallets());
+	}
+
+	private int ethWallets() throws Exception {
 		int eth = 0;
 		for (WalletRecord r : rig.store.listWallets()) {
 			if (r.coin == WalletCoin.ETH) eth++;
 		}
-		assertEquals(0, eth);
+		return eth;
 	}
 
 	@Test
-	public void deletingNeedsAnOpenWalletAndTheSectionCredential()
+	public void deletingNeedsBothSecretsAndShowsItsWarningsFirst()
 			throws Exception {
 		open("section-pass");
 		vm.restore("Restored", WORDS.toCharArray(), "wallet-pass".toCharArray(),
 				null);
 		idle();
 		EthViewModel.Created c = taken(vm.getCreated());
+		vm.prepareDelete(c.walletId);
+		idle();
+		EthViewModel.DeleteCheck check = taken(vm.getDeleteCheck());
+		assertNotNull(check);
+		assertEquals(c.walletId, check.walletId);
+		assertFalse(check.holdsFunds);
+		assertFalse(check.pending);
+
+		char[] wrongCred = "not-the-section".toCharArray();
+		vm.delete(c.walletId, wrongCred, "wallet-pass".toCharArray(), false);
+		idle();
+		assertNull(taken(vm.getDeleted()));
+		assertEquals(Integer.valueOf(R.string.eth_error_wrong_password),
+				taken(vm.getError()));
+		assertEquals('\0', wrongCred[0]);
+		assertTrue(stored(c.walletId));
+
+		char[] wrongPw = "other-pass".toCharArray();
+		vm.delete(c.walletId, "section-pass".toCharArray(), wrongPw, false);
+		idle();
+		assertNull(taken(vm.getDeleted()));
+		assertEquals(Integer.valueOf(R.string.eth_error_wrong_password),
+				taken(vm.getError()));
+		assertEquals('\0', wrongPw[0]);
+		assertTrue(stored(c.walletId));
+
 		char[] cred = "section-pass".toCharArray();
 		char[] pw = "wallet-pass".toCharArray();
 		vm.delete(c.walletId, cred, pw, false);
 		idle();
-		assertNull(taken(vm.getDeleted()));
-		assertEquals(Integer.valueOf(R.string.eth_error_session),
-				taken(vm.getError()));
+		assertEquals(c.walletId, taken(vm.getDeleted()));
 		assertEquals('\0', cred[0]);
 		assertEquals('\0', pw[0]);
+		assertFalse(stored(c.walletId));
+	}
+
+	private boolean stored(String id) throws Exception {
 		List<String> ids = new ArrayList<>();
 		for (WalletRecord r : rig.store.listWallets()) ids.add(r.id);
-		assertTrue(ids.contains(c.walletId));
+		return ids.contains(id);
+	}
+
+	@Test
+	public void theSendNodeIsCheckedOnlyForAnOpenWallet() {
+		open("section-pass");
+		vm.checkSender("missing");
+		idle();
+		assertNull(taken(vm.getSenderChecked()));
+		assertEquals(Integer.valueOf(R.string.eth_error_session),
+				taken(vm.getError()));
 	}
 
 	@Test

@@ -238,8 +238,8 @@
 	<string name="eth_error_invalid_plan">This send could not be prepared. Nothing was sent.</string>
 	<string name="eth_error_queued">A send is still waiting to be recorded. Wait a moment and try again.</string>
 	<string name="eth_error_pending_transactions">This wallet has sends that are not in a block yet. Tick the box to confirm you understand, then delete again.</string>
-	<string name="eth_error_weak_password">Too short. A PIN needs at least 4 digits and a password at least 6 characters.</string>
-	<string name="eth_error_invalid_credential">This PIN or password cannot be used. A PIN can only contain digits.</string>
+	<string name="eth_error_weak_password">The new wallet password must be at least as long as the Bitcoin wallet\'s password.</string>
+	<string name="eth_error_invalid_credential">Too short. A PIN needs at least 4 digits and a password at least 6 characters.</string>
 	<string name="eth_error_credential_exists">Ethereum wallets already have a PIN or password. Unlock them instead.</string>
 	<string name="eth_error_migration_pending">The wallet is still updating its stored data. Try again in a moment.</string>
 	<string name="eth_error_password_unchanged">The password was not changed. The old password still works.</string>

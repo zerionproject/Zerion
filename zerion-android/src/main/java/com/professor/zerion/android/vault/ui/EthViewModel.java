@@ -90,6 +90,19 @@ public class EthViewModel extends AndroidViewModel {
 		}
 	}
 
+	static final class DeleteCheck {
+
+		final String walletId;
+		final boolean holdsFunds;
+		final boolean pending;
+
+		DeleteCheck(String walletId, boolean holdsFunds, boolean pending) {
+			this.walletId = walletId;
+			this.holdsFunds = holdsFunds;
+			this.pending = pending;
+		}
+	}
+
 	private final EthWalletManager manager;
 	private final WalletStore store;
 	private final Executor executor;
@@ -122,6 +135,13 @@ public class EthViewModel extends AndroidViewModel {
 			new MutableLiveData<>();
 	private final MutableLiveData<EthEndpointConfig> nodeConfig =
 			new MutableLiveData<>();
+	private final MutableLiveData<Event<DeleteCheck>> deleteCheck =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<Boolean>> senderChecked =
+			new MutableLiveData<>();
+	private final java.util.Set<String> pendingRefused =
+			java.util.Collections.newSetFromMap(
+					new java.util.concurrent.ConcurrentHashMap<>());
 
 	@Inject
 	public EthViewModel(Application application, EthWalletManager manager,
@@ -212,6 +232,14 @@ public class EthViewModel extends AndroidViewModel {
 
 	LiveData<EthEndpointConfig> getNodeConfig() {
 		return nodeConfig;
+	}
+
+	LiveData<Event<DeleteCheck>> getDeleteCheck() {
+		return deleteCheck;
+	}
+
+	LiveData<Event<Boolean>> getSenderChecked() {
+		return senderChecked;
 	}
 
 	boolean sectionOpen() {
@@ -341,7 +369,8 @@ public class EthViewModel extends AndroidViewModel {
 							EthWalletException.Reason.EMPTY_PASSWORD);
 				}
 				String id = manager.reuseBitcoinPhrase(bitcoinWalletId,
-						bitcoinPassword, name, password, fromDateMs);
+						bitcoinSectionCredential, bitcoinPassword, name,
+						password, fromDateMs);
 				created.postValue(new Event<>(new Created(id, name, null)));
 				wallets.postValue(items(manager.wallets()));
 			} finally {
@@ -490,16 +519,17 @@ public class EthViewModel extends AndroidViewModel {
 			@Nullable char[] walletPassword, boolean acknowledgePending) {
 		run(() -> {
 			try {
-				List<EthWallet.HistoryRow> rows = manager.history(walletId);
-				if (!acknowledgePending && EthText.hasUnminedSends(rows)) {
-					history.postValue(rows);
-					error.postValue(new Event<>(
-							R.string.eth_error_pending_transactions));
-					return;
-				}
-				manager.delete(walletId, credential);
+				manager.delete(walletId, credential, walletPassword,
+						acknowledgePending);
+				pendingRefused.remove(walletId);
 				deleted.postValue(new Event<>(walletId));
 				wallets.postValue(items(manager.wallets()));
+			} catch (EthWalletException e) {
+				if (e.reason()
+						== EthWalletException.Reason.PENDING_TRANSACTIONS) {
+					pendingRefused.add(walletId);
+				}
+				throw e;
 			} finally {
 				Arrays.fill(credential, '\0');
 				if (walletPassword != null) Arrays.fill(walletPassword, '\0');
@@ -507,8 +537,33 @@ public class EthViewModel extends AndroidViewModel {
 		}, true);
 	}
 
-	boolean holdsFunds(String walletId) {
-		return EthText.holdsFunds(balances.getValue());
+	void prepareDelete(String walletId) {
+		run(() -> {
+			boolean funds;
+			try {
+				funds = !manager.lastKnownNonZeroBalances(walletId).isEmpty();
+			} catch (EthWalletException e) {
+				if (e.reason()
+						== EthWalletException.Reason.SESSION_INVALIDATED) {
+					throw e;
+				}
+				funds = true;
+			} catch (RuntimeException e) {
+				funds = true;
+			}
+			boolean pending = pendingRefused.contains(walletId);
+			try {
+				pending |= EthText.hasUnminedSends(manager.history(walletId));
+			} catch (EthWalletException | RuntimeException ignored) {
+			}
+			deleteCheck.postValue(new Event<>(new DeleteCheck(walletId, funds,
+					pending)));
+		}, true);
+	}
+
+	void checkSender(String walletId) {
+		run(() -> senderChecked.postValue(new Event<>(
+				manager.sendOperatorDistinct(walletId))), true);
 	}
 
 	void revealPhrase(String walletId, boolean walletHasPassword,

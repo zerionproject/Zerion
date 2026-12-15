@@ -12,7 +12,6 @@ import com.professor.zerion.R;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthAddressGuard;
-import com.professor.zerion.android.vault.wallet.eth.EthBalances;
 import com.professor.zerion.android.vault.wallet.eth.EthJournal;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
 import com.professor.zerion.android.vault.wallet.eth.EthTokens;
@@ -213,13 +212,5 @@ final class EthText {
 			default:
 				return R.string.eth_review_title;
 		}
-	}
-
-	static boolean holdsFunds(@Nullable EthBalances b) {
-		if (b == null) return true;
-		for (BigInteger v : b.amounts().values()) {
-			if (v.signum() != 0) return true;
-		}
-		return false;
 	}
 }

@@ -87,20 +87,27 @@ public class EthWalletScreensTest {
 	}
 
 	@Test
-	public void reasonsAddedLaterStillGetAPlainMessage() {
-		FragmentActivity a = host();
-		for (String name : new String[] {"PENDING_TRANSACTIONS",
-				"SEND_OPERATOR_NOT_DISTINCT", "WEAK_PASSWORD",
-				"INVALID_CREDENTIAL", "CREDENTIAL_EXISTS",
-				"MIGRATION_PENDING"}) {
-			int res = EthErrorText.byName(name);
-			assertNotEquals(name, R.string.eth_error_generic, res);
-			assertFalse(name, a.getString(res).trim().isEmpty());
-		}
-		assertEquals(R.string.eth_error_send_node,
-				EthErrorText.byName("SEND_OPERATOR_NOT_DISTINCT"));
-		assertEquals(R.string.eth_error_generic,
-				EthErrorText.byName("SOMETHING_NEW"));
+	public void theEngineGuardsHaveTheirOwnMessages() {
+		assertEquals(R.string.eth_error_pending_transactions,
+				EthErrorText.messageFor(
+						EthWalletException.Reason.PENDING_TRANSACTIONS));
+		assertEquals(R.string.eth_error_send_node, EthErrorText.messageFor(
+				EthWalletException.Reason.SEND_OPERATOR_NOT_DISTINCT));
+		assertEquals(R.string.eth_error_weak_password, EthErrorText.messageFor(
+				EthWalletException.Reason.WEAK_PASSWORD));
+		assertEquals(R.string.eth_error_invalid_credential,
+				EthErrorText.messageFor(
+						EthWalletException.Reason.INVALID_CREDENTIAL));
+		assertEquals(R.string.eth_error_credential_exists,
+				EthErrorText.messageFor(
+						EthWalletException.Reason.CREDENTIAL_EXISTS));
+		assertEquals(R.string.eth_error_migration_pending,
+				EthErrorText.messageFor(
+						EthWalletException.Reason.MIGRATION_PENDING));
+		assertEquals(com.professor.zerion.android.vault.wallet.eth
+				.EthWalletManager.MIN_PIN, EthWalletFragment.PIN_MIN);
+		assertEquals(com.professor.zerion.android.vault.wallet.eth
+				.EthWalletManager.MIN_PASSWORD, EthWalletFragment.PASSWORD_MIN);
 	}
 
 	private static com.google.android.material.textfield.TextInputEditText
@@ -399,11 +406,6 @@ public class EthWalletScreensTest {
 		assertTrue(EthWalletDetailFragment.needsGas(balances(m)));
 		m.put(WalletBalanceCache.Asset.ETH, BigInteger.ONE);
 		assertFalse(EthWalletDetailFragment.needsGas(balances(m)));
-		assertTrue(EthText.holdsFunds(null));
-		assertTrue(EthText.holdsFunds(balances(m)));
-		m.put(WalletBalanceCache.Asset.ETH, BigInteger.ZERO);
-		m.put(WalletBalanceCache.Asset.DAI, BigInteger.ZERO);
-		assertFalse(EthText.holdsFunds(balances(m)));
 	}
 
 	private static com.professor.zerion.android.vault.wallet.eth.EthBalances

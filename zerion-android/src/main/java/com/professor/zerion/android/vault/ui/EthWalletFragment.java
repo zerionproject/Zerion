@@ -33,6 +33,7 @@ import com.professor.zerion.android.security.SecureAlertDialogBuilder;
 import com.professor.zerion.android.util.ActionSheet;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
+import com.professor.zerion.android.vault.wallet.eth.EthWalletManager;
 
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
@@ -49,8 +50,8 @@ public class EthWalletFragment extends BaseFragment {
 
 	public static final String TAG = "EthWalletFragment";
 
-	static final int PIN_MIN = 4;
-	static final int PASSWORD_MIN = 6;
+	static final int PIN_MIN = EthWalletManager.MIN_PIN;
+	static final int PASSWORD_MIN = EthWalletManager.MIN_PASSWORD;
 
 	private static final String ARG_START = "eth_start";
 	private static final int START_CREATE = 1;
