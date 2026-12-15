@@ -39,6 +39,8 @@ public class FlightDeckPageTest {
 	private static final String CONNECTIONS = "src/main/java/com/professor/"
 			+ "zerion/android/settings/ConnectionsFragment.java";
 	private static final String STRINGS = "src/main/res/values/strings_fd.xml";
+	private static final String MORE_STRINGS =
+			"src/main/res/values/strings_fd2.xml";
 	private static final long START = 1_800_000_000_000L;
 
 	private static View inflate(int layout) {
@@ -111,17 +113,23 @@ public class FlightDeckPageTest {
 	}
 
 	@Test
-	public void contactsAreListedLargestFirstAndARemovedContactIsNamedSo() {
+	public void contactsAreListedLargestFirstAndARemovedContactIsNotListed() {
+		Map<Integer, String> names = names();
+		names.put(4, "Ada");
 		View root = inflate(R.layout.fd_fragment_flight_deck);
-		FlightDeckFragment.render(root, FlightDeckState.of(snapshot(), names(),
+		FlightDeckFragment.render(root, FlightDeckState.of(snapshot(), names,
 				false, 0, TorConstants.KEEP_LINKS_EVERYONE));
 		LinearLayout list = root.findViewById(R.id.fd_contacts);
 		assertEquals(2, list.getChildCount());
 		assertEquals("Mira", text(list.getChildAt(0), R.id.fd_contact_name));
-		assertEquals("Removed contact",
-				text(list.getChildAt(1), R.id.fd_contact_name));
+		assertEquals("Ada", text(list.getChildAt(1), R.id.fd_contact_name));
 		assertEquals(Formatter.formatShortFileSize(root.getContext(),
 				5_000_000L), text(list.getChildAt(0), R.id.fd_contact_amount));
+		FlightDeckFragment.render(root, FlightDeckState.of(snapshot(), names(),
+				false, 0, TorConstants.KEEP_LINKS_EVERYONE));
+		assertEquals("a contact without a name is gone and not shown", 1,
+				list.getChildCount());
+		assertEquals("Mira", text(list.getChildAt(0), R.id.fd_contact_name));
 		assertEquals(View.GONE,
 				root.findViewById(R.id.fd_contacts_empty).getVisibility());
 	}
@@ -176,18 +184,55 @@ public class FlightDeckPageTest {
 				Collections.emptyMap(), false, 0, 42));
 		assertEquals("an unknown value is shown as the default",
 				R.id.fd_keep_everyone, group.getCheckedButtonId());
-		assertTrue(text(root, R.id.fd_keep_price).contains("Every contact"));
+		String everyone = text(root, R.id.fd_keep_price);
+		assertTrue(everyone.contains("Every contact"));
+		assertFalse(everyone.contains("watching"));
 		FlightDeckFragment.render(root, FlightDeckState.of(null,
 				Collections.emptyMap(), false, 0,
 				TorConstants.KEEP_LINKS_FAVOURITES));
 		assertEquals(R.id.fd_keep_favourites, group.getCheckedButtonId());
-		assertTrue(text(root, R.id.fd_keep_price).contains("pinned chats"));
+		String favourites = text(root, R.id.fd_keep_price);
+		assertTrue(favourites.contains("pinned chats"));
+		assertSaysWhatHappens(favourites);
 		FlightDeckFragment.render(root, FlightDeckState.of(null,
 				Collections.emptyMap(), false, 0,
 				TorConstants.KEEP_LINKS_NO_ONE));
 		assertEquals(R.id.fd_keep_no_one, group.getCheckedButtonId());
-		assertTrue(text(root, R.id.fd_keep_price)
-				.contains("opens one when there is something to send"));
+		String noOne = text(root, R.id.fd_keep_price);
+		assertTrue(noOne.contains("does not keep links open with anyone"));
+		assertSaysWhatHappens(noOne);
+	}
+
+	private static void assertSaysWhatHappens(String price) {
+		assertTrue(price, price.contains("does not keep"));
+		assertTrue(price, price.contains(
+				"It opens one when it has something to send"));
+		assertTrue(price, price.contains("closes it after 3 minutes"));
+		assertTrue(price, price.contains(
+				"A contact who keeps links can still open one."));
+		assertTrue(price, price.contains("Someone watching the network near "
+				+ "either phone can tell when a message was sent"));
+	}
+
+	@Test
+	public void aChoiceBeingSavedIsNotUndoneByAnOlderLoad() {
+		int everyone = TorConstants.KEEP_LINKS_EVERYONE;
+		int noOne = TorConstants.KEEP_LINKS_NO_ONE;
+		assertEquals(noOne, FlightDeckFragment.keepModeToShow(everyone, noOne,
+				false));
+		assertEquals(everyone, FlightDeckFragment.keepModeToShow(everyone,
+				noOne, true));
+		assertEquals(everyone, FlightDeckFragment.keepModeToShow(everyone,
+				FlightDeckFragment.NO_PENDING_MODE, false));
+		View root = inflate(R.layout.fd_fragment_flight_deck);
+		MaterialButtonToggleGroup group = root.findViewById(R.id.fd_keep_group);
+		FlightDeckState stale = FlightDeckState.of(null, Collections.emptyMap(),
+				false, 0, everyone);
+		FlightDeckFragment.render(root, stale.withKeepLinks(
+				FlightDeckFragment.keepModeToShow(stale.keepLinks, noOne,
+						false)));
+		assertEquals(R.id.fd_keep_no_one, group.getCheckedButtonId());
+		assertTrue(text(root, R.id.fd_keep_price).contains("anyone"));
 	}
 
 	@Test
@@ -220,13 +265,17 @@ public class FlightDeckPageTest {
 	public void theWordingCountsFromSignInAndStaysOnThePhone()
 			throws Exception {
 		String strings = new String(Files.readAllBytes(Paths.get(STRINGS)),
-				StandardCharsets.UTF_8);
+				StandardCharsets.UTF_8) + new String(Files.readAllBytes(
+				Paths.get(MORE_STRINGS)), StandardCharsets.UTF_8);
 		String lower = strings.toLowerCase(Locale.ROOT);
 		assertFalse(lower.contains("today"));
 		assertFalse(lower.contains("relay"));
 		assertFalse(lower.contains("server"));
 		assertFalse(lower.contains("running"));
 		assertFalse(lower.contains("both online"));
+		assertFalse(lower.contains("real"));
+		assertFalse(lower.contains("actually"));
+		assertFalse(lower.contains("simply"));
 		assertFalse(strings.contains("—"));
 		assertFalse(strings.contains("–"));
 		assertTrue(strings.contains("Since you signed in"));

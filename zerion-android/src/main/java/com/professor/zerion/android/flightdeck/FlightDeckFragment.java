@@ -30,6 +30,7 @@ import org.zerionproject.core.api.plugin.TorConstants;
 import org.zerionproject.core.api.settings.Settings;
 import org.zerionproject.core.api.settings.SettingsManager;
 import org.zerionproject.sync.ZppPacingPolicy;
+import org.zerionproject.transport.IdleLinkCloser;
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
 
@@ -44,7 +45,6 @@ import java.util.concurrent.Executor;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 
@@ -74,6 +74,11 @@ public class FlightDeckFragment extends Fragment {
 	private View root;
 	private boolean rendering = false;
 	private boolean started = false;
+	private int pendingMode = NO_PENDING_MODE;
+	private int savesStarted = 0;
+	private int savesDone = 0;
+
+	static final int NO_PENDING_MODE = -1;
 
 	@Override
 	public void onAttach(@NonNull Context context) {
@@ -103,6 +108,7 @@ public class FlightDeckFragment extends Fragment {
 		group.addOnButtonCheckedListener((g, id, checked) -> {
 			if (!checked || rendering) return;
 			int mode = modeFor(id);
+			pendingMode = mode;
 			showPrice(view, mode);
 			saveKeepLinks(mode);
 		});
@@ -138,11 +144,18 @@ public class FlightDeckFragment extends Fragment {
 		main.removeCallbacks(refresher);
 		Executor executor = dbExecutor;
 		if (!started || executor == null) return;
+		int startedBefore = savesStarted;
+		boolean afterSaves = savesDone == savesStarted;
 		executor.execute(() -> {
-			FlightDeckState state = load();
+			FlightDeckState loaded = load();
 			main.post(() -> {
 				View v = root;
 				if (!started || v == null) return;
+				boolean settled = afterSaves && savesStarted == startedBefore;
+				int shown = keepModeToShow(loaded.keepLinks, pendingMode,
+						settled);
+				if (settled) pendingMode = NO_PENDING_MODE;
+				FlightDeckState state = loaded.withKeepLinks(shown);
 				rendering = true;
 				try {
 					render(v, state);
@@ -193,15 +206,30 @@ public class FlightDeckFragment extends Fragment {
 		Context app = requireContext().getApplicationContext();
 		Settings s = new Settings();
 		s.putInt(TorConstants.PREF_TOR_KEEP_LINKS, mode);
+		savesStarted++;
 		executor.execute(() -> {
+			boolean saved;
 			try {
 				sm.mergeSettings(s, TOR_NAMESPACE);
+				saved = true;
 			} catch (DbException e) {
-				main.post(() -> Toast.makeText(app,
-						R.string.settings_save_failed,
-						Toast.LENGTH_SHORT).show());
+				saved = false;
 			}
+			boolean done = saved;
+			main.post(() -> {
+				savesDone++;
+				if (done) return;
+				if (savesDone == savesStarted) pendingMode = NO_PENDING_MODE;
+				Toast.makeText(app, R.string.settings_save_failed,
+						Toast.LENGTH_SHORT).show();
+				refresh();
+			});
 		});
+	}
+
+	static int keepModeToShow(int stored, int pending, boolean settled) {
+		if (pending == NO_PENDING_MODE || settled) return stored;
+		return pending;
 	}
 
 	static int modeFor(int buttonId) {
@@ -220,15 +248,17 @@ public class FlightDeckFragment extends Fragment {
 		return R.id.fd_keep_everyone;
 	}
 
-	@StringRes
-	static int priceFor(int mode) {
+	static String priceFor(Resources res, int mode) {
+		if (mode == TorConstants.KEEP_LINKS_EVERYONE) {
+			return res.getString(R.string.fd_keep_price_everyone);
+		}
+		int minutes = (int) (IdleLinkCloser.IDLE_CLOSE_MS / 60_000L);
+		String idle = res.getQuantityString(R.plurals.fd_minutes, minutes,
+				minutes);
 		if (mode == TorConstants.KEEP_LINKS_FAVOURITES) {
-			return R.string.fd_keep_price_favourites;
+			return res.getString(R.string.fd_keep_rule_favourites, idle);
 		}
-		if (mode == TorConstants.KEEP_LINKS_NO_ONE) {
-			return R.string.fd_keep_price_no_one;
-		}
-		return R.string.fd_keep_price_everyone;
+		return res.getString(R.string.fd_keep_rule_no_one, idle);
 	}
 
 	static String seconds(long ms) {
@@ -239,7 +269,7 @@ public class FlightDeckFragment extends Fragment {
 
 	private static void showPrice(View root, int mode) {
 		TextView price = root.findViewById(R.id.fd_keep_price);
-		price.setText(priceFor(mode));
+		price.setText(priceFor(root.getResources(), mode));
 	}
 
 	static void render(View root, FlightDeckState state) {
@@ -322,8 +352,7 @@ public class FlightDeckFragment extends Fragment {
 		for (FlightDeckState.Row row : state.rows) {
 			View item = inflater.inflate(R.layout.fd_item_contact_traffic, list,
 					false);
-			String name = row.name == null
-					? ctx.getString(R.string.fd_contact_removed) : row.name;
+			String name = row.name;
 			String amount = Formatter.formatShortFileSize(ctx, row.total);
 			((TextView) item.findViewById(R.id.fd_contact_name)).setText(name);
 			((TextView) item.findViewById(R.id.fd_contact_amount))

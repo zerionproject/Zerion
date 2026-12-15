@@ -19,11 +19,10 @@ final class FlightDeckState {
 	@Immutable
 	static final class Row {
 
-		@Nullable
 		final String name;
 		final long total;
 
-		Row(@Nullable String name, long total) {
+		Row(String name, long total) {
 			this.name = name;
 			this.total = total;
 		}
@@ -71,6 +70,13 @@ final class FlightDeckState {
 		return max;
 	}
 
+	FlightDeckState withKeepLinks(int mode) {
+		int keep = keepMode(mode);
+		if (keep == keepLinks) return this;
+		return new FlightDeckState(counting, startedAt, takenAt, sent,
+				received, hourly, rows, coverTraffic, liveLinks, keep);
+	}
+
 	static int keepMode(int stored) {
 		if (stored == TorConstants.KEEP_LINKS_FAVOURITES
 				|| stored == TorConstants.KEEP_LINKS_NO_ONE) {
@@ -93,7 +99,8 @@ final class FlightDeckState {
 		}
 		List<Row> rows = new ArrayList<>();
 		for (TrafficMeter.ContactTraffic c : snapshot.getContacts()) {
-			rows.add(new Row(names.get(c.getContactId()), c.getTotal()));
+			String name = names.get(c.getContactId());
+			if (name != null) rows.add(new Row(name, c.getTotal()));
 		}
 		Collections.sort(rows, (a, b) -> Long.compare(b.total, a.total));
 		return new FlightDeckState(true, snapshot.getStartedAt(),
