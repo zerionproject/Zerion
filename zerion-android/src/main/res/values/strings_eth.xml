@@ -111,7 +111,6 @@
 	<string name="eth_send_names_note">Only full addresses starting with 0x. Names are not accepted.</string>
 	<string name="eth_send_review">Review</string>
 	<string name="eth_clipboard_empty">Nothing to paste.</string>
-	<string name="eth_scan_invalid">This code does not hold an Ethereum address.</string>
 
 	<string name="eth_review_pill">Review</string>
 	<string name="eth_review_title">Check before you send</string>
