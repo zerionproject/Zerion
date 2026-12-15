@@ -23,8 +23,6 @@ public class EthTorIsolationTest {
 			tags.add(EthTorIsolation.tag(W1, p));
 		}
 		assertEquals(EthTorIsolation.PURPOSES.size(), tags.size());
-		assertEquals(EthTorIsolation.readA(W1), EthTorIsolation.read(W1, 0));
-		assertEquals(EthTorIsolation.readB(W1), EthTorIsolation.read(W1, 1));
 		assertNotEquals(EthTorIsolation.readA(W1), EthTorIsolation.send(W1));
 		assertNotEquals(EthTorIsolation.thorA(W1), EthTorIsolation.thorB(W1));
 		assertNotEquals(EthTorIsolation.price(W1),
@@ -58,8 +56,8 @@ public class EthTorIsolationTest {
 		byte[] s2 = new byte[32];
 		s2[0] = 1;
 		assertNotEquals(
-				EthTorIsolation.tagWithSecret(W1, EthTorIsolation.SEND, s1),
-				EthTorIsolation.tagWithSecret(W1, EthTorIsolation.SEND, s2));
+				EthTorIsolation.tagWithSecret(W1, EthTorIsolation.SEND, "", s1),
+				EthTorIsolation.tagWithSecret(W1, EthTorIsolation.SEND, "", s2));
 	}
 
 	@Test
@@ -84,9 +82,28 @@ public class EthTorIsolationTest {
 		} catch (IllegalArgumentException expected) {
 		}
 		try {
-			EthTorIsolation.read(W1, 2);
+			EthTorIsolation.tag(W1, EthTorIsolation.READ, "");
 			fail();
 		} catch (IllegalArgumentException expected) {
 		}
+	}
+
+	@Test
+	public void readTagsFollowTheEndpointNotTheSlot() {
+		EthEndpointConfig d = EthEndpointConfig.defaults();
+		EthEndpoint a = d.readAEndpoint();
+		EthEndpoint b = d.readBEndpoint();
+		EthEndpoint f = d.fallbackReadEndpoint();
+		String ta = EthTorIsolation.read(W1, a);
+		assertEquals(ta, EthTorIsolation.read(W1, a));
+		assertNotEquals(ta, EthTorIsolation.read(W1, b));
+		assertNotEquals(EthTorIsolation.read(W1, b), EthTorIsolation.read(W1, f));
+		assertNotEquals(ta, EthTorIsolation.read(W2, a));
+		assertNotEquals(ta, EthTorIsolation.readA(W1));
+		assertNotEquals(EthTorIsolation.send(W1, d.sendEndpoint()),
+				EthTorIsolation.send(W1));
+		assertTrue(ta.startsWith(EthTorIsolation.TAG_PREFIX));
+		assertEquals(EthTorIsolation.TAG_PREFIX.length()
+				+ EthTorIsolation.TAG_HEX_CHARS, ta.length());
 	}
 }

@@ -21,6 +21,7 @@ import static org.junit.Assert.fail;
 public class EthCrossCheckTest {
 
 	private static final String WALLET = "wallet-0123456789";
+	private static final long REVERT = EthCrossCheck.REVERT_CODE;
 	private static final EthAddress ME = EthAddress.parse(
 			"0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed");
 	private static final EthAddress DAI = EthAddress.parse(
@@ -49,17 +50,42 @@ public class EthCrossCheckTest {
 		EthCrossCheck c = EthCrossCheck.forPlan(cfg.readPlan(health), net,
 				WALLET, health);
 		assertNotNull(c);
+		c.chainIds();
 		return c;
+	}
+
+	@Test
+	public void readsAreRefusedUntilTheChainIdIsChecked() {
+		EthCrossCheck c = EthCrossCheck.forPlan(cfg.readPlan(health), net,
+				WALLET, health);
+		assertNotNull(c);
+		assertFalse(c.chainVerified());
+		assertEquals(EthCrossCheck.Status.UNAVAILABLE,
+				c.balance(ME, 1000).status);
+		assertEquals(EthCrossCheck.Status.UNAVAILABLE, c.heads().status);
+		assertEquals(EthCrossCheck.Status.UNAVAILABLE, c.nonces(ME, 0).status);
+		assertEquals(EthCrossCheck.SimStatus.UNAVAILABLE,
+				c.simulate(ME, DAI, BigInteger.ZERO, new byte[0]).status);
+		assertTrue(net.calls.isEmpty());
+		assertEquals(EthCrossCheck.Status.AGREED, c.chainIds());
+		assertTrue(c.chainVerified());
+		assertTrue(c.balance(ME, 1000).agreed());
 	}
 
 	@Test
 	public void sourcesUseTheirOwnIsolationTags() throws Exception {
 		EthCrossCheck c = check();
 		assertEquals(EthCrossCheck.Status.AGREED, c.chainIds());
-		assertEquals(EthTorIsolation.readA(WALLET),
+		assertEquals(EthTorIsolation.read(WALLET, cfg.readAEndpoint()),
 				net.callsTo(cfg.readAEndpoint().url).get(0).tag);
-		assertEquals(EthTorIsolation.readB(WALLET),
+		assertEquals(EthTorIsolation.read(WALLET, cfg.readBEndpoint()),
 				net.callsTo(cfg.readBEndpoint().url).get(0).tag);
+		health.markWrongChain(cfg.readBEndpoint());
+		EthCrossCheck next = check();
+		assertEquals(EthTorIsolation.read(WALLET, cfg.fallbackReadEndpoint()),
+				net.callsTo(cfg.fallbackReadEndpoint().url).get(0).tag);
+		assertEquals(cfg.fallbackReadEndpoint(),
+				next.sources().get(1).endpoint());
 	}
 
 	@Test
@@ -98,7 +124,10 @@ public class EthCrossCheckTest {
 		assertEquals(1000, o.value.low);
 		assertEquals(1003, o.value.high);
 		b.head = 1004;
-		assertEquals(EthCrossCheck.Status.DISAGREE, check().heads().status);
+		EthCrossCheck.Outcome<EthCrossCheck.Head> split = check().heads();
+		assertEquals(EthCrossCheck.Status.DISAGREE, split.status);
+		assertNull("no usable value on disagreement", split.value);
+		assertEquals(2, split.perSource.size());
 	}
 
 	@Test
@@ -173,6 +202,7 @@ public class EthCrossCheckTest {
 		EthCrossCheck c = EthCrossCheck.forPlan(own.readPlan(health), net,
 				WALLET, health);
 		assertNotNull(c);
+		assertEquals(EthCrossCheck.Status.AGREED, c.chainIds());
 		assertTrue(c.trustedAlone());
 		assertEquals(1, c.sources().size());
 		assertEquals(BigInteger.valueOf(42), c.balance(ME, 1000).value);
@@ -182,6 +212,16 @@ public class EthCrossCheckTest {
 	@Test
 	public void constructorRefusesWeakSourceSets() {
 		EthRpc ra = new EthRpc(net, cfg.readAEndpoint(), "t1");
+		EthRpc u1 = new EthRpc(net, EthEndpoint.parse("https://rpc.example.org",
+				EthEndpoint.Role.READ, EthEndpoint.Source.USER, 100), "t4");
+		EthRpc u2 = new EthRpc(net, EthEndpoint.parse("https://rpc.example.net",
+				EthEndpoint.Role.READ, EthEndpoint.Source.USER, 100), "t5");
+		try {
+			new EthCrossCheck(Arrays.asList(u1, u2), false, health);
+			fail();
+		} catch (IllegalArgumentException expected) {
+		}
+		new EthCrossCheck(Arrays.asList(ra, u1), false, health);
 		EthEndpoint sameOp = EthEndpoint.parse("https://x.publicnode.com",
 				EthEndpoint.Role.READ, EthEndpoint.Source.USER, 100);
 		EthRpc rb = new EthRpc(net, cfg.readBEndpoint(), "t2");
@@ -211,11 +251,22 @@ public class EthCrossCheckTest {
 		assertTrue(ok.ok());
 		assertEquals(2, ok.estimates.size());
 		b.callError = EthCrossCheck.REVERT_CODE;
+		b.errorData = "0x08c379a0";
 		assertEquals(EthCrossCheck.SimStatus.WOULD_FAIL,
 				check().simulate(ME, DAI, BigInteger.ZERO, data).status);
+		b.errorData = null;
+		assertEquals("code 3 without revert data is not a verdict",
+				EthCrossCheck.SimStatus.UNAVAILABLE,
+				check().simulate(ME, DAI, BigInteger.ZERO, data).status);
 		b.callError = 0;
-		a.estimateError = EthCrossCheck.SERVER_ERROR_CODE;
+		a.estimateError = REVERT;
+		a.errorData = "0x";
 		assertEquals(EthCrossCheck.SimStatus.WOULD_FAIL,
+				check().simulate(ME, DAI, BigInteger.ZERO, data).status);
+		a.estimateError = -32000;
+		a.errorData = null;
+		assertEquals("a bare server error is not a verdict",
+				EthCrossCheck.SimStatus.UNAVAILABLE,
 				check().simulate(ME, DAI, BigInteger.ZERO, data).status);
 		a.estimateError = -32005;
 		EthCrossCheck.Simulation limited = check().simulate(ME, DAI,
@@ -253,7 +304,7 @@ public class EthCrossCheckTest {
 		a.latest = 6;
 		b.pending = 5;
 		b.latest = 5;
-		EthCrossCheck.Outcome<EthNonce.Reading> o = check().nonces(ME);
+		EthCrossCheck.Outcome<EthNonce.Reading> o = check().nonces(ME, 0);
 		assertTrue(o.agreed());
 		assertEquals(Arrays.asList(BigInteger.valueOf(7), BigInteger.valueOf(5)),
 				o.value.pending);
@@ -261,13 +312,42 @@ public class EthCrossCheckTest {
 				o.value.latest);
 		b.down = true;
 		assertEquals(EthCrossCheck.Status.UNAVAILABLE,
-				check().nonces(ME).status);
+				check().nonces(ME, 0).status);
+	}
+
+	@Test
+	public void aLyingSourceCannotPushTheNonceAhead() {
+		a.pending = 1005;
+		a.latest = 1005;
+		b.pending = 5;
+		b.latest = 5;
+		EthCrossCheck.Outcome<EthNonce.Reading> o = check().nonces(ME, 0);
+		assertEquals(EthCrossCheck.Status.DISAGREE, o.status);
+		assertNull(o.value);
+		a.latest = 5;
+		assertEquals(EthCrossCheck.Status.DISAGREE,
+				check().nonces(ME, 3).status);
+		a.pending = 9;
+		assertEquals(EthCrossCheck.Status.DISAGREE,
+				check().nonces(ME, 1).status);
+		assertEquals("our own unconsumed sends explain the gap",
+				EthCrossCheck.Status.AGREED, check().nonces(ME, 2).status);
+		try {
+			check().nonces(ME, -1);
+			fail();
+		} catch (IllegalArgumentException expected) {
+		}
 	}
 
 	private static String receipt(byte[] tx, byte[] block, long number) {
+		return receipt(tx, block, number, 21000);
+	}
+
+	private static String receipt(byte[] tx, byte[] block, long number,
+			long gasUsed) {
 		return "{\"transactionHash\":" + hex(tx) + ",\"blockHash\":"
 				+ hex(block) + ",\"blockNumber\":" + q(number)
-				+ ",\"status\":\"0x1\",\"gasUsed\":" + q(21000)
+				+ ",\"status\":\"0x1\",\"gasUsed\":" + q(gasUsed)
 				+ ",\"effectiveGasPrice\":" + q(1) + ",\"from\":\""
 				+ ME.toLowerHex() + "\",\"to\":null,\"logs\":[]}";
 	}
@@ -289,6 +369,12 @@ public class EthCrossCheckTest {
 		EthCrossCheck.Outcome<EthRpc.Receipt> both = check().receipt(tx);
 		assertTrue(both.agreed());
 		assertArrayEquals(filled(32, 1), both.value.blockHash);
+		b.receipt = receipt(tx, filled(32, 1), 10, 30000);
+		EthCrossCheck.Outcome<EthRpc.Receipt> fee = check().receipt(tx);
+		assertEquals("same inclusion but another fee paid",
+				EthCrossCheck.Status.DISAGREE, fee.status);
+		assertNull(fee.value);
+		assertTrue(fee.perSource.get(0).sameInclusion(fee.perSource.get(1)));
 	}
 
 	private static String log(long block, long index) {
@@ -311,11 +397,11 @@ public class EthCrossCheckTest {
 		assertEquals(1001, o.value.get(0).blockNumber);
 		b.logs = "[" + log(1050, 3) + "]";
 		assertEquals(EthCrossCheck.Status.DISAGREE, check().logs(filter).status);
-		int before = net.calls.size();
 		EthRpc.LogFilter wide = new EthRpc.LogFilter(1000, 1100,
 				Collections.singletonList(DAI), Collections.emptyList());
-		assertEquals(EthCrossCheck.Status.UNAVAILABLE,
-				check().logs(wide).status);
+		EthCrossCheck c = check();
+		int before = net.calls.size();
+		assertEquals(EthCrossCheck.Status.UNAVAILABLE, c.logs(wide).status);
 		assertEquals(before, net.calls.size());
 		assertEquals(100, cfg.readPlan(health).logsChunk());
 	}
@@ -337,12 +423,32 @@ public class EthCrossCheckTest {
 	}
 
 	@Test
-	public void feeHistoriesComeFromBothSources() {
+	public void feeHistoriesAreReadAtTheLowerHeadAndMustMatchExactly() {
 		EthFeeGuard guard = EthFeeGuard.inMemory();
-		EthFeeGuard.Estimate e = check().fees(guard);
+		EthFeeGuard.Estimate e = check().fees(guard, 1000);
 		assertNotNull(e);
+		assertFalse(e.disagree);
 		assertEquals(EthFeeGuard.GWEI.multiply(BigInteger.TEN), e.baseFee);
+		for (EthNetFake.Call call : net.calls) {
+			if (call.method.equals("eth_feeHistory")) {
+				assertEquals("0x3e8", call.params.get(1));
+			}
+		}
+		b.feeHistory = EthNetFake.feeHistoryJson(new long[]{10, 10, 10, 10,
+				10, 10, 10, 10, 10, 10, 10}, new long[]{9, 9, 9, 9, 9, 9, 9,
+				9, 9, 9}, new long[]{9, 9, 9, 9, 9, 9, 9, 9, 9, 9});
+		EthCrossCheck.Outcome<EthRpc.FeeHistory> o = check().feeHistories(1000);
+		assertEquals(EthCrossCheck.Status.DISAGREE, o.status);
+		assertNull(o.value);
+		EthFeeGuard.Estimate split = check().fees(guard, 1000);
+		assertNotNull(split);
+		assertTrue(split.disagree);
+		assertEquals("the lower tip is used",
+				EthFeeGuard.GWEI.multiply(BigInteger.valueOf(2)),
+				split.tipNormal);
+		assertNull("no stored baseline and no agreement",
+				check().fees(EthFeeGuard.inMemory(), 1000));
 		b.down = true;
-		assertNull(check().fees(guard));
+		assertNull(check().fees(guard, 1000));
 	}
 }

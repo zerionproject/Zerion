@@ -37,18 +37,29 @@ public final class EthEndpointConfig {
 	public final String send;
 	public final String ownNode;
 	public final boolean ownCrossCheck;
+	public final boolean blocked;
 
 	public EthEndpointConfig(String readA, String readB, String send,
 			String ownNode, boolean ownCrossCheck) {
+		this(readA, readB, send, ownNode, ownCrossCheck, false);
+	}
+
+	private EthEndpointConfig(String readA, String readB, String send,
+			String ownNode, boolean ownCrossCheck, boolean blocked) {
 		this.readA = readA.trim();
 		this.readB = readB.trim();
 		this.send = send.trim();
 		this.ownNode = ownNode.trim();
 		this.ownCrossCheck = ownCrossCheck;
+		this.blocked = blocked;
 	}
 
 	public static EthEndpointConfig defaults() {
 		return new EthEndpointConfig("", "", "", "", false);
+	}
+
+	public static EthEndpointConfig blockedUntilConfirmed() {
+		return new EthEndpointConfig("", "", "", "", false, true);
 	}
 
 	public EthEndpointConfig withReadA(String url) {
@@ -84,7 +95,7 @@ public final class EthEndpointConfig {
 	}
 
 	public boolean isValid() {
-		return (readA.isEmpty() || validReadEntry(readA))
+		return !blocked && (readA.isEmpty() || validReadEntry(readA))
 				&& (readB.isEmpty() || validReadEntry(readB))
 				&& (send.isEmpty() || validSendEntry(send))
 				&& (ownNode.isEmpty() || validOwnNode(ownNode));
@@ -96,6 +107,7 @@ public final class EthEndpointConfig {
 
 	@Nullable
 	public EthEndpoint readAEndpoint() {
+		if (blocked) return null;
 		if (readA.isEmpty()) {
 			return EthEndpoint.parse(DEFAULT_READ_A, EthEndpoint.Role.READ,
 					EthEndpoint.Source.DEFAULT, LOGS_RANGE_READ_A);
@@ -106,6 +118,7 @@ public final class EthEndpointConfig {
 
 	@Nullable
 	public EthEndpoint readBEndpoint() {
+		if (blocked) return null;
 		if (readB.isEmpty()) {
 			return EthEndpoint.parse(DEFAULT_READ_B, EthEndpoint.Role.READ,
 					EthEndpoint.Source.DEFAULT, LOGS_RANGE_READ_B);
@@ -121,6 +134,7 @@ public final class EthEndpointConfig {
 
 	@Nullable
 	public EthEndpoint sendEndpoint() {
+		if (blocked) return null;
 		if (send.isEmpty()) {
 			return EthEndpoint.parse(DEFAULT_SEND, EthEndpoint.Role.SEND,
 					EthEndpoint.Source.DEFAULT, 0);
@@ -131,7 +145,7 @@ public final class EthEndpointConfig {
 
 	@Nullable
 	public EthEndpoint ownNodeEndpoint() {
-		if (ownNode.isEmpty()) return null;
+		if (blocked || ownNode.isEmpty()) return null;
 		return EthEndpoint.tryParse(ownNode, EthEndpoint.Role.READ,
 				EthEndpoint.Source.OWN_NODE, EthEndpoint.LOGS_RANGE_OWN_NODE);
 	}
@@ -149,30 +163,39 @@ public final class EthEndpointConfig {
 	}
 
 	public ReadPlan readPlan(Health health) {
+		if (blocked) return ReadPlan.incomplete(false);
+		EthEndpoint sendEp = sendEndpoint();
 		if (hasOwnNode()) {
 			EthEndpoint own = ownNodeEndpoint();
 			if (own == null || !health.usable(own)) {
 				return ReadPlan.incomplete(true);
 			}
-			if (!ownCrossCheck) return ReadPlan.ownAlone(own);
+			if (!ownCrossCheck) return ReadPlan.ownAlone(own, sendEp);
 			for (EthEndpoint c : publicReadCandidates()) {
-				if (health.usable(c) && !c.sameOperator(own)) {
-					return ReadPlan.pair(own, c, true);
+				if (health.usable(c) && pairable(own, c)) {
+					return ReadPlan.pair(own, c, true, sendEp);
 				}
 			}
 			return ReadPlan.incomplete(true);
 		}
 		List<EthEndpoint> candidates = publicReadCandidates();
-		EthEndpoint first = null;
+		List<EthEndpoint> usable = new ArrayList<>();
 		for (EthEndpoint c : candidates) {
-			if (!health.usable(c)) continue;
-			if (first == null) {
-				first = c;
-			} else if (!c.sameOperator(first)) {
-				return ReadPlan.pair(first, c, false);
+			if (health.usable(c)) usable.add(c);
+		}
+		for (int i = 0; i < usable.size(); i++) {
+			for (int j = i + 1; j < usable.size(); j++) {
+				if (pairable(usable.get(i), usable.get(j))) {
+					return ReadPlan.pair(usable.get(i), usable.get(j), false,
+							sendEp);
+				}
 			}
 		}
 		return ReadPlan.incomplete(false);
+	}
+
+	public static boolean pairable(EthEndpoint a, EthEndpoint b) {
+		return !a.sameOperator(b) && !(a.userEntered() && b.userEntered());
 	}
 
 	public static EthEndpointConfig load(XmrStore store) {
@@ -180,19 +203,42 @@ public final class EthEndpointConfig {
 			synchronized (store.settingsMonitor()) {
 				String json = store.readSettings();
 				if (json == null) return defaults();
-				JSONObject eth = new JSONObject(json)
-						.optJSONObject(SETTINGS_ROOT);
-				if (eth == null) return defaults();
-				JSONObject n = eth.optJSONObject(SETTINGS_KEY);
-				if (n == null) return defaults();
-				return new EthEndpointConfig(n.optString("readA", ""),
-						n.optString("readB", ""), n.optString("send", ""),
-						n.optString("own", ""),
-						n.optBoolean("ownCrossCheck", false));
+				JSONObject root = new JSONObject(json);
+				if (!root.has(SETTINGS_ROOT)) return defaults();
+				Object eth = root.get(SETTINGS_ROOT);
+				if (!(eth instanceof JSONObject)) return blockedUntilConfirmed();
+				JSONObject e = (JSONObject) eth;
+				if (!e.has(SETTINGS_KEY)) return defaults();
+				Object nodes = e.get(SETTINGS_KEY);
+				if (!(nodes instanceof JSONObject)) {
+					return blockedUntilConfirmed();
+				}
+				JSONObject n = (JSONObject) nodes;
+				EthEndpointConfig cfg = new EthEndpointConfig(
+						stringField(n, "readA"), stringField(n, "readB"),
+						stringField(n, "send"), stringField(n, "own"),
+						booleanField(n, "ownCrossCheck"));
+				return cfg.isValid() ? cfg : blockedUntilConfirmed();
 			}
 		} catch (Exception e) {
-			return defaults();
+			return blockedUntilConfirmed();
 		}
+	}
+
+	private static String stringField(JSONObject n, String key)
+			throws Exception {
+		if (!n.has(key)) return "";
+		Object v = n.get(key);
+		if (!(v instanceof String)) throw new IllegalArgumentException(key);
+		return (String) v;
+	}
+
+	private static boolean booleanField(JSONObject n, String key)
+			throws Exception {
+		if (!n.has(key)) return false;
+		Object v = n.get(key);
+		if (!(v instanceof Boolean)) throw new IllegalArgumentException(key);
+		return (Boolean) v;
 	}
 
 	public void save(XmrStore store) throws Exception {
@@ -221,29 +267,38 @@ public final class EthEndpointConfig {
 		public final List<EthEndpoint> sources;
 		public final boolean ownNode;
 		public final boolean trustedAlone;
+		public final boolean sendOperatorDistinct;
 
 		private ReadPlan(List<EthEndpoint> sources, boolean ownNode,
-				boolean trustedAlone) {
+				boolean trustedAlone, @Nullable EthEndpoint send) {
 			this.sources = Collections.unmodifiableList(sources);
 			this.ownNode = ownNode;
 			this.trustedAlone = trustedAlone;
+			boolean distinct = send != null && !sources.isEmpty();
+			if (send != null) {
+				for (EthEndpoint e : sources) {
+					if (e.sameOperator(send)) distinct = false;
+				}
+			}
+			this.sendOperatorDistinct = distinct;
 		}
 
 		static ReadPlan incomplete(boolean ownNode) {
-			return new ReadPlan(new ArrayList<>(), ownNode, false);
+			return new ReadPlan(new ArrayList<>(), ownNode, false, null);
 		}
 
-		static ReadPlan ownAlone(EthEndpoint own) {
+		static ReadPlan ownAlone(EthEndpoint own, @Nullable EthEndpoint send) {
 			List<EthEndpoint> l = new ArrayList<>();
 			l.add(own);
-			return new ReadPlan(l, true, true);
+			return new ReadPlan(l, true, true, send);
 		}
 
-		static ReadPlan pair(EthEndpoint a, EthEndpoint b, boolean ownNode) {
+		static ReadPlan pair(EthEndpoint a, EthEndpoint b, boolean ownNode,
+				@Nullable EthEndpoint send) {
 			List<EthEndpoint> l = new ArrayList<>();
 			l.add(a);
 			l.add(b);
-			return new ReadPlan(l, ownNode, false);
+			return new ReadPlan(l, ownNode, false, send);
 		}
 
 		public boolean complete() {

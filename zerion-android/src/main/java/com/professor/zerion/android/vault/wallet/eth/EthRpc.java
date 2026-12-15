@@ -46,8 +46,8 @@ public final class EthRpc {
 
 	private static final Pattern QUANTITY =
 			Pattern.compile("^0x(0|[1-9a-f][0-9a-f]{0,63})$");
-	private static final Pattern DATA =
-			Pattern.compile("^0x([0-9a-fA-F]{2})*$");
+	public static final int ELEMENT_BUDGET = 20_000;
+	public static final int LOGS_ELEMENT_BUDGET = 200_000;
 	private static final BigInteger LONG_MAX =
 			BigInteger.valueOf(Long.MAX_VALUE);
 	private static final char[] HEX = "0123456789abcdef".toCharArray();
@@ -75,15 +75,17 @@ public final class EthRpc {
 
 		public final Kind kind;
 		public final long code;
+		public final boolean hasData;
 
 		RpcException(Kind kind) {
-			this(kind, 0);
+			this(kind, 0, false);
 		}
 
-		RpcException(Kind kind, long code) {
+		RpcException(Kind kind, long code, boolean hasData) {
 			super(message(kind));
 			this.kind = kind;
 			this.code = code;
+			this.hasData = hasData;
 		}
 
 		private static String message(Kind kind) {
@@ -168,6 +170,13 @@ public final class EthRpc {
 		public int blocks() {
 			return gasUsedRatio.size();
 		}
+
+		public boolean sameAs(FeeHistory o) {
+			return oldestBlock == o.oldestBlock
+					&& baseFeePerGas.equals(o.baseFeePerGas)
+					&& gasUsedRatio.equals(o.gasUsedRatio)
+					&& reward.equals(o.reward);
+		}
 	}
 
 	public static final class Log {
@@ -244,6 +253,20 @@ public final class EthRpc {
 
 		public BigInteger feePaid() {
 			return gasUsed.multiply(effectiveGasPrice);
+		}
+
+		public boolean sameAs(Receipt o) {
+			if (!sameInclusion(o) || !gasUsed.equals(o.gasUsed)
+					|| !effectiveGasPrice.equals(o.effectiveGasPrice)
+					|| !from.equals(o.from)
+					|| (to == null ? o.to != null : !to.equals(o.to))
+					|| logs.size() != o.logs.size()) {
+				return false;
+			}
+			for (int i = 0; i < logs.size(); i++) {
+				if (!logs.get(i).sameAs(o.logs.get(i))) return false;
+			}
+			return true;
 		}
 
 		public boolean sameInclusion(Receipt o) {
@@ -548,10 +571,17 @@ public final class EthRpc {
 				maxResponse);
 		if (reply == null) throw new RpcException(RpcException.Kind.TRANSPORT);
 		if (reply.length() > maxResponse) throw malformed();
-		return parseReply(reply, id);
+		return parseReply(reply, id, maxResponse == MAX_LOGS_RESPONSE
+				? LOGS_ELEMENT_BUDGET : ELEMENT_BUDGET);
 	}
 
 	static Object parseReply(String reply, long id) throws RpcException {
+		return parseReply(reply, id, ELEMENT_BUDGET);
+	}
+
+	static Object parseReply(String reply, long id, int elementBudget)
+			throws RpcException {
+		if (!withinElementBudget(reply, elementBudget)) throw malformed();
 		Map<String, Object> o;
 		try {
 			o = StrictJson.object(StrictJson.parse(reply));
@@ -573,6 +603,9 @@ public final class EthRpc {
 			Object err = o.get("error");
 			if (!(err instanceof Map)) throw malformed();
 			Object code = ((Map<?, ?>) err).get("code");
+			Object errData = ((Map<?, ?>) err).get("data");
+			boolean hasData = errData instanceof String
+					&& isHexData((String) errData, MAX_CALL_RESULT);
 			long c = 0;
 			if (code instanceof BigDecimal) {
 				try {
@@ -581,7 +614,7 @@ public final class EthRpc {
 					c = 0;
 				}
 			}
-			throw new RpcException(RpcException.Kind.ERROR_REPLY, c);
+			throw new RpcException(RpcException.Kind.ERROR_REPLY, c, hasData);
 		}
 		return o.get("result");
 	}
@@ -732,7 +765,9 @@ public final class EthRpc {
 	static BigInteger quantity(Object v) throws RpcException {
 		if (!(v instanceof String)) throw malformed();
 		String s = (String) v;
-		if (!QUANTITY.matcher(s).matches()) throw malformed();
+		if (s.length() > 66 || !QUANTITY.matcher(s).matches()) {
+			throw malformed();
+		}
 		BigInteger n = new BigInteger(s.substring(2), 16);
 		if (n.bitLength() > 256) throw malformed();
 		return n;
@@ -746,10 +781,44 @@ public final class EthRpc {
 	static byte[] data(Object v, int maxBytes) throws RpcException {
 		if (!(v instanceof String)) throw malformed();
 		String s = (String) v;
-		if (s.length() > 2 + 2L * maxBytes || !DATA.matcher(s).matches()) {
-			throw malformed();
-		}
+		if (!isHexData(s, maxBytes)) throw malformed();
 		return unhex(s.substring(2));
+	}
+
+	static boolean isHexData(String s, int maxBytes) {
+		int n = s.length();
+		if (n < 2 || n > 2 + 2L * maxBytes || (n & 1) != 0
+				|| s.charAt(0) != '0' || s.charAt(1) != 'x') {
+			return false;
+		}
+		for (int i = 2; i < n; i++) {
+			char c = s.charAt(i);
+			boolean hex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')
+					|| (c >= 'A' && c <= 'F');
+			if (!hex) return false;
+		}
+		return true;
+	}
+
+	static boolean withinElementBudget(String text, int budget) {
+		int count = 0;
+		boolean inString = false;
+		boolean escaped = false;
+		for (int i = 0; i < text.length(); i++) {
+			char c = text.charAt(i);
+			if (inString) {
+				if (escaped) escaped = false;
+				else if (c == '\\') escaped = true;
+				else if (c == '"') inString = false;
+				continue;
+			}
+			if (c == '"') {
+				inString = true;
+			} else if (c == '{' || c == '[' || c == ',' || c == ':') {
+				if (++count > budget) return false;
+			}
+		}
+		return true;
 	}
 
 	static byte[] hash(Object v) throws RpcException {

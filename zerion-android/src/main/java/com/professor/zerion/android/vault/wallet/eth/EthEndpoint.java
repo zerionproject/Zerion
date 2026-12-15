@@ -6,7 +6,9 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -29,6 +31,28 @@ public final class EthEndpoint {
 					"quicknode.com", "ankr.com", "chainstack.com",
 					"getblock.io", "blastapi.io", "etherscan.io",
 					"moralis.io", "nodereal.io"));
+
+	public static final String OPERATOR_DRPC = "drpc.org";
+	public static final String OPERATOR_PUBLICNODE = "publicnode.com";
+	public static final String OPERATOR_MEVBLOCKER = "mevblocker.io";
+	public static final String OPERATOR_FLASHBOTS = "flashbots.net";
+
+	static final Map<String, String> PINNED_OPERATORS = pinnedOperators();
+
+	private static Map<String, String> pinnedOperators() {
+		Map<String, String> m = new HashMap<>();
+		m.put("7ikxpzt676bjj3vvgdfafryn3qtyvhf4oscja3wzv6ga2nzo2z3ugoqd.onion",
+				OPERATOR_DRPC);
+		m.put("protectfbnoqyfgo3t5ouw3c7odp55qqoxnfdd7u24nzz5pkbclbzzyd.onion",
+				OPERATOR_FLASHBOTS);
+		m.put("drpc.org", OPERATOR_DRPC);
+		m.put("drpc.live", OPERATOR_DRPC);
+		m.put("publicnode.com", OPERATOR_PUBLICNODE);
+		m.put("allnodes.com", OPERATOR_PUBLICNODE);
+		m.put("mevblocker.io", OPERATOR_MEVBLOCKER);
+		m.put("flashbots.net", OPERATOR_FLASHBOTS);
+		return Collections.unmodifiableMap(m);
+	}
 
 	private static final Pattern V3_ONION =
 			Pattern.compile("^[a-z2-7]{56}\\.onion$");
@@ -160,10 +184,20 @@ public final class EthEndpoint {
 	}
 
 	public String operator() {
+		String key = registrableDomain();
+		String pinned = PINNED_OPERATORS.get(key);
+		return pinned == null ? key : pinned;
+	}
+
+	public String registrableDomain() {
 		if (onion) return host;
 		String[] labels = host.split("\\.", -1);
 		int n = labels.length;
 		return labels[n - 2] + "." + labels[n - 1];
+	}
+
+	public boolean userEntered() {
+		return source != Source.DEFAULT;
 	}
 
 	public boolean sameOperator(EthEndpoint other) {
@@ -175,7 +209,7 @@ public final class EthEndpoint {
 	}
 
 	public String shortLabel() {
-		if (onion) return host.substring(0, 10) + "….onion";
+		if (onion) return host.substring(0, 10) + "\u2026.onion";
 		return host;
 	}
 

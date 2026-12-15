@@ -182,30 +182,62 @@ public class EthFeeGuardTest {
 		assertEquals(gwei(5), e.tipFast);
 	}
 
-	@Test
-	public void higherBaseIsUsedAndADisagreementIsFlagged() throws Exception {
-		EthFeeGuard guard = EthFeeGuard.inMemory();
-		EthFeeGuard.Estimate close = guard.estimate(
-				Arrays.asList(flat(10, 2, 3), flat(12, 2, 3)), false);
-		assertNotNull(close);
-		assertFalse(close.disagree);
-		assertEquals(gwei(12), close.baseFee);
-		EthFeeGuard.Estimate apart = EthFeeGuard.inMemory().estimate(
-				Arrays.asList(flat(10, 2, 3), flat(13, 2, 3)), false);
-		assertNotNull(apart);
-		assertTrue(apart.disagree);
-		assertEquals(gwei(13), apart.baseFee);
+	private static EthFeeGuard seeded(MutableClock clock) throws Exception {
+		EthFeeGuard guard = new EthFeeGuard(new MemStore(), clock);
+		assertNotNull(guard.estimate(Arrays.asList(flat(10, 2, 3),
+				flat(10, 2, 3)), false));
+		assertEquals(gwei(10), guard.baseline());
+		return guard;
 	}
 
 	@Test
-	public void tipFromALyingSourceIsBoundedToThreeTimesTheOther()
+	public void sourcesThatDoNotMatchExactlyAreFlagged() throws Exception {
+		MutableClock clock = new MutableClock();
+		EthFeeGuard guard = seeded(clock);
+		clock.now += EthFeeGuard.HOUR_MS;
+		EthFeeGuard.Estimate close = guard.estimate(
+				Arrays.asList(flat(10, 2, 3), flat(12, 2, 3)), false);
+		assertNotNull(close);
+		assertTrue("not an exact match", close.disagree);
+		assertEquals(gwei(12), close.baseFee);
+		clock.now += EthFeeGuard.HOUR_MS;
+		EthFeeGuard.Estimate apart = guard.estimate(
+				Arrays.asList(flat(10, 2, 3), flat(15, 2, 3)), false);
+		assertNotNull(apart);
+		assertTrue(apart.disagree);
+		assertEquals(gwei(15), apart.baseFee);
+	}
+
+	@Test
+	public void withoutABaselineDisagreeingSourcesGiveNoEstimate()
 			throws Exception {
-		EthFeeGuard.Estimate e = EthFeeGuard.inMemory().estimate(
+		assertNull(EthFeeGuard.inMemory().estimate(
+				Arrays.asList(flat(10, 2, 3), flat(11, 2, 3)), false));
+		assertNotNull(EthFeeGuard.inMemory().estimate(
+				Arrays.asList(flat(11, 2, 3), flat(11, 2, 3)), false));
+	}
+
+	@Test
+	public void onDisagreementTheLowerTipIsUsed() throws Exception {
+		EthFeeGuard guard = seeded(new MutableClock());
+		EthFeeGuard.Estimate e = guard.estimate(
 				Arrays.asList(flat(10, 1, 2), flat(10, 40, 45)), false);
 		assertNotNull(e);
 		assertTrue(e.disagree);
-		assertEquals(gwei(3), e.tipNormal);
-		assertEquals(gwei(6), e.tipFast);
+		assertEquals(gwei(1), e.tipNormal);
+		assertEquals(gwei(2), e.tipFast);
+	}
+
+	@Test
+	public void riseLimitCountsAtMostThreeHours() throws Exception {
+		MutableClock clock = new MutableClock();
+		EthFeeGuard guard = seeded(clock);
+		clock.now += 10 * EthFeeGuard.HOUR_MS;
+		EthFeeGuard.Estimate e = guard.estimate(
+				Arrays.asList(flat(10, 1, 1), flat(100, 1, 1)), false);
+		assertNotNull(e);
+		assertTrue(e.riseLimited);
+		assertEquals(G.multiply(n(3375)).divide(n(100)), e.baseFee);
 	}
 
 	@Test

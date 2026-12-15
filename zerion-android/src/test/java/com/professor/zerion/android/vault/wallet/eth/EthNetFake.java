@@ -80,6 +80,13 @@ final class EthNetFake implements EthRpc.Transport {
 				+ code + ",\"message\":\"" + message + "\"}}";
 	}
 
+	static String errorWithData(long id, long code, String message,
+			String data) {
+		return "{\"jsonrpc\":\"2.0\",\"id\":" + id + ",\"error\":{\"code\":"
+				+ code + ",\"message\":\"" + message + "\",\"data\":\"" + data
+				+ "\"}}";
+	}
+
 	static String q(long v) {
 		return "\"0x" + Long.toHexString(v) + "\"";
 	}
@@ -119,6 +126,7 @@ final class EthNetFake implements EthRpc.Transport {
 		String callResult = null;
 		long callError = 0;
 		long estimateError = 0;
+		String errorData = null;
 		BigInteger estimate = BigInteger.valueOf(50_000);
 		String feeHistory = feeHistoryJson(new long[]{10, 10, 10, 10, 10, 10,
 				10, 10, 10, 10, 10}, new long[]{2, 2, 2, 2, 2, 2, 2, 2, 2, 2},
@@ -128,6 +136,11 @@ final class EthNetFake implements EthRpc.Transport {
 		long finalized = 900;
 		byte[] blockHash = filled(32, 0x11);
 		boolean down;
+
+		private String err(long id, long code) {
+			return errorData == null ? error(id, code, "nope")
+					: errorWithData(id, code, "nope", errorData);
+		}
 
 		@Nullable
 		@Override
@@ -146,16 +159,14 @@ final class EthNetFake implements EthRpc.Transport {
 				case "eth_getCode":
 					return result(id, "\"" + code + "\"");
 				case "eth_call":
-					if (callError != 0) return error(id, callError, "nope");
+					if (callError != 0) return err(id, callError);
 					if (callResult != null) {
 						return result(id, "\"" + callResult + "\"");
 					}
 					byte[] w = Abi.uint256Word(tokenBalance);
 					return result(id, hex(w));
 				case "eth_estimateGas":
-					if (estimateError != 0) {
-						return error(id, estimateError, "nope");
-					}
+					if (estimateError != 0) return err(id, estimateError);
 					return result(id, q(estimate));
 				case "eth_feeHistory":
 					return result(id, feeHistory);

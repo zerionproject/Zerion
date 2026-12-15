@@ -414,6 +414,77 @@ public class EthRpcTest {
 		}
 	}
 
+	@Test
+	public void errorReplyRecordsWhetherRevertDataCameWithIt() {
+		EthRpc.RpcException with = errorOf((m, p, id) ->
+				EthNetFake.errorWithData(id, 3, LEAK, "0x08c379a0"));
+		assertTrue(with.hasData);
+		assertEquals(3L, with.code);
+		assertFalse(with.getMessage().contains(LEAK));
+		assertFalse(errorOf((m, p, id) -> error(id, 3, LEAK)).hasData);
+		assertFalse(errorOf((m, p, id) ->
+				EthNetFake.errorWithData(id, 3, LEAK, "0xabc")).hasData);
+		assertFalse(errorOf((m, p, id) ->
+				EthNetFake.errorWithData(id, 3, LEAK, LEAK)).hasData);
+	}
+
+	private static EthRpc.RpcException errorOf(EthNetFake.Handler h) {
+		try {
+			rpc(h).call(ME, DAI, BigInteger.ZERO, new byte[0],
+					EthRpc.Block.latest());
+		} catch (EthRpc.RpcException e) {
+			assertEquals(EthRpc.RpcException.Kind.ERROR_REPLY, e.kind);
+			return e;
+		}
+		throw new AssertionError();
+	}
+
+	@Test
+	public void replyWithTooManyElementsIsRefusedBeforeParsing() {
+		StringBuilder sb = new StringBuilder("[");
+		for (int i = 0; i < EthRpc.ELEMENT_BUDGET; i++) sb.append("0,");
+		sb.append("0]");
+		String padding = sb.toString();
+		assertEquals(EthRpc.RpcException.Kind.MALFORMED, kindOf(() ->
+				rpc((m, p, id) -> "{\"jsonrpc\":\"2.0\",\"id\":" + id
+						+ ",\"result\":\"0x1\",\"x\":" + padding + "}")
+						.chainId()));
+		assertFalse(EthRpc.withinElementBudget(padding, EthRpc.ELEMENT_BUDGET));
+		assertTrue(EthRpc.withinElementBudget(padding,
+				EthRpc.ELEMENT_BUDGET + 1));
+		assertTrue(EthRpc.withinElementBudget("\"" + padding + "\"", 0));
+		assertTrue(EthRpc.withinElementBudget("\"a\\\",[\"", 0));
+		assertFalse(EthRpc.withinElementBudget("\"a\\\\\",[\"", 0));
+	}
+
+	@Test
+	public void largeCodeIsCheckedWithoutARegex() throws Exception {
+		String code = "\"0x" + repeat('6', 2 * 120 * 1024) + "\"";
+		assertEquals(120 * 1024, rpc(raw(code)).getCode(DAI,
+				EthRpc.Block.latest()).length);
+		String bad = "\"0x" + repeat('6', 2 * 120 * 1024 - 1) + "g\"";
+		assertEquals(EthRpc.RpcException.Kind.MALFORMED, kindOf(() ->
+				rpc(raw(bad)).getCode(DAI, EthRpc.Block.latest())));
+		assertFalse(EthRpc.isHexData("0x", -1));
+		assertTrue(EthRpc.isHexData("0x", 0));
+		assertFalse(EthRpc.isHexData("0X00", 4));
+		assertFalse(EthRpc.isHexData("0x0", 4));
+	}
+
+	@Test
+	public void receiptsCompareEveryField() throws Exception {
+		byte[] tx = filled(32, 0x22);
+		byte[] block = filled(32, 0x33);
+		EthRpc.Receipt r1 = rpc(raw(receiptJson(tx, block, "\"0x1\"",
+				hex(block)))).getTransactionReceipt(tx);
+		EthRpc.Receipt r2 = rpc(raw(receiptJson(tx, block, "\"0x1\"",
+				hex(block)).replace("\"data\":\"0x01\"",
+				"\"data\":\"0x02\""))).getTransactionReceipt(tx);
+		assertTrue(r1.sameAs(r1));
+		assertTrue(r1.sameInclusion(r2));
+		assertFalse(r1.sameAs(r2));
+	}
+
 	private static String repeat(char c, int n) {
 		char[] a = new char[n];
 		Arrays.fill(a, c);
