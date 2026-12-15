@@ -199,6 +199,14 @@ public class XmrViewModel extends AndroidViewModel {
 		return manager.getSendState();
 	}
 
+	public void withNodeConfig(java.util.function.Consumer<
+			com.professor.zerion.android.vault.wallet.xmr.XmrNodeConfig> then) {
+		if (!manager.sectionOpen()) return;
+		java.util.concurrent.Executor main = androidx.core.content.ContextCompat
+				.getMainExecutor(getApplication());
+		manager.withNodeConfig(cfg -> main.execute(() -> then.accept(cfg)));
+	}
+
 	public void whenSpendQuarantined(String walletId,
 			java.util.function.Consumer<Boolean> then) {
 		if (!manager.sectionOpen()) return;

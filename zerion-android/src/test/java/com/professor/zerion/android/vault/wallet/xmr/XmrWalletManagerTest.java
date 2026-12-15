@@ -2072,6 +2072,72 @@ public class XmrWalletManagerTest {
 	}
 
 	@Test
+	public void aSeedReadAcrossACloseOrALockIsNeverKept() throws Exception {
+		mgr.bindToSection();
+		try {
+			openSectionGuard();
+			store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+			revealWhile(() -> MoneroSectionGuard.close());
+			assertNull(mgr.takePendingSeed("id"));
+			assertEquals(XmrError.SESSION_INVALIDATED, lastError());
+		} finally {
+			MoneroSectionGuard.onClose(null);
+		}
+		XmrWalletManager unbound = new XmrWalletManager(tmpBase, vault, store,
+				engine, Runnable::run);
+		XmrWalletManager saved = mgr;
+		mgr = unbound;
+		try {
+			revealWhile(() -> vault.generation++);
+			assertNull(mgr.takePendingSeed("id"));
+			assertEquals(XmrError.SESSION_INVALIDATED, lastError());
+		} finally {
+			mgr = saved;
+		}
+	}
+
+	private void revealWhile(Runnable between) throws Exception {
+		java.util.concurrent.CountDownLatch hold =
+				new java.util.concurrent.CountDownLatch(1);
+		store.holdLoad = hold;
+		Thread t = new Thread(() -> mgr.revealSeed("id", "pw".toCharArray()));
+		t.start();
+		long deadline = System.currentTimeMillis() + 30_000;
+		while (t.getState() != Thread.State.WAITING
+				&& System.currentTimeMillis() < deadline) {
+			Thread.sleep(5);
+		}
+		between.run();
+		hold.countDown();
+		t.join(30_000);
+		store.holdLoad = null;
+	}
+
+	@Test
+	public void aLockWipesAStashedSeedEvenWhenTheSectionWasClosed()
+			throws Exception {
+		mgr.bindToSection();
+		try {
+			openSectionGuard();
+			store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+			mgr.revealSeed("id", "pw".toCharArray());
+			java.lang.reflect.Field f =
+					XmrWalletManager.class.getDeclaredField("pendingSeed");
+			f.setAccessible(true);
+			char[] stashed = (char[]) f.get(mgr);
+			assertNotNull(stashed);
+			MoneroSectionGuard.onClose(null);
+			MoneroSectionGuard.close();
+			assertNotNull(f.get(mgr));
+			vault.fireLock();
+			assertNull(f.get(mgr));
+			assertArrayEquals(new char[stashed.length], stashed);
+		} finally {
+			MoneroSectionGuard.onClose(null);
+		}
+	}
+
+	@Test
 	public void aVaultLockClosesTheMoneroSectionOnce() {
 		Thread caller = Thread.currentThread();
 		int[] teardowns = {0};

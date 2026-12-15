@@ -863,6 +863,130 @@ public class WalletSectionCycleTest {
 	}
 
 	@Test
+	public void aThrottledOrUnreadableSendDropsItsPlan() throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel first = rig.newModel();
+		rig.unlockWalletSection(first, "btc-pass");
+		rig.writeSettings(rig.settings().put("authFailures", 5));
+		VaultViewModel vm = rig.newModel();
+		com.professor.zerion.android.vault.wallet.btc.SendGate gate =
+				(com.professor.zerion.android.vault.wallet.btc.SendGate)
+						VaultViewModelRig.field(vm, "sendGate");
+		com.professor.zerion.android.vault.wallet.btc.BtcWallet.SendPlan plan =
+				org.mockito.Mockito.mock(com.professor.zerion.android.vault
+						.wallet.btc.BtcWallet.SendPlan.class);
+		gate.prepare(plan, "w");
+		java.util.concurrent.CountDownLatch hold = holdCrypto();
+		vm.authorizeAndSend("btc-pass".toCharArray(), "fingerprint");
+		vm.cancelSend();
+		assertTrue(gate.pending() == plan);
+		hold.countDown();
+		settle();
+		assertNull("a throttled send drops its plan", gate.pending());
+
+		VaultViewModel other = rig.newModel();
+		com.professor.zerion.android.vault.wallet.btc.SendGate otherGate =
+				(com.professor.zerion.android.vault.wallet.btc.SendGate)
+						VaultViewModelRig.field(other, "sendGate");
+		otherGate.prepare(plan, "w");
+		org.mockito.Mockito.doThrow(new RuntimeException("disk"))
+				.when(rig.vault.manager).listItems();
+		other.authorizeAndSend("btc-pass".toCharArray(), "fingerprint");
+		settle();
+		assertNull("an unreadable check drops its plan", otherGate.pending());
+	}
+
+	@Test
+	public void aLockWipesTheBitcoinKeysWhileAWalletTaskRuns()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "section-pass");
+		String id = rig.createWallet(vm, "Own");
+		rig.open(vm, id);
+		settle();
+		com.professor.zerion.android.vault.wallet.btc.BtcWallet w =
+				(com.professor.zerion.android.vault.wallet.btc.BtcWallet)
+						VaultViewModelRig.field(vm, "openBtc");
+		assertNotNull(w);
+		java.util.concurrent.CountDownLatch hold = holdWallet();
+		Throwable[] seen = {null};
+		java.util.concurrent.CountDownLatch ran =
+				new java.util.concurrent.CountDownLatch(1);
+		walletExecutor().execute(() -> {
+			try {
+				w.scan();
+			} catch (Throwable t) {
+				seen[0] = t;
+			} finally {
+				ran.countDown();
+			}
+		});
+		rig.vault.lockGeneration++;
+		rig.vault.runLockListeners();
+		assertTrue("the keys are gone before the task runs", w.isClosed());
+		assertNull(VaultViewModelRig.field(vm, "openBtc"));
+		hold.countDown();
+		assertTrue(ran.await(60, java.util.concurrent.TimeUnit.SECONDS));
+		assertTrue("the task fails with a plain error",
+				seen[0] instanceof java.io.IOException);
+		try {
+			w.receiveAddressAt(0);
+			throw new AssertionError("a closed wallet derived an address");
+		} catch (IllegalStateException expected) {
+		}
+	}
+
+	@Test
+	public void aWalletOpenedAcrossACloseIsNeverShown() throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "section-pass");
+		String id = rig.createWallet(vm, "Own");
+		settle();
+		java.util.concurrent.CountDownLatch hold = new java.util.concurrent
+				.CountDownLatch(1);
+		java.lang.reflect.Field f =
+				VaultViewModel.class.getDeclaredField("CRYPTO_EXECUTOR");
+		f.setAccessible(true);
+		((java.util.concurrent.Executor) f.get(null)).execute(() -> {
+			try {
+				hold.await(60, java.util.concurrent.TimeUnit.SECONDS);
+			} catch (InterruptedException ignored) {
+			}
+		});
+		vm.openBtcWallet(id, null);
+		vm.closeBtcWallet();
+		hold.countDown();
+		settle();
+		assertNull("a close before the open finished wins",
+				VaultViewModelRig.field(vm, "openBtc"));
+		assertNull(vm.getWalletOpened().getValue());
+		assertTrue(vm.walletSessionValid());
+	}
+
+	private static java.util.concurrent.Executor walletExecutor()
+			throws Exception {
+		java.lang.reflect.Field f =
+				VaultViewModel.class.getDeclaredField("WALLET_EXECUTOR");
+		f.setAccessible(true);
+		return (java.util.concurrent.Executor) f.get(null);
+	}
+
+	private static java.util.concurrent.CountDownLatch holdWallet()
+			throws Exception {
+		java.util.concurrent.CountDownLatch hold =
+				new java.util.concurrent.CountDownLatch(1);
+		walletExecutor().execute(() -> {
+			try {
+				hold.await(60, java.util.concurrent.TimeUnit.SECONDS);
+			} catch (InterruptedException ignored) {
+			}
+		});
+		return hold;
+	}
+
+	@Test
 	public void aLockDuringSetupSaysTheVaultIsLocked() throws Exception {
 		VaultViewModelRig rig = new VaultViewModelRig();
 		VaultViewModel vm = rig.newModel();
@@ -906,7 +1030,7 @@ public class WalletSectionCycleTest {
 	}
 
 	@Test
-	public void wrongEntriesWhenAdoptingLeaveTheOtherSectionOpen()
+	public void wrongEntriesWhenAdoptingRelockTheSourceSection()
 			throws Exception {
 		VaultViewModelRig rig = new VaultViewModelRig();
 		VaultViewModel vm = rig.newModel();
@@ -915,20 +1039,24 @@ public class WalletSectionCycleTest {
 		vm.beginWalletAccess();
 		settle();
 		assertEquals("adopt", vm.getWalletAuthState().getValue());
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < 2; i++) {
 			vm.adoptWalletAuth("guess".toCharArray());
 			settle();
 			assertEquals(Boolean.FALSE, vm.getWalletGateGranted().getValue());
+			assertTrue("a wrong entry alone keeps Monero open",
+					vm.moneroSessionValid());
 		}
+		vm.adoptWalletAuth("guess".toCharArray());
+		settle();
 		assertEquals(3, rig.settings().getInt("xmrAuthFailures"));
-		assertTrue("the Monero section stays open", vm.moneroSessionValid());
+		assertFalse("the third wrong entry closes Monero too",
+				vm.moneroSessionValid());
 		vm.clearWalletGate();
 		vm.adoptWalletAuth("monero-pass".toCharArray());
 		settle();
 		assertEquals("further tries wait", Boolean.FALSE,
 				vm.getWalletGateGranted().getValue());
 		assertFalse(rig.settings().has("authHash"));
-		assertTrue(vm.moneroSessionValid());
 	}
 
 	@Test

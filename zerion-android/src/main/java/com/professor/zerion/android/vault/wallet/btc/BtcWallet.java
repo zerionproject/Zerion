@@ -349,10 +349,26 @@ public class BtcWallet {
 		return keys.address(index);
 	}
 
+	private final Object closeLock = new Object();
+	private boolean closed = false;
+
 	public void close() {
-		keys.close();
+		synchronized (closeLock) {
+			closed = true;
+			keys.close();
+		}
 		txCache.clear();
 		lastScan = null;
+	}
+
+	public boolean isClosed() {
+		synchronized (closeLock) {
+			return closed || keys.isClosed();
+		}
+	}
+
+	private void requireOpen() throws IOException {
+		if (isClosed()) throw new IOException(ERR_PLAN_CHANGED);
 	}
 
 	public ScanResult scan() throws IOException {
@@ -370,6 +386,7 @@ public class BtcWallet {
 
 	private synchronized ScanResult doScan(int receiveBound, int changeBound)
 			throws IOException {
+		requireOpen();
 		try (ElectrumRpc c = openScan()) {
 			List<OwnedUtxo> utxos = new ArrayList<>();
 			List<ElectrumClient.HistItem> history = new ArrayList<>();
@@ -1240,6 +1257,7 @@ public class BtcWallet {
 			throw new IOException(ERR_PLAN_CHANGED);
 		}
 		requireReviewedOutputs(plan, inSat);
+		requireOpen();
 		String rawHex = BtcTx.buildAndSignApproved(plan.inputs, plan.outputs,
 				plan.fingerprint);
 		if (rawHex == null) {
@@ -1250,7 +1268,7 @@ public class BtcWallet {
 	}
 
 	private void requireOwnPlan(@Nullable Object owner) throws IOException {
-		if (owner != planOwner || keys.isClosed()) {
+		if (owner != planOwner || isClosed()) {
 			throw new IOException(ERR_PLAN_CHANGED);
 		}
 	}
@@ -1332,6 +1350,7 @@ public class BtcWallet {
 		private String broadcastTracked(String rawHex, List<String> outpoints,
 			long netSat) throws IOException {
 		String localTxid = txidOf(rawHex);
+		requireOpen();
 		ElectrumRpc c;
 		try {
 			c = openWithFallback(broadcastEndpoint, broadcastFallbacks,
@@ -1341,6 +1360,13 @@ public class BtcWallet {
 					localTxid, rawHex, outpoints, PendingTx.FAILED,
 					System.currentTimeMillis(), netSat));
 			throw e;
+		}
+		if (isClosed()) {
+			try {
+				c.close();
+			} catch (Throwable ignored) {
+			}
+			throw new IOException(ERR_PLAN_CHANGED);
 		}
 		PendingTx pending = new PendingTx(
 				java.util.UUID.randomUUID().toString(), localTxid, rawHex,
@@ -1480,6 +1506,7 @@ public class BtcWallet {
 				|| plan.spNetSat != -inSat) {
 			throw new IOException(ERR_PLAN_CHANGED);
 		}
+		requireOpen();
 		String rawHex = BtcTx.buildAndSignTaprootApproved(plan.inputs,
 				plan.outputs, plan.fingerprint);
 		if (rawHex == null) {
