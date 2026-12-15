@@ -1,0 +1,189 @@
+theory Mode3FullRatchet
+begin
+
+builtins: hashing, symmetric-encryption
+
+functions: kdf/2, kempk/1, encaps/2, decaps/2
+
+equations: decaps(encaps(k, kempk(sk)), sk) = k
+
+restriction Inequality:
+  "All x y #i. Neq(x, y) @ #i ==> not (x = y)"
+
+rule Connection_Setup:
+  [ Fr(~cid), Fr(~rk) ]
+  --[ Connection(~cid) ]->
+  [ !ConnRoot(~cid, ~rk)
+  , SenderStart(~cid)
+  , ReceiverStart(~cid)
+  ]
+
+rule Reveal_Connection_Root:
+  [ !ConnRoot(cid, rk) ]
+  --[ RevRoot(cid) ]->
+  [ Out(rk) ]
+
+rule Reveal_Sender_Chain_Key:
+  [ SendSt(cid, rk, ck) ]
+  --[ RevCk(cid, ck), RevSenderCk(cid, ck) ]->
+  [ SendSt(cid, rk, ck), Out(ck) ]
+
+rule Reveal_Receiver_Chain_Key:
+  [ RecvSt(cid, rk, ck) ]
+  --[ RevCk(cid, ck), RevReceiverCk(cid, ck) ]->
+  [ RecvSt(cid, rk, ck), Out(ck) ]
+
+rule Reveal_Receiver_Decapsulation_Key:
+  [ !ReceiverKey(cid, dk) ]
+  --[ RevDk(cid, kempk(dk)) ]->
+  [ Out(dk) ]
+
+rule Sender_Start_Stream:
+  let ck0 = kdf('stream_chain', <rk, ~nonce>)
+  in
+  [ SenderStart(cid), !ConnRoot(cid, rk), Fr(~nonce) ]
+  --[ StreamStart(cid, ck0) ]->
+  [ SendSt(cid, rk, ck0)
+  , PeerPk(cid, 'none')
+  , Out(senc(<'stream_header', ~nonce>, kdf('stream_header_key', rk)))
+  ]
+
+rule Receiver_Start_Stream:
+  [ ReceiverStart(cid)
+  , !ConnRoot(cid, rk)
+  , In(senc(<'stream_header', n>, kdf('stream_header_key', rk)))
+  ]
+  -->
+  [ RecvSt(cid, rk, kdf('stream_chain', <rk, n>)) ]
+
+rule Receiver_New_Key_Pair:
+  [ !ConnRoot(cid, rk), Fr(~dk) ]
+  --[ ReceiverKeyCreated(cid, kempk(~dk)) ]->
+  [ !ReceiverKey(cid, ~dk)
+  , Out(senc(<'advertise', kempk(~dk)>, kdf('receiver_header_key', rk)))
+  ]
+
+rule Sender_Learn_Peer_Key:
+  [ PeerPk(cid, old)
+  , !ConnRoot(cid, rk)
+  , In(senc(<'advertise', pk>, kdf('receiver_header_key', rk)))
+  ]
+  --[ LearnPk(cid, pk) ]->
+  [ PeerPk(cid, pk) ]
+
+rule Sender_Cover_Frame:
+  let mkc = kdf('message_key', ck)
+      ckn = kdf('chain_key', ck)
+  in
+  [ SendSt(cid, rk, ck), PeerPk(cid, 'none') ]
+  --[ SentCover(cid, ck) ]->
+  [ SendSt(cid, rk, ckn)
+  , PeerPk(cid, 'none')
+  , Out(<senc(<'header', 'zero', 'zero'>, mkc), senc('cover', mkc)>)
+  ]
+
+rule Sender_Pq_Step:
+  let mkc = kdf('message_key', ck)
+      ckn = kdf('chain_key', ck)
+      ct = encaps(~ss, pk)
+      mk = kdf('hybrid_message_key', <mkc, ~ss>)
+      ck2 = kdf('chain_key_pq', <ckn, ~ss>)
+  in
+  [ SendSt(cid, rk, ck), PeerPk(cid, pk), Fr(~ss), Fr(~m) ]
+  --[ Neq(pk, 'none')
+    , SentPq(cid, ck, pk, mk, ck2, ~m)
+    , SentMsg(cid, ~m)
+    ]->
+  [ SendSt(cid, rk, ck2)
+  , PeerPk(cid, pk)
+  , Out(<senc(<'header', ct, h(pk)>, mkc), senc(<'body', ~m>, mk)>)
+  ]
+
+rule Receiver_Cover_Frame:
+  let mkc = kdf('message_key', ck)
+  in
+  [ RecvSt(cid, rk, ck)
+  , In(<senc(<'header', 'zero', 'zero'>, mkc), senc('cover', mkc)>)
+  ]
+  -->
+  [ RecvSt(cid, rk, kdf('chain_key', ck)) ]
+
+rule Receiver_Pq_Step:
+  let pk = kempk(dk)
+      mkc = kdf('message_key', ck)
+      mk = kdf('hybrid_message_key', <mkc, ss>)
+      ck2 = kdf('chain_key_pq', <kdf('chain_key', ck), ss>)
+  in
+  [ RecvSt(cid, rk, ck)
+  , !ReceiverKey(cid, dk)
+  , In(<senc(<'header', encaps(ss, pk), h(pk)>, mkc), senc(<'body', m>, mk)>)
+  ]
+  --[ Received(cid, m) ]->
+  [ RecvSt(cid, rk, ck2) ]
+
+lemma executable:
+  exists-trace
+  "Ex cid m #i #j.
+     SentMsg(cid, m) @ #i & Received(cid, m) @ #j
+     & not (Ex #k. RevRoot(cid) @ #k)
+     & not (Ex c #k. RevCk(cid, c) @ #k)
+     & not (Ex p #k. RevDk(cid, p) @ #k)"
+
+lemma executable_after_rotation:
+  exists-trace
+  "Ex cid ck1 ck2 pk1 pk2 mk1 mk2 n1 n2 m1 m2 #i #j #a #b.
+     SentPq(cid, ck1, pk1, mk1, n1, m1) @ #i
+     & SentPq(cid, ck2, pk2, mk2, n2, m2) @ #j
+     & #i < #j
+     & not (pk1 = pk2)
+     & Received(cid, m1) @ #a
+     & Received(cid, m2) @ #b
+     & not (Ex #k. RevRoot(cid) @ #k)
+     & not (Ex c #k. RevCk(cid, c) @ #k)
+     & not (Ex p #k. RevDk(cid, p) @ #k)"
+
+lemma pcs_body_key:
+  "All cid ck pk mk ck2 m #i #j.
+     SentPq(cid, ck, pk, mk, ck2, m) @ #i
+     & ReceiverKeyCreated(cid, pk) @ #j
+     ==>
+       not (Ex #k. K(mk) @ #k)
+     | (Ex #k. RevDk(cid, pk) @ #k)"
+
+lemma pcs_message:
+  "All cid ck pk mk ck2 m #i #j.
+     SentPq(cid, ck, pk, mk, ck2, m) @ #i
+     & ReceiverKeyCreated(cid, pk) @ #j
+     ==>
+       not (Ex #k. K(m) @ #k)
+     | (Ex #k. RevDk(cid, pk) @ #k)"
+
+lemma pcs_chain_key:
+  "All cid ck pk mk ck2 m #i #j.
+     SentPq(cid, ck, pk, mk, ck2, m) @ #i
+     & ReceiverKeyCreated(cid, pk) @ #j
+     ==>
+       not (Ex #k. K(ck2) @ #k)
+     | (Ex #k. RevDk(cid, pk) @ #k)
+     | (Ex #k. RevCk(cid, ck2) @ #k)"
+
+lemma forward_secrecy_classical_chain:
+  "All cid ck pk mk ck2 m #i #d.
+     SentPq(cid, ck, pk, mk, ck2, m) @ #i
+     & RevDk(cid, pk) @ #d
+     ==>
+       not (Ex #k. K(mk) @ #k)
+     | (Ex #k. RevRoot(cid) @ #k)
+     | (Ex c #k. RevSenderCk(cid, c) @ #k & #k < #i)
+     | (Ex c #k. RevReceiverCk(cid, c) @ #k)"
+
+lemma limit_pcs_rests_on_mlkem:
+  exists-trace
+  "Ex cid ck pk mk ck2 m #i #j #k #l.
+     SentPq(cid, ck, pk, mk, ck2, m) @ #i
+     & ReceiverKeyCreated(cid, pk) @ #j
+     & RevDk(cid, pk) @ #k
+     & K(m) @ #l
+     & not (Ex #r. RevRoot(cid) @ #r)"
+
+end

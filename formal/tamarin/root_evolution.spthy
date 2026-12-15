@@ -1,0 +1,290 @@
+theory RootEvolution
+begin
+
+builtins: diffie-hellman, hashing, symmetric-encryption
+
+functions: kdf/2, mac/2, kempk/1, encaps/2, decaps/2, inc/1
+
+equations: decaps(encaps(k, kempk(sk)), sk) = k
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+rule Pair:
+  [ Fr(~pid), Fr(~r0) ]
+  --[ Paired(~pid, ~r0) ]->
+  [ AliceCur(~pid, 'e0', ~r0)
+  , BobCur(~pid, 'e0', ~r0)
+  , !RootAt(~pid, 'e0', ~r0)
+  ]
+
+rule Reveal_Root:
+  [ !RootAt(pid, e, r) ]
+  --[ RevRoot(pid, e, r) ]->
+  [ Out(r) ]
+
+rule Reveal_Alice_Pending:
+  [ AlicePending(pid, e, r, rn, ck) ]
+  --[ RevRoot(pid, inc(e), rn) ]->
+  [ AlicePending(pid, e, r, rn, ck), Out(<rn, ck>) ]
+
+rule Reveal_Bob_Pending:
+  [ BobPending(pid, e, r, rn, ck) ]
+  --[ RevRoot(pid, inc(e), rn) ]->
+  [ BobPending(pid, e, r, rn, ck), Out(<rn, ck>) ]
+
+rule Break_X25519:
+  [ !DhSecret(x) ]
+  --[ BrokeDH() ]->
+  [ Out(x) ]
+
+rule Break_MLKEM:
+  [ !KemSecret(x) ]
+  --[ BrokeKEM() ]->
+  [ Out(x) ]
+
+rule Alice_Offer:
+  let kA = kdf('dir_a', kdf('transport', <r, e>))
+      XA = 'g'^~xa
+      EK = kempk(~dka)
+      m = senc(<'init', e, XA, EK>, kA)
+  in
+  [ AliceCur(pid, e, r), Fr(~xa), Fr(~dka) ]
+  --[ AliceOffers(pid, e, XA, EK) ]->
+  [ AliceOffer(pid, e, r, ~xa, ~dka)
+  , !DhSecret(~xa)
+  , !KemSecret(~dka)
+  , Out(m)
+  ]
+
+rule Alice_Abandon_Offer:
+  [ AliceOffer(pid, e, r, ~xa, ~dka) ]
+  --[ AliceAbandons(pid, e) ]->
+  [ AliceCur(pid, e, r) ]
+
+rule Bob_Answer:
+  let kA = kdf('dir_a', kdf('transport', <r, e>))
+      kB = kdf('dir_b', kdf('transport', <r, e>))
+      XB = 'g'^~xb
+      ct = encaps(~ss, EK)
+      dh = h(<'root_evolve_dh', XA^~xb, XA, XB>)
+      tr = h(<'root_evolve_transcript', '3', e, XA, EK, XB, ct>)
+      ch = kdf('epoch_chain', <r, e>)
+      rn = kdf('root_evolve', <ch, inc(e), ~ss, dh, tr>)
+      ck = kdf('root_evolve_confirm_key_v3', <ch, inc(e), ~ss, dh, tr>)
+      m = senc(<'resp', e, XB, ct, mac(ck, <'responder_confirm', inc(e)>)>, kB)
+  in
+  [ BobCur(pid, e, r)
+  , In(senc(<'init', e, XA, EK>, kA))
+  , Fr(~xb)
+  , Fr(~ss)
+  ]
+  --[ BobAnswers(pid, e, r, XA, EK, XB, ct, rn)
+    , BobStoresPending(pid, e, r, rn)
+    ]->
+  [ BobPending(pid, e, r, rn, ck)
+  , !DhSecret(~xb)
+  , Out(m)
+  ]
+
+rule Bob_Answer_Replacing_Pending:
+  let kA = kdf('dir_a', kdf('transport', <r, e>))
+      kB = kdf('dir_b', kdf('transport', <r, e>))
+      XB = 'g'^~xb
+      ct = encaps(~ss, EK)
+      dh = h(<'root_evolve_dh', XA^~xb, XA, XB>)
+      tr = h(<'root_evolve_transcript', '3', e, XA, EK, XB, ct>)
+      ch = kdf('epoch_chain', <r, e>)
+      rn = kdf('root_evolve', <ch, inc(e), ~ss, dh, tr>)
+      ck = kdf('root_evolve_confirm_key_v3', <ch, inc(e), ~ss, dh, tr>)
+      m = senc(<'resp', e, XB, ct, mac(ck, <'responder_confirm', inc(e)>)>, kB)
+  in
+  [ BobPending(pid, e, r, rnOld, ckOld)
+  , In(senc(<'init', e, XA, EK>, kA))
+  , Fr(~xb)
+  , Fr(~ss)
+  ]
+  --[ BobAnswers(pid, e, r, XA, EK, XB, ct, rn)
+    , BobStoresPending(pid, e, r, rn)
+    , BobReplaces(pid, e, rnOld)
+    ]->
+  [ BobPending(pid, e, r, rn, ck)
+  , !DhSecret(~xb)
+  , Out(m)
+  ]
+
+rule Alice_Receive_Resp:
+  let kA = kdf('dir_a', kdf('transport', <r, e>))
+      kB = kdf('dir_b', kdf('transport', <r, e>))
+      XA = 'g'^~xa
+      EK = kempk(~dka)
+      ss = decaps(ct, ~dka)
+      dh = h(<'root_evolve_dh', XB^~xa, XA, XB>)
+      tr = h(<'root_evolve_transcript', '3', e, XA, EK, XB, ct>)
+      ch = kdf('epoch_chain', <r, e>)
+      rn = kdf('root_evolve', <ch, inc(e), ss, dh, tr>)
+      ck = kdf('root_evolve_confirm_key_v3', <ch, inc(e), ss, dh, tr>)
+      m = senc(<'confirm', e, mac(ck, <'initiator_confirm', inc(e)>)>, kA)
+  in
+  [ AliceOffer(pid, e, r, ~xa, ~dka)
+  , In(senc(<'resp', e, XB, ct, bobConfirm>, kB))
+  ]
+  --[ Eq(bobConfirm, mac(ck, <'responder_confirm', inc(e)>))
+    , AliceDerives(pid, e, r, XA, EK, XB, ct, rn)
+    , AliceStoresPending(pid, e, r, rn)
+    ]->
+  [ AlicePending(pid, e, r, rn, ck)
+  , Out(m)
+  ]
+
+rule Alice_Send_Under_Pending_Root:
+  [ AlicePending(pid, e, r, rn, ck) ]
+  -->
+  [ AlicePending(pid, e, r, rn, ck)
+  , Out(senc(<'frame', 'alice_record'>, kdf('dir_a', kdf('transport', <rn, inc(e)>))))
+  ]
+
+rule Alice_Drop_Pending:
+  [ AlicePending(pid, e, r, rn, ck) ]
+  --[ AliceDrops(pid, e, rn) ]->
+  [ AliceCur(pid, e, r) ]
+
+rule Bob_Receive_Confirm:
+  let kA = kdf('dir_a', kdf('transport', <r, e>))
+      kB = kdf('dir_b', kdf('transport', <r, e>))
+      m = senc(<'done', e, mac(ck, <'responder_done', inc(e)>)>, kB)
+  in
+  [ BobPending(pid, e, r, rn, ck)
+  , In(senc(<'confirm', e, mac(ck, <'initiator_confirm', inc(e)>)>, kA))
+  ]
+  --[ BobPromotes(pid, e, r, rn) ]->
+  [ BobCur(pid, inc(e), rn)
+  , !RootAt(pid, inc(e), rn)
+  , Out(m)
+  ]
+
+rule Bob_Promote_On_Frame_Under_Pending_Root:
+  [ BobPending(pid, e, r, rn, ck)
+  , In(senc(<'frame', x>, kdf('dir_a', kdf('transport', <rn, inc(e)>))))
+  ]
+  --[ BobPromotes(pid, e, r, rn) ]->
+  [ BobCur(pid, inc(e), rn)
+  , !RootAt(pid, inc(e), rn)
+  ]
+
+rule Bob_Send_Frame:
+  [ BobCur(pid, e, r) ]
+  -->
+  [ BobCur(pid, e, r)
+  , Out(senc(<'frame', 'bob_record'>, kdf('dir_b', kdf('transport', <r, e>))))
+  ]
+
+rule Alice_Receive_Done:
+  [ AlicePending(pid, e, r, rn, ck)
+  , In(senc(<'done', e, mac(ck, <'responder_done', inc(e)>)>, kdf('dir_b', kdf('transport', <r, e>))))
+  ]
+  --[ AlicePromotes(pid, e, r, rn) ]->
+  [ AliceCur(pid, inc(e), rn)
+  , !RootAt(pid, inc(e), rn)
+  ]
+
+rule Alice_Promote_On_Frame_Under_Pending_Root:
+  [ AlicePending(pid, e, r, rn, ck)
+  , In(senc(<'frame', x>, kdf('dir_b', kdf('transport', <rn, inc(e)>))))
+  ]
+  --[ AlicePromotes(pid, e, r, rn) ]->
+  [ AliceCur(pid, inc(e), rn)
+  , !RootAt(pid, inc(e), rn)
+  ]
+
+lemma executable:
+  exists-trace
+  "Ex pid e r rn #i #j.
+     AlicePromotes(pid, e, r, rn) @ #i & BobPromotes(pid, e, r, rn) @ #j
+     & not (Ex p x y #k. RevRoot(p, x, y) @ #k)
+     & not (Ex #k. BrokeDH() @ #k)
+     & not (Ex #k. BrokeKEM() @ #k)"
+
+lemma executable_two_epochs:
+  exists-trace
+  "Ex pid r0 r1 r2 #i #j.
+     AlicePromotes(pid, 'e0', r0, r1) @ #i
+     & AlicePromotes(pid, inc('e0'), r1, r2) @ #j
+     & not (Ex p x y #k. RevRoot(p, x, y) @ #k)
+     & not (Ex #k. BrokeDH() @ #k)
+     & not (Ex #k. BrokeKEM() @ #k)"
+
+lemma executable_recovery_after_lost_resp:
+  exists-trace
+  "Ex pid e r rn1 rn2 #a #b #c #d.
+     BobStoresPending(pid, e, r, rn1) @ #a
+     & BobStoresPending(pid, e, r, rn2) @ #b
+     & #a < #b
+     & not (rn1 = rn2)
+     & not (Ex #x. AliceStoresPending(pid, e, r, rn1) @ #x)
+     & AlicePromotes(pid, e, r, rn2) @ #c
+     & BobPromotes(pid, e, r, rn2) @ #d
+     & not (Ex p x y #k. RevRoot(p, x, y) @ #k)
+     & not (Ex #k. BrokeDH() @ #k)
+     & not (Ex #k. BrokeKEM() @ #k)"
+
+lemma post_compromise_security_bob:
+  "All pid e r XA EK XB ct rn #i #j.
+     BobAnswers(pid, e, r, XA, EK, XB, ct, rn) @ #i
+     & AliceOffers(pid, e, XA, EK) @ #j
+     ==>
+       not (Ex #k. K(rn) @ #k)
+     | (Ex #k. RevRoot(pid, inc(e), rn) @ #k)
+     | (Ex #k1 #k2. BrokeDH() @ #k1 & BrokeKEM() @ #k2)"
+
+lemma post_compromise_security_alice:
+  "All pid e r XA EK XB ct rn r2 rn2 #i #j.
+     AliceDerives(pid, e, r, XA, EK, XB, ct, rn) @ #i
+     & BobAnswers(pid, e, r2, XA, EK, XB, ct, rn2) @ #j
+     ==>
+       not (Ex #k. K(rn) @ #k)
+     | (Ex #k. RevRoot(pid, inc(e), rn) @ #k)
+     | (Ex #k1 #k2. BrokeDH() @ #k1 & BrokeKEM() @ #k2)"
+
+lemma agreement_alice_pending:
+  "All pid e r rn #i.
+     AliceStoresPending(pid, e, r, rn) @ #i
+     ==>
+       (Ex #j. BobStoresPending(pid, e, r, rn) @ #j & #j < #i)
+     | (Ex #k. K(r) @ #k & #k < #i)"
+
+lemma agreement_bob_promotes:
+  "All pid e r rn #i.
+     BobPromotes(pid, e, r, rn) @ #i
+     ==>
+       (Ex #j. AliceStoresPending(pid, e, r, rn) @ #j & #j < #i)
+     | (Ex #k. K(r) @ #k & #k < #i)
+     | (Ex #k. K(rn) @ #k & #k < #i)"
+
+lemma agreement_alice_promotes:
+  "All pid e r rn #i.
+     AlicePromotes(pid, e, r, rn) @ #i
+     ==>
+       (Ex #j. BobPromotes(pid, e, r, rn) @ #j & #j < #i)
+     | (Ex #k. K(r) @ #k & #k < #i)
+     | (Ex #k. K(rn) @ #k & #k < #i)"
+
+lemma limit_active_holder_of_root_keeps_position:
+  exists-trace
+  "Ex pid e r rn #i #j #k.
+     RevRoot(pid, e, r) @ #i
+     & BobPromotes(pid, e, r, rn) @ #j
+     & K(rn) @ #k
+     & not (Ex #x. AliceStoresPending(pid, e, r, rn) @ #x)
+     & not (Ex #b. BrokeDH() @ #b)
+     & not (Ex #b. BrokeKEM() @ #b)"
+
+lemma stall_is_possible:
+  exists-trace
+  "Ex pid e r rn #i.
+     BobStoresPending(pid, e, r, rn) @ #i
+     & not (Ex #j. BobPromotes(pid, e, r, rn) @ #j)
+     & not (Ex #j. AliceStoresPending(pid, e, r, rn) @ #j)
+     & not (Ex p x y #k. RevRoot(p, x, y) @ #k)"
+
+end
