@@ -1,0 +1,112 @@
+package com.professor.zerion.android.vault.wallet.eth;
+
+import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+
+import org.briarproject.nullsafety.NotNullByDefault;
+
+import java.math.BigInteger;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
+@NotNullByDefault
+public final class EthBalances {
+
+	private final Map<WalletBalanceCache.Asset, BigInteger> amounts;
+	private final Set<WalletBalanceCache.Asset> unconfirmed;
+	@Nullable
+	public final BigInteger block;
+	public final long at;
+
+	public EthBalances(Map<WalletBalanceCache.Asset, BigInteger> amounts,
+			Set<WalletBalanceCache.Asset> unconfirmed,
+			@Nullable BigInteger block, long at) {
+		Map<WalletBalanceCache.Asset, BigInteger> copy =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e
+				: amounts.entrySet()) {
+			BigInteger v = e.getValue();
+			if (v.signum() < 0 || v.bitLength() > 256) {
+				throw new IllegalArgumentException("balance");
+			}
+			copy.put(e.getKey(), v);
+		}
+		Set<WalletBalanceCache.Asset> u =
+				EnumSet.noneOf(WalletBalanceCache.Asset.class);
+		u.addAll(unconfirmed);
+		this.amounts = Collections.unmodifiableMap(copy);
+		this.unconfirmed = Collections.unmodifiableSet(u);
+		this.block = block;
+		this.at = at;
+	}
+
+	public static EthBalances none() {
+		return new EthBalances(Collections.emptyMap(), Collections.emptySet(),
+				null, 0);
+	}
+
+	public static EthBalances fromSeen(WalletBalanceCache.Seen seen) {
+		Map<WalletBalanceCache.Asset, BigInteger> m = seen.assets();
+		return new EthBalances(m, m.keySet(), null, seen.at);
+	}
+
+	public Map<WalletBalanceCache.Asset, BigInteger> amounts() {
+		return amounts;
+	}
+
+	@Nullable
+	public BigInteger get(WalletBalanceCache.Asset asset) {
+		return amounts.get(asset);
+	}
+
+	public BigInteger getOrZero(WalletBalanceCache.Asset asset) {
+		BigInteger v = amounts.get(asset);
+		return v == null ? BigInteger.ZERO : v;
+	}
+
+	public boolean isEmpty() {
+		return amounts.isEmpty();
+	}
+
+	public boolean isConfirmed(WalletBalanceCache.Asset asset) {
+		return amounts.containsKey(asset) && !unconfirmed.contains(asset);
+	}
+
+	public boolean allConfirmed() {
+		return !amounts.isEmpty() && unconfirmed.isEmpty();
+	}
+
+	public Set<WalletBalanceCache.Asset> unconfirmed() {
+		return unconfirmed;
+	}
+
+	public EthBalances asUnconfirmed() {
+		return new EthBalances(amounts, amounts.keySet(), block, at);
+	}
+
+	public boolean remember(WalletBalanceCache cache, String walletId) {
+		if (amounts.isEmpty() || !unconfirmed.isEmpty()) return false;
+		return cache.remember(walletId, amounts);
+	}
+
+	public static BigInteger worstCaseTokenFee(BigInteger maxFeePerGas) {
+		return EthSendPlan.GAS_TOKEN_CAP.multiply(maxFeePerGas);
+	}
+
+	public boolean needsGasForTokens(BigInteger maxFeePerGas) {
+		boolean holdsTokens = false;
+		for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e
+				: amounts.entrySet()) {
+			if (e.getKey() != WalletBalanceCache.Asset.ETH
+					&& e.getValue().signum() > 0) {
+				holdsTokens = true;
+			}
+		}
+		return holdsTokens && getOrZero(WalletBalanceCache.Asset.ETH)
+				.compareTo(worstCaseTokenFee(maxFeePerGas)) < 0;
+	}
+}
