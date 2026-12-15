@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-	<string name="uw2_section_adopt_subtitle">Enter the PIN or password of your Bitcoin wallets. From now on it also opens your Monero wallets. You can change it later.</string>
-	<string name="uw2_section_storage_failed">Could not save the PIN or password. Try again.</string>
-	<string name="uw2_section_setup_refused">A PIN or password is already set. Enter it to open these wallets.</string>
-	<string name="uw2_send_busy">Another payment is being sent. Try again when it is done.</string>
-</resources>
