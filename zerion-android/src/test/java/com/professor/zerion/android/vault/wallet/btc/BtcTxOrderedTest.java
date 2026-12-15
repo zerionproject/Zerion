@@ -166,9 +166,7 @@ public class BtcTxOrderedTest {
 	@Test
 	public void theOrderedFingerprintNeverAuthorizesTheBip69Path() {
 		List<BtcTx.Input> ins = inputs();
-		List<BtcTx.OrderedOutput> ordered = Arrays.asList(
-				BtcTx.OrderedOutput.pay(vault, 150_000L),
-				BtcTx.OrderedOutput.pay(vin0, 90_000L));
+		List<BtcTx.OrderedOutput> ordered = outputs(MEMO);
 		List<BtcTx.Output> plain = Arrays.asList(
 				new BtcTx.Output(vault, 150_000L),
 				new BtcTx.Output(vin0, 90_000L));
@@ -177,6 +175,15 @@ public class BtcTxOrderedTest {
 		assertNull(BtcTx.buildAndSignApproved(ins, plain, orderedFp));
 		assertNull(BtcTx.buildAndSignOrderedApproved(ins, ordered,
 				BtcTx.fingerprint(ins, plain)));
+	}
+
+	@Test
+	public void theOrderedFingerprintUsesTheDepositDomain() throws Exception {
+		java.lang.reflect.Field f =
+				BtcTx.class.getDeclaredField("FINGERPRINT_ORDERED");
+		f.setAccessible(true);
+		assertArrayEquals("ZERION:BTC:THORDEPOSIT:v1".getBytes(
+				StandardCharsets.US_ASCII), (byte[]) f.get(null));
 	}
 
 	@Test
@@ -218,11 +225,23 @@ public class BtcTxOrderedTest {
 	}
 
 	@Test
-	public void dataOutputsOutsideOneToEightyBytesAreRefused() {
+	public void dataOutputsOutsideTwoToEightyBytesAreRefused() {
 		assertThrows(IllegalArgumentException.class,
 				() -> BtcTx.OrderedOutput.data(new byte[81]));
 		assertThrows(IllegalArgumentException.class,
 				() -> BtcTx.OrderedOutput.data(new byte[0]));
+		for (int b = 0; b < 256; b++) {
+			byte[] one = {(byte) b};
+			assertThrows(IllegalArgumentException.class,
+					() -> BtcTx.OrderedOutput.data(one));
+		}
+		assertThrows(IllegalArgumentException.class,
+				() -> BtcTx.dataOutputVBytes(1));
+		Transaction tx = signed(inputs(), outputs(new byte[] {1, 2}));
+		assertArrayEquals(new byte[] {0x6a, 2, 1, 2},
+				tx.getOutput(2).getScriptBytes());
+		assertEquals(tx.getOutput(2).bitcoinSerialize().length,
+				BtcTx.dataOutputVBytes(2));
 		assertThrows(IllegalArgumentException.class,
 				() -> BtcTx.dataOutputVBytes(81));
 		assertThrows(IllegalArgumentException.class,
@@ -246,10 +265,43 @@ public class BtcTxOrderedTest {
 	}
 
 	@Test
-	public void malformedOrderedTransactionsAreRefused() {
+	public void onlyTheDepositShapeIsBuilt() {
 		List<BtcTx.Input> ins = inputs();
 		BtcTx.OrderedOutput data = BtcTx.OrderedOutput.data(MEMO);
 		BtcTx.OrderedOutput pay = BtcTx.OrderedOutput.pay(vault, 150_000L);
+		BtcTx.OrderedOutput change = BtcTx.OrderedOutput.pay(vin0, 90_000L);
+		assertThrows(IllegalArgumentException.class,
+				() -> BtcTx.orderedFingerprint(ins, Arrays.asList(pay,
+						change)));
+		assertThrows(IllegalArgumentException.class,
+				() -> BtcTx.buildAndSignOrderedApproved(ins, Arrays.asList(
+						pay, change), "00"));
+		assertThrows(IllegalArgumentException.class,
+				() -> BtcTx.orderedFingerprint(ins,
+						Collections.singletonList(pay)));
+		assertThrows(IllegalArgumentException.class,
+				() -> BtcTx.orderedFingerprint(ins, Arrays.asList(pay, data,
+						change)));
+		assertThrows(IllegalArgumentException.class,
+				() -> BtcTx.orderedFingerprint(ins, Arrays.asList(data, pay)));
+		assertThrows(IllegalArgumentException.class,
+				() -> BtcTx.orderedFingerprint(ins, Arrays.asList(data,
+						pay, BtcTx.OrderedOutput.data(MEMO))));
+		List<BtcTx.OrderedOutput> ten = new java.util.ArrayList<>();
+		for (int i = 0; i < BtcTx.MAX_ORDERED_OUTPUTS - 1; i++) {
+			ten.add(BtcTx.OrderedOutput.pay(TestKeys.address(MNEMONIC, 0,
+					10 + i), 1_000L));
+		}
+		ten.add(data);
+		assertEquals(10, ten.size());
+		assertNotNull(BtcTx.orderedFingerprint(ins, ten));
+		List<BtcTx.OrderedOutput> eleven = new java.util.ArrayList<>(
+				ten.subList(0, ten.size() - 1));
+		eleven.add(BtcTx.OrderedOutput.pay(vin0, 1_000L));
+		eleven.add(data);
+		assertEquals(11, eleven.size());
+		assertThrows(IllegalArgumentException.class,
+				() -> BtcTx.orderedFingerprint(ins, eleven));
 		assertThrows(IllegalArgumentException.class,
 				() -> BtcTx.orderedFingerprint(ins, Arrays.asList(pay, data,
 						BtcTx.OrderedOutput.data(MEMO))));

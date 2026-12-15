@@ -170,6 +170,8 @@ public class VaultManager
 		this.unlockThrottle = new UnlockThrottle();
 
 		this.lastActivityTime = android.os.SystemClock.elapsedRealtime();
+		lockListeners.add(com.professor.zerion.android.vault.wallet
+				.WalletLockHooks::invalidateAll);
 	}
 
 	private volatile org.zerionproject.core.account.LockoutStores
@@ -829,6 +831,8 @@ public class VaultManager
 	}
 
 	public void requestLock() {
+		com.professor.zerion.android.vault.wallet.WalletLockHooks
+				.invalidateAll();
 		long request = lockRequests.incrementAndGet();
 		if (isUnlocked) {
 			isUnlocked = false;
@@ -1175,6 +1179,8 @@ public class VaultManager
 	}
 
 	public synchronized void lockVault() {
+		com.professor.zerion.android.vault.wallet.WalletLockHooks
+				.invalidateAll();
 		boolean wasUnlocked = isUnlocked;
 		isUnlocked = false;
 		if (vaultMasterKey != null) {

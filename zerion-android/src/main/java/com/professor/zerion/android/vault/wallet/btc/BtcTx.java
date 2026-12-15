@@ -64,7 +64,7 @@ public final class BtcTx {
 		}
 
 		public static OrderedOutput data(byte[] data) {
-			if (data.length < 1 || data.length > MAX_DATA_BYTES) {
+			if (data.length < MIN_DATA_BYTES || data.length > MAX_DATA_BYTES) {
 				throw new IllegalArgumentException("data output size");
 			}
 			return new OrderedOutput(null, 0L, data.clone());
@@ -80,7 +80,9 @@ public final class BtcTx {
 		}
 	}
 
+	public static final int MIN_DATA_BYTES = 2;
 	public static final int MAX_DATA_BYTES = 80;
+	public static final int MAX_ORDERED_OUTPUTS = 10;
 	private static final long RBF_SEQUENCE = 0xfffffffdL;
 	private static final int TAPROOT_SIGHASH_DEFAULT = 0;
 	private static final byte[] FINGERPRINT_P2WPKH = "zerion-btc-p2wpkh-v1"
@@ -88,7 +90,7 @@ public final class BtcTx {
 	private static final byte[] FINGERPRINT_P2TR = "zerion-btc-p2tr-key-v1"
 			.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
 	private static final byte[] FINGERPRINT_ORDERED =
-			"zerion-btc-p2wpkh-ordered-v1"
+			"ZERION:BTC:THORDEPOSIT:v1"
 					.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
 	private static final java.security.SecureRandom AUX_RANDOM =
 			new java.security.SecureRandom();
@@ -109,7 +111,7 @@ public final class BtcTx {
 	}
 
 	public static int dataOutputVBytes(int dataLength) {
-		if (dataLength < 1 || dataLength > MAX_DATA_BYTES) {
+		if (dataLength < MIN_DATA_BYTES || dataLength > MAX_DATA_BYTES) {
 			throw new IllegalArgumentException("data output size");
 		}
 		int script = 1 + (dataLength > 75 ? 2 : 1) + dataLength;
@@ -192,8 +194,12 @@ public final class BtcTx {
 
 	private static Transaction unsignedOrdered(List<Input> inputs,
 			List<OrderedOutput> outputs) {
-		if (inputs.isEmpty() || outputs.isEmpty()) {
-			throw new IllegalArgumentException("empty transaction");
+		int last = outputs.size() - 1;
+		if (inputs.isEmpty() || outputs.size() < 2
+				|| outputs.size() > MAX_ORDERED_OUTPUTS
+				|| outputs.get(0).data != null
+				|| outputs.get(last).data == null) {
+			throw new IllegalArgumentException("not a deposit shape");
 		}
 		java.util.Set<String> outpoints = new java.util.HashSet<>();
 		for (Input in : inputs) {
@@ -206,12 +212,11 @@ public final class BtcTx {
 		NetworkParameters params = BtcKeys.PARAMS;
 		Transaction tx = new Transaction(params);
 		tx.setVersion(2);
-		int dataOutputs = 0;
-		int payOutputs = 0;
-		for (OrderedOutput o : outputs) {
+		for (int i = 0; i <= last; i++) {
+			OrderedOutput o = outputs.get(i);
 			if (o.data != null) {
-				if (++dataOutputs > 1) {
-					throw new IllegalArgumentException("one data output only");
+				if (i != last) {
+					throw new IllegalArgumentException("data output not last");
 				}
 				tx.addOutput(new TransactionOutput(params, tx, Coin.ZERO,
 						ScriptBuilder.createOpReturnScript(o.data)
@@ -222,13 +227,9 @@ public final class BtcTx {
 						|| o.valueSat < dustThresholdSat(address)) {
 					throw new IllegalArgumentException("invalid output");
 				}
-				payOutputs++;
 				tx.addOutput(Coin.valueOf(o.valueSat),
 						Address.fromString(params, address));
 			}
-		}
-		if (payOutputs == 0) {
-			throw new IllegalArgumentException("no payment output");
 		}
 		for (Input in : inputs) {
 			TransactionOutPoint outPoint = new TransactionOutPoint(params,

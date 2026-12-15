@@ -2,7 +2,12 @@ package com.professor.zerion.android.vault.wallet;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
-import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.function.LongSupplier;
 
 @NotNullByDefault
 public final class WalletLockHooks {
@@ -11,26 +16,72 @@ public final class WalletLockHooks {
 		void invalidateActive();
 	}
 
-	private static final CopyOnWriteArraySet<Gate> GATES =
-			new CopyOnWriteArraySet<>();
+	public static final class LockBinding {
+
+		private final LongSupplier lockGeneration;
+		private final long boundGeneration;
+
+		private LockBinding(LongSupplier lockGeneration, long boundGeneration) {
+			this.lockGeneration = lockGeneration;
+			this.boundGeneration = boundGeneration;
+		}
+
+		public static LockBinding atApproval(LongSupplier lockGeneration) {
+			return new LockBinding(lockGeneration, lockGeneration.getAsLong());
+		}
+
+		public long boundGeneration() {
+			return boundGeneration;
+		}
+
+		public boolean stillValidAtConsume() {
+			try {
+				return lockGeneration.getAsLong() == boundGeneration;
+			} catch (RuntimeException e) {
+				return false;
+			}
+		}
+	}
+
+	private static final Set<Gate> GATES =
+			Collections.newSetFromMap(new WeakHashMap<>());
 
 	private WalletLockHooks() {
 	}
 
 	public static void register(Gate gate) {
-		GATES.add(gate);
+		if (gate.getClass().isSynthetic()) {
+			throw new IllegalArgumentException("register the gate itself");
+		}
+		synchronized (GATES) {
+			GATES.add(gate);
+		}
 	}
 
 	public static void unregister(Gate gate) {
-		GATES.remove(gate);
+		synchronized (GATES) {
+			GATES.remove(gate);
+		}
 	}
 
 	public static boolean isRegistered(Gate gate) {
-		return GATES.contains(gate);
+		synchronized (GATES) {
+			return GATES.contains(gate);
+		}
+	}
+
+	static int registeredCount() {
+		synchronized (GATES) {
+			return GATES.size();
+		}
 	}
 
 	public static void invalidateAll() {
-		for (Gate gate : GATES) {
+		List<Gate> snapshot;
+		synchronized (GATES) {
+			snapshot = new ArrayList<>(GATES);
+		}
+		for (Gate gate : snapshot) {
 			try {
 				gate.invalidateActive();
 			} catch (Throwable ignored) {

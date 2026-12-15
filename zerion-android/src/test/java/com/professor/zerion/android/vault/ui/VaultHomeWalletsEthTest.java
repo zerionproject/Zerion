@@ -220,6 +220,44 @@ public class VaultHomeWalletsEthTest {
 	}
 
 	@Test
+	public void aRowWithoutAScreenDoesNotLookOrActInteractive() {
+		FragmentActivity a = host();
+		View inert = LayoutInflater.from(a).inflate(R.layout.vh_row_wallet,
+				new FrameLayout(a), false);
+		List<String> opened = new java.util.ArrayList<>();
+		VaultDashboardFragment.bindRowAction(inert,
+				VaultDashboardFragment.targetFor(WalletCoin.ETH), opened::add);
+		assertFalse(inert.isClickable());
+		assertFalse(inert.isLongClickable());
+		assertFalse(inert.isFocusable());
+		assertNull(inert.getBackground());
+		assertEquals(View.GONE,
+				inert.findViewById(R.id.vh_wallet_chevron).getVisibility());
+		android.view.accessibility.AccessibilityNodeInfo info =
+				inert.createAccessibilityNodeInfo();
+		assertFalse(info.isClickable());
+		assertFalse(info.isFocusable());
+		assertFalse(info.getActionList().contains(
+				android.view.accessibility.AccessibilityNodeInfo
+						.AccessibilityAction.ACTION_CLICK));
+		assertFalse(String.valueOf(info.getClassName()).contains("Button"));
+		assertFalse(inert.performClick());
+		assertTrue(opened.isEmpty());
+
+		View live = LayoutInflater.from(a).inflate(R.layout.vh_row_wallet,
+				new FrameLayout(a), false);
+		VaultDashboardFragment.bindRowAction(live,
+				VaultDashboardFragment.targetFor(WalletCoin.BTC), opened::add);
+		assertTrue(live.isClickable());
+		assertTrue(live.isFocusable());
+		assertTrue(live.getBackground() != null);
+		assertEquals(View.VISIBLE,
+				live.findViewById(R.id.vh_wallet_chevron).getVisibility());
+		assertTrue(live.performClick());
+		assertEquals(java.util.Collections.singletonList("bitcoin"), opened);
+	}
+
+	@Test
 	public void theHomeListsAStoredEthereumWalletWithItsBalances()
 			throws Exception {
 		VaultViewModelRig rig = new VaultViewModelRig();
