@@ -824,7 +824,7 @@
 	<string name="dialog_title_max_attempts">Gehienezko saiakera kopurua gainditu da</string>
 	<string name="dialog_message_max_attempts">Saioa hasteko huts egindako saiakera gehiegi. Datu guztiak ezabatuko dira segurtasunagatik.</string>
 	<string name="dialog_button_understand">Ulertzen dut</string>
-	<string name="startup_failed_database_corrupt">Zure datu-basea hondatuta dago eta ezin da berreskuratu.\n\nZerion-ek ez du zure datuen babeskopiarik gordetzen. Sortu kontu berri bat pasahitz-eskean «Pasahitza ahaztu duzu?» aukeratuta.\n\nHau ustekabeko itzaltze baten edo biltegiratze-akats baten ondoren gerta daiteke.</string>
+	<string name="startup_failed_database_corrupt">Zure datu-basea hondatuta dago eta ezin da berreskuratu.\n\nZerion-ek ez du zure datuen babeskopiarik gordetzen. Sortu kontu berri bat pasahitz-eskean «Nire pasahitza ahaztu dut» aukeratuta.\n\nHau ustekabeko itzaltze baten edo biltegiratze-akats baten ondoren gerta daiteke.</string>
 	<string name="chats_button">Txatak</string>
 	<string name="chat_type_group">Taldea</string>
 	<string name="chat_type_channel">Kanala</string>

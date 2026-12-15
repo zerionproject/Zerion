@@ -754,7 +754,7 @@
 	<string name="dialog_title_max_attempts">Cəhdlərin maksimum sayı keçildi</string>
 	<string name="dialog_message_max_attempts">Həddindən çox uğursuz giriş cəhdi. Təhlükəsizlik üçün bütün məlumatlar silinəcək.</string>
 	<string name="dialog_button_understand">Başa düşdüm</string>
-	<string name="startup_failed_database_corrupt">Verilənlər bazanız zədələnib və bərpa oluna bilməz.\n\nZerion məlumatlarınızın ehtiyat nüsxələrini saxlamır. Parol sorğusunda «Mən şifrəni unutmuşam» seçib yeni hesab qurun.\n\nBu, gözlənilməz söndürmədən və ya yaddaş nasazlığından sonra baş verə bilər.</string>
+	<string name="startup_failed_database_corrupt">Verilənlər bazanız zədələnib və bərpa oluna bilməz.\n\nZerion məlumatlarınızın ehtiyat nüsxələrini saxlamır. Parol sorğusunda «Mən şifrəni unutmuşam» seçib yeni hesab qurun.\n\nBu, gözlənilməz söndürmədən və ya yaddaş nasazlığından sonra baş verə bilər.</string>
 	<string name="chats_button">Söhbətlər</string>
 	<string name="chat_type_group">Qrup</string>
 	<string name="chat_type_channel">Kanal</string>

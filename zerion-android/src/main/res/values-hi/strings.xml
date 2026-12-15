@@ -965,7 +965,7 @@
 	<string name="dialog_title_max_attempts">अधिकतम प्रयास पार हो गए</string>
 	<string name="dialog_message_max_attempts">लॉगिन के बहुत अधिक विफल प्रयास। सुरक्षा के लिए सारा डेटा हटा दिया जाएगा।</string>
 	<string name="dialog_button_understand">मैंने समझ लिया</string>
-	<string name="startup_failed_database_corrupt">आपका डेटाबेस खराब हो गया है और वापस नहीं पाया जा सकता।\n\nZerion आपके डेटा का कोई बैकअप नहीं रखता। पासवर्ड वाली स्क्रीन पर \"पासवर्ड भूल गए?\" चुनकर नया अकाउंट बनाएँ।\n\nऐसा अचानक बंद होने या स्टोरेज की खराबी के बाद हो सकता है।</string>
+	<string name="startup_failed_database_corrupt">आपका डेटाबेस खराब हो गया है और वापस नहीं पाया जा सकता।\n\nZerion आपके डेटा का कोई बैकअप नहीं रखता। पासवर्ड वाली स्क्रीन पर \"मुझे अपना पासवर्ड याद नहीं है\" चुनकर नया अकाउंट बनाएँ।\n\nऐसा अचानक बंद होने या स्टोरेज की खराबी के बाद हो सकता है।</string>
 	<string name="chats_button">चैट</string>
 	<string name="chat_type_group">समूह</string>
 	<string name="chat_type_channel">चैनल</string>

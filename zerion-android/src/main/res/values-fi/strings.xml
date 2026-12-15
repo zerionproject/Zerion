@@ -836,7 +836,7 @@
 	<string name="dialog_title_max_attempts">Yritysten enimmäismäärä ylitetty</string>
 	<string name="dialog_message_max_attempts">Liian monta epäonnistunutta kirjautumisyritystä. Kaikki tiedot poistetaan turvallisuussyistä.</string>
 	<string name="dialog_button_understand">Ymmärrän</string>
-	<string name="startup_failed_database_corrupt">Tietokantasi on vioittunut eikä sitä voi palauttaa.\n\nZerion ei säilytä tietojesi varmuuskopioita. Luo uusi tili valitsemalla salasanakyselyssä ”Unohditko salasanasi?”.\n\nTämä voi tapahtua odottamattoman sammumisen tai tallennustilan vian jälkeen.</string>
+	<string name="startup_failed_database_corrupt">Tietokantasi on vioittunut eikä sitä voi palauttaa.\n\nZerion ei säilytä tietojesi varmuuskopioita. Luo uusi tili valitsemalla salasanakyselyssä ”Olen unohtanut salasanani”.\n\nTämä voi tapahtua odottamattoman sammumisen tai tallennustilan vian jälkeen.</string>
 	<string name="startup_compact_database">Tiivistetään tietokantaa…</string>
 	<string name="chats_button">Keskustelut</string>
 	<string name="chat_type_group">Ryhmä</string>

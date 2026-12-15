@@ -764,7 +764,7 @@
 	<string name="dialog_title_max_attempts">Máximo de intentos superado</string>
 	<string name="dialog_message_max_attempts">Demasiados intentos de inicio de sesión fallidos. Por seguridad, se eliminarán todos los datos.</string>
 	<string name="dialog_button_understand">Entiendo</string>
-	<string name="startup_failed_database_corrupt">Tu base de datos está dañada y no se puede recuperar.\n\nZerion no guarda copias de seguridad de tus datos. Crea una cuenta nueva eligiendo «¿Olvidaste tu contraseña?» en la pantalla de contraseña.\n\nEsto puede pasar tras un apagado inesperado o un fallo del almacenamiento.</string>
+	<string name="startup_failed_database_corrupt">Tu base de datos está dañada y no se puede recuperar.\n\nZerion no guarda copias de seguridad de tus datos. Crea una cuenta nueva eligiendo «¿Ha olvidado su contraseña?» en la pantalla de contraseña.\n\nEsto puede pasar tras un apagado inesperado o un fallo del almacenamiento.</string>
 	<string name="chats_button">Chats</string>
 	<string name="chat_type_group">Grupo</string>
 	<string name="chat_type_channel">Canal</string>

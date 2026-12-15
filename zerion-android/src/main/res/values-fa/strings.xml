@@ -895,7 +895,7 @@
 	<string name="dialog_title_max_attempts">تعداد تلاش‌ها از حد مجاز گذشت</string>
 	<string name="dialog_message_max_attempts">تلاش‌های ناموفق برای ورود بیش از حد زیاد بوده است. برای حفظ امنیت، همه داده‌ها حذف خواهند شد.</string>
 	<string name="dialog_button_understand">متوجه شدم</string>
-	<string name="startup_failed_database_corrupt">پایگاه داده شما خراب شده و قابل بازیابی نیست.\n\nZerion از داده‌های شما نسخه پشتیبان نگه نمی‌دارد. با انتخاب «رمز عبور را فراموش کرده‌اید؟» در صفحه رمز عبور، حساب جدیدی بسازید.\n\nاین ممکن است بعد از خاموش شدن ناگهانی یا خرابی حافظه رخ دهد.</string>
+	<string name="startup_failed_database_corrupt">پایگاه داده شما خراب شده و قابل بازیابی نیست.\n\nZerion از داده‌های شما نسخه پشتیبان نگه نمی‌دارد. با انتخاب «رمزعبور خود را فراموش کرده‌اید؟» در صفحه رمز عبور، حساب جدیدی بسازید.\n\nاین ممکن است بعد از خاموش شدن ناگهانی یا خرابی حافظه رخ دهد.</string>
 	<string name="chats_button">گفتگوها</string>
 	<string name="chat_type_group">گروه</string>
 	<string name="chat_type_channel">کانال</string>

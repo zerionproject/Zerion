@@ -899,7 +899,7 @@
 	<string name="dialog_title_max_attempts">সর্বোচ্চ চেষ্টার সীমা পেরিয়ে গেছে</string>
 	<string name="dialog_message_max_attempts">অনেকবার ভুল লগইন চেষ্টা করা হয়েছে। নিরাপত্তার জন্য সব ডেটা মুছে ফেলা হবে।</string>
 	<string name="dialog_button_understand">আমি বুঝেছি</string>
-	<string name="startup_failed_database_corrupt">আপনার ডেটাবেস নষ্ট হয়ে গেছে এবং উদ্ধার করা যাবে না।\n\nZerion আপনার ডেটার কোনো ব্যাকআপ রাখে না। পাসওয়ার্ডের জায়গায় ‘পাসওয়ার্ড ভুলে গেছেন?’ বেছে নিয়ে নতুন অ্যাকাউন্ট তৈরি করুন।\n\nঅপ্রত্যাশিত বন্ধ হওয়া বা স্টোরেজ ব্যর্থতার পর এটি ঘটতে পারে।</string>
+	<string name="startup_failed_database_corrupt">আপনার ডেটাবেস নষ্ট হয়ে গেছে এবং উদ্ধার করা যাবে না।\n\nZerion আপনার ডেটার কোনো ব্যাকআপ রাখে না। পাসওয়ার্ডের জায়গায় ‘পাসওয়ার্ড ভুলে গেছেন?’ বেছে নিয়ে নতুন অ্যাকাউন্ট তৈরি করুন।\n\nঅপ্রত্যাশিত বন্ধ হওয়া বা স্টোরেজ ব্যর্থতার পর এটি ঘটতে পারে।</string>
 	<string name="chats_button">চ্যাট</string>
 	<string name="chat_type_group">গ্রুপ</string>
 	<string name="chat_type_channel">চ্যানেল</string>
