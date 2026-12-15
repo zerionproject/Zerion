@@ -2,10 +2,10 @@
 <resources>
 	
 	<string name="setup_title">Добредојде во Zerion</string>
-	<string name="setup_name_explanation">Вашето корисничко име ќе се појави до секоја содржина која ќе ја објавите. Истото не можете да го промените откога ќе ја креирате вашата сметка.</string>
+	<string name="setup_name_explanation">Се прикажува со сè што објавуваш. Не може да се промени подоцна.</string>
 	<string name="setup_next">Следно</string>
 	<string name="setup_password_intro">Одбери лозинка</string>
-	<string name="setup_password_explanation">Вашата Zerion сметка е зачувана енкриптирана на вашиот уред, а не во облак. Ако ја заборавите вашата лозинка или го избришете Zerion, не постои начин да ја повратите вашата сметка.\n\nОдберете долга лозинка која е тешка за погодување, на пример четири произволни зборови, или десет произволни букви, бројки или симболи.</string>
+	<string name="setup_password_explanation">Нема копија во облак и нема ресетирање на лозинката. Ако ја заборавиш лозинката или го деинсталираш Zerion, сметката е изгубена.\n\nКористи четири или повеќе случајни зборови, или десет или повеќе случајни букви, цифри и симболи.</string>
 	<string name="dnkm_doze_title">Позадински поврзувања на Интернет</string>
 	<string name="dnkm_doze_intro">За да примате пораки, Zerion мора да биде поврзан на Интернет во позадина.</string>
 	<string name="dnkm_doze_explanation">За да примате пораки, Zerion мора да биде поврзан на Интернет во позадина. Исклучете ги оптимизациите за батеријата за Zerion да може да остане поврзан на Интернет.</string>
@@ -30,7 +30,7 @@
 	<string name="sign_in_button">Најави се</string>
 	<string name="forgotten_password">Ја заборавив лозинката</string>
   <string name="dialog_title_lost_password">Изгубена лозинка</string>
-  <string name="dialog_message_lost_password">Вашата Zerion сметка е зачувана шифрирана на вашиот уред, а не во облак, па не можеме да ја ресетираме вашата лозинка. Дали сакате да избришете сè и да почнете од почеток?\n\nВнимание: ова брише сè што Zerion чува на овој уред, секој профил со неговите идентитети, контакти и пораки, сефот и паричниците, и не може да се поништи. Потоа средствата во паричниците може да се вратат само со нивната фраза за обновување.</string>
+	<string name="dialog_message_lost_password">Твојата сметка е зачувана шифрирана на овој уред, а не во облак, па лозинката не може да се ресетира. Да избришам сè и да почнам одново?\n\nВнимание: ова брише сè што Zerion чува на овој уред, секој профил со неговите идентитети, контакти и пораки, сефот и паричниците, и не може да се врати. Средствата во паричниците потоа може да се вратат само со нивната фраза за обновување.</string>
   <string name="startup_failed_activity_title">Стартувањето на Zerion не успеа</string>
   <string name="startup_failed_db_error">Поради некоја причина, вашата Zerion база на податоци е оштетена повеќе од степенот за можна поправка. Вашата сметка, вашите податоци и сите ваши контакти се изгубени. За жал, ќе треба да го пре-инсталирате Zerion или да отворите нова сметка преку \'Ја заборавив лозинката\' во екранот каде истата се бара.</string>
   <string name="startup_failed_data_too_old_error">Вашата сметка е создадена со стара верзија на оваа апликација и не може да биде отворена со оваа верзија. Морате или да ја пре-инсталирате старата верзија или да отворите нова сметка преку \'Ја заборавив лозинката\' во екранот каде истата се бара.</string>
@@ -301,7 +301,7 @@
   <string name="network_settings_title">Поврзувања</string>
   <string name="wifi_setting">Поврзете се со контактите на истата Wi-Fi мрежа</string>
   <string name="tor_enable_title">Поврзете се контактите преку Интернет</string>
-  <string name="tor_enable_summary">Сите поврзувања одат преку Tor мрежата поради приватност</string>
+	<string name="tor_enable_summary">Сите врски поминуваат низ мрежата Tor</string>
   <string name="tor_network_setting">Метод на поврзување на Tor мрежата</string>
   <string name="tor_network_setting_automatic">Автоматски базирано на локација</string>
   <string name="tor_network_setting_without_bridges">Користете Tor мрежа без мостови</string>
@@ -317,7 +317,7 @@
   
   <string name="security_settings_title">Безбедност</string>
   <string name="pref_lock_title">Апликацијата е заклучена</string>
-  <string name="pref_lock_summary">Користете го екранот за заклучување на уредот за да го заштитите Zerion додека сте најавени</string>
+	<string name="pref_lock_summary">Опционално. Бара заклучување на екранот на телефонот или биометрија кога повторно ќе го отвориш Zerion. Одвоено е од лозинката на сметката и не го менува шифрирањето. Додека е заклучено, Zerion останува најавен и поврзан; одјави се за да ја затвориш сметката.</string>
   <string name="pref_lock_keys_summary">Заклучувањето на апликацијата го заклучува екранот и сефот, но сметката останува отворена додека не се одјавите. Одјава или Излез ги бришат клучевите од меморијата.</string>
   <string name="pref_lock_disabled_summary">За да ја користиш оваа карарактеристика, постави екран за заклучување на твојот уред</string>
   <string name="pref_lock_timeout_title">Неактивноста на заклучената апликација е истечена</string>
@@ -371,7 +371,7 @@
   
   <string name="link_warning_title">Линк предупредување</string>
   <string name="link_warning_intro">Ќе го отворите следниот линк во надворешна апликација.</string>
-  <string name="link_warning_text">Ова може да биде искористено за ваше идентификување. Размислете дали и верувате на оваа личност која ви го испраќа овој линк и размислете истиот да го отворите со Tor прелистувачот.</string>
+	<string name="link_warning_text">Отворањето може да ја открие твојата IP адреса. Отвори го само ако му веруваш на испраќачот, или користи Tor Browser.</string>
   <string name="link_warning_open_link">Отвори линк</string>
   
   <string name="close">Затвори</string>
@@ -477,17 +477,17 @@
 	<string name="wallet_connecting_tor">Се поврзува преку Tor…</string>
 	<string name="wallet_settings_title">Поставки на паричникот</string>
 	<string name="wallet_settings_currency">Валута за приказ</string>
-	<string name="wallet_settings_nodes">Bitcoin сервер</string>
+	<string name="wallet_settings_nodes">Electrum јазол</string>
 	<string name="wallet_settings_rename">Преименувај паричник</string>
 	<string name="wallet_settings_change_pw">Промени лозинка на паричникот</string>
-	<string name="wallet_node_add">Додади сервер</string>
+	<string name="wallet_node_add">Додади јазол</string>
 	<string name="wallet_node_remove">Отстрани</string>
-	<string name="wallet_node_options">Избран сервер</string>
+	<string name="wallet_node_options">Избран јазол</string>
 	<string name="wallet_node_host">Хост</string>
 	<string name="wallet_node_port">Порта</string>
 	<string name="wallet_node_default">Стандардно</string>
-	<string name="wallet_node_reachable">Серверот е достапен</string>
-	<string name="wallet_node_unreachable">Серверот не одговори</string>
+	<string name="wallet_node_reachable">Јазолот е достапен</string>
+	<string name="wallet_node_unreachable">Јазолот не одговори</string>
 	<string name="wallet_node_invalid">Внесете хост и порта</string>
 	<string name="wallet_rename_title">Преименувај паричник</string>
 	<string name="wallet_change_pw_title">Промени лозинка на паричникот</string>
@@ -495,7 +495,7 @@
 	<string name="wallet_pw_changed">Лозинката е променета</string>
 	<string name="wallet_send_bad_address">Невалидна Bitcoin адреса</string>
 	<string name="wallet_receive_new">Нова адреса</string>
-	<string name="wallet_node_hint">Допрете сервер за да го користите. Долго притиснете сопствен сервер за да го отстраните.</string>
+	<string name="wallet_node_hint">Допри јазол за да го користиш. Задржи притисок на сопствен јазол за да го отстраниш.</string>
 	<string name="wallet_settings_sp">Silent Payments</string>
 	<string name="wallet_sp_balance">Откриено: %1$s</string>
 	<string name="wallet_sp_scanned">Скенирано до блок %1$d</string>
@@ -507,7 +507,7 @@
 	<string name="wallet_sp_birthday_hint">Почетен блок (по избор)</string>
 	<string name="wallet_sp_scanning">Се скенира преку Tor…</string>
 	<string name="wallet_sp_move_hint">Bitcoin адреса на која ќе се преместат средствата</string>
-	<string name="bg_conn_always_summary">Препорачано. Zerion останува достапен за пораките, групните пораки и ажурирањата на каналите да можат да пристигнуваат додека апликацијата работи во заднина.</string>
+	<string name="bg_conn_always_summary">Препорачано. Пораките, групните пораки и ажурирањата на каналите пристигнуваат додека Zerion е во заднина.</string>
 	<string name="bg_conn_always_title">Секогаш поврзан</string>
 	<string name="bg_conn_open_summary">Zerion се поврзува додека апликацијата е отворена и ги прекинува своите врски кога ќе излезеш од неа. Отвори го Zerion пак за да се поврзе повторно.</string>
 	<string name="bg_conn_open_title">Само додека Zerion е отворен</string>
@@ -520,10 +520,10 @@
 	<string name="i2p_direct_reseed_summary">Само ако Tor е блокиран таму каде што се наоѓаш</string>
 	<string name="i2p_direct_reseed_title">Почетно поврзување без Tor</string>
 	<string name="i2p_direct_reseed_warning_confirm">Дозволи директно почетно поврзување</string>
-	<string name="i2p_direct_reseed_warning_message">Вклучи го ова само ако Tor е блокиран и не може да се поврзе таму каде што се наоѓаш. Додека ова е вклучено, секогаш кога Tor не може да се поврзе при стартувањето на I2P, Zerion директно ќе контактира мал број познати I2P сервери за почетно поврзување преку HTTPS, со проверка на потписите. Секоја таква врска им открива на тие сервери дека твојот уред користи I2P. По успешното почетно поврзување, I2P работи самостојно, а Zerion продолжува да го користи Tor секогаш кога Tor работи. Оваа дозвола останува вклучена додека не ја исклучиш. Остави ја исклучена ако твојот интернет не е цензуриран.</string>
+	<string name="i2p_direct_reseed_warning_message">Вклучи го ова само ако Tor е блокиран таму каде што си. Додека е вклучено и Tor не може да се поврзе кога се стартува I2P, Zerion директно преку HTTPS, со проверка на потписи, контактира мал збир познати I2P почетни домаќини. Секоја таква врска им покажува на тие домаќини дека овој уред користи I2P. Откако ќе заврши почетното поврзување, I2P работи сам, а Zerion продолжува да го користи Tor кога работи. Ова останува вклучено додека не го исклучиш.</string>
 	<string name="i2p_direct_reseed_warning_title">Да се стартува I2P без Tor?</string>
 	<string name="i2p_enable_warning_confirm">Вклучи I2P</string>
-	<string name="i2p_enable_warning_message">I2P е втора мрежа за анонимност што можеш да ја користиш заедно со Tor. Твоите пораки остануваат шифрирани, па никој не може да прочита што испраќаш или со кого разговараш. Но, за разлика од Tor, I2P не ја крие твојата IP адреса: твојата мрежа или интернет-провајдерот можат да видат дека овој уред користи I2P, само тоа дека го користиш, никогаш содржината. Tor секогаш останува вклучен. Вклучи го I2P само ако е прифатливо твојата мрежа да види дека го користиш.</string>
+	<string name="i2p_enable_warning_message">I2P е втора мрежа за анонимност што работи заедно со Tor. За разлика од Tor, I2P не ја крие твојата IP адреса. Твојата мрежа или интернет-провајдер може да види дека овој уред користи I2P, но не и содржината. Tor останува вклучен. Вклучи го I2P само ако е прифатливо твојата мрежа да го види тоа.</string>
 	<string name="i2p_enable_warning_title">Да се вклучи I2P?</string>
 	<string name="i2p_info_message">I2P е алтернативна мрежа за анонимност покрај Tor, со вграден рутер. Tor останува вклучен како основа; I2P е опционален додаток.</string>
 	<string name="i2p_toggle_summary">Насочувај сообраќај и преку мрежата I2P</string>
@@ -586,11 +586,11 @@
 		<item quantity="other">%1$d сопствени мостови</item>
 	</plurals>
 	<string name="tor_custom_bridges_title">Сопствени мостови</string>
-	<string name="tor_hidden_services_active">Безбедна врска преку Tor onion услуги</string>
+	<string name="tor_hidden_services_active">Поврзано преку onion-услугите на Tor</string>
 	<string name="tor_hidden_services_clock_skew">Часовникот на твојот уред не е точен, па Tor не може да ја објави твојата адреса. Постави ги датумот, времето и временската зона на автоматски, а потоа поврзи се повторно.</string>
 	<string name="tor_hidden_services_connecting">Се поврзува со Tor onion услугите…</string>
 	<string name="tor_hidden_services_publishing">Твојата адреса се објавува во мрежата Tor…</string>
-	<string name="tor_info_message">Zerion ги испраќа сите онлајн пораки преку мрежата Tor. Bluetooth врските со контакти во близина, како и директен или локален јазол за паричникот ако имаш поставено таков, не го користат Tor.\n\nАвтоматскиот режим ја погодува твојата земја според SIM-картичката или мобилната мрежа, или според јазичната поставка на телефонот кога нема SIM-картичка, и користи вградени obfs4 и обични мостови во земјите за кои се знае дека го блокираат Tor. Мостовите не дозволуваат твојата мрежа да види дека користиш Tor, но некои вклучуваат други страни: snowflake мостовите стигнуваат до посредник преку мрежа за испорака на содржини (CDN), бараат од јавни STUN сервери да ја дознаат твојата адреса, а потоа го пренесуваат твојот сообраќај преку прокси-сервери на доброволци, кои ја гледаат твојата IP адреса; meek мостовите одат преку мрежа за испорака на содржини. Тие два се користат само откако ќе се согласиш на прашање, а одговорот може да се смени во „Помошни услуги“. Избери „Користете Tor мрежа без мостови“ или додај свои мостови за воопшто да не користиш мостови.</string>
+	<string name="tor_info_message">Zerion ги испраќа сите онлајн пораки преку мрежата Tor. Bluetooth врските со контакти во близина, и директен или локален јазол на паричник ако поставиш таков, не користат Tor.\n\nАвтоматскиот режим ја погодува твојата земја од SIM-картичката или мобилната мрежа, а ако нема SIM-картичка, од јазичната поставка на телефонот. Во земји познати по блокирање на Tor користи вградени obfs4 и обични мостови. Мостовите од твојата мрежа кријат дека користиш Tor, но некои вклучуваат и други страни. Snowflake мостовите стигаат до посредник преку мрежа за достава на содржини, бараат од јавни STUN-услуги твојата адреса и потоа го пренесуваат твојот сообраќај низ проксија на волонтери, кои ја гледаат твојата IP адреса. Meek мостовите поминуваат низ мрежа за достава на содржини. Овие два се користат само откако ќе се согласиш со прашањето, а одговорот може да се промени под Помошни услуги. Избери „Користи ја мрежата Tor без мостови“ за воопшто да избегнеш мостови, или додај свои мостови.</string>
 	<string name="tor_onion_copied">Onion адресата е копирана</string>
 	<string name="tor_onion_copy">Копирај</string>
 	<string name="tor_onion_share_label">Zerion onion адреса</string>
@@ -736,7 +736,7 @@
 	<string name="wallet_err_balance_after_fee">Салдото е премало за испраќање по одземањето на таксата</string>
 	<string name="wallet_err_dust">Износот е под границата за прашина (dust)</string>
 	<string name="wallet_err_insufficient">Недоволно салдо за износот и таксата</string>
-	<string name="wallet_err_fee_too_low">Таксата е под минимумот за пренесување во мрежата</string>
+	<string name="wallet_err_fee_too_low">Провизијата е под мрежниот минимум</string>
 	<string name="wallet_err_oracle_unreachable">Изворот за скенирање не е достапен преку Tor</string>
 	<string name="wallet_err_sp_self_check">Самопроверката на Silent Payments не успеа</string>
 	<string name="wallet_err_sp_none">Не се пронајдени непотрошени Silent Payments</string>
@@ -784,7 +784,7 @@
 		<item quantity="other">%d секунди</item>
 	</plurals>
 	<string name="donation_title">Ти се допаѓа апликацијата?</string>
-	<string name="donation_subtitle">Донациите го одржуваат Zerion бесплатен, приватен и независен.</string>
+	<string name="donation_subtitle">Zerion е бесплатен и се финансира со донации.</string>
 	<string name="donation_button_donate">Поддржи го Zerion</string>
 	<string name="donation_button_later">Можеби подоцна</string>
 	<string name="donation_url_label">Линк за донација</string>
@@ -805,8 +805,8 @@
 	<string name="link_unsupported">Неподдржан линк</string>
 	<string name="link_host_other_alphabet">Адресата користи букви од друга азбука.</string>
 	<string name="link_host_other_alphabet_mark">(букви од друга азбука)</string>
-	<string name="settings_support_summary">Помогни Zerion да остане бесплатен и приватен</string>
-	<string name="setup_password_subtitle">Оваа лозинка за шифрирање на сметката е задолжителна. Таа ги штити твојата локална шифрирана сметка и базата на податоци на овој уред. Избери силна лозинка што не ја користиш никаде на друго место.</string>
+	<string name="settings_support_summary">Помогни да се финансира Zerion</string>
+	<string name="setup_password_subtitle">Оваа лозинка ја шифрира твојата сметка на овој уред.</string>
 	<string name="settings_developer_section_header">ЗА РАЗВИВАЧИ</string>
 	<string name="settings_change_avatar">Промени аватар</string>
 	<string name="display_settings_summary">Јазик и тема</string>
@@ -864,9 +864,9 @@
 	<string name="vault_password_add_action">Додај лозинка</string>
 	<string name="vault_document_add_action">Додај документ</string>
 	<string name="vault_passwords_empty_title">Нема зачувани лозинки</string>
-	<string name="vault_passwords_empty_subtitle">Допри + за безбедно да додадеш лозинки</string>
+	<string name="vault_passwords_empty_subtitle">Допри + за да додадеш лозинка</string>
 	<string name="vault_documents_empty_title">Нема документи</string>
-	<string name="vault_documents_empty_subtitle">Допри + за безбедно да додадеш документи</string>
+	<string name="vault_documents_empty_subtitle">Допри + за да додадеш документ</string>
 	<string name="vault_search_hint">Пребарај</string>
 	<string name="vault_sort_name">Подреди: А-Ш</string>
 	<string name="vault_sort_recent">Подреди: Неодамнешни</string>
@@ -896,7 +896,7 @@
 	<string name="vault_settings_info_keystore">Чување на клучеви: Android Keystore</string>
 	<string name="vault_settings_info_items_count">Вкупно ставки: %1$d</string>
 	<string name="settings_about_summary">Верзија и информации за апликацијата</string>
-	<string name="vault_setup_subtitle">Создај безбедна лозинка за да го заштитиш сефот</string>
+	<string name="vault_setup_subtitle">Избери лозинка за сефот</string>
 	<string name="vault_unlock_subtitle">Внеси ја лозинката за да отклучиш</string>
 	<string name="vault_doc_preview_unavailable_title">Прегледот не е достапен</string>
 	<string name="vault_doc_preview_unavailable_message">Овој тип датотека не може да се отвори во сефот. Сепак, можеш да ја чуваш тука.</string>
@@ -953,7 +953,7 @@
 	<string name="dialog_title_max_attempts">Надминат е максималниот број обиди</string>
 	<string name="dialog_message_max_attempts">Премногу неуспешни обиди за најава. Од безбедносни причини, сите податоци ќе бидат избришани.</string>
 	<string name="dialog_button_understand">Разбирам</string>
-	<string name="startup_failed_database_corrupt">Твојата база на податоци е оштетена и не може да се поврати.\n\nЗаради твоја безбедност, Zerion не чува резервни копии од твоите податоци. Ќе треба да поставиш нова сметка така што ќе избереш „Ја заборавив лозинката“ на екранот за внесување лозинка.\n\nОва може да се случи по неочекувано исклучување или дефект на меморијата.</string>
+	<string name="startup_failed_database_corrupt">Твојата база на податоци е оштетена и не може да се обнови.\n\nZerion не чува резервни копии од твоите податоци. Постави нова сметка со избирање на „Ја заборавив лозинката“ на екранот за лозинка.\n\nОва може да се случи по неочекувано гаснење или грешка на складот.</string>
 	<string name="chats_button">Разговори</string>
 	<string name="chat_type_group">Група</string>
 	<string name="chat_type_channel">Канал</string>
@@ -1391,7 +1391,7 @@
 	<string name="verified_contact">Верификуван</string>
 	<string name="verify_to_send_media_banner">Верификувај го овој контакт за да испраќаш налепници и прилози</string>
 	<string name="verify_to_send_media_title">Прво верификувај го овој контакт</string>
-	<string name="verify_to_send_media_message">Заради твоја безбедност, прилози, налепници и гласовни пораки може да се испраќаат само до контакти што самиот ги додаде или ги верификуваше. Овој контакт ти беше претставен преку запознавање. Отвори ги информациите за контактот за да ги споредиш безбедносните броеви.</string>
+	<string name="verify_to_send_media_message">Прилози, налепници и гласовни пораки може да се испраќаат само до контакти што си ги додал сам или си ги потврдил. Овој контакт ти беше претставен. Отвори ги информациите за контактот за да ги споредиш безбедносните броеви.</string>
 	<string name="own_link_changed">Твојот линк се промени откако додаде друго лице. Испрати го новиот линк и обиди се повторно.</string>
 	<string name="identity_mark_verified">Означи како верификуван</string>
 	<string name="identity_mark_verified_title">Да се означи овој контакт како верификуван?</string>
@@ -1661,7 +1661,7 @@
 	<string name="dialog_message_key_files_damaged">Датотеката што го содржи клучот на твојата сметка е оштетена, а за нејзината резервна копија не може да се потврди дека е тековната, па Zerion не ја искористи. Твојата лозинка не е проверена и ништо не е избришано.</string>
 	<string name="dialog_title_password_change_unconfirmed">Промената на лозинката не е потврдена</string>
 	<string name="dialog_message_password_change_unconfirmed">Меморијата на уредот пријави грешки, па Zerion не може да потврди која лозинка сега ја отклучува твојата сметка. Држи го Zerion отворен, ослободи малку простор и промени ја лозинката повторно. Ако те праша за лозинката пред тоа да успее, прво пробај ја новата лозинка, а потоа сегашната.</string>
-	<string name="panic_app_none_installed">Моментално нема инсталирано апликации за паника копче. Можеш да инсталираш Ripple (Panic Button) од F-Droid или од други доверливи извори за да ја овозможиш оваа функција.</string>
+	<string name="panic_app_none_installed">Не е инсталирана апликација за паника копче. Ripple (Panic Button) е достапна на F-Droid.</string>
 	<string name="notify_channel_posts_setting_title">Канали</string>
 	<string name="notify_channel_posts_setting_summary">Покажи предупредувања за нови објави и коментари во каналите</string>
 	<string name="notify_channel_posts_setting_summary_26">Конфигурирај предупредувања за нови објави и коментари во каналите</string>
@@ -1733,7 +1733,7 @@
 	<string name="vault_note_saved">Белешката е безбедно зачувана</string>
 	<string name="vault_note_deleted">Белешката е избришана</string>
 	<string name="vault_wipe_title">Избриши го сефот</string>
-	<string name="vault_wipe_message">Ова трајно ќе ги избрише сите податоци од сефот. Дали навистина сакаш да продолжиш?</string>
+	<string name="vault_wipe_message">Ова трајно ги брише сите податоци од сефот. Да продолжам?</string>
 	<string name="vault_wipe_confirm">Да, избриши сè</string>
 	<string name="vault_wipe_confirm_title">Конечна потврда</string>
 	<string name="vault_wipe_confirm_message">Внеси „%1$s“ за да го потврдиш бришењето на сефот:</string>
@@ -1803,7 +1803,7 @@
 	<string name="wipe_password_summary_enabled">Лозинката за бришење е активна</string>
 	<string name="wipe_password_summary_disabled">Нема поставено лозинка за бришење</string>
 	<string name="wipe_password_dialog_title">Постави лозинка за бришење</string>
-	<string name="wipe_password_dialog_message">Внеси лозинка која веднаш ќе ги избрише сите податоци од овој уред кога ќе се внесе каде било каде што се бара лозинката на твојата сметка. Ова е безбедносна функција за заштита на твоите податоци во итни ситуации.</string>
+	<string name="wipe_password_dialog_message">Внеси лозинка што веднаш ги брише сите податоци на овој уред кога ќе се внесе на кое било барање за лозинка на сметката.</string>
 	<string name="wipe_password_enter">Внеси лозинка за бришење</string>
 	<string name="wipe_password_confirm">Потврди ја лозинката за бришење</string>
 	<string name="wipe_password_mismatch">Лозинките не се совпаѓаат</string>
@@ -1861,7 +1861,7 @@
 	<string name="vault_settings_enter_current_password">Внеси ја сегашната лозинка</string>
 	<string name="vault_settings_password_changed">Лозинката е успешно променета</string>
 	<string name="vault_settings_clipboard_timeout_title">Време до бришење на привремената меморија</string>
-	<string name="vault_export_message">Создај шифрирана резервна копија на твојот сеф. Ќе треба да поставиш лозинка за датотеката со резервната копија.</string>
+	<string name="vault_export_message">Создава шифрирана резервна копија на сефот, заштитена со лозинка што ја поставуваш ти.</string>
 	<string name="vault_export_action">Извези</string>
 	<string name="vault_export_password_title">Постави лозинка за извоз</string>
 	<string name="vault_export_password_message">Внеси лозинка за шифрирање на резервната копија на сефот</string>
@@ -1872,7 +1872,7 @@
 	<string name="vault_document_open_error">Документот не може да се отвори: активноста не е подготвена</string>
 	<string name="vault_document_details_title">Детали за документот</string>
 	<string name="vault_document_export_warning_title">Безбедносно предупредување</string>
-	<string name="vault_document_export_warning_message">Со извезувањето се зачувува НЕШИФРИРАНА копија на локација што ќе ја избереш во следниот чекор.\n\n• Датотеката НЕМА да биде шифрирана\n• Другите апликации можат да пристапат до неа\n• Датотеката останува и по извезувањето\n\nДа се продолжи?</string>
+	<string name="vault_document_export_warning_message">Извозот зачувува нешифрирана копија на локација што ќе ја избереш потоа. Други апликации можат да ја читаат и таму останува по извозот.\n\nДа продолжам?</string>
 	<string name="vault_document_exported">Документот е извезен</string>
 	<string name="vault_document_export_anyway">Сепак извези</string>
 	<string name="vault_document_exported_to">Документот е извезен во: %1$s</string>
@@ -1895,9 +1895,9 @@
 	<string name="vault_editor_open_error">Уредувачот не може да се отвори: активноста не е подготвена</string>
 	<string name="vault_document_read_failed">Документот не можеше да се прочита</string>
 	<string name="vault_document_protect_title">Заштити документ</string>
-	<string name="vault_document_protect_message_optional">По избор, постави лозинка за овој документ. Тоа додава дополнителен слој на шифрирање.</string>
+	<string name="vault_document_protect_message_optional">Опционално: лозинката додава втор слој шифрирање на овој документ.</string>
 	<string name="vault_document_saved_with_password">Документот „%1$s“ е зачуван со заштита со лозинка</string>
-	<string name="vault_document_saved_securely">Документот „%1$s“ е безбедно зачуван</string>
+	<string name="vault_document_saved_securely">Документот „%1$s“ е зачуван</string>
 	<string name="vault_import_cancelled">Увозот е откажан</string>
 	<string name="vault_document_added">Документот е додаден во сефот</string>
 	<string name="vault_document_add_failed">Документот не можеше да се додаде</string>
@@ -1911,8 +1911,8 @@
 	<string name="vault_password_title_required">Потребен е наслов</string>
 	<string name="vault_password_required">Потребна е лозинка</string>
 	<string name="vault_password_title_too_long">Насловот е предолг (најмногу 100 знаци)</string>
-	<string name="vault_password_saved">Лозинката е безбедно зачувана</string>
-	<string name="vault_clipboard_cleared">Привремената меморија е исчистена заради безбедност</string>
+	<string name="vault_password_saved">Лозинката е зачувана</string>
+	<string name="vault_clipboard_cleared">Привремената меморија е исчистена</string>
 	<string name="vault_password_required_title">Потребна е лозинка</string>
 	<string name="vault_incorrect_password">Неточна лозинка</string>
 	<string name="secure_note_vault_locked">Сефот е привремено заклучен</string>
@@ -1923,21 +1923,21 @@
 	<string name="text_editor_name_required">Потребно е име на документот</string>
 	<string name="text_editor_document_updated">Документот е ажуриран</string>
 	<string name="text_editor_document_saved">Документот е зачуван</string>
-	<string name="text_editor_protect_message">Постави лозинка за овој документ. Тоа додава дополнителен слој на шифрирање.</string>
+	<string name="text_editor_protect_message">Постави лозинка за овој документ. Додава втор слој шифрирање.</string>
 	<string name="text_editor_saved_with_password">Документот е зачуван со заштита со лозинка</string>
 	<string name="text_editor_unsaved_message">Имаш незачувани промени. Дали сакаш да ги зачуваш пред да излезеш?</string>
 	<string name="vault_gallery_load_invalid">Медиумот не можеше да се вчита: невалидна ставка</string>
 	<string name="vault_gallery_decode_failed">Медиумот не можеше да се вчита: сликата не може да се декодира</string>
 	<string name="vault_gallery_load_failed">Медиумот не можеше да се вчита: %1$s</string>
 	<string name="vault_gallery_deleted">Избришано: %1$s</string>
-	<string name="vault_gallery_photo_saved">Фотографијата е безбедно зачувана</string>
-	<string name="vault_gallery_image_saved">Сликата е безбедно зачувана</string>
+	<string name="vault_gallery_photo_saved">Фотографијата е зачувана</string>
+	<string name="vault_gallery_image_saved">Сликата е зачувана</string>
 	<string name="vault_gallery_image_save_failed">Сликата не можеше да се зачува</string>
 	<string name="vault_gallery_camera_permission">Потребна е дозвола за камерата за да фотографираш</string>
 	<string name="vault_image_added">Сликата е додадена во сефот</string>
 	<string name="vault_image_add_failed">Сликата не можеше да се додаде</string>
 	<string name="vault_onboarding_creating">Се создава сефот…</string>
-	<string name="vault_onboarding_create_secure">Создај безбеден сеф</string>
+	<string name="vault_onboarding_create_secure">Создај сеф</string>
 	<string name="vault_doc_viewer_title">Прегледувач на документи</string>
 	<string name="vault_doc_cannot_edit">Овој документ не може да се уредува</string>
 	<string name="vault_doc_only_text_editable">Може да се уредуваат само текстуални документи</string>
@@ -1946,7 +1946,7 @@
 	<string name="vault_doc_password_message">Овој документ е заштитен со дополнителна лозинка. Внеси ја за да го видиш.</string>
 	<string name="vault_doc_password_needed_message">За прегледување на овој документ е потребна лозинка.</string>
 	<string name="vault_doc_too_large_title">Документот е преголем</string>
-	<string name="vault_doc_too_large_message">Овој документ е преголем за безбедно да се отвори во меморијата внатре во безбедниот сеф.\n\nГолемина: %1$s\nОграничување: %2$s</string>
+	<string name="vault_doc_too_large_message">Овој документ е премногу голем за да се отвори во сефот.\n\nГолемина: %1$s\nОграничување: %2$s</string>
 	<string name="vault_doc_load_failed_title">Документот не можеше да се вчита</string>
 	<string name="vault_doc_image_in_gallery">Сликите треба да се прегледуваат во картичката Галерија</string>
 	<string name="vault_doc_pdf_failed_title">Прикажувањето на PDF не успеа</string>
@@ -1956,9 +1956,9 @@
 	<string name="vault_doc_text_failed_message">Текстот не може да се декодира: %1$s</string>
 	<string name="vault_doc_markdown_failed_title">Прикажувањето на Markdown не успеа</string>
 	<string name="vault_doc_markdown_failed_message">Markdown не може да се прикаже: %1$s</string>
-	<string name="vault_doc_unsupported_office">Office документите не можат да се прегледуваат внатре во безбедниот сеф.\n\nЗа отворање на овие датотеки се потребни надворешни апликации и привремени датотеки, што би ја загрозило безбедноста на сефот.\n\nМожеш само да ги чуваш, не и да ги отвораш.</string>
-	<string name="vault_doc_unsupported_archive">Архивските датотеки не можат да се распакуваат внатре во безбедниот сеф.\n\nРаспакувањето би создало нешифрирани датотеки на дискот, што ја загрозува безбедноста на сефот.\n\nМожеш само да ги чуваш, не и да ги распакуваш.</string>
-	<string name="vault_doc_unsupported_generic">Овој тип документ не може да се прегледува внатре во безбедниот сеф.\n\nТип на датотека: %1$s\n\nМожеш само да го чуваш, не и да го отвораш.</string>
+	<string name="vault_doc_unsupported_office">Office документите не може да се отвораат во сефот: за отворање е потребна друга апликација и привремени датотеки надвор од сефот.\n\nМожеш да ги чуваш овде.</string>
+	<string name="vault_doc_unsupported_archive">Архивите не може да се распакуваат во сефот: распакувањето би запишало нешифрирани датотеки во складот.\n\nМожеш да ги чуваш овде.</string>
+	<string name="vault_doc_unsupported_generic">Овој тип датотека не може да се отвори во сефот.\n\nТип на датотека: %1$s\n\nМожеш да ја чуваш овде.</string>
 	<string name="vault_add_to_vault_title">Додај во сефот</string>
 	<string name="vault_type_note">Белешка</string>
 	<string name="vault_type_image">Слика</string>
@@ -2151,7 +2151,7 @@
 	<string name="wallet_xmr_node_saved">Јазолот е ажуриран. Ќе важи од следната синхронизација на паричникот.</string>
 	<string name="wallet_xmr_node_onion_note">Onion адресите ги автентицира Tor. Секоја друга јавна адреса не е автентицирана и бара твоја потврда. Јазол во твојата сопствена мрежа работи само во режимот „Директна врска“, бидејќи Tor не се поврзува со локални адреси.</string>
 	<string name="wallet_xmr_node_unverified_title">Врската не е автентицирана</string>
-	<string name="wallet_xmr_node_unverified_warning">Овој јазол не е onion адреса. Tor ја крие твојата IP адреса од него, но врската до него не е автентицирана. Злонамерен излезен Tor релеј може да постави друг јазол на негово место, кој може да крие или одложува трансакции и да гледа кои излези ги трошиш. Твоите клучеви остануваат на овој уред. Користи ја onion адресата на јазолот ако ја има.</string>
+	<string name="wallet_xmr_node_unverified_warning">Овој јазол не е onion адреса. Tor ја крие твојата IP адреса од него, но врската со него не е автентицирана. Злонамерен излезен јазол на Tor може да постави друг јазол на негово место, што може да скрие или одложи трансакции и да види кои излези ги трошиш. Твоите клучеви остануваат на овој уред. Користи ја onion адресата на јазолот ако има.</string>
 	<string name="wallet_xmr_node_unverified_accept">Разбирам, користи го овој јазол</string>
 	<string name="wallet_xmr_node_paused_title">Твојот јазол не се користи</string>
 	<string name="wallet_xmr_node_paused_message">Твојот јазол %1$s не се користи додека не го потврдиш, бидејќи не е onion адреса и врската до него не е автентицирана. Дотогаш паричникот ги користи проверените Tor јазли, или можеш да ја запреш синхронизацијата на Monero.</string>
@@ -2194,28 +2194,28 @@
 	<string name="wallet_routing_local">Сопствен локален јазол</string>
 	<string name="wallet_routing_enable_direct">Вклучи директна врска</string>
 	<string name="wallet_routing_changed">Мрежното рутирање е ажурирано</string>
-	<string name="wallet_routing_direct_warning">Директните врски ја откриваат твојата IP адреса пред Bitcoin серверот, му овозможуваат на DNS разрешувачот на твојата мрежа да види кој сервер го бараш и можат да го олеснат поврзувањето на активноста на паричникот. Zerion препорачува Tor заради приватност.</string>
+	<string name="wallet_routing_direct_warning">Директните врски ја откриваат твојата IP адреса на Electrum јазолот, му дозволуваат на DNS-преведувачот на твојата мрежа да види кој јазол го бараш и може да го олеснат поврзувањето на активноста на паричникот. Zerion препорачува Tor за приватност.</string>
 	<string name="wallet_send_fee_rate_detail">%1$s sat/vB, %2$d%% од износот</string>
 	<string name="wallet_send_fee_high_warning">Висока такса: %1$d%% од износот. Јазолот може да предложи прекумерни стапки; избери пониска стапка ако ова е неочекувано.</string>
 	<string name="wallet_send_fee_jump_warning">Скок на таксата: оваа стапка е повеќе од три пати поголема од последната стапка што ја видел паричникот. Јазол може да предложи прекумерни стапки; откажи и обиди се подоцна ако ова е неочекувано.</string>
-	<string name="wallet_send_fee_disagree_warning">Серверите не се согласуваат: два сервери дадоа проценки на таксата што се разликуваат повеќе од три пати, и се користи пониската. Сервер може да предложи погрешна стапка; провери ја таксата пред да испратиш.</string>
-	<string name="wallet_node_add_hint">Внеси сервер. Адреса .onion се поврзува преку Tor без излезен јазол. Приватна адреса (192.168.x, 10.x) се поврзува на твојата локална мрежа. Сè друго користи TLS преку Tor.</string>
+	<string name="wallet_send_fee_disagree_warning">Јазлите не се согласуваат: два јазли дадоа процени на провизијата што се разликуваат повеќе од три пати, а се користи пониската. Јазол може да предложи погрешна стапка; провери ја провизијата пред да испратиш.</string>
+	<string name="wallet_node_add_hint">Внеси Electrum јазол. .onion адреса се поврзува преку Tor без излезен јазол. Приватна адреса (192.168.x, 10.x) се поврзува на твојата локална мрежа. Сè друго користи TLS преку Tor.</string>
 	<string name="wallet_node_mode_onion">Onion</string>
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Локален</string>
 	<string name="wallet_node_mode_plaintext">Нешифрирано</string>
-	<string name="wallet_pin_not_tls">Овој сервер не користи TLS, па нема сертификат за фиксирање.</string>
-	<string name="wallet_pin_read_failed">Сертификатот на серверот не можеше да се прочита преку Tor.</string>
+	<string name="wallet_pin_not_tls">Овој јазол не користи TLS, па нема сертификат за фиксирање.</string>
+	<string name="wallet_pin_read_failed">Не може да се прочита сертификатот на јазолот преку Tor.</string>
 	<string name="wallet_pin_confirm_title">Потврди сертификат</string>
-	<string name="wallet_pin_confirm_ca_valid">Сертификатот е издаден од доверлив издавач и се совпаѓа со името на серверот. Фиксирањето додава проверка; не заменува ниту една постоечка.</string>
-	<string name="wallet_pin_confirm_self_signed">Сертификатот не е издаден од доверлив издавач. Пред да потврдиш, спореди го отпечатокот со твојот сервер преку друг канал; напаѓач на патот би можел да прикаже свој сертификат.</string>
+	<string name="wallet_pin_confirm_ca_valid">Сертификатот е издаден од доверлив издавач и се совпаѓа со името на домаќинот на јазолот. Фиксирањето додава една проверка; не заменува ниедна.</string>
+	<string name="wallet_pin_confirm_self_signed">Сертификатот не е издаден од доверлив издавач. Пред да потврдиш, спореди го отпечатокот со твојот јазол преку друг канал; напаѓач на патеката може да претстави свој сертификат.</string>
 	<string name="wallet_pin_interception_title">Можно пресретнување</string>
-	<string name="wallet_pin_interception_msg">Преку една Tor рута овој сервер прикажа сертификат издаден од доверлив издавач, а преку друга сертификат за кој не гарантира ниеден издавач. Некој на една од рутите можеби се претставува како серверот, па ништо не е фиксирано. Обиди се повторно подоцна и спореди го отпечатокот со твојот сервер преку друг канал.</string>
-	<string name="wallet_pin_certificates_differ">Серверот прикажа различен сертификат преку две Tor рути, па ништо не е фиксирано. Обиди се повторно подоцна или спореди го отпечатокот со твојот сервер преку друг канал.</string>
+	<string name="wallet_pin_interception_msg">Преку една Tor-патека овој јазол покажа сертификат издаден од доверлив издавач, а преку друга сертификат за кој ниеден издавач не гарантира. Некој на една од патеките може да се претставува за јазолот, па ништо не беше фиксирано. Обиди се подоцна и спореди го отпечатокот со твојот јазол преку друг канал.</string>
+	<string name="wallet_pin_certificates_differ">Јазолот покажа различен сертификат преку два Tor-патеки, па ништо не беше фиксирано. Обиди се подоцна или спореди го отпечатокот со твојот јазол преку друг канал.</string>
 	<string name="wallet_scan_unsupported">Ова барање за плаќање бара функција што паричникот не ја поддржува</string>
-	<string name="wallet_server_inconsistent">Серверот пријави празен паричник таму каде што постоела историја. Се задржува последната проверена состојба.</string>
+	<string name="wallet_server_inconsistent">Јазолот пријави празен паричник таму каде што имаше историја. Се задржува последната потврдена состојба.</string>
 	<string name="wallet_sp_oracle_https">Адресата на изворот за скенирање мора да користи https</string>
-	<string name="wallet_pin_confirm_msg">Да се фиксира овој сертификат за %1$s? Потврди само ако отпечатокот се совпаѓа со твојот сервер. Идните врски ќе бидат одбиени ако тој се промени.\n\n%2$s</string>
+	<string name="wallet_pin_confirm_msg">Да го фиксирам овој сертификат за %1$s? Потврди само ако отпечатокот се совпаѓа со твојот јазол. Идните врски ќе бидат одбиени ако се промени.\n\n%2$s</string>
 	<string name="wallet_pin_confirm_button">Фиксирај</string>
 	<string name="wallet_pin_saved">Сертификатот е фиксиран</string>
 	<string name="wallet_tx_detail_title">Трансакција</string>
@@ -2245,7 +2245,7 @@
 	<string name="wallet_epm_on">Вклучено</string>
 	<string name="wallet_epm_off">Исклучено</string>
 	<string name="wallet_epm_title">Режим на екстремна приватност</string>
-	<string name="wallet_epm_explain">Кога е вклучен, паричникот ги држи одвоено неповрзаните монети. Кога е можно, троши од една група поврзани монети и те предупредува пред плаќање да поврзе одвоени монети на блокчејнот. Безбедноста и точноста на средствата секогаш се на прво место.</string>
+	<string name="wallet_epm_explain">Кога е вклучено, паричникот ги чува неповрзаните монети одвоено. Кога е можно, троши од една група поврзани монети и те предупредува пред плаќање да поврзе одделни монети на блокчејнот.</string>
 	<string name="wallet_epm_enable">Вклучи</string>
 	<string name="wallet_epm_disable">Исклучи</string>
 	<string name="wallet_merge_title">Предупредување за приватност</string>
@@ -2317,12 +2317,12 @@
 		<item quantity="other">Неточна лозинка. Преостануваат уште %d обиди пред заклучување.</item>
 	</plurals>
 	<plurals name="login_failed_final_warning">
-		<item quantity="one">ПРЕДУПРЕДУВАЊЕ: Преостанува уште %d обид пред да се избришат сите податоци!</item>
-		<item quantity="other">ПРЕДУПРЕДУВАЊЕ: Преостануваат уште %d обиди пред да се избришат сите податоци!</item>
+		<item quantity="one">Предупредување: остана %d обид пред да се избришат сите податоци.</item>
+		<item quantity="other">Предупредување: останаа %d обиди пред да се избришат сите податоци.</item>
 	</plurals>
 	<plurals name="dialog_message_critical_warning">
-		<item quantity="one">Уште само %d неуспешен обид за најава пред сите податоци трајно да се избришат!</item>
-		<item quantity="other">Уште само %d неуспешни обиди за најава пред сите податоци трајно да се избришат!</item>
+		<item quantity="one">Сите податоци трајно се бришат по уште %d неуспешен обид за најава.</item>
+		<item quantity="other">Сите податоци трајно се бришат по уште %d неуспешни обиди за најава.</item>
 	</plurals>
 	<plurals name="channels_row_attachment_only">
 		<item quantity="one">📎 1 прилог</item>
@@ -2350,7 +2350,7 @@
 	</plurals>
 	<string name="grouptr_reach_add_contact">Додај контакт</string>
 	<string name="grouptr_team_help_title">Поставување тим</string>
-	<string name="grouptr_team_help_text">Една личност ја создава групата и е нејзин сопственик.\n\nСопственикот на групата создава една покана во Линкови за покана (таа останува иста додека не се отстрани) и ја споделува со тимот. Секој отвора Додај контакт, го вметнува линкот и испраќа барање; сопственикот на групата го прифаќа секое.\n\nПотоа сопственикот на групата ги поканува сите членови во групата.\n\nЧленовите кои не се меѓусебно контакти ги добиваат објавите преку телефонот на сопственикот на групата секогаш кога е онлајн. До тогаш објавата чека на телефонот на испраќачот; ништо не се чува на сервер.\n\nЧленовите може да се додадат меѓусебно како контакти за директна достава и повици.\n\nОграничувања: групата има до 256 членови, еден телефон чува до 200 контакти со приватна врска, а телефонот на сопственикот на голем тим треба често да е онлајн.</string>
+	<string name="grouptr_team_help_text">Едно лице ја создава групата и е нејзин Сопственик на групата.\n\nСопственикот на групата прави еден линк за покана под Линкови за покана (останува ист додека не се отстрани) и го споделува со тимот. Секој отвора Додај контакт, го залепува линкот и испраќа барање; Сопственикот на групата го прифаќа секое.\n\nПотоа Сопственикот на групата го поканува секој член во групата.\n\nЧленовите што не се контакти меѓусебно ги добиваат објавите преку телефонот на Сопственикот на групата кога е на мрежа. Дотогаш објавата чека на телефонот на испраќачот.\n\nЧленовите можат да се додадат еден со друг како контакти за директна испорака и повици.\n\nОграничувања: групата собира до 256 члена, а еден телефон може да има до 200 контакти со приватна врска. Во голем тим, телефонот на Сопственикот на групата треба често да биде на мрежа.</string>
 	<string name="contact_connection_auth_full">Овој уред не може да чува повеќе од 200 контакти со приватна врска.</string>
 	<plurals name="grouptr_post_not_sent_older">
 		<item quantity="one">Не е испратено до %d член: неговата апликација е премногу стара за толку големи објави.</item>
@@ -2429,7 +2429,7 @@
 	<string name="channels_rejoin_check_message">Новите објави во овој канал моментално не се достапни. Можеш да се обидеш со овој линк за повторно да ги добиваш. Објавите што веќе ги имаш остануваат.</string>
 	<string name="channels_rejoin_check_action">Обиди се со линкот</string>
 	<string name="channels_rejoin_try_later">Овој канал моментално не е достапен, а ова е истиот линк што веќе го имаш. Обиди се повторно подоцна. Објавите што веќе ги имаш остануваат.</string>
-	<string name="channels_rejoin_trying">Ќе продолжиме да се обидуваме со овој линк. Објавите што веќе ги имаш остануваат.</string>
+	<string name="channels_rejoin_trying">Zerion продолжува да го обидува овој линк. Објавите што веќе ги имаш остануваат.</string>
 	<string name="channels_queued_already_sent">Веќе беше испратено, па не можеше да се избрише.</string>
 	<string name="channels_queued_behind_toast">Ова ќе се испрати по она што претходно го испрати во овој канал.</string>
 	<string name="channels_queued_no_access">Не е испратено. Веќе немаш пристап до овој канал.</string>
@@ -2791,9 +2791,9 @@
 	<string name="tor_debug_country_title">Симулирана земја (само за тестна верзија)</string>
 	<string name="tor_debug_country_none">Без замена</string>
 	<string name="tor_debug_country_hint">Двобуквен код или празно ако не сакаш замена</string>
-	<string name="tor_hidden_services_entry_relay_now">Tor е поврзан, но неговиот прв јазол веќе неколку минути ги одбива повеќето врски, па контактите можеби не можат да те достигнат. Ова често се случува на бавна или преоптоварена мрежа и обично се средува само од себе. Ако продолжи, обиди се со друга мрежа или со мостови во Поставки, Поврзувања.</string>
-	<string name="tor_hidden_services_entry_relay_bridges">Tor е поврзан, но неговиот прв јазол веќе неколку минути ги одбива повеќето врски, па контактите можеби не можат да те достигнат. Ова често се случува на бавна или преоптоварена мрежа и обично се средува само од себе. Ако продолжи, обиди се со друга мрежа или со друг мост во Поставки, Поврзувања.</string>
-	<string name="contact_connection_tor_entry_relay_now">Tor е поврзан, но неговиот прв јазол веќе неколку минути ги одбива повеќето врски. Ова обично се средува само од себе.</string>
+	<string name="tor_hidden_services_entry_relay_now">Tor е поврзан, но неговиот влезен јазол неколку минути не успева да воспостави повеќето врски, па контактите може да не те стигнат. Ова е вообичаено на бавна или оптоварена мрежа и обично се решава само по себе. Ако продолжи, пробај друга мрежа или мостови во Поставки, Врски.</string>
+	<string name="tor_hidden_services_entry_relay_bridges">Tor е поврзан, но неговиот влезен јазол неколку минути не успева да воспостави повеќето врски, па контактите може да не те стигнат. Ова е вообичаено на бавна или оптоварена мрежа и обично се решава само по себе. Ако продолжи, пробај друга мрежа или друг мост во Поставки, Врски.</string>
+	<string name="contact_connection_tor_entry_relay_now">Tor е поврзан, но неговиот влезен јазол неколку минути не успева да воспостави повеќето врски. Ова обично се решава само по себе.</string>
 	<string name="channels_post_comments_count">Коментари: %1$d</string>
 	<string name="channels_post_disappears">Исчезнува %1$s</string>
 	<string name="channels_post_card_parts">%1$s, %2$s</string>
@@ -2929,7 +2929,7 @@
 	<string name="cl_call_delay_chip">Преку Tor очекувај мало доцнење</string>
 	<string name="cl_call_figures_show">прикажи ги податоците за врската</string>
 	<string name="cl_call_figures_hide">скриј ги податоците за врската</string>
-	<string name="cl_call_outgoing_explanation">Tor додава мало доцнење. Повиците одат меѓу вашите два телефона преку Tor, без Zerion сервер помеѓу.</string>
+	<string name="cl_call_outgoing_explanation">Tor додава кратко доцнење. Повиците одат директно меѓу вашите два телефони преку Tor.</string>
 	<string name="cl_call_locked_note">Името на повикувачот останува скриено додека не отклучиш.</string>
 	<string name="cl_call_end">Заврши</string>
 	<string name="cl_call_camera">Камера</string>
@@ -2961,7 +2961,7 @@
 	<string name="sy_status_row_address">Твојата адреса</string>
 	<string name="sy_status_address_published">Објавена</string>
 	<string name="sy_status_address_waiting">Сè уште не е објавена</string>
-	<string name="sy_status_row_relay">Прв Tor реле</string>
+	<string name="sy_status_row_relay">Влезен јазол на Tor</string>
 	<string name="sy_status_relay_failing">Повеќето врски не успеваат</string>
 	<string name="sy_status_relay_fine">Не се забележани проблеми</string>
 	<string name="sy_status_row_bridges">Мостови</string>
@@ -2998,7 +2998,7 @@
 	<string name="sy_transfer_vault_stays_title">Сефот и паричниците остануваат тука</string>
 	<string name="sy_transfer_vault_stays_body">Датотеките од сефот и паричниците не се дел од преносот. Премести ги пред да го избришеш овој профил во Поставки, Профили.</string>
 	<string name="sy_overlay_chip">Допирите се блокирани</string>
-	<string name="sy_overlay_body">Друга апликација се прикажува врз Zerion. За да ја заштити твојата безбедност, Zerion нема да реагира на допири додека таа апликација е одозгора.</string>
+	<string name="sy_overlay_body">Друга апликација црта врз Zerion. Zerion ги игнорира допирите додека таа апликација е одозгора.</string>
 	<string name="sy_overlay_apps_header">Овие апликации можеби се прикажуваат одозгора</string>
 	<string name="sy_overlay_app_caption">Може да се прикажува врз други апликации</string>
 	<string name="sy_overlay_review_hint">Прегледај ги апликациите за да ја најдеш онаа што е одговорна.</string>
@@ -3012,7 +3012,7 @@
 	<string name="hm_card_percent">%1$d%%</string>
 	<string name="hm_card_tor_body">Сега можеш да читаш и пишуваш. Пораките заминуваат штом Tor ќе се поврзе и твојот контакт ќе биде достапен.</string>
 	<string name="hm_card_network_caption">Мрежа</string>
-	<string name="hm_card_network_body">Ништо не е изгубено. Твоите пораки остануваат на овој телефон и Zerion продолжува да се обидува да ги испрати.</string>
+	<string name="hm_card_network_body">Твоите пораки остануваат на овој телефон, а Zerion продолжува да се обидува да ги испрати.</string>
 	<string name="hm_card_offline_caption">Офлајн режим</string>
 	<string name="hm_card_offline_title">Tor е запрен</string>
 	<string name="hm_card_offline_mesh_on">Офлајн mesh мрежата работи. Достапни се само контакти во близина.</string>
@@ -3030,7 +3030,7 @@
 	<string name="hm_empty_heading_paused">Поврзувањата се паузирани.\nДодај го својот прв контакт во близина.</string>
 	<string name="hm_empty_heading_clock">Провери го часовникот на овој телефон.\nПотоа додај го својот прв контакт.</string>
 	<string name="hm_empty_heading_plain">Додај го својот прв контакт.</string>
-	<string name="hm_empty_body">Zerion нема именик ни телефонска книга, па никој не може да те најде. Секој контакт го додаваш сам: во живо, со покана или преку запознавање од некој контакт.</string>
+	<string name="hm_empty_body">Никој не може да те пребара во Zerion. Секој контакт го додаваш сам: лично, со покана или преку запознавање од контакт.</string>
 	<string name="hm_empty_scan_title">Скенирај во живо</string>
 	<string name="hm_empty_scan_caption">Најбезбедно</string>
 	<string name="hm_empty_invite_title">Испрати линк за покана</string>
@@ -3039,7 +3039,7 @@
 	<string name="hm_setup_label_nickname">Прекар</string>
 	<string name="hm_setup_label_password">Лозинка</string>
 	<string name="hm_setup_label_confirm">Потврди ја лозинката</string>
-	<string name="hm_setup_no_recovery_title">Без обновување, намерно</string>
+	<string name="hm_setup_no_recovery_title">Нема обновување на лозинката</string>
 	<string name="hm_doze_heading">Остани достапен и со исклучен екран.</string>
 	<string name="hm_doze_body">За да прима пораки, Zerion мора да остане поврзан во заднина. Android ќе те праша да дозволиш Zerion да работи без ограничувања на батеријата.</string>
 	<string name="hm_doze_allowed_title">Дозволено</string>
@@ -3156,19 +3156,19 @@
 	<string name="vt_generator_regenerate">Генерирај повторно</string>
 	<string name="vt_home_subtitle">Шифрирано на овој телефон</string>
 	<string name="vt_home_autolock">Автоматско заклучување, %1$s</string>
-	<string name="vt_home_wallets_title">Паричници, самостојно чување</string>
-	<string name="vt_home_wallets_note">Клучевите на паричниците остануваат на овој телефон. Zerion не може да ги види, премести или врати твоите средства.</string>
+	<string name="vt_home_wallets_title">Паричници</string>
+	<string name="vt_home_wallets_note">Самостојно чување: клучевите остануваат на овој телефон. Zerion нема пристап до твоите средства и не може да ги врати.</string>
 	<string name="vt_self_custody">Самостојно чување</string>
-	<string name="vt_chooser_subtitle">Клучевите се создаваат на овој телефон и остануваат во сефот.</string>
-	<string name="vt_chooser_bitcoin_about">Се поврзува преку Tor освен ако не го промениш тоа во паричникот. Чува една адреса за примање додека не допреш Нова адреса.</string>
+	<string name="vt_chooser_subtitle">Клучевите се создаваат и чуваат на овој телефон.</string>
+	<string name="vt_chooser_bitcoin_about">Се поврзува преку Tor освен ако не го смениш во паричникот. Чува една адреса за примање додека не се плати или не допреш Нова адреса.</string>
 	<string name="vt_chooser_monero_about">Фраза за обновување од 25 зборови. Се синхронизира со Monero јазол.</string>
 	<string name="vt_chooser_monero_about_tor">Фраза за обновување од 25 зборови. Се синхронизира со Monero јазол преку Tor.</string>
 	<string name="vt_chooser_monero_about_direct">Фраза за обновување од 25 зборови. Се синхронизира со Monero јазолот што го постави, без Tor.</string>
 	<string name="vt_custody_title">Zerion никогаш не ги држи твоите средства</string>
-	<string name="vt_custody_body">Никој друг не може да ги види, премести, замрзне или врати. Ако ги изгубиш телефонот и фразата за обновување, средствата се изгубени.</string>
+	<string name="vt_custody_body">Ако го изгубиш телефонот и фразата за обновување, средствата се изгубени.</string>
 	<string name="vt_create_title">Заштити го овој паричник</string>
 	<string name="vt_create_subtitle">Дај му име на паричникот и посебна лозинка.</string>
-	<string name="vt_create_password_note">Ја внесуваш оваа лозинка за да го отвориш паричникот. Никој не може да ја ресетира. Ако ја заборавиш, фразата за обновување е единствениот начин назад.</string>
+	<string name="vt_create_password_note">Го отвора овој паричник. Не може да се ресетира: ако ја заборавиш, само фразата за обновување го враќа паричникот.</string>
 	<string name="vt_create_info_monero">Новиот паричник го почнува скенирањето од пред неколку дена, а не од почетокот на синџирот, па првата синхронизација е кратка. Фразата за обновување се прикажува откако ќе допреш Создај.</string>
 	<string name="vt_create_info_bitcoin">Фразата за обновување се прикажува откако ќе допреш Создај. Запиши ја, тоа е единствената резервна копија.</string>
 	<string name="vt_network_btc_tor">Bitcoin, преку Tor</string>
@@ -3459,4 +3459,61 @@
 		<item quantity="one">%d поставка е рачно променета и сега е помалку строга.</item>
 		<item quantity="other">%d поставки се рачно променети и сега се помалку строги.</item>
 	</plurals>
+	<string name="sp_starting">Zerion се стартува</string>
+	<string name="uw_home_wallet_locked">Заклучено</string>
+	<string name="uw_pill_locked">Заклучено</string>
+	<string name="uw_type_pin">PIN</string>
+	<string name="uw_type_password">Лозинка</string>
+	<string name="uw_unlock">Отклучи</string>
+	<string name="uw_confirm_hint">Внеси повторно</string>
+	<string name="uw_current_hint">Сегашна лозинка</string>
+	<string name="uw_field_required">Ова поле е задолжително.</string>
+	<string name="uw_password_empty">Внеси ја лозинката на паричникот.</string>
+	<string name="uw_new_pin_hint">Нов PIN, најмалку 4 цифри</string>
+	<string name="uw_new_password_hint">Нова лозинка, најмалку 6 знаци</string>
+	<string name="uw_too_short_pin">Користи најмалку 4 цифри.</string>
+	<string name="uw_too_short_password">Користи најмалку 6 знаци.</string>
+	<string name="uw_mismatch">Двата внесови не се совпаѓаат.</string>
+	<string name="uw_wallet_name_hint">Име на паричникот</string>
+	<string name="uw_wallet_password_label">Лозинка на паричникот</string>
+	<string name="uw_wallet_password_hint">Лозинка на паричникот</string>
+	<string name="uw_wallet_open">Отвори паричник</string>
+	<string name="uw_wallet_open_subtitle">Внеси ја лозинката на овој паричник за да го отвориш.</string>
+	<string name="uw_xmr_delete_subtitle">Внеси ја лозинката на %1$s за да го избришеш од овој телефон.</string>
+	<string name="uw_section_btc_title">Bitcoin паричници</string>
+	<string name="uw_section_xmr_title">Monero паричници</string>
+	<string name="uw_section_label_pin">PIN на паричниците</string>
+	<string name="uw_section_label_password">Лозинка на паричниците</string>
+	<string name="uw_section_setup_subtitle">Избери PIN или лозинка за овие паричници. Се бара секогаш кога ги отвораш откако сефот ќе се заклучи. Не ја користи повторно лозинката на сефот.</string>
+	<string name="uw_section_setup_label">Нов PIN или лозинка</string>
+	<string name="uw_section_setup_note">По 3 погрешни внесови паричниците се заклучуваат, а секој следен обид чека подолго.</string>
+	<string name="uw_section_setup_button">Постави и продолжи</string>
+	<string name="uw_section_verify_pin">Внеси го PIN-от на паричниците за да ги видиш салдата и да ги отвориш овие паричници.</string>
+	<string name="uw_section_verify_password">Внеси ја лозинката на паричниците за да ги видиш салдата и да ги отвориш овие паричници.</string>
+	<string name="uw_section_pin_hint">PIN на паричниците</string>
+	<string name="uw_section_password_hint">Лозинка на паричниците</string>
+	<string name="uw_section_empty">Внеси го PIN-от или лозинката.</string>
+	<string name="uw_section_wrong">Погрешен PIN или лозинка.</string>
+	<string name="uw_section_change_action">Промени го PIN-от или лозинката на паричниците</string>
+	<string name="uw_section_change_title">Промени PIN или лозинка</string>
+	<string name="uw_section_change_button">Промени</string>
+	<string name="uw_section_current_pin_hint">Сегашен PIN</string>
+	<string name="uw_section_current_password_hint">Сегашна лозинка</string>
+	<string name="uw_section_changed">PIN-от или лозинката е променет</string>
+	<string name="uw_section_relocked">Премногу обиди. Паричниците се заклучени.</string>
+	<string name="uw_btc_send_available_pill">Достапно %1$s</string>
+	<string name="uw_btc_address_ok">Важечка Bitcoin адреса</string>
+	<string name="uw_btc_max_helper">Го испраќа целото твое салдо. Мрежната провизија се одзема од овој износ, а точниот износ го гледаш пред да испратиш.</string>
+	<string name="uw_btc_send_note">Следниот чекор ја прикажува точната мрежна провизија и вкупниот износ пред да се испрати нешто.</string>
+	<string name="uw_btc_review_all_note">Макс.: мрежната провизија се одзема од твоето салдо, па плаќањето е малку помало од салдото.</string>
+	<string name="uw_btc_review_cred_hint">Внеси го PIN-от или лозинката на паричниците за да ја потпишеш и испратиш точно оваа трансакција.</string>
+	<string name="uw_btc_signing">Се потпишува и испраќа…</string>
+	<string name="uw_btc_send_uncertain_title">Исходот од испраќањето е непознат</string>
+	<string name="uw_btc_send_failed_title">Не е испратено</string>
+	<string name="uw_btc_txid_copied">ID на трансакцијата е копиран</string>
+	<string name="uw_btc_receive_pill">Bitcoin адреса</string>
+	<string name="uw_btc_receive_kicker">Твојата адреса</string>
+	<string name="uw_btc_receive_note">Дај му на секој платец нова адреса за да не се поврзуваат нивните плаќања.</string>
+	<string name="uw_btc_delete_subtitle_pin">Внеси го PIN-от на паричниците за да го избришеш овој паричник од овој телефон. Ова не може да се врати.</string>
+	<string name="uw_btc_delete_subtitle_password">Внеси ја лозинката на паричниците за да го избришеш овој паричник од овој телефон. Ова не може да се врати.</string>
 </resources>

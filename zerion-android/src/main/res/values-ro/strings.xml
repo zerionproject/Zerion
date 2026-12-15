@@ -2,10 +2,10 @@
 <resources>
   
   <string name="setup_title">Bun venit la Zerion</string>
-  <string name="setup_name_explanation">Pseudonimul dvs. va fi afișat lângă orice conținut postat. Nu îl veți putea modifica după crearea contului.</string>
+	<string name="setup_name_explanation">Se afișează împreună cu tot ce postați. Nu poate fi schimbat mai târziu.</string>
   <string name="setup_next">Înainte</string>
   <string name="setup_password_intro">Alegeți o parolă</string>
-  <string name="setup_password_explanation">Contul dvs. Zerion este stocat criptat pe dispozitivul dvs., nu în cloud. Dacă uitați parola sau dezinstalați Zerion, nu există nicio modalitate de a recupera contul. Alegeți o parolă lungă și greu de ghicit, cum ar fi patru cuvinte aleatorii sau zece litere, numere și simboluri aleatorii.</string>
+	<string name="setup_password_explanation">Nu există copie în cloud și nici resetare a parolei. Dacă uitați parola sau dezinstalați Zerion, contul este pierdut.\n\nFolosiți patru sau mai multe cuvinte aleatorii, sau zece sau mai multe litere, cifre și simboluri aleatorii.</string>
   <string name="dnkm_doze_intro">Pentru a primi mesaje, aplicația Zerion trebuie să ruleze în fundal.</string>
   <string name="dnkm_doze_explanation">Pentru a primi mesaje, Zerion trebuie să ruleze în fundal. Pentru ca acest lucru să se întâmple, dezactivați optimizarea bateriei.</string>
   <string name="choose_nickname">Alegeți pseudonimul dvs.</string>
@@ -39,7 +39,7 @@
   <string name="sign_in_button">Autentificare</string>
   <string name="forgotten_password">V-ați uitat parola?</string>
   <string name="dialog_title_lost_password">Parolă uitată</string>
-  <string name="dialog_message_lost_password">Contul dvs. Zerion este stocat criptat pe dispozitivul dvs., nu în cloud, așa că nu vă putem reseta parola. Doriți să ștergeți totul și să o luați de la capăt?\n\nAtenție: astfel se șterge tot ce păstrează Zerion pe acest dispozitiv, fiecare profil cu identitățile, contactele și mesajele sale, seiful și portofelele, iar acțiunea nu poate fi anulată. Fondurile din portofele vor putea fi apoi restaurate doar cu fraza lor de recuperare.</string>
+	<string name="dialog_message_lost_password">Contul dvs. este stocat criptat pe acest dispozitiv, nu în cloud, deci parola nu poate fi resetată. Ștergeți totul și o luați de la capăt?\n\nAtenție: astfel se șterge tot ce păstrează Zerion pe acest dispozitiv, fiecare profil cu identitățile, contactele și mesajele sale, seiful și portofelele, iar acțiunea nu poate fi anulată. Fondurile din portofele vor putea fi apoi restaurate doar din fraza lor de recuperare.</string>
   <string name="startup_failed_activity_title">Eroare de pornire Zerion</string>
   <string name="startup_failed_db_error">Zerion nu a reușit să deschidă baza de date care conține contul, contactele și mesajele dvs.\n\nRealizați un upgrade la cea mai recentă versiune a aplicației și încercați din nou sau configurați un cont nou alegând „V-ați uitat parola?” în momentul solicitării parolei.</string>
   <string name="startup_failed_data_too_old_error">Contul dvs. a fost creat cu o versiune veche a acestei aplicații și nu poate fi deschis cu această versiune. Trebuie fie să reinstalați versiunea veche, fie să creați un cont nou selectând „V-ați uitat parola?” în momentul solicitării parolei.</string>
@@ -361,7 +361,7 @@
   <string name="network_settings_title">Conexiuni</string>
   <string name="wifi_setting">Conectare la contacte prin aceeași rețea Wi-Fi</string>
   <string name="tor_enable_title">Conectare la contacte prin internet</string>
-  <string name="tor_enable_summary">Toate conexiunile se fac prin rețeaua Tor pentru protejarea confidențialității</string>
+	<string name="tor_enable_summary">Toate conexiunile trec prin rețeaua Tor</string>
   <string name="tor_network_setting">Metoda de conectare la rețeaua Tor</string>
   <string name="tor_network_setting_automatic">Automat, în funcție de locație</string>
   <string name="tor_network_setting_without_bridges">Folosiți Tor fără punți</string>
@@ -377,7 +377,7 @@
   
   <string name="security_settings_title">Securitate</string>
   <string name="pref_lock_title">Blocare aplicație</string>
-  <string name="pref_lock_summary">Folosiți blocarea ecranului dispozitivului pentru protejarea Zerion cand sunteți autentificat</string>
+	<string name="pref_lock_summary">Opțional. Cere blocarea ecranului sau datele biometrice ale telefonului când redeschideți Zerion. Este separat de parola contului și nu schimbă criptarea. Cât timp este blocat, Zerion rămâne autentificat și conectat; deconectați-vă ca să închideți contul.</string>
   <string name="pref_lock_keys_summary">Blocarea aplicației blochează ecranul și seiful, dar contul rămâne deschis până la deconectare. Deconectare sau Ieșire șterg cheile din memorie.</string>
   <string name="pref_lock_disabled_summary">Pentru a utiliza această funcție, setați blocarea ecranului dispozitivului dvs.</string>
   <string name="pref_lock_timeout_title">Durata de inactivitate până la blocarea ecranului</string>
@@ -455,7 +455,7 @@
   
   <string name="link_warning_title">Avertisment privind un link</string>
   <string name="link_warning_intro">Urmează să deschideți linkul următor cu o aplicație externă.</string>
-  <string name="link_warning_text">Acest lucru poate duce la identificarea dvs. Gândiți-vă dacă aveți încredere în persoana care v-a trimis acest link și luați în considerare deschiderea acestuia cu browserul Tor.</string>
+	<string name="link_warning_text">Deschiderea lui vă poate dezvălui adresa IP. Deschideți-l doar dacă aveți încredere în expeditor sau folosiți Tor Browser.</string>
   <string name="link_warning_open_link">Deschideți link</string>
   
   <string name="close">Închideți</string>
@@ -563,17 +563,17 @@
 	<string name="wallet_connecting_tor">Se conectează prin Tor…</string>
 	<string name="wallet_settings_title">Setări portofel</string>
 	<string name="wallet_settings_currency">Moneda de afișare</string>
-	<string name="wallet_settings_nodes">Server Bitcoin</string>
+	<string name="wallet_settings_nodes">Nod Electrum</string>
 	<string name="wallet_settings_rename">Redenumește portofelul</string>
 	<string name="wallet_settings_change_pw">Schimbă parola portofelului</string>
-	<string name="wallet_node_add">Adaugă server</string>
+	<string name="wallet_node_add">Adăugați un nod</string>
 	<string name="wallet_node_remove">Elimină</string>
-	<string name="wallet_node_options">Server selectat</string>
+	<string name="wallet_node_options">Nodul selectat</string>
 	<string name="wallet_node_host">Gazdă</string>
 	<string name="wallet_node_port">Port</string>
 	<string name="wallet_node_default">Implicit</string>
-	<string name="wallet_node_reachable">Server accesibil</string>
-	<string name="wallet_node_unreachable">Serverul nu a răspuns</string>
+	<string name="wallet_node_reachable">Nod accesibil</string>
+	<string name="wallet_node_unreachable">Nodul nu a răspuns</string>
 	<string name="wallet_node_invalid">Introdu o gazdă și un port</string>
 	<string name="wallet_rename_title">Redenumește portofelul</string>
 	<string name="wallet_change_pw_title">Schimbă parola portofelului</string>
@@ -581,7 +581,7 @@
 	<string name="wallet_pw_changed">Parolă schimbată</string>
 	<string name="wallet_send_bad_address">Adresă Bitcoin invalidă</string>
 	<string name="wallet_receive_new">Adresă nouă</string>
-	<string name="wallet_node_hint">Atinge un server pentru a-l folosi. Apasă lung pe un server personalizat pentru a-l elimina.</string>
+	<string name="wallet_node_hint">Atingeți un nod ca să îl folosiți. Țineți apăsat pe un nod propriu ca să îl eliminați.</string>
 	<string name="wallet_settings_sp">Silent Payments</string>
 	<string name="wallet_sp_balance">Detectat: %1$s</string>
 	<string name="wallet_sp_scanned">Scanat până la blocul %1$d</string>
@@ -593,7 +593,7 @@
 	<string name="wallet_sp_birthday_hint">Bloc de start (opțional)</string>
 	<string name="wallet_sp_scanning">Se scanează prin Tor…</string>
 	<string name="wallet_sp_move_hint">Adresa Bitcoin către care se mută fondurile</string>
-	<string name="bg_conn_always_summary">Recomandat. Zerion rămâne accesibil, astfel încât mesajele, mesajele de grup și actualizările canalelor pot sosi cât timp aplicația rulează în fundal.</string>
+	<string name="bg_conn_always_summary">Recomandat. Mesajele, mesajele de grup și actualizările canalelor ajung cât timp Zerion rulează în fundal.</string>
 	<string name="bg_conn_always_title">Mereu conectat</string>
 	<string name="bg_conn_open_summary">Zerion se conectează cât timp aplicația este deschisă și își oprește conexiunile când o părăsiți. Redeschideți Zerion pentru a vă reconecta.</string>
 	<string name="bg_conn_open_title">Doar cât timp Zerion este deschis</string>
@@ -606,10 +606,10 @@
 	<string name="i2p_direct_reseed_summary">Doar dacă Tor este blocat acolo unde vă aflați</string>
 	<string name="i2p_direct_reseed_title">Inițializare fără Tor</string>
 	<string name="i2p_direct_reseed_warning_confirm">Permiteți inițializarea directă</string>
-	<string name="i2p_direct_reseed_warning_message">Activați această opțiune doar dacă Tor este blocat și nu se poate conecta acolo unde vă aflați. Cât timp rămâne activată, de fiecare dată când Tor nu se poate conecta la pornirea I2P, Zerion va contacta direct un mic set de servere de inițializare I2P cunoscute, prin HTTPS și cu verificarea semnăturilor. Fiecare astfel de conexiune le dezvăluie acestor servere că dispozitivul dvs. folosește I2P. După o inițializare reușită, I2P funcționează singur, iar Zerion continuă să folosească Tor ori de câte ori Tor funcționează. Această permisiune rămâne activă până când o dezactivați. Lăsați-o dezactivată dacă nu sunteți supus cenzurii.</string>
+	<string name="i2p_direct_reseed_warning_message">Activați asta doar dacă Tor este blocat acolo unde vă aflați. Cât timp este activată și Tor nu se poate conecta când pornește I2P, Zerion contactează direct, prin HTTPS, un mic set de gazde de pornire I2P cunoscute, cu verificarea semnăturilor. Fiecare astfel de conexiune arată acestor gazde că acest dispozitiv folosește I2P. După pornire, I2P rulează singur, iar Zerion continuă să folosească Tor atunci când funcționează. Rămâne activată până o dezactivați.</string>
 	<string name="i2p_direct_reseed_warning_title">Porniți I2P fără Tor?</string>
 	<string name="i2p_enable_warning_confirm">Activați I2P</string>
-	<string name="i2p_enable_warning_message">I2P este o a doua rețea de anonimizare pe care o puteți folosi alături de Tor. Mesajele dvs. rămân criptate, așa că nimeni nu poate citi ce trimiteți sau cu cine vorbiți. Dar, spre deosebire de Tor, I2P nu vă ascunde adresa IP: rețeaua sau furnizorul dvs. de internet pot vedea că acest dispozitiv folosește I2P, doar faptul că îl folosiți, niciodată conținutul. Tor rămâne mereu activ. Activați I2P doar dacă este acceptabil ca rețeaua dvs. să vadă că îl folosiți.</string>
+	<string name="i2p_enable_warning_message">I2P este o a doua rețea de anonimitate care rulează alături de Tor. Spre deosebire de Tor, I2P nu vă ascunde adresa IP. Rețeaua sau furnizorul dvs. de internet poate vedea că acest dispozitiv folosește I2P, dar nu și conținutul. Tor rămâne activat. Activați I2P doar dacă este acceptabil ca rețeaua dvs. să vadă asta.</string>
 	<string name="i2p_enable_warning_title">Activați I2P?</string>
 	<string name="i2p_info_message">I2P este o rețea de anonimizare alternativă la Tor, cu un router integrat. Tor rămâne activ ca bază; I2P este un supliment opțional.</string>
 	<string name="i2p_toggle_summary">Rutare și prin rețeaua I2P</string>
@@ -674,11 +674,11 @@
 		<item quantity="other">%1$d de punți personalizate</item>
 	</plurals>
 	<string name="tor_custom_bridges_title">Punți personalizate</string>
-	<string name="tor_hidden_services_active">Conexiune securizată prin serviciile onion Tor</string>
+	<string name="tor_hidden_services_active">Conectat prin serviciile onion Tor</string>
 	<string name="tor_hidden_services_clock_skew">Ceasul dispozitivului este greșit, așa că Tor nu vă poate publica adresa. Setați data, ora și fusul orar pe automat, apoi reconectați-vă.</string>
 	<string name="tor_hidden_services_connecting">Se conectează la serviciile onion Tor…</string>
 	<string name="tor_hidden_services_publishing">Se publică adresa dvs. în rețeaua Tor…</string>
-	<string name="tor_info_message">Zerion trimite toată mesageria online prin rețeaua Tor. Conexiunile Bluetooth cu contactele din apropiere și un nod de portofel direct sau local, dacă ați configurat unul, nu folosesc Tor.\n\nModul automat vă deduce țara din cartela SIM sau din rețeaua mobilă, ori din setarea de limbă a telefonului când nu există cartelă SIM, și folosește punțile integrate obfs4 și simple în țările cunoscute pentru blocarea Tor. Punțile ascund de rețeaua dvs. faptul că folosiți Tor, dar unele implică alte părți: punțile snowflake ajung la un broker printr-o rețea de livrare de conținut, solicită adresa dvs. de la servere STUN publice și apoi vă transportă traficul prin proxy-uri voluntare, care vă văd adresa IP; punțile meek trec printr-o rețea de livrare de conținut. Acestea două sunt folosite doar după ce ați fost de acord la o întrebare, iar răspunsul poate fi schimbat din Servicii ajutătoare. Alegeți „Folosiți Tor fără punți” sau adăugați propriile punți pentru a evita complet aceste punți.</string>
+	<string name="tor_info_message">Zerion trimite toată mesageria online prin rețeaua Tor. Conexiunile Bluetooth cu contactele din apropiere și un nod direct sau local al portofelului, dacă îl configurați, nu folosesc Tor.\n\nModul automat ghicește țara dvs. după cartela SIM sau rețeaua mobilă, sau după limba setată pe telefon când nu există cartelă SIM. În țările cunoscute că blochează Tor, folosește punți obfs4 încorporate și punți simple. Punțile ascund față de rețeaua dvs. că folosiți Tor, dar unele adaugă alte părți. Punțile Snowflake ajung la un broker printr-o rețea de livrare de conținut, cer adresa dvs. unor servicii STUN publice și apoi trec traficul dvs. prin proxy-uri ale unor voluntari, care vă văd adresa IP. Punțile meek trec printr-o rețea de livrare de conținut. Aceste două sunt folosite doar după ce acceptați o solicitare, iar răspunsul poate fi schimbat în Servicii ajutătoare. Alegeți \'Folosiți Tor fără punți\' ca să evitați complet punțile, sau adăugați propriile punți.</string>
 	<string name="tor_onion_copied">Adresa onion a fost copiată</string>
 	<string name="tor_onion_copy">Copiați</string>
 	<string name="tor_onion_share_label">Adresa onion Zerion</string>
@@ -814,7 +814,7 @@
 	<string name="wallet_err_balance_after_fee">Soldul este prea mic pentru a trimite după scăderea comisionului</string>
 	<string name="wallet_err_dust">Suma este sub limita de praf (dust)</string>
 	<string name="wallet_err_insufficient">Sold insuficient pentru sumă plus comision</string>
-	<string name="wallet_err_fee_too_low">Comisionul este sub minimul necesar pentru retransmiterea în rețea</string>
+	<string name="wallet_err_fee_too_low">Comision sub minimul rețelei</string>
 	<string name="wallet_err_oracle_unreachable">Sursa de scanare nu a putut fi accesată prin Tor</string>
 	<string name="wallet_err_sp_self_check">Autoverificarea Silent Payments a eșuat</string>
 	<string name="wallet_err_sp_none">Nu s-au găsit plăți Silent Payments necheltuite</string>
@@ -863,7 +863,7 @@
 		<item quantity="other">%d de secunde</item>
 	</plurals>
 	<string name="donation_title">Vă place aplicația?</string>
-	<string name="donation_subtitle">Donațiile mențin Zerion gratuit, privat și independent.</string>
+	<string name="donation_subtitle">Zerion este gratuit și finanțat din donații.</string>
 	<string name="donation_button_donate">Susțineți Zerion</string>
 	<string name="donation_button_later">Poate mai târziu</string>
 	<string name="donation_url_label">Link de donație</string>
@@ -884,8 +884,8 @@
 	<string name="link_unsupported">Link neacceptat</string>
 	<string name="link_host_other_alphabet">Adresa folosește litere dintr-un alt alfabet.</string>
 	<string name="link_host_other_alphabet_mark">(litere dintr-un alt alfabet)</string>
-	<string name="settings_support_summary">Ajutați ca Zerion să rămână gratuit și privat</string>
-	<string name="setup_password_subtitle">Această parolă de criptare a contului este obligatorie. Ea protejează contul și baza de date locale criptate de pe acest dispozitiv. Alegeți o parolă puternică și unică.</string>
+	<string name="settings_support_summary">Ajutați la finanțarea Zerion</string>
+	<string name="setup_password_subtitle">Această parolă vă criptează contul pe acest dispozitiv.</string>
 	<string name="settings_developer_section_header">DEZVOLTATOR</string>
 	<string name="settings_change_avatar">Schimbați avatarul</string>
 	<string name="display_settings_summary">Limbă și temă</string>
@@ -943,9 +943,9 @@
 	<string name="vault_password_add_action">Adăugați o parolă</string>
 	<string name="vault_document_add_action">Adăugați un document</string>
 	<string name="vault_passwords_empty_title">Nicio parolă salvată</string>
-	<string name="vault_passwords_empty_subtitle">Atingeți + pentru a adăuga parole securizate</string>
+	<string name="vault_passwords_empty_subtitle">Atingeți + pentru a adăuga o parolă</string>
 	<string name="vault_documents_empty_title">Niciun document</string>
-	<string name="vault_documents_empty_subtitle">Atingeți + pentru a adăuga documente securizate</string>
+	<string name="vault_documents_empty_subtitle">Atingeți + pentru a adăuga un document</string>
 	<string name="vault_search_hint">Căutați</string>
 	<string name="vault_sort_name">Sortare: A-Z</string>
 	<string name="vault_sort_recent">Sortare: recente</string>
@@ -975,7 +975,7 @@
 	<string name="vault_settings_info_keystore">Stocarea cheilor: Android Keystore</string>
 	<string name="vault_settings_info_items_count">Total elemente: %1$d</string>
 	<string name="settings_about_summary">Versiunea aplicației și informații</string>
-	<string name="vault_setup_subtitle">Creați o parolă sigură pentru a vă proteja seiful</string>
+	<string name="vault_setup_subtitle">Alegeți o parolă pentru seif</string>
 	<string name="vault_unlock_subtitle">Introduceți parola pentru deblocare</string>
 	<string name="vault_doc_preview_unavailable_title">Previzualizare indisponibilă</string>
 	<string name="vault_doc_preview_unavailable_message">Acest tip de fișier nu poate fi deschis în seif. Îl puteți totuși păstra aici.</string>
@@ -1023,7 +1023,7 @@
 	<string name="dialog_title_max_attempts">Numărul maxim de încercări a fost depășit</string>
 	<string name="dialog_message_max_attempts">Prea multe încercări eșuate de autentificare. Toate datele vor fi șterse din motive de securitate.</string>
 	<string name="dialog_button_understand">Am înțeles</string>
-	<string name="startup_failed_database_corrupt">Baza de date s-a deteriorat și nu poate fi recuperată.\n\nPentru securitatea dvs., Zerion nu stochează copii de rezervă ale datelor dvs. Va trebui să configurați un cont nou alegând „V-ați uitat parola?” la solicitarea parolei.\n\nAcest lucru se poate întâmpla după o oprire neașteptată sau o defecțiune a spațiului de stocare.</string>
+	<string name="startup_failed_database_corrupt">Baza dvs. de date este coruptă și nu poate fi recuperată.\n\nZerion nu păstrează copii de siguranță ale datelor dvs. Configurați un cont nou alegând \'V-ați uitat parola?\' la ecranul parolei.\n\nAsta se poate întâmpla după o oprire neașteptată sau o defecțiune a stocării.</string>
 	<string name="chats_button">Conversații</string>
 	<string name="chat_type_group">Grup</string>
 	<string name="chat_type_channel">Canal</string>
@@ -1457,7 +1457,7 @@
 	<string name="verified_contact">Verificat</string>
 	<string name="verify_to_send_media_banner">Verificați acest contact pentru a trimite stickere și atașamente</string>
 	<string name="verify_to_send_media_title">Verificați mai întâi acest contact</string>
-	<string name="verify_to_send_media_message">Pentru siguranța dvs., atașamentele, stickerele și mesajele vocale pot fi trimise doar contactelor pe care le-ați adăugat chiar dvs. sau pe care le-ați verificat. Acest contact v-a fost prezentat. Deschideți informațiile contactului pentru a compara numerele de siguranță.</string>
+	<string name="verify_to_send_media_message">Atașamentele, stickerele și mesajele vocale se pot trimite doar contactelor pe care le-ați adăugat singur sau le-ați verificat. Acest contact v-a fost prezentat. Deschideți informațiile contactului ca să comparați numerele de siguranță.</string>
 	<string name="own_link_changed">Linkul dvs. s-a schimbat după ce ați adăugat pe altcineva. Trimiteți-i persoanei noul link și încercați din nou.</string>
 	<string name="identity_mark_verified">Marcați ca verificat</string>
 	<string name="identity_mark_verified_title">Marcați acest contact ca verificat?</string>
@@ -1706,7 +1706,7 @@
 	<string name="dialog_message_key_files_damaged">Fișierul care conține cheia contului dvs. este deteriorat, iar copia lui de rezervă nu poate fi confirmată ca fiind cea actuală, așa că Zerion nu a folosit-o. Parola dvs. nu a fost verificată și nu s-a șters nimic.</string>
 	<string name="dialog_title_password_change_unconfirmed">Schimbarea parolei nu este confirmată</string>
 	<string name="dialog_message_password_change_unconfirmed">Spațiul de stocare al dispozitivului a raportat erori, așa că Zerion nu poate confirma ce parolă vă deblochează acum contul. Țineți Zerion deschis, eliberați spațiu și schimbați din nou parola. Dacă vi se cere parola înainte ca acest lucru să reușească, încercați mai întâi parola nouă și apoi pe cea actuală.</string>
-	<string name="panic_app_none_installed">Momentan nu este instalată nicio aplicație de buton de panică. Pentru a activa această funcție, puteți instala Ripple (Panic Button) din F-Droid sau din alte surse de încredere.</string>
+	<string name="panic_app_none_installed">Nu este instalată nicio aplicație pentru butonul de panică. Ripple (Panic Button) este disponibilă pe F-Droid.</string>
 	<string name="notify_channel_posts_setting_title">Canale</string>
 	<string name="notify_channel_posts_setting_summary">Afișați alerte pentru postările și comentariile noi din canale</string>
 	<string name="notify_channel_posts_setting_summary_26">Configurați alertele pentru postările și comentariile noi din canale</string>
@@ -1767,7 +1767,7 @@
 	<string name="vault_note_saved">Notița a fost salvată în siguranță</string>
 	<string name="vault_note_deleted">Notiță ștearsă</string>
 	<string name="vault_wipe_title">Ștergeți seiful</string>
-	<string name="vault_wipe_message">Aceasta va șterge definitiv toate datele din seif. Sunteți absolut sigur?</string>
+	<string name="vault_wipe_message">Aceasta va șterge definitiv toate datele din seif. Continuați?</string>
 	<string name="vault_wipe_confirm">Da, ștergeți tot</string>
 	<string name="vault_wipe_confirm_title">Confirmare finală</string>
 	<string name="vault_wipe_confirm_message">Tastați „%1$s” pentru a confirma ștergerea seifului:</string>
@@ -1837,7 +1837,7 @@
 	<string name="wipe_password_summary_enabled">Parola de ștergere este activă</string>
 	<string name="wipe_password_summary_disabled">Nicio parolă de ștergere setată</string>
 	<string name="wipe_password_dialog_title">Setați parola de ștergere</string>
-	<string name="wipe_password_dialog_message">Introduceți o parolă care, dacă este introdusă oriunde vi se cere parola contului, șterge imediat toate datele de pe acest dispozitiv. Aceasta este o funcție de securitate pentru protejarea datelor dvs. în situații de urgență.</string>
+	<string name="wipe_password_dialog_message">Introduceți o parolă care șterge imediat toate datele de pe acest dispozitiv când este introdusă la orice solicitare de parolă a unui cont.</string>
 	<string name="wipe_password_enter">Introduceți parola de ștergere</string>
 	<string name="wipe_password_confirm">Confirmați parola de ștergere</string>
 	<string name="wipe_password_mismatch">Parolele nu sunt identice</string>
@@ -1895,7 +1895,7 @@
 	<string name="vault_settings_enter_current_password">Introduceți parola actuală</string>
 	<string name="vault_settings_password_changed">Parola a fost schimbată</string>
 	<string name="vault_settings_clipboard_timeout_title">Interval de golire a clipboardului</string>
-	<string name="vault_export_message">Creați o copie de rezervă criptată a seifului. Va trebui să setați o parolă pentru fișierul copiei de rezervă.</string>
+	<string name="vault_export_message">Creează o copie de siguranță criptată a seifului, protejată de o parolă pe care o setați.</string>
 	<string name="vault_export_action">Exportați</string>
 	<string name="vault_export_password_title">Setați parola de export</string>
 	<string name="vault_export_password_message">Introduceți o parolă pentru a cripta copia de rezervă a seifului</string>
@@ -1906,7 +1906,7 @@
 	<string name="vault_document_open_error">Documentul nu poate fi deschis: activitatea nu este pregătită</string>
 	<string name="vault_document_details_title">Detaliile documentului</string>
 	<string name="vault_document_export_warning_title">Avertisment de securitate</string>
-	<string name="vault_document_export_warning_message">Exportul salvează o copie NECRIPTATĂ într-o locație pe care o alegeți în pasul următor.\n\n• Fișierul NU va fi criptat\n• Alte aplicații îl pot accesa\n• Fișierul rămâne după export\n\nContinuați?</string>
+	<string name="vault_document_export_warning_message">Exportul salvează o copie necriptată într-o locație pe care o alegeți apoi. Alte aplicații o pot citi și rămâne acolo după export.\n\nContinuați?</string>
 	<string name="vault_document_exported">Document exportat</string>
 	<string name="vault_document_export_anyway">Exportați oricum</string>
 	<string name="vault_document_exported_to">Document exportat în: %1$s</string>
@@ -1929,9 +1929,9 @@
 	<string name="vault_editor_open_error">Editorul nu poate fi deschis: activitatea nu este pregătită</string>
 	<string name="vault_document_read_failed">Documentul nu a putut fi citit</string>
 	<string name="vault_document_protect_title">Protejați documentul</string>
-	<string name="vault_document_protect_message_optional">Opțional, setați o parolă pentru acest document. Aceasta adaugă un strat suplimentar de criptare.</string>
+	<string name="vault_document_protect_message_optional">Opțional: o parolă adaugă un al doilea strat de criptare acestui document.</string>
 	<string name="vault_document_saved_with_password">Documentul „%1$s” a fost salvat cu protecție prin parolă</string>
-	<string name="vault_document_saved_securely">Documentul „%1$s” a fost salvat în siguranță</string>
+	<string name="vault_document_saved_securely">Documentul \'%1$s\' a fost salvat</string>
 	<string name="vault_import_cancelled">Import anulat</string>
 	<string name="vault_document_added">Document adăugat în seif</string>
 	<string name="vault_document_add_failed">Documentul nu a putut fi adăugat</string>
@@ -1945,8 +1945,8 @@
 	<string name="vault_password_title_required">Titlul este obligatoriu</string>
 	<string name="vault_password_required">Parola este obligatorie</string>
 	<string name="vault_password_title_too_long">Titlul este prea lung (max. 100 de caractere)</string>
-	<string name="vault_password_saved">Parola a fost salvată în siguranță</string>
-	<string name="vault_clipboard_cleared">Clipboardul a fost golit pentru siguranță</string>
+	<string name="vault_password_saved">Parolă salvată</string>
+	<string name="vault_clipboard_cleared">Clipboard golit</string>
 	<string name="vault_password_required_title">Parolă necesară</string>
 	<string name="vault_incorrect_password">Parolă incorectă</string>
 	<string name="secure_note_vault_locked">Seif blocat temporar</string>
@@ -1957,21 +1957,21 @@
 	<string name="text_editor_name_required">Numele documentului este obligatoriu</string>
 	<string name="text_editor_document_updated">Document actualizat</string>
 	<string name="text_editor_document_saved">Document salvat</string>
-	<string name="text_editor_protect_message">Setați o parolă pentru acest document. Aceasta adaugă un strat suplimentar de criptare.</string>
+	<string name="text_editor_protect_message">Setați o parolă pentru acest document. Adaugă un al doilea strat de criptare.</string>
 	<string name="text_editor_saved_with_password">Document salvat cu protecție prin parolă</string>
 	<string name="text_editor_unsaved_message">Aveți modificări nesalvate. Doriți să salvați înainte de a ieși?</string>
 	<string name="vault_gallery_load_invalid">Conținutul media nu a putut fi încărcat: element nevalid</string>
 	<string name="vault_gallery_decode_failed">Conținutul media nu a putut fi încărcat: imaginea nu a putut fi decodată</string>
 	<string name="vault_gallery_load_failed">Conținutul media nu a putut fi încărcat: %1$s</string>
 	<string name="vault_gallery_deleted">Șters: %1$s</string>
-	<string name="vault_gallery_photo_saved">Fotografia a fost salvată în siguranță</string>
-	<string name="vault_gallery_image_saved">Imaginea a fost salvată în siguranță</string>
+	<string name="vault_gallery_photo_saved">Fotografie salvată</string>
+	<string name="vault_gallery_image_saved">Imagine salvată</string>
 	<string name="vault_gallery_image_save_failed">Imaginea nu a putut fi salvată</string>
 	<string name="vault_gallery_camera_permission">Pentru a face fotografii este necesară permisiunea pentru cameră</string>
 	<string name="vault_image_added">Imagine adăugată în seif</string>
 	<string name="vault_image_add_failed">Imaginea nu a putut fi adăugată</string>
 	<string name="vault_onboarding_creating">Se creează seiful…</string>
-	<string name="vault_onboarding_create_secure">Creați un seif securizat</string>
+	<string name="vault_onboarding_create_secure">Creați seiful</string>
 	<string name="vault_doc_viewer_title">Vizualizator de documente</string>
 	<string name="vault_doc_cannot_edit">Acest document nu poate fi editat</string>
 	<string name="vault_doc_only_text_editable">Doar documentele text pot fi editate</string>
@@ -1980,7 +1980,7 @@
 	<string name="vault_doc_password_message">Acest document este protejat cu o parolă suplimentară. Introduceți-o pentru a-l vizualiza.</string>
 	<string name="vault_doc_password_needed_message">Acest document necesită o parolă pentru a fi vizualizat.</string>
 	<string name="vault_doc_too_large_title">Document prea mare</string>
-	<string name="vault_doc_too_large_message">Acest document este prea mare pentru a fi deschis în siguranță în memorie, în seiful securizat.\n\nDimensiune: %1$s\nLimită: %2$s</string>
+	<string name="vault_doc_too_large_message">Acest document este prea mare pentru a fi deschis în seif.\n\nDimensiune: %1$s\nLimită: %2$s</string>
 	<string name="vault_doc_load_failed_title">Documentul nu a putut fi încărcat</string>
 	<string name="vault_doc_image_in_gallery">Fișierele imagine trebuie vizualizate în fila Galerie</string>
 	<string name="vault_doc_pdf_failed_title">Afișarea PDF-ului a eșuat</string>
@@ -1990,9 +1990,9 @@
 	<string name="vault_doc_text_failed_message">Textul nu poate fi decodat: %1$s</string>
 	<string name="vault_doc_markdown_failed_title">Afișarea Markdown a eșuat</string>
 	<string name="vault_doc_markdown_failed_message">Conținutul Markdown nu poate fi afișat: %1$s</string>
-	<string name="vault_doc_unsupported_office">Documentele Office nu pot fi vizualizate în seiful securizat.\n\nDeschiderea acestor fișiere necesită aplicații externe și fișiere temporare, ceea ce ar compromite securitatea seifului.\n\nLe puteți doar stoca, nu și deschide.</string>
-	<string name="vault_doc_unsupported_archive">Fișierele arhivă nu pot fi extrase în seiful securizat.\n\nExtragerea ar crea fișiere necriptate pe disc, compromițând securitatea seifului.\n\nLe puteți doar stoca, nu și extrage.</string>
-	<string name="vault_doc_unsupported_generic">Acest tip de document nu poate fi vizualizat în seiful securizat.\n\nTip de fișier: %1$s\n\nÎl puteți doar stoca, nu și deschide.</string>
+	<string name="vault_doc_unsupported_office">Documentele Office nu pot fi deschise în seif: deschiderea lor cere o altă aplicație și fișiere temporare în afara seifului.\n\nLe puteți păstra aici.</string>
+	<string name="vault_doc_unsupported_archive">Arhivele nu pot fi extrase în seif: extragerea ar scrie fișiere necriptate în stocare.\n\nLe puteți păstra aici.</string>
+	<string name="vault_doc_unsupported_generic">Acest tip de fișier nu poate fi deschis în seif.\n\nTip de fișier: %1$s\n\nÎl puteți păstra aici.</string>
 	<string name="vault_add_to_vault_title">Adăugați în seif</string>
 	<string name="vault_type_note">Notiță</string>
 	<string name="vault_type_image">Imagine</string>
@@ -2185,7 +2185,7 @@
 	<string name="wallet_xmr_node_saved">Nod actualizat. Modificarea se aplică la următoarea sincronizare a portofelului.</string>
 	<string name="wallet_xmr_node_onion_note">Adresele onion sunt autentificate de Tor. Celelalte adrese publice nu sunt și necesită confirmarea dvs. Un nod din propria rețea funcționează doar în modul Conexiune directă, deoarece Tor nu se conectează la adrese locale.</string>
 	<string name="wallet_xmr_node_unverified_title">Conexiune neautentificată</string>
-	<string name="wallet_xmr_node_unverified_warning">Acest nod nu are o adresă onion. Tor vă ascunde adresa IP față de el, dar conexiunea cu el nu este autentificată. Un releu de ieșire Tor rău intenționat ar putea pune un alt nod în locul lui, care ar putea ascunde sau întârzia tranzacții și ar putea vedea ce ieșiri cheltuiți. Cheile dvs. rămân pe acest dispozitiv. Folosiți adresa onion a nodului, dacă are una.</string>
+	<string name="wallet_xmr_node_unverified_warning">Acest nod nu este o adresă onion. Tor vă ascunde adresa IP față de el, dar conexiunea cu el nu este autentificată. Un nod de ieșire Tor rău intenționat ar putea pune în locul lui un alt nod, ceea ce ar putea ascunde sau întârzia tranzacții și ar putea vedea ce ieșiri cheltuiți. Cheile dvs. rămân pe acest dispozitiv. Folosiți adresa onion a nodului, dacă are una.</string>
 	<string name="wallet_xmr_node_unverified_accept">Am înțeles, folosiți acest nod</string>
 	<string name="wallet_xmr_node_paused_title">Nodul dvs. nu este folosit</string>
 	<string name="wallet_xmr_node_paused_message">Nodul dvs. %1$s nu este folosit până nu îl confirmați, deoarece nu este o adresă onion și conexiunea cu el nu este autentificată. Până atunci, portofelul folosește nodurile Tor verificate, sau puteți opri sincronizarea Monero.</string>
@@ -2228,28 +2228,28 @@
 	<string name="wallet_routing_local">Nod local propriu</string>
 	<string name="wallet_routing_enable_direct">Activați conexiunea directă</string>
 	<string name="wallet_routing_changed">Rutarea rețelei a fost actualizată</string>
-	<string name="wallet_routing_direct_warning">Conexiunile directe vă expun adresa IP serverului Bitcoin, permit resolverului DNS al rețelei dvs. să vadă ce server căutați și pot face mai ușoară corelarea activității portofelului. Zerion recomandă Tor pentru confidențialitate.</string>
+	<string name="wallet_routing_direct_warning">Conexiunile directe expun adresa dvs. IP nodului Electrum, lasă resolverul DNS al rețelei dvs. să vadă ce nod căutați și pot face activitatea portofelului mai ușor de corelat. Zerion recomandă Tor pentru confidențialitate.</string>
 	<string name="wallet_send_fee_rate_detail">%1$s sat/vB, %2$d%% din sumă</string>
 	<string name="wallet_send_fee_high_warning">Comision ridicat: %1$d%% din sumă. Un nod poate sugera rate excesive; alegeți o rată mai mică dacă nu vă așteptați la acest lucru.</string>
 	<string name="wallet_send_fee_jump_warning">Salt de comision: această rată este de peste trei ori mai mare decât ultima rată văzută de portofel. Un nod poate sugera rate excesive; dacă nu vă așteptați la acest lucru, anulați și încercați din nou mai târziu.</string>
-	<string name="wallet_send_fee_disagree_warning">Serverele nu concordă: două servere au dat estimări de comision care diferă de peste trei ori, iar cea mai mică este folosită. Un server poate sugera o rată greșită; verificați comisionul înainte de a trimite.</string>
-	<string name="wallet_node_add_hint">Introduceți un server. O adresă .onion se conectează prin Tor, fără nod de ieșire. O adresă privată (192.168.x, 10.x) se conectează în rețeaua locală. Toate celelalte folosesc TLS prin Tor.</string>
+	<string name="wallet_send_fee_disagree_warning">Nodurile nu sunt de acord: două noduri au dat estimări ale comisionului care diferă de mai mult de trei ori, iar cea mai mică este folosită. Un nod poate sugera o rată greșită; verificați comisionul înainte de trimitere.</string>
+	<string name="wallet_node_add_hint">Introduceți un nod Electrum. O adresă .onion se conectează prin Tor fără nod de ieșire. O adresă privată (192.168.x, 10.x) se conectează în rețeaua locală. Orice altceva folosește TLS prin Tor.</string>
 	<string name="wallet_node_mode_onion">Onion</string>
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Local</string>
 	<string name="wallet_node_mode_plaintext">Necriptat</string>
-	<string name="wallet_pin_not_tls">Acest server nu folosește TLS, deci nu există niciun certificat de fixat.</string>
-	<string name="wallet_pin_read_failed">Certificatul serverului nu a putut fi citit prin Tor.</string>
+	<string name="wallet_pin_not_tls">Acest nod nu folosește TLS, deci nu există certificat de fixat.</string>
+	<string name="wallet_pin_read_failed">Certificatul nodului nu a putut fi citit prin Tor.</string>
 	<string name="wallet_pin_confirm_title">Confirmați certificatul</string>
-	<string name="wallet_pin_confirm_ca_valid">Certificatul este emis de o autoritate de încredere și corespunde numelui serverului. Fixarea lui adaugă o verificare; nu înlocuiește niciuna.</string>
-	<string name="wallet_pin_confirm_self_signed">Certificatul nu este emis de o autoritate de încredere. Comparați amprenta cu cea a serverului dvs. pe o altă cale înainte de a confirma; un atacator aflat pe traseu ar putea prezenta propriul certificat.</string>
+	<string name="wallet_pin_confirm_ca_valid">Certificatul este emis de o autoritate de încredere și se potrivește cu numele de gazdă al nodului. Fixarea lui adaugă o verificare; nu o înlocuiește pe niciuna.</string>
+	<string name="wallet_pin_confirm_self_signed">Certificatul nu este emis de o autoritate de încredere. Înainte de a confirma, comparați amprenta cu nodul dvs. pe alt canal; un atacator aflat pe traseu ar putea prezenta propriul certificat.</string>
 	<string name="wallet_pin_interception_title">Posibilă interceptare</string>
-	<string name="wallet_pin_interception_msg">Pe o rută Tor, acest server a prezentat un certificat emis de o autoritate de încredere, iar pe alta un certificat pe care nu îl garantează nicio autoritate. Cineva de pe una dintre rute s-ar putea da drept server, așa că nu s-a fixat nimic. Încercați din nou mai târziu și comparați amprenta cu cea a serverului dvs. pe o altă cale.</string>
-	<string name="wallet_pin_certificates_differ">Serverul a prezentat un certificat diferit pe două rute Tor, așa că nu s-a fixat nimic. Încercați din nou mai târziu sau comparați amprenta cu cea a serverului dvs. pe o altă cale.</string>
+	<string name="wallet_pin_interception_msg">Pe o rută Tor, acest nod a arătat un certificat emis de o autoritate de încredere, pe alta un certificat garantat de nicio autoritate. Cineva de pe una dintre rute s-ar putea da drept nod, deci nimic nu a fost fixat. Încercați mai târziu și comparați amprenta cu nodul dvs. pe alt canal.</string>
+	<string name="wallet_pin_certificates_differ">Nodul a arătat un certificat diferit prin două rute Tor, deci nimic nu a fost fixat. Încercați mai târziu sau comparați amprenta cu nodul dvs. pe alt canal.</string>
 	<string name="wallet_scan_unsupported">Această cerere de plată necesită o funcție pe care portofelul nu o acceptă</string>
-	<string name="wallet_server_inconsistent">Serverul a raportat un portofel gol, deși exista istoric. Se păstrează ultima stare verificată.</string>
+	<string name="wallet_server_inconsistent">Nodul a raportat un portofel gol acolo unde exista istoric. Se păstrează ultima stare verificată.</string>
 	<string name="wallet_sp_oracle_https">Adresa sursei de scanare trebuie să folosească https</string>
-	<string name="wallet_pin_confirm_msg">Fixați acest certificat pentru %1$s? Confirmați doar dacă amprenta corespunde serverului dvs. Conexiunile viitoare vor fi respinse dacă acesta se schimbă.\n\n%2$s</string>
+	<string name="wallet_pin_confirm_msg">Fixați acest certificat pentru %1$s? Confirmați doar dacă amprenta se potrivește cu nodul dvs. Conexiunile viitoare vor fi respinse dacă se schimbă.\n\n%2$s</string>
 	<string name="wallet_pin_confirm_button">Fixați</string>
 	<string name="wallet_pin_saved">Certificat fixat</string>
 	<string name="wallet_tx_detail_title">Tranzacție</string>
@@ -2279,7 +2279,7 @@
 	<string name="wallet_epm_on">Activat</string>
 	<string name="wallet_epm_off">Dezactivat</string>
 	<string name="wallet_epm_title">Mod de confidențialitate extremă</string>
-	<string name="wallet_epm_explain">Când este activat, portofelul ține separat monedele care nu au legătură între ele. Cheltuie dintr-un singur grup de monede înrudite atunci când este posibil și vă avertizează înainte ca o plată să lege între ele monede separate pe blockchain. Siguranța fondurilor și corectitudinea au întotdeauna prioritate.</string>
+	<string name="wallet_epm_explain">Când este activat, portofelul ține separat monedele fără legătură între ele. Cheltuiește dintr-un singur grup de monede înrudite când este posibil și vă avertizează înainte ca o plată să lege monede separate pe blockchain.</string>
 	<string name="wallet_epm_enable">Activați</string>
 	<string name="wallet_epm_disable">Dezactivați</string>
 	<string name="wallet_merge_title">Avertisment de confidențialitate</string>
@@ -2355,14 +2355,14 @@
 		<item quantity="other">Parolă incorectă. Mai aveți %d de încercări înainte de blocare.</item>
 	</plurals>
 	<plurals name="login_failed_final_warning">
-		<item quantity="one">ATENȚIE: mai aveți %d încercare înainte ca toate datele să fie șterse!</item>
-		<item quantity="few">ATENȚIE: mai aveți %d încercări înainte ca toate datele să fie șterse!</item>
-		<item quantity="other">ATENȚIE: mai aveți %d de încercări înainte ca toate datele să fie șterse!</item>
+		<item quantity="one">Atenție: a rămas %d încercare înainte ca toate datele să fie șterse.</item>
+		<item quantity="few">Atenție: au rămas %d încercări înainte ca toate datele să fie șterse.</item>
+		<item quantity="other">Atenție: au rămas %d de încercări înainte ca toate datele să fie șterse.</item>
 	</plurals>
 	<plurals name="dialog_message_critical_warning">
-		<item quantity="one">Încă doar %d încercare de autentificare eșuată înainte ca toate datele să fie șterse definitiv!</item>
-		<item quantity="few">Încă doar %d încercări de autentificare eșuate înainte ca toate datele să fie șterse definitiv!</item>
-		<item quantity="other">Încă doar %d de încercări de autentificare eșuate înainte ca toate datele să fie șterse definitiv!</item>
+		<item quantity="one">Toate datele sunt șterse definitiv după încă %d încercare de autentificare eșuată.</item>
+		<item quantity="few">Toate datele sunt șterse definitiv după încă %d încercări de autentificare eșuate.</item>
+		<item quantity="other">Toate datele sunt șterse definitiv după încă %d de încercări de autentificare eșuate.</item>
 	</plurals>
 	<plurals name="channels_row_attachment_only">
 		<item quantity="one">📎 1 atașament</item>
@@ -2396,7 +2396,7 @@
 	</plurals>
 	<string name="grouptr_reach_add_contact">Adaugați contact</string>
 	<string name="grouptr_team_help_title">Configurarea unei echipe</string>
-	<string name="grouptr_team_help_text">O persoană creează grupul și este proprietarul lui.\n\nProprietarul grupului creează un link de invitație în Linkuri de invitație (rămâne același până este eliminat) și îl partajează cu echipa. Fiecare deschide Adaugați contact, lipește linkul și trimite o cerere; proprietarul grupului o acceptă pe fiecare.\n\nApoi proprietarul grupului invită toți membrii în grup.\n\nMembrii care nu sunt contacte unul altuia primesc postările prin telefonul proprietarului grupului de fiecare dată când acesta este online. Până atunci postarea așteaptă pe telefonul expeditorului; nimic nu este stocat pe un server.\n\nMembrii se pot adăuga unul pe altul ca contacte pentru livrare directă și apeluri.\n\nLimite: un grup are până la 256 de membri, un telefon păstrează până la 200 de contacte cu conexiune privată, iar telefonul proprietarului unei echipe mari ar trebui să fie des online.</string>
+	<string name="grouptr_team_help_text">O persoană creează grupul și este proprietarul grupului.\n\nProprietarul grupului creează un link de invitație în Linkuri de invitație (rămâne același până este șters) și îl partajează cu echipa. Fiecare deschide Adăugați un contact, lipește linkul și trimite o cerere; proprietarul grupului acceptă fiecare cerere.\n\nApoi proprietarul grupului invită fiecare membru în grup.\n\nMembrii care nu sunt contacte unii pentru alții primesc postările prin telefonul proprietarului grupului, ori de câte ori acesta este online. Până atunci, o postare așteaptă pe telefonul expeditorului.\n\nMembrii se pot adăuga ca contacte pentru livrare directă și apeluri.\n\nLimite: un grup are cel mult 256 de membri, iar un telefon poate avea cel mult 200 de contacte cu conexiune privată. Într-o echipă mare, telefonul proprietarului grupului ar trebui să fie des online.</string>
 	<string name="contact_connection_auth_full">Acest dispozitiv nu poate păstra mai mult de 200 de contacte cu conexiune privată.</string>
 	<plurals name="grouptr_post_not_sent_older">
 		<item quantity="one">Nu a fost trimisă către %d membru: aplicația acestuia este prea veche pentru postări atât de mari.</item>
@@ -2479,7 +2479,7 @@
 	<string name="channels_rejoin_check_message">Postările noi din acest canal nu pot fi accesate acum. Puteți încerca acest link pentru a le primi din nou. Postările pe care le aveți deja rămân.</string>
 	<string name="channels_rejoin_check_action">Încercați linkul</string>
 	<string name="channels_rejoin_try_later">Acest canal nu poate fi accesat acum, iar acest link este cel pe care îl aveți deja. Încercați din nou mai târziu. Postările pe care le aveți deja rămân.</string>
-	<string name="channels_rejoin_trying">Vom continua să încercăm acest link. Postările pe care le aveți deja rămân.</string>
+	<string name="channels_rejoin_trying">Zerion continuă să încerce această legătură. Postările pe care le aveți deja rămân.</string>
 	<string name="channels_queued_already_sent">A fost deja trimis, așa că nu a putut fi șters.</string>
 	<string name="channels_queued_behind_toast">Acesta va fi trimis după ceea ce ați trimis mai devreme în acest canal.</string>
 	<string name="channels_queued_no_access">Netrimis. Nu mai aveți acces la acest canal.</string>
@@ -2855,9 +2855,9 @@
 	<string name="tor_debug_country_title">Țară simulată (doar în versiunea de test)</string>
 	<string name="tor_debug_country_none">Fără suprascriere</string>
 	<string name="tor_debug_country_hint">Cod din două litere, sau gol pentru a nu suprascrie</string>
-	<string name="tor_hidden_services_entry_relay_now">Tor este conectat, dar primul său releu eșuează la majoritatea conexiunilor de câteva minute, așa că este posibil ca contactele să nu vă poată ajunge. Acest lucru se întâmplă adesea într-o rețea lentă sau aglomerată și de obicei se rezolvă de la sine. Dacă persistă, încercați altă rețea sau punțile din Setări, Conexiuni.</string>
-	<string name="tor_hidden_services_entry_relay_bridges">Tor este conectat, dar primul său releu eșuează la majoritatea conexiunilor de câteva minute, așa că este posibil ca contactele să nu vă poată ajunge. Acest lucru se întâmplă adesea într-o rețea lentă sau aglomerată și de obicei se rezolvă de la sine. Dacă persistă, încercați altă rețea sau o altă punte din Setări, Conexiuni.</string>
-	<string name="contact_connection_tor_entry_relay_now">Tor este conectat, dar primul său releu eșuează la majoritatea conexiunilor de câteva minute. De obicei, acest lucru se rezolvă de la sine.</string>
+	<string name="tor_hidden_services_entry_relay_now">Tor este conectat, dar nodul său de intrare eșuează de câteva minute la majoritatea conexiunilor, deci contactele ar putea să nu vă poată ajunge. Este frecvent într-o rețea lentă sau aglomerată și de obicei se rezolvă de la sine. Dacă se repetă, încercați altă rețea sau punți în Setări, Conexiuni.</string>
+	<string name="tor_hidden_services_entry_relay_bridges">Tor este conectat, dar nodul său de intrare eșuează de câteva minute la majoritatea conexiunilor, deci contactele ar putea să nu vă poată ajunge. Este frecvent într-o rețea lentă sau aglomerată și de obicei se rezolvă de la sine. Dacă se repetă, încercați altă rețea sau o altă punte în Setări, Conexiuni.</string>
+	<string name="contact_connection_tor_entry_relay_now">Tor este conectat, dar nodul său de intrare eșuează de câteva minute la majoritatea conexiunilor. De obicei se rezolvă de la sine.</string>
 	<string name="channels_post_comments_count">Comentarii %1$d</string>
 	<string name="channels_post_disappears">Dispare %1$s</string>
 	<string name="channels_post_card_parts">%1$s, %2$s</string>
@@ -2994,7 +2994,7 @@
 	<string name="cl_call_delay_chip">Așteptați-vă la o mică întârziere prin Tor</string>
 	<string name="cl_call_figures_show">afișați datele conexiunii</string>
 	<string name="cl_call_figures_hide">ascundeți datele conexiunii</string>
-	<string name="cl_call_outgoing_explanation">Tor adaugă o mică întârziere. Apelurile trec între cele două telefoane prin Tor, fără niciun server Zerion la mijloc.</string>
+	<string name="cl_call_outgoing_explanation">Tor adaugă o scurtă întârziere. Apelurile merg direct între cele două telefoane ale voastre prin Tor.</string>
 	<string name="cl_call_locked_note">Numele apelantului rămâne ascuns până când deblocați.</string>
 	<string name="cl_call_end">Încheiați</string>
 	<string name="cl_call_camera">Cameră</string>
@@ -3026,7 +3026,7 @@
 	<string name="sy_status_row_address">Adresa dvs.</string>
 	<string name="sy_status_address_published">Publicată</string>
 	<string name="sy_status_address_waiting">Încă nepublicată</string>
-	<string name="sy_status_row_relay">Primul releu Tor</string>
+	<string name="sy_status_row_relay">Nodul de intrare Tor</string>
 	<string name="sy_status_relay_failing">Majoritatea conexiunilor eșuează</string>
 	<string name="sy_status_relay_fine">Nicio problemă observată</string>
 	<string name="sy_status_row_bridges">Punți</string>
@@ -3063,7 +3063,7 @@
 	<string name="sy_transfer_vault_stays_title">Seiful și portofelele rămân aici</string>
 	<string name="sy_transfer_vault_stays_body">Fișierele din Seif și portofelele nu fac parte din transfer. Mutați-le înainte să ștergeți acest profil din Setări, Profiluri.</string>
 	<string name="sy_overlay_chip">Atingeri blocate</string>
-	<string name="sy_overlay_body">O altă aplicație desenează peste Zerion. Pentru a vă proteja securitatea, Zerion nu va răspunde la atingeri cât timp acea aplicație este deasupra.</string>
+	<string name="sy_overlay_body">O altă aplicație desenează peste Zerion. Zerion ignoră atingerile cât timp acea aplicație este deasupra.</string>
 	<string name="sy_overlay_apps_header">Aceste aplicații ar putea desena deasupra</string>
 	<string name="sy_overlay_app_caption">Poate desena peste alte aplicații</string>
 	<string name="sy_overlay_review_hint">Verificați aplicațiile pentru a o găsi pe cea responsabilă.</string>
@@ -3077,7 +3077,7 @@
 	<string name="hm_card_percent">%1$d%%</string>
 	<string name="hm_card_tor_body">Puteți citi și scrie acum. Mesajele pleacă după ce Tor se conectează și contactul dvs. poate fi găsit.</string>
 	<string name="hm_card_network_caption">Rețea</string>
-	<string name="hm_card_network_body">Nimic nu se pierde. Mesajele dvs. rămân pe acest telefon, iar Zerion continuă să încerce să le trimită.</string>
+	<string name="hm_card_network_body">Mesajele dvs. rămân pe acest telefon, iar Zerion continuă să încerce să le trimită.</string>
 	<string name="hm_card_offline_caption">Mod offline</string>
 	<string name="hm_card_offline_title">Tor este oprit</string>
 	<string name="hm_card_offline_mesh_on">Mesh-ul offline funcționează. Doar contactele din apropiere pot fi găsite.</string>
@@ -3095,7 +3095,7 @@
 	<string name="hm_empty_heading_paused">Conexiunile sunt puse pe pauză.\nAdăugați primul contact din apropiere.</string>
 	<string name="hm_empty_heading_clock">Verificați ceasul acestui telefon.\nApoi adăugați primul contact.</string>
 	<string name="hm_empty_heading_plain">Adăugați primul contact.</string>
-	<string name="hm_empty_body">Zerion nu are un director sau o agendă telefonică, așa că nimeni nu vă poate căuta. Adăugați singur fiecare contact: în persoană, cu o invitație sau prin prezentarea făcută de un contact.</string>
+	<string name="hm_empty_body">Nimeni nu vă poate căuta în Zerion. Adăugați fiecare contact singur: în persoană, cu o invitație sau printr-o prezentare de la un contact.</string>
 	<string name="hm_empty_scan_title">Scanați în persoană</string>
 	<string name="hm_empty_scan_caption">Cel mai sigur</string>
 	<string name="hm_empty_invite_title">Trimiteți un link de invitație</string>
@@ -3104,7 +3104,7 @@
 	<string name="hm_setup_label_nickname">Pseudonim</string>
 	<string name="hm_setup_label_password">Parolă</string>
 	<string name="hm_setup_label_confirm">Confirmați parola</string>
-	<string name="hm_setup_no_recovery_title">Fără recuperare, intenționat</string>
+	<string name="hm_setup_no_recovery_title">Fără recuperarea parolei</string>
 	<string name="hm_doze_heading">Rămâneți accesibil cu ecranul stins.</string>
 	<string name="hm_doze_body">Pentru a primi mesaje, Zerion trebuie să rămână conectat în fundal. Android vă va cere să permiteți ca Zerion să ruleze fără restricții de baterie.</string>
 	<string name="hm_doze_allowed_title">Permis</string>
@@ -3221,19 +3221,19 @@
 	<string name="vt_generator_regenerate">Generați din nou</string>
 	<string name="vt_home_subtitle">Criptat pe acest telefon</string>
 	<string name="vt_home_autolock">Blocare automată, %1$s</string>
-	<string name="vt_home_wallets_title">Portofele, în custodie proprie</string>
-	<string name="vt_home_wallets_note">Cheile portofelului rămân pe acest telefon. Zerion nu vă poate vedea, muta sau recupera fondurile.</string>
+	<string name="vt_home_wallets_title">Portofele</string>
+	<string name="vt_home_wallets_note">Custodie proprie: cheile rămân pe acest telefon. Zerion nu poate accesa sau recupera fondurile dvs.</string>
 	<string name="vt_self_custody">Custodie proprie</string>
-	<string name="vt_chooser_subtitle">Cheile sunt create pe acest telefon și rămân în seif.</string>
-	<string name="vt_chooser_bitcoin_about">Se conectează prin Tor, dacă nu schimbați acest lucru în portofel. Păstrează o singură adresă de primire până când atingeți Adresă nouă.</string>
+	<string name="vt_chooser_subtitle">Cheile sunt create și stocate pe acest telefon.</string>
+	<string name="vt_chooser_bitcoin_about">Se conectează prin Tor, dacă nu schimbați asta în portofel. Păstrează o singură adresă de primire până este plătită sau atingeți Adresă nouă.</string>
 	<string name="vt_chooser_monero_about">Frază de recuperare din 25 de cuvinte. Se sincronizează cu un nod Monero.</string>
 	<string name="vt_chooser_monero_about_tor">Frază de recuperare din 25 de cuvinte. Se sincronizează cu un nod Monero prin Tor.</string>
 	<string name="vt_chooser_monero_about_direct">Frază de recuperare din 25 de cuvinte. Se sincronizează cu nodul Monero setat de dvs., fără Tor.</string>
 	<string name="vt_custody_title">Zerion nu vă deține niciodată fondurile</string>
-	<string name="vt_custody_body">Nimeni altcineva nu le poate vedea, muta, îngheța sau recupera. Dacă pierdeți telefonul și fraza de recuperare, fondurile sunt pierdute.</string>
+	<string name="vt_custody_body">Dacă pierdeți telefonul și fraza de recuperare, fondurile sunt pierdute.</string>
 	<string name="vt_create_title">Protejați acest portofel</string>
 	<string name="vt_create_subtitle">Dați portofelului un nume și o parolă proprie.</string>
-	<string name="vt_create_password_note">Introduceți această parolă pentru a deschide portofelul. Nimeni nu o poate reseta. Dacă o uitați, fraza de recuperare este singura cale de revenire.</string>
+	<string name="vt_create_password_note">Deschide acest portofel. Nu poate fi resetată: dacă o uitați, doar fraza de recuperare restaurează portofelul.</string>
 	<string name="vt_create_info_monero">Un portofel nou își începe scanarea cu câteva zile în urmă, nu de la începutul lanțului, așa că prima sincronizare este scurtă. Fraza de recuperare este afișată după ce atingeți Creați.</string>
 	<string name="vt_create_info_bitcoin">Fraza de recuperare este afișată după ce atingeți Creați. Notați-o, este singura copie de rezervă.</string>
 	<string name="vt_network_btc_tor">Bitcoin, prin Tor</string>
@@ -3547,4 +3547,61 @@
 		<item quantity="few">%d setări au fost modificate manual și acum sunt mai puțin stricte.</item>
 		<item quantity="other">%d de setări au fost modificate manual și acum sunt mai puțin stricte.</item>
 	</plurals>
+	<string name="sp_starting">Se pornește Zerion</string>
+	<string name="uw_home_wallet_locked">Blocat</string>
+	<string name="uw_pill_locked">Blocat</string>
+	<string name="uw_type_pin">PIN</string>
+	<string name="uw_type_password">Parolă</string>
+	<string name="uw_unlock">Deblocați</string>
+	<string name="uw_confirm_hint">Introduceți din nou</string>
+	<string name="uw_current_hint">Parola actuală</string>
+	<string name="uw_field_required">Acest câmp este obligatoriu.</string>
+	<string name="uw_password_empty">Introduceți parola portofelului.</string>
+	<string name="uw_new_pin_hint">PIN nou, cel puțin 4 cifre</string>
+	<string name="uw_new_password_hint">Parolă nouă, cel puțin 6 caractere</string>
+	<string name="uw_too_short_pin">Folosiți cel puțin 4 cifre.</string>
+	<string name="uw_too_short_password">Folosiți cel puțin 6 caractere.</string>
+	<string name="uw_mismatch">Cele două introduceri nu se potrivesc.</string>
+	<string name="uw_wallet_name_hint">Numele portofelului</string>
+	<string name="uw_wallet_password_label">Parola portofelului</string>
+	<string name="uw_wallet_password_hint">Parola portofelului</string>
+	<string name="uw_wallet_open">Deschideți portofelul</string>
+	<string name="uw_wallet_open_subtitle">Introduceți parola acestui portofel ca să îl deschideți.</string>
+	<string name="uw_xmr_delete_subtitle">Introduceți parola portofelului %1$s ca să îl ștergeți de pe acest telefon.</string>
+	<string name="uw_section_btc_title">Portofele Bitcoin</string>
+	<string name="uw_section_xmr_title">Portofele Monero</string>
+	<string name="uw_section_label_pin">PIN-ul portofelelor</string>
+	<string name="uw_section_label_password">Parola portofelelor</string>
+	<string name="uw_section_setup_subtitle">Alegeți un PIN sau o parolă pentru aceste portofele. Se cere de fiecare dată când le deschideți după blocarea seifului. Nu folosiți parola seifului.</string>
+	<string name="uw_section_setup_label">PIN sau parolă nouă</string>
+	<string name="uw_section_setup_note">După 3 introduceri greșite, portofelele se blochează, iar fiecare încercare următoare durează mai mult.</string>
+	<string name="uw_section_setup_button">Setați și continuați</string>
+	<string name="uw_section_verify_pin">Introduceți PIN-ul portofelelor ca să vedeți soldurile și să deschideți aceste portofele.</string>
+	<string name="uw_section_verify_password">Introduceți parola portofelelor ca să vedeți soldurile și să deschideți aceste portofele.</string>
+	<string name="uw_section_pin_hint">PIN-ul portofelelor</string>
+	<string name="uw_section_password_hint">Parola portofelelor</string>
+	<string name="uw_section_empty">Introduceți PIN-ul sau parola.</string>
+	<string name="uw_section_wrong">PIN sau parolă incorectă.</string>
+	<string name="uw_section_change_action">Schimbați PIN-ul sau parola portofelelor</string>
+	<string name="uw_section_change_title">Schimbați PIN-ul sau parola</string>
+	<string name="uw_section_change_button">Schimbă</string>
+	<string name="uw_section_current_pin_hint">PIN-ul actual</string>
+	<string name="uw_section_current_password_hint">Parola actuală</string>
+	<string name="uw_section_changed">PIN-ul sau parola a fost schimbată</string>
+	<string name="uw_section_relocked">Prea multe încercări. Portofelele sunt blocate.</string>
+	<string name="uw_btc_send_available_pill">Disponibil %1$s</string>
+	<string name="uw_btc_address_ok">Adresă Bitcoin validă</string>
+	<string name="uw_btc_max_helper">Trimite tot soldul dvs. Comisionul de rețea se scade din această sumă, iar suma exactă o vedeți înainte de trimitere.</string>
+	<string name="uw_btc_send_note">Pasul următor arată comisionul de rețea exact și totalul înainte de a se trimite ceva.</string>
+	<string name="uw_btc_review_all_note">Maxim: comisionul de rețea se scade din soldul dvs., deci plata este puțin mai mică decât soldul.</string>
+	<string name="uw_btc_review_cred_hint">Introduceți PIN-ul sau parola portofelelor ca să semnați și să trimiteți exact această tranzacție.</string>
+	<string name="uw_btc_signing">Se semnează și se trimite…</string>
+	<string name="uw_btc_send_uncertain_title">Rezultatul trimiterii este necunoscut</string>
+	<string name="uw_btc_send_failed_title">Netrimis</string>
+	<string name="uw_btc_txid_copied">ID-ul tranzacției a fost copiat</string>
+	<string name="uw_btc_receive_pill">Adresă Bitcoin</string>
+	<string name="uw_btc_receive_kicker">Adresa dvs.</string>
+	<string name="uw_btc_receive_note">Dați fiecărui plătitor o adresă nouă, ca plățile lor să nu fie legate între ele.</string>
+	<string name="uw_btc_delete_subtitle_pin">Introduceți PIN-ul portofelelor ca să ștergeți acest portofel de pe acest telefon. Acțiunea nu poate fi anulată.</string>
+	<string name="uw_btc_delete_subtitle_password">Introduceți parola portofelelor ca să ștergeți acest portofel de pe acest telefon. Acțiunea nu poate fi anulată.</string>
 </resources>

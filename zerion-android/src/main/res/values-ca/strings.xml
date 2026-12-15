@@ -2,10 +2,10 @@
 <resources>
   
   <string name="setup_title">Benvingut a Zerion</string>
-  <string name="setup_name_explanation">El vostre sobrenom etiquetarà tot el que publiqueu. Després de crear el compte ja no podreu canviar el sobrenom.</string>
+	<string name="setup_name_explanation">Es mostra amb tot el que publiques. No es pot canviar més endavant.</string>
   <string name="setup_next">Següent</string>
   <string name="setup_password_intro">Establiu una contrasenya</string>
-  <string name="setup_password_explanation">El compte de Zerion s\'emmagatzema xifrat en el vostre dispositiu, no en el núvol. Si oblideu la contrasenya o desinstal·leu Zerion no podreu recuperar el vostre compte ni les dades associades.\n\nTrieu una contrasenya llarga que sigui difícil d\'endevinar, com ara quatre paraules aleatòries o deu lletres, números i símbols aleatoris.</string>
+	<string name="setup_password_explanation">No hi ha còpia al núvol ni restabliment de contrasenya. Si oblides la contrasenya o desinstal·les Zerion, el compte es perd.\n\nFes servir quatre o més paraules aleatòries, o deu o més lletres, dígits i símbols aleatoris.</string>
   <string name="dnkm_doze_intro">Per rebre missatges, Zerion necessita estar connectat en segon pla.</string>
   <string name="dnkm_doze_explanation">Per rebre missatges Zerion necessita estar connectat en segon pla. Desactiveu les optimitzacions de la bateria per permetre que Zerion resti sempre connectat.</string>
   <string name="choose_nickname">Trieu el sobrenom</string>
@@ -35,7 +35,7 @@
   <string name="dialog_message_cannot_check_password">Zerion no pot verificar la contrasenya. Proveu de reiniciar el vostre aparell per a solucionar aquest problema.</string>
   <string name="sign_in_button">Inicia la sessió</string>
   <string name="dialog_title_lost_password">Contrasenya perduda</string>
-  <string name="dialog_message_lost_password">El vostre compte de Zerion s\'emmagatzema xifrat al vostre dispositiu, no al núvol, de manera que no podem restablir la contrasenya. Voleu esborrar-ho tot i tornar a començar?\n\nAtenció: això esborra tot el que Zerion guarda en aquest dispositiu, cada perfil amb les seves identitats, contactes i missatges, la caixa forta i els moneders, i no es pot desfer. Després, els fons dels moneders només es podran recuperar amb la seva frase de recuperació.</string>
+	<string name="dialog_message_lost_password">El teu compte es desa xifrat en aquest dispositiu, no al núvol, per això la contrasenya no es pot restablir. Vols esborrar-ho tot i començar de nou?\n\nAtenció: això esborra tot el que Zerion guarda en aquest dispositiu, cada perfil amb les seves identitats, contactes i missatges, la caixa forta i els moneders, i no es pot desfer. Després els fons dels moneders només es poden recuperar amb la seva frase de recuperació.</string>
   <string name="startup_failed_activity_title">Error iniciant Zerion</string>
   <string name="startup_failed_db_error">El Zerion no ha pogut obrir la base de dades que conté el vostre compte, els vostres contactes i els vostres missatges.\n\nActualitzeu a la darrera versió de l\'aplicació i torneu-ho a provar, o configureu un compte nou seleccionant «Has oblidat la contrasenya?» a la sol·licitud de contrasenya.</string>
   <string name="startup_failed_data_too_old_error">El vostre compte s\'ha creat amb una versió antiga d\'aquesta aplicació i no es pot obrir amb aquesta versió.\n\nHeu de tornar a instal·lar la versió antiga o configurar un compte nou escollint «Has oblidat la contrasenya?» a la sol·licitud de contrasenya.</string>
@@ -349,7 +349,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
   <string name="network_settings_title">Connexions</string>
   <string name="wifi_setting">Connectat als contactes en la mateixa xarxa WiFi</string>
   <string name="tor_enable_title">Connectat als contactes via Internet</string>
-  <string name="tor_enable_summary">Totes les connexions van via la xarxa Tor per augmentar privacitat</string>
+	<string name="tor_enable_summary">Totes les connexions passen per la xarxa Tor</string>
   <string name="tor_network_setting">Mètode de connexió per a la xarxa Tor</string>
   <string name="tor_network_setting_automatic">Automàtic, basat en la posició</string>
   <string name="tor_network_setting_without_bridges">Usa la xarxa Tor sense ponts</string>
@@ -365,7 +365,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
   
   <string name="security_settings_title">Seguretat</string>
   <string name="pref_lock_title">Bloqueig de l\'aplicació</string>
-  <string name="pref_lock_summary">Usa el bloqueig de pantalla del dispositiu per protegir Zerion mentre inicieu la sessió</string>
+	<string name="pref_lock_summary">Opcional. Demana el bloqueig de pantalla del telèfon o la biometria quan tornes a obrir Zerion. És independent de la contrasenya del teu compte i no canvia el xifratge. Mentre està bloquejat, Zerion continua amb la sessió iniciada i connectat; tanca la sessió per tancar el compte.</string>
   <string name="pref_lock_keys_summary">El bloqueig de l\'aplicació bloqueja la pantalla i la caixa forta, però el compte continua obert fins que tanquis la sessió. Tancar la sessió o Sortir esborra les claus de la memòria.</string>
   <string name="pref_lock_disabled_summary">Per utilitzar aquesta funció, configureu el bloqueig de pantalla en el vostre dispositiu</string>
   <string name="pref_lock_timeout_title">Temps d\'inactivitat abans de bloquejar-se</string>
@@ -441,7 +441,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
   
   <string name="link_warning_title">Avís d\'enllaç</string>
   <string name="link_warning_intro">L\'enllaç s\'obrirà amb una aplicació externa.</string>
-  <string name="link_warning_text">Això podria usar-se per a identificar-vos. Penseu si us en refieu prou de la persona que us ha enviat l\'enllaç. Avalueu si us convindria obrir-lo amb un navegador que faciliti l\'anonimat com Tor Browser.</string>
+	<string name="link_warning_text">Obrir-lo pot revelar la teva adreça IP. Obre\'l només si confies en el remitent, o fes servir Tor Browser.</string>
   <string name="link_warning_open_link">Obre l\'enllaç</string>
   
   <string name="close">Tanca</string>
@@ -549,17 +549,17 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_connecting_tor">S\'està connectant a través de Tor…</string>
 	<string name="wallet_settings_title">Configuració del moneder</string>
 	<string name="wallet_settings_currency">Moneda de visualització</string>
-	<string name="wallet_settings_nodes">Servidor de Bitcoin</string>
+	<string name="wallet_settings_nodes">Node Electrum</string>
 	<string name="wallet_settings_rename">Canvia el nom del moneder</string>
 	<string name="wallet_settings_change_pw">Canvia la contrasenya del moneder</string>
-	<string name="wallet_node_add">Afegeix un servidor</string>
+	<string name="wallet_node_add">Afegeix un node</string>
 	<string name="wallet_node_remove">Elimina</string>
-	<string name="wallet_node_options">Servidor seleccionat</string>
+	<string name="wallet_node_options">Node seleccionat</string>
 	<string name="wallet_node_host">Amfitrió</string>
 	<string name="wallet_node_port">Port</string>
 	<string name="wallet_node_default">Predeterminat</string>
-	<string name="wallet_node_reachable">Servidor accessible</string>
-	<string name="wallet_node_unreachable">El servidor no ha respost</string>
+	<string name="wallet_node_reachable">Node accessible</string>
+	<string name="wallet_node_unreachable">El node no ha respost</string>
 	<string name="wallet_node_invalid">Introdueix un amfitrió i un port</string>
 	<string name="wallet_rename_title">Canvia el nom del moneder</string>
 	<string name="wallet_change_pw_title">Canvia la contrasenya del moneder</string>
@@ -567,7 +567,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_pw_changed">S\'ha canviat la contrasenya</string>
 	<string name="wallet_send_bad_address">Adreça de Bitcoin no vàlida</string>
 	<string name="wallet_receive_new">Adreça nova</string>
-	<string name="wallet_node_hint">Toca un servidor per utilitzar-lo. Mantén premut un servidor personalitzat per eliminar-lo.</string>
+	<string name="wallet_node_hint">Toca un node per fer-lo servir. Prem llargament un node personalitzat per eliminar-lo.</string>
 	<string name="wallet_settings_sp">Silent Payments</string>
 	<string name="wallet_sp_balance">Detectat: %1$s</string>
 	<string name="wallet_sp_scanned">Escanejat fins al bloc %1$d</string>
@@ -579,7 +579,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_sp_birthday_hint">Bloc inicial (opcional)</string>
 	<string name="wallet_sp_scanning">S\'està escanejant a través de Tor…</string>
 	<string name="wallet_sp_move_hint">Adreça de Bitcoin on moure els fons</string>
-	<string name="bg_conn_always_summary">Recomanat. Zerion continua sent accessible perquè els missatges, els missatges de grup i les actualitzacions dels canals puguin arribar mentre l\'aplicació és en segon pla.</string>
+	<string name="bg_conn_always_summary">Recomanat. Els missatges, els missatges de grup i les actualitzacions dels canals arriben mentre Zerion és en segon pla.</string>
 	<string name="bg_conn_always_title">Sempre connectat</string>
 	<string name="bg_conn_open_summary">Zerion es connecta mentre l\'aplicació està oberta i atura les connexions quan en surts. Torna a obrir Zerion per tornar-te a connectar.</string>
 	<string name="bg_conn_open_title">Només mentre Zerion està obert</string>
@@ -592,10 +592,10 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="i2p_direct_reseed_summary">Només si Tor està bloquejat on ets</string>
 	<string name="i2p_direct_reseed_title">Arrencada sense Tor</string>
 	<string name="i2p_direct_reseed_warning_confirm">Permet l\'arrencada directa</string>
-	<string name="i2p_direct_reseed_warning_message">Activa-ho només si Tor està bloquejat i no es pot connectar on ets. Mentre estigui activat, cada vegada que Tor no es pugui connectar en iniciar I2P, Zerion contactarà directament amb un petit conjunt de servidors d\'arrencada d\'I2P coneguts per HTTPS, amb verificació de signatures. Cadascuna d\'aquestes connexions revela a aquests servidors que el teu dispositiu fa servir I2P. Després d\'una arrencada correcta, I2P funciona per si sol i Zerion continua fent servir Tor sempre que Tor funcioni. Aquest permís continua activat fins que el desactivis. Deixa\'l desactivat si no pateixes censura.</string>
+	<string name="i2p_direct_reseed_warning_message">Activa això només si Tor està bloquejat on ets. Mentre estigui activat i Tor no es pugui connectar quan s\'inicia I2P, Zerion contacta directament per HTTPS amb un conjunt petit d\'amfitrions d\'arrencada d\'I2P coneguts, amb comprovació de signatures. Cada connexió d\'aquest tipus mostra a aquests amfitrions que aquest dispositiu fa servir I2P. Un cop arrencat, I2P funciona sol i Zerion continua usant Tor sempre que funcioni. Això es queda activat fins que el desactivis.</string>
 	<string name="i2p_direct_reseed_warning_title">Vols iniciar I2P sense Tor?</string>
 	<string name="i2p_enable_warning_confirm">Activa I2P</string>
-	<string name="i2p_enable_warning_message">I2P és una segona xarxa d\'anonimat que pots fer servir juntament amb Tor. Els teus missatges continuen xifrats, de manera que ningú no pot llegir què envies ni amb qui parles. Però, a diferència de Tor, I2P no amaga la teva adreça IP: la teva xarxa o el teu proveïdor d\'internet poden veure que aquest dispositiu fa servir I2P, només que el fas servir, mai el contingut. Tor continua sempre activat. Activa I2P només si et sembla acceptable que la teva xarxa vegi que el fas servir.</string>
+	<string name="i2p_enable_warning_message">I2P és una segona xarxa d\'anonimat que funciona al costat de Tor. A diferència de Tor, I2P no amaga la teva adreça IP. La teva xarxa o el teu proveïdor d\'internet pot veure que aquest dispositiu fa servir I2P, però no el contingut. Tor continua activat. Activa I2P només si és acceptable que la teva xarxa ho vegi.</string>
 	<string name="i2p_enable_warning_title">Vols activar I2P?</string>
 	<string name="i2p_info_message">I2P és una xarxa d\'anonimat alternativa a Tor, amb un encaminador integrat. Tor continua activat com a base; I2P és un complement opcional.</string>
 	<string name="i2p_toggle_summary">Encamina també a través de la xarxa I2P</string>
@@ -658,11 +658,11 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 		<item quantity="other">%1$d ponts personalitzats</item>
 	</plurals>
 	<string name="tor_custom_bridges_title">Ponts personalitzats</string>
-	<string name="tor_hidden_services_active">Connexió segura mitjançant serveis onion de Tor</string>
+	<string name="tor_hidden_services_active">Connectat mitjançant els serveis onion de Tor</string>
 	<string name="tor_hidden_services_clock_skew">El rellotge del dispositiu no està en hora, així que Tor no pot publicar la teva adreça. Configura la data, l\'hora i el fus horari en automàtic i torna\'t a connectar.</string>
 	<string name="tor_hidden_services_connecting">S\'està connectant als serveis onion de Tor…</string>
 	<string name="tor_hidden_services_publishing">S\'està publicant la teva adreça a la xarxa Tor…</string>
-	<string name="tor_info_message">Zerion envia tota la missatgeria en línia a través de la xarxa Tor. Les connexions Bluetooth amb contactes propers, i un node de moneder directe o local si en configures un, no fan servir Tor.\n\nEl mode automàtic dedueix el teu país a partir de la targeta SIM o de la xarxa mòbil, o de l\'idioma del telèfon si no hi ha targeta SIM, i fa servir els ponts integrats obfs4 i simples als països on se sap que es bloqueja Tor. Els ponts amaguen a la teva xarxa que fas servir Tor, però alguns hi impliquen tercers: els ponts snowflake contacten amb un servidor de coordinació (broker) a través d\'una xarxa de distribució de continguts, demanen la teva adreça a servidors STUN públics i després fan passar el trànsit per servidors intermediaris voluntaris, que veuen la teva adreça IP; els ponts meek passen per una xarxa de distribució de continguts. Aquests dos només es fan servir després que acceptis un avís, i la resposta es pot canviar a Serveis d\'ajuda. Per evitar del tot aquests ponts, tria «Usa la xarxa Tor sense ponts» o afegeix els teus propis ponts.</string>
+	<string name="tor_info_message">Zerion envia tota la missatgeria en línia per la xarxa Tor. Les connexions Bluetooth amb contactes propers i un node de moneder directe o local, si en configures un, no fan servir Tor.\n\nEl mode automàtic endevina el teu país a partir de la targeta SIM o de la xarxa mòbil, o de l\'idioma del telèfon quan no hi ha targeta SIM. En països que se sap que bloquegen Tor fa servir ponts obfs4 i ponts simples integrats. Els ponts amaguen a la teva xarxa que uses Tor, però alguns hi afegeixen altres parts. Els ponts Snowflake arriben a un intermediari per una xarxa de lliurament de contingut, demanen la teva adreça a serveis STUN públics i després porten el teu trànsit per servidors intermediaris de voluntaris, que veuen la teva adreça IP. Els ponts Meek passen per una xarxa de lliurament de contingut. Aquests dos només es fan servir després que acceptis un avís, i la resposta es pot canviar a Serveis auxiliars. Tria «Usa la xarxa Tor sense ponts» per evitar del tot els ponts, o afegeix els teus propis ponts.</string>
 	<string name="tor_onion_copied">S\'ha copiat l\'adreça onion</string>
 	<string name="tor_onion_copy">Copia</string>
 	<string name="tor_onion_share_label">Adreça onion de Zerion</string>
@@ -732,7 +732,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	</plurals>
 	<string name="default_timer_1_day">1 dia</string>
 	<string name="donation_title">T\'agrada l\'aplicació?</string>
-	<string name="donation_subtitle">Els donatius mantenen Zerion gratuït, privat i independent.</string>
+	<string name="donation_subtitle">Zerion és gratuït i es finança amb donatius.</string>
 	<string name="donation_button_donate">Dona suport a Zerion</string>
 	<string name="donation_button_later">Potser més tard</string>
 	<string name="donation_url_label">Enllaç de donatiu</string>
@@ -753,8 +753,8 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="link_unsupported">Enllaç no compatible</string>
 	<string name="link_host_other_alphabet">L\'adreça fa servir lletres d\'un altre alfabet.</string>
 	<string name="link_host_other_alphabet_mark">(lletres d\'un altre alfabet)</string>
-	<string name="settings_support_summary">Ajuda a mantenir Zerion gratuït i privat</string>
-	<string name="setup_password_subtitle">Aquesta contrasenya de xifratge del compte és obligatòria. Protegeix el compte i la base de dades locals xifrats en aquest dispositiu. Tria\'n una de forta i única.</string>
+	<string name="settings_support_summary">Ajuda a finançar Zerion</string>
+	<string name="setup_password_subtitle">Aquesta contrasenya xifra el teu compte en aquest dispositiu.</string>
 	<string name="settings_developer_section_header">DESENVOLUPADOR</string>
 	<string name="settings_change_avatar">Canvia l\'avatar</string>
 	<string name="display_settings_summary">Idioma i tema</string>
@@ -812,9 +812,9 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="vault_password_add_action">Afegeix una contrasenya</string>
 	<string name="vault_document_add_action">Afegeix un document</string>
 	<string name="vault_passwords_empty_title">No hi ha cap contrasenya desada</string>
-	<string name="vault_passwords_empty_subtitle">Toca + per afegir contrasenyes segures</string>
+	<string name="vault_passwords_empty_subtitle">Toca + per afegir una contrasenya</string>
 	<string name="vault_documents_empty_title">No hi ha cap document</string>
-	<string name="vault_documents_empty_subtitle">Toca + per afegir documents segurs</string>
+	<string name="vault_documents_empty_subtitle">Toca + per afegir un document</string>
 	<string name="vault_search_hint">Cerca</string>
 	<string name="vault_sort_name">Ordena: A-Z</string>
 	<string name="vault_sort_recent">Ordena: recents</string>
@@ -844,7 +844,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="vault_settings_info_keystore">Emmagatzematge de claus: Android Keystore</string>
 	<string name="vault_settings_info_items_count">Total d\'elements: %1$d</string>
 	<string name="settings_about_summary">Versió i informació de l\'aplicació</string>
-	<string name="vault_setup_subtitle">Crea una contrasenya segura per protegir la caixa forta</string>
+	<string name="vault_setup_subtitle">Tria una contrasenya per a la caixa forta</string>
 	<string name="vault_unlock_subtitle">Introdueix la contrasenya per desbloquejar</string>
 	<string name="vault_doc_preview_unavailable_title">La previsualització no està disponible</string>
 	<string name="vault_doc_preview_unavailable_message">Aquest tipus de fitxer no es pot obrir dins de la caixa forta. Tot i així, el pots desar aquí.</string>
@@ -896,7 +896,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="dialog_title_max_attempts">S\'ha superat el nombre màxim d\'intents</string>
 	<string name="dialog_message_max_attempts">Massa intents d\'inici de sessió fallits. Per seguretat, s\'eliminaran totes les dades.</string>
 	<string name="dialog_button_understand">Ho entenc</string>
-	<string name="startup_failed_database_corrupt">La base de dades s\'ha malmès i no es pot recuperar.\n\nPer seguretat, Zerion no desa còpies de seguretat de les teves dades. Hauràs de configurar un compte nou triant «Has oblidat la contrasenya?» a la sol·licitud de contrasenya.\n\nAixò pot passar després d\'una aturada inesperada o d\'una fallada de l\'emmagatzematge.</string>
+	<string name="startup_failed_database_corrupt">La teva base de dades està malmesa i no es pot recuperar.\n\nZerion no desa còpies de seguretat de les teves dades. Configura un compte nou triant «Has oblidat la contrasenya?» a la pantalla de contrasenya.\n\nAixò pot passar després d\'un apagament inesperat o d\'una fallada de l\'emmagatzematge.</string>
 	<string name="chats_button">Xats</string>
 	<string name="chat_type_group">Grup</string>
 	<string name="chat_type_channel">Canal</string>
@@ -1329,7 +1329,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="verified_contact">Verificat</string>
 	<string name="verify_to_send_media_banner">Verifica aquest contacte per enviar adhesius i adjunts</string>
 	<string name="verify_to_send_media_title">Primer verifica aquest contacte</string>
-	<string name="verify_to_send_media_message">Per la teva seguretat, els adjunts, els adhesius i els missatges de veu només es poden enviar a contactes que hagis afegit tu mateix o que hagis verificat. Aquest contacte te l\'han presentat. Obre la informació del contacte per comparar els números de seguretat.</string>
+	<string name="verify_to_send_media_message">Els fitxers adjunts, els adhesius i els missatges de veu només es poden enviar a contactes que has afegit tu mateix o que has verificat. Aquest contacte t\'ha estat presentat. Obre la informació del contacte per comparar els números de seguretat.</string>
 	<string name="own_link_changed">El teu enllaç ha canviat després d\'afegir una altra persona. Envia-li l\'enllaç nou i torna-ho a provar.</string>
 	<string name="identity_mark_verified">Marca com a verificat</string>
 	<string name="identity_mark_verified_title">Vols marcar aquest contacte com a verificat?</string>
@@ -1578,7 +1578,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="dialog_message_key_files_damaged">El fitxer que conté la clau del teu compte està malmès i no es pot confirmar que la seva còpia de seguretat sigui l\'actual, així que Zerion no l\'ha fet servir. No s\'ha comprovat la contrasenya i no s\'ha suprimit res.</string>
 	<string name="dialog_title_password_change_unconfirmed">No s\'ha confirmat el canvi de contrasenya</string>
 	<string name="dialog_message_password_change_unconfirmed">L\'emmagatzematge del dispositiu ha informat d\'errors, així que Zerion no pot confirmar quina contrasenya desbloqueja ara el teu compte. Mantén Zerion obert, allibera una mica d\'espai i torna a canviar la contrasenya. Si se\'t demana la contrasenya abans que això funcioni, prova primer la contrasenya nova i després l\'actual.</string>
-	<string name="panic_app_none_installed">Ara mateix no hi ha cap aplicació d\'activació de pànic instal·lada. Pots instal·lar Ripple (Panic Button) des d\'F-Droid o d\'altres fonts de confiança per activar aquesta funció.</string>
+	<string name="panic_app_none_installed">No hi ha cap aplicació de botó de pànic instal·lada. Ripple (Panic Button) està disponible a F-Droid.</string>
 	<string name="notify_channel_posts_setting_title">Canals</string>
 	<string name="notify_channel_posts_setting_summary">Mostra avisos de publicacions i comentaris nous als canals</string>
 	<string name="notify_channel_posts_setting_summary_26">Configura els avisos de publicacions i comentaris nous als canals</string>
@@ -1641,7 +1641,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="vault_note_saved">La nota s\'ha desat de manera segura</string>
 	<string name="vault_note_deleted">S\'ha suprimit la nota</string>
 	<string name="vault_wipe_title">Esborra la caixa forta</string>
-	<string name="vault_wipe_message">Això suprimirà permanentment totes les dades de la caixa forta. N\'estàs del tot segur?</string>
+	<string name="vault_wipe_message">Això suprimeix permanentment totes les dades de la caixa forta. Vols continuar?</string>
 	<string name="vault_wipe_confirm">Sí, suprimeix-ho tot</string>
 	<string name="vault_wipe_confirm_title">Confirmació final</string>
 	<string name="vault_wipe_confirm_message">Escriu «%1$s» per confirmar l\'esborrat de la caixa forta:</string>
@@ -1711,7 +1711,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wipe_password_summary_enabled">La contrasenya d\'esborrat està activa</string>
 	<string name="wipe_password_summary_disabled">No s\'ha establert cap contrasenya d\'esborrat</string>
 	<string name="wipe_password_dialog_title">Estableix la contrasenya d\'esborrat</string>
-	<string name="wipe_password_dialog_message">Introdueix una contrasenya que esborrarà immediatament totes les dades d\'aquest dispositiu si s\'introdueix en qualsevol lloc on es demani la contrasenya del compte. És una funció de seguretat per protegir les teves dades en situacions d\'emergència.</string>
+	<string name="wipe_password_dialog_message">Introdueix una contrasenya que esborri immediatament totes les dades d\'aquest dispositiu quan s\'introdueixi a qualsevol sol·licitud de contrasenya del compte.</string>
 	<string name="wipe_password_enter">Introdueix la contrasenya d\'esborrat</string>
 	<string name="wipe_password_confirm">Confirma la contrasenya d\'esborrat</string>
 	<string name="wipe_password_mismatch">Les contrasenyes no coincideixen</string>
@@ -1769,7 +1769,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="vault_settings_enter_current_password">Introdueix la contrasenya actual</string>
 	<string name="vault_settings_password_changed">S\'ha canviat la contrasenya</string>
 	<string name="vault_settings_clipboard_timeout_title">Temps per esborrar el porta-retalls</string>
-	<string name="vault_export_message">Crea una còpia de seguretat xifrada de la caixa forta. Hauràs d\'establir una contrasenya per al fitxer de còpia de seguretat.</string>
+	<string name="vault_export_message">Crea una còpia de seguretat xifrada de la caixa forta, protegida amb una contrasenya que defineixes.</string>
 	<string name="vault_export_action">Exporta</string>
 	<string name="vault_export_password_title">Estableix la contrasenya d\'exportació</string>
 	<string name="vault_export_password_message">Introdueix una contrasenya per xifrar la còpia de seguretat de la caixa forta</string>
@@ -1780,7 +1780,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="vault_document_open_error">No es pot obrir el document: l\'activitat no està preparada</string>
 	<string name="vault_document_details_title">Detalls del document</string>
 	<string name="vault_document_export_warning_title">Avís de seguretat</string>
-	<string name="vault_document_export_warning_message">En exportar, es desa una còpia SENSE XIFRAR a la ubicació que triïs a continuació.\n\n• El fitxer NO estarà xifrat\n• Altres aplicacions hi poden accedir\n• El fitxer es conserva després de l\'exportació\n\nVols continuar?</string>
+	<string name="vault_document_export_warning_message">Exportar desa una còpia sense xifrar en una ubicació que triïs a continuació. Altres aplicacions la poden llegir i es queda allà després de l\'exportació.\n\nVols continuar?</string>
 	<string name="vault_document_exported">S\'ha exportat el document</string>
 	<string name="vault_document_export_anyway">Exporta igualment</string>
 	<string name="vault_document_exported_to">S\'ha exportat el document a: %1$s</string>
@@ -1803,9 +1803,9 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="vault_editor_open_error">No es pot obrir l\'editor: l\'activitat no està preparada</string>
 	<string name="vault_document_read_failed">No s\'ha pogut llegir el document</string>
 	<string name="vault_document_protect_title">Protegeix el document</string>
-	<string name="vault_document_protect_message_optional">Opcionalment, pots establir una contrasenya per a aquest document. Això afegeix una capa addicional de xifratge.</string>
+	<string name="vault_document_protect_message_optional">Opcional: una contrasenya afegeix una segona capa de xifratge a aquest document.</string>
 	<string name="vault_document_saved_with_password">El document «%1$s» s\'ha desat amb protecció per contrasenya</string>
-	<string name="vault_document_saved_securely">El document «%1$s» s\'ha desat de manera segura</string>
+	<string name="vault_document_saved_securely">S\'ha desat el document «%1$s»</string>
 	<string name="vault_import_cancelled">S\'ha cancel·lat la importació</string>
 	<string name="vault_document_added">Document afegit a la caixa forta</string>
 	<string name="vault_document_add_failed">No s\'ha pogut afegir el document</string>
@@ -1819,8 +1819,8 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="vault_password_title_required">Cal un títol</string>
 	<string name="vault_password_required">Cal una contrasenya</string>
 	<string name="vault_password_title_too_long">El títol és massa llarg (màx. 100 caràcters)</string>
-	<string name="vault_password_saved">Contrasenya desada de manera segura</string>
-	<string name="vault_clipboard_cleared">S\'ha esborrat el porta-retalls per seguretat</string>
+	<string name="vault_password_saved">S\'ha desat la contrasenya</string>
+	<string name="vault_clipboard_cleared">S\'ha buidat el porta-retalls</string>
 	<string name="vault_password_required_title">Cal una contrasenya</string>
 	<string name="vault_incorrect_password">Contrasenya incorrecta</string>
 	<string name="secure_note_vault_locked">Caixa forta bloquejada temporalment</string>
@@ -1831,21 +1831,21 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="text_editor_name_required">Cal un nom per al document</string>
 	<string name="text_editor_document_updated">Document actualitzat</string>
 	<string name="text_editor_document_saved">Document desat</string>
-	<string name="text_editor_protect_message">Estableix una contrasenya per a aquest document. Això hi afegeix una capa addicional de xifratge.</string>
+	<string name="text_editor_protect_message">Defineix una contrasenya per a aquest document. Afegeix una segona capa de xifratge.</string>
 	<string name="text_editor_saved_with_password">Document desat amb protecció per contrasenya</string>
 	<string name="text_editor_unsaved_message">Tens canvis sense desar. Vols desar-los abans de sortir?</string>
 	<string name="vault_gallery_load_invalid">No s\'ha pogut carregar el contingut multimèdia: element no vàlid</string>
 	<string name="vault_gallery_decode_failed">No s\'ha pogut carregar el contingut multimèdia: no s\'ha pogut descodificar la imatge</string>
 	<string name="vault_gallery_load_failed">No s\'ha pogut carregar el contingut multimèdia: %1$s</string>
 	<string name="vault_gallery_deleted">S\'ha suprimit %1$s</string>
-	<string name="vault_gallery_photo_saved">Foto desada de manera segura</string>
-	<string name="vault_gallery_image_saved">Imatge desada de manera segura</string>
+	<string name="vault_gallery_photo_saved">S\'ha desat la foto</string>
+	<string name="vault_gallery_image_saved">S\'ha desat la imatge</string>
 	<string name="vault_gallery_image_save_failed">No s\'ha pogut desar la imatge</string>
 	<string name="vault_gallery_camera_permission">Cal el permís de càmera per fer fotos</string>
 	<string name="vault_image_added">Imatge afegida a la caixa forta</string>
 	<string name="vault_image_add_failed">No s\'ha pogut afegir la imatge</string>
 	<string name="vault_onboarding_creating">S\'està creant la caixa forta…</string>
-	<string name="vault_onboarding_create_secure">Crea una caixa forta segura</string>
+	<string name="vault_onboarding_create_secure">Crea la caixa forta</string>
 	<string name="vault_doc_viewer_title">Visualitzador de documents</string>
 	<string name="vault_doc_cannot_edit">No es pot editar aquest document</string>
 	<string name="vault_doc_only_text_editable">Només es poden editar documents de text</string>
@@ -1854,7 +1854,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="vault_doc_password_message">Aquest document està protegit amb una contrasenya addicional. Introdueix-la per veure\'l.</string>
 	<string name="vault_doc_password_needed_message">Cal una contrasenya per veure aquest document.</string>
 	<string name="vault_doc_too_large_title">Document massa gran</string>
-	<string name="vault_doc_too_large_message">Aquest document és massa gran per obrir-lo de manera segura a la memòria dins de la caixa forta segura.\n\nMida: %1$s\nLímit: %2$s</string>
+	<string name="vault_doc_too_large_message">Aquest document és massa gran per obrir-lo a la caixa forta.\n\nMida: %1$s\nLímit: %2$s</string>
 	<string name="vault_doc_load_failed_title">No s\'ha pogut carregar el document</string>
 	<string name="vault_doc_image_in_gallery">Els fitxers d\'imatge s\'han de veure a la pestanya Galeria</string>
 	<string name="vault_doc_pdf_failed_title">No s\'ha pogut mostrar el PDF</string>
@@ -1864,9 +1864,9 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="vault_doc_text_failed_message">No es pot descodificar el text: %1$s</string>
 	<string name="vault_doc_markdown_failed_title">No s\'ha pogut mostrar el Markdown</string>
 	<string name="vault_doc_markdown_failed_message">No es pot mostrar el Markdown: %1$s</string>
-	<string name="vault_doc_unsupported_office">Els documents d\'Office no es poden veure dins de la caixa forta segura.\n\nObrir aquests fitxers requereix aplicacions externes i fitxers temporals, cosa que comprometria la seguretat de la caixa forta.\n\nNomés els pots desar, no obrir-los.</string>
-	<string name="vault_doc_unsupported_archive">Els fitxers comprimits no es poden extreure dins de la caixa forta segura.\n\nL\'extracció crearia fitxers sense xifrar al disc, cosa que comprometria la seguretat de la caixa forta.\n\nNomés els pots desar, no extreure\'ls.</string>
-	<string name="vault_doc_unsupported_generic">Aquest tipus de document no es pot veure dins de la caixa forta segura.\n\nTipus de fitxer: %1$s\n\nNomés el pots desar, no obrir-lo.</string>
+	<string name="vault_doc_unsupported_office">Els documents d\'Office no es poden obrir a la caixa forta: obrir-los requereix una altra aplicació i fitxers temporals fora de la caixa forta.\n\nPots desar-los aquí.</string>
+	<string name="vault_doc_unsupported_archive">Els arxius comprimits no es poden extreure a la caixa forta: l\'extracció escriuria fitxers sense xifrar a l\'emmagatzematge.\n\nPots desar-los aquí.</string>
+	<string name="vault_doc_unsupported_generic">Aquest tipus de fitxer no es pot obrir a la caixa forta.\n\nTipus de fitxer: %1$s\n\nPots desar-lo aquí.</string>
 	<string name="vault_add_to_vault_title">Afegeix a la caixa forta</string>
 	<string name="vault_type_note">Nota</string>
 	<string name="vault_type_image">Imatge</string>
@@ -2059,7 +2059,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_xmr_node_saved">S\'ha actualitzat el node. S\'aplicarà la propera vegada que el moneder es sincronitzi.</string>
 	<string name="wallet_xmr_node_onion_note">Tor autentica les adreces onion. Cap altra adreça pública no està autenticada, i cal que la confirmis. Un node de la teva pròpia xarxa només funciona en mode Connexió directa, perquè Tor no es connecta a adreces locals.</string>
 	<string name="wallet_xmr_node_unverified_title">Connexió no autenticada</string>
-	<string name="wallet_xmr_node_unverified_warning">Aquest node no és una adreça onion. Tor li amaga la teva adreça IP, però la connexió amb el node no està autenticada. Un relé de sortida de Tor maliciós podria posar-hi un node diferent, que podria amagar o endarrerir transaccions i veure quines sortides gastes. Les teves claus es queden en aquest dispositiu. Fes servir l\'adreça onion del node si en té.</string>
+	<string name="wallet_xmr_node_unverified_warning">Aquest node no és una adreça onion. Tor li amaga la teva adreça IP, però la connexió amb ell no està autenticada. Un node de sortida de Tor maliciós podria posar-hi un altre node, cosa que podria amagar o retardar transaccions i veure quines sortides gastes. Les teves claus es queden en aquest dispositiu. Fes servir l\'adreça onion del node si en té.</string>
 	<string name="wallet_xmr_node_unverified_accept">Ho entenc, fes servir aquest node</string>
 	<string name="wallet_xmr_node_paused_title">El teu node no s\'està fent servir</string>
 	<string name="wallet_xmr_node_paused_message">El teu node %1$s no es fa servir fins que el confirmis, perquè no és una adreça onion i la connexió amb el node no està autenticada. Mentrestant, el moneder fa servir els nodes de Tor verificats, o pots aturar la sincronització de Monero.</string>
@@ -2102,28 +2102,28 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_routing_local">Node local propi</string>
 	<string name="wallet_routing_enable_direct">Activa la connexió directa</string>
 	<string name="wallet_routing_changed">S\'ha actualitzat l\'encaminament de xarxa</string>
-	<string name="wallet_routing_direct_warning">Les connexions directes exposen la teva adreça IP al servidor de Bitcoin, permeten que el resolutor DNS de la teva xarxa vegi quin servidor consultes i poden facilitar que es relacioni l\'activitat del moneder. Zerion recomana Tor per a la privadesa.</string>
+	<string name="wallet_routing_direct_warning">Les connexions directes exposen la teva adreça IP al node Electrum, deixen que el resolutor DNS de la teva xarxa vegi quin node cerques i poden facilitar la correlació de l\'activitat del moneder. Zerion recomana Tor per a la privacitat.</string>
 	<string name="wallet_send_fee_rate_detail">%1$s sat/vB, el %2$d%% de l\'import</string>
 	<string name="wallet_send_fee_high_warning">Comissió elevada: el %1$d%% de l\'import. Un node pot suggerir taxes excessives; si no t\'ho esperaves, tria una taxa més baixa.</string>
 	<string name="wallet_send_fee_jump_warning">Salt de comissió: aquesta taxa és més del triple de l\'última taxa que ha vist el moneder. Un node pot suggerir taxes excessives; si no t\'ho esperaves, cancel·la i torna-ho a provar més tard.</string>
-	<string name="wallet_send_fee_disagree_warning">Els servidors no coincideixen: dos servidors han donat estimacions de comissió amb més del triple de diferència, i es fa servir la més baixa. Un servidor pot suggerir una taxa incorrecta; comprova la comissió abans d\'enviar.</string>
-	<string name="wallet_node_add_hint">Introdueix un servidor. Una adreça .onion es connecta a través de Tor sense node de sortida. Una adreça privada (192.168.x, 10.x) es connecta a la teva xarxa local. Tota la resta fa servir TLS a través de Tor.</string>
+	<string name="wallet_send_fee_disagree_warning">Els nodes no coincideixen: dos nodes han donat estimacions de comissió que difereixen més de tres vegades, i s\'usa la més baixa. Un node pot suggerir una tarifa errònia; comprova la comissió abans d\'enviar.</string>
+	<string name="wallet_node_add_hint">Introdueix un node Electrum. Una adreça .onion es connecta per Tor sense node de sortida. Una adreça privada (192.168.x, 10.x) es connecta a la teva xarxa local. Tota la resta fa servir TLS per Tor.</string>
 	<string name="wallet_node_mode_onion">Onion</string>
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Local</string>
 	<string name="wallet_node_mode_plaintext">Text pla</string>
-	<string name="wallet_pin_not_tls">Aquest servidor no fa servir TLS, així que no hi ha cap certificat per fixar.</string>
-	<string name="wallet_pin_read_failed">No s\'ha pogut llegir el certificat del servidor a través de Tor.</string>
+	<string name="wallet_pin_not_tls">Aquest node no fa servir TLS, així que no hi ha cap certificat per fixar.</string>
+	<string name="wallet_pin_read_failed">No s\'ha pogut llegir el certificat del node per Tor.</string>
 	<string name="wallet_pin_confirm_title">Confirma el certificat</string>
-	<string name="wallet_pin_confirm_ca_valid">El certificat l\'ha emès una autoritat de confiança i coincideix amb el nom del servidor. Fixar-lo hi afegeix una comprovació; no en substitueix cap.</string>
-	<string name="wallet_pin_confirm_self_signed">El certificat no l\'ha emès cap autoritat de confiança. Abans de confirmar, compara l\'empremta digital amb la del teu servidor per un altre canal; un atacant situat al camí podria presentar el seu propi certificat.</string>
+	<string name="wallet_pin_confirm_ca_valid">El certificat l\'ha emès una autoritat de confiança i coincideix amb el nom d\'amfitrió del node. Fixar-lo afegeix una comprovació; no en substitueix cap.</string>
+	<string name="wallet_pin_confirm_self_signed">El certificat no l\'ha emès una autoritat de confiança. Compara l\'empremta amb el teu node per un altre canal abans de confirmar; un atacant al camí podria presentar el seu propi certificat.</string>
 	<string name="wallet_pin_interception_title">Possible intercepció</string>
-	<string name="wallet_pin_interception_msg">Per una ruta de Tor aquest servidor ha mostrat un certificat emès per una autoritat de confiança, i per una altra un certificat que cap autoritat avala. Algú en una de les rutes podria estar fent-se passar pel servidor, així que no s\'ha fixat res. Torna-ho a provar més tard i compara l\'empremta digital amb la del teu servidor per un altre canal.</string>
-	<string name="wallet_pin_certificates_differ">El servidor ha mostrat un certificat diferent per dues rutes de Tor, així que no s\'ha fixat res. Torna-ho a provar més tard o compara l\'empremta digital amb la del teu servidor per un altre canal.</string>
+	<string name="wallet_pin_interception_msg">Per una ruta de Tor aquest node ha mostrat un certificat emès per una autoritat de confiança, i per una altra un certificat que cap autoritat avala. Algú en una de les rutes podria fer-se passar pel node, així que no s\'ha fixat res. Torna-ho a provar més tard i compara l\'empremta amb el teu node per un altre canal.</string>
+	<string name="wallet_pin_certificates_differ">El node ha mostrat un certificat diferent per dues rutes de Tor, així que no s\'ha fixat res. Torna-ho a provar més tard o compara l\'empremta amb el teu node per un altre canal.</string>
 	<string name="wallet_scan_unsupported">Aquesta sol·licitud de pagament requereix una funció que el moneder no admet</string>
-	<string name="wallet_server_inconsistent">El servidor ha indicat un moneder buit on hi havia historial. Es manté l\'últim estat verificat.</string>
+	<string name="wallet_server_inconsistent">El node ha informat d\'un moneder buit on hi havia historial. Es manté l\'últim estat verificat.</string>
 	<string name="wallet_sp_oracle_https">L\'adreça de la font d\'escaneig ha de fer servir https</string>
-	<string name="wallet_pin_confirm_msg">Vols fixar aquest certificat per a %1$s? Confirma-ho només si l\'empremta digital coincideix amb la del teu servidor. Si canvia, es rebutjaran les connexions futures.\n\n%2$s</string>
+	<string name="wallet_pin_confirm_msg">Vols fixar aquest certificat per a %1$s? Confirma-ho només si l\'empremta coincideix amb el teu node. Les connexions futures es rebutjaran si canvia.\n\n%2$s</string>
 	<string name="wallet_pin_confirm_button">Fixa</string>
 	<string name="wallet_pin_saved">Certificat fixat</string>
 	<string name="wallet_tx_detail_title">Transacció</string>
@@ -2153,7 +2153,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_epm_on">Activat</string>
 	<string name="wallet_epm_off">Desactivat</string>
 	<string name="wallet_epm_title">Mode de privadesa extrema</string>
-	<string name="wallet_epm_explain">Quan està activat, el moneder manté separades les monedes no relacionades. Sempre que pot, gasta d\'un sol grup de monedes relacionades i t\'avisa abans que un pagament vinculi monedes separades a la cadena de blocs. La seguretat dels fons i la correcció de les operacions sempre van primer.</string>
+	<string name="wallet_epm_explain">Quan està activat, el moneder manté separades les monedes no relacionades. Gasta d\'un sol grup de monedes relacionades quan pot, i t\'avisa abans que un pagament enllaci monedes separades a la cadena de blocs.</string>
 	<string name="wallet_epm_enable">Activa</string>
 	<string name="wallet_epm_disable">Desactiva</string>
 	<string name="wallet_merge_title">Avís de privadesa</string>
@@ -2225,12 +2225,12 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 		<item quantity="other">Contrasenya incorrecta. Et queden %d intents abans del bloqueig.</item>
 	</plurals>
 	<plurals name="login_failed_final_warning">
-		<item quantity="one">AVÍS: et queda %d intent abans que s\'esborrin totes les dades!</item>
-		<item quantity="other">AVÍS: et queden %d intents abans que s\'esborrin totes les dades!</item>
+		<item quantity="one">Advertència: queda %d intent abans que s\'esborrin totes les dades.</item>
+		<item quantity="other">Advertència: queden %d intents abans que s\'esborrin totes les dades.</item>
 	</plurals>
 	<plurals name="dialog_message_critical_warning">
-		<item quantity="one">Només et queda %d intent fallit d\'inici de sessió abans que totes les dades se suprimeixin permanentment!</item>
-		<item quantity="other">Només et queden %d intents fallits d\'inici de sessió abans que totes les dades se suprimeixin permanentment!</item>
+		<item quantity="one">Totes les dades se suprimeixen permanentment després de %d intent d\'inici de sessió fallit més.</item>
+		<item quantity="other">Totes les dades se suprimeixen permanentment després de %d intents d\'inici de sessió fallits més.</item>
 	</plurals>
 	<plurals name="channels_row_attachment_only">
 		<item quantity="one">📎 1 adjunt</item>
@@ -2258,7 +2258,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	</plurals>
 	<string name="grouptr_reach_add_contact">Afegiu un contacte</string>
 	<string name="grouptr_team_help_title">Configurar un equip</string>
-	<string name="grouptr_team_help_text">Una persona crea el grup i n\'és el propietari.\n\nEl propietari del grup crea un enllaç d\'invitació a Enllaços d\'invitació (es manté igual fins que s\'elimina) i el comparteix amb l\'equip. Tothom obre Afegiu un contacte, enganxa l\'enllaç i envia una sol·licitud; el propietari del grup accepta cada una.\n\nDesprés el propietari del grup convida tots els membres al grup.\n\nEls membres que no són contactes entre si reben les publicacions a través del telèfon del propietari del grup sempre que estigui en línia. Fins aleshores la publicació espera al telèfon del remitent; no es desa res a cap servidor.\n\nEls membres poden afegir-se entre si com a contactes per a l\'entrega directa i les trucades.\n\nLímits: un grup té fins a 256 membres, un telèfon conserva fins a 200 contactes amb connexió privada, i el telèfon del propietari d\'un equip gran hauria d\'estar en línia sovint.</string>
+	<string name="grouptr_team_help_text">Una persona crea el grup i n\'és el Propietari del grup.\n\nEl Propietari del grup crea un enllaç d\'invitació a Enllaços d\'invitació (es manté igual fins que se suprimeixi) i el comparteix amb l\'equip. Tothom obre Afegeix un contacte, enganxa l\'enllaç i envia una sol·licitud; el Propietari del grup accepta cadascuna.\n\nDesprés el Propietari del grup convida cada membre al grup.\n\nEls membres que no són contactes entre ells reben les publicacions pel telèfon del Propietari del grup sempre que estigui en línia. Fins aleshores la publicació espera al telèfon del remitent.\n\nEls membres poden afegir-se com a contactes per a l\'entrega directa i les trucades.\n\nLímits: un grup té fins a 256 membres i un telèfon té fins a 200 contactes amb connexió privada. En un equip gran, el telèfon del Propietari del grup hauria d\'estar en línia sovint.</string>
 	<string name="contact_connection_auth_full">Aquest dispositiu no pot conservar més de 200 contactes amb connexió privada.</string>
 	<plurals name="grouptr_post_not_sent_older">
 		<item quantity="one">No s\'ha enviat a %d membre: la seva aplicació és massa antiga per a publicacions tan grans.</item>
@@ -2334,7 +2334,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_err_balance_after_fee">El saldo és massa baix per enviar després de la comissió</string>
 	<string name="wallet_err_dust">L\'import és inferior al límit de pols (dust)</string>
 	<string name="wallet_err_insufficient">Saldo insuficient per a l\'import més la comissió</string>
-	<string name="wallet_err_fee_too_low">La comissió és inferior al mínim de retransmissió</string>
+	<string name="wallet_err_fee_too_low">Comissió per sota del mínim de la xarxa</string>
 	<string name="wallet_err_oracle_unreachable">No s\'ha pogut accedir a la font d\'escaneig per Tor</string>
 	<string name="wallet_err_sp_self_check">Ha fallat l\'autocomprovació de Silent Payments</string>
 	<string name="wallet_err_sp_none">No s\'han trobat Silent Payments sense gastar</string>
@@ -2446,7 +2446,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="channels_rejoin_check_message">Ara mateix no es pot accedir a les publicacions noves d\'aquest canal. Pots provar aquest enllaç per tornar-les a rebre. Les publicacions que ja tens es conserven.</string>
 	<string name="channels_rejoin_check_action">Prova l\'enllaç</string>
 	<string name="channels_rejoin_try_later">Ara mateix no es pot accedir a aquest canal, i aquest enllaç és el que ja tens. Torna-ho a provar més tard. Les publicacions que ja tens es conserven.</string>
-	<string name="channels_rejoin_trying">Continuarem provant aquest enllaç. Les publicacions que ja tens es conserven.</string>
+	<string name="channels_rejoin_trying">Zerion continua provant aquest enllaç. Les publicacions que ja tens es queden.</string>
 	<string name="channels_queued_already_sent">Ja s\'havia enviat, així que no s\'ha pogut suprimir.</string>
 	<string name="channels_queued_behind_toast">S\'enviarà després del que has enviat abans a aquest canal.</string>
 	<string name="channels_queued_no_access">No enviat. Ja no tens accés a aquest canal.</string>
@@ -2808,9 +2808,9 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="tor_debug_country_title">País simulat (només versió de prova)</string>
 	<string name="tor_debug_country_none">Sense substitució</string>
 	<string name="tor_debug_country_hint">Codi de dues lletres, o buit per no substituir</string>
-	<string name="tor_hidden_services_entry_relay_now">Tor està connectat, però des de fa uns minuts el seu primer node fa fallar la majoria de connexions, així que pot ser que els contactes no et puguin localitzar. Això passa sovint en una xarxa lenta o saturada i normalment s\'arregla sol. Si continua passant, prova una altra xarxa, o els ponts a Configuració, Connexions.</string>
-	<string name="tor_hidden_services_entry_relay_bridges">Tor està connectat, però des de fa uns minuts el seu primer node fa fallar la majoria de connexions, així que pot ser que els contactes no et puguin localitzar. Això passa sovint en una xarxa lenta o saturada i normalment s\'arregla sol. Si continua passant, prova una altra xarxa o un pont diferent a Configuració, Connexions.</string>
-	<string name="contact_connection_tor_entry_relay_now">Tor està connectat, però des de fa uns minuts el seu primer node fa fallar la majoria de connexions. Normalment s\'arregla sol.</string>
+	<string name="tor_hidden_services_entry_relay_now">Tor està connectat, però el seu node d\'entrada fa uns minuts que falla amb la majoria de connexions, així que els teus contactes potser no et poden arribar. És habitual en una xarxa lenta o saturada i normalment es resol sol. Si continua, prova una altra xarxa o ponts a Configuració, Connexions.</string>
+	<string name="tor_hidden_services_entry_relay_bridges">Tor està connectat, però el seu node d\'entrada fa uns minuts que falla amb la majoria de connexions, així que els teus contactes potser no et poden arribar. És habitual en una xarxa lenta o saturada i normalment es resol sol. Si continua, prova una altra xarxa o un pont diferent a Configuració, Connexions.</string>
+	<string name="contact_connection_tor_entry_relay_now">Tor està connectat, però el seu node d\'entrada fa uns minuts que falla amb la majoria de connexions. Normalment es resol sol.</string>
 	<string name="channels_post_comments_count">Comentaris %1$d</string>
 	<string name="channels_post_disappears">Desapareix %1$s</string>
 	<string name="channels_post_card_parts">%1$s, %2$s</string>
@@ -2946,7 +2946,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="cl_call_delay_chip">Hi haurà un petit retard per Tor</string>
 	<string name="cl_call_figures_show">mostra les dades de la connexió</string>
 	<string name="cl_call_figures_hide">amaga les dades de la connexió</string>
-	<string name="cl_call_outgoing_explanation">Tor afegeix un petit retard. Les trucades van entre els vostres dos telèfons per Tor, sense cap servidor de Zerion entremig.</string>
+	<string name="cl_call_outgoing_explanation">Tor afegeix un retard curt. Les trucades van directament entre els vostres dos telèfons per Tor.</string>
 	<string name="cl_call_locked_note">El nom de qui truca queda amagat fins que desbloquegis.</string>
 	<string name="cl_call_end">Finalitza</string>
 	<string name="cl_call_camera">Càmera</string>
@@ -2978,7 +2978,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="sy_status_row_address">La teva adreça</string>
 	<string name="sy_status_address_published">Publicada</string>
 	<string name="sy_status_address_waiting">Encara no publicada</string>
-	<string name="sy_status_row_relay">Primer repetidor de Tor</string>
+	<string name="sy_status_row_relay">Node d\'entrada de Tor</string>
 	<string name="sy_status_relay_failing">Falla en la majoria de connexions</string>
 	<string name="sy_status_relay_fine">No s\'han vist problemes</string>
 	<string name="sy_status_row_bridges">Ponts</string>
@@ -3015,7 +3015,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="sy_transfer_vault_stays_title">La caixa forta i els moneders es queden aquí</string>
 	<string name="sy_transfer_vault_stays_body">Els fitxers de la caixa forta i els moneders no formen part d\'una transferència. Trasllada\'ls abans d\'esborrar aquest perfil a Configuració, Perfils.</string>
 	<string name="sy_overlay_chip">Tocs bloquejats</string>
-	<string name="sy_overlay_body">Una altra aplicació s\'està mostrant per sobre de Zerion. Per protegir la teva seguretat, Zerion no respondrà als tocs mentre aquella aplicació estigui al damunt.</string>
+	<string name="sy_overlay_body">Una altra aplicació està dibuixant per sobre de Zerion. Zerion ignora els tocs mentre aquesta aplicació és a sobre.</string>
 	<string name="sy_overlay_apps_header">Aquestes aplicacions podrien estar-se mostrant per sobre</string>
 	<string name="sy_overlay_app_caption">Es pot mostrar sobre altres aplicacions</string>
 	<string name="sy_overlay_review_hint">Revisa les aplicacions per trobar la responsable.</string>
@@ -3029,7 +3029,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="hm_card_percent">%1$d%%</string>
 	<string name="hm_card_tor_body">Ja pots llegir i escriure. Els missatges surten quan Tor estigui connectat i el contacte sigui accessible.</string>
 	<string name="hm_card_network_caption">Xarxa</string>
-	<string name="hm_card_network_body">No es perd res. Els missatges es queden en aquest telèfon i Zerion continua intentant enviar-los.</string>
+	<string name="hm_card_network_body">Els teus missatges es queden en aquest telèfon i Zerion continua intentant enviar-los.</string>
 	<string name="hm_card_offline_caption">Mode fora de línia</string>
 	<string name="hm_card_offline_title">Tor està aturat</string>
 	<string name="hm_card_offline_mesh_on">La xarxa en malla fora de línia està funcionant. Només es pot arribar als contactes propers.</string>
@@ -3047,7 +3047,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="hm_empty_heading_paused">Les connexions estan en pausa.\nAfegeix el teu primer contacte a prop.</string>
 	<string name="hm_empty_heading_clock">Comprova el rellotge d\'aquest telèfon.\nDesprés afegeix el teu primer contacte.</string>
 	<string name="hm_empty_heading_plain">Afegeix el teu primer contacte.</string>
-	<string name="hm_empty_body">Zerion no té cap directori ni cap agenda telefònica, així que ningú et pot buscar. Afegeixes cada contacte tu mateix: en persona, amb una invitació o mitjançant la presentació d\'un contacte.</string>
+	<string name="hm_empty_body">Ningú no et pot cercar a Zerion. Afegeix cada contacte tu mateix: en persona, amb una invitació o mitjançant una presentació d\'un contacte.</string>
 	<string name="hm_empty_scan_title">Escaneja en persona</string>
 	<string name="hm_empty_scan_caption">El més segur</string>
 	<string name="hm_empty_invite_title">Envia un enllaç d\'invitació</string>
@@ -3056,7 +3056,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="hm_setup_label_nickname">Sobrenom</string>
 	<string name="hm_setup_label_password">Contrasenya</string>
 	<string name="hm_setup_label_confirm">Confirma la contrasenya</string>
-	<string name="hm_setup_no_recovery_title">Sense recuperació, per disseny</string>
+	<string name="hm_setup_no_recovery_title">Sense recuperació de contrasenya</string>
 	<string name="hm_doze_heading">Continua accessible amb la pantalla apagada.</string>
 	<string name="hm_doze_body">Per rebre missatges, Zerion ha de mantenir-se connectat en segon pla. Android et demanarà que deixis Zerion funcionar sense restriccions de bateria.</string>
 	<string name="hm_doze_allowed_title">Permès</string>
@@ -3173,19 +3173,19 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="vt_generator_regenerate">Torna a generar</string>
 	<string name="vt_home_subtitle">Xifrada en aquest telèfon</string>
 	<string name="vt_home_autolock">Bloqueig automàtic, %1$s</string>
-	<string name="vt_home_wallets_title">Moneders, sota la teva custòdia</string>
-	<string name="vt_home_wallets_note">Les claus dels moneders es queden en aquest telèfon. Zerion no pot veure, moure ni recuperar els teus fons.</string>
+	<string name="vt_home_wallets_title">Moneders</string>
+	<string name="vt_home_wallets_note">Custòdia pròpia: les claus es queden en aquest telèfon. Zerion no pot accedir als teus fons ni recuperar-los.</string>
 	<string name="vt_self_custody">Autocustòdia</string>
-	<string name="vt_chooser_subtitle">Les claus es creen en aquest telèfon i es queden a la caixa forta.</string>
-	<string name="vt_chooser_bitcoin_about">Es connecta per Tor tret que ho canviïs al moneder. Manté una sola adreça de recepció fins que toquis Adreça nova.</string>
+	<string name="vt_chooser_subtitle">Les claus es creen i es desen en aquest telèfon.</string>
+	<string name="vt_chooser_bitcoin_about">Es connecta per Tor tret que ho canviïs al moneder. Manté una sola adreça de recepció fins que s\'hi pagui o toquis Adreça nova.</string>
 	<string name="vt_chooser_monero_about">Frase de recuperació de 25 paraules. Se sincronitza amb un node de Monero.</string>
 	<string name="vt_chooser_monero_about_tor">Frase de recuperació de 25 paraules. Se sincronitza amb un node de Monero per Tor.</string>
 	<string name="vt_chooser_monero_about_direct">Frase de recuperació de 25 paraules. Se sincronitza amb el node de Monero que has definit, sense Tor.</string>
 	<string name="vt_custody_title">Zerion mai no té els teus fons</string>
-	<string name="vt_custody_body">Ningú més els pot veure, moure, congelar ni recuperar. Si perds el telèfon i la frase de recuperació, els fons es perden.</string>
+	<string name="vt_custody_body">Si perds el telèfon i la frase de recuperació, els fons es perden.</string>
 	<string name="vt_create_title">Protegeix aquest moneder</string>
 	<string name="vt_create_subtitle">Dona un nom al moneder i una contrasenya pròpia.</string>
-	<string name="vt_create_password_note">Introdueixes aquesta contrasenya per obrir el moneder. Ningú no la pot restablir. Si l\'oblides, la frase de recuperació és l\'única manera de recuperar-lo.</string>
+	<string name="vt_create_password_note">Obre aquest moneder. No es pot restablir: si l\'oblides, només la frase de recuperació restaura el moneder.</string>
 	<string name="vt_create_info_monero">Un moneder nou comença l\'escaneig uns quants dies enrere, no a l\'inici de la cadena, així que la primera sincronització és curta. La frase de recuperació es mostra després de tocar Crea.</string>
 	<string name="vt_create_info_bitcoin">La frase de recuperació es mostra després de tocar Crea. Anota-la, és l\'única còpia de seguretat.</string>
 	<string name="vt_network_btc_tor">Bitcoin, per Tor</string>
@@ -3476,4 +3476,61 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 		<item quantity="one">%d paràmetre s\'ha canviat a mà i ara és menys estricte.</item>
 		<item quantity="other">%d paràmetres s\'han canviat a mà i ara són menys estrictes.</item>
 	</plurals>
+	<string name="sp_starting">S\'està iniciant Zerion</string>
+	<string name="uw_home_wallet_locked">Bloquejat</string>
+	<string name="uw_pill_locked">Bloquejat</string>
+	<string name="uw_type_pin">PIN</string>
+	<string name="uw_type_password">Contrasenya</string>
+	<string name="uw_unlock">Desbloqueja</string>
+	<string name="uw_confirm_hint">Torna-ho a introduir</string>
+	<string name="uw_current_hint">Contrasenya actual</string>
+	<string name="uw_field_required">Aquest camp és obligatori.</string>
+	<string name="uw_password_empty">Introdueix la contrasenya del moneder.</string>
+	<string name="uw_new_pin_hint">PIN nou, almenys 4 dígits</string>
+	<string name="uw_new_password_hint">Contrasenya nova, almenys 6 caràcters</string>
+	<string name="uw_too_short_pin">Fes servir almenys 4 dígits.</string>
+	<string name="uw_too_short_password">Fes servir almenys 6 caràcters.</string>
+	<string name="uw_mismatch">Les dues entrades no coincideixen.</string>
+	<string name="uw_wallet_name_hint">Nom del moneder</string>
+	<string name="uw_wallet_password_label">Contrasenya del moneder</string>
+	<string name="uw_wallet_password_hint">Contrasenya del moneder</string>
+	<string name="uw_wallet_open">Obre el moneder</string>
+	<string name="uw_wallet_open_subtitle">Introdueix la contrasenya d\'aquest moneder per obrir-lo.</string>
+	<string name="uw_xmr_delete_subtitle">Introdueix la contrasenya de %1$s per suprimir-lo d\'aquest telèfon.</string>
+	<string name="uw_section_btc_title">Moneders de Bitcoin</string>
+	<string name="uw_section_xmr_title">Moneders de Monero</string>
+	<string name="uw_section_label_pin">PIN dels moneders</string>
+	<string name="uw_section_label_password">Contrasenya dels moneders</string>
+	<string name="uw_section_setup_subtitle">Tria un PIN o una contrasenya per a aquests moneders. Es demana cada cop que els obres després que la caixa forta es bloquegi. No reutilitzis la contrasenya de la caixa forta.</string>
+	<string name="uw_section_setup_label">PIN o contrasenya nous</string>
+	<string name="uw_section_setup_note">Després de 3 entrades errònies els moneders es bloquegen i cada intent següent espera més.</string>
+	<string name="uw_section_setup_button">Defineix i continua</string>
+	<string name="uw_section_verify_pin">Introdueix el PIN dels moneders per veure els saldos i obrir aquests moneders.</string>
+	<string name="uw_section_verify_password">Introdueix la contrasenya dels moneders per veure els saldos i obrir aquests moneders.</string>
+	<string name="uw_section_pin_hint">PIN dels moneders</string>
+	<string name="uw_section_password_hint">Contrasenya dels moneders</string>
+	<string name="uw_section_empty">Introdueix el PIN o la contrasenya.</string>
+	<string name="uw_section_wrong">PIN o contrasenya incorrectes.</string>
+	<string name="uw_section_change_action">Canvia el PIN o la contrasenya dels moneders</string>
+	<string name="uw_section_change_title">Canvia el PIN o la contrasenya</string>
+	<string name="uw_section_change_button">Canvia</string>
+	<string name="uw_section_current_pin_hint">PIN actual</string>
+	<string name="uw_section_current_password_hint">Contrasenya actual</string>
+	<string name="uw_section_changed">S\'ha canviat el PIN o la contrasenya</string>
+	<string name="uw_section_relocked">Massa intents. Els moneders estan bloquejats.</string>
+	<string name="uw_btc_send_available_pill">Disponible %1$s</string>
+	<string name="uw_btc_address_ok">Adreça de Bitcoin vàlida</string>
+	<string name="uw_btc_max_helper">Envia tot el teu saldo. La comissió de la xarxa es resta d\'aquest import, i veus l\'import exacte abans d\'enviar.</string>
+	<string name="uw_btc_send_note">El pas següent mostra la comissió exacta de la xarxa i el total abans d\'enviar res.</string>
+	<string name="uw_btc_review_all_note">Màxim: la comissió de la xarxa es resta del teu saldo, de manera que el pagament és una mica inferior al saldo.</string>
+	<string name="uw_btc_review_cred_hint">Introdueix el PIN o la contrasenya dels moneders per signar i enviar exactament aquesta transacció.</string>
+	<string name="uw_btc_signing">S\'està signant i enviant…</string>
+	<string name="uw_btc_send_uncertain_title">Es desconeix el resultat de l\'enviament</string>
+	<string name="uw_btc_send_failed_title">No enviat</string>
+	<string name="uw_btc_txid_copied">S\'ha copiat l\'ID de la transacció</string>
+	<string name="uw_btc_receive_pill">Adreça de Bitcoin</string>
+	<string name="uw_btc_receive_kicker">La teva adreça</string>
+	<string name="uw_btc_receive_note">Dona una adreça nova a cada pagador perquè els seus pagaments no quedin enllaçats.</string>
+	<string name="uw_btc_delete_subtitle_pin">Introdueix el PIN dels moneders per suprimir aquest moneder d\'aquest telèfon. Això no es pot desfer.</string>
+	<string name="uw_btc_delete_subtitle_password">Introdueix la contrasenya dels moneders per suprimir aquest moneder d\'aquest telèfon. Això no es pot desfer.</string>
 </resources>

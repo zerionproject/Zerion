@@ -2,10 +2,10 @@
 <resources>
   
   <string name="setup_title">Benvenuto su Zerion</string>
-  <string name="setup_name_explanation">Il tuo nickname sarà accanto ad ogni contenuto pubblicato. Non potrai cambiarlo dopo aver creato l\'account.</string>
+	<string name="setup_name_explanation">Viene mostrato con tutto ciò che pubblichi. Non può essere cambiato in seguito.</string>
   <string name="setup_next">Avanti</string>
   <string name="setup_password_intro">Scegli una password</string>
-  <string name="setup_password_explanation">Il tuo account Zerion resta memorizzato cifrato nel tuo dispositivo, non nel cloud. Se dimentichi la password o disinstalli Zerion, non c\'è modo di ripristinare l\'account.\n\nScegli una password lunga difficile da indovinare, come quattro parole casuali o dieci lettere, numeri e simboli a caso.</string>
+	<string name="setup_password_explanation">Non c\'è una copia nel cloud e non c\'è reimpostazione della password. Se dimentichi la password o disinstalli Zerion, l\'account è perso.\n\nUsa quattro o più parole casuali, oppure dieci o più lettere, cifre e simboli casuali.</string>
   <string name="dnkm_doze_intro">Per ricevere messaggi, Zerion deve restare connesso in background.</string>
   <string name="dnkm_doze_explanation">Per ricevere messaggi, Zerion deve restare connesso in background. Disattiva le ottimizzazioni della batteria per mantenere Zerion connesso.</string>
   <string name="choose_nickname">Scegli il tuo nickname</string>
@@ -39,7 +39,7 @@
   <string name="sign_in_button">Entra</string>
   <string name="forgotten_password">Hai dimenticato la tua password?</string>
   <string name="dialog_title_lost_password">Password persa</string>
-  <string name="dialog_message_lost_password">Il tuo account Zerion è conservato cifrato sul tuo dispositivo e non nel cloud, quindi non possiamo reimpostare la tua password. Vuoi cancellare tutto e ricominciare da capo?\n\nAttenzione: questo cancella tutto ciò che Zerion conserva su questo dispositivo, ogni profilo con le sue identità, i contatti e i messaggi, il vault e i portafogli, e non può essere annullato. I fondi dei portafogli potranno poi essere recuperati solo con la loro frase di recupero.</string>
+	<string name="dialog_message_lost_password">Il tuo account è salvato cifrato su questo dispositivo, non nel cloud, quindi la password non può essere reimpostata. Cancellare tutto e ricominciare?\n\nAttenzione: questo cancella tutto ciò che Zerion conserva su questo dispositivo, ogni profilo con le sue identità, i contatti e i messaggi, il vault e i portafogli, e non si può annullare. I fondi dei portafogli potranno poi essere ripristinati solo con la loro frase di recupero.</string>
   <string name="startup_failed_activity_title">Fallimento Avvio Zerion</string>
   <string name="startup_failed_db_error">Zerion non ha potuto aprire il database contenente il tuo account, i contatti e i messaggi.\n\nAggiorna all\'ultima versione dell\'app e riprova, o configura un nuovo account scegliendo \'Hai dimenticato la tua password?\' quando richiesto.</string>
   <string name="startup_failed_data_too_old_error">Il tuo account è stato creato con una vecchia versione dell\'app e non può essere aperto in questa versione.\n\nDevi reinstallare la vecchia versione oppure configurare un nuovo account scegliendo \'Hai dimenticato la tua password?\' quando richiesto.</string>
@@ -361,7 +361,7 @@
   <string name="network_settings_title">Connessioni</string>
   <string name="wifi_setting">Connetti ai contatti nella stessa rete Wi-Fi</string>
   <string name="tor_enable_title">Connetti ai contatti attraverso internet</string>
-  <string name="tor_enable_summary">Tutte le connessioni passano attraverso la rete Tor per privacy</string>
+	<string name="tor_enable_summary">Tutte le connessioni passano dalla rete Tor</string>
   <string name="tor_network_setting">Metodo di connessione per la rete Tor</string>
   <string name="tor_network_setting_automatic">Automatico basato sulla posizione</string>
   <string name="tor_network_setting_without_bridges">Usa la rete Tor senza bridge</string>
@@ -377,7 +377,7 @@
   
   <string name="security_settings_title">Sicurezza</string>
   <string name="pref_lock_title">Blocco dell\'app</string>
-  <string name="pref_lock_summary">Usa il blocco schermo del dispositivo per proteggere Zerion mentre sei connesso</string>
+	<string name="pref_lock_summary">Facoltativo. Chiede il blocco schermo o la biometria del telefono quando riapri Zerion. È separato dalla password del tuo account e non cambia la cifratura. Da bloccato, Zerion resta con l\'accesso effettuato e connesso; esci per chiudere l\'account.</string>
   <string name="pref_lock_keys_summary">Il blocco dell\'app blocca lo schermo e la cassaforte, ma l\'account resta aperto finché non esci. Esci o Chiudi cancellano le chiavi dalla memoria.</string>
   <string name="pref_lock_disabled_summary">Per usare questa funzione, imposta un blocco schermo per il dispositivo</string>
   <string name="pref_lock_timeout_title">Tempo di inattività prima di bloccare l\'app</string>
@@ -455,7 +455,7 @@
   
   <string name="link_warning_title">Attenzione Link</string>
   <string name="link_warning_intro">Stai per aprire il seguente link con un\' app esterna</string>
-  <string name="link_warning_text">Ciò può essere usato per identificarti. Pensa se ti fidi della persona che ti ha inviato questo link e considera se aprirlo con Tor Browser.</string>
+	<string name="link_warning_text">Aprirlo può rivelare il tuo indirizzo IP. Aprilo solo se ti fidi del mittente, oppure usa Tor Browser.</string>
   <string name="link_warning_open_link">Apri Link</string>
   
   <string name="close">Chiudi</string>
@@ -493,7 +493,7 @@
   
   <string name="screenshot_message_3">Figurati, spero che ti piaccia 😀</string>
 	<string name="donation_title">Ti piace l\'app?</string>
-	<string name="donation_subtitle">Le donazioni mantengono Zerion gratuito, privato e indipendente.</string>
+	<string name="donation_subtitle">Zerion è gratuito e finanziato da donazioni.</string>
 	<string name="donation_button_donate">Sostieni Zerion</string>
 	<string name="donation_button_later">Forse più tardi</string>
 	<string name="donation_url_label">Link per le donazioni</string>
@@ -514,8 +514,8 @@
 	<string name="link_unsupported">Link non supportato</string>
 	<string name="link_host_other_alphabet">L\'indirizzo usa lettere di un altro alfabeto.</string>
 	<string name="link_host_other_alphabet_mark">(lettere di un altro alfabeto)</string>
-	<string name="settings_support_summary">Aiuta a mantenere Zerion gratuito e privato</string>
-	<string name="setup_password_subtitle">La tua password protegge i tuoi dati crittografati. Scegline una forte e unica.</string>
+	<string name="settings_support_summary">Aiuta a finanziare Zerion</string>
+	<string name="setup_password_subtitle">Questa password cifra il tuo account su questo dispositivo.</string>
 	<string name="settings_developer_section_header">SVILUPPATORE</string>
 	<string name="settings_change_avatar">Cambia avatar</string>
 	<string name="display_settings_summary">Lingua e tema</string>
@@ -539,12 +539,12 @@
 	<string name="i2p_toggle_summary">Instrada anche attraverso la rete I2P</string>
 	<string name="i2p_info_message">I2P è una rete di anonimato alternativa a Tor, con un router integrato. Tor rimane attivo come base; I2P è un\'aggiunta opzionale.</string>
 	<string name="i2p_enable_warning_title">Abilitare I2P?</string>
-	<string name="i2p_enable_warning_message">I2P è una seconda rete di anonimato che puoi usare insieme a Tor. I tuoi messaggi rimangono crittografati, quindi nessuno può leggere ciò che invii o con chi parli. Ma a differenza di Tor, I2P non nasconde il tuo indirizzo IP: la tua rete o il tuo provider internet può vedere che questo dispositivo usa I2P, solo che lo usi, mai i contenuti. Tor rimane sempre attivo. Abilita I2P solo se è accettabile che la tua rete veda che lo usi.</string>
+	<string name="i2p_enable_warning_message">I2P è una seconda rete di anonimato che funziona insieme a Tor. A differenza di Tor, I2P non nasconde il tuo indirizzo IP. La tua rete o il tuo provider internet può vedere che questo dispositivo usa I2P, ma non i contenuti. Tor resta attivo. Abilita I2P solo se è accettabile che la tua rete lo veda.</string>
 	<string name="i2p_enable_warning_confirm">Abilita I2P</string>
 	<string name="i2p_direct_reseed_title">Bootstrap senza Tor</string>
 	<string name="i2p_direct_reseed_summary">Solo se Tor è bloccato dove ti trovi</string>
 	<string name="i2p_direct_reseed_warning_title">Avviare I2P senza Tor?</string>
-	<string name="i2p_direct_reseed_warning_message">Attiva questa opzione solo se Tor è bloccato e non riesce a connettersi dove ti trovi. Se Tor continua a non connettersi, Zerion contatterà direttamente un piccolo gruppo di server di bootstrap I2P noti, una sola volta, tramite HTTPS con verifica delle firme. Quella singola connessione rivela a quei server che il tuo dispositivo usa I2P. Una volta riuscita, I2P funziona autonomamente e Zerion continua a usare Tor ogni volta che Tor funziona. Lascia questa opzione disattivata se non sei sotto censura.</string>
+	<string name="i2p_direct_reseed_warning_message">Attivalo solo se Tor è bloccato dove ti trovi. Finché è attivo e Tor non riesce a connettersi all\'avvio di I2P, Zerion contatta direttamente, via HTTPS e con verifica delle firme, un piccolo insieme di host di avvio I2P noti. Ognuna di queste connessioni mostra a quegli host che questo dispositivo usa I2P. Dopo l\'avvio iniziale, I2P funziona da solo e Zerion continua a usare Tor quando funziona. Resta attivo finché non lo disattivi.</string>
 	<string name="i2p_direct_reseed_warning_confirm">Consenti bootstrap diretto</string>
 	<string name="settings_section_mesh">MESH OFFLINE</string>
 	<string name="mesh_toggle_title">Mesh offline</string>
@@ -601,9 +601,9 @@
 	<string name="vault_password_add_action">Aggiungi password</string>
 	<string name="vault_document_add_action">Aggiungi documento</string>
 	<string name="vault_passwords_empty_title">Nessuna password salvata</string>
-	<string name="vault_passwords_empty_subtitle">Tocca + per aggiungere password sicure</string>
+	<string name="vault_passwords_empty_subtitle">Tocca + per aggiungere una password</string>
 	<string name="vault_documents_empty_title">Nessun documento</string>
-	<string name="vault_documents_empty_subtitle">Tocca + per aggiungere documenti sicuri</string>
+	<string name="vault_documents_empty_subtitle">Tocca + per aggiungere un documento</string>
 	<string name="vault_search_hint">Cerca</string>
 	<string name="vault_sort_name">Ordina: dalla A alla Z</string>
 	<string name="vault_sort_recent">Ordina: Recenti</string>
@@ -633,7 +633,7 @@
 	<string name="vault_settings_info_keystore">Archivio chiavi: Android Keystore</string>
 	<string name="vault_settings_info_items_count">Elementi totali: %1$d</string>
 	<string name="settings_about_summary">Versione e informazioni dell\'app</string>
-	<string name="vault_setup_subtitle">Crea una password sicura per proteggere il tuo vault</string>
+	<string name="vault_setup_subtitle">Scegli una password per il vault</string>
 	<string name="vault_unlock_subtitle">Inserisci la password per sbloccare</string>
 	<string name="vault_doc_preview_unavailable_title">Anteprima non disponibile</string>
 	<string name="vault_doc_preview_unavailable_message">Questo tipo di file non può essere aperto nel vault. Puoi comunque conservarlo qui.</string>
@@ -686,7 +686,7 @@
 	<string name="dialog_title_max_attempts">Numero massimo di tentativi superato</string>
 	<string name="dialog_message_max_attempts">Troppi tentativi di accesso falliti. Tutti i dati verranno eliminati per sicurezza.</string>
 	<string name="dialog_button_understand">Ho capito</string>
-	<string name="startup_failed_database_corrupt">Il tuo database si e\' danneggiato e non puo\' essere recuperato.\n\nPer la tua sicurezza, Zerion non conserva backup dei tuoi dati. Dovrai configurare un nuovo account scegliendo \'Hai dimenticato la tua password?\' alla richiesta della password.\n\nQuesto puo\' accadere dopo uno spegnimento imprevisto o un guasto della memoria.</string>
+	<string name="startup_failed_database_corrupt">Il tuo database è danneggiato e non può essere recuperato.\n\nZerion non conserva backup dei tuoi dati. Crea un nuovo account scegliendo «Hai dimenticato la tua password?» alla richiesta della password.\n\nPuò succedere dopo uno spegnimento improvviso o un guasto della memoria.</string>
 	<string name="chats_button">Chat</string>
 	<string name="chat_type_group">Gruppo</string>
 	<string name="chat_type_channel">Canale</string>
@@ -821,7 +821,7 @@
 	<string name="active">Attivo</string>
 	<string name="generating">Generazione…</string>
 	<string name="not_available">Non disponibile</string>
-	<string name="tor_hidden_services_active">Connessione sicura tramite i servizi nascosti Tor</string>
+	<string name="tor_hidden_services_active">Connesso tramite i servizi onion di Tor</string>
 	<string name="tor_hidden_services_connecting">Connessione ai servizi nascosti Tor…</string>
 	<string name="tor_your_onion_label">Il tuo indirizzo onion</string>
 	<string name="tor_onion_copy">Copia</string>
@@ -1111,7 +1111,7 @@
 	<string name="verified_contact">Contatto verificato</string>
 	<string name="verify_to_send_media_banner">Verifica questo contatto per inviare adesivi e allegati</string>
 	<string name="verify_to_send_media_title">Verifica prima questo contatto</string>
-	<string name="verify_to_send_media_message">Per la tua sicurezza, allegati, adesivi e messaggi vocali possono essere inviati solo tra contatti che si sono verificati a vicenda. Apri le informazioni sul contatto per confrontare i numeri di sicurezza.</string>
+	<string name="verify_to_send_media_message">Allegati, sticker e messaggi vocali possono essere inviati solo a contatti che hai aggiunto tu o che hai verificato. Questo contatto ti è stato presentato. Apri le informazioni del contatto per confrontare i numeri di sicurezza.</string>
 	<string name="verify_to_send_media_open_info">Apri informazioni contatto</string>
 	<string name="trust_indicator">Indicatore di fiducia</string>
 	<string name="images">Immagini</string>
@@ -1301,7 +1301,7 @@
 	<string name="pref_lock_timeout_360">6 ore</string>
 	<string name="pref_lock_timeout_720">12 ore</string>
 	<string name="pref_lock_timeout_1440">24 ore</string>
-	<string name="panic_app_none_installed">Al momento non è installata alcuna app di attivazione panico. Puoi installare Ripple (Panic Button) da F-Droid o da altre fonti attendibili per abilitare questa funzione.</string>
+	<string name="panic_app_none_installed">Nessuna app per il pulsante panico è installata. Ripple (Panic Button) è disponibile su F-Droid.</string>
 	<string name="notify_channel_posts_setting_title">Canali</string>
 	<string name="notify_channel_posts_setting_summary">Mostra avvisi per nuovi post e commenti dei canali</string>
 	<string name="notify_channel_posts_setting_summary_26">Configura gli avvisi per nuovi post e commenti dei canali</string>
@@ -1366,7 +1366,7 @@
 	<string name="vault_note_saved">Nota salvata in modo sicuro</string>
 	<string name="vault_note_deleted">Nota eliminata</string>
 	<string name="vault_wipe_title">Cancella vault</string>
-	<string name="vault_wipe_message">Questo eliminerà definitivamente tutti i dati del vault. Sei assolutamente sicuro?</string>
+	<string name="vault_wipe_message">Questo elimina definitivamente tutti i dati del vault. Continuare?</string>
 	<string name="vault_wipe_confirm">Sì, cancella tutto</string>
 	<string name="vault_wipe_confirm_title">Conferma finale</string>
 	<string name="vault_wipe_confirm_message">Digita \'%1$s\' per confermare la cancellazione del vault:</string>
@@ -1428,7 +1428,7 @@
 	<string name="wipe_password_summary_enabled">La password di cancellazione è attiva</string>
 	<string name="wipe_password_summary_disabled">Nessuna password di cancellazione impostata</string>
 	<string name="wipe_password_dialog_title">Imposta password di cancellazione</string>
-	<string name="wipe_password_dialog_message">Inserisci una password che cancellerà immediatamente tutti i dati da questo dispositivo quando viene inserita in qualsiasi richiesta della password del tuo account. È una funzione di sicurezza per proteggere i tuoi dati in situazioni di emergenza.</string>
+	<string name="wipe_password_dialog_message">Inserisci una password che cancella subito tutti i dati su questo dispositivo quando viene inserita a una qualsiasi richiesta di password dell\'account.</string>
 	<string name="wipe_password_enter">Inserisci la password di cancellazione</string>
 	<string name="wipe_password_confirm">Conferma la password di cancellazione</string>
 	<string name="wipe_password_mismatch">Le password non corrispondono</string>
@@ -1473,7 +1473,7 @@
 	<string name="vault_settings_enter_current_password">Inserisci la password attuale</string>
 	<string name="vault_settings_password_changed">Password modificata con successo</string>
 	<string name="vault_settings_clipboard_timeout_title">Timeout cancellazione appunti</string>
-	<string name="vault_export_message">Crea un backup crittografato del tuo vault. Dovrai impostare una password per il file di backup.</string>
+	<string name="vault_export_message">Crea un backup cifrato del vault, protetto da una password che imposti tu.</string>
 	<string name="vault_export_action">Esporta</string>
 	<string name="vault_export_password_title">Imposta password di esportazione</string>
 	<string name="vault_export_password_message">Inserisci una password per crittografare il backup del vault</string>
@@ -1484,7 +1484,7 @@
 	<string name="vault_document_open_error">Impossibile aprire il documento: attività non pronta</string>
 	<string name="vault_document_details_title">Dettagli documento</string>
 	<string name="vault_document_export_warning_title">Avviso di sicurezza</string>
-	<string name="vault_document_export_warning_message">L\'esportazione salverà una copia NON CRITTOGRAFATA nella cartella Download.\n\n• Il file NON sarà crittografato\n• Altre app potranno accedervi\n• Il file resterà dopo l\'esportazione\n\nContinuare?</string>
+	<string name="vault_document_export_warning_message">L\'esportazione salva una copia non cifrata in una posizione che sceglierai subito dopo. Altre app possono leggerla e resta lì anche dopo l\'esportazione.\n\nContinuare?</string>
 	<string name="vault_document_export_anyway">Esporta comunque</string>
 	<string name="vault_document_exported_to">Documento esportato in: %1$s</string>
 	<string name="vault_document_export_failed">Impossibile esportare il documento</string>
@@ -1504,9 +1504,9 @@
 	<string name="vault_editor_open_error">Impossibile aprire l\'editor: attività non pronta</string>
 	<string name="vault_document_read_failed">Impossibile leggere il documento</string>
 	<string name="vault_document_protect_title">Proteggi documento</string>
-	<string name="vault_document_protect_message_optional">Facoltativamente imposta una password per questo documento. Aggiunge un ulteriore livello di crittografia.</string>
+	<string name="vault_document_protect_message_optional">Facoltativo: una password aggiunge un secondo livello di cifratura a questo documento.</string>
 	<string name="vault_document_saved_with_password">Documento \'%1$s\' salvato con protezione tramite password</string>
-	<string name="vault_document_saved_securely">Documento \'%1$s\' salvato in modo sicuro</string>
+	<string name="vault_document_saved_securely">Documento «%1$s» salvato</string>
 	<string name="vault_import_cancelled">Importazione annullata</string>
 	<string name="vault_document_added">Documento aggiunto al vault</string>
 	<string name="vault_document_add_failed">Impossibile aggiungere il documento</string>
@@ -1520,8 +1520,8 @@
 	<string name="vault_password_title_required">Il titolo è obbligatorio</string>
 	<string name="vault_password_required">La password è obbligatoria</string>
 	<string name="vault_password_title_too_long">Il titolo è troppo lungo (massimo 100 caratteri)</string>
-	<string name="vault_password_saved">Password salvata in modo sicuro</string>
-	<string name="vault_clipboard_cleared">Appunti cancellati per sicurezza</string>
+	<string name="vault_password_saved">Password salvata</string>
+	<string name="vault_clipboard_cleared">Appunti cancellati</string>
 	<string name="vault_password_required_title">Password richiesta</string>
 	<string name="vault_incorrect_password">Password errata</string>
 	<string name="secure_note_vault_locked">Vault temporaneamente bloccato</string>
@@ -1532,21 +1532,21 @@
 	<string name="text_editor_name_required">Il nome del documento è obbligatorio</string>
 	<string name="text_editor_document_updated">Documento aggiornato</string>
 	<string name="text_editor_document_saved">Documento salvato</string>
-	<string name="text_editor_protect_message">Imposta una password per questo documento. Aggiunge un ulteriore livello di crittografia.</string>
+	<string name="text_editor_protect_message">Imposta una password per questo documento. Aggiunge un secondo livello di cifratura.</string>
 	<string name="text_editor_saved_with_password">Documento salvato con protezione tramite password</string>
 	<string name="text_editor_unsaved_message">Hai modifiche non salvate. Vuoi salvare prima di uscire?</string>
 	<string name="vault_gallery_load_invalid">Impossibile caricare il contenuto: elemento non valido</string>
 	<string name="vault_gallery_decode_failed">Impossibile caricare il contenuto: impossibile decodificare l\'immagine</string>
 	<string name="vault_gallery_load_failed">Impossibile caricare il contenuto: %1$s</string>
 	<string name="vault_gallery_deleted">%1$s eliminato</string>
-	<string name="vault_gallery_photo_saved">Foto salvata in modo sicuro</string>
-	<string name="vault_gallery_image_saved">Immagine salvata in modo sicuro</string>
+	<string name="vault_gallery_photo_saved">Foto salvata</string>
+	<string name="vault_gallery_image_saved">Immagine salvata</string>
 	<string name="vault_gallery_image_save_failed">Impossibile salvare l\'immagine</string>
 	<string name="vault_gallery_camera_permission">Autorizzazione fotocamera richiesta per scattare foto</string>
 	<string name="vault_image_added">Immagine aggiunta al vault</string>
 	<string name="vault_image_add_failed">Impossibile aggiungere l\'immagine</string>
 	<string name="vault_onboarding_creating">Creazione del vault…</string>
-	<string name="vault_onboarding_create_secure">Crea vault sicuro</string>
+	<string name="vault_onboarding_create_secure">Crea vault</string>
 	<string name="vault_doc_viewer_title">Visualizzatore documenti</string>
 	<string name="vault_doc_cannot_edit">Impossibile modificare questo documento</string>
 	<string name="vault_doc_only_text_editable">Solo i documenti di testo possono essere modificati</string>
@@ -1555,7 +1555,7 @@
 	<string name="vault_doc_password_message">Questo documento è protetto con una password aggiuntiva. Inseriscila per visualizzarlo.</string>
 	<string name="vault_doc_password_needed_message">Questo documento richiede una password per essere visualizzato.</string>
 	<string name="vault_doc_too_large_title">Documento troppo grande</string>
-	<string name="vault_doc_too_large_message">Questo documento è troppo grande per essere aperto in sicurezza in memoria all\'interno del vault sicuro.\n\nDimensione: %1$s\nLimite: %2$s</string>
+	<string name="vault_doc_too_large_message">Questo documento è troppo grande per essere aperto nel vault.\n\nDimensione: %1$s\nLimite: %2$s</string>
 	<string name="vault_doc_load_failed_title">Impossibile caricare il documento</string>
 	<string name="vault_doc_image_in_gallery">I file immagine dovrebbero essere visualizzati nella scheda Galleria</string>
 	<string name="vault_doc_pdf_failed_title">Rendering PDF non riuscito</string>
@@ -1565,9 +1565,9 @@
 	<string name="vault_doc_text_failed_message">Impossibile decodificare il testo: %1$s</string>
 	<string name="vault_doc_markdown_failed_title">Rendering Markdown non riuscito</string>
 	<string name="vault_doc_markdown_failed_message">Impossibile eseguire il rendering del markdown: %1$s</string>
-	<string name="vault_doc_unsupported_office">I documenti Office non possono essere visualizzati all\'interno del vault sicuro.\n\nL\'apertura di questi file richiede app esterne e file temporanei, che comprometterebbero la sicurezza del vault.\n\nPuoi solo archiviarli, non aprirli.</string>
-	<string name="vault_doc_unsupported_archive">I file di archivio non possono essere estratti all\'interno del vault sicuro.\n\nL\'estrazione creerebbe file in chiaro sul disco, compromettendo la sicurezza del vault.\n\nPuoi solo archiviarli, non estrarli.</string>
-	<string name="vault_doc_unsupported_generic">Questo tipo di documento non può essere visualizzato all\'interno del vault sicuro.\n\nTipo di file: %1$s\n\nPuoi solo archiviarlo, non aprirlo.</string>
+	<string name="vault_doc_unsupported_office">I documenti Office non possono essere aperti nel vault: aprirli richiede un\'altra app e file temporanei fuori dal vault.\n\nPuoi conservarli qui.</string>
+	<string name="vault_doc_unsupported_archive">Gli archivi non possono essere estratti nel vault: l\'estrazione scriverebbe file non cifrati nella memoria.\n\nPuoi conservarli qui.</string>
+	<string name="vault_doc_unsupported_generic">Questo tipo di file non può essere aperto nel vault.\n\nTipo di file: %1$s\n\nPuoi conservarlo qui.</string>
 	<string name="vault_add_to_vault_title">Aggiungi al vault</string>
 	<string name="vault_type_note">Nota</string>
 	<string name="vault_type_image">Immagine</string>
@@ -1682,17 +1682,17 @@
 	<string name="wallet_connecting_tor">Connessione tramite Tor…</string>
 	<string name="wallet_settings_title">Impostazioni del portafoglio</string>
 	<string name="wallet_settings_currency">Valuta visualizzata</string>
-	<string name="wallet_settings_nodes">Server Bitcoin</string>
+	<string name="wallet_settings_nodes">Nodo Electrum</string>
 	<string name="wallet_settings_rename">Rinomina portafoglio</string>
 	<string name="wallet_settings_change_pw">Cambia password del portafoglio</string>
-	<string name="wallet_node_add">Aggiungi server</string>
+	<string name="wallet_node_add">Aggiungi nodo</string>
 	<string name="wallet_node_remove">Rimuovi</string>
-	<string name="wallet_node_options">Server selezionato</string>
+	<string name="wallet_node_options">Nodo selezionato</string>
 	<string name="wallet_node_host">Host</string>
 	<string name="wallet_node_port">Porta</string>
 	<string name="wallet_node_default">Predefinito</string>
-	<string name="wallet_node_reachable">Server raggiungibile</string>
-	<string name="wallet_node_unreachable">Il server non ha risposto</string>
+	<string name="wallet_node_reachable">Nodo raggiungibile</string>
+	<string name="wallet_node_unreachable">Il nodo non ha risposto</string>
 	<string name="wallet_node_invalid">Inserisci un host e una porta</string>
 	<string name="wallet_rename_title">Rinomina portafoglio</string>
 	<string name="wallet_change_pw_title">Cambia password del portafoglio</string>
@@ -1700,7 +1700,7 @@
 	<string name="wallet_pw_changed">Password cambiata</string>
 	<string name="wallet_send_bad_address">Indirizzo Bitcoin non valido</string>
 	<string name="wallet_receive_new">Nuovo indirizzo</string>
-	<string name="wallet_node_hint">Tocca un server per usarlo. Tieni premuto un server personalizzato per rimuoverlo.</string>
+	<string name="wallet_node_hint">Tocca un nodo per usarlo. Tieni premuto su un nodo personalizzato per rimuoverlo.</string>
 	<string name="wallet_settings_sp">Silent Payments</string>
 	<string name="wallet_sp_balance">Rilevato: %1$s</string>
 	<string name="wallet_sp_scanned">Analizzato fino al blocco %1$d</string>
@@ -1712,7 +1712,7 @@
 	<string name="wallet_sp_birthday_hint">Blocco iniziale (facoltativo)</string>
 	<string name="wallet_sp_scanning">Scansione in corso tramite Tor…</string>
 	<string name="wallet_sp_move_hint">Indirizzo Bitcoin verso cui spostare i fondi</string>
-	<string name="bg_conn_always_summary">Consigliato. Zerion resta raggiungibile, così messaggi, messaggi di gruppo e aggiornamenti dei canali possono arrivare mentre l\'app è in background.</string>
+	<string name="bg_conn_always_summary">Consigliato. I messaggi, i messaggi di gruppo e gli aggiornamenti dei canali arrivano mentre Zerion è in background.</string>
 	<string name="bg_conn_always_title">Sempre connesso</string>
 	<string name="bg_conn_open_summary">Zerion si connette mentre l\'app è aperta e chiude le sue connessioni quando la lasci. Riapri Zerion per riconnetterti.</string>
 	<string name="bg_conn_open_title">Solo mentre Zerion è aperto</string>
@@ -1738,7 +1738,7 @@
 	</plurals>
 	<string name="tor_hidden_services_clock_skew">L\'orologio del dispositivo non è corretto, quindi Tor non può pubblicare il tuo indirizzo. Imposta data, ora e fuso orario su automatico, poi riconnettiti.</string>
 	<string name="tor_hidden_services_publishing">Pubblicazione del tuo indirizzo sulla rete Tor…</string>
-	<string name="tor_info_message">Zerion invia tutta la messaggistica online attraverso la rete Tor. Le connessioni Bluetooth con i contatti vicini e un nodo diretto o locale per il portafoglio, se ne configuri uno, non usano Tor.\n\nLa modalità automatica deduce il tuo paese dalla SIM o dalla rete mobile, oppure dalla lingua del telefono se non c\'è una SIM, e usa i bridge integrati obfs4 e semplici nei paesi noti per bloccare Tor. I bridge nascondono alla tua rete che usi Tor, ma alcuni coinvolgono altri soggetti: i bridge snowflake raggiungono un broker tramite una rete di distribuzione dei contenuti, chiedono il tuo indirizzo a server STUN pubblici e poi instradano il tuo traffico attraverso proxy gestiti da volontari, che vedono il tuo indirizzo IP; i bridge meek passano per una rete di distribuzione dei contenuti. Questi due vengono usati solo dopo che hai accettato una richiesta, e la risposta si può cambiare in Servizi di aiuto. Per evitare del tutto questi bridge, scegli «Usa la rete Tor senza bridge» o aggiungi i tuoi bridge.</string>
+	<string name="tor_info_message">Zerion invia tutta la messaggistica online tramite la rete Tor. Le connessioni Bluetooth con i contatti vicini, e un nodo wallet diretto o locale se ne configuri uno, non usano Tor.\n\nLa modalità automatica ipotizza il tuo paese dalla SIM o dalla rete mobile, oppure dall\'impostazione della lingua del telefono se non c\'è la SIM. Nei paesi noti per bloccare Tor usa bridge obfs4 e bridge semplici integrati. I bridge nascondono alla tua rete che usi Tor, ma alcuni coinvolgono altre parti. I bridge Snowflake raggiungono un broker tramite una rete di distribuzione dei contenuti, chiedono il tuo indirizzo a servizi STUN pubblici e poi fanno passare il tuo traffico da proxy di volontari, che vedono il tuo indirizzo IP. I bridge Meek passano da una rete di distribuzione dei contenuti. Questi due vengono usati solo dopo che accetti una richiesta, e la risposta si può cambiare in Servizi di supporto. Scegli «Usa la rete Tor senza bridge» per evitare del tutto i bridge, oppure aggiungi i tuoi bridge.</string>
 	<string name="tor_restart">Riavvia Tor</string>
 	<string name="tor_restarting">Riavvio di Tor…</string>
 	<string name="tor_status_bootstrapping">Creazione dei circuiti (%1$d%%)</string>
@@ -2070,7 +2070,7 @@
 	<string name="wallet_xmr_node_saved">Nodo aggiornato. Verrà usato alla prossima sincronizzazione del portafoglio.</string>
 	<string name="wallet_xmr_node_onion_note">Gli indirizzi onion sono autenticati da Tor. Qualsiasi altro indirizzo pubblico non lo è e richiede la tua conferma. Un nodo sulla tua rete funziona solo in modalità Connessione diretta, perché Tor non si connette agli indirizzi locali.</string>
 	<string name="wallet_xmr_node_unverified_title">Connessione non autenticata</string>
-	<string name="wallet_xmr_node_unverified_warning">Questo nodo non è un indirizzo onion. Tor gli nasconde il tuo indirizzo IP, ma la connessione al nodo non è autenticata. Un relay di uscita Tor malevolo potrebbe sostituirlo con un nodo diverso, che potrebbe nascondere o ritardare le transazioni e vedere quali output spendi. Le tue chiavi restano su questo dispositivo. Usa l\'indirizzo onion del nodo, se ne ha uno.</string>
+	<string name="wallet_xmr_node_unverified_warning">Questo nodo non è un indirizzo onion. Tor nasconde il tuo indirizzo IP a questo nodo, ma la connessione con esso non è autenticata. Un nodo di uscita Tor malevolo potrebbe mettere un altro nodo al suo posto, il che potrebbe nascondere o ritardare transazioni e vedere quali output spendi. Le tue chiavi restano su questo dispositivo. Usa l\'indirizzo onion del nodo se ce l\'ha.</string>
 	<string name="wallet_xmr_node_unverified_accept">Ho capito, usa questo nodo</string>
 	<string name="wallet_xmr_node_paused_title">Il tuo nodo non è in uso</string>
 	<string name="wallet_xmr_node_paused_message">Il tuo nodo %1$s non viene usato finché non lo confermi, perché non è un indirizzo onion e la connessione al nodo non è autenticata. Fino ad allora il portafoglio usa i nodi Tor verificati, oppure puoi interrompere la sincronizzazione Monero.</string>
@@ -2113,28 +2113,28 @@
 	<string name="wallet_routing_local">Nodo locale personale</string>
 	<string name="wallet_routing_enable_direct">Attiva connessione diretta</string>
 	<string name="wallet_routing_changed">Instradamento di rete aggiornato</string>
-	<string name="wallet_routing_direct_warning">Le connessioni dirette espongono il tuo indirizzo IP al server Bitcoin, permettono al resolver DNS della tua rete di vedere quale server cerchi e possono rendere più facile correlare l\'attività del portafoglio. Zerion consiglia Tor per la privacy.</string>
+	<string name="wallet_routing_direct_warning">Le connessioni dirette espongono il tuo indirizzo IP al nodo Electrum, fanno vedere al resolver DNS della tua rete quale nodo cerchi e possono rendere più facile correlare l\'attività del portafoglio. Zerion consiglia Tor per la privacy.</string>
 	<string name="wallet_send_fee_rate_detail">%1$s sat/vB, %2$d%% dell\'importo</string>
 	<string name="wallet_send_fee_high_warning">Commissione alta: %1$d%% dell\'importo. Un nodo può suggerire tariffe eccessive; scegli una tariffa più bassa se non te lo aspettavi.</string>
 	<string name="wallet_send_fee_jump_warning">Aumento della commissione: questa tariffa è più del triplo dell\'ultima tariffa vista dal portafoglio. Un nodo può suggerire tariffe eccessive; annulla e riprova più tardi se non te lo aspettavi.</string>
-	<string name="wallet_send_fee_disagree_warning">Server in disaccordo: due server hanno fornito stime delle commissioni che differiscono di oltre tre volte, e viene usata la più bassa. Un server può suggerire una tariffa errata; controlla la commissione prima di inviare.</string>
-	<string name="wallet_node_add_hint">Inserisci un server. Un indirizzo .onion si connette tramite Tor senza nodo di uscita. Un indirizzo privato (192.168.x, 10.x) si connette sulla tua rete locale. Tutto il resto usa TLS tramite Tor.</string>
+	<string name="wallet_send_fee_disagree_warning">I nodi non concordano: due nodi hanno dato stime della commissione che differiscono più di tre volte, e viene usata la più bassa. Un nodo può suggerire una tariffa sbagliata; controlla la commissione prima di inviare.</string>
+	<string name="wallet_node_add_hint">Inserisci un nodo Electrum. Un indirizzo .onion si connette tramite Tor senza nodo di uscita. Un indirizzo privato (192.168.x, 10.x) si connette sulla tua rete locale. Tutto il resto usa TLS tramite Tor.</string>
 	<string name="wallet_node_mode_onion">Onion</string>
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">Locale</string>
 	<string name="wallet_node_mode_plaintext">Testo in chiaro</string>
-	<string name="wallet_pin_not_tls">Questo server non usa TLS, quindi non c\'è alcun certificato da fissare.</string>
-	<string name="wallet_pin_read_failed">Impossibile leggere il certificato del server tramite Tor.</string>
+	<string name="wallet_pin_not_tls">Questo nodo non usa TLS, quindi non c\'è alcun certificato da fissare.</string>
+	<string name="wallet_pin_read_failed">Impossibile leggere il certificato del nodo tramite Tor.</string>
 	<string name="wallet_pin_confirm_title">Conferma il certificato</string>
-	<string name="wallet_pin_confirm_ca_valid">Il certificato è rilasciato da un\'autorità attendibile e corrisponde al nome del server. Fissarlo aggiunge un controllo; non ne sostituisce uno.</string>
-	<string name="wallet_pin_confirm_self_signed">Il certificato non è rilasciato da un\'autorità attendibile. Prima di confermare, confronta l\'impronta con il tuo server tramite un altro canale; un attaccante sul percorso potrebbe presentare un proprio certificato.</string>
+	<string name="wallet_pin_confirm_ca_valid">Il certificato è emesso da un\'autorità attendibile e corrisponde al nome host del nodo. Fissarlo aggiunge un controllo; non ne sostituisce uno.</string>
+	<string name="wallet_pin_confirm_self_signed">Il certificato non è emesso da un\'autorità attendibile. Confronta l\'impronta con il tuo nodo tramite un altro canale prima di confermare; un aggressore sul percorso potrebbe presentare un proprio certificato.</string>
 	<string name="wallet_pin_interception_title">Possibile intercettazione</string>
-	<string name="wallet_pin_interception_msg">Su un percorso Tor questo server ha mostrato un certificato rilasciato da un\'autorità attendibile, su un altro un certificato che nessuna autorità garantisce. Qualcuno su uno dei percorsi potrebbe fingersi il server, quindi non è stato fissato nulla. Riprova più tardi e confronta l\'impronta con il tuo server tramite un altro canale.</string>
-	<string name="wallet_pin_certificates_differ">Il server ha mostrato un certificato diverso su due percorsi Tor, quindi non è stato fissato nulla. Riprova più tardi o confronta l\'impronta con il tuo server tramite un altro canale.</string>
+	<string name="wallet_pin_interception_msg">Su un percorso Tor questo nodo ha mostrato un certificato emesso da un\'autorità attendibile, su un altro un certificato che nessuna autorità garantisce. Qualcuno su uno dei percorsi potrebbe fingersi il nodo, quindi non è stato fissato nulla. Riprova più tardi e confronta l\'impronta con il tuo nodo tramite un altro canale.</string>
+	<string name="wallet_pin_certificates_differ">Il nodo ha mostrato un certificato diverso su due percorsi Tor, quindi non è stato fissato nulla. Riprova più tardi o confronta l\'impronta con il tuo nodo tramite un altro canale.</string>
 	<string name="wallet_scan_unsupported">Questa richiesta di pagamento richiede una funzione che il portafoglio non supporta</string>
-	<string name="wallet_server_inconsistent">Il server ha segnalato un portafoglio vuoto dove esisteva una cronologia. Viene mantenuto l\'ultimo stato verificato.</string>
+	<string name="wallet_server_inconsistent">Il nodo ha riportato un portafoglio vuoto dove esisteva una cronologia. Viene mantenuto l\'ultimo stato verificato.</string>
 	<string name="wallet_sp_oracle_https">L\'indirizzo dell\'oracolo deve usare https</string>
-	<string name="wallet_pin_confirm_msg">Fissare questo certificato per %1$s? Conferma solo se l\'impronta corrisponde al tuo server. Le connessioni future verranno rifiutate se cambia.\n\n%2$s</string>
+	<string name="wallet_pin_confirm_msg">Fissare questo certificato per %1$s? Conferma solo se l\'impronta corrisponde al tuo nodo. Le connessioni future verranno rifiutate se cambia.\n\n%2$s</string>
 	<string name="wallet_pin_confirm_button">Fissa</string>
 	<string name="wallet_pin_saved">Certificato fissato</string>
 	<string name="wallet_tx_detail_title">Transazione</string>
@@ -2164,7 +2164,7 @@
 	<string name="wallet_epm_on">Attivata</string>
 	<string name="wallet_epm_off">Disattivata</string>
 	<string name="wallet_epm_title">Modalità privacy estrema</string>
-	<string name="wallet_epm_explain">Quando è attiva, il portafoglio tiene separate le monete non correlate. Quando possibile spende da un unico gruppo di monete correlate e ti avvisa prima che un pagamento colleghi tra loro monete separate sulla blockchain. La sicurezza e la correttezza dei fondi vengono sempre prima di tutto.</string>
+	<string name="wallet_epm_explain">Se attivo, il portafoglio tiene separate le monete non collegate. Quando possibile spende da un solo gruppo di monete collegate e ti avvisa prima che un pagamento colleghi sulla blockchain monete separate.</string>
 	<string name="wallet_epm_enable">Attiva</string>
 	<string name="wallet_epm_disable">Disattiva</string>
 	<string name="wallet_merge_title">Avviso sulla privacy</string>
@@ -2240,14 +2240,14 @@
 		<item quantity="other">Password errata. Ancora %d tentativi prima del blocco.</item>
 	</plurals>
 	<plurals name="login_failed_final_warning">
-		<item quantity="one">ATTENZIONE: ancora %d tentativo prima che tutti i dati vengano cancellati!</item>
-		<item quantity="many">ATTENZIONE: ancora %d tentativi prima che tutti i dati vengano cancellati!</item>
-		<item quantity="other">ATTENZIONE: ancora %d tentativi prima che tutti i dati vengano cancellati!</item>
+		<item quantity="one">Attenzione: %d tentativo rimasto prima della cancellazione di tutti i dati.</item>
+		<item quantity="many">Attenzione: %d tentativi rimasti prima della cancellazione di tutti i dati.</item>
+		<item quantity="other">Attenzione: %d tentativi rimasti prima della cancellazione di tutti i dati.</item>
 	</plurals>
 	<plurals name="dialog_message_critical_warning">
-		<item quantity="one">Ancora solo %d tentativo di accesso fallito prima che tutti i dati vengano eliminati definitivamente!</item>
-		<item quantity="many">Ancora solo %d tentativi di accesso falliti prima che tutti i dati vengano eliminati definitivamente!</item>
-		<item quantity="other">Ancora solo %d tentativi di accesso falliti prima che tutti i dati vengano eliminati definitivamente!</item>
+		<item quantity="one">Tutti i dati vengono eliminati definitivamente dopo %d altro tentativo di accesso non riuscito.</item>
+		<item quantity="many">Tutti i dati vengono eliminati definitivamente dopo %d altri tentativi di accesso non riusciti.</item>
+		<item quantity="other">Tutti i dati vengono eliminati definitivamente dopo %d altri tentativi di accesso non riusciti.</item>
 	</plurals>
 	<plurals name="channels_row_attachment_only">
 		<item quantity="one">📎 1 allegato</item>
@@ -2281,7 +2281,7 @@
 	</plurals>
 	<string name="grouptr_reach_add_contact">Aggiungi contatto</string>
 	<string name="grouptr_team_help_title">Configurare un team</string>
-	<string name="grouptr_team_help_text">Una persona crea il gruppo e ne è il proprietario.\n\nIl proprietario del gruppo crea un link di invito in Link di invito (resta uguale finché non viene rimosso) e lo condivide con il team. Ognuno apre Aggiungi contatto, incolla il link e invia una richiesta; il proprietario del gruppo accetta ciascuna.\n\nPoi il proprietario del gruppo invita tutti i membri nel gruppo.\n\nI membri che non sono contatti tra loro ricevono i post tramite il telefono del proprietario del gruppo ogni volta che è online. Fino ad allora il post attende sul telefono del mittente; nulla viene salvato su un server.\n\nI membri possono aggiungersi a vicenda come contatti per la consegna diretta e le chiamate.\n\nLimiti: un gruppo ha fino a 256 membri, un telefono conserva fino a 200 contatti con connessione privata, e il telefono del proprietario di un team grande dovrebbe essere spesso online.</string>
+	<string name="grouptr_team_help_text">Una persona crea il gruppo ed è il suo Proprietario del gruppo.\n\nIl Proprietario del gruppo crea un link d\'invito in Link d\'invito (resta lo stesso finché non viene rimosso) e lo condivide con il team. Ognuno apre Aggiungi contatto, incolla il link e invia una richiesta; il Proprietario del gruppo accetta ogni richiesta.\n\nPoi il Proprietario del gruppo invita ogni membro al gruppo.\n\nI membri che non sono contatti tra loro ricevono i post tramite il telefono del Proprietario del gruppo, quando è online. Fino ad allora un post resta in attesa sul telefono di chi lo ha inviato.\n\nI membri possono aggiungersi a vicenda come contatti per la consegna diretta e le chiamate.\n\nLimiti: un gruppo contiene fino a 256 membri e un telefono può avere fino a 200 contatti con una connessione privata. In un team numeroso, il telefono del Proprietario del gruppo dovrebbe essere online spesso.</string>
 	<string name="contact_connection_auth_full">Questo dispositivo non può conservare più di 200 contatti con connessione privata.</string>
 	<plurals name="grouptr_post_not_sent_older">
 		<item quantity="one">Non inviato a %d membro: la sua app è troppo vecchia per post così grandi.</item>
@@ -2360,7 +2360,7 @@
 	<string name="wallet_err_balance_after_fee">Saldo troppo basso per inviare dopo la commissione</string>
 	<string name="wallet_err_dust">L\'importo è inferiore alla soglia di dust</string>
 	<string name="wallet_err_insufficient">Saldo insufficiente per importo più commissione</string>
-	<string name="wallet_err_fee_too_low">Commissione inferiore al minimo di relay</string>
+	<string name="wallet_err_fee_too_low">Commissione sotto il minimo di rete</string>
 	<string name="wallet_err_oracle_unreachable">Impossibile raggiungere la sorgente di scansione tramite Tor</string>
 	<string name="wallet_err_sp_self_check">Autoverifica dei Silent Payments non riuscita</string>
 	<string name="wallet_err_sp_none">Nessun Silent Payment non speso trovato</string>
@@ -2479,7 +2479,7 @@
 	<string name="channels_rejoin_check_message">I nuovi post di questo canale non sono raggiungibili ora. Puoi provare questo link per riceverli di nuovo. I post che hai già restano.</string>
 	<string name="channels_rejoin_check_action">Prova link</string>
 	<string name="channels_rejoin_try_later">Questo canale non è raggiungibile ora e questo link è quello che hai già. Riprova più tardi. I post che hai già restano.</string>
-	<string name="channels_rejoin_trying">Continueremo a provare questo link. I post che hai già restano.</string>
+	<string name="channels_rejoin_trying">Zerion continua a provare questo link. I post che hai già restano.</string>
 	<string name="channels_queued_already_sent">Era già stato inviato, quindi non è stato possibile eliminarlo.</string>
 	<string name="channels_queued_behind_toast">Verrà inviato dopo ciò che hai inviato prima a questo canale.</string>
 	<string name="channels_queued_no_access">Non inviato. Non hai più accesso a questo canale.</string>
@@ -2855,9 +2855,9 @@
 	<string name="tor_debug_country_title">Paese simulato (solo versione di test)</string>
 	<string name="tor_debug_country_none">Nessuna forzatura</string>
 	<string name="tor_debug_country_hint">Codice di due lettere, oppure vuoto per nessuna forzatura</string>
-	<string name="tor_hidden_services_entry_relay_now">Tor è connesso, ma da qualche minuto il suo primo nodo fa fallire la maggior parte delle connessioni, quindi i contatti potrebbero non raggiungerti. Succede spesso su una rete lenta o congestionata e di solito si risolve da solo. Se continua, prova un\'altra rete, oppure i bridge in Impostazioni, Connessioni.</string>
-	<string name="tor_hidden_services_entry_relay_bridges">Tor è connesso, ma da qualche minuto il suo primo nodo fa fallire la maggior parte delle connessioni, quindi i contatti potrebbero non raggiungerti. Succede spesso su una rete lenta o congestionata e di solito si risolve da solo. Se continua, prova un\'altra rete o un bridge diverso in Impostazioni, Connessioni.</string>
-	<string name="contact_connection_tor_entry_relay_now">Tor è connesso, ma da qualche minuto il suo primo nodo fa fallire la maggior parte delle connessioni. Di solito si risolve da solo.</string>
+	<string name="tor_hidden_services_entry_relay_now">Tor è connesso, ma il suo nodo di ingresso da alcuni minuti non riesce a stabilire la maggior parte delle connessioni, quindi i contatti potrebbero non raggiungerti. È comune su una rete lenta o affollata e di solito si risolve da solo. Se continua, prova un\'altra rete, oppure i bridge in Impostazioni, Connessioni.</string>
+	<string name="tor_hidden_services_entry_relay_bridges">Tor è connesso, ma il suo nodo di ingresso da alcuni minuti non riesce a stabilire la maggior parte delle connessioni, quindi i contatti potrebbero non raggiungerti. È comune su una rete lenta o affollata e di solito si risolve da solo. Se continua, prova un\'altra rete o un bridge diverso in Impostazioni, Connessioni.</string>
+	<string name="contact_connection_tor_entry_relay_now">Tor è connesso, ma il suo nodo di ingresso da alcuni minuti non riesce a stabilire la maggior parte delle connessioni. Di solito si risolve da solo.</string>
 	<string name="channels_post_comments_count">Commenti %1$d</string>
 	<string name="channels_post_disappears">Scompare %1$s</string>
 	<string name="channels_post_card_parts">%1$s, %2$s</string>
@@ -2994,7 +2994,7 @@
 	<string name="cl_call_delay_chip">Aspettati un breve ritardo tramite Tor</string>
 	<string name="cl_call_figures_show">mostra i dati della connessione</string>
 	<string name="cl_call_figures_hide">nascondi i dati della connessione</string>
-	<string name="cl_call_outgoing_explanation">Tor aggiunge un breve ritardo. Le chiamate passano tra i due telefoni tramite Tor, senza alcun server Zerion in mezzo.</string>
+	<string name="cl_call_outgoing_explanation">Tor aggiunge un breve ritardo. Le chiamate vanno direttamente tra i vostri due telefoni tramite Tor.</string>
 	<string name="cl_call_locked_note">Il nome di chi chiama resta nascosto finché non sblocchi.</string>
 	<string name="cl_call_end">Chiudi</string>
 	<string name="cl_call_camera">Fotocamera</string>
@@ -3026,7 +3026,7 @@
 	<string name="sy_status_row_address">Il tuo indirizzo</string>
 	<string name="sy_status_address_published">Pubblicato</string>
 	<string name="sy_status_address_waiting">Non ancora pubblicato</string>
-	<string name="sy_status_row_relay">Primo relay Tor</string>
+	<string name="sy_status_row_relay">Nodo di ingresso Tor</string>
 	<string name="sy_status_relay_failing">Fallisce la maggior parte delle connessioni</string>
 	<string name="sy_status_relay_fine">Nessun problema rilevato</string>
 	<string name="sy_status_row_bridges">Bridge</string>
@@ -3063,7 +3063,7 @@
 	<string name="sy_transfer_vault_stays_title">Vault e portafogli restano qui</string>
 	<string name="sy_transfer_vault_stays_body">I file del vault e i portafogli non fanno parte di un trasferimento. Spostali prima di eliminare questo profilo in Impostazioni, Profili.</string>
 	<string name="sy_overlay_chip">Tocchi bloccati</string>
-	<string name="sy_overlay_body">Un\'altra app si sta sovrapponendo a Zerion. Per proteggere la tua sicurezza, Zerion non risponderà ai tocchi finché quell\'app resta sopra.</string>
+	<string name="sy_overlay_body">Un\'altra app sta disegnando sopra Zerion. Zerion ignora i tocchi finché quell\'app è in primo piano.</string>
 	<string name="sy_overlay_apps_header">Queste app potrebbero sovrapporsi</string>
 	<string name="sy_overlay_app_caption">Può sovrapporsi ad altre app</string>
 	<string name="sy_overlay_review_hint">Controlla le app per trovare quella responsabile.</string>
@@ -3077,7 +3077,7 @@
 	<string name="hm_card_percent">%1$d%%</string>
 	<string name="hm_card_tor_body">Puoi già leggere e scrivere. I messaggi partono quando Tor è connesso e il tuo contatto è raggiungibile.</string>
 	<string name="hm_card_network_caption">Rete</string>
-	<string name="hm_card_network_body">Non si perde nulla. I tuoi messaggi restano su questo telefono e Zerion continua a provare a inviarli.</string>
+	<string name="hm_card_network_body">I tuoi messaggi restano su questo telefono e Zerion continua a provare a inviarli.</string>
 	<string name="hm_card_offline_caption">Modalità offline</string>
 	<string name="hm_card_offline_title">Tor è fermo</string>
 	<string name="hm_card_offline_mesh_on">La mesh offline è attiva. Si possono raggiungere solo i contatti vicini.</string>
@@ -3095,7 +3095,7 @@
 	<string name="hm_empty_heading_paused">Le connessioni sono in pausa.\nAggiungi il tuo primo contatto nelle vicinanze.</string>
 	<string name="hm_empty_heading_clock">Controlla l\'orologio di questo telefono.\nPoi aggiungi il tuo primo contatto.</string>
 	<string name="hm_empty_heading_plain">Aggiungi il tuo primo contatto.</string>
-	<string name="hm_empty_body">Zerion non ha un elenco né una rubrica, quindi nessuno può cercarti. Sei tu ad aggiungere ogni contatto: di persona, con un invito o tramite la presentazione di un contatto.</string>
+	<string name="hm_empty_body">Nessuno può cercarti in Zerion. Aggiungi tu ogni contatto: di persona, con un invito o tramite una presentazione di un contatto.</string>
 	<string name="hm_empty_scan_title">Scansiona di persona</string>
 	<string name="hm_empty_scan_caption">Il più sicuro</string>
 	<string name="hm_empty_invite_title">Invia link d\'invito</string>
@@ -3104,7 +3104,7 @@
 	<string name="hm_setup_label_nickname">Nickname</string>
 	<string name="hm_setup_label_password">Password</string>
 	<string name="hm_setup_label_confirm">Conferma password</string>
-	<string name="hm_setup_no_recovery_title">Nessun recupero, per scelta progettuale</string>
+	<string name="hm_setup_no_recovery_title">Nessun recupero della password</string>
 	<string name="hm_doze_heading">Resta raggiungibile a schermo spento.</string>
 	<string name="hm_doze_body">Per ricevere messaggi, Zerion deve restare connesso in background. Android ti chiederà di consentire a Zerion di funzionare senza limitazioni della batteria.</string>
 	<string name="hm_doze_allowed_title">Consentito</string>
@@ -3221,19 +3221,19 @@
 	<string name="vt_generator_regenerate">Rigenera</string>
 	<string name="vt_home_subtitle">Crittografato su questo telefono</string>
 	<string name="vt_home_autolock">Blocco automatico, %1$s</string>
-	<string name="vt_home_wallets_title">Portafogli, in autocustodia</string>
-	<string name="vt_home_wallets_note">Le chiavi dei portafogli restano su questo telefono. Zerion non può vedere, spostare o recuperare i tuoi fondi.</string>
+	<string name="vt_home_wallets_title">Portafogli</string>
+	<string name="vt_home_wallets_note">Autocustodia: le chiavi restano su questo telefono. Zerion non può accedere ai tuoi fondi né recuperarli.</string>
 	<string name="vt_self_custody">Autocustodia</string>
-	<string name="vt_chooser_subtitle">Le chiavi vengono create su questo telefono e restano nel vault.</string>
-	<string name="vt_chooser_bitcoin_about">Si connette tramite Tor, a meno che tu non lo cambi nel portafoglio. Mantiene un solo indirizzo di ricezione finché non tocchi Nuovo indirizzo.</string>
+	<string name="vt_chooser_subtitle">Le chiavi vengono create e conservate su questo telefono.</string>
+	<string name="vt_chooser_bitcoin_about">Si connette tramite Tor a meno che tu non lo cambi nel portafoglio. Mantiene un indirizzo di ricezione finché non viene pagato o tocchi Nuovo indirizzo.</string>
 	<string name="vt_chooser_monero_about">Frase di recupero di 25 parole. Si sincronizza con un nodo Monero.</string>
 	<string name="vt_chooser_monero_about_tor">Frase di recupero di 25 parole. Si sincronizza con un nodo Monero tramite Tor.</string>
 	<string name="vt_chooser_monero_about_direct">Frase di recupero di 25 parole. Si sincronizza con il nodo Monero che hai impostato, senza Tor.</string>
 	<string name="vt_custody_title">Zerion non detiene mai i tuoi fondi</string>
-	<string name="vt_custody_body">Nessun altro può vederli, spostarli, congelarli o recuperarli. Se perdi il telefono e la frase di recupero, i fondi sono persi.</string>
+	<string name="vt_custody_body">Se perdi il telefono e la frase di recupero, i fondi sono persi.</string>
 	<string name="vt_create_title">Proteggi questo portafoglio</string>
 	<string name="vt_create_subtitle">Dai al portafoglio un nome e una password propria.</string>
-	<string name="vt_create_password_note">Inserisci questa password per aprire il portafoglio. Nessuno può reimpostarla. Se la dimentichi, la frase di recupero è l\'unico modo per rientrare.</string>
+	<string name="vt_create_password_note">Apre questo portafoglio. Non può essere reimpostata: se la dimentichi, solo la frase di recupero ripristina il portafoglio.</string>
 	<string name="vt_create_info_monero">Un nuovo portafoglio inizia la scansione da pochi giorni prima, non dall\'inizio della catena, quindi la prima sincronizzazione è breve. La frase di recupero viene mostrata dopo che tocchi Crea.</string>
 	<string name="vt_create_info_bitcoin">La frase di recupero viene mostrata dopo che tocchi Crea. Scrivila, è l\'unico backup.</string>
 	<string name="vt_network_btc_tor">Bitcoin, tramite Tor</string>
@@ -3547,4 +3547,61 @@
 		<item quantity="many">%d impostazioni sono state modificate a mano e ora sono meno rigide.</item>
 		<item quantity="other">%d impostazioni sono state modificate a mano e ora sono meno rigide.</item>
 	</plurals>
+	<string name="sp_starting">Avvio di Zerion</string>
+	<string name="uw_home_wallet_locked">Bloccato</string>
+	<string name="uw_pill_locked">Bloccato</string>
+	<string name="uw_type_pin">PIN</string>
+	<string name="uw_type_password">Password</string>
+	<string name="uw_unlock">Sblocca</string>
+	<string name="uw_confirm_hint">Inseriscilo di nuovo</string>
+	<string name="uw_current_hint">Password attuale</string>
+	<string name="uw_field_required">Questo campo è obbligatorio.</string>
+	<string name="uw_password_empty">Inserisci la password del portafoglio.</string>
+	<string name="uw_new_pin_hint">Nuovo PIN, almeno 4 cifre</string>
+	<string name="uw_new_password_hint">Nuova password, almeno 6 caratteri</string>
+	<string name="uw_too_short_pin">Usa almeno 4 cifre.</string>
+	<string name="uw_too_short_password">Usa almeno 6 caratteri.</string>
+	<string name="uw_mismatch">I due inserimenti non coincidono.</string>
+	<string name="uw_wallet_name_hint">Nome del portafoglio</string>
+	<string name="uw_wallet_password_label">Password del portafoglio</string>
+	<string name="uw_wallet_password_hint">Password del portafoglio</string>
+	<string name="uw_wallet_open">Apri portafoglio</string>
+	<string name="uw_wallet_open_subtitle">Inserisci la password di questo portafoglio per aprirlo.</string>
+	<string name="uw_xmr_delete_subtitle">Inserisci la password di %1$s per eliminarlo da questo telefono.</string>
+	<string name="uw_section_btc_title">Portafogli Bitcoin</string>
+	<string name="uw_section_xmr_title">Portafogli Monero</string>
+	<string name="uw_section_label_pin">PIN dei portafogli</string>
+	<string name="uw_section_label_password">Password dei portafogli</string>
+	<string name="uw_section_setup_subtitle">Scegli un PIN o una password per questi portafogli. Viene richiesto ogni volta che li apri dopo il blocco del vault. Non riutilizzare la password del vault.</string>
+	<string name="uw_section_setup_label">Nuovo PIN o password</string>
+	<string name="uw_section_setup_note">Dopo 3 inserimenti errati i portafogli si bloccano e ogni tentativo successivo richiede un\'attesa più lunga.</string>
+	<string name="uw_section_setup_button">Imposta e continua</string>
+	<string name="uw_section_verify_pin">Inserisci il PIN dei portafogli per vedere i saldi e aprire questi portafogli.</string>
+	<string name="uw_section_verify_password">Inserisci la password dei portafogli per vedere i saldi e aprire questi portafogli.</string>
+	<string name="uw_section_pin_hint">PIN dei portafogli</string>
+	<string name="uw_section_password_hint">Password dei portafogli</string>
+	<string name="uw_section_empty">Inserisci il PIN o la password.</string>
+	<string name="uw_section_wrong">PIN o password errati.</string>
+	<string name="uw_section_change_action">Cambia PIN o password dei portafogli</string>
+	<string name="uw_section_change_title">Cambia PIN o password</string>
+	<string name="uw_section_change_button">Cambia</string>
+	<string name="uw_section_current_pin_hint">PIN attuale</string>
+	<string name="uw_section_current_password_hint">Password attuale</string>
+	<string name="uw_section_changed">PIN o password cambiati</string>
+	<string name="uw_section_relocked">Troppi tentativi. I portafogli sono bloccati.</string>
+	<string name="uw_btc_send_available_pill">Disponibile %1$s</string>
+	<string name="uw_btc_address_ok">Indirizzo Bitcoin valido</string>
+	<string name="uw_btc_max_helper">Invia tutto il tuo saldo. La commissione di rete viene sottratta da questo importo e vedi l\'importo esatto prima di inviare.</string>
+	<string name="uw_btc_send_note">Il passaggio successivo mostra la commissione di rete e il totale esatti prima che venga inviato qualcosa.</string>
+	<string name="uw_btc_review_all_note">Max: la commissione di rete viene sottratta dal tuo saldo, quindi il pagamento è un po\' inferiore al saldo.</string>
+	<string name="uw_btc_review_cred_hint">Inserisci il PIN o la password dei portafogli per firmare e inviare esattamente questa transazione.</string>
+	<string name="uw_btc_signing">Firma e invio…</string>
+	<string name="uw_btc_send_uncertain_title">Esito dell\'invio sconosciuto</string>
+	<string name="uw_btc_send_failed_title">Non inviato</string>
+	<string name="uw_btc_txid_copied">ID transazione copiato</string>
+	<string name="uw_btc_receive_pill">Indirizzo Bitcoin</string>
+	<string name="uw_btc_receive_kicker">Il tuo indirizzo</string>
+	<string name="uw_btc_receive_note">Dai a ogni pagatore un indirizzo nuovo, così i loro pagamenti non risultano collegati.</string>
+	<string name="uw_btc_delete_subtitle_pin">Inserisci il PIN dei portafogli per eliminare questo portafoglio da questo telefono. Non si può annullare.</string>
+	<string name="uw_btc_delete_subtitle_password">Inserisci la password dei portafogli per eliminare questo portafoglio da questo telefono. Non si può annullare.</string>
 </resources>

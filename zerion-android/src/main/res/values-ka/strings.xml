@@ -2,10 +2,10 @@
 <resources>
   
   <string name="setup_title">მოგესალმებათ Zerion</string>
-  <string name="setup_name_explanation">თქვენი მეტსახელი გამოჩნდება ნებისმიერი თქვენი პოსტის გვერდით. თქვენ ვაღარ შეცვლით მას თქვენი ანგარიშის შექმნის შემდგომ.</string>
+	<string name="setup_name_explanation">ჩანს ყველაფერთან ერთად, რასაც აქვეყნებთ. მოგვიანებით შეცვლა შეუძლებელია.</string>
   <string name="setup_next">შემდეგი</string>
   <string name="setup_password_intro">აირჩიეთ პაროლი</string>
-  <string name="setup_password_explanation">თქვენი Zerion-ანგარიში დაშიფრული ინახება თქვენს მოწყობილობაზე და არა ონლაინ-საცავში. პაროლის დავიწყების ან Zerion-ის დეინსტალაციის შემთხვევაში, თქვენს ანგარიშს ვეღარ აღადგენთ.\n\nშეარჩიეთ გრძელი და ძნელად გამოსაცნობი პაროლი, მაგალითად ოთხი შემთხვევითი სიტყვა, ან ათი შემთხვევითი ასო, ციფრი და სიმბოლო.</string>
+	<string name="setup_password_explanation">ღრუბელში ასლი არ არის და პაროლის გადაყენება შეუძლებელია. თუ პაროლი დაგავიწყდებათ ან Zerion-ს წაშლით, ანგარიში დაიკარგება.\n\nგამოიყენეთ ოთხი ან მეტი შემთხვევითი სიტყვა, ან ათი ან მეტი შემთხვევითი ასო, ციფრი და სიმბოლო.</string>
   <string name="dnkm_doze_intro">შეტყობინებების მისაღებად Zerion უნდა დარჩეს დაკავშირებული ფონურ რეჟიმში.</string>
   <string name="dnkm_doze_explanation">შეტყობინებების მისაღებად Zerion უნდა დარჩეს დაკავშირებული ფონურ რეჟიმში. გთხოვთ გათიშოთ ბატარეის ოპტიმიზაცია, რომ Zerion-მა შეძლოს კავშირზე დარჩენა.</string>
   <string name="choose_nickname">აირჩიეთ თქვენი მეტსახელი</string>
@@ -35,7 +35,7 @@
   <string name="dialog_message_cannot_check_password">Zerion ვერ ამოწმებს თქვენს პაროლს. ამ პრობლემის გადასაჭრელად, სცადეთ თქვენი მოწყობილობის გადატვირთვა.</string>
   <string name="sign_in_button">შესვლა</string>
   <string name="dialog_title_lost_password">დაკარგული პაროლი</string>
-  <string name="dialog_message_lost_password">თქვენი Zerion-ანგარიში დაშიფრული ინახება თქვენს მოწყობილობაზე და არა ღრუბელში, ამიტომ თქვენი პაროლის აღდგენა ვერ შეგვიძლია. გსურთ ყველაფრის წაშლა და თავიდან დაწყება?\n\nგაფრთხილება: ეს წაშლის ყველაფერს, რასაც Zerion ამ მოწყობილობაზე ინახავს: ყველა პროფილს მისი ვინაობებით, კონტაქტებითა და შეტყობინებებით, სეიფსა და საფულეებს. ამის გაუქმება შეუძლებელია. ამის შემდეგ საფულეებში არსებული თანხების აღდგენა მხოლოდ მათი აღდგენის ფრაზით იქნება შესაძლებელი.</string>
+	<string name="dialog_message_lost_password">თქვენი ანგარიში ინახება დაშიფრული ამ მოწყობილობაზე და არა ღრუბელში, ამიტომ პაროლის გადაყენება შეუძლებელია. წაიშალოს ყველაფერი და თავიდან დაიწყოთ?\n\nგაფრთხილება: ეს წაშლის ყველაფერს, რასაც Zerion ინახავს ამ მოწყობილობაზე: ყველა პროფილს მისი იდენტობებით, კონტაქტებით და შეტყობინებებით, სეიფს და საფულეებს, და ამის გაუქმება შეუძლებელია. საფულეების თანხების აღდგენა შემდეგ მხოლოდ მათი აღდგენის ფრაზით იქნება შესაძლებელი.</string>
   <string name="startup_failed_activity_title">Zerion-ის გაშვების შეცდომა</string>
   <string name="startup_failed_db_error">Zerion ვერ ახერხებს მონაცემთა ბაზის გახსნას, რომელიც შეიცავს თქვენს ანგარიშს, კონტაქტებსა და შეტყობინებებს.\n\nგთხოვთ, განაახლოთ აპი ბოლო ვერსიამდე და ისევ სცადოთ, ან დააყენეთ ახალი ანგარიში პაროლის მოთხოვნაში „დაგავიწყდათ პაროლი?“ არჩევით.</string>
   <string name="startup_failed_data_too_old_error">თქვენი ანგარიში შექმნილია ამ აპის ძველი ვერსიის მეშვეობით და ვერ გაიხსნება ამ ვერსიაში.\n\nან ხელახლა უნდა დააინსტალიროთ ძველი ვერსია, ან დააყენეთ ახალი ანგარიში პაროლის მოთხოვნაში „დაგავიწყდათ პაროლი?“ არჩევით.</string>
@@ -344,7 +344,7 @@
   <string name="network_settings_title">კავშირი</string>
   <string name="wifi_setting">კონტაქტებთან დაკავშირება იგივე Wi-Fi ქსელით</string>
   <string name="tor_enable_title">კონტაქტებთან დაკავშირება ინტერნეტით</string>
-  <string name="tor_enable_summary">კონფიდენციალურობის მიზნით, ყველა კავშირი განხორციელდება Tor ქსელის მეშვეობით </string>
+	<string name="tor_enable_summary">ყველა კავშირი გადის Tor-ის ქსელში</string>
   <string name="tor_network_setting">Tor-ქსელთან დაკავშირების ხერხი</string>
   <string name="tor_network_setting_automatic">ავტომატურად მდებარეობის მიხედვით</string>
   <string name="tor_network_setting_without_bridges">Tor-ქსელის გამოყენება ხიდების გარეშე</string>
@@ -360,7 +360,7 @@
   
   <string name="security_settings_title">უსაფრთხოება</string>
   <string name="pref_lock_title">აპის ჩაკეტვა</string>
-  <string name="pref_lock_summary">სისტემაში შესვლისას Zerion-ის დასაცაბად, გამოიყენეთ მოწყობილობის ეკრანის დაბლოკვა</string>
+	<string name="pref_lock_summary">არჩევითი. Zerion-ის ხელახლა გახსნისას ითხოვს ტელეფონის ეკრანის დაბლოკვას ან ბიომეტრიას. ის ანგარიშის პაროლისგან განცალკევებულია და დაშიფვრას არ ცვლის. დაბლოკვისას Zerion შესული და დაკავშირებული რჩება; ანგარიშის დასახურად გამოდით.</string>
   <string name="pref_lock_disabled_summary">ამ ფუნქციის გამოსაყენებლად, დააყენეთ ეკრანის დაბლოკვა თქვენს მოწყობილობაზე</string>
   <string name="pref_lock_timeout_title">აპის დაბლოკვის უმოქმედობის ლოდინის დრო</string>
   
@@ -434,7 +434,7 @@
   
   <string name="link_warning_title">გაფრთხილება ბმულის შესახებ</string>
   <string name="link_warning_intro">თქვენ აპირებთ შემდეგი ბმულის გახსნას გარე აპით.</string>
-  <string name="link_warning_text">ეს შეიძლება გამოყენებულ იქნას თქვენი იდენტიფიცირებისთვის. იფიქრეთ იმაზე, ენდობით თუ არა იმ ადამიანს, ვინც გამოგიგზავნათ ეს ბმული და განიხილეთ მისი გახსნის შესაძლებლობა Tor ბრაუზერის მეშვეობით.</string>
+	<string name="link_warning_text">მისმა გახსნამ შეიძლება თქვენი IP-მისამართი გამოამჟღავნოს. გახსენით მხოლოდ თუ გამგზავნს ენდობით, ან გამოიყენეთ Tor Browser.</string>
   <string name="link_warning_open_link">ბმულის გახსნა</string>
   
   <string name="close">დახურვა</string>
@@ -471,7 +471,7 @@
   <string name="screenshot_message_2">სალამი, ანა! გმადლობთ, რომ შემატყობინე Zerion-ის შესახებ!</string>
   
   <string name="screenshot_message_3">არაფრის, იმედია მოგეწონება 😀</string>
-	<string name="bg_conn_always_summary">რეკომენდებულია. Zerion ხელმისაწვდომი რჩება, რათა შეტყობინებები, ჯგუფის შეტყობინებები და არხების განახლებები მოვიდეს მაშინაც, როცა აპლიკაცია ფონურ რეჟიმში მუშაობს.</string>
+	<string name="bg_conn_always_summary">რეკომენდებულია. შეტყობინებები, ჯგუფის შეტყობინებები და არხების განახლებები მოდის, სანამ Zerion ფონურ რეჟიმშია.</string>
 	<string name="bg_conn_always_title">ყოველთვის დაკავშირებული</string>
 	<string name="bg_conn_open_summary">Zerion უკავშირდება, სანამ აპლიკაცია გახსნილია, და წყვეტს კავშირებს, როცა მას დატოვებთ. ხელახლა დასაკავშირებლად თავიდან გახსენით Zerion.</string>
 	<string name="bg_conn_open_title">მხოლოდ მაშინ, როცა Zerion გახსნილია</string>
@@ -484,10 +484,10 @@
 	<string name="i2p_direct_reseed_summary">მხოლოდ იმ შემთხვევაში, თუ თქვენს ადგილას Tor დაბლოკილია</string>
 	<string name="i2p_direct_reseed_title">საწყისი დაკავშირება Tor-ის გარეშე</string>
 	<string name="i2p_direct_reseed_warning_confirm">პირდაპირი საწყისი დაკავშირების დაშვება</string>
-	<string name="i2p_direct_reseed_warning_message">ჩართეთ ეს მხოლოდ მაშინ, თუ თქვენს ადგილას Tor დაბლოკილია და ვერ უკავშირდება. სანამ ეს ჩართულია, ყოველ ჯერზე, როცა I2P-ის გაშვებისას Tor ვერ დაუკავშირდება, Zerion პირდაპირ, HTTPS-ით და ხელმოწერების შემოწმებით დაუკავშირდება I2P-ის ცნობილ საწყის სერვერთა მცირე ნაკრებს. ყოველი ასეთი კავშირი ამ სერვერებს უმჟღავნებს, რომ თქვენი მოწყობილობა I2P-ს იყენებს. წარმატებული საწყისი დაკავშირების შემდეგ I2P დამოუკიდებლად მუშაობს, ხოლო Zerion კვლავ იყენებს Tor-ს, როცა კი Tor მუშაობს. ეს ნებართვა ჩართული რჩება, სანამ თავად არ გამორთავთ. დატოვეთ გამორთული, თუ ცენზურას არ განიცდით.</string>
+	<string name="i2p_direct_reseed_warning_message">ჩართეთ მხოლოდ იმ შემთხვევაში, თუ იქ, სადაც ხართ, Tor დაბლოკილია. სანამ ჩართულია და I2P-ის გაშვებისას Tor ვერ უკავშირდება, Zerion პირდაპირ, HTTPS-ით და ხელმოწერების შემოწმებით უკავშირდება ცნობილ I2P-ის საწყის ჰოსტთა მცირე ჯგუფს. ასეთი თითოეული კავშირი ამ ჰოსტებს აჩვენებს, რომ ეს მოწყობილობა I2P-ს იყენებს. საწყისი დაკავშირების შემდეგ I2P თავისით მუშაობს და Zerion Tor-ს აგრძელებს, როცა ის მუშაობს. ეს ჩართული რჩება, სანამ არ გამორთავთ.</string>
 	<string name="i2p_direct_reseed_warning_title">გაეშვას I2P Tor-ის გარეშე?</string>
 	<string name="i2p_enable_warning_confirm">I2P-ის ჩართვა</string>
-	<string name="i2p_enable_warning_message">I2P მეორე ანონიმურობის ქსელია, რომელიც შეგიძლიათ Tor-თან ერთად გამოიყენოთ. თქვენი შეტყობინებები დაშიფრული რჩება, ამიტომ ვერავინ წაიკითხავს, რას აგზავნით ან ვის ესაუბრებით. თუმცა Tor-ისგან განსხვავებით, I2P არ მალავს თქვენს IP-მისამართს: თქვენს ქსელს ან ინტერნეტპროვაიდერს შეუძლია დაინახოს, რომ ეს მოწყობილობა I2P-ს იყენებს; მხოლოდ ის, რომ მას იყენებთ, და არასოდეს შიგთავსი. Tor ყოველთვის ჩართული რჩება. ჩართეთ I2P მხოლოდ მაშინ, თუ თქვენთვის მისაღებია, რომ თქვენმა ქსელმა დაინახოს, რომ მას იყენებთ.</string>
+	<string name="i2p_enable_warning_message">I2P არის მეორე ანონიმურობის ქსელი, რომელიც Tor-ის პარალელურად მუშაობს. Tor-ისგან განსხვავებით, I2P არ მალავს თქვენს IP-მისამართს. თქვენს ქსელს ან ინტერნეტ-პროვაიდერს შეუძლია დაინახოს, რომ ეს მოწყობილობა I2P-ს იყენებს, მაგრამ არა შინაარსი. Tor ჩართული რჩება. I2P ჩართეთ მხოლოდ თუ მისაღებია, რომ თქვენმა ქსელმა ეს დაინახოს.</string>
 	<string name="i2p_enable_warning_title">ჩაირთოს I2P?</string>
 	<string name="i2p_info_message">I2P არის Tor-ის ალტერნატიული ანონიმურობის ქსელი, ჩაშენებული როუტერით. Tor თქვენს ძირითად ქსელად რჩება; I2P არჩევითი დამატებაა.</string>
 	<string name="i2p_toggle_summary">მარშრუტიზაცია ასევე I2P-ქსელით</string>
@@ -550,11 +550,11 @@
 		<item quantity="other">%1$d საკუთარი ხიდი</item>
 	</plurals>
 	<string name="tor_custom_bridges_title">საკუთარი ხიდები</string>
-	<string name="tor_hidden_services_active">დაცული კავშირი Tor-ის onion-მომსახურებებით</string>
+	<string name="tor_hidden_services_active">დაკავშირებულია Tor-ის onion-სერვისებით</string>
 	<string name="tor_hidden_services_clock_skew">თქვენი მოწყობილობის საათი არასწორია, ამიტომ Tor ვერ აქვეყნებს თქვენს მისამართს. დააყენეთ თარიღი, დრო და სასაათო სარტყელი ავტომატურად, შემდეგ ხელახლა დაუკავშირდით.</string>
 	<string name="tor_hidden_services_connecting">უკავშირდება Tor-ის onion-მომსახურებებს…</string>
 	<string name="tor_hidden_services_publishing">თქვენი მისამართი ქვეყნდება Tor-ქსელში…</string>
-	<string name="tor_info_message">Zerion ყველა ონლაინ შეტყობინებას Tor-ქსელით აგზავნის. Bluetooth-კავშირები ახლომდებარე კონტაქტებთან და პირდაპირი ან ლოკალური საფულის კვანძი, თუ მას დააყენებთ, Tor-ს არ იყენებს.\n\nავტომატური რეჟიმი თქვენს ქვეყანას SIM-ბარათის ან მობილური ქსელის მიხედვით გამოიცნობს, ხოლო SIM-ბარათის არქონისას ტელეფონის ენის პარამეტრის მიხედვით, და ჩაშენებულ obfs4 და ჩვეულებრივ ხიდებს იყენებს იმ ქვეყნებში, სადაც, როგორც ცნობილია, Tor იბლოკება. ხიდები თქვენი ქსელისგან მალავს, რომ Tor-ს იყენებთ, მაგრამ ზოგიერთი მათგანი საქმეში სხვა მხარეებს რთავს: snowflake-ხიდები ბროკერს კონტენტის მიწოდების ქსელის გავლით უკავშირდება, საჯარო STUN-სერვერებს თქვენს მისამართს ეკითხება და შემდეგ თქვენს ტრაფიკს მოხალისეების პროქსიებით ატარებს, რომლებიც თქვენს IP-მისამართს ხედავს; meek-ხიდები კონტენტის მიწოდების ქსელზე გადის. ეს ორი მხოლოდ მას შემდეგ გამოიყენება, რაც შეკითხვაზე თანხმობას განაცხადებთ, და პასუხის შეცვლა შეგიძლიათ განყოფილებაში „დამხმარე მომსახურებები“. ხიდების სრულად თავიდან ასაცილებლად აირჩიეთ „Tor-ქსელის გამოყენება ხიდების გარეშე“ ან დაამატეთ საკუთარი ხიდები.</string>
+	<string name="tor_info_message">Zerion მთელ ონლაინ შეტყობინებებს Tor-ის ქსელით აგზავნის. Bluetooth-კავშირები ახლომდებარე კონტაქტებთან და პირდაპირი ან ლოკალური საფულის კვანძი, თუ დააყენებთ, Tor-ს არ იყენებს.\n\nავტომატური რეჟიმი თქვენს ქვეყანას ხვდება SIM-ბარათიდან ან მობილური ქსელიდან, ხოლო SIM-ბარათის არარსებობისას ტელეფონის ენის პარამეტრიდან. ქვეყნებში, სადაც Tor-ის დაბლოკვა ცნობილია, ის ჩაშენებულ obfs4 და ჩვეულებრივ ხიდებს იყენებს. ხიდები თქვენი ქსელისგან მალავს, რომ Tor-ს იყენებთ, მაგრამ ზოგი სხვა მხარეებსაც ამატებს. Snowflake-ხიდები ბროკერს კონტენტის მიწოდების ქსელით უკავშირდება, საჯარო STUN-სერვისებს თქვენს მისამართს ეკითხება და შემდეგ თქვენს ტრაფიკს მოხალისეთა პროქსიებით ატარებს, რომლებიც თქვენს IP-მისამართს ხედავენ. Meek-ხიდები კონტენტის მიწოდების ქსელით გადის. ეს ორი გამოიყენება მხოლოდ მას შემდეგ, რაც მოთხოვნას დაეთანხმებით, და პასუხის შეცვლა შეიძლება „დამხმარე სერვისებში“. აირჩიეთ „Tor-ის ქსელის გამოყენება ხიდების გარეშე“, რომ ხიდები საერთოდ აირიდოთ, ან დაამატეთ საკუთარი ხიდები.</string>
 	<string name="tor_onion_copied">onion-მისამართი დაკოპირდა</string>
 	<string name="tor_onion_copy">კოპირება</string>
 	<string name="tor_onion_share_label">Zerion-ის onion-მისამართი</string>
@@ -685,7 +685,7 @@
 	<string name="wallet_err_balance_after_fee">საკომისიოს გამოკლების შემდეგ ბალანსი გასაგზავნად ძალიან მცირეა</string>
 	<string name="wallet_err_dust">თანხა dust-ის ზღვარზე ნაკლებია</string>
 	<string name="wallet_err_insufficient">ბალანსი არ არის საკმარისი თანხისა და საკომისიოსთვის</string>
-	<string name="wallet_err_fee_too_low">საკომისიო ქსელში გადაცემისთვის საჭირო მინიმუმზე დაბალია</string>
+	<string name="wallet_err_fee_too_low">საკომისიო ქსელის მინიმუმზე დაბალია</string>
 	<string name="wallet_err_oracle_unreachable">სკანირების წყაროსთან Tor-ით დაკავშირება ვერ მოხერხდა</string>
 	<string name="wallet_err_sp_self_check">Silent Payments-ის თვითშემოწმება ვერ მოხერხდა</string>
 	<string name="wallet_err_sp_none">დაუხარჯავი Silent Payments ვერ მოიძებნა</string>
@@ -733,7 +733,7 @@
 		<item quantity="other">%d წამი</item>
 	</plurals>
 	<string name="donation_title">მოგწონთ აპი?</string>
-	<string name="donation_subtitle">შემოწირულობები Zerion-ს უფასოს, კონფიდენციალურსა და დამოუკიდებელს ინარჩუნებს.</string>
+	<string name="donation_subtitle">Zerion უფასოა და ფინანსდება შემოწირულობებით.</string>
 	<string name="donation_button_donate">Zerion-ის მხარდაჭერა</string>
 	<string name="donation_button_later">იქნებ მოგვიანებით</string>
 	<string name="donation_url_label">შემოწირულობის ბმული</string>
@@ -754,8 +754,8 @@
 	<string name="link_unsupported">მხარდაუჭერელი ბმული</string>
 	<string name="link_host_other_alphabet">მისამართი სხვა ანბანის ასოებს იყენებს.</string>
 	<string name="link_host_other_alphabet_mark">(სხვა ანბანის ასოები)</string>
-	<string name="settings_support_summary">დაეხმარეთ Zerion-ს, დარჩეს უფასო და კონფიდენციალური</string>
-	<string name="setup_password_subtitle">ანგარიშის დაშიფვრის ეს პაროლი სავალდებულოა. ის იცავს თქვენს ლოკალურ დაშიფრულ ანგარიშსა და მონაცემთა ბაზას ამ მოწყობილობაზე. აირჩიეთ ძლიერი და უნიკალური პაროლი.</string>
+	<string name="settings_support_summary">დაეხმარეთ Zerion-ის დაფინანსებას</string>
+	<string name="setup_password_subtitle">ეს პაროლი შიფრავს თქვენს ანგარიშს ამ მოწყობილობაზე.</string>
 	<string name="settings_developer_section_header">დეველოპერი</string>
 	<string name="settings_change_avatar">ავატარის შეცვლა</string>
 	<string name="display_settings_summary">ენა და თემა</string>
@@ -813,9 +813,9 @@
 	<string name="vault_password_add_action">პაროლის დამატება</string>
 	<string name="vault_document_add_action">დოკუმენტის დამატება</string>
 	<string name="vault_passwords_empty_title">შენახული პაროლები არ არის</string>
-	<string name="vault_passwords_empty_subtitle">დაცული პაროლების დასამატებლად შეეხეთ + ხატულას</string>
+	<string name="vault_passwords_empty_subtitle">პაროლის დასამატებლად შეეხეთ +-ს</string>
 	<string name="vault_documents_empty_title">დოკუმენტები არ არის</string>
-	<string name="vault_documents_empty_subtitle">დაცული დოკუმენტების დასამატებლად შეეხეთ + ხატულას</string>
+	<string name="vault_documents_empty_subtitle">დოკუმენტის დასამატებლად შეეხეთ +-ს</string>
 	<string name="vault_search_hint">ძიება</string>
 	<string name="vault_sort_name">დალაგება: ანბანით</string>
 	<string name="vault_sort_recent">დალაგება: უახლესი</string>
@@ -845,7 +845,7 @@
 	<string name="vault_settings_info_keystore">გასაღებების საცავი: Android Keystore</string>
 	<string name="vault_settings_info_items_count">სულ ელემენტები: %1$d</string>
 	<string name="settings_about_summary">აპის ვერსია და ინფორმაცია</string>
-	<string name="vault_setup_subtitle">შექმენით ძლიერი პაროლი თქვენი სეიფის დასაცავად</string>
+	<string name="vault_setup_subtitle">აირჩიეთ სეიფის პაროლი</string>
 	<string name="vault_unlock_subtitle">განსაბლოკად შეიყვანეთ პაროლი</string>
 	<string name="vault_doc_preview_unavailable_title">გადახედვა მიუწვდომელია</string>
 	<string name="vault_doc_preview_unavailable_message">ამ ტიპის ფაილი სეიფში ვერ გაიხსნება. მისი აქ შენახვა მაინც შეგიძლიათ.</string>
@@ -897,7 +897,7 @@
 	<string name="dialog_title_max_attempts">მცდელობების ლიმიტი ამოიწურა</string>
 	<string name="dialog_message_max_attempts">შესვლის ძალიან ბევრი წარუმატებელი მცდელობა. უსაფრთხოების მიზნით ყველა მონაცემი წაიშლება.</string>
 	<string name="dialog_button_understand">გასაგებია</string>
-	<string name="startup_failed_database_corrupt">თქვენი მონაცემთა ბაზა დაზიანდა და მისი აღდგენა შეუძლებელია.\n\nთქვენი უსაფრთხოებისთვის Zerion თქვენი მონაცემების სარეზერვო ასლებს არ ინახავს. დაგჭირდებათ ახალი ანგარიშის დაყენება, პაროლის მოთხოვნისას „დაგავიწყდათ პაროლი?“ ვარიანტის არჩევით.\n\nეს შეიძლება მოხდეს მოულოდნელი გათიშვის ან მეხსიერების გაუმართაობის შემდეგ.</string>
+	<string name="startup_failed_database_corrupt">თქვენი მონაცემთა ბაზა დაზიანებულია და ვერ აღდგება.\n\nZerion თქვენი მონაცემების სარეზერვო ასლებს არ ინახავს. ახალი ანგარიში შექმენით პაროლის მოთხოვნისას „დაგავიწყდათ პაროლი?“-ს არჩევით.\n\nეს შეიძლება მოხდეს მოულოდნელი გამორთვის ან მეხსიერების შეცდომის შემდეგ.</string>
 	<string name="chats_button">ჩატები</string>
 	<string name="chat_type_group">ჯგუფი</string>
 	<string name="chat_type_channel">არხი</string>
@@ -1331,7 +1331,7 @@
 	<string name="verified_contact">დადასტურებული</string>
 	<string name="verify_to_send_media_banner">დაადასტურეთ ეს კონტაქტი, რომ მას სტიკერები და მიმაგრებული ფაილები გაუგზავნოთ</string>
 	<string name="verify_to_send_media_title">ჯერ დაადასტურეთ ეს კონტაქტი</string>
-	<string name="verify_to_send_media_message">თქვენი უსაფრთხოებისთვის მიმაგრებული ფაილების, სტიკერებისა და ხმოვანი შეტყობინებების გაგზავნა შესაძლებელია მხოლოდ იმ კონტაქტებისთვის, რომლებიც თავად დაამატეთ ან დაადასტურეთ. ეს კონტაქტი სხვამ გაგაცნოთ. უსაფრთხოების ნომრების შესადარებლად გახსენით კონტაქტის ინფორმაცია.</string>
+	<string name="verify_to_send_media_message">დანართების, სტიკერებისა და ხმოვანი შეტყობინებების გაგზავნა შესაძლებელია მხოლოდ იმ კონტაქტებისთვის, რომლებიც თავად დაამატეთ ან დაადასტურეთ. ეს კონტაქტი თქვენ წარგიდგინეს. უსაფრთხოების ნომრების შესადარებლად გახსენით კონტაქტის ინფორმაცია.</string>
 	<string name="own_link_changed">სხვისი დამატების შემდეგ თქვენი ბმული შეიცვალა. გაუგზავნეთ მას ახალი ბმული და სცადეთ ხელახლა.</string>
 	<string name="identity_mark_verified">დადასტურებულად მონიშვნა</string>
 	<string name="identity_mark_verified_title">მოინიშნოს ეს კონტაქტი დადასტურებულად?</string>
@@ -1583,7 +1583,7 @@
 	<string name="dialog_message_key_files_damaged">ფაილი, რომელიც თქვენი ანგარიშის გასაღებს ინახავს, დაზიანებულია, ხოლო ვერ დადასტურდა, რომ მისი სარეზერვო ასლი მიმდინარეა, ამიტომ Zerion-მა ის არ გამოიყენა. თქვენი პაროლი არ შემოწმებულა და არაფერი წაშლილა.</string>
 	<string name="dialog_title_password_change_unconfirmed">პაროლის შეცვლა არ დადასტურდა</string>
 	<string name="dialog_message_password_change_unconfirmed">მოწყობილობის მეხსიერებამ შეცდომები დააფიქსირა, ამიტომ Zerion ვერ ადასტურებს, რომელი პაროლი განბლოკავს ახლა თქვენს ანგარიშს. დატოვეთ Zerion გახსნილი, გაათავისუფლეთ ცოტა ადგილი და ხელახლა შეცვალეთ პაროლი. თუ პაროლს მანამ მოგთხოვთ, სანამ ეს მოხერხდება, ჯერ ახალი პაროლი სცადეთ, შემდეგ კი მიმდინარე.</string>
-	<string name="panic_app_none_installed">განგაშის ღილაკის აპები ამჟამად დაყენებული არ არის. ამ ფუნქციის ჩასართავად შეგიძლიათ დააყენოთ Ripple (Panic Button) F-Droid-იდან ან სხვა სანდო წყაროდან.</string>
+	<string name="panic_app_none_installed">განგაშის ღილაკის აპი დაყენებული არ არის. Ripple (Panic Button) ხელმისაწვდომია F-Droid-ზე.</string>
 	<string name="notify_channel_posts_setting_title">არხები</string>
 	<string name="notify_channel_posts_setting_summary">არხების ახალი პოსტებისა და კომენტარების გაფრთხილებების ჩვენება</string>
 	<string name="notify_channel_posts_setting_summary_26">არხების ახალი პოსტებისა და კომენტარების გაფრთხილებების კონფიგურირება</string>
@@ -1647,7 +1647,7 @@
 	<string name="vault_note_saved">ჩანაწერი უსაფრთხოდ შეინახა</string>
 	<string name="vault_note_deleted">ჩანაწერი წაიშალა</string>
 	<string name="vault_wipe_title">სეიფის სრული წაშლა</string>
-	<string name="vault_wipe_message">ეს სამუდამოდ წაშლის სეიფის ყველა მონაცემს. ნამდვილად დარწმუნებული ხართ?</string>
+	<string name="vault_wipe_message">ეს სამუდამოდ წაშლის სეიფის ყველა მონაცემს. გაგრძელდეს?</string>
 	<string name="vault_wipe_confirm">დიახ, ყველაფრის წაშლა</string>
 	<string name="vault_wipe_confirm_title">საბოლოო დადასტურება</string>
 	<string name="vault_wipe_confirm_message">სეიფის სრული წაშლის დასადასტურებლად აკრიფეთ „%1$s“:</string>
@@ -1717,7 +1717,7 @@
 	<string name="wipe_password_summary_enabled">წაშლის პაროლი აქტიურია</string>
 	<string name="wipe_password_summary_disabled">წაშლის პაროლი არ არის დაყენებული</string>
 	<string name="wipe_password_dialog_title">წაშლის პაროლის დაყენება</string>
-	<string name="wipe_password_dialog_message">შეიყვანეთ პაროლი, რომელიც დაუყოვნებლივ წაშლის ყველა მონაცემს ამ მოწყობილობიდან, თუ მას შეიყვანთ ნებისმიერ ადგილას, სადაც თქვენი ანგარიშის პაროლი მოითხოვება. ეს არის უსაფრთხოების ფუნქცია თქვენი მონაცემების დასაცავად საგანგებო სიტუაციებში.</string>
+	<string name="wipe_password_dialog_message">შეიყვანეთ პაროლი, რომელიც ანგარიშის პაროლის ნებისმიერ მოთხოვნაზე შეყვანისას დაუყოვნებლივ წაშლის ამ მოწყობილობის ყველა მონაცემს.</string>
 	<string name="wipe_password_enter">შეიყვანეთ წაშლის პაროლი</string>
 	<string name="wipe_password_confirm">დაადასტურეთ წაშლის პაროლი</string>
 	<string name="wipe_password_mismatch">პაროლები არ ემთხვევა</string>
@@ -1775,7 +1775,7 @@
 	<string name="vault_settings_enter_current_password">შეიყვანეთ მიმდინარე პაროლი</string>
 	<string name="vault_settings_password_changed">პაროლი წარმატებით შეიცვალა</string>
 	<string name="vault_settings_clipboard_timeout_title">ბუფერის გასუფთავების დრო</string>
-	<string name="vault_export_message">შექმენით თქვენი სეიფის დაშიფრული სარეზერვო ასლი. სარეზერვო ასლის ფაილისთვის პაროლის დაყენება დაგჭირდებათ.</string>
+	<string name="vault_export_message">ქმნის სეიფის დაშიფრულ სარეზერვო ასლს, დაცულს თქვენ მიერ დაყენებული პაროლით.</string>
 	<string name="vault_export_action">ექსპორტი</string>
 	<string name="vault_export_password_title">ექსპორტის პაროლის დაყენება</string>
 	<string name="vault_export_password_message">შეიყვანეთ პაროლი სეიფის სარეზერვო ასლის დასაშიფრად</string>
@@ -1786,7 +1786,7 @@
 	<string name="vault_document_open_error">დოკუმენტის გახსნა შეუძლებელია: აქტივობა მზად არ არის</string>
 	<string name="vault_document_details_title">დოკუმენტის დეტალები</string>
 	<string name="vault_document_export_warning_title">უსაფრთხოების გაფრთხილება</string>
-	<string name="vault_document_export_warning_message">ექსპორტი შეინახავს დაუშიფრავ ასლს იმ ადგილას, რომელსაც შემდეგ აირჩევთ.\n\n• ფაილი არ იქნება დაშიფრული\n• სხვა აპებს შეეძლებათ მასზე წვდომა\n• ფაილი ექსპორტის შემდეგაც დარჩება\n\nგაგრძელდეს?</string>
+	<string name="vault_document_export_warning_message">ექსპორტი დაუშიფრავ ასლს ინახავს ადგილას, რომელსაც შემდეგ აირჩევთ. სხვა აპებს შეუძლიათ მისი წაკითხვა და ის ექსპორტის შემდეგაც იქვე რჩება.\n\nგაგრძელდეს?</string>
 	<string name="vault_document_exported">დოკუმენტის ექსპორტი შესრულდა</string>
 	<string name="vault_document_export_anyway">მაინც ექსპორტი</string>
 	<string name="vault_document_exported_to">დოკუმენტის ექსპორტი შესრულდა აქ: %1$s</string>
@@ -1809,9 +1809,9 @@
 	<string name="vault_editor_open_error">რედაქტორის გახსნა შეუძლებელია: აქტივობა მზად არ არის</string>
 	<string name="vault_document_read_failed">დოკუმენტის წაკითხვა ვერ მოხერხდა</string>
 	<string name="vault_document_protect_title">დოკუმენტის დაცვა</string>
-	<string name="vault_document_protect_message_optional">სურვილისამებრ დააყენეთ პაროლი ამ დოკუმენტისთვის. ეს დაშიფვრის დამატებით ფენას ამატებს.</string>
+	<string name="vault_document_protect_message_optional">არჩევითი: პაროლი ამ დოკუმენტს დაშიფვრის მეორე ფენას ამატებს.</string>
 	<string name="vault_document_saved_with_password">დოკუმენტი „%1$s“ შეინახა პაროლით დაცვით</string>
-	<string name="vault_document_saved_securely">დოკუმენტი „%1$s“ უსაფრთხოდ შეინახა</string>
+	<string name="vault_document_saved_securely">დოკუმენტი „%1$s“ შეინახა</string>
 	<string name="vault_import_cancelled">იმპორტი გაუქმდა</string>
 	<string name="vault_document_added">დოკუმენტი დაემატა სეიფში</string>
 	<string name="vault_document_add_failed">დოკუმენტის დამატება ვერ მოხერხდა</string>
@@ -1825,8 +1825,8 @@
 	<string name="vault_password_title_required">სათაური აუცილებელია</string>
 	<string name="vault_password_required">პაროლი აუცილებელია</string>
 	<string name="vault_password_title_too_long">სათაური ძალიან გრძელია (მაქს. 100 სიმბოლო)</string>
-	<string name="vault_password_saved">პაროლი უსაფრთხოდ შეინახა</string>
-	<string name="vault_clipboard_cleared">ბუფერი უსაფრთხოების მიზნით გასუფთავდა</string>
+	<string name="vault_password_saved">პაროლი შეინახა</string>
+	<string name="vault_clipboard_cleared">ბუფერი გასუფთავდა</string>
 	<string name="vault_password_required_title">საჭიროა პაროლი</string>
 	<string name="vault_incorrect_password">არასწორი პაროლი</string>
 	<string name="secure_note_vault_locked">სეიფი დროებით დაბლოკილია</string>
@@ -1837,21 +1837,21 @@
 	<string name="text_editor_name_required">დოკუმენტის სახელი აუცილებელია</string>
 	<string name="text_editor_document_updated">დოკუმენტი განახლდა</string>
 	<string name="text_editor_document_saved">დოკუმენტი შეინახა</string>
-	<string name="text_editor_protect_message">დააყენეთ პაროლი ამ დოკუმენტისთვის. ეს დაშიფვრის დამატებით ფენას ამატებს.</string>
+	<string name="text_editor_protect_message">დააყენეთ ამ დოკუმენტის პაროლი. ის დაშიფვრის მეორე ფენას ამატებს.</string>
 	<string name="text_editor_saved_with_password">დოკუმენტი შეინახა პაროლით დაცვით</string>
 	<string name="text_editor_unsaved_message">თქვენ გაქვთ შეუნახავი ცვლილებები. გსურთ შენახვა გასვლამდე?</string>
 	<string name="vault_gallery_load_invalid">მედიის ჩატვირთვა ვერ მოხერხდა: არასწორი ელემენტი</string>
 	<string name="vault_gallery_decode_failed">მედიის ჩატვირთვა ვერ მოხერხდა: სურათის დეკოდირება ვერ მოხერხდა</string>
 	<string name="vault_gallery_load_failed">მედიის ჩატვირთვა ვერ მოხერხდა: %1$s</string>
 	<string name="vault_gallery_deleted">წაიშალა: %1$s</string>
-	<string name="vault_gallery_photo_saved">ფოტო უსაფრთხოდ შეინახა</string>
-	<string name="vault_gallery_image_saved">სურათი უსაფრთხოდ შეინახა</string>
+	<string name="vault_gallery_photo_saved">ფოტო შეინახა</string>
+	<string name="vault_gallery_image_saved">სურათი შეინახა</string>
 	<string name="vault_gallery_image_save_failed">სურათის შენახვა ვერ მოხერხდა</string>
 	<string name="vault_gallery_camera_permission">ფოტოების გადასაღებად საჭიროა კამერის ნებართვა</string>
 	<string name="vault_image_added">სურათი დაემატა სეიფში</string>
 	<string name="vault_image_add_failed">სურათის დამატება ვერ მოხერხდა</string>
 	<string name="vault_onboarding_creating">იქმნება სეიფი…</string>
-	<string name="vault_onboarding_create_secure">დაცული სეიფის შექმნა</string>
+	<string name="vault_onboarding_create_secure">სეიფის შექმნა</string>
 	<string name="vault_doc_viewer_title">დოკუმენტის დამთვალიერებელი</string>
 	<string name="vault_doc_cannot_edit">ამ დოკუმენტის რედაქტირება შეუძლებელია</string>
 	<string name="vault_doc_only_text_editable">რედაქტირება მხოლოდ ტექსტური დოკუმენტებისთვის არის შესაძლებელი</string>
@@ -1860,7 +1860,7 @@
 	<string name="vault_doc_password_message">ეს დოკუმენტი დამატებითი პაროლით არის დაცული. სანახავად გთხოვთ, შეიყვანოთ ის.</string>
 	<string name="vault_doc_password_needed_message">ამ დოკუმენტის სანახავად საჭიროა პაროლი.</string>
 	<string name="vault_doc_too_large_title">დოკუმენტი ძალიან დიდია</string>
-	<string name="vault_doc_too_large_message">ეს დოკუმენტი ძალიან დიდია იმისთვის, რომ დაცული სეიფის შიგნით მეხსიერებაში უსაფრთხოდ გაიხსნას.\n\nზომა: %1$s\nლიმიტი: %2$s</string>
+	<string name="vault_doc_too_large_message">ეს დოკუმენტი ძალიან დიდია სეიფში გასახსნელად.\n\nზომა: %1$s\nლიმიტი: %2$s</string>
 	<string name="vault_doc_load_failed_title">დოკუმენტის ჩატვირთვა ვერ მოხერხდა</string>
 	<string name="vault_doc_image_in_gallery">სურათის ფაილები გალერეის ჩანართში უნდა დაათვალიეროთ</string>
 	<string name="vault_doc_pdf_failed_title">PDF-ის ჩვენება ვერ მოხერხდა</string>
@@ -1870,9 +1870,9 @@
 	<string name="vault_doc_text_failed_message">ტექსტის დეკოდირება შეუძლებელია: %1$s</string>
 	<string name="vault_doc_markdown_failed_title">Markdown-ის ჩვენება ვერ მოხერხდა</string>
 	<string name="vault_doc_markdown_failed_message">Markdown-ის ჩვენება შეუძლებელია: %1$s</string>
-	<string name="vault_doc_unsupported_office">Office-დოკუმენტების ნახვა დაცული სეიფის შიგნით შეუძლებელია.\n\nამ ფაილების გასახსნელად საჭიროა გარე აპები და დროებითი ფაილები, რაც სეიფის უსაფრთხოებას საფრთხეს შეუქმნიდა.\n\nშეგიძლიათ მხოლოდ მათი შენახვა და არა გახსნა.</string>
-	<string name="vault_doc_unsupported_archive">არქივის ფაილების ამოარქივება დაცული სეიფის შიგნით შეუძლებელია.\n\nამოარქივება დისკზე დაუშიფრავ ფაილებს შექმნიდა, რაც სეიფის უსაფრთხოებას საფრთხეს შეუქმნიდა.\n\nშეგიძლიათ მხოლოდ მათი შენახვა და არა ამოარქივება.</string>
-	<string name="vault_doc_unsupported_generic">ამ ტიპის დოკუმენტის ნახვა დაცული სეიფის შიგნით შეუძლებელია.\n\nფაილის ტიპი: %1$s\n\nშეგიძლიათ მხოლოდ მისი შენახვა და არა გახსნა.</string>
+	<string name="vault_doc_unsupported_office">Office-დოკუმენტების გახსნა სეიფში შეუძლებელია: გასახსნელად საჭიროა სხვა აპი და დროებითი ფაილები სეიფის გარეთ.\n\nმათი აქ შენახვა შეგიძლიათ.</string>
+	<string name="vault_doc_unsupported_archive">არქივების ამოარქივება სეიფში შეუძლებელია: ამოარქივება დაუშიფრავ ფაილებს ჩაწერდა მეხსიერებაში.\n\nმათი აქ შენახვა შეგიძლიათ.</string>
+	<string name="vault_doc_unsupported_generic">ამ ტიპის ფაილის გახსნა სეიფში შეუძლებელია.\n\nფაილის ტიპი: %1$s\n\nმისი აქ შენახვა შეგიძლიათ.</string>
 	<string name="vault_add_to_vault_title">სეიფში დამატება</string>
 	<string name="vault_type_note">ჩანაწერი</string>
 	<string name="vault_type_image">სურათი</string>
@@ -2066,7 +2066,7 @@
 	<string name="wallet_xmr_node_saved">კვანძი განახლდა. ცვლილება ამოქმედდება საფულის მომდევნო სინქრონიზაციისას.</string>
 	<string name="wallet_xmr_node_onion_note">onion-მისამართებს Tor ავთენტიფიცირებს. ნებისმიერი სხვა საჯარო მისამართი არ არის ავთენტიფიცირებული და თქვენს დადასტურებას საჭიროებს. თქვენს საკუთარ ქსელში არსებული კვანძი მუშაობს მხოლოდ პირდაპირი კავშირის რეჟიმში, რადგან Tor ლოკალურ მისამართებს არ უკავშირდება.</string>
 	<string name="wallet_xmr_node_unverified_title">კავშირი არ არის ავთენტიფიცირებული</string>
-	<string name="wallet_xmr_node_unverified_warning">ეს კვანძი onion-მისამართი არ არის. Tor მისგან თქვენს IP-მისამართს მალავს, მაგრამ მასთან კავშირი არ არის ავთენტიფიცირებული. Tor-ის ბოროტმოქმედ გასასვლელ რელეს შეუძლია მის ნაცვლად სხვა კვანძი ჩასვას, რომელსაც შეეძლება ტრანზაქციების დამალვა ან დაყოვნება და იმის დანახვა, რომელ გამოსავლებს ხარჯავთ. თქვენი გასაღებები ამ მოწყობილობაზე რჩება. გამოიყენეთ კვანძის onion-მისამართი, თუ მას აქვს.</string>
+	<string name="wallet_xmr_node_unverified_warning">ეს კვანძი onion-მისამართი არ არის. Tor მას თქვენს IP-მისამართს უმალავს, მაგრამ მასთან კავშირი ავთენტიფიცირებული არ არის. მავნე Tor-გასასვლელმა კვანძმა შეიძლება მის ნაცვლად სხვა კვანძი ჩასვას, რამაც შეიძლება ტრანზაქციები დამალოს ან დააგვიანოს და დაინახოს, რომელ გამოსავლებს ხარჯავთ. თქვენი გასაღებები ამ მოწყობილობაზე რჩება. თუ კვანძს onion-მისამართი აქვს, გამოიყენეთ ის.</string>
 	<string name="wallet_xmr_node_unverified_accept">გასაგებია, გამოვიყენებ ამ კვანძს</string>
 	<string name="wallet_xmr_node_paused_title">თქვენი კვანძი არ გამოიყენება</string>
 	<string name="wallet_xmr_node_paused_message">თქვენი კვანძი %1$s არ გამოიყენება, სანამ არ დაადასტურებთ, რადგან ის onion-მისამართი არ არის და მასთან კავშირი არ არის ავთენტიფიცირებული. მანამდე საფულე იყენებს შემოწმებულ Tor-კვანძებს, ან შეგიძლიათ Monero-ს სინქრონიზაცია შეაჩეროთ.</string>
@@ -2142,7 +2142,7 @@
 	<string name="wallet_routing_local">საკუთარი ლოკალური კვანძი</string>
 	<string name="wallet_routing_enable_direct">პირდაპირი კავშირის ჩართვა</string>
 	<string name="wallet_routing_changed">ქსელის მარშრუტიზაცია განახლდა</string>
-	<string name="wallet_routing_direct_warning">პირდაპირი კავშირი Bitcoin-ის სერვერს თქვენს IP-მისამართს უჩვენებს, თქვენი ქსელის DNS-რეზოლვერს საშუალებას აძლევს, დაინახოს, რომელ სერვერს ეძებთ, და შეიძლება გააადვილოს საფულის აქტივობის ერთმანეთთან დაკავშირება. კონფიდენციალურობისთვის Zerion გირჩევთ Tor-ს.</string>
+	<string name="wallet_routing_direct_warning">პირდაპირი კავშირები თქვენს IP-მისამართს Electrum-კვანძს აჩვენებს, თქვენი ქსელის DNS-გადამწყვეტს აძლევს საშუალებას ნახოს, რომელ კვანძს ეძებთ, და საფულის აქტივობების ერთმანეთთან დაკავშირებას აადვილებს. Zerion კონფიდენციალურობისთვის Tor-ს გირჩევთ.</string>
 	<string name="wallet_amount_invalid">შეიყვანეთ სწორი თანხა</string>
 	<string name="wallet_pending">მოლოდინში</string>
 	<string name="wallet_confirmations">%1$d დადასტ.</string>
@@ -2158,7 +2158,7 @@
 	<string name="wallet_send_fee_rate_detail">%1$s sat/vB, თანხის %2$d%%</string>
 	<string name="wallet_send_fee_high_warning">მაღალი საკომისიო: თანხის %1$d%%. კვანძს შეუძლია გადაჭარბებული განაკვეთების შეთავაზება; თუ ეს მოულოდნელია, აირჩიეთ უფრო დაბალი განაკვეთი.</string>
 	<string name="wallet_send_fee_jump_warning">საკომისიოს ნახტომი: ეს განაკვეთი სამჯერზე მეტად აღემატება იმ ბოლო განაკვეთს, რომელიც საფულემ ნახა. კვანძს შეუძლია გადაჭარბებული განაკვეთების შეთავაზება; თუ ეს მოულოდნელია, გააუქმეთ და მოგვიანებით სცადეთ.</string>
-	<string name="wallet_send_fee_disagree_warning">სერვერები ერთმანეთს არ ეთანხმება: ორი სერვერის საკომისიოს შეფასებები სამჯერზე მეტად განსხვავდება და გამოიყენება უფრო დაბალი. სერვერს შეუძლია არასწორი განაკვეთის შეთავაზება; გაგზავნამდე შეამოწმეთ საკომისიო.</string>
+	<string name="wallet_send_fee_disagree_warning">კვანძები არ ემთხვევა: ორმა კვანძმა საკომისიოს შეფასება სამჯერ მეტით განსხვავებული მისცა და გამოიყენება უფრო დაბალი. კვანძმა შეიძლება არასწორი განაკვეთი შემოგვთავაზოს; გაგზავნამდე შეამოწმეთ საკომისიო.</string>
 	<string name="wallet_fee_economy">ეკონომიური</string>
 	<string name="wallet_fee_normal">ჩვეულებრივი</string>
 	<string name="wallet_fee_priority">პრიორიტეტული</string>
@@ -2184,17 +2184,17 @@
 	<string name="wallet_connecting_tor">Tor-ით დაკავშირება…</string>
 	<string name="wallet_settings_title">საფულის პარამეტრები</string>
 	<string name="wallet_settings_currency">საჩვენებელი ვალუტა</string>
-	<string name="wallet_settings_nodes">Bitcoin-ის სერვერი</string>
+	<string name="wallet_settings_nodes">Electrum-კვანძი</string>
 	<string name="wallet_settings_rename">საფულის გადარქმევა</string>
 	<string name="wallet_settings_change_pw">საფულის პაროლის შეცვლა</string>
-	<string name="wallet_node_add">სერვერის დამატება</string>
+	<string name="wallet_node_add">კვანძის დამატება</string>
 	<string name="wallet_node_remove">ამოშლა</string>
-	<string name="wallet_node_options">არჩეული სერვერი</string>
+	<string name="wallet_node_options">არჩეული კვანძი</string>
 	<string name="wallet_node_host">ჰოსტი</string>
 	<string name="wallet_node_port">პორტი</string>
 	<string name="wallet_node_default">ნაგულისხმევი</string>
-	<string name="wallet_node_reachable">სერვერი ხელმისაწვდომია</string>
-	<string name="wallet_node_unreachable">სერვერმა არ უპასუხა</string>
+	<string name="wallet_node_reachable">კვანძი ხელმისაწვდომია</string>
+	<string name="wallet_node_unreachable">კვანძმა არ უპასუხა</string>
 	<string name="wallet_node_invalid">შეიყვანეთ ჰოსტი და პორტი</string>
 	<string name="wallet_rename_title">საფულის გადარქმევა</string>
 	<string name="wallet_change_pw_title">საფულის პაროლის შეცვლა</string>
@@ -2202,24 +2202,24 @@
 	<string name="wallet_pw_changed">პაროლი შეიცვალა</string>
 	<string name="wallet_send_bad_address">Bitcoin-ის არასწორი მისამართი</string>
 	<string name="wallet_receive_new">ახალი მისამართი</string>
-	<string name="wallet_node_hint">სერვერის გამოსაყენებლად შეეხეთ მას. მორგებული სერვერის ამოსაშლელად შეეხეთ და დააყოვნეთ.</string>
-	<string name="wallet_node_add_hint">შეიყვანეთ სერვერი. .onion-მისამართი Tor-ით უკავშირდება, გასასვლელი კვანძის გარეშე. კერძო მისამართი (192.168.x, 10.x) თქვენს ლოკალურ ქსელში უკავშირდება. დანარჩენი ყველაფერი იყენებს TLS-ს Tor-ის გავლით.</string>
+	<string name="wallet_node_hint">კვანძის გამოსაყენებლად შეეხეთ მას. საკუთარი კვანძის წასაშლელად დააჭირეთ და ხანგრძლივად გეჭიროთ.</string>
+	<string name="wallet_node_add_hint">შეიყვანეთ Electrum-კვანძი. .onion-მისამართი უკავშირდება Tor-ით, გასასვლელი კვანძის გარეშე. კერძო მისამართი (192.168.x, 10.x) უკავშირდება თქვენს ლოკალურ ქსელში. დანარჩენი იყენებს TLS-ს Tor-ით.</string>
 	<string name="wallet_node_mode_onion">Onion</string>
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">ლოკალური</string>
 	<string name="wallet_node_mode_plaintext">დაუშიფრავი</string>
-	<string name="wallet_pin_not_tls">ეს სერვერი TLS-ს არ იყენებს, ამიტომ მისამაგრებელი სერტიფიკატი არ არსებობს.</string>
-	<string name="wallet_pin_read_failed">Tor-ით სერვერის სერტიფიკატის წაკითხვა ვერ მოხერხდა.</string>
+	<string name="wallet_pin_not_tls">ეს კვანძი TLS-ს არ იყენებს, ამიტომ ჩასამაგრებელი სერტიფიკატი არ არის.</string>
+	<string name="wallet_pin_read_failed">კვანძის სერტიფიკატის წაკითხვა Tor-ით ვერ მოხერხდა.</string>
 	<string name="wallet_pin_confirm_title">სერტიფიკატის დადასტურება</string>
-	<string name="wallet_pin_confirm_ca_valid">სერტიფიკატი გაცემულია სანდო ცენტრის მიერ და ემთხვევა სერვერის სახელს. მიმაგრება დამატებით შემოწმებას ამატებს და არსებულს არ ანაცვლებს.</string>
-	<string name="wallet_pin_confirm_self_signed">სერტიფიკატი სანდო ცენტრის მიერ არ არის გაცემული. დადასტურებამდე სხვა საშუალებით შეადარეთ ანაბეჭდი თქვენს სერვერს; კავშირის მარშრუტზე მყოფ თავდამსხმელს შეუძლია საკუთარი სერტიფიკატის წარდგენა.</string>
+	<string name="wallet_pin_confirm_ca_valid">სერტიფიკატი გაცემულია სანდო ორგანოს მიერ და ემთხვევა კვანძის ჰოსტის სახელს. ჩამაგრება ერთ შემოწმებას ამატებს; ის არცერთს არ ცვლის.</string>
+	<string name="wallet_pin_confirm_self_signed">სერტიფიკატი სანდო ორგანოს მიერ არ არის გაცემული. დადასტურებამდე შეადარეთ თითის ანაბეჭდი თქვენს კვანძს სხვა არხით; მარშრუტზე მყოფმა თავდამსხმელმა შეიძლება საკუთარი სერტიფიკატი წარმოადგინოს.</string>
 	<string name="wallet_pin_interception_title">შესაძლო ჩაჭრა</string>
-	<string name="wallet_pin_interception_msg">Tor-ის ერთ მარშრუტზე ამ სერვერმა აჩვენა სანდო ცენტრის მიერ გაცემული სერტიფიკატი, მეორეზე კი სერტიფიკატი, რომელსაც არცერთი ცენტრი არ ადასტურებს. შესაძლოა, ერთ-ერთ მარშრუტზე ვიღაც სერვერად ასაღებს თავს, ამიტომ არაფერი მიმაგრებულა. მოგვიანებით სცადეთ და სხვა საშუალებით შეადარეთ ანაბეჭდი თქვენს სერვერს.</string>
-	<string name="wallet_pin_certificates_differ">სერვერმა Tor-ის ორ მარშრუტზე განსხვავებული სერტიფიკატი აჩვენა, ამიტომ არაფერი მიმაგრებულა. მოგვიანებით სცადეთ ან სხვა საშუალებით შეადარეთ ანაბეჭდი თქვენს სერვერს.</string>
+	<string name="wallet_pin_interception_msg">ერთ Tor-მარშრუტზე ამ კვანძმა აჩვენა სანდო ორგანოს მიერ გაცემული სერტიფიკატი, მეორეზე კი სერტიფიკატი, რომელსაც არცერთი ორგანო არ ადასტურებს. ერთ-ერთ მარშრუტზე ვიღაცას შეუძლია თავი კვანძად გაასაღოს, ამიტომ არაფერი ჩამაგრდა. სცადეთ მოგვიანებით და შეადარეთ თითის ანაბეჭდი თქვენს კვანძს სხვა არხით.</string>
+	<string name="wallet_pin_certificates_differ">კვანძმა ორ Tor-მარშრუტზე განსხვავებული სერტიფიკატი აჩვენა, ამიტომ არაფერი ჩამაგრდა. სცადეთ მოგვიანებით ან შეადარეთ თითის ანაბეჭდი თქვენს კვანძს სხვა არხით.</string>
 	<string name="wallet_scan_unsupported">ეს გადახდის მოთხოვნა საჭიროებს ფუნქციას, რომელსაც საფულე მხარს არ უჭერს</string>
-	<string name="wallet_server_inconsistent">სერვერმა ცარიელი საფულე აჩვენა, თუმცა ისტორია არსებობდა. შენარჩუნებულია ბოლო შემოწმებული მდგომარეობა.</string>
+	<string name="wallet_server_inconsistent">კვანძმა ცარიელი საფულე შეატყობინა იქ, სადაც ისტორია იყო. ბოლო შემოწმებული მდგომარეობა შენარჩუნებულია.</string>
 	<string name="wallet_sp_oracle_https">ორაკულის მისამართი https-ს უნდა იყენებდეს</string>
-	<string name="wallet_pin_confirm_msg">მიემაგროს ეს სერტიფიკატი %1$s-ისთვის? დაადასტურეთ მხოლოდ მაშინ, თუ ანაბეჭდი თქვენს სერვერს ემთხვევა. თუ ის შეიცვლება, მომავალი კავშირები უარყოფილი იქნება.\n\n%2$s</string>
+	<string name="wallet_pin_confirm_msg">ჩამაგრდეს ეს სერტიფიკატი %1$s-ისთვის? დაადასტურეთ მხოლოდ თუ თითის ანაბეჭდი თქვენს კვანძს ემთხვევა. თუ შეიცვლება, მომავალი კავშირები უარყოფილი იქნება.\n\n%2$s</string>
 	<string name="wallet_pin_confirm_button">მიმაგრება</string>
 	<string name="wallet_pin_saved">სერტიფიკატი მიმაგრდა</string>
 	<string name="wallet_tx_detail_title">ტრანზაქცია</string>
@@ -2249,7 +2249,7 @@
 	<string name="wallet_epm_on">ჩართული</string>
 	<string name="wallet_epm_off">გამორთული</string>
 	<string name="wallet_epm_title">უკიდურესი კონფიდენციალურობის რეჟიმი</string>
-	<string name="wallet_epm_explain">ჩართვისას საფულე ერთმანეთთან დაუკავშირებელ მონეტებს ცალ-ცალკე ინახავს. შესაძლებლობის შემთხვევაში ის ხარჯავს დაკავშირებული მონეტების ერთი ჯგუფიდან და გაფრთხილებთ, სანამ გადახდა ბლოკჩეინზე ცალკეულ მონეტებს ერთმანეთთან დააკავშირებს. თანხების უსაფრთხოება და სისწორე ყოველთვის პირველ ადგილზეა.</string>
+	<string name="wallet_epm_explain">ჩართვისას საფულე ერთმანეთთან დაუკავშირებელ მონეტებს განცალკევებულად ინახავს. შესაძლებლობისას ხარჯავს დაკავშირებული მონეტების ერთი ჯგუფიდან და გაფრთხილებთ, სანამ გადახდა ბლოკჩეინზე ცალ-ცალკე მონეტებს დააკავშირებს.</string>
 	<string name="wallet_epm_enable">ჩართვა</string>
 	<string name="wallet_epm_disable">გამორთვა</string>
 	<string name="wallet_merge_title">გაფრთხილება კონფიდენციალურობის შესახებ</string>
@@ -2332,12 +2332,12 @@
 		<item quantity="other">პაროლი არასწორია. დაბლოკვამდე დარჩა %d მცდელობა.</item>
 	</plurals>
 	<plurals name="login_failed_final_warning">
-		<item quantity="one">გაფრთხილება: ყველა მონაცემის წაშლამდე დარჩა %d მცდელობა!</item>
-		<item quantity="other">გაფრთხილება: ყველა მონაცემის წაშლამდე დარჩა %d მცდელობა!</item>
+		<item quantity="one">გაფრთხილება: დარჩა %d მცდელობა, სანამ ყველა მონაცემი წაიშლება.</item>
+		<item quantity="other">გაფრთხილება: დარჩა %d მცდელობა, სანამ ყველა მონაცემი წაიშლება.</item>
 	</plurals>
 	<plurals name="dialog_message_critical_warning">
-		<item quantity="one">ყველა მონაცემის სამუდამოდ წაშლამდე დარჩა შესვლის მხოლოდ %d წარუმატებელი მცდელობა!</item>
-		<item quantity="other">ყველა მონაცემის სამუდამოდ წაშლამდე დარჩა შესვლის მხოლოდ %d წარუმატებელი მცდელობა!</item>
+		<item quantity="one">ყველა მონაცემი სამუდამოდ წაიშლება კიდევ %d წარუმატებელი შესვლის მცდელობის შემდეგ.</item>
+		<item quantity="other">ყველა მონაცემი სამუდამოდ წაიშლება კიდევ %d წარუმატებელი შესვლის მცდელობის შემდეგ.</item>
 	</plurals>
 	<plurals name="channels_row_attachment_only">
 		<item quantity="one">📎 1 დანართი</item>
@@ -2365,7 +2365,7 @@
 	</plurals>
 	<string name="grouptr_reach_add_contact">კონტაქტის დამატება</string>
 	<string name="grouptr_team_help_title">გუნდის მოწყობა</string>
-	<string name="grouptr_team_help_text">ერთი ადამიანი ქმნის ჯგუფს და არის მისი მფლობელი.\n\nჯგუფის მფლობელი ქმნის ერთ მოსაწვევ ბმულს მოსაწვევი ბმულების განყოფილებაში (იგი უცვლელი რჩება წაშლამდე) და უზიარებს გუნდს. ყველა ხსნის კონტაქტის დამატებას, სვამს ბმულს და აგზავნის მოთხოვნას; ჯგუფის მფლობელი თითოეულს იღებს.\n\nშემდეგ ჯგუფის მფლობელი ყველა წევრს იწვევს ჯგუფში.\n\nწევრები, რომლებიც ერთმანეთის კონტაქტები არ არიან, პოსტებს ჯგუფის მფლობელის ტელეფონის მეშვეობით იღებენ, როცა ის ონლაინ არის. მანამდე პოსტი გამგზავნის ტელეფონზე ელოდება; სერვერზე არაფერი ინახება.\n\nწევრებს შეუძლიათ ერთმანეთი კონტაქტებად დაამატონ პირდაპირი მიწოდებისა და ზარებისთვის.\n\nლიმიტები: ჯგუფში არის არაუმეტეს 256 წევრი, ერთი ტელეფონი ინახავს არაუმეტეს 200 კონტაქტს პირადი კავშირით, და დიდი გუნდის მფლობელის ტელეფონი ხშირად უნდა იყოს ონლაინ.</string>
+	<string name="grouptr_team_help_text">ერთი ადამიანი ქმნის ჯგუფს და ხდება მისი ჯგუფის მფლობელი.\n\nჯგუფის მფლობელი „მოწვევის ბმულებში“ ქმნის ერთ მოწვევის ბმულს (ის იგივე რჩება, სანამ არ წაიშლება) და უზიარებს გუნდს. ყველა ხსნის „კონტაქტის დამატებას“, ჩასვამს ბმულს და გზავნის მოთხოვნას; ჯგუფის მფლობელი თითოეულს ადასტურებს.\n\nმერე ჯგუფის მფლობელი ჯგუფში იწვევს ყველა წევრს.\n\nწევრები, რომლებიც ერთმანეთის კონტაქტები არ არიან, პოსტებს იღებენ ჯგუფის მფლობელის ტელეფონის საშუალებით, როცა ის ონლაინ არის. მანამდე პოსტი გამგზავნის ტელეფონზე ელოდება.\n\nწევრებს შეუძლიათ ერთმანეთი კონტაქტებად დაამატონ პირდაპირი მიწოდებისა და ზარებისთვის.\n\nლიმიტები: ჯგუფში ჯდება მაქსიმუმ 256 წევრი, ხოლო ერთ ტელეფონს შეიძლება ჰქონდეს მაქსიმუმ 200 კონტაქტი პირადი კავშირით. დიდ გუნდში ჯგუფის მფლობელის ტელეფონი ხშირად უნდა იყოს ონლაინ.</string>
 	<string name="contact_connection_auth_full">ამ მოწყობილობას არ შეუძლია 200-ზე მეტი კონტაქტის შენახვა პირადი კავშირით.</string>
 	<plurals name="grouptr_post_not_sent_older">
 		<item quantity="one">არ გაეგზავნა %d წევრს: მისი აპი ძალიან ძველია ასეთი დიდი პოსტებისთვის.</item>
@@ -2444,7 +2444,7 @@
 	<string name="channels_rejoin_check_message">ამ არხის ახალი პოსტები ახლა ხელმისაწვდომი არ არის. შეგიძლიათ სცადოთ ეს ბმული, რომ ისინი ხელახლა მიიღოთ. პოსტები, რომლებიც უკვე გაქვთ, დარჩება.</string>
 	<string name="channels_rejoin_check_action">ბმულის ცდა</string>
 	<string name="channels_rejoin_try_later">ეს არხი ახლა ხელმისაწვდომი არ არის, ეს ბმული კი ის არის, რომელიც უკვე გაქვთ. სცადეთ მოგვიანებით. პოსტები, რომლებიც უკვე გაქვთ, დარჩება.</string>
-	<string name="channels_rejoin_trying">ამ ბმულის ცდას გავაგრძელებთ. პოსტები, რომლებიც უკვე გაქვთ, დარჩება.</string>
+	<string name="channels_rejoin_trying">Zerion ამ ბმულს კვლავ ცდის. უკვე არსებული პოსტები შენარჩუნდება.</string>
 	<string name="channels_queued_already_sent">ის უკვე გაიგზავნა, ამიტომ მისი წაშლა ვერ მოხერხდა.</string>
 	<string name="channels_queued_behind_toast">ეს გაიგზავნება იმის შემდეგ, რაც ადრე ამ არხში გააგზავნეთ.</string>
 	<string name="channels_queued_no_access">არ გაიგზავნა. ამ არხზე წვდომა აღარ გაქვთ.</string>
@@ -2806,9 +2806,9 @@
 	<string name="tor_debug_country_title">ქვეყნის იმიტაცია (მხოლოდ სატესტო ვერსიაში)</string>
 	<string name="tor_debug_country_none">გადაფარვის გარეშე</string>
 	<string name="tor_debug_country_hint">ორასოიანი კოდი, ან ცარიელი გადაფარვის გარეშე</string>
-	<string name="tor_hidden_services_entry_relay_now">Tor დაკავშირებულია, მაგრამ მისი პირველი გადამცემი უკვე რამდენიმე წუთია კავშირების უმეტესობას ვერ ამყარებს, ამიტომ კონტაქტები შეიძლება ვერ დაგიკავშირდნენ. ეს ხშირად ნელ ან გადატვირთულ ქსელში ხდება და, როგორც წესი, თავისთავად გამოსწორდება. თუ ეს გაგრძელდა, სცადეთ სხვა ქსელი ან ხიდები პარამეტრებში, განყოფილებაში „კავშირი“.</string>
-	<string name="tor_hidden_services_entry_relay_bridges">Tor დაკავშირებულია, მაგრამ მისი პირველი გადამცემი უკვე რამდენიმე წუთია კავშირების უმეტესობას ვერ ამყარებს, ამიტომ კონტაქტები შეიძლება ვერ დაგიკავშირდნენ. ეს ხშირად ნელ ან გადატვირთულ ქსელში ხდება და, როგორც წესი, თავისთავად გამოსწორდება. თუ ეს გაგრძელდა, სცადეთ სხვა ქსელი ან სხვა ხიდი პარამეტრებში, განყოფილებაში „კავშირი“.</string>
-	<string name="contact_connection_tor_entry_relay_now">Tor დაკავშირებულია, მაგრამ მისი პირველი გადამცემი უკვე რამდენიმე წუთია კავშირების უმეტესობას ვერ ამყარებს. ეს, როგორც წესი, თავისთავად გამოსწორდება.</string>
+	<string name="tor_hidden_services_entry_relay_now">Tor დაკავშირებულია, მაგრამ მისი შესასვლელი კვანძი რამდენიმე წუთია კავშირების უმეტესობას ვერ ამყარებს, ამიტომ კონტაქტებმა შეიძლება ვერ მოგაღწიონ. ეს ხშირია ნელ ან გადატვირთულ ქსელში და ჩვეულებრივ თავისით მოგვარდება. თუ გრძელდება, სცადეთ სხვა ქსელი, ან ხიდები პარამეტრებში, კავშირებში.</string>
+	<string name="tor_hidden_services_entry_relay_bridges">Tor დაკავშირებულია, მაგრამ მისი შესასვლელი კვანძი რამდენიმე წუთია კავშირების უმეტესობას ვერ ამყარებს, ამიტომ კონტაქტებმა შეიძლება ვერ მოგაღწიონ. ეს ხშირია ნელ ან გადატვირთულ ქსელში და ჩვეულებრივ თავისით მოგვარდება. თუ გრძელდება, სცადეთ სხვა ქსელი ან სხვა ხიდი პარამეტრებში, კავშირებში.</string>
+	<string name="contact_connection_tor_entry_relay_now">Tor დაკავშირებულია, მაგრამ მისი შესასვლელი კვანძი რამდენიმე წუთია კავშირების უმეტესობას ვერ ამყარებს. ეს ჩვეულებრივ თავისით მოგვარდება.</string>
 	<string name="channels_post_comments_count">%1$d კომენტარი</string>
 	<string name="channels_post_disappears">გაქრება %1$s</string>
 	<string name="channels_post_card_parts">%1$s, %2$s</string>
@@ -2945,7 +2945,7 @@
 	<string name="cl_call_delay_chip">Tor-ით მოსალოდნელია მცირე დაყოვნება</string>
 	<string name="cl_call_figures_show">კავშირის მაჩვენებლების ჩვენება</string>
 	<string name="cl_call_figures_hide">კავშირის მაჩვენებლების დამალვა</string>
-	<string name="cl_call_outgoing_explanation">Tor მცირე დაყოვნებას ამატებს. ზარები თქვენს ორ ტელეფონს შორის Tor-ით მიდის, შუაში Zerion-ის სერვერის გარეშე.</string>
+	<string name="cl_call_outgoing_explanation">Tor მცირე დაყოვნებას ამატებს. ზარები პირდაპირ თქვენს ორ ტელეფონს შორის გადის Tor-ით.</string>
 	<string name="cl_call_locked_note">აბონენტის სახელი დამალული რჩება, სანამ განბლოკავთ.</string>
 	<string name="cl_call_end">დასრულება</string>
 	<string name="cl_call_camera">კამერა</string>
@@ -2977,7 +2977,7 @@
 	<string name="sy_status_row_address">თქვენი მისამართი</string>
 	<string name="sy_status_address_published">გამოქვეყნებულია</string>
 	<string name="sy_status_address_waiting">ჯერ არ გამოქვეყნებულა</string>
-	<string name="sy_status_row_relay">პირველი Tor-რელე</string>
+	<string name="sy_status_row_relay">Tor-ის შესასვლელი კვანძი</string>
 	<string name="sy_status_relay_failing">კავშირების უმეტესობა ვერ ხერხდება</string>
 	<string name="sy_status_relay_fine">პრობლემები არ შეინიშნება</string>
 	<string name="sy_status_row_bridges">ხიდები</string>
@@ -3014,7 +3014,7 @@
 	<string name="sy_transfer_vault_stays_title">სეიფი და საფულეები აქ რჩება</string>
 	<string name="sy_transfer_vault_stays_body">სეიფის ფაილები და საფულეები გადატანაში არ შედის. გადაიტანეთ ისინი, სანამ ამ პროფილს წაშლით პარამეტრებში, პროფილებში.</string>
 	<string name="sy_overlay_chip">შეხებები დაბლოკილია</string>
-	<string name="sy_overlay_body">სხვა აპი Zerion-ის ზემოდან ხატავს. თქვენი უსაფრთხოების დასაცავად, Zerion შეხებებზე არ რეაგირებს, სანამ ის აპი ზემოდანაა.</string>
+	<string name="sy_overlay_body">სხვა აპი Zerion-ის ზემოდან ხატავს. სანამ ის აპი ზემოთაა, Zerion შეხებებს უგულებელყოფს.</string>
 	<string name="sy_overlay_apps_header">ეს აპები შეიძლება ზემოდან ხატავდნენ</string>
 	<string name="sy_overlay_app_caption">შეუძლია სხვა აპების ზემოდან ხატვა</string>
 	<string name="sy_overlay_review_hint">გადახედეთ აპებს, რომ იპოვოთ პასუხისმგებელი.</string>
@@ -3028,7 +3028,7 @@
 	<string name="hm_card_percent">%1$d%%</string>
 	<string name="hm_card_tor_body">ახლა შეგიძლიათ კითხვა და წერა. შეტყობინებები გაიგზავნება, როცა Tor დაკავშირდება და თქვენი კონტაქტი ხელმისაწვდომი იქნება.</string>
 	<string name="hm_card_network_caption">ქსელი</string>
-	<string name="hm_card_network_body">არაფერი იკარგება. თქვენი შეტყობინებები ამ ტელეფონზე რჩება და Zerion მათ გაგზავნას აგრძელებს.</string>
+	<string name="hm_card_network_body">თქვენი შეტყობინებები ამ ტელეფონზე რჩება და Zerion მათ გაგზავნას განაგრძობს.</string>
 	<string name="hm_card_offline_caption">კავშირგარეშე რეჟიმი</string>
 	<string name="hm_card_offline_title">Tor გაჩერებულია</string>
 	<string name="hm_card_offline_mesh_on">კავშირგარეშე mesh-ქსელი მუშაობს. ხელმისაწვდომია მხოლოდ ახლომდებარე კონტაქტები.</string>
@@ -3046,7 +3046,7 @@
 	<string name="hm_empty_heading_paused">კავშირები შეჩერებულია.\nდაამატეთ პირველი კონტაქტი ახლომახლო.</string>
 	<string name="hm_empty_heading_clock">შეამოწმეთ ამ ტელეფონის საათი.\nშემდეგ დაამატეთ პირველი კონტაქტი.</string>
 	<string name="hm_empty_heading_plain">დაამატეთ პირველი კონტაქტი.</string>
-	<string name="hm_empty_body">Zerion-ს არ აქვს ცნობარი და სატელეფონო წიგნი, ამიტომ ვერავინ მოგძებნით. თითოეულ კონტაქტს თავად ამატებთ: პირისპირ, მოწვევით ან კონტაქტის მიერ წარდგენით.</string>
+	<string name="hm_empty_body">Zerion-ში ვერავინ მოგძებნით. ყველა კონტაქტი თავად დაამატეთ: პირადად, მოწვევით ან კონტაქტის მიერ წარდგენით.</string>
 	<string name="hm_empty_scan_title">დასკანირება პირისპირ</string>
 	<string name="hm_empty_scan_caption">ყველაზე უსაფრთხო</string>
 	<string name="hm_empty_invite_title">მოწვევის ბმულის გაგზავნა</string>
@@ -3055,7 +3055,7 @@
 	<string name="hm_setup_label_nickname">მეტსახელი</string>
 	<string name="hm_setup_label_password">პაროლი</string>
 	<string name="hm_setup_label_confirm">პაროლის დადასტურება</string>
-	<string name="hm_setup_no_recovery_title">აღდგენა არ არის, ეს განზრახ არის</string>
+	<string name="hm_setup_no_recovery_title">პაროლის აღდგენა არ არსებობს</string>
 	<string name="hm_doze_heading">დარჩით ხელმისაწვდომი გამორთული ეკრანით.</string>
 	<string name="hm_doze_body">შეტყობინებების მისაღებად Zerion ფონურ რეჟიმში დაკავშირებული უნდა დარჩეს. Android გთხოვთ, ნება დართოთ Zerion-ს იმუშაოს ბატარეის შეზღუდვების გარეშე.</string>
 	<string name="hm_doze_allowed_title">დაშვებულია</string>
@@ -3172,19 +3172,19 @@
 	<string name="vt_generator_regenerate">ხელახლა შექმნა</string>
 	<string name="vt_home_subtitle">დაშიფრულია ამ ტელეფონზე</string>
 	<string name="vt_home_autolock">ავტომატური დაბლოკვა, %1$s</string>
-	<string name="vt_home_wallets_title">საფულეები, საკუთარი მეურვეობით</string>
-	<string name="vt_home_wallets_note">საფულის გასაღებები ამ ტელეფონზე რჩება. Zerion-ს არ შეუძლია თქვენი თანხების ნახვა, გადატანა ან აღდგენა.</string>
+	<string name="vt_home_wallets_title">საფულეები</string>
+	<string name="vt_home_wallets_note">საკუთარი მეურვეობა: გასაღებები ამ ტელეფონზე რჩება. Zerion-ს თქვენს თანხაზე წვდომა არ აქვს და მის აღდგენას ვერ შეძლებს.</string>
 	<string name="vt_self_custody">საკუთარი მეურვეობა</string>
-	<string name="vt_chooser_subtitle">გასაღებები ამ ტელეფონზე იქმნება და სეიფში რჩება.</string>
-	<string name="vt_chooser_bitcoin_about">უკავშირდება Tor-ით, თუ ამას საფულეში არ შეცვლით. ინახავს ერთ მიღების მისამართს, სანამ ახალ მისამართს არ შეეხებით.</string>
+	<string name="vt_chooser_subtitle">გასაღებები იქმნება და ინახება ამ ტელეფონზე.</string>
+	<string name="vt_chooser_bitcoin_about">უკავშირდება Tor-ით, თუ საფულეში არ შეცვლით. ერთ მიღების მისამართს ინარჩუნებს, სანამ მასზე არ გადაიხდიან ან „ახალ მისამართს“ არ შეეხებით.</string>
 	<string name="vt_chooser_monero_about">25-სიტყვიანი აღდგენის ფრაზა. სინქრონდება Monero-ს კვანძთან.</string>
 	<string name="vt_chooser_monero_about_tor">25-სიტყვიანი აღდგენის ფრაზა. სინქრონდება Monero-ს კვანძთან Tor-ით.</string>
 	<string name="vt_chooser_monero_about_direct">25-სიტყვიანი აღდგენის ფრაზა. სინქრონდება თქვენ მიერ მითითებულ Monero-ს კვანძთან Tor-ის გარეშე.</string>
 	<string name="vt_custody_title">Zerion არასოდეს ინახავს თქვენს თანხებს</string>
-	<string name="vt_custody_body">ვერავინ სხვა ვერ ნახავს, ვერ გადაიტანს, ვერ გაყინავს და ვერ აღადგენს მათ. თუ ტელეფონსაც და აღდგენის ფრაზასაც დაკარგავთ, თანხები დაიკარგება.</string>
+	<string name="vt_custody_body">თუ ტელეფონსაც და აღდგენის ფრაზასაც დაკარგავთ, თანხა დაიკარგება.</string>
 	<string name="vt_create_title">დაიცავით ეს საფულე</string>
 	<string name="vt_create_subtitle">მიეცით საფულეს სახელი და საკუთარი პაროლი.</string>
-	<string name="vt_create_password_note">ამ პაროლს საფულის გასახსნელად შეიყვანთ. ვერავინ შეძლებს მის აღდგენას. თუ დაგავიწყდებათ, ერთადერთი გზა აღდგენის ფრაზაა.</string>
+	<string name="vt_create_password_note">ხსნის ამ საფულეს. მისი გადაყენება შეუძლებელია: თუ დაგავიწყდებათ, საფულეს მხოლოდ აღდგენის ფრაზა აღადგენს.</string>
 	<string name="vt_create_info_monero">ახალი საფულე სკანირებას იწყებს რამდენიმე დღით ადრე და არა ჯაჭვის დასაწყისიდან, ამიტომ პირველი სინქრონიზაცია მოკლეა. აღდგენის ფრაზა ნაჩვენები იქნება შექმნაზე შეხების შემდეგ.</string>
 	<string name="vt_create_info_bitcoin">აღდგენის ფრაზა ნაჩვენები იქნება შექმნაზე შეხების შემდეგ. ჩაიწერეთ ის, ეს ერთადერთი სარეზერვო ასლია.</string>
 	<string name="vt_network_btc_tor">Bitcoin, Tor-ით</string>
@@ -3475,4 +3475,61 @@
 		<item quantity="one">%d პარამეტრი ხელით შეიცვალა და ახლა ნაკლებად მკაცრია.</item>
 		<item quantity="other">%d პარამეტრი ხელით შეიცვალა და ახლა ნაკლებად მკაცრია.</item>
 	</plurals>
+	<string name="sp_starting">Zerion იწყება</string>
+	<string name="uw_home_wallet_locked">დაბლოკილია</string>
+	<string name="uw_pill_locked">დაბლოკილია</string>
+	<string name="uw_type_pin">PIN</string>
+	<string name="uw_type_password">პაროლი</string>
+	<string name="uw_unlock">განბლოკვა</string>
+	<string name="uw_confirm_hint">შეიყვანეთ ხელახლა</string>
+	<string name="uw_current_hint">მიმდინარე პაროლი</string>
+	<string name="uw_field_required">ეს ველი სავალდებულოა.</string>
+	<string name="uw_password_empty">შეიყვანეთ საფულის პაროლი.</string>
+	<string name="uw_new_pin_hint">ახალი PIN, მინიმუმ 4 ციფრი</string>
+	<string name="uw_new_password_hint">ახალი პაროლი, მინიმუმ 6 სიმბოლო</string>
+	<string name="uw_too_short_pin">გამოიყენეთ მინიმუმ 4 ციფრი.</string>
+	<string name="uw_too_short_password">გამოიყენეთ მინიმუმ 6 სიმბოლო.</string>
+	<string name="uw_mismatch">ორი შეყვანილი მნიშვნელობა არ ემთხვევა.</string>
+	<string name="uw_wallet_name_hint">საფულის სახელი</string>
+	<string name="uw_wallet_password_label">საფულის პაროლი</string>
+	<string name="uw_wallet_password_hint">საფულის პაროლი</string>
+	<string name="uw_wallet_open">საფულის გახსნა</string>
+	<string name="uw_wallet_open_subtitle">გასახსნელად შეიყვანეთ ამ საფულის პაროლი.</string>
+	<string name="uw_xmr_delete_subtitle">ამ ტელეფონიდან %1$s-ის წასაშლელად შეიყვანეთ მისი პაროლი.</string>
+	<string name="uw_section_btc_title">Bitcoin-ის საფულეები</string>
+	<string name="uw_section_xmr_title">Monero-ს საფულეები</string>
+	<string name="uw_section_label_pin">საფულეების PIN</string>
+	<string name="uw_section_label_password">საფულეების პაროლი</string>
+	<string name="uw_section_setup_subtitle">აირჩიეთ PIN ან პაროლი ამ საფულეებისთვის. სეიფის დაბლოკვის შემდეგ ის მოგეთხოვებათ საფულეების ყოველი გახსნისას. ნუ გამოიყენებთ სეიფის პაროლს ხელახლა.</string>
+	<string name="uw_section_setup_label">ახალი PIN ან პაროლი</string>
+	<string name="uw_section_setup_note">3 მცდარი შეყვანის შემდეგ საფულეები იბლოკება და ყოველი მომდევნო მცდელობა უფრო დიდხანს ელოდება.</string>
+	<string name="uw_section_setup_button">დაყენება და გაგრძელება</string>
+	<string name="uw_section_verify_pin">ბალანსის სანახავად და ამ საფულეების გასახსნელად შეიყვანეთ საფულეების PIN.</string>
+	<string name="uw_section_verify_password">ბალანსის სანახავად და ამ საფულეების გასახსნელად შეიყვანეთ საფულეების პაროლი.</string>
+	<string name="uw_section_pin_hint">საფულეების PIN</string>
+	<string name="uw_section_password_hint">საფულეების პაროლი</string>
+	<string name="uw_section_empty">შეიყვანეთ PIN ან პაროლი.</string>
+	<string name="uw_section_wrong">PIN ან პაროლი არასწორია.</string>
+	<string name="uw_section_change_action">საფულეების PIN-ის ან პაროლის შეცვლა</string>
+	<string name="uw_section_change_title">PIN-ის ან პაროლის შეცვლა</string>
+	<string name="uw_section_change_button">შეცვლა</string>
+	<string name="uw_section_current_pin_hint">მიმდინარე PIN</string>
+	<string name="uw_section_current_password_hint">მიმდინარე პაროლი</string>
+	<string name="uw_section_changed">PIN ან პაროლი შეიცვალა</string>
+	<string name="uw_section_relocked">მეტისმეტად ბევრი მცდელობა. საფულეები დაბლოკილია.</string>
+	<string name="uw_btc_send_available_pill">ხელმისაწვდომია %1$s</string>
+	<string name="uw_btc_address_ok">სწორი Bitcoin-მისამართი</string>
+	<string name="uw_btc_max_helper">აგზავნის მთელ თქვენს ბალანსს. ქსელის საკომისიო ამ თანხიდან გამოიქვითება და გაგზავნამდე ზუსტ თანხას ნახავთ.</string>
+	<string name="uw_btc_send_note">შემდეგ ეტაპზე ნაჩვენები იქნება ქსელის ზუსტი საკომისიო და ჯამი, სანამ რამე გაიგზავნება.</string>
+	<string name="uw_btc_review_all_note">მაქსიმუმი: ქსელის საკომისიო თქვენი ბალანსიდან გამოიქვითება, ამიტომ გადახდა ბალანსზე ოდნავ ნაკლებია.</string>
+	<string name="uw_btc_review_cred_hint">შეიყვანეთ საფულეების PIN ან პაროლი, რომ ზუსტად ეს ტრანზაქცია ხელი მოეწეროს და გაიგზავნოს.</string>
+	<string name="uw_btc_signing">ხელმოწერა და გაგზავნა…</string>
+	<string name="uw_btc_send_uncertain_title">გაგზავნის შედეგი უცნობია</string>
+	<string name="uw_btc_send_failed_title">არ გაიგზავნა</string>
+	<string name="uw_btc_txid_copied">ტრანზაქციის ID დაკოპირდა</string>
+	<string name="uw_btc_receive_pill">Bitcoin-მისამართი</string>
+	<string name="uw_btc_receive_kicker">თქვენი მისამართი</string>
+	<string name="uw_btc_receive_note">თითოეულ გადამხდელს მიეცით ახალი მისამართი, რომ მათი გადახდები ერთმანეთს არ დაუკავშირდეს.</string>
+	<string name="uw_btc_delete_subtitle_pin">ამ საფულის ამ ტელეფონიდან წასაშლელად შეიყვანეთ საფულეების PIN. ამის გაუქმება შეუძლებელია.</string>
+	<string name="uw_btc_delete_subtitle_password">ამ საფულის ამ ტელეფონიდან წასაშლელად შეიყვანეთ საფულეების პაროლი. ამის გაუქმება შეუძლებელია.</string>
 </resources>
