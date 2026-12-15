@@ -14,6 +14,7 @@ import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.activity.ZerionActivity;
 import com.professor.zerion.android.fragment.BaseFragment;
 import com.professor.zerion.android.vault.model.VaultItem;
+import com.professor.zerion.android.vault.wallet.WalletLockHooks;
 
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
@@ -120,6 +121,10 @@ public class VaultActivity extends ZerionActivity implements BaseFragment.BaseFr
 
 			invalidateOptionsMenu();
 
+			if (state != VaultViewModel.VaultState.UNLOCKED) {
+				WalletLockHooks.invalidateAll();
+			}
+
 			switch (state) {
 				case NOT_CREATED:
 					showSetupFragment();
@@ -191,6 +196,9 @@ public class VaultActivity extends ZerionActivity implements BaseFragment.BaseFr
 	@Override
 	protected void onDestroy() {
 		lockHandler.removeCallbacks(childResultLockWatchdog);
+		if (isFinishing()) {
+			WalletLockHooks.invalidateAll();
+		}
 		if (isPickerMode && !pickerResultDelivered) {
 			Uri shared = pickerSharedUri;
 			if (shared != null) VaultShareRegistry.release(shared);

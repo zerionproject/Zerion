@@ -938,6 +938,8 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	public void resetWalletSession() {
+		com.professor.zerion.android.vault.wallet.WalletLockHooks
+				.invalidateAll();
 		walletSectionUnlocked = false;
 		walletAuthGeneration = -1;
 		forgetHomeBalances();
@@ -3744,6 +3746,8 @@ public class VaultViewModel extends AndroidViewModel {
 	private final Runnable lockHook = this::onVaultLocked;
 
 	private void onVaultLocked() {
+		com.professor.zerion.android.vault.wallet.WalletLockHooks
+				.invalidateAll();
 		discardUnlockConfirmation();
 		resetWalletSession();
 		if (vaultManager.isLockedNow()) {
@@ -3756,6 +3760,8 @@ public class VaultViewModel extends AndroidViewModel {
 
 	@Override
 	protected void onCleared() {
+		com.professor.zerion.android.vault.wallet.WalletLockHooks
+				.invalidateAll();
 		vaultManager.removeLockListener(lockHook);
 		discardUnlockConfirmation();
 		super.onCleared();
