@@ -31,6 +31,7 @@ public final class UsbPanicSwitch {
 	private final SharedPreferences uiPrefs;
 	private final Guard guard;
 	private final Runnable refresh;
+	private boolean quiet;
 
 	public UsbPanicSwitch(Fragment host, SharedPreferences uiPrefs,
 			Guard guard, Runnable refresh) {
@@ -55,10 +56,26 @@ public final class UsbPanicSwitch {
 				guard.antiForensics().getUsbPanicState());
 	}
 
-	public void toggled(CompoundButton toggle, boolean on) {
-		if (refuseUnsavedSetting()) {
+	public void bind(CompoundButton toggle) {
+		toggle.setSaveEnabled(false);
+		toggle.setOnCheckedChangeListener((button, on) -> {
+			if (!quiet) toggled(button, on);
+		});
+	}
+
+	public void show(CompoundButton toggle, boolean on) {
+		quiet = true;
+		try {
 			toggle.setPressed(false);
-			toggle.setChecked(!on);
+			toggle.setChecked(on);
+		} finally {
+			quiet = false;
+		}
+	}
+
+	private void toggled(CompoundButton toggle, boolean on) {
+		if (refuseUnsavedSetting()) {
+			show(toggle, !on);
 			return;
 		}
 		if (!on) {

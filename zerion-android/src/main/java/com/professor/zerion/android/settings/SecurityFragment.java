@@ -398,9 +398,7 @@ public class SecurityFragment extends Fragment {
 						on);
 			}
 		});
-		hardenedUsbSwitch.setOnCheckedChangeListener((button, on) -> {
-			if (button.isPressed()) onUsbPanicToggled(on);
-		});
+		usbPanic.bind(hardenedUsbSwitch);
 	}
 
 	private void saveHardenedOption(CompoundButton toggle, String key,
@@ -415,10 +413,6 @@ public class SecurityFragment extends Fragment {
 			return;
 		}
 		afterHardenedSaved();
-	}
-
-	private void onUsbPanicToggled(boolean on) {
-		usbPanic.toggled(hardenedUsbSwitch, on);
 	}
 
 	private void afterHardenedSaved() {
@@ -446,7 +440,7 @@ public class SecurityFragment extends Fragment {
 		showStored(hardenedTamperSwitch, hardenedPref(com.professor.zerion
 				.android.security.HardenedModeEvaluator
 				.PREF_HARDENED_TAMPER));
-		showStored(hardenedUsbSwitch, usbPanicOn);
+		usbPanic.show(hardenedUsbSwitch, usbPanicOn);
 		boolean failed = usbPanicFailed(usbPanicOn,
 				antiForensics.getUsbPanicState());
 		hardenedSummary.setText(failed

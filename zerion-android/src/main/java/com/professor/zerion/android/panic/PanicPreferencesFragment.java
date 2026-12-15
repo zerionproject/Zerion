@@ -56,7 +56,7 @@ public class PanicPreferencesFragment extends Fragment {
 	AntiForensics antiForensics;
 
 	private PackageManager pm;
-	private View signOutCard, wipeCard;
+	private View signOutCard, wipeCard, noneChosen;
 	private RadioButton signOutMark, wipeMark;
 	private CompoundButton usbSwitch;
 	private TextView usbSummary, appName, appHint;
@@ -88,12 +88,12 @@ public class PanicPreferencesFragment extends Fragment {
 		wipeCard = view.findViewById(R.id.sp_panic_wipe_card);
 		signOutMark = view.findViewById(R.id.sp_panic_sign_out_mark);
 		wipeMark = view.findViewById(R.id.sp_panic_wipe_mark);
+		noneChosen = view.findViewById(R.id.sp_panic_none_chosen);
 		usbSwitch = view.findViewById(R.id.sp_panic_usb_switch);
 		usbSummary = view.findViewById(R.id.sp_panic_usb_summary);
 		appName = view.findViewById(R.id.st_panic_app_name);
 		appHint = view.findViewById(R.id.st_panic_app_hint);
 		appIcon = view.findViewById(R.id.st_panic_app_icon);
-		usbSwitch.setSaveEnabled(false);
 		signOutCard.setOnClickListener(
 				v -> choose(PanicActions.Choice.SIGN_OUT));
 		wipeCard.setOnClickListener(v -> choose(PanicActions.Choice.WIPE));
@@ -101,9 +101,7 @@ public class PanicPreferencesFragment extends Fragment {
 		actsAsRadio(wipeCard);
 		usbPanic = new UsbPanicSwitch(this, uiPrefs, () -> antiForensics,
 				this::showUsbPanic);
-		usbSwitch.setOnCheckedChangeListener((button, on) -> {
-			if (button.isPressed()) usbPanic.toggled(button, on);
-		});
+		usbPanic.bind(usbSwitch);
 		view.findViewById(R.id.st_panic_app_card)
 				.setOnClickListener(v -> showAppChooser());
 	}
@@ -154,13 +152,17 @@ public class PanicPreferencesFragment extends Fragment {
 		signOutMark.setChecked(signOut);
 		wipeCard.setSelected(wipe);
 		wipeMark.setChecked(wipe);
+		noneChosen.setVisibility(choice == null ? View.VISIBLE : View.GONE);
+	}
+
+	public boolean isNoneChosenShown() {
+		return noneChosen.getVisibility() == View.VISIBLE;
 	}
 
 	private void showUsbPanic() {
 		if (!isAdded()) return;
 		boolean on = UsbPanicSwitch.isOn(uiPrefs);
-		usbSwitch.setPressed(false);
-		usbSwitch.setChecked(on);
+		usbPanic.show(usbSwitch, on);
 		if (on && usbPanic.failed()) {
 			usbSummary.setText(R.string.hardened_mode_usb_panic_unavailable);
 		} else if (!on) {
@@ -229,8 +231,6 @@ public class PanicPreferencesFragment extends Fragment {
 		showPanicApp(packageName);
 
 		if (packageName.equals(PACKAGE_NAME_NONE)) {
-			uiPrefs.edit().putBoolean(KEY_PURGE, false).apply();
-			showChoice();
 			a.setResult(RESULT_CANCELED);
 		}
 	}

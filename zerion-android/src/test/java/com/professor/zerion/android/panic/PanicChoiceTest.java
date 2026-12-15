@@ -95,8 +95,11 @@ public class PanicChoiceTest {
 						: lock ? PanicActions.Choice.SIGN_OUT : null;
 				assertEquals(lock + "/" + purge, expected,
 						PanicActions.configured(prefs()));
+				PanicPreferencesFragment page = shown();
 				assertEquals(lock + "/" + purge, expected,
-						shown().shownChoice());
+						page.shownChoice());
+				assertEquals(lock + "/" + purge, expected == null,
+						page.isNoneChosenShown());
 				assertEquals(lock + "/" + purge, purge
 								? PanicActions.Choice.WIPE
 								: PanicActions.Choice.SIGN_OUT,
@@ -248,6 +251,56 @@ public class PanicChoiceTest {
 		assertFalse(prefs().getBoolean(
 				HardenedModeEvaluator.PREF_HARDENED_USB_PANIC_WIPE, true));
 		assertFalse(page.isUsbPanicShownOn());
+	}
+
+	@Test
+	public void anAccessibilityClickOnUsbPanicAsksFirstAndStoresNothingYet() {
+		prefs().edit()
+				.putBoolean(HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, false)
+				.commit();
+		PanicPreferencesFragment page = shown();
+		ShadowDialog.reset();
+		CompoundButton usb = page.requireView()
+				.findViewById(R.id.sp_panic_usb_switch);
+		assertTrue(usb.performAccessibilityAction(
+				android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK,
+				null));
+		idle();
+		Dialog confirm = ShadowDialog.getLatestDialog();
+		assertTrue(confirm instanceof AlertDialog);
+		assertTrue(confirm.isShowing());
+		assertFalse(prefs().getBoolean(
+				HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, false));
+		((AlertDialog) confirm).getButton(AlertDialog.BUTTON_NEGATIVE)
+				.performClick();
+		idle();
+		assertFalse(usb.isChecked());
+		assertFalse(prefs().getBoolean(
+				HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, false));
+	}
+
+	@Test
+	public void anAccessibilityClickTurnsUsbPanicOffForReal() {
+		prefs().edit()
+				.putBoolean(HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, true)
+				.putBoolean(HardenedModeEvaluator.PREF_HARDENED_USB_PANIC_WIPE,
+						true)
+				.commit();
+		PanicPreferencesFragment page = shown();
+		CompoundButton usb = page.requireView()
+				.findViewById(R.id.sp_panic_usb_switch);
+		assertTrue(usb.isChecked());
+		assertTrue(usb.performAccessibilityAction(
+				android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK,
+				null));
+		idle();
+		assertFalse(usb.isChecked());
+		assertFalse(prefs().getBoolean(
+				HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, true));
+		assertFalse(prefs().getBoolean(
+				HardenedModeEvaluator.PREF_HARDENED_USB_PANIC_WIPE, true));
+		assertEquals(app.getString(R.string.sp_panic_usb_off),
+				page.usbPanicSummary().toString());
 	}
 
 	private static List<String> signOuts(String what) {

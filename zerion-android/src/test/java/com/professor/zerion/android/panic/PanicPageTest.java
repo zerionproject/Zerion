@@ -108,7 +108,7 @@ public class PanicPageTest {
 	}
 
 	@Test
-	public void choosingNoAppDisconnectsAndTurnsDeleteOff() {
+	public void choosingNoAppDisconnectsAndKeepsTheChosenAction() {
 		connectPanicApp();
 		prefs().edit()
 				.putBoolean(PanicPreferencesFragment.KEY_LOCK, true)
@@ -121,8 +121,9 @@ public class PanicPageTest {
 		rows.getChildAt(0).performClick();
 		idle();
 		assertNull(new PanicSettingsStore(prefs()).getTriggerPackageName());
-		assertEquals("sign out true, delete false", stored());
-		assertEquals(PanicActions.Choice.SIGN_OUT, page.shownChoice());
+		assertEquals("sign out true, delete true", stored());
+		assertEquals(PanicActions.Choice.WIPE, page.shownChoice());
+		assertTrue(PanicActions.buttonWipes(prefs()));
 	}
 
 	@Test

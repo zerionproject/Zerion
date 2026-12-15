@@ -80,6 +80,20 @@
 			android:text="@string/sp_panic_action_header"
 			android:textColor="?attr/zerionColorAccentText" />
 
+		<TextView
+			android:id="@+id/sp_panic_none_chosen"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="12dp"
+			android:layout_marginEnd="12dp"
+			android:layout_marginBottom="10dp"
+			android:breakStrategy="high_quality"
+			android:hyphenationFrequency="@integer/text_hyphenation"
+			android:text="@string/sp_panic_none_chosen"
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+			android:textColor="?attr/zerionColorOnSurfaceMuted"
+			android:visibility="gone" />
+
 		<LinearLayout
 			android:id="@+id/sp_panic_sign_out_card"
 			style="@style/SyRadioCard">
