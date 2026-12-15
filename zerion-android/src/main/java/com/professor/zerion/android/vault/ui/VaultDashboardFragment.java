@@ -57,10 +57,7 @@ public class VaultDashboardFragment extends BaseFragment {
 	private View passwordsCard;
 	private View bookmarksCard;
 	private TextView bookmarksCount;
-	private TextView bitcoinLine;
-	private TextView bitcoinBalance;
-	private TextView moneroLine;
-	private TextView moneroBalance;
+	private android.widget.LinearLayout walletRows;
 
 	public static VaultDashboardFragment newInstance() {
 		return new VaultDashboardFragment();
@@ -88,10 +85,8 @@ public class VaultDashboardFragment extends BaseFragment {
 		bookmarksCard = view.findViewById(R.id.bookmarks_card);
 		bookmarksCount = view.findViewById(R.id.bookmarks_count);
 		autolockChip = view.findViewById(R.id.vt_home_autolock);
-		bitcoinLine = view.findViewById(R.id.vt_wallet_btc_line);
-		bitcoinBalance = view.findViewById(R.id.vt_wallet_btc_balance);
-		moneroLine = view.findViewById(R.id.vt_wallet_xmr_line);
-		moneroBalance = view.findViewById(R.id.vt_wallet_xmr_balance);
+		walletRows = view.findViewById(R.id.vh_wallet_rows);
+		showWalletRows(VaultHomeWallets.closed());
 		if (savedInstanceState != null) {
 			walletTarget = savedInstanceState.getString(STATE_WALLET_TARGET);
 		}
@@ -133,7 +128,7 @@ public class VaultDashboardFragment extends BaseFragment {
 		super.onResume();
 		checkVaultState();
 		showAutolock();
-		showBalances();
+		viewModel.loadHomeWallets();
 	}
 
 	static String autolockLabel(android.content.res.Resources res,
@@ -218,14 +213,13 @@ public class VaultDashboardFragment extends BaseFragment {
 		});
 
 		View root = requireView();
-		root.findViewById(R.id.vt_wallet_row_btc).setOnClickListener(
-				v -> openWallets(TARGET_BITCOIN));
-		root.findViewById(R.id.vt_wallet_row_xmr).setOnClickListener(
-				v -> openWallets(TARGET_MONERO));
 		root.findViewById(R.id.vt_home_add).setOnClickListener(
 				v -> showAddSheet());
-		viewModel.getHomeBalances().observe(getViewLifecycleOwner(),
-				shown -> showBalances());
+		root.findViewById(R.id.vh_wallets_add).setOnClickListener(
+				v -> openWallets(TARGET_ADD));
+		viewModel.getHomeWallets().observe(getViewLifecycleOwner(),
+				rows -> showWalletRows(rows == null
+						? VaultHomeWallets.closed() : rows));
 	}
 
 	private void openWallets(String target) {
@@ -233,20 +227,47 @@ public class VaultDashboardFragment extends BaseFragment {
 		viewModel.beginWalletAccess();
 	}
 
-	private void showBalances() {
-		showBalance(bitcoinLine, bitcoinBalance,
-				viewModel.homeBalanceNow(VaultViewModel.COIN_BTC));
-		showBalance(moneroLine, moneroBalance,
-				viewModel.homeBalanceNow(VaultViewModel.COIN_XMR));
+	private void showWalletRows(java.util.List<VaultHomeWallets.Row> rows) {
+		if (walletRows == null) return;
+		walletRows.removeAllViews();
+		LayoutInflater inflater = LayoutInflater.from(walletRows.getContext());
+		long now = System.currentTimeMillis();
+		for (VaultHomeWallets.Row row : rows) {
+			View v = inflater.inflate(R.layout.vh_row_wallet, walletRows,
+					false);
+			bindWalletRow(v, row, now);
+			String target = row.coin == com.professor.zerion.android.vault
+					.wallet.WalletCoin.BTC ? TARGET_BITCOIN : TARGET_MONERO;
+			v.setOnClickListener(x -> openWallets(target));
+			walletRows.addView(v);
+		}
 	}
 
-	private static void showBalance(TextView line, TextView balance,
-			@Nullable String now) {
-		boolean known = now != null && !now.isEmpty();
-		balance.setText(known ? now : "");
-		balance.setVisibility(known ? View.VISIBLE : View.GONE);
-		line.setText(known ? R.string.vt_home_wallet_last_opened
-				: R.string.vt_home_wallet_closed);
+	static void bindWalletRow(View v, VaultHomeWallets.Row row, long now) {
+		android.content.res.Resources res = v.getResources();
+		((TextView) v.findViewById(R.id.vh_wallet_badge)).setText(
+				row.coin.getCode());
+		((TextView) v.findViewById(R.id.vh_wallet_name)).setText(
+				VaultHomeWallets.nameText(res, row));
+		((TextView) v.findViewById(R.id.vh_wallet_line)).setText(
+				VaultHomeWallets.lineText(res, row, now));
+		TextView balance = v.findViewById(R.id.vh_wallet_balance);
+		TextView fiat = v.findViewById(R.id.vh_wallet_fiat);
+		if (row.showsAmount()) {
+			balance.setText(VaultHomeWallets.amountText(row.coin, row.amount));
+			balance.setVisibility(View.VISIBLE);
+		} else {
+			balance.setText("");
+			balance.setVisibility(View.GONE);
+		}
+		if (row.showsFiat()) {
+			fiat.setText(res.getString(R.string.vh_fiat_about,
+					VaultHomeWallets.fiatText(row)));
+			fiat.setVisibility(View.VISIBLE);
+		} else {
+			fiat.setText("");
+			fiat.setVisibility(View.GONE);
+		}
 	}
 
 	private void showAddSheet() {

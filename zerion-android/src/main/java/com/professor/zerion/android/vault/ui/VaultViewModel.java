@@ -184,6 +184,8 @@ public class VaultViewModel extends AndroidViewModel {
 		this.vaultManager = vaultManager;
 		this.dbExecutor = dbExecutor;
 		this.walletStore = walletStore;
+		this.seenBalances = new com.professor.zerion.android.vault.wallet
+				.WalletBalanceCache(walletStore, vaultManager::isUnlocked);
 		this.torSocksPort = torGate.port();
 		this.walletSettings = new BtcWalletSettings(walletStore);
 		this.nodeRouting = new BtcNodeRouting(walletSettings);
@@ -1042,6 +1044,76 @@ public class VaultViewModel extends AndroidViewModel {
 			homeBalanceByCoin.clear();
 			homeBalances.postValue(new HashMap<>());
 		}
+		forgetHomeWallets();
+	}
+
+	private final com.professor.zerion.android.vault.wallet.WalletBalanceCache
+			seenBalances;
+	private final MutableLiveData<List<VaultHomeWallets.Row>> homeWallets =
+			new MutableLiveData<>(VaultHomeWallets.closed());
+
+	public LiveData<List<VaultHomeWallets.Row>> getHomeWallets() {
+		return homeWallets;
+	}
+
+	public void loadHomeWallets() {
+		if (!walletSessionValid()) {
+			homeWallets.postValue(VaultHomeWallets.closed());
+			return;
+		}
+		long generation = vaultManager.getLockGeneration();
+		dbExecutor.execute(() -> {
+			List<VaultHomeWallets.Row> rows = readHomeWallets();
+			boolean current = rows != null && walletSessionValid()
+					&& generation == vaultManager.getLockGeneration();
+			homeWallets.postValue(current ? rows : VaultHomeWallets.closed());
+		});
+	}
+
+	@Nullable
+	List<VaultHomeWallets.Row> readHomeWallets() {
+		if (!walletSessionValid()) return null;
+		try {
+			List<WalletRecord> all = walletStore.listWallets();
+			Set<String> ids = new HashSet<>();
+			for (WalletRecord w : all) ids.add(w.id);
+			pruneSeenBalances(ids);
+			Map<String, com.professor.zerion.android.vault.wallet
+					.WalletBalanceCache.Seen> seen = new HashMap<>();
+			for (WalletRecord w : all) {
+				com.professor.zerion.android.vault.wallet.WalletBalanceCache
+						.Seen s = seenBalances.read(w.id);
+				if (s != null) seen.put(w.id, s);
+			}
+			org.json.JSONObject settings = walletSettings.readIfPresent();
+			return VaultHomeWallets.rows(all, seen, settings,
+					VaultHomeWallets.fiatFrom(settings,
+							System.currentTimeMillis()));
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	private void pruneSeenBalances(Set<String> walletIds) {
+		try {
+			for (String id : walletStore.walletIdsWithSecret(
+					com.professor.zerion.android.vault.wallet
+							.WalletBalanceCache.ITEM_NAME)) {
+				if (!walletIds.contains(id)) seenBalances.forget(id);
+			}
+		} catch (Throwable ignored) {
+		}
+	}
+
+	private void rememberSeenBtc(long sat) {
+		String id = currentWalletId;
+		if (id == null || !walletSessionValid()) return;
+		seenBalances.remember(id, sat);
+	}
+
+	private void forgetHomeWallets() {
+		seenBalances.forgetMemory();
+		homeWallets.postValue(VaultHomeWallets.closed());
 	}
 
 	public void beginWalletAccess() {
@@ -1782,6 +1854,7 @@ public class VaultViewModel extends AndroidViewModel {
 			}
 			lastBalance = r.balanceSat;
 			btcBalanceSat.postValue(r.balanceSat);
+			rememberSeenBtc(r.balanceSat);
 
 			int shown = receiveIndex.get();
 			int next = r.usedReceiveIndexes.contains(shown)
@@ -1912,6 +1985,7 @@ public class VaultViewModel extends AndroidViewModel {
 		cancelKeePassImport();
 		wipeUnsavedNotes();
 		forgetNotePreviews();
+		forgetHomeWallets();
 		bookmarks.postValue(new HashMap<>());
 		vaultItems.postValue(new ArrayList<>());
 		errorMessage.postValue(null);

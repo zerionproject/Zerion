@@ -54,19 +54,26 @@ public class VaultScreenLayoutsTest {
 				R.id.notes_card, R.id.gallery_card, R.id.documents_card,
 				R.id.passwords_card, R.id.bookmarks_card, R.id.notes_count,
 				R.id.images_count, R.id.docs_count, R.id.vt_passwords_count,
-				R.id.bookmarks_count, R.id.vt_wallet_row_btc,
-				R.id.vt_wallet_row_xmr};
+				R.id.bookmarks_count, R.id.vh_wallet_rows,
+				R.id.vh_wallets_add};
 		for (int id : ids) assertNotNull(v.findViewById(id));
 		assertNotNull(v.findViewById(R.id.vt_home_add)
 				.getContentDescription());
-		assertEquals(View.GONE,
-				v.findViewById(R.id.vt_wallet_btc_balance).getVisibility());
-		assertEquals(View.GONE,
-				v.findViewById(R.id.vt_wallet_xmr_balance).getVisibility());
+		assertNotNull(v.findViewById(R.id.vh_wallets_add)
+				.getContentDescription());
 		FragmentActivity a = host();
-		assertEquals(a.getString(R.string.vt_home_wallet_closed),
-				((TextView) v.findViewById(R.id.vt_wallet_btc_line)).getText()
-						.toString());
+		for (VaultHomeWallets.Row row : VaultHomeWallets.closed()) {
+			View r = inflate(a, R.layout.vh_row_wallet);
+			VaultDashboardFragment.bindWalletRow(r, row, 0);
+			assertTrue(r.isClickable());
+			assertEquals(View.GONE,
+					r.findViewById(R.id.vh_wallet_balance).getVisibility());
+			assertEquals(View.GONE,
+					r.findViewById(R.id.vh_wallet_fiat).getVisibility());
+			assertEquals(a.getString(R.string.vt_home_wallet_closed),
+					((TextView) r.findViewById(R.id.vh_wallet_line)).getText()
+							.toString());
+		}
 	}
 
 	@Test

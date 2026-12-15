@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="vh_wallet_not_opened">Not opened yet. Open it once to see the balance here.</string>
+	<string name="vh_wallet_none">No wallet yet</string>
+	<string name="vh_seen_just_now">Seen just now</string>
+	<plurals name="vh_seen_minutes">
+		<item quantity="one">Seen %d minute ago</item>
+		<item quantity="other">Seen %d minutes ago</item>
+	</plurals>
+	<plurals name="vh_seen_hours">
+		<item quantity="one">Seen %d hour ago</item>
+		<item quantity="other">Seen %d hours ago</item>
+	</plurals>
+	<plurals name="vh_seen_days">
+		<item quantity="one">Seen %d day ago</item>
+		<item quantity="other">Seen %d days ago</item>
+	</plurals>
+	<string name="vh_fiat_about">About %1$s</string>
+	<string name="vh_wallets_add">Add a wallet</string>
+</resources>

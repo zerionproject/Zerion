@@ -181,158 +181,40 @@
 				android:layout_marginTop="10dp"
 				android:background="@drawable/bg_settings_group"
 				android:orientation="vertical"
-				android:paddingTop="16dp"
+				android:paddingTop="6dp"
 				android:paddingBottom="6dp">
 
-				<TextView
-					style="@style/Zerion.Vault.Kicker.Accent"
-					android:layout_marginStart="16dp"
-					android:layout_marginEnd="16dp"
-					android:layout_marginBottom="4dp"
-					android:accessibilityHeading="true"
-					android:text="@string/vt_home_wallets_title" />
-
 				<LinearLayout
-					android:id="@+id/vt_wallet_row_btc"
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
-					android:background="?attr/selectableItemBackground"
-					android:clickable="true"
-					android:focusable="true"
 					android:gravity="center_vertical"
-					android:minHeight="64dp"
 					android:orientation="horizontal"
 					android:paddingStart="16dp"
-					android:paddingTop="10dp"
-					android:paddingEnd="12dp"
-					android:paddingBottom="10dp">
+					android:paddingEnd="4dp">
 
 					<TextView
-						android:layout_width="44dp"
-						android:layout_height="44dp"
-						android:background="@drawable/vt_bg_coin_badge"
-						android:gravity="center"
-						android:importantForAccessibility="no"
-						android:text="@string/vt_coin_code_btc"
-						android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
-						android:textColor="?attr/zerionColorOnSurface" />
-
-					<LinearLayout
+						style="@style/Zerion.Vault.Kicker.Accent"
 						android:layout_width="0dp"
-						android:layout_height="wrap_content"
-						android:layout_marginStart="12dp"
 						android:layout_weight="1"
-						android:orientation="vertical">
+						android:accessibilityHeading="true"
+						android:text="@string/vt_home_wallets_title" />
 
-						<TextView
-							android:layout_width="wrap_content"
-							android:layout_height="wrap_content"
-							android:text="@string/wallet_asset_bitcoin"
-							android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
-							android:textColor="?attr/zerionColorOnSurface" />
-
-						<TextView
-							android:id="@+id/vt_wallet_btc_line"
-							android:layout_width="wrap_content"
-							android:layout_height="wrap_content"
-							android:layout_marginTop="2dp"
-							android:text="@string/vt_home_wallet_closed"
-							android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-							android:textColor="?attr/zerionColorOnSurfaceMuted" />
-
-					</LinearLayout>
-
-					<TextView
-						android:id="@+id/vt_wallet_btc_balance"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginStart="8dp"
-						android:fontFamily="@font/plex_mono_medium"
-						android:maxLines="1"
-						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-						android:textColor="?attr/zerionColorOnSurface"
-						android:visibility="gone" />
-
-					<ImageView
-						android:layout_width="20dp"
-						android:layout_height="20dp"
-						android:layout_marginStart="6dp"
-						android:importantForAccessibility="no"
-						android:src="@drawable/ic_chevron_right"
-						app:tint="?attr/zerionColorOnSurfaceMuted" />
+					<ImageButton
+						android:id="@+id/vh_wallets_add"
+						android:layout_width="48dp"
+						android:layout_height="48dp"
+						android:background="?attr/selectableItemBackgroundBorderless"
+						android:contentDescription="@string/vh_wallets_add"
+						android:src="@drawable/ic_add_24dp"
+						app:tint="?attr/zerionColorAccentIcon" />
 
 				</LinearLayout>
 
 				<LinearLayout
-					android:id="@+id/vt_wallet_row_xmr"
+					android:id="@+id/vh_wallet_rows"
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
-					android:background="?attr/selectableItemBackground"
-					android:clickable="true"
-					android:focusable="true"
-					android:gravity="center_vertical"
-					android:minHeight="64dp"
-					android:orientation="horizontal"
-					android:paddingStart="16dp"
-					android:paddingTop="10dp"
-					android:paddingEnd="12dp"
-					android:paddingBottom="10dp">
-
-					<TextView
-						android:layout_width="44dp"
-						android:layout_height="44dp"
-						android:background="@drawable/vt_bg_coin_badge"
-						android:gravity="center"
-						android:importantForAccessibility="no"
-						android:text="@string/vt_coin_code_xmr"
-						android:textAppearance="@style/TextAppearance.Zerion.Meta.Strong"
-						android:textColor="?attr/zerionColorOnSurface" />
-
-					<LinearLayout
-						android:layout_width="0dp"
-						android:layout_height="wrap_content"
-						android:layout_marginStart="12dp"
-						android:layout_weight="1"
-						android:orientation="vertical">
-
-						<TextView
-							android:layout_width="wrap_content"
-							android:layout_height="wrap_content"
-							android:text="@string/wallet_asset_monero"
-							android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
-							android:textColor="?attr/zerionColorOnSurface" />
-
-						<TextView
-							android:id="@+id/vt_wallet_xmr_line"
-							android:layout_width="wrap_content"
-							android:layout_height="wrap_content"
-							android:layout_marginTop="2dp"
-							android:text="@string/vt_home_wallet_closed"
-							android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-							android:textColor="?attr/zerionColorOnSurfaceMuted" />
-
-					</LinearLayout>
-
-					<TextView
-						android:id="@+id/vt_wallet_xmr_balance"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:layout_marginStart="8dp"
-						android:fontFamily="@font/plex_mono_medium"
-						android:maxLines="1"
-						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-						android:textColor="?attr/zerionColorOnSurface"
-						android:visibility="gone" />
-
-					<ImageView
-						android:layout_width="20dp"
-						android:layout_height="20dp"
-						android:layout_marginStart="6dp"
-						android:importantForAccessibility="no"
-						android:src="@drawable/ic_chevron_right"
-						app:tint="?attr/zerionColorOnSurfaceMuted" />
-
-				</LinearLayout>
+					android:orientation="vertical" />
 
 			</LinearLayout>
 

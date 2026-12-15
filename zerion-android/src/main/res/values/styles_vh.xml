@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+	<style name="Zerion.VaultHome.WalletRow" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">?attr/selectableItemBackground</item>
+		<item name="android:clickable">true</item>
+		<item name="android:focusable">true</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:minHeight">64dp</item>
+		<item name="android:orientation">horizontal</item>
+		<item name="android:paddingStart">16dp</item>
+		<item name="android:paddingTop">10dp</item>
+		<item name="android:paddingEnd">12dp</item>
+		<item name="android:paddingBottom">10dp</item>
+	</style>
+
+	<style name="Zerion.VaultHome.CoinBadge" parent="">
+		<item name="android:layout_width">44dp</item>
+		<item name="android:layout_height">44dp</item>
+		<item name="android:background">@drawable/vt_bg_coin_badge</item>
+		<item name="android:gravity">center</item>
+		<item name="android:importantForAccessibility">no</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta.Strong</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="Zerion.VaultHome.Balance" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:fontFamily">@font/plex_mono_medium</item>
+		<item name="android:gravity">end</item>
+		<item name="android:maxLines">2</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.BodySmall</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+		<item name="android:visibility">gone</item>
+	</style>
+
+</resources>
