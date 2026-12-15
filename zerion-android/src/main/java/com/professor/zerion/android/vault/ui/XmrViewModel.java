@@ -37,6 +37,7 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void refreshNow() {
+		if (!manager.sectionOpen()) return;
 		manager.refreshNow();
 	}
 
@@ -85,6 +86,7 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void setBackupVerified(String walletId, boolean verified) {
+		if (!manager.sectionOpen()) return;
 		manager.setBackupVerified(walletId, verified);
 	}
 
@@ -95,6 +97,7 @@ public class XmrViewModel extends AndroidViewModel {
 
 	public void saveNodeConfig(
 			com.professor.zerion.android.vault.wallet.xmr.XmrNodeConfig config) {
+		if (!manager.sectionOpen()) return;
 		manager.saveNodeConfig(config);
 	}
 
@@ -167,6 +170,7 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void loadReceiveList(String walletId) {
+		if (!manager.sectionOpen()) return;
 		manager.loadReceiveList(walletId);
 	}
 
@@ -177,10 +181,12 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void loadHistory(String walletId) {
+		if (!manager.sectionOpen()) return;
 		manager.loadHistory(walletId);
 	}
 
 	public void retrySync() {
+		if (!manager.sectionOpen()) return;
 		manager.retrySync();
 	}
 
@@ -210,7 +216,6 @@ public class XmrViewModel extends AndroidViewModel {
 
 	public void confirmSend(char[] walletPassword) {
 		if (!manager.sectionOpen()) {
-			manager.cancelSend();
 			manager.refuseClosedSectionSend(walletPassword);
 			return;
 		}
@@ -233,6 +238,10 @@ public class XmrViewModel extends AndroidViewModel {
 	public void setReceiveLabel(String walletId, int index,
 			@androidx.annotation.Nullable String label,
 			java.util.function.Consumer<Boolean> done) {
+		if (!manager.sectionOpen()) {
+			done.accept(false);
+			return;
+		}
 		manager.saveReceiveLabel(walletId, index,
 				com.professor.zerion.android.vault.wallet.xmr
 						.XmrSubaddressLedger.cleanLabel(label), done);

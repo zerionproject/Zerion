@@ -43,7 +43,11 @@ public class WalletCredentialTest {
 			throws Exception {
 		WalletCredential c = credential();
 		assertFalse(c.exists());
-		assertFalse(c.isPin());
+		try {
+			c.isPin();
+			throw new AssertionError("a missing record has no type");
+		} catch (IllegalStateException expected) {
+		}
 		c.setup("PIN", "2468".toCharArray());
 		assertTrue(c.exists());
 		assertTrue(c.isPin());
@@ -61,10 +65,46 @@ public class WalletCredentialTest {
 	@Test
 	public void aMissingOrBrokenRecordNeverMatches() throws Exception {
 		WalletCredential c = credential();
-		assertFalse(c.matches("anything".toCharArray()));
+		assertUnreadable(c, "anything".toCharArray());
 		settings.write(new JSONObject().put("authSalt", "!!").put("authIter",
 				1).put("authHash", "AA=="));
-		assertFalse(c.matches("anything".toCharArray()));
+		assertUnreadable(c, "anything".toCharArray());
+	}
+
+	private static void assertUnreadable(WalletCredential c, char[] entry) {
+		try {
+			c.matches(entry);
+			throw new AssertionError("an unreadable record gave an answer");
+		} catch (WalletCredential.UnreadableException expected) {
+		}
+		assertArrayEquals(new char[entry.length], entry);
+	}
+
+	@Test
+	public void aReadErrorIsNotAWrongEntryAndRestoresNothing()
+			throws Exception {
+		InMemoryVault vault = new InMemoryVault();
+		BtcWalletSettings own = new BtcWalletSettings(
+				new WalletStore(vault.manager));
+		WalletCredential c = new WalletCredential(own, clock::get);
+		c.setup("PIN", "2468".toCharArray());
+		own.writeQuiet(own.readQuiet().put("authFailures", 4));
+		org.mockito.Mockito.doThrow(new RuntimeException("disk"))
+				.when(vault.manager).listItems();
+		c.restoreFailures();
+		assertFalse(c.isThrottled());
+		try {
+			c.isPin();
+			throw new AssertionError("a read error became a type");
+		} catch (RuntimeException expected) {
+		}
+		assertUnreadable(c, "2468".toCharArray());
+		org.mockito.Mockito.doAnswer(a -> vault.list())
+				.when(vault.manager).listItems();
+		c.restoreFailures();
+		assertTrue("failures are restored once the read works",
+				c.isThrottled());
+		assertTrue(c.isPin());
 	}
 
 	@Test

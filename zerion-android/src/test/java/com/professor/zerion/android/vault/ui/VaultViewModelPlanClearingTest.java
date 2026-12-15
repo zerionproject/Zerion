@@ -23,8 +23,7 @@ public class VaultViewModelPlanClearingTest {
 		assertTrue(drop.contains("spSweepGate.clear()"));
 		assertTrue(body(s, "public void closeBtcWallet()")
 				.contains("dropReviewedPlans()"));
-		String verify = body(s,
-				"private synchronized boolean verifyWalletCredential(");
+		String verify = body(s, "private boolean checkCredential(");
 		int failure = verify.indexOf("recordFailure()");
 		assertTrue(failure > 0);
 		assertTrue(verify.indexOf("dropReviewedPlans()", failure) > 0);

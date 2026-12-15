@@ -50,6 +50,13 @@ public final class WalletCredential {
 		this.keyFailures = prefix + "Failures";
 	}
 
+	public static final class UnreadableException extends RuntimeException {
+
+		UnreadableException(Throwable cause) {
+			super(cause);
+		}
+	}
+
 	public static WalletCredential monero(BtcWalletSettings settings,
 			LongSupplier monotonicClock) {
 		return new WalletCredential(settings, monotonicClock, MONERO_PREFIX);
@@ -107,14 +114,12 @@ public final class WalletCredential {
 		}
 	}
 
-	public boolean isPin() {
-		try {
-			synchronized (settings.lock()) {
-				return "PIN".equals(settings.read().optString(keyType));
-			}
-		} catch (Throwable e) {
-			return false;
+	public boolean isPin() throws Exception {
+		JSONObject o = settings.readIfPresent();
+		if (o == null || !o.has(keyType)) {
+			throw new IllegalStateException("no credential");
 		}
+		return "PIN".equals(o.getString(keyType));
 	}
 
 	public void restoreFailures() {
@@ -122,9 +127,9 @@ public final class WalletCredential {
 		try {
 			throttle.restoreFailures(
 					settings.readQuiet().optInt(keyFailures, 0));
+			failuresRestored = true;
 		} catch (Throwable ignored) {
 		}
-		failuresRestored = true;
 	}
 
 	public boolean isThrottled() {
@@ -132,7 +137,6 @@ public final class WalletCredential {
 	}
 
 	public boolean matches(char[] credential) {
-		boolean ok = false;
 		try {
 			JSONObject o = settings.readQuiet();
 			byte[] salt = Base64.decode(o.getString(keySalt),
@@ -141,12 +145,16 @@ public final class WalletCredential {
 			byte[] expected = Base64.decode(o.getString(keyHash),
 					Base64.NO_WRAP);
 			byte[] hash = pbkdf2(credential, salt, iter, expected.length);
-			ok = MessageDigest.isEqual(hash, expected);
-		} catch (Throwable ignored) {
+			try {
+				return MessageDigest.isEqual(hash, expected);
+			} finally {
+				java.util.Arrays.fill(hash, (byte) 0);
+			}
+		} catch (Exception e) {
+			throw new UnreadableException(e);
 		} finally {
 			SecureMemory.shred(credential);
 		}
-		return ok;
 	}
 
 	public void recordSuccess() {

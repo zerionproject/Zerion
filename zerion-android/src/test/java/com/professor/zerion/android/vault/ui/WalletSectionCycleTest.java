@@ -91,8 +91,8 @@ public class WalletSectionCycleTest {
 
 		vm.beginWalletAccess();
 		settle();
-		assertEquals("the Bitcoin section still asks for its own setup",
-				"setup", vm.getWalletAuthState().getValue());
+		assertEquals("the Bitcoin section offers the Monero credential",
+				"adopt", vm.getWalletAuthState().getValue());
 
 		vm.clearMoneroGate();
 		vm.beginMoneroAccess();
@@ -115,8 +115,9 @@ public class WalletSectionCycleTest {
 
 		vm.setupMoneroAuth("PIN", "0000".toCharArray());
 		settle();
-		assertEquals("anyone with the vault open cannot set it up",
-				Boolean.FALSE, vm.getMoneroGateGranted().getValue());
+		assertRefused(vm, WalletCoin.XMR, VaultViewModel.REFUSED_EXISTS);
+		assertNull("anyone with the vault open cannot set it up",
+				vm.getMoneroGateGranted().getValue());
 		assertFalse(rig.settings().has("xmrAuthHash"));
 		assertFalse(vm.moneroSessionValid());
 
@@ -144,6 +145,7 @@ public class WalletSectionCycleTest {
 		assertEquals(0, o.getInt("xmrAuthFailures"));
 		assertEquals(0, o.getInt("authFailures"));
 
+		vm.resetMoneroSession();
 		VaultViewModel next = rig.newModel();
 		next.beginMoneroAccess();
 		settle();
@@ -160,10 +162,12 @@ public class WalletSectionCycleTest {
 		rig.unlockWalletSection(vm, "bitcoin-pass");
 		rig.unlockMoneroSection(vm, "monero-pass");
 		String xmrHash = rig.settings().getString("xmrAuthHash");
+		vm.resetMoneroSession();
 		VaultViewModel next = rig.newModel();
 		next.adoptMoneroAuth("bitcoin-pass".toCharArray());
 		settle();
-		assertEquals(Boolean.FALSE, next.getMoneroGateGranted().getValue());
+		assertRefused(next, WalletCoin.XMR, VaultViewModel.REFUSED_EXISTS);
+		assertNull(next.getMoneroGateGranted().getValue());
 		assertFalse(next.moneroSessionValid());
 		assertEquals(xmrHash, rig.settings().getString("xmrAuthHash"));
 	}
@@ -219,14 +223,16 @@ public class WalletSectionCycleTest {
 				.thenReturn(gen, gen + 1);
 		vm.verifyWalletAuth("bitcoin-pass".toCharArray());
 		settle();
-		assertEquals(Boolean.FALSE, vm.getWalletGateGranted().getValue());
+		assertNull(vm.getWalletGateGranted().getValue());
+		assertRefused(vm, WalletCoin.BTC, VaultViewModel.REFUSED_NOT_OPENED);
 		assertFalse(vm.walletSessionValid());
 
 		org.mockito.Mockito.when(rig.vault.manager.getLockGeneration())
 				.thenReturn(gen, gen + 1);
 		vm.verifyMoneroAuth("monero-pass".toCharArray());
 		settle();
-		assertEquals(Boolean.FALSE, vm.getMoneroGateGranted().getValue());
+		assertNull(vm.getMoneroGateGranted().getValue());
+		assertRefused(vm, WalletCoin.XMR, VaultViewModel.REFUSED_NOT_OPENED);
 		assertFalse(vm.moneroSessionValid());
 		assertFalse(com.professor.zerion.android.vault.wallet.xmr
 				.MoneroSectionGuard.valid(true, gen + 1));
@@ -257,9 +263,9 @@ public class WalletSectionCycleTest {
 				.thenReturn(true, false);
 		vm.verifyWalletAuth("bitcoin-pass".toCharArray());
 		settle();
-		assertEquals(Boolean.FALSE, vm.getWalletGateGranted().getValue());
 		org.mockito.Mockito.when(rig.vault.manager.isUnlocked())
 				.thenAnswer(a -> rig.vault.unlocked);
+		assertNull(vm.getWalletGateGranted().getValue());
 		assertFalse(vm.walletSessionValid());
 	}
 
@@ -284,7 +290,8 @@ public class WalletSectionCycleTest {
 		vm.resetMoneroSession();
 		hold.countDown();
 		settle();
-		assertEquals(Boolean.FALSE, vm.getMoneroGateGranted().getValue());
+		assertNull(vm.getMoneroGateGranted().getValue());
+		assertRefused(vm, WalletCoin.XMR, VaultViewModel.REFUSED_NOT_OPENED);
 		assertFalse(vm.moneroSessionValid());
 	}
 
@@ -294,20 +301,21 @@ public class WalletSectionCycleTest {
 		VaultViewModelRig rig = new VaultViewModelRig();
 		VaultViewModel vm = rig.newModel();
 		vm.setupMoneroAuth("PASSWORD", "first-pass".toCharArray());
-		vm.setupWalletAuth("PASSWORD", "first-btc".toCharArray());
 		settle();
 		vm.clearMoneroGate();
-		vm.clearWalletGate();
 		String xmrHash = rig.settings().getString("xmrAuthHash");
-		String btcHash = rig.settings().getString("authHash");
 
 		vm.setupMoneroAuth("PIN", "1234".toCharArray());
+		settle();
+		assertRefused(vm, WalletCoin.XMR, VaultViewModel.REFUSED_EXISTS);
 		vm.setupWalletAuth("PIN", "1234".toCharArray());
 		settle();
-		assertEquals(Boolean.FALSE, vm.getMoneroGateGranted().getValue());
-		assertEquals(Boolean.FALSE, vm.getWalletGateGranted().getValue());
+		assertRefused(vm, WalletCoin.BTC, VaultViewModel.REFUSED_EXISTS);
+		assertNull(vm.getMoneroGateGranted().getValue());
+		assertNull(vm.getWalletGateGranted().getValue());
 		assertEquals(xmrHash, rig.settings().getString("xmrAuthHash"));
-		assertEquals(btcHash, rig.settings().getString("authHash"));
+		assertFalse("Bitcoin is not set up for free when Monero has one",
+				rig.settings().has("authHash"));
 		assertEquals("PASSWORD", rig.settings().getString("xmrAuthType"));
 	}
 
@@ -317,10 +325,17 @@ public class WalletSectionCycleTest {
 		VaultViewModel vm = rig.newModel();
 		rig.vault.unlocked = false;
 		vm.setupMoneroAuth("PIN", "4711".toCharArray());
+		settle();
+		assertRefused(vm, WalletCoin.XMR, VaultViewModel.REFUSED_LOCKED);
 		vm.setupWalletAuth("PIN", "4711".toCharArray());
 		settle();
-		assertEquals(Boolean.FALSE, vm.getMoneroGateGranted().getValue());
-		assertEquals(Boolean.FALSE, vm.getWalletGateGranted().getValue());
+		assertRefused(vm, WalletCoin.BTC, VaultViewModel.REFUSED_LOCKED);
+		assertNull(vm.getMoneroGateGranted().getValue());
+		assertNull(vm.getWalletGateGranted().getValue());
+		rig.vault.unlocked = true;
+		assertFalse(rig.settings().has("xmrAuthHash"));
+		assertFalse(rig.settings().has("authHash"));
+		rig.vault.unlocked = false;
 		assertFalse(vm.moneroSessionValid());
 		assertFalse(vm.walletSessionValid());
 	}
@@ -391,6 +406,9 @@ public class WalletSectionCycleTest {
 		assertFalse(vm.sectionOpen(WalletCoin.XMR));
 		assertTrue(vm.sectionOpen(WalletCoin.BTC));
 		rig.unlockMoneroSection(vm, "monero-pass");
+		assertFalse(rig.settings().getString("authHash")
+				.equals(rig.settings().getString("xmrAuthHash")));
+		vm.resetMoneroSession();
 		VaultViewModel next = rig.newModel();
 		next.verifyMoneroAuth("bitcoin-pass".toCharArray());
 		settle();
@@ -506,14 +524,15 @@ public class WalletSectionCycleTest {
 		VaultViewModel vm = rig.newModel();
 		vm.setupMoneroAuth("PASSWORD", "right-pass".toCharArray());
 		settle();
-		VaultViewModel closed = rig.newModel();
-		closed.changeSectionAuth(WalletCoin.XMR, "right-pass".toCharArray(),
+		vm.resetMoneroSession();
+		vm.changeSectionAuth(WalletCoin.XMR, "right-pass".toCharArray(),
 				"PIN", "9999".toCharArray());
 		settle();
 		assertEquals("a closed section cannot be changed",
 				Integer.valueOf(VaultViewModel.CHANGE_RELOCKED),
-				closed.getSectionAuthChanged().getValue().getIfNotHandled());
+				vm.getSectionAuthChanged().getValue().getIfNotHandled());
 		assertEquals("PASSWORD", rig.settings().getString("xmrAuthType"));
+		rig.unlockMoneroSection(vm, "right-pass");
 
 		for (int i = 0; i < 3; i++) {
 			vm.changeSectionAuth(WalletCoin.XMR, "wrong".toCharArray(), "PIN",
@@ -751,27 +770,215 @@ public class WalletSectionCycleTest {
 		assertTrue(vm.walletSessionValid());
 	}
 
-	@Test
-	public void aSendWhileAnotherIsRunningEndsWithABusyOutcome()
+	private static java.util.concurrent.CountDownLatch holdCrypto()
 			throws Exception {
+		java.util.concurrent.CountDownLatch hold =
+				new java.util.concurrent.CountDownLatch(1);
+		java.lang.reflect.Field f =
+				VaultViewModel.class.getDeclaredField("CRYPTO_EXECUTOR");
+		f.setAccessible(true);
+		((java.util.concurrent.Executor) f.get(null)).execute(() -> {
+			try {
+				hold.await(60, java.util.concurrent.TimeUnit.SECONDS);
+			} catch (InterruptedException ignored) {
+			}
+		});
+		return hold;
+	}
+
+	@Test
+	public void aSecondSendTapLeavesTheFirstSendAlone() throws Exception {
 		VaultViewModelRig rig = new VaultViewModelRig();
 		VaultViewModel vm = rig.newModel();
-		rig.unlockWalletSection(vm, "send-pass");
-		((java.util.concurrent.atomic.AtomicBoolean) VaultViewModelRig.field(vm,
-				"sending")).set(true);
-		long before = (Long) VaultViewModelRig.field(vm, "sendEpoch");
-		char[] pass = "send-pass".toCharArray();
-		vm.authorizeAndSend(pass, "fingerprint");
+		com.professor.zerion.android.vault.wallet.btc.SendGate gate =
+				(com.professor.zerion.android.vault.wallet.btc.SendGate)
+						VaultViewModelRig.field(vm, "sendGate");
+		com.professor.zerion.android.vault.wallet.btc.BtcWallet.SendPlan plan =
+				org.mockito.Mockito.mock(com.professor.zerion.android.vault
+						.wallet.btc.BtcWallet.SendPlan.class);
+		java.util.List<VaultViewModel.BtcSendOutcome> outcomes =
+				new java.util.ArrayList<>();
+		vm.getBtcSendOutcome().observeForever(ev -> {
+			VaultViewModel.BtcSendOutcome o = ev == null ? null
+					: ev.getIfNotHandled();
+			if (o != null) outcomes.add(o);
+		});
+		gate.prepare(plan, "w");
+		java.util.concurrent.CountDownLatch hold = holdCrypto();
+		vm.authorizeAndSend("first".toCharArray(), "fingerprint");
+		char[] second = "second".toCharArray();
+		vm.authorizeAndSend(second, "fingerprint");
+		for (char c : second) assertEquals('\0', c);
+		assertTrue("the plan stays with the accepted send",
+				gate.pending() == plan);
+		vm.cancelSend();
+		assertTrue("leaving the screen does not cancel an accepted send",
+				gate.pending() == plan);
+		hold.countDown();
 		settle();
-		VaultViewModel.BtcSendOutcome o =
-				vm.getBtcSendOutcome().getValue().getIfNotHandled();
-		assertEquals(VaultViewModel.BtcSendOutcome.FAILED, o.kind);
-		assertEquals(rig.app.getString(R.string.uw2_send_busy), o.message);
-		assertNull(o.txid);
-		assertTrue("the reviewed plan is dropped",
-				(Long) VaultViewModelRig.field(vm, "sendEpoch") > before);
-		for (char c : pass) assertEquals('\0', c);
+		assertEquals("only the first send reports", 1, outcomes.size());
 		assertEquals(0, rig.settings().optInt("authFailures", 0));
+
+		gate.prepare(plan, "w");
+		vm.cancelSend();
+		assertNull("a cancel before Send drops the plan at once",
+				gate.pending());
+	}
+
+	@Test
+	public void aLockWhileASectionOpensOrTheHomeLoadsDoesNotDeadlock()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		Object monitor = new Object();
+		org.mockito.Mockito.when(rig.vault.manager.isUnlocked()).thenAnswer(a -> {
+			synchronized (monitor) {
+				return rig.vault.unlocked;
+			}
+		});
+		VaultViewModel vm = new VaultViewModel(rig.app, rig.vault.manager,
+				Runnable::run, rig.store, rig.gate);
+		rig.unlockWalletSection(vm, "bitcoin-pass");
+		rig.unlockMoneroSection(vm, "monero-pass");
+		long[] ticket = {rig.vault.lockGeneration,
+				((com.professor.zerion.android.vault.wallet.WalletSection)
+						VaultViewModelRig.field(vm, "btcSection")).resets()};
+		Runnable[] attempts = {
+				() -> vm.noteHomeBalance(VaultViewModel.COIN_BTC, "1 BTC"),
+				() -> vm.loadHomeWallets(id -> true),
+				() -> {
+					try {
+						VaultViewModelRig.invoke(vm, "openSection",
+								new Class<?>[] {WalletCoin.class, long[].class},
+								WalletCoin.BTC, ticket);
+					} catch (Exception e) {
+						throw new AssertionError(e);
+					}
+				}
+		};
+		for (Runnable attempt : attempts) {
+			java.util.concurrent.CountDownLatch held =
+					new java.util.concurrent.CountDownLatch(1);
+			Thread[] worker = new Thread[1];
+			Thread locker = new Thread(() -> {
+				synchronized (monitor) {
+					held.countDown();
+					long until = System.currentTimeMillis() + 2_000;
+					while (worker[0] == null || (worker[0].getState()
+							!= Thread.State.BLOCKED
+							&& worker[0].isAlive()
+							&& System.currentTimeMillis() < until)) {
+						Thread.yield();
+					}
+					rig.vault.runLockListeners();
+				}
+			});
+			locker.setDaemon(true);
+			locker.start();
+			held.await(10, java.util.concurrent.TimeUnit.SECONDS);
+			worker[0] = new Thread(attempt);
+			worker[0].setDaemon(true);
+			worker[0].start();
+			locker.join(15_000);
+			worker[0].join(15_000);
+			assertFalse("the lock finished", locker.isAlive());
+			assertFalse("the section or home work finished",
+					worker[0].isAlive());
+		}
+		assertFalse(vm.walletSessionValid());
+		assertFalse(vm.moneroSessionValid());
+	}
+
+	@Test
+	public void aMoneroUserOpensBitcoinWithTheMoneroCredential()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel first = rig.newModel();
+		rig.unlockMoneroSection(first, "monero-pass");
+		VaultViewModel vm = rig.newModel();
+		vm.beginWalletAccess();
+		settle();
+		assertEquals("adopt", vm.getWalletAuthState().getValue());
+		vm.setupWalletAuth("PIN", "0000".toCharArray());
+		settle();
+		assertRefused(vm, WalletCoin.BTC, VaultViewModel.REFUSED_EXISTS);
+		assertFalse(rig.settings().has("authHash"));
+		vm.adoptWalletAuth("guess".toCharArray());
+		settle();
+		assertEquals(Boolean.FALSE, vm.getWalletGateGranted().getValue());
+		assertEquals(1, rig.settings().getInt("xmrAuthFailures"));
+		assertFalse(rig.settings().has("authHash"));
+		vm.clearWalletGate();
+		vm.adoptWalletAuth("monero-pass".toCharArray());
+		settle();
+		assertEquals(Boolean.TRUE, vm.getWalletGateGranted().getValue());
+		assertTrue(vm.walletSessionValid());
+		JSONObject o = rig.settings();
+		assertEquals(o.getString("xmrAuthHash"), o.getString("authHash"));
+		assertEquals(o.getString("xmrAuthSalt"), o.getString("authSalt"));
+		assertEquals(0, o.getInt("authFailures"));
+	}
+
+	@Test
+	public void aReadErrorIsReportedAndNeverCounted() throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "bitcoin-pass");
+		org.mockito.Mockito.doThrow(new RuntimeException("disk"))
+				.when(rig.vault.manager).listItems();
+		vm.verifyWalletAuth("bitcoin-pass".toCharArray());
+		settle();
+		assertEquals(rig.app.getString(R.string.uw3_section_read_failed),
+				vm.getSectionAuthError().getValue().getIfNotHandled());
+		vm.changeSectionAuth(WalletCoin.BTC, "bitcoin-pass".toCharArray(),
+				"PIN", "2468".toCharArray());
+		settle();
+		org.mockito.Mockito.doAnswer(a -> rig.vault.list())
+				.when(rig.vault.manager).listItems();
+		assertEquals(Integer.valueOf(VaultViewModel.CHANGE_FAILED),
+				vm.getSectionAuthChanged().getValue().getIfNotHandled());
+		assertEquals(0, rig.settings().optInt("authFailures", 0));
+		assertEquals("PASSWORD", rig.settings().getString("authType"));
+		assertTrue(vm.walletSessionValid());
+	}
+
+	@Test
+	public void aSetupSavedButNotOpenedAsksForTheEntry() throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		long gen = rig.vault.lockGeneration;
+		org.mockito.Mockito.when(rig.vault.manager.getLockGeneration())
+				.thenReturn(gen, gen + 1);
+		vm.setupWalletAuth("PIN", "4711".toCharArray());
+		settle();
+		org.mockito.Mockito.when(rig.vault.manager.getLockGeneration())
+				.thenAnswer(a -> rig.vault.lockGeneration);
+		assertRefused(vm, WalletCoin.BTC, VaultViewModel.REFUSED_SAVED);
+		assertTrue(rig.settings().has("authHash"));
+		assertFalse(vm.walletSessionValid());
+		assertEquals(R.string.uw3_section_saved_enter,
+				WalletSectionGate.refusalMessage(VaultViewModel.REFUSED_SAVED));
+		assertEquals(R.string.vault_msg_unlock_first,
+				WalletSectionGate.refusalMessage(VaultViewModel.REFUSED_LOCKED));
+		assertEquals(R.string.uw3_section_enter_again,
+				WalletSectionGate.refusalMessage(
+						VaultViewModel.REFUSED_NOT_OPENED));
+		assertEquals(R.string.uw2_section_setup_refused,
+				WalletSectionGate.refusalMessage(VaultViewModel.REFUSED_EXISTS));
+	}
+
+	@Test
+	public void bothViewModelsSeeTheSameMoneroSection() throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel one = rig.newModel();
+		VaultViewModel two = rig.newModel();
+		rig.unlockMoneroSection(one, "monero-pass");
+		assertTrue(two.moneroSessionValid());
+		two.resetMoneroSession();
+		assertFalse("a close anywhere closes it everywhere",
+				one.moneroSessionValid());
+		one.verifyMoneroAuth("wrong".toCharArray());
+		settle();
+		assertFalse(two.moneroSessionValid());
 	}
 
 	@Test
@@ -860,5 +1067,13 @@ public class WalletSectionCycleTest {
 		assertEquals(VaultHomeWallets.State.CLOSED, rows.get(1).state);
 		assertNull(rows.get(1).walletId);
 		assertFalse(rows.get(1).showsAmount());
+	}
+
+	static void assertRefused(VaultViewModel vm, WalletCoin coin, int reason) {
+		VaultViewModel.SetupRefusal r =
+				vm.getSectionRefused().getValue().getIfNotHandled();
+		assertNotNull("a refusal was reported", r);
+		assertEquals(coin, r.coin);
+		assertEquals(reason, r.reason);
 	}
 }

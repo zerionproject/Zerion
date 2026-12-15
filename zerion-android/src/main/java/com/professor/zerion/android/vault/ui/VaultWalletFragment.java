@@ -524,7 +524,8 @@ public class VaultWalletFragment extends BaseFragment {
 		viewModel.getWalletExtremeMode().observe(getViewLifecycleOwner(),
 				on -> extremeMode = Boolean.TRUE.equals(on));
 		viewModel.getWalletMergePrompt().observe(getViewLifecycleOwner(),
-				this::showMergeWarningDialog);
+				ev -> showMergeWarningDialog(ev == null ? null
+						: ev.getIfNotHandled()));
 		viewModel.getWalletSendReview().observe(getViewLifecycleOwner(), ev -> {
 			VaultViewModel.SendReview r = ev == null ? null
 					: ev.getIfNotHandled();
@@ -1727,11 +1728,15 @@ public class VaultWalletFragment extends BaseFragment {
 		r.frame.back.setOnClickListener(x -> edit.run());
 		r.frame.secondary.setOnClickListener(x -> edit.run());
 		r.frame.primary.setOnClickListener(x -> {
+			if (sendStage != STAGE_REVIEW) {
+				return;
+			}
 			char[] cred = chars(pin);
 			if (cred.length == 0) {
 				r.til.setError(getString(R.string.uw_section_empty));
 				return;
 			}
+			x.setEnabled(false);
 			sendStage = STAGE_AUTHORIZING;
 			showSendProgress(R.string.uw_btc_signing);
 			viewModel.authorizeAndSend(cred, review.fingerprint);
@@ -2608,11 +2613,15 @@ public class VaultWalletFragment extends BaseFragment {
 		r.frame.secondary.setText(android.R.string.cancel);
 		r.frame.secondary.setOnClickListener(x -> cancel.run());
 		r.frame.primary.setOnClickListener(x -> {
+			if (sendStage != STAGE_REVIEW) {
+				return;
+			}
 			char[] cred = chars(pin);
 			if (cred.length == 0) {
 				r.til.setError(getString(R.string.uw_section_empty));
 				return;
 			}
+			x.setEnabled(false);
 			finishSend();
 			viewModel.authorizeSpSweep(cred, review.fingerprint);
 		});

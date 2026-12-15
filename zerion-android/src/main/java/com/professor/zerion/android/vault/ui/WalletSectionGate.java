@@ -81,6 +81,12 @@ final class WalletSectionGate {
 			if (msg == null) return;
 			storageFailed(msg);
 		});
+		viewModel.getSectionRefused().observe(owner, ev -> {
+			VaultViewModel.SetupRefusal r = ev == null ? null
+					: ev.getIfNotHandled();
+			if (r == null) return;
+			refused(r.coin, r.reason);
+		});
 	}
 
 	WalletSectionGate onRelock(Runnable r) {
@@ -149,16 +155,22 @@ final class WalletSectionGate {
 					asking = null;
 					askingState = null;
 				});
-		if (ADOPT.equals(state) && coin == WalletCoin.XMR) {
+		if (ADOPT.equals(state)) {
 			boolean pin = viewModel.sectionUsesPin(coin);
-			s.subtitle(ctx.getString(R.string.uw2_section_adopt_subtitle))
+			s.subtitle(ctx.getString(adoptSubtitle(coin)))
 					.label(credentialLabel(pin))
 					.hint(pin ? R.string.uw_section_pin_hint
 							: R.string.uw_section_password_hint)
 					.pin(pin)
 					.button(R.string.uw_unlock)
 					.emptyError(R.string.uw_section_empty)
-					.onSubmit(entry -> viewModel.adoptMoneroAuth(entry.password));
+					.onSubmit(entry -> {
+						if (coin == WalletCoin.XMR) {
+							viewModel.adoptMoneroAuth(entry.password);
+						} else {
+							viewModel.adoptWalletAuth(entry.password);
+						}
+					});
 		} else if (SETUP.equals(state)) {
 			s.subtitle(ctx.getString(R.string.uw_section_setup_subtitle))
 					.label(R.string.uw_section_setup_label)
@@ -213,20 +225,50 @@ final class WalletSectionGate {
 			askingState = null;
 			return;
 		}
-		if (SETUP.equals(state)) {
-			screen = null;
-			s.dismiss();
-			if (host.isAdded()) {
-				Toast.makeText(host.requireContext(),
-						R.string.uw2_section_setup_refused,
-						Toast.LENGTH_SHORT).show();
-				open(coin);
-			}
-			return;
-		}
-		WalletCoin counted = ADOPT.equals(state) ? WalletCoin.BTC : coin;
+		WalletCoin counted = ADOPT.equals(state) ? otherCoin(coin) : coin;
 		s.error(host.getString(viewModel.sectionThrottled(counted)
 				? R.string.wallet_auth_too_many : R.string.uw_section_wrong));
+	}
+
+	@StringRes
+	static int adoptSubtitle(WalletCoin coin) {
+		return coin == WalletCoin.XMR ? R.string.uw2_section_adopt_subtitle
+				: R.string.uw3_section_adopt_btc_subtitle;
+	}
+
+	private static WalletCoin otherCoin(WalletCoin coin) {
+		return coin == WalletCoin.XMR ? WalletCoin.BTC : WalletCoin.XMR;
+	}
+
+	@StringRes
+	static int refusalMessage(int reason) {
+		switch (reason) {
+			case VaultViewModel.REFUSED_LOCKED:
+				return R.string.vault_msg_unlock_first;
+			case VaultViewModel.REFUSED_SAVED:
+				return R.string.uw3_section_saved_enter;
+			case VaultViewModel.REFUSED_NOT_OPENED:
+				return R.string.uw3_section_enter_again;
+			default:
+				return R.string.uw2_section_setup_refused;
+		}
+	}
+
+	private void refused(WalletCoin coin, int reason) {
+		if (asking != coin) return;
+		WalletPasswordScreen s = screen;
+		asking = null;
+		askingState = null;
+		screen = null;
+		if (s != null) s.dismiss();
+		if (!host.isAdded()) return;
+		Toast.makeText(host.requireContext(), refusalMessage(reason),
+				Toast.LENGTH_SHORT).show();
+		if (reason == VaultViewModel.REFUSED_LOCKED) {
+			if (relocked != null) relocked.run();
+			return;
+		}
+		open(coin);
 	}
 
 	private void storageFailed(String msg) {

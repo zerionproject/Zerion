@@ -40,10 +40,15 @@ final class VaultViewModelRig {
 		this(new InMemoryVault());
 	}
 
+	private String btcCredential;
+	private String xmrCredential;
+
 	VaultViewModelRig(InMemoryVault vault) {
 		this.vault = vault;
 		this.store = new WalletStore(vault.manager);
 		when(gate.port()).thenReturn(1);
+		com.professor.zerion.android.vault.wallet.xmr.MoneroSectionGuard
+				.close();
 	}
 
 	VaultViewModel newModel() {
@@ -106,26 +111,59 @@ final class VaultViewModelRig {
 
 	void unlockWalletSection(VaultViewModel vm, String credential)
 			throws Exception {
-		vm.setupWalletAuth("PASSWORD", credential.toCharArray());
-		settle();
+		unlock(vm, com.professor.zerion.android.vault.wallet.WalletCoin.BTC,
+				credential);
+		btcCredential = credential;
 		assertTrue(vm.walletSessionValid());
 	}
 
 	void unlockMoneroSection(VaultViewModel vm, String credential)
 			throws Exception {
+		unlock(vm, com.professor.zerion.android.vault.wallet.WalletCoin.XMR,
+				credential);
+		xmrCredential = credential;
+		assertTrue(vm.moneroSessionValid());
+	}
+
+	private void unlock(VaultViewModel vm,
+			com.professor.zerion.android.vault.wallet.WalletCoin coin,
+			String credential) throws Exception {
+		boolean xmr =
+				coin == com.professor.zerion.android.vault.wallet.WalletCoin.XMR;
 		JSONObject o = settings();
-		if (!o.has("xmrAuthHash") && !o.has("authHash")) {
-			vm.setupMoneroAuth("PASSWORD", credential.toCharArray());
-		} else {
-			if (!o.has("xmrAuthHash")) {
-				((com.professor.zerion.android.vault.wallet.btc.WalletCredential)
-						field(vm, "moneroCredential")).setup("PASSWORD",
-						credential.toCharArray());
+		boolean own = o.has(xmr ? "xmrAuthHash" : "authHash");
+		boolean other = o.has(xmr ? "authHash" : "xmrAuthHash");
+		if (own) {
+			if (xmr) {
+				vm.verifyMoneroAuth(credential.toCharArray());
+			} else {
+				vm.verifyWalletAuth(credential.toCharArray());
 			}
-			vm.verifyMoneroAuth(credential.toCharArray());
+			settle();
+			return;
+		}
+		if (!other) {
+			if (xmr) {
+				vm.setupMoneroAuth("PASSWORD", credential.toCharArray());
+			} else {
+				vm.setupWalletAuth("PASSWORD", credential.toCharArray());
+			}
+			settle();
+			return;
+		}
+		String known = xmr ? btcCredential : xmrCredential;
+		if (known == null) known = credential;
+		if (xmr) {
+			vm.adoptMoneroAuth(known.toCharArray());
+		} else {
+			vm.adoptWalletAuth(known.toCharArray());
 		}
 		settle();
-		assertTrue(vm.moneroSessionValid());
+		if (!known.equals(credential)) {
+			vm.changeSectionAuth(coin, known.toCharArray(), "PASSWORD",
+					credential.toCharArray());
+			settle();
+		}
 	}
 
 	void open(VaultViewModel vm, String walletId) throws Exception {
