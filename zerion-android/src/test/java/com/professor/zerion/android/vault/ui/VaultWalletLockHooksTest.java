@@ -41,7 +41,12 @@ public class VaultWalletLockHooksTest {
 			new InstantTaskExecutorRule();
 
 	private final AtomicInteger invalidated = new AtomicInteger();
-	private final WalletLockHooks.Gate gate = invalidated::incrementAndGet;
+	private final WalletLockHooks.Gate gate = new WalletLockHooks.Gate() {
+		@Override
+		public void invalidateActive() {
+			invalidated.incrementAndGet();
+		}
+	};
 
 	@After
 	public void tearDown() {
