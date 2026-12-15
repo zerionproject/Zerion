@@ -336,7 +336,6 @@
 	<string name="link_host_other_alphabet">Implijout a ra ar chomlec\'h lizherennoù eus ul lizherenneg all.</string>
 	<string name="link_host_other_alphabet_mark">(lizherennoù eus ul lizherenneg all)</string>
 	<string name="settings_support_summary">Sikourit Zerion da chom digoust ha prevez</string>
-	<string name="login_tagline">Kemennadennoù prevez dre Tor</string>
 	<string name="setup_password_subtitle">Ret eo kaout ar ger-tremen enrinegañ-mañ evit ar gont. Gwareziñ a ra ho kont hag ho stlennvon lec\'hel enrineget war an trevnad-mañ. Dibabit unan kreñv ha dibar.</string>
 	<string name="settings_developer_section_header">DIORREER</string>
 	<string name="settings_change_avatar">Kemmañ an avatar</string>
@@ -3194,12 +3193,9 @@
 	<string name="hm_clock_fix_title">Reizhañ</string>
 	<string name="hm_clock_fix">Lakait an deiziad, an eur hag an takad-eur e mod emgefreek, ha digorit Zerion en-dro.</string>
 	<string name="hm_clock_open_settings">Digeriñ arventennoù an deiziad hag an eur</string>
-	<string name="hm_signin_pill">Kont war an trevnad-mañ</string>
-	<string name="hm_open_stays_here">Hoc\'h alc\'hwez hag ho roadennoù a chom war ar pellgomzer-mañ.</string>
 	<string name="hm_stage_decrypt">Dizrinegañ</string>
 	<string name="hm_stage_upgrade">Hizivaat</string>
 	<string name="hm_stage_compact">Koazhañ</string>
-	<string name="hm_open_note">Goude un hizivadenn e c\'hall an hizivaat hag ar c\'hoazhañ padout un tamm hiroc\'h.</string>
 	<string name="hm_signout_note">Emañ Zerion o serriñ ho kont war ar pellgomzer-mañ hag oc\'h arsaviñ he c\'hennaskoù. Ar c\'hemennadennoù evidoc\'h a chom war pellgomzer ar c\'haser e-keit ha ma vezit digevreet.</string>
 	<string name="ch_file_not_sent_advice">Ne gas morse Zerion ur restr na c\'hall ket naetaat.</string>
 	<string name="ch_timer_note_scope">Talvezout a ra evit ar c\'hemennadennoù nevez er gaozeadenn-mañ, war an daou bellgomzer.</string>
@@ -3498,7 +3494,6 @@
 	<string name="sp_panic_usb_off">Lazhet</string>
 	<string name="sp_panic_usb_sign_out">Gweredekaet: ho tigevreañ a ra</string>
 	<string name="sp_panic_usb_wipe">Gweredekaet: skarzhañ a ra pep tra</string>
-	<string name="ts_pill">Niverenn bellgomz ebet</string>
 	<string name="ts_title">O kennaskañ ouzh Tor</string>
 	<string name="ts_body">Zerion a dizh ho tarempredoù dre ar rouedad Tor. Ar c\'hentañ kennask a c\'hall padout ur vunutenn pe muioc\'h.</string>
 	<string name="ts_card_caption">Kennask Tor</string>

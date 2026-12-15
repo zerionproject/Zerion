@@ -517,7 +517,6 @@
 	<string name="link_host_other_alphabet">Het adres gebruikt letters uit een ander alfabet.</string>
 	<string name="link_host_other_alphabet_mark">(letters uit een ander alfabet)</string>
 	<string name="settings_support_summary">Help Zerion gratis en privé te houden</string>
-	<string name="login_tagline">Privéberichten via Tor</string>
 	<string name="setup_password_subtitle">Je wachtwoord beschermt je versleutelde gegevens. Kies een sterk, uniek wachtwoord.</string>
 	<string name="settings_developer_section_header">ONTWIKKELAAR</string>
 	<string name="settings_change_avatar">Avatar wijzigen</string>
@@ -3120,12 +3119,9 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="hm_clock_fix_title">Zo los je het op</string>
 	<string name="hm_clock_fix">Zet datum, tijd en tijdzone op automatisch en open Zerion daarna opnieuw.</string>
 	<string name="hm_clock_open_settings">Instellingen voor datum en tijd openen</string>
-	<string name="hm_signin_pill">Account op dit apparaat</string>
-	<string name="hm_open_stays_here">Je sleutel en je gegevens blijven op deze telefoon.</string>
 	<string name="hm_stage_decrypt">Ontsleutelen</string>
 	<string name="hm_stage_upgrade">Bijwerken</string>
 	<string name="hm_stage_compact">Comprimeren</string>
-	<string name="hm_open_note">Na een update kunnen bijwerken en comprimeren iets langer duren.</string>
 	<string name="hm_signout_note">Zerion sluit je account op deze telefoon en stopt de verbindingen ervan. Berichten voor jou blijven op de telefoon van de afzender zolang je uitgelogd bent.</string>
 	<string name="ch_file_not_sent_advice">Zerion verstuurt nooit een bestand dat het niet kan opschonen.</string>
 	<string name="ch_timer_note_scope">Geldt voor nieuwe berichten in deze chat, op beide telefoons.</string>
@@ -3376,7 +3372,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="sp_panic_usb_off">Uit</string>
 	<string name="sp_panic_usb_sign_out">Aan: logt je uit</string>
 	<string name="sp_panic_usb_wipe">Aan: wist alles</string>
-	<string name="ts_pill">Geen telefoonnummer</string>
 	<string name="ts_title">Verbinden met Tor</string>
 	<string name="ts_body">Zerion bereikt je contacten via het Tor-netwerk. De eerste verbinding kan een minuut of langer duren.</string>
 	<string name="ts_card_caption">Tor-verbinding</string>

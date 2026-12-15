@@ -883,7 +883,6 @@
 	<string name="link_host_other_alphabet">Adressen använder bokstäver från ett annat alfabet.</string>
 	<string name="link_host_other_alphabet_mark">(bokstäver från ett annat alfabet)</string>
 	<string name="settings_support_summary">Hjälp till att hålla Zerion gratis och privat</string>
-	<string name="login_tagline">Privata meddelanden via Tor</string>
 	<string name="setup_password_subtitle">Det här lösenordet för kontokrypteringen krävs. Det skyddar ditt lokala krypterade konto och din databas på den här enheten. Välj ett starkt och unikt lösenord.</string>
 	<string name="settings_developer_section_header">UTVECKLARE</string>
 	<string name="settings_change_avatar">Ändra profilbild</string>
@@ -3116,12 +3115,9 @@
 	<string name="hm_clock_fix_title">Åtgärda det</string>
 	<string name="hm_clock_fix">Ställ in datum, tid och tidszon på automatiskt och öppna sedan Zerion igen.</string>
 	<string name="hm_clock_open_settings">Öppna inställningar för datum och tid</string>
-	<string name="hm_signin_pill">Konto på den här enheten</string>
-	<string name="hm_open_stays_here">Din nyckel och dina data stannar på den här telefonen.</string>
 	<string name="hm_stage_decrypt">Dekryptera</string>
 	<string name="hm_stage_upgrade">Uppgradera</string>
 	<string name="hm_stage_compact">Komprimera</string>
-	<string name="hm_open_note">Efter en uppdatering kan uppgradering och komprimering ta lite längre tid.</string>
 	<string name="hm_signout_note">Zerion stänger ditt konto på den här telefonen och stoppar dess anslutningar. Meddelanden till dig stannar på avsändarens telefon medan du är utloggad.</string>
 	<string name="ch_file_not_sent_advice">Zerion skickar aldrig en fil som det inte kan rensa.</string>
 	<string name="ch_timer_note_scope">Gäller nya meddelanden i den här chatten, på båda telefonerna.</string>
@@ -3372,7 +3368,6 @@
 	<string name="sp_panic_usb_off">Av</string>
 	<string name="sp_panic_usb_sign_out">På: loggar ut dig</string>
 	<string name="sp_panic_usb_wipe">På: raderar allt</string>
-	<string name="ts_pill">Inget telefonnummer</string>
 	<string name="ts_title">Ansluter till Tor</string>
 	<string name="ts_body">Zerion når dina kontakter via Tor-nätverket. Den första anslutningen kan ta en minut eller mer.</string>
 	<string name="ts_card_caption">Tor-anslutning</string>

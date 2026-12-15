@@ -854,7 +854,6 @@
 	<string name="link_host_other_alphabet">הכתובת משתמשת באותיות מאלפבית אחר.</string>
 	<string name="link_host_other_alphabet_mark">(אותיות מאלפבית אחר)</string>
 	<string name="settings_support_summary">עזרה לשמור על Zerion חינמי ופרטי</string>
-	<string name="login_tagline">הודעות פרטיות דרך Tor</string>
 	<string name="setup_password_subtitle">סיסמת ההצפנה הזו של החשבון היא חובה. היא מגינה על החשבון המקומי המוצפן ועל מסד הנתונים שלך במכשיר הזה. יש לבחור סיסמה חזקה וייחודית.</string>
 	<string name="settings_developer_section_header">מפתחים</string>
 	<string name="settings_change_avatar">שינוי תמונת הפרופיל</string>
@@ -3161,12 +3160,9 @@
 	<string name="hm_clock_fix_title">תיקון</string>
 	<string name="hm_clock_fix">יש להגדיר את התאריך, השעה ואזור הזמן לאוטומטי, ואז לפתוח שוב את Zerion.</string>
 	<string name="hm_clock_open_settings">פתיחת הגדרות התאריך והשעה</string>
-	<string name="hm_signin_pill">חשבון במכשיר הזה</string>
-	<string name="hm_open_stays_here">המפתח והנתונים שלך נשארים בטלפון הזה.</string>
 	<string name="hm_stage_decrypt">פענוח</string>
 	<string name="hm_stage_upgrade">שדרוג</string>
 	<string name="hm_stage_compact">דחיסה</string>
-	<string name="hm_open_note">אחרי עדכון, השדרוג והדחיסה עשויים לקחת קצת יותר זמן.</string>
 	<string name="hm_signout_note">Zerion סוגר את החשבון שלך בטלפון הזה ועוצר את החיבורים שלו. הודעות אליך נשארות בטלפון של השולח כל עוד החשבון שלך מנותק.</string>
 	<string name="ch_file_not_sent_advice">Zerion לעולם לא שולח קובץ שהוא לא יכול לנקות.</string>
 	<string name="ch_timer_note_scope">חל על הודעות חדשות בצ\'אט הזה, בשני הטלפונים.</string>
@@ -3449,7 +3445,6 @@
 	<string name="sp_panic_usb_off">כבוי</string>
 	<string name="sp_panic_usb_sign_out">פעיל: מנתק אתכם</string>
 	<string name="sp_panic_usb_wipe">פעיל: מוחק הכול</string>
-	<string name="ts_pill">בלי מספר טלפון</string>
 	<string name="ts_title">מתחבר ל-Tor</string>
 	<string name="ts_body">Zerion מגיע לאנשי הקשר שלכם דרך רשת Tor. החיבור הראשון יכול לקחת דקה או יותר.</string>
 	<string name="ts_card_caption">חיבור Tor</string>

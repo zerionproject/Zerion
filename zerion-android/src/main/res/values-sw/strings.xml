@@ -820,7 +820,6 @@ Umepoteza nenosiri.</string>
 	<string name="link_host_other_alphabet">Anwani inatumia herufi za alfabeti nyingine.</string>
 	<string name="link_host_other_alphabet_mark">(herufi za alfabeti nyingine)</string>
 	<string name="settings_support_summary">Saidia Zerion ibaki bila malipo na ya faragha</string>
-	<string name="login_tagline">Ujumbe wa faragha kupitia Tor</string>
 	<string name="setup_password_subtitle">Nenosiri hili la usimbaji fiche wa akaunti linahitajika. Linalinda akaunti yako na hifadhidata yako iliyosimbwa kwa njia fiche kwenye kifaa hiki. Chagua nenosiri imara na la kipekee.</string>
 	<string name="settings_developer_section_header">MSANIDI PROGRAMU</string>
 	<string name="settings_change_avatar">Badilisha picha ya wasifu</string>
@@ -3108,12 +3107,9 @@ Umepoteza nenosiri.</string>
 	<string name="hm_clock_fix_title">Rekebisha</string>
 	<string name="hm_clock_fix">Weka tarehe, saa na saa za eneo kuwa kiotomatiki, kisha ufungue Zerion tena.</string>
 	<string name="hm_clock_open_settings">Fungua mipangilio ya tarehe na saa</string>
-	<string name="hm_signin_pill">Akaunti kwenye kifaa hiki</string>
-	<string name="hm_open_stays_here">Ufunguo wako na data yako hubaki kwenye simu hii.</string>
 	<string name="hm_stage_decrypt">Simbua</string>
 	<string name="hm_stage_upgrade">Boresha</string>
 	<string name="hm_stage_compact">Bana</string>
-	<string name="hm_open_note">Baada ya sasisho, kuboresha na kubana kunaweza kuchukua muda kidogo zaidi.</string>
 	<string name="hm_signout_note">Zerion inafunga akaunti yako kwenye simu hii na kusimamisha miunganisho yake. Ujumbe wako hubaki kwenye simu ya mtumaji wakati umetoka.</string>
 	<string name="ch_file_not_sent_advice">Zerion haitumi kamwe faili ambayo haiwezi kuisafisha.</string>
 	<string name="ch_timer_note_scope">Inatumika kwa ujumbe mpya katika mazungumzo haya, kwenye simu zote mbili.</string>
@@ -3364,7 +3360,6 @@ Umepoteza nenosiri.</string>
 	<string name="sp_panic_usb_off">Imezimwa</string>
 	<string name="sp_panic_usb_sign_out">Imewashwa: inakutoa kwenye akaunti</string>
 	<string name="sp_panic_usb_wipe">Imewashwa: inafuta kila kitu</string>
-	<string name="ts_pill">Hakuna namba ya simu</string>
 	<string name="ts_title">Inaunganisha na Tor</string>
 	<string name="ts_body">Zerion inawafikia watu wako kupitia mtandao wa Tor. Muunganisho wa kwanza unaweza kuchukua dakika moja au zaidi.</string>
 	<string name="ts_card_caption">Muunganisho wa Tor</string>

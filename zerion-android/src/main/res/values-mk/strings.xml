@@ -829,7 +829,6 @@
 	<string name="link_host_other_alphabet">Адресата користи букви од друга азбука.</string>
 	<string name="link_host_other_alphabet_mark">(букви од друга азбука)</string>
 	<string name="settings_support_summary">Помогни Zerion да остане бесплатен и приватен</string>
-	<string name="login_tagline">Приватни пораки преку Tor</string>
 	<string name="setup_password_subtitle">Оваа лозинка за шифрирање на сметката е задолжителна. Таа ги штити твојата локална шифрирана сметка и базата на податоци на овој уред. Избери силна лозинка што не ја користиш никаде на друго место.</string>
 	<string name="settings_developer_section_header">ЗА РАЗВИВАЧИ</string>
 	<string name="settings_change_avatar">Промени аватар</string>
@@ -3100,12 +3099,9 @@
 	<string name="hm_clock_fix_title">Поправи го</string>
 	<string name="hm_clock_fix">Постави ги датумот, времето и временската зона на автоматски, а потоа повторно отвори го Zerion.</string>
 	<string name="hm_clock_open_settings">Отвори ги поставките за датум и време</string>
-	<string name="hm_signin_pill">Сметка на овој уред</string>
-	<string name="hm_open_stays_here">Твојот клуч и твоите податоци остануваат на овој телефон.</string>
 	<string name="hm_stage_decrypt">Дешифрирање</string>
 	<string name="hm_stage_upgrade">Надградба</string>
 	<string name="hm_stage_compact">Збивање</string>
-	<string name="hm_open_note">По ажурирање, надградбата и збивањето може да траат малку подолго.</string>
 	<string name="hm_signout_note">Zerion ја затвора твојата сметка на овој телефон и ги запира нејзините врски. Пораките за тебе остануваат на телефонот на испраќачот додека си одјавен.</string>
 	<string name="ch_file_not_sent_advice">Zerion никогаш не испраќа датотека што не може да ја исчисти.</string>
 	<string name="ch_timer_note_scope">Важи за новите пораки во овој разговор, на двата телефона.</string>
@@ -3356,7 +3352,6 @@
 	<string name="sp_panic_usb_off">Исклучено</string>
 	<string name="sp_panic_usb_sign_out">Вклучено: те одјавува</string>
 	<string name="sp_panic_usb_wipe">Вклучено: брише сè</string>
-	<string name="ts_pill">Без телефонски број</string>
 	<string name="ts_title">Поврзување со Tor</string>
 	<string name="ts_body">Zerion стигнува до твоите контакти преку мрежата Tor. Првото поврзување може да трае минута или повеќе.</string>
 	<string name="ts_card_caption">Tor врска</string>

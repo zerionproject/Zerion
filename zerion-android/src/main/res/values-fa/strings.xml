@@ -775,7 +775,6 @@
 	<string name="link_host_other_alphabet">این آدرس از حروف الفبای دیگری استفاده می‌کند.</string>
 	<string name="link_host_other_alphabet_mark">(حروف الفبای دیگر)</string>
 	<string name="settings_support_summary">به رایگان و خصوصی ماندن Zerion کمک کنید</string>
-	<string name="login_tagline">پیام‌رسانی خصوصی از طریق Tor</string>
 	<string name="setup_password_subtitle">این رمز عبور برای رمزگذاری حساب کاربری الزامی است. از حساب کاربری رمزگذاری‌شده محلی و پایگاه داده شما روی این دستگاه محافظت می‌کند. یک رمز عبور قوی و منحصربه‌فرد انتخاب کنید.</string>
 	<string name="settings_developer_section_header">توسعه‌دهنده</string>
 	<string name="settings_change_avatar">تغییر تصویر نمایه</string>
@@ -3120,12 +3119,9 @@
 	<string name="hm_clock_fix_title">رفع مشکل</string>
 	<string name="hm_clock_fix">تاریخ، زمان و منطقه زمانی را روی خودکار بگذارید، سپس Zerion را دوباره باز کنید.</string>
 	<string name="hm_clock_open_settings">باز کردن تنظیمات تاریخ و زمان</string>
-	<string name="hm_signin_pill">حساب روی این دستگاه</string>
-	<string name="hm_open_stays_here">کلید و داده‌های شما روی این گوشی می‌مانند.</string>
 	<string name="hm_stage_decrypt">رمزگشایی</string>
 	<string name="hm_stage_upgrade">ارتقا</string>
 	<string name="hm_stage_compact">فشرده‌سازی</string>
-	<string name="hm_open_note">پس از یک به‌روزرسانی، ارتقا و فشرده‌سازی ممکن است کمی بیشتر طول بکشد.</string>
 	<string name="hm_signout_note">Zerion در حال بستن حساب شما روی این گوشی و توقف اتصال‌های آن است. تا وقتی از حساب خارج هستید، پیام‌های شما روی گوشی فرستنده می‌مانند.</string>
 	<string name="ch_file_not_sent_advice">Zerion هرگز فایلی را که نتواند پاک‌سازی کند ارسال نمی‌کند.</string>
 	<string name="ch_timer_note_scope">روی پیام‌های جدید این گفتگو، در هر دو گوشی، اعمال می‌شود.</string>
@@ -3376,7 +3372,6 @@
 	<string name="sp_panic_usb_off">خاموش</string>
 	<string name="sp_panic_usb_sign_out">روشن: شما را از حساب خارج می‌کند</string>
 	<string name="sp_panic_usb_wipe">روشن: همه چیز را پاک می‌کند</string>
-	<string name="ts_pill">بدون شماره تلفن</string>
 	<string name="ts_title">در حال اتصال به Tor</string>
 	<string name="ts_body">Zerion از طریق شبکه Tor به مخاطبان شما می‌رسد. اولین اتصال ممکن است یک دقیقه یا بیشتر طول بکشد.</string>
 	<string name="ts_card_caption">اتصال Tor</string>

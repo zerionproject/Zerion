@@ -922,7 +922,6 @@
 	<string name="link_host_other_alphabet">В адресі використано літери з іншої абетки.</string>
 	<string name="link_host_other_alphabet_mark">(літери з іншої абетки)</string>
 	<string name="settings_support_summary">Допоможіть Zerion залишатися безкоштовним і приватним</string>
-	<string name="login_tagline">Приватне листування через Tor</string>
 	<string name="setup_password_subtitle">Цей пароль для шифрування облікового запису обов\'язковий. Він захищає ваш локальний зашифрований обліковий запис і базу даних на цьому пристрої. Виберіть надійний і унікальний пароль.</string>
 	<string name="settings_developer_section_header">ДЛЯ РОЗРОБНИКІВ</string>
 	<string name="settings_change_avatar">Змінити аватар</string>
@@ -3214,12 +3213,9 @@
 	<string name="hm_clock_fix_title">Як виправити</string>
 	<string name="hm_clock_fix">Увімкніть автоматичне налаштування дати, часу й часового поясу, а потім знову відкрийте Zerion.</string>
 	<string name="hm_clock_open_settings">Відкрити налаштування дати й часу</string>
-	<string name="hm_signin_pill">Обліковий запис на цьому пристрої</string>
-	<string name="hm_open_stays_here">Ваш ключ і ваші дані залишаються на цьому телефоні.</string>
 	<string name="hm_stage_decrypt">Розшифрування</string>
 	<string name="hm_stage_upgrade">Оновлення</string>
 	<string name="hm_stage_compact">Стиснення</string>
-	<string name="hm_open_note">Після оновлення застосунку оновлення й стиснення даних можуть тривати трохи довше.</string>
 	<string name="hm_signout_note">Zerion закриває ваш обліковий запис на цьому телефоні й зупиняє його з\'єднання. Поки ви не в системі, повідомлення для вас залишаються на телефоні відправника.</string>
 	<string name="ch_file_not_sent_advice">Zerion ніколи не надсилає файл, який не може очистити.</string>
 	<string name="ch_timer_note_scope">Застосовується до нових повідомлень у цьому чаті на обох телефонах.</string>
@@ -3502,7 +3498,6 @@
 	<string name="sp_panic_usb_off">Вимкнено</string>
 	<string name="sp_panic_usb_sign_out">Увімкнено: виводить вас з облікового запису</string>
 	<string name="sp_panic_usb_wipe">Увімкнено: стирає все</string>
-	<string name="ts_pill">Без номера телефону</string>
 	<string name="ts_title">Підключення до Tor</string>
 	<string name="ts_body">Zerion зв\'язується з вашими контактами через мережу Tor. Перше підключення може тривати хвилину або довше.</string>
 	<string name="ts_card_caption">Підключення до Tor</string>

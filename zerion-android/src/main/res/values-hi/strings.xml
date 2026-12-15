@@ -839,7 +839,6 @@
 	<string name="link_host_other_alphabet">इस पते में किसी दूसरी वर्णमाला के अक्षर हैं।</string>
 	<string name="link_host_other_alphabet_mark">(दूसरी वर्णमाला के अक्षर)</string>
 	<string name="settings_support_summary">Zerion को मुफ़्त और निजी बनाए रखने में मदद करें</string>
-	<string name="login_tagline">Tor पर निजी मैसेजिंग</string>
 	<string name="setup_password_subtitle">खाते का यह एन्क्रिप्शन पासवर्ड ज़रूरी है। यह इस डिवाइस पर आपके स्थानीय एन्क्रिप्टेड खाते और डेटाबेस की सुरक्षा करता है। एक मज़बूत और अनोखा पासवर्ड चुनें।</string>
 	<string name="settings_developer_section_header">डेवलपर</string>
 	<string name="settings_change_avatar">अवतार बदलें</string>
@@ -3112,12 +3111,9 @@
 	<string name="hm_clock_fix_title">इसे ठीक करें</string>
 	<string name="hm_clock_fix">तारीख, समय और टाइम ज़ोन को ऑटोमैटिक पर सेट करें, फिर Zerion फिर से खोलें।</string>
 	<string name="hm_clock_open_settings">तारीख और समय की सेटिंग्स खोलें</string>
-	<string name="hm_signin_pill">इस डिवाइस पर खाता</string>
-	<string name="hm_open_stays_here">आपकी कुंजी और आपका डेटा इसी फ़ोन पर रहते हैं।</string>
 	<string name="hm_stage_decrypt">डिक्रिप्ट</string>
 	<string name="hm_stage_upgrade">अपग्रेड</string>
 	<string name="hm_stage_compact">कॉम्पैक्ट</string>
-	<string name="hm_open_note">अपडेट के बाद, अपग्रेड और कॉम्पैक्ट करने में थोड़ा ज़्यादा समय लग सकता है।</string>
 	<string name="hm_signout_note">Zerion इस फ़ोन पर आपका खाता बंद कर रहा है और उसके कनेक्शन रोक रहा है। जब तक आप साइन आउट हैं, आपके लिए संदेश भेजने वाले के फ़ोन पर रहते हैं।</string>
 	<string name="ch_file_not_sent_advice">Zerion कभी ऐसी फ़ाइल नहीं भेजता जिसे वह साफ़ न कर सके।</string>
 	<string name="ch_timer_note_scope">इस चैट के नए संदेशों पर, दोनों फ़ोन पर लागू होता है।</string>
@@ -3368,7 +3364,6 @@
 	<string name="sp_panic_usb_off">बंद</string>
 	<string name="sp_panic_usb_sign_out">चालू: आपको साइन आउट करता है</string>
 	<string name="sp_panic_usb_wipe">चालू: सब कुछ मिटाता है</string>
-	<string name="ts_pill">कोई फ़ोन नंबर नहीं</string>
 	<string name="ts_title">Tor से कनेक्ट हो रहा है</string>
 	<string name="ts_body">Zerion Tor नेटवर्क के ज़रिए आपके संपर्कों तक पहुँचता है। पहले कनेक्शन में एक मिनट या उससे ज़्यादा लग सकता है।</string>
 	<string name="ts_card_caption">Tor कनेक्शन</string>

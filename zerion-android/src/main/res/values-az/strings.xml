@@ -628,7 +628,6 @@
 	<string name="link_host_other_alphabet">Ünvanda başqa əlifbanın hərfləri istifadə olunub.</string>
 	<string name="link_host_other_alphabet_mark">(başqa əlifbanın hərfləri)</string>
 	<string name="settings_support_summary">Zerion-un pulsuz və məxfi qalmasına kömək edin</string>
-	<string name="login_tagline">Tor üzərindən məxfi mesajlaşma</string>
 	<string name="setup_password_subtitle">Hesab şifrələmə parolu mütləqdir. O, bu cihazdakı lokal şifrəli hesabınızı və məlumat bazanızı qoruyur. Güclü və təkrarlanmayan parol seçin.</string>
 	<string name="settings_developer_section_header">TƏRTİBATÇI</string>
 	<string name="settings_change_avatar">Avatarı dəyiş</string>
@@ -3048,12 +3047,9 @@
 	<string name="hm_clock_fix_title">Düzəldin</string>
 	<string name="hm_clock_fix">Tarixi, vaxtı və saat qurşağını avtomatik edin, sonra Zerion-u yenidən açın.</string>
 	<string name="hm_clock_open_settings">Tarix və vaxt ayarlarını aç</string>
-	<string name="hm_signin_pill">Bu cihazdakı hesab</string>
-	<string name="hm_open_stays_here">Açarınız və məlumatlarınız bu telefonda qalır.</string>
 	<string name="hm_stage_decrypt">Deşifrə</string>
 	<string name="hm_stage_upgrade">Yeniləmə</string>
 	<string name="hm_stage_compact">Sıxma</string>
-	<string name="hm_open_note">Yeniləmədən sonra yüksəltmə və sıxma bir az daha uzun çəkə bilər.</string>
 	<string name="hm_signout_note">Zerion bu telefonda hesabınızı bağlayır və onun bağlantılarını dayandırır. Siz çıxışda olarkən sizə gələn mesajlar göndərənin telefonunda qalır.</string>
 	<string name="ch_file_not_sent_advice">Zerion təmizləyə bilmədiyi faylı heç vaxt göndərmir.</string>
 	<string name="ch_timer_note_scope">Bu söhbətdəki yeni mesajlara, hər iki telefonda tətbiq olunur.</string>
@@ -3304,7 +3300,6 @@
 	<string name="sp_panic_usb_off">Söndürülüb</string>
 	<string name="sp_panic_usb_sign_out">Aktiv: hesabdan çıxarır</string>
 	<string name="sp_panic_usb_wipe">Aktiv: hər şeyi silir</string>
-	<string name="ts_pill">Telefon nömrəsiz</string>
 	<string name="ts_title">Tor-a qoşulur</string>
 	<string name="ts_body">Zerion kontaktlarınıza Tor şəbəkəsi vasitəsilə çatır. İlk qoşulma bir dəqiqə və ya daha çox çəkə bilər.</string>
 	<string name="ts_card_caption">Tor bağlantısı</string>

@@ -29,7 +29,6 @@
 	<string name="settings_support_summary">Help fund Zerion</string>
 
 	<string name="setup_title">Welcome to Zerion</string>
-	<string name="login_tagline">Private messaging over Tor</string>
 	<string name="setup_password_subtitle">This password encrypts your account on this device.</string>
 	<string name="settings_developer_section_header">DEVELOPER</string>
 	<string name="settings_change_avatar">Change avatar</string>
@@ -3194,12 +3193,9 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="hm_clock_fix_title">Fix it</string>
 	<string name="hm_clock_fix">Set the date, time and time zone to automatic, then open Zerion again.</string>
 	<string name="hm_clock_open_settings">Open date and time settings</string>
-	<string name="hm_signin_pill">Account on this device</string>
-	<string name="hm_open_stays_here">Your key and your data stay on this phone.</string>
 	<string name="hm_stage_decrypt">Decrypt</string>
 	<string name="hm_stage_upgrade">Upgrade</string>
 	<string name="hm_stage_compact">Compact</string>
-	<string name="hm_open_note">After an update, upgrading and compacting can take a little longer.</string>
 	<string name="hm_signout_note">Zerion is closing your account on this phone and stopping its connections. Messages for you stay on the sender\'s phone while you are signed out.</string>
 	<string name="ch_file_not_sent_advice">Zerion never sends a file it cannot clean.</string>
 	<string name="ch_timer_note_scope">Applies to new messages in this chat, on both phones.</string>
@@ -3445,7 +3441,6 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="sp_panic_usb_off">Off</string>
 	<string name="sp_panic_usb_sign_out">On: signs you out</string>
 	<string name="sp_panic_usb_wipe">On: wipes everything</string>
-	<string name="ts_pill">No phone number</string>
 	<string name="ts_title">Connecting to Tor</string>
 	<string name="ts_body">Zerion reaches your contacts through the Tor network. The first connection can take a minute or more.</string>
 	<string name="ts_card_caption">Tor connection</string>

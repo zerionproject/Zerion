@@ -710,7 +710,6 @@
 	<string name="link_host_other_alphabet">Osoitteessa on toisen aakkoston kirjaimia.</string>
 	<string name="link_host_other_alphabet_mark">(toisen aakkoston kirjaimia)</string>
 	<string name="settings_support_summary">Auta pitämään Zerion ilmaisena ja yksityisenä</string>
-	<string name="login_tagline">Yksityistä viestintää Torin kautta</string>
 	<string name="setup_password_subtitle">Tämä tilin salaussalasana on pakollinen. Se suojaa tällä laitteella olevaa salattua tiliäsi ja tietokantaasi. Valitse vahva ja ainutlaatuinen salasana.</string>
 	<string name="settings_developer_section_header">KEHITTÄJÄ</string>
 	<string name="settings_change_avatar">Vaihda profiilikuva</string>
@@ -3094,12 +3093,9 @@
 	<string name="hm_clock_fix_title">Korjaa</string>
 	<string name="hm_clock_fix">Aseta päivämäärä, kellonaika ja aikavyöhyke automaattisiksi ja avaa sitten Zerion uudelleen.</string>
 	<string name="hm_clock_open_settings">Avaa päivämäärä- ja aika-asetukset</string>
-	<string name="hm_signin_pill">Tili tässä laitteessa</string>
-	<string name="hm_open_stays_here">Avaimesi ja tietosi pysyvät tässä puhelimessa.</string>
 	<string name="hm_stage_decrypt">Salauksen purku</string>
 	<string name="hm_stage_upgrade">Päivitys</string>
 	<string name="hm_stage_compact">Tiivistys</string>
-	<string name="hm_open_note">Päivityksen jälkeen päivittäminen ja tiivistäminen voivat kestää hieman kauemmin.</string>
 	<string name="hm_signout_note">Zerion sulkee tilisi tässä puhelimessa ja pysäyttää sen yhteydet. Sinulle tulevat viestit pysyvät lähettäjän puhelimessa, kun olet kirjautunut ulos.</string>
 	<string name="ch_file_not_sent_advice">Zerion ei koskaan lähetä tiedostoa, jota se ei pysty puhdistamaan.</string>
 	<string name="ch_timer_note_scope">Koskee tämän keskustelun uusia viestejä molemmissa puhelimissa.</string>
@@ -3350,7 +3346,6 @@
 	<string name="sp_panic_usb_off">Pois</string>
 	<string name="sp_panic_usb_sign_out">Päällä: kirjaa sinut ulos</string>
 	<string name="sp_panic_usb_wipe">Päällä: tyhjentää kaiken</string>
-	<string name="ts_pill">Ei puhelinnumeroa</string>
 	<string name="ts_title">Yhdistetään Tor-verkkoon</string>
 	<string name="ts_body">Zerion tavoittaa yhteystietosi Tor-verkon kautta. Ensimmäinen yhteys voi kestää minuutin tai pidempään.</string>
 	<string name="ts_card_caption">Tor-yhteys</string>

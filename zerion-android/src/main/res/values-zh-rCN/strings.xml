@@ -538,7 +538,6 @@
 	<string name="link_host_other_alphabet">该地址使用了其他字母表中的字母。</string>
 	<string name="link_host_other_alphabet_mark">（其他字母表中的字母）</string>
 	<string name="settings_support_summary">帮助 Zerion 保持免费和私密</string>
-	<string name="login_tagline">通过 Tor 进行私密通信</string>
 	<string name="setup_password_subtitle">你的密码用于保护加密数据。请选择一个强度高且独一无二的密码。</string>
 	<string name="settings_developer_section_header">开发者</string>
 	<string name="settings_change_avatar">更换头像</string>
@@ -3075,12 +3074,9 @@
 	<string name="hm_clock_fix_title">解决方法</string>
 	<string name="hm_clock_fix">将日期、时间和时区设为自动，然后再次打开 Zerion。</string>
 	<string name="hm_clock_open_settings">打开日期和时间设置</string>
-	<string name="hm_signin_pill">此设备上的账户</string>
-	<string name="hm_open_stays_here">你的密钥和数据都保留在此手机上。</string>
 	<string name="hm_stage_decrypt">解密</string>
 	<string name="hm_stage_upgrade">升级</string>
 	<string name="hm_stage_compact">压缩</string>
-	<string name="hm_open_note">更新后，升级和压缩可能需要稍长一些时间。</string>
 	<string name="hm_signout_note">Zerion 正在关闭你在此手机上的账户并停止其连接。你登出期间，发给你的消息会保留在发送者的手机上。</string>
 	<string name="ch_file_not_sent_advice">Zerion 绝不会发送无法清理的文件。</string>
 	<string name="ch_timer_note_scope">适用于此聊天中的新消息，在双方手机上都生效。</string>
@@ -3315,7 +3311,6 @@
 	<string name="sp_panic_usb_off">关</string>
 	<string name="sp_panic_usb_sign_out">开：将你登出</string>
 	<string name="sp_panic_usb_wipe">开：擦除全部</string>
-	<string name="ts_pill">无需手机号码</string>
 	<string name="ts_title">正在连接 Tor</string>
 	<string name="ts_body">Zerion 通过 Tor 网络联系你的联系人。首次连接可能需要一分钟或更久。</string>
 	<string name="ts_card_caption">Tor 连接</string>

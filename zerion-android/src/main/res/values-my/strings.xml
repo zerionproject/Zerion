@@ -754,7 +754,6 @@
 	<string name="link_host_other_alphabet">လိပ်စာတွင် အခြားအက္ခရာစနစ်မှ စာလုံးများ ပါဝင်သည်။</string>
 	<string name="link_host_other_alphabet_mark">(အခြားအက္ခရာစနစ်မှ စာလုံးများ)</string>
 	<string name="settings_support_summary">Zerion ကို အခမဲ့နှင့် ကိုယ်ရေးလုံခြုံစွာ ဆက်ရှိနေစေရန် ကူညီပါ</string>
-	<string name="login_tagline">Tor မှတစ်ဆင့် ကိုယ်ရေးလုံခြုံသော မက်ဆေ့ချ်ပို့ခြင်း</string>
 	<string name="setup_password_subtitle">ဤအကောင့် ကုဒ်ဝှက်ရေး စကားဝှက်သည် မဖြစ်မနေ လိုအပ်သည်။ ၎င်းသည် ဤစက်ပေါ်ရှိ ကုဒ်ဝှက်ထားသော သင့်အကောင့်နှင့် အချက်အလက်အစုကို ကာကွယ်ပေးသည်။ ခိုင်မာပြီး အခြားနေရာတွင် မသုံးဖူးသော စကားဝှက်တစ်ခုကို ရွေးပါ။</string>
 	<string name="settings_developer_section_header">ဆော့ဖ်ဝဲရေးသူ</string>
 	<string name="settings_change_avatar">ပရိုဖိုင်းပုံ ပြောင်းမည်</string>
@@ -3073,12 +3072,9 @@
 	<string name="hm_clock_fix_title">ပြင်ဆင်ရန်</string>
 	<string name="hm_clock_fix">ရက်စွဲ၊ အချိန်နှင့် အချိန်ဇုန်ကို အလိုအလျောက် သတ်မှတ်ပြီး Zerion ကို ထပ်ဖွင့်ပါ။</string>
 	<string name="hm_clock_open_settings">ရက်စွဲနှင့် အချိန် ဆက်တင်များကို ဖွင့်မည်</string>
-	<string name="hm_signin_pill">ဤစက်ပေါ်ရှိ အကောင့်</string>
-	<string name="hm_open_stays_here">သင့်ကီးနှင့် ဒေတာများသည် ဤဖုန်းတွင်သာ ရှိနေသည်။</string>
 	<string name="hm_stage_decrypt">ကုဒ်ပြန်ဖြည်ခြင်း</string>
 	<string name="hm_stage_upgrade">အဆင့်မြှင့်ခြင်း</string>
 	<string name="hm_stage_compact">ချုံ့ခြင်း</string>
-	<string name="hm_open_note">အပ်ဒိတ်တစ်ခုပြီးနောက် အဆင့်မြှင့်ခြင်းနှင့် ချုံ့ခြင်းသည် အနည်းငယ် ပိုကြာနိုင်သည်။</string>
 	<string name="hm_signout_note">Zerion သည် ဤဖုန်းပေါ်ရှိ သင့်အကောင့်ကို ပိတ်ပြီး ၎င်း၏ ချိတ်ဆက်မှုများကို ရပ်နေသည်။ သင် အကောင့်ထွက်ထားစဉ် သင့်အတွက် မက်ဆေ့ချ်များသည် ပို့သူ၏ ဖုန်းတွင် ရှိနေမည်။</string>
 	<string name="ch_file_not_sent_advice">Zerion သည် သန့်စင်၍ မရသော ဖိုင်ကို ဘယ်တော့မှ မပို့ပါ။</string>
 	<string name="ch_timer_note_scope">ဤချတ်ရှိ မက်ဆေ့ချ်အသစ်များအတွက် ဖုန်းနှစ်လုံးစလုံးတွင် သက်ရောက်သည်။</string>
@@ -3313,7 +3309,6 @@
 	<string name="sp_panic_usb_off">ပိတ်</string>
 	<string name="sp_panic_usb_sign_out">ဖွင့်: အကောင့်ထွက်စေသည်</string>
 	<string name="sp_panic_usb_wipe">ဖွင့်: အားလုံး ဖျက်သည်</string>
-	<string name="ts_pill">ဖုန်းနံပါတ် မလိုပါ</string>
 	<string name="ts_title">Tor သို့ ချိတ်ဆက်နေသည်</string>
 	<string name="ts_body">Zerion သည် Tor ကွန်ရက်မှတစ်ဆင့် သင့်အဆက်အသွယ်များထံ ရောက်ရှိသည်။ ပထမဆုံး ချိတ်ဆက်မှုသည် တစ်မိနစ် သို့မဟုတ် ထို့ထက်ပို ကြာနိုင်သည်။</string>
 	<string name="ts_card_caption">Tor ချိတ်ဆက်မှု</string>

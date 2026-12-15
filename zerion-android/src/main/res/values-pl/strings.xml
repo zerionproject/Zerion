@@ -919,7 +919,6 @@
 	<string name="link_host_other_alphabet">Adres zawiera litery z innego alfabetu.</string>
 	<string name="link_host_other_alphabet_mark">(litery z innego alfabetu)</string>
 	<string name="settings_support_summary">Pomóż, by Zerion pozostał darmowy i prywatny</string>
-	<string name="login_tagline">Prywatne wiadomości przez Tor</string>
 	<string name="setup_password_subtitle">To hasło szyfrujące konto jest wymagane. Chroni twoje lokalne zaszyfrowane konto i bazę danych na tym urządzeniu. Wybierz silne, unikalne hasło.</string>
 	<string name="settings_developer_section_header">DLA PROGRAMISTÓW</string>
 	<string name="settings_change_avatar">Zmień awatar</string>
@@ -3214,12 +3213,9 @@
 	<string name="hm_clock_fix_title">Napraw to</string>
 	<string name="hm_clock_fix">Ustaw datę, godzinę i strefę czasową na automatyczne, a potem znów otwórz Zerion.</string>
 	<string name="hm_clock_open_settings">Otwórz ustawienia daty i godziny</string>
-	<string name="hm_signin_pill">Konto na tym urządzeniu</string>
-	<string name="hm_open_stays_here">Twój klucz i twoje dane zostają na tym telefonie.</string>
 	<string name="hm_stage_decrypt">Odszyfrowanie</string>
 	<string name="hm_stage_upgrade">Aktualizacja</string>
 	<string name="hm_stage_compact">Kompaktowanie</string>
-	<string name="hm_open_note">Po aktualizacji aktualizowanie danych i kompaktowanie może potrwać nieco dłużej.</string>
 	<string name="hm_signout_note">Zerion zamyka twoje konto na tym telefonie i zatrzymuje jego połączenia. Wiadomości do ciebie zostają na telefonie nadawcy do czasu, aż znów się zalogujesz.</string>
 	<string name="ch_file_not_sent_advice">Zerion nigdy nie wysyła pliku, którego nie może oczyścić.</string>
 	<string name="ch_timer_note_scope">Dotyczy nowych wiadomości w tym czacie, na obu telefonach.</string>
@@ -3502,7 +3498,6 @@
 	<string name="sp_panic_usb_off">Wyłączona</string>
 	<string name="sp_panic_usb_sign_out">Włączona: wylogowuje cię</string>
 	<string name="sp_panic_usb_wipe">Włączona: usuwa wszystko</string>
-	<string name="ts_pill">Bez numeru telefonu</string>
 	<string name="ts_title">Łączenie z Tor</string>
 	<string name="ts_body">Zerion łączy się z twoimi kontaktami przez sieć Tor. Pierwsze połączenie może potrwać minutę lub dłużej.</string>
 	<string name="ts_card_caption">Połączenie Tor</string>

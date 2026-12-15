@@ -469,7 +469,6 @@
 	<string name="link_host_other_alphabet">이 주소에는 다른 문자 체계의 글자가 사용되었습니다.</string>
 	<string name="link_host_other_alphabet_mark">(다른 문자 체계의 글자)</string>
 	<string name="settings_support_summary">Zerion을 무료로, 사생활을 지키도록 도와주세요</string>
-	<string name="login_tagline">Tor를 통한 비공개 메시징</string>
 	<string name="setup_password_subtitle">비밀번호가 암호화된 데이터를 보호합니다. 강력하고 고유한 비밀번호를 선택하세요.</string>
 	<string name="settings_developer_section_header">개발자</string>
 	<string name="settings_change_avatar">아바타 변경</string>
@@ -3063,12 +3062,9 @@
 	<string name="hm_clock_fix_title">해결 방법</string>
 	<string name="hm_clock_fix">날짜, 시간, 시간대를 자동으로 설정한 다음 Zerion을 다시 여세요.</string>
 	<string name="hm_clock_open_settings">날짜 및 시간 설정 열기</string>
-	<string name="hm_signin_pill">이 기기의 계정</string>
-	<string name="hm_open_stays_here">키와 데이터는 이 휴대폰에 남아 있습니다.</string>
 	<string name="hm_stage_decrypt">복호화</string>
 	<string name="hm_stage_upgrade">업그레이드</string>
 	<string name="hm_stage_compact">압축</string>
-	<string name="hm_open_note">업데이트 후에는 업그레이드와 압축에 시간이 조금 더 걸릴 수 있습니다.</string>
 	<string name="hm_signout_note">Zerion이 이 휴대폰에서 계정을 닫고 연결을 중지하고 있습니다. 로그아웃되어 있는 동안 나에게 보낸 메시지는 보낸 사람의 휴대폰에 남아 있습니다.</string>
 	<string name="ch_file_not_sent_advice">Zerion은 정리할 수 없는 파일은 절대 보내지 않습니다.</string>
 	<string name="ch_timer_note_scope">이 채팅의 새 메시지에 두 휴대폰 모두 적용됩니다.</string>
@@ -3303,7 +3299,6 @@
 	<string name="sp_panic_usb_off">꺼짐</string>
 	<string name="sp_panic_usb_sign_out">켜짐: 로그아웃</string>
 	<string name="sp_panic_usb_wipe">켜짐: 모두 삭제</string>
-	<string name="ts_pill">전화번호 없음</string>
 	<string name="ts_title">Tor에 연결하는 중</string>
 	<string name="ts_body">Zerion은 Tor 네트워크를 통해 연락처에 연결됩니다. 첫 연결은 1분 이상 걸릴 수 있습니다.</string>
 	<string name="ts_card_caption">Tor 연결</string>

@@ -678,7 +678,6 @@
 	<string name="link_host_other_alphabet">L’adreça utiliza de letras d’un autre alfabet.</string>
 	<string name="link_host_other_alphabet_mark">(letras d’un autre alfabet)</string>
 	<string name="settings_support_summary">Ajudatz Zerion a demorar gratuit e privat</string>
-	<string name="login_tagline">Messatjariá privada via Tor</string>
 	<string name="setup_password_subtitle">Aqueste senhal de chiframent del compte es obligatòri. Protegís vòstre compte chifrat local e la basa de donadas sus aqueste aparelh. Causissètz-ne un de fòrt e unic.</string>
 	<string name="settings_developer_section_header">DESVOLOPAIRE</string>
 	<string name="settings_change_avatar">Cambiar l’avatar</string>
@@ -3099,12 +3098,9 @@
 	<string name="hm_clock_fix_title">Corregir</string>
 	<string name="hm_clock_fix">Metètz la data, l’ora e lo fus orari en automatic, puèi tornatz dobrir Zerion.</string>
 	<string name="hm_clock_open_settings">Dobrir los paramètres de data e ora</string>
-	<string name="hm_signin_pill">Compte sus aqueste aparelh</string>
-	<string name="hm_open_stays_here">Vòstra clau e vòstras donadas demòran sus aqueste telefòn.</string>
 	<string name="hm_stage_decrypt">Deschiframent</string>
 	<string name="hm_stage_upgrade">Mesa a nivèl</string>
 	<string name="hm_stage_compact">Compression</string>
-	<string name="hm_open_note">Aprèp una mesa a jorn, la mesa a nivèl e la compression pòdon prene un pauc mai de temps.</string>
 	<string name="hm_signout_note">Zerion tampa vòstre compte sus aqueste telefòn e arrèsta sas connexions. Los messatges per vos demòran sul telefòn de l’expeditor tant que sètz desconnectat.</string>
 	<string name="ch_file_not_sent_advice">Zerion manda pas jamai un fichièr que pòt pas netejar.</string>
 	<string name="ch_timer_note_scope">S’aplica als messatges novèls d’aquesta discussion, suls dos telefòns.</string>
@@ -3355,7 +3351,6 @@
 	<string name="sp_panic_usb_off">Desactivada</string>
 	<string name="sp_panic_usb_sign_out">Activada: vos desconnècta</string>
 	<string name="sp_panic_usb_wipe">Activada: escafa tot</string>
-	<string name="ts_pill">Cap de numèro de telefòn</string>
 	<string name="ts_title">Connexion a Tor</string>
 	<string name="ts_body">Zerion aténh vòstres contactes via la ret Tor. La primièra connexion pòt prendre una minuta o mai.</string>
 	<string name="ts_card_caption">Connexion Tor</string>

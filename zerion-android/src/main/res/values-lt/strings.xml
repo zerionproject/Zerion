@@ -925,7 +925,6 @@
 	<string name="link_host_other_alphabet">Adrese naudojamos kitos abėcėlės raidės.</string>
 	<string name="link_host_other_alphabet_mark">(kitos abėcėlės raidės)</string>
 	<string name="settings_support_summary">Padėkite Zerion išlikti nemokamai ir privačiai</string>
-	<string name="login_tagline">Privatus susirašinėjimas per Tor</string>
 	<string name="setup_password_subtitle">Šis paskyros šifravimo slaptažodis yra privalomas. Jis apsaugo jūsų šifruotą paskyrą ir duomenų bazę, saugomas šiame įrenginyje. Pasirinkite stiprų, unikalų slaptažodį.</string>
 	<string name="settings_developer_section_header">KŪRĖJAMS</string>
 	<string name="settings_change_avatar">Keisti profilio paveikslą</string>
@@ -3214,12 +3213,9 @@
 	<string name="hm_clock_fix_title">Kaip pataisyti</string>
 	<string name="hm_clock_fix">Nustatykite datą, laiką ir laiko juostą automatiškai, tada vėl atverkite Zerion.</string>
 	<string name="hm_clock_open_settings">Atverti datos ir laiko nustatymus</string>
-	<string name="hm_signin_pill">Paskyra šiame įrenginyje</string>
-	<string name="hm_open_stays_here">Jūsų raktas ir jūsų duomenys lieka šiame telefone.</string>
 	<string name="hm_stage_decrypt">Iššifravimas</string>
 	<string name="hm_stage_upgrade">Naujinimas</string>
 	<string name="hm_stage_compact">Glaudinimas</string>
-	<string name="hm_open_note">Po atnaujinimo naujinimas ir glaudinimas gali užtrukti šiek tiek ilgiau.</string>
 	<string name="hm_signout_note">Zerion uždaro jūsų paskyrą šiame telefone ir sustabdo jos ryšius. Jums skirtos žinutės lieka siuntėjo telefone, kol esate atsijungę.</string>
 	<string name="ch_file_not_sent_advice">Zerion niekada nesiunčia failo, kurio negali išvalyti.</string>
 	<string name="ch_timer_note_scope">Taikoma naujoms šio pokalbio žinutėms abiejuose telefonuose.</string>
@@ -3502,7 +3498,6 @@
 	<string name="sp_panic_usb_off">Išjungta</string>
 	<string name="sp_panic_usb_sign_out">Įjungta: atjungia</string>
 	<string name="sp_panic_usb_wipe">Įjungta: ištrina viską</string>
-	<string name="ts_pill">Be telefono numerio</string>
 	<string name="ts_title">Jungiamasi prie Tor</string>
 	<string name="ts_body">Zerion pasiekia jūsų adresatus per Tor tinklą. Pirmasis prisijungimas gali užtrukti minutę ar ilgiau.</string>
 	<string name="ts_card_caption">Tor ryšys</string>

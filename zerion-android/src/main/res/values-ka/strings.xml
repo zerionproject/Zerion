@@ -755,7 +755,6 @@
 	<string name="link_host_other_alphabet">მისამართი სხვა ანბანის ასოებს იყენებს.</string>
 	<string name="link_host_other_alphabet_mark">(სხვა ანბანის ასოები)</string>
 	<string name="settings_support_summary">დაეხმარეთ Zerion-ს, დარჩეს უფასო და კონფიდენციალური</string>
-	<string name="login_tagline">პირადი მიმოწერა Tor-ით</string>
 	<string name="setup_password_subtitle">ანგარიშის დაშიფვრის ეს პაროლი სავალდებულოა. ის იცავს თქვენს ლოკალურ დაშიფრულ ანგარიშსა და მონაცემთა ბაზას ამ მოწყობილობაზე. აირჩიეთ ძლიერი და უნიკალური პაროლი.</string>
 	<string name="settings_developer_section_header">დეველოპერი</string>
 	<string name="settings_change_avatar">ავატარის შეცვლა</string>
@@ -3116,12 +3115,9 @@
 	<string name="hm_clock_fix_title">გამოსწორება</string>
 	<string name="hm_clock_fix">დააყენეთ თარიღი, დრო და სასაათო სარტყელი ავტომატურად, შემდეგ ხელახლა გახსენით Zerion.</string>
 	<string name="hm_clock_open_settings">თარიღისა და დროის პარამეტრების გახსნა</string>
-	<string name="hm_signin_pill">ანგარიში ამ მოწყობილობაზე</string>
-	<string name="hm_open_stays_here">თქვენი გასაღები და მონაცემები ამ ტელეფონზე რჩება.</string>
 	<string name="hm_stage_decrypt">გაშიფვრა</string>
 	<string name="hm_stage_upgrade">განახლება</string>
 	<string name="hm_stage_compact">შეკუმშვა</string>
-	<string name="hm_open_note">აპის განახლების შემდეგ მონაცემების განახლებასა და შეკუმშვას შეიძლება ცოტა მეტი დრო დასჭირდეს.</string>
 	<string name="hm_signout_note">Zerion ხურავს თქვენს ანგარიშს ამ ტელეფონზე და აჩერებს მის კავშირებს. თქვენთვის განკუთვნილი შეტყობინებები გამგზავნის ტელეფონზე რჩება, სანამ გამოსული ხართ.</string>
 	<string name="ch_file_not_sent_advice">Zerion არასოდეს აგზავნის ფაილს, რომლის გასუფთავებაც არ შეუძლია.</string>
 	<string name="ch_timer_note_scope">ვრცელდება ამ ჩატის ახალ შეტყობინებებზე, ორივე ტელეფონზე.</string>
@@ -3372,7 +3368,6 @@
 	<string name="sp_panic_usb_off">გამორთულია</string>
 	<string name="sp_panic_usb_sign_out">ჩართულია: გამოსვლა</string>
 	<string name="sp_panic_usb_wipe">ჩართულია: ყველაფრის სრული წაშლა</string>
-	<string name="ts_pill">ტელეფონის ნომრის გარეშე</string>
 	<string name="ts_title">Tor-თან დაკავშირება</string>
 	<string name="ts_body">Zerion თქვენს კონტაქტებს Tor-ქსელის გავლით უკავშირდება. პირველ დაკავშირებას შეიძლება ერთი წუთი ან მეტი დასჭირდეს.</string>
 	<string name="ts_card_caption">Tor-კავშირი</string>

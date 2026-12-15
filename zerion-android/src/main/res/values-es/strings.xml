@@ -593,7 +593,6 @@
 	<string name="link_host_other_alphabet">La dirección usa letras de otro alfabeto.</string>
 	<string name="link_host_other_alphabet_mark">(letras de otro alfabeto)</string>
 	<string name="settings_support_summary">Ayuda a mantener Zerion gratis y privado</string>
-	<string name="login_tagline">Mensajería privada a través de Tor</string>
 	<string name="setup_password_subtitle">Tu contraseña protege tus datos cifrados. Elige una fuerte y única.</string>
 	<string name="settings_developer_section_header">DESARROLLADOR</string>
 	<string name="settings_change_avatar">Cambiar avatar</string>
@@ -3175,12 +3174,9 @@
 	<string name="hm_clock_fix_title">Cómo corregirlo</string>
 	<string name="hm_clock_fix">Configura la fecha, la hora y la zona horaria en automático y vuelve a abrir Zerion.</string>
 	<string name="hm_clock_open_settings">Abrir ajustes de fecha y hora</string>
-	<string name="hm_signin_pill">Cuenta en este dispositivo</string>
-	<string name="hm_open_stays_here">Tu clave y tus datos se quedan en este teléfono.</string>
 	<string name="hm_stage_decrypt">Descifrar</string>
 	<string name="hm_stage_upgrade">Actualizar</string>
 	<string name="hm_stage_compact">Compactar</string>
-	<string name="hm_open_note">Tras una actualización, actualizar y compactar puede tardar un poco más.</string>
 	<string name="hm_signout_note">Zerion está cerrando tu cuenta en este teléfono y deteniendo sus conexiones. Los mensajes para ti se quedan en el teléfono del remitente mientras tengas la sesión cerrada.</string>
 	<string name="ch_file_not_sent_advice">Zerion nunca envía un archivo que no pueda limpiar.</string>
 	<string name="ch_timer_note_scope">Se aplica a los mensajes nuevos de este chat, en ambos teléfonos.</string>
@@ -3447,7 +3443,6 @@
 	<string name="sp_panic_usb_off">Desactivado</string>
 	<string name="sp_panic_usb_sign_out">Activado: cierra tu sesión</string>
 	<string name="sp_panic_usb_wipe">Activado: borra todo</string>
-	<string name="ts_pill">Sin número de teléfono</string>
 	<string name="ts_title">Conectando a Tor</string>
 	<string name="ts_body">Zerion llega a tus contactos a través de la red Tor. La primera conexión puede tardar un minuto o más.</string>
 	<string name="ts_card_caption">Conexión a Tor</string>

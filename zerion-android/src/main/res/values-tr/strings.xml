@@ -927,7 +927,6 @@
 	<string name="link_host_other_alphabet">Adreste başka bir alfabenin harfleri kullanılıyor.</string>
 	<string name="link_host_other_alphabet_mark">(başka bir alfabenin harfleri)</string>
 	<string name="settings_support_summary">Zerion\'un ücretsiz ve gizlilik odaklı kalmasına yardım edin</string>
-	<string name="login_tagline">Tor üzerinden özel mesajlaşma</string>
 	<string name="setup_password_subtitle">Bu hesap şifreleme parolası zorunludur. Bu cihazdaki şifrelenmiş yerel hesabınızı ve veri tabanınızı korur. Güçlü ve benzersiz bir parola seçin.</string>
 	<string name="settings_developer_section_header">GELİŞTİRİCİ</string>
 	<string name="settings_change_avatar">Profil görselini değiştir</string>
@@ -3121,12 +3120,9 @@
 	<string name="hm_clock_fix_title">Düzeltin</string>
 	<string name="hm_clock_fix">Tarihi, saati ve saat dilimini otomatik olarak ayarlayın, ardından Zerion\'u yeniden açın.</string>
 	<string name="hm_clock_open_settings">Tarih ve saat ayarlarını aç</string>
-	<string name="hm_signin_pill">Bu cihazdaki hesap</string>
-	<string name="hm_open_stays_here">Anahtarınız ve verileriniz bu telefonda kalır.</string>
 	<string name="hm_stage_decrypt">Şifre çözme</string>
 	<string name="hm_stage_upgrade">Yükseltme</string>
 	<string name="hm_stage_compact">Sıkıştırma</string>
-	<string name="hm_open_note">Bir güncellemeden sonra yükseltme ve sıkıştırma biraz daha uzun sürebilir.</string>
 	<string name="hm_signout_note">Zerion bu telefondaki hesabınızı kapatıyor ve bağlantılarını durduruyor. Oturumunuz kapalıyken size gelen iletiler gönderenin telefonunda kalır.</string>
 	<string name="ch_file_not_sent_advice">Zerion, temizleyemediği bir dosyayı asla göndermez.</string>
 	<string name="ch_timer_note_scope">Bu sohbetteki yeni iletilere, iki telefonda da uygulanır.</string>
@@ -3377,7 +3373,6 @@
 	<string name="sp_panic_usb_off">Kapalı</string>
 	<string name="sp_panic_usb_sign_out">Açık: oturumunuzu kapatır</string>
 	<string name="sp_panic_usb_wipe">Açık: her şeyi siler</string>
-	<string name="ts_pill">Telefon numarası yok</string>
 	<string name="ts_title">Tor\'a bağlanılıyor</string>
 	<string name="ts_body">Zerion kişilerinize Tor ağı üzerinden ulaşır. İlk bağlantı bir dakika veya daha uzun sürebilir.</string>
 	<string name="ts_card_caption">Tor bağlantısı</string>

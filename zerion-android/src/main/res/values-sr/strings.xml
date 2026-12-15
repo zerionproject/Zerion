@@ -682,7 +682,6 @@
 	<string name="link_host_other_alphabet">Adresa koristi slova iz drugog pisma.</string>
 	<string name="link_host_other_alphabet_mark">(slova iz drugog pisma)</string>
 	<string name="settings_support_summary">Pomozi da Zerion ostane besplatan i privatan</string>
-	<string name="login_tagline">Privatna razmena poruka preko Tor mreže</string>
 	<string name="setup_password_subtitle">Ova lozinka za šifrovanje naloga je obavezna. Ona štiti tvoj lokalni šifrovani nalog i bazu podataka na ovom uređaju. Izaberi jaku lozinku koju ne koristiš nigde drugde.</string>
 	<string name="settings_developer_section_header">ZA PROGRAMERE</string>
 	<string name="settings_change_avatar">Promeni avatar</string>
@@ -3099,12 +3098,9 @@
 	<string name="hm_clock_fix_title">Ispravi</string>
 	<string name="hm_clock_fix">Podesi datum, vreme i vremensku zonu na automatski, pa ponovo otvori Zerion.</string>
 	<string name="hm_clock_open_settings">Otvori podešavanja datuma i vremena</string>
-	<string name="hm_signin_pill">Nalog na ovom uređaju</string>
-	<string name="hm_open_stays_here">Tvoj ključ i tvoji podaci ostaju na ovom telefonu.</string>
 	<string name="hm_stage_decrypt">Dešifrovanje</string>
 	<string name="hm_stage_upgrade">Nadogradnja</string>
 	<string name="hm_stage_compact">Sažimanje</string>
-	<string name="hm_open_note">Posle ažuriranja, nadogradnja i sažimanje mogu malo duže da traju.</string>
 	<string name="hm_signout_note">Zerion zatvara tvoj nalog na ovom telefonu i zaustavlja njegove veze. Poruke za tebe ostaju na telefonu pošiljaoca dok si odjavljen.</string>
 	<string name="ch_file_not_sent_advice">Zerion nikada ne šalje datoteku koju ne može da očisti.</string>
 	<string name="ch_timer_note_scope">Važi za nove poruke u ovom ćaskanju, na oba telefona.</string>
@@ -3371,7 +3367,6 @@
 	<string name="sp_panic_usb_off">Isključeno</string>
 	<string name="sp_panic_usb_sign_out">Uključeno: odjavljuje te</string>
 	<string name="sp_panic_usb_wipe">Uključeno: briše sve</string>
-	<string name="ts_pill">Bez broja telefona</string>
 	<string name="ts_title">Povezivanje sa Tor-om</string>
 	<string name="ts_body">Zerion dolazi do tvojih kontakata preko Tor mreže. Prvo povezivanje može da traje minut ili duže.</string>
 	<string name="ts_card_caption">Tor veza</string>

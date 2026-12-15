@@ -889,7 +889,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="link_host_other_alphabet">A cím egy másik ábécé betűit használja.</string>
 	<string name="link_host_other_alphabet_mark">(másik ábécé betűi)</string>
 	<string name="settings_support_summary">Segítsen, hogy a Zerion ingyenes és privát maradjon</string>
-	<string name="login_tagline">Privát üzenetküldés a Tor hálózaton keresztül</string>
 	<string name="setup_password_subtitle">Ez a fióktitkosítási jelszó kötelező. Ez védi a titkosított helyi fiókját és adatbázisát ezen az eszközön. Válasszon erős, egyedi jelszót.</string>
 	<string name="settings_developer_section_header">FEJLESZTŐI</string>
 	<string name="settings_change_avatar">Profilkép módosítása</string>
@@ -3119,12 +3118,9 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="hm_clock_fix_title">Javítás</string>
 	<string name="hm_clock_fix">Állítsa a dátumot, az időt és az időzónát automatikusra, majd nyissa meg újra a Zeriont.</string>
 	<string name="hm_clock_open_settings">Dátum- és időbeállítások megnyitása</string>
-	<string name="hm_signin_pill">Fiók ezen az eszközön</string>
-	<string name="hm_open_stays_here">A kulcsa és az adatai ezen a telefonon maradnak.</string>
 	<string name="hm_stage_decrypt">Visszafejtés</string>
 	<string name="hm_stage_upgrade">Frissítés</string>
 	<string name="hm_stage_compact">Tömörítés</string>
-	<string name="hm_open_note">Egy alkalmazásfrissítés után a frissítés és a tömörítés kicsit tovább tarthat.</string>
 	<string name="hm_signout_note">A Zerion bezárja a fiókját ezen a telefonon, és leállítja a kapcsolatait. Az Önnek szóló üzenetek a feladó telefonján maradnak, amíg ki van jelentkezve.</string>
 	<string name="ch_file_not_sent_advice">A Zerion soha nem küld el olyan fájlt, amelyet nem tud megtisztítani.</string>
 	<string name="ch_timer_note_scope">Az ebben a csevegésben küldött új üzenetekre vonatkozik, mindkét telefonon.</string>
@@ -3375,7 +3371,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="sp_panic_usb_off">Ki</string>
 	<string name="sp_panic_usb_sign_out">Be: kijelentkeztet</string>
 	<string name="sp_panic_usb_wipe">Be: mindent töröl</string>
-	<string name="ts_pill">Nincs telefonszám</string>
 	<string name="ts_title">Csatlakozás a Torhoz</string>
 	<string name="ts_body">A Zerion a Tor hálózaton keresztül éri el a kapcsolatait. Az első csatlakozás egy percig vagy tovább is tarthat.</string>
 	<string name="ts_card_caption">Tor-kapcsolat</string>

@@ -908,7 +908,6 @@
 	<string name="link_host_other_alphabet">Adresa folosește litere dintr-un alt alfabet.</string>
 	<string name="link_host_other_alphabet_mark">(litere dintr-un alt alfabet)</string>
 	<string name="settings_support_summary">Ajutați ca Zerion să rămână gratuit și privat</string>
-	<string name="login_tagline">Mesagerie privată prin Tor</string>
 	<string name="setup_password_subtitle">Această parolă de criptare a contului este obligatorie. Ea protejează contul și baza de date locale criptate de pe acest dispozitiv. Alegeți o parolă puternică și unică.</string>
 	<string name="settings_developer_section_header">DEZVOLTATOR</string>
 	<string name="settings_change_avatar">Schimbați avatarul</string>
@@ -3165,12 +3164,9 @@
 	<string name="hm_clock_fix_title">Remediați</string>
 	<string name="hm_clock_fix">Setați data, ora și fusul orar pe automat, apoi deschideți din nou Zerion.</string>
 	<string name="hm_clock_open_settings">Deschideți setările de dată și oră</string>
-	<string name="hm_signin_pill">Cont pe acest dispozitiv</string>
-	<string name="hm_open_stays_here">Cheia și datele dvs. rămân pe acest telefon.</string>
 	<string name="hm_stage_decrypt">Decriptare</string>
 	<string name="hm_stage_upgrade">Actualizare</string>
 	<string name="hm_stage_compact">Compactare</string>
-	<string name="hm_open_note">După o actualizare, migrarea și compactarea pot dura puțin mai mult.</string>
 	<string name="hm_signout_note">Zerion închide contul dvs. pe acest telefon și îi oprește conexiunile. Mesajele pentru dvs. rămân pe telefonul expeditorului cât timp sunteți deconectat.</string>
 	<string name="ch_file_not_sent_advice">Zerion nu trimite niciodată un fișier pe care nu îl poate curăța.</string>
 	<string name="ch_timer_note_scope">Se aplică mesajelor noi din această conversație, pe ambele telefoane.</string>
@@ -3437,7 +3433,6 @@
 	<string name="sp_panic_usb_off">Oprită</string>
 	<string name="sp_panic_usb_sign_out">Pornită: vă deconectează</string>
 	<string name="sp_panic_usb_wipe">Pornită: șterge tot</string>
-	<string name="ts_pill">Fără număr de telefon</string>
 	<string name="ts_title">Conectare la Tor</string>
 	<string name="ts_body">Zerion ajunge la contactele dvs. prin rețeaua Tor. Prima conectare poate dura un minut sau mai mult.</string>
 	<string name="ts_card_caption">Conexiune Tor</string>

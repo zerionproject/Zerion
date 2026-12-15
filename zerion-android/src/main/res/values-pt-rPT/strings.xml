@@ -957,7 +957,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="link_host_other_alphabet">O endereço usa letras de outro alfabeto.</string>
 	<string name="link_host_other_alphabet_mark">(letras de outro alfabeto)</string>
 	<string name="settings_support_summary">Ajude a manter o Zerion gratuito e privado</string>
-	<string name="login_tagline">Mensagens privadas através do Tor</string>
 	<string name="setup_password_subtitle">Esta palavra-passe de encriptação da conta é obrigatória. Protege a sua conta e a base de dados encriptadas localmente neste dispositivo. Escolha uma palavra-passe forte e única.</string>
 	<string name="settings_developer_section_header">PROGRAMADOR</string>
 	<string name="settings_change_avatar">Alterar avatar</string>
@@ -3173,12 +3172,9 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="hm_clock_fix_title">Como corrigir</string>
 	<string name="hm_clock_fix">Defina a data, a hora e o fuso horário como automáticos e volte a abrir o Zerion.</string>
 	<string name="hm_clock_open_settings">Abrir definições de data e hora</string>
-	<string name="hm_signin_pill">Conta neste dispositivo</string>
-	<string name="hm_open_stays_here">A sua chave e os seus dados ficam neste telemóvel.</string>
 	<string name="hm_stage_decrypt">Desencriptar</string>
 	<string name="hm_stage_upgrade">Atualizar</string>
 	<string name="hm_stage_compact">Compactar</string>
-	<string name="hm_open_note">Depois de uma atualização, atualizar e compactar pode demorar um pouco mais.</string>
 	<string name="hm_signout_note">O Zerion está a fechar a sua conta neste telemóvel e a parar as respetivas ligações. As mensagens para si ficam no telemóvel de quem as enviou enquanto tiver a sessão terminada.</string>
 	<string name="ch_file_not_sent_advice">O Zerion nunca envia um ficheiro que não consiga limpar.</string>
 	<string name="ch_timer_note_scope">Aplica-se às novas mensagens desta conversa, nos dois telemóveis.</string>
@@ -3445,7 +3441,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="sp_panic_usb_off">Desligado</string>
 	<string name="sp_panic_usb_sign_out">Ligado: termina a sessão</string>
 	<string name="sp_panic_usb_wipe">Ligado: apaga tudo</string>
-	<string name="ts_pill">Sem número de telefone</string>
 	<string name="ts_title">A ligar ao Tor</string>
 	<string name="ts_body">O Zerion chega aos seus contactos através da rede Tor. A primeira ligação pode demorar um minuto ou mais.</string>
 	<string name="ts_card_caption">Ligação Tor</string>

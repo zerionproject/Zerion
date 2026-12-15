@@ -700,7 +700,6 @@
 	<string name="link_host_other_alphabet">Helbideak beste alfabeto bateko letrak erabiltzen ditu.</string>
 	<string name="link_host_other_alphabet_mark">(beste alfabeto bateko letrak)</string>
 	<string name="settings_support_summary">Lagundu Zerion doakoa eta pribatua izaten</string>
-	<string name="login_tagline">Mezularitza pribatua Tor bidez</string>
 	<string name="setup_password_subtitle">Kontua zifratzeko pasahitz hau beharrezkoa da. Gailu honetako zure kontu eta datu-base zifratuak babesten ditu. Aukeratu pasahitz sendo bat, beste inon erabiltzen ez duzuna.</string>
 	<string name="settings_developer_section_header">GARATZAILEA</string>
 	<string name="settings_change_avatar">Aldatu abatarra</string>
@@ -3100,12 +3099,9 @@
 	<string name="hm_clock_fix_title">Konpondu</string>
 	<string name="hm_clock_fix">Jarri data, ordua eta ordu-zona automatikoan, eta gero ireki Zerion berriro.</string>
 	<string name="hm_clock_open_settings">Ireki data eta orduaren ezarpenak</string>
-	<string name="hm_signin_pill">Gailu honetako kontua</string>
-	<string name="hm_open_stays_here">Zure gakoa eta zure datuak telefono honetan geratzen dira.</string>
 	<string name="hm_stage_decrypt">Deszifratzea</string>
 	<string name="hm_stage_upgrade">Eguneratzea</string>
 	<string name="hm_stage_compact">Trinkotzea</string>
-	<string name="hm_open_note">Eguneraketa baten ondoren, eguneratzeak eta trinkotzeak denbora pixka bat gehiago behar izan dezakete.</string>
 	<string name="hm_signout_note">Zerion zure kontua ixten ari da telefono honetan eta haren konexioak gelditzen. Zuretzako mezuak bidaltzailearen telefonoan geratzen dira saioa amaituta duzun bitartean.</string>
 	<string name="ch_file_not_sent_advice">Zerionek ez du inoiz bidaltzen garbitu ezin duen fitxategirik.</string>
 	<string name="ch_timer_note_scope">Txat honetako mezu berriei aplikatzen zaie, bi telefonoetan.</string>
@@ -3356,7 +3352,6 @@
 	<string name="sp_panic_usb_off">Desaktibatuta</string>
 	<string name="sp_panic_usb_sign_out">Aktibatuta: saioa amaitzen du</string>
 	<string name="sp_panic_usb_wipe">Aktibatuta: dena ezabatzen du</string>
-	<string name="ts_pill">Telefono-zenbakirik gabe</string>
 	<string name="ts_title">Tor sarera konektatzen</string>
 	<string name="ts_body">Zerion Tor sarearen bidez iristen da zure kontaktuengana. Lehen konexioak minutu bat edo gehiago behar izan dezake.</string>
 	<string name="ts_card_caption">Tor konexioa</string>

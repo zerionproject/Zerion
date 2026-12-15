@@ -892,7 +892,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="link_host_other_alphabet">Adresa përdor shkronja nga një alfabet tjetër.</string>
 	<string name="link_host_other_alphabet_mark">(shkronja nga një alfabet tjetër)</string>
 	<string name="settings_support_summary">Ndihmo që Zerion-i të mbetet falas dhe privat</string>
-	<string name="login_tagline">Mesazhe private përmes Tor</string>
 	<string name="setup_password_subtitle">Ky fjalëkalim për fshehtëzimin e llogarisë është i detyrueshëm. Ai mbron llogarinë tënde lokale të fshehtëzuar dhe bazën e të dhënave në këtë pajisje. Zgjidh një fjalëkalim të fortë dhe unik.</string>
 	<string name="settings_developer_section_header">ZHVILLUES</string>
 	<string name="settings_change_avatar">Ndrysho avatarin</string>
@@ -3117,12 +3116,9 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="hm_clock_fix_title">Ndreqe</string>
 	<string name="hm_clock_fix">Vendose datën, orën dhe zonën kohore në automatike, pastaj hap sërish Zerion-in.</string>
 	<string name="hm_clock_open_settings">Hap rregullimet e datës dhe orës</string>
-	<string name="hm_signin_pill">Llogaria në këtë pajisje</string>
-	<string name="hm_open_stays_here">Çelësi dhe të dhënat e tua mbeten në këtë telefon.</string>
 	<string name="hm_stage_decrypt">Shfshehtëzim</string>
 	<string name="hm_stage_upgrade">Përmirësim</string>
 	<string name="hm_stage_compact">Ngjeshje</string>
-	<string name="hm_open_note">Pas një përditësimi, përmirësimi dhe ngjeshja mund të zgjasin pak më shumë.</string>
 	<string name="hm_signout_note">Zerion po mbyll llogarinë tënde në këtë telefon dhe po ndal lidhjet e saj. Mesazhet për ty mbeten në telefonin e dërguesit ndërsa je jashtë llogarisë.</string>
 	<string name="ch_file_not_sent_advice">Zerion nuk dërgon kurrë një skedar që nuk mund ta pastrojë.</string>
 	<string name="ch_timer_note_scope">Vlen për mesazhet e reja në këtë bisedë, në të dy telefonat.</string>
@@ -3373,7 +3369,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="sp_panic_usb_off">Joaktiv</string>
 	<string name="sp_panic_usb_sign_out">Aktiv: të nxjerr nga llogaria</string>
 	<string name="sp_panic_usb_wipe">Aktiv: fshin gjithçka</string>
-	<string name="ts_pill">Pa numër telefoni</string>
 	<string name="ts_title">Po lidhet me Tor</string>
 	<string name="ts_body">Zerion arrin te kontaktet e tua përmes rrjetit Tor. Lidhja e parë mund të zgjasë një minutë ose më shumë.</string>
 	<string name="ts_card_caption">Lidhja Tor</string>

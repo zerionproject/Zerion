@@ -518,7 +518,6 @@ copies des messages que vous envoyez.
 	<string name="link_host_other_alphabet">L\'adresse utilise des lettres d\'un autre alphabet.</string>
 	<string name="link_host_other_alphabet_mark">(lettres d\'un autre alphabet)</string>
 	<string name="settings_support_summary">Aidez à garder Zerion gratuit et privé</string>
-	<string name="login_tagline">Messagerie privée via Tor</string>
 	<string name="setup_password_subtitle">Votre mot de passe protège vos données chiffrées. Choisissez-en un fort et unique.</string>
 	<string name="settings_developer_section_header">DÉVELOPPEUR</string>
 	<string name="settings_change_avatar">Changer d\'avatar</string>
@@ -3168,12 +3167,9 @@ copies des messages que vous envoyez.
 	<string name="hm_clock_fix_title">Corriger</string>
 	<string name="hm_clock_fix">Réglez la date, l\'heure et le fuseau horaire sur automatique, puis rouvrez Zerion.</string>
 	<string name="hm_clock_open_settings">Ouvrir les paramètres de date et heure</string>
-	<string name="hm_signin_pill">Compte sur cet appareil</string>
-	<string name="hm_open_stays_here">Votre clé et vos données restent sur ce téléphone.</string>
 	<string name="hm_stage_decrypt">Déchiffrement</string>
 	<string name="hm_stage_upgrade">Mise à niveau</string>
 	<string name="hm_stage_compact">Compactage</string>
-	<string name="hm_open_note">Après une mise à jour, la mise à niveau et le compactage peuvent prendre un peu plus de temps.</string>
 	<string name="hm_signout_note">Zerion ferme votre compte sur ce téléphone et arrête ses connexions. Les messages qui vous sont destinés restent sur le téléphone de l\'expéditeur pendant votre déconnexion.</string>
 	<string name="ch_file_not_sent_advice">Zerion n\'envoie jamais un fichier qu\'il ne peut pas nettoyer.</string>
 	<string name="ch_timer_note_scope">S\'applique aux nouveaux messages de cette discussion, sur les deux téléphones.</string>
@@ -3440,7 +3436,6 @@ copies des messages que vous envoyez.
 	<string name="sp_panic_usb_off">Désactivée</string>
 	<string name="sp_panic_usb_sign_out">Activée : vous déconnecte</string>
 	<string name="sp_panic_usb_wipe">Activée : efface tout</string>
-	<string name="ts_pill">Aucun numéro de téléphone</string>
 	<string name="ts_title">Connexion à Tor</string>
 	<string name="ts_body">Zerion joint vos contacts via le réseau Tor. La première connexion peut prendre une minute ou plus.</string>
 	<string name="ts_card_caption">Connexion Tor</string>

@@ -292,7 +292,6 @@
 	<string name="link_host_other_alphabet">La direición usa lletres d\'otru alfabetu.</string>
 	<string name="link_host_other_alphabet_mark">(lletres d\'otru alfabetu)</string>
 	<string name="settings_support_summary">Ayuda a que Zerion siga siendo de baldre y priváu</string>
-	<string name="login_tagline">Mensaxería privada per Tor</string>
 	<string name="setup_password_subtitle">Esta contraseña pa cifrar la cuenta ye obligatoria. Protexe la cuenta y la base de datos llocales cifraes d\'esti dispositivu. Escueyi una contraseña fuerte y única.</string>
 	<string name="settings_developer_section_header">DESENDOLCADOR</string>
 	<string name="settings_change_avatar">Camudar l\'avatar</string>
@@ -3047,12 +3046,9 @@
 	<string name="hm_clock_fix_title">Igualo</string>
 	<string name="hm_clock_fix">Pon la data, la hora y el fusu horariu n\'automáticu y dempués vuelvi abrir Zerion.</string>
 	<string name="hm_clock_open_settings">Abrir les preferencies de data y hora</string>
-	<string name="hm_signin_pill">Cuenta nesti dispositivu</string>
-	<string name="hm_open_stays_here">La to clave y los tos datos queden nesti teléfonu.</string>
 	<string name="hm_stage_decrypt">Descifráu</string>
 	<string name="hm_stage_upgrade">Anovamientu</string>
 	<string name="hm_stage_compact">Compactación</string>
-	<string name="hm_open_note">Dempués d\'un anovamientu, anovar y compactar pue llevar un poco más.</string>
 	<string name="hm_signout_note">Zerion ta zarrando la to cuenta nesti teléfonu y parando les sos conexones. Los mensaxes pa ti queden nel teléfonu de quien los unvia mentanto tienes la sesión zarrada.</string>
 	<string name="ch_file_not_sent_advice">Zerion enxamás unvia un ficheru que nun pueda llimpiar.</string>
 	<string name="ch_timer_note_scope">Aplícase a los mensaxes nuevos d\'esta charra, nos dos teléfonos.</string>
@@ -3303,7 +3299,6 @@
 	<string name="sp_panic_usb_off">Desactiváu</string>
 	<string name="sp_panic_usb_sign_out">Activáu: zarra la to sesión</string>
 	<string name="sp_panic_usb_wipe">Activáu: desanicia too</string>
-	<string name="ts_pill">Ensin númberu de teléfonu</string>
 	<string name="ts_title">Coneutando a Tor</string>
 	<string name="ts_body">Zerion algama los tos contautos pela rede Tor. La primer conexón pue tardar un minutu o más.</string>
 	<string name="ts_card_caption">Conexón de Tor</string>

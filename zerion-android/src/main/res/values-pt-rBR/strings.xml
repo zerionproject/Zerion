@@ -593,7 +593,6 @@
 	<string name="link_host_other_alphabet">O endereço usa letras de outro alfabeto.</string>
 	<string name="link_host_other_alphabet_mark">(letras de outro alfabeto)</string>
 	<string name="settings_support_summary">Ajude a manter o Zerion gratuito e privado</string>
-	<string name="login_tagline">Mensagens privadas via Tor</string>
 	<string name="setup_password_subtitle">Sua senha protege seus dados criptografados. Escolha uma senha forte e única.</string>
 	<string name="settings_developer_section_header">DESENVOLVEDOR</string>
 	<string name="settings_change_avatar">Alterar avatar</string>
@@ -3175,12 +3174,9 @@
 	<string name="hm_clock_fix_title">Como corrigir</string>
 	<string name="hm_clock_fix">Defina data, hora e fuso horário como automáticos e abra o Zerion de novo.</string>
 	<string name="hm_clock_open_settings">Abrir configurações de data e hora</string>
-	<string name="hm_signin_pill">Conta neste dispositivo</string>
-	<string name="hm_open_stays_here">Sua chave e seus dados ficam neste celular.</string>
 	<string name="hm_stage_decrypt">Descriptografar</string>
 	<string name="hm_stage_upgrade">Atualizar</string>
 	<string name="hm_stage_compact">Compactar</string>
-	<string name="hm_open_note">Após uma atualização, atualizar e compactar pode demorar um pouco mais.</string>
 	<string name="hm_signout_note">O Zerion está fechando sua conta neste celular e encerrando as conexões dela. As mensagens para você ficam no celular de quem enviou enquanto você estiver desconectado.</string>
 	<string name="ch_file_not_sent_advice">O Zerion nunca envia um arquivo que não consegue limpar.</string>
 	<string name="ch_timer_note_scope">Vale para as novas mensagens desta conversa, nos dois celulares.</string>
@@ -3447,7 +3443,6 @@
 	<string name="sp_panic_usb_off">Desligado</string>
 	<string name="sp_panic_usb_sign_out">Ligado: faz você sair</string>
 	<string name="sp_panic_usb_wipe">Ligado: apaga tudo</string>
-	<string name="ts_pill">Sem número de telefone</string>
 	<string name="ts_title">Conectando ao Tor</string>
 	<string name="ts_body">O Zerion alcança seus contatos pela rede Tor. A primeira conexão pode levar um minuto ou mais.</string>
 	<string name="ts_card_caption">Conexão Tor</string>

@@ -451,7 +451,6 @@
 	<string name="link_host_other_alphabet">Alamat ini menggunakan huruf daripada abjad lain.</string>
 	<string name="link_host_other_alphabet_mark">(huruf daripada abjad lain)</string>
 	<string name="settings_support_summary">Bantu Zerion kekal percuma dan peribadi</string>
-	<string name="login_tagline">Pemesejan peribadi melalui Tor</string>
 	<string name="setup_password_subtitle">Kata laluan penyulitan akaun ini diperlukan. Ia melindungi akaun dan pangkalan data setempat anda yang disulitkan pada peranti ini. Pilih kata laluan yang kukuh dan unik.</string>
 	<string name="settings_developer_section_header">PEMBANGUN</string>
 	<string name="settings_change_avatar">Tukar avatar</string>
@@ -2999,12 +2998,9 @@
 	<string name="hm_clock_fix_title">Betulkan</string>
 	<string name="hm_clock_fix">Tetapkan tarikh, masa dan zon waktu kepada automatik, kemudian buka Zerion semula.</string>
 	<string name="hm_clock_open_settings">Buka tetapan tarikh dan masa</string>
-	<string name="hm_signin_pill">Akaun pada peranti ini</string>
-	<string name="hm_open_stays_here">Kunci dan data anda kekal pada telefon ini.</string>
 	<string name="hm_stage_decrypt">Nyahsulit</string>
 	<string name="hm_stage_upgrade">Naik taraf</string>
 	<string name="hm_stage_compact">Padatkan</string>
-	<string name="hm_open_note">Selepas kemas kini, naik taraf dan pemadatan boleh mengambil masa lebih sedikit.</string>
 	<string name="hm_signout_note">Zerion sedang menutup akaun anda pada telefon ini dan menghentikan sambungannya. Mesej untuk anda kekal pada telefon pengirim semasa anda didaftar keluar.</string>
 	<string name="ch_file_not_sent_advice">Zerion tidak pernah menghantar fail yang tidak dapat dibersihkannya.</string>
 	<string name="ch_timer_note_scope">Terpakai pada mesej baharu dalam sembang ini, pada kedua-dua telefon.</string>
@@ -3239,7 +3235,6 @@
 	<string name="sp_panic_usb_off">Mati</string>
 	<string name="sp_panic_usb_sign_out">Hidup: mendaftar keluar anda</string>
 	<string name="sp_panic_usb_wipe">Hidup: padam semuanya</string>
-	<string name="ts_pill">Tiada nombor telefon</string>
 	<string name="ts_title">Menyambung ke Tor</string>
 	<string name="ts_body">Zerion menghubungi kenalan anda melalui rangkaian Tor. Sambungan pertama boleh mengambil masa seminit atau lebih.</string>
 	<string name="ts_card_caption">Sambungan Tor</string>

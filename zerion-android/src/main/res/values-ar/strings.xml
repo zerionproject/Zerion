@@ -582,7 +582,6 @@
 	<string name="link_host_other_alphabet">يستخدم العنوان حروفًا من أبجدية أخرى.</string>
 	<string name="link_host_other_alphabet_mark">(حروف من أبجدية أخرى)</string>
 	<string name="settings_support_summary">ساعد في إبقاء Zerion مجانيًا وخاصًا</string>
-	<string name="login_tagline">مراسلة خاصة عبر Tor</string>
 	<string name="setup_password_subtitle">كلمة مرورك تحمي بياناتك المشفّرة. اختر كلمة قوية وفريدة.</string>
 	<string name="settings_developer_section_header">المطوّر</string>
 	<string name="settings_change_avatar">تغيير الصورة الرمزية</string>
@@ -3319,12 +3318,9 @@
 	<string name="hm_clock_fix_title">أصلح ذلك</string>
 	<string name="hm_clock_fix">اضبط التاريخ والوقت والمنطقة الزمنية على التلقائي، ثم افتح Zerion مرة أخرى.</string>
 	<string name="hm_clock_open_settings">فتح إعدادات التاريخ والوقت</string>
-	<string name="hm_signin_pill">الحساب على هذا الجهاز</string>
-	<string name="hm_open_stays_here">يبقى مفتاحك وبياناتك على هذا الهاتف.</string>
 	<string name="hm_stage_decrypt">فك التشفير</string>
 	<string name="hm_stage_upgrade">الترقية</string>
 	<string name="hm_stage_compact">الضغط</string>
-	<string name="hm_open_note">بعد التحديث، قد تستغرق الترقية والضغط وقتًا أطول قليلًا.</string>
 	<string name="hm_signout_note">يغلق Zerion حسابك على هذا الهاتف ويوقف اتصالاته. تبقى الرسائل الموجّهة إليك على هاتف المرسل أثناء تسجيل خروجك.</string>
 	<string name="ch_file_not_sent_advice">لا يرسل Zerion أبدًا ملفًا لا يستطيع تنظيفه.</string>
 	<string name="ch_timer_note_scope">ينطبق على الرسائل الجديدة في هذه المحادثة، على الهاتفين.</string>
@@ -3639,7 +3635,6 @@
 	<string name="sp_panic_usb_off">متوقف</string>
 	<string name="sp_panic_usb_sign_out">مفعّل: يسجّل خروجك</string>
 	<string name="sp_panic_usb_wipe">مفعّل: يمسح كل شيء</string>
-	<string name="ts_pill">بلا رقم هاتف</string>
 	<string name="ts_title">جارٍ الاتصال بـ Tor</string>
 	<string name="ts_body">يصل Zerion إلى جهات اتصالك عبر شبكة Tor. قد يستغرق الاتصال الأول دقيقة أو أكثر.</string>
 	<string name="ts_card_caption">اتصال Tor</string>

@@ -814,7 +814,6 @@
 	<string name="link_host_other_alphabet">Adresa používá písmena z jiné abecedy.</string>
 	<string name="link_host_other_alphabet_mark">(písmena z jiné abecedy)</string>
 	<string name="settings_support_summary">Pomozte udržet Zerion zdarma a soukromý</string>
-	<string name="login_tagline">Soukromé zprávy přes Tor</string>
 	<string name="setup_password_subtitle">Toto heslo k šifrování účtu je povinné. Chrání váš místní šifrovaný účet a databázi v tomto zařízení. Zvolte silné a jedinečné heslo.</string>
 	<string name="settings_developer_section_header">PRO VÝVOJÁŘE</string>
 	<string name="settings_change_avatar">Změnit avatar</string>
@@ -3214,12 +3213,9 @@
 	<string name="hm_clock_fix_title">Oprava</string>
 	<string name="hm_clock_fix">Nastavte datum, čas a časové pásmo na automatické a pak znovu otevřete Zerion.</string>
 	<string name="hm_clock_open_settings">Otevřít nastavení data a času</string>
-	<string name="hm_signin_pill">Účet v tomto zařízení</string>
-	<string name="hm_open_stays_here">Váš klíč a vaše data zůstávají v tomto telefonu.</string>
 	<string name="hm_stage_decrypt">Dešifrování</string>
 	<string name="hm_stage_upgrade">Upgrade</string>
 	<string name="hm_stage_compact">Zhuštění</string>
-	<string name="hm_open_note">Po aktualizaci může upgrade a zhuštění trvat o něco déle.</string>
 	<string name="hm_signout_note">Zerion zavírá váš účet v tomto telefonu a zastavuje jeho spojení. Zprávy pro vás zůstávají v telefonu odesílatele, dokud jste odhlášeni.</string>
 	<string name="ch_file_not_sent_advice">Zerion nikdy neodešle soubor, který nedokáže vyčistit.</string>
 	<string name="ch_timer_note_scope">Platí pro nové zprávy v tomto chatu, v obou telefonech.</string>
@@ -3502,7 +3498,6 @@
 	<string name="sp_panic_usb_off">Vypnuto</string>
 	<string name="sp_panic_usb_sign_out">Zapnuto: odhlásí vás</string>
 	<string name="sp_panic_usb_wipe">Zapnuto: vymaže vše</string>
-	<string name="ts_pill">Bez telefonního čísla</string>
 	<string name="ts_title">Připojování k síti Tor</string>
 	<string name="ts_body">Zerion se ke kontaktům dostává přes síť Tor. První připojení může trvat minutu i déle.</string>
 	<string name="ts_card_caption">Připojení k síti Tor</string>

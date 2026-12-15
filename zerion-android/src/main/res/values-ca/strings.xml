@@ -777,7 +777,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="link_host_other_alphabet">L\'adreça fa servir lletres d\'un altre alfabet.</string>
 	<string name="link_host_other_alphabet_mark">(lletres d\'un altre alfabet)</string>
 	<string name="settings_support_summary">Ajuda a mantenir Zerion gratuït i privat</string>
-	<string name="login_tagline">Missatgeria privada a través de Tor</string>
 	<string name="setup_password_subtitle">Aquesta contrasenya de xifratge del compte és obligatòria. Protegeix el compte i la base de dades locals xifrats en aquest dispositiu. Tria\'n una de forta i única.</string>
 	<string name="settings_developer_section_header">DESENVOLUPADOR</string>
 	<string name="settings_change_avatar">Canvia l\'avatar</string>
@@ -3117,12 +3116,9 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="hm_clock_fix_title">Soluciona-ho</string>
 	<string name="hm_clock_fix">Posa la data, l\'hora i la zona horària en automàtic i torna a obrir Zerion.</string>
 	<string name="hm_clock_open_settings">Obre la configuració de data i hora</string>
-	<string name="hm_signin_pill">Compte en aquest dispositiu</string>
-	<string name="hm_open_stays_here">La teva clau i les teves dades es queden en aquest telèfon.</string>
 	<string name="hm_stage_decrypt">Desxifratge</string>
 	<string name="hm_stage_upgrade">Actualització</string>
 	<string name="hm_stage_compact">Compactació</string>
-	<string name="hm_open_note">Després d\'una actualització, actualitzar i compactar pot trigar una mica més.</string>
 	<string name="hm_signout_note">Zerion està tancant el teu compte en aquest telèfon i aturant-ne les connexions. Els missatges per a tu es queden al telèfon del remitent mentre tinguis la sessió tancada.</string>
 	<string name="ch_file_not_sent_advice">Zerion mai no envia un fitxer que no pot netejar.</string>
 	<string name="ch_timer_note_scope">S\'aplica als missatges nous d\'aquest xat, als dos telèfons.</string>
@@ -3373,7 +3369,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="sp_panic_usb_off">Desactivat</string>
 	<string name="sp_panic_usb_sign_out">Activat: tanca la sessió</string>
 	<string name="sp_panic_usb_wipe">Activat: ho esborra tot</string>
-	<string name="ts_pill">Sense número de telèfon</string>
 	<string name="ts_title">S\'està connectant a Tor</string>
 	<string name="ts_body">Zerion arriba als teus contactes a través de la xarxa Tor. La primera connexió pot trigar un minut o més.</string>
 	<string name="ts_card_caption">Connexió a Tor</string>

@@ -866,7 +866,6 @@
 	<string name="link_host_other_alphabet">Vistfangið notar stafi úr öðru stafrófi.</string>
 	<string name="link_host_other_alphabet_mark">(stafir úr öðru stafrófi)</string>
 	<string name="settings_support_summary">Hjálpaðu til við að halda Zerion ókeypis og persónuverndandi</string>
-	<string name="login_tagline">Einkaskilaboð um Tor</string>
 	<string name="setup_password_subtitle">Þetta dulritunarlykilorð notandaaðgangsins er nauðsynlegt. Það verndar dulritaða notandaaðganginn þinn og gagnagrunninn á þessu tæki. Veldu sterkt lykilorð sem þú notar hvergi annars staðar.</string>
 	<string name="settings_developer_section_header">ÞRÓUN</string>
 	<string name="settings_change_avatar">Skipta um auðkennismynd</string>
@@ -3114,12 +3113,9 @@
 	<string name="hm_clock_fix_title">Lagaðu það</string>
 	<string name="hm_clock_fix">Stilltu dagsetningu, tíma og tímabelti á sjálfvirkt og opnaðu svo Zerion aftur.</string>
 	<string name="hm_clock_open_settings">Opna stillingar fyrir dagsetningu og tíma</string>
-	<string name="hm_signin_pill">Notandaaðgangur í þessu tæki</string>
-	<string name="hm_open_stays_here">Lykillinn þinn og gögnin þín verða áfram í þessum síma.</string>
 	<string name="hm_stage_decrypt">Afkóða</string>
 	<string name="hm_stage_upgrade">Uppfæra</string>
 	<string name="hm_stage_compact">Þjappa</string>
-	<string name="hm_open_note">Eftir uppfærslu getur uppfærsla og þjöppun tekið aðeins lengri tíma.</string>
 	<string name="hm_signout_note">Zerion lokar notandaaðganginum þínum í þessum síma og stöðvar tengingar hans. Skilaboð til þín verða áfram í síma sendandans þar til þú skráir þig aftur inn.</string>
 	<string name="ch_file_not_sent_advice">Zerion sendir aldrei skrá sem það getur ekki hreinsað.</string>
 	<string name="ch_timer_note_scope">Gildir um ný skilaboð í þessu spjalli, í báðum símum.</string>
@@ -3370,7 +3366,6 @@
 	<string name="sp_panic_usb_off">Slökkt</string>
 	<string name="sp_panic_usb_sign_out">Kveikt: skráir þig út</string>
 	<string name="sp_panic_usb_wipe">Kveikt: þurrkar allt út</string>
-	<string name="ts_pill">Ekkert símanúmer</string>
 	<string name="ts_title">Tengist Tor</string>
 	<string name="ts_body">Zerion nær í tengiliðina þína í gegnum Tor-netið. Fyrsta tengingin getur tekið mínútu eða lengur.</string>
 	<string name="ts_card_caption">Tor-tenging</string>

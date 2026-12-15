@@ -527,7 +527,6 @@
 	<string name="link_host_other_alphabet">このアドレスには別の文字体系の文字が使われています。</string>
 	<string name="link_host_other_alphabet_mark">（別の文字体系の文字）</string>
 	<string name="settings_support_summary">Zerion の無料とプライバシーの維持に協力する</string>
-	<string name="login_tagline">Tor を経由したプライベートなメッセージング</string>
 	<string name="setup_password_subtitle">パスワードは暗号化されたデータを保護します。強力で固有のものを選んでください。</string>
 	<string name="settings_developer_section_header">開発者</string>
 	<string name="settings_change_avatar">アバターを変更</string>
@@ -3072,12 +3071,9 @@
 	<string name="hm_clock_fix_title">直し方</string>
 	<string name="hm_clock_fix">日付、時刻、タイムゾーンを自動に設定してから、Zerion をもう一度開いてください。</string>
 	<string name="hm_clock_open_settings">日付と時刻の設定を開く</string>
-	<string name="hm_signin_pill">この端末のアカウント</string>
-	<string name="hm_open_stays_here">鍵とデータはこの端末に残ります。</string>
 	<string name="hm_stage_decrypt">復号</string>
 	<string name="hm_stage_upgrade">アップグレード</string>
 	<string name="hm_stage_compact">圧縮</string>
-	<string name="hm_open_note">アップデート後は、アップグレードと圧縮に少し時間がかかることがあります。</string>
 	<string name="hm_signout_note">Zerion はこの端末でアカウントを閉じ、接続を停止しています。サインアウト中、あなた宛てのメッセージは送信者の端末に残ります。</string>
 	<string name="ch_file_not_sent_advice">Zerion はクリーンにできないファイルを送信することはありません。</string>
 	<string name="ch_timer_note_scope">このチャットの新しいメッセージに、両方の端末で適用されます。</string>
@@ -3312,7 +3308,6 @@
 	<string name="sp_panic_usb_off">オフ</string>
 	<string name="sp_panic_usb_sign_out">オン: サインアウト</string>
 	<string name="sp_panic_usb_wipe">オン: すべて消去</string>
-	<string name="ts_pill">電話番号は不要</string>
 	<string name="ts_title">Tor に接続中</string>
 	<string name="ts_body">Zerion は Tor ネットワークを通じて連絡先に届きます。最初の接続には1分以上かかることがあります。</string>
 	<string name="ts_card_caption">Tor 接続</string>
