@@ -39,6 +39,8 @@ public final class XmrSubaddressLedger {
 		void putDate(int index, long millis) throws Exception;
 	}
 
+	public static final int MAX_LABEL_LENGTH = 40;
+
 	private final Store store;
 
 	public XmrSubaddressLedger(Store store) {
@@ -63,6 +65,35 @@ public final class XmrSubaddressLedger {
 		List<Integer> out = new ArrayList<>();
 		for (int i = 1; i <= issued; i++) out.add(i);
 		return out;
+	}
+
+	public int addressToShow() throws Exception {
+		return issuedCount();
+	}
+
+	@Nullable
+	public static String cleanLabel(@Nullable String label) {
+		if (label == null) return null;
+		StringBuilder sb = new StringBuilder();
+		boolean space = false;
+		for (int i = 0; i < label.length(); i++) {
+			char c = label.charAt(i);
+			if (Character.isWhitespace(c) || Character.isISOControl(c)) {
+				space = sb.length() > 0;
+				continue;
+			}
+			if (Character.getType(c) == Character.FORMAT) continue;
+			if (space) sb.append(' ');
+			space = false;
+			sb.append(c);
+		}
+		String out = sb.toString();
+		if (out.length() > MAX_LABEL_LENGTH) {
+			int end = MAX_LABEL_LENGTH;
+			if (Character.isHighSurrogate(out.charAt(end - 1))) end--;
+			out = out.substring(0, end).trim();
+		}
+		return out.isEmpty() ? null : out;
 	}
 
 	public boolean isIssued(int index) throws Exception {

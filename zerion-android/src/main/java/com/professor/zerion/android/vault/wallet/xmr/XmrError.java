@@ -24,7 +24,8 @@ public enum XmrError {
 	NODE_UNREACHABLE,
 	RELAY_UNRESOLVED,
 	SPEND_CACHE_INCOMPLETE,
-	UNKNOWN;
+	UNKNOWN,
+	SEND_ALL_NO_FIT;
 
 	public static final class XmrException extends Exception {
 		public final XmrError error;

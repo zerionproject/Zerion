@@ -55,8 +55,9 @@ public class XmrSendUiRenderTest {
 		Context ctx = themed();
 		View v = LayoutInflater.from(ctx).inflate(R.layout.dialog_xmr_send,
 				null, false);
-		((TextView) v.findViewById(R.id.xmr_send_available))
-				.setText("0.48231954 XMR");
+		((TextView) v.findViewById(R.id.xr_send_type))
+				.setText("Address type: Subaddress");
+		v.findViewById(R.id.xr_send_type).setVisibility(View.VISIBLE);
 		com.google.android.material.button.MaterialButtonToggleGroup prio =
 				v.findViewById(R.id.xmr_priority_toggle);
 		prio.check(R.id.xmr_prio_normal);
@@ -79,21 +80,14 @@ public class XmrSendUiRenderTest {
 		((TextView) v.findViewById(R.id.result_subtext)).setText(
 				"The transaction is broadcasting. It will appear as pending "
 						+ "until the network confirms it.");
-		android.widget.LinearLayout card = v.findViewById(R.id.result_txid_card);
+		android.widget.LinearLayout card =
+				v.findViewById(R.id.vt_result_status_card);
 		card.setVisibility(View.VISIBLE);
-		TextView label = new TextView(ctx);
-		label.setText("Transaction ID");
-		label.setTextColor(ctx.getResources().getColor(
-				R.color.zerion_text_secondary, null));
-		label.setTextSize(12);
-		card.addView(label);
-		TextView id = new TextView(ctx);
-		id.setText("2b4d9f1c8a7e6035bd2149f0c7ea88b13d5f6072a9c1e4d8f0b3a25c7e9014fd");
-		id.setTypeface(android.graphics.Typeface.MONOSPACE);
-		id.setTextColor(ctx.getResources().getColor(
-				R.color.zerion_text_primary, null));
-		id.setTextSize(13);
-		card.addView(id);
+		View row = LayoutInflater.from(ctx).inflate(R.layout.xr_row_txid,
+				card, false);
+		((TextView) row.findViewById(R.id.xr_txid_value)).setText(
+				"2b4d9f1c8a7e6035bd2149f0c7ea88b13d5f6072a9c1e4d8f0b3a25c7e9014fd");
+		card.addView(row);
 		com.google.android.material.button.MaterialButton primary =
 				v.findViewById(R.id.result_primary);
 		primary.setText("Done");

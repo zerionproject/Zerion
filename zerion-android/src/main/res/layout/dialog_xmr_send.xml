@@ -1,227 +1,225 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:fillViewport="true">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="4dp">
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingHorizontal="16dp"
+		android:paddingTop="8dp"
+		android:paddingBottom="16dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:padding="14dp"
-            android:background="@drawable/bg_settings_group">
+		<LinearLayout style="@style/Zerion.Vault.Card">
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/wallet_xmr_send_available_label"
-                android:textColor="@color/zerion_text_secondary"
-                android:textSize="13sp" />
+			<com.google.android.material.textfield.TextInputLayout
+				android:id="@+id/xmr_til_address"
+				style="@style/Zerion.TextInput.Login.Themed"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:hint="@string/wallet_xmr_send_to"
+				app:endIconContentDescription="@string/wallet_scan"
+				app:endIconDrawable="@drawable/ic_camera_24dp"
+				app:endIconMode="custom">
 
-            <TextView
-                android:id="@+id/xmr_send_available"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/zerion_text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/plex_mono_medium" />
+				<com.google.android.material.textfield.TextInputEditText
+					android:id="@+id/xmr_send_address"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:fontFamily="@font/plex_mono_regular"
+					android:importantForAutofill="no"
+					android:inputType="textNoSuggestions|textMultiLine"
+					android:maxLines="4" />
 
-        </LinearLayout>
+			</com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/xmr_til_address"
-            style="@style/Zerion.TextInput.Login"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:hint="@string/wallet_xmr_send_to"
-            app:endIconMode="custom"
-            app:endIconDrawable="@drawable/ic_camera_24dp"
-            app:endIconContentDescription="@string/wallet_scan">
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:gravity="center_vertical"
+				android:orientation="horizontal">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/xmr_send_address"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textNoSuggestions"
-                android:maxLines="3" />
+				<TextView
+					android:id="@+id/xr_send_type"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:accessibilityLiveRegion="polite"
+					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+					android:textColor="?attr/zerionColorOnSurfaceMuted"
+					android:visibility="gone" />
 
-        </com.google.android.material.textfield.TextInputLayout>
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/xmr_send_paste"
+					style="@style/Zerion.Button.Text"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:minHeight="48dp"
+					android:text="@string/wallet_xmr_send_paste"
+					app:icon="@drawable/ic_content_paste"
+					app:iconGravity="textStart"
+					app:iconTint="?attr/zerionColorAccentIcon" />
 
-        <TextView
-            android:id="@+id/xmr_send_paste"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="2dp"
-            android:padding="6dp"
-            android:text="@string/wallet_xmr_send_paste"
-            android:textAllCaps="true"
-            android:textColor="@color/zerion_accent_text"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:background="?attr/selectableItemBackground" />
+			</LinearLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/xmr_til_amount"
-            style="@style/Zerion.TextInput.Login"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/wallet_xmr_send_amount"
-            app:suffixText="XMR">
+			<com.google.android.material.textfield.TextInputLayout
+				android:id="@+id/xmr_til_amount"
+				style="@style/Zerion.TextInput.Login.Themed"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:hint="@string/wallet_xmr_send_amount_label"
+				app:helperTextEnabled="true"
+				app:suffixText="XMR">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/xmr_send_amount"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="numberDecimal" />
+				<com.google.android.material.textfield.TextInputEditText
+					android:id="@+id/xmr_send_amount"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:fontFamily="@font/plex_mono_medium"
+					android:importantForAutofill="no"
+					android:inputType="numberDecimal"
+					android:textAppearance="@style/TextAppearance.Zerion.Vault.Figure" />
 
-        </com.google.android.material.textfield.TextInputLayout>
+			</com.google.android.material.textfield.TextInputLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:gravity="center_vertical"
+				android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/xmr_send_equiv"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textColor="@color/zerion_text_secondary"
-                android:textSize="13sp" />
+				<TextView
+					android:id="@+id/xmr_send_equiv"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+					android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
-            <TextView
-                android:id="@+id/xmr_send_unit_toggle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="6dp"
-                android:text="@string/wallet_xmr_send_switch_currency"
-                android:textAllCaps="true"
-                android:textColor="@color/zerion_accent_text"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:background="?attr/selectableItemBackground" />
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/xmr_send_unit_toggle"
+					style="@style/Zerion.Button.Text"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:minHeight="48dp"
+					android:text="@string/wallet_xmr_send_switch_currency" />
 
-        </LinearLayout>
+			</LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/xmr_pct_toggle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal">
+			<LinearLayout
+				android:id="@+id/xmr_pct_toggle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/xmr_pct_10"
-                style="@style/Zerion.Button.Outlined"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:minHeight="48dp"
-                android:insetLeft="0dp"
-                android:insetRight="0dp"
-                android:text="@string/wallet_xmr_send_pct_10"
-                android:textSize="13sp" />
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/xmr_pct_10"
+					style="@style/Zerion.Vault.Chip"
+					android:layout_width="0dp"
+					android:layout_weight="1"
+					android:layout_marginEnd="6dp"
+					android:checkable="false"
+					android:paddingStart="4dp"
+					android:paddingEnd="4dp"
+					android:text="@string/wallet_xmr_send_pct_10" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/xmr_pct_25"
-                style="@style/Zerion.Button.Outlined"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:minHeight="48dp"
-                android:insetLeft="0dp"
-                android:insetRight="0dp"
-                android:text="@string/wallet_xmr_send_pct_25"
-                android:textSize="13sp" />
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/xmr_pct_25"
+					style="@style/Zerion.Vault.Chip"
+					android:layout_width="0dp"
+					android:layout_weight="1"
+					android:layout_marginEnd="6dp"
+					android:checkable="false"
+					android:paddingStart="4dp"
+					android:paddingEnd="4dp"
+					android:text="@string/wallet_xmr_send_pct_25" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/xmr_pct_50"
-                style="@style/Zerion.Button.Outlined"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="48dp"
-                android:insetLeft="0dp"
-                android:insetRight="0dp"
-                android:text="@string/wallet_xmr_send_pct_50"
-                android:textSize="13sp" />
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/xmr_pct_50"
+					style="@style/Zerion.Vault.Chip"
+					android:layout_width="0dp"
+					android:layout_weight="1"
+					android:layout_marginEnd="6dp"
+					android:checkable="false"
+					android:paddingStart="4dp"
+					android:paddingEnd="4dp"
+					android:text="@string/wallet_xmr_send_pct_50" />
 
-        </LinearLayout>
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/xr_send_max"
+					style="@style/Zerion.Vault.Chip"
+					android:layout_width="0dp"
+					android:layout_weight="1"
+					android:paddingStart="4dp"
+					android:paddingEnd="4dp"
+					android:text="@string/xr_send_max" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/wallet_xmr_send_priority"
-            android:textColor="@color/zerion_text_secondary"
-            android:textSize="13sp" />
+			</LinearLayout>
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/xmr_priority_toggle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            app:selectionRequired="true"
-            app:singleSelection="true">
+			<TextView
+				style="@style/Zerion.Vault.Kicker"
+				android:layout_marginTop="16dp"
+				android:text="@string/wallet_xmr_send_priority" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/xmr_prio_low"
-                style="?attr/materialButtonOutlinedStyle"
-                android:textColor="@color/zerion_toggle_text"
-                app:strokeColor="?attr/zerionColorOutline"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/wallet_xmr_send_priority_low" />
+			<com.google.android.material.button.MaterialButtonToggleGroup
+				android:id="@+id/xmr_priority_toggle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="6dp"
+				app:selectionRequired="true"
+				app:singleSelection="true">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/xmr_prio_normal"
-                style="?attr/materialButtonOutlinedStyle"
-                android:textColor="@color/zerion_toggle_text"
-                app:strokeColor="?attr/zerionColorOutline"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/wallet_xmr_send_priority_normal" />
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/xmr_prio_low"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:minHeight="48dp"
+					android:text="@string/wallet_xmr_send_priority_low"
+					android:textColor="@color/zerion_toggle_text"
+					app:strokeColor="?attr/zerionColorOutline" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/xmr_prio_high"
-                style="?attr/materialButtonOutlinedStyle"
-                android:textColor="@color/zerion_toggle_text"
-                app:strokeColor="?attr/zerionColorOutline"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/wallet_xmr_send_priority_high" />
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/xmr_prio_normal"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:minHeight="48dp"
+					android:text="@string/wallet_xmr_send_priority_normal"
+					android:textColor="@color/zerion_toggle_text"
+					app:strokeColor="?attr/zerionColorOutline" />
 
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/xmr_prio_high"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:minHeight="48dp"
+					android:text="@string/wallet_xmr_send_priority_high"
+					android:textColor="@color/zerion_toggle_text"
+					app:strokeColor="?attr/zerionColorOutline" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/wallet_xmr_send_priority_note"
-            android:textColor="@color/zerion_text_secondary"
-            android:textSize="12sp" />
+			</com.google.android.material.button.MaterialButtonToggleGroup>
 
-    </LinearLayout>
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:text="@string/wallet_xmr_send_priority_note"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		</LinearLayout>
+
+	</LinearLayout>
 
 </ScrollView>

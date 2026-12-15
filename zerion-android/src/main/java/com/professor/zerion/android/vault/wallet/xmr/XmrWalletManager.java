@@ -719,6 +719,13 @@ public final class XmrWalletManager
 	public void prepareSend(String walletId, String walletLabel,
 			String destination, long amountAtomic, int priority,
 			char[] walletPassword) {
+		prepareSend(walletId, walletLabel, destination, amountAtomic, false,
+				priority, walletPassword);
+	}
+
+	private void prepareSend(String walletId, String walletLabel,
+			String destination, long amountAtomic, boolean sendAll,
+			int priority, char[] walletPassword) {
 		busy.postValue(true);
 		sendState.postValue(XmrSendUiState.preparing());
 		syncManager.submit(() -> {
@@ -773,7 +780,11 @@ public final class XmrWalletManager
 					sendFlow = flow;
 					sendState.postValue(XmrSendUiState.preparing());
 					int pri = priority < 0 ? 0 : (priority > 4 ? 4 : priority);
-					flow.prepare(destination, amountAtomic, pri,
+					long amt = sendAll
+							? fitAllOrReport(sp, destination, amountAtomic, pri)
+							: amountAtomic;
+					if (sendAll && amt <= 0) return;
+					flow.prepare(destination, amt, pri,
 							sha256Bytes(sp.address(0, 0)));
 					XmrSendSnapshot snap = flow.snapshot();
 					if (snap == null) throw new XmrError.XmrException(
@@ -1382,6 +1393,58 @@ public final class XmrWalletManager
 			} catch (Throwable ignored) {
 			}
 		});
+	}
+
+	public void showReceiveAddress(String walletId) {
+		cryptoExecutor.execute(() -> {
+			try {
+				XmrSubaddressLedger ledger = new XmrSubaddressLedger(
+						new XmrReceiveJsonStore(walletStore, walletId));
+				int index = ledger.addressToShow();
+				if (index < 1) {
+					newReceiveAddress(walletId);
+					return;
+				}
+				String addr = ledger.cachedAddress(index);
+				if (addr == null) {
+					addr = generatePoolExtension(walletId, ledger, index);
+				}
+				if (addr == null) {
+					error.postValue(new Event<>(XmrError.UNKNOWN));
+					return;
+				}
+				receiveAddress.postValue(new Event<>(new XmrReceiveAddress(
+						walletId, index, addr, ledger.label(index),
+						ledger.issuedDate(index), null)));
+			} catch (Throwable e) {
+				error.postValue(new Event<>(XmrError.UNKNOWN));
+			}
+		});
+	}
+
+	public MoneroEngine.AddressKind addressKindOf(String address) {
+		return engine.addressKind(address);
+	}
+
+	public void prepareSendAll(String walletId, String walletLabel,
+			String destination, long capAtomic, int priority,
+			char[] walletPassword) {
+		prepareSend(walletId, walletLabel, destination, capAtomic, true,
+				priority, walletPassword);
+	}
+
+	private long fitAllOrReport(MoneroEngine.Session spend, String destination,
+			long capAtomic, int priority) {
+		try {
+			return XmrMaxAmount.fit(spend, destination, capAtomic, priority, 0);
+		} catch (XmrMaxAmount.NoFit noFit) {
+			sendState.postValue(XmrSendUiState.failed(XmrError.SEND_ALL_NO_FIT,
+					noFit.walletError));
+			return -1;
+		} catch (Throwable t) {
+			sendState.postValue(XmrSendUiState.failed(XmrError.SEND_ALL_NO_FIT));
+			return -1;
+		}
 	}
 
 	private boolean isXmrWallet(String walletId) {

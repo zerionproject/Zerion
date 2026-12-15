@@ -1446,6 +1446,180 @@ public class XmrWalletManagerTest {
 				store.journals.containsKey("A"));
 	}
 
+	private String openedForReceive() {
+		mgr.createWallet("w", "pass".toCharArray());
+		Event<String> reveal = mgr.getSeedReveal().getValue();
+		String id = reveal == null ? null : reveal.getIfNotHandled();
+		assertNotNull(id);
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		mgr.openWalletForView(id);
+		assertTrue(mgr.isSessionValid());
+		return id;
+	}
+
+	@Nullable
+	private XmrReceiveAddress shownAddress() {
+		Event<XmrReceiveAddress> e = mgr.getReceiveAddress().getValue();
+		return e == null ? null : e.getIfNotHandled();
+	}
+
+	@Test
+	public void receiveShowsTheNewestAddressUntilANewOneIsAsked()
+			throws Exception {
+		String id = openedForReceive();
+		mgr.showReceiveAddress(id);
+		XmrReceiveAddress first = shownAddress();
+		assertNotNull(first);
+		assertEquals("the first visit issues address #1", 1, first.index);
+
+		mgr.showReceiveAddress(id);
+		XmrReceiveAddress again = shownAddress();
+		assertNotNull(again);
+		assertEquals("opening Receive again does not issue a new address",
+				1, again.index);
+		assertEquals(first.address, again.address);
+		assertEquals(1, new XmrSubaddressLedger(
+				new XmrReceiveJsonStore(store, id)).issuedCount());
+
+		mgr.newReceiveAddress(id);
+		XmrReceiveAddress fresh = shownAddress();
+		assertNotNull(fresh);
+		assertEquals(2, fresh.index);
+		assertFalse(fresh.address.equals(first.address));
+
+		mgr.showReceiveAddress(id);
+		XmrReceiveAddress shown = shownAddress();
+		assertNotNull(shown);
+		assertEquals("Receive now shows the newer address", 2, shown.index);
+		assertEquals(fresh.address, shown.address);
+	}
+
+	@Test
+	public void receiveLabelsAreKeptInTheWalletSettingsAndLeaveWithTheWallet()
+			throws Exception {
+		String id = openedForReceive();
+		mgr.showReceiveAddress(id);
+		mgr.setReceiveLabel(id, 1, "Ferry fund");
+		String settings = store.readSettings();
+		assertNotNull(settings);
+		assertEquals("Ferry fund", new org.json.JSONObject(settings)
+				.getJSONObject("xmr").getJSONObject(id).getJSONObject("recv")
+				.getJSONObject("labels").getString("1"));
+		mgr.showReceiveAddress(id);
+		XmrReceiveAddress shown = shownAddress();
+		assertNotNull(shown);
+		assertEquals("Ferry fund", shown.label);
+
+		mgr.deleteWallet(id, "pass".toCharArray());
+		assertTrue(store.deleted.contains(id));
+		String after = store.readSettings();
+		assertTrue("the label goes with the wallet",
+				after == null || !after.contains("Ferry fund"));
+	}
+
+	@Test(timeout = 90_000)
+	public void sendingEverythingReviewsTheFittedAmountAndCommitsNothing()
+			throws Exception {
+		try (Live live = new Live()) {
+			live.openView();
+			long unlocked = 1_000_000_000_000L;
+			long fee = 30_000_000L;
+			engine.unlockedForNewSpendSessions = unlocked;
+			engine.preparer = amount -> {
+				FakeMoneroEngine.FakePrepared p =
+						new FakeMoneroEngine.FakePrepared();
+				if (amount + fee > unlocked) {
+					p.status = 1;
+					p.error = "not enough money to transfer";
+					return p;
+				}
+				p.ids.add(T1);
+				p.count = 1;
+				p.amount = amount;
+				p.fee = fee;
+				p.change = unlocked - amount - fee;
+				return p;
+			};
+			char[] pw = "pass".toCharArray();
+			live.m.prepareSendAll(live.id, "w", DEST, unlocked, 0, pw);
+			awaitTrue(() -> live.kind() == XmrSendUiState.Kind.REVIEW
+					|| live.kind() == XmrSendUiState.Kind.FAILED, AWAIT_MS);
+			XmrSendUiState st = live.m.getSendState().getValue();
+			assertNotNull(st);
+			assertEquals(XmrSendUiState.Kind.REVIEW, st.kind);
+			XmrSendUiState.Review r = st.review();
+			assertNotNull(r);
+			assertEquals(unlocked - fee, r.amountAtomic);
+			assertEquals(fee, r.networkFeeAtomic);
+			assertEquals(unlocked, r.totalDebitAtomic);
+			assertTrue("the password is wiped after the prepare", wiped(pw));
+
+			List<MoneroEngine.Prepared> all =
+					new ArrayList<>(engine.handedOut);
+			assertTrue(all.size() >= 2);
+			for (MoneroEngine.Prepared p : all) {
+				assertEquals("nothing is committed before confirm", 0,
+						((FakeMoneroEngine.FakePrepared) p).commits);
+			}
+			for (int i = 0; i < all.size() - 1; i++) {
+				assertTrue("every trial transaction is disposed",
+						all.get(i).isDisposed());
+			}
+			assertFalse("only the reviewed transaction is kept",
+					all.get(all.size() - 1).isDisposed());
+
+			live.m.cancelSend();
+			awaitTrue(() -> live.kind() == XmrSendUiState.Kind.CANCELLED,
+					AWAIT_MS);
+			awaitTrue(() -> all.get(all.size() - 1).isDisposed(), AWAIT_MS);
+			for (MoneroEngine.Prepared p : all) {
+				assertEquals(0, ((FakeMoneroEngine.FakePrepared) p).commits);
+			}
+		}
+	}
+
+	@Test(timeout = 90_000)
+	public void sendingEverythingThatCannotFitFailsAndFreesTheWallet()
+			throws Exception {
+		try (Live live = new Live()) {
+			live.openView();
+			engine.unlockedForNewSpendSessions = 150_000_000L;
+			String message = "not enough money to transfer, available only"
+					+ " 0.000150000000, sent amount 0.000050000000";
+			engine.preparer = amount -> {
+				FakeMoneroEngine.FakePrepared p =
+						new FakeMoneroEngine.FakePrepared();
+				p.status = 1;
+				p.error = message;
+				return p;
+			};
+			live.m.prepareSendAll(live.id, "w", DEST, 150_000_000L, 0,
+					"pass".toCharArray());
+			awaitTrue(() -> live.kind() == XmrSendUiState.Kind.FAILED,
+					AWAIT_MS);
+			XmrSendUiState st = live.m.getSendState().getValue();
+			assertNotNull(st);
+			assertEquals(XmrError.SEND_ALL_NO_FIT, st.error);
+			assertEquals(message, st.walletError);
+			awaitTrue(() -> !live.m.isExclusiveBusy(), AWAIT_MS);
+			awaitTrue(() -> engine.lastSpendOpened.closed, AWAIT_MS);
+			assertFalse(engine.handedOut.isEmpty());
+			for (MoneroEngine.Prepared p : engine.handedOut) {
+				assertTrue(p.isDisposed());
+				assertEquals(0, ((FakeMoneroEngine.FakePrepared) p).commits);
+			}
+		}
+	}
+
+	@Test(timeout = 90_000)
+	public void aTypedAmountStillGoesThroughUnchanged() throws Exception {
+		try (Live live = new Live()) {
+			FakeMoneroEngine.FakePrepared p = live.reachReview();
+			assertEquals(java.util.Collections.singletonList(p.amount),
+					engine.preparedAmounts);
+		}
+	}
+
 	private static boolean wiped(@Nullable char[] a) {
 		if (a == null) return false;
 		for (char c : a) {

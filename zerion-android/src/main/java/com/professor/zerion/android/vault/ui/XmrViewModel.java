@@ -133,6 +133,22 @@ public class XmrViewModel extends AndroidViewModel {
 		manager.newReceiveAddress(walletId);
 	}
 
+	public void showReceiveAddress(String walletId) {
+		manager.showReceiveAddress(walletId);
+	}
+
+	public com.professor.zerion.android.vault.wallet.xmr.MoneroEngine
+			.AddressKind addressKind(String address) {
+		return manager.addressKindOf(address);
+	}
+
+	public void prepareSendAll(String walletId, String walletLabel,
+			String destination, long capAtomic, int priority,
+			char[] walletPassword) {
+		manager.prepareSendAll(walletId, walletLabel, destination, capAtomic,
+				priority, walletPassword);
+	}
+
 	public void loadReceiveList(String walletId) {
 		manager.loadReceiveList(walletId);
 	}
@@ -189,7 +205,9 @@ public class XmrViewModel extends AndroidViewModel {
 
 	public void setReceiveLabel(String walletId, int index,
 			@androidx.annotation.Nullable String label) {
-		manager.setReceiveLabel(walletId, index, label);
+		manager.setReceiveLabel(walletId, index,
+				com.professor.zerion.android.vault.wallet.xmr
+						.XmrSubaddressLedger.cleanLabel(label));
 	}
 
 	public void loadWallets() {

@@ -92,6 +92,7 @@ public final class FakeMoneroEngine implements MoneroEngine {
 		FakeSession s = new FakeSession(0, path, bg);
 		s.daemonHeightValue = daemonHeightForNewSessions;
 		if (!bg) s.blockchainHeightValue = spendBlockchainHeightForNewSessions;
+		if (!bg) s.unlockedValue = unlockedForNewSpendSessions;
 		java.util.List<XmrTxInfo> spent = spendOutgoingForNewSessions;
 		if (!bg && spent != null) s.outgoing = new java.util.ArrayList<>(spent);
 		java.util.List<XmrTxInfo> written = storedOutgoing.get(s.walletBase());
@@ -132,6 +133,7 @@ public final class FakeMoneroEngine implements MoneroEngine {
 		public java.util.List<String> ids = new java.util.ArrayList<>();
 		public long fee, amount, dust, count, change;
 		public int status;
+		public String error = "fake";
 		public boolean disposed;
 		public int commits;
 		public boolean commitResult = true;
@@ -155,7 +157,7 @@ public final class FakeMoneroEngine implements MoneroEngine {
 		@Nullable
 		@Override
 		public String errorString() {
-			return status == 0 ? "" : "fake";
+			return status == 0 ? "" : error;
 		}
 
 		@Override
@@ -231,6 +233,13 @@ public final class FakeMoneroEngine implements MoneroEngine {
 	volatile boolean failSpendInit = false;
 	@Nullable
 	public volatile Prepared preparedForNewSessions;
+	public volatile long unlockedForNewSpendSessions = 0;
+	@Nullable
+	public volatile java.util.function.LongFunction<Prepared> preparer;
+	public final java.util.List<Prepared> handedOut =
+			java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+	public final java.util.List<Long> preparedAmounts =
+			java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 	@Nullable
 	volatile long[] lookupCodes;
 
@@ -404,9 +413,11 @@ public final class FakeMoneroEngine implements MoneroEngine {
 			return 0;
 		}
 
+		public volatile long unlockedValue = 0;
+
 		@Override
 		public long unlockedBalance(long account) {
-			return 0;
+			return unlockedValue;
 		}
 
 		@Override
@@ -427,9 +438,13 @@ public final class FakeMoneroEngine implements MoneroEngine {
 		@Override
 		public Prepared prepare(String a, long amt, int pri, long acc) {
 			prepareCalls++;
-			Prepared p = nextPrepared != null ? nextPrepared
+			java.util.function.LongFunction<Prepared> make = preparer;
+			Prepared p = make != null ? make.apply(amt)
+					: nextPrepared != null ? nextPrepared
 					: preparedForNewSessions;
 			if (p instanceof FakePrepared) ((FakePrepared) p).owner = this;
+			preparedAmounts.add(amt);
+			if (p != null) handedOut.add(p);
 			return p;
 		}
 

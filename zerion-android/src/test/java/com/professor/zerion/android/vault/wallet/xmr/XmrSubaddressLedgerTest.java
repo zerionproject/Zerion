@@ -207,4 +207,35 @@ public class XmrSubaddressLedgerTest {
 		l.setLabel(i, null);
 		assertNull(l.label(i));
 	}
+
+	@Test
+	public void theAddressToShowIsTheNewestIssuedOne() throws Exception {
+		MemStore s = new MemStore();
+		XmrSubaddressLedger l = new XmrSubaddressLedger(s);
+		assertEquals("nothing issued yet", 0, l.addressToShow());
+		l.reserveNext(1);
+		assertEquals(1, l.addressToShow());
+		assertEquals("showing does not issue", 1, l.addressToShow());
+		assertEquals(1, l.issuedCount());
+		l.reserveNext(2);
+		assertEquals(2, l.addressToShow());
+	}
+
+	@Test
+	public void labelsAreTrimmedToOneShortLine() {
+		assertNull(XmrSubaddressLedger.cleanLabel(null));
+		assertNull(XmrSubaddressLedger.cleanLabel("   \n\t "));
+		assertEquals("Ferry fund",
+				XmrSubaddressLedger.cleanLabel("  Ferry \n\n fund  "));
+		assertEquals("ab", XmrSubaddressLedger.cleanLabel("a‮b"));
+		StringBuilder longer = new StringBuilder();
+		for (int i = 0; i < 60; i++) longer.append('x');
+		assertEquals(XmrSubaddressLedger.MAX_LABEL_LENGTH,
+				XmrSubaddressLedger.cleanLabel(longer.toString()).length());
+		String surrogates = "😀";
+		StringBuilder pairs = new StringBuilder();
+		for (int i = 0; i < 30; i++) pairs.append(surrogates);
+		String cut = XmrSubaddressLedger.cleanLabel(pairs.toString());
+		assertFalse(Character.isHighSurrogate(cut.charAt(cut.length() - 1)));
+	}
 }

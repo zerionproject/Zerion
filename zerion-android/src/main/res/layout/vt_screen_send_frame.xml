@@ -32,7 +32,9 @@
 			android:layout_weight="1" />
 
 		<TextView
+			android:id="@+id/xr_frame_pill"
 			style="@style/Zerion.Vault.Pill"
+			android:layout_marginStart="12dp"
 			android:text="@string/wallet_asset_monero" />
 
 	</LinearLayout>

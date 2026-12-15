@@ -47,13 +47,21 @@ public final class XmrSendUiState {
 	private final String[] txids;
 	@Nullable
 	public final XmrError error;
+	@Nullable
+	public final String walletError;
 
 	private XmrSendUiState(Kind kind, @Nullable Review review, String[] txids,
 			@Nullable XmrError error) {
+		this(kind, review, txids, error, null);
+	}
+
+	private XmrSendUiState(Kind kind, @Nullable Review review, String[] txids,
+			@Nullable XmrError error, @Nullable String walletError) {
 		this.kind = kind;
 		this.review = review;
 		this.txids = txids;
 		this.error = error;
+		this.walletError = walletError;
 	}
 
 	@Nullable
@@ -98,6 +106,13 @@ public final class XmrSendUiState {
 
 	public static XmrSendUiState failed(XmrError error) {
 		return new XmrSendUiState(Kind.FAILED, null, NO_TX, error);
+	}
+
+	public static XmrSendUiState failed(XmrError error,
+			@Nullable String walletError) {
+		String shown = walletError == null || walletError.trim().isEmpty()
+				? null : walletError.trim();
+		return new XmrSendUiState(Kind.FAILED, null, NO_TX, error, shown);
 	}
 
 	public static XmrSendUiState quarantined() {

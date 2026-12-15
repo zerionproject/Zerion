@@ -159,7 +159,9 @@ public class VaultScreenLayoutsTest {
 		int[] ids = {R.id.vt_receive_back, R.id.vt_receive_qr,
 				R.id.vt_receive_number, R.id.vt_receive_address,
 				R.id.vt_receive_copy, R.id.vt_receive_share,
-				R.id.vt_receive_new, R.id.vt_receive_previous};
+				R.id.vt_receive_new, R.id.vt_receive_previous,
+				R.id.xr_receive_pill, R.id.xr_receive_label,
+				R.id.xr_receive_label_layout};
 		for (int id : ids) assertNotNull(v.findViewById(id));
 	}
 
@@ -171,11 +173,12 @@ public class VaultScreenLayoutsTest {
 		View form = LayoutInflater.from(a).inflate(R.layout.dialog_xmr_send,
 				content, false);
 		content.addView(form);
-		int[] formIds = {R.id.xmr_send_available, R.id.xmr_til_address,
+		int[] formIds = {R.id.xr_frame_pill, R.id.xmr_til_address,
 				R.id.xmr_send_address, R.id.xmr_til_amount,
 				R.id.xmr_send_amount, R.id.xmr_send_equiv,
 				R.id.xmr_send_unit_toggle, R.id.xmr_send_paste,
 				R.id.xmr_pct_10, R.id.xmr_pct_25, R.id.xmr_pct_50,
+				R.id.xr_send_max, R.id.xr_send_type,
 				R.id.xmr_priority_toggle, R.id.xmr_prio_low,
 				R.id.xmr_prio_normal, R.id.xmr_prio_high,
 				R.id.vt_frame_back, R.id.vt_frame_primary,
@@ -186,19 +189,30 @@ public class VaultScreenLayoutsTest {
 		int[] reviewIds = {R.id.review_amount, R.id.review_to,
 				R.id.review_type, R.id.review_fee, R.id.review_total,
 				R.id.review_from, R.id.review_multi, R.id.review_password,
-				R.id.review_til_password, R.id.review_authorize_hint};
+				R.id.review_til_password, R.id.review_authorize_hint,
+				R.id.xr_review_priority, R.id.xr_review_priority_row,
+				R.id.xr_review_total_row, R.id.xr_review_password_card,
+				R.id.xr_review_all_note, R.id.xr_review_build_note};
 		for (int id : reviewIds) assertNotNull(review.findViewById(id));
+		assertEquals(View.VISIBLE, review.findViewById(
+				R.id.review_til_password).getVisibility());
+		assertTrue(((TextView) review.findViewById(R.id.review_password))
+				.getInputType() != 0);
 
 		View result = inflate(a, R.layout.fragment_xmr_send_result);
 		int[] resultIds = {R.id.result_badge, R.id.result_headline,
 				R.id.result_amount, R.id.result_subtext,
-				R.id.vt_result_status_card, R.id.result_txid_card,
+				R.id.vt_result_status_card,
 				R.id.result_primary, R.id.result_secondary};
 		for (int id : resultIds) assertNotNull(result.findViewById(id));
 		assertEquals(View.GONE, result.findViewById(
 				R.id.vt_result_status_card).getVisibility());
 		assertNotNull(inflate(a, R.layout.vt_row_send_status)
 				.findViewById(R.id.vt_status_value));
+		View txid = inflate(a, R.layout.xr_row_txid);
+		assertNotNull(txid.findViewById(R.id.xr_txid_value));
+		assertFalse(txid.findViewById(R.id.xr_txid_copy)
+				.getContentDescription().toString().isEmpty());
 		assertNotNull(inflate(a, R.layout.vt_screen_send_progress)
 				.findViewById(R.id.vt_progress_label));
 	}
