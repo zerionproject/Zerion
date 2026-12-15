@@ -23,7 +23,7 @@ three executors.
 |---|---|---|
 | `BtcWalletSettings` | `vault.wallet.btc` | The wallet settings document and its lock (`WalletStore.settingsLock`): `currency`, `priceRates`, `priceAt`, `recv`, `chg`, `btc.<id>.nm`, `privacy.<id>`, `pending.<id>`; the pending-send log and the coin privacy store of a wallet; moving the per-wallet records (`privacy`, `recv`, `chg`, `pending`, `btc`) to a new wallet id and removing them |
 | `BtcNodeRouting` | `vault.wallet.btc` | The node keys (`node`, `nodes`, `pins`), the default nodes, and the scan, broadcast and fallback endpoints for each routing mode |
-| `WalletCredential` | `vault.wallet.btc` | The wallet section credential record (`authType`, `authSalt`, `authHash`, `authIter`, `authFailures`), the PBKDF2 check and the failure throttle |
+| `WalletCredential` | `vault.wallet.btc` | The wallet section credential records, Bitcoin (`authType`, `authSalt`, `authHash`, `authIter`, `authFailures`) and Monero (the same fields with the prefix `xmrAuth`), the PBKDF2 check and the failure throttle |
 | `ProtectedNoteCodec` | `vault.crypto` | The protected note layout: version 2 written, versions 2 and 1 read |
 | `PasswordEntryCodec` | `vault.model` | The stored JSON shape of a password entry |
 | `SilentPaymentCoins` | `vault.wallet.btc` | The silent payment coins of the open wallet, behind one lock and tied to that wallet's id, so a scan or sweep never mixes coins of two wallets |

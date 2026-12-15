@@ -261,7 +261,7 @@ Zerion is designed to resist not only the network adversary but also examination
 | Tor client authorization | Tor v3 client auth, X25519 per contact and direction | one authorized service per device; `ADD_ONION ... Flags=Detach,V3Auth`; credentials non-permanent, re-fed after every Tor start |
 | Database | SQLCipher (AES-256) | schema version 72 |
 | Vault key derivation | Argon2id + keystore HMAC per guess + keystore-wrapped secret, HKDF-SHA256 | vault master 1 GiB / t=1, 512 MiB / t=2 or 256 MiB / t=3 by phone (128 MiB / t=6 where 256 MiB cannot be allocated); per-wallet 64 MiB / t=3 |
-| Duress password, Bitcoin section credential | PBKDF2-HMAC-SHA256 | 200 000 and 120 000 iterations |
+| Duress password, Bitcoin and Monero section credentials | PBKDF2-HMAC-SHA256 | 200 000 and 120 000 iterations |
 | Identifiers and fingerprints | SHA-256 | ML-KEM key-pair ids, TLS pins, transaction fingerprints, mesh discovery; SHA-512 in the Tor rendezvous derivation; SHA3-256 for the ML-KEM key-seed hash |
 | Wallet at-rest / native | AES-256-GCM; reproducible native build | random-nonce AEAD; Monero `wallet2` and Argon2 built from pinned source, per-ABI SHA-256 published |
 
