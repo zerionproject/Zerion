@@ -3684,4 +3684,8 @@
 	<string name="uw2_section_adopt_subtitle">Введите PIN-код или пароль ваших кошельков Bitcoin. Теперь он открывает и ваши кошельки Monero. Вы можете изменить его позже.</string>
 	<string name="uw2_section_storage_failed">Не удалось сохранить PIN-код или пароль. Попробуйте ещё раз.</string>
 	<string name="uw2_section_setup_refused">PIN-код или пароль уже задан. Введите его, чтобы открыть эти кошельки.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Введите PIN-код или пароль ваших кошельков Monero. Теперь он открывает и ваши кошельки Bitcoin. Вы можете изменить его позже.</string>
+	<string name="uw3_section_read_failed">Не удалось прочитать PIN-код или пароль. Попробуйте ещё раз.</string>
+	<string name="uw3_section_saved_enter">PIN-код или пароль сохранён. Введите его, чтобы открыть эти кошельки.</string>
+	<string name="uw3_section_enter_again">Кошельки не открылись. Введите PIN-код или пароль ещё раз.</string>
 </resources>

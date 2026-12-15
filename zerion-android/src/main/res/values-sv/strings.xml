@@ -3535,4 +3535,8 @@
 	<string name="uw2_section_adopt_subtitle">Ange PIN-koden eller lösenordet för dina Bitcoin-plånböcker. Från och med nu öppnar det även dina Monero-plånböcker. Du kan ändra det senare.</string>
 	<string name="uw2_section_storage_failed">PIN-koden eller lösenordet kunde inte sparas. Försök igen.</string>
 	<string name="uw2_section_setup_refused">En PIN-kod eller ett lösenord är redan inställt. Ange det för att öppna de här plånböckerna.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Ange PIN-koden eller lösenordet för dina Monero-plånböcker. Från och med nu öppnar det även dina Bitcoin-plånböcker. Du kan ändra det senare.</string>
+	<string name="uw3_section_read_failed">PIN-koden eller lösenordet kunde inte läsas. Försök igen.</string>
+	<string name="uw3_section_saved_enter">PIN-koden eller lösenordet är sparat. Ange det för att öppna de här plånböckerna.</string>
+	<string name="uw3_section_enter_again">Plånböckerna öppnades inte. Ange PIN-koden eller lösenordet igen.</string>
 </resources>

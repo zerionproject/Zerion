@@ -3539,4 +3539,8 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="uw2_section_adopt_subtitle">Voer de pincode of het wachtwoord van je Bitcoin-portemonnees in. Vanaf nu opent het ook je Monero-portemonnees. Je kunt het later wijzigen.</string>
 	<string name="uw2_section_storage_failed">De pincode of het wachtwoord kon niet worden opgeslagen. Probeer het opnieuw.</string>
 	<string name="uw2_section_setup_refused">Er is al een pincode of wachtwoord ingesteld. Voer het in om deze portemonnees te openen.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Voer de pincode of het wachtwoord van je Monero-portemonnees in. Vanaf nu opent het ook je Bitcoin-portemonnees. Je kunt het later wijzigen.</string>
+	<string name="uw3_section_read_failed">De pincode of het wachtwoord kon niet worden gelezen. Probeer het opnieuw.</string>
+	<string name="uw3_section_saved_enter">Je pincode of wachtwoord is opgeslagen. Voer het in om deze portemonnees te openen.</string>
+	<string name="uw3_section_enter_again">De portemonnees gingen niet open. Voer de pincode of het wachtwoord opnieuw in.</string>
 </resources>

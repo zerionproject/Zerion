@@ -3395,4 +3395,8 @@
 	<string name="uw2_section_adopt_subtitle">Masukkan PIN atau kata laluan dompet Bitcoin anda. Mulai sekarang ia juga membuka dompet Monero anda. Anda boleh menukarnya kemudian.</string>
 	<string name="uw2_section_storage_failed">PIN atau kata laluan tidak dapat disimpan. Cuba lagi.</string>
 	<string name="uw2_section_setup_refused">PIN atau kata laluan sudah ditetapkan. Masukkannya untuk membuka dompet ini.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Masukkan PIN atau kata laluan dompet Monero anda. Mulai sekarang ia juga membuka dompet Bitcoin anda. Anda boleh menukarnya kemudian.</string>
+	<string name="uw3_section_read_failed">PIN atau kata laluan tidak dapat dibaca. Cuba lagi.</string>
+	<string name="uw3_section_saved_enter">PIN atau kata laluan anda telah disimpan. Masukkannya untuk membuka dompet ini.</string>
+	<string name="uw3_section_enter_again">Dompet tidak dibuka. Masukkan PIN atau kata laluan sekali lagi.</string>
 </resources>

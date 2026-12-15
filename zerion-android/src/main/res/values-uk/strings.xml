@@ -3679,4 +3679,8 @@
 	<string name="uw2_section_adopt_subtitle">Введіть PIN-код або пароль Ваших гаманців Bitcoin. Відтепер він відкриває і Ваші гаманці Monero. Ви можете змінити його пізніше.</string>
 	<string name="uw2_section_storage_failed">Не вдалося зберегти PIN-код або пароль. Спробуйте ще раз.</string>
 	<string name="uw2_section_setup_refused">PIN-код або пароль уже встановлено. Введіть його, щоб відкрити ці гаманці.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Введіть PIN-код або пароль Ваших гаманців Monero. Відтепер він відкриває і Ваші гаманці Bitcoin. Ви можете змінити його пізніше.</string>
+	<string name="uw3_section_read_failed">Не вдалося прочитати PIN-код або пароль. Спробуйте ще раз.</string>
+	<string name="uw3_section_saved_enter">PIN-код або пароль збережено. Введіть його, щоб відкрити ці гаманці.</string>
+	<string name="uw3_section_enter_again">Гаманці не відкрилися. Введіть PIN-код або пароль ще раз.</string>
 </resources>

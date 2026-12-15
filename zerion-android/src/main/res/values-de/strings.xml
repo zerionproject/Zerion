@@ -3545,4 +3545,8 @@
 	<string name="uw2_section_adopt_subtitle">Gib die PIN oder das Passwort deiner Bitcoin-Wallets ein. Ab jetzt öffnet sie auch deine Monero-Wallets. Du kannst sie später ändern.</string>
 	<string name="uw2_section_storage_failed">Die PIN oder das Passwort konnte nicht gespeichert werden. Versuche es erneut.</string>
 	<string name="uw2_section_setup_refused">Eine PIN oder ein Passwort ist bereits festgelegt. Gib sie ein, um diese Wallets zu öffnen.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Gib die PIN oder das Passwort deiner Monero-Wallets ein. Ab jetzt öffnet sie auch deine Bitcoin-Wallets. Du kannst sie später ändern.</string>
+	<string name="uw3_section_read_failed">Die PIN oder das Passwort konnte nicht gelesen werden. Versuche es erneut.</string>
+	<string name="uw3_section_saved_enter">Deine PIN oder dein Passwort ist gespeichert. Gib sie ein, um diese Wallets zu öffnen.</string>
+	<string name="uw3_section_enter_again">Die Wallets wurden nicht geöffnet. Gib die PIN oder das Passwort erneut ein.</string>
 </resources>

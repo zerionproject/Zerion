@@ -3538,4 +3538,8 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="uw2_section_adopt_subtitle">Adja meg a Bitcoin-pénztárcái PIN-kódját vagy jelszavát. Mostantól a Monero-pénztárcáit is ez nyitja meg. Később módosíthatja.</string>
 	<string name="uw2_section_storage_failed">A PIN-kódot vagy a jelszót nem sikerült menteni. Próbálja újra.</string>
 	<string name="uw2_section_setup_refused">PIN-kód vagy jelszó már be van állítva. Adja meg a pénztárcák megnyitásához.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Adja meg a Monero-pénztárcái PIN-kódját vagy jelszavát. Mostantól a Bitcoin-pénztárcáit is ez nyitja meg. Később módosíthatja.</string>
+	<string name="uw3_section_read_failed">A PIN-kódot vagy a jelszót nem sikerült kiolvasni. Próbálja újra.</string>
+	<string name="uw3_section_saved_enter">A PIN-kód vagy a jelszó mentve van. Adja meg a pénztárcák megnyitásához.</string>
+	<string name="uw3_section_enter_again">A pénztárcák nem nyíltak meg. Adja meg újra a PIN-kódot vagy a jelszót.</string>
 </resources>

@@ -3540,4 +3540,8 @@
 	<string name="uw2_section_adopt_subtitle">Bitcoin cüzdanlarınızın PIN\'ini veya parolasını girin. Bundan sonra Monero cüzdanlarınızı da açar. Daha sonra değiştirebilirsiniz.</string>
 	<string name="uw2_section_storage_failed">PIN veya parola kaydedilemedi. Tekrar deneyin.</string>
 	<string name="uw2_section_setup_refused">Bir PIN veya parola zaten ayarlanmış. Bu cüzdanları açmak için girin.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Monero cüzdanlarınızın PIN\'ini veya parolasını girin. Bundan sonra Bitcoin cüzdanlarınızı da açar. Daha sonra değiştirebilirsiniz.</string>
+	<string name="uw3_section_read_failed">PIN veya parola okunamadı. Tekrar deneyin.</string>
+	<string name="uw3_section_saved_enter">PIN veya parolanız kaydedildi. Bu cüzdanları açmak için girin.</string>
+	<string name="uw3_section_enter_again">Cüzdanlar açılmadı. PIN veya parolayı tekrar girin.</string>
 </resources>

@@ -3535,4 +3535,8 @@
 	<string name="uw2_section_adopt_subtitle">შეიყვანეთ თქვენი Bitcoin საფულეების PIN ან პაროლი. ამიერიდან ის თქვენს Monero საფულეებსაც გახსნის. მოგვიანებით შეგიძლიათ შეცვალოთ.</string>
 	<string name="uw2_section_storage_failed">PIN-ის ან პაროლის შენახვა ვერ მოხერხდა. სცადეთ ხელახლა.</string>
 	<string name="uw2_section_setup_refused">PIN ან პაროლი უკვე დაყენებულია. შეიყვანეთ ის ამ საფულეების გასახსნელად.</string>
+	<string name="uw3_section_adopt_btc_subtitle">შეიყვანეთ თქვენი Monero საფულეების PIN ან პაროლი. ამიერიდან ის თქვენს Bitcoin საფულეებსაც გახსნის. მოგვიანებით შეგიძლიათ შეცვალოთ.</string>
+	<string name="uw3_section_read_failed">PIN-ის ან პაროლის წაკითხვა ვერ მოხერხდა. სცადეთ ხელახლა.</string>
+	<string name="uw3_section_saved_enter">PIN ან პაროლი შენახულია. შეიყვანეთ ის ამ საფულეების გასახსნელად.</string>
+	<string name="uw3_section_enter_again">საფულეები არ გაიხსნა. შეიყვანეთ PIN ან პაროლი ხელახლა.</string>
 </resources>

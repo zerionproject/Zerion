@@ -3527,4 +3527,8 @@ Umepoteza nenosiri.</string>
 	<string name="uw2_section_adopt_subtitle">Weka PIN au nenosiri la pochi zako za Bitcoin. Kuanzia sasa pia hufungua pochi zako za Monero. Unaweza kulibadilisha baadaye.</string>
 	<string name="uw2_section_storage_failed">Imeshindwa kuhifadhi PIN au nenosiri. Jaribu tena.</string>
 	<string name="uw2_section_setup_refused">PIN au nenosiri tayari limewekwa. Liweke ili kufungua pochi hizi.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Weka PIN au nenosiri la pochi zako za Monero. Kuanzia sasa pia hufungua pochi zako za Bitcoin. Unaweza kulibadilisha baadaye.</string>
+	<string name="uw3_section_read_failed">Imeshindwa kusoma PIN au nenosiri. Jaribu tena.</string>
+	<string name="uw3_section_saved_enter">PIN au nenosiri limehifadhiwa. Liweke ili kufungua pochi hizi.</string>
+	<string name="uw3_section_enter_again">Pochi hazikufunguka. Weka PIN au nenosiri tena.</string>
 </resources>

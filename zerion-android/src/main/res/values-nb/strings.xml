@@ -3538,4 +3538,8 @@
 	<string name="uw2_section_adopt_subtitle">Skriv inn PIN-koden eller passordet for Bitcoin-lommebøkene dine. Fra nå av åpner det også Monero-lommebøkene dine. Du kan endre det senere.</string>
 	<string name="uw2_section_storage_failed">Kunne ikke lagre PIN-koden eller passordet. Prøv igjen.</string>
 	<string name="uw2_section_setup_refused">En PIN-kode eller et passord er allerede satt. Skriv det inn for å åpne disse lommebøkene.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Skriv inn PIN-koden eller passordet for Monero-lommebøkene dine. Fra nå av åpner det også Bitcoin-lommebøkene dine. Du kan endre det senere.</string>
+	<string name="uw3_section_read_failed">Kunne ikke lese PIN-koden eller passordet. Prøv igjen.</string>
+	<string name="uw3_section_saved_enter">PIN-koden eller passordet er lagret. Skriv det inn for å åpne disse lommebøkene.</string>
+	<string name="uw3_section_enter_again">Lommebøkene ble ikke åpnet. Skriv inn PIN-koden eller passordet på nytt.</string>
 </resources>

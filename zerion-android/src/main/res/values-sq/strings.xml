@@ -3536,4 +3536,8 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="uw2_section_adopt_subtitle">Shkruaj PIN-in ose fjalëkalimin e portofoleve të tua Bitcoin. Tani e tutje ai hap edhe portofolet e tua Monero. Mund ta ndryshosh më vonë.</string>
 	<string name="uw2_section_storage_failed">PIN-i ose fjalëkalimi nuk u ruajt. Provo përsëri.</string>
 	<string name="uw2_section_setup_refused">Një PIN ose fjalëkalim është caktuar tashmë. Shkruaje për të hapur këto portofole.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Shkruaj PIN-in ose fjalëkalimin e portofoleve të tua Monero. Tani e tutje ai hap edhe portofolet e tua Bitcoin. Mund ta ndryshosh më vonë.</string>
+	<string name="uw3_section_read_failed">PIN-i ose fjalëkalimi nuk u lexua. Provo përsëri.</string>
+	<string name="uw3_section_saved_enter">PIN-i ose fjalëkalimi u ruajt. Shkruaje për të hapur këto portofole.</string>
+	<string name="uw3_section_enter_again">Portofolet nuk u hapën. Shkruaj përsëri PIN-in ose fjalëkalimin.</string>
 </resources>

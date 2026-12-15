@@ -3467,4 +3467,8 @@
 	<string name="uw2_section_adopt_subtitle">請輸入 Bitcoin 錢包的 PIN 或密碼。今後它也會用於開啟 Monero 錢包。你可以稍後變更。</string>
 	<string name="uw2_section_storage_failed">無法儲存 PIN 或密碼。請重試。</string>
 	<string name="uw2_section_setup_refused">已設定 PIN 或密碼。請輸入它以開啟這些錢包。</string>
+	<string name="uw3_section_adopt_btc_subtitle">請輸入 Monero 錢包的 PIN 或密碼。今後它也會用於開啟 Bitcoin 錢包。你可以稍後變更。</string>
+	<string name="uw3_section_read_failed">無法讀取 PIN 或密碼。請重試。</string>
+	<string name="uw3_section_saved_enter">PIN 或密碼已儲存。請輸入它以開啟這些錢包。</string>
+	<string name="uw3_section_enter_again">錢包未能開啟。請重新輸入 PIN 或密碼。</string>
 </resources>

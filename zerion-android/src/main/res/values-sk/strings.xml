@@ -3679,4 +3679,8 @@
 	<string name="uw2_section_adopt_subtitle">Zadajte PIN alebo heslo svojich peňaženiek Bitcoin. Odteraz otvára aj vaše peňaženky Monero. Môžete ho neskôr zmeniť.</string>
 	<string name="uw2_section_storage_failed">PIN alebo heslo sa nepodarilo uložiť. Skúste to znova.</string>
 	<string name="uw2_section_setup_refused">PIN alebo heslo je už nastavené. Zadajte ho na otvorenie týchto peňaženiek.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Zadajte PIN alebo heslo svojich peňaženiek Monero. Odteraz otvára aj vaše peňaženky Bitcoin. Môžete ho neskôr zmeniť.</string>
+	<string name="uw3_section_read_failed">PIN alebo heslo sa nepodarilo prečítať. Skúste to znova.</string>
+	<string name="uw3_section_saved_enter">PIN alebo heslo je uložené. Zadajte ho na otvorenie týchto peňaženiek.</string>
+	<string name="uw3_section_enter_again">Peňaženky sa neotvorili. Zadajte PIN alebo heslo znova.</string>
 </resources>

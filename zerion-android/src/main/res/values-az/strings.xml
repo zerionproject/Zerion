@@ -3467,4 +3467,8 @@
 	<string name="uw2_section_adopt_subtitle">Bitcoin pul kisələrinizin PIN və ya parolunu daxil edin. Bundan sonra o, Monero pul kisələrinizi də açır. Sonra dəyişə bilərsiniz.</string>
 	<string name="uw2_section_storage_failed">PIN və ya parolu saxlamaq mümkün olmadı. Yenidən cəhd edin.</string>
 	<string name="uw2_section_setup_refused">PIN və ya parol artıq təyin edilib. Bu pul kisələrini açmaq üçün onu daxil edin.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Monero pul kisələrinizin PIN və ya parolunu daxil edin. Bundan sonra o, Bitcoin pul kisələrinizi də açır. Sonra dəyişə bilərsiniz.</string>
+	<string name="uw3_section_read_failed">PIN və ya parolu oxumaq mümkün olmadı. Yenidən cəhd edin.</string>
+	<string name="uw3_section_saved_enter">PIN və ya parol saxlanıldı. Bu pul kisələrini açmaq üçün onu daxil edin.</string>
+	<string name="uw3_section_enter_again">Pul kisələri açılmadı. PIN və ya parolu yenidən daxil edin.</string>
 </resources>

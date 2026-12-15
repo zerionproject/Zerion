@@ -3471,4 +3471,8 @@
 	<string name="uw2_section_adopt_subtitle">请输入 Bitcoin 钱包的 PIN 或密码。今后它也会用于打开 Monero 钱包。你可以稍后更改。</string>
 	<string name="uw2_section_storage_failed">无法保存 PIN 或密码。请重试。</string>
 	<string name="uw2_section_setup_refused">已设置 PIN 或密码。请输入它以打开这些钱包。</string>
+	<string name="uw3_section_adopt_btc_subtitle">请输入 Monero 钱包的 PIN 或密码。今后它也会用于打开 Bitcoin 钱包。你可以稍后更改。</string>
+	<string name="uw3_section_read_failed">无法读取 PIN 或密码。请重试。</string>
+	<string name="uw3_section_saved_enter">PIN 或密码已保存。请输入它以打开这些钱包。</string>
+	<string name="uw3_section_enter_again">钱包未能打开。请重新输入 PIN 或密码。</string>
 </resources>

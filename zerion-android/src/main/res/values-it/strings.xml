@@ -3607,4 +3607,8 @@
 	<string name="uw2_section_adopt_subtitle">Inserisci il PIN o la password dei tuoi portafogli Bitcoin. D\'ora in poi apre anche i tuoi portafogli Monero. Puoi cambiarlo più tardi.</string>
 	<string name="uw2_section_storage_failed">Impossibile salvare il PIN o la password. Riprova.</string>
 	<string name="uw2_section_setup_refused">Un PIN o una password è già impostato. Inseriscilo per aprire questi portafogli.</string>
+	<string name="uw3_section_adopt_btc_subtitle">Inserisci il PIN o la password dei tuoi portafogli Monero. D\'ora in poi apre anche i tuoi portafogli Bitcoin. Puoi cambiarlo più tardi.</string>
+	<string name="uw3_section_read_failed">Impossibile leggere il PIN o la password. Riprova.</string>
+	<string name="uw3_section_saved_enter">Il PIN o la password è salvato. Inseriscilo per aprire questi portafogli.</string>
+	<string name="uw3_section_enter_again">I portafogli non si sono aperti. Inserisci di nuovo il PIN o la password.</string>
 </resources>

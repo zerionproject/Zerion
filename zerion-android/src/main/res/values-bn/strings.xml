@@ -3536,4 +3536,8 @@
 	<string name="uw2_section_adopt_subtitle">আপনার Bitcoin ওয়ালেটের PIN বা পাসওয়ার্ড লিখুন। এখন থেকে এটি আপনার Monero ওয়ালেটও খুলবে। পরে এটি পরিবর্তন করতে পারবেন।</string>
 	<string name="uw2_section_storage_failed">PIN বা পাসওয়ার্ড সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।</string>
 	<string name="uw2_section_setup_refused">একটি PIN বা পাসওয়ার্ড আগে থেকেই সেট করা আছে। এই ওয়ালেটগুলো খুলতে সেটি লিখুন।</string>
+	<string name="uw3_section_adopt_btc_subtitle">আপনার Monero ওয়ালেটের PIN বা পাসওয়ার্ড লিখুন। এখন থেকে এটি আপনার Bitcoin ওয়ালেটও খুলবে। পরে এটি পরিবর্তন করতে পারবেন।</string>
+	<string name="uw3_section_read_failed">PIN বা পাসওয়ার্ড পড়া যায়নি। আবার চেষ্টা করুন।</string>
+	<string name="uw3_section_saved_enter">আপনার PIN বা পাসওয়ার্ড সংরক্ষিত আছে। এই ওয়ালেটগুলো খুলতে সেটি লিখুন।</string>
+	<string name="uw3_section_enter_again">ওয়ালেটগুলো খোলেনি। PIN বা পাসওয়ার্ড আবার লিখুন।</string>
 </resources>

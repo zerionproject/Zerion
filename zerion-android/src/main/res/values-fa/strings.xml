@@ -3539,4 +3539,8 @@
 	<string name="uw2_section_adopt_subtitle">پین یا رمز عبور کیف پول‌های Bitcoin خود را وارد کنید. از این پس کیف پول‌های Monero شما را هم باز می‌کند. بعداً می‌توانید آن را تغییر دهید.</string>
 	<string name="uw2_section_storage_failed">ذخیره پین یا رمز عبور ممکن نشد. دوباره تلاش کنید.</string>
 	<string name="uw2_section_setup_refused">پین یا رمز عبور از قبل تنظیم شده است. برای باز کردن این کیف پول‌ها آن را وارد کنید.</string>
+	<string name="uw3_section_adopt_btc_subtitle">پین یا رمز عبور کیف پول‌های Monero خود را وارد کنید. از این پس کیف پول‌های Bitcoin شما را هم باز می‌کند. بعداً می‌توانید آن را تغییر دهید.</string>
+	<string name="uw3_section_read_failed">خواندن پین یا رمز عبور ممکن نشد. دوباره تلاش کنید.</string>
+	<string name="uw3_section_saved_enter">پین یا رمز عبور ذخیره شده است. برای باز کردن این کیف پول‌ها آن را وارد کنید.</string>
+	<string name="uw3_section_enter_again">کیف پول‌ها باز نشدند. پین یا رمز عبور را دوباره وارد کنید.</string>
 </resources>
