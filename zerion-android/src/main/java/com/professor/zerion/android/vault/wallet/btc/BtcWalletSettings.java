@@ -398,31 +398,37 @@ public final class BtcWalletSettings {
 		return new PendingLog() {
 			@Override
 			public List<PendingTx> all() {
-				List<PendingTx> out = new ArrayList<>();
 				try {
-					JSONObject byWallet = read().optJSONObject("pending");
-					if (byWallet == null) {
-						return out;
-					}
-					JSONArray arr = byWallet.optJSONArray(walletId);
-					if (arr == null) {
-						return out;
-					}
-					for (int i = 0; i < arr.length(); i++) {
-						JSONObject r = arr.getJSONObject(i);
-						List<String> ops = new ArrayList<>();
-						JSONArray oa = r.optJSONArray("outpoints");
-						if (oa != null) {
-							for (int j = 0; j < oa.length(); j++) {
-								ops.add(oa.getString(j));
-							}
-						}
-						out.add(new PendingTx(r.optString("id"),
-								r.optString("txid"), r.optString("rawHex"), ops,
-								r.optString("state"), r.optLong("createdAt"),
-								r.optLong("netSat")));
-					}
+					return allOrThrow();
 				} catch (Throwable ignored) {
+					return new ArrayList<>();
+				}
+			}
+
+			@Override
+			public List<PendingTx> allOrThrow() throws Exception {
+				List<PendingTx> out = new ArrayList<>();
+				JSONObject byWallet = read().optJSONObject("pending");
+				if (byWallet == null) {
+					return out;
+				}
+				JSONArray arr = byWallet.optJSONArray(walletId);
+				if (arr == null) {
+					return out;
+				}
+				for (int i = 0; i < arr.length(); i++) {
+					JSONObject r = arr.getJSONObject(i);
+					List<String> ops = new ArrayList<>();
+					JSONArray oa = r.optJSONArray("outpoints");
+					if (oa != null) {
+						for (int j = 0; j < oa.length(); j++) {
+							ops.add(oa.getString(j));
+						}
+					}
+					out.add(new PendingTx(r.optString("id"),
+							r.optString("txid"), r.optString("rawHex"), ops,
+							r.optString("state"), r.optLong("createdAt"),
+							r.optLong("netSat")));
 				}
 				return out;
 			}

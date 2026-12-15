@@ -968,6 +968,36 @@ public class WalletSectionCycleTest {
 		assertTrue(vm.walletSessionValid());
 	}
 
+	@Test
+	public void aCloseDuringTheOpenWorkLeavesNothingBehind() throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "section-pass");
+		String id = rig.createWallet(vm, "Own");
+		settle();
+		java.util.concurrent.atomic.AtomicBoolean armed =
+				new java.util.concurrent.atomic.AtomicBoolean(false);
+		Thread[] opener = {null};
+		org.mockito.Mockito.doAnswer(a -> {
+			if (armed.get() && Thread.currentThread() != opener[0]
+					&& Thread.currentThread().getName().startsWith("pool")) {
+				opener[0] = Thread.currentThread();
+				armed.set(false);
+				vm.closeBtcWallet();
+			}
+			return rig.vault.list();
+		}).when(rig.vault.manager).listItems();
+		armed.set(true);
+		vm.openBtcWallet(id, null);
+		settle();
+		assertTrue("the close ran inside the open work", opener[0] != null);
+		assertNull(VaultViewModelRig.field(vm, "openBtc"));
+		assertNull(VaultViewModelRig.field(vm, "currentWalletId"));
+		assertNull(vm.getWalletOpened().getValue());
+		assertNull(((androidx.lifecycle.LiveData<?>) VaultViewModelRig.field(vm,
+				"btcReceiveAddress")).getValue());
+	}
+
 	private static java.util.concurrent.Executor walletExecutor()
 			throws Exception {
 		java.lang.reflect.Field f =

@@ -139,15 +139,28 @@ public final class SilentPaymentScanner {
 		return out;
 	}
 
+	public interface OpenCheck {
+		void require() throws IOException;
+	}
+
 	public static List<Found> scanBlock(String base, int height, byte[] scanPriv,
 			byte[] spendPub, String isolationTag, Fetcher fetcher)
 			throws IOException {
+		return scanBlock(base, height, scanPriv, spendPub, isolationTag,
+				fetcher, () -> {
+				});
+	}
+
+	public static List<Found> scanBlock(String base, int height, byte[] scanPriv,
+			byte[] spendPub, String isolationTag, Fetcher fetcher,
+			OpenCheck open) throws IOException {
 		List<Found> found = new ArrayList<>();
 		List<String> tweaks = tweaks(document(fetcher.get(
 				url(base, "tweaks/" + height), isolationTag), height), height);
 		if (tweaks.isEmpty()) {
 			return found;
 		}
+		open.require();
 		List<Candidate> candidates = candidates(document(fetcher.get(
 				url(base, "utxos/" + height), isolationTag), height), height);
 		List<byte[]> outXonlys = new ArrayList<>();
@@ -160,6 +173,7 @@ public final class SilentPaymentScanner {
 
 		for (String twHex : tweaks) {
 			List<SilentPayment.Detected> detected;
+			open.require();
 			try {
 				detected = SilentPayment.scanWithTweak(hexToBytes(twHex),
 						scanPriv, spendPub, outXonlys);

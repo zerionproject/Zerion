@@ -53,8 +53,10 @@ public class BtcWallet {
 			"No unspent silent payments found";
 	public static final String ERR_AMOUNT_AFTER_FEE =
 			"Amount is too low to send after the fee";
-	static final String ERR_PLAN_CHANGED =
+	public static final String ERR_PLAN_CHANGED =
 			"The transaction changed; review again";
+	public static final String ERR_PENDING_UNREADABLE =
+			"The payment records could not be read";
 	public static final String ERR_NOT_RECORDED =
 			"The payment could not be recorded; nothing was sent";
 
@@ -386,9 +388,16 @@ public class BtcWallet {
 				minChangeProbe));
 	}
 
+	private final Object cacheLock = new Object();
+	private long cacheGeneration = 0;
+
 	private synchronized ScanResult doScan(int receiveBound, int changeBound)
 			throws IOException {
 		requireOpen();
+		long generation;
+		synchronized (cacheLock) {
+			generation = cacheGeneration;
+		}
 		try (ElectrumRpc c = openScan()) {
 			List<OwnedUtxo> utxos = new ArrayList<>();
 			List<ElectrumClient.HistItem> history = new ArrayList<>();
@@ -441,7 +450,9 @@ public class BtcWallet {
 					freshReceive,
 					keys.changeAddress(freshChange),
 					freshChange, history, utxos, owned, usedReceive);
-			lastScan = result;
+			synchronized (cacheLock) {
+				if (cacheGeneration == generation) lastScan = result;
+			}
 			return result;
 		}
 	}
@@ -452,7 +463,39 @@ public class BtcWallet {
 	}
 
 	public void invalidateCachedScan() {
-		lastScan = null;
+		synchronized (cacheLock) {
+			cacheGeneration++;
+			lastScan = null;
+		}
+	}
+
+	private Set<String> heldOutpoints() throws IOException {
+		List<PendingTx> all;
+		try {
+			all = pendingLog.allOrThrow();
+		} catch (Exception unreadable) {
+			throw new IOException(ERR_PENDING_UNREADABLE, unreadable);
+		}
+		Set<String> held = new java.util.HashSet<>();
+		for (PendingTx p : all) {
+			if (!PendingTx.FAILED.equals(p.state)) held.addAll(p.outpoints);
+		}
+		return held;
+	}
+
+	private ScanResult withoutHeld(ScanResult scan) throws IOException {
+		Set<String> held = heldOutpoints();
+		if (held.isEmpty()) return scan;
+		List<OwnedUtxo> free = new ArrayList<>();
+		long total = 0;
+		for (OwnedUtxo u : scan.utxos) {
+			if (held.contains(u.txHash + ":" + u.txPos)) continue;
+			free.add(u);
+			total += u.value;
+		}
+		return new ScanResult(total, scan.receiveAddress, scan.receiveIndex,
+				scan.changeAddress, scan.changeIndex, scan.history, free,
+				scan.ownedAddresses, scan.usedReceiveIndexes);
 	}
 
 	private int[] probeChain(ElectrumRpc c, boolean change, int bound,
@@ -1080,12 +1123,13 @@ public class BtcWallet {
 				manualOutpoints, allowClusterMerge);
 	}
 
-	public SendPlan planSend(ScanResult scan, String toAddress, long amountSat,
+	public SendPlan planSend(ScanResult cached, String toAddress, long amountSat,
 			double feeRate, boolean sweep, @Nullable Set<String> manualOutpoints,
 			boolean allowClusterMerge) throws IOException {
 		if (!BtcKeys.isValidAddress(toAddress)) {
 			throw new IOException(ERR_INVALID_ADDRESS);
 		}
+		ScanResult scan = withoutHeld(cached);
 		if (!sweep && !BtcAmounts.sendable(amountSat)) {
 			throw new IOException(ERR_AMOUNT_RANGE);
 		}
@@ -1385,8 +1429,10 @@ public class BtcWallet {
 			pendingLog.put(pending);
 		} catch (Throwable notSaved) {
 			closeQuietly(c);
+			safePut(pending.withState(PendingTx.FAILED));
 			throw new IOException(ERR_NOT_RECORDED, notSaved);
 		}
+		invalidateCachedScan();
 		if (isClosed()) {
 			closeQuietly(c);
 			safePut(pending.withState(PendingTx.FAILED));
@@ -1473,7 +1519,7 @@ public class BtcWallet {
 				requireOpen();
 				found.addAll(SilentPaymentScanner.scanBlock(oracle, h, scanPriv,
 						spendPub, TorIsolation.silentPayment(isolationTag),
-						spFetcher));
+						spFetcher, this::requireOpen));
 				scannedTo = h;
 			}
 			requireOpen();
@@ -1567,10 +1613,12 @@ public class BtcWallet {
 		double rate = sanitizeRate(feeRate);
 		List<String> outpoints = new ArrayList<>();
 		requireOpen();
+		Set<String> held = heldOutpoints();
 		try (ElectrumRpc c = openScan()) {
 			List<SilentPaymentScanner.Found> unspent = new ArrayList<>();
 			List<byte[]> scripts = new ArrayList<>();
 			for (SilentPaymentScanner.Found u : found) {
+				if (held.contains(u.txid + ":" + u.vout)) continue;
 				byte[] spk = new byte[2 + u.xonly.length];
 				spk[0] = 0x51;
 				spk[1] = 0x20;

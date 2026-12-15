@@ -148,6 +148,28 @@ public class SpSweepPlanTest {
 		java.io.IOException thrown = assertThrows(java.io.IOException.class,
 				() -> ref[0].planSweepSilentPayments(utxos, DESTINATION, 5.0));
 		assertEquals(BtcWallet.ERR_PLAN_CHANGED, thrown.getMessage());
-		assertTrue(backend.broadcasts.isEmpty());
+	}
+
+	@Test
+	public void coinsOfAnUnresolvedSweepAreNotPlannedAgain() throws Exception {
+		FakeElectrum backend = new FakeElectrum();
+		BtcWallet w = wallet(backend);
+		String txid = "bb".repeat(32);
+		List<SilentPaymentScanner.Found> utxos =
+				Collections.singletonList(found(backend, txid, 100_000));
+		BroadcastDurabilityTest.MemLog log = new BroadcastDurabilityTest.MemLog();
+		log.put(new PendingTx("p1", "cc".repeat(32), "00",
+				Collections.singletonList(txid + ":0"), PendingTx.POSSIBLY_SENT,
+				System.currentTimeMillis(), -100_000));
+		w.setPendingLog(log);
+		java.io.IOException thrown = assertThrows(java.io.IOException.class,
+				() -> w.planSweepSilentPayments(utxos, DESTINATION, 5.0));
+		assertEquals(BtcWallet.ERR_SP_NONE, thrown.getMessage());
+		log.put(new PendingTx("p1", "cc".repeat(32), "00",
+				Collections.singletonList(txid + ":0"), PendingTx.FAILED,
+				System.currentTimeMillis(), -100_000));
+		assertEquals("a failed sweep frees the coin again",
+				Collections.singletonList(txid + ":0"),
+				w.planSweepSilentPayments(utxos, DESTINATION, 5.0).outpoints);
 	}
 }

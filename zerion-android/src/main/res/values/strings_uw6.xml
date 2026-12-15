@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+	<string name="uw6_plan_changed">The payment changed or the wallet closed. Nothing was sent. Review it again.</string>
+	<string name="uw6_pending_unreadable">Could not read the record of earlier payments, so nothing was sent. Try again.</string>
+</resources>

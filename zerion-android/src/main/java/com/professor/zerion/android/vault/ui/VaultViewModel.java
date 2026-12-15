@@ -75,6 +75,9 @@ public class VaultViewModel extends AndroidViewModel {
 		WALLET_ERRORS.put(BtcWallet.ERR_SP_NONE, R.string.wallet_err_sp_none);
 		WALLET_ERRORS.put(BtcWallet.ERR_AMOUNT_AFTER_FEE, R.string.wallet_err_amount_after_fee);
 		WALLET_ERRORS.put(BtcWallet.ERR_NOT_RECORDED, R.string.uw5_send_not_recorded);
+		WALLET_ERRORS.put(BtcWallet.ERR_PLAN_CHANGED, R.string.uw6_plan_changed);
+		WALLET_ERRORS.put(BtcWallet.ERR_PENDING_UNREADABLE,
+				R.string.uw6_pending_unreadable);
 	}
 
 	public enum VaultState {
@@ -895,7 +898,10 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	public void cancelSpSweep() {
-		lastSpSweepReview = null;
+		synchronized (sendGate) {
+			sendEpoch++;
+			lastSpSweepReview = null;
+		}
 		WALLET_EXECUTOR.execute(spSweepGate::clear);
 	}
 

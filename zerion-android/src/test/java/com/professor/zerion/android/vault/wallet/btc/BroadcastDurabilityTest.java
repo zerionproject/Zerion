@@ -347,4 +347,63 @@ public class BroadcastDurabilityTest {
 		assertEquals("the coins stay held after a relock", 0,
 				wallet(e, log).scan().balanceSat);
 	}
+
+	@Test
+	public void aStaleScanNeverMakesAPendingInputSpendable()
+			throws IOException {
+		FakeElectrum e = new FakeElectrum();
+		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
+		MemLog log = new MemLog();
+		BtcWallet w = wallet(e, log);
+		BtcWallet.ScanResult stale = w.scan();
+		assertEquals(100000, stale.balanceSat);
+		log.put(new PendingTx("p1", "6".repeat(64), "00",
+				Arrays.asList(outpoint0()), PendingTx.BROADCASTING,
+				System.currentTimeMillis(), -100000));
+		IOException thrown = assertThrows(IOException.class,
+				() -> w.planSend(stale, DEST, 40000, 2.0, false, null, false));
+		assertFalse(thrown instanceof BroadcastUncertainException);
+		assertTrue(e.broadcasts.isEmpty());
+	}
+
+	@Test
+	public void anUnreadableRecordListStopsPlanning() {
+		FakeElectrum e = new FakeElectrum();
+		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
+		MemLog log = new MemLog() {
+			@Override
+			public List<PendingTx> allOrThrow() throws Exception {
+				throw new Exception("disk");
+			}
+		};
+		BtcWallet w = wallet(e, log);
+		IOException thrown = assertThrows(IOException.class,
+				() -> w.planSend(DEST, 40000, 2.0, false, null, false));
+		assertEquals(BtcWallet.ERR_PENDING_UNREADABLE, thrown.getMessage());
+	}
+
+	@Test
+	public void aScanThatStartedBeforeAnInvalidateIsNotCached()
+			throws Exception {
+		FakeElectrum e = new FakeElectrum();
+		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
+		BtcWallet[] ref = {null};
+		boolean[] once = {true};
+		MemLog log = new MemLog() {
+			@Override
+			public List<PendingTx> all() {
+				if (once[0] && ref[0] != null) {
+					once[0] = false;
+					ref[0].invalidateCachedScan();
+				}
+				return super.all();
+			}
+		};
+		ref[0] = wallet(e, log);
+		ref[0].scan();
+		assertEquals("the older scan does not overwrite the reset", null,
+				ref[0].cachedScan());
+		ref[0].scan();
+		assertTrue(ref[0].cachedScan() != null);
+	}
 }

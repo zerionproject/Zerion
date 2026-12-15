@@ -162,4 +162,26 @@ public class BtcWalletSettingsTest {
 		assertTrue(cached.at >= before);
 		assertEquals("CHF", settings.read().getString("currency"));
 	}
+
+	@Test
+	public void aBroadcastingRecordSurvivesARestartAndHoldsItsCoins()
+			throws Exception {
+		String mnemonic = "abandon abandon abandon abandon abandon abandon "
+				+ "abandon abandon abandon abandon abandon about";
+		String tx0 = "2".repeat(64);
+		settings.pendingLog("walletA").put(new PendingTx("p1", "7".repeat(64),
+				"00", java.util.Collections.singletonList(tx0 + ":0"),
+				PendingTx.BROADCASTING, System.currentTimeMillis(), -100000));
+		BtcWalletSettings restarted =
+				new BtcWalletSettings(new WalletStore(vault.manager));
+		PendingLog log = restarted.pendingLog("walletA");
+		assertEquals(PendingTx.BROADCASTING, log.allOrThrow().get(0).state);
+		FakeElectrum e = new FakeElectrum();
+		e.addUtxo(TestKeys.scriptHash(mnemonic, 0, 0), tx0, 0, 100000);
+		BtcWallet w = new BtcWallet(mnemonic.toCharArray(), 0, 9999, "host",
+				50001, "walletA", new FakeElectrum.RecordingFactory(e),
+				(url, tag) -> null);
+		w.setPendingLog(log);
+		assertEquals("the recorded coins stay held", 0, w.scan().balanceSat);
+	}
 }
