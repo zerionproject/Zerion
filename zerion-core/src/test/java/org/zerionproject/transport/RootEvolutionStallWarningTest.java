@@ -296,14 +296,15 @@ public class RootEvolutionStallWarningTest {
 	}
 
 	@Test(timeout = 120_000)
-	public void aConnectionOnWhichNoRenewalWasDueClearsTheOutOfSyncMarkOnly()
+	public void aConnectionOnWhichNoRenewalWasDueLeavesTheOutOfSyncMark()
 			throws Exception {
 		meetOnce();
 		alice.store.markOutOfSync(BOB, true);
 		assertTrue(bed.exchange(alice, bob));
 		assertEquals("a renewal ran although none was due", 1,
 				alice.keys().getEpoch());
-		assertFalse(alice.store.isOutOfSync(BOB));
+		assertTrue("a connection that renewed nothing cleared the mark",
+				alice.store.isOutOfSync(BOB));
 		assertEquals(0, alice.store.stalls(BOB)[0]);
 
 		bed.passTime();
@@ -315,7 +316,7 @@ public class RootEvolutionStallWarningTest {
 				bed.exchange(alice, bob));
 		bob.store.paused = false;
 		assertEquals(1, alice.keys().getEpoch());
-		assertFalse("a side that says it is paused is in sync",
+		assertTrue("a side that says it is paused renewed nothing",
 				alice.store.isOutOfSync(BOB));
 		assertEquals("a paused connection is no renewal", 1,
 				alice.store.stalls(BOB)[0]);
@@ -343,9 +344,8 @@ public class RootEvolutionStallWarningTest {
 		assertEquals(1, alice.keys().getEpoch());
 		assertEquals(0, alice.store.stalls(BOB)[0]);
 		assertFalse(alice.store.isNotRenewing(BOB));
-		assertFalse("with a peer that does not promise to renew, a"
-						+ " connection that authenticates is all there is",
-				alice.store.isOutOfSync(BOB));
+		assertTrue("a connection that authenticated but renewed nothing"
+						+ " cleared the mark", alice.store.isOutOfSync(BOB));
 	}
 
 	@Test
@@ -436,7 +436,7 @@ public class RootEvolutionStallWarningTest {
 		greeted.close();
 		assertEquals("a peer of an earlier release that greeted is not"
 				+ " counted", 1, alice.store.stalls(BOB)[0]);
-		assertFalse("such a connection is in sync as before",
+		assertTrue("a greeting that renews nothing cleared the mark",
 				alice.store.isOutOfSync(BOB));
 		assertFalse(alice.store.peerEnforces(BOB));
 	}
@@ -472,7 +472,7 @@ public class RootEvolutionStallWarningTest {
 						+ " counted when the surviving one ended", 0,
 				alice.store.stalls(BOB)[0]);
 		assertFalse(alice.store.isNotRenewing(BOB));
-		assertFalse("the surviving connection greeted and is in sync",
+		assertTrue("the surviving connection greeted but renewed nothing",
 				alice.store.isOutOfSync(BOB));
 		h.releaseSession(ALICE_SEES_BOB, TorConstants.ID);
 		h.releaseSession(ALICE_SEES_BOB, TorConstants.ID);
@@ -534,7 +534,7 @@ public class RootEvolutionStallWarningTest {
 		assertEquals("the connection this side closed as redundant was"
 						+ " counted when the surviving one ended", 0,
 				alice.store.stalls(BOB)[0]);
-		assertFalse(alice.store.isOutOfSync(BOB));
+		assertTrue(alice.store.isOutOfSync(BOB));
 		h.releaseSession(ALICE_SEES_BOB, TorConstants.ID);
 		h.releaseSession(ALICE_SEES_BOB, TorConstants.ID);
 
@@ -893,7 +893,7 @@ public class RootEvolutionStallWarningTest {
 	}
 
 	@Test
-	public void aPausedSideClearsTheOutOfSyncMarkOnlyOnThePeersGreeting() {
+	public void aPausedSideKeepsTheOutOfSyncMarkAlsoOnThePeersGreeting() {
 		RootEvolutionManager m = manager(alice);
 		m.evolved(BOB);
 		alice.store.setPeerEvolves(BOB);
@@ -914,8 +914,8 @@ public class RootEvolutionStallWarningTest {
 			assertEquals("a paused side counted a connection", 0,
 					alice.store.stalls(BOB)[0]);
 			greetedAndEnded(m, renews ? FLAG_ENFORCES_EVOLUTION : 0);
-			assertFalse("a paused side that got the peer's greeting is in"
-					+ " sync", alice.store.isOutOfSync(BOB));
+			assertTrue("a greeting that renews nothing cleared the mark",
+					alice.store.isOutOfSync(BOB));
 			assertEquals("a paused side counted a connection", 0,
 					alice.store.stalls(BOB)[0]);
 		}
@@ -923,7 +923,7 @@ public class RootEvolutionStallWarningTest {
 	}
 
 	@Test
-	public void aContactThatNeverGreetedIsInSyncOnceItsStreamAuthenticates() {
+	public void aContactThatNeverGreetedLeavesTheMarkWhenItsStreamAuthenticates() {
 		RootEvolutionManager m = manager(alice);
 		assertEquals(0, alice.keys().getEpoch());
 		for (boolean paused : new boolean[] {false, true}) {
@@ -938,9 +938,8 @@ public class RootEvolutionStallWarningTest {
 			assertTrue("a connection on which nothing authenticated cleared"
 					+ " the out of sync mark", alice.store.isOutOfSync(BOB));
 			endedBeforeTheGreeting(m);
-			assertFalse("with a contact that never greeted, a connection"
-							+ " that authenticates is all there is",
-					alice.store.isOutOfSync(BOB));
+			assertTrue("a stream that authenticated but renewed nothing"
+					+ " cleared the mark", alice.store.isOutOfSync(BOB));
 			assertEquals(0, alice.store.stalls(BOB)[0]);
 		}
 		assertFalse(alice.store.peerEvolves(BOB));

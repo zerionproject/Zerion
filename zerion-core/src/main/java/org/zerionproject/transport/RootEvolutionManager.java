@@ -43,15 +43,20 @@ public class RootEvolutionManager {
 
 	public static final int OUT_OF_SYNC_AFTER = 6;
 
-	public static final int NOT_RENEWING_AFTER_CONNECTIONS = 6;
+	public static final int NOT_RENEWING_AFTER_CONNECTIONS =
+			KeyProgress.NOT_RENEWING_AFTER_CONNECTIONS;
 
-	public static final long NOT_RENEWING_AFTER_MS = 60 * 60_000L;
+	public static final long NOT_RENEWING_AFTER_MS =
+			KeyProgress.NOT_RENEWING_AFTER_MS;
 
-	public static final int NOT_RENEWING_AFTER_MS_MIN_CONNECTIONS = 3;
+	public static final int NOT_RENEWING_AFTER_MS_MIN_CONNECTIONS =
+			KeyProgress.NOT_RENEWING_AFTER_MS_MIN_CONNECTIONS;
 
-	public static final long NOT_RENEWING_AFTER_LONG_MS = 24 * 60 * 60_000L;
+	public static final long NOT_RENEWING_AFTER_LONG_MS =
+			KeyProgress.NOT_RENEWING_AFTER_LONG_MS;
 
-	public static final int NOT_RENEWING_AFTER_LONG_MS_MIN_CONNECTIONS = 2;
+	public static final int NOT_RENEWING_AFTER_LONG_MS_MIN_CONNECTIONS =
+			KeyProgress.NOT_RENEWING_AFTER_LONG_MS_MIN_CONNECTIONS;
 
 	public static final long PEER_PAUSE_MEMORY_MS = 24 * 60 * 60_000L;
 
@@ -333,17 +338,8 @@ public class RootEvolutionManager {
 	}
 
 	void connectionEnded(ContactId c, boolean renewalOutstanding) {
-		connectionEnded(c, true, renewalOutstanding);
-	}
-
-	void connectionEnded(ContactId c, boolean peerKeysConfirmed,
-			boolean renewalOutstanding) {
 		boolean stalled = stalledBeside.remove(c.getInt())
 				|| renewalOutstanding;
-		if (peerKeysConfirmed && !renewalOutstanding
-				&& store.isOutOfSync(c)) {
-			store.markOutOfSync(c, false);
-		}
 		if (!stalled) return;
 		long now = now();
 		long[] stalls = store.stalls(c);
@@ -357,17 +353,38 @@ public class RootEvolutionManager {
 		if (count == 0 || pausedSince) since = now;
 		if (count < Integer.MAX_VALUE) count++;
 		store.setStalls(c, (int) count, since);
-		if (notRenewing(count, since, now)) store.markNotRenewing(c, true);
+		if (KeyProgress.notRenewingByStalls(count, since, now)) {
+			store.markNotRenewing(c, true);
+		}
 	}
 
-	private static boolean notRenewing(long count, long firstStalledAt,
-			long countedAt) {
-		long elapsed = countedAt - firstStalledAt;
-		return count >= NOT_RENEWING_AFTER_CONNECTIONS
-				|| (count >= NOT_RENEWING_AFTER_MS_MIN_CONNECTIONS
-				&& elapsed >= NOT_RENEWING_AFTER_MS)
-				|| (count >= NOT_RENEWING_AFTER_LONG_MS_MIN_CONNECTIONS
-				&& elapsed >= NOT_RENEWING_AFTER_LONG_MS);
+	void pendingStored(ContactId c, long fromEpoch) {
+		KeyProgress p = store.progress(c);
+		if (p == null) return;
+		KeyProgress next = p.pendingStored(now(), fromEpoch + 1);
+		if (next != p) store.saveProgress(c, next);
+	}
+
+	void keyProgressEnded(ContactId c, boolean owed,
+			KeyProgress.RatchetReport ratchet) {
+		if (!owed && ratchet.isEmpty()) return;
+		KeyProgress p = store.progress(c);
+		if (p == null) return;
+		long now = now();
+		KeyProgress next = p.connectionEnded(now, owed, owed && isDue(c),
+				ratchet);
+		store.saveProgress(c, next);
+		if (owed && next.rootStalledAt(now)) store.markNotRenewing(c, true);
+		if (ratchet.completed()) {
+			if (p.isRatchetStalled()) store.markRatchetStalled(c, false);
+		} else if (ratchet.counted() && next.ratchetStalledAt(now)) {
+			store.markRatchetStalled(c, true);
+		}
+	}
+
+	@Nullable
+	public KeyProgress progress(ContactId c) {
+		return store.progress(c);
 	}
 
 	RootKeyStore getStore() {
@@ -441,9 +458,22 @@ public class RootEvolutionManager {
 		peerPauses.remove(c.getInt());
 		pausedInRun.remove(c.getInt());
 		store.renewed(c, now);
+		renewedProgress(c, now);
 		Set<RootEvolution> set = watchers.get(c.getInt());
 		if (set == null) return;
 		for (RootEvolution e : set) e.onEvolved();
+	}
+
+	private void renewedProgress(ContactId c, long now) {
+		KeyProgress p = store.progress(c);
+		if (p == null) return;
+		long epoch = -1;
+		ContactRootKeys keys = store.load(c);
+		if (keys != null) {
+			epoch = keys.getEpoch();
+			keys.clear();
+		}
+		store.saveProgress(c, p.renewed(now, epoch));
 	}
 
 	@Nullable

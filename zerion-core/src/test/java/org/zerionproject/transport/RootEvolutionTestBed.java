@@ -12,6 +12,7 @@ import org.zerionproject.core.api.crypto.pcs.Mode3FullRatchet;
 import org.zerionproject.core.api.crypto.pcs.PcsRatchet;
 import org.zerionproject.core.api.plugin.TorConstants;
 import org.zerionproject.core.api.plugin.TransportId;
+import org.zerionproject.core.api.settings.Settings;
 import org.zerionproject.core.api.sync.Priority;
 import org.zerionproject.core.crypto.AuthenticatedCipher;
 import org.zerionproject.core.crypto.XSalsa20Poly1305AuthenticatedCipher;
@@ -152,7 +153,55 @@ final class RootEvolutionTestBed {
 			stalls.remove(id);
 			notRenewing.remove(id);
 			updateRequired.remove(id);
+			progressSettings.remove(id);
+			ratchetStalled.remove(id);
 			removed.add(id);
+		}
+
+		private final Map<Integer, Settings> progressSettings =
+				new java.util.concurrent.ConcurrentHashMap<>();
+		private final java.util.Set<Integer> ratchetStalled =
+				java.util.concurrent.ConcurrentHashMap.newKeySet();
+		final AtomicInteger ratchetStalledRaised = new AtomicInteger();
+
+		@Override
+		public synchronized KeyProgress progress(ContactId c) {
+			int id = c.getInt();
+			Settings s = new Settings();
+			Settings saved = progressSettings.get(id);
+			if (saved != null) s.putAll(saved);
+			s.putLong(EVOLVED_AT_KEY_PREFIX + id, evolvedAt(c));
+			long[] st = stalls(c);
+			s.putInt(STALLS_KEY_PREFIX + id, (int) st[0]);
+			s.putLong(STALLED_SINCE_KEY_PREFIX + id, st[1]);
+			s.putBoolean(OUT_OF_SYNC_KEY_PREFIX + id, isOutOfSync(c));
+			s.putBoolean(NOT_RENEWING_KEY_PREFIX + id, isNotRenewing(c));
+			s.putBoolean(KeyProgress.RATCHET_STALLED_KEY_PREFIX + id,
+					isRatchetStalled(c));
+			return KeyProgress.read(s, id);
+		}
+
+		@Override
+		public synchronized void saveProgress(ContactId c, KeyProgress p) {
+			Settings s = new Settings();
+			p.writeProgress(s, c.getInt());
+			progressSettings.put(c.getInt(), s);
+		}
+
+		@Override
+		public void markRatchetStalled(ContactId c, boolean flag) {
+			if (flag) {
+				if (ratchetStalled.add(c.getInt())) {
+					ratchetStalledRaised.incrementAndGet();
+				}
+			} else {
+				ratchetStalled.remove(c.getInt());
+			}
+		}
+
+		@Override
+		public boolean isRatchetStalled(ContactId c) {
+			return ratchetStalled.contains(c.getInt());
 		}
 
 		@Override
@@ -676,6 +725,17 @@ final class RootEvolutionTestBed {
 				@Override
 				public void closingAsRedundant() {
 					inner.closingAsRedundant();
+				}
+
+				@Override
+				public void onFrameAccepted(boolean underOlderKey,
+						boolean ownStepAcknowledged) {
+					inner.onFrameAccepted(underOlderKey, ownStepAcknowledged);
+				}
+
+				@Override
+				public void onPeerKeyAdopted() {
+					inner.onPeerKeyAdopted();
 				}
 
 				@Override

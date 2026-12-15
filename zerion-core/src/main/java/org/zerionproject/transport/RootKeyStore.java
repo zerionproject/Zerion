@@ -388,6 +388,55 @@ public class RootKeyStore {
 		}
 	}
 
+	@Nullable
+	public KeyProgress progress(ContactId c) {
+		try {
+			return db.transactionWithResult(true, txn -> KeyProgress.read(
+					db.getSettings(txn, SETTINGS_NAMESPACE), c.getInt()));
+		} catch (DbException e) {
+			return null;
+		}
+	}
+
+	public void saveProgress(ContactId c, KeyProgress p) {
+		try {
+			db.transaction(false, txn -> {
+				Settings s = new Settings();
+				p.writeProgress(s, c.getInt());
+				db.mergeSettings(txn, s, SETTINGS_NAMESPACE);
+			});
+		} catch (DbException e) {
+		}
+	}
+
+	public void markRatchetStalled(ContactId c, boolean stalled) {
+		try {
+			db.transaction(false, txn -> {
+				String key = KeyProgress.RATCHET_STALLED_KEY_PREFIX + c.getInt();
+				boolean before = db.getSettings(txn, SETTINGS_NAMESPACE)
+						.getBoolean(key, false);
+				if (before == stalled) return;
+				Settings s = new Settings();
+				s.putBoolean(key, stalled);
+				db.mergeSettings(txn, s, SETTINGS_NAMESPACE);
+				txn.attach(new org.zerionproject.core.api.contact.event
+						.ContactKeyRenewalEvent(c, stalled));
+			});
+		} catch (DbException e) {
+		}
+	}
+
+	public boolean isRatchetStalled(ContactId c) {
+		try {
+			return db.transactionWithResult(true, txn ->
+					db.getSettings(txn, SETTINGS_NAMESPACE).getBoolean(
+							KeyProgress.RATCHET_STALLED_KEY_PREFIX + c.getInt(),
+							false));
+		} catch (DbException e) {
+			return false;
+		}
+	}
+
 	public void markUpdateRequired(ContactId c, boolean updateRequired) {
 		try {
 			db.transaction(false, txn -> {

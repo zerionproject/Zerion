@@ -39,6 +39,13 @@ public interface ZwfControlHandler {
 	default void closingAsRedundant() {
 	}
 
+	default void onFrameAccepted(boolean underOlderKey,
+			boolean ownStepAcknowledged) {
+	}
+
+	default void onPeerKeyAdopted() {
+	}
+
 	void close();
 
 	static Sender eager(java.util.function.Consumer<byte[]> sink) {

@@ -75,6 +75,12 @@ public class RootEvolution implements ZwfControlHandler {
 	private ScheduledFuture<?> live;
 	@Nullable
 	private ScheduledFuture<?> nudge;
+	private final Object ratchetLock = new Object();
+	private boolean ratchetAcknowledged = false;
+	private long ratchetAcknowledgedAt;
+	private long ratchetAdoptedAt;
+	private long staleSinceAcknowledged;
+	private long firstStaleAt;
 
 	RootEvolution(RootEvolutionManager manager, ContactId contactId,
 			boolean alice) {
@@ -399,6 +405,40 @@ public class RootEvolution implements ZwfControlHandler {
 	}
 
 	@Override
+	public void onFrameAccepted(boolean underOlderKey,
+			boolean ownStepAcknowledged) {
+		long now = manager.now();
+		synchronized (ratchetLock) {
+			if (ownStepAcknowledged) {
+				ratchetAcknowledged = true;
+				ratchetAcknowledgedAt = now;
+				staleSinceAcknowledged = 0;
+				firstStaleAt = 0;
+			}
+			if (underOlderKey && staleSinceAcknowledged < Long.MAX_VALUE) {
+				if (staleSinceAcknowledged == 0) firstStaleAt = now;
+				staleSinceAcknowledged++;
+			}
+		}
+	}
+
+	@Override
+	public void onPeerKeyAdopted() {
+		long now = manager.now();
+		synchronized (ratchetLock) {
+			ratchetAdoptedAt = now;
+		}
+	}
+
+	private KeyProgress.RatchetReport ratchetReport() {
+		synchronized (ratchetLock) {
+			return new KeyProgress.RatchetReport(ratchetAcknowledged,
+					ratchetAcknowledgedAt, ratchetAdoptedAt,
+					staleSinceAcknowledged, firstStaleAt);
+		}
+	}
+
+	@Override
 	public void close() {
 		ReentrantLock lock = manager.lock(contactId);
 		lock.lock();
@@ -417,13 +457,17 @@ public class RootEvolution implements ZwfControlHandler {
 						&& manager.peerPauseRemembered(contactId);
 				boolean stalled = peerAuthenticated && renewalOwed
 						&& !closingAsRedundant && !peerSaidPaused;
-				boolean greeted = helloSeen || !greetingOwed;
 				if (alone) {
-					manager.connectionEnded(contactId,
-							peerAuthenticated && !waiting && greeted,
-							stalled);
+					manager.connectionEnded(contactId, stalled);
 				} else if (stalled) {
 					manager.stalledBesideAnother(contactId);
+				}
+				if (peerAuthenticated) {
+					boolean owed = manager.isEnforcing() && !outdatedPeer
+							&& !closingAsRedundant && !selfPaused
+							&& !peerPaused && !peerSaidPaused && !paused();
+					manager.keyProgressEnded(contactId, owed,
+							ratchetReport());
 				}
 			}
 			manager.unwatch(contactId, this);
@@ -630,6 +674,7 @@ public class RootEvolution implements ZwfControlHandler {
 					next.confirmKey, next.pendingIdKey, false)) {
 				return;
 			}
+			manager.pendingStored(contactId, e);
 			send(RootEvolutionRecord.resp(version, e, responderX25519,
 					enc.getCiphertext(),
 					evolutionCrypto.responderConfirmWith(next.confirmKey,
@@ -681,6 +726,7 @@ public class RootEvolution implements ZwfControlHandler {
 					next.confirmKey, next.pendingIdKey, true)) {
 				return;
 			}
+			manager.pendingStored(contactId, e);
 			manager.proved(contactId);
 			send(RootEvolutionRecord.confirm(version, e,
 					evolutionCrypto.initiatorConfirmWith(next.confirmKey,

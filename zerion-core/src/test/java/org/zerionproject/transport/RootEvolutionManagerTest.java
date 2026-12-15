@@ -85,14 +85,16 @@ public class RootEvolutionManagerTest {
 		for (int i = 0; i < RootEvolutionManager.OUT_OF_SYNC_AFTER - 1; i++) {
 			manager.dialEnded(contact, false);
 		}
-		manager.connectionEnded(contact, false, false);
-		assertTrue("a connection that did not confirm the peer's keys"
-				+ " cleared the mark", store.isOutOfSync(contact));
-		manager.connectionEnded(contact, true, true);
+		manager.connectionEnded(contact, true);
 		assertTrue("a stalled connection cleared the mark",
 				store.isOutOfSync(contact));
 		manager.connectionEnded(contact, false);
-		assertFalse("a connection on which no renewal was outstanding",
+		assertTrue("a connection on which no renewal was outstanding but"
+				+ " none completed cleared the mark",
+				store.isOutOfSync(contact));
+		manager.keyProgressEnded(contact, true,
+				new KeyProgress.RatchetReport(true, 1, 1, 0, 0));
+		assertTrue("a completed ratchet step cleared the root mark",
 				store.isOutOfSync(contact));
 		manager.dialEnded(contact, false);
 		assertTrue("the dial that authenticated did not end the run of"

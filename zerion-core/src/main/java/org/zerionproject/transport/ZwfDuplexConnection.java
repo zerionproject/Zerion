@@ -3,6 +3,8 @@ package org.zerionproject.transport;
 import org.zerionproject.core.api.FormatException;
 import org.zerionproject.core.api.crypto.CryptoComponent;
 import org.zerionproject.core.api.crypto.SecretKey;
+import org.zerionproject.core.api.crypto.pcs.KpId;
+import org.zerionproject.core.api.crypto.pcs.MlKemKeyPair;
 import org.zerionproject.core.api.crypto.pcs.Mode3FullRatchet;
 import org.zerionproject.core.api.crypto.pcs.Mode3FullState;
 import org.zerionproject.core.api.crypto.pcs.PcsRatchet;
@@ -74,6 +76,14 @@ public class ZwfDuplexConnection {
 	private boolean destroyed = false;
 	private final OutputStream rawOut;
 	private final InputStream rawIn;
+	@Nullable
+	private KpId lastPeerUsedKpId;
+	@Nullable
+	private MlKemKeyPair lastActiveKeyPair;
+	@Nullable
+	private KpId lastActiveKpId;
+	@Nullable
+	private byte[] lastAdoptedPeerKey;
 
 	public ZwfDuplexConnection(int contactId, ZwfSession session,
 			ZwfStreamCounter counter, CryptoComponent crypto, PcsRatchet ratchet,
@@ -158,7 +168,34 @@ public class ZwfDuplexConnection {
 				encrypter.setReceivedSinceRotation(receivedSinceRotation);
 			}
 			encrypter.writeFrame(payload, payload.length, false);
+			reportSent();
 		}
+	}
+
+	private void reportSent() {
+		ZwfControlHandler h = controlHandler;
+		Mode3FullState s = sharedM3f.get();
+		if (h == null || s == null) return;
+		byte[] theirs = s.getTheirActivePqPk();
+		if (theirs == null || Arrays.equals(theirs, lastAdoptedPeerKey)) return;
+		lastAdoptedPeerKey = theirs.clone();
+		h.onPeerKeyAdopted();
+	}
+
+	private void reportReceived() {
+		ZwfControlHandler h = controlHandler;
+		Mode3FullState s = sharedM3f.get();
+		if (h == null || s == null) return;
+		KpId used = s.getPeerUsedKpId();
+		boolean acknowledged = used != null && !used.equals(lastPeerUsedKpId);
+		if (acknowledged) lastPeerUsedKpId = used;
+		MlKemKeyPair active = s.getOurActiveKeyPair();
+		if (active != lastActiveKeyPair || lastActiveKpId == null) {
+			lastActiveKeyPair = active;
+			lastActiveKpId = KpId.of(active.getEncapsulationKey());
+		}
+		h.onFrameAccepted(used == null || !used.equals(lastActiveKpId),
+				acknowledged);
 	}
 
 	public void closeStreams() {
@@ -224,6 +261,7 @@ public class ZwfDuplexConnection {
 				ZwfControlHandler h = controlHandler;
 				if (h != null) h.onPeerStreamAuthenticated(recvEpoch);
 			}
+			reportReceived();
 			return Arrays.copyOf(buf, n);
 		} finally {
 			Arrays.fill(buf, (byte) 0);

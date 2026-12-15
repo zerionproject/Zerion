@@ -180,6 +180,8 @@ public interface ContactManager {
 
 	boolean isUpdateRequired(ContactId c) throws DbException;
 
+	KeyHealth getKeyHealth(ContactId c) throws DbException;
+
 	SecretKey deriveContactKey(ContactId c, String label, byte[]... inputs)
 			throws DbException;
 
