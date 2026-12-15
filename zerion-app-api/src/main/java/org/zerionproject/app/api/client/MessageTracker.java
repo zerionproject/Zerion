@@ -43,12 +43,18 @@ public interface MessageTracker {
 	class GroupCount {
 
 		private final int msgCount, unreadCount;
-		private final long latestMsgTime;
+		private final long latestMsgTime, latestSenderTime;
 
 		public GroupCount(int msgCount, int unreadCount, long latestMsgTime) {
+			this(msgCount, unreadCount, latestMsgTime, latestMsgTime);
+		}
+
+		public GroupCount(int msgCount, int unreadCount, long latestMsgTime,
+				long latestSenderTime) {
 			this.msgCount = msgCount;
 			this.unreadCount = unreadCount;
 			this.latestMsgTime = latestMsgTime;
+			this.latestSenderTime = Math.max(latestMsgTime, latestSenderTime);
 		}
 
 		public int getMsgCount() {
@@ -61,6 +67,10 @@ public interface MessageTracker {
 
 		public long getLatestMsgTime() {
 			return latestMsgTime;
+		}
+
+		public long getLatestSenderTime() {
+			return latestSenderTime;
 		}
 	}
 

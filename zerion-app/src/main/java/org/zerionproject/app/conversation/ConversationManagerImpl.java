@@ -1,6 +1,5 @@
 package org.zerionproject.app.conversation;
 
-import org.zerionproject.app.api.messaging.SenderTime;
 import org.zerionproject.core.api.client.ClientHelper;
 import org.zerionproject.core.api.contact.ContactId;
 import org.zerionproject.core.api.db.DatabaseComponent;
@@ -83,15 +82,18 @@ class ConversationManagerImpl implements ConversationManager {
 	public GroupCount getGroupCount(Transaction txn, ContactId contactId)
 			throws DbException {
 		int msgCount = 0, unreadCount = 0;
-		long latestTime = 0;
+		long latestTime = 0, latestSenderTime = 0;
 		for (ConversationClient client : clients) {
 			GroupCount count = client.getGroupCount(txn, contactId);
 			msgCount += count.getMsgCount();
 			unreadCount += count.getUnreadCount();
 			if (count.getLatestMsgTime() > latestTime)
 				latestTime = count.getLatestMsgTime();
+			if (count.getLatestSenderTime() > latestSenderTime)
+				latestSenderTime = count.getLatestSenderTime();
 		}
-		return new GroupCount(msgCount, unreadCount, latestTime);
+		return new GroupCount(msgCount, unreadCount, latestTime,
+				latestSenderTime);
 	}
 
 	@Override
@@ -142,8 +144,7 @@ class ConversationManagerImpl implements ConversationManager {
 			throws DbException {
 		long now = clock.currentTimeMillis();
 		GroupCount gc = getGroupCount(txn, c);
-		long after = gc.getLatestMsgTime() + 1;
-		return max(now, Math.min(after, SenderTime.latestShown(now)));
+		return max(now, gc.getLatestSenderTime() + 1);
 	}
 
 	@Override

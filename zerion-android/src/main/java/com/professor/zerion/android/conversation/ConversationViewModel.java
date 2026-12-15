@@ -1338,7 +1338,7 @@ public class ConversationViewModel extends DbViewModel
 						com.professor.zerion.android.conversation.voice.VoiceMessageChunkFormat.Part p =
 								com.professor.zerion.android.conversation.voice.VoiceMessageChunkFormat
 										.parse(t);
-						if (p != null && p.seq > 0) {
+						if ((p != null && p.seq > 0) || hiddenRow(t)) {
 							try {
 								conversationManager.setReadFlag(g, e.getKey(),
 										true);
@@ -1357,6 +1357,13 @@ public class ConversationViewModel extends DbViewModel
 				messagesLoading.postValue(false);
 			}
 		});
+	}
+
+	static boolean hiddenRow(@Nullable String text) {
+		return com.professor.zerion.android.conversation.voice.LegacyCallSignal
+				.isCallEventText(text)
+				|| com.professor.zerion.android.conversation.voice
+						.LegacyCallSignal.isSignal(text);
 	}
 
 	private static Collection<ConversationMessageHeader> withoutBurned(

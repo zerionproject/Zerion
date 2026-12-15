@@ -872,6 +872,7 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 			@Nullable byte[] parentMeshSenderId) throws DbException {
 		try {
 			VoiceMemoFormatCheck.requireCurrentFormat(text);
+			HiddenTextCheck.requireShownText(text);
 		} catch (FormatException e) {
 			return;
 		}

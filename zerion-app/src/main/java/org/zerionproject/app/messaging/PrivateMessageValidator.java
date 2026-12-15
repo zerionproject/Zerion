@@ -300,6 +300,7 @@ class PrivateMessageValidator implements MessageValidator {
 		String text = body.getString(0);
 		checkLength(text, 0, MAX_PRIVATE_MESSAGE_TEXT_LENGTH);
 		VoiceMemoFormatCheck.requireCurrentFormat(text);
+		HiddenTextCheck.requireShownText(text);
 		BdfDictionary meta = new BdfDictionary();
 		meta.put(MSG_KEY_TIMESTAMP, m.getTimestamp());
 		meta.put(MSG_KEY_LOCAL, false);
@@ -313,6 +314,7 @@ class PrivateMessageValidator implements MessageValidator {
 		String text = body.getOptionalString(1);
 		checkLength(text, 0, MAX_PRIVATE_MESSAGE_TEXT_LENGTH);
 		VoiceMemoFormatCheck.requireCurrentFormat(text);
+		HiddenTextCheck.requireShownText(text);
 		BdfList headers = body.getList(2);
 		if (text == null) checkSize(headers, 1, MAX_ATTACHMENTS_PER_MESSAGE);
 		else checkSize(headers, 0, MAX_ATTACHMENTS_PER_MESSAGE);
@@ -759,6 +761,7 @@ class PrivateMessageValidator implements MessageValidator {
 		if (text != null) {
 			checkLength(text, 0, MAX_PRIVATE_MESSAGE_TEXT_LENGTH);
 			VoiceMemoFormatCheck.requireCurrentFormat(text);
+			HiddenTextCheck.requireShownText(text);
 		}
 		String previewUrl = body.getString(2);
 		checkLength(previewUrl, 1, 2048);

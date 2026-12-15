@@ -412,7 +412,7 @@ final class IntroductionTestNet {
 					identityManager, authorManager(), messageParser,
 					messageEncoder, crypto, keyManager,
 					transportPropertyManager, versioning(), autoDelete(),
-					conversations(), clock, id -> {
+					conversations(clock), clock, id -> {
 			});
 		}
 	}
@@ -438,7 +438,9 @@ final class IntroductionTestNet {
 	private final Metadata introducerStored = new Metadata();
 	private final Deque<Sent> queue = new ArrayDeque<>();
 	private final Clock clock;
+	private final Clock introducerClock;
 	private long now = System.currentTimeMillis();
+	private long introducerAhead = 0;
 	private AcceptRewrite rewrite = FORWARD;
 	private DeliveryHook hook = (to, type) -> {
 	};
@@ -462,6 +464,17 @@ final class IntroductionTestNet {
 			@Override
 			public long currentTimeMillis() {
 				return now++;
+			}
+
+			@Override
+			public void sleep(long milliseconds) {
+				throw new UnsupportedOperationException();
+			}
+		};
+		introducerClock = new Clock() {
+			@Override
+			public long currentTimeMillis() {
+				return now++ + introducerAhead;
 			}
 
 			@Override
@@ -534,6 +547,10 @@ final class IntroductionTestNet {
 	IntroducerSession introducerSession() throws Exception {
 		return sessionParser.parseIntroducerSession(
 				metadataParser.parse(introducerStored));
+	}
+
+	void setIntroducerAhead(long ms) {
+		introducerAhead = ms;
 	}
 
 	void introduce() throws Exception {
@@ -658,7 +675,8 @@ final class IntroductionTestNet {
 				stub(ContactGroupFactory.class, IntroductionTestNet::refuse),
 				stub(MessageTracker.class, IntroductionTestNet::refuse),
 				identityManager, authorManager(), messageParser, rewriting,
-				versioning(), autoDelete(), conversations(), clock);
+				versioning(), autoDelete(), conversations(introducerClock),
+				introducerClock);
 	}
 
 	private ClientHelper sending(@Nullable Party from,
@@ -707,7 +725,7 @@ final class IntroductionTestNet {
 		});
 	}
 
-	private ConversationManager conversations() {
+	private ConversationManager conversations(Clock clock) {
 		return stub(ConversationManager.class, (name, method, args) -> {
 			if (name.equals("getTimestampForOutgoingMessage")) {
 				return clock.currentTimeMillis();

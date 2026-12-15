@@ -20,6 +20,7 @@ import javax.annotation.concurrent.Immutable;
 import javax.inject.Inject;
 
 import static org.zerionproject.app.client.MessageTrackerConstants.GROUP_KEY_LATEST_MSG;
+import static org.zerionproject.app.client.MessageTrackerConstants.GROUP_KEY_LATEST_SENDER_TIME;
 import static org.zerionproject.app.client.MessageTrackerConstants.GROUP_KEY_MSG_COUNT;
 import static org.zerionproject.app.client.MessageTrackerConstants.GROUP_KEY_STORED_MESSAGE_ID;
 import static org.zerionproject.app.client.MessageTrackerConstants.GROUP_KEY_UNREAD_COUNT;
@@ -71,7 +72,7 @@ class MessageTrackerImpl implements MessageTracker {
 				SenderTime.latestShown(clock.currentTimeMillis()));
 		long latestMsgTime = Math.max(c.getLatestMsgTime(), shown);
 		storeGroupCount(txn, g, new GroupCount(msgCount, unreadCount,
-				latestMsgTime));
+				latestMsgTime, Math.max(c.getLatestSenderTime(), time)));
 	}
 
 	@Nullable
@@ -116,10 +117,12 @@ class MessageTrackerImpl implements MessageTracker {
 			throws DbException {
 		try {
 			BdfDictionary d = clientHelper.getGroupMetadataAsDictionary(txn, g);
+			long latest = d.getLong(GROUP_KEY_LATEST_MSG, 0L);
 			return new GroupCount(
 					d.getInt(GROUP_KEY_MSG_COUNT, 0),
 					d.getInt(GROUP_KEY_UNREAD_COUNT, 0),
-					d.getLong(GROUP_KEY_LATEST_MSG, 0L)
+					latest,
+					d.getLong(GROUP_KEY_LATEST_SENDER_TIME, latest)
 			);
 		} catch (FormatException e) {
 			throw new DbException(e);
@@ -134,6 +137,9 @@ class MessageTrackerImpl implements MessageTracker {
 					new BdfEntry(GROUP_KEY_UNREAD_COUNT, c.getUnreadCount()),
 					new BdfEntry(GROUP_KEY_LATEST_MSG, c.getLatestMsgTime())
 			);
+			if (c.getLatestSenderTime() > c.getLatestMsgTime()) {
+				d.put(GROUP_KEY_LATEST_SENDER_TIME, c.getLatestSenderTime());
+			}
 			clientHelper.mergeGroupMetadata(txn, g, d);
 		} catch (FormatException e) {
 			throw new DbException(e);
@@ -155,7 +161,8 @@ class MessageTrackerImpl implements MessageTracker {
 				int unreadCount = c.getUnreadCount() + (read ? -1 : 1);
 				if (unreadCount < 0) unreadCount = 0;
 				storeGroupCount(txn, g, new GroupCount(c.getMsgCount(),
-						unreadCount, c.getLatestMsgTime()));
+						unreadCount, c.getLatestMsgTime(),
+						c.getLatestSenderTime()));
 			}
 			return wasRead;
 		} catch (FormatException e) {
@@ -174,10 +181,11 @@ class MessageTrackerImpl implements MessageTracker {
 	@Override
 	public void resetGroupCount(Transaction txn, GroupId g, int msgCount,
 			int unreadCount, long latestMsgTime) throws DbException {
+		GroupCount old = getGroupCount(txn, g);
 		long latest = latestMsgTime > 0 ? latestMsgTime
-				: getGroupCount(txn, g).getLatestMsgTime();
-		storeGroupCount(txn, g,
-				new GroupCount(msgCount, unreadCount, latest));
+				: old.getLatestMsgTime();
+		storeGroupCount(txn, g, new GroupCount(msgCount, unreadCount,
+				latest, old.getLatestSenderTime()));
 	}
 
 }

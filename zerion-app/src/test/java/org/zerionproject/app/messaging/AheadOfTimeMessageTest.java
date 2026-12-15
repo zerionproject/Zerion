@@ -19,6 +19,7 @@ import org.zerionproject.core.api.lifecycle.LifecycleManager;
 import org.zerionproject.core.api.sync.Group;
 import org.zerionproject.core.api.sync.Message;
 import org.zerionproject.core.api.sync.MessageId;
+import org.zerionproject.core.api.sync.InvalidMessageException;
 import org.zerionproject.core.api.sync.validation.IncomingMessageHook;
 import org.zerionproject.core.api.system.Clock;
 import org.zerionproject.core.test.BrambleTestCase;
@@ -31,6 +32,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 import static org.zerionproject.app.api.messaging.SenderTime.MAX_AHEAD_MS;
 import static org.zerionproject.app.messaging.MessageTypes.LINK_PREVIEW_MESSAGE;
 import static org.zerionproject.app.messaging.MessageTypes.PRIVATE_MESSAGE;
@@ -140,17 +142,54 @@ public class AheadOfTimeMessageTest extends BrambleTestCase {
 	}
 
 	@Test
-	public void aReplyIsNotDatedFarAheadByTheContactsClock()
+	public void aReplyIsDatedAfterTheContactsLatestMessageWhileTheListKeepsArrivalTime()
 			throws Exception {
 		long before = clock.currentTimeMillis();
+		long sent = before + 23 * HOUR;
 		deliver(BdfList.of(PRIVATE_MESSAGE, "from tomorrow", new BdfList()),
-				before + 23 * HOUR);
+				sent);
 		long reply = db.transactionWithResult(true, txn ->
 				conversationManager.getTimestampForOutgoingMessage(txn,
 						contact));
 		long after = clock.currentTimeMillis();
-		assertTrue(reply >= before);
-		assertTrue(reply <= after + MAX_AHEAD_MS + 1);
+		assertTrue(reply > sent);
+		assertTrue(conversationManager.getGroupCount(contact)
+				.getLatestMsgTime() <= after + MAX_AHEAD_MS);
+	}
+
+	@Test
+	public void callTextsFromAContactAreRefusedAndNotCounted()
+			throws Exception {
+		long now = clock.currentTimeMillis();
+		String[] hidden = {"VOICE_CALL:CALL_END:abc:3600000",
+				"\0ZSIG\1\0{}"};
+		for (String text : hidden) {
+			Message m = clientHelper.createMessage(group.getId(), now,
+					clientHelper.toByteArray(BdfList.of(PRIVATE_MESSAGE, text,
+							new BdfList())));
+			try {
+				validator.validateToBdf(m, group);
+				fail();
+			} catch (InvalidMessageException expected) {
+			}
+			Message legacy = clientHelper.createMessage(group.getId(), now,
+					clientHelper.toByteArray(BdfList.of(text)));
+			try {
+				validator.validateToBdf(legacy, group);
+				fail();
+			} catch (InvalidMessageException expected) {
+			}
+			db.transaction(false, txn -> messagingManager.receiveMeshMessage(
+					txn, contact, text, now, new byte[16], null));
+		}
+		assertEquals(0, conversationManager.getGroupCount(contact)
+				.getMsgCount());
+		assertEquals(0, conversationManager.getGroupCount(contact)
+				.getUnreadCount());
+		deliver(BdfList.of(PRIVATE_MESSAGE, "VOICE_CALLS: shown",
+				new BdfList()), now);
+		assertEquals(1, conversationManager.getGroupCount(contact)
+				.getUnreadCount());
 	}
 
 	@Test

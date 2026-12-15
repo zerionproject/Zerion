@@ -6,6 +6,7 @@ public interface MessageTrackerConstants {
 	String GROUP_KEY_MSG_COUNT = "messageCount";
 	String GROUP_KEY_UNREAD_COUNT = "unreadCount";
 	String GROUP_KEY_LATEST_MSG = "latestMessageTime";
+	String GROUP_KEY_LATEST_SENDER_TIME = "latestSenderTime";
 
 	String MSG_KEY_READ = "read";
 

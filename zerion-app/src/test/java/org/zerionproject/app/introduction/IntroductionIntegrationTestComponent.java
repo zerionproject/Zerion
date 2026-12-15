@@ -48,6 +48,8 @@ interface IntroductionIntegrationTestComponent
 
 	void inject(IntroductionKeySeparationTest init);
 
+	void inject(IntroductionClockSkewTest init);
+
 	MessageEncoder getMessageEncoder();
 
 	MessageParser getMessageParser();
