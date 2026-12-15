@@ -272,7 +272,7 @@ public class VaultWalletSettingsTest {
 		vm.deleteWalletWithAuth(id, "wrong".toCharArray());
 		settle();
 		assertNotNull(rig.vault.named("BTC\nfirst"));
-		assertEquals(rig.app.getString(R.string.wallet_wrong_password),
+		assertEquals(rig.app.getString(R.string.uw_section_wrong),
 				vm.getWalletError().getValue().getIfNotHandled());
 
 		vm.deleteWalletWithAuth(id, "section-pass".toCharArray());

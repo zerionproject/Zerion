@@ -70,7 +70,7 @@ public class VaultScreenLayoutsTest {
 					r.findViewById(R.id.vh_wallet_balance).getVisibility());
 			assertEquals(View.GONE,
 					r.findViewById(R.id.vh_wallet_fiat).getVisibility());
-			assertEquals(a.getString(R.string.vt_home_wallet_closed),
+			assertEquals(a.getString(R.string.uw_home_wallet_locked),
 					((TextView) r.findViewById(R.id.vh_wallet_line)).getText()
 							.toString());
 		}
