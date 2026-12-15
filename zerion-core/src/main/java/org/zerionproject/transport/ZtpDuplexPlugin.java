@@ -110,6 +110,7 @@ class ZtpDuplexPlugin implements DuplexPlugin, ChannelOnionAdapter,
 			Settings settings = ((SettingsUpdatedEvent) e).getSettings();
 			applyCoverTraffic(settings);
 			applyKeepAwake(settings);
+			applyLinkKeeping(settings);
 		}
 	};
 
@@ -278,6 +279,7 @@ class ZtpDuplexPlugin implements DuplexPlugin, ChannelOnionAdapter,
 		}
 		applyCoverTraffic(settings);
 		applyKeepAwake(settings);
+		applyLinkKeeping(settings);
 		@Nullable String privateKey = settings.get(HS_PRIVATE_KEY_V3);
 		HiddenServiceProperties hs;
 		try {
@@ -423,6 +425,10 @@ class ZtpDuplexPlugin implements DuplexPlugin, ChannelOnionAdapter,
 		org.zerionproject.sync.ZppPacingPolicy policy = pacingPolicy;
 		if (policy != null) policy.setCoverTraffic(cover);
 		transport.setReducedConnectionPadding(!cover);
+	}
+
+	private void applyLinkKeeping(Settings settings) {
+		poller.setLinkKeepingMode(LinkKeepingPolicy.modeOf(settings));
 	}
 
 	private void applyKeepAwake(Settings settings) {

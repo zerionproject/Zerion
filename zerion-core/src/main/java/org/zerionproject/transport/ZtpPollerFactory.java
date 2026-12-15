@@ -38,6 +38,8 @@ public class ZtpPollerFactory {
 	private final RootEvolutionManager evolutions;
 	@Nullable
 	private final TorWakePolicy wakePolicy;
+	@Nullable
+	private final LinkKeepingPolicy linkKeeping;
 
 	public ZtpPollerFactory(Executor ioExecutor,
 			TaskScheduler taskScheduler, ContactManager contactManager,
@@ -76,6 +78,21 @@ public class ZtpPollerFactory {
 				connectionRegistry, evolutions, null);
 	}
 
+	public ZtpPollerFactory(Executor ioExecutor,
+			TaskScheduler taskScheduler, ContactManager contactManager,
+			TransportPropertyManager transportPropertyManager,
+			EventBus eventBus,
+			javax.inject.Provider<org.zerionproject.core.plugin.tor
+					.B4OnionRotation> rotation,
+			@Nullable org.zerionproject.core.api.connection.ConnectionRegistry
+					connectionRegistry,
+			@Nullable RootEvolutionManager evolutions,
+			@Nullable TorWakePolicy wakePolicy) {
+		this(ioExecutor, taskScheduler, contactManager,
+				transportPropertyManager, eventBus, rotation,
+				connectionRegistry, evolutions, wakePolicy, null);
+	}
+
 	@Inject
 	public ZtpPollerFactory(@IoExecutor Executor ioExecutor,
 			TaskScheduler taskScheduler, ContactManager contactManager,
@@ -86,7 +103,9 @@ public class ZtpPollerFactory {
 			@Nullable org.zerionproject.core.api.connection.ConnectionRegistry
 					connectionRegistry,
 			@Nullable RootEvolutionManager evolutions,
-			@Nullable TorWakePolicy wakePolicy) {
+			@Nullable TorWakePolicy wakePolicy,
+			@Nullable LinkKeepingPolicy linkKeeping) {
+		this.linkKeeping = linkKeeping;
 		this.wakePolicy = wakePolicy;
 		this.evolutions = evolutions;
 		this.connectionRegistry = connectionRegistry;
@@ -112,6 +131,7 @@ public class ZtpPollerFactory {
 		if (stalls != null) poller.setStallCheck(stalls::recentlyStalled);
 		TorWakePolicy policy = wakePolicy;
 		if (policy != null) poller.setQuietCheck(policy::isQuiet);
+		poller.setLinkKeeping(linkKeeping);
 		pollers.put(transport.getTransportId(), poller);
 		return poller;
 	}

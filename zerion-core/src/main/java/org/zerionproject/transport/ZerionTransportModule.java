@@ -40,6 +40,22 @@ public class ZerionTransportModule {
 		ZtpSessionProvider sessionProvider;
 		@Inject
 		ContactConnectionDiagnostics contactConnectionDiagnostics;
+		@Inject
+		org.zerionproject.core.api.connection.TrafficMeter trafficMeter;
+	}
+
+	@Provides
+	@Singleton
+	org.zerionproject.core.api.connection.TrafficMeter provideTrafficMeter(
+			LifecycleManager lifecycleManager, TrafficMeterImpl meter) {
+		lifecycleManager.registerService(meter);
+		return meter;
+	}
+
+	@Provides
+	org.zerionproject.core.api.connection.LinkKeeping provideLinkKeeping(
+			LinkKeepingPolicy policy) {
+		return policy;
 	}
 
 	@Provides
@@ -130,10 +146,11 @@ public class ZerionTransportModule {
 			ZppConnectionRunner runner, ConnectionRegistry connectionRegistry,
 			org.zerionproject.core.api.plugin.OnionClientAuthManager
 					onionClientAuthManager,
-			RootEvolutionManager rootEvolutionManager) {
+			RootEvolutionManager rootEvolutionManager,
+			org.zerionproject.core.api.connection.TrafficMeter trafficMeter) {
 		return new ZtpConnectionHandlerImpl(establisher, provider, runner,
 				connectionRegistry, onionClientAuthManager,
-				rootEvolutionManager);
+				rootEvolutionManager, trafficMeter);
 	}
 
 	@Provides

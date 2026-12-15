@@ -98,6 +98,8 @@ public class ZtpPoller implements EventListener {
 	@Nullable
 	private volatile Cancellable repollTask;
 	@Nullable
+	private volatile LinkKeepingPolicy keeping;
+	@Nullable
 	private final javax.inject.Provider<org.zerionproject.core.plugin.tor
 			.B4OnionRotation> rotation;
 
@@ -136,6 +138,38 @@ public class ZtpPoller implements EventListener {
 		eventBus.removeListener(this);
 		Cancellable c = repollTask;
 		if (c != null) c.cancel();
+		LinkKeepingPolicy k = keeping;
+		if (k != null) k.clear();
+	}
+
+	public void setLinkKeeping(@Nullable LinkKeepingPolicy keeping) {
+		this.keeping = keeping;
+	}
+
+	public void setLinkKeepingMode(int mode) {
+		LinkKeepingPolicy k = keeping;
+		if (k != null) k.setMode(mode);
+	}
+
+	private boolean keeps(Contact c) {
+		LinkKeepingPolicy k = keeping;
+		return k == null || k.keeps(c.getId().getInt());
+	}
+
+	private void notePending(int contactId) {
+		LinkKeepingPolicy k = keeping;
+		if (k == null || k.keepsEveryone()) return;
+		k.notePending(contactId);
+		Contact c;
+		try {
+			c = contactManager.getContact(new ContactId(contactId));
+		} catch (DbException | RuntimeException e) {
+			return;
+		}
+		if (isDesignatedDialer(c) || connected.test(contactId)) return;
+		if (!reachOuts.containsKey(contactId)) {
+			reachOut(contactId, clock.getAsLong());
+		}
 	}
 
 	private void scheduleRepoll() {
@@ -191,6 +225,7 @@ public class ZtpPoller implements EventListener {
 			arrivedRefreshed = false;
 			try {
 				for (Contact c : contactManager.getContacts()) {
+					if (!keeps(c)) continue;
 					if (!isDesignatedDialer(c)) {
 						reachOut(c.getId().getInt(), now);
 					}
@@ -225,6 +260,7 @@ public class ZtpPoller implements EventListener {
 		}
 		try {
 			for (Contact c : contactManager.getContacts()) {
+				if (!keeps(c)) continue;
 				connect(c, false);
 				reachOutIfDue(c);
 			}
@@ -491,6 +527,7 @@ public class ZtpPoller implements EventListener {
 		failStreak.remove(contactId);
 		nextDialAt.remove(contactId);
 		refreshOwed.put(contactId, new DropRefresh());
+		if (!keeps(c)) return;
 		if (isDesignatedDialer(c)) connect(c, true, false, false);
 		else reachOut(contactId, now);
 	}
@@ -505,6 +542,8 @@ public class ZtpPoller implements EventListener {
 		reachOuts.remove(contactId);
 		slowReachOutAt.remove(contactId);
 		connectedSince.remove(contactId);
+		LinkKeepingPolicy k = keeping;
+		if (k != null) k.forget(contactId);
 	}
 
 	public static boolean isDesignatedDialer(Contact contact) {
@@ -538,6 +577,7 @@ public class ZtpPoller implements EventListener {
 		if (e instanceof ContactAddedEvent) {
 			int id = ((ContactAddedEvent) e).getContactId().getInt();
 			addedAt.putIfAbsent(id, clock.getAsLong());
+			notePending(id);
 			connect(id, true);
 		} else if (e instanceof ContactRemovedEvent) {
 			forget(((ContactRemovedEvent) e).getContactId().getInt());
@@ -552,12 +592,15 @@ public class ZtpPoller implements EventListener {
 			contactDisconnected(
 					((ContactDisconnectedEvent) e).getContactId().getInt());
 		} else if (e instanceof MessageToAckEvent) {
-			connect(((MessageToAckEvent) e).getContactId().getInt(), true);
+			int id = ((MessageToAckEvent) e).getContactId().getInt();
+			notePending(id);
+			connect(id, true);
 		} else if (e instanceof MessageSharedEvent) {
 			Map<ContactId, Boolean> visibility =
 					((MessageSharedEvent) e).getGroupVisibility();
 			for (Map.Entry<ContactId, Boolean> entry : visibility.entrySet()) {
 				if (entry.getValue() == TRUE) {
+					notePending(entry.getKey().getInt());
 					connect(entry.getKey().getInt(), true);
 				}
 			}

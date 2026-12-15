@@ -8,9 +8,9 @@ import javax.annotation.concurrent.ThreadSafe;
 @NotNullByDefault
 public class ZppPacingPolicy implements ZppPacing {
 
-	static final long ACTIVE_INTERVAL_MS = 750;
-	static final long IDLE_INTERVAL_MS = 4_000;
-	static final long IDLE_AFTER_MS = 2 * 60_000;
+	public static final long ACTIVE_INTERVAL_MS = 750;
+	public static final long IDLE_INTERVAL_MS = 4_000;
+	public static final long IDLE_AFTER_MS = 2 * 60_000;
 	public static final boolean DEFAULT_COVER_TRAFFIC = false;
 
 	private volatile boolean coverTraffic = DEFAULT_COVER_TRAFFIC;
