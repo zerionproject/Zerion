@@ -113,7 +113,17 @@ final class VaultViewModelRig {
 
 	void unlockMoneroSection(VaultViewModel vm, String credential)
 			throws Exception {
-		vm.setupMoneroAuth("PASSWORD", credential.toCharArray());
+		JSONObject o = settings();
+		if (!o.has("xmrAuthHash") && !o.has("authHash")) {
+			vm.setupMoneroAuth("PASSWORD", credential.toCharArray());
+		} else {
+			if (!o.has("xmrAuthHash")) {
+				((com.professor.zerion.android.vault.wallet.btc.WalletCredential)
+						field(vm, "moneroCredential")).setup("PASSWORD",
+						credential.toCharArray());
+			}
+			vm.verifyMoneroAuth(credential.toCharArray());
+		}
 		settle();
 		assertTrue(vm.moneroSessionValid());
 	}

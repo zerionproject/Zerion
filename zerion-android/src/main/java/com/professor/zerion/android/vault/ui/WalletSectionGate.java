@@ -23,7 +23,9 @@ final class WalletSectionGate {
 		void granted(WalletCoin coin);
 	}
 
-	static final String SETUP = "setup";
+	static final String SETUP = VaultViewModel.AUTH_SETUP;
+	static final String ADOPT = VaultViewModel.AUTH_ADOPT;
+	static final String ERROR = VaultViewModel.AUTH_ERROR;
 
 	private final Fragment host;
 	private final VaultViewModel viewModel;
@@ -38,6 +40,8 @@ final class WalletSectionGate {
 	private WalletCoin changing;
 	@Nullable
 	private Runnable relocked;
+	@Nullable
+	private String askingState;
 
 	WalletSectionGate(Fragment host, VaultViewModel viewModel,
 			Listener listener) {
@@ -68,9 +72,14 @@ final class WalletSectionGate {
 			answered(WalletCoin.XMR, granted);
 		});
 		viewModel.getSectionAuthChanged().observe(owner, ev -> {
-			Boolean changed = ev == null ? null : ev.getIfNotHandled();
-			if (changed == null) return;
-			changeAnswered(changed);
+			Integer result = ev == null ? null : ev.getIfNotHandled();
+			if (result == null) return;
+			changeAnswered(result);
+		});
+		viewModel.getSectionAuthError().observe(owner, ev -> {
+			String msg = ev == null ? null : ev.getIfNotHandled();
+			if (msg == null) return;
+			storageFailed(msg);
 		});
 	}
 
@@ -95,6 +104,7 @@ final class WalletSectionGate {
 
 	void dismiss() {
 		asking = null;
+		askingState = null;
 		changing = null;
 		if (screen != null) screen.dismiss();
 		screen = null;
@@ -122,12 +132,34 @@ final class WalletSectionGate {
 	private void ask(WalletCoin coin, String state) {
 		if (!host.isAdded()) return;
 		if (screen != null) screen.dismiss();
+		screen = null;
 		Context ctx = host.requireContext();
+		if (ERROR.equals(state)) {
+			asking = null;
+			askingState = null;
+			Toast.makeText(ctx, R.string.wallet_open_failed,
+					Toast.LENGTH_SHORT).show();
+			return;
+		}
+		askingState = state;
 		WalletPasswordScreen s = WalletPasswordScreen.open(ctx)
 				.pill(ctx.getString(R.string.uw_pill_locked))
 				.title(ctx.getString(sectionTitle(coin)))
-				.onClose(() -> asking = null);
-		if (SETUP.equals(state)) {
+				.onClose(() -> {
+					asking = null;
+					askingState = null;
+				});
+		if (ADOPT.equals(state) && coin == WalletCoin.XMR) {
+			boolean pin = viewModel.sectionUsesPin(coin);
+			s.subtitle(ctx.getString(R.string.uw2_section_adopt_subtitle))
+					.label(credentialLabel(pin))
+					.hint(pin ? R.string.uw_section_pin_hint
+							: R.string.uw_section_password_hint)
+					.pin(pin)
+					.button(R.string.uw_unlock)
+					.emptyError(R.string.uw_section_empty)
+					.onSubmit(entry -> viewModel.adoptMoneroAuth(entry.password));
+		} else if (SETUP.equals(state)) {
 			s.subtitle(ctx.getString(R.string.uw_section_setup_subtitle))
 					.label(R.string.uw_section_setup_label)
 					.newCredential(true)
@@ -167,8 +199,10 @@ final class WalletSectionGate {
 	private void answered(WalletCoin coin, boolean granted) {
 		if (asking != coin) return;
 		WalletPasswordScreen s = screen;
+		String state = askingState;
 		if (granted) {
 			asking = null;
+			askingState = null;
 			screen = null;
 			if (s != null) s.dismiss();
 			if (host.isAdded()) listener.granted(coin);
@@ -176,10 +210,33 @@ final class WalletSectionGate {
 		}
 		if (s == null || !s.isShowing()) {
 			asking = null;
+			askingState = null;
 			return;
 		}
-		s.error(host.getString(viewModel.sectionThrottled(coin)
+		if (SETUP.equals(state)) {
+			screen = null;
+			s.dismiss();
+			if (host.isAdded()) {
+				Toast.makeText(host.requireContext(),
+						R.string.uw2_section_setup_refused,
+						Toast.LENGTH_SHORT).show();
+				open(coin);
+			}
+			return;
+		}
+		WalletCoin counted = ADOPT.equals(state) ? WalletCoin.BTC : coin;
+		s.error(host.getString(viewModel.sectionThrottled(counted)
 				? R.string.wallet_auth_too_many : R.string.uw_section_wrong));
+	}
+
+	private void storageFailed(String msg) {
+		WalletPasswordScreen s = changing != null ? changeScreen : screen;
+		if (s != null && s.isShowing()) {
+			s.error(msg);
+		} else if (host.isAdded()) {
+			Toast.makeText(host.requireContext(), msg, Toast.LENGTH_SHORT)
+					.show();
+		}
 	}
 
 	void change(WalletCoin coin) {
@@ -212,11 +269,15 @@ final class WalletSectionGate {
 				.show();
 	}
 
-	private void changeAnswered(boolean changed) {
+	private void changeAnswered(int result) {
 		WalletPasswordScreen s = changeScreen;
 		WalletCoin coin = changing;
 		if (s == null || coin == null) return;
-		if (changed) {
+		if (result == VaultViewModel.CHANGE_FAILED) {
+			s.error(host.getString(R.string.uw2_section_storage_failed));
+			return;
+		}
+		if (result == VaultViewModel.CHANGE_DONE) {
 			changeScreen = null;
 			changing = null;
 			s.dismiss();
@@ -225,7 +286,7 @@ final class WalletSectionGate {
 					Toast.LENGTH_SHORT).show();
 			return;
 		}
-		if (!viewModel.sectionOpen(coin)) {
+		if (result == VaultViewModel.CHANGE_RELOCKED) {
 			changeScreen = null;
 			changing = null;
 			s.dismiss();

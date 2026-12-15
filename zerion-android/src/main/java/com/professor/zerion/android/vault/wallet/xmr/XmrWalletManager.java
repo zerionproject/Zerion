@@ -2258,7 +2258,27 @@ public final class XmrWalletManager
 		return false;
 	}
 
+	public boolean sectionOpen() {
+		return MoneroSectionGuard.valid(vaultManager.isUnlocked(),
+				vaultManager.getLockGeneration());
+	}
+
+	public void refuseClosedSection(char[]... secrets) {
+		for (char[] secret : secrets) {
+			if (secret != null) java.util.Arrays.fill(secret, '\0');
+		}
+		error.postValue(new Event<>(XmrError.SESSION_INVALIDATED));
+		busy.postValue(false);
+	}
+
+	public void refuseClosedSectionSend(char[] walletPassword) {
+		java.util.Arrays.fill(walletPassword, '\0');
+		sendState.postValue(XmrSendUiState.failed(
+				XmrError.SESSION_INVALIDATED));
+	}
+
 	private void invalidateSession() {
+		MoneroSectionGuard.close();
 		nodeConfig = null;
 		syncManager.stop();
 		wipePendingSeed();

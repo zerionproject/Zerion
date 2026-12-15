@@ -55,23 +55,50 @@ public final class WalletCredential {
 		return new WalletCredential(settings, monotonicClock, MONERO_PREFIX);
 	}
 
-	public boolean exists() {
-		boolean hasAuth = false;
-		try {
-			JSONObject o = settings.readIfPresent();
-			hasAuth = o != null && o.has(keyHash);
-		} catch (Throwable ignored) {
-		}
-		return hasAuth;
+	public boolean exists() throws Exception {
+		JSONObject o = settings.readIfPresent();
+		return o != null && o.has(keyHash);
 	}
 
 	public void setup(String type, char[] credential) throws Exception {
+		store(type, credential, false);
+	}
+
+	public void replace(String type, char[] credential) throws Exception {
+		store(type, credential, true);
+	}
+
+	public void adoptFrom(WalletCredential source) throws Exception {
+		synchronized (settings.lock()) {
+			JSONObject o = settings.read();
+			if (o.has(keyHash)) {
+				throw new IllegalStateException("credential exists");
+			}
+			if (!o.has(source.keyHash)) {
+				throw new IllegalStateException("no source credential");
+			}
+			o.put(keyType, o.getString(source.keyType));
+			o.put(keySalt, o.getString(source.keySalt));
+			o.put(keyHash, o.getString(source.keyHash));
+			o.put(keyIter, o.getInt(source.keyIter));
+			o.put(keyFailures, 0);
+			settings.write(o);
+		}
+		throttle.recordSuccess();
+		failuresRestored = true;
+	}
+
+	private void store(String type, char[] credential, boolean replace)
+			throws Exception {
 		byte[] salt = new byte[SALT_BYTES];
 		new SecureRandom().nextBytes(salt);
 		int iter = ITERATIONS;
 		byte[] hash = pbkdf2(credential, salt, iter, HASH_BYTES);
 		synchronized (settings.lock()) {
 			JSONObject o = settings.read();
+			if (!replace && o.has(keyHash)) {
+				throw new IllegalStateException("credential exists");
+			}
 			o.put(keyType, type);
 			o.put(keySalt, Base64.encodeToString(salt, Base64.NO_WRAP));
 			o.put(keyHash, Base64.encodeToString(hash, Base64.NO_WRAP));

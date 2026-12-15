@@ -173,6 +173,7 @@ public class VaultWalletFragment extends BaseFragment {
 		final double rate;
 		@Nullable
 		final java.util.Set<String> manual;
+		boolean allowMerge;
 
 		SendRequest(String to, String amountText, int unit, long sat,
 				boolean sweep, int feeChoice, double rate,
@@ -1311,7 +1312,7 @@ public class VaultWalletFragment extends BaseFragment {
 				sendStage = STAGE_PREPARING;
 				showSendProgress(R.string.wallet_preparing_tx);
 				viewModel.prepareSend(req.to, req.sat, req.rate, req.sweep,
-						req.manual, false);
+						req.allowMerge ? null : req.manual, req.allowMerge);
 				break;
 			default:
 				showSendResult("\u00d7", R.color.zerion_error_fill,
@@ -2155,6 +2156,12 @@ public class VaultWalletFragment extends BaseFragment {
 				.setMessage(getString(R.string.wallet_merge_msg,
 						prompt.clusterCount))
 				.setPositiveButton(R.string.wallet_merge_proceed, (d, w) -> {
+					SendRequest req = lastRequest;
+					if (req != null && req.to.equals(prompt.toAddress)
+							&& req.sat == prompt.amountSat
+							&& req.sweep == prompt.sweep) {
+						req.allowMerge = true;
+					}
 					if (sendStage == STAGE_FORM) {
 						sendStage = STAGE_PREPARING;
 						showSendProgress(R.string.wallet_preparing_tx);
@@ -2657,7 +2664,8 @@ public class VaultWalletFragment extends BaseFragment {
 	@Override
 	public void onPause() {
 		super.onPause();
-		if (sendStage == STAGE_REVIEW && lastReview != null) {
+		if ((sendStage == STAGE_REVIEW && lastReview != null)
+				|| sendStage == STAGE_PREPARING) {
 			returnToForm();
 		}
 		viewModel.cancelSend();
