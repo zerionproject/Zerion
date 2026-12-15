@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-	<string name="uw5_send_not_recorded">Could not save a record of this payment, so nothing was sent. Try again.</string>
-</resources>
