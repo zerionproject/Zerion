@@ -5,8 +5,9 @@ import org.briarproject.nullsafety.NotNullByDefault;
 import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
@@ -55,12 +56,16 @@ public final class EthPendingTracker {
 		BigInteger head = source.head();
 		BigInteger finalized = source.finalizedBlock();
 		EthChainSource.Nonces nonces = source.nonces(own);
+		Set<BigInteger> watchedNonces = new HashSet<>();
+		for (EthJournal.Record r : journal.watched()) watchedNonces.add(r.nonce);
 		Map<String, Reading> readings = new HashMap<>();
-		for (EthJournal.Record r : journal.active()) {
-			readings.put(r.hashHex(), read(source, r));
+		for (EthJournal.Record r : journal.records()) {
+			if (watchedNonces.contains(r.nonce)) {
+				readings.put(r.hashHex(), read(source, r));
+			}
 		}
 		EthJournal j = journal;
-		for (EthJournal.Record r : journal.active()) {
+		for (EthJournal.Record r : journal.records()) {
 			Reading reading = readings.get(r.hashHex());
 			if (reading == null) continue;
 			EthJournal.Record next = apply(r, reading, own, head, finalized,
@@ -68,44 +73,94 @@ public final class EthPendingTracker {
 			if (next != r) j = j.put(next);
 		}
 		for (EthJournal.Record r : j.records()) {
-			if (!r.state.unmined()) continue;
-			Reading reading = readings.get(r.hashHex());
-			if (reading == null || reading.seen != Seen.ABSENT) continue;
-			List<EthJournal.Record> group = j.withNonce(r.nonce);
-			EthJournal.Record winner = null;
-			for (EthJournal.Record o : group) {
-				if (!o.sameHash(r.txHash) && o.state.included()) winner = o;
-			}
-			if (winner != null) {
-				j = j.put(r.replacedBy(winner.txHash, now));
-				continue;
-			}
-			if (nonces.latestLow.compareTo(r.nonce) > 0
-					&& allAbsent(group, readings)) {
-				j = j.put(r.withState(EthJournal.State.DROPPED, now));
+			if (r.state != EthJournal.State.REPLACED || !r.watched()) continue;
+			EthJournal.Record winner = r.replacedBy == null ? null
+					: j.find(r.replacedBy);
+			if (winner != null && !winner.state.included()) {
+				j = j.put(r.unmined(EthJournal.State.SENT, now));
 			}
 		}
 		for (EthJournal.Record r : j.records()) {
-			if (r.state != EthJournal.State.REPLACED || r.replacedBy == null) {
+			if (!readings.containsKey(r.hashHex())) continue;
+			Reading reading = readings.get(r.hashHex());
+			boolean candidate = r.state.unmined()
+					|| (r.state == EthJournal.State.DROPPED && r.watched());
+			if (!candidate || reading == null || reading.seen != Seen.ABSENT) {
 				continue;
 			}
-			EthJournal.Record winner = j.find(r.replacedBy);
-			if (winner != null && winner.state.unmined()) {
-				j = j.put(r.unmined(EthJournal.State.SENT, now));
+			EthJournal.Record winner = includedSibling(j, r);
+			if (winner != null) {
+				j = j.put(r.replacedBy(winner.txHash, head, now));
+				continue;
+			}
+			Group g = group(j, r.nonce, readings);
+			if (r.state == EthJournal.State.DROPPED) {
+				if (g == Group.ALL_ABSENT
+						&& nonces.latestHigh.compareTo(r.nonce) <= 0) {
+					j = j.put(r.unmined(EthJournal.State.SENT, now));
+				}
+				continue;
+			}
+			boolean consumed = nonces.latestLow.compareTo(r.nonce) > 0;
+			if (g == Group.ALL_ABSENT && consumed) {
+				if (r.watchBlock == null || r.watchBlock.compareTo(head) > 0) {
+					j = j.put(r.dropCandidate(head, now));
+				} else if (head.subtract(r.watchBlock).compareTo(
+						BigInteger.valueOf(CONFIRMATIONS)) >= 0) {
+					j = j.put(r.dropped(head, now));
+				}
+			} else if (r.watchBlock != null && (g == Group.CONTRADICTED
+					|| nonces.latestHigh.compareTo(r.nonce) <= 0)) {
+				j = j.put(r.dropCandidate(null, now));
+			}
+		}
+		for (EthJournal.Record r : j.records()) {
+			if (!r.watched() || r.state.active()) continue;
+			if (r.state == EthJournal.State.DROPPED) {
+				if (r.watchBlock != null
+						&& finalized.compareTo(r.watchBlock) >= 0) {
+					j = j.put(r.settled(now));
+				}
+			} else if (r.state == EthJournal.State.REPLACED) {
+				EthJournal.Record winner = r.replacedBy == null ? null
+						: j.find(r.replacedBy);
+				if (winner == null || winner.state == EthJournal.State.FINAL
+						|| winner.state == EthJournal.State.FAILED_ONCHAIN) {
+					j = j.put(r.settled(now));
+				}
 			}
 		}
 		return j;
 	}
 
-	private static boolean allAbsent(List<EthJournal.Record> group,
-			Map<String, Reading> readings) {
-		for (EthJournal.Record o : group) {
-			if (o.state.included()) return false;
-			if (!o.state.unmined()) continue;
-			Reading g = readings.get(o.hashHex());
-			if (g == null || g.seen != Seen.ABSENT) return false;
+	private enum Group {
+		ALL_ABSENT,
+		CONTRADICTED,
+		UNKNOWN
+	}
+
+	@Nullable
+	private static EthJournal.Record includedSibling(EthJournal j,
+			EthJournal.Record r) {
+		for (EthJournal.Record o : j.withNonce(r.nonce)) {
+			if (!o.sameHash(r.txHash) && o.state.included()) return o;
 		}
-		return true;
+		return null;
+	}
+
+	private static Group group(EthJournal j, BigInteger nonce,
+			Map<String, Reading> readings) {
+		Group result = Group.ALL_ABSENT;
+		for (EthJournal.Record o : j.withNonce(nonce)) {
+			if (o.state.included()) return Group.CONTRADICTED;
+			Reading g = readings.get(o.hashHex());
+			if (g == null || g.seen == Seen.UNKNOWN) {
+				if (o.state != EthJournal.State.NOT_SENT) result = Group.UNKNOWN;
+				continue;
+			}
+			if (g.seen == Seen.FOUND) return Group.CONTRADICTED;
+		}
+		return result;
 	}
 
 	private static Reading read(EthChainSource source, EthJournal.Record r) {
@@ -125,6 +180,10 @@ public final class EthPendingTracker {
 			Reading reading, EthAddress own, BigInteger head,
 			BigInteger finalized, long now) {
 		EthChainSource.Receipt rc = reading.receipt;
+		if (r.state == EthJournal.State.FINAL
+				|| r.state == EthJournal.State.FAILED_ONCHAIN) {
+			return r;
+		}
 		if (reading.seen == Seen.FOUND && rc != null) {
 			boolean wasIncluded = r.state == EthJournal.State.INCLUDED
 					|| r.state == EthJournal.State.CONFIRMED;
@@ -144,6 +203,12 @@ public final class EthPendingTracker {
 				state = EthJournal.State.CONFIRMED;
 			} else {
 				state = EthJournal.State.INCLUDED;
+			}
+			if (r.state == state && r.outcome == outcome
+					&& rc.blockNumber.equals(r.block)
+					&& Arrays.equals(rc.blockHash, r.blockHash)
+					&& rc.feePaid().equals(r.feePaid)) {
+				return r;
 			}
 			return r.included(state, rc.blockNumber, rc.blockHash,
 					rc.feePaid(), outcome, now);
@@ -201,10 +266,7 @@ public final class EthPendingTracker {
 
 	public static boolean offersReplacement(EthJournal journal,
 			EthJournal.Record r) {
-		if (r.state != EthJournal.State.SENT
-				&& r.state != EthJournal.State.POSSIBLY_SENT) {
-			return false;
-		}
+		if (!r.state.unmined()) return false;
 		for (EthJournal.Record o : journal.withNonce(r.nonce)) {
 			if (o.state.included()) return false;
 		}

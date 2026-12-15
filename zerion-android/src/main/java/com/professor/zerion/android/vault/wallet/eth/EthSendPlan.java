@@ -130,10 +130,17 @@ public final class EthSendPlan {
 				throw invalid();
 			}
 			previousNonce = s.tx.nonce();
+			if (purpose == Purpose.APPROVE && (s.amount.signum() != 0
+					|| approvalServes == null || approvalServes.signum() != 0)) {
+				throw invalid();
+			}
 			BigInteger perGas = baseFee.add(s.tx.maxPriorityFeePerGas())
 					.min(s.tx.maxFeePerGas());
 			expected = expected.add(s.tx.gasLimit().multiply(perGas));
 			cap = cap.add(s.tx.maxFeeTotal());
+		}
+		if (purpose == Purpose.ROUTER_DEPOSIT) {
+			checkBundle(copy, approvalServes);
 		}
 		Set<Warning> w = warnings.isEmpty() ? EnumSet.noneOf(Warning.class)
 				: EnumSet.copyOf(warnings);
@@ -186,6 +193,31 @@ public final class EthSendPlan {
 				break;
 			default:
 				throw invalid();
+		}
+	}
+
+	private static void checkBundle(List<Step> steps,
+			@Nullable BigInteger approvalServes) throws EthWalletException {
+		Step deposit = steps.get(steps.size() - 1);
+		Erc20Calls.Deposit d;
+		try {
+			d = Erc20Calls.decodeDepositWithExpiry(deposit.tx.data());
+		} catch (EthDecodeException | IllegalArgumentException e) {
+			throw invalid();
+		}
+		if (approvalServes != null && (d.asset.isZero()
+				|| !approvalServes.equals(d.amount))) {
+			throw invalid();
+		}
+		for (int i = 0; i < steps.size() - 1; i++) {
+			Step approve = steps.get(i);
+			if (d.asset.isZero() || approvalServes == null
+					|| approve.token == null
+					|| deposit.token != approve.token
+					|| !approve.tx.to().equals(d.asset)
+					|| !approve.counterparty.equals(deposit.tx.to())) {
+				throw invalid();
+			}
 		}
 	}
 
@@ -268,6 +300,8 @@ public final class EthSendPlan {
 					if (!tx.to().equals(t.contract) || tx.value().signum() != 0
 							|| !d.spender.equals(s.counterparty)
 							|| !d.amount.equals(s.amount)
+							|| !EthAddressGuard.depositRouters()
+							.contains(s.counterparty)
 							|| s.counterparty.isZero()
 							|| s.counterparty.equals(sender)
 							|| EthTokens.isPinnedContract(s.counterparty)) {
@@ -278,7 +312,7 @@ public final class EthSendPlan {
 				case ROUTER_DEPOSIT: {
 					Erc20Calls.Deposit d =
 							Erc20Calls.decodeDepositWithExpiry(data);
-					if (!EthAddressGuard.routers().contains(tx.to())
+					if (!EthAddressGuard.depositRouters().contains(tx.to())
 							|| !d.vault.equals(s.counterparty)
 							|| !d.amount.equals(s.amount)) {
 						throw invalid();

@@ -42,6 +42,11 @@ final class EthFixture {
 			listeners.add(listener);
 		}
 
+		@Override
+		public void removeLockListener(Runnable listener) {
+			listeners.remove(listener);
+		}
+
 		void lock() {
 			unlocked = false;
 			generation++;

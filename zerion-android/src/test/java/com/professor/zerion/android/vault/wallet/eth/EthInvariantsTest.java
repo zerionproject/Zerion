@@ -319,15 +319,19 @@ public class EthInvariantsTest {
 
 	@Test
 	public void e9NoUnlimitedOrUnplannedApproval() throws Exception {
+		EthAddress router = EthAddress.parse(EthAddressGuard.ROUTER_V4_1);
 		BigInteger serves = BigInteger.valueOf(5_000_000);
 		try {
-			Erc20Calls.approve(DEST, EthTx.MAX_UINT256, serves, 6);
+			Erc20Calls.approve(router, EthTx.MAX_UINT256, serves, 6);
 			fail();
 		} catch (IllegalArgumentException expected) {
 		}
-		approvePlan(serves, serves);
-		approvePlan(BigInteger.ZERO, serves);
-		byte[] bigger = Erc20Calls.approve(DEST, serves.add(BigInteger.ONE),
+		approvePlan(router, BigInteger.ZERO, BigInteger.ZERO);
+		expect(EthWalletException.Reason.INVALID_PLAN,
+				() -> approvePlan(router, serves, serves));
+		expect(EthWalletException.Reason.INVALID_PLAN,
+				() -> approvePlan(DEST, BigInteger.ZERO, BigInteger.ZERO));
+		byte[] bigger = Erc20Calls.approve(router, serves.add(BigInteger.ONE),
 				serves.add(BigInteger.ONE), 6);
 		EthTx tx = EthTx.mainnet(BigInteger.ZERO, GWEI, GWEI,
 				BigInteger.valueOf(60_000), EthTokens.USDT.contract,
@@ -336,19 +340,19 @@ public class EthInvariantsTest {
 				EthSendPlan.create("w", OWN, EthSendPlan.Purpose.APPROVE,
 						Collections.singletonList(new EthSendPlan.Step(
 								EthJournal.Kind.APPROVE, tx, EthTokens.USDT,
-								DEST, serves.add(BigInteger.ONE), false)),
+								router, serves.add(BigInteger.ONE), false)),
 						null, null, serves,
 						EnumSet.noneOf(EthSendPlan.Warning.class), GWEI));
 	}
 
-	private static void approvePlan(BigInteger amount, BigInteger serves)
-			throws EthWalletException {
+	private static void approvePlan(EthAddress spender, BigInteger amount,
+			BigInteger serves) throws EthWalletException {
 		EthTx tx = EthTx.mainnet(BigInteger.ZERO, GWEI, GWEI,
 				BigInteger.valueOf(60_000), EthTokens.USDT.contract,
-				BigInteger.ZERO, Erc20Calls.approve(DEST, amount, serves, 6));
+				BigInteger.ZERO, Erc20Calls.approve(spender, amount, serves, 6));
 		EthSendPlan.create("w", OWN, EthSendPlan.Purpose.APPROVE,
 				Collections.singletonList(new EthSendPlan.Step(
-						EthJournal.Kind.APPROVE, tx, EthTokens.USDT, DEST,
+						EthJournal.Kind.APPROVE, tx, EthTokens.USDT, spender,
 						amount, false)),
 				null, null, serves, EnumSet.noneOf(EthSendPlan.Warning.class),
 				GWEI);
@@ -551,6 +555,9 @@ public class EthInvariantsTest {
 		assertEquals(EthJournal.State.SENT, f.journal().find(hash).state);
 		f.wallet.poll();
 		assertEquals(EthJournal.State.INCLUDED, f.journal().find(hash).state);
+		EthJournal.Record mined = f.journal().find(hash);
+		f.source.balances.put(OWN, ETH.subtract(mined.value)
+				.subtract(mined.feePaid));
 		f.source.head = BigInteger.valueOf(1100);
 		f.source.finalized = BigInteger.valueOf(1000);
 		f.wallet.poll();

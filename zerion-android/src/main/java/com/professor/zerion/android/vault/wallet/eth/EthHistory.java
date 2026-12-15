@@ -19,6 +19,7 @@ import javax.annotation.Nullable;
 public final class EthHistory {
 
 	public static final int MAX_ENTRIES = 1000;
+	public static final int MAX_FAILURES = 1000;
 
 	private static final String MAGIC = "ZETHH1";
 	private static final String NONE = "-";
@@ -30,7 +31,8 @@ public final class EthHistory {
 	public enum Kind {
 		TOKEN_IN,
 		TOKEN_OUT_OTHER,
-		ETH_IN
+		ETH_IN,
+		GAP
 	}
 
 	public static final class Entry {
@@ -55,14 +57,16 @@ public final class EthHistory {
 					|| toBlock.compareTo(fromBlock) < 0) {
 				throw bad();
 			}
-			if ((kind == Kind.ETH_IN) != (asset == WalletBalanceCache.Asset.ETH)) {
+			boolean blockRange = kind == Kind.ETH_IN || kind == Kind.GAP;
+			if (blockRange != (asset == WalletBalanceCache.Asset.ETH)) {
 				throw bad();
 			}
-			if (kind == Kind.ETH_IN && (txHash != null || counterparty != null
+			if (blockRange && (txHash != null || counterparty != null
 					|| logIndex != -1)) {
 				throw bad();
 			}
-			if (kind != Kind.ETH_IN && (txHash == null
+			if (kind == Kind.GAP && amount.signum() != 0) throw bad();
+			if (!blockRange && (txHash == null
 					|| txHash.length != Keccak.HASH_LENGTH || logIndex < 0
 					|| counterparty == null)) {
 				throw bad();
@@ -85,6 +89,9 @@ public final class EthHistory {
 		boolean sameEvent(Entry o) {
 			if (kind != o.kind) return false;
 			if (kind == Kind.ETH_IN) return toBlock.equals(o.toBlock);
+			if (kind == Kind.GAP) {
+				return fromBlock.equals(o.fromBlock) && toBlock.equals(o.toBlock);
+			}
 			return Arrays.equals(txHash, o.txHash) && logIndex == o.logIndex;
 		}
 
@@ -117,22 +124,26 @@ public final class EthHistory {
 	public final BigInteger baselineBlock;
 	@Nullable
 	public final BigInteger baselineWei;
+	public final int failures;
 	private final List<Entry> entries;
 
 	EthHistory(@Nullable BigInteger startBlock, @Nullable BigInteger scannedTo,
 			@Nullable BigInteger baselineBlock, @Nullable BigInteger baselineWei,
-			List<Entry> entries) {
+			int failures, List<Entry> entries) {
 		if ((baselineBlock == null) != (baselineWei == null)) throw bad();
 		if (entries.size() > MAX_ENTRIES) throw bad();
+		if (failures < 0 || failures > MAX_FAILURES) throw bad();
 		this.startBlock = startBlock;
 		this.scannedTo = scannedTo;
 		this.baselineBlock = baselineBlock;
 		this.baselineWei = baselineWei;
+		this.failures = failures;
 		this.entries = Collections.unmodifiableList(new ArrayList<>(entries));
 	}
 
 	public static EthHistory empty() {
-		return new EthHistory(null, null, null, null, Collections.emptyList());
+		return new EthHistory(null, null, null, null, 0,
+				Collections.emptyList());
 	}
 
 	public List<Entry> entries() {
@@ -141,11 +152,38 @@ public final class EthHistory {
 
 	public EthHistory withStart(BigInteger start) {
 		return new EthHistory(start, scannedTo, baselineBlock, baselineWei,
-				entries);
+				failures, entries);
+	}
+
+	EthHistory withBaseline(@Nullable BigInteger block,
+			@Nullable BigInteger wei, List<Entry> added) {
+		return merged(scannedTo, block, wei, 0, added);
+	}
+
+	EthHistory failed() {
+		return new EthHistory(startBlock, scannedTo, baselineBlock, baselineWei,
+				Math.min(failures + 1, MAX_FAILURES), entries);
+	}
+
+	EthHistory gap(BigInteger from, BigInteger to) {
+		return merged(to, baselineBlock, baselineWei, 0,
+				Collections.singletonList(new Entry(Kind.GAP,
+						WalletBalanceCache.Asset.ETH, BigInteger.ZERO, null, null,
+						-1, from, to)));
+	}
+
+	EthHistory advanced(BigInteger scanned, List<Entry> added) {
+		return merged(scanned, baselineBlock, baselineWei, 0, added);
 	}
 
 	EthHistory advanced(BigInteger scanned, @Nullable BigInteger baseBlock,
 			@Nullable BigInteger baseWei, List<Entry> added) {
+		return merged(scanned, baseBlock, baseWei, 0, added);
+	}
+
+	private EthHistory merged(@Nullable BigInteger scanned,
+			@Nullable BigInteger baseBlock, @Nullable BigInteger baseWei,
+			int failureCount, List<Entry> added) {
 		List<Entry> all = new ArrayList<>(entries);
 		for (Entry e : added) {
 			boolean dup = false;
@@ -158,13 +196,15 @@ public final class EthHistory {
 			if (!dup) all.add(e);
 		}
 		while (all.size() > MAX_ENTRIES) all.remove(0);
-		return new EthHistory(startBlock, scanned, baseBlock, baseWei, all);
+		return new EthHistory(startBlock, scanned, baseBlock, baseWei,
+				failureCount, all);
 	}
 
 	public String serialize() {
 		StringBuilder sb = new StringBuilder(MAGIC).append('\n');
 		sb.append(String.join(",", "S", opt(startBlock), opt(scannedTo),
-				opt(baselineBlock), opt(baselineWei))).append('\n');
+				opt(baselineBlock), opt(baselineWei), Integer.toString(failures)))
+				.append('\n');
 		for (Entry e : entries) sb.append(e.serialize()).append('\n');
 		return sb.toString();
 	}
@@ -189,13 +229,15 @@ public final class EthHistory {
 					.split("\n", -1);
 			if (lines.length < 2 || !lines[0].equals(MAGIC)) throw bad();
 			String[] s = lines[1].split(",", -1);
-			if (s.length != 5 || !s[0].equals("S")) throw bad();
+			if (s.length != 6 || !s[0].equals("S")) throw bad();
 			List<Entry> entries = new ArrayList<>();
 			for (int i = 2; i < lines.length; i++) {
 				entries.add(Entry.parse(lines[i].split(",", -1)));
 			}
+			long count = longValue(s[5]);
+			if (count > MAX_FAILURES) throw bad();
 			return new EthHistory(optDecimal(s[1]), optDecimal(s[2]),
-					optDecimal(s[3]), optDecimal(s[4]), entries);
+					optDecimal(s[3]), optDecimal(s[4]), (int) count, entries);
 		} catch (IllegalArgumentException e) {
 			throw new EthDecodeException("history");
 		}

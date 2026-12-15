@@ -38,6 +38,11 @@ final class FakeChainSource implements EthChainSource {
 	final Set<String> failing = new HashSet<>();
 	EthSourceException.Reason failure = EthSourceException.Reason.DISAGREE;
 	int callCount;
+	int logRange = 100;
+	final List<BigInteger> balanceBlocks = new ArrayList<>();
+	final List<BigInteger[]> logRanges = new ArrayList<>();
+	@Nullable
+	Runnable onBroadcast;
 
 	private void gate(String method) throws EthSourceException {
 		callCount++;
@@ -131,6 +136,7 @@ final class FakeChainSource implements EthChainSource {
 	public BigInteger balance(EthAddress owner, BigInteger block)
 			throws EthSourceException {
 		gate("balance");
+		balanceBlocks.add(block);
 		BigInteger v = balances.get(owner);
 		return v == null ? BigInteger.ZERO : v;
 	}
@@ -185,11 +191,21 @@ final class FakeChainSource implements EthChainSource {
 	}
 
 	@Override
+	public int maxLogRange() {
+		return logRange;
+	}
+
+	@Override
 	public List<Log> transferLogs(List<EthAddress> contracts,
 			@Nullable EthAddress from, @Nullable EthAddress to,
 			BigInteger fromBlock, BigInteger toBlock)
 			throws EthSourceException {
 		gate("logs");
+		logRanges.add(new BigInteger[] {fromBlock, toBlock});
+		if (toBlock.subtract(fromBlock).compareTo(
+				BigInteger.valueOf(logRange)) >= 0) {
+			throw new EthSourceException(EthSourceException.Reason.MALFORMED);
+		}
 		List<Log> out = new ArrayList<>();
 		for (Log l : logs) {
 			if (l.topics.size() != 3) {
@@ -216,6 +232,8 @@ final class FakeChainSource implements EthChainSource {
 	@Override
 	public Broadcast broadcast(byte[] signedTx) {
 		broadcasts.add(signedTx.clone());
+		Runnable hook = onBroadcast;
+		if (hook != null) hook.run();
 		byte[] hash = Keccak.hash(signedTx);
 		if (echoOther) hash[0] ^= 1;
 		return new Broadcast(outcome,

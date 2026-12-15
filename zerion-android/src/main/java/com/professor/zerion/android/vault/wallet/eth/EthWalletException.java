@@ -38,7 +38,10 @@ public final class EthWalletException extends Exception {
 		INSUFFICIENT_FUNDS,
 		CANNOT_REPLACE,
 		TOO_MANY_PENDING,
-		INVALID_PLAN
+		INVALID_PLAN,
+		REVIEW_AGAIN,
+		QUEUED_SEND_PENDING,
+		ADDRESS_MISMATCH
 	}
 
 	private final Reason reason;

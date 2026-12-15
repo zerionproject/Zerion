@@ -23,6 +23,8 @@ public class EthGuardsTest {
 		assertEquals("0x00dc6100103BC402d490aEE3F9a5560cBd91f1d4",
 				EthAddressGuard.ROUTER_V6_1);
 		assertEquals(2, EthAddressGuard.routers().size());
+		assertEquals(java.util.Collections.singletonList(EthAddress.parse(
+				EthAddressGuard.ROUTER_V4_1)), EthAddressGuard.depositRouters());
 	}
 
 	@Test

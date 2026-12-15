@@ -1,5 +1,6 @@
 package com.professor.zerion.android.vault.wallet.eth;
 
+import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.btc.Bip39Seed;
@@ -9,6 +10,7 @@ import org.bitcoinj.crypto.MnemonicCode;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.math.BigInteger;
+import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.List;
@@ -92,6 +94,64 @@ public final class EthWalletSetup {
 					startBlock);
 		} finally {
 			Arrays.fill(mnemonic, '\0');
+		}
+	}
+
+	public static EthAddress verifiedAddress(XmrStore store,
+			EthSettings settings, String walletId, @Nullable char[] password)
+			throws EthWalletException {
+		EthAddress stored = settings.address(walletId);
+		if (stored == null) {
+			throw new EthWalletException(
+					EthWalletException.Reason.ADDRESS_MISMATCH);
+		}
+		char[] mnemonic;
+		try {
+			mnemonic = store.loadMnemonicChars(walletId, password);
+		} catch (Exception e) {
+			throw new EthWalletException(password == null || password.length == 0
+					? EthWalletException.Reason.EMPTY_PASSWORD
+					: EthWalletException.Reason.WRONG_PASSWORD);
+		}
+		try {
+			if (!EthKeys.address(mnemonic).equals(stored)) {
+				throw new EthWalletException(
+						EthWalletException.Reason.ADDRESS_MISMATCH);
+			}
+			return stored;
+		} catch (GeneralSecurityException | RuntimeException e) {
+			throw new EthWalletException(
+					EthWalletException.Reason.ADDRESS_MISMATCH);
+		} finally {
+			Arrays.fill(mnemonic, '\0');
+		}
+	}
+
+	public static void delete(XmrStore store, EthSettings settings,
+			EthJournalStore journals, @Nullable WalletBalanceCache cache,
+			String walletId) throws Exception {
+		if (walletId.isEmpty()) throw new IllegalArgumentException("wallet");
+		synchronized (EthJournalStore.lockFor(walletId)) {
+			store.deleteWallet(walletId);
+			Exception failure = null;
+			try {
+				journals.remove(walletId);
+			} catch (Exception e) {
+				failure = e;
+			}
+			try {
+				settings.removeWallet(walletId);
+			} catch (Exception e) {
+				if (failure == null) failure = e;
+			}
+			if (cache != null) {
+				try {
+					cache.forget(walletId);
+				} catch (Exception e) {
+					if (failure == null) failure = e;
+				}
+			}
+			if (failure != null) throw failure;
 		}
 	}
 

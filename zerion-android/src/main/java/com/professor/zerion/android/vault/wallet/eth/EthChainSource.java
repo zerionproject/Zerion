@@ -36,6 +36,8 @@ public interface EthChainSource {
 	@Nullable
 	Receipt receipt(byte[] txHash) throws EthSourceException;
 
+	int maxLogRange();
+
 	List<Log> transferLogs(List<EthAddress> contracts,
 			@Nullable EthAddress from, @Nullable EthAddress to,
 			BigInteger fromBlock, BigInteger toBlock)

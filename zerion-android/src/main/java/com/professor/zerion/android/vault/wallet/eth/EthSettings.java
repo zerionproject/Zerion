@@ -6,6 +6,7 @@ import org.briarproject.nullsafety.NotNullByDefault;
 import org.json.JSONObject;
 
 import java.math.BigInteger;
+import java.util.Iterator;
 import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
@@ -17,6 +18,7 @@ public final class EthSettings {
 	public static final String NAME = "nm";
 	public static final String ADDRESS = "addr";
 	public static final String START_BLOCK = "sb";
+	public static final String JOURNAL_EXISTS = "jx";
 	public static final String PRICE_RATES = "ethPriceRates";
 	public static final String PRICE_AT = "ethPriceAt";
 
@@ -96,6 +98,63 @@ public final class EthSettings {
 			throws Exception {
 		if (block.signum() < 0) throw new IllegalArgumentException("block");
 		mutate(walletId, w -> w.put(START_BLOCK, block.toString()));
+	}
+
+	public boolean journalExists(String walletId) {
+		try {
+			JSONObject section = read().optJSONObject(SECTION);
+			JSONObject w = section == null ? null
+					: section.optJSONObject(walletId);
+			return w != null && w.optBoolean(JOURNAL_EXISTS, false);
+		} catch (Exception e) {
+			return true;
+		}
+	}
+
+	public void markJournal(String walletId) throws Exception {
+		mutate(walletId, w -> w.put(JOURNAL_EXISTS, true));
+		if (!journalExists(walletId)) throw new IllegalStateException("marker");
+	}
+
+	public void move(String oldId, String newId) throws Exception {
+		if (oldId.isEmpty() || newId.isEmpty() || oldId.equals(newId)) {
+			throw new IllegalArgumentException("wallet");
+		}
+		synchronized (store.settingsMonitor()) {
+			JSONObject o = read();
+			JSONObject section = o.optJSONObject(SECTION);
+			JSONObject w = section == null ? null : section.optJSONObject(oldId);
+			if (w == null) return;
+			JSONObject present = section.optJSONObject(newId);
+			if (present != null && !same(present, w)) {
+				throw new IllegalStateException("target");
+			}
+			section.put(newId, new JSONObject(w.toString()));
+			o.put(SECTION, section);
+			store.writeSettings(o.toString());
+			JSONObject back = read().optJSONObject(SECTION);
+			JSONObject moved = back == null ? null : back.optJSONObject(newId);
+			if (moved == null || !same(moved, w)) {
+				throw new IllegalStateException("read back");
+			}
+			back.remove(oldId);
+			JSONObject all = read();
+			all.put(SECTION, back);
+			store.writeSettings(all.toString());
+		}
+	}
+
+	private static boolean same(JSONObject a, JSONObject b) {
+		if (a.length() != b.length()) return false;
+		Iterator<String> keys = a.keys();
+		while (keys.hasNext()) {
+			String k = keys.next();
+			if (!b.has(k)) return false;
+			if (!String.valueOf(a.opt(k)).equals(String.valueOf(b.opt(k)))) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public void removeWallet(String walletId) throws Exception {
