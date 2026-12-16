@@ -310,8 +310,10 @@ public class BtcSwapDepositTest {
 		}
 		String change = txid + ":1";
 		BtcWallet.ScanResult after = w.scan();
-		assertTrue(listed(after, change));
+		assertFalse(listed(after, change));
 		assertFalse(listed(after, TX0 + ":0"));
+		assertEquals(0, after.balanceSat);
+		assertTrue(after.heldSat >= plan.changeSat);
 		Set<String> held = w.heldOutpoints();
 		for (int i = 0; i < 3; i++) assertTrue(held.contains(txid + ":" + i));
 		assertThrows(IOException.class,
@@ -326,12 +328,59 @@ public class BtcSwapDepositTest {
 		assertTrue(w.openDepositTxids().contains(txid));
 		assertEquals(1, e.broadcasts.size());
 		e.confirm(txid, e.tip);
+		BtcWallet.ScanResult oneBlock = w.scan();
+		assertTrue(w.heldOutpoints().contains(change));
+		assertTrue(w.openDepositTxids().contains(txid));
+		assertThrows(IOException.class, () -> w.planSend(oneBlock, OTHER, 1_000,
+				1.0, false, null, false));
+		e.confirm(txid, e.tip - 1);
 		BtcWallet.ScanResult mined = w.scan();
 		assertFalse(w.heldOutpoints().contains(change));
 		assertTrue(w.openDepositTxids().isEmpty());
+		assertTrue(w.confirmedDepositTxids().contains(txid));
+		assertTrue(listed(mined, change));
 		BtcWallet.SendPlan child = w.planSend(mined, OTHER, 1_000, 1.0, false,
 				null, false);
 		assertTrue(child.outpoints.contains(change));
+	}
+
+	@Test
+	public void heldDepositChangeIsNotPartOfAnyMaximum() throws Exception {
+		FakeElectrum e = funded(100_000);
+		e.serverLike = true;
+		BtcWallet w = wallet(e, new BroadcastDurabilityTest.MemLog(),
+				PrivacyEngine.Policy.STANDARD);
+		BtcWallet.DepositPlan plan = w.planSwapDeposit(w.scan(), VAULT, 40_000,
+				MEMO, SWAP, 5.0, 5.0);
+		w.signDeposit(plan, VAULT, 40_000, MEMO, SWAP);
+		BtcWallet.ScanResult after = w.scan();
+		assertTrue(plan.changeSat > 0);
+		assertEquals(0, after.balanceSat);
+		assertTrue(after.heldSat >= plan.changeSat);
+		assertTrue(after.utxos.isEmpty());
+		assertEquals(0, w.swappableSat(after));
+	}
+
+	@Test
+	public void aSwapDepositUsesConfirmedCoinsOnly() throws Exception {
+		FakeElectrum e = funded(100_000);
+		e.serverLike = true;
+		BtcWallet w = wallet(e, new BroadcastDurabilityTest.MemLog(),
+				PrivacyEngine.Policy.STANDARD);
+		assertEquals(100_000, w.swappableSat(w.scan()));
+		String txid = w.signPlan(w.planSend(OTHER, 40_000, 2.0, false, null,
+				false));
+		BtcWallet.ScanResult after = w.scan();
+		assertTrue(after.balanceSat > 0);
+		assertEquals(0, w.swappableSat(after));
+		IOException none = assertThrows(IOException.class, () -> w.planSwapDeposit(
+				after, VAULT, 20_000, MEMO, SWAP, 5.0, 5.0));
+		assertEquals(BtcWallet.ERR_INSUFFICIENT, none.getMessage());
+		w.planSend(after, OTHER, 1_000, 1.0, false, null, false);
+		e.confirm(txid, e.tip);
+		BtcWallet.ScanResult mined = w.scan();
+		assertEquals(mined.balanceSat, w.swappableSat(mined));
+		w.planSwapDeposit(mined, VAULT, 20_000, MEMO, SWAP, 5.0, 5.0);
 	}
 
 	@Test
@@ -355,21 +404,113 @@ public class BtcSwapDepositTest {
 		assertTrue(next.outpoints.contains(change));
 	}
 
+	private static final long MINUTE = 60_000L;
+
+	private static long[] clock(BtcWallet w, long start) {
+		long[] now = {start};
+		w.setClock(() -> now[0]);
+		return now;
+	}
+
 	@Test
-	public void aDepositWhoseCoinsWereSpentElsewhereIsGone() throws Exception {
+	public void aLyingServerNeverEndsADepositFromMissingAnswers()
+			throws Exception {
+		FakeElectrum e = funded(100_000);
+		BroadcastDurabilityTest.MemLog log = new BroadcastDurabilityTest.MemLog();
+		BtcWallet w = wallet(e, log, PrivacyEngine.Policy.STANDARD);
+		long[] now = clock(w, 50_000_000L);
+		BtcWallet.DepositPlan plan = w.planSwapDeposit(w.scan(), VAULT, 40_000,
+				MEMO, SWAP, 5.0, 5.0);
+		String txid = w.signDeposit(plan, VAULT, 40_000, MEMO, SWAP);
+		String home = TestKeys.scriptHash(MNEMONIC, 0, 0);
+		e.unspent.get(home).clear();
+		e.addHistoryOnly(home, TX1);
+		e.txs.put(TX1, "00");
+		for (int i = 0; i < 12; i++) {
+			now[0] += 120 * MINUTE;
+			w.scan();
+			assertTrue(w.goneDepositTxids().isEmpty());
+			assertTrue(w.openDepositTxids().contains(txid));
+			assertTrue(w.mayHaveBroadcast(txid));
+		}
+		e.unspent.get(home).add(new ElectrumClient.Utxo(TX0, 0, e.tip - 3,
+				100_000));
+		for (int i = 0; i < 12; i++) {
+			now[0] += 120 * MINUTE;
+			w.scan();
+		}
+		for (PendingTx p : log.map.values()) {
+			assertFalse(PendingTx.FAILED.equals(p.state));
+		}
+		assertFalse(log.stateHistory.contains(PendingTx.FAILED));
+		Set<String> held = w.heldOutpoints();
+		assertTrue(held.contains(TX0 + ":0"));
+		for (int i = 0; i < plan.outputCount(); i++) {
+			assertTrue(held.contains(txid + ":" + i));
+		}
+	}
+
+	@Test
+	public void onlyAConfirmedConflictingSpendEndsADeposit() throws Exception {
 		FakeElectrum e = funded(100_000);
 		BtcWallet w = wallet(e, new BroadcastDurabilityTest.MemLog(),
 				PrivacyEngine.Policy.STANDARD);
 		BtcWallet.DepositPlan plan = w.planSwapDeposit(w.scan(), VAULT, 40_000,
 				MEMO, SWAP, 5.0, 5.0);
 		String txid = w.signDeposit(plan, VAULT, 40_000, MEMO, SWAP);
+		FakeElectrum elsewhere = funded(100_000);
+		BtcWallet twin = wallet(elsewhere);
+		String conflict = twin.signPlan(twin.planSend(OTHER, 30_000, 2.0, false,
+				null, false));
+		String home = TestKeys.scriptHash(MNEMONIC, 0, 0);
+		e.txs.put(conflict, elsewhere.broadcasts.get(0));
+		e.unspent.get(home).clear();
+		e.history.get(home).add(new ElectrumClient.HistItem(conflict, 0));
+		w.scan();
 		assertTrue(w.goneDepositTxids().isEmpty());
-		e.unspent.get(TestKeys.scriptHash(MNEMONIC, 0, 0)).clear();
-		e.addHistoryOnly(TestKeys.scriptHash(MNEMONIC, 0, 0), TX1);
+		assertTrue(w.openDepositTxids().contains(txid));
+		e.confirm(conflict, e.tip);
+		w.scan();
+		assertTrue(w.goneDepositTxids().isEmpty());
+		assertTrue(w.openDepositTxids().contains(txid));
+		e.confirm(conflict, e.tip - 1);
 		w.scan();
 		assertTrue(w.goneDepositTxids().contains(txid));
 		assertTrue(w.openDepositTxids().isEmpty());
+		assertTrue(w.releasedDepositTxids().isEmpty());
 		assertFalse(w.mayHaveBroadcast(txid));
+		assertFalse(w.heldOutpoints().contains(txid + ":1"));
+	}
+
+	@Test
+	public void stopWaitingReleasesTheDepositWithoutEndingIt() throws Exception {
+		FakeElectrum e = funded(100_000);
+		BroadcastDurabilityTest.MemLog log = new BroadcastDurabilityTest.MemLog();
+		BtcWallet w = wallet(e, log, PrivacyEngine.Policy.STANDARD);
+		long[] now = clock(w, 50_000_000L);
+		BtcWallet.DepositPlan plan = w.planSwapDeposit(w.scan(), VAULT, 40_000,
+				MEMO, SWAP, 5.0, 5.0);
+		String txid = w.signDeposit(plan, VAULT, 40_000, MEMO, SWAP);
+		now[0] += 61 * MINUTE;
+		w.scan();
+		assertTrue(w.openDepositTxids().contains(txid));
+		assertEquals(BtcWallet.STOP_RELEASED, w.stopWaiting(txid));
+		assertTrue(w.releasedDepositTxids().contains(txid));
+		assertTrue(w.goneDepositTxids().isEmpty());
+		assertTrue(w.openDepositTxids().isEmpty());
+		assertEquals(100_000, w.scan().balanceSat);
+		String home = TestKeys.scriptHash(MNEMONIC, 0, 0);
+		e.txs.put(txid, e.broadcasts.get(0));
+		e.unspent.get(home).clear();
+		e.history.get(home).add(new ElectrumClient.HistItem(txid, e.tip));
+		w.scan();
+		assertTrue(w.releasedDepositTxids().contains(txid));
+		assertTrue(w.confirmedDepositTxids().isEmpty());
+		e.confirm(txid, e.tip - 2);
+		w.scan();
+		assertTrue(w.confirmedDepositTxids().contains(txid));
+		assertTrue(w.releasedDepositTxids().isEmpty());
+		assertTrue(w.goneDepositTxids().isEmpty());
 	}
 
 	@Test

@@ -438,6 +438,60 @@ public class ThorBitcoinSwapTest {
 	}
 
 	@Test
+	public void aReleasedDepositKeepsItsSwapOpenAndChecked() throws Exception {
+		ThorSwapService.BitcoinReview r = quote();
+		moveOn();
+		service.recheckBitcoin(r, 12);
+		SwapJournal.Record record = service.recordBitcoinDeposit(r, TXID);
+		assertTrue(service.settleBitcoinDeposit(record, SwapJournal.Stage.SENT));
+		assertEquals(1, service.markBitcoinDepositsReleased(rig.walletId(),
+				Collections.singletonList(TXID)));
+		SwapJournal.Record released =
+				service.readJournal(rig.walletId()).find(record.id);
+		assertEquals(SwapJournal.Stage.UNCLEAR, released.stage);
+		assertTrue(released.stage.open);
+		assertEquals(0, service.markBitcoinDepositsReleased(rig.walletId(),
+				Collections.singletonList(TXID)));
+		net.a.status = COMPLETED;
+		net.b.status = COMPLETED;
+		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
+		assertEquals(0, service.markBitcoinDepositsConfirmed(rig.walletId(),
+				Collections.singletonList(TXID)));
+		assertEquals(SwapJournal.Stage.COMPLETED,
+				service.readJournal(rig.walletId()).find(record.id).stage);
+	}
+
+	@Test
+	public void aLateConfirmationReopensTheSwapWhateverItsLocalState()
+			throws Exception {
+		ThorSwapService.BitcoinReview r = quote();
+		moveOn();
+		service.recheckBitcoin(r, 12);
+		SwapJournal.Record record = service.recordBitcoinDeposit(r, TXID);
+		assertTrue(service.settleBitcoinDeposit(record,
+				SwapJournal.Stage.NOT_SENT));
+		assertEquals(1, service.markBitcoinDepositsConfirmed(rig.walletId(),
+				Collections.singletonList(TXID)));
+		assertEquals(SwapJournal.Stage.SENT,
+				service.readJournal(rig.walletId()).find(record.id).stage);
+		assertEquals(1, service.markBitcoinDepositsReleased(rig.walletId(),
+				Collections.singletonList(TXID)));
+		assertEquals(1, service.markBitcoinDepositsConfirmed(rig.walletId(),
+				Collections.singletonList(TXID)));
+		assertEquals(SwapJournal.Stage.SENT,
+				service.readJournal(rig.walletId()).find(record.id).stage);
+		assertEquals(1, service.markBitcoinDepositsGone(rig.walletId(),
+				Collections.singletonList(TXID)));
+		assertEquals(1, service.markBitcoinDepositsConfirmed(rig.walletId(),
+				Collections.singletonList(TXID)));
+		assertEquals(SwapJournal.Stage.SENT,
+				service.readJournal(rig.walletId()).find(record.id).stage);
+		assertEquals(0, service.markBitcoinDepositsConfirmed(rig.walletId(),
+				Collections.singletonList(TXID)));
+	}
+
+	@Test
 	public void aSettleThatCannotBeStoredReportsInsteadOfThrowing()
 			throws Exception {
 		ThorSwapService.BitcoinReview r = quote();

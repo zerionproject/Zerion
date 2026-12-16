@@ -634,21 +634,52 @@ public final class ThorSwapService {
 		}
 	}
 
+	private static final java.util.Set<SwapJournal.Stage> GONE_FROM =
+			java.util.EnumSet.of(SwapJournal.Stage.PREPARED,
+					SwapJournal.Stage.SENT, SwapJournal.Stage.UNCLEAR,
+					SwapJournal.Stage.CHECKING);
+	private static final java.util.Set<SwapJournal.Stage> RELEASED_FROM =
+			java.util.EnumSet.of(SwapJournal.Stage.PREPARED,
+					SwapJournal.Stage.SENT);
+	private static final java.util.Set<SwapJournal.Stage> CONFIRMED_FROM =
+			java.util.EnumSet.of(SwapJournal.Stage.PREPARED,
+					SwapJournal.Stage.NOT_SENT, SwapJournal.Stage.UNCLEAR);
+
 	public int markBitcoinDepositsGone(String walletId,
 			java.util.Collection<String> txids) throws Exception {
+		return moveBitcoinDeposits(walletId, txids, GONE_FROM,
+				SwapJournal.Stage.NOT_SENT);
+	}
+
+	public int markBitcoinDepositsReleased(String walletId,
+			java.util.Collection<String> txids) throws Exception {
+		return moveBitcoinDeposits(walletId, txids, RELEASED_FROM,
+				SwapJournal.Stage.UNCLEAR);
+	}
+
+	public int markBitcoinDepositsConfirmed(String walletId,
+			java.util.Collection<String> txids) throws Exception {
+		return moveBitcoinDeposits(walletId, txids, CONFIRMED_FROM,
+				SwapJournal.Stage.SENT);
+	}
+
+	private int moveBitcoinDeposits(String walletId,
+			java.util.Collection<String> txids,
+			java.util.Set<SwapJournal.Stage> from, SwapJournal.Stage to)
+			throws Exception {
 		requireSection();
 		wallets.storedAddress(walletId);
-		java.util.Set<String> gone = new java.util.HashSet<>();
-		for (String t : txids) gone.add(t.toLowerCase(Locale.ROOT));
-		if (gone.isEmpty() || goneIn(readJournal(walletId), gone).isEmpty()) {
+		java.util.Set<String> wanted = new java.util.HashSet<>();
+		for (String t : txids) wanted.add(t.toLowerCase(Locale.ROOT));
+		if (wanted.isEmpty()
+				|| matching(readJournal(walletId), wanted, from).isEmpty()) {
 			return 0;
 		}
 		int[] changed = {0};
 		update(walletId, j -> {
 			SwapJournal next = j;
-			for (SwapJournal.Record r : goneIn(j, gone)) {
-				next = next.put(r.with(SwapJournal.Stage.NOT_SENT,
-						r.depositHashes, r.outHash));
+			for (SwapJournal.Record r : matching(j, wanted, from)) {
+				next = next.put(r.with(to, r.depositHashes, r.outHash));
 				changed[0]++;
 			}
 			return next;
@@ -656,18 +687,13 @@ public final class ThorSwapService {
 		return changed[0];
 	}
 
-	private static List<SwapJournal.Record> goneIn(SwapJournal j,
-			java.util.Set<String> gone) {
+	private static List<SwapJournal.Record> matching(SwapJournal j,
+			java.util.Set<String> wanted, java.util.Set<SwapJournal.Stage> from) {
 		List<SwapJournal.Record> out = new ArrayList<>();
 		for (SwapJournal.Record r : j.records()) {
-			if (r.from != ThorAsset.BTC) continue;
-			if (r.stage != SwapJournal.Stage.PREPARED
-					&& r.stage != SwapJournal.Stage.SENT
-					&& r.stage != SwapJournal.Stage.UNCLEAR) {
-				continue;
-			}
+			if (r.from != ThorAsset.BTC || !from.contains(r.stage)) continue;
 			for (String h : r.depositHashes) {
-				if (gone.contains(h.toLowerCase(Locale.ROOT))) {
+				if (wanted.contains(h.toLowerCase(Locale.ROOT))) {
 					out.add(r);
 					break;
 				}

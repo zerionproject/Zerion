@@ -141,12 +141,63 @@ public class BtcSwapWiringTest {
 		String vm = read("VaultViewModel.java");
 		String note = body(vm, "private void noteSwapDeposits(");
 		assertTrue(note.contains("goneDepositTxids()"));
-		assertTrue(note.contains("markBitcoinDepositsGone("));
+		assertTrue(note.contains("releasedDepositTxids()"));
+		assertTrue(note.contains("confirmedDepositTxids()"));
+		assertTrue(note.contains("ThorSwapService::markBitcoinDepositsGone"));
+		assertTrue(note.contains("ThorSwapService::markBitcoinDepositsReleased"));
+		assertTrue(note.contains("ThorSwapService::markBitcoinDepositsConfirmed"));
 		assertTrue(body(vm, "private void scanOpenBtc(")
 				.contains("noteSwapDeposits(w)"));
 		String fragment = read("VaultWalletFragment.java");
 		assertTrue(body(fragment, "private void confirmStopWaiting(")
-				.contains("R.string.wallet_swap_stop_waiting_body"));
+				.contains("R.string.wallet_swap_stop_waiting_open"));
+	}
+
+	@Test
+	public void eachEthereumWalletIsUpdatedOnItsOwn() throws Exception {
+		String vm = read("VaultViewModel.java");
+		String sync = body(vm, "private void syncDeposits(");
+		int loop = sync.indexOf("for (WalletRecord r : all)");
+		int guard = sync.indexOf("try {", loop);
+		int apply = sync.indexOf("move.apply(", loop);
+		int caught = sync.indexOf("catch (Throwable", apply);
+		assertTrue(loop > 0);
+		assertTrue(guard > loop);
+		assertTrue(apply > guard);
+		assertTrue(caught > apply);
+		assertTrue(sync.indexOf("goneSynced.add(") > caught);
+		assertTrue(sync.contains("if (!everyWallet) return;"));
+	}
+
+	@Test
+	public void lockingForgetsSwapTargetsAndDestinations() throws Exception {
+		String vm = read("VaultViewModel.java");
+		assertTrue(body(vm, "public void clearSensitiveMemory()")
+				.contains("forgetSwapEvents()"));
+		String forget = body(vm, "void forgetSwapEvents()");
+		assertTrue(forget.contains("swapBtcTargets.postValue(null)"));
+		assertTrue(forget.contains("btcSwapDestination.postValue(null)"));
+		assertTrue(forget.contains("swapEthTargets.postValue(null)"));
+		assertTrue(body(vm, "private void onVaultLocked()")
+				.contains("clearSensitiveMemory()"));
+		String eth = read("EthWalletDetailFragment.java");
+		String targets = between(eth, "vaultModel.getSwapBtcTargets().observe(",
+				"vaultModel.getBtcSwapDestination().observe(");
+		assertTrue(targets.contains("ev == null ? null"));
+	}
+
+	@Test
+	public void theSwapFormShowsOnlyConfirmedUnheldCoins() throws Exception {
+		String vm = read("VaultViewModel.java");
+		assertTrue(body(vm, "private void noteSwappable(")
+				.contains("w.swappableSat(r)"));
+		assertTrue(body(vm, "private void scanOpenBtc(")
+				.contains("noteSwappable(w, r)"));
+		assertTrue(body(vm, "private void afterSwapBroadcast(")
+				.contains("plan.netSat - plan.changeSat"));
+		String fragment = read("VaultWalletFragment.java");
+		assertTrue(body(fragment, "private void openSwapForm(")
+				.contains("viewModel.swapAvailableSat()"));
 	}
 
 	@Test

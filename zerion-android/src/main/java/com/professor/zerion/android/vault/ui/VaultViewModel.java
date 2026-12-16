@@ -2081,6 +2081,7 @@ public class VaultViewModel extends AndroidViewModel {
 						currentWalletId = walletId;
 						lastTxids = null;
 						lastSummaries = null;
+						swappable = null;
 						receiveIndex.set(persistedIndex);
 						walletExtremeMode.postValue(epm);
 						walletSpEnabled.postValue(spOn);
@@ -2159,6 +2160,7 @@ public class VaultViewModel extends AndroidViewModel {
 			lastTxids = null;
 			lastSummaries = null;
 		}
+		swappable = null;
 		if (previous != null) previous.close();
 		walletBusy.postValue(false);
 		btcBalanceSat.postValue(null);
@@ -2471,22 +2473,58 @@ public class VaultViewModel extends AndroidViewModel {
 		return swapDepositTxids.contains(txid.toLowerCase(java.util.Locale.ROOT));
 	}
 
+	private interface DepositMove {
+		int apply(ThorSwapService s, String walletId,
+				java.util.Collection<String> txids) throws Exception;
+	}
+
 	private void noteSwapDeposits(BtcWallet w) {
+		java.util.Set<String> gone;
+		java.util.Set<String> released;
+		java.util.Set<String> confirmed;
 		try {
 			swapDepositTxids = java.util.Collections.unmodifiableSet(
 					w.openDepositTxids());
-			java.util.Set<String> gone = w.goneDepositTxids();
-			gone.removeAll(goneSynced);
-			if (gone.isEmpty()) return;
-			ThorSwapService s = swaps;
-			EthWalletManager m = ethWallets;
-			if (s == null || m == null || !m.sectionUnlocked()) return;
-			for (WalletRecord r : walletStore.listWallets()) {
-				if (r.coin == WalletCoin.ETH) s.markBitcoinDepositsGone(r.id, gone);
-			}
-			goneSynced.addAll(gone);
-		} catch (Throwable ignored) {
+			gone = w.goneDepositTxids();
+			released = w.releasedDepositTxids();
+			confirmed = w.confirmedDepositTxids();
+		} catch (Throwable unreadable) {
+			return;
 		}
+		syncDeposits("g:", gone, ThorSwapService::markBitcoinDepositsGone);
+		syncDeposits("r:", released,
+				ThorSwapService::markBitcoinDepositsReleased);
+		syncDeposits("c:", confirmed,
+				ThorSwapService::markBitcoinDepositsConfirmed);
+	}
+
+	private void syncDeposits(String kind, java.util.Set<String> txids,
+			DepositMove move) {
+		java.util.Set<String> fresh = new java.util.HashSet<>();
+		for (String t : txids) {
+			if (!goneSynced.contains(kind + t)) fresh.add(t);
+		}
+		if (fresh.isEmpty()) return;
+		ThorSwapService s = swaps;
+		EthWalletManager m = ethWallets;
+		List<WalletRecord> all;
+		try {
+			if (s == null || m == null || !m.sectionUnlocked()) return;
+			all = walletStore.listWallets();
+		} catch (Throwable unreadable) {
+			return;
+		}
+		boolean everyWallet = true;
+		for (WalletRecord r : all) {
+			if (r.coin != WalletCoin.ETH) continue;
+			try {
+				move.apply(s, r.id, fresh);
+			} catch (Throwable notThisWallet) {
+				everyWallet = false;
+			}
+		}
+		if (!everyWallet) return;
+		for (String t : fresh) goneSynced.add(kind + t);
 	}
 
 	@Inject
@@ -2588,6 +2626,28 @@ public class VaultViewModel extends AndroidViewModel {
 	@Nullable
 	BtcWallet.DepositPlan pendingSwapDeposit() {
 		return depositGate.pending();
+	}
+
+	void forgetSwapEvents() {
+		swapBtcTargets.postValue(null);
+		swapEthTargets.postValue(null);
+		btcSwapDestination.postValue(null);
+	}
+
+	@Nullable
+	private volatile Long swappable;
+
+	@Nullable
+	public Long swapAvailableSat() {
+		return openBtc == null ? null : swappable;
+	}
+
+	private void noteSwappable(BtcWallet w, BtcWallet.ScanResult r) {
+		try {
+			swappable = w.swappableSat(r);
+		} catch (Throwable unreadable) {
+			swappable = null;
+		}
 	}
 
 	private String swapErrorText(Throwable e) {
@@ -2822,7 +2882,8 @@ public class VaultViewModel extends AndroidViewModel {
 		}
 		try {
 			w.invalidateCachedScan();
-			postLocalTxState(w, plan.netSat);
+			swappable = null;
+			postLocalTxState(w, plan.netSat - plan.changeSat);
 			scanOpenBtc(true);
 		} catch (Throwable ignored) {
 		}
@@ -3086,6 +3147,7 @@ public class VaultViewModel extends AndroidViewModel {
 			btcBalanceSat.postValue(r.balanceSat);
 			btcHeldSat.postValue(r.heldSat);
 			rememberSeenBtc(r.balanceSat);
+			noteSwappable(w, r);
 
 			int shown = receiveIndex.get();
 			int next = r.usedReceiveIndexes.contains(shown)
@@ -3223,6 +3285,7 @@ public class VaultViewModel extends AndroidViewModel {
 		forgetNotePreviews();
 		forgetHomeWallets();
 		dropReviewedPlans();
+		forgetSwapEvents();
 		bookmarks.postValue(new HashMap<>());
 		vaultItems.postValue(new ArrayList<>());
 		errorMessage.postValue(null);

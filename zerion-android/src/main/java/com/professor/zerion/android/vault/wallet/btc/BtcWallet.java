@@ -111,6 +111,7 @@ public class BtcWallet {
 	static final long ELSEWHERE_INTERVAL_MS = 10L * 60L * 1000L;
 	public static final long STOP_WAITING_AFTER_MS = 60L * 60L * 1000L;
 	static final int SETTLE_DEPTH = 6;
+	static final int DEPOSIT_SETTLE_DEPTH = 2;
 	public static final String ERR_CANNOT_STOP_WAITING =
 			"This payment cannot be released";
 	public static final String ERR_CHECK_LATER =
@@ -499,7 +500,8 @@ public class BtcWallet {
 					if (q.id.equals(p.id)) fresh = q;
 				}
 				if (fresh == null || !fresh.state.equals(p.state)
-						|| fresh.misses != p.misses) {
+						|| fresh.misses != p.misses
+						|| (!seen && isDeposit(fresh))) {
 					continue;
 				}
 				if (seen) {
@@ -819,10 +821,7 @@ public class BtcWallet {
 		Set<String> held = new java.util.HashSet<>();
 		for (PendingTx p : all) {
 			if (p.holdsCoins()) held.addAll(p.outpoints);
-			if (p.isUnconfirmed() && BtcTx.carriesData(p.rawHex)) {
-				int n = BtcTx.outputCount(p.rawHex);
-				for (int i = 0; i < n; i++) held.add(p.txid + ":" + i);
-			}
+			if (p.isUnconfirmed() && isDeposit(p)) held.addAll(depositOutputs(p));
 		}
 		return held;
 	}
@@ -950,6 +949,7 @@ public class BtcWallet {
 
 	private boolean onDefiniteMiss(PendingTx p, long now, String scanHost,
 			List<PendingTx> later) {
+		if (isDeposit(p)) return false;
 		PendingTx cur = observed(p, now);
 		if (cur.misses == 0 || now - cur.lastMissAt >= MISS_INTERVAL_MS) {
 			cur = cur.withMiss(now);
@@ -1005,6 +1005,13 @@ public class BtcWallet {
 				}
 				continue;
 			}
+			if (isDeposit(p)) {
+				if (reconcileDeposit(c, p, liveOutpoints, history, tip)) {
+					reserved.addAll(p.outpoints);
+					reserved.addAll(depositOutputs(p));
+				}
+				continue;
+			}
 			if (PendingTx.FAILED.equals(p.state)) {
 				continue;
 			}
@@ -1016,22 +1023,6 @@ public class BtcWallet {
 				}
 			}
 			if (!anyInputStillLive) {
-				if (!PendingTx.SETTLED.equals(p.state) && isDeposit(p)) {
-					Integer height = historyHeight(history, p.txid);
-					if (height == null) {
-						Boolean known = lookup(c, p.txid);
-						if (Boolean.FALSE.equals(known)) {
-							safePut(p.withoutMisses().withState(PendingTx.FAILED));
-						} else if (Boolean.TRUE.equals(known)) {
-							onSeen(p);
-						}
-						continue;
-					}
-					if (height <= 0) {
-						onSeen(p);
-						continue;
-					}
-				}
 				if (!PendingTx.SETTLED.equals(p.state)) {
 					safePut(p.withoutMisses().withState(PendingTx.SETTLED));
 				}
@@ -1052,8 +1043,84 @@ public class BtcWallet {
 		return reserved;
 	}
 
+	private boolean reconcileDeposit(ElectrumRpc c, PendingTx p,
+			Set<String> liveOutpoints, List<ElectrumClient.HistItem> history,
+			int[] tip) {
+		if (PendingTx.SETTLED.equals(p.state)) return false;
+		Integer height = historyHeight(history, p.txid);
+		if (height != null && height > 0) {
+			if (deepEnough(c, tip, height)) {
+				safePut(p.settledAt(height));
+				return false;
+			}
+			if (PendingTx.FAILED.equals(p.state)) return false;
+			onSeen(p);
+			return true;
+		}
+		if (PendingTx.FAILED.equals(p.state)) return false;
+		if (height != null) {
+			onSeen(p);
+			return true;
+		}
+		if (!liveOutpoints.containsAll(p.outpoints)
+				&& conflictConfirmed(c, p, history, tip)) {
+			safePut(p.withoutMisses().withState(PendingTx.FAILED));
+			return false;
+		}
+		if (Boolean.TRUE.equals(lookup(c, p.txid))) onSeen(p);
+		return true;
+	}
+
+	private boolean conflictConfirmed(ElectrumRpc c, PendingTx p,
+			List<ElectrumClient.HistItem> history, int[] tip) {
+		Set<String> inputs = new java.util.HashSet<>();
+		Set<String> funding = new java.util.HashSet<>();
+		for (String op : p.outpoints) {
+			inputs.add(op.toLowerCase(java.util.Locale.ROOT));
+			int colon = op.lastIndexOf(':');
+			funding.add((colon < 0 ? op : op.substring(0, colon))
+					.toLowerCase(java.util.Locale.ROOT));
+		}
+		String own = p.txid.toLowerCase(java.util.Locale.ROOT);
+		for (ElectrumClient.HistItem h : history) {
+			String tx = h.txHash.toLowerCase(java.util.Locale.ROOT);
+			if (tx.equals(own) || funding.contains(tx)
+					|| !deepEnough(c, tip, h.height)) {
+				continue;
+			}
+			try {
+				Transaction t = fetchTx(c, tx);
+				if (!t.getTxId().toString().equalsIgnoreCase(tx)) continue;
+				if (!spentInputs(c, tx, inputs).isEmpty()) return true;
+			} catch (IOException | RuntimeException unknown) {
+				continue;
+			}
+		}
+		return false;
+	}
+
+	private static boolean deepEnough(ElectrumRpc c, int[] tip, int height) {
+		if (height <= 0) return false;
+		if (tip[0] < 0) {
+			try {
+				tip[0] = c.blockHeight();
+			} catch (IOException unknown) {
+				tip[0] = 0;
+			}
+		}
+		return tip[0] > 0 && tip[0] - height + 1 >= DEPOSIT_SETTLE_DEPTH;
+	}
+
+	private static List<String> depositOutputs(PendingTx p) {
+		List<String> out = new ArrayList<>();
+		int n = BtcTx.outputCount(p.rawHex);
+		for (int i = 0; i < n; i++) out.add(p.txid + ":" + i);
+		return out;
+	}
+
 	private static boolean isDeposit(PendingTx p) {
 		return p.rawHex != null && !p.rawHex.isEmpty()
+				&& BtcTx.outputCount(p.rawHex) > 0
 				&& BtcTx.carriesData(p.rawHex);
 	}
 
@@ -1095,11 +1162,69 @@ public class BtcWallet {
 	public Set<String> goneDepositTxids() {
 		Set<String> out = new java.util.HashSet<>();
 		for (PendingTx p : pendingLog.all()) {
-			if (PendingTx.FAILED.equals(p.state) && isDeposit(p)) {
+			if (PendingTx.FAILED.equals(p.state) && !p.abandoned
+					&& isDeposit(p)) {
 				out.add(p.txid.toLowerCase(java.util.Locale.ROOT));
 			}
 		}
 		return out;
+	}
+
+	public Set<String> releasedDepositTxids() {
+		Set<String> out = new java.util.HashSet<>();
+		for (PendingTx p : pendingLog.all()) {
+			if (PendingTx.FAILED.equals(p.state) && p.abandoned
+					&& isDeposit(p)) {
+				out.add(p.txid.toLowerCase(java.util.Locale.ROOT));
+			}
+		}
+		return out;
+	}
+
+	public Set<String> confirmedDepositTxids() {
+		Set<String> out = new java.util.HashSet<>();
+		for (PendingTx p : pendingLog.all()) {
+			if (PendingTx.SETTLED.equals(p.state) && isDeposit(p)) {
+				out.add(p.txid.toLowerCase(java.util.Locale.ROOT));
+			}
+		}
+		return out;
+	}
+
+	public long swappableSat(ScanResult cached) throws IOException {
+		long total = 0;
+		for (OwnedUtxo u : confirmedOnly(withoutHeld(cached)).utxos) {
+			total = addAmount(total, u.value);
+		}
+		return total;
+	}
+
+	private static ScanResult confirmedOnly(ScanResult scan) {
+		Set<String> confirmed = new java.util.HashSet<>();
+		Set<String> unconfirmed = new java.util.HashSet<>();
+		for (ElectrumClient.HistItem h : scan.history) {
+			String tx = h.txHash.toLowerCase(java.util.Locale.ROOT);
+			if (h.height > 0) {
+				confirmed.add(tx);
+			} else {
+				unconfirmed.add(tx);
+			}
+		}
+		List<OwnedUtxo> keep = new ArrayList<>();
+		long total = 0;
+		long held = scan.heldSat;
+		for (OwnedUtxo u : scan.utxos) {
+			String tx = u.txHash.toLowerCase(java.util.Locale.ROOT);
+			if (confirmed.contains(tx) && !unconfirmed.contains(tx)) {
+				keep.add(u);
+				total += u.value;
+			} else {
+				held += u.value;
+			}
+		}
+		return new ScanResult(total, scan.receiveAddress, scan.receiveIndex,
+				scan.changeAddress, scan.changeIndex, scan.history, keep,
+				scan.ownedAddresses, scan.usedReceiveIndexes, held);
 	}
 
 	private boolean reconcileSilent(ElectrumRpc c, PendingTx p, long now,
@@ -1998,7 +2123,7 @@ public class BtcWallet {
 				|| rate < minimumRate) {
 			throw new IOException(ERR_SWAP_FEE_RATE);
 		}
-		ScanResult scan = withoutHeld(cached);
+		ScanResult scan = confirmedOnly(withoutHeld(cached));
 		List<OwnedUtxo> sorted = orderedCandidates(scan.utxos, amountSat, null);
 		int fixed = BtcTx.outputVBytes(vault)
 				+ BtcTx.dataOutputVBytes(memo.length);

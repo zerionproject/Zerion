@@ -856,7 +856,7 @@ public class VaultWalletFragment extends BaseFragment {
 		track(new SecureAlertDialogBuilder(requireContext())
 				.setTitle(R.string.uw8_stop_waiting_title)
 				.setMessage(viewModel.isSwapDeposit(txid)
-						? R.string.wallet_swap_stop_waiting_body
+						? R.string.wallet_swap_stop_waiting_open
 						: R.string.uw10_stop_waiting_body)
 				.setPositiveButton(R.string.uw8_stop_waiting_confirm, (d, w) ->
 						promptStopWaitingAuth(txid))
@@ -2802,7 +2802,7 @@ public class VaultWalletFragment extends BaseFragment {
 		if (!isAdded() || !viewModel.walletSessionValid()) return;
 		VaultSecureScreen screen = EthSwapScreens.openBitcoinForm(
 				requireContext(), targets, EthWalletDetailFragment.shownAssets(),
-				viewModel.getBtcBalanceSat().getValue(),
+				viewModel.swapAvailableSat(),
 				(ethWalletId, to, sat, tolerance) -> {
 					if (swapQuotePending || swapSending
 							|| (swapReview != null && swapReview.isOpen())) {
