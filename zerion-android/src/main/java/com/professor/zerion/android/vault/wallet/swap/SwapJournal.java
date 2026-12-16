@@ -20,8 +20,9 @@ public final class SwapJournal {
 
 	public static final int FORMAT = 1;
 	public static final int MAX_RECORDS = 200;
+	public static final int READ_LIMIT = 4_096;
 	static final int MAX_TEXT = 512;
-	static final int MAX_HASHES = 4;
+	public static final int MAX_HASHES = 8;
 
 	public enum Stage {
 		PREPARED(true),
@@ -122,6 +123,12 @@ public final class SwapJournal {
 		return null;
 	}
 
+	public boolean canAdd() {
+		if (records.size() < MAX_RECORDS) return true;
+		for (Record r : records) if (!r.stage.open) return true;
+		return false;
+	}
+
 	public SwapJournal put(Record record) {
 		List<Record> out = new ArrayList<>();
 		boolean replaced = false;
@@ -133,11 +140,14 @@ public final class SwapJournal {
 				out.add(r);
 			}
 		}
-		if (!replaced) out.add(record);
+		if (!replaced) {
+			if (!canAdd()) throw new IllegalStateException("full");
+			out.add(record);
+		}
 		while (out.size() > MAX_RECORDS) {
 			int drop = -1;
 			for (int i = 0; i < out.size(); i++) {
-				if (!out.get(i).stage.open) {
+				if (!out.get(i).stage.open && out.get(i) != record) {
 					drop = i;
 					break;
 				}
@@ -152,6 +162,7 @@ public final class SwapJournal {
 		try {
 			ByteArrayOutputStream bytes = new ByteArrayOutputStream();
 			DataOutputStream out = new DataOutputStream(bytes);
+			if (records.size() > READ_LIMIT) throw new IOException("count");
 			out.writeByte(FORMAT);
 			out.writeInt(records.size());
 			for (Record r : records) {
@@ -184,7 +195,7 @@ public final class SwapJournal {
 		DataInputStream in = new DataInputStream(new ByteArrayInputStream(raw));
 		if (in.readUnsignedByte() != FORMAT) throw new IOException("format");
 		int n = in.readInt();
-		if (n < 0 || n > MAX_RECORDS) throw new IOException("count");
+		if (n < 0 || n > READ_LIMIT) throw new IOException("count");
 		List<Record> out = new ArrayList<>();
 		for (int i = 0; i < n; i++) {
 			String id = text(in);

@@ -56,6 +56,10 @@ public final class EthJournalStore {
 		return LOCKS.computeIfAbsent(walletId, k -> new Object());
 	}
 
+	public Object swapLock(String walletId) {
+		return lockFor(walletId);
+	}
+
 	public Status read(String walletId) {
 		byte[] raw;
 		try {

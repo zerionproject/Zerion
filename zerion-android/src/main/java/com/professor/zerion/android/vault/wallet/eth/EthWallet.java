@@ -385,6 +385,12 @@ public final class EthWallet {
 		if (d.amount.signum() <= 0 || d.amount.bitLength() > 256) {
 			throw fail(EthWalletException.Reason.INVALID_AMOUNT);
 		}
+		if (journal.hasUnmined()) {
+			throw fail(EthWalletException.Reason.UNMINED_BEFORE_SWAP);
+		}
+		if (!Erc20Calls.expiryInWindow(d.expiry, clock.getAsLong() / 1000L)) {
+			throw fail(EthWalletException.Reason.INVALID_PLAN);
+		}
 		if (!EthAddressGuard.depositRouters().contains(d.router)
 				|| EthAddressGuard.forbidden(d.vault, own, false) != null) {
 			throw fail(EthWalletException.Reason.INVALID_PLAN);
@@ -405,9 +411,6 @@ public final class EthWallet {
 		Set<EthSendPlan.Warning> warnings =
 				EnumSet.noneOf(EthSendPlan.Warning.class);
 		BigInteger nonce = nextNonce(journal);
-		if (journal.hasUnmined()) {
-			warnings.add(EthSendPlan.Warning.PREVIOUS_PENDING);
-		}
 		EthChainSource.Fees fees = fees();
 		if (fees.disagree) warnings.add(EthSendPlan.Warning.FEE_SOURCES_DISAGREE);
 		BigInteger tip = fees.fastTip;
@@ -512,6 +515,18 @@ public final class EthWallet {
 			}
 		}
 		EthTx original = originalTx(r);
+		if (!cancel && r.kind == EthJournal.Kind.ROUTER_DEPOSIT) {
+			try {
+				Erc20Calls.Deposit dep =
+						Erc20Calls.decodeDepositWithExpiry(original.data());
+				if (!Erc20Calls.expiryInWindow(dep.expiration,
+						clock.getAsLong() / 1000L)) {
+					throw fail(EthWalletException.Reason.CANNOT_REPLACE);
+				}
+			} catch (EthDecodeException e) {
+				throw fail(EthWalletException.Reason.CANNOT_REPLACE);
+			}
+		}
 		EthChainSource.Fees fees = fees();
 		EthPendingTracker.Fees bumped =
 				EthPendingTracker.replacementFees(original, fees);

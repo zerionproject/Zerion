@@ -278,10 +278,15 @@ public class ThorMemoTest {
 		ThorMemo ours = ThorMemo.build(ThorAsset.ETH, ThorAsset.USDT, ETH_DEST,
 				limit, ethFee(), POOLS);
 		String pool = ThorAsset.USDT.pool();
+		BigInteger nodeOut = new BigInteger("29800000000");
 		ThorMemoParser.requireCompatible("=:" + pool + ":" + ETH_DEST_LOWER
-				+ ":0/1/0" + AFF, ours, ThorAsset.USDT);
+				+ ":0/1/0" + AFF, ours, ThorAsset.USDT, nodeOut);
 		ThorMemoParser.requireCompatible("=:" + pool + ":" + ETH_DEST
-				+ ":29502e6" + AFF, ours, ThorAsset.USDT);
+				+ ":29502e6" + AFF, ours, ThorAsset.USDT, nodeOut);
+		ThorMemoParser.requireCompatible("=:" + pool + ":" + ETH_DEST_LOWER
+				+ ":29780000000/1/0" + AFF, ours, ThorAsset.USDT, nodeOut);
+		ThorMemoParser.requireCompatible("=:" + pool + ":" + ETH_DEST_LOWER
+				+ ":29800000000/1/0" + AFF, ours, ThorAsset.USDT, nodeOut);
 		String other = "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359";
 		for (String bad : new String[] {
 				"=:" + pool + ":" + other + ":0/1/0" + AFF,
@@ -290,13 +295,13 @@ public class ThorMemoTest {
 				"=:" + pool + ":" + ETH_DEST_LOWER + ":0/1/0:thor1other:50",
 				"=:" + pool + ":" + ETH_DEST_LOWER + ":0/1/0"
 						+ ":thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs:20",
-				"=:" + pool + ":" + ETH_DEST_LOWER + ":29503e6/1/0" + AFF,
+				"=:" + pool + ":" + ETH_DEST_LOWER + ":29800000001/1/0" + AFF,
 				"=:" + pool + ":" + ETH_DEST_LOWER + ":0/3/0" + AFF,
 				"=:ETH.DAI-0X6B175474E89094C44DA98B954EEDEAC495271D0F:"
 						+ ETH_DEST_LOWER + ":0/1/0" + AFF}) {
 			reason(SwapException.Reason.MEMO_MISMATCH,
 					() -> ThorMemoParser.requireCompatible(bad, ours,
-							ThorAsset.USDT));
+							ThorAsset.USDT, nodeOut));
 		}
 	}
 
@@ -304,10 +309,12 @@ public class ThorMemoTest {
 	public void bitcoinOriginNodeMemoWithAffiliateIsRefused() throws Exception {
 		ThorMemo ours = ThorMemo.build(ThorAsset.BTC, ThorAsset.ETH, ETH_DEST,
 				new BigInteger("2950000000"), null, Collections.emptyList());
+		BigInteger out = new BigInteger("2980000000");
 		ThorMemoParser.requireCompatible("=:ETH.ETH:" + ETH_DEST_LOWER + ":0/1/0",
-				ours, ThorAsset.ETH);
+				ours, ThorAsset.ETH, out);
 		reason(SwapException.Reason.MEMO_MISMATCH,
 				() -> ThorMemoParser.requireCompatible("=:ETH.ETH:"
-						+ ETH_DEST_LOWER + ":0/1/0" + AFF, ours, ThorAsset.ETH));
+						+ ETH_DEST_LOWER + ":0/1/0" + AFF, ours, ThorAsset.ETH,
+						out));
 	}
 }

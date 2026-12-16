@@ -92,7 +92,12 @@ public class EthSwapScreensTest {
 				.getRootView();
 		String text = allText(root);
 		assertTrue(text.contains("298 USDT"));
-		assertTrue(text.contains("295.02 USDT"));
+		assertTrue(text, text.contains("293.5399 USDT"));
+		java.util.Calendar cal = java.util.Calendar.getInstance();
+		cal.setTimeInMillis(r.swap.expiry * 1000L);
+		assertTrue(text, text.contains(String.valueOf(
+				cal.get(java.util.Calendar.YEAR))));
+		assertFalse(text.contains(a.getString(R.string.eth_warning_fee_disagree)));
 		assertTrue(text.contains("1.5 USDT (0.5%)"));
 		assertTrue(text.contains("0.5 USDT"));
 		assertTrue(text.contains(r.swap.vault));
@@ -151,5 +156,22 @@ public class EthSwapScreensTest {
 		idle();
 		assertEquals(1, rec.cancelled);
 		assertFalse(screen.isOpen());
+	}
+
+	@Test
+	public void reviewShowsThePlanWarnings() throws Exception {
+		ThorSwapTestKit kit = new ThorSwapTestKit();
+		kit.rig.feesDisagree();
+		ThorSwapService.Review r = review(kit);
+		FragmentActivity a = host();
+		EthSwapScreens.Review screen = EthSwapScreens.openReview(a, r, false,
+				true, new Recorder());
+		screen.dialog.show();
+		idle();
+		String text = allText(screen.dialog.findViewById(
+				R.id.eth_swap_review_warnings));
+		assertTrue(text, text.contains(a.getString(
+				R.string.eth_warning_fee_disagree)));
+		screen.close();
 	}
 }

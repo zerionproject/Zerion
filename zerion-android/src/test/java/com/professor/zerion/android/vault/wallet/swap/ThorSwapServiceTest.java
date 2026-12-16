@@ -10,12 +10,14 @@ import com.professor.zerion.android.vault.wallet.eth.EthWallet;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
 import com.professor.zerion.android.vault.wallet.eth.Keccak;
 
+import org.bouncycastle.util.encoders.Hex;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -44,6 +46,8 @@ public class ThorSwapServiceTest {
 			+ "\"swap_finalised\":{\"completed\":true},"
 			+ "\"outbound_signed\":{\"completed\":true}},"
 			+ "\"out_txs\":[{\"id\":\"ABCD\",\"memo\":\"OUT:1234\"}]}";
+	private static final String OBSERVED = "{\"stages\":{"
+			+ "\"inbound_observed\":{\"completed\":true}}}";
 	private static final String SWAPPING = "{\"stages\":{"
 			+ "\"inbound_observed\":{\"completed\":true},"
 			+ "\"inbound_finalised\":{\"completed\":true}}}";
@@ -55,6 +59,7 @@ public class ThorSwapServiceTest {
 	private final List<Long> sleeps = new ArrayList<>();
 	private boolean sectionOpen = true;
 	private int authorizations;
+	private boolean crashOnSend;
 	private ThorSwapService service;
 
 	private interface Call {
@@ -113,6 +118,7 @@ public class ThorSwapServiceTest {
 			@Override
 			public EthWallet.SendResult send(EthSendGate.Authorization auth,
 					EthSendPlan plan) throws EthWalletException {
+				if (crashOnSend) throw new IllegalStateException("crash");
 				return rig.send(auth, plan);
 			}
 
@@ -158,7 +164,10 @@ public class ThorSwapServiceTest {
 		assertEquals(BigInteger.valueOf(10_000_000L), s.amount1e8);
 		assertEquals(EthSwapRig.DEST.toLowerHex(), s.destination);
 		assertTrue(s.memo.endsWith(":" + ThorAffiliate.THOR_ADDRESS + ":50"));
-		assertEquals(BigInteger.valueOf(295_020_000L), s.minimumOut());
+		assertEquals(BigInteger.valueOf(293_539_900L), s.minimumOut());
+		assertEquals(BigInteger.valueOf(50_000_000L), s.outboundFee);
+		assertEquals(ThorFake.NOW + ThorCrossCheck.LOCAL_EXPIRY_SECONDS,
+				s.expiry);
 		assertEquals(BigInteger.valueOf(298_000_000L), s.expectedOut());
 		assertEquals(BigInteger.valueOf(1_500_000L), r.affiliateFee());
 		assertEquals(BigInteger.valueOf(500_000L), r.outboundFee());
@@ -375,5 +384,109 @@ public class ThorSwapServiceTest {
 		assertEquals(amount, r.plan.approvalServes());
 		assertEquals(EthJournal.Kind.ROUTER_DEPOSIT, steps.get(1).kind);
 		ThorRouter.checkPlan(r.plan, r.swap);
+	}
+
+	private SwapJournal.Record seeded(String id, SwapJournal.Stage stage) {
+		return new SwapJournal.Record(id, 1L, rig.walletId(), TARGET,
+				ThorAsset.ETH, ThorAsset.USDT, TENTH, BigInteger.ONE,
+				BigInteger.ONE, EthSwapRig.DEST.toLowerHex(), "=:x", ThorFake.VAULT,
+				ThorFake.NOW + 900, Collections.singletonList("ab"), stage, "");
+	}
+
+	@Test
+	public void fullJournalRefusesBeforeAnythingIsSigned() throws Exception {
+		SwapJournal j = SwapJournal.empty();
+		for (int i = 0; i < SwapJournal.MAX_RECORDS; i++) {
+			j = j.put(seeded("s" + i, SwapJournal.Stage.SENT));
+		}
+		service.writeJournal(rig.walletId(), j);
+		ThorSwapService.Review r = service.quote(ethToUsdt());
+		moveOn();
+		char[] cred = CREDENTIAL.clone();
+		reason(SwapException.Reason.JOURNAL_FULL,
+				() -> service.confirm(r, cred, null));
+		assertArrayEquals(new char[CREDENTIAL.length], cred);
+		assertEquals(0, authorizations);
+		assertEquals(0, rig.broadcasts());
+		assertEquals(SwapJournal.MAX_RECORDS,
+				service.records(rig.walletId()).size());
+	}
+
+	@Test
+	public void preparedRecordCarriesTheHashAndIsTracked() throws Exception {
+		ThorSwapService.Review r = service.quote(ethToUsdt());
+		moveOn();
+		crashOnSend = true;
+		try {
+			service.confirm(r, CREDENTIAL.clone(), null);
+			fail();
+		} catch (IllegalStateException expected) {
+		}
+		SwapJournal.Record prepared = service.records(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.PREPARED, prepared.stage);
+		assertNotNull(prepared.depositHash());
+		assertEquals(64, prepared.depositHash().length());
+		net.a.status = OBSERVED;
+		net.b.status = OBSERVED;
+		assertEquals(SwapJournal.Stage.OBSERVED,
+				service.refreshStatus(rig.walletId()).get(0).stage);
+	}
+
+	@Test
+	public void secondSwapWaitsForTheFirstToBeMined() throws Exception {
+		ThorSwapService.Review r = service.quote(ethToUsdt());
+		moveOn();
+		service.confirm(r, CREDENTIAL.clone(), null);
+		try {
+			service.quote(ethToUsdt());
+			fail();
+		} catch (EthWalletException e) {
+			assertEquals(EthWalletException.Reason.UNMINED_BEFORE_SWAP,
+					e.reason());
+		}
+	}
+
+	@Test
+	public void statusFollowsASpedUpDeposit() throws Exception {
+		ThorSwapService.Review r = service.quote(ethToUsdt());
+		moveOn();
+		ThorSwapService.Sent sent = service.confirm(r, CREDENTIAL.clone(), null);
+		String first = sent.record.depositHash();
+		assertNotNull(first);
+		EthSendPlan speed = rig.prepareSpeedUp(Hex.decode(first));
+		EthWallet.SendResult replaced = rig.send(rig.authorize(speed), speed);
+		String second = Hex.toHexString(replaced.txHashes().get(0));
+		net.a.statusByHash.put(second.toUpperCase(), COMPLETED);
+		net.b.statusByHash.put(second.toUpperCase(), COMPLETED);
+		SwapJournal.Record after = service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.COMPLETED, after.stage);
+		assertTrue(after.depositHashes.contains(first));
+		assertEquals(second, after.depositHash());
+	}
+
+	@Test
+	public void refreshDoesNotOverwriteAConcurrentChange() throws Exception {
+		ThorSwapService.Review r = service.quote(ethToUsdt());
+		moveOn();
+		ThorSwapService.Sent sent = service.confirm(r, CREDENTIAL.clone(), null);
+		net.a.status = COMPLETED;
+		net.b.status = COMPLETED;
+		net.onStatus = () -> {
+			try {
+				SwapJournal j = service.readJournal(rig.walletId());
+				SwapJournal.Record cur = j.find(sent.record.id);
+				j = j.put(cur.with(SwapJournal.Stage.UNCLEAR, cur.depositHashes,
+						"")).put(seeded("other", SwapJournal.Stage.SENT));
+				service.writeJournal(rig.walletId(), j);
+			} catch (SwapException e) {
+				throw new IllegalStateException(e);
+			}
+		};
+		service.refreshStatus(rig.walletId());
+		SwapJournal j = service.readJournal(rig.walletId());
+		assertEquals(SwapJournal.Stage.UNCLEAR, j.find(sent.record.id).stage);
+		assertNotNull(j.find("other"));
+		assertEquals(SwapJournal.Stage.COMPLETED,
+				service.refreshStatus(rig.walletId()).get(1).stage);
 	}
 }

@@ -6,7 +6,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.text.Editable;
-import android.text.format.DateFormat;
 import android.text.format.DateUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -43,7 +42,6 @@ import org.briarproject.nullsafety.ParametersNotNullByDefault;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -387,7 +385,16 @@ final class EthSwapScreens {
 					DateUtils.formatElapsedTime(r.totalSwapSeconds()));
 		}
 		row(ctx, rows, R.string.eth_swap_review_expiry,
-				DateFormat.getTimeFormat(ctx).format(new Date(s.expiry * 1000L)));
+				DateUtils.formatDateTime(ctx, s.expiry * 1000L,
+						DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME
+								| DateUtils.FORMAT_SHOW_YEAR));
+		LinearLayout warnings = content.findViewById(R.id.eth_swap_review_warnings);
+		for (EthSendPlan.Warning w : r.plan.warnings()) {
+			TextView t = (TextView) LayoutInflater.from(ctx).inflate(
+					R.layout.eth_row_warning, warnings, false);
+			t.setText(EthText.warningText(w));
+			warnings.addView(t);
+		}
 	}
 
 	private static void row(Context ctx, LinearLayout rows, @StringRes int label,

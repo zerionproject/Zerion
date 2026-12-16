@@ -28,6 +28,7 @@ public final class ThorSwapTestKit {
 		byte[] code = {0x60, (byte) 0x80, 0x60, 0x40};
 		rig.setCode(EthSwapRig.ROUTER, code);
 		long wall = System.currentTimeMillis();
+		rig.setWallMs(wall);
 		net.a.expiry = wall / 1000L + 900L;
 		net.b.expiry = wall / 1000L + 900L;
 		service = new ThorSwapService(wallets(), rig.store(), rig.vault(), net,

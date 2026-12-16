@@ -26,6 +26,20 @@ public final class EthSwapRig {
 		return f.vault;
 	}
 
+	public void setWallMs(long ms) {
+		f.wall.set(ms);
+	}
+
+	public void feesDisagree() {
+		EthChainSource.Fees old = f.source.fees;
+		f.source.fees = new EthChainSource.Fees(old.baseFee, old.normalTip,
+				old.fastTip, true);
+	}
+
+	public EthSendPlan prepareSpeedUp(byte[] txHash) throws EthWalletException {
+		return f.wallet.prepareSpeedUp(txHash);
+	}
+
 	public void lock() {
 		f.vault.lock();
 	}

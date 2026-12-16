@@ -337,4 +337,6 @@
 	<string name="eth_swap_error_size">This amount is above the limit for one swap.</string>
 	<string name="eth_swap_error_out_of_date">The price is out of date. Get a new price.</string>
 	<string name="eth_swap_error_destination">The receiving wallet address is not valid.</string>
+	<string name="eth_swap_error_pending">A send from this wallet is not in a block yet. Swap after it is in a block.</string>
+	<string name="eth_swap_error_journal_full">Too many swaps are still open. Check their status, then try again.</string>
 </resources>

@@ -15,7 +15,7 @@ import javax.annotation.Nullable;
 @NotNullByDefault
 public final class SwapPlan {
 
-	public static final int VERSION = 1;
+	public static final int VERSION = 2;
 	private static final byte[] DOMAIN =
 			"ZERION:SWAP:THOR:v1".getBytes(StandardCharsets.US_ASCII);
 
@@ -35,6 +35,7 @@ public final class SwapPlan {
 	public final long expiry;
 	public final BigInteger limit;
 	public final BigInteger lowerExpectedOut;
+	public final BigInteger outboundFee;
 	public final String endpointA;
 	public final String endpointB;
 	@Nullable
@@ -44,13 +45,19 @@ public final class SwapPlan {
 			String toWalletId, EthAddress sender, ThorAsset from, ThorAsset to,
 			BigInteger amountNative, BigInteger amount1e8, String destination,
 			String memo, String vault, @Nullable EthAddress router, long expiry,
-			BigInteger limit, BigInteger lowerExpectedOut, String endpointA,
-			String endpointB, @Nullable ThorAffiliate.Fee affiliate) {
+			BigInteger limit, BigInteger lowerExpectedOut,
+			BigInteger outboundFee, String endpointA, String endpointB,
+			@Nullable ThorAffiliate.Fee affiliate, long nowSec) {
 		if (fromWalletId.isEmpty() || toWalletId.isEmpty() || from == to
 				|| amountNative.signum() <= 0 || amount1e8.signum() <= 0
 				|| limit.signum() <= 0 || expiry <= 0 || memo.isEmpty()
-				|| vault.isEmpty() || (from.onEthereum() != (router != null))) {
+				|| vault.isEmpty() || (from.onEthereum() != (router != null))
+				|| outboundFee.signum() < 0) {
 			throw new IllegalArgumentException("swap plan");
+		}
+		if (expiry <= nowSec
+				|| expiry > nowSec + ThorCrossCheck.MAX_EXPIRY_SECONDS) {
+			throw new IllegalArgumentException("expiry");
 		}
 		if (!from.fromThorExact(amount1e8).equals(amountNative)) {
 			throw new IllegalArgumentException("amount");
@@ -70,13 +77,25 @@ public final class SwapPlan {
 		this.expiry = expiry;
 		this.limit = limit;
 		this.lowerExpectedOut = lowerExpectedOut;
+		this.outboundFee = outboundFee;
 		this.endpointA = endpointA;
 		this.endpointB = endpointB;
 		this.affiliate = affiliate;
 	}
 
 	public BigInteger minimumOut() {
-		return to.fromThorFloor(limit);
+		return to.fromThorFloor(worstCaseOut(limit, outboundFee, affiliate));
+	}
+
+	static BigInteger worstCaseOut(BigInteger limit, BigInteger outboundFee,
+			@Nullable ThorAffiliate.Fee affiliate) {
+		if (affiliate == null) return limit;
+		BigInteger base = limit.add(outboundFee.shiftLeft(1));
+		BigInteger[] qr = base.multiply(BigInteger.valueOf(affiliate.bps))
+				.divideAndRemainder(BigInteger.valueOf(ThorMemo.BPS_DENOMINATOR));
+		BigInteger share = qr[1].signum() == 0 ? qr[0] : qr[0].add(BigInteger.ONE);
+		BigInteger out = limit.subtract(share);
+		return out.signum() < 0 ? BigInteger.ZERO : out;
 	}
 
 	public BigInteger expectedOut() {
@@ -102,6 +121,7 @@ public final class SwapPlan {
 		text(buf, Long.toString(expiry));
 		text(buf, limit.toString());
 		text(buf, lowerExpectedOut.toString());
+		text(buf, outboundFee.toString());
 		text(buf, endpointA);
 		text(buf, endpointB);
 		ThorAffiliate.Fee f = affiliate;

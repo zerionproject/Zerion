@@ -112,6 +112,8 @@ final class EthErrorText {
 				return R.string.eth_error_credential_exists;
 			case MIGRATION_PENDING:
 				return R.string.eth_error_migration_pending;
+			case UNMINED_BEFORE_SWAP:
+				return R.string.eth_swap_error_pending;
 			default:
 				return R.string.eth_error_generic;
 		}
@@ -170,6 +172,8 @@ final class EthErrorText {
 				return R.string.eth_error_storage;
 			case REVIEW_AGAIN:
 				return R.string.eth_error_review_again;
+			case JOURNAL_FULL:
+				return R.string.eth_swap_error_journal_full;
 			default:
 				return R.string.eth_swap_error_malformed;
 		}

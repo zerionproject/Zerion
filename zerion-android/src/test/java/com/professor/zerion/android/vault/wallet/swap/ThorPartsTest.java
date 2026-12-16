@@ -82,6 +82,101 @@ public class ThorPartsTest {
 	}
 
 	@Test
+	public void journalStopsAddingWhenFullOfOpenSwaps() throws Exception {
+		SwapJournal j = SwapJournal.empty();
+		for (int i = 0; i < SwapJournal.MAX_RECORDS; i++) {
+			j = j.put(record("open" + i, SwapJournal.Stage.SENT));
+		}
+		assertFalse(j.canAdd());
+		try {
+			j.put(record("one more", SwapJournal.Stage.PREPARED));
+			fail();
+		} catch (IllegalStateException expected) {
+		}
+		SwapJournal updated = j.put(record("open7", SwapJournal.Stage.OBSERVED));
+		assertEquals(SwapJournal.MAX_RECORDS, updated.records().size());
+		SwapJournal back = SwapJournal.fromBytes(updated.toBytes());
+		assertEquals(SwapJournal.MAX_RECORDS, back.records().size());
+		SwapJournal oneClosed = back.put(record("open3",
+				SwapJournal.Stage.COMPLETED));
+		assertTrue(oneClosed.canAdd());
+		SwapJournal added = oneClosed.put(record("new", SwapJournal.Stage.PREPARED));
+		assertEquals(SwapJournal.MAX_RECORDS, added.records().size());
+		assertNull(added.find("open3"));
+		assertTrue(added.find("new") != null);
+	}
+
+	@Test
+	public void journalsFromAnOlderBuildStayReadable() throws Exception {
+		java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+		java.io.DataOutputStream out = new java.io.DataOutputStream(bytes);
+		int n = SwapJournal.MAX_RECORDS + 50;
+		out.writeByte(SwapJournal.FORMAT);
+		out.writeInt(n);
+		for (int i = 0; i < n; i++) {
+			out.writeUTF("old" + i);
+			out.writeLong(5L);
+			out.writeUTF("w1");
+			out.writeUTF("w2");
+			out.writeUTF("ETH");
+			out.writeUTF("DAI");
+			out.writeUTF("10");
+			out.writeUTF("9");
+			out.writeUTF("8");
+			out.writeUTF(DEST);
+			out.writeUTF("=:ETH.DAI:" + DEST + ":1/1/0");
+			out.writeUTF(ThorFake.VAULT);
+			out.writeLong(99L);
+			out.writeByte(4);
+			for (int h = 0; h < 4; h++) out.writeUTF("ab" + h);
+			out.writeUTF("SENT");
+			out.writeUTF("");
+		}
+		out.flush();
+		SwapJournal old = SwapJournal.fromBytes(bytes.toByteArray());
+		assertEquals(n, old.records().size());
+		assertEquals("ab3", old.find("old0").depositHash());
+		assertFalse(old.canAdd());
+		SwapJournal moved = old.put(record("old1", SwapJournal.Stage.COMPLETED));
+		assertEquals(n, SwapJournal.fromBytes(moved.toBytes()).records().size());
+	}
+
+	@Test
+	public void worstCaseOutTakesTheZerionShareOffTheLimit() {
+		ThorAffiliate.Fee fee = ThorAffiliate.forSwap(
+				ThorAffiliate.Route.THORCHAIN, ThorAsset.ETH);
+		assertEquals(new BigInteger("29353990000"), SwapPlan.worstCaseOut(
+				new BigInteger("29502000000"), BigInteger.valueOf(50_000_000L),
+				fee));
+		assertEquals(BigInteger.valueOf(9_949L), SwapPlan.worstCaseOut(
+				BigInteger.valueOf(10_000L), BigInteger.valueOf(1L), fee));
+		assertEquals(new BigInteger("29502000000"), SwapPlan.worstCaseOut(
+				new BigInteger("29502000000"), BigInteger.valueOf(50_000_000L),
+				null));
+		assertEquals(BigInteger.ZERO, SwapPlan.worstCaseOut(BigInteger.ZERO,
+				BigInteger.valueOf(50_000_000L), fee));
+	}
+
+	@Test
+	public void swapPlanRefusesAFarOrPastExpiry() {
+		long[] bad = {ThorFake.NOW, ThorFake.NOW - 5,
+				ThorFake.NOW + ThorCrossCheck.MAX_EXPIRY_SECONDS + 1,
+				4_000_000_000L};
+		for (long expiry : bad) {
+			try {
+				new SwapPlan(ThorAffiliate.Route.THORCHAIN, "w1", "w2",
+						EthSwapRig.OWN, ThorAsset.ETH, ThorAsset.DAI,
+						new BigInteger("100000000000000000"),
+						BigInteger.valueOf(10_000_000L), DEST, "=:x", ThorFake.VAULT,
+						EthSwapRig.ROUTER, expiry, BigInteger.TEN, BigInteger.TEN,
+						BigInteger.ONE, ThorFake.A, ThorFake.B, null, ThorFake.NOW);
+				fail(String.valueOf(expiry));
+			} catch (IllegalArgumentException expected) {
+			}
+		}
+	}
+
+	@Test
 	public void endpointsNeedTwoOperators() {
 		assertFalse(ThorEndpoints.defaults().enabled);
 		assertEquals(ThorEndpoints.DEFAULT_A, ThorEndpoints.defaults().a);
@@ -137,8 +232,9 @@ public class ThorPartsTest {
 				ThorAsset.ETH, amount, BigInteger.valueOf(500_000_000L), DEST,
 				memo, ThorFake.VAULT, EthSwapRig.ROUTER, ThorFake.NOW + 900,
 				BigInteger.valueOf(1_000_000L), BigInteger.valueOf(1_100_000L),
-				ThorFake.A, ThorFake.B, ThorAffiliate.forSwap(
-				ThorAffiliate.Route.THORCHAIN, ThorAsset.DAI));
+				BigInteger.valueOf(20_000L), ThorFake.A, ThorFake.B,
+				ThorAffiliate.forSwap(ThorAffiliate.Route.THORCHAIN,
+						ThorAsset.DAI), ThorFake.NOW);
 		EthAddress vault = EthAddress.parse(ThorFake.VAULT);
 		EthSendPlan good = rig.prepareRouterDeposit(new EthWallet.RouterDeposit(
 				EthTokens.DAI, amount, EthSwapRig.ROUTER, vault, memo,

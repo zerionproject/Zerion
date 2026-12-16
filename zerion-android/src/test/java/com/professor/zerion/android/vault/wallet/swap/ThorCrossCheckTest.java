@@ -128,6 +128,57 @@ public class ThorCrossCheckTest {
 	}
 
 	@Test
+	public void farExpiryIsRefused() throws Exception {
+		net.a.expiry = NOW + ThorCrossCheck.MAX_EXPIRY_SECONDS + 1;
+		reason(SwapException.Reason.EXPIRY_TOO_FAR, this::check);
+		net.a.expiry = 3_980_000_000L;
+		reason(SwapException.Reason.EXPIRY_TOO_FAR, this::check);
+		net.a.expiry = NOW + 900;
+		net.b.expiry = 3_980_000_000L;
+		reason(SwapException.Reason.EXPIRY_TOO_FAR, this::check);
+		net.b.expiry = NOW + ThorCrossCheck.MAX_EXPIRY_SECONDS;
+		check();
+	}
+
+	@Test
+	public void expiryIsTheEarliestAndCappedLocally() throws Exception {
+		net.a.expiry = NOW + 1_100;
+		net.b.expiry = NOW + 1_000;
+		assertEquals(NOW + ThorCrossCheck.LOCAL_EXPIRY_SECONDS, check().expiry);
+		net.a.expiry = NOW + 600;
+		net.b.expiry = NOW + 700;
+		assertEquals(NOW + 600, check().expiry);
+		net.b.expiry = NOW + 500;
+		assertEquals(NOW + 500, check().expiry);
+	}
+
+	@Test
+	public void nodeMemosWithTheirOwnLimitArePassed() throws Exception {
+		ThorClient.QuoteRequest r = request();
+		ThorClient.Snapshot b = net.snapshot(ThorFake.B, r, true);
+		assertTrue(ThorMemoParser.parse(b.quote.memo).limit.signum() > 0);
+		ThorCrossCheck.Checked c = check();
+		assertTrue(ThorMemoParser.parse(b.quote.memo).limit
+				.compareTo(c.memo.limit) > 0);
+		net.a.expectedOut = new BigInteger("30000000000");
+		net.b.expectedOut = new BigInteger("29700000000");
+		assertEquals(new BigInteger("29403000000"), check().memo.limit);
+	}
+
+	@Test
+	public void nodeLimitAboveItsOwnPriceIsRefused() throws Exception {
+		net.a.memoOverride = "=:" + ThorAsset.USDT.pool() + ":" + DEST
+				+ ":29800000001/1/0:" + ThorAffiliate.THOR_ADDRESS + ":50";
+		reason(SwapException.Reason.MEMO_MISMATCH, this::check);
+	}
+
+	@Test
+	public void outboundFeeTakesTheHigherQuote() throws Exception {
+		net.b.feeOutbound = BigInteger.valueOf(60_000_000L);
+		assertEquals(BigInteger.valueOf(60_000_000L), check().outboundFee);
+	}
+
+	@Test
 	public void sameSourceTwiceIsRefused() throws Exception {
 		ThorClient.QuoteRequest r = request();
 		ThorClient.Snapshot a = net.snapshot(ThorFake.A, r, true);

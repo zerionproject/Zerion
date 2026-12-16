@@ -167,12 +167,12 @@ public final class ThorMemoParser {
 	}
 
 	public static void requireCompatible(String nodeMemo, ThorMemo ours,
-			ThorAsset to) throws SwapException {
+			ThorAsset to, BigInteger nodeExpectedOut) throws SwapException {
 		Parsed p = parse(nodeMemo);
 		if (resolve(p.assetField) != to || p.refund != null
 				|| !p.destination.toLowerCase(Locale.ROOT)
 				.equals(ours.destination)
-				|| p.limit.compareTo(ours.limit) > 0
+				|| p.limit.compareTo(nodeExpectedOut) > 0
 				|| (p.interval != ABSENT
 				&& p.interval != ThorMemo.STREAMING_INTERVAL)
 				|| (p.quantity != ABSENT

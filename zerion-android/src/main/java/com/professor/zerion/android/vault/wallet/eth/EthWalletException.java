@@ -47,7 +47,8 @@ public final class EthWalletException extends Exception {
 		WEAK_PASSWORD,
 		INVALID_CREDENTIAL,
 		CREDENTIAL_EXISTS,
-		MIGRATION_PENDING
+		MIGRATION_PENDING,
+		UNMINED_BEFORE_SWAP
 	}
 
 	private final Reason reason;

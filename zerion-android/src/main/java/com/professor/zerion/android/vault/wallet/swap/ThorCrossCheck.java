@@ -1,6 +1,7 @@
 package com.professor.zerion.android.vault.wallet.swap;
 
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
+import com.professor.zerion.android.vault.wallet.eth.Erc20Calls;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
@@ -14,6 +15,9 @@ public final class ThorCrossCheck {
 	public static final long MAX_HEIGHT_GAP = 2;
 	public static final int AGREEMENT_BPS = 150;
 	public static final long MIN_EXPIRY_SECONDS = 300;
+	public static final long LOCAL_EXPIRY_SECONDS = 900;
+	public static final long MAX_EXPIRY_SECONDS =
+			Erc20Calls.MAX_DEPOSIT_WINDOW_SECONDS;
 	public static final long CLOSE_BEFORE_EXPIRY_SECONDS = 60;
 	public static final int MAX_TOTAL_BPS = 500;
 	public static final int LOW_LIQUIDITY_BPS = 100;
@@ -29,6 +33,7 @@ public final class ThorCrossCheck {
 		public final ThorQuote quoteA;
 		public final ThorQuote quoteB;
 		public final BigInteger lowerOut;
+		public final BigInteger outboundFee;
 		public final ThorMemo memo;
 		public final long expiry;
 		public final String vault;
@@ -39,13 +44,15 @@ public final class ThorCrossCheck {
 		public final boolean lowLiquidity;
 
 		Checked(ThorClient.QuoteRequest request, ThorQuote quoteA,
-				ThorQuote quoteB, BigInteger lowerOut, ThorMemo memo,
+				ThorQuote quoteB, BigInteger lowerOut, BigInteger outboundFee,
+				ThorMemo memo,
 				long expiry, String vault, @Nullable EthAddress router,
 				long heightA, long heightB, boolean lowLiquidity) {
 			this.request = request;
 			this.quoteA = quoteA;
 			this.quoteB = quoteB;
 			this.lowerOut = lowerOut;
+			this.outboundFee = outboundFee;
 			this.memo = memo;
 			this.expiry = expiry;
 			this.vault = vault;
@@ -108,10 +115,16 @@ public final class ThorCrossCheck {
 				|| req.amount1e8.compareTo(dust) <= 0) {
 			throw fail(SwapException.Reason.BELOW_MINIMUM);
 		}
-		if (qa.expiry < nowSec + MIN_EXPIRY_SECONDS
-				|| qb.expiry < nowSec + MIN_EXPIRY_SECONDS) {
-			throw fail(SwapException.Reason.EXPIRED);
+		for (ThorQuote q : new ThorQuote[] {qa, qb}) {
+			if (q.expiry < nowSec + MIN_EXPIRY_SECONDS) {
+				throw fail(SwapException.Reason.EXPIRED);
+			}
+			if (q.expiry > nowSec + MAX_EXPIRY_SECONDS) {
+				throw fail(SwapException.Reason.EXPIRY_TOO_FAR);
+			}
 		}
+		long expiry = Math.min(Math.min(qa.expiry, qb.expiry),
+				nowSec + LOCAL_EXPIRY_SECONDS);
 		requirePools(pa, req);
 		requirePools(pb, req);
 		requireSize(req, pa, pb);
@@ -127,11 +140,12 @@ public final class ThorCrossCheck {
 			throw fail(SwapException.Reason.MEMO_TOO_LONG);
 		}
 		ThorMemoParser.verifyOwn(memo, req.to);
-		ThorMemoParser.requireCompatible(qa.memo, memo, req.to);
-		ThorMemoParser.requireCompatible(qb.memo, memo, req.to);
+		ThorMemoParser.requireCompatible(qa.memo, memo, req.to, qa.expectedOut);
+		ThorMemoParser.requireCompatible(qb.memo, memo, req.to, qb.expectedOut);
 		boolean low = qa.slippageBps > LOW_LIQUIDITY_BPS
 				|| qb.slippageBps > LOW_LIQUIDITY_BPS;
-		return new Checked(req, qa, qb, lower, memo, qa.expiry, vault, router,
+		return new Checked(req, qa, qb, lower,
+				qa.feeOutbound.max(qb.feeOutbound), memo, expiry, vault, router,
 				a.height, b.height, low);
 	}
 
@@ -153,7 +167,8 @@ public final class ThorCrossCheck {
 				throw fail(SwapException.Reason.ROUTER_UNVERIFIED);
 			}
 		}
-		if (c.expiry - nowSec < CLOSE_BEFORE_EXPIRY_SECONDS) {
+		if (c.expiry - nowSec < CLOSE_BEFORE_EXPIRY_SECONDS
+				|| c.expiry - nowSec > MAX_EXPIRY_SECONDS) {
 			throw fail(SwapException.Reason.EXPIRED);
 		}
 	}

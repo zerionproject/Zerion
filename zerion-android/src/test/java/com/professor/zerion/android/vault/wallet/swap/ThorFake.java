@@ -59,6 +59,7 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 		boolean dropAffiliateInMemo;
 		@Nullable
 		String status;
+		final Map<String, String> statusByHash = new LinkedHashMap<>();
 
 		BigInteger feeTotal() {
 			return feeAffiliate.add(feeOutbound).add(feeLiquidity);
@@ -70,6 +71,8 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 	final List<String> urls = new ArrayList<>();
 	final List<String> tags = new ArrayList<>();
 	boolean offline;
+	@Nullable
+	Runnable onStatus;
 
 	ThorFake() {
 		b.expectedOut = new BigInteger("29810000000");
@@ -106,7 +109,14 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 		if (rest.startsWith("/quote/swap?")) {
 			return quote(n, query(rest.substring("/quote/swap?".length())));
 		}
-		if (rest.startsWith("/tx/status/")) return n.status;
+		if (rest.startsWith("/tx/status/")) {
+			Runnable hook = onStatus;
+			onStatus = null;
+			if (hook != null) hook.run();
+			String id = rest.substring("/tx/status/".length());
+			String byHash = n.statusByHash.get(id);
+			return byHash != null ? byHash : n.status;
+		}
 		return null;
 	}
 
@@ -189,7 +199,12 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 		String bps = q.get("affiliate_bps");
 		String memo = n.memoOverride;
 		if (memo == null) {
-			memo = "=:" + to + ":" + dest + ":0/1/0";
+			String liq = q.get("liquidity_tolerance_bps");
+			BigInteger limit = liq == null ? BigInteger.ZERO
+					: n.expectedOut.multiply(BigInteger.valueOf(
+					10_000L - Long.parseLong(liq))).divide(
+					BigInteger.valueOf(10_000L));
+			memo = "=:" + to + ":" + dest + ":" + limit + "/1/0";
 			if (aff != null && !n.dropAffiliateInMemo) {
 				memo += ":" + aff + ":" + bps;
 			}

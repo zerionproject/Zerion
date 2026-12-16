@@ -31,7 +31,9 @@ public final class SwapException extends Exception {
 		PRICE_OUT_OF_DATE,
 		DESTINATION_INVALID,
 		STORAGE_FAILED,
-		REVIEW_AGAIN
+		REVIEW_AGAIN,
+		EXPIRY_TOO_FAR,
+		JOURNAL_FULL
 	}
 
 	private final Reason reason;

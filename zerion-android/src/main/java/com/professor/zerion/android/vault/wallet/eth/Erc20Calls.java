@@ -48,7 +48,9 @@ public final class Erc20Calls {
 	public static final BigInteger MAX_APPROVE_6_DECIMALS =
 			BigInteger.ONE.shiftLeft(64).subtract(BigInteger.ONE);
 	public static final BigInteger MAX_EXPIRATION =
-			BigInteger.valueOf(Long.MAX_VALUE);
+			BigInteger.valueOf(0xFFFFFFFFL);
+	public static final long MAX_DEPOSIT_WINDOW_SECONDS = 1_200L;
+	public static final long MIN_DEPOSIT_WINDOW_SECONDS = 60L;
 
 	private static final byte[] TRANSFER =
 			pinned(TRANSFER_SIGNATURE, TRANSFER_HEX);
@@ -194,6 +196,13 @@ public final class Erc20Calls {
 		return Abi.call(DEPOSIT_WITH_EXPIRY.clone(), Abi.Arg.address(vault),
 				Abi.Arg.address(asset), Abi.Arg.uint256(amount),
 				Abi.Arg.asciiString(memo), Abi.Arg.uint256(expiration));
+	}
+
+	public static boolean expiryInWindow(BigInteger expiration, long nowSec) {
+		return expiration.compareTo(BigInteger.valueOf(
+				nowSec + MIN_DEPOSIT_WINDOW_SECONDS)) >= 0
+				&& expiration.compareTo(BigInteger.valueOf(
+				nowSec + MAX_DEPOSIT_WINDOW_SECONDS)) <= 0;
 	}
 
 	public static Transfer decodeTransfer(byte[] calldata)

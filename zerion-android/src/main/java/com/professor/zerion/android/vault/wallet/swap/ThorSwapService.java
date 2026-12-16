@@ -303,10 +303,15 @@ public final class ThorSwapService {
 		ThorRouter.checkCode(router, wallets.code(r.fromWalletId, router),
 				pinnedRouterHash ? ThorRouter.pinnedCodeHash(router)
 						: routerCodeHash);
-		SwapPlan swap = new SwapPlan(route, r.fromWalletId, r.toWalletId,
+		SwapPlan swap;
+		try {
+			swap = new SwapPlan(route, r.fromWalletId, r.toWalletId,
 				sender, r.from, r.to, amount, amount1e8, destination,
 				c.memo.text, c.vault, router, c.expiry, c.memo.limit,
-				c.lowerOut, ea.id(), eb.id(), fee);
+				c.lowerOut, c.outboundFee, ea.id(), eb.id(), fee, wallSec());
+		} catch (IllegalArgumentException e) {
+			throw fail(SwapException.Reason.MALFORMED);
+		}
 		EthSendPlan plan = wallets.prepareRouterDeposit(r.fromWalletId,
 				new EthWallet.RouterDeposit(r.from.token(), amount, router,
 						vaultAddress, c.memo.text, BigInteger.valueOf(c.expiry),
@@ -353,12 +358,21 @@ public final class ThorSwapService {
 					.state(null, false);
 			ThorCrossCheck.recheck(review.checked, a, b, wallSec());
 			requireLive(review);
-			SwapJournal journal = readJournal(review.swap.fromWalletId);
-			SwapJournal.Record record = newRecord(review);
+			String walletId = review.swap.fromWalletId;
+			if (!readJournal(walletId).canAdd()) {
+				throw fail(SwapException.Reason.JOURNAL_FULL);
+			}
 			EthSendGate.Authorization auth = wallets.authorize(review.plan,
 					credential, walletPassword);
+			SwapJournal.Record record = newRecord(review,
+					hex(auth.txHashes()));
 			try {
-				writeJournal(review.swap.fromWalletId, journal.put(record));
+				update(walletId, j -> {
+					if (j.find(record.id) == null && !j.canAdd()) {
+						throw fail(SwapException.Reason.JOURNAL_FULL);
+					}
+					return j.put(record);
+				});
 			} catch (SwapException e) {
 				wallets.dropAuthorization();
 				throw e;
@@ -368,14 +382,14 @@ public final class ThorSwapService {
 			try {
 				result = wallets.send(auth, review.plan);
 			} catch (EthWalletException e) {
-				settle(review.swap.fromWalletId, record.with(
-						SwapJournal.Stage.NOT_SENT, record.depositHashes, ""));
+				settle(walletId, record.with(SwapJournal.Stage.NOT_SENT,
+						record.depositHashes, ""));
 				throw e;
 			}
-			List<String> hashes = new ArrayList<>();
-			for (byte[] h : result.txHashes()) hashes.add(Hex.toHexString(h));
-			SwapJournal.Record after = record.with(stageFor(result), hashes, "");
-			settle(review.swap.fromWalletId, after);
+			List<String> hashes = hex(result.txHashes());
+			SwapJournal.Record after = record.with(stageFor(result),
+					hashes.isEmpty() ? record.depositHashes : hashes, "");
+			settle(walletId, after);
 			return new Sent(after, result);
 		} finally {
 			Arrays.fill(credential, '\0');
@@ -410,33 +424,119 @@ public final class ThorSwapService {
 		EthEndpoint eb = endpoint(cfg.endpointB());
 		ThorClient ca = statusClient(ea, walletId);
 		ThorClient cb = statusClient(eb, walletId);
-		SwapJournal journal = readJournal(walletId);
-		for (SwapJournal.Record r : journal.records()) {
-			String hash = r.depositHash();
-			if (!r.stage.open || r.stage == SwapJournal.Stage.PREPARED
-					|| hash == null) {
-				continue;
+		SwapJournal snapshot = readJournal(walletId);
+		EthJournalStore.Status status = journals.read(walletId);
+		EthJournal eth = status.usable() ? status.journal : null;
+		List<SwapJournal.Record> changed = new ArrayList<>();
+		List<SwapJournal.Record> bases = new ArrayList<>();
+		for (SwapJournal.Record r : snapshot.records()) {
+			if (!r.stage.open || r.depositHash() == null) continue;
+			List<String> hashes = followed(r, eth);
+			SwapJournal.Stage next = localOutcome(r, eth);
+			String out = r.outHash;
+			if (next == null) {
+				ThorStatus[] found;
+				try {
+					found = lookUp(ca, cb, hashes);
+				} catch (SwapException e) {
+					continue;
+				}
+				next = stageFor(r, found[0], found[1]);
+				if (found[0].sameAs(found[1]) && found[0].outHash != null) {
+					out = found[0].outHash;
+				}
 			}
-			String id = hash.toUpperCase(Locale.ROOT);
-			ThorStatus sa;
-			ThorStatus sb;
-			try {
-				sa = ca.status(id);
-				sb = cb.status(id);
-			} catch (SwapException e) {
-				continue;
-			}
-			SwapJournal.Record next = r.with(stageFor(r, sa, sb), r.depositHashes,
-					sa.sameAs(sb) && sa.outHash != null ? sa.outHash : r.outHash);
-			if (next.stage != r.stage || !next.outHash.equals(r.outHash)) {
-				journal = journal.put(next);
+			if (next != r.stage || !out.equals(r.outHash)
+					|| !hashes.equals(r.depositHashes)) {
+				bases.add(r);
+				changed.add(r.with(next, hashes, out));
 			}
 		}
 		requireSection();
-		writeJournal(walletId, journal);
-		List<SwapJournal.Record> out = new ArrayList<>(journal.records());
-		Collections.reverse(out);
-		return Collections.unmodifiableList(out);
+		if (!changed.isEmpty()) {
+			update(walletId, j -> {
+				SwapJournal next = j;
+				for (int i = 0; i < changed.size(); i++) {
+					SwapJournal.Record base = bases.get(i);
+					SwapJournal.Record cur = next.find(base.id);
+					if (cur == null || cur.stage != base.stage
+							|| !cur.depositHashes.equals(base.depositHashes)
+							|| !cur.outHash.equals(base.outHash)) {
+						continue;
+					}
+					next = next.put(changed.get(i));
+				}
+				return next;
+			});
+		}
+		return records(walletId);
+	}
+
+	private static ThorStatus[] lookUp(ThorClient ca, ThorClient cb,
+			List<String> hashes) throws SwapException {
+		ThorStatus sa = null;
+		ThorStatus sb = null;
+		for (int i = hashes.size() - 1; i >= 0; i--) {
+			String id = hashes.get(i).toUpperCase(Locale.ROOT);
+			sa = ca.status(id);
+			sb = cb.status(id);
+			if (sa.stage != ThorStatus.Stage.NOT_SEEN
+					|| sb.stage != ThorStatus.Stage.NOT_SEEN) {
+				break;
+			}
+		}
+		if (sa == null || sb == null) throw fail(SwapException.Reason.MALFORMED);
+		return new ThorStatus[] {sa, sb};
+	}
+
+	static List<String> followed(SwapJournal.Record r, @Nullable EthJournal eth) {
+		List<String> out = new ArrayList<>(r.depositHashes);
+		EthJournal.Record dep = depositRecord(r, eth);
+		if (dep == null || eth == null) return out;
+		for (EthJournal.Record o : eth.withNonce(dep.nonce)) {
+			if (o.kind != EthJournal.Kind.ROUTER_DEPOSIT) continue;
+			String h = Hex.toHexString(o.txHash);
+			if (out.contains(h)) continue;
+			if (out.size() >= SwapJournal.MAX_HASHES) break;
+			out.add(h);
+		}
+		return out;
+	}
+
+	@Nullable
+	static SwapJournal.Stage localOutcome(SwapJournal.Record r,
+			@Nullable EthJournal eth) {
+		EthJournal.Record dep = depositRecord(r, eth);
+		if (dep == null || eth == null) return null;
+		for (EthJournal.Record o : eth.withNonce(dep.nonce)) {
+			boolean mined = o.state == EthJournal.State.INCLUDED
+					|| o.state == EthJournal.State.CONFIRMED
+					|| o.state == EthJournal.State.FINAL;
+			if ((o.kind == EthJournal.Kind.CANCEL && mined)
+					|| (o.kind == EthJournal.Kind.ROUTER_DEPOSIT
+					&& o.state == EthJournal.State.FAILED_ONCHAIN)) {
+				return SwapJournal.Stage.NOT_SENT;
+			}
+		}
+		return null;
+	}
+
+	@Nullable
+	private static EthJournal.Record depositRecord(SwapJournal.Record r,
+			@Nullable EthJournal eth) {
+		if (eth == null) return null;
+		for (String h : r.depositHashes) {
+			EthJournal.Record found;
+			try {
+				found = eth.find(Hex.decode(h));
+			} catch (RuntimeException e) {
+				continue;
+			}
+			if (found != null && found.kind == EthJournal.Kind.ROUTER_DEPOSIT) {
+				return found;
+			}
+		}
+		return null;
 	}
 
 	static SwapJournal.Stage stageFor(SwapJournal.Record r, ThorStatus a,
@@ -461,19 +561,44 @@ public final class ThorSwapService {
 
 	private void settle(String walletId, SwapJournal.Record record) {
 		try {
-			writeJournal(walletId, readJournal(walletId).put(record));
+			update(walletId, j -> {
+				SwapJournal.Record cur = j.find(record.id);
+				if (cur != null && cur.stage != SwapJournal.Stage.PREPARED) {
+					return j;
+				}
+				return j.put(record);
+			});
 		} catch (SwapException ignored) {
 		}
 	}
 
-	private SwapJournal.Record newRecord(Review review) {
+	private interface Change {
+		SwapJournal apply(SwapJournal journal) throws SwapException;
+	}
+
+	private void update(String walletId, Change change) throws SwapException {
+		synchronized (journals.swapLock(walletId)) {
+			writeJournal(walletId, change.apply(readJournal(walletId)));
+		}
+	}
+
+	private static List<String> hex(List<byte[]> hashes) {
+		List<String> out = new ArrayList<>();
+		for (byte[] h : hashes) {
+			if (out.size() >= SwapJournal.MAX_HASHES) break;
+			out.add(Hex.toHexString(h));
+		}
+		return out;
+	}
+
+	private SwapJournal.Record newRecord(Review review, List<String> hashes) {
 		SwapPlan s = review.swap;
 		byte[] id = new byte[12];
 		new SecureRandom().nextBytes(id);
 		return new SwapJournal.Record(Hex.toHexString(id), wallMs.getAsLong(),
 				s.fromWalletId, s.toWalletId, s.from, s.to, s.amountNative,
 				s.expectedOut(), s.minimumOut(), s.destination, s.memo, s.vault,
-				s.expiry, Collections.emptyList(), SwapJournal.Stage.PREPARED, "");
+				s.expiry, hashes, SwapJournal.Stage.PREPARED, "");
 	}
 
 	SwapJournal readJournal(String walletId) throws SwapException {
@@ -493,7 +618,7 @@ public final class ThorSwapService {
 		}
 	}
 
-	private void writeJournal(String walletId, SwapJournal journal)
+	void writeJournal(String walletId, SwapJournal journal)
 			throws SwapException {
 		byte[] value = journal.toBytes();
 		try {

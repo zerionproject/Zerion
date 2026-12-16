@@ -11,6 +11,8 @@ import static com.professor.zerion.android.vault.wallet.eth.EthFixture.OTHER;
 import static com.professor.zerion.android.vault.wallet.eth.EthFixture.OWN;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.fail;
@@ -174,5 +176,68 @@ public class EthRouterDepositTest {
 			fail();
 		} catch (IllegalArgumentException expected) {
 		}
+	}
+
+	private static void reason(EthWalletException.Reason r, Call c) {
+		try {
+			c.run();
+			fail("expected " + r);
+		} catch (EthWalletException e) {
+			assertEquals(r, e.reason());
+		}
+	}
+
+	private interface Call {
+		void run() throws EthWalletException;
+	}
+
+	private static EthWallet.RouterDeposit etherDeposit(long expiry) {
+		return new EthWallet.RouterDeposit(null, ETH.divide(BigInteger.TEN),
+				ROUTER, OTHER, MEMO, BigInteger.valueOf(expiry), FINGERPRINT);
+	}
+
+	@Test
+	public void depositExpiryMustBeNearAndAhead() {
+		EthFixture f = new EthFixture();
+		long now = f.wall.get() / 1000L;
+		reason(EthWalletException.Reason.INVALID_PLAN, () -> f.wallet
+				.prepareRouterDeposit(etherDeposit(now
+						+ Erc20Calls.MAX_DEPOSIT_WINDOW_SECONDS + 1)));
+		reason(EthWalletException.Reason.INVALID_PLAN, () -> f.wallet
+				.prepareRouterDeposit(etherDeposit(3_980_000_000L)));
+		reason(EthWalletException.Reason.INVALID_PLAN, () -> f.wallet
+				.prepareRouterDeposit(etherDeposit(now - 1)));
+		reason(EthWalletException.Reason.INVALID_PLAN, () -> f.wallet
+				.prepareRouterDeposit(etherDeposit(now + 30)));
+		assertTrue(Erc20Calls.expiryInWindow(BigInteger.valueOf(now + 900), now));
+		assertTrue(Erc20Calls.expiryInWindow(BigInteger.valueOf(
+				now + Erc20Calls.MAX_DEPOSIT_WINDOW_SECONDS), now));
+		assertFalse(Erc20Calls.expiryInWindow(BigInteger.valueOf(
+				now + Erc20Calls.MIN_DEPOSIT_WINDOW_SECONDS - 1), now));
+	}
+
+	@Test
+	public void depositWaitsForEarlierSendsToBeMined() throws Exception {
+		EthFixture f = new EthFixture();
+		f.sendEth();
+		reason(EthWalletException.Reason.UNMINED_BEFORE_SWAP, () -> f.wallet
+				.prepareRouterDeposit(etherDeposit(f.wall.get() / 1000L + 900)));
+	}
+
+	@Test
+	public void expiredDepositCanBeCancelledButNotSpedUp() throws Exception {
+		EthFixture f = new EthFixture();
+		long now = f.wall.get() / 1000L;
+		EthSendPlan plan = f.wallet.prepareRouterDeposit(etherDeposit(now + 900));
+		f.wallet.send(f.gate, f.gate.authorize(plan, null), plan);
+		byte[] hash = Keccak.hash(f.source.broadcasts.get(0));
+		assertEquals(EthSendPlan.Purpose.SPEED_UP,
+				f.wallet.prepareSpeedUp(hash).purpose());
+		f.wall.set((now + 900 - Erc20Calls.MIN_DEPOSIT_WINDOW_SECONDS + 1)
+				* 1000L);
+		reason(EthWalletException.Reason.CANNOT_REPLACE,
+				() -> f.wallet.prepareSpeedUp(hash));
+		assertEquals(EthSendPlan.Purpose.CANCEL,
+				f.wallet.prepareCancel(hash).purpose());
 	}
 }
