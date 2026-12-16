@@ -129,6 +129,18 @@ public class GroupListRowsTest {
 				members);
 	}
 
+	private static GroupTrState renamed(GroupTrState s, byte[] key,
+			String name) {
+		List<GroupTrMember> members = new ArrayList<>();
+		for (GroupTrMember m : s.getMembers()) {
+			members.add(Arrays.equals(m.getPubKey(), key)
+					? new GroupTrMember(key, name, 0L, 0L, m.getRole()) : m);
+		}
+		return new GroupTrState(s.getGroupId(), s.getName(), new byte[32],
+				s.getCreatorPubKey(), s.getCreatorName(), 0L, 0L,
+				s.isDissolved(), members);
+	}
+
 	private static GroupTrState withMember(GroupTrState s, byte[] key,
 			String name) {
 		List<GroupTrMember> members = new ArrayList<>(s.getMembers());
@@ -230,6 +242,17 @@ public class GroupListRowsTest {
 		String preview = text(onlyRow(open()), R.id.homeRowPreview);
 		assertEquals("Dana: Thanks", preview);
 		assertTrue(preview, !preview.contains("incognito"));
+	}
+
+	@Test
+	public void aContactWhoJoinedIncognitoStaysIncognito() throws Exception {
+		groups(renamed(group("Volunteers", false),
+				dana.getPublicKey().getEncoded(), "Amber Falcon 27"));
+		latest(dana.getPublicKey().getEncoded(), "Amber Falcon 27",
+				GroupTrBody.encodeText("Thanks"));
+		String preview = text(onlyRow(open()), R.id.homeRowPreview);
+		assertEquals("\"Amber Falcon 27\" (incognito): Thanks", preview);
+		assertTrue(preview, !preview.contains("Dana"));
 	}
 
 	@Test

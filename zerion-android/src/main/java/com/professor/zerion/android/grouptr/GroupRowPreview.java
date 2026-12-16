@@ -7,6 +7,7 @@ import com.professor.zerion.android.homelist.HomePreview;
 import com.professor.zerion.android.util.SenderText;
 
 import org.briarproject.nullsafety.NotNullByDefault;
+import org.zerionproject.app.api.grouptr.GroupTrIncognitoNames;
 import org.zerionproject.app.api.grouptr.GroupTrMember;
 import org.zerionproject.app.api.grouptr.GroupTrPostSummary;
 import org.zerionproject.app.api.grouptr.GroupTrState;
@@ -57,13 +58,12 @@ final class GroupRowPreview {
 			@Nullable byte[] me, String you, String incognitoFormat) {
 		if (me != null && Arrays.equals(senderPubKey, me)) return you;
 		String key = StringUtils.toHexString(senderPubKey);
+		String member = members.get(key);
+		if (member != null && GroupTrIncognitoNames.isIncognitoName(member)) {
+			return String.format(Locale.ROOT, incognitoFormat, member);
+		}
 		String name = contacts.get(key);
 		if (name != null && !name.isEmpty()) return name;
-		name = members.get(key);
-		if (name == null || name.isEmpty()) return null;
-		if (GroupTrSenderLabel.joinedAs(name, chosenName)) {
-			return String.format(Locale.ROOT, incognitoFormat, chosenName);
-		}
-		return name;
+		return member == null || member.isEmpty() ? null : member;
 	}
 }

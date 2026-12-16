@@ -12,6 +12,7 @@ import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class GroupTrSenderLabelTest {
 
@@ -52,9 +53,61 @@ public class GroupTrSenderLabelTest {
 		assertEquals("Mallory (posting as \"Amber Falcon 27\")",
 				GroupTrSenderLabel.label("Mallory", "Amber Falcon 27", CHOSEN,
 						UNVERIFIED, INCOGNITO));
-		assertEquals("Amber Falcon 27 (posting as \"Calm Eagle 41\")",
+	}
+
+	@Test
+	public void aMemberWhoJoinedIncognitoIsShownOnlyByTheNameItJoinedWith() {
+		assertEquals("\"Amber Falcon 27\" (incognito)",
 				GroupTrSenderLabel.label("Amber Falcon 27", "Calm Eagle 41",
 						CHOSEN, UNVERIFIED, INCOGNITO));
+		assertEquals("\"Amber Falcon 27\" (incognito)",
+				GroupTrSenderLabel.label("Amber Falcon 27", "Mallory",
+						CHOSEN, UNVERIFIED, INCOGNITO));
+	}
+
+	@Test
+	public void aContactWhoJoinedIncognitoKeepsOnlyTheGeneratedName() {
+		byte[] dana = new byte[32];
+		Arrays.fill(dana, (byte) 4);
+		byte[] sam = new byte[32];
+		Arrays.fill(sam, (byte) 5);
+		String danaKey = StringUtils.toHexString(dana);
+		String samKey = StringUtils.toHexString(sam);
+		List<GroupTrMember> members = Arrays.asList(
+				new GroupTrMember(dana, "Amber Falcon 27", 0L, 0L,
+						MemberRole.MEMBER),
+				new GroupTrMember(sam, "Sam", 0L, 0L, MemberRole.MEMBER));
+		java.util.Set<String> incognito =
+				GroupTrSenderLabel.joinedIncognito(members);
+		assertEquals(java.util.Collections.singleton(danaKey), incognito);
+		Map<String, String> names = new HashMap<>();
+		names.put(danaKey, "Amber Falcon 27");
+		names.put(samKey, "Sam");
+		GroupTrSenderLabel.putContactName(names, incognito, danaKey, "Dana");
+		GroupTrSenderLabel.putContactName(names, incognito, samKey, "Samuel");
+		assertEquals("Amber Falcon 27", names.get(danaKey));
+		assertEquals("Samuel", names.get(samKey));
+		String label = GroupTrSenderLabel.label(names.get(danaKey),
+				"Amber Falcon 27", CHOSEN, UNVERIFIED, INCOGNITO);
+		assertEquals("\"Amber Falcon 27\" (incognito)", label);
+		assertFalse(label.contains("Dana"));
+		assertEquals("A", GroupTrSenderLabel.initial(names.get(danaKey),
+				"Amber Falcon 27"));
+	}
+
+	@Test
+	public void theConversationNeverPutsAContactNameOnAnIncognitoMember()
+			throws Exception {
+		String src = new String(java.nio.file.Files.readAllBytes(
+				new java.io.File("src/main/java/com/professor/zerion/android/"
+						+ "grouptr/GroupTrConversationActivity.java").toPath()),
+				java.nio.charset.StandardCharsets.UTF_8);
+		int at = src.indexOf("private java.util.Map<String, String> loadKnownNames");
+		int end = src.indexOf("knownMlDsaKeys = mlDsa;", at);
+		String body = src.substring(at, end);
+		assertTrue(body.contains("GroupTrSenderLabel.joinedIncognito("));
+		assertFalse(body.contains("names.put(key, name);"));
+		assertFalse(body.contains("names.put(e.getKey(), name);"));
 	}
 
 	@Test
@@ -68,7 +121,7 @@ public class GroupTrSenderLabelTest {
 	}
 
 	@Test
-	public void theGroupRowShowsIncognitoOnlyForTheNameTheMemberJoinedWith() {
+	public void theGroupRowLetsTheNameAMemberJoinedWithWin() {
 		byte[] key = new byte[32];
 		Arrays.fill(key, (byte) 7);
 		String hex = StringUtils.toHexString(key);
@@ -78,9 +131,14 @@ public class GroupTrSenderLabelTest {
 		assertEquals("\"Amber Falcon 27\" (incognito)",
 				GroupRowPreview.sender(key, "Amber Falcon 27", members,
 						contacts, null, "You", INCOGNITO));
-		assertEquals("Amber Falcon 27", GroupRowPreview.sender(key,
-				"Calm Eagle 41", members, contacts, null, "You", INCOGNITO));
+		assertEquals("\"Amber Falcon 27\" (incognito)",
+				GroupRowPreview.sender(key, "Calm Eagle 41", members,
+						contacts, null, "You", INCOGNITO));
 		contacts.put(hex, "Mallory");
+		assertEquals("\"Amber Falcon 27\" (incognito)",
+				GroupRowPreview.sender(key, "Amber Falcon 27", members,
+						contacts, null, "You", INCOGNITO));
+		members.put(hex, "Bob");
 		assertEquals("Mallory", GroupRowPreview.sender(key,
 				"Amber Falcon 27", members, contacts, null, "You", INCOGNITO));
 		members.clear();

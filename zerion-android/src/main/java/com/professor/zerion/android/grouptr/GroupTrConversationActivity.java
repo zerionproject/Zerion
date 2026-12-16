@@ -561,6 +561,8 @@ public class GroupTrConversationActivity extends ZerionActivity
 			List<GroupTrPost> posts) {
 		java.util.Map<String, String> names = new java.util.HashMap<>();
 		java.util.Map<String, byte[]> mlDsa = new java.util.HashMap<>();
+		java.util.Set<String> incognito =
+				GroupTrSenderLabel.joinedIncognito(s.getMembers());
 		for (GroupTrMember m : s.getMembers()) {
 			String key = StringUtils.toHexString(m.getPubKey());
 			String memberName = DisplayNames.clean(m.getName()).trim();
@@ -580,7 +582,7 @@ public class GroupTrConversationActivity extends ZerionActivity
 				if (s.usesGroupKeys()) continue;
 				String key = StringUtils.toHexString(
 						c.getAuthor().getPublicKey().getEncoded());
-				names.put(key, name);
+				GroupTrSenderLabel.putContactName(names, incognito, key, name);
 				if (c.getMlDsaSigPublicKey() != null) {
 					mlDsa.put(key, c.getMlDsaSigPublicKey());
 				}
@@ -593,7 +595,10 @@ public class GroupTrConversationActivity extends ZerionActivity
 					for (java.util.Map.Entry<String, org.zerionproject.core
 							.api.contact.ContactId> e : bound.entrySet()) {
 						String name = contactNames.get(e.getValue());
-						if (name != null) names.put(e.getKey(), name);
+						if (name != null) {
+							GroupTrSenderLabel.putContactName(names,
+									incognito, e.getKey(), name);
+						}
 					}
 				}
 				java.util.Map<String, byte[]> keys =

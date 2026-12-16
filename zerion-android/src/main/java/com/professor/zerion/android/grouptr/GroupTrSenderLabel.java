@@ -40,16 +40,27 @@ final class GroupTrSenderLabel {
 	static String label(@Nullable String known, @Nullable String chosen,
 			String chosenFormat, String unverifiedFormat,
 			String incognitoFormat) {
-		if (joinedAs(known, chosen)) {
-			return String.format(Locale.ROOT, incognitoFormat, chosen);
+		String shown = SenderText.name(known);
+		if (GroupTrIncognitoNames.isIncognitoName(shown)) {
+			return String.format(Locale.ROOT, incognitoFormat, shown);
 		}
 		return label(known, chosen, chosenFormat, unverifiedFormat);
 	}
 
-	static boolean joinedAs(@Nullable String known, @Nullable String chosen) {
-		if (!GroupTrIncognitoNames.isIncognitoName(chosen)) return false;
-		String shown = SenderText.name(known);
-		return !shown.isEmpty() && shown.equals(SenderText.name(chosen));
+	static Set<String> joinedIncognito(List<GroupTrMember> members) {
+		Set<String> out = new HashSet<>();
+		for (GroupTrMember m : members) {
+			if (GroupTrIncognitoNames.isIncognitoName(
+					SenderText.name(m.getName()))) {
+				out.add(hex(m.getPubKey()));
+			}
+		}
+		return out;
+	}
+
+	static void putContactName(Map<String, String> names,
+			Set<String> incognito, String key, String name) {
+		if (!incognito.contains(key)) names.put(key, name);
 	}
 
 	static String initial(@Nullable String known, @Nullable String chosen) {
