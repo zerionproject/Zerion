@@ -285,7 +285,7 @@ public class RequestsControllerTest {
 	}
 
 	@Test
-	public void acceptAsksForTheNameWithTheRequestNamePrefilled()
+	public void acceptAsksForTheNameWithoutTheSendersChosenName()
 			throws Exception {
 		in.add(incoming(1, "Alex", null, IncomingRequest.STATE_OPENED,
 				ContactLink.KIND_ZERO_ID, null, NOW, NOW, null));
@@ -297,11 +297,32 @@ public class RequestsControllerTest {
 		AlertDialog ask = RequestFixtures.latestAlert();
 		EditText name = ask.findViewById(R.id.requestAcceptName);
 		assertNotNull(name);
-		assertEquals("Alex", name.getText().toString());
+		assertEquals("", name.getText().toString());
 		name.setText("Alex from work");
 		ask.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
 		db.runAll();
 		verify(requests).accept(id(1), "Alex from work");
+	}
+
+	@Test
+	public void acceptingWithoutTypingANameAsksForOne() throws Exception {
+		in.add(incoming(1, "Alex", null, IncomingRequest.STATE_OPENED,
+				ContactLink.KIND_ZERO_ID, null, NOW, NOW, null));
+		open(RequestsController.TAB_RECEIVED);
+		row(0).performClick();
+		RequestFixtures.latestAlert().getButton(AlertDialog.BUTTON_POSITIVE)
+				.performClick();
+		idle();
+		AlertDialog ask = RequestFixtures.latestAlert();
+		ask.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+		db.runAll();
+		com.google.android.material.textfield.TextInputLayout layout =
+				ask.findViewById(R.id.requestAcceptNameLayout);
+		assertNotNull(layout);
+		assertEquals(host.getString(R.string.nickname_missing),
+				String.valueOf(layout.getError()));
+		assertTrue(ask.isShowing());
+		verify(requests, never()).accept(any(), any());
 	}
 
 	@Test
@@ -316,8 +337,11 @@ public class RequestsControllerTest {
 		RequestFixtures.latestAlert().getButton(AlertDialog.BUTTON_POSITIVE)
 				.performClick();
 		idle();
-		RequestFixtures.latestAlert().getButton(AlertDialog.BUTTON_POSITIVE)
-				.performClick();
+		AlertDialog ask = RequestFixtures.latestAlert();
+		EditText typed = ask.findViewById(R.id.requestAcceptName);
+		assertNotNull(typed);
+		typed.setText("Alex");
+		ask.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
 		db.runAll();
 		assertEquals(host.getString(R.string.name_reserved),
 				ShadowToast.getTextOfLatestToast());
@@ -441,8 +465,11 @@ public class RequestsControllerTest {
 		RequestFixtures.latestAlert().getButton(AlertDialog.BUTTON_POSITIVE)
 				.performClick();
 		idle();
-		RequestFixtures.latestAlert().getButton(AlertDialog.BUTTON_POSITIVE)
-				.performClick();
+		AlertDialog ask = RequestFixtures.latestAlert();
+		EditText typed = ask.findViewById(R.id.requestAcceptName);
+		assertNotNull(typed);
+		typed.setText("Alex");
+		ask.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
 		db.runAll();
 		assertEquals("Request expired",
 				ShadowToast.getTextOfLatestToast());
