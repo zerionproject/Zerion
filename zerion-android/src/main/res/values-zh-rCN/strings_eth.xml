@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">收款钱包地址无效。</string>
 	<string name="eth_swap_error_pending">此钱包的一笔发送尚未进入区块。请等它进入区块后再兑换。</string>
 	<string name="eth_swap_error_journal_full">未完成的兑换太多。请查看它们的状态，然后重试。</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">收入哪个 Bitcoin 钱包？</string>
+	<string name="eth_swap_pick_bitcoin_wallet">收入钱包：选择一个 Bitcoin 钱包</string>
+	<string name="eth_swap_open_ethereum">请先打开你的以太坊钱包，然后回来兑换。</string>
+	<string name="eth_swap_error_fee_rate">Bitcoin 网络费用上涨了。请获取新价格。</string>
+	<string name="eth_swap_review_memo">兑换指令，写入存入交易中</string>
+	<string name="eth_swap_review_btc_fee">Bitcoin 网络费用</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s，费率 %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">这笔存入至少支付兑换网络要求的费率。之后无法加速或替换，因此只能到达此存入地址。</string>
+	<string name="eth_swap_bitcoin_password">输入此 Bitcoin 钱包的密码，生成一个接收兑换的新地址。</string>
+	<string name="eth_swap_bitcoin_sent">兑换存入已发送。可在接收的以太坊钱包的“兑换记录”中跟踪。</string>
 </resources>

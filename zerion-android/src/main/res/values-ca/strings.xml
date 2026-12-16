@@ -3558,4 +3558,12 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="uw10_stop_waiting_body">Aquest pagament no està confirmat i la xarxa ja no el mostra. Si deixes d\'esperar, les seves monedes es podran tornar a gastar. Si el pagament arriba a completar-se més tard, tornar a gastar aquestes monedes podria fer que pagues dues vegades.</string>
 	<string name="uw10_check_later">Aquest pagament no es pot comprovar ara mateix. Torna-ho a provar més tard.</string>
 	<string name="uw10_payment_resolved">Ara la xarxa té aquest pagament, així que les seves monedes continuen gastades.</string>
+	<string name="channels_post_deleted_text_refused">Una publicació no pot dir només [deleted]. Aquest text marca les publicacions suprimides.</string>
+	<string name="grouptr_alias_looks_incognito">Aquest nom sembla un nom d\'incògnit generat. Tria un altre nom.</string>
+	<string name="wallet_err_swap_fee_rate">La taxa de comissió és inferior a la que necessita l\'intercanvi</string>
+	<string name="wallet_swap_merge_refused">Aquest intercanvi ajuntaria monedes de grups separats. Intercanvia un import més petit o congela primer algunes monedes.</string>
+	<string name="wallet_swap_button">Intercanvia</string>
+	<string name="wallet_swap_deposit_refused_open">El node de la xarxa ha rebutjat aquest dipòsit d\'intercanvi, però encara es pot completar. Les seves monedes continuen retingudes i l\'intercanvi continua obert a Intercanvis fins que es confirmi el dipòsit, es confirmi un pagament que gasti les mateixes monedes o deixis d\'esperar-lo.</string>
+	<string name="wallet_swap_status_later">L\'estat de l\'intercanvi s\'actualitzarà quan el comprovis a Intercanvis.</string>
+	<string name="wallet_swap_stop_waiting_open">Aquest pagament és un dipòsit d\'intercanvi. No està confirmat i la xarxa ja no el mostra. Si deixes d\'esperar, les seves monedes es podran tornar a gastar. L\'intercanvi encara es pot completar, així que continua obert a Intercanvis i es continua comprovant. Si el dipòsit es completa després que hagis tornat a gastar aquestes monedes, podries pagar dues vegades.</string>
 </resources>

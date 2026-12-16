@@ -3551,4 +3551,12 @@
 	<string name="uw10_stop_waiting_body">Este pagamento non está confirmado e a rede xa non o mostra. Se deixas de esperar, as súas moedas poden gastarse de novo. Se o pagamento chega a completarse máis tarde, volver gastar estas moedas podería facer que pagues dúas veces.</string>
 	<string name="uw10_check_later">Este pagamento non se pode comprobar agora. Téntao de novo máis tarde.</string>
 	<string name="uw10_payment_resolved">A rede xa ten este pagamento, así que as súas moedas seguen gastadas.</string>
+	<string name="channels_post_deleted_text_refused">Unha publicación non pode conter só [deleted]. Ese texto marca as publicacións eliminadas.</string>
+	<string name="grouptr_alias_looks_incognito">Este nome parece un nome de incógnito xerado. Escolle outro nome.</string>
+	<string name="wallet_err_swap_fee_rate">A taxa de comisión é inferior á que precisa o intercambio</string>
+	<string name="wallet_swap_merge_refused">Este intercambio xuntaría moedas de grupos de privacidade separados. Intercambia unha cantidade menor ou conxela moedas primeiro.</string>
+	<string name="wallet_swap_button">Intercambiar</string>
+	<string name="wallet_swap_deposit_refused_open">O nodo da rede rexeitou este depósito do intercambio, pero aínda pode completarse. As súas moedas seguen retidas e o intercambio segue aberto en Intercambios ata que se confirme o depósito, se confirme un pagamento que gaste as mesmas moedas ou deixes de esperar por el.</string>
+	<string name="wallet_swap_status_later">O estado do intercambio actualizarase cando o comprobes en Intercambios.</string>
+	<string name="wallet_swap_stop_waiting_open">Este pagamento é o depósito dun intercambio. Non está confirmado e a rede xa non o mostra. Se deixas de esperar, as súas moedas poden gastarse de novo. O intercambio aínda pode completarse, así que segue aberto en Intercambios e continúa comprobándose. Se o depósito se completa despois de que volvas gastar estas moedas, poderías pagar dúas veces.</string>
 </resources>

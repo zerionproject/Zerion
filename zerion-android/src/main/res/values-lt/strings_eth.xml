@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">Gaunančios piniginės adresas netinkamas.</string>
 	<string name="eth_swap_error_pending">Vienas šios piniginės siuntimas dar nepateko į bloką. Keiskite, kai jis pateks į bloką.</string>
 	<string name="eth_swap_error_journal_full">Atvirų keitimų vis dar per daug. Patikrinkite jų būseną ir bandykite dar kartą.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">Į kurią Bitcoin piniginę gauti?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Į piniginę: pasirinkite Bitcoin piniginę</string>
+	<string name="eth_swap_open_ethereum">Pirmiausia atidarykite savo Ethereum pinigines, tada grįžkite keisti.</string>
+	<string name="eth_swap_error_fee_rate">Bitcoin tinklo mokestis padidėjo. Gaukite naują kainą.</string>
+	<string name="eth_swap_review_memo">Keitimo nurodymas, įrašytas į įnešimą</string>
+	<string name="eth_swap_review_btc_fee">Bitcoin tinklo mokestis</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s, tarifas %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">Įnešimas sumoka bent tokį mokesčio tarifą, kokio prašo keitimo tinklas. Vėliau jo negalima pagreitinti ar pakeisti, todėl jis gali patekti tik šiuo įnešimo adresu.</string>
+	<string name="eth_swap_bitcoin_password">Įveskite šios Bitcoin piniginės slaptažodį, kad būtų sukurtas naujas adresas keitimui gauti.</string>
+	<string name="eth_swap_bitcoin_sent">Keitimo įnešimas išsiųstas. Sekite jį gaunančios Ethereum piniginės skiltyje Keitimai.</string>
 </resources>

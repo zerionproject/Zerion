@@ -3567,4 +3567,12 @@
 	<string name="uw10_stop_waiting_body">Diese Zahlung ist nicht bestätigt, und das Netzwerk zeigt sie nicht mehr an. Wenn Sie nicht mehr warten, können ihre Coins wieder ausgegeben werden. Wenn die Zahlung später doch noch durchgeht, könnte das erneute Ausgeben dieser Coins zu einer doppelten Zahlung führen.</string>
 	<string name="uw10_check_later">Diese Zahlung kann gerade nicht geprüft werden. Versuchen Sie es später erneut.</string>
 	<string name="uw10_payment_resolved">Das Netzwerk kennt diese Zahlung jetzt, daher bleiben ihre Coins ausgegeben.</string>
+	<string name="channels_post_deleted_text_refused">Ein Beitrag darf nicht nur [deleted] enthalten. Dieser Text kennzeichnet gelöschte Beiträge.</string>
+	<string name="grouptr_alias_looks_incognito">Dieser Name sieht wie ein erzeugter Inkognito-Name aus. Wähle einen anderen Namen.</string>
+	<string name="wallet_err_swap_fee_rate">Die Gebührenrate liegt unter dem, was der Tausch braucht</string>
+	<string name="wallet_swap_merge_refused">Dieser Tausch würde Coins aus getrennten Gruppen zusammenführen. Tausche einen kleineren Betrag oder friere zuerst Coins ein.</string>
+	<string name="wallet_swap_button">Tauschen</string>
+	<string name="wallet_swap_deposit_refused_open">Der Netzwerkknoten hat diese Tauscheinzahlung abgelehnt, sie kann aber trotzdem noch durchgehen. Ihre Coins bleiben zurückgehalten und der Tausch bleibt unter Tauschvorgänge offen, bis die Einzahlung bestätigt ist, eine Zahlung mit denselben Coins bestätigt ist oder du nicht mehr darauf wartest.</string>
+	<string name="wallet_swap_status_later">Der Tauschstatus wird aktualisiert, wenn du ihn unter Tauschvorgänge prüfst.</string>
+	<string name="wallet_swap_stop_waiting_open">Diese Zahlung ist eine Tauscheinzahlung. Sie ist nicht bestätigt, und das Netzwerk zeigt sie nicht mehr an. Wenn du nicht mehr wartest, können ihre Coins wieder ausgegeben werden. Der Tausch kann trotzdem noch durchgehen, daher bleibt er unter Tauschvorgänge offen und wird weiter geprüft. Wenn die Einzahlung durchgeht, nachdem du diese Coins erneut ausgegeben hast, könntest du doppelt zahlen.</string>
 </resources>

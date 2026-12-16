@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">L\'adresse du portefeuille de réception n\'est pas valide.</string>
 	<string name="eth_swap_error_pending">Un envoi de ce portefeuille n\'est pas encore dans un bloc. Échangez une fois qu\'il sera dans un bloc.</string>
 	<string name="eth_swap_error_journal_full">Trop d\'échanges sont encore ouverts. Vérifiez leur état, puis réessayez.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">Recevoir dans quel portefeuille Bitcoin ?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Dans le portefeuille : choisissez un portefeuille Bitcoin</string>
+	<string name="eth_swap_open_ethereum">Ouvrez d\'abord vos portefeuilles Ethereum, puis revenez pour échanger.</string>
+	<string name="eth_swap_error_fee_rate">Les frais de réseau Bitcoin ont augmenté. Obtenez un nouveau prix.</string>
+	<string name="eth_swap_review_memo">Instruction d\'échange, inscrite dans le dépôt</string>
+	<string name="eth_swap_review_btc_fee">Frais de réseau Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s à %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">Le dépôt paie au moins le taux de frais demandé par le réseau d\'échange. Il ne pourra être ni accéléré ni remplacé plus tard, il ne peut donc arriver qu\'à cette adresse de dépôt.</string>
+	<string name="eth_swap_bitcoin_password">Saisissez le mot de passe de ce portefeuille Bitcoin pour créer une nouvelle adresse qui recevra l\'échange.</string>
+	<string name="eth_swap_bitcoin_sent">Dépôt d\'échange envoyé. Suivez-le dans Échanges, dans le portefeuille Ethereum qui reçoit.</string>
 </resources>

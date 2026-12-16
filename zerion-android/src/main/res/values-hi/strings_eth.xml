@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">प्राप्त करने वाले वॉलेट का पता मान्य नहीं है।</string>
 	<string name="eth_swap_error_pending">इस वॉलेट का एक भुगतान अभी किसी ब्लॉक में नहीं है। उसके ब्लॉक में आने के बाद स्वैप करें।</string>
 	<string name="eth_swap_error_journal_full">बहुत ज़्यादा स्वैप अभी भी खुले हैं। उनकी स्थिति जाँचें, उसके बाद फिर से कोशिश करें।</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">किस Bitcoin वॉलेट में प्राप्त करें?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">इस वॉलेट में: कोई Bitcoin वॉलेट चुनें</string>
+	<string name="eth_swap_open_ethereum">पहले अपने Ethereum वॉलेट खोलें, फिर स्वैप करने के लिए वापस आएँ।</string>
+	<string name="eth_swap_error_fee_rate">Bitcoin नेटवर्क फ़ीस बढ़ गई है। नई कीमत पाएँ।</string>
+	<string name="eth_swap_review_memo">स्वैप निर्देश, जमा में लिखा गया</string>
+	<string name="eth_swap_review_btc_fee">Bitcoin नेटवर्क फ़ीस</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s, %2$s sat/vB की दर पर</string>
+	<string name="eth_swap_review_btc_note">जमा कम से कम उतनी फ़ीस दर देता है जितनी स्वैप नेटवर्क माँगता है। इसे बाद में तेज़ नहीं किया जा सकता और न ही बदला जा सकता है, इसलिए यह सिर्फ़ इसी जमा पते पर पहुँच सकता है।</string>
+	<string name="eth_swap_bitcoin_password">स्वैप प्राप्त करने वाला नया पता बनाने के लिए इस Bitcoin वॉलेट का पासवर्ड डालें।</string>
+	<string name="eth_swap_bitcoin_sent">स्वैप जमा भेजा गया। प्राप्त करने वाले Ethereum वॉलेट में स्वैप के अंदर इसे देखते रहें।</string>
 </resources>

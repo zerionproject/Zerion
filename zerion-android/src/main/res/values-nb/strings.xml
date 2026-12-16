@@ -3560,4 +3560,12 @@
 	<string name="uw10_stop_waiting_body">Denne betalingen er ikke bekreftet, og nettverket viser den ikke lenger. Hvis du slutter å vente, kan myntene brukes på nytt. Hvis betalingen likevel går gjennom senere, kan det å bruke disse myntene på nytt føre til at du betaler to ganger.</string>
 	<string name="uw10_check_later">Denne betalingen kan ikke sjekkes akkurat nå. Prøv igjen senere.</string>
 	<string name="uw10_payment_resolved">Nettverket har denne betalingen nå, så myntene forblir brukt.</string>
+	<string name="channels_post_deleted_text_refused">Et innlegg kan ikke bestå av bare [deleted]. Den teksten markerer slettede innlegg.</string>
+	<string name="grouptr_alias_looks_incognito">Dette navnet ser ut som et generert inkognitonavn. Velg et annet navn.</string>
+	<string name="wallet_err_swap_fee_rate">Gebyrsatsen er lavere enn byttet krever</string>
+	<string name="wallet_swap_merge_refused">Dette byttet ville slått sammen mynter fra separate personverngrupper. Bytt et mindre beløp eller frys mynter først.</string>
+	<string name="wallet_swap_button">Bytt</string>
+	<string name="wallet_swap_deposit_refused_open">Nettverksnoden avviste dette innskuddet for byttet, men det kan fortsatt gå gjennom. Myntene forblir reservert, og byttet forblir åpent under Bytter til innskuddet er bekreftet, en betaling som bruker de samme myntene er bekreftet, eller du slutter å vente på det.</string>
+	<string name="wallet_swap_status_later">Statusen for byttet oppdateres når du sjekker det under Bytter.</string>
+	<string name="wallet_swap_stop_waiting_open">Denne betalingen er et innskudd for et bytte. Den er ikke bekreftet, og nettverket viser den ikke lenger. Hvis du slutter å vente, kan myntene brukes på nytt. Byttet kan fortsatt gå gjennom, så det forblir åpent under Bytter og blir fortsatt sjekket. Hvis innskuddet går gjennom etter at du har brukt disse myntene på nytt, kan du komme til å betale to ganger.</string>
 </resources>

@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">Anwani ya pochi inayopokea si sahihi.</string>
 	<string name="eth_swap_error_pending">Utumaji mmoja kutoka pochi hii bado haujaingia kwenye kitalu. Badilishana baada ya utumaji huo kuingia kwenye kitalu.</string>
 	<string name="eth_swap_error_journal_full">Mabadilishano mengi mno bado yako wazi. Kagua hali yake, kisha ujaribu tena.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">Upokee kwenye pochi ipi ya Bitcoin?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Kwenye pochi: chagua pochi ya Bitcoin</string>
+	<string name="eth_swap_open_ethereum">Fungua pochi zako za Ethereum kwanza, kisha urudi ili kubadilishana.</string>
+	<string name="eth_swap_error_fee_rate">Ada ya mtandao wa Bitcoin imepanda. Pata bei mpya.</string>
+	<string name="eth_swap_review_memo">Maelekezo ya kubadilishana, yaliyoandikwa kwenye amana</string>
+	<string name="eth_swap_review_btc_fee">Ada ya mtandao wa Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s kwa %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">Amana inalipa angalau kiwango cha ada ambacho mtandao wa kubadilishana unaomba. Haiwezi kuharakishwa wala kubadilishwa na nyingine baadaye, kwa hiyo inaweza kufika tu kwenye anwani hii ya amana.</string>
+	<string name="eth_swap_bitcoin_password">Weka nenosiri la pochi hii ya Bitcoin ili kuunda anwani mpya itakayopokea badilishano.</string>
+	<string name="eth_swap_bitcoin_sent">Amana ya kubadilishana imetumwa. Ifuatilie chini ya Mabadilishano kwenye pochi ya Ethereum inayopokea.</string>
 </resources>

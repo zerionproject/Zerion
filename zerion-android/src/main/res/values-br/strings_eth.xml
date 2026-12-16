@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">N\'eo ket talvoudek chomlec\'h ar yalc\'h degemer.</string>
 	<string name="eth_swap_error_pending">Ur gasadenn eus ar yalc\'h-mañ n\'emañ ket en ur bloc\'h c\'hoazh. Eskemmit goude ma vo en ur bloc\'h.</string>
 	<string name="eth_swap_error_journal_full">Re a eskemmoù a zo digor c\'hoazh. Gwiriit o stad, ha klaskit en-dro goude.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">E pe yalc\'h Bitcoin degemer?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Er yalc\'h: dibabit ur yalc\'h Bitcoin</string>
+	<string name="eth_swap_open_ethereum">Digorit ho yalc\'hoù Ethereum da gentañ, ha distroit goude evit eskemmañ.</string>
+	<string name="eth_swap_error_fee_rate">Kresket eo mizoù rouedad Bitcoin. Kemerit ur priz nevez.</string>
+	<string name="eth_swap_review_memo">Gourc\'hemenn an eskemm, skrivet er fiziadenn</string>
+	<string name="eth_swap_review_btc_fee">Mizoù rouedad Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s gant ur feur a %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">Paeañ a ra ar fiziadenn da nebeutañ feur ar mizoù goulennet gant ar rouedad eskemm. Ne c\'haller ket he herrekaat nag he erlec\'hiañ diwezhatoc\'h, dre-se ne c\'hello biken tizhout nemet ar chomlec\'h fiziadenn-mañ.</string>
+	<string name="eth_swap_bitcoin_password">Skrivit ger-tremen ar yalc\'h Bitcoin-mañ evit krouiñ ur chomlec\'h nevez a zegemero an eskemm.</string>
+	<string name="eth_swap_bitcoin_sent">Fiziadenn an eskemm kaset. Heuliit anezhi dindan Eskemmoù er yalc\'h Ethereum a zegemer.</string>
 </resources>

@@ -3417,4 +3417,12 @@
 	<string name="uw10_stop_waiting_body">Pembayaran ini belum disahkan dan rangkaian tidak lagi menunjukkannya. Jika anda berhenti menunggu, syilingnya boleh dibelanjakan semula. Jika pembayaran ini masih berjaya kemudian, membelanjakan semula syiling ini boleh menyebabkan anda membayar dua kali.</string>
 	<string name="uw10_check_later">Pembayaran ini tidak dapat disemak sekarang. Cuba lagi nanti.</string>
 	<string name="uw10_payment_resolved">Rangkaian kini mempunyai pembayaran ini, jadi syilingnya kekal dibelanjakan.</string>
+	<string name="channels_post_deleted_text_refused">Hantaran tidak boleh mengandungi [deleted] sahaja. Teks itu menandakan hantaran yang dipadam.</string>
+	<string name="grouptr_alias_looks_incognito">Nama ini kelihatan seperti nama inkognito yang dijana. Pilih nama lain.</string>
+	<string name="wallet_err_swap_fee_rate">Kadar yuran lebih rendah daripada yang diperlukan oleh pertukaran</string>
+	<string name="wallet_swap_merge_refused">Pertukaran ini akan menggabungkan syiling daripada kumpulan privasi yang berasingan. Tukar jumlah yang lebih kecil atau bekukan syiling dahulu.</string>
+	<string name="wallet_swap_button">Tukar</string>
+	<string name="wallet_swap_deposit_refused_open">Nod rangkaian menolak deposit pertukaran ini, tetapi ia mungkin masih berjaya. Syilingnya kekal ditahan dan pertukaran kekal terbuka di bawah Pertukaran sehingga deposit disahkan, pembayaran yang membelanjakan syiling yang sama disahkan, atau anda berhenti menunggunya.</string>
+	<string name="wallet_swap_status_later">Status pertukaran akan dikemas kini apabila anda menyemaknya di bawah Pertukaran.</string>
+	<string name="wallet_swap_stop_waiting_open">Pembayaran ini ialah deposit pertukaran. Ia belum disahkan dan rangkaian tidak lagi menunjukkannya. Jika anda berhenti menunggu, syilingnya boleh dibelanjakan semula. Pertukaran mungkin masih berjaya, jadi ia kekal terbuka di bawah Pertukaran dan masih disemak. Jika deposit berjaya selepas anda membelanjakan semula syiling ini, anda mungkin membayar dua kali.</string>
 </resources>

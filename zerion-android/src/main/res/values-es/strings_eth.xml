@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">La dirección del monedero que recibe no es válida.</string>
 	<string name="eth_swap_error_pending">Un envío de este monedero aún no está en un bloque. Haz el intercambio cuando esté en un bloque.</string>
 	<string name="eth_swap_error_journal_full">Hay demasiados intercambios todavía abiertos. Comprueba su estado e inténtalo de nuevo.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">¿En qué monedero Bitcoin recibir?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">En el monedero: elige un monedero Bitcoin</string>
+	<string name="eth_swap_open_ethereum">Abre primero tus monederos de Ethereum y luego vuelve para intercambiar.</string>
+	<string name="eth_swap_error_fee_rate">La comisión de la red Bitcoin ha subido. Obtén un precio nuevo.</string>
+	<string name="eth_swap_review_memo">Instrucción de intercambio, escrita en el depósito</string>
+	<string name="eth_swap_review_btc_fee">Comisión de la red Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s a %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">El depósito paga al menos la tarifa que pide la red de intercambio. No se puede acelerar ni reemplazar más tarde, así que solo puede llegar a esta dirección de depósito.</string>
+	<string name="eth_swap_bitcoin_password">Introduce la contraseña de este monedero Bitcoin para crear una dirección nueva que reciba el intercambio.</string>
+	<string name="eth_swap_bitcoin_sent">Depósito de intercambio enviado. Síguelo en Intercambios, en el monedero de Ethereum que lo recibe.</string>
 </resources>

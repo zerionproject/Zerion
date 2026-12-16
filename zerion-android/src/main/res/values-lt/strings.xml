@@ -3701,4 +3701,12 @@
 	<string name="uw10_stop_waiting_body">Šis mokėjimas nepatvirtintas, ir tinklas jo neberodo. Jei nebelauksite, jo monetas vėl bus galima išleisti. Jei mokėjimas vėliau vis tiek praeis, vėl išleidus šias monetas galite sumokėti du kartus.</string>
 	<string name="uw10_check_later">Šio mokėjimo dabar patikrinti negalima. Bandykite dar kartą vėliau.</string>
 	<string name="uw10_payment_resolved">Tinkle dabar yra šis mokėjimas, todėl jo monetos lieka išleistos.</string>
+	<string name="channels_post_deleted_text_refused">Įrašas negali būti tik [deleted]. Šis tekstas žymi ištrintus įrašus.</string>
+	<string name="grouptr_alias_looks_incognito">Šis vardas atrodo kaip sugeneruotas inkognito vardas. Pasirinkite kitą vardą.</string>
+	<string name="wallet_err_swap_fee_rate">Mokesčio tarifas mažesnis, nei reikia keitimui</string>
+	<string name="wallet_swap_merge_refused">Šis keitimas sujungtų monetas iš atskirų privatumo grupių. Keiskite mažesnę sumą arba pirmiausia įšaldykite monetas.</string>
+	<string name="wallet_swap_button">Keisti</string>
+	<string name="wallet_swap_deposit_refused_open">Tinklo mazgas atmetė šį keitimo įnešimą, bet jis vis tiek gali praeiti. Jo monetos lieka rezervuotos, o keitimas lieka atviras skiltyje Keitimai, kol įnešimas bus patvirtintas, kol bus patvirtintas mokėjimas, išleidžiantis tas pačias monetas, arba kol nebelauksite.</string>
+	<string name="wallet_swap_status_later">Keitimo būsena atsinaujins, kai ją patikrinsite skiltyje Keitimai.</string>
+	<string name="wallet_swap_stop_waiting_open">Šis mokėjimas yra keitimo įnešimas. Jis nepatvirtintas, ir tinklas jo neberodo. Jei nebelauksite, jo monetas vėl bus galima išleisti. Keitimas vis tiek gali praeiti, todėl jis lieka atviras skiltyje Keitimai ir toliau tikrinamas. Jei įnešimas praeis jums vėl išleidus šias monetas, galite sumokėti du kartus.</string>
 </resources>

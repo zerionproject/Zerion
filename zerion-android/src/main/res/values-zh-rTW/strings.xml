@@ -3489,4 +3489,12 @@
 	<string name="uw10_stop_waiting_body">這筆付款尚未確認，網路也不再顯示它。如果你不再等待，它的幣可以再次花費。如果這筆付款之後仍然成功，再次花費這些幣可能會讓你付款兩次。</string>
 	<string name="uw10_check_later">現在無法檢查這筆付款。請稍後再試。</string>
 	<string name="uw10_payment_resolved">網路現在已有這筆付款，所以它的幣仍處於已花費狀態。</string>
+	<string name="channels_post_deleted_text_refused">貼文不能只包含 [deleted]。這段文字用來標示已刪除的貼文。</string>
+	<string name="grouptr_alias_looks_incognito">這個名稱看起來像自動產生的隱身名稱。請選擇其他名稱。</string>
+	<string name="wallet_err_swap_fee_rate">費率低於兌換所需</string>
+	<string name="wallet_swap_merge_refused">這筆兌換會把不同群組的幣合併在一起。請兌換較小的金額，或先凍結部分幣。</string>
+	<string name="wallet_swap_button">兌換</string>
+	<string name="wallet_swap_deposit_refused_open">網路節點拒絕了這筆兌換存入，但它仍可能成功。它的幣會繼續被扣留，兌換也會在「兌換紀錄」中保持未完成，直到存入確認、花費相同幣的付款確認，或你不再等待它。</string>
+	<string name="wallet_swap_status_later">在「兌換紀錄」中查看時，兌換狀態會更新。</string>
+	<string name="wallet_swap_stop_waiting_open">這筆付款是一筆兌換存入。它尚未確認，網路也不再顯示它。如果你不再等待，它的幣可以再次花費。兌換仍可能成功，因此它會在「兌換紀錄」中保持未完成並繼續接受檢查。如果在你再次花費這些幣之後存入仍然成功，你可能會付款兩次。</string>
 </resources>

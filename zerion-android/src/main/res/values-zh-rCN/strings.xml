@@ -3493,4 +3493,12 @@
 	<string name="uw10_stop_waiting_body">这笔付款尚未确认，网络也不再显示它。如果你不再等待，它的币可以再次花费。如果这笔付款之后仍然成功，再次花费这些币可能会让你付款两次。</string>
 	<string name="uw10_check_later">现在无法检查这笔付款。请稍后再试。</string>
 	<string name="uw10_payment_resolved">网络现在已有这笔付款，所以它的币仍处于已花费状态。</string>
+	<string name="channels_post_deleted_text_refused">帖子不能只包含 [deleted]。该文字用于标记已删除的帖子。</string>
+	<string name="grouptr_alias_looks_incognito">这个名称看起来像自动生成的隐身名称。请选择其他名称。</string>
+	<string name="wallet_err_swap_fee_rate">费率低于兑换所需</string>
+	<string name="wallet_swap_merge_refused">此次兑换会把不同组的币合并在一起。请兑换较小金额，或先冻结部分币。</string>
+	<string name="wallet_swap_button">兑换</string>
+	<string name="wallet_swap_deposit_refused_open">网络节点拒绝了这笔兑换存入，但它仍可能成功。它的币会继续被扣留，兑换也会在“兑换记录”中保持未完成，直到存入确认、花费相同币的付款确认，或你不再等待它。</string>
+	<string name="wallet_swap_status_later">在“兑换记录”中查看时，兑换状态会更新。</string>
+	<string name="wallet_swap_stop_waiting_open">这笔付款是一笔兑换存入。它尚未确认，网络也不再显示它。如果你不再等待，它的币可以再次花费。兑换仍可能成功，因此它会在“兑换记录”中保持未完成并继续接受检查。如果在你再次花费这些币之后存入仍然成功，你可能会付款两次。</string>
 </resources>

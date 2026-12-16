@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">L’adreça de la portafuèlha de recepcion es pas valida.</string>
 	<string name="eth_swap_error_pending">Un mandadís d’aquesta portafuèlha es pas encara dins un blòc. Escambiatz quand serà dins un blòc.</string>
 	<string name="eth_swap_error_journal_full">Tròp d’escambis son encara dobèrts. Verificatz lor estat, puèi tornatz ensajar.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">Recebre dins quina portafuèlha Bitcoin?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Dins la portafuèlha: causissètz una portafuèlha Bitcoin</string>
+	<string name="eth_swap_open_ethereum">Dobrissètz d’en primièr vòstras portafuèlhas Ethereum, puèi tornatz aicí per escambiar.</string>
+	<string name="eth_swap_error_fee_rate">Los frais de ret Bitcoin an aumentat. Obtenètz un prètz novèl.</string>
+	<string name="eth_swap_review_memo">Instruccion d’escambi, escricha dins lo depaus</string>
+	<string name="eth_swap_review_btc_fee">Frais de ret Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s a %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">Lo depaus paga almens lo taus de frais que demanda la ret d’escambi. Se pòt pas accelerar ni remplaçar pus tard, doncas pòt pas jamai arribar qu’a aquesta adreça de depaus.</string>
+	<string name="eth_swap_bitcoin_password">Picatz lo senhal d’aquesta portafuèlha Bitcoin per crear una adreça novèla que recep l’escambi.</string>
+	<string name="eth_swap_bitcoin_sent">Depaus d’escambi mandat. Seguissètz-lo dins Escambis, a la portafuèlha Ethereum que recep.</string>
 </resources>

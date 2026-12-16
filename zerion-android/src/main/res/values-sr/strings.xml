@@ -3563,4 +3563,12 @@
 	<string name="uw10_stop_waiting_body">Ova uplata nije potvrđena i mreža je više ne prikazuje. Ako prestanete da čekate, njeni novčići mogu ponovo da se potroše. Ako uplata kasnije ipak prođe, ponovna potrošnja ovih novčića mogla bi da dovede do dvostruke uplate.</string>
 	<string name="uw10_check_later">Ova uplata trenutno ne može da se proveri. Pokušajte ponovo kasnije.</string>
 	<string name="uw10_payment_resolved">Mreža sada ima ovu uplatu, pa njeni novčići ostaju potrošeni.</string>
+	<string name="channels_post_deleted_text_refused">Objava ne može da sadrži samo [deleted]. Taj tekst označava obrisane objave.</string>
+	<string name="grouptr_alias_looks_incognito">Ovo ime izgleda kao generisano inkognito ime. Izaberi drugo ime.</string>
+	<string name="wallet_err_swap_fee_rate">Stopa provizije je niža nego što zamena zahteva</string>
+	<string name="wallet_swap_merge_refused">Ova zamena bi spojila novčiće iz odvojenih grupa. Zameni manji iznos ili prvo zamrzni novčiće.</string>
+	<string name="wallet_swap_button">Zameni</string>
+	<string name="wallet_swap_deposit_refused_open">Čvor mreže je odbio ovaj depozit zamene, ali on i dalje može da prođe. Njegovi novčići ostaju zadržani, a zamena ostaje otvorena pod Zamene dok se depozit ne potvrdi, dok se ne potvrdi uplata koja troši iste novčiće ili dok ne prestaneš da ga čekaš.</string>
+	<string name="wallet_swap_status_later">Status zamene će se ažurirati kada ga proveriš pod Zamene.</string>
+	<string name="wallet_swap_stop_waiting_open">Ova uplata je depozit zamene. Nije potvrđena i mreža je više ne prikazuje. Ako prestaneš da čekaš, njeni novčići mogu ponovo da se potroše. Zamena i dalje može da prođe, pa ostaje otvorena pod Zamene i nastavlja da se proverava. Ako depozit prođe nakon što ponovo potrošiš ove novčiće, mogao bi da platiš dva puta.</string>
 </resources>

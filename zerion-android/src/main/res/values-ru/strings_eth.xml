@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">Адрес кошелька получения недействителен.</string>
 	<string name="eth_swap_error_pending">Отправка из этого кошелька ещё не попала в блок. Сделайте обмен после того, как она попадёт в блок.</string>
 	<string name="eth_swap_error_journal_full">Слишком много обменов ещё не завершено. Проверьте их статус и попробуйте снова.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">В какой кошелёк Bitcoin получить?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">В кошелёк: выберите кошелёк Bitcoin</string>
+	<string name="eth_swap_open_ethereum">Сначала откройте кошельки Ethereum, затем вернитесь для обмена.</string>
+	<string name="eth_swap_error_fee_rate">Комиссия сети Bitcoin выросла. Получите новую цену.</string>
+	<string name="eth_swap_review_memo">Инструкция обмена, записанная в депозит</string>
+	<string name="eth_swap_review_btc_fee">Комиссия сети Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s по ставке %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">Депозит платит не меньше той ставки комиссии, которую требует сеть обмена. Его нельзя позже ускорить или заменить, поэтому он может попасть только на этот адрес депозита.</string>
+	<string name="eth_swap_bitcoin_password">Введите пароль этого кошелька Bitcoin, чтобы создать новый адрес для получения обмена.</string>
+	<string name="eth_swap_bitcoin_sent">Депозит для обмена отправлен. Следите за ним в разделе «Обмены» в кошельке Ethereum, который получает.</string>
 </resources>

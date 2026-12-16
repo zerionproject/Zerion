@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">L\'adreça del moneder que rep no és vàlida.</string>
 	<string name="eth_swap_error_pending">Un enviament d\'aquest moneder encara no és en un bloc. Fes l\'intercanvi quan sigui en un bloc.</string>
 	<string name="eth_swap_error_journal_full">Hi ha massa intercanvis encara oberts. Comprova\'n l\'estat i torna-ho a provar.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">A quin moneder de Bitcoin vols rebre?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Al moneder: tria un moneder de Bitcoin</string>
+	<string name="eth_swap_open_ethereum">Obre primer els teus moneders d\'Ethereum i després torna per fer l\'intercanvi.</string>
+	<string name="eth_swap_error_fee_rate">La comissió de la xarxa Bitcoin ha pujat. Obtén un preu nou.</string>
+	<string name="eth_swap_review_memo">Instrucció d\'intercanvi, escrita al dipòsit</string>
+	<string name="eth_swap_review_btc_fee">Comissió de la xarxa Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s a %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">El dipòsit paga com a mínim la taxa de comissió que demana la xarxa d\'intercanvi. No es pot accelerar ni substituir més endavant, de manera que només pot arribar a aquesta adreça de dipòsit.</string>
+	<string name="eth_swap_bitcoin_password">Introdueix la contrasenya d\'aquest moneder de Bitcoin per crear una adreça nova que rebi l\'intercanvi.</string>
+	<string name="eth_swap_bitcoin_sent">Dipòsit d\'intercanvi enviat. Segueix-lo a Intercanvis, al moneder d\'Ethereum que el rep.</string>
 </resources>

@@ -3632,4 +3632,12 @@ copies des messages que vous envoyez.
 	<string name="uw10_stop_waiting_body">Ce paiement n\'est pas confirmé et le réseau ne l\'affiche plus. Si vous cessez d\'attendre, ses pièces pourront être dépensées à nouveau. Si le paiement aboutit tout de même plus tard, dépenser à nouveau ces pièces pourrait vous faire payer deux fois.</string>
 	<string name="uw10_check_later">Ce paiement ne peut pas être vérifié pour le moment. Réessayez plus tard.</string>
 	<string name="uw10_payment_resolved">Le réseau a maintenant ce paiement, donc ses pièces restent dépensées.</string>
+	<string name="channels_post_deleted_text_refused">Une publication ne peut pas contenir uniquement [deleted]. Ce texte signale les publications supprimées.</string>
+	<string name="grouptr_alias_looks_incognito">Ce nom ressemble à un nom incognito généré automatiquement. Choisissez un autre nom.</string>
+	<string name="wallet_err_swap_fee_rate">Le taux de frais est inférieur à ce que l\'échange exige</string>
+	<string name="wallet_swap_merge_refused">Cet échange réunirait des pièces de groupes distincts. Échangez un montant plus faible ou gelez d\'abord des pièces.</string>
+	<string name="wallet_swap_button">Échanger</string>
+	<string name="wallet_swap_deposit_refused_open">Le nœud du réseau a refusé ce dépôt d\'échange, mais il peut encore aboutir. Ses pièces restent retenues et l\'échange reste ouvert dans Échanges jusqu\'à ce que le dépôt soit confirmé, qu\'un paiement dépensant les mêmes pièces soit confirmé ou que vous cessiez de l\'attendre.</string>
+	<string name="wallet_swap_status_later">Le statut de l\'échange sera mis à jour lorsque vous le vérifierez dans Échanges.</string>
+	<string name="wallet_swap_stop_waiting_open">Ce paiement est un dépôt d\'échange. Il n\'est pas confirmé et le réseau ne l\'affiche plus. Si vous cessez d\'attendre, ses pièces pourront être dépensées à nouveau. L\'échange peut encore aboutir, il reste donc ouvert dans Échanges et continue d\'être vérifié. Si le dépôt aboutit après que vous avez dépensé à nouveau ces pièces, vous pourriez payer deux fois.</string>
 </resources>

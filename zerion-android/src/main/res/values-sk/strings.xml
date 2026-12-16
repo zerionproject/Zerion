@@ -3701,4 +3701,12 @@
 	<string name="uw10_stop_waiting_body">Táto platba nie je potvrdená a sieť ju už nezobrazuje. Ak prestanete čakať, jej mince bude možné znova minúť. Ak platba neskôr predsa len prejde, opätovné minutie týchto mincí môže viesť k dvojitej platbe.</string>
 	<string name="uw10_check_later">Túto platbu teraz nemožno skontrolovať. Skúste to znova neskôr.</string>
 	<string name="uw10_payment_resolved">Sieť túto platbu už má, takže jej mince zostávajú minuté.</string>
+	<string name="channels_post_deleted_text_refused">Príspevok nemôže obsahovať iba [deleted]. Tento text označuje odstránené príspevky.</string>
+	<string name="grouptr_alias_looks_incognito">Toto meno vyzerá ako vygenerované meno inkognito. Vyberte iné meno.</string>
+	<string name="wallet_err_swap_fee_rate">Sadzba poplatku je nižšia, než výmena vyžaduje</string>
+	<string name="wallet_swap_merge_refused">Táto výmena by spojila mince z rôznych skupín. Vymeňte menšiu sumu alebo najprv zmrazte mince.</string>
+	<string name="wallet_swap_button">Vymeniť</string>
+	<string name="wallet_swap_deposit_refused_open">Uzol siete odmietol tento vklad výmeny, no ten môže ešte prejsť. Jeho mince zostávajú zadržané a výmena zostáva otvorená v časti Výmeny, kým sa vklad nepotvrdí, nepotvrdí sa platba, ktorá míňa tie isté mince, alebo neprestanete naň čakať.</string>
+	<string name="wallet_swap_status_later">Stav výmeny sa aktualizuje, keď ho skontrolujete v časti Výmeny.</string>
+	<string name="wallet_swap_stop_waiting_open">Táto platba je vklad výmeny. Nie je potvrdená a sieť ju už nezobrazuje. Ak prestanete čakať, jej mince bude možné znova minúť. Výmena môže ešte prejsť, preto zostáva otvorená v časti Výmeny a stále sa kontroluje. Ak vklad prejde potom, čo ste tieto mince znova minuli, môžete zaplatiť dvakrát.</string>
 </resources>

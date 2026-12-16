@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">Alan cüzdan adresi geçerli değil.</string>
 	<string name="eth_swap_error_pending">Bu cüzdandan bir gönderim henüz bir bloğa girmedi. Gönderim bir bloğa girdikten sonra takas yapın.</string>
 	<string name="eth_swap_error_journal_full">Hâlâ açık olan çok fazla takas var. Durumlarını denetleyin, sonra yeniden deneyin.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">Hangi Bitcoin cüzdanına alınsın?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Alacak cüzdan: bir Bitcoin cüzdanı seçin</string>
+	<string name="eth_swap_open_ethereum">Önce Ethereum cüzdanlarınızı açın, sonra takas için geri dönün.</string>
+	<string name="eth_swap_error_fee_rate">Bitcoin ağ ücreti arttı. Yeni bir fiyat alın.</string>
+	<string name="eth_swap_review_memo">Yatırmaya yazılan takas talimatı</string>
+	<string name="eth_swap_review_btc_fee">Bitcoin ağ ücreti</string>
+	<string name="eth_swap_review_btc_fee_value">%2$s sat/vB oranında %1$s</string>
+	<string name="eth_swap_review_btc_note">Yatırma, takas ağının istediği ücret oranını en az öder. Daha sonra hızlandırılamaz veya yenisiyle değiştirilemez, bu yüzden yalnızca bu yatırma adresine ulaşabilir.</string>
+	<string name="eth_swap_bitcoin_password">Takası alacak yeni bir adres oluşturmak için bu Bitcoin cüzdanının parolasını girin.</string>
+	<string name="eth_swap_bitcoin_sent">Takas yatırması gönderildi. Alacak Ethereum cüzdanındaki Takaslar bölümünden takip edin.</string>
 </resources>

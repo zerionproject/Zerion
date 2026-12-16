@@ -3629,4 +3629,12 @@
 	<string name="uw10_stop_waiting_body">Această plată nu este confirmată, iar rețeaua nu o mai arată. Dacă nu mai așteptați, monedele ei pot fi cheltuite din nou. Dacă plata trece totuși mai târziu, cheltuirea din nou a acestor monede ar putea face să plătiți de două ori.</string>
 	<string name="uw10_check_later">Această plată nu poate fi verificată acum. Încercați din nou mai târziu.</string>
 	<string name="uw10_payment_resolved">Rețeaua are acum această plată, deci monedele ei rămân cheltuite.</string>
+	<string name="channels_post_deleted_text_refused">O postare nu poate conține doar [deleted]. Acest text marchează postările șterse.</string>
+	<string name="grouptr_alias_looks_incognito">Acest nume arată ca un nume incognito generat. Alegeți alt nume.</string>
+	<string name="wallet_err_swap_fee_rate">Rata comisionului este sub cea necesară schimbului</string>
+	<string name="wallet_swap_merge_refused">Acest schimb ar uni monede din grupuri separate. Schimbați o sumă mai mică sau înghețați mai întâi niște monede.</string>
+	<string name="wallet_swap_button">Schimbă</string>
+	<string name="wallet_swap_deposit_refused_open">Nodul rețelei a refuzat această depunere pentru schimb, dar ea poate trece totuși. Monedele ei rămân reținute, iar schimbul rămâne deschis la Schimburi până când depunerea este confirmată, o plată care cheltuiește aceleași monede este confirmată sau nu mai așteptați după ea.</string>
+	<string name="wallet_swap_status_later">Starea schimbului se va actualiza când o verificați la Schimburi.</string>
+	<string name="wallet_swap_stop_waiting_open">Această plată este o depunere pentru schimb. Nu este confirmată, iar rețeaua nu o mai arată. Dacă nu mai așteptați, monedele ei pot fi cheltuite din nou. Schimbul poate trece totuși, așa că rămâne deschis la Schimburi și este verificat în continuare. Dacă depunerea trece după ce ați cheltuit din nou aceste monede, ați putea plăti de două ori.</string>
 </resources>

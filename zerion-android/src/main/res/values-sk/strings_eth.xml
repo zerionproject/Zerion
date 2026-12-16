@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">Adresa prijímajúcej peňaženky nie je platná.</string>
 	<string name="eth_swap_error_pending">Jedno odoslanie z tejto peňaženky zatiaľ nie je v bloku. Výmenu urobte, až bude v bloku.</string>
 	<string name="eth_swap_error_journal_full">Príliš veľa výmen je stále otvorených. Skontrolujte ich stav a skúste to znova.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">Do ktorej peňaženky Bitcoin prijať?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Do peňaženky: vyberte peňaženku Bitcoin</string>
+	<string name="eth_swap_open_ethereum">Najprv otvorte svoje peňaženky Ethereum a potom sa vráťte k výmene.</string>
+	<string name="eth_swap_error_fee_rate">Sieťový poplatok Bitcoin sa zvýšil. Získajte novú cenu.</string>
+	<string name="eth_swap_review_memo">Pokyn na výmenu zapísaný vo vklade</string>
+	<string name="eth_swap_review_btc_fee">Sieťový poplatok Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s pri %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">Vklad platí aspoň takú sadzbu poplatku, akú žiada výmenná sieť. Neskôr ho nemožno zrýchliť ani nahradiť, preto môže doraziť iba na túto vkladovú adresu.</string>
+	<string name="eth_swap_bitcoin_password">Zadajte heslo tejto peňaženky Bitcoin, aby sa vytvorila nová adresa, na ktorú príde výmena.</string>
+	<string name="eth_swap_bitcoin_sent">Vklad výmeny odoslaný. Sledujte ho v časti Výmeny v prijímajúcej peňaženke Ethereum.</string>
 </resources>

@@ -3488,4 +3488,12 @@
 	<string name="uw10_stop_waiting_body">Esti pagu nun ta confirmáu y la rede ya nun lu amuesa. Si dexes d\'esperar, les sos monedes puen volver gastase. Si\'l pagu llega a completase más sero, volver gastar estes monedes podría facer que pagues dos veces.</string>
 	<string name="uw10_check_later">Esti pagu nun se pue comprobar agora. Prueba otra vegada más sero.</string>
 	<string name="uw10_payment_resolved">Agora la rede tien esti pagu, polo que les sos monedes siguen gastaes.</string>
+	<string name="channels_post_deleted_text_refused">Una publicación nun pue dicir namás [deleted]. Esi testu marca les publicaciones desaniciaes.</string>
+	<string name="grouptr_alias_looks_incognito">Esti nome paez un nome d\'incógnitu xeneráu. Escueyi otru nome.</string>
+	<string name="wallet_err_swap_fee_rate">La tasa de comisión ta per baxo de lo que precisa l\'intercambiu</string>
+	<string name="wallet_swap_merge_refused">Esti intercambiu xuntaría monedes de grupos separtaos. Intercambia una cantidá más pequeña o conxela primero dalgunes monedes.</string>
+	<string name="wallet_swap_button">Intercambiar</string>
+	<string name="wallet_swap_deposit_refused_open">El nodu de la rede refugó esti depósitu d\'intercambiu, pero entá pue completase. Les sos monedes siguen retenides y l\'intercambiu sigue abiertu n\'Intercambios hasta que se confirme\'l depósitu, se confirme un pagu que gaste les mesmes monedes o dexes d\'esperalu.</string>
+	<string name="wallet_swap_status_later">L\'estáu del intercambiu va anovase cuando lu revises n\'Intercambios.</string>
+	<string name="wallet_swap_stop_waiting_open">Esti pagu ye un depósitu d\'intercambiu. Nun ta confirmáu y la rede ya nun lu amuesa. Si dexes d\'esperar, les sos monedes puen volver gastase. L\'intercambiu entá pue completase, asina que sigue abiertu n\'Intercambios y sigue comprobándose. Si\'l depósitu se completa dempués de que volvieres gastar estes monedes, podríes pagar dos veces.</string>
 </resources>

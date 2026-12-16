@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">La direición de la cartera que recibe nun ye válida.</string>
 	<string name="eth_swap_error_pending">Hai un unviu d\'esta cartera que entá nun entró en dengún bloque. Fai l\'intercambiu cuando entre nun bloque.</string>
 	<string name="eth_swap_error_journal_full">Hai demasiaos intercambios abiertos entá. Comprueba\'l so estáu y depués volvi tentalo.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">¿En qué cartera de Bitcoin recibir?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Na cartera: escueyi una cartera de Bitcoin</string>
+	<string name="eth_swap_open_ethereum">Abri primero les tos carteres d\'Ethereum y depués vuelvi pa intercambiar.</string>
+	<string name="eth_swap_error_fee_rate">La comisión de la rede de Bitcoin xubió. Consigui un preciu nuevu.</string>
+	<string name="eth_swap_review_memo">Instrucción d\'intercambiu, escrita nel depósitu</string>
+	<string name="eth_swap_review_btc_fee">Comisión de la rede de Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s a %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">El depósitu paga polo menos la tasa de comisión que pide la rede d\'intercambiu. Nun se pue acelerar nin sustituyir más sero, polo que namás pue llegar a esta direición de depósitu.</string>
+	<string name="eth_swap_bitcoin_password">Introduz la contraseña d\'esta cartera de Bitcoin pa crear una direición nueva que reciba l\'intercambiu.</string>
+	<string name="eth_swap_bitcoin_sent">Depósitu d\'intercambiu unviáu. Síguilu n\'Intercambios, na cartera d\'Ethereum que lu recibe.</string>
 </resources>

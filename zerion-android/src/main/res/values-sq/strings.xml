@@ -3558,4 +3558,12 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="uw10_stop_waiting_body">Kjo pagesë nuk është konfirmuar dhe rrjeti nuk e shfaq më. Nëse reshton pritjen, monedhat e saj mund të shpenzohen sërish. Nëse pagesa kalon prapë më vonë, shpenzimi i sërishëm i këtyre monedhave mund të të bëjë të paguash dy herë.</string>
 	<string name="uw10_check_later">Kjo pagesë nuk mund të kontrollohet tani. Provo sërish më vonë.</string>
 	<string name="uw10_payment_resolved">Rrjeti e ka tani këtë pagesë, prandaj monedhat e saj mbeten të shpenzuara.</string>
+	<string name="channels_post_deleted_text_refused">Një postim nuk mund të përmbajë vetëm [deleted]. Ky tekst shënon postimet e fshira.</string>
+	<string name="grouptr_alias_looks_incognito">Ky emër duket si një emër inkognito i krijuar automatikisht. Zgjidh një emër tjetër.</string>
+	<string name="wallet_err_swap_fee_rate">Norma e tarifës është më e ulët se sa kërkon këmbimi</string>
+	<string name="wallet_swap_merge_refused">Ky këmbim do të bashkonte monedha nga grupe të ndara. Këmbe një shumë më të vogël ose ngri fillimisht disa monedha.</string>
+	<string name="wallet_swap_button">Këmbe</string>
+	<string name="wallet_swap_deposit_refused_open">Nyja e rrjetit e refuzoi këtë depozitë këmbimi, por ajo mund të kalojë ende. Monedhat e saj mbeten të mbajtura dhe këmbimi mbetet i hapur te Këmbimet derisa depozita të konfirmohet, të konfirmohet një pagesë që shpenzon të njëjtat monedha, ose të reshtësh pritjen për të.</string>
+	<string name="wallet_swap_status_later">Gjendja e këmbimit do të përditësohet kur ta kontrollosh te Këmbimet.</string>
+	<string name="wallet_swap_stop_waiting_open">Kjo pagesë është një depozitë këmbimi. Nuk është konfirmuar dhe rrjeti nuk e shfaq më. Nëse reshton pritjen, monedhat e saj mund të shpenzohen sërish. Këmbimi mund të kalojë ende, prandaj mbetet i hapur te Këmbimet dhe vazhdon të kontrollohet. Nëse depozita kalon pasi i ke shpenzuar sërish këto monedha, mund të paguash dy herë.</string>
 </resources>

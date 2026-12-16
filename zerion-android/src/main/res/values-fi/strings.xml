@@ -3535,4 +3535,12 @@
 	<string name="uw10_stop_waiting_body">Tätä maksua ei ole vahvistettu, eikä verkko enää näytä sitä. Jos lopetat odottamisen, sen kolikot voi käyttää uudelleen. Jos maksu kuitenkin menee läpi myöhemmin, näiden kolikoiden käyttäminen uudelleen voi johtaa kaksoismaksuun.</string>
 	<string name="uw10_check_later">Tätä maksua ei voi tarkistaa juuri nyt. Yritä myöhemmin uudelleen.</string>
 	<string name="uw10_payment_resolved">Verkossa on nyt tämä maksu, joten sen kolikot pysyvät käytettyinä.</string>
+	<string name="channels_post_deleted_text_refused">Julkaisu ei voi sisältää pelkkää tekstiä [deleted]. Se merkitsee poistettuja julkaisuja.</string>
+	<string name="grouptr_alias_looks_incognito">Tämä nimi näyttää automaattisesti luodulta incognito-nimeltä. Valitse toinen nimi.</string>
+	<string name="wallet_err_swap_fee_rate">Siirtomaksun taso on alempi kuin vaihto vaatii</string>
+	<string name="wallet_swap_merge_refused">Tämä vaihto yhdistäisi kolikoita eri ryhmistä. Vaihda pienempi summa tai jäädytä ensin kolikoita.</string>
+	<string name="wallet_swap_button">Vaihda</string>
+	<string name="wallet_swap_deposit_refused_open">Verkon solmu hylkäsi tämän vaihdon talletuksen, mutta se voi silti mennä läpi. Sen kolikot pysyvät pidätettyinä ja vaihto pysyy avoimena kohdassa Vaihdot, kunnes talletus vahvistuu, samoja kolikoita käyttävä maksu vahvistuu tai lopetat sen odottamisen.</string>
+	<string name="wallet_swap_status_later">Vaihdon tila päivittyy, kun tarkistat sen kohdassa Vaihdot.</string>
+	<string name="wallet_swap_stop_waiting_open">Tämä maksu on vaihdon talletus. Sitä ei ole vahvistettu, eikä verkko enää näytä sitä. Jos lopetat odottamisen, sen kolikot voi käyttää uudelleen. Vaihto voi silti mennä läpi, joten se pysyy avoimena kohdassa Vaihdot ja sitä tarkistetaan edelleen. Jos talletus menee läpi sen jälkeen, kun olet käyttänyt nämä kolikot uudelleen, saatat maksaa kahdesti.</string>
 </resources>

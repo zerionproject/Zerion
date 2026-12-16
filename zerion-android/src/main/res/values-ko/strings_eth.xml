@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">받는 지갑 주소가 올바르지 않습니다.</string>
 	<string name="eth_swap_error_pending">이 지갑의 전송이 아직 블록에 들어가지 않았습니다. 블록에 들어간 뒤 스왑하세요.</string>
 	<string name="eth_swap_error_journal_full">아직 열려 있는 스왑이 너무 많습니다. 상태를 확인한 뒤 다시 시도하세요.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">어느 Bitcoin 지갑으로 받을까요?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">받을 지갑: Bitcoin 지갑을 선택하세요</string>
+	<string name="eth_swap_open_ethereum">먼저 Ethereum 지갑을 연 다음, 다시 돌아와 스왑하세요.</string>
+	<string name="eth_swap_error_fee_rate">Bitcoin 네트워크 수수료가 올랐습니다. 새 가격을 받으세요.</string>
+	<string name="eth_swap_review_memo">입금에 기록되는 스왑 지시문</string>
+	<string name="eth_swap_review_btc_fee">Bitcoin 네트워크 수수료</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s (%2$s sat/vB)</string>
+	<string name="eth_swap_review_btc_note">입금은 스왑 네트워크가 요구하는 수수료율 이상을 지불합니다. 나중에 가속하거나 대체할 수 없으므로 이 입금 주소에만 도달할 수 있습니다.</string>
+	<string name="eth_swap_bitcoin_password">스왑을 받을 새 주소를 만들려면 이 Bitcoin 지갑의 비밀번호를 입력하세요.</string>
+	<string name="eth_swap_bitcoin_sent">스왑 입금을 보냈습니다. 받는 Ethereum 지갑의 스왑에서 진행 상황을 볼 수 있습니다.</string>
 </resources>

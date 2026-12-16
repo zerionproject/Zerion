@@ -3555,4 +3555,12 @@
 	<string name="uw10_stop_waiting_body">Þessi greiðsla er ekki staðfest og netið sýnir hana ekki lengur. Ef þú hættir að bíða er hægt að nota myntir hennar á ný. Ef greiðslan fer samt í gegn síðar gæti það valdið því að þú borgir tvisvar að nota þessar myntir aftur.</string>
 	<string name="uw10_check_later">Ekki er hægt að athuga þessa greiðslu núna. Reyndu aftur síðar.</string>
 	<string name="uw10_payment_resolved">Netið er nú með þessa greiðslu, þannig að myntir hennar haldast notaðar.</string>
+	<string name="channels_post_deleted_text_refused">Færsla má ekki innihalda aðeins [deleted]. Sá texti merkir eyddar færslur.</string>
+	<string name="grouptr_alias_looks_incognito">Þetta nafn lítur út eins og sjálfvirkt búið til huliðsnafn. Veldu annað nafn.</string>
+	<string name="wallet_err_swap_fee_rate">Gjaldtaxtinn er lægri en skiptin þurfa</string>
+	<string name="wallet_swap_merge_refused">Þessi skipti myndu sameina myntir úr aðskildum friðhelgishópum. Skiptu minni upphæð eða frystu myntir fyrst.</string>
+	<string name="wallet_swap_button">Skipta</string>
+	<string name="wallet_swap_deposit_refused_open">Nethnúturinn hafnaði þessu innleggi skiptanna, en það gæti samt farið í gegn. Myntir þess eru áfram fráteknar og skiptin eru áfram opin undir Skipti þar til innleggið er staðfest, greiðsla sem notar sömu myntir er staðfest, eða þú hættir að bíða eftir því.</string>
+	<string name="wallet_swap_status_later">Staða skiptanna uppfærist þegar þú athugar hana undir Skipti.</string>
+	<string name="wallet_swap_stop_waiting_open">Þessi greiðsla er innlegg vegna skipta. Hún er ekki staðfest og netið sýnir hana ekki lengur. Ef þú hættir að bíða er hægt að nota myntir hennar á ný. Skiptin gætu samt farið í gegn, svo þau eru áfram opin undir Skipti og eru áfram athuguð. Ef innleggið fer í gegn eftir að þú hefur notað þessar myntir aftur gætir þú borgað tvisvar.</string>
 </resources>

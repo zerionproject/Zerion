@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">Адресата на паричникот за примање не е валидна.</string>
 	<string name="eth_swap_error_pending">Едно испраќање од овој паричник сè уште не е во блок. Направи ја замената откако ќе влезе во блок.</string>
 	<string name="eth_swap_error_journal_full">Премногу замени сè уште се отворени. Провери им го статусот, па обиди се повторно.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">Во кој Bitcoin паричник да се прими?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Во паричник: избери Bitcoin паричник</string>
+	<string name="eth_swap_open_ethereum">Прво отвори ги твоите Ethereum паричници, па врати се за замена.</string>
+	<string name="eth_swap_error_fee_rate">Мрежната такса на Bitcoin порасна. Земи нова цена.</string>
+	<string name="eth_swap_review_memo">Упатство за замена, запишано во уплатата</string>
+	<string name="eth_swap_review_btc_fee">Мрежна такса на Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s по %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">Уплатата ја плаќа барем стапката на такса што ја бара мрежата за замена. Подоцна не може да се забрза ниту да се замени, па може да стигне само до оваа адреса за уплата.</string>
+	<string name="eth_swap_bitcoin_password">Внеси ја лозинката на овој Bitcoin паричник за да се направи нова адреса што ќе ја прими замената.</string>
+	<string name="eth_swap_bitcoin_sent">Уплатата за замена е испратена. Следи ја под Замени во Ethereum паричникот што прима.</string>
 </resources>

@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">Alamat dompet penerima tidak sah.</string>
 	<string name="eth_swap_error_pending">Satu penghantaran daripada dompet ini belum masuk ke blok. Buat pertukaran selepas penghantaran itu masuk ke blok.</string>
 	<string name="eth_swap_error_journal_full">Terlalu banyak pertukaran masih terbuka. Semak status pertukaran itu, kemudian cuba lagi.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">Terima ke dompet Bitcoin mana?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Ke dompet: pilih dompet Bitcoin</string>
+	<string name="eth_swap_open_ethereum">Buka dompet Ethereum anda dahulu, kemudian kembali untuk membuat pertukaran.</string>
+	<string name="eth_swap_error_fee_rate">Yuran rangkaian Bitcoin telah naik. Dapatkan harga baharu.</string>
+	<string name="eth_swap_review_memo">Arahan pertukaran, ditulis dalam deposit</string>
+	<string name="eth_swap_review_btc_fee">Yuran rangkaian Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s pada %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">Deposit membayar sekurang-kurangnya kadar yuran yang diminta oleh rangkaian pertukaran. Ia tidak boleh dipercepat atau diganti kemudian, jadi ia hanya boleh sampai ke alamat deposit ini.</string>
+	<string name="eth_swap_bitcoin_password">Masukkan kata laluan dompet Bitcoin ini untuk membuat alamat baharu yang menerima pertukaran.</string>
+	<string name="eth_swap_bitcoin_sent">Deposit pertukaran dihantar. Ikutinya di bawah Pertukaran dalam dompet Ethereum yang menerima.</string>
 </resources>

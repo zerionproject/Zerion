@@ -3701,4 +3701,12 @@
 	<string name="uw10_stop_waiting_body">Ta płatność nie jest potwierdzona, a sieć już jej nie pokazuje. Jeśli przestaniesz czekać, jej monety będzie można wydać ponownie. Jeśli płatność mimo to przejdzie później, ponowne wydanie tych monet może spowodować podwójną płatność.</string>
 	<string name="uw10_check_later">Tej płatności nie można teraz sprawdzić. Spróbuj ponownie później.</string>
 	<string name="uw10_payment_resolved">Sieć ma teraz tę płatność, więc jej monety pozostają wydane.</string>
+	<string name="channels_post_deleted_text_refused">Post nie może zawierać tylko [deleted]. Ten tekst oznacza usunięte posty.</string>
+	<string name="grouptr_alias_looks_incognito">Ta nazwa wygląda jak wygenerowana nazwa incognito. Wybierz inną nazwę.</string>
+	<string name="wallet_err_swap_fee_rate">Stawka opłaty jest niższa, niż wymaga wymiana</string>
+	<string name="wallet_swap_merge_refused">Ta wymiana połączyłaby monety z różnych grup. Wymień mniejszą kwotę albo najpierw zamroź monety.</string>
+	<string name="wallet_swap_button">Wymień</string>
+	<string name="wallet_swap_deposit_refused_open">Węzeł sieci odrzucił ten depozyt wymiany, ale może on jeszcze przejść. Jego monety pozostają wstrzymane, a wymiana pozostaje otwarta w sekcji Wymiany, dopóki depozyt nie zostanie potwierdzony, nie zostanie potwierdzona płatność wydająca te same monety albo nie przestaniesz na niego czekać.</string>
+	<string name="wallet_swap_status_later">Stan wymiany zaktualizuje się, gdy sprawdzisz go w sekcji Wymiany.</string>
+	<string name="wallet_swap_stop_waiting_open">Ta płatność jest depozytem wymiany. Nie jest potwierdzona, a sieć już jej nie pokazuje. Jeśli przestaniesz czekać, jej monety będzie można wydać ponownie. Wymiana może jeszcze przejść, więc pozostaje otwarta w sekcji Wymiany i nadal jest sprawdzana. Jeśli depozyt przejdzie po tym, jak ponownie wydasz te monety, możesz zapłacić dwa razy.</string>
 </resources>

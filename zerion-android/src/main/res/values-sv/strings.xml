@@ -3557,4 +3557,12 @@
 	<string name="uw10_stop_waiting_body">Den här betalningen är inte bekräftad och nätverket visar den inte längre. Om du slutar vänta kan dess mynt spenderas igen. Om betalningen ändå går igenom senare kan det leda till att du betalar två gånger om du spenderar de här mynten igen.</string>
 	<string name="uw10_check_later">Den här betalningen kan inte kontrolleras just nu. Försök igen senare.</string>
 	<string name="uw10_payment_resolved">Nätverket har nu den här betalningen, så dess mynt förblir spenderade.</string>
+	<string name="channels_post_deleted_text_refused">Ett inlägg kan inte bara innehålla [deleted]. Den texten markerar raderade inlägg.</string>
+	<string name="grouptr_alias_looks_incognito">Det här namnet ser ut som ett genererat inkognitonamn. Välj ett annat namn.</string>
+	<string name="wallet_err_swap_fee_rate">Avgiftsnivån är lägre än vad växlingen kräver</string>
+	<string name="wallet_swap_merge_refused">Den här växlingen skulle slå ihop mynt från olika grupper. Växla ett mindre belopp eller frys mynt först.</string>
+	<string name="wallet_swap_button">Växla</string>
+	<string name="wallet_swap_deposit_refused_open">Nätverksnoden avvisade den här växlingsinsättningen, men den kan ändå gå igenom. Dess mynt hålls tillbaka och växlingen förblir öppen under Växlingar tills insättningen bekräftas, en betalning som spenderar samma mynt bekräftas eller du slutar vänta på den.</string>
+	<string name="wallet_swap_status_later">Växlingens status uppdateras när du kontrollerar den under Växlingar.</string>
+	<string name="wallet_swap_stop_waiting_open">Den här betalningen är en växlingsinsättning. Den är inte bekräftad och nätverket visar den inte längre. Om du slutar vänta kan dess mynt spenderas igen. Växlingen kan ändå gå igenom, så den förblir öppen under Växlingar och kontrolleras fortfarande. Om insättningen går igenom efter att du har spenderat de här mynten igen kan du betala två gånger.</string>
 </resources>

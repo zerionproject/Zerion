@@ -3562,4 +3562,12 @@
 	<string name="uw10_stop_waiting_body">Bu ödeme onaylanmadı ve ağ artık onu göstermiyor. Beklemeyi bırakırsanız coinleri yeniden harcanabilir. Ödeme daha sonra yine de gerçekleşirse bu coinleri yeniden harcamak iki kez ödeme yapmanıza neden olabilir.</string>
 	<string name="uw10_check_later">Bu ödeme şu anda kontrol edilemiyor. Daha sonra tekrar deneyin.</string>
 	<string name="uw10_payment_resolved">Ağda artık bu ödeme var, bu yüzden coinleri harcanmış olarak kalır.</string>
+	<string name="channels_post_deleted_text_refused">Bir gönderi yalnızca [deleted] içeremez. Bu metin silinmiş gönderileri işaretler.</string>
+	<string name="grouptr_alias_looks_incognito">Bu ad, otomatik oluşturulmuş bir gizli ada benziyor. Başka bir ad seçin.</string>
+	<string name="wallet_err_swap_fee_rate">Ücret oranı takasın gerektirdiğinden düşük</string>
+	<string name="wallet_swap_merge_refused">Bu takas ayrı gruplardaki coinleri birleştirirdi. Daha küçük bir miktar takas edin veya önce coinleri dondurun.</string>
+	<string name="wallet_swap_button">Takas</string>
+	<string name="wallet_swap_deposit_refused_open">Ağ düğümü bu takas yatırmasını reddetti, ancak yatırma yine de gerçekleşebilir. Yatırma onaylanana, aynı coinleri harcayan bir ödeme onaylanana veya siz beklemeyi bırakana kadar coinleri bekletilir ve takas Takaslar bölümünde açık kalır.</string>
+	<string name="wallet_swap_status_later">Takas durumu, Takaslar bölümünden kontrol ettiğinizde güncellenir.</string>
+	<string name="wallet_swap_stop_waiting_open">Bu ödeme bir takas yatırmasıdır. Onaylanmadı ve ağ artık onu göstermiyor. Beklemeyi bırakırsanız coinleri yeniden harcanabilir. Takas yine de gerçekleşebilir, bu yüzden Takaslar bölümünde açık kalır ve kontrol edilmeye devam eder. Bu coinleri yeniden harcadıktan sonra yatırma gerçekleşirse iki kez ödeme yapabilirsiniz.</string>
 </resources>

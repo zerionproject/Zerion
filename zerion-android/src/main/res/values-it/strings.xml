@@ -3629,4 +3629,12 @@
 	<string name="uw10_stop_waiting_body">Questo pagamento non è confermato e la rete non lo mostra più. Se smetti di aspettare, le sue monete possono essere spese di nuovo. Se il pagamento andasse comunque a buon fine più tardi, spendere di nuovo queste monete potrebbe farti pagare due volte.</string>
 	<string name="uw10_check_later">Questo pagamento non può essere controllato adesso. Riprova più tardi.</string>
 	<string name="uw10_payment_resolved">Ora la rete ha questo pagamento, quindi le sue monete restano spese.</string>
+	<string name="channels_post_deleted_text_refused">Un post non può contenere solo [deleted]. Quel testo indica i post eliminati.</string>
+	<string name="grouptr_alias_looks_incognito">Questo nome sembra un nome in incognito generato automaticamente. Scegli un altro nome.</string>
+	<string name="wallet_err_swap_fee_rate">Il tasso di commissione è inferiore a quello richiesto dallo scambio</string>
+	<string name="wallet_swap_merge_refused">Questo scambio unirebbe monete di gruppi di privacy separati. Scambia un importo minore o prima congela delle monete.</string>
+	<string name="wallet_swap_button">Scambia</string>
+	<string name="wallet_swap_deposit_refused_open">Il nodo di rete ha rifiutato questo deposito dello scambio, ma potrebbe comunque andare a buon fine. Le sue monete restano bloccate e lo scambio resta aperto in Scambi finché il deposito non viene confermato, finché non viene confermato un pagamento che spende le stesse monete o finché non smetti di aspettarlo.</string>
+	<string name="wallet_swap_status_later">Lo stato dello scambio si aggiornerà quando lo controlli in Scambi.</string>
+	<string name="wallet_swap_stop_waiting_open">Questo pagamento è il deposito di uno scambio. Non è confermato e la rete non lo mostra più. Se smetti di aspettare, le sue monete possono essere spese di nuovo. Lo scambio potrebbe comunque andare a buon fine, quindi resta aperto in Scambi e continua a essere controllato. Se il deposito va a buon fine dopo che hai speso di nuovo queste monete, potresti pagare due volte.</string>
 </resources>

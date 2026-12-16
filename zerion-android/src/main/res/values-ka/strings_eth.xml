@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">მიმღები საფულის მისამართი არასწორია.</string>
 	<string name="eth_swap_error_pending">ამ საფულიდან ერთი გაგზავნა ჯერ ბლოკში არ არის. გაცვალეთ მას შემდეგ, რაც ის ბლოკში მოხვდება.</string>
 	<string name="eth_swap_error_journal_full">ძალიან ბევრი გაცვლა ჯერ კიდევ ღიაა. შეამოწმეთ მათი სტატუსი და სცადეთ ხელახლა.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">Bitcoin-ის რომელ საფულეში მიიღოთ?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">საფულეში: აირჩიეთ Bitcoin-ის საფულე</string>
+	<string name="eth_swap_open_ethereum">ჯერ გახსენით თქვენი Ethereum-ის საფულეები, შემდეგ დაბრუნდით გასაცვლელად.</string>
+	<string name="eth_swap_error_fee_rate">Bitcoin-ის ქსელის საკომისიო გაიზარდა. მიიღეთ ახალი ფასი.</string>
+	<string name="eth_swap_review_memo">გაცვლის ინსტრუქცია, ჩაწერილი შენატანში</string>
+	<string name="eth_swap_review_btc_fee">Bitcoin-ის ქსელის საკომისიო</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s, %2$s sat/vB განაკვეთით</string>
+	<string name="eth_swap_review_btc_note">შენატანი იხდის სულ მცირე იმ საკომისიოს განაკვეთს, რასაც გაცვლის ქსელი ითხოვს. მისი მოგვიანებით დაჩქარება ან ჩანაცვლება შეუძლებელია, ამიტომ ის მხოლოდ ამ შესატან მისამართზე შეიძლება მივიდეს.</string>
+	<string name="eth_swap_bitcoin_password">შეიყვანეთ ამ Bitcoin-ის საფულის პაროლი, რომ შეიქმნას ახალი მისამართი, რომელიც გაცვლას მიიღებს.</string>
+	<string name="eth_swap_bitcoin_sent">გაცვლის შენატანი გაიგზავნა. თვალი ადევნეთ მიმღები Ethereum-ის საფულის „გაცვლების“ განყოფილებაში.</string>
 </resources>

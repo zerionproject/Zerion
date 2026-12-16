@@ -3540,4 +3540,12 @@
 	<string name="uw10_stop_waiting_body">Aqueste pagament es pas confirmat e la ret lo mòstra pas mai. S\'arrestatz d\'esperar, sas pèças se poiràn tornar despensar. Se lo pagament passa tot parièr mai tard, tornar despensar aquestas pèças poiriá vos far pagar dos còps.</string>
 	<string name="uw10_check_later">Aqueste pagament pòt pas èsser verificat ara. Tornatz ensajar mai tard.</string>
 	<string name="uw10_payment_resolved">La ret a ara aqueste pagament, doncas sas pèças demòran despensadas.</string>
+	<string name="channels_post_deleted_text_refused">Una publicacion pòt pas dire sonque [deleted]. Aqueste tèxt marca las publicacions suprimidas.</string>
+	<string name="grouptr_alias_looks_incognito">Aqueste nom sembla un nom incognito generat. Causissètz un autre nom.</string>
+	<string name="wallet_err_swap_fee_rate">Lo taus de fraisses es mai bas que çò que demanda l\'escambi</string>
+	<string name="wallet_swap_merge_refused">Aqueste escambi ligariá de pèças de grops separats. Escambiatz un montant mai pichon o gelatz de pèças d\'en primièr.</string>
+	<string name="wallet_swap_button">Escambiar</string>
+	<string name="wallet_swap_deposit_refused_open">Lo nos de la ret a refusat aqueste depaus d\'escambi, mas pòt encara passar. Sas pèças demòran retengudas e l\'escambi demòra dobèrt dins Escambis fins que lo depaus siá confirmat, qu\'un pagament que despensa las meteissas pèças siá confirmat o qu\'arrestetz d\'esperar.</string>
+	<string name="wallet_swap_status_later">L\'estat de l\'escambi se metrà a jorn quand lo verificaretz dins Escambis.</string>
+	<string name="wallet_swap_stop_waiting_open">Aqueste pagament es un depaus d\'escambi. Es pas confirmat e la ret lo mòstra pas mai. S\'arrestatz d\'esperar, sas pèças se poiràn tornar despensar. L\'escambi pòt encara passar, doncas demòra dobèrt dins Escambis e es totjorn verificat. Se lo depaus passa aprèp qu\'avètz tornat despensar aquestas pèças, poiriatz pagar dos còps.</string>
 </resources>

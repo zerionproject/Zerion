@@ -3701,4 +3701,12 @@
 	<string name="uw10_stop_waiting_body">Tato platba není potvrzená a síť ji už nezobrazuje. Pokud přestanete čekat, její mince bude možné znovu utratit. Pokud platba později přece jen projde, další utracení těchto mincí by mohlo vést ke dvojí platbě.</string>
 	<string name="uw10_check_later">Tuto platbu se teď nepodařilo ověřit. Zkuste to znovu později.</string>
 	<string name="uw10_payment_resolved">Síť tuto platbu nyní má, takže její mince zůstávají utracené.</string>
+	<string name="channels_post_deleted_text_refused">Příspěvek nemůže obsahovat jen [deleted]. Tento text označuje odstraněné příspěvky.</string>
+	<string name="grouptr_alias_looks_incognito">Toto jméno vypadá jako vygenerované jméno pro inkognito. Zvolte jiné jméno.</string>
+	<string name="wallet_err_swap_fee_rate">Sazba poplatku je nižší, než směna potřebuje</string>
+	<string name="wallet_swap_merge_refused">Tato směna by spojila mince z oddělených skupin. Směňte menší částku nebo nejdřív zmrazte některé mince.</string>
+	<string name="wallet_swap_button">Směnit</string>
+	<string name="wallet_swap_deposit_refused_open">Uzel sítě tento vklad směny odmítl, ale přesto může projít. Jeho mince zůstávají zadržené a směna zůstává otevřená v části Směny, dokud se nepotvrdí vklad nebo platba, která utrácí stejné mince, nebo dokud na vklad nepřestanete čekat.</string>
+	<string name="wallet_swap_status_later">Stav směny se aktualizuje, když ho zkontrolujete v části Směny.</string>
+	<string name="wallet_swap_stop_waiting_open">Tato platba je vklad směny. Není potvrzená a síť ji už nezobrazuje. Pokud přestanete čekat, její mince bude možné znovu utratit. Směna přesto může projít, proto zůstává otevřená v části Směny a dál se kontroluje. Pokud vklad projde poté, co jste tyto mince znovu utratili, mohli byste zaplatit dvakrát.</string>
 </resources>

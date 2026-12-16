@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">A fogadó pénztárca címe érvénytelen.</string>
 	<string name="eth_swap_error_pending">Ennek a pénztárcának egy küldése még nem került blokkba. A cserét akkor indítsa, ha már blokkba került.</string>
 	<string name="eth_swap_error_journal_full">Túl sok csere van még nyitva. Ellenőrizze az állapotukat, majd próbálja újra.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">Melyik Bitcoin-pénztárcába érkezzen?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Cél pénztárca: válasszon egy Bitcoin-pénztárcát</string>
+	<string name="eth_swap_open_ethereum">Előbb nyissa meg az Ethereum-pénztárcáit, aztán térjen vissza a cseréhez.</string>
+	<string name="eth_swap_error_fee_rate">A Bitcoin hálózati díja megemelkedett. Kérjen le új árat.</string>
+	<string name="eth_swap_review_memo">Csereutasítás, a befizetésbe írva</string>
+	<string name="eth_swap_review_btc_fee">Bitcoin hálózati díj</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s, %2$s sat/vB díjszabással</string>
+	<string name="eth_swap_review_btc_note">A befizetés legalább akkora díjszabással megy, amekkorát a cserehálózat kér. Később nem gyorsítható és nem cserélhető le, így csak erre a befizetési címre érkezhet meg.</string>
+	<string name="eth_swap_bitcoin_password">Adja meg ennek a Bitcoin-pénztárcának a jelszavát, hogy új cím készüljön a csere fogadásához.</string>
+	<string name="eth_swap_bitcoin_sent">Cserebefizetés elküldve. Kövesse a fogadó Ethereum-pénztárcában, a Cserék alatt.</string>
 </resources>

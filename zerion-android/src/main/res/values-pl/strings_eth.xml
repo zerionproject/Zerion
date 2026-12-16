@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">Adres portfela odbierającego jest nieprawidłowy.</string>
 	<string name="eth_swap_error_pending">Jedno wysłanie z tego portfela nie jest jeszcze w bloku. Dokonaj wymiany, gdy trafi do bloku.</string>
 	<string name="eth_swap_error_journal_full">Za dużo wymian jest wciąż otwartych. Sprawdź ich stan, a potem spróbuj ponownie.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">Do którego portfela Bitcoin odebrać?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Do portfela: wybierz portfel Bitcoin</string>
+	<string name="eth_swap_open_ethereum">Najpierw otwórz portfele Ethereum, a potem wróć, aby dokonać wymiany.</string>
+	<string name="eth_swap_error_fee_rate">Opłata sieciowa Bitcoin wzrosła. Pobierz nową cenę.</string>
+	<string name="eth_swap_review_memo">Instrukcja wymiany zapisana w depozycie</string>
+	<string name="eth_swap_review_btc_fee">Opłata sieciowa Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s przy %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">Depozyt płaci co najmniej taką stawkę opłaty, jakiej wymaga sieć wymiany. Nie można go później przyspieszyć ani zastąpić, więc może trafić wyłącznie na ten adres depozytu.</string>
+	<string name="eth_swap_bitcoin_password">Wpisz hasło tego portfela Bitcoin, aby utworzyć nowy adres, który odbierze wymianę.</string>
+	<string name="eth_swap_bitcoin_sent">Depozyt wymiany wysłany. Śledź go w sekcji Wymiany w portfelu Ethereum, który odbiera.</string>
 </resources>

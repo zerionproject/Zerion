@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">Die Adresse der empfangenden Wallet ist nicht gültig.</string>
 	<string name="eth_swap_error_pending">Eine Zahlung aus dieser Wallet ist noch nicht in einem Block. Tausche erst, wenn sie in einem Block ist.</string>
 	<string name="eth_swap_error_journal_full">Zu viele Tauschvorgänge sind noch offen. Prüfe ihren Status und versuche es dann erneut.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">In welche Bitcoin-Wallet empfangen?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">In Wallet: Bitcoin-Wallet wählen</string>
+	<string name="eth_swap_open_ethereum">Öffne zuerst deine Ethereum-Wallets und komm dann zum Tauschen zurück.</string>
+	<string name="eth_swap_error_fee_rate">Die Bitcoin-Netzwerkgebühr ist gestiegen. Hol einen neuen Preis.</string>
+	<string name="eth_swap_review_memo">Tauschanweisung, in die Einzahlung geschrieben</string>
+	<string name="eth_swap_review_btc_fee">Bitcoin-Netzwerkgebühr</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s bei %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">Die Einzahlung zahlt mindestens die Gebührenrate, die das Tauschnetzwerk verlangt. Sie kann später weder beschleunigt noch ersetzt werden und kann daher nur bei dieser Einzahlungsadresse ankommen.</string>
+	<string name="eth_swap_bitcoin_password">Gib das Passwort dieser Bitcoin-Wallet ein, um eine neue Adresse zu erzeugen, die den Tausch empfängt.</string>
+	<string name="eth_swap_bitcoin_sent">Tauscheinzahlung gesendet. Verfolge sie unter Tauschvorgänge in der Ethereum-Wallet, die empfängt.</string>
 </resources>

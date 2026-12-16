@@ -3541,4 +3541,12 @@
 	<string name="uw10_stop_waiting_body">Ordainketa hau ez dago berretsita eta sareak ez du jada erakusten. Itxaroteari uzten badiozu, bere txanponak berriro gastatu ahal izango dira. Ordainketa geroago burutzen bada, txanpon hauek berriro gastatzeak bi aldiz ordaintzea ekar lezake.</string>
 	<string name="uw10_check_later">Ordainketa hau ezin da orain egiaztatu. Saiatu berriro geroago.</string>
 	<string name="uw10_payment_resolved">Sareak ordainketa hau dauka orain, beraz bere txanponak gastatuta geratzen dira.</string>
+	<string name="channels_post_deleted_text_refused">Argitalpen batek ezin du [deleted] bakarrik esan. Testu horrek ezabatutako argitalpenak markatzen ditu.</string>
+	<string name="grouptr_alias_looks_incognito">Izen honek automatikoki sortutako izen ezezagun baten itxura du. Aukeratu beste izen bat.</string>
+	<string name="wallet_err_swap_fee_rate">Komisio-tasa trukeak behar duena baino txikiagoa da</string>
+	<string name="wallet_swap_merge_refused">Truke honek talde bereizietako txanponak elkartuko lituzke. Trukatu zenbateko txikiago bat edo izoztu txanpon batzuk lehenik.</string>
+	<string name="wallet_swap_button">Trukatu</string>
+	<string name="wallet_swap_deposit_refused_open">Sareko nodoak truke-gordailu hau baztertu du, baina oraindik burutu daiteke. Bere txanponak atxikita geratzen dira eta trukea Trukeak atalean irekita geratzen da gordailua berretsi arte, txanpon berberak gastatzen dituen ordainketa bat berretsi arte edo hura itxaroteari utzi arte.</string>
+	<string name="wallet_swap_status_later">Trukearen egoera eguneratu egingo da Trukeak atalean egiaztatzen duzunean.</string>
+	<string name="wallet_swap_stop_waiting_open">Ordainketa hau truke-gordailu bat da. Ez dago berretsita eta sareak ez du jada erakusten. Itxaroteari uzten badiozu, bere txanponak berriro gastatu ahal izango dira. Trukea oraindik burutu daiteke, beraz Trukeak atalean irekita geratzen da eta egiaztatzen jarraitzen da. Txanpon hauek berriro gastatu ondoren gordailua burutzen bada, bi aldiz ordain dezakezu.</string>
 </resources>

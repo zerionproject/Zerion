@@ -3560,4 +3560,12 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="uw10_stop_waiting_body">Ez a fizetés nincs megerősítve, és a hálózat már nem mutatja. Ha abbahagyja a várakozást, az érméi újra elkölthetők. Ha a fizetés később mégis végbemegy, ezeknek az érméknek az újbóli elköltése kétszeri fizetést okozhat.</string>
 	<string name="uw10_check_later">Ezt a fizetést most nem lehet ellenőrizni. Próbálja újra később.</string>
 	<string name="uw10_payment_resolved">A hálózat most már tartalmazza ezt a fizetést, ezért az érméi elköltöttek maradnak.</string>
+	<string name="channels_post_deleted_text_refused">Egy bejegyzés nem állhat csak ebből: [deleted]. Ez a szöveg a törölt bejegyzéseket jelöli.</string>
+	<string name="grouptr_alias_looks_incognito">Ez a név generált inkognitónévnek tűnik. Válasszon másik nevet.</string>
+	<string name="wallet_err_swap_fee_rate">A díjszabás alacsonyabb, mint amit a csere igényel</string>
+	<string name="wallet_swap_merge_refused">Ez a csere külön adatvédelmi csoportokból származó érméket vonna össze. Cseréljen kisebb összeget, vagy előbb fagyasszon be érméket.</string>
+	<string name="wallet_swap_button">Csere</string>
+	<string name="wallet_swap_deposit_refused_open">A hálózati csomópont elutasította ezt a cserebefizetést, de még végbemehet. Az érméi lefoglalva maradnak, és a csere nyitva marad a Cserék alatt, amíg a befizetés megerősítést nem kap, amíg egy ugyanezeket az érméket elköltő fizetés megerősítést nem kap, vagy amíg abba nem hagyja a várakozást.</string>
+	<string name="wallet_swap_status_later">A csere állapota akkor frissül, amikor megnézi a Cserék alatt.</string>
+	<string name="wallet_swap_stop_waiting_open">Ez a fizetés egy cserebefizetés. Nincs megerősítve, és a hálózat már nem mutatja. Ha abbahagyja a várakozást, az érméi újra elkölthetők. A csere még végbemehet, ezért nyitva marad a Cserék alatt, és továbbra is ellenőrizzük. Ha a befizetés azután megy végbe, hogy ezeket az érméket újra elköltötte, kétszer fizethet.</string>
 </resources>

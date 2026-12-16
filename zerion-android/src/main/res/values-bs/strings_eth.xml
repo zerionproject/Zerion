@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">Adresa novčanika koji prima nije važeća.</string>
 	<string name="eth_swap_error_pending">Jedno slanje iz ovog novčanika još nije u bloku. Napravi zamjenu kada uđe u blok.</string>
 	<string name="eth_swap_error_journal_full">Previše zamjena je još otvoreno. Provjeri njihov status, pa pokušaj ponovo.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">U koji Bitcoin novčanik primiti?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">U novčanik: odaberi Bitcoin novčanik</string>
+	<string name="eth_swap_open_ethereum">Prvo otvori svoje Ethereum novčanike, pa se vrati na zamjenu.</string>
+	<string name="eth_swap_error_fee_rate">Mrežna naknada za Bitcoin je porasla. Dobij novu cijenu.</string>
+	<string name="eth_swap_review_memo">Uputa za zamjenu, upisana u depozit</string>
+	<string name="eth_swap_review_btc_fee">Mrežna naknada za Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s po %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">Depozit plaća najmanje stopu naknade koju traži mreža za zamjenu. Kasnije se ne može ubrzati ni zamijeniti, pa može stići samo na ovu adresu za depozit.</string>
+	<string name="eth_swap_bitcoin_password">Unesi lozinku ovog Bitcoin novčanika da napraviš novu adresu koja prima zamjenu.</string>
+	<string name="eth_swap_bitcoin_sent">Depozit zamjene poslan. Prati ga pod „Zamjene“ u Ethereum novčaniku koji prima.</string>
 </resources>

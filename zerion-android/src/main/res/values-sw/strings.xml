@@ -3549,4 +3549,12 @@ Umepoteza nenosiri.</string>
 	<string name="uw10_stop_waiting_body">Malipo haya hayajathibitishwa na mtandao hauyaonyeshi tena. Ukiacha kusubiri, sarafu zake zinaweza kutumika tena. Malipo yakikamilika baadaye, kutumia sarafu hizi tena kunaweza kukufanya ulipe mara mbili.</string>
 	<string name="uw10_check_later">Malipo haya hayawezi kukaguliwa sasa hivi. Jaribu tena baadaye.</string>
 	<string name="uw10_payment_resolved">Mtandao sasa una malipo haya, kwa hiyo sarafu zake zinabaki zimetumika.</string>
+	<string name="channels_post_deleted_text_refused">Chapisho haliwezi kuwa na [deleted] pekee. Maandishi hayo huonyesha machapisho yaliyofutwa.</string>
+	<string name="grouptr_alias_looks_incognito">Jina hili linaonekana kama jina fiche lililotengenezwa kiotomatiki. Chagua jina lingine.</string>
+	<string name="wallet_err_swap_fee_rate">Kiwango cha ada ni cha chini kuliko kinachohitajika kwa kubadilishana</string>
+	<string name="wallet_swap_merge_refused">Badilishano hili lingeunganisha sarafu kutoka vikundi tofauti. Badilisha kiasi kidogo zaidi au gandisha sarafu kwanza.</string>
+	<string name="wallet_swap_button">Badilishana</string>
+	<string name="wallet_swap_deposit_refused_open">Nodi ya mtandao imekataa amana hii ya kubadilishana, lakini bado inaweza kufanikiwa. Sarafu zake zinaendelea kushikiliwa na badilishano linabaki wazi chini ya Mabadilishano hadi amana ithibitishwe, malipo yanayotumia sarafu zilezile yathibitishwe, au uache kuisubiri.</string>
+	<string name="wallet_swap_status_later">Hali ya badilishano itasasishwa utakapoiangalia chini ya Mabadilishano.</string>
+	<string name="wallet_swap_stop_waiting_open">Malipo haya ni amana ya kubadilishana. Hayajathibitishwa na mtandao hauyaonyeshi tena. Ukiacha kusubiri, sarafu zake zinaweza kutumika tena. Badilishano bado linaweza kufanikiwa, kwa hiyo linabaki wazi chini ya Mabadilishano na bado linakaguliwa. Amana ikifanikiwa baada ya wewe kutumia sarafu hizi tena, unaweza kulipa mara mbili.</string>
 </resources>

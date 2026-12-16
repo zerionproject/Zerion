@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">受け取るウォレットのアドレスが無効です。</string>
 	<string name="eth_swap_error_pending">このウォレットの送金がまだブロックに入っていません。ブロックに入ってからスワップしてください。</string>
 	<string name="eth_swap_error_journal_full">未完了のスワップが多すぎます。状況を確認してから、もう一度お試しください。</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">どの Bitcoin ウォレットで受け取りますか？</string>
+	<string name="eth_swap_pick_bitcoin_wallet">受け取るウォレット：Bitcoin ウォレットを選択</string>
+	<string name="eth_swap_open_ethereum">先に Ethereum ウォレットを開いてから、スワップに戻ってください。</string>
+	<string name="eth_swap_error_fee_rate">Bitcoin のネットワーク手数料が上がりました。新しい価格を取得してください。</string>
+	<string name="eth_swap_review_memo">入金に書き込まれるスワップの指示</string>
+	<string name="eth_swap_review_btc_fee">Bitcoin ネットワーク手数料</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s（%2$s sat/vB）</string>
+	<string name="eth_swap_review_btc_note">入金では、スワップネットワークが求める手数料率以上を支払います。後から高速化や置き換えはできないため、この入金アドレス以外に届くことはありません。</string>
+	<string name="eth_swap_bitcoin_password">スワップを受け取る新しいアドレスを作成するため、この Bitcoin ウォレットのパスワードを入力してください。</string>
+	<string name="eth_swap_bitcoin_sent">スワップの入金を送信しました。受け取る Ethereum ウォレットの「スワップ」で状況を確認できます。</string>
 </resources>

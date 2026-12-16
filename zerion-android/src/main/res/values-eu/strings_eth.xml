@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">Jasotzen duen diruzorroaren helbidea ez da baliozkoa.</string>
 	<string name="eth_swap_error_pending">Diruzorro honetako bidalketa bat ez dago oraindik bloke batean. Trukatu bloke batean dagoenean.</string>
 	<string name="eth_swap_error_journal_full">Truke gehiegi daude oraindik irekita. Egiaztatu haien egoera eta saiatu berriro.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">Zein Bitcoin diruzorrotan jaso?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Diruzorro honetara: aukeratu Bitcoin diruzorro bat</string>
+	<string name="eth_swap_open_ethereum">Ireki lehenik zure Ethereum diruzorroak, eta itzuli gero trukatzeko.</string>
+	<string name="eth_swap_error_fee_rate">Bitcoin sareko komisioa igo egin da. Lortu prezio berri bat.</string>
+	<string name="eth_swap_review_memo">Truke-agindua, gordailuan idatzita</string>
+	<string name="eth_swap_review_btc_fee">Bitcoin sareko komisioa</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s, %2$s sat/vB-ko tasan</string>
+	<string name="eth_swap_review_btc_note">Gordailuak truke-sareak eskatzen duen komisio-tasa ordaintzen du gutxienez. Ezin da gero bizkortu edo ordeztu, beraz gordailu-helbide honetara bakarrik irits daiteke.</string>
+	<string name="eth_swap_bitcoin_password">Sartu Bitcoin diruzorro honen pasahitza trukea jasoko duen helbide berri bat sortzeko.</string>
+	<string name="eth_swap_bitcoin_sent">Truke-gordailua bidalita. Jarraitu Trukeak atalean, jasotzen duen Ethereum diruzorroan.</string>
 </resources>

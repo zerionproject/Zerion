@@ -321,4 +321,15 @@
 	<string name="eth_swap_error_destination">Adresa e portofolit marrës nuk është e vlefshme.</string>
 	<string name="eth_swap_error_pending">Një dërgim nga ky portofol nuk është ende në një bllok. Bëj këmbimin pasi të jetë në një bllok.</string>
 	<string name="eth_swap_error_journal_full">Shumë këmbime janë ende të hapura. Kontrollo gjendjen e tyre, pastaj provo sërish.</string>
+	<string name="eth_symbol_btc">BTC</string>
+	<string name="eth_swap_choose_bitcoin_wallet">Në cilin portofol Bitcoin ta marrësh?</string>
+	<string name="eth_swap_pick_bitcoin_wallet">Në portofolin: zgjidh një portofol Bitcoin</string>
+	<string name="eth_swap_open_ethereum">Hap fillimisht portofolet Ethereum, pastaj kthehu për këmbimin.</string>
+	<string name="eth_swap_error_fee_rate">Tarifa e rrjetit Bitcoin u rrit. Merr një çmim të ri.</string>
+	<string name="eth_swap_review_memo">Udhëzimi i këmbimit, i shkruar në depozitë</string>
+	<string name="eth_swap_review_btc_fee">Tarifa e rrjetit Bitcoin</string>
+	<string name="eth_swap_review_btc_fee_value">%1$s me %2$s sat/vB</string>
+	<string name="eth_swap_review_btc_note">Depozita paguan të paktën normën e tarifës që kërkon rrjeti i këmbimit. Ajo nuk mund të përshpejtohet ose të zëvendësohet më vonë, prandaj mund të arrijë vetëm në këtë adresë depozite.</string>
+	<string name="eth_swap_bitcoin_password">Shkruaj fjalëkalimin e këtij portofoli Bitcoin për të krijuar një adresë të re që merr këmbimin.</string>
+	<string name="eth_swap_bitcoin_sent">Depozita e këmbimit u dërgua. Ndiqe te Këmbimet në portofolin Ethereum që e merr.</string>
 </resources>

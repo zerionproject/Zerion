@@ -3489,4 +3489,12 @@
 	<string name="uw10_stop_waiting_body">Bu ödəniş təsdiqlənməyib və şəbəkə onu artıq göstərmir. Gözləməyi dayandırsanız, onun sikkələri yenidən xərclənə bilər. Ödəniş sonradan yenə də həyata keçərsə, bu sikkələri yenidən xərcləmək iki dəfə ödəməyə səbəb ola bilər.</string>
 	<string name="uw10_check_later">Bu ödənişi indi yoxlamaq mümkün deyil. Sonra yenidən cəhd edin.</string>
 	<string name="uw10_payment_resolved">Şəbəkədə artıq bu ödəniş var, ona görə onun sikkələri xərclənmiş qalır.</string>
+	<string name="channels_post_deleted_text_refused">Paylaşımda yalnız [deleted] yazıla bilməz. Bu mətn silinmiş paylaşımları işarələyir.</string>
+	<string name="grouptr_alias_looks_incognito">Bu ad avtomatik yaradılmış gizli ada bənzəyir. Başqa ad seçin.</string>
+	<string name="wallet_err_swap_fee_rate">Komissiya dərəcəsi mübadilənin tələb etdiyindən aşağıdır</string>
+	<string name="wallet_swap_merge_refused">Bu mübadilə ayrı qruplardan olan sikkələri birləşdirərdi. Daha kiçik məbləği mübadilə edin və ya əvvəlcə sikkələri dondurun.</string>
+	<string name="wallet_swap_button">Mübadilə</string>
+	<string name="wallet_swap_deposit_refused_open">Şəbəkə qovşağı bu mübadilə depozitini rədd etdi, lakin o, yenə də həyata keçə bilər. Depozit təsdiqlənənə, eyni sikkələri xərcləyən ödəniş təsdiqlənənə və ya siz onu gözləməyi dayandırana qədər onun sikkələri saxlanılır və mübadilə Mübadilələr bölməsində açıq qalır.</string>
+	<string name="wallet_swap_status_later">Mübadilə statusu siz onu Mübadilələr bölməsində yoxlayanda yenilənəcək.</string>
+	<string name="wallet_swap_stop_waiting_open">Bu ödəniş mübadilə depozitidir. O, təsdiqlənməyib və şəbəkə onu artıq göstərmir. Gözləməyi dayandırsanız, onun sikkələri yenidən xərclənə bilər. Mübadilə yenə də həyata keçə bilər, ona görə də Mübadilələr bölməsində açıq qalır və yoxlanılmağa davam edir. Bu sikkələri yenidən xərclədikdən sonra depozit həyata keçərsə, iki dəfə ödəyə bilərsiniz.</string>
 </resources>

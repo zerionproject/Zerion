@@ -3637,4 +3637,12 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="uw10_stop_waiting_body">Este pagamento não está confirmado e a rede já não o mostra. Se deixar de esperar, as moedas dele podem ser gastas de novo. Se o pagamento ainda for concluído mais tarde, gastar estas moedas de novo pode fazer com que pague duas vezes.</string>
 	<string name="uw10_check_later">Este pagamento não pode ser verificado agora. Tente de novo mais tarde.</string>
 	<string name="uw10_payment_resolved">A rede já tem este pagamento, por isso as moedas dele continuam gastas.</string>
+	<string name="channels_post_deleted_text_refused">Uma publicação não pode conter apenas [deleted]. Esse texto assinala publicações eliminadas.</string>
+	<string name="grouptr_alias_looks_incognito">Este nome parece um nome anónimo gerado automaticamente. Escolha outro nome.</string>
+	<string name="wallet_err_swap_fee_rate">A taxa está abaixo do que a troca exige</string>
+	<string name="wallet_swap_merge_refused">Esta troca juntaria moedas de grupos separados. Troque um montante menor ou congele moedas primeiro.</string>
+	<string name="wallet_swap_button">Trocar</string>
+	<string name="wallet_swap_deposit_refused_open">O nó da rede recusou este depósito da troca, mas ainda pode ser concluído. As moedas dele continuam retidas e a troca continua aberta em Trocas até o depósito ser confirmado, um pagamento que gaste as mesmas moedas ser confirmado ou deixar de esperar por ele.</string>
+	<string name="wallet_swap_status_later">O estado da troca será atualizado quando o verificar em Trocas.</string>
+	<string name="wallet_swap_stop_waiting_open">Este pagamento é um depósito de troca. Não está confirmado e a rede já não o mostra. Se deixar de esperar, as moedas dele podem ser gastas de novo. A troca ainda pode ser concluída, por isso continua aberta em Trocas e continua a ser verificada. Se o depósito for concluído depois de ter gasto estas moedas de novo, pode pagar duas vezes.</string>
 </resources>
