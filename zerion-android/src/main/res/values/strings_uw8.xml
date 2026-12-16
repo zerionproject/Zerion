@@ -7,7 +7,7 @@
 	<string name="uw8_stop_waiting_title">Stop waiting?</string>
 	<string name="uw8_stop_waiting_body">The wallet has not seen this payment on the network. If you stop waiting, its coins can be spent again. If the payment still goes through later, spending these coins again could pay twice.</string>
 	<string name="uw8_stop_waiting_confirm">Stop waiting</string>
-	<string name="uw8_stop_waiting_subtitle_pin">Enter your wallet PIN to release these coins.</string>
-	<string name="uw8_stop_waiting_subtitle_password">Enter your wallet password to release these coins.</string>
+	<string name="uw8_stop_waiting_subtitle_pin">Enter the wallets PIN to release these coins.</string>
+	<string name="uw8_stop_waiting_subtitle_password">Enter the wallets password to release these coins.</string>
 	<string name="uw8_payment_released">Stopped waiting. These coins can be spent again.</string>
 </resources>
