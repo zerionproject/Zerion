@@ -463,6 +463,34 @@ public class ThorBitcoinSwapTest {
 	}
 
 	@Test
+	public void aRefusedDepositIsUnclearUntilTheChainDecides() throws Exception {
+		for (boolean conflict : new boolean[] {false, true}) {
+			ThorSwapService.BitcoinReview r = quote();
+			moveOn();
+			service.recheckBitcoin(r, 12);
+			String txid = conflict ? TXID.replace('9', '7') : TXID;
+			SwapJournal.Record record = service.recordBitcoinDeposit(r, txid);
+			assertTrue(service.settleBitcoinDeposit(record,
+					SwapJournal.Stage.UNCLEAR));
+			SwapJournal.Record open =
+					service.readJournal(rig.walletId()).find(record.id);
+			assertEquals(SwapJournal.Stage.UNCLEAR, open.stage);
+			assertTrue(open.stage.open);
+			if (conflict) {
+				assertEquals(1, service.markBitcoinDepositsGone(rig.walletId(),
+						Collections.singletonList(txid)));
+				assertEquals(SwapJournal.Stage.NOT_SENT,
+						service.readJournal(rig.walletId()).find(record.id).stage);
+			} else {
+				assertEquals(1, service.markBitcoinDepositsConfirmed(
+						rig.walletId(), Collections.singletonList(txid)));
+				assertEquals(SwapJournal.Stage.SENT,
+						service.readJournal(rig.walletId()).find(record.id).stage);
+			}
+		}
+	}
+
+	@Test
 	public void aLateConfirmationReopensTheSwapWhateverItsLocalState()
 			throws Exception {
 		ThorSwapService.BitcoinReview r = quote();

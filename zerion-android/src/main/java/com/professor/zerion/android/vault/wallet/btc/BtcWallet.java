@@ -1119,9 +1119,13 @@ public class BtcWallet {
 	}
 
 	private static boolean isDeposit(PendingTx p) {
-		return p.rawHex != null && !p.rawHex.isEmpty()
-				&& BtcTx.outputCount(p.rawHex) > 0
-				&& BtcTx.carriesData(p.rawHex);
+		return isDepositRaw(p.rawHex);
+	}
+
+	private static boolean isDepositRaw(@Nullable String rawHex) {
+		return rawHex != null && !rawHex.isEmpty()
+				&& BtcTx.outputCount(rawHex) > 0
+				&& BtcTx.carriesData(rawHex);
 	}
 
 	@Nullable
@@ -2393,7 +2397,8 @@ public class BtcWallet {
 				safePut(pending.withState(PendingTx.SENT));
 				return localTxid;
 			}
-			if (verdict == VERDICT_FEE || verdict == VERDICT_REJECTED) {
+			if ((verdict == VERDICT_FEE || verdict == VERDICT_REJECTED)
+					&& !isDepositRaw(rawHex)) {
 				safePut(pending.withState(PendingTx.FAILED));
 				invalidateCachedScan();
 				throw new PaymentRefusedException(verdict == VERDICT_FEE,

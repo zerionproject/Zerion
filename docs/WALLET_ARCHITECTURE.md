@@ -174,8 +174,8 @@ written durably before any broadcast.
 
 A Bitcoin payment that carries an `OP_RETURN` output is a THORChain swap
 deposit. It stays pending, with its inputs and all of its outputs held, until
-it has 2 confirmations; missing or "not found" answers never mark it failed,
-only a conflicting spend of its inputs with 2 confirmations or the user's own
+it has 2 confirmations; missing or "not found" answers and a server's refusal
+of the broadcast never mark it failed, only a conflicting spend of its inputs with 2 confirmations or the user's own
 stop-waiting does. Its swap record lives in the target Ethereum wallet's swap
 journal and follows the deposit's state (see
 [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md)).

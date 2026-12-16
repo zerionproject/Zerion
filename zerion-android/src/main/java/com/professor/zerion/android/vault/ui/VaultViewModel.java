@@ -2838,9 +2838,12 @@ public class VaultViewModel extends AndroidViewModel {
 					record = null;
 					posted[0] = true;
 					if (uncertain) {
+						boolean refused = e.getCause() instanceof ElectrumClient
+								.BroadcastRejectedException;
 						postSwapOutcome(BtcSendOutcome.UNCERTAIN, null,
-								getApplication().getString(
-										R.string.wallet_send_uncertain));
+								getApplication().getString(refused
+										? R.string.wallet_swap_deposit_refused_open
+										: R.string.wallet_send_uncertain));
 						afterSwapBroadcast(w, plan);
 					} else {
 						postSwapOutcome(BtcSendOutcome.FAILED, null,

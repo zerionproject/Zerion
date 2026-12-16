@@ -514,6 +514,106 @@ public class BtcSwapDepositTest {
 	}
 
 	@Test
+	public void aRefusedDepositStaysHeldAndSettlesLater() throws Exception {
+		for (String reason : Arrays.asList("min relay fee not met",
+				"mandatory-script-verify-flag-failed", "bad-txns-in-belowout",
+				"some new reason")) {
+			FakeElectrum e = funded(100_000);
+			e.rejectBroadcast = true;
+			e.rejectReason = reason;
+			BroadcastDurabilityTest.MemLog log =
+					new BroadcastDurabilityTest.MemLog();
+			BtcWallet w = wallet(e, log, PrivacyEngine.Policy.STANDARD);
+			BtcWallet.DepositPlan plan = w.planSwapDeposit(w.scan(), VAULT,
+					40_000, MEMO, SWAP, 5.0, 5.0);
+			BroadcastUncertainException ex = assertThrows(reason,
+					BroadcastUncertainException.class,
+					() -> w.signDeposit(plan, VAULT, 40_000, MEMO, SWAP));
+			assertTrue(reason, ex.getCause()
+					instanceof ElectrumClient.BroadcastRejectedException);
+			assertEquals(1, e.broadcasts.size());
+			String txid = plan.txid;
+			assertFalse(reason, log.stateHistory.contains(PendingTx.FAILED));
+			assertTrue(reason, w.mayHaveBroadcast(txid));
+			assertTrue(reason, w.openDepositTxids().contains(txid));
+			assertTrue(reason, w.goneDepositTxids().isEmpty());
+			assertTrue(reason, w.heldOutpoints().contains(TX0 + ":0"));
+			BtcWallet.ScanResult later = w.scan();
+			assertEquals(reason, 0, later.balanceSat);
+			assertTrue(reason, w.openDepositTxids().contains(txid));
+			String home = TestKeys.scriptHash(MNEMONIC, 0, 0);
+			e.txs.put(txid, e.broadcasts.get(0));
+			e.unspent.get(home).clear();
+			e.history.get(home).add(new ElectrumClient.HistItem(txid, e.tip - 1));
+			w.scan();
+			assertTrue(reason, w.confirmedDepositTxids().contains(txid));
+			assertTrue(reason, w.openDepositTxids().isEmpty());
+			assertFalse(reason, log.stateHistory.contains(PendingTx.FAILED));
+		}
+	}
+
+	@Test
+	public void aRefusedDepositEndsOnlyByAConfirmedConflict() throws Exception {
+		FakeElectrum e = funded(100_000);
+		e.rejectBroadcast = true;
+		BtcWallet w = wallet(e, new BroadcastDurabilityTest.MemLog(),
+				PrivacyEngine.Policy.STANDARD);
+		BtcWallet.DepositPlan plan = w.planSwapDeposit(w.scan(), VAULT, 40_000,
+				MEMO, SWAP, 5.0, 5.0);
+		assertThrows(BroadcastUncertainException.class,
+				() -> w.signDeposit(plan, VAULT, 40_000, MEMO, SWAP));
+		FakeElectrum elsewhere = funded(100_000);
+		BtcWallet twin = wallet(elsewhere);
+		String conflict = twin.signPlan(twin.planSend(OTHER, 30_000, 2.0, false,
+				null, false));
+		String home = TestKeys.scriptHash(MNEMONIC, 0, 0);
+		e.txs.put(conflict, elsewhere.broadcasts.get(0));
+		e.unspent.get(home).clear();
+		e.history.get(home).add(new ElectrumClient.HistItem(conflict, e.tip));
+		w.scan();
+		assertTrue(w.goneDepositTxids().isEmpty());
+		assertTrue(w.openDepositTxids().contains(plan.txid));
+		e.confirm(conflict, e.tip - 1);
+		w.scan();
+		assertTrue(w.goneDepositTxids().contains(plan.txid));
+		assertTrue(w.openDepositTxids().isEmpty());
+		assertFalse(w.mayHaveBroadcast(plan.txid));
+	}
+
+	@Test
+	public void aRefusedNormalSendStillFailsAtOnce() throws Exception {
+		FakeElectrum e = funded(100_000);
+		e.rejectBroadcast = true;
+		BroadcastDurabilityTest.MemLog log = new BroadcastDurabilityTest.MemLog();
+		BtcWallet w = wallet(e, log, PrivacyEngine.Policy.STANDARD);
+		BtcWallet.SendPlan plan = w.planSend(OTHER, 40_000, 2.0, false, null,
+				false);
+		assertThrows(BtcWallet.PaymentRefusedException.class,
+				() -> w.signPlan(plan));
+		assertEquals(1, log.map.size());
+		for (PendingTx p : log.map.values()) {
+			assertEquals(PendingTx.FAILED, p.state);
+			assertFalse(w.mayHaveBroadcast(p.txid));
+		}
+		assertTrue(w.heldOutpoints().isEmpty());
+		assertEquals(100_000, w.scan().balanceSat);
+	}
+
+	@Test
+	public void aDepositNeverHandedToAServerIsNotSent() throws Exception {
+		FakeElectrum e = funded(100_000);
+		BroadcastDurabilityTest.MemLog log = new BroadcastDurabilityTest.MemLog();
+		BtcWallet w = wallet(e, log, PrivacyEngine.Policy.STANDARD);
+		BtcWallet.DepositPlan plan = w.planSwapDeposit(w.scan(), VAULT, 40_000,
+				MEMO, SWAP, 5.0, 5.0);
+		w.close();
+		assertThrows(IOException.class,
+				() -> w.signDeposit(plan, VAULT, 40_000, MEMO, SWAP));
+		assertTrue(e.broadcasts.isEmpty());
+		assertFalse(w.mayHaveBroadcast(plan.txid));
+	}
+
+	@Test
 	public void aBroadcastAttemptCountsAsPossiblySent() throws Exception {
 		FakeElectrum e = funded(100_000);
 		BroadcastDurabilityTest.MemLog log = new BroadcastDurabilityTest.MemLog();

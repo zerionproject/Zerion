@@ -457,12 +457,16 @@ by default and need two THORNode endpoints of different operators.
   rate. A `PREPARED` swap record with the deposit txid is then written to the
   target Ethereum wallet's swap journal, and only then is the deposit signed
   and broadcast.
-- **Outcome.** A broadcast that a server took is `SENT`. An unclear answer, or
-  any error after which the wallet may have broadcast, is `UNCLEAR`. Only a
-  deposit that was never handed to a server or that a server refused with a
-  definite reason is `NOT_SENT`. A failure to store the outcome leaves the
-  record `PREPARED` with its txid, and the screen says the status updates
-  later.
+- **Outcome.** A broadcast that a server took is `SENT`. An unclear answer,
+  any refusal by the server (fee, invalid or any other reason; a lying server
+  could refuse and still pass the deposit on), or any error after which the
+  wallet may have broadcast, is `UNCLEAR`: the pending record stays possibly
+  sent with everything held, and the screen says the deposit may still go
+  through. Only a deposit of which no byte reached any server (the wallet
+  closed, the record could not be written, or no connection opened) is
+  `NOT_SENT`. A failure to store the outcome leaves the record `PREPARED` with
+  its txid, and the screen says the status updates later. A refused normal
+  Bitcoin send still fails at once.
 - **Held until 2 confirmations.** While the deposit has fewer than 2
   confirmations, its inputs and all of its outputs are held: they are not in
   the spendable balance, the send maximum or the swap maximum, and no send,

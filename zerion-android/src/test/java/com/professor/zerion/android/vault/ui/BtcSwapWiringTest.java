@@ -129,6 +129,10 @@ public class BtcSwapWiringTest {
 		assertTrue(broadcastTail.contains("BtcSendOutcome.SENT"));
 		assertTrue(broadcastTail.contains("afterSwapBroadcast("));
 		assertTrue(after.contains("mayHaveBroadcast(plan.txid)"));
+		assertTrue(after.contains("BroadcastRejectedException"));
+		assertTrue(after.contains("R.string.wallet_swap_deposit_refused_open"));
+		int refused = after.indexOf("wallet_swap_deposit_refused_open");
+		assertTrue(after.lastIndexOf("BtcSendOutcome.UNCERTAIN", refused) > 0);
 		assertTrue(auth.contains("finally"));
 		assertTrue(auth.contains("if (!posted[0])"));
 		String tail = body(vm, "private void afterSwapBroadcast(");

@@ -110,8 +110,8 @@ release blocker, not a refactor.
    so no later payment, Payjoin or swap can spend its change while it is
    unconfirmed, and the held change is not part of the spendable balance or
    any maximum. Missing inputs, a missing history entry or a "not found"
-   answer, from one server or several and for any length of time, never mark
-   it failed. It becomes failed only when a different transaction that spends
+   answer, from one server or several and for any length of time, and a
+   server's refusal of the broadcast never mark it failed. It becomes failed only when a different transaction that spends
    one of its inputs has 2 confirmations, or when the user stops waiting for
    it by hand as in 2. A later confirmation of the deposit still settles it.
 
@@ -296,11 +296,12 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
     of both nodes' quoted and inbound fee rates, which must be at most 100
     sat/vB, and never more than 100 sat/vB.
 
-11. **A broadcast deposit never reads as not sent.** Once a server took the
-    deposit or its answer was unclear, the swap record is `SENT` or `UNCLEAR`,
-    never `NOT_SENT`. A swap record moves to `NOT_SENT` from the Bitcoin side
-    only when the deposit was never handed to a server, the server refused it
-    with a definite reason, or a conflicting spend of its inputs has 2
+11. **A broadcast deposit never reads as not sent.** Once any byte of the
+    deposit reached a server, the swap record is `SENT` or `UNCLEAR`, never
+    `NOT_SENT`, even when the server refused it with a definite reason: a
+    refused deposit stays possibly sent and held like an unclear broadcast. A
+    swap record moves to `NOT_SENT` from the Bitcoin side only when no byte of
+    the deposit reached any server, or a conflicting spend of its inputs has 2
     confirmations. Stopping the wait for a deposit leaves its swap open
     (`UNCLEAR`) and still checked, and a deposit that confirms later moves its
     swap back to `SENT` whatever its local state was.
