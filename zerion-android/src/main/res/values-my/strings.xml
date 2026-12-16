@@ -38,9 +38,9 @@
   <string name="sign_in_button">အကောင့်ဝင်မည်</string>
   <string name="forgotten_password">စကားဝှက်မေ့နေလား?</string>
   <string name="dialog_title_lost_password">စကားဝှက်ပျောက်ဆုံး</string>
-	<string name="dialog_message_lost_password">သင့်အကောင့်ကို ကလောက်တွင်မဟုတ်ဘဲ ဤစက်ပေါ်တွင် ကုဒ်ဝှက်၍ သိမ်းဆည်းထားသောကြောင့် စကားဝှက်ကို ပြန်လည်သတ်မှတ်၍ မရပါ။ အားလုံးကို ဖျက်ပြီး အစမှ ပြန်စချင်ပါသလား။\n\nသတိ - ၎င်းသည် Zerion က ဤစက်ပေါ်တွင် သိမ်းထားသမျှကို ဖျက်ပစ်မည်: ပရိုဖိုင်တိုင်းနှင့် ၎င်း၏ အထောက်အထားများ၊ အဆက်အသွယ်များ၊ မက်ဆေ့ချ်များ၊ လုံခြုံသေတ္တာနှင့် ပိုက်ဆံအိတ်များ။ ဤလုပ်ဆောင်ချက်ကို နောက်ပြန်လုပ်၍ မရပါ။ ထို့နောက် ပိုက်ဆံအိတ်ထဲက ငွေများကို ၎င်းတို့၏ ပြန်လည်ရယူရေး စကားစုဖြင့်သာ ပြန်လည်ရယူနိုင်မည်။</string>
+	<string name="dialog_message_lost_password">သင့်အကောင့်ကို ကလောက်တွင်မဟုတ်ဘဲ ဤစက်ပေါ်တွင် ကုဒ်ဝှက်၍ သိမ်းဆည်းထားသောကြောင့် စကားဝှက်ကို ပြန်လည်သတ်မှတ်၍ မရပါ။ အားလုံးကို ဖျက်ပြီး အစမှ ပြန်စချင်ပါသလား။\n\nသတိ: ၎င်းသည် Zerion က ဤစက်ပေါ်တွင် သိမ်းထားသမျှကို ဖျက်ပစ်မည်။ ပရိုဖိုင်းတိုင်းနှင့် ၎င်း၏ အထောက်အထားများ၊ အဆက်အသွယ်များ၊ မက်ဆေ့ချ်များ၊ လုံခြုံသေတ္တာနှင့် ပိုက်ဆံအိတ်များ။ ဤလုပ်ဆောင်ချက်ကို နောက်ပြန်လုပ်၍ မရပါ။ ထို့နောက် ပိုက်ဆံအိတ်ထဲက ငွေများကို ၎င်းတို့၏ ပြန်လည်ရယူရေး စကားစုဖြင့်သာ ပြန်လည်ရယူနိုင်မည်။</string>
   <string name="startup_failed_activity_title">Zerion မစတင်နိုင်ပါ</string>
-  <string name="startup_failed_db_error">Zerion သည် သင့်အကောင့်၊ သင့်အဆက်အသွယ်များနှင့် သင့်မက်ဆေ့ချ်များပါရှိသော အချက်အလက်အစုကို မဖွင့်နိုင်ပါ။\n\nအက်ပ်နောက်ဆုံးဗားရှင်းသို့ အဆင့်မြှင့်ပြီး ထပ်စမ်းကြည့်ပါ (သို့) စကားဝှက်တောင်းသည့်နေရာတွင် \'စကားဝှက်မေ့နေလား?\' ကို ရွေးချယ်ပြီး အကောင့်အသစ်တစ်ခု ဖွင့်နိုင်ပါသည်။</string>
+  <string name="startup_failed_db_error">Zerion သည် သင့်အကောင့်၊ သင့်အဆက်အသွယ်များနှင့် သင့်မက်ဆေ့ချ်များပါရှိသော ဒေတာဘေ့စ်ကို မဖွင့်နိုင်ပါ။\n\nအက်ပ်နောက်ဆုံးဗားရှင်းသို့ အဆင့်မြှင့်ပြီး ထပ်စမ်းကြည့်ပါ (သို့) စကားဝှက်တောင်းသည့်နေရာတွင် \'စကားဝှက်မေ့နေလား?\' ကို ရွေးချယ်ပြီး အကောင့်အသစ်တစ်ခု ဖွင့်နိုင်ပါသည်။</string>
   <string name="startup_failed_data_too_old_error">သင့်အကောင့်ကို ဤအက်ပ်၏ဗားရှင်းအဟောင်းတစ်ခုဖြင့် ဖွင့်ခဲ့သောကြောင့် ယခုဗားရှင်းဖြင့် ဖွင့်၍မရပါ။\n\nဗားရှင်းအဟောင်းကို ပြန်ထည့်သွင်းရပါမည် (သို့) စကားဝှက်တောင်းသည့်နေရာတွင် \'စကားဝှက်မေ့နေလား?\' ကို ရွေးချယ်ပြီး အကောင့်အသစ်တစ်ခု ဖွင့်နိုင်ပါသည်။</string>
   <string name="startup_failed_data_too_new_error">သင့်အကောင့်ကို ဤအက်ပ်ဗားရှင်းထက် နောက်ကျသောဗားရှင်းတစ်ခုဖြင့် ဖွင့်ခဲ့သောကြောင့် ယခုဗားရှင်းဖြင့် ဖွင့်၍မရပါ။\n\nနောက်ဆုံးဗားရှင်းသို့ အဆင့်မြှင့်ပြီး ထပ်စမ်းကြည့်ပါ။</string>
   <string name="startup_failed_service_error">Zerion သည် လိုအပ်သည့် အစိတ်အပိုင်းတစ်ခုကို မဖွင့်နိုင်ပါ။\n\nအက်ပ်နောက်ဆုံးဗားရှင်းသို့ အဆင့်မြှင့်ပြီး ထပ်စမ်းကြည့်ပါ။</string>
@@ -344,7 +344,7 @@
   <string name="network_settings_title">ချိတ်ဆက်မှုများ</string>
   <string name="wifi_setting">တူညီသော ဝိုင်ဖိုင်လိုင်းပေါ်ရှိ အဆက်အသွယ်များနှင့် ချိတ်ဆက်မယ်</string>
   <string name="tor_enable_title">အင်တာနက်သုံး၍ အဆက်အသွယ်များနှင့် ချိတ်ဆက်မယ်</string>
-	<string name="tor_enable_summary">ချိတ်ဆက်မှုအားလုံး Tor ကွန်ယက်ကို ဖြတ်သန်းသည်</string>
+	<string name="tor_enable_summary">ချိတ်ဆက်မှုအားလုံး Tor ကွန်ရက်ကို ဖြတ်သန်းသည်</string>
   <string name="tor_network_setting">Tor ကွန်ယက်အတွက် ချိတ်ဆက်မှု နည်းလမ်း</string>
   <string name="tor_network_setting_automatic">တည်နေရာပေါ် အခြေခံပြီး အလိုအလျောက်</string>
   <string name="tor_network_setting_without_bridges">Tor ကွန်ယက်အား ချိတ်ဆက်တံတားများမပါဘဲ အသုံးပြုမည်</string>
@@ -494,7 +494,7 @@
 	<string name="i2p_direct_reseed_warning_message">သင်ရှိသည့်နေရာတွင် Tor ပိတ်ဆို့ခံရမှသာ ဤအရာကို ဖွင့်ပါ။ ၎င်းကို ဖွင့်ထားပြီး I2P စတင်သည့်အခါ Tor ချိတ်ဆက်၍ မရပါက Zerion သည် လက်မှတ်စစ်ဆေးမှုများနှင့်အတူ လူသိများသော I2P စတင်ရေး ဟို့စ်အနည်းငယ်ကို HTTPS ဖြင့် တိုက်ရိုက် ဆက်သွယ်သည်။ ထိုသို့ ချိတ်ဆက်မှုတိုင်းသည် ဤစက်က I2P သုံးနေကြောင်း ထိုဟို့စ်များကို ပြသည်။ စတင်ပြီးနောက် I2P သည် ကိုယ်တိုင် အလုပ်လုပ်ပြီး Tor အလုပ်လုပ်သမျှ Zerion က Tor ကို ဆက်သုံးသည်။ သင်ပိတ်သည်အထိ ဤအရာ ဖွင့်လျက် ရှိမည်။</string>
 	<string name="i2p_direct_reseed_warning_title">Tor မသုံးဘဲ I2P ကို စတင်မလား?</string>
 	<string name="i2p_enable_warning_confirm">I2P ကို ဖွင့်မည်</string>
-	<string name="i2p_enable_warning_message">I2P သည် Tor နှင့်အတူ လည်ပတ်သော ဒုတိယ အမည်ဝှက်ကွန်ယက် ဖြစ်သည်။ Tor နှင့် မတူဘဲ I2P က သင့် IP လိပ်စာကို မဝှက်ပါ။ သင့်ကွန်ယက် သို့မဟုတ် အင်တာနက်ဝန်ဆောင်သူသည် ဤစက်က I2P သုံးနေကြောင်း မြင်နိုင်သော်လည်း အကြောင်းအရာကို မမြင်နိုင်ပါ။ Tor ဆက်ဖွင့်ထားမည်။ သင့်ကွန်ယက်က ဤအရာကို မြင်ခြင်းကို လက်ခံနိုင်မှသာ I2P ကို ဖွင့်ပါ။</string>
+	<string name="i2p_enable_warning_message">I2P သည် Tor နှင့်အတူ လည်ပတ်သော ဒုတိယ အမည်ဝှက်ကွန်ရက် ဖြစ်သည်။ Tor နှင့် မတူဘဲ I2P က သင့် IP လိပ်စာကို မဝှက်ပါ။ သင့်ကွန်ရက် သို့မဟုတ် အင်တာနက်ဝန်ဆောင်သူသည် ဤစက်က I2P သုံးနေကြောင်း မြင်နိုင်သော်လည်း အကြောင်းအရာကို မမြင်နိုင်ပါ။ Tor ဆက်ဖွင့်ထားမည်။ သင့်ကွန်ရက်က ဤအရာကို မြင်ခြင်းကို လက်ခံနိုင်မှသာ I2P ကို ဖွင့်ပါ။</string>
 	<string name="i2p_enable_warning_title">I2P ကို ဖွင့်မလား?</string>
 	<string name="i2p_info_message">I2P သည် ရောက်တာ ပါဝင်ပြီးသား၊ Tor အစား သုံးနိုင်သော အခြား အမည်ဝှက် ကွန်ရက်တစ်ခု ဖြစ်သည်။ Tor သည် သင်၏ အခြေခံ ကွန်ရက်အဖြစ် ဖွင့်ထားဆဲ ဖြစ်ပြီး I2P သည် ရွေးချယ်နိုင်သော အပိုတစ်ခု ဖြစ်သည်။</string>
 	<string name="i2p_toggle_summary">I2P ကွန်ရက်မှတစ်ဆင့်လည်း လမ်းကြောင်းပေးမည်</string>
@@ -559,7 +559,7 @@
 	<string name="tor_hidden_services_clock_skew">သင့်စက်၏ နာရီ မှားနေသဖြင့် Tor သည် သင့်လိပ်စာကို ထုတ်ပြန်၍ မရပါ။ ရက်စွဲ၊ အချိန်နှင့် အချိန်ဇုန်ကို အလိုအလျောက် သတ်မှတ်ပြီးနောက် ပြန်ချိတ်ဆက်ပါ။</string>
 	<string name="tor_hidden_services_connecting">Tor onion ဝန်ဆောင်မှုများသို့ ချိတ်ဆက်နေသည်…</string>
 	<string name="tor_hidden_services_publishing">သင့်လိပ်စာကို Tor ကွန်ရက်တွင် ထုတ်ပြန်နေသည်…</string>
-	<string name="tor_info_message">Zerion သည် အွန်လိုင်း မက်ဆေ့ချ်ပို့ခြင်းအားလုံးကို Tor ကွန်ယက်မှတစ်ဆင့် ပို့သည်။ အနီးရှိ အဆက်အသွယ်များနှင့် Bluetooth ချိတ်ဆက်မှုများနှင့် သင်စီစဉ်ထားလျှင် တိုက်ရိုက် သို့မဟုတ် ပြည်တွင်း ပိုက်ဆံအိတ်နိုဒ်တို့သည် Tor မသုံးပါ။\n\nအလိုအလျောက်မုဒ်သည် သင့် SIM ကတ် သို့မဟုတ် မိုဘိုင်းကွန်ယက်မှ၊ SIM ကတ် မရှိလျှင် ဖုန်း၏ ဘာသာစကား ဆက်တင်မှ သင့်နိုင်ငံကို ခန့်မှန်းသည်။ Tor ကို ပိတ်ဆို့ကြောင်း လူသိများသော နိုင်ငံများတွင် ပါလာသော obfs4 ချိတ်ဆက်တံတားများနှင့် ရိုးရိုး ချိတ်ဆက်တံတားများကို သုံးသည်။ ချိတ်ဆက်တံတားများသည် Tor သုံးနေကြောင်း သင့်ကွန်ယက်မှ ဝှက်ပေးသော်လည်း တချို့တွင် အခြားပါဝင်သူများ ပါလာသည်။ Snowflake ချိတ်ဆက်တံတားများသည် အကြောင်းအရာ ဖြန့်ဖြူးရေး ကွန်ယက်မှတစ်ဆင့် ကြားခံသို့ ရောက်ပြီး အများသုံး STUN ဝန်ဆောင်မှုများကို သင့်လိပ်စာ မေးကာ သင့်ဒေတာကို သင့် IP လိပ်စာကို မြင်နိုင်သော စေတနာ့ဝန်ထမ်း ပရောက်ဆီများမှတစ်ဆင့် သယ်ဆောင်သည်။ Meek ချိတ်ဆက်တံတားများသည် အကြောင်းအရာ ဖြန့်ဖြူးရေး ကွန်ယက်မှတစ်ဆင့် သွားသည်။ ထိုနှစ်မျိုးကို သင်က မေးခွန်းတစ်ခုကို သဘောတူပြီးမှသာ သုံးပြီး အဖြေကို အကူဝန်ဆောင်မှုများ အောက်တွင် ပြောင်းနိုင်သည်။ ချိတ်ဆက်တံတားများကို လုံးဝ ရှောင်ရန် \'Tor ကွန်ယက်အား ချိတ်ဆက်တံတားများမပါဘဲ အသုံးပြုမည်\' ကို ရွေးပါ၊ သို့မဟုတ် ကိုယ်ပိုင် ချိတ်ဆက်တံတားများ ထည့်ပါ။</string>
+	<string name="tor_info_message">Zerion သည် အွန်လိုင်း မက်ဆေ့ချ်ပို့ခြင်းအားလုံးကို Tor ကွန်ရက်မှတစ်ဆင့် ပို့သည်။ အနီးရှိ အဆက်အသွယ်များသို့ Bluetooth ချိတ်ဆက်မှုများနှင့် သင်စီစဉ်ထားလျှင် တိုက်ရိုက် သို့မဟုတ် ဒေသတွင်း ပိုက်ဆံအိတ်နိုဒ်တို့သည် Tor မသုံးပါ။\n\nအလိုအလျောက်မုဒ်သည် သင့် SIM ကတ် သို့မဟုတ် မိုဘိုင်းကွန်ရက်မှ၊ SIM ကတ် မရှိလျှင် ဖုန်း၏ ဘာသာစကား ဆက်တင်မှ သင့်နိုင်ငံကို ခန့်မှန်းသည်။ Tor ကို ပိတ်ဆို့ကြောင်း လူသိများသော နိုင်ငံများတွင် ပါလာသော obfs4 ချိတ်ဆက်တံတားများနှင့် ရိုးရိုး ချိတ်ဆက်တံတားများကို သုံးသည်။ ချိတ်ဆက်တံတားများသည် Tor သုံးနေကြောင်း သင့်ကွန်ရက်မှ ဝှက်ပေးသော်လည်း တချို့တွင် အခြားပါဝင်သူများ ပါလာသည်။ Snowflake ချိတ်ဆက်တံတားများသည် အကြောင်းအရာ ဖြန့်ဖြူးရေး ကွန်ရက်မှတစ်ဆင့် ကြားခံသို့ ရောက်ပြီး အများသုံး STUN ဝန်ဆောင်မှုများကို သင့်လိပ်စာ မေးကာ သင့်ဒေတာကို သင့် IP လိပ်စာကို မြင်နိုင်သော စေတနာ့ဝန်ထမ်း ပရောက်ဆီများမှတစ်ဆင့် သယ်ဆောင်သည်။ Meek ချိတ်ဆက်တံတားများသည် အကြောင်းအရာ ဖြန့်ဖြူးရေး ကွန်ရက်မှတစ်ဆင့် သွားသည်။ ထိုနှစ်မျိုးကို သင်က မေးခွန်းတစ်ခုကို သဘောတူပြီးမှသာ သုံးပြီး အဖြေကို အကူဝန်ဆောင်မှုများ အောက်တွင် ပြောင်းနိုင်သည်။ ချိတ်ဆက်တံတားများကို လုံးဝ ရှောင်ရန် \'Tor ကွန်ယက်အား ချိတ်ဆက်တံတားများမပါဘဲ အသုံးပြုမည်\' ကို ရွေးပါ၊ သို့မဟုတ် ကိုယ်ပိုင် ချိတ်ဆက်တံတားများ ထည့်ပါ။</string>
 	<string name="tor_onion_copied">Onion လိပ်စာကို မိတ္တူကူးပြီးပါပြီ</string>
 	<string name="tor_onion_copy">မိတ္တူကူးရန်</string>
 	<string name="tor_onion_share_label">Zerion onion လိပ်စာ</string>
@@ -685,7 +685,7 @@
 	<string name="wallet_err_balance_after_fee">အခကြေးငွေ နုတ်ပြီးနောက် ပို့ရန် လက်ကျန်ငွေ နည်းလွန်းသည်</string>
 	<string name="wallet_err_dust">ပမာဏသည် dust ကန့်သတ်ချက်ထက် နည်းနေသည်</string>
 	<string name="wallet_err_insufficient">ပမာဏနှင့် အခကြေးငွေ ပေါင်းအတွက် လက်ကျန်ငွေ မလုံလောက်ပါ</string>
-	<string name="wallet_err_fee_too_low">ကြေးသည် ကွန်ယက်၏ အနိမ့်ဆုံးထက် နိမ့်နေသည်</string>
+	<string name="wallet_err_fee_too_low">အခကြေးငွေသည် ကွန်ရက်၏ အနိမ့်ဆုံးထက် နိမ့်နေသည်</string>
 	<string name="wallet_err_oracle_unreachable">Tor မှတစ်ဆင့် စကင်ဖတ်ရာ ရင်းမြစ်ကို ဆက်သွယ်၍ မရပါ</string>
 	<string name="wallet_err_sp_self_check">Silent Payments ကိုယ်တိုင်စစ်ဆေးမှု မအောင်မြင်ပါ</string>
 	<string name="wallet_err_sp_none">မသုံးရသေးသော Silent Payments ကို ရှာမတွေ့ပါ</string>
@@ -2054,7 +2054,7 @@
 	<string name="wallet_xmr_node_saved">Node ကို အပ်ဒိတ်လုပ်ပြီးပါပြီ။ ပိုက်ဆံအိတ် နောက်တစ်ကြိမ် စင့်ခ်လုပ်သည့်အခါ အသက်ဝင်မည်။</string>
 	<string name="wallet_xmr_node_onion_note">Onion လိပ်စာများကို Tor က အထောက်အထား စစ်ဆေးသည်။ အခြား အများသုံး လိပ်စာ မည်သည်ကိုမဆို စစ်ဆေးခြင်း မရှိသဖြင့် သင့်အတည်ပြုချက် လိုအပ်သည်။ Tor သည် ဒေသတွင်း လိပ်စာများသို့ မချိတ်ဆက်သောကြောင့် သင့်ကိုယ်ပိုင် ကွန်ရက်ပေါ်ရှိ node သည် တိုက်ရိုက် ချိတ်ဆက်မှု မုဒ်တွင်သာ အလုပ်လုပ်သည်။</string>
 	<string name="wallet_xmr_node_unverified_title">အထောက်အထား စစ်ဆေးမထားသော ချိတ်ဆက်မှု</string>
-	<string name="wallet_xmr_node_unverified_warning">ဤနိုဒ်သည် onion လိပ်စာ မဟုတ်ပါ။ Tor က သင့် IP လိပ်စာကို ၎င်းထံမှ ဝှက်ပေးသော်လည်း ၎င်းနှင့် ချိတ်ဆက်မှုကို အထောက်အထားမစစ်ပါ။ အန္တရာယ်ရှိသော Tor ထွက်ပေါက်နိုဒ်က အခြားနိုဒ်တစ်ခုကို အစားထိုးနိုင်ပြီး ငွေလွှဲမှုများကို ဝှက်ခြင်း သို့မဟုတ် နှောင့်နှေးစေခြင်းနှင့် သင်သုံးသော output များကို မြင်ခြင်း ဖြစ်နိုင်သည်။ သင့်သော့များသည် ဤစက်ပေါ်တွင် ကျန်ရှိသည်။ နိုဒ်တွင် onion လိပ်စာ ရှိလျှင် ၎င်းကို သုံးပါ။</string>
+	<string name="wallet_xmr_node_unverified_warning">ဤနိုဒ်သည် onion လိပ်စာ မဟုတ်ပါ။ Tor က သင့် IP လိပ်စာကို ၎င်းထံမှ ဝှက်ပေးသော်လည်း ၎င်းနှင့် ချိတ်ဆက်မှုကို အထောက်အထားမစစ်ပါ။ အန္တရာယ်ရှိသော Tor ထွက်ပေါက်နိုဒ်က အခြားနိုဒ်တစ်ခုကို အစားထိုးနိုင်ပြီး ငွေလွှဲမှုများကို ဝှက်ခြင်း သို့မဟုတ် နှောင့်နှေးစေခြင်းနှင့် သင်သုံးသော output များကို မြင်ခြင်း ဖြစ်နိုင်သည်။ သင့်ကီးများသည် ဤစက်ပေါ်တွင် ကျန်ရှိသည်။ နိုဒ်တွင် onion လိပ်စာ ရှိလျှင် ၎င်းကို သုံးပါ။</string>
 	<string name="wallet_xmr_node_unverified_accept">နားလည်ပါသည်၊ ဤ node ကို သုံးမည်</string>
 	<string name="wallet_xmr_node_paused_title">သင့် node ကို အသုံးမပြုသေးပါ</string>
 	<string name="wallet_xmr_node_paused_message">သင့် node %1$s သည် onion လိပ်စာ မဟုတ်ဘဲ ၎င်းနှင့် ချိတ်ဆက်မှုကို အထောက်အထား စစ်ဆေးခြင်း မရှိသောကြောင့် သင် အတည်ပြုသည်အထိ ၎င်းကို မသုံးပါ။ ထိုအချိန်အထိ ပိုက်ဆံအိတ်သည် စိစစ်ထားသော Tor node များကို သုံးမည်၊ သို့မဟုတ် Monero စင့်ခ်ကို ရပ်နိုင်သည်။</string>
@@ -2130,7 +2130,7 @@
 	<string name="wallet_routing_local">ကိုယ်ပိုင် ဒေသတွင်း node</string>
 	<string name="wallet_routing_enable_direct">တိုက်ရိုက် ချိတ်ဆက်မှုကို ဖွင့်မည်</string>
 	<string name="wallet_routing_changed">ကွန်ရက် လမ်းကြောင်းကို အပ်ဒိတ်လုပ်ပြီးပါပြီ</string>
-	<string name="wallet_routing_direct_warning">တိုက်ရိုက်ချိတ်ဆက်မှုများက သင့် IP လိပ်စာကို Electrum နိုဒ်သို့ ပေါ်စေပြီး သင့်ကွန်ယက်၏ DNS ဖြေရှင်းကိရိယာအား သင်ရှာသော နိုဒ်ကို မြင်စေကာ ပိုက်ဆံအိတ် လှုပ်ရှားမှုကို ဆက်စပ်ရန် လွယ်စေနိုင်သည်။ Zerion သည် ကိုယ်ရေးလုံခြုံမှုအတွက် Tor ကို အကြံပြုသည်။</string>
+	<string name="wallet_routing_direct_warning">တိုက်ရိုက်ချိတ်ဆက်မှုများက သင့် IP လိပ်စာကို Electrum နိုဒ်သို့ ပေါ်စေပြီး သင့်ကွန်ရက်၏ DNS ဖြေရှင်းကိရိယာအား သင်ရှာသော နိုဒ်ကို မြင်စေကာ ပိုက်ဆံအိတ် လှုပ်ရှားမှုကို ဆက်စပ်ရန် လွယ်စေနိုင်သည်။ Zerion သည် ကိုယ်ရေးလုံခြုံမှုအတွက် Tor ကို အကြံပြုသည်။</string>
 	<string name="wallet_amount_invalid">မှန်ကန်သော ပမာဏကို ထည့်ပါ</string>
 	<string name="wallet_pending">ဆိုင်းငံ့ထားသည်</string>
 	<string name="wallet_confirmations">အတည်ပြုချက် %1$d ခု</string>
@@ -2191,7 +2191,7 @@
 	<string name="wallet_send_bad_address">Bitcoin လိပ်စာ မမှန်ကန်ပါ</string>
 	<string name="wallet_receive_new">လိပ်စာ အသစ်</string>
 	<string name="wallet_node_hint">နိုဒ်ကို သုံးရန် နှိပ်ပါ။ စိတ်ကြိုက်နိုဒ်ကို ဖယ်ရှားရန် ဖိနှိပ်ထားပါ။</string>
-	<string name="wallet_node_add_hint">Electrum နိုဒ်တစ်ခု ထည့်ပါ။ .onion လိပ်စာသည် ထွက်ပေါက်နိုဒ်မပါဘဲ Tor မှတစ်ဆင့် ချိတ်ဆက်သည်။ ကိုယ်ပိုင်လိပ်စာ (192.168.x, 10.x) သည် သင့်ပြည်တွင်းကွန်ယက်ပေါ်တွင် ချိတ်ဆက်သည်။ အခြားအားလုံးသည် Tor မှတစ်ဆင့် TLS သုံးသည်။</string>
+	<string name="wallet_node_add_hint">Electrum နိုဒ်တစ်ခု ထည့်ပါ။ .onion လိပ်စာသည် ထွက်ပေါက်နိုဒ်မပါဘဲ Tor မှတစ်ဆင့် ချိတ်ဆက်သည်။ သီးသန့် လိပ်စာ (192.168.x, 10.x) သည် သင့်ဒေသတွင်း ကွန်ရက်ပေါ်တွင် ချိတ်ဆက်သည်။ အခြားအားလုံးသည် Tor မှတစ်ဆင့် TLS သုံးသည်။</string>
 	<string name="wallet_node_mode_onion">Onion</string>
 	<string name="wallet_node_mode_tls">TLS</string>
 	<string name="wallet_node_mode_local">ဒေသတွင်း</string>
@@ -2764,8 +2764,8 @@
 	<string name="tor_debug_country_title">ဟန်ဆောင် နိုင်ငံ (စမ်းသပ်ဗားရှင်းအတွက်သာ)</string>
 	<string name="tor_debug_country_none">ပြောင်းလဲမှု မရှိ</string>
 	<string name="tor_debug_country_hint">စာလုံးနှစ်လုံး ကုဒ်၊ သို့မဟုတ် မပြောင်းလဲလိုပါက ဗလာထားပါ</string>
-	<string name="tor_hidden_services_entry_relay_now">Tor ချိတ်ဆက်ထားသော်လည်း ၎င်း၏ ဝင်ပေါက်နိုဒ်သည် မိနစ်အနည်းငယ်ကြာ ချိတ်ဆက်မှုအများစုတွင် မအောင်မြင်ဖြစ်နေသဖြင့် အဆက်အသွယ်များ သင့်ထံ မရောက်နိုင်ပေ။ ၎င်းသည် နှေးသော သို့မဟုတ် အလုပ်များသော ကွန်ယက်တွင် ဖြစ်လေ့ရှိပြီး ပုံမှန်အားဖြင့် ကိုယ်တိုင် ပြေလည်သွားတတ်သည်။ ဆက်ဖြစ်နေလျှင် ဆက်တင်များ၊ ချိတ်ဆက်မှုများတွင် အခြားကွန်ယက် သို့မဟုတ် ချိတ်ဆက်တံတားများ စမ်းကြည့်ပါ။</string>
-	<string name="tor_hidden_services_entry_relay_bridges">Tor ချိတ်ဆက်ထားသော်လည်း ၎င်း၏ ဝင်ပေါက်နိုဒ်သည် မိနစ်အနည်းငယ်ကြာ ချိတ်ဆက်မှုအများစုတွင် မအောင်မြင်ဖြစ်နေသဖြင့် အဆက်အသွယ်များ သင့်ထံ မရောက်နိုင်ပေ။ ၎င်းသည် နှေးသော သို့မဟုတ် အလုပ်များသော ကွန်ယက်တွင် ဖြစ်လေ့ရှိပြီး ပုံမှန်အားဖြင့် ကိုယ်တိုင် ပြေလည်သွားတတ်သည်။ ဆက်ဖြစ်နေလျှင် ဆက်တင်များ၊ ချိတ်ဆက်မှုများတွင် အခြားကွန်ယက် သို့မဟုတ် အခြား ချိတ်ဆက်တံတားတစ်ခု စမ်းကြည့်ပါ။</string>
+	<string name="tor_hidden_services_entry_relay_now">Tor ချိတ်ဆက်ထားသော်လည်း ၎င်း၏ ဝင်ပေါက်နိုဒ်သည် မိနစ်အနည်းငယ်ကြာ ချိတ်ဆက်မှုအများစုတွင် မအောင်မြင်ဖြစ်နေသဖြင့် အဆက်အသွယ်များ သင့်ထံ မရောက်နိုင်ပေ။ ၎င်းသည် နှေးသော သို့မဟုတ် အလုပ်များသော ကွန်ရက်တွင် ဖြစ်လေ့ရှိပြီး ပုံမှန်အားဖြင့် ကိုယ်တိုင် ပြေလည်သွားတတ်သည်။ ဆက်ဖြစ်နေလျှင် ဆက်တင်များ၊ ချိတ်ဆက်မှုများတွင် အခြားကွန်ရက် သို့မဟုတ် ချိတ်ဆက်တံတားများ စမ်းကြည့်ပါ။</string>
+	<string name="tor_hidden_services_entry_relay_bridges">Tor ချိတ်ဆက်ထားသော်လည်း ၎င်း၏ ဝင်ပေါက်နိုဒ်သည် မိနစ်အနည်းငယ်ကြာ ချိတ်ဆက်မှုအများစုတွင် မအောင်မြင်ဖြစ်နေသဖြင့် အဆက်အသွယ်များ သင့်ထံ မရောက်နိုင်ပေ။ ၎င်းသည် နှေးသော သို့မဟုတ် အလုပ်များသော ကွန်ရက်တွင် ဖြစ်လေ့ရှိပြီး ပုံမှန်အားဖြင့် ကိုယ်တိုင် ပြေလည်သွားတတ်သည်။ ဆက်ဖြစ်နေလျှင် ဆက်တင်များ၊ ချိတ်ဆက်မှုများတွင် အခြားကွန်ရက် သို့မဟုတ် အခြား ချိတ်ဆက်တံတားတစ်ခု စမ်းကြည့်ပါ။</string>
 	<string name="contact_connection_tor_entry_relay_now">Tor ချိတ်ဆက်ထားသော်လည်း ၎င်း၏ ဝင်ပေါက်နိုဒ်သည် မိနစ်အနည်းငယ်ကြာ ချိတ်ဆက်မှုအများစုတွင် မအောင်မြင်ဖြစ်နေသည်။ ပုံမှန်အားဖြင့် ၎င်းသည် ကိုယ်တိုင် ပြေလည်သွားတတ်သည်။</string>
 	<string name="channels_post_comments_count">မှတ်ချက် %1$d</string>
 	<string name="channels_post_disappears">%1$s ပျောက်ကွယ်မည်</string>
@@ -2869,7 +2869,7 @@
 	<string name="bridges_status_automatic">အလိုအလျောက်</string>
 	<string name="bridges_status_with">ချိတ်ဆက်တံတားပါသော Tor</string>
 	<string name="bridges_status_without">ချိတ်ဆက်တံတားမပါသော Tor</string>
-	<string name="bridges_helper_about">Snowflake ကို စေတနာ့ဝန်ထမ်းများက လည်ပတ်ပြီး meek သည် cloud ဝန်ဆောင်မှုပေးသူကြီးတစ်ခုမှတစ်ဆင့် သွားသည်။ အကူဝန်ဆောင်မှုကို Tor သို့ ရောက်ရန်သာ သုံးပြီး သင့်မက်ဆေ့ချ်များကို မမြင်ရပါ။</string>
+	<string name="bridges_helper_about">Snowflake ကို စေတနာ့ဝန်ထမ်းများက လည်ပတ်ပြီး meek သည် ကလောက် ဝန်ဆောင်မှုပေးသူကြီးတစ်ခုမှတစ်ဆင့် သွားသည်။ အကူဝန်ဆောင်မှုကို Tor သို့ ရောက်ရန်သာ သုံးပြီး ၎င်းက သင့်မက်ဆေ့ချ်များကို မမြင်နိုင်ပါ။</string>
 	<string name="bridges_save">ချိတ်ဆက်တံတားများ သိမ်းမည်</string>
 	<string name="updates_title">အပ်ဒိတ်များ</string>
 	<string name="updates_row_summary">ဗားရှင်းနှင့် အပ်ဒိတ် စစ်ဆေးမှုများ</string>
@@ -2906,7 +2906,7 @@
 	<string name="cl_call_locked_note">သင် သော့ဖွင့်သည်အထိ ခေါ်ဆိုသူ၏ အမည်ကို ဝှက်ထားမည်။</string>
 	<string name="cl_call_end">ဖြတ်မည်</string>
 	<string name="cl_call_camera">ကင်မရာ</string>
-	<string name="cl_call_video_beta">ဗီဒီယို၊ beta</string>
+	<string name="cl_call_video_beta">ဗီဒီယို၊ စမ်းသပ်ဆဲ</string>
 	<string name="cl_call_voice_only">အသံသာ</string>
 	<string name="cl_pair_pill">လူကိုယ်တိုင် တွဲချိတ်ခြင်း</string>
 	<string name="cl_pair_heading">လူကိုယ်တိုင် တွေ့ပါ။\nတစ်ယောက်ကိုတစ်ယောက် စကင်ဖတ်ပါ။</string>
@@ -2958,7 +2958,7 @@
 	<string name="sy_backup_saved_vault_title">လုံခြုံသေတ္တာသည် ဤဖိုင်ထဲတွင် မပါပါ</string>
 	<string name="sy_backup_saved_vault_body">ဤအရန်သိမ်းဆည်းမှုတွင် သင့်အကောင့်၊ အဆက်အသွယ်များနှင့် မက်ဆေ့ချ်များ ပါဝင်သော်လည်း သင့်လုံခြုံသေတ္တာ အရာများ မပါဝင်ပါ။ လုံခြုံသေတ္တာကို အသုံးပြုပါက လုံခြုံသေတ္တာ စခရင်မှ သီးခြား ထုတ်ယူပါ။</string>
 	<string name="sy_transfer_old_phone">ဖုန်းအဟောင်း</string>
-	<string name="sy_transfer_code_warning_title">ကုဒ် မကိုက်ညီဘူးလား?</string>
+	<string name="sy_transfer_code_warning_title">ကုဒ် မကိုက်ညီပါသလား?</string>
 	<string name="sy_transfer_code_warning_body">ဤနေရာတွင် ရပ်ပါ။ ဖုန်းအသစ်က သင်ရိုက်ထည့်ခဲ့သော ကုဒ်ကို ပြမှသာ အကောင့်ကို ပို့ပါ။</string>
 	<string name="sy_transfer_moving_title">သင့်အကောင့်ကို ရွှေ့နေသည်</string>
 	<string name="sy_transfer_keep_open">ဖုန်းနှစ်လုံးစလုံးကို ဖွင့်ထားပါ</string>
@@ -3018,7 +3018,7 @@
 	<string name="hm_doze_allowed_title">ခွင့်ပြုထားသည်</string>
 	<string name="hm_doze_allowed_body">ဖုန်း အိပ်နေစဉ် Zerion ချိတ်ဆက်ထားသဖြင့် မက်ဆေ့ချ်များ ရောက်ရှိနိုင်သည်။</string>
 	<string name="hm_doze_denied_title">ခွင့်မပြုထားပါ</string>
-	<string name="hm_doze_denied_body">Android သည် နောက်ခံတွင် Zerion ကို ရပ်နိုင်သည်။ ထိုအခါ Zerion ကို ပြန်ဖွင့်သောအခါ မက်ဆေ့ချ်များ ဝင်လာမည်။</string>
+	<string name="hm_doze_denied_body">Android သည် နောက်ခံတွင် Zerion ကို ရပ်နိုင်သည်။ ထိုသို့ဖြစ်လျှင် Zerion ကို ပြန်ဖွင့်မှသာ မက်ဆေ့ချ်များ ဝင်လာမည်။</string>
 	<string name="hm_doze_current">လက်ရှိ ဆက်တင်</string>
 	<string name="hm_doze_cost_title">ဘက်ထရီ အနည်းငယ် သုံးသည်</string>
 	<string name="hm_doze_cost_body">ချိတ်ဆက်ထားခြင်းသည် မည်သူမျှ စာမရေးချိန်တွင်ပင် ဘက်ထရီနှင့် ဒေတာ အနည်းငယ်ကို သုံးသည်။ ၎င်းကို နောက်ပိုင်းတွင် Zerion အတွက် Android ဘက်ထရီ ဆက်တင်များတွင် ပြောင်းနိုင်သည်။</string>
@@ -3028,10 +3028,10 @@
 	<string name="hm_doze_done">ပြီးပါပြီ</string>
 	<string name="hm_hardened_pill">တင်းကျပ် လုံခြုံရေး မုဒ် ဖွင့်ထားသည်</string>
 	<string name="hm_hardened_body">တင်းကျပ် လုံခြုံရေး မုဒ် ဖွင့်ထားပြီး ဤစက်တွင် ပြုပြင်ပြောင်းလဲခံရနိုင်သည့် လက္ခဏာများ တွေ့ရသည်။</string>
-	<string name="hm_check_verified_boot">Verified boot</string>
-	<string name="hm_check_bootloader">Bootloader</string>
+	<string name="hm_check_verified_boot">အတည်ပြုထားသော စက်စတင်မှု (Verified boot)</string>
+	<string name="hm_check_bootloader">စက်စတင်စနစ် (Bootloader)</string>
 	<string name="hm_check_root">Root ဝင်ရောက်ခွင့်</string>
-	<string name="hm_check_debugger">Debugger</string>
+	<string name="hm_check_debugger">အမှားရှာစနစ် (Debugger)</string>
 	<string name="hm_check_signature">အက်ပ် လက်မှတ်</string>
 	<string name="hm_check_other">စစ်ဆေးချက်</string>
 	<string name="hm_what_to_do">ဘာလုပ်ရမလဲ</string>
@@ -3130,13 +3130,13 @@
 	<string name="vt_home_subtitle">ဤဖုန်းတွင် ကုဒ်ဝှက်ထားသည်</string>
 	<string name="vt_home_autolock">အလိုအလျောက် သော့ခတ်ခြင်း၊ %1$s</string>
 	<string name="vt_home_wallets_title">ပိုက်ဆံအိတ်များ</string>
-	<string name="vt_home_wallets_note">ကိုယ်တိုင်ထိန်းသိမ်းခြင်း: သော့များသည် ဤဖုန်းပေါ်တွင် ကျန်ရှိသည်။ Zerion က သင့်ငွေများကို မရယူနိုင်ပါ၊ ပြန်လည်ရယူပေး၍လည်း မရပါ။</string>
+	<string name="vt_home_wallets_note">ကိုယ်တိုင်ထိန်းသိမ်းခြင်း: ကီးများသည် ဤဖုန်းပေါ်တွင် ကျန်ရှိသည်။ Zerion က သင့်ငွေများကို မရယူနိုင်ပါ၊ ပြန်လည်ရယူပေး၍လည်း မရပါ။</string>
 	<string name="vt_self_custody">ကိုယ်တိုင် ထိန်းသိမ်းမှု</string>
-	<string name="vt_chooser_subtitle">သော့များကို ဤဖုန်းပေါ်တွင် ဖန်တီးပြီး သိမ်းထားသည်။</string>
+	<string name="vt_chooser_subtitle">ကီးများကို ဤဖုန်းပေါ်တွင် ဖန်တီးပြီး သိမ်းထားသည်။</string>
 	<string name="vt_chooser_bitcoin_about">ပိုက်ဆံအိတ်တွင် မပြောင်းလျှင် Tor မှတစ်ဆင့် ချိတ်ဆက်သည်။ ငွေပေးချေသည်အထိ သို့မဟုတ် လိပ်စာအသစ်ကို နှိပ်သည်အထိ လက်ခံလိပ်စာတစ်ခုတည်းကို ထားသည်။</string>
-	<string name="vt_chooser_monero_about">စကားလုံး 25 လုံးပါ ပြန်လည်ရယူရေး စကားစု။ Monero node နှင့် စင့်ခ်လုပ်သည်။</string>
-	<string name="vt_chooser_monero_about_tor">စကားလုံး 25 လုံးပါ ပြန်လည်ရယူရေး စကားစု။ Tor မှတစ်ဆင့် Monero node နှင့် စင့်ခ်လုပ်သည်။</string>
-	<string name="vt_chooser_monero_about_direct">စကားလုံး 25 လုံးပါ ပြန်လည်ရယူရေး စကားစု။ သင် သတ်မှတ်ထားသော Monero node နှင့် Tor မပါဘဲ စင့်ခ်လုပ်သည်။</string>
+	<string name="vt_chooser_monero_about">စကားလုံး 25 လုံးပါ ပြန်လည်ရယူရေး စကားစု။ Monero နိုဒ်နှင့် စင့်ခ်လုပ်သည်။</string>
+	<string name="vt_chooser_monero_about_tor">စကားလုံး 25 လုံးပါ ပြန်လည်ရယူရေး စကားစု။ Tor မှတစ်ဆင့် Monero နိုဒ်နှင့် စင့်ခ်လုပ်သည်။</string>
+	<string name="vt_chooser_monero_about_direct">စကားလုံး 25 လုံးပါ ပြန်လည်ရယူရေး စကားစု။ သင် သတ်မှတ်ထားသော Monero နိုဒ်နှင့် Tor မပါဘဲ စင့်ခ်လုပ်သည်။</string>
 	<string name="vt_custody_title">Zerion သည် သင့်ငွေများကို ဘယ်တော့မှ မထိန်းသိမ်းပါ</string>
 	<string name="vt_custody_body">ဖုန်းနှင့် ပြန်လည်ရယူရေး စကားစုကို ဆုံးရှုံးပါက ငွေများ ဆုံးရှုံးသွားမည်။</string>
 	<string name="vt_create_title">ဤပိုက်ဆံအိတ်ကို ကာကွယ်ပါ</string>
@@ -3146,7 +3146,7 @@
 	<string name="vt_create_info_bitcoin">ဖန်တီးမည် ကို နှိပ်ပြီးနောက် ပြန်လည်ရယူရေး စကားစုကို ပြမည်။ ၎င်းကို ရေးမှတ်ထားပါ၊ ၎င်းသည် တစ်ခုတည်းသော အရန်သိမ်းဆည်းမှု ဖြစ်သည်။</string>
 	<string name="vt_network_btc_tor">Bitcoin၊ Tor မှတစ်ဆင့်</string>
 	<string name="vt_network_btc_direct">Bitcoin၊ တိုက်ရိုက် ချိတ်ဆက်မှု</string>
-	<string name="vt_network_btc_local">Bitcoin၊ ကိုယ်ပိုင် local node</string>
+	<string name="vt_network_btc_local">Bitcoin၊ ကိုယ်ပိုင် ဒေသတွင်း နိုဒ်</string>
 	<string name="vt_network_xmr_tor">Monero၊ Tor မှတစ်ဆင့်</string>
 	<string name="vt_network_xmr_direct">Monero၊ Tor မပါသော တိုက်ရိုက် ချိတ်ဆက်မှု</string>
 	<string name="vt_wallet_connecting">ချိတ်ဆက်နေသည်…</string>
@@ -3165,7 +3165,7 @@
 	<string name="vt_gallery_videos">ဗီဒီယိုများ</string>
 	<string name="vt_doc_type_size">%1$s၊ %2$s</string>
 	<plurals name="cl_requests_pending_count">
-		<item quantity="other">ဆိုင်းငံ့ထားသည် %d ခု</item>
+		<item quantity="other">ဆိုင်းငံ့ထားသော %d ခု</item>
 	</plurals>
 	<plurals name="sy_renewal_waiting_on">
 		<item quantity="other">အဆက်အသွယ် %d ဦးကို စောင့်နေသည်</item>
@@ -3186,7 +3186,7 @@
 		<item quantity="other">ချန်နယ် %d ခု</item>
 	</plurals>
 	<plurals name="hm_count_owned">
-		<item quantity="other">သင်ပိုင်သည် %d ခု</item>
+		<item quantity="other">သင်ပိုင်သော %d ခု</item>
 	</plurals>
 	<plurals name="ch_media_count_photos">
 		<item quantity="other">ဓာတ်ပုံ %d ပုံ</item>
@@ -3240,7 +3240,7 @@
 	<string name="fd_cover_on">ဖွင့်</string>
 	<string name="fd_cover_off_detail">မူရင်းအားဖြင့် ပိတ်ထားသည်။ ချိတ်ဆက်မှုများ တွင် ဖွင့်နိုင်သည်။</string>
 	<string name="fd_cover_on_short">ဖွင့်ထားသော ချိတ်ဆက်မှုတိုင်းပေါ်တွင် %1$s စက္ကန့်ခန့်တိုင်း ဒေတာအပိုင်း တစ်ခု</string>
-	<string name="fd_cover_on_detail">ဖွင့်ထားစဉ် ဖွင့်ထားသော ချိတ်ဆက်မှုတိုင်းသည် အရွယ်အစားတူ ဒေတာအပိုင်း တစ်ခုကို ဦးတည်ရာ တစ်ဖက်စီတွင် %1$s စက္ကန့်ခန့်တိုင်း သယ်ဆောင်ပြီး မက်ဆေ့ချ်တစ်ခုပြီးနောက် %3$s အတွင်း %2$s စက္ကန့်ခန့်တိုင်း သယ်ဆောင်သည်။ ၎င်းကို ဖွင့်ထားသော အဆက်အသွယ်များနှင့်သာ ဤသို့ ဖြစ်သည်။</string>
+	<string name="fd_cover_on_detail">ဖွင့်ထားစဉ် ဖွင့်ထားသော ချိတ်ဆက်မှုတိုင်းသည် အရွယ်အစားတူ ဒေတာအပိုင်း တစ်ခုကို ဦးတည်ရာ တစ်ဖက်စီတွင် %1$s စက္ကန့်ခန့်တိုင်း သယ်ဆောင်ပြီး မက်ဆေ့ချ်တစ်ခုပြီးနောက် %3$s အတွင်း %2$s စက္ကန့်ခန့်တိုင်း သယ်ဆောင်သည်။ ၎င်းကို သူတို့ဘက်မှလည်း ဖွင့်ထားသော အဆက်အသွယ်များနှင့်သာ ဤသို့ ဖြစ်သည်။</string>
 	<string name="fd_cover_about_title">ဖုံးကွယ်ဒေတာလမ်းကြောင်းက ဘာလုပ်သလဲ</string>
 	<string name="fd_links_label">ဖွင့်ထားသော ချိတ်ဆက်မှုများ</string>
 	<string name="fd_links_detail">ယခု ဖွင့်ထားသည်</string>
@@ -3251,7 +3251,7 @@
 	<string name="fd_keep_price_everyone">အဆက်အသွယ်တိုင်းနှင့် ချိတ်ဆက်မှု ဖွင့်ထားသဖြင့် မက်ဆေ့ချ်များ မြန်မြန် ရောက်သည်။ ဒေတာနှင့် ဘက်ထရီကို အများဆုံး သုံးသည်။</string>
 	<string name="fd_per_contact_label">အဆက်အသွယ်အလိုက်၊ အကောင့်ဝင်ပြီးကတည်းက</string>
 	<string name="fd_per_contact_empty">မည်သည့်အဆက်အသွယ်မျှ ဒေတာ မသုံးရသေးပါ။</string>
-	<string name="fd_contact_row_description">%1$s, %2$s</string>
+	<string name="fd_contact_row_description">%1$s၊ %2$s</string>
 	<string name="gh_create_public_title">အများသုံး</string>
 	<string name="gh_create_public_summary">လင့်ခ်ရှိသူ မည်သူမဆို ဖတ်နိုင်သည်။</string>
 	<string name="gh_create_private_title">သီးသန့်</string>
@@ -3269,8 +3269,8 @@
 	<string name="sp_panic_confirm_title">ထိတ်လန့်ခလုတ်ကို ယခု သုံးမလား?</string>
 	<string name="sp_panic_confirm_sign_out">Zerion က သင့်ကို အကောင့်ထွက်စေပြီး ပိတ်မည်။ သင့်အကောင့်သည် ဤဖုန်းပေါ်တွင် ဆက်ရှိမည်။</string>
 	<string name="sp_panic_confirm_wipe">Zerion က ဤဖုန်းပေါ်ရှိ ပရိုဖိုင်းတိုင်း၊ လုံခြုံသေတ္တာနှင့် ပိုက်ဆံအိတ်များကို ဖျက်ပြီးနောက် ပိတ်မည်။ ဤလုပ်ဆောင်ချက်ကို နောက်ပြန်လုပ်၍ မရပါ။</string>
-	<string name="sp_panic_intro">ဆက်တင်များရှိ ထိတ်လန့်ခလုတ်ကို ဖိထားသည့်အခါ သို့မဟုတ် ထိတ်လန့်ခလုတ် အပ္ပလီကေးရှင်း အလုပ်လုပ်သည့်အခါ Zerion က ဘာလုပ်မည်ကို ရွေးပါ။ USB ထိတ်လန့်ခလုတ်တွင် အောက်ပါ သီးခြား ခလုတ်ရှိသည်။</string>
-	<string name="sp_panic_action_header">ထိတ်လန့်ခလုတ် သို့မဟုတ် ထိတ်လန့် အပ္ပလီကေးရှင်း အလုပ်လုပ်သည့်အခါ</string>
+	<string name="sp_panic_intro">ဆက်တင်များရှိ ထိတ်လန့်ခလုတ်ကို ဖိထားသည့်အခါ သို့မဟုတ် ထိတ်လန့်ခလုတ် အက်ပ် အလုပ်လုပ်သည့်အခါ Zerion က ဘာလုပ်မည်ကို ရွေးပါ။ USB ထိတ်လန့်ခလုတ်တွင် အောက်ပါ သီးခြား ခလုတ်ရှိသည်။</string>
+	<string name="sp_panic_action_header">ထိတ်လန့်ခလုတ် သို့မဟုတ် ထိတ်လန့်ခလုတ် အက်ပ် အလုပ်လုပ်သည့်အခါ</string>
 	<string name="sp_panic_sign_out_title">ကျွန်ုပ်ကို အကောင့်ထွက်စေမည်</string>
 	<string name="sp_panic_sign_out_summary">ကျွန်ုပ်၏ အကောင့်ကို ထားရှိမည်။ နောက်မှ ပြန်ဝင်မည်။</string>
 	<string name="sp_panic_wipe_title">အားလုံး ဖျက်မည်</string>
@@ -3294,14 +3294,14 @@
 	<string name="vh_wallet_not_opened">မဖွင့်ရသေးပါ။ ဤနေရာတွင် လက်ကျန်ငွေကို မြင်ရန် တစ်ကြိမ် ဖွင့်ပါ။</string>
 	<string name="vh_wallet_none">ပိုက်ဆံအိတ် မရှိသေးပါ</string>
 	<string name="vh_seen_just_now">ယခုလေးတင် မြင်ခဲ့သည်</string>
-	<string name="vh_fiat_about">ခန့်မှန်း %1$s</string>
+	<string name="vh_fiat_about">ခန့်မှန်းခြေ %1$s</string>
 	<string name="vh_wallets_add">ပိုက်ဆံအိတ် ထည့်မည်</string>
 	<string name="xr_receive_pill_newest">အသစ်ဆုံး လိပ်စာ</string>
 	<string name="xr_receive_pill_earlier">ယခင် လိပ်စာ</string>
 	<string name="xr_receive_note">လိပ်စာ အသစ် ကို မနှိပ်မချင်း ဤလိပ်စာသည် မပြောင်းပါ။ ငွေပေးချေမှုများ အချင်းချင်း မချိတ်ဆက်မိစေရန် ငွေပေးသူတိုင်းကို လိပ်စာ အသစ် ပေးပါ။</string>
 	<string name="xr_receive_label_hint">အညွှန်း၊ ဤဖုန်းပေါ်တွင်သာ သိမ်းသည်</string>
 	<string name="xr_receive_label_saved">အညွှန်း သိမ်းပြီးပါပြီ</string>
-	<string name="xr_send_available_pill">ရနိုင်သော %1$s XMR</string>
+	<string name="xr_send_available_pill">သုံးနိုင်သော %1$s XMR</string>
 	<string name="xr_send_address_type">လိပ်စာ အမျိုးအစား: %1$s</string>
 	<string name="xr_send_max">အများဆုံး</string>
 	<string name="xr_send_max_helper">သုံးနိုင်သမျှ အားလုံးကို ပို့သည်။ ကွန်ရက် အခကြေးငွေကို ဤပမာဏထဲမှ နုတ်ပြီး မပို့မီ အတိအကျ ပမာဏကို မြင်ရမည်။</string>
@@ -3335,7 +3335,7 @@
 		<item quantity="other">%d ရက်က မြင်ခဲ့သည်</item>
 	</plurals>
 	<string name="vh_wallet_own_password">ဤပိုက်ဆံအိတ်တွင် ကိုယ်ပိုင် စကားဝှက် ရှိသည်။ လက်ကျန်ငွေကို မြင်ရန် ၎င်းကို ဖွင့်ပါ။</string>
-	<string name="sp_panic_none_chosen">ထိတ်လန့် အပ္ပလီကေးရှင်းအတွက် လုပ်ဆောင်ချက် မရွေးရသေးသဖြင့် ထိတ်လန့် အပ္ပလီကေးရှင်းက ဘာမျှ မလုပ်ပါ။ အောက်တွင် တစ်ခု ရွေးပါ။ ဆက်တင်များရှိ ထိတ်လန့်ခလုတ်က သင့်ကို အကောင့်ထွက်စေသည်။</string>
+	<string name="sp_panic_none_chosen">ထိတ်လန့်ခလုတ် အက်ပ်အတွက် လုပ်ဆောင်ချက် မရွေးရသေးသဖြင့် ထိတ်လန့်ခလုတ် အက်ပ်က ဘာမျှ မလုပ်ပါ။ အောက်တွင် တစ်ခု ရွေးပါ။ ဆက်တင်များရှိ ထိတ်လန့်ခလုတ်က သင့်ကို အကောင့်ထွက်စေသည်။</string>
 	<string name="fd_keep_rule_favourites">ပင်ထိုးထားသော စကားဝိုင်းများနှင့် ချိတ်ဆက်မှုများကို ဖွင့်ထားသည်။ အခြား အဆက်အသွယ်များနှင့် ဤဖုန်းက ချိတ်ဆက်မှု ဖွင့်မထားပါ။ ပို့စရာ ရှိသည့်အခါ ချိတ်ဆက်မှု တစ်ခု ဖွင့်ပြီး မက်ဆေ့ချ် မရှိဘဲ %1$s ကြာလျှင် ပိတ်သည်။ ချိတ်ဆက်မှု ဖွင့်ထားသော အဆက်အသွယ်က ချိတ်ဆက်မှု တစ်ခု ဖွင့်နိုင်ဆဲ ဖြစ်သည်။ ဖုန်းနှစ်လုံးအနက် တစ်လုံးလုံး အနီးရှိ ကွန်ရက်ကို စောင့်ကြည့်သူသည် မက်ဆေ့ချ် ပို့ပြီးချင်း ချိတ်ဆက်မှု ပွင့်လာသဖြင့် မက်ဆေ့ချ်ကို မည်သည့်အချိန်တွင် ပို့သည်ကို သိနိုင်သည်။</string>
 	<string name="fd_keep_rule_no_one">ဤဖုန်းက မည်သူနှင့်မျှ ချိတ်ဆက်မှု ဖွင့်မထားပါ။ ပို့စရာ ရှိသည့်အခါ ချိတ်ဆက်မှု တစ်ခု ဖွင့်ပြီး မက်ဆေ့ချ် မရှိဘဲ %1$s ကြာလျှင် ပိတ်သည်။ ချိတ်ဆက်မှု ဖွင့်ထားသော အဆက်အသွယ်က ချိတ်ဆက်မှု တစ်ခု ဖွင့်နိုင်ဆဲ ဖြစ်သည်။ ဖုန်းနှစ်လုံးအနက် တစ်လုံးလုံး အနီးရှိ ကွန်ရက်ကို စောင့်ကြည့်သူသည် မက်ဆေ့ချ် ပို့ပြီးချင်း ချိတ်ဆက်မှု ပွင့်လာသဖြင့် မက်ဆေ့ချ်ကို မည်သည့်အချိန်တွင် ပို့သည်ကို သိနိုင်သည်။</string>
 	<string name="hs_title">မြင့်မားသော လုံခြုံရေး</string>
@@ -3451,11 +3451,11 @@
 	<string name="uw_section_current_password_hint">လက်ရှိ စကားဝှက်</string>
 	<string name="uw_section_changed">PIN သို့မဟုတ် စကားဝှက် ပြောင်းပြီးပြီ</string>
 	<string name="uw_section_relocked">ကြိုးစားမှု များလွန်းသည်။ ပိုက်ဆံအိတ်များ လော့ခ်ကျနေသည်။</string>
-	<string name="uw_btc_send_available_pill">သုံးနိုင်သည် %1$s</string>
+	<string name="uw_btc_send_available_pill">သုံးနိုင်သော %1$s</string>
 	<string name="uw_btc_address_ok">မှန်ကန်သော Bitcoin လိပ်စာ</string>
-	<string name="uw_btc_max_helper">သင့်လက်ကျန်အားလုံးကို ပို့သည်။ ကွန်ယက်ကြေးကို ဤပမာဏထဲမှ နှုတ်မည်ဖြစ်ပြီး မပို့မီ အတိအကျ ပမာဏကို မြင်ရမည်။</string>
-	<string name="uw_btc_send_note">မည်သည့်အရာမျှ မပို့မီ နောက်အဆင့်တွင် ကွန်ယက်ကြေးနှင့် စုစုပေါင်းကို အတိအကျ ပြမည်။</string>
-	<string name="uw_btc_review_all_note">အများဆုံး: ကွန်ယက်ကြေးကို သင့်လက်ကျန်ထဲမှ နှုတ်မည်ဖြစ်သဖြင့် ငွေပေးချေမှုသည် လက်ကျန်ထက် အနည်းငယ် နည်းမည်။</string>
+	<string name="uw_btc_max_helper">သင့်လက်ကျန်အားလုံးကို ပို့သည်။ ကွန်ရက် အခကြေးငွေကို ဤပမာဏထဲမှ နုတ်မည်ဖြစ်ပြီး မပို့မီ အတိအကျ ပမာဏကို မြင်ရမည်။</string>
+	<string name="uw_btc_send_note">မည်သည့်အရာမျှ မပို့မီ နောက်အဆင့်တွင် ကွန်ရက် အခကြေးငွေနှင့် စုစုပေါင်းကို အတိအကျ ပြမည်။</string>
+	<string name="uw_btc_review_all_note">အများဆုံး: ကွန်ရက် အခကြေးငွေကို သင့်လက်ကျန်ထဲမှ နုတ်မည်ဖြစ်သဖြင့် ငွေပေးချေမှုသည် လက်ကျန်ထက် အနည်းငယ် နည်းမည်။</string>
 	<string name="uw_btc_review_cred_hint">ဤငွေလွှဲမှုကိုသာ လက်မှတ်ထိုးပြီး ပို့ရန် ပိုက်ဆံအိတ်များ၏ PIN သို့မဟုတ် စကားဝှက်ကို ထည့်ပါ။</string>
 	<string name="uw_btc_signing">လက်မှတ်ထိုးပြီး ပို့နေသည်…</string>
 	<string name="uw_btc_send_uncertain_title">ပို့ခြင်း ရလဒ် မသိရပါ</string>
@@ -3464,8 +3464,8 @@
 	<string name="uw_btc_receive_pill">Bitcoin လိပ်စာ</string>
 	<string name="uw_btc_receive_kicker">သင့်လိပ်စာ</string>
 	<string name="uw_btc_receive_note">ငွေပေးသူတစ်ဦးစီကို လိပ်စာအသစ် ပေးပါ၊ ထိုသို့ဆိုလျှင် ၎င်းတို့၏ ငွေပေးချေမှုများ တစ်ခုနှင့်တစ်ခု ဆက်စပ်မနေပါ။</string>
-	<string name="uw_btc_delete_subtitle_pin">ဤပိုက်ဆံအိတ်ကို ဤဖုန်းမှ ဖျက်ရန် ပိုက်ဆံအိတ်များ၏ PIN ကို ထည့်ပါ။ ဤလုပ်ဆောင်ချက်ကို နောက်ပြန်မရနိုင်ပါ။</string>
-	<string name="uw_btc_delete_subtitle_password">ဤပိုက်ဆံအိတ်ကို ဤဖုန်းမှ ဖျက်ရန် ပိုက်ဆံအိတ်များ၏ စကားဝှက်ကို ထည့်ပါ။ ဤလုပ်ဆောင်ချက်ကို နောက်ပြန်မရနိုင်ပါ။</string>
+	<string name="uw_btc_delete_subtitle_pin">ဤပိုက်ဆံအိတ်ကို ဤဖုန်းမှ ဖျက်ရန် ပိုက်ဆံအိတ်များ၏ PIN ကို ထည့်ပါ။ ဤလုပ်ဆောင်ချက်ကို နောက်ပြန်လုပ်၍ မရပါ။</string>
+	<string name="uw_btc_delete_subtitle_password">ဤပိုက်ဆံအိတ်ကို ဤဖုန်းမှ ဖျက်ရန် ပိုက်ဆံအိတ်များ၏ စကားဝှက်ကို ထည့်ပါ။ ဤလုပ်ဆောင်ချက်ကို နောက်ပြန်လုပ်၍ မရပါ။</string>
 	<string name="uw2_section_adopt_subtitle">သင့် Bitcoin ပိုက်ဆံအိတ်များ၏ PIN သို့မဟုတ် စကားဝှက်ကို ထည့်ပါ။ ယခုမှစ၍ ၎င်းသည် သင့် Monero ပိုက်ဆံအိတ်များကိုလည်း ဖွင့်ပေးမည်။ နောက်မှ ပြောင်းနိုင်သည်။</string>
 	<string name="uw2_section_storage_failed">PIN သို့မဟုတ် စကားဝှက်ကို သိမ်း၍မရပါ။ ထပ်ကြိုးစားပါ။</string>
 	<string name="uw2_section_setup_refused">PIN သို့မဟုတ် စကားဝှက် သတ်မှတ်ပြီးသားဖြစ်သည်။ ဤပိုက်ဆံအိတ်များကို ဖွင့်ရန် ၎င်းကို ထည့်ပါ။</string>
