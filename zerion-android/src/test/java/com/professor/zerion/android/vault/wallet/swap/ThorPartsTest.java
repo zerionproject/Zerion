@@ -1,22 +1,28 @@
 package com.professor.zerion.android.vault.wallet.swap;
 
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
+import com.professor.zerion.android.vault.wallet.eth.EthAddressGuard;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
 import com.professor.zerion.android.vault.wallet.eth.EthSwapRig;
 import com.professor.zerion.android.vault.wallet.eth.EthTokens;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
 import com.professor.zerion.android.vault.wallet.eth.Keccak;
 
+import org.bouncycastle.util.encoders.Hex;
 import org.junit.Test;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -201,5 +207,36 @@ public class ThorPartsTest {
 			assertEquals(SwapException.Reason.VAULT_UNCONFIRMED, e.reason());
 		}
 		ThorRouter.checkVaultCode(new byte[0]);
+	}
+
+	@Test
+	public void theMeasuredRouterCodeMatchesThePin() throws Exception {
+		byte[] code;
+		try (InputStream in = ThorPartsTest.class.getResourceAsStream(
+				"/thor/router_v4_1_code.hex")) {
+			assertNotNull(in);
+			ByteArrayOutputStream out = new ByteArrayOutputStream();
+			byte[] buf = new byte[4096];
+			int n;
+			while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+			code = Hex.decode(new String(out.toByteArray(),
+					StandardCharsets.US_ASCII).trim());
+		}
+		assertEquals(5141, code.length);
+		EthAddress router = EthAddress.parse(EthAddressGuard.ROUTER_V4_1);
+		byte[] pin = ThorRouter.pinnedCodeHash(router);
+		assertNotNull(pin);
+		assertArrayEquals(Keccak.hash(code), pin);
+		ThorRouter.checkCode(router, code, pin);
+		assertNull(ThorRouter.pinnedCodeHash(
+				EthAddress.parse(EthAddressGuard.ROUTER_V6_1)));
+		byte[] changed = Arrays.copyOf(code, code.length);
+		changed[changed.length - 1] ^= 1;
+		try {
+			ThorRouter.checkCode(router, changed, pin);
+			fail();
+		} catch (SwapException e) {
+			assertEquals(SwapException.Reason.ROUTER_UNVERIFIED, e.reason());
+		}
 	}
 }

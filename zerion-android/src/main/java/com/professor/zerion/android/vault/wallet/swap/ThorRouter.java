@@ -22,7 +22,8 @@ import javax.annotation.Nullable;
 public final class ThorRouter {
 
 	@Nullable
-	public static final String ROUTER_V4_1_CODE_HASH = null;
+	public static final String ROUTER_V4_1_CODE_HASH =
+			"7f7ad48242b36385bc30ce3e3be2347d6954dd2e0fe872e05be8383db74768cc";
 
 	private ThorRouter() {
 	}

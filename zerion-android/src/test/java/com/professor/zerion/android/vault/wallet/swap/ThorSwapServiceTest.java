@@ -220,7 +220,9 @@ public class ThorSwapServiceTest {
 
 	@Test
 	public void unpinnedRouterIsRefused() throws Exception {
-		assertNull(ThorRouter.ROUTER_V4_1_CODE_HASH);
+		assertEquals(
+				"7f7ad48242b36385bc30ce3e3be2347d6954dd2e0fe872e05be8383db74768cc",
+				ThorRouter.ROUTER_V4_1_CODE_HASH);
 		reason(SwapException.Reason.ROUTER_UNVERIFIED,
 				() -> service(null, true).quote(ethToUsdt()));
 		reason(SwapException.Reason.ROUTER_UNVERIFIED,
