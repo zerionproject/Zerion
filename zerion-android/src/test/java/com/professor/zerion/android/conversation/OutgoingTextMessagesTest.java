@@ -126,6 +126,29 @@ public class OutgoingTextMessagesTest {
 	}
 
 	@Test
+	public void voiceMemosTakeTheTextPathAndCarryTheChatTimer()
+			throws Exception {
+		String vm = new String(Files.readAllBytes(Paths.get(
+				"src/main/java/com/professor/zerion/android/conversation/"
+						+ "ConversationViewModel.java")),
+				StandardCharsets.UTF_8);
+		int at = vm.indexOf("private void storeEncryptedVoiceMessage(");
+		assertTrue(at >= 0);
+		String voice = vm.substring(at, vm.indexOf(
+				"LiveData<AttachmentResult> storeVoiceAttachment(", at));
+		assertTrue(voice.contains("OutgoingTextMessages.create(txn,"));
+		assertFalse(voice.contains("createLegacyPrivateMessage"));
+		assertTrue(voice.indexOf("db.transaction(false, txn -> {")
+				< voice.indexOf("OutgoingTextMessages.create(txn,"));
+		String parts = new String(Files.readAllBytes(Paths.get(
+				"src/main/java/com/professor/zerion/android/conversation/"
+						+ "voice/VoiceMessageSendManager.java")),
+				StandardCharsets.UTF_8);
+		assertTrue(parts.contains("OutgoingTextMessages.create(txn,"));
+		assertFalse(parts.contains("createLegacyPrivateMessage"));
+	}
+
+	@Test
 	public void composedMessagesAndSecretNotesAreSaltedForACurrentContact()
 			throws Exception {
 		String vm = new String(Files.readAllBytes(Paths.get(

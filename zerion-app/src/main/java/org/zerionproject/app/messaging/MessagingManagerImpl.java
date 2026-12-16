@@ -508,8 +508,11 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 		long shownTime = noteIfAhead(txn, m.getId(), timestamp);
 		boolean local = meta.getBoolean(MSG_KEY_LOCAL);
 		boolean read = meta.getBoolean(MSG_KEY_READ);
-		long timer = meta.getLong(MSG_KEY_AUTO_DELETE_TIMER,
-				NO_AUTO_DELETE_TIMER);
+		ContactId contactId = getContactId(txn, groupId);
+		boolean carriesTimer = meta.getOptionalInt(MSG_KEY_MSG_TYPE) != null;
+		long timer = carriesTimer
+				? meta.getLong(MSG_KEY_AUTO_DELETE_TIMER, NO_AUTO_DELETE_TIMER)
+				: adoptOwnTimer(txn, m.getId(), contactId);
 		byte[] replyToIdBytes = meta.getOptionalRaw(MSG_KEY_REPLY_TO_ID);
 		MessageId replyToId = replyToIdBytes != null ?
 				new MessageId(replyToIdBytes) : null;
@@ -522,7 +525,6 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 						read, false, false, hasText, headers, timer,
 						replyToId, false, edited,
 						meta.getBoolean(MSG_KEY_VIEW_ONCE, false), false);
-		ContactId contactId = getContactId(txn, groupId);
 		PrivateMessageReceivedEvent event =
 				new PrivateMessageReceivedEvent(header, contactId);
 		txn.attach(event);
@@ -530,9 +532,22 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 		if (timer != NO_AUTO_DELETE_TIMER) {
 			db.setCleanupTimerDuration(txn, m.getId(), timer);
 		}
-		autoDeleteManager.receiveAutoDeleteTimer(txn, contactId, timer,
-				timestamp);
+		if (carriesTimer) {
+			autoDeleteManager.receiveAutoDeleteTimer(txn, contactId, timer,
+					timestamp);
+		}
 		if (!headers.isEmpty()) stopAttachmentCleanupTimers(txn, m, headers);
+	}
+
+	private long adoptOwnTimer(Transaction txn, MessageId m, ContactId c)
+			throws DbException, FormatException {
+		long timer = autoDeleteManager.getAutoDeleteTimer(txn, c);
+		if (timer != NO_AUTO_DELETE_TIMER) {
+			BdfDictionary kept = new BdfDictionary();
+			kept.put(MSG_KEY_AUTO_DELETE_TIMER, timer);
+			clientHelper.mergeMessageMetadata(txn, m, kept);
+		}
+		return timer;
 	}
 
 	private long noteIfAhead(Transaction txn, MessageId id, long timestamp)
@@ -1593,7 +1608,8 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 		if (messageType == null) {
 			return new PrivateMessageHeader(id, g, timestamp,
 					local, read, sent, seen, true,
-					emptyList(), NO_AUTO_DELETE_TIMER, null, mesh, edited);
+					emptyList(), meta.getLong(MSG_KEY_AUTO_DELETE_TIMER,
+					NO_AUTO_DELETE_TIMER), null, mesh, edited);
 		}
 		boolean hasText = meta.getBoolean(MSG_KEY_HAS_TEXT);
 		long timer = meta.getLong(MSG_KEY_AUTO_DELETE_TIMER,

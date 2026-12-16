@@ -1175,15 +1175,16 @@ public class ConversationViewModel extends DbViewModel
 				laterParts = null;
 			}
 
-			PrivateMessage pm;
-			try {
-				pm = privateMessageFactory.createLegacyPrivateMessage(
-					groupId, timestamp, firstText);
-			} catch (FormatException e) {
-				throw new AssertionError("Failed to create voice message", e);
-			}
-
 			db.transaction(false, txn -> {
+				PrivateMessage pm;
+				try {
+					pm = OutgoingTextMessages.create(txn, messagingManager,
+						autoDeleteManager, privateMessageFactory, cId,
+						groupId, timestamp, firstText);
+				} catch (FormatException e) {
+					throw new AssertionError("Failed to create voice message",
+						e);
+				}
 				messagingManager.addLocalMessage(txn, pm);
 
 				Message message = pm.getMessage();

@@ -1,10 +1,13 @@
 package com.professor.zerion.android.conversation.voice;
 
+import org.junit.Before;
 import org.junit.Test;
+import org.zerionproject.app.api.autodelete.AutoDeleteManager;
 import org.zerionproject.app.api.conversation.ConversationManager;
 import org.zerionproject.app.api.messaging.MessagingManager;
 import org.zerionproject.app.api.messaging.PrivateMessage;
 import org.zerionproject.app.api.messaging.PrivateMessageFactory;
+import org.zerionproject.app.api.messaging.PrivateMessageFormat;
 import org.zerionproject.core.api.contact.ContactId;
 import org.zerionproject.core.api.db.DbCallable;
 import org.zerionproject.core.api.db.Transaction;
@@ -16,21 +19,68 @@ import org.zerionproject.core.api.sync.MessageId;
 import org.zerionproject.core.api.sync.UserMessageMarker;
 import org.zerionproject.core.api.sync.event.MessagesSentEvent;
 
-import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 public class VoiceMemoLaterPartTest {
 
+	private static final long HOUR = 60L * 60L * 1000L;
+
 	private final ContactId contact = new ContactId(7);
 	private final GroupId group = new GroupId(id(1));
+	private final Transaction txn = new Transaction(null, false);
+	private final TransactionManager db = mock(TransactionManager.class);
+	private final MessagingManager messaging = mock(MessagingManager.class);
+	private final AutoDeleteManager autoDelete = mock(AutoDeleteManager.class);
+	private final PrivateMessageFactory factory =
+			mock(PrivateMessageFactory.class);
+	private final ConversationManager conversations =
+			mock(ConversationManager.class);
 	private final List<String> steps = new ArrayList<>();
-	private final List<MessageId> stored = new ArrayList<>();
+	private final List<PrivateMessage> stored = new ArrayList<>();
 	private byte nextId = 10;
+
+	@Before
+	public void setUp() throws Exception {
+		doAnswer(inv -> ((DbCallable<?, ?>) inv.getArgument(1)).call(txn))
+				.when(db).transactionWithResult(anyBoolean(), any());
+		when(conversations.getTimestampForOutgoingMessage(txn, contact))
+				.thenReturn(1_000L);
+		when(messaging.getContactMessageFormat(txn, contact))
+				.thenReturn(PrivateMessageFormat.TEXT_IMAGES_SALTED);
+		when(autoDelete.getAutoDeleteTimer(eq(txn), eq(contact), anyLong()))
+				.thenReturn(HOUR);
+		when(factory.createSaltedPrivateMessage(any(), anyLong(),
+				anyString(), any(), anyLong(), any())).thenAnswer(inv ->
+				new PrivateMessage(new Message(new MessageId(id(nextId++)),
+						inv.getArgument(0), inv.getArgument(1),
+						((String) inv.getArgument(2))
+								.getBytes(StandardCharsets.UTF_8)),
+						true, Collections.emptyList(), inv.getArgument(4),
+						null));
+		doAnswer(inv -> {
+			PrivateMessage pm = inv.getArgument(1);
+			stored.add(pm);
+			steps.add("stored " + new String(pm.getMessage().getBody(),
+					StandardCharsets.UTF_8));
+			return null;
+		}).when(messaging).addLocalMessage(eq(txn), any());
+	}
 
 	@Test
 	public void eachLaterPartIsStoredAndThenNotedAsALaterPart() {
@@ -45,10 +95,36 @@ public class VoiceMemoLaterPartTest {
 		assertEquals(Arrays.asList("stored part one", "later part"), steps);
 		steps.clear();
 		manager.eventOccurred(new MessagesSentEvent(contact,
-				Collections.singletonList(stored.get(0)), 10L));
+				Collections.singletonList(stored.get(0).getMessage().getId()),
+				10L));
 
 		assertEquals(Arrays.asList("stored part two", "later part"), steps);
 		assertEquals(2, stored.size());
+	}
+
+	@Test
+	public void laterPartsCarryTheChatTimerLikeTextMessages()
+			throws Exception {
+		VoiceMessageSendManager manager = manager();
+		MessageId first = new MessageId(id(2));
+		manager.register(contact, group, "0011223344556677",
+				Arrays.asList("part one", "part two"), first);
+
+		manager.eventOccurred(new MessagesSentEvent(contact,
+				Collections.singletonList(first), 10L));
+		manager.eventOccurred(new MessagesSentEvent(contact,
+				Collections.singletonList(stored.get(0).getMessage().getId()),
+				10L));
+
+		assertEquals(2, stored.size());
+		for (PrivateMessage pm : stored) {
+			assertEquals(HOUR, pm.getAutoDeleteTimer());
+		}
+		verify(factory).createSaltedPrivateMessage(eq(group), eq(1_000L),
+				eq("part two"), eq(Collections.emptyList()), eq(HOUR),
+				eq(null));
+		verify(factory, never()).createLegacyPrivateMessage(any(), anyLong(),
+				anyString());
 	}
 
 	@Test
@@ -62,31 +138,6 @@ public class VoiceMemoLaterPartTest {
 	}
 
 	private VoiceMessageSendManager manager() {
-		TransactionManager db = fake(TransactionManager.class,
-				(name, args) -> {
-					if (!name.equals("transactionWithResult")) {
-						throw new AssertionError(name);
-					}
-					return ((DbCallable<?, ?>) args[1])
-							.call(new Transaction(null, false));
-				});
-		MessagingManager messaging = fake(MessagingManager.class,
-				(name, args) -> {
-					if (!name.equals("addLocalMessage")) {
-						throw new AssertionError(name);
-					}
-					PrivateMessage pm = (PrivateMessage) args[1];
-					stored.add(pm.getMessage().getId());
-					steps.add("stored " + new String(
-							pm.getMessage().getBody(), "UTF-8"));
-					return null;
-				});
-		PrivateMessageFactory factory = fake(PrivateMessageFactory.class,
-				(name, args) -> new PrivateMessage(new Message(
-						new MessageId(id(nextId++)), (GroupId) args[0],
-						(Long) args[1], ((String) args[2]).getBytes("UTF-8"))));
-		ConversationManager conversations = fake(ConversationManager.class,
-				(name, args) -> 1_000L);
 		UserMessageMarker marker = new UserMessageMarker() {
 			@Override
 			public void noteUserMessage(MessageId id) {
@@ -95,26 +146,14 @@ public class VoiceMemoLaterPartTest {
 
 			@Override
 			public void noteLaterPart(MessageId id) {
-				assertEquals(stored.get(stored.size() - 1), id);
+				assertEquals(stored.get(stored.size() - 1).getMessage()
+						.getId(), id);
 				steps.add("later part");
 			}
 		};
-		return new VoiceMessageSendManager(
-				fake(EventBus.class, (name, args) -> null), Runnable::run,
-				db, messaging, factory, conversations,
-				new VoiceChunkAssembler(), marker);
-	}
-
-	private interface Handler {
-		Object handle(String name, Object[] args) throws Exception;
-	}
-
-	@SuppressWarnings("unchecked")
-	private static <T> T fake(Class<T> type, Handler handler) {
-		return (T) Proxy.newProxyInstance(type.getClassLoader(),
-				new Class<?>[] {type},
-				(proxy, method, args) -> handler.handle(method.getName(),
-						args));
+		return new VoiceMessageSendManager(mock(EventBus.class),
+				Runnable::run, db, messaging, autoDelete, factory,
+				conversations, new VoiceChunkAssembler(), marker);
 	}
 
 	private static byte[] id(int fill) {

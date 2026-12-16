@@ -13,11 +13,14 @@ import org.zerionproject.core.api.sync.GroupId;
 import org.zerionproject.core.api.sync.MessageId;
 import org.zerionproject.core.api.sync.UserMessageMarker;
 import org.zerionproject.core.api.sync.event.MessagesSentEvent;
+import org.zerionproject.app.api.autodelete.AutoDeleteManager;
 import org.zerionproject.app.api.conversation.ConversationManager;
 import org.zerionproject.app.api.messaging.MessagingManager;
 import org.zerionproject.app.api.messaging.PrivateMessage;
 import org.zerionproject.app.api.messaging.PrivateMessageFactory;
 import org.briarproject.nullsafety.NotNullByDefault;
+
+import com.professor.zerion.android.conversation.OutgoingTextMessages;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -35,6 +38,7 @@ public class VoiceMessageSendManager implements EventListener {
 	private final Executor dbExecutor;
 	private final TransactionManager db;
 	private final MessagingManager messagingManager;
+	private final AutoDeleteManager autoDeleteManager;
 	private final PrivateMessageFactory privateMessageFactory;
 	private final ConversationManager conversationManager;
 	private final VoiceChunkAssembler assembler;
@@ -65,6 +69,7 @@ public class VoiceMessageSendManager implements EventListener {
 			@DatabaseExecutor Executor dbExecutor,
 			TransactionManager db,
 			MessagingManager messagingManager,
+			AutoDeleteManager autoDeleteManager,
 			PrivateMessageFactory privateMessageFactory,
 			ConversationManager conversationManager,
 			VoiceChunkAssembler assembler,
@@ -73,6 +78,7 @@ public class VoiceMessageSendManager implements EventListener {
 		this.dbExecutor = dbExecutor;
 		this.db = db;
 		this.messagingManager = messagingManager;
+		this.autoDeleteManager = autoDeleteManager;
 		this.privateMessageFactory = privateMessageFactory;
 		this.conversationManager = conversationManager;
 		this.assembler = assembler;
@@ -166,8 +172,10 @@ public class VoiceMessageSendManager implements EventListener {
 						.getTimestampForOutgoingMessage(txn, contactId);
 					PrivateMessage pm;
 					try {
-						pm = privateMessageFactory.createLegacyPrivateMessage(
-							groupId, timestamp, partText);
+						pm = OutgoingTextMessages.create(txn,
+							messagingManager, autoDeleteManager,
+							privateMessageFactory, contactId, groupId,
+							timestamp, partText);
 					} catch (FormatException fe) {
 						throw new DbException(fe);
 					}
