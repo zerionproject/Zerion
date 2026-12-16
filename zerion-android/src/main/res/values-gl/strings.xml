@@ -3547,4 +3547,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Introduce o PIN das carteiras para liberar estas moedas.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Introduce o contrasinal das carteiras para liberar estas moedas.</string>
 	<string name="uw8_payment_released">Deixouse de esperar. Estas moedas poden gastarse de novo.</string>
+	<string name="uw9_send_fee_refused">A rede non aceptou esta comisión. Non se enviou nada. Elixe unha comisión máis alta e téntao de novo.</string>
+	<string name="uw9_send_refused">A rede non aceptou o pagamento. Non se enviou nada.</string>
 </resources>

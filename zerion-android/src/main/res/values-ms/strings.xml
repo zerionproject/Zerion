@@ -3413,4 +3413,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Masukkan PIN dompet untuk melepaskan syiling ini.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Masukkan kata laluan dompet untuk melepaskan syiling ini.</string>
 	<string name="uw8_payment_released">Berhenti menunggu. Syiling ini boleh dibelanjakan semula.</string>
+	<string name="uw9_send_fee_refused">Rangkaian tidak menerima yuran ini. Tiada apa yang dihantar. Pilih yuran yang lebih tinggi dan cuba lagi.</string>
+	<string name="uw9_send_refused">Pembayaran tidak diterima oleh rangkaian. Tiada apa yang dihantar.</string>
 </resources>

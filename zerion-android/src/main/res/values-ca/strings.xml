@@ -3554,4 +3554,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Introdueix el PIN dels moneders per alliberar aquestes monedes.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Introdueix la contrasenya dels moneders per alliberar aquestes monedes.</string>
 	<string name="uw8_payment_released">S\'ha deixat d\'esperar. Aquestes monedes es poden tornar a gastar.</string>
+	<string name="uw9_send_fee_refused">La xarxa no ha acceptat aquesta comissió. No s\'ha enviat res. Tria una comissió més alta i torna-ho a provar.</string>
+	<string name="uw9_send_refused">La xarxa no ha acceptat el pagament. No s\'ha enviat res.</string>
 </resources>

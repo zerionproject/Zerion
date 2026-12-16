@@ -3487,4 +3487,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">ဤဒင်္ဂါးများကို လွှတ်ပေးရန် ပိုက်ဆံအိတ်များ၏ PIN ကို ထည့်ပါ။</string>
 	<string name="uw8_stop_waiting_subtitle_password">ဤဒင်္ဂါးများကို လွှတ်ပေးရန် ပိုက်ဆံအိတ်များ၏ စကားဝှက်ကို ထည့်ပါ။</string>
 	<string name="uw8_payment_released">စောင့်ခြင်း ရပ်လိုက်ပါပြီ။ ဤဒင်္ဂါးများကို ထပ်သုံးနိုင်ပါသည်။</string>
+	<string name="uw9_send_fee_refused">ကွန်ရက်က ဤအခကြေးငွေကို လက်မခံပါ။ ဘာမျှ မပို့ခဲ့ပါ။ ပိုမြင့်သော အခကြေးငွေကို ရွေးပြီး ထပ်ကြိုးစားပါ။</string>
+	<string name="uw9_send_refused">ကွန်ရက်က ငွေပေးချေမှုကို လက်မခံပါ။ ဘာမျှ မပို့ခဲ့ပါ။</string>
 </resources>

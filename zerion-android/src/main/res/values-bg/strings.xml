@@ -3549,4 +3549,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Въведи PIN на портфейлите, за да освободиш тези монети.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Въведи паролата на портфейлите, за да освободиш тези монети.</string>
 	<string name="uw8_payment_released">Чакането спря. Тези монети могат да бъдат похарчени отново.</string>
+	<string name="uw9_send_fee_refused">Мрежата не прие тази такса. Нищо не беше изпратено. Избери по-висока такса и опитай отново.</string>
+	<string name="uw9_send_refused">Плащането не беше прието от мрежата. Нищо не беше изпратено.</string>
 </resources>

@@ -3557,4 +3557,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">برای آزاد کردن این کوین‌ها، پین کیف پول‌ها را وارد کنید.</string>
 	<string name="uw8_stop_waiting_subtitle_password">برای آزاد کردن این کوین‌ها، رمز عبور کیف پول‌ها را وارد کنید.</string>
 	<string name="uw8_payment_released">انتظار متوقف شد. این کوین‌ها دوباره قابل خرج هستند.</string>
+	<string name="uw9_send_fee_refused">شبکه این کارمزد را نپذیرفت. چیزی ارسال نشد. کارمزد بالاتری انتخاب کنید و دوباره تلاش کنید.</string>
+	<string name="uw9_send_refused">شبکه این پرداخت را نپذیرفت. چیزی ارسال نشد.</string>
 </resources>

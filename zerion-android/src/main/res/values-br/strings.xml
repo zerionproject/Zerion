@@ -3700,4 +3700,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Skrivit PIN ar yalc\'hoù evit dieubiñ ar pezhioù-mañ.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Skrivit ger-tremen ar yalc\'hoù evit dieubiñ ar pezhioù-mañ.</string>
 	<string name="uw8_payment_released">Paouezet eo bet da gortoz. Ar pezhioù-mañ a c\'hall bezañ dispignet en-dro.</string>
+	<string name="uw9_send_fee_refused">N\'eo ket bet degemeret ar priz-mañ gant ar rouedad. N\'eus netra bet kaset. Dibabit ur priz uheloc\'h ha klaskit en-dro.</string>
+	<string name="uw9_send_refused">N\'eo ket bet degemeret ar paeamant gant ar rouedad. N\'eus netra bet kaset.</string>
 </resources>

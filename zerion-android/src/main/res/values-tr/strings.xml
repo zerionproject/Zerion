@@ -3558,4 +3558,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Bu coinleri serbest bırakmak için cüzdanların PIN\'ini girin.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Bu coinleri serbest bırakmak için cüzdanların parolasını girin.</string>
 	<string name="uw8_payment_released">Bekleme bırakıldı. Bu coinler yeniden harcanabilir.</string>
+	<string name="uw9_send_fee_refused">Ağ bu ücreti kabul etmedi. Hiçbir şey gönderilmedi. Daha yüksek bir ücret seçin ve tekrar deneyin.</string>
+	<string name="uw9_send_refused">Ödeme ağ tarafından kabul edilmedi. Hiçbir şey gönderilmedi.</string>
 </resources>

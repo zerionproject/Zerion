@@ -3553,4 +3553,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">ამ მონეტების გასათავისუფლებლად შეიყვანეთ საფულეების PIN.</string>
 	<string name="uw8_stop_waiting_subtitle_password">ამ მონეტების გასათავისუფლებლად შეიყვანეთ საფულეების პაროლი.</string>
 	<string name="uw8_payment_released">ლოდინი შეწყდა. ამ მონეტების ხელახლა დახარჯვა შესაძლებელია.</string>
+	<string name="uw9_send_fee_refused">ქსელმა ეს საკომისიო არ მიიღო. არაფერი გაიგზავნა. აირჩიეთ უფრო მაღალი საკომისიო და სცადეთ ხელახლა.</string>
+	<string name="uw9_send_refused">ქსელმა გადახდა არ მიიღო. არაფერი გაიგზავნა.</string>
 </resources>

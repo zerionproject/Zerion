@@ -3549,4 +3549,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">इन कॉइन को मुक्त करने के लिए वॉलेट का पिन डालें।</string>
 	<string name="uw8_stop_waiting_subtitle_password">इन कॉइन को मुक्त करने के लिए वॉलेट का पासवर्ड डालें।</string>
 	<string name="uw8_payment_released">इंतज़ार बंद किया गया। ये कॉइन फिर से खर्च किए जा सकते हैं।</string>
+	<string name="uw9_send_fee_refused">नेटवर्क ने यह शुल्क स्वीकार नहीं किया। कुछ भी नहीं भेजा गया। ज़्यादा शुल्क चुनें और दोबारा कोशिश करें।</string>
+	<string name="uw9_send_refused">नेटवर्क ने भुगतान स्वीकार नहीं किया। कुछ भी नहीं भेजा गया।</string>
 </resources>

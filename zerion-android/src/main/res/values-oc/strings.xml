@@ -3536,4 +3536,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Picatz lo còdi PIN de las portafuèlhas per liberar aquestas pèças.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Picatz lo senhal de las portafuèlhas per liberar aquestas pèças.</string>
 	<string name="uw8_payment_released">Esperar es estat arrestat. Aquestas pèças se pòdon tornar despensar.</string>
+	<string name="uw9_send_fee_refused">Lo ret a pas acceptat aquestes frais. Res es pas estat mandat. Causissètz de frais mai nauts e tornatz ensajar.</string>
+	<string name="uw9_send_refused">Lo pagament es pas estat acceptat pel ret. Res es pas estat mandat.</string>
 </resources>

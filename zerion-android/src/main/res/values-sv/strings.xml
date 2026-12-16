@@ -3553,4 +3553,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Ange plånböckernas PIN-kod för att frigöra de här mynten.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Ange plånböckernas lösenord för att frigöra de här mynten.</string>
 	<string name="uw8_payment_released">Slutade vänta. De här mynten kan spenderas igen.</string>
+	<string name="uw9_send_fee_refused">Nätverket godtog inte den här avgiften. Ingenting skickades. Välj en högre avgift och försök igen.</string>
+	<string name="uw9_send_refused">Betalningen godtogs inte av nätverket. Ingenting skickades.</string>
 </resources>

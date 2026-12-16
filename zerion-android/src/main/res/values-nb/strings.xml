@@ -3556,4 +3556,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Skriv inn PIN-koden for lommebøkene for å frigi disse myntene.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Skriv inn passordet for lommebøkene for å frigi disse myntene.</string>
 	<string name="uw8_payment_released">Sluttet å vente. Disse myntene kan brukes på nytt.</string>
+	<string name="uw9_send_fee_refused">Nettverket godtok ikke denne avgiften. Ingenting ble sendt. Velg en høyere avgift og prøv igjen.</string>
+	<string name="uw9_send_refused">Betalingen ble ikke godtatt av nettverket. Ingenting ble sendt.</string>
 </resources>

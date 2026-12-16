@@ -3485,4 +3485,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Bu sikkələri azad etmək üçün pul kisələrinin PIN-ini daxil edin.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Bu sikkələri azad etmək üçün pul kisələrinin parolunu daxil edin.</string>
 	<string name="uw8_payment_released">Gözləmə dayandırıldı. Bu sikkələr yenidən xərclənə bilər.</string>
+	<string name="uw9_send_fee_refused">Şəbəkə bu haqqı qəbul etmədi. Heç nə göndərilmədi. Daha yüksək haqq seçin və yenidən cəhd edin.</string>
+	<string name="uw9_send_refused">Ödəniş şəbəkə tərəfindən qəbul edilmədi. Heç nə göndərilmədi.</string>
 </resources>

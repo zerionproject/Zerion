@@ -3537,4 +3537,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Внеси го PIN-от на паричниците за да ги ослободиш овие монети.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Внеси ја лозинката на паричниците за да ги ослободиш овие монети.</string>
 	<string name="uw8_payment_released">Чекањето е прекинато. Овие монети може повторно да се потрошат.</string>
+	<string name="uw9_send_fee_refused">Мрежата не ја прифати оваа провизија. Ништо не беше испратено. Избери поголема провизија и обиди се повторно.</string>
+	<string name="uw9_send_refused">Мрежата не го прифати плаќањето. Ништо не беше испратено.</string>
 </resources>

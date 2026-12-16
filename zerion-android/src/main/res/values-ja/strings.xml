@@ -3486,4 +3486,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">これらのコインを解除するには、ウォレットの PIN を入力してください。</string>
 	<string name="uw8_stop_waiting_subtitle_password">これらのコインを解除するには、ウォレットのパスワードを入力してください。</string>
 	<string name="uw8_payment_released">待機をやめました。これらのコインは再び使えます。</string>
+	<string name="uw9_send_fee_refused">ネットワークがこの手数料を受け付けませんでした。何も送信されていません。より高い手数料を選んで、もう一度お試しください。</string>
+	<string name="uw9_send_refused">支払いはネットワークに受け付けられませんでした。何も送信されていません。</string>
 </resources>

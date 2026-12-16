@@ -3625,4 +3625,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Introduceți PIN-ul portofelelor ca să eliberați aceste monede.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Introduceți parola portofelelor ca să eliberați aceste monede.</string>
 	<string name="uw8_payment_released">Nu se mai așteaptă. Aceste monede pot fi cheltuite din nou.</string>
+	<string name="uw9_send_fee_refused">Rețeaua nu a acceptat acest comision. Nu s-a trimis nimic. Alegeți un comision mai mare și încercați din nou.</string>
+	<string name="uw9_send_refused">Plata nu a fost acceptată de rețea. Nu s-a trimis nimic.</string>
 </resources>

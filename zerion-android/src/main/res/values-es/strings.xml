@@ -3635,4 +3635,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Introduce el PIN de los monederos para liberar estas monedas.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Introduce la contraseña de los monederos para liberar estas monedas.</string>
 	<string name="uw8_payment_released">Se dejó de esperar. Estas monedas se pueden gastar de nuevo.</string>
+	<string name="uw9_send_fee_refused">La red no aceptó esta comisión. No se envió nada. Elige una comisión más alta e inténtalo de nuevo.</string>
+	<string name="uw9_send_refused">La red no aceptó el pago. No se envió nada.</string>
 </resources>

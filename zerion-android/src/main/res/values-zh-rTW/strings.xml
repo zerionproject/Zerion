@@ -3485,4 +3485,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">輸入錢包 PIN，釋放這些幣。</string>
 	<string name="uw8_stop_waiting_subtitle_password">輸入錢包密碼，釋放這些幣。</string>
 	<string name="uw8_payment_released">已不再等待。這些幣可以再次花費。</string>
+	<string name="uw9_send_fee_refused">網路沒有接受這筆手續費。沒有傳送任何內容。請選擇較高的手續費後再試一次。</string>
+	<string name="uw9_send_refused">網路沒有接受這筆付款。沒有傳送任何內容。</string>
 </resources>

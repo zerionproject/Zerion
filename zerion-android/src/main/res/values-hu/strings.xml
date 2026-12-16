@@ -3556,4 +3556,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Adja meg a pénztárcák PIN-kódját az érmék felszabadításához.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Adja meg a pénztárcák jelszavát az érmék felszabadításához.</string>
 	<string name="uw8_payment_released">A várakozás leállt. Ezek az érmék újra elkölthetők.</string>
+	<string name="uw9_send_fee_refused">A hálózat nem fogadta el ezt a díjat. Semmi sem lett elküldve. Válasszon magasabb díjat, és próbálja újra.</string>
+	<string name="uw9_send_refused">A hálózat nem fogadta el a fizetést. Semmi sem lett elküldve.</string>
 </resources>

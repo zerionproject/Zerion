@@ -3484,4 +3484,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Introduz el PIN de les carteres pa lliberar estes monedes.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Introduz la contraseña de les carteres pa lliberar estes monedes.</string>
 	<string name="uw8_payment_released">Dexóse d\'esperar. Estes monedes puen volver gastase.</string>
+	<string name="uw9_send_fee_refused">La rede nun aceptó esta comisión. Nun s\'unvió nada. Escueye una comisión más alta y volvi probar.</string>
+	<string name="uw9_send_refused">La rede nun aceptó el pagu. Nun s\'unvió nada.</string>
 </resources>

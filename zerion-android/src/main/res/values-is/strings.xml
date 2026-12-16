@@ -3551,4 +3551,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Sláðu inn PIN-númer veskjanna til að leysa þessar myntir úr haldi.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Sláðu inn lykilorð veskjanna til að leysa þessar myntir úr haldi.</string>
 	<string name="uw8_payment_released">Hætt var að bíða. Þessar myntir eru nothæfar á ný.</string>
+	<string name="uw9_send_fee_refused">Netið samþykkti ekki þetta gjald. Ekkert var sent. Veldu hærra gjald og reyndu aftur.</string>
+	<string name="uw9_send_refused">Netið samþykkti ekki greiðsluna. Ekkert var sent.</string>
 </resources>

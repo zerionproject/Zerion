@@ -3531,4 +3531,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Anna lompakoiden PIN vapauttaaksesi nämä kolikot.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Anna lompakoiden salasana vapauttaaksesi nämä kolikot.</string>
 	<string name="uw8_payment_released">Odottaminen lopetettu. Nämä kolikot voi käyttää uudelleen.</string>
+	<string name="uw9_send_fee_refused">Verkko ei hyväksynyt tätä maksua. Mitään ei lähetetty. Valitse suurempi maksu ja yritä uudelleen.</string>
+	<string name="uw9_send_refused">Verkko ei hyväksynyt maksua. Mitään ei lähetetty.</string>
 </resources>

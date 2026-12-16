@@ -3697,4 +3697,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Zadejte PIN peněženek, abyste tyto mince uvolnili.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Zadejte heslo peněženek, abyste tyto mince uvolnili.</string>
 	<string name="uw8_payment_released">Čekání skončilo. Tyto mince lze znovu utratit.</string>
+	<string name="uw9_send_fee_refused">Síť tento poplatek nepřijala. Nic nebylo odesláno. Zvolte vyšší poplatek a zkuste to znovu.</string>
+	<string name="uw9_send_refused">Síť platbu nepřijala. Nic nebylo odesláno.</string>
 </resources>

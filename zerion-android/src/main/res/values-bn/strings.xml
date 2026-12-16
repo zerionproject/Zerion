@@ -3554,4 +3554,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">এই কয়েনগুলো ছাড়তে ওয়ালেটের PIN লিখুন।</string>
 	<string name="uw8_stop_waiting_subtitle_password">এই কয়েনগুলো ছাড়তে ওয়ালেটের পাসওয়ার্ড লিখুন।</string>
 	<string name="uw8_payment_released">অপেক্ষা বন্ধ হয়েছে। এই কয়েনগুলো আবার খরচ করা যাবে।</string>
+	<string name="uw9_send_fee_refused">নেটওয়ার্ক এই ফি গ্রহণ করেনি। কিছুই পাঠানো হয়নি। বেশি ফি বেছে নিন এবং আবার চেষ্টা করুন।</string>
+	<string name="uw9_send_refused">নেটওয়ার্ক পেমেন্টটি গ্রহণ করেনি। কিছুই পাঠানো হয়নি।</string>
 </resources>

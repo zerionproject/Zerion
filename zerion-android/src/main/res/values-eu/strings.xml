@@ -3537,4 +3537,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Sartu diruzorroen PINa txanpon hauek askatzeko.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Sartu diruzorroen pasahitza txanpon hauek askatzeko.</string>
 	<string name="uw8_payment_released">Itxaroteari utzi zaio. Txanpon hauek berriro gastatu daitezke.</string>
+	<string name="uw9_send_fee_refused">Sareak ez du komisio hau onartu. Ez da ezer bidali. Aukeratu komisio handiagoa eta saiatu berriro.</string>
+	<string name="uw9_send_refused">Sareak ez du ordainketa onartu. Ez da ezer bidali.</string>
 </resources>

@@ -3628,4 +3628,6 @@ copies des messages que vous envoyez.
 	<string name="uw8_stop_waiting_subtitle_pin">Saisissez le PIN des portefeuilles pour libérer ces pièces.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Saisissez le mot de passe des portefeuilles pour libérer ces pièces.</string>
 	<string name="uw8_payment_released">L\'attente est arrêtée. Ces pièces peuvent être dépensées à nouveau.</string>
+	<string name="uw9_send_fee_refused">Le réseau n\'a pas accepté ces frais. Rien n\'a été envoyé. Choisissez des frais plus élevés et réessayez.</string>
+	<string name="uw9_send_refused">Le paiement n\'a pas été accepté par le réseau. Rien n\'a été envoyé.</string>
 </resources>

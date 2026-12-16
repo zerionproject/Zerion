@@ -3848,4 +3848,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">أدخل رمز PIN للمحافظ لتحرير هذه العملات.</string>
 	<string name="uw8_stop_waiting_subtitle_password">أدخل كلمة مرور المحافظ لتحرير هذه العملات.</string>
 	<string name="uw8_payment_released">توقف الانتظار. يمكن إنفاق هذه العملات مرة أخرى.</string>
+	<string name="uw9_send_fee_refused">رفضت الشبكة هذه الرسوم. لم يُرسَل شيء. اختر رسومًا أعلى وحاول مرة أخرى.</string>
+	<string name="uw9_send_refused">لم تقبل الشبكة الدفعة. لم يُرسَل شيء.</string>
 </resources>

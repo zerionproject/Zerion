@@ -3635,4 +3635,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Digite o PIN das carteiras para liberar estas moedas.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Digite a senha das carteiras para liberar estas moedas.</string>
 	<string name="uw8_payment_released">A espera foi interrompida. Estas moedas podem ser gastas de novo.</string>
+	<string name="uw9_send_fee_refused">A rede não aceitou esta taxa. Nada foi enviado. Escolha uma taxa maior e tente novamente.</string>
+	<string name="uw9_send_refused">O pagamento não foi aceito pela rede. Nada foi enviado.</string>
 </resources>

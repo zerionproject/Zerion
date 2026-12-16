@@ -3557,4 +3557,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Unesi PIN novčanika da oslobodiš ove novčiće.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Unesi lozinku novčanika da oslobodiš ove novčiće.</string>
 	<string name="uw8_payment_released">Čekanje je prekinuto. Ovi novčići se mogu ponovo potrošiti.</string>
+	<string name="uw9_send_fee_refused">Mreža nije prihvatila ovu naknadu. Ništa nije poslano. Odaberi veću naknadu i pokušaj ponovo.</string>
+	<string name="uw9_send_refused">Mreža nije prihvatila plaćanje. Ništa nije poslano.</string>
 </resources>

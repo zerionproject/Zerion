@@ -3557,4 +3557,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Voer de pincode voor de portemonnees in om deze munten vrij te geven.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Voer het wachtwoord voor de portemonnees in om deze munten vrij te geven.</string>
 	<string name="uw8_payment_released">Gestopt met wachten. Deze munten kunnen opnieuw worden uitgegeven.</string>
+	<string name="uw9_send_fee_refused">Het netwerk heeft deze kosten niet geaccepteerd. Er is niets verzonden. Kies hogere kosten en probeer het opnieuw.</string>
+	<string name="uw9_send_refused">De betaling is niet geaccepteerd door het netwerk. Er is niets verzonden.</string>
 </resources>

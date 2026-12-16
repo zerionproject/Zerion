@@ -3646,4 +3646,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">יש להזין את ה-PIN של הארנקים כדי לשחרר את המטבעות האלה.</string>
 	<string name="uw8_stop_waiting_subtitle_password">יש להזין את הסיסמה של הארנקים כדי לשחרר את המטבעות האלה.</string>
 	<string name="uw8_payment_released">ההמתנה הופסקה. אפשר להוציא שוב את המטבעות האלה.</string>
+	<string name="uw9_send_fee_refused">הרשת לא קיבלה את העמלה הזו. דבר לא נשלח. יש לבחור עמלה גבוהה יותר ולנסות שוב.</string>
+	<string name="uw9_send_refused">הרשת לא קיבלה את התשלום. דבר לא נשלח.</string>
 </resources>

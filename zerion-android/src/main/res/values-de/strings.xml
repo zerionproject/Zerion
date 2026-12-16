@@ -3563,4 +3563,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Gib die Wallet-PIN ein, um diese Coins freizugeben.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Gib das Wallet-Passwort ein, um diese Coins freizugeben.</string>
 	<string name="uw8_payment_released">Das Warten wurde beendet. Diese Coins können wieder ausgegeben werden.</string>
+	<string name="uw9_send_fee_refused">Das Netzwerk hat diese Gebühr nicht akzeptiert. Es wurde nichts gesendet. Wähle eine höhere Gebühr und versuche es erneut.</string>
+	<string name="uw9_send_refused">Das Netzwerk hat die Zahlung nicht akzeptiert. Es wurde nichts gesendet.</string>
 </resources>

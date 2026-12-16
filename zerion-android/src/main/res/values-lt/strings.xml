@@ -3697,4 +3697,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Įveskite piniginių PIN kodą, kad atlaisvintumėte šias monetas.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Įveskite piniginių slaptažodį, kad atlaisvintumėte šias monetas.</string>
 	<string name="uw8_payment_released">Laukimas nutrauktas. Šias monetas vėl galima išleisti.</string>
+	<string name="uw9_send_fee_refused">Tinklas šio mokesčio nepriėmė. Nieko neišsiųsta. Pasirinkite didesnį mokestį ir bandykite dar kartą.</string>
+	<string name="uw9_send_refused">Tinklas mokėjimo nepriėmė. Nieko neišsiųsta.</string>
 </resources>

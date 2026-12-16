@@ -3697,4 +3697,6 @@
 	<string name="uw8_stop_waiting_subtitle_pin">Wpisz PIN do portfeli, aby zwolnić te monety.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Wpisz hasło do portfeli, aby zwolnić te monety.</string>
 	<string name="uw8_payment_released">Przestano czekać. Te monety można wydać ponownie.</string>
+	<string name="uw9_send_fee_refused">Sieć nie przyjęła tej opłaty. Nic nie zostało wysłane. Wybierz wyższą opłatę i spróbuj ponownie.</string>
+	<string name="uw9_send_refused">Płatność nie została przyjęta przez sieć. Nic nie zostało wysłane.</string>
 </resources>
