@@ -526,59 +526,89 @@ public class BtcWallet {
 		return candidates;
 	}
 
-	public synchronized int stopWaiting(String txid) throws IOException {
-		requireOpen();
-		long now = clock.now();
-		List<PendingTx> all;
-		try {
-			all = pendingLog.allOrThrow();
-		} catch (Exception unreadable) {
-			throw new IOException(ERR_PENDING_UNREADABLE, unreadable);
-		}
+	public int stopWaiting(String txid) throws IOException {
 		PendingTx p = null;
-		boolean free = false;
-		boolean resolved = false;
-		for (PendingTx q : all) {
-			if (!q.txid.equalsIgnoreCase(txid)) continue;
-			if (q.isUnconfirmed()) {
-				p = q;
-			} else if (PendingTx.FAILED.equals(q.state)) {
-				free = true;
-			} else if (PendingTx.SETTLED.equals(q.state)) {
-				resolved = true;
+		String proofKey;
+		List<String> mustAsk = new ArrayList<>();
+		synchronized (this) {
+			requireOpen();
+			long now = clock.now();
+			boolean free = false;
+			boolean resolved = false;
+			for (PendingTx q : readPending()) {
+				if (!q.txid.equalsIgnoreCase(txid)) continue;
+				if (q.isUnconfirmed()) {
+					p = q;
+				} else if (PendingTx.FAILED.equals(q.state)) {
+					free = true;
+				} else if (PendingTx.SETTLED.equals(q.state)) {
+					resolved = true;
+				}
 			}
-		}
-		if (p == null) {
-			if (free) return STOP_ALREADY_FREE;
-			if (resolved) return STOP_RESOLVED;
-			throw new IOException(ERR_CANNOT_STOP_WAITING);
-		}
-		if (p.firstSeenAt <= 0 || now < p.firstSeenAt
-				|| now - p.firstSeenAt < STOP_WAITING_AFTER_MS) {
-			throw new IOException(ERR_CANNOT_STOP_WAITING);
-		}
-		if (!provesUnspent(p, now)) {
-			throw new IOException(ERR_CANNOT_STOP_WAITING);
-		}
-		String provedBy = lastUnspentHost.toLowerCase(java.util.Locale.ROOT);
-		boolean unreachable = false;
-		for (String host : hostsThatMayHold(p)) {
-			if (host.equals(provedBy)) continue;
-			Boolean seen = askHost(host, p.txid);
-			if (Boolean.TRUE.equals(seen)) {
+			if (p == null) {
+				if (free) return STOP_ALREADY_FREE;
+				if (resolved) return STOP_RESOLVED;
 				throw new IOException(ERR_CANNOT_STOP_WAITING);
 			}
+			if (p.firstSeenAt <= 0 || now < p.firstSeenAt
+					|| now - p.firstSeenAt < STOP_WAITING_AFTER_MS
+					|| !provesUnspent(p, now)) {
+				throw new IOException(ERR_CANNOT_STOP_WAITING);
+			}
+			proofKey = lastUnspentHost;
+			String accepting = acceptingKey(p);
+			if (accepting.isEmpty()) {
+				mustAsk.addAll(configuredKeys());
+			} else if (!accepting.equals(proofKey)) {
+				mustAsk.add(accepting);
+			}
+		}
+		boolean unreachable = false;
+		for (String key : mustAsk) {
+			requireOpen();
+			Boolean seen = askKey(key, p.txid);
+			if (Boolean.TRUE.equals(seen)) return STOP_RESOLVED;
 			if (seen == null) unreachable = true;
 		}
 		if (unreachable) throw new IOException(ERR_CHECK_LATER);
-		requireOpen();
-		try {
-			pendingLog.put(p.abandon());
-		} catch (Throwable notSaved) {
-			throw new IOException(ERR_NOT_RECORDED, notSaved);
+		synchronized (this) {
+			requireOpen();
+			PendingTx fresh = null;
+			for (PendingTx q : readPending()) {
+				if (q.id.equals(p.id)) fresh = q;
+			}
+			if (fresh == null) throw new IOException(ERR_CHECK_LATER);
+			if (PendingTx.FAILED.equals(fresh.state)) return STOP_ALREADY_FREE;
+			if (PendingTx.SETTLED.equals(fresh.state)) return STOP_RESOLVED;
+			if (!fresh.state.equals(p.state) || fresh.misses != p.misses
+					|| fresh.abandoned != p.abandoned
+					|| !fresh.broadcastHost.equals(p.broadcastHost)) {
+				if (PendingTx.SENT.equals(fresh.state)
+						&& !PendingTx.SENT.equals(p.state)) {
+					return STOP_RESOLVED;
+				}
+				throw new IOException(ERR_CHECK_LATER);
+			}
+			if (!proofKey.equals(lastUnspentHost)
+					|| !provesUnspent(fresh, clock.now())) {
+				throw new IOException(ERR_CHECK_LATER);
+			}
+			try {
+				pendingLog.put(fresh.abandon());
+			} catch (Throwable notSaved) {
+				throw new IOException(ERR_NOT_RECORDED, notSaved);
+			}
 		}
 		invalidateCachedScan();
 		return STOP_RELEASED;
+	}
+
+	private List<PendingTx> readPending() throws IOException {
+		try {
+			return pendingLog.allOrThrow();
+		} catch (Exception unreadable) {
+			throw new IOException(ERR_PENDING_UNREADABLE, unreadable);
+		}
 	}
 
 	private boolean provesUnspent(PendingTx p, long now) {
@@ -589,23 +619,47 @@ public class BtcWallet {
 				&& lastUnspent.containsAll(p.outpoints);
 	}
 
-	private Set<String> hostsThatMayHold(PendingTx p) {
-		Set<String> hosts = new java.util.LinkedHashSet<>();
-		if (!p.broadcastHost.isEmpty()) {
-			hosts.add(p.broadcastHost.toLowerCase(java.util.Locale.ROOT));
-			return hosts;
-		}
+	static String keyOf(ElectrumEndpoint ep) {
+		return ep.host.toLowerCase(java.util.Locale.ROOT) + ":" + ep.port;
+	}
+
+	private Set<String> configuredKeys() {
+		Set<String> keys = new java.util.LinkedHashSet<>();
 		for (ElectrumEndpoint ep : otherCandidates()) {
-			if (ep != null) hosts.add(ep.host.toLowerCase(java.util.Locale.ROOT));
+			if (ep != null) keys.add(keyOf(ep));
 		}
-		return hosts;
+		return keys;
+	}
+
+	private String acceptingKey(PendingTx p) {
+		String stored = p.broadcastHost.trim().toLowerCase(java.util.Locale.ROOT);
+		if (stored.isEmpty()) return "";
+		int colon = stored.lastIndexOf(':');
+		if (colon > 0 && isPort(stored.substring(colon + 1))) return stored;
+		Set<String> keys = new java.util.LinkedHashSet<>();
+		for (ElectrumEndpoint ep : otherCandidates()) {
+			if (ep != null && ep.host.toLowerCase(java.util.Locale.ROOT)
+					.equals(stored)) {
+				keys.add(keyOf(ep));
+			}
+		}
+		return keys.size() == 1 ? keys.iterator().next() : "";
+	}
+
+	private static boolean isPort(String s) {
+		if (s.isEmpty() || s.length() > 5) return false;
+		for (int i = 0; i < s.length(); i++) {
+			if (s.charAt(i) < '0' || s.charAt(i) > '9') return false;
+		}
+		return true;
 	}
 
 	@Nullable
-	private Boolean askHost(String host, String txid) {
+	private Boolean askKey(String key, String txid) {
+		Set<String> tried = new java.util.HashSet<>();
 		for (ElectrumEndpoint ep : otherCandidates()) {
-			if (ep == null || !ep.host.toLowerCase(java.util.Locale.ROOT)
-					.equals(host)) {
+			if (ep == null || !keyOf(ep).equals(key) || !tried.add(keyOf(ep)
+					+ ep.direct)) {
 				continue;
 			}
 			try (ElectrumRpc other = electrumFactory.open(ep, socksPort,
@@ -668,7 +722,8 @@ public class BtcWallet {
 			long[] silentHeld = {0};
 			scanHost[0] = scanUsed[0] == null ? "" : scanUsed[0].host;
 			Set<String> reserved = reconcilePending(c, utxos, scanHost[0],
-					silentHeld, later);
+					scanUsed[0] == null ? "" : keyOf(scanUsed[0]), silentHeld,
+					later);
 			long heldSat = silentHeld[0];
 			if (!reserved.isEmpty()) {
 				List<OwnedUtxo> spendable = new ArrayList<>();
@@ -878,7 +933,8 @@ public class BtcWallet {
 	}
 
 	private Set<String> reconcilePending(ElectrumRpc c, List<OwnedUtxo> live,
-			String scanHost, long[] silentHeld, List<PendingTx> later) {
+			String scanHost, String scanKey, long[] silentHeld,
+			List<PendingTx> later) {
 		List<PendingTx> all = pendingLog.all();
 		Set<String> reserved = new java.util.HashSet<>();
 		if (all.isEmpty()) {
@@ -927,7 +983,7 @@ public class BtcWallet {
 		}
 		lastUnspent = unspentNow;
 		lastUnspentAt = now;
-		lastUnspentHost = scanHost;
+		lastUnspentHost = scanKey;
 		return reserved;
 	}
 
@@ -1860,7 +1916,7 @@ public class BtcWallet {
 			safePut(pending.withState(PendingTx.FAILED));
 			throw e;
 		}
-		if (took[0] != null) pending = pending.withHost(took[0].host);
+		if (took[0] != null) pending = pending.withHost(keyOf(took[0]));
 		if (isClosed()) {
 			closeQuietly(c);
 			safePut(pending.withState(PendingTx.FAILED));

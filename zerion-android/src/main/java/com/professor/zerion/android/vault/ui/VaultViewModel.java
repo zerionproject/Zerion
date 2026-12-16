@@ -1921,8 +1921,11 @@ public class VaultViewModel extends AndroidViewModel {
 			try {
 				w.scan();
 			} catch (Throwable e) {
-				walletError.postValue(new Event<>(
-						walletErrorText(e, R.string.wallet_network_failed)));
+				String m = e.getMessage();
+				walletError.postValue(new Event<>(m != null
+						&& hasWalletErrorText(m)
+						? walletErrorText(e, R.string.uw10_check_later)
+						: getApplication().getString(R.string.uw10_check_later)));
 				return;
 			}
 			try {

@@ -137,16 +137,22 @@ answer, the coins stay held. A payment that is not confirmed yet (broadcasting,
 possibly sent or sent) can be released by hand from its details ("Stop waiting
 for this payment") one hour after the app first saw it, after a warning that it
 could pay twice if it still goes through and the wallets PIN or password. The
-record keeps the host that took the broadcast. The app scans first, and the
-wallet allows it, under its lock, only if that scan (at most ten minutes old)
-shows every input of the payment still unspent and either came from the host
-that took the broadcast or that host also answers not found for the payment
-(for an older record without a host, every configured host must). If that
-host cannot be reached, the app asks to try again later; if it still has the
-payment, nothing is released. A payment with a spent input cannot be released,
-and the action is not offered while the last scan shows any of its inputs
-spent. If the fresh scan already resolved the payment, the app says so instead
-(released when it failed, or that the network has it). After any
+record keeps the server that took the broadcast, by host name and port (a
+record that has only a host name counts as that server when exactly one
+configured server has that name). The app scans first. The wallet then needs
+that scan (at most ten minutes old) to show every input of the payment still
+unspent, and either the scan came from the server that took the broadcast or
+that server answers not found for the payment. A record without a known
+server needs a not found from every configured server, including the one that
+gave the scan, even when only one server is configured. These checks run
+outside the wallet lock; the wallet then takes its lock again, reads the record
+again and releases it only if its state, misses and server are unchanged and
+the proof still holds. If a server cannot be reached or answers with any other
+error, the app asks to try again later. If a server still has the payment, or
+the record was seen, settled or freed meanwhile, nothing is written and the app
+says the payment was already resolved or released. A payment with a spent
+input cannot be released, and the action is not offered while the last scan
+shows any of its inputs spent. After any
 state change the history list is rebuilt, so the row and its actions are
 current. A silent payment sweep is settled only when a confirmed transaction
 spends each of its inputs (a deposit to the same script does not count), and it

@@ -1155,7 +1155,7 @@ public class BroadcastDurabilityTest {
 		MemLog log = new MemLog();
 		BtcWallet w = wallet(e, log);
 		String txid = w.send(DEST, 50000, 1.0, false);
-		assertEquals("other.example", log.only().broadcastHost);
+		assertEquals("other.example:50001", log.only().broadcastHost);
 		w.scan();
 		assertEquals(PendingTx.SETTLED, log.only().state);
 		assertEquals(BtcWallet.STOP_RESOLVED, w.stopWaiting(txid));
@@ -1192,7 +1192,7 @@ public class BroadcastDurabilityTest {
 		long start = 50_000_000L;
 		long[] now = clock(w, start);
 		String txid = w.send(DEST, 50000, 1.0, false);
-		assertEquals("a.example", log.only().broadcastHost);
+		assertEquals("a.example:50001", log.only().broadcastHost);
 		assertEquals(PendingTx.SENT, log.only().state);
 		aUp[0] = false;
 		for (int i = 0; i < 6; i++) {
@@ -1205,14 +1205,252 @@ public class BroadcastDurabilityTest {
 		assertEquals("a proof from the fallback alone is refused",
 				BtcWallet.ERR_CHECK_LATER, later.getMessage());
 		aUp[0] = true;
-		IOException holds = assertThrows(IOException.class,
-				() -> w.stopWaiting(txid));
 		assertEquals("the server that took it still has it",
-				BtcWallet.ERR_CANNOT_STOP_WAITING, holds.getMessage());
+				BtcWallet.STOP_RESOLVED, w.stopWaiting(txid));
 		assertFalse(log.only().abandoned);
+		assertEquals(PendingTx.SENT, log.only().state);
 		a.dropFromMempool(txid);
 		assertEquals(BtcWallet.STOP_RELEASED, w.stopWaiting(txid));
 		assertTrue(log.only().abandoned);
+	}
+
+	private static final String OLD_TXID = "9".repeat(64);
+
+	private static PendingTx waitingRecord(String host, long seen) {
+		return new PendingTx("p1", OLD_TXID, "00", Arrays.asList(outpoint0()),
+				PendingTx.POSSIBLY_SENT, seen, -100000, false, new ArrayList<>(),
+				0, 0L, 0, false, seen, 0L, host);
+	}
+
+	private static BtcWallet hosts(MemLog log, Map<String, FakeElectrum> byKey,
+			java.util.Set<String> down, String scan, String broadcast,
+			String... fallbacks) {
+		ElectrumRpc.Factory factory = (ep, port, tag) -> {
+			String key = ep.host + ":" + ep.port;
+			if (down.contains(key)) throw new IOException("unreachable");
+			FakeElectrum f = byKey.get(key);
+			if (f == null) throw new IOException("unknown");
+			return f;
+		};
+		List<ElectrumEndpoint> fbs = new ArrayList<>();
+		for (String fb : fallbacks) fbs.add(ElectrumEndpoint.parse(fb));
+		BtcWallet w = new BtcWallet(MNEMONIC.toCharArray(), 0, 9999,
+				ElectrumEndpoint.parse(scan), ElectrumEndpoint.parse(broadcast),
+				"walletA", factory, (url, tag) -> null);
+		w.setFallbacks(fbs, fbs);
+		w.setPendingLog(log);
+		return w;
+	}
+
+	private static FakeElectrum scanServer() {
+		FakeElectrum f = new FakeElectrum();
+		f.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
+		return f;
+	}
+
+	@Test
+	public void aRecordWithoutAnAcceptingHostNeedsEveryHostToSayNotFound()
+			throws IOException {
+		long seen = 50_000_000L;
+		for (int mode = 0; mode < 5; mode++) {
+			FakeElectrum a = scanServer();
+			FakeElectrum b = new FakeElectrum();
+			FakeElectrum c = new FakeElectrum();
+			java.util.Set<String> down = new java.util.HashSet<>();
+			if (mode == 1) down.add("c.example:50002");
+			if (mode == 2) b.txs.put(OLD_TXID, "00");
+			if (mode == 3) b.refuseLookups = true;
+			if (mode == 4) c.transportErrorOnGetTransaction = true;
+			Map<String, FakeElectrum> byKey = new java.util.HashMap<>();
+			byKey.put("a.example:50001", a);
+			byKey.put("b.example:50001", b);
+			byKey.put("c.example:50002", c);
+			MemLog log = new MemLog();
+			log.put(waitingRecord("", seen));
+			BtcWallet w = hosts(log, byKey, down, "a.example:50001",
+					"b.example:50001", "c.example:50002");
+			clock(w, seen + 61 * MINUTE);
+			w.scan();
+			String label = "mode " + mode;
+			if (mode == 0) {
+				assertEquals(label, BtcWallet.STOP_RELEASED,
+						w.stopWaiting(OLD_TXID));
+				assertTrue(label, log.only().abandoned);
+				continue;
+			}
+			if (mode == 2) {
+				assertEquals(label, BtcWallet.STOP_RESOLVED,
+						w.stopWaiting(OLD_TXID));
+			} else {
+				IOException later = assertThrows(label, IOException.class,
+						() -> w.stopWaiting(OLD_TXID));
+				assertEquals(label, BtcWallet.ERR_CHECK_LATER,
+						later.getMessage());
+			}
+			assertFalse(label, log.only().abandoned);
+			assertEquals(label, PendingTx.POSSIBLY_SENT, log.only().state);
+		}
+	}
+
+	@Test
+	public void anOldRecordOnASingleHostNeedsThatHostToSayNotFound()
+			throws IOException {
+		long seen = 50_000_000L;
+		for (int mode = 0; mode < 2; mode++) {
+			FakeElectrum solo = scanServer();
+			Map<String, FakeElectrum> byKey = new java.util.HashMap<>();
+			byKey.put("solo.example:50001", solo);
+			MemLog log = new MemLog();
+			log.put(waitingRecord(mode == 0 ? "" : "solo.example", seen));
+			BtcWallet w = hosts(log, byKey, new java.util.HashSet<>(),
+					"solo.example:50001", "solo.example:50001");
+			clock(w, seen + 61 * MINUTE);
+			w.scan();
+			solo.transportErrorOnGetTransaction = true;
+			if (mode == 0) {
+				IOException later = assertThrows(IOException.class,
+						() -> w.stopWaiting(OLD_TXID));
+				assertEquals("unspent inputs alone are not enough",
+						BtcWallet.ERR_CHECK_LATER, later.getMessage());
+				assertFalse(log.only().abandoned);
+				solo.transportErrorOnGetTransaction = false;
+				assertEquals(BtcWallet.STOP_RELEASED, w.stopWaiting(OLD_TXID));
+			} else {
+				assertEquals("a named accepting host that gave the proof",
+						BtcWallet.STOP_RELEASED, w.stopWaiting(OLD_TXID));
+			}
+			assertTrue(log.only().abandoned);
+		}
+	}
+
+	@Test
+	public void anErrorFromTheAcceptingHostThatIsNotANotFoundMeansCheckLater()
+			throws IOException {
+		long seen = 50_000_000L;
+		FakeElectrum a = scanServer();
+		FakeElectrum b = new FakeElectrum();
+		b.refuseLookups = true;
+		Map<String, FakeElectrum> byKey = new java.util.HashMap<>();
+		byKey.put("a.example:50001", a);
+		byKey.put("b.example:50001", b);
+		MemLog log = new MemLog();
+		log.put(waitingRecord("b.example:50001", seen));
+		BtcWallet w = hosts(log, byKey, new java.util.HashSet<>(),
+				"a.example:50001", "b.example:50001");
+		clock(w, seen + 61 * MINUTE);
+		w.scan();
+		IOException later = assertThrows(IOException.class,
+				() -> w.stopWaiting(OLD_TXID));
+		assertEquals(BtcWallet.ERR_CHECK_LATER, later.getMessage());
+		assertFalse(log.only().abandoned);
+		b.refuseLookups = false;
+		assertEquals(BtcWallet.STOP_RELEASED, w.stopWaiting(OLD_TXID));
+	}
+
+	@Test
+	public void theAcceptingHostIsMatchedByNameAndPort() throws IOException {
+		long seen = 50_000_000L;
+		for (int mode = 0; mode < 4; mode++) {
+			FakeElectrum a = scanServer();
+			FakeElectrum a2 = new FakeElectrum();
+			FakeElectrum b = new FakeElectrum();
+			java.util.Set<String> down = new java.util.HashSet<>();
+			Map<String, FakeElectrum> byKey = new java.util.HashMap<>();
+			byKey.put("a.example:50001", a);
+			byKey.put("a.example:50002", a2);
+			byKey.put("b.example:50001", b);
+			MemLog log = new MemLog();
+			BtcWallet w;
+			String label = "mode " + mode;
+			if (mode == 0) {
+				a2.txs.put(OLD_TXID, "00");
+				log.put(waitingRecord("a.example:50002", seen));
+				w = hosts(log, byKey, down, "a.example:50001",
+						"a.example:50002");
+			} else if (mode == 1) {
+				down.add("a.example:50002");
+				log.put(waitingRecord("a.example", seen));
+				w = hosts(log, byKey, down, "a.example:50001",
+						"a.example:50002");
+			} else if (mode == 2) {
+				down.add("b.example:50001");
+				log.put(waitingRecord("a.example", seen));
+				w = hosts(log, byKey, down, "a.example:50001",
+						"b.example:50001");
+			} else {
+				down.add("a.example:50002");
+				log.put(waitingRecord("A.Example:50002", seen));
+				w = hosts(log, byKey, down, "a.example:50001",
+						"a.example:50002", "b.example:50001");
+			}
+			clock(w, seen + 61 * MINUTE);
+			w.scan();
+			if (mode == 0) {
+				assertEquals(label, BtcWallet.STOP_RESOLVED,
+						w.stopWaiting(OLD_TXID));
+				assertFalse(label, log.only().abandoned);
+			} else if (mode == 2) {
+				assertEquals("a unique name is that endpoint",
+						BtcWallet.STOP_RELEASED, w.stopWaiting(OLD_TXID));
+				assertTrue(label, log.only().abandoned);
+			} else {
+				IOException later = assertThrows(label, IOException.class,
+						() -> w.stopWaiting(OLD_TXID));
+				assertEquals(label, BtcWallet.ERR_CHECK_LATER,
+						later.getMessage());
+				assertFalse(label, log.only().abandoned);
+			}
+		}
+	}
+
+	@Test
+	public void aRecordChangedDuringTheHostCheckIsNotReleased()
+			throws IOException {
+		long seen = 50_000_000L;
+		String[] expected = {BtcWallet.ERR_CHECK_LATER, "resolved", "free",
+				"resolved"};
+		for (int mode = 0; mode < expected.length; mode++) {
+			FakeElectrum a = scanServer();
+			FakeElectrum b = new FakeElectrum();
+			MemLog log = new MemLog();
+			BtcWallet[] ref = {null};
+			boolean[] heldLock = {false};
+			int m = mode;
+			ElectrumRpc.Factory factory = (ep, port, tag) -> {
+				if (!ep.host.equals("b.example")) return a;
+				heldLock[0] |= Thread.holdsLock(ref[0]);
+				PendingTx cur = log.only();
+				if (m == 0) log.put(cur.withMiss(seen + 61 * MINUTE));
+				if (m == 1) log.put(cur.withoutMisses().withState(PendingTx.SENT));
+				if (m == 2) log.put(cur.withState(PendingTx.FAILED));
+				if (m == 3) log.put(cur.settledAt(800000));
+				return b;
+			};
+			log.put(waitingRecord("b.example:50001", seen));
+			ref[0] = new BtcWallet(MNEMONIC.toCharArray(), 0, 9999,
+					ElectrumEndpoint.parse("a.example:50001"),
+					ElectrumEndpoint.parse("b.example:50001"), "walletA",
+					factory, (url, tag) -> null);
+			ref[0].setPendingLog(log);
+			clock(ref[0], seen + 61 * MINUTE);
+			ref[0].scan();
+			int writes = log.stateHistory.size();
+			String label = "mode " + mode;
+			if (mode == 0) {
+				IOException later = assertThrows(label, IOException.class,
+						() -> ref[0].stopWaiting(OLD_TXID));
+				assertEquals(label, BtcWallet.ERR_CHECK_LATER,
+						later.getMessage());
+			} else {
+				int want = expected[mode].equals("free")
+						? BtcWallet.STOP_ALREADY_FREE : BtcWallet.STOP_RESOLVED;
+				assertEquals(label, want, ref[0].stopWaiting(OLD_TXID));
+			}
+			assertFalse(label, heldLock[0]);
+			assertFalse(label, log.only().abandoned);
+			assertEquals("only the change itself was written", writes + 1,
+					log.stateHistory.size());
+		}
 	}
 
 	@Test
@@ -1232,7 +1470,7 @@ public class BroadcastDurabilityTest {
 		w.setFallbacks(Arrays.asList(bEp), Arrays.asList(bEp));
 		w.setPendingLog(log);
 		w.send(DEST, 50000, 1.0, false);
-		assertEquals("b.example", log.only().broadcastHost);
+		assertEquals("b.example:50001", log.only().broadcastHost);
 	}
 
 	@Test
