@@ -3537,4 +3537,7 @@
 	<string name="uw8_payment_released">Esperar es estat arrestat. Aquestas pèças se pòdon tornar despensar.</string>
 	<string name="uw9_send_fee_refused">Lo ret a pas acceptat aquestes frais. Res es pas estat mandat. Causissètz de frais mai nauts e tornatz ensajar.</string>
 	<string name="uw9_send_refused">Lo pagament es pas estat acceptat pel ret. Res es pas estat mandat.</string>
+	<string name="uw10_stop_waiting_body">Aqueste pagament es pas confirmat e la rèd lo mòstra pas mai. S\'arrestatz d\'esperar, sas pèças se poiràn tornar despensar. Se lo pagament passa tot parièr mai tard, tornar despensar aquestas pèças poiriá vos far pagar doas còps.</string>
+	<string name="uw10_check_later">Aqueste pagament pòt pas èsser verificat ara. Tornatz ensajar mai tard.</string>
+	<string name="uw10_payment_resolved">La rèd a ara aqueste pagament, doncas sas pèças demòran despensadas.</string>
 </resources>

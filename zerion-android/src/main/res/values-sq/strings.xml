@@ -3555,4 +3555,7 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="uw8_payment_released">Pritja u reshtua. Këto monedha mund të shpenzohen sërish.</string>
 	<string name="uw9_send_fee_refused">Rrjeti nuk e pranoi këtë tarifë. Nuk u dërgua asgjë. Zgjidh një tarifë më të lartë dhe provo përsëri.</string>
 	<string name="uw9_send_refused">Rrjeti nuk e pranoi pagesën. Nuk u dërgua asgjë.</string>
+	<string name="uw10_stop_waiting_body">Kjo pagesë nuk është konfirmuar dhe rrjeti nuk e shfaq më. Nëse reshton pritjen, monedhat e saj mund të shpenzohen sërish. Nëse pagesa kalon prapë më vonë, shpenzimi i sërishëm i këtyre monedhave mund të të bëjë të paguash dy herë.</string>
+	<string name="uw10_check_later">Kjo pagesë nuk mund të kontrollohet tani. Provo sërish më vonë.</string>
+	<string name="uw10_payment_resolved">Rrjeti e ka tani këtë pagesë, prandaj monedhat e saj mbeten të shpenzuara.</string>
 </resources>

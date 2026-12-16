@@ -3490,4 +3490,7 @@
 	<string name="uw8_payment_released">已不再等待。这些币可以再次花费。</string>
 	<string name="uw9_send_fee_refused">网络没有接受这笔手续费。没有发送任何内容。请选择更高的手续费，然后重试。</string>
 	<string name="uw9_send_refused">网络没有接受这笔付款。没有发送任何内容。</string>
+	<string name="uw10_stop_waiting_body">这笔付款尚未确认，网络也不再显示它。如果你不再等待，它的币可以再次花费。如果这笔付款之后仍然成功，再次花费这些币可能会让你付款两次。</string>
+	<string name="uw10_check_later">现在无法检查这笔付款。请稍后再试。</string>
+	<string name="uw10_payment_resolved">网络现在已有这笔付款，所以它的币仍处于已花费状态。</string>
 </resources>

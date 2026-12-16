@@ -3487,4 +3487,7 @@
 	<string name="uw8_payment_released">待機をやめました。これらのコインは再び使えます。</string>
 	<string name="uw9_send_fee_refused">ネットワークがこの手数料を受け付けませんでした。何も送信されていません。より高い手数料を選んで、もう一度お試しください。</string>
 	<string name="uw9_send_refused">支払いはネットワークに受け付けられませんでした。何も送信されていません。</string>
+	<string name="uw10_stop_waiting_body">この支払いは承認されておらず、ネットワークにも表示されなくなりました。待機をやめると、この支払いのコインは再び使えるようになります。後でこの支払いが成立した場合、これらのコインをもう一度使うと、二重に支払うことになる可能性があります。</string>
+	<string name="uw10_check_later">この支払いは今は確認できません。後でもう一度お試しください。</string>
+	<string name="uw10_payment_resolved">ネットワークにこの支払いが記録されたため、そのコインは使用済みのままです。</string>
 </resources>

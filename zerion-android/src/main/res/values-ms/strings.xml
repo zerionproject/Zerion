@@ -3414,4 +3414,7 @@
 	<string name="uw8_payment_released">Berhenti menunggu. Syiling ini boleh dibelanjakan semula.</string>
 	<string name="uw9_send_fee_refused">Rangkaian tidak menerima yuran ini. Tiada apa yang dihantar. Pilih yuran yang lebih tinggi dan cuba lagi.</string>
 	<string name="uw9_send_refused">Pembayaran tidak diterima oleh rangkaian. Tiada apa yang dihantar.</string>
+	<string name="uw10_stop_waiting_body">Pembayaran ini belum disahkan dan rangkaian tidak lagi menunjukkannya. Jika anda berhenti menunggu, syilingnya boleh dibelanjakan semula. Jika pembayaran ini masih berjaya kemudian, membelanjakan semula syiling ini boleh menyebabkan anda membayar dua kali.</string>
+	<string name="uw10_check_later">Pembayaran ini tidak dapat disemak sekarang. Cuba lagi nanti.</string>
+	<string name="uw10_payment_resolved">Rangkaian kini mempunyai pembayaran ini, jadi syilingnya kekal dibelanjakan.</string>
 </resources>

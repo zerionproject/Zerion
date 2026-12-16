@@ -3558,4 +3558,7 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="uw8_payment_released">Gestopt met wachten. Deze munten kunnen opnieuw worden uitgegeven.</string>
 	<string name="uw9_send_fee_refused">Het netwerk heeft deze kosten niet geaccepteerd. Er is niets verzonden. Kies hogere kosten en probeer het opnieuw.</string>
 	<string name="uw9_send_refused">De betaling is niet geaccepteerd door het netwerk. Er is niets verzonden.</string>
+	<string name="uw10_stop_waiting_body">Deze betaling is niet bevestigd en het netwerk toont haar niet meer. Als je stopt met wachten, kunnen de munten opnieuw worden uitgegeven. Als de betaling later toch doorgaat, kan het opnieuw uitgeven van deze munten ertoe leiden dat je twee keer betaalt.</string>
+	<string name="uw10_check_later">Deze betaling kan nu niet worden gecontroleerd. Probeer het later opnieuw.</string>
+	<string name="uw10_payment_resolved">Het netwerk heeft deze betaling nu, dus de munten blijven uitgegeven.</string>
 </resources>

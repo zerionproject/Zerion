@@ -3538,4 +3538,7 @@
 	<string name="uw8_payment_released">Itxaroteari utzi zaio. Txanpon hauek berriro gastatu daitezke.</string>
 	<string name="uw9_send_fee_refused">Sareak ez du komisio hau onartu. Ez da ezer bidali. Aukeratu komisio handiagoa eta saiatu berriro.</string>
 	<string name="uw9_send_refused">Sareak ez du ordainketa onartu. Ez da ezer bidali.</string>
+	<string name="uw10_stop_waiting_body">Ordainketa hau ez dago berretsita eta sareak ez du jada erakusten. Itxaroteari uzten badiozu, bere txanponak berriro gastatu ahal izango dira. Ordainketa geroago burutzen bada, txanpon hauek berriro gastatzeak bi aldiz ordaintzea ekar lezake.</string>
+	<string name="uw10_check_later">Ordainketa hau ezin da orain egiaztatu. Saiatu berriro geroago.</string>
+	<string name="uw10_payment_resolved">Sareak ordainketa hau dauka orain, beraz bere txanponak gastatuta geratzen dira.</string>
 </resources>

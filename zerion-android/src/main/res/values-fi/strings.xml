@@ -3532,4 +3532,7 @@
 	<string name="uw8_payment_released">Odottaminen lopetettu. Nämä kolikot voi käyttää uudelleen.</string>
 	<string name="uw9_send_fee_refused">Verkko ei hyväksynyt tätä maksua. Mitään ei lähetetty. Valitse suurempi maksu ja yritä uudelleen.</string>
 	<string name="uw9_send_refused">Verkko ei hyväksynyt maksua. Mitään ei lähetetty.</string>
+	<string name="uw10_stop_waiting_body">Tätä maksua ei ole vahvistettu, eikä verkko enää näytä sitä. Jos lopetat odottamisen, sen kolikot voi käyttää uudelleen. Jos maksu kuitenkin menee läpi myöhemmin, näiden kolikoiden käyttäminen uudelleen voi johtaa kaksoismaksuun.</string>
+	<string name="uw10_check_later">Tätä maksua ei voi tarkistaa juuri nyt. Yritä myöhemmin uudelleen.</string>
+	<string name="uw10_payment_resolved">Verkossa on nyt tämä maksu, joten sen kolikot pysyvät käytettyinä.</string>
 </resources>

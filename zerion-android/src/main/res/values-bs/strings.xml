@@ -3558,4 +3558,7 @@
 	<string name="uw8_payment_released">Čekanje je prekinuto. Ovi novčići se mogu ponovo potrošiti.</string>
 	<string name="uw9_send_fee_refused">Mreža nije prihvatila ovu naknadu. Ništa nije poslano. Odaberi veću naknadu i pokušaj ponovo.</string>
 	<string name="uw9_send_refused">Mreža nije prihvatila plaćanje. Ništa nije poslano.</string>
+	<string name="uw10_stop_waiting_body">Ovo plaćanje nije potvrđeno i mreža ga više ne prikazuje. Ako prestanete čekati, njegovi novčići se mogu ponovo potrošiti. Ako plaćanje kasnije ipak prođe, ponovna potrošnja ovih novčića mogla bi dovesti do dvostrukog plaćanja.</string>
+	<string name="uw10_check_later">Ovo plaćanje se trenutno ne može provjeriti. Pokušajte ponovo kasnije.</string>
+	<string name="uw10_payment_resolved">Mreža sada ima ovo plaćanje, pa njegovi novčići ostaju potrošeni.</string>
 </resources>

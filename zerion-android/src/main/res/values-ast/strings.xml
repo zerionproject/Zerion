@@ -3485,4 +3485,7 @@
 	<string name="uw8_payment_released">Dexóse d\'esperar. Estes monedes puen volver gastase.</string>
 	<string name="uw9_send_fee_refused">La rede nun aceptó esta comisión. Nun s\'unvió nada. Escueye una comisión más alta y volvi probar.</string>
 	<string name="uw9_send_refused">La rede nun aceptó el pagu. Nun s\'unvió nada.</string>
+	<string name="uw10_stop_waiting_body">Esti pagu nun ta confirmáu y la rede ya nun lu amuesa. Si dexes d\'esperar, les sos monedes puen volver gastase. Si\'l pagu llega a completase más sero, volver gastar estes monedes podría facer que pagues dos veces.</string>
+	<string name="uw10_check_later">Esti pagu nun se pue comprobar agora. Prueba otra vegada más sero.</string>
+	<string name="uw10_payment_resolved">Agora la rede tien esti pagu, polo que les sos monedes siguen gastaes.</string>
 </resources>

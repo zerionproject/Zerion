@@ -3546,4 +3546,7 @@ Umepoteza nenosiri.</string>
 	<string name="uw8_payment_released">Umeacha kusubiri. Sarafu hizi zinaweza kutumika tena.</string>
 	<string name="uw9_send_fee_refused">Mtandao haukukubali ada hii. Hakuna kilichotumwa. Chagua ada ya juu zaidi na ujaribu tena.</string>
 	<string name="uw9_send_refused">Mtandao haukukubali malipo. Hakuna kilichotumwa.</string>
+	<string name="uw10_stop_waiting_body">Malipo haya hayajathibitishwa na mtandao hauyaonyeshi tena. Ukiacha kusubiri, sarafu zake zinaweza kutumika tena. Malipo yakikamilika baadaye, kutumia sarafu hizi tena kunaweza kukufanya ulipe mara mbili.</string>
+	<string name="uw10_check_later">Malipo haya hayawezi kukaguliwa sasa hivi. Jaribu tena baadaye.</string>
+	<string name="uw10_payment_resolved">Mtandao sasa una malipo haya, kwa hiyo sarafu zake zinabaki zimetumika.</string>
 </resources>

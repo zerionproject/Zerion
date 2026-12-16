@@ -3559,4 +3559,7 @@
 	<string name="uw8_payment_released">Bekleme bırakıldı. Bu coinler yeniden harcanabilir.</string>
 	<string name="uw9_send_fee_refused">Ağ bu ücreti kabul etmedi. Hiçbir şey gönderilmedi. Daha yüksek bir ücret seçin ve tekrar deneyin.</string>
 	<string name="uw9_send_refused">Ödeme ağ tarafından kabul edilmedi. Hiçbir şey gönderilmedi.</string>
+	<string name="uw10_stop_waiting_body">Bu ödeme onaylanmadı ve ağ artık onu göstermiyor. Beklemeyi bırakırsanız coinleri yeniden harcanabilir. Ödeme daha sonra yine de gerçekleşirse bu coinleri yeniden harcamak iki kez ödeme yapmanıza neden olabilir.</string>
+	<string name="uw10_check_later">Bu ödeme şu anda kontrol edilemiyor. Daha sonra tekrar deneyin.</string>
+	<string name="uw10_payment_resolved">Ağda artık bu ödeme var, bu yüzden coinleri harcanmış olarak kalır.</string>
 </resources>

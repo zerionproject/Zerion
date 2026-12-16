@@ -3486,4 +3486,7 @@
 	<string name="uw8_payment_released">Gözləmə dayandırıldı. Bu sikkələr yenidən xərclənə bilər.</string>
 	<string name="uw9_send_fee_refused">Şəbəkə bu haqqı qəbul etmədi. Heç nə göndərilmədi. Daha yüksək haqq seçin və yenidən cəhd edin.</string>
 	<string name="uw9_send_refused">Ödəniş şəbəkə tərəfindən qəbul edilmədi. Heç nə göndərilmədi.</string>
+	<string name="uw10_stop_waiting_body">Bu ödəniş təsdiqlənməyib və şəbəkə onu artıq göstərmir. Gözləməyi dayandırsanız, onun sikkələri yenidən xərclənə bilər. Ödəniş sonradan yenə də həyata keçərsə, bu sikkələri yenidən xərcləmək iki dəfə ödəməyə səbəb ola bilər.</string>
+	<string name="uw10_check_later">Bu ödənişi indi yoxlamaq mümkün deyil. Sonra yenidən cəhd edin.</string>
+	<string name="uw10_payment_resolved">Şəbəkədə artıq bu ödəniş var, ona görə onun sikkələri xərclənmiş qalır.</string>
 </resources>

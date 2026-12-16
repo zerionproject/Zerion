@@ -3698,4 +3698,7 @@
 	<string name="uw8_payment_released">Laukimas nutrauktas. Šias monetas vėl galima išleisti.</string>
 	<string name="uw9_send_fee_refused">Tinklas šio mokesčio nepriėmė. Nieko neišsiųsta. Pasirinkite didesnį mokestį ir bandykite dar kartą.</string>
 	<string name="uw9_send_refused">Tinklas mokėjimo nepriėmė. Nieko neišsiųsta.</string>
+	<string name="uw10_stop_waiting_body">Šis mokėjimas nepatvirtintas, ir tinklas jo neberodo. Jei nebelauksite, jo monetas vėl bus galima išleisti. Jei mokėjimas vėliau vis tiek praeis, vėl išleidus šias monetas galite sumokėti du kartus.</string>
+	<string name="uw10_check_later">Šio mokėjimo dabar patikrinti negalima. Bandykite dar kartą vėliau.</string>
+	<string name="uw10_payment_resolved">Tinkle dabar yra šis mokėjimas, todėl jo monetos lieka išleistos.</string>
 </resources>

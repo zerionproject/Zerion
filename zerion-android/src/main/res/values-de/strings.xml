@@ -3564,4 +3564,7 @@
 	<string name="uw8_payment_released">Das Warten wurde beendet. Diese Coins können wieder ausgegeben werden.</string>
 	<string name="uw9_send_fee_refused">Das Netzwerk hat diese Gebühr nicht akzeptiert. Es wurde nichts gesendet. Wähle eine höhere Gebühr und versuche es erneut.</string>
 	<string name="uw9_send_refused">Das Netzwerk hat die Zahlung nicht akzeptiert. Es wurde nichts gesendet.</string>
+	<string name="uw10_stop_waiting_body">Diese Zahlung ist nicht bestätigt, und das Netzwerk zeigt sie nicht mehr an. Wenn Sie nicht mehr warten, können ihre Coins wieder ausgegeben werden. Wenn die Zahlung später doch noch durchgeht, könnte das erneute Ausgeben dieser Coins zu einer doppelten Zahlung führen.</string>
+	<string name="uw10_check_later">Diese Zahlung kann gerade nicht geprüft werden. Versuchen Sie es später erneut.</string>
+	<string name="uw10_payment_resolved">Das Netzwerk kennt diese Zahlung jetzt, daher bleiben ihre Coins ausgegeben.</string>
 </resources>

@@ -3557,4 +3557,7 @@
 	<string name="uw8_payment_released">Sluttet å vente. Disse myntene kan brukes på nytt.</string>
 	<string name="uw9_send_fee_refused">Nettverket godtok ikke denne avgiften. Ingenting ble sendt. Velg en høyere avgift og prøv igjen.</string>
 	<string name="uw9_send_refused">Betalingen ble ikke godtatt av nettverket. Ingenting ble sendt.</string>
+	<string name="uw10_stop_waiting_body">Denne betalingen er ikke bekreftet, og nettverket viser den ikke lenger. Hvis du slutter å vente, kan myntene brukes på nytt. Hvis betalingen likevel går gjennom senere, kan det å bruke disse myntene på nytt føre til at du betaler to ganger.</string>
+	<string name="uw10_check_later">Denne betalingen kan ikke sjekkes akkurat nå. Prøv igjen senere.</string>
+	<string name="uw10_payment_resolved">Nettverket har denne betalingen nå, så myntene forblir brukt.</string>
 </resources>

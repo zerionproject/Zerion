@@ -3552,4 +3552,7 @@
 	<string name="uw8_payment_released">Hætt var að bíða. Þessar myntir eru nothæfar á ný.</string>
 	<string name="uw9_send_fee_refused">Netið samþykkti ekki þetta gjald. Ekkert var sent. Veldu hærra gjald og reyndu aftur.</string>
 	<string name="uw9_send_refused">Netið samþykkti ekki greiðsluna. Ekkert var sent.</string>
+	<string name="uw10_stop_waiting_body">Þessi greiðsla er ekki staðfest og netið sýnir hana ekki lengur. Ef þú hættir að bíða er hægt að nota myntir hennar á ný. Ef greiðslan fer samt í gegn síðar gæti það valdið því að þú borgir tvisvar að nota þessar myntir aftur.</string>
+	<string name="uw10_check_later">Ekki er hægt að athuga þessa greiðslu núna. Reyndu aftur síðar.</string>
+	<string name="uw10_payment_resolved">Netið er nú með þessa greiðslu, þannig að myntir hennar haldast notaðar.</string>
 </resources>

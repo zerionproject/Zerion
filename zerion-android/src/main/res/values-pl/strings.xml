@@ -3698,4 +3698,7 @@
 	<string name="uw8_payment_released">Przestano czekać. Te monety można wydać ponownie.</string>
 	<string name="uw9_send_fee_refused">Sieć nie przyjęła tej opłaty. Nic nie zostało wysłane. Wybierz wyższą opłatę i spróbuj ponownie.</string>
 	<string name="uw9_send_refused">Płatność nie została przyjęta przez sieć. Nic nie zostało wysłane.</string>
+	<string name="uw10_stop_waiting_body">Ta płatność nie jest potwierdzona, a sieć już jej nie pokazuje. Jeśli przestaniesz czekać, jej monety będzie można wydać ponownie. Jeśli płatność mimo to przejdzie później, ponowne wydanie tych monet może spowodować podwójną płatność.</string>
+	<string name="uw10_check_later">Tej płatności nie można teraz sprawdzić. Spróbuj ponownie później.</string>
+	<string name="uw10_payment_resolved">Sieć ma teraz tę płatność, więc jej monety pozostają wydane.</string>
 </resources>

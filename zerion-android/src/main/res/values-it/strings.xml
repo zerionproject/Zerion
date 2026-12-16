@@ -3626,4 +3626,7 @@
 	<string name="uw8_payment_released">Attesa interrotta. Queste monete possono essere spese di nuovo.</string>
 	<string name="uw9_send_fee_refused">La rete non ha accettato questa commissione. Non è stato inviato nulla. Scegli una commissione più alta e riprova.</string>
 	<string name="uw9_send_refused">Il pagamento non è stato accettato dalla rete. Non è stato inviato nulla.</string>
+	<string name="uw10_stop_waiting_body">Questo pagamento non è confermato e la rete non lo mostra più. Se smetti di aspettare, le sue monete possono essere spese di nuovo. Se il pagamento andasse comunque a buon fine più tardi, spendere di nuovo queste monete potrebbe farti pagare due volte.</string>
+	<string name="uw10_check_later">Questo pagamento non può essere controllato adesso. Riprova più tardi.</string>
+	<string name="uw10_payment_resolved">Ora la rete ha questo pagamento, quindi le sue monete restano spese.</string>
 </resources>

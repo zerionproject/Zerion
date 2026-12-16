@@ -3555,4 +3555,7 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="uw8_payment_released">S\'ha deixat d\'esperar. Aquestes monedes es poden tornar a gastar.</string>
 	<string name="uw9_send_fee_refused">La xarxa no ha acceptat aquesta comissió. No s\'ha enviat res. Tria una comissió més alta i torna-ho a provar.</string>
 	<string name="uw9_send_refused">La xarxa no ha acceptat el pagament. No s\'ha enviat res.</string>
+	<string name="uw10_stop_waiting_body">Aquest pagament no està confirmat i la xarxa ja no el mostra. Si deixes d\'esperar, les seves monedes es podran tornar a gastar. Si el pagament arriba a completar-se més tard, tornar a gastar aquestes monedes podria fer que pagues dues vegades.</string>
+	<string name="uw10_check_later">Aquest pagament no es pot comprovar ara mateix. Torna-ho a provar més tard.</string>
+	<string name="uw10_payment_resolved">Ara la xarxa té aquest pagament, així que les seves monedes continuen gastades.</string>
 </resources>

@@ -3634,4 +3634,7 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="uw8_payment_released">A espera foi interrompida. Estas moedas podem ser gastas de novo.</string>
 	<string name="uw9_send_fee_refused">A rede não aceitou esta taxa. Nada foi enviado. Escolha uma taxa mais alta e tente novamente.</string>
 	<string name="uw9_send_refused">O pagamento não foi aceite pela rede. Nada foi enviado.</string>
+	<string name="uw10_stop_waiting_body">Este pagamento não está confirmado e a rede já não o mostra. Se deixar de esperar, as moedas dele podem ser gastas de novo. Se o pagamento ainda for concluído mais tarde, gastar estas moedas de novo pode fazer com que pague duas vezes.</string>
+	<string name="uw10_check_later">Este pagamento não pode ser verificado agora. Tente de novo mais tarde.</string>
+	<string name="uw10_payment_resolved">A rede já tem este pagamento, por isso as moedas dele continuam gastas.</string>
 </resources>

@@ -3557,4 +3557,7 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="uw8_payment_released">A várakozás leállt. Ezek az érmék újra elkölthetők.</string>
 	<string name="uw9_send_fee_refused">A hálózat nem fogadta el ezt a díjat. Semmi sem lett elküldve. Válasszon magasabb díjat, és próbálja újra.</string>
 	<string name="uw9_send_refused">A hálózat nem fogadta el a fizetést. Semmi sem lett elküldve.</string>
+	<string name="uw10_stop_waiting_body">Ez a fizetés nincs megerősítve, és a hálózat már nem mutatja. Ha abbahagyja a várakozást, az érméi újra elkölthetők. Ha a fizetés később mégis végbemegy, ezeknek az érméknek az újbóli elköltése kétszeri fizetést okozhat.</string>
+	<string name="uw10_check_later">Ezt a fizetést most nem lehet ellenőrizni. Próbálja újra később.</string>
+	<string name="uw10_payment_resolved">A hálózat most már tartalmazza ezt a fizetést, ezért az érméi elköltöttek maradnak.</string>
 </resources>

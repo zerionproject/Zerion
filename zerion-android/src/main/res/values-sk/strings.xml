@@ -3698,4 +3698,7 @@
 	<string name="uw8_payment_released">Čakanie sa skončilo. Tieto mince možno znova minúť.</string>
 	<string name="uw9_send_fee_refused">Sieť tento poplatok neprijala. Nič sa neodoslalo. Vyberte vyšší poplatok a skúste to znova.</string>
 	<string name="uw9_send_refused">Sieť platbu neprijala. Nič sa neodoslalo.</string>
+	<string name="uw10_stop_waiting_body">Táto platba nie je potvrdená a sieť ju už nezobrazuje. Ak prestanete čakať, jej mince bude možné znova minúť. Ak platba neskôr predsa len prejde, opätovné minutie týchto mincí môže viesť k dvojitej platbe.</string>
+	<string name="uw10_check_later">Túto platbu teraz nemožno skontrolovať. Skúste to znova neskôr.</string>
+	<string name="uw10_payment_resolved">Sieť túto platbu už má, takže jej mince zostávajú minuté.</string>
 </resources>

@@ -3701,4 +3701,7 @@
 	<string name="uw8_payment_released">Paouezet eo bet da gortoz. Ar pezhioù-mañ a c\'hall bezañ dispignet en-dro.</string>
 	<string name="uw9_send_fee_refused">N\'eo ket bet degemeret ar priz-mañ gant ar rouedad. N\'eus netra bet kaset. Dibabit ur priz uheloc\'h ha klaskit en-dro.</string>
 	<string name="uw9_send_refused">N\'eo ket bet degemeret ar paeamant gant ar rouedad. N\'eus netra bet kaset.</string>
+	<string name="uw10_stop_waiting_body">N\'eo ket bet kadarnaet ar paeamant-mañ ha n\'en diskouez ket ar rouedad ken. Ma paouezit da gortoz, e c\'hall e bezhioù bezañ dispignet en-dro. Ma vez kaset da benn ar paeamant diwezhatoc\'h, e c\'hallfe dispign ar pezhioù-se en-dro lakaat ac\'hanoc\'h da baeañ div wech.</string>
+	<string name="uw10_check_later">Ne c\'haller ket gwiriañ ar paeamant-mañ bremañ. Klaskit en-dro diwezhatoc\'h.</string>
+	<string name="uw10_payment_resolved">Ar rouedad he deus ar paeamant-mañ bremañ, setu ez eo dispignet e bezhioù memes tra.</string>
 </resources>

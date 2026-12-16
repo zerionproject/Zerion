@@ -3626,4 +3626,7 @@
 	<string name="uw8_payment_released">Nu se mai așteaptă. Aceste monede pot fi cheltuite din nou.</string>
 	<string name="uw9_send_fee_refused">Rețeaua nu a acceptat acest comision. Nu s-a trimis nimic. Alegeți un comision mai mare și încercați din nou.</string>
 	<string name="uw9_send_refused">Plata nu a fost acceptată de rețea. Nu s-a trimis nimic.</string>
+	<string name="uw10_stop_waiting_body">Această plată nu este confirmată, iar rețeaua nu o mai arată. Dacă nu mai așteptați, monedele ei pot fi cheltuite din nou. Dacă plata trece totuși mai târziu, cheltuirea din nou a acestor monede ar putea face să plătiți de două ori.</string>
+	<string name="uw10_check_later">Această plată nu poate fi verificată acum. Încercați din nou mai târziu.</string>
+	<string name="uw10_payment_resolved">Rețeaua are acum această plată, deci monedele ei rămân cheltuite.</string>
 </resources>

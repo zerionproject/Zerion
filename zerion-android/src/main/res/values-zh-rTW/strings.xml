@@ -3486,4 +3486,7 @@
 	<string name="uw8_payment_released">已不再等待。這些幣可以再次花費。</string>
 	<string name="uw9_send_fee_refused">網路沒有接受這筆手續費。沒有傳送任何內容。請選擇較高的手續費後再試一次。</string>
 	<string name="uw9_send_refused">網路沒有接受這筆付款。沒有傳送任何內容。</string>
+	<string name="uw10_stop_waiting_body">這筆付款尚未確認，網路也不再顯示它。如果你不再等待，它的幣可以再次花費。如果這筆付款之後仍然成功，再次花費這些幣可能會讓你付款兩次。</string>
+	<string name="uw10_check_later">現在無法檢查這筆付款。請稍後再試。</string>
+	<string name="uw10_payment_resolved">網路現在已有這筆付款，所以它的幣仍處於已花費狀態。</string>
 </resources>

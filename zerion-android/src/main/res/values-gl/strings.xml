@@ -3548,4 +3548,7 @@
 	<string name="uw8_payment_released">Deixouse de esperar. Estas moedas poden gastarse de novo.</string>
 	<string name="uw9_send_fee_refused">A rede non aceptou esta comisión. Non se enviou nada. Elixe unha comisión máis alta e téntao de novo.</string>
 	<string name="uw9_send_refused">A rede non aceptou o pagamento. Non se enviou nada.</string>
+	<string name="uw10_stop_waiting_body">Este pagamento non está confirmado e a rede xa non o mostra. Se deixas de esperar, as súas moedas poden gastarse de novo. Se o pagamento chega a completarse máis tarde, volver gastar estas moedas podería facer que pagues dúas veces.</string>
+	<string name="uw10_check_later">Este pagamento non se pode comprobar agora. Téntao de novo máis tarde.</string>
+	<string name="uw10_payment_resolved">A rede xa ten este pagamento, así que as súas moedas seguen gastadas.</string>
 </resources>
