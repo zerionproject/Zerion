@@ -1,6 +1,7 @@
 # Wallet Security Invariants and Threat Model
 
-The invariants future changes to the Bitcoin and Monero wallets must not break.
+The invariants future changes to the Bitcoin, Monero and Ethereum wallets and to
+THORChain swaps must not break.
 Each is enforced by current code; a change that would violate one is a
 release blocker, not a refactor.
 
@@ -16,6 +17,13 @@ release blocker, not a refactor.
   different transaction than reviewed (mitigated by the signed-review /
   fresh-authorization / fingerprint-bound relay chain); a crash or process death
   mid-operation (mitigated by durable journals and idempotent rebuild-from-seed).
+- **Ethereum and swaps, in addition:** one lying, stale or wrong-chain
+  JSON-RPC endpoint or THORNode (mitigated by two sources of different
+  operators whose answers must agree); a changed router or a vault that is not
+  an active THORChain vault (mitigated by the pinned router code hash and the
+  vault checks); address poisoning (mitigated by the lookalike check). Two
+  sources run by the same party under different names, or two operators that
+  collude, are not covered.
 - **Out of scope:** a fully compromised unlocked device with the wallet password
   in hand; supply-chain compromise of the pinned, hash-verified native library.
 
@@ -160,3 +168,112 @@ release blocker, not a refactor.
    opaque handles, kind/parent checks, typed error sentinels (long accessors
    `NLONG_ERR`, history/txids null-on-error, booleans fail-closed), exception
    guards, secret wiping, single-executor ownership.
+
+## Ethereum invariants
+
+Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
+
+1. **reviewed == authorized == signed == broadcast.** `EthSendGate` holds one
+   authorization, valid for 30 s and usable once. At consume time each signed
+   transaction is verified again against its plan step and the
+   `EthSendFingerprint` (SHA-256 over the plan, every step and every signed
+   hash) is recomputed and compared in constant time. A vault lock, a new
+   authorization or a timeout invalidates it, and nothing else is broadcast.
+
+2. **The signer is the wallet.** Before signing, the address is re-derived from
+   the phrase and must equal the plan's sender; after signing, the sender
+   recovered from each signature must equal it too (`EthKeys.sign`).
+
+3. **Journal before broadcast.** Every signed transaction is written to the
+   journal as `SIGNED`, read back and compared, before any
+   `eth_sendRawTransaction`. A failed write means no broadcast.
+
+4. **A nonce is never reused by accident.** A new plan starts at or above the
+   local floor (one above every nonce the journal has not marked `NOT_SENT`)
+   and at or above the sources' pending nonce, and is refused if any other
+   record holds one of its nonces. Only a speed-up or cancel reuses a nonce,
+   only for an unmined record with no mined sibling, and only with both fees
+   raised by at least 12.5 percent.
+
+5. **Two agreeing sources.** Every balance, nonce, contract code, receipt, log
+   and simulation comes from two endpoints of different operators that both
+   answered chain id 1, with heads at most 3 blocks apart, and the values must
+   be equal (nonces may differ only by the wallet's own unmined transactions
+   plus 2). The only exception is the user's own onion node, which is trusted
+   alone unless its cross-check is on. A disagreement produces no value; the
+   last known good value stays on screen marked as not confirmed.
+
+6. **Broadcast goes to a third operator.** A transaction is sent only to the
+   send endpoint, and only when its operator differs from every read source.
+
+7. **Tor only.** All Ethereum, THORChain and price traffic goes through
+   `TorHttp`, which refuses to connect without a SOCKS port. Plain HTTP is
+   allowed only to `.onion` hosts. There is no non-Tor mode.
+
+8. **Bounded fees and shape.** Every transaction is EIP-1559 type 2 on chain
+   id 1 with no contract creation; a plan has at most 4 steps with consecutive
+   nonces. Each step is refused above a 50 gwei tip, a 500 gwei max fee, a
+   0.05 ETH fee cap or its gas cap (exactly 21,000 for plain ETH and cancel).
+
+9. **Exact approvals only.** An approval is for 0 or exactly the amount it
+   serves, and its spender must be the allowed THORChain deposit router. An
+   unlimited approval is never built.
+
+10. **Pinned tokens only.** Only the pinned DAI and USDT contracts are used
+    (USDC is pinned and disabled), each after its code, `decimals()` and
+    `symbol()` have been checked through both sources. A USDT transfer or
+    deposit is refused when the contract is paused, deprecated or upgraded,
+    charges a fee, or lists either party as blocked, or when that cannot be
+    read.
+
+11. **Forbidden destinations.** A send to the zero address, the own address, a
+    pinned token contract or a THORChain router is refused; a lookalike of a
+    known address needs its last 8 characters retyped.
+
+12. **Identity.** A rename changes only `eth.<id>.nm`. A change of the wallet's
+    own password is the only operation that changes its id, and it moves the
+    journals, settings and fee baseline under a marker that is completed or
+    rolled back after a crash.
+
+## THORChain swap invariants
+
+1. **Two independent THORNodes.** A swap needs two endpoints that differ in URL
+   and operator, each read with its own Tor isolation tag. With one endpoint
+   there is no swap.
+
+2. **No swap during a halt.** Both nodes must show the chain's inbound address
+   neither halted nor paused, and no global, trading, chain, signing or
+   solvency halt in mimir.
+
+3. **Vault and router.** The inbound vault must be an active (not retiring)
+   vault on both nodes and have no code on Ethereum. The router must be the
+   same in both quotes and both inbound records, be on the allowlist and have
+   the pinned code hash.
+
+4. **Agreement and limit.** The two expected outputs are within 150 basis
+   points; the memo is built on the phone from the lower one minus the chosen
+   tolerance and must be compatible with both nodes' memos.
+
+5. **Expiry.** Each quote's expiry lies between 300 s and 1,200 s ahead; the
+   deposit expiry is the earliest of both and at most 900 s ahead. Confirm is
+   refused more than 60 s after the check or less than 60 s before expiry, and
+   a sped-up deposit must still be inside the deposit window.
+
+6. **The swap is in the signature.** The `SwapPlan` fingerprint is part of the
+   Ethereum send fingerprint, and `ThorRouter.checkPlan` decodes every step
+   back to the exact vault, asset, amount, memo, expiry and value before
+   authorization.
+
+7. **Fee as shown.** An Ethereum-origin swap carries exactly 50 basis points to
+   the fixed THORChain fee address, the quoted affiliate fee must be above 0
+   and at most 1.1 times that share, and the review shows the worst-case
+   minimum after that fee. A Bitcoin-origin swap carries no fee while no
+   THORName is set.
+
+8. **One swap at a time per wallet.** A swap is refused while any earlier
+   transaction of the source wallet is unmined.
+
+9. **Record before send.** A `PREPARED` swap record with the transaction hashes
+   is written before the deposit is sent, and confirm re-reads both nodes
+   (same endpoints, heights advanced and within 2, vault and router unchanged)
+   before it authorizes.
