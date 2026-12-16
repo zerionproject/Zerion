@@ -165,9 +165,6 @@ public class SettingsFragment extends Fragment {
 		viewModel.connectionsManager.torNetwork().observe(
 				getViewLifecycleOwner(), network -> bridgesValue.setText(
 						BridgesFragment.statusLabel(network)));
-		view.findViewById(R.id.st_security_reviews_card).setOnClickListener(
-				v -> SettingsLinks.copyForTorBrowser(requireContext(),
-						SettingsLinks.SECURITY_REVIEWS));
 
 		viewModel.getOwnIdentityInfo().observe(getViewLifecycleOwner(),
 				this::displayOwnIdentityInfo);

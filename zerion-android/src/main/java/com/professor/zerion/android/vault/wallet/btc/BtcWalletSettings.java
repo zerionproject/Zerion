@@ -391,6 +391,33 @@ public final class BtcWalletSettings {
 			ops.put(op);
 		}
 		r.put("outpoints", ops);
+		if (tx.silent) {
+			r.put("silent", true);
+			JSONArray scripts = new JSONArray();
+			for (String sh : tx.inputScripts) {
+				scripts.put(sh);
+			}
+			r.put("inputScripts", scripts);
+		}
+		if (tx.misses > 0) {
+			r.put("misses", tx.misses);
+			r.put("lastMissAt", tx.lastMissAt);
+		}
+		if (tx.spendHeight > 0) {
+			r.put("spendHeight", tx.spendHeight);
+		}
+		if (tx.abandoned) {
+			r.put("abandoned", true);
+		}
+		if (tx.firstSeenAt > 0) {
+			r.put("firstSeenAt", tx.firstSeenAt);
+		}
+		if (tx.firstMissAt > 0) {
+			r.put("firstMissAt", tx.firstMissAt);
+		}
+		if (!tx.broadcastHost.isEmpty()) {
+			r.put("broadcastHost", tx.broadcastHost);
+		}
 		return r;
 	}
 
@@ -398,31 +425,52 @@ public final class BtcWalletSettings {
 		return new PendingLog() {
 			@Override
 			public List<PendingTx> all() {
-				List<PendingTx> out = new ArrayList<>();
 				try {
-					JSONObject byWallet = read().optJSONObject("pending");
-					if (byWallet == null) {
-						return out;
-					}
-					JSONArray arr = byWallet.optJSONArray(walletId);
-					if (arr == null) {
-						return out;
-					}
-					for (int i = 0; i < arr.length(); i++) {
-						JSONObject r = arr.getJSONObject(i);
-						List<String> ops = new ArrayList<>();
-						JSONArray oa = r.optJSONArray("outpoints");
-						if (oa != null) {
-							for (int j = 0; j < oa.length(); j++) {
-								ops.add(oa.getString(j));
-							}
-						}
-						out.add(new PendingTx(r.optString("id"),
-								r.optString("txid"), r.optString("rawHex"), ops,
-								r.optString("state"), r.optLong("createdAt"),
-								r.optLong("netSat")));
-					}
+					return allOrThrow();
 				} catch (Throwable ignored) {
+					return new ArrayList<>();
+				}
+			}
+
+			@Override
+			public List<PendingTx> allOrThrow() throws Exception {
+				List<PendingTx> out = new ArrayList<>();
+				JSONObject byWallet = read().optJSONObject("pending");
+				if (byWallet == null) {
+					return out;
+				}
+				JSONArray arr = byWallet.optJSONArray(walletId);
+				if (arr == null) {
+					return out;
+				}
+				for (int i = 0; i < arr.length(); i++) {
+					JSONObject r = arr.getJSONObject(i);
+					List<String> ops = new ArrayList<>();
+					JSONArray oa = r.optJSONArray("outpoints");
+					if (oa != null) {
+						for (int j = 0; j < oa.length(); j++) {
+							ops.add(oa.getString(j));
+						}
+					}
+					List<String> scripts = new ArrayList<>();
+					JSONArray sa = r.optJSONArray("inputScripts");
+					if (sa != null) {
+						for (int j = 0; j < sa.length(); j++) {
+							scripts.add(sa.getString(j));
+						}
+					}
+					out.add(new PendingTx(r.optString("id"),
+							r.optString("txid"), r.optString("rawHex"), ops,
+							r.optString("state"), r.optLong("createdAt"),
+							r.optLong("netSat"), r.optBoolean("silent", false),
+							scripts, Math.max(0, r.optInt("misses", 0)),
+							r.optLong("lastMissAt", 0L),
+							Math.max(0, r.optInt("spendHeight", 0)),
+							r.optBoolean("abandoned", false),
+							r.optLong("firstSeenAt", 0L),
+							r.optLong("firstMissAt", r.optInt("misses", 0) > 0
+									? r.optLong("lastMissAt", 0L) : 0L),
+							r.optString("broadcastHost", "")));
 				}
 				return out;
 			}

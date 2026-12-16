@@ -40,8 +40,13 @@ public class XmrWalletFragment extends BaseFragment {
 	ViewModelProvider.Factory viewModelFactory;
 
 	private XmrViewModel viewModel;
+	private VaultViewModel vaultViewModel;
+	private WalletSectionGate gate;
 	private LinearLayout listContainer;
 	private TextView emptyView;
+	private boolean bitcoinRestore;
+	@Nullable
+	private WalletPasswordScreen unlockScreen;
 
 	public static XmrWalletFragment newInstance() {
 		return new XmrWalletFragment();
@@ -75,12 +80,22 @@ public class XmrWalletFragment extends BaseFragment {
 			@Nullable ViewGroup container, @Nullable Bundle state) {
 		viewModel = new ViewModelProvider(requireActivity(), viewModelFactory)
 				.get(XmrViewModel.class);
+		vaultViewModel = new ViewModelProvider(requireActivity(),
+				viewModelFactory).get(VaultViewModel.class);
+		gate = new WalletSectionGate(this, vaultViewModel, coin -> {
+			if (coin == com.professor.zerion.android.vault.wallet.WalletCoin.BTC) {
+				showNextFragment(VaultWalletFragment.adding(bitcoinRestore));
+			}
+		}).onRelock(this::leaveSection);
+		gate.observe(getViewLifecycleOwner());
 		View v = inflater.inflate(R.layout.fragment_xmr_list, container, false);
 		listContainer = v.findViewById(R.id.xmr_wallets_container);
 		emptyView = v.findViewById(R.id.xmr_wallet_empty);
 		v.findViewById(R.id.xmr_list_back).setOnClickListener(
 				x -> showNextFragment(VaultDashboardFragment.newInstance()));
-		v.findViewById(R.id.xmr_list_settings).setVisibility(View.GONE);
+		View settings = v.findViewById(R.id.xmr_list_settings);
+		settings.setContentDescription(getString(R.string.wallet_settings_title));
+		settings.setOnClickListener(x -> showListSettings());
 		v.findViewById(R.id.xmr_fab_add).setOnClickListener(x -> showAddSheet());
 
 		observe();
@@ -101,23 +116,67 @@ public class XmrWalletFragment extends BaseFragment {
 		}
 	}
 
+	@Override
+	public void onStart() {
+		super.onStart();
+		if (!vaultViewModel.moneroSessionValid()) leaveSection();
+	}
+
+	private void leaveSection() {
+		if (gate != null) gate.dismiss();
+		dismissUnlockScreen();
+		viewModel.closeSession();
+		vaultViewModel.resetMoneroSession();
+		if (isAdded()) showNextFragment(VaultDashboardFragment.newInstance());
+	}
+
+	private boolean unlockScreenShowing() {
+		return unlockScreen != null && unlockScreen.isShowing();
+	}
+
+	private void dismissUnlockScreen() {
+		if (unlockScreen != null) unlockScreen.dismiss();
+		unlockScreen = null;
+	}
+
+	private void showListSettings() {
+		track(new com.professor.zerion.android.util.ActionSheet(
+				requireContext())
+				.title(getString(R.string.wallet_settings_title))
+				.action(R.drawable.ic_wifi_tethering,
+						R.string.wallet_xmr_node_settings,
+						this::showNodeSettings)
+				.action(R.drawable.ic_key, R.string.uw_section_change_action,
+						() -> gate.change(com.professor.zerion.android.vault
+								.wallet.WalletCoin.XMR))
+				.create()).show();
+	}
+
 	private void observe() {
 		viewModel.getWallets().observe(getViewLifecycleOwner(), this::render);
 		viewModel.getBusy().observe(getViewLifecycleOwner(), busy -> {
-			if (busy != null && busy) showOpening();
-			else dismissOpening();
+			if (busy != null && busy) {
+				if (!unlockScreenShowing()) showOpening();
+			} else {
+				dismissOpening();
+			}
 		});
 		viewModel.getError().observe(getViewLifecycleOwner(), ev -> {
 			XmrError e = ev == null ? null : ev.getIfNotHandled();
 			if (e != null) {
 				dismissOpening();
-				toast(messageFor(e));
+				if (unlockScreenShowing()) {
+					unlockScreen.error(messageFor(e));
+				} else {
+					toast(messageFor(e));
+				}
 			}
 		});
 		viewModel.getSessionOpened().observe(getViewLifecycleOwner(), ev -> {
 			String id = ev == null ? null : ev.getIfNotHandled();
 			if (id != null) {
 				dismissOpening();
+				dismissUnlockScreen();
 				openDetail(id);
 			}
 		});
@@ -186,6 +245,8 @@ public class XmrWalletFragment extends BaseFragment {
 	public void onDestroyView() {
 		super.onDestroyView();
 		dismissOpening();
+		dismissUnlockScreen();
+		if (gate != null) gate.dismiss();
 		dismissTrackedDialogs();
 	}
 
@@ -245,7 +306,9 @@ public class XmrWalletFragment extends BaseFragment {
 	private void showAddSheet() {
 		Boolean overTor;
 		try {
-			overTor = viewModel.getNodeConfig().mode
+			com.professor.zerion.android.vault.wallet.xmr.XmrNodeConfig cfg =
+					viewModel.getNodeConfig();
+			overTor = cfg == null ? null : cfg.mode
 					!= com.professor.zerion.android.vault.wallet.xmr
 					.XmrNodeConfig.Mode.DIRECT;
 		} catch (RuntimeException e) {
@@ -257,7 +320,9 @@ public class XmrWalletFragment extends BaseFragment {
 				known != null && known.isEmpty(), overTor, (coin, restore) -> {
 					if (!isAdded()) return;
 					if (WalletChooserScreen.COIN_BITCOIN.equals(coin)) {
-						showNextFragment(VaultWalletFragment.adding(restore));
+						bitcoinRestore = restore;
+						gate.open(com.professor.zerion.android.vault.wallet
+								.WalletCoin.BTC);
 					} else if (WalletChooserScreen.COIN_ETHEREUM.equals(coin)) {
 						showNextFragment(EthWalletFragment.adding(restore));
 					} else if (restore) {
@@ -335,12 +400,12 @@ public class XmrWalletFragment extends BaseFragment {
 	}
 
 	private void openWallet(WalletRecord w) {
-		boolean needsPw;
-		try {
-			needsPw = viewModel.needsPasswordToOpen(w.id);
-		} catch (RuntimeException e) {
-			needsPw = true;
-		}
+		viewModel.whenNeedsPassword(w.id, needsPw -> {
+			if (isAdded()) openWallet(w, needsPw);
+		});
+	}
+
+	private void openWallet(WalletRecord w, boolean needsPw) {
 		if (needsPw) {
 			showUnlockDialog(w);
 		} else {
@@ -350,22 +415,13 @@ public class XmrWalletFragment extends BaseFragment {
 	}
 
 	private void showUnlockDialog(WalletRecord w) {
-		LinearLayout box = column();
-		EditText pw = field(box, getString(R.string.wallet_password_prompt), true);
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(w.name)
-				.setView(box)
-				.setPositiveButton(android.R.string.ok, (d, wch) -> {
-					char[] p1 = chars(pw);
-					if (p1.length == 0) {
-						wipe(p1);
-						return;
-					}
-					showOpening();
-					viewModel.openWallet(w.id, p1);
-				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.create()).show();
+		dismissUnlockScreen();
+		unlockScreen = WalletPasswordScreen.forWallet(requireContext(),
+				com.professor.zerion.android.vault.wallet.WalletCoin.XMR,
+				w.name, getString(R.string.uw_wallet_open_subtitle),
+				R.string.uw_wallet_open)
+				.onSubmit(entry -> viewModel.openWallet(w.id, entry.password))
+				.show();
 	}
 
 	private void confirmDelete(WalletRecord w) {
@@ -379,22 +435,16 @@ public class XmrWalletFragment extends BaseFragment {
 	}
 
 	private void promptDeleteAuth(WalletRecord w) {
-		LinearLayout box = column();
-		EditText pw = field(box, getString(R.string.wallet_password_prompt), true);
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.wallet_delete)
-				.setMessage(R.string.wallet_delete_auth_hint)
-				.setView(box)
-				.setPositiveButton(R.string.wallet_delete, (d, wch) -> {
-					char[] p1 = chars(pw);
-					if (p1.length == 0) {
-						wipe(p1);
-						return;
-					}
-					viewModel.deleteWallet(w.id, p1);
-				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.create()).show();
+		track(WalletPasswordScreen.forWallet(requireContext(),
+				com.professor.zerion.android.vault.wallet.WalletCoin.XMR,
+				getString(R.string.wallet_delete),
+				getString(R.string.uw_xmr_delete_subtitle, w.name),
+				R.string.wallet_delete)
+				.icon(R.drawable.ic_delete)
+				.closeOnSubmit()
+				.onSubmit(entry -> viewModel.deleteWallet(w.id,
+						entry.password))
+				.show().dialog);
 	}
 
 	private void showNodeSettings() {

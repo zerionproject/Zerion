@@ -23,10 +23,20 @@ public final class SilentPaymentCoins {
 	@Nullable
 	private String walletId;
 
+	@GuardedBy("lock")
+	private long epoch = 0;
+
 	public void clear() {
 		synchronized (lock) {
+			epoch++;
 			coins.clear();
 			walletId = null;
+		}
+	}
+
+	public long epoch() {
+		synchronized (lock) {
+			return epoch;
 		}
 	}
 
@@ -49,6 +59,16 @@ public final class SilentPaymentCoins {
 	public JSONArray addFound(String walletId,
 			List<SilentPaymentScanner.Found> found) throws JSONException {
 		synchronized (lock) {
+			return addFound(walletId, found, epoch);
+		}
+	}
+
+	@Nullable
+	public JSONArray addFound(String walletId,
+			List<SilentPaymentScanner.Found> found, long scanEpoch)
+			throws JSONException {
+		synchronized (lock) {
+			if (scanEpoch != epoch) return null;
 			if (this.walletId != null && !this.walletId.equals(walletId)) {
 				return null;
 			}

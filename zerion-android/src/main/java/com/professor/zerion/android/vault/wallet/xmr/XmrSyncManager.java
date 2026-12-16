@@ -103,13 +103,33 @@ public final class XmrSyncManager {
 		Token t = active;
 		active = null;
 		if (t != null) {
+			synchronized (t) {
+				t.cancelled = true;
+				try {
+					t.session.interruptRefresh();
+				} catch (Throwable ignored) {
+				}
+			}
+		}
+		releaseTasks();
+	}
+
+	@Nullable
+	Object activeRun() {
+		return active;
+	}
+
+	void stopRun(@Nullable Object run) {
+		if (!(run instanceof Token)) return;
+		Token t = (Token) run;
+		synchronized (t) {
+			if (t.cancelled) return;
 			t.cancelled = true;
 			try {
 				t.session.interruptRefresh();
 			} catch (Throwable ignored) {
 			}
 		}
-		releaseTasks();
 	}
 
 	private void releaseTasks() {

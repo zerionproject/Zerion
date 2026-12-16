@@ -17,8 +17,6 @@ import org.zerionproject.core.api.lifecycle.IoExecutor;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Proxy;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -91,8 +89,7 @@ public class AndroidAccountManager extends AccountManagerImpl
 			SharedPreferences prefs, Application app,
 			ProfileManager profileManager, LockoutStores lockoutStores,
 			AtomicInteger derivations) {
-		super(databaseConfig, countingDerivations(crypto, derivations),
-				identityManager);
+		super(databaseConfig, crypto, identityManager);
 		this.derivations = derivations;
 		this.prefs = prefs;
 		this.profileManager = profileManager;
@@ -100,21 +97,12 @@ public class AndroidAccountManager extends AccountManagerImpl
 		appContext = app.getApplicationContext();
 	}
 
-	private static CryptoComponent countingDerivations(
-			CryptoComponent delegate, AtomicInteger counter) {
-		return (CryptoComponent) Proxy.newProxyInstance(
-				CryptoComponent.class.getClassLoader(),
-				new Class<?>[] {CryptoComponent.class},
-				(proxy, method, args) -> {
-					if (method.getName().equals("decryptWithPassword")) {
-						counter.incrementAndGet();
-					}
-					try {
-						return method.invoke(delegate, args);
-					} catch (InvocationTargetException e) {
-						throw e.getCause();
-					}
-				});
+	@Override
+	protected byte[] decryptWithPassword(byte[] ciphertext, char[] password,
+			@Nullable KeyStrengthener strengthener)
+			throws DecryptionException {
+		derivations.incrementAndGet();
+		return super.decryptWithPassword(ciphertext, password, strengthener);
 	}
 
 	@Override
@@ -461,7 +449,7 @@ public class AndroidAccountManager extends AccountManagerImpl
 
 	private void padOnce(String hex, char[] password) {
 		try {
-			byte[] plaintext = crypto.decryptWithPassword(
+			byte[] plaintext = decryptWithPassword(
 					fromHexString(hex), password,
 					databaseConfig.getKeyStrengthener());
 			java.util.Arrays.fill(plaintext, (byte) 0);

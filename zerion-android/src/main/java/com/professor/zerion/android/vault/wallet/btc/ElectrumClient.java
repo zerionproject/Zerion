@@ -64,10 +64,102 @@ public class ElectrumClient implements ElectrumRpc {
 
 	private static final int MAX_RESPONSE_CHARS = 8 * 1024 * 1024;
 
-	public static final class ServerRejectedException extends IOException {
+	public static class ServerRejectedException extends IOException {
+		@Nullable
+		final Long rpcCode;
+		final String rpcMessage;
+		final boolean plainText;
+
 		ServerRejectedException(String message) {
-			super(message);
+			this(message, null, "");
 		}
+
+		ServerRejectedException(String message, @Nullable Long rpcCode,
+				String rpcMessage) {
+			this(message, rpcCode, rpcMessage, false);
+		}
+
+		ServerRejectedException(String message, @Nullable Long rpcCode,
+				String rpcMessage, boolean plainText) {
+			super(message);
+			this.rpcCode = rpcCode;
+			this.rpcMessage = rpcMessage;
+			this.plainText = plainText;
+		}
+	}
+
+	public static final class TxNotFoundException extends ServerRejectedException {
+		TxNotFoundException(ServerRejectedException cause) {
+			super("transaction not found", cause.rpcCode, cause.rpcMessage,
+					cause.plainText);
+			initCause(cause);
+		}
+	}
+
+	public static final class BroadcastRejectedException
+			extends ServerRejectedException {
+
+		BroadcastRejectedException(ServerRejectedException cause) {
+			super("broadcast refused", cause.rpcCode, cause.rpcMessage,
+					cause.plainText);
+			initCause(cause);
+		}
+
+		BroadcastRejectedException(String rpcMessage) {
+			super("broadcast refused", null, rpcMessage);
+		}
+	}
+
+	private static final String[] NOT_FOUND_TEXTS = {
+			"no such mempool or blockchain transaction",
+			"no such mempool transaction"};
+	private static final String ELECTRS_NOT_FOUND = "missing transaction";
+	private static final String DAEMON_NOT_FOUND =
+			"daemon error: daemonerror({'code': -5, 'message': '";
+
+	static boolean isNotFound(ServerRejectedException e) {
+		if (e instanceof TxNotFoundException) return true;
+		Long code = e.rpcCode;
+		if (e.plainText) {
+			return code == null && ELECTRS_NOT_FOUND.equals(e.rpcMessage);
+		}
+		if (code == null) return false;
+		if (code == -32603L) return ELECTRS_NOT_FOUND.equals(e.rpcMessage);
+		String m = e.rpcMessage.toLowerCase(java.util.Locale.ROOT);
+		if (code == -5L) return startsWithNotFound(m);
+		if (code != 2L) return false;
+		if (startsWithNotFound(m)) return true;
+		return m.startsWith(DAEMON_NOT_FOUND)
+				&& startsWithNotFound(m.substring(DAEMON_NOT_FOUND.length()));
+	}
+
+	private static boolean startsWithNotFound(String m) {
+		for (String text : NOT_FOUND_TEXTS) {
+			if (m.startsWith(text)) return true;
+		}
+		return false;
+	}
+
+	static ServerRejectedException rejection(Object error) {
+		Long code = null;
+		String message = "";
+		if (error instanceof Map) {
+			Object c = ((Map<?, ?>) error).get("code");
+			if (c instanceof java.math.BigDecimal) {
+				try {
+					code = ((java.math.BigDecimal) c).longValueExact();
+				} catch (ArithmeticException notWhole) {
+					code = null;
+				}
+			}
+			Object m = ((Map<?, ?>) error).get("message");
+			if (m instanceof String) message = (String) m;
+		} else if (error instanceof String) {
+			return new ServerRejectedException("server refused the request",
+					null, (String) error, true);
+		}
+		return new ServerRejectedException("server refused the request", code,
+				message);
 	}
 
 	private final Socket socket;
@@ -605,7 +697,13 @@ public class ElectrumClient implements ElectrumRpc {
 				continue;
 			}
 			if (reply.has("error") && !reply.isNull("error")) {
-				throw new ServerRejectedException("server refused the request");
+				Object error;
+				try {
+					error = StrictJson.object(StrictJson.parse(resp)).get("error");
+				} catch (IOException malformed) {
+					error = null;
+				}
+				throw rejection(error);
 			}
 			return resp;
 		}
@@ -704,7 +802,13 @@ public class ElectrumClient implements ElectrumRpc {
 
 	public String getTransaction(String txid) throws IOException {
 		String wanted = requireTxid(txid);
-		String r = call("blockchain.transaction.get", "[\"" + wanted + "\"]");
+		String r;
+		try {
+			r = call("blockchain.transaction.get", "[\"" + wanted + "\"]");
+		} catch (ServerRejectedException e) {
+			if (isNotFound(e)) throw new TxNotFoundException(e);
+			throw e;
+		}
 		Object res = result(r);
 		if (!(res instanceof String)) {
 			throw new IOException("no tx");
@@ -728,8 +832,14 @@ public class ElectrumClient implements ElectrumRpc {
 	}
 
 	public String broadcast(String rawHex) throws IOException {
-		return parseBroadcast(call("blockchain.transaction.broadcast",
-				"[\"" + rawHex + "\"]"));
+		String r;
+		try {
+			r = call("blockchain.transaction.broadcast",
+					"[\"" + rawHex + "\"]");
+		} catch (ServerRejectedException e) {
+			throw new BroadcastRejectedException(e);
+		}
+		return parseBroadcast(r);
 	}
 
 	static String parseBroadcast(String r) throws IOException {

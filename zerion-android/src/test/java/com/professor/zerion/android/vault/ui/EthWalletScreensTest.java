@@ -110,48 +110,29 @@ public class EthWalletScreensTest {
 				.EthWalletManager.MIN_PASSWORD, EthWalletFragment.PASSWORD_MIN);
 	}
 
-	private static com.google.android.material.textfield.TextInputEditText
-			secretField(View v) {
-		if (v instanceof com.google.android.material.textfield
-				.TextInputEditText) {
-			return (com.google.android.material.textfield.TextInputEditText) v;
-		}
-		if (v instanceof ViewGroup) {
-			ViewGroup g = (ViewGroup) v;
-			for (int i = 0; i < g.getChildCount(); i++) {
-				com.google.android.material.textfield.TextInputEditText f =
-						secretField(g.getChildAt(i));
-				if (f != null) return f;
-			}
-		}
-		return null;
-	}
-
 	@Test
 	public void theWalletPasswordPromptIsProtectedAndHandsOverOnce() {
 		FragmentActivity a = host();
 		List<String> got = new ArrayList<>();
-		androidx.appcompat.app.AlertDialog d = EthPasswordPrompt.create(a,
+		Dialog d = EthPasswordPrompt.create(a,
 				R.string.eth_show_phrase, R.string.eth_show_phrase_body,
 				R.string.wallet_password_prompt, false, android.R.string.ok,
 				s -> got.add(new String(s)));
 		d.show();
 		idle();
 		assertTrue(SecureDialogs.isProtected(d.getWindow()));
-		com.google.android.material.textfield.TextInputEditText field =
-				secretField(d.getWindow().getDecorView());
+		android.widget.EditText field = d.findViewById(R.id.uw_pw_field);
 		assertNotNull(field);
 		assertEquals(EthPasswordPrompt.inputType(false), field.getInputType()
 				& (android.text.InputType.TYPE_MASK_CLASS
 				| android.text.InputType.TYPE_MASK_VARIATION));
-		d.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-				.performClick();
+		View primary = d.findViewById(R.id.uw_pw_primary);
+		primary.performClick();
 		idle();
 		assertTrue(got.isEmpty());
 		assertTrue(d.isShowing());
 		field.setText("wallet pass");
-		d.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-				.performClick();
+		primary.performClick();
 		idle();
 		assertEquals(java.util.Collections.singletonList("wallet pass"), got);
 		assertFalse(d.isShowing());

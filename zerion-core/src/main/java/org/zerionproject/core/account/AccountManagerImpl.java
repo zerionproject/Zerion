@@ -562,7 +562,7 @@ class AccountManagerImpl implements AccountManager, Service {
 		}
 		byte[] plaintext;
 		try {
-			plaintext = crypto.decryptWithPassword(ciphertext, password,
+			plaintext = decryptWithPassword(ciphertext, password,
 					databaseConfig.getKeyStrengthener());
 		} catch (DecryptionException | RuntimeException e) {
 			return false;
@@ -646,18 +646,24 @@ class AccountManagerImpl implements AccountManager, Service {
 		}
 	}
 
+	protected byte[] decryptWithPassword(byte[] ciphertext, char[] password,
+			@Nullable KeyStrengthener strengthener)
+			throws DecryptionException {
+		return crypto.decryptWithPassword(ciphertext, password, strengthener);
+	}
+
 	private Opened decryptWithEitherForm(byte[] ciphertext,
 			PasswordForms password, @Nullable KeyStrengthener strengthener)
 			throws DecryptionException {
 		try {
-			return new Opened(crypto.decryptWithPassword(ciphertext,
+			return new Opened(decryptWithPassword(ciphertext,
 					password.normal, strengthener), false);
 		} catch (DecryptionException e) {
 			if (e.getDecryptionResult() != INVALID_PASSWORD
 					|| password.legacy == null) {
 				throw e;
 			}
-			return new Opened(crypto.decryptWithPassword(ciphertext,
+			return new Opened(decryptWithPassword(ciphertext,
 					password.legacy, strengthener), true);
 		}
 	}

@@ -30,7 +30,14 @@ public class XmrViewModel extends AndroidViewModel {
 		return manager;
 	}
 
+	private boolean sectionOpen(char[]... secrets) {
+		if (manager.sectionOpen()) return true;
+		manager.refuseClosedSection(secrets);
+		return false;
+	}
+
 	public void refreshNow() {
+		if (!manager.sectionOpen()) return;
 		manager.refreshNow();
 	}
 
@@ -57,12 +64,18 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void saveShowFiat(boolean show) {
+		if (!manager.sectionOpen()) return;
 		manager.saveShowFiat(show);
 	}
 
 	@androidx.annotation.Nullable
 	public char[] takeRecoverySeed(String walletId) {
-		return manager.takePendingSeed(walletId);
+		char[] seed = manager.takePendingSeed(walletId);
+		if (seed != null && !manager.sectionOpen()) {
+			java.util.Arrays.fill(seed, '\0');
+			return null;
+		}
+		return seed;
 	}
 
 	public LiveData<Boolean> getBackupVerified() {
@@ -70,20 +83,25 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void loadBackupState(String walletId) {
+		if (!manager.sectionOpen()) return;
 		manager.loadBackupState(walletId);
 	}
 
 	public void setBackupVerified(String walletId, boolean verified) {
+		if (!manager.sectionOpen()) return;
 		manager.setBackupVerified(walletId, verified);
 	}
 
+	@androidx.annotation.Nullable
 	public com.professor.zerion.android.vault.wallet.xmr.XmrNodeConfig
 			getNodeConfig() {
-		return manager.currentNodeConfig();
+		if (!manager.sectionOpen()) return null;
+		return manager.cachedNodeConfig();
 	}
 
 	public void saveNodeConfig(
 			com.professor.zerion.android.vault.wallet.xmr.XmrNodeConfig config) {
+		if (!manager.sectionOpen()) return;
 		manager.saveNodeConfig(config);
 	}
 
@@ -130,10 +148,12 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void newReceiveAddress(String walletId) {
+		if (!sectionOpen()) return;
 		manager.newReceiveAddress(walletId);
 	}
 
 	public void showReceiveAddress(String walletId) {
+		if (!sectionOpen()) return;
 		manager.showReceiveAddress(walletId);
 	}
 
@@ -145,11 +165,16 @@ public class XmrViewModel extends AndroidViewModel {
 	public void prepareSendAll(String walletId, String walletLabel,
 			String destination, long capAtomic, int priority,
 			char[] walletPassword) {
+		if (!manager.sectionOpen()) {
+			manager.refuseClosedSectionSend(walletPassword);
+			return;
+		}
 		manager.prepareSendAll(walletId, walletLabel, destination, capAtomic,
 				priority, walletPassword);
 	}
 
 	public void loadReceiveList(String walletId) {
+		if (!manager.sectionOpen()) return;
 		manager.loadReceiveList(walletId);
 	}
 
@@ -160,10 +185,12 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void loadHistory(String walletId) {
+		if (!manager.sectionOpen()) return;
 		manager.loadHistory(walletId);
 	}
 
 	public void retrySync() {
+		if (!manager.sectionOpen()) return;
 		manager.retrySync();
 	}
 
@@ -172,8 +199,21 @@ public class XmrViewModel extends AndroidViewModel {
 		return manager.getSendState();
 	}
 
-	public boolean isSpendQuarantined(String walletId) {
-		return manager.isSpendQuarantined(walletId);
+	public void withNodeConfig(java.util.function.Consumer<
+			com.professor.zerion.android.vault.wallet.xmr.XmrNodeConfig> then) {
+		if (!manager.sectionOpen()) return;
+		java.util.concurrent.Executor main = androidx.core.content.ContextCompat
+				.getMainExecutor(getApplication());
+		manager.withNodeConfig(cfg -> main.execute(() -> then.accept(cfg)));
+	}
+
+	public void whenSpendQuarantined(String walletId,
+			java.util.function.Consumer<Boolean> then) {
+		if (!manager.sectionOpen()) return;
+		java.util.concurrent.Executor main = androidx.core.content.ContextCompat
+				.getMainExecutor(getApplication());
+		manager.whenSpendQuarantined(walletId,
+				q -> main.execute(() -> then.accept(q)));
 	}
 
 	public boolean isValidXmrAddress(String address) {
@@ -183,20 +223,39 @@ public class XmrViewModel extends AndroidViewModel {
 	public void prepareSend(String walletId, String walletLabel,
 			String destination, long amountAtomic, int priority,
 			char[] walletPassword) {
+		if (!manager.sectionOpen()) {
+			manager.refuseClosedSectionSend(walletPassword);
+			return;
+		}
 		manager.prepareSend(walletId, walletLabel, destination, amountAtomic,
 				priority, walletPassword);
 	}
 
 	public void confirmSend(char[] walletPassword) {
+		if (!manager.sectionOpen()) {
+			manager.refuseClosedSectionSend(walletPassword);
+			return;
+		}
 		manager.confirmSend(walletPassword);
 	}
 
 	public void openWalletForView(String walletId) {
+		if (!sectionOpen()) return;
 		manager.openWalletForView(walletId);
 	}
 
 	public boolean needsPasswordToOpen(String walletId) {
+		if (!manager.sectionOpen()) return true;
 		return manager.needsPasswordToOpen(walletId);
+	}
+
+	public void whenNeedsPassword(String walletId,
+			java.util.function.Consumer<Boolean> then) {
+		if (!manager.sectionOpen()) return;
+		java.util.concurrent.Executor main = androidx.core.content.ContextCompat
+				.getMainExecutor(getApplication());
+		manager.whenNeedsPassword(walletId,
+				n -> main.execute(() -> then.accept(n)));
 	}
 
 	public void cancelSend() {
@@ -206,46 +265,60 @@ public class XmrViewModel extends AndroidViewModel {
 	public void setReceiveLabel(String walletId, int index,
 			@androidx.annotation.Nullable String label,
 			java.util.function.Consumer<Boolean> done) {
+		if (!manager.sectionOpen()) {
+			done.accept(false);
+			return;
+		}
 		manager.saveReceiveLabel(walletId, index,
 				com.professor.zerion.android.vault.wallet.xmr
 						.XmrSubaddressLedger.cleanLabel(label), done);
 	}
 
 	public void loadWallets() {
+		if (!manager.sectionOpen()) return;
+		manager.reloadNodeConfig();
 		manager.loadWallets();
 	}
 
 	public void createWallet(String name, char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.createWallet(name, password);
 	}
 
 	public void importWallet(String name, char[] seed, long restoreHeight,
 			char[] password) {
+		if (!sectionOpen(seed, password)) return;
 		manager.importWallet(name, seed, restoreHeight, password);
 	}
 
 	public void openWallet(String walletId, char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.openWallet(walletId, password);
 	}
 
 	public void revealSeed(String walletId, char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.revealSeed(walletId, password);
 	}
 
 	public void renameWallet(String walletId, String newName, char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.renameWallet(walletId, newName, password);
 	}
 
 	public void deleteWallet(String walletId, char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.deleteWallet(walletId, password);
 	}
 
 	public void deleteWalletAcknowledgingUnresolvedSend(String walletId,
 			char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.deleteWallet(walletId, password, true);
 	}
 
 	public void releaseUnresolvedSend(String walletId, char[] password) {
+		if (!sectionOpen(password)) return;
 		manager.releaseUnresolvedSend(walletId, password);
 	}
 
@@ -254,6 +327,7 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void rescan(String walletId, char[] password, long restoreHeight) {
+		if (!sectionOpen(password)) return;
 		manager.rescan(walletId, password, restoreHeight);
 	}
 

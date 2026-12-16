@@ -6,6 +6,8 @@ import org.briarproject.nullsafety.NotNullByDefault;
 public interface VaultGate {
 	boolean isUnlocked();
 
+	boolean isLockedNow();
+
 	long getLockGeneration();
 
 	void addLockListener(Runnable listener);

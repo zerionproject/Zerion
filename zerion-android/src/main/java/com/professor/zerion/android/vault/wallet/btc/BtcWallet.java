@@ -53,8 +53,14 @@ public class BtcWallet {
 			"No unspent silent payments found";
 	public static final String ERR_AMOUNT_AFTER_FEE =
 			"Amount is too low to send after the fee";
-	static final String ERR_PLAN_CHANGED =
+	public static final String ERR_PLAN_CHANGED =
 			"The transaction changed; review again";
+	public static final String ERR_PENDING_UNREADABLE =
+			"The payment records could not be read";
+	public static final String ERR_NOT_RECORDED =
+			"The payment could not be recorded; nothing was sent";
+	public static final String ERR_WALLET_CLOSED =
+			"The wallet was closed";
 
 	public static final int GAP_LIMIT = 20;
 	static final int MAX_CHAIN_INDEX = 2000;
@@ -98,9 +104,46 @@ public class BtcWallet {
 	public static final int HIGH_FEE_PERCENT = 20;
 	private static final long PENDING_GRACE_MS = 30L * 60L * 1000L;
 	private static final int PENDING_FAIL_MISSES = 3;
+	static final long MISS_INTERVAL_MS = 10L * 60L * 1000L;
+	static final long SINGLE_HOST_WAIT_MS = 24L * 60L * 60L * 1000L;
+	static final long ELSEWHERE_INTERVAL_MS = 10L * 60L * 1000L;
+	public static final long STOP_WAITING_AFTER_MS = 60L * 60L * 1000L;
+	static final int SETTLE_DEPTH = 6;
+	public static final String ERR_CANNOT_STOP_WAITING =
+			"This payment cannot be released";
+	public static final String ERR_CHECK_LATER =
+			"This payment cannot be checked now";
+	public static final int STOP_RELEASED = 0;
+	public static final int STOP_ALREADY_FREE = 1;
+	public static final int STOP_RESOLVED = 2;
 
-	private final Map<String, Integer> pendingMisses =
+	interface Clock {
+		long now();
+	}
+
+	private volatile Clock clock = System::currentTimeMillis;
+
+	void setClock(Clock c) {
+		clock = c;
+	}
+
+	private final Map<String, Long> lastElsewhere =
 			new java.util.concurrent.ConcurrentHashMap<>();
+
+	public static final class PaymentRefusedException extends IOException {
+		public final boolean feeTooLow;
+
+		PaymentRefusedException(boolean feeTooLow, Throwable cause) {
+			super("payment refused", cause);
+			this.feeTooLow = feeTooLow;
+		}
+	}
+
+	static final long PROOF_MAX_AGE_MS = 10L * 60L * 1000L;
+
+	private volatile Set<String> lastUnspent = new java.util.HashSet<>();
+	private volatile long lastUnspentAt = 0L;
+	private volatile String lastUnspentHost = "";
 	private static final int POLL_LOOKAHEAD = 3;
 
 	public static final class OwnedUtxo {
@@ -134,11 +177,22 @@ public class BtcWallet {
 		public final List<OwnedUtxo> utxos;
 		public final Set<String> ownedAddresses;
 		public final Set<Integer> usedReceiveIndexes;
+		public final long heldSat;
 
 		ScanResult(long balanceSat, String receiveAddress, int receiveIndex,
 				String changeAddress, int changeIndex,
 				List<ElectrumClient.HistItem> history, List<OwnedUtxo> utxos,
 				Set<String> ownedAddresses, Set<Integer> usedReceiveIndexes) {
+			this(balanceSat, receiveAddress, receiveIndex, changeAddress,
+					changeIndex, history, utxos, ownedAddresses,
+					usedReceiveIndexes, 0);
+		}
+
+		ScanResult(long balanceSat, String receiveAddress, int receiveIndex,
+				String changeAddress, int changeIndex,
+				List<ElectrumClient.HistItem> history, List<OwnedUtxo> utxos,
+				Set<String> ownedAddresses, Set<Integer> usedReceiveIndexes,
+				long heldSat) {
 			this.balanceSat = balanceSat;
 			this.receiveAddress = receiveAddress;
 			this.receiveIndex = receiveIndex;
@@ -148,6 +202,7 @@ public class BtcWallet {
 			this.utxos = utxos;
 			this.ownedAddresses = ownedAddresses;
 			this.usedReceiveIndexes = usedReceiveIndexes;
+			this.heldSat = heldSat;
 		}
 	}
 
@@ -164,15 +219,31 @@ public class BtcWallet {
 		public final int confirmations;
 		public final boolean netKnown;
 		public final String state;
+		public final long waitingSince;
+		public final boolean releasable;
 
 		TxSummary(String txid, int height, long netSat, int confirmations,
 				boolean netKnown, String state) {
+			this(txid, height, netSat, confirmations, netKnown, state, 0L,
+					false);
+		}
+
+		TxSummary(String txid, int height, long netSat, int confirmations,
+				boolean netKnown, String state, long waitingSince,
+				boolean releasable) {
 			this.txid = txid;
 			this.height = height;
 			this.netSat = netSat;
 			this.confirmations = confirmations;
 			this.netKnown = netKnown;
 			this.state = state;
+			this.waitingSince = waitingSince;
+			this.releasable = releasable;
+		}
+
+		public boolean canStopWaiting(long now) {
+			return releasable && waitingSince > 0 && now >= waitingSince
+					&& now - waitingSince >= STOP_WAITING_AFTER_MS;
 		}
 
 		public boolean isPending() {
@@ -253,10 +324,14 @@ public class BtcWallet {
 		setFallbacks(s, b);
 	}
 
+	private final java.util.concurrent.atomic.AtomicLong endpointsGeneration =
+			new java.util.concurrent.atomic.AtomicLong();
+
 	public void setFallbacks(List<ElectrumEndpoint> scanFbs,
 			List<ElectrumEndpoint> broadcastFbs) {
 		this.scanFallbacks = new ArrayList<>(scanFbs);
 		this.broadcastFallbacks = new ArrayList<>(broadcastFbs);
+		endpointsGeneration.incrementAndGet();
 	}
 
 	public void updateEndpoints(ElectrumEndpoint scan,
@@ -264,9 +339,10 @@ public class BtcWallet {
 			List<ElectrumEndpoint> broadcastFbs) {
 		this.scanEndpoint = scan;
 		this.broadcastEndpoint = broadcast;
+		endpointsGeneration.incrementAndGet();
 		setFallbacks(scanFbs, broadcastFbs);
 		setFeeCheckEndpoint(broadcast);
-		this.lastScan = null;
+		invalidateCachedScan();
 	}
 
 	private ElectrumRpc openScan() throws IOException {
@@ -275,9 +351,18 @@ public class BtcWallet {
 
 	private ElectrumRpc openWithFallback(ElectrumEndpoint primary,
 			List<ElectrumEndpoint> fallbacks, String tag) throws IOException {
+		return openWithFallback(primary, fallbacks, tag,
+				new ElectrumEndpoint[1]);
+	}
+
+	private ElectrumRpc openWithFallback(ElectrumEndpoint primary,
+			List<ElectrumEndpoint> fallbacks, String tag,
+			ElectrumEndpoint[] used) throws IOException {
 		IOException last;
 		try {
-			return electrumFactory.open(primary, socksPort, tag);
+			ElectrumRpc c = electrumFactory.open(primary, socksPort, tag);
+			used[0] = primary;
+			return c;
 		} catch (IOException e) {
 			last = e;
 		}
@@ -286,7 +371,9 @@ public class BtcWallet {
 				continue;
 			}
 			try {
-				return electrumFactory.open(fb, socksPort, tag);
+				ElectrumRpc c = electrumFactory.open(fb, socksPort, tag);
+				used[0] = fb;
+				return c;
 			} catch (IOException e) {
 				last = e;
 			}
@@ -349,28 +436,301 @@ public class BtcWallet {
 		return keys.address(index);
 	}
 
+	private final Object closeLock = new Object();
+	private boolean closed = false;
+
 	public void close() {
-		keys.close();
+		synchronized (closeLock) {
+			closed = true;
+			keys.close();
+		}
 		txCache.clear();
-		lastScan = null;
+		invalidateCachedScan();
+	}
+
+	public boolean isClosed() {
+		synchronized (closeLock) {
+			return closed || keys.isClosed();
+		}
+	}
+
+	private void requireOpen() throws IOException {
+		if (isClosed()) throw new IOException(ERR_PLAN_CHANGED);
+	}
+
+	private void requireOpenForScan() throws IOException {
+		if (isClosed()) throw new IOException(ERR_WALLET_CLOSED);
 	}
 
 	public ScanResult scan() throws IOException {
-		return doScan(-1, -1);
+		return scanAndConfirm(-1, -1);
 	}
 
 	public ScanResult scanLight() throws IOException {
 		if (lastReceiveUsed < 0) {
 			return scan();
 		}
-		return doScan(Math.max(lastReceiveUsed + POLL_LOOKAHEAD,
+		return scanAndConfirm(Math.max(lastReceiveUsed + POLL_LOOKAHEAD,
 				minReceiveProbe), Math.max(lastChangeUsed + POLL_LOOKAHEAD,
 				minChangeProbe));
 	}
 
-	private synchronized ScanResult doScan(int receiveBound, int changeBound)
+	private ScanResult scanAndConfirm(int receiveBound, int changeBound)
 			throws IOException {
-		try (ElectrumRpc c = openScan()) {
+		List<PendingTx> later = new ArrayList<>();
+		String[] scanHost = {""};
+		ScanResult result = doScan(receiveBound, changeBound, later, scanHost);
+		if (!later.isEmpty()) confirmElsewhere(later, scanHost[0]);
+		return result;
+	}
+
+	private void confirmElsewhere(List<PendingTx> later, String scanHost) {
+		boolean released = false;
+		for (PendingTx p : later) {
+			if (isClosed()) return;
+			lastElsewhere.put(p.id, clock.now());
+			Boolean seen = confirmOnAnotherServer(p.txid, scanHost);
+			if (seen == null) continue;
+			synchronized (this) {
+				PendingTx fresh = null;
+				for (PendingTx q : pendingLog.all()) {
+					if (q.id.equals(p.id)) fresh = q;
+				}
+				if (fresh == null || !fresh.state.equals(p.state)
+						|| fresh.misses != p.misses) {
+					continue;
+				}
+				if (seen) {
+					safePut(fresh.withoutMisses().withState(PendingTx.SENT));
+				} else {
+					safePut(fresh.withState(PendingTx.FAILED));
+					released = true;
+				}
+			}
+		}
+		if (released) invalidateCachedScan();
+	}
+
+	private boolean hasOtherHost(String scanHost) {
+		String own = scanHost.toLowerCase(java.util.Locale.ROOT);
+		for (ElectrumEndpoint ep : otherCandidates()) {
+			if (ep != null && !ep.host.toLowerCase(java.util.Locale.ROOT)
+					.equals(own)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private List<ElectrumEndpoint> otherCandidates() {
+		List<ElectrumEndpoint> candidates = new ArrayList<>();
+		candidates.add(broadcastEndpoint);
+		candidates.addAll(broadcastFallbacks);
+		candidates.add(scanEndpoint);
+		candidates.addAll(scanFallbacks);
+		return candidates;
+	}
+
+	public int stopWaiting(String txid) throws IOException {
+		PendingTx p = null;
+		String proofKey;
+		long endpointsThen;
+		List<String> mustAsk = new ArrayList<>();
+		synchronized (this) {
+			requireOpen();
+			long now = clock.now();
+			boolean free = false;
+			boolean resolved = false;
+			for (PendingTx q : readPending()) {
+				if (!q.txid.equalsIgnoreCase(txid)) continue;
+				if (q.isUnconfirmed()) {
+					p = q;
+				} else if (PendingTx.FAILED.equals(q.state)) {
+					free = true;
+				} else if (PendingTx.SETTLED.equals(q.state)) {
+					resolved = true;
+				}
+			}
+			if (p == null) {
+				if (free) return STOP_ALREADY_FREE;
+				if (resolved) return STOP_RESOLVED;
+				throw new IOException(ERR_CANNOT_STOP_WAITING);
+			}
+			if (p.firstSeenAt <= 0 || now < p.firstSeenAt
+					|| now - p.firstSeenAt < STOP_WAITING_AFTER_MS
+					|| !provesUnspent(p, now)) {
+				throw new IOException(ERR_CANNOT_STOP_WAITING);
+			}
+			proofKey = lastUnspentHost;
+			endpointsThen = endpointsGeneration.get();
+			String accepting = acceptingKey(p);
+			if (accepting.isEmpty()) {
+				mustAsk.addAll(configuredKeys());
+			} else if (!accepting.equals(proofKey)) {
+				mustAsk.add(accepting);
+			}
+		}
+		boolean unreachable = false;
+		for (String key : mustAsk) {
+			requireOpen();
+			Boolean seen = askKey(key, p.txid);
+			if (Boolean.TRUE.equals(seen)) return STOP_RESOLVED;
+			if (seen == null) unreachable = true;
+		}
+		if (unreachable) throw new IOException(ERR_CHECK_LATER);
+		synchronized (this) {
+			requireOpen();
+			PendingTx fresh = null;
+			for (PendingTx q : readPending()) {
+				if (q.id.equals(p.id)) fresh = q;
+			}
+			if (fresh == null) throw new IOException(ERR_CHECK_LATER);
+			if (PendingTx.FAILED.equals(fresh.state)) return STOP_ALREADY_FREE;
+			if (PendingTx.SETTLED.equals(fresh.state)) return STOP_RESOLVED;
+			if (!fresh.state.equals(p.state) || fresh.misses != p.misses
+					|| fresh.abandoned != p.abandoned
+					|| !fresh.broadcastHost.equals(p.broadcastHost)) {
+				if (PendingTx.SENT.equals(fresh.state)
+						&& !PendingTx.SENT.equals(p.state)) {
+					return STOP_RESOLVED;
+				}
+				throw new IOException(ERR_CHECK_LATER);
+			}
+			long now = clock.now();
+			if (endpointsGeneration.get() != endpointsThen
+					|| fresh.firstSeenAt <= 0 || now < fresh.firstSeenAt
+					|| now - fresh.firstSeenAt < STOP_WAITING_AFTER_MS
+					|| !proofKey.equals(lastUnspentHost)
+					|| !provesUnspent(fresh, now)) {
+				throw new IOException(ERR_CHECK_LATER);
+			}
+			try {
+				pendingLog.put(fresh.abandon());
+			} catch (Throwable notSaved) {
+				throw new IOException(ERR_NOT_RECORDED, notSaved);
+			}
+		}
+		invalidateCachedScan();
+		return STOP_RELEASED;
+	}
+
+	private List<PendingTx> readPending() throws IOException {
+		try {
+			return pendingLog.allOrThrow();
+		} catch (Exception unreadable) {
+			throw new IOException(ERR_PENDING_UNREADABLE, unreadable);
+		}
+	}
+
+	private boolean provesUnspent(PendingTx p, long now) {
+		long provedAt = lastUnspentAt;
+		return provedAt > 0 && now >= provedAt
+				&& now - provedAt <= PROOF_MAX_AGE_MS
+				&& !lastUnspentHost.isEmpty()
+				&& lastUnspent.containsAll(p.outpoints);
+	}
+
+	static String keyOf(ElectrumEndpoint ep) {
+		String h = bareHost(ep.host);
+		return (h.indexOf(':') >= 0 ? "[" + h + "]" : h) + ":" + ep.port;
+	}
+
+	static String bareHost(String host) {
+		String h = host.trim().toLowerCase(java.util.Locale.ROOT);
+		if (h.length() >= 2 && h.startsWith("[") && h.endsWith("]")) {
+			h = h.substring(1, h.length() - 1);
+		}
+		return h;
+	}
+
+	static String[] splitStoredHost(String stored) {
+		String s = stored.trim().toLowerCase(java.util.Locale.ROOT);
+		if (s.startsWith("[")) {
+			int close = s.indexOf(']');
+			if (close < 2) return new String[]{"", ""};
+			String name = s.substring(1, close);
+			String rest = s.substring(close + 1);
+			if (rest.isEmpty()) return new String[]{name, ""};
+			if (rest.startsWith(":") && isPort(rest.substring(1))) {
+				return new String[]{name, rest.substring(1)};
+			}
+			return new String[]{"", ""};
+		}
+		int first = s.indexOf(':');
+		int last = s.lastIndexOf(':');
+		if (first > 0 && first == last && isPort(s.substring(last + 1))) {
+			return new String[]{s.substring(0, last), s.substring(last + 1)};
+		}
+		return new String[]{s, ""};
+	}
+
+	private Set<String> configuredKeys() {
+		Set<String> keys = new java.util.LinkedHashSet<>();
+		for (ElectrumEndpoint ep : otherCandidates()) {
+			if (ep != null) keys.add(keyOf(ep));
+		}
+		return keys;
+	}
+
+	private String acceptingKey(PendingTx p) {
+		String[] stored = splitStoredHost(p.broadcastHost);
+		String name = stored[0];
+		if (name.isEmpty()) return "";
+		if (!stored[1].isEmpty()) {
+			return (name.indexOf(':') >= 0 ? "[" + name + "]" : name) + ":"
+					+ Integer.parseInt(stored[1]);
+		}
+		Set<String> keys = new java.util.LinkedHashSet<>();
+		for (ElectrumEndpoint ep : otherCandidates()) {
+			if (ep != null && bareHost(ep.host).equals(name)) {
+				keys.add(keyOf(ep));
+			}
+		}
+		return keys.size() == 1 ? keys.iterator().next() : "";
+	}
+
+	private static boolean isPort(String s) {
+		if (s.isEmpty() || s.length() > 5) return false;
+		for (int i = 0; i < s.length(); i++) {
+			if (s.charAt(i) < '0' || s.charAt(i) > '9') return false;
+		}
+		return true;
+	}
+
+	@Nullable
+	private Boolean askKey(String key, String txid) {
+		Set<String> tried = new java.util.HashSet<>();
+		for (ElectrumEndpoint ep : otherCandidates()) {
+			if (ep == null || !keyOf(ep).equals(key) || !tried.add(keyOf(ep)
+					+ ep.direct)) {
+				continue;
+			}
+			try (ElectrumRpc other = electrumFactory.open(ep, socksPort,
+					TorIsolation.broadcast(isolationTag))) {
+				other.getTransaction(txid);
+				return Boolean.TRUE;
+			} catch (ElectrumClient.TxNotFoundException e) {
+				return Boolean.FALSE;
+			} catch (IOException e) {
+				continue;
+			}
+		}
+		return null;
+	}
+
+	private final Object cacheLock = new Object();
+	private long cacheGeneration = 0;
+
+	private synchronized ScanResult doScan(int receiveBound, int changeBound,
+			List<PendingTx> later, String[] scanHost) throws IOException {
+		requireOpenForScan();
+		long generation;
+		synchronized (cacheLock) {
+			generation = cacheGeneration;
+		}
+		ElectrumEndpoint[] scanUsed = new ElectrumEndpoint[1];
+		try (ElectrumRpc c = openWithFallback(scanEndpoint, scanFallbacks,
+				isolationTag, scanUsed)) {
 			List<OwnedUtxo> utxos = new ArrayList<>();
 			List<ElectrumClient.HistItem> history = new ArrayList<>();
 			long[] balance = {0};
@@ -402,12 +762,18 @@ public class BtcWallet {
 			Set<String> owned = keys.ownedAddresses(receiveProbed, changeProbed);
 
 			long total = balance[0];
-			Set<String> reserved = reconcilePending(c, utxos);
+			long[] silentHeld = {0};
+			scanHost[0] = scanUsed[0] == null ? "" : scanUsed[0].host;
+			Set<String> reserved = reconcilePending(c, utxos, scanHost[0],
+					scanUsed[0] == null ? "" : keyOf(scanUsed[0]), silentHeld,
+					later);
+			long heldSat = silentHeld[0];
 			if (!reserved.isEmpty()) {
 				List<OwnedUtxo> spendable = new ArrayList<>();
 				long available = 0;
 				for (OwnedUtxo u : utxos) {
 					if (reserved.contains(u.txHash + ":" + u.txPos)) {
+						heldSat += u.value;
 						continue;
 					}
 					spendable.add(u);
@@ -421,8 +787,10 @@ public class BtcWallet {
 					keys.address(freshReceive),
 					freshReceive,
 					keys.changeAddress(freshChange),
-					freshChange, history, utxos, owned, usedReceive);
-			lastScan = result;
+					freshChange, history, utxos, owned, usedReceive, heldSat);
+			synchronized (cacheLock) {
+				if (cacheGeneration == generation) lastScan = result;
+			}
 			return result;
 		}
 	}
@@ -433,7 +801,43 @@ public class BtcWallet {
 	}
 
 	public void invalidateCachedScan() {
-		lastScan = null;
+		synchronized (cacheLock) {
+			cacheGeneration++;
+			lastScan = null;
+		}
+	}
+
+	private Set<String> heldOutpoints() throws IOException {
+		List<PendingTx> all;
+		try {
+			all = pendingLog.allOrThrow();
+		} catch (Exception unreadable) {
+			throw new IOException(ERR_PENDING_UNREADABLE, unreadable);
+		}
+		Set<String> held = new java.util.HashSet<>();
+		for (PendingTx p : all) {
+			if (p.holdsCoins()) held.addAll(p.outpoints);
+		}
+		return held;
+	}
+
+	private ScanResult withoutHeld(ScanResult scan) throws IOException {
+		Set<String> held = heldOutpoints();
+		if (held.isEmpty()) return scan;
+		List<OwnedUtxo> free = new ArrayList<>();
+		long total = 0;
+		long heldSat = scan.heldSat;
+		for (OwnedUtxo u : scan.utxos) {
+			if (held.contains(u.txHash + ":" + u.txPos)) {
+				heldSat += u.value;
+				continue;
+			}
+			free.add(u);
+			total += u.value;
+		}
+		return new ScanResult(total, scan.receiveAddress, scan.receiveIndex,
+				scan.changeAddress, scan.changeIndex, scan.history, free,
+				scan.ownedAddresses, scan.usedReceiveIndexes, heldSat);
 	}
 
 	private int[] probeChain(ElectrumRpc c, boolean change, int bound,
@@ -495,19 +899,85 @@ public class BtcWallet {
 		return new int[]{fresh, probed, maxUsed};
 	}
 
-	private Boolean confirmOnBroadcastEndpoint(String txid) {
-		try (ElectrumRpc bc = openWithFallback(broadcastEndpoint,
-				broadcastFallbacks, TorIsolation.broadcast(isolationTag))) {
-			bc.getTransaction(txid);
+	private Boolean confirmOnAnotherServer(String txid, String scanHost) {
+		Set<String> asked = new java.util.HashSet<>();
+		asked.add(scanHost.toLowerCase(java.util.Locale.ROOT));
+		for (ElectrumEndpoint ep : otherCandidates()) {
+			if (ep == null
+					|| !asked.add(ep.host.toLowerCase(java.util.Locale.ROOT))) {
+				continue;
+			}
+			try (ElectrumRpc other = electrumFactory.open(ep, socksPort,
+					TorIsolation.broadcast(isolationTag))) {
+				other.getTransaction(txid);
+				return Boolean.TRUE;
+			} catch (ElectrumClient.TxNotFoundException e) {
+				return Boolean.FALSE;
+			} catch (IOException e) {
+				continue;
+			}
+		}
+		return null;
+	}
+
+	@Nullable
+	private static Boolean lookup(ElectrumRpc c, String txid) {
+		try {
+			c.getTransaction(txid);
 			return Boolean.TRUE;
-		} catch (ElectrumClient.ServerRejectedException e) {
+		} catch (ElectrumClient.TxNotFoundException e) {
 			return Boolean.FALSE;
 		} catch (IOException e) {
 			return null;
 		}
 	}
 
-	private Set<String> reconcilePending(ElectrumRpc c, List<OwnedUtxo> live) {
+	private PendingTx observed(PendingTx p, long now) {
+		boolean back = now < p.firstSeenAt || (p.misses > 0
+				&& (now < p.lastMissAt || p.firstMissAt <= 0
+						|| p.firstMissAt > p.lastMissAt));
+		if (p.firstSeenAt > 0 && !back) return p;
+		PendingTx q = p.observedAt(now);
+		safePut(q);
+		return q;
+	}
+
+	private boolean onDefiniteMiss(PendingTx p, long now, String scanHost,
+			List<PendingTx> later) {
+		PendingTx cur = observed(p, now);
+		if (cur.misses == 0 || now - cur.lastMissAt >= MISS_INTERVAL_MS) {
+			cur = cur.withMiss(now);
+			safePut(cur);
+		}
+		if (cur.misses < PENDING_FAIL_MISSES) return false;
+		long span = cur.lastMissAt - cur.firstMissAt;
+		long seen = now - cur.firstSeenAt;
+		if (hasOtherHost(scanHost)) {
+			if (span >= PENDING_GRACE_MS && seen >= PENDING_GRACE_MS) {
+				Long last = lastElsewhere.get(cur.id);
+				if (last == null || now < last
+						|| now - last >= ELSEWHERE_INTERVAL_MS) {
+					later.add(cur);
+				}
+			}
+			return false;
+		}
+		if (span >= SINGLE_HOST_WAIT_MS && seen >= SINGLE_HOST_WAIT_MS) {
+			safePut(cur.withState(PendingTx.FAILED));
+			return true;
+		}
+		return false;
+	}
+
+	private void onSeen(PendingTx p) {
+		if (!PendingTx.SENT.equals(p.state) || p.misses > 0) {
+			safePut(p.withoutMisses().withState(PendingTx.SENT));
+		}
+	}
+
+	private Set<String> reconcilePending(ElectrumRpc c, List<OwnedUtxo> live,
+			String scanHost, String scanKey, long[] silentHeld,
+			List<PendingTx> later) {
 		List<PendingTx> all = pendingLog.all();
 		Set<String> reserved = new java.util.HashSet<>();
 		if (all.isEmpty()) {
@@ -517,8 +987,21 @@ public class BtcWallet {
 		for (OwnedUtxo u : live) {
 			liveOutpoints.add(u.txHash + ":" + u.txPos);
 		}
-		long now = System.currentTimeMillis();
+		long now = clock.now();
+		int[] tip = {-1};
+		Set<String> unspentNow = new java.util.HashSet<>(liveOutpoints);
 		for (PendingTx p : all) {
+			if (p.holdsCoins()) p = observed(p, now);
+			if (p.silent) {
+				if (reconcileSilent(c, p, now, scanHost, later, tip,
+						unspentNow)) {
+					silentHeld[0] += Math.max(0, -p.netSat);
+				}
+				continue;
+			}
+			if (PendingTx.FAILED.equals(p.state)) {
+				continue;
+			}
 			boolean anyInputStillLive = false;
 			for (String op : p.outpoints) {
 				if (liveOutpoints.contains(op)) {
@@ -526,62 +1009,128 @@ public class BtcWallet {
 					break;
 				}
 			}
-			if (PendingTx.FAILED.equals(p.state)) {
-				continue;
-			}
 			if (!anyInputStillLive) {
 				if (!PendingTx.SETTLED.equals(p.state)) {
-					pendingMisses.remove(p.txid);
-					safePut(p.withState(PendingTx.SETTLED));
+					safePut(p.withoutMisses().withState(PendingTx.SETTLED));
 				}
 				continue;
 			}
-			Boolean onChain;
-			try {
-				c.getTransaction(p.txid);
-				onChain = Boolean.TRUE;
-			} catch (ElectrumClient.ServerRejectedException e) {
-				onChain = Boolean.FALSE;
-			} catch (IOException e) {
-				onChain = null;
-			}
-			if (Boolean.TRUE.equals(onChain) || !anyInputStillLive) {
-				pendingMisses.remove(p.txid);
-				safePut(p.withState(PendingTx.SENT));
-				for (String op : p.outpoints) {
-					if (liveOutpoints.contains(op)) {
-						reserved.add(op);
-					}
-				}
+			Boolean onChain = lookup(c, p.txid);
+			if (Boolean.TRUE.equals(onChain)) {
+				onSeen(p);
+			} else if (Boolean.FALSE.equals(onChain)
+					&& onDefiniteMiss(p, now, scanHost, later)) {
 				continue;
-			}
-			if (Boolean.FALSE.equals(onChain)) {
-				Integer prev = pendingMisses.get(p.txid);
-				int misses = prev == null ? 1 : prev + 1;
-				pendingMisses.put(p.txid, misses);
-				if (misses >= PENDING_FAIL_MISSES
-						&& now - p.createdAt > PENDING_GRACE_MS) {
-					Boolean onBroadcast = confirmOnBroadcastEndpoint(p.txid);
-					if (Boolean.TRUE.equals(onBroadcast)) {
-						pendingMisses.remove(p.txid);
-						safePut(p.withState(PendingTx.SENT));
-						for (String op : p.outpoints) {
-							if (liveOutpoints.contains(op)) {
-								reserved.add(op);
-							}
-						}
-						continue;
-					}
-					if (Boolean.FALSE.equals(onBroadcast)) {
-						pendingMisses.remove(p.txid);
-						safePut(p.withState(PendingTx.FAILED));
-						continue;
-					}
-				}
 			}
 			reserved.addAll(p.outpoints);
 		}
+		lastUnspent = unspentNow;
+		lastUnspentAt = now;
+		lastUnspentHost = scanKey;
 		return reserved;
+	}
+
+	private boolean reconcileSilent(ElectrumRpc c, PendingTx p, long now,
+			String scanHost, List<PendingTx> later, int[] tip,
+			Set<String> unspentNow) {
+		if (PendingTx.FAILED.equals(p.state)) {
+			return false;
+		}
+		if (p.inputScripts.isEmpty()) {
+			return p.holdsCoins();
+		}
+		if (PendingTx.SETTLED.equals(p.state) && p.spendHeight > 0) {
+			if (tip[0] < 0) {
+				try {
+					tip[0] = c.blockHeight();
+				} catch (IOException unknown) {
+					tip[0] = 0;
+				}
+			}
+			if (tip[0] > 0 && tip[0] - p.spendHeight + 1 >= SETTLE_DEPTH) {
+				return false;
+			}
+		}
+		Set<String> inputs = new java.util.HashSet<>();
+		Set<String> funding = new java.util.HashSet<>();
+		for (String op : p.outpoints) {
+			inputs.add(op.toLowerCase(java.util.Locale.ROOT));
+			int colon = op.lastIndexOf(':');
+			funding.add((colon < 0 ? op : op.substring(0, colon))
+					.toLowerCase(java.util.Locale.ROOT));
+		}
+		boolean anyUnspent = false;
+		boolean anySpendSeen = false;
+		Map<String, Integer> confirmedSpend = new HashMap<>();
+		try {
+			Set<String> checked = new java.util.HashSet<>();
+			for (String sh : p.inputScripts) {
+				for (ElectrumClient.Utxo u : c.listUnspent(sh)) {
+					if (inputs.contains((u.txHash + ":" + u.txPos)
+							.toLowerCase(java.util.Locale.ROOT))) {
+						anyUnspent = true;
+						unspentNow.add(u.txHash + ":" + u.txPos);
+					}
+				}
+				for (ElectrumClient.HistItem h : c.getHistory(sh)) {
+					String tx = h.txHash.toLowerCase(java.util.Locale.ROOT);
+					if (funding.contains(tx) || !checked.add(tx)) continue;
+					for (String spent : spentInputs(c, tx, inputs)) {
+						anySpendSeen = true;
+						if (h.height > 0) {
+							Integer prev = confirmedSpend.get(spent);
+							confirmedSpend.put(spent, prev == null ? h.height
+									: Math.max(prev, h.height));
+						}
+					}
+				}
+			}
+		} catch (IOException unknown) {
+			return p.holdsCoins();
+		}
+		PendingTx current = p;
+		if (PendingTx.SETTLED.equals(p.state)) {
+			if (!anyUnspent) return false;
+			current = p.withState(PendingTx.POSSIBLY_SENT);
+			safePut(current);
+		}
+		if (!anyUnspent) {
+			if (confirmedSpend.keySet().containsAll(inputs)) {
+				int height = 0;
+				for (int h : confirmedSpend.values()) height = Math.max(height, h);
+				safePut(current.settledAt(height));
+				return false;
+			}
+			if (anySpendSeen) onSeen(current);
+			return true;
+		}
+		Boolean onChain = lookup(c, current.txid);
+		if (Boolean.TRUE.equals(onChain)) {
+			onSeen(current);
+			return true;
+		}
+		if (Boolean.FALSE.equals(onChain)) {
+			return !onDefiniteMiss(current, now, scanHost, later);
+		}
+		return true;
+	}
+
+	private List<String> spentInputs(ElectrumRpc c, String txid,
+			Set<String> inputs) throws IOException {
+		Transaction t;
+		try {
+			t = fetchTx(c, txid);
+		} catch (RuntimeException malformed) {
+			throw new IOException("invalid tx");
+		}
+		List<String> out = new ArrayList<>();
+		for (org.bitcoinj.core.TransactionInput in : t.getInputs()) {
+			String op = (in.getOutpoint().getHash().toString() + ":"
+					+ in.getOutpoint().getIndex())
+					.toLowerCase(java.util.Locale.ROOT);
+			if (inputs.contains(op)) out.add(op);
+		}
+		return out;
 	}
 
 	public double feeRateSatPerVb(int blocks) throws IOException {
@@ -839,7 +1388,37 @@ public class BtcWallet {
 			} else {
 				continue;
 			}
-			out.add(new TxSummary(p.txid, 0, p.netSat, 0, true, state));
+			out.add(new TxSummary(p.txid, 0, p.netSat, 0, true, state,
+					p.firstSeenAt, p.isUnconfirmed() && shownUnspent(p)));
+		}
+		return out;
+	}
+
+	private boolean shownUnspent(PendingTx p) {
+		return lastUnspentAt > 0 && lastUnspent.containsAll(p.outpoints);
+	}
+
+	public static String pendingKey(List<TxSummary> pending) {
+		StringBuilder sb = new StringBuilder();
+		for (TxSummary t : pending) {
+			sb.append(t.txid).append(':').append(t.state).append(':')
+					.append(t.releasable).append(':').append(t.waitingSince)
+					.append(';');
+		}
+		return sb.toString();
+	}
+
+	public static List<TxSummary> markReleased(List<TxSummary> list,
+			String txid) {
+		List<TxSummary> out = new ArrayList<>();
+		for (TxSummary t : list) {
+			if (t.txid.equalsIgnoreCase(txid) && t.canStopWaiting(Long.MAX_VALUE)) {
+				out.add(new TxSummary(t.txid, t.height, t.netSat,
+						t.confirmations, t.netKnown, STATE_FAILED,
+						t.waitingSince, false));
+			} else {
+				out.add(t);
+			}
 		}
 		return out;
 	}
@@ -1061,12 +1640,13 @@ public class BtcWallet {
 				manualOutpoints, allowClusterMerge);
 	}
 
-	public SendPlan planSend(ScanResult scan, String toAddress, long amountSat,
+	public SendPlan planSend(ScanResult cached, String toAddress, long amountSat,
 			double feeRate, boolean sweep, @Nullable Set<String> manualOutpoints,
 			boolean allowClusterMerge) throws IOException {
 		if (!BtcKeys.isValidAddress(toAddress)) {
 			throw new IOException(ERR_INVALID_ADDRESS);
 		}
+		ScanResult scan = withoutHeld(cached);
 		if (!sweep && !BtcAmounts.sendable(amountSat)) {
 			throw new IOException(ERR_AMOUNT_RANGE);
 		}
@@ -1240,22 +1820,34 @@ public class BtcWallet {
 			throw new IOException(ERR_PLAN_CHANGED);
 		}
 		requireReviewedOutputs(plan, inSat);
+		requireOpen();
 		String rawHex = BtcTx.buildAndSignApproved(plan.inputs, plan.outputs,
 				plan.fingerprint);
 		if (rawHex == null) {
 			throw new IOException(ERR_PLAN_CHANGED);
 		}
 		if (plan.changeIndex >= 0) setMinChangeProbe(plan.changeIndex + 1);
-		return broadcastTracked(rawHex, plan.outpoints, plan.netSat);
+		return broadcastTracked(rawHex, plan.outpoints, plan.netSat, false,
+				new ArrayList<>());
 	}
 
 	private void requireOwnPlan(@Nullable Object owner) throws IOException {
-		if (owner != planOwner || keys.isClosed()) {
+		if (owner != planOwner || isClosed()) {
 			throw new IOException(ERR_PLAN_CHANGED);
 		}
 	}
 
 	private void requireReviewedOutputs(SendPlan plan, long inSat)
+			throws IOException {
+		requireOpen();
+		try {
+			checkReviewedOutputs(plan, inSat);
+		} catch (IllegalStateException closed) {
+			throw new IOException(ERR_PLAN_CHANGED);
+		}
+	}
+
+	private void checkReviewedOutputs(SendPlan plan, long inSat)
 			throws IOException {
 		long outSat = 0;
 		for (BtcTx.Output o : plan.outputs) {
@@ -1329,25 +1921,51 @@ public class BtcWallet {
 		}
 	}
 
-		private String broadcastTracked(String rawHex, List<String> outpoints,
-			long netSat) throws IOException {
+	private final Object recordLock = new Object();
+
+	private String broadcastTracked(String rawHex, List<String> outpoints,
+			long netSat, boolean silent, List<String> inputScripts)
+			throws IOException {
 		String localTxid = txidOf(rawHex);
-		ElectrumRpc c;
-		try {
-			c = openWithFallback(broadcastEndpoint, broadcastFallbacks,
-					TorIsolation.broadcast(isolationTag));
-		} catch (IOException e) {
-			safePut(new PendingTx(java.util.UUID.randomUUID().toString(),
-					localTxid, rawHex, outpoints, PendingTx.FAILED,
-					System.currentTimeMillis(), netSat));
-			throw e;
-		}
+		long createdAt = clock.now();
 		PendingTx pending = new PendingTx(
 				java.util.UUID.randomUUID().toString(), localTxid, rawHex,
-				outpoints, PendingTx.BROADCASTING, System.currentTimeMillis(),
-				netSat);
+				outpoints, PendingTx.BROADCASTING, createdAt,
+				netSat, silent, inputScripts).observedAt(createdAt);
+		synchronized (recordLock) {
+			requireOpen();
+			Set<String> held = heldOutpoints();
+			for (String op : outpoints) {
+				if (held.contains(op)) throw new IOException(ERR_PLAN_CHANGED);
+			}
+			try {
+				pendingLog.put(pending);
+			} catch (Throwable notSaved) {
+				safePut(pending.withState(PendingTx.FAILED));
+				throw new IOException(ERR_NOT_RECORDED, notSaved);
+			}
+		}
+		invalidateCachedScan();
+		if (isClosed()) {
+			safePut(pending.withState(PendingTx.FAILED));
+			throw new IOException(ERR_PLAN_CHANGED);
+		}
+		ElectrumRpc c;
+		ElectrumEndpoint[] took = new ElectrumEndpoint[1];
+		try {
+			c = openWithFallback(broadcastEndpoint, broadcastFallbacks,
+					TorIsolation.broadcast(isolationTag), took);
+		} catch (IOException e) {
+			safePut(pending.withState(PendingTx.FAILED));
+			throw e;
+		}
+		if (took[0] != null) pending = pending.withHost(keyOf(took[0]));
+		if (isClosed()) {
+			closeQuietly(c);
+			safePut(pending.withState(PendingTx.FAILED));
+			throw new IOException(ERR_PLAN_CHANGED);
+		}
 		try (ElectrumRpc conn = c) {
-			pendingLog.put(pending);
 			String accepted = conn.broadcast(rawHex);
 			if (!localTxid.equalsIgnoreCase(accepted)) {
 				safePut(pending.withState(PendingTx.POSSIBLY_SENT));
@@ -1356,9 +1974,68 @@ public class BtcWallet {
 			}
 			safePut(pending.withState(PendingTx.SENT));
 			return localTxid;
+		} catch (ElectrumClient.BroadcastRejectedException refused) {
+			int verdict = broadcastVerdict(refused.rpcMessage);
+			if (verdict == VERDICT_KNOWN) {
+				safePut(pending.withState(PendingTx.SENT));
+				return localTxid;
+			}
+			if (verdict == VERDICT_FEE || verdict == VERDICT_REJECTED) {
+				safePut(pending.withState(PendingTx.FAILED));
+				invalidateCachedScan();
+				throw new PaymentRefusedException(verdict == VERDICT_FEE,
+						refused);
+			}
+			safePut(pending.withState(PendingTx.POSSIBLY_SENT));
+			throw new BroadcastUncertainException(localTxid, refused);
 		} catch (IOException e) {
 			safePut(pending.withState(PendingTx.POSSIBLY_SENT));
 			throw new BroadcastUncertainException(localTxid, e);
+		}
+	}
+
+	static final int VERDICT_UNCERTAIN = 0;
+	static final int VERDICT_KNOWN = 1;
+	static final int VERDICT_FEE = 2;
+	static final int VERDICT_REJECTED = 3;
+
+	private static final String[] KNOWN_REASONS = {
+			"txn-already-in-mempool", "txn-already-known",
+			"txn-same-nonwitness-data-in-mempool", "already in block chain",
+			"transaction outputs already in utxo set"};
+	private static final String[] UNCERTAIN_REASONS = {
+			"missingorspent", "missing-inputs", "missing inputs",
+			"insufficient fee", "replacement", "replace", "rbf", "conflict",
+			"too-long-mempool-chain", "too long mempool chain", "timeout",
+			"timed out", "daemon error", "work queue"};
+	private static final String[] FEE_REASONS = {
+			"min relay fee not met", "mempool min fee not met"};
+	private static final String[] REJECTED_REASONS = {
+			"dust", "tx-size", "scriptsig-size", "scriptsig-not-pushonly",
+			"scriptpubkey", "non-mandatory-script-verify-flag",
+			"mandatory-script-verify-flag-failed", "bad-txns-",
+			"absurdly-high-fee", "max-fee-exceeded", "fee exceeds maximum"};
+
+	static int broadcastVerdict(String rpcMessage) {
+		String r = rpcMessage.toLowerCase(java.util.Locale.ROOT);
+		if (containsAny(r, KNOWN_REASONS)) return VERDICT_KNOWN;
+		if (containsAny(r, UNCERTAIN_REASONS)) return VERDICT_UNCERTAIN;
+		if (containsAny(r, FEE_REASONS)) return VERDICT_FEE;
+		if (containsAny(r, REJECTED_REASONS)) return VERDICT_REJECTED;
+		return VERDICT_UNCERTAIN;
+	}
+
+	private static boolean containsAny(String text, String[] needles) {
+		for (String n : needles) {
+			if (text.contains(n)) return true;
+		}
+		return false;
+	}
+
+	private static void closeQuietly(ElectrumRpc c) {
+		try {
+			c.close();
+		} catch (Throwable ignored) {
 		}
 	}
 
@@ -1403,19 +2080,32 @@ public class BtcWallet {
 		if (tip == null) {
 			throw new IOException(ERR_ORACLE_UNREACHABLE);
 		}
-		byte[] scanPriv = keys.silentScanPriv();
-		byte[] spendPub = keys.silentSpendPub();
-		int from = Math.max(fromHeight, 1);
-		int cap = Math.min(tip, from + maxBlocks - 1);
-		List<SilentPaymentScanner.Found> found = new ArrayList<>();
-		int scannedTo = from - 1;
-		for (int h = from; h <= cap; h++) {
-			found.addAll(SilentPaymentScanner.scanBlock(oracle, h, scanPriv,
-					spendPub, TorIsolation.silentPayment(isolationTag),
-					spFetcher));
-			scannedTo = h;
+		requireOpenForScan();
+		byte[] scanPriv;
+		byte[] spendPub;
+		try {
+			scanPriv = keys.silentScanPriv();
+			spendPub = keys.silentSpendPub();
+		} catch (IllegalStateException closed) {
+			throw new IOException(ERR_WALLET_CLOSED);
 		}
-		return new SpScanResult(scannedTo, found);
+		try {
+			int from = Math.max(fromHeight, 1);
+			int cap = Math.min(tip, from + maxBlocks - 1);
+			List<SilentPaymentScanner.Found> found = new ArrayList<>();
+			int scannedTo = from - 1;
+			for (int h = from; h <= cap; h++) {
+				requireOpenForScan();
+				found.addAll(SilentPaymentScanner.scanBlock(oracle, h, scanPriv,
+						spendPub, TorIsolation.silentPayment(isolationTag),
+						spFetcher, this::requireOpenForScan));
+				scannedTo = h;
+			}
+			requireOpenForScan();
+			return new SpScanResult(scannedTo, found);
+		} finally {
+			java.util.Arrays.fill(scanPriv, (byte) 0);
+		}
 	}
 
 	public static final class SpSweepPlan {
@@ -1480,12 +2170,19 @@ public class BtcWallet {
 				|| plan.spNetSat != -inSat) {
 			throw new IOException(ERR_PLAN_CHANGED);
 		}
+		requireOpen();
 		String rawHex = BtcTx.buildAndSignTaprootApproved(plan.inputs,
 				plan.outputs, plan.fingerprint);
 		if (rawHex == null) {
 			throw new IOException(ERR_PLAN_CHANGED);
 		}
-		return broadcastTracked(rawHex, plan.outpoints, plan.spNetSat);
+		List<String> inputScripts = new ArrayList<>();
+		for (BtcTx.TaprootInput in : plan.inputs) {
+			String sh = BtcKeys.scriptHashOfBytes(in.scriptPubKey);
+			if (!inputScripts.contains(sh)) inputScripts.add(sh);
+		}
+		return broadcastTracked(rawHex, plan.outpoints, plan.spNetSat, true,
+				inputScripts);
 	}
 
 	public SpSweepPlan planSweepSilentPayments(
@@ -1497,35 +2194,45 @@ public class BtcWallet {
 		if (!SilentPayment.selfTest() || !TaprootSign.selfTest()) {
 			throw new IOException(ERR_SP_SELF_CHECK);
 		}
-		java.math.BigInteger spendPriv =
-				keys.silentSpendPriv();
 		java.math.BigInteger curveN = org.bitcoinj.core.ECKey.CURVE.getN();
 		double rate = sanitizeRate(feeRate);
 		List<String> outpoints = new ArrayList<>();
+		requireOpen();
+		Set<String> held = heldOutpoints();
 		try (ElectrumRpc c = openScan()) {
-			List<BtcTx.TaprootInput> inputs = new ArrayList<>();
-			long sumIn = 0;
+			List<SilentPaymentScanner.Found> unspent = new ArrayList<>();
+			List<byte[]> scripts = new ArrayList<>();
 			for (SilentPaymentScanner.Found u : found) {
+				if (held.contains(u.txid + ":" + u.vout)) continue;
 				byte[] spk = new byte[2 + u.xonly.length];
 				spk[0] = 0x51;
 				spk[1] = 0x20;
 				System.arraycopy(u.xonly, 0, spk, 2, u.xonly.length);
 				String sh = BtcKeys.scriptHashOfBytes(spk);
-				boolean stillUnspent = false;
 				for (ElectrumClient.Utxo x : c.listUnspent(sh)) {
 					if (x.txHash.equals(u.txid) && x.txPos == u.vout
 							&& x.value == u.valueSat) {
-						stillUnspent = true;
+						unspent.add(u);
+						scripts.add(spk);
 						break;
 					}
 				}
-				if (!stillUnspent) {
-					continue;
-				}
+			}
+			requireOpen();
+			java.math.BigInteger spendPriv;
+			try {
+				spendPriv = keys.silentSpendPriv();
+			} catch (IllegalStateException closed) {
+				throw new IOException(ERR_PLAN_CHANGED);
+			}
+			List<BtcTx.TaprootInput> inputs = new ArrayList<>();
+			long sumIn = 0;
+			for (int i = 0; i < unspent.size(); i++) {
+				SilentPaymentScanner.Found u = unspent.get(i);
 				java.math.BigInteger priv = spendPriv.add(
 						new java.math.BigInteger(1, u.tweak)).mod(curveN);
 				inputs.add(new BtcTx.TaprootInput(u.txid, u.vout, u.valueSat,
-						spk, priv));
+						scripts.get(i), priv));
 				outpoints.add(u.txid + ":" + u.vout);
 				sumIn += u.valueSat;
 			}

@@ -90,7 +90,11 @@ release blocker, not a refactor.
 2. **Pending-input reservation.** Inputs (UTXOs) consumed by a broadcast-but-not-
    yet-confirmed transaction are reserved so a subsequent send cannot select them,
    preventing an accidental double-spend across pending sends. The reservation is
-   reconciled deterministically against confirmed chain state.
+   reconciled against chain state and released automatically only on a definite
+   answer (see `BTC_ARCHITECTURE.md`), or by hand, with the wallets PIN or
+   password, one hour after the app first saw the payment and only while a
+   fresh scan shows all its inputs unspent and the server that took the
+   broadcast no longer has it.
 
 (The BTC networking, receive, and privacy specifics are documented in
 `BTC_ARCHITECTURE.md`; the invariants above are the ones that gate changes.)

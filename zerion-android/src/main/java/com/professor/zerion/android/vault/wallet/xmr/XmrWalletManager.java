@@ -37,6 +37,8 @@ public final class XmrWalletManager
 
 	private final XmrSyncManager syncManager;
 	private volatile int torSocksPort = -1;
+	@Nullable
+	private volatile XmrNodeConfig nodeConfig;
 	private volatile List<XmrNode> syncNodes =
 			XmrNodeSelector.failoverOrder(null, new ArrayList<>(), true, null);
 
@@ -101,6 +103,7 @@ public final class XmrWalletManager
 				"xmr"), vaultManager, walletStore, engine,
 				XmrSessionThreads.singleThread("XmrCrypto"),
 				XmrSessionThreads.singleThread("XmrSession"));
+		bindToSection();
 	}
 
 	XmrWalletManager(File noBackupBase, VaultGate vaultManager,
@@ -126,6 +129,14 @@ public final class XmrWalletManager
 		this.journalStore = new XmrSpendJournalStore(walletStore);
 		vaultManager.addLockListener(this::invalidateSession);
 	}
+
+	private volatile java.util.function.BooleanSupplier sectionGate = () -> true;
+	private volatile java.util.function.BooleanSupplier sectionGateNow =
+			() -> true;
+	private volatile boolean boundToSection = false;
+	private volatile boolean nodesLoaded = false;
+	private static final java.util.concurrent.Executor SYNC_STOPPER =
+			XmrSessionThreads.singleThread("XmrStop");
 
 	private final XmrSpendJournalStore journalStore;
 
@@ -171,7 +182,7 @@ public final class XmrWalletManager
 	}
 
 	private void reconcileIfQuarantined(String walletId) {
-		if (!walletId.equals(openWalletId()) || !isSessionValid()) return;
+		if (!walletId.equals(openWalletId()) || !sessionLive()) return;
 		if (!journalStore.isQuarantined(walletId)) return;
 		reconcileSpendJournalFromDaemon(walletId, openSession);
 	}
@@ -179,6 +190,7 @@ public final class XmrWalletManager
 	public void releaseUnresolvedSend(String walletId, char[] walletPassword) {
 		busy.postValue(true);
 		cryptoExecutor.execute(() -> {
+			if (sectionRefused(walletPassword)) return;
 			char[] seed = null;
 			try {
 				if (walletPassword.length == 0) {
@@ -203,7 +215,7 @@ public final class XmrWalletManager
 
 	private void releaseOnSession(String walletId) {
 		MoneroEngine.Session s = openSession;
-		if (s == null || !walletId.equals(openWalletId()) || !isSessionValid()) {
+		if (s == null || !walletId.equals(openWalletId()) || !sessionLive()) {
 			fail(XmrError.SESSION_INVALIDATED);
 			return;
 		}
@@ -731,11 +743,16 @@ public final class XmrWalletManager
 		sendState.postValue(XmrSendUiState.preparing());
 		syncManager.submit(() -> {
 			try {
+				if (!sectionGate.getAsBoolean()) {
+					sendState.postValue(
+							XmrSendUiState.failed(XmrError.SESSION_INVALIDATED));
+					return;
+				}
 				if (journalStore.isQuarantined(walletId)) {
 					sendState.postValue(XmrSendUiState.quarantined());
 					return;
 				}
-				if (!walletId.equals(openWalletId) || !isSessionValid()) {
+				if (!walletId.equals(openWalletId) || !sessionLive()) {
 					sendState.postValue(
 							XmrSendUiState.failed(XmrError.SESSION_INVALIDATED));
 					return;
@@ -838,6 +855,10 @@ public final class XmrWalletManager
 			boolean terminal = false;
 			final boolean[] converged = {false};
 			try {
+				if (!sectionGate.getAsBoolean()) {
+					refuseSendOnExecutor();
+					return;
+				}
 				if (flow == null) {
 					sendState.postValue(
 							XmrSendUiState.failed(XmrError.SESSION_INVALIDATED));
@@ -910,19 +931,31 @@ public final class XmrWalletManager
 	}
 
 	public void cancelSend() {
-		syncManager.submit(() -> {
-			XmrSendFlow flow = sendFlow;
-			if (flow != null) flow.cancel();
-			String id = flow != null ? flow.walletId() : openWalletId;
-			clearSendFlow();
-			sendState.postValue(XmrSendUiState.cancelled());
-			if (id != null) finishSendView(id);
-			else {
-				closeSpendSession();
-				endExclusive();
-				rearmSyncIfIdle();
-			}
-		});
+		syncManager.submit(() -> abandonSendFlow(XmrSendUiState.cancelled()));
+	}
+
+	private void refuseSendOnExecutor() {
+		XmrSendUiState refused =
+				XmrSendUiState.failed(XmrError.SESSION_INVALIDATED);
+		if (sendFlow != null) {
+			abandonSendFlow(refused);
+		} else {
+			sendState.postValue(refused);
+		}
+	}
+
+	private void abandonSendFlow(XmrSendUiState finalState) {
+		XmrSendFlow flow = sendFlow;
+		if (flow != null) flow.cancel();
+		String id = flow != null ? flow.walletId() : openWalletId;
+		clearSendFlow();
+		sendState.postValue(finalState);
+		if (id != null) finishSendView(id);
+		else {
+			closeSpendSession();
+			endExclusive();
+			rearmSyncIfIdle();
+		}
 	}
 
 	private void clearSendFlow() {
@@ -980,9 +1013,11 @@ public final class XmrWalletManager
 	}
 
 	public void refreshNow() {
+		if (!sectionGateNow.getAsBoolean()) return;
 		String id = openWalletId();
 		if (id != null) {
 			syncManager.submit(() -> {
+				if (!sectionGate.getAsBoolean()) return;
 				flushUnpersistedPendingSends(id);
 				reconcileIfQuarantined(id);
 			});
@@ -1002,12 +1037,18 @@ public final class XmrWalletManager
 	private String pendingSeedWallet;
 	private long pendingSeedAt;
 
-	private void stashPendingSeed(String walletId, char[] seed) {
+	private boolean stashPendingSeed(String walletId, char[] seed,
+			long generation) {
 		synchronized (pendingSeedLock) {
 			wipePendingSeedLocked();
+			if (!sectionGateNow.getAsBoolean() || vaultManager.isLockedNow()
+					|| vaultManager.getLockGeneration() != generation) {
+				return false;
+			}
 			pendingSeed = seed.clone();
 			pendingSeedWallet = walletId;
 			pendingSeedAt = System.currentTimeMillis();
+			return true;
 		}
 	}
 
@@ -1047,12 +1088,15 @@ public final class XmrWalletManager
 	}
 
 	public void loadBackupState(String walletId) {
-		cryptoExecutor.execute(() -> backupVerified.postValue(
-				readBackupVerified(walletId)));
+		cryptoExecutor.execute(() -> {
+			if (!sectionGate.getAsBoolean()) return;
+			backupVerified.postValue(readBackupVerified(walletId));
+		});
 	}
 
 	public void setBackupVerified(String walletId, boolean verified) {
 		cryptoExecutor.execute(() -> {
+			if (!sectionGate.getAsBoolean()) return;
 			try {
 				synchronized (walletStore.settingsMonitor()) {
 					org.json.JSONObject o = settingsObject();
@@ -1121,6 +1165,7 @@ public final class XmrWalletManager
 
 	public void saveShowFiat(boolean show) {
 		cryptoExecutor.execute(() -> {
+			if (!sectionGate.getAsBoolean()) return;
 			try {
 				synchronized (walletStore.settingsMonitor()) {
 					org.json.JSONObject o = settingsObject();
@@ -1192,7 +1237,7 @@ public final class XmrWalletManager
 	}
 
 	private boolean syncOwnsCurrent(String walletId, long epoch) {
-		return isSessionValid() && walletId.equals(openWalletId)
+		return sessionLive() && walletId.equals(openWalletId)
 				&& epoch == sessionEpoch;
 	}
 
@@ -1205,28 +1250,125 @@ public final class XmrWalletManager
 	}
 
 	public void setSyncNodes(List<XmrNode> nodes) {
-		this.syncNodes = nodes;
+		synchronized (nodeLock) {
+			nodeVersion.incrementAndGet();
+			this.syncNodes = nodes;
+			this.nodesLoaded = true;
+		}
 	}
 
 	public void reloadNodeConfig() {
 		cryptoExecutor.execute(() -> {
-			try {
-				this.syncNodes = XmrNodeConfig.load(walletStore).toFailoverList();
-			} catch (Throwable ignored) {
+			if (!sectionGate.getAsBoolean()) return;
+			loadNodeConfig();
+		});
+	}
+
+	private final Object nodeLock = new Object();
+	private final java.util.concurrent.atomic.AtomicLong nodeVersion =
+			new java.util.concurrent.atomic.AtomicLong();
+
+	private void loadNodeConfig() {
+		long version = nodeVersion.get();
+		XmrNodeConfig loaded;
+		List<XmrNode> nodes;
+		try {
+			loaded = XmrNodeConfig.load(walletStore);
+			nodes = loaded.toFailoverList();
+		} catch (Throwable ignored) {
+			return;
+		}
+		synchronized (nodeLock) {
+			if (nodeVersion.get() != version) return;
+			this.nodeConfig = loaded;
+			this.syncNodes = nodes;
+			this.nodesLoaded = true;
+		}
+	}
+
+	public void withNodeConfig(
+			java.util.function.Consumer<XmrNodeConfig> then) {
+		cryptoExecutor.execute(() -> {
+			if (!sectionGate.getAsBoolean()) return;
+			XmrNodeConfig cfg = nodeConfig;
+			if (cfg == null) {
+				loadNodeConfig();
+				cfg = nodeConfig;
 			}
+			if (cfg != null) then.accept(cfg);
+		});
+	}
+
+	private List<XmrNode> nodesForSync() {
+		if (!nodesLoaded) loadNodeConfig();
+		return syncNodes;
+	}
+
+	@Nullable
+	public XmrNodeConfig cachedNodeConfig() {
+		if (!sectionGateNow.getAsBoolean()) return null;
+		XmrNodeConfig cached = nodeConfig;
+		if (cached == null) reloadNodeConfig();
+		return cached;
+	}
+
+	public void whenSpendQuarantined(String walletId,
+			java.util.function.Consumer<Boolean> then) {
+		cryptoExecutor.execute(() -> {
+			if (!sectionGate.getAsBoolean()) return;
+			boolean quarantined;
+			try {
+				quarantined = journalStore.isQuarantined(walletId);
+			} catch (Throwable e) {
+				quarantined = true;
+			}
+			then.accept(quarantined);
+		});
+	}
+
+	public void whenNeedsPassword(String walletId,
+			java.util.function.Consumer<Boolean> then) {
+		cryptoExecutor.execute(() -> {
+			if (!sectionGate.getAsBoolean()) return;
+			boolean needs;
+			try {
+				needs = needsPasswordToOpen(walletId);
+			} catch (Throwable e) {
+				needs = true;
+			}
+			then.accept(needs);
 		});
 	}
 
 	public XmrNodeConfig currentNodeConfig() {
-		return XmrNodeConfig.load(walletStore);
+		XmrNodeConfig cached = nodeConfig;
+		if (cached != null) return cached;
+		XmrNodeConfig loaded = XmrNodeConfig.load(walletStore);
+		nodeConfig = loaded;
+		return loaded;
 	}
 
 	public void saveNodeConfig(XmrNodeConfig config) {
+		if (!sectionGateNow.getAsBoolean()) return;
+		List<XmrNode> nodes = config.toFailoverList();
+		long version;
+		synchronized (nodeLock) {
+			version = nodeVersion.incrementAndGet();
+			nodeConfig = config;
+			syncNodes = nodes;
+			nodesLoaded = true;
+		}
 		cryptoExecutor.execute(() -> {
+			if (!sectionGate.getAsBoolean()) return;
 			try {
 				config.save(walletStore);
-				this.syncNodes = config.toFailoverList();
 			} catch (Throwable ignored) {
+				synchronized (nodeLock) {
+					if (nodeVersion.get() == version) {
+						nodeConfig = null;
+						nodesLoaded = false;
+					}
+				}
 			}
 		});
 	}
@@ -1273,9 +1415,10 @@ public final class XmrWalletManager
 		}
 		syncManager.submit(() -> {
 			try {
+				if (!sectionGate.getAsBoolean()) return;
 				MoneroEngine.Session s = openSession;
 				if (s == null || !walletId.equals(openWalletId)
-						|| !isSessionValid()) {
+						|| !sessionLive()) {
 					return;
 				}
 				try {
@@ -1290,13 +1433,14 @@ public final class XmrWalletManager
 
 	public void retrySync() {
 		sessionExecutor.execute(() -> {
+			if (!sectionGate.getAsBoolean()) return;
 			MoneroEngine.Session s = openSession;
 			String id = openWalletId;
-			if (s == null || id == null || !isSessionValid()) {
+			if (s == null || id == null || !sessionLive()) {
 				return;
 			}
 			syncManager.stop();
-			syncManager.start(id, sessionEpoch, s, syncNodes, torSocksPort);
+			syncManager.start(id, sessionEpoch, s, nodesForSync(), torSocksPort);
 		});
 	}
 
@@ -1329,6 +1473,7 @@ public final class XmrWalletManager
 
 	public void newReceiveAddress(String walletId) {
 		cryptoExecutor.execute(() -> {
+			if (sectionRefused()) return;
 			try {
 				XmrSubaddressLedger ledger = new XmrSubaddressLedger(
 						new XmrReceiveJsonStore(walletStore, walletId));
@@ -1375,6 +1520,7 @@ public final class XmrWalletManager
 
 	public void loadReceiveList(String walletId) {
 		cryptoExecutor.execute(() -> {
+			if (!sectionGate.getAsBoolean()) return;
 			try {
 				XmrSubaddressLedger ledger = new XmrSubaddressLedger(
 						new XmrReceiveJsonStore(walletStore, walletId));
@@ -1394,6 +1540,7 @@ public final class XmrWalletManager
 	public void setReceiveLabel(String walletId, int index,
 			@Nullable String label) {
 		cryptoExecutor.execute(() -> {
+			if (!sectionGate.getAsBoolean()) return;
 			try {
 				new XmrSubaddressLedger(new XmrReceiveJsonStore(walletStore,
 						walletId)).setLabel(index, label);
@@ -1407,6 +1554,10 @@ public final class XmrWalletManager
 			@Nullable String label,
 			java.util.function.Consumer<Boolean> done) {
 		cryptoExecutor.execute(() -> {
+			if (!sectionGate.getAsBoolean()) {
+				done.accept(false);
+				return;
+			}
 			boolean ok = false;
 			try {
 				new XmrSubaddressLedger(new XmrReceiveJsonStore(walletStore,
@@ -1422,6 +1573,7 @@ public final class XmrWalletManager
 
 	public void showReceiveAddress(String walletId) {
 		cryptoExecutor.execute(() -> {
+			if (sectionRefused()) return;
 			try {
 				XmrSubaddressLedger ledger = new XmrSubaddressLedger(
 						new XmrReceiveJsonStore(walletStore, walletId));
@@ -1470,6 +1622,7 @@ public final class XmrWalletManager
 
 	public void loadWallets() {
 		cryptoExecutor.execute(() -> {
+			if (!sectionGate.getAsBoolean()) return;
 			try {
 				sweepStaleWorkDirs();
 				reconcileRename();
@@ -1496,6 +1649,8 @@ public final class XmrWalletManager
 	public void createWallet(String name, char[] walletPassword) {
 		busy.postValue(true);
 		cryptoExecutor.execute(() -> {
+			long generation = vaultManager.getLockGeneration();
+			if (sectionRefused(walletPassword)) return;
 			if (!engine.isAvailable()) {
 				fail(XmrError.NATIVE_UNAVAILABLE, walletPassword, null);
 				return;
@@ -1543,7 +1698,10 @@ public final class XmrWalletManager
 				} catch (Throwable buildFail) {
 					shred(live);
 				}
-				stashPendingSeed(id, seed);
+				if (!stashPendingSeed(id, seed, generation)) {
+					error.postValue(new Event<>(XmrError.SESSION_INVALIDATED));
+					return;
+				}
 				loadWallets();
 				seedReveal.postValue(new Event<>(id));
 			} catch (Throwable e) {
@@ -1564,6 +1722,7 @@ public final class XmrWalletManager
 			char[] walletPassword) {
 		busy.postValue(true);
 		cryptoExecutor.execute(() -> {
+			if (sectionRefused(walletPassword, seedWords)) return;
 			if (!engine.isAvailable()) {
 				fail(XmrError.NATIVE_UNAVAILABLE, walletPassword, null);
 				java.util.Arrays.fill(seedWords, '\0');
@@ -1624,6 +1783,7 @@ public final class XmrWalletManager
 		busy.postValue(true);
 		syncManager.stop();
 		sessionExecutor.execute(() -> {
+			if (sectionRefused()) return;
 			try {
 				if (!engine.isAvailable()) {
 					fail(XmrError.NATIVE_UNAVAILABLE);
@@ -1646,7 +1806,7 @@ public final class XmrWalletManager
 					fail(XmrError.WALLET_NEEDS_PASSWORD);
 					return;
 				}
-				if (walletId.equals(openWalletId) && isSessionValid()) {
+				if (walletId.equals(openWalletId) && sessionLive()) {
 					sessionOpened.postValue(new Event<>(walletId));
 					return;
 				}
@@ -1667,6 +1827,7 @@ public final class XmrWalletManager
 		busy.postValue(true);
 		syncManager.stop();
 		sessionExecutor.execute(() -> {
+			if (sectionRefused(walletPassword)) return;
 			char[] seed = null;
 			try {
 				if (!engine.isAvailable()) {
@@ -1715,7 +1876,7 @@ public final class XmrWalletManager
 					fail(XmrError.SESSION_INVALIDATED, walletPassword, null);
 					return;
 				}
-				if (walletId.equals(openWalletId) && isSessionValid()) {
+				if (walletId.equals(openWalletId) && sessionLive()) {
 					sessionOpened.postValue(new Event<>(walletId));
 					return;
 				}
@@ -1772,7 +1933,7 @@ public final class XmrWalletManager
 			throw new XmrError.XmrException(XmrError.SESSION_INVALIDATED);
 		}
 		stripPlaintext(dir);
-		syncManager.start(walletId, epoch, s, syncNodes, torSocksPort);
+		syncManager.start(walletId, epoch, s, nodesForSync(), torSocksPort);
 		openSession = s;
 		openWorkDir = dir;
 		openWalletId = walletId;
@@ -1809,11 +1970,11 @@ public final class XmrWalletManager
 	private void rearmSyncIfIdle() {
 		MoneroEngine.Session s = openSession;
 		String id = openWalletId;
-		if (s == null || id == null || !isSessionValid()
+		if (s == null || id == null || !sessionLive()
 				|| syncManager.isActive()) {
 			return;
 		}
-		syncManager.start(id, sessionEpoch, s, syncNodes, torSocksPort);
+		syncManager.start(id, sessionEpoch, s, nodesForSync(), torSocksPort);
 	}
 
 		private boolean convergeAfterRelay(@Nullable XmrSendSnapshot snap,
@@ -1894,6 +2055,7 @@ public final class XmrWalletManager
 			boolean acknowledgeUnresolvedSpend) {
 		busy.postValue(true);
 		cryptoExecutor.execute(() -> {
+			if (sectionRefused(walletPassword)) return;
 			if (walletPassword.length == 0) {
 				fail(XmrError.EMPTY_PASSWORD, walletPassword, null);
 				return;
@@ -1969,6 +2131,7 @@ public final class XmrWalletManager
 			char[] walletPassword) {
 		busy.postValue(true);
 		cryptoExecutor.execute(() -> {
+			if (sectionRefused(walletPassword)) return;
 			try {
 				if (walletPassword.length == 0) {
 					fail(XmrError.EMPTY_PASSWORD, walletPassword, null);
@@ -2068,6 +2231,8 @@ public final class XmrWalletManager
 
 	public void revealSeed(String walletId, char[] walletPassword) {
 		cryptoExecutor.execute(() -> {
+			long generation = vaultManager.getLockGeneration();
+			if (sectionRefused(walletPassword)) return;
 			if (walletPassword.length == 0) {
 				fail(XmrError.EMPTY_PASSWORD, walletPassword, null);
 				return;
@@ -2081,7 +2246,10 @@ public final class XmrWalletManager
 							: XmrError.CORRUPTED_ITEM, walletPassword, null);
 					return;
 				}
-				stashPendingSeed(walletId, seed);
+				if (!stashPendingSeed(walletId, seed, generation)) {
+					error.postValue(new Event<>(XmrError.SESSION_INVALIDATED));
+					return;
+				}
 				seedReveal.postValue(new Event<>(walletId));
 			} finally {
 				if (seed != null) java.util.Arrays.fill(seed, '\0');
@@ -2093,6 +2261,7 @@ public final class XmrWalletManager
 	public void rescan(String walletId, char[] walletPassword, long restoreHeight) {
 		busy.postValue(true);
 		cryptoExecutor.execute(() -> {
+			if (sectionRefused(walletPassword)) return;
 			if (walletPassword.length == 0) {
 				fail(XmrError.EMPTY_PASSWORD, walletPassword, null);
 				return;
@@ -2154,6 +2323,13 @@ public final class XmrWalletManager
 	public boolean isSessionValid() {
 		return openSession != null
 				&& openWalletId != null
+				&& !vaultManager.isLockedNow()
+				&& sessionEpoch == vaultManager.getLockGeneration();
+	}
+
+	private boolean sessionLive() {
+		return openSession != null
+				&& openWalletId != null
 				&& vaultManager.isUnlocked()
 				&& sessionEpoch == vaultManager.getLockGeneration();
 	}
@@ -2185,7 +2361,7 @@ public final class XmrWalletManager
 
 			@Override
 			public boolean sessionValid() {
-				return isSessionValid();
+				return sessionLive();
 			}
 
 			@Nullable
@@ -2248,14 +2424,63 @@ public final class XmrWalletManager
 		return false;
 	}
 
-	private void invalidateSession() {
-		syncManager.stop();
+	public boolean sectionOpen() {
+		return MoneroSectionGuard.valid(!vaultManager.isLockedNow(),
+				vaultManager.getLockGeneration());
+	}
+
+	private boolean sectionOpenChecked() {
+		return MoneroSectionGuard.valid(vaultManager.isUnlocked(),
+				vaultManager.getLockGeneration());
+	}
+
+	public void refuseClosedSection(char[]... secrets) {
+		for (char[] secret : secrets) {
+			if (secret != null) java.util.Arrays.fill(secret, '\0');
+		}
+		error.postValue(new Event<>(XmrError.SESSION_INVALIDATED));
+		busy.postValue(false);
+	}
+
+	public void refuseClosedSectionSend(char[] walletPassword) {
+		java.util.Arrays.fill(walletPassword, '\0');
+		syncManager.submit(() -> {
+			refuseSendOnExecutor();
+			busy.postValue(false);
+		});
+	}
+
+	private boolean sectionRefused(char[]... secrets) {
+		if (sectionGate.getAsBoolean()) return false;
+		refuseClosedSection(secrets);
+		return true;
+	}
+
+	void bindToSection() {
+		sectionGate = this::sectionOpenChecked;
+		sectionGateNow = this::sectionOpen;
+		boundToSection = true;
+		MoneroSectionGuard.onClose(this::sectionClosed);
+	}
+
+	private void sectionClosed() {
 		wipePendingSeed();
 		invalidateSendFlow();
+		Object run = syncManager.activeRun();
+		SYNC_STOPPER.execute(() -> syncManager.stopRun(run));
 		sessionExecutor.execute(() -> {
 			teardownSendFlowOnExecutor();
 			closeCurrentSession();
 		});
+	}
+
+	private void invalidateSession() {
+		wipePendingSeed();
+		nodeVersion.incrementAndGet();
+		nodeConfig = null;
+		nodesLoaded = false;
+		MoneroSectionGuard.close();
+		if (!boundToSection) sectionClosed();
 	}
 
 	private void closeCurrentSession() {
@@ -2786,7 +3011,7 @@ public final class XmrWalletManager
 		syncManager.submit(() -> {
 			MoneroEngine.Session s = openSession;
 			if (s == null || !walletId.equals(openWalletId)
-					|| !isSessionValid()) {
+					|| !sessionLive()) {
 				return;
 			}
 			try {

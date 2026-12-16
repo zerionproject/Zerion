@@ -2016,6 +2016,218 @@ public class XmrWalletManagerTest {
 		}
 	}
 
+	private void openSectionGuard() {
+		MoneroSectionGuard.close();
+		assertTrue(MoneroSectionGuard.open(vault.generation,
+				MoneroSectionGuard.resets(), true, vault.generation));
+	}
+
+	@Test
+	public void aBoundManagerRefusesWorkWhileTheMoneroSectionIsClosed() {
+		MoneroSectionGuard.close();
+		mgr.bindToSection();
+		try {
+			char[] pw = "pass".toCharArray();
+			mgr.createWallet("w", pw);
+			assertEquals(XmrError.SESSION_INVALIDATED, lastError());
+			assertTrue(store.created.isEmpty());
+			assertArrayEquals(new char[4], pw);
+			store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+			char[] open = "pw".toCharArray();
+			mgr.openWallet("id", open);
+			assertFalse(mgr.isSessionValid());
+			assertArrayEquals(new char[2], open);
+			char[] reveal = "pw".toCharArray();
+			mgr.revealSeed("id", reveal);
+			assertNull(mgr.getSeedReveal().getValue());
+			assertArrayEquals(new char[2], reveal);
+		} finally {
+			MoneroSectionGuard.onClose(null);
+		}
+	}
+
+	@Test
+	public void aSectionClosedBetweenSubmitAndRunRefusesTheWork() {
+		List<Runnable> queued = new ArrayList<>();
+		XmrWalletManager m = new XmrWalletManager(tmpBase, vault, store, engine,
+				queued::add);
+		m.bindToSection();
+		try {
+			openSectionGuard();
+			store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+			char[] pw = "pw".toCharArray();
+			m.revealSeed("id", pw);
+			assertFalse(queued.isEmpty());
+			MoneroSectionGuard.close();
+			while (!queued.isEmpty()) queued.remove(0).run();
+			assertNull(m.getSeedReveal().getValue());
+			Event<XmrError> e = m.getError().getValue();
+			assertNotNull(e);
+			assertEquals(XmrError.SESSION_INVALIDATED, e.getIfNotHandled());
+			assertArrayEquals(new char[2], pw);
+		} finally {
+			MoneroSectionGuard.onClose(null);
+			MoneroSectionGuard.close();
+		}
+	}
+
+	@Test
+	public void aSeedReadAcrossACloseOrALockIsNeverKept() throws Exception {
+		mgr.bindToSection();
+		try {
+			openSectionGuard();
+			store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+			revealWhile(() -> MoneroSectionGuard.close());
+			assertNull(mgr.takePendingSeed("id"));
+			assertEquals(XmrError.SESSION_INVALIDATED, lastError());
+		} finally {
+			MoneroSectionGuard.onClose(null);
+		}
+		XmrWalletManager unbound = new XmrWalletManager(tmpBase, vault, store,
+				engine, Runnable::run);
+		XmrWalletManager saved = mgr;
+		mgr = unbound;
+		try {
+			revealWhile(() -> vault.generation++);
+			assertNull(mgr.takePendingSeed("id"));
+			assertEquals(XmrError.SESSION_INVALIDATED, lastError());
+		} finally {
+			mgr = saved;
+		}
+	}
+
+	private void revealWhile(Runnable between) throws Exception {
+		java.util.concurrent.CountDownLatch hold =
+				new java.util.concurrent.CountDownLatch(1);
+		store.holdLoad = hold;
+		Thread t = new Thread(() -> mgr.revealSeed("id", "pw".toCharArray()));
+		t.start();
+		long deadline = System.currentTimeMillis() + 30_000;
+		while (t.getState() != Thread.State.WAITING
+				&& System.currentTimeMillis() < deadline) {
+			Thread.sleep(5);
+		}
+		between.run();
+		hold.countDown();
+		t.join(30_000);
+		store.holdLoad = null;
+	}
+
+	@Test
+	public void aLockWipesAStashedSeedEvenWhenTheSectionWasClosed()
+			throws Exception {
+		mgr.bindToSection();
+		try {
+			openSectionGuard();
+			store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+			mgr.revealSeed("id", "pw".toCharArray());
+			java.lang.reflect.Field f =
+					XmrWalletManager.class.getDeclaredField("pendingSeed");
+			f.setAccessible(true);
+			char[] stashed = (char[]) f.get(mgr);
+			assertNotNull(stashed);
+			MoneroSectionGuard.onClose(null);
+			MoneroSectionGuard.close();
+			assertNotNull(f.get(mgr));
+			vault.fireLock();
+			assertNull(f.get(mgr));
+			assertArrayEquals(new char[stashed.length], stashed);
+		} finally {
+			MoneroSectionGuard.onClose(null);
+		}
+	}
+
+	@Test
+	public void aVaultLockClosesTheMoneroSectionOnce() {
+		Thread caller = Thread.currentThread();
+		int[] teardowns = {0};
+		XmrWalletManager bound = new XmrWalletManager(tmpBase, vault, store,
+				engine, Runnable::run, r -> {
+					if (Thread.currentThread() == caller) teardowns[0]++;
+					r.run();
+				});
+		bound.bindToSection();
+		try {
+			openSectionGuard();
+			store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+			bound.openWallet("id", "pw".toCharArray());
+			assertTrue(bound.isSessionValid());
+			int before = teardowns[0];
+			vault.fireLock();
+			assertFalse(bound.isSessionValid());
+			assertEquals("one teardown per lock", 1, teardowns[0] - before);
+			vault.unlocked = true;
+			before = teardowns[0];
+			vault.fireLock();
+			assertEquals("a closed section is not closed again", 0,
+					teardowns[0] - before);
+		} finally {
+			MoneroSectionGuard.onClose(null);
+		}
+	}
+
+	@Test
+	public void aBoundManagerLoadsNothingWhileTheSectionIsClosed() {
+		MoneroSectionGuard.close();
+		mgr.bindToSection();
+		try {
+			int reads = store.settingsReads;
+			mgr.loadWallets();
+			mgr.loadBackupState("id");
+			mgr.saveShowFiat(true);
+			mgr.reloadNodeConfig();
+			assertNull(mgr.cachedNodeConfig());
+			boolean[] answered = {false};
+			mgr.whenSpendQuarantined("id", q -> answered[0] = true);
+			mgr.whenNeedsPassword("id", n -> answered[0] = true);
+			assertNull(mgr.getWallets().getValue());
+			assertEquals(reads, store.settingsReads);
+			assertFalse(answered[0]);
+			openSectionGuard();
+			mgr.whenSpendQuarantined("id", q -> answered[0] = true);
+			assertTrue(answered[0]);
+		} finally {
+			MoneroSectionGuard.onClose(null);
+		}
+	}
+
+	@Test
+	public void closingTheMoneroSectionClosesTheOpenWallet() {
+		mgr.bindToSection();
+		try {
+			openSectionGuard();
+			store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+			mgr.openWallet("id", "pw".toCharArray());
+			assertTrue(mgr.isSessionValid());
+			int before = engine.closeCount;
+			MoneroSectionGuard.close();
+			assertFalse(mgr.isSessionValid());
+			assertTrue("the native wallet is closed", engine.closeCount > before);
+		} finally {
+			MoneroSectionGuard.onClose(null);
+		}
+	}
+
+	@Test
+	public void aRefusedConfirmEndsInAFailureNotACancel() {
+		mgr.bindToSection();
+		try {
+			MoneroSectionGuard.close();
+			List<XmrSendUiState.Kind> seen = new ArrayList<>();
+			mgr.getSendState().observeForever(st -> {
+				if (st != null) seen.add(st.kind);
+			});
+			seen.clear();
+			char[] pw = "pw".toCharArray();
+			mgr.refuseClosedSectionSend(pw);
+			assertArrayEquals(new char[2], pw);
+			assertEquals(XmrSendUiState.Kind.FAILED, seen.get(seen.size() - 1));
+			assertFalse(seen.contains(XmrSendUiState.Kind.CANCELLED));
+		} finally {
+			MoneroSectionGuard.onClose(null);
+		}
+	}
+
 	private static final class FakeVaultGate implements VaultGate {
 		boolean unlocked = true;
 		long generation = 5;
@@ -2025,6 +2237,11 @@ public class XmrWalletManagerTest {
 		@Override
 		public boolean isUnlocked() {
 			return unlocked;
+		}
+
+		@Override
+		public boolean isLockedNow() {
+			return !unlocked;
 		}
 
 		@Override
@@ -2066,6 +2283,7 @@ public class XmrWalletManagerTest {
 		volatile java.util.concurrent.CountDownLatch holdLoad;
 		@Nullable
 		String settings;
+		int settingsReads;
 		@Nullable
 		char[] lastCreatePassword;
 
@@ -2094,6 +2312,7 @@ public class XmrWalletManagerTest {
 
 		@Override
 		public List<WalletRecord> listWallets() {
+			settingsReads++;
 			return new ArrayList<>(records);
 		}
 
@@ -2114,6 +2333,7 @@ public class XmrWalletManagerTest {
 		@Nullable
 		@Override
 		public String readSettings() {
+			settingsReads++;
 			return settings;
 		}
 
@@ -2158,6 +2378,7 @@ public class XmrWalletManagerTest {
 		@Nullable
 		@Override
 		public String readSpendJournal(String walletId) {
+			settingsReads++;
 			return journals.get(walletId);
 		}
 

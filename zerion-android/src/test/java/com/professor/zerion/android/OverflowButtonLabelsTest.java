@@ -52,6 +52,7 @@ public class OverflowButtonLabelsTest {
 	private static final Set<String> OPEN_SETTINGS = new HashSet<>(
 			Arrays.asList("fragment_vault_wallet.xml#@+id/wallet_settings",
 					"fragment_xmr_detail.xml#@+id/xmr_settings",
+					"fragment_eth_detail.xml#@+id/eth_settings",
 					"activity_nav_drawer.xml#@+id/vaultSettingsButton"));
 
 	private static Element parse(File f) throws Exception {

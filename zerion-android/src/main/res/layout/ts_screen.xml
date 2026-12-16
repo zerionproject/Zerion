@@ -36,27 +36,6 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content" />
 
-					<View
-						android:layout_width="0dp"
-						android:layout_height="1dp"
-						android:layout_weight="1"
-						android:minWidth="12dp" />
-
-					<TextView
-						android:id="@+id/ts_pill"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:background="@drawable/bg_status_pill"
-						android:gravity="center"
-						android:letterSpacing="0.08"
-						android:minHeight="48dp"
-						android:paddingStart="14dp"
-						android:paddingEnd="14dp"
-						android:text="@string/ts_pill"
-						android:textAllCaps="true"
-						android:textAppearance="@style/TextAppearance.Zerion.Meta"
-						android:textColor="?attr/zerionColorOnSurfaceMuted" />
-
 				</LinearLayout>
 
 				<TextView

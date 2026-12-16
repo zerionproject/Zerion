@@ -102,7 +102,7 @@ public class VaultHomeWalletsEthTest {
 				WalletBalanceCache.Asset.USDC, BigInteger.ZERO), NOW - 20_000L));
 		List<VaultHomeWallets.Row> rows = VaultHomeWallets.rows(
 				Collections.singletonList(eth("e1", "Main", false)), seen, null,
-				VaultHomeWallets.Fiat.NONE, id -> false, coin -> true);
+				VaultHomeWallets.Fiat.NONE, id -> false, java.util.EnumSet.allOf(WalletCoin.class));
 		assertEquals(3, rows.size());
 		VaultHomeWallets.Row row = rows.get(2);
 		assertEquals(WalletCoin.ETH, row.coin);
@@ -148,7 +148,7 @@ public class VaultHomeWalletsEthTest {
 		List<VaultHomeWallets.Row> rows = VaultHomeWallets.rows(
 				Arrays.asList(new WalletRecord("b1", WalletCoin.BTC, "Daily", 0,
 						false), eth("e1", "Main", false)), seen, null,
-				VaultHomeWallets.Fiat.NONE, id -> false, coin -> true);
+				VaultHomeWallets.Fiat.NONE, id -> false, java.util.EnumSet.allOf(WalletCoin.class));
 		assertEquals(VaultHomeWallets.State.NOT_OPENED, rows.get(0).state);
 		assertEquals(VaultHomeWallets.State.NOT_OPENED, rows.get(2).state);
 		assertFalse(rows.get(2).showsAmount());
@@ -161,7 +161,7 @@ public class VaultHomeWalletsEthTest {
 				WalletBalanceCache.Asset.ETH, WEI), NOW));
 		List<VaultHomeWallets.Row> rows = VaultHomeWallets.rows(
 				Collections.singletonList(eth("e1", "Locked", true)), seen, null,
-				VaultHomeWallets.Fiat.NONE, id -> true, coin -> true);
+				VaultHomeWallets.Fiat.NONE, id -> true, java.util.EnumSet.allOf(WalletCoin.class));
 		VaultHomeWallets.Row row = rows.get(2);
 		assertEquals(VaultHomeWallets.State.OWN_PASSWORD, row.state);
 		assertFalse(row.showsAmount());
@@ -186,7 +186,8 @@ public class VaultHomeWalletsEthTest {
 				WalletBalanceCache.Asset.ETH, WEI), NOW));
 		VaultHomeWallets.Row row = VaultHomeWallets.rows(
 				Collections.singletonList(eth("e1", "Main", false)), seen,
-				settings, fiat, id -> false).get(2);
+				settings, fiat, id -> false,
+				java.util.EnumSet.allOf(WalletCoin.class)).get(2);
 		assertFalse(row.showsFiat());
 		assertEquals("", VaultHomeWallets.fiatText(row));
 	}
@@ -200,12 +201,12 @@ public class VaultHomeWalletsEthTest {
 		VaultHomeWallets.Row row = VaultHomeWallets.rows(
 				Collections.singletonList(eth("e1", "Old", false)),
 				new HashMap<>(), settings, VaultHomeWallets.Fiat.NONE,
-				id -> false).get(2);
+				id -> false, java.util.EnumSet.allOf(WalletCoin.class)).get(2);
 		assertEquals("Renamed", row.name);
 		VaultHomeWallets.Row unnamed = VaultHomeWallets.rows(
 				Collections.singletonList(eth("e2", "", false)),
 				new HashMap<>(), null, VaultHomeWallets.Fiat.NONE,
-				id -> false).get(2);
+				id -> false, java.util.EnumSet.allOf(WalletCoin.class)).get(2);
 		assertEquals("Ethereum", VaultHomeWallets.nameText(
 				host().getResources(), unnamed));
 	}
@@ -224,7 +225,7 @@ public class VaultHomeWalletsEthTest {
 				WalletBalanceCache.Asset.DAI, WEI.multiply(BigInteger.TEN)), NOW));
 		VaultHomeWallets.Row row = VaultHomeWallets.rows(
 				Collections.singletonList(eth("e1", "Main", false)), seen,
-				settings, fiat, id -> false, coin -> true).get(2);
+				settings, fiat, id -> false, java.util.EnumSet.allOf(WalletCoin.class)).get(2);
 		assertTrue(row.showsFiat());
 		assertEquals("\u20ac1,009.20", VaultHomeWallets.fiatText(row));
 
@@ -234,14 +235,14 @@ public class VaultHomeWalletsEthTest {
 				NOW));
 		VaultHomeWallets.Row noStablePrice = VaultHomeWallets.rows(
 				Collections.singletonList(eth("e1", "Main", false)), seen,
-				settings, fiat, id -> false, coin -> true).get(2);
+				settings, fiat, id -> false, java.util.EnumSet.allOf(WalletCoin.class)).get(2);
 		assertFalse(noStablePrice.showsFiat());
 
 		settings.put("ethPriceAt", NOW - 2L * 60L * 60L * 1000L);
 		VaultHomeWallets.Row stale = VaultHomeWallets.rows(
 				Collections.singletonList(eth("e1", "Main", false)), seen,
 				settings, VaultHomeWallets.fiatFrom(settings, NOW),
-				id -> false, coin -> true).get(2);
+				id -> false, java.util.EnumSet.allOf(WalletCoin.class)).get(2);
 		assertFalse(stale.showsFiat());
 	}
 
@@ -264,10 +265,13 @@ public class VaultHomeWalletsEthTest {
 						VaultHomeWallets.fiatFrom(settings, NOW), id -> false),
 				VaultHomeWallets.rows(wallets, both, settings,
 						VaultHomeWallets.fiatFrom(settings, NOW), id -> false,
-						coin -> coin != WalletCoin.ETH))) {
+						java.util.EnumSet.complementOf(
+								java.util.EnumSet.of(WalletCoin.ETH))))) {
 			VaultHomeWallets.Row row = rows.get(2);
 			assertEquals(WalletCoin.ETH, row.coin);
 			assertEquals(VaultHomeWallets.State.CLOSED, row.state);
+			assertNull(row.walletId);
+			assertEquals("", row.name);
 			assertFalse(row.showsAmount());
 			assertFalse(row.showsFiat());
 			View v = bound(host(), row);
@@ -277,12 +281,18 @@ public class VaultHomeWalletsEthTest {
 					v.findViewById(R.id.vh_wallet_fiat).getVisibility());
 			assertEquals(VaultHomeWallets.State.SEEN, rows.get(0).state);
 		}
-		VaultHomeWallets.Row failing = VaultHomeWallets.rows(wallets, both,
-				settings, VaultHomeWallets.fiatFrom(settings, NOW), id -> false,
-				coin -> {
-					throw new IllegalStateException();
-				}).get(2);
-		assertEquals(VaultHomeWallets.State.CLOSED, failing.state);
+		List<VaultHomeWallets.Row> closing = VaultHomeWallets.closeCoin(
+				VaultHomeWallets.rows(wallets, both, settings,
+						VaultHomeWallets.fiatFrom(settings, NOW), id -> false,
+						java.util.EnumSet.allOf(WalletCoin.class)),
+				WalletCoin.ETH);
+		assertEquals(3, closing.size());
+		assertEquals(VaultHomeWallets.State.CLOSED, closing.get(2).state);
+		assertNull(closing.get(2).walletId);
+		for (VaultHomeWallets.Row r : VaultHomeWallets.closeCoin(
+				VaultHomeWallets.closed(), WalletCoin.ETH)) {
+			assertTrue(r.coin != WalletCoin.ETH);
+		}
 	}
 
 	@Test
@@ -348,7 +358,7 @@ public class VaultHomeWalletsEthTest {
 		List<VaultHomeWallets.Row> rows = vm.getHomeWallets().getValue();
 		assertEquals(3, rows.size());
 		VaultHomeWallets.Row row = rows.get(2);
-		assertEquals(id, row.walletId);
+		assertNull(row.walletId);
 		assertEquals(VaultHomeWallets.State.CLOSED, row.state);
 		assertFalse(row.showsAmount());
 

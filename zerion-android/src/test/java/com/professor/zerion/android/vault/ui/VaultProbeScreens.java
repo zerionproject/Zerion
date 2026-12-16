@@ -28,6 +28,24 @@ public final class VaultProbeScreens {
 				@Nullable ViewGroup container, @Nullable Bundle state) {
 			return new View(requireContext());
 		}
+
+		@Override
+		void leaveIfSectionClosed() {
+		}
+	}
+
+	public static class GuardedSeedScreen extends XmrRecoveryPhraseFragment {
+
+		@Override
+		public void injectFragment(ActivityComponent component) {
+		}
+
+		@Nullable
+		@Override
+		public View onCreateView(LayoutInflater inflater,
+				@Nullable ViewGroup container, @Nullable Bundle state) {
+			return new View(requireContext());
+		}
 	}
 
 	public static class ProbeVaultScreen extends BaseFragment {
@@ -56,8 +74,12 @@ public final class VaultProbeScreens {
 			return null;
 		}
 
+		@Nullable
+		BaseFragment shown;
+
 		@Override
 		public void showNextFragment(BaseFragment f) {
+			shown = f;
 		}
 
 		@Override

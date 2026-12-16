@@ -360,14 +360,14 @@ public class EthViewModel extends AndroidViewModel {
 		run(this::publishSection, false);
 	}
 
-	private Section sectionNow() {
+	private Section sectionNow() throws Exception {
 		if (manager.sectionUnlocked()) return Section.OPEN;
 		if (!manager.credentialExists()) return Section.NEEDS_SETUP;
 		if (manager.credentialThrottled()) return Section.THROTTLED;
 		return Section.LOCKED;
 	}
 
-	private void publishSection() {
+	private void publishSection() throws Exception {
 		long epoch = lockEpoch.get();
 		Section s = sectionNow();
 		boolean isPin = s != Section.NEEDS_SETUP && manager.credentialIsPin();

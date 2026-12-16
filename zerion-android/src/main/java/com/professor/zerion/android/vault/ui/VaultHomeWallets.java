@@ -145,31 +145,58 @@ public final class VaultHomeWallets {
 		return Collections.unmodifiableList(out);
 	}
 
+	static List<Row> closeCoin(List<Row> rows, WalletCoin closing) {
+		List<Row> out = new ArrayList<>();
+		for (WalletCoin coin : WalletCoin.values()) {
+			boolean any = false;
+			if (coin != closing) {
+				for (Row r : rows) {
+					if (r.coin != coin) continue;
+					out.add(r);
+					any = true;
+				}
+			}
+			boolean had = false;
+			for (Row r : rows) {
+				if (r.coin == coin) had = true;
+			}
+			if (!any && (had || listedWithoutWallet(coin))) {
+				out.add(new Row(coin, null, "", State.CLOSED, 0, 0, 0, ""));
+			}
+		}
+		return Collections.unmodifiableList(out);
+	}
+
 	public static List<Row> rows(List<WalletRecord> wallets,
 			Map<String, WalletBalanceCache.Seen> seen,
 			@Nullable JSONObject settings, Fiat fiat,
 			java.util.function.Predicate<String> moneroViewable) {
 		return rows(wallets, seen, settings, fiat, moneroViewable,
-				coin -> coin != WalletCoin.ETH);
+				java.util.EnumSet.complementOf(
+						java.util.EnumSet.of(WalletCoin.ETH)));
 	}
 
 	public static List<Row> rows(List<WalletRecord> wallets,
 			Map<String, WalletBalanceCache.Seen> seen,
 			@Nullable JSONObject settings, Fiat fiat,
 			java.util.function.Predicate<String> moneroViewable,
-			java.util.function.Predicate<WalletCoin> sectionOpen) {
+			java.util.Set<WalletCoin> open) {
 		List<Row> out = new ArrayList<>();
 		for (WalletCoin coin : WalletCoin.values()) {
+			if (!open.contains(coin)) {
+				if (listedWithoutWallet(coin) || hasWallet(wallets, coin)) {
+					out.add(new Row(coin, null, "", State.CLOSED, 0, 0, 0,
+							""));
+				}
+				continue;
+			}
 			boolean any = false;
 			for (WalletRecord w : wallets) {
 				if (w.coin != coin) continue;
 				any = true;
 				String name = displayName(settings, w);
 				WalletBalanceCache.Seen s = seen.get(w.id);
-				if (!open(sectionOpen, coin)) {
-					out.add(new Row(coin, w.id, name, State.CLOSED, 0, 0, 0,
-							""));
-				} else if (!WalletBalanceCache.shownWithoutOwnPassword(w,
+				if (!WalletBalanceCache.shownWithoutOwnPassword(w,
 						moneroViewable)) {
 					out.add(new Row(coin, w.id, name, State.OWN_PASSWORD, 0, 0,
 							0, ""));
@@ -193,14 +220,12 @@ public final class VaultHomeWallets {
 		return Collections.unmodifiableList(out);
 	}
 
-	private static boolean open(
-			java.util.function.Predicate<WalletCoin> sectionOpen,
+	private static boolean hasWallet(List<WalletRecord> wallets,
 			WalletCoin coin) {
-		try {
-			return sectionOpen.test(coin);
-		} catch (RuntimeException e) {
-			return false;
+		for (WalletRecord w : wallets) {
+			if (w.coin == coin) return true;
 		}
+		return false;
 	}
 
 	static boolean listedWithoutWallet(WalletCoin coin) {
@@ -390,7 +415,7 @@ public final class VaultHomeWallets {
 			case NO_WALLET:
 				return res.getString(R.string.vh_wallet_none);
 			default:
-				return res.getString(R.string.vt_home_wallet_closed);
+				return res.getString(R.string.uw_home_wallet_locked);
 		}
 	}
 

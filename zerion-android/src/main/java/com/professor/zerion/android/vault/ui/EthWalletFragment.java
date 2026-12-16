@@ -11,8 +11,6 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -321,70 +319,28 @@ public class EthWalletFragment extends BaseFragment {
 	private void showSetupDialog() {
 		if (sectionShowing()) return;
 		Context ctx = requireContext();
-		LinearLayout box = column();
-		TextView about = new TextView(ctx);
-		about.setText(R.string.eth_section_setup_body);
-		about.setTextAppearance(R.style.TextAppearance_Zerion_BodySmall);
-		box.addView(about);
-		RadioGroup types = new RadioGroup(ctx);
-		types.setOrientation(RadioGroup.HORIZONTAL);
-		RadioButton pin = new RadioButton(ctx);
-		pin.setId(View.generateViewId());
-		pin.setText(R.string.wallet_auth_pin);
-		pin.setMinHeight(dp(48));
-		RadioButton pwd = new RadioButton(ctx);
-		pwd.setId(View.generateViewId());
-		pwd.setText(R.string.wallet_auth_password);
-		pwd.setMinHeight(dp(48));
-		types.addView(pin);
-		types.addView(pwd);
-		types.check(pin.getId());
-		box.addView(types);
-		TextInputLayout credLayout = new TextInputLayout(ctx);
-		TextInputEditText cred = field(box, credLayout,
-				R.string.wallet_auth_enter, true);
-		TextInputLayout confirmLayout = new TextInputLayout(ctx);
-		TextInputEditText confirm = field(box, confirmLayout,
-				R.string.wallet_auth_confirm, true);
-		Runnable applyType = () -> {
-			int it = types.getCheckedRadioButtonId() == pin.getId()
-					? InputType.TYPE_CLASS_NUMBER
-					| InputType.TYPE_NUMBER_VARIATION_PASSWORD
-					: InputType.TYPE_CLASS_TEXT
-					| InputType.TYPE_TEXT_VARIATION_PASSWORD;
-			cred.setInputType(it);
-			confirm.setInputType(it);
-		};
-		types.setOnCheckedChangeListener((g, id) -> applyType.run());
-		applyType.run();
-		AlertDialog dlg = new SecureAlertDialogBuilder(ctx)
-				.setTitle(R.string.eth_section_setup_title)
-				.setView(scroll(box))
-				.setPositiveButton(R.string.wallet_auth_set, null)
-				.setNegativeButton(android.R.string.cancel, null)
-				.create();
-		dlg.setOnShowListener(d -> dlg.getButton(AlertDialog.BUTTON_POSITIVE)
-				.setOnClickListener(x -> {
-					boolean isPin = types.getCheckedRadioButtonId() == pin.getId();
-					char[] c1 = EthSendReviewDialog.chars(cred);
-					char[] c2 = EthSendReviewDialog.chars(confirm);
-					String problem = checkNewCredential(isPin, c1, c2);
-					Arrays.fill(c2, '\0');
-					if (problem != null) {
-						Arrays.fill(c1, '\0');
-						credLayout.setError(getString(credentialProblem(problem,
-								isPin)));
-						return;
-					}
-					dlg.dismiss();
-					viewModel.setupSection(isPin, c1);
-				}));
-		dlg.setOnDismissListener(d -> {
-			clear(cred);
-			clear(confirm);
+		WalletPasswordScreen screen = WalletPasswordScreen.open(ctx)
+				.pill(getString(R.string.eth_asset_name))
+				.title(getString(R.string.eth_section_setup_title))
+				.subtitle(getString(R.string.eth_section_setup_body))
+				.label(R.string.uw_section_setup_label)
+				.newCredential(true)
+				.emptyError(R.string.uw_section_empty)
+				.button(R.string.uw_section_setup_button);
+		screen.onSubmit(entry -> {
+			if (entry.current != null) Arrays.fill(entry.current, '\0');
+			String problem = checkNewCredential(entry.pin, entry.password,
+					entry.password);
+			if (problem != null) {
+				Arrays.fill(entry.password, '\0');
+				screen.error(getString(credentialProblem(problem, entry.pin)));
+				return;
+			}
+			screen.dismiss();
+			viewModel.setupSection(entry.pin, entry.password);
 		});
-		sectionDialog = track(dlg);
-		dlg.show();
+		sectionDialog = track(screen.dialog);
+		screen.show();
 	}
 
 	@StringRes
@@ -396,13 +352,13 @@ public class EthWalletFragment extends BaseFragment {
 			case "digits":
 				return R.string.eth_section_pin_digits;
 			default:
-				return R.string.wallet_auth_mismatch;
+				return R.string.uw_mismatch;
 		}
 	}
 
 	private void showUnlockDialog() {
 		if (sectionShowing()) return;
-		AlertDialog dlg = EthPasswordPrompt.create(requireContext(),
+		Dialog dlg = EthPasswordPrompt.create(requireContext(),
 				R.string.eth_section_unlock_title,
 				R.string.eth_section_unlock_body,
 				R.string.eth_section_credential_hint,
@@ -494,7 +450,7 @@ public class EthWalletFragment extends BaseFragment {
 		EditText pw = field(box, new TextInputLayout(ctx),
 				R.string.wallet_password_prompt, true);
 		EditText again = field(box, new TextInputLayout(ctx),
-				R.string.wallet_auth_confirm, true);
+				R.string.uw_confirm_hint, true);
 		AlertDialog dlg = new SecureAlertDialogBuilder(ctx)
 				.setTitle(R.string.eth_restore_title)
 				.setView(scroll(box))
@@ -576,7 +532,7 @@ public class EthWalletFragment extends BaseFragment {
 		EditText pw = field(box, new TextInputLayout(ctx),
 				R.string.wallet_password_prompt, true);
 		EditText again = field(box, new TextInputLayout(ctx),
-				R.string.wallet_auth_confirm, true);
+				R.string.uw_confirm_hint, true);
 		EditText btcPwField = btcPw;
 		AlertDialog dlg = new SecureAlertDialogBuilder(ctx)
 				.setTitle(R.string.eth_reuse_title)

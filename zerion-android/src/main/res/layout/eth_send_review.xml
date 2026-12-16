@@ -124,6 +124,7 @@
 					android:layout_height="wrap_content"
 					android:importantForAutofill="no"
 					android:inputType="textPassword"
+					android:saveEnabled="false"
 					android:maxLines="1" />
 
 			</com.google.android.material.textfield.TextInputLayout>
@@ -144,6 +145,7 @@
 					android:layout_height="wrap_content"
 					android:importantForAutofill="no"
 					android:inputType="textPassword"
+					android:saveEnabled="false"
 					android:maxLines="1" />
 
 			</com.google.android.material.textfield.TextInputLayout>

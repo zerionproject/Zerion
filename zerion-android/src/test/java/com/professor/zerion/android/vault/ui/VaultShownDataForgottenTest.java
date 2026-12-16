@@ -113,6 +113,9 @@ public class VaultShownDataForgottenTest {
 		assertEquals("0.5 BTC", vm.homeBalanceNow(VaultViewModel.COIN_BTC));
 		assertNull(vm.homeBalanceNow(VaultViewModel.COIN_XMR));
 		vm.noteHomeBalance(VaultViewModel.COIN_XMR, "1.25 XMR");
+		assertNull(vm.homeBalanceNow(VaultViewModel.COIN_XMR));
+		rig.unlockMoneroSection(vm, "monero-pass");
+		vm.noteHomeBalance(VaultViewModel.COIN_XMR, "1.25 XMR");
 		assertEquals("1.25 XMR", vm.homeBalanceNow(VaultViewModel.COIN_XMR));
 		lock(rig);
 		assertNull(vm.homeBalanceNow(VaultViewModel.COIN_BTC));

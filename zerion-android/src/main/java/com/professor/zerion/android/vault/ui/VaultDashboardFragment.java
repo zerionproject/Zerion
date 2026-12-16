@@ -36,10 +36,14 @@ public class VaultDashboardFragment extends BaseFragment {
 	private static final String TARGET_MONERO = "monero";
 	private static final String TARGET_ETHEREUM = "ethereum";
 	private static final String TARGET_ADD = "add";
+	private static final String TARGET_CREATE_BITCOIN = "create-bitcoin";
+	private static final String TARGET_RESTORE_BITCOIN = "restore-bitcoin";
+	private static final String TARGET_CREATE_MONERO = "create-monero";
+	private static final String TARGET_RESTORE_MONERO = "restore-monero";
 
 	private VaultViewModel viewModel;
 	@Nullable
-	private androidx.appcompat.app.AlertDialog gateProgress;
+	private WalletSectionGate gate;
 	@Nullable
 	private android.app.Dialog chooser;
 	@Nullable
@@ -107,7 +111,7 @@ public class VaultDashboardFragment extends BaseFragment {
 		chooser = null;
 		if (addSheet != null && addSheet.isShowing()) addSheet.dismiss();
 		addSheet = null;
-		hideGateProgress();
+		if (gate != null) gate.dismiss();
 		super.onDestroyView();
 	}
 
@@ -117,6 +121,8 @@ public class VaultDashboardFragment extends BaseFragment {
 
 		viewModel = new ViewModelProvider(requireActivity(), viewModelFactory)
 				.get(VaultViewModel.class);
+		gate = new WalletSectionGate(this, viewModel, coin -> walletGateOpened());
+		gate.observe(getViewLifecycleOwner());
 
 		setupClickListeners();
 		observeViewModel();
@@ -241,8 +247,31 @@ public class VaultDashboardFragment extends BaseFragment {
 	}
 
 	private void openWallets(String target) {
+		if (TARGET_ADD.equals(target)) {
+			walletTarget = null;
+			showChooser();
+			return;
+		}
+		if (TARGET_ETHEREUM.equals(target)) {
+			walletTarget = null;
+			showNextFragment(EthWalletFragment.newInstance());
+			return;
+		}
+		openSection(target);
+	}
+
+	private void openSection(String target) {
 		walletTarget = target;
-		viewModel.beginWalletAccess();
+		if (gate != null) gate.open(coinFor(target));
+	}
+
+	static com.professor.zerion.android.vault.wallet.WalletCoin coinFor(
+			String target) {
+		return TARGET_MONERO.equals(target)
+				|| TARGET_CREATE_MONERO.equals(target)
+				|| TARGET_RESTORE_MONERO.equals(target)
+				? com.professor.zerion.android.vault.wallet.WalletCoin.XMR
+				: com.professor.zerion.android.vault.wallet.WalletCoin.BTC;
 	}
 
 	private void showWalletRows(java.util.List<VaultHomeWallets.Row> rows) {
@@ -345,9 +374,11 @@ public class VaultDashboardFragment extends BaseFragment {
 	@Nullable
 	private Boolean moneroOverTor() {
 		try {
-			return new ViewModelProvider(requireActivity(), viewModelFactory)
-					.get(XmrViewModel.class).getNodeConfig().mode
-					!= com.professor.zerion.android.vault.wallet.xmr
+			com.professor.zerion.android.vault.wallet.xmr.XmrNodeConfig cfg =
+					new ViewModelProvider(requireActivity(), viewModelFactory)
+							.get(XmrViewModel.class).getNodeConfig();
+			if (cfg == null) return null;
+			return cfg.mode != com.professor.zerion.android.vault.wallet.xmr
 					.XmrNodeConfig.Mode.DIRECT;
 		} catch (RuntimeException e) {
 			return null;
@@ -362,11 +393,14 @@ public class VaultDashboardFragment extends BaseFragment {
 				moneroOverTor(), (coin, restore) -> {
 					if (!isAdded()) return;
 					if (WalletChooserScreen.COIN_MONERO.equals(coin)) {
-						showNextFragment(XmrWalletFragment.adding(restore));
+						openSection(restore ? TARGET_RESTORE_MONERO
+								: TARGET_CREATE_MONERO);
 					} else if (WalletChooserScreen.COIN_ETHEREUM.equals(coin)) {
+						walletTarget = null;
 						showNextFragment(EthWalletFragment.adding(restore));
 					} else {
-						showNextFragment(VaultWalletFragment.adding(restore));
+						openSection(restore ? TARGET_RESTORE_BITCOIN
+								: TARGET_CREATE_BITCOIN);
 					}
 				});
 		chooser.show();
@@ -379,162 +413,14 @@ public class VaultDashboardFragment extends BaseFragment {
 			showNextFragment(VaultWalletFragment.newInstance());
 		} else if (TARGET_MONERO.equals(target)) {
 			showNextFragment(XmrWalletFragment.newInstance());
-		} else if (TARGET_ETHEREUM.equals(target)) {
-			showNextFragment(EthWalletFragment.newInstance());
-		} else if (TARGET_ADD.equals(target)) {
-			showChooser();
-		}
-	}
-
-	private int dp(int value) {
-		return Math.round(value * getResources().getDisplayMetrics().density);
-	}
-
-	private com.google.android.material.textfield.TextInputEditText authField(
-			android.widget.LinearLayout box, int hint) {
-		com.google.android.material.textfield.TextInputLayout til =
-				new com.google.android.material.textfield.TextInputLayout(
-						requireContext());
-		com.google.android.material.textfield.TextInputEditText e =
-				new com.google.android.material.textfield.TextInputEditText(
-						til.getContext());
-		e.setHint(hint);
-		til.addView(e);
-		box.addView(til);
-		return e;
-	}
-
-	private static char[] authChars(
-			com.google.android.material.textfield.TextInputEditText e) {
-		return e.getText() == null ? new char[0]
-				: e.getText().toString().toCharArray();
-	}
-
-	private void showWalletSetupDialog() {
-		android.content.Context ctx = requireContext();
-		android.widget.LinearLayout box = new android.widget.LinearLayout(ctx);
-		box.setOrientation(android.widget.LinearLayout.VERTICAL);
-		int p = dp(20);
-		box.setPadding(p, dp(8), p, 0);
-
-		android.widget.RadioGroup types = new android.widget.RadioGroup(ctx);
-		types.setOrientation(android.widget.RadioGroup.HORIZONTAL);
-		android.widget.RadioButton pin = new android.widget.RadioButton(ctx);
-		pin.setId(1);
-		pin.setText(R.string.wallet_auth_pin);
-		android.widget.RadioButton pwd = new android.widget.RadioButton(ctx);
-		pwd.setId(2);
-		pwd.setText(R.string.wallet_auth_password);
-		pwd.setPadding(dp(16), 0, 0, 0);
-		types.addView(pin);
-		types.addView(pwd);
-		types.check(1);
-		box.addView(types);
-
-		com.google.android.material.textfield.TextInputEditText cred =
-				authField(box, R.string.wallet_auth_enter);
-		com.google.android.material.textfield.TextInputEditText confirm =
-				authField(box, R.string.wallet_auth_confirm);
-		Runnable applyType = () -> {
-			int it = types.getCheckedRadioButtonId() == 1
-					? (android.text.InputType.TYPE_CLASS_NUMBER
-							| android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD)
-					: (android.text.InputType.TYPE_CLASS_TEXT
-							| android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-			cred.setInputType(it);
-			confirm.setInputType(it);
-		};
-		types.setOnCheckedChangeListener((g, id) -> applyType.run());
-		applyType.run();
-
-		androidx.appcompat.app.AlertDialog dlg =
-				new com.professor.zerion.android.security.SecureAlertDialogBuilder(
-						ctx)
-						.setTitle(R.string.wallet_auth_setup_title)
-						.setMessage(R.string.wallet_auth_setup_message)
-						.setView(box)
-						.setPositiveButton(R.string.wallet_auth_set, null)
-						.setNegativeButton(android.R.string.cancel, null)
-						.create();
-		dlg.setOnShowListener(dd -> dlg.getButton(
-				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-				.setOnClickListener(x -> {
-					boolean isPin = types.getCheckedRadioButtonId() == 1;
-					char[] c1 = authChars(cred);
-					char[] c2 = authChars(confirm);
-					int min = isPin ? 4 : 6;
-					if (c1.length < min) {
-						showToast(getString(R.string.wallet_auth_too_short));
-						return;
-					}
-					if (!java.util.Arrays.equals(c1, c2)) {
-						showToast(getString(R.string.wallet_auth_mismatch));
-						return;
-					}
-					viewModel.setupWalletAuth(isPin ? "PIN" : "PASSWORD", c1);
-					dlg.dismiss();
-				}));
-		dlg.show();
-	}
-
-	private void showWalletVerifyDialog() {
-		android.content.Context ctx = requireContext();
-		com.google.android.material.textfield.TextInputLayout til =
-				new com.google.android.material.textfield.TextInputLayout(ctx);
-		com.google.android.material.textfield.TextInputEditText input =
-				new com.google.android.material.textfield.TextInputEditText(
-						til.getContext());
-		input.setHint(R.string.wallet_auth_verify_hint);
-		input.setInputType(viewModel.isWalletAuthPin()
-				? (android.text.InputType.TYPE_CLASS_NUMBER
-						| android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD)
-				: (android.text.InputType.TYPE_CLASS_TEXT
-						| android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD));
-		til.addView(input);
-		int pad = dp(20);
-		til.setPadding(pad, 0, pad, 0);
-		androidx.appcompat.app.AlertDialog dlg =
-				new com.professor.zerion.android.security.SecureAlertDialogBuilder(ctx)
-						.setTitle(R.string.wallet_auth_verify_title)
-						.setView(til)
-						.setPositiveButton(android.R.string.ok, null)
-						.setNegativeButton(android.R.string.cancel, null)
-						.create();
-		dlg.setOnShowListener(dd -> dlg.getButton(
-				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-				.setOnClickListener(x -> {
-					char[] c = authChars(input);
-					if (c.length == 0) {
-						til.setError(getString(
-								R.string.vault_password_required));
-						return;
-					}
-					viewModel.verifyWalletAuth(c);
-					dlg.dismiss();
-				}));
-		dlg.show();
-	}
-
-	private void showGateProgress() {
-		if (gateProgress != null && gateProgress.isShowing()) {
-			return;
-		}
-		android.widget.ProgressBar bar =
-				new android.widget.ProgressBar(requireContext());
-		int pad = Math.round(24 * getResources().getDisplayMetrics().density);
-		bar.setPadding(pad, pad, pad, pad);
-		gateProgress = new com.professor.zerion.android.security.SecureAlertDialogBuilder(requireContext())
-				.setMessage(R.string.wallet_verifying)
-				.setView(bar)
-				.setCancelable(false)
-				.create();
-		gateProgress.show();
-	}
-
-	private void hideGateProgress() {
-		if (gateProgress != null) {
-			gateProgress.dismiss();
-			gateProgress = null;
+		} else if (TARGET_CREATE_BITCOIN.equals(target)
+				|| TARGET_RESTORE_BITCOIN.equals(target)) {
+			showNextFragment(VaultWalletFragment.adding(
+					TARGET_RESTORE_BITCOIN.equals(target)));
+		} else if (TARGET_CREATE_MONERO.equals(target)
+				|| TARGET_RESTORE_MONERO.equals(target)) {
+			showNextFragment(XmrWalletFragment.adding(
+					TARGET_RESTORE_MONERO.equals(target)));
 		}
 	}
 
@@ -567,42 +453,9 @@ public class VaultDashboardFragment extends BaseFragment {
 			}
 		});
 
-		viewModel.getWalletGateBusy().observe(getViewLifecycleOwner(), busy -> {
-			if (Boolean.TRUE.equals(busy)) {
-				showGateProgress();
-			} else {
-				hideGateProgress();
-			}
-		});
-
-		viewModel.getWalletGateGranted().observe(getViewLifecycleOwner(),
-				granted -> {
-					if (granted == null) {
-						return;
-					}
-					viewModel.clearWalletGate();
-					if (granted) {
-						walletGateOpened();
-					} else {
-						showToast(getString(R.string.wallet_wrong_password));
-					}
-				});
-
-		viewModel.getWalletAuthState().observe(getViewLifecycleOwner(),
-				state -> {
-					if (state == null) {
-						return;
-					}
-					viewModel.clearWalletAuthState();
-					if ("setup".equals(state)) {
-						showWalletSetupDialog();
-					} else {
-						showWalletVerifyDialog();
-					}
-				});
-
 		viewModel.getWalletError().observe(getViewLifecycleOwner(), ev -> {
 			String err = ev == null ? null : ev.getIfNotHandled();
+			if (gate != null && gate.isShowing()) return;
 			if (err != null && !err.isEmpty()) {
 				showToast(err);
 			}

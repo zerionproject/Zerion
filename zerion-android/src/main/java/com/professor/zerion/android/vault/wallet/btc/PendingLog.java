@@ -12,6 +12,10 @@ public interface PendingLog {
 
 	void put(PendingTx tx);
 
+	default List<PendingTx> allOrThrow() throws Exception {
+		return all();
+	}
+
 	default List<PendingTx> unresolved() {
 		List<PendingTx> out = new ArrayList<>();
 		for (PendingTx t : all()) {

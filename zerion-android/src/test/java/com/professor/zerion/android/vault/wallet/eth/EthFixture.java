@@ -33,6 +33,11 @@ final class EthFixture {
 		}
 
 		@Override
+		public boolean isLockedNow() {
+			return !unlocked;
+		}
+
+		@Override
 		public long getLockGeneration() {
 			return generation;
 		}

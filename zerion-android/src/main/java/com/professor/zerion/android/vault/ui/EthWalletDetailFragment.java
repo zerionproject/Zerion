@@ -895,7 +895,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		EditText next = field(box, new TextInputLayout(ctx),
 				R.string.eth_password_new, true);
 		EditText again = field(box, new TextInputLayout(ctx),
-				R.string.wallet_auth_confirm, true);
+				R.string.uw_confirm_hint, true);
 		AlertDialog dlg = new SecureAlertDialogBuilder(ctx)
 				.setTitle(R.string.eth_change_password)
 				.setView(box)

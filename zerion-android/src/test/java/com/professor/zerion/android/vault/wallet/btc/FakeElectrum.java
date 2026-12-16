@@ -48,11 +48,16 @@ final class FakeElectrum implements ElectrumRpc {
 	}
 
 	String rawHistoryReply;
+	final java.util.Set<String> failUnspent = new java.util.HashSet<>();
+	final java.util.Set<String> failHistory = new java.util.HashSet<>();
 
 	@Override
 	public List<ElectrumClient.HistItem> getHistory(String scriptHash)
 			throws IOException {
 		getHistoryCalls++;
+		if (failHistory.contains(scriptHash)) {
+			throw new IOException("connection reset");
+		}
 		if (rawHistoryReply != null) {
 			return ElectrumClient.parseHistory(rawHistoryReply);
 		}
@@ -61,21 +66,77 @@ final class FakeElectrum implements ElectrumRpc {
 	}
 
 	@Override
-	public List<ElectrumClient.Utxo> listUnspent(String scriptHash) {
+	public List<ElectrumClient.Utxo> listUnspent(String scriptHash)
+			throws IOException {
+		if (failUnspent.contains(scriptHash)) {
+			throw new IOException("connection reset");
+		}
 		List<ElectrumClient.Utxo> u = unspent.get(scriptHash);
-		return u == null ? new ArrayList<>() : new ArrayList<>(u);
+		List<ElectrumClient.Utxo> out = new ArrayList<>();
+		if (u == null) return out;
+		for (ElectrumClient.Utxo x : u) {
+			if (!mempoolSpent.contains(x.txHash + ":" + x.txPos)) out.add(x);
+		}
+		return out;
 	}
 
 	boolean transportErrorOnGetTransaction = false;
+	boolean refuseLookups = false;
+	String rejectReason = "min relay fee not met";
+	String missingAnswer = null;
+	boolean mempool = false;
+	final java.util.Set<String> mempoolSpent = new java.util.HashSet<>();
+
+	void addMempoolTx(String rawHex) {
+		org.bitcoinj.core.Transaction t = new org.bitcoinj.core.Transaction(
+				BtcKeys.PARAMS, org.bitcoinj.core.Utils.HEX.decode(rawHex));
+		for (org.bitcoinj.core.TransactionInput in : t.getInputs()) {
+			mempoolSpent.add(in.getOutpoint().getHash().toString() + ":"
+					+ in.getOutpoint().getIndex());
+		}
+		txs.put(t.getTxId().toString(), rawHex);
+	}
+
+	void dropFromMempool(String txid) {
+		String raw = txs.remove(txid);
+		if (raw == null) return;
+		org.bitcoinj.core.Transaction t = new org.bitcoinj.core.Transaction(
+				BtcKeys.PARAMS, org.bitcoinj.core.Utils.HEX.decode(raw));
+		for (org.bitcoinj.core.TransactionInput in : t.getInputs()) {
+			mempoolSpent.remove(in.getOutpoint().getHash().toString() + ":"
+					+ in.getOutpoint().getIndex());
+		}
+	}
+
+	static ElectrumClient.TxNotFoundException notFound() {
+		return new ElectrumClient.TxNotFoundException(
+				new ElectrumClient.ServerRejectedException("refused", -5L,
+						"No such mempool or blockchain transaction. Use "
+								+ "gettransaction for wallet transactions."));
+	}
 
 	@Override
 	public String getTransaction(String txid) throws IOException {
 		if (transportErrorOnGetTransaction) {
 			throw new IOException("connection reset");
 		}
+		if (refuseLookups) {
+			throw new ElectrumClient.ServerRejectedException("refused", 1L,
+					"excessive resource usage");
+		}
 		String t = txs.get(txid);
 		if (t == null) {
-			throw new ElectrumClient.ServerRejectedException("no tx " + txid);
+			if (missingAnswer != null) {
+				Object err = StrictJson.object(StrictJson.parse(
+						"{\"error\":" + missingAnswer + "}")).get("error");
+				ElectrumClient.ServerRejectedException r =
+						ElectrumClient.rejection(err);
+				if (ElectrumClient.isNotFound(r)) {
+					throw new ElectrumClient.TxNotFoundException(r);
+				}
+				throw r;
+			}
+			throw notFound();
 		}
 		return t;
 	}
@@ -87,8 +148,10 @@ final class FakeElectrum implements ElectrumRpc {
 			throw broadcastError;
 		}
 		if (rejectBroadcast) {
-			throw new ElectrumClient.ServerRejectedException(
-					"server refused the request");
+			throw new ElectrumClient.BroadcastRejectedException(rejectReason);
+		}
+		if (mempool) {
+			addMempoolTx(rawHex);
 		}
 		if (returnWrongTxid) {
 			return "2222222222222222222222222222222222222222"

@@ -19,6 +19,7 @@
 			android:fontFamily="@font/plex_mono_regular"
 			android:importantForAutofill="no"
 			android:inputType="textNoSuggestions|textVisiblePassword"
+			android:saveEnabled="false"
 			android:maxLength="8"
 			android:maxLines="1" />
 

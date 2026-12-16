@@ -21,7 +21,8 @@ import javax.annotation.concurrent.ThreadSafe;
 @NotNullByDefault
 public final class WalletCredential {
 
-	private static final String KEY_AUTH_FAILURES = "authFailures";
+	public static final String BITCOIN_PREFIX = "auth";
+	public static final String MONERO_PREFIX = "xmrAuth";
 	private static final int SALT_BYTES = 16;
 	private static final int ITERATIONS = 120_000;
 	private static final int HASH_BYTES = 32;
@@ -29,26 +30,63 @@ public final class WalletCredential {
 
 	private final BtcWalletSettings settings;
 	private final WalletCredentialThrottle throttle;
+	private final String keyType;
+	private final String keySalt;
+	private final String keyHash;
+	private final String keyIter;
+	private final String keyFailures;
 	@Nullable
 	private final String section;
 	private volatile boolean failuresRestored = false;
 
 	public WalletCredential(BtcWalletSettings settings,
 			LongSupplier monotonicClock) {
-		this(settings, monotonicClock, null);
+		this(settings, monotonicClock, BITCOIN_PREFIX);
+	}
+
+	public WalletCredential(BtcWalletSettings settings,
+			LongSupplier monotonicClock, String prefix) {
+		this(settings, monotonicClock, prefix, null);
 	}
 
 	private WalletCredential(BtcWalletSettings settings,
-			LongSupplier monotonicClock, @Nullable String section) {
+			LongSupplier monotonicClock, String prefix,
+			@Nullable String section) {
 		this.settings = settings;
-		this.throttle = new WalletCredentialThrottle(monotonicClock);
 		this.section = section;
+		this.throttle = new WalletCredentialThrottle(monotonicClock);
+		this.keyType = prefix + "Type";
+		this.keySalt = prefix + "Salt";
+		this.keyHash = prefix + "Hash";
+		this.keyIter = prefix + "Iter";
+		this.keyFailures = prefix + "Failures";
+	}
+
+	public static final class UnreadableException extends RuntimeException {
+
+		UnreadableException(Throwable cause) {
+			super(cause);
+		}
+	}
+
+	private static final class CredentialExistsException
+			extends IllegalStateException {
+
+		CredentialExistsException() {
+			super("credential exists");
+		}
+	}
+
+	public static WalletCredential monero(BtcWalletSettings settings,
+			LongSupplier monotonicClock) {
+		return new WalletCredential(settings, monotonicClock, MONERO_PREFIX);
 	}
 
 	public static WalletCredential forSection(BtcWalletSettings settings,
 			LongSupplier monotonicClock, String section) {
 		if (section.isEmpty()) throw new IllegalArgumentException("section");
-		return new WalletCredential(settings, monotonicClock, section);
+		return new WalletCredential(settings, monotonicClock, BITCOIN_PREFIX,
+				section);
 	}
 
 	private JSONObject view(JSONObject root) throws JSONException {
@@ -76,17 +114,54 @@ public final class WalletCredential {
 		root.put(section, s);
 	}
 
-	public boolean exists() {
-		boolean hasAuth = false;
+	public boolean exists() throws Exception {
+		JSONObject o = settings.readIfPresent();
+		return o != null && view(o).has(keyHash);
+	}
+
+	public boolean setupIfAbsent(String type, char[] credential)
+			throws Exception {
 		try {
-			JSONObject o = settings.readIfPresent();
-			hasAuth = o != null && view(o).has("authHash");
-		} catch (Throwable ignored) {
+			store(type, credential, false);
+			return true;
+		} catch (CredentialExistsException e) {
+			return false;
 		}
-		return hasAuth;
 	}
 
 	public void setup(String type, char[] credential) throws Exception {
+		store(type, credential, false);
+	}
+
+	public void replace(String type, char[] credential) throws Exception {
+		store(type, credential, true);
+	}
+
+	public void adoptFrom(WalletCredential source) throws Exception {
+		if (section != null || source.section != null) {
+			throw new IllegalStateException("section credential");
+		}
+		synchronized (settings.lock()) {
+			JSONObject o = settings.read();
+			if (o.has(keyHash)) {
+				throw new IllegalStateException("credential exists");
+			}
+			if (!o.has(source.keyHash)) {
+				throw new IllegalStateException("no source credential");
+			}
+			o.put(keyType, o.getString(source.keyType));
+			o.put(keySalt, o.getString(source.keySalt));
+			o.put(keyHash, o.getString(source.keyHash));
+			o.put(keyIter, o.getInt(source.keyIter));
+			o.put(keyFailures, 0);
+			settings.write(o);
+		}
+		throttle.recordSuccess();
+		failuresRestored = true;
+	}
+
+	private void store(String type, char[] credential, boolean replace)
+			throws Exception {
 		byte[] salt = new byte[SALT_BYTES];
 		new SecureRandom().nextBytes(salt);
 		int iter = ITERATIONS;
@@ -94,52 +169,36 @@ public final class WalletCredential {
 		synchronized (settings.lock()) {
 			JSONObject root = settings.read();
 			JSONObject o = view(root);
-			o.put("authType", type);
-			o.put("authSalt", Base64.encodeToString(salt, Base64.NO_WRAP));
-			o.put("authHash", Base64.encodeToString(hash, Base64.NO_WRAP));
-			o.put("authIter", iter);
-			attach(root, o);
-			settings.write(root);
-		}
-	}
-
-	public boolean setupIfAbsent(String type, char[] credential)
-			throws Exception {
-		byte[] salt = new byte[SALT_BYTES];
-		new SecureRandom().nextBytes(salt);
-		byte[] hash = pbkdf2(credential, salt, ITERATIONS, HASH_BYTES);
-		synchronized (settings.lock()) {
-			JSONObject root = settings.read();
-			JSONObject o = view(root);
-			if (o.has("authHash")) return false;
-			o.put("authType", type);
-			o.put("authSalt", Base64.encodeToString(salt, Base64.NO_WRAP));
-			o.put("authHash", Base64.encodeToString(hash, Base64.NO_WRAP));
-			o.put("authIter", ITERATIONS);
-			attach(root, o);
-			settings.write(root);
-			return true;
-		}
-	}
-
-	public boolean isPin() {
-		try {
-			synchronized (settings.lock()) {
-				return "PIN".equals(view(settings.read())
-						.optString("authType"));
+			if (!replace && o.has(keyHash)) {
+				throw new CredentialExistsException();
 			}
-		} catch (Throwable e) {
-			return false;
+			o.put(keyType, type);
+			o.put(keySalt, Base64.encodeToString(salt, Base64.NO_WRAP));
+			o.put(keyHash, Base64.encodeToString(hash, Base64.NO_WRAP));
+			o.put(keyIter, iter);
+			attach(root, o);
+			settings.write(root);
 		}
+	}
+
+	public boolean isPin() throws Exception {
+		JSONObject root = settings.readIfPresent();
+		JSONObject o = root == null ? null : view(root);
+		if (o == null || !o.has(keyType)) {
+			throw new IllegalStateException("no credential");
+		}
+		return "PIN".equals(o.getString(keyType));
 	}
 
 	public void restoreFailures() {
 		if (failuresRestored) return;
+		int stored;
 		try {
-			throttle.restoreFailures(
-					view(settings.readQuiet()).optInt(KEY_AUTH_FAILURES, 0));
-		} catch (Throwable ignored) {
+			stored = view(settings.readQuiet()).optInt(keyFailures, 0);
+		} catch (Throwable e) {
+			throw new UnreadableException(e);
 		}
+		throttle.restoreFailures(Math.max(stored, throttle.failures()));
 		failuresRestored = true;
 	}
 
@@ -148,21 +207,24 @@ public final class WalletCredential {
 	}
 
 	public boolean matches(char[] credential) {
-		boolean ok = false;
 		try {
 			JSONObject o = view(settings.readQuiet());
-			byte[] salt = Base64.decode(o.getString("authSalt"),
+			byte[] salt = Base64.decode(o.getString(keySalt),
 					Base64.NO_WRAP);
-			int iter = o.getInt("authIter");
-			byte[] expected = Base64.decode(o.getString("authHash"),
+			int iter = o.getInt(keyIter);
+			byte[] expected = Base64.decode(o.getString(keyHash),
 					Base64.NO_WRAP);
 			byte[] hash = pbkdf2(credential, salt, iter, expected.length);
-			ok = MessageDigest.isEqual(hash, expected);
-		} catch (Throwable ignored) {
+			try {
+				return MessageDigest.isEqual(hash, expected);
+			} finally {
+				java.util.Arrays.fill(hash, (byte) 0);
+			}
+		} catch (Exception e) {
+			throw new UnreadableException(e);
 		} finally {
 			SecureMemory.shred(credential);
 		}
-		return ok;
 	}
 
 	public void recordSuccess() {
@@ -172,22 +234,30 @@ public final class WalletCredential {
 
 	public boolean recordFailure() {
 		boolean relock = throttle.recordFailure();
-		persistFailures(throttle.failures());
-		return relock;
+		int counted = persistFailures(throttle.failures());
+		if (counted > throttle.failures()) {
+			throttle.restoreFailures(counted);
+		}
+		return relock || counted >= WalletCredentialThrottle
+				.FAILURES_BEFORE_RELOCK;
 	}
 
-	private void persistFailures(int failures) {
+	private int persistFailures(int failures) {
 		try {
 			synchronized (settings.lock()) {
 				JSONObject root = settings.readQuiet();
 				JSONObject o = view(root);
-				if (o.optInt(KEY_AUTH_FAILURES, 0) != failures) {
-					o.put(KEY_AUTH_FAILURES, failures);
+				int stored = o.optInt(keyFailures, 0);
+				int next = failures == 0 ? 0 : Math.max(stored + 1, failures);
+				if (stored != next) {
+					o.put(keyFailures, next);
 					attach(root, o);
 					settings.writeQuiet(root);
 				}
+				return next;
 			}
 		} catch (Throwable ignored) {
+			return failures;
 		}
 	}
 

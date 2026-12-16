@@ -182,11 +182,11 @@ public final class EthWalletManager {
 		return gate;
 	}
 
-	public boolean credentialExists() {
+	public boolean credentialExists() throws Exception {
 		return credential.exists();
 	}
 
-	public boolean credentialIsPin() {
+	public boolean credentialIsPin() throws Exception {
 		return credential.isPin();
 	}
 
@@ -236,7 +236,7 @@ public final class EthWalletManager {
 				throw new EthWalletException(
 						EthWalletException.Reason.WRONG_PASSWORD);
 			}
-			credential.setup(type, newValue);
+			credential.replace(type, newValue);
 		} finally {
 			Arrays.fill(currentValue, '\0');
 			Arrays.fill(newValue, '\0');
@@ -369,7 +369,7 @@ public final class EthWalletManager {
 		}
 	}
 
-	private boolean verifyBitcoin(char[] value) {
+	private boolean verifyBitcoin(char[] value) throws Exception {
 		synchronized (bitcoinCredential) {
 			bitcoinCredential.restoreFailures();
 			if (!bitcoinCredential.exists() || bitcoinCredential.isThrottled()) {
@@ -1105,8 +1105,13 @@ public final class EthWalletManager {
 		}
 	}
 
+	private boolean sectionValidLockFree() {
+		WalletLockHooks.LockBinding b = section;
+		return b != null && !vault.isLockedNow() && b.stillValidAtConsume();
+	}
+
 	private void requireSectionAt(long at) throws EthWalletException {
-		if (!sectionValid() || epoch.get() != at) {
+		if (!sectionValidLockFree() || epoch.get() != at) {
 			throw new EthWalletException(
 					EthWalletException.Reason.SESSION_INVALIDATED);
 		}

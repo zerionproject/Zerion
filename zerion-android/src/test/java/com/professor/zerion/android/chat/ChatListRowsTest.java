@@ -328,7 +328,7 @@ public class ChatListRowsTest {
 	}
 
 	@Test
-	public void withoutInternetTheCardSaysNothingIsLost() {
+	public void withoutInternetTheCardSaysMessagesStayOnThePhone() {
 		connection.setValue(ConnectionChip.State.NO_INTERNET);
 		ProbeChats chats = open(chat(1, "Alex", 1000L, 0, false, false,
 				false));
@@ -338,7 +338,7 @@ public class ChatListRowsTest {
 				R.string.contact_connection_tor_no_internet),
 				text(card, R.id.hmConnectionTitle));
 		String body = text(card, R.id.hmConnectionBody);
-		assertTrue(body, body.contains("Nothing is lost"));
+		assertTrue(body, body.contains("stay on this phone"));
 		assertTrue(body, body.contains("keeps trying"));
 		assertEquals(1, rows(chats).size());
 		card.performClick();
