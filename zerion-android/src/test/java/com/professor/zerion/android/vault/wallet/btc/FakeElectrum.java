@@ -85,6 +85,57 @@ final class FakeElectrum implements ElectrumRpc {
 	String rejectReason = "min relay fee not met";
 	String missingAnswer = null;
 	boolean mempool = false;
+	boolean serverLike = false;
+
+	void applyLikeServer(String rawHex) {
+		org.bitcoinj.core.Transaction t = new org.bitcoinj.core.Transaction(
+				BtcKeys.PARAMS, org.bitcoinj.core.Utils.HEX.decode(rawHex));
+		String txid = t.getTxId().toString();
+		txs.put(txid, rawHex);
+		for (org.bitcoinj.core.TransactionInput in : t.getInputs()) {
+			String op = in.getOutpoint().getHash().toString() + ":"
+					+ in.getOutpoint().getIndex();
+			for (Map.Entry<String, List<ElectrumClient.Utxo>> e
+					: unspent.entrySet()) {
+				if (e.getValue().removeIf(u -> (u.txHash + ":" + u.txPos)
+						.equals(op))) {
+					history.computeIfAbsent(e.getKey(), k -> new ArrayList<>())
+							.add(new ElectrumClient.HistItem(txid, 0));
+				}
+			}
+		}
+		List<org.bitcoinj.core.TransactionOutput> outs = t.getOutputs();
+		for (int i = 0; i < outs.size(); i++) {
+			org.bitcoinj.core.TransactionOutput o = outs.get(i);
+			if (org.bitcoinj.script.ScriptPattern.isOpReturn(o.getScriptPubKey())) {
+				continue;
+			}
+			String sh = BtcKeys.scriptHashOfBytes(o.getScriptBytes());
+			history.computeIfAbsent(sh, k -> new ArrayList<>())
+					.add(new ElectrumClient.HistItem(txid, 0));
+			unspent.computeIfAbsent(sh, k -> new ArrayList<>())
+					.add(new ElectrumClient.Utxo(txid, i, 0, o.getValue().value));
+		}
+	}
+
+	void confirm(String txid, int height) {
+		for (List<ElectrumClient.HistItem> list : history.values()) {
+			for (int i = 0; i < list.size(); i++) {
+				if (list.get(i).txHash.equals(txid)) {
+					list.set(i, new ElectrumClient.HistItem(txid, height));
+				}
+			}
+		}
+		for (List<ElectrumClient.Utxo> list : unspent.values()) {
+			for (int i = 0; i < list.size(); i++) {
+				ElectrumClient.Utxo u = list.get(i);
+				if (u.txHash.equals(txid)) {
+					list.set(i, new ElectrumClient.Utxo(txid, u.txPos, height,
+							u.value));
+				}
+			}
+		}
+	}
 	final java.util.Set<String> mempoolSpent = new java.util.HashSet<>();
 
 	void addMempoolTx(String rawHex) {
@@ -152,6 +203,9 @@ final class FakeElectrum implements ElectrumRpc {
 		}
 		if (mempool) {
 			addMempoolTx(rawHex);
+		}
+		if (serverLike) {
+			applyLikeServer(rawHex);
 		}
 		if (returnWrongTxid) {
 			return "2222222222222222222222222222222222222222"

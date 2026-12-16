@@ -84,6 +84,7 @@ public final class BtcTx {
 	public static final int MAX_DATA_BYTES = 80;
 	public static final int MAX_ORDERED_OUTPUTS = 10;
 	private static final long RBF_SEQUENCE = 0xfffffffdL;
+	public static final long DEPOSIT_SEQUENCE = 0xfffffffeL;
 	private static final int TAPROOT_SIGHASH_DEFAULT = 0;
 	private static final byte[] FINGERPRINT_P2WPKH = "zerion-btc-p2wpkh-v1"
 			.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
@@ -236,10 +237,40 @@ public final class BtcTx {
 					in.txPos, Sha256Hash.wrap(in.txHash));
 			TransactionInput ti = new TransactionInput(params, tx, new byte[0],
 					outPoint, Coin.valueOf(in.valueSat));
-			ti.setSequenceNumber(RBF_SEQUENCE);
+			ti.setSequenceNumber(DEPOSIT_SEQUENCE);
 			tx.addInput(ti);
 		}
 		return tx;
+	}
+
+	public static String orderedTxid(List<Input> inputs,
+			List<OrderedOutput> outputs) {
+		return unsignedOrdered(inputs, outputs).getTxId().toString();
+	}
+
+	public static boolean carriesData(String rawHex) {
+		try {
+			Transaction tx = new Transaction(BtcKeys.PARAMS,
+					Utils.HEX.decode(rawHex));
+			for (TransactionOutput o : tx.getOutputs()) {
+				if (org.bitcoinj.script.ScriptPattern.isOpReturn(
+						o.getScriptPubKey())) {
+					return true;
+				}
+			}
+			return false;
+		} catch (RuntimeException unreadable) {
+			return true;
+		}
+	}
+
+	public static int outputCount(String rawHex) {
+		try {
+			return new Transaction(BtcKeys.PARAMS, Utils.HEX.decode(rawHex))
+					.getOutputs().size();
+		} catch (RuntimeException unreadable) {
+			return 0;
+		}
 	}
 
 	private static String orderedFingerprint(Transaction tx, List<Input> ins) {
@@ -255,7 +286,7 @@ public final class BtcTx {
 		return TlsTrust.sha256Hex(b.toByteArray());
 	}
 
-	private static List<Input> sortedInputs(List<Input> inputs) {
+	static List<Input> sortedInputs(List<Input> inputs) {
 		List<Input> ins = new java.util.ArrayList<>(inputs);
 		ins.sort(BtcTx::compareInputsBip69);
 		return ins;

@@ -1,5 +1,6 @@
 package com.professor.zerion.android.vault.wallet.swap;
 
+import com.professor.zerion.android.vault.wallet.btc.BtcKeys;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.Erc20Calls;
 
@@ -24,6 +25,8 @@ public final class ThorCrossCheck {
 	public static final BigInteger SIZE_LIMIT_USD_1E8 =
 			BigInteger.valueOf(5_000L).multiply(BigInteger.valueOf(100_000_000L));
 	public static final int POOL_SHARE_DIVISOR = 100;
+	public static final long MAX_BITCOIN_FEE_RATE = 100;
+	public static final String BITCOIN_GAS_UNITS = "satsperbyte";
 	private static final BigInteger BPS = BigInteger.valueOf(10_000);
 	private static final BigInteger E8 = BigInteger.valueOf(100_000_000L);
 
@@ -42,12 +45,14 @@ public final class ThorCrossCheck {
 		public final long heightA;
 		public final long heightB;
 		public final boolean lowLiquidity;
+		public final long bitcoinFeeRate;
 
 		Checked(ThorClient.QuoteRequest request, ThorQuote quoteA,
 				ThorQuote quoteB, BigInteger lowerOut, BigInteger outboundFee,
 				ThorMemo memo,
 				long expiry, String vault, @Nullable EthAddress router,
-				long heightA, long heightB, boolean lowLiquidity) {
+				long heightA, long heightB, boolean lowLiquidity,
+				long bitcoinFeeRate) {
 			this.request = request;
 			this.quoteA = quoteA;
 			this.quoteB = quoteB;
@@ -60,6 +65,7 @@ public final class ThorCrossCheck {
 			this.heightA = heightA;
 			this.heightB = heightB;
 			this.lowLiquidity = lowLiquidity;
+			this.bitcoinFeeRate = bitcoinFeeRate;
 		}
 	}
 
@@ -88,6 +94,11 @@ public final class ThorCrossCheck {
 		String vault = qa.inboundAddress;
 		requireVault(a, req.from, vault);
 		requireVault(b, req.from, vault);
+		long bitcoinFeeRate = 0;
+		if (!req.from.onEthereum()) {
+			requireBitcoinVault(vault, qb.inboundAddress, a, b);
+			bitcoinFeeRate = bitcoinFeeRate(qa, qb, a, b);
+		}
 		EthAddress router = null;
 		if (req.from.onEthereum()) {
 			router = qa.router;
@@ -148,7 +159,58 @@ public final class ThorCrossCheck {
 				|| qb.slippageBps > LOW_LIQUIDITY_BPS;
 		return new Checked(req, qa, qb, lower,
 				qa.feeOutbound.max(qb.feeOutbound), memo, expiry, vault, router,
-				a.height, b.height, low);
+				a.height, b.height, low, bitcoinFeeRate);
+	}
+
+	public static void recheckBitcoin(Checked c, ThorClient.Snapshot a,
+			ThorClient.Snapshot b, long nowSec, double payingRate)
+			throws SwapException {
+		if (c.request.from.onEthereum()) throw fail(SwapException.Reason.MALFORMED);
+		recheck(c, a, b, nowSec);
+		requireBitcoinVault(c.vault, c.vault, a, b);
+		long now = inboundRate(a).max(inboundRate(b)).longValue();
+		if (!(payingRate >= c.bitcoinFeeRate) || !(payingRate >= now)) {
+			throw fail(SwapException.Reason.FEE_RATE_TOO_LOW);
+		}
+	}
+
+	static void requireBitcoinVault(String vault, String other,
+			ThorClient.Snapshot a, ThorClient.Snapshot b) throws SwapException {
+		ThorInbound.Entry ia = a.inbound.get(ThorAsset.CHAIN_BTC);
+		ThorInbound.Entry ib = b.inbound.get(ThorAsset.CHAIN_BTC);
+		if (ia == null || ib == null || !vault.equals(other)
+				|| !vault.equals(ia.address) || !vault.equals(ib.address)
+				|| !BtcKeys.isValidAddress(vault)
+				|| !vault.equals(vault.trim())) {
+			throw fail(SwapException.Reason.VAULT_UNCONFIRMED);
+		}
+	}
+
+	static long bitcoinFeeRate(ThorQuote qa, ThorQuote qb,
+			ThorClient.Snapshot a, ThorClient.Snapshot b) throws SwapException {
+		for (ThorQuote q : new ThorQuote[] {qa, qb}) {
+			if (!q.gasRateUnits.isEmpty()
+					&& !BITCOIN_GAS_UNITS.equals(q.gasRateUnits)) {
+				throw fail(SwapException.Reason.MALFORMED);
+			}
+		}
+		BigInteger rate = qa.recommendedGasRate.max(qb.recommendedGasRate)
+				.max(inboundRate(a)).max(inboundRate(b));
+		if (rate.signum() <= 0) throw fail(SwapException.Reason.MALFORMED);
+		if (rate.compareTo(BigInteger.valueOf(MAX_BITCOIN_FEE_RATE)) > 0) {
+			throw fail(SwapException.Reason.FEES_TOO_HIGH);
+		}
+		return rate.longValue();
+	}
+
+	private static BigInteger inboundRate(ThorClient.Snapshot s)
+			throws SwapException {
+		ThorInbound.Entry e = s.inbound.get(ThorAsset.CHAIN_BTC);
+		if (e == null || (!e.gasRateUnits.isEmpty()
+				&& !BITCOIN_GAS_UNITS.equals(e.gasRateUnits))) {
+			throw fail(SwapException.Reason.MALFORMED);
+		}
+		return e.gasRate;
 	}
 
 	public static void recheck(Checked c, ThorClient.Snapshot a,

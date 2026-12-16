@@ -48,7 +48,7 @@ Account (app) ─ vault master password ─▶ ZVault (VaultManager)
 |---|---|
 | Account / ZVault locked | Nothing but ciphertext: the header, encrypted item blobs, and non-secret settings. No seed, key, balance, or history. |
 | ZVault unlocked | The master key is in memory. Wallet **seeds** can be decrypted on demand (each decrypt needs the item's context; a per-wallet password adds a second factor). BTC key derivation and XMR view/spend material are reachable only through the steps below. |
-| BTC wallet authenticated | The BTC section credential (separate from the vault password) has been verified for this lock generation; the wallet can scan, derive addresses, and — with a fresh per-send authorization — sign and broadcast. |
+| BTC wallet authenticated | The BTC section credential (separate from the vault password) has been verified for this lock generation; the wallet can scan, derive addresses, and, with a fresh per-send authorization, sign and broadcast. A THORChain swap deposit from Bitcoin needs the same fresh authorization for the exact reviewed deposit and the open Ethereum section for its swap record. |
 | XMR section authenticated | The XMR section credential (separate from the vault password and from the BTC section credential) has been verified for this lock generation; the Monero wallet list opens and stored Monero balances are shown. The first time the Monero wallets are opened, a user who already has a BTC section credential enters it and a copy becomes the XMR section credential, which can then be changed on its own; the BTC section takes over the XMR section credential the same way when only that one exists, and a new one is set up only when neither exists. Each section keeps its open state in a small object whose lock is never held while the vault is asked, so the vault lock listener can always close it; the Monero state is shared by the whole app. |
 | XMR background (view-only) wallet open | Balance and incoming history sync over Tor with **no spend key in memory** (Store-1). Cannot spend. |
 | XMR spend wallet authenticated | The wallet password has opened the spend key for one transient session to build and relay exactly one transaction, then it is closed. |
@@ -60,7 +60,7 @@ lock invalidates them all and unlocking the vault never implies wallet access.
 
 ## Wallet identity
 
-- **The wallet id is the vault item id** — a random UUID and the name of the
+- **The wallet id is the vault item id**: a random UUID and the name of the
   on-disk item directory. All per-wallet state (settings namespaces, XMR native
   files, spend journal, restore height, pending records, auth-token and journal
   ownership) is keyed to this id.
@@ -107,7 +107,7 @@ Three independent secrets, never conflated:
 **Secret-buffer ownership rule.** A `char[]`/`byte[]` secret is owned by the
 top-level caller that created it; the caller wipes it in its own `finally`. A
 callee that needs the value derives a key from a private copy and wipes only that
-copy — it never mutates the caller's buffer. `VaultManager.getItemContentWithPassword`
+copy and never mutates the caller's buffer. `VaultManager.getItemContentWithPassword`
 no longer wipes the password it is handed (its contract is explicitly
 non-consuming), so callers do not clone before calling and a caller's secret can
 never be unexpectedly zeroed out from under a later use. This closes the
@@ -122,7 +122,7 @@ clone-discipline footgun that produced the earlier zero-password reseal defect.
 - **Atomic single-file writes**: temp file, fsync, atomic rename, parent-dir
   fsync (`SecureFileIO`). An item writes content first and its metadata header
   last, so a crash mid-create leaves a header-less directory that listing and
-  unlock skip — never a listed wallet with a missing seed.
+  unlock skip, never a listed wallet with a missing seed.
 - **Master-password change is crash-safe**: item keys are re-wrapped into a temp
   set, the new header is staged to a marker, the item set is swapped, and the
   marker is renamed onto the live header as the single atomic commit. A
@@ -172,12 +172,20 @@ view-only Monero wallet keeps permanent local outgoing history, and
 [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md) for the Ethereum journal, which is
 written durably before any broadcast.
 
+A Bitcoin payment that carries an `OP_RETURN` output is a THORChain swap
+deposit. It stays pending, with its inputs and all of its outputs held, until
+it has 2 confirmations; missing or "not found" answers and a server's refusal
+of the broadcast never mark it failed, only a conflicting spend of its inputs with 2 confirmations or the user's own
+stop-waiting does. Its swap record lives in the target Ethereum wallet's swap
+journal and follows the deposit's state (see
+[ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md)).
+
 ## Recovery
 
 Distinguish **fund recovery** from **local-metadata recovery**:
 
 - **Fund recovery** is always possible from the seed alone: the seed reconstructs
-  every key and, by scanning the chain, every incoming output — funds are never
+  every key and, by scanning the chain, every incoming output, so funds are never
   lost as long as the seed is backed up.
 - **Local-metadata recovery** is not guaranteed from the seed alone. Monero's
   outgoing destinations and the exact local fee/send-state metadata are not
@@ -196,13 +204,13 @@ transfers made before the restore are not listed, because plain ETH transfers
 leave no logs.
 
 Within Zerion, wallets damaged by the earlier rename defect (seed sealed under a
-zeroed password) recover automatically when opened with the real password.
+zeroed password) recover automatically when opened with the correct password.
 
 ## Release model
 
 Wallets ship only after clean source (no developer comments, no logging),
 reproducible hash-pinned native libraries, device regression on a test device
-and a funded acceptance test on a real device. No automated test ever
+and a funded acceptance test on a physical device. No automated test ever
 broadcasts a funded transaction.
 
 ## Feature status

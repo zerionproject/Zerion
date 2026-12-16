@@ -172,6 +172,8 @@ final class EthErrorText {
 				return R.string.eth_error_review_again;
 			case JOURNAL_FULL:
 				return R.string.eth_swap_error_journal_full;
+			case FEE_RATE_TOO_LOW:
+				return R.string.eth_swap_error_fee_rate;
 			default:
 				return R.string.eth_swap_error_unchecked_answer;
 		}

@@ -1,8 +1,8 @@
 # Ethereum (ETH) Wallet and THORChain Swap Architecture
 
 Architecture of the Ethereum wallet in the Zerion vault (ETH and the ERC-20
-tokens DAI and USDT) and of swaps between them through THORChain, as of the
-3.0.20 branch. Every statement is taken from the code; features that are absent
+tokens DAI and USDT) and of swaps through THORChain between them and with the
+user's own Bitcoin wallets, as of the 3.0.20 branch. Every statement is taken from the code; features that are absent
 or switched off are named as such. Shared ZVault behavior (identity, password
 layering, storage and crash safety, locking, network privacy, recovery,
 release) lives in `WALLET_ARCHITECTURE.md`; the rules that gate changes are in
@@ -145,6 +145,10 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   checked for plausibility (ETH between 1 and 1,000,000, stablecoins between
   0.01 and 10), are fetched every 10 minutes plus jitter and count as fresh for
   one hour.
+- **Fiat values.** Each asset row shows its balance's value in USD, or in EUR
+  when EUR is chosen in the Bitcoin wallet settings, behind the same show or
+  hide switch as Bitcoin (shown by default). Without a fresh price the value
+  is shown as unavailable; a value is never computed from a stale price.
 
 ## Fees (EIP-1559 and the fee guard)
 
@@ -277,6 +281,14 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   inferred from a balance increase between two readings near the head while
   nothing is unmined, without a sender. The history holds at most 1,000 rows.
   The scan runs only when every enabled token is verified.
+- **Received at once** (`EthHistoryScanner.recent`). The scan stops 12 blocks
+  below the head, so on every refresh the newest 12 blocks are read separately:
+  `Transfer` logs of the verified tokens to the own address in one cross-checked
+  request, and incoming ETH from a balance increase over the stored baseline
+  while nothing is unmined, no journal record was mined after the baseline and
+  the baseline is at most 76 blocks below the head. These rows are shown as
+  receiving, are not stored, are dropped on any read error, and give way to the
+  stored row once the scan reaches their block.
 
 ## What is stored and where
 
@@ -299,8 +311,10 @@ shows none.
 
 ## THORChain swaps
 
-Swaps between ETH, DAI and USDT, from one of the user's Ethereum wallets to the
-same or another of the user's Ethereum wallets, through THORChain. Swaps are off
+Swaps through THORChain between ETH, DAI and USDT from one of the user's
+Ethereum wallets to the same or another of the user's Ethereum wallets, from
+ETH, DAI or USDT to one of the user's Bitcoin wallets, and from the open Bitcoin
+wallet to ETH, DAI or USDT in one of the user's Ethereum wallets. Swaps are off
 by default and need two THORNode endpoints of different operators.
 
 - **Route.** Memo swaps only: the wallet calls `depositWithExpiry` on the
@@ -310,11 +324,21 @@ by default and need two THORNode endpoints of different operators.
   `0x00dc6100103BC402d490aEE3F9a5560cBd91f1d4` is refused as a destination but
   is not used for deposits.
 - **Memo** (`ThorMemo`). `=:ASSET:DEST:LIM/1/0` with the affiliate fields
-  appended when a fee applies. DEST is the destination wallet's address in
-  lower case. LIM is the lower of the two quoted outputs reduced by the chosen
-  tolerance (0.5, 1, 2 or 3 percent, default 1), rounded down to 5 significant
-  digits. The memo is checked against both THORNodes' memos
-  (`ThorMemoParser.requireCompatible`) and must fit in 250 bytes.
+  appended when a fee applies. ASSET is the full pool name (`ETH.ETH`,
+  `BTC.BTC`, or `ETH.DAI-0X...` and `ETH.USDT-0X...` with the full contract).
+  When that does not fit, a token's contract is shortened to the longest tail
+  of at least 10 hex digits that fits and matches exactly one pool on both
+  nodes. DEST is the destination address in lower case: the Ethereum wallet's
+  address, or a native SegWit (P2WPKH) address of a Bitcoin wallet. LIM is the
+  lower of the two quoted outputs reduced by the chosen tolerance (0.5, 1, 2 or
+  3 percent, default 1), rounded down to 5 significant digits. The memo is
+  checked against both THORNodes' memos (`ThorMemoParser.requireCompatible`)
+  and must fit in 250 bytes from Ethereum and 80 bytes from Bitcoin.
+- **Short memo assets from the nodes.** A node's memo may name a token by its
+  chain and symbol only (`ETH.USDT`). That form is accepted only when exactly
+  one pool on that node starts with that chain and symbol and that pool is the
+  pinned one (`ThorMemoParser.resolveNode`); the memo that is sent is always
+  the one built on the phone.
 - **Zerion fee** (`ThorAffiliate`). 50 basis points (0.5 percent) to the
   THORChain address `thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs` on every swap
   from ETH or a token. A swap from Bitcoin carries no fee until a THORName is
@@ -323,12 +347,15 @@ by default and need two THORNode endpoints of different operators.
   `maya1d20kzrq530qd087ed9wugermq4y807sjdj6jkq`) is prepared and disabled; no
   code path uses it.
 - **Two THORNodes** (`ThorEndpoints`, `ThorClient`). The default A is
-  `https://gateway.liquify.com/chain/thorchain_api`; there is no default B, so
-  the user must enter a second endpoint of a different operator before swaps
-  work. URL rules are those of `EthEndpoint`. Each endpoint is read with its own
+  `https://gateway.liquify.com/chain/thorchain_api` (Liquify) and the default
+  B is `https://thorchain.ibs.team/api` (the `ibs.team` operator). The user can
+  replace either; the two must differ in URL and operator, and a swap from
+  Ethereum also needs the Ethereum send endpoint to be of a third operator. URL
+  rules are those of `EthEndpoint`. Each endpoint is read with its own
   isolation tag (`thor-a`, `thor-b`; status checks use `thor-status`).
   A request is tried up to 3 times, after waits of 1 s and 2 s, on the same
-  tag.
+  tag. Unreadable THORNode settings switch swaps off until they are saved
+  again.
 
 ### Checks before review (`ThorCrossCheck`, `ThorRouter`)
 
@@ -337,11 +364,14 @@ by default and need two THORNode endpoints of different operators.
   shows no global, trading, chain, signing or solvency halt for either chain
   (`ThorMimir`), on both nodes.
 - Block heights of the two nodes are within 2.
-- The quoted inbound vault is an active vault (not retiring) on both nodes, and
-  has no code on Ethereum.
-- The router is the same in both quotes and both inbound records, is on the
-  allowlist, and its code hash read through the Ethereum cross-check equals the
-  pinned hash `7f7ad48242b36385bc30ce3e3be2347d6954dd2e0fe872e05be8383db74768cc`.
+- The quoted inbound vault is an active vault (not retiring) on both nodes.
+  From Ethereum it has no code on Ethereum; from Bitcoin it is the Bitcoin
+  inbound address on both nodes and both quotes and a valid Bitcoin address.
+- From Ethereum, the router is the same in both quotes and both inbound
+  records, is on the allowlist, and its code hash read through the Ethereum
+  cross-check equals the pinned hash
+  `7f7ad48242b36385bc30ce3e3be2347d6954dd2e0fe872e05be8383db74768cc`. From
+  Bitcoin no router is used.
 - The two expected outputs are within 150 basis points of each other; the lower
   one is used. Total fees are at most 500 basis points, and the fee asset is
   the target pool. With a Zerion fee, the quoted affiliate fee must be above 0
@@ -351,6 +381,9 @@ by default and need two THORNode endpoints of different operators.
   and the swap is at most 5,000 USD or 1 percent of the smaller pool.
 - Each quote's expiry lies between 5 and 20 minutes ahead; the deposit uses the
   earliest of both quotes and 15 minutes from now.
+- These checks, the 150 basis point agreement, the tolerance, the fee and
+  minimum rules and the 5,000 USD or 1 percent size limit apply in every
+  direction, including to and from Bitcoin.
 
 ### Review, approval and deposit
 
@@ -379,20 +412,95 @@ by default and need two THORNode endpoints of different operators.
   authorizes, writes a `PREPARED` swap record with the transaction hashes, and
   sends through the Ethereum journal.
 
+### Swaps to Bitcoin
+
+- **Destination.** The user picks one of the Bitcoin wallets. The address is a
+  fresh native SegWit receive address of that wallet, one index above the
+  highest receive index it has used or shown; for a wallet that is not open its
+  phrase is read with its password, if it has one, only to derive that
+  address and is wiped after. When the user confirms the swap, the wallet's
+  receive index is raised past that address so it is not shown again.
+- **Deposit.** The same router deposit as an Ethereum swap, with the 50 basis
+  point Zerion fee, a memo of at most 250 bytes and LIM in satoshis.
+
+### Swaps from Bitcoin (`BtcWallet.planSwapDeposit`, `signDeposit`)
+
+- **Needs.** The open Bitcoin wallet with a finished scan (the deposit is
+  planned from the cached scan only, so no network call runs under the wallet
+  lock) and the unlocked Ethereum section for the target wallet.
+- **Fee rate.** THORChain's ask is the highest of both nodes' quoted
+  `recommended_gas_rate` and both Bitcoin inbound `gas_rate` values in sat/vB;
+  it must be above 0 and at most 100 sat/vB, or the swap is refused. The
+  deposit pays the higher of that ask and the wallet's normal rate, never more
+  than 100 sat/vB, and is refused if its fee is below the ask for its size.
+- **Deposit build.** One transaction with the vault payment, a change output
+  to the wallet's next change address when the change is above 294 sat (else
+  it goes to the fee), and one `OP_RETURN` output with the memo (2 to 80
+  bytes). Inputs are confirmed, unheld coins only; strict privacy refuses a
+  deposit that joins coin clusters; Payjoin is never used. Every input has
+  sequence `0xfffffffe`: the deposit signals no replacement, and as its change
+  is held (below) the wallet never builds a child on it, so it is neither
+  replaced (RBF) nor sped up (CPFP).
+- **No Zerion fee.** A swap from Bitcoin carries no affiliate fields while
+  `ThorAffiliate.BITCOIN_THORNAME` is empty; the quotes must then show an
+  affiliate fee of 0.
+- **Review.** The review fingerprint is SHA-256 with the domain
+  `ZERION:BTC:SWAPREVIEW:v1` over the ordered transaction fingerprint and the
+  swap fingerprint. A single-use gate (`SwapDepositGate`) releases only that
+  deposit, once, for the same wallet, and is cleared on lock, wallet change
+  and cancel.
+- **Confirm.** The Bitcoin wallets' PIN or password is checked, then the
+  swap is checked again (`ThorSwapService.recheckBitcoin`): at most 60 s after
+  the quote and more than 60 s before its expiry, at least 12 s after the first
+  read, same endpoints, both heights advanced and within 2, the same vault, and
+  the paying rate at or above the checked ask and both nodes' current inbound
+  rate. A `PREPARED` swap record with the deposit txid is then written to the
+  target Ethereum wallet's swap journal, and only then is the deposit signed
+  and broadcast.
+- **Outcome.** A broadcast that a server took is `SENT`. An unclear answer,
+  any refusal by the server (fee, invalid or any other reason; a lying server
+  could refuse and still pass the deposit on), or any error after which the
+  wallet may have broadcast, is `UNCLEAR`: the pending record stays possibly
+  sent with everything held, and the screen says the deposit may still go
+  through. Only a deposit of which no byte reached any server (the wallet
+  closed, the record could not be written, or no connection opened) is
+  `NOT_SENT`. A failure to store the outcome leaves the record `PREPARED` with
+  its txid, and the screen says the status updates later. A refused normal
+  Bitcoin send still fails at once.
+- **Held until 2 confirmations.** While the deposit has fewer than 2
+  confirmations, its inputs and all of its outputs are held: they are not in
+  the spendable balance, the send maximum or the swap maximum, and no send,
+  Payjoin or swap can use them. A deposit is never marked failed from missing
+  inputs, a missing history entry or a "not found" answer, on any number of
+  servers or for any time. It is marked failed only when a different
+  transaction that spends one of its inputs has 2 confirmations; its swap then
+  becomes `NOT_SENT`.
+- **Stop waiting.** After one hour, while a fresh scan shows all its inputs
+  unspent and the server that took it no longer has it, the user can stop
+  waiting for a deposit, after a warning that the swap may still go through.
+  Its coins become spendable again, and its swap record becomes `UNCLEAR`,
+  stays open and is still checked.
+- **Late confirmation.** If a released or failed deposit later shows 2
+  confirmations, it settles, and its swap record moves back to `SENT` from
+  `PREPARED`, `NOT_SENT` or `UNCLEAR` and follows the normal status path.
+
 ### Swap journal and status
 
-`SwapJournal` (record `SWAPJ` of the source wallet, at most 200 records, closed
-ones pruned first) moves through `PREPARED`, `SENT`, `NOT_SENT`, `UNCLEAR`,
-`OBSERVED`, `SWAPPING`, `OUTBOUND`, `CHECKING`, `COMPLETED` and `REFUNDED`.
-Status is checked when the user taps Refresh in the swap history: a mined
-cancel or a failed deposit marks the swap not sent locally; otherwise both
-THORNodes are asked for `/tx/status`, a disagreement shows `CHECKING`, and a
-speed-up of the deposit is followed by its new hash.
+`SwapJournal` (record `SWAPJ`, at most 200 records, closed ones pruned first)
+moves through `PREPARED`, `SENT`, `NOT_SENT`, `UNCLEAR`, `OBSERVED`,
+`SWAPPING`, `OUTBOUND`, `CHECKING`, `COMPLETED` and `REFUNDED`. A swap from
+Ethereum is recorded in the source wallet's journal, a swap from Bitcoin in the
+target Ethereum wallet's journal. Status is checked when the user taps Refresh
+in the swap history: a mined cancel or a failed deposit of an Ethereum swap
+marks the swap not sent locally; otherwise both THORNodes are asked for
+`/tx/status`, a disagreement shows `CHECKING`, and a speed-up of an Ethereum
+deposit is followed by its new hash. Swaps from Bitcoin are also updated from
+the Bitcoin wallet after each of its scans while the Ethereum section is open,
+as described above; an Ethereum wallet whose journal cannot be written is
+retried on the next scan without holding up the others.
 
 ### Not done yet
 
-- Swaps from or to Bitcoin (no Bitcoin deposit is built, no Bitcoin
-  destination is offered).
-- A second default THORNode.
 - Status checks while the swap screen is open; status is read on Refresh only.
+- A Zerion fee on swaps from Bitcoin (no THORName is set).
 - Maya.

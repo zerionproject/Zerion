@@ -274,7 +274,7 @@ public class ThorSwapServiceTest {
 		reason(SwapException.Reason.UNSUPPORTED_PAIR, () -> service.quote(
 				new ThorSwapService.Request(rig.walletId(), ThorAsset.BTC,
 						BigInteger.TEN, TARGET, ThorAsset.ETH, 100)));
-		reason(SwapException.Reason.UNSUPPORTED_PAIR, () -> service.quote(
+		reason(SwapException.Reason.DESTINATION_INVALID, () -> service.quote(
 				new ThorSwapService.Request(rig.walletId(), ThorAsset.ETH, TENTH,
 						TARGET, ThorAsset.BTC, 100)));
 		reason(SwapException.Reason.UNSUPPORTED_PAIR, () -> service.quote(

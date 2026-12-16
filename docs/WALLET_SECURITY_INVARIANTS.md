@@ -34,7 +34,7 @@ release blocker, not a refactor.
    it. The user-changeable display name must never participate in key derivation,
    KDF salt, KEK, wallet id, file/directory names, native filenames, background
    credentials, address fingerprints, journal or auth-token ownership. For both
-   coins the display name is stored in settings and a rename changes only it — the
+   coins the display name is stored in settings and a rename changes only it; the
    id is immutable and the seed is never re-encrypted or migrated. (The vault
    item's content AEAD is bound to the item's fixed creation-time name, a per-item
    value set once and never changed by a rename, so a rename touches no
@@ -53,14 +53,14 @@ release blocker, not a refactor.
    enforces this (`enforceNoLogs`).
 
 4. **Hostile-daemon trust model.** A malicious daemon/server cannot forge
-   ownership of outputs or fabricate valid transactions — cryptographic
+   ownership of outputs or fabricate valid transactions; cryptographic
    correctness does not depend on the daemon. It *can* censor, delay, withhold
    responses, and lie about availability/tip, producing stale or incomplete state.
    The wallet fails **closed for correctness** (malformed rows are dropped, never
    allowed to fabricate balance/history/a reservation; a send is built against the
    spend wallet's own verified state) and **preserves last-known-good for
    availability** (a transient/invalid/error update never replaces a wallet's
-   previously verified balance or history with an empty or degraded one — see the
+   previously verified balance or history with an empty or degraded one; see the
    last-known-good rule below).
 
 5. **Last-known-good over empty.** A valid, complete update is published; an
@@ -75,7 +75,7 @@ release blocker, not a refactor.
 6. **Secret buffers have consistent, non-consuming ownership.** A `char[]`/
    `byte[]` secret is owned by the top-level caller, which wipes it in its own
    `finally`. A callee that needs the value derives from a private copy and wipes
-   only that copy — it never mutates the caller's buffer. No shared vault/BTC/XMR
+   only that copy and never mutates the caller's buffer. No shared vault/BTC/XMR
    API that does not explicitly advertise consuming semantics may zero a caller's
    input, so a secret can never be unexpectedly destroyed before a later use.
    (This closes the class that caused the rename-seals-under-zeros defect.)
@@ -103,6 +103,17 @@ release blocker, not a refactor.
    password, one hour after the app first saw the payment and only while a
    fresh scan shows all its inputs unspent and the server that took the
    broadcast no longer has it.
+
+3. **A swap deposit is never built on and never ended by silence.** A pending
+   transaction with an `OP_RETURN` output (a THORChain swap deposit) holds its
+   inputs and every one of its outputs until the deposit has 2 confirmations,
+   so no later payment, Payjoin or swap can spend its change while it is
+   unconfirmed, and the held change is not part of the spendable balance or
+   any maximum. Missing inputs, a missing history entry or a "not found"
+   answer, from one server or several and for any length of time, and a
+   server's refusal of the broadcast never mark it failed. It becomes failed only when a different transaction that spends
+   one of its inputs has 2 confirmations, or when the user stops waiting for
+   it by hand as in 2. A later confirmation of the deposit still settles it.
 
 (The BTC networking, receive, and privacy specifics are documented in
 `BTC_ARCHITECTURE.md`; the invariants above are the ones that gate changes.)
@@ -145,11 +156,11 @@ release blocker, not a refactor.
    outgoing, so the same debit is never subtracted twice, and it re-runs after a
    rescan (the plausible spend is re-scanned and re-reconciled), so a spent
    output can never reappear as spendable. A double-spend was never possible in
-   any case — an actual Zerion send opens the spend wallet, which holds the key
+   any case: a Zerion send opens the spend wallet, which holds the key
    images. The daemon-based `export_key_images` / `import_key_images` round-trip
    is an available future hardening, not a correctness dependency.
 
-5. **Every Zerion-originated outgoing transaction is permanently discoverable —
+5. **Every Zerion-originated outgoing transaction is permanently discoverable,
    while the local metadata exists.** The exact txid/amount/fee known at signing
    are persisted durably and shown as an outgoing history row that survives
    restart, in-place rescan, recovery and rename, merged with and deduplicated
@@ -277,3 +288,20 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
    is written before the deposit is sent, and confirm re-reads both nodes
    (same endpoints, heights advanced and within 2, vault and router unchanged)
    before it authorizes.
+
+10. **A Bitcoin deposit is one fixed payment.** It pays the vault that both
+    nodes list as the active Bitcoin inbound address, carries the memo in one
+    `OP_RETURN` output of at most 80 bytes, uses confirmed coins only and
+    signals no replacement (sequence `0xfffffffe`). It pays at least the higher
+    of both nodes' quoted and inbound fee rates, which must be at most 100
+    sat/vB, and never more than 100 sat/vB.
+
+11. **A broadcast deposit never reads as not sent.** Once any byte of the
+    deposit reached a server, the swap record is `SENT` or `UNCLEAR`, never
+    `NOT_SENT`, even when the server refused it with a definite reason: a
+    refused deposit stays possibly sent and held like an unclear broadcast. A
+    swap record moves to `NOT_SENT` from the Bitcoin side only when no byte of
+    the deposit reached any server, or a conflicting spend of its inputs has 2
+    confirmations. Stopping the wait for a deposit leaves its swap open
+    (`UNCLEAR`) and still checked, and a deposit that confirms later moves its
+    swap back to `SENT` whatever its local state was.

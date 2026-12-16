@@ -94,13 +94,16 @@ public class BtcTxOrderedTest {
 	}
 
 	@Test
-	public void versionSequenceAndLocktimeMatchTheBip69Path() {
+	public void depositInputsDoNotSignalReplacement() {
 		Transaction tx = signed(inputs(), outputs(MEMO));
 		assertEquals(2, tx.getVersion());
 		assertEquals(0L, tx.getLockTime());
+		assertEquals(0xfffffffeL, BtcTx.DEPOSIT_SEQUENCE);
 		for (TransactionInput in : tx.getInputs()) {
-			assertEquals(0xfffffffdL, in.getSequenceNumber());
+			assertEquals(BtcTx.DEPOSIT_SEQUENCE, in.getSequenceNumber());
+			assertTrue(in.getSequenceNumber() > 0xfffffffdL);
 		}
+		assertFalse(tx.isOptInFullRBF());
 	}
 
 	@Test

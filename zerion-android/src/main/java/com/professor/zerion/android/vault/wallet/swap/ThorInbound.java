@@ -25,10 +25,12 @@ public final class ThorInbound {
 		public final boolean globalTradingPaused;
 		public final boolean chainTradingPaused;
 		public final BigInteger gasRate;
+		public final String gasRateUnits;
 
 		Entry(String chain, String address, @Nullable EthAddress router,
 				boolean halted, boolean globalTradingPaused,
-				boolean chainTradingPaused, BigInteger gasRate) {
+				boolean chainTradingPaused, BigInteger gasRate,
+				String gasRateUnits) {
 			this.chain = chain;
 			this.address = address;
 			this.router = router;
@@ -36,6 +38,7 @@ public final class ThorInbound {
 			this.globalTradingPaused = globalTradingPaused;
 			this.chainTradingPaused = chainTradingPaused;
 			this.gasRate = gasRate;
+			this.gasRateUnits = gasRateUnits;
 		}
 
 		public boolean stopped() {
@@ -69,11 +72,17 @@ public final class ThorInbound {
 				router = EthAddress.tryParse(r);
 				if (router == null) throw ThorJson.malformed();
 			}
+			String units = ThorJson.optStr(m, "gas_rate_units");
+			BigInteger gasRate = ThorJson.optUint(m, "gas_rate", BigInteger.ZERO);
+			if (gasRate.bitLength() > 40
+					|| (units != null && units.length() > 32)) {
+				throw ThorJson.malformed();
+			}
 			Entry e = new Entry(chain, address, router,
 					ThorJson.bool(m, "halted"),
 					ThorJson.optBool(m, "global_trading_paused"),
 					ThorJson.optBool(m, "chain_trading_paused"),
-					ThorJson.optUint(m, "gas_rate", BigInteger.ZERO));
+					gasRate, units == null ? "" : units);
 			if (out.put(chain, e) != null) throw ThorJson.malformed();
 		}
 		return new ThorInbound(out);

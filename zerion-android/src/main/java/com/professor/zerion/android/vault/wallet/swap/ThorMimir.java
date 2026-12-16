@@ -32,6 +32,17 @@ public final class ThorMimir {
 			Long v = values.get(k);
 			if (v != null && v != 0) return true;
 		}
+		String c = chain.toUpperCase(Locale.ROOT);
+		String prefix = "HALT" + c;
+		String vaultSuffix = "-" + c;
+		for (Map.Entry<String, Long> e : values.entrySet()) {
+			if (e.getValue() == 0) continue;
+			String k = e.getKey();
+			if (k.startsWith(prefix) || (k.startsWith("SOLVENCYHALT")
+					&& k.endsWith(vaultSuffix))) {
+				return true;
+			}
+		}
 		return false;
 	}
 
