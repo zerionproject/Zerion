@@ -79,4 +79,8 @@ final class ChannelPostMarkers {
 		return body.startsWith(ChannelConstants.TOMBSTONE_PREFIX)
 				|| body.startsWith(ChannelConstants.EDIT_PREFIX);
 	}
+
+	static boolean looksDeleted(String body) {
+		return ChannelConstants.DELETED_POST_PLACEHOLDER.equals(body.trim());
+	}
 }

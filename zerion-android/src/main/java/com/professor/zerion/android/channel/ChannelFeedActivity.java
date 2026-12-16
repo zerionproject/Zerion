@@ -1041,6 +1041,10 @@ public class ChannelFeedActivity extends ZerionActivity
 		int notSent = member ? R.string.channels_post_not_accepted
 				: R.string.channels_editor_post_not_sent;
 		return () -> {
+			if (ChannelConstants.DELETED_POST_PLACEHOLDER.equals(body.trim())) {
+				return PendingSends.Result.refused(PendingSends.Notice.of(
+						R.string.channels_post_deleted_text_refused));
+			}
 			try {
 				long seq = manager.publishPostWithSeq(channelId, body,
 						ttlSeconds);
@@ -1681,8 +1685,7 @@ public class ChannelFeedActivity extends ZerionActivity
 	}
 
 	private static boolean isDeleted(ChannelPost post) {
-		return ChannelConstants.DELETED_POST_PLACEHOLDER.equals(
-				post.getBody());
+		return post.isDeleted();
 	}
 
 	@Override
@@ -1815,7 +1818,7 @@ public class ChannelFeedActivity extends ZerionActivity
 				com.professor.zerion.android.util.UiUtils.formatChannelHour(
 						this, post.getTimestampHourMs()));
 		if (post.isEphemeral()) {
-			long remaining = post.getTimestampHourMs() + post.getTtlMs()
+			long remaining = post.getExpiryMs()
 					- System.currentTimeMillis();
 			if (remaining > 0) {
 				info.line(R.string.message_info_disappears,
@@ -1928,7 +1931,7 @@ public class ChannelFeedActivity extends ZerionActivity
 
 	static long expiresAt(ChannelPost post) {
 		return post.isEphemeral() && post.getTtlMs() > 0L
-				? post.getTimestampHourMs() + post.getTtlMs() : 0L;
+				? post.getExpiryMs() : 0L;
 	}
 
 	private static final String[] REACTION_EMOJIS = {
@@ -2293,14 +2296,12 @@ public class ChannelFeedActivity extends ZerionActivity
 	private void showInViewer(ChannelPost post, byte[] content, String mime,
 			boolean video) {
 		CharSequence title = toolbar.getTitle();
-		long ttl = post.getTtlMs();
 		MediaViewer.Item item = new MediaViewer.Item(content, mime)
 				.titled(title == null ? "" : title.toString(), 0L)
 				.secure(false)
 				.from(MediaViewer.channelScope(channelId),
 						MediaViewer.channelPost(channelId, post.getSeqNum()))
-				.expiresAt(ttl > 0 ? post.getTimestampHourMs() + ttl
-						: Long.MAX_VALUE)
+				.expiresAt(post.getExpiryMs())
 				.taken();
 		boolean shown = video ? MediaViewer.playVideo(this, ioExecutor, item)
 				: MediaViewer.showImage(this, ioExecutor, item);
@@ -2631,6 +2632,7 @@ public class ChannelFeedActivity extends ZerionActivity
 					|| a.getTtlMs() != b.getTtlMs()
 					|| a.isEdited() != b.isEdited()
 					|| a.isWithheld() != b.isWithheld()
+					|| a.isDeleted() != b.isDeleted()
 					|| !a.getBody().equals(b.getBody())
 					|| !Arrays.equals(a.getDelegateSignerEd25519PubKey(),
 					b.getDelegateSignerEd25519PubKey())
@@ -3153,8 +3155,7 @@ public class ChannelFeedActivity extends ZerionActivity
 				bindWithheld(p);
 				return;
 			}
-			boolean deleted =
-					ChannelConstants.DELETED_POST_PLACEHOLDER.equals(p.getBody());
+			boolean deleted = p.isDeleted();
 			String commentsLabel = null;
 			if (shown.commentsOn) {
 				commentBadge.setVisibility(View.VISIBLE);
@@ -3218,7 +3219,7 @@ public class ChannelFeedActivity extends ZerionActivity
 
 			boolean ttlShown = false;
 			if (p.isEphemeral()) {
-				long expiresAt = p.getTimestampHourMs() + p.getTtlMs();
+				long expiresAt = p.getExpiryMs();
 				long remaining = expiresAt - System.currentTimeMillis();
 				if (remaining > 0) {
 					ttlLabel.setText(ctx.getString(

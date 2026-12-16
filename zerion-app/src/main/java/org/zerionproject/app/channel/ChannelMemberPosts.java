@@ -108,7 +108,7 @@ final class ChannelMemberPosts {
 				&& body.length() <= ChannelConstants.MAX_POST_BODY_CHARS
 				&& !ChannelPostMarkers.hasReservedShape(body)
 				&& !ChannelPostMarkers.hasReservedShape(trimmed)
-				&& !ChannelConstants.DELETED_POST_PLACEHOLDER.equals(trimmed);
+				&& !ChannelPostMarkers.looksDeleted(trimmed);
 	}
 
 	@NotNullByDefault

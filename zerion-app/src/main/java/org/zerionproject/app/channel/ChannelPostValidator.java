@@ -26,7 +26,8 @@ class ChannelPostValidator {
 		DELEGATION_REVOKED,
 		DELEGATION_OUT_OF_WINDOW,
 		BODY_TOO_LARGE,
-		SEQ_OUT_OF_ORDER
+		SEQ_OUT_OF_ORDER,
+		TTL_OUT_OF_RANGE
 	}
 
 	private final ChannelCodec codec;
@@ -117,6 +118,9 @@ class ChannelPostValidator {
 		if (post.getBody().length()
 				> ChannelConstants.MAX_POST_BODY_CHARS) {
 			return Result.BODY_TOO_LARGE;
+		}
+		if (!ChannelPost.isValidTtlMs(post.getTtlMs())) {
+			return Result.TTL_OUT_OF_RANGE;
 		}
 		if (post.getSeqNum() < 0L
 				|| post.getSeqNum() > ChannelConstants.MAX_SEQUENCE_NUMBER) {

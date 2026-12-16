@@ -9,7 +9,6 @@ import com.professor.zerion.android.util.DisplayNames;
 import com.professor.zerion.android.util.UiUtils;
 
 import org.briarproject.nullsafety.NotNullByDefault;
-import org.zerionproject.app.api.channel.ChannelConstants;
 import org.zerionproject.app.api.channel.ChannelPost;
 
 import java.util.List;
@@ -59,7 +58,7 @@ final class CommentedPost {
 		if (post.isWithheld()) {
 			return ctx.getString(R.string.channels_post_withheld);
 		}
-		if (ChannelConstants.DELETED_POST_PLACEHOLDER.equals(post.getBody())) {
+		if (post.isDeleted()) {
 			return ctx.getString(R.string.channels_post_deleted);
 		}
 		String text = SenderText.body(post.getBody()).trim();

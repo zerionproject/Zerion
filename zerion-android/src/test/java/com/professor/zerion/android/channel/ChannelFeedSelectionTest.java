@@ -202,11 +202,22 @@ public class ChannelFeedSelectionTest {
 	@Test
 	public void aDeletedPostCannotBeCopiedReactedToOrChanged()
 			throws Exception {
-		stub(true, post(1L, ChannelConstants.DELETED_POST_PLACEHOLDER));
+		stub(true, post(1L, "the original words").asDeleted());
 		open();
 		longPress(0);
 
 		assertEquals(EnumSet.of(SelectionAction.COMMENTS,
+				SelectionAction.INFO), bar().shownActions());
+	}
+
+	@Test
+	public void aPostThatOnlySaysDeletedIsAnOrdinaryPost() throws Exception {
+		stub(false, post(1L, ChannelConstants.DELETED_POST_PLACEHOLDER));
+		open();
+		longPress(0);
+
+		assertEquals(EnumSet.of(SelectionAction.REPLY, SelectionAction.REACT,
+				SelectionAction.COPY, SelectionAction.COMMENTS,
 				SelectionAction.INFO), bar().shownActions());
 	}
 

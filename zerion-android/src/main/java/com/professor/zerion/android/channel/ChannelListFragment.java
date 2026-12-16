@@ -33,7 +33,6 @@ import org.zerionproject.core.api.event.EventBus;
 import org.zerionproject.core.api.event.EventListener;
 import org.zerionproject.core.api.lifecycle.IoExecutor;
 import org.zerionproject.core.util.StringUtils;
-import org.zerionproject.app.api.channel.ChannelConstants;
 import org.zerionproject.app.api.channel.ChannelInviteLink;
 import org.zerionproject.app.api.channel.ChannelManager;
 import org.zerionproject.app.api.channel.ChannelPost;
@@ -215,10 +214,7 @@ public class ChannelListFragment extends BaseFragment
 	}
 
 	static long expiryOf(ChannelPost p) {
-		long ttl = p.getTtlMs();
-		if (ttl <= 0L) return Long.MAX_VALUE;
-		long at = p.getTimestampHourMs();
-		return at > Long.MAX_VALUE - ttl ? Long.MAX_VALUE : at + ttl;
+		return p.getExpiryMs();
 	}
 
 	private List<String> ownerDeletedNames() {
@@ -245,7 +241,7 @@ public class ChannelListFragment extends BaseFragment
 			return HomePreview.oneLine(
 					ctx.getString(R.string.channels_post_withheld));
 		}
-		if (ChannelConstants.DELETED_POST_PLACEHOLDER.equals(p.getBody())) {
+		if (p.isDeleted()) {
 			return ctx.getString(R.string.channels_post_deleted);
 		}
 		String body = p.getBody() == null ? "" : p.getBody().trim();
