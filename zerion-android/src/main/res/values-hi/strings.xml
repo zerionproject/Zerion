@@ -3544,7 +3544,6 @@
 	<string name="uw8_cannot_stop_waiting">इस भुगतान को मुक्त नहीं किया जा सकता। हो सकता है यह पहले से नेटवर्क पर हो, या एक घंटे से कम पुराना हो।</string>
 	<string name="uw8_stop_waiting">इस भुगतान का इंतज़ार बंद करें</string>
 	<string name="uw8_stop_waiting_title">इंतज़ार बंद करें?</string>
-	<string name="uw8_stop_waiting_body">वॉलेट ने इस भुगतान को नेटवर्क पर नहीं देखा है। अगर आप इंतज़ार बंद करते हैं, तो इसके कॉइन फिर से खर्च किए जा सकेंगे। अगर भुगतान बाद में फिर भी हो जाता है, तो इन कॉइन को दोबारा खर्च करने पर दो बार भुगतान हो सकता है।</string>
 	<string name="uw8_stop_waiting_confirm">इंतज़ार बंद करें</string>
 	<string name="uw8_stop_waiting_subtitle_pin">इन कॉइन को मुक्त करने के लिए वॉलेट का पिन डालें।</string>
 	<string name="uw8_stop_waiting_subtitle_password">इन कॉइन को मुक्त करने के लिए वॉलेट का पासवर्ड डालें।</string>

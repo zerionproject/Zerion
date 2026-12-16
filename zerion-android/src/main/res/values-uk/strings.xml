@@ -3692,7 +3692,6 @@
 	<string name="uw8_cannot_stop_waiting">Цей платіж не можна звільнити. Можливо, він уже в мережі або йому менше години.</string>
 	<string name="uw8_stop_waiting">Перестати чекати на цей платіж</string>
 	<string name="uw8_stop_waiting_title">Перестати чекати?</string>
-	<string name="uw8_stop_waiting_body">Гаманець не бачив цього платежу в мережі. Якщо ви перестанете чекати, його монети можна буде витратити знову. Якщо платіж усе ж пройде пізніше, повторна витрата цих монет може призвести до подвійної оплати.</string>
 	<string name="uw8_stop_waiting_confirm">Перестати чекати</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Введіть PIN-код гаманців, щоб звільнити ці монети.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Введіть пароль гаманців, щоб звільнити ці монети.</string>

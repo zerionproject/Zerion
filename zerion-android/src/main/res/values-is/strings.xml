@@ -3546,7 +3546,6 @@
 	<string name="uw8_cannot_stop_waiting">Ekki er hægt að leysa þessa greiðslu úr haldi. Hún gæti þegar verið á netinu, eða hún er yngri en klukkustund.</string>
 	<string name="uw8_stop_waiting">Hætta að bíða eftir þessari greiðslu</string>
 	<string name="uw8_stop_waiting_title">Hætta að bíða?</string>
-	<string name="uw8_stop_waiting_body">Veskið hefur ekki séð þessa greiðslu á netinu. Ef þú hættir að bíða verða myntir þess nothæfar á ný. Ef greiðslan gengur samt í gegn síðar gæti það að eyða þessum myntum aftur borgað tvisvar.</string>
 	<string name="uw8_stop_waiting_confirm">Hætta að bíða</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Sláðu inn PIN-númer veskjanna til að leysa þessar myntir úr haldi.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Sláðu inn lykilorð veskjanna til að leysa þessar myntir úr haldi.</string>

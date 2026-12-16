@@ -3692,7 +3692,6 @@
 	<string name="uw8_cannot_stop_waiting">Šio mokėjimo atlaisvinti negalima. Galbūt jis jau yra tinkle arba jam nėra valandos.</string>
 	<string name="uw8_stop_waiting">Nebelaukti šio mokėjimo</string>
 	<string name="uw8_stop_waiting_title">Nebelaukti?</string>
-	<string name="uw8_stop_waiting_body">Piniginė šio mokėjimo tinkle nematė. Jei nebelauksite, jo monetas bus galima išleisti dar kartą. Jei mokėjimas vėliau vis tiek įvyks, dar kartą išleidus šias monetas gali tekti sumokėti du kartus.</string>
 	<string name="uw8_stop_waiting_confirm">Nebelaukti</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Įveskite piniginių PIN kodą, kad atlaisvintumėte šias monetas.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Įveskite piniginių slaptažodį, kad atlaisvintumėte šias monetas.</string>

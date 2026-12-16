@@ -3552,7 +3552,6 @@
 	<string name="uw8_cannot_stop_waiting">Ovo plaćanje se ne može osloboditi. Možda je već na mreži ili je staro manje od sat vremena.</string>
 	<string name="uw8_stop_waiting">Prestani čekati ovo plaćanje</string>
 	<string name="uw8_stop_waiting_title">Prestati čekati?</string>
-	<string name="uw8_stop_waiting_body">Novčanik nije vidio ovo plaćanje na mreži. Ako prestaneš čekati, njegovi novčići mogu se ponovo potrošiti. Ako plaćanje kasnije ipak prođe, ponovno trošenje ovih novčića moglo bi platiti dvaput.</string>
 	<string name="uw8_stop_waiting_confirm">Prestani čekati</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Unesi PIN novčanika da oslobodiš ove novčiće.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Unesi lozinku novčanika da oslobodiš ove novčiće.</string>

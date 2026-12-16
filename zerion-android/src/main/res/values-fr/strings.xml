@@ -3623,7 +3623,6 @@ copies des messages que vous envoyez.
 	<string name="uw8_cannot_stop_waiting">Ce paiement ne peut pas être libéré. Il est peut-être déjà sur le réseau, ou il date de moins d\'une heure.</string>
 	<string name="uw8_stop_waiting">Ne plus attendre ce paiement</string>
 	<string name="uw8_stop_waiting_title">Ne plus attendre ?</string>
-	<string name="uw8_stop_waiting_body">Le portefeuille n\'a pas vu ce paiement sur le réseau. Si vous arrêtez d\'attendre, ses pièces pourront être dépensées à nouveau. Si le paiement aboutit quand même plus tard, dépenser ces pièces à nouveau pourrait payer deux fois.</string>
 	<string name="uw8_stop_waiting_confirm">Ne plus attendre</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Saisissez le PIN des portefeuilles pour libérer ces pièces.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Saisissez le mot de passe des portefeuilles pour libérer ces pièces.</string>

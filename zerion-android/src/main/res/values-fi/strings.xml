@@ -3526,7 +3526,6 @@
 	<string name="uw8_cannot_stop_waiting">Tätä maksua ei voi vapauttaa. Se voi olla jo verkossa, tai se on alle tunnin vanha.</string>
 	<string name="uw8_stop_waiting">Lopeta tämän maksun odottaminen</string>
 	<string name="uw8_stop_waiting_title">Lopetetaanko odottaminen?</string>
-	<string name="uw8_stop_waiting_body">Lompakko ei ole nähnyt tätä maksua verkossa. Jos lopetat odottamisen, sen kolikot voi käyttää uudelleen. Jos maksu menee myöhemmin silti läpi, näiden kolikoiden käyttäminen uudelleen voi maksaa kahdesti.</string>
 	<string name="uw8_stop_waiting_confirm">Lopeta odottaminen</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Anna lompakoiden PIN vapauttaaksesi nämä kolikot.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Anna lompakoiden salasana vapauttaaksesi nämä kolikot.</string>

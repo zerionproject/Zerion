@@ -3532,7 +3532,6 @@
 	<string name="uw8_cannot_stop_waiting">Ordainketa hau ezin da askatu. Agian jada sarean dago, edo ordu bat baino gutxiago du.</string>
 	<string name="uw8_stop_waiting">Utzi ordainketa hau itxaroteari</string>
 	<string name="uw8_stop_waiting_title">Itxaroteari utzi?</string>
-	<string name="uw8_stop_waiting_body">Diruzorroak ez du ordainketa hau sarean ikusi. Itxaroteari uzten badiozu, bere txanponak berriro gastatu ahal izango dira. Ordainketa geroago aurrera badoa ere, txanpon hauek berriro gastatzeak bi aldiz ordain dezake.</string>
 	<string name="uw8_stop_waiting_confirm">Utzi itxaroteari</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Sartu diruzorroen PINa txanpon hauek askatzeko.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Sartu diruzorroen pasahitza txanpon hauek askatzeko.</string>

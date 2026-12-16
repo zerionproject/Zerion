@@ -3620,7 +3620,6 @@
 	<string name="uw8_cannot_stop_waiting">Questo pagamento non può essere rilasciato. Potrebbe essere già sulla rete, oppure ha meno di un\'ora.</string>
 	<string name="uw8_stop_waiting">Smetti di aspettare questo pagamento</string>
 	<string name="uw8_stop_waiting_title">Smettere di aspettare?</string>
-	<string name="uw8_stop_waiting_body">Il portafoglio non ha visto questo pagamento sulla rete. Se smetti di aspettare, le sue monete potranno essere spese di nuovo. Se il pagamento va comunque a buon fine più tardi, spendere di nuovo queste monete potrebbe pagare due volte.</string>
 	<string name="uw8_stop_waiting_confirm">Smetti di aspettare</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Inserisci il PIN dei portafogli per rilasciare queste monete.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Inserisci la password dei portafogli per rilasciare queste monete.</string>

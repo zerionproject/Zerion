@@ -3548,7 +3548,6 @@
 	<string name="uw8_cannot_stop_waiting">ამ გადახდის გათავისუფლება შეუძლებელია. შესაძლოა, ის უკვე ქსელშია ან ერთ საათზე ნაკლები ხნისაა.</string>
 	<string name="uw8_stop_waiting">ამ გადახდის ლოდინის შეწყვეტა</string>
 	<string name="uw8_stop_waiting_title">შეწყდეს ლოდინი?</string>
-	<string name="uw8_stop_waiting_body">საფულემ ეს გადახდა ქსელში ვერ დაინახა. თუ ლოდინს შეწყვეტთ, მისი მონეტების ხელახლა დახარჯვა შესაძლებელი გახდება. თუ გადახდა მოგვიანებით მაინც შესრულდება, ამ მონეტების ხელახლა დახარჯვამ შეიძლება ორჯერ გადაიხადოს.</string>
 	<string name="uw8_stop_waiting_confirm">ლოდინის შეწყვეტა</string>
 	<string name="uw8_stop_waiting_subtitle_pin">ამ მონეტების გასათავისუფლებლად შეიყვანეთ საფულეების PIN.</string>
 	<string name="uw8_stop_waiting_subtitle_password">ამ მონეტების გასათავისუფლებლად შეიყვანეთ საფულეების პაროლი.</string>

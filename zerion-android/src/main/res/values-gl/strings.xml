@@ -3542,7 +3542,6 @@
 	<string name="uw8_cannot_stop_waiting">Este pagamento non se pode liberar. Pode que xa estea na rede, ou que teña menos dunha hora.</string>
 	<string name="uw8_stop_waiting">Deixar de esperar este pagamento</string>
 	<string name="uw8_stop_waiting_title">Deixar de esperar?</string>
-	<string name="uw8_stop_waiting_body">A carteira non viu este pagamento na rede. Se deixas de esperar, as súas moedas poderán gastarse de novo. Se o pagamento se completa máis tarde igualmente, volver gastar estas moedas podería pagar dúas veces.</string>
 	<string name="uw8_stop_waiting_confirm">Deixar de esperar</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Introduce o PIN das carteiras para liberar estas moedas.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Introduce o contrasinal das carteiras para liberar estas moedas.</string>

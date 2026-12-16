@@ -3553,7 +3553,6 @@
 	<string name="uw8_cannot_stop_waiting">Bu ödeme serbest bırakılamaz. Zaten ağda olabilir ya da bir saatten daha yeni olabilir.</string>
 	<string name="uw8_stop_waiting">Bu ödemeyi beklemeyi bırak</string>
 	<string name="uw8_stop_waiting_title">Beklemeyi bırakmak istiyor musunuz?</string>
-	<string name="uw8_stop_waiting_body">Cüzdan bu ödemeyi ağda görmedi. Beklemeyi bırakırsanız coinleri yeniden harcanabilir. Ödeme daha sonra yine de gerçekleşirse, bu coinleri yeniden harcamak iki kez ödemeye yol açabilir.</string>
 	<string name="uw8_stop_waiting_confirm">Beklemeyi bırak</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Bu coinleri serbest bırakmak için cüzdanların PIN\'ini girin.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Bu coinleri serbest bırakmak için cüzdanların parolasını girin.</string>

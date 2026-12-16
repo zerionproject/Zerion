@@ -3695,7 +3695,6 @@
 	<string name="uw8_cannot_stop_waiting">Ne c\'hall ket ar paeamant-mañ bezañ dieubet. Marteze emañ dija war ar rouedad, pe nebeutoc\'h evit un eur zo anezhañ.</string>
 	<string name="uw8_stop_waiting">Paouez da gortoz ar paeamant-mañ</string>
 	<string name="uw8_stop_waiting_title">Paouez da gortoz?</string>
-	<string name="uw8_stop_waiting_body">N\'en deus ket gwelet ar yalc\'h ar paeamant-mañ war ar rouedad. Ma paouezit da gortoz, e c\'hall ar pezhioù bezañ dispignet en-dro. Ma tremen ar paeamant memes tra diwezhatoc\'h, e c\'hallfe dispign ar pezhioù-mañ en-dro paeañ div wech.</string>
 	<string name="uw8_stop_waiting_confirm">Paouez da gortoz</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Skrivit PIN ar yalc\'hoù evit dieubiñ ar pezhioù-mañ.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Skrivit ger-tremen ar yalc\'hoù evit dieubiñ ar pezhioù-mañ.</string>

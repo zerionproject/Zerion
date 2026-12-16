@@ -3697,7 +3697,6 @@
 	<string name="uw8_cannot_stop_waiting">Этот платёж нельзя освободить. Возможно, он уже в сети или ему меньше часа.</string>
 	<string name="uw8_stop_waiting">Перестать ждать этот платёж</string>
 	<string name="uw8_stop_waiting_title">Перестать ждать?</string>
-	<string name="uw8_stop_waiting_body">Кошелёк не видел этот платёж в сети. Если вы перестанете ждать, его монеты можно будет потратить снова. Если платёж всё же пройдёт позже, повторная трата этих монет может привести к двойной оплате.</string>
 	<string name="uw8_stop_waiting_confirm">Перестать ждать</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Введите PIN-код кошельков, чтобы освободить эти монеты.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Введите пароль кошельков, чтобы освободить эти монеты.</string>

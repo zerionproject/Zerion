@@ -3408,7 +3408,6 @@
 	<string name="uw8_cannot_stop_waiting">Pembayaran ini tidak boleh dilepaskan. Ia mungkin sudah berada di rangkaian, atau usianya kurang daripada satu jam.</string>
 	<string name="uw8_stop_waiting">Berhenti menunggu pembayaran ini</string>
 	<string name="uw8_stop_waiting_title">Berhenti menunggu?</string>
-	<string name="uw8_stop_waiting_body">Dompet belum melihat pembayaran ini di rangkaian. Jika anda berhenti menunggu, syilingnya boleh dibelanjakan semula. Jika pembayaran ini masih berjaya kemudian, membelanjakan semula syiling ini boleh membayar dua kali.</string>
 	<string name="uw8_stop_waiting_confirm">Berhenti menunggu</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Masukkan PIN dompet untuk melepaskan syiling ini.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Masukkan kata laluan dompet untuk melepaskan syiling ini.</string>

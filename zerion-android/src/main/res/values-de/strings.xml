@@ -3558,7 +3558,6 @@
 	<string name="uw8_cannot_stop_waiting">Diese Zahlung kann nicht freigegeben werden. Vielleicht ist sie schon im Netzwerk, oder sie ist jünger als eine Stunde.</string>
 	<string name="uw8_stop_waiting">Nicht mehr auf diese Zahlung warten</string>
 	<string name="uw8_stop_waiting_title">Nicht mehr warten?</string>
-	<string name="uw8_stop_waiting_body">Die Wallet hat diese Zahlung nicht im Netzwerk gesehen. Wenn du nicht mehr wartest, können ihre Coins wieder ausgegeben werden. Geht die Zahlung später doch noch durch, könnte das erneute Ausgeben dieser Coins doppelt bezahlen.</string>
 	<string name="uw8_stop_waiting_confirm">Nicht mehr warten</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Gib die Wallet-PIN ein, um diese Coins freizugeben.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Gib das Wallet-Passwort ein, um diese Coins freizugeben.</string>

@@ -3479,7 +3479,6 @@
 	<string name="uw8_cannot_stop_waiting">Esti pagu nun se pue lliberar. Seique ya tea na rede, o tenga menos d\'una hora.</string>
 	<string name="uw8_stop_waiting">Dexar d\'esperar esti pagu</string>
 	<string name="uw8_stop_waiting_title">¿Dexar d\'esperar?</string>
-	<string name="uw8_stop_waiting_body">La cartera nun vio esti pagu na rede. Si dexes d\'esperar, les sos monedes puen volver gastase. Si\'l pagu entá se completa más sero, gastar de nuevu estes monedes podría pagar dos vegaes.</string>
 	<string name="uw8_stop_waiting_confirm">Dexar d\'esperar</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Introduz el PIN de les carteres pa lliberar estes monedes.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Introduz la contraseña de les carteres pa lliberar estes monedes.</string>

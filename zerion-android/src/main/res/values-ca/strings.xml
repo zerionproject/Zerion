@@ -3549,7 +3549,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="uw8_cannot_stop_waiting">Aquest pagament no es pot alliberar. Potser ja és a la xarxa, o té menys d\'una hora.</string>
 	<string name="uw8_stop_waiting">Deixa d\'esperar aquest pagament</string>
 	<string name="uw8_stop_waiting_title">Vols deixar d\'esperar?</string>
-	<string name="uw8_stop_waiting_body">El moneder no ha vist aquest pagament a la xarxa. Si deixes d\'esperar, les seves monedes es podran tornar a gastar. Si tot i així el pagament es completa més tard, tornar a gastar aquestes monedes podria pagar dues vegades.</string>
 	<string name="uw8_stop_waiting_confirm">Deixa d\'esperar</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Introdueix el PIN dels moneders per alliberar aquestes monedes.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Introdueix la contrasenya dels moneders per alliberar aquestes monedes.</string>

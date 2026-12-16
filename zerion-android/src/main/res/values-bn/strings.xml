@@ -3549,7 +3549,6 @@
 	<string name="uw8_cannot_stop_waiting">এই পেমেন্ট ছাড়া যাবে না। এটি হয়তো ইতিমধ্যে নেটওয়ার্কে আছে, অথবা এক ঘণ্টার কম পুরনো।</string>
 	<string name="uw8_stop_waiting">এই পেমেন্টের জন্য অপেক্ষা বন্ধ করুন</string>
 	<string name="uw8_stop_waiting_title">অপেক্ষা বন্ধ করবেন?</string>
-	<string name="uw8_stop_waiting_body">ওয়ালেট এই পেমেন্ট নেটওয়ার্কে দেখেনি। আপনি অপেক্ষা বন্ধ করলে এর কয়েন আবার খরচ করা যাবে। পেমেন্ট পরে যদি তবুও হয়ে যায়, তাহলে এই কয়েন আবার খরচ করলে দুইবার পেমেন্ট হয়ে যেতে পারে।</string>
 	<string name="uw8_stop_waiting_confirm">অপেক্ষা বন্ধ করুন</string>
 	<string name="uw8_stop_waiting_subtitle_pin">এই কয়েনগুলো ছাড়তে ওয়ালেটের PIN লিখুন।</string>
 	<string name="uw8_stop_waiting_subtitle_password">এই কয়েনগুলো ছাড়তে ওয়ালেটের পাসওয়ার্ড লিখুন।</string>

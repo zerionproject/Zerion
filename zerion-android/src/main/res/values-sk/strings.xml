@@ -3692,7 +3692,6 @@
 	<string name="uw8_cannot_stop_waiting">Túto platbu nemožno uvoľniť. Možno už je v sieti, alebo je mladšia ako hodina.</string>
 	<string name="uw8_stop_waiting">Prestať čakať na túto platbu</string>
 	<string name="uw8_stop_waiting_title">Prestať čakať?</string>
-	<string name="uw8_stop_waiting_body">Peňaženka túto platbu v sieti nevidela. Ak prestanete čakať, jej mince bude možné znova minúť. Ak platba neskôr predsa len prejde, opätovné minutie týchto mincí by mohlo zaplatiť dvakrát.</string>
 	<string name="uw8_stop_waiting_confirm">Prestať čakať</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Zadajte PIN peňaženiek, aby ste tieto mince uvoľnili.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Zadajte heslo peňaženiek, aby ste tieto mince uvoľnili.</string>

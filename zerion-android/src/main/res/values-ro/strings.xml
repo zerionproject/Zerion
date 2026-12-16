@@ -3620,7 +3620,6 @@
 	<string name="uw8_cannot_stop_waiting">Această plată nu poate fi eliberată. Poate fi deja în rețea sau poate avea mai puțin de o oră.</string>
 	<string name="uw8_stop_waiting">Nu mai așteptați această plată</string>
 	<string name="uw8_stop_waiting_title">Nu mai așteptați?</string>
-	<string name="uw8_stop_waiting_body">Portofelul nu a văzut această plată în rețea. Dacă nu mai așteptați, monedele ei pot fi cheltuite din nou. Dacă plata se efectuează totuși mai târziu, cheltuirea din nou a acestor monede ar putea plăti de două ori.</string>
 	<string name="uw8_stop_waiting_confirm">Nu mai așteptați</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Introduceți PIN-ul portofelelor ca să eliberați aceste monede.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Introduceți parola portofelelor ca să eliberați aceste monede.</string>

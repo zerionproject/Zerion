@@ -3692,7 +3692,6 @@
 	<string name="uw8_cannot_stop_waiting">Tej płatności nie można zwolnić. Może już być w sieci albo ma mniej niż godzinę.</string>
 	<string name="uw8_stop_waiting">Przestań czekać na tę płatność</string>
 	<string name="uw8_stop_waiting_title">Przestać czekać?</string>
-	<string name="uw8_stop_waiting_body">Portfel nie widział tej płatności w sieci. Jeśli przestaniesz czekać, jej monety będzie można wydać ponownie. Jeśli płatność mimo to przejdzie później, ponowne wydanie tych monet mogłoby zapłacić dwa razy.</string>
 	<string name="uw8_stop_waiting_confirm">Przestań czekać</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Wpisz PIN do portfeli, aby zwolnić te monety.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Wpisz hasło do portfeli, aby zwolnić te monety.</string>

@@ -3532,7 +3532,6 @@
 	<string name="uw8_cannot_stop_waiting">Ова плаќање не може да се ослободи. Можеби веќе е на мрежата или е создадено пред помалку од еден час.</string>
 	<string name="uw8_stop_waiting">Престани да го чекаш ова плаќање</string>
 	<string name="uw8_stop_waiting_title">Престани со чекање?</string>
-	<string name="uw8_stop_waiting_body">Паричникот не го виде ова плаќање на мрежата. Ако престанеш да чекаш, неговите монети може повторно да се потрошат. Ако плаќањето подоцна сепак помине, повторното трошење на овие монети може да плати двапати.</string>
 	<string name="uw8_stop_waiting_confirm">Престани да чекаш</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Внеси го PIN-от на паричниците за да ги ослободиш овие монети.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Внеси ја лозинката на паричниците за да ги ослободиш овие монети.</string>

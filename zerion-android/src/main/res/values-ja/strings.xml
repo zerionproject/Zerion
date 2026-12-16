@@ -3481,7 +3481,6 @@
 	<string name="uw8_cannot_stop_waiting">この支払いは解除できません。すでにネットワーク上にあるか、作成から1時間未満の可能性があります。</string>
 	<string name="uw8_stop_waiting">この支払いの待機をやめる</string>
 	<string name="uw8_stop_waiting_title">待機をやめますか？</string>
-	<string name="uw8_stop_waiting_body">ウォレットはこの支払いをネットワーク上で確認していません。待機をやめると、その支払いのコインを再び使えるようになります。後から支払いが通った場合、これらのコインを再び使うと二重に支払うおそれがあります。</string>
 	<string name="uw8_stop_waiting_confirm">待機をやめる</string>
 	<string name="uw8_stop_waiting_subtitle_pin">これらのコインを解除するには、ウォレットの PIN を入力してください。</string>
 	<string name="uw8_stop_waiting_subtitle_password">これらのコインを解除するには、ウォレットのパスワードを入力してください。</string>

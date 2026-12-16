@@ -3544,7 +3544,6 @@
 	<string name="uw8_cannot_stop_waiting">Това плащане не може да бъде освободено. Възможно е вече да е в мрежата или да е на по-малко от час.</string>
 	<string name="uw8_stop_waiting">Спри да чакаш това плащане</string>
 	<string name="uw8_stop_waiting_title">Спиране на чакането?</string>
-	<string name="uw8_stop_waiting_body">Портфейлът не е видял това плащане в мрежата. Ако спреш да чакаш, монетите му могат да бъдат похарчени отново. Ако плащането все пак мине по-късно, повторното харчене на тези монети може да доведе до двойно плащане.</string>
 	<string name="uw8_stop_waiting_confirm">Спри чакането</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Въведи PIN на портфейлите, за да освободиш тези монети.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Въведи паролата на портфейлите, за да освободиш тези монети.</string>

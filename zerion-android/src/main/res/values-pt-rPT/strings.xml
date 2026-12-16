@@ -3628,7 +3628,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="uw8_cannot_stop_waiting">Este pagamento não pode ser libertado. Pode já estar na rede, ou ter menos de uma hora.</string>
 	<string name="uw8_stop_waiting">Deixar de esperar por este pagamento</string>
 	<string name="uw8_stop_waiting_title">Deixar de esperar?</string>
-	<string name="uw8_stop_waiting_body">A carteira não viu este pagamento na rede. Se deixar de esperar, as moedas dele poderão ser gastas de novo. Se o pagamento ainda for concluído mais tarde, gastar estas moedas de novo pode pagar duas vezes.</string>
 	<string name="uw8_stop_waiting_confirm">Deixar de esperar</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Introduza o PIN das carteiras para libertar estas moedas.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Introduza a palavra-passe das carteiras para libertar estas moedas.</string>

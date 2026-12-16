@@ -3549,7 +3549,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="uw8_cannot_stop_waiting">Kjo pagesë nuk mund të lirohet. Mund të jetë tashmë në rrjet, ose të jetë më e re se një orë.</string>
 	<string name="uw8_stop_waiting">Reshto pritjen për këtë pagesë</string>
 	<string name="uw8_stop_waiting_title">Të reshtet pritja?</string>
-	<string name="uw8_stop_waiting_body">Portofoli nuk e ka parë këtë pagesë në rrjet. Nëse reshton pritjen, monedhat e saj mund të shpenzohen sërish. Nëse pagesa kalon më vonë prapë, shpenzimi i këtyre monedhave sërish mund të paguajë dy herë.</string>
 	<string name="uw8_stop_waiting_confirm">Reshto pritjen</string>
 	<string name="uw8_stop_waiting_subtitle_pin">Shkruaj PIN-in e portofoleve për të liruar këto monedha.</string>
 	<string name="uw8_stop_waiting_subtitle_password">Shkruaj fjalëkalimin e portofoleve për të liruar këto monedha.</string>

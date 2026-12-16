@@ -3552,7 +3552,6 @@
 	<string name="uw8_cannot_stop_waiting">این پرداخت را نمی‌توان آزاد کرد. ممکن است از قبل در شبکه باشد یا کمتر از یک ساعت از آن گذشته باشد.</string>
 	<string name="uw8_stop_waiting">متوقف کردن انتظار برای این پرداخت</string>
 	<string name="uw8_stop_waiting_title">انتظار متوقف شود؟</string>
-	<string name="uw8_stop_waiting_body">کیف پول این پرداخت را در شبکه ندیده است. اگر انتظار را متوقف کنید، کوین‌های آن دوباره قابل خرج می‌شوند. اگر پرداخت بعداً باز هم انجام شود، خرج دوبارهٔ این کوین‌ها ممکن است دو بار پرداخت شود.</string>
 	<string name="uw8_stop_waiting_confirm">توقف انتظار</string>
 	<string name="uw8_stop_waiting_subtitle_pin">برای آزاد کردن این کوین‌ها، پین کیف پول‌ها را وارد کنید.</string>
 	<string name="uw8_stop_waiting_subtitle_password">برای آزاد کردن این کوین‌ها، رمز عبور کیف پول‌ها را وارد کنید.</string>
