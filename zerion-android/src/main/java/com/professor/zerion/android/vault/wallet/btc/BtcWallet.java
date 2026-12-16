@@ -766,9 +766,9 @@ public class BtcWallet {
 			long total = balance[0];
 			long[] silentHeld = {0};
 			scanHost[0] = scanUsed[0] == null ? "" : scanUsed[0].host;
-			Set<String> reserved = reconcilePending(c, utxos, scanHost[0],
-					scanUsed[0] == null ? "" : keyOf(scanUsed[0]), silentHeld,
-					later);
+			Set<String> reserved = reconcilePending(c, utxos, history,
+					scanHost[0], scanUsed[0] == null ? "" : keyOf(scanUsed[0]),
+					silentHeld, later);
 			long heldSat = silentHeld[0];
 			if (!reserved.isEmpty()) {
 				List<OwnedUtxo> spendable = new ArrayList<>();
@@ -982,8 +982,8 @@ public class BtcWallet {
 	}
 
 	private Set<String> reconcilePending(ElectrumRpc c, List<OwnedUtxo> live,
-			String scanHost, String scanKey, long[] silentHeld,
-			List<PendingTx> later) {
+			List<ElectrumClient.HistItem> history, String scanHost,
+			String scanKey, long[] silentHeld, List<PendingTx> later) {
 		List<PendingTx> all = pendingLog.all();
 		Set<String> reserved = new java.util.HashSet<>();
 		if (all.isEmpty()) {
@@ -1016,6 +1016,22 @@ public class BtcWallet {
 				}
 			}
 			if (!anyInputStillLive) {
+				if (!PendingTx.SETTLED.equals(p.state) && isDeposit(p)) {
+					Integer height = historyHeight(history, p.txid);
+					if (height == null) {
+						Boolean known = lookup(c, p.txid);
+						if (Boolean.FALSE.equals(known)) {
+							safePut(p.withoutMisses().withState(PendingTx.FAILED));
+						} else if (Boolean.TRUE.equals(known)) {
+							onSeen(p);
+						}
+						continue;
+					}
+					if (height <= 0) {
+						onSeen(p);
+						continue;
+					}
+				}
 				if (!PendingTx.SETTLED.equals(p.state)) {
 					safePut(p.withoutMisses().withState(PendingTx.SETTLED));
 				}
@@ -1034,6 +1050,56 @@ public class BtcWallet {
 		lastUnspentAt = now;
 		lastUnspentHost = scanKey;
 		return reserved;
+	}
+
+	private static boolean isDeposit(PendingTx p) {
+		return p.rawHex != null && !p.rawHex.isEmpty()
+				&& BtcTx.carriesData(p.rawHex);
+	}
+
+	@Nullable
+	private static Integer historyHeight(List<ElectrumClient.HistItem> history,
+			String txid) {
+		Integer found = null;
+		for (ElectrumClient.HistItem h : history) {
+			if (!h.txHash.equalsIgnoreCase(txid)) continue;
+			found = found == null ? h.height : Math.min(found, h.height);
+		}
+		return found;
+	}
+
+	public boolean mayHaveBroadcast(String txid) {
+		try {
+			for (PendingTx p : pendingLog.allOrThrow()) {
+				if (p.txid.equalsIgnoreCase(txid)
+						&& !PendingTx.FAILED.equals(p.state)) {
+					return true;
+				}
+			}
+			return false;
+		} catch (Exception unreadable) {
+			return true;
+		}
+	}
+
+	public Set<String> openDepositTxids() {
+		Set<String> out = new java.util.HashSet<>();
+		for (PendingTx p : pendingLog.all()) {
+			if (p.isUnconfirmed() && isDeposit(p)) {
+				out.add(p.txid.toLowerCase(java.util.Locale.ROOT));
+			}
+		}
+		return out;
+	}
+
+	public Set<String> goneDepositTxids() {
+		Set<String> out = new java.util.HashSet<>();
+		for (PendingTx p : pendingLog.all()) {
+			if (PendingTx.FAILED.equals(p.state) && isDeposit(p)) {
+				out.add(p.txid.toLowerCase(java.util.Locale.ROOT));
+			}
+		}
+		return out;
 	}
 
 	private boolean reconcileSilent(ElectrumRpc c, PendingTx p, long now,

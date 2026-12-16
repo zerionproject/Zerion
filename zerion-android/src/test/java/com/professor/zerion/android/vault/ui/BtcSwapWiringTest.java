@@ -82,8 +82,10 @@ public class BtcSwapWiringTest {
 		String vm = read("VaultViewModel.java");
 		String drop = body(vm, "void dropReviewedPlans()");
 		assertTrue(drop.contains("depositGate.clear()"));
-		assertTrue(drop.contains("btcSwapReview.postValue(null)"));
-		assertTrue(drop.contains("btcSwapDestination.postValue(null)"));
+		assertFalse(drop.contains("btcSwapReview.postValue("));
+		assertFalse(drop.contains("btcSwapDestination.postValue("));
+		assertFalse(drop.contains("swapEthTargets.postValue("));
+		assertFalse(drop.contains("swapBtcTargets.postValue("));
 		assertTrue(body(vm, "public void closeBtcWallet()")
 				.contains("dropReviewedPlans()"));
 		assertTrue(body(vm, "public void cancelSwapDeposit()")
@@ -95,6 +97,56 @@ public class BtcSwapWiringTest {
 				.contains("closeSwapReview()"));
 		assertTrue(body(fragment, "private void leaveSection()")
 				.contains("closeSwapScreens()"));
+		String show = body(fragment, "private void showSwapReview(");
+		assertTrue(show.contains("viewModel.pendingSwapDeposit()"));
+		assertTrue(show.contains("pending.fingerprint.equals(r.fingerprint)"));
+		assertTrue(show.contains("swapQuotePending = false"));
+	}
+
+	@Test
+	public void preparingADepositNeverScansUnderTheWalletMonitor()
+			throws Exception {
+		String vm = read("VaultViewModel.java");
+		String prepare = body(vm, "public void prepareSwapDeposit(");
+		assertFalse(prepare.contains(".scan()"));
+		assertFalse(prepare.contains("scanLight()"));
+		assertTrue(prepare.contains("w.cachedScan()"));
+		assertTrue(prepare.indexOf("w.cachedScan()")
+				< prepare.indexOf("quoteBitcoin("));
+	}
+
+	@Test
+	public void aBroadcastDepositIsNeverReportedAsFailed() throws Exception {
+		String vm = read("VaultViewModel.java");
+		String auth = body(vm, "public void authorizeSwapDeposit(");
+		int sign = auth.indexOf("signDeposit(");
+		String after = auth.substring(sign);
+		int sent = after.indexOf("Stage.SENT");
+		String broadcastTail = after.substring(sent,
+				after.indexOf("} catch (Throwable e) {", sent));
+		assertFalse(broadcastTail.contains("Stage.NOT_SENT"));
+		assertFalse(broadcastTail.contains("BtcSendOutcome.FAILED"));
+		assertTrue(broadcastTail.contains("BtcSendOutcome.SENT"));
+		assertTrue(broadcastTail.contains("afterSwapBroadcast("));
+		assertTrue(after.contains("mayHaveBroadcast(plan.txid)"));
+		assertTrue(auth.contains("finally"));
+		assertTrue(auth.contains("if (!posted[0])"));
+		String tail = body(vm, "private void afterSwapBroadcast(");
+		assertTrue(tail.contains("catch (Throwable ignored)"));
+	}
+
+	@Test
+	public void goneDepositsReachTheSwapJournalAndStopWaitingWarns()
+			throws Exception {
+		String vm = read("VaultViewModel.java");
+		String note = body(vm, "private void noteSwapDeposits(");
+		assertTrue(note.contains("goneDepositTxids()"));
+		assertTrue(note.contains("markBitcoinDepositsGone("));
+		assertTrue(body(vm, "private void scanOpenBtc(")
+				.contains("noteSwapDeposits(w)"));
+		String fragment = read("VaultWalletFragment.java");
+		assertTrue(body(fragment, "private void confirmStopWaiting(")
+				.contains("R.string.wallet_swap_stop_waiting_body"));
 	}
 
 	@Test

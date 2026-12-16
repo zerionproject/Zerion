@@ -406,6 +406,57 @@ public class ThorBitcoinSwapTest {
 	}
 
 	@Test
+	public void aGoneDepositMovesItsSwapToNotSent() throws Exception {
+		ThorSwapService.BitcoinReview r = quote();
+		moveOn();
+		service.recheckBitcoin(r, 12);
+		SwapJournal.Record record = service.recordBitcoinDeposit(r, TXID);
+		assertTrue(service.settleBitcoinDeposit(record, SwapJournal.Stage.SENT));
+		SwapJournal j = service.readJournal(rig.walletId());
+		j = j.put(new SwapJournal.Record("seen", 1L, BTC_WALLET, rig.walletId(),
+				ThorAsset.BTC, ThorAsset.ETH, BigInteger.ONE, BigInteger.ONE,
+				BigInteger.ONE, EthSwapRig.OWN.toLowerHex(), "=:e:x",
+				ThorFake.BTC_VAULT, ThorFake.NOW + 900,
+				Collections.singletonList(TXID), SwapJournal.Stage.OBSERVED, ""));
+		j = j.put(new SwapJournal.Record("eth", 1L, rig.walletId(), TARGET,
+				ThorAsset.ETH, ThorAsset.USDT, TENTH, BigInteger.ONE,
+				BigInteger.ONE, EthSwapRig.DEST.toLowerHex(), "=:x",
+				ThorFake.VAULT, ThorFake.NOW + 900,
+				Collections.singletonList(TXID), SwapJournal.Stage.SENT, ""));
+		service.writeJournal(rig.walletId(), j);
+		String other = TXID.replace('9', '8');
+		assertEquals(0, service.markBitcoinDepositsGone(rig.walletId(),
+				Collections.singletonList(other)));
+		assertEquals(1, service.markBitcoinDepositsGone(rig.walletId(),
+				Collections.singletonList(TXID.toUpperCase())));
+		SwapJournal after = service.readJournal(rig.walletId());
+		assertEquals(SwapJournal.Stage.NOT_SENT, after.find(record.id).stage);
+		assertEquals(SwapJournal.Stage.OBSERVED, after.find("seen").stage);
+		assertEquals(SwapJournal.Stage.SENT, after.find("eth").stage);
+		assertEquals(0, service.markBitcoinDepositsGone(rig.walletId(),
+				Collections.singletonList(TXID)));
+	}
+
+	@Test
+	public void aSettleThatCannotBeStoredReportsInsteadOfThrowing()
+			throws Exception {
+		ThorSwapService.BitcoinReview r = quote();
+		moveOn();
+		service.recheckBitcoin(r, 12);
+		SwapJournal.Record record = service.recordBitcoinDeposit(r, TXID);
+		SwapJournal.Record unstorable = new SwapJournal.Record(record.id,
+				record.createdAt, record.fromWalletId, TARGET, record.from,
+				record.to, record.amountNative, record.expectedOut,
+				record.minimumOut, record.destination, record.memo,
+				record.vault, record.expiry, record.depositHashes,
+				record.stage, record.outHash);
+		assertFalse(service.settleBitcoinDeposit(unstorable,
+				SwapJournal.Stage.SENT));
+		assertTrue(service.settleBitcoinDeposit(record,
+				SwapJournal.Stage.SENT));
+	}
+
+	@Test
 	public void fullJournalRefusesTheDepositRecord() throws Exception {
 		SwapJournal j = SwapJournal.empty();
 		for (int i = 0; i < SwapJournal.MAX_RECORDS; i++) {

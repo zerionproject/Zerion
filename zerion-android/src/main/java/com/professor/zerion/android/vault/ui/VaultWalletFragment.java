@@ -855,7 +855,9 @@ public class VaultWalletFragment extends BaseFragment {
 		if (!isAdded()) return;
 		track(new SecureAlertDialogBuilder(requireContext())
 				.setTitle(R.string.uw8_stop_waiting_title)
-				.setMessage(R.string.uw10_stop_waiting_body)
+				.setMessage(viewModel.isSwapDeposit(txid)
+						? R.string.wallet_swap_stop_waiting_body
+						: R.string.uw10_stop_waiting_body)
 				.setPositiveButton(R.string.uw8_stop_waiting_confirm, (d, w) ->
 						promptStopWaitingAuth(txid))
 				.setNegativeButton(android.R.string.cancel, null)
@@ -2820,8 +2822,10 @@ public class VaultWalletFragment extends BaseFragment {
 	private void showSwapReview(VaultViewModel.BtcSwapReview r) {
 		swapQuotePending = false;
 		VaultSecureScreen form = swapForm;
+		BtcWallet.DepositPlan pending = viewModel.pendingSwapDeposit();
 		if (!isAdded() || !viewModel.walletSessionValid() || form == null
-				|| !form.dialog.isShowing()
+				|| !form.dialog.isShowing() || pending == null
+				|| !pending.fingerprint.equals(r.fingerprint)
 				|| (swapReview != null && swapReview.isOpen())) {
 			viewModel.cancelSwapDeposit();
 			return;
@@ -2885,6 +2889,7 @@ public class VaultWalletFragment extends BaseFragment {
 				track(new SecureAlertDialogBuilder(requireContext())
 						.setTitle(R.string.eth_swap_stage_sent)
 						.setMessage(getString(R.string.eth_swap_bitcoin_sent)
+								+ (o.message == null ? "" : "\n\n" + o.message)
 								+ (o.txid == null ? "" : "\n\n" + o.txid))
 						.setPositiveButton(android.R.string.ok, null)
 						.create()).show();

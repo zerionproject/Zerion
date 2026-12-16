@@ -616,11 +616,64 @@ public final class ThorSwapService {
 		return record;
 	}
 
-	public SwapJournal.Record settleBitcoinDeposit(SwapJournal.Record record,
+	public boolean settleBitcoinDeposit(SwapJournal.Record record,
 			SwapJournal.Stage stage) {
-		SwapJournal.Record after = record.with(stage, record.depositHashes, "");
-		settle(record.toWalletId, after);
-		return after;
+		try {
+			SwapJournal.Record after = record.with(stage, record.depositHashes,
+					"");
+			update(record.toWalletId, j -> {
+				SwapJournal.Record cur = j.find(record.id);
+				if (cur != null && cur.stage != SwapJournal.Stage.PREPARED) {
+					return j;
+				}
+				return j.put(after);
+			});
+			return true;
+		} catch (Throwable notStored) {
+			return false;
+		}
+	}
+
+	public int markBitcoinDepositsGone(String walletId,
+			java.util.Collection<String> txids) throws Exception {
+		requireSection();
+		wallets.storedAddress(walletId);
+		java.util.Set<String> gone = new java.util.HashSet<>();
+		for (String t : txids) gone.add(t.toLowerCase(Locale.ROOT));
+		if (gone.isEmpty() || goneIn(readJournal(walletId), gone).isEmpty()) {
+			return 0;
+		}
+		int[] changed = {0};
+		update(walletId, j -> {
+			SwapJournal next = j;
+			for (SwapJournal.Record r : goneIn(j, gone)) {
+				next = next.put(r.with(SwapJournal.Stage.NOT_SENT,
+						r.depositHashes, r.outHash));
+				changed[0]++;
+			}
+			return next;
+		});
+		return changed[0];
+	}
+
+	private static List<SwapJournal.Record> goneIn(SwapJournal j,
+			java.util.Set<String> gone) {
+		List<SwapJournal.Record> out = new ArrayList<>();
+		for (SwapJournal.Record r : j.records()) {
+			if (r.from != ThorAsset.BTC) continue;
+			if (r.stage != SwapJournal.Stage.PREPARED
+					&& r.stage != SwapJournal.Stage.SENT
+					&& r.stage != SwapJournal.Stage.UNCLEAR) {
+				continue;
+			}
+			for (String h : r.depositHashes) {
+				if (gone.contains(h.toLowerCase(Locale.ROOT))) {
+					out.add(r);
+					break;
+				}
+			}
+		}
+		return out;
 	}
 
 	static String bitcoinDestination(@Nullable String address)
