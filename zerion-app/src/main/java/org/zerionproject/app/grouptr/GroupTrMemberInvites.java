@@ -1066,7 +1066,12 @@ class GroupTrMemberInvites {
 			}
 			byte[] inviteePub = keyed ? db.transactionWithNullableResult(true,
 					txn -> host.keyOf(txn, s, invitee)) : identity;
-			if (inviteePub != null && (Arrays.equals(inviteePub, localPub)
+			boolean underIncognitoName = inviteePub != null
+					&& !Arrays.equals(inviteePub, localPub)
+					&& GroupTrManagerImpl.listedUnderIncognitoName(s,
+					inviteePub);
+			if (inviteePub != null && !underIncognitoName
+					&& (Arrays.equals(inviteePub, localPub)
 					|| Arrays.equals(inviteePub, s.getCreatorPubKey())
 					|| listed(s, inviteePub))) {
 				return;
@@ -1110,6 +1115,7 @@ class GroupTrMemberInvites {
 					&& !sent.containsKey(inviteeHex)) {
 				throw unavailable();
 			}
+			if (underIncognitoName) return;
 			byte[] signed = offerSignedInput(groupId, localPub,
 					keyed ? NO_INVITEE : identity, s.getCreatorPubKey(), now,
 					s.getName(), s.getSalt(), s.getCreatorName(), creatorMlDsa,

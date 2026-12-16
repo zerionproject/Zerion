@@ -208,10 +208,9 @@ public class GroupTrAdminActivity extends ZerionActivity {
 				Set<org.zerionproject.core.api.contact.ContactId> bound =
 						new HashSet<>();
 				if (s != null) {
-					java.util.Map<String, org.zerionproject.core.api.contact
-							.ContactId> known =
-							groupTrManager.getMemberContacts(groupId);
-					if (known != null) bound.addAll(known.values());
+					bound.addAll(GroupTrSenderLabel.joinedByName(
+							groupTrManager.getMemberContacts(groupId),
+							s.getMembers()));
 				}
 				List<GroupTrMember> outOfReach = s == null
 						? new ArrayList<>()

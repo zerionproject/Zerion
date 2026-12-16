@@ -1956,6 +1956,18 @@ class GroupTrManagerImpl
 		return false;
 	}
 
+	static boolean listedUnderIncognitoName(GroupTrState s, byte[] pubKey) {
+		if (s.isDissolved()) return false;
+		for (GroupTrMember m : s.getMembers()) {
+			if (Arrays.equals(m.getPubKey(), pubKey)) {
+				String name = m.getName();
+				return name != null
+						&& GroupTrIncognitoNames.isIncognitoName(name.trim());
+			}
+		}
+		return false;
+	}
+
 	private void loadHistoryIntoCache(byte[] groupId) throws DbException {
 		String key = toHexString(groupId);
 		java.util.ArrayDeque<GroupTrPost> q = posts.queueFor(key);
@@ -2739,13 +2751,24 @@ class GroupTrManagerImpl
 			throw new GroupTrAuthException(
 					GroupTrAuthException.Reason.CONTACT_MUST_UPDATE);
 		}
-		if (bound != null && isMemberOrCreator(s, bound)) return;
+		boolean underIncognitoName = bound != null
+				&& listedUnderIncognitoName(s, bound);
+		if (bound != null && isMemberOrCreator(s, bound)
+				&& !underIncognitoName) {
+			return;
+		}
 		if (s.getMembers().size() >= GroupTrConstants.MAX_GROUP_MEMBERS) {
 			throw new GroupTrAuthException(
 					GroupTrAuthException.Reason.GROUP_FULL);
 		}
 		requireSendableName(s);
 		long timestamp = clock.currentTimeMillis();
+		if (underIncognitoName) {
+			byte[] known = c.getAuthor().getPublicKey().getEncoded();
+			db.transaction(false, txn -> persistInviteSent(txn, groupId,
+					contactId, known, contactName, timestamp));
+			return;
+		}
 		GroupTrKeys.Own own = keys.own(groupId);
 		if (own == null) {
 			throw new GroupTrAuthException(

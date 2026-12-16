@@ -243,9 +243,9 @@ public class GroupTrInviteMembersActivity extends ZerionActivity
 				state = groupTrManager.getGroup(groupId);
 				boolean groupKeys = state != null && state.usesGroupKeys();
 				if (groupKeys) {
-					java.util.Map<String, ContactId> bound =
-							groupTrManager.getMemberContacts(groupId);
-					if (bound != null) members.addAll(bound.values());
+					members.addAll(GroupTrSenderLabel.joinedByName(
+							groupTrManager.getMemberContacts(groupId),
+							state.getMembers()));
 				}
 				for (Contact c : contacts) {
 					if (memberMode && !groupTrManager.canReceiveMemberInvite(

@@ -242,11 +242,16 @@ public class GroupTrListFragment extends BaseFragment
 		Map<String, org.zerionproject.core.api.contact.ContactId> bound =
 				groupTrManager.getMemberContacts(s.getGroupId());
 		if (bound == null) return names;
+		java.util.Set<String> incognito =
+				GroupTrSenderLabel.joinedIncognito(s.getMembers());
 		for (Map.Entry<String, org.zerionproject.core.api.contact.ContactId> e
 				: bound.entrySet()) {
 			String name = contacts.get(CONTACT_PREFIX
 					+ e.getValue().getInt());
-			if (name != null) names.put(e.getKey(), name);
+			if (name != null) {
+				GroupTrSenderLabel.putContactName(names, incognito,
+						e.getKey(), name);
+			}
 		}
 		return names;
 	}

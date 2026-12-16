@@ -5,6 +5,7 @@ import org.briarproject.nullsafety.NotNullByDefault;
 import org.zerionproject.app.api.grouptr.GroupTrIncognitoNames;
 import org.zerionproject.app.api.grouptr.GroupTrMember;
 import org.zerionproject.app.api.grouptr.GroupTrPost;
+import org.zerionproject.core.api.contact.ContactId;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -54,6 +55,17 @@ final class GroupTrSenderLabel {
 					SenderText.name(m.getName()))) {
 				out.add(hex(m.getPubKey()));
 			}
+		}
+		return out;
+	}
+
+	static Set<ContactId> joinedByName(@Nullable Map<String, ContactId> bound,
+			List<GroupTrMember> members) {
+		Set<ContactId> out = new HashSet<>();
+		if (bound == null) return out;
+		Set<String> incognito = joinedIncognito(members);
+		for (Map.Entry<String, ContactId> e : bound.entrySet()) {
+			if (!incognito.contains(e.getKey())) out.add(e.getValue());
 		}
 		return out;
 	}
