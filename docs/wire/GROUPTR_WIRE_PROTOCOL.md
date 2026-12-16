@@ -2027,9 +2027,15 @@ above, words from the fixed lists) shows that name, marked as incognito, with
 the key fingerprint, and not the name it holds for that key in its own
 contact list. There is no flag on the wire: the name is the signal, and the
 post signature covers it. A receiver before version 11 shows the post as
-before, the name it knows for the key followed by the posting name. A user who
-types a name of this form as an ordinary per group name is shown the same
-way.
+before, the name it knows for the key followed by the posting name. From
+3.0.20 the incognito form is shown only for a member who joined under that
+generated name; a member known by another name is shown by it even when it
+posts under a name of this form, and Android refuses such an alias at input.
+An incognito accept (55 or 56) whose name is not a generated name is refused
+on receive. A contact who joined incognito is never shown by the viewer's
+contact name for it, on any screen, and is listed as an ordinary contact in
+the invite picker; inviting it again records an invitation and sends
+nothing.
 
 Incognito hides the account name. In a group with member keys the members
 also never see the account key, only a member key of that group; a member

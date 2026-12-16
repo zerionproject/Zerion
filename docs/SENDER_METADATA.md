@@ -75,7 +75,7 @@ New in this version:
 | Group name | creator, at creation | 0 to 100 bytes; signed by the creator and bound to the group id | title, list row, invitations | the words; cleaned and capped at display |
 | Creator name | creator | 1 to 50 bytes, signed | invitations, waiting banner | the words; cleaned and wrapped at display |
 | Member name | joiner, or the creator when adding | 1 to 256 bytes | labels, admin screens | the words; cleaned at display |
-| Name on a post | any member | 0 to 256 bytes, signed | shown next to the verified name | an alias; a name that looks like a generated incognito name is shown as incognito |
+| Name on a post | any member | 0 to 256 bytes, signed | shown next to the verified name | an alias; an alias that looks like a generated incognito name is refused at input, and a member known by another name is always shown by that name |
 | Post text | any member | length | bubble, quotes, pinned banner, list preview | the words; cleaned at display |
 | Post time | any member | not more than 24 hours ahead | order, time label, list order | backdating; future dates are now corrected to arrival plus 5 minutes |
 | Post delete | the author | signature, own posts only | removes the post | timing |
@@ -129,13 +129,9 @@ Checked in this version:
 
 These are still up to the sender and are not changed here:
 
-- The channel description is shown on the channel settings screen without the cleaner. The name of the same channel is cleaned everywhere.
 - A private message can be dated at any earlier time. A delayed message and a backdated one look the same to the receiver.
 - The 24 hour edit window compares two times that both come from the sender's clock.
-- When you accept a contact request, the nickname field is filled in with the name the requester chose. It is cleaned when you save it, but it is still the requester's choice unless you change it.
-- A group member can pick a post name that looks like a generated incognito name. The post is then labelled as incognito instead of with the verified name the receiver knows.
-- Voice memos in private chats are sent in the older message form, which carries no disappearing timer. The memo itself therefore never disappears, and the receiving phone switches its disappearing messages setting for that chat off, as it does for any message without a timer. Fixing this needs a change on the sending side together with the timer code.
-- Channel post expiry and post times are trusted from the channel owner, who also controls the channel. A very large expiry value can add up past the largest number and make a post look expired at once.
+- Channel post times are trusted from the channel owner, who also controls the channel. From 3.0.20 a post lifetime below zero or above thirty days is refused on arrival, and expiry times are worked out without overflow.
 - A group settings record and a group pin are ordered by their own signed time, which is not checked against the clock.
 - Group invitations and introduction notices in a private chat are still shown and sorted at the time the sender gave them; only private messages and link previews get the arrival correction.
 - Private messages that arrived before this version were stored without an arrival time, so a message dated ahead before the upgrade keeps its sender time in the chat and the chat list. Because nothing more than 24 hours ahead was accepted, such a time is in the past at most a day later.
