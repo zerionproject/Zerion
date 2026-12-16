@@ -1,13 +1,13 @@
 package com.professor.zerion.android.vault.wallet.btc;
 
+import org.bouncycastle.crypto.digests.SHA512Digest;
+import org.bouncycastle.crypto.macs.HMac;
+import org.bouncycastle.crypto.params.KeyParameter;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
-
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 
 @NotNullByDefault
 public final class Bip39Seed {
@@ -94,7 +94,7 @@ public final class Bip39Seed {
 		return word.length() - len;
 	}
 
-	static byte[] fromMnemonic(char[] words) throws GeneralSecurityException {
+	public static byte[] fromMnemonic(char[] words) throws GeneralSecurityException {
 		byte[] password = normalizedBytes(words);
 		try {
 			return pbkdf2HmacSha512(password, SALT, ROUNDS, SEED_BYTES);
@@ -128,31 +128,38 @@ public final class Bip39Seed {
 	}
 
 	private static byte[] pbkdf2HmacSha512(byte[] password, byte[] salt,
-			int rounds, int length) throws GeneralSecurityException {
-		Mac mac = Mac.getInstance("HmacSHA512");
-		mac.init(new SecretKeySpec(password, "HmacSHA512"));
-		int hLen = mac.getMacLength();
-		int blocks = (length + hLen - 1) / hLen;
-		byte[] out = new byte[blocks * hLen];
+			int rounds, int length) {
+		HMac mac = new HMac(new SHA512Digest());
+		KeyParameter key = new KeyParameter(password);
+		int hLen = mac.getMacSize();
+		byte[] out = new byte[((length + hLen - 1) / hLen) * hLen];
 		byte[] u = new byte[hLen];
 		byte[] t = new byte[hLen];
-		for (int block = 1; block <= blocks; block++) {
-			mac.update(salt);
-			mac.update(new byte[] {(byte) (block >>> 24), (byte) (block >>> 16),
-					(byte) (block >>> 8), (byte) block});
-			mac.doFinal(u, 0);
-			System.arraycopy(u, 0, t, 0, hLen);
-			for (int i = 1; i < rounds; i++) {
-				mac.update(u);
+		try {
+			mac.init(key);
+			int blocks = out.length / hLen;
+			for (int block = 1; block <= blocks; block++) {
+				mac.update(salt, 0, salt.length);
+				mac.update((byte) (block >>> 24));
+				mac.update((byte) (block >>> 16));
+				mac.update((byte) (block >>> 8));
+				mac.update((byte) block);
 				mac.doFinal(u, 0);
-				for (int j = 0; j < hLen; j++) t[j] ^= u[j];
+				System.arraycopy(u, 0, t, 0, hLen);
+				for (int i = 1; i < rounds; i++) {
+					mac.update(u, 0, hLen);
+					mac.doFinal(u, 0);
+					for (int j = 0; j < hLen; j++) t[j] ^= u[j];
+				}
+				System.arraycopy(t, 0, out, (block - 1) * hLen, hLen);
 			}
-			System.arraycopy(t, 0, out, (block - 1) * hLen, hLen);
+			return Arrays.copyOf(out, length);
+		} finally {
+			Arrays.fill(key.getKey(), (byte) 0);
+			mac.init(new KeyParameter(new byte[hLen]));
+			Arrays.fill(u, (byte) 0);
+			Arrays.fill(t, (byte) 0);
+			Arrays.fill(out, (byte) 0);
 		}
-		Arrays.fill(u, (byte) 0);
-		Arrays.fill(t, (byte) 0);
-		byte[] seed = Arrays.copyOf(out, length);
-		Arrays.fill(out, (byte) 0);
-		return seed;
 	}
 }

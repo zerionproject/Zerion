@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient"
+	android:orientation="vertical">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingHorizontal="16dp"
+		android:paddingVertical="8dp">
+
+		<ImageButton
+			android:id="@+id/eth_receive_back"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:background="@drawable/bg_circle_button"
+			android:contentDescription="@string/abc_action_bar_up_description"
+			android:padding="13dp"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_arrow_back"
+			app:tint="?attr/zerionColorOnSurface" />
+
+		<View
+			android:layout_width="0dp"
+			android:layout_height="1dp"
+			android:layout_weight="1" />
+
+		<TextView
+			style="@style/Zerion.Vault.Pill"
+			android:layout_marginStart="12dp"
+			android:text="@string/eth_receive_pill" />
+
+	</LinearLayout>
+
+	<ScrollView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center_horizontal"
+			android:orientation="vertical"
+			android:paddingHorizontal="16dp"
+			android:paddingBottom="16dp">
+
+			<TextView
+				style="@style/Zerion.Vault.ScreenTitle"
+				android:layout_marginBottom="16dp"
+				android:paddingHorizontal="4dp"
+				android:text="@string/eth_receive_title" />
+
+			<FrameLayout
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:background="@drawable/bg_qr_card"
+				android:padding="12dp">
+
+				<ImageView
+					android:id="@+id/eth_receive_qr"
+					android:layout_width="220dp"
+					android:layout_height="220dp"
+					android:contentDescription="@string/vt_receive_qr_label" />
+
+			</FrameLayout>
+
+			<LinearLayout
+				style="@style/Zerion.Vault.Card"
+				android:layout_marginTop="16dp"
+				android:paddingBottom="8dp">
+
+				<TextView
+					style="@style/Zerion.Vault.Kicker.Accent"
+					android:layout_width="match_parent"
+					android:text="@string/eth_receive_address_label" />
+
+				<TextView
+					android:id="@+id/eth_receive_address"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="8dp"
+					android:fontFamily="@font/plex_mono_regular"
+					android:minHeight="48dp"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorOnSurface"
+					android:textIsSelectable="true" />
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="8dp"
+					android:orientation="horizontal">
+
+					<com.google.android.material.button.MaterialButton
+						android:id="@+id/eth_receive_copy"
+						style="@style/Zerion.Vault.Pillbutton"
+						android:layout_marginEnd="8dp"
+						android:minHeight="48dp"
+						android:text="@string/eth_copy"
+						app:icon="@drawable/ic_content_copy"
+						app:iconGravity="textStart" />
+
+					<com.google.android.material.button.MaterialButton
+						android:id="@+id/eth_receive_share"
+						style="@style/Zerion.Vault.Pillbutton"
+						android:minHeight="48dp"
+						android:text="@string/eth_share"
+						app:icon="@drawable/ic_share"
+						app:iconGravity="textStart" />
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+			<TextView
+				android:id="@+id/eth_receive_same_note"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="12dp"
+				android:paddingHorizontal="8dp"
+				android:text="@string/eth_same_address_note"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			<TextView
+				android:id="@+id/eth_receive_gas_note"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:paddingHorizontal="8dp"
+				android:text="@string/eth_gas_note_receive"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			<TextView
+				android:id="@+id/eth_receive_gas_warning"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:paddingHorizontal="8dp"
+				android:text="@string/eth_gas_warning"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="@color/zerion_warning_text"
+				android:visibility="gone" />
+
+		</LinearLayout>
+
+	</ScrollView>
+
+</LinearLayout>

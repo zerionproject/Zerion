@@ -16,6 +16,7 @@ import com.professor.zerion.android.vault.model.VaultItem;
 import com.professor.zerion.android.vault.util.BookmarkRules;
 import com.professor.zerion.android.vault.utils.SecureMemory;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
+import com.professor.zerion.android.vault.wallet.eth.EthWalletManager;
 import com.professor.zerion.android.vault.wallet.WalletFileWiper;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.WalletStore;
@@ -212,6 +213,8 @@ public class VaultViewModel extends AndroidViewModel {
 	@Nullable
 	private volatile java.util.Set<String> lastTxids;
 	@Nullable
+	private volatile EthWalletManager ethWallets;
+	@Nullable
 	private volatile Long lastBalance;
 	@Nullable
 	private volatile List<BtcWallet.TxSummary> lastSummaries;
@@ -245,6 +248,16 @@ public class VaultViewModel extends AndroidViewModel {
 				android.os.SystemClock::elapsedRealtime);
 		vaultManager.addLockListener(lockHook);
 		refreshVaultState();
+	}
+
+	@Inject
+	void useEthWallets(EthWalletManager manager) {
+		ethWallets = manager;
+	}
+
+	private boolean ethSectionOpen() {
+		EthWalletManager m = ethWallets;
+		return m != null && m.sectionUnlocked();
 	}
 
 	public LiveData<List<WalletRecord>> getWallets() {
@@ -1041,6 +1054,8 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	public void resetWalletSession() {
+		com.professor.zerion.android.vault.wallet.WalletLockHooks
+				.invalidateAll();
 		btcSection.close();
 		forgetHomeBalances(WalletCoin.BTC);
 		closeBtcWallet();
@@ -1072,6 +1087,7 @@ public class VaultViewModel extends AndroidViewModel {
 		Set<WalletCoin> open = java.util.EnumSet.noneOf(WalletCoin.class);
 		if (walletSessionValidChecked()) open.add(WalletCoin.BTC);
 		if (moneroSessionValidChecked()) open.add(WalletCoin.XMR);
+		if (ethSectionOpen()) open.add(WalletCoin.ETH);
 		return open;
 	}
 
@@ -1617,7 +1633,7 @@ public class VaultViewModel extends AndroidViewModel {
 		long btcEpoch = btcHomeEpoch.get();
 		long xmrEpoch = xmrHomeEpoch.get();
 		long generation = vaultManager.getLockGeneration();
-		if (openSections().isEmpty()) {
+		if (openSections().isEmpty() && ethWallets == null) {
 			publishHomeRows(VaultHomeWallets.closed(), btcEpoch, xmrEpoch);
 			return;
 		}
@@ -1704,7 +1720,8 @@ public class VaultViewModel extends AndroidViewModel {
 			org.json.JSONObject settings = walletSettings.readIfPresent();
 			return VaultHomeWallets.rows(all, seen, settings,
 					VaultHomeWallets.fiatFrom(settings,
-							System.currentTimeMillis()), plain::contains, open);
+							System.currentTimeMillis()), plain::contains,
+					open);
 		} catch (Throwable e) {
 			return null;
 		}
@@ -4511,6 +4528,8 @@ public class VaultViewModel extends AndroidViewModel {
 
 	private void onVaultLocked() {
 		vaultLocks.incrementAndGet();
+		com.professor.zerion.android.vault.wallet.WalletLockHooks
+				.invalidateAll();
 		discardUnlockConfirmation();
 		resetWalletSections();
 		if (vaultManager.isLockedNow()) {
@@ -4523,6 +4542,8 @@ public class VaultViewModel extends AndroidViewModel {
 
 	@Override
 	protected void onCleared() {
+		com.professor.zerion.android.vault.wallet.WalletLockHooks
+				.invalidateAll();
 		vaultManager.removeLockListener(lockHook);
 		discardUnlockConfirmation();
 		super.onCleared();

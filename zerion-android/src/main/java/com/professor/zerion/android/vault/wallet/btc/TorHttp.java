@@ -14,6 +14,8 @@ import java.net.URI;
 import java.net.SocketTimeoutException;
 import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -21,6 +23,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
@@ -35,6 +38,10 @@ public final class TorHttp {
 	static final int MAX_HEADER = 16 * 1024;
 	static final int READ_TIMEOUT_MS = 45_000;
 	static final int RESPONSE_DEADLINE_MS = 120_000;
+	public static final int POST_MAX_BODY = 1024 * 1024;
+	public static final int POST_MAX_BODY_LARGE = 4 * 1024 * 1024;
+	static final int MAX_REQUEST_BODY = 1024 * 1024;
+	private static final String JSON = "application/json";
 
 	private static final Pattern STATUS_OK =
 			Pattern.compile("HTTP/1\\.[01] 200(?: [^\\r\\n]*)?");
@@ -87,6 +94,95 @@ public final class TorHttp {
 	@Nullable
 	static String get(String url, int socksPort, String isolationTag,
 			int readTimeoutMs, int deadlineMs) {
+		return fetch(url, null, MAX_BODY, socksPort, isolationTag,
+				readTimeoutMs, deadlineMs);
+	}
+
+	@Nullable
+	public static String postJson(String url, String body, int socksPort,
+			String isolationTag) {
+		return postJson(url, body, socksPort, isolationTag, POST_MAX_BODY);
+	}
+
+	@Nullable
+	public static String postJson(String url, String body, int socksPort,
+			String isolationTag, int maxResponseBody) {
+		return postJson(url, body, socksPort, isolationTag, maxResponseBody,
+				READ_TIMEOUT_MS, RESPONSE_DEADLINE_MS);
+	}
+
+	@Nullable
+	static String postJson(String url, String body, int socksPort,
+			String isolationTag, int maxResponseBody, int readTimeoutMs,
+			int deadlineMs) {
+		if (maxResponseBody <= 0 || maxResponseBody > POST_MAX_BODY_LARGE) {
+			return null;
+		}
+		byte[] payload = utf8(body);
+		if (payload == null || payload.length == 0
+				|| payload.length > MAX_REQUEST_BODY) {
+			return null;
+		}
+		return fetch(url, payload, maxResponseBody, socksPort, isolationTag,
+				readTimeoutMs, deadlineMs);
+	}
+
+	public static final class Posted {
+
+		public final boolean written;
+		@Nullable
+		public final String body;
+
+		Posted(boolean written, @Nullable String body) {
+			this.written = written;
+			this.body = body;
+		}
+	}
+
+	public static Posted postJsonReportingWrite(String url, String body,
+			int socksPort, String isolationTag, int maxResponseBody) {
+		if (maxResponseBody <= 0 || maxResponseBody > POST_MAX_BODY_LARGE) {
+			return new Posted(false, null);
+		}
+		byte[] payload = utf8(body);
+		if (payload == null || payload.length == 0
+				|| payload.length > MAX_REQUEST_BODY) {
+			return new Posted(false, null);
+		}
+		AtomicBoolean written = new AtomicBoolean(false);
+		String reply = fetch(url, payload, maxResponseBody, socksPort,
+				isolationTag, READ_TIMEOUT_MS, RESPONSE_DEADLINE_MS, written);
+		return new Posted(written.get(), reply);
+	}
+
+	@Nullable
+	private static byte[] utf8(String s) {
+		try {
+			ByteBuffer b = StandardCharsets.UTF_8.newEncoder()
+					.onMalformedInput(CodingErrorAction.REPORT)
+					.onUnmappableCharacter(CodingErrorAction.REPORT)
+					.encode(CharBuffer.wrap(s));
+			byte[] out = new byte[b.remaining()];
+			b.get(out);
+			return out;
+		} catch (CharacterCodingException e) {
+			return null;
+		}
+	}
+
+	@Nullable
+	private static String fetch(String url, @Nullable byte[] postBody,
+			int maxBody, int socksPort, String isolationTag,
+			int readTimeoutMs, int deadlineMs) {
+		return fetch(url, postBody, maxBody, socksPort, isolationTag,
+				readTimeoutMs, deadlineMs, null);
+	}
+
+	@Nullable
+	private static String fetch(String url, @Nullable byte[] postBody,
+			int maxBody, int socksPort, String isolationTag,
+			int readTimeoutMs, int deadlineMs,
+			@Nullable AtomicBoolean written) {
 		if (socksPort <= 0) {
 			return null;
 		}
@@ -112,7 +208,8 @@ public final class TorHttp {
 					() -> closeQuietly(socket), deadlineMs,
 					TimeUnit.MILLISECONDS);
 			try {
-				return exchange(socket, target, readTimeoutMs, deadlineMs);
+				return exchange(socket, target, postBody, maxBody,
+						readTimeoutMs, deadlineMs, written);
 			} finally {
 				deadline.cancel(false);
 			}
@@ -125,7 +222,9 @@ public final class TorHttp {
 
 	@Nullable
 	private static String exchange(Socket socket, Target target,
-			int readTimeoutMs, int deadlineMs) throws IOException {
+			@Nullable byte[] postBody, int maxBody, int readTimeoutMs,
+			int deadlineMs, @Nullable AtomicBoolean written)
+			throws IOException {
 		String host = target.host;
 		Socket stream = socket;
 		if (target.https) {
@@ -141,14 +240,30 @@ public final class TorHttp {
 			stream = ssl;
 		}
 		OutputStream out = stream.getOutputStream();
-		String request = "GET " + target.path + " HTTP/1.0\r\n"
+		if (postBody == null) {
+			String request = "GET " + target.path + " HTTP/1.0\r\n"
+					+ "Host: " + host + "\r\n"
+					+ "Accept: application/json\r\n"
+					+ "Connection: close\r\n\r\n";
+			out.write(request.getBytes(StandardCharsets.US_ASCII));
+			out.flush();
+			return readResponse(stream, maxBody, readTimeoutMs, deadlineMs,
+					false);
+		}
+		String request = "POST " + target.path + " HTTP/1.0\r\n"
 				+ "Host: " + host + "\r\n"
-				+ "Accept: application/json\r\n"
+				+ "Content-Type: " + JSON + "\r\n"
+				+ "Accept: " + JSON + "\r\n"
+				+ "Content-Length: " + postBody.length + "\r\n"
 				+ "Connection: close\r\n\r\n";
-		out.write(request.getBytes(StandardCharsets.US_ASCII));
+		ByteArrayOutputStream whole = new ByteArrayOutputStream(
+				request.length() + postBody.length);
+		whole.write(request.getBytes(StandardCharsets.US_ASCII));
+		whole.write(postBody);
+		if (written != null) written.set(true);
+		out.write(whole.toByteArray());
 		out.flush();
-
-		return readResponse(stream, MAX_BODY, readTimeoutMs, deadlineMs);
+		return readResponse(stream, maxBody, readTimeoutMs, deadlineMs, true);
 	}
 
 	@Nullable
@@ -196,17 +311,28 @@ public final class TorHttp {
 
 	static String readResponse(Socket socket, int maxBody, int readTimeoutMs,
 			int deadlineMs) throws IOException {
+		return readResponse(socket, maxBody, readTimeoutMs, deadlineMs, false);
+	}
+
+	static String readResponse(Socket socket, int maxBody, int readTimeoutMs,
+			int deadlineMs, boolean requireJson) throws IOException {
 		return readResponse(new BufferedInputStream(new DeadlineInputStream(
-				socket, readTimeoutMs, deadlineMs)), maxBody);
+				socket, readTimeoutMs, deadlineMs)), maxBody, requireJson);
 	}
 
 	static String readResponse(InputStream in, int maxBody)
 			throws IOException {
+		return readResponse(in, maxBody, false);
+	}
+
+	static String readResponse(InputStream in, int maxBody,
+			boolean requireJson) throws IOException {
 		String[] lines = readHeader(in).split("\r\n", -1);
 		if (!STATUS_OK.matcher(lines[0]).matches()) {
 			throw new IOException("unexpected status");
 		}
 		long contentLength = -1;
+		String contentType = null;
 		for (int i = 1; i < lines.length; i++) {
 			String line = lines[i];
 			int colon = line.indexOf(':');
@@ -233,6 +359,17 @@ public final class TorHttp {
 				}
 				contentLength = length;
 			}
+			if (requireJson && name.equals("content-type")) {
+				if (contentType != null) {
+					throw new IOException("repeated content type");
+				}
+				contentType = value;
+			}
+		}
+		if (requireJson && (contentType == null
+				|| !contentType.split(";", -1)[0].trim()
+				.equalsIgnoreCase(JSON))) {
+			throw new IOException("not a json response");
 		}
 		if (contentLength > maxBody) {
 			throw new IOException("body too large");

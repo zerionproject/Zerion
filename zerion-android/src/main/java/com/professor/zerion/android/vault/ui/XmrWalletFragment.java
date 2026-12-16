@@ -323,6 +323,8 @@ public class XmrWalletFragment extends BaseFragment {
 						bitcoinRestore = restore;
 						gate.open(com.professor.zerion.android.vault.wallet
 								.WalletCoin.BTC);
+					} else if (WalletChooserScreen.COIN_ETHEREUM.equals(coin)) {
+						showNextFragment(EthWalletFragment.adding(restore));
 					} else if (restore) {
 						showImportDialog();
 					} else {

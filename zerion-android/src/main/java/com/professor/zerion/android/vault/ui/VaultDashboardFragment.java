@@ -34,6 +34,7 @@ public class VaultDashboardFragment extends BaseFragment {
 	private static final String STATE_WALLET_TARGET = "vt_wallet_target";
 	private static final String TARGET_BITCOIN = "bitcoin";
 	private static final String TARGET_MONERO = "monero";
+	private static final String TARGET_ETHEREUM = "ethereum";
 	private static final String TARGET_ADD = "add";
 	private static final String TARGET_CREATE_BITCOIN = "create-bitcoin";
 	private static final String TARGET_RESTORE_BITCOIN = "restore-bitcoin";
@@ -251,6 +252,11 @@ public class VaultDashboardFragment extends BaseFragment {
 			showChooser();
 			return;
 		}
+		if (TARGET_ETHEREUM.equals(target)) {
+			walletTarget = null;
+			showNextFragment(EthWalletFragment.newInstance());
+			return;
+		}
 		openSection(target);
 	}
 
@@ -277,11 +283,38 @@ public class VaultDashboardFragment extends BaseFragment {
 			View v = inflater.inflate(R.layout.vh_row_wallet, walletRows,
 					false);
 			bindWalletRow(v, row, now);
-			String target = row.coin == com.professor.zerion.android.vault
-					.wallet.WalletCoin.BTC ? TARGET_BITCOIN : TARGET_MONERO;
-			v.setOnClickListener(x -> openWallets(target));
+			bindRowAction(v, targetFor(row.coin), this::openWallets);
 			walletRows.addView(v);
 		}
+	}
+
+	@Nullable
+	static String targetFor(
+			com.professor.zerion.android.vault.wallet.WalletCoin coin) {
+		switch (coin) {
+			case BTC:
+				return TARGET_BITCOIN;
+			case XMR:
+				return TARGET_MONERO;
+			case ETH:
+				return TARGET_ETHEREUM;
+			default:
+				return null;
+		}
+	}
+
+	static void bindRowAction(View v, @Nullable String target,
+			java.util.function.Consumer<String> open) {
+		if (target != null) {
+			v.setOnClickListener(x -> open.accept(target));
+			return;
+		}
+		v.setClickable(false);
+		v.setLongClickable(false);
+		v.setFocusable(false);
+		v.setBackground(null);
+		View chevron = v.findViewById(R.id.vh_wallet_chevron);
+		if (chevron != null) chevron.setVisibility(View.GONE);
 	}
 
 	static void bindWalletRow(View v, VaultHomeWallets.Row row, long now) {
@@ -295,7 +328,7 @@ public class VaultDashboardFragment extends BaseFragment {
 		TextView balance = v.findViewById(R.id.vh_wallet_balance);
 		TextView fiat = v.findViewById(R.id.vh_wallet_fiat);
 		if (row.showsAmount()) {
-			balance.setText(VaultHomeWallets.amountText(row.coin, row.amount));
+			balance.setText(VaultHomeWallets.amountText(row));
 			balance.setVisibility(View.VISIBLE);
 		} else {
 			balance.setText("");
@@ -362,6 +395,9 @@ public class VaultDashboardFragment extends BaseFragment {
 					if (WalletChooserScreen.COIN_MONERO.equals(coin)) {
 						openSection(restore ? TARGET_RESTORE_MONERO
 								: TARGET_CREATE_MONERO);
+					} else if (WalletChooserScreen.COIN_ETHEREUM.equals(coin)) {
+						walletTarget = null;
+						showNextFragment(EthWalletFragment.adding(restore));
 					} else {
 						openSection(restore ? TARGET_RESTORE_BITCOIN
 								: TARGET_CREATE_BITCOIN);

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:id="@+id/eth_warning_text"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:layout_marginTop="10dp"
+	android:background="@drawable/bg_chat_banner"
+	android:drawablePadding="12dp"
+	android:gravity="center_vertical"
+	android:minHeight="48dp"
+	android:paddingHorizontal="16dp"
+	android:paddingVertical="10dp"
+	android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+	android:textColor="?attr/zerionColorOnSurface"
+	app:drawableStartCompat="@drawable/ic_warning"
+	app:drawableTint="?attr/zerionColorWarning" />

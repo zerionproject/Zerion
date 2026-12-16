@@ -1,12 +1,14 @@
-# Zerion Wallet Architecture (Account → ZVault → Wallet → BTC / XMR)
+# Zerion Wallet Architecture (Account → ZVault → Wallet → BTC / XMR / ETH)
 
 The top-level map of the wallet environment. It describes the behavior shared by
-both wallets — identity, password layering, storage, locking, network privacy,
-recovery, release — so the per-coin documents can focus on protocol specifics.
+the wallets (identity, password layering, storage, locking, network privacy,
+recovery, release), so the per-coin documents can focus on protocol specifics.
 This is derived from the current production code, not from historical plans.
 
 - Bitcoin specifics: `BTC_ARCHITECTURE.md`
 - Monero specifics: `XMR_ARCHITECTURE.md`
+- Ethereum and THORChain swap specifics (3.0.20 branch, not yet released):
+  [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md)
 - Non-negotiable invariants and threat model: `WALLET_SECURITY_INVARIANTS.md`
 - Native (Monero) JNI boundary: `XMR_JNI_CONTRACT.md`
 - Native supply chain: `packaging/monero-android/PROVENANCE.md` (Monero) and
@@ -21,7 +23,8 @@ Account (app) ─ vault master password ─▶ ZVault (VaultManager)
                                       Vault items (one per wallet seed)
                                           │  wallet id = immutable vault item id
                                           ├──▶ BTC wallet (bitcoinj / Electrum)
-                                          └──▶ XMR wallet (wallet2 / libzmonero.so)
+                                          ├──▶ XMR wallet (wallet2 / libzmonero.so)
+                                          └──▶ ETH wallet (Java / JSON-RPC, THORChain swaps)
 ```
 
 - **ZVault (`VaultManager`)** is the single encrypted store. It holds every
@@ -36,7 +39,8 @@ Account (app) ─ vault master password ─▶ ZVault (VaultManager)
 - **A wallet** is a vault item of type WALLET whose content is
   `[version][mnemonic]`, plus a settings namespace keyed by the wallet id. BTC
   derives keys with bitcoinj; XMR derives a native wallet2 wallet (see the
-  Store-1 model in `XMR_ARCHITECTURE.md`).
+  Store-1 model in `XMR_ARCHITECTURE.md`); ETH derives one BIP44 account at
+  `m/44'/60'/0'/0/0` with bitcoinj.
 
 ## Trust boundaries
 
@@ -48,6 +52,7 @@ Account (app) ─ vault master password ─▶ ZVault (VaultManager)
 | XMR section authenticated | The XMR section credential (separate from the vault password and from the BTC section credential) has been verified for this lock generation; the Monero wallet list opens and stored Monero balances are shown. The first time the Monero wallets are opened, a user who already has a BTC section credential enters it and a copy becomes the XMR section credential, which can then be changed on its own; the BTC section takes over the XMR section credential the same way when only that one exists, and a new one is set up only when neither exists. Each section keeps its open state in a small object whose lock is never held while the vault is asked, so the vault lock listener can always close it; the Monero state is shared by the whole app. |
 | XMR background (view-only) wallet open | Balance and incoming history sync over Tor with **no spend key in memory** (Store-1). Cannot spend. |
 | XMR spend wallet authenticated | The wallet password has opened the spend key for one transient session to build and relay exactly one transaction, then it is closed. |
+| ETH section authenticated | The ETH section credential (separate from the vault password and from the BTC and XMR section credentials, and set up on its own) has been verified for this lock generation; the Ethereum wallets read balances and history over Tor. Signing needs a fresh authorization for the exact reviewed plan (`EthSendGate`, valid 30 s, with the wallet password when the wallet has one), which also covers a THORChain swap deposit. |
 
 A vault lock increments a **lock generation**; every wallet session, send
 authorization and view is bound to the generation captured when it opened, so a
@@ -59,16 +64,16 @@ lock invalidates them all and unlocking the vault never implies wallet access.
   on-disk item directory. All per-wallet state (settings namespaces, XMR native
   files, spend journal, restore height, pending records, auth-token and journal
   ownership) is keyed to this id.
-- **The display name is mutable presentation metadata.** For both coins it is
+- **The display name is mutable presentation metadata.** For every coin it is
   stored in settings keyed to the wallet id (`settings.xmr.<id>.nm` /
-  `settings.btc.<id>.nm`) and is not part of any key derivation, path, native
+  `settings.btc.<id>.nm` / `settings.eth.<id>.nm`) and is not part of any key derivation, path, native
   filename, address fingerprint, journal or auth ownership. (The vault item's
   content is bound by AEAD to the item's fixed creation-time name, a per-item
   value set once and never changed by a rename; that is authenticated metadata,
   not the mutable display name.)
 - **Rename is a display-name-only change for both coins: the wallet id is
   immutable for the life of the wallet.** Renaming verifies the wallet password
-  (so it still authenticates) and then updates only the settings display name —
+  (so it still authenticates) and then updates only the settings display name;
   it never re-encrypts the seed, migrates state, or changes the id. The fund
   identity (the seed and every derived key) and the password are unchanged. XMR
   and BTC follow the identical model; there is no per-coin exception. Because all
@@ -76,8 +81,12 @@ lock invalidates them all and unlocking the vault never implies wallet access.
   already keyed to the immutable id, an id-stable rename preserves it with no
   migration. (Existing BTC wallets that were renamed under the earlier
   re-create-on-rename model keep whatever id they currently have; that id is
-  treated as the immutable identity from this version onward — historical ids are
-  not reconstructed.)
+  treated as the immutable identity from this version onward. Historical ids are
+  not reconstructed.) An ETH rename also changes only the display name; it needs
+  the unlocked ETH section but not the wallet password. Changing an ETH wallet's
+  own password is the one operation that gives a wallet a new id: the seed is
+  sealed in a new vault item and its journals, settings and fee baseline move to
+  the new id under a crash-safe marker (`EthWalletManager.changePassword`).
 
 ## Password layering and secret ownership
 
@@ -126,7 +135,7 @@ clone-discipline footgun that produced the earlier zero-password reseal defect.
 ## Locking and lifecycle
 
 The vault auto-locks after inactivity and can be locked explicitly. A lock stops
-XMR sync, invalidates any in-flight send authorization, wipes transient
+XMR sync and ETH polling, invalidates any in-flight send authorization, wipes transient
 decrypted material, and increments the lock generation so no stale spend
 authority survives into a later session. Reopening always re-authenticates.
 
@@ -136,24 +145,32 @@ All wallet network I/O is **Tor by default with no silent clearnet downgrade**.
 Fallbacks are other configured servers over the same proxy; a direct (non-Tor)
 mode, where offered, is explicit opt-in behind a warning. Each purpose (scan,
 broadcast, price, and per wallet) uses its own Tor stream-isolation context, and
-broadcast prefers a different server from scanning. Daemon/server addresses are
-onion or IP (no clearnet DNS). See each coin's doc for the exact endpoints.
+broadcast prefers a different server from scanning. BTC and XMR daemon/server
+addresses are onion or IP (no clearnet DNS). ETH and THORChain endpoints are
+onion services or HTTPS host names that Tor resolves; ETH has no non-Tor mode,
+reads from two endpoints of different operators and compares their answers, and
+refuses to broadcast unless the send endpoint's operator differs from every
+read source. See each coin's doc for the exact endpoints.
 
 ## Receive privacy
 
-Ordinary Receive hands out a **fresh** address every time — BTC BIP84 HD
-addresses (gap limit 20), XMR subaddresses — tracked in a durable, crash-safe
-index so a crash never causes accidental address reuse.
+For BTC and XMR, ordinary Receive hands out a **fresh** address every time (BTC
+BIP84 HD addresses with gap limit 20, XMR subaddresses), tracked in a durable,
+crash-safe index so a crash never causes accidental address reuse. ETH is the
+exception: each Ethereum wallet has one fixed address, so every payment to it is
+linked on chain; a separate wallet gives a separate address.
 
 ## History and transaction state
 
-A common vocabulary is used across both wallets where the protocols allow:
+A common vocabulary is used across the wallets where the protocols allow:
 **Sending/Pending** (broadcast/relayed, not yet confirmed), **Confirmed**,
 **Failed**, and, for the reconciliation edge, **Unresolved/Uncertain**. Outgoing
 transactions are shown from the moment they are broadcast and never disappear on
 a transient network or native error; the last known good history is preserved
 rather than replaced by an empty list. See `XMR_ARCHITECTURE.md` for how a
-view-only Monero wallet keeps permanent local outgoing history.
+view-only Monero wallet keeps permanent local outgoing history, and
+[ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md) for the Ethereum journal, which is
+written durably before any broadcast.
 
 ## Recovery
 
@@ -172,6 +189,12 @@ Distinguish **fund recovery** from **local-metadata recovery**:
   the funds and incoming history, but cannot reconstruct historical outgoing
   destinations or the exact local send metadata.
 
+An ETH wallet restored from its phrase shows its full balance and rebuilds its
+token transfers from the chain's logs, starting at the block estimated from the
+restore date (without a date, only transfers from the restore onward). ETH
+transfers made before the restore are not listed, because plain ETH transfers
+leave no logs.
+
 Within Zerion, wallets damaged by the earlier rename defect (seed sealed under a
 zeroed password) recover automatically when opened with the real password.
 
@@ -184,6 +207,7 @@ broadcasts a funded transaction.
 
 ## Feature status
 
-See `BTC_ARCHITECTURE.md` and `XMR_ARCHITECTURE.md` for the exact, current status
+See `BTC_ARCHITECTURE.md`, `XMR_ARCHITECTURE.md` and
+[ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md) for the exact, current status
 of each feature (shipping / default-off / build-gated / not implemented /
 deferred). Nothing disabled is described anywhere as if it were active.

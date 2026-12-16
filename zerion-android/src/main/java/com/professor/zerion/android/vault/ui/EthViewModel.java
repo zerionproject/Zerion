@@ -1,0 +1,949 @@
+package com.professor.zerion.android.vault.ui;
+
+import android.app.Application;
+
+import androidx.annotation.Nullable;
+import androidx.lifecycle.AndroidViewModel;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+
+import com.professor.zerion.R;
+import com.professor.zerion.android.vault.VaultManager;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
+import com.professor.zerion.android.vault.wallet.WalletRecord;
+import com.professor.zerion.android.vault.wallet.WalletStore;
+import com.professor.zerion.android.vault.wallet.eth.EthAddress;
+import com.professor.zerion.android.vault.wallet.eth.EthBalances;
+import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
+import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
+import com.professor.zerion.android.vault.wallet.eth.EthSendGate;
+import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
+import com.professor.zerion.android.vault.wallet.eth.EthWallet;
+import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
+import com.professor.zerion.android.vault.wallet.eth.EthWalletManager;
+
+import org.briarproject.nullsafety.NotNullByDefault;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
+
+import javax.inject.Inject;
+
+@NotNullByDefault
+public class EthViewModel extends AndroidViewModel {
+
+	public enum Section { NEEDS_SETUP, LOCKED, THROTTLED, OPEN }
+
+	static final String CREDENTIAL_PIN = "PIN";
+	static final String CREDENTIAL_PASSWORD = "PASSWORD";
+
+	static final class WalletItem {
+
+		final String id;
+		final String name;
+		final boolean hasPassword;
+
+		WalletItem(String id, String name, boolean hasPassword) {
+			this.id = id;
+			this.name = name;
+			this.hasPassword = hasPassword;
+		}
+	}
+
+	static final class Created {
+
+		final String walletId;
+		final String name;
+		@Nullable
+		final char[] phrase;
+
+		Created(String walletId, String name, @Nullable char[] phrase) {
+			this.walletId = walletId;
+			this.name = name;
+			this.phrase = phrase;
+		}
+	}
+
+	static final class Confirm {
+
+		final EthWalletException.Reason reason;
+		final EthWallet.SendRequest request;
+
+		Confirm(EthWalletException.Reason reason, EthWallet.SendRequest request) {
+			this.reason = reason;
+			this.request = request;
+		}
+	}
+
+	static final class Sent {
+
+		final EthSendPlan plan;
+		final EthWallet.SendResult result;
+
+		Sent(EthSendPlan plan, EthWallet.SendResult result) {
+			this.plan = plan;
+			this.result = result;
+		}
+	}
+
+	static final class Phrase {
+
+		final String walletId;
+		final char[] words;
+
+		Phrase(String walletId, char[] words) {
+			this.walletId = walletId;
+			this.words = words;
+		}
+	}
+
+	static final class Backup {
+
+		final String walletId;
+		final String name;
+
+		Backup(String walletId, String name) {
+			this.walletId = walletId;
+			this.name = name;
+		}
+	}
+
+	static final class SectionChange {
+
+		static final int DONE = 0;
+		static final int RELOCKED = 1;
+		static final int REFUSED = 2;
+
+		final int outcome;
+		final int message;
+
+		SectionChange(int outcome, int message) {
+			this.outcome = outcome;
+			this.message = message;
+		}
+	}
+
+	static final class DeleteCheck {
+
+		final String walletId;
+		final boolean holdsFunds;
+		final boolean pending;
+
+		DeleteCheck(String walletId, boolean holdsFunds, boolean pending) {
+			this.walletId = walletId;
+			this.holdsFunds = holdsFunds;
+			this.pending = pending;
+		}
+	}
+
+	private final EthWalletManager manager;
+	private final WalletStore store;
+	private final VaultManager vault;
+	private final Executor executor;
+	@Nullable
+	private final ExecutorService ownExecutor;
+	private final Runnable lockHook = this::onVaultLocked;
+	private final Object state = new Object();
+	private final AtomicLong lockEpoch = new AtomicLong();
+	@Nullable
+	private volatile Section known;
+	private volatile boolean pin;
+	@Nullable
+	private volatile String openId;
+	private final Set<char[]> secrets =
+			Collections.newSetFromMap(new IdentityHashMap<>());
+	private final Map<String, String> backups = new LinkedHashMap<>();
+
+	private final MutableLiveData<Section> section = new MutableLiveData<>();
+	private final MutableLiveData<List<WalletItem>> wallets =
+			new MutableLiveData<>();
+	private final MutableLiveData<List<WalletRecord>> bitcoinWallets =
+			new MutableLiveData<>();
+	private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
+	private final MutableLiveData<Event<Integer>> error = new MutableLiveData<>();
+	private final MutableLiveData<Event<Created>> created =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<String>> opened = new MutableLiveData<>();
+	private final MutableLiveData<EthBalances> balances = new MutableLiveData<>();
+	private final MutableLiveData<List<EthWallet.HistoryRow>> history =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<EthAddress>> receive =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<EthSendPlan>> plan =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<Confirm>> confirm =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<Sent>> sent = new MutableLiveData<>();
+	private final MutableLiveData<Event<Phrase>> phrase = new MutableLiveData<>();
+	private final MutableLiveData<Event<String>> deleted = new MutableLiveData<>();
+	private final MutableLiveData<Event<String>> passwordChanged =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<String>> renamed =
+			new MutableLiveData<>();
+	private final MutableLiveData<EthEndpointConfig> nodeConfig =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<DeleteCheck>> deleteCheck =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<Boolean>> senderChecked =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<SectionChange>> sectionChanged =
+			new MutableLiveData<>();
+	private final Set<String> pendingRefused =
+			Collections.newSetFromMap(new ConcurrentHashMap<>());
+
+	@Inject
+	public EthViewModel(Application application, EthWalletManager manager,
+			WalletStore store, VaultManager vault) {
+		this(application, manager, store, vault,
+				Executors.newSingleThreadExecutor(r -> {
+					Thread t = new Thread(r, "EthUi");
+					t.setDaemon(true);
+					return t;
+				}), true);
+	}
+
+	EthViewModel(Application application, EthWalletManager manager,
+			WalletStore store, VaultManager vault, Executor executor) {
+		this(application, manager, store, vault, executor, false);
+	}
+
+	private EthViewModel(Application application, EthWalletManager manager,
+			WalletStore store, VaultManager vault, Executor executor,
+			boolean owned) {
+		super(application);
+		this.manager = manager;
+		this.store = store;
+		this.vault = vault;
+		this.executor = executor;
+		this.ownExecutor = owned && executor instanceof ExecutorService
+				? (ExecutorService) executor : null;
+		vault.addLockListener(lockHook);
+	}
+
+	LiveData<Section> getSection() {
+		return section;
+	}
+
+	LiveData<List<WalletItem>> getWallets() {
+		return wallets;
+	}
+
+	LiveData<List<WalletRecord>> getBitcoinWallets() {
+		return bitcoinWallets;
+	}
+
+	LiveData<Boolean> getBusy() {
+		return busy;
+	}
+
+	LiveData<Event<Integer>> getError() {
+		return error;
+	}
+
+	LiveData<Event<Created>> getCreated() {
+		return created;
+	}
+
+	LiveData<Event<String>> getOpened() {
+		return opened;
+	}
+
+	LiveData<EthBalances> getBalances() {
+		return balances;
+	}
+
+	LiveData<List<EthWallet.HistoryRow>> getHistory() {
+		return history;
+	}
+
+	LiveData<Event<EthAddress>> getReceive() {
+		return receive;
+	}
+
+	LiveData<Event<EthSendPlan>> getPlan() {
+		return plan;
+	}
+
+	LiveData<Event<Confirm>> getConfirm() {
+		return confirm;
+	}
+
+	LiveData<Event<Sent>> getSent() {
+		return sent;
+	}
+
+	LiveData<Event<Phrase>> getPhrase() {
+		return phrase;
+	}
+
+	LiveData<Event<String>> getDeleted() {
+		return deleted;
+	}
+
+	LiveData<Event<String>> getPasswordChanged() {
+		return passwordChanged;
+	}
+
+	LiveData<Event<String>> getRenamed() {
+		return renamed;
+	}
+
+	LiveData<EthEndpointConfig> getNodeConfig() {
+		return nodeConfig;
+	}
+
+	LiveData<Event<DeleteCheck>> getDeleteCheck() {
+		return deleteCheck;
+	}
+
+	LiveData<Event<Boolean>> getSenderChecked() {
+		return senderChecked;
+	}
+
+	LiveData<Event<SectionChange>> getSectionChanged() {
+		return sectionChanged;
+	}
+
+	boolean sectionOpen() {
+		return known == Section.OPEN;
+	}
+
+	boolean credentialIsPin() {
+		return pin;
+	}
+
+	@Nullable
+	String openWalletId() {
+		return known == Section.OPEN ? openId : null;
+	}
+
+	boolean claim(char[] secret) {
+		synchronized (secrets) {
+			if (known == Section.OPEN && secrets.contains(secret)) return true;
+			secrets.remove(secret);
+		}
+		Arrays.fill(secret, '\0');
+		return false;
+	}
+
+	void release(char[] secret) {
+		Arrays.fill(secret, '\0');
+		synchronized (secrets) {
+			secrets.remove(secret);
+		}
+	}
+
+	@Nullable
+	Backup pendingBackup() {
+		synchronized (backups) {
+			Iterator<Map.Entry<String, String>> it =
+					backups.entrySet().iterator();
+			if (!it.hasNext()) return null;
+			Map.Entry<String, String> e = it.next();
+			return new Backup(e.getKey(), e.getValue());
+		}
+	}
+
+	void backupShown(String walletId) {
+		synchronized (backups) {
+			backups.remove(walletId);
+		}
+	}
+
+	private void hold(char[] secret) {
+		synchronized (secrets) {
+			secrets.add(secret);
+		}
+	}
+
+	private void wipeSecrets() {
+		synchronized (secrets) {
+			for (char[] s : secrets) Arrays.fill(s, '\0');
+			secrets.clear();
+		}
+	}
+
+	void refreshSection() {
+		run(this::publishSection, false);
+	}
+
+	private Section sectionNow() throws Exception {
+		if (manager.sectionUnlocked()) return Section.OPEN;
+		if (!manager.credentialExists()) return Section.NEEDS_SETUP;
+		if (manager.credentialThrottled()) return Section.THROTTLED;
+		return Section.LOCKED;
+	}
+
+	private void publishSection() throws Exception {
+		long epoch = lockEpoch.get();
+		Section s = sectionNow();
+		boolean isPin = s != Section.NEEDS_SETUP && manager.credentialIsPin();
+		String id = s == Section.OPEN ? manager.openWalletId() : null;
+		synchronized (state) {
+			if (epoch != lockEpoch.get()) return;
+			pin = isPin;
+			openId = id;
+			known = s;
+			section.postValue(s);
+		}
+	}
+
+	private void publishQuietly() {
+		try {
+			publishSection();
+		} catch (Throwable ignored) {
+		}
+	}
+
+	private void forget() {
+		synchronized (state) {
+			lockEpoch.incrementAndGet();
+			openId = null;
+			if (known == Section.OPEN) {
+				known = Section.LOCKED;
+				section.postValue(Section.LOCKED);
+			}
+		}
+		wipeSecrets();
+		clearData();
+	}
+
+	private void clearData() {
+		wallets.postValue(null);
+		bitcoinWallets.postValue(null);
+		created.postValue(null);
+		opened.postValue(null);
+		balances.postValue(null);
+		history.postValue(null);
+		receive.postValue(null);
+		plan.postValue(null);
+		confirm.postValue(null);
+		sent.postValue(null);
+		phrase.postValue(null);
+		deleted.postValue(null);
+		passwordChanged.postValue(null);
+		renamed.postValue(null);
+		nodeConfig.postValue(null);
+		deleteCheck.postValue(null);
+		senderChecked.postValue(null);
+		sectionChanged.postValue(null);
+	}
+
+	private void onVaultLocked() {
+		forget();
+		try {
+			executor.execute(() -> {
+				wipeSecrets();
+				clearData();
+				publishQuietly();
+			});
+		} catch (RejectedExecutionException ignored) {
+		}
+	}
+
+	void setupSection(boolean pin, char[] value) {
+		char[] again = value.clone();
+		run(() -> {
+			try {
+				manager.setupCredential(pin ? CREDENTIAL_PIN
+						: CREDENTIAL_PASSWORD, value);
+				if (!manager.unlockSection(again)) {
+					throw new EthWalletException(
+							EthWalletException.Reason.SESSION_INVALIDATED);
+				}
+			} finally {
+				Arrays.fill(value, '\0');
+				Arrays.fill(again, '\0');
+				publishQuietly();
+			}
+		}, true);
+	}
+
+	void unlockSection(char[] value) {
+		run(() -> {
+			try {
+				if (!manager.unlockSection(value)) {
+					throw new EthWalletException(
+							EthWalletException.Reason.WRONG_PASSWORD);
+				}
+			} finally {
+				Arrays.fill(value, '\0');
+				publishQuietly();
+			}
+		}, true);
+	}
+
+	void lockSection() {
+		forget();
+		run(() -> {
+			manager.lockSection();
+			wipeSecrets();
+			clearData();
+			publishSection();
+		}, false);
+	}
+
+	void changeSection(char[] current, boolean newPin, char[] next) {
+		hold(current);
+		hold(next);
+		run(() -> {
+			SectionChange result;
+			try {
+				result = changeHeld(current, newPin, next);
+			} catch (Throwable t) {
+				result = new SectionChange(SectionChange.REFUSED,
+						R.string.uw2_section_storage_failed);
+			} finally {
+				release(current);
+				release(next);
+			}
+			publishQuietly();
+			sectionChanged.postValue(new Event<>(result));
+		}, false);
+	}
+
+	private SectionChange changeHeld(char[] current, boolean newPin,
+			char[] next) throws Exception {
+		boolean held;
+		synchronized (secrets) {
+			held = secrets.remove(current) & secrets.remove(next);
+		}
+		if (!held || !manager.sectionUnlocked()) {
+			return new SectionChange(SectionChange.RELOCKED,
+					R.string.uw_section_relocked);
+		}
+		String problem = EthWalletFragment.checkNewCredential(newPin, next,
+				next);
+		if (problem != null) {
+			return new SectionChange(SectionChange.REFUSED,
+					EthWalletFragment.credentialProblem(problem, newPin));
+		}
+		try {
+			manager.changeCredential(current, newPin ? CREDENTIAL_PIN
+					: CREDENTIAL_PASSWORD, next);
+			return new SectionChange(SectionChange.DONE,
+					R.string.uw_section_changed);
+		} catch (EthWalletException e) {
+			switch (e.reason()) {
+				case WRONG_PASSWORD:
+					if (!manager.sectionUnlocked()) {
+						return new SectionChange(SectionChange.RELOCKED,
+								R.string.uw_section_relocked);
+					}
+					return new SectionChange(SectionChange.REFUSED,
+							manager.credentialThrottled()
+									? R.string.wallet_auth_too_many
+									: R.string.uw_section_wrong);
+				case SESSION_INVALIDATED:
+					return new SectionChange(SectionChange.RELOCKED,
+							R.string.uw_section_relocked);
+				case INVALID_CREDENTIAL:
+					return new SectionChange(SectionChange.REFUSED,
+							EthWalletFragment.credentialProblem("short",
+									newPin));
+				default:
+					return new SectionChange(SectionChange.REFUSED,
+							R.string.uw2_section_storage_failed);
+			}
+		}
+	}
+
+	void loadWallets() {
+		run(() -> wallets.postValue(items(manager.wallets())), false);
+	}
+
+	private List<WalletItem> items(List<WalletRecord> records) {
+		List<WalletItem> out = new ArrayList<>();
+		for (WalletRecord r : records) {
+			out.add(new WalletItem(r.id, manager.displayName(r), r.hasPassword));
+		}
+		return Collections.unmodifiableList(out);
+	}
+
+	void loadBitcoinWallets() {
+		run(() -> {
+			if (!manager.sectionUnlocked()) {
+				throw new EthWalletException(
+						EthWalletException.Reason.SESSION_INVALIDATED);
+			}
+			List<WalletRecord> out = new ArrayList<>();
+			for (WalletRecord r : store.listWallets()) {
+				if (r.coin == WalletCoin.BTC) out.add(r);
+			}
+			bitcoinWallets.postValue(Collections.unmodifiableList(out));
+		}, false);
+	}
+
+	void createNew(String name, char[] password) {
+		run(() -> {
+			char[] words = null;
+			try {
+				words = manager.newPhrase();
+				String id = manager.create(name, words.clone(), password);
+				synchronized (backups) {
+					backups.put(id, name);
+				}
+				hold(words);
+				created.postValue(new Event<>(new Created(id, name, words)));
+				words = null;
+				wallets.postValue(items(manager.wallets()));
+			} finally {
+				if (words != null) Arrays.fill(words, '\0');
+				Arrays.fill(password, '\0');
+			}
+		}, true);
+	}
+
+	void restore(String name, char[] words, char[] password,
+			@Nullable Long fromDateMs) {
+		run(() -> {
+			try {
+				String id = manager.restore(name, words, password, fromDateMs);
+				created.postValue(new Event<>(new Created(id, name, null)));
+				wallets.postValue(items(manager.wallets()));
+			} finally {
+				Arrays.fill(words, '\0');
+				Arrays.fill(password, '\0');
+			}
+		}, true);
+	}
+
+	void reuseBitcoin(String bitcoinWalletId, char[] bitcoinSectionCredential,
+			@Nullable char[] bitcoinPassword, String name, char[] password,
+			@Nullable Long fromDateMs) {
+		run(() -> {
+			try {
+				if (bitcoinSectionCredential.length == 0) {
+					throw new EthWalletException(
+							EthWalletException.Reason.EMPTY_PASSWORD);
+				}
+				String id = manager.reuseBitcoinPhrase(bitcoinWalletId,
+						bitcoinSectionCredential, bitcoinPassword, name,
+						password, fromDateMs);
+				created.postValue(new Event<>(new Created(id, name, null)));
+				wallets.postValue(items(manager.wallets()));
+			} finally {
+				Arrays.fill(bitcoinSectionCredential, '\0');
+				if (bitcoinPassword != null) Arrays.fill(bitcoinPassword, '\0');
+				Arrays.fill(password, '\0');
+			}
+		}, true);
+	}
+
+	void open(String walletId) {
+		run(() -> {
+			long epoch = lockEpoch.get();
+			EthBalances b = manager.open(walletId);
+			List<EthWallet.HistoryRow> h = manager.history(walletId);
+			synchronized (state) {
+				if (epoch != lockEpoch.get() || known != Section.OPEN) {
+					throw new EthWalletException(
+							EthWalletException.Reason.SESSION_INVALIDATED);
+				}
+				openId = walletId;
+			}
+			balances.postValue(b);
+			history.postValue(h);
+			opened.postValue(new Event<>(walletId));
+		}, true);
+	}
+
+	void close() {
+		openId = null;
+		run(manager::close, false);
+	}
+
+	void showCached(String walletId) {
+		run(() -> {
+			balances.postValue(manager.balances(walletId));
+			history.postValue(manager.history(walletId));
+		}, false);
+	}
+
+	void refresh(String walletId) {
+		run(() -> {
+			balances.postValue(manager.refreshBalances(walletId));
+			try {
+				manager.poll(walletId);
+			} finally {
+				history.postValue(manager.history(walletId));
+			}
+			try {
+				manager.refreshRates(walletId);
+			} catch (EthWalletException | RuntimeException ignored) {
+			}
+		}, true);
+	}
+
+	void startPolling(String walletId) {
+		run(() -> manager.startPolling(walletId, (id, b) -> {
+			if (!id.equals(walletId) || known != Section.OPEN) return;
+			balances.postValue(b);
+			try {
+				history.postValue(manager.history(id));
+			} catch (EthWalletException | RuntimeException ignored) {
+			}
+		}), false);
+	}
+
+	void stopPolling() {
+		run(manager::stopPolling, false);
+	}
+
+	void prepare(String walletId, EthWallet.SendRequest request,
+			String currency) {
+		run(() -> {
+			try {
+				plan.postValue(new Event<>(manager.prepare(walletId, request,
+						currency)));
+			} catch (EthWalletException e) {
+				if (EthErrorText.asksForConfirmation(e.reason())) {
+					confirm.postValue(new Event<>(new Confirm(e.reason(),
+							request)));
+					return;
+				}
+				throw e;
+			}
+		}, true);
+	}
+
+	void prepareSpeedUp(String walletId, byte[] txHash) {
+		run(() -> plan.postValue(new Event<>(manager.prepareSpeedUp(walletId,
+				txHash))), true);
+	}
+
+	void prepareCancel(String walletId, byte[] txHash) {
+		run(() -> plan.postValue(new Event<>(manager.prepareCancel(walletId,
+				txHash))), true);
+	}
+
+	void authorizeAndSend(EthSendPlan reviewed, char[] credential,
+			@Nullable char[] walletPassword) {
+		run(() -> {
+			try {
+				EthSendGate.Authorization auth = manager.authorize(reviewed,
+						credential, walletPassword);
+				EthWallet.SendResult result = manager.send(auth, reviewed);
+				sent.postValue(new Event<>(new Sent(reviewed, result)));
+			} finally {
+				Arrays.fill(credential, '\0');
+				if (walletPassword != null) Arrays.fill(walletPassword, '\0');
+				try {
+					history.postValue(manager.history(reviewed.walletId()));
+				} catch (EthWalletException | RuntimeException ignored) {
+				}
+			}
+		}, true);
+	}
+
+	void showReceive(String walletId, @Nullable char[] password) {
+		run(() -> {
+			try {
+				receive.postValue(new Event<>(manager.receiveAddress(walletId,
+						password)));
+			} finally {
+				if (password != null) Arrays.fill(password, '\0');
+			}
+		}, true);
+	}
+
+	void rename(String walletId, String name) {
+		run(() -> {
+			manager.rename(walletId, name);
+			renamed.postValue(new Event<>(name));
+			wallets.postValue(items(manager.wallets()));
+		}, true);
+	}
+
+	void changePassword(String walletId, char[] oldPassword,
+			char[] newPassword) {
+		run(() -> {
+			try {
+				String id = manager.changePassword(walletId, oldPassword,
+						newPassword);
+				passwordChanged.postValue(new Event<>(id));
+				wallets.postValue(items(manager.wallets()));
+			} catch (EthWalletException e) {
+				if (e.reason() != EthWalletException.Reason.STORAGE_FAILED) {
+					throw e;
+				}
+				error.postValue(new Event<>(R.string.eth_error_password_unchanged));
+			} finally {
+				Arrays.fill(oldPassword, '\0');
+				Arrays.fill(newPassword, '\0');
+			}
+		}, true);
+	}
+
+	void delete(String walletId, char[] credential,
+			@Nullable char[] walletPassword, boolean acknowledgePending) {
+		run(() -> {
+			try {
+				manager.delete(walletId, credential, walletPassword,
+						acknowledgePending);
+				pendingRefused.remove(walletId);
+				backupShown(walletId);
+				deleted.postValue(new Event<>(walletId));
+				wallets.postValue(items(manager.wallets()));
+			} catch (EthWalletException e) {
+				if (e.reason()
+						== EthWalletException.Reason.PENDING_TRANSACTIONS) {
+					pendingRefused.add(walletId);
+				}
+				throw e;
+			} finally {
+				Arrays.fill(credential, '\0');
+				if (walletPassword != null) Arrays.fill(walletPassword, '\0');
+			}
+		}, true);
+	}
+
+	void prepareDelete(String walletId) {
+		run(() -> {
+			boolean funds;
+			try {
+				funds = !manager.lastKnownNonZeroBalances(walletId).isEmpty();
+			} catch (EthWalletException e) {
+				if (e.reason()
+						== EthWalletException.Reason.SESSION_INVALIDATED) {
+					throw e;
+				}
+				funds = true;
+			} catch (RuntimeException e) {
+				funds = true;
+			}
+			boolean pending = pendingRefused.contains(walletId);
+			try {
+				pending |= EthText.hasUnminedSends(manager.history(walletId));
+			} catch (EthWalletException | RuntimeException ignored) {
+			}
+			deleteCheck.postValue(new Event<>(new DeleteCheck(walletId, funds,
+					pending)));
+		}, true);
+	}
+
+	void checkSender(String walletId) {
+		run(() -> senderChecked.postValue(new Event<>(
+				manager.sendOperatorDistinct(walletId))), true);
+	}
+
+	void revealPhrase(String walletId, boolean walletHasPassword,
+			char[] secret) {
+		run(() -> {
+			char[] words = null;
+			try {
+				if (walletHasPassword) {
+					if (!manager.sectionUnlocked()) {
+						throw new EthWalletException(
+								EthWalletException.Reason.SESSION_INVALIDATED);
+					}
+					words = loadPhrase(walletId, secret);
+				} else {
+					if (!manager.unlockSection(secret)) {
+						throw new EthWalletException(
+								EthWalletException.Reason.WRONG_PASSWORD);
+					}
+					words = loadPhrase(walletId, null);
+				}
+				hold(words);
+				phrase.postValue(new Event<>(new Phrase(walletId, words)));
+				words = null;
+			} finally {
+				if (words != null) Arrays.fill(words, '\0');
+				Arrays.fill(secret, '\0');
+				publishQuietly();
+			}
+		}, true);
+	}
+
+	private char[] loadPhrase(String walletId, @Nullable char[] password)
+			throws Exception {
+		boolean known = false;
+		for (WalletRecord r : manager.wallets()) {
+			if (r.id.equals(walletId)) known = true;
+		}
+		if (!known) throw new IllegalArgumentException("wallet");
+		try {
+			return store.loadMnemonicChars(walletId, password);
+		} catch (SecurityException e) {
+			throw new EthWalletException(password == null || password.length == 0
+					? EthWalletException.Reason.EMPTY_PASSWORD
+					: EthWalletException.Reason.WRONG_PASSWORD);
+		}
+	}
+
+	void loadNodeConfig() {
+		run(() -> nodeConfig.postValue(manager.nodeConfig()), false);
+	}
+
+	void saveNodeConfig(EthEndpointConfig next) {
+		run(() -> {
+			manager.saveNodeConfig(next);
+			nodeConfig.postValue(manager.nodeConfig());
+		}, true);
+	}
+
+	EthEndpointConfig.Health.State nodeState(EthEndpoint endpoint) {
+		return manager.nodeState(endpoint);
+	}
+
+	void checkNode(EthEndpoint endpoint,
+			Consumer<EthEndpointConfig.Health.State> done) {
+		run(() -> done.accept(manager.checkNode(endpoint)), false);
+	}
+
+	private interface Task {
+		void run() throws Exception;
+	}
+
+	private void run(Task task, boolean showBusy) {
+		if (showBusy) busy.postValue(true);
+		try {
+			executor.execute(() -> {
+				try {
+					task.run();
+				} catch (Throwable t) {
+					fail(t);
+				} finally {
+					if (showBusy) busy.postValue(false);
+				}
+			});
+		} catch (RejectedExecutionException e) {
+			if (showBusy) busy.postValue(false);
+		}
+	}
+
+	private void fail(Throwable t) {
+		error.postValue(new Event<>(EthErrorText.messageFor(t)));
+		if (t instanceof EthWalletException && ((EthWalletException) t).reason()
+				== EthWalletException.Reason.SESSION_INVALIDATED) {
+			publishQuietly();
+		}
+	}
+
+	@Override
+	protected void onCleared() {
+		vault.removeLockListener(lockHook);
+		wipeSecrets();
+		try {
+			executor.execute(manager::stopPolling);
+		} catch (RejectedExecutionException ignored) {
+		}
+		if (ownExecutor != null) ownExecutor.shutdown();
+		super.onCleared();
+	}
+}

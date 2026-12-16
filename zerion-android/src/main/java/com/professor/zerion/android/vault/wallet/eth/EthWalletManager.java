@@ -1,0 +1,1309 @@
+package com.professor.zerion.android.vault.wallet.eth;
+
+import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
+import com.professor.zerion.android.vault.wallet.WalletLockHooks;
+import com.professor.zerion.android.vault.wallet.WalletRecord;
+import com.professor.zerion.android.vault.wallet.WalletStore;
+import com.professor.zerion.android.vault.wallet.btc.BtcWalletSettings;
+import com.professor.zerion.android.vault.wallet.btc.WalletCredential;
+import com.professor.zerion.android.vault.wallet.xmr.VaultGate;
+import com.professor.zerion.android.vault.wallet.xmr.XmrStore;
+
+import org.briarproject.nullsafety.NotNullByDefault;
+import org.json.JSONObject;
+
+import java.math.BigInteger;
+import java.security.GeneralSecurityException;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.IntSupplier;
+import java.util.function.LongSupplier;
+import java.util.function.LongUnaryOperator;
+
+import javax.annotation.Nullable;
+
+@NotNullByDefault
+public final class EthWalletManager {
+
+	public static final long POLL_BASE_MS = 30_000L;
+	public static final long POLL_JITTER_MS = 30_000L;
+	public static final long FIRST_POLL_JITTER_MS = 3_000L;
+	public static final long PRICE_EVERY_MS = 10L * 60L * 1000L;
+	public static final long RATES_FRESH_MS = 60L * 60L * 1000L;
+	static final String FEE_KEY = "_fee";
+	static final String MOVE_KEY = "_move";
+	public static final int MIN_PIN = 4;
+	public static final int MIN_PASSWORD = 6;
+	private static final Object MOVES = new Object();
+
+	public interface Listener {
+		void onPolled(String walletId, EthBalances balances);
+	}
+
+	public interface Cancellable {
+		void cancel();
+	}
+
+	public interface Scheduler {
+		Cancellable schedule(Runnable task, long delayMs);
+	}
+
+	private final VaultGate vault;
+	private final XmrStore store;
+	private final EthSettings settings;
+	private final EthJournalStore journals;
+	@Nullable
+	private final WalletBalanceCache cache;
+	private final WalletCredential credential;
+	private final WalletCredential bitcoinCredential;
+	private final EthRpc.Transport reads;
+	private final EthRpc.SendTransport sends;
+	private final EthNetworkSource.HttpGet gets;
+	private final Scheduler scheduler;
+	private final LongSupplier wallClock;
+	private final LongUnaryOperator jitter;
+	private final EthSendGate gate;
+	private final Runnable lockListener = this::forgetAll;
+	private final Object lock = new Object();
+	private final AtomicLong epoch = new AtomicLong();
+	private final Map<String, EthWallet> open = new HashMap<>();
+	private final Map<String, EthNetworkSource> sources = new HashMap<>();
+	@Nullable
+	private volatile EthEndpointConfig config;
+	private volatile EthEndpointConfig.Health health =
+			new EthEndpointConfig.Health();
+	@Nullable
+	private volatile WalletLockHooks.LockBinding section;
+	@Nullable
+	private volatile String current;
+	@Nullable
+	private Cancellable pollTask;
+	@Nullable
+	private String polling;
+	@Nullable
+	private Listener listener;
+	private long pollGeneration;
+	private final Map<String, Long> nextPriceAt = new HashMap<>();
+
+	public EthWalletManager(VaultGate vault, WalletStore store,
+			IntSupplier socksPort) {
+		this(vault, store, WalletCredential.forSection(
+						new BtcWalletSettings(store),
+						android.os.SystemClock::elapsedRealtime,
+						EthSettings.SECTION),
+				new WalletCredential(new BtcWalletSettings(store),
+						android.os.SystemClock::elapsedRealtime),
+				new WalletBalanceCache(store, vault::isUnlocked),
+				EthRpc.tor(socksPort), EthRpc.torSend(socksPort),
+				EthNetworkSource.torGet(socksPort), executorScheduler(),
+				System::currentTimeMillis,
+				android.os.SystemClock::elapsedRealtime, secureJitter());
+	}
+
+	EthWalletManager(VaultGate vault, XmrStore store,
+			WalletCredential credential, WalletCredential bitcoinCredential,
+			@Nullable WalletBalanceCache cache,
+			EthRpc.Transport reads, EthRpc.SendTransport sends,
+			EthNetworkSource.HttpGet gets, Scheduler scheduler,
+			LongSupplier wallClock, LongSupplier monotonic,
+			LongUnaryOperator jitter) {
+		this.vault = vault;
+		this.store = store;
+		this.settings = new EthSettings(store);
+		this.journals = new EthJournalStore(store);
+		this.cache = cache;
+		this.credential = credential;
+		this.bitcoinCredential = bitcoinCredential;
+		this.reads = reads;
+		this.sends = sends;
+		this.gets = gets;
+		this.scheduler = scheduler;
+		this.wallClock = wallClock;
+		this.jitter = jitter;
+		this.gate = new EthSendGate(store::loadMnemonicChars, new Guard(),
+				monotonic::getAsLong, vault, true);
+		vault.addLockListener(lockListener);
+	}
+
+	private final class Guard implements EthSendGate.Guard {
+
+		@Override
+		public long sessionEpoch() {
+			return epoch.get();
+		}
+
+		@Override
+		public boolean sessionValid() {
+			return sectionValid();
+		}
+
+		@Nullable
+		@Override
+		public String currentWalletId() {
+			return sectionValid() ? current : null;
+		}
+	}
+
+	private static Scheduler executorScheduler() {
+		ScheduledThreadPoolExecutor e = new ScheduledThreadPoolExecutor(1,
+				r -> {
+					Thread t = new Thread(r, "EthPoll");
+					t.setDaemon(true);
+					return t;
+				});
+		e.setRemoveOnCancelPolicy(true);
+		return (task, delayMs) -> {
+			ScheduledFuture<?> f = e.schedule(task, Math.max(0, delayMs),
+					TimeUnit.MILLISECONDS);
+			return () -> f.cancel(false);
+		};
+	}
+
+	private static LongUnaryOperator secureJitter() {
+		SecureRandom random = new SecureRandom();
+		return bound -> bound <= 0 ? 0
+				: (random.nextLong() & Long.MAX_VALUE) % bound;
+	}
+
+	EthSendGate gate() {
+		return gate;
+	}
+
+	public boolean credentialExists() throws Exception {
+		return credential.exists();
+	}
+
+	public boolean credentialIsPin() throws Exception {
+		return credential.isPin();
+	}
+
+	public boolean credentialThrottled() {
+		credential.restoreFailures();
+		return credential.isThrottled();
+	}
+
+	public void setupCredential(String type, char[] value) throws Exception {
+		try {
+			if (!vault.isUnlocked()) {
+				throw new EthWalletException(
+						EthWalletException.Reason.SESSION_INVALIDATED);
+			}
+			requireValidCredential(type, value);
+			if (!credential.setupIfAbsent(type, value)) {
+				throw new EthWalletException(
+						EthWalletException.Reason.CREDENTIAL_EXISTS);
+			}
+		} finally {
+			Arrays.fill(value, '\0');
+		}
+	}
+
+	private static void requireValidCredential(String type, char[] value)
+			throws EthWalletException {
+		int min;
+		if ("PIN".equals(type)) {
+			min = MIN_PIN;
+		} else if ("PASSWORD".equals(type)) {
+			min = MIN_PASSWORD;
+		} else {
+			min = -1;
+		}
+		if (min < 0 || value.length < min) {
+			throw new EthWalletException(
+					EthWalletException.Reason.INVALID_CREDENTIAL);
+		}
+		if ("PIN".equals(type)) {
+			for (char c : value) {
+				if (c < '0' || c > '9') {
+					throw new EthWalletException(
+							EthWalletException.Reason.INVALID_CREDENTIAL);
+				}
+			}
+		}
+	}
+
+	public void changeCredential(char[] currentValue, String type,
+			char[] newValue) throws Exception {
+		try {
+			requireSection();
+			requireValidCredential(type, newValue);
+			if (!verify(currentValue)) {
+				throw new EthWalletException(
+						EthWalletException.Reason.WRONG_PASSWORD);
+			}
+			credential.replace(type, newValue);
+		} finally {
+			Arrays.fill(currentValue, '\0');
+			Arrays.fill(newValue, '\0');
+		}
+	}
+
+	public boolean unlockSection(char[] value) {
+		if (!vault.isUnlocked()) {
+			Arrays.fill(value, '\0');
+			return false;
+		}
+		WalletLockHooks.LockBinding binding = WalletLockHooks.LockBinding
+				.atApproval(vault::getLockGeneration);
+		if (!verify(value)) return false;
+		if (!binding.stillValidAtConsume()) return false;
+		section = binding;
+		epoch.incrementAndGet();
+		return true;
+	}
+
+	public boolean sectionUnlocked() {
+		return sectionValid();
+	}
+
+	public void lockSection() {
+		forgetAll();
+	}
+
+	public List<WalletRecord> wallets() throws Exception {
+		requireSection();
+		Set<String> hidden = new HashSet<>();
+		synchronized (MOVES) {
+			heal();
+			hidden.addAll(pendingMoves().values());
+		}
+		List<WalletRecord> out = new ArrayList<>();
+		for (WalletRecord w : store.listWallets()) {
+			if (w.coin == WalletCoin.ETH && !hidden.contains(w.id)) out.add(w);
+		}
+		return out;
+	}
+
+	public String displayName(WalletRecord wallet) {
+		return settings.displayName(wallet.id, wallet.name);
+	}
+
+	public void rename(String walletId, String name) throws Exception {
+		requireSection();
+		if (name.isEmpty() || name.indexOf('\n') >= 0) {
+			throw new IllegalArgumentException("name");
+		}
+		record(walletId);
+		settings.saveDisplayName(walletId, name);
+	}
+
+	public char[] newPhrase() throws Exception {
+		requireSection();
+		return EthWalletSetup.newPhrase();
+	}
+
+	public String create(String name, char[] mnemonic,
+			@Nullable char[] password) throws Exception {
+		try {
+			requireSection();
+			return EthWalletSetup.create(store, settings, name, mnemonic,
+					password, null);
+		} finally {
+			Arrays.fill(mnemonic, '\0');
+			wipe(password);
+		}
+	}
+
+	public String restore(String name, char[] mnemonic,
+			@Nullable char[] password, @Nullable Long fromDateMs)
+			throws Exception {
+		try {
+			requireSection();
+			BigInteger start = startFor(fromDateMs);
+			return EthWalletSetup.create(store, settings, name, mnemonic,
+					password, start);
+		} finally {
+			Arrays.fill(mnemonic, '\0');
+			wipe(password);
+		}
+	}
+
+	public String reuseBitcoinPhrase(String bitcoinWalletId,
+			char[] bitcoinSectionCredential, @Nullable char[] bitcoinPassword,
+			String name, @Nullable char[] password, @Nullable Long fromDateMs)
+			throws Exception {
+		char[] mnemonic = null;
+		try {
+			requireSection();
+			WalletRecord source = null;
+			for (WalletRecord w : store.listWallets()) {
+				if (w.id.equals(bitcoinWalletId)) source = w;
+			}
+			if (source == null || source.coin != WalletCoin.BTC) {
+				throw new IllegalArgumentException("not a Bitcoin wallet");
+			}
+			if (!verifyBitcoin(bitcoinSectionCredential)) {
+				throw new EthWalletException(sectionValid()
+						? EthWalletException.Reason.WRONG_PASSWORD
+						: EthWalletException.Reason.SESSION_INVALIDATED);
+			}
+			try {
+				mnemonic = store.loadMnemonicChars(bitcoinWalletId,
+						bitcoinPassword);
+			} catch (Exception e) {
+				throw new EthWalletException(
+						bitcoinPassword == null || bitcoinPassword.length == 0
+								? EthWalletException.Reason.EMPTY_PASSWORD
+								: EthWalletException.Reason.WRONG_PASSWORD);
+			}
+			if (source.hasPassword && (password == null
+					|| bitcoinPassword == null
+					|| password.length < bitcoinPassword.length)) {
+				throw new EthWalletException(
+						EthWalletException.Reason.WEAK_PASSWORD);
+			}
+			BigInteger start = startFor(fromDateMs);
+			requireSection();
+			return EthWalletSetup.create(store, settings, name, mnemonic,
+					password, start);
+		} finally {
+			if (mnemonic != null) Arrays.fill(mnemonic, '\0');
+			Arrays.fill(bitcoinSectionCredential, '\0');
+			wipe(bitcoinPassword);
+			wipe(password);
+		}
+	}
+
+	private boolean verifyBitcoin(char[] value) throws Exception {
+		synchronized (bitcoinCredential) {
+			bitcoinCredential.restoreFailures();
+			if (!bitcoinCredential.exists() || bitcoinCredential.isThrottled()) {
+				Arrays.fill(value, '\0');
+				return false;
+			}
+			boolean ok = bitcoinCredential.matches(value);
+			if (ok) {
+				bitcoinCredential.recordSuccess();
+			} else if (bitcoinCredential.recordFailure()) {
+				forgetAll();
+			} else {
+				gate.invalidateActive();
+			}
+			return ok;
+		}
+	}
+
+	@Nullable
+	private BigInteger startFor(@Nullable Long fromDateMs)
+			throws EthWalletException {
+		if (fromDateMs == null) return null;
+		health.retryUnreachable();
+		byte[] r = new byte[16];
+		new SecureRandom().nextBytes(r);
+		StringBuilder id = new StringBuilder("setup-");
+		for (byte b : r) id.append(String.format("%02x", b & 0xff));
+		EthNetworkSource probe = newSource(id.toString());
+		try {
+			BigInteger head = probe.head();
+			return EthWalletSetup.blockForDate(fromDateMs, head,
+					wallClock.getAsLong());
+		} catch (EthSourceException e) {
+			throw EthWallet.sourceFailure(e);
+		}
+	}
+
+	public EthBalances open(String walletId) throws Exception {
+		requireSection();
+		long at = epoch.get();
+		synchronized (MOVES) {
+			heal();
+			requireSettled(walletId);
+		}
+		record(walletId);
+		EthAddress address = settings.address(walletId);
+		if (address == null) {
+			throw new EthWalletException(
+					EthWalletException.Reason.ADDRESS_MISMATCH);
+		}
+		EthWallet existing;
+		synchronized (lock) {
+			existing = open.get(walletId);
+		}
+		if (existing != null && existing.address().equals(address)) {
+			synchronized (lock) {
+				requireSectionAt(at);
+				current = walletId;
+				epoch.incrementAndGet();
+			}
+			return existing.balances();
+		}
+		EthNetworkSource source = newSource(walletId);
+		EthWallet wallet = new EthWallet(walletId, address, source, journals,
+				cache, settings.startBlock(walletId), wallClock);
+		synchronized (lock) {
+			requireSectionAt(at);
+			open.put(walletId, wallet);
+			sources.put(walletId, source);
+			current = walletId;
+			epoch.incrementAndGet();
+		}
+		return wallet.balances();
+	}
+
+	public void close() {
+		synchronized (lock) {
+			stopPollingLocked();
+			current = null;
+			epoch.incrementAndGet();
+		}
+		gate.invalidateActive();
+	}
+
+	@Nullable
+	public String openWalletId() {
+		return sectionValid() ? current : null;
+	}
+
+	public EthBalances balances(String walletId) throws EthWalletException {
+		return wallet(walletId).balances();
+	}
+
+	public EthBalances refreshBalances(String walletId)
+			throws EthWalletException {
+		EthWallet w = wallet(walletId);
+		health.retryUnreachable();
+		return w.refreshBalances();
+	}
+
+	public EthJournal poll(String walletId) throws EthWalletException {
+		EthWallet w = wallet(walletId);
+		health.retryUnreachable();
+		return w.poll();
+	}
+
+	public EthSendPlan prepare(String walletId, EthWallet.SendRequest request,
+			String currency) throws EthWalletException {
+		EthSendPlan plan = wallet(walletId).prepare(request, freshRates(),
+				currency);
+		requireDistinctSender(walletId);
+		return plan;
+	}
+
+	public EthAddress storedAddress(String walletId) throws Exception {
+		requireSection();
+		record(walletId);
+		EthAddress a = settings.address(walletId);
+		if (a == null) {
+			throw new EthWalletException(
+					EthWalletException.Reason.ADDRESS_MISMATCH);
+		}
+		return a;
+	}
+
+	public byte[] code(String walletId, EthAddress address)
+			throws EthWalletException {
+		EthWallet w = wallet(walletId);
+		health.retryUnreachable();
+		return w.code(address);
+	}
+
+	public EthSendPlan prepareRouterDeposit(String walletId,
+			EthWallet.RouterDeposit deposit) throws EthWalletException {
+		EthSendPlan plan = wallet(walletId).prepareRouterDeposit(deposit);
+		requireDistinctSender(walletId);
+		return plan;
+	}
+
+	public void dropAuthorization() {
+		gate.invalidateActive();
+	}
+
+	public EthSendPlan prepareSpeedUp(String walletId, byte[] txHash)
+			throws EthWalletException {
+		EthSendPlan plan = wallet(walletId).prepareSpeedUp(txHash);
+		requireDistinctSender(walletId);
+		return plan;
+	}
+
+	public EthSendPlan prepareCancel(String walletId, byte[] txHash)
+			throws EthWalletException {
+		EthSendPlan plan = wallet(walletId).prepareCancel(txHash);
+		requireDistinctSender(walletId);
+		return plan;
+	}
+
+	public boolean sendOperatorDistinct(String walletId)
+			throws EthWalletException {
+		wallet(walletId);
+		EthNetworkSource s;
+		synchronized (lock) {
+			s = sources.get(walletId);
+		}
+		return s != null && s.sendOperatorDistinct();
+	}
+
+	private void requireDistinctSender(String walletId)
+			throws EthWalletException {
+		if (!sendOperatorDistinct(walletId)) {
+			throw new EthWalletException(
+					EthWalletException.Reason.SEND_OPERATOR_NOT_DISTINCT);
+		}
+	}
+
+	public EthSendGate.Authorization authorize(EthSendPlan plan,
+			char[] credentialValue, @Nullable char[] walletPassword)
+			throws EthWalletException {
+		try {
+			wallet(plan.walletId());
+		} catch (EthWalletException e) {
+			Arrays.fill(credentialValue, '\0');
+			wipe(walletPassword);
+			throw e;
+		}
+		if (!verify(credentialValue)) {
+			wipe(walletPassword);
+			throw new EthWalletException(sectionValid()
+					? EthWalletException.Reason.WRONG_PASSWORD
+					: EthWalletException.Reason.SESSION_INVALIDATED);
+		}
+		return gate.authorize(plan, walletPassword);
+	}
+
+	public EthWallet.SendResult send(EthSendGate.Authorization auth,
+			EthSendPlan plan) throws EthWalletException {
+		EthWallet w;
+		try {
+			w = wallet(plan.walletId());
+			requireDistinctSender(plan.walletId());
+		} catch (EthWalletException e) {
+			gate.invalidateActive();
+			throw e;
+		}
+		return w.send(gate, auth, plan);
+	}
+
+	public List<EthWallet.HistoryRow> history(String walletId)
+			throws EthWalletException {
+		return wallet(walletId).history();
+	}
+
+	public List<EthAddress> knownAddresses(String walletId)
+			throws EthWalletException {
+		return wallet(walletId).knownAddresses();
+	}
+
+	public EthAddress receiveAddress(String walletId,
+			@Nullable char[] password) throws EthWalletException {
+		try {
+			requireSection();
+			return EthWalletSetup.verifiedAddress(store, settings, walletId,
+					password);
+		} finally {
+			wipe(password);
+		}
+	}
+
+	@Nullable
+	public EthSettings.Cached rates() {
+		return settings.cachedRates();
+	}
+
+	@Nullable
+	public EthPrice.Rates refreshRates(String walletId)
+			throws EthWalletException {
+		wallet(walletId);
+		List<WalletBalanceCache.Asset> assets = new ArrayList<>();
+		assets.add(WalletBalanceCache.Asset.ETH);
+		for (EthTokens.Token t : EthTokens.enabled()) assets.add(t.asset);
+		EthPrice.Rates r = EthPrice.fetch(
+				EthNetworkSource.priceFetcher(walletId, gets), assets);
+		long now = wallClock.getAsLong();
+		long next = now + PRICE_EVERY_MS
+				+ jitter.applyAsLong(PRICE_EVERY_MS / 2);
+		synchronized (lock) {
+			nextPriceAt.put(walletId, next);
+		}
+		if (r != null && sectionValid()) settings.saveRates(r, now);
+		return r;
+	}
+
+	@Nullable
+	private EthPrice.Rates freshRates() {
+		EthSettings.Cached c = settings.cachedRates();
+		if (c == null) return null;
+		long age = wallClock.getAsLong() - c.at;
+		return age >= 0 && age <= RATES_FRESH_MS ? c.rates : null;
+	}
+
+	public EthEndpointConfig nodeConfig() throws EthWalletException {
+		requireSection();
+		return config();
+	}
+
+	public void saveNodeConfig(EthEndpointConfig next) throws Exception {
+		requireSection();
+		next.save(store);
+		synchronized (lock) {
+			config = null;
+			health = new EthEndpointConfig.Health();
+			epoch.incrementAndGet();
+		}
+		gate.invalidateActive();
+	}
+
+	public EthEndpointConfig.Health.State nodeState(EthEndpoint endpoint) {
+		return health.state(endpoint);
+	}
+
+	public EthEndpointConfig.Health.State checkNode(EthEndpoint endpoint)
+			throws EthWalletException {
+		requireSection();
+		return health.check(reads, endpoint);
+	}
+
+	public String changePassword(String walletId, char[] oldPassword,
+			char[] newPassword) throws Exception {
+		char[] mnemonic = null;
+		try {
+			requireSection();
+			synchronized (MOVES) {
+				heal();
+				requireSettled(walletId);
+				WalletRecord record = record(walletId);
+				try {
+					mnemonic = store.loadMnemonicChars(walletId, oldPassword);
+				} catch (Exception e) {
+					throw new EthWalletException(oldPassword.length == 0
+							? EthWalletException.Reason.EMPTY_PASSWORD
+							: EthWalletException.Reason.WRONG_PASSWORD);
+				}
+				EthAddress stored = settings.address(walletId);
+				EthAddress derived;
+				try {
+					derived = EthKeys.address(mnemonic);
+				} catch (GeneralSecurityException | RuntimeException e) {
+					derived = null;
+				}
+				if (stored == null || !stored.equals(derived)) {
+					throw new EthWalletException(
+							EthWalletException.Reason.ADDRESS_MISMATCH);
+				}
+				boolean wasCurrent;
+				EthWallet dropped;
+				synchronized (lock) {
+					wasCurrent = walletId.equals(current);
+					if (walletId.equals(polling)) stopPollingLocked();
+					dropped = open.remove(walletId);
+					sources.remove(walletId);
+					if (wasCurrent) current = null;
+					epoch.incrementAndGet();
+				}
+				gate.invalidateActive();
+				if (dropped != null) dropped.close();
+				String newId = store.createWallet(WalletCoin.ETH, record.name,
+						mnemonic, newPassword);
+				try {
+					writeMove(walletId, newId);
+				} catch (Exception e) {
+					try {
+						store.deleteWallet(newId);
+						clearMove(walletId);
+					} catch (Exception ignored) {
+					}
+					reopen(dropped, walletId, wasCurrent);
+					throw new EthWalletException(
+							EthWalletException.Reason.STORAGE_FAILED);
+				}
+				try {
+					journals.copy(walletId, newId);
+					if (!settings.copy(walletId, newId)) {
+						throw new IllegalStateException("settings");
+					}
+					copyFeeBaseline(walletId, newId);
+					store.deleteWallet(walletId);
+				} catch (Exception e) {
+					try {
+						healOne(walletId, newId);
+					} catch (Exception ignored) {
+					}
+					if (exists(walletId) || !exists(newId)) {
+						reopen(dropped, walletId, wasCurrent);
+						throw new EthWalletException(
+								EthWalletException.Reason.STORAGE_FAILED);
+					}
+				}
+				try {
+					dropOld(walletId);
+				} catch (Exception ignored) {
+				}
+				reopen(dropped, newId, wasCurrent);
+				return newId;
+			}
+		} finally {
+			if (mnemonic != null) Arrays.fill(mnemonic, '\0');
+			Arrays.fill(oldPassword, '\0');
+			Arrays.fill(newPassword, '\0');
+		}
+	}
+
+	private void reopen(@Nullable EthWallet dropped, String walletId,
+			boolean wasCurrent) {
+		if (dropped == null) return;
+		try {
+			String before;
+			synchronized (lock) {
+				before = current;
+			}
+			open(walletId);
+			if (!wasCurrent) {
+				synchronized (lock) {
+					current = before;
+					epoch.incrementAndGet();
+				}
+			}
+		} catch (Exception ignored) {
+		}
+	}
+
+	private void dropOld(String from) throws Exception {
+		journals.remove(from);
+		settings.removeWallet(from);
+		removeFee(from);
+		if (cache != null) cache.forget(from);
+		clearMove(from);
+	}
+
+	private void heal() throws Exception {
+		for (Map.Entry<String, String> m : pendingMoves().entrySet()) {
+			try {
+				healOne(m.getKey(), m.getValue());
+			} catch (Exception ignored) {
+			}
+		}
+	}
+
+	private void healOne(String from, String to) throws Exception {
+		if (!to.equals(pendingMoves().get(from))) return;
+		dropOpen(from);
+		dropOpen(to);
+		boolean fromExists = exists(from);
+		boolean toExists = exists(to);
+		if (toExists && !fromExists) {
+			dropOld(from);
+			return;
+		}
+		if (!toExists) {
+			if (fromExists) {
+				journals.remove(to);
+				settings.removeWallet(to);
+				removeFee(to);
+			}
+			clearMove(from);
+			return;
+		}
+		if (!holdsJournal(from) && holdsJournal(to)) {
+			journals.copy(from, to);
+			if (!settings.copy(from, to)) {
+				throw new IllegalStateException("settings");
+			}
+			copyFeeBaseline(from, to);
+			store.deleteWallet(from);
+			dropOld(from);
+			return;
+		}
+		journals.remove(to);
+		if (holdsJournal(to)) throw new IllegalStateException("journal");
+		settings.removeWallet(to);
+		removeFee(to);
+		store.deleteWallet(to);
+		clearMove(from);
+	}
+
+	private void dropOpen(String walletId) {
+		EthWallet w;
+		synchronized (lock) {
+			w = open.remove(walletId);
+			if (w == null) return;
+			if (walletId.equals(polling)) stopPollingLocked();
+			sources.remove(walletId);
+			nextPriceAt.remove(walletId);
+			if (walletId.equals(current)) current = null;
+			epoch.incrementAndGet();
+		}
+		gate.invalidateActive();
+		w.close();
+	}
+
+	private void requireSettled(String walletId) throws Exception {
+		for (Map.Entry<String, String> m : pendingMoves().entrySet()) {
+			if (m.getKey().equals(walletId) || m.getValue().equals(walletId)) {
+				throw new EthWalletException(
+						EthWalletException.Reason.MIGRATION_PENDING);
+			}
+		}
+	}
+
+	private boolean holdsJournal(String walletId) throws Exception {
+		byte[] raw = EthQuiet.call(store, () -> store.readWalletSecret(walletId,
+				EthJournalStore.JOURNAL_ITEM));
+		if (raw == null) return false;
+		Arrays.fill(raw, (byte) 0);
+		return true;
+	}
+
+	private boolean exists(String walletId) throws Exception {
+		for (WalletRecord w : store.listWallets()) {
+			if (w.id.equals(walletId) && w.coin == WalletCoin.ETH) return true;
+		}
+		return false;
+	}
+
+	private Map<String, String> pendingMoves() throws Exception {
+		Map<String, String> out = new HashMap<>();
+		JSONObject moves = moveSection(readSettings());
+		if (moves == null) throw new IllegalStateException("move");
+		Iterator<String> keys = moves.keys();
+		while (keys.hasNext()) {
+			String from = keys.next();
+			Object to = moves.get(from);
+			if (!(to instanceof String) || ((String) to).isEmpty()) {
+				throw new IllegalStateException("move");
+			}
+			out.put(from, (String) to);
+		}
+		return out;
+	}
+
+	@Nullable
+	private static JSONObject moveSection(JSONObject root) throws Exception {
+		if (!root.has(EthSettings.SECTION)) return new JSONObject();
+		Object eth = root.get(EthSettings.SECTION);
+		if (!(eth instanceof JSONObject)) return null;
+		JSONObject e = (JSONObject) eth;
+		if (!e.has(MOVE_KEY)) return new JSONObject();
+		Object m = e.get(MOVE_KEY);
+		return m instanceof JSONObject ? (JSONObject) m : null;
+	}
+
+	private void writeMove(String from, String to) throws Exception {
+		synchronized (store.settingsMonitor()) {
+			JSONObject root = readSettings();
+			JSONObject moves = moveSection(root);
+			if (moves == null) throw new IllegalStateException("move");
+			moves.put(from, to);
+			putMoves(root, moves);
+			JSONObject back = moveSection(readSettings());
+			if (back == null || !to.equals(back.optString(from, null))) {
+				throw new IllegalStateException("move");
+			}
+		}
+	}
+
+	private void clearMove(String from) throws Exception {
+		synchronized (store.settingsMonitor()) {
+			JSONObject root = readSettings();
+			JSONObject moves = moveSection(root);
+			if (moves == null) throw new IllegalStateException("move");
+			if (!moves.has(from)) return;
+			moves.remove(from);
+			putMoves(root, moves);
+		}
+	}
+
+	private void putMoves(JSONObject root, JSONObject moves) throws Exception {
+		JSONObject eth = root.optJSONObject(EthSettings.SECTION);
+		if (eth == null) eth = new JSONObject();
+		if (moves.length() == 0) {
+			eth.remove(MOVE_KEY);
+		} else {
+			eth.put(MOVE_KEY, moves);
+		}
+		root.put(EthSettings.SECTION, eth);
+		EthQuiet.write(store, root.toString());
+	}
+
+	public Map<WalletBalanceCache.Asset, BigInteger> lastKnownNonZeroBalances(
+			String walletId) throws Exception {
+		requireSection();
+		record(walletId);
+		Map<WalletBalanceCache.Asset, BigInteger> known =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		if (cache != null) {
+			WalletBalanceCache.Seen seen = cache.read(walletId);
+			if (seen != null && seen.hasAssets()) known.putAll(seen.assets());
+		}
+		EthWallet w;
+		synchronized (lock) {
+			w = open.get(walletId);
+		}
+		if (w != null) known.putAll(w.balances().amounts());
+		Map<WalletBalanceCache.Asset, BigInteger> out =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e
+				: known.entrySet()) {
+			if (e.getValue() != null && e.getValue().signum() != 0) {
+				out.put(e.getKey(), e.getValue());
+			}
+		}
+		return out;
+	}
+
+	public void delete(String walletId, char[] sectionCredential,
+			@Nullable char[] walletPassword, boolean acknowledgePending)
+			throws Exception {
+		char[] mnemonic = null;
+		try {
+			requireSection();
+			synchronized (MOVES) {
+				heal();
+				requireSettled(walletId);
+				WalletRecord record = record(walletId);
+				if (!acknowledgePending) requireNothingPending(walletId);
+				if (!verify(sectionCredential)) {
+					throw new EthWalletException(sectionValid()
+							? EthWalletException.Reason.WRONG_PASSWORD
+							: EthWalletException.Reason.SESSION_INVALIDATED);
+				}
+				if (record.hasPassword) {
+					try {
+						mnemonic = store.loadMnemonicChars(walletId,
+								walletPassword);
+					} catch (Exception e) {
+						throw new EthWalletException(walletPassword == null
+								|| walletPassword.length == 0
+								? EthWalletException.Reason.EMPTY_PASSWORD
+								: EthWalletException.Reason.WRONG_PASSWORD);
+					}
+					EthAddress stored = settings.address(walletId);
+					if (stored != null) {
+						EthAddress derived;
+						try {
+							derived = EthKeys.address(mnemonic);
+						} catch (GeneralSecurityException | RuntimeException e) {
+							derived = null;
+						}
+						if (!stored.equals(derived)) {
+							throw new EthWalletException(
+									EthWalletException.Reason.ADDRESS_MISMATCH);
+						}
+					}
+				}
+				requireSection();
+				EthWallet dropped;
+				synchronized (EthJournalStore.lockFor(walletId)) {
+					if (!acknowledgePending) requireNothingPending(walletId);
+					synchronized (lock) {
+						if (walletId.equals(polling)) stopPollingLocked();
+						dropped = open.remove(walletId);
+						sources.remove(walletId);
+						nextPriceAt.remove(walletId);
+						if (walletId.equals(current)) current = null;
+						epoch.incrementAndGet();
+					}
+					if (dropped != null) dropped.close();
+				}
+				gate.invalidateActive();
+				if (dropped != null) dropped.forgetMemory();
+				EthWalletSetup.delete(store, settings, journals, cache, walletId);
+				removeFeeBaseline(walletId);
+			}
+		} finally {
+			if (mnemonic != null) Arrays.fill(mnemonic, '\0');
+			Arrays.fill(sectionCredential, '\0');
+			wipe(walletPassword);
+		}
+	}
+
+	private void requireNothingPending(String walletId)
+			throws EthWalletException {
+		EthJournalStore.Status status = journals.read(walletId);
+		if (!status.usable()) {
+			throw new EthWalletException(
+					EthWalletException.Reason.JOURNAL_UNREADABLE);
+		}
+		if (status.journal.hasUnmined() || !status.journal.active().isEmpty()) {
+			throw new EthWalletException(
+					EthWalletException.Reason.PENDING_TRANSACTIONS);
+		}
+	}
+
+	public void startPolling(String walletId, Listener l)
+			throws EthWalletException {
+		wallet(walletId);
+		synchronized (lock) {
+			stopPollingLocked();
+			polling = walletId;
+			listener = l;
+			long gen = ++pollGeneration;
+			pollTask = scheduler.schedule(() -> pollOnce(gen),
+					jitter.applyAsLong(FIRST_POLL_JITTER_MS));
+		}
+	}
+
+	public void stopPolling() {
+		synchronized (lock) {
+			stopPollingLocked();
+		}
+	}
+
+	private void stopPollingLocked() {
+		pollGeneration++;
+		Cancellable t = pollTask;
+		pollTask = null;
+		polling = null;
+		listener = null;
+		if (t != null) t.cancel();
+	}
+
+	void pollOnce(long gen) {
+		String id;
+		Listener l;
+		synchronized (lock) {
+			if (gen != pollGeneration || polling == null || listener == null) {
+				return;
+			}
+			id = polling;
+			l = listener;
+		}
+		EthWallet w;
+		try {
+			w = wallet(id);
+		} catch (EthWalletException e) {
+			stopPolling();
+			return;
+		}
+		health.retryUnreachable();
+		try {
+			w.poll();
+		} catch (EthWalletException | RuntimeException ignored) {
+		}
+		EthBalances b = w.refreshBalances();
+		boolean priceDue;
+		synchronized (lock) {
+			Long due = nextPriceAt.get(id);
+			priceDue = due == null || wallClock.getAsLong() >= due;
+		}
+		if (priceDue) {
+			try {
+				refreshRates(id);
+			} catch (EthWalletException | RuntimeException ignored) {
+			}
+		}
+		synchronized (lock) {
+			if (gen != pollGeneration) return;
+		}
+		if (!sectionValid()) {
+			stopPolling();
+			return;
+		}
+		l.onPolled(id, b);
+		synchronized (lock) {
+			if (gen != pollGeneration || polling == null) return;
+			pollTask = scheduler.schedule(() -> pollOnce(gen),
+					POLL_BASE_MS + jitter.applyAsLong(POLL_JITTER_MS));
+		}
+	}
+
+	private void forgetAll() {
+		List<EthWallet> dropped;
+		synchronized (lock) {
+			stopPollingLocked();
+			section = null;
+			current = null;
+			epoch.incrementAndGet();
+			dropped = new ArrayList<>(open.values());
+			open.clear();
+			sources.clear();
+			config = null;
+			health = new EthEndpointConfig.Health();
+			nextPriceAt.clear();
+		}
+		gate.invalidateActive();
+		if (cache != null) cache.forgetMemory();
+		if (!dropped.isEmpty()) {
+			scheduler.schedule(() -> {
+				for (EthWallet w : dropped) w.forgetMemory();
+			}, 0);
+		}
+	}
+
+	private boolean sectionValid() {
+		WalletLockHooks.LockBinding b = section;
+		return b != null && vault.isUnlocked() && b.stillValidAtConsume();
+	}
+
+	private void requireSection() throws EthWalletException {
+		if (!sectionValid()) {
+			throw new EthWalletException(
+					EthWalletException.Reason.SESSION_INVALIDATED);
+		}
+	}
+
+	private boolean sectionValidLockFree() {
+		WalletLockHooks.LockBinding b = section;
+		return b != null && !vault.isLockedNow() && b.stillValidAtConsume();
+	}
+
+	private void requireSectionAt(long at) throws EthWalletException {
+		if (!sectionValidLockFree() || epoch.get() != at) {
+			throw new EthWalletException(
+					EthWalletException.Reason.SESSION_INVALIDATED);
+		}
+	}
+
+	private EthWallet wallet(String walletId) throws EthWalletException {
+		requireSection();
+		synchronized (lock) {
+			EthWallet w = open.get(walletId);
+			if (w == null) {
+				throw new EthWalletException(
+						EthWalletException.Reason.SESSION_INVALIDATED);
+			}
+			return w;
+		}
+	}
+
+	private WalletRecord record(String walletId) throws Exception {
+		for (WalletRecord w : store.listWallets()) {
+			if (w.id.equals(walletId) && w.coin == WalletCoin.ETH) return w;
+		}
+		throw new IllegalArgumentException("wallet");
+	}
+
+	private synchronized boolean verify(char[] value) {
+		credential.restoreFailures();
+		if (credential.isThrottled()) {
+			Arrays.fill(value, '\0');
+			return false;
+		}
+		boolean ok = credential.matches(value);
+		if (ok) {
+			credential.recordSuccess();
+		} else if (credential.recordFailure()) {
+			forgetAll();
+		} else {
+			gate.invalidateActive();
+		}
+		return ok;
+	}
+
+	private EthEndpointConfig config() {
+		EthEndpointConfig c = config;
+		if (c != null) return c;
+		if (!vault.isUnlocked()) return EthEndpointConfig.blockedUntilConfirmed();
+		c = EthEndpointConfig.load(store);
+		if (!c.blocked) config = c;
+		return c;
+	}
+
+	private EthNetworkSource newSource(String walletId) {
+		return new EthNetworkSource(walletId, this::config, () -> health,
+				reads, sends, new EthFeeGuard(feeStore(walletId),
+				wallClock::getAsLong));
+	}
+
+	private EthFeeGuard.Store feeStore(String walletId) {
+		return new EthFeeGuard.Store() {
+			@Nullable
+			@Override
+			public String load() {
+				try {
+					JSONObject fee = feeSection(readSettings());
+					return fee == null || !fee.has(walletId) ? null
+							: fee.getString(walletId);
+				} catch (Exception e) {
+					return null;
+				}
+			}
+
+			@Override
+			public void save(String json) {
+				try {
+					synchronized (store.settingsMonitor()) {
+						JSONObject root = readSettings();
+						JSONObject fee = feeSection(root);
+						if (fee == null) return;
+						fee.put(walletId, json);
+						writeFeeSection(root, fee);
+					}
+				} catch (Exception ignored) {
+				}
+			}
+		};
+	}
+
+	private void copyFeeBaseline(String oldId, String newId) throws Exception {
+		synchronized (store.settingsMonitor()) {
+			JSONObject root = readSettings();
+			JSONObject fee = feeSection(root);
+			if (fee == null) throw new IllegalStateException("fee");
+			if (!fee.has(oldId)) return;
+			String value = fee.getString(oldId);
+			if (fee.has(newId)) {
+				if (!value.equals(fee.getString(newId))) {
+					throw new IllegalStateException("fee");
+				}
+				return;
+			}
+			fee.put(newId, value);
+			writeFeeSection(root, fee);
+			JSONObject back = feeSection(readSettings());
+			if (back == null || !value.equals(back.optString(newId, null))) {
+				throw new IllegalStateException("fee");
+			}
+		}
+	}
+
+	private void removeFee(String walletId) throws Exception {
+		synchronized (store.settingsMonitor()) {
+			JSONObject root = readSettings();
+			JSONObject fee = feeSection(root);
+			if (fee == null) throw new IllegalStateException("fee");
+			if (!fee.has(walletId)) return;
+			fee.remove(walletId);
+			writeFeeSection(root, fee);
+		}
+	}
+
+	private void removeFeeBaseline(String walletId) {
+		try {
+			removeFee(walletId);
+		} catch (Exception ignored) {
+		}
+	}
+
+	private JSONObject readSettings() throws Exception {
+		String json = EthQuiet.read(store);
+		return json == null ? new JSONObject() : new JSONObject(json);
+	}
+
+	@Nullable
+	private static JSONObject feeSection(JSONObject root) throws Exception {
+		if (!root.has(EthSettings.SECTION)) return new JSONObject();
+		Object eth = root.get(EthSettings.SECTION);
+		if (!(eth instanceof JSONObject)) return null;
+		JSONObject e = (JSONObject) eth;
+		if (!e.has(FEE_KEY)) return new JSONObject();
+		Object fee = e.get(FEE_KEY);
+		return fee instanceof JSONObject ? (JSONObject) fee : null;
+	}
+
+	private void writeFeeSection(JSONObject root, JSONObject fee)
+			throws Exception {
+		JSONObject eth = root.optJSONObject(EthSettings.SECTION);
+		if (eth == null) {
+			if (root.has(EthSettings.SECTION)) return;
+			eth = new JSONObject();
+		}
+		eth.put(FEE_KEY, fee);
+		root.put(EthSettings.SECTION, eth);
+		EthQuiet.write(store, root.toString());
+	}
+
+	private static void wipe(@Nullable char[] c) {
+		if (c != null) Arrays.fill(c, '\0');
+	}
+}

@@ -68,6 +68,18 @@ public abstract class ViewModelModule {
 			com.professor.zerion.android.vault.ui.XmrViewModel xmrViewModel);
 
 	@Binds
+	@IntoMap
+	@ViewModelKey(com.professor.zerion.android.vault.ui.EthViewModel.class)
+	abstract ViewModel bindEthViewModel(
+			com.professor.zerion.android.vault.ui.EthViewModel ethViewModel);
+
+	@Binds
+	@IntoMap
+	@ViewModelKey(com.professor.zerion.android.vault.ui.EthSwapViewModel.class)
+	abstract ViewModel bindEthSwapViewModel(
+			com.professor.zerion.android.vault.ui.EthSwapViewModel ethSwapViewModel);
+
+	@Binds
 	@Singleton
 	abstract ViewModelProvider.Factory bindViewModelFactory(
 			ViewModelFactory viewModelFactory);

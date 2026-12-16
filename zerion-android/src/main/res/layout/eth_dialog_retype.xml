@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:paddingHorizontal="20dp"
+	android:paddingTop="8dp">
+
+	<com.google.android.material.textfield.TextInputLayout
+		android:id="@+id/eth_retype_layout"
+		style="@style/Zerion.TextInput.Login.Themed"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:hint="@string/eth_confirm_lookalike_hint">
+
+		<com.google.android.material.textfield.TextInputEditText
+			android:id="@+id/eth_retype_field"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:fontFamily="@font/plex_mono_regular"
+			android:importantForAutofill="no"
+			android:inputType="textNoSuggestions|textVisiblePassword"
+			android:saveEnabled="false"
+			android:maxLength="8"
+			android:maxLines="1" />
+
+	</com.google.android.material.textfield.TextInputLayout>
+
+</FrameLayout>

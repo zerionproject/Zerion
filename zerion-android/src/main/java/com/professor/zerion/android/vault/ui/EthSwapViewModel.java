@@ -1,0 +1,246 @@
+package com.professor.zerion.android.vault.ui;
+
+import android.app.Application;
+
+import androidx.annotation.Nullable;
+import androidx.lifecycle.AndroidViewModel;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+
+import com.professor.zerion.android.vault.VaultManager;
+import com.professor.zerion.android.vault.wallet.swap.SwapJournal;
+import com.professor.zerion.android.vault.wallet.swap.ThorEndpoints;
+import com.professor.zerion.android.vault.wallet.swap.ThorSwapService;
+import com.professor.zerion.android.vault.wallet.xmr.VaultGate;
+
+import org.briarproject.nullsafety.NotNullByDefault;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicLong;
+
+import javax.inject.Inject;
+
+@NotNullByDefault
+public class EthSwapViewModel extends AndroidViewModel {
+
+	private final ThorSwapService service;
+	private final VaultGate vault;
+	private final Executor executor;
+	@Nullable
+	private final ExecutorService ownExecutor;
+	private final Runnable lockHook = this::onVaultLocked;
+	private final AtomicLong lockEpoch = new AtomicLong();
+	private final Set<char[]> secrets =
+			Collections.newSetFromMap(new IdentityHashMap<>());
+
+	private final MutableLiveData<ThorEndpoints> settings =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<ThorSwapService.Review>> review =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<ThorSwapService.Sent>> sent =
+			new MutableLiveData<>();
+	private final MutableLiveData<List<SwapJournal.Record>> records =
+			new MutableLiveData<>();
+	private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
+	private final MutableLiveData<Event<Integer>> error = new MutableLiveData<>();
+
+	@Inject
+	public EthSwapViewModel(Application application, ThorSwapService service,
+			VaultManager vault) {
+		this(application, service, vault, Executors.newSingleThreadExecutor(r -> {
+			Thread t = new Thread(r, "EthSwapUi");
+			t.setDaemon(true);
+			return t;
+		}), true);
+	}
+
+	EthSwapViewModel(Application application, ThorSwapService service,
+			VaultGate vault, Executor executor) {
+		this(application, service, vault, executor, false);
+	}
+
+	private EthSwapViewModel(Application application, ThorSwapService service,
+			VaultGate vault, Executor executor, boolean owned) {
+		super(application);
+		this.service = service;
+		this.vault = vault;
+		this.executor = executor;
+		this.ownExecutor = owned && executor instanceof ExecutorService
+				? (ExecutorService) executor : null;
+		vault.addLockListener(lockHook);
+	}
+
+	LiveData<ThorEndpoints> getSettings() {
+		return settings;
+	}
+
+	LiveData<Event<ThorSwapService.Review>> getReview() {
+		return review;
+	}
+
+	LiveData<Event<ThorSwapService.Sent>> getSent() {
+		return sent;
+	}
+
+	LiveData<List<SwapJournal.Record>> getRecords() {
+		return records;
+	}
+
+	LiveData<Boolean> getBusy() {
+		return busy;
+	}
+
+	LiveData<Event<Integer>> getError() {
+		return error;
+	}
+
+	private boolean live(long epoch) {
+		return epoch == lockEpoch.get() && vault.isUnlocked();
+	}
+
+	boolean lockedNow() {
+		return vault.isLockedNow();
+	}
+
+	long epoch() {
+		return lockEpoch.get();
+	}
+
+	void loadSettings() {
+		run(epoch -> {
+			ThorEndpoints s = service.settings();
+			if (live(epoch)) settings.postValue(s);
+		}, false);
+	}
+
+	void saveSettings(ThorEndpoints next) {
+		run(epoch -> {
+			service.saveSettings(next);
+			ThorEndpoints s = service.settings();
+			if (live(epoch)) settings.postValue(s);
+		}, true);
+	}
+
+	void quote(ThorSwapService.Request request) {
+		run(epoch -> {
+			ThorSwapService.Review r = service.quote(request);
+			if (live(epoch)) review.postValue(new Event<>(r));
+			else service.discard();
+		}, true);
+	}
+
+	void discard() {
+		run(epoch -> service.discard(), false);
+	}
+
+	void confirm(ThorSwapService.Review reviewed, char[] credential,
+			@Nullable char[] walletPassword) {
+		hold(credential);
+		if (walletPassword != null) hold(walletPassword);
+		run(epoch -> {
+			try {
+				if (!live(epoch)) return;
+				ThorSwapService.Sent s = service.confirm(reviewed, credential,
+						walletPassword);
+				if (live(epoch)) sent.postValue(new Event<>(s));
+				List<SwapJournal.Record> list =
+						service.records(reviewed.swap.fromWalletId);
+				if (live(epoch)) records.postValue(list);
+			} finally {
+				release(credential);
+				if (walletPassword != null) release(walletPassword);
+			}
+		}, true);
+	}
+
+	void loadRecords(String walletId) {
+		run(epoch -> {
+			List<SwapJournal.Record> list = service.records(walletId);
+			if (live(epoch)) records.postValue(list);
+		}, false);
+	}
+
+	void refreshStatus(String walletId) {
+		run(epoch -> {
+			List<SwapJournal.Record> list = service.refreshStatus(walletId);
+			if (live(epoch)) records.postValue(list);
+		}, true);
+	}
+
+	private void hold(char[] secret) {
+		synchronized (secrets) {
+			secrets.add(secret);
+		}
+	}
+
+	private void release(char[] secret) {
+		Arrays.fill(secret, '\0');
+		synchronized (secrets) {
+			secrets.remove(secret);
+		}
+	}
+
+	private void wipeSecrets() {
+		synchronized (secrets) {
+			for (char[] s : secrets) Arrays.fill(s, '\0');
+			secrets.clear();
+		}
+	}
+
+	private void clearData() {
+		settings.postValue(null);
+		review.postValue(null);
+		sent.postValue(null);
+		records.postValue(null);
+	}
+
+	private void onVaultLocked() {
+		lockEpoch.incrementAndGet();
+		wipeSecrets();
+		clearData();
+	}
+
+	private interface Task {
+		void run(long epoch) throws Exception;
+	}
+
+	private void run(Task task, boolean showBusy) {
+		long epoch = lockEpoch.get();
+		if (showBusy) busy.postValue(true);
+		try {
+			executor.execute(() -> {
+				try {
+					task.run(epoch);
+				} catch (Throwable t) {
+					if (live(epoch)) {
+						error.postValue(new Event<>(EthErrorText.messageFor(t)));
+					}
+				} finally {
+					if (showBusy) busy.postValue(false);
+				}
+			});
+		} catch (RejectedExecutionException e) {
+			if (showBusy) busy.postValue(false);
+		}
+	}
+
+	@Override
+	protected void onCleared() {
+		vault.removeLockListener(lockHook);
+		wipeSecrets();
+		try {
+			executor.execute(service::discard);
+		} catch (RejectedExecutionException ignored) {
+		}
+		if (ownExecutor != null) ownExecutor.shutdown();
+		super.onCleared();
+	}
+}

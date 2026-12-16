@@ -29,6 +29,24 @@ public class Bip39SeedTest {
 	}
 
 	@Test
+	public void seedIsByteIdenticalToTheLibraryForEveryLength()
+			throws Exception {
+		java.util.Random random = new java.util.Random(20261215L);
+		for (int bytes = 16; bytes <= 32; bytes += 4) {
+			for (int round = 0; round < 4; round++) {
+				byte[] entropy = new byte[bytes];
+				random.nextBytes(entropy);
+				java.util.List<String> words =
+						MnemonicCode.INSTANCE.toMnemonic(entropy);
+				byte[] seed = Bip39Seed.fromMnemonic(
+						String.join(" ", words).toCharArray());
+				assertEquals(64, seed.length);
+				assertArrayEquals(MnemonicCode.toSeed(words, ""), seed);
+			}
+		}
+	}
+
+	@Test
 	public void whitespaceIsNormalisedLikeTheWordList() throws Exception {
 		byte[] a = Bip39Seed.fromMnemonic(MNEMONIC.toCharArray());
 		byte[] b = Bip39Seed.fromMnemonic(("  " + MNEMONIC.replace(" ",

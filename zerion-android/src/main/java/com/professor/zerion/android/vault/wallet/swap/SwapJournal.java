@@ -1,0 +1,268 @@
+package com.professor.zerion.android.vault.wallet.swap;
+
+import org.briarproject.nullsafety.NotNullByDefault;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import javax.annotation.Nullable;
+
+@NotNullByDefault
+public final class SwapJournal {
+
+	public static final int FORMAT = 1;
+	public static final int MAX_RECORDS = 200;
+	public static final int READ_LIMIT = 4_096;
+	static final int MAX_TEXT = 512;
+	public static final int MAX_HASHES = 8;
+
+	public enum Stage {
+		PREPARED(true),
+		NOT_SENT(false),
+		SENT(true),
+		UNCLEAR(true),
+		OBSERVED(true),
+		SWAPPING(true),
+		OUTBOUND(true),
+		CHECKING(true),
+		COMPLETED(false),
+		REFUNDED(false);
+
+		public final boolean open;
+
+		Stage(boolean open) {
+			this.open = open;
+		}
+	}
+
+	public static final class Record {
+
+		public final String id;
+		public final long createdAt;
+		public final String fromWalletId;
+		public final String toWalletId;
+		public final ThorAsset from;
+		public final ThorAsset to;
+		public final BigInteger amountNative;
+		public final BigInteger expectedOut;
+		public final BigInteger minimumOut;
+		public final String destination;
+		public final String memo;
+		public final String vault;
+		public final long expiry;
+		public final List<String> depositHashes;
+		public final Stage stage;
+		public final String outHash;
+
+		public Record(String id, long createdAt, String fromWalletId,
+				String toWalletId, ThorAsset from, ThorAsset to,
+				BigInteger amountNative, BigInteger expectedOut,
+				BigInteger minimumOut, String destination, String memo,
+				String vault, long expiry, List<String> depositHashes,
+				Stage stage, String outHash) {
+			if (id.isEmpty() || depositHashes.size() > MAX_HASHES) {
+				throw new IllegalArgumentException("record");
+			}
+			this.id = id;
+			this.createdAt = createdAt;
+			this.fromWalletId = fromWalletId;
+			this.toWalletId = toWalletId;
+			this.from = from;
+			this.to = to;
+			this.amountNative = amountNative;
+			this.expectedOut = expectedOut;
+			this.minimumOut = minimumOut;
+			this.destination = destination;
+			this.memo = memo;
+			this.vault = vault;
+			this.expiry = expiry;
+			this.depositHashes = Collections.unmodifiableList(
+					new ArrayList<>(depositHashes));
+			this.stage = stage;
+			this.outHash = outHash;
+		}
+
+		public Record with(Stage next, List<String> hashes, String out) {
+			return new Record(id, createdAt, fromWalletId, toWalletId, from, to,
+					amountNative, expectedOut, minimumOut, destination, memo,
+					vault, expiry, hashes, next, out);
+		}
+
+		@Nullable
+		public String depositHash() {
+			return depositHashes.isEmpty() ? null
+					: depositHashes.get(depositHashes.size() - 1);
+		}
+	}
+
+	private final List<Record> records;
+
+	private SwapJournal(List<Record> records) {
+		this.records = Collections.unmodifiableList(records);
+	}
+
+	public static SwapJournal empty() {
+		return new SwapJournal(new ArrayList<>());
+	}
+
+	public List<Record> records() {
+		return records;
+	}
+
+	@Nullable
+	public Record find(String id) {
+		for (Record r : records) if (r.id.equals(id)) return r;
+		return null;
+	}
+
+	public boolean canAdd() {
+		if (records.size() < MAX_RECORDS) return true;
+		for (Record r : records) if (!r.stage.open) return true;
+		return false;
+	}
+
+	public SwapJournal put(Record record) {
+		List<Record> out = new ArrayList<>();
+		boolean replaced = false;
+		for (Record r : records) {
+			if (r.id.equals(record.id)) {
+				out.add(record);
+				replaced = true;
+			} else {
+				out.add(r);
+			}
+		}
+		if (!replaced) {
+			if (!canAdd()) throw new IllegalStateException("full");
+			out.add(record);
+		}
+		while (out.size() > MAX_RECORDS) {
+			int drop = -1;
+			for (int i = 0; i < out.size(); i++) {
+				if (!out.get(i).stage.open && out.get(i) != record) {
+					drop = i;
+					break;
+				}
+			}
+			if (drop < 0) break;
+			out.remove(drop);
+		}
+		return new SwapJournal(out);
+	}
+
+	public byte[] toBytes() {
+		try {
+			ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+			DataOutputStream out = new DataOutputStream(bytes);
+			if (records.size() > READ_LIMIT) throw new IOException("count");
+			out.writeByte(FORMAT);
+			out.writeInt(records.size());
+			for (Record r : records) {
+				text(out, r.id);
+				out.writeLong(r.createdAt);
+				text(out, r.fromWalletId);
+				text(out, r.toWalletId);
+				text(out, r.from.name());
+				text(out, r.to.name());
+				text(out, r.amountNative.toString());
+				text(out, r.expectedOut.toString());
+				text(out, r.minimumOut.toString());
+				text(out, r.destination);
+				text(out, r.memo);
+				text(out, r.vault);
+				out.writeLong(r.expiry);
+				out.writeByte(r.depositHashes.size());
+				for (String h : r.depositHashes) text(out, h);
+				text(out, r.stage.name());
+				text(out, r.outHash);
+			}
+			out.flush();
+			return bytes.toByteArray();
+		} catch (IOException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	public static SwapJournal fromBytes(byte[] raw) throws IOException {
+		DataInputStream in = new DataInputStream(new ByteArrayInputStream(raw));
+		if (in.readUnsignedByte() != FORMAT) throw new IOException("format");
+		int n = in.readInt();
+		if (n < 0 || n > READ_LIMIT) throw new IOException("count");
+		List<Record> out = new ArrayList<>();
+		for (int i = 0; i < n; i++) {
+			String id = text(in);
+			long created = in.readLong();
+			String fromWallet = text(in);
+			String toWallet = text(in);
+			ThorAsset from = asset(text(in));
+			ThorAsset to = asset(text(in));
+			BigInteger amount = number(text(in));
+			BigInteger expected = number(text(in));
+			BigInteger minimum = number(text(in));
+			String dest = text(in);
+			String memo = text(in);
+			String vault = text(in);
+			long expiry = in.readLong();
+			int hashes = in.readUnsignedByte();
+			if (hashes > MAX_HASHES) throw new IOException("hashes");
+			List<String> list = new ArrayList<>();
+			for (int h = 0; h < hashes; h++) list.add(text(in));
+			Stage stage;
+			try {
+				stage = Stage.valueOf(text(in));
+			} catch (IllegalArgumentException e) {
+				throw new IOException("stage");
+			}
+			String outHash = text(in);
+			try {
+				out.add(new Record(id, created, fromWallet, toWallet, from, to,
+						amount, expected, minimum, dest, memo, vault, expiry,
+						list, stage, outHash));
+			} catch (IllegalArgumentException e) {
+				throw new IOException("record");
+			}
+		}
+		if (in.read() != -1) throw new IOException("trailing");
+		return new SwapJournal(out);
+	}
+
+	private static ThorAsset asset(String name) throws IOException {
+		try {
+			return ThorAsset.valueOf(name);
+		} catch (IllegalArgumentException e) {
+			throw new IOException("asset");
+		}
+	}
+
+	private static BigInteger number(String s) throws IOException {
+		if (s.isEmpty() || s.length() > 80) throw new IOException("number");
+		for (int i = 0; i < s.length(); i++) {
+			char c = s.charAt(i);
+			if (c < '0' || c > '9') throw new IOException("number");
+		}
+		return new BigInteger(s);
+	}
+
+	private static void text(DataOutputStream out, String s) throws IOException {
+		byte[] b = s.getBytes(StandardCharsets.UTF_8);
+		if (b.length > MAX_TEXT) throw new IOException("text");
+		out.writeShort(b.length);
+		out.write(b);
+	}
+
+	private static String text(DataInputStream in) throws IOException {
+		int len = in.readUnsignedShort();
+		if (len > MAX_TEXT) throw new IOException("text");
+		byte[] b = new byte[len];
+		in.readFully(b);
+		return new String(b, StandardCharsets.UTF_8);
+	}
+}

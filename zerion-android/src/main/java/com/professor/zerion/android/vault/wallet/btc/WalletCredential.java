@@ -5,12 +5,14 @@ import android.util.Base64;
 import com.professor.zerion.android.vault.utils.SecureMemory;
 
 import org.briarproject.nullsafety.NotNullByDefault;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.function.LongSupplier;
 
+import javax.annotation.Nullable;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import javax.annotation.concurrent.ThreadSafe;
@@ -24,6 +26,7 @@ public final class WalletCredential {
 	private static final int SALT_BYTES = 16;
 	private static final int ITERATIONS = 120_000;
 	private static final int HASH_BYTES = 32;
+	static final String SECTION_KEY = "_auth";
 
 	private final BtcWalletSettings settings;
 	private final WalletCredentialThrottle throttle;
@@ -32,6 +35,8 @@ public final class WalletCredential {
 	private final String keyHash;
 	private final String keyIter;
 	private final String keyFailures;
+	@Nullable
+	private final String section;
 	private volatile boolean failuresRestored = false;
 
 	public WalletCredential(BtcWalletSettings settings,
@@ -41,7 +46,14 @@ public final class WalletCredential {
 
 	public WalletCredential(BtcWalletSettings settings,
 			LongSupplier monotonicClock, String prefix) {
+		this(settings, monotonicClock, prefix, null);
+	}
+
+	private WalletCredential(BtcWalletSettings settings,
+			LongSupplier monotonicClock, String prefix,
+			@Nullable String section) {
 		this.settings = settings;
+		this.section = section;
 		this.throttle = new WalletCredentialThrottle(monotonicClock);
 		this.keyType = prefix + "Type";
 		this.keySalt = prefix + "Salt";
@@ -57,14 +69,64 @@ public final class WalletCredential {
 		}
 	}
 
+	private static final class CredentialExistsException
+			extends IllegalStateException {
+
+		CredentialExistsException() {
+			super("credential exists");
+		}
+	}
+
 	public static WalletCredential monero(BtcWalletSettings settings,
 			LongSupplier monotonicClock) {
 		return new WalletCredential(settings, monotonicClock, MONERO_PREFIX);
 	}
 
+	public static WalletCredential forSection(BtcWalletSettings settings,
+			LongSupplier monotonicClock, String section) {
+		if (section.isEmpty()) throw new IllegalArgumentException("section");
+		return new WalletCredential(settings, monotonicClock, BITCOIN_PREFIX,
+				section);
+	}
+
+	private JSONObject view(JSONObject root) throws JSONException {
+		if (section == null) return root;
+		if (!root.has(section)) return new JSONObject();
+		Object s = root.get(section);
+		if (!(s instanceof JSONObject)) throw new JSONException("section");
+		if (!((JSONObject) s).has(SECTION_KEY)) return new JSONObject();
+		Object a = ((JSONObject) s).get(SECTION_KEY);
+		if (!(a instanceof JSONObject)) throw new JSONException("section");
+		return (JSONObject) a;
+	}
+
+	private void attach(JSONObject root, JSONObject view) throws JSONException {
+		if (section == null) return;
+		JSONObject s = new JSONObject();
+		if (root.has(section)) {
+			Object present = root.get(section);
+			if (!(present instanceof JSONObject)) {
+				throw new JSONException("section");
+			}
+			s = (JSONObject) present;
+		}
+		s.put(SECTION_KEY, view);
+		root.put(section, s);
+	}
+
 	public boolean exists() throws Exception {
 		JSONObject o = settings.readIfPresent();
-		return o != null && o.has(keyHash);
+		return o != null && view(o).has(keyHash);
+	}
+
+	public boolean setupIfAbsent(String type, char[] credential)
+			throws Exception {
+		try {
+			store(type, credential, false);
+			return true;
+		} catch (CredentialExistsException e) {
+			return false;
+		}
 	}
 
 	public void setup(String type, char[] credential) throws Exception {
@@ -76,6 +138,9 @@ public final class WalletCredential {
 	}
 
 	public void adoptFrom(WalletCredential source) throws Exception {
+		if (section != null || source.section != null) {
+			throw new IllegalStateException("section credential");
+		}
 		synchronized (settings.lock()) {
 			JSONObject o = settings.read();
 			if (o.has(keyHash)) {
@@ -102,20 +167,23 @@ public final class WalletCredential {
 		int iter = ITERATIONS;
 		byte[] hash = pbkdf2(credential, salt, iter, HASH_BYTES);
 		synchronized (settings.lock()) {
-			JSONObject o = settings.read();
+			JSONObject root = settings.read();
+			JSONObject o = view(root);
 			if (!replace && o.has(keyHash)) {
-				throw new IllegalStateException("credential exists");
+				throw new CredentialExistsException();
 			}
 			o.put(keyType, type);
 			o.put(keySalt, Base64.encodeToString(salt, Base64.NO_WRAP));
 			o.put(keyHash, Base64.encodeToString(hash, Base64.NO_WRAP));
 			o.put(keyIter, iter);
-			settings.write(o);
+			attach(root, o);
+			settings.write(root);
 		}
 	}
 
 	public boolean isPin() throws Exception {
-		JSONObject o = settings.readIfPresent();
+		JSONObject root = settings.readIfPresent();
+		JSONObject o = root == null ? null : view(root);
 		if (o == null || !o.has(keyType)) {
 			throw new IllegalStateException("no credential");
 		}
@@ -126,7 +194,7 @@ public final class WalletCredential {
 		if (failuresRestored) return;
 		int stored;
 		try {
-			stored = settings.readQuiet().optInt(keyFailures, 0);
+			stored = view(settings.readQuiet()).optInt(keyFailures, 0);
 		} catch (Throwable e) {
 			throw new UnreadableException(e);
 		}
@@ -140,7 +208,7 @@ public final class WalletCredential {
 
 	public boolean matches(char[] credential) {
 		try {
-			JSONObject o = settings.readQuiet();
+			JSONObject o = view(settings.readQuiet());
 			byte[] salt = Base64.decode(o.getString(keySalt),
 					Base64.NO_WRAP);
 			int iter = o.getInt(keyIter);
@@ -177,12 +245,14 @@ public final class WalletCredential {
 	private int persistFailures(int failures) {
 		try {
 			synchronized (settings.lock()) {
-				JSONObject o = settings.readQuiet();
+				JSONObject root = settings.readQuiet();
+				JSONObject o = view(root);
 				int stored = o.optInt(keyFailures, 0);
 				int next = failures == 0 ? 0 : Math.max(stored + 1, failures);
 				if (stored != next) {
 					o.put(keyFailures, next);
-					settings.writeQuiet(o);
+					attach(root, o);
+					settings.writeQuiet(root);
 				}
 				return next;
 			}

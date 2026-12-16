@@ -176,6 +176,10 @@ public interface ActivityComponent {
 
 	void inject(com.professor.zerion.android.vault.ui.XmrWalletDetailFragment fragment);
 
+	void inject(com.professor.zerion.android.vault.ui.EthWalletFragment fragment);
+
+	void inject(com.professor.zerion.android.vault.ui.EthWalletDetailFragment fragment);
+
 
 	void inject(com.professor.zerion.android.vault.ui.XmrRecoveryPhraseFragment fragment);
 

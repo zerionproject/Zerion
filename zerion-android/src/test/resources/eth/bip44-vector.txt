@@ -1,0 +1,4 @@
+mnemonic=abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+path=m/44'/60'/0'/0/0
+privateKey=0x1ab42cc412b618bdea3a599e3c9bae199ebf030895b039e9db1e30dafb12b727
+address=0x9858EfFD232B4033E47d90003D41EC34EcaEda94

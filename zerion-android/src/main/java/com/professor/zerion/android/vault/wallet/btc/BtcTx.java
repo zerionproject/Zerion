@@ -8,6 +8,7 @@ import org.bitcoinj.core.Sha256Hash;
 import org.bitcoinj.core.Transaction;
 import org.bitcoinj.core.TransactionInput;
 import org.bitcoinj.core.TransactionOutPoint;
+import org.bitcoinj.core.TransactionOutput;
 import org.bitcoinj.core.TransactionWitness;
 import org.bitcoinj.core.Utils;
 import org.bitcoinj.crypto.TransactionSignature;
@@ -44,12 +45,53 @@ public final class BtcTx {
 		}
 	}
 
+	public static final class OrderedOutput {
+		@javax.annotation.Nullable
+		public final String address;
+		public final long valueSat;
+		@javax.annotation.Nullable
+		private final byte[] data;
+
+		private OrderedOutput(@javax.annotation.Nullable String address,
+				long valueSat, @javax.annotation.Nullable byte[] data) {
+			this.address = address;
+			this.valueSat = valueSat;
+			this.data = data;
+		}
+
+		public static OrderedOutput pay(String address, long valueSat) {
+			return new OrderedOutput(address, valueSat, null);
+		}
+
+		public static OrderedOutput data(byte[] data) {
+			if (data.length < MIN_DATA_BYTES || data.length > MAX_DATA_BYTES) {
+				throw new IllegalArgumentException("data output size");
+			}
+			return new OrderedOutput(null, 0L, data.clone());
+		}
+
+		public boolean isData() {
+			return data != null;
+		}
+
+		@javax.annotation.Nullable
+		public byte[] data() {
+			return data == null ? null : data.clone();
+		}
+	}
+
+	public static final int MIN_DATA_BYTES = 2;
+	public static final int MAX_DATA_BYTES = 80;
+	public static final int MAX_ORDERED_OUTPUTS = 10;
 	private static final long RBF_SEQUENCE = 0xfffffffdL;
 	private static final int TAPROOT_SIGHASH_DEFAULT = 0;
 	private static final byte[] FINGERPRINT_P2WPKH = "zerion-btc-p2wpkh-v1"
 			.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
 	private static final byte[] FINGERPRINT_P2TR = "zerion-btc-p2tr-key-v1"
 			.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+	private static final byte[] FINGERPRINT_ORDERED =
+			"ZERION:BTC:THORDEPOSIT:v1"
+					.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
 	private static final java.security.SecureRandom AUX_RANDOM =
 			new java.security.SecureRandom();
 
@@ -65,6 +107,24 @@ public final class BtcTx {
 	public static int estimateVBytes(int numInputs, List<Output> outputs) {
 		int size = 11 + numInputs * 68;
 		for (Output o : outputs) size += outputVBytes(o.address);
+		return size;
+	}
+
+	public static int dataOutputVBytes(int dataLength) {
+		if (dataLength < MIN_DATA_BYTES || dataLength > MAX_DATA_BYTES) {
+			throw new IllegalArgumentException("data output size");
+		}
+		int script = 1 + (dataLength > 75 ? 2 : 1) + dataLength;
+		return 8 + 1 + script;
+	}
+
+	public static int estimateVBytesOrdered(int numInputs,
+			List<OrderedOutput> outputs) {
+		int size = 11 + numInputs * 68;
+		for (OrderedOutput o : outputs) {
+			size += o.data != null ? dataOutputVBytes(o.data.length)
+					: outputVBytes(o.address);
+		}
 		return size;
 	}
 
@@ -114,6 +174,85 @@ public final class BtcTx {
 	static String fingerprint(List<Input> inputs, List<Output> outputs) {
 		List<Input> ins = sortedInputs(inputs);
 		return fingerprint(unsigned(ins, outputs), ins);
+	}
+
+	public static String orderedFingerprint(List<Input> inputs,
+			List<OrderedOutput> outputs) {
+		Transaction tx = unsignedOrdered(inputs, outputs);
+		return orderedFingerprint(tx, inputs);
+	}
+
+	@javax.annotation.Nullable
+	public static String buildAndSignOrderedApproved(List<Input> inputs,
+			List<OrderedOutput> outputs, String approvedFingerprint) {
+		Transaction tx = unsignedOrdered(inputs, outputs);
+		if (!orderedFingerprint(tx, inputs).equals(approvedFingerprint)) {
+			return null;
+		}
+		return sign(tx, inputs);
+	}
+
+	private static Transaction unsignedOrdered(List<Input> inputs,
+			List<OrderedOutput> outputs) {
+		int last = outputs.size() - 1;
+		if (inputs.isEmpty() || outputs.size() < 2
+				|| outputs.size() > MAX_ORDERED_OUTPUTS
+				|| outputs.get(0).data != null
+				|| outputs.get(last).data == null) {
+			throw new IllegalArgumentException("not a deposit shape");
+		}
+		java.util.Set<String> outpoints = new java.util.HashSet<>();
+		for (Input in : inputs) {
+			String key = in.txHash.toLowerCase(java.util.Locale.ROOT) + ":"
+					+ in.txPos;
+			if (in.valueSat <= 0 || in.txPos < 0 || !outpoints.add(key)) {
+				throw new IllegalArgumentException("invalid input");
+			}
+		}
+		NetworkParameters params = BtcKeys.PARAMS;
+		Transaction tx = new Transaction(params);
+		tx.setVersion(2);
+		for (int i = 0; i <= last; i++) {
+			OrderedOutput o = outputs.get(i);
+			if (o.data != null) {
+				if (i != last) {
+					throw new IllegalArgumentException("data output not last");
+				}
+				tx.addOutput(new TransactionOutput(params, tx, Coin.ZERO,
+						ScriptBuilder.createOpReturnScript(o.data)
+								.getProgram()));
+			} else {
+				String address = o.address;
+				if (address == null
+						|| o.valueSat < dustThresholdSat(address)) {
+					throw new IllegalArgumentException("invalid output");
+				}
+				tx.addOutput(Coin.valueOf(o.valueSat),
+						Address.fromString(params, address));
+			}
+		}
+		for (Input in : inputs) {
+			TransactionOutPoint outPoint = new TransactionOutPoint(params,
+					in.txPos, Sha256Hash.wrap(in.txHash));
+			TransactionInput ti = new TransactionInput(params, tx, new byte[0],
+					outPoint, Coin.valueOf(in.valueSat));
+			ti.setSequenceNumber(RBF_SEQUENCE);
+			tx.addInput(ti);
+		}
+		return tx;
+	}
+
+	private static String orderedFingerprint(Transaction tx, List<Input> ins) {
+		java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+		writeField(b, FINGERPRINT_ORDERED);
+		writeField(b, tx.bitcoinSerialize());
+		for (Input in : ins) {
+			writeAmount(b, in.valueSat);
+			writeField(b, ScriptBuilder.createP2PKHOutputScript(in.key)
+					.getProgram());
+		}
+		b.write(Transaction.SigHash.ALL.byteValue());
+		return TlsTrust.sha256Hex(b.toByteArray());
 	}
 
 	private static List<Input> sortedInputs(List<Input> inputs) {

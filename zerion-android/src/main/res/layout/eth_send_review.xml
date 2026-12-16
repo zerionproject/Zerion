@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:fillViewport="true">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingHorizontal="16dp"
+		android:paddingTop="8dp"
+		android:paddingBottom="16dp">
+
+		<LinearLayout style="@style/Zerion.Vault.Card">
+
+			<TextView
+				android:id="@+id/eth_review_kind"
+				style="@style/Zerion.Vault.Kicker.Accent"
+				android:text="@string/eth_review_you_send" />
+
+			<TextView
+				android:id="@+id/eth_review_amount"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="6dp"
+				android:textAppearance="@style/TextAppearance.Zerion.Vault.Figure"
+				android:textColor="?attr/zerionColorOnSurface" />
+
+			<TextView
+				android:id="@+id/eth_review_to_label"
+				style="@style/Zerion.Vault.Kicker"
+				android:layout_marginTop="16dp"
+				android:text="@string/eth_review_to" />
+
+			<TextView
+				android:id="@+id/eth_review_to"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:fontFamily="@font/plex_mono_regular"
+				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:textColor="?attr/zerionColorOnSurface"
+				android:minHeight="48dp"
+				android:textIsSelectable="true" />
+
+			<LinearLayout
+				android:id="@+id/eth_review_token_row"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:visibility="gone">
+
+				<TextView
+					style="@style/Zerion.Vault.Kicker"
+					android:layout_marginTop="16dp"
+					android:text="@string/eth_review_token_contract" />
+
+				<TextView
+					android:id="@+id/eth_review_token_contract"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="4dp"
+					android:fontFamily="@font/plex_mono_regular"
+					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+					android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/eth_review_rows"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="12dp"
+				android:orientation="vertical" />
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:text="@string/eth_review_fee_note"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/eth_review_warnings"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical" />
+
+		<com.google.android.material.checkbox.MaterialCheckBox
+			android:id="@+id/eth_review_high_fee"
+			style="@style/Zerion.Checkbox"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:minHeight="48dp"
+			android:text="@string/eth_review_high_fee_accept"
+			android:visibility="gone" />
+
+		<LinearLayout
+			style="@style/Zerion.Vault.Card"
+			android:layout_marginTop="12dp">
+
+			<TextView
+				style="@style/Zerion.Vault.Kicker"
+				android:text="@string/eth_review_authorize" />
+
+			<com.google.android.material.textfield.TextInputLayout
+				android:id="@+id/eth_til_credential"
+				style="@style/Zerion.TextInput.Login.Themed"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:hint="@string/eth_section_credential_hint"
+				app:endIconMode="password_toggle">
+
+				<com.google.android.material.textfield.TextInputEditText
+					android:id="@+id/eth_review_credential"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:importantForAutofill="no"
+					android:inputType="textPassword"
+					android:saveEnabled="false"
+					android:maxLines="1" />
+
+			</com.google.android.material.textfield.TextInputLayout>
+
+			<com.google.android.material.textfield.TextInputLayout
+				android:id="@+id/eth_til_wallet_password"
+				style="@style/Zerion.TextInput.Login.Themed"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:hint="@string/eth_wallet_password_hint"
+				android:visibility="gone"
+				app:endIconMode="password_toggle">
+
+				<com.google.android.material.textfield.TextInputEditText
+					android:id="@+id/eth_review_wallet_password"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:importantForAutofill="no"
+					android:inputType="textPassword"
+					android:saveEnabled="false"
+					android:maxLines="1" />
+
+			</com.google.android.material.textfield.TextInputLayout>
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:text="@string/eth_review_authorize_hint"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		</LinearLayout>
+
+	</LinearLayout>
+
+</ScrollView>

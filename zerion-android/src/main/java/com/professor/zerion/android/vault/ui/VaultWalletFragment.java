@@ -892,6 +892,8 @@ public class VaultWalletFragment extends BaseFragment {
 						if (gate != null) {
 							gate.open(WalletCoin.XMR);
 						}
+					} else if (WalletChooserScreen.COIN_ETHEREUM.equals(coin)) {
+						showNextFragment(EthWalletFragment.adding(restore));
 					} else if (restore) {
 						showImportDialog();
 					} else {

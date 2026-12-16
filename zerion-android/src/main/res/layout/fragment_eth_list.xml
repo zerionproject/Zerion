@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient"
+	android:orientation="vertical">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingHorizontal="16dp"
+		android:paddingVertical="8dp">
+
+		<ImageButton
+			android:id="@+id/eth_list_back"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:background="@drawable/bg_circle_button"
+			android:contentDescription="@string/abc_action_bar_up_description"
+			android:padding="13dp"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_arrow_back"
+			app:tint="?attr/zerionColorOnSurface" />
+
+		<TextView
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="12dp"
+			android:layout_marginEnd="12dp"
+			android:layout_weight="1"
+			android:accessibilityHeading="true"
+			android:ellipsize="end"
+			android:maxLines="1"
+			android:text="@string/eth_asset_name"
+			android:textAppearance="@style/TextAppearance.Zerion.Title"
+			android:textColor="?attr/zerionColorOnSurface" />
+
+		<ImageButton
+			android:id="@+id/eth_list_settings"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:background="@drawable/bg_circle_button"
+			android:contentDescription="@string/wallet_settings_title"
+			android:padding="13dp"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_settings"
+			app:tint="?attr/zerionColorOnSurface" />
+
+	</LinearLayout>
+
+	<FrameLayout
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1">
+
+		<ScrollView
+			android:layout_width="match_parent"
+			android:layout_height="match_parent">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:padding="12dp">
+
+				<TextView
+					android:id="@+id/eth_list_locked"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginBottom="12dp"
+					android:background="@drawable/bg_chat_banner"
+					android:drawablePadding="12dp"
+					android:gravity="center_vertical"
+					android:minHeight="56dp"
+					android:paddingHorizontal="16dp"
+					android:paddingVertical="10dp"
+					android:text="@string/eth_section_locked"
+					android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+					android:textColor="?attr/zerionColorOnSurface"
+					android:visibility="gone"
+					app:drawableEndCompat="@drawable/ic_chevron_right"
+					app:drawableStartCompat="@drawable/ic_key"
+					app:drawableTint="?attr/zerionColorAccentIcon" />
+
+				<LinearLayout
+					android:id="@+id/eth_wallets_container"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:orientation="vertical" />
+
+				<TextView
+					android:id="@+id/eth_wallet_empty"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center"
+					android:padding="48dp"
+					android:text="@string/eth_list_empty"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorOnSurfaceMuted"
+					android:visibility="gone" />
+
+			</LinearLayout>
+
+		</ScrollView>
+
+		<com.google.android.material.floatingactionbutton.FloatingActionButton
+			android:id="@+id/eth_fab_add"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="bottom|end"
+			android:layout_marginEnd="24dp"
+			android:layout_marginBottom="24dp"
+			android:contentDescription="@string/wallet_add"
+			android:src="@drawable/ic_add_24dp"
+			app:backgroundTint="?attr/zerionColorAccent"
+			app:shapeAppearanceOverlay="@style/ShapeAppearance.Zerion.Circle"
+			app:tint="?attr/zerionColorOnAccent" />
+
+	</FrameLayout>
+
+</LinearLayout>

@@ -63,6 +63,7 @@
 	</LinearLayout>
 
 	<ImageView
+		android:id="@+id/vh_wallet_chevron"
 		android:layout_width="20dp"
 		android:layout_height="20dp"
 		android:layout_marginStart="6dp"

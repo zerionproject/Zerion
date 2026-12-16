@@ -1,0 +1,52 @@
+package com.professor.zerion.android.vault.wallet.swap;
+
+import org.briarproject.nullsafety.NotNullByDefault;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
+@NotNullByDefault
+public final class ThorMimir {
+
+	private final Map<String, Long> values;
+
+	private ThorMimir(Map<String, Long> values) {
+		this.values = Collections.unmodifiableMap(values);
+	}
+
+	public static List<String> haltKeys(String chain) {
+		String c = chain.toUpperCase(Locale.ROOT);
+		return Arrays.asList("HALTCHAINGLOBAL", "HALTTRADING",
+				"HALT" + c + "TRADING", "HALT" + c + "CHAIN",
+				"HALTSIGNING" + c, "SOLVENCYHALT" + c + "CHAIN");
+	}
+
+	public boolean halted(String chain) {
+		for (String k : haltKeys(chain)) {
+			Long v = values.get(k);
+			if (v != null && v != 0) return true;
+		}
+		return false;
+	}
+
+	@Nullable
+	public Long get(String key) {
+		return values.get(key);
+	}
+
+	public static ThorMimir parse(@Nullable String json) throws SwapException {
+		Map<String, Object> m = ThorJson.obj(ThorJson.root(json));
+		Map<String, Long> out = new HashMap<>();
+		for (String key : m.keySet()) {
+			if (key.isEmpty() || key.length() > 64) throw ThorJson.malformed();
+			out.put(key.toUpperCase(Locale.ROOT), ThorJson.signedLong(m, key));
+		}
+		return new ThorMimir(out);
+	}
+}

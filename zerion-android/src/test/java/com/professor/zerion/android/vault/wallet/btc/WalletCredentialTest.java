@@ -17,6 +17,8 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+import static org.mockito.Mockito.when;
 
 @RunWith(AndroidJUnit4.class)
 @Config(sdk = 29)
@@ -60,6 +62,33 @@ public class WalletCredentialTest {
 		char[] right = "2468".toCharArray();
 		assertTrue(c.matches(right));
 		assertArrayEquals(new char[4], right);
+	}
+
+	@Test
+	public void setupIfAbsentNeverReplacesARecordAndFailsClosed()
+			throws Exception {
+		WalletCredential c = credential();
+		assertTrue(c.setupIfAbsent("PIN", "2468".toCharArray()));
+		assertFalse(c.setupIfAbsent("PASSWORD", "other-secret".toCharArray()));
+		assertTrue(c.isPin());
+		assertTrue(c.matches("2468".toCharArray()));
+		InMemoryVault broken = new InMemoryVault();
+		BtcWalletSettings unreadable = new BtcWalletSettings(
+				new WalletStore(broken.manager));
+		when(broken.manager.listItems()).thenThrow(
+				new IllegalStateException("read"));
+		WalletCredential d = WalletCredential.forSection(unreadable,
+				clock::get, "eth");
+		try {
+			d.setupIfAbsent("PIN", "1357".toCharArray());
+			fail();
+		} catch (Exception expected) {
+		}
+		try {
+			d.exists();
+			fail();
+		} catch (Exception expected) {
+		}
 	}
 
 	@Test

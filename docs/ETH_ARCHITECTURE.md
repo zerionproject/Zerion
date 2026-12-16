@@ -1,0 +1,398 @@
+# Ethereum (ETH) Wallet and THORChain Swap Architecture
+
+Architecture of the Ethereum wallet in the Zerion vault (ETH and the ERC-20
+tokens DAI and USDT) and of swaps between them through THORChain, as of the
+3.0.20 branch. Every statement is taken from the code; features that are absent
+or switched off are named as such. Shared ZVault behavior (identity, password
+layering, storage and crash safety, locking, network privacy, recovery,
+release) lives in `WALLET_ARCHITECTURE.md`; the rules that gate changes are in
+`WALLET_SECURITY_INVARIANTS.md`. This document covers only Ethereum and swap
+specifics. The Ethereum wallet and the swaps have not had an external security
+assessment.
+
+Primary code: `zerion-android/src/main/java/com/professor/zerion/android/vault/wallet/eth/`
+(wallet), `.../vault/wallet/swap/` (THORChain) and the screens `vault/ui/Eth*.java`.
+The Ethereum code is pure Java: Keccak from BouncyCastle, secp256k1 and BIP32
+from bitcoinj, and its own strict RLP and JSON handling. There is no web3
+library, no WebView and no dapp browser.
+
+## Keys and addresses
+
+- **Seed.** A BIP39 mnemonic stored as a vault `WALLET` item for
+  `WalletCoin.ETH`, created through the shared wallet store with the
+  per-wallet password (`EthWalletSetup.create`). A new wallet gets 12 words
+  from 16 bytes of `SecureRandom` entropy (`EthWalletSetup.newPhrase`). A
+  wallet can also be restored from a phrase, or created from the phrase of an
+  existing Bitcoin wallet in the vault (`reuseBitcoin`), which reads that
+  phrase with the Bitcoin wallet's own password.
+- **Derivation.** One account and one address per wallet, at the BIP44 path
+  `m/44'/60'/0'/0/0` (`EthKeys.PATH`). The seed and the private key are wiped
+  in `finally` after each use.
+- **Address.** The last 20 bytes of the Keccak-256 hash of the 64-byte public
+  key. Addresses are shown and stored in EIP-55 mixed-case form
+  (`EthAddress`). Input is parsed strictly (`0x` plus 40 hex digits) and
+  classified: a mixed-case address whose checksum fails is refused; an address
+  in one case only has no checksum and needs an explicit confirmation
+  (warning `NO_CHECKSUM`).
+- **Address check.** The address is saved in settings at creation. The receive
+  screen and every signing re-derive it from the phrase and refuse on a
+  mismatch (`EthWalletSetup.verifiedAddress`, `EthKeys.sign`).
+- **Start block.** A wallet restored with a date stores a scan start block
+  estimated from that date at 12 seconds per block
+  (`EthWalletSetup.blockForDate`). A wallet without a stored start block (a new
+  wallet, or a restore without a date) starts its token history 12 blocks below
+  the head at its first scan.
+
+## Section credential, lock and wipe
+
+- **Section credential.** The Ethereum wallets have their own PIN (at least 4
+  digits) or password (at least 6 characters), separate from the vault password
+  and from the Bitcoin and Monero section credentials. It is stored as a
+  PBKDF2 hash (120,000 iterations, 32 bytes) under the settings key `eth._auth`
+  (`WalletCredential.forSection(..., "eth")`). It is set up on its own the first
+  time; it is not copied from another section. `EthWalletManager.changeCredential`
+  exists but no screen calls it yet.
+- **Throttle.** Every check of the section credential goes through
+  `WalletCredentialThrottle`, with the failure count kept across restarts. The
+  third wrong entry in a row locks the section again and starts a wait of 1 s
+  that doubles with each further failure up to 300 s; the first two wrong
+  entries invalidate the active send authorization.
+- **Binding.** Unlocking the section captures the vault lock generation in a
+  `LockBinding`; every session, review and authorization checks it again.
+- **Lock.** A vault lock, or locking the section, calls `forgetAll`: polling
+  stops, the section, the open wallets, the endpoint configuration, the cached
+  health and the network sources are dropped, the send gate is invalidated, the
+  balance cache forgets its in-memory copy and each wallet object forgets its
+  state. A pending swap review is cleared by its own vault lock listener, and
+  the screen's view model wipes the secrets it holds.
+- **Per-wallet password.** The screens that create, restore or reuse a wallet
+  require one (the wallet code also accepts a wallet without one). The phrase
+  is sealed under it as for Bitcoin, and every send and every deletion needs
+  it. Changing it
+  creates a new vault item with a new id and moves the journals, the settings
+  and the fee baseline to it, with a `_move` marker that `heal()` completes or
+  rolls back after a crash. Renaming changes only the display name.
+- **Deletion** needs the section credential and the wallet password, and is
+  refused while the journal holds unmined transactions unless the user
+  acknowledges it. It removes the vault item, the journals, the settings and the
+  balance cache entry (`EthWalletSetup.delete`).
+
+## Network: endpoints, Tor isolation and the cross-check
+
+All Ethereum and THORChain traffic goes over Tor through `TorHttp`, which fails
+closed when no SOCKS port is available. There is no direct mode. Plain HTTP is
+allowed only to `.onion` hosts; clearnet hosts need HTTPS with TLS 1.2 or 1.3
+and hostname verification. Only status 200 is accepted, headers are capped at
+16 KiB, JSON-RPC responses at 1 MiB (4 MiB for log queries), requests at
+1 MiB, with a 45 s read timeout and a 120 s deadline. JSON is parsed strictly
+(`StrictJson`): the response id must match, quantities must be canonical hex,
+and the number of elements is capped (20,000, or 200,000 for logs).
+
+**Default endpoints** (`EthEndpointConfig`):
+
+| Role | Default | Operator |
+|---|---|---|
+| Read A | dRPC onion `http://7ikxpzt676bjj3vvgdfafryn3qtyvhf4oscja3wzv6ga2nzo2z3ugoqd.onion` | drpc.org |
+| Read B | `https://ethereum-rpc.publicnode.com` | publicnode.com |
+| Fallback read | `https://rpc.mevblocker.io` | mevblocker.io |
+| Send | Flashbots Protect onion `http://protectfbnoqyfgo3t5ouw3c7odp55qqoxnfdd7u24nzz5pkbclbzzyd.onion` | flashbots.net |
+
+- **User endpoints.** The user can replace read A, read B and send, and add an
+  own node (`EthEndpoint`). An onion must be v3 over HTTP, a clearnet host must
+  use HTTPS, an own node must be an onion; user info, query, fragment, IP
+  literals, `localhost` and `.local` are refused, and URLs are at most 512
+  characters. Providers that need an API key (Infura, Alchemy, QuickNode,
+  Ankr, Chainstack, GetBlock, Blast, Etherscan, Moralis, NodeReal) are refused.
+  Settings live under `eth._nodes`; a malformed entry blocks the network until
+  the user confirms the settings again.
+- **Operators.** Each endpoint has an operator: its registrable domain or its
+  onion host, with pinned mappings (the dRPC onion, `drpc.org` and `drpc.live`
+  are one operator; `publicnode.com` and `allnodes.com` are one;
+  `mevblocker.io`; the Flashbots onion and `flashbots.net` are one).
+- **Read plan.** Without an own node the wallet reads from the first usable
+  pair among read A, read B and the fallback whose two members have different
+  operators and are not both entered by the user. An own node is trusted alone,
+  unless the user turns on its cross-check, which pairs it with a public
+  endpoint.
+- **Send operator.** A send is refused unless the send endpoint's operator
+  differs from the operator of every read source
+  (`SEND_OPERATOR_NOT_DISTINCT`). A send is never handed to a read source.
+- **Chain check.** Each endpoint is checked with `eth_chainId` and must answer
+  chain 1. A wrong chain marks it `WRONG_CHAIN` until the endpoint settings are
+  saved again or the section locks, and while such an endpoint is configured as
+  a read source the wallet reads nothing. Reads require every source in the plan
+  to be checked.
+- **Tor isolation** (`EthTorIsolation`). Each stream uses a SOCKS user name
+  built from an HMAC-SHA256 tag over the wallet id, a purpose (`eth-read`,
+  `eth-send`, `eth-price`, `thor-a`, `thor-b`, `thor-status`) and the endpoint
+  id, keyed with a 32-byte secret drawn once per process. Two wallets, two
+  purposes or two endpoints therefore never share a circuit, and the tags change
+  with every app start. Health checks use a fresh random tag each time.
+- **Cross-check** (`EthCrossCheck`, `EthNetworkSource`). The two read sources
+  are asked the same questions. Their heads must be within 3 blocks
+  (`MAX_HEAD_SPREAD`), and balances, contract calls, code, receipts and logs
+  are read at the lower head and must be equal on both. Nonces take the higher
+  pending reading and must be plausible against the wallet's own unmined count
+  (`EthNonce.plausible`). The finalized block is the lower of the two. A
+  disagreement or an unavailable source yields no value; the screen keeps the
+  last known good value marked as not confirmed (`EthCrossCheck.Kept`).
+- **Broadcast** (`EthNetworkSource.broadcast`): `eth_sendRawTransaction` to the
+  send endpoint only. A request that was not written counts as not sent; an
+  answer that echoes the expected hash counts as accepted; anything else
+  counts as uncertain and the transaction stays tracked.
+- **Prices** (`EthPrice`) come from the Kraken public ticker over Tor with
+  their own isolation tag, are used for display and the fee warning only, are
+  checked for plausibility (ETH between 1 and 1,000,000, stablecoins between
+  0.01 and 10), are fetched every 10 minutes plus jitter and count as fresh for
+  one hour.
+
+## Fees (EIP-1559 and the fee guard)
+
+Transactions are EIP-1559 type 2, chain id 1 only, with an empty access list
+and never a contract creation (`EthTx`, `EthRlp`). Signing is RFC 6979 ECDSA on
+secp256k1 with low s; the signer recovers the sender from its own signature and
+refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
+
+- **Estimate.** `eth_feeHistory` over 10 blocks with the 50th and 75th
+  percentile rewards from each source. The base fee is the higher of the last
+  two `baseFeePerGas` values per source, then the higher across sources. The
+  normal tip is the mean of the 50th percentile rewards; the fast tip is the
+  median of the 75th percentile rewards over blocks with gas used, never below
+  normal. Each tip takes the lower value across sources.
+  `maxFeePerGas = 2 x base fee + tip`.
+- **Disagreement.** The review warns (`FEE_SOURCES_DISAGREE`) when the base
+  fees differ by more than 25 percent, the tips by more than a factor of 3, or
+  the two fee histories are not identical.
+- **Rise limit.** The base fee last used is stored per wallet (settings
+  `eth._fee.<walletId>`). When the two histories are not identical and the node
+  is not trusted alone, the base fee may rise above that baseline by at most a
+  factor of 1.5 per hour, counted over at most 3 hours; with no baseline there
+  is no estimate.
+- **Caps.** Tip at most 50 gwei, max fee at most 500 gwei, gas limit times max
+  fee at most 0.05 ETH. Gas is exactly 21,000 for plain ETH and for a cancel,
+  and at most 100,000 for ETH to a contract, 120,000 for a token call and
+  200,000 for a router deposit. The gas limit is the higher of both sources'
+  estimates plus 20 percent, rounded up, and is refused above its cap. Every
+  step of a plan is checked against these caps again (`EthSendPlan`).
+- **Warning.** `HIGH_FEE_RATIO` when the fee cap exceeds 10 percent of the
+  amount (in fiat when a fresh price is known).
+
+## Send: plan, gate and fingerprint
+
+- **Preparation** (`EthWallet.prepare`). The destination must parse, must not
+  be the zero address, the own address, a pinned token contract or a THORChain
+  router (`EthAddressGuard`). An address whose first 4 and last 4 hex digits
+  match a different address from the wallet's journal or history needs the
+  last 8 characters retyped (`EthPoisonGuard`, warning `LOOKALIKE_CONFIRMED`).
+  A destination with code needs a confirmation (`CONTRACT_DESTINATION`). USDT
+  goes through `UsdtGuard` (below). The transaction is simulated on both
+  sources; a revert on either refuses it. The balance check subtracts the value
+  and fee cap of every unmined transaction and pending token amounts.
+- **Plan** (`EthSendPlan`). One plan holds at most 4 consecutive-nonce steps
+  and a purpose: ETH transfer, token transfer, approve (only an approval of 0,
+  a revoke), router deposit, speed-up or cancel. The plan checks the meaning of
+  each step against its kind: an approve must name a THORChain deposit router
+  as spender and an amount of 0 or exactly the amount it serves; a router
+  deposit must call the allowed router with the planned vault, amount and value.
+- **Review.** The review dialog shows the full destination in groups of four
+  with the first and last six characters marked, the amount, the network fee
+  per step and in total, and every warning, and notes when the clipboard changed
+  since the address was pasted.
+- **Gate** (`EthSendGate`). One authorization at a time, valid for 30 s. It
+  needs the section credential, the wallet password, an unlocked vault with the
+  same lock generation, and passing known-answer self tests (`EthSelfCheck`).
+  It loads the phrase, re-derives the address and requires it to be the plan's
+  sender, signs every step, verifies each signature, wipes the phrase and the
+  password, and computes the fingerprint.
+- **Fingerprint** (`EthSendFingerprint`). SHA-256 over a length-prefixed
+  encoding with the domain `ZERION:ETH:SEND:v1`: wallet id, sender, chain id,
+  purpose, the swap fingerprint when there is one, the replaced transaction,
+  the approval amount, the fee cap and, for every step, kind, token, `to`,
+  counterparty, amount, contract flag, chain id, nonce, gas, tip, max fee,
+  value, data and the signed transaction hash.
+- **Consume.** At send time the gate checks that the authorization is the live
+  one, re-verifies each signed copy against its plan step, recomputes the
+  fingerprint and compares it in constant time, checks the vault and the lock
+  binding again, and marks itself consumed with a compare-and-set. A lock, a
+  timeout or a second authorization invalidates it.
+
+## Journal, nonces, speed-up and cancel
+
+- **Journal first** (`EthJournal`, `EthJournalStore`). Under the wallet's
+  journal lock every signed step is written to the journal as `SIGNED` with its
+  raw bytes, and the journal is written durably (written, read back and
+  compared) before anything is broadcast. Steps are then broadcast in order; a
+  step that is not sent stops the later ones. Each result is written back as
+  `SENT`, `POSSIBLY_SENT` or `NOT_SENT`. A step whose result could not be
+  written stays `SIGNED` and is broadcast again by the next poll while its
+  nonce is still free, after its signature is verified again.
+- **Limits.** At most 512 records and 64 active ones; a new send is refused
+  while a `SIGNED` record is queued. A missing journal is told apart from a
+  corrupted one by a marker in settings, and a corrupted journal blocks sending.
+- **Nonces** (`EthNonce`). The next nonce is the higher of the sources' pending
+  nonce and the local floor (one above every nonce the journal has not marked
+  `NOT_SENT`). A send while anything is unmined carries `PREVIOUS_PENDING`.
+- **Tracking** (`EthPendingTracker`, every 30 s plus jitter while the section is
+  open). Receipts are read again for every watched nonce. A changed block or a
+  missing receipt returns an included transaction to `SENT` (reorg). A
+  transaction is `CONFIRMED` at 12 blocks and `FINAL` once at or below the
+  finalized block. When no record for a nonce is mined but both sources show the
+  nonce consumed, the record waits 12 blocks and is then `DROPPED`; a mined
+  sibling makes the others `REPLACED`. Success needs evidence: a token transfer
+  needs its `Transfer` log and an approve its `Approval` log, or the outcome is
+  unclear. A router deposit receipt is not checked for the router's event; its
+  outcome stays unclear and the swap status comes from the THORNodes (below).
+- **Speed-up and cancel.** Offered for any unmined record with no mined
+  sibling; a record unmined for 30 minutes is also shown as stuck. The original is decoded from its stored bytes and verified.
+  The new fees are the higher of the original plus 12.5 percent and the current
+  fast fee. A cancel sends 0 ETH to the own address with 21,000 gas. A router
+  deposit can be cancelled at any time, but sped up only while its expiry is
+  still inside the deposit window.
+
+## Tokens and history
+
+- **Pinned tokens** (`EthTokens`): DAI `0x6B175474E89094C44Da98b954EedeAC495271d0F`
+  (18 decimals), USDT `0xdAC17F958D2ee523a2206206994597C13D831ec7` (6
+  decimals) and USDC `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6 decimals,
+  pinned but disabled). There is no way to add a token. Before use, each token
+  is verified once per wallet object through the cross-check: the contract has
+  code and `decimals()` and `symbol()` return the pinned values; a failure
+  marks the token unavailable. Amounts with more decimals than the token has
+  are refused.
+- **ERC-20 calls** (`Erc20Calls`). The function selectors are pinned and
+  checked when the class loads. Approvals are exact: 0 or the exact amount,
+  never unlimited.
+- **USDT** (`UsdtGuard`). Before a USDT transfer or deposit the contract is
+  read: deprecated or upgraded means an app update is needed, a nonzero fee
+  rate or maximum fee is refused, a paused contract is refused, and a sender or
+  counterparty on the issuer's block list is refused. Any read error refuses.
+  An existing nonzero USDT allowance is reset to 0 before a new one is set.
+- **History** (`EthHistoryScanner`, `EthHistory`). Outgoing rows come from the
+  journal. Token transfers in and out are read as `Transfer` logs of the
+  verified tokens from the start block up to 12 blocks below the head, in
+  chunks no larger than both sources allow and at most 20 chunks per scan; a
+  range that fails 5 times becomes a gap row. Removed logs are refused. Zero
+  value token rows are hidden and incoming amounts below 0.1 unit are marked as
+  small (`EthPoisonGuard`). Incoming ETH cannot be read from logs: it is
+  inferred from a balance increase between two readings near the head while
+  nothing is unmined, without a sender. The history holds at most 1,000 rows.
+  The scan runs only when every enabled token is verified.
+
+## What is stored and where
+
+| Data | Where |
+|---|---|
+| Phrase | Vault `WALLET` item, sealed under the per-wallet password |
+| Section credential hash | Vault settings `eth._auth` |
+| Display name, address, start block, journal marker | Vault settings `eth.<walletId>` (`nm`, `addr`, `sb`, `jx`) |
+| Endpoints | Vault settings `eth._nodes` |
+| THORNode settings | Vault settings `eth._thor` (`on`, `a`, `b`) |
+| Fee baseline | Vault settings `eth._fee.<walletId>` |
+| Display prices | Vault settings `ethPriceRates`, `ethPriceAt` |
+| Send journal, history, swap journal | Per-wallet vault secrets `ETHJ`, `ETHH`, `SWAPJ` (`EthJournalStore`) |
+| Last seen balance | `WalletBalanceCache`, only for a wallet without its own password |
+
+Nothing is written outside the vault. The vault home shows the last balance
+that both sources agreed on only while the Ethereum section is unlocked and
+never for a wallet with its own password, so for wallets made in the app it
+shows none.
+
+## THORChain swaps
+
+Swaps between ETH, DAI and USDT, from one of the user's Ethereum wallets to the
+same or another of the user's Ethereum wallets, through THORChain. Swaps are off
+by default and need two THORNode endpoints of different operators.
+
+- **Route.** Memo swaps only: the wallet calls `depositWithExpiry` on the
+  THORChain Router v4.1 (`0xD37BbE5744D730a1d98d8DC97c42F0Ca46aD7146`) with the
+  inbound vault, asset, amount, a memo built on the phone and an expiry. There
+  are no aggregator contracts and no quote-supplied calldata. The newer router
+  `0x00dc6100103BC402d490aEE3F9a5560cBd91f1d4` is refused as a destination but
+  is not used for deposits.
+- **Memo** (`ThorMemo`). `=:ASSET:DEST:LIM/1/0` with the affiliate fields
+  appended when a fee applies. DEST is the destination wallet's address in
+  lower case. LIM is the lower of the two quoted outputs reduced by the chosen
+  tolerance (0.5, 1, 2 or 3 percent, default 1), rounded down to 5 significant
+  digits. The memo is checked against both THORNodes' memos
+  (`ThorMemoParser.requireCompatible`) and must fit in 250 bytes.
+- **Zerion fee** (`ThorAffiliate`). 50 basis points (0.5 percent) to the
+  THORChain address `thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs` on every swap
+  from ETH or a token. A swap from Bitcoin carries no fee until a THORName is
+  set (`BITCOIN_THORNAME` is empty). The review shows the fee and its percent.
+- **Maya.** A Maya route (`/mayachain`, fee address
+  `maya1d20kzrq530qd087ed9wugermq4y807sjdj6jkq`) is prepared and disabled; no
+  code path uses it.
+- **Two THORNodes** (`ThorEndpoints`, `ThorClient`). The default A is
+  `https://gateway.liquify.com/chain/thorchain_api`; there is no default B, so
+  the user must enter a second endpoint of a different operator before swaps
+  work. URL rules are those of `EthEndpoint`. Each endpoint is read with its own
+  isolation tag (`thor-a`, `thor-b`; status checks use `thor-status`).
+  A request is tried up to 3 times, after waits of 1 s and 2 s, on the same
+  tag.
+
+### Checks before review (`ThorCrossCheck`, `ThorRouter`)
+
+- Both endpoints differ in URL and operator.
+- No halt: the inbound address of the chain is not halted or paused, and mimir
+  shows no global, trading, chain, signing or solvency halt for either chain
+  (`ThorMimir`), on both nodes.
+- Block heights of the two nodes are within 2.
+- The quoted inbound vault is an active vault (not retiring) on both nodes, and
+  has no code on Ethereum.
+- The router is the same in both quotes and both inbound records, is on the
+  allowlist, and its code hash read through the Ethereum cross-check equals the
+  pinned hash `7f7ad48242b36385bc30ce3e3be2347d6954dd2e0fe872e05be8383db74768cc`.
+- The two expected outputs are within 150 basis points of each other; the lower
+  one is used. Total fees are at most 500 basis points, and the fee asset is
+  the target pool. With a Zerion fee, the quoted affiliate fee must be above 0
+  and at most 1.1 times 50 basis points of the gross output; without one, it
+  must be 0.
+- The amount meets both nodes' recommended minimum, both pools are available,
+  and the swap is at most 5,000 USD or 1 percent of the smaller pool.
+- Each quote's expiry lies between 5 and 20 minutes ahead; the deposit uses the
+  earliest of both quotes and 15 minutes from now.
+
+### Review, approval and deposit
+
+- **Minimum.** The review shows the worst-case minimum the user receives:
+  `limit - ceil(50 / 10000 x (limit + 2 x outbound fee))` when a Zerion fee
+  applies (`SwapPlan.minimumOut`), and the limit otherwise.
+- **Swap fingerprint** (`SwapPlan`). SHA-256 with the domain
+  `ZERION:SWAP:THOR:v1` (format version 2) over route, both wallet ids, sender,
+  pools, amounts, destination, memo, vault, router, expiry, limit, lower output,
+  outbound fee, both endpoints and the affiliate fee. It is carried inside the
+  Ethereum send plan and its fingerprint, so `EthSendGate` binds it to the
+  signed transactions. There is no separate swap gate.
+- **Approval.** For a token, the existing allowance is read. Equal to the
+  amount: no approval. Otherwise one approval of exactly the amount, after an
+  approval of 0 when USDT has a nonzero allowance. `ThorRouter.checkPlan`
+  decodes every step and requires the exact vault, asset, amount, memo, expiry
+  and value, at most two approvals, the router as spender and the last approval
+  exact.
+- **One at a time.** A swap is refused while any earlier transaction of that
+  wallet is unmined (`UNMINED_BEFORE_SWAP`).
+- **Confirm** (`ThorSwapService.confirm`). The review must be at most 60 s old
+  and more than 60 s from its expiry, and the screen closes it at whichever
+  comes first. Confirm waits until 12 s after the first read, requires the same
+  endpoints, reads both nodes again and requires the heights to have advanced
+  and stay within 2, and the vault and router to be unchanged. It then
+  authorizes, writes a `PREPARED` swap record with the transaction hashes, and
+  sends through the Ethereum journal.
+
+### Swap journal and status
+
+`SwapJournal` (record `SWAPJ` of the source wallet, at most 200 records, closed
+ones pruned first) moves through `PREPARED`, `SENT`, `NOT_SENT`, `UNCLEAR`,
+`OBSERVED`, `SWAPPING`, `OUTBOUND`, `CHECKING`, `COMPLETED` and `REFUNDED`.
+Status is checked when the user taps Refresh in the swap history: a mined
+cancel or a failed deposit marks the swap not sent locally; otherwise both
+THORNodes are asked for `/tx/status`, a disagreement shows `CHECKING`, and a
+speed-up of the deposit is followed by its new hash.
+
+### Not done yet
+
+- Swaps from or to Bitcoin (no Bitcoin deposit is built, no Bitcoin
+  destination is offered).
+- A second default THORNode.
+- Status checks while the swap screen is open; status is read on Refresh only.
+- Maya.

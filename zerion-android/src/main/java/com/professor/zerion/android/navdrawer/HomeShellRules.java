@@ -40,6 +40,8 @@ final class HomeShellRules {
 			case "VaultWalletFragment":
 			case "XmrWalletFragment":
 			case "XmrWalletDetailFragment":
+			case "EthWalletFragment":
+			case "EthWalletDetailFragment":
 			case "XmrRecoveryPhraseFragment":
 			case "TextEditorFragment":
 			case "VaultDocumentViewerFragment":
