@@ -62,6 +62,7 @@ import org.zerionproject.core.api.identity.LocalAuthor;
 import org.zerionproject.core.api.lifecycle.IoExecutor;
 import org.zerionproject.core.util.StringUtils;
 import org.zerionproject.app.api.grouptr.GroupTrBody;
+import org.zerionproject.app.api.grouptr.GroupTrAuthException;
 import com.professor.zerion.android.attachment.SaveCleanCopy;
 import com.professor.zerion.android.util.DisplayNames;
 import org.zerionproject.app.api.grouptr.GroupTrManager;
@@ -1853,6 +1854,7 @@ public class GroupTrConversationActivity extends ZerionActivity
 	private void showStealthNameDialog() {
 		final EditText editor = new EditText(this);
 		editor.setInputType(InputType.TYPE_CLASS_TEXT);
+		GroupNameInput.limitAlias(editor);
 		ioExecutor.execute(() -> {
 			try {
 				String incognito = groupTrManager.getIncognitoName(groupId);
@@ -1873,6 +1875,12 @@ public class GroupTrConversationActivity extends ZerionActivity
 									(d, w) -> {
 										String v = editor.getText()
 												.toString().trim();
+										int problem = GroupNameInput
+												.aliasProblem(v);
+										if (problem != 0) {
+											toast(problem);
+											return;
+										}
 										persistStealth(
 												v.isEmpty() ? null : v);
 									})
@@ -2131,6 +2139,9 @@ public class GroupTrConversationActivity extends ZerionActivity
 		ioExecutor.execute(() -> {
 			try {
 				groupTrManager.setStealthName(groupId, alias);
+			} catch (GroupTrAuthException ex) {
+				main.post(() -> toast(GroupNameInput.refusal(ex,
+						R.string.grouptr_error_save)));
 			} catch (DbException ex) {
 				main.post(() -> toast(R.string.grouptr_error_save));
 			}

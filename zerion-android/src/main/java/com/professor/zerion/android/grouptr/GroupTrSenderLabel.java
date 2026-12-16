@@ -40,10 +40,16 @@ final class GroupTrSenderLabel {
 	static String label(@Nullable String known, @Nullable String chosen,
 			String chosenFormat, String unverifiedFormat,
 			String incognitoFormat) {
-		if (GroupTrIncognitoNames.isIncognitoName(chosen)) {
+		if (joinedAs(known, chosen)) {
 			return String.format(Locale.ROOT, incognitoFormat, chosen);
 		}
 		return label(known, chosen, chosenFormat, unverifiedFormat);
+	}
+
+	static boolean joinedAs(@Nullable String known, @Nullable String chosen) {
+		if (!GroupTrIncognitoNames.isIncognitoName(chosen)) return false;
+		String shown = SenderText.name(known);
+		return !shown.isEmpty() && shown.equals(SenderText.name(chosen));
 	}
 
 	static String initial(@Nullable String known, @Nullable String chosen) {

@@ -295,6 +295,21 @@ public class PrivateMessageValidatorMemberInviteTest
 				now, "Amber Falcon 27", getRandomBytes(4097)));
 	}
 
+	@Test
+	public void anIncognitoAcceptanceMustCarryAGeneratedName() throws Exception {
+		for (String name : new String[] {"Mallory", "amber falcon 27",
+				"Amber Falcon 7", "Amber Falcon 27 ", "Amber  Falcon 27"}) {
+			reject(BdfList.of(GROUPTR_INVITE_ACCEPT_INCOGNITO, id, now, name,
+					sig));
+			reject(BdfList.of(GROUPTR_MEMBER_INVITE_ACCEPT_INCOGNITO, id, key,
+					now, name, sig));
+		}
+		accept(BdfList.of(GROUPTR_INVITE_ACCEPT_INCOGNITO, id, now,
+				"Silver Fox 33", sig));
+		accept(BdfList.of(GROUPTR_MEMBER_INVITE_ACCEPT_INCOGNITO, id, key,
+				now, "Silver Fox 33", sig));
+	}
+
 	private BdfList offer(int index, Object value) {
 		BdfList b = BdfList.of(GROUPTR_MEMBER_INVITE_OFFER, id, "Club",
 				getRandomBytes(32), "Carol", creator, mlDsa, key, 1L, now,

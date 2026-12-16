@@ -43,11 +43,50 @@ public class GroupTrSenderLabelTest {
 	@Test
 	public void anIncognitoPosterIsShownOnlyByItsGroupName() {
 		assertEquals("\"Amber Falcon 27\" (incognito)",
+				GroupTrSenderLabel.label("Amber Falcon 27", "Amber Falcon 27",
+						CHOSEN, UNVERIFIED, INCOGNITO));
+	}
+
+	@Test
+	public void aKnownMemberCannotHideBehindAGeneratedLookingName() {
+		assertEquals("Mallory (posting as \"Amber Falcon 27\")",
 				GroupTrSenderLabel.label("Mallory", "Amber Falcon 27", CHOSEN,
 						UNVERIFIED, INCOGNITO));
-		assertEquals("\"Amber Falcon 27\" (incognito)",
+		assertEquals("Amber Falcon 27 (posting as \"Calm Eagle 41\")",
+				GroupTrSenderLabel.label("Amber Falcon 27", "Calm Eagle 41",
+						CHOSEN, UNVERIFIED, INCOGNITO));
+	}
+
+	@Test
+	public void aGeneratedLookingNameFromNobodyKnownIsMarkedUnverified() {
+		assertEquals("\"Amber Falcon 27\" (not a name you know)",
 				GroupTrSenderLabel.label(null, "Amber Falcon 27", CHOSEN,
 						UNVERIFIED, INCOGNITO));
+		assertEquals("\"Amber Falcon 27\" (not a name you know)",
+				GroupTrSenderLabel.label("  ", "Amber Falcon 27", CHOSEN,
+						UNVERIFIED, INCOGNITO));
+	}
+
+	@Test
+	public void theGroupRowShowsIncognitoOnlyForTheNameTheMemberJoinedWith() {
+		byte[] key = new byte[32];
+		Arrays.fill(key, (byte) 7);
+		String hex = StringUtils.toHexString(key);
+		Map<String, String> members = new HashMap<>();
+		members.put(hex, "Amber Falcon 27");
+		Map<String, String> contacts = new HashMap<>();
+		assertEquals("\"Amber Falcon 27\" (incognito)",
+				GroupRowPreview.sender(key, "Amber Falcon 27", members,
+						contacts, null, "You", INCOGNITO));
+		assertEquals("Amber Falcon 27", GroupRowPreview.sender(key,
+				"Calm Eagle 41", members, contacts, null, "You", INCOGNITO));
+		contacts.put(hex, "Mallory");
+		assertEquals("Mallory", GroupRowPreview.sender(key,
+				"Amber Falcon 27", members, contacts, null, "You", INCOGNITO));
+		members.clear();
+		contacts.clear();
+		assertEquals(null, GroupRowPreview.sender(key, "Amber Falcon 27",
+				members, contacts, null, "You", INCOGNITO));
 	}
 
 	@Test
@@ -67,8 +106,8 @@ public class GroupTrSenderLabelTest {
 						UNVERIFIED, INCOGNITO),
 				GroupTrSenderLabel.label(null, "Alice", CHOSEN, UNVERIFIED,
 						INCOGNITO),
-				GroupTrSenderLabel.label(null, "Amber Falcon 27", CHOSEN,
-						UNVERIFIED, INCOGNITO)};
+				GroupTrSenderLabel.label("Amber Falcon 27", "Amber Falcon 27",
+						CHOSEN, UNVERIFIED, INCOGNITO)};
 		for (String label : labels) {
 			assertFalse(label, label.contains("·"));
 			assertFalse(label, label.matches(".*[0-9a-f]{4} [0-9a-f]{4}.*"));

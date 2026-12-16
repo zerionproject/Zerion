@@ -938,6 +938,7 @@
 	<string name="grouptr_stealth_name_set">Set name in this group</string>
 	<string name="grouptr_stealth_name_hint">A name shown with your posts in this group only. Members who are your contacts still recognise you, and the member list shows the name you were added with. Leave blank to clear.</string>
 	<string name="grouptr_stealth_clear">Clear</string>
+	<string name="grouptr_alias_looks_incognito">This name looks like a generated incognito name. Choose another name.</string>
 	<string name="grouptr_default_ttl_set">Disappearing messages</string>
 	<string name="grouptr_default_ttl_saved">Saved.</string>
 	<string name="grouptr_ttl_off">Off</string>

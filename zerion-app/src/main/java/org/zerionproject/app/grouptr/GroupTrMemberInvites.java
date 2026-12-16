@@ -1078,6 +1078,7 @@ class GroupTrMemberInvites {
 				throw unavailable();
 			}
 			if (!canReceive(groupId, contactId)) throw unavailable();
+			GroupTrManagerImpl.requireSendableName(s);
 			byte[] creatorMlDsa = keyed
 					? host.knownMlDsaKey(s, s.getCreatorPubKey())
 					: contactMlDsaKey(s, s.getCreatorPubKey());
@@ -1461,6 +1462,7 @@ class GroupTrMemberInvites {
 		boolean incognito = e.getMessageType()
 				== MessageTypes.GROUPTR_MEMBER_INVITE_ACCEPT_INCOGNITO;
 		String joinerName = incognito ? r.getString(4) : null;
+		if (!GroupTrManagerImpl.acceptableJoinerName(joinerName)) return;
 		int sigAt = incognito ? 5 : 4;
 		byte[] sig = r.getRaw(sigAt);
 		boolean accepted = incognito || e.getMessageType()

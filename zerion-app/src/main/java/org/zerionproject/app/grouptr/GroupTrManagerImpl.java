@@ -30,6 +30,7 @@ import org.zerionproject.app.api.grouptr.GroupTrAdminAction;
 import org.zerionproject.app.api.grouptr.GroupTrAuthException;
 import org.zerionproject.app.api.grouptr.GroupTrBody;
 import org.zerionproject.app.api.grouptr.GroupTrIncognitoNames;
+import org.zerionproject.app.api.grouptr.GroupTrLimits;
 import org.zerionproject.app.api.grouptr.GroupTrManager;
 import org.zerionproject.app.api.grouptr.GroupTrMeshSink;
 import org.zerionproject.app.api.grouptr.GroupTrMember;
@@ -2569,6 +2570,10 @@ class GroupTrManagerImpl
 				&& !GroupTrIncognitoNames.isIncognitoName(incognitoName)) {
 			throw new IllegalArgumentException();
 		}
+		if (!GroupTrLimits.groupNameFits(name)) {
+			throw new GroupTrAuthException(
+					GroupTrAuthException.Reason.NAME_TOO_LONG);
+		}
 		byte[] salt = new byte[GROUP_SALT_LENGTH];
 		random.nextBytes(salt);
 		long now = clock.currentTimeMillis();
@@ -2690,6 +2695,7 @@ class GroupTrManagerImpl
 			throw new GroupTrAuthException(
 					GroupTrAuthException.Reason.GROUP_FULL);
 		}
+		requireSendableName(s);
 		long timestamp = clock.currentTimeMillis();
 		byte[] signed = offerSignedInputBound(grouptrGroupId, creatorPub,
 				contactPubKey, timestamp, s.getName(), s.getSalt(),
@@ -2738,6 +2744,7 @@ class GroupTrManagerImpl
 			throw new GroupTrAuthException(
 					GroupTrAuthException.Reason.GROUP_FULL);
 		}
+		requireSendableName(s);
 		long timestamp = clock.currentTimeMillis();
 		GroupTrKeys.Own own = keys.own(groupId);
 		if (own == null) {
@@ -3431,6 +3438,7 @@ class GroupTrManagerImpl
 		if (ev.getKind() == org.zerionproject.app.api.messaging.event
 				.GroupTrInviteResponseReceivedEvent.Kind.ACCEPT) {
 			String joinerName = ev.getJoinerName();
+			if (!acceptableJoinerName(joinerName)) return;
 			try {
 				addMember(grouptrGid, pis.contactPubKey, joinerName != null
 						? joinerName : pis.contactName, null, false);
@@ -3484,6 +3492,7 @@ class GroupTrManagerImpl
 				b.timestamp));
 		mlDsaKeys.invalidate();
 		String joinerName = ev.getJoinerName();
+		if (!acceptableJoinerName(joinerName)) return;
 		addMember(groupId, b.pub, joinerName != null ? joinerName
 				: pis.contactName, b.mlDsa, false);
 		byte[] tag = keys.removalTag(groupId, responderIdentity);
@@ -6740,10 +6749,26 @@ class GroupTrManagerImpl
 				ALIAS_NAMESPACE_PREFIX + toHexString(groupId));
 	}
 
+	static void requireSendableName(GroupTrState s)
+			throws GroupTrAuthException {
+		if (!GroupTrLimits.groupNameFits(s.getName())) {
+			throw new GroupTrAuthException(
+					GroupTrAuthException.Reason.NAME_TOO_LONG);
+		}
+	}
+
+	static boolean acceptableJoinerName(@Nullable String joinerName) {
+		return joinerName == null
+				|| GroupTrIncognitoNames.isIncognitoName(joinerName);
+	}
+
 	private String postingName(byte[] groupId, LocalAuthor la)
 			throws DbException {
+		String incognito = getIncognitoName(groupId);
+		if (incognito != null) return incognito;
 		String alias = getStealthName(groupId);
-		return alias != null ? alias : la.getName();
+		return alias == null ? la.getName()
+				: GroupTrLimits.fittedMemberName(alias);
 	}
 
 	@Override
@@ -6753,6 +6778,16 @@ class GroupTrManagerImpl
 		if (getIncognitoName(groupId) != null) {
 			throw new GroupTrAuthException(
 					GroupTrAuthException.Reason.INCOGNITO_NAME_FIXED);
+		}
+		if (alias != null && !alias.isEmpty()) {
+			if (!GroupTrLimits.memberNameFits(alias)) {
+				throw new GroupTrAuthException(
+						GroupTrAuthException.Reason.NAME_TOO_LONG);
+			}
+			if (GroupTrIncognitoNames.isIncognitoName(alias.trim())) {
+				throw new GroupTrAuthException(
+						GroupTrAuthException.Reason.NAME_LOOKS_INCOGNITO);
+			}
 		}
 		if (alias == null || alias.isEmpty()) {
 			settingsManager.deleteSettings(ns,
