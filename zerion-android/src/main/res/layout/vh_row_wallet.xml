@@ -58,7 +58,7 @@
 			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 			android:textColor="?attr/zerionColorOnSurfaceMuted"
 			android:visibility="gone"
-			tools:text="About €2,412.10" />
+			tools:text="About $2,412.10" />
 
 	</LinearLayout>
 

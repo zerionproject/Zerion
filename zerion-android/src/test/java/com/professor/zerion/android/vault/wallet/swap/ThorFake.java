@@ -23,6 +23,10 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 	static final String ROUTER = EthAddressGuard.ROUTER_V4_1.toLowerCase(Locale.ROOT);
 	static final String BTC_VAULT = "bc1qvaultaddressforbtcinboundxxxxxxxxxxx";
 	static final long NOW = 1_765_800_000L;
+	static final String LIVE_WARNING = "Do not cache this response. Do not "
+			+ "send funds after the expiry. Rapid streaming time is a "
+			+ "best-case estimate. Actual execution may take longer due to "
+			+ "direction skipping, swap failures, or queue budget limits.";
 
 	static final class Node {
 
@@ -54,7 +58,7 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 		@Nullable
 		String memoOverride;
 		@Nullable
-		String warning;
+		String warning = LIVE_WARNING;
 		boolean withPrices = true;
 		boolean dropAffiliateInMemo;
 		@Nullable
@@ -192,6 +196,12 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 		sb.append('}');
 	}
 
+	static String nodeAsset(String pool) {
+		if (pool.equals(ThorAsset.ETH.pool())) return "e";
+		int dash = pool.indexOf('-');
+		return dash < 0 ? pool : pool.substring(0, dash);
+	}
+
 	static String quote(Node n, Map<String, String> q) {
 		String to = q.get("to_asset");
 		String dest = q.get("destination");
@@ -204,7 +214,7 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 					: n.expectedOut.multiply(BigInteger.valueOf(
 					10_000L - Long.parseLong(liq))).divide(
 					BigInteger.valueOf(10_000L));
-			memo = "=:" + to + ":" + dest + ":" + limit + "/1/0";
+			memo = "=:" + nodeAsset(to) + ":" + dest + ":" + limit + "/1/0";
 			if (aff != null && !n.dropAffiliateInMemo) {
 				memo += ":" + aff + ":" + bps;
 			}

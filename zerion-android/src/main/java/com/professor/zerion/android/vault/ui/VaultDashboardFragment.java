@@ -135,6 +135,8 @@ public class VaultDashboardFragment extends BaseFragment {
 		super.onResume();
 		checkVaultState();
 		showAutolock();
+		showWalletRows(viewModel.visibleHomeRows(
+				viewModel.getHomeWallets().getValue()));
 		viewModel.loadHomeWallets(moneroViewable());
 	}
 
@@ -242,8 +244,7 @@ public class VaultDashboardFragment extends BaseFragment {
 		root.findViewById(R.id.vh_wallets_add).setOnClickListener(
 				v -> openWallets(TARGET_ADD));
 		viewModel.getHomeWallets().observe(getViewLifecycleOwner(),
-				rows -> showWalletRows(rows == null
-						? VaultHomeWallets.closed() : rows));
+				rows -> showWalletRows(viewModel.visibleHomeRows(rows)));
 	}
 
 	private void openWallets(String target) {

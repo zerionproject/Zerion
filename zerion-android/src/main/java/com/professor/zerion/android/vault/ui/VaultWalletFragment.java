@@ -77,7 +77,9 @@ public class VaultWalletFragment extends BaseFragment {
 	private boolean busyNow;
 	@Nullable
 	private com.professor.zerion.android.vault.wallet.btc.BtcPrice.Rates rates;
-	private String fiatCurrency = "EUR";
+	private String fiatCurrency =
+			com.professor.zerion.android.vault.wallet.btc.BtcWalletSettings
+					.DEFAULT_CURRENCY;
 	private boolean fiatShown = true;
 	private boolean priceStale;
 	private boolean spEnabled;
@@ -1113,7 +1115,7 @@ public class VaultWalletFragment extends BaseFragment {
 			if (rates == null || fiatPrice() <= 0) {
 				unit[0] = 0;
 			} else {
-				unit[0] = (unit[0] + 1) % 3;
+				unit[0] = BtcAmountText.nextUnit(unit[0], fiatCurrency);
 			}
 			ignore[0] = true;
 			sweep[0] = false;

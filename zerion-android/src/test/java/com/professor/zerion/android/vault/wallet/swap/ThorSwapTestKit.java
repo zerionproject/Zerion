@@ -1,6 +1,8 @@
 package com.professor.zerion.android.vault.wallet.swap;
 
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
+import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
+import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
 import com.professor.zerion.android.vault.wallet.eth.EthSendGate;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
 import com.professor.zerion.android.vault.wallet.eth.EthSwapRig;
@@ -52,6 +54,10 @@ public final class ThorSwapTestKit {
 		return net.urls.size();
 	}
 
+	private final EthEndpoint sendNode = EthEndpoint.tryParse(
+			EthEndpointConfig.DEFAULT_SEND, EthEndpoint.Role.SEND,
+			EthEndpoint.Source.DEFAULT, 0);
+
 	private ThorSwapService.Wallets wallets() {
 		return new ThorSwapService.Wallets() {
 			@Override
@@ -66,6 +72,12 @@ public final class ThorSwapTestKit {
 				if (walletId.equals(TARGET)) return EthSwapRig.DEST;
 				throw new EthWalletException(
 						EthWalletException.Reason.SESSION_INVALIDATED);
+			}
+
+			@Nullable
+			@Override
+			public EthEndpoint sendEndpoint(String walletId) {
+				return sendNode;
 			}
 
 			@Override

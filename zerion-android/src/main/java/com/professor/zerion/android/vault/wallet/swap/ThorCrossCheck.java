@@ -140,8 +140,10 @@ public final class ThorCrossCheck {
 			throw fail(SwapException.Reason.MEMO_TOO_LONG);
 		}
 		ThorMemoParser.verifyOwn(memo, req.to);
-		ThorMemoParser.requireCompatible(qa.memo, memo, req.to, qa.expectedOut);
-		ThorMemoParser.requireCompatible(qb.memo, memo, req.to, qb.expectedOut);
+		ThorMemoParser.requireCompatible(qa.memo, memo, req.to, qa.expectedOut,
+				pa.names());
+		ThorMemoParser.requireCompatible(qb.memo, memo, req.to, qb.expectedOut,
+				pb.names());
 		boolean low = qa.slippageBps > LOW_LIQUIDITY_BPS
 				|| qb.slippageBps > LOW_LIQUIDITY_BPS;
 		return new Checked(req, qa, qb, lower,

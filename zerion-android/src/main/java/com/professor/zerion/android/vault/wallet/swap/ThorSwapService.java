@@ -50,6 +50,9 @@ public final class ThorSwapService {
 
 		EthAddress storedAddress(String walletId) throws Exception;
 
+		@Nullable
+		EthEndpoint sendEndpoint(String walletId) throws EthWalletException;
+
 		byte[] code(String walletId, EthAddress address)
 				throws EthWalletException;
 
@@ -197,6 +200,13 @@ public final class ThorSwapService {
 				return m.storedAddress(walletId);
 			}
 
+			@Nullable
+			@Override
+			public EthEndpoint sendEndpoint(String walletId)
+					throws EthWalletException {
+				return m.sendEndpoint(walletId);
+			}
+
 			@Override
 			public byte[] code(String walletId, EthAddress address)
 					throws EthWalletException {
@@ -288,6 +298,7 @@ public final class ThorSwapService {
 				amount1e8, destination, r.toleranceBps, fee);
 		EthEndpoint ea = endpoint(cfg.endpointA());
 		EthEndpoint eb = endpoint(cfg.endpointB());
+		requireDistinctSend(r.fromWalletId, ea, eb);
 		ThorClient.Snapshot a = client(ea, EthTorIsolation.THOR_A,
 				r.fromWalletId, route).state(q, true);
 		long readAt = monoMs.getAsLong();
@@ -350,6 +361,7 @@ public final class ThorSwapService {
 				pending.compareAndSet(review, null);
 				throw fail(SwapException.Reason.REVIEW_AGAIN);
 			}
+			requireDistinctSend(review.swap.fromWalletId, ea, eb);
 			ThorClient.Snapshot a = client(ea, EthTorIsolation.THOR_A,
 					review.swap.fromWalletId, review.swap.route)
 					.state(null, false);
@@ -651,6 +663,15 @@ public final class ThorSwapService {
 		if (!cfg.enabled || cfg.blocked) throw fail(SwapException.Reason.SWAPS_OFF);
 		if (!cfg.independent()) throw fail(SwapException.Reason.NEED_TWO_SOURCES);
 		return cfg;
+	}
+
+	private void requireDistinctSend(String walletId, EthEndpoint a,
+			EthEndpoint b) throws EthWalletException {
+		EthEndpoint send = wallets.sendEndpoint(walletId);
+		if (send == null || send.sameOperator(a) || send.sameOperator(b)) {
+			throw new EthWalletException(
+					EthWalletException.Reason.SEND_OPERATOR_NOT_DISTINCT);
+		}
 	}
 
 	private static EthEndpoint endpoint(@Nullable EthEndpoint e)

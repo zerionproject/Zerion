@@ -1,6 +1,8 @@
 package com.professor.zerion.android.vault.wallet.swap;
 
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
+import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
+import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
 import com.professor.zerion.android.vault.wallet.eth.EthJournal;
 import com.professor.zerion.android.vault.wallet.eth.EthSendGate;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
@@ -75,6 +77,10 @@ public class ThorSwapServiceTest {
 		}
 	}
 
+	private EthEndpoint sendNode = EthEndpoint.tryParse(
+			EthEndpointConfig.DEFAULT_SEND, EthEndpoint.Role.SEND,
+			EthEndpoint.Source.DEFAULT, 0);
+
 	private ThorSwapService.Wallets wallets() {
 		return new ThorSwapService.Wallets() {
 			@Override
@@ -89,6 +95,12 @@ public class ThorSwapServiceTest {
 				if (walletId.equals(TARGET)) return EthSwapRig.DEST;
 				throw new EthWalletException(
 						EthWalletException.Reason.SESSION_INVALIDATED);
+			}
+
+			@Nullable
+			@Override
+			public EthEndpoint sendEndpoint(String walletId) {
+				return sendNode;
 			}
 
 			@Override
@@ -195,7 +207,7 @@ public class ThorSwapServiceTest {
 	public void swapsStayOffWithoutTwoSources() throws Exception {
 		new ThorEndpoints(false, ThorFake.A, ThorFake.B).save(rig.store());
 		reason(SwapException.Reason.SWAPS_OFF, () -> service.quote(ethToUsdt()));
-		new ThorEndpoints(true, ThorFake.A, "").save(rig.store());
+		new ThorEndpoints(true, ThorFake.A, ThorFake.A).save(rig.store());
 		reason(SwapException.Reason.NEED_TWO_SOURCES,
 				() -> service.quote(ethToUsdt()));
 		new ThorEndpoints(true, ThorFake.A, "https://b.alpha-example.org")
@@ -205,6 +217,56 @@ public class ThorSwapServiceTest {
 		assertTrue(net.urls.isEmpty());
 		assertFalse(ThorEndpoints.defaults().usable());
 		assertFalse(ThorEndpoints.load(rig.store()).usable());
+	}
+
+	@Test
+	public void bothDefaultSourcesAreSetAndRunByDifferentOperators()
+			throws Exception {
+		ThorEndpoints d = ThorEndpoints.defaults();
+		assertEquals(ThorEndpoints.DEFAULT_A, d.a);
+		assertEquals("https://thorchain.ibs.team/api", d.b);
+		assertEquals(ThorEndpoints.DEFAULT_B, d.b);
+		assertFalse(d.enabled);
+		assertTrue(d.independent());
+		assertTrue(d.withEnabled(true).usable());
+		EthEndpoint a = d.endpointA();
+		EthEndpoint b = d.endpointB();
+		assertEquals("liquify.com", a.operator());
+		assertEquals("ibs.team", b.operator());
+		assertEquals(EthEndpoint.Source.DEFAULT, b.source);
+		EthEndpoint send = EthEndpoint.tryParse(EthEndpointConfig.DEFAULT_SEND,
+				EthEndpoint.Role.SEND, EthEndpoint.Source.DEFAULT, 0);
+		assertFalse(send.sameOperator(a));
+		assertFalse(send.sameOperator(b));
+		new ThorEndpoints(true, ThorFake.A, "").save(rig.store());
+		assertEquals(ThorEndpoints.DEFAULT_B, ThorEndpoints.load(rig.store()).b);
+		rig.store().writeSettings("{\"eth\":{\"_thor\":{\"on\":true,\"a\":\""
+				+ ThorEndpoints.DEFAULT_A + "\"}}}");
+		ThorEndpoints old = ThorEndpoints.load(rig.store());
+		assertEquals(ThorEndpoints.DEFAULT_B, old.b);
+		assertTrue(old.usable());
+	}
+
+	@Test
+	public void aSendNodeRunByASwapSourceOperatorIsRefused() throws Exception {
+		sendNode = EthEndpoint.tryParse(ThorFake.B + "/rpc",
+				EthEndpoint.Role.SEND, EthEndpoint.Source.USER, 0);
+		try {
+			service.quote(ethToUsdt());
+			fail("expected a distinct send node");
+		} catch (EthWalletException e) {
+			assertEquals(EthWalletException.Reason.SEND_OPERATOR_NOT_DISTINCT,
+					e.reason());
+		}
+		assertTrue(net.urls.isEmpty());
+		sendNode = null;
+		try {
+			service.quote(ethToUsdt());
+			fail("expected a send node");
+		} catch (EthWalletException e) {
+			assertEquals(EthWalletException.Reason.SEND_OPERATOR_NOT_DISTINCT,
+					e.reason());
+		}
 	}
 
 	@Test

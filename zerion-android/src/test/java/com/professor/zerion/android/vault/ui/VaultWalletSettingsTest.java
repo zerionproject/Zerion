@@ -51,20 +51,20 @@ public class VaultWalletSettingsTest {
 			new InstantTaskExecutorRule();
 
 	@Test
-	public void currencyDefaultsToEuroAndIsStoredUnderItsKey()
+	public void currencyDefaultsToDollarAndIsStoredUnderItsKey()
 			throws Exception {
 		VaultViewModelRig rig = new VaultViewModelRig();
 		VaultViewModel vm = rig.newModel();
 		vm.loadWalletCurrency();
 		settle();
-		assertEquals("EUR", vm.getWalletCurrency().getValue());
-		vm.saveWalletCurrency("USD");
+		assertEquals("USD", vm.getWalletCurrency().getValue());
+		vm.saveWalletCurrency("EUR");
 		settle();
-		assertEquals("USD", rig.settings().getString("currency"));
+		assertEquals("EUR", rig.settings().getString("currency"));
 		VaultViewModel next = rig.newModel();
 		next.loadWalletCurrency();
 		settle();
-		assertEquals("USD", next.getWalletCurrency().getValue());
+		assertEquals("EUR", next.getWalletCurrency().getValue());
 	}
 
 	@Test

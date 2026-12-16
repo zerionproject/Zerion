@@ -97,6 +97,9 @@ public final class EthWalletManager {
 	private Listener listener;
 	private long pollGeneration;
 	private final Map<String, Long> nextPriceAt = new HashMap<>();
+	private final java.util.concurrent.CopyOnWriteArrayList<Runnable>
+			sectionClosedListeners =
+			new java.util.concurrent.CopyOnWriteArrayList<>();
 
 	public EthWalletManager(VaultGate vault, WalletStore store,
 			IntSupplier socksPort) {
@@ -267,6 +270,18 @@ public final class EthWalletManager {
 
 	public boolean sectionUnlocked() {
 		return sectionValid();
+	}
+
+	public boolean sectionOpenNow() {
+		return sectionValidLockFree();
+	}
+
+	public void addSectionClosedListener(Runnable r) {
+		sectionClosedListeners.addIfAbsent(r);
+	}
+
+	public void removeSectionClosedListener(Runnable r) {
+		sectionClosedListeners.remove(r);
 	}
 
 	public void lockSection() {
@@ -545,6 +560,16 @@ public final class EthWalletManager {
 		return s != null && s.sendOperatorDistinct();
 	}
 
+	@Nullable
+	public EthEndpoint sendEndpoint(String walletId) throws EthWalletException {
+		wallet(walletId);
+		EthNetworkSource s;
+		synchronized (lock) {
+			s = sources.get(walletId);
+		}
+		return s == null ? null : s.sendEndpoint();
+	}
+
 	private void requireDistinctSender(String walletId)
 			throws EthWalletException {
 		if (!sendOperatorDistinct(walletId)) {
@@ -631,7 +656,7 @@ public final class EthWalletManager {
 	}
 
 	@Nullable
-	private EthPrice.Rates freshRates() {
+	public EthPrice.Rates freshRates() {
 		EthSettings.Cached c = settings.cachedRates();
 		if (c == null) return null;
 		long age = wallClock.getAsLong() - c.at;
@@ -1123,6 +1148,12 @@ public final class EthWalletManager {
 		}
 		gate.invalidateActive();
 		if (cache != null) cache.forgetMemory();
+		for (Runnable r : sectionClosedListeners) {
+			try {
+				r.run();
+			} catch (RuntimeException ignored) {
+			}
+		}
 		if (!dropped.isEmpty()) {
 			scheduler.schedule(() -> {
 				for (EthWallet w : dropped) w.forgetMemory();

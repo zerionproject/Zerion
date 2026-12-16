@@ -14,12 +14,17 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.SecureDialogs;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
+import com.professor.zerion.android.vault.wallet.btc.FiatDisplay;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
+import com.professor.zerion.android.vault.wallet.eth.EthPrice;
+import com.professor.zerion.android.vault.wallet.eth.EthUiProbe;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
 
+import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -139,6 +144,60 @@ public class EthWalletScreensTest {
 		assertEquals("", field.getText().toString());
 		assertEquals(EthPasswordPrompt.inputType(true) & 0xf,
 				android.text.InputType.TYPE_CLASS_NUMBER);
+	}
+
+	@Test
+	public void receivedRowsSayWhenTheyAreStillConfirming() {
+		FragmentActivity a = host();
+		assertEquals(R.string.eth_history_receiving, EthText.stateLabel(
+				EthUiProbe.received(WalletBalanceCache.Asset.ETH, BigInteger.ONE,
+						true)));
+		assertEquals(R.string.eth_history_received, EthText.stateLabel(
+				EthUiProbe.received(WalletBalanceCache.Asset.ETH, BigInteger.ONE,
+						false)));
+		assertNotEquals(a.getString(R.string.eth_history_received),
+				a.getString(R.string.eth_history_receiving));
+	}
+
+	@Test
+	public void balancesShowTheirValueLikeTheOtherWallets() throws Exception {
+		EthPrice.Rates rates = EthPrice.Rates.parse(
+				"ETH:USD:3000.5;USDT:USD:1;ETH:EUR:2800");
+		BigInteger halfEth = BigInteger.TEN.pow(17).multiply(
+				BigInteger.valueOf(5));
+		assertEquals("\u2248 $1500.25  USD", EthText.fiatLine(rates,
+				WalletBalanceCache.Asset.ETH, halfEth, "USD"));
+		assertEquals("\u2248 \u20ac1400.00  EUR", EthText.fiatLine(rates,
+				WalletBalanceCache.Asset.ETH, halfEth, "EUR"));
+		assertEquals("\u2248 $12.34  USD", EthText.fiatLine(rates,
+				WalletBalanceCache.Asset.USDT, BigInteger.valueOf(12_345_678),
+				"USD"));
+		String unknown = "\u2248 " + FiatDisplay.UNAVAILABLE_VALUE + " USD";
+		assertEquals(unknown, EthText.fiatLine(rates,
+				WalletBalanceCache.Asset.DAI, BigInteger.ONE, "USD"));
+		assertEquals(unknown, EthText.fiatLine(null,
+				WalletBalanceCache.Asset.ETH, halfEth, "USD"));
+		assertEquals(unknown, EthText.fiatLine(rates,
+				WalletBalanceCache.Asset.ETH, null, "USD"));
+		assertEquals(BtcAmountText.symbolFor("USD") + "1500.25  USD",
+				EthText.fiatLine(rates, WalletBalanceCache.Asset.ETH, halfEth,
+						"USD").substring(2));
+
+		assertEquals("USD", EthViewModel.fiatCurrency(null));
+		assertEquals("USD", EthViewModel.fiatCurrency(new JSONObject()));
+		assertEquals("EUR", EthViewModel.fiatCurrency(
+				new JSONObject().put("currency", "EUR")));
+		assertEquals("USD", EthViewModel.fiatCurrency(
+				new JSONObject().put("currency", "GBP")));
+
+		FragmentActivity a = host();
+		View row = LayoutInflater.from(a).inflate(R.layout.eth_row_asset,
+				new FrameLayout(a), false);
+		TextView value = row.findViewById(R.id.eth_asset_fiat);
+		assertNotNull(value);
+		assertEquals(View.GONE, value.getVisibility());
+		assertNotNull(row.findViewById(R.id.eth_asset_amount));
+		assertTrue(row.getMinimumHeight() >= dp(a, 48));
 	}
 
 	@Test

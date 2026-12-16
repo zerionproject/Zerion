@@ -14,7 +14,6 @@ public final class SwapException extends Exception {
 		INVALID_TOLERANCE,
 		UNREACHABLE,
 		MALFORMED,
-		UNKNOWN_WARNING,
 		HALTED,
 		CHAIN_STALLED,
 		VAULT_UNCONFIRMED,

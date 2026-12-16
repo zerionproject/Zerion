@@ -117,7 +117,7 @@ final class EthSwapScreens {
 		((TextView) screen.root.findViewById(R.id.vt_frame_title)).setText(
 				R.string.eth_swap_title);
 		((TextView) screen.root.findViewById(R.id.xr_frame_pill)).setText(
-				R.string.eth_swap_pill);
+				R.string.eth_asset_name);
 		MaterialButtonToggleGroup from = form.findViewById(R.id.eth_swap_from_group);
 		MaterialButtonToggleGroup to = form.findViewById(R.id.eth_swap_to_group);
 		MaterialButtonToggleGroup tolerance =
@@ -259,7 +259,7 @@ final class EthSwapScreens {
 		((TextView) screen.root.findViewById(R.id.vt_frame_title)).setText(
 				R.string.eth_swap_review_title);
 		((TextView) screen.root.findViewById(R.id.xr_frame_pill)).setText(
-				R.string.eth_swap_pill);
+				R.string.eth_asset_name);
 		TextInputEditText credential = content.findViewById(R.id.eth_swap_credential);
 		TextInputEditText password =
 				content.findViewById(R.id.eth_swap_wallet_password);
@@ -367,7 +367,7 @@ final class EthSwapScreens {
 				s.affiliate == null ? amount(s.to, BigInteger.ZERO)
 						: amount(s.to, r.affiliateFee()) + " ("
 						+ percent(ctx, s.affiliate.bps) + ")");
-		row(ctx, rows, R.string.eth_swap_review_fee_total,
+		row(ctx, rows, R.string.eth_swap_review_fee_swap_total,
 				percent(ctx, r.totalBps()));
 		List<EthSendPlan.Step> steps = r.plan.steps();
 		for (int i = 0; i < steps.size(); i++) {
@@ -378,7 +378,7 @@ final class EthSwapScreens {
 		row(ctx, rows, R.string.eth_swap_review_network_total,
 				EthText.amount(WalletBalanceCache.Asset.ETH, r.plan.feeCap()));
 		row(ctx, rows, R.string.eth_swap_review_route,
-				ctx.getString(R.string.eth_swap_review_route_value,
+				ctx.getString(R.string.eth_swap_review_route_pools,
 						s.from.pool(), s.to.pool()));
 		if (r.totalSwapSeconds() > 0) {
 			row(ctx, rows, R.string.eth_swap_review_time,
@@ -422,7 +422,7 @@ final class EthSwapScreens {
 		((TextView) screen.root.findViewById(R.id.vt_frame_title)).setText(
 				R.string.eth_swap_settings);
 		((TextView) screen.root.findViewById(R.id.xr_frame_pill)).setText(
-				R.string.eth_swap_pill);
+				R.string.eth_asset_name);
 		MaterialCheckBox enabled = content.findViewById(R.id.eth_swap_enabled);
 		TextInputLayout aLayout = content.findViewById(R.id.eth_swap_til_source_a);
 		TextInputLayout bLayout = content.findViewById(R.id.eth_swap_til_source_b);
@@ -469,7 +469,7 @@ final class EthSwapScreens {
 			case UNCLEAR:
 				return R.string.eth_swap_stage_unclear;
 			case OBSERVED:
-				return R.string.eth_swap_stage_observed;
+				return R.string.eth_swap_stage_seen;
 			case SWAPPING:
 				return R.string.eth_swap_stage_swapping;
 			case OUTBOUND:

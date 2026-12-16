@@ -167,6 +167,20 @@ public final class VaultHomeWallets {
 		return Collections.unmodifiableList(out);
 	}
 
+	static List<Row> onlyOpen(List<Row> rows, java.util.Set<WalletCoin> open) {
+		List<Row> next = rows;
+		for (WalletCoin coin : WalletCoin.values()) {
+			if (open.contains(coin)) continue;
+			for (Row r : rows) {
+				if (r.coin == coin && r.state != State.CLOSED) {
+					next = closeCoin(next, coin);
+					break;
+				}
+			}
+		}
+		return next;
+	}
+
 	public static List<Row> rows(List<WalletRecord> wallets,
 			Map<String, WalletBalanceCache.Seen> seen,
 			@Nullable JSONObject settings, Fiat fiat,
@@ -266,7 +280,7 @@ public final class VaultHomeWallets {
 				|| !settings.optBoolean(BtcWalletSettings.SHOW_FIAT, true)) {
 			return Fiat.NONE;
 		}
-		String currency = settings.optString("currency", "EUR");
+		String currency = BtcWalletSettings.currencyIn(settings);
 		double btc = 0;
 		String btcJson = settings.optString("priceRates", "");
 		if (!btcJson.isEmpty() && fresh(settings.optLong("priceAt", 0), now,

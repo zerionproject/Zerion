@@ -119,6 +119,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private boolean swapHistoryRequested;
 	private boolean swapQuotePending;
 	private boolean swapSavePending;
+	@Nullable
+	private EthViewModel.Fiat fiat;
 
 	private final ActivityResultLauncher<Intent> scanLauncher =
 			registerForActivityResult(
@@ -298,6 +300,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 		viewModel.getBalances().observe(getViewLifecycleOwner(),
 				this::renderBalances);
+		viewModel.getFiat().observe(getViewLifecycleOwner(), f -> {
+			fiat = f;
+			renderBalances(viewModel.getBalances().getValue());
+		});
 		viewModel.getHistory().observe(getViewLifecycleOwner(),
 				this::renderHistory);
 		viewModel.getBusy().observe(getViewLifecycleOwner(), busy -> updateBusy());
@@ -593,7 +599,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 			return;
 		}
 		if (res == R.string.eth_swap_error_off
-				|| res == R.string.eth_swap_error_two_sources) {
+				|| res == R.string.eth_swap_error_need_sources) {
 			track(new SecureAlertDialogBuilder(requireContext())
 					.setMessage(res)
 					.setPositiveButton(R.string.eth_swap_settings,
@@ -644,15 +650,22 @@ public class EthWalletDetailFragment extends BaseFragment {
 			View row = inf.inflate(R.layout.eth_row_asset, balanceRows, false);
 			TextView amount = row.findViewById(R.id.eth_asset_amount);
 			TextView state = row.findViewById(R.id.eth_asset_state);
+			TextView value = row.findViewById(R.id.eth_asset_fiat);
 			BigInteger v = b == null ? null : b.get(a);
 			amount.setText(v == null ? getString(R.string.eth_amount_unknown,
 					a.symbol) : EthText.amount(a, v));
+			EthViewModel.Fiat f = fiat;
+			boolean showValue = f != null && f.shown;
+			value.setVisibility(showValue ? View.VISIBLE : View.GONE);
+			value.setText(showValue ? EthText.fiatLine(f.rates, a, v,
+					f.currency) : "");
 			boolean confirmed = b != null && v != null && b.isConfirmed(a);
 			if (!confirmed) anyUnconfirmed = true;
 			state.setText(confirmed ? "" : getString(R.string.eth_not_confirmed));
 			state.setVisibility(confirmed ? View.GONE : View.VISIBLE);
-			row.setContentDescription(amount.getText() + (confirmed ? ""
-					: ", " + getString(R.string.eth_not_confirmed)));
+			row.setContentDescription(amount.getText()
+					+ (showValue ? ", " + value.getText() : "")
+					+ (confirmed ? "" : ", " + getString(R.string.eth_not_confirmed)));
 			balanceRows.addView(row);
 		}
 		balanceStatus.setText(b == null || b.isEmpty()
