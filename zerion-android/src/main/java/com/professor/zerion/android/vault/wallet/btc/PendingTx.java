@@ -29,6 +29,7 @@ public final class PendingTx {
 	public final boolean abandoned;
 	public final long firstSeenAt;
 	public final long firstMissAt;
+	public final String broadcastHost;
 
 	public PendingTx(String id, String txid, String rawHex,
 			List<String> outpoints, String state, long createdAt, long netSat) {
@@ -57,6 +58,16 @@ public final class PendingTx {
 			boolean silent, List<String> inputScripts, int misses,
 			long lastMissAt, int spendHeight, boolean abandoned,
 			long firstSeenAt, long firstMissAt) {
+		this(id, txid, rawHex, outpoints, state, createdAt, netSat, silent,
+				inputScripts, misses, lastMissAt, spendHeight, abandoned,
+				firstSeenAt, firstMissAt, "");
+	}
+
+	public PendingTx(String id, String txid, String rawHex,
+			List<String> outpoints, String state, long createdAt, long netSat,
+			boolean silent, List<String> inputScripts, int misses,
+			long lastMissAt, int spendHeight, boolean abandoned,
+			long firstSeenAt, long firstMissAt, String broadcastHost) {
 		this.id = id;
 		this.txid = txid;
 		this.rawHex = rawHex;
@@ -72,6 +83,7 @@ public final class PendingTx {
 		this.abandoned = abandoned;
 		this.firstSeenAt = firstSeenAt;
 		this.firstMissAt = firstMissAt;
+		this.broadcastHost = broadcastHost;
 	}
 
 	private PendingTx copy(String newState, int newMisses, long newFirstMissAt,
@@ -80,7 +92,15 @@ public final class PendingTx {
 		return new PendingTx(id, txid, rawHex, new ArrayList<>(outpoints),
 				newState, createdAt, netSat, silent,
 				new ArrayList<>(inputScripts), newMisses, newLastMissAt,
-				newSpendHeight, newAbandoned, newFirstSeenAt, newFirstMissAt);
+				newSpendHeight, newAbandoned, newFirstSeenAt, newFirstMissAt,
+				broadcastHost);
+	}
+
+	public PendingTx withHost(String host) {
+		return new PendingTx(id, txid, rawHex, new ArrayList<>(outpoints),
+				state, createdAt, netSat, silent, new ArrayList<>(inputScripts),
+				misses, lastMissAt, spendHeight, abandoned, firstSeenAt,
+				firstMissAt, host);
 	}
 
 	public PendingTx withState(String newState) {

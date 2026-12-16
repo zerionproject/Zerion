@@ -79,6 +79,7 @@ public class VaultViewModel extends AndroidViewModel {
 		WALLET_ERRORS.put(BtcWallet.ERR_WALLET_CLOSED, R.string.uw7_wallet_closed);
 		WALLET_ERRORS.put(BtcWallet.ERR_CANNOT_STOP_WAITING,
 				R.string.uw8_cannot_stop_waiting);
+		WALLET_ERRORS.put(BtcWallet.ERR_CHECK_LATER, R.string.uw10_check_later);
 		WALLET_ERRORS.put(BtcWallet.ERR_PENDING_UNREADABLE,
 				R.string.uw6_pending_unreadable);
 	}
@@ -1925,7 +1926,12 @@ public class VaultViewModel extends AndroidViewModel {
 				return;
 			}
 			try {
-				w.stopWaiting(txid);
+				if (w.stopWaiting(txid) == BtcWallet.STOP_RESOLVED) {
+					walletError.postValue(new Event<>(getApplication()
+							.getString(R.string.uw10_payment_resolved)));
+					scanOpenBtc(true);
+					return;
+				}
 				paymentReleased.postValue(new Event<>(txid));
 				List<BtcWallet.TxSummary> known = lastSummaries;
 				if (known != null) {

@@ -415,6 +415,9 @@ public final class BtcWalletSettings {
 		if (tx.firstMissAt > 0) {
 			r.put("firstMissAt", tx.firstMissAt);
 		}
+		if (!tx.broadcastHost.isEmpty()) {
+			r.put("broadcastHost", tx.broadcastHost);
+		}
 		return r;
 	}
 
@@ -466,7 +469,8 @@ public final class BtcWalletSettings {
 							r.optBoolean("abandoned", false),
 							r.optLong("firstSeenAt", 0L),
 							r.optLong("firstMissAt", r.optInt("misses", 0) > 0
-									? r.optLong("lastMissAt", 0L) : 0L)));
+									? r.optLong("lastMissAt", 0L) : 0L),
+							r.optString("broadcastHost", "")));
 				}
 				return out;
 			}

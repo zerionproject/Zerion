@@ -1507,6 +1507,8 @@ public class WalletSectionCycleTest {
 		boolean[] online = {false};
 		int[] freshScans = {0};
 		int[] scansBeforeStop = {-1};
+		int[] outcome = {com.professor.zerion.android.vault.wallet.btc.BtcWallet
+				.STOP_RELEASED};
 		org.mockito.Mockito.doAnswer(call -> {
 			if (!online[0]) throw new java.io.IOException("offline");
 			freshScans[0]++;
@@ -1514,7 +1516,7 @@ public class WalletSectionCycleTest {
 		}).when(w).scan();
 		org.mockito.Mockito.doAnswer(call -> {
 			scansBeforeStop[0] = freshScans[0];
-			return null;
+			return outcome[0];
 		}).when(w).stopWaiting(org.mockito.ArgumentMatchers.anyString());
 		org.mockito.Mockito.when(w.scanLight()).thenThrow(
 				new java.io.IOException("offline"));
@@ -1542,6 +1544,28 @@ public class WalletSectionCycleTest {
 		org.mockito.Mockito.verify(w).stopWaiting(txid);
 		assertEquals("a fresh scan ran first", 1, scansBeforeStop[0]);
 		assertEquals(txid, vm.getPaymentReleased().getValue().getIfNotHandled());
+		outcome[0] = com.professor.zerion.android.vault.wallet.btc.BtcWallet
+				.STOP_RESOLVED;
+		java.util.List<String> shown =
+				java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+		androidx.lifecycle.Observer<Event<String>> errors =
+				ev -> shown.add(ev.getIfNotHandled());
+		vm.getWalletError().observeForever(errors);
+		vm.stopWaitingForPayment(txid, "bitcoin-pass".toCharArray());
+		settle();
+		vm.getWalletError().removeObserver(errors);
+		assertNull("nothing was released",
+				vm.getPaymentReleased().getValue().getIfNotHandled());
+		android.content.Context ctx =
+				androidx.test.core.app.ApplicationProvider.getApplicationContext();
+		assertTrue(shown.toString(), shown.contains(ctx.getString(
+				com.professor.zerion.R.string.uw10_payment_resolved)));
+		outcome[0] = com.professor.zerion.android.vault.wallet.btc.BtcWallet
+				.STOP_ALREADY_FREE;
+		vm.stopWaitingForPayment(txid, "bitcoin-pass".toCharArray());
+		settle();
+		assertEquals("a payment already freed by the scan shows as released",
+				txid, vm.getPaymentReleased().getValue().getIfNotHandled());
 		open.set(vm, null);
 	}
 

@@ -110,11 +110,12 @@ public class ElectrumClient implements ElectrumRpc {
 		}
 	}
 
-	private static final String NOT_FOUND_TEXT =
-			"no such mempool or blockchain transaction";
+	private static final String[] NOT_FOUND_TEXTS = {
+			"no such mempool or blockchain transaction",
+			"no such mempool transaction"};
 	private static final String ELECTRS_NOT_FOUND = "missing transaction";
 	private static final String DAEMON_NOT_FOUND =
-			"daemon error: daemonerror({'code': -5, ";
+			"daemon error: daemonerror({'code': -5, 'message': '";
 
 	static boolean isNotFound(ServerRejectedException e) {
 		if (e instanceof TxNotFoundException) return true;
@@ -125,9 +126,18 @@ public class ElectrumClient implements ElectrumRpc {
 		if (code == null) return false;
 		if (code == -32603L) return ELECTRS_NOT_FOUND.equals(e.rpcMessage);
 		String m = e.rpcMessage.toLowerCase(java.util.Locale.ROOT);
-		if (!m.contains(NOT_FOUND_TEXT)) return false;
-		if (code == -5L) return true;
-		return code == 2L && m.startsWith(DAEMON_NOT_FOUND);
+		if (code == -5L) return startsWithNotFound(m);
+		if (code != 2L) return false;
+		if (startsWithNotFound(m)) return true;
+		return m.startsWith(DAEMON_NOT_FOUND)
+				&& startsWithNotFound(m.substring(DAEMON_NOT_FOUND.length()));
+	}
+
+	private static boolean startsWithNotFound(String m) {
+		for (String text : NOT_FOUND_TEXTS) {
+			if (m.startsWith(text)) return true;
+		}
+		return false;
 	}
 
 	static ServerRejectedException rejection(Object error) {

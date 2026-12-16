@@ -247,6 +247,18 @@ public class BtcWalletSettingsTest {
 	}
 
 	@Test
+	public void theAcceptingHostIsKeptAfterARestart() throws Exception {
+		settings.pendingLog("walletA").put(new PendingTx("p1", "7".repeat(64),
+				"00", Collections.singletonList("8".repeat(64) + ":1"),
+				PendingTx.SENT, 5L, -100000).withHost("a.example"));
+		PendingTx read = new BtcWalletSettings(new WalletStore(vault.manager))
+				.pendingLog("walletA").allOrThrow().get(0);
+		assertEquals("a.example", read.broadcastHost);
+		assertEquals("a.example", read.withState(PendingTx.FAILED)
+				.observedAt(9L).withMiss(10L).abandon().broadcastHost);
+	}
+
+	@Test
 	public void aSilentPaymentRecordKeepsItsMarkAfterARestart()
 			throws Exception {
 		settings.pendingLog("walletA").put(new PendingTx("p1", "7".repeat(64),

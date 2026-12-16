@@ -198,7 +198,19 @@ public class ElectrumClientFramingTest {
 				"{\"code\":-5,\"message\":\"No such mempool or blockchain "
 						+ "transaction\"}",
 				"\"missing transaction\"",
-				"{\"code\":-32603,\"message\":\"missing transaction\"}"};
+				"{\"code\":-32603,\"message\":\"missing transaction\"}",
+				"{\"code\":2,\"message\":\"No such mempool or blockchain "
+						+ "transaction. Use gettransaction for wallet "
+						+ "transactions.\"}",
+				"{\"code\":2,\"message\":\"No such mempool transaction. Use "
+						+ "-txindex or provide a block hash to enable blockchain "
+						+ "transaction queries. Use gettransaction for wallet "
+						+ "transactions.\"}",
+				"{\"code\":-5,\"message\":\"No such mempool transaction. Use "
+						+ "-txindex or provide a block hash.\"}",
+				"{\"code\":2,\"message\":\"daemon error: DaemonError({'code': -5, "
+						+ "'message': 'No such mempool transaction. Use -txindex "
+						+ "or provide a block hash.'})\"}"};
 		for (String error : notFound) {
 			try {
 				connect(erroring("transaction.get", error)).getTransaction(txid);
@@ -217,8 +229,13 @@ public class ElectrumClientFramingTest {
 				"{\"code\":2,\"message\":\"daemon error: DaemonError({'code': "
 						+ "-28, 'message': 'Loading block index... No such mempool "
 						+ "or blockchain transaction'})\"}",
-				"{\"code\":2,\"message\":\"No such mempool or blockchain "
-						+ "transaction\"}",
+				"{\"code\":2,\"message\":\"daemon error: No such mempool or "
+						+ "blockchain transaction\"}",
+				"{\"code\":2,\"message\":\"daemon error: DaemonError({'code': -5, "
+						+ "'message': 'Block not found'})\"}",
+				"{\"code\":-5,\"message\":\"Invalid address or key: No such "
+						+ "mempool transaction\"}",
+				"\"No such mempool transaction\"",
 				"\"missing transaction: timeout\"",
 				"\"Missing Transaction\"",
 				"{\"code\":-32603,\"message\":\"missing transactions\"}",

@@ -102,18 +102,24 @@ dust, tx-size, scriptsig or scriptpubkey checks, the script verify flag failures
 bad-txns-* (except bad-txns-inputs-missingorspent), absurdly-high-fee and
 max-fee-exceeded. The coins are then free again and the user sees our own short
 text: a fee too low text for the two fee reasons and a generic not accepted
-text for the others; the server's text is never shown. txn-already-in-mempool,
+text for the others; the server's text is never shown. Such a rejection is
+trusted as it comes: a dishonest broadcast server could answer with one of these
+reasons after passing the payment on, and the app would then treat a payment
+that may still confirm as not sent and free its coins. txn-already-in-mempool,
 txn-already-known, txn-same-nonwitness-data-in-mempool and "already in block
 chain" count as SENT. Every other error (missing or spent inputs, an
 insufficient fee for a replacement, conflicts, daemon errors and timeouts, any
 text we do not know) and every other outcome once the transaction was written
 (a timeout, a closed connection, an unexpected reply) is POSSIBLY_SENT and keeps
 the inputs reserved. Only a definite not-found answer to a transaction lookup on
-an open connection counts as a miss, matched by exact code and message: the
-bitcoind answer (code -5, or code 2 with the "daemon error: DaemonError({'code':
--5, ..." form used by Fulcrum and ElectrumX) saying no such mempool or
-blockchain transaction, and the electrs answer used by electrum.blockstream.info
-("missing transaction", either as a plain error string or with code -32603).
+an open connection counts as a miss, matched by exact code and message: a
+message that starts with the bitcoind text "No such mempool or blockchain
+transaction" or, on a node without a transaction index, "No such mempool
+transaction", sent with code -5, with code 2 as passed on by electrs, or with
+code 2 inside the "daemon error: DaemonError({'code': -5, 'message': '..." form
+used by Fulcrum and ElectrumX; and the answer of the electrs build used by
+electrum.blockstream.info ("missing transaction", either as a plain error
+string or with code -32603).
 Handshake errors, rate limits, other errors and transport failures change
 nothing. The record stores when the app first saw it unresolved and when its
 first and last misses were; a restart keeps them. Misses count at most once
@@ -131,9 +137,16 @@ answer, the coins stay held. A payment that is not confirmed yet (broadcasting,
 possibly sent or sent) can be released by hand from its details ("Stop waiting
 for this payment") one hour after the app first saw it, after a warning that it
 could pay twice if it still goes through and the wallets PIN or password. The
-app scans first, and the wallet allows it, under its lock, only if that scan
-(at most ten minutes old) shows every input of the payment still unspent. A
-payment with a spent input or a confirmed payment cannot be released. After any
+record keeps the host that took the broadcast. The app scans first, and the
+wallet allows it, under its lock, only if that scan (at most ten minutes old)
+shows every input of the payment still unspent and either came from the host
+that took the broadcast or that host also answers not found for the payment
+(for an older record without a host, every configured host must). If that
+host cannot be reached, the app asks to try again later; if it still has the
+payment, nothing is released. A payment with a spent input cannot be released,
+and the action is not offered while the last scan shows any of its inputs
+spent. If the fresh scan already resolved the payment, the app says so instead
+(released when it failed, or that the network has it). After any
 state change the history list is rebuilt, so the row and its actions are
 current. A silent payment sweep is settled only when a confirmed transaction
 spends each of its inputs (a deposit to the same script does not count), and it

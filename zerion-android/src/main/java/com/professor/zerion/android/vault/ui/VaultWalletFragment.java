@@ -844,7 +844,7 @@ public class VaultWalletFragment extends BaseFragment {
 		if (!isAdded()) return;
 		track(new SecureAlertDialogBuilder(requireContext())
 				.setTitle(R.string.uw8_stop_waiting_title)
-				.setMessage(R.string.uw8_stop_waiting_body)
+				.setMessage(R.string.uw10_stop_waiting_body)
 				.setPositiveButton(R.string.uw8_stop_waiting_confirm, (d, w) ->
 						promptStopWaitingAuth(txid))
 				.setNegativeButton(android.R.string.cancel, null)

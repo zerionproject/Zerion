@@ -93,7 +93,8 @@ release blocker, not a refactor.
    reconciled against chain state and released automatically only on a definite
    answer (see `BTC_ARCHITECTURE.md`), or by hand, with the wallets PIN or
    password, one hour after the app first saw the payment and only while a
-   fresh scan shows all its inputs unspent.
+   fresh scan shows all its inputs unspent and the server that took the
+   broadcast no longer has it.
 
 (The BTC networking, receive, and privacy specifics are documented in
 `BTC_ARCHITECTURE.md`; the invariants above are the ones that gate changes.)
