@@ -3549,4 +3549,14 @@
 	<string name="uw6_pending_unreadable">Nije bilo moguće pročitati zapis o ranijim plaćanjima, pa ništa nije poslano. Pokušaj ponovo.</string>
 	<string name="uw7_coins_held">Neki novčići se zadržavaju dok se ranije plaćanje ne potvrdi ili ne propadne.</string>
 	<string name="uw7_wallet_closed">Novčanik je zatvoren. Otvori ga da provjeriš ponovo.</string>
+	<string name="uw8_send_refused">Plaćanje je odbijeno, pa nije poslano.</string>
+	<string name="uw8_send_refused_reason">Plaćanje je odbijeno, pa nije poslano. Navedeni razlog: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">Ovo plaćanje se ne može osloboditi. Možda je već na mreži ili je staro manje od sat vremena.</string>
+	<string name="uw8_stop_waiting">Prestani čekati ovo plaćanje</string>
+	<string name="uw8_stop_waiting_title">Prestati čekati?</string>
+	<string name="uw8_stop_waiting_body">Novčanik nije vidio ovo plaćanje na mreži. Ako prestaneš čekati, njegovi novčići mogu se ponovo potrošiti. Ako plaćanje kasnije ipak prođe, ponovno trošenje ovih novčića moglo bi platiti dvaput.</string>
+	<string name="uw8_stop_waiting_confirm">Prestani čekati</string>
+	<string name="uw8_stop_waiting_subtitle_pin">Unesi PIN novčanika da oslobodiš ove novčiće.</string>
+	<string name="uw8_stop_waiting_subtitle_password">Unesi lozinku novčanika da oslobodiš ove novčiće.</string>
+	<string name="uw8_payment_released">Čekanje je prekinuto. Ovi novčići se mogu ponovo potrošiti.</string>
 </resources>

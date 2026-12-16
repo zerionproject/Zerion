@@ -3543,4 +3543,14 @@
 	<string name="uw6_pending_unreadable">Ekki var hægt að lesa skrá um fyrri greiðslur, þannig að ekkert var sent. Reyndu aftur.</string>
 	<string name="uw7_coins_held">Sumar myntir eru haldnar eftir þar til fyrri greiðsla er staðfest eða mistekst.</string>
 	<string name="uw7_wallet_closed">Veskinu var lokað. Opnaðu það til að athuga aftur.</string>
+	<string name="uw8_send_refused">Greiðslunni var hafnað, þannig að hún var ekki send.</string>
+	<string name="uw8_send_refused_reason">Greiðslunni var hafnað, þannig að hún var ekki send. Gefin ástæða: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">Ekki er hægt að leysa þessa greiðslu úr haldi. Hún gæti þegar verið á netinu, eða hún er yngri en klukkustund.</string>
+	<string name="uw8_stop_waiting">Hætta að bíða eftir þessari greiðslu</string>
+	<string name="uw8_stop_waiting_title">Hætta að bíða?</string>
+	<string name="uw8_stop_waiting_body">Veskið hefur ekki séð þessa greiðslu á netinu. Ef þú hættir að bíða verða myntir þess nothæfar á ný. Ef greiðslan gengur samt í gegn síðar gæti það að eyða þessum myntum aftur borgað tvisvar.</string>
+	<string name="uw8_stop_waiting_confirm">Hætta að bíða</string>
+	<string name="uw8_stop_waiting_subtitle_pin">Sláðu inn PIN-númer veskjanna til að leysa þessar myntir úr haldi.</string>
+	<string name="uw8_stop_waiting_subtitle_password">Sláðu inn lykilorð veskjanna til að leysa þessar myntir úr haldi.</string>
+	<string name="uw8_payment_released">Hætt var að bíða. Þessar myntir eru nothæfar á ný.</string>
 </resources>

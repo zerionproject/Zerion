@@ -3840,4 +3840,14 @@
 	<string name="uw6_pending_unreadable">تعذّرت قراءة سجلّ الدفعات السابقة، لذلك لم يُرسَل شيء. حاول مرة أخرى.</string>
 	<string name="uw7_coins_held">يتم إبقاء بعض العملات محجوزة إلى أن تتأكد دفعة سابقة أو تفشل.</string>
 	<string name="uw7_wallet_closed">أُغلقت المحفظة. افتحها للتحقق مرة أخرى.</string>
+	<string name="uw8_send_refused">تم رفض الدفعة، لذلك لم يُرسَل شيء.</string>
+	<string name="uw8_send_refused_reason">تم رفض الدفعة، لذلك لم يُرسَل شيء. السبب المذكور: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">لا يمكن تحرير هذه الدفعة. قد تكون موجودة بالفعل على الشبكة، أو مضى على إنشائها أقل من ساعة.</string>
+	<string name="uw8_stop_waiting">التوقف عن انتظار هذه الدفعة</string>
+	<string name="uw8_stop_waiting_title">التوقف عن الانتظار؟</string>
+	<string name="uw8_stop_waiting_body">لم ترَ المحفظة هذه الدفعة على الشبكة. إذا توقفت عن الانتظار، يمكن إنفاق عملاتها مرة أخرى. وإذا نُفّذت الدفعة لاحقًا مع ذلك، فقد يؤدي إنفاق هذه العملات مرة أخرى إلى الدفع مرتين.</string>
+	<string name="uw8_stop_waiting_confirm">التوقف عن الانتظار</string>
+	<string name="uw8_stop_waiting_subtitle_pin">أدخل رمز PIN للمحافظ لتحرير هذه العملات.</string>
+	<string name="uw8_stop_waiting_subtitle_password">أدخل كلمة مرور المحافظ لتحرير هذه العملات.</string>
+	<string name="uw8_payment_released">توقف الانتظار. يمكن إنفاق هذه العملات مرة أخرى.</string>
 </resources>

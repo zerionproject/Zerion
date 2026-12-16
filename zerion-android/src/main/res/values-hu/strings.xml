@@ -3548,4 +3548,14 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="uw6_pending_unreadable">A korábbi fizetések nyilvántartását nem sikerült beolvasni, ezért semmi sem lett elküldve. Próbálja újra.</string>
 	<string name="uw7_coins_held">Néhány érme addig vissza van tartva, amíg egy korábbi fizetés megerősítésre nem kerül, vagy meg nem hiúsul.</string>
 	<string name="uw7_wallet_closed">A pénztárca bezárult. Nyissa meg, hogy újra ellenőrizhesse.</string>
+	<string name="uw8_send_refused">A fizetést elutasították, ezért nem lett elküldve.</string>
+	<string name="uw8_send_refused_reason">A fizetést elutasították, ezért nem lett elküldve. A megadott ok: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">Ez a fizetés nem szabadítható fel. Lehet, hogy már a hálózaton van, vagy egy óránál fiatalabb.</string>
+	<string name="uw8_stop_waiting">Ne várjon tovább erre a fizetésre</string>
+	<string name="uw8_stop_waiting_title">Abbahagyja a várakozást?</string>
+	<string name="uw8_stop_waiting_body">A pénztárca nem látta ezt a fizetést a hálózaton. Ha abbahagyja a várakozást, az érméi újra elkölthetők lesznek. Ha a fizetés később mégis végbemegy, ezeknek az érméknek az újbóli elköltése kétszer fizethet.</string>
+	<string name="uw8_stop_waiting_confirm">Várakozás abbahagyása</string>
+	<string name="uw8_stop_waiting_subtitle_pin">Adja meg a pénztárcák PIN-kódját az érmék felszabadításához.</string>
+	<string name="uw8_stop_waiting_subtitle_password">Adja meg a pénztárcák jelszavát az érmék felszabadításához.</string>
+	<string name="uw8_payment_released">A várakozás leállt. Ezek az érmék újra elkölthetők.</string>
 </resources>

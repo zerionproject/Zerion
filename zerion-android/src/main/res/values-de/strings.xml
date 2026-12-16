@@ -3555,4 +3555,14 @@
 	<string name="uw6_pending_unreadable">Der Eintrag zu früheren Zahlungen konnte nicht gelesen werden, deshalb wurde nichts gesendet. Versuche es erneut.</string>
 	<string name="uw7_coins_held">Einige Coins werden zurückgehalten, bis eine frühere Zahlung bestätigt wird oder fehlschlägt.</string>
 	<string name="uw7_wallet_closed">Die Wallet wurde geschlossen. Öffne sie, um erneut zu prüfen.</string>
+	<string name="uw8_send_refused">Die Zahlung wurde abgelehnt, deshalb wurde sie nicht gesendet.</string>
+	<string name="uw8_send_refused_reason">Die Zahlung wurde abgelehnt, deshalb wurde sie nicht gesendet. Angegebener Grund: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">Diese Zahlung kann nicht freigegeben werden. Vielleicht ist sie schon im Netzwerk, oder sie ist jünger als eine Stunde.</string>
+	<string name="uw8_stop_waiting">Nicht mehr auf diese Zahlung warten</string>
+	<string name="uw8_stop_waiting_title">Nicht mehr warten?</string>
+	<string name="uw8_stop_waiting_body">Die Wallet hat diese Zahlung nicht im Netzwerk gesehen. Wenn du nicht mehr wartest, können ihre Coins wieder ausgegeben werden. Geht die Zahlung später doch noch durch, könnte das erneute Ausgeben dieser Coins doppelt bezahlen.</string>
+	<string name="uw8_stop_waiting_confirm">Nicht mehr warten</string>
+	<string name="uw8_stop_waiting_subtitle_pin">Gib die Wallet-PIN ein, um diese Coins freizugeben.</string>
+	<string name="uw8_stop_waiting_subtitle_password">Gib das Wallet-Passwort ein, um diese Coins freizugeben.</string>
+	<string name="uw8_payment_released">Das Warten wurde beendet. Diese Coins können wieder ausgegeben werden.</string>
 </resources>

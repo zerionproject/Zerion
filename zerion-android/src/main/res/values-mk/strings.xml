@@ -3529,4 +3529,14 @@
 	<string name="uw6_pending_unreadable">Не можеше да се прочита записот за претходните плаќања, па ништо не беше испратено. Обиди се повторно.</string>
 	<string name="uw7_coins_held">Некои монети се задржани додека претходно плаќање не се потврди или не пропадне.</string>
 	<string name="uw7_wallet_closed">Паричникот се затвори. Отвори го за да провериш повторно.</string>
+	<string name="uw8_send_refused">Плаќањето беше одбиено, па не беше испратено.</string>
+	<string name="uw8_send_refused_reason">Плаќањето беше одбиено, па не беше испратено. Наведена причина: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">Ова плаќање не може да се ослободи. Можеби веќе е на мрежата или е создадено пред помалку од еден час.</string>
+	<string name="uw8_stop_waiting">Престани да го чекаш ова плаќање</string>
+	<string name="uw8_stop_waiting_title">Престани со чекање?</string>
+	<string name="uw8_stop_waiting_body">Паричникот не го виде ова плаќање на мрежата. Ако престанеш да чекаш, неговите монети може повторно да се потрошат. Ако плаќањето подоцна сепак помине, повторното трошење на овие монети може да плати двапати.</string>
+	<string name="uw8_stop_waiting_confirm">Престани да чекаш</string>
+	<string name="uw8_stop_waiting_subtitle_pin">Внеси го PIN-от на паричниците за да ги ослободиш овие монети.</string>
+	<string name="uw8_stop_waiting_subtitle_password">Внеси ја лозинката на паричниците за да ги ослободиш овие монети.</string>
+	<string name="uw8_payment_released">Чекањето е прекинато. Овие монети може повторно да се потрошат.</string>
 </resources>

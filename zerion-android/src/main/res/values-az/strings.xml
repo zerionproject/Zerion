@@ -3477,4 +3477,14 @@
 	<string name="uw6_pending_unreadable">Əvvəlki ödənişlərin qeydini oxumaq mümkün olmadı, ona görə heç nə göndərilmədi. Yenidən cəhd edin.</string>
 	<string name="uw7_coins_held">Bəzi sikkələr əvvəlki ödəniş təsdiqlənənə və ya uğursuz olana qədər saxlanılır.</string>
 	<string name="uw7_wallet_closed">Pul kisəsi bağlandı. Yenidən yoxlamaq üçün onu açın.</string>
+	<string name="uw8_send_refused">Ödəniş rədd edildi, ona görə göndərilmədi.</string>
+	<string name="uw8_send_refused_reason">Ödəniş rədd edildi, ona görə göndərilmədi. Göstərilən səbəb: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">Bu ödənişi azad etmək mümkün deyil. O, artıq şəbəkədə ola bilər və ya bir saatdan azdır ki, yaradılıb.</string>
+	<string name="uw8_stop_waiting">Bu ödənişi gözləməyi dayandır</string>
+	<string name="uw8_stop_waiting_title">Gözləmək dayandırılsın?</string>
+	<string name="uw8_stop_waiting_body">Pul kisəsi bu ödənişi şəbəkədə görməyib. Gözləməyi dayandırsanız, onun sikkələri yenidən xərclənə bilər. Ödəniş sonradan yenə də keçərsə, bu sikkələri yenidən xərcləmək iki dəfə ödəməyə səbəb ola bilər.</string>
+	<string name="uw8_stop_waiting_confirm">Gözləməyi dayandır</string>
+	<string name="uw8_stop_waiting_subtitle_pin">Bu sikkələri azad etmək üçün pul kisələrinin PIN-ini daxil edin.</string>
+	<string name="uw8_stop_waiting_subtitle_password">Bu sikkələri azad etmək üçün pul kisələrinin parolunu daxil edin.</string>
+	<string name="uw8_payment_released">Gözləmə dayandırıldı. Bu sikkələr yenidən xərclənə bilər.</string>
 </resources>

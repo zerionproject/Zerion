@@ -3617,4 +3617,14 @@
 	<string name="uw6_pending_unreadable">Nu s-a putut citi înregistrarea plăților anterioare, așa că nu s-a trimis nimic. Încercați din nou.</string>
 	<string name="uw7_coins_held">Unele monede sunt reținute până când o plată anterioară este confirmată sau eșuează.</string>
 	<string name="uw7_wallet_closed">Portofelul a fost închis. Deschideți-l pentru a verifica din nou.</string>
+	<string name="uw8_send_refused">Plata a fost refuzată, așa că nu a fost trimisă.</string>
+	<string name="uw8_send_refused_reason">Plata a fost refuzată, așa că nu a fost trimisă. Motivul indicat: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">Această plată nu poate fi eliberată. Poate fi deja în rețea sau poate avea mai puțin de o oră.</string>
+	<string name="uw8_stop_waiting">Nu mai așteptați această plată</string>
+	<string name="uw8_stop_waiting_title">Nu mai așteptați?</string>
+	<string name="uw8_stop_waiting_body">Portofelul nu a văzut această plată în rețea. Dacă nu mai așteptați, monedele ei pot fi cheltuite din nou. Dacă plata se efectuează totuși mai târziu, cheltuirea din nou a acestor monede ar putea plăti de două ori.</string>
+	<string name="uw8_stop_waiting_confirm">Nu mai așteptați</string>
+	<string name="uw8_stop_waiting_subtitle_pin">Introduceți PIN-ul portofelelor ca să eliberați aceste monede.</string>
+	<string name="uw8_stop_waiting_subtitle_password">Introduceți parola portofelelor ca să eliberați aceste monede.</string>
+	<string name="uw8_payment_released">Nu se mai așteaptă. Aceste monede pot fi cheltuite din nou.</string>
 </resources>

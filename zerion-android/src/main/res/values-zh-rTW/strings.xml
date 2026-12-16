@@ -3477,4 +3477,14 @@
 	<string name="uw6_pending_unreadable">無法讀取先前付款的記錄，因此沒有傳送任何內容。請再試一次。</string>
 	<string name="uw7_coins_held">部分幣會被暫時扣留，直到先前的付款確認或失敗。</string>
 	<string name="uw7_wallet_closed">錢包已關閉。請開啟以重新檢查。</string>
+	<string name="uw8_send_refused">付款遭到拒絕，因此沒有傳送。</string>
+	<string name="uw8_send_refused_reason">付款遭到拒絕，因此沒有傳送。給出的原因：%1$s</string>
+	<string name="uw8_cannot_stop_waiting">無法釋放這筆付款。它可能已經在網路上，或是建立還不到一小時。</string>
+	<string name="uw8_stop_waiting">不再等待這筆付款</string>
+	<string name="uw8_stop_waiting_title">不再等待？</string>
+	<string name="uw8_stop_waiting_body">錢包沒有在網路上看到這筆付款。如果不再等待，其中的幣可以再次花費。如果付款之後仍然成功，再次花費這些幣可能會支付兩次。</string>
+	<string name="uw8_stop_waiting_confirm">不再等待</string>
+	<string name="uw8_stop_waiting_subtitle_pin">輸入錢包 PIN，釋放這些幣。</string>
+	<string name="uw8_stop_waiting_subtitle_password">輸入錢包密碼，釋放這些幣。</string>
+	<string name="uw8_payment_released">已不再等待。這些幣可以再次花費。</string>
 </resources>

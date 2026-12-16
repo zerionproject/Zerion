@@ -3638,4 +3638,14 @@
 	<string name="uw6_pending_unreadable">לא ניתן היה לקרוא את הרשומה של תשלומים קודמים, ולכן דבר לא נשלח. יש לנסות שוב.</string>
 	<string name="uw7_coins_held">חלק מהמטבעות מוחזקים עד שתשלום קודם יאושר או ייכשל.</string>
 	<string name="uw7_wallet_closed">הארנק נסגר. יש לפתוח אותו כדי לבדוק שוב.</string>
+	<string name="uw8_send_refused">התשלום נדחה, ולכן לא נשלח.</string>
+	<string name="uw8_send_refused_reason">התשלום נדחה, ולכן לא נשלח. הסיבה שנמסרה: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">אי אפשר לשחרר את התשלום הזה. ייתכן שהוא כבר ברשת, או שחלפה פחות משעה מאז שנוצר.</string>
+	<string name="uw8_stop_waiting">להפסיק להמתין לתשלום הזה</string>
+	<string name="uw8_stop_waiting_title">להפסיק להמתין?</string>
+	<string name="uw8_stop_waiting_body">הארנק לא ראה את התשלום הזה ברשת. אם מפסיקים להמתין, אפשר יהיה להוציא שוב את המטבעות שלו. אם התשלום יעבור בכל זאת מאוחר יותר, הוצאה חוזרת של המטבעות האלה עלולה לשלם פעמיים.</string>
+	<string name="uw8_stop_waiting_confirm">להפסיק להמתין</string>
+	<string name="uw8_stop_waiting_subtitle_pin">יש להזין את ה-PIN של הארנקים כדי לשחרר את המטבעות האלה.</string>
+	<string name="uw8_stop_waiting_subtitle_password">יש להזין את הסיסמה של הארנקים כדי לשחרר את המטבעות האלה.</string>
+	<string name="uw8_payment_released">ההמתנה הופסקה. אפשר להוציא שוב את המטבעות האלה.</string>
 </resources>

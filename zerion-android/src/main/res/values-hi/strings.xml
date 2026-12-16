@@ -3541,4 +3541,14 @@
 	<string name="uw6_pending_unreadable">पिछले भुगतानों का रिकॉर्ड पढ़ा नहीं जा सका, इसलिए कुछ भी नहीं भेजा गया। दोबारा कोशिश करें।</string>
 	<string name="uw7_coins_held">कुछ कॉइन तब तक रोके गए हैं जब तक पहले का भुगतान पक्का नहीं हो जाता या विफल नहीं हो जाता।</string>
 	<string name="uw7_wallet_closed">वॉलेट बंद हो गया। दोबारा जांचने के लिए इसे खोलें।</string>
+	<string name="uw8_send_refused">भुगतान अस्वीकार कर दिया गया, इसलिए उसे भेजा नहीं गया।</string>
+	<string name="uw8_send_refused_reason">भुगतान अस्वीकार कर दिया गया, इसलिए उसे भेजा नहीं गया। बताया गया कारण: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">इस भुगतान को मुक्त नहीं किया जा सकता। हो सकता है यह पहले से नेटवर्क पर हो, या एक घंटे से कम पुराना हो।</string>
+	<string name="uw8_stop_waiting">इस भुगतान का इंतज़ार बंद करें</string>
+	<string name="uw8_stop_waiting_title">इंतज़ार बंद करें?</string>
+	<string name="uw8_stop_waiting_body">वॉलेट ने इस भुगतान को नेटवर्क पर नहीं देखा है। अगर आप इंतज़ार बंद करते हैं, तो इसके कॉइन फिर से खर्च किए जा सकेंगे। अगर भुगतान बाद में फिर भी हो जाता है, तो इन कॉइन को दोबारा खर्च करने पर दो बार भुगतान हो सकता है।</string>
+	<string name="uw8_stop_waiting_confirm">इंतज़ार बंद करें</string>
+	<string name="uw8_stop_waiting_subtitle_pin">इन कॉइन को मुक्त करने के लिए वॉलेट का पिन डालें।</string>
+	<string name="uw8_stop_waiting_subtitle_password">इन कॉइन को मुक्त करने के लिए वॉलेट का पासवर्ड डालें।</string>
+	<string name="uw8_payment_released">इंतज़ार बंद किया गया। ये कॉइन फिर से खर्च किए जा सकते हैं।</string>
 </resources>

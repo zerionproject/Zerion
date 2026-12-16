@@ -3617,4 +3617,14 @@
 	<string name="uw6_pending_unreadable">Impossibile leggere la registrazione dei pagamenti precedenti, quindi non è stato inviato nulla. Riprova.</string>
 	<string name="uw7_coins_held">Alcune monete sono trattenute finché un pagamento precedente non viene confermato o non riesce.</string>
 	<string name="uw7_wallet_closed">Il portafoglio è stato chiuso. Aprilo per controllare di nuovo.</string>
+	<string name="uw8_send_refused">Il pagamento è stato rifiutato, quindi non è stato inviato.</string>
+	<string name="uw8_send_refused_reason">Il pagamento è stato rifiutato, quindi non è stato inviato. Motivo indicato: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">Questo pagamento non può essere rilasciato. Potrebbe essere già sulla rete, oppure ha meno di un\'ora.</string>
+	<string name="uw8_stop_waiting">Smetti di aspettare questo pagamento</string>
+	<string name="uw8_stop_waiting_title">Smettere di aspettare?</string>
+	<string name="uw8_stop_waiting_body">Il portafoglio non ha visto questo pagamento sulla rete. Se smetti di aspettare, le sue monete potranno essere spese di nuovo. Se il pagamento va comunque a buon fine più tardi, spendere di nuovo queste monete potrebbe pagare due volte.</string>
+	<string name="uw8_stop_waiting_confirm">Smetti di aspettare</string>
+	<string name="uw8_stop_waiting_subtitle_pin">Inserisci il PIN dei portafogli per rilasciare queste monete.</string>
+	<string name="uw8_stop_waiting_subtitle_password">Inserisci la password dei portafogli per rilasciare queste monete.</string>
+	<string name="uw8_payment_released">Attesa interrotta. Queste monete possono essere spese di nuovo.</string>
 </resources>

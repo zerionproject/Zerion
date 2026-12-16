@@ -3405,4 +3405,14 @@
 	<string name="uw6_pending_unreadable">Rekod pembayaran terdahulu tidak dapat dibaca, jadi tiada apa yang dihantar. Cuba lagi.</string>
 	<string name="uw7_coins_held">Sesetengah syiling ditahan sehingga pembayaran terdahulu disahkan atau gagal.</string>
 	<string name="uw7_wallet_closed">Dompet telah ditutup. Buka dompet untuk menyemak semula.</string>
+	<string name="uw8_send_refused">Pembayaran ditolak, jadi ia tidak dihantar.</string>
+	<string name="uw8_send_refused_reason">Pembayaran ditolak, jadi ia tidak dihantar. Sebab yang diberikan: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">Pembayaran ini tidak boleh dilepaskan. Ia mungkin sudah berada di rangkaian, atau usianya kurang daripada satu jam.</string>
+	<string name="uw8_stop_waiting">Berhenti menunggu pembayaran ini</string>
+	<string name="uw8_stop_waiting_title">Berhenti menunggu?</string>
+	<string name="uw8_stop_waiting_body">Dompet belum melihat pembayaran ini di rangkaian. Jika anda berhenti menunggu, syilingnya boleh dibelanjakan semula. Jika pembayaran ini masih berjaya kemudian, membelanjakan semula syiling ini boleh membayar dua kali.</string>
+	<string name="uw8_stop_waiting_confirm">Berhenti menunggu</string>
+	<string name="uw8_stop_waiting_subtitle_pin">Masukkan PIN dompet untuk melepaskan syiling ini.</string>
+	<string name="uw8_stop_waiting_subtitle_password">Masukkan kata laluan dompet untuk melepaskan syiling ini.</string>
+	<string name="uw8_payment_released">Berhenti menunggu. Syiling ini boleh dibelanjakan semula.</string>
 </resources>

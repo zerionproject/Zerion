@@ -3537,4 +3537,14 @@ Umepoteza nenosiri.</string>
 	<string name="uw6_pending_unreadable">Rekodi ya malipo ya awali haikuweza kusomwa, kwa hivyo hakuna kilichotumwa. Jaribu tena.</string>
 	<string name="uw7_coins_held">Baadhi ya sarafu zimeshikiliwa hadi malipo ya awali yathibitishwe au yashindwe.</string>
 	<string name="uw7_wallet_closed">Pochi limefungwa. Lifungue ili kukagua tena.</string>
+	<string name="uw8_send_refused">Malipo yalikataliwa, kwa hivyo hayakutumwa.</string>
+	<string name="uw8_send_refused_reason">Malipo yalikataliwa, kwa hivyo hayakutumwa. Sababu iliyotolewa: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">Malipo haya hayawezi kuachiliwa. Huenda tayari yako kwenye mtandao, au yana chini ya saa moja.</string>
+	<string name="uw8_stop_waiting">Acha kusubiri malipo haya</string>
+	<string name="uw8_stop_waiting_title">Uache kusubiri?</string>
+	<string name="uw8_stop_waiting_body">Pochi halijaona malipo haya kwenye mtandao. Ukiacha kusubiri, sarafu zake zinaweza kutumika tena. Malipo yakikamilika baadaye hata hivyo, kutumia sarafu hizi tena kunaweza kulipa mara mbili.</string>
+	<string name="uw8_stop_waiting_confirm">Acha kusubiri</string>
+	<string name="uw8_stop_waiting_subtitle_pin">Weka PIN ya pochi ili kuachilia sarafu hizi.</string>
+	<string name="uw8_stop_waiting_subtitle_password">Weka nenosiri la pochi ili kuachilia sarafu hizi.</string>
+	<string name="uw8_payment_released">Umeacha kusubiri. Sarafu hizi zinaweza kutumika tena.</string>
 </resources>

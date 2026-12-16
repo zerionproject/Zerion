@@ -3689,4 +3689,14 @@
 	<string name="uw6_pending_unreadable">Nie udało się odczytać wpisu o wcześniejszych płatnościach, więc nic nie zostało wysłane. Spróbuj ponownie.</string>
 	<string name="uw7_coins_held">Niektóre monety są wstrzymane, dopóki wcześniejsza płatność nie zostanie potwierdzona lub nie zakończy się niepowodzeniem.</string>
 	<string name="uw7_wallet_closed">Portfel został zamknięty. Otwórz go, aby sprawdzić ponownie.</string>
+	<string name="uw8_send_refused">Płatność została odrzucona, więc nie została wysłana.</string>
+	<string name="uw8_send_refused_reason">Płatność została odrzucona, więc nie została wysłana. Podany powód: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">Tej płatności nie można zwolnić. Może już być w sieci albo ma mniej niż godzinę.</string>
+	<string name="uw8_stop_waiting">Przestań czekać na tę płatność</string>
+	<string name="uw8_stop_waiting_title">Przestać czekać?</string>
+	<string name="uw8_stop_waiting_body">Portfel nie widział tej płatności w sieci. Jeśli przestaniesz czekać, jej monety będzie można wydać ponownie. Jeśli płatność mimo to przejdzie później, ponowne wydanie tych monet mogłoby zapłacić dwa razy.</string>
+	<string name="uw8_stop_waiting_confirm">Przestań czekać</string>
+	<string name="uw8_stop_waiting_subtitle_pin">Wpisz PIN do portfeli, aby zwolnić te monety.</string>
+	<string name="uw8_stop_waiting_subtitle_password">Wpisz hasło do portfeli, aby zwolnić te monety.</string>
+	<string name="uw8_payment_released">Przestano czekać. Te monety można wydać ponownie.</string>
 </resources>
