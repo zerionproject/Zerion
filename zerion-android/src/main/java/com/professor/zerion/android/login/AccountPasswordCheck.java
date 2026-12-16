@@ -91,6 +91,7 @@ public final class AccountPasswordCheck {
 				return afterRefusal(typed, e.getDecryptionResult());
 			} catch (RuntimeException e) {
 				if (accountManager.isEraseRequested()) return ERASE;
+				if (duress.matches(typed)) return ERASE;
 				return new Result(Outcome.FAILED, null, 0);
 			}
 		} finally {

@@ -60,6 +60,28 @@ public class StartupViewModelDuressTest {
 	}
 
 	@Test
+	public void theDuressPasswordWipesWhenTheCheckFailsUnexpectedly()
+			throws Exception {
+		AccountManager am = mock(AccountManager.class);
+		org.mockito.Mockito.doThrow(new IllegalStateException())
+				.when(am).signIn(any());
+		StartupViewModel m = model(am);
+		m.validatePassword(DURESS.clone());
+		verify(am).deleteAccount();
+	}
+
+	@Test
+	public void anOrdinaryPasswordIsNotWipedWhenTheCheckFailsUnexpectedly()
+			throws Exception {
+		AccountManager am = mock(AccountManager.class);
+		org.mockito.Mockito.doThrow(new IllegalStateException())
+				.when(am).signIn(any());
+		StartupViewModel m = model(am);
+		m.validatePassword("guess".toCharArray());
+		verify(am, never()).deleteAccount();
+	}
+
+	@Test
 	public void anOrdinaryPasswordDuringALockoutOnlyReportsTheLockout()
 			throws Exception {
 		AccountManager am = mock(AccountManager.class);
