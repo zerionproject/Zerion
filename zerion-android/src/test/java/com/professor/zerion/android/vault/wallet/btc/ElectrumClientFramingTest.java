@@ -169,9 +169,85 @@ public class ElectrumClientFramingTest {
 		try {
 			client.broadcast("00");
 			fail();
-		} catch (ElectrumClient.ServerRejectedException expected) {
-			assertEquals("the server's text is not carried",
-					"server refused the request", expected.getMessage());
+		} catch (ElectrumClient.BroadcastRejectedException expected) {
+			assertEquals("the server's text is not in the message",
+					"broadcast refused", expected.getMessage());
+			assertEquals("nope", expected.reason);
+		}
+	}
+
+	private FakeServer erroring(String method, String error) throws IOException {
+		return server((id, request) -> {
+			if (request.contains("server.version")) {
+				return split("{\"id\":" + id + ",\"result\":[\"x\",\"1.4\"]}\n");
+			}
+			if (request.contains(method)) {
+				return split("{\"id\":" + id + ",\"error\":" + error + "}\n");
+			}
+			return split("{\"id\":" + id + ",\"result\":null}\n");
+		});
+	}
+
+	@Test(timeout = 30_000)
+	public void onlyTheNotFoundAnswerCountsAsNotFound() throws Exception {
+		String txid = "ab".repeat(32);
+		String[] notFound = {
+				"{\"code\":2,\"message\":\"daemon error: DaemonError({'code': -5, "
+						+ "'message': 'No such mempool or blockchain transaction. "
+						+ "Use gettransaction for wallet transactions.'})\"}",
+				"{\"code\":-5,\"message\":\"No such mempool or blockchain "
+						+ "transaction\"}"};
+		for (String error : notFound) {
+			try {
+				connect(erroring("transaction.get", error)).getTransaction(txid);
+				fail();
+			} catch (ElectrumClient.TxNotFoundException expected) {
+			}
+		}
+		String[] unknown = {
+				"{\"code\":-101,\"message\":\"excessive resource usage\"}",
+				"{\"code\":-32600,\"message\":\"No such mempool or blockchain "
+						+ "transaction\"}",
+				"{\"code\":1,\"message\":\"rate limited\"}",
+				"\"No such mempool or blockchain transaction\""};
+		for (String error : unknown) {
+			try {
+				connect(erroring("transaction.get", error)).getTransaction(txid);
+				fail();
+			} catch (ElectrumClient.TxNotFoundException wrong) {
+				fail("counted as not found: " + error);
+			} catch (ElectrumClient.ServerRejectedException expected) {
+			}
+		}
+	}
+
+	@Test(timeout = 30_000)
+	public void aRefusedHandshakeIsNeitherNotFoundNorARejectedBroadcast()
+			throws Exception {
+		FakeServer server = server((id, request) -> split("{\"id\":" + id
+				+ ",\"error\":{\"code\":-5,\"message\":\"No such mempool or "
+				+ "blockchain transaction\"}}\n"));
+		ElectrumEndpoint ep = new ElectrumEndpoint("127.0.0.1", server.port(),
+				ElectrumEndpoint.Mode.PLAINTEXT, true, null);
+		try {
+			new ElectrumClient(ep, 0, "w").close();
+			fail();
+		} catch (ElectrumClient.TxNotFoundException
+				| ElectrumClient.BroadcastRejectedException wrong) {
+			fail("a handshake error was classified");
+		} catch (IOException expected) {
+		}
+	}
+
+	@Test(timeout = 30_000)
+	public void aBroadcastErrorCarriesAPrintableReason() throws Exception {
+		try {
+			connect(erroring("transaction.broadcast",
+					"{\"code\":1,\"message\":\"min relay fee not met\\u0007\"}"))
+					.broadcast("00");
+			fail();
+		} catch (ElectrumClient.BroadcastRejectedException expected) {
+			assertEquals("min relay fee not met", expected.reason);
 		}
 	}
 

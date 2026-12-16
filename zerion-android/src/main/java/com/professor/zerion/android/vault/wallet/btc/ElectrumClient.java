@@ -64,10 +64,85 @@ public class ElectrumClient implements ElectrumRpc {
 
 	private static final int MAX_RESPONSE_CHARS = 8 * 1024 * 1024;
 
-	public static final class ServerRejectedException extends IOException {
+	public static class ServerRejectedException extends IOException {
+		@Nullable
+		final Long rpcCode;
+		final String rpcMessage;
+
 		ServerRejectedException(String message) {
-			super(message);
+			this(message, null, "");
 		}
+
+		ServerRejectedException(String message, @Nullable Long rpcCode,
+				String rpcMessage) {
+			super(message);
+			this.rpcCode = rpcCode;
+			this.rpcMessage = rpcMessage;
+		}
+	}
+
+	public static final class TxNotFoundException extends ServerRejectedException {
+		TxNotFoundException(ServerRejectedException cause) {
+			super("transaction not found", cause.rpcCode, cause.rpcMessage);
+			initCause(cause);
+		}
+	}
+
+	public static final class BroadcastRejectedException
+			extends ServerRejectedException {
+		public final String reason;
+
+		BroadcastRejectedException(ServerRejectedException cause) {
+			super("broadcast refused", cause.rpcCode, cause.rpcMessage);
+			this.reason = shownReason(cause.rpcMessage);
+			initCause(cause);
+		}
+
+		public BroadcastRejectedException(String reason) {
+			super("broadcast refused", null, reason);
+			this.reason = shownReason(reason);
+		}
+	}
+
+	private static final String NOT_FOUND_TEXT =
+			"no such mempool or blockchain transaction";
+
+	static boolean isNotFound(ServerRejectedException e) {
+		if (e instanceof TxNotFoundException) return true;
+		String m = e.rpcMessage.toLowerCase(java.util.Locale.ROOT);
+		if (!m.contains(NOT_FOUND_TEXT)) return false;
+		Long code = e.rpcCode;
+		return code != null && (code == -5L || code == 1L || code == 2L);
+	}
+
+	static String shownReason(String raw) {
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < raw.length() && sb.length() < 160; i++) {
+			char ch = raw.charAt(i);
+			sb.append(ch >= 0x20 && ch < 0x7f ? ch : ' ');
+		}
+		return sb.toString().trim();
+	}
+
+	static ServerRejectedException rejection(Object error) {
+		Long code = null;
+		String message = "";
+		if (error instanceof Map) {
+			Object c = ((Map<?, ?>) error).get("code");
+			if (c instanceof java.math.BigDecimal) {
+				try {
+					code = ((java.math.BigDecimal) c).longValueExact();
+				} catch (ArithmeticException notWhole) {
+					code = null;
+				}
+			}
+			Object m = ((Map<?, ?>) error).get("message");
+			if (m instanceof String) message = (String) m;
+		} else if (error instanceof String) {
+			message = (String) error;
+		}
+		return new ServerRejectedException("server refused the request", code,
+				message);
 	}
 
 	private final Socket socket;
@@ -605,7 +680,13 @@ public class ElectrumClient implements ElectrumRpc {
 				continue;
 			}
 			if (reply.has("error") && !reply.isNull("error")) {
-				throw new ServerRejectedException("server refused the request");
+				Object error;
+				try {
+					error = StrictJson.object(StrictJson.parse(resp)).get("error");
+				} catch (IOException malformed) {
+					error = null;
+				}
+				throw rejection(error);
 			}
 			return resp;
 		}
@@ -704,7 +785,13 @@ public class ElectrumClient implements ElectrumRpc {
 
 	public String getTransaction(String txid) throws IOException {
 		String wanted = requireTxid(txid);
-		String r = call("blockchain.transaction.get", "[\"" + wanted + "\"]");
+		String r;
+		try {
+			r = call("blockchain.transaction.get", "[\"" + wanted + "\"]");
+		} catch (ServerRejectedException e) {
+			if (isNotFound(e)) throw new TxNotFoundException(e);
+			throw e;
+		}
 		Object res = result(r);
 		if (!(res instanceof String)) {
 			throw new IOException("no tx");
@@ -728,8 +815,14 @@ public class ElectrumClient implements ElectrumRpc {
 	}
 
 	public String broadcast(String rawHex) throws IOException {
-		return parseBroadcast(call("blockchain.transaction.broadcast",
-				"[\"" + rawHex + "\"]"));
+		String r;
+		try {
+			r = call("blockchain.transaction.broadcast",
+					"[\"" + rawHex + "\"]");
+		} catch (ServerRejectedException e) {
+			throw new BroadcastRejectedException(e);
+		}
+		return parseBroadcast(r);
 	}
 
 	static String parseBroadcast(String r) throws IOException {

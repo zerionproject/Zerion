@@ -553,6 +553,11 @@ public class VaultWalletFragment extends BaseFragment {
 				dismissPreparing();
 			}
 		});
+		viewModel.getPaymentReleased().observe(getViewLifecycleOwner(), ev -> {
+			if (ev != null && ev.getIfNotHandled() != null) {
+				toast(getString(R.string.uw8_payment_released));
+			}
+		});
 		viewModel.getWalletDeleted().observe(getViewLifecycleOwner(), ev -> {
 			String delId = ev == null ? null : ev.getIfNotHandled();
 			if (delId != null) {
@@ -817,17 +822,48 @@ public class VaultWalletFragment extends BaseFragment {
 		msg.append("\n\n").append(getString(R.string.wallet_tx_id_label))
 				.append(":\n").append(tx.txid);
 
-		track(new SecureAlertDialogBuilder(ctx)
-				.setTitle(R.string.wallet_tx_detail_title)
+		SecureAlertDialogBuilder detail = new SecureAlertDialogBuilder(ctx);
+		detail.setTitle(R.string.wallet_tx_detail_title)
 				.setMessage(msg.toString())
 				.setPositiveButton(R.string.wallet_tx_copy_id, (d, w) -> {
 					copyToClipboard(tx.txid);
 					toast(getString(R.string.wallet_tx_id_copied));
 				})
 				.setNeutralButton(R.string.wallet_tx_mempool, (d, w) ->
-						openMempool(tx.txid))
+						openMempool(tx.txid));
+		if (tx.canStopWaiting(System.currentTimeMillis())) {
+			detail.setNegativeButton(R.string.uw8_stop_waiting, (d, w) ->
+					confirmStopWaiting(tx.txid));
+		} else {
+			detail.setNegativeButton(android.R.string.cancel, null);
+		}
+		track(detail.show());
+	}
+
+	private void confirmStopWaiting(String txid) {
+		if (!isAdded()) return;
+		track(new SecureAlertDialogBuilder(requireContext())
+				.setTitle(R.string.uw8_stop_waiting_title)
+				.setMessage(R.string.uw8_stop_waiting_body)
+				.setPositiveButton(R.string.uw8_stop_waiting_confirm, (d, w) ->
+						promptStopWaitingAuth(txid))
 				.setNegativeButton(android.R.string.cancel, null)
 				.show());
+	}
+
+	private void promptStopWaitingAuth(String txid) {
+		if (!isAdded()) return;
+		boolean usePin = viewModel.sectionUsesPin(WalletCoin.BTC);
+		track(WalletPasswordScreen.forSection(requireContext(), WalletCoin.BTC,
+				usePin, getString(R.string.uw8_stop_waiting_title),
+				getString(usePin ? R.string.uw8_stop_waiting_subtitle_pin
+						: R.string.uw8_stop_waiting_subtitle_password),
+				R.string.uw8_stop_waiting_confirm)
+				.icon(R.drawable.ic_warning)
+				.closeOnSubmit()
+				.onSubmit(entry -> viewModel.stopWaitingForPayment(txid,
+						entry.password))
+				.show().dialog);
 	}
 
 	private void openMempool(String txid) {

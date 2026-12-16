@@ -93,13 +93,32 @@ signed transaction (the signature commits every input and output, and per-input
 value is bound by the segwit sighash, so any tampered UTXO value simply voids the
 signature); it cannot make the wallet spend more than the reviewed plan (the fee
 is fixed by the committed outpoints and outputs). Broadcast uncertainty is
-resolved conservatively: once the transaction has been written to a server,
-every outcome other than the server echoing the local txid, including a claimed
-rejection, is POSSIBLY_SENT and keeps the inputs reserved until the same
-definitive-miss protocol that governs SENT releases them. Only a connection that
-could not be opened at all is FAILED. A sent record whose inputs are still
+resolved conservatively. The record is saved before the broadcast connection
+opens; a connection that could not be opened at all is FAILED. When the server
+answers the broadcast request itself with an error after a successful handshake,
+it received the transaction and refused it: the record is FAILED at once, the
+coins are free again and the server's reason is shown (printable characters
+only, at most 160). A refusal that says the transaction is already known, already
+in the mempool or conflicting stays uncertain. Every other outcome once the
+transaction was written (a timeout, a closed connection, an unexpected reply) is
+POSSIBLY_SENT and keeps the inputs reserved. Only the definite not-found answer to
+a transaction lookup on an open connection counts as a miss; handshake errors,
+rate limits, other errors and transport failures change nothing. Misses are
+stored with the record, so a restart keeps them, and count at most once every
+ten minutes. After three misses and 30 minutes, a record is FAILED when a server
+on a different host also answers not found; that check runs outside the scan
+lock, at most once every ten minutes per record. A wallet with no server on a
+different host fails a record after three misses at least 24 hours after the
+payment. When a different host is set up but cannot answer, the coins stay held.
+After one hour, a payment still shown as possibly sent can be released by hand
+from its details ("Stop waiting for this payment"), after a warning that it could
+pay twice if it still goes through and the wallets PIN or password. A silent
+payment sweep is settled only when a confirmed transaction spends each of its
+inputs (a deposit to the same script does not count), and it is checked again
+until that spend has six confirmations. A sent record whose inputs are still
 unspent is never pruned from the journal; a record is pruned seven days after it
-settled (inputs spent) or failed. Server error text never reaches the user. If a
+settled (inputs spent) or failed. Other server error text never reaches the
+user. If a
 scan reports no history for a wallet that had history earlier in the session,
 the reply is refused and the last verified balance and history stay on screen;
 the first scan of a session has no baseline and is published as received.
@@ -178,12 +197,13 @@ concern with no fund-loss exposure.
 - **Pending-input reservation.** Outpoints of broadcast-but-unconfirmed
   transactions are persisted and reserved so a later send cannot select them,
   preventing an accidental double-spend; the reservation is reconciled against
-  confirmed chain state (states BROADCASTING -> SENT / POSSIBLY_SENT / FAILED with
-  a confirmation cross-check on the broadcast endpoint).
+  chain state (states BROADCASTING -> SENT / POSSIBLY_SENT / FAILED / SETTLED,
+  with the miss rules above). Every state except FAILED and SETTLED holds the
+  coins.
 - **Broadcast.** Over Tor via a dedicated broadcast endpoint and isolation tag,
-  on a different Electrum node from the scan node where possible. Server rejection
-  is distinguished from transport uncertainty (uncertain broadcasts are marked
-  POSSIBLY_SENT rather than failed).
+  on a different Electrum node from the scan node where possible. A definite
+  refusal of the broadcast request is FAILED; transport uncertainty is marked
+  POSSIBLY_SENT rather than failed.
 
 ## Deferred
 

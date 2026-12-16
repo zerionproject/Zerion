@@ -199,6 +199,47 @@ public class BtcWalletSettingsTest {
 	}
 
 	@Test
+	public void theMissCountSurvivesARestart() throws Exception {
+		String mnemonic = "abandon abandon abandon abandon abandon abandon "
+				+ "abandon abandon abandon abandon abandon about";
+		String tx0 = "2".repeat(64);
+		long start = 10_000_000L;
+		settings.pendingLog("walletA").put(new PendingTx("p1", "7".repeat(64),
+				"00", Collections.singletonList(tx0 + ":0"),
+				PendingTx.POSSIBLY_SENT, start, -100000));
+		FakeElectrum e = new FakeElectrum();
+		e.addUtxo(TestKeys.scriptHash(mnemonic, 0, 0), tx0, 0, 100000);
+		long[] now = {start + 25L * 60 * 60 * 1000};
+		BtcWallet first = new BtcWallet(mnemonic.toCharArray(), 0, 9999,
+				ElectrumEndpoint.parse("host:50001"),
+				ElectrumEndpoint.parse("host:50001"), "walletA",
+				new FakeElectrum.RecordingFactory(e), (url, tag) -> null);
+		first.setPendingLog(settings.pendingLog("walletA"));
+		first.setClock(() -> now[0]);
+		first.scan();
+		now[0] += 11 * 60 * 1000;
+		first.scan();
+		first.close();
+		PendingLog log = new BtcWalletSettings(new WalletStore(vault.manager))
+				.pendingLog("walletA");
+		PendingTx kept = log.allOrThrow().get(0);
+		assertEquals(2, kept.misses);
+		assertEquals(now[0], kept.lastMissAt);
+		BtcWallet second = new BtcWallet(mnemonic.toCharArray(), 0, 9999,
+				ElectrumEndpoint.parse("host:50001"),
+				ElectrumEndpoint.parse("host:50001"), "walletA",
+				new FakeElectrum.RecordingFactory(e), (url, tag) -> null);
+		second.setPendingLog(log);
+		second.setClock(() -> now[0]);
+		second.scan();
+		assertEquals("a rescan right after the restart is not a miss", 2,
+				log.allOrThrow().get(0).misses);
+		now[0] += 11 * 60 * 1000;
+		second.scan();
+		assertEquals(PendingTx.FAILED, log.allOrThrow().get(0).state);
+	}
+
+	@Test
 	public void aSilentPaymentRecordKeepsItsMarkAfterARestart()
 			throws Exception {
 		settings.pendingLog("walletA").put(new PendingTx("p1", "7".repeat(64),

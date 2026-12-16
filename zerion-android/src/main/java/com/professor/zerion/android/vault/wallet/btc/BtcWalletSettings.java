@@ -399,6 +399,16 @@ public final class BtcWalletSettings {
 			}
 			r.put("inputScripts", scripts);
 		}
+		if (tx.misses > 0) {
+			r.put("misses", tx.misses);
+			r.put("lastMissAt", tx.lastMissAt);
+		}
+		if (tx.spendHeight > 0) {
+			r.put("spendHeight", tx.spendHeight);
+		}
+		if (tx.abandoned) {
+			r.put("abandoned", true);
+		}
 		return r;
 	}
 
@@ -444,7 +454,10 @@ public final class BtcWalletSettings {
 							r.optString("txid"), r.optString("rawHex"), ops,
 							r.optString("state"), r.optLong("createdAt"),
 							r.optLong("netSat"), r.optBoolean("silent", false),
-							scripts));
+							scripts, Math.max(0, r.optInt("misses", 0)),
+							r.optLong("lastMissAt", 0L),
+							Math.max(0, r.optInt("spendHeight", 0)),
+							r.optBoolean("abandoned", false)));
 				}
 				return out;
 			}

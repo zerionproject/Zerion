@@ -77,6 +77,8 @@ public class VaultViewModel extends AndroidViewModel {
 		WALLET_ERRORS.put(BtcWallet.ERR_NOT_RECORDED, R.string.uw5_send_not_recorded);
 		WALLET_ERRORS.put(BtcWallet.ERR_PLAN_CHANGED, R.string.uw6_plan_changed);
 		WALLET_ERRORS.put(BtcWallet.ERR_WALLET_CLOSED, R.string.uw7_wallet_closed);
+		WALLET_ERRORS.put(BtcWallet.ERR_CANNOT_STOP_WAITING,
+				R.string.uw8_cannot_stop_waiting);
 		WALLET_ERRORS.put(BtcWallet.ERR_PENDING_UNREADABLE,
 				R.string.uw6_pending_unreadable);
 	}
@@ -1883,6 +1885,55 @@ public class VaultViewModel extends AndroidViewModel {
 		return walletDeleted;
 	}
 
+	private final MutableLiveData<Event<String>> paymentReleased =
+			new MutableLiveData<>();
+
+	public LiveData<Event<String>> getPaymentReleased() {
+		return paymentReleased;
+	}
+
+	public void stopWaitingForPayment(String txid, char[] credential) {
+		BtcWallet w = openBtc;
+		if (w == null) {
+			SecureMemory.shred(credential);
+			return;
+		}
+		checkWalletCredentialThen(credential, (authed, unreadable) -> {
+			if (unreadable) {
+				walletError.postValue(new Event<>(getApplication().getString(
+						R.string.uw3_section_read_failed)));
+				return;
+			}
+			if (!authed) {
+				walletError.postValue(new Event<>(getApplication().getString(
+						sectionThrottled(WalletCoin.BTC)
+								? R.string.wallet_auth_too_many
+								: R.string.uw_section_wrong)));
+				return;
+			}
+			if (openBtc != w || !walletSessionValidChecked()) {
+				walletError.postValue(new Event<>(getApplication().getString(
+						R.string.wallet_open_failed)));
+				return;
+			}
+			try {
+				w.stopWaiting(txid);
+				paymentReleased.postValue(new Event<>(txid));
+				List<BtcWallet.TxSummary> known = lastSummaries;
+				if (known != null) {
+					List<BtcWallet.TxSummary> marked =
+							BtcWallet.markReleased(known, txid);
+					lastSummaries = marked;
+					btcHistory.postValue(marked);
+				}
+				scanOpenBtc(true);
+			} catch (Throwable e) {
+				walletError.postValue(new Event<>(
+						walletErrorText(e, R.string.wallet_send_failed)));
+			}
+		});
+	}
+
 	public void deleteWalletWithAuth(String walletId, char[] credential) {
 		checkWalletCredentialThen(credential, (authed, unreadable) -> {
 			if (unreadable) {
@@ -2748,6 +2799,11 @@ public class VaultViewModel extends AndroidViewModel {
 
 	static String walletErrorText(Context ctx, Throwable e,
 			@StringRes int fallback) {
+		if (e instanceof BtcWallet.PaymentRefusedException) {
+			String reason = ((BtcWallet.PaymentRefusedException) e).reason;
+			return reason.isEmpty() ? ctx.getString(R.string.uw8_send_refused)
+					: ctx.getString(R.string.uw8_send_refused_reason, reason);
+		}
 		String m = e.getMessage();
 		if (m == null || m.isEmpty()) return ctx.getString(fallback);
 		Integer known = WALLET_ERRORS.get(m);

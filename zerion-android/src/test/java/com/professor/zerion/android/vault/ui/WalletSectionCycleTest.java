@@ -1431,7 +1431,7 @@ public class WalletSectionCycleTest {
 				org.mockito.ArgumentMatchers.anyBoolean(),
 				org.mockito.ArgumentMatchers.any(),
 				org.mockito.ArgumentMatchers.anyBoolean())).thenAnswer(inv -> {
-					sending.set(true);
+					vm.authorizeSpSweep("sweep-pin".toCharArray(), "f");
 					return plan;
 				});
 		java.lang.reflect.Constructor<com.professor.zerion.android.vault.wallet
@@ -1449,31 +1449,81 @@ public class WalletSectionCycleTest {
 				org.mockito.ArgumentMatchers.any(),
 				org.mockito.ArgumentMatchers.anyString(),
 				org.mockito.ArgumentMatchers.anyDouble())).thenAnswer(inv -> {
-					sending.set(true);
+					vm.authorizeAndSend("send-pin".toCharArray(), "f");
 					return sweep;
 				});
 		String busy = rig.app.getString(R.string.uw4_send_busy);
 
+		java.util.concurrent.CountDownLatch hold = holdCrypto();
 		vm.prepareSend("bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu", 40000,
 				2.0, false, null, false);
-		settle();
+		drain("CRYPTO_EXECUTOR");
+		assertTrue("the sweep authorize is still running", sending.get());
 		assertEquals(busy, vm.getWalletError().getValue().getIfNotHandled());
 		assertNull(vm.getWalletSendReview().getValue());
 		com.professor.zerion.android.vault.wallet.btc.SendGate gate =
 				(com.professor.zerion.android.vault.wallet.btc.SendGate)
 						VaultViewModelRig.field(vm, "sendGate");
 		assertNull(gate.pending());
-
-		sending.set(false);
-		vm.prepareSpSweep("bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu", 2.0);
+		hold.countDown();
 		settle();
+		assertFalse(sending.get());
+
+		hold = holdCrypto();
+		vm.prepareSpSweep("bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu", 2.0);
+		drain("WALLET_EXECUTOR");
+		assertTrue("the send authorize is still running", sending.get());
 		assertEquals(busy, vm.getWalletError().getValue().getIfNotHandled());
 		assertNull(vm.getSpSweepReview().getValue());
 		com.professor.zerion.android.vault.wallet.btc.SpSweepGate sweepGate =
 				(com.professor.zerion.android.vault.wallet.btc.SpSweepGate)
 						VaultViewModelRig.field(vm, "spSweepGate");
 		assertNull(sweepGate.pending());
-		sending.set(false);
+		hold.countDown();
+		settle();
+		assertFalse(sending.get());
+		open.set(vm, null);
+	}
+
+	private static void drain(String name) throws Exception {
+		java.lang.reflect.Field f = VaultViewModel.class.getDeclaredField(name);
+		f.setAccessible(true);
+		java.util.concurrent.CountDownLatch done =
+				new java.util.concurrent.CountDownLatch(1);
+		((java.util.concurrent.Executor) f.get(null)).execute(done::countDown);
+		assertTrue(done.await(60, java.util.concurrent.TimeUnit.SECONDS));
+		shadowOf(Looper.getMainLooper()).idle();
+	}
+
+	@Test
+	public void stoppingTheWaitNeedsTheWalletCredential() throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "bitcoin-pass");
+		com.professor.zerion.android.vault.wallet.btc.BtcWallet w =
+				org.mockito.Mockito.mock(
+						com.professor.zerion.android.vault.wallet.btc.BtcWallet
+								.class);
+		org.mockito.Mockito.when(w.scan()).thenThrow(
+				new java.io.IOException("offline"));
+		org.mockito.Mockito.when(w.scanLight()).thenThrow(
+				new java.io.IOException("offline"));
+		java.lang.reflect.Field open =
+				VaultViewModel.class.getDeclaredField("openBtc");
+		open.setAccessible(true);
+		open.set(vm, w);
+		String txid = "ab".repeat(32);
+		char[] wrong = "wrong-pass".toCharArray();
+		vm.stopWaitingForPayment(txid, wrong);
+		settle();
+		for (char c : wrong) assertEquals('\0', c);
+		org.mockito.Mockito.verify(w, org.mockito.Mockito.never())
+				.stopWaiting(org.mockito.ArgumentMatchers.anyString());
+		assertNull(vm.getPaymentReleased().getValue());
+		vm.stopWaitingForPayment(txid, "bitcoin-pass".toCharArray());
+		settle();
+		org.mockito.Mockito.verify(w).stopWaiting(txid);
+		assertEquals(txid, vm.getPaymentReleased().getValue().getIfNotHandled());
 		open.set(vm, null);
 	}
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+	<string name="uw8_send_refused">The payment was refused, so it was not sent.</string>
+	<string name="uw8_send_refused_reason">The payment was refused, so it was not sent. Reason given: %1$s</string>
+	<string name="uw8_cannot_stop_waiting">This payment cannot be released. It may already be on the network, or it is less than an hour old.</string>
+	<string name="uw8_stop_waiting">Stop waiting for this payment</string>
+	<string name="uw8_stop_waiting_title">Stop waiting?</string>
+	<string name="uw8_stop_waiting_body">The wallet has not seen this payment on the network. If you stop waiting, its coins can be spent again. If the payment still goes through later, spending these coins again could pay twice.</string>
+	<string name="uw8_stop_waiting_confirm">Stop waiting</string>
+	<string name="uw8_stop_waiting_subtitle_pin">Enter your wallet PIN to release these coins.</string>
+	<string name="uw8_stop_waiting_subtitle_password">Enter your wallet password to release these coins.</string>
+	<string name="uw8_payment_released">Stopped waiting. These coins can be spent again.</string>
+</resources>

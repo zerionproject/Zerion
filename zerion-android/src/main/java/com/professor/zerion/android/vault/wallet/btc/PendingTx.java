@@ -23,6 +23,10 @@ public final class PendingTx {
 	public final long netSat;
 	public final boolean silent;
 	public final List<String> inputScripts;
+	public final int misses;
+	public final long lastMissAt;
+	public final int spendHeight;
+	public final boolean abandoned;
 
 	public PendingTx(String id, String txid, String rawHex,
 			List<String> outpoints, String state, long createdAt, long netSat) {
@@ -33,6 +37,14 @@ public final class PendingTx {
 	public PendingTx(String id, String txid, String rawHex,
 			List<String> outpoints, String state, long createdAt, long netSat,
 			boolean silent, List<String> inputScripts) {
+		this(id, txid, rawHex, outpoints, state, createdAt, netSat, silent,
+				inputScripts, 0, 0L, 0, false);
+	}
+
+	public PendingTx(String id, String txid, String rawHex,
+			List<String> outpoints, String state, long createdAt, long netSat,
+			boolean silent, List<String> inputScripts, int misses,
+			long lastMissAt, int spendHeight, boolean abandoned) {
 		this.id = id;
 		this.txid = txid;
 		this.rawHex = rawHex;
@@ -42,20 +54,46 @@ public final class PendingTx {
 		this.netSat = netSat;
 		this.silent = silent;
 		this.inputScripts = inputScripts;
+		this.misses = misses;
+		this.lastMissAt = lastMissAt;
+		this.spendHeight = spendHeight;
+		this.abandoned = abandoned;
+	}
+
+	private PendingTx copy(String newState, int newMisses, long newLastMissAt,
+			int newSpendHeight, boolean newAbandoned) {
+		return new PendingTx(id, txid, rawHex, new ArrayList<>(outpoints),
+				newState, createdAt, netSat, silent,
+				new ArrayList<>(inputScripts), newMisses, newLastMissAt,
+				newSpendHeight, newAbandoned);
 	}
 
 	public PendingTx withState(String newState) {
-		return new PendingTx(id, txid, rawHex, new ArrayList<>(outpoints),
-				newState, createdAt, netSat, silent,
-				new ArrayList<>(inputScripts));
+		return copy(newState, misses, lastMissAt, spendHeight, abandoned);
 	}
 
-	public boolean holdsCoins() {
-		return !FAILED.equals(state) && !SETTLED.equals(state);
+	public PendingTx withMiss(long at) {
+		return copy(state, misses + 1, at, spendHeight, abandoned);
+	}
+
+	public PendingTx withoutMisses() {
+		return copy(state, 0, 0L, spendHeight, abandoned);
+	}
+
+	public PendingTx settledAt(int height) {
+		return copy(SETTLED, 0, 0L, height, abandoned);
+	}
+
+	public PendingTx abandon() {
+		return copy(FAILED, misses, lastMissAt, spendHeight, true);
 	}
 
 	public boolean isUnresolved() {
 		return BROADCASTING.equals(state) || POSSIBLY_SENT.equals(state);
+	}
+
+	public boolean holdsCoins() {
+		return !FAILED.equals(state) && !SETTLED.equals(state);
 	}
 
 	public boolean prunableAt(long cutoff) {

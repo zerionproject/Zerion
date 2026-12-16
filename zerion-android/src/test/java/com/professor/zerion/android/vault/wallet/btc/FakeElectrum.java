@@ -76,15 +76,28 @@ final class FakeElectrum implements ElectrumRpc {
 	}
 
 	boolean transportErrorOnGetTransaction = false;
+	boolean refuseLookups = false;
+	String rejectReason = "min relay fee not met";
+
+	static ElectrumClient.TxNotFoundException notFound() {
+		return new ElectrumClient.TxNotFoundException(
+				new ElectrumClient.ServerRejectedException("refused", -5L,
+						"No such mempool or blockchain transaction. Use "
+								+ "gettransaction for wallet transactions."));
+	}
 
 	@Override
 	public String getTransaction(String txid) throws IOException {
 		if (transportErrorOnGetTransaction) {
 			throw new IOException("connection reset");
 		}
+		if (refuseLookups) {
+			throw new ElectrumClient.ServerRejectedException("refused", 1L,
+					"excessive resource usage");
+		}
 		String t = txs.get(txid);
 		if (t == null) {
-			throw new ElectrumClient.ServerRejectedException("no tx " + txid);
+			throw notFound();
 		}
 		return t;
 	}
@@ -96,8 +109,7 @@ final class FakeElectrum implements ElectrumRpc {
 			throw broadcastError;
 		}
 		if (rejectBroadcast) {
-			throw new ElectrumClient.ServerRejectedException(
-					"server refused the request");
+			throw new ElectrumClient.BroadcastRejectedException(rejectReason);
 		}
 		if (returnWrongTxid) {
 			return "2222222222222222222222222222222222222222"

@@ -56,6 +56,14 @@ public class BroadcastDurabilityTest {
 		return w;
 	}
 
+	private static final long MINUTE = 60_000L;
+
+	private static long[] clock(BtcWallet w, long start) {
+		long[] now = {start};
+		w.setClock(() -> now[0]);
+		return now;
+	}
+
 	private static String outpoint0() {
 		return TX0 + ":0";
 	}
@@ -122,16 +130,23 @@ public class BroadcastDurabilityTest {
 		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
 		MemLog log = new MemLog();
 		String txid = "5".repeat(64);
-		long threeHoursAgo = System.currentTimeMillis() - 3L * 60 * 60 * 1000;
+		long start = 10_000_000L;
 		log.put(new PendingTx("p1", txid, "00", java.util.Arrays.asList(
-				outpoint0()), PendingTx.SENT, threeHoursAgo, -100000));
+				outpoint0()), PendingTx.SENT, start - 3 * 60 * MINUTE, -100000));
 		BtcWallet w = wallet(e, log);
+		long[] now = clock(w, start);
 		assertEquals("first miss keeps the reservation", 0,
 				w.scan().balanceSat);
+		assertEquals("a quick rescan is not another miss", 0,
+				w.scan().balanceSat);
+		assertEquals(1, log.only().misses);
+		now[0] += 11 * MINUTE;
 		assertEquals(0, w.scan().balanceSat);
-		assertEquals("third definitive miss after the grace releases",
-				100000, w.scan().balanceSat);
-		assertEquals(PendingTx.FAILED, log.only().state);
+		now[0] += 11 * MINUTE;
+		w.scan();
+		assertEquals("the third miss and a not found elsewhere release",
+				PendingTx.FAILED, log.only().state);
+		assertEquals(100000, w.scan().balanceSat);
 	}
 
 	@Test
@@ -189,35 +204,50 @@ public class BroadcastDurabilityTest {
 	}
 
 	@Test
-	public void aClaimedRejectionIsUncertainAndKeepsInputsReserved()
+	public void aDefiniteBroadcastRejectionIsFailedAtOnce()
 			throws IOException {
 		FakeElectrum e = new FakeElectrum();
 		String sh = TestKeys.scriptHash(MNEMONIC, 0, 0);
 		e.addUtxo(sh, TX0, 0, 100000);
 		e.rejectBroadcast = true;
 		MemLog log = new MemLog();
+		BtcWallet.PaymentRefusedException refused = assertThrows(
+				BtcWallet.PaymentRefusedException.class,
+				() -> wallet(e, log).send(DEST, 50000, 1.0, false));
+		assertEquals("min relay fee not met", refused.reason);
+		assertEquals(1, e.broadcasts.size());
+		assertEquals(PendingTx.FAILED, log.only().state);
+		assertFalse(log.stateHistory.contains(PendingTx.POSSIBLY_SENT));
+		e.rejectBroadcast = false;
+		assertEquals("the coins are free again", 100000,
+				wallet(e, log).scan().balanceSat);
+	}
+
+	@Test
+	public void aRejectionSayingItIsAlreadyKnownStaysUncertain() {
+		for (String reason : Arrays.asList("txn-already-in-mempool",
+				"Transaction already in block chain", "txn-already-known",
+				"txn-mempool-conflict")) {
+			FakeElectrum e = new FakeElectrum();
+			e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
+			e.rejectBroadcast = true;
+			e.rejectReason = reason;
+			MemLog log = new MemLog();
+			assertThrows(reason, BroadcastUncertainException.class,
+					() -> wallet(e, log).send(DEST, 50000, 1.0, false));
+			assertEquals(reason, PendingTx.POSSIBLY_SENT, log.only().state);
+		}
+	}
+
+	@Test
+	public void aTransportErrorDuringTheBroadcastStaysUncertain() {
+		FakeElectrum e = new FakeElectrum();
+		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
+		e.broadcastError = new java.net.SocketTimeoutException("no answer");
+		MemLog log = new MemLog();
 		assertThrows(BroadcastUncertainException.class,
 				() -> wallet(e, log).send(DEST, 50000, 1.0, false));
-		assertEquals(1, e.broadcasts.size());
 		assertEquals(PendingTx.POSSIBLY_SENT, log.only().state);
-		assertFalse("never a false failure once bytes reached a server",
-				log.stateHistory.contains(PendingTx.FAILED));
-
-		e.rejectBroadcast = false;
-		BtcWallet.ScanResult r = wallet(e, log).scan();
-		assertEquals("inputs stay reserved", 0L, r.balanceSat);
-		assertThrows(IOException.class,
-				() -> wallet(e, log).send(DEST, 50000, 1.0, false));
-		assertEquals("a retry sent nothing", 1, e.broadcasts.size());
-
-		e.unspent.remove(sh);
-		wallet(e, log).scan();
-		assertEquals(PendingTx.SETTLED, log.only().state);
-		BtcWallet w = wallet(e, log);
-		assertEquals("the payment stays visible", 1,
-				w.pendingSummaries().size());
-		assertEquals(BtcWallet.STATE_PENDING,
-				w.pendingSummaries().get(0).state);
 	}
 
 	@Test
@@ -255,13 +285,16 @@ public class BroadcastDurabilityTest {
 		log.put(new PendingTx("p1", "unknownTxid", "",
 				Arrays.asList(outpoint0()), PendingTx.POSSIBLY_SENT, 0L, -50000L));
 		BtcWallet w = wallet(e, log);
+		long[] now = clock(w, 100 * MINUTE);
 		w.scan();
 		assertEquals(PendingTx.POSSIBLY_SENT, log.map.get("p1").state);
+		now[0] += 11 * MINUTE;
 		w.scan();
 		assertEquals(PendingTx.POSSIBLY_SENT, log.map.get("p1").state);
-		BtcWallet.ScanResult r = w.scan();
+		now[0] += 11 * MINUTE;
+		w.scan();
 		assertEquals(PendingTx.FAILED, log.map.get("p1").state);
-		assertEquals(100000L, r.balanceSat);
+		assertEquals(100000L, w.scan().balanceSat);
 	}
 
 	@Test
@@ -516,34 +549,131 @@ public class BroadcastDurabilityTest {
 		assertEquals(BtcWallet.ERR_WALLET_CLOSED, thrown.getMessage());
 	}
 
+	private static BtcWallet singleHost(FakeElectrum e, MemLog log,
+			ElectrumRpc.Factory factory, String broadcast) {
+		BtcWallet w = new BtcWallet(MNEMONIC.toCharArray(), 0, 9999,
+				ElectrumEndpoint.parse("host:50001"),
+				ElectrumEndpoint.parse(broadcast), "walletA", factory,
+				(url, tag) -> null);
+		w.setPendingLog(log);
+		return w;
+	}
+
 	@Test
-	public void aFailureNeedsANotFoundFromAnotherServer() throws IOException {
+	public void aSingleHostWalletFailsOnlyAfterADayOfNotFound()
+			throws IOException {
+		FakeElectrum e = new FakeElectrum();
+		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
+		MemLog log = new MemLog();
+		long start = 1_000_000_000L;
+		log.put(new PendingTx("p1", "unknownTxid", "",
+				Arrays.asList(outpoint0()), PendingTx.POSSIBLY_SENT, start,
+				-50000L));
+		BtcWallet w = singleHost(e, log, new FakeElectrum.RecordingFactory(e),
+				"host:50002");
+		long[] now = clock(w, start);
+		for (int i = 0; i < 20; i++) {
+			now[0] += 60 * MINUTE;
+			assertEquals("held at hour " + (i + 1), 0, w.scan().balanceSat);
+		}
+		assertTrue(log.only().misses >= 3);
+		assertEquals(PendingTx.POSSIBLY_SENT, log.only().state);
+		now[0] = start + 24 * 60 * MINUTE - 1;
+		w.scan();
+		assertEquals("not before a full day", PendingTx.POSSIBLY_SENT,
+				log.only().state);
+		now[0] = start + 24 * 60 * MINUTE + 11 * MINUTE;
+		w.scan();
+		assertEquals(PendingTx.FAILED, log.only().state);
+		assertEquals(100000, w.scan().balanceSat);
+	}
+
+	@Test
+	public void aSingleHostNeedsThreeMissesEvenAfterADay() throws IOException {
+		FakeElectrum e = new FakeElectrum();
+		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
+		MemLog log = new MemLog();
+		log.put(new PendingTx("p1", "unknownTxid", "",
+				Arrays.asList(outpoint0()), PendingTx.POSSIBLY_SENT, 0L, -1L));
+		BtcWallet w = singleHost(e, log, new FakeElectrum.RecordingFactory(e),
+				"host:50001");
+		long[] now = clock(w, 30L * 24 * 60 * MINUTE);
+		for (int i = 0; i < 5; i++) w.scan();
+		assertEquals(1, log.only().misses);
+		now[0] += 11 * MINUTE;
+		w.scan();
+		assertEquals(PendingTx.POSSIBLY_SENT, log.only().state);
+		now[0] += 11 * MINUTE;
+		w.scan();
+		assertEquals(PendingTx.FAILED, log.only().state);
+	}
+
+	@Test
+	public void anUnreachableOtherHostKeepsHolding() throws IOException {
+		FakeElectrum e = new FakeElectrum();
+		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
+		MemLog log = new MemLog();
+		log.put(new PendingTx("p1", "unknownTxid", "",
+				Arrays.asList(outpoint0()), PendingTx.POSSIBLY_SENT, 0L, -1L));
+		FakeElectrum.RecordingFactory plain = new FakeElectrum.RecordingFactory(e);
+		ElectrumRpc.Factory factory = (ep, port, tag) -> {
+			if (ep.host.equals("other.example")) {
+				throw new IOException("unreachable");
+			}
+			return plain.open(ep, port, tag);
+		};
+		BtcWallet w = singleHost(e, log, factory, "other.example:50001");
+		long[] now = clock(w, 0L);
+		for (int i = 0; i < 12; i++) {
+			now[0] += 6 * 60 * MINUTE;
+			assertEquals(0, w.scan().balanceSat);
+		}
+		assertEquals(PendingTx.POSSIBLY_SENT, log.only().state);
+	}
+
+	@Test
+	public void refusedLookupsAndHandshakesNeverCountAsNotFound()
+			throws IOException {
 		for (int mode = 0; mode < 2; mode++) {
 			FakeElectrum e = new FakeElectrum();
 			e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
 			MemLog log = new MemLog();
 			log.put(new PendingTx("p1", "unknownTxid", "",
 					Arrays.asList(outpoint0()), PendingTx.POSSIBLY_SENT, 0L,
-					-50000L));
+					-1L));
 			FakeElectrum.RecordingFactory plain =
 					new FakeElectrum.RecordingFactory(e);
+			FakeElectrum other = new FakeElectrum();
+			other.refuseLookups = true;
+			int m = mode;
 			ElectrumRpc.Factory factory = (ep, port, tag) -> {
 				if (ep.host.equals("other.example")) {
-					throw new IOException("unreachable");
+					if (m == 0) {
+						throw new ElectrumClient.ServerRejectedException(
+								"refused", -5L,
+								"No such mempool or blockchain transaction");
+					}
+					return other;
 				}
 				return plain.open(ep, port, tag);
 			};
-			ElectrumEndpoint broadcast = ElectrumEndpoint.parse(mode == 0
-					? "host:50002" : "other.example:50001");
-			BtcWallet w = new BtcWallet(MNEMONIC.toCharArray(), 0, 9999,
-					ElectrumEndpoint.parse("host:50001"), broadcast, "walletA",
-					factory, (url, tag) -> null);
-			w.setPendingLog(log);
-			for (int i = 0; i < 6; i++) {
-				assertEquals("mode " + mode, 0, w.scan().balanceSat);
+			BtcWallet w = singleHost(e, log, factory, "other.example:50001");
+			long[] now = clock(w, 0L);
+			for (int i = 0; i < 12; i++) {
+				now[0] += 6 * 60 * MINUTE;
+				w.scan();
 			}
-			assertEquals("mode " + mode, PendingTx.POSSIBLY_SENT,
-					log.map.get("p1").state);
+			assertEquals("mode " + m, PendingTx.POSSIBLY_SENT,
+					log.only().state);
+			e.refuseLookups = true;
+			int misses = log.only().misses;
+			for (int i = 0; i < 6; i++) {
+				now[0] += 6 * 60 * MINUTE;
+				w.scan();
+			}
+			assertEquals("a refused lookup is no miss", misses,
+					log.only().misses);
+			assertEquals(PendingTx.POSSIBLY_SENT, log.only().state);
 		}
 	}
 
@@ -595,12 +725,20 @@ public class BroadcastDurabilityTest {
 		assertTrue(saving.await(30, java.util.concurrent.TimeUnit.SECONDS));
 		two.start();
 		long deadline = System.currentTimeMillis() + 30_000;
-		while (two.isAlive() && two.getState() != Thread.State.BLOCKED
+		while (two.isAlive() && !(two.getState() == Thread.State.BLOCKED
+				&& waitsInBroadcastTracked(two))
 				&& System.currentTimeMillis() < deadline) {
 			Thread.sleep(5);
 		}
-		assertEquals("the second signer waits for the first record",
-				Thread.State.BLOCKED, two.getState());
+		assertEquals(Thread.State.BLOCKED, two.getState());
+		assertTrue("the second signer waits on the record lock",
+				waitsInBroadcastTracked(two));
+		boolean firstHoldsIt = false;
+		for (StackTraceElement f : one.getStackTrace()) {
+			if (f.getMethodName().equals("broadcastTracked")) firstHoldsIt = true;
+		}
+		assertTrue("the first signer is saving inside the record lock",
+				firstHoldsIt);
 		assertNull(errors[1]);
 		release.countDown();
 		one.join(30_000);
@@ -612,6 +750,76 @@ public class BroadcastDurabilityTest {
 		assertEquals(BtcWallet.ERR_PLAN_CHANGED, errors[1].getMessage());
 		assertEquals(1, e.broadcasts.size());
 		assertEquals(1, log.map.size());
+	}
+
+	@Test
+	public void stoppingTheWaitReleasesOnlyAnOldUnseenPayment()
+			throws IOException {
+		FakeElectrum e = new FakeElectrum();
+		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 100000);
+		MemLog log = new MemLog();
+		BtcWallet w = wallet(e, log);
+		long start = 50_000_000L;
+		long[] now = clock(w, start);
+		BtcWallet.ScanResult free = w.scan();
+		String txid = "6".repeat(64);
+		log.put(new PendingTx("p1", txid, "00", Arrays.asList(outpoint0()),
+				PendingTx.POSSIBLY_SENT, start, -100000));
+		log.put(new PendingTx("p2", "7".repeat(64), "00",
+				Arrays.asList("8".repeat(64) + ":0"), PendingTx.SENT, 0L, -5));
+		now[0] = start + 30 * MINUTE;
+		IOException young = assertThrows(IOException.class,
+				() -> w.stopWaiting(txid));
+		assertEquals(BtcWallet.ERR_CANNOT_STOP_WAITING, young.getMessage());
+		IOException held = assertThrows(IOException.class,
+				() -> w.planSend(free, DEST, 40000, 2.0, false, null, false));
+		assertEquals(BtcWallet.ERR_INSUFFICIENT, held.getMessage());
+		IOException seen = assertThrows(IOException.class,
+				() -> w.stopWaiting("7".repeat(64)));
+		assertEquals(BtcWallet.ERR_CANNOT_STOP_WAITING, seen.getMessage());
+		assertThrows(IOException.class, () -> w.stopWaiting("9".repeat(64)));
+		now[0] = start + 61 * MINUTE;
+		w.stopWaiting(txid);
+		assertEquals(PendingTx.FAILED, log.map.get("p1").state);
+		assertTrue(log.map.get("p1").abandoned);
+		assertEquals(PendingTx.SENT, log.map.get("p2").state);
+		assertEquals(Arrays.asList(outpoint0()),
+				w.planSend(free, DEST, 40000, 2.0, false, null, false).outpoints);
+		BtcWallet.TxSummary shown = null;
+		for (BtcWallet.TxSummary t : w.pendingSummaries()) {
+			if (t.txid.equals(txid)) shown = t;
+		}
+		assertNotNull(shown);
+		assertEquals(BtcWallet.STATE_FAILED, shown.state);
+		assertFalse(shown.canStopWaiting(Long.MAX_VALUE));
+	}
+
+	@Test
+	public void theStopActionIsOfferedOnlyForAnOldUnseenPayment() {
+		long created = 1_000_000L;
+		List<BtcWallet.TxSummary> list = new ArrayList<>();
+		MemLog log = new MemLog();
+		log.put(new PendingTx("a", "a".repeat(64), "00", Arrays.asList("x:0"),
+				PendingTx.POSSIBLY_SENT, created, -1));
+		log.put(new PendingTx("b", "b".repeat(64), "00", Arrays.asList("y:0"),
+				PendingTx.SENT, created, -1));
+		log.put(new PendingTx("c", "c".repeat(64), "00", Arrays.asList("z:0"),
+				PendingTx.SETTLED, created, -1));
+		log.put(new PendingTx("d", "d".repeat(64), "00", Arrays.asList("w:0"),
+				PendingTx.BROADCASTING, created, -1));
+		list.addAll(wallet(new FakeElectrum(), log).pendingSummaries());
+		for (BtcWallet.TxSummary t : list) {
+			boolean unseen = t.txid.startsWith("a") || t.txid.startsWith("d");
+			assertEquals(t.txid, unseen, t.canStopWaiting(created + 61 * MINUTE));
+			assertFalse(t.canStopWaiting(created + 59 * MINUTE));
+		}
+	}
+
+	private static boolean waitsInBroadcastTracked(Thread t) {
+		StackTraceElement[] frames = t.getStackTrace();
+		return frames.length > 0
+				&& frames[0].getClassName().equals(BtcWallet.class.getName())
+				&& frames[0].getMethodName().equals("broadcastTracked");
 	}
 
 	@Test
