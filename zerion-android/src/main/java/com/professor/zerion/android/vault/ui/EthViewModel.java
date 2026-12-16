@@ -341,9 +341,8 @@ public class EthViewModel extends AndroidViewModel {
 	}
 
 	static String fiatCurrency(@Nullable JSONObject settings) {
-		String chosen = settings == null ? ""
-				: settings.optString("currency", "");
-		return "EUR".equals(chosen) ? "EUR" : "USD";
+		return "EUR".equals(BtcWalletSettings.currencyIn(settings)) ? "EUR"
+				: BtcWalletSettings.DEFAULT_CURRENCY;
 	}
 
 	private void publishFiat() {

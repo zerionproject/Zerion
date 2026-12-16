@@ -365,7 +365,7 @@ public class VaultHomeWalletsTest {
 		FragmentActivity a = host();
 		View xmr = bound(a, rows.get(1));
 		assertEquals("1.84 XMR", text(xmr, R.id.vh_wallet_balance));
-		assertEquals("About €257.60", text(xmr, R.id.vh_wallet_fiat));
+		assertEquals("About $276.00", text(xmr, R.id.vh_wallet_fiat));
 	}
 
 	@Test

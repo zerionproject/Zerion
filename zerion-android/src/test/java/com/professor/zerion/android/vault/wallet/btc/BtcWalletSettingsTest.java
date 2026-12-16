@@ -34,7 +34,7 @@ public class BtcWalletSettingsTest {
 	public void anAbsentDocumentReadsAsEmpty() throws Exception {
 		assertNull(settings.readIfPresent());
 		assertEquals(0, settings.read().length());
-		assertEquals("EUR", settings.currency());
+		assertEquals("USD", settings.currency());
 		assertEquals(0, settings.receiveIndex("w"));
 		assertEquals("fallback", settings.displayName("w", "fallback"));
 		assertEquals(0, settings.privacy("w").length());

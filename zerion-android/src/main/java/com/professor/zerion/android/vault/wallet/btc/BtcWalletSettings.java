@@ -39,6 +39,8 @@ public final class BtcWalletSettings {
 	}
 
 	public static final String SHOW_FIAT = "showFiat";
+	public static final String CURRENCY = "currency";
+	public static final String DEFAULT_CURRENCY = "USD";
 
 	private static final long PENDING_RETENTION_MS = 7L * 24 * 3600 * 1000;
 	private static final String[] WALLET_SECTIONS =
@@ -79,22 +81,24 @@ public final class BtcWalletSettings {
 	}
 
 	public String currency() {
-		String cur = "EUR";
 		try {
-			JSONObject o = readIfPresent();
-			if (o != null) {
-				cur = o.optString("currency", "EUR");
-			}
+			return currencyIn(readIfPresent());
 		} catch (Throwable ignored) {
+			return DEFAULT_CURRENCY;
 		}
-		return cur;
+	}
+
+	public static String currencyIn(@Nullable JSONObject settings) {
+		if (settings == null) return DEFAULT_CURRENCY;
+		String chosen = settings.optString(CURRENCY, "");
+		return chosen.isEmpty() ? DEFAULT_CURRENCY : chosen;
 	}
 
 	public void saveCurrency(String cur) {
 		try {
 			synchronized (store.settingsLock) {
 				JSONObject o = read();
-				o.put("currency", cur);
+				o.put(CURRENCY, cur);
 				write(o);
 			}
 		} catch (Throwable ignored) {

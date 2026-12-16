@@ -21,6 +21,14 @@ public final class BtcAmountText {
 		return unit == UNIT_EUR ? "EUR" : unit == UNIT_USD ? "USD" : "BTC";
 	}
 
+	public static int nextUnit(int unit, String fiatCurrency) {
+		int first = "EUR".equals(fiatCurrency) ? UNIT_EUR : UNIT_USD;
+		int second = first == UNIT_EUR ? UNIT_USD : UNIT_EUR;
+		if (unit == UNIT_BTC) return first;
+		if (unit == first) return second;
+		return UNIT_BTC;
+	}
+
 	private static double priceForUnit(int unit,
 			@Nullable BtcPrice.Rates rates) {
 		if (rates == null) {

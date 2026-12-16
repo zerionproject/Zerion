@@ -252,7 +252,20 @@ public class VaultViewModel extends AndroidViewModel {
 
 	@Inject
 	void useEthWallets(EthWalletManager manager) {
+		EthWalletManager old = ethWallets;
+		if (old != null && old != manager) {
+			old.removeSectionClosedListener(ethSectionClosed);
+		}
 		ethWallets = manager;
+		manager.addSectionClosedListener(ethSectionClosed);
+	}
+
+	private final Runnable ethSectionClosed =
+			() -> forgetHomeBalances(WalletCoin.ETH);
+
+	private boolean ethSectionOpenNow() {
+		EthWalletManager m = ethWallets;
+		return m != null && m.sectionOpenNow();
 	}
 
 	private boolean ethSectionOpen() {
@@ -1487,9 +1500,39 @@ public class VaultViewModel extends AndroidViewModel {
 			new java.util.concurrent.atomic.AtomicLong();
 	private final java.util.concurrent.atomic.AtomicLong xmrHomeEpoch =
 			new java.util.concurrent.atomic.AtomicLong();
+	private final java.util.concurrent.atomic.AtomicLong ethHomeEpoch =
+			new java.util.concurrent.atomic.AtomicLong();
 
 	private java.util.concurrent.atomic.AtomicLong homeEpoch(WalletCoin coin) {
-		return coin == WalletCoin.XMR ? xmrHomeEpoch : btcHomeEpoch;
+		switch (coin) {
+			case XMR:
+				return xmrHomeEpoch;
+			case ETH:
+				return ethHomeEpoch;
+			default:
+				return btcHomeEpoch;
+		}
+	}
+
+	private long[] homeEpochs() {
+		WalletCoin[] coins = WalletCoin.values();
+		long[] out = new long[coins.length];
+		for (int i = 0; i < coins.length; i++) {
+			out[i] = homeEpoch(coins[i]).get();
+		}
+		return out;
+	}
+
+	@Nullable
+	private static String homeKey(WalletCoin coin) {
+		switch (coin) {
+			case BTC:
+				return COIN_BTC;
+			case XMR:
+				return COIN_XMR;
+			default:
+				return null;
+		}
 	}
 
 	@Nullable
@@ -1593,8 +1636,8 @@ public class VaultViewModel extends AndroidViewModel {
 	private void forgetHomeBalances(WalletCoin coin) {
 		homeEpoch(coin).incrementAndGet();
 		synchronized (homeBalanceByCoin) {
-			homeBalanceByCoin.remove(coin == WalletCoin.XMR ? COIN_XMR
-					: COIN_BTC);
+			String key = homeKey(coin);
+			if (key != null) homeBalanceByCoin.remove(key);
 			homeBalances.postValue(new HashMap<>(homeBalanceByCoin));
 			shownHomeRows = VaultHomeWallets.closeCoin(shownHomeRows, coin);
 			homeWallets.postValue(shownHomeRows);
@@ -1621,6 +1664,20 @@ public class VaultViewModel extends AndroidViewModel {
 		return open;
 	}
 
+	Set<WalletCoin> openSectionsNow() {
+		Set<WalletCoin> open = openSections();
+		if (ethSectionOpenNow()) open.add(WalletCoin.ETH);
+		return open;
+	}
+
+	List<VaultHomeWallets.Row> visibleHomeRows(
+			@Nullable List<VaultHomeWallets.Row> rows) {
+		if (rows == null || vaultManager.isLockedNow()) {
+			return VaultHomeWallets.closed();
+		}
+		return VaultHomeWallets.onlyOpen(rows, openSectionsNow());
+	}
+
 	public void loadHomeWallets(
 			java.util.function.Predicate<String> moneroViewable) {
 		loadHomeWallets(moneroViewable, HOME_RELOADS);
@@ -1630,11 +1687,10 @@ public class VaultViewModel extends AndroidViewModel {
 
 	private void loadHomeWallets(
 			java.util.function.Predicate<String> moneroViewable, int reloads) {
-		long btcEpoch = btcHomeEpoch.get();
-		long xmrEpoch = xmrHomeEpoch.get();
+		long[] epochs = homeEpochs();
 		long generation = vaultManager.getLockGeneration();
 		if (openSections().isEmpty() && ethWallets == null) {
-			publishHomeRows(VaultHomeWallets.closed(), btcEpoch, xmrEpoch);
+			publishHomeRows(VaultHomeWallets.closed(), epochs);
 			return;
 		}
 		dbExecutor.execute(() -> {
@@ -1655,7 +1711,7 @@ public class VaultViewModel extends AndroidViewModel {
 					}
 				}
 			}
-			Set<WalletCoin> moved = publishHomeRows(next, btcEpoch, xmrEpoch);
+			Set<WalletCoin> moved = publishHomeRows(next, epochs);
 			if (reloads <= 0 || moved.isEmpty()) return;
 			Set<WalletCoin> openNow = openSectionsChecked();
 			for (WalletCoin coin : moved) {
@@ -1668,17 +1724,16 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	private Set<WalletCoin> publishHomeRows(List<VaultHomeWallets.Row> rows,
-			long btcEpoch, long xmrEpoch) {
+			long[] epochs) {
 		Set<WalletCoin> moved = java.util.EnumSet.noneOf(WalletCoin.class);
 		synchronized (homeBalanceByCoin) {
 			List<VaultHomeWallets.Row> next = rows;
-			if (btcHomeEpoch.get() != btcEpoch) {
-				next = VaultHomeWallets.closeCoin(next, WalletCoin.BTC);
-				moved.add(WalletCoin.BTC);
-			}
-			if (xmrHomeEpoch.get() != xmrEpoch) {
-				next = VaultHomeWallets.closeCoin(next, WalletCoin.XMR);
-				moved.add(WalletCoin.XMR);
+			WalletCoin[] coins = WalletCoin.values();
+			for (int i = 0; i < coins.length; i++) {
+				if (homeEpoch(coins[i]).get() != epochs[i]) {
+					next = VaultHomeWallets.closeCoin(next, coins[i]);
+					moved.add(coins[i]);
+				}
 			}
 			shownHomeRows = next;
 			homeWallets.postValue(next);
@@ -1748,6 +1803,7 @@ public class VaultViewModel extends AndroidViewModel {
 		seenBalances.forgetMemory();
 		btcHomeEpoch.incrementAndGet();
 		xmrHomeEpoch.incrementAndGet();
+		ethHomeEpoch.incrementAndGet();
 		synchronized (homeBalanceByCoin) {
 			homeBalanceByCoin.clear();
 			homeBalances.postValue(new HashMap<>());
@@ -4545,6 +4601,8 @@ public class VaultViewModel extends AndroidViewModel {
 		com.professor.zerion.android.vault.wallet.WalletLockHooks
 				.invalidateAll();
 		vaultManager.removeLockListener(lockHook);
+		EthWalletManager eth = ethWallets;
+		if (eth != null) eth.removeSectionClosedListener(ethSectionClosed);
 		discardUnlockConfirmation();
 		super.onCleared();
 		clearSensitiveMemory();
