@@ -139,43 +139,45 @@ public class LoadingScreenTest {
 	}
 
 	@Test
-	public void itStaysUntilTheStrokesAreDrawn() {
+	public void itStaysUntilTheMarkHasShone() {
 		ActivityController<SplashScreenActivity> c = launch();
 		SplashScreenActivity a = c.get();
 		long before = SystemClock.uptimeMillis();
 		c.start().postCreate(null).resume().visible();
 		shadowOf(getMainLooper()).idle();
-		if (SystemClock.uptimeMillis() - before < ZerionMarkView.DRAW_END) {
-			assertNull("the next screen opened over a half drawn mark",
+		if (SystemClock.uptimeMillis() - before < ZerionMarkView.SHINE_END) {
+			assertNull("the next screen opened before the mark had shone",
 					nextStarted(a));
 		}
 		shadowOf(getMainLooper()).idleFor(
-				Duration.ofMillis(ZerionMarkView.DRAW_END));
+				Duration.ofMillis(ZerionMarkView.SHINE_END));
 		assertTrue(SystemClock.uptimeMillis() - before
-				>= ZerionMarkView.DRAW_END);
+				>= ZerionMarkView.SHINE_END);
 		assertEquals(ZerionApplication.ENTRY_ACTIVITY.getName(),
 				nextStarted(a));
 		assertTrue(a.isFinishing());
 	}
 
 	@Test
-	public void theHoldEndsWithTheStrokesAndNeverWhenStill() {
-		long end = ZerionMarkView.DRAW_END;
+	public void theHoldEndsWithTheShineAndNeverWhenStill() {
+		long end = ZerionMarkView.SHINE_END;
 		assertEquals(end - 100, SplashScreenActivity.holdMs(true, 100));
 		assertEquals(end, SplashScreenActivity.holdMs(true, 0));
 		assertEquals(0, SplashScreenActivity.holdMs(true, end));
 		assertEquals(0, SplashScreenActivity.holdMs(true, end + 500));
 		assertEquals(0, SplashScreenActivity.holdMs(false, 0));
 		assertEquals(0, SplashScreenActivity.holdMs(false, 100));
-		assertTrue(end <= 800);
+		assertTrue(end >= 1800);
+		assertTrue(end <= 2500);
+		assertTrue(ZerionMarkView.DRAW_END < end);
 	}
 
 	@Test
-	public void theUpperBoundCoversTheStrokesOnlyWhenPlaying() {
+	public void theUpperBoundCoversTheShineOnlyWhenPlaying() {
 		assertEquals(500, SplashScreenActivity.latestMs(false, 500));
 		long playing = SplashScreenActivity.latestMs(true, 500);
-		assertTrue(playing > ZerionMarkView.DRAW_END);
-		assertTrue(playing <= ZerionMarkView.DRAW_END + 100);
+		assertTrue(playing > ZerionMarkView.SHINE_END);
+		assertTrue(playing <= ZerionMarkView.SHINE_END + 100);
 	}
 
 	@Test
@@ -188,11 +190,25 @@ public class LoadingScreenTest {
 		long before = SystemClock.uptimeMillis();
 		c.start().postCreate(null).resume().visible();
 		shadowOf(getMainLooper()).idle();
-		assertTrue("a second open waited for the strokes",
+		assertTrue("a second open waited for the animation",
 				SystemClock.uptimeMillis() - before
-						< ZerionMarkView.DRAW_END);
+						< ZerionMarkView.SHINE_END);
 		assertEquals(ZerionApplication.ENTRY_ACTIVITY.getName(),
 				nextStarted(a));
+	}
+
+	@Test
+	public void aTapMovesOnAtOnceAndOnlyOnce() {
+		SplashScreenActivity a = launch().get();
+		while (nextStarted(a) != null) {
+		}
+		assertFalse("the loading screen went before the tap", a.isFinishing());
+		a.findViewById(R.id.spLoading).performClick();
+		assertEquals(ZerionApplication.ENTRY_ACTIVITY.getName(),
+				nextStarted(a));
+		assertTrue(a.isFinishing());
+		shadowOf(getMainLooper()).idleFor(Duration.ofSeconds(5));
+		assertNull("the next screen was opened twice", nextStarted(a));
 	}
 
 	@Test

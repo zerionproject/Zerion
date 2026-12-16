@@ -33,8 +33,8 @@ import static com.professor.zerion.android.ZerionApplication.ENTRY_ACTIVITY;
 @ParametersNotNullByDefault
 public class SplashScreenActivity extends BaseActivity {
 
-	private static final long STATUS_DELAY_MS = 200;
-	private static final long STATUS_FADE_MS = 450;
+	private static final long STATUS_DELAY_MS = 300;
+	private static final long STATUS_FADE_MS = 700;
 	private static final float STATUS_RISE_DP = 6f;
 	private static final long BOUND_SLACK_MS = 100;
 
@@ -106,6 +106,7 @@ public class SplashScreenActivity extends BaseActivity {
 		} else {
 			setContentView(R.layout.splash);
 			boolean playing = showLoading();
+			findViewById(R.id.spLoading).setOnClickListener(v -> moveOn());
 			long shownAt = SystemClock.uptimeMillis();
 
 			View decor = getWindow().getDecorView();
@@ -119,12 +120,12 @@ public class SplashScreenActivity extends BaseActivity {
 
 	static long holdMs(boolean playing, long sinceShownMs) {
 		if (!playing) return 0;
-		return Math.max(0, ZerionMarkView.DRAW_END - sinceShownMs);
+		return Math.max(0, ZerionMarkView.SHINE_END - sinceShownMs);
 	}
 
 	static long latestMs(boolean playing, long boundMs) {
 		if (!playing) return boundMs;
-		return Math.max(boundMs, ZerionMarkView.DRAW_END + BOUND_SLACK_MS);
+		return Math.max(boundMs, ZerionMarkView.SHINE_END + BOUND_SLACK_MS);
 	}
 
 	private void afterFirstFrame(long holdMs) {

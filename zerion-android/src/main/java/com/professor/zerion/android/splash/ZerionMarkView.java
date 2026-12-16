@@ -57,17 +57,17 @@ public class ZerionMarkView extends View {
 	private static final float BAND_FROM = -200f;
 	private static final float BAND_TO = 600f;
 
-	static final long DRAW_START = 65;
-	static final long DRAW_STEP = 55;
-	static final long DRAW_LENGTH = 400;
+	static final long DRAW_START = 100;
+	static final long DRAW_STEP = 90;
+	static final long DRAW_LENGTH = 650;
 	static final long DRAW_END = DRAW_START
 			+ (long) (ORDER[ORDER.length - 1] * DRAW_STEP) + DRAW_LENGTH;
-	static final long SHINE_START = 750;
-	static final long SHINE_LENGTH = 600;
-	static final long GLOW_START = 580;
-	static final long GLOW_LENGTH = 900;
-	static final long TOTAL = Math.max(SHINE_START + SHINE_LENGTH,
-			GLOW_START + GLOW_LENGTH);
+	static final long SHINE_START = 1250;
+	static final long SHINE_LENGTH = 850;
+	static final long SHINE_END = SHINE_START + SHINE_LENGTH;
+	static final long GLOW_START = 950;
+	static final long GLOW_LENGTH = 1450;
+	static final long TOTAL = Math.max(SHINE_END, GLOW_START + GLOW_LENGTH);
 
 	private static final float MARK_SHARE = 0.64f;
 	private static final float MARK_MAX_DP = 300f;
