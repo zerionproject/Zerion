@@ -60,6 +60,18 @@
 					android:textColor="@color/zerion_toggle_text"
 					app:strokeColor="?attr/zerionColorOutline" />
 
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/eth_swap_from_btc"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:minHeight="48dp"
+					android:text="@string/eth_symbol_btc"
+					android:textColor="@color/zerion_toggle_text"
+					android:visibility="gone"
+					app:strokeColor="?attr/zerionColorOutline" />
+
 			</com.google.android.material.button.MaterialButtonToggleGroup>
 
 			<TextView
@@ -134,6 +146,18 @@
 					android:minHeight="48dp"
 					android:text="@string/eth_symbol_usdt"
 					android:textColor="@color/zerion_toggle_text"
+					app:strokeColor="?attr/zerionColorOutline" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/eth_swap_to_btc"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:minHeight="48dp"
+					android:text="@string/eth_symbol_btc"
+					android:textColor="@color/zerion_toggle_text"
+					android:visibility="gone"
 					app:strokeColor="?attr/zerionColorOutline" />
 
 			</com.google.android.material.button.MaterialButtonToggleGroup>

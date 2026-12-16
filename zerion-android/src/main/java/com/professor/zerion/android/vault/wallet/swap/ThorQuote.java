@@ -28,13 +28,16 @@ public final class ThorQuote {
 	public final BigInteger dustThreshold;
 	public final String memo;
 	public final long totalSwapSeconds;
+	public final BigInteger recommendedGasRate;
+	public final String gasRateUnits;
 
 	private ThorQuote(String inboundAddress, @Nullable EthAddress router,
 			long expiry, BigInteger expectedOut, String feeAsset,
 			BigInteger feeAffiliate, BigInteger feeOutbound,
 			BigInteger feeLiquidity, BigInteger feeTotal, int slippageBps,
 			int totalBps, BigInteger recommendedMin, BigInteger dustThreshold,
-			String memo, long totalSwapSeconds) {
+			String memo, long totalSwapSeconds, BigInteger recommendedGasRate,
+			String gasRateUnits) {
 		this.inboundAddress = inboundAddress;
 		this.router = router;
 		this.expiry = expiry;
@@ -50,6 +53,8 @@ public final class ThorQuote {
 		this.dustThreshold = dustThreshold;
 		this.memo = memo;
 		this.totalSwapSeconds = totalSwapSeconds;
+		this.recommendedGasRate = recommendedGasRate;
+		this.gasRateUnits = gasRateUnits;
 	}
 
 	public static ThorQuote parse(@Nullable String json, boolean ethInbound)
@@ -75,6 +80,12 @@ public final class ThorQuote {
 		String memo = ThorJson.str(m, "memo");
 		long seconds = ThorJson.has(m, "total_swap_seconds")
 				? ThorJson.uintLong(m, "total_swap_seconds") : 0L;
+		BigInteger gasRate = ThorJson.optUint(m, "recommended_gas_rate",
+				BigInteger.ZERO);
+		String units = ThorJson.optStr(m, "gas_rate_units");
+		if (gasRate.bitLength() > 40 || (units != null && units.length() > 32)) {
+			throw ThorJson.malformed();
+		}
 		return new ThorQuote(inbound, router, expiry,
 				ThorJson.uint(m, "expected_amount_out"),
 				ThorJson.str(fees, "asset"),
@@ -84,6 +95,7 @@ public final class ThorQuote {
 				ThorJson.uint(fees, "total"),
 				slippage.intValue(), total.intValue(),
 				ThorJson.uint(m, "recommended_min_amount_in"),
-				ThorJson.uint(m, "dust_threshold"), memo, seconds);
+				ThorJson.uint(m, "dust_threshold"), memo, seconds, gasRate,
+				units == null ? "" : units);
 	}
 }

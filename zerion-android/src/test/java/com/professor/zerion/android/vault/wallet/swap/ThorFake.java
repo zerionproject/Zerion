@@ -21,7 +21,8 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 	static final String B = "https://api.beta-example.net/thor";
 	static final String VAULT = "0x2c3d4e5f60718293a4b5c6d7e8f9012345678901";
 	static final String ROUTER = EthAddressGuard.ROUTER_V4_1.toLowerCase(Locale.ROOT);
-	static final String BTC_VAULT = "bc1qvaultaddressforbtcinboundxxxxxxxxxxx";
+	static final String BTC_VAULT = "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu";
+	static final String BTC_OTHER = "bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g";
 	static final long NOW = 1_765_800_000L;
 	static final String LIVE_WARNING = "Do not cache this response. Do not "
 			+ "send funds after the expiry. Rapid streaming time is a "
@@ -44,6 +45,17 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 		String router = ROUTER;
 		String quoteRouter = ROUTER;
 		boolean retiring;
+		String btcVault = BTC_VAULT;
+		String btcQuoteVault = BTC_VAULT;
+		boolean btcRetiring;
+		boolean btcHalted;
+		boolean btcPaused;
+		String btcGasRate = "10";
+		@Nullable
+		String btcGasUnits = "satsperbyte";
+		String quoteGasRate = "12";
+		@Nullable
+		String quoteGasUnits = "satsperbyte";
 		BigInteger expectedOut = new BigInteger("29800000000");
 		long expiry = NOW + 900;
 		int totalBps = 77;
@@ -139,9 +151,13 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 	}
 
 	static String inbound(Node n) {
-		return "[{\"chain\":\"BTC\",\"address\":\"" + BTC_VAULT
-				+ "\",\"halted\":false,\"global_trading_paused\":false,"
-				+ "\"chain_trading_paused\":false,\"gas_rate\":\"10\"},"
+		return "[{\"chain\":\"BTC\",\"address\":\"" + n.btcVault
+				+ "\",\"halted\":" + n.btcHalted
+				+ ",\"global_trading_paused\":false,"
+				+ "\"chain_trading_paused\":" + n.btcPaused
+				+ ",\"gas_rate\":\"" + n.btcGasRate + "\""
+				+ (n.btcGasUnits == null ? ""
+				: ",\"gas_rate_units\":\"" + n.btcGasUnits + "\"") + "},"
 				+ "{\"chain\":\"ETH\",\"address\":\"" + n.vault
 				+ "\",\"router\":\"" + n.router + "\",\"halted\":" + n.halted
 				+ ",\"global_trading_paused\":" + n.globalPaused
@@ -166,8 +182,10 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 	static String vaults(Node n) {
 		return "[{\"status\":\"" + (n.retiring ? ThorVaults.RETIRING
 				: ThorVaults.ACTIVE) + "\",\"addresses\":[{\"chain\":\"ETH\","
-				+ "\"address\":\"" + VAULT + "\"},{\"chain\":\"BTC\","
-				+ "\"address\":\"" + BTC_VAULT + "\"}]},"
+				+ "\"address\":\"" + VAULT + "\"}]},"
+				+ "{\"status\":\"" + (n.btcRetiring ? ThorVaults.RETIRING
+				: ThorVaults.ACTIVE) + "\",\"addresses\":[{\"chain\":\"BTC\","
+				+ "\"address\":\"" + n.btcVault + "\"}]},"
 				+ "{\"status\":\"" + ThorVaults.ACTIVE + "\",\"addresses\":"
 				+ "[{\"chain\":\"ETH\",\"address\":"
 				+ "\"0x0000000000000000000000000000000000000abc\"}]}]";
@@ -223,9 +241,17 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 		BigInteger total = n.feeOutbound.add(n.feeLiquidity).add(affiliate);
 		boolean eth = q.get("from_asset").startsWith("ETH.");
 		StringBuilder sb = new StringBuilder("{");
-		sb.append("\"inbound_address\":\"").append(eth ? n.quoteVault : BTC_VAULT)
-				.append("\",");
+		sb.append("\"inbound_address\":\"").append(eth ? n.quoteVault
+				: n.btcQuoteVault).append("\",");
 		if (eth) sb.append("\"router\":\"").append(n.quoteRouter).append("\",");
+		if (!eth) {
+			sb.append("\"recommended_gas_rate\":\"").append(n.quoteGasRate)
+					.append("\",");
+			if (n.quoteGasUnits != null) {
+				sb.append("\"gas_rate_units\":\"").append(n.quoteGasUnits)
+						.append("\",");
+			}
+		}
 		sb.append("\"expiry\":").append(n.expiry).append(',')
 				.append("\"expected_amount_out\":\"").append(n.expectedOut)
 				.append("\",")

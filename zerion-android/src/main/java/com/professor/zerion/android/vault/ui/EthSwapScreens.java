@@ -41,8 +41,10 @@ import org.briarproject.nullsafety.ParametersNotNullByDefault;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 @MethodsNotNullByDefault
@@ -51,6 +53,11 @@ final class EthSwapScreens {
 
 	interface FormHost {
 		void quote(ThorSwapService.Request request);
+	}
+
+	interface BitcoinFormHost {
+		void quote(String ethWalletId, ThorAsset to, long amountSat,
+				int toleranceBps);
 	}
 
 	interface ReviewHost {
@@ -67,6 +74,9 @@ final class EthSwapScreens {
 	}
 
 	static ThorAsset fromButton(int id) {
+		if (id == R.id.eth_swap_from_btc || id == R.id.eth_swap_to_btc) {
+			return ThorAsset.BTC;
+		}
 		if (id == R.id.eth_swap_from_dai || id == R.id.eth_swap_to_dai) {
 			return ThorAsset.DAI;
 		}
@@ -106,6 +116,8 @@ final class EthSwapScreens {
 
 	static VaultSecureScreen openForm(Context ctx, String walletId,
 			Supplier<List<EthViewModel.WalletItem>> wallets,
+			Supplier<List<EthViewModel.WalletItem>> bitcoinWallets,
+			Runnable needBitcoin,
 			List<WalletBalanceCache.Asset> shown, @Nullable EthBalances balances,
 			FormHost host) {
 		VaultSecureScreen screen = VaultSecureScreen.open(ctx,
@@ -136,12 +148,24 @@ final class EthSwapScreens {
 				usdt ? View.VISIBLE : View.GONE);
 		form.findViewById(R.id.eth_swap_to_usdt).setVisibility(
 				usdt ? View.VISIBLE : View.GONE);
+		form.findViewById(R.id.eth_swap_to_btc).setVisibility(View.VISIBLE);
 		from.check(R.id.eth_swap_from_eth);
 		to.check(usdt ? R.id.eth_swap_to_usdt : dai ? R.id.eth_swap_to_dai
 				: R.id.eth_swap_to_eth);
 		tolerance.check(R.id.eth_swap_tolerance_100);
 		String[] target = {walletId};
+		String[] bitcoinTarget = {""};
 		Runnable showWallet = () -> {
+			if (fromButton(to.getCheckedButtonId()) == ThorAsset.BTC) {
+				String picked = null;
+				for (EthViewModel.WalletItem w : bitcoinWallets.get()) {
+					if (w.id.equals(bitcoinTarget[0])) picked = w.name;
+				}
+				intoWallet.setText(picked == null
+						? ctx.getString(R.string.eth_swap_pick_bitcoin_wallet)
+						: ctx.getString(R.string.eth_swap_into_wallet, picked));
+				return;
+			}
 			String name = target[0];
 			for (EthViewModel.WalletItem w : wallets.get()) {
 				if (w.id.equals(target[0])) name = w.name;
@@ -149,7 +173,35 @@ final class EthSwapScreens {
 			intoWallet.setText(ctx.getString(R.string.eth_swap_into_wallet, name));
 		};
 		showWallet.run();
+		Runnable chooseBitcoin = () -> {
+			List<EthViewModel.WalletItem> list = bitcoinWallets.get();
+			if (list.isEmpty()) {
+				needBitcoin.run();
+				return;
+			}
+			String[] names = new String[list.size()];
+			for (int i = 0; i < names.length; i++) names[i] = list.get(i).name;
+			new SecureAlertDialogBuilder(screen.dialog.getContext())
+					.setTitle(R.string.eth_swap_choose_bitcoin_wallet)
+					.setItems(names, (d, which) -> {
+						bitcoinTarget[0] = list.get(which).id;
+						showWallet.run();
+					})
+					.setNegativeButton(android.R.string.cancel, null)
+					.show();
+		};
+		to.addOnButtonCheckedListener((g, id, checked) -> {
+			if (!checked) return;
+			showWallet.run();
+			if (id == R.id.eth_swap_to_btc && bitcoinWallets.get().isEmpty()) {
+				needBitcoin.run();
+			}
+		});
 		intoWallet.setOnClickListener(v -> {
+			if (fromButton(to.getCheckedButtonId()) == ThorAsset.BTC) {
+				chooseBitcoin.run();
+				return;
+			}
 			List<EthViewModel.WalletItem> list = wallets.get();
 			if (list.isEmpty()) return;
 			String[] names = new String[list.size()];
@@ -204,8 +256,105 @@ final class EthSwapScreens {
 				amountLayout.setError(ctx.getString(R.string.eth_error_amount));
 				return;
 			}
+			if (b == ThorAsset.BTC) {
+				boolean known = false;
+				for (EthViewModel.WalletItem w : bitcoinWallets.get()) {
+					if (w.id.equals(bitcoinTarget[0])) known = true;
+				}
+				if (!known) {
+					chooseBitcoin.run();
+					return;
+				}
+			}
 			host.quote(new ThorSwapService.Request(walletId, a, value,
-					target[0], b, tolerance(tolerance.getCheckedButtonId())));
+					b == ThorAsset.BTC ? bitcoinTarget[0] : target[0], b,
+					tolerance(tolerance.getCheckedButtonId())));
+		});
+		return screen;
+	}
+
+	static VaultSecureScreen openBitcoinForm(Context ctx,
+			List<VaultViewModel.SwapTarget> targets,
+			List<WalletBalanceCache.Asset> shown, @Nullable Long balanceSat,
+			BitcoinFormHost host) {
+		VaultSecureScreen screen = VaultSecureScreen.open(ctx,
+				R.layout.vt_screen_send_frame);
+		ViewGroup frame = screen.root.findViewById(R.id.vt_frame_content);
+		View form = LayoutInflater.from(screen.dialog.getContext()).inflate(
+				R.layout.eth_swap_form, frame, false);
+		frame.addView(form);
+		((TextView) screen.root.findViewById(R.id.vt_frame_title)).setText(
+				R.string.eth_swap_title);
+		((TextView) screen.root.findViewById(R.id.xr_frame_pill)).setText(
+				R.string.wallet_asset_bitcoin);
+		MaterialButtonToggleGroup from = form.findViewById(R.id.eth_swap_from_group);
+		MaterialButtonToggleGroup to = form.findViewById(R.id.eth_swap_to_group);
+		MaterialButtonToggleGroup tolerance =
+				form.findViewById(R.id.eth_swap_tolerance_group);
+		TextView available = form.findViewById(R.id.eth_swap_available);
+		TextInputLayout amountLayout = form.findViewById(R.id.eth_swap_til_amount);
+		TextInputEditText amount = form.findViewById(R.id.eth_swap_amount);
+		MaterialButton intoWallet = form.findViewById(R.id.eth_swap_to_wallet);
+		form.findViewById(R.id.eth_swap_from_eth).setVisibility(View.GONE);
+		form.findViewById(R.id.eth_swap_from_dai).setVisibility(View.GONE);
+		form.findViewById(R.id.eth_swap_from_usdt).setVisibility(View.GONE);
+		form.findViewById(R.id.eth_swap_from_btc).setVisibility(View.VISIBLE);
+		form.findViewById(R.id.eth_swap_to_dai).setVisibility(
+				shown.contains(WalletBalanceCache.Asset.DAI) ? View.VISIBLE
+						: View.GONE);
+		form.findViewById(R.id.eth_swap_to_usdt).setVisibility(
+				shown.contains(WalletBalanceCache.Asset.USDT) ? View.VISIBLE
+						: View.GONE);
+		from.check(R.id.eth_swap_from_btc);
+		to.check(R.id.eth_swap_to_eth);
+		tolerance.check(R.id.eth_swap_tolerance_100);
+		available.setText(balanceSat == null
+				? ctx.getString(R.string.eth_amount_unknown, ThorAsset.BTC.symbol)
+				: ctx.getString(R.string.eth_send_available,
+				amount(ThorAsset.BTC, BigInteger.valueOf(balanceSat))));
+		amountLayout.setSuffixText(ThorAsset.BTC.symbol);
+		String[] target = {targets.get(0).id};
+		Runnable showWallet = () -> {
+			String name = target[0];
+			for (VaultViewModel.SwapTarget t : targets) {
+				if (t.id.equals(target[0])) name = t.name;
+			}
+			intoWallet.setText(ctx.getString(R.string.eth_swap_into_wallet, name));
+		};
+		showWallet.run();
+		intoWallet.setOnClickListener(v -> {
+			String[] names = new String[targets.size()];
+			for (int i = 0; i < names.length; i++) names[i] = targets.get(i).name;
+			new SecureAlertDialogBuilder(screen.dialog.getContext())
+					.setTitle(R.string.eth_swap_choose_wallet)
+					.setItems(names, (d, which) -> {
+						target[0] = targets.get(which).id;
+						showWallet.run();
+					})
+					.setNegativeButton(android.R.string.cancel, null)
+					.show();
+		});
+		View noticeToggle = form.findViewById(R.id.eth_swap_notice_toggle);
+		View notice = form.findViewById(R.id.eth_swap_notice);
+		noticeToggle.setOnClickListener(v -> notice.setVisibility(
+				notice.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+		MaterialButton primary = screen.root.findViewById(R.id.vt_frame_primary);
+		MaterialButton secondary = screen.root.findViewById(R.id.vt_frame_secondary);
+		primary.setText(R.string.eth_swap_get_price);
+		secondary.setText(android.R.string.cancel);
+		secondary.setOnClickListener(v -> screen.dialog.dismiss());
+		screen.root.findViewById(R.id.vt_frame_back).setOnClickListener(
+				v -> screen.dialog.dismiss());
+		primary.setOnClickListener(v -> {
+			amountLayout.setError(null);
+			Editable e = amount.getText();
+			BigInteger value = parse(ThorAsset.BTC, e == null ? "" : e.toString());
+			if (value == null || value.bitLength() > 62) {
+				amountLayout.setError(ctx.getString(R.string.eth_error_amount));
+				return;
+			}
+			host.quote(target[0], fromButton(to.getCheckedButtonId()),
+					value.longValueExact(), tolerance(tolerance.getCheckedButtonId()));
 		});
 		return screen;
 	}
@@ -250,6 +399,24 @@ final class EthSwapScreens {
 	static Review openReview(Context ctx, ThorSwapService.Review r,
 			boolean walletHasPassword, boolean credentialIsPin,
 			ReviewHost host) {
+		return openReviewFrame(ctx, R.string.eth_asset_name, walletHasPassword,
+				credentialIsPin, 0, r.closesAtSec(), r.freshUntilElapsedMs(),
+				content -> fillReview(ctx, content, r), host);
+	}
+
+	static Review openBitcoinReview(Context ctx, VaultViewModel.BtcSwapReview r,
+			boolean credentialIsPin, ReviewHost host) {
+		return openReviewFrame(ctx, R.string.wallet_asset_bitcoin, false,
+				credentialIsPin, credentialIsPin ? R.string.uw_section_pin_hint
+						: R.string.uw_section_password_hint,
+				r.swap.closesAtSec(), r.swap.freshUntilElapsedMs(),
+				content -> fillBitcoinReview(ctx, content, r), host);
+	}
+
+	private static Review openReviewFrame(Context ctx, @StringRes int pill,
+			boolean walletHasPassword, boolean credentialIsPin,
+			@StringRes int credentialHint, long closesAtSec,
+			long freshUntilElapsedMs, Consumer<View> fill, ReviewHost host) {
 		VaultSecureScreen screen = VaultSecureScreen.open(ctx,
 				R.layout.vt_screen_send_frame);
 		ViewGroup frame = screen.root.findViewById(R.id.vt_frame_content);
@@ -258,8 +425,7 @@ final class EthSwapScreens {
 		frame.addView(content);
 		((TextView) screen.root.findViewById(R.id.vt_frame_title)).setText(
 				R.string.eth_swap_review_title);
-		((TextView) screen.root.findViewById(R.id.xr_frame_pill)).setText(
-				R.string.eth_asset_name);
+		((TextView) screen.root.findViewById(R.id.xr_frame_pill)).setText(pill);
 		TextInputEditText credential = content.findViewById(R.id.eth_swap_credential);
 		TextInputEditText password =
 				content.findViewById(R.id.eth_swap_wallet_password);
@@ -268,7 +434,8 @@ final class EthSwapScreens {
 		TextInputLayout passwordLayout =
 				content.findViewById(R.id.eth_swap_til_wallet_password);
 		Review made = new Review(screen.dialog, credential, password);
-		fillReview(ctx, content, r);
+		fill.accept(content);
+		if (credentialHint != 0) credentialLayout.setHint(credentialHint);
 		credential.setSaveEnabled(false);
 		password.setSaveEnabled(false);
 		credential.setInputType(EthPasswordPrompt.inputType(credentialIsPin));
@@ -295,9 +462,9 @@ final class EthSwapScreens {
 			@Override
 			public void run() {
 				if (made.finished) return;
-				long left = Math.min(r.closesAtSec()
+				long left = Math.min(closesAtSec
 						- System.currentTimeMillis() / 1000L,
-						(r.freshUntilElapsedMs() - SystemClock.elapsedRealtime())
+						(freshUntilElapsedMs - SystemClock.elapsedRealtime())
 								/ 1000L);
 				if (left <= 0) {
 					Toast.makeText(ctx, R.string.eth_swap_review_closed,
@@ -395,6 +562,60 @@ final class EthSwapScreens {
 			t.setText(EthText.warningText(w));
 			warnings.addView(t);
 		}
+	}
+
+	private static void fillBitcoinReview(Context ctx, View content,
+			VaultViewModel.BtcSwapReview r) {
+		ThorSwapService.BitcoinReview b = r.swap;
+		SwapPlan s = b.swap;
+		((TextView) content.findViewById(R.id.eth_swap_review_pay)).setText(
+				amount(ThorAsset.BTC, BigInteger.valueOf(r.amountSat)));
+		((TextView) content.findViewById(R.id.eth_swap_review_receive)).setText(
+				amount(s.to, s.expectedOut()));
+		((TextView) content.findViewById(R.id.eth_swap_review_destination))
+				.setText(s.destination);
+		((TextView) content.findViewById(R.id.eth_swap_review_vault))
+				.setText(r.vault);
+		((TextView) content.findViewById(R.id.eth_swap_review_router_label))
+				.setText(R.string.eth_swap_review_memo);
+		((TextView) content.findViewById(R.id.eth_swap_review_router))
+				.setText(r.memo);
+		content.findViewById(R.id.eth_swap_review_btc_note)
+				.setVisibility(View.VISIBLE);
+		if (b.checked.lowLiquidity) {
+			content.findViewById(R.id.eth_swap_review_low_liquidity)
+					.setVisibility(View.VISIBLE);
+		}
+		LinearLayout rows = content.findViewById(R.id.eth_swap_review_rows);
+		row(ctx, rows, R.string.eth_swap_review_minimum,
+				amount(s.to, s.minimumOut()));
+		row(ctx, rows, R.string.eth_swap_review_fee_liquidity,
+				amount(s.to, b.liquidityFee()));
+		row(ctx, rows, R.string.eth_swap_review_fee_outbound,
+				amount(s.to, b.outboundFee()));
+		row(ctx, rows, R.string.eth_swap_review_fee_zerion,
+				s.affiliate == null ? amount(s.to, BigInteger.ZERO)
+						: amount(s.to, b.affiliateFee()) + " ("
+						+ percent(ctx, s.affiliate.bps) + ")");
+		row(ctx, rows, R.string.eth_swap_review_fee_swap_total,
+				percent(ctx, b.totalBps()));
+		row(ctx, rows, R.string.eth_swap_review_btc_fee,
+				ctx.getString(R.string.eth_swap_review_btc_fee_value,
+						amount(ThorAsset.BTC, BigInteger.valueOf(r.feeSat)),
+						BigDecimal.valueOf(r.feeRateSatPerVb)
+								.setScale(1, RoundingMode.DOWN)
+								.stripTrailingZeros().toPlainString()));
+		row(ctx, rows, R.string.eth_swap_review_route,
+				ctx.getString(R.string.eth_swap_review_route_pools,
+						s.from.pool(), s.to.pool()));
+		if (b.totalSwapSeconds() > 0) {
+			row(ctx, rows, R.string.eth_swap_review_time,
+					DateUtils.formatElapsedTime(b.totalSwapSeconds()));
+		}
+		row(ctx, rows, R.string.eth_swap_review_expiry,
+				DateUtils.formatDateTime(ctx, s.expiry * 1000L,
+						DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME
+								| DateUtils.FORMAT_SHOW_YEAR));
 	}
 
 	private static void row(Context ctx, LinearLayout rows, @StringRes int label,

@@ -25,7 +25,12 @@ import com.professor.zerion.android.vault.wallet.btc.BtcWallet;
 import com.professor.zerion.android.vault.wallet.btc.BtcWalletSettings;
 import com.professor.zerion.android.vault.wallet.btc.ElectrumClient;
 import com.professor.zerion.android.vault.wallet.btc.SilentPaymentCoins;
+import com.professor.zerion.android.vault.wallet.btc.SwapDepositGate;
 import com.professor.zerion.android.vault.wallet.btc.WalletCredential;
+import com.professor.zerion.android.vault.wallet.swap.SwapException;
+import com.professor.zerion.android.vault.wallet.swap.SwapJournal;
+import com.professor.zerion.android.vault.wallet.swap.ThorAsset;
+import com.professor.zerion.android.vault.wallet.swap.ThorSwapService;
 
 import org.bitcoinj.crypto.MnemonicCode;
 import org.briarproject.nullsafety.NotNullByDefault;
@@ -83,6 +88,8 @@ public class VaultViewModel extends AndroidViewModel {
 		WALLET_ERRORS.put(BtcWallet.ERR_CHECK_LATER, R.string.uw10_check_later);
 		WALLET_ERRORS.put(BtcWallet.ERR_PENDING_UNREADABLE,
 				R.string.uw6_pending_unreadable);
+		WALLET_ERRORS.put(BtcWallet.ERR_SWAP_FEE_RATE,
+				R.string.wallet_err_swap_fee_rate);
 	}
 
 	public enum VaultState {
@@ -2125,6 +2132,11 @@ public class VaultViewModel extends AndroidViewModel {
 			spSweepEpoch++;
 			sendGate.clear();
 		}
+		depositGate.clear();
+		btcSwapReview.postValue(null);
+		btcSwapDestination.postValue(null);
+		swapBtcTargets.postValue(null);
+		swapEthTargets.postValue(null);
 		lastSpSweepReview = null;
 		spSweepGate.clear();
 	}
@@ -2445,6 +2457,381 @@ public class VaultViewModel extends AndroidViewModel {
 					if (takenPlan == taken) takenPlan = null;
 				}
 				sending.set(false);
+			}
+		});
+	}
+
+
+	private volatile ThorSwapService swaps;
+	private final SwapDepositGate<ThorSwapService.BitcoinReview> depositGate =
+			new SwapDepositGate<>();
+
+	@Inject
+	void useSwaps(ThorSwapService service) {
+		swaps = service;
+	}
+
+	public static final class BtcSwapReview {
+		public final ThorSwapService.BitcoinReview swap;
+		public final String fingerprint;
+		private final byte[] swapFingerprint;
+		public final String vault;
+		public final String memo;
+		public final long amountSat;
+		public final long feeSat;
+		public final double feeRateSatPerVb;
+		public final long requiredFeeRate;
+		public final String txid;
+
+		BtcSwapReview(ThorSwapService.BitcoinReview swap,
+				BtcWallet.DepositPlan plan) {
+			this.swap = swap;
+			this.fingerprint = plan.fingerprint;
+			this.swapFingerprint = plan.swapFingerprint();
+			this.vault = plan.vault;
+			this.memo = new String(plan.memo(), StandardCharsets.US_ASCII);
+			this.amountSat = plan.amountSat;
+			this.feeSat = plan.feeSat;
+			this.feeRateSatPerVb = plan.feeRateSatPerVb();
+			this.requiredFeeRate = swap.requiredFeeRate();
+			this.txid = plan.txid;
+		}
+
+		public byte[] swapFingerprint() {
+			return swapFingerprint.clone();
+		}
+	}
+
+	public static final class BtcSwapDestination {
+		public final String walletId;
+		@Nullable
+		public final String address;
+		public final int index;
+		@Nullable
+		public final String error;
+
+		BtcSwapDestination(String walletId, @Nullable String address, int index,
+				@Nullable String error) {
+			this.walletId = walletId;
+			this.address = address;
+			this.index = index;
+			this.error = error;
+		}
+	}
+
+	public static final class SwapTarget {
+		public final String id;
+		public final String name;
+		public final boolean hasPassword;
+
+		SwapTarget(String id, String name, boolean hasPassword) {
+			this.id = id;
+			this.name = name;
+			this.hasPassword = hasPassword;
+		}
+	}
+
+	private final MutableLiveData<Event<BtcSwapReview>> btcSwapReview =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<BtcSendOutcome>> btcSwapOutcome =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<BtcSwapDestination>> btcSwapDestination =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<List<SwapTarget>>> swapEthTargets =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<List<SwapTarget>>> swapBtcTargets =
+			new MutableLiveData<>();
+
+	public LiveData<Event<BtcSwapReview>> getBtcSwapReview() {
+		return btcSwapReview;
+	}
+
+	public LiveData<Event<BtcSendOutcome>> getBtcSwapOutcome() {
+		return btcSwapOutcome;
+	}
+
+	public LiveData<Event<BtcSwapDestination>> getBtcSwapDestination() {
+		return btcSwapDestination;
+	}
+
+	public LiveData<Event<List<SwapTarget>>> getSwapEthTargets() {
+		return swapEthTargets;
+	}
+
+	public LiveData<Event<List<SwapTarget>>> getSwapBtcTargets() {
+		return swapBtcTargets;
+	}
+
+	@Nullable
+	BtcWallet.DepositPlan pendingSwapDeposit() {
+		return depositGate.pending();
+	}
+
+	private String swapErrorText(Throwable e) {
+		if (e instanceof SwapException
+				|| e instanceof com.professor.zerion.android.vault.wallet.eth
+				.EthWalletException) {
+			return getApplication().getString(EthErrorText.messageFor(e));
+		}
+		if (e instanceof com.professor.zerion.android.vault.wallet.btc.privacy
+				.PrivacyMergeException) {
+			return getApplication().getString(R.string.wallet_swap_merge_refused);
+		}
+		return walletErrorText(e, R.string.wallet_send_failed);
+	}
+
+	public void loadSwapEthWallets() {
+		CRYPTO_EXECUTOR.execute(() -> {
+			List<SwapTarget> out = new ArrayList<>();
+			try {
+				EthWalletManager m = ethWallets;
+				if (m != null && m.sectionUnlocked()) {
+					for (WalletRecord r : walletStore.listWallets()) {
+						if (r.coin == WalletCoin.ETH) {
+							out.add(new SwapTarget(r.id, m.displayName(r),
+									r.hasPassword));
+						}
+					}
+				}
+			} catch (Throwable e) {
+				out.clear();
+			}
+			swapEthTargets.postValue(new Event<>(out));
+		});
+	}
+
+	public void loadSwapBtcWallets() {
+		CRYPTO_EXECUTOR.execute(() -> {
+			List<SwapTarget> out = new ArrayList<>();
+			try {
+				if (walletSessionValidChecked()) {
+					for (WalletRecord r : walletStore.listWallets()) {
+						if (r.coin == WalletCoin.BTC) {
+							out.add(new SwapTarget(r.id,
+									walletSettings.displayName(r.id, r.name),
+									r.hasPassword));
+						}
+					}
+				}
+				if (!walletSessionValidChecked()) out.clear();
+			} catch (Throwable e) {
+				out.clear();
+			}
+			swapBtcTargets.postValue(new Event<>(out));
+		});
+	}
+
+	public void prepareSwapDeposit(String ethWalletId, ThorAsset to,
+			long amountSat, int toleranceBps) {
+		if (sending.get()) {
+			postSendBusy();
+			return;
+		}
+		long epoch;
+		synchronized (sendGate) {
+			epoch = sendEpoch;
+		}
+		walletBusy.postValue(true);
+		CRYPTO_EXECUTOR.execute(() -> {
+			ThorSwapService s = swaps;
+			try {
+				BtcWallet w = openBtc;
+				if (w == null || s == null || !walletSessionValidChecked()) {
+					walletError.postValue(new Event<>(getApplication()
+							.getString(R.string.wallet_open_failed)));
+					return;
+				}
+				ThorSwapService.BitcoinReview r = s.quoteBitcoin(
+						new ThorSwapService.BitcoinRequest(w.walletId(),
+								amountSat, ethWalletId, to, toleranceBps));
+				double rate = r.requiredFeeRate();
+				try {
+					double[] options = w.feeOptions();
+					if (options.length > 1 && options[1] > rate) {
+						rate = options[1];
+					}
+				} catch (IOException ignored) {
+				}
+				BtcWallet.ScanResult cached = w.cachedScan();
+				BtcWallet.DepositPlan plan = w.planSwapDeposit(
+						cached != null ? cached : w.scan(), r.swap.vault,
+						r.swap.amountNative.longValueExact(), r.memoBytes(),
+						r.swap.fingerprint(), rate, r.requiredFeeRate());
+				BtcSwapReview review = new BtcSwapReview(r, plan);
+				boolean shown = false;
+				synchronized (sendGate) {
+					if (sendEpoch == epoch && !sending.get()) {
+						depositGate.prepare(plan, r, w.walletId());
+						btcSwapReview.postValue(new Event<>(review));
+						shown = true;
+					}
+				}
+				if (!shown) s.discardBitcoin();
+			} catch (Throwable e) {
+				walletError.postValue(new Event<>(swapErrorText(e)));
+			} finally {
+				walletBusy.postValue(false);
+			}
+		});
+	}
+
+	public void cancelSwapDeposit() {
+		depositGate.clear();
+		ThorSwapService s = swaps;
+		if (s != null) s.discardBitcoin();
+	}
+
+	private void postSwapOutcome(int kind, @Nullable String txid,
+			@Nullable String message) {
+		btcSwapOutcome.postValue(new Event<>(
+				new BtcSendOutcome(kind, txid, message)));
+	}
+
+	public void authorizeSwapDeposit(char[] credential,
+			String reviewedFingerprint, byte[] reviewedSwapFingerprint) {
+		synchronized (sendGate) {
+			if (!sending.compareAndSet(false, true)) {
+				SecureMemory.shred(credential);
+				postSwapOutcome(BtcSendOutcome.BUSY, null, getApplication()
+						.getString(R.string.uw4_send_busy));
+				return;
+			}
+		}
+		walletBusy.postValue(true);
+		checkWalletCredentialThen(credential, (authed, unreadable) -> {
+			ThorSwapService s = swaps;
+			SwapJournal.Record record = null;
+			BtcWallet.DepositPlan plan = null;
+			try {
+				if (unreadable || !authed) depositGate.clear();
+				if (unreadable) {
+					postSwapOutcome(BtcSendOutcome.FAILED, null, getApplication()
+							.getString(R.string.uw3_section_read_failed));
+					return;
+				}
+				BtcWallet w = openBtc;
+				SwapDepositGate.Authorized<ThorSwapService.BitcoinReview> a;
+				try {
+					a = depositGate.authorize(reviewedFingerprint,
+							reviewedSwapFingerprint, authed,
+							w == null ? null : w.walletId());
+				} catch (com.professor.zerion.android.vault.wallet.btc.SendGate
+						.AuthorizationException e) {
+					postSwapOutcome(authed ? BtcSendOutcome.FAILED
+							: BtcSendOutcome.DENIED, null, getApplication()
+							.getString(R.string.wallet_auth_send_failed));
+					return;
+				}
+				if (w == null || s == null || !walletSessionValidChecked()) {
+					postSwapOutcome(BtcSendOutcome.FAILED, null, getApplication()
+							.getString(R.string.wallet_send_failed));
+					return;
+				}
+				plan = a.plan;
+				ThorSwapService.BitcoinReview review = a.swap;
+				s.recheckBitcoin(review, plan.feeRateSatPerVb());
+				record = s.recordBitcoinDeposit(review, plan.txid);
+				String txid = w.signDeposit(plan, review.swap.vault,
+						review.swap.amountNative.longValueExact(),
+						review.memoBytes(), review.swap.fingerprint());
+				s.settleBitcoinDeposit(record, SwapJournal.Stage.SENT);
+				walletSettings.raiseChangeIndex(w.walletId(), w.minChangeProbe());
+				w.invalidateCachedScan();
+				postSwapOutcome(BtcSendOutcome.SENT, txid, null);
+				postLocalTxState(w, plan.netSat);
+				scanOpenBtc(true);
+			} catch (com.professor.zerion.android.vault.wallet.btc
+					.BroadcastUncertainException e) {
+				if (s != null && record != null) {
+					s.settleBitcoinDeposit(record, SwapJournal.Stage.UNCLEAR);
+				}
+				BtcWallet w = openBtc;
+				if (w != null && plan != null) {
+					walletSettings.raiseChangeIndex(w.walletId(),
+							w.minChangeProbe());
+					w.invalidateCachedScan();
+					postLocalTxState(w, plan.netSat);
+				}
+				postSwapOutcome(BtcSendOutcome.UNCERTAIN, null, getApplication()
+						.getString(R.string.wallet_send_uncertain));
+				scanOpenBtc(true);
+			} catch (Throwable e) {
+				if (s != null && record != null) {
+					s.settleBitcoinDeposit(record, SwapJournal.Stage.NOT_SENT);
+				}
+				postSwapOutcome(BtcSendOutcome.FAILED, null, swapErrorText(e));
+			} finally {
+				walletBusy.postValue(false);
+				sending.set(false);
+			}
+		});
+	}
+
+	public void bitcoinSwapDestination(String walletId,
+			@Nullable char[] password) {
+		CRYPTO_EXECUTOR.execute(() -> {
+			char[] mnemonic = null;
+			try {
+				if (!walletSessionValidChecked()) {
+					throw new IllegalStateException("section");
+				}
+				boolean known = false;
+				for (WalletRecord r : walletStore.listWallets()) {
+					if (r.id.equals(walletId) && r.coin == WalletCoin.BTC) {
+						known = true;
+					}
+				}
+				if (!known) throw new IllegalStateException("wallet");
+				BtcWallet w = openBtc;
+				int index;
+				String address;
+				if (w != null && walletId.equals(w.walletId())) {
+					index = Math.max(receiveIndex.get(),
+							walletSettings.receiveIndex(walletId)) + 1;
+					address = w.receiveAddressAt(index);
+				} else {
+					index = walletSettings.receiveIndex(walletId) + 1;
+					mnemonic = walletStore.loadMnemonicChars(walletId, password);
+					com.professor.zerion.android.vault.wallet.btc.BtcKeys.Account
+							account = com.professor.zerion.android.vault.wallet
+							.btc.BtcKeys.Account.fromMnemonic(mnemonic, 0);
+					try {
+						address = account.address(index);
+					} finally {
+						account.close();
+					}
+				}
+				if (!walletSessionValidChecked()) {
+					throw new IllegalStateException("section");
+				}
+				btcSwapDestination.postValue(new Event<>(new BtcSwapDestination(
+						walletId, address, index, null)));
+			} catch (Throwable e) {
+				btcSwapDestination.postValue(new Event<>(new BtcSwapDestination(
+						walletId, null, -1, getApplication().getString(
+						isWrongPassword(e) ? R.string.wallet_wrong_password
+								: R.string.wallet_open_failed))));
+			} finally {
+				if (mnemonic != null) SecureMemory.shred(mnemonic);
+				if (password != null) SecureMemory.shred(password);
+			}
+		});
+	}
+
+	public void noteSwapDestinationUsed(String walletId, int index) {
+		if (index < 0) return;
+		DERIVE_EXECUTOR.execute(() -> {
+			try {
+				if (!walletSessionValidChecked()) return;
+				walletSettings.raiseReceiveIndex(walletId, index + 1);
+				BtcWallet w = openBtc;
+				if (w != null && walletId.equals(currentWalletId)
+						&& walletId.equals(w.walletId())) {
+					int idx = receiveIndex.accumulateAndGet(index + 1, Math::max);
+					w.setMinReceiveProbe(idx);
+					btcReceiveAddress.postValue(w.receiveAddressAt(idx));
+				}
+			} catch (Throwable ignored) {
 			}
 		});
 	}

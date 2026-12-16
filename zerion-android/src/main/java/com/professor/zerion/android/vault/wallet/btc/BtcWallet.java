@@ -61,6 +61,8 @@ public class BtcWallet {
 			"The payment could not be recorded; nothing was sent";
 	public static final String ERR_WALLET_CLOSED =
 			"The wallet was closed";
+	public static final String ERR_SWAP_FEE_RATE =
+			"The fee rate is below what the swap needs";
 
 	public static final int GAP_LIMIT = 20;
 	static final int MAX_CHAIN_INDEX = 2000;
@@ -807,7 +809,7 @@ public class BtcWallet {
 		}
 	}
 
-	private Set<String> heldOutpoints() throws IOException {
+	Set<String> heldOutpoints() throws IOException {
 		List<PendingTx> all;
 		try {
 			all = pendingLog.allOrThrow();
@@ -817,6 +819,10 @@ public class BtcWallet {
 		Set<String> held = new java.util.HashSet<>();
 		for (PendingTx p : all) {
 			if (p.holdsCoins()) held.addAll(p.outpoints);
+			if (p.isUnconfirmed() && BtcTx.carriesData(p.rawHex)) {
+				int n = BtcTx.outputCount(p.rawHex);
+				for (int i = 0; i < n; i++) held.add(p.txid + ":" + i);
+			}
 		}
 		return held;
 	}
@@ -1829,6 +1835,222 @@ public class BtcWallet {
 		if (plan.changeIndex >= 0) setMinChangeProbe(plan.changeIndex + 1);
 		return broadcastTracked(rawHex, plan.outpoints, plan.netSat, false,
 				new ArrayList<>());
+	}
+
+	public static final class DepositPlan {
+		public final String vault;
+		public final long amountSat;
+		public final long feeSat;
+		public final long changeSat;
+		public final int vbytes;
+		public final List<String> outpoints;
+		public final String fingerprint;
+		public final String txid;
+		final String txFingerprint;
+		private final byte[] memo;
+		private final byte[] swapFingerprint;
+		final List<BtcTx.Input> inputs;
+		final List<BtcTx.OrderedOutput> outputs;
+		final int changeIndex;
+		public final long netSat;
+		@Nullable
+		final Object owner;
+
+		DepositPlan(String vault, long amountSat, long feeSat, long changeSat,
+				int vbytes, List<String> outpoints, String fingerprint,
+				String txid, String txFingerprint, byte[] memo,
+				byte[] swapFingerprint, List<BtcTx.Input> inputs,
+				List<BtcTx.OrderedOutput> outputs, int changeIndex,
+				long netSat, @Nullable Object owner) {
+			this.vault = vault;
+			this.amountSat = amountSat;
+			this.feeSat = feeSat;
+			this.changeSat = changeSat;
+			this.vbytes = vbytes;
+			this.outpoints = frozen(outpoints);
+			this.fingerprint = fingerprint;
+			this.txid = txid;
+			this.txFingerprint = txFingerprint;
+			this.memo = memo.clone();
+			this.swapFingerprint = swapFingerprint.clone();
+			this.inputs = frozen(inputs);
+			this.outputs = frozen(outputs);
+			this.changeIndex = changeIndex;
+			this.netSat = netSat;
+			this.owner = owner;
+		}
+
+		public byte[] memo() {
+			return memo.clone();
+		}
+
+		public byte[] swapFingerprint() {
+			return swapFingerprint.clone();
+		}
+
+		public double feeRateSatPerVb() {
+			return vbytes <= 0 ? 0 : (double) feeSat / vbytes;
+		}
+
+		public int outputCount() {
+			return outputs.size();
+		}
+	}
+
+	private static final byte[] DEPOSIT_REVIEW_DOMAIN = "ZERION:BTC:SWAPREVIEW:v1"
+			.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+
+	public static String depositReviewFingerprint(String txFingerprint,
+			byte[] swapFingerprint) {
+		java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+		BtcTx.writeField(b, DEPOSIT_REVIEW_DOMAIN);
+		BtcTx.writeField(b, txFingerprint.getBytes(
+				java.nio.charset.StandardCharsets.US_ASCII));
+		BtcTx.writeField(b, swapFingerprint);
+		return TlsTrust.sha256Hex(b.toByteArray());
+	}
+
+	public DepositPlan planSwapDeposit(ScanResult cached, String vault,
+			long amountSat, byte[] memo, byte[] swapFingerprint, double feeRate,
+			double minimumRate) throws IOException {
+		if (!BtcKeys.isValidAddress(vault)) {
+			throw new IOException(ERR_INVALID_ADDRESS);
+		}
+		if (memo.length < BtcTx.MIN_DATA_BYTES
+				|| memo.length > BtcTx.MAX_DATA_BYTES
+				|| swapFingerprint.length != 32) {
+			throw new IOException(ERR_PLAN_CHANGED);
+		}
+		if (!BtcAmounts.sendable(amountSat)) {
+			throw new IOException(ERR_AMOUNT_RANGE);
+		}
+		if (amountSat <= BtcTx.dustThresholdSat(vault)) {
+			throw new IOException(ERR_DUST);
+		}
+		double rate = sanitizeRate(feeRate);
+		if (!(minimumRate > 0) || minimumRate > MAX_FEE_RATE
+				|| rate < minimumRate) {
+			throw new IOException(ERR_SWAP_FEE_RATE);
+		}
+		ScanResult scan = withoutHeld(cached);
+		List<OwnedUtxo> sorted = orderedCandidates(scan.utxos, amountSat, null);
+		int fixed = BtcTx.outputVBytes(vault)
+				+ BtcTx.dataOutputVBytes(memo.length);
+		List<BtcTx.Input> picked = new ArrayList<>();
+		long inSat = 0;
+		long feeSat;
+		while (true) {
+			int numInputs = Math.max(picked.size(), 1);
+			feeSat = (long) Math.ceil((11 + numInputs * 68 + fixed
+					+ BtcTx.CHANGE_OUTPUT_VBYTES) * rate);
+			if (inSat >= amountSat + feeSat) break;
+			if (picked.size() >= sorted.size()) {
+				throw new IOException(ERR_INSUFFICIENT);
+			}
+			OwnedUtxo next = sorted.get(picked.size());
+			picked.add(toInput(next));
+			inSat = addAmount(inSat, next.value);
+		}
+		if (privacyPolicy == PrivacyEngine.Policy.STRICT
+				&& clustersOfInputs(scan, picked).size() > 1) {
+			throw new com.professor.zerion.android.vault.wallet.btc.privacy
+					.PrivacyMergeException(clustersOfInputs(scan, picked).size());
+		}
+		long changeSat = inSat - amountSat - feeSat;
+		int changeIndex = -1;
+		List<BtcTx.OrderedOutput> outputs = new ArrayList<>();
+		outputs.add(BtcTx.OrderedOutput.pay(vault, amountSat));
+		if (changeSat > DUST) {
+			outputs.add(BtcTx.OrderedOutput.pay(scan.changeAddress, changeSat));
+			changeIndex = scan.changeIndex;
+		} else {
+			feeSat += changeSat;
+			changeSat = 0;
+		}
+		outputs.add(BtcTx.OrderedOutput.data(memo));
+		List<BtcTx.Input> inputs = BtcTx.sortedInputs(picked);
+		int vbytes = BtcTx.estimateVBytesOrdered(inputs.size(), outputs);
+		if (feeSat < minimumFeeSat(vbytes)) {
+			throw new IOException(ERR_FEE_TOO_LOW);
+		}
+		if (feeSat < (long) Math.ceil(vbytes * minimumRate)) {
+			throw new IOException(ERR_SWAP_FEE_RATE);
+		}
+		if (changeIndex >= 0) recordChangeIsolation(scan, inputs);
+		List<String> outpoints = new ArrayList<>();
+		for (BtcTx.Input in : inputs) outpoints.add(in.txHash + ":" + in.txPos);
+		String txFingerprint = BtcTx.orderedFingerprint(inputs, outputs);
+		return new DepositPlan(vault, amountSat, feeSat, changeSat, vbytes,
+				outpoints, depositReviewFingerprint(txFingerprint,
+				swapFingerprint), BtcTx.orderedTxid(inputs, outputs),
+				txFingerprint, memo, swapFingerprint, inputs, outputs,
+				changeIndex, changeSat - inSat, planOwner);
+	}
+
+	public String signDeposit(DepositPlan plan, String vault, long amountSat,
+			byte[] memo, byte[] swapFingerprint) throws IOException {
+		requireOwnPlan(plan.owner);
+		if (!plan.vault.equals(vault) || plan.amountSat != amountSat
+				|| !java.util.Arrays.equals(plan.memo, memo)
+				|| !java.security.MessageDigest.isEqual(plan.swapFingerprint,
+				swapFingerprint)) {
+			throw new IOException(ERR_PLAN_CHANGED);
+		}
+		List<String> signed = new ArrayList<>();
+		long inSat = 0;
+		for (BtcTx.Input in : plan.inputs) {
+			signed.add(in.txHash + ":" + in.txPos);
+			inSat = addAmount(inSat, in.valueSat);
+		}
+		if (!signed.equals(plan.outpoints)) {
+			throw new IOException(ERR_PLAN_CHANGED);
+		}
+		requireOpen();
+		try {
+			checkDepositOutputs(plan, inSat);
+		} catch (IllegalStateException closed) {
+			throw new IOException(ERR_PLAN_CHANGED);
+		}
+		String txFingerprint = BtcTx.orderedFingerprint(plan.inputs,
+				plan.outputs);
+		if (!txFingerprint.equals(plan.txFingerprint)
+				|| !depositReviewFingerprint(txFingerprint, swapFingerprint)
+				.equals(plan.fingerprint)) {
+			throw new IOException(ERR_PLAN_CHANGED);
+		}
+		String rawHex = BtcTx.buildAndSignOrderedApproved(plan.inputs,
+				plan.outputs, plan.txFingerprint);
+		if (rawHex == null || !txidOf(rawHex).equals(plan.txid)) {
+			throw new IOException(ERR_PLAN_CHANGED);
+		}
+		if (plan.changeIndex >= 0) setMinChangeProbe(plan.changeIndex + 1);
+		return broadcastTracked(rawHex, plan.outpoints, plan.netSat, false,
+				new ArrayList<>());
+	}
+
+	private void checkDepositOutputs(DepositPlan plan, long inSat)
+			throws IOException {
+		List<BtcTx.OrderedOutput> outs = plan.outputs;
+		boolean change = plan.changeIndex >= 0;
+		long outSat = 0;
+		for (BtcTx.OrderedOutput o : outs) outSat = addAmount(outSat, o.valueSat);
+		boolean ok = outs.size() == (change ? 3 : 2) && plan.feeSat > 0
+				&& outSat + plan.feeSat == inSat
+				&& !outs.get(0).isData()
+				&& plan.vault.equals(outs.get(0).address)
+				&& outs.get(0).valueSat == plan.amountSat
+				&& outs.get(outs.size() - 1).isData()
+				&& java.util.Arrays.equals(outs.get(outs.size() - 1).data(),
+				plan.memo)
+				&& plan.netSat == plan.changeSat - inSat;
+		if (ok && change) {
+			BtcTx.OrderedOutput c = outs.get(1);
+			ok = !c.isData() && c.valueSat == plan.changeSat
+					&& keys.changeAddress(plan.changeIndex).equals(c.address);
+		} else if (ok) {
+			ok = plan.changeSat == 0;
+		}
+		if (!ok) throw new IOException(ERR_PLAN_CHANGED);
 	}
 
 	private void requireOwnPlan(@Nullable Object owner) throws IOException {

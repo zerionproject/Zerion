@@ -41,6 +41,7 @@ import com.professor.zerion.android.settings.TransferQrScannerActivity;
 import com.professor.zerion.android.util.ActionSheet;
 import com.professor.zerion.android.util.SecureClipboard;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthBalances;
 import com.professor.zerion.android.vault.wallet.eth.EthJournal;
@@ -50,6 +51,7 @@ import com.professor.zerion.android.vault.wallet.eth.EthTokens;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
 import com.professor.zerion.android.vault.wallet.swap.SwapJournal;
+import com.professor.zerion.android.vault.wallet.swap.ThorAsset;
 import com.professor.zerion.android.vault.wallet.swap.ThorEndpoints;
 import com.professor.zerion.android.vault.wallet.swap.ThorSwapService;
 
@@ -84,6 +86,13 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	private EthViewModel viewModel;
 	private EthSwapViewModel swapModel;
+	private VaultViewModel vaultModel;
+	private WalletSectionGate bitcoinGate;
+	private final List<EthViewModel.WalletItem> bitcoinWallets = new ArrayList<>();
+	@Nullable
+	private ThorSwapService.Request bitcoinPending;
+	private String bitcoinDestinationWallet = "";
+	private int bitcoinDestinationIndex = -1;
 	private String walletId = "";
 	private String walletName = "";
 	private boolean hasPassword;
@@ -174,6 +183,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 				.get(EthViewModel.class);
 		swapModel = new ViewModelProvider(requireActivity(), viewModelFactory)
 				.get(EthSwapViewModel.class);
+		vaultModel = new ViewModelProvider(requireActivity(), viewModelFactory)
+				.get(VaultViewModel.class);
+		bitcoinGate = new WalletSectionGate(this, vaultModel, coin -> {
+			if (coin == WalletCoin.BTC) vaultModel.loadSwapBtcWallets();
+		});
 		Bundle args = getArguments();
 		if (args != null) {
 			walletId = args.getString(ARG_ID, "");
@@ -247,6 +261,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 		formPasted = null;
 		reviewPasted = null;
 		closeSwapReview();
+		if (bitcoinGate != null) bitcoinGate.dismiss();
+		bitcoinPending = null;
+		bitcoinDestinationWallet = "";
+		bitcoinDestinationIndex = -1;
 		swapForm = null;
 		swapHistory = null;
 		swapFormRequested = false;
@@ -399,6 +417,22 @@ public class EthWalletDetailFragment extends BaseFragment {
 	}
 
 	private void observeSwaps() {
+		bitcoinGate.observe(getViewLifecycleOwner());
+		vaultModel.getSwapBtcTargets().observe(getViewLifecycleOwner(), ev -> {
+			List<VaultViewModel.SwapTarget> list = ev == null ? null
+					: ev.getIfNotHandled();
+			if (list == null) return;
+			bitcoinWallets.clear();
+			for (VaultViewModel.SwapTarget t : list) {
+				bitcoinWallets.add(new EthViewModel.WalletItem(t.id, t.name,
+						t.hasPassword));
+			}
+		});
+		vaultModel.getBtcSwapDestination().observe(getViewLifecycleOwner(), ev -> {
+			VaultViewModel.BtcSwapDestination d = ev == null ? null
+					: ev.getIfNotHandled();
+			if (d != null) onBitcoinDestination(d);
+		});
 		swapModel.getError().observe(getViewLifecycleOwner(), ev -> {
 			Integer res = ev == null ? null : ev.getIfNotHandled();
 			if (res == null) return;
@@ -456,6 +490,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		}
 		swapFormRequested = true;
 		viewModel.loadWallets();
+		vaultModel.loadSwapBtcWallets();
 		swapModel.loadSettings();
 	}
 
@@ -486,11 +521,16 @@ public class EthWalletDetailFragment extends BaseFragment {
 			return;
 		}
 		VaultSecureScreen screen = EthSwapScreens.openForm(requireContext(),
-				walletId, this::swapWallets, shownAssets(),
+				walletId, this::swapWallets, () -> new ArrayList<>(bitcoinWallets),
+				() -> bitcoinGate.open(WalletCoin.BTC), shownAssets(),
 				viewModel.getBalances().getValue(), request -> {
 					if (swapQuotePending
 							|| (swapReview != null && swapReview.isOpen())) {
 						toast(getString(R.string.eth_review_busy));
+						return;
+					}
+					if (request.to == ThorAsset.BTC) {
+						askBitcoinDestination(request);
 						return;
 					}
 					swapQuotePending = true;
@@ -501,6 +541,55 @@ public class EthWalletDetailFragment extends BaseFragment {
 			if (swapForm == screen) swapForm = null;
 		});
 		track(screen.dialog).show();
+	}
+
+	private void askBitcoinDestination(ThorSwapService.Request request) {
+		EthViewModel.WalletItem target = null;
+		for (EthViewModel.WalletItem w : bitcoinWallets) {
+			if (w.id.equals(request.toWalletId)) target = w;
+		}
+		if (target == null) return;
+		String id = target.id;
+		bitcoinPending = request;
+		if (!target.hasPassword) {
+			swapQuotePending = true;
+			vaultModel.bitcoinSwapDestination(id, null);
+			return;
+		}
+		Dialog prompt = EthPasswordPrompt.create(requireContext(),
+				R.string.wallet_asset_bitcoin, R.string.eth_swap_bitcoin_password,
+				R.string.eth_wallet_password_hint, false, android.R.string.ok,
+				password -> {
+					if (bitcoinPending != request) {
+						Arrays.fill(password, '\0');
+						return;
+					}
+					swapQuotePending = true;
+					vaultModel.bitcoinSwapDestination(id, password);
+				});
+		track(prompt).show();
+	}
+
+	private void onBitcoinDestination(VaultViewModel.BtcSwapDestination d) {
+		ThorSwapService.Request request = bitcoinPending;
+		bitcoinPending = null;
+		if (request == null || !request.toWalletId.equals(d.walletId)) return;
+		String address = d.address;
+		if (address == null || d.error != null) {
+			swapQuotePending = false;
+			toast(d.error == null ? getString(R.string.eth_swap_error_destination)
+					: d.error);
+			return;
+		}
+		if (!walletOpen() || swapForm == null || !swapForm.dialog.isShowing()) {
+			swapQuotePending = false;
+			return;
+		}
+		bitcoinDestinationWallet = d.walletId;
+		bitcoinDestinationIndex = d.index;
+		swapModel.quote(new ThorSwapService.Request(request.fromWalletId,
+				request.from, request.amountNative, request.toWalletId, request.to,
+				request.toleranceBps, address));
 	}
 
 	private List<EthViewModel.WalletItem> swapWallets() {
@@ -542,6 +631,14 @@ public class EthWalletDetailFragment extends BaseFragment {
 						}
 						swapReview = null;
 						if (swapForm != null) swapForm.dialog.dismiss();
+						if (r.swap.to == ThorAsset.BTC
+								&& r.swap.toWalletId.equals(bitcoinDestinationWallet)
+								&& bitcoinDestinationIndex >= 0) {
+							vaultModel.noteSwapDestinationUsed(
+									bitcoinDestinationWallet,
+									bitcoinDestinationIndex);
+							bitcoinDestinationIndex = -1;
+						}
 						swapModel.confirm(r, credential, walletPassword);
 					}
 

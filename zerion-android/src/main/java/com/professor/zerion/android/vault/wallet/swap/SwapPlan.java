@@ -22,6 +22,7 @@ public final class SwapPlan {
 	public final ThorAffiliate.Route route;
 	public final String fromWalletId;
 	public final String toWalletId;
+	@Nullable
 	public final EthAddress sender;
 	public final ThorAsset from;
 	public final ThorAsset to;
@@ -42,7 +43,8 @@ public final class SwapPlan {
 	public final ThorAffiliate.Fee affiliate;
 
 	public SwapPlan(ThorAffiliate.Route route, String fromWalletId,
-			String toWalletId, EthAddress sender, ThorAsset from, ThorAsset to,
+			String toWalletId, @Nullable EthAddress sender, ThorAsset from,
+			ThorAsset to,
 			BigInteger amountNative, BigInteger amount1e8, String destination,
 			String memo, String vault, @Nullable EthAddress router, long expiry,
 			BigInteger limit, BigInteger lowerExpectedOut,
@@ -52,6 +54,7 @@ public final class SwapPlan {
 				|| amountNative.signum() <= 0 || amount1e8.signum() <= 0
 				|| limit.signum() <= 0 || expiry <= 0 || memo.isEmpty()
 				|| vault.isEmpty() || (from.onEthereum() != (router != null))
+				|| (from.onEthereum() != (sender != null))
 				|| outboundFee.signum() < 0) {
 			throw new IllegalArgumentException("swap plan");
 		}
@@ -109,7 +112,8 @@ public final class SwapPlan {
 		text(buf, route.name());
 		text(buf, fromWalletId);
 		text(buf, toWalletId);
-		field(buf, sender.bytes());
+		EthAddress s = sender;
+		field(buf, s == null ? new byte[0] : s.bytes());
 		text(buf, from.pool());
 		text(buf, to.pool());
 		text(buf, amountNative.toString());

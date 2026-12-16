@@ -32,7 +32,8 @@ public final class SwapException extends Exception {
 		STORAGE_FAILED,
 		REVIEW_AGAIN,
 		EXPIRY_TOO_FAR,
-		JOURNAL_FULL
+		JOURNAL_FULL,
+		FEE_RATE_TOO_LOW
 	}
 
 	private final Reason reason;
