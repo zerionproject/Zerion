@@ -324,10 +324,14 @@ public class BtcWallet {
 		setFallbacks(s, b);
 	}
 
+	private final java.util.concurrent.atomic.AtomicLong endpointsGeneration =
+			new java.util.concurrent.atomic.AtomicLong();
+
 	public void setFallbacks(List<ElectrumEndpoint> scanFbs,
 			List<ElectrumEndpoint> broadcastFbs) {
 		this.scanFallbacks = new ArrayList<>(scanFbs);
 		this.broadcastFallbacks = new ArrayList<>(broadcastFbs);
+		endpointsGeneration.incrementAndGet();
 	}
 
 	public void updateEndpoints(ElectrumEndpoint scan,
@@ -335,6 +339,7 @@ public class BtcWallet {
 			List<ElectrumEndpoint> broadcastFbs) {
 		this.scanEndpoint = scan;
 		this.broadcastEndpoint = broadcast;
+		endpointsGeneration.incrementAndGet();
 		setFallbacks(scanFbs, broadcastFbs);
 		setFeeCheckEndpoint(broadcast);
 		invalidateCachedScan();
@@ -529,6 +534,7 @@ public class BtcWallet {
 	public int stopWaiting(String txid) throws IOException {
 		PendingTx p = null;
 		String proofKey;
+		long endpointsThen;
 		List<String> mustAsk = new ArrayList<>();
 		synchronized (this) {
 			requireOpen();
@@ -556,6 +562,7 @@ public class BtcWallet {
 				throw new IOException(ERR_CANNOT_STOP_WAITING);
 			}
 			proofKey = lastUnspentHost;
+			endpointsThen = endpointsGeneration.get();
 			String accepting = acceptingKey(p);
 			if (accepting.isEmpty()) {
 				mustAsk.addAll(configuredKeys());
@@ -589,8 +596,12 @@ public class BtcWallet {
 				}
 				throw new IOException(ERR_CHECK_LATER);
 			}
-			if (!proofKey.equals(lastUnspentHost)
-					|| !provesUnspent(fresh, clock.now())) {
+			long now = clock.now();
+			if (endpointsGeneration.get() != endpointsThen
+					|| fresh.firstSeenAt <= 0 || now < fresh.firstSeenAt
+					|| now - fresh.firstSeenAt < STOP_WAITING_AFTER_MS
+					|| !proofKey.equals(lastUnspentHost)
+					|| !provesUnspent(fresh, now)) {
 				throw new IOException(ERR_CHECK_LATER);
 			}
 			try {
@@ -620,7 +631,37 @@ public class BtcWallet {
 	}
 
 	static String keyOf(ElectrumEndpoint ep) {
-		return ep.host.toLowerCase(java.util.Locale.ROOT) + ":" + ep.port;
+		String h = bareHost(ep.host);
+		return (h.indexOf(':') >= 0 ? "[" + h + "]" : h) + ":" + ep.port;
+	}
+
+	static String bareHost(String host) {
+		String h = host.trim().toLowerCase(java.util.Locale.ROOT);
+		if (h.length() >= 2 && h.startsWith("[") && h.endsWith("]")) {
+			h = h.substring(1, h.length() - 1);
+		}
+		return h;
+	}
+
+	static String[] splitStoredHost(String stored) {
+		String s = stored.trim().toLowerCase(java.util.Locale.ROOT);
+		if (s.startsWith("[")) {
+			int close = s.indexOf(']');
+			if (close < 2) return new String[]{"", ""};
+			String name = s.substring(1, close);
+			String rest = s.substring(close + 1);
+			if (rest.isEmpty()) return new String[]{name, ""};
+			if (rest.startsWith(":") && isPort(rest.substring(1))) {
+				return new String[]{name, rest.substring(1)};
+			}
+			return new String[]{"", ""};
+		}
+		int first = s.indexOf(':');
+		int last = s.lastIndexOf(':');
+		if (first > 0 && first == last && isPort(s.substring(last + 1))) {
+			return new String[]{s.substring(0, last), s.substring(last + 1)};
+		}
+		return new String[]{s, ""};
 	}
 
 	private Set<String> configuredKeys() {
@@ -632,14 +673,16 @@ public class BtcWallet {
 	}
 
 	private String acceptingKey(PendingTx p) {
-		String stored = p.broadcastHost.trim().toLowerCase(java.util.Locale.ROOT);
-		if (stored.isEmpty()) return "";
-		int colon = stored.lastIndexOf(':');
-		if (colon > 0 && isPort(stored.substring(colon + 1))) return stored;
+		String[] stored = splitStoredHost(p.broadcastHost);
+		String name = stored[0];
+		if (name.isEmpty()) return "";
+		if (!stored[1].isEmpty()) {
+			return (name.indexOf(':') >= 0 ? "[" + name + "]" : name) + ":"
+					+ Integer.parseInt(stored[1]);
+		}
 		Set<String> keys = new java.util.LinkedHashSet<>();
 		for (ElectrumEndpoint ep : otherCandidates()) {
-			if (ep != null && ep.host.toLowerCase(java.util.Locale.ROOT)
-					.equals(stored)) {
+			if (ep != null && bareHost(ep.host).equals(name)) {
 				keys.add(keyOf(ep));
 			}
 		}

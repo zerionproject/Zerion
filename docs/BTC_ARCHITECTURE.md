@@ -130,7 +130,9 @@ server and electrum.blockstream.info), three misses spread over at least 30
 minutes and seen for at least 30 minutes lead to a check on that other host; a
 not found there makes the record FAILED. That check runs outside the scan lock,
 at most once every ten minutes per record, and writes only if the record is
-unchanged. A wallet with no server on a different host (the direct setup, where
+unchanged. This automatic check compares host names only: two ports on the
+same host are not independent servers, so they count as one host and the 24
+hour rule applies. A wallet with no server on a different host (the direct setup, where
 electrum.blockstream.info is the only host) fails a record after three misses
 spread over at least 24 hours. When a different host is set up but cannot
 answer, the coins stay held. A payment that is not confirmed yet (broadcasting,
@@ -139,15 +141,19 @@ for this payment") one hour after the app first saw it, after a warning that it
 could pay twice if it still goes through and the wallets PIN or password. The
 record keeps the server that took the broadcast, by host name and port (a
 record that has only a host name counts as that server when exactly one
-configured server has that name). The app scans first. The wallet then needs
+configured server has that name; a bare IPv6 address is a name, and a port
+needs the [address]:port form). A payment whose server has been removed from
+the settings stays held until that server is added back or the miss rules
+resolve it. The app scans first. The wallet then needs
 that scan (at most ten minutes old) to show every input of the payment still
 unspent, and either the scan came from the server that took the broadcast or
 that server answers not found for the payment. A record without a known
 server needs a not found from every configured server, including the one that
 gave the scan, even when only one server is configured. These checks run
 outside the wallet lock; the wallet then takes its lock again, reads the record
-again and releases it only if its state, misses and server are unchanged and
-the proof still holds. If a server cannot be reached or answers with any other
+again and releases it only if its state, misses and server are unchanged, the
+configured servers are unchanged, the hour since the app first saw it still
+holds and the proof still holds. If a server cannot be reached or answers with any other
 error, the app asks to try again later. If a server still has the payment, or
 the record was seen, settled or freed meanwhile, nothing is written and the app
 says the payment was already resolved or released. A payment with a spent
