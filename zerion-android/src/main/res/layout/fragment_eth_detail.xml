@@ -161,6 +161,15 @@
 						app:icon="@drawable/ic_refresh"
 						app:iconTint="?attr/zerionColorAccentIcon" />
 
+					<com.google.android.material.button.MaterialButton
+						android:id="@+id/eth_btn_swap"
+						style="@style/Zerion.Button.Text"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginHorizontal="4dp"
+						android:minHeight="48dp"
+						android:text="@string/eth_swap_button" />
+
 				</LinearLayout>
 
 			</LinearLayout>

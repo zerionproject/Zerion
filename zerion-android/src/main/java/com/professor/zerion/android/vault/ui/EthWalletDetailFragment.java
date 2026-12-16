@@ -49,6 +49,9 @@ import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
 import com.professor.zerion.android.vault.wallet.eth.EthTokens;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
+import com.professor.zerion.android.vault.wallet.swap.SwapJournal;
+import com.professor.zerion.android.vault.wallet.swap.ThorEndpoints;
+import com.professor.zerion.android.vault.wallet.swap.ThorSwapService;
 
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
@@ -80,6 +83,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 	ViewModelProvider.Factory viewModelFactory;
 
 	private EthViewModel viewModel;
+	private EthSwapViewModel swapModel;
 	private String walletId = "";
 	private String walletName = "";
 	private boolean hasPassword;
@@ -104,6 +108,17 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private String reviewPasted;
 	private int viewGeneration;
 	private final List<Dialog> trackedDialogs = new ArrayList<>();
+	@Nullable
+	private VaultSecureScreen swapForm;
+	@Nullable
+	private EthSwapScreens.Review swapReview;
+	@Nullable
+	private AlertDialog swapHistory;
+	private boolean swapFormRequested;
+	private boolean swapSettingsRequested;
+	private boolean swapHistoryRequested;
+	private boolean swapQuotePending;
+	private boolean swapSavePending;
 
 	private final ActivityResultLauncher<Intent> scanLauncher =
 			registerForActivityResult(
@@ -155,6 +170,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 			@Nullable ViewGroup container, @Nullable Bundle state) {
 		viewModel = new ViewModelProvider(requireActivity(), viewModelFactory)
 				.get(EthViewModel.class);
+		swapModel = new ViewModelProvider(requireActivity(), viewModelFactory)
+				.get(EthSwapViewModel.class);
 		Bundle args = getArguments();
 		if (args != null) {
 			walletId = args.getString(ARG_ID, "");
@@ -182,6 +199,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 				x -> viewModel.checkSender(walletId));
 		v.findViewById(R.id.eth_btn_refresh).setOnClickListener(
 				x -> viewModel.refresh(walletId));
+		v.findViewById(R.id.eth_btn_swap).setOnClickListener(
+				x -> requestSwap());
 		observe();
 		return v;
 	}
@@ -201,6 +220,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 	public void onStop() {
 		viewModel.stopPolling();
 		closeReview();
+		closeSwapReview();
 		super.onStop();
 	}
 
@@ -224,6 +244,23 @@ public class EthWalletDetailFragment extends BaseFragment {
 		sendScreen = null;
 		formPasted = null;
 		reviewPasted = null;
+		closeSwapReview();
+		swapForm = null;
+		swapHistory = null;
+		swapFormRequested = false;
+		swapSettingsRequested = false;
+		swapHistoryRequested = false;
+		swapQuotePending = false;
+		swapSavePending = false;
+	}
+
+	private void closeSwapReview() {
+		EthSwapScreens.Review r = swapReview;
+		swapReview = null;
+		if (r != null && r.isOpen()) {
+			r.close();
+			swapModel.discard();
+		}
 	}
 
 	private void closeReview() {
@@ -263,10 +300,9 @@ public class EthWalletDetailFragment extends BaseFragment {
 				this::renderBalances);
 		viewModel.getHistory().observe(getViewLifecycleOwner(),
 				this::renderHistory);
-		viewModel.getBusy().observe(getViewLifecycleOwner(), busy -> {
-			if (busy != null && busy) showBusy();
-			else dismissBusy();
-		});
+		viewModel.getBusy().observe(getViewLifecycleOwner(), busy -> updateBusy());
+		swapModel.getBusy().observe(getViewLifecycleOwner(), busy -> updateBusy());
+		observeSwaps();
 		viewModel.getError().observe(getViewLifecycleOwner(), ev -> {
 			Integer res = ev == null ? null : ev.getIfNotHandled();
 			if (res == null) return;
@@ -349,6 +385,200 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 	}
 
+	private void updateBusy() {
+		Boolean a = viewModel.getBusy().getValue();
+		Boolean b = swapModel.getBusy().getValue();
+		if ((a != null && a) || (b != null && b)) showBusy();
+		else dismissBusy();
+	}
+
+	private void observeSwaps() {
+		swapModel.getError().observe(getViewLifecycleOwner(), ev -> {
+			Integer res = ev == null ? null : ev.getIfNotHandled();
+			if (res == null) return;
+			swapQuotePending = false;
+			swapFormRequested = false;
+			swapSettingsRequested = false;
+			swapHistoryRequested = false;
+			swapSavePending = false;
+			showError(res);
+		});
+		swapModel.getSettings().observe(getViewLifecycleOwner(), s -> {
+			if (s == null) return;
+			if (swapSavePending) {
+				swapSavePending = false;
+				toast(getString(R.string.eth_swap_saved));
+				return;
+			}
+			if (swapSettingsRequested) {
+				swapSettingsRequested = false;
+				swapFormRequested = false;
+				openSwapSettings(s);
+				return;
+			}
+			if (!swapFormRequested) return;
+			swapFormRequested = false;
+			if (s.usable()) openSwapForm();
+			else openSwapSettings(s);
+		});
+		swapModel.getReview().observe(getViewLifecycleOwner(), ev -> {
+			ThorSwapService.Review r = ev == null ? null : ev.getIfNotHandled();
+			if (r != null) showSwapReview(r);
+		});
+		swapModel.getSent().observe(getViewLifecycleOwner(), ev -> {
+			ThorSwapService.Sent s = ev == null ? null : ev.getIfNotHandled();
+			if (s != null) showSwapResult(s);
+		});
+		swapModel.getRecords().observe(getViewLifecycleOwner(), list -> {
+			if (list == null) return;
+			boolean open = swapHistory != null && swapHistory.isShowing();
+			if (!swapHistoryRequested && !open) return;
+			swapHistoryRequested = false;
+			if (open) swapHistory.dismiss();
+			showSwapHistory(list);
+		});
+	}
+
+	private void requestSwap() {
+		if (!walletOpen()) {
+			leave();
+			return;
+		}
+		if (swapQuotePending || (swapReview != null && swapReview.isOpen())) {
+			toast(getString(R.string.eth_review_busy));
+			return;
+		}
+		swapFormRequested = true;
+		viewModel.loadWallets();
+		swapModel.loadSettings();
+	}
+
+	private void requestSwapSettings() {
+		swapSettingsRequested = true;
+		swapModel.loadSettings();
+	}
+
+	private void requestSwapHistory() {
+		swapHistoryRequested = true;
+		swapModel.loadRecords(walletId);
+	}
+
+	private void openSwapSettings(ThorEndpoints current) {
+		if (!walletOpen()) {
+			leave();
+			return;
+		}
+		track(EthSwapScreens.openSettings(requireContext(), current, next -> {
+			swapSavePending = true;
+			swapModel.saveSettings(next);
+		}).dialog).show();
+	}
+
+	private void openSwapForm() {
+		if (!walletOpen()) {
+			leave();
+			return;
+		}
+		VaultSecureScreen screen = EthSwapScreens.openForm(requireContext(),
+				walletId, this::swapWallets, shownAssets(),
+				viewModel.getBalances().getValue(), request -> {
+					if (swapQuotePending
+							|| (swapReview != null && swapReview.isOpen())) {
+						toast(getString(R.string.eth_review_busy));
+						return;
+					}
+					swapQuotePending = true;
+					swapModel.quote(request);
+				});
+		swapForm = screen;
+		screen.dialog.setOnDismissListener(d -> {
+			if (swapForm == screen) swapForm = null;
+		});
+		track(screen.dialog).show();
+	}
+
+	private List<EthViewModel.WalletItem> swapWallets() {
+		List<EthViewModel.WalletItem> wallets = new ArrayList<>();
+		List<EthViewModel.WalletItem> known = viewModel.getWallets().getValue();
+		if (known != null) wallets.addAll(known);
+		boolean found = false;
+		for (EthViewModel.WalletItem w : wallets) {
+			if (w.id.equals(walletId)) found = true;
+		}
+		if (!found) {
+			wallets.add(0, new EthViewModel.WalletItem(walletId, walletName,
+					hasPassword));
+		}
+		return wallets;
+	}
+
+	private void showSwapReview(ThorSwapService.Review r) {
+		swapQuotePending = false;
+		if (!walletOpen() || swapForm == null || !swapForm.dialog.isShowing()
+				|| (swapReview != null && swapReview.isOpen())
+				|| !r.swap.fromWalletId.equals(walletId)) {
+			swapModel.discard();
+			return;
+		}
+		EthSwapScreens.Review[] self = new EthSwapScreens.Review[1];
+		EthSwapScreens.Review made = EthSwapScreens.openReview(requireContext(), r,
+				hasPassword, viewModel.credentialIsPin(),
+				new EthSwapScreens.ReviewHost() {
+					@Override
+					public void confirm(char[] credential,
+							@Nullable char[] walletPassword) {
+						if (swapReview != self[0]) {
+							Arrays.fill(credential, '\0');
+							if (walletPassword != null) {
+								Arrays.fill(walletPassword, '\0');
+							}
+							return;
+						}
+						swapReview = null;
+						if (swapForm != null) swapForm.dialog.dismiss();
+						swapModel.confirm(r, credential, walletPassword);
+					}
+
+					@Override
+					public void cancelled() {
+						if (swapReview == self[0]) swapReview = null;
+						swapModel.discard();
+					}
+				});
+		self[0] = made;
+		swapReview = made;
+		track(made.dialog).show();
+	}
+
+	private void showSwapResult(ThorSwapService.Sent s) {
+		StringBuilder sb = new StringBuilder(getString(resultBody(s.result)));
+		for (byte[] h : s.result.txHashes()) {
+			sb.append("\n\n").append(EthText.hash(h));
+		}
+		if (s.result.anySent()) {
+			sb.append("\n\n").append(getString(R.string.eth_swap_result_track));
+		}
+		track(new SecureAlertDialogBuilder(requireContext())
+				.setTitle(resultTitle(s.result))
+				.setMessage(sb.toString())
+				.setPositiveButton(android.R.string.ok, null)
+				.create()).show();
+		viewModel.refresh(walletId);
+	}
+
+	private void showSwapHistory(List<SwapJournal.Record> records) {
+		AlertDialog d = EthSwapScreens.history(requireContext(), records,
+				() -> {
+					swapHistoryRequested = true;
+					swapModel.refreshStatus(walletId);
+				});
+		swapHistory = d;
+		d.setOnDismissListener(x -> {
+			if (swapHistory == d) swapHistory = null;
+		});
+		track(d).show();
+	}
+
 	private void showError(@StringRes int res) {
 		if (!isAdded()) return;
 		if (res == R.string.eth_error_send_node
@@ -358,6 +588,16 @@ public class EthWalletDetailFragment extends BaseFragment {
 					.setMessage(res)
 					.setPositiveButton(R.string.eth_nodes_title,
 							(d, w) -> openNodeSettings())
+					.setNegativeButton(android.R.string.cancel, null)
+					.create()).show();
+			return;
+		}
+		if (res == R.string.eth_swap_error_off
+				|| res == R.string.eth_swap_error_two_sources) {
+			track(new SecureAlertDialogBuilder(requireContext())
+					.setMessage(res)
+					.setPositiveButton(R.string.eth_swap_settings,
+							(d, w) -> requestSwapSettings())
 					.setNegativeButton(android.R.string.cancel, null)
 					.create()).show();
 			return;
@@ -843,6 +1083,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 				.title(walletName)
 				.action(R.drawable.ic_settings, R.string.eth_nodes_title,
 						this::openNodeSettings)
+				.action(R.drawable.ic_settings, R.string.eth_swap_settings,
+						this::requestSwapSettings)
+				.action(R.drawable.ic_call_made, R.string.eth_swap_history,
+						this::requestSwapHistory)
 				.action(R.drawable.ic_key, R.string.eth_show_phrase,
 						this::askPhrase)
 				.action(R.drawable.ic_edit, R.string.eth_rename,

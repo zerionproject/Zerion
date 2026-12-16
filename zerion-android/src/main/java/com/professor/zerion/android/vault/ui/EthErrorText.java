@@ -4,6 +4,7 @@ import androidx.annotation.StringRes;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
+import com.professor.zerion.android.vault.wallet.swap.SwapException;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
@@ -17,6 +18,9 @@ final class EthErrorText {
 	static int messageFor(Throwable t) {
 		if (t instanceof EthWalletException) {
 			return messageFor(((EthWalletException) t).reason());
+		}
+		if (t instanceof SwapException) {
+			return messageFor(((SwapException) t).reason());
 		}
 		if (t instanceof SecurityException) return R.string.eth_error_wrong_password;
 		if (t instanceof IllegalArgumentException) return R.string.eth_error_input;
@@ -110,6 +114,64 @@ final class EthErrorText {
 				return R.string.eth_error_migration_pending;
 			default:
 				return R.string.eth_error_generic;
+		}
+	}
+
+	@StringRes
+	static int messageFor(SwapException.Reason reason) {
+		switch (reason) {
+			case SWAPS_OFF:
+				return R.string.eth_swap_error_off;
+			case NEED_TWO_SOURCES:
+				return R.string.eth_swap_error_two_sources;
+			case ROUTE_DISABLED:
+				return R.string.eth_swap_error_route;
+			case UNSUPPORTED_PAIR:
+				return R.string.eth_swap_error_pair;
+			case INVALID_AMOUNT:
+				return R.string.eth_error_amount;
+			case INVALID_TOLERANCE:
+				return R.string.eth_swap_error_tolerance;
+			case UNREACHABLE:
+				return R.string.eth_swap_error_unreachable;
+			case UNKNOWN_WARNING:
+				return R.string.eth_swap_error_warning;
+			case HALTED:
+				return R.string.eth_swap_error_halted;
+			case CHAIN_STALLED:
+				return R.string.eth_swap_error_stalled;
+			case VAULT_UNCONFIRMED:
+				return R.string.eth_swap_error_vault;
+			case ROUTER_UNVERIFIED:
+				return R.string.eth_swap_error_router;
+			case PRICES_DISAGREE:
+				return R.string.eth_swap_error_disagree;
+			case EXPIRED:
+				return R.string.eth_swap_error_expired;
+			case BELOW_MINIMUM:
+				return R.string.eth_swap_error_minimum;
+			case FEES_TOO_HIGH:
+				return R.string.eth_swap_error_fees;
+			case AFFILIATE_MISMATCH:
+				return R.string.eth_swap_error_affiliate;
+			case MEMO_MISMATCH:
+				return R.string.eth_swap_error_memo;
+			case MEMO_TOO_LONG:
+				return R.string.eth_swap_error_memo_long;
+			case POOL_UNAVAILABLE:
+				return R.string.eth_swap_error_pool;
+			case SIZE_LIMIT:
+				return R.string.eth_swap_error_size;
+			case PRICE_OUT_OF_DATE:
+				return R.string.eth_swap_error_out_of_date;
+			case DESTINATION_INVALID:
+				return R.string.eth_swap_error_destination;
+			case STORAGE_FAILED:
+				return R.string.eth_error_storage;
+			case REVIEW_AGAIN:
+				return R.string.eth_error_review_again;
+			default:
+				return R.string.eth_swap_error_malformed;
 		}
 	}
 
