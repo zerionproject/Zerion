@@ -484,6 +484,35 @@ public final class EthWalletManager {
 		return plan;
 	}
 
+	public EthAddress storedAddress(String walletId) throws Exception {
+		requireSection();
+		record(walletId);
+		EthAddress a = settings.address(walletId);
+		if (a == null) {
+			throw new EthWalletException(
+					EthWalletException.Reason.ADDRESS_MISMATCH);
+		}
+		return a;
+	}
+
+	public byte[] code(String walletId, EthAddress address)
+			throws EthWalletException {
+		EthWallet w = wallet(walletId);
+		health.retryUnreachable();
+		return w.code(address);
+	}
+
+	public EthSendPlan prepareRouterDeposit(String walletId,
+			EthWallet.RouterDeposit deposit) throws EthWalletException {
+		EthSendPlan plan = wallet(walletId).prepareRouterDeposit(deposit);
+		requireDistinctSender(walletId);
+		return plan;
+	}
+
+	public void dropAuthorization() {
+		gate.invalidateActive();
+	}
+
 	public EthSendPlan prepareSpeedUp(String walletId, byte[] txHash)
 			throws EthWalletException {
 		EthSendPlan plan = wallet(walletId).prepareSpeedUp(txHash);

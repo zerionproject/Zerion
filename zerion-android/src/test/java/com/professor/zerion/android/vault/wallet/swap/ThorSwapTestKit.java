@@ -1,0 +1,105 @@
+package com.professor.zerion.android.vault.wallet.swap;
+
+import com.professor.zerion.android.vault.wallet.eth.EthAddress;
+import com.professor.zerion.android.vault.wallet.eth.EthSendGate;
+import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
+import com.professor.zerion.android.vault.wallet.eth.EthSwapRig;
+import com.professor.zerion.android.vault.wallet.eth.EthWallet;
+import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
+import com.professor.zerion.android.vault.wallet.eth.Keccak;
+
+import java.math.BigInteger;
+import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicLong;
+
+import javax.annotation.Nullable;
+
+public final class ThorSwapTestKit {
+
+	public static final String TARGET = "target";
+	public static final char[] CREDENTIAL = {'2', '4', '6', '8'};
+
+	public final EthSwapRig rig = new EthSwapRig();
+	public final ThorSwapService service;
+	private final ThorFake net = new ThorFake();
+	private final AtomicLong mono = new AtomicLong(50_000L);
+
+	public ThorSwapTestKit() throws Exception {
+		byte[] code = {0x60, (byte) 0x80, 0x60, 0x40};
+		rig.setCode(EthSwapRig.ROUTER, code);
+		long wall = System.currentTimeMillis();
+		net.a.expiry = wall / 1000L + 900L;
+		net.b.expiry = wall / 1000L + 900L;
+		service = new ThorSwapService(wallets(), rig.store(), rig.vault(), net,
+				() -> wall, mono::get, ms -> {
+				}, Keccak.hash(code), false);
+		new ThorEndpoints(true, ThorFake.A, ThorFake.B).save(rig.store());
+	}
+
+	public ThorSwapService.Request ethToUsdt() {
+		return new ThorSwapService.Request(rig.walletId(), ThorAsset.ETH,
+				new BigInteger("100000000000000000"), TARGET, ThorAsset.USDT, 100);
+	}
+
+	public void moveOn() {
+		net.a.height++;
+		net.b.height++;
+		mono.addAndGet(1_000L);
+	}
+
+	public int requests() {
+		return net.urls.size();
+	}
+
+	private ThorSwapService.Wallets wallets() {
+		return new ThorSwapService.Wallets() {
+			@Override
+			public boolean sectionOpen() {
+				return rig.vault().isUnlocked();
+			}
+
+			@Override
+			public EthAddress storedAddress(String walletId)
+					throws EthWalletException {
+				if (walletId.equals(rig.walletId())) return EthSwapRig.OWN;
+				if (walletId.equals(TARGET)) return EthSwapRig.DEST;
+				throw new EthWalletException(
+						EthWalletException.Reason.SESSION_INVALIDATED);
+			}
+
+			@Override
+			public byte[] code(String walletId, EthAddress address)
+					throws EthWalletException {
+				return rig.code(address);
+			}
+
+			@Override
+			public EthSendPlan prepareRouterDeposit(String walletId,
+					EthWallet.RouterDeposit deposit) throws EthWalletException {
+				return rig.prepareRouterDeposit(deposit);
+			}
+
+			@Override
+			public EthSendGate.Authorization authorize(EthSendPlan plan,
+					char[] credential, @Nullable char[] walletPassword)
+					throws EthWalletException {
+				if (!Arrays.equals(credential, CREDENTIAL)) {
+					throw new EthWalletException(
+							EthWalletException.Reason.WRONG_PASSWORD);
+				}
+				return rig.authorize(plan);
+			}
+
+			@Override
+			public EthWallet.SendResult send(EthSendGate.Authorization auth,
+					EthSendPlan plan) throws EthWalletException {
+				return rig.send(auth, plan);
+			}
+
+			@Override
+			public void dropAuthorization() {
+				rig.dropAuthorization();
+			}
+		};
+	}
+}

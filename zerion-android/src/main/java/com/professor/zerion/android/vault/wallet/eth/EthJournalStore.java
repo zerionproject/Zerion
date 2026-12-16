@@ -18,6 +18,7 @@ public final class EthJournalStore {
 
 	public static final String JOURNAL_ITEM = "ETHJ";
 	public static final String HISTORY_ITEM = "ETHH";
+	public static final String SWAP_ITEM = "SWAPJ";
 
 	public enum Kind {
 		ABSENT,
@@ -137,11 +138,51 @@ public final class EthJournalStore {
 		}
 	}
 
+	@Nullable
+	public byte[] readSwaps(String walletId) throws EthWalletException {
+		try {
+			return quietly(() -> store.readWalletSecret(walletId, SWAP_ITEM));
+		} catch (Exception e) {
+			throw new EthWalletException(
+					EthWalletException.Reason.JOURNAL_UNREADABLE);
+		}
+	}
+
+	public void writeSwapsDurably(String walletId, byte[] value)
+			throws EthWalletException {
+		synchronized (lockFor(walletId)) {
+			if (!recordExists(walletId)) {
+				throw new EthWalletException(
+						EthWalletException.Reason.STORAGE_FAILED);
+			}
+			byte[] back = null;
+			try {
+				quietly(() -> {
+					store.writeWalletSecret(walletId, SWAP_ITEM, value);
+					return null;
+				});
+				back = quietly(() -> store.readWalletSecret(walletId, SWAP_ITEM));
+				if (back == null || !Arrays.equals(back, value)) {
+					throw new EthWalletException(
+							EthWalletException.Reason.STORAGE_FAILED);
+				}
+			} catch (EthWalletException e) {
+				throw e;
+			} catch (Exception e) {
+				throw new EthWalletException(
+						EthWalletException.Reason.STORAGE_FAILED);
+			} finally {
+				if (back != null) Arrays.fill(back, (byte) 0);
+			}
+		}
+	}
+
 	public void remove(String walletId) throws Exception {
 		synchronized (lockFor(walletId)) {
 			quietly(() -> {
 				store.removeWalletSecret(walletId, JOURNAL_ITEM);
 				store.removeWalletSecret(walletId, HISTORY_ITEM);
+				store.removeWalletSecret(walletId, SWAP_ITEM);
 				return null;
 			});
 		}
@@ -183,7 +224,7 @@ public final class EthJournalStore {
 
 	private void transferLocked(String oldId, String newId, boolean removeOld)
 			throws EthWalletException {
-		String[] items = {JOURNAL_ITEM, HISTORY_ITEM};
+		String[] items = {JOURNAL_ITEM, HISTORY_ITEM, SWAP_ITEM};
 		try {
 			for (String item : items) {
 				byte[] value = quietly(() -> store.readWalletSecret(oldId, item));

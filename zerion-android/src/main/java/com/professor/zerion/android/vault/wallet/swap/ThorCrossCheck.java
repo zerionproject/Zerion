@@ -1,0 +1,246 @@
+package com.professor.zerion.android.vault.wallet.swap;
+
+import com.professor.zerion.android.vault.wallet.eth.EthAddress;
+
+import org.briarproject.nullsafety.NotNullByDefault;
+
+import java.math.BigInteger;
+
+import javax.annotation.Nullable;
+
+@NotNullByDefault
+public final class ThorCrossCheck {
+
+	public static final long MAX_HEIGHT_GAP = 2;
+	public static final int AGREEMENT_BPS = 150;
+	public static final long MIN_EXPIRY_SECONDS = 300;
+	public static final long CLOSE_BEFORE_EXPIRY_SECONDS = 60;
+	public static final int MAX_TOTAL_BPS = 500;
+	public static final int LOW_LIQUIDITY_BPS = 100;
+	public static final BigInteger SIZE_LIMIT_USD_1E8 =
+			BigInteger.valueOf(5_000L).multiply(BigInteger.valueOf(100_000_000L));
+	public static final int POOL_SHARE_DIVISOR = 100;
+	private static final BigInteger BPS = BigInteger.valueOf(10_000);
+	private static final BigInteger E8 = BigInteger.valueOf(100_000_000L);
+
+	public static final class Checked {
+
+		public final ThorClient.QuoteRequest request;
+		public final ThorQuote quoteA;
+		public final ThorQuote quoteB;
+		public final BigInteger lowerOut;
+		public final ThorMemo memo;
+		public final long expiry;
+		public final String vault;
+		@Nullable
+		public final EthAddress router;
+		public final long heightA;
+		public final long heightB;
+		public final boolean lowLiquidity;
+
+		Checked(ThorClient.QuoteRequest request, ThorQuote quoteA,
+				ThorQuote quoteB, BigInteger lowerOut, ThorMemo memo,
+				long expiry, String vault, @Nullable EthAddress router,
+				long heightA, long heightB, boolean lowLiquidity) {
+			this.request = request;
+			this.quoteA = quoteA;
+			this.quoteB = quoteB;
+			this.lowerOut = lowerOut;
+			this.memo = memo;
+			this.expiry = expiry;
+			this.vault = vault;
+			this.router = router;
+			this.heightA = heightA;
+			this.heightB = heightB;
+			this.lowLiquidity = lowLiquidity;
+		}
+	}
+
+	private ThorCrossCheck() {
+	}
+
+	public static Checked check(ThorClient.QuoteRequest req,
+			ThorClient.Snapshot a, ThorClient.Snapshot b, long nowSec)
+			throws SwapException {
+		if (a.endpoint.url.equals(b.endpoint.url)
+				|| a.endpoint.sameOperator(b.endpoint)) {
+			throw fail(SwapException.Reason.NEED_TWO_SOURCES);
+		}
+		ThorQuote qa = a.quote;
+		ThorQuote qb = b.quote;
+		ThorPools pa = a.pools;
+		ThorPools pb = b.pools;
+		if (qa == null || qb == null || pa == null || pb == null) {
+			throw fail(SwapException.Reason.MALFORMED);
+		}
+		requireRunning(a, req.from, req.to);
+		requireRunning(b, req.from, req.to);
+		if (Math.abs(a.height - b.height) > MAX_HEIGHT_GAP) {
+			throw fail(SwapException.Reason.CHAIN_STALLED);
+		}
+		String vault = qa.inboundAddress;
+		requireVault(a, req.from, vault);
+		requireVault(b, req.from, vault);
+		EthAddress router = null;
+		if (req.from.onEthereum()) {
+			router = qa.router;
+			if (router == null || !router.equals(qb.router)
+					|| !router.equals(inboundRouter(a))
+					|| !router.equals(inboundRouter(b))
+					|| !ThorRouter.allowed(router)) {
+				throw fail(SwapException.Reason.ROUTER_UNVERIFIED);
+			}
+		}
+		if (qa.expectedOut.signum() <= 0 || qb.expectedOut.signum() <= 0) {
+			throw fail(SwapException.Reason.PRICES_DISAGREE);
+		}
+		BigInteger diff = qa.expectedOut.subtract(qb.expectedOut).abs();
+		if (diff.multiply(BPS).compareTo(qa.expectedOut.multiply(
+				BigInteger.valueOf(AGREEMENT_BPS))) > 0) {
+			throw fail(SwapException.Reason.PRICES_DISAGREE);
+		}
+		BigInteger lower = qa.expectedOut.min(qb.expectedOut);
+		requireFees(qa, req);
+		requireFees(qb, req);
+		BigInteger minIn = qa.recommendedMin.max(qb.recommendedMin);
+		BigInteger dust = qa.dustThreshold.max(qb.dustThreshold);
+		if (req.amount1e8.compareTo(minIn) < 0
+				|| req.amount1e8.compareTo(dust) <= 0) {
+			throw fail(SwapException.Reason.BELOW_MINIMUM);
+		}
+		if (qa.expiry < nowSec + MIN_EXPIRY_SECONDS
+				|| qb.expiry < nowSec + MIN_EXPIRY_SECONDS) {
+			throw fail(SwapException.Reason.EXPIRED);
+		}
+		requirePools(pa, req);
+		requirePools(pb, req);
+		requireSize(req, pa, pb);
+		BigInteger limit = ThorMemo.limitFor(lower, req.toleranceBps);
+		ThorMemo memo = ThorMemo.build(req.from, req.to, req.destination,
+				limit, req.affiliate, pa.names());
+		if (!memo.assetField.equals(req.to.pool())
+				&& ThorMemoParser.suffixMatches(memo.assetField, pb.names())
+				!= 1) {
+			throw fail(SwapException.Reason.MEMO_MISMATCH);
+		}
+		if (memo.text.length() > ThorMemo.maxBytes(req.from)) {
+			throw fail(SwapException.Reason.MEMO_TOO_LONG);
+		}
+		ThorMemoParser.verifyOwn(memo, req.to);
+		ThorMemoParser.requireCompatible(qa.memo, memo, req.to);
+		ThorMemoParser.requireCompatible(qb.memo, memo, req.to);
+		boolean low = qa.slippageBps > LOW_LIQUIDITY_BPS
+				|| qb.slippageBps > LOW_LIQUIDITY_BPS;
+		return new Checked(req, qa, qb, lower, memo, qa.expiry, vault, router,
+				a.height, b.height, low);
+	}
+
+	public static void recheck(Checked c, ThorClient.Snapshot a,
+			ThorClient.Snapshot b, long nowSec) throws SwapException {
+		ThorClient.QuoteRequest req = c.request;
+		requireRunning(a, req.from, req.to);
+		requireRunning(b, req.from, req.to);
+		if (a.height <= c.heightA || b.height <= c.heightB
+				|| Math.abs(a.height - b.height) > MAX_HEIGHT_GAP) {
+			throw fail(SwapException.Reason.CHAIN_STALLED);
+		}
+		requireVault(a, req.from, c.vault);
+		requireVault(b, req.from, c.vault);
+		if (req.from.onEthereum()) {
+			EthAddress router = c.router;
+			if (router == null || !router.equals(inboundRouter(a))
+					|| !router.equals(inboundRouter(b))) {
+				throw fail(SwapException.Reason.ROUTER_UNVERIFIED);
+			}
+		}
+		if (c.expiry - nowSec < CLOSE_BEFORE_EXPIRY_SECONDS) {
+			throw fail(SwapException.Reason.EXPIRED);
+		}
+	}
+
+	static void requireRunning(ThorClient.Snapshot s, ThorAsset from,
+			ThorAsset to) throws SwapException {
+		for (String chain : new String[] {from.chain, to.chain}) {
+			ThorInbound.Entry e = s.inbound.get(chain);
+			if (e == null || e.stopped() || s.mimir.halted(chain)) {
+				throw fail(SwapException.Reason.HALTED);
+			}
+		}
+	}
+
+	private static void requireVault(ThorClient.Snapshot s, ThorAsset from,
+			String vault) throws SwapException {
+		if (!s.vaults.isActive(from.chain, vault)) {
+			throw fail(SwapException.Reason.VAULT_UNCONFIRMED);
+		}
+	}
+
+	@Nullable
+	private static EthAddress inboundRouter(ThorClient.Snapshot s) {
+		ThorInbound.Entry e = s.inbound.get(ThorAsset.CHAIN_ETH);
+		return e == null ? null : e.router;
+	}
+
+	private static void requireFees(ThorQuote q, ThorClient.QuoteRequest req)
+			throws SwapException {
+		if (q.totalBps > MAX_TOTAL_BPS) {
+			throw fail(SwapException.Reason.FEES_TOO_HIGH);
+		}
+		if (!q.feeAsset.equalsIgnoreCase(req.to.pool())) {
+			throw fail(SwapException.Reason.MALFORMED);
+		}
+		ThorAffiliate.Fee fee = req.affiliate;
+		if (fee == null) {
+			if (q.feeAffiliate.signum() != 0) {
+				throw fail(SwapException.Reason.AFFILIATE_MISMATCH);
+			}
+			return;
+		}
+		BigInteger gross = q.expectedOut.add(q.feeTotal);
+		BigInteger ceiling = gross.multiply(BigInteger.valueOf(fee.bps * 11L))
+				.divide(BigInteger.valueOf(10L));
+		if (q.feeAffiliate.signum() <= 0
+				|| q.feeAffiliate.multiply(BPS).compareTo(ceiling) > 0) {
+			throw fail(SwapException.Reason.AFFILIATE_MISMATCH);
+		}
+	}
+
+	private static void requirePools(ThorPools pools,
+			ThorClient.QuoteRequest req) throws SwapException {
+		for (ThorAsset asset : new ThorAsset[] {req.from, req.to}) {
+			ThorPools.Pool p = pools.get(asset);
+			if (p == null || !p.available()) {
+				throw fail(SwapException.Reason.POOL_UNAVAILABLE);
+			}
+		}
+	}
+
+	private static void requireSize(ThorClient.QuoteRequest req, ThorPools a,
+			ThorPools b) throws SwapException {
+		BigInteger limit = SIZE_LIMIT_USD_1E8;
+		BigInteger price = BigInteger.ZERO;
+		for (ThorPools pools : new ThorPools[] {a, b}) {
+			ThorPools.Pool src = pools.get(req.from);
+			ThorPools.Pool dst = pools.get(req.to);
+			if (src == null || dst == null || src.torPrice == null) {
+				throw fail(SwapException.Reason.SIZE_LIMIT);
+			}
+			BigInteger ls = src.liquidityUsd1e8();
+			BigInteger ld = dst.liquidityUsd1e8();
+			if (ls == null || ld == null) {
+				throw fail(SwapException.Reason.SIZE_LIMIT);
+			}
+			limit = limit.min(ls.min(ld).divide(
+					BigInteger.valueOf(POOL_SHARE_DIVISOR)));
+			price = price.max(src.torPrice);
+		}
+		BigInteger usd = req.amount1e8.multiply(price).divide(E8);
+		if (usd.compareTo(limit) > 0) {
+			throw fail(SwapException.Reason.SIZE_LIMIT);
+		}
+	}
+
+	private static SwapException fail(SwapException.Reason r) {
+		return new SwapException(r);
+	}
+}

@@ -1,0 +1,236 @@
+package com.professor.zerion.android.vault.wallet.swap;
+
+import com.professor.zerion.android.vault.wallet.eth.EthAddressGuard;
+import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
+import com.professor.zerion.android.vault.wallet.eth.EthNetworkSource;
+
+import java.math.BigInteger;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
+final class ThorFake implements EthNetworkSource.HttpGet {
+
+	static final String A = "https://thornode.alpha-example.org";
+	static final String B = "https://api.beta-example.net/thor";
+	static final String VAULT = "0x2c3d4e5f60718293a4b5c6d7e8f9012345678901";
+	static final String ROUTER = EthAddressGuard.ROUTER_V4_1.toLowerCase(Locale.ROOT);
+	static final String BTC_VAULT = "bc1qvaultaddressforbtcinboundxxxxxxxxxxx";
+	static final long NOW = 1_765_800_000L;
+
+	static final class Node {
+
+		boolean halted;
+		boolean globalPaused;
+		boolean chainPaused;
+		final Map<String, Long> mimir = new LinkedHashMap<>();
+
+		Node() {
+			mimir.put("HALTTRADING", 0L);
+		}
+		long height = 1_000;
+		String vault = VAULT;
+		String quoteVault = VAULT;
+		String router = ROUTER;
+		String quoteRouter = ROUTER;
+		boolean retiring;
+		BigInteger expectedOut = new BigInteger("29800000000");
+		long expiry = NOW + 900;
+		int totalBps = 77;
+		int slippageBps = 10;
+		BigInteger feeAffiliate = BigInteger.valueOf(150_000_000L);
+		BigInteger feeOutbound = BigInteger.valueOf(50_000_000L);
+		BigInteger feeLiquidity = BigInteger.valueOf(30_000_000L);
+		BigInteger recommendedMin = BigInteger.valueOf(1_000_000L);
+		BigInteger dust = BigInteger.ONE;
+		@Nullable
+		String feeAssetOverride;
+		@Nullable
+		String memoOverride;
+		@Nullable
+		String warning;
+		boolean withPrices = true;
+		boolean dropAffiliateInMemo;
+		@Nullable
+		String status;
+
+		BigInteger feeTotal() {
+			return feeAffiliate.add(feeOutbound).add(feeLiquidity);
+		}
+	}
+
+	final Node a = new Node();
+	final Node b = new Node();
+	final List<String> urls = new ArrayList<>();
+	final List<String> tags = new ArrayList<>();
+	boolean offline;
+
+	ThorFake() {
+		b.expectedOut = new BigInteger("29810000000");
+	}
+
+	static EthEndpoint endpoint(String url) {
+		EthEndpoint e = ThorEndpoints.parse(url);
+		if (e == null) throw new IllegalStateException(url);
+		return e;
+	}
+
+	@Nullable
+	@Override
+	public String get(String url, String isolationTag) {
+		urls.add(url);
+		tags.add(isolationTag);
+		if (offline) return null;
+		Node n;
+		String rest;
+		if (url.startsWith(A + "/thorchain")) {
+			n = a;
+			rest = url.substring((A + "/thorchain").length());
+		} else if (url.startsWith(B + "/thorchain")) {
+			n = b;
+			rest = url.substring((B + "/thorchain").length());
+		} else {
+			return null;
+		}
+		if (rest.equals("/inbound_addresses")) return inbound(n);
+		if (rest.equals("/mimir")) return mimir(n);
+		if (rest.equals("/lastblock")) return lastBlock(n);
+		if (rest.equals("/vaults/asgard")) return vaults(n);
+		if (rest.equals("/pools")) return pools(n);
+		if (rest.startsWith("/quote/swap?")) {
+			return quote(n, query(rest.substring("/quote/swap?".length())));
+		}
+		if (rest.startsWith("/tx/status/")) return n.status;
+		return null;
+	}
+
+	private static Map<String, String> query(String q) {
+		Map<String, String> out = new LinkedHashMap<>();
+		for (String p : q.split("&")) {
+			int eq = p.indexOf('=');
+			try {
+				out.put(p.substring(0, eq), URLDecoder.decode(p.substring(eq + 1),
+						StandardCharsets.UTF_8.name()));
+			} catch (java.io.UnsupportedEncodingException e) {
+				throw new IllegalStateException(e);
+			}
+		}
+		return out;
+	}
+
+	static String inbound(Node n) {
+		return "[{\"chain\":\"BTC\",\"address\":\"" + BTC_VAULT
+				+ "\",\"halted\":false,\"global_trading_paused\":false,"
+				+ "\"chain_trading_paused\":false,\"gas_rate\":\"10\"},"
+				+ "{\"chain\":\"ETH\",\"address\":\"" + n.vault
+				+ "\",\"router\":\"" + n.router + "\",\"halted\":" + n.halted
+				+ ",\"global_trading_paused\":" + n.globalPaused
+				+ ",\"chain_trading_paused\":" + n.chainPaused
+				+ ",\"gas_rate\":\"3\"}]";
+	}
+
+	static String mimir(Node n) {
+		StringBuilder sb = new StringBuilder("{");
+		for (Map.Entry<String, Long> e : n.mimir.entrySet()) {
+			if (sb.length() > 1) sb.append(',');
+			sb.append('"').append(e.getKey()).append("\":").append(e.getValue());
+		}
+		return sb.append('}').toString();
+	}
+
+	static String lastBlock(Node n) {
+		return "[{\"chain\":\"BTC\",\"thorchain\":" + n.height
+				+ "},{\"chain\":\"ETH\",\"thorchain\":" + n.height + "}]";
+	}
+
+	static String vaults(Node n) {
+		return "[{\"status\":\"" + (n.retiring ? ThorVaults.RETIRING
+				: ThorVaults.ACTIVE) + "\",\"addresses\":[{\"chain\":\"ETH\","
+				+ "\"address\":\"" + VAULT + "\"},{\"chain\":\"BTC\","
+				+ "\"address\":\"" + BTC_VAULT + "\"}]},"
+				+ "{\"status\":\"" + ThorVaults.ACTIVE + "\",\"addresses\":"
+				+ "[{\"chain\":\"ETH\",\"address\":"
+				+ "\"0x0000000000000000000000000000000000000abc\"}]}]";
+	}
+
+	static String pools(Node n) {
+		StringBuilder sb = new StringBuilder("[");
+		pool(sb, ThorAsset.BTC.pool(), "500000000000", "10000000000000", n);
+		sb.append(',');
+		pool(sb, ThorAsset.ETH.pool(), "1000000000000", "300000000000", n);
+		sb.append(',');
+		pool(sb, ThorAsset.DAI.pool(), "100000000000000", "100000000", n);
+		sb.append(',');
+		pool(sb, ThorAsset.USDT.pool(), "100000000000000", "100000000", n);
+		return sb.append(']').toString();
+	}
+
+	private static void pool(StringBuilder sb, String asset, String balance,
+			String price, Node n) {
+		sb.append("{\"asset\":\"").append(asset).append("\",\"status\":\"")
+				.append(ThorPools.AVAILABLE).append("\",\"balance_asset\":\"")
+				.append(balance).append('"');
+		if (n.withPrices) {
+			sb.append(",\"asset_tor_price\":\"").append(price).append('"');
+		}
+		sb.append('}');
+	}
+
+	static String quote(Node n, Map<String, String> q) {
+		String to = q.get("to_asset");
+		String dest = q.get("destination");
+		String aff = q.get("affiliate");
+		String bps = q.get("affiliate_bps");
+		String memo = n.memoOverride;
+		if (memo == null) {
+			memo = "=:" + to + ":" + dest + ":0/1/0";
+			if (aff != null && !n.dropAffiliateInMemo) {
+				memo += ":" + aff + ":" + bps;
+			}
+		}
+		BigInteger affiliate = aff == null ? BigInteger.ZERO : n.feeAffiliate;
+		BigInteger total = n.feeOutbound.add(n.feeLiquidity).add(affiliate);
+		boolean eth = q.get("from_asset").startsWith("ETH.");
+		StringBuilder sb = new StringBuilder("{");
+		sb.append("\"inbound_address\":\"").append(eth ? n.quoteVault : BTC_VAULT)
+				.append("\",");
+		if (eth) sb.append("\"router\":\"").append(n.quoteRouter).append("\",");
+		sb.append("\"expiry\":").append(n.expiry).append(',')
+				.append("\"expected_amount_out\":\"").append(n.expectedOut)
+				.append("\",")
+				.append("\"fees\":{\"asset\":\"")
+				.append(n.feeAssetOverride == null ? to : n.feeAssetOverride)
+				.append("\",\"affiliate\":\"").append(affiliate)
+				.append("\",\"outbound\":\"").append(n.feeOutbound)
+				.append("\",\"liquidity\":\"").append(n.feeLiquidity)
+				.append("\",\"total\":\"").append(total)
+				.append("\",\"slippage_bps\":").append(n.slippageBps)
+				.append(",\"total_bps\":").append(n.totalBps).append("},")
+				.append("\"recommended_min_amount_in\":\"")
+				.append(n.recommendedMin).append("\",")
+				.append("\"dust_threshold\":\"").append(n.dust).append("\",")
+				.append("\"total_swap_seconds\":24,")
+				.append("\"memo\":\"").append(memo).append('"');
+		if (n.warning != null) {
+			sb.append(",\"warning\":\"").append(n.warning).append('"');
+		}
+		return sb.append('}').toString();
+	}
+
+	ThorClient client(String url, String tag) {
+		return new ThorClient(endpoint(url), this, tag,
+				ThorAffiliate.Route.THORCHAIN, ms -> {
+				});
+	}
+
+	ThorClient.Snapshot snapshot(String url, @Nullable ThorClient.QuoteRequest r,
+			boolean withPools) throws SwapException {
+		return client(url, "t").state(r, withPools);
+	}
+}
