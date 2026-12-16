@@ -274,7 +274,8 @@ public class EthWalletTest {
 		for (BigInteger[] r : f.source.logRanges) {
 			assertTrue(r[1].subtract(r[0]).compareTo(BigInteger.valueOf(100))
 					< 0);
-			assertTrue(r[1].compareTo(BigInteger.valueOf(988)) <= 0);
+			assertTrue(r[1].compareTo(BigInteger.valueOf(988)) <= 0
+					|| r[0].compareTo(BigInteger.valueOf(988)) > 0);
 		}
 	}
 
@@ -305,7 +306,98 @@ public class EthWalletTest {
 		assertEquals(BigInteger.valueOf(99_988), caught.scannedTo);
 		assertEquals(BigInteger.valueOf(99_988), caught.baselineBlock);
 		for (BigInteger b : far.source.balanceBlocks) {
-			assertEquals(BigInteger.valueOf(99_988), b);
+			assertTrue(b.equals(BigInteger.valueOf(99_988))
+					|| b.equals(BigInteger.valueOf(100_000)));
+		}
+	}
+
+	@Test
+	public void aTokenTransferShowsAtOnceAndSettlesAfterTwelveBlocks()
+			throws Exception {
+		EthFixture f = new EthFixture();
+		f.wallet.verifyTokens();
+		f.wallet.poll();
+		assertTrue(f.wallet.history().isEmpty());
+		byte[] hash = EthJournalTest.hash(11);
+		f.source.logs.add(FakeChainSource.transferLog(EthTokens.USDT, OTHER,
+				OWN, BigInteger.valueOf(5_000_000), hash, 0, 999));
+		f.source.logs.add(FakeChainSource.transferLog(EthTokens.DAI, OTHER,
+				OWN, BigInteger.ZERO, EthJournalTest.hash(12), 1, 999));
+		f.wallet.poll();
+		List<EthWallet.HistoryRow> rows = f.wallet.history();
+		assertEquals(1, rows.size());
+		EthWallet.HistoryRow r = rows.get(0);
+		assertEquals(EthWallet.HistoryRow.Direction.IN, r.direction);
+		assertEquals(WalletBalanceCache.Asset.USDT, r.asset);
+		assertEquals(BigInteger.valueOf(5_000_000), r.amount);
+		assertEquals(OTHER, r.counterparty);
+		assertArrayEquals(hash, r.txHash());
+		assertEquals(BigInteger.valueOf(999), r.block);
+		assertTrue(r.confirming);
+		EthHistory durable = f.journals.readHistory(f.walletId);
+		assertNotNull(durable);
+		assertTrue(durable.entries().isEmpty());
+
+		f.source.head = BigInteger.valueOf(1011);
+		f.wallet.poll();
+		rows = f.wallet.history();
+		assertEquals(1, rows.size());
+		assertArrayEquals(hash, rows.get(0).txHash());
+		assertFalse(rows.get(0).confirming);
+
+		f.source.logs.add(FakeChainSource.transferLog(EthTokens.USDT, OTHER,
+				OWN, BigInteger.TEN, EthJournalTest.hash(13), 0, 1010));
+		f.wallet.poll();
+		assertEquals(2, f.wallet.history().size());
+		assertTrue(f.wallet.history().get(0).confirming);
+		f.wallet.forgetMemory();
+		rows = f.wallet.history();
+		assertEquals(1, rows.size());
+		assertFalse(rows.get(0).confirming);
+	}
+
+	@Test
+	public void receivedEthShowsAtOnceAndSettlesAfterTwelveBlocks()
+			throws Exception {
+		EthFixture f = new EthFixture();
+		f.wallet.verifyTokens();
+		f.wallet.poll();
+		f.source.balances.put(OWN, ETH.multiply(BigInteger.valueOf(3)));
+		f.wallet.poll();
+		List<EthWallet.HistoryRow> rows = f.wallet.history();
+		assertEquals(1, rows.size());
+		EthWallet.HistoryRow r = rows.get(0);
+		assertEquals(EthWallet.HistoryRow.Direction.IN, r.direction);
+		assertEquals(WalletBalanceCache.Asset.ETH, r.asset);
+		assertEquals(ETH.multiply(BigInteger.valueOf(2)), r.amount);
+		assertEquals(BigInteger.valueOf(989), r.fromBlock);
+		assertEquals(BigInteger.valueOf(1000), r.block);
+		assertTrue(r.confirming);
+
+		f.source.head = BigInteger.valueOf(1050);
+		f.wallet.poll();
+		rows = f.wallet.history();
+		assertEquals(1, rows.size());
+		assertEquals(ETH.multiply(BigInteger.valueOf(2)), rows.get(0).amount);
+		assertFalse(rows.get(0).confirming);
+	}
+
+	@Test
+	public void receivedEthWaitsWhileAnOwnSendIsUnmined() throws Exception {
+		EthFixture f = new EthFixture();
+		f.wallet.verifyTokens();
+		f.wallet.poll();
+		f.sendEth();
+		f.source.balances.put(OWN, ETH.multiply(BigInteger.valueOf(3)));
+		f.wallet.poll();
+		for (EthWallet.HistoryRow r : f.wallet.history()) {
+			assertEquals(EthWallet.HistoryRow.Direction.OUT, r.direction);
+			assertFalse(r.confirming);
+		}
+		f.source.failing.add("logs");
+		f.wallet.poll();
+		for (EthWallet.HistoryRow r : f.wallet.history()) {
+			assertFalse(r.confirming);
 		}
 	}
 

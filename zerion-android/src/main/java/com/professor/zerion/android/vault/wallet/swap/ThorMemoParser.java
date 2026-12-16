@@ -166,10 +166,37 @@ public final class ThorMemoParser {
 		}
 	}
 
+	@Nullable
+	static ThorAsset resolveNode(String field, @Nullable List<String> pools) {
+		ThorAsset exact = resolve(field);
+		if (exact != null || pools == null) return exact;
+		String f = field.toUpperCase(Locale.ROOT);
+		for (ThorAsset a : ThorAsset.values()) {
+			if (!a.isToken() || !f.equals(a.chain + "." + a.symbol)) continue;
+			String head = f + "-";
+			String only = null;
+			int count = 0;
+			for (String p : pools) {
+				String pool = p.toUpperCase(Locale.ROOT);
+				if (!pool.startsWith(head)) continue;
+				count++;
+				only = pool;
+			}
+			return count == 1 && a.pool().equals(only) ? a : null;
+		}
+		return null;
+	}
+
 	public static void requireCompatible(String nodeMemo, ThorMemo ours,
 			ThorAsset to, BigInteger nodeExpectedOut) throws SwapException {
+		requireCompatible(nodeMemo, ours, to, nodeExpectedOut, null);
+	}
+
+	public static void requireCompatible(String nodeMemo, ThorMemo ours,
+			ThorAsset to, BigInteger nodeExpectedOut,
+			@Nullable List<String> pools) throws SwapException {
 		Parsed p = parse(nodeMemo);
-		if (resolve(p.assetField) != to || p.refund != null
+		if (resolveNode(p.assetField, pools) != to || p.refund != null
 				|| !p.destination.toLowerCase(Locale.ROOT)
 				.equals(ours.destination)
 				|| p.limit.compareTo(nodeExpectedOut) > 0

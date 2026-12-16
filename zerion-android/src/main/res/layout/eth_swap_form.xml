@@ -230,7 +230,7 @@
 			android:id="@+id/eth_swap_notice"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:text="@string/eth_swap_notice"
+			android:text="@string/eth_swap_notice_network"
 			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 			android:textColor="?attr/zerionColorOnSurfaceMuted"
 			android:visibility="gone" />

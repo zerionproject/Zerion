@@ -113,7 +113,7 @@ public class EthSwapViewModelTest {
 		ThorSwapService.Review r = quote();
 		vm.confirm(r, ThorSwapTestKit.CREDENTIAL.clone(), null);
 		drain();
-		assertEquals(Integer.valueOf(R.string.eth_swap_error_stalled),
+		assertEquals(Integer.valueOf(R.string.eth_swap_error_not_moving),
 				taken(vm.getError()));
 		assertEquals(0, kit.rig.broadcasts());
 	}

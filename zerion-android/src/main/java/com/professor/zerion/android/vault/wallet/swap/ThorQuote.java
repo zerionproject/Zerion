@@ -5,20 +5,12 @@ import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.math.BigInteger;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 
 import javax.annotation.Nullable;
 
 @NotNullByDefault
 public final class ThorQuote {
-
-	public static final List<String> KNOWN_WARNINGS =
-			Collections.unmodifiableList(Arrays.asList(
-					"Do not cache this response. Do not send funds after the expiry.",
-					"Rapid streaming time is a best-case estimate."));
 
 	public final String inboundAddress;
 	@Nullable
@@ -63,10 +55,6 @@ public final class ThorQuote {
 	public static ThorQuote parse(@Nullable String json, boolean ethInbound)
 			throws SwapException {
 		Map<String, Object> m = ThorJson.obj(ThorJson.root(json));
-		String warning = ThorJson.optStr(m, "warning");
-		if (warning != null && !knownWarning(warning)) {
-			throw new SwapException(SwapException.Reason.UNKNOWN_WARNING);
-		}
 		String inbound = ThorJson.str(m, "inbound_address");
 		if (inbound.isEmpty() || inbound.length() > 100) {
 			throw ThorJson.malformed();
@@ -97,11 +85,5 @@ public final class ThorQuote {
 				slippage.intValue(), total.intValue(),
 				ThorJson.uint(m, "recommended_min_amount_in"),
 				ThorJson.uint(m, "dust_threshold"), memo, seconds);
-	}
-
-	static boolean knownWarning(String warning) {
-		String rest = warning;
-		for (String k : KNOWN_WARNINGS) rest = rest.replace(k, "");
-		return rest.trim().isEmpty();
 	}
 }

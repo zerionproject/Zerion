@@ -180,7 +180,11 @@ public class ThorPartsTest {
 	public void endpointsNeedTwoOperators() {
 		assertFalse(ThorEndpoints.defaults().enabled);
 		assertEquals(ThorEndpoints.DEFAULT_A, ThorEndpoints.defaults().a);
-		assertFalse(ThorEndpoints.defaults().independent());
+		assertEquals(ThorEndpoints.DEFAULT_B, ThorEndpoints.defaults().b);
+		assertTrue(ThorEndpoints.defaults().independent());
+		assertFalse(ThorEndpoints.defaults().usable());
+		assertTrue(new ThorEndpoints(true, ThorEndpoints.DEFAULT_A,
+				ThorEndpoints.DEFAULT_B).usable());
 		assertTrue(new ThorEndpoints(true, ThorFake.A, ThorFake.B).usable());
 		assertFalse(new ThorEndpoints(false, ThorFake.A, ThorFake.B).usable());
 		assertFalse(new ThorEndpoints(true, ThorFake.A, ThorFake.A).usable());

@@ -10,15 +10,19 @@ import androidx.annotation.StringRes;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
+import com.professor.zerion.android.vault.wallet.btc.FiatDisplay;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthAddressGuard;
 import com.professor.zerion.android.vault.wallet.eth.EthJournal;
+import com.professor.zerion.android.vault.wallet.eth.EthPrice;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
 import com.professor.zerion.android.vault.wallet.eth.EthTokens;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.TimeZone;
@@ -119,7 +123,8 @@ final class EthText {
 			case GAP:
 				return R.string.eth_history_gap;
 			case IN:
-				return R.string.eth_history_received;
+				return row.confirming ? R.string.eth_history_receiving
+						: R.string.eth_history_received;
 			case OUT_OTHER:
 				return R.string.eth_history_out_other;
 			default:
@@ -155,6 +160,18 @@ final class EthText {
 			default:
 				return R.string.eth_state_unclear;
 		}
+	}
+
+	static String fiatLine(@Nullable EthPrice.Rates rates,
+			WalletBalanceCache.Asset asset, @Nullable BigInteger atomic,
+			String currency) {
+		BigDecimal value = rates == null || atomic == null ? null
+				: rates.fiatValue(asset, atomic, currency);
+		if (value == null) {
+			return "\u2248 " + FiatDisplay.UNAVAILABLE_VALUE + " " + currency;
+		}
+		return "\u2248 " + BtcAmountText.symbolFor(currency)
+				+ value.toPlainString() + "  " + currency;
 	}
 
 	static boolean warns(EthWallet.HistoryRow row) {

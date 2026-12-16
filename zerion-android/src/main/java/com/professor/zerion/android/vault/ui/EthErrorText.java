@@ -125,7 +125,7 @@ final class EthErrorText {
 			case SWAPS_OFF:
 				return R.string.eth_swap_error_off;
 			case NEED_TWO_SOURCES:
-				return R.string.eth_swap_error_two_sources;
+				return R.string.eth_swap_error_need_sources;
 			case ROUTE_DISABLED:
 				return R.string.eth_swap_error_route;
 			case UNSUPPORTED_PAIR:
@@ -135,13 +135,11 @@ final class EthErrorText {
 			case INVALID_TOLERANCE:
 				return R.string.eth_swap_error_tolerance;
 			case UNREACHABLE:
-				return R.string.eth_swap_error_unreachable;
-			case UNKNOWN_WARNING:
-				return R.string.eth_swap_error_warning;
+				return R.string.eth_swap_error_network_unreachable;
 			case HALTED:
-				return R.string.eth_swap_error_halted;
+				return R.string.eth_swap_error_paused;
 			case CHAIN_STALLED:
-				return R.string.eth_swap_error_stalled;
+				return R.string.eth_swap_error_not_moving;
 			case VAULT_UNCONFIRMED:
 				return R.string.eth_swap_error_vault;
 			case ROUTER_UNVERIFIED:
@@ -151,7 +149,7 @@ final class EthErrorText {
 			case EXPIRED:
 				return R.string.eth_swap_error_expired;
 			case BELOW_MINIMUM:
-				return R.string.eth_swap_error_minimum;
+				return R.string.eth_swap_error_below_minimum;
 			case FEES_TOO_HIGH:
 				return R.string.eth_swap_error_fees;
 			case AFFILIATE_MISMATCH:
@@ -161,7 +159,7 @@ final class EthErrorText {
 			case MEMO_TOO_LONG:
 				return R.string.eth_swap_error_memo_long;
 			case POOL_UNAVAILABLE:
-				return R.string.eth_swap_error_pool;
+				return R.string.eth_swap_error_pool_closed;
 			case SIZE_LIMIT:
 				return R.string.eth_swap_error_size;
 			case PRICE_OUT_OF_DATE:
@@ -175,7 +173,7 @@ final class EthErrorText {
 			case JOURNAL_FULL:
 				return R.string.eth_swap_error_journal_full;
 			default:
-				return R.string.eth_swap_error_malformed;
+				return R.string.eth_swap_error_unchecked_answer;
 		}
 	}
 

@@ -227,6 +227,11 @@ public final class EthNetworkSource implements EthChainSource {
 		return out;
 	}
 
+	@Nullable
+	public EthEndpoint sendEndpoint() {
+		return config.get().sendEndpoint();
+	}
+
 	public boolean sendOperatorDistinct() {
 		EthEndpointConfig cfg = config.get();
 		EthEndpointConfig.ReadPlan plan = cfg.readPlan(health.get());

@@ -134,6 +134,7 @@ public final class EthWallet {
 		public final boolean stuck;
 		public final boolean replaceable;
 		public final long createdAt;
+		public final boolean confirming;
 
 		HistoryRow(Direction direction, WalletBalanceCache.Asset asset,
 				BigInteger amount, @Nullable EthAddress counterparty,
@@ -141,6 +142,18 @@ public final class EthWallet {
 				EthJournal.Outcome outcome, @Nullable BigInteger block,
 				@Nullable BigInteger fromBlock, EthPoisonGuard.Row visibility,
 				boolean stuck, boolean replaceable, long createdAt) {
+			this(direction, asset, amount, counterparty, txHash, state, outcome,
+					block, fromBlock, visibility, stuck, replaceable, createdAt,
+					false);
+		}
+
+		HistoryRow(Direction direction, WalletBalanceCache.Asset asset,
+				BigInteger amount, @Nullable EthAddress counterparty,
+				@Nullable byte[] txHash, @Nullable EthJournal.State state,
+				EthJournal.Outcome outcome, @Nullable BigInteger block,
+				@Nullable BigInteger fromBlock, EthPoisonGuard.Row visibility,
+				boolean stuck, boolean replaceable, long createdAt,
+				boolean confirming) {
 			this.direction = direction;
 			this.asset = asset;
 			this.amount = amount;
@@ -154,6 +167,7 @@ public final class EthWallet {
 			this.stuck = stuck;
 			this.replaceable = replaceable;
 			this.createdAt = createdAt;
+			this.confirming = confirming;
 		}
 
 		@Nullable
@@ -174,6 +188,7 @@ public final class EthWallet {
 	private final Set<EthTokens.Token> verified = new LinkedHashSet<>();
 	private final Set<EthTokens.Token> failed = new LinkedHashSet<>();
 	private EthBalances lastGood;
+	private List<EthHistory.Entry> recent = Collections.emptyList();
 	private volatile boolean closed;
 
 	public EthWallet(String walletId, EthAddress address, EthChainSource source,
@@ -208,6 +223,7 @@ public final class EthWallet {
 	public synchronized void forgetMemory() {
 		verified.clear();
 		failed.clear();
+		recent = Collections.emptyList();
 		lastGood = EthBalances.none();
 	}
 
@@ -759,6 +775,7 @@ public final class EthWallet {
 		}
 		if (!next.sameAs(journal)) journals.writeDurably(walletId, next);
 		verifyTokens();
+		recent = Collections.emptyList();
 		if (!verified.containsAll(EthTokens.enabled())) return next;
 		EthHistory history = journals.readHistory(walletId);
 		if (history != null) {
@@ -769,8 +786,11 @@ public final class EthWallet {
 				EthHistory scanned = EthHistoryScanner.scan(history, next,
 						source, own, new ArrayList<>(verified));
 				journals.writeHistory(walletId, scanned);
+				history = scanned;
 			} catch (EthSourceException | RuntimeException ignored) {
 			}
+			recent = Collections.unmodifiableList(EthHistoryScanner.recent(
+					history, next, source, own, new ArrayList<>(verified)));
 		}
 		return next;
 	}
@@ -844,6 +864,15 @@ public final class EthWallet {
 						e.toBlock, e.fromBlock, visibility, false, false, 0));
 			}
 		}
+		for (EthHistory.Entry e : recent) {
+			byte[] hash = e.txHash();
+			if (hash != null && known(history, hash, e.logIndex)) continue;
+			EthPoisonGuard.Row visibility = EthPoisonGuard.rowFor(true,
+					EthTokens.forAsset(e.asset), e.amount);
+			rows.add(new HistoryRow(HistoryRow.Direction.IN, e.asset, e.amount,
+					e.counterparty, hash, null, EthJournal.Outcome.SUCCEEDED,
+					e.toBlock, e.fromBlock, visibility, false, false, 0, true));
+		}
 		Collections.sort(pending, (a, b) -> Long.compare(b.createdAt,
 				a.createdAt));
 		Collections.sort(rows, (a, b) -> {
@@ -855,6 +884,18 @@ public final class EthWallet {
 		List<HistoryRow> out = new ArrayList<>(pending);
 		out.addAll(rows);
 		return Collections.unmodifiableList(out);
+	}
+
+	private static boolean known(@Nullable EthHistory history, byte[] hash,
+			long logIndex) {
+		if (history == null) return false;
+		for (EthHistory.Entry e : history.entries()) {
+			byte[] h = e.txHash();
+			if (h != null && e.logIndex == logIndex && Arrays.equals(h, hash)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public synchronized List<EthAddress> knownAddresses() {

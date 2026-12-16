@@ -15,6 +15,7 @@ public final class ThorEndpoints {
 
 	public static final String DEFAULT_A =
 			"https://gateway.liquify.com/chain/thorchain_api";
+	public static final String DEFAULT_B = "https://thorchain.ibs.team/api";
 	static final String SETTINGS_KEY = "_thor";
 
 	public final boolean enabled;
@@ -35,11 +36,11 @@ public final class ThorEndpoints {
 	}
 
 	public static ThorEndpoints defaults() {
-		return new ThorEndpoints(false, DEFAULT_A, "");
+		return new ThorEndpoints(false, DEFAULT_A, DEFAULT_B);
 	}
 
 	static ThorEndpoints blockedUntilConfirmed() {
-		return new ThorEndpoints(false, DEFAULT_A, "", true);
+		return new ThorEndpoints(false, DEFAULT_A, DEFAULT_B, true);
 	}
 
 	public ThorEndpoints withEnabled(boolean on) {
@@ -58,7 +59,8 @@ public final class ThorEndpoints {
 	public static EthEndpoint parse(String url) {
 		if (url.trim().isEmpty()) return null;
 		return EthEndpoint.tryParse(url, EthEndpoint.Role.READ,
-				url.trim().equals(DEFAULT_A) ? EthEndpoint.Source.DEFAULT
+				url.trim().equals(DEFAULT_A) || url.trim().equals(DEFAULT_B)
+						? EthEndpoint.Source.DEFAULT
 						: EthEndpoint.Source.USER, 0);
 	}
 
@@ -107,13 +109,14 @@ public final class ThorEndpoints {
 				JSONObject n = (JSONObject) t;
 				Object on = n.has("on") ? n.get("on") : Boolean.FALSE;
 				Object a = n.has("a") ? n.get("a") : DEFAULT_A;
-				Object b = n.has("b") ? n.get("b") : "";
+				Object b = n.has("b") ? n.get("b") : DEFAULT_B;
 				if (!(on instanceof Boolean) || !(a instanceof String)
 						|| !(b instanceof String)) {
 					return blockedUntilConfirmed();
 				}
+				String sb = ((String) b).trim().isEmpty() ? DEFAULT_B : (String) b;
 				ThorEndpoints cfg = new ThorEndpoints((Boolean) on, (String) a,
-						(String) b);
+						sb);
 				return cfg.isValid() ? cfg : blockedUntilConfirmed();
 			}
 		} catch (Exception e) {

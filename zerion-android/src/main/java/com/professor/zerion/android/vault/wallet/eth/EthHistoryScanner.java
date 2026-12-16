@@ -59,6 +59,69 @@ public final class EthHistoryScanner {
 		return ethIncoming(h, journal, source, own, safe);
 	}
 
+	public static List<EthHistory.Entry> recent(EthHistory history,
+			EthJournal journal, EthChainSource source, EthAddress own,
+			List<EthTokens.Token> tokens) {
+		List<EthHistory.Entry> out = new ArrayList<>();
+		BigInteger head;
+		try {
+			head = source.head();
+		} catch (EthSourceException | RuntimeException e) {
+			return out;
+		}
+		BigInteger safe = head.subtract(
+				BigInteger.valueOf(EthPendingTracker.CONFIRMATIONS));
+		if (safe.signum() < 0) return out;
+		BigInteger from = safe.add(BigInteger.ONE);
+		List<EthAddress> contracts = new ArrayList<>();
+		for (EthTokens.Token t : tokens) contracts.add(t.contract);
+		int range = source.maxLogRange();
+		if (!contracts.isEmpty() && range >= 1
+				&& head.subtract(from).compareTo(BigInteger.valueOf(range)) < 0) {
+			try {
+				for (EthChainSource.Log log : source.transferLogs(contracts,
+						null, own, from, head)) {
+					Parsed p = parse(log, contracts, from, head);
+					if (!p.to.equals(own)) throw malformed();
+					if (p.amount.signum() == 0 || p.from.equals(own)) continue;
+					out.add(new EthHistory.Entry(EthHistory.Kind.TOKEN_IN,
+							p.token.asset, p.amount, p.from, log.txHash,
+							log.logIndex, log.blockNumber, log.blockNumber));
+				}
+			} catch (EthSourceException | RuntimeException e) {
+				out.clear();
+			}
+		}
+		EthHistory.Entry eth = recentEth(history, journal, source, own, head);
+		if (eth != null) out.add(eth);
+		return out;
+	}
+
+	@Nullable
+	private static EthHistory.Entry recentEth(EthHistory h, EthJournal journal,
+			EthChainSource source, EthAddress own, BigInteger head) {
+		BigInteger base = h.baselineBlock;
+		BigInteger baseWei = h.baselineWei;
+		if (base == null || baseWei == null || base.compareTo(head) >= 0
+				|| head.subtract(base).compareTo(NEAR_HEAD.add(BigInteger.valueOf(
+				EthPendingTracker.CONFIRMATIONS))) > 0
+				|| journal.hasUnmined()) {
+			return null;
+		}
+		for (EthJournal.Record r : journal.records()) {
+			if (r.block != null && r.block.compareTo(base) > 0) return null;
+		}
+		try {
+			BigInteger increase = source.balance(own, head).subtract(baseWei);
+			if (increase.signum() <= 0) return null;
+			return new EthHistory.Entry(EthHistory.Kind.ETH_IN,
+					WalletBalanceCache.Asset.ETH, increase, null, null, -1,
+					base.add(BigInteger.ONE), head);
+		} catch (EthSourceException | RuntimeException e) {
+			return null;
+		}
+	}
+
 	private static List<EthHistory.Entry> tokenEntries(EthJournal journal,
 			EthChainSource source, EthAddress own, List<EthAddress> contracts,
 			BigInteger from, BigInteger to) throws EthSourceException {

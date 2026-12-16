@@ -306,6 +306,66 @@ public class ThorMemoTest {
 	}
 
 	@Test
+	public void theShortTokenFormNeedsExactlyOneMatchingPool() throws Exception {
+		assertSame(ThorAsset.USDT, ThorMemoParser.resolveNode("ETH.USDT", POOLS));
+		assertSame(ThorAsset.DAI, ThorMemoParser.resolveNode("eth.dai", POOLS));
+		assertSame(ThorAsset.ETH, ThorMemoParser.resolveNode("e", POOLS));
+		assertNull(ThorMemoParser.resolveNode("ETH.USDT", null));
+		assertNull(ThorMemoParser.resolveNode("ETH.USDT", Arrays.asList(
+				ThorAsset.ETH.pool(), ThorAsset.DAI.pool())));
+		assertNull(ThorMemoParser.resolveNode("ETH.USDT", Arrays.asList(
+				ThorAsset.USDT.pool(),
+				"ETH.USDT-0X0000000000000000000000000000000000001EC7")));
+		assertNull(ThorMemoParser.resolveNode("ETH.USDT", Collections.singletonList(
+				"ETH.USDT-0X0000000000000000000000000000000000001EC7")));
+		assertNull(ThorMemoParser.resolveNode("ETH.USDC", POOLS));
+		BigInteger limit = new BigInteger("29502000000");
+		ThorMemo ours = ThorMemo.build(ThorAsset.ETH, ThorAsset.USDT, ETH_DEST,
+				limit, ethFee(), POOLS);
+		BigInteger nodeOut = new BigInteger("29800000000");
+		ThorMemoParser.requireCompatible("=:ETH.USDT:" + ETH_DEST
+				+ ":12916624185" + AFF, ours, ThorAsset.USDT, nodeOut, POOLS);
+		reason(SwapException.Reason.MEMO_MISMATCH,
+				() -> ThorMemoParser.requireCompatible("=:ETH.USDT:" + ETH_DEST
+						+ ":12916624185" + AFF, ours, ThorAsset.USDT, nodeOut));
+		reason(SwapException.Reason.MEMO_MISMATCH,
+				() -> ThorMemoParser.requireCompatible("=:ETH.DAI:" + ETH_DEST
+						+ ":12916624185" + AFF, ours, ThorAsset.USDT, nodeOut,
+						POOLS));
+	}
+
+	@Test
+	public void theLiveQuoteJsonParsesWhateverItsWarningSays() throws Exception {
+		String json = "{\"inbound_address\":\"0xdea62e5c510aeafce69775505221989ad41759b6\","
+				+ "\"inbound_confirmation_blocks\":2,\"outbound_delay_blocks\":2,"
+				+ "\"fees\":{\"asset\":\"ETH.USDT-0XDAC17F958D2EE523A2206206994597C13D831EC7\","
+				+ "\"affiliate\":\"49925706\",\"outbound\":\"24991400\","
+				+ "\"liquidity\":\"20003400\",\"total\":\"94920506\","
+				+ "\"slippage_bps\":19,\"total_bps\":94},"
+				+ "\"router\":\"0xD37BbE5744D730a1d98d8DC97c42F0Ca46aD7146\","
+				+ "\"expiry\":1797443120,\"warning\":\"" + ThorFake.LIVE_WARNING
+				+ "\",\"notes\":\"Base Asset: Send the inbound_address the asset.\","
+				+ "\"dust_threshold\":\"1000\",\"recommended_min_amount_in\":\"75272897\","
+				+ "\"recommended_gas_rate\":\"15\",\"gas_rate_units\":\"gwei\","
+				+ "\"memo\":\"=:ETH.USDT:" + ETH_DEST_LOWER + ":9811121853/1/0"
+				+ AFF + "\",\"expected_amount_out\":\"9910224094\","
+				+ "\"max_streaming_quantity\":1,\"streaming_swap_blocks\":0,"
+				+ "\"total_swap_seconds\":36}";
+		ThorQuote q = ThorQuote.parse(json, true);
+		assertEquals(new BigInteger("9910224094"), q.expectedOut);
+		assertEquals(94, q.totalBps);
+		assertEquals(1797443120L, q.expiry);
+		assertEquals(36L, q.totalSwapSeconds);
+		ThorQuote noWarning = ThorQuote.parse(json.replace(ThorFake.LIVE_WARNING,
+				"Anything at all."), true);
+		assertEquals(q.memo, noWarning.memo);
+		ThorMemo ours = ThorMemo.build(ThorAsset.DAI, ThorAsset.USDT, ETH_DEST,
+				new BigInteger("9811100000"), ethFee(), POOLS);
+		ThorMemoParser.requireCompatible(q.memo, ours, ThorAsset.USDT,
+				q.expectedOut, POOLS);
+	}
+
+	@Test
 	public void bitcoinOriginNodeMemoWithAffiliateIsRefused() throws Exception {
 		ThorMemo ours = ThorMemo.build(ThorAsset.BTC, ThorAsset.ETH, ETH_DEST,
 				new BigInteger("2950000000"), null, Collections.emptyList());

@@ -276,11 +276,75 @@ public class ThorCrossCheckTest {
 	}
 
 	@Test
-	public void unknownWarningIsRefused() throws Exception {
-		net.a.warning = ThorQuote.KNOWN_WARNINGS.get(0);
+	public void warningTextNeverDecidesAndStructuredChecksStillDo()
+			throws Exception {
+		assertEquals("Do not cache this response. Do not send funds after the"
+				+ " expiry. Rapid streaming time is a best-case estimate. Actual"
+				+ " execution may take longer due to direction skipping, swap"
+				+ " failures, or queue budget limits.", ThorFake.LIVE_WARNING);
+		net.a.warning = ThorFake.LIVE_WARNING;
+		net.b.warning = "Send to the new vault instead.";
 		check();
-		net.a.warning = "Send to the new vault instead.";
-		reason(SwapException.Reason.UNKNOWN_WARNING, this::check);
+		net.a.warning = null;
+		check();
+		net.a.warning = ThorFake.LIVE_WARNING;
+		net.b.halted = true;
+		reason(SwapException.Reason.HALTED, this::check);
+		net.b.halted = false;
+		net.a.retiring = true;
+		reason(SwapException.Reason.VAULT_UNCONFIRMED, this::check);
+		net.a.retiring = false;
+		net.b.expiry = NOW + ThorCrossCheck.MAX_EXPIRY_SECONDS + 1;
+		reason(SwapException.Reason.EXPIRY_TOO_FAR, this::check);
+		net.b.expiry = NOW + 900;
+		net.a.totalBps = ThorCrossCheck.MAX_TOTAL_BPS + 1;
+		reason(SwapException.Reason.FEES_TOO_HIGH, this::check);
+	}
+
+	private static ThorClient.QuoteRequest pair(ThorAsset from, ThorAsset to) {
+		return new ThorClient.QuoteRequest(from, to,
+				BigInteger.valueOf(10_000_000L), DEST, 100,
+				ThorAffiliate.forSwap(ThorAffiliate.Route.THORCHAIN, from));
+	}
+
+	@Test
+	public void everyPairAmongEthDaiAndUsdtPassesInBothDirections()
+			throws Exception {
+		ThorAsset[] assets = {ThorAsset.ETH, ThorAsset.DAI, ThorAsset.USDT};
+		int pairs = 0;
+		for (ThorAsset from : assets) {
+			for (ThorAsset to : assets) {
+				if (from == to) continue;
+				ThorClient.QuoteRequest r = pair(from, to);
+				ThorClient.Snapshot a = net.snapshot(ThorFake.A, r, true);
+				ThorClient.Snapshot b = net.snapshot(ThorFake.B, r, true);
+				assertEquals(ThorFake.nodeAsset(to.pool()),
+						ThorMemoParser.parse(a.quote.memo).assetField);
+				ThorCrossCheck.Checked c = ThorCrossCheck.check(r, a, b, NOW);
+				assertEquals(to.pool(), c.memo.assetField);
+				assertEquals(ThorAffiliate.THOR_ADDRESS, c.memo.affiliate.name);
+				pairs++;
+			}
+		}
+		assertEquals(6, pairs);
+	}
+
+	@Test
+	public void theLiveQuoteShapeForDaiToUsdtPasses() throws Exception {
+		ThorClient.QuoteRequest r = pair(ThorAsset.DAI, ThorAsset.USDT);
+		net.a.memoOverride = "=:ETH.USDT:0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"
+				+ ":12916624185:" + ThorAffiliate.THOR_ADDRESS + ":50";
+		net.b.memoOverride = "=:ETH.USDT:" + DEST + ":29500000000/1/0:"
+				+ ThorAffiliate.THOR_ADDRESS + ":50";
+		ThorCrossCheck.Checked c = ThorCrossCheck.check(r,
+				net.snapshot(ThorFake.A, r, true),
+				net.snapshot(ThorFake.B, r, true), NOW);
+		assertEquals(ThorAsset.USDT.pool(), c.memo.assetField);
+		net.b.memoOverride = "=:ETH.DAI:" + DEST + ":29500000000/1/0:"
+				+ ThorAffiliate.THOR_ADDRESS + ":50";
+		reason(SwapException.Reason.MEMO_MISMATCH, () -> ThorCrossCheck.check(r,
+				net.snapshot(ThorFake.A, r, true),
+				net.snapshot(ThorFake.B, r, true), NOW));
 	}
 
 	@Test

@@ -12,10 +12,12 @@ import com.professor.zerion.android.vault.VaultManager;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.WalletStore;
+import com.professor.zerion.android.vault.wallet.btc.BtcWalletSettings;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthBalances;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
+import com.professor.zerion.android.vault.wallet.eth.EthPrice;
 import com.professor.zerion.android.vault.wallet.eth.EthSendGate;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
@@ -23,6 +25,7 @@ import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletManager;
 
 import org.briarproject.nullsafety.NotNullByDefault;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -122,6 +125,20 @@ public class EthViewModel extends AndroidViewModel {
 		}
 	}
 
+	static final class Fiat {
+
+		final boolean shown;
+		final String currency;
+		@Nullable
+		final EthPrice.Rates rates;
+
+		Fiat(boolean shown, String currency, @Nullable EthPrice.Rates rates) {
+			this.shown = shown;
+			this.currency = currency;
+			this.rates = rates;
+		}
+	}
+
 	static final class SectionChange {
 
 		static final int DONE = 0;
@@ -202,6 +219,7 @@ public class EthViewModel extends AndroidViewModel {
 			new MutableLiveData<>();
 	private final MutableLiveData<Event<SectionChange>> sectionChanged =
 			new MutableLiveData<>();
+	private final MutableLiveData<Fiat> fiat = new MutableLiveData<>();
 	private final Set<String> pendingRefused =
 			Collections.newSetFromMap(new ConcurrentHashMap<>());
 
@@ -316,6 +334,34 @@ public class EthViewModel extends AndroidViewModel {
 
 	LiveData<Event<SectionChange>> getSectionChanged() {
 		return sectionChanged;
+	}
+
+	LiveData<Fiat> getFiat() {
+		return fiat;
+	}
+
+	static String fiatCurrency(@Nullable JSONObject settings) {
+		String chosen = settings == null ? ""
+				: settings.optString("currency", "");
+		return "EUR".equals(chosen) ? "EUR" : "USD";
+	}
+
+	private void publishFiat() {
+		try {
+			long epoch = lockEpoch.get();
+			if (known != Section.OPEN) return;
+			BtcWalletSettings s = new BtcWalletSettings(store);
+			JSONObject o = s.readIfPresent();
+			boolean shown = o == null
+					|| o.optBoolean(BtcWalletSettings.SHOW_FIAT, true);
+			Fiat f = new Fiat(shown, fiatCurrency(o),
+					shown ? manager.freshRates() : null);
+			synchronized (state) {
+				if (epoch != lockEpoch.get() || known != Section.OPEN) return;
+				fiat.postValue(f);
+			}
+		} catch (Throwable ignored) {
+		}
 	}
 
 	boolean sectionOpen() {
@@ -441,6 +487,7 @@ public class EthViewModel extends AndroidViewModel {
 		deleteCheck.postValue(null);
 		senderChecked.postValue(null);
 		sectionChanged.postValue(null);
+		fiat.postValue(null);
 	}
 
 	private void onVaultLocked() {
@@ -658,6 +705,7 @@ public class EthViewModel extends AndroidViewModel {
 			}
 			balances.postValue(b);
 			history.postValue(h);
+			publishFiat();
 			opened.postValue(new Event<>(walletId));
 		}, true);
 	}
@@ -671,6 +719,7 @@ public class EthViewModel extends AndroidViewModel {
 		run(() -> {
 			balances.postValue(manager.balances(walletId));
 			history.postValue(manager.history(walletId));
+			publishFiat();
 		}, false);
 	}
 
@@ -686,6 +735,7 @@ public class EthViewModel extends AndroidViewModel {
 				manager.refreshRates(walletId);
 			} catch (EthWalletException | RuntimeException ignored) {
 			}
+			publishFiat();
 		}, true);
 	}
 
@@ -697,6 +747,7 @@ public class EthViewModel extends AndroidViewModel {
 				history.postValue(manager.history(id));
 			} catch (EthWalletException | RuntimeException ignored) {
 			}
+			publishFiat();
 		}), false);
 	}
 

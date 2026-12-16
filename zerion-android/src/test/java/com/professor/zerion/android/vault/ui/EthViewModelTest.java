@@ -3,9 +3,11 @@ package com.professor.zerion.android.vault.ui;
 import android.os.Looper;
 
 import com.professor.zerion.R;
+import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.btc.BtcWalletSettings;
+import com.professor.zerion.android.vault.wallet.eth.EthPrice;
 import com.professor.zerion.android.vault.wallet.eth.EthSettings;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletManager;
@@ -15,6 +17,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -134,6 +137,50 @@ public class EthViewModelTest {
 		assertFalse(vm.sectionOpen());
 		assertTrue(vm.credentialIsPin());
 		assertNull(vm.openWalletId());
+	}
+
+	@Test
+	public void theWalletScreenGetsItsValueCurrencyAndPrices() throws Exception {
+		open("section-pass");
+		vm.createNew("Main", "wallet-pass".toCharArray());
+		idle();
+		EthViewModel.Created c = taken(vm.getCreated());
+		assertNotNull(c);
+		vm.open(c.walletId);
+		idle();
+		assertEquals(c.walletId, vm.openWalletId());
+		EthViewModel.Fiat f = vm.getFiat().getValue();
+		assertNotNull(f);
+		assertTrue(f.shown);
+		assertEquals("USD", f.currency);
+		assertNull(f.rates);
+
+		new EthSettings(rig.store).saveRates(EthPrice.Rates.parse(
+				"ETH:USD:3000;ETH:EUR:2800"), System.currentTimeMillis());
+		new BtcWalletSettings(rig.store).saveCurrency("EUR");
+		vm.showCached(c.walletId);
+		idle();
+		f = vm.getFiat().getValue();
+		assertNotNull(f);
+		assertEquals("EUR", f.currency);
+		assertNotNull(f.rates);
+		assertEquals(0, new BigDecimal("2800").compareTo(f.rates.get(
+				WalletBalanceCache.Asset.ETH, "EUR")));
+
+		new BtcWalletSettings(rig.store).saveShowFiat(false);
+		vm.showCached(c.walletId);
+		idle();
+		f = vm.getFiat().getValue();
+		assertNotNull(f);
+		assertFalse(f.shown);
+		assertNull(f.rates);
+
+		vm.lockSection();
+		idle();
+		assertNull(vm.getFiat().getValue());
+		vm.showCached(c.walletId);
+		idle();
+		assertNull(vm.getFiat().getValue());
 	}
 
 	@Test

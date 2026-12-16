@@ -545,6 +545,16 @@ public final class EthWalletManager {
 		return s != null && s.sendOperatorDistinct();
 	}
 
+	@Nullable
+	public EthEndpoint sendEndpoint(String walletId) throws EthWalletException {
+		wallet(walletId);
+		EthNetworkSource s;
+		synchronized (lock) {
+			s = sources.get(walletId);
+		}
+		return s == null ? null : s.sendEndpoint();
+	}
+
 	private void requireDistinctSender(String walletId)
 			throws EthWalletException {
 		if (!sendOperatorDistinct(walletId)) {
@@ -631,7 +641,7 @@ public final class EthWalletManager {
 	}
 
 	@Nullable
-	private EthPrice.Rates freshRates() {
+	public EthPrice.Rates freshRates() {
 		EthSettings.Cached c = settings.cachedRates();
 		if (c == null) return null;
 		long age = wallClock.getAsLong() - c.at;
