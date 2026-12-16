@@ -214,6 +214,7 @@ public class VaultViewModel extends AndroidViewModel {
 	private volatile Long lastBalance;
 	@Nullable
 	private volatile List<BtcWallet.TxSummary> lastSummaries;
+	private volatile String lastPendingKey = "";
 
 	public VaultViewModel(Application application, VaultManager vaultManager,
 			Executor dbExecutor, WalletStore walletStore,
@@ -1917,6 +1918,13 @@ public class VaultViewModel extends AndroidViewModel {
 				return;
 			}
 			try {
+				w.scan();
+			} catch (Throwable e) {
+				walletError.postValue(new Event<>(
+						walletErrorText(e, R.string.wallet_network_failed)));
+				return;
+			}
+			try {
 				w.stopWaiting(txid);
 				paymentReleased.postValue(new Event<>(txid));
 				List<BtcWallet.TxSummary> known = lastSummaries;
@@ -2620,14 +2628,18 @@ public class VaultViewModel extends AndroidViewModel {
 				}
 			}
 
-			if (force || lastSummaries == null || !txids.equals(lastTxids)) {
+			List<BtcWallet.TxSummary> pending = w.pendingSummaries();
+			String pendingKey = BtcWallet.pendingKey(pending);
+			if (force || lastSummaries == null || !txids.equals(lastTxids)
+					|| !pendingKey.equals(lastPendingKey)) {
 				List<BtcWallet.TxSummary> summaries = BtcWallet.mergePending(
-						w.history(r), w.pendingSummaries());
+						w.history(r), pending);
 				if (scanEpoch != epoch || openBtc != w) {
 					return;
 				}
 				lastSummaries = summaries;
 				lastTxids = txids;
+				lastPendingKey = pendingKey;
 				btcHistory.postValue(summaries);
 			}
 
@@ -2800,9 +2812,9 @@ public class VaultViewModel extends AndroidViewModel {
 	static String walletErrorText(Context ctx, Throwable e,
 			@StringRes int fallback) {
 		if (e instanceof BtcWallet.PaymentRefusedException) {
-			String reason = ((BtcWallet.PaymentRefusedException) e).reason;
-			return reason.isEmpty() ? ctx.getString(R.string.uw8_send_refused)
-					: ctx.getString(R.string.uw8_send_refused_reason, reason);
+			return ctx.getString(((BtcWallet.PaymentRefusedException) e)
+					.feeTooLow ? R.string.uw9_send_fee_refused
+					: R.string.uw9_send_refused);
 		}
 		String m = e.getMessage();
 		if (m == null || m.isEmpty()) return ctx.getString(fallback);

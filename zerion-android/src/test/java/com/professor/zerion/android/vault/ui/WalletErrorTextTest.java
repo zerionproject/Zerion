@@ -82,6 +82,29 @@ public class WalletErrorTextTest {
 	}
 
 	@Test
+	public void aRefusedPaymentShowsOnlyOurOwnText() throws Exception {
+		Context ctx = RuntimeEnvironment.getApplication();
+		java.lang.reflect.Constructor<BtcWallet.PaymentRefusedException> make =
+				BtcWallet.PaymentRefusedException.class.getDeclaredConstructor(
+						boolean.class, Throwable.class);
+		make.setAccessible(true);
+		String serverText = "min relay fee not met, 110 < 141 <b>x</b>";
+		String fee = VaultViewModel.walletErrorText(ctx,
+				make.newInstance(true, new IOException(serverText)),
+				R.string.wallet_send_failed);
+		assertEquals(ctx.getString(R.string.uw9_send_fee_refused), fee);
+		String other = VaultViewModel.walletErrorText(ctx,
+				make.newInstance(false, new IOException("dust " + serverText)),
+				R.string.wallet_send_failed);
+		assertEquals(ctx.getString(R.string.uw9_send_refused), other);
+		for (String shown : new String[]{fee, other}) {
+			assertFalse(shown.contains("relay"));
+			assertFalse(shown.contains("141"));
+			assertFalse(shown.contains("dust"));
+		}
+	}
+
+	@Test
 	public void anUnknownErrorKeepsItsDetailAfterTheTranslatedText() {
 		Context ctx = RuntimeEnvironment.getApplication();
 		String detail = "Tor could not reach the server (rep=4)";

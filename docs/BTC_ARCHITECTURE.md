@@ -94,31 +94,53 @@ value is bound by the segwit sighash, so any tampered UTXO value simply voids th
 signature); it cannot make the wallet spend more than the reviewed plan (the fee
 is fixed by the committed outpoints and outputs). Broadcast uncertainty is
 resolved conservatively. The record is saved before the broadcast connection
-opens; a connection that could not be opened at all is FAILED. When the server
-answers the broadcast request itself with an error after a successful handshake,
-it received the transaction and refused it: the record is FAILED at once, the
-coins are free again and the server's reason is shown (printable characters
-only, at most 160). A refusal that says the transaction is already known, already
-in the mempool or conflicting stays uncertain. Every other outcome once the
-transaction was written (a timeout, a closed connection, an unexpected reply) is
-POSSIBLY_SENT and keeps the inputs reserved. Only the definite not-found answer to
-a transaction lookup on an open connection counts as a miss; handshake errors,
-rate limits, other errors and transport failures change nothing. Misses are
-stored with the record, so a restart keeps them, and count at most once every
-ten minutes. After three misses and 30 minutes, a record is FAILED when a server
-on a different host also answers not found; that check runs outside the scan
-lock, at most once every ten minutes per record. A wallet with no server on a
-different host fails a record after three misses at least 24 hours after the
-payment. When a different host is set up but cannot answer, the coins stay held.
-After one hour, a payment still shown as possibly sent can be released by hand
-from its details ("Stop waiting for this payment"), after a warning that it could
-pay twice if it still goes through and the wallets PIN or password. A silent
-payment sweep is settled only when a confirmed transaction spends each of its
-inputs (a deposit to the same script does not count), and it is checked again
-until that spend has six confirmations. A sent record whose inputs are still
-unspent is never pruned from the journal; a record is pruned seven days after it
-settled (inputs spent) or failed. Other server error text never reaches the
-user. If a
+opens; a connection that could not be opened at all is FAILED. An error answer
+to the broadcast request is FAILED at once only when its text names one of the
+definite node rejection reasons that mean the transaction is not in that node's
+mempool and was not passed on: min relay fee not met, mempool min fee not met,
+dust, tx-size, scriptsig or scriptpubkey checks, the script verify flag failures,
+bad-txns-* (except bad-txns-inputs-missingorspent), absurdly-high-fee and
+max-fee-exceeded. The coins are then free again and the user sees our own short
+text: a fee too low text for the two fee reasons and a generic not accepted
+text for the others; the server's text is never shown. txn-already-in-mempool,
+txn-already-known, txn-same-nonwitness-data-in-mempool and "already in block
+chain" count as SENT. Every other error (missing or spent inputs, an
+insufficient fee for a replacement, conflicts, daemon errors and timeouts, any
+text we do not know) and every other outcome once the transaction was written
+(a timeout, a closed connection, an unexpected reply) is POSSIBLY_SENT and keeps
+the inputs reserved. Only a definite not-found answer to a transaction lookup on
+an open connection counts as a miss, matched by exact code and message: the
+bitcoind answer (code -5, or code 2 with the "daemon error: DaemonError({'code':
+-5, ..." form used by Fulcrum and ElectrumX) saying no such mempool or
+blockchain transaction, and the electrs answer used by electrum.blockstream.info
+("missing transaction", either as a plain error string or with code -32603).
+Handshake errors, rate limits, other errors and transport failures change
+nothing. The record stores when the app first saw it unresolved and when its
+first and last misses were; a restart keeps them. Misses count at most once
+every ten minutes, and a clock set back (a time before the first sight or the
+last miss) starts the count again from now; the creation time never shortens a
+wait. With a server on a different host (the default Tor setup: onion scan
+server and electrum.blockstream.info), three misses spread over at least 30
+minutes and seen for at least 30 minutes lead to a check on that other host; a
+not found there makes the record FAILED. That check runs outside the scan lock,
+at most once every ten minutes per record, and writes only if the record is
+unchanged. A wallet with no server on a different host (the direct setup, where
+electrum.blockstream.info is the only host) fails a record after three misses
+spread over at least 24 hours. When a different host is set up but cannot
+answer, the coins stay held. A payment that is not confirmed yet (broadcasting,
+possibly sent or sent) can be released by hand from its details ("Stop waiting
+for this payment") one hour after the app first saw it, after a warning that it
+could pay twice if it still goes through and the wallets PIN or password. The
+app scans first, and the wallet allows it, under its lock, only if that scan
+(at most ten minutes old) shows every input of the payment still unspent. A
+payment with a spent input or a confirmed payment cannot be released. After any
+state change the history list is rebuilt, so the row and its actions are
+current. A silent payment sweep is settled only when a confirmed transaction
+spends each of its inputs (a deposit to the same script does not count), and it
+is checked again until that spend has six confirmations. A sent record whose
+inputs are still unspent is never pruned from the journal; a record is pruned
+seven days after it settled (inputs spent) or failed. Server error text never
+reaches the user. If a
 scan reports no history for a wallet that had history earlier in the session,
 the reply is refused and the last verified balance and history stay on screen;
 the first scan of a session has no baseline and is published as received.
@@ -202,7 +224,7 @@ concern with no fund-loss exposure.
   coins.
 - **Broadcast.** Over Tor via a dedicated broadcast endpoint and isolation tag,
   on a different Electrum node from the scan node where possible. A definite
-  refusal of the broadcast request is FAILED; transport uncertainty is marked
+  node rejection of the broadcast request is FAILED; transport uncertainty is marked
   POSSIBLY_SENT rather than failed.
 
 ## Deferred

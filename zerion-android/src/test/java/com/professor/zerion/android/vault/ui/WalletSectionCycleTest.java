@@ -1504,8 +1504,18 @@ public class WalletSectionCycleTest {
 				org.mockito.Mockito.mock(
 						com.professor.zerion.android.vault.wallet.btc.BtcWallet
 								.class);
-		org.mockito.Mockito.when(w.scan()).thenThrow(
-				new java.io.IOException("offline"));
+		boolean[] online = {false};
+		int[] freshScans = {0};
+		int[] scansBeforeStop = {-1};
+		org.mockito.Mockito.doAnswer(call -> {
+			if (!online[0]) throw new java.io.IOException("offline");
+			freshScans[0]++;
+			return null;
+		}).when(w).scan();
+		org.mockito.Mockito.doAnswer(call -> {
+			scansBeforeStop[0] = freshScans[0];
+			return null;
+		}).when(w).stopWaiting(org.mockito.ArgumentMatchers.anyString());
 		org.mockito.Mockito.when(w.scanLight()).thenThrow(
 				new java.io.IOException("offline"));
 		java.lang.reflect.Field open =
@@ -1522,8 +1532,82 @@ public class WalletSectionCycleTest {
 		assertNull(vm.getPaymentReleased().getValue());
 		vm.stopWaitingForPayment(txid, "bitcoin-pass".toCharArray());
 		settle();
+		org.mockito.Mockito.verify(w, org.mockito.Mockito.never())
+				.stopWaiting(org.mockito.ArgumentMatchers.anyString());
+		assertNull("no release without a fresh scan",
+				vm.getPaymentReleased().getValue());
+		online[0] = true;
+		vm.stopWaitingForPayment(txid, "bitcoin-pass".toCharArray());
+		settle();
 		org.mockito.Mockito.verify(w).stopWaiting(txid);
+		assertEquals("a fresh scan ran first", 1, scansBeforeStop[0]);
 		assertEquals(txid, vm.getPaymentReleased().getValue().getIfNotHandled());
+		open.set(vm, null);
+	}
+
+	@Test
+	public void theHistoryIsRebuiltWhenOnlyAPaymentStateChanges()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "bitcoin-pass");
+		com.professor.zerion.android.vault.wallet.btc.BtcWallet w =
+				org.mockito.Mockito.mock(
+						com.professor.zerion.android.vault.wallet.btc.BtcWallet
+								.class);
+		java.lang.reflect.Constructor<?> scanMaker = null;
+		for (java.lang.reflect.Constructor<?> c : com.professor.zerion.android
+				.vault.wallet.btc.BtcWallet.ScanResult.class
+				.getDeclaredConstructors()) {
+			if (c.getParameterCount() == 10) scanMaker = c;
+		}
+		assertNotNull(scanMaker);
+		scanMaker.setAccessible(true);
+		Object result = scanMaker.newInstance(0L, "addr", 0, "change", 0,
+				new java.util.ArrayList<>(), new java.util.ArrayList<>(),
+				new java.util.HashSet<>(), new java.util.HashSet<>(), 0L);
+		org.mockito.Mockito.doReturn(result).when(w).scanLight();
+		org.mockito.Mockito.doReturn(result).when(w).scan();
+		java.lang.reflect.Constructor<
+				com.professor.zerion.android.vault.wallet.btc.BtcWallet
+						.TxSummary> rowMaker = com.professor.zerion.android.vault
+				.wallet.btc.BtcWallet.TxSummary.class.getDeclaredConstructor(
+						String.class, int.class, long.class, int.class,
+						boolean.class, String.class, long.class, boolean.class);
+		rowMaker.setAccessible(true);
+		String txid = "cd".repeat(32);
+		java.util.List<com.professor.zerion.android.vault.wallet.btc.BtcWallet
+				.TxSummary> waiting = java.util.Collections.singletonList(
+						rowMaker.newInstance(txid, 0, -5L, 0, true,
+								com.professor.zerion.android.vault.wallet.btc
+										.BtcWallet.STATE_POSSIBLY_SENT, 1000L,
+								true));
+		java.util.List<com.professor.zerion.android.vault.wallet.btc.BtcWallet
+				.TxSummary> failed = java.util.Collections.singletonList(
+						rowMaker.newInstance(txid, 0, -5L, 0, true,
+								com.professor.zerion.android.vault.wallet.btc
+										.BtcWallet.STATE_FAILED, 1000L, false));
+		org.mockito.Mockito.doReturn(waiting).when(w).pendingSummaries();
+		java.lang.reflect.Field open =
+				VaultViewModel.class.getDeclaredField("openBtc");
+		open.setAccessible(true);
+		open.set(vm, w);
+		vm.pollBtcWallet();
+		settle();
+		assertEquals(com.professor.zerion.android.vault.wallet.btc.BtcWallet
+				.STATE_POSSIBLY_SENT, vm.getBtcHistory().getValue().get(0).state);
+		vm.pollBtcWallet();
+		settle();
+		assertEquals(com.professor.zerion.android.vault.wallet.btc.BtcWallet
+				.STATE_POSSIBLY_SENT, vm.getBtcHistory().getValue().get(0).state);
+		org.mockito.Mockito.doReturn(failed).when(w).pendingSummaries();
+		vm.pollBtcWallet();
+		settle();
+		com.professor.zerion.android.vault.wallet.btc.BtcWallet.TxSummary row =
+				vm.getBtcHistory().getValue().get(0);
+		assertEquals("the row follows the new state", com.professor.zerion
+				.android.vault.wallet.btc.BtcWallet.STATE_FAILED, row.state);
+		assertFalse(row.canStopWaiting(Long.MAX_VALUE));
 		open.set(vm, null);
 	}
 

@@ -126,13 +126,18 @@ public class BtcWallet {
 			new java.util.concurrent.ConcurrentHashMap<>();
 
 	public static final class PaymentRefusedException extends IOException {
-		public final String reason;
+		public final boolean feeTooLow;
 
-		PaymentRefusedException(String reason, Throwable cause) {
+		PaymentRefusedException(boolean feeTooLow, Throwable cause) {
 			super("payment refused", cause);
-			this.reason = reason;
+			this.feeTooLow = feeTooLow;
 		}
 	}
+
+	static final long PROOF_MAX_AGE_MS = 10L * 60L * 1000L;
+
+	private volatile Set<String> lastUnspent = new java.util.HashSet<>();
+	private volatile long lastUnspentAt = 0L;
 	private static final int POLL_LOOKAHEAD = 3;
 
 	public static final class OwnedUtxo {
@@ -208,28 +213,31 @@ public class BtcWallet {
 		public final int confirmations;
 		public final boolean netKnown;
 		public final String state;
-		public final long createdAt;
+		public final long waitingSince;
+		public final boolean releasable;
 
 		TxSummary(String txid, int height, long netSat, int confirmations,
 				boolean netKnown, String state) {
-			this(txid, height, netSat, confirmations, netKnown, state, 0L);
+			this(txid, height, netSat, confirmations, netKnown, state, 0L,
+					false);
 		}
 
 		TxSummary(String txid, int height, long netSat, int confirmations,
-				boolean netKnown, String state, long createdAt) {
+				boolean netKnown, String state, long waitingSince,
+				boolean releasable) {
 			this.txid = txid;
 			this.height = height;
 			this.netSat = netSat;
 			this.confirmations = confirmations;
 			this.netKnown = netKnown;
 			this.state = state;
-			this.createdAt = createdAt;
+			this.waitingSince = waitingSince;
+			this.releasable = releasable;
 		}
 
 		public boolean canStopWaiting(long now) {
-			return (STATE_POSSIBLY_SENT.equals(state)
-					|| STATE_BROADCASTING.equals(state)) && createdAt > 0
-					&& now - createdAt >= STOP_WAITING_AFTER_MS;
+			return releasable && waitingSince > 0 && now >= waitingSince
+					&& now - waitingSince >= STOP_WAITING_AFTER_MS;
 		}
 
 		public boolean isPending() {
@@ -522,8 +530,18 @@ public class BtcWallet {
 			throw new IOException(ERR_PENDING_UNREADABLE, unreadable);
 		}
 		for (PendingTx p : all) {
-			if (!p.txid.equalsIgnoreCase(txid) || !p.isUnresolved()) continue;
-			if (now - p.createdAt < STOP_WAITING_AFTER_MS) break;
+			if (!p.txid.equalsIgnoreCase(txid) || !p.isUnconfirmed()) continue;
+			if (p.firstSeenAt <= 0 || now < p.firstSeenAt
+					|| now - p.firstSeenAt < STOP_WAITING_AFTER_MS) {
+				break;
+			}
+			Set<String> unspent = lastUnspent;
+			long provedAt = lastUnspentAt;
+			if (provedAt <= 0 || now < provedAt
+					|| now - provedAt > PROOF_MAX_AGE_MS
+					|| !unspent.containsAll(p.outpoints)) {
+				break;
+			}
 			try {
 				pendingLog.put(p.abandon());
 			} catch (Throwable notSaved) {
@@ -748,24 +766,37 @@ public class BtcWallet {
 		}
 	}
 
+	private PendingTx observed(PendingTx p, long now) {
+		boolean back = now < p.firstSeenAt || (p.misses > 0
+				&& (now < p.lastMissAt || p.firstMissAt <= 0
+						|| p.firstMissAt > p.lastMissAt));
+		if (p.firstSeenAt > 0 && !back) return p;
+		PendingTx q = p.observedAt(now);
+		safePut(q);
+		return q;
+	}
+
 	private boolean onDefiniteMiss(PendingTx p, long now, String scanHost,
 			List<PendingTx> later) {
-		PendingTx cur = p;
-		if (p.misses == 0 || now - p.lastMissAt >= MISS_INTERVAL_MS) {
-			cur = p.withMiss(now);
+		PendingTx cur = observed(p, now);
+		if (cur.misses == 0 || now - cur.lastMissAt >= MISS_INTERVAL_MS) {
+			cur = cur.withMiss(now);
 			safePut(cur);
 		}
 		if (cur.misses < PENDING_FAIL_MISSES) return false;
+		long span = cur.lastMissAt - cur.firstMissAt;
+		long seen = now - cur.firstSeenAt;
 		if (hasOtherHost(scanHost)) {
-			if (now - cur.createdAt > PENDING_GRACE_MS) {
+			if (span >= PENDING_GRACE_MS && seen >= PENDING_GRACE_MS) {
 				Long last = lastElsewhere.get(cur.id);
-				if (last == null || now - last >= ELSEWHERE_INTERVAL_MS) {
+				if (last == null || now < last
+						|| now - last >= ELSEWHERE_INTERVAL_MS) {
 					later.add(cur);
 				}
 			}
 			return false;
 		}
-		if (now - cur.createdAt >= SINGLE_HOST_WAIT_MS) {
+		if (span >= SINGLE_HOST_WAIT_MS && seen >= SINGLE_HOST_WAIT_MS) {
 			safePut(cur.withState(PendingTx.FAILED));
 			return true;
 		}
@@ -791,9 +822,12 @@ public class BtcWallet {
 		}
 		long now = clock.now();
 		int[] tip = {-1};
+		Set<String> unspentNow = new java.util.HashSet<>(liveOutpoints);
 		for (PendingTx p : all) {
+			if (p.holdsCoins()) p = observed(p, now);
 			if (p.silent) {
-				if (reconcileSilent(c, p, now, scanHost, later, tip)) {
+				if (reconcileSilent(c, p, now, scanHost, later, tip,
+						unspentNow)) {
 					silentHeld[0] += Math.max(0, -p.netSat);
 				}
 				continue;
@@ -823,11 +857,14 @@ public class BtcWallet {
 			}
 			reserved.addAll(p.outpoints);
 		}
+		lastUnspent = unspentNow;
+		lastUnspentAt = now;
 		return reserved;
 	}
 
 	private boolean reconcileSilent(ElectrumRpc c, PendingTx p, long now,
-			String scanHost, List<PendingTx> later, int[] tip) {
+			String scanHost, List<PendingTx> later, int[] tip,
+			Set<String> unspentNow) {
 		if (PendingTx.FAILED.equals(p.state)) {
 			return false;
 		}
@@ -864,6 +901,7 @@ public class BtcWallet {
 					if (inputs.contains((u.txHash + ":" + u.txPos)
 							.toLowerCase(java.util.Locale.ROOT))) {
 						anyUnspent = true;
+						unspentNow.add(u.txHash + ":" + u.txPos);
 					}
 				}
 				for (ElectrumClient.HistItem h : c.getHistory(sh)) {
@@ -1183,9 +1221,19 @@ public class BtcWallet {
 				continue;
 			}
 			out.add(new TxSummary(p.txid, 0, p.netSat, 0, true, state,
-					p.createdAt));
+					p.firstSeenAt, p.isUnconfirmed()));
 		}
 		return out;
+	}
+
+	public static String pendingKey(List<TxSummary> pending) {
+		StringBuilder sb = new StringBuilder();
+		for (TxSummary t : pending) {
+			sb.append(t.txid).append(':').append(t.state).append(':')
+					.append(t.releasable).append(':').append(t.waitingSince)
+					.append(';');
+		}
+		return sb.toString();
 	}
 
 	public static List<TxSummary> markReleased(List<TxSummary> list,
@@ -1194,7 +1242,8 @@ public class BtcWallet {
 		for (TxSummary t : list) {
 			if (t.txid.equalsIgnoreCase(txid) && t.canStopWaiting(Long.MAX_VALUE)) {
 				out.add(new TxSummary(t.txid, t.height, t.netSat,
-						t.confirmations, t.netKnown, STATE_FAILED, t.createdAt));
+						t.confirmations, t.netKnown, STATE_FAILED,
+						t.waitingSince, false));
 			} else {
 				out.add(t);
 			}
@@ -1706,10 +1755,11 @@ public class BtcWallet {
 			long netSat, boolean silent, List<String> inputScripts)
 			throws IOException {
 		String localTxid = txidOf(rawHex);
+		long createdAt = clock.now();
 		PendingTx pending = new PendingTx(
 				java.util.UUID.randomUUID().toString(), localTxid, rawHex,
-				outpoints, PendingTx.BROADCASTING, clock.now(),
-				netSat, silent, inputScripts);
+				outpoints, PendingTx.BROADCASTING, createdAt,
+				netSat, silent, inputScripts).observedAt(createdAt);
 		synchronized (recordLock) {
 			requireOpen();
 			Set<String> held = heldOutpoints();
@@ -1751,24 +1801,61 @@ public class BtcWallet {
 			safePut(pending.withState(PendingTx.SENT));
 			return localTxid;
 		} catch (ElectrumClient.BroadcastRejectedException refused) {
-			if (mayAlreadyBeKnown(refused.reason)) {
-				safePut(pending.withState(PendingTx.POSSIBLY_SENT));
-				throw new BroadcastUncertainException(localTxid, refused);
+			int verdict = broadcastVerdict(refused.rpcMessage);
+			if (verdict == VERDICT_KNOWN) {
+				safePut(pending.withState(PendingTx.SENT));
+				return localTxid;
 			}
-			safePut(pending.withState(PendingTx.FAILED));
-			invalidateCachedScan();
-			throw new PaymentRefusedException(refused.reason, refused);
+			if (verdict == VERDICT_FEE || verdict == VERDICT_REJECTED) {
+				safePut(pending.withState(PendingTx.FAILED));
+				invalidateCachedScan();
+				throw new PaymentRefusedException(verdict == VERDICT_FEE,
+						refused);
+			}
+			safePut(pending.withState(PendingTx.POSSIBLY_SENT));
+			throw new BroadcastUncertainException(localTxid, refused);
 		} catch (IOException e) {
 			safePut(pending.withState(PendingTx.POSSIBLY_SENT));
 			throw new BroadcastUncertainException(localTxid, e);
 		}
 	}
 
-	static boolean mayAlreadyBeKnown(String reason) {
-		String r = reason.toLowerCase(java.util.Locale.ROOT);
-		return r.contains("already") || r.contains("known")
-				|| r.contains("in block chain") || r.contains("in mempool")
-				|| r.contains("conflict");
+	static final int VERDICT_UNCERTAIN = 0;
+	static final int VERDICT_KNOWN = 1;
+	static final int VERDICT_FEE = 2;
+	static final int VERDICT_REJECTED = 3;
+
+	private static final String[] KNOWN_REASONS = {
+			"txn-already-in-mempool", "txn-already-known",
+			"txn-same-nonwitness-data-in-mempool", "already in block chain",
+			"transaction outputs already in utxo set"};
+	private static final String[] UNCERTAIN_REASONS = {
+			"missingorspent", "missing-inputs", "missing inputs",
+			"insufficient fee", "replacement", "replace", "rbf", "conflict",
+			"too-long-mempool-chain", "too long mempool chain", "timeout",
+			"timed out", "daemon error", "work queue"};
+	private static final String[] FEE_REASONS = {
+			"min relay fee not met", "mempool min fee not met"};
+	private static final String[] REJECTED_REASONS = {
+			"dust", "tx-size", "scriptsig-size", "scriptsig-not-pushonly",
+			"scriptpubkey", "non-mandatory-script-verify-flag",
+			"mandatory-script-verify-flag-failed", "bad-txns-",
+			"absurdly-high-fee", "max-fee-exceeded", "fee exceeds maximum"};
+
+	static int broadcastVerdict(String rpcMessage) {
+		String r = rpcMessage.toLowerCase(java.util.Locale.ROOT);
+		if (containsAny(r, KNOWN_REASONS)) return VERDICT_KNOWN;
+		if (containsAny(r, UNCERTAIN_REASONS)) return VERDICT_UNCERTAIN;
+		if (containsAny(r, FEE_REASONS)) return VERDICT_FEE;
+		if (containsAny(r, REJECTED_REASONS)) return VERDICT_REJECTED;
+		return VERDICT_UNCERTAIN;
+	}
+
+	private static boolean containsAny(String text, String[] needles) {
+		for (String n : needles) {
+			if (text.contains(n)) return true;
+		}
+		return false;
 	}
 
 	private static void closeQuietly(ElectrumRpc c) {

@@ -409,6 +409,12 @@ public final class BtcWalletSettings {
 		if (tx.abandoned) {
 			r.put("abandoned", true);
 		}
+		if (tx.firstSeenAt > 0) {
+			r.put("firstSeenAt", tx.firstSeenAt);
+		}
+		if (tx.firstMissAt > 0) {
+			r.put("firstMissAt", tx.firstMissAt);
+		}
 		return r;
 	}
 
@@ -457,7 +463,10 @@ public final class BtcWalletSettings {
 							scripts, Math.max(0, r.optInt("misses", 0)),
 							r.optLong("lastMissAt", 0L),
 							Math.max(0, r.optInt("spendHeight", 0)),
-							r.optBoolean("abandoned", false)));
+							r.optBoolean("abandoned", false),
+							r.optLong("firstSeenAt", 0L),
+							r.optLong("firstMissAt", r.optInt("misses", 0) > 0
+									? r.optLong("lastMissAt", 0L) : 0L)));
 				}
 				return out;
 			}

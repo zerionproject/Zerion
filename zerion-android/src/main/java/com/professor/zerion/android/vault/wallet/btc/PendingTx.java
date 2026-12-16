@@ -27,6 +27,8 @@ public final class PendingTx {
 	public final long lastMissAt;
 	public final int spendHeight;
 	public final boolean abandoned;
+	public final long firstSeenAt;
+	public final long firstMissAt;
 
 	public PendingTx(String id, String txid, String rawHex,
 			List<String> outpoints, String state, long createdAt, long netSat) {
@@ -45,6 +47,16 @@ public final class PendingTx {
 			List<String> outpoints, String state, long createdAt, long netSat,
 			boolean silent, List<String> inputScripts, int misses,
 			long lastMissAt, int spendHeight, boolean abandoned) {
+		this(id, txid, rawHex, outpoints, state, createdAt, netSat, silent,
+				inputScripts, misses, lastMissAt, spendHeight, abandoned, 0L,
+				misses > 0 ? lastMissAt : 0L);
+	}
+
+	public PendingTx(String id, String txid, String rawHex,
+			List<String> outpoints, String state, long createdAt, long netSat,
+			boolean silent, List<String> inputScripts, int misses,
+			long lastMissAt, int spendHeight, boolean abandoned,
+			long firstSeenAt, long firstMissAt) {
 		this.id = id;
 		this.txid = txid;
 		this.rawHex = rawHex;
@@ -58,34 +70,49 @@ public final class PendingTx {
 		this.lastMissAt = lastMissAt;
 		this.spendHeight = spendHeight;
 		this.abandoned = abandoned;
+		this.firstSeenAt = firstSeenAt;
+		this.firstMissAt = firstMissAt;
 	}
 
-	private PendingTx copy(String newState, int newMisses, long newLastMissAt,
-			int newSpendHeight, boolean newAbandoned) {
+	private PendingTx copy(String newState, int newMisses, long newFirstMissAt,
+			long newLastMissAt, int newSpendHeight, boolean newAbandoned,
+			long newFirstSeenAt) {
 		return new PendingTx(id, txid, rawHex, new ArrayList<>(outpoints),
 				newState, createdAt, netSat, silent,
 				new ArrayList<>(inputScripts), newMisses, newLastMissAt,
-				newSpendHeight, newAbandoned);
+				newSpendHeight, newAbandoned, newFirstSeenAt, newFirstMissAt);
 	}
 
 	public PendingTx withState(String newState) {
-		return copy(newState, misses, lastMissAt, spendHeight, abandoned);
+		return copy(newState, misses, firstMissAt, lastMissAt, spendHeight,
+				abandoned, firstSeenAt);
 	}
 
 	public PendingTx withMiss(long at) {
-		return copy(state, misses + 1, at, spendHeight, abandoned);
+		return copy(state, misses + 1, misses == 0 ? at : firstMissAt, at,
+				spendHeight, abandoned, firstSeenAt);
 	}
 
 	public PendingTx withoutMisses() {
-		return copy(state, 0, 0L, spendHeight, abandoned);
+		return copy(state, 0, 0L, 0L, spendHeight, abandoned, firstSeenAt);
+	}
+
+	public PendingTx observedAt(long at) {
+		return copy(state, 0, 0L, 0L, spendHeight, abandoned, at);
 	}
 
 	public PendingTx settledAt(int height) {
-		return copy(SETTLED, 0, 0L, height, abandoned);
+		return copy(SETTLED, 0, 0L, 0L, height, abandoned, firstSeenAt);
 	}
 
 	public PendingTx abandon() {
-		return copy(FAILED, misses, lastMissAt, spendHeight, true);
+		return copy(FAILED, misses, firstMissAt, lastMissAt, spendHeight, true,
+				firstSeenAt);
+	}
+
+	public boolean isUnconfirmed() {
+		return BROADCASTING.equals(state) || POSSIBLY_SENT.equals(state)
+				|| SENT.equals(state);
 	}
 
 	public boolean isUnresolved() {

@@ -78,6 +78,7 @@ final class FakeElectrum implements ElectrumRpc {
 	boolean transportErrorOnGetTransaction = false;
 	boolean refuseLookups = false;
 	String rejectReason = "min relay fee not met";
+	String missingAnswer = null;
 
 	static ElectrumClient.TxNotFoundException notFound() {
 		return new ElectrumClient.TxNotFoundException(
@@ -97,6 +98,16 @@ final class FakeElectrum implements ElectrumRpc {
 		}
 		String t = txs.get(txid);
 		if (t == null) {
+			if (missingAnswer != null) {
+				Object err = StrictJson.object(StrictJson.parse(
+						"{\"error\":" + missingAnswer + "}")).get("error");
+				ElectrumClient.ServerRejectedException r =
+						ElectrumClient.rejection(err);
+				if (ElectrumClient.isNotFound(r)) {
+					throw new ElectrumClient.TxNotFoundException(r);
+				}
+				throw r;
+			}
 			throw notFound();
 		}
 		return t;

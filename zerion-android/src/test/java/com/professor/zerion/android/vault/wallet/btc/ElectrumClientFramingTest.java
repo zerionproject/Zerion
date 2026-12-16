@@ -172,7 +172,7 @@ public class ElectrumClientFramingTest {
 		} catch (ElectrumClient.BroadcastRejectedException expected) {
 			assertEquals("the server's text is not in the message",
 					"broadcast refused", expected.getMessage());
-			assertEquals("nope", expected.reason);
+			assertEquals("nope", expected.rpcMessage);
 		}
 	}
 
@@ -196,7 +196,9 @@ public class ElectrumClientFramingTest {
 						+ "'message': 'No such mempool or blockchain transaction. "
 						+ "Use gettransaction for wallet transactions.'})\"}",
 				"{\"code\":-5,\"message\":\"No such mempool or blockchain "
-						+ "transaction\"}"};
+						+ "transaction\"}",
+				"\"missing transaction\"",
+				"{\"code\":-32603,\"message\":\"missing transaction\"}"};
 		for (String error : notFound) {
 			try {
 				connect(erroring("transaction.get", error)).getTransaction(txid);
@@ -209,7 +211,20 @@ public class ElectrumClientFramingTest {
 				"{\"code\":-32600,\"message\":\"No such mempool or blockchain "
 						+ "transaction\"}",
 				"{\"code\":1,\"message\":\"rate limited\"}",
-				"\"No such mempool or blockchain transaction\""};
+				"\"No such mempool or blockchain transaction\"",
+				"{\"code\":1,\"message\":\"No such mempool or blockchain "
+						+ "transaction\"}",
+				"{\"code\":2,\"message\":\"daemon error: DaemonError({'code': "
+						+ "-28, 'message': 'Loading block index... No such mempool "
+						+ "or blockchain transaction'})\"}",
+				"{\"code\":2,\"message\":\"No such mempool or blockchain "
+						+ "transaction\"}",
+				"\"missing transaction: timeout\"",
+				"\"Missing Transaction\"",
+				"{\"code\":-32603,\"message\":\"missing transactions\"}",
+				"{\"code\":2,\"message\":\"missing transaction\"}",
+				"{\"message\":\"missing transaction\"}",
+				"{\"code\":-32603,\"message\":\"daemon unavailable\"}"};
 		for (String error : unknown) {
 			try {
 				connect(erroring("transaction.get", error)).getTransaction(txid);
@@ -240,14 +255,16 @@ public class ElectrumClientFramingTest {
 	}
 
 	@Test(timeout = 30_000)
-	public void aBroadcastErrorCarriesAPrintableReason() throws Exception {
+	public void aBroadcastErrorKeepsTheServerTextOutOfItsMessage()
+			throws Exception {
 		try {
 			connect(erroring("transaction.broadcast",
-					"{\"code\":1,\"message\":\"min relay fee not met\\u0007\"}"))
+					"{\"code\":1,\"message\":\"min relay fee not met\"}"))
 					.broadcast("00");
 			fail();
 		} catch (ElectrumClient.BroadcastRejectedException expected) {
-			assertEquals("min relay fee not met", expected.reason);
+			assertEquals("broadcast refused", expected.getMessage());
+			assertEquals("min relay fee not met", expected.rpcMessage);
 		}
 	}
 

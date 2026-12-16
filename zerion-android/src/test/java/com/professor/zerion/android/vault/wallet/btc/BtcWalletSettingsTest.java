@@ -216,6 +216,7 @@ public class BtcWalletSettingsTest {
 				new FakeElectrum.RecordingFactory(e), (url, tag) -> null);
 		first.setPendingLog(settings.pendingLog("walletA"));
 		first.setClock(() -> now[0]);
+		long seen = now[0];
 		first.scan();
 		now[0] += 11 * 60 * 1000;
 		first.scan();
@@ -225,6 +226,8 @@ public class BtcWalletSettingsTest {
 		PendingTx kept = log.allOrThrow().get(0);
 		assertEquals(2, kept.misses);
 		assertEquals(now[0], kept.lastMissAt);
+		assertEquals(seen, kept.firstMissAt);
+		assertEquals(seen, kept.firstSeenAt);
 		BtcWallet second = new BtcWallet(mnemonic.toCharArray(), 0, 9999,
 				ElectrumEndpoint.parse("host:50001"),
 				ElectrumEndpoint.parse("host:50001"), "walletA",
@@ -235,6 +238,10 @@ public class BtcWalletSettingsTest {
 		assertEquals("a rescan right after the restart is not a miss", 2,
 				log.allOrThrow().get(0).misses);
 		now[0] += 11 * 60 * 1000;
+		second.scan();
+		assertEquals("three misses are not a day", PendingTx.POSSIBLY_SENT,
+				log.allOrThrow().get(0).state);
+		now[0] = seen + 24L * 60 * 60 * 1000;
 		second.scan();
 		assertEquals(PendingTx.FAILED, log.allOrThrow().get(0).state);
 	}

@@ -165,7 +165,7 @@ public class SpSweepRecordTest {
 		w.setClock(() -> now[0]);
 		SilentPaymentScanner.Found c = coin(backend, randomBytes(), randomBytes());
 		log.put(sweepRecord(c, PendingTx.POSSIBLY_SENT, 0L));
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < 3; i++) {
 			w.scan();
 			assertEquals(PendingTx.POSSIBLY_SENT, log.map.get("p1").state);
 			IOException held = assertThrows(IOException.class,
@@ -310,7 +310,9 @@ public class SpSweepRecordTest {
 			}
 			assertEquals("mode " + mode, PendingTx.POSSIBLY_SENT,
 					log.map.get("p1").state);
-			assertEquals(1, log.stateHistory.size());
+			assertEquals("only the first sight is written", 2,
+					log.stateHistory.size());
+			assertEquals(0, log.map.get("p1").misses);
 			assertEquals(100_000, w.scan().heldSat);
 		}
 	}
@@ -350,6 +352,7 @@ public class SpSweepRecordTest {
 		w.setClock(() -> now[0]);
 		SilentPaymentScanner.Found c = coin(backend, randomBytes(), randomBytes());
 		log.put(sweepRecord(c, PendingTx.POSSIBLY_SENT, start));
+		w.scan();
 		for (int i = 0; i < 23; i++) {
 			now[0] += 60 * MINUTE;
 			w.scan();

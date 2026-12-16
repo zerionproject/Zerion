@@ -68,6 +68,7 @@ public class ElectrumClient implements ElectrumRpc {
 		@Nullable
 		final Long rpcCode;
 		final String rpcMessage;
+		final boolean plainText;
 
 		ServerRejectedException(String message) {
 			this(message, null, "");
@@ -75,53 +76,58 @@ public class ElectrumClient implements ElectrumRpc {
 
 		ServerRejectedException(String message, @Nullable Long rpcCode,
 				String rpcMessage) {
+			this(message, rpcCode, rpcMessage, false);
+		}
+
+		ServerRejectedException(String message, @Nullable Long rpcCode,
+				String rpcMessage, boolean plainText) {
 			super(message);
 			this.rpcCode = rpcCode;
 			this.rpcMessage = rpcMessage;
+			this.plainText = plainText;
 		}
 	}
 
 	public static final class TxNotFoundException extends ServerRejectedException {
 		TxNotFoundException(ServerRejectedException cause) {
-			super("transaction not found", cause.rpcCode, cause.rpcMessage);
+			super("transaction not found", cause.rpcCode, cause.rpcMessage,
+					cause.plainText);
 			initCause(cause);
 		}
 	}
 
 	public static final class BroadcastRejectedException
 			extends ServerRejectedException {
-		public final String reason;
 
 		BroadcastRejectedException(ServerRejectedException cause) {
-			super("broadcast refused", cause.rpcCode, cause.rpcMessage);
-			this.reason = shownReason(cause.rpcMessage);
+			super("broadcast refused", cause.rpcCode, cause.rpcMessage,
+					cause.plainText);
 			initCause(cause);
 		}
 
-		public BroadcastRejectedException(String reason) {
-			super("broadcast refused", null, reason);
-			this.reason = shownReason(reason);
+		BroadcastRejectedException(String rpcMessage) {
+			super("broadcast refused", null, rpcMessage);
 		}
 	}
 
 	private static final String NOT_FOUND_TEXT =
 			"no such mempool or blockchain transaction";
+	private static final String ELECTRS_NOT_FOUND = "missing transaction";
+	private static final String DAEMON_NOT_FOUND =
+			"daemon error: daemonerror({'code': -5, ";
 
 	static boolean isNotFound(ServerRejectedException e) {
 		if (e instanceof TxNotFoundException) return true;
+		Long code = e.rpcCode;
+		if (e.plainText) {
+			return code == null && ELECTRS_NOT_FOUND.equals(e.rpcMessage);
+		}
+		if (code == null) return false;
+		if (code == -32603L) return ELECTRS_NOT_FOUND.equals(e.rpcMessage);
 		String m = e.rpcMessage.toLowerCase(java.util.Locale.ROOT);
 		if (!m.contains(NOT_FOUND_TEXT)) return false;
-		Long code = e.rpcCode;
-		return code != null && (code == -5L || code == 1L || code == 2L);
-	}
-
-	static String shownReason(String raw) {
-		StringBuilder sb = new StringBuilder();
-		for (int i = 0; i < raw.length() && sb.length() < 160; i++) {
-			char ch = raw.charAt(i);
-			sb.append(ch >= 0x20 && ch < 0x7f ? ch : ' ');
-		}
-		return sb.toString().trim();
+		if (code == -5L) return true;
+		return code == 2L && m.startsWith(DAEMON_NOT_FOUND);
 	}
 
 	static ServerRejectedException rejection(Object error) {
@@ -139,7 +145,8 @@ public class ElectrumClient implements ElectrumRpc {
 			Object m = ((Map<?, ?>) error).get("message");
 			if (m instanceof String) message = (String) m;
 		} else if (error instanceof String) {
-			message = (String) error;
+			return new ServerRejectedException("server refused the request",
+					null, (String) error, true);
 		}
 		return new ServerRejectedException("server refused the request", code,
 				message);

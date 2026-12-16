@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+	<string name="uw9_send_fee_refused">The network would not accept this fee. Nothing was sent. Choose a higher fee and try again.</string>
+	<string name="uw9_send_refused">The payment was not accepted by the network. Nothing was sent.</string>
+</resources>
