@@ -9,6 +9,7 @@ import org.zerionproject.app.api.messaging.MessagingManager;
 import org.zerionproject.app.api.messaging.PrivateMessage;
 import org.zerionproject.app.api.messaging.PrivateMessageFactory;
 import org.zerionproject.app.api.messaging.PrivateMessageHeader;
+import org.zerionproject.core.api.cleanup.CleanupHook;
 import org.zerionproject.core.api.client.ClientHelper;
 import org.zerionproject.core.api.contact.ContactId;
 import org.zerionproject.core.api.contact.ContactManager;
@@ -30,6 +31,8 @@ import java.io.File;
 import java.util.Base64;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -48,6 +51,8 @@ import static org.zerionproject.core.test.TestUtils.getTestDirectory;
 public class VoiceMemoTimerInteropTest extends BrambleTestCase {
 
 	private static final long HOUR = 60 * 60 * 1000L;
+	private static final String MEMO = "0123456789abcdef";
+	private static final String OTHER_MEMO = "fedcba9876543210";
 
 	private final File testDir = getTestDirectory();
 
@@ -124,11 +129,10 @@ public class VoiceMemoTimerInteropTest extends BrambleTestCase {
 	}
 
 	@Test
-	public void aNewUnsaltedVoiceMemoPartCarriesTheTimerToo()
-			throws Exception {
-		String part = part();
+	public void aNewUnsaltedFirstPartCarriesTheTimer() throws Exception {
+		String first = part(MEMO, 0);
 		PrivateMessage pm = factory.createPrivateMessage(group.getId(),
-				clock.currentTimeMillis(), part, Collections.emptyList(),
+				clock.currentTimeMillis(), first, Collections.emptyList(),
 				HOUR, null);
 		BdfList body = clientHelper.toList(pm.getMessage());
 		assertEquals(4, body.size());
@@ -136,57 +140,47 @@ public class VoiceMemoTimerInteropTest extends BrambleTestCase {
 
 		MessageId id = receive(pm.getMessage());
 
-		assertEquals(part, messagingManager.getMessageText(id));
+		assertEquals(first, messagingManager.getMessageText(id));
 		assertEquals(HOUR, header(id).getAutoDeleteTimer());
+		assertEquals(HOUR, timer());
+		assertTrue(cleanupStarts(id));
 	}
 
 	@Test
-	public void anOldVoiceMemoWithoutTimerKeepsTheReceiversSettingOn()
+	public void anOldVoiceMemoWithoutTimerIsKeptAndLeavesTheSettingAlone()
 			throws Exception {
 		setTimer(HOUR);
 		String memo = memo();
-		Message legacy = clientHelper.createMessage(group.getId(),
-				clock.currentTimeMillis(),
-				clientHelper.toByteArray(BdfList.of(memo)));
-
-		MessageId id = receive(legacy);
+		MessageId id = receive(legacy(memo));
 
 		assertEquals(HOUR, timer());
 		assertEquals(memo, messagingManager.getMessageText(id));
-		assertEquals(HOUR, header(id).getAutoDeleteTimer());
+		assertEquals(NO_AUTO_DELETE_TIMER, header(id).getAutoDeleteTimer());
 		BdfDictionary meta = clientHelper.getMessageMetadataAsDictionary(id);
 		assertNull(meta.getOptionalInt(MSG_KEY_MSG_TYPE));
-		assertEquals(HOUR, meta.getLong(MSG_KEY_AUTO_DELETE_TIMER)
-				.longValue());
+		assertFalse(meta.containsKey(MSG_KEY_AUTO_DELETE_TIMER));
+		assertFalse(cleanupStarts(id));
 	}
 
 	@Test
-	public void anOldVoicePartWithoutTimerKeepsTheReceiversSettingOn()
+	public void anOldTextWithoutTimerIsKeptAsTheSenderKeepsIt()
 			throws Exception {
 		setTimer(HOUR);
-		Message legacy = clientHelper.createMessage(group.getId(),
-				clock.currentTimeMillis(),
-				clientHelper.toByteArray(BdfList.of(part())));
-
-		MessageId id = receive(legacy);
+		MessageId id = receive(legacy("sent before the versions were known"));
 
 		assertEquals(HOUR, timer());
-		assertEquals(HOUR, header(id).getAutoDeleteTimer());
+		assertEquals(NO_AUTO_DELETE_TIMER, header(id).getAutoDeleteTimer());
+		assertFalse(cleanupStarts(id));
 	}
 
 	@Test
 	public void anOldVoiceMemoInAChatWithoutTimerStaysWithoutTimer()
 			throws Exception {
-		Message legacy = clientHelper.createMessage(group.getId(),
-				clock.currentTimeMillis(),
-				clientHelper.toByteArray(BdfList.of(memo())));
-
-		MessageId id = receive(legacy);
+		MessageId id = receive(legacy(memo()));
 
 		assertEquals(NO_AUTO_DELETE_TIMER, timer());
 		assertEquals(NO_AUTO_DELETE_TIMER, header(id).getAutoDeleteTimer());
-		assertFalse(clientHelper.getMessageMetadataAsDictionary(id)
-				.containsKey(MSG_KEY_AUTO_DELETE_TIMER));
+		assertFalse(cleanupStarts(id));
 	}
 
 	@Test
@@ -202,12 +196,139 @@ public class VoiceMemoTimerInteropTest extends BrambleTestCase {
 		assertEquals(NO_AUTO_DELETE_TIMER, timer());
 	}
 
+	@Test
+	public void laterPartsNeverChangeTheSettingNorExpireAlone()
+			throws Exception {
+		setTimer(HOUR);
+		MessageId noTimer = receive(typed(part(MEMO, 1),
+				NO_AUTO_DELETE_TIMER));
+		MessageId otherTimer = receive(typed(part(MEMO, 2), 2 * HOUR));
+		MessageId old = receive(legacy(part(MEMO, 3)));
+
+		assertEquals(HOUR, timer());
+		assertFalse(cleanupStarts(noTimer));
+		assertFalse(cleanupStarts(otherTimer));
+		assertFalse(cleanupStarts(old));
+	}
+
+	@Test
+	public void aMemoExpiresAsAWholeByItsFirstPart() throws Exception {
+		MessageId first = receive(typed(part(MEMO, 0), HOUR));
+		MessageId second = receive(typed(part(MEMO, 1), 2 * HOUR));
+		MessageId third = receive(typed(part(MEMO, 2),
+				NO_AUTO_DELETE_TIMER));
+		MessageId fourth = receive(legacy(part(MEMO, 3)));
+		MessageId otherMemo = receive(typed(part(OTHER_MEMO, 1), HOUR));
+		MessageId text = receive(typed("still here", HOUR));
+
+		CleanupHook hook = (CleanupHook) messagingManager;
+		db.transaction(false, txn -> hook.deleteMessages(txn, group.getId(),
+				Collections.singletonList(first)));
+
+		Set<MessageId> left = shownIds();
+		assertFalse(left.contains(first));
+		assertFalse(left.contains(second));
+		assertFalse(left.contains(third));
+		assertFalse(left.contains(fourth));
+		assertTrue(left.contains(otherMemo));
+		assertTrue(left.contains(text));
+	}
+
+	@Test
+	public void deletingTheFirstPartByHandTakesTheWholeMemo()
+			throws Exception {
+		MessageId first = receive(typed(part(MEMO, 0), HOUR));
+		MessageId second = receive(typed(part(MEMO, 1), HOUR));
+		MessageId otherMemo = receive(typed(part(OTHER_MEMO, 0), HOUR));
+
+		device.getConversationManager().deleteMessages(contact,
+				Collections.singleton(first));
+
+		Set<MessageId> left = shownIds();
+		assertFalse(left.contains(first));
+		assertFalse(left.contains(second));
+		assertTrue(left.contains(otherMemo));
+	}
+
+	@Test
+	public void aPartArrivingAfterItsMemoIsGoneIsRemovedSoon()
+			throws Exception {
+		MessageId first = receive(typed(part(MEMO, 0), HOUR));
+		CleanupHook hook = (CleanupHook) messagingManager;
+		db.transaction(false, txn -> hook.deleteMessages(txn, group.getId(),
+				Collections.singletonList(first)));
+
+		long before = clock.currentTimeMillis();
+		MessageId late = receive(typed(part(MEMO, 1), HOUR));
+
+		long deadline = db.transactionWithResult(true, txn ->
+				db.getNextCleanupDeadline(txn));
+		assertTrue(!shownIds().contains(late)
+				|| (deadline != DatabaseComponent.NO_CLEANUP_DEADLINE
+				&& deadline <= before + 60_000L));
+	}
+
+	@Test
+	public void ownLaterPartsFollowTheirFirstPartAndOnlyThatDirection()
+			throws Exception {
+		long now = clock.currentTimeMillis();
+		PrivateMessage first = factory.createSaltedPrivateMessage(
+				group.getId(), now, part(MEMO, 0), Collections.emptyList(),
+				HOUR, null);
+		PrivateMessage second = factory.createSaltedPrivateMessage(
+				group.getId(), now + 1, part(MEMO, 1),
+				Collections.emptyList(), HOUR, null);
+		messagingManager.addLocalMessage(first);
+		messagingManager.addLocalMessage(second);
+		MessageId received = receive(typed(part(MEMO, 1), HOUR));
+		MessageId firstId = first.getMessage().getId();
+		MessageId secondId = second.getMessage().getId();
+
+		assertTrue(cleanupStarts(firstId));
+		assertFalse(cleanupStarts(secondId));
+
+		CleanupHook hook = (CleanupHook) messagingManager;
+		db.transaction(false, txn -> hook.deleteMessages(txn, group.getId(),
+				Collections.singletonList(firstId)));
+
+		Set<MessageId> left = shownIds();
+		assertFalse(left.contains(secondId));
+		assertTrue(left.contains(received));
+	}
+
+	private Message legacy(String text) throws Exception {
+		return clientHelper.createMessage(group.getId(),
+				clock.currentTimeMillis(),
+				clientHelper.toByteArray(BdfList.of(text)));
+	}
+
+	private Message typed(String text, long timer) throws Exception {
+		return factory.createSaltedPrivateMessage(group.getId(),
+				clock.currentTimeMillis(), text, Collections.emptyList(),
+				timer, null).getMessage();
+	}
+
+	private boolean cleanupStarts(MessageId id) throws Exception {
+		return db.transactionWithResult(false, txn ->
+				db.startCleanupTimer(txn, id))
+				!= DatabaseComponent.TIMER_NOT_STARTED;
+	}
+
+	private Set<MessageId> shownIds() throws Exception {
+		Set<MessageId> ids = new HashSet<>();
+		for (ConversationMessageHeader h : db.transactionWithResult(true,
+				txn -> messagingManager.getMessageHeaders(txn, contact))) {
+			ids.add(h.getId());
+		}
+		return ids;
+	}
+
 	private static String memo() {
 		return "[VOICE:1200:" + payload() + "]";
 	}
 
-	private static String part() {
-		return "[VMP:1:0123456789abcdef:1:3:1200:" + payload() + "]";
+	private static String part(String memoId, int seq) {
+		return "[VMP:1:" + memoId + ":" + seq + ":4:1200:" + payload() + "]";
 	}
 
 	private static String payload() {

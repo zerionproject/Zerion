@@ -308,6 +308,7 @@ class PrivateMessageValidator implements MessageValidator {
 		meta.put(MSG_KEY_TIMESTAMP, m.getTimestamp());
 		meta.put(MSG_KEY_LOCAL, false);
 		meta.put(MSG_KEY_READ, false);
+		VoiceMemoLinks.note(meta, VoiceMemoFormatCheck.part(text));
 		return new BdfMessageContext(meta);
 	}
 
@@ -358,6 +359,7 @@ class PrivateMessageValidator implements MessageValidator {
 			meta.put(MSG_KEY_REPLY_TO_ID, replyToId);
 		}
 		if (viewOnce) meta.put(MSG_KEY_VIEW_ONCE, true);
+		VoiceMemoLinks.note(meta, VoiceMemoFormatCheck.part(text));
 		if (dependencies.isEmpty()) {
 			return new BdfMessageContext(meta);
 		}

@@ -2007,14 +2007,19 @@ public class ConversationActivity extends ZerionActivity
 				boolean local = carrier != null
 						? !carrier.getSecond().isIncoming()
 						: viewModel.isLocalMessage(m);
-				viewModel.feedVoicePart(local, text);
+				viewModel.feedVoicePart(m, local, text);
 				voiceMemoRebuildsRequested.remove(
 						VoiceMemoParts.key(local, part.memoId));
 				if (part.seq > 0) {
 					Pair<Integer, ConversationMessageItem> partItem =
 							adapter.getMessageItem(m);
-					if (partItem != null && !partItem.getSecond().isRead()) {
-						viewModel.markMessageRead(
+					MessageId first =
+							viewModel.firstVoicePart(local, part.memoId);
+					Pair<Integer, ConversationMessageItem> firstItem =
+							first == null ? null : adapter.getMessageItem(first);
+					if (partItem != null && firstItem != null
+							&& firstItem.getSecond().isRead()) {
+						viewModel.markVoicePartRead(
 								partItem.getSecond().getGroupId(), m);
 						partItem.getSecond().markRead();
 					}

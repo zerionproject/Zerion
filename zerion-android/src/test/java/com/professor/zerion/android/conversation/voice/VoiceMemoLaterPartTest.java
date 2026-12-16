@@ -2,14 +2,14 @@ package com.professor.zerion.android.conversation.voice;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.zerionproject.app.api.autodelete.AutoDeleteManager;
+import org.zerionproject.app.api.autodelete.event.ConversationMessagesDeletedEvent;
 import org.zerionproject.app.api.conversation.ConversationManager;
 import org.zerionproject.app.api.messaging.MessagingManager;
 import org.zerionproject.app.api.messaging.PrivateMessage;
 import org.zerionproject.app.api.messaging.PrivateMessageFactory;
 import org.zerionproject.app.api.messaging.PrivateMessageFormat;
 import org.zerionproject.core.api.contact.ContactId;
-import org.zerionproject.core.api.db.DbCallable;
+import org.zerionproject.core.api.db.NullableDbCallable;
 import org.zerionproject.core.api.db.Transaction;
 import org.zerionproject.core.api.db.TransactionManager;
 import org.zerionproject.core.api.event.EventBus;
@@ -46,7 +46,6 @@ public class VoiceMemoLaterPartTest {
 	private final Transaction txn = new Transaction(null, false);
 	private final TransactionManager db = mock(TransactionManager.class);
 	private final MessagingManager messaging = mock(MessagingManager.class);
-	private final AutoDeleteManager autoDelete = mock(AutoDeleteManager.class);
 	private final PrivateMessageFactory factory =
 			mock(PrivateMessageFactory.class);
 	private final ConversationManager conversations =
@@ -57,14 +56,14 @@ public class VoiceMemoLaterPartTest {
 
 	@Before
 	public void setUp() throws Exception {
-		doAnswer(inv -> ((DbCallable<?, ?>) inv.getArgument(1)).call(txn))
-				.when(db).transactionWithResult(anyBoolean(), any());
+		doAnswer(inv -> ((NullableDbCallable<?, ?>) inv.getArgument(1))
+				.call(txn))
+				.when(db).transactionWithNullableResult(anyBoolean(), any());
+		when(messaging.getMessageText(eq(txn), any())).thenReturn("first");
 		when(conversations.getTimestampForOutgoingMessage(txn, contact))
 				.thenReturn(1_000L);
 		when(messaging.getContactMessageFormat(txn, contact))
 				.thenReturn(PrivateMessageFormat.TEXT_IMAGES_SALTED);
-		when(autoDelete.getAutoDeleteTimer(eq(txn), eq(contact), anyLong()))
-				.thenReturn(HOUR);
 		when(factory.createSaltedPrivateMessage(any(), anyLong(),
 				anyString(), any(), anyLong(), any())).thenAnswer(inv ->
 				new PrivateMessage(new Message(new MessageId(id(nextId++)),
@@ -87,7 +86,7 @@ public class VoiceMemoLaterPartTest {
 		VoiceMessageSendManager manager = manager();
 		MessageId first = new MessageId(id(2));
 		manager.register(contact, group, "0011223344556677",
-				Arrays.asList("part one", "part two"), first);
+				Arrays.asList("part one", "part two"), first, HOUR);
 
 		manager.eventOccurred(new MessagesSentEvent(contact,
 				Collections.singletonList(first), 10L));
@@ -103,12 +102,12 @@ public class VoiceMemoLaterPartTest {
 	}
 
 	@Test
-	public void laterPartsCarryTheChatTimerLikeTextMessages()
+	public void laterPartsCarryTheTimerCapturedWhenTheMemoStarted()
 			throws Exception {
 		VoiceMessageSendManager manager = manager();
 		MessageId first = new MessageId(id(2));
 		manager.register(contact, group, "0011223344556677",
-				Arrays.asList("part one", "part two"), first);
+				Arrays.asList("part one", "part two"), first, HOUR);
 
 		manager.eventOccurred(new MessagesSentEvent(contact,
 				Collections.singletonList(first), 10L));
@@ -125,6 +124,40 @@ public class VoiceMemoLaterPartTest {
 				eq(null));
 		verify(factory, never()).createLegacyPrivateMessage(any(), anyLong(),
 				anyString());
+	}
+
+	@Test
+	public void noFurtherPartIsSentOnceTheFirstPartIsGone() throws Exception {
+		VoiceMessageSendManager manager = manager();
+		MessageId first = new MessageId(id(2));
+		when(messaging.getMessageText(txn, first)).thenReturn(null);
+		manager.register(contact, group, "0011223344556677",
+				Arrays.asList("part one", "part two"), first, HOUR);
+
+		manager.eventOccurred(new MessagesSentEvent(contact,
+				Collections.singletonList(first), 10L));
+
+		assertEquals(Collections.emptyList(), stored);
+		verify(messaging, never()).addLocalMessage(eq(txn), any());
+	}
+
+	@Test
+	public void deletingTheFirstPartStopsTheRestOfTheMemo() {
+		VoiceMessageSendManager manager = manager();
+		MessageId first = new MessageId(id(2));
+		manager.register(contact, group, "0011223344556677",
+				Arrays.asList("part one", "part two"), first, HOUR);
+		manager.eventOccurred(new MessagesSentEvent(contact,
+				Collections.singletonList(first), 10L));
+		assertEquals(1, stored.size());
+
+		manager.eventOccurred(new ConversationMessagesDeletedEvent(contact,
+				Collections.singletonList(first)));
+		manager.eventOccurred(new MessagesSentEvent(contact,
+				Collections.singletonList(stored.get(0).getMessage().getId()),
+				10L));
+
+		assertEquals(1, stored.size());
 	}
 
 	@Test
@@ -152,7 +185,7 @@ public class VoiceMemoLaterPartTest {
 			}
 		};
 		return new VoiceMessageSendManager(mock(EventBus.class),
-				Runnable::run, db, messaging, autoDelete, factory,
+				Runnable::run, db, messaging, factory,
 				conversations, new VoiceChunkAssembler(), marker);
 	}
 

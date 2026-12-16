@@ -536,6 +536,22 @@ public class ConversationViewModel extends DbViewModel
 	}
 
 	void markMessageRead(GroupId g, MessageId m) {
+		if (voiceParts.isLaterPart(m)) return;
+		java.util.List<MessageId> withParts = new java.util.ArrayList<>();
+		withParts.add(m);
+		withParts.addAll(voiceParts.laterPartsOf(m));
+		runOnDbThread(() -> {
+			try {
+				for (MessageId id : withParts) {
+					conversationManager.setReadFlag(g, id, true);
+				}
+			} catch (DbException e) {
+				handleException(e);
+			}
+		});
+	}
+
+	void markVoicePartRead(GroupId g, MessageId m) {
 		runOnDbThread(() -> {
 			try {
 				conversationManager.setReadFlag(g, m, true);
@@ -543,6 +559,11 @@ public class ConversationViewModel extends DbViewModel
 				handleException(e);
 			}
 		});
+	}
+
+	@Nullable
+	MessageId firstVoicePart(boolean local, String memoId) {
+		return voiceParts.firstPart(local, memoId);
 	}
 
 	void reloadAutoDeleteTimer() {
@@ -971,6 +992,8 @@ public class ConversationViewModel extends DbViewModel
 	private byte[] currentIv;
 	private byte[] wrappedKey;
 	private long voiceMemoTimestamp;
+	private final VoicePartIndex voiceParts = new VoicePartIndex();
+	private long voiceMemoExpectedTimer = NO_AUTO_DELETE_TIMER;
 	private GroupId voiceMessageGroupId;
 
 	com.professor.zerion.android.conversation.voice.VoiceMemoKeys voiceMemoKeys() {
@@ -1049,6 +1072,9 @@ public class ConversationViewModel extends DbViewModel
 			currentIv = java.util.Arrays.copyOf(iv, iv.length);
 			wrappedKey = java.util.Arrays.copyOf(sessionKey, sessionKey.length);
 			voiceMemoTimestamp = timestamp;
+			Long shown = autoDeleteTimer.getValue();
+			voiceMemoExpectedTimer = shown == null ? NO_AUTO_DELETE_TIMER
+					: shown;
 		}
 	}
 
@@ -1068,6 +1094,7 @@ public class ConversationViewModel extends DbViewModel
 		final java.util.List<byte[]> chunksCopy;
 		final java.util.List<byte[]> tagsCopy;
 		final long timestamp;
+		final long expectedTimer;
 
 		synchronized (encryptedVoiceChunks) {
 			if (currentIv == null || wrappedKey == null || encryptedVoiceChunks.isEmpty()) {
@@ -1078,6 +1105,7 @@ public class ConversationViewModel extends DbViewModel
 			ivCopy = java.util.Arrays.copyOf(currentIv, currentIv.length);
 			wrappedKeyCopy = java.util.Arrays.copyOf(wrappedKey, wrappedKey.length);
 			timestamp = voiceMemoTimestamp;
+			expectedTimer = voiceMemoExpectedTimer;
 			chunksCopy = new java.util.ArrayList<>(encryptedVoiceChunks.size());
 			for (byte[] chunk : encryptedVoiceChunks) {
 				chunksCopy.add(java.util.Arrays.copyOf(chunk, chunk.length));
@@ -1100,7 +1128,8 @@ public class ConversationViewModel extends DbViewModel
 					tagsCopy,
 					totalDurationMs,
 					globalMACCopy,
-					timestamp
+					timestamp,
+					expectedTimer
 				);
 			} catch (Exception e) {
 				handleException(e);
@@ -1133,6 +1162,7 @@ public class ConversationViewModel extends DbViewModel
 		encryptedVoiceChunks.clear();
 		encryptedChunkTags.clear();
 		voiceMemoTimestamp = 0;
+		voiceMemoExpectedTimer = NO_AUTO_DELETE_TIMER;
 		voiceMessageGroupId = null;
 	}
 
@@ -1143,7 +1173,8 @@ public class ConversationViewModel extends DbViewModel
 	                                        java.util.List<byte[]> tags,
 	                                        int durationMs,
 	                                        byte[] globalMAC,
-	                                        long timestamp) {
+	                                        long timestamp,
+	                                        long expectedTimer) {
 		byte[] payload = null;
 		try {
 			payload = com.professor.zerion.android.conversation.voice.VoiceMessagePayloadBuilder.build(
@@ -1178,9 +1209,10 @@ public class ConversationViewModel extends DbViewModel
 			db.transaction(false, txn -> {
 				PrivateMessage pm;
 				try {
-					pm = OutgoingTextMessages.create(txn, messagingManager,
-						autoDeleteManager, privateMessageFactory, cId,
-						groupId, timestamp, firstText);
+					pm = OutgoingTextMessages.createVoice(txn,
+						messagingManager, autoDeleteManager,
+						privateMessageFactory, cId, groupId, timestamp,
+						firstText, expectedTimer);
 				} catch (FormatException e) {
 					throw new AssertionError("Failed to create voice message",
 						e);
@@ -1190,7 +1222,7 @@ public class ConversationViewModel extends DbViewModel
 				Message message = pm.getMessage();
 				if (chunk && laterParts != null && !laterParts.isEmpty()) {
 					voiceSendManager.register(cId, groupId, memoId, laterParts,
-						message.getId());
+						message.getId(), pm.getAutoDeleteTimer());
 				}
 				PrivateMessageHeader header = new PrivateMessageHeader(
 					message.getId(), message.getGroupId(),
@@ -1251,6 +1283,11 @@ public class ConversationViewModel extends DbViewModel
 		ContactId c = contactId;
 		if (c == null) return;
 		voiceAssembler.addPartText(c, local, text);
+	}
+
+	void feedVoicePart(MessageId m, boolean local, @Nullable String text) {
+		voiceParts.note(m, local, text);
+		feedVoicePart(local, text);
 	}
 
 	@Nullable
@@ -1334,20 +1371,20 @@ public class ConversationViewModel extends DbViewModel
 				}
 				for (Map.Entry<MessageId, String> e : texts.entrySet()) {
 					String t = e.getValue();
-					voiceAssembler.addPartText(c, isLocalMessage(e.getKey()),
-							t);
+					boolean local = isLocalMessage(e.getKey());
+					voiceAssembler.addPartText(c, local, t);
+					voiceParts.note(e.getKey(), local, t);
+				}
+				for (Map.Entry<MessageId, String> e : texts.entrySet()) {
 					GroupId g = unread.get(e.getKey());
-					if (g != null) {
-						com.professor.zerion.android.conversation.voice.VoiceMessageChunkFormat.Part p =
-								com.professor.zerion.android.conversation.voice.VoiceMessageChunkFormat
-										.parse(t);
-						if ((p != null && p.seq > 0) || hiddenRow(t)) {
-							try {
-								conversationManager.setReadFlag(g, e.getKey(),
-										true);
-							} catch (DbException ignored) {
-							}
-						}
+					if (g == null) continue;
+					boolean readNow = hiddenRow(e.getValue())
+							|| voiceParts.firstPartRead(e.getKey(),
+									unread.keySet());
+					if (!readNow) continue;
+					try {
+						conversationManager.setReadFlag(g, e.getKey(), true);
+					} catch (DbException ignored) {
 					}
 				}
 				androidExecutor.runOnUiThread(() ->

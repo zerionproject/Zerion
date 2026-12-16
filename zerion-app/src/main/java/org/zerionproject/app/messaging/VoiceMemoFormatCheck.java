@@ -19,7 +19,30 @@ class VoiceMemoFormatCheck {
 	private static final Pattern PART = Pattern.compile(
 			"\\[VMP:1:([0-9a-f]{16}):(\\d+):(\\d+):(\\d+):([A-Za-z0-9+/=]*)\\]");
 
+	static final class Part {
+
+		final String memoId;
+		final int seq;
+
+		Part(String memoId, int seq) {
+			this.memoId = memoId;
+			this.seq = seq;
+		}
+	}
+
 	private VoiceMemoFormatCheck() {
+	}
+
+	@Nullable
+	static Part part(@Nullable String text) {
+		if (text == null || !text.startsWith("[VMP:1:")) return null;
+		Matcher m = PART.matcher(text);
+		if (!m.matches()) return null;
+		try {
+			return new Part(m.group(1), Integer.parseInt(m.group(2)));
+		} catch (NumberFormatException e) {
+			return null;
+		}
 	}
 
 	static void requireCurrentFormat(@Nullable String text)

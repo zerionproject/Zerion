@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Collections;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -26,6 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.zerionproject.app.api.autodelete.AutoDeleteConstants.NO_AUTO_DELETE_TIMER;
 
 public class OutgoingTextMessagesTest {
 
@@ -136,16 +138,31 @@ public class OutgoingTextMessagesTest {
 		assertTrue(at >= 0);
 		String voice = vm.substring(at, vm.indexOf(
 				"LiveData<AttachmentResult> storeVoiceAttachment(", at));
-		assertTrue(voice.contains("OutgoingTextMessages.create(txn,"));
+		assertTrue(voice.contains("OutgoingTextMessages.createVoice(txn,"));
+		assertTrue(voice.contains("expectedTimer);"));
+		assertTrue(voice.contains("pm.getAutoDeleteTimer());"));
 		assertFalse(voice.contains("createLegacyPrivateMessage"));
 		assertTrue(voice.indexOf("db.transaction(false, txn -> {")
-				< voice.indexOf("OutgoingTextMessages.create(txn,"));
+				< voice.indexOf("OutgoingTextMessages.createVoice(txn,"));
 		String parts = new String(Files.readAllBytes(Paths.get(
 				"src/main/java/com/professor/zerion/android/conversation/"
 						+ "voice/VoiceMessageSendManager.java")),
 				StandardCharsets.UTF_8);
-		assertTrue(parts.contains("OutgoingTextMessages.create(txn,"));
+		assertTrue(parts.contains("OutgoingTextMessages.createLaterPart(txn,"));
 		assertFalse(parts.contains("createLegacyPrivateMessage"));
+		assertFalse(parts.contains("getAutoDeleteTimer"));
+	}
+
+	@Test
+	public void aVoiceMemoKeepsTheTimerTheSenderSawLikeText() {
+		long hour = 60L * 60L * 1000L;
+		assertEquals(hour, OutgoingTextMessages.timerFor(
+				NO_AUTO_DELETE_TIMER, hour));
+		assertEquals(hour, OutgoingTextMessages.timerFor(hour,
+				NO_AUTO_DELETE_TIMER));
+		assertEquals(hour, OutgoingTextMessages.timerFor(hour, 2 * hour));
+		assertEquals(NO_AUTO_DELETE_TIMER, OutgoingTextMessages.timerFor(
+				NO_AUTO_DELETE_TIMER, NO_AUTO_DELETE_TIMER));
 	}
 
 	@Test

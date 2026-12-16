@@ -5,6 +5,8 @@ import org.zerionproject.core.api.contact.ContactId;
 import org.zerionproject.core.api.contact.event.ContactRemovedEvent;
 import org.zerionproject.core.api.db.DatabaseExecutor;
 import org.zerionproject.core.api.db.DbException;
+import org.zerionproject.core.api.db.NoSuchMessageException;
+import org.zerionproject.core.api.db.Transaction;
 import org.zerionproject.core.api.db.TransactionManager;
 import org.zerionproject.core.api.event.Event;
 import org.zerionproject.core.api.event.EventBus;
@@ -13,7 +15,7 @@ import org.zerionproject.core.api.sync.GroupId;
 import org.zerionproject.core.api.sync.MessageId;
 import org.zerionproject.core.api.sync.UserMessageMarker;
 import org.zerionproject.core.api.sync.event.MessagesSentEvent;
-import org.zerionproject.app.api.autodelete.AutoDeleteManager;
+import org.zerionproject.app.api.autodelete.event.ConversationMessagesDeletedEvent;
 import org.zerionproject.app.api.conversation.ConversationManager;
 import org.zerionproject.app.api.messaging.MessagingManager;
 import org.zerionproject.app.api.messaging.PrivateMessage;
@@ -38,7 +40,6 @@ public class VoiceMessageSendManager implements EventListener {
 	private final Executor dbExecutor;
 	private final TransactionManager db;
 	private final MessagingManager messagingManager;
-	private final AutoDeleteManager autoDeleteManager;
 	private final PrivateMessageFactory privateMessageFactory;
 	private final ConversationManager conversationManager;
 	private final VoiceChunkAssembler assembler;
@@ -54,13 +55,17 @@ public class VoiceMessageSendManager implements EventListener {
 		private final ContactId contactId;
 		private final GroupId groupId;
 		private final List<String> laterParts;
+		private final MessageId firstPart;
+		private final long timer;
 		private int nextIndex;
 
 		private PendingMemo(ContactId contactId, GroupId groupId,
-				List<String> laterParts) {
+				List<String> laterParts, MessageId firstPart, long timer) {
 			this.contactId = contactId;
 			this.groupId = groupId;
 			this.laterParts = laterParts;
+			this.firstPart = firstPart;
+			this.timer = timer;
 		}
 	}
 
@@ -69,7 +74,6 @@ public class VoiceMessageSendManager implements EventListener {
 			@DatabaseExecutor Executor dbExecutor,
 			TransactionManager db,
 			MessagingManager messagingManager,
-			AutoDeleteManager autoDeleteManager,
 			PrivateMessageFactory privateMessageFactory,
 			ConversationManager conversationManager,
 			VoiceChunkAssembler assembler,
@@ -78,7 +82,6 @@ public class VoiceMessageSendManager implements EventListener {
 		this.dbExecutor = dbExecutor;
 		this.db = db;
 		this.messagingManager = messagingManager;
-		this.autoDeleteManager = autoDeleteManager;
 		this.privateMessageFactory = privateMessageFactory;
 		this.conversationManager = conversationManager;
 		this.assembler = assembler;
@@ -96,7 +99,7 @@ public class VoiceMessageSendManager implements EventListener {
 	}
 
 	public void register(ContactId contactId, GroupId groupId, String memoId,
-			List<String> laterParts, MessageId afterPartId) {
+			List<String> laterParts, MessageId afterPartId, long timer) {
 		if (laterParts.isEmpty()) return;
 		synchronized (lock) {
 			while (memos.size() >= MAX_PENDING_MEMOS) {
@@ -106,7 +109,8 @@ public class VoiceMessageSendManager implements EventListener {
 				it.remove();
 				inFlight.values().remove(oldest);
 			}
-			memos.put(memoId, new PendingMemo(contactId, groupId, laterParts));
+			memos.put(memoId, new PendingMemo(contactId, groupId, laterParts,
+					afterPartId, timer));
 			inFlight.put(afterPartId, memoId);
 		}
 	}
@@ -128,6 +132,22 @@ public class VoiceMessageSendManager implements EventListener {
 					memoId = inFlight.remove(id);
 				}
 				if (memoId != null) sendNextPart(memoId);
+			}
+		} else if (e instanceof ConversationMessagesDeletedEvent) {
+			java.util.Set<MessageId> gone = new java.util.HashSet<>(
+					((ConversationMessagesDeletedEvent) e).getMessageIds());
+			synchronized (lock) {
+				java.util.Set<String> dropped = new java.util.HashSet<>();
+				java.util.Iterator<Map.Entry<String, PendingMemo>> it =
+						memos.entrySet().iterator();
+				while (it.hasNext()) {
+					Map.Entry<String, PendingMemo> entry = it.next();
+					if (gone.contains(entry.getValue().firstPart)) {
+						dropped.add(entry.getKey());
+						it.remove();
+					}
+				}
+				inFlight.values().removeAll(dropped);
 			}
 		} else if (e instanceof ContactRemovedEvent) {
 			ContactId removed = ((ContactRemovedEvent) e).getContactId();
@@ -152,6 +172,8 @@ public class VoiceMessageSendManager implements EventListener {
 			final String partText;
 			final ContactId contactId;
 			final GroupId groupId;
+			final MessageId firstPart;
+			final long timer;
 			final boolean last;
 			synchronized (lock) {
 				PendingMemo memo = memos.get(memoId);
@@ -163,19 +185,21 @@ public class VoiceMessageSendManager implements EventListener {
 				partText = memo.laterParts.get(memo.nextIndex);
 				contactId = memo.contactId;
 				groupId = memo.groupId;
+				firstPart = memo.firstPart;
+				timer = memo.timer;
 				memo.nextIndex++;
 				last = memo.nextIndex >= memo.laterParts.size();
 			}
 			try {
-				db.transactionWithResult(false, txn -> {
+				MessageId sent = db.transactionWithNullableResult(false, txn -> {
+					if (!stillThere(txn, firstPart)) return null;
 					long timestamp = conversationManager
 						.getTimestampForOutgoingMessage(txn, contactId);
 					PrivateMessage pm;
 					try {
-						pm = OutgoingTextMessages.create(txn,
-							messagingManager, autoDeleteManager,
-							privateMessageFactory, contactId, groupId,
-							timestamp, partText);
+						pm = OutgoingTextMessages.createLaterPart(txn,
+							messagingManager, privateMessageFactory,
+							contactId, groupId, timestamp, partText, timer);
 					} catch (FormatException fe) {
 						throw new DbException(fe);
 					}
@@ -189,9 +213,10 @@ public class VoiceMessageSendManager implements EventListener {
 					}
 					return id;
 				});
-				if (last) {
+				if (last || sent == null) {
 					synchronized (lock) {
 						memos.remove(memoId);
+						inFlight.values().remove(memoId);
 					}
 				}
 			} catch (DbException ex) {
@@ -200,5 +225,14 @@ public class VoiceMessageSendManager implements EventListener {
 				}
 			}
 		});
+	}
+
+	private boolean stillThere(Transaction txn, MessageId firstPart)
+			throws DbException {
+		try {
+			return messagingManager.getMessageText(txn, firstPart) != null;
+		} catch (NoSuchMessageException e) {
+			return false;
+		}
 	}
 }

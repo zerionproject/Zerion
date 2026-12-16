@@ -184,6 +184,7 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 	private final CryptoComponent crypto;
 	private final Clock clock;
 	private final UserMessageMarker userMessages;
+	private final VoiceMemoLinks voiceLinks;
 
 	MessagingManagerImpl(
 			DatabaseComponent db,
@@ -245,6 +246,7 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 		this.crypto = crypto;
 		this.clock = clock;
 		this.userMessages = userMessages;
+		voiceLinks = new VoiceMemoLinks(clientHelper, db);
 	}
 
 	@Override
@@ -510,9 +512,11 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 		boolean read = meta.getBoolean(MSG_KEY_READ);
 		ContactId contactId = getContactId(txn, groupId);
 		boolean carriesTimer = meta.getOptionalInt(MSG_KEY_MSG_TYPE) != null;
-		long timer = carriesTimer
-				? meta.getLong(MSG_KEY_AUTO_DELETE_TIMER, NO_AUTO_DELETE_TIMER)
-				: adoptOwnTimer(txn, m.getId(), contactId);
+		long timer = meta.getLong(MSG_KEY_AUTO_DELETE_TIMER,
+				NO_AUTO_DELETE_TIMER);
+		VoiceMemoFormatCheck.Part part = hasText
+				? voiceLinks.partOf(txn, m, meta) : null;
+		boolean laterPart = VoiceMemoLinks.isLaterPart(part);
 		byte[] replyToIdBytes = meta.getOptionalRaw(MSG_KEY_REPLY_TO_ID);
 		MessageId replyToId = replyToIdBytes != null ?
 				new MessageId(replyToIdBytes) : null;
@@ -529,25 +533,20 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 				new PrivateMessageReceivedEvent(header, contactId);
 		txn.attach(event);
 		conversationManager.trackIncomingMessage(txn, m);
-		if (timer != NO_AUTO_DELETE_TIMER) {
-			db.setCleanupTimerDuration(txn, m.getId(), timer);
-		}
-		if (carriesTimer) {
-			autoDeleteManager.receiveAutoDeleteTimer(txn, contactId, timer,
-					timestamp);
+		if (laterPart) {
+			if (voiceLinks.isGone(txn, groupId, false, part.memoId)) {
+				voiceLinks.removeSoon(txn, m.getId());
+			}
+		} else {
+			if (timer != NO_AUTO_DELETE_TIMER) {
+				db.setCleanupTimerDuration(txn, m.getId(), timer);
+			}
+			if (carriesTimer) {
+				autoDeleteManager.receiveAutoDeleteTimer(txn, contactId, timer,
+						timestamp);
+			}
 		}
 		if (!headers.isEmpty()) stopAttachmentCleanupTimers(txn, m, headers);
-	}
-
-	private long adoptOwnTimer(Transaction txn, MessageId m, ContactId c)
-			throws DbException, FormatException {
-		long timer = autoDeleteManager.getAutoDeleteTimer(txn, c);
-		if (timer != NO_AUTO_DELETE_TIMER) {
-			BdfDictionary kept = new BdfDictionary();
-			kept.put(MSG_KEY_AUTO_DELETE_TIMER, timer);
-			clientHelper.mergeMessageMetadata(txn, m, kept);
-		}
-		return timer;
 	}
 
 	private long noteIfAhead(Transaction txn, MessageId id, long timestamp)
@@ -821,10 +820,13 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 		}
 		try {
 			long timer = m.getAutoDeleteTimer();
+			VoiceMemoFormatCheck.Part part = m.hasText()
+					? voiceLinks.partOf(m.getMessage()) : null;
 			BdfDictionary meta = new BdfDictionary();
 			meta.put(MSG_KEY_TIMESTAMP, m.getMessage().getTimestamp());
 			meta.put(MSG_KEY_LOCAL, true);
 			meta.put(MSG_KEY_READ, true);
+			VoiceMemoLinks.note(meta, part);
 			if (mesh) {
 				meta.put(MSG_KEY_MESH, true);
 				meta.put(MSG_KEY_MESH_STATE, MESH_STATE_PENDING);
@@ -864,7 +866,8 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 			for (AttachmentHeader a : m.getAttachmentHeaders()) {
 				userMessages.noteUserMessage(a.getMessageId());
 			}
-			if (timer != NO_AUTO_DELETE_TIMER) {
+			if (timer != NO_AUTO_DELETE_TIMER
+					&& !VoiceMemoLinks.isLaterPart(part)) {
 				db.setCleanupTimerDuration(txn, m.getMessage().getId(), timer);
 			}
 			conversationManager.trackOutgoingMessage(txn, m.getMessage());
@@ -1608,8 +1611,7 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 		if (messageType == null) {
 			return new PrivateMessageHeader(id, g, timestamp,
 					local, read, sent, seen, true,
-					emptyList(), meta.getLong(MSG_KEY_AUTO_DELETE_TIMER,
-					NO_AUTO_DELETE_TIMER), null, mesh, edited);
+					emptyList(), NO_AUTO_DELETE_TIMER, null, mesh, edited);
 		}
 		boolean hasText = meta.getBoolean(MSG_KEY_HAS_TEXT);
 		long timer = meta.getLong(MSG_KEY_AUTO_DELETE_TIMER,
@@ -1866,8 +1868,9 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 
 	@Override
 	public DeletionResult deleteMessages(Transaction txn, ContactId c,
-			Set<MessageId> messageIds) throws DbException {
+			Set<MessageId> chosen) throws DbException {
 		GroupId g = getContactGroup(db.getContact(txn, c)).getId();
+		Collection<MessageId> messageIds = voiceLinks.withParts(txn, g, chosen);
 		boolean counted = false;
 		for (MessageId m : messageIds) {
 			if (deleteMessage(txn, g, m)) counted = true;
@@ -1879,7 +1882,8 @@ class MessagingManagerImpl implements MessagingManager, IncomingMessageHook,
 
 	@Override
 	public void deleteMessages(Transaction txn, GroupId g,
-			Collection<MessageId> messageIds) throws DbException {
+			Collection<MessageId> due) throws DbException {
+		Collection<MessageId> messageIds = voiceLinks.withParts(txn, g, due);
 		boolean counted = false;
 		List<MessageId> shown = new ArrayList<>(messageIds.size());
 		for (MessageId m : messageIds) {
