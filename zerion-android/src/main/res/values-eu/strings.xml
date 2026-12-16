@@ -3529,8 +3529,6 @@
 	<string name="uw6_pending_unreadable">Ezin izan da aurreko ordainketen erregistroa irakurri, beraz ez da ezer bidali. Saiatu berriro.</string>
 	<string name="uw7_coins_held">Zenbait txanpon atxikita daude, aurreko ordainketa bat berretsi edo huts egin arte.</string>
 	<string name="uw7_wallet_closed">Diruzorroa itxi da. Ireki ezazu berriro egiaztatzeko.</string>
-	<string name="uw8_send_refused">Ordainketa baztertu da, beraz ez da bidali.</string>
-	<string name="uw8_send_refused_reason">Ordainketa baztertu da, beraz ez da bidali. Emandako arrazoia: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Ordainketa hau ezin da askatu. Agian jada sarean dago, edo ordu bat baino gutxiago du.</string>
 	<string name="uw8_stop_waiting">Utzi ordainketa hau itxaroteari</string>
 	<string name="uw8_stop_waiting_title">Itxaroteari utzi?</string>

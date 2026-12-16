@@ -3469,8 +3469,6 @@
 	<string name="uw6_pending_unreadable">이전 결제의 기록을 읽을 수 없어서 아무것도 보내지 않았습니다. 다시 시도하세요.</string>
 	<string name="uw7_coins_held">일부 코인은 이전 결제가 확인되거나 실패할 때까지 보류됩니다.</string>
 	<string name="uw7_wallet_closed">지갑이 닫혔습니다. 다시 확인하려면 지갑을 여세요.</string>
-	<string name="uw8_send_refused">결제가 거부되어 보내지 않았습니다.</string>
-	<string name="uw8_send_refused_reason">결제가 거부되어 보내지 않았습니다. 제시된 사유: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">이 결제는 해제할 수 없습니다. 이미 네트워크에 있거나 생성된 지 한 시간이 안 되었을 수 있습니다.</string>
 	<string name="uw8_stop_waiting">이 결제 기다리기 중단</string>
 	<string name="uw8_stop_waiting_title">기다리기를 중단할까요?</string>

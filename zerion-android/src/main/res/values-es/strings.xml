@@ -3627,8 +3627,6 @@
 	<string name="uw6_pending_unreadable">No se pudo leer el registro de los pagos anteriores, así que no se envió nada. Inténtalo de nuevo.</string>
 	<string name="uw7_coins_held">Algunas monedas se retienen hasta que un pago anterior se confirme o falle.</string>
 	<string name="uw7_wallet_closed">El monedero se cerró. Ábrelo para comprobar de nuevo.</string>
-	<string name="uw8_send_refused">El pago fue rechazado, así que no se envió.</string>
-	<string name="uw8_send_refused_reason">El pago fue rechazado, así que no se envió. Motivo indicado: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Este pago no se puede liberar. Puede que ya esté en la red, o que tenga menos de una hora.</string>
 	<string name="uw8_stop_waiting">Dejar de esperar este pago</string>
 	<string name="uw8_stop_waiting_title">¿Dejar de esperar?</string>

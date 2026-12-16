@@ -3523,8 +3523,6 @@
 	<string name="uw6_pending_unreadable">Aiempien maksujen tietoa ei voitu lukea, joten mitään ei lähetetty. Yritä uudelleen.</string>
 	<string name="uw7_coins_held">Osa kolikoista pidetään pidätettynä, kunnes aiempi maksu vahvistuu tai epäonnistuu.</string>
 	<string name="uw7_wallet_closed">Lompakko suljettiin. Avaa se tarkistaaksesi uudelleen.</string>
-	<string name="uw8_send_refused">Maksu hylättiin, joten sitä ei lähetetty.</string>
-	<string name="uw8_send_refused_reason">Maksu hylättiin, joten sitä ei lähetetty. Annettu syy: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Tätä maksua ei voi vapauttaa. Se voi olla jo verkossa, tai se on alle tunnin vanha.</string>
 	<string name="uw8_stop_waiting">Lopeta tämän maksun odottaminen</string>
 	<string name="uw8_stop_waiting_title">Lopetetaanko odottaminen?</string>

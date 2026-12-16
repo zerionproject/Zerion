@@ -3620,8 +3620,6 @@ copies des messages que vous envoyez.
 	<string name="uw6_pending_unreadable">Impossible de lire la trace des paiements précédents, donc rien n\'a été envoyé. Réessayez.</string>
 	<string name="uw7_coins_held">Certaines pièces sont retenues jusqu\'à ce qu\'un paiement précédent soit confirmé ou échoue.</string>
 	<string name="uw7_wallet_closed">Le portefeuille a été fermé. Ouvrez-le pour vérifier à nouveau.</string>
-	<string name="uw8_send_refused">Le paiement a été refusé, donc il n\'a pas été envoyé.</string>
-	<string name="uw8_send_refused_reason">Le paiement a été refusé, donc il n\'a pas été envoyé. Motif indiqué : %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Ce paiement ne peut pas être libéré. Il est peut-être déjà sur le réseau, ou il date de moins d\'une heure.</string>
 	<string name="uw8_stop_waiting">Ne plus attendre ce paiement</string>
 	<string name="uw8_stop_waiting_title">Ne plus attendre ?</string>

@@ -3692,8 +3692,6 @@
 	<string name="uw6_pending_unreadable">N\'eus ket bet gallet lenn an diell eus ar paeamantoù kent, setu n\'eus netra bet kaset. Klaskit en-dro.</string>
 	<string name="uw7_coins_held">Derc\'hel a reer lod eus ar pezhioù betek ma vo kadarnaet pe c\'hwitet ur paeamant kent.</string>
 	<string name="uw7_wallet_closed">Serret eo bet ar yalc\'h. Digorit anezhañ evit gwiriañ en-dro.</string>
-	<string name="uw8_send_refused">Distaolet eo bet ar paeamant, setu n\'eo ket bet kaset.</string>
-	<string name="uw8_send_refused_reason">Distaolet eo bet ar paeamant, setu n\'eo ket bet kaset. Abeg roet: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Ne c\'hall ket ar paeamant-mañ bezañ dieubet. Marteze emañ dija war ar rouedad, pe nebeutoc\'h evit un eur zo anezhañ.</string>
 	<string name="uw8_stop_waiting">Paouez da gortoz ar paeamant-mañ</string>
 	<string name="uw8_stop_waiting_title">Paouez da gortoz?</string>

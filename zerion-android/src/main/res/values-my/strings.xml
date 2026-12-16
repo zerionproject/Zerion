@@ -3479,8 +3479,6 @@
 	<string name="uw6_pending_unreadable">ယခင်ငွေပေးချေမှုများ၏ မှတ်တမ်းကို ဖတ်၍ မရသဖြင့် ဘာမျှ မပို့ခဲ့ပါ။ ထပ်ကြိုးစားပါ။</string>
 	<string name="uw7_coins_held">ယခင်ငွေပေးချေမှု အတည်ပြုခံရသည် သို့မဟုတ် မအောင်မြင်မချင်း ဒင်္ဂါးအချို့ကို ထိန်းထားသည်။</string>
 	<string name="uw7_wallet_closed">ပိုက်ဆံအိတ် ပိတ်သွားသည်။ ထပ်မံစစ်ဆေးရန် ၎င်းကို ဖွင့်ပါ။</string>
-	<string name="uw8_send_refused">ငွေပေးချေမှုကို ပယ်ချခဲ့သဖြင့် မပို့ခဲ့ပါ။</string>
-	<string name="uw8_send_refused_reason">ငွေပေးချေမှုကို ပယ်ချခဲ့သဖြင့် မပို့ခဲ့ပါ။ ပေးထားသော အကြောင်းရင်း: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">ဤငွေပေးချေမှုကို မလွှတ်ပေးနိုင်ပါ။ ၎င်းသည် ကွန်ရက်ပေါ်တွင် ရှိပြီးသား ဖြစ်နိုင်သည် သို့မဟုတ် တစ်နာရီထက် မကြာသေးပါ။</string>
 	<string name="uw8_stop_waiting">ဤငွေပေးချေမှုကို စောင့်ခြင်း ရပ်ရန်</string>
 	<string name="uw8_stop_waiting_title">စောင့်ခြင်း ရပ်မလား?</string>

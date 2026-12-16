@@ -3689,8 +3689,6 @@
 	<string name="uw6_pending_unreadable">Не вдалося прочитати запис про попередні платежі, тому нічого не надіслано. Спробуйте ще раз.</string>
 	<string name="uw7_coins_held">Частина монет утримується, доки попередній платіж не буде підтверджено або він не завершиться помилкою.</string>
 	<string name="uw7_wallet_closed">Гаманець закрито. Відкрийте його, щоб перевірити ще раз.</string>
-	<string name="uw8_send_refused">Платіж відхилено, тому його не надіслано.</string>
-	<string name="uw8_send_refused_reason">Платіж відхилено, тому його не надіслано. Указана причина: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Цей платіж не можна звільнити. Можливо, він уже в мережі або йому менше години.</string>
 	<string name="uw8_stop_waiting">Перестати чекати на цей платіж</string>
 	<string name="uw8_stop_waiting_title">Перестати чекати?</string>

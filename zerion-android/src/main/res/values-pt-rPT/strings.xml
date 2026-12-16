@@ -3625,8 +3625,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="uw6_pending_unreadable">Não foi possível ler o registo dos pagamentos anteriores, por isso nada foi enviado. Tente novamente.</string>
 	<string name="uw7_coins_held">Algumas moedas ficam retidas até que um pagamento anterior seja confirmado ou falhe.</string>
 	<string name="uw7_wallet_closed">A carteira foi fechada. Abra-a para verificar novamente.</string>
-	<string name="uw8_send_refused">O pagamento foi recusado, por isso não foi enviado.</string>
-	<string name="uw8_send_refused_reason">O pagamento foi recusado, por isso não foi enviado. Motivo indicado: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Este pagamento não pode ser libertado. Pode já estar na rede, ou ter menos de uma hora.</string>
 	<string name="uw8_stop_waiting">Deixar de esperar por este pagamento</string>
 	<string name="uw8_stop_waiting_title">Deixar de esperar?</string>

@@ -3545,8 +3545,6 @@
 	<string name="uw6_pending_unreadable">Det gick inte att läsa posten om tidigare betalningar, så ingenting skickades. Försök igen.</string>
 	<string name="uw7_coins_held">Vissa mynt hålls tillbaka tills en tidigare betalning bekräftas eller misslyckas.</string>
 	<string name="uw7_wallet_closed">Plånboken stängdes. Öppna den för att kontrollera igen.</string>
-	<string name="uw8_send_refused">Betalningen avvisades, så den skickades inte.</string>
-	<string name="uw8_send_refused_reason">Betalningen avvisades, så den skickades inte. Angiven orsak: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Den här betalningen kan inte frigöras. Den kan redan finnas i nätverket, eller vara yngre än en timme.</string>
 	<string name="uw8_stop_waiting">Sluta vänta på den här betalningen</string>
 	<string name="uw8_stop_waiting_title">Sluta vänta?</string>

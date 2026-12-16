@@ -3548,8 +3548,6 @@
 	<string name="uw6_pending_unreadable">Kunne ikke lese oppføringen av tidligere betalinger, så ingenting ble sendt. Prøv igjen.</string>
 	<string name="uw7_coins_held">Noen mynter holdes tilbake til en tidligere betaling er bekreftet eller mislykkes.</string>
 	<string name="uw7_wallet_closed">Lommeboken ble lukket. Åpne den for å sjekke på nytt.</string>
-	<string name="uw8_send_refused">Betalingen ble avvist, så den ble ikke sendt.</string>
-	<string name="uw8_send_refused_reason">Betalingen ble avvist, så den ble ikke sendt. Oppgitt årsak: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Denne betalingen kan ikke frigis. Den kan allerede være på nettverket, eller den er under en time gammel.</string>
 	<string name="uw8_stop_waiting">Slutt å vente på denne betalingen</string>
 	<string name="uw8_stop_waiting_title">Slutte å vente?</string>

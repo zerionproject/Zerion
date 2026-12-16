@@ -3478,8 +3478,6 @@
 	<string name="uw6_pending_unreadable">以前の支払いの記録を読み取れなかったため、何も送信されていません。もう一度お試しください。</string>
 	<string name="uw7_coins_held">一部のコインは、前の支払いが承認されるか失敗するまで保留されます。</string>
 	<string name="uw7_wallet_closed">ウォレットが閉じられました。もう一度確認するには開いてください。</string>
-	<string name="uw8_send_refused">支払いは拒否されたため、送信されていません。</string>
-	<string name="uw8_send_refused_reason">支払いは拒否されたため、送信されていません。示された理由: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">この支払いは解除できません。すでにネットワーク上にあるか、作成から1時間未満の可能性があります。</string>
 	<string name="uw8_stop_waiting">この支払いの待機をやめる</string>
 	<string name="uw8_stop_waiting_title">待機をやめますか？</string>

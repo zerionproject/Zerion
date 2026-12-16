@@ -3549,8 +3549,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="uw6_pending_unreadable">De registratie van eerdere betalingen kon niet worden gelezen, dus er is niets verzonden. Probeer het opnieuw.</string>
 	<string name="uw7_coins_held">Sommige munten worden vastgehouden totdat een eerdere betaling is bevestigd of mislukt.</string>
 	<string name="uw7_wallet_closed">De portemonnee is gesloten. Open hem om opnieuw te controleren.</string>
-	<string name="uw8_send_refused">De betaling is geweigerd, dus er is niets verzonden.</string>
-	<string name="uw8_send_refused_reason">De betaling is geweigerd, dus er is niets verzonden. Opgegeven reden: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Deze betaling kan niet worden vrijgegeven. Hij staat mogelijk al op het netwerk, of is minder dan een uur oud.</string>
 	<string name="uw8_stop_waiting">Stop met wachten op deze betaling</string>
 	<string name="uw8_stop_waiting_title">Stoppen met wachten?</string>

@@ -3528,8 +3528,6 @@
 	<string name="uw6_pending_unreadable">Es pas estat possible de legir la traça dels pagaments precedents, doncas res es pas estat mandat. Tornatz ensajar.</string>
 	<string name="uw7_coins_held">Qualques pèças son retengudas fins qu\'un pagament anterior siá confirmat o fracasse.</string>
 	<string name="uw7_wallet_closed">Lo portafuèlha es estat tampat. Dobrissètz-lo per tornar verificar.</string>
-	<string name="uw8_send_refused">Lo pagament es estat refusat, doncas es pas estat mandat.</string>
-	<string name="uw8_send_refused_reason">Lo pagament es estat refusat, doncas es pas estat mandat. Motiu indicat : %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Aqueste pagament pòt pas èsser liberat. Benlèu es ja sus la rèd, o a mens d\'una ora.</string>
 	<string name="uw8_stop_waiting">Arrestar d\'esperar aqueste pagament</string>
 	<string name="uw8_stop_waiting_title">Arrestar d\'esperar ?</string>

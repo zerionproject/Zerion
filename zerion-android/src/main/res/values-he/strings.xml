@@ -3638,8 +3638,6 @@
 	<string name="uw6_pending_unreadable">לא ניתן היה לקרוא את הרשומה של תשלומים קודמים, ולכן דבר לא נשלח. יש לנסות שוב.</string>
 	<string name="uw7_coins_held">חלק מהמטבעות מוחזקים עד שתשלום קודם יאושר או ייכשל.</string>
 	<string name="uw7_wallet_closed">הארנק נסגר. יש לפתוח אותו כדי לבדוק שוב.</string>
-	<string name="uw8_send_refused">התשלום נדחה, ולכן לא נשלח.</string>
-	<string name="uw8_send_refused_reason">התשלום נדחה, ולכן לא נשלח. הסיבה שנמסרה: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">אי אפשר לשחרר את התשלום הזה. ייתכן שהוא כבר ברשת, או שחלפה פחות משעה מאז שנוצר.</string>
 	<string name="uw8_stop_waiting">להפסיק להמתין לתשלום הזה</string>
 	<string name="uw8_stop_waiting_title">להפסיק להמתין?</string>

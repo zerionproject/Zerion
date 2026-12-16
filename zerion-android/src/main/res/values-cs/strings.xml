@@ -3689,8 +3689,6 @@
 	<string name="uw6_pending_unreadable">Záznam o dřívějších platbách se nepodařilo přečíst, a proto nebylo nic odesláno. Zkuste to znovu.</string>
 	<string name="uw7_coins_held">Některé mince jsou zadrženy, dokud se dřívější platba nepotvrdí nebo neselže.</string>
 	<string name="uw7_wallet_closed">Peněženka byla zavřena. Otevřete ji a zkontrolujte to znovu.</string>
-	<string name="uw8_send_refused">Platba byla odmítnuta, a proto nebyla odeslána.</string>
-	<string name="uw8_send_refused_reason">Platba byla odmítnuta, a proto nebyla odeslána. Uvedený důvod: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Tuto platbu nelze uvolnit. Možná už je v síti, nebo je mladší než hodinu.</string>
 	<string name="uw8_stop_waiting">Přestat čekat na tuto platbu</string>
 	<string name="uw8_stop_waiting_title">Přestat čekat?</string>

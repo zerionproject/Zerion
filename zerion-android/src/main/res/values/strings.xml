@@ -3606,8 +3606,6 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="uw6_pending_unreadable">Could not read the record of earlier payments, so nothing was sent. Try again.</string>
 	<string name="uw7_coins_held">Some coins are held until an earlier payment confirms or fails.</string>
 	<string name="uw7_wallet_closed">The wallet was closed. Open it to check again.</string>
-	<string name="uw8_send_refused">The payment was refused, so it was not sent.</string>
-	<string name="uw8_send_refused_reason">The payment was refused, so it was not sent. Reason given: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">This payment cannot be released. It may already be on the network, or it is less than an hour old.</string>
 	<string name="uw8_stop_waiting">Stop waiting for this payment</string>
 	<string name="uw8_stop_waiting_title">Stop waiting?</string>

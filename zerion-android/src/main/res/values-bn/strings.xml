@@ -3546,8 +3546,6 @@
 	<string name="uw6_pending_unreadable">আগের পেমেন্টগুলোর রেকর্ড পড়া যায়নি, তাই কিছুই পাঠানো হয়নি। আবার চেষ্টা করুন।</string>
 	<string name="uw7_coins_held">আগের একটি পেমেন্ট নিশ্চিত বা ব্যর্থ না হওয়া পর্যন্ত কিছু কয়েন আটকে রাখা হয়েছে।</string>
 	<string name="uw7_wallet_closed">ওয়ালেট বন্ধ হয়েছে। আবার দেখতে এটি খুলুন।</string>
-	<string name="uw8_send_refused">পেমেন্ট প্রত্যাখ্যান করা হয়েছে, তাই কিছুই পাঠানো হয়নি।</string>
-	<string name="uw8_send_refused_reason">পেমেন্ট প্রত্যাখ্যান করা হয়েছে, তাই কিছুই পাঠানো হয়নি। দেওয়া কারণ: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">এই পেমেন্ট ছাড়া যাবে না। এটি হয়তো ইতিমধ্যে নেটওয়ার্কে আছে, অথবা এক ঘণ্টার কম পুরনো।</string>
 	<string name="uw8_stop_waiting">এই পেমেন্টের জন্য অপেক্ষা বন্ধ করুন</string>
 	<string name="uw8_stop_waiting_title">অপেক্ষা বন্ধ করবেন?</string>

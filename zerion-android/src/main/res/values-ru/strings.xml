@@ -3694,8 +3694,6 @@
 	<string name="uw6_pending_unreadable">Не удалось прочитать запись о прежних платежах, поэтому ничего не отправлено. Попробуйте снова.</string>
 	<string name="uw7_coins_held">Часть монет удерживается, пока предыдущий платёж не будет подтверждён или не завершится ошибкой.</string>
 	<string name="uw7_wallet_closed">Кошелёк был закрыт. Откройте его, чтобы проверить ещё раз.</string>
-	<string name="uw8_send_refused">Платёж отклонён, поэтому он не был отправлен.</string>
-	<string name="uw8_send_refused_reason">Платёж отклонён, поэтому он не был отправлен. Указанная причина: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Этот платёж нельзя освободить. Возможно, он уже в сети или ему меньше часа.</string>
 	<string name="uw8_stop_waiting">Перестать ждать этот платёж</string>
 	<string name="uw8_stop_waiting_title">Перестать ждать?</string>

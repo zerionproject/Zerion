@@ -3546,8 +3546,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="uw6_pending_unreadable">No s\'ha pogut llegir el registre dels pagaments anteriors, així que no s\'ha enviat res. Torna-ho a provar.</string>
 	<string name="uw7_coins_held">Algunes monedes es retenen fins que un pagament anterior es confirmi o falli.</string>
 	<string name="uw7_wallet_closed">El moneder s\'ha tancat. Obre\'l per tornar a comprovar.</string>
-	<string name="uw8_send_refused">El pagament s\'ha rebutjat, així que no s\'ha enviat.</string>
-	<string name="uw8_send_refused_reason">El pagament s\'ha rebutjat, així que no s\'ha enviat. Motiu indicat: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Aquest pagament no es pot alliberar. Potser ja és a la xarxa, o té menys d\'una hora.</string>
 	<string name="uw8_stop_waiting">Deixa d\'esperar aquest pagament</string>
 	<string name="uw8_stop_waiting_title">Vols deixar d\'esperar?</string>

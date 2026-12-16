@@ -3551,8 +3551,6 @@
 	<string name="uw6_pending_unreadable">Nije bilo moguće pročitati zapis o ranijim uplatama, pa ništa nije poslato. Pokušaj ponovo.</string>
 	<string name="uw7_coins_held">Neki novčići se zadržavaju dok se ranija uplata ne potvrdi ili ne propadne.</string>
 	<string name="uw7_wallet_closed">Novčanik je zatvoren. Otvori ga da proveriš ponovo.</string>
-	<string name="uw8_send_refused">Uplata je odbijena, pa nije poslata.</string>
-	<string name="uw8_send_refused_reason">Uplata je odbijena, pa nije poslata. Navedeni razlog: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Ova uplata ne može da se oslobodi. Možda je već na mreži ili je stara manje od sat vremena.</string>
 	<string name="uw8_stop_waiting">Prestani da čekaš ovu uplatu</string>
 	<string name="uw8_stop_waiting_title">Prestati sa čekanjem?</string>

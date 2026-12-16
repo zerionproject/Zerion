@@ -3476,8 +3476,6 @@
 	<string name="uw6_pending_unreadable">Nun se pudo lleer el rexistru de los pagos anteriores, polo que nun s\'unvió nada. Volvi probar.</string>
 	<string name="uw7_coins_held">Dalgunes monedes queden retenides hasta que un pagu anterior se confirme o fallie.</string>
 	<string name="uw7_wallet_closed">La cartera se zarró. Ábrila pa comprobar otra vegada.</string>
-	<string name="uw8_send_refused">El pagu refugóse, polo que nun s\'unvió.</string>
-	<string name="uw8_send_refused_reason">El pagu refugóse, polo que nun s\'unvió. Motivu dau: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Esti pagu nun se pue lliberar. Seique ya tea na rede, o tenga menos d\'una hora.</string>
 	<string name="uw8_stop_waiting">Dexar d\'esperar esti pagu</string>
 	<string name="uw8_stop_waiting_title">¿Dexar d\'esperar?</string>

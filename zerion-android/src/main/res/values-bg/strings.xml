@@ -3541,8 +3541,6 @@
 	<string name="uw6_pending_unreadable">Не можа да се прочете записът за предишните плащания, затова нищо не беше изпратено. Опитай отново.</string>
 	<string name="uw7_coins_held">Някои монети се задържат, докато по-ранно плащане се потвърди или се провали.</string>
 	<string name="uw7_wallet_closed">Портфейлът беше затворен. Отвори го, за да провериш отново.</string>
-	<string name="uw8_send_refused">Плащането беше отказано, затова не беше изпратено.</string>
-	<string name="uw8_send_refused_reason">Плащането беше отказано, затова не беше изпратено. Посочена причина: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">Това плащане не може да бъде освободено. Възможно е вече да е в мрежата или да е на по-малко от час.</string>
 	<string name="uw8_stop_waiting">Спри да чакаш това плащане</string>
 	<string name="uw8_stop_waiting_title">Спиране на чакането?</string>

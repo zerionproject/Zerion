@@ -3549,8 +3549,6 @@
 	<string name="uw6_pending_unreadable">خواندن سابقهٔ پرداخت‌های قبلی ممکن نشد، بنابراین چیزی ارسال نشد. دوباره تلاش کنید.</string>
 	<string name="uw7_coins_held">برخی کوین‌ها تا زمانی که پرداخت قبلی تأیید یا ناموفق شود نگه داشته می‌شوند.</string>
 	<string name="uw7_wallet_closed">کیف پول بسته شد. برای بررسی دوباره آن را باز کنید.</string>
-	<string name="uw8_send_refused">پرداخت رد شد، بنابراین ارسال نشد.</string>
-	<string name="uw8_send_refused_reason">پرداخت رد شد، بنابراین ارسال نشد. دلیل اعلام‌شده: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">این پرداخت را نمی‌توان آزاد کرد. ممکن است از قبل در شبکه باشد یا کمتر از یک ساعت از آن گذشته باشد.</string>
 	<string name="uw8_stop_waiting">متوقف کردن انتظار برای این پرداخت</string>
 	<string name="uw8_stop_waiting_title">انتظار متوقف شود؟</string>

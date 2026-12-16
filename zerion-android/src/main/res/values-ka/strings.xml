@@ -3545,8 +3545,6 @@
 	<string name="uw6_pending_unreadable">წინა გადახდების ჩანაწერის წაკითხვა ვერ მოხერხდა, ამიტომ არაფერი გაიგზავნა. სცადეთ ხელახლა.</string>
 	<string name="uw7_coins_held">ზოგი მონეტა ჩერდება, სანამ წინა გადახდა დადასტურდება ან ჩავარდება.</string>
 	<string name="uw7_wallet_closed">საფულე დაიხურა. ხელახლა შესამოწმებლად გახსენით.</string>
-	<string name="uw8_send_refused">გადახდა უარყოფილია, ამიტომ არ გაიგზავნა.</string>
-	<string name="uw8_send_refused_reason">გადახდა უარყოფილია, ამიტომ არ გაიგზავნა. მითითებული მიზეზი: %1$s</string>
 	<string name="uw8_cannot_stop_waiting">ამ გადახდის გათავისუფლება შეუძლებელია. შესაძლოა, ის უკვე ქსელშია ან ერთ საათზე ნაკლები ხნისაა.</string>
 	<string name="uw8_stop_waiting">ამ გადახდის ლოდინის შეწყვეტა</string>
 	<string name="uw8_stop_waiting_title">შეწყდეს ლოდინი?</string>
