@@ -21,6 +21,7 @@ import com.professor.zerion.android.activity.ZerionActivity;
 import org.zerionproject.core.api.lifecycle.IoExecutor;
 import org.zerionproject.app.api.grouptr.GroupTrManager;
 import org.zerionproject.app.api.grouptr.GroupTrState;
+import org.zerionproject.app.api.grouptr.GroupTrAuthException;
 
 import java.security.SecureRandom;
 import java.util.concurrent.Executor;
@@ -138,6 +139,13 @@ public class GroupTrCreateActivity extends ZerionActivity {
 					Intent i = GroupTrInviteMembersActivity.intent(this, gid);
 					startActivity(i);
 					finish();
+				});
+			} catch (GroupTrAuthException e) {
+				runOnUiThread(() -> {
+					Toast.makeText(this, GroupNameInput.refusal(e,
+							R.string.grouptr_error_create),
+							Toast.LENGTH_SHORT).show();
+					createButton.setEnabled(true);
 				});
 			} catch (Throwable t) {
 				runOnUiThread(() -> {

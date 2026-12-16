@@ -1006,7 +1006,8 @@ public class GroupTrAdminActivity extends ZerionActivity {
 								R.string.grouptr_contact_must_update, name),
 								Toast.LENGTH_LONG).show();
 					} else {
-						toast(R.string.grouptr_error_add);
+						toast(GroupNameInput.refusal(ex,
+								R.string.grouptr_error_add));
 					}
 				});
 			} catch (DbException ex) {

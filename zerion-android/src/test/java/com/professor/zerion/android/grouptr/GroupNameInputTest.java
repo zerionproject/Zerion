@@ -158,6 +158,20 @@ public class GroupNameInputTest {
 		assertFalse(layout.contains("maxLength"));
 	}
 
+	@Test
+	public void theInviteAndCreateScreensSayWhenTheNameIsTooLong()
+			throws Exception {
+		String invite = source("GroupTrInviteMembersActivity");
+		assertTrue(invite.contains("GroupTrAuthException.Reason.NAME_TOO_LONG"));
+		assertTrue(invite.contains("getString(R.string.name_too_long)"));
+		String admin = source("GroupTrAdminActivity");
+		assertTrue(admin.contains("toast(GroupNameInput.refusal(ex,\n"
+				+ "\t\t\t\t\t\t\t\tR.string.grouptr_error_add));"));
+		String create = source("GroupTrCreateActivity");
+		assertTrue(create.contains("GroupNameInput.refusal(e,\n"
+				+ "\t\t\t\t\t\t\tR.string.grouptr_error_create)"));
+	}
+
 	private static String source(String name) throws Exception {
 		return new String(Files.readAllBytes(new File(
 				"src/main/java/com/professor/zerion/android/grouptr/" + name
