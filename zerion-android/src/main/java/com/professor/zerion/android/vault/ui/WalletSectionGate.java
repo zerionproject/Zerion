@@ -287,17 +287,8 @@ final class WalletSectionGate {
 		Context ctx = host.requireContext();
 		changing = coin;
 		boolean pin = viewModel.sectionUsesPin(coin);
-		changeScreen = WalletPasswordScreen.open(ctx)
-				.pill(coinName(ctx, coin))
-				.icon(R.drawable.ic_key)
-				.title(ctx.getString(R.string.uw_section_change_title))
-				.subtitle(ctx.getString(sectionTitle(coin)))
-				.label(R.string.uw_section_setup_label)
-				.askCurrent(pin ? R.string.uw_section_current_pin_hint
-						: R.string.uw_section_current_password_hint, pin)
-				.newCredential(pin)
-				.emptyError(R.string.uw_section_empty)
-				.button(R.string.uw_section_change_button)
+		changeScreen = changeScreen(ctx, coinName(ctx, coin),
+				ctx.getString(sectionTitle(coin)), pin)
 				.onClose(() -> changing = null)
 				.onSubmit(entry -> {
 					char[] current = entry.current;
@@ -309,6 +300,21 @@ final class WalletSectionGate {
 							entry.password);
 				})
 				.show();
+	}
+
+	static WalletPasswordScreen changeScreen(Context ctx, CharSequence pill,
+			CharSequence subtitle, boolean pin) {
+		return WalletPasswordScreen.open(ctx)
+				.pill(pill)
+				.icon(R.drawable.ic_key)
+				.title(ctx.getString(R.string.uw_section_change_title))
+				.subtitle(subtitle)
+				.label(R.string.uw_section_setup_label)
+				.askCurrent(pin ? R.string.uw_section_current_pin_hint
+						: R.string.uw_section_current_password_hint, pin)
+				.newCredential(pin)
+				.emptyError(R.string.uw_section_empty)
+				.button(R.string.uw_section_change_button);
 	}
 
 	private void changeAnswered(int result) {

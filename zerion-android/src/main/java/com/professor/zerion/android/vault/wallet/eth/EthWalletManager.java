@@ -225,6 +225,14 @@ public final class EthWalletManager {
 			throw new EthWalletException(
 					EthWalletException.Reason.INVALID_CREDENTIAL);
 		}
+		if ("PIN".equals(type)) {
+			for (char c : value) {
+				if (c < '0' || c > '9') {
+					throw new EthWalletException(
+							EthWalletException.Reason.INVALID_CREDENTIAL);
+				}
+			}
+		}
 	}
 
 	public void changeCredential(char[] currentValue, String type,

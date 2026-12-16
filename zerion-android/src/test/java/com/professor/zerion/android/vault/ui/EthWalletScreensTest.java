@@ -219,6 +219,31 @@ public class EthWalletScreensTest {
 	}
 
 	@Test
+	public void theChangeScreenAsksForTheCurrentValueAndANewOne() {
+		FragmentActivity a = host();
+		WalletPasswordScreen s = WalletSectionGate.changeScreen(a,
+				a.getString(R.string.eth_asset_name), "", true).show();
+		idle();
+		assertEquals(a.getString(R.string.eth_asset_name),
+				((TextView) s.dialog.findViewById(R.id.uw_pw_pill)).getText()
+						.toString());
+		assertEquals(a.getString(R.string.uw_section_change_title),
+				((TextView) s.dialog.findViewById(R.id.uw_pw_title)).getText()
+						.toString());
+		assertEquals(View.GONE,
+				s.dialog.findViewById(R.id.uw_pw_subtitle).getVisibility());
+		assertEquals(View.VISIBLE, s.dialog.findViewById(
+				R.id.uw_pw_current_layout).getVisibility());
+		assertEquals(View.VISIBLE,
+				s.dialog.findViewById(R.id.uw_pw_type).getVisibility());
+		assertEquals(View.VISIBLE, s.dialog.findViewById(
+				R.id.uw_pw_confirm_layout).getVisibility());
+		assertTrue(s.usesPin());
+		s.dismiss();
+		assertFalse(s.isShowing());
+	}
+
+	@Test
 	public void theStartDateIsStrict() {
 		TimeZone saved = TimeZone.getDefault();
 		try {

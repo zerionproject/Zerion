@@ -122,6 +122,21 @@ public class EthViewModel extends AndroidViewModel {
 		}
 	}
 
+	static final class SectionChange {
+
+		static final int DONE = 0;
+		static final int RELOCKED = 1;
+		static final int REFUSED = 2;
+
+		final int outcome;
+		final int message;
+
+		SectionChange(int outcome, int message) {
+			this.outcome = outcome;
+			this.message = message;
+		}
+	}
+
 	static final class DeleteCheck {
 
 		final String walletId;
@@ -184,6 +199,8 @@ public class EthViewModel extends AndroidViewModel {
 	private final MutableLiveData<Event<DeleteCheck>> deleteCheck =
 			new MutableLiveData<>();
 	private final MutableLiveData<Event<Boolean>> senderChecked =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<SectionChange>> sectionChanged =
 			new MutableLiveData<>();
 	private final Set<String> pendingRefused =
 			Collections.newSetFromMap(new ConcurrentHashMap<>());
@@ -295,6 +312,10 @@ public class EthViewModel extends AndroidViewModel {
 
 	LiveData<Event<Boolean>> getSenderChecked() {
 		return senderChecked;
+	}
+
+	LiveData<Event<SectionChange>> getSectionChanged() {
+		return sectionChanged;
 	}
 
 	boolean sectionOpen() {
@@ -419,6 +440,7 @@ public class EthViewModel extends AndroidViewModel {
 		nodeConfig.postValue(null);
 		deleteCheck.postValue(null);
 		senderChecked.postValue(null);
+		sectionChanged.postValue(null);
 	}
 
 	private void onVaultLocked() {
@@ -473,6 +495,71 @@ public class EthViewModel extends AndroidViewModel {
 			clearData();
 			publishSection();
 		}, false);
+	}
+
+	void changeSection(char[] current, boolean newPin, char[] next) {
+		hold(current);
+		hold(next);
+		run(() -> {
+			SectionChange result;
+			try {
+				result = changeHeld(current, newPin, next);
+			} catch (Throwable t) {
+				result = new SectionChange(SectionChange.REFUSED,
+						R.string.uw2_section_storage_failed);
+			} finally {
+				release(current);
+				release(next);
+			}
+			publishQuietly();
+			sectionChanged.postValue(new Event<>(result));
+		}, false);
+	}
+
+	private SectionChange changeHeld(char[] current, boolean newPin,
+			char[] next) throws Exception {
+		boolean held;
+		synchronized (secrets) {
+			held = secrets.remove(current) & secrets.remove(next);
+		}
+		if (!held || !manager.sectionUnlocked()) {
+			return new SectionChange(SectionChange.RELOCKED,
+					R.string.uw_section_relocked);
+		}
+		String problem = EthWalletFragment.checkNewCredential(newPin, next,
+				next);
+		if (problem != null) {
+			return new SectionChange(SectionChange.REFUSED,
+					EthWalletFragment.credentialProblem(problem, newPin));
+		}
+		try {
+			manager.changeCredential(current, newPin ? CREDENTIAL_PIN
+					: CREDENTIAL_PASSWORD, next);
+			return new SectionChange(SectionChange.DONE,
+					R.string.uw_section_changed);
+		} catch (EthWalletException e) {
+			switch (e.reason()) {
+				case WRONG_PASSWORD:
+					if (!manager.sectionUnlocked()) {
+						return new SectionChange(SectionChange.RELOCKED,
+								R.string.uw_section_relocked);
+					}
+					return new SectionChange(SectionChange.REFUSED,
+							manager.credentialThrottled()
+									? R.string.wallet_auth_too_many
+									: R.string.uw_section_wrong);
+				case SESSION_INVALIDATED:
+					return new SectionChange(SectionChange.RELOCKED,
+							R.string.uw_section_relocked);
+				case INVALID_CREDENTIAL:
+					return new SectionChange(SectionChange.REFUSED,
+							EthWalletFragment.credentialProblem("short",
+									newPin));
+				default:
+					return new SectionChange(SectionChange.REFUSED,
+							R.string.uw2_section_storage_failed);
+			}
+		}
 	}
 
 	void loadWallets() {

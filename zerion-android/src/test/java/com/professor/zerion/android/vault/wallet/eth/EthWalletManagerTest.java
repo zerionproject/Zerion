@@ -833,12 +833,17 @@ public class EthWalletManagerTest {
 		reason(EthWalletException.Reason.INVALID_CREDENTIAL,
 				() -> manager.setupCredential("PATTERN", other));
 		assertArrayEquals(new char[6], other);
+		reason(EthWalletException.Reason.INVALID_CREDENTIAL,
+				() -> manager.setupCredential("PIN", "12a4".toCharArray()));
 		assertFalse(manager.credentialExists());
 		manager.setupCredential("PIN", PIN.toCharArray());
 		assertTrue(manager.unlockSection(PIN.toCharArray()));
 		reason(EthWalletException.Reason.INVALID_CREDENTIAL,
 				() -> manager.changeCredential(PIN.toCharArray(), "PASSWORD",
 						"short".toCharArray()));
+		reason(EthWalletException.Reason.INVALID_CREDENTIAL,
+				() -> manager.changeCredential(PIN.toCharArray(), "PIN",
+						"98x6".toCharArray()));
 		assertTrue(manager.credentialIsPin());
 		assertTrue(manager.unlockSection(PIN.toCharArray()));
 		assertEquals(4, EthWalletManager.MIN_PIN);

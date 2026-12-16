@@ -5,6 +5,9 @@ import android.os.Looper;
 import com.professor.zerion.R;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
+import com.professor.zerion.android.vault.wallet.btc.BtcWalletSettings;
+import com.professor.zerion.android.vault.wallet.eth.EthSettings;
+import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletManager;
 
 import org.junit.Before;
@@ -360,6 +363,123 @@ public class EthViewModelTest {
 		List<String> ids = new ArrayList<>();
 		for (WalletRecord r : rig.store.listWallets()) ids.add(r.id);
 		return ids.contains(id);
+	}
+
+	private int sectionFailures() throws Exception {
+		return new BtcWalletSettings(rig.store).read()
+				.getJSONObject(EthSettings.SECTION).getJSONObject("_auth")
+				.optInt("authFailures", 0);
+	}
+
+	private EthViewModel.SectionChange change(String current, boolean pin,
+			String next) {
+		char[] c = current.toCharArray();
+		char[] n = next.toCharArray();
+		vm.changeSection(c, pin, n);
+		idle();
+		assertTrue(Arrays.equals(new char[c.length], c));
+		assertTrue(Arrays.equals(new char[n.length], n));
+		EthViewModel.SectionChange r = taken(vm.getSectionChanged());
+		assertNotNull(r);
+		return r;
+	}
+
+	@Test
+	public void theSectionCredentialCanBeChangedAndTheSectionStaysOpen()
+			throws Exception {
+		open("section-pass");
+		EthViewModel.SectionChange r = change("section-pass", true, "2468");
+		assertEquals(EthViewModel.SectionChange.DONE, r.outcome);
+		assertEquals(R.string.uw_section_changed, r.message);
+		assertEquals(EthViewModel.Section.OPEN, vm.getSection().getValue());
+		assertTrue(vm.sectionOpen());
+		assertTrue(vm.credentialIsPin());
+		assertTrue(manager.sectionUnlocked());
+		assertEquals(0, sectionFailures());
+		vm.lockSection();
+		idle();
+		assertFalse(manager.unlockSection("section-pass".toCharArray()));
+		assertTrue(manager.unlockSection("2468".toCharArray()));
+	}
+
+	@Test
+	public void aWrongCurrentValueIsRefusedAndCounted() throws Exception {
+		open("section-pass");
+		EthViewModel.SectionChange r = change("not-the-pass", true, "2468");
+		assertEquals(EthViewModel.SectionChange.REFUSED, r.outcome);
+		assertEquals(R.string.uw_section_wrong, r.message);
+		assertEquals(1, sectionFailures());
+		assertTrue(vm.sectionOpen());
+		assertFalse(vm.credentialIsPin());
+		boolean relocked = false;
+		for (int i = 0; i < 3 && !relocked; i++) {
+			r = change("not-the-pass", true, "2468");
+			relocked = r.outcome == EthViewModel.SectionChange.RELOCKED;
+		}
+		assertTrue(relocked);
+		assertEquals(R.string.uw_section_relocked, r.message);
+		assertFalse(vm.sectionOpen());
+		assertFalse(manager.sectionUnlocked());
+		assertTrue(sectionFailures() >= 2);
+		assertFalse(manager.credentialIsPin());
+	}
+
+	@Test
+	public void aNewSectionCredentialMustFollowTheRules() throws Exception {
+		open("section-pass");
+		EthViewModel.SectionChange r = change("section-pass", true, "12ab");
+		assertEquals(EthViewModel.SectionChange.REFUSED, r.outcome);
+		assertEquals(R.string.eth_section_pin_digits, r.message);
+		r = change("section-pass", true, "123");
+		assertEquals(R.string.eth_section_pin_short, r.message);
+		r = change("section-pass", false, "short");
+		assertEquals(EthViewModel.SectionChange.REFUSED, r.outcome);
+		assertEquals(R.string.eth_section_password_short, r.message);
+		assertEquals(0, sectionFailures());
+		assertFalse(manager.credentialIsPin());
+		assertTrue(vm.sectionOpen());
+		char[] letters = "12ab".toCharArray();
+		try {
+			manager.changeCredential("section-pass".toCharArray(),
+					EthViewModel.CREDENTIAL_PIN, letters);
+			throw new AssertionError("letters in a PIN");
+		} catch (EthWalletException e) {
+			assertEquals(EthWalletException.Reason.INVALID_CREDENTIAL,
+					e.reason());
+		}
+		assertTrue(Arrays.equals(new char[4], letters));
+		assertFalse(manager.credentialIsPin());
+	}
+
+	@Test
+	public void aLockDuringTheChangeWipesBothValues() throws Exception {
+		open("section-pass");
+		List<Runnable> queued = new ArrayList<>();
+		EthViewModel slow = new EthViewModel(rig.app, manager, rig.store,
+				rig.vault.manager, queued::add);
+		char[] current = "section-pass".toCharArray();
+		char[] next = "2468".toCharArray();
+		slow.changeSection(current, true, next);
+		assertEquals(1, queued.size());
+		assertEquals('s', current[0]);
+		rig.vault.unlocked = false;
+		rig.vault.lockGeneration++;
+		rig.vault.runLockListeners();
+		assertTrue(Arrays.equals(new char[current.length], current));
+		assertTrue(Arrays.equals(new char[next.length], next));
+		queued.get(0).run();
+		idle();
+		EthViewModel.SectionChange r = taken(slow.getSectionChanged());
+		assertNotNull(r);
+		assertEquals(EthViewModel.SectionChange.RELOCKED, r.outcome);
+		for (int i = 1; i < queued.size(); i++) queued.get(i).run();
+		idle();
+		assertFalse(slow.sectionOpen());
+		rig.vault.unlocked = true;
+		assertEquals(0, sectionFailures());
+		assertFalse(manager.credentialIsPin());
+		assertTrue(manager.unlockSection("section-pass".toCharArray()));
+		slow.onCleared();
 	}
 
 	@Test

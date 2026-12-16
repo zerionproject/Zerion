@@ -74,6 +74,8 @@ public class EthWalletFragment extends BaseFragment {
 	private Dialog sectionDialog;
 	@Nullable
 	private Dialog busyDialog;
+	@Nullable
+	private WalletPasswordScreen changeScreen;
 	private final List<Dialog> trackedDialogs = new ArrayList<>();
 
 	public static EthWalletFragment newInstance() {
@@ -112,7 +114,7 @@ public class EthWalletFragment extends BaseFragment {
 		v.findViewById(R.id.eth_list_back).setOnClickListener(
 				x -> showNextFragment(VaultDashboardFragment.newInstance()));
 		v.findViewById(R.id.eth_list_settings).setOnClickListener(
-				x -> openNodeSettings());
+				x -> showListSettings());
 		v.findViewById(R.id.eth_fab_add).setOnClickListener(x -> showChooser());
 		Bundle args = getArguments();
 		backupOffered = false;
@@ -132,8 +134,15 @@ public class EthWalletFragment extends BaseFragment {
 	public void onDestroyView() {
 		super.onDestroyView();
 		dismissBusy();
+		dismissChange();
 		closeDialogs(null);
 		sectionDialog = null;
+	}
+
+	private void dismissChange() {
+		WalletPasswordScreen s = changeScreen;
+		changeScreen = null;
+		if (s != null) s.dismiss();
 	}
 
 	private void closeDialogs(@Nullable Dialog keep) {
@@ -193,6 +202,11 @@ public class EthWalletFragment extends BaseFragment {
 			reuseRequested = false;
 			chooseBitcoinWallet(list);
 		});
+		viewModel.getSectionChanged().observe(getViewLifecycleOwner(), ev -> {
+			EthViewModel.SectionChange c = ev == null ? null
+					: ev.getIfNotHandled();
+			if (c != null) changeAnswered(c);
+		});
 		viewModel.getNodeConfig().observe(getViewLifecycleOwner(), cfg -> {
 			if (cfg == null) return;
 			boolean blocked = cfg.blocked && !blockedShown;
@@ -236,6 +250,7 @@ public class EthWalletFragment extends BaseFragment {
 		if (!open) {
 			listContainer.removeAllViews();
 			emptyView.setVisibility(View.GONE);
+			dismissChange();
 			closeDialogs(sectionDialog);
 		}
 		switch (s) {
@@ -378,6 +393,64 @@ public class EthWalletFragment extends BaseFragment {
 		if (!requireOpen()) return;
 		nodesRequested = true;
 		viewModel.loadNodeConfig();
+	}
+
+	@VisibleForTesting
+	void showListSettings() {
+		if (!requireOpen()) return;
+		track(new ActionSheet(requireContext())
+				.title(getString(R.string.wallet_settings_title))
+				.action(R.drawable.ic_wifi_tethering, R.string.eth_nodes_title,
+						this::openNodeSettings)
+				.action(R.drawable.ic_key, R.string.uw_section_change_action,
+						this::showChangeScreen)
+				.create()).show();
+	}
+
+	@VisibleForTesting
+	void showChangeScreen() {
+		if (!requireOpen()) return;
+		dismissChange();
+		WalletPasswordScreen screen = WalletSectionGate.changeScreen(
+				requireContext(), getString(R.string.eth_asset_name), "",
+				viewModel.credentialIsPin());
+		screen.onClose(() -> {
+			if (changeScreen == screen) changeScreen = null;
+		}).onSubmit(entry -> {
+			char[] current = entry.current;
+			if (current == null) {
+				entry.wipe();
+				return;
+			}
+			String problem = checkNewCredential(entry.pin, entry.password,
+					entry.password);
+			if (problem != null) {
+				entry.wipe();
+				screen.error(getString(credentialProblem(problem, entry.pin)));
+				return;
+			}
+			viewModel.changeSection(current, entry.pin, entry.password);
+		});
+		changeScreen = screen;
+		track(screen.dialog);
+		screen.show();
+	}
+
+	@VisibleForTesting
+	@Nullable
+	WalletPasswordScreen changeScreen() {
+		return changeScreen;
+	}
+
+	private void changeAnswered(EthViewModel.SectionChange c) {
+		WalletPasswordScreen s = changeScreen;
+		if (c.outcome == EthViewModel.SectionChange.REFUSED && s != null
+				&& s.isShowing()) {
+			s.error(getString(c.message));
+			return;
+		}
+		if (c.outcome != EthViewModel.SectionChange.REFUSED) dismissChange();
+		toast(getString(c.message));
 	}
 
 	private void showChooser() {
