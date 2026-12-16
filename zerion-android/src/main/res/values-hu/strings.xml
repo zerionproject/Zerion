@@ -632,9 +632,9 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="not_available">Nem elérhető</string>
 	<string name="offline_mode_banner">Offline mód · Tor leállítva · csak mesh</string>
 	<string name="offline_mode_confirm_button">Váltás offline módra</string>
-	<string name="offline_mode_confirm_message">Ez leállítja az interneten keresztüli üzenetküldést: a Tor leáll. Csak a közelben lévő, már párosított kapcsolatai érhetők el, az offline mesh hálózaton keresztül. Az Ön által beállított közvetlen vagy helyi pénztárca-szerver nincs letiltva. Kapcsolja ki a módot, ha újra online szeretne lenni.</string>
+	<string name="offline_mode_confirm_message">Ez leállítja az interneten keresztüli üzenetküldést: a Tor leáll. Csak a közelben lévő, már párosított kapcsolatai érhetők el, az offline mesh hálózaton keresztül. Az Ön által beállított közvetlen vagy helyi pénztárca-csomópont nincs letiltva. Kapcsolja ki a módot, ha újra online szeretne lenni.</string>
 	<string name="offline_mode_confirm_title">Bekapcsolja az offline módot?</string>
-	<string name="offline_mode_info">Az offline mód leállítja a Tort, így az alkalmazás nem létesít internetkapcsolatot az üzenetküldéshez. A saját maga által beállított közvetlen vagy helyi pénztárca-szerver nincs letiltva. Csak a közelben lévő, már párosított kapcsolatait érheti el, Bluetooth-on keresztül.</string>
+	<string name="offline_mode_info">Az offline mód leállítja a Tort, így az alkalmazás nem létesít internetkapcsolatot az üzenetküldéshez. A saját maga által beállított közvetlen vagy helyi pénztárca-csomópont nincs letiltva. Csak a közelben lévő, már párosított kapcsolatait érheti el, Bluetooth-on keresztül.</string>
 	<string name="offline_mode_summary">Tor leállítása. Kommunikáció csak közeli kapcsolatokkal, mesh hálózaton keresztül</string>
 	<string name="offline_mode_title">Offline mód (Paranoia)</string>
 	<string name="offline_mode_transport_off">Offline módban leállítva</string>

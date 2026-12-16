@@ -31,7 +31,7 @@
   <string name="startup_failed_db_error">Zerion məlumat bazası nədənsə sıradan çıxıb. Hesabınız, məlumatlarınız və bütün əlaqələriniz itirilmişdır. Təəssüf ki, Zerion\'ı yenidən bərpa etməli və ya \'Mən şifrəni unutmuşam\' seçərək yeni hesab yaratmalısınız.</string>
   <string name="startup_failed_data_too_old_error">Hesabınız bu tətbiqin köhnə versiyası ilə yaradılmış və bu versiya ilə açıla bilməz. Parolu istəniləndə \'Mən şifrəni unutmuşam\' seçərək köhnə versiyanı yenidən bərpa etməli və ya yeni hesab yaratmalısınız</string>
   <string name="startup_failed_data_too_new_error">Bu tətbiq çox köhnədir. Zəhmət olmasa ən son versiyaya keçin və yenidən cəhd edin</string>
-  <string name="startup_failed_service_error">Zerion lazımi bir plugin qura bilmədi. Zerionın yenidən qurulması bu problemi həll edir. Lakin, Zerion sizin məlumatlarınızı saxlamaq üçün mərkəzi serverlərdən istifadə etmədikdən sonra hesabınızı və onunla əlaqəli bütün məlumatları itirəcəyinizi nəzərə alın.</string>
+  <string name="startup_failed_service_error">Zerion lazımi komponenti başlada bilmədi.\n\nTətbiqi ən son versiyaya yeniləyin və yenidən cəhd edin.</string>
   <string name="startup_open_database">Məlumatlar şifrədən açılması...</string>
   <string name="startup_migrate_database">Məlumatların təzələnməsi...</string>
   <string name="startup_compact_database">Məlumatın sıxılması...</string>

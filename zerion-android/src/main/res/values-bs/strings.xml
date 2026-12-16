@@ -31,7 +31,7 @@
   <string name="startup_failed_db_error">Iz nekog razloga, Zerion baza podataka je nepovratno oštećena. Vaš račun, vaši podaci i svi kontakti su izgubljeni. Nažalost, morate reinstalirati Zerion ili podesiti novi račun tako što ćete izabrati  opciju \'Zaboravio/la sam lozinku\' .</string>
   <string name="startup_failed_data_too_old_error">Vaš račun je napravljen sa starom verzijom aplikacije i nemože se otvoriti novom verzijom. Morate reinstalirati staru verziju ili podesiti novi račun tako što ćete izabrati opciju  \'Zaboravio/la sam lozinku\' kod unosa lozinke.</string>
   <string name="startup_failed_data_too_new_error">Ova verzija aplikacije je stara. Molim vas da aplikaciju ažurirate na posljednju verziju a zatim pokušate ponovo.</string>
-  <string name="startup_failed_service_error">Zerion nije mogao da pokrene potreban plugin-dodatak. Reinstaliranje Zeriona obično riješi problem. Međutim, imajte na umu da ćete izgubiti vaš račun i sve podatke vezane za njega pošto Zerion ne koristi centralne servere da sačuva vaše podatke.</string>
+  <string name="startup_failed_service_error">Zerion nije mogao pokrenuti potrebnu komponentu.\n\nNadogradite aplikaciju na najnoviju verziju i pokušajte ponovo.</string>
   <string name="startup_open_database">Dekriptujem bazu...</string>
   <string name="startup_migrate_database">Ažuriram bazu...</string>
   <string name="startup_compact_database">Baza se kompaktuje...</string>

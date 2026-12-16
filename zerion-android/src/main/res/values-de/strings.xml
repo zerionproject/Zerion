@@ -1725,8 +1725,8 @@
 		<item quantity="other">Aktiv · %d Geräte in Reichweite</item>
 	</plurals>
 	<string name="offline_mode_banner">Offline-Modus · Tor gestoppt · nur Mesh</string>
-	<string name="offline_mode_confirm_message">Damit endet der Nachrichtenaustausch über das Internet: Tor wird gestoppt. Erreichbar sind nur bereits gekoppelte Kontakte in der Nähe, über das Offline-Mesh. Ein direkter oder lokaler Wallet-Server, den du eingerichtet hast, wird nicht blockiert. Schalte den Modus aus, um wieder online zu gehen.</string>
-	<string name="offline_mode_info">Der Offline-Modus stoppt Tor, sodass die App für Nachrichten keine Internetverbindung herstellt. Ein direkter oder lokaler Wallet-Server, den du selbst eingerichtet hast, wird nicht blockiert. Du erreichst nur bereits gekoppelte Kontakte in der Nähe, über Bluetooth.</string>
+	<string name="offline_mode_confirm_message">Damit endet der Nachrichtenaustausch über das Internet: Tor wird gestoppt. Erreichbar sind nur bereits gekoppelte Kontakte in der Nähe, über das Offline-Mesh. Ein direkter oder lokaler Wallet-Knoten, den du eingerichtet hast, wird nicht blockiert. Schalte den Modus aus, um wieder online zu gehen.</string>
+	<string name="offline_mode_info">Der Offline-Modus stoppt Tor, sodass die App für Nachrichten keine Internetverbindung herstellt. Ein direkter oder lokaler Wallet-Knoten, den du selbst eingerichtet hast, wird nicht blockiert. Du erreichst nur bereits gekoppelte Kontakte in der Nähe, über Bluetooth.</string>
 	<string name="offline_mode_summary">Tor stoppen. Nur mit Kontakten in der Nähe über Mesh kommunizieren</string>
 	<string name="settings_bg_conn_header">Hintergrundverbindungen</string>
 	<string name="tor_client_auth_summary">Client-Autorisierung: %1$d fest eingerichtet, %2$d in Aktivierung (von %3$d Kontakten)</string>

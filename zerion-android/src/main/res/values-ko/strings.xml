@@ -35,7 +35,7 @@
   <string name="startup_failed_db_error">어떤 이유에선지, Zerion 데이터베이스가 복구될 수 없을 정도로 손상됐습니다. 데이터와 모든 연락처 정보가 사라졌습니다. 안타깝게도, Zerion를 다시 설치하거나 비밀번호를 입력하는 화면에서 \"비밀번호를 잊어버렸습니다\"를 눌러 새로운 계정을 설정해야 합니다.</string>
   <string name="startup_failed_data_too_old_error">너무 오래된 버전의 Zerion를 이용해 만든 계정이라 이 버전으로는 사용할 수 없습니다. 이전 버전을 다시 설치하거나 비밀번호를 입력하는 창에서 \'비밀번호를 잊어버렸습니다\'를 선택해 새로운 계정을 설정하세요.</string>
   <string name="startup_failed_data_too_new_error">이 버전의 앱은 너무 오래됐습니다. 최신 버전으로 업그레이드하고 다시 시도해 주세요.</string>
-  <string name="startup_failed_service_error">Zerion에서 필요한 플러그인을 시작하지 못했습니다. Zerion를 다시 설치하면 대개 이 문제가 해결됩니다. 그렇지만 Zerion에서는 데이터를 저장하기 위해 중앙 서버를 사용하고 있지 않기 때문에 계정과 관련된 모든 데이터를 잃게 됩니다.</string>
+  <string name="startup_failed_service_error">Zerion에서 필요한 구성 요소를 시작하지 못했습니다.\n\n앱을 최신 버전으로 업그레이드한 후 다시 시도하세요.</string>
   <string name="startup_open_database">데이터베이스를 복호화하고 있습니다....</string>
   <string name="startup_migrate_database">데이터베이스를 업그레이드 하고 있습니다...</string>
   <string name="startup_compact_database">데이터베이스를 작게 만들고 있습니다...</string>

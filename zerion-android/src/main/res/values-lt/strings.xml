@@ -578,12 +578,12 @@
 	<string name="wallet_node_add">Pridėti mazgą</string>
 	<string name="wallet_node_remove">Pašalinti</string>
 	<string name="wallet_node_options">Pasirinktas mazgas</string>
-	<string name="wallet_node_host">Serveris</string>
+	<string name="wallet_node_host">Pagrindinis kompiuteris</string>
 	<string name="wallet_node_port">Prievadas</string>
 	<string name="wallet_node_default">Numatytasis</string>
 	<string name="wallet_node_reachable">Mazgas pasiekiamas</string>
 	<string name="wallet_node_unreachable">Mazgas neatsakė</string>
-	<string name="wallet_node_invalid">Įveskite serverį ir prievadą</string>
+	<string name="wallet_node_invalid">Įveskite pagrindinį kompiuterį ir prievadą</string>
 	<string name="wallet_rename_title">Pervadinti piniginę</string>
 	<string name="wallet_change_pw_title">Keisti piniginės slaptažodį</string>
 	<string name="wallet_renamed">Piniginė pervadinta</string>
@@ -689,7 +689,7 @@
 	<string name="tor_hidden_services_clock_skew">Jūsų įrenginio laikrodis rodo netikslų laiką, todėl Tor negali paskelbti jūsų adreso. Nustatykite, kad data, laikas ir laiko juosta būtų nustatomi automatiškai, tada vėl prisijunkite.</string>
 	<string name="tor_hidden_services_connecting">Jungiamasi prie Tor onion paslaugų…</string>
 	<string name="tor_hidden_services_publishing">Jūsų adresas skelbiamas Tor tinkle…</string>
-	<string name="tor_info_message">Zerion visas internetines žinutes siunčia per Tor tinklą. Bluetooth ryšiai su netoliese esančiais adresatais ir tiesioginis ar vietinis piniginės mazgas, jei jį nustatysite, Tor nenaudoja.\n\nAutomatinis režimas spėja jūsų šalį pagal SIM kortelę arba mobiliojo ryšio tinklą, o jei SIM kortelės nėra, pagal telefono kalbos nustatymą. Šalyse, kurios žinomos blokuojančios Tor, naudoja įtaisytus obfs4 ir paprastus tiltus. Tiltai slepia nuo jūsų tinklo, kad naudojate Tor, bet kai kurie įtraukia ir kitas šalis. Snowflake tiltai pasiekia tarpininką per turinio pristatymo tinklą, klausia viešų STUN paslaugų jūsų adreso, o tada jūsų srautą perduoda per savanorių tarpinius serverius, kurie mato jūsų IP adresą. Meek tiltai eina per turinio pristatymo tinklą. Šie du naudojami tik jums sutikus su užklausa, o atsakymą galima pakeisti skiltyje Pagalbinės paslaugos. Pasirinkite „Naudoti Tor tinklą be tiltų“, kad išvis išvengtumėte tiltų, arba pridėkite savo tiltus.</string>
+	<string name="tor_info_message">Zerion visas internetines žinutes siunčia per Tor tinklą. Bluetooth ryšiai su netoliese esančiais adresatais ir tiesioginis ar vietinis piniginės mazgas, jei jį nustatysite, Tor nenaudoja.\n\nAutomatinis režimas spėja jūsų šalį pagal SIM kortelę arba mobiliojo ryšio tinklą, o jei SIM kortelės nėra, pagal telefono kalbos nustatymą. Šalyse, kurios žinomos blokuojančios Tor, naudoja įtaisytus obfs4 ir paprastus tiltus. Tiltai slepia nuo jūsų tinklo, kad naudojate Tor, bet kai kurie įtraukia ir kitas šalis. Snowflake tiltai pasiekia tarpininką per turinio pristatymo tinklą, klausia viešų STUN paslaugų jūsų adreso, o tada jūsų srautą perduoda per savanorių tarpinius mazgus, kurie mato jūsų IP adresą. Meek tiltai eina per turinio pristatymo tinklą. Šie du naudojami tik jums sutikus su užklausa, o atsakymą galima pakeisti skiltyje Pagalbinės paslaugos. Pasirinkite „Naudoti Tor tinklą be tiltų“, kad išvis išvengtumėte tiltų, arba pridėkite savo tiltus.</string>
 	<string name="tor_onion_copied">Onion adresas nukopijuotas</string>
 	<string name="tor_onion_copy">Kopijuoti</string>
 	<string name="tor_onion_share_label">Zerion onion adresas</string>
@@ -2196,7 +2196,7 @@
 	<string name="wallet_xmr_node_own_hint">jusumazgas.onion:18089</string>
 	<string name="wallet_xmr_node_custom_hint">host.onion arba IP : prievadas</string>
 	<string name="wallet_xmr_node_direct_hint">host arba IP : prievadas (atvirasis internetas)</string>
-	<string name="wallet_xmr_node_direct_ack">Tiesioginis ryšys nenaudoja Tor. Mazgas, prie kurio jungiatės, gali matyti jūsų IP adresą ir susieti jį su jūsų Monero veikla, o mazgas, nurodytas serverio vardu, ieškomas per įrenginio DNS sprendiklį. Tęskite tik tuo atveju, jei suprantate ir priimate šį mažesnį privatumą.</string>
+	<string name="wallet_xmr_node_direct_ack">Tiesioginis ryšys nenaudoja Tor. Mazgas, prie kurio jungiatės, gali matyti jūsų IP adresą ir susieti jį su jūsų Monero veikla, o mazgas, nurodytas pagrindinio kompiuterio vardu, ieškomas per įrenginio DNS sprendiklį. Tęskite tik tuo atveju, jei suprantate ir priimate šį mažesnį privatumą.</string>
 	<string name="wallet_xmr_node_trust_label">Pasitikėti šiuo mazgu kaip savo daemon procesu (praleidžiamos viešiems mazgams taikomos patikros)</string>
 	<string name="wallet_xmr_node_direct_accept">Suprantu, naudoti tiesioginį ryšį</string>
 	<string name="wallet_xmr_node_invalid">Šis mazgo adresas netinkamas.</string>

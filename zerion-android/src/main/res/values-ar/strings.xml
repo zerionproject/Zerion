@@ -1742,7 +1742,7 @@
 	<string name="wallet_sp_scan">افحص الآن</string>
 	<string name="wallet_sp_move">نقل الأموال</string>
 	<string name="wallet_sp_no_oracle">عيّن مصدر فحص أولاً</string>
-	<string name="wallet_sp_oracle_hint">URL مصدر الفحص (خادم BIP352)</string>
+	<string name="wallet_sp_oracle_hint">URL مصدر الفحص (الواجهة الخلفية BIP352)</string>
 	<string name="wallet_sp_birthday_hint">كتلة البداية (اختياري)</string>
 	<string name="wallet_sp_scanning">جارٍ الفحص عبر Tor…</string>
 	<string name="wallet_sp_move_hint">عنوان Bitcoin لنقل الأموال إليه</string>

@@ -2073,7 +2073,7 @@
 	<string name="wallet_xmr_node_own_hint">tunodo.onion:18089</string>
 	<string name="wallet_xmr_node_custom_hint">host.onion o IP : puerto</string>
 	<string name="wallet_xmr_node_direct_hint">host o IP : puerto (internet abierta)</string>
-	<string name="wallet_xmr_node_direct_ack">Una conexión directa no usa Tor. El nodo al que te conectas puede ver tu dirección IP y vincularla a tu actividad en Monero, y un nodo indicado por nombre de host se resuelve mediante el servidor DNS del dispositivo. Continúa solo si entiendes y aceptas esta menor privacidad.</string>
+	<string name="wallet_xmr_node_direct_ack">Una conexión directa no usa Tor. El nodo al que te conectas puede ver tu dirección IP y vincularla a tu actividad en Monero, y un nodo indicado por nombre de host se resuelve mediante el resolvedor DNS del dispositivo. Continúa solo si entiendes y aceptas esta menor privacidad.</string>
 	<string name="wallet_xmr_node_trust_label">Confiar en este nodo como mi propio daemon (omite las comprobaciones que se hacen con los nodos públicos)</string>
 	<string name="wallet_xmr_node_direct_accept">Lo entiendo, usar conexión directa</string>
 	<string name="wallet_xmr_node_invalid">Esa dirección de nodo no es válida.</string>

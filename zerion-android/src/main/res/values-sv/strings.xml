@@ -626,9 +626,9 @@
 	<string name="not_available">Inte tillgängligt</string>
 	<string name="offline_mode_banner">Offlineläge · Tor stoppat · endast mesh</string>
 	<string name="offline_mode_confirm_button">Gå offline</string>
-	<string name="offline_mode_confirm_message">Detta stoppar meddelanden via internet: Tor stoppas. Endast kontakter i närheten som redan är parkopplade kan nås, via offline-meshen. En direkt eller lokal plånboksserver som du har konfigurerat blockeras inte. Stäng av läget för att bli uppkopplad igen.</string>
+	<string name="offline_mode_confirm_message">Detta stoppar meddelanden via internet: Tor stoppas. Endast kontakter i närheten som redan är parkopplade kan nås, via offline-meshen. En direkt eller lokal plånboksnod som du har konfigurerat blockeras inte. Stäng av läget för att bli uppkopplad igen.</string>
 	<string name="offline_mode_confirm_title">Slå på offlineläge?</string>
-	<string name="offline_mode_info">Offlineläget stoppar Tor, så appen upprättar ingen internetanslutning för meddelanden. En direkt eller lokal plånboksserver som du själv har konfigurerat blockeras inte. Du kan bara nå kontakter i närheten som redan är parkopplade, via Bluetooth.</string>
+	<string name="offline_mode_info">Offlineläget stoppar Tor, så appen upprättar ingen internetanslutning för meddelanden. En direkt eller lokal plånboksnod som du själv har konfigurerat blockeras inte. Du kan bara nå kontakter i närheten som redan är parkopplade, via Bluetooth.</string>
 	<string name="offline_mode_summary">Stoppa Tor. Prata bara med kontakter i närheten via mesh</string>
 	<string name="offline_mode_title">Offlineläge (Paranoia)</string>
 	<string name="offline_mode_transport_off">Stoppad i offlineläge</string>

@@ -2286,7 +2286,7 @@
 	<string name="wallet_sp_scan">ახლავე სკანირება</string>
 	<string name="wallet_sp_move">თანხების გადატანა</string>
 	<string name="wallet_sp_no_oracle">ჯერ მიუთითეთ სკანირების წყარო</string>
-	<string name="wallet_sp_oracle_hint">სკანირების წყაროს URL (BIP352 სერვერი)</string>
+	<string name="wallet_sp_oracle_hint">სკანირების წყაროს URL (BIP352 ბექენდი)</string>
 	<string name="wallet_sp_birthday_hint">საწყისი ბლოკი (არასავალდებულო)</string>
 	<string name="wallet_sp_scanning">სკანირება Tor-ით…</string>
 	<string name="wallet_sp_enable">Silent Payments-ის ჩართვა</string>

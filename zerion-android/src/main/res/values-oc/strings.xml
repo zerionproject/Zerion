@@ -35,7 +35,7 @@
   <string name="startup_failed_db_error">Per una rason desconeguda, la basa de donadas de Zerion es corrompuda e òm pòt pas la reparar. Vòstre compte, vòstras donadas e totes vòstres contactes son perduts. Malaürosament, avètz de reïnstallar Zerion o configurar un nòu compte en causir « Senhal oblidat » dins la fenèstra per picar lo senhal. </string>
   <string name="startup_failed_data_too_old_error">Vòstre compte foguèt creat amb una anciana version d’aicesta aplicacion e pòt pas èsser dobrit amb aquesta. Vos cal siá reïnstallar l’anciana version o configurar un nòu compte en causir « Senhal oblidat » dins la fenèstra per picar lo senhal.</string>
   <string name="startup_failed_data_too_new_error">Aquesta version de l’aplicacion es tròp anciana. Mercés de la metre al nivèl de la darrièra e de tornar ensajar.</string>
-  <string name="startup_failed_service_error">Zerion a pas pogut aviar un modul necessari. Tornar installar Zerion pòt resolver aquò. Que aquò siá dich : perdretz vòstre compte e totas las donadas ligadas a aqueste. Zerion utiliza pas de servidor centralizat per salvar sas donadas.</string>
+  <string name="startup_failed_service_error">Zerion a pas pogut aviar un compausant necessari.\n\nMetètz a jorn l’aplicacion a la darrièra version e tornatz ensajar.</string>
   <string name="startup_open_database">Deschirament de la basa de donadas…</string>
   <string name="startup_migrate_database">Mesa a nivèl de la basa de donadas…</string>
   <string name="startup_compact_database">Compression de la basa de donadas…</string>
@@ -2269,7 +2269,7 @@
 	<string name="wallet_sp_scan">Analisar ara</string>
 	<string name="wallet_sp_move">Desplaçar los fons</string>
 	<string name="wallet_sp_no_oracle">Definissètz d’en primièr una font d’analisi</string>
-	<string name="wallet_sp_oracle_hint">URL de la font d’analisi (servidor BIP352)</string>
+	<string name="wallet_sp_oracle_hint">URL de la font d’analisi (backend BIP352)</string>
 	<string name="wallet_sp_birthday_hint">Blòc de començament (opcional)</string>
 	<string name="wallet_sp_scanning">Analisi via Tor…</string>
 	<string name="wallet_sp_enable">Activar Silent Payments</string>

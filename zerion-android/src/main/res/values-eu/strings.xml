@@ -35,7 +35,7 @@
   <string name="startup_failed_db_error">Dena delakoagatik, zure Zerion datu-basea hondatuta dago eta ezin da konpondu. Zure kontua, zure datuak eta zure kontaktuak galdu dira. Zoritxarrez Zerion berrinstalatu behar duzu edo kontu berria sortu pasahitzaren gonbitan \'Nire pasahitza ahaztu dut\' aukeratuz.</string>
   <string name="startup_failed_data_too_old_error">Zure kontua aplikazio honen bertsio zahar batekin sortu zen eta ezin da bertsio honekin ireki. Aurreko bertsioa berrinstalatu behar duzu edo kontu berri bat ezarri pasahitzaren gonbitan \'Nire pasahitza ahaztu dut\' aukeratuz.</string>
   <string name="startup_failed_data_too_new_error">Aplikazioaren bertsio hau zaharregia da. Bertsio-berritu azken bertsiora eta saiatu berriro.</string>
-  <string name="startup_failed_service_error">Zerion aplikazioak ezin izan du derrigorrezko plugin bat abiatu. Zerion berrinstalatzeak arazoa konpondu ohi du. Hala ere, jakin zure kontua eta datuak galduko dituzula Zerion aplikazioak ez baititu zerbitzari zentralak erabiltzen zure datuak gordetzeko.</string>
+  <string name="startup_failed_service_error">Zerion aplikazioak ezin izan du beharrezko osagai bat abiarazi.\n\nEguneratu aplikazioa azken bertsiora eta saiatu berriro.</string>
   <string name="startup_open_database">Datu-basea deszifratzen...</string>
   <string name="startup_migrate_database">Datu-basea eguneratzen...</string>
   <string name="startup_compact_database">Datu-basea trinkotzen…</string>

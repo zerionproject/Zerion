@@ -703,7 +703,7 @@
 	<string name="tor_hidden_services_clock_skew">Cihazınızın saati yanlış, bu yüzden Tor adresinizi yayımlayamıyor. Tarih, saat ve saat dilimini otomatik olarak ayarlayın, ardından yeniden bağlanın.</string>
 	<string name="tor_hidden_services_connecting">Tor onion hizmetlerine bağlanılıyor…</string>
 	<string name="tor_hidden_services_publishing">Adresiniz Tor ağında yayımlanıyor…</string>
-	<string name="tor_info_message">Zerion tüm çevrim içi iletişimi Tor ağı üzerinden gönderir. Yakındaki kişilerle Bluetooth bağlantıları ve kurduysanız doğrudan veya yerel bir cüzdan düğümü Tor kullanmaz.\n\nOtomatik mod ülkenizi SIM kartınızdan veya mobil ağdan, SIM kart yoksa telefonunuzun dil ayarından tahmin eder. Tor\'u engellediği bilinen ülkelerde yerleşik obfs4 ve düz köprüleri kullanır. Köprüler Tor kullandığınızı ağınızdan gizler, ancak bazıları başka taraflar ekler. Snowflake köprüleri bir içerik dağıtım ağı üzerinden bir aracıya ulaşır, genel STUN hizmetlerinden adresinizi ister ve ardından trafiğinizi IP adresinizi gören gönüllü vekil sunucular üzerinden taşır. Meek köprüleri bir içerik dağıtım ağı üzerinden gider. Bu ikisi yalnızca bir isteme onay verdikten sonra kullanılır ve yanıt Yardımcı hizmetler altında değiştirilebilir. Köprülerden tamamen kaçınmak için \"Tor ağını köprüsüz kullan\" seçeneğini seçin veya kendi köprülerinizi ekleyin.</string>
+	<string name="tor_info_message">Zerion tüm çevrim içi iletişimi Tor ağı üzerinden gönderir. Yakındaki kişilerle Bluetooth bağlantıları ve kurduysanız doğrudan veya yerel bir cüzdan düğümü Tor kullanmaz.\n\nOtomatik mod ülkenizi SIM kartınızdan veya mobil ağdan, SIM kart yoksa telefonunuzun dil ayarından tahmin eder. Tor\'u engellediği bilinen ülkelerde yerleşik obfs4 ve düz köprüleri kullanır. Köprüler Tor kullandığınızı ağınızdan gizler, ancak bazıları başka taraflar ekler. Snowflake köprüleri bir içerik dağıtım ağı üzerinden bir aracıya ulaşır, genel STUN hizmetlerinden adresinizi ister ve ardından trafiğinizi IP adresinizi gören gönüllü proxy\'ler üzerinden taşır. Meek köprüleri bir içerik dağıtım ağı üzerinden gider. Bu ikisi yalnızca bir isteme onay verdikten sonra kullanılır ve yanıt Yardımcı hizmetler altında değiştirilebilir. Köprülerden tamamen kaçınmak için \"Tor ağını köprüsüz kullan\" seçeneğini seçin veya kendi köprülerinizi ekleyin.</string>
 	<string name="tor_onion_copied">Onion adresi kopyalandı</string>
 	<string name="tor_onion_copy">Kopyala</string>
 	<string name="tor_onion_share_label">Zerion onion adresi</string>
@@ -2163,8 +2163,8 @@
 	<string name="wallet_xmr_node_direct_sub">Tor olmadan bağlanın · Daha az gizlilik</string>
 	<string name="wallet_xmr_node_address">Düğüm adresi</string>
 	<string name="wallet_xmr_node_own_hint">dugumunuz.onion:18089</string>
-	<string name="wallet_xmr_node_custom_hint">sunucu.onion veya IP : port</string>
-	<string name="wallet_xmr_node_direct_hint">sunucu veya IP : port (açık internet)</string>
+	<string name="wallet_xmr_node_custom_hint">host.onion veya IP : port</string>
+	<string name="wallet_xmr_node_direct_hint">ana bilgisayar veya IP : port (açık internet)</string>
 	<string name="wallet_xmr_node_direct_ack">Doğrudan bağlantı Tor kullanmaz. Bağlandığınız düğüm IP adresinizi görebilir ve onu Monero etkinliğinizle ilişkilendirebilir; ana bilgisayar adıyla belirtilen bir düğüm ise cihazın DNS çözümleyicisi üzerinden aranır. Yalnızca bu azalmış gizliliği anlıyor ve kabul ediyorsanız devam edin.</string>
 	<string name="wallet_xmr_node_trust_label">Bu düğüme kendi daemon\'um olarak güven (herkese açık düğümlere yapılan denetimleri atlar)</string>
 	<string name="wallet_xmr_node_direct_accept">Anlıyorum, doğrudan bağlantıyı kullan</string>

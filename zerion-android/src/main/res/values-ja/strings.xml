@@ -565,7 +565,7 @@
 	<string name="mesh_reach_title">メッシュの接続先</string>
 	<string name="mesh_reach_contacts">連絡先のみ</string>
 	<string name="mesh_reach_everyone">近くにあるすべての Zerion 端末</string>
-	<string name="mesh_reach_everyone_message">この端末は、このモードで Zerion のメッシュを使っている近くのすべての端末と接続します。相手の端末があなたの封印されたメッセージを中継し、あなたの端末も相手のメッセージを中継するため、メッセージがより遠くまで届きます。その場合、近くで Bluetooth スキャナーを持つ人なら誰でも、この端末が Zerion のメッシュを使っていることはわかりますが、何を送っているかはわかりません。「連絡先のみ」に設定した端末は、このモードの端末とは接続しません。</string>
+	<string name="mesh_reach_everyone_message">この端末は、このモードで Zerion のメッシュを使っている近くのすべての端末と接続します。相手の端末があなたの封印されたメッセージを転送し、あなたの端末も相手のメッセージを転送するため、メッセージがより遠くまで届きます。その場合、近くで Bluetooth スキャナーを持つ人なら誰でも、この端末が Zerion のメッシュを使っていることはわかりますが、何を送っているかはわかりません。「連絡先のみ」に設定した端末は、このモードの端末とは接続しません。</string>
 	<string name="mesh_unsupported">オフラインメッシュには Android 12 以降が必要です</string>
 	<string name="mesh_permission_denied">オフラインメッシュには Bluetooth と近距離デバイスの権限が必要です</string>
 	<string name="mesh_alias_title">メッシュ実行中の Bluetooth 名</string>
@@ -2171,11 +2171,11 @@
 	<string name="wallet_sp_disabled_hint">サイレントペイメントはオフです。有効にすると、Tor 経由で受け取った支払いのスキャンを開始します。既に検出された資金は引き続き使用できます。</string>
 	<string name="wallet_sp_enable_first">先にサイレントペイメントを有効にしてください</string>
 	<string name="grouptr_reach_title">投稿が届く相手</string>
-	<string name="grouptr_reach_explanation">グループの投稿は、互いに連絡先であるメンバーの間で直接届けられ、メンバーが投稿を中継することはありません。次のメンバーはあなたの連絡先ではないため、あなたの投稿は届かず、あなたも相手の投稿を受け取りません:\n\n%1$s\n\nこれらのメンバーに届けるには、連絡先として追加してください。</string>
+	<string name="grouptr_reach_explanation">グループの投稿は、互いに連絡先であるメンバーの間で直接届けられ、メンバーが投稿を転送することはありません。次のメンバーはあなたの連絡先ではないため、あなたの投稿は届かず、あなたも相手の投稿を受け取りません:\n\n%1$s\n\nこれらのメンバーに届けるには、連絡先として追加してください。</string>
 	<plurals name="grouptr_reach_banner_owner">
 		<item quantity="other">%d 人のメンバーはあなたの連絡先ではありません。相手が 3.0.19 以降を使っていれば、投稿はグループのオーナーの端末を通じて届きます。タップして詳細を表示。</item>
 	</plurals>
-	<string name="grouptr_reach_explanation_owner">グループの投稿は、互いに連絡先であるメンバーの間で直接届けられます。次のメンバーはあなたの連絡先ではないため、相手が 3.0.19 以降を使っていれば、グループのオーナーの端末があなたの投稿を相手に、相手の投稿をあなたに中継します:\n\n%1$s\n\n投稿は、オーナーの端末が中継した時点で届きます。非常に大きな投稿は直接でしか届きません。直接届くようにするには、連絡先として追加してください。</string>
+	<string name="grouptr_reach_explanation_owner">グループの投稿は、互いに連絡先であるメンバーの間で直接届けられます。次のメンバーはあなたの連絡先ではないため、相手が 3.0.19 以降を使っていれば、グループのオーナーの端末があなたの投稿を相手に、相手の投稿をあなたに転送します:\n\n%1$s\n\n投稿は、オーナーの端末が転送した時点で届きます。非常に大きな投稿は直接でしか届きません。直接届くようにするには、連絡先として追加してください。</string>
 	<string name="grouptr_sender_alias_format">%1$s（「%2$s」として投稿）</string>
 	<string name="grouptr_sender_unverified_format">「%1$s」（知らない名前）</string>
 	<string name="grouptr_member_out_of_reach">連絡先ではないため、あなたの投稿は届きません</string>

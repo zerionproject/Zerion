@@ -517,7 +517,7 @@
 	<string name="wallet_sp_scan">סרוק כעת</string>
 	<string name="wallet_sp_move">העברת כספים</string>
 	<string name="wallet_sp_no_oracle">הגדירו תחילה מקור סריקה</string>
-	<string name="wallet_sp_oracle_hint">כתובת URL של מקור הסריקה (שרת BIP352)</string>
+	<string name="wallet_sp_oracle_hint">כתובת URL של מקור הסריקה (שירות BIP352)</string>
 	<string name="wallet_sp_birthday_hint">בלוק התחלה (רשות)</string>
 	<string name="wallet_sp_scanning">סורק דרך Tor…</string>
 	<string name="wallet_sp_move_hint">כתובת Bitcoin להעברת הכספים אליה</string>
@@ -2169,7 +2169,7 @@
 	<string name="wallet_xmr_node_own_hint">yournode.onion:18089</string>
 	<string name="wallet_xmr_node_custom_hint">host.onion או IP : פורט</string>
 	<string name="wallet_xmr_node_direct_hint">מארח או IP : פורט (אינטרנט רגיל)</string>
-	<string name="wallet_xmr_node_direct_ack">חיבור ישיר לא משתמש ב-Tor. הצומת שאליו מתחברים יכול לראות את כתובת ה-IP שלך ולקשר אותה לפעילות ה-Monero שלך, וצומת שהוגדר לפי שם מארח מאותר דרך שרת ה-DNS של המכשיר. יש להמשיך רק אם הפרטיות המופחתת הזו מובנת לך ומקובלת עליך.</string>
+	<string name="wallet_xmr_node_direct_ack">חיבור ישיר לא משתמש ב-Tor. הצומת שאליו מתחברים יכול לראות את כתובת ה-IP שלך ולקשר אותה לפעילות ה-Monero שלך, וצומת שהוגדר לפי שם מארח מאותר דרך מפענח ה-DNS של המכשיר. יש להמשיך רק אם הפרטיות המופחתת הזו מובנת לך ומקובלת עליך.</string>
 	<string name="wallet_xmr_node_trust_label">לסמוך על הצומת הזה כעל ה-daemon שלי (מדלג על הבדיקות שמבוצעות מול צמתים ציבוריים)</string>
 	<string name="wallet_xmr_node_direct_accept">הבנתי, להשתמש בחיבור ישיר</string>
 	<string name="wallet_xmr_node_invalid">כתובת הצומת אינה תקינה.</string>
