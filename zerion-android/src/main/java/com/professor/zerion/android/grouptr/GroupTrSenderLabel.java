@@ -5,6 +5,7 @@ import org.briarproject.nullsafety.NotNullByDefault;
 import org.zerionproject.app.api.grouptr.GroupTrIncognitoNames;
 import org.zerionproject.app.api.grouptr.GroupTrMember;
 import org.zerionproject.app.api.grouptr.GroupTrPost;
+import org.zerionproject.core.api.contact.ContactId;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -40,10 +41,38 @@ final class GroupTrSenderLabel {
 	static String label(@Nullable String known, @Nullable String chosen,
 			String chosenFormat, String unverifiedFormat,
 			String incognitoFormat) {
-		if (GroupTrIncognitoNames.isIncognitoName(chosen)) {
-			return String.format(Locale.ROOT, incognitoFormat, chosen);
+		String shown = SenderText.name(known);
+		if (GroupTrIncognitoNames.isIncognitoName(shown)) {
+			return String.format(Locale.ROOT, incognitoFormat, shown);
 		}
 		return label(known, chosen, chosenFormat, unverifiedFormat);
+	}
+
+	static Set<String> joinedIncognito(List<GroupTrMember> members) {
+		Set<String> out = new HashSet<>();
+		for (GroupTrMember m : members) {
+			if (GroupTrIncognitoNames.isIncognitoName(
+					SenderText.name(m.getName()))) {
+				out.add(hex(m.getPubKey()));
+			}
+		}
+		return out;
+	}
+
+	static Set<ContactId> joinedByName(@Nullable Map<String, ContactId> bound,
+			List<GroupTrMember> members) {
+		Set<ContactId> out = new HashSet<>();
+		if (bound == null) return out;
+		Set<String> incognito = joinedIncognito(members);
+		for (Map.Entry<String, ContactId> e : bound.entrySet()) {
+			if (!incognito.contains(e.getKey())) out.add(e.getValue());
+		}
+		return out;
+	}
+
+	static void putContactName(Map<String, String> names,
+			Set<String> incognito, String key, String name) {
+		if (!incognito.contains(key)) names.put(key, name);
 	}
 
 	static String initial(@Nullable String known, @Nullable String chosen) {

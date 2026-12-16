@@ -340,7 +340,7 @@ public class ChannelSettingsActivity extends ZerionActivity
 		avatar.setText(initial(title));
 		name.setText(title);
 		access.setText(ChannelAccessLabel.withRole(this, state, s.editor));
-		String about = state.getDescription().trim();
+		String about = ChannelNames.about(state.getDescription());
 		description.setText(about);
 		description.setVisibility(about.isEmpty() ? View.GONE : View.VISIBLE);
 

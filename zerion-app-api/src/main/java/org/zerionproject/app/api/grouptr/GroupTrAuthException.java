@@ -25,7 +25,9 @@ public class GroupTrAuthException extends DbException {
 		POST_TOO_LARGE,
 		ADMIN_REQUEST_UNAVAILABLE,
 		ADMIN_REQUEST_PENDING,
-		ADMIN_REQUEST_LIMIT
+		ADMIN_REQUEST_LIMIT,
+		NAME_TOO_LONG,
+		NAME_LOOKS_INCOGNITO
 	}
 
 	private final Reason reason;

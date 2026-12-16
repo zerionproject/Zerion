@@ -129,6 +129,27 @@ public class GroupListRowsTest {
 				members);
 	}
 
+	private static GroupTrState renamed(GroupTrState s, byte[] key,
+			String name) {
+		List<GroupTrMember> members = new ArrayList<>();
+		for (GroupTrMember m : s.getMembers()) {
+			members.add(Arrays.equals(m.getPubKey(), key)
+					? new GroupTrMember(key, name, 0L, 0L, m.getRole()) : m);
+		}
+		return new GroupTrState(s.getGroupId(), s.getName(), new byte[32],
+				s.getCreatorPubKey(), s.getCreatorName(), 0L, 0L,
+				s.isDissolved(), members);
+	}
+
+	private static GroupTrState withMember(GroupTrState s, byte[] key,
+			String name) {
+		List<GroupTrMember> members = new ArrayList<>(s.getMembers());
+		members.add(new GroupTrMember(key, name, 0L, 0L, MemberRole.MEMBER));
+		return new GroupTrState(s.getGroupId(), s.getName(), new byte[32],
+				s.getCreatorPubKey(), s.getCreatorName(), 0L, 0L,
+				s.isDissolved(), members);
+	}
+
 	private void groups(GroupTrState... states) throws Exception {
 		when(manager.getGroups()).thenReturn(Arrays.asList(states));
 	}
@@ -213,21 +234,44 @@ public class GroupListRowsTest {
 	}
 
 	@Test
-	public void aContactPostingIncognitoStaysIncognito() throws Exception {
+	public void aContactCannotHideBehindAGeneratedLookingName()
+			throws Exception {
 		groups(group("Volunteers", false));
+		latest(dana.getPublicKey().getEncoded(), "Amber Falcon 27",
+				GroupTrBody.encodeText("Thanks"));
+		String preview = text(onlyRow(open()), R.id.homeRowPreview);
+		assertEquals("Dana: Thanks", preview);
+		assertTrue(preview, !preview.contains("incognito"));
+	}
+
+	@Test
+	public void aContactWhoJoinedIncognitoStaysIncognito() throws Exception {
+		groups(renamed(group("Volunteers", false),
+				dana.getPublicKey().getEncoded(), "Amber Falcon 27"));
 		latest(dana.getPublicKey().getEncoded(), "Amber Falcon 27",
 				GroupTrBody.encodeText("Thanks"));
 		String preview = text(onlyRow(open()), R.id.homeRowPreview);
 		assertEquals("\"Amber Falcon 27\" (incognito): Thanks", preview);
 		assertTrue(preview, !preview.contains("Dana"));
-		assertTrue(preview, !preview.contains("D."));
+	}
+
+	@Test
+	public void aMemberWhoJoinedIncognitoStaysIncognito() throws Exception {
+		byte[] hidden = key((byte) 11);
+		groups(withMember(group("Volunteers", false), hidden,
+				"Amber Falcon 27"));
+		latest(hidden, "Amber Falcon 27", GroupTrBody.encodeText("Thanks"));
+		String preview = text(onlyRow(open()), R.id.homeRowPreview);
+		assertEquals("\"Amber Falcon 27\" (incognito): Thanks", preview);
+		assertTrue(preview, !preview.contains("Dana"));
 	}
 
 	@Test
 	public void talkBackHearsAnIncognitoRowLikeAnyOther() throws Exception {
-		groups(group("Incog Test", false));
-		latest(dana.getPublicKey().getEncoded(), "Silver Ibis 41",
-				GroupTrBody.encodeText("grpreply2025"));
+		byte[] hidden = key((byte) 11);
+		groups(withMember(group("Incog Test", false), hidden,
+				"Silver Ibis 41"));
+		latest(hidden, "Silver Ibis 41", GroupTrBody.encodeText("grpreply2025"));
 		when(manager.getUnreadCount(any())).thenReturn(2);
 		View row = onlyRow(open());
 		String spoken = String.valueOf(row.getContentDescription());

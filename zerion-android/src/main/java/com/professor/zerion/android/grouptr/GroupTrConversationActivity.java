@@ -62,6 +62,7 @@ import org.zerionproject.core.api.identity.LocalAuthor;
 import org.zerionproject.core.api.lifecycle.IoExecutor;
 import org.zerionproject.core.util.StringUtils;
 import org.zerionproject.app.api.grouptr.GroupTrBody;
+import org.zerionproject.app.api.grouptr.GroupTrAuthException;
 import com.professor.zerion.android.attachment.SaveCleanCopy;
 import com.professor.zerion.android.util.DisplayNames;
 import org.zerionproject.app.api.grouptr.GroupTrManager;
@@ -560,6 +561,8 @@ public class GroupTrConversationActivity extends ZerionActivity
 			List<GroupTrPost> posts) {
 		java.util.Map<String, String> names = new java.util.HashMap<>();
 		java.util.Map<String, byte[]> mlDsa = new java.util.HashMap<>();
+		java.util.Set<String> incognito =
+				GroupTrSenderLabel.joinedIncognito(s.getMembers());
 		for (GroupTrMember m : s.getMembers()) {
 			String key = StringUtils.toHexString(m.getPubKey());
 			String memberName = DisplayNames.clean(m.getName()).trim();
@@ -579,7 +582,7 @@ public class GroupTrConversationActivity extends ZerionActivity
 				if (s.usesGroupKeys()) continue;
 				String key = StringUtils.toHexString(
 						c.getAuthor().getPublicKey().getEncoded());
-				names.put(key, name);
+				GroupTrSenderLabel.putContactName(names, incognito, key, name);
 				if (c.getMlDsaSigPublicKey() != null) {
 					mlDsa.put(key, c.getMlDsaSigPublicKey());
 				}
@@ -592,7 +595,10 @@ public class GroupTrConversationActivity extends ZerionActivity
 					for (java.util.Map.Entry<String, org.zerionproject.core
 							.api.contact.ContactId> e : bound.entrySet()) {
 						String name = contactNames.get(e.getValue());
-						if (name != null) names.put(e.getKey(), name);
+						if (name != null) {
+							GroupTrSenderLabel.putContactName(names,
+									incognito, e.getKey(), name);
+						}
 					}
 				}
 				java.util.Map<String, byte[]> keys =
@@ -1853,6 +1859,7 @@ public class GroupTrConversationActivity extends ZerionActivity
 	private void showStealthNameDialog() {
 		final EditText editor = new EditText(this);
 		editor.setInputType(InputType.TYPE_CLASS_TEXT);
+		GroupNameInput.limitAlias(editor);
 		ioExecutor.execute(() -> {
 			try {
 				String incognito = groupTrManager.getIncognitoName(groupId);
@@ -1873,6 +1880,12 @@ public class GroupTrConversationActivity extends ZerionActivity
 									(d, w) -> {
 										String v = editor.getText()
 												.toString().trim();
+										int problem = GroupNameInput
+												.aliasProblem(v);
+										if (problem != 0) {
+											toast(problem);
+											return;
+										}
 										persistStealth(
 												v.isEmpty() ? null : v);
 									})
@@ -2131,6 +2144,9 @@ public class GroupTrConversationActivity extends ZerionActivity
 		ioExecutor.execute(() -> {
 			try {
 				groupTrManager.setStealthName(groupId, alias);
+			} catch (GroupTrAuthException ex) {
+				main.post(() -> toast(GroupNameInput.refusal(ex,
+						R.string.grouptr_error_save)));
 			} catch (DbException ex) {
 				main.post(() -> toast(R.string.grouptr_error_save));
 			}

@@ -3418,6 +3418,10 @@ class ChannelManagerImpl
 	@Override
 	public long publishPostWithSeq(byte[] channelId, String body,
 			long ttlSeconds) throws DbException {
+		if (ChannelPostMarkers.looksDeleted(body)) {
+			throw new org.zerionproject.app.api.channel
+					.ChannelRefusedException();
+		}
 		ChannelState s = store.getChannel(channelId);
 		if (s == null) throw new DbException();
 		if (!s.weArePublisher()) {
@@ -3555,6 +3559,7 @@ class ChannelManagerImpl
 					|| !post.getAttachments().isEmpty()
 					|| post.getTimestampHourMs() > nowHourMs
 					|| post.getTimestampHourMs() < nowHourMs - HOUR_MS
+					|| !ChannelPost.isValidTtlMs(post.getTtlMs())
 					|| subscriberStore.isBanned(channelId, editor)
 					|| postingStore().mode(channelId)
 					== ChannelConstants.POSTING_OWNER_ONLY
@@ -3793,7 +3798,8 @@ class ChannelManagerImpl
 				return true;
 			}
 		}
-		return ChannelPostMarkers.hasReservedShape(body);
+		return ChannelPostMarkers.hasReservedShape(body)
+				|| ChannelPostMarkers.looksDeleted(body);
 	}
 
 	@Nullable
@@ -3942,6 +3948,9 @@ class ChannelManagerImpl
 				? new byte[ChannelConstants.PREV_HASH_BYTES] : tip.hash;
 		long nowHourMs =
 				clock.currentTimeMillis() / HOUR_MS * HOUR_MS;
+		if (ttlSeconds > ChannelConstants.MAX_TTL_SECONDS) {
+			throw new DbException();
+		}
 		long ttlMs = Math.max(0L, ttlSeconds) * 1000L;
 		byte[] salt = freshBytes(ChannelConstants.POST_SALT_BYTES);
 		String wireBody = body;
@@ -4090,8 +4099,7 @@ class ChannelManagerImpl
 	}
 
 	private ChannelPost withDeletedMarker(ChannelPost p) {
-		return p.asShown(ChannelConstants.DELETED_POST_PLACEHOLDER,
-				Collections.<ChannelPost.ChannelAttachment>emptyList());
+		return p.asDeleted();
 	}
 
 	@Nullable
@@ -4631,8 +4639,7 @@ class ChannelManagerImpl
 		}
 		long ttlSeconds = 0L;
 		if (target.getTtlMs() > 0L) {
-			long left = target.getTimestampHourMs() + target.getTtlMs()
-					- now / HOUR_MS * HOUR_MS;
+			long left = target.getExpiryMs() - now / HOUR_MS * HOUR_MS;
 			if (left <= 0L) throw new DbException();
 			ttlSeconds = Math.max(1L, left / 1000L);
 		}
@@ -6717,7 +6724,7 @@ class ChannelManagerImpl
 		java.util.Map<Long, Integer> marksPer = new java.util.HashMap<>();
 		for (ChannelPost p : store.getPosts(channelId)) {
 			if (p.getTtlMs() > 0) {
-				long expiry = p.getTimestampHourMs() + p.getTtlMs();
+				long expiry = p.getExpiryMs();
 				if (now > expiry) {
 					expired.add(p.getSeqNum());
 					continue;
@@ -7142,8 +7149,7 @@ class ChannelManagerImpl
 			ChannelOutboxStore.Entry entry) throws DbException {
 		ChannelPost target = store.posts().getPost(channelId, entry.postSeq);
 		if (target == null || target.getTtlMs() <= 0L) return entry;
-		return entry.withTargetExpiry(target.getTimestampHourMs()
-				+ target.getTtlMs());
+		return entry.withTargetExpiry(target.getExpiryMs());
 	}
 
 	private boolean takeOver(byte[] channelId,
@@ -8151,9 +8157,7 @@ class ChannelManagerImpl
 	private void validateNameAndDescription(String name,
 			String description) throws DbException {
 		if (name.isEmpty()
-				|| name.length() > ChannelConstants.MAX_CHANNEL_NAME_CHARS
-				|| description.length()
-				> ChannelConstants.MAX_CHANNEL_DESCRIPTION_CHARS) {
+				|| !ChannelManifestLimits.fits(name, description)) {
 			throw new DbException();
 		}
 	}

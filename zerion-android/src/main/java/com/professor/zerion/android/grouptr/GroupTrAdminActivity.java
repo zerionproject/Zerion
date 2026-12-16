@@ -208,10 +208,9 @@ public class GroupTrAdminActivity extends ZerionActivity {
 				Set<org.zerionproject.core.api.contact.ContactId> bound =
 						new HashSet<>();
 				if (s != null) {
-					java.util.Map<String, org.zerionproject.core.api.contact
-							.ContactId> known =
-							groupTrManager.getMemberContacts(groupId);
-					if (known != null) bound.addAll(known.values());
+					bound.addAll(GroupTrSenderLabel.joinedByName(
+							groupTrManager.getMemberContacts(groupId),
+							s.getMembers()));
 				}
 				List<GroupTrMember> outOfReach = s == null
 						? new ArrayList<>()
@@ -815,6 +814,7 @@ public class GroupTrAdminActivity extends ZerionActivity {
 	private void showStealthNameDialog() {
 		android.widget.EditText editor = new android.widget.EditText(this);
 		editor.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+		GroupNameInput.limitAlias(editor);
 		if (stealthName != null) editor.setText(stealthName);
 		new SecureAlertDialogBuilder(this)
 				.setTitle(R.string.grouptr_stealth_name_set)
@@ -822,6 +822,11 @@ public class GroupTrAdminActivity extends ZerionActivity {
 				.setView(editor)
 				.setPositiveButton(android.R.string.ok, (d, w) -> {
 					String v = editor.getText().toString().trim();
+					int problem = GroupNameInput.aliasProblem(v);
+					if (problem != 0) {
+						toast(problem);
+						return;
+					}
 					persistStealth(v.isEmpty() ? null : v);
 				})
 				.setNeutralButton(R.string.grouptr_stealth_clear,
@@ -835,6 +840,9 @@ public class GroupTrAdminActivity extends ZerionActivity {
 			try {
 				groupTrManager.setStealthName(groupId, alias);
 				runOnUiThread(this::render);
+			} catch (GroupTrAuthException ex) {
+				runOnUiThread(() -> toast(GroupNameInput.refusal(ex,
+						R.string.grouptr_error_save)));
 			} catch (DbException ex) {
 				runOnUiThread(() -> toast(R.string.grouptr_error_save));
 			}
@@ -997,7 +1005,8 @@ public class GroupTrAdminActivity extends ZerionActivity {
 								R.string.grouptr_contact_must_update, name),
 								Toast.LENGTH_LONG).show();
 					} else {
-						toast(R.string.grouptr_error_add);
+						toast(GroupNameInput.refusal(ex,
+								R.string.grouptr_error_add));
 					}
 				});
 			} catch (DbException ex) {

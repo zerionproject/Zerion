@@ -70,7 +70,6 @@
 						android:layout_width="match_parent"
 						android:layout_height="wrap_content"
 						android:inputType="textCapSentences"
-						android:maxLength="64"
 						android:maxLines="1"
 						android:singleLine="true"
 						android:textAppearance="@style/TextAppearance.Zerion.Body"

@@ -456,7 +456,7 @@ public class RequestsController {
 		new SecureAlertDialogBuilder(activity, R.style.ZerionDialogTheme)
 				.setView(v)
 				.setPositiveButton(R.string.accept,
-						(d, w) -> askAlias(r, r.getName()))
+						(d, w) -> askAlias(r))
 				.setNegativeButton(R.string.decline, (d, w) -> decline(r))
 				.setNeutralButton(R.string.requests_block,
 						(d, w) -> confirmBlock(r))
@@ -464,12 +464,11 @@ public class RequestsController {
 	}
 
 	@UiThread
-	private void askAlias(IncomingRequestInfo r, @Nullable String name) {
+	private void askAlias(IncomingRequestInfo r) {
 		View v = LayoutInflater.from(activity).inflate(
 				R.layout.dialog_request_accept, null);
 		TextInputLayout layout = v.findViewById(R.id.requestAcceptNameLayout);
 		EditText input = v.findViewById(R.id.requestAcceptName);
-		if (name != null) input.setText(name);
 		AlertDialog dialog = new SecureAlertDialogBuilder(activity,
 				R.style.ZerionDialogTheme)
 				.setTitle(R.string.requests_accept_name_title)

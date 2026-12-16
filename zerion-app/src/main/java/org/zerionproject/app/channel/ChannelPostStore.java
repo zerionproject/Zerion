@@ -472,8 +472,7 @@ final class ChannelPostStore {
 			m.members.add(p.getSeqNum());
 		}
 		if (p.getTtlMs() > 0) {
-			m.minExpiry = Math.min(m.minExpiry,
-					p.getTimestampHourMs() + p.getTtlMs());
+			m.minExpiry = Math.min(m.minExpiry, p.getExpiryMs());
 		}
 	}
 
@@ -642,8 +641,8 @@ final class ChannelPostStore {
 					if (p.isMemberPost()) {
 						m.memberBytes = Math.max(0L, m.memberBytes - b);
 					}
-					if (p.getTtlMs() > 0 && p.getTimestampHourMs()
-							+ p.getTtlMs() <= m.minExpiry) {
+					if (p.getTtlMs() > 0
+							&& p.getExpiryMs() <= m.minExpiry) {
 						m.minExpiry = 0L;
 					}
 				}

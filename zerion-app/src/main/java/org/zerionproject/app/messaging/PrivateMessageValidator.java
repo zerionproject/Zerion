@@ -15,6 +15,7 @@ import org.zerionproject.core.api.sync.Message;
 import org.zerionproject.core.api.sync.MessageContext;
 import org.zerionproject.core.api.sync.validation.MessageValidator;
 import org.zerionproject.core.api.system.Clock;
+import org.zerionproject.app.api.grouptr.GroupTrIncognitoNames;
 import org.zerionproject.app.api.messaging.ViewOnceMedia;
 import org.zerionproject.app.attachment.CountingInputStream;
 import org.briarproject.nullsafety.NotNullByDefault;
@@ -39,6 +40,8 @@ import static org.zerionproject.app.api.attachment.MediaConstants.MAX_CONTENT_TY
 import static org.zerionproject.app.api.attachment.MediaConstants.MSG_KEY_CONTENT_TYPE;
 import static org.zerionproject.app.api.attachment.MediaConstants.MSG_KEY_DESCRIPTOR_LENGTH;
 import static org.zerionproject.app.api.autodelete.AutoDeleteConstants.NO_AUTO_DELETE_TIMER;
+import static org.zerionproject.app.api.grouptr.GroupTrLimits.MAX_GROUP_NAME_LENGTH;
+import static org.zerionproject.app.api.grouptr.GroupTrLimits.MAX_MEMBER_NAME_LENGTH;
 import static org.zerionproject.app.api.messaging.MessagingConstants.MAX_ATTACHMENTS_PER_MESSAGE;
 import static org.zerionproject.app.api.messaging.MessagingConstants.MAX_PRIVATE_MESSAGE_TEXT_LENGTH;
 import static org.zerionproject.app.client.MessageTrackerConstants.MSG_KEY_READ;
@@ -305,6 +308,7 @@ class PrivateMessageValidator implements MessageValidator {
 		meta.put(MSG_KEY_TIMESTAMP, m.getTimestamp());
 		meta.put(MSG_KEY_LOCAL, false);
 		meta.put(MSG_KEY_READ, false);
+		VoiceMemoLinks.note(meta, VoiceMemoFormatCheck.part(text));
 		return new BdfMessageContext(meta);
 	}
 
@@ -355,6 +359,7 @@ class PrivateMessageValidator implements MessageValidator {
 			meta.put(MSG_KEY_REPLY_TO_ID, replyToId);
 		}
 		if (viewOnce) meta.put(MSG_KEY_VIEW_ONCE, true);
+		VoiceMemoLinks.note(meta, VoiceMemoFormatCheck.part(text));
 		if (dependencies.isEmpty()) {
 			return new BdfMessageContext(meta);
 		}
@@ -848,7 +853,7 @@ class PrivateMessageValidator implements MessageValidator {
 		byte[] senderPubKey = body.getRaw(3);
 		checkLength(senderPubKey, 32);
 		String senderName = body.getString(4);
-		checkLength(senderName, 0, 256);
+		checkLength(senderName, 0, MAX_MEMBER_NAME_LENGTH);
 		byte[] ciphertext = body.getRaw(5);
 		checkLength(ciphertext, 1, MAX_PRIVATE_MESSAGE_TEXT_LENGTH + 1024);
 		byte[] recordSig = body.getRaw(6);
@@ -903,7 +908,7 @@ class PrivateMessageValidator implements MessageValidator {
 		byte[] addedPubKey = body.getRaw(2);
 		checkLength(addedPubKey, 32);
 		String addedName = body.getString(3);
-		checkLength(addedName, 1, 256);
+		checkLength(addedName, 1, MAX_MEMBER_NAME_LENGTH);
 		long epoch = body.getLong(4);
 		if (epoch < 0L || epoch > 0xFFFFFFFFL) throw new FormatException();
 		long timestamp = body.getLong(5);
@@ -1052,7 +1057,7 @@ class PrivateMessageValidator implements MessageValidator {
 		byte[] grouptrGroupId = body.getRaw(1);
 		checkLength(grouptrGroupId, 32);
 		String groupName = body.getString(2);
-		checkLength(groupName, 0, 100);
+		checkLength(groupName, 0, MAX_GROUP_NAME_LENGTH);
 		byte[] salt = body.getRaw(3);
 		checkLength(salt, 32);
 		String creatorName = body.getString(4);
@@ -1150,6 +1155,7 @@ class PrivateMessageValidator implements MessageValidator {
 		String name = body.getString(3);
 		checkLength(name, 1, org.zerionproject.core.api.identity
 				.AuthorConstants.MAX_AUTHOR_NAME_LENGTH);
+		checkIncognitoName(name);
 		byte[] sig = body.getRaw(4);
 		checkLength(sig, 1, 4096);
 		BdfDictionary meta = new BdfDictionary();
@@ -1162,6 +1168,13 @@ class PrivateMessageValidator implements MessageValidator {
 		meta.put(MessagingConstants.MSG_KEY_GTR_JOINER_NAME, name);
 		meta.put(MSG_KEY_GROUP_RECORD_SIG, sig);
 		return new BdfMessageContext(meta);
+	}
+
+	private static void checkIncognitoName(String name)
+			throws FormatException {
+		if (!GroupTrIncognitoNames.isIncognitoName(name)) {
+			throw new FormatException();
+		}
 	}
 
 	private BdfMessageContext validateIncognitoMemberInviteAccept(Message m,
@@ -1178,6 +1191,7 @@ class PrivateMessageValidator implements MessageValidator {
 		body.getLong(3);
 		checkLength(body.getString(4), 1, org.zerionproject.core.api.identity
 				.AuthorConstants.MAX_AUTHOR_NAME_LENGTH);
+		checkIncognitoName(body.getString(4));
 		checkLength(body.getRaw(5), 1, 4096);
 		BdfDictionary meta = new BdfDictionary();
 		meta.put(MSG_KEY_TIMESTAMP, m.getTimestamp());
@@ -1195,7 +1209,7 @@ class PrivateMessageValidator implements MessageValidator {
 		byte[] grouptrGroupId = body.getRaw(1);
 		checkLength(grouptrGroupId, 32);
 		String groupName = body.getString(2);
-		checkLength(groupName, 0, 100);
+		checkLength(groupName, 0, MAX_GROUP_NAME_LENGTH);
 		byte[] salt = body.getRaw(3);
 		checkLength(salt, 32);
 		String creatorName = body.getString(4);
@@ -1573,7 +1587,7 @@ class PrivateMessageValidator implements MessageValidator {
 			byte[] pk = m2.getRaw(0);
 			checkLength(pk, 32);
 			String name = m2.getString(1);
-			checkLength(name, 0, 256);
+			checkLength(name, 0, MAX_MEMBER_NAME_LENGTH);
 			long joinedAt = m2.getLong(2);
 			if (joinedAt < 0L) throw new FormatException();
 			long joinedAtEpoch = m2.getLong(3);

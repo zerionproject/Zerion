@@ -13,6 +13,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.activity.ZerionActivity;
@@ -20,6 +21,7 @@ import com.professor.zerion.android.activity.ZerionActivity;
 import org.zerionproject.core.api.lifecycle.IoExecutor;
 import org.zerionproject.app.api.grouptr.GroupTrManager;
 import org.zerionproject.app.api.grouptr.GroupTrState;
+import org.zerionproject.app.api.grouptr.GroupTrAuthException;
 
 import java.security.SecureRandom;
 import java.util.concurrent.Executor;
@@ -61,6 +63,8 @@ public class GroupTrCreateActivity extends ZerionActivity {
 
 		nameInput = findViewById(R.id.groupNameInput);
 		nicknameInput = findViewById(R.id.nicknameInput);
+		GroupNameInput.limitGroupName(nameInput);
+		GroupNameInput.limitAlias(nicknameInput);
 		View nicknameLayout = findViewById(R.id.nicknameLayout);
 		incognito = new GroupTrIncognitoPicker(
 				findViewById(R.id.incognitoBlock), new SecureRandom());
@@ -104,6 +108,15 @@ public class GroupTrCreateActivity extends ZerionActivity {
 		String nickname = nicknameInput.getText() == null ? "" :
 				nicknameInput.getText().toString().trim();
 		String incognitoName = incognito.chosenName();
+		TextInputLayout nameLayout = findViewById(R.id.groupNameLayout);
+		TextInputLayout nicknameLayout = findViewById(R.id.nicknameLayout);
+		int nameProblem = GroupNameInput.groupNameProblem(name);
+		nameLayout.setError(nameProblem == 0 ? null : getString(nameProblem));
+		int aliasProblem = incognitoName == null
+				? GroupNameInput.aliasProblem(nickname) : 0;
+		nicknameLayout.setError(aliasProblem == 0 ? null
+				: getString(aliasProblem));
+		if (nameProblem != 0 || aliasProblem != 0) return;
 		createButton.setEnabled(false);
 		boolean screenshotBlock = screenshotSwitch.isChecked();
 		long ttl = timerChips.getSeconds();
@@ -126,6 +139,13 @@ public class GroupTrCreateActivity extends ZerionActivity {
 					Intent i = GroupTrInviteMembersActivity.intent(this, gid);
 					startActivity(i);
 					finish();
+				});
+			} catch (GroupTrAuthException e) {
+				runOnUiThread(() -> {
+					Toast.makeText(this, GroupNameInput.refusal(e,
+							R.string.grouptr_error_create),
+							Toast.LENGTH_SHORT).show();
+					createButton.setEnabled(true);
 				});
 			} catch (Throwable t) {
 				runOnUiThread(() -> {

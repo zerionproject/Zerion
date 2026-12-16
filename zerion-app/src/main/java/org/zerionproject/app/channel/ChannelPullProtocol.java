@@ -454,6 +454,7 @@ class ChannelPullProtocol {
 					? wireCapRaw : local.getJoinCapability();
 			String wireName = manifest.getString("name");
 			String wireDesc = manifest.getString("description");
+			if (!ChannelManifestLimits.fits(wireName, wireDesc)) return null;
 			long wireCreatedAt = manifest.getLong("createdAtHourMs");
 			boolean wirePublic = manifest.getBoolean("publicChannel");
 			String wireOnion = manifest.getString("currentOnion");

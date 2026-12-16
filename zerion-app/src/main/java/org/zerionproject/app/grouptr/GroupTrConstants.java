@@ -68,7 +68,11 @@ interface GroupTrConstants {
 	String S_GROUP_IDS = "groupIds";
 
 	int GROUP_SALT_LENGTH = 32;
-	int MAX_GROUP_NAME_LENGTH = 100;
-	int MAX_MEMBER_NAME_LENGTH = 256;
+	int MAX_GROUP_NAME_LENGTH =
+			org.zerionproject.app.api.grouptr.GroupTrLimits
+					.MAX_GROUP_NAME_LENGTH;
+	int MAX_MEMBER_NAME_LENGTH =
+			org.zerionproject.app.api.grouptr.GroupTrLimits
+					.MAX_MEMBER_NAME_LENGTH;
 	int MAX_GROUP_MEMBERS = 256;
 }

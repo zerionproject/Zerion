@@ -118,6 +118,15 @@ public class ChannelListRowsTest {
 		when(manager.getChannels()).thenReturn(Arrays.asList(states));
 	}
 
+	private void deletedPost(byte[] id, long when) throws Exception {
+		ChannelPost p = new ChannelPost(id, 3L, new byte[32], when,
+				"the original words",
+				Collections.<ChannelPost.ChannelAttachment>emptyList(), 0L,
+				new byte[0], false).asDeleted();
+		when(manager.getRecentPosts(eq(id), eq(1L)))
+				.thenReturn(Collections.singletonList(p));
+	}
+
 	private void post(byte[] id, long when, String body, boolean withheld)
 			throws Exception {
 		ChannelPost p = new ChannelPost(id, 3L, new byte[32], when, body,
@@ -258,11 +267,22 @@ public class ChannelListRowsTest {
 	@Config(qualifiers = "de")
 	public void aDeletedPostIsShownInTheReadersLanguage() throws Exception {
 		channels(channel(news, "News", false, false));
-		post(news, hour, ChannelConstants.DELETED_POST_PLACEHOLDER, false);
+		deletedPost(news, hour);
 		ProbeList list = open();
 		String preview = text(onlyRow(list), R.id.homeRowPreview);
 		assertEquals(list.getString(R.string.channels_post_deleted), preview);
 		assertEquals("[gelöscht]", preview);
+	}
+
+	@Test
+	@Config(qualifiers = "de")
+	public void aPostThatOnlySaysDeletedIsShownAsWritten() throws Exception {
+		channels(channel(news, "News", false, false));
+		post(news, hour, ChannelConstants.DELETED_POST_PLACEHOLDER, false);
+		String preview = text(onlyRow(open()), R.id.homeRowPreview);
+		assertTrue(preview, preview.contains(
+				ChannelConstants.DELETED_POST_PLACEHOLDER));
+		assertFalse(preview, preview.contains("[gel\u00f6scht]"));
 	}
 
 	@Test

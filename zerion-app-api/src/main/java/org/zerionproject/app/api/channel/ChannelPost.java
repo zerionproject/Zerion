@@ -38,6 +38,7 @@ public class ChannelPost {
 	private final byte[] readableUnder;
 	@Nullable
 	private final MemberAuthor memberAuthor;
+	private final boolean deleted;
 
 	public ChannelPost(byte[] channelId, long seqNum, byte[] prevHash,
 			long timestampHourMs, String body,
@@ -81,7 +82,7 @@ public class ChannelPost {
 		this(channelId, seqNum, prevHash, timestampHourMs, body, attachments,
 				ttlMs, signature, read, delegateSignerEd25519PubKey,
 				delegateSignerMlDsaPubKey, withheld, formatVersion, salt,
-				false, null, null, null);
+				false, null, null, null, false);
 	}
 
 	public ChannelPost(byte[] channelId, long seqNum, byte[] prevHash,
@@ -91,7 +92,7 @@ public class ChannelPost {
 			byte[] salt, MemberAuthor memberAuthor) {
 		this(channelId, seqNum, prevHash, timestampHourMs, body, attachments,
 				ttlMs, signature, read, null, null, withheld, FORMAT_V3, salt,
-				false, null, null, memberAuthor);
+				false, null, null, memberAuthor, false);
 	}
 
 	private ChannelPost(byte[] channelId, long seqNum, byte[] prevHash,
@@ -102,7 +103,7 @@ public class ChannelPost {
 			@Nullable byte[] delegateSignerMlDsaPubKey, boolean withheld,
 			int formatVersion, @Nullable byte[] salt, boolean edited,
 			@Nullable byte[] erasedBodyHash, @Nullable byte[] readableUnder,
-			@Nullable MemberAuthor memberAuthor) {
+			@Nullable MemberAuthor memberAuthor, boolean deleted) {
 		this.channelId = channelId;
 		this.seqNum = seqNum;
 		this.prevHash = prevHash;
@@ -121,6 +122,7 @@ public class ChannelPost {
 		this.erasedBodyHash = erasedBodyHash;
 		this.readableUnder = readableUnder;
 		this.memberAuthor = memberAuthor;
+		this.deleted = deleted;
 	}
 
 	public boolean isWithheld() {
@@ -133,7 +135,7 @@ public class ChannelPost {
 				body, attachments, ttlMs, signature, read,
 				delegateSignerEd25519PubKey, delegateSignerMlDsaPubKey,
 				true, formatVersion, salt, edited, erasedBodyHash,
-				readableUnder, memberAuthor);
+				readableUnder, memberAuthor, deleted);
 	}
 
 	public ChannelPost withFlags(boolean read, boolean withheld) {
@@ -142,7 +144,7 @@ public class ChannelPost {
 				body, attachments, ttlMs, signature, read,
 				delegateSignerEd25519PubKey, delegateSignerMlDsaPubKey,
 				withheld, formatVersion, salt, edited, erasedBodyHash,
-				readableUnder, memberAuthor);
+				readableUnder, memberAuthor, deleted);
 	}
 
 	public ChannelPost asShown(String shownBody,
@@ -151,7 +153,7 @@ public class ChannelPost {
 				shownBody, shownAttachments, ttlMs, signature, read,
 				delegateSignerEd25519PubKey, delegateSignerMlDsaPubKey,
 				withheld, formatVersion, salt, edited, erasedBodyHash,
-				readableUnder, memberAuthor);
+				readableUnder, memberAuthor, deleted);
 	}
 
 	public ChannelPost asEdited(String shownBody) {
@@ -159,7 +161,7 @@ public class ChannelPost {
 				shownBody, attachments, ttlMs, signature, read,
 				delegateSignerEd25519PubKey, delegateSignerMlDsaPubKey,
 				withheld, formatVersion, salt, true, erasedBodyHash,
-				readableUnder, memberAuthor);
+				readableUnder, memberAuthor, deleted);
 	}
 
 	public ChannelPost erased(byte[] bodyHash) {
@@ -172,7 +174,20 @@ public class ChannelPost {
 				"", attachments, ttlMs, signature, read,
 				delegateSignerEd25519PubKey, delegateSignerMlDsaPubKey,
 				withheld, formatVersion, salt, edited, bodyHash,
-				readableUnder, memberAuthor);
+				readableUnder, memberAuthor, deleted);
+	}
+
+	public ChannelPost asDeleted() {
+		return new ChannelPost(channelId, seqNum, prevHash, timestampHourMs,
+				ChannelConstants.DELETED_POST_PLACEHOLDER,
+				Collections.<ChannelAttachment>emptyList(), ttlMs, signature,
+				read, delegateSignerEd25519PubKey, delegateSignerMlDsaPubKey,
+				withheld, formatVersion, salt, edited, erasedBodyHash,
+				readableUnder, memberAuthor, true);
+	}
+
+	public boolean isDeleted() {
+		return deleted;
 	}
 
 	public boolean isErased() {
@@ -250,6 +265,20 @@ public class ChannelPost {
 
 	public boolean isEphemeral() {
 		return ttlMs > 0;
+	}
+
+	public long getExpiryMs() {
+		if (ttlMs <= 0L) return Long.MAX_VALUE;
+		try {
+			return Math.addExact(timestampHourMs, ttlMs);
+		} catch (ArithmeticException e) {
+			return Long.MAX_VALUE;
+		}
+	}
+
+	public static boolean isValidTtlMs(long ttlMs) {
+		return ttlMs >= 0L
+				&& ttlMs <= ChannelConstants.MAX_TTL_SECONDS * 1000L;
 	}
 
 	@Nullable

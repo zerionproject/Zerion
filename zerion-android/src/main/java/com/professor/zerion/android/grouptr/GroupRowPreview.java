@@ -57,12 +57,13 @@ final class GroupRowPreview {
 			Map<String, String> members, Map<String, String> contacts,
 			@Nullable byte[] me, String you, String incognitoFormat) {
 		if (me != null && Arrays.equals(senderPubKey, me)) return you;
-		if (GroupTrIncognitoNames.isIncognitoName(chosenName)) {
-			return String.format(Locale.ROOT, incognitoFormat, chosenName);
-		}
 		String key = StringUtils.toHexString(senderPubKey);
+		String member = members.get(key);
+		if (member != null && GroupTrIncognitoNames.isIncognitoName(member)) {
+			return String.format(Locale.ROOT, incognitoFormat, member);
+		}
 		String name = contacts.get(key);
-		if (name == null || name.isEmpty()) name = members.get(key);
-		return name == null || name.isEmpty() ? null : name;
+		if (name != null && !name.isEmpty()) return name;
+		return member == null || member.isEmpty() ? null : member;
 	}
 }

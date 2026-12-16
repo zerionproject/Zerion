@@ -36,6 +36,7 @@ import org.zerionproject.core.api.plugin.event.ContactDisconnectedEvent;
 import org.zerionproject.core.util.StringUtils;
 import org.zerionproject.app.api.grouptr.GroupTrManager;
 import org.zerionproject.app.api.grouptr.GroupTrState;
+import org.zerionproject.app.api.grouptr.GroupTrAuthException;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -242,9 +243,9 @@ public class GroupTrInviteMembersActivity extends ZerionActivity
 				state = groupTrManager.getGroup(groupId);
 				boolean groupKeys = state != null && state.usesGroupKeys();
 				if (groupKeys) {
-					java.util.Map<String, ContactId> bound =
-							groupTrManager.getMemberContacts(groupId);
-					if (bound != null) members.addAll(bound.values());
+					members.addAll(GroupTrSenderLabel.joinedByName(
+							groupTrManager.getMemberContacts(groupId),
+							state.getMembers()));
 				}
 				for (Contact c : contacts) {
 					if (memberMode && !groupTrManager.canReceiveMemberInvite(
@@ -366,6 +367,7 @@ public class GroupTrInviteMembersActivity extends ZerionActivity
 		final List<Contact> snapshot = new ArrayList<>(selected);
 		ioExecutor.execute(() -> {
 			int ok = 0;
+			boolean nameTooLong = false;
 			final StringBuilder failures = new StringBuilder();
 			for (Contact c : snapshot) {
 				try {
@@ -378,6 +380,13 @@ public class GroupTrInviteMembersActivity extends ZerionActivity
 								c.getId(), pk, nameSentToGroup(c));
 					}
 					ok++;
+				} catch (GroupTrAuthException e) {
+					if (e.getReason()
+							== GroupTrAuthException.Reason.NAME_TOO_LONG) {
+						nameTooLong = true;
+					}
+					if (failures.length() > 0) failures.append(", ");
+					failures.append(nameFor(c));
 				} catch (Exception e) {
 					if (failures.length() > 0) failures.append(", ");
 					failures.append(nameFor(c));
@@ -385,7 +394,8 @@ public class GroupTrInviteMembersActivity extends ZerionActivity
 			}
 			final int okFinal = ok;
 			final boolean hasFailures = failures.length() > 0;
-			final String failureSummary = failures.toString();
+			final String failureSummary = nameTooLong
+					? getString(R.string.name_too_long) : failures.toString();
 			runOnUiThread(() -> {
 				if (!hasFailures) {
 					Toast.makeText(this,
