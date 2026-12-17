@@ -93,11 +93,11 @@ public class EthRefreshCostTest {
 	}
 
 	@Test
-	public void theFirstVerifiedBalanceTakesElevenRequestsPerSourceInFourSteps() {
+	public void theFirstVerifiedBalanceTakesElevenRequestsPerSourceInFiveSteps() {
 		allConfirmed(wallet.refreshBalances());
 		assertEquals(11, a());
 		assertEquals(11, b());
-		assertEquals(4, waves.steps);
+		assertEquals(5, waves.steps);
 		assertTrue(waves.widest <= EthTogether.MAX_QUESTIONS);
 		assertTrue(a() < FIRST_REFRESH_PER_SOURCE_BEFORE);
 	}
