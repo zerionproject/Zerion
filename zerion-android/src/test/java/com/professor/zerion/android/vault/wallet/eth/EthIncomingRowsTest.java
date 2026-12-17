@@ -1386,4 +1386,119 @@ public class EthIncomingRowsTest {
 		}
 		assertTrue(stored(f).pending().isEmpty());
 	}
+
+	@Test
+	public void anOwnSendMovedByAReorgIsNotListedAsReceivedWhenItsReceiptCannotBeRead()
+			throws Exception {
+		EthFixture f = started();
+		f.journals.writeDurably(f.walletId, EthJournal.empty().put(sent(1, 0,
+				EthJournal.Kind.ETH_TRANSFER, null, DEST, HALF, HALF)));
+		f.source.receipt(EthJournalTest.hash(1), 1, 1001, (byte) 7,
+				Collections.emptyList());
+		f.source.nonces = new EthChainSource.Nonces(n(1), n(1), n(1));
+		BigInteger after = eth(5).subtract(HALF).subtract(FEE);
+		f.source.balanceFrom(OWN, 1001, after);
+		cycle(f, 1001);
+		EthJournal.Record r = f.journal().find(EthJournalTest.hash(1));
+		assertEquals(EthJournal.State.INCLUDED, r.state);
+		assertEquals(n(1001), r.block);
+		assertEquals(BigInteger.ZERO, sum(incoming(f.wallet,
+				WalletBalanceCache.Asset.ETH)));
+
+		f.source.balanceSteps.get(OWN).remove(n(1001));
+		f.source.balanceFrom(OWN, 1003, after);
+		f.source.receipt(EthJournalTest.hash(1), 1, 1003, (byte) 8,
+				Collections.emptyList());
+
+		f.source.failing.add("receipt");
+		f.source.failure = EthSourceException.Reason.DISAGREE;
+		cycle(f, 1013);
+		f.source.failing.clear();
+		for (long head : new long[] {1014, 1020, 1040, 1100, 1200}) {
+			cycle(f, head);
+		}
+		assertEquals(BigInteger.ZERO, sum(incoming(f.wallet,
+				WalletBalanceCache.Asset.ETH)));
+		assertEquals(BigInteger.ZERO, sum(incoming(reopened(f),
+				WalletBalanceCache.Asset.ETH)));
+	}
+
+	private static void movedWhileNotReadable(EthJournal.Kind kind,
+			EthAddress to, BigInteger value, String unread, BigInteger paid)
+			throws Exception {
+		WalletBalanceCache.Asset ether = WalletBalanceCache.Asset.ETH;
+		EthFixture f = started();
+		f.journals.writeDurably(f.walletId, EthJournal.empty().put(sent(1, 0,
+				kind, ether, to, value, value)));
+		mined(f, 1, 1, 1001, Collections.emptyList());
+		nonces(f, 1);
+		BigInteger after = eth(5).subtract(value).subtract(FEE);
+		f.source.balanceFrom(OWN, 1001, after);
+		cycle(f, 1001);
+		assertEquals(EthJournal.State.INCLUDED, record(f, 1).state);
+		assertEquals(n(1001), record(f, 1).block);
+		assertEquals(n(989), stored(f).baselineBlock);
+		assertTrue(incoming(f.wallet, ether).isEmpty());
+
+		f.source.balanceSteps.get(OWN).remove(n(1001));
+		if (paid.signum() > 0) {
+			f.source.balanceFrom(OWN, 1002, eth(5).add(paid));
+		}
+		f.source.balanceFrom(OWN, 1003, after.add(paid));
+		f.source.receipt(EthJournalTest.hash(1), 1, 1003, (byte) 8,
+				Collections.emptyList());
+		read(f, 1013);
+		f.source.failing.add(unread);
+		f.source.failure = EthSourceException.Reason.DISAGREE;
+		f.wallet.poll(f.wallet.takeFreshHead());
+		f.source.failing.clear();
+		assertEquals(EthJournal.State.INCLUDED, record(f, 1).state);
+		assertEquals(n(1001), record(f, 1).block);
+		assertEquals(n(1001), stored(f).scannedTo);
+		assertEquals(n(989), stored(f).baselineBlock);
+		assertTrue(sum(incoming(f.wallet, ether)).compareTo(paid) <= 0);
+		assertTrue(sum(incoming(reopened(f), ether)).compareTo(paid) <= 0);
+
+		for (long head : new long[] {1014, 1020, 1040, 1100, 1200}) {
+			cycle(f, head);
+			assertTrue(sum(incoming(f.wallet, ether)).compareTo(paid) <= 0);
+			assertTrue(sum(incoming(reopened(f), ether)).compareTo(paid) <= 0);
+		}
+		assertTrue(record(f, 1).state == EthJournal.State.CONFIRMED
+				|| record(f, 1).state == EthJournal.State.FINAL);
+		assertEquals(n(1003), record(f, 1).block);
+		EthHistory h = stored(f);
+		assertEquals(n(1188), h.baselineBlock);
+		assertEquals(after.add(paid), h.baselineWei);
+		assertTrue(h.pending().isEmpty());
+		for (EthWallet w : new EthWallet[] {f.wallet, reopened(f)}) {
+			List<EthWallet.HistoryRow> in = incoming(w, ether);
+			assertEquals(paid, sum(in));
+			assertEquals(paid.signum() > 0 ? 1 : 0, in.size());
+			for (EthWallet.HistoryRow row : in) assertFalse(row.provisional);
+		}
+	}
+
+	@Test
+	public void anOwnTransactionMovedByAReorgIsNeverSettledAsReceivedWhileTheTrackerCannotRead()
+			throws Exception {
+		for (String unread : new String[] {"receipt", "head", "finalized",
+				"nonces"}) {
+			movedWhileNotReadable(EthJournal.Kind.ETH_TRANSFER, DEST, HALF,
+					unread, BigInteger.ZERO);
+			movedWhileNotReadable(EthJournal.Kind.ROUTER_DEPOSIT, DEST,
+					QUARTER, unread, BigInteger.ZERO);
+			movedWhileNotReadable(EthJournal.Kind.CANCEL, OWN,
+					BigInteger.ZERO, unread, BigInteger.ZERO);
+		}
+	}
+
+	@Test
+	public void aPaymentNextToAnOwnSendMovedByAReorgIsListedOnceWhenTheSendIsConfirmed()
+			throws Exception {
+		movedWhileNotReadable(EthJournal.Kind.ETH_TRANSFER, DEST, HALF,
+				"receipt", eth(1));
+		movedWhileNotReadable(EthJournal.Kind.CANCEL, OWN, BigInteger.ZERO,
+				"nonces", eth(2));
+	}
 }

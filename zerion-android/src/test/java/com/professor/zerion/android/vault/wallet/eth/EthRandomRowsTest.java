@@ -24,7 +24,8 @@ import static com.professor.zerion.android.vault.wallet.eth.EthFixture.OWN;
 public class EthRandomRowsTest {
 
 	private static final int RUNS = 300;
-	private static final long[] MORE = {1308, 1935, 6387};
+	private static final long[] MORE = {506, 2278};
+	private static final long MIX = 0x9E3779B97F4A7C15L;
 	private static final WalletBalanceCache.Asset DAI =
 			WalletBalanceCache.Asset.DAI;
 	private static final WalletBalanceCache.Asset ETHER =
@@ -96,6 +97,7 @@ public class EthRandomRowsTest {
 		final Random rnd;
 		final EthFixture f = new EthFixture("pw");
 		final boolean restored;
+		final boolean harsh;
 		@Nullable
 		final BigInteger start;
 		final BigInteger ethBase;
@@ -113,12 +115,14 @@ public class EthRandomRowsTest {
 		int step;
 		boolean quiet;
 		boolean checked;
+		int streak;
 		String at = "start";
 
 		Run(long seed) throws Exception {
 			this.seed = seed;
-			rnd = new Random(seed);
-			restored = rnd.nextBoolean();
+			rnd = new Random(seed * MIX);
+			restored = seed % 2 != 0;
+			harsh = seed % 4 >= 2;
 			int[] ranges = {5, 100, 1000};
 			f.source.logRange = ranges[rnd.nextInt(ranges.length)];
 			head = 5000 + rnd.nextInt(1000);
@@ -369,23 +373,29 @@ public class EthRandomRowsTest {
 			if (!valid()) p.block = old;
 		}
 
-		void shiftOwn() {
+		boolean shiftOwn() {
 			Own last = null;
 			for (Own o : owns) {
 				if (o.mined() && (last == null || o.nonce > last.nonce)) last = o;
 			}
-			if (last == null || last.block <= top - 3) return;
+			if (last == null || last.block <= top - 3) return false;
 			long old = last.block;
-			last.block += 1 + rnd.nextInt(3);
+			last.block += 1 + rnd.nextInt(harsh ? 8 : 3);
 			if (!valid()) {
 				last.block = old;
-				return;
+				return false;
 			}
 			last.fork++;
 			lastMined = last.block;
+			return true;
 		}
 
 		void advance() {
+			if (harsh && streak > 0) {
+				head += 1 + rnd.nextInt(12);
+				top = Math.max(top, head);
+				return;
+			}
 			int roll = rnd.nextInt(100);
 			if (roll < 55) head += 1 + rnd.nextInt(3);
 			else if (roll < 70) head += 0;
@@ -403,7 +413,9 @@ public class EthRandomRowsTest {
 			if (rnd.nextInt(100) < 25) send();
 			if (rnd.nextInt(100) < 10) replace();
 			if (rnd.nextInt(100) < 35) mine(true);
-			if (rnd.nextInt(100) < 8) shiftOwn();
+			if (rnd.nextInt(100) < (harsh ? 30 : 8) && shiftOwn() && harsh) {
+				streak = Math.max(streak, 2 + rnd.nextInt(6));
+			}
 			if (rnd.nextInt(100) < 5) {
 				wallet = created();
 				checked = false;
@@ -413,45 +425,86 @@ public class EthRandomRowsTest {
 		void cycle(boolean rough) {
 			sync();
 			boolean read = !rough || rnd.nextInt(6) != 0;
-			boolean failing = rough && quiet && rnd.nextInt(6) == 0;
+			if (rough && streak == 0 && rnd.nextInt(100) < (harsh ? 30 : 6)) {
+				streak = 1 + rnd.nextInt(5);
+			}
+			boolean stale = rough && streak > 0;
+			if (stale) streak--;
+			boolean failing = rough && !stale && quiet && rnd.nextInt(6) == 0;
+			EthSourceException.Reason[] reasons = {
+					EthSourceException.Reason.UNREACHABLE,
+					EthSourceException.Reason.DISAGREE,
+					EthSourceException.Reason.MALFORMED};
 			if (failing) {
 				String[] methods = {"logs", "balance", "call", "receipt", "head",
 						"code", "nonces", "finalized", "*"};
 				String method = methods[rnd.nextInt(methods.length)];
-				EthSourceException.Reason[] reasons = {
-						EthSourceException.Reason.UNREACHABLE,
-						EthSourceException.Reason.DISAGREE,
-						EthSourceException.Reason.MALFORMED};
 				f.source.failure = checked ? reasons[rnd.nextInt(reasons.length)]
 						: EthSourceException.Reason.UNREACHABLE;
 				f.source.failing.add(method);
 			}
 			quiet = !failing;
+			boolean fresh = false;
 			if (read) {
 				wallet.refreshBalances();
-				if (wallet.refreshedNow()) readTop = Math.max(readTop, head);
+				fresh = wallet.refreshedNow();
+				if (fresh) readTop = Math.max(readTop, head);
 			}
 			at = "read";
-			bounded();
+			bounded(false);
+			if (stale) {
+				String[] methods = {"receipt", "receipt", "head", "finalized",
+						"nonces"};
+				String method = methods[rnd.nextInt(methods.length)];
+				f.source.failure = checked ? reasons[rnd.nextInt(reasons.length)]
+						: EthSourceException.Reason.UNREACHABLE;
+				f.source.failing.add(method);
+			}
 			try {
 				wallet.poll(read ? wallet.takeFreshHead() : null);
-				if (!failing) checked = true;
+				if (!failing && !stale) checked = true;
 			} catch (EthWalletException e) {
 				quiet = quiet && failing;
 			}
 			f.source.failing.clear();
 			at = "poll";
-			bounded();
+			bounded(fresh && !failing && !stale && head == top && settled());
 			f.wall.addAndGet(12_000);
 			if (!wallet.unavailableTokens().isEmpty()) {
 				throw new Failed("a token was set aside");
 			}
 		}
 
+		boolean settled() {
+			EthHistory h = f.journals.readHistory(f.walletId);
+			if (h == null || h.scannedTo == null) return false;
+			if (!waiting().isEmpty()) return false;
+			EthJournal journal = f.journal();
+			for (Own o : owns) {
+				if (!o.mined()) continue;
+				EthJournal.Record r = journal.find(EthJournalTest.hash(o.tag));
+				if (r == null || r.block == null) return false;
+				if (r.state != EthJournal.State.CONFIRMED
+						&& r.state != EthJournal.State.FINAL
+						&& r.state != EthJournal.State.FAILED_ONCHAIN) {
+					return false;
+				}
+				if (r.block.longValue() != o.block
+						|| r.block.compareTo(h.scannedTo) > 0) {
+					return false;
+				}
+			}
+			return true;
+		}
+
 		BigInteger truth(WalletBalanceCache.Asset asset) {
+			return arrived(asset, Long.MAX_VALUE);
+		}
+
+		BigInteger arrived(WalletBalanceCache.Asset asset, long upTo) {
 			BigInteger sum = BigInteger.ZERO;
 			for (Pay p : pays) {
-				if (p.token != (asset == DAI)) continue;
+				if (p.token != (asset == DAI) || p.block > upTo) continue;
 				if (p.token && start != null && n(p.block).compareTo(start) < 0) {
 					continue;
 				}
@@ -471,19 +524,21 @@ public class EthRandomRowsTest {
 			return sum;
 		}
 
-		void bounded() {
+		void bounded(boolean strict) {
 			EthWallet closed = reopened();
+			String of = strict ? " arrived, " : ", ";
 			for (WalletBalanceCache.Asset a : new WalletBalanceCache.Asset[] {
 					ETHER, DAI}) {
-				BigInteger most = truth(a);
+				BigInteger most = strict ? arrived(a, head) : truth(a);
 				BigInteger live = listed(wallet, a);
 				if (live.compareTo(most) > 0) {
-					throw new Failed(a + " lists " + live + " of " + most);
+					throw new Failed(a + " lists " + live + " of " + most + of
+							+ "live");
 				}
 				BigInteger stored = listed(closed, a);
 				if (stored.compareTo(most) > 0) {
-					throw new Failed(a + " lists " + stored + " of " + most
-							+ " after a reopen");
+					throw new Failed(a + " lists " + stored + " of " + most + of
+							+ "after a reopen");
 				}
 			}
 		}

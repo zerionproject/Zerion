@@ -257,6 +257,12 @@ public final class EthHistoryScanner {
 		BigInteger at = near ? scanned : safe;
 		if (at.compareTo(baseBlock) <= 0) return h;
 		if (journal.hasUnmined()) return h;
+		for (EthJournal.Record r : journal.records()) {
+			if (r.state == EthJournal.State.INCLUDED && r.block != null
+					&& r.block.compareTo(at) <= 0) {
+				return h;
+			}
+		}
 		BigInteger balance;
 		try {
 			balance = source.balance(own, at);

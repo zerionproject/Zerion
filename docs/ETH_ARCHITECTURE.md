@@ -336,7 +336,13 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   scan position: while the scan is more than 64 blocks behind it moves with
   the block 12 below the head, once the scan is that close it moves with the
   scanned block, and it never moves back, so ETH received while a long past
-  is being scanned is listed and settled like any other. The history holds
+  is being scanned is listed and settled like any other. The position also
+  waits while an own transaction is recorded as included and not yet
+  confirmed at or below the block it would move to: after a reorganisation
+  that record can name a block the transaction is no longer in, and settling
+  then would store what the wallet spent as received. The next cycle that
+  reads the receipt confirms the record or puts it back to unmined, and the
+  position moves on. The history holds
   at most 1,000 rows;
   when a new row would pass that, the row with the lowest block is dropped.
   A shown token that is not verified is left out of the scan, so no log of
