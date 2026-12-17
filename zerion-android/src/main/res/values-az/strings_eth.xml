@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Depozit ən azı mübadilə şəbəkəsinin tələb etdiyi komissiya dərəcəsini ödəyir. Onu sonradan sürətləndirmək və ya əvəz etmək mümkün deyil, ona görə də o, yalnız bu depozit ünvanına çata bilər.</string>
 	<string name="eth_swap_bitcoin_password">Mübadiləni qəbul edəcək yeni ünvan yaratmaq üçün bu Bitcoin pul kisəsinin parolunu daxil edin.</string>
 	<string name="eth_swap_bitcoin_sent">Mübadilə depoziti göndərildi. Onu qəbul edən Ethereum pul kisəsinin Mübadilələr bölməsində izləyin.</string>
+	<string name="eth_delete_hidden_unknown">Gizlədilmiş tokendə hələ də vəsait ola bilər. Onun balansı yoxlanıla bilmədi.</string>
+	<string name="eth_tokens_manage">Tokenləri idarə et</string>
+	<string name="eth_tokens_intro">Gizlədilmiş token bu pul kisəsində göstərilmir, hesablanmır və təklif olunmur, onun balansı və daxil olan ödənişləri də yoxlanılmır. Onun hələ bloka düşməmiş ödənişləri və mübadilələri izlənməyə davam edir, keçmiş ödənişləri isə tarixçədə qalır.</string>
+	<string name="eth_tokens_eth_always">%1$s həmişə göstərilir.</string>
+	<string name="eth_tokens_hide_title">%1$s gizlədilsin?</string>
+	<string name="eth_tokens_hide_note">%1$s yenidən aktiv edilənə qədər onun balansı və daxil olan ödənişləri göstərilməyəcək və yoxlanılmayacaq. Artıq davam edən ödənişlər və mübadilələr izlənməyə davam edir. Heç nə köçürülmür və itmir.</string>
+	<string name="eth_tokens_hide">Gizlət</string>
 </resources>

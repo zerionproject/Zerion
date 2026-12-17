@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Il deposito paga almeno il tasso di commissione richiesto dalla rete di scambio. Non può essere accelerato né sostituito in seguito, quindi può arrivare solo a questo indirizzo di deposito.</string>
 	<string name="eth_swap_bitcoin_password">Inserisci la password di questo portafoglio Bitcoin per creare un nuovo indirizzo che riceva lo scambio.</string>
 	<string name="eth_swap_bitcoin_sent">Deposito dello scambio inviato. Seguilo in Scambi nel portafoglio Ethereum che riceve.</string>
+	<string name="eth_delete_hidden_unknown">Un token nascosto potrebbe contenere ancora fondi. Non è stato possibile controllarne il saldo.</string>
+	<string name="eth_tokens_manage">Gestisci token</string>
+	<string name="eth_tokens_intro">Un token nascosto non viene mostrato, conteggiato né proposto in questo portafoglio, e il suo saldo e i suoi pagamenti in arrivo non vengono controllati. I suoi pagamenti non ancora in un blocco e i suoi scambi vengono comunque seguiti, e i suoi pagamenti passati restano nella cronologia.</string>
+	<string name="eth_tokens_eth_always">%1$s è sempre mostrato.</string>
+	<string name="eth_tokens_hide_title">Nascondere %1$s?</string>
+	<string name="eth_tokens_hide_note">Finché non riattivi %1$s, il suo saldo e i suoi pagamenti in arrivo non verranno mostrati né controllati. I pagamenti e gli scambi già in corso vengono comunque seguiti. Nulla viene spostato o perso.</string>
+	<string name="eth_tokens_hide">Nascondi</string>
 </resources>

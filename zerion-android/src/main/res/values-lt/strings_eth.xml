@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Įnešimas sumoka bent tokį mokesčio tarifą, kokio prašo keitimo tinklas. Vėliau jo negalima pagreitinti ar pakeisti, todėl jis gali patekti tik šiuo įnešimo adresu.</string>
 	<string name="eth_swap_bitcoin_password">Įveskite šios Bitcoin piniginės slaptažodį, kad būtų sukurtas naujas adresas keitimui gauti.</string>
 	<string name="eth_swap_bitcoin_sent">Keitimo įnešimas išsiųstas. Sekite jį gaunančios Ethereum piniginės skiltyje Keitimai.</string>
+	<string name="eth_delete_hidden_unknown">Paslėptame žetone dar gali būti lėšų. Jo likučio nepavyko patikrinti.</string>
+	<string name="eth_tokens_manage">Tvarkyti žetonus</string>
+	<string name="eth_tokens_intro">Paslėptas žetonas šioje piniginėje nerodomas, neskaičiuojamas ir nesiūlomas, o jo likutis ir gaunami mokėjimai netikrinami. Jo mokėjimai, kurie dar nepateko į bloką, ir jo keitimai toliau stebimi, o ankstesni jo mokėjimai lieka istorijoje.</string>
+	<string name="eth_tokens_eth_always">%1$s rodomas visada.</string>
+	<string name="eth_tokens_hide_title">Paslėpti %1$s?</string>
+	<string name="eth_tokens_hide_note">Kol vėl neįjungsite %1$s, jo likutis ir gaunami mokėjimai nebus rodomi ir tikrinami. Jau vykstantys mokėjimai ir keitimai toliau stebimi. Niekas neperkeliama ir neprarandama.</string>
+	<string name="eth_tokens_hide">Paslėpti</string>
 </resources>

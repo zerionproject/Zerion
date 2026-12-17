@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">De storting betaalt minstens het tarief dat het wisselnetwerk vraagt. Ze kan later niet worden versneld of vervangen, dus ze kan alleen bij dit stortingsadres aankomen.</string>
 	<string name="eth_swap_bitcoin_password">Voer het wachtwoord van deze Bitcoin-portemonnee in om een nieuw adres te maken dat de wissel ontvangt.</string>
 	<string name="eth_swap_bitcoin_sent">Storting voor de wissel verzonden. Volg hem onder Wissels in de Ethereum-portemonnee die ontvangt.</string>
+	<string name="eth_delete_hidden_unknown">Een verborgen token kan nog tegoed bevatten. Het saldo ervan kon niet worden gecontroleerd.</string>
+	<string name="eth_tokens_manage">Tokens beheren</string>
+	<string name="eth_tokens_intro">Een verborgen token wordt in deze portemonnee niet getoond, niet meegeteld en niet aangeboden, en het saldo en de inkomende betalingen ervan worden niet gecontroleerd. Betalingen ervan die nog niet in een blok staan en wissels ervan worden nog gevolgd, en eerdere betalingen blijven in de geschiedenis.</string>
+	<string name="eth_tokens_eth_always">%1$s wordt altijd getoond.</string>
+	<string name="eth_tokens_hide_title">%1$s verbergen?</string>
+	<string name="eth_tokens_hide_note">Tot je %1$s weer aanzet, worden het saldo en de inkomende betalingen ervan niet getoond of gecontroleerd. Betalingen en wissels die al bezig zijn, worden nog gevolgd. Er wordt niets verplaatst en er gaat niets verloren.</string>
+	<string name="eth_tokens_hide">Verbergen</string>
 </resources>

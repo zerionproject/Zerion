@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">入金では、スワップネットワークが求める手数料率以上を支払います。後から高速化や置き換えはできないため、この入金アドレス以外に届くことはありません。</string>
 	<string name="eth_swap_bitcoin_password">スワップを受け取る新しいアドレスを作成するため、この Bitcoin ウォレットのパスワードを入力してください。</string>
 	<string name="eth_swap_bitcoin_sent">スワップの入金を送信しました。受け取る Ethereum ウォレットの「スワップ」で状況を確認できます。</string>
+	<string name="eth_delete_hidden_unknown">非表示のトークンにまだ資金が残っている可能性があります。その残高は確認できませんでした。</string>
+	<string name="eth_tokens_manage">トークンの管理</string>
+	<string name="eth_tokens_intro">非表示にしたトークンは、このウォレットでは表示されず、合計に含まれず、選択肢にも出ません。残高と入金も確認されません。まだブロックに入っていない支払いとスワップは引き続き追跡され、過去の支払いは履歴に残ります。</string>
+	<string name="eth_tokens_eth_always">%1$s は常に表示されます。</string>
+	<string name="eth_tokens_hide_title">%1$s を非表示にしますか？</string>
+	<string name="eth_tokens_hide_note">%1$s を再びオンにするまで、その残高と入金は表示も確認もされません。すでに進行中の支払いとスワップは引き続き追跡されます。何も移動されず、失われることもありません。</string>
+	<string name="eth_tokens_hide">非表示にする</string>
 </resources>

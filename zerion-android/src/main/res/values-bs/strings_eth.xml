@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Depozit plaća najmanje stopu naknade koju traži mreža za zamjenu. Kasnije se ne može ubrzati ni zamijeniti, pa može stići samo na ovu adresu za depozit.</string>
 	<string name="eth_swap_bitcoin_password">Unesi lozinku ovog Bitcoin novčanika da napraviš novu adresu koja prima zamjenu.</string>
 	<string name="eth_swap_bitcoin_sent">Depozit zamjene poslan. Prati ga pod „Zamjene“ u Ethereum novčaniku koji prima.</string>
+	<string name="eth_delete_hidden_unknown">Skriveni token možda još sadrži sredstva. Njegovo stanje nije se moglo provjeriti.</string>
+	<string name="eth_tokens_manage">Upravljaj tokenima</string>
+	<string name="eth_tokens_intro">Skriveni token se u ovom novčaniku ne prikazuje, ne računa i ne nudi, a njegovo stanje i dolazna plaćanja se ne provjeravaju. Njegova plaćanja koja još nisu u bloku i njegove zamjene se i dalje prate, a njegova ranija plaćanja ostaju u historiji.</string>
+	<string name="eth_tokens_eth_always">%1$s se uvijek prikazuje.</string>
+	<string name="eth_tokens_hide_title">Sakriti %1$s?</string>
+	<string name="eth_tokens_hide_note">Dok ponovo ne uključiš %1$s, njegovo stanje i dolazna plaćanja neće se prikazivati niti provjeravati. Plaćanja i zamjene koji su već u toku i dalje se prate. Ništa se ne premješta niti gubi.</string>
+	<string name="eth_tokens_hide">Sakrij</string>
 </resources>

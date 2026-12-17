@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">O depósito paga pelo menos a taxa que a rede de troca pede. Não pode ser acelerado nem substituído mais tarde, por isso só pode chegar a este endereço de depósito.</string>
 	<string name="eth_swap_bitcoin_password">Introduza a palavra-passe desta carteira Bitcoin para criar um novo endereço que vai receber a troca.</string>
 	<string name="eth_swap_bitcoin_sent">Depósito da troca enviado. Acompanhe-o em Trocas, na carteira Ethereum que recebe.</string>
+	<string name="eth_delete_hidden_unknown">Um token oculto pode ainda ter fundos. Não foi possível verificar o seu saldo.</string>
+	<string name="eth_tokens_manage">Gerir tokens</string>
+	<string name="eth_tokens_intro">Um token oculto não é mostrado, contado nem proposto nesta carteira, e o seu saldo e os seus pagamentos recebidos não são verificados. Os seus pagamentos que ainda não estão num bloco e as suas trocas continuam a ser acompanhados, e os seus pagamentos anteriores ficam no histórico.</string>
+	<string name="eth_tokens_eth_always">%1$s é sempre mostrado.</string>
+	<string name="eth_tokens_hide_title">Ocultar %1$s?</string>
+	<string name="eth_tokens_hide_note">Até ativar %1$s novamente, o seu saldo e os seus pagamentos recebidos não serão mostrados nem verificados. Os pagamentos e trocas já em curso continuam a ser acompanhados. Nada é movido nem perdido.</string>
+	<string name="eth_tokens_hide">Ocultar</string>
 </resources>

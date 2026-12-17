@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">A befizetés legalább akkora díjszabással megy, amekkorát a cserehálózat kér. Később nem gyorsítható és nem cserélhető le, így csak erre a befizetési címre érkezhet meg.</string>
 	<string name="eth_swap_bitcoin_password">Adja meg ennek a Bitcoin-pénztárcának a jelszavát, hogy új cím készüljön a csere fogadásához.</string>
 	<string name="eth_swap_bitcoin_sent">Cserebefizetés elküldve. Kövesse a fogadó Ethereum-pénztárcában, a Cserék alatt.</string>
+	<string name="eth_delete_hidden_unknown">Egy elrejtett token még tartalmazhat pénzt. Az egyenlegét nem sikerült ellenőrizni.</string>
+	<string name="eth_tokens_manage">Tokenek kezelése</string>
+	<string name="eth_tokens_intro">Az elrejtett tokent ez a pénztárca nem jeleníti meg, nem számolja bele és nem kínálja fel, egyenlegét és bejövő fizetéseit pedig nem ellenőrzi. Még blokkba nem került fizetéseit és cseréit továbbra is követi, korábbi fizetései pedig az előzményekben maradnak.</string>
+	<string name="eth_tokens_eth_always">%1$s mindig megjelenik.</string>
+	<string name="eth_tokens_hide_title">%1$s elrejtése?</string>
+	<string name="eth_tokens_hide_note">Amíg újra be nem kapcsolja ezt a tokent (%1$s), egyenlegét és bejövő fizetéseit a pénztárca nem jeleníti meg és nem ellenőrzi. A már folyamatban lévő fizetéseket és cseréket továbbra is követi. Semmi nem kerül át máshová és semmi nem vész el.</string>
+	<string name="eth_tokens_hide">Elrejtés</string>
 </resources>

@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">El depósitu paga polo menos la tasa de comisión que pide la rede d\'intercambiu. Nun se pue acelerar nin sustituyir más sero, polo que namás pue llegar a esta direición de depósitu.</string>
 	<string name="eth_swap_bitcoin_password">Introduz la contraseña d\'esta cartera de Bitcoin pa crear una direición nueva que reciba l\'intercambiu.</string>
 	<string name="eth_swap_bitcoin_sent">Depósitu d\'intercambiu unviáu. Síguilu n\'Intercambios, na cartera d\'Ethereum que lu recibe.</string>
+	<string name="eth_delete_hidden_unknown">Una ficha anubría entá pue tener fondos. Nun se pudo comprobar el so saldu.</string>
+	<string name="eth_tokens_manage">Xestionar fiches</string>
+	<string name="eth_tokens_intro">Una ficha anubría nun s\'amuesa, nun se cuenta nin s\'ufre nesta cartera, y el so saldu y los sos pagos entrantes nun se comprueben. Los sos pagos que entá nun tán en dengún bloque y los sos intercambios siguen controlándose, y los sos pagos anteriores queden nel historial.</string>
+	<string name="eth_tokens_eth_always">%1$s amuésase siempre.</string>
+	<string name="eth_tokens_hide_title">¿Anubrir %1$s?</string>
+	<string name="eth_tokens_hide_note">Hasta que vuelvas activar %1$s, el so saldu y los sos pagos entrantes nun s\'amosarán nin se comprobarán. Los pagos y intercambios que yá tán en cursu siguen controlándose. Nun se mueve nin se pierde nada.</string>
+	<string name="eth_tokens_hide">Anubrir</string>
 </resources>

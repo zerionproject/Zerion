@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Gordailuak truke-sareak eskatzen duen komisio-tasa ordaintzen du gutxienez. Ezin da gero bizkortu edo ordeztu, beraz gordailu-helbide honetara bakarrik irits daiteke.</string>
 	<string name="eth_swap_bitcoin_password">Sartu Bitcoin diruzorro honen pasahitza trukea jasoko duen helbide berri bat sortzeko.</string>
 	<string name="eth_swap_bitcoin_sent">Truke-gordailua bidalita. Jarraitu Trukeak atalean, jasotzen duen Ethereum diruzorroan.</string>
+	<string name="eth_delete_hidden_unknown">Ezkutatutako token batek funtsak izan ditzake oraindik. Ezin izan da haren saldoa egiaztatu.</string>
+	<string name="eth_tokens_manage">Kudeatu tokenak</string>
+	<string name="eth_tokens_intro">Ezkutatutako token bat ez da diruzorro honetan erakusten, zenbatzen edo eskaintzen, eta haren saldoa eta sarrerako ordainketak ez dira egiaztatzen. Bloke batean oraindik ez dauden haren ordainketei eta haren trukeei jarraipena egiten zaie, eta haren lehengo ordainketak historian geratzen dira.</string>
+	<string name="eth_tokens_eth_always">%1$s beti erakusten da.</string>
+	<string name="eth_tokens_hide_title">%1$s ezkutatu?</string>
+	<string name="eth_tokens_hide_note">%1$s berriro aktibatu arte, haren saldoa eta sarrerako ordainketak ez dira erakutsiko edo egiaztatuko. Dagoeneko abian dauden ordainketei eta trukeei jarraipena egiten zaie. Ez da ezer mugitzen edo galtzen.</string>
+	<string name="eth_tokens_hide">Ezkutatu</string>
 </resources>

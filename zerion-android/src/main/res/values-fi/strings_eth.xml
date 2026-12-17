@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Talletus maksaa vähintään vaihtoverkon pyytämän siirtomaksun tason. Sitä ei voi myöhemmin nopeuttaa tai korvata, joten se voi päätyä vain tähän talletusosoitteeseen.</string>
 	<string name="eth_swap_bitcoin_password">Anna tämän Bitcoin-lompakon salasana, niin vaihdon vastaanottamista varten luodaan uusi osoite.</string>
 	<string name="eth_swap_bitcoin_sent">Vaihdon talletus lähetetty. Seuraa sitä kohdassa Vaihdot siinä Ethereum-lompakossa, joka vastaanottaa.</string>
+	<string name="eth_delete_hidden_unknown">Piilotetulla tokenilla voi vielä olla varoja. Sen saldoa ei voitu tarkistaa.</string>
+	<string name="eth_tokens_manage">Hallitse tokeneita</string>
+	<string name="eth_tokens_intro">Piilotettua tokenia ei näytetä, lasketa eikä tarjota tässä lompakossa, eikä sen saldoa ja saapuvia maksuja tarkisteta. Sen maksuja, jotka eivät ole vielä lohkossa, ja sen vaihtoja seurataan edelleen, ja sen aiemmat maksut jäävät historiaan.</string>
+	<string name="eth_tokens_eth_always">%1$s näytetään aina.</string>
+	<string name="eth_tokens_hide_title">Piilotetaanko %1$s?</string>
+	<string name="eth_tokens_hide_note">Kunnes otat tokenin %1$s taas käyttöön, sen saldoa ja saapuvia maksuja ei näytetä eikä tarkisteta. Jo käynnissä olevia maksuja ja vaihtoja seurataan edelleen. Mitään ei siirretä eikä menetetä.</string>
+	<string name="eth_tokens_hide">Piilota</string>
 </resources>

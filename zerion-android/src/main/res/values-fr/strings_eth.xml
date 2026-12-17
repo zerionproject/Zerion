@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Le dépôt paie au moins le taux de frais demandé par le réseau d\'échange. Il ne pourra être ni accéléré ni remplacé plus tard, il ne peut donc arriver qu\'à cette adresse de dépôt.</string>
 	<string name="eth_swap_bitcoin_password">Saisissez le mot de passe de ce portefeuille Bitcoin pour créer une nouvelle adresse qui recevra l\'échange.</string>
 	<string name="eth_swap_bitcoin_sent">Dépôt d\'échange envoyé. Suivez-le dans Échanges, dans le portefeuille Ethereum qui reçoit.</string>
+	<string name="eth_delete_hidden_unknown">Un jeton masqué peut encore contenir des fonds. Son solde n\'a pas pu être vérifié.</string>
+	<string name="eth_tokens_manage">Gérer les jetons</string>
+	<string name="eth_tokens_intro">Un jeton masqué n\'est ni affiché, ni compté, ni proposé dans ce portefeuille, et son solde et ses paiements entrants ne sont pas vérifiés. Ses paiements pas encore dans un bloc et ses échanges sont toujours suivis, et ses paiements passés restent dans l\'historique.</string>
+	<string name="eth_tokens_eth_always">%1$s est toujours affiché.</string>
+	<string name="eth_tokens_hide_title">Masquer %1$s ?</string>
+	<string name="eth_tokens_hide_note">Tant que vous n\'aurez pas réactivé %1$s, son solde et ses paiements entrants ne seront ni affichés ni vérifiés. Les paiements et échanges déjà en cours sont toujours suivis. Rien n\'est déplacé ni perdu.</string>
+	<string name="eth_tokens_hide">Masquer</string>
 </resources>

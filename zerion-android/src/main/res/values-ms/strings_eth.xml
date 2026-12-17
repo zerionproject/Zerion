@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Deposit membayar sekurang-kurangnya kadar yuran yang diminta oleh rangkaian pertukaran. Ia tidak boleh dipercepat atau diganti kemudian, jadi ia hanya boleh sampai ke alamat deposit ini.</string>
 	<string name="eth_swap_bitcoin_password">Masukkan kata laluan dompet Bitcoin ini untuk membuat alamat baharu yang menerima pertukaran.</string>
 	<string name="eth_swap_bitcoin_sent">Deposit pertukaran dihantar. Ikutinya di bawah Pertukaran dalam dompet Ethereum yang menerima.</string>
+	<string name="eth_delete_hidden_unknown">Token yang disembunyikan mungkin masih menyimpan dana. Bakinya tidak dapat disemak.</string>
+	<string name="eth_tokens_manage">Urus token</string>
+	<string name="eth_tokens_intro">Token yang disembunyikan tidak ditunjukkan, dikira atau ditawarkan dalam dompet ini, dan bakinya serta pembayaran masuknya tidak disemak. Pembayarannya yang belum masuk ke blok dan pertukarannya masih dijejaki, dan pembayaran lampaunya kekal dalam sejarah.</string>
+	<string name="eth_tokens_eth_always">%1$s sentiasa ditunjukkan.</string>
+	<string name="eth_tokens_hide_title">Sembunyikan %1$s?</string>
+	<string name="eth_tokens_hide_note">Sehingga anda menghidupkan %1$s semula, bakinya dan pembayaran masuknya tidak akan ditunjukkan atau disemak. Pembayaran dan pertukaran yang sudah berjalan masih dijejaki. Tiada apa-apa yang dipindahkan atau hilang.</string>
+	<string name="eth_tokens_hide">Sembunyikan</string>
 </resources>

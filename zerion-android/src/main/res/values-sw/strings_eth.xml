@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Amana inalipa angalau kiwango cha ada ambacho mtandao wa kubadilishana unaomba. Haiwezi kuharakishwa wala kubadilishwa na nyingine baadaye, kwa hiyo inaweza kufika tu kwenye anwani hii ya amana.</string>
 	<string name="eth_swap_bitcoin_password">Weka nenosiri la pochi hii ya Bitcoin ili kuunda anwani mpya itakayopokea badilishano.</string>
 	<string name="eth_swap_bitcoin_sent">Amana ya kubadilishana imetumwa. Ifuatilie chini ya Mabadilishano kwenye pochi ya Ethereum inayopokea.</string>
+	<string name="eth_delete_hidden_unknown">Tokeni iliyofichwa huenda bado ina fedha. Salio lake halikuweza kukaguliwa.</string>
+	<string name="eth_tokens_manage">Dhibiti tokeni</string>
+	<string name="eth_tokens_intro">Tokeni iliyofichwa haionyeshwi, haihesabiwi wala haipendekezwi katika pochi hii, na salio lake na malipo yake yanayoingia hayakaguliwi. Malipo yake ambayo bado hayajaingia kwenye kitalu na mabadilishano yake bado yanafuatiliwa, na malipo yake ya awali hubaki kwenye historia.</string>
+	<string name="eth_tokens_eth_always">%1$s huonyeshwa kila wakati.</string>
+	<string name="eth_tokens_hide_title">Ufiche %1$s?</string>
+	<string name="eth_tokens_hide_note">Hadi utakapowasha %1$s tena, salio lake na malipo yake yanayoingia hayataonyeshwa wala kukaguliwa. Malipo na mabadilishano ambayo tayari yanaendelea bado yanafuatiliwa. Hakuna kinachohamishwa wala kupotea.</string>
+	<string name="eth_tokens_hide">Ficha</string>
 </resources>

@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Depozita paguan të paktën normën e tarifës që kërkon rrjeti i këmbimit. Ajo nuk mund të përshpejtohet ose të zëvendësohet më vonë, prandaj mund të arrijë vetëm në këtë adresë depozite.</string>
 	<string name="eth_swap_bitcoin_password">Shkruaj fjalëkalimin e këtij portofoli Bitcoin për të krijuar një adresë të re që merr këmbimin.</string>
 	<string name="eth_swap_bitcoin_sent">Depozita e këmbimit u dërgua. Ndiqe te Këmbimet në portofolin Ethereum që e merr.</string>
+	<string name="eth_delete_hidden_unknown">Një token i fshehur mund të ketë ende fonde. Gjendja e tij nuk mund të kontrollohej.</string>
+	<string name="eth_tokens_manage">Menaxho tokenët</string>
+	<string name="eth_tokens_intro">Një token i fshehur nuk shfaqet, nuk numërohet dhe nuk ofrohet në këtë portofol, dhe gjendja dhe pagesat hyrëse të tij nuk kontrollohen. Pagesat e tij që nuk janë ende në një bllok dhe këmbimet e tij ndiqen ende, dhe pagesat e tij të mëparshme mbeten në historik.</string>
+	<string name="eth_tokens_eth_always">%1$s shfaqet gjithmonë.</string>
+	<string name="eth_tokens_hide_title">Të fshihet %1$s?</string>
+	<string name="eth_tokens_hide_note">Derisa ta aktivizosh sërish %1$s, gjendja dhe pagesat hyrëse të tij nuk do të shfaqen as nuk do të kontrollohen. Pagesat dhe këmbimet që janë tashmë në proces ndiqen ende. Asgjë nuk zhvendoset dhe asgjë nuk humbet.</string>
+	<string name="eth_tokens_hide">Fshih</string>
 </resources>

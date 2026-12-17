@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Vklad platí alespoň takovou sazbu poplatku, jakou směnná síť požaduje. Později ho nelze urychlit ani nahradit, takže může dorazit jen na tuto vkladovou adresu.</string>
 	<string name="eth_swap_bitcoin_password">Zadejte heslo této peněženky Bitcoin a vytvořte novou adresu, na kterou přijde směna.</string>
 	<string name="eth_swap_bitcoin_sent">Vklad směny odeslán. Sledujte ho v části Směny v peněžence Ethereum, která přijímá.</string>
+	<string name="eth_delete_hidden_unknown">Skrytý token může stále obsahovat prostředky. Jeho zůstatek se nepodařilo zkontrolovat.</string>
+	<string name="eth_tokens_manage">Spravovat tokeny</string>
+	<string name="eth_tokens_intro">Skrytý token se v této peněžence nezobrazuje, nezapočítává ani nenabízí a jeho zůstatek a příchozí platby se nekontrolují. Jeho platby, které ještě nejsou v bloku, a jeho směny se dál sledují a jeho dřívější platby zůstávají v historii.</string>
+	<string name="eth_tokens_eth_always">%1$s se zobrazuje vždy.</string>
+	<string name="eth_tokens_hide_title">Skrýt %1$s?</string>
+	<string name="eth_tokens_hide_note">Dokud %1$s znovu nezapnete, jeho zůstatek a příchozí platby se nebudou zobrazovat ani kontrolovat. Platby a směny, které už probíhají, se dál sledují. Nic se nepřesouvá ani neztrácí.</string>
+	<string name="eth_tokens_hide">Skrýt</string>
 </resources>

@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">জমাটি অন্তত সোয়াপ নেটওয়ার্কের চাওয়া ফি রেট পরিশোধ করে। পরে এটি দ্রুত করা বা বদলানো যায় না, তাই এটি কেবল এই জমার ঠিকানাতেই পৌঁছাতে পারে।</string>
 	<string name="eth_swap_bitcoin_password">সোয়াপ গ্রহণের জন্য একটি নতুন ঠিকানা তৈরি করতে এই Bitcoin ওয়ালেটের পাসওয়ার্ড লিখুন।</string>
 	<string name="eth_swap_bitcoin_sent">সোয়াপ জমা পাঠানো হয়েছে। যে Ethereum ওয়ালেট গ্রহণ করবে, তার সোয়াপ অংশে এটি অনুসরণ করুন।</string>
+	<string name="eth_delete_hidden_unknown">লুকানো টোকেনে এখনও অর্থ থাকতে পারে। এর ব্যালেন্স যাচাই করা যায়নি।</string>
+	<string name="eth_tokens_manage">টোকেন পরিচালনা</string>
+	<string name="eth_tokens_intro">লুকানো টোকেন এই ওয়ালেটে দেখানো হয় না, গোনা হয় না এবং প্রস্তাব করা হয় না, আর এর ব্যালেন্স ও আগত পেমেন্ট যাচাই করা হয় না। এখনও কোনো ব্লকে না থাকা এর পেমেন্ট এবং এর সোয়াপের ওপর নজর রাখা চলতে থাকে, আর এর আগের পেমেন্ট ইতিহাসে থেকে যায়।</string>
+	<string name="eth_tokens_eth_always">%1$s সবসময় দেখানো হয়।</string>
+	<string name="eth_tokens_hide_title">%1$s লুকাবেন?</string>
+	<string name="eth_tokens_hide_note">আপনি %1$s আবার চালু না করা পর্যন্ত এর ব্যালেন্স ও আগত পেমেন্ট দেখানো বা যাচাই করা হবে না। আগে থেকে চলমান পেমেন্ট ও সোয়াপের ওপর নজর রাখা চলতে থাকে। কিছুই সরানো হয় না বা হারায় না।</string>
+	<string name="eth_tokens_hide">লুকান</string>
 </resources>

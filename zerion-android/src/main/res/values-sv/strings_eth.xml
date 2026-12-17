@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Insättningen betalar minst den avgiftsnivå som växlingsnätverket begär. Den kan inte snabbas upp eller ersättas senare, så den kan bara nå den här insättningsadressen.</string>
 	<string name="eth_swap_bitcoin_password">Ange lösenordet för den här Bitcoin-plånboken för att skapa en ny adress som tar emot växlingen.</string>
 	<string name="eth_swap_bitcoin_sent">Växlingsinsättningen har skickats. Följ den under Växlingar i Ethereum-plånboken som tar emot.</string>
+	<string name="eth_delete_hidden_unknown">En dold token kan fortfarande innehålla medel. Dess saldo kunde inte kontrolleras.</string>
+	<string name="eth_tokens_manage">Hantera tokens</string>
+	<string name="eth_tokens_intro">En dold token visas inte, räknas inte och erbjuds inte i den här plånboken, och dess saldo och inkommande betalningar kontrolleras inte. Dess betalningar som inte är i ett block ännu och dess växlingar följs fortfarande, och dess tidigare betalningar finns kvar i historiken.</string>
+	<string name="eth_tokens_eth_always">%1$s visas alltid.</string>
+	<string name="eth_tokens_hide_title">Dölj %1$s?</string>
+	<string name="eth_tokens_hide_note">Tills du slår på %1$s igen visas och kontrolleras inte dess saldo och inkommande betalningar. Betalningar och växlingar som redan pågår följs fortfarande. Inget flyttas och inget går förlorat.</string>
+	<string name="eth_tokens_hide">Dölj</string>
 </resources>

@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Innleggið greiðir að minnsta kosti þann gjaldtaxta sem skiptanetið biður um. Ekki er hægt að flýta því eða skipta því út síðar, svo það getur aðeins borist á þetta innleggsvistfang.</string>
 	<string name="eth_swap_bitcoin_password">Sláðu inn lykilorð þessa Bitcoin-veskis til að búa til nýtt vistfang sem tekur á móti skiptunum.</string>
 	<string name="eth_swap_bitcoin_sent">Innlegg skiptanna sent. Fylgstu með því undir Skipti í Ethereum-veskinu sem tekur á móti.</string>
+	<string name="eth_delete_hidden_unknown">Falið tóken gæti enn geymt fé. Ekki tókst að athuga innistæðu þess.</string>
+	<string name="eth_tokens_manage">Stjórna tókenum</string>
+	<string name="eth_tokens_intro">Falið tóken er hvorki sýnt, talið né boðið í þessu veski, og innistæða þess og innkomnar greiðslur eru ekki athugaðar. Áfram er fylgst með greiðslum þess sem eru ekki enn komnar í blokk og skiptum með það, og fyrri greiðslur haldast í sögunni.</string>
+	<string name="eth_tokens_eth_always">%1$s er alltaf sýnt.</string>
+	<string name="eth_tokens_hide_title">Fela %1$s?</string>
+	<string name="eth_tokens_hide_note">Þar til þú kveikir aftur á %1$s verða innistæða þess og innkomnar greiðslur hvorki sýndar né athugaðar. Áfram er fylgst með greiðslum og skiptum sem eru þegar í gangi. Ekkert er fært og ekkert tapast.</string>
+	<string name="eth_tokens_hide">Fela</string>
 </resources>

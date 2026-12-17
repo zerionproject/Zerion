@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Depunerea plătește cel puțin rata comisionului cerută de rețeaua de schimb. Nu poate fi accelerată sau înlocuită ulterior, deci poate ajunge doar la această adresă de depunere.</string>
 	<string name="eth_swap_bitcoin_password">Introduceți parola acestui portofel Bitcoin pentru a crea o adresă nouă care primește schimbul.</string>
 	<string name="eth_swap_bitcoin_sent">Depunerea pentru schimb a fost trimisă. Urmăriți-o la Schimburi, în portofelul Ethereum care primește.</string>
+	<string name="eth_delete_hidden_unknown">Un token ascuns poate avea încă fonduri. Soldul lui nu a putut fi verificat.</string>
+	<string name="eth_tokens_manage">Gestionați tokenurile</string>
+	<string name="eth_tokens_intro">Un token ascuns nu este afișat, numărat sau oferit în acest portofel, iar soldul și plățile lui primite nu sunt verificate. Plățile lui care nu sunt încă într-un bloc și schimburile lui sunt urmărite în continuare, iar plățile lui anterioare rămân în istoric.</string>
+	<string name="eth_tokens_eth_always">%1$s este afișat mereu.</string>
+	<string name="eth_tokens_hide_title">Ascundeți %1$s?</string>
+	<string name="eth_tokens_hide_note">Până când activați din nou %1$s, soldul și plățile primite ale acestuia nu vor fi afișate sau verificate. Plățile și schimburile deja în curs sunt urmărite în continuare. Nimic nu este mutat sau pierdut.</string>
+	<string name="eth_tokens_hide">Ascundeți</string>
 </resources>

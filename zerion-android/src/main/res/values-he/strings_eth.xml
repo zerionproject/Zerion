@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">ההפקדה משלמת לפחות את תעריף העמלה שרשת ההחלפה דורשת. אי אפשר להאיץ או להחליף אותה בהמשך, ולכן היא יכולה להגיע רק לכתובת ההפקדה הזו.</string>
 	<string name="eth_swap_bitcoin_password">יש להזין את הסיסמה של ארנק ה-Bitcoin הזה כדי ליצור כתובת חדשה שתקבל את ההחלפה.</string>
 	<string name="eth_swap_bitcoin_sent">הפקדת ההחלפה נשלחה. אפשר לעקוב אחריה תחת החלפות בארנק ה-Ethereum המקבל.</string>
+	<string name="eth_delete_hidden_unknown">ייתכן שבטוקן מוסתר עדיין יש כספים. לא ניתן היה לבדוק את היתרה שלו.</string>
+	<string name="eth_tokens_manage">ניהול טוקנים</string>
+	<string name="eth_tokens_intro">טוקן מוסתר לא מוצג, לא נספר ולא מוצע בארנק הזה, והיתרה והתשלומים הנכנסים שלו לא נבדקים. התשלומים שלו שעדיין לא בבלוק וההחלפות שלו ממשיכים להיות במעקב, והתשלומים הקודמים שלו נשארים בהיסטוריה.</string>
+	<string name="eth_tokens_eth_always">%1$s מוצג תמיד.</string>
+	<string name="eth_tokens_hide_title">להסתיר את %1$s?</string>
+	<string name="eth_tokens_hide_note">עד להפעלה מחדש של %1$s, היתרה והתשלומים הנכנסים שלו לא יוצגו ולא ייבדקו. תשלומים והחלפות שכבר בתהליך ממשיכים להיות במעקב. שום דבר לא מועבר ולא הולך לאיבוד.</string>
+	<string name="eth_tokens_hide">הסתרה</string>
 </resources>

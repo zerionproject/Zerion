@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Die Einzahlung zahlt mindestens die Gebührenrate, die das Tauschnetzwerk verlangt. Sie kann später weder beschleunigt noch ersetzt werden und kann daher nur bei dieser Einzahlungsadresse ankommen.</string>
 	<string name="eth_swap_bitcoin_password">Gib das Passwort dieser Bitcoin-Wallet ein, um eine neue Adresse zu erzeugen, die den Tausch empfängt.</string>
 	<string name="eth_swap_bitcoin_sent">Tauscheinzahlung gesendet. Verfolge sie unter Tauschvorgänge in der Ethereum-Wallet, die empfängt.</string>
+	<string name="eth_delete_hidden_unknown">Ein ausgeblendeter Token kann noch Guthaben enthalten. Es konnte nicht geprüft werden.</string>
+	<string name="eth_tokens_manage">Token verwalten</string>
+	<string name="eth_tokens_intro">Ein ausgeblendeter Token wird in dieser Wallet nicht angezeigt, nicht mitgezählt und nicht angeboten, und sein Guthaben und seine eingehenden Zahlungen werden nicht geprüft. Seine Zahlungen, die noch in keinem Block sind, und seine Tauschvorgänge werden weiter verfolgt, und seine früheren Zahlungen bleiben im Verlauf.</string>
+	<string name="eth_tokens_eth_always">%1$s wird immer angezeigt.</string>
+	<string name="eth_tokens_hide_title">%1$s ausblenden?</string>
+	<string name="eth_tokens_hide_note">Bis du %1$s wieder einschaltest, werden sein Guthaben und seine eingehenden Zahlungen weder angezeigt noch geprüft. Bereits laufende Zahlungen und Tauschvorgänge werden weiter verfolgt. Nichts wird verschoben oder geht verloren.</string>
+	<string name="eth_tokens_hide">Ausblenden</string>
 </resources>

@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Yatırma, takas ağının istediği ücret oranını en az öder. Daha sonra hızlandırılamaz veya yenisiyle değiştirilemez, bu yüzden yalnızca bu yatırma adresine ulaşabilir.</string>
 	<string name="eth_swap_bitcoin_password">Takası alacak yeni bir adres oluşturmak için bu Bitcoin cüzdanının parolasını girin.</string>
 	<string name="eth_swap_bitcoin_sent">Takas yatırması gönderildi. Alacak Ethereum cüzdanındaki Takaslar bölümünden takip edin.</string>
+	<string name="eth_delete_hidden_unknown">Gizlenen bir tokende hâlâ para olabilir. Bakiyesi denetlenemedi.</string>
+	<string name="eth_tokens_manage">Tokenleri yönet</string>
+	<string name="eth_tokens_intro">Gizlenen bir token bu cüzdanda gösterilmez, hesaba katılmaz ve sunulmaz; bakiyesi ve gelen ödemeleri de denetlenmez. Henüz bir bloğa girmemiş ödemeleri ve takasları izlenmeye devam eder, önceki ödemeleri de geçmişte kalır.</string>
+	<string name="eth_tokens_eth_always">%1$s her zaman gösterilir.</string>
+	<string name="eth_tokens_hide_title">%1$s gizlensin mi?</string>
+	<string name="eth_tokens_hide_note">%1$s yeniden açılana kadar bakiyesi ve gelen ödemeleri gösterilmez ve denetlenmez. Hâlihazırda süren ödemeler ve takaslar izlenmeye devam eder. Hiçbir şey taşınmaz veya kaybolmaz.</string>
+	<string name="eth_tokens_hide">Gizle</string>
 </resources>

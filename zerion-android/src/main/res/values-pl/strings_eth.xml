@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Depozyt płaci co najmniej taką stawkę opłaty, jakiej wymaga sieć wymiany. Nie można go później przyspieszyć ani zastąpić, więc może trafić wyłącznie na ten adres depozytu.</string>
 	<string name="eth_swap_bitcoin_password">Wpisz hasło tego portfela Bitcoin, aby utworzyć nowy adres, który odbierze wymianę.</string>
 	<string name="eth_swap_bitcoin_sent">Depozyt wymiany wysłany. Śledź go w sekcji Wymiany w portfelu Ethereum, który odbiera.</string>
+	<string name="eth_delete_hidden_unknown">Ukryty token może nadal zawierać środki. Nie udało się sprawdzić jego salda.</string>
+	<string name="eth_tokens_manage">Zarządzaj tokenami</string>
+	<string name="eth_tokens_intro">Ukryty token nie jest w tym portfelu pokazywany, liczony ani proponowany, a jego saldo i przychodzące płatności nie są sprawdzane. Jego płatności, które nie są jeszcze w bloku, i jego wymiany są nadal śledzone, a jego wcześniejsze płatności zostają w historii.</string>
+	<string name="eth_tokens_eth_always">%1$s jest zawsze pokazywany.</string>
+	<string name="eth_tokens_hide_title">Ukryć %1$s?</string>
+	<string name="eth_tokens_hide_note">Dopóki ponownie nie włączysz %1$s, jego saldo i przychodzące płatności nie będą pokazywane ani sprawdzane. Płatności i wymiany, które już trwają, są nadal śledzone. Nic nie zostaje przeniesione ani utracone.</string>
+	<string name="eth_tokens_hide">Ukryj</string>
 </resources>

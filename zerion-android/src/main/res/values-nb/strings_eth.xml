@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Innskuddet betaler minst gebyrsatsen byttenettverket ber om. Det kan ikke fremskyndes eller erstattes senere, så det kan bare nå denne innskuddsadressen.</string>
 	<string name="eth_swap_bitcoin_password">Skriv inn passordet for denne Bitcoin-lommeboken for å lage en ny adresse som mottar byttet.</string>
 	<string name="eth_swap_bitcoin_sent">Innskudd for byttet sendt. Følg det under Bytter i Ethereum-lommeboken som mottar.</string>
+	<string name="eth_delete_hidden_unknown">Et skjult token kan fortsatt inneholde midler. Saldoen kunne ikke sjekkes.</string>
+	<string name="eth_tokens_manage">Administrer tokener</string>
+	<string name="eth_tokens_intro">Et skjult token blir ikke vist, telt eller tilbudt i denne lommeboken, og saldoen og de innkommende betalingene blir ikke sjekket. Tokenets betalinger som ikke er i en blokk ennå, og tokenets bytter blir fortsatt fulgt, og tidligere betalinger blir værende i historikken.</string>
+	<string name="eth_tokens_eth_always">%1$s vises alltid.</string>
+	<string name="eth_tokens_hide_title">Skjule %1$s?</string>
+	<string name="eth_tokens_hide_note">Til du slår på %1$s igjen, blir saldoen og de innkommende betalingene ikke vist eller sjekket. Betalinger og bytter som allerede er i gang, blir fortsatt fulgt. Ingenting blir flyttet eller går tapt.</string>
+	<string name="eth_tokens_hide">Skjul</string>
 </resources>

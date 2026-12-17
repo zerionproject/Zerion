@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Lo depaus paga almens lo taus de frais que demanda la ret d’escambi. Se pòt pas accelerar ni remplaçar pus tard, doncas pòt pas jamai arribar qu’a aquesta adreça de depaus.</string>
 	<string name="eth_swap_bitcoin_password">Picatz lo senhal d’aquesta portafuèlha Bitcoin per crear una adreça novèla que recep l’escambi.</string>
 	<string name="eth_swap_bitcoin_sent">Depaus d’escambi mandat. Seguissètz-lo dins Escambis, a la portafuèlha Ethereum que recep.</string>
+	<string name="eth_delete_hidden_unknown">Un geton amagat pòt encara contenir de fons. Son salde a pas pogut èsser verificat.</string>
+	<string name="eth_tokens_manage">Gerir los getons</string>
+	<string name="eth_tokens_intro">Un geton amagat es pas mostrat, comptat ni prepausat dins aquesta portafuèlha, e son salde e sos pagaments entrants son pas verificats. Sos pagaments que son pas encara dins un blòc e sos escambis son totjorn seguits, e sos pagaments passats demòran dins l’istoric.</string>
+	<string name="eth_tokens_eth_always">%1$s es totjorn mostrat.</string>
+	<string name="eth_tokens_hide_title">Amagar %1$s?</string>
+	<string name="eth_tokens_hide_note">Fins que tornetz activar %1$s, son salde e sos pagaments entrants seràn pas mostrats ni verificats. Los pagaments e escambis ja en cors son totjorn seguits. Res es pas desplaçat ni perdut.</string>
+	<string name="eth_tokens_hide">Amagar</string>
 </resources>

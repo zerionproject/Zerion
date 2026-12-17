@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">Paeañ a ra ar fiziadenn da nebeutañ feur ar mizoù goulennet gant ar rouedad eskemm. Ne c\'haller ket he herrekaat nag he erlec\'hiañ diwezhatoc\'h, dre-se ne c\'hello biken tizhout nemet ar chomlec\'h fiziadenn-mañ.</string>
 	<string name="eth_swap_bitcoin_password">Skrivit ger-tremen ar yalc\'h Bitcoin-mañ evit krouiñ ur chomlec\'h nevez a zegemero an eskemm.</string>
 	<string name="eth_swap_bitcoin_sent">Fiziadenn an eskemm kaset. Heuliit anezhi dindan Eskemmoù er yalc\'h Ethereum a zegemer.</string>
+	<string name="eth_delete_hidden_unknown">Ur jedoner kuzhet a c\'hall kaout arc\'hant c\'hoazh. N\'eus ket bet gallet gwiriañ e gempouez.</string>
+	<string name="eth_tokens_manage">Merañ ar jedonerioù</string>
+	<string name="eth_tokens_intro">Ur jedoner kuzhet n\'eo na diskouezet, na kontet, na kinniget er yalc\'h-mañ, ha ne vez gwiriet na e gempouez na e baeamantoù o tont. E baeamantoù n\'int ket c\'hoazh en ur bloc\'h hag e eskemmoù a vez heuliet atav, hag e baeamantoù tremenet a chom en istor.</string>
+	<string name="eth_tokens_eth_always">Diskouezet e vez %1$s bepred.</string>
+	<string name="eth_tokens_hide_title">Kuzhat %1$s?</string>
+	<string name="eth_tokens_hide_note">Betek ma weredekaot %1$s en-dro, e gempouez hag e baeamantoù o tont ne vint ket diskouezet na gwiriet. Ar paeamantoù hag an eskemmoù war ober dija a vez heuliet atav. Netra ne vez dilec\'hiet na kollet.</string>
+	<string name="eth_tokens_hide">Kuzhat</string>
 </resources>

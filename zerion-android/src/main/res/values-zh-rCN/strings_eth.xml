@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">这笔存入至少支付兑换网络要求的费率。之后无法加速或替换，因此只能到达此存入地址。</string>
 	<string name="eth_swap_bitcoin_password">输入此 Bitcoin 钱包的密码，生成一个接收兑换的新地址。</string>
 	<string name="eth_swap_bitcoin_sent">兑换存入已发送。可在接收的以太坊钱包的“兑换记录”中跟踪。</string>
+	<string name="eth_delete_hidden_unknown">隐藏的代币中可能仍有资金。无法检查其余额。</string>
+	<string name="eth_tokens_manage">管理代币</string>
+	<string name="eth_tokens_intro">隐藏的代币在此钱包中不会被显示、计入或列为选项，其余额和收到的付款也不会被检查。它尚未进入区块的付款和它的兑换仍会被跟踪，它以往的付款仍保留在历史中。</string>
+	<string name="eth_tokens_eth_always">%1$s 始终显示。</string>
+	<string name="eth_tokens_hide_title">隐藏 %1$s？</string>
+	<string name="eth_tokens_hide_note">在你重新开启 %1$s 之前，它的余额和收到的付款不会被显示或检查。已在进行中的付款和兑换仍会被跟踪。任何资产都不会被转移或丢失。</string>
+	<string name="eth_tokens_hide">隐藏</string>
 </resources>

@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">這筆存入至少支付兌換網路要求的費率。之後無法加速或取代，因此只能到達這個存入位址。</string>
 	<string name="eth_swap_bitcoin_password">輸入這個 Bitcoin 錢包的密碼，以產生接收兌換的新位址。</string>
 	<string name="eth_swap_bitcoin_sent">已傳送兌換存入。可在接收的 Ethereum 錢包的「兌換紀錄」中追蹤。</string>
+	<string name="eth_delete_hidden_unknown">隱藏的代幣中可能仍有資金。無法檢查它的餘額。</string>
+	<string name="eth_tokens_manage">管理代幣</string>
+	<string name="eth_tokens_intro">隱藏的代幣在這個錢包中不會被顯示、計入或列為選項，其餘額和收到的付款也不會被檢查。它尚未寫入區塊的付款和它的兌換仍會被追蹤，它以往的付款仍會保留在紀錄中。</string>
+	<string name="eth_tokens_eth_always">%1$s 一律顯示。</string>
+	<string name="eth_tokens_hide_title">要隱藏 %1$s 嗎？</string>
+	<string name="eth_tokens_hide_note">在你重新開啟 %1$s 之前，它的餘額和收到的付款不會被顯示或檢查。已在進行中的付款和兌換仍會被追蹤。任何資產都不會被移轉或遺失。</string>
+	<string name="eth_tokens_hide">隱藏</string>
 </resources>

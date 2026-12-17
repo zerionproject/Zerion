@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">El dipòsit paga com a mínim la taxa de comissió que demana la xarxa d\'intercanvi. No es pot accelerar ni substituir més endavant, de manera que només pot arribar a aquesta adreça de dipòsit.</string>
 	<string name="eth_swap_bitcoin_password">Introdueix la contrasenya d\'aquest moneder de Bitcoin per crear una adreça nova que rebi l\'intercanvi.</string>
 	<string name="eth_swap_bitcoin_sent">Dipòsit d\'intercanvi enviat. Segueix-lo a Intercanvis, al moneder d\'Ethereum que el rep.</string>
+	<string name="eth_delete_hidden_unknown">Un token amagat encara pot contenir fons. No s\'ha pogut comprovar el seu saldo.</string>
+	<string name="eth_tokens_manage">Gestiona els tokens</string>
+	<string name="eth_tokens_intro">Un token amagat no es mostra, no es compta ni s\'ofereix en aquest moneder, i el seu saldo i els seus pagaments entrants no es comproven. Els seus pagaments que encara no són en un bloc i els seus intercanvis es continuen seguint, i els seus pagaments anteriors es queden a l\'historial.</string>
+	<string name="eth_tokens_eth_always">%1$s sempre es mostra.</string>
+	<string name="eth_tokens_hide_title">Vols amagar %1$s?</string>
+	<string name="eth_tokens_hide_note">Fins que tornis a activar %1$s, el seu saldo i els seus pagaments entrants no es mostraran ni es comprovaran. Els pagaments i intercanvis que ja estan en curs es continuen seguint. No es mou ni es perd res.</string>
+	<string name="eth_tokens_hide">Amaga</string>
 </resources>

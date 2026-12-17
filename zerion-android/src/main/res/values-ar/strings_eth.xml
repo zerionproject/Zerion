@@ -332,4 +332,11 @@
 	<string name="eth_swap_review_btc_note">يدفع الإيداع على الأقل معدل الرسوم الذي تطلبه شبكة المبادلة. لا يمكن تسريعه أو استبداله لاحقًا، لذا لا يمكن أن يصل إلا إلى عنوان الإيداع هذا.</string>
 	<string name="eth_swap_bitcoin_password">أدخل كلمة مرور محفظة Bitcoin هذه لإنشاء عنوان جديد يستلم المبادلة.</string>
 	<string name="eth_swap_bitcoin_sent">تم إرسال إيداع المبادلة. تابعه ضمن المبادلات في محفظة Ethereum المستلِمة.</string>
+	<string name="eth_delete_hidden_unknown">ربما لا يزال توكن مخفي يحتوي على أموال. تعذّر فحص رصيده.</string>
+	<string name="eth_tokens_manage">إدارة التوكنات</string>
+	<string name="eth_tokens_intro">التوكن المخفي لا يظهر ولا يُحتسب ولا يُعرض للاختيار في هذه المحفظة، ولا يُفحص رصيده ولا مدفوعاته الواردة. تبقى مدفوعاته التي لم تدخل كتلة بعد ومبادلاته قيد المتابعة، وتبقى مدفوعاته السابقة في السجل.</string>
+	<string name="eth_tokens_eth_always">يظهر %1$s دائمًا.</string>
+	<string name="eth_tokens_hide_title">إخفاء %1$s؟</string>
+	<string name="eth_tokens_hide_note">إلى أن تشغّل %1$s مرة أخرى، لن يظهر رصيده ولا مدفوعاته الواردة ولن تُفحص. تبقى المدفوعات والمبادلات التي بدأت قيد المتابعة. لا يُنقل أي شيء ولا يضيع.</string>
+	<string name="eth_tokens_hide">إخفاء</string>
 </resources>
