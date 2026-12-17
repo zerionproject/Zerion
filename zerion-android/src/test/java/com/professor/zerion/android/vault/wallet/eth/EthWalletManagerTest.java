@@ -128,6 +128,11 @@ public class EthWalletManagerTest {
 			if (!cancelled.get(i)) tasks.get(i).run();
 		}
 
+		void runStarted(int i) {
+			ran.set(i, true);
+			tasks.get(i).run();
+		}
+
 		void runAll() {
 			for (int i = 0; i < tasks.size(); i++) {
 				if (!ran.get(i)) run(i);
@@ -587,6 +592,66 @@ public class EthWalletManagerTest {
 				seen.events);
 		assertEquals(2, steps.tasks.size());
 		assertFalse(steps.cancelled.get(1));
+	}
+
+	@Test
+	public void aTaskThatHadStartedWhenItWasCancelledAddsNoSecondChain()
+			throws Exception {
+		pinnedTokensAnswer();
+		String id = createOpen("pw");
+		Seen seen = new Seen();
+		manager.startPolling(id, seen);
+		assertTrue(manager.refreshIfStale(id));
+		assertTrue(steps.cancelled.get(0));
+		assertEquals(2, steps.tasks.size());
+		steps.runStarted(0);
+		assertTrue(seen.events.isEmpty());
+		assertEquals(2, steps.tasks.size());
+		steps.run(1);
+		assertEquals(Arrays.asList("start", "polled", "polled", "done"),
+				seen.events);
+		assertEquals(3, steps.tasks.size());
+		manager.stopPolling();
+		Seen next = new Seen();
+		manager.startPolling(id, next);
+		assertTrue(steps.cancelled.get(2));
+		assertEquals(4, steps.tasks.size());
+		steps.runStarted(2);
+		assertTrue(next.events.isEmpty());
+		assertEquals(4, seen.events.size());
+		assertEquals(4, steps.tasks.size());
+		steps.run(3);
+		assertEquals(Arrays.asList("start", "polled", "polled", "done"),
+				next.events);
+		assertEquals(5, steps.tasks.size());
+	}
+
+	@Test
+	public void anUnexpectedFailureInsideACycleEndsItAndThePollGoesOn()
+			throws Exception {
+		pinnedTokensAnswer();
+		String id = createOpen("pw");
+		Seen seen = new Seen() {
+			@Override
+			public void onPolled(String walletId, EthBalances shown) {
+				super.onPolled(walletId, shown);
+				if (balances.size() == 1) {
+					throw new IllegalStateException("broken");
+				}
+			}
+		};
+		manager.startPolling(id, seen);
+		steps.run(0);
+		assertEquals(Arrays.asList("start", "polled", "done"), seen.events);
+		assertEquals(2, steps.tasks.size());
+		assertEquals(Long.valueOf(EthWalletManager.POLL_BASE_MS
+				+ EthWalletManager.POLL_JITTER_MS / 2), steps.delays.get(1));
+		assertFalse(steps.cancelled.get(1));
+		steps.run(1);
+		assertEquals(Arrays.asList("start", "polled", "done", "start",
+				"polled", "polled", "done"), seen.events);
+		assertEquals(3, steps.tasks.size());
+		assertFalse(manager.refreshIfStale(id));
 	}
 
 	@Test

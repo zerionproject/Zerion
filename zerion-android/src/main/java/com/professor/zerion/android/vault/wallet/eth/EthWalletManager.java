@@ -1319,22 +1319,39 @@ public final class EthWalletManager {
 	}
 
 	private void cycle(long gen, String id, Listener l, long since) {
+		try {
+			if (!work(gen, id, l, since)) return;
+		} catch (RuntimeException e) {
+			if (superseded(gen)) return;
+		}
+		try {
+			l.onRefreshing(id, false);
+		} catch (RuntimeException ignored) {
+		}
+		synchronized (lock) {
+			if (gen != pollGeneration || polling == null) return;
+			pollTask = scheduler.schedule(() -> pollOnce(gen),
+					POLL_BASE_MS + jitter.applyAsLong(POLL_JITTER_MS));
+		}
+	}
+
+	private boolean work(long gen, String id, Listener l, long since) {
 		EthWallet w;
 		try {
 			w = wallet(id);
 		} catch (EthWalletException e) {
 			stopPolling();
-			return;
+			return false;
 		}
 		health.retryUnreachable();
-		if (superseded(gen)) return;
+		if (superseded(gen)) return false;
 		l.onRefreshing(id, true);
 		EthBalances b = w.refreshBalancesSince(since);
 		if (w.refreshedNow()) markRefreshed(id);
-		if (superseded(gen)) return;
+		if (superseded(gen)) return false;
 		if (!sectionValid()) {
 			stopPolling();
-			return;
+			return false;
 		}
 		l.onPolled(id, b);
 		try {
@@ -1352,18 +1369,13 @@ public final class EthWalletManager {
 			} catch (EthWalletException | RuntimeException ignored) {
 			}
 		}
-		if (superseded(gen)) return;
+		if (superseded(gen)) return false;
 		if (!sectionValid()) {
 			stopPolling();
-			return;
+			return false;
 		}
 		l.onPolled(id, w.balances());
-		l.onRefreshing(id, false);
-		synchronized (lock) {
-			if (gen != pollGeneration || polling == null) return;
-			pollTask = scheduler.schedule(() -> pollOnce(gen),
-					POLL_BASE_MS + jitter.applyAsLong(POLL_JITTER_MS));
-		}
+		return true;
 	}
 
 	private void forgetAll() {
