@@ -1639,6 +1639,7 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	private List<VaultHomeWallets.Row> shownHomeRows = VaultHomeWallets.closed();
+	private long shownHomeGeneration = -1;
 
 	private void forgetHomeBalances(WalletCoin coin) {
 		homeEpoch(coin).incrementAndGet();
@@ -1696,11 +1697,19 @@ public class VaultViewModel extends AndroidViewModel {
 			java.util.function.Predicate<String> moneroViewable, int reloads) {
 		long[] epochs = homeEpochs();
 		long generation = vaultManager.getLockGeneration();
-		if (openSections().isEmpty() && ethWallets == null) {
-			publishHomeRows(VaultHomeWallets.closed(), epochs);
+		if (vaultManager.isLockedNow()) {
+			publishHomeRows(VaultHomeWallets.closed(), epochs, generation);
 			return;
 		}
-		dbExecutor.execute(() -> {
+		dbExecutor.execute(() -> readHome(moneroViewable, reloads, epochs,
+				generation));
+	}
+
+	private void readHome(java.util.function.Predicate<String> moneroViewable,
+			int reloads, long[] firstEpochs, long firstGeneration) {
+		long[] epochs = firstEpochs;
+		long generation = firstGeneration;
+		for (int left = reloads; ; left--) {
 			Set<WalletCoin> open = openSectionsChecked();
 			List<VaultHomeWallets.Row> rows =
 					readHomeWallets(moneroViewable, open);
@@ -1709,7 +1718,9 @@ public class VaultViewModel extends AndroidViewModel {
 					generation == vaultManager.getLockGeneration();
 			List<VaultHomeWallets.Row> next;
 			if (rows == null || !sameSession) {
-				next = VaultHomeWallets.closed();
+				next = sameSession && vaultManager.isUnlocked()
+						? shownHomeClosed(generation)
+						: VaultHomeWallets.closed();
 			} else {
 				next = rows;
 				for (WalletCoin coin : open) {
@@ -1718,20 +1729,38 @@ public class VaultViewModel extends AndroidViewModel {
 					}
 				}
 			}
-			Set<WalletCoin> moved = publishHomeRows(next, epochs);
-			if (reloads <= 0 || moved.isEmpty()) return;
+			Set<WalletCoin> moved = publishHomeRows(next, epochs, generation);
+			if (left <= 0 || moved.isEmpty()) return;
 			Set<WalletCoin> openNow = openSectionsChecked();
+			boolean again = false;
 			for (WalletCoin coin : moved) {
-				if (openNow.contains(coin)) {
-					loadHomeWallets(moneroViewable, reloads - 1);
-					return;
-				}
+				if (openNow.contains(coin)) again = true;
 			}
-		});
+			if (!again) return;
+			epochs = homeEpochs();
+			generation = vaultManager.getLockGeneration();
+			if (!vaultManager.isUnlocked()) {
+				publishHomeRows(VaultHomeWallets.closed(), epochs, generation);
+				return;
+			}
+		}
+	}
+
+	private List<VaultHomeWallets.Row> shownHomeClosed(long generation) {
+		synchronized (homeBalanceByCoin) {
+			if (shownHomeGeneration != generation) {
+				return VaultHomeWallets.closed();
+			}
+			List<VaultHomeWallets.Row> out = shownHomeRows;
+			for (WalletCoin coin : WalletCoin.values()) {
+				out = VaultHomeWallets.closeCoin(out, coin);
+			}
+			return out;
+		}
 	}
 
 	private Set<WalletCoin> publishHomeRows(List<VaultHomeWallets.Row> rows,
-			long[] epochs) {
+			long[] epochs, long generation) {
 		Set<WalletCoin> moved = java.util.EnumSet.noneOf(WalletCoin.class);
 		synchronized (homeBalanceByCoin) {
 			List<VaultHomeWallets.Row> next = rows;
@@ -1743,6 +1772,7 @@ public class VaultViewModel extends AndroidViewModel {
 				}
 			}
 			shownHomeRows = next;
+			shownHomeGeneration = generation;
 			homeWallets.postValue(next);
 		}
 		return moved;
@@ -1758,11 +1788,16 @@ public class VaultViewModel extends AndroidViewModel {
 	private List<VaultHomeWallets.Row> readHomeWallets(
 			java.util.function.Predicate<String> moneroViewable,
 			Set<WalletCoin> open) {
-		if (open.isEmpty() || !openSectionsChecked().containsAll(open)) {
+		if (!vaultManager.isUnlocked()
+				|| !openSectionsChecked().containsAll(open)) {
 			return null;
 		}
 		try {
 			List<WalletRecord> all = walletStore.listWallets();
+			if (open.isEmpty()) {
+				return VaultHomeWallets.rows(all, new HashMap<>(), null,
+						VaultHomeWallets.Fiat.NONE, id -> false, open);
+			}
 			Set<String> plain = new HashSet<>();
 			for (WalletRecord w : all) {
 				if (com.professor.zerion.android.vault.wallet.WalletBalanceCache
@@ -1815,6 +1850,7 @@ public class VaultViewModel extends AndroidViewModel {
 			homeBalanceByCoin.clear();
 			homeBalances.postValue(new HashMap<>());
 			shownHomeRows = VaultHomeWallets.closed();
+			shownHomeGeneration = -1;
 			homeWallets.postValue(shownHomeRows);
 		}
 	}

@@ -155,21 +155,71 @@ public final class EthTokens {
 		return byContract(address) != null;
 	}
 
+	public enum Verdict {
+		OK,
+		MISMATCH,
+		UNKNOWN
+	}
+
 	public static boolean verify(Token token, EthChainSource source) {
-		if (!token.enabled) return false;
+		return check(token, source) == Verdict.OK;
+	}
+
+	public static Verdict check(Token token, EthChainSource source) {
+		if (!token.enabled) return Verdict.MISMATCH;
 		try {
-			byte[] code = source.code(token.contract);
-			if (code.length == 0) return false;
-			int decimals = Abi.decodeUint8(source.call(token.contract,
-					Erc20Calls.decimals(), null));
-			if (decimals != token.decimals) return false;
-			String symbol = Abi.decodeAsciiString(source.call(token.contract,
-					Erc20Calls.symbol(), null));
-			return symbol.equals(token.symbol);
-		} catch (EthSourceException | EthDecodeException
-				| RuntimeException e) {
-			return false;
+			List<EthChainSource.Answer> got = source.readAll(
+					checkQueries(token, source.head()));
+			if (got.size() != 3) return Verdict.UNKNOWN;
+			return check(token, got.get(0), got.get(1), got.get(2));
+		} catch (EthSourceException e) {
+			return verdictFor(e);
+		} catch (RuntimeException e) {
+			return Verdict.MISMATCH;
 		}
+	}
+
+	public static List<EthChainSource.Query> checkQueries(Token token,
+			BigInteger block) {
+		List<EthChainSource.Query> out = new ArrayList<>();
+		out.add(EthChainSource.Query.code(token.contract, block));
+		out.add(EthChainSource.Query.call(token.contract,
+				Erc20Calls.decimals(), block));
+		out.add(EthChainSource.Query.call(token.contract, Erc20Calls.symbol(),
+				block));
+		return out;
+	}
+
+	public static Verdict check(Token token, EthChainSource.Answer code,
+			EthChainSource.Answer decimals, EthChainSource.Answer symbol) {
+		if (!token.enabled) return Verdict.MISMATCH;
+		try {
+			return matches(token, code.bytes(), decimals.bytes(),
+					symbol.bytes());
+		} catch (EthSourceException e) {
+			return verdictFor(e);
+		} catch (RuntimeException e) {
+			return Verdict.MISMATCH;
+		}
+	}
+
+	private static Verdict matches(Token token, byte[] code, byte[] decimals,
+			byte[] symbol) {
+		try {
+			if (code.length == 0) return Verdict.MISMATCH;
+			if (Abi.decodeUint8(decimals) != token.decimals) {
+				return Verdict.MISMATCH;
+			}
+			return Abi.decodeAsciiString(symbol).equals(token.symbol)
+					? Verdict.OK : Verdict.MISMATCH;
+		} catch (EthDecodeException | RuntimeException e) {
+			return Verdict.MISMATCH;
+		}
+	}
+
+	private static Verdict verdictFor(EthSourceException e) {
+		return e.reason() == EthSourceException.Reason.UNREACHABLE
+				? Verdict.UNKNOWN : Verdict.MISMATCH;
 	}
 
 	public static BigInteger parseAmount(String text, int decimals) {

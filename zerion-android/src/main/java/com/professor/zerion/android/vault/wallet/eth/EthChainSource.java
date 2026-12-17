@@ -46,6 +46,122 @@ public interface EthChainSource {
 
 	Broadcast broadcast(byte[] signedTx);
 
+	default List<Answer> readAll(List<Query> queries) {
+		List<Answer> out = new ArrayList<>();
+		for (Query q : queries) {
+			try {
+				switch (q.kind) {
+					case BALANCE:
+						out.add(Answer.number(balance(q.target, q.block)));
+						break;
+					case CALL:
+						out.add(Answer.bytes(call(q.target, q.data(), q.block)));
+						break;
+					default:
+						out.add(Answer.bytes(code(q.target)));
+						break;
+				}
+			} catch (EthSourceException e) {
+				out.add(Answer.failed(e));
+			} catch (RuntimeException e) {
+				out.add(Answer.failed(new EthSourceException(
+						EthSourceException.Reason.MALFORMED)));
+			}
+		}
+		return out;
+	}
+
+	final class Query {
+
+		public enum Kind {
+			BALANCE,
+			CALL,
+			CODE
+		}
+
+		public final Kind kind;
+		public final EthAddress target;
+		public final BigInteger block;
+		private final byte[] data;
+
+		private Query(Kind kind, EthAddress target, byte[] data,
+				BigInteger block) {
+			if (block.signum() < 0) throw new IllegalArgumentException("block");
+			this.kind = kind;
+			this.target = target;
+			this.data = data.clone();
+			this.block = block;
+		}
+
+		public static Query balance(EthAddress owner, BigInteger block) {
+			return new Query(Kind.BALANCE, owner, new byte[0], block);
+		}
+
+		public static Query call(EthAddress to, byte[] data, BigInteger block) {
+			return new Query(Kind.CALL, to, data, block);
+		}
+
+		public static Query code(EthAddress address, BigInteger block) {
+			return new Query(Kind.CODE, address, new byte[0], block);
+		}
+
+		public byte[] data() {
+			return data.clone();
+		}
+	}
+
+	final class Answer {
+
+		@Nullable
+		private final BigInteger number;
+		@Nullable
+		private final byte[] bytes;
+		@Nullable
+		private final EthSourceException failure;
+
+		private Answer(@Nullable BigInteger number, @Nullable byte[] bytes,
+				@Nullable EthSourceException failure) {
+			this.number = number;
+			this.bytes = bytes == null ? null : bytes.clone();
+			this.failure = failure;
+		}
+
+		public static Answer number(BigInteger value) {
+			return new Answer(value, null, null);
+		}
+
+		public static Answer bytes(byte[] value) {
+			return new Answer(null, value, null);
+		}
+
+		public static Answer failed(EthSourceException failure) {
+			return new Answer(null, null, failure);
+		}
+
+		@Nullable
+		public EthSourceException failure() {
+			return failure;
+		}
+
+		public BigInteger number() throws EthSourceException {
+			if (failure != null) throw failure;
+			if (number == null) {
+				throw new EthSourceException(
+						EthSourceException.Reason.MALFORMED);
+			}
+			return number;
+		}
+
+		public byte[] bytes() throws EthSourceException {
+			if (failure != null) throw failure;
+			if (bytes == null) {
+				throw new EthSourceException(
+						EthSourceException.Reason.MALFORMED);
+			}
+			return bytes.clone();
+		}
+	}
+
 	final class Nonces {
 
 		public final BigInteger pending;

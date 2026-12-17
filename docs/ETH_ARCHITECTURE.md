@@ -136,6 +136,31 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   (`EthNonce.plausible`). The finalized block is the lower of the two. A
   disagreement or an unavailable source yields no value; the screen keeps the
   last known good value marked as not confirmed (`EthCrossCheck.Kept`).
+  The two sources are asked at the same time (`EthTogether`), each still over
+  its own circuit, and every answer is parsed alone by the same strict reader:
+  there is no JSON-RPC batch. A balance read groups its questions, at most 3
+  at a time (`EthChainSource.readAll`), all pinned to the one head read for
+  that cycle.
+- **Refresh cycle** (`EthWalletManager.pollOnce`). Opening the wallet screen
+  starts a cycle at once, and so does coming back to it when the last
+  successful read is older than 30 s; while the screen is open a cycle runs
+  every 30 to 60 s. A cycle first reads the verified balances (chain id once,
+  the head, then ETH and every shown token together) and publishes them, and
+  only then tracks pending transactions, scans the history and fetches prices,
+  reusing the head it already read. With nothing to track the tracker asks
+  nothing. Counted per source for ETH, DAI and USDT: the first verified
+  balance of a session takes 11 requests in 5 steps (before: 17, one after
+  the other, after 11 more for the history), a later one 4 requests in 2
+  steps, a whole later cycle 8 requests (before: 15). A wallet whose history
+  has no token reference yet reads each token's balance once more, at the
+  last scanned block, in its first cycle. Every start, stop and return gives
+  the poll a new generation: a cycle of an older generation publishes nothing
+  more and schedules nothing, so there is never more than one chain of
+  cycles, and a poll started while a read for the same wallet is still under
+  way uses that read. An unexpected failure inside a cycle ends that cycle
+  only: the updating state is cleared and the next cycle is scheduled at
+  the usual interval. The second publish of a cycle carries the balances and
+  the hidden tokens the wallet has at that moment.
 - **Broadcast** (`EthNetworkSource.broadcast`): `eth_sendRawTransaction` to the
   send endpoint only. A request that was not written counts as not sent; an
   answer that echoes the expected hash counts as accepted; anything else
@@ -148,7 +173,22 @@ and the number of elements is capped (20,000, or 200,000 for logs).
 - **Fiat values.** Each asset row shows its balance's value in USD, or in EUR
   when EUR is chosen in the Bitcoin wallet settings, behind the same show or
   hide switch as Bitcoin (shown by default). Without a fresh price the value
-  is shown as unavailable; a value is never computed from a stale price.
+  of a confirmed balance is shown as unavailable; a confirmed balance is never
+  valued with a stale price. An amount that is not confirmed, whether the
+  whole wallet is shown as last known or one row is carried as not confirmed,
+  is valued with the stored price only when that price is at most 24 hours
+  old (`RATES_LAST_KNOWN_MS`); with an older price it shows no value.
+- **Last known balances.** Every successful read stores the verified amount,
+  its block and its time per asset in the wallet's history secret (`L` lines
+  in `ETHH`). When the wallet is opened these are shown at once as last
+  known, with their age, until the first verified read replaces them; a
+  wallet that was never read shows that it was not read yet, not 0. They are
+  display only: every send and swap check reads fresh verified values, and
+  the send and swap forms show an available amount only when it is confirmed.
+  The age shown is the oldest among the shown assets. A verified read that
+  finds the same amounts renews the stored time once it is 10 minutes old.
+  Nothing is written to the history secret after the section or the vault
+  has closed.
 
 ## Fees (EIP-1559 and the fee guard)
 
@@ -260,9 +300,13 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   decimals) and USDC `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6 decimals,
   pinned but disabled). There is no way to add a token. Before use, each token
   is verified once per wallet object through the cross-check: the contract has
-  code and `decimals()` and `symbol()` return the pinned values; a failure
-  marks the token unavailable. Amounts with more decimals than the token has
-  are refused.
+  code and `decimals()` and `symbol()` return the pinned values; a mismatch or
+  a disagreement marks the token unavailable for the session, while sources
+  out of reach leave it unverified and it is checked again on the next read.
+  A check that both sources answer with an execution revert (error code 3
+  with data) is a mismatch; any other error answer, or no answer, counts as
+  out of reach.
+  Amounts with more decimals than the token has are refused.
 - **ERC-20 calls** (`Erc20Calls`). The function selectors are pinned and
   checked when the class loads. Approvals are exact: 0 or the exact amount,
   never unlimited.
@@ -278,18 +322,61 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   range that fails 5 times becomes a gap row. Removed logs are refused. Zero
   value token rows are hidden and incoming amounts below 0.1 unit are marked as
   small (`EthPoisonGuard`). Incoming ETH cannot be read from logs: it is
-  inferred from a balance increase between two readings near the head while
-  nothing is unmined, without a sender. The history holds at most 1,000 rows;
+  inferred, without a sender, from a balance increase between two balance
+  reads at final blocks while nothing is unmined. A wallet with no ETH
+  baseline gets one in its first scan pass, from a cross-checked balance
+  read 12 blocks below the head, however far the log scan still has to go.
+  The ETH position is that baseline block and is kept apart from the log
+  scan position: while the scan is more than 64 blocks behind it moves with
+  the block 12 below the head, once the scan is that close it moves with the
+  scanned block, and it never moves back, so ETH received while a long past
+  is being scanned is listed and settled like any other. The history holds
+  at most 1,000 rows;
   when a new row would pass that, the row with the lowest block is dropped.
-  The scan runs only when every shown token is verified.
-- **Received at once** (`EthHistoryScanner.recent`). The scan stops 12 blocks
-  below the head, so on every refresh the newest 12 blocks are read separately:
-  `Transfer` logs of the verified tokens to the own address in one cross-checked
-  request, and incoming ETH from a balance increase over the stored baseline
-  while nothing is unmined, no journal record was mined after the baseline and
-  the baseline is at most 76 blocks below the head. These rows are shown as
-  receiving, are not stored, are dropped on any read error, and give way to the
-  stored row once the scan reaches their block.
+  A shown token that is not verified is left out of the scan, so no log of
+  an unverified contract is read, and it catches up later the way a hidden
+  token does; ETH and the verified tokens are scanned and settled without
+  it. Sending or swapping a token that is not verified is still refused
+  where the transaction is prepared.
+- **Received at once** (`EthIncoming`, `EthHistoryScanner.recent`). An
+  increase is listed in the same update as the balance that shows it, as
+  received with details being looked up. Its amount is the last verified
+  reading minus the reference (for ETH the stored baseline, for a token its
+  `R` line in `ETHH`), minus the token transfers in and plus the token
+  transfers out that the scan counted since the reference (`F` line, own
+  transactions included), plus for ETH what the wallet itself spent there
+  according to the journal (value and fee). A token amount is computed only
+  when that reading is at or beyond the scanned block, so the counted
+  transfers never reach past the reading: after a cycle whose balance read
+  failed, or one that left the token out because its check gave no answer,
+  nothing new is listed and the stored rows stay as they are until the next
+  verified reading. These rows are stored (`P`
+  lines), so they come back after a restart. The baseline and the references
+  are only ever set from a balance read at a final block, 12 or more below
+  the head (for a token the scanned block), never from a reading at the
+  head, so a reorganisation near the
+  head cannot list a payment twice. While an own transaction of that asset
+  is unmined, has fewer than 12 confirmations or, for a token, is not yet
+  passed by the scan, nothing new is computed: rows already shown stay with
+  the same amount, and what arrives meanwhile is listed once the own
+  transaction has settled. An own send, a fee or a swap deposit never
+  becomes an incoming row; the token amount a deposit or transfer moved is
+  taken from its `Transfer` log in the scan, not from the outcome noted in
+  the journal. The scan stops 12 blocks below the head, so on every cycle the
+  `Transfer` logs of the newest 12 blocks are read separately in one
+  cross-checked request; a transfer found there is shown as receiving in
+  place of the looked up row until the scan stores it. Once the ETH
+  position has passed a looked up row, ETH becomes a stored balance
+  increase. Once the scan has passed a looked up token row, the transfers
+  it stored are taken out of the looked up rows first, and an amount that
+  the counted transfers up to that block do not explain then becomes a
+  plain incoming row (`PLAIN_IN`), after one balance read at that block, so
+  each row keeps the amount it was shown with.
+  Where the transfers of a span are not all known (a gap, a token that was
+  hidden or not verified, data written before the `F` lines existed), the
+  reference moves to the verified balance at the scanned block and no plain
+  row is stored. A wallet created in the app starts from a zero reference,
+  so what arrived before its first read is listed too.
 - **Hidden tokens** (`EthSettings.hiddenTokens`, `EthWallet.setHiddenTokens`).
   Each Ethereum wallet has its own list of hidden tokens, set under Manage
   tokens in the wallet's settings sheet with one switch per token (today DAI
@@ -361,14 +448,15 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
 | THORNode settings | Vault settings `eth._thor` (`on`, `a`, `b`) |
 | Fee baseline | Vault settings `eth._fee.<walletId>` |
 | Display prices | Vault settings `ethPriceRates`, `ethPriceAt` |
-| Send journal, history (with the catch-up block of each hidden token), swap journal | Per-wallet vault secrets `ETHJ`, `ETHH`, `SWAPJ` (`EthJournalStore`) |
-| Last seen balance | `WalletBalanceCache`, only for a wallet without its own password |
+| Send journal, history (with the catch-up block of each token that is behind, the last verified reading of each asset, the reference reading and the counted transfers of each token and the looked up incoming rows), swap journal | Per-wallet vault secrets `ETHJ`, `ETHH`, `SWAPJ` (`EthJournalStore`) |
+| Last seen balance for the vault home | `WalletBalanceCache`, only for a wallet without its own password |
 
 Nothing is written outside the vault. The hidden token list and its amounts move with the
 wallet on a password change and is removed with the wallet. The vault home shows the last balance
 that both sources agreed on only while the Ethereum section is unlocked and
 never for a wallet with its own password, so for wallets made in the app it
-shows none.
+shows none. While the section is closed the home shows one closed Ethereum row
+whenever an Ethereum wallet exists, without a name, an amount or a value.
 
 ## THORChain swaps
 

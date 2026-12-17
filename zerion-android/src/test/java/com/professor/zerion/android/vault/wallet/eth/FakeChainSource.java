@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 import javax.annotation.Nullable;
 
@@ -24,6 +25,10 @@ final class FakeChainSource implements EthChainSource {
 	final Map<EthAddress, BigInteger> balances = new HashMap<>();
 	final Map<String, byte[]> calls = new HashMap<>();
 	final Map<EthAddress, byte[]> codes = new HashMap<>();
+	final Map<EthAddress, TreeMap<BigInteger, BigInteger>> balanceSteps =
+			new HashMap<>();
+	final Map<String, TreeMap<BigInteger, byte[]>> callSteps = new HashMap<>();
+	final List<BigInteger> callBlocks = new ArrayList<>();
 	Nonces nonces = new Nonces(BigInteger.ZERO, BigInteger.ZERO,
 			BigInteger.ZERO);
 	Fees fees = new Fees(GWEI.multiply(BigInteger.TEN), GWEI,
@@ -119,6 +124,26 @@ final class FakeChainSource implements EthChainSource {
 		answer(t.contract, Erc20Calls.balanceOf(owner), word(v));
 	}
 
+	void balanceFrom(EthAddress owner, long block, BigInteger v) {
+		TreeMap<BigInteger, BigInteger> steps = balanceSteps.get(owner);
+		if (steps == null) {
+			steps = new TreeMap<>();
+			balanceSteps.put(owner, steps);
+		}
+		steps.put(BigInteger.valueOf(block), v);
+	}
+
+	void tokenBalanceFrom(EthTokens.Token t, EthAddress owner, long block,
+			BigInteger v) {
+		String k = key(t.contract, Erc20Calls.balanceOf(owner));
+		TreeMap<BigInteger, byte[]> steps = callSteps.get(k);
+		if (steps == null) {
+			steps = new TreeMap<>();
+			callSteps.put(k, steps);
+		}
+		steps.put(BigInteger.valueOf(block), word(v));
+	}
+
 	@Override
 	public BigInteger chainId() throws EthSourceException {
 		gate("chainId");
@@ -142,6 +167,11 @@ final class FakeChainSource implements EthChainSource {
 			throws EthSourceException {
 		gate("balance");
 		balanceBlocks.add(block);
+		TreeMap<BigInteger, BigInteger> steps = balanceSteps.get(owner);
+		if (steps != null) {
+			Map.Entry<BigInteger, BigInteger> at = steps.floorEntry(block);
+			return at == null ? BigInteger.ZERO : at.getValue();
+		}
 		BigInteger v = balances.get(owner);
 		return v == null ? BigInteger.ZERO : v;
 	}
@@ -151,6 +181,13 @@ final class FakeChainSource implements EthChainSource {
 			throws EthSourceException {
 		gate("call");
 		touched.add(to);
+		if (block != null) callBlocks.add(block);
+		TreeMap<BigInteger, byte[]> steps = callSteps.get(key(to, data));
+		if (steps != null) {
+			Map.Entry<BigInteger, byte[]> at = steps.floorEntry(
+					block == null ? head : block);
+			return at == null ? word(0) : at.getValue().clone();
+		}
 		byte[] r = calls.get(key(to, data));
 		if (r == null) r = calls.get(selectorKey(to, data) + "*");
 		if (r == null) {

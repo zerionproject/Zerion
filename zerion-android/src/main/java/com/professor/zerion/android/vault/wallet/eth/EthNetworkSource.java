@@ -8,6 +8,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
@@ -41,6 +42,7 @@ public final class EthNetworkSource implements EthChainSource {
 	private final EthRpc.Transport reads;
 	private final EthRpc.SendTransport sends;
 	private final EthFeeGuard feeGuard;
+	private final EthTogether.Runner runner;
 	@Nullable
 	private EthCrossCheck cached;
 	@Nullable
@@ -53,6 +55,15 @@ public final class EthNetworkSource implements EthChainSource {
 			Supplier<EthEndpointConfig.Health> health,
 			EthRpc.Transport reads, EthRpc.SendTransport sends,
 			EthFeeGuard feeGuard) {
+		this(walletId, config, health, reads, sends, feeGuard,
+				EthTogether.INLINE);
+	}
+
+	public EthNetworkSource(String walletId,
+			Supplier<EthEndpointConfig> config,
+			Supplier<EthEndpointConfig.Health> health,
+			EthRpc.Transport reads, EthRpc.SendTransport sends,
+			EthFeeGuard feeGuard, EthTogether.Runner runner) {
 		if (walletId.isEmpty()) throw new IllegalArgumentException("wallet");
 		this.walletId = walletId;
 		this.config = config;
@@ -60,6 +71,7 @@ public final class EthNetworkSource implements EthChainSource {
 		this.reads = reads;
 		this.sends = sends;
 		this.feeGuard = feeGuard;
+		this.runner = runner;
 	}
 
 	public static HttpGet torGet(IntSupplier socksPort) {
@@ -114,6 +126,62 @@ public final class EthNetworkSource implements EthChainSource {
 		Ready r = ready();
 		long at = agreedLow(r);
 		return value(r.check.code(address, EthRpc.Block.number(at))).clone();
+	}
+
+	@Override
+	public List<Answer> readAll(List<Query> queries) {
+		int n = queries.size();
+		AtomicReferenceArray<Answer> got = new AtomicReferenceArray<>(n);
+		Ready r;
+		try {
+			r = ready();
+		} catch (EthSourceException e) {
+			List<Answer> out = new ArrayList<>();
+			for (int i = 0; i < n; i++) out.add(Answer.failed(e));
+			return out;
+		}
+		for (int from = 0; from < n; from += EthTogether.MAX_QUESTIONS) {
+			int to = Math.min(n, from + EthTogether.MAX_QUESTIONS);
+			List<Runnable> tasks = new ArrayList<>();
+			for (int i = from; i < to; i++) {
+				int at = i;
+				Query q = queries.get(i);
+				tasks.add(() -> got.set(at, answer(r, q)));
+			}
+			runner.run(tasks);
+		}
+		List<Answer> out = new ArrayList<>();
+		for (int i = 0; i < n; i++) {
+			Answer a = got.get(i);
+			out.add(a != null ? a
+					: Answer.failed(fail(EthSourceException.Reason.UNREACHABLE)));
+		}
+		return out;
+	}
+
+	private static Answer answer(Ready r, Query q) {
+		try {
+			long at = block(q.block);
+			switch (q.kind) {
+				case BALANCE:
+					return Answer.number(value(r.check.balance(q.target, at)));
+				case CALL:
+					EthCrossCheck.Outcome<byte[]> called = r.check.call(null,
+							q.target, q.data(), EthRpc.Block.number(at));
+					if (called.status == EthCrossCheck.Status.REVERTED) {
+						return Answer.failed(fail(
+								EthSourceException.Reason.REVERTED));
+					}
+					return Answer.bytes(value(called));
+				default:
+					return Answer.bytes(value(r.check.code(q.target,
+							EthRpc.Block.number(at))));
+			}
+		} catch (EthSourceException e) {
+			return Answer.failed(e);
+		} catch (RuntimeException e) {
+			return Answer.failed(fail(EthSourceException.Reason.MALFORMED));
+		}
 	}
 
 	@Override
@@ -330,7 +398,7 @@ public final class EthNetworkSource implements EthChainSource {
 			return c;
 		}
 		try {
-			c = EthCrossCheck.forPlan(plan, reads, walletId, h);
+			c = EthCrossCheck.forPlan(plan, reads, walletId, h, runner);
 		} catch (IllegalArgumentException e) {
 			c = null;
 		}

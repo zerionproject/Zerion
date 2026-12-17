@@ -3626,4 +3626,9 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="uw10_stop_waiting_body">This payment is not confirmed and the network no longer shows it. If you stop waiting, its coins can be spent again. If the payment still goes through later, spending these coins again could pay twice.</string>
 	<string name="uw10_check_later">This payment cannot be checked right now. Try again later.</string>
 	<string name="uw10_payment_resolved">The network has this payment now, so its coins stay spent.</string>
+	<string name="eth_wux_not_read_updating">Not read yet. Updating.</string>
+	<string name="eth_wux_last_known_updating">Last known balances. %1$s. Updating.</string>
+	<string name="eth_wux_last_known_idle">Last known balances. %1$s. They may have changed.</string>
+	<string name="eth_wux_last_known_row">Last known</string>
+	<string name="eth_wux_received_looking_up">Received, details are being looked up</string>
 </resources>

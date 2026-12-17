@@ -226,7 +226,7 @@ public class VaultHomeWalletsTest {
 		vm.loadHomeWallets();
 		settle();
 		assertClosed(vm.getHomeWallets().getValue());
-		assertNull(vm.readHomeWallets(id -> true));
+		assertClosed(vm.readHomeWallets(id -> true));
 
 		rig.unlockWalletSection(vm, "wallet-pass");
 		vm.loadHomeWallets();
@@ -259,6 +259,7 @@ public class VaultHomeWalletsTest {
 		vm.loadHomeWallets();
 		settle();
 		assertClosed(vm.getHomeWallets().getValue());
+		assertNull(vm.readHomeWallets(id -> true));
 	}
 
 	@Test

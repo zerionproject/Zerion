@@ -210,8 +210,11 @@ public class EthJournalTest {
 				WalletBalanceCache.Asset.ETH, BigInteger.ONE, null, null, -1,
 				BigInteger.valueOf(5), BigInteger.valueOf(12));
 		EthHistory h = EthHistory.empty().withStart(BigInteger.ONE).advanced(
-				BigInteger.valueOf(12), BigInteger.valueOf(12),
-				BigInteger.valueOf(99), java.util.Arrays.asList(in, eth, in));
+				BigInteger.valueOf(12), java.util.Arrays.asList(in, eth, in),
+				java.util.Collections.emptyMap()).settledEth(
+				BigInteger.valueOf(12), BigInteger.valueOf(99),
+				BigInteger.ZERO);
+		assertEquals(BigInteger.valueOf(99), h.baselineWei);
 		assertEquals(2, h.entries().size());
 		EthHistory back = EthHistory.fromBytes(h.toBytes());
 		assertEquals(h.serialize(), back.serialize());
