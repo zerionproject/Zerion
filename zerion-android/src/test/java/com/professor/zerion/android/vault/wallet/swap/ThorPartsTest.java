@@ -197,6 +197,54 @@ public class ThorPartsTest {
 	}
 
 	@Test
+	public void aVaultEntryWithoutItsKeyIsListedButNeverKeyed() throws Exception {
+		String keyed = "{\"pub_key\":\"thorpub1one\",\"pub_key_eddsa\":"
+				+ "\"thorpub1two\",\"status\":\"ActiveVault\",\"addresses\":"
+				+ "[{\"chain\":\"BTC\",\"address\":\"bc1qone\"},"
+				+ "{\"chain\":\"ETH\",\"address\":\"0xAbC1\"}]}";
+		String bare = "{\"status\":\"ActiveVault\",\"addresses\":"
+				+ "[{\"chain\":\"BTC\",\"address\":\"bc1qtwo\"}]}";
+		String empty = "{\"pub_key\":\"\",\"status\":\"ActiveVault\","
+				+ "\"addresses\":[{\"chain\":\"BTC\",\"address\":"
+				+ "\"bc1qthree\"}]}";
+		String other = "{\"pub_key_eddsa\":\"thorpub1two\",\"status\":"
+				+ "\"RetiringVault\",\"addresses\":[{\"chain\":\"BTC\","
+				+ "\"address\":\"bc1qfour\"}]}";
+		String again = "{\"status\":\"ActiveVault\",\"addresses\":"
+				+ "[{\"chain\":\"ETH\",\"address\":\"0xabc1\"}]}";
+		String gone = "{\"status\":\"InactiveVault\",\"addresses\":"
+				+ "[{\"chain\":\"BTC\",\"address\":\"bc1qone\"}]}";
+		ThorVaults v = ThorVaults.parse("[" + keyed + "," + bare + "," + empty
+				+ "," + other + "," + gone + "]");
+		assertTrue(v.isActive("BTC", "bc1qone"));
+		assertTrue(v.keyed("BTC", "bc1qone"));
+		assertTrue(v.keyed("btc", "BC1QONE"));
+		assertTrue(v.keyed("ETH", "0xabc1"));
+		assertEquals(2, v.keysOf("BTC", "bc1qone").size());
+		assertTrue(v.isActive("BTC", "bc1qtwo"));
+		assertFalse(v.keyed("BTC", "bc1qtwo"));
+		assertTrue(v.isActive("BTC", "bc1qthree"));
+		assertFalse(v.keyed("BTC", "bc1qthree"));
+		assertTrue(v.isRetiring("BTC", "bc1qfour"));
+		assertFalse(v.keyed("BTC", "bc1qfour"));
+		assertEquals(1, v.keysOf("BTC", "bc1qfour").size());
+		assertFalse(v.keyed("BTC", "bc1qfive"));
+		assertFalse(v.keyed("LTC", "bc1qone"));
+		assertTrue(v.names("bc1qtwo"));
+		ThorVaults twice = ThorVaults.parse("[" + keyed + "," + again + "]");
+		assertTrue(twice.isActive("ETH", "0xabc1"));
+		assertFalse(twice.keyed("ETH", "0xabc1"));
+		assertTrue(twice.keyed("BTC", "bc1qone"));
+		try {
+			ThorVaults.parse("[{\"pub_key\":7,\"status\":\"ActiveVault\","
+					+ "\"addresses\":[]}]");
+			fail("a key that is no text was read");
+		} catch (SwapException e) {
+			assertEquals(SwapException.Reason.MALFORMED, e.reason());
+		}
+	}
+
+	@Test
 	public void statusStagesFollowTheNode() throws Exception {
 		assertEquals(ThorStatus.Stage.NOT_SEEN, ThorStatus.parse("{}").stage);
 		assertEquals(ThorStatus.Stage.OBSERVED, ThorStatus.parse(

@@ -115,6 +115,70 @@ public class ThorCrossCheckTest {
 	}
 
 	@Test
+	public void aGlobalHaltKeyStopsThePairInEitherValueForm() throws Exception {
+		assertTrue(ThorMimir.haltKeys("ETH").containsAll(
+				ThorMimir.globalHaltKeys()));
+		assertEquals(4, ThorMimir.globalHaltKeys().size());
+		ThorClient.QuoteRequest r = request();
+		for (String key : ThorMimir.globalHaltKeys()) {
+			for (long value : new long[] {1L, net.a.height - 10,
+					net.a.height + 10}) {
+				for (boolean first : new boolean[] {true, false}) {
+					ThorFake fresh = new ThorFake();
+					(first ? fresh.a : fresh.b).mimir.put(key, value);
+					reason(SwapException.Reason.HALTED,
+							() -> ThorCrossCheck.check(r,
+									fresh.snapshot(ThorFake.A, r, true),
+									fresh.snapshot(ThorFake.B, r, true), NOW));
+					reason(SwapException.Reason.HALTED,
+							() -> ThorCrossCheck.ready(r,
+									fresh.snapshot(ThorFake.A, null, true),
+									fresh.snapshot(ThorFake.B, null, true)));
+					assertTrue(ThorCrossCheck.offered(
+							fresh.snapshot(ThorFake.A, null, true),
+							fresh.snapshot(ThorFake.B, null, true)).isEmpty());
+				}
+			}
+			net.a.mimir.put(key, 0L);
+			net.b.mimir.put(key, 0L);
+		}
+		check();
+		assertFalse(ThorCrossCheck.offered(net.snapshot(ThorFake.A, null, true),
+				net.snapshot(ThorFake.B, null, true)).isEmpty());
+	}
+
+	@Test
+	public void theGlobalNodePauseStopsThePairUntilItsHeightIsReached()
+			throws Exception {
+		String key = "NODEPAUSECHAINGLOBAL";
+		net.b.mimir.put(key, net.b.height + 1);
+		reason(SwapException.Reason.HALTED, this::check);
+		ThorClient.QuoteRequest r = request();
+		reason(SwapException.Reason.HALTED, () -> ThorCrossCheck.ready(r,
+				net.snapshot(ThorFake.A, null, true),
+				net.snapshot(ThorFake.B, null, true)));
+		assertTrue(ThorCrossCheck.offered(net.snapshot(ThorFake.A, null, true),
+				net.snapshot(ThorFake.B, null, true)).isEmpty());
+		net.b.mimir.put(key, net.b.height + 5_000);
+		reason(SwapException.Reason.HALTED, this::check);
+		net.b.mimir.put(key, net.b.height);
+		ThorCrossCheck.Checked c = check();
+		net.b.mimir.put(key, net.b.height - 1);
+		check();
+		net.b.mimir.put(key, 0L);
+		check();
+		net.a.height++;
+		net.b.height++;
+		net.a.mimir.put(key, net.a.height + 1);
+		reason(SwapException.Reason.HALTED, () -> ThorCrossCheck.recheck(c,
+				net.snapshot(ThorFake.A, null, true),
+				net.snapshot(ThorFake.B, null, true), NOW + 12));
+		net.a.mimir.put(key, net.a.height);
+		ThorCrossCheck.recheck(c, net.snapshot(ThorFake.A, null, true),
+				net.snapshot(ThorFake.B, null, true), NOW + 12);
+	}
+
+	@Test
 	public void expiredOrShortQuoteIsRefused() throws Exception {
 		net.a.expiry = NOW - 1;
 		reason(SwapException.Reason.EXPIRED, this::check);
@@ -216,9 +280,16 @@ public class ThorCrossCheckTest {
 
 	@Test
 	public void heightGapIsRefused() throws Exception {
-		net.b.height = net.a.height + ThorCrossCheck.MAX_HEIGHT_GAP + 1;
+		assertEquals(20L, ThorCrossCheck.MAX_HEIGHT_GAP);
+		net.b.height = net.a.height + 21;
 		reason(SwapException.Reason.CHAIN_STALLED, this::check);
-		net.b.height = net.a.height + ThorCrossCheck.MAX_HEIGHT_GAP;
+		net.b.height = net.a.height - 21;
+		reason(SwapException.Reason.CHAIN_STALLED, this::check);
+		net.b.height = net.a.height + 20;
+		check();
+		net.b.height = net.a.height - 20;
+		check();
+		net.b.height = net.a.height + 4;
 		check();
 	}
 
@@ -262,6 +333,35 @@ public class ThorCrossCheckTest {
 		reason(SwapException.Reason.BELOW_MINIMUM, this::check);
 		net.b.recommendedMin = BigInteger.ONE;
 		net.a.dust = BigInteger.valueOf(10_000_000L);
+		reason(SwapException.Reason.BELOW_MINIMUM, this::check);
+	}
+
+	@Test
+	public void anAmountBelowTheMinimumIsSaidBeforeAnyFeeOrPriceReason()
+			throws Exception {
+		net.a.totalBps = ThorCrossCheck.MAX_TOTAL_BPS + 1;
+		net.b.totalBps = ThorCrossCheck.MAX_TOTAL_BPS + 400;
+		reason(SwapException.Reason.FEES_TOO_HIGH, this::check);
+		net.b.recommendedMin = BigInteger.valueOf(10_000_001L);
+		reason(SwapException.Reason.BELOW_MINIMUM, this::check);
+		net.a.feeAffiliate = BigInteger.ZERO;
+		reason(SwapException.Reason.BELOW_MINIMUM, this::check);
+		net.a.feeAssetOverride = ThorAsset.ETH.pool();
+		reason(SwapException.Reason.BELOW_MINIMUM, this::check);
+		net.a.expectedOut = BigInteger.ZERO;
+		reason(SwapException.Reason.BELOW_MINIMUM, this::check);
+		net.b.expectedOut = new BigInteger("90000000000");
+		reason(SwapException.Reason.BELOW_MINIMUM, this::check);
+		net.b.recommendedMin = BigInteger.valueOf(10_000_000L);
+		reason(SwapException.Reason.PRICES_DISAGREE, this::check);
+		net.a.expectedOut = new BigInteger("90000000000");
+		reason(SwapException.Reason.FEES_TOO_HIGH, this::check);
+		net.a.totalBps = 77;
+		net.b.totalBps = 77;
+		reason(SwapException.Reason.MALFORMED, this::check);
+		net.a.feeAssetOverride = null;
+		reason(SwapException.Reason.AFFILIATE_MISMATCH, this::check);
+		net.b.dust = BigInteger.valueOf(10_000_000L);
 		reason(SwapException.Reason.BELOW_MINIMUM, this::check);
 	}
 
@@ -367,6 +467,15 @@ public class ThorCrossCheckTest {
 		reason(SwapException.Reason.CHAIN_STALLED, () -> ThorCrossCheck.recheck(
 				base, net.snapshot(ThorFake.A, null, true),
 				net.snapshot(ThorFake.B, null, true), NOW + 12));
+		net.a.height -= 2;
+		reason(SwapException.Reason.CHAIN_STALLED, () -> ThorCrossCheck.recheck(
+				base, net.snapshot(ThorFake.A, null, true),
+				net.snapshot(ThorFake.B, null, true), NOW + 12));
+		net.b.height++;
+		ThorCrossCheck.recheck(c, net.snapshot(ThorFake.A, null, true),
+				net.snapshot(ThorFake.B, null, true), NOW + 12);
+		net.a.height += 2;
+		net.b.height--;
 		net.a.height++;
 		net.b.height++;
 		ThorCrossCheck.recheck(c, net.snapshot(ThorFake.A, null, true),

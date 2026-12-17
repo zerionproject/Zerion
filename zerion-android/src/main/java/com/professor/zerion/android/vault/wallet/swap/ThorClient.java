@@ -27,6 +27,11 @@ public final class ThorClient {
 	public interface Reader {
 		@Nullable
 		Answer read(String url, String isolationTag);
+
+		@Nullable
+		default Answer readBriefly(String url, String isolationTag) {
+			return read(url, isolationTag);
+		}
 	}
 
 	public static final class Answer {
@@ -227,15 +232,14 @@ public final class ThorClient {
 				r.from.onEthereum());
 	}
 
-	public ThorName name(String name) throws SwapException {
-		if (!ThorName.valid(name)) throw ThorJson.malformed();
-		return ThorName.parse(fetch("/thorname/" + safe(name), true));
-	}
-
 	@Nullable
 	public ThorName nameOrNull(String name) {
 		try {
-			return name(name);
+			if (!ThorName.valid(name)) return null;
+			Answer answer = reader.readBriefly(
+					base() + "/thorname/" + safe(name), tag);
+			if (answer == null || answer.status != STATUS_OK) return null;
+			return ThorName.parse(answer.body);
 		} catch (SwapException e) {
 			return null;
 		}

@@ -2,6 +2,7 @@ package com.professor.zerion.android.vault.wallet.swap;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -16,6 +17,7 @@ public final class ThorMimir {
 
 	public static final int MAX_KEY = 256;
 	private static final String COMPROMISED_VAULT = "COMPROMISEDVAULT-";
+	private static final String NODE_PAUSE_GLOBAL = "NODEPAUSECHAINGLOBAL";
 
 	private final Map<String, Long> values;
 
@@ -23,14 +25,26 @@ public final class ThorMimir {
 		this.values = Collections.unmodifiableMap(values);
 	}
 
-	public static List<String> haltKeys(String chain) {
-		String c = chain.toUpperCase(Locale.ROOT);
-		return Arrays.asList("HALTCHAINGLOBAL", "HALTTRADING",
-				"HALT" + c + "TRADING", "HALT" + c + "CHAIN",
-				"HALTSIGNING" + c, "SOLVENCYHALT" + c + "CHAIN");
+	public static List<String> globalHaltKeys() {
+		return Arrays.asList("HALTTRADING", "HALTSIGNING", "HALTCHAINGLOBAL",
+				"HALTTHORCHAIN");
 	}
 
-	public boolean halted(String chain) {
+	public static List<String> haltKeys(String chain) {
+		String c = chain.toUpperCase(Locale.ROOT);
+		List<String> out = new ArrayList<>(globalHaltKeys());
+		out.addAll(Arrays.asList("HALT" + c + "TRADING", "HALT" + c + "CHAIN",
+				"HALTSIGNING" + c, "SOLVENCYHALT" + c + "CHAIN"));
+		return Collections.unmodifiableList(out);
+	}
+
+	public boolean pausedAt(long height) {
+		Long until = values.get(NODE_PAUSE_GLOBAL);
+		return until != null && height < until;
+	}
+
+	public boolean halted(String chain, long height) {
+		if (pausedAt(height)) return true;
 		for (String k : haltKeys(chain)) {
 			Long v = values.get(k);
 			if (v != null && v != 0) return true;

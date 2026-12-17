@@ -42,6 +42,8 @@ public class ThorLiveAnswersTest {
 	private static final String RUNE_ADDRESS =
 			"thor1kwm6mqsuwk4zhhhxups3uf8wcjdf8nd5ndhdny";
 	private static final BigInteger SAT = BigInteger.valueOf(1_000_000L);
+	private static final long HEIGHT = 29_135_930L;
+	private static final long PAUSE_UNTIL = 29_055_392L;
 
 	private interface Call {
 		void run() throws Exception;
@@ -68,7 +70,7 @@ public class ThorLiveAnswersTest {
 		}
 	}
 
-	private static final class Saved implements ThorClient.Reader {
+	static final class Saved implements ThorClient.Reader {
 
 		final Map<String, String> files = new HashMap<>();
 		final List<String> urls = new ArrayList<>();
@@ -83,6 +85,20 @@ public class ThorLiveAnswersTest {
 				files.put(s + "/pools", "r3_" + s + "_pools.json");
 				files.put(s + "/thorname/zerionproject",
 						"thorname_zerionproject_" + s + ".json");
+			}
+		}
+
+		Saved(String set) {
+			for (String s : new String[] {"A", "B"}) {
+				String start = "run2_" + set + "_" + s + "_";
+				files.put(s + "/inbound_addresses",
+						start + "inbound_addresses.json");
+				files.put(s + "/mimir", start + "mimir.json");
+				files.put(s + "/lastblock", start + "lastblock.json");
+				files.put(s + "/vaults/asgard", start + "vaults_asgard.json");
+				files.put(s + "/pools", start + "pools.json");
+				files.put(s + "/thorname/zerionproject",
+						start + "thorname_zerionproject.json");
 			}
 		}
 
@@ -116,7 +132,7 @@ public class ThorLiveAnswersTest {
 	private static Set<String> haltedChains(ThorMimir m) {
 		Set<String> out = new HashSet<>();
 		for (SwapChain c : SwapChain.values()) {
-			if (m.halted(c.id())) out.add(c.id());
+			if (m.halted(c.id(), HEIGHT)) out.add(c.id());
 		}
 		return out;
 	}
@@ -131,6 +147,200 @@ public class ThorLiveAnswersTest {
 
 	private static Set<String> set(String... values) {
 		return new HashSet<>(Arrays.asList(values));
+	}
+
+	private static Set<String> everyChain() {
+		Set<String> out = new HashSet<>();
+		for (SwapChain c : SwapChain.values()) out.add(c.id());
+		return out;
+	}
+
+	private static ThorClient.Snapshot at(ThorClient.Snapshot s, long height) {
+		return new ThorClient.Snapshot(s.endpoint, s.inbound, s.mimir, height,
+				s.vaults, s.pools, null).withName(s.name);
+	}
+
+	private static ThorClient.Snapshot with(ThorClient.Snapshot s,
+			ThorMimir mimir) {
+		return new ThorClient.Snapshot(s.endpoint, s.inbound, mimir, s.height,
+				s.vaults, s.pools, null).withName(s.name);
+	}
+
+	private static long sample(int n, String source) throws Exception {
+		Saved saved = new Saved();
+		saved.files.put(source + "/lastblock",
+				"run2_hs_" + n + "_" + source + "_lastblock.json");
+		return new ThorClient(ThorFake.endpoint("A".equals(source) ? ThorFake.A
+				: ThorFake.B), saved, "t", ThorAffiliate.Route.THORCHAIN, ms -> {
+				}).lastBlock();
+	}
+
+	@Test
+	public void everySavedStateSetOfTheSecondRunGivesTheOfferedList()
+			throws Exception {
+		assertEquals(20L, ThorCrossCheck.MAX_HEIGHT_GAP);
+		long[][] heights = {{29137240L, 29137244L}, {29137272L, 29137274L},
+				{29137281L, 29137284L}};
+		String[] sets = {"s1", "s2", "s3"};
+		ThorAffiliate.Fee named = ThorAffiliate.forSwap(
+				ThorAffiliate.Route.THORCHAIN, ThorAsset.BTC, true);
+		SwapAsset xrp = SwapAsset.parse("XRP.XRP");
+		for (int i = 0; i < sets.length; i++) {
+			Saved saved = new Saved(sets[i]);
+			ThorClient.Snapshot a = late(saved, ThorFake.A);
+			ThorClient.Snapshot b = late(saved, ThorFake.B);
+			assertEquals(sets[i], heights[i][0], a.height);
+			assertEquals(sets[i], heights[i][1], b.height);
+			assertTrue(sets[i], ThorCrossCheck.named(a, b));
+			assertEquals(sets[i], set("ETH"), stopped(a));
+			assertEquals(sets[i], set("ETH"), stopped(b));
+			List<SwapAsset> offered = ThorCrossCheck.offered(a, b);
+			assertEquals(sets[i], 25, offered.size());
+			assertEquals(sets[i], ThorAsset.BTC, offered.get(0).own);
+			Set<String> pools = new HashSet<>();
+			for (SwapAsset asset : offered) {
+				assertFalse(asset.pool(), "ETH".equals(asset.chain));
+				assertTrue(asset.pool(), pools.add(asset.pool()));
+			}
+			for (String expected : new String[] {"BTC.BTC", "LTC.LTC",
+					"XRP.XRP", "SOL.SOL", "DOGE.DOGE", "THOR.RUNE", "THOR.TCY",
+					"TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T",
+					"BASE.USDC-0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913"}) {
+				assertTrue(sets[i] + " " + expected, pools.contains(expected));
+			}
+			ThorClient.QuoteRequest request = new ThorClient.QuoteRequest(
+					ThorAsset.BTC, xrp, SAT, SwapAddress.check(SwapChain.XRP, XRP),
+					100, named);
+			ThorCrossCheck.ready(request, a, b);
+
+			ThorClient.Snapshot edge = at(a, b.height - 20);
+			assertEquals(sets[i], offered, ThorCrossCheck.offered(edge, b));
+			assertEquals(sets[i], offered, ThorCrossCheck.offered(b, edge));
+			ThorCrossCheck.ready(request, edge, b);
+			ThorClient.Snapshot behind = at(a, b.height - 21);
+			reason(SwapException.Reason.CHAIN_STALLED,
+					() -> ThorCrossCheck.offered(behind, b));
+			reason(SwapException.Reason.CHAIN_STALLED,
+					() -> ThorCrossCheck.offered(b, behind));
+			reason(SwapException.Reason.CHAIN_STALLED,
+					() -> ThorCrossCheck.ready(request, behind, b));
+			ThorClient.Snapshot ahead = at(a, b.height + 21);
+			reason(SwapException.Reason.CHAIN_STALLED,
+					() -> ThorCrossCheck.offered(ahead, b));
+			reason(SwapException.Reason.CHAIN_STALLED,
+					() -> ThorCrossCheck.ready(request, ahead, b));
+		}
+	}
+
+	@Test
+	public void theRecheckFollowsTheHigherOfTheTwoSavedHeights()
+			throws Exception {
+		long[] first = {sample(1, "A"), sample(1, "B")};
+		long[] second = {sample(2, "A"), sample(2, "B")};
+		long[] third = {sample(3, "A"), sample(3, "B")};
+		long[] fourth = {sample(4, "A"), sample(4, "B")};
+		assertEquals(29137253L, first[0]);
+		assertEquals(29137253L, first[1]);
+		assertEquals(29137254L, second[0]);
+		assertEquals(29137254L, second[1]);
+		assertEquals(second[0] - 2, third[0]);
+		assertEquals(second[1] + 1, third[1]);
+		assertEquals(29137255L, fourth[0]);
+		assertEquals(29137255L, fourth[1]);
+
+		ThorFake net = new ThorFake();
+		ThorClient.QuoteRequest request = new ThorClient.QuoteRequest(
+				ThorAsset.ETH, ThorAsset.USDT, BigInteger.valueOf(10_000_000L),
+				"0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed", 100,
+				ThorAffiliate.forSwap(ThorAffiliate.Route.THORCHAIN,
+						ThorAsset.ETH));
+		net.a.height = second[0];
+		net.b.height = second[1];
+		ThorCrossCheck.Checked reviewed = ThorCrossCheck.check(request,
+				net.snapshot(ThorFake.A, request, true),
+				net.snapshot(ThorFake.B, request, true), ThorFake.NOW);
+		assertEquals(second[0], reviewed.heightA);
+		assertEquals(second[1], reviewed.heightB);
+		long[][] passing = {third, fourth, {third[1], third[0]},
+				{second[0] + 1, second[1] - 19}, {second[0] - 19, second[1] + 1}};
+		for (long[] now : passing) {
+			net.a.height = now[0];
+			net.b.height = now[1];
+			ThorCrossCheck.recheck(reviewed, net.snapshot(ThorFake.A, null, true),
+					net.snapshot(ThorFake.B, null, true), ThorFake.NOW + 12);
+		}
+		long[][] refused = {first, second, {second[0] - 2, second[1]},
+				{second[0], second[1] - 2}, {second[0] - 1, second[1] - 3},
+				{second[0] + 1, second[1] - 20}, {second[0] - 20, second[1] + 1}};
+		for (long[] now : refused) {
+			net.a.height = now[0];
+			net.b.height = now[1];
+			reason(SwapException.Reason.CHAIN_STALLED, () -> ThorCrossCheck.recheck(
+					reviewed, net.snapshot(ThorFake.A, null, true),
+					net.snapshot(ThorFake.B, null, true), ThorFake.NOW + 12));
+		}
+	}
+
+	@Test
+	public void theSavedGlobalKeysLeaveTheNetworkRunningAndEachOneStopsEveryPair()
+			throws Exception {
+		Saved saved = new Saved("s2");
+		ThorClient.Snapshot a = late(saved, ThorFake.A);
+		ThorClient.Snapshot b = late(saved, ThorFake.B);
+		String text = text("run2_s2_A_mimir.json");
+		assertEquals(Arrays.asList("HALTTRADING", "HALTSIGNING",
+				"HALTCHAINGLOBAL", "HALTTHORCHAIN"), ThorMimir.globalHaltKeys());
+		for (ThorMimir m : new ThorMimir[] {a.mimir, b.mimir}) {
+			for (String key : ThorMimir.globalHaltKeys()) {
+				assertEquals(key, Long.valueOf(0L), m.get(key));
+			}
+			assertEquals(Long.valueOf(PAUSE_UNTIL), m.get("NODEPAUSECHAINGLOBAL"));
+			assertFalse(m.pausedAt(a.height));
+		}
+		assertTrue(PAUSE_UNTIL < a.height);
+		assertFalse(a.inbound.globalPaused());
+		assertEquals(set("ETH"), stopped(a));
+		assertEquals(25, ThorCrossCheck.offered(a, b).size());
+		ThorClient.QuoteRequest request = new ThorClient.QuoteRequest(
+				ThorAsset.BTC, SwapAsset.parse("XRP.XRP"), SAT,
+				SwapAddress.check(SwapChain.XRP, XRP), 100, null);
+		ThorCrossCheck.ready(request, a, b);
+
+		for (String key : ThorMimir.globalHaltKeys()) {
+			String zero = "\"" + key + "\": 0,";
+			assertTrue(key, text.contains(zero));
+			for (long value : new long[] {1L, a.height - 500L, a.height,
+					a.height + 500L}) {
+				ThorClient.Snapshot halted = with(a, ThorMimir.parse(
+						text.replace(zero, "\"" + key + "\": " + value + ",")));
+				assertEquals(key + " " + value, everyChain(), stopped(halted));
+				assertTrue(key, ThorCrossCheck.offered(halted, b).isEmpty());
+				assertTrue(key, ThorCrossCheck.offered(b, halted).isEmpty());
+				reason(SwapException.Reason.HALTED,
+						() -> ThorCrossCheck.ready(request, halted, b));
+				reason(SwapException.Reason.HALTED,
+						() -> ThorCrossCheck.ready(request, b, halted));
+			}
+		}
+
+		String pause = "\"NODEPAUSECHAINGLOBAL\": " + PAUSE_UNTIL + ",";
+		assertTrue(text.contains(pause));
+		ThorClient.Snapshot paused = with(a, ThorMimir.parse(text.replace(pause,
+				"\"NODEPAUSECHAINGLOBAL\": " + (a.height + 1) + ",")));
+		assertEquals(everyChain(), stopped(paused));
+		assertTrue(ThorCrossCheck.offered(paused, b).isEmpty());
+		reason(SwapException.Reason.HALTED,
+				() -> ThorCrossCheck.ready(request, paused, b));
+		reason(SwapException.Reason.HALTED,
+				() -> ThorCrossCheck.ready(request, b, paused));
+		ThorClient.Snapshot reached = with(a, ThorMimir.parse(text.replace(pause,
+				"\"NODEPAUSECHAINGLOBAL\": " + a.height + ",")));
+		assertEquals(set("ETH"), stopped(reached));
+		ThorCrossCheck.ready(request, reached, b);
+		ThorClient.Snapshot none = with(a, ThorMimir.parse(text.replace(pause,
+				"\"NODEPAUSECHAINGLOBAL\": 0,")));
+		assertEquals(set("ETH"), stopped(none));
+		assertEquals(25, ThorCrossCheck.offered(none, b).size());
 	}
 
 	@Test
@@ -231,7 +441,7 @@ public class ThorLiveAnswersTest {
 		assertEquals(set("ETH"), stopped(b));
 		assertEquals(29135928L, a.height);
 		assertEquals(29135930L, b.height);
-		assertTrue(Math.abs(a.height - b.height) <= 2);
+		assertEquals(2L, Math.abs(a.height - b.height));
 		ThorClient.Snapshot early = new ThorClient.Snapshot(a.endpoint,
 				ThorInbound.parse(text("A_inbound_addresses.json")),
 				ThorMimir.parse(text("A_mimir.json")), a.height, a.vaults,

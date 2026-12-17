@@ -179,6 +179,32 @@ public class SwapQrTest {
 	}
 
 	@Test
+	public void anyKeyThatNamesAMemoOrATagRefusesTheCode() throws Exception {
+		String xrp = SwapAddressKit.sample(SwapChain.XRP);
+		String cosmos = SwapAddressKit.sample(SwapChain.GAIA);
+		String btc = SwapAddressKit.sample(SwapChain.BTC);
+		String[] named = {"?req-memo=1", "?memo_text=x", "?destination_memo=7",
+				"?amount=5&req-memo=1", "?MemoText=x", "?x-memo-y=1",
+				"?r%65q-m%65mo=1", "?mytag=1", "?tag2=1", "?payment.tag=1",
+				"?Dest_Tag_Id=4", "?stage=1", "?memory=1", "?dt=1",
+				"?label=a&message=b&memos=1"};
+		for (String q : named) {
+			needsTag(SwapChain.XRP, "ripple:" + xrp + q);
+			needsTag(SwapChain.GAIA, "cosmos:" + cosmos + q);
+			needsTag(SwapChain.BTC, "bitcoin:" + btc + q);
+		}
+		String[] plain = {"?amount=5", "?label=shop", "?message=thanks",
+				"?amount=5&label=a%20shop&message=for%20you", "?dta=1", "?xdt=1",
+				"?d=1&t=2", "?me=1&mo=2", "?ta=1&g=2", "?time=5", "?lightning=x"};
+		for (String q : plain) {
+			assertEquals(xrp, address(SwapChain.XRP, "ripple:" + xrp + q));
+			assertEquals(cosmos, address(SwapChain.GAIA,
+					"cosmos:" + cosmos + q));
+			assertEquals(btc, address(SwapChain.BTC, "bitcoin:" + btc + q));
+		}
+	}
+
+	@Test
 	public void aQueryThatIsNotKeyValuePairsOrDoesNotDecodeIsRefused()
 			throws Exception {
 		String xrp = SwapAddressKit.sample(SwapChain.XRP);

@@ -19,7 +19,7 @@ import javax.annotation.Nullable;
 @NotNullByDefault
 public final class ThorCrossCheck {
 
-	public static final long MAX_HEIGHT_GAP = 2;
+	public static final long MAX_HEIGHT_GAP = 20;
 	public static final int AGREEMENT_BPS = 150;
 	public static final long MIN_EXPIRY_SECONDS = 300;
 	public static final long LOCAL_EXPIRY_SECONDS = 900;
@@ -175,6 +175,12 @@ public final class ThorCrossCheck {
 				throw fail(SwapException.Reason.ROUTER_UNVERIFIED);
 			}
 		}
+		BigInteger minIn = qa.recommendedMin.max(qb.recommendedMin);
+		BigInteger dust = qa.dustThreshold.max(qb.dustThreshold);
+		if (req.amount1e8.compareTo(minIn) < 0
+				|| req.amount1e8.compareTo(dust) <= 0) {
+			throw fail(SwapException.Reason.BELOW_MINIMUM);
+		}
 		if (qa.expectedOut.signum() <= 0 || qb.expectedOut.signum() <= 0) {
 			throw fail(SwapException.Reason.PRICES_DISAGREE);
 		}
@@ -186,12 +192,6 @@ public final class ThorCrossCheck {
 		BigInteger lower = qa.expectedOut.min(qb.expectedOut);
 		requireFees(qa, req);
 		requireFees(qb, req);
-		BigInteger minIn = qa.recommendedMin.max(qb.recommendedMin);
-		BigInteger dust = qa.dustThreshold.max(qb.dustThreshold);
-		if (req.amount1e8.compareTo(minIn) < 0
-				|| req.amount1e8.compareTo(dust) <= 0) {
-			throw fail(SwapException.Reason.BELOW_MINIMUM);
-		}
 		for (ThorQuote q : new ThorQuote[] {qa, qb}) {
 			if (q.expiry < nowSec + MIN_EXPIRY_SECONDS) {
 				throw fail(SwapException.Reason.EXPIRED);
@@ -261,7 +261,9 @@ public final class ThorCrossCheck {
 
 	private static boolean usable(ThorClient.Snapshot s, String chain,
 			String vault) {
-		if (!s.vaults.isActive(chain, vault)) return false;
+		if (!s.vaults.isActive(chain, vault) || !s.vaults.keyed(chain, vault)) {
+			return false;
+		}
 		for (String key : s.vaults.keysOf(chain, vault)) {
 			if (s.mimir.compromised(key)) return false;
 		}
@@ -350,7 +352,7 @@ public final class ThorCrossCheck {
 		}
 		requireRunning(a, req.from, req.to);
 		requireRunning(b, req.from, req.to);
-		if (a.height <= c.heightA || b.height <= c.heightB
+		if (Math.max(a.height, b.height) <= Math.max(c.heightA, c.heightB)
 				|| Math.abs(a.height - b.height) > MAX_HEIGHT_GAP) {
 			throw fail(SwapException.Reason.CHAIN_STALLED);
 		}
@@ -387,8 +389,8 @@ public final class ThorCrossCheck {
 		ThorPools pools = a.pools;
 		ThorAffiliate.Fee fee = ThorAffiliate.forSwap(
 				ThorAffiliate.Route.THORCHAIN, req.from, true);
-		return pools != null && fee != null && ThorMemo.fits(req.from, req.to,
-				req.target, fee, pools.names());
+		return pools != null && fee != null && ThorMemo.carries(req.from,
+				req.to, req.target, fee, pools.names());
 	}
 
 	static void requireRunning(ThorClient.Snapshot s, ThorAsset from,
@@ -405,7 +407,7 @@ public final class ThorCrossCheck {
 			ThorInbound.Entry e = s.inbound.get(chain);
 			if (e == null || e.stopped()) return false;
 		}
-		return !s.mimir.halted(chain);
+		return !s.mimir.halted(chain, s.height);
 	}
 
 	static void requireNotTheirs(SwapAddress.Checked target,
@@ -456,7 +458,8 @@ public final class ThorCrossCheck {
 		BigInteger gross = q.expectedOut.add(q.feeTotal);
 		BigInteger ceiling = gross.multiply(BigInteger.valueOf(fee.bps * 11L))
 				.divide(BigInteger.valueOf(10L));
-		if (q.feeAffiliate.signum() <= 0
+		int least = req.from.onEthereum() ? 1 : 0;
+		if (q.feeAffiliate.signum() < least
 				|| q.feeAffiliate.multiply(BPS).compareTo(ceiling) > 0) {
 			throw fail(SwapException.Reason.AFFILIATE_MISMATCH);
 		}

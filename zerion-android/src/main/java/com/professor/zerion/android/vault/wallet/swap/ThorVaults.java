@@ -18,18 +18,27 @@ public final class ThorVaults {
 	public static final String ACTIVE = "ActiveVault";
 	public static final String RETIRING = "RetiringVault";
 	private static final int MAX_KEY_TEXT = 160;
+	private static final String MAIN_KEY = "pub_key";
 
 	private final Set<String> active;
 	private final Set<String> retiring;
 	private final Set<String> known;
 	private final Map<String, Set<String>> keys;
+	private final Set<String> keyless;
 
 	private ThorVaults(Set<String> active, Set<String> retiring,
-			Set<String> known, Map<String, Set<String>> keys) {
+			Set<String> known, Map<String, Set<String>> keys,
+			Set<String> keyless) {
 		this.active = active;
 		this.retiring = retiring;
 		this.known = known;
 		this.keys = keys;
+		this.keyless = keyless;
+	}
+
+	public boolean keyed(String chain, String address) {
+		String k = key(chain, address);
+		return keys.containsKey(k) && !keyless.contains(k);
 	}
 
 	public Set<String> keysOf(String chain, String address) {
@@ -56,10 +65,16 @@ public final class ThorVaults {
 		return retiring.contains(key(chain, address));
 	}
 
+	private static boolean has(Map<String, Object> v, String field)
+			throws SwapException {
+		String k = ThorJson.optStr(v, field);
+		return k != null && !k.isEmpty();
+	}
+
 	private static Set<String> vaultKeys(Map<String, Object> v)
 			throws SwapException {
 		Set<String> out = new HashSet<>();
-		for (String field : new String[] {"pub_key", "pub_key_eddsa"}) {
+		for (String field : new String[] {MAIN_KEY, "pub_key_eddsa"}) {
 			String k = ThorJson.optStr(v, field);
 			if (k == null || k.isEmpty()) continue;
 			if (k.length() > MAX_KEY_TEXT) throw ThorJson.malformed();
@@ -70,9 +85,11 @@ public final class ThorVaults {
 
 	private static void collect(Map<String, Object> v,
 			@Nullable Set<String> target, Set<String> known,
-			Map<String, Set<String>> keys) throws SwapException {
+			Map<String, Set<String>> keys, Set<String> keyless)
+			throws SwapException {
 		Set<String> own = target == null ? Collections.emptySet()
 				: vaultKeys(v);
+		boolean named = target != null && has(v, MAIN_KEY);
 		if (!ThorJson.has(v, "addresses")) throw ThorJson.malformed();
 		for (Object a : ThorJson.arr(v.get("addresses"))) {
 			Map<String, Object> e = ThorJson.obj(a);
@@ -91,6 +108,7 @@ public final class ThorVaults {
 				keys.put(k, held);
 			}
 			held.addAll(own);
+			if (!named) keyless.add(k);
 		}
 	}
 
@@ -100,6 +118,7 @@ public final class ThorVaults {
 		Set<String> retiring = new HashSet<>();
 		Set<String> known = new HashSet<>();
 		Map<String, Set<String>> keys = new HashMap<>();
+		Set<String> keyless = new HashSet<>();
 		for (Object o : list) {
 			Map<String, Object> v = ThorJson.obj(o);
 			String status = ThorJson.str(v, "status");
@@ -108,14 +127,14 @@ public final class ThorVaults {
 			else if (RETIRING.equals(status)) target = retiring;
 			else {
 				try {
-					collect(v, null, known, keys);
+					collect(v, null, known, keys, keyless);
 				} catch (SwapException ignored) {
 				}
 				continue;
 			}
-			collect(v, target, known, keys);
+			collect(v, target, known, keys, keyless);
 		}
 		if (active.isEmpty()) throw ThorJson.malformed();
-		return new ThorVaults(active, retiring, known, keys);
+		return new ThorVaults(active, retiring, known, keys, keyless);
 	}
 }

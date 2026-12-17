@@ -21,6 +21,7 @@ import org.junit.Test;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -107,6 +108,11 @@ public class ThorSwapGuardsTest {
 	private final Map<String, Set<WalletBalanceCache.Asset>> hidden =
 			new HashMap<>();
 	private final Map<String, EthAddress> others = new HashMap<>();
+	private final List<String> brief = new ArrayList<>();
+	private final Map<String, ThorClient.Answer> canned = new HashMap<>();
+	private final List<Runnable> sectionListeners = new ArrayList<>();
+	@Nullable
+	private ThorClient.Reader live;
 	private boolean signedOut;
 	private boolean codeFails;
 	private int authorizations;
@@ -210,7 +216,22 @@ public class ThorSwapGuardsTest {
 				return h == null ? EnumSet.noneOf(WalletBalanceCache.Asset.class)
 						: h;
 			}
+
+			@Override
+			public void addSectionClosedListener(Runnable listener) {
+				sectionListeners.add(listener);
+			}
+
+			@Override
+			public void removeSectionClosedListener(Runnable listener) {
+				sectionListeners.remove(listener);
+			}
 		};
+	}
+
+	private void signOut() {
+		signedOut = true;
+		for (Runnable r : new ArrayList<>(sectionListeners)) r.run();
 	}
 
 	@Nullable
@@ -221,13 +242,38 @@ public class ThorSwapGuardsTest {
 			hook = null;
 			h.run();
 		}
+		ThorClient.Reader saved = live;
+		if (saved != null) return saved.read(url, tag);
+		for (Map.Entry<String, ThorClient.Answer> e : canned.entrySet()) {
+			if (!url.contains(e.getKey())) continue;
+			net.urls.add(url);
+			net.tags.add(tag);
+			return e.getValue();
+		}
 		return net.read(url, tag);
+	}
+
+	private ThorClient.Reader reader() {
+		return new ThorClient.Reader() {
+			@Nullable
+			@Override
+			public ThorClient.Answer read(String url, String tag) {
+				return ThorSwapGuardsTest.this.read(url, tag);
+			}
+
+			@Nullable
+			@Override
+			public ThorClient.Answer readBriefly(String url, String tag) {
+				brief.add(url);
+				return ThorSwapGuardsTest.this.read(url, tag);
+			}
+		};
 	}
 
 	@Before
 	public void setUp() throws Exception {
 		rig.setCode(EthSwapRig.ROUTER, ROUTER_CODE);
-		service = new ThorSwapService(wallets(), rig.store(), gate, this::read,
+		service = new ThorSwapService(wallets(), rig.store(), gate, reader(),
 				wall::get, mono::get, sleeps::add, Keccak.hash(ROUTER_CODE),
 				false);
 		new ThorEndpoints(true, ThorFake.A, ThorFake.B).save(rig.store());
@@ -380,6 +426,15 @@ public class ThorSwapGuardsTest {
 		}
 		assertEquals(12, first);
 		assertEquals(14, net.urls.size());
+		String name = "/thorchain/thorname/" + ThorAffiliate.NAME;
+		assertEquals(Arrays.asList(ThorFake.A + name, ThorFake.B + name),
+				net.urls.subList(0, 2));
+		assertEquals(net.urls.subList(0, 2), brief);
+		for (int i = 2; i < 7; i++) {
+			assertTrue(net.urls.get(i), net.urls.get(i).startsWith(ThorFake.A));
+			assertTrue(net.urls.get(i + 5),
+					net.urls.get(i + 5).startsWith(ThorFake.B));
+		}
 		Set<String> before = new HashSet<>(net.urls.subList(0, first));
 		for (String source : new String[] {ThorFake.A, ThorFake.B}) {
 			for (String path : new String[] {"/inbound_addresses", "/mimir",
@@ -410,6 +465,7 @@ public class ThorSwapGuardsTest {
 		Set<String> ether = new HashSet<>(net.tags);
 		net.urls.clear();
 		net.tags.clear();
+		brief.clear();
 		service.quoteBitcoin(bitcoinTo("DOGE.DOGE", sample(SwapChain.DOGE)));
 		stateComesFirst(BTC_WALLET);
 		for (String tag : net.tags) assertFalse(tag, ether.contains(tag));
@@ -693,7 +749,36 @@ public class ThorSwapGuardsTest {
 				.swap.destination);
 
 		service.confirmCaseChecked(SwapChain.BSC, lower);
+		signOut();
+		signedOut = false;
+		wallet(EthWalletException.Reason.CONFIRM_NO_CHECKSUM, ether);
+
+		service.confirmCaseChecked(SwapChain.BSC, lower);
+		signedOut = true;
+		wallet(EthWalletException.Reason.SESSION_INVALIDATED,
+				() -> service.records(rig.walletId()));
+		signedOut = false;
+		wallet(EthWalletException.Reason.CONFIRM_NO_CHECKSUM, ether);
+
+		service.confirmCaseChecked(SwapChain.BSC, lower);
+		reason(SwapException.Reason.INVALID_TOLERANCE, () -> service.quote(
+				ThorSwapService.Request.outside(rig.walletId(), ThorAsset.ETH,
+						TENTH, asset("BSC.BNB"), 7, lower)));
+		wallet(EthWalletException.Reason.CONFIRM_NO_CHECKSUM, ether);
+		service.confirmCaseChecked(SwapChain.BSC, lower);
+		reason(SwapException.Reason.INVALID_AMOUNT, () -> service.quoteBitcoin(
+				new ThorSwapService.BitcoinRequest(BTC_WALLET, 0L,
+						rig.walletId(), asset("BSC.BNB"), 100, lower)));
+		wallet(EthWalletException.Reason.CONFIRM_NO_CHECKSUM, bitcoin);
+
+		service.confirmCaseChecked(SwapChain.BSC, lower);
+		assertEquals(lower, service.quote(etherTo("BSC.BNB", lower))
+				.swap.destination);
+
+		assertEquals(1, sectionListeners.size());
+		service.confirmCaseChecked(SwapChain.BSC, lower);
 		service.close();
+		assertTrue(sectionListeners.isEmpty());
 		wallet(EthWalletException.Reason.CONFIRM_NO_CHECKSUM, ether);
 	}
 
@@ -744,6 +829,9 @@ public class ThorSwapGuardsTest {
 		service.recordBitcoinDeposit(elsewhere, TXID);
 		assertEquals(none, ThorSwapService.openSwapAssets(rig.store(),
 				rig.walletId()));
+		assertNull(new EthSettings(rig.store()).address("another"));
+		assertEquals(EnumSet.of(WalletBalanceCache.Asset.DAI),
+				ThorSwapService.openSwapAssets(rig.store(), "another"));
 
 		ThorSwapService.BitcoinReview own = service.quoteBitcoin(bitcoinTo(
 				ThorAsset.USDT.pool(), EthSwapRig.OWN.toChecksumString()));
@@ -756,12 +844,15 @@ public class ThorSwapGuardsTest {
 		assertEquals(EthSwapRig.OWN.toLowerHex(), record.destination);
 		assertEquals(EnumSet.of(WalletBalanceCache.Asset.USDT),
 				ThorSwapService.openSwapAssets(rig.store(), rig.walletId()));
-		assertEquals(none, ThorSwapService.openSwapAssets(rig.store(),
-				"another"));
+		assertEquals(EnumSet.of(WalletBalanceCache.Asset.DAI,
+				WalletBalanceCache.Asset.USDT),
+				ThorSwapService.openSwapAssets(rig.store(), "another"));
 		assertTrue(service.settleBitcoinDeposit(record,
 				SwapJournal.Stage.NOT_SENT));
 		assertEquals(none, ThorSwapService.openSwapAssets(rig.store(),
 				rig.walletId()));
+		assertEquals(EnumSet.of(WalletBalanceCache.Asset.DAI),
+				ThorSwapService.openSwapAssets(rig.store(), "another"));
 	}
 
 	@Test
@@ -944,6 +1035,22 @@ public class ThorSwapGuardsTest {
 		signedOut = false;
 		assertNull(service.pendingReview());
 		assertNull(service.pendingBitcoinReview());
+
+		ThorSwapService.Review kept = service.quote(etherTo("DOGE.DOGE", doge));
+		ThorSwapService.BitcoinReview keptBitcoin = service.quoteBitcoin(
+				bitcoinTo("DOGE.DOGE", doge));
+		moveOn();
+		signOut();
+		signedOut = false;
+		assertEquals(generation, gate.getLockGeneration());
+		assertNull(service.pendingReview());
+		assertNull(service.pendingBitcoinReview());
+		int asked = net.urls.size();
+		reason(SwapException.Reason.REVIEW_AGAIN,
+				() -> service.confirm(kept, CREDENTIAL.clone(), null));
+		reason(SwapException.Reason.REVIEW_AGAIN,
+				() -> service.recheckBitcoin(keptBitcoin, 12));
+		assertEquals(asked, net.urls.size());
 		assertEquals(0, rig.broadcasts());
 		assertEquals(0, authorizations);
 		assertTrue(service.records(rig.walletId()).isEmpty());
@@ -1014,10 +1121,16 @@ public class ThorSwapGuardsTest {
 
 		net.a.nameDown = true;
 		fallsBack("no answer at one source");
-		assertEquals(Arrays.asList(ThorClient.BACKOFF_MS,
-				ThorClient.BACKOFF_MS << 1, ThorClient.BACKOFF_MS,
-				ThorClient.BACKOFF_MS << 1), sleeps);
+		assertTrue(sleeps.isEmpty());
+		assertEquals(1, net.count(ThorFake.A + "/thorchain/thorname/"));
+		assertEquals(0, net.count(ThorFake.B + "/thorchain/thorname/"));
 		net.a.nameDown = false;
+		net.b.nameDown = true;
+		fallsBack("no answer at the other source");
+		assertTrue(sleeps.isEmpty());
+		assertEquals(1, net.count(ThorFake.A + "/thorchain/thorname/"));
+		assertEquals(1, net.count(ThorFake.B + "/thorchain/thorname/"));
+		net.b.nameDown = false;
 
 		net.b.nameOwner = null;
 		fallsBack("not found at one source");
@@ -1185,5 +1298,327 @@ public class ThorSwapGuardsTest {
 				.swap.affiliate);
 		assertNotNull(service.pendingReview());
 		assertNotNull(service.pendingBitcoinReview());
+	}
+
+	@Test
+	public void aNameLookupThatStallsOrAnswersAnErrorPageCostsOnlyTheFee()
+			throws Exception {
+		String ltc = sample(SwapChain.LTC);
+		String doge = sample(SwapChain.DOGE);
+		String nameAtA = ThorFake.A + "/thorchain/thorname/";
+		String nameAtB = ThorFake.B + "/thorchain/thorname/";
+		Runnable stall = () -> mono.addAndGet(100_000L);
+		assertTrue(100_000L > ThorSwapService.FRESH_MS);
+		assertEquals(15_000, ThorSwapService.NAME_LIMIT_MS);
+
+		net.b.nameDown = true;
+		hookPart = nameAtB;
+		hook = stall;
+		ThorSwapService.Review ether = service.quote(etherTo("LTC.LTC", ltc));
+		assertNull(hook);
+		assertEquals("=:LTC.LTC:" + ltc + LIMIT + BY_ADDRESS, ether.swap.memo);
+		assertEquals(mono.get() + ThorSwapService.FRESH_MS,
+				ether.freshUntilElapsedMs());
+		assertEquals(Arrays.asList(nameAtA + ThorAffiliate.NAME,
+				nameAtB + ThorAffiliate.NAME), brief);
+		assertEquals(brief, net.urls.subList(0, 2));
+		assertEquals(1, net.count(nameAtA));
+		assertEquals(1, net.count(nameAtB));
+		assertTrue(sleeps.isEmpty());
+		moveOn();
+		hookPart = nameAtB;
+		hook = stall;
+		int atConfirm = net.urls.size();
+		ThorSwapService.Sent sent = service.confirm(ether, CREDENTIAL.clone(),
+				null);
+		assertNull(hook);
+		assertEquals(1, rig.broadcasts());
+		assertTrue(sent.record.memo.endsWith(BY_ADDRESS));
+		assertEquals(Collections.singletonList(ThorSwapService.MOVING_MS
+				- 1_000L), sleeps);
+		assertEquals(2, net.count(nameAtA));
+		assertEquals(2, net.count(nameAtB));
+		assertEquals(4, brief.size());
+		assertEquals(brief.subList(0, 2), brief.subList(2, 4));
+		assertEquals(brief.subList(2, 4),
+				net.urls.subList(atConfirm, atConfirm + 2));
+
+		sleeps.clear();
+		net.urls.clear();
+		brief.clear();
+		net.b.nameDown = false;
+		canned.put(nameAtB, new ThorClient.Answer(502,
+				"<html>Bad Gateway</html>"));
+		hookPart = nameAtB;
+		hook = stall;
+		ThorSwapService.BitcoinReview bitcoin = service.quoteBitcoin(bitcoinTo(
+				"DOGE.DOGE", doge));
+		assertNull(hook);
+		assertEquals("=:DOGE.DOGE:" + doge + LIMIT, bitcoin.swap.memo);
+		assertNull(bitcoin.swap.affiliate);
+		assertEquals(mono.get() + ThorSwapService.FRESH_MS,
+				bitcoin.freshUntilElapsedMs());
+		assertEquals(1, net.count(nameAtA));
+		assertEquals(1, net.count(nameAtB));
+		assertEquals(2, brief.size());
+		assertTrue(sleeps.isEmpty());
+		moveOn();
+		hookPart = nameAtB;
+		hook = stall;
+		int atRecheck = net.urls.size();
+		service.recheckBitcoin(bitcoin, 12);
+		assertNull(hook);
+		assertEquals(2, net.count(nameAtB));
+		assertEquals(4, brief.size());
+		assertEquals(Arrays.asList(nameAtA + ThorAffiliate.NAME,
+				nameAtB + ThorAffiliate.NAME),
+				net.urls.subList(atRecheck, atRecheck + 2));
+		assertEquals(brief.subList(2, 4),
+				net.urls.subList(atRecheck, atRecheck + 2));
+		assertEquals(Collections.singletonList(ThorSwapService.MOVING_MS
+				- 1_000L), sleeps);
+		SwapJournal.Record record = service.recordBitcoinDeposit(bitcoin, TXID);
+		assertEquals(bitcoin.swap.memo, record.memo);
+
+		sleeps.clear();
+		ThorClient.Answer good = net.read(nameAtA + ThorAffiliate.NAME, "t");
+		assertNotNull(good);
+		assertEquals(200, good.status);
+		assertNotNull(ThorName.parse(good.body));
+		for (ThorClient.Answer page : new ThorClient.Answer[] {
+				new ThorClient.Answer(200, "<html>ok</html>"),
+				new ThorClient.Answer(200, "{}"),
+				new ThorClient.Answer(500, ThorFake.REFUSAL),
+				new ThorClient.Answer(404, ThorFake.NO_NAME),
+				new ThorClient.Answer(302, ""),
+				new ThorClient.Answer(201, good.body),
+				new ThorClient.Answer(404, good.body),
+				new ThorClient.Answer(500, good.body)}) {
+			net.urls.clear();
+			canned.put(nameAtB, page);
+			assertNull(service.quoteBitcoin(bitcoinTo("DOGE.DOGE", doge))
+					.swap.affiliate);
+			assertEquals(1, net.count(nameAtB));
+			canned.clear();
+			canned.put(nameAtA, page);
+			net.urls.clear();
+			assertNull(service.quoteBitcoin(bitcoinTo("DOGE.DOGE", doge))
+					.swap.affiliate);
+			assertEquals(1, net.count(nameAtA));
+			assertEquals(0, net.count(nameAtB));
+			canned.clear();
+		}
+		assertTrue(sleeps.isEmpty());
+		assertTrue(service.quoteBitcoin(bitcoinTo("DOGE.DOGE", doge)).swap.memo
+				.endsWith(BY_NAME));
+	}
+
+	@Test
+	public void fromBitcoinAReportedFeeFromZeroUpToTheCapPasses()
+			throws Exception {
+		String doge = sample(SwapChain.DOGE);
+		Call bitcoin = () -> service.quoteBitcoin(bitcoinTo("DOGE.DOGE", doge));
+		net.a.feeAffiliate = BigInteger.ZERO;
+		net.b.feeAffiliate = BigInteger.ZERO;
+		ThorSwapService.BitcoinReview zero = service.quoteBitcoin(bitcoinTo(
+				"DOGE.DOGE", doge));
+		assertEquals("=:DOGE.DOGE:" + doge + LIMIT + BY_NAME, zero.swap.memo);
+		assertTrue(ThorAffiliate.byName(zero.swap.affiliate));
+		assertEquals(BigInteger.ZERO, zero.affiliateFee());
+		affiliateInQuotes(ThorAffiliate.NAME);
+		moveOn();
+		service.recheckBitcoin(zero, 12);
+		assertEquals(zero.swap.memo,
+				service.recordBitcoinDeposit(zero, TXID).memo);
+
+		net.a.feeAffiliate = BigInteger.valueOf(165_248_868L);
+		assertTrue(service.quoteBitcoin(bitcoinTo("DOGE.DOGE", doge)).swap.memo
+				.endsWith(BY_NAME));
+		net.a.feeAffiliate = BigInteger.valueOf(165_248_869L);
+		reason(SwapException.Reason.AFFILIATE_MISMATCH, bitcoin);
+		net.a.feeAffiliate = BigInteger.ZERO;
+		net.b.feeAffiliate = BigInteger.valueOf(300_000_000L);
+		reason(SwapException.Reason.AFFILIATE_MISMATCH, bitcoin);
+		assertNull(service.pendingBitcoinReview());
+
+		net.b.feeAffiliate = BigInteger.ZERO;
+		reason(SwapException.Reason.AFFILIATE_MISMATCH,
+				() -> service.quote(etherTo("DOGE.DOGE", doge)));
+		net.a.nameDown = true;
+		reason(SwapException.Reason.AFFILIATE_MISMATCH,
+				() -> service.quote(etherTo("DOGE.DOGE", doge)));
+		assertNull(service.pendingReview());
+		net.a.feeAffiliate = BigInteger.ONE;
+		net.b.feeAffiliate = BigInteger.ONE;
+		assertTrue(service.quote(etherTo("DOGE.DOGE", doge)).swap.memo
+				.endsWith(BY_ADDRESS));
+	}
+
+	@Test
+	public void fromBitcoinTheNameIsLeftOutWhereItWouldShortenTheAssetName()
+			throws Exception {
+		String pool = "XRP.A-ABCDEFGHIJKLMNOPQRST";
+		net.pool(pool, "800000000000000", "100000000");
+		byte[] account = new byte[20];
+		account[17] = 1;
+		account[18] = 2;
+		account[19] = 3;
+		String near = SwapAddressKit.xrp(account);
+		assertTrue(near, near.length() <= 30);
+		SwapAsset token = asset(pool);
+		SwapAddress.Checked target = SwapAddress.check(SwapChain.XRP, near);
+		ThorAffiliate.Fee named = ThorAffiliate.forSwap(
+				ThorAffiliate.Route.THORCHAIN, ThorAsset.BTC, true);
+		assertNotNull(named);
+		List<String> names = Arrays.asList(ThorAsset.BTC.pool(), "XRP.XRP",
+				pool);
+		ThorMemo with = ThorMemo.build(ThorAsset.BTC, token, target,
+				ThorMemo.LONGEST_LIMIT, named, names);
+		ThorMemo without = ThorMemo.build(ThorAsset.BTC, token, target,
+				ThorMemo.LONGEST_LIMIT, null, names);
+		assertEquals(pool, without.assetField);
+		assertTrue(with.assetField.startsWith("XRP.A-"));
+		assertTrue(with.assetField.length() < pool.length());
+		assertTrue(with.text.length() <= ThorMemo.MAX_BITCOIN_BYTES);
+		assertTrue(ThorMemo.fits(ThorAsset.BTC, token, target, named, names));
+		assertFalse(ThorMemo.carries(ThorAsset.BTC, token, target, named,
+				names));
+
+		ThorSwapService.BitcoinReview r = service.quoteBitcoin(bitcoinTo(pool,
+				near));
+		assertEquals("=:" + pool + ":" + near + LIMIT, r.swap.memo);
+		assertNull(r.swap.affiliate);
+		assertTrue(r.checked.named);
+		assertEquals(BigInteger.ZERO, r.affiliateFee());
+		affiliateInQuotes(null);
+		moveOn();
+		service.recheckBitcoin(r, 12);
+		assertEquals(r.swap.memo, service.recordBitcoinDeposit(r, TXID).memo);
+
+		net.urls.clear();
+		ThorSwapService.BitcoinReview coin = service.quoteBitcoin(bitcoinTo(
+				"XRP.XRP", near));
+		assertEquals("=:XRP.XRP:" + near + LIMIT + BY_NAME, coin.swap.memo);
+		affiliateInQuotes(ThorAffiliate.NAME);
+		assertTrue(ThorMemo.carries(ThorAsset.BTC, asset("XRP.XRP"), target,
+				named, names));
+		SwapAddress.Checked far = SwapAddress.check(SwapChain.BSC,
+				EthSwapRig.DEST.toLowerHex());
+		assertFalse(ThorMemo.carries(ThorAsset.BTC, asset("BSC.BNB"), far, named,
+				Arrays.asList("BSC.BNB")));
+		assertFalse(ThorMemo.carries(ThorAsset.BTC, asset("LTC.LTC"),
+				SwapAddress.check(SwapChain.LTC, SwapAddressKit.witness("ltc", 0,
+						SwapAddressKit.bytes(32, 0x31))), named,
+				Arrays.asList("LTC.LTC")));
+	}
+
+	@Test
+	public void codeFoundAtAnEnteredAddressAtConfirmStopsTheSwap()
+			throws Exception {
+		String mixed = EthSwapRig.DEST.toChecksumString();
+		ThorSwapService.Review first = service.quote(etherTo(
+				ThorAsset.USDT.pool(), mixed));
+		moveOn();
+		codeFails = true;
+		wallet(EthWalletException.Reason.SOURCES_DISAGREE,
+				() -> service.confirm(first, CREDENTIAL.clone(), null));
+		assertNotNull(service.pendingReview());
+		assertEquals(0, authorizations);
+		codeFails = false;
+		rig.setCode(EthSwapRig.DEST, new byte[] {0x60});
+		reason(SwapException.Reason.DESTINATION_CONTRACT,
+				() -> service.confirm(first, CREDENTIAL.clone(), null));
+		assertNull(service.pendingReview());
+		reason(SwapException.Reason.REVIEW_AGAIN,
+				() -> service.confirm(first, CREDENTIAL.clone(), null));
+
+		rig.setCode(EthSwapRig.DEST, new byte[0]);
+		ThorSwapService.Review second = service.quote(etherTo(
+				ThorAsset.DAI.pool(), mixed));
+		moveOn();
+		byte[] delegated = new byte[23];
+		delegated[0] = (byte) 0xef;
+		delegated[1] = 0x01;
+		delegated[22] = 0x07;
+		rig.setCode(EthSwapRig.DEST, delegated);
+		reason(SwapException.Reason.DESTINATION_CONTRACT,
+				() -> service.confirm(second, CREDENTIAL.clone(), null));
+		assertNull(service.pendingReview());
+		assertEquals(0, rig.broadcasts());
+		assertEquals(0, authorizations);
+		assertTrue(service.records(rig.walletId()).isEmpty());
+
+		ThorSwapService.Review elsewhere = service.quote(etherTo("BSC.BNB",
+				mixed));
+		moveOn();
+		codeFails = true;
+		service.confirm(elsewhere, CREDENTIAL.clone(), null);
+		assertEquals(1, rig.broadcasts());
+		assertEquals(1, authorizations);
+	}
+
+	@Test
+	public void aVaultListedWithoutItsKeyAtOneSourceIsNotPaid() throws Exception {
+		String ltc = sample(SwapChain.LTC);
+		String doge = sample(SwapChain.DOGE);
+		Call etherQuote = () -> service.quote(etherTo("LTC.LTC", ltc));
+		Call bitcoinQuote = () -> service.quoteBitcoin(bitcoinTo("DOGE.DOGE",
+				doge));
+		ThorSwapService.Review ether = service.quote(etherTo("LTC.LTC", ltc));
+		ThorSwapService.BitcoinReview bitcoin = service.quoteBitcoin(bitcoinTo(
+				"DOGE.DOGE", doge));
+		moveOn();
+		net.b.vaultKey = null;
+		reason(SwapException.Reason.VAULT_UNCONFIRMED,
+				() -> service.confirm(ether, CREDENTIAL.clone(), null));
+		reason(SwapException.Reason.VAULT_UNCONFIRMED,
+				() -> service.recheckBitcoin(bitcoin, 12));
+		assertEquals(0, rig.broadcasts());
+		assertEquals(0, authorizations);
+		reason(SwapException.Reason.VAULT_UNCONFIRMED, etherQuote);
+		reason(SwapException.Reason.VAULT_UNCONFIRMED, bitcoinQuote);
+		net.b.vaultKey = "";
+		reason(SwapException.Reason.VAULT_UNCONFIRMED, etherQuote);
+		reason(SwapException.Reason.VAULT_UNCONFIRMED, bitcoinQuote);
+		net.b.vaultKey = ThorFake.VAULT_KEY;
+		net.a.vaultKey = null;
+		reason(SwapException.Reason.VAULT_UNCONFIRMED, etherQuote);
+		reason(SwapException.Reason.VAULT_UNCONFIRMED, bitcoinQuote);
+		assertNull(service.pendingReview());
+		assertNull(service.pendingBitcoinReview());
+		net.a.vaultKey = ThorFake.VAULT_KEY;
+		service.quote(etherTo("LTC.LTC", ltc));
+		service.quoteBitcoin(bitcoinTo("DOGE.DOGE", doge));
+
+		net.a.moreVaults.add(new String[] {ThorVaults.ACTIVE, "BTC",
+				ThorFake.BTC_VAULT, null});
+		reason(SwapException.Reason.VAULT_UNCONFIRMED, bitcoinQuote);
+		service.quote(etherTo("LTC.LTC", ltc));
+		net.a.moreVaults.clear();
+		net.a.moreVaults.add(new String[] {INACTIVE, "BTC", ThorFake.BTC_OTHER,
+				null});
+		reason(SwapException.Reason.DESTINATION_NETWORK, () -> service.quote(
+				etherTo(ThorAsset.BTC.pool(), ThorFake.BTC_OTHER)));
+		service.quoteBitcoin(bitcoinTo("DOGE.DOGE", doge));
+	}
+
+	@Test
+	public void theSavedStateSetsGiveTheOfferedListThroughTheService()
+			throws Exception {
+		for (String set : new String[] {"s1", "s2", "s3"}) {
+			ThorLiveAnswersTest.Saved saved = new ThorLiveAnswersTest.Saved(set);
+			live = saved;
+			List<SwapAsset> offered = service.destinations(rig.walletId());
+			assertEquals(set, 25, offered.size());
+			assertEquals(set, ThorAsset.BTC, offered.get(0).own);
+			assertEquals(set, 10, saved.urls.size());
+			for (String url : saved.urls) {
+				assertFalse(url, url.contains("/thorname/"));
+				assertFalse(url, url.contains("/quote/"));
+			}
+		}
+		live = null;
+		assertTrue(sleeps.isEmpty());
+		assertTrue(brief.isEmpty());
 	}
 }

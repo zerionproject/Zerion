@@ -24,6 +24,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 public class TorHttpAnswerTest {
 
@@ -36,6 +37,8 @@ public class TorHttpAnswerTest {
 
 	private ServerSocket server;
 	private volatile byte[] response = new byte[0];
+	private volatile long handshakeGapMs;
+	private volatile boolean silent;
 	private final List<String> credentials = new CopyOnWriteArrayList<>();
 	private final List<String> requestLines = new CopyOnWriteArrayList<>();
 
@@ -77,25 +80,48 @@ public class TorHttpAnswerTest {
 		DataInputStream in = new DataInputStream(s.getInputStream());
 		OutputStream out = s.getOutputStream();
 		in.readFully(new byte[3]);
-		out.write(new byte[] {5, 2});
+		slowly(out, new byte[] {5, 2});
 		in.readUnsignedByte();
 		String user = new String(read(in, in.readUnsignedByte()),
 				StandardCharsets.US_ASCII);
 		String pass = new String(read(in, in.readUnsignedByte()),
 				StandardCharsets.US_ASCII);
 		credentials.add(user + "/" + pass);
-		out.write(new byte[] {1, 0});
+		slowly(out, new byte[] {1, 0});
 		in.readFully(new byte[4]);
 		read(in, in.readUnsignedByte());
 		in.readUnsignedShort();
-		out.write(new byte[] {5, 0, 0, 1, 0, 0, 0, 0, 0, 0});
+		slowly(out, new byte[] {5, 0, 0, 1, 0, 0, 0, 0, 0, 0});
 		ByteArrayOutputStream request = new ByteArrayOutputStream();
 		while (!request.toString("ISO-8859-1").endsWith("\r\n\r\n")) {
 			request.write(in.readUnsignedByte());
 		}
 		requestLines.add(request.toString("ISO-8859-1").split("\r\n")[0]);
+		if (silent) {
+			while (in.read() != -1) {
+				request.reset();
+			}
+			return;
+		}
 		out.write(response);
 		out.flush();
+	}
+
+	private void slowly(OutputStream out, byte[] bytes) throws IOException {
+		long gap = handshakeGapMs;
+		if (gap == 0) {
+			out.write(bytes);
+			return;
+		}
+		for (byte b : bytes) {
+			try {
+				Thread.sleep(gap);
+			} catch (InterruptedException e) {
+				throw new IOException(e);
+			}
+			out.write(b);
+			out.flush();
+		}
 	}
 
 	private static byte[] read(DataInputStream in, int n) throws IOException {
@@ -141,6 +167,61 @@ public class TorHttpAnswerTest {
 		assertNotNull(missing);
 		assertEquals(404, missing.status);
 		assertEquals(REFUSAL, missing.body);
+	}
+
+	@Test
+	public void aBriefReadGivesTheSameAnswerOverTheSameCircuit() {
+		String url = "http://" + ONION + "/thorname/x";
+		response = bytes(json("200 OK", "{\"a\":1}"));
+		TorHttp.Answer ok = TorHttp.getAnswerWithin(url, PORT, TAG, 15_000);
+		assertNotNull(ok);
+		assertEquals(200, ok.status);
+		assertEquals("{\"a\":1}", ok.body);
+		assertEquals(Collections.singletonList("zw-" + TAG + "/" + TAG),
+				credentials);
+		assertEquals(Collections.singletonList("GET /thorname/x HTTP/1.0"),
+				requestLines);
+		response = bytes(json("404 Not Found", REFUSAL));
+		TorHttp.Answer missing = TorHttp.getAnswerWithin(url, PORT, TAG, 15_000);
+		assertNotNull(missing);
+		assertEquals(404, missing.status);
+		assertEquals(REFUSAL, missing.body);
+		assertNull(TorHttp.getAnswerWithin(url, 0, TAG, 15_000));
+		assertNull(TorHttp.getAnswerWithin(url, PORT, TAG, 0));
+		assertNull(TorHttp.getAnswerWithin(url, PORT, TAG, -5));
+		assertNull(TorHttp.getAnswerWithin(url, PORT, TAG,
+				TorHttp.READ_TIMEOUT_MS + 1));
+		assertNull(TorHttp.getAnswerWithin("http://example.org/x", PORT, TAG,
+				15_000));
+		assertNull(TorHttp.getAnswerWithin("ftp://" + ONION + "/x", PORT, TAG,
+				15_000));
+		assertEquals(2, requestLines.size());
+		response = bytes("HTTP/1.1 400 Bad Request\r\n"
+				+ "Transfer-Encoding: chunked\r\n\r\n2\r\n{}\r\n0\r\n\r\n");
+		assertNull(TorHttp.getAnswerWithin(url, PORT, TAG, 15_000));
+	}
+
+	@Test
+	public void aBriefReadGivesUpAtItsLimitHoweverTheOtherSideStalls() {
+		String url = "http://" + ONION + "/thorname/x";
+		response = bytes(json("200 OK", "{\"a\":1}"));
+		handshakeGapMs = 250;
+		long start = System.nanoTime();
+		assertNull(TorHttp.getAnswerWithin(url, PORT, TAG, 900));
+		long slow = (System.nanoTime() - start) / 1_000_000L;
+		assertTrue("took " + slow, slow >= 800 && slow < 3_000);
+		handshakeGapMs = 0;
+
+		silent = true;
+		start = System.nanoTime();
+		assertNull(TorHttp.getAnswerWithin(url, PORT, TAG, 600));
+		long quiet = (System.nanoTime() - start) / 1_000_000L;
+		assertTrue("took " + quiet, quiet >= 500 && quiet < 3_000);
+		silent = false;
+
+		TorHttp.Answer after = TorHttp.getAnswerWithin(url, PORT, TAG, 15_000);
+		assertNotNull(after);
+		assertEquals(200, after.status);
 	}
 
 	@Test

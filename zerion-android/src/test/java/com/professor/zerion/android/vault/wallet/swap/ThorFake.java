@@ -25,6 +25,10 @@ final class ThorFake implements ThorClient.Reader {
 	static final String ROUTER = EthAddressGuard.ROUTER_V4_1.toLowerCase(Locale.ROOT);
 	static final String BTC_VAULT = "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu";
 	static final String BTC_OTHER = "bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g";
+	static final String VAULT_KEY = "thorpub1addwnpepq0vaultkeyofthefakenode"
+			+ "0000000000000000000000000000001";
+	static final String OTHER_KEY = "thorpub1addwnpepq0vaultkeyofthefakenode"
+			+ "0000000000000000000000000000002";
 	static final long NOW = 1_765_800_000L;
 	static final String REFUSAL = "{\"code\":3,\"message\":\"failed to "
 			+ "simulate swap: invalid request\",\"details\":[]}";
@@ -102,7 +106,7 @@ final class ThorFake implements ThorClient.Reader {
 		long nameExpiry = 5_000_000L;
 		boolean nameDown;
 		@Nullable
-		String vaultKey;
+		String vaultKey = VAULT_KEY;
 
 		BigInteger feeTotal() {
 			return feeAffiliate.add(feeOutbound).add(feeLiquidity);
@@ -328,7 +332,8 @@ final class ThorFake implements ThorClient.Reader {
 				? ThorVaults.RETIRING
 				: ThorVaults.ACTIVE) + "\",\"addresses\":[{\"chain\":\"BTC\","
 				+ "\"address\":\"" + n.btcVault + "\"}]},"
-				+ "{\"status\":\"" + ThorVaults.ACTIVE + "\",\"addresses\":"
+				+ "{\"pub_key\":\"" + OTHER_KEY + "\",\"status\":\""
+				+ ThorVaults.ACTIVE + "\",\"addresses\":"
 				+ "[{\"chain\":\"ETH\",\"address\":"
 				+ "\"0x0000000000000000000000000000000000000abc\"}]}"
 				+ moreVaults(n) + "]";
@@ -337,7 +342,12 @@ final class ThorFake implements ThorClient.Reader {
 	private static String moreVaults(Node n) {
 		StringBuilder sb = new StringBuilder();
 		for (String[] v : n.moreVaults) {
-			sb.append(",{\"status\":\"").append(v[0])
+			sb.append(",{");
+			if (v.length < 4 || v[3] != null) {
+				sb.append("\"pub_key\":\"").append(v.length < 4 ? OTHER_KEY
+						: v[3]).append("\",");
+			}
+			sb.append("\"status\":\"").append(v[0])
 					.append("\",\"addresses\":[{\"chain\":\"").append(v[1])
 					.append("\",\"address\":\"").append(v[2]).append("\"}]}");
 		}

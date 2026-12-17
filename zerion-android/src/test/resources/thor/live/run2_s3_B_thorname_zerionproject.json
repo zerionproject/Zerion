@@ -1,0 +1,14 @@
+{
+  "name": "zerionproject",
+  "expire_block_height": 39647149,
+  "owner": "thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw",
+  "preferred_asset": "ETH.DAI-0X6B175474E89094C44DA98B954EEDEAC495271D0F",
+  "preferred_asset_swap_threshold_rune": "11208003600",
+  "affiliate_collector_rune": "0",
+  "aliases": [
+    {
+      "chain": "ETH",
+      "address": "0xfd382f6d819a2cefbbe7396b7f5ac888b460ffd5"
+    }
+  ]
+}

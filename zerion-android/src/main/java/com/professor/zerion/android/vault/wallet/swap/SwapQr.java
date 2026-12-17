@@ -2,10 +2,7 @@ package com.professor.zerion.android.vault.wallet.swap;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Locale;
-import java.util.Set;
 import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
@@ -16,8 +13,9 @@ public final class SwapQr {
 	public static final int MAX_LENGTH = 1024;
 	private static final Pattern PLAIN = Pattern.compile("^[0-9A-Za-z]{1,110}$");
 	private static final Pattern CHAIN_ID = Pattern.compile("^[0-9]{1,12}$");
-	private static final Set<String> TAG_KEYS = new HashSet<>(Arrays.asList(
-			"dt", "tag", "memo", "memoid", "destinationtag", "desttag"));
+	private static final String TAG_PART = "tag";
+	private static final String MEMO_PART = "memo";
+	private static final String SHORT_TAG_KEY = "dt";
 	private static final String HEX = "0123456789abcdefABCDEF";
 
 	public enum Kind {
@@ -81,7 +79,10 @@ public final class SwapQr {
 			if (eq <= 0) return null;
 			String key = plainKey(part.substring(0, eq));
 			if (key == null || key.isEmpty()) return null;
-			if (TAG_KEYS.contains(key)) found = true;
+			if (key.contains(MEMO_PART) || key.contains(TAG_PART)
+					|| key.equals(SHORT_TAG_KEY)) {
+				found = true;
+			}
 		}
 		return found;
 	}

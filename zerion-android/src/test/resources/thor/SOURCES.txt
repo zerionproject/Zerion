@@ -134,3 +134,223 @@ file: live/q_423_A.json
 copy: saved answer of /thorchain/quote/swap, source A, HTTP 200, BTC.BTC to XRP.XRP, fee to the name, unchanged
 fetched: 2026-12-17
 sha256: 4365ce5764477e726ed7ef8a404ba0181a1bc4bb7279363faca59d8baf8440a4
+
+file: live/run2_s1_A_inbound_addresses.json
+copy: saved answer of /thorchain/inbound_addresses, source A, second run, state set s1, unchanged
+fetched: 2026-12-17
+sha256: c3b7dea1cffa8202e122aa0a839d83997c78d0c8f75f92ecdee6aeed5cd7a2fe
+
+file: live/run2_s1_A_mimir.json
+copy: saved answer of /thorchain/mimir, source A, second run, state set s1, unchanged
+fetched: 2026-12-17
+sha256: 61a26b1a445f468cbee109a2358eddceed56107254656e0e3a43e49558bebb4a
+
+file: live/run2_s1_A_lastblock.json
+copy: saved answer of /thorchain/lastblock, source A, second run, state set s1, unchanged
+fetched: 2026-12-17
+sha256: 9ca61d674f58303e0ca131aabc202983538156919642b22f63242a0277aefc71
+
+file: live/run2_s1_A_vaults_asgard.json
+copy: saved answer of /thorchain/vaults/asgard, source A, second run, state set s1, unchanged
+fetched: 2026-12-17
+sha256: 432af60ab59687e2d2d73bf97b475baf0e23dca9a9441ea8238afc9b27bf550a
+
+file: live/run2_s1_A_pools.json
+copy: saved answer of /thorchain/pools, source A, second run, state set s1, unchanged
+fetched: 2026-12-17
+sha256: 3f18779ed46649828723db43588785dc041f7b5bb835fd1670df385a2e1cd020
+
+file: live/run2_s1_A_thorname_zerionproject.json
+copy: saved answer of /thorchain/thorname/zerionproject, source A, second run, state set s1, unchanged
+fetched: 2026-12-17
+sha256: cda70114d4dd802f69fb14777a60d0ea752f57646456d7c9da50455d814c2b98
+
+file: live/run2_s1_B_inbound_addresses.json
+copy: saved answer of /thorchain/inbound_addresses, source B, second run, state set s1, unchanged
+fetched: 2026-12-17
+sha256: 1c54cae58b1614f29e51660d70ed26a0c9bbec4987ab5b079b062b159cd880ba
+
+file: live/run2_s1_B_mimir.json
+copy: saved answer of /thorchain/mimir, source B, second run, state set s1, unchanged
+fetched: 2026-12-17
+sha256: e34a6d5d06523b004343e143454b5c2993c32d09412cb9cca86408f188019734
+
+file: live/run2_s1_B_lastblock.json
+copy: saved answer of /thorchain/lastblock, source B, second run, state set s1, unchanged
+fetched: 2026-12-17
+sha256: 5a24f5f59f829726481cf874997f3530866fbce050760d4ecd93cc0b07142dec
+
+file: live/run2_s1_B_vaults_asgard.json
+copy: saved answer of /thorchain/vaults/asgard, source B, second run, state set s1, unchanged
+fetched: 2026-12-17
+sha256: 67cad6c32734c00e50fd4df5fce7fcb04fef23955c534afe1bda21e6cb49deca
+
+file: live/run2_s1_B_pools.json
+copy: saved answer of /thorchain/pools, source B, second run, state set s1, unchanged
+fetched: 2026-12-17
+sha256: fb92604e79010e21818635f9ebd3669179b1bb26ba892c9586bca7fb03956615
+
+file: live/run2_s1_B_thorname_zerionproject.json
+copy: saved answer of /thorchain/thorname/zerionproject, source B, second run, state set s1, unchanged
+fetched: 2026-12-17
+sha256: b7d7fa159e168c0b528d22a202cc56fe99983607849b8eb35d6b3252cdd33957
+
+file: live/run2_s2_A_inbound_addresses.json
+copy: saved answer of /thorchain/inbound_addresses, source A, second run, state set s2, unchanged
+fetched: 2026-12-17
+sha256: decda8506134500f35a2596c514bf1007e879de4387cc5437d93c1aaa6ea0c80
+
+file: live/run2_s2_A_mimir.json
+copy: saved answer of /thorchain/mimir, source A, second run, state set s2, unchanged
+fetched: 2026-12-17
+sha256: ad31753397cccba0a160ceb1c10f2ff635e183849fa9016092695a15ede457ff
+
+file: live/run2_s2_A_lastblock.json
+copy: saved answer of /thorchain/lastblock, source A, second run, state set s2, unchanged
+fetched: 2026-12-17
+sha256: 65dfe1d429966f8386e135e5e96724eda3239ae816bad4e936c0e04fa964ce23
+
+file: live/run2_s2_A_vaults_asgard.json
+copy: saved answer of /thorchain/vaults/asgard, source A, second run, state set s2, unchanged
+fetched: 2026-12-17
+sha256: f793ab0ce6f6be0934616b69e95f2a27bb08153feba3ce49b9f49615a0fc5d68
+
+file: live/run2_s2_A_pools.json
+copy: saved answer of /thorchain/pools, source A, second run, state set s2, unchanged
+fetched: 2026-12-17
+sha256: 004a905c581575b9f257bd3ab05c793e786782a88d19e7d568999bec6c76b2d8
+
+file: live/run2_s2_A_thorname_zerionproject.json
+copy: saved answer of /thorchain/thorname/zerionproject, source A, second run, state set s2, unchanged
+fetched: 2026-12-17
+sha256: 13144d42f599af98796e38488c4b7133a3e81431d68a7fa92825ee0f2d9bdd2d
+
+file: live/run2_s2_B_inbound_addresses.json
+copy: saved answer of /thorchain/inbound_addresses, source B, second run, state set s2, unchanged
+fetched: 2026-12-17
+sha256: decda8506134500f35a2596c514bf1007e879de4387cc5437d93c1aaa6ea0c80
+
+file: live/run2_s2_B_mimir.json
+copy: saved answer of /thorchain/mimir, source B, second run, state set s2, unchanged
+fetched: 2026-12-17
+sha256: c3169cd91ac3834c0231b8319d3c7382ee482479354a69cf8c2ba720ac747669
+
+file: live/run2_s2_B_lastblock.json
+copy: saved answer of /thorchain/lastblock, source B, second run, state set s2, unchanged
+fetched: 2026-12-17
+sha256: 60012b8eb244824a51bd7ae59611ed3452b25468c180752c564ec83ebc705245
+
+file: live/run2_s2_B_vaults_asgard.json
+copy: saved answer of /thorchain/vaults/asgard, source B, second run, state set s2, unchanged
+fetched: 2026-12-17
+sha256: 86bf2ff1d38b785001e3098bf16989ca7a25e2bc8b85acbc6f963586cd9f69b9
+
+file: live/run2_s2_B_pools.json
+copy: saved answer of /thorchain/pools, source B, second run, state set s2, unchanged
+fetched: 2026-12-17
+sha256: 281f9af9ceaede92dd06e9527c9556f026c249afdad27b6ee724fb25a5992781
+
+file: live/run2_s2_B_thorname_zerionproject.json
+copy: saved answer of /thorchain/thorname/zerionproject, source B, second run, state set s2, unchanged
+fetched: 2026-12-17
+sha256: 13144d42f599af98796e38488c4b7133a3e81431d68a7fa92825ee0f2d9bdd2d
+
+file: live/run2_s3_A_inbound_addresses.json
+copy: saved answer of /thorchain/inbound_addresses, source A, second run, state set s3, unchanged
+fetched: 2026-12-17
+sha256: a06ec18aebf2969553a759ea9c636a48e20013f4fde2d009d71d3e28cf5ebc54
+
+file: live/run2_s3_A_mimir.json
+copy: saved answer of /thorchain/mimir, source A, second run, state set s3, unchanged
+fetched: 2026-12-17
+sha256: ad31753397cccba0a160ceb1c10f2ff635e183849fa9016092695a15ede457ff
+
+file: live/run2_s3_A_lastblock.json
+copy: saved answer of /thorchain/lastblock, source A, second run, state set s3, unchanged
+fetched: 2026-12-17
+sha256: 33594bde21d48a7091ecd1e0741ee8b666f5a968fd7a8eaccbdac4a3b156eb52
+
+file: live/run2_s3_A_vaults_asgard.json
+copy: saved answer of /thorchain/vaults/asgard, source A, second run, state set s3, unchanged
+fetched: 2026-12-17
+sha256: 74f9d9549b2d36439f59e5b2700a77b7ad554312bb3af79a6799c4a740441a2c
+
+file: live/run2_s3_A_pools.json
+copy: saved answer of /thorchain/pools, source A, second run, state set s3, unchanged
+fetched: 2026-12-17
+sha256: 533c05670d705ab7241a5b686df3618f0f7c2f04077560c605981fee200401c4
+
+file: live/run2_s3_A_thorname_zerionproject.json
+copy: saved answer of /thorchain/thorname/zerionproject, source A, second run, state set s3, unchanged
+fetched: 2026-12-17
+sha256: 13144d42f599af98796e38488c4b7133a3e81431d68a7fa92825ee0f2d9bdd2d
+
+file: live/run2_s3_B_inbound_addresses.json
+copy: saved answer of /thorchain/inbound_addresses, source B, second run, state set s3, unchanged
+fetched: 2026-12-17
+sha256: c1a736860fe85b460617e3a698f2d45a01f1dbfea3764b935a317d6069fa91e8
+
+file: live/run2_s3_B_mimir.json
+copy: saved answer of /thorchain/mimir, source B, second run, state set s3, unchanged
+fetched: 2026-12-17
+sha256: 8203f7bd8d74c027680425438416eca1203db9d49641e2ffe21afa08cf6f40d8
+
+file: live/run2_s3_B_lastblock.json
+copy: saved answer of /thorchain/lastblock, source B, second run, state set s3, unchanged
+fetched: 2026-12-17
+sha256: ef0d67c074e83f978a12c9459684a5b547e232ffdddfb1f3bfc1ab707ea7a6b0
+
+file: live/run2_s3_B_vaults_asgard.json
+copy: saved answer of /thorchain/vaults/asgard, source B, second run, state set s3, unchanged
+fetched: 2026-12-17
+sha256: ae0eb73f673f53ddddfd479030db36d0f0c4d9f2cad69f81dab3e3787f2a7dc6
+
+file: live/run2_s3_B_pools.json
+copy: saved answer of /thorchain/pools, source B, second run, state set s3, unchanged
+fetched: 2026-12-17
+sha256: 4e48a45162a592d05d806faec091b0afc79b315a70c838f37a845515141ca05e
+
+file: live/run2_s3_B_thorname_zerionproject.json
+copy: saved answer of /thorchain/thorname/zerionproject, source B, second run, state set s3, unchanged
+fetched: 2026-12-17
+sha256: 081f45a6397ff941ba6ea7d04d63d5f305a52a01f99e0ee1d0c500e92ea847c8
+
+file: live/run2_hs_1_A_lastblock.json
+copy: saved answer of /thorchain/lastblock, source A, second run, height sample 1, unchanged
+fetched: 2026-12-17
+sha256: 253961a46830e76a825cb9091b3302ae3ed63439657417db61aed5c9115b0160
+
+file: live/run2_hs_1_B_lastblock.json
+copy: saved answer of /thorchain/lastblock, source B, second run, height sample 1, unchanged
+fetched: 2026-12-17
+sha256: 253961a46830e76a825cb9091b3302ae3ed63439657417db61aed5c9115b0160
+
+file: live/run2_hs_2_A_lastblock.json
+copy: saved answer of /thorchain/lastblock, source A, second run, height sample 2, unchanged
+fetched: 2026-12-17
+sha256: 4b52f07f48966e2cb1dba579439045ef8e67cd434c30ede6db42625968428757
+
+file: live/run2_hs_2_B_lastblock.json
+copy: saved answer of /thorchain/lastblock, source B, second run, height sample 2, unchanged
+fetched: 2026-12-17
+sha256: 4b52f07f48966e2cb1dba579439045ef8e67cd434c30ede6db42625968428757
+
+file: live/run2_hs_3_A_lastblock.json
+copy: saved answer of /thorchain/lastblock, source A, second run, height sample 3, unchanged
+fetched: 2026-12-17
+sha256: 5cf37c32550be5b62a64350df950a930bd9f31fe2bfe753bb79258e0fc447ba5
+
+file: live/run2_hs_3_B_lastblock.json
+copy: saved answer of /thorchain/lastblock, source B, second run, height sample 3, unchanged
+fetched: 2026-12-17
+sha256: 3bd1d10d54e3e385e377c2ae3173eae48c7023b1aa11b6297aedee1dab753a63
+
+file: live/run2_hs_4_A_lastblock.json
+copy: saved answer of /thorchain/lastblock, source A, second run, height sample 4, unchanged
+fetched: 2026-12-17
+sha256: 3bd1d10d54e3e385e377c2ae3173eae48c7023b1aa11b6297aedee1dab753a63
+
+file: live/run2_hs_4_B_lastblock.json
+copy: saved answer of /thorchain/lastblock, source B, second run, height sample 4, unchanged
+fetched: 2026-12-17
+sha256: 3bd1d10d54e3e385e377c2ae3173eae48c7023b1aa11b6297aedee1dab753a63

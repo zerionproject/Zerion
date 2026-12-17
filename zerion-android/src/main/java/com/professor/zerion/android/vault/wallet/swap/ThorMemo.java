@@ -121,6 +121,20 @@ public final class ThorMemo {
 		}
 	}
 
+	public static boolean carries(ThorAsset from, SwapAsset to,
+			SwapAddress.Checked target, ThorAffiliate.Fee affiliate,
+			List<String> pools) {
+		try {
+			ThorMemo with = build(from, to, target, LONGEST_LIMIT, affiliate,
+					pools);
+			ThorMemo without = build(from, to, target, LONGEST_LIMIT, null,
+					pools);
+			return with.assetField.equals(without.assetField);
+		} catch (SwapException e) {
+			return false;
+		}
+	}
+
 	public static void requireRoom(ThorAsset from, SwapAsset to,
 			SwapAddress.Checked target, @Nullable ThorAffiliate.Fee affiliate,
 			List<String> pools) throws SwapException {

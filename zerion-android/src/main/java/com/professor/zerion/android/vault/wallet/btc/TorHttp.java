@@ -122,6 +122,39 @@ public final class TorHttp {
 	}
 
 	@Nullable
+	public static Answer getAnswerWithin(String url, int socksPort,
+			String isolationTag, int limitMs) {
+		if (socksPort <= 0 || limitMs <= 0 || limitMs > READ_TIMEOUT_MS) {
+			return null;
+		}
+		Target target = parseUrl(url);
+		if (target == null) return null;
+		Socket socket;
+		try {
+			socket = com.professor.zerion.android.vault.net.TorSockets.open(
+					socksPort, limitMs);
+		} catch (IOException e) {
+			return null;
+		}
+		ScheduledFuture<?> deadline = DEADLINES.schedule(
+				() -> closeQuietly(socket), limitMs, TimeUnit.MILLISECONDS);
+		try {
+			socket.setSoTimeout(limitMs);
+			TorSocks.connect(socket, target.host, target.port,
+					"zw-" + isolationTag, isolationTag);
+			int[] status = new int[1];
+			String body = exchange(socket, target, null, MAX_BODY, limitMs,
+					limitMs, null, status);
+			return body == null ? null : new Answer(status[0], body);
+		} catch (Throwable e) {
+			return null;
+		} finally {
+			deadline.cancel(false);
+			closeQuietly(socket);
+		}
+	}
+
+	@Nullable
 	public static String postJson(String url, String body, int socksPort,
 			String isolationTag) {
 		return postJson(url, body, socksPort, isolationTag, POST_MAX_BODY);
