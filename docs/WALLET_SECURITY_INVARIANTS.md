@@ -254,12 +254,13 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
 
 2. **No swap during a halt.** Both nodes must show the chain's inbound address
    neither halted nor paused, and no global, trading, chain, signing or
-   solvency halt in mimir.
+   solvency halt in mimir, a solvency halt of one vault for that chain
+   included. The state is read and checked before any quote is requested.
 
 3. **Vault and router.** The inbound vault must be an active (not retiring)
-   vault on both nodes and have no code on Ethereum. The router must be the
-   same in both quotes and both inbound records, be on the allowlist and have
-   the pinned code hash.
+   vault on both nodes, not marked compromised in mimir on either node, and
+   have no code on Ethereum. The router must be the same in both quotes and
+   both inbound records, be on the allowlist and have the pinned code hash.
 
 4. **Agreement and limit.** The two expected outputs are within 150 basis
    points; the memo is built on the phone from the lower one minus the chosen
@@ -275,11 +276,20 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
    back to the exact vault, asset, amount, memo, expiry and value before
    authorization.
 
-7. **Fee as shown.** An Ethereum-origin swap carries exactly 50 basis points to
-   the fixed THORChain fee address, the quoted affiliate fee must be above 0
-   and at most 1.1 times that share, and the review shows the worst-case
-   minimum after that fee. A Bitcoin-origin swap carries no fee while no
-   THORName is set.
+7. **Fee as shown, receiver as checked.** A swap with a fee carries exactly 50
+   basis points, the quoted affiliate fee must be above 0 and at most 1.1
+   times that share, and the review shows the worst-case minimum after that
+   fee. The receiver is the THORName `zerionproject` only when both nodes
+   have just resolved it, with equal answers, to the pinned owner
+   `thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw` and with at least 100,800
+   blocks left before it expires; the lookup uses the same two nodes and
+   isolation tags as the quote. Otherwise an Ethereum-origin swap carries the
+   pinned address `thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs` and a
+   Bitcoin-origin swap carries no fee, as it does when the memo with the name
+   does not fit in 80 bytes. The fee never blocks a swap. The choice is made
+   before the review; a node memo must carry exactly the chosen receiver and
+   share; and when the name check at confirm or at the Bitcoin recheck would
+   lead to another choice, the step is refused and nothing is signed.
 
 8. **One swap at a time per wallet.** A swap is refused while any earlier
    transaction of the source wallet is unmined.
@@ -288,10 +298,12 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
    is written before the deposit is sent, and confirm re-reads both nodes
    (same endpoints, heights advanced and within 2, vault and router unchanged,
    both chains running, both pools `Available` and not `trading_halted`, the
-   destination not an address of the network) before it authorizes.
+   same fee receiver by the name check, the destination not an address of the
+   network) before it authorizes.
 
-10. **A Bitcoin deposit is one fixed payment.** It pays the vault that both
-    nodes list as the active Bitcoin inbound address, carries the memo in one
+10. **A Bitcoin deposit is one fixed payment.** It pays a quoted vault that
+    both nodes list as an active Bitcoin vault (never a retiring or inactive
+    one, never one marked compromised), carries the memo in one
     `OP_RETURN` output of at most 80 bytes, uses confirmed coins only and
     signals no replacement (sequence `0xfffffffe`). It pays at least the higher
     of both nodes' quoted and inbound fee rates, which must be at most 100
@@ -319,8 +331,14 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
     before any request leaves the phone and again when the memo is built:
     version bytes, lengths, prefixes and checksums per chain, ASCII only, no
     address of another chain, no zero address, no pinned router or token
-    contract. Case-sensitive forms reach the memo byte for byte. A text that
-    cannot be checked is refused; there is no fallback that passes it on.
+    contract, no module account of the network on THORChain, and on Solana
+    only a point on the Ed25519 curve that is not a pinned program or token
+    mint id. Case-sensitive forms reach the memo byte for byte. A text that
+    cannot be checked is refused; there is no fallback that passes it on. An
+    EVM address without a checksum needs the user's explicit confirmation
+    before each quote. An entered Ethereum address that has code is refused
+    when the swap pays from an Ethereum wallet; where the code cannot be read
+    the review says so.
 
 14. **The memo maps back exactly.** `ThorMemoParser.verifyOwn` reads the built
     memo back and requires the same asset, the same destination string, the
@@ -338,8 +356,10 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
 16. **A scanned code gives an address and nothing else.** `SwapQr` accepts a
     bare address or a URI of the chosen chain whose address passes the chain's
     check; it refuses other schemes, other chain ids, paths and codes that ask
-    for a memo or tag, and never reads an amount. The clipboard is read only on
-    the user's tap.
+    for a memo or tag, also when the key is hidden by escapes, spaces or
+    dashes, and a query that is not `key=value` pairs. It never reads an
+    amount. Pasted text goes through the same reader and is never cut. The
+    clipboard is read only on the user's tap.
 
 17. **An entered address is shown whole and named as entered.** The review
     shows the asset with its chain, a token's full pool identifier and the
@@ -347,7 +367,13 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
     the warning that the payout cannot be brought back. For such a swap the
     history says that the network sent the payout, not that it arrived.
 
-18. **In-app swaps are unchanged.** For a swap into one of the user's own
-    wallets the memo, the swap fingerprint and the journal bytes are the same
-    as before; a journal is written in the wider format only when it holds a
-    record that needs it, and both formats are read.
+18. **In-app swaps keep their form.** For a swap into one of the user's own
+    wallets the memo, the swap fingerprint and the journal bytes are built as
+    before, and only the affiliate field of the memo and of the fingerprint
+    follows invariant 7; a journal is written in the wider format only when it
+    holds a record that needs it, and both formats are read.
+
+19. **A refusal by the network is said as one.** A quote that both nodes
+    refuse ends the swap with a plain message and nothing sent; a refusal by
+    one node only is a disagreement. The node's text is never shown and never
+    decides anything.
