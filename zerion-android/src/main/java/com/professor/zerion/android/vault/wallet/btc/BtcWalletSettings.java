@@ -43,8 +43,10 @@ public final class BtcWalletSettings {
 	public static final String DEFAULT_CURRENCY = "USD";
 
 	private static final long PENDING_RETENTION_MS = 7L * 24 * 3600 * 1000;
+	static final String TX_TIMES = "txt";
+	static final int MAX_TX_TIMES = 1000;
 	private static final String[] WALLET_SECTIONS =
-			{"privacy", "recv", "chg", "pending", "btc", "fee"};
+			{"privacy", "recv", "chg", "pending", "btc", "fee", TX_TIMES};
 
 	private final WalletStore store;
 
@@ -189,6 +191,170 @@ public final class BtcWalletSettings {
 			}
 		} catch (Throwable ignored) {
 		}
+	}
+
+	public static final class TxTimes {
+
+		public static final TxTimes NONE = new TxTimes(
+				new java.util.HashMap<>(), new java.util.HashMap<>());
+
+		private final Map<Integer, Long> blocks;
+		private final Map<String, Long> seen;
+
+		TxTimes(Map<Integer, Long> blocks, Map<String, Long> seen) {
+			this.blocks = java.util.Collections.unmodifiableMap(
+					new java.util.HashMap<>(blocks));
+			this.seen = java.util.Collections.unmodifiableMap(
+					new java.util.HashMap<>(seen));
+		}
+
+		public long blockTime(int height) {
+			Long t = blocks.get(height);
+			return t == null ? 0L : t;
+		}
+
+		public long firstSeen(String txid) {
+			Long t = seen.get(txid);
+			return t == null ? 0L : t;
+		}
+
+		public Map<Integer, Long> blocks() {
+			return blocks;
+		}
+
+		public Map<String, Long> seen() {
+			return seen;
+		}
+
+		public int blockCount() {
+			return blocks.size();
+		}
+
+		public int seenCount() {
+			return seen.size();
+		}
+	}
+
+	public TxTimes txTimes(String walletId) {
+		try {
+			return parseTxTimes(timesOf(read(), walletId));
+		} catch (Throwable ignored) {
+			return TxTimes.NONE;
+		}
+	}
+
+	@Nullable
+	private static JSONObject timesOf(JSONObject root, String walletId) {
+		JSONObject all = root.optJSONObject(TX_TIMES);
+		return all == null ? null : all.optJSONObject(walletId);
+	}
+
+	private static TxTimes parseTxTimes(@Nullable JSONObject w) {
+		if (w == null) return TxTimes.NONE;
+		Map<Integer, Long> blocks = new java.util.HashMap<>();
+		Map<String, Long> seen = new java.util.HashMap<>();
+		JSONObject b = w.optJSONObject("b");
+		if (b != null) {
+			java.util.Iterator<String> keys = b.keys();
+			while (keys.hasNext()) {
+				String k = keys.next();
+				long t = b.optLong(k, 0L);
+				try {
+					int height = Integer.parseInt(k);
+					if (height > 0 && t > 0) blocks.put(height, t);
+				} catch (NumberFormatException ignored) {
+				}
+			}
+		}
+		JSONObject sn = w.optJSONObject("s");
+		if (sn != null) {
+			java.util.Iterator<String> keys = sn.keys();
+			while (keys.hasNext()) {
+				String k = keys.next();
+				long t = sn.optLong(k, 0L);
+				if (t > 0) seen.put(k, t);
+			}
+		}
+		return new TxTimes(blocks, seen);
+	}
+
+	public TxTimes rememberBlockTime(String walletId, int height,
+			long seconds) {
+		if (height <= 0 || seconds <= 0) return txTimes(walletId);
+		try {
+			synchronized (store.settingsLock) {
+				JSONObject o = read();
+				TxTimes now = parseTxTimes(timesOf(o, walletId));
+				if (now.blockTime(height) == seconds) return now;
+				Map<Integer, Long> blocks = new java.util.TreeMap<>(now.blocks);
+				blocks.put(height, seconds);
+				while (blocks.size() > MAX_TX_TIMES) {
+					blocks.remove(blocks.keySet().iterator().next());
+				}
+				TxTimes next = new TxTimes(blocks, now.seen);
+				writeTxTimes(o, walletId, next);
+				return next;
+			}
+		} catch (Throwable ignored) {
+			return txTimes(walletId);
+		}
+	}
+
+	public TxTimes noteUnconfirmed(String walletId, Set<String> unconfirmed,
+			Set<Integer> heights, long nowMs) {
+		try {
+			synchronized (store.settingsLock) {
+				JSONObject o = read();
+				TxTimes now = parseTxTimes(timesOf(o, walletId));
+				Map<String, Long> seen = new java.util.HashMap<>();
+				int kept = 0;
+				for (String txid : unconfirmed) {
+					if (kept >= MAX_TX_TIMES) break;
+					long at = now.firstSeen(txid);
+					seen.put(txid, at > 0 ? at : nowMs);
+					kept++;
+				}
+				Map<Integer, Long> blocks = new java.util.HashMap<>();
+				for (Map.Entry<Integer, Long> e : now.blocks.entrySet()) {
+					if (heights.contains(e.getKey())) {
+						blocks.put(e.getKey(), e.getValue());
+					}
+				}
+				if (seen.equals(now.seen) && blocks.equals(now.blocks)) {
+					return now;
+				}
+				TxTimes next = new TxTimes(blocks, seen);
+				writeTxTimes(o, walletId, next);
+				return next;
+			}
+		} catch (Throwable ignored) {
+			return txTimes(walletId);
+		}
+	}
+
+	private void writeTxTimes(JSONObject root, String walletId, TxTimes t)
+			throws Exception {
+		JSONObject all = root.optJSONObject(TX_TIMES);
+		if (all == null) all = new JSONObject();
+		if (t.blocks.isEmpty() && t.seen.isEmpty()) {
+			if (!all.has(walletId)) return;
+			all.remove(walletId);
+		} else {
+			JSONObject b = new JSONObject();
+			for (Map.Entry<Integer, Long> e : t.blocks.entrySet()) {
+				b.put(String.valueOf(e.getKey()), e.getValue().longValue());
+			}
+			JSONObject sn = new JSONObject();
+			for (Map.Entry<String, Long> e : t.seen.entrySet()) {
+				sn.put(e.getKey(), e.getValue().longValue());
+			}
+			JSONObject w = new JSONObject();
+			w.put("b", b);
+			w.put("s", sn);
+			all.put(walletId, w);
+		}
+		root.put(TX_TIMES, all);
+		write(root);
 	}
 
 	public String displayName(String walletId, String fallback) {

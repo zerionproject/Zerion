@@ -751,6 +751,67 @@ public class ElectrumClient implements ElectrumRpc {
 				+ optLong(b, "unconfirmed", -MAX_SAT, MAX_SAT);
 	}
 
+	@Override
+	public long blockTime(int height) throws IOException {
+		if (height <= 0) {
+			throw new IOException("no height");
+		}
+		return parseHeaderTime(call("blockchain.block.header",
+				"[" + height + "]"));
+	}
+
+	static final int HEADER_BYTES = 80;
+	static final long FIRST_BLOCK_TIME = 1231006505L;
+
+	static long parseHeaderTime(String r) throws IOException {
+		Object res = result(r);
+		if (!(res instanceof String)) {
+			throw new IOException("no header");
+		}
+		String hex = ((String) res).trim();
+		if (hex.length() != 2 * HEADER_BYTES) {
+			throw new IOException("bad header");
+		}
+		byte[] raw;
+		try {
+			raw = org.bitcoinj.core.Utils.HEX.decode(hex);
+		} catch (RuntimeException e) {
+			throw new IOException("bad header");
+		}
+		if (raw.length != HEADER_BYTES) {
+			throw new IOException("bad header");
+		}
+		long bits = le32(raw, 72);
+		java.math.BigInteger target;
+		try {
+			target = org.bitcoinj.core.Utils.decodeCompactBits(bits);
+		} catch (RuntimeException e) {
+			throw new IOException("bad header");
+		}
+		if (target.signum() <= 0
+				|| target.compareTo(BtcKeys.PARAMS.getMaxTarget()) > 0) {
+			throw new IOException("bad header");
+		}
+		byte[] hash = org.bitcoinj.core.Sha256Hash.hashTwice(raw);
+		byte[] big = new byte[hash.length];
+		for (int i = 0; i < hash.length; i++) {
+			big[i] = hash[hash.length - 1 - i];
+		}
+		if (new java.math.BigInteger(1, big).compareTo(target) > 0) {
+			throw new IOException("bad header");
+		}
+		long time = le32(raw, 68);
+		if (time < FIRST_BLOCK_TIME) {
+			throw new IOException("bad header");
+		}
+		return time;
+	}
+
+	private static long le32(byte[] b, int at) {
+		return (b[at] & 0xffL) | ((b[at + 1] & 0xffL) << 8)
+				| ((b[at + 2] & 0xffL) << 16) | ((b[at + 3] & 0xffL) << 24);
+	}
+
 	public List<HistItem> getHistory(String scriptHash) throws IOException {
 		return parseHistory(call("blockchain.scripthash.get_history",
 				"[\"" + scriptHash + "\"]"));

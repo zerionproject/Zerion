@@ -484,6 +484,24 @@ public final class EthCrossCheck {
 		}, (a, b) -> a.number == b.number && Arrays.equals(a.hash, b.hash));
 	}
 
+	public Outcome<Long> blockTime(long number) {
+		Outcome<EthRpc.BlockRef> o = all(rpc -> {
+			EthRpc.BlockRef ref = rpc.getBlockByNumber(
+					EthRpc.Block.number(number));
+			if (ref == null || ref.timestamp <= 0) {
+				throw new EthRpc.RpcException(
+						EthRpc.RpcException.Kind.MALFORMED);
+			}
+			return ref;
+		}, (a, b) -> a.number == b.number && Arrays.equals(a.hash, b.hash)
+				&& a.timestamp == b.timestamp);
+		List<Long> per = new ArrayList<>();
+		for (EthRpc.BlockRef r : o.perSource) per.add(r.timestamp);
+		EthRpc.BlockRef agreed = o.value;
+		return new Outcome<>(o.status, agreed == null ? null
+				: agreed.timestamp, per);
+	}
+
 	private void noteFailure(EthRpc rpc, EthRpc.RpcException e) {
 		if (e.kind == EthRpc.RpcException.Kind.TRANSPORT
 				|| e.kind == EthRpc.RpcException.Kind.MALFORMED) {

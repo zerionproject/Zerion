@@ -22,6 +22,10 @@ public interface ElectrumRpc extends Closeable {
 
 	double estimateFeeBtcPerKb(int blocks) throws IOException;
 
+	default long blockTime(int height) throws IOException {
+		throw new IOException("no header");
+	}
+
 	@Override
 	void close();
 
