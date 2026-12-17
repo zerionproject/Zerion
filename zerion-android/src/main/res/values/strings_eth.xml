@@ -331,7 +331,6 @@
 	<string name="eth_swap_error_fees">Swap fees are too high right now.</string>
 	<string name="eth_swap_error_affiliate">The fee in the price does not match. Nothing was sent.</string>
 	<string name="eth_swap_error_memo">The swap instruction could not be confirmed. Nothing was sent.</string>
-	<string name="eth_swap_error_memo_long">The swap instruction is too long for this pair.</string>
 	<string name="eth_swap_error_pool_closed">A pool for this pair is not available.</string>
 	<string name="eth_swap_error_size">This amount is above the limit for one swap.</string>
 	<string name="eth_swap_error_out_of_date">The price is out of date. Get a new price.</string>
@@ -380,4 +379,5 @@
 	<string name="eth_swap_stage_paid_out">Sent out by the swap network</string>
 	<string name="eth_swap_error_destination_network">This address belongs to the swap network. Use an address of a wallet whose keys you hold.</string>
 	<string name="eth_swap_bitcoin_sent_kept">Swap deposit sent. Follow it under Swaps in the Ethereum wallet %1$s.</string>
+	<string name="eth_swap_error_memo_does_not_fit">The swap instruction is too long for this asset and address. Nothing was sent. A swap from Bitcoin holds at most 80 characters, so a shorter address of the same wallet may fit.</string>
 </resources>

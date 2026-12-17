@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">지금은 스왑 수수료가 너무 높습니다.</string>
 	<string name="eth_swap_error_affiliate">가격에 포함된 수수료가 맞지 않습니다. 아무것도 전송되지 않았습니다.</string>
 	<string name="eth_swap_error_memo">스왑 지시문을 확인하지 못했습니다. 아무것도 전송되지 않았습니다.</string>
-	<string name="eth_swap_error_memo_long">이 조합에는 스왑 지시문이 너무 깁니다.</string>
 	<string name="eth_swap_error_pool_closed">이 쌍의 풀 하나를 사용할 수 없습니다.</string>
 	<string name="eth_swap_error_size">이 금액은 한 번의 스왑 한도를 넘습니다.</string>
 	<string name="eth_swap_error_out_of_date">가격이 오래되었습니다. 새 가격을 받으세요.</string>

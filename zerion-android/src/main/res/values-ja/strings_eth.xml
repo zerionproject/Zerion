@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">現在、スワップの手数料が高すぎます。</string>
 	<string name="eth_swap_error_affiliate">価格に含まれる手数料が一致しません。何も送信されていません。</string>
 	<string name="eth_swap_error_memo">スワップの指示を確認できませんでした。何も送信されていません。</string>
-	<string name="eth_swap_error_memo_long">スワップの指示がこの組み合わせには長すぎます。</string>
 	<string name="eth_swap_error_pool_closed">このペアのプールの 1 つが利用できません。</string>
 	<string name="eth_swap_error_size">この金額は 1 回のスワップの上限を超えています。</string>
 	<string name="eth_swap_error_out_of_date">価格が古くなっています。新しい価格を取得してください。</string>

@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">De wisselkosten zijn op dit moment te hoog.</string>
 	<string name="eth_swap_error_affiliate">De kosten in de prijs kloppen niet. Er is niets verzonden.</string>
 	<string name="eth_swap_error_memo">De wisselinstructie kon niet worden bevestigd. Er is niets verzonden.</string>
-	<string name="eth_swap_error_memo_long">De wisselinstructie is te lang voor dit paar.</string>
 	<string name="eth_swap_error_pool_closed">Een pool voor dit paar is niet beschikbaar.</string>
 	<string name="eth_swap_error_size">Dit bedrag ligt boven de limiet voor één wissel.</string>
 	<string name="eth_swap_error_out_of_date">De prijs is verouderd. Haal een nieuwe prijs op.</string>

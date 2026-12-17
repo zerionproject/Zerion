@@ -31,6 +31,7 @@ import static com.professor.zerion.android.vault.wallet.swap.SwapAddressKit.witn
 import static com.professor.zerion.android.vault.wallet.swap.SwapAddressKit.xrp;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -471,6 +472,36 @@ public class SwapAddressTest {
 				if (other == own || (own.evm() && other.evm())) continue;
 				refused(other, address);
 			}
+		}
+	}
+
+	@Test
+	public void aLetterFromOutsideAsciiThatFoldsToAsciiIsRefused()
+			throws Exception {
+		String upper = null;
+		for (int first = 1; first < 60 && upper == null; first++) {
+			String bare = cashAddr("bitcoincash", 0x00,
+					SwapAddressKit.bytes(20, first)).substring(12);
+			if (bare.indexOf('k') >= 0) upper = bare.toUpperCase(Locale.ROOT);
+		}
+		assertNotNull(upper);
+		assertTrue(SwapAddress.valid(SwapChain.BCH, upper));
+		String kelvin = upper.replaceFirst("K", "\u212a");
+		assertEquals(upper.toLowerCase(Locale.ROOT),
+				kelvin.toLowerCase(Locale.ROOT));
+		assertFalse(upper.equals(kelvin));
+		refused(SwapChain.BCH, kelvin);
+		refused(SwapChain.BCH, "BITCOINCASH:" + kelvin);
+		String evm = SwapAddressKit.sample(SwapChain.ETH)
+				.toUpperCase(Locale.ROOT).replace("0X", "0x");
+		for (SwapChain c : new SwapChain[] {SwapChain.ETH, SwapChain.BSC,
+				SwapChain.AVAX, SwapChain.BASE}) {
+			refused(c, evm.replaceFirst("[A-F]", "\uff21"));
+		}
+		String thor = SwapAddressKit.sample(SwapChain.THOR)
+				.toUpperCase(Locale.ROOT);
+		if (thor.indexOf('K') >= 0) {
+			refused(SwapChain.THOR, thor.replaceFirst("K", "\u212a"));
 		}
 	}
 

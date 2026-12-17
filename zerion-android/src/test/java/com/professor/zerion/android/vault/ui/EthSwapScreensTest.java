@@ -13,6 +13,7 @@ import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.swap.SwapAddressKit;
 import com.professor.zerion.android.vault.wallet.swap.SwapAsset;
 import com.professor.zerion.android.vault.wallet.swap.SwapChain;
+import com.professor.zerion.android.vault.wallet.swap.SwapException;
 import com.professor.zerion.android.vault.wallet.swap.SwapJournal;
 import com.professor.zerion.android.vault.wallet.swap.ThorAffiliate;
 import com.professor.zerion.android.vault.wallet.swap.ThorAsset;
@@ -620,6 +621,22 @@ public class EthSwapScreensTest {
 				R.string.eth_swap_asset_on_chain, "USDT", "Ethereum")));
 		assertTrue(ownText.contains(ThorAsset.USDT.pool()));
 		own.close();
+	}
+
+	@Test
+	public void theNewRefusalsHaveTheirOwnText() {
+		FragmentActivity a = host();
+		assertEquals(R.string.eth_swap_error_destination_network,
+				EthErrorText.messageFor(new SwapException(
+						SwapException.Reason.DESTINATION_NETWORK)));
+		assertEquals(R.string.eth_swap_error_memo_does_not_fit,
+				EthErrorText.messageFor(new SwapException(
+						SwapException.Reason.MEMO_TOO_LONG)));
+		assertTrue(a.getString(R.string.eth_swap_error_memo_does_not_fit)
+				.contains("80"));
+		for (SwapException.Reason r : SwapException.Reason.values()) {
+			assertFalse(a.getString(EthErrorText.messageFor(r)).isEmpty());
+		}
 	}
 
 	@Test

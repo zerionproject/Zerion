@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">目前兌換費用過高。</string>
 	<string name="eth_swap_error_affiliate">報價中的手續費不符。沒有傳送任何內容。</string>
 	<string name="eth_swap_error_memo">無法確認兌換指令。沒有傳送任何內容。</string>
-	<string name="eth_swap_error_memo_long">這個交易對的兌換指令太長。</string>
 	<string name="eth_swap_error_pool_closed">這個交易對的一個資金池無法使用。</string>
 	<string name="eth_swap_error_size">此金額超過單次兌換的上限。</string>
 	<string name="eth_swap_error_out_of_date">報價已過時。請重新取得報價。</string>

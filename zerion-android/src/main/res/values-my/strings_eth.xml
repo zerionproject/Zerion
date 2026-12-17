@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">လဲလှယ်ခြင်း အခကြေးငွေများ ယခု မြင့်လွန်းသည်။</string>
 	<string name="eth_swap_error_affiliate">ဈေးနှုန်းထဲရှိ အခကြေးငွေ မကိုက်ညီပါ။ ဘာမျှ မပို့ခဲ့ပါ။</string>
 	<string name="eth_swap_error_memo">လဲလှယ်ရေး ညွှန်ကြားချက်ကို အတည်ပြု၍ မရခဲ့ပါ။ ဘာမျှ မပို့ခဲ့ပါ။</string>
-	<string name="eth_swap_error_memo_long">လဲလှယ်ရေး ညွှန်ကြားချက်သည် ဤအတွဲအတွက် ရှည်လွန်းသည်။</string>
 	<string name="eth_swap_error_pool_closed">ဤအတွဲအတွက် ငွေအစုတစ်ခုကို မရနိုင်ပါ။</string>
 	<string name="eth_swap_error_size">ဤပမာဏသည် လဲလှယ်မှု တစ်ခုအတွက် ကန့်သတ်ချက်ထက် ကျော်လွန်သည်။</string>
 	<string name="eth_swap_error_out_of_date">ဈေးနှုန်း ခေတ်နောက်ကျနေပြီ။ ဈေးနှုန်း အသစ် ရယူပါ။</string>

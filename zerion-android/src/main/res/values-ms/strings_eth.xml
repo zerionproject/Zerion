@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">Yuran pertukaran terlalu tinggi sekarang.</string>
 	<string name="eth_swap_error_affiliate">Yuran dalam harga tidak sepadan. Tiada apa-apa yang dihantar.</string>
 	<string name="eth_swap_error_memo">Arahan pertukaran tidak dapat disahkan. Tiada apa-apa yang dihantar.</string>
-	<string name="eth_swap_error_memo_long">Arahan pertukaran terlalu panjang untuk pasangan ini.</string>
 	<string name="eth_swap_error_pool_closed">Satu kumpulan untuk pasangan ini tidak tersedia.</string>
 	<string name="eth_swap_error_size">Jumlah ini melebihi had untuk satu pertukaran.</string>
 	<string name="eth_swap_error_out_of_date">Harga sudah lapuk. Dapatkan harga baharu.</string>

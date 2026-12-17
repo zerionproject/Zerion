@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">Keitimo mokesčiai dabar per dideli.</string>
 	<string name="eth_swap_error_affiliate">Kainoje nurodytas mokestis nesutampa. Niekas nebuvo išsiųsta.</string>
 	<string name="eth_swap_error_memo">Keitimo nurodymo patvirtinti nepavyko. Niekas nebuvo išsiųsta.</string>
-	<string name="eth_swap_error_memo_long">Keitimo nurodymas šiai porai per ilgas.</string>
 	<string name="eth_swap_error_pool_closed">Vienas šios poros fondas negalimas.</string>
 	<string name="eth_swap_error_size">Ši suma viršija vieno keitimo ribą.</string>
 	<string name="eth_swap_error_out_of_date">Kaina pasenusi. Gaukite naują kainą.</string>

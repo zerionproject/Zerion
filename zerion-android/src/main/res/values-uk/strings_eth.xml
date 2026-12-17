@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">Комісії за обмін зараз зависокі.</string>
 	<string name="eth_swap_error_affiliate">Комісія в ціні не збігається. Нічого не надіслано.</string>
 	<string name="eth_swap_error_memo">Не вдалося підтвердити інструкцію обміну. Нічого не надіслано.</string>
-	<string name="eth_swap_error_memo_long">Інструкція обміну задовга для цієї пари.</string>
 	<string name="eth_swap_error_pool_closed">Один із пулів для цієї пари недоступний.</string>
 	<string name="eth_swap_error_size">Ця сума перевищує ліміт для одного обміну.</string>
 	<string name="eth_swap_error_out_of_date">Ціна застаріла. Отримайте нову ціну.</string>

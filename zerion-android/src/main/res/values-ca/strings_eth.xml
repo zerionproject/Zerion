@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">Les comissions d\'intercanvi són massa altes ara mateix.</string>
 	<string name="eth_swap_error_affiliate">La comissió del preu no coincideix. No s\'ha enviat res.</string>
 	<string name="eth_swap_error_memo">No s\'ha pogut confirmar la instrucció d\'intercanvi. No s\'ha enviat res.</string>
-	<string name="eth_swap_error_memo_long">La instrucció d\'intercanvi és massa llarga per a aquest parell.</string>
 	<string name="eth_swap_error_pool_closed">Una reserva d\'aquest parell no està disponible.</string>
 	<string name="eth_swap_error_size">Aquest import supera el límit per a un sol intercanvi.</string>
 	<string name="eth_swap_error_out_of_date">El preu no està actualitzat. Obtén un preu nou.</string>

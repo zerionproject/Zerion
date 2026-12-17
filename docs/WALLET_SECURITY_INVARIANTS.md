@@ -286,8 +286,9 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
 
 9. **Record before send.** A `PREPARED` swap record with the transaction hashes
    is written before the deposit is sent, and confirm re-reads both nodes
-   (same endpoints, heights advanced and within 2, vault and router unchanged)
-   before it authorizes.
+   (same endpoints, heights advanced and within 2, vault and router unchanged,
+   both chains running, both pools `Available` and not `trading_halted`, the
+   destination not an address of the network) before it authorizes.
 
 10. **A Bitcoin deposit is one fixed payment.** It pays the vault that both
     nodes list as the active Bitcoin inbound address, carries the memo in one
@@ -305,3 +306,48 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
     confirmations. Stopping the wait for a deposit leaves its swap open
     (`UNCLEAR`) and still checked, and a deposit that confirms later moves its
     swap back to `SENT` whatever its local state was.
+
+12. **Only what both nodes offer.** An asset can be received only when both
+    nodes list its pool under the same name as `Available` and not
+    `trading_halted`, on a chain the app knows and that runs on both nodes
+    (`THOR.RUNE` needs the THORChain chain running). The list is read when the
+    form opens and is never trusted later: quote and confirm check the pool
+    and the chain again.
+
+13. **The destination is checked on the phone, for its own chain.** Every
+    entered address passes `SwapAddress.check` for the chain of the asset
+    before any request leaves the phone and again when the memo is built:
+    version bytes, lengths, prefixes and checksums per chain, ASCII only, no
+    address of another chain, no zero address, no pinned router or token
+    contract. Case-sensitive forms reach the memo byte for byte. A text that
+    cannot be checked is refused; there is no fallback that passes it on.
+
+14. **The memo maps back exactly.** `ThorMemoParser.verifyOwn` reads the built
+    memo back and requires the same asset, the same destination string, the
+    same limit and the same fee fields. A node's memo must name the same asset
+    (full name, a pinned short code, the chain and symbol when only one pool
+    matches, or a unique contract tail of at least 10 characters) and the same
+    destination. A memo over 250 bytes from Ethereum or 80 bytes from Bitcoin
+    is refused and never truncated.
+
+15. **Never to the network's own addresses.** A destination equal to an
+    inbound address, a router, a vault address of any status or a pool token
+    contract that either node reports, on any chain, is refused at quote and
+    at confirm.
+
+16. **A scanned code gives an address and nothing else.** `SwapQr` accepts a
+    bare address or a URI of the chosen chain whose address passes the chain's
+    check; it refuses other schemes, other chain ids, paths and codes that ask
+    for a memo or tag, and never reads an amount. The clipboard is read only on
+    the user's tap.
+
+17. **An entered address is shown whole and named as entered.** The review
+    shows the asset with its chain, a token's full pool identifier and the
+    whole destination address before the password, and for an entered address
+    the warning that the payout cannot be brought back. For such a swap the
+    history says that the network sent the payout, not that it arrived.
+
+18. **In-app swaps are unchanged.** For a swap into one of the user's own
+    wallets the memo, the swap fingerprint and the journal bytes are the same
+    as before; a journal is written in the wider format only when it holds a
+    record that needs it, and both formats are read.

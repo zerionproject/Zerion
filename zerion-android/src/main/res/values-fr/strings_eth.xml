@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">Les frais d\'échange sont trop élevés en ce moment.</string>
 	<string name="eth_swap_error_affiliate">Les frais inclus dans le prix ne correspondent pas. Rien n\'a été envoyé.</string>
 	<string name="eth_swap_error_memo">L\'instruction d\'échange n\'a pas pu être confirmée. Rien n\'a été envoyé.</string>
-	<string name="eth_swap_error_memo_long">L\'instruction d\'échange est trop longue pour cette paire.</string>
 	<string name="eth_swap_error_pool_closed">Un pool pour cette paire n\'est pas disponible.</string>
 	<string name="eth_swap_error_size">Ce montant dépasse la limite pour un seul échange.</string>
 	<string name="eth_swap_error_out_of_date">Le prix n\'est plus à jour. Obtenez un nouveau prix.</string>

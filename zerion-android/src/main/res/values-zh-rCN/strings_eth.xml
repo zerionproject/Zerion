@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">目前兑换费用过高。</string>
 	<string name="eth_swap_error_affiliate">价格中的费用不匹配。未发送任何内容。</string>
 	<string name="eth_swap_error_memo">无法确认兑换指令。未发送任何内容。</string>
-	<string name="eth_swap_error_memo_long">对于这个币对，兑换指令过长。</string>
 	<string name="eth_swap_error_pool_closed">这个币对的一个资金池不可用。</string>
 	<string name="eth_swap_error_size">此金额超过单次兑换的上限。</string>
 	<string name="eth_swap_error_out_of_date">价格已过时。请获取新价格。</string>

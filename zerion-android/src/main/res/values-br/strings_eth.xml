@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">Re uhel eo mizoù an eskemm bremañ.</string>
 	<string name="eth_swap_error_affiliate">Ne glot ket ar mizoù er priz. N\'eus netra bet kaset.</string>
 	<string name="eth_swap_error_memo">N\'eus ket bet gallet kadarnaat gourc\'hemenn an eskemm. N\'eus netra bet kaset.</string>
-	<string name="eth_swap_error_memo_long">Re hir eo gourc\'hemenn an eskemm evit ar c\'houblad-mañ.</string>
 	<string name="eth_swap_error_pool_closed">Ur poull evit ar c\'houblad-mañ n\'eo ket hegerz.</string>
 	<string name="eth_swap_error_size">Ar sammad-mañ a ya dreist d\'ar vevenn evit un eskemm.</string>
 	<string name="eth_swap_error_out_of_date">Re gozh eo ar priz. Kemerit ur priz nevez.</string>

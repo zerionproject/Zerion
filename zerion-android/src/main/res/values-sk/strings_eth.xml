@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">Poplatky za výmenu sú momentálne príliš vysoké.</string>
 	<string name="eth_swap_error_affiliate">Poplatok v cene nesedí. Nič nebolo odoslané.</string>
 	<string name="eth_swap_error_memo">Pokyn na výmenu sa nepodarilo potvrdiť. Nič nebolo odoslané.</string>
-	<string name="eth_swap_error_memo_long">Pokyn na výmenu je pre tento pár príliš dlhý.</string>
 	<string name="eth_swap_error_pool_closed">Jeden pool pre tento pár nie je dostupný.</string>
 	<string name="eth_swap_error_size">Táto suma je nad limitom pre jednu výmenu.</string>
 	<string name="eth_swap_error_out_of_date">Cena je zastaraná. Získajte novú cenu.</string>

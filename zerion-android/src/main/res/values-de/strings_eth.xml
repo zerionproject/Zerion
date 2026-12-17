@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">Die Tauschgebühren sind gerade zu hoch.</string>
 	<string name="eth_swap_error_affiliate">Die Gebühr im Preis stimmt nicht. Es wurde nichts gesendet.</string>
 	<string name="eth_swap_error_memo">Die Tauschanweisung konnte nicht bestätigt werden. Es wurde nichts gesendet.</string>
-	<string name="eth_swap_error_memo_long">Die Tauschanweisung ist für dieses Paar zu lang.</string>
 	<string name="eth_swap_error_pool_closed">Ein Pool für dieses Paar ist nicht verfügbar.</string>
 	<string name="eth_swap_error_size">Dieser Betrag liegt über der Grenze für einen Tausch.</string>
 	<string name="eth_swap_error_out_of_date">Der Preis ist veraltet. Hol einen neuen Preis.</string>

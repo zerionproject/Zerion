@@ -157,7 +157,7 @@ final class EthErrorText {
 			case MEMO_MISMATCH:
 				return R.string.eth_swap_error_memo;
 			case MEMO_TOO_LONG:
-				return R.string.eth_swap_error_memo_long;
+				return R.string.eth_swap_error_memo_does_not_fit;
 			case POOL_UNAVAILABLE:
 				return R.string.eth_swap_error_pool_closed;
 			case SIZE_LIMIT:

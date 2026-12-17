@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">এই মুহূর্তে সোয়াপ ফি খুব বেশি।</string>
 	<string name="eth_swap_error_affiliate">দামের মধ্যে থাকা ফি মিলছে না। কিছুই পাঠানো হয়নি।</string>
 	<string name="eth_swap_error_memo">সোয়াপের নির্দেশনা নিশ্চিত করা যায়নি। কিছুই পাঠানো হয়নি।</string>
-	<string name="eth_swap_error_memo_long">এই জোড়ার জন্য সোয়াপের নির্দেশনা খুব লম্বা।</string>
 	<string name="eth_swap_error_pool_closed">এই জোড়ার একটি পুল উপলব্ধ নয়।</string>
 	<string name="eth_swap_error_size">এই পরিমাণ একটি সোয়াপের সীমার চেয়ে বেশি।</string>
 	<string name="eth_swap_error_out_of_date">দামটি পুরোনো হয়ে গেছে। নতুন দাম জানুন।</string>

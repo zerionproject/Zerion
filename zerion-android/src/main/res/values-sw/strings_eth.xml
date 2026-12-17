@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">Ada za kubadilishana ziko juu mno kwa sasa.</string>
 	<string name="eth_swap_error_affiliate">Ada iliyo kwenye bei hailingani. Hakuna kilichotumwa.</string>
 	<string name="eth_swap_error_memo">Maelekezo ya kubadilishana hayakuweza kuthibitishwa. Hakuna kilichotumwa.</string>
-	<string name="eth_swap_error_memo_long">Maelekezo ya kubadilishana ni marefu mno kwa jozi hii.</string>
 	<string name="eth_swap_error_pool_closed">Bwawa moja la jozi hii halipatikani.</string>
 	<string name="eth_swap_error_size">Kiasi hiki kinazidi kikomo cha badilishano moja.</string>
 	<string name="eth_swap_error_out_of_date">Bei imepitwa na wakati. Pata bei mpya.</string>

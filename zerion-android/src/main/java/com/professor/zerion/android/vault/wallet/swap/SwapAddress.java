@@ -198,7 +198,7 @@ public final class SwapAddress {
 	}
 
 	private static Checked cash(String t) throws SwapException {
-		if (mixedCase(t)) throw invalid();
+		if (mixedCase(t) || !alphanumeric(t.replace(":", ""))) throw invalid();
 		String lower = t.toLowerCase(Locale.ROOT);
 		String body = lower.startsWith(CASH_PREFIX)
 				? lower.substring(CASH_PREFIX.length()) : lower;

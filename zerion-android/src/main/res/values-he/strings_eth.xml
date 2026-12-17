@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">עמלות ההחלפה גבוהות מדי כרגע.</string>
 	<string name="eth_swap_error_affiliate">העמלה שבמחיר לא תואמת. דבר לא נשלח.</string>
 	<string name="eth_swap_error_memo">לא ניתן היה לאשר את הוראת ההחלפה. דבר לא נשלח.</string>
-	<string name="eth_swap_error_memo_long">הוראת ההחלפה ארוכה מדי עבור הצמד הזה.</string>
 	<string name="eth_swap_error_pool_closed">מאגר של הזוג הזה לא זמין.</string>
 	<string name="eth_swap_error_size">הסכום הזה גבוה מהמגבלה להחלפה אחת.</string>
 	<string name="eth_swap_error_out_of_date">המחיר לא עדכני. יש לקבל מחיר חדש.</string>

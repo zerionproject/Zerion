@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">As taxas de intercambio son demasiado altas agora mesmo.</string>
 	<string name="eth_swap_error_affiliate">A taxa do prezo non coincide. Non se enviou nada.</string>
 	<string name="eth_swap_error_memo">Non se puido confirmar a instrución de intercambio. Non se enviou nada.</string>
-	<string name="eth_swap_error_memo_long">A instrución de intercambio é demasiado longa para este par.</string>
 	<string name="eth_swap_error_pool_closed">Un pool deste par non está dispoñible.</string>
 	<string name="eth_swap_error_size">Esta cantidade supera o límite para un só intercambio.</string>
 	<string name="eth_swap_error_out_of_date">O prezo está desactualizado. Obtén un prezo novo.</string>

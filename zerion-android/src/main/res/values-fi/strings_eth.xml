@@ -313,7 +313,6 @@
 	<string name="eth_swap_error_fees">Vaihtomaksut ovat juuri nyt liian suuret.</string>
 	<string name="eth_swap_error_affiliate">Hinnan sisältämä maksu ei täsmää. Mitään ei lähetetty.</string>
 	<string name="eth_swap_error_memo">Vaihto-ohjetta ei voitu vahvistaa. Mitään ei lähetetty.</string>
-	<string name="eth_swap_error_memo_long">Vaihto-ohje on liian pitkä tälle parille.</string>
 	<string name="eth_swap_error_pool_closed">Yksi tämän parin pooleista ei ole käytettävissä.</string>
 	<string name="eth_swap_error_size">Tämä määrä ylittää yhden vaihdon rajan.</string>
 	<string name="eth_swap_error_out_of_date">Hinta on vanhentunut. Hae uusi hinta.</string>
