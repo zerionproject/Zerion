@@ -157,7 +157,9 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   the poll a new generation: a cycle of an older generation publishes nothing
   more and schedules nothing, so there is never more than one chain of
   cycles, and a poll started while a read for the same wallet is still under
-  way uses that read. The second publish of a cycle carries the balances and
+  way uses that read. An unexpected failure inside a cycle ends that cycle
+  only: the updating state is cleared and the next cycle is scheduled at
+  the usual interval. The second publish of a cycle carries the balances and
   the hidden tokens the wallet has at that moment.
 - **Broadcast** (`EthNetworkSource.broadcast`): `eth_sendRawTransaction` to the
   send endpoint only. A request that was not written counts as not sent; an
@@ -320,8 +322,16 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   range that fails 5 times becomes a gap row. Removed logs are refused. Zero
   value token rows are hidden and incoming amounts below 0.1 unit are marked as
   small (`EthPoisonGuard`). Incoming ETH cannot be read from logs: it is
-  inferred from a balance increase between two readings near the head while
-  nothing is unmined, without a sender. The history holds at most 1,000 rows;
+  inferred, without a sender, from a balance increase between two balance
+  reads at final blocks while nothing is unmined. A wallet with no ETH
+  baseline gets one in its first scan pass, from a cross-checked balance
+  read 12 blocks below the head, however far the log scan still has to go.
+  The ETH position is that baseline block and is kept apart from the log
+  scan position: while the scan is more than 64 blocks behind it moves with
+  the block 12 below the head, once the scan is that close it moves with the
+  scanned block, and it never moves back, so ETH received while a long past
+  is being scanned is listed and settled like any other. The history holds
+  at most 1,000 rows;
   when a new row would pass that, the row with the lowest block is dropped.
   A shown token that is not verified is left out of the scan, so no log of
   an unverified contract is read, and it catches up later the way a hidden
@@ -335,10 +345,16 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   `R` line in `ETHH`), minus the token transfers in and plus the token
   transfers out that the scan counted since the reference (`F` line, own
   transactions included), plus for ETH what the wallet itself spent there
-  according to the journal (value and fee). These rows are stored (`P`
+  according to the journal (value and fee). A token amount is computed only
+  when that reading is at or beyond the scanned block, so the counted
+  transfers never reach past the reading: after a cycle whose balance read
+  failed, or one that left the token out because its check gave no answer,
+  nothing new is listed and the stored rows stay as they are until the next
+  verified reading. These rows are stored (`P`
   lines), so they come back after a restart. The baseline and the references
-  are only ever set from a balance read at a scanned block, 12 or more below
-  the head, never from a reading at the head, so a reorganisation near the
+  are only ever set from a balance read at a final block, 12 or more below
+  the head (for a token the scanned block), never from a reading at the
+  head, so a reorganisation near the
   head cannot list a payment twice. While an own transaction of that asset
   is unmined, has fewer than 12 confirmations or, for a token, is not yet
   passed by the scan, nothing new is computed: rows already shown stay with
@@ -349,10 +365,13 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   the journal. The scan stops 12 blocks below the head, so on every cycle the
   `Transfer` logs of the newest 12 blocks are read separately in one
   cross-checked request; a transfer found there is shown as receiving in
-  place of the looked up row until the scan stores it. Once the scan has
-  passed a looked up row, ETH becomes a stored balance increase and a token
-  amount that the counted transfers up to that block do not explain becomes
-  a plain incoming row (`PLAIN_IN`), after one balance read at that block.
+  place of the looked up row until the scan stores it. Once the ETH
+  position has passed a looked up row, ETH becomes a stored balance
+  increase. Once the scan has passed a looked up token row, the transfers
+  it stored are taken out of the looked up rows first, and an amount that
+  the counted transfers up to that block do not explain then becomes a
+  plain incoming row (`PLAIN_IN`), after one balance read at that block, so
+  each row keeps the amount it was shown with.
   Where the transfers of a span are not all known (a gap, a token that was
   hidden or not verified, data written before the `F` lines existed), the
   reference moves to the verified balance at the scanned block and no plain
