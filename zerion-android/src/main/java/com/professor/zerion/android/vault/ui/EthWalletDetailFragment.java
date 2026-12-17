@@ -137,6 +137,13 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private boolean swapSavePending;
 	@Nullable
 	private EthViewModel.Fiat fiat;
+	private boolean updating;
+	@VisibleForTesting
+	java.util.function.LongSupplier clock = System::currentTimeMillis;
+	private final android.view.ViewTreeObserver.OnWindowFocusChangeListener
+			focusListener = focused -> {
+				if (focused) onScreenBack();
+			};
 
 	private final ActivityResultLauncher<Intent> scanLauncher =
 			registerForActivityResult(
@@ -237,10 +244,25 @@ public class EthWalletDetailFragment extends BaseFragment {
 		}
 		viewModel.showCached(walletId);
 		viewModel.startPolling(walletId);
+		View root = getView();
+		if (root != null) {
+			root.getViewTreeObserver().addOnWindowFocusChangeListener(
+					focusListener);
+		}
+	}
+
+	@VisibleForTesting
+	void onScreenBack() {
+		if (walletOpen()) viewModel.refreshIfStale(walletId);
 	}
 
 	@Override
 	public void onStop() {
+		View root = getView();
+		if (root != null) {
+			root.getViewTreeObserver().removeOnWindowFocusChangeListener(
+					focusListener);
+		}
 		viewModel.stopPolling();
 		closeReview();
 		closeSwapReview();
@@ -342,6 +364,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 		viewModel.getFiat().observe(getViewLifecycleOwner(), f -> {
 			fiat = f;
+			renderBalances(viewModel.getBalances().getValue());
+		});
+		viewModel.getUpdating().observe(getViewLifecycleOwner(), u -> {
+			updating = u != null && u;
 			renderBalances(viewModel.getBalances().getValue());
 		});
 		viewModel.getHistory().observe(getViewLifecycleOwner(),
@@ -545,7 +571,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		VaultSecureScreen screen = EthSwapScreens.openForm(requireContext(),
 				walletId, this::swapWallets, () -> new ArrayList<>(bitcoinWallets),
 				() -> bitcoinGate.open(WalletCoin.BTC), shownAssets(),
-				viewModel.getBalances().getValue(), request -> {
+				confirmedOnly(viewModel.getBalances().getValue()), request -> {
 					if (swapQuotePending
 							|| (swapReview != null && swapReview.isOpen())) {
 						toast(getString(R.string.eth_review_busy));
@@ -758,6 +784,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 	@VisibleForTesting
 	void renderBalances(@Nullable EthBalances b) {
 		if (!isAdded()) return;
+		boolean lastKnown = lastKnown(b);
 		balanceRows.removeAllViews();
 		LayoutInflater inf = LayoutInflater.from(requireContext());
 		boolean anyUnconfirmed = false;
@@ -771,22 +798,51 @@ public class EthWalletDetailFragment extends BaseFragment {
 					a.symbol) : EthText.amount(a, v));
 			EthViewModel.Fiat f = fiat;
 			boolean showValue = f != null && f.shown;
-			value.setVisibility(showValue ? View.VISIBLE : View.GONE);
-			value.setText(showValue ? EthText.fiatLine(f.rates, a, v,
-					f.currency) : "");
 			boolean confirmed = b != null && v != null && b.isConfirmed(a);
+			value.setVisibility(showValue ? View.VISIBLE : View.GONE);
+			value.setText(showValue ? EthText.fiatLine(f.ratesFor(confirmed),
+					a, v, f.currency) : "");
 			if (!confirmed) anyUnconfirmed = true;
-			state.setText(confirmed ? "" : getString(R.string.eth_not_confirmed));
+			String note = confirmed ? "" : getString(v != null && lastKnown
+					? R.string.eth_wux_last_known_row
+					: R.string.eth_not_confirmed);
+			state.setText(note);
 			state.setVisibility(confirmed ? View.GONE : View.VISIBLE);
 			row.setContentDescription(amount.getText()
 					+ (showValue ? ", " + value.getText() : "")
-					+ (confirmed ? "" : ", " + getString(R.string.eth_not_confirmed)));
+					+ (confirmed ? "" : ", " + note));
 			balanceRows.addView(row);
 		}
-		balanceStatus.setText(b == null || b.isEmpty()
-				? R.string.eth_balance_unknown : anyUnconfirmed
-				? R.string.eth_balance_unconfirmed : R.string.eth_balance_confirmed);
+		balanceStatus.setText(statusText(requireContext(), b, anyUnconfirmed,
+				updating, clock.getAsLong()));
 		gasNote.setVisibility(needsGas(b) ? View.VISIBLE : View.GONE);
+	}
+
+	static boolean lastKnown(@Nullable EthBalances b) {
+		return b != null && !b.isEmpty() && b.at > 0
+				&& !b.isConfirmed(WalletBalanceCache.Asset.ETH);
+	}
+
+	@Nullable
+	static EthBalances confirmedOnly(@Nullable EthBalances b) {
+		return b == null ? null : b.confirmedOnly();
+	}
+
+	static String statusText(Context ctx, @Nullable EthBalances b,
+			boolean anyUnconfirmed, boolean updating, long now) {
+		if (b == null || b.isEmpty()) {
+			return ctx.getString(updating ? R.string.eth_wux_not_read_updating
+					: R.string.eth_balance_unknown);
+		}
+		if (lastKnown(b)) {
+			String seen = VaultHomeWallets.seenText(ctx.getResources(), b.at,
+					now);
+			return ctx.getString(updating
+					? R.string.eth_wux_last_known_updating
+					: R.string.eth_wux_last_known_idle, seen);
+		}
+		return ctx.getString(anyUnconfirmed ? R.string.eth_balance_unconfirmed
+				: R.string.eth_balance_confirmed);
 	}
 
 	@VisibleForTesting
@@ -1003,7 +1059,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		speed.check(R.id.eth_speed_normal);
 		Runnable showAsset = () -> {
 			WalletBalanceCache.Asset a = assetFor(assets.getCheckedButtonId());
-			EthBalances b = viewModel.getBalances().getValue();
+			EthBalances b = confirmedOnly(viewModel.getBalances().getValue());
 			BigInteger have = b == null ? null : b.get(a);
 			available.setText(have == null ? getString(R.string.eth_amount_unknown,
 					a.symbol) : getString(R.string.eth_send_available,

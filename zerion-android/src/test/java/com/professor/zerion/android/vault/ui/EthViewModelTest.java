@@ -740,4 +740,191 @@ public class EthViewModelTest {
 		toggle.setChecked(false);
 		assertEquals(1, fired[0]);
 	}
+
+	private String lastRead(long readAt) throws Exception {
+		open("section-pass");
+		vm.createNew("Main", "wallet-pass".toCharArray());
+		idle();
+		EthViewModel.Created c = taken(vm.getCreated());
+		assertNotNull(c);
+		java.util.Map<WalletBalanceCache.Asset,
+				com.professor.zerion.android.vault.wallet.eth.EthHistory.Reading>
+				read = new java.util.EnumMap<>(WalletBalanceCache.Asset.class);
+		java.math.BigInteger block = java.math.BigInteger.valueOf(100);
+		read.put(WalletBalanceCache.Asset.ETH,
+				new com.professor.zerion.android.vault.wallet.eth.EthHistory
+						.Reading(block, java.math.BigInteger.TEN.pow(18)
+						.multiply(java.math.BigInteger.valueOf(2)), readAt));
+		read.put(WalletBalanceCache.Asset.DAI,
+				new com.professor.zerion.android.vault.wallet.eth.EthHistory
+						.Reading(block, java.math.BigInteger.TEN.pow(18)
+						.multiply(java.math.BigInteger.valueOf(5)), readAt));
+		read.put(WalletBalanceCache.Asset.USDT,
+				new com.professor.zerion.android.vault.wallet.eth.EthHistory
+						.Reading(block, java.math.BigInteger.valueOf(3_000_000),
+						readAt));
+		com.professor.zerion.android.vault.wallet.eth.EthJournalStore journals =
+				new com.professor.zerion.android.vault.wallet.eth
+						.EthJournalStore(rig.store);
+		com.professor.zerion.android.vault.wallet.eth.EthHistory stored =
+				journals.readHistory(c.walletId);
+		assertNotNull(stored);
+		assertTrue(journals.writeHistory(c.walletId,
+				stored.withReadings(read)));
+		return c.walletId;
+	}
+
+	@Test
+	public void theWalletScreenShowsTheLastReadAtOnceAndSaysSinceWhen()
+			throws Exception {
+		long now = System.currentTimeMillis();
+		long readAt = now - 7 * 60_000L;
+		String id = lastRead(readAt);
+		new EthSettings(rig.store).saveRates(EthPrice.Rates.parse(
+				"ETH:USD:3000;DAI:USD:1;USDT:USD:1"), now - 5 * 3_600_000L);
+		vm.lockSection();
+		idle();
+		vm.unlockSection("section-pass".toCharArray());
+		idle();
+		assertNull(vm.getBalances().getValue());
+		vm.open(id);
+		idle();
+		com.professor.zerion.android.vault.wallet.eth.EthBalances b =
+				vm.getBalances().getValue();
+		assertNotNull(b);
+		java.math.BigInteger twoEth = java.math.BigInteger.TEN.pow(18)
+				.multiply(java.math.BigInteger.valueOf(2));
+		assertEquals(twoEth, b.get(WalletBalanceCache.Asset.ETH));
+		assertEquals(java.math.BigInteger.valueOf(3_000_000),
+				b.get(WalletBalanceCache.Asset.USDT));
+		for (WalletBalanceCache.Asset a : EthViewModel.allAssets()) {
+			assertNotNull(b.get(a));
+			assertFalse(b.isConfirmed(a));
+		}
+		assertEquals(readAt, b.at);
+		assertTrue(EthWalletDetailFragment.lastKnown(b));
+		String seen = rig.app.getResources().getQuantityString(
+				R.plurals.vh_seen_minutes, 7, 7);
+		assertEquals(rig.app.getString(R.string.eth_wux_last_known_updating,
+				seen), EthWalletDetailFragment.statusText(rig.app, b, true,
+				true, now));
+		assertEquals(rig.app.getString(R.string.eth_wux_last_known_idle, seen),
+				EthWalletDetailFragment.statusText(rig.app, b, true, false,
+						now));
+		com.professor.zerion.android.vault.wallet.eth.EthBalances spendable =
+				EthWalletDetailFragment.confirmedOnly(b);
+		assertNotNull(spendable);
+		assertTrue(spendable.isEmpty());
+
+		EthViewModel.Fiat f = vm.getFiat().getValue();
+		assertNotNull(f);
+		assertNull(f.rates);
+		assertNotNull(f.lastKnown);
+		assertNull(f.ratesFor(true));
+		assertTrue(EthText.fiatLine(f.ratesFor(false),
+				WalletBalanceCache.Asset.ETH, twoEth, f.currency)
+				.contains("6000"));
+		assertFalse(EthText.fiatLine(f.ratesFor(true),
+				WalletBalanceCache.Asset.ETH, twoEth, f.currency)
+				.contains("6000"));
+
+		List<com.professor.zerion.android.vault.wallet.eth.EthWallet.HistoryRow>
+				rows = vm.getHistory().getValue();
+		assertNotNull(rows);
+		int looking = 0;
+		for (com.professor.zerion.android.vault.wallet.eth.EthWallet.HistoryRow
+				r : rows) {
+			assertTrue(r.provisional);
+			assertEquals(R.string.eth_wux_received_looking_up,
+					EthText.stateLabel(r));
+			if (r.asset == WalletBalanceCache.Asset.ETH) {
+				assertEquals(twoEth, r.amount);
+				looking++;
+			}
+		}
+		assertEquals(1, looking);
+		assertEquals(3, rows.size());
+
+		vm.lockSection();
+		idle();
+		assertNull(vm.getBalances().getValue());
+		assertNull(vm.getHistory().getValue());
+		assertNull(vm.getFiat().getValue());
+		assertEquals(Boolean.FALSE, vm.getUpdating().getValue());
+	}
+
+	@Test
+	public void aHiddenTokenIsNotInTheLastKnownViewOfTheScreen()
+			throws Exception {
+		String id = lastRead(System.currentTimeMillis() - 60_000L);
+		vm.open(id);
+		idle();
+		vm.setTokenShown(id, WalletBalanceCache.Asset.DAI, false);
+		idle();
+		vm.lockSection();
+		idle();
+		vm.unlockSection("section-pass".toCharArray());
+		idle();
+		vm.open(id);
+		idle();
+		com.professor.zerion.android.vault.wallet.eth.EthBalances b =
+				vm.getBalances().getValue();
+		assertNotNull(b);
+		assertNull(b.get(WalletBalanceCache.Asset.DAI));
+		assertNotNull(b.get(WalletBalanceCache.Asset.USDT));
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
+				WalletBalanceCache.Asset.USDT), vm.getShownAssets().getValue());
+		for (com.professor.zerion.android.vault.wallet.eth.EthWallet.HistoryRow
+				r : vm.getHistory().getValue()) {
+			assertTrue(r.asset != WalletBalanceCache.Asset.DAI);
+		}
+	}
+
+	@Test
+	public void aWalletNeverReadSaysSoInsteadOfShowingZero() throws Exception {
+		open("section-pass");
+		vm.createNew("Main", "wallet-pass".toCharArray());
+		idle();
+		EthViewModel.Created c = taken(vm.getCreated());
+		assertNotNull(c);
+		vm.open(c.walletId);
+		idle();
+		com.professor.zerion.android.vault.wallet.eth.EthBalances b =
+				vm.getBalances().getValue();
+		assertNotNull(b);
+		assertTrue(b.isEmpty());
+		assertNull(b.get(WalletBalanceCache.Asset.ETH));
+		assertFalse(EthWalletDetailFragment.lastKnown(b));
+		long now = System.currentTimeMillis();
+		assertEquals(rig.app.getString(R.string.eth_wux_not_read_updating),
+				EthWalletDetailFragment.statusText(rig.app, b, true, true,
+						now));
+		assertEquals(rig.app.getString(R.string.eth_balance_unknown),
+				EthWalletDetailFragment.statusText(rig.app, b, true, false,
+						now));
+		assertEquals(rig.app.getString(R.string.eth_wux_not_read_updating),
+				EthWalletDetailFragment.statusText(rig.app, null, true, true,
+						now));
+		assertTrue(vm.getHistory().getValue().isEmpty());
+	}
+
+	@Test
+	public void theScreenRefreshesWhenItComesBackAndOnOpening()
+			throws Exception {
+		String ui = "src/main/java/com/professor/zerion/android/vault/ui/";
+		String fragment = new String(java.nio.file.Files.readAllBytes(
+				new java.io.File(ui + "EthWalletDetailFragment.java").toPath()),
+				java.nio.charset.StandardCharsets.UTF_8);
+		int start = fragment.indexOf("public void onStart()");
+		int stop = fragment.indexOf("public void onStop()");
+		assertTrue(start > 0 && stop > start);
+		String opening = fragment.substring(start, stop);
+		assertTrue(opening.contains("viewModel.showCached(walletId)"));
+		assertTrue(opening.contains("viewModel.startPolling(walletId)"));
+		assertTrue(opening.contains("addOnWindowFocusChangeListener"));
+		assertTrue(opening.contains("viewModel.refreshIfStale(walletId)"));
+		assertTrue(fragment.contains("if (focused) onScreenBack();"));
+		assertTrue(fragment.contains("R.id.eth_btn_refresh"));
+		assertTrue(fragment.contains("x -> viewModel.refresh(walletId)"));
+	}
 }

@@ -21,6 +21,7 @@ import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
 import com.professor.zerion.android.vault.wallet.eth.EthPrice;
 import com.professor.zerion.android.vault.wallet.eth.EthSendGate;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
+import com.professor.zerion.android.vault.wallet.eth.EthSettings;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
 import com.professor.zerion.android.vault.wallet.eth.EthTokens;
@@ -180,11 +181,24 @@ public class EthViewModel extends AndroidViewModel {
 		final String currency;
 		@Nullable
 		final EthPrice.Rates rates;
+		@Nullable
+		final EthPrice.Rates lastKnown;
 
 		Fiat(boolean shown, String currency, @Nullable EthPrice.Rates rates) {
+			this(shown, currency, rates, rates);
+		}
+
+		Fiat(boolean shown, String currency, @Nullable EthPrice.Rates rates,
+				@Nullable EthPrice.Rates lastKnown) {
 			this.shown = shown;
 			this.currency = currency;
 			this.rates = rates;
+			this.lastKnown = lastKnown;
+		}
+
+		@Nullable
+		EthPrice.Rates ratesFor(boolean confirmed) {
+			return confirmed || rates != null ? rates : lastKnown;
 		}
 	}
 
@@ -272,6 +286,8 @@ public class EthViewModel extends AndroidViewModel {
 	private final MutableLiveData<Event<SectionChange>> sectionChanged =
 			new MutableLiveData<>();
 	private final MutableLiveData<Fiat> fiat = new MutableLiveData<>();
+	private final MutableLiveData<Boolean> updating =
+			new MutableLiveData<>(false);
 	private final MutableLiveData<List<WalletBalanceCache.Asset>> shownAssets =
 			new MutableLiveData<>();
 	private final MutableLiveData<Event<TokenList>> tokens =
@@ -398,6 +414,10 @@ public class EthViewModel extends AndroidViewModel {
 		return fiat;
 	}
 
+	LiveData<Boolean> getUpdating() {
+		return updating;
+	}
+
 	LiveData<List<WalletBalanceCache.Asset>> getShownAssets() {
 		return shownAssets;
 	}
@@ -455,8 +475,10 @@ public class EthViewModel extends AndroidViewModel {
 			JSONObject o = s.readIfPresent();
 			boolean shown = o == null
 					|| o.optBoolean(BtcWalletSettings.SHOW_FIAT, true);
+			EthSettings.Cached stored = shown ? manager.rates() : null;
 			Fiat f = new Fiat(shown, fiatCurrency(o),
-					shown ? manager.freshRates() : null);
+					shown ? manager.freshRates() : null,
+					stored == null ? null : stored.rates);
 			synchronized (state) {
 				if (epoch != lockEpoch.get() || known != Section.OPEN) return;
 				fiat.postValue(f);
@@ -591,6 +613,7 @@ public class EthViewModel extends AndroidViewModel {
 		fiat.postValue(null);
 		shownAssets.postValue(null);
 		tokens.postValue(null);
+		updating.postValue(false);
 	}
 
 	private void onVaultLocked() {
@@ -834,11 +857,13 @@ public class EthViewModel extends AndroidViewModel {
 
 	void refresh(String walletId) {
 		run(() -> {
-			balances.postValue(manager.refreshBalances(walletId));
+			long epoch = lockEpoch.get();
+			EthBalances b = manager.refreshBalances(walletId);
+			publish(epoch, b, manager.history(walletId));
 			try {
 				manager.poll(walletId);
 			} finally {
-				history.postValue(manager.history(walletId));
+				publish(epoch, b, manager.history(walletId));
 			}
 			try {
 				manager.refreshRates(walletId);
@@ -848,20 +873,54 @@ public class EthViewModel extends AndroidViewModel {
 		}, true);
 	}
 
-	void startPolling(String walletId) {
-		run(() -> manager.startPolling(walletId, (id, b) -> {
-			if (!id.equals(walletId) || known != Section.OPEN) return;
+	private void publish(long epoch, EthBalances b,
+			@Nullable List<EthWallet.HistoryRow> rows) {
+		synchronized (state) {
+			if (epoch != lockEpoch.get() || known != Section.OPEN) return;
 			balances.postValue(b);
-			try {
-				history.postValue(manager.history(id));
-			} catch (EthWalletException | RuntimeException ignored) {
-			}
-			publishFiat();
-		}), false);
+			if (rows != null) history.postValue(rows);
+		}
+	}
+
+	void startPolling(String walletId) {
+		run(() -> {
+			long epoch = lockEpoch.get();
+			manager.startPolling(walletId, new EthWalletManager.Listener() {
+				@Override
+				public void onPolled(String id, EthBalances b) {
+					if (!id.equals(walletId) || known != Section.OPEN) return;
+					List<EthWallet.HistoryRow> rows = null;
+					try {
+						rows = manager.history(id);
+					} catch (EthWalletException | RuntimeException ignored) {
+					}
+					publishFiat();
+					publish(epoch, b, rows);
+				}
+
+				@Override
+				public void onRefreshing(String id, boolean active) {
+					if (!id.equals(walletId)) return;
+					synchronized (state) {
+						if (epoch != lockEpoch.get() || known != Section.OPEN) {
+							return;
+						}
+						updating.postValue(active);
+					}
+				}
+			});
+		}, false);
 	}
 
 	void stopPolling() {
-		run(manager::stopPolling, false);
+		run(() -> {
+			manager.stopPolling();
+			updating.postValue(false);
+		}, false);
+	}
+
+	void refreshIfStale(String walletId) {
+		run(() -> manager.refreshIfStale(walletId), false);
 	}
 
 	void loadTokens(String walletId) {

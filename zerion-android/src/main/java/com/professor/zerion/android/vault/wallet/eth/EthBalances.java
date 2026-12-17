@@ -102,6 +102,19 @@ public final class EthBalances {
 		return new EthBalances(kept, open, block, at);
 	}
 
+	public EthBalances confirmedOnly() {
+		if (unconfirmed.isEmpty()) return this;
+		Map<WalletBalanceCache.Asset, BigInteger> kept =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e
+				: amounts.entrySet()) {
+			if (!unconfirmed.contains(e.getKey())) {
+				kept.put(e.getKey(), e.getValue());
+			}
+		}
+		return new EthBalances(kept, Collections.emptySet(), block, at);
+	}
+
 	public EthBalances asUnconfirmed() {
 		return new EthBalances(amounts, amounts.keySet(), block, at);
 	}

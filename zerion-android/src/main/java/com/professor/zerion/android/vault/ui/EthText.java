@@ -123,6 +123,7 @@ final class EthText {
 			case GAP:
 				return R.string.eth_history_gap;
 			case IN:
+				if (row.provisional) return R.string.eth_wux_received_looking_up;
 				return row.confirming ? R.string.eth_history_receiving
 						: R.string.eth_history_received;
 			case OUT_OTHER:
