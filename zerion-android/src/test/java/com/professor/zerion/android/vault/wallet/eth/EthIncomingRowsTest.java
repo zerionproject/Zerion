@@ -665,6 +665,12 @@ public class EthIncomingRowsTest {
 
 	@Test
 	public void entriesDroppedForSpaceNeverCreateAPlainRow() throws Exception {
+		assertEquals(BigInteger.ZERO, plainAfterMoreTransfersThanFit(0));
+		assertEquals(n(7), plainAfterMoreTransfersThanFit(7));
+	}
+
+	private static BigInteger plainAfterMoreTransfersThanFit(int unexplained)
+			throws Exception {
 		EthFixture f = started();
 		int count = EthHistory.MAX_ENTRIES + 25;
 		for (int i = 0; i < count; i++) {
@@ -672,7 +678,8 @@ public class EthIncomingRowsTest {
 					OTHER, OWN, BigInteger.ONE, EthJournalTest.hash(i + 1),
 					i, 1001 + (i % 8)));
 		}
-		f.source.tokenBalanceFrom(EthTokens.DAI, OWN, 1008, n(100 + count));
+		f.source.tokenBalanceFrom(EthTokens.DAI, OWN, 1008,
+				n(100 + count + unexplained));
 		for (long head : new long[] {1009, 1021, 1024, 1040, 1100}) {
 			cycle(f, head);
 		}
@@ -681,13 +688,15 @@ public class EthIncomingRowsTest {
 		assertTrue(h.pending().isEmpty());
 		List<EthWallet.HistoryRow> in = incoming(f.wallet);
 		assertEquals(EthHistory.MAX_ENTRIES, in.size());
+		BigInteger plain = BigInteger.ZERO;
 		for (EthWallet.HistoryRow r : in) {
-			assertNotNull(r.txHash());
 			assertFalse(r.provisional);
-			assertEquals(BigInteger.ONE, r.amount);
+			if (r.txHash() == null) plain = plain.add(r.amount);
+			else assertEquals(BigInteger.ONE, r.amount);
 		}
-		assertEquals(n(100 + count), h.refs().get(DAI).amount.add(
-				h.flow(DAI).in).subtract(h.flow(DAI).out));
+		assertEquals(n(100 + count + unexplained), h.refs().get(DAI).amount
+				.add(h.flow(DAI).in).subtract(h.flow(DAI).out));
+		return plain;
 	}
 
 	@Test
