@@ -243,7 +243,7 @@ public class EthHiddenTokensTest {
 		assertEquals(BigInteger.valueOf(500 + 100
 				* EthHistoryScanner.CHUNKS_PER_SCAN - 1), h.scannedTo);
 		assertEquals(BigInteger.valueOf(500), h.behind().get(USDT));
-		assertNull(h.baselineBlock);
+		assertEquals(BigInteger.valueOf(2988), h.baselineBlock);
 		assertEquals(EthHistoryScanner.CHUNKS_PER_SCAN / 2,
 				EthHistoryScanner.CATCH_UP_CHUNKS);
 

@@ -1082,7 +1082,10 @@ public final class EthWallet {
 		} catch (EthSourceException | RuntimeException ignored) {
 		}
 		history = withReadings(history);
-		if (scanned) history = settled(history, reads, usable);
+		if (scanned) {
+			history = settled(EthIncoming.withoutExplained(history), reads,
+					usable);
+		}
 		List<EthHistory.Entry> seen = Collections.unmodifiableList(
 				EthHistoryScanner.recent(reads, own, usable));
 		history = EthIncoming.reconcile(history, next, shownAssets(h));

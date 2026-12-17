@@ -39,6 +39,8 @@ public final class EthHistoryScanner {
 				: history;
 		BigInteger start = h.startBlock;
 		if (start == null) throw malformed();
+		boolean based = h.baselineBlock != null;
+		if (!based) h = firstBaseline(h, source, own, safe);
 		BigInteger next = h.scannedTo == null ? start
 				: h.scannedTo.add(BigInteger.ONE);
 		for (EthTokens.Token t : hidden) {
@@ -106,7 +108,17 @@ public final class EthHistoryScanner {
 			}
 			h = h.advanced(to, found.added, found.moved);
 		}
-		return ethIncoming(h, journal, source, own, safe);
+		return based ? ethIncoming(h, journal, source, own, safe) : h;
+	}
+
+	private static EthHistory firstBaseline(EthHistory h,
+			EthChainSource source, EthAddress own, BigInteger safe) {
+		try {
+			return h.settledEth(safe, source.balance(own, safe),
+					BigInteger.ZERO);
+		} catch (EthSourceException | RuntimeException e) {
+			return h;
+		}
 	}
 
 	public static List<EthHistory.Entry> recent(EthChainSource source,
@@ -197,20 +209,20 @@ public final class EthHistoryScanner {
 
 	private static EthHistory ethIncoming(EthHistory h, EthJournal journal,
 			EthChainSource source, EthAddress own, BigInteger safe) {
-		BigInteger at = h.scannedTo;
-		if (at == null || safe.subtract(at).compareTo(NEAR_HEAD) > 0) return h;
+		BigInteger baseBlock = h.baselineBlock;
+		BigInteger baseWei = h.baselineWei;
+		if (baseBlock == null || baseWei == null) return h;
+		BigInteger scanned = h.scannedTo;
+		boolean near = scanned != null
+				&& safe.subtract(scanned).compareTo(NEAR_HEAD) <= 0;
+		BigInteger at = near ? scanned : safe;
+		if (at.compareTo(baseBlock) < 0) return h;
 		if (journal.hasUnmined()) return h;
 		BigInteger balance;
 		try {
 			balance = source.balance(own, at);
 		} catch (EthSourceException | RuntimeException e) {
 			return h;
-		}
-		BigInteger baseBlock = h.baselineBlock;
-		BigInteger baseWei = h.baselineWei;
-		if (baseBlock == null || baseWei == null
-				|| at.compareTo(baseBlock) < 0) {
-			return h.settledEth(at, balance, BigInteger.ZERO);
 		}
 		if (at.equals(baseBlock)) return h;
 		BigInteger spent = spentBetween(journal, baseBlock, at);

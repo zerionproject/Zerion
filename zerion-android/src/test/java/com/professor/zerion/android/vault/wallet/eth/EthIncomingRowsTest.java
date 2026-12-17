@@ -746,4 +746,143 @@ public class EthIncomingRowsTest {
 		assertEquals(1, unknown.pending(DAI).size());
 		assertEquals(n(1001), unknown.pending(DAI).get(0).from);
 	}
+
+	private static EthHistory.Entry transfer(long amount, int tag,
+			long block) {
+		return new EthHistory.Entry(EthHistory.Kind.TOKEN_IN, DAI, n(amount),
+				OTHER, EthJournalTest.hash(tag), 0, n(block), n(block));
+	}
+
+	@Test
+	public void aRowCutToAShorterRangeIsStillReplacedByItsTransfer()
+			throws Exception {
+		EthHistory h = EthHistory.parse("ZETHH1\nS,500,1004,900,50,0\n"
+				+ "L,DAI,1016,160,1\n"
+				+ "R,DAI,900,100\n"
+				+ "F,DAI,0,0\n"
+				+ "P,DAI,901,1003,10,0\n"
+				+ "P,DAI,1004,1016,50,0\n");
+		h = h.advanced(n(1006), Collections.singletonList(
+				transfer(30, 1, 1005)), Collections.singletonMap(DAI,
+				new EthHistory.Flow(n(30), BigInteger.ZERO)));
+		h = EthIncoming.withoutExplained(h);
+		assertEquals(2, h.pending(DAI).size());
+		assertEquals(n(20), h.pending(DAI).get(1).amount);
+		assertEquals(n(30), h.pending(DAI).get(1).seen);
+		h = h.settledRef(DAI, n(1006), n(140));
+		assertEquals(1, h.pending(DAI).size());
+		EthHistory.Pending cut = h.pending(DAI).get(0);
+		assertEquals(n(1007), cut.from);
+		assertEquals(n(1016), cut.to);
+		assertEquals(n(20), cut.amount);
+		assertEquals(BigInteger.ZERO, cut.seen);
+		h = h.advanced(n(1016), Collections.singletonList(
+				transfer(20, 2, 1015)), Collections.singletonMap(DAI,
+				new EthHistory.Flow(n(20), BigInteger.ZERO)));
+		h = EthIncoming.reconcile(h, null, Collections.singleton(DAI));
+		assertTrue(h.pending(DAI).isEmpty());
+		BigInteger plain = BigInteger.ZERO;
+		BigInteger logged = BigInteger.ZERO;
+		for (EthHistory.Entry e : h.entries()) {
+			if (e.kind == EthHistory.Kind.PLAIN_IN) plain = plain.add(e.amount);
+			else logged = logged.add(e.amount);
+		}
+		assertEquals(n(10), plain);
+		assertEquals(n(50), logged);
+	}
+
+	@Test
+	public void aLoggedTransferAndAPlainIncreaseSettledTogetherKeepTheirAmounts()
+			throws Exception {
+		EthFixture f = started();
+		byte[] hash = EthJournalTest.hash(5);
+		f.source.logs.add(FakeChainSource.transferLog(EthTokens.DAI, OTHER,
+				OWN, n(30), hash, 0, 1003));
+		f.source.tokenBalanceFrom(EthTokens.DAI, OWN, 1003, n(130));
+		cycle(f, 1003);
+		f.source.tokenBalanceFrom(EthTokens.DAI, OWN, 1005, n(180));
+		cycle(f, 1006);
+		List<EthWallet.HistoryRow> rows = incoming(f.wallet, DAI);
+		assertEquals(2, rows.size());
+		assertNull(rows.get(0).txHash());
+		assertTrue(rows.get(0).provisional);
+		assertEquals(n(50), rows.get(0).amount);
+		assertNotNull(rows.get(1).txHash());
+		assertEquals(n(30), rows.get(1).amount);
+		cycle(f, 1018);
+		for (EthWallet w : new EthWallet[] {f.wallet, reopened(f)}) {
+			rows = incoming(w, DAI);
+			assertEquals(2, rows.size());
+			assertNull(rows.get(0).txHash());
+			assertFalse(rows.get(0).provisional);
+			assertEquals(n(50), rows.get(0).amount);
+			assertEquals(n(1006), rows.get(0).block);
+			assertNotNull(rows.get(1).txHash());
+			assertEquals(n(30), rows.get(1).amount);
+		}
+		assertTrue(stored(f).pending().isEmpty());
+		cycle(f, 1100);
+		assertEquals(2, incoming(f.wallet, DAI).size());
+		assertEquals(n(80), sum(incoming(f.wallet, DAI)));
+	}
+
+	@Test
+	public void ethReceivedWhileALongPastIsStillBeingScannedIsListedOnce()
+			throws Exception {
+		EthFixture f = new EthFixture("pw");
+		f.source.logRange = 5;
+		f.source.balanceFrom(OWN, 0, eth(5));
+		f.source.tokenBalanceFrom(EthTokens.DAI, OWN, 0, n(100));
+		f.source.tokenBalanceFrom(EthTokens.USDT, OWN, 0, BigInteger.ZERO);
+		cycle(f, 1000);
+		EthHistory h = stored(f);
+		assertEquals(n(599), h.scannedTo);
+		assertEquals(n(988), h.baselineBlock);
+		assertEquals(eth(5), h.baselineWei);
+		assertTrue(f.wallet.history().isEmpty());
+		f.source.balanceFrom(OWN, 1002, eth(7));
+		read(f, 1003);
+		assertEquals(eth(7), f.wallet.balances().get(
+				WalletBalanceCache.Asset.ETH));
+		for (EthWallet w : new EthWallet[] {f.wallet, reopened(f)}) {
+			List<EthWallet.HistoryRow> rows = incoming(w);
+			assertEquals(1, rows.size());
+			assertEquals(WalletBalanceCache.Asset.ETH, rows.get(0).asset);
+			assertEquals(eth(2), rows.get(0).amount);
+			assertTrue(rows.get(0).provisional);
+		}
+		f.wallet.poll(f.wallet.takeFreshHead());
+		assertEquals(n(699), stored(f).scannedTo);
+		assertEquals(n(991), stored(f).baselineBlock);
+		assertEquals(1, incoming(f.wallet).size());
+		assertEquals(eth(2), incoming(f.wallet).get(0).amount);
+		cycle(f, 1010);
+		assertEquals(n(799), stored(f).scannedTo);
+		assertEquals(1, incoming(f.wallet).size());
+		assertTrue(incoming(f.wallet).get(0).provisional);
+		assertEquals(eth(2), incoming(f.wallet).get(0).amount);
+		cycle(f, 1020);
+		assertEquals(n(899), stored(f).scannedTo);
+		assertEquals(n(1008), stored(f).baselineBlock);
+		assertTrue(stored(f).pending().isEmpty());
+		assertEquals(1, incoming(f.wallet).size());
+		assertFalse(incoming(f.wallet).get(0).provisional);
+		assertEquals(eth(2), incoming(f.wallet).get(0).amount);
+		cycle(f, 1030);
+		assertEquals(n(999), stored(f).scannedTo);
+		assertEquals(n(1008), stored(f).baselineBlock);
+		assertEquals(1, incoming(f.wallet).size());
+		cycle(f, 1040);
+		assertEquals(n(1028), stored(f).scannedTo);
+		assertEquals(n(1028), stored(f).baselineBlock);
+		assertEquals(eth(7), stored(f).baselineWei);
+		cycle(f, 1100);
+		for (EthWallet w : new EthWallet[] {f.wallet, reopened(f)}) {
+			List<EthWallet.HistoryRow> rows = incoming(w);
+			assertEquals(1, rows.size());
+			assertEquals(WalletBalanceCache.Asset.ETH, rows.get(0).asset);
+			assertEquals(eth(2), rows.get(0).amount);
+			assertFalse(rows.get(0).provisional);
+		}
+	}
 }

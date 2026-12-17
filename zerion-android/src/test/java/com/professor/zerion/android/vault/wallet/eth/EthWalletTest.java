@@ -281,7 +281,7 @@ public class EthWalletTest {
 	}
 
 	@Test
-	public void historyLeavesOutATokenThatFailedItsCheckAndWaitsForTheHeadBeforeReadingBalances()
+	public void historyLeavesOutATokenThatFailedItsCheckAndReadsBalancesOnlyAtFinalBlocks()
 			throws Exception {
 		EthFixture f = new EthFixture();
 		f.source.token(EthTokens.DAI, 8, "DAI");
@@ -304,22 +304,29 @@ public class EthWalletTest {
 		EthFixture far = new EthFixture();
 		far.source.head = BigInteger.valueOf(100_000);
 		far.source.finalized = BigInteger.valueOf(99_900);
+		far.source.tokenBalance(EthTokens.USDT, OWN, BigInteger.ZERO);
+		far.source.tokenBalance(EthTokens.DAI, OWN, BigInteger.ZERO);
 		far.wallet.poll();
 		EthHistory behind = far.journals.readHistory(far.walletId);
 		assertNotNull(behind);
 		assertEquals(BigInteger.valueOf(500 + 100
 				* EthHistoryScanner.CHUNKS_PER_SCAN - 1), behind.scannedTo);
-		assertNull(behind.baselineBlock);
-		assertTrue(far.source.balanceBlocks.isEmpty());
+		assertEquals(BigInteger.valueOf(99_988), behind.baselineBlock);
+		assertEquals(Collections.singletonList(BigInteger.valueOf(99_988)),
+				far.source.balanceBlocks);
+		assertTrue(behind.refs().isEmpty());
 		for (int i = 0; i < 60; i++) far.wallet.poll();
 		EthHistory caught = far.journals.readHistory(far.walletId);
 		assertNotNull(caught);
 		assertEquals(BigInteger.valueOf(99_988), caught.scannedTo);
 		assertEquals(BigInteger.valueOf(99_988), caught.baselineBlock);
 		for (BigInteger b : far.source.balanceBlocks) {
-			assertTrue(b.equals(BigInteger.valueOf(99_988))
-					|| b.equals(BigInteger.valueOf(100_000)));
+			assertEquals(BigInteger.valueOf(99_988), b);
 		}
+		assertEquals(BigInteger.valueOf(99_988), caught.refs().get(
+				WalletBalanceCache.Asset.USDT).block);
+		assertEquals(BigInteger.valueOf(99_988), caught.refs().get(
+				WalletBalanceCache.Asset.DAI).block);
 	}
 
 	@Test

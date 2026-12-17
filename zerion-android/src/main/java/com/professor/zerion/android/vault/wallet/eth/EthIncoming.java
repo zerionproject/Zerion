@@ -68,7 +68,9 @@ final class EthIncoming {
 				|| seen.block.compareTo(ref.block) <= 0) {
 			return null;
 		}
-		if (!ownMovesRead(journal, asset, read(h, ref))) return null;
+		BigInteger read = read(h, ref);
+		if (seen.block.compareTo(read) < 0) return null;
+		if (!ownMovesRead(journal, asset, read)) return null;
 		return bounded(seen.amount.subtract(ref.amount).subtract(flow.in)
 				.add(flow.out));
 	}
@@ -90,31 +92,31 @@ final class EthIncoming {
 		}
 		if (fresh.isEmpty()) return out;
 		boolean fitted = journal != null && token(h, journal, asset) != null;
-		if (!fitted) {
-			List<EthHistory.Pending> kept = new ArrayList<>();
-			for (EthHistory.Pending p : out) {
-				BigInteger left = p.amount.subtract(received(asset,
-						new ArrayList<>(), fresh, p.from, p.to));
-				if (left.signum() > 0) {
-					kept.add(new EthHistory.Pending(asset, p.from, p.to, left,
-							p.seen));
-				}
-			}
-			return kept;
-		}
 		BigInteger cut = received(asset, new ArrayList<>(), fresh,
 				BigInteger.ZERO, seen.block);
-		while (cut.signum() > 0 && !out.isEmpty()) {
-			EthHistory.Pending p = out.remove(out.size() - 1);
+		List<EthHistory.Pending> kept = new ArrayList<>();
+		for (EthHistory.Pending p : out) {
+			BigInteger own = received(asset, new ArrayList<>(), fresh, p.from,
+					p.to).min(p.amount);
+			cut = cut.subtract(own);
+			BigInteger left = p.amount.subtract(own);
+			if (left.signum() > 0) {
+				kept.add(new EthHistory.Pending(asset, p.from, p.to, left,
+						p.seen));
+			}
+		}
+		if (!fitted) return kept;
+		while (cut.signum() > 0 && !kept.isEmpty()) {
+			EthHistory.Pending p = kept.remove(kept.size() - 1);
 			if (p.amount.compareTo(cut) > 0) {
-				out.add(new EthHistory.Pending(asset, p.from, p.to,
+				kept.add(new EthHistory.Pending(asset, p.from, p.to,
 						p.amount.subtract(cut), p.seen));
 				cut = BigInteger.ZERO;
 			} else {
 				cut = cut.subtract(p.amount);
 			}
 		}
-		return out;
+		return kept;
 	}
 
 	private static boolean stored(EthHistory h, EthHistory.Entry e) {
@@ -203,6 +205,14 @@ final class EthIncoming {
 			}
 			if (total != null) mine = fitted(h, a, mine, total);
 			next.addAll(mine);
+		}
+		return h.withPending(next);
+	}
+
+	static EthHistory withoutExplained(EthHistory h) {
+		List<EthHistory.Pending> next = new ArrayList<>();
+		for (WalletBalanceCache.Asset a : WalletBalanceCache.Asset.values()) {
+			next.addAll(explained(h, a, h.pending(a)));
 		}
 		return h.withPending(next);
 	}

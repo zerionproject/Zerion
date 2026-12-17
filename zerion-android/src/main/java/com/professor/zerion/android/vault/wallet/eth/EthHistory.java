@@ -468,8 +468,11 @@ public final class EthHistory {
 			}
 			BigInteger left = p.amount.subtract(take);
 			if (!inside && left.signum() > 0) {
-				kept.add(new Pending(asset, upTo.add(BigInteger.ONE), p.to,
-						left, p.seen));
+				BigInteger start = upTo.add(BigInteger.ONE);
+				BigInteger known = EthIncoming.received(asset, entries,
+						Collections.emptyList(), start, p.to);
+				kept.add(new Pending(asset, start, p.to, left,
+						known.bitLength() > MAX_BITS ? p.seen : known));
 			}
 		}
 		if (rest.signum() > 0) {
