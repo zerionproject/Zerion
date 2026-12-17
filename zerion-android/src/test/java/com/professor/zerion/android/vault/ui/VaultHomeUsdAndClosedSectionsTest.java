@@ -37,6 +37,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import static com.professor.zerion.android.vault.ui.VaultViewModelRig.settle;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
@@ -281,7 +282,7 @@ public class VaultHomeUsdAndClosedSectionsTest {
 		home.prices(true);
 		FragmentActivity a = host();
 		home.load();
-		assertEquals(VaultHomeWallets.closed().size(), home.rows().size());
+		assertEquals(3, home.rows().size());
 		for (VaultHomeWallets.Row r : home.rows()) assertShowsNothing(a, r);
 		for (VaultHomeWallets.Row r : home.vm.visibleHomeRows(home.rows())) {
 			assertShowsNothing(a, r);
@@ -381,5 +382,102 @@ public class VaultHomeUsdAndClosedSectionsTest {
 		assertFalse(home.eth.sectionOpenNow());
 		assertFalse(home.vm.sectionOpen(WalletCoin.BTC));
 		assertFalse(home.vm.sectionOpen(WalletCoin.XMR));
+	}
+
+	private static boolean lists(List<VaultHomeWallets.Row> rows,
+			WalletCoin coin) {
+		for (VaultHomeWallets.Row r : rows) {
+			if (r.coin == coin) return true;
+		}
+		return false;
+	}
+
+	@Test
+	public void anEthereumWalletIsListedRightAfterSignInWithEverySectionClosed()
+			throws Exception {
+		Home home = new Home();
+		home.prices(true);
+		FragmentActivity a = host();
+		assertFalse(lists(home.rows(), WalletCoin.ETH));
+		home.load();
+		assertEquals(3, home.rows().size());
+		assertFalse(home.eth.sectionOpenNow());
+		VaultHomeWallets.Row row = home.row(WalletCoin.ETH);
+		assertShowsNothing(a, row);
+		assertEquals("ethereum",
+				VaultDashboardFragment.targetFor(row.coin));
+		for (VaultHomeWallets.Row r : home.rows()) assertShowsNothing(a, r);
+		List<VaultHomeWallets.Row> visible =
+				home.vm.visibleHomeRows(home.rows());
+		assertTrue(lists(visible, WalletCoin.ETH));
+		for (VaultHomeWallets.Row r : visible) assertShowsNothing(a, r);
+		List<VaultHomeWallets.Row> read = home.vm.readHomeWallets(id -> true);
+		assertNotNull(read);
+		for (VaultHomeWallets.Row r : read) assertShowsNothing(a, r);
+	}
+
+	@Test
+	public void theEthereumRowStaysWhileSectionsOpenCloseAndReload()
+			throws Exception {
+		Home home = new Home();
+		home.prices(true);
+		FragmentActivity a = host();
+		home.load();
+		assertShowsNothing(a, home.row(WalletCoin.ETH));
+		home.open(WalletCoin.BTC);
+		home.load();
+		assertShowsNothing(a, home.row(WalletCoin.ETH));
+		home.open(WalletCoin.ETH);
+		assertShowsNothing(a, home.row(WalletCoin.ETH));
+		home.load();
+		assertTrue(home.row(WalletCoin.ETH).showsAmount());
+		home.eth.lockSection();
+		assertShowsNothing(a, home.row(WalletCoin.ETH));
+		home.load();
+		assertShowsNothing(a, home.row(WalletCoin.ETH));
+		home.vm.resetWalletSession();
+		assertShowsNothing(a, home.row(WalletCoin.ETH));
+		home.load();
+		assertEquals(3, home.rows().size());
+		for (VaultHomeWallets.Row r : home.rows()) assertShowsNothing(a, r);
+	}
+
+	@Test
+	public void noEthereumRowWithoutAnEthereumWalletOrWithTheVaultLocked()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.store.createWallet(WalletCoin.BTC, "Daily", WORDS.toCharArray(),
+				null);
+		EthWalletManager eth = new EthWalletManager(rig.vault.manager,
+				rig.store, () -> 0);
+		vm.useEthWallets(eth);
+		vm.loadHomeWallets(id -> true);
+		settle();
+		List<VaultHomeWallets.Row> rows = vm.getHomeWallets().getValue();
+		assertEquals(VaultHomeWallets.closed().size(), rows.size());
+		assertFalse(lists(rows, WalletCoin.ETH));
+
+		rig.store.createWallet(WalletCoin.ETH, "Main", WORDS.toCharArray(),
+				"own-password".toCharArray());
+		vm.loadHomeWallets(id -> true);
+		settle();
+		rows = vm.getHomeWallets().getValue();
+		assertEquals(3, rows.size());
+		assertTrue(lists(rows, WalletCoin.ETH));
+		FragmentActivity a = host();
+		for (VaultHomeWallets.Row r : rows) assertShowsNothing(a, r);
+
+		rig.vault.unlocked = false;
+		rig.vault.runLockListeners();
+		shadowOf(Looper.getMainLooper()).idle();
+		assertFalse(lists(vm.getHomeWallets().getValue(), WalletCoin.ETH));
+		vm.loadHomeWallets(id -> true);
+		settle();
+		rows = vm.getHomeWallets().getValue();
+		assertEquals(VaultHomeWallets.closed().size(), rows.size());
+		assertFalse(lists(rows, WalletCoin.ETH));
+		assertNull(vm.readHomeWallets(id -> true));
+		assertFalse(lists(vm.visibleHomeRows(rows), WalletCoin.ETH));
 	}
 }

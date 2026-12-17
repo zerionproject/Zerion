@@ -1696,7 +1696,7 @@ public class VaultViewModel extends AndroidViewModel {
 			java.util.function.Predicate<String> moneroViewable, int reloads) {
 		long[] epochs = homeEpochs();
 		long generation = vaultManager.getLockGeneration();
-		if (openSections().isEmpty() && ethWallets == null) {
+		if (vaultManager.isLockedNow()) {
 			publishHomeRows(VaultHomeWallets.closed(), epochs);
 			return;
 		}
@@ -1758,11 +1758,16 @@ public class VaultViewModel extends AndroidViewModel {
 	private List<VaultHomeWallets.Row> readHomeWallets(
 			java.util.function.Predicate<String> moneroViewable,
 			Set<WalletCoin> open) {
-		if (open.isEmpty() || !openSectionsChecked().containsAll(open)) {
+		if (!vaultManager.isUnlocked()
+				|| !openSectionsChecked().containsAll(open)) {
 			return null;
 		}
 		try {
 			List<WalletRecord> all = walletStore.listWallets();
+			if (open.isEmpty()) {
+				return VaultHomeWallets.rows(all, new HashMap<>(), null,
+						VaultHomeWallets.Fiat.NONE, id -> false, open);
+			}
 			Set<String> plain = new HashSet<>();
 			for (WalletRecord w : all) {
 				if (com.professor.zerion.android.vault.wallet.WalletBalanceCache
