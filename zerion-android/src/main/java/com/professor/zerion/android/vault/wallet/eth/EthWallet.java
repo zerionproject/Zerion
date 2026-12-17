@@ -454,7 +454,10 @@ public final class EthWallet {
 			return lastGood.without(h);
 		}
 		readings.putAll(read);
-		rememberReadings(read, h);
+		try {
+			rememberReadings(read, h);
+		} catch (RuntimeException ignored) {
+		}
 		freshHead = head;
 		Map<WalletBalanceCache.Asset, BigInteger> shown = new EnumMap<>(fresh);
 		Map<WalletBalanceCache.Asset, BigInteger> kept = new EnumMap<>(fresh);
@@ -1062,9 +1065,11 @@ public final class EthWallet {
 		recent = Collections.emptyList();
 		List<EthTokens.Token> usable = new ArrayList<>();
 		List<EthTokens.Token> skipped = new ArrayList<>(hiddenTokenList(h));
+		List<EthTokens.Token> unanswered = new ArrayList<>();
 		for (EthTokens.Token t : EthTokens.shown(h)) {
 			if (verified.contains(t)) usable.add(t);
-			else skipped.add(t);
+			else if (failed.contains(t)) skipped.add(t);
+			else unanswered.add(t);
 		}
 		EthChainSource reads = head == null ? source
 				: new EthPinnedHead(source, head);
@@ -1077,7 +1082,7 @@ public final class EthWallet {
 		boolean scanned = false;
 		try {
 			history = EthHistoryScanner.scan(history, next, reads, own, usable,
-					skipped);
+					skipped, unanswered);
 			scanned = true;
 		} catch (EthSourceException | RuntimeException ignored) {
 		}
@@ -1100,27 +1105,28 @@ public final class EthWallet {
 	private EthHistory settled(EthHistory history, EthChainSource reads,
 			List<EthTokens.Token> usable) {
 		BigInteger scanned = history.scannedTo;
-		if (scanned == null) return history;
 		EthHistory out = history;
 		BigInteger head = null;
 		for (EthTokens.Token t : usable) {
 			if (out.behind().containsKey(t.asset)) continue;
+			EthHistory.Reading ref = out.refs().get(t.asset);
 			EthHistory.Reading c = candidates.get(t.asset);
-			boolean due = out.refs().get(t.asset) == null
-					|| out.flow(t.asset) == null
-					|| (c != null && scanned.compareTo(c.block) >= 0);
+			boolean due = ref == null || out.flow(t.asset) == null
+					|| (c != null && scanned != null
+					&& scanned.compareTo(c.block) >= 0);
 			if (!due) continue;
 			try {
 				if (head == null) head = reads.head();
 				BigInteger safe = head.subtract(BigInteger.valueOf(
 						EthPendingTracker.CONFIRMATIONS));
-				if (safe.subtract(scanned).compareTo(
-						EthHistoryScanner.NEAR_HEAD) > 0) {
-					return out;
-				}
+				if (safe.signum() < 0) return out;
+				boolean near = scanned != null && safe.subtract(scanned)
+						.compareTo(EthHistoryScanner.NEAR_HEAD) <= 0;
+				if (!near && ref != null) continue;
+				BigInteger at = near ? scanned : safe;
 				BigInteger held = Abi.decodeUint256(reads.call(t.contract,
-						Erc20Calls.balanceOf(own), scanned));
-				out = out.settledRef(t.asset, scanned, held);
+						Erc20Calls.balanceOf(own), at));
+				out = out.settledRef(t.asset, at, held);
 				candidates.remove(t.asset);
 			} catch (EthSourceException | EthDecodeException
 					| RuntimeException e) {

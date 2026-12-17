@@ -314,7 +314,10 @@ public class EthWalletTest {
 		assertEquals(BigInteger.valueOf(99_988), behind.baselineBlock);
 		assertEquals(Collections.singletonList(BigInteger.valueOf(99_988)),
 				far.source.balanceBlocks);
-		assertTrue(behind.refs().isEmpty());
+		assertEquals(BigInteger.valueOf(99_988), behind.refs().get(
+				WalletBalanceCache.Asset.USDT).block);
+		assertEquals(BigInteger.valueOf(99_988), behind.refs().get(
+				WalletBalanceCache.Asset.DAI).block);
 		for (int i = 0; i < 60; i++) far.wallet.poll();
 		EthHistory caught = far.journals.readHistory(far.walletId);
 		assertNotNull(caught);

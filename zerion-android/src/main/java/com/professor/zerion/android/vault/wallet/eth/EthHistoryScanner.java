@@ -29,6 +29,14 @@ public final class EthHistoryScanner {
 	public static EthHistory scan(EthHistory history, EthJournal journal,
 			EthChainSource source, EthAddress own, List<EthTokens.Token> tokens,
 			List<EthTokens.Token> hidden) throws EthSourceException {
+		return scan(history, journal, source, own, tokens, hidden,
+				Collections.emptyList());
+	}
+
+	public static EthHistory scan(EthHistory history, EthJournal journal,
+			EthChainSource source, EthAddress own, List<EthTokens.Token> tokens,
+			List<EthTokens.Token> hidden, List<EthTokens.Token> unanswered)
+			throws EthSourceException {
 		BigInteger head = source.head();
 		BigInteger safe = head.subtract(
 				BigInteger.valueOf(EthPendingTracker.CONFIRMATIONS));
@@ -46,21 +54,58 @@ public final class EthHistoryScanner {
 		for (EthTokens.Token t : hidden) {
 			if (!tokens.contains(t)) h = h.markedBehind(t.asset, next);
 		}
+		for (EthTokens.Token t : unanswered) {
+			if (!tokens.contains(t) && !hidden.contains(t)) {
+				h = h.waiting(t.asset, next);
+			}
+		}
 		for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e
 				: h.behind().entrySet()) {
 			if (e.getValue().compareTo(start) < 0) {
 				h = h.behindFrom(e.getKey(), start);
 			}
 		}
+		Logs logs = new Logs(h);
+		readLogs(logs, journal, source, own, tokens, start, safe, range);
+		h = logs.h;
+		return based && logs.reachable
+				? ethIncoming(h, journal, source, own, safe) : h;
+	}
+
+	private static final class Logs {
+
+		EthHistory h;
+		boolean reachable = true;
+
+		Logs(EthHistory h) {
+			this.h = h;
+		}
+
+		boolean stopped(EthSourceException e) {
+			if (e.reason() == EthSourceException.Reason.UNREACHABLE) {
+				reachable = false;
+				return true;
+			}
+			if (h.failures + 1 < MAX_RANGE_FAILURES) {
+				h = h.failed();
+				return true;
+			}
+			return false;
+		}
+	}
+
+	private static void readLogs(Logs logs, EthJournal journal,
+			EthChainSource source, EthAddress own, List<EthTokens.Token> tokens,
+			BigInteger start, BigInteger safe, int range) {
 		int catchUp = CATCH_UP_CHUNKS;
 		int budget = CHUNKS_PER_SCAN;
 		for (EthTokens.Token t : tokens) {
 			while (catchUp > 0) {
-				BigInteger from = h.behind().get(t.asset);
+				BigInteger from = logs.h.behind().get(t.asset);
 				if (from == null) break;
-				BigInteger scanned = h.scannedTo;
+				BigInteger scanned = logs.h.scannedTo;
 				if (scanned == null || from.compareTo(scanned) > 0) {
-					h = h.caughtUp(t.asset);
+					logs.h = logs.h.caughtUp(t.asset);
 					break;
 				}
 				BigInteger to = scanned.min(from.add(BigInteger.valueOf(range))
@@ -68,47 +113,41 @@ public final class EthHistoryScanner {
 				catchUp--;
 				budget--;
 				try {
-					h = h.backfilled(t.asset, to, tokenEntries(h, journal,
-							source, own, Collections.singletonList(t.contract),
-							from, to).added);
+					Found found = tokenEntries(logs.h, journal, source, own,
+							Collections.singletonList(t.contract), from, to);
+					logs.h = logs.h.backfilled(t.asset, to, found.added,
+							found.moved.get(t.asset));
 				} catch (EthSourceException e) {
-					if (e.reason() == EthSourceException.Reason.UNREACHABLE) {
-						return h;
-					}
-					if (h.failures + 1 < MAX_RANGE_FAILURES) return h.failed();
-					h = h.backfillGap(t.asset, from, to);
+					if (logs.stopped(e)) return;
+					logs.h = logs.h.backfillGap(t.asset, from, to);
 				}
 			}
 		}
 		List<EthAddress> contracts = new ArrayList<>();
 		List<WalletBalanceCache.Asset> read = new ArrayList<>();
 		for (EthTokens.Token t : tokens) {
-			if (!h.behind().containsKey(t.asset)) {
+			if (!logs.h.behind().containsKey(t.asset)) {
 				contracts.add(t.contract);
 				read.add(t.asset);
 			}
 		}
 		for (int chunk = 0; chunk < budget; chunk++) {
-			BigInteger from = h.scannedTo == null ? start
-					: h.scannedTo.add(BigInteger.ONE);
+			BigInteger from = logs.h.scannedTo == null ? start
+					: logs.h.scannedTo.add(BigInteger.ONE);
 			if (from.compareTo(safe) > 0) break;
 			BigInteger to = safe.min(from.add(BigInteger.valueOf(range))
 					.subtract(BigInteger.ONE));
 			Found found;
 			try {
-				found = tokenEntries(h, journal, source, own, contracts, from,
-						to);
+				found = tokenEntries(logs.h, journal, source, own, contracts,
+						from, to);
 			} catch (EthSourceException e) {
-				if (e.reason() == EthSourceException.Reason.UNREACHABLE) {
-					return h;
-				}
-				if (h.failures + 1 < MAX_RANGE_FAILURES) return h.failed();
-				h = h.gap(from, to, read);
+				if (logs.stopped(e)) return;
+				logs.h = logs.h.gap(from, to, read);
 				continue;
 			}
-			h = h.advanced(to, found.added, found.moved);
+			logs.h = logs.h.advanced(to, found.added, found.moved);
 		}
-		return based ? ethIncoming(h, journal, source, own, safe) : h;
 	}
 
 	private static EthHistory firstBaseline(EthHistory h,
@@ -216,7 +255,7 @@ public final class EthHistoryScanner {
 		boolean near = scanned != null
 				&& safe.subtract(scanned).compareTo(NEAR_HEAD) <= 0;
 		BigInteger at = near ? scanned : safe;
-		if (at.compareTo(baseBlock) < 0) return h;
+		if (at.compareTo(baseBlock) <= 0) return h;
 		if (journal.hasUnmined()) return h;
 		BigInteger balance;
 		try {
@@ -224,7 +263,6 @@ public final class EthHistoryScanner {
 		} catch (EthSourceException | RuntimeException e) {
 			return h;
 		}
-		if (at.equals(baseBlock)) return h;
 		BigInteger spent = spentBetween(journal, baseBlock, at);
 		if (spent == null) return h.settledEth(at, balance, BigInteger.ZERO);
 		BigInteger increase = balance.subtract(baseWei).add(spent);
