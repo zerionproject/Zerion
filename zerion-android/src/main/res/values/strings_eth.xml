@@ -349,4 +349,10 @@
 	<string name="eth_swap_review_btc_note">The deposit pays at least the fee rate the swap network asks for. It cannot be sped up or replaced later, so it can only ever reach this deposit address.</string>
 	<string name="eth_swap_bitcoin_password">Enter the password of this Bitcoin wallet to make a fresh address that receives the swap.</string>
 	<string name="eth_swap_bitcoin_sent">Swap deposit sent. Follow it under Swaps in the Ethereum wallet that receives.</string>
+	<string name="eth_tokens_manage">Manage tokens</string>
+	<string name="eth_tokens_body">A hidden token is not shown, counted, offered or checked in this wallet. Its past payments and swaps stay in the history.</string>
+	<string name="eth_tokens_eth_always">%1$s is always shown.</string>
+	<string name="eth_tokens_hide_title">Hide %1$s?</string>
+	<string name="eth_tokens_hide_body">Until you turn %1$s on again, its balance and its incoming payments will not be shown or checked in this wallet. Nothing is moved or lost.</string>
+	<string name="eth_tokens_hide">Hide</string>
 </resources>

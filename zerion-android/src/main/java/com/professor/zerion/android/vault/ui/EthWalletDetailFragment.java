@@ -31,6 +31,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.checkbox.MaterialCheckBox;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
@@ -318,6 +319,16 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 		viewModel.getBalances().observe(getViewLifecycleOwner(),
 				this::renderBalances);
+		viewModel.getShownAssets().observe(getViewLifecycleOwner(),
+				shown -> renderBalances(viewModel.getBalances().getValue()));
+		viewModel.getTokens().observe(getViewLifecycleOwner(), ev -> {
+			EthViewModel.TokenList list = ev == null ? null
+					: ev.getIfNotHandled();
+			if (list != null && list.walletId.equals(walletId)
+					&& walletOpen()) {
+				showTokens(list);
+			}
+		});
 		viewModel.getFiat().observe(getViewLifecycleOwner(), f -> {
 			fiat = f;
 			renderBalances(viewModel.getBalances().getValue());
@@ -602,7 +613,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		}
 		if (!found) {
 			wallets.add(0, new EthViewModel.WalletItem(walletId, walletName,
-					hasPassword));
+					hasPassword, shownAssets()));
 		}
 		return wallets;
 	}
@@ -713,22 +724,18 @@ public class EthWalletDetailFragment extends BaseFragment {
 		viewModel.loadNodeConfig();
 	}
 
-	static List<WalletBalanceCache.Asset> shownAssets() {
-		List<WalletBalanceCache.Asset> out = new ArrayList<>();
-		out.add(WalletBalanceCache.Asset.ETH);
-		for (EthTokens.Token t : EthTokens.enabled()) {
-			if (t.asset == WalletBalanceCache.Asset.DAI
-					|| t.asset == WalletBalanceCache.Asset.USDT) {
-				out.add(t.asset);
-			}
-		}
-		return out;
+	List<WalletBalanceCache.Asset> shownAssets() {
+		List<WalletBalanceCache.Asset> shown =
+				viewModel.getShownAssets().getValue();
+		return shown == null
+				? java.util.Collections.singletonList(WalletBalanceCache.Asset.ETH)
+				: shown;
 	}
 
 	static boolean needsGas(@Nullable EthBalances b) {
 		if (b == null) return false;
 		if (b.getOrZero(WalletBalanceCache.Asset.ETH).signum() > 0) return false;
-		for (WalletBalanceCache.Asset a : shownAssets()) {
+		for (WalletBalanceCache.Asset a : EthViewModel.allAssets()) {
 			if (a != WalletBalanceCache.Asset.ETH
 					&& b.getOrZero(a).signum() > 0) {
 				return true;
@@ -1191,6 +1198,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private void showSettings() {
 		track(new ActionSheet(requireContext())
 				.title(walletName)
+				.action(R.drawable.ic_visibility_off, R.string.eth_tokens_manage,
+						() -> viewModel.loadTokens(walletId))
 				.action(R.drawable.ic_settings, R.string.eth_nodes_title,
 						this::openNodeSettings)
 				.action(R.drawable.ic_settings, R.string.eth_swap_settings,
@@ -1206,6 +1215,81 @@ public class EthWalletDetailFragment extends BaseFragment {
 				.danger(R.drawable.ic_delete, R.string.wallet_delete,
 						() -> viewModel.prepareDelete(walletId))
 				.create()).show();
+	}
+
+	@VisibleForTesting
+	AlertDialog showTokens(EthViewModel.TokenList list) {
+		Context ctx = requireContext();
+		LinearLayout box = column();
+		TextView intro = new TextView(ctx);
+		intro.setText(R.string.eth_tokens_body);
+		intro.setTextAppearance(R.style.TextAppearance_Zerion_Body);
+		box.addView(intro);
+		TextView eth = new TextView(ctx);
+		eth.setText(getString(R.string.eth_tokens_eth_always,
+				WalletBalanceCache.Asset.ETH.symbol));
+		eth.setTextAppearance(R.style.TextAppearance_Zerion_Body);
+		eth.setMinHeight(dp(48));
+		eth.setGravity(Gravity.CENTER_VERTICAL);
+		box.addView(eth);
+		ScrollView scroll = new ScrollView(ctx);
+		scroll.addView(box);
+		AlertDialog dlg = new SecureAlertDialogBuilder(ctx)
+				.setTitle(R.string.eth_tokens_manage)
+				.setView(scroll)
+				.setPositiveButton(android.R.string.ok, null)
+				.create();
+		for (EthViewModel.TokenRow row : list.rows) {
+			MaterialSwitch toggle = new MaterialSwitch(ctx);
+			toggle.setText(row.asset.symbol);
+			toggle.setMinHeight(dp(48));
+			toggle.setChecked(row.shown);
+			boolean[] shownHere = {false};
+			boolean[] quiet = {false};
+			toggle.setOnCheckedChangeListener((b, on) -> {
+				if (quiet[0]) return;
+				if (!walletOpen()) {
+					dlg.dismiss();
+					leave();
+					return;
+				}
+				if (on) {
+					shownHere[0] = true;
+					viewModel.setTokenShown(walletId, row.asset, true);
+					return;
+				}
+				if (!row.askBeforeHiding && !shownHere[0]) {
+					viewModel.setTokenShown(walletId, row.asset, false);
+					return;
+				}
+				boolean[] decided = {false};
+				AlertDialog ask = new SecureAlertDialogBuilder(ctx)
+						.setTitle(getString(R.string.eth_tokens_hide_title,
+								row.asset.symbol))
+						.setMessage(getString(R.string.eth_tokens_hide_body,
+								row.asset.symbol))
+						.setPositiveButton(R.string.eth_tokens_hide, (d, w) -> {
+							decided[0] = true;
+							if (!walletOpen()) {
+								leave();
+								return;
+							}
+							viewModel.setTokenShown(walletId, row.asset, false);
+						})
+						.setNegativeButton(android.R.string.cancel, null)
+						.create();
+				ask.setOnDismissListener(d -> {
+					if (decided[0]) return;
+					quiet[0] = true;
+					toggle.setChecked(true);
+					quiet[0] = false;
+				});
+				track(ask).show();
+			});
+			box.addView(toggle);
+		}
+		track(dlg).show();
+		return dlg;
 	}
 
 	private void askPhrase() {

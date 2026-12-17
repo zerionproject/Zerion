@@ -2803,8 +2803,7 @@ public class VaultWalletFragment extends BaseFragment {
 	private void openSwapForm(List<VaultViewModel.SwapTarget> targets) {
 		if (!isAdded() || !viewModel.walletSessionValid()) return;
 		VaultSecureScreen screen = EthSwapScreens.openBitcoinForm(
-				requireContext(), targets, EthWalletDetailFragment.shownAssets(),
-				viewModel.swapAvailableSat(),
+				requireContext(), targets, viewModel.swapAvailableSat(),
 				(ethWalletId, to, sat, tolerance) -> {
 					if (swapQuotePending || swapSending
 							|| (swapReview != null && swapReview.isOpen())) {

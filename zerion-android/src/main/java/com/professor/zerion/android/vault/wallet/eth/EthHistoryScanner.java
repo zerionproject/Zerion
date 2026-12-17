@@ -7,6 +7,7 @@ import org.briarproject.nullsafety.NotNullByDefault;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import javax.annotation.Nullable;
@@ -25,6 +26,13 @@ public final class EthHistoryScanner {
 	public static EthHistory scan(EthHistory history, EthJournal journal,
 			EthChainSource source, EthAddress own,
 			List<EthTokens.Token> tokens) throws EthSourceException {
+		return scan(history, journal, source, own, tokens,
+				Collections.emptyList());
+	}
+
+	public static EthHistory scan(EthHistory history, EthJournal journal,
+			EthChainSource source, EthAddress own, List<EthTokens.Token> tokens,
+			List<EthTokens.Token> hidden) throws EthSourceException {
 		BigInteger head = source.head();
 		BigInteger safe = head.subtract(
 				BigInteger.valueOf(EthPendingTracker.CONFIRMATIONS));
@@ -35,9 +43,41 @@ public final class EthHistoryScanner {
 				: history;
 		BigInteger start = h.startBlock;
 		if (start == null) throw malformed();
+		BigInteger next = h.scannedTo == null ? start
+				: h.scannedTo.add(BigInteger.ONE);
+		for (EthTokens.Token t : hidden) {
+			if (!tokens.contains(t)) h = h.markedBehind(t.asset, next);
+		}
+		int budget = CHUNKS_PER_SCAN;
+		for (EthTokens.Token t : tokens) {
+			while (budget > 0) {
+				BigInteger from = h.behind().get(t.asset);
+				if (from == null) break;
+				BigInteger scanned = h.scannedTo;
+				if (scanned == null || from.compareTo(scanned) > 0) {
+					h = h.caughtUp(t.asset);
+					break;
+				}
+				BigInteger to = scanned.min(from.add(BigInteger.valueOf(range))
+						.subtract(BigInteger.ONE));
+				budget--;
+				try {
+					h = h.backfilled(t.asset, to, tokenEntries(journal, source,
+							own, Collections.singletonList(t.contract), from, to));
+				} catch (EthSourceException e) {
+					if (e.reason() == EthSourceException.Reason.UNREACHABLE) {
+						return h;
+					}
+					if (h.failures + 1 < MAX_RANGE_FAILURES) return h.failed();
+					h = h.backfillGap(t.asset, from, to);
+				}
+			}
+		}
 		List<EthAddress> contracts = new ArrayList<>();
-		for (EthTokens.Token t : tokens) contracts.add(t.contract);
-		for (int chunk = 0; chunk < CHUNKS_PER_SCAN; chunk++) {
+		for (EthTokens.Token t : tokens) {
+			if (!h.behind().containsKey(t.asset)) contracts.add(t.contract);
+		}
+		for (int chunk = 0; chunk < budget; chunk++) {
 			BigInteger from = h.scannedTo == null ? start
 					: h.scannedTo.add(BigInteger.ONE);
 			if (from.compareTo(safe) > 0) break;

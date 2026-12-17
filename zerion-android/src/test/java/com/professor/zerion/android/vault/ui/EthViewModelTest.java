@@ -555,4 +555,96 @@ public class EthViewModelTest {
 		assertEquals(Integer.valueOf(R.string.eth_error_session),
 				taken(vm.getError()));
 	}
+
+	@Test
+	public void hidingATokenAsksFirstOnlyWhenSomethingDependsOnIt() {
+		WalletBalanceCache.Asset dai = WalletBalanceCache.Asset.DAI;
+		java.util.Set<WalletBalanceCache.Asset> none =
+				java.util.EnumSet.noneOf(WalletBalanceCache.Asset.class);
+		assertFalse(EthViewModel.askBeforeHiding(
+				new EthWalletManager.TokenState(dai, true, false, false), none));
+		assertTrue(EthViewModel.askBeforeHiding(
+				new EthWalletManager.TokenState(dai, true, true, false), none));
+		assertTrue(EthViewModel.askBeforeHiding(
+				new EthWalletManager.TokenState(dai, true, false, true), none));
+		assertTrue(EthViewModel.askBeforeHiding(
+				new EthWalletManager.TokenState(dai, true, false, false),
+				java.util.EnumSet.of(dai)));
+		assertFalse(EthViewModel.askBeforeHiding(
+				new EthWalletManager.TokenState(dai, true, false, false),
+				java.util.EnumSet.of(WalletBalanceCache.Asset.USDT)));
+		assertFalse(EthViewModel.askBeforeHiding(
+				new EthWalletManager.TokenState(dai, false, true, true),
+				java.util.EnumSet.of(dai)));
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, dai,
+				WalletBalanceCache.Asset.USDT), EthViewModel.allAssets());
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
+				WalletBalanceCache.Asset.USDT), EthViewModel.onScreen(
+				java.util.EnumSet.of(dai, WalletBalanceCache.Asset.ETH)));
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, dai),
+				EthViewModel.inOrder(Arrays.asList(dai,
+						WalletBalanceCache.Asset.USDC,
+						WalletBalanceCache.Asset.ETH)));
+	}
+
+	@Test
+	public void aHiddenTokenLeavesTheScreenAndTheListIsGoneWhenLocked()
+			throws Exception {
+		open("section-pass");
+		vm.createNew("Main", "wallet-pass".toCharArray());
+		idle();
+		EthViewModel.Created c = taken(vm.getCreated());
+		assertNotNull(c);
+		vm.open(c.walletId);
+		idle();
+		assertEquals(EthViewModel.allAssets(), vm.getShownAssets().getValue());
+		vm.loadTokens(c.walletId);
+		idle();
+		EthViewModel.TokenList list = taken(vm.getTokens());
+		assertNotNull(list);
+		assertEquals(c.walletId, list.walletId);
+		assertEquals(2, list.rows.size());
+		for (EthViewModel.TokenRow r : list.rows) {
+			assertTrue(r.shown);
+			assertFalse(r.askBeforeHiding);
+			assertTrue(r.asset != WalletBalanceCache.Asset.ETH);
+		}
+		vm.setTokenShown(c.walletId, WalletBalanceCache.Asset.DAI, false);
+		idle();
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
+				WalletBalanceCache.Asset.USDT), vm.getShownAssets().getValue());
+		List<EthViewModel.WalletItem> items = vm.getWallets().getValue();
+		assertNotNull(items);
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
+				WalletBalanceCache.Asset.USDT), items.get(0).shown);
+		vm.loadTokens(c.walletId);
+		idle();
+		list = taken(vm.getTokens());
+		assertNotNull(list);
+		for (EthViewModel.TokenRow r : list.rows) {
+			assertEquals(r.asset != WalletBalanceCache.Asset.DAI, r.shown);
+		}
+		vm.setTokenShown(c.walletId, WalletBalanceCache.Asset.ETH, false);
+		idle();
+		assertEquals(Integer.valueOf(R.string.eth_error_input),
+				taken(vm.getError()));
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
+				WalletBalanceCache.Asset.USDT), vm.getShownAssets().getValue());
+
+		vm.lockSection();
+		idle();
+		assertNull(vm.getShownAssets().getValue());
+		assertNull(vm.getTokens().getValue());
+		vm.loadTokens(c.walletId);
+		idle();
+		assertNull(taken(vm.getTokens()));
+		vm.unlockSection("section-pass".toCharArray());
+		idle();
+		vm.open(c.walletId);
+		idle();
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
+				WalletBalanceCache.Asset.USDT), vm.getShownAssets().getValue());
+		assertEquals(java.util.EnumSet.of(WalletBalanceCache.Asset.DAI),
+				new EthSettings(rig.store).hiddenTokens(c.walletId));
+	}
 }

@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.vault.VaultManager;
+import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.WalletStore;
@@ -22,7 +23,9 @@ import com.professor.zerion.android.vault.wallet.eth.EthSendGate;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
+import com.professor.zerion.android.vault.wallet.eth.EthTokens;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletManager;
+import com.professor.zerion.android.vault.wallet.swap.ThorSwapService;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 import org.json.JSONObject;
@@ -59,11 +62,43 @@ public class EthViewModel extends AndroidViewModel {
 		final String id;
 		final String name;
 		final boolean hasPassword;
+		final List<WalletBalanceCache.Asset> shown;
 
 		WalletItem(String id, String name, boolean hasPassword) {
+			this(id, name, hasPassword, allAssets());
+		}
+
+		WalletItem(String id, String name, boolean hasPassword,
+				List<WalletBalanceCache.Asset> shown) {
 			this.id = id;
 			this.name = name;
 			this.hasPassword = hasPassword;
+			this.shown = Collections.unmodifiableList(new ArrayList<>(shown));
+		}
+	}
+
+	static final class TokenRow {
+
+		final WalletBalanceCache.Asset asset;
+		final boolean shown;
+		final boolean askBeforeHiding;
+
+		TokenRow(WalletBalanceCache.Asset asset, boolean shown,
+				boolean askBeforeHiding) {
+			this.asset = asset;
+			this.shown = shown;
+			this.askBeforeHiding = askBeforeHiding;
+		}
+	}
+
+	static final class TokenList {
+
+		final String walletId;
+		final List<TokenRow> rows;
+
+		TokenList(String walletId, List<TokenRow> rows) {
+			this.walletId = walletId;
+			this.rows = Collections.unmodifiableList(new ArrayList<>(rows));
 		}
 	}
 
@@ -220,6 +255,10 @@ public class EthViewModel extends AndroidViewModel {
 	private final MutableLiveData<Event<SectionChange>> sectionChanged =
 			new MutableLiveData<>();
 	private final MutableLiveData<Fiat> fiat = new MutableLiveData<>();
+	private final MutableLiveData<List<WalletBalanceCache.Asset>> shownAssets =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<TokenList>> tokens =
+			new MutableLiveData<>();
 	private final Set<String> pendingRefused =
 			Collections.newSetFromMap(new ConcurrentHashMap<>());
 
@@ -338,6 +377,46 @@ public class EthViewModel extends AndroidViewModel {
 
 	LiveData<Fiat> getFiat() {
 		return fiat;
+	}
+
+	LiveData<List<WalletBalanceCache.Asset>> getShownAssets() {
+		return shownAssets;
+	}
+
+	LiveData<Event<TokenList>> getTokens() {
+		return tokens;
+	}
+
+	static List<WalletBalanceCache.Asset> allAssets() {
+		return onScreen(Collections.emptySet());
+	}
+
+	static List<WalletBalanceCache.Asset> onScreen(
+			Set<WalletBalanceCache.Asset> hidden) {
+		List<WalletBalanceCache.Asset> out = new ArrayList<>();
+		out.add(WalletBalanceCache.Asset.ETH);
+		for (EthTokens.Token t : EthTokens.shown(hidden)) {
+			if (t.asset == WalletBalanceCache.Asset.DAI
+					|| t.asset == WalletBalanceCache.Asset.USDT) {
+				out.add(t.asset);
+			}
+		}
+		return Collections.unmodifiableList(out);
+	}
+
+	static List<WalletBalanceCache.Asset> inOrder(
+			List<WalletBalanceCache.Asset> shown) {
+		List<WalletBalanceCache.Asset> out = new ArrayList<>();
+		for (WalletBalanceCache.Asset a : allAssets()) {
+			if (shown.contains(a)) out.add(a);
+		}
+		return Collections.unmodifiableList(out);
+	}
+
+	static boolean askBeforeHiding(EthWalletManager.TokenState s,
+			Set<WalletBalanceCache.Asset> openSwaps) {
+		return s.shown && (s.holdsBalance || s.unmined
+				|| openSwaps.contains(s.asset));
 	}
 
 	static String fiatCurrency(@Nullable JSONObject settings) {
@@ -487,6 +566,8 @@ public class EthViewModel extends AndroidViewModel {
 		senderChecked.postValue(null);
 		sectionChanged.postValue(null);
 		fiat.postValue(null);
+		shownAssets.postValue(null);
+		tokens.postValue(null);
 	}
 
 	private void onVaultLocked() {
@@ -612,10 +693,12 @@ public class EthViewModel extends AndroidViewModel {
 		run(() -> wallets.postValue(items(manager.wallets())), false);
 	}
 
-	private List<WalletItem> items(List<WalletRecord> records) {
+	private List<WalletItem> items(List<WalletRecord> records)
+			throws Exception {
 		List<WalletItem> out = new ArrayList<>();
 		for (WalletRecord r : records) {
-			out.add(new WalletItem(r.id, manager.displayName(r), r.hasPassword));
+			out.add(new WalletItem(r.id, manager.displayName(r), r.hasPassword,
+					inOrder(manager.shownAssets(r.id))));
 		}
 		return Collections.unmodifiableList(out);
 	}
@@ -695,6 +778,8 @@ public class EthViewModel extends AndroidViewModel {
 			long epoch = lockEpoch.get();
 			EthBalances b = manager.open(walletId);
 			List<EthWallet.HistoryRow> h = manager.history(walletId);
+			List<WalletBalanceCache.Asset> shown =
+					inOrder(manager.shownAssets(walletId));
 			synchronized (state) {
 				if (epoch != lockEpoch.get() || known != Section.OPEN) {
 					throw new EthWalletException(
@@ -702,6 +787,7 @@ public class EthViewModel extends AndroidViewModel {
 				}
 				openId = walletId;
 			}
+			shownAssets.postValue(shown);
 			balances.postValue(b);
 			history.postValue(h);
 			publishFiat();
@@ -716,6 +802,7 @@ public class EthViewModel extends AndroidViewModel {
 
 	void showCached(String walletId) {
 		run(() -> {
+			shownAssets.postValue(inOrder(manager.shownAssets(walletId)));
 			balances.postValue(manager.balances(walletId));
 			history.postValue(manager.history(walletId));
 			publishFiat();
@@ -752,6 +839,48 @@ public class EthViewModel extends AndroidViewModel {
 
 	void stopPolling() {
 		run(manager::stopPolling, false);
+	}
+
+	void loadTokens(String walletId) {
+		run(() -> {
+			long epoch = lockEpoch.get();
+			List<EthWalletManager.TokenState> states =
+					manager.tokenStates(walletId);
+			Set<WalletBalanceCache.Asset> swaps =
+					ThorSwapService.openSwapAssets(store, walletId);
+			List<TokenRow> rows = new ArrayList<>();
+			for (EthWalletManager.TokenState s : states) {
+				if (!allAssets().contains(s.asset)) continue;
+				rows.add(new TokenRow(s.asset, s.shown, askBeforeHiding(s, swaps)));
+			}
+			if (!manager.sectionUnlocked()) {
+				throw new EthWalletException(
+						EthWalletException.Reason.SESSION_INVALIDATED);
+			}
+			synchronized (state) {
+				if (epoch != lockEpoch.get() || known != Section.OPEN) return;
+				tokens.postValue(new Event<>(new TokenList(walletId, rows)));
+			}
+		}, false);
+	}
+
+	void setTokenShown(String walletId, WalletBalanceCache.Asset asset,
+			boolean show) {
+		run(() -> {
+			Set<WalletBalanceCache.Asset> hidden =
+					manager.setTokenShown(walletId, asset, show);
+			shownAssets.postValue(onScreen(hidden));
+			balances.postValue(manager.balances(walletId));
+			history.postValue(manager.history(walletId));
+			wallets.postValue(items(manager.wallets()));
+			if (!show) return;
+			balances.postValue(manager.refreshBalances(walletId));
+			try {
+				manager.poll(walletId);
+			} finally {
+				history.postValue(manager.history(walletId));
+			}
+		}, true);
 	}
 
 	void prepare(String walletId, EthWallet.SendRequest request,

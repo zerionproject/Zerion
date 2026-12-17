@@ -11,6 +11,7 @@ import com.professor.zerion.android.vault.wallet.btc.BtcWalletSettings;
 import com.professor.zerion.android.vault.wallet.btc.StrictJson;
 import com.professor.zerion.android.vault.wallet.btc.WalletCredential;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -20,6 +21,8 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
@@ -875,5 +878,142 @@ public class EthWalletManagerTest {
 		wall.addAndGet(EthWalletManager.PRICE_EVERY_MS / 2);
 		steps.run(steps.tasks.size() - 1);
 		assertTrue(priceTags.size() > afterSecond);
+	}
+
+	private static final WalletBalanceCache.Asset DAI =
+			WalletBalanceCache.Asset.DAI;
+	private static final WalletBalanceCache.Asset USDT =
+			WalletBalanceCache.Asset.USDT;
+
+	private JSONObject walletSettings(String id) throws Exception {
+		JSONObject eth = new JSONObject(EthQuiet.read(store))
+				.optJSONObject(EthSettings.SECTION);
+		return eth == null ? null : eth.optJSONObject(id);
+	}
+
+	private EthWalletManager.TokenState state(String id,
+			WalletBalanceCache.Asset asset) throws Exception {
+		for (EthWalletManager.TokenState t : manager.tokenStates(id)) {
+			if (t.asset == asset) return t;
+		}
+		throw new AssertionError(asset);
+	}
+
+	@Test
+	public void hiddenTokensStayWithTheWalletAcrossLockAndPasswordChange()
+			throws Exception {
+		String id = createOpen("old");
+		assertTrue(manager.hiddenTokens(id).isEmpty());
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, DAI, USDT),
+				manager.shownAssets(id));
+		assertFalse(walletSettings(id).has(EthSettings.HIDDEN_TOKENS));
+		assertEquals(EnumSet.of(USDT), manager.setTokenShown(id, USDT, false));
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, DAI),
+				manager.shownAssets(id));
+		JSONArray stored = walletSettings(id).getJSONArray(
+				EthSettings.HIDDEN_TOKENS);
+		assertEquals(1, stored.length());
+		assertEquals("USDT", stored.getString(0));
+
+		vault.lock();
+		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+				() -> manager.hiddenTokens(id));
+		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+				() -> manager.setTokenShown(id, DAI, false));
+		vault.unlocked = true;
+		unlock();
+		assertEquals(EnumSet.of(USDT), manager.hiddenTokens(id));
+		manager.open(id);
+		assertNull(manager.balances(id).get(USDT));
+
+		String newId = manager.changePassword(id, "old".toCharArray(),
+				"new".toCharArray());
+		assertEquals(EnumSet.of(USDT), manager.hiddenTokens(newId));
+		assertTrue(manager.setTokenShown(newId, USDT, true).isEmpty());
+		assertFalse(walletSettings(newId).has(EthSettings.HIDDEN_TOKENS));
+		manager.setTokenShown(newId, DAI, false);
+		manager.delete(newId, PIN.toCharArray(), "new".toCharArray(), true);
+		assertNull(walletSettings(newId));
+		assertTrue(new EthSettings(store).hiddenTokens(newId).isEmpty());
+	}
+
+	@Test
+	public void ethCannotBeHiddenAndOlderWalletsShowEveryToken()
+			throws Exception {
+		String id = createOpen(null);
+		for (WalletBalanceCache.Asset a : new WalletBalanceCache.Asset[] {
+				WalletBalanceCache.Asset.ETH, WalletBalanceCache.Asset.USDC}) {
+			try {
+				manager.setTokenShown(id, a, false);
+				fail();
+			} catch (IllegalArgumentException expected) {
+			}
+		}
+		EthSettings settings = new EthSettings(store);
+		try {
+			settings.saveHiddenTokens(id,
+					EnumSet.of(WalletBalanceCache.Asset.ETH));
+			fail();
+		} catch (IllegalArgumentException expected) {
+		}
+		assertTrue(manager.hiddenTokens(id).isEmpty());
+		JSONObject root = new JSONObject(EthQuiet.read(store));
+		root.getJSONObject(EthSettings.SECTION).getJSONObject(id).put(
+				EthSettings.HIDDEN_TOKENS, new JSONArray().put("ETH").put("DAI")
+						.put("NOPE").put("USDC"));
+		EthQuiet.write(store, root.toString());
+		assertEquals(EnumSet.of(DAI), manager.hiddenTokens(id));
+		assertEquals(EnumSet.of(DAI), EthSettings.hiddenIn(root, id));
+		assertTrue(EthSettings.hiddenIn(root, "other").isEmpty());
+		assertTrue(EthSettings.hiddenIn(null, id).isEmpty());
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, USDT),
+				manager.shownAssets(id));
+		manager.open(id);
+		reason(EthWalletException.Reason.TOKEN_UNAVAILABLE,
+				() -> manager.prepare(id, new EthWallet.SendRequest(DAI,
+						EthFixture.DEST.toChecksumString(), BigInteger.ONE,
+						false, false, null, false), "USD"));
+	}
+
+	@Test
+	public void hidingAsksFirstForABalanceOrAnUnminedPayment()
+			throws Exception {
+		String id = createOpen(null);
+		assertFalse(state(id, DAI).holdsBalance);
+		assertFalse(state(id, DAI).unmined);
+		assertTrue(state(id, DAI).shown);
+		Map<WalletBalanceCache.Asset, BigInteger> seen =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		seen.put(WalletBalanceCache.Asset.ETH, EthFixture.ETH);
+		seen.put(DAI, BigInteger.valueOf(5));
+		seen.put(USDT, BigInteger.ZERO);
+		assertTrue(new WalletBalanceCache(store, () -> vault.unlocked)
+				.remember(id, seen));
+		assertTrue(state(id, DAI).holdsBalance);
+		assertFalse(state(id, USDT).holdsBalance);
+		EthTx tx = EthTx.mainnet(BigInteger.ZERO, BigInteger.ONE,
+				BigInteger.TEN, BigInteger.valueOf(60_000),
+				EthTokens.USDT.contract, BigInteger.ZERO,
+				Erc20Calls.transfer(EthFixture.DEST, BigInteger.valueOf(5)));
+		EthJournal.Record r = EthJournal.Record.signed(EthJournalTest.hash(71),
+				tx, EthJournal.Kind.TOKEN_TRANSFER, USDT, EthFixture.DEST,
+				BigInteger.valueOf(5), new byte[] {2, 3, 4}, null,
+				"0011223344556677", null, 1000).unmined(
+				EthJournal.State.SENT, 1001);
+		new EthJournalStore(store).writeDurably(id, EthJournal.empty().put(r));
+		assertTrue(state(id, USDT).unmined);
+		assertFalse(state(id, DAI).unmined);
+		manager.setTokenShown(id, USDT, false);
+		assertFalse(state(id, USDT).shown);
+		boolean pending = false;
+		for (EthWallet.HistoryRow row : manager.history(id)) {
+			if (row.asset == USDT && row.state != null && row.state.unmined()) {
+				pending = true;
+			}
+		}
+		assertTrue(pending);
+		store.writeWalletSecret(id, EthJournalStore.JOURNAL_ITEM,
+				new byte[] {9});
+		assertTrue(state(id, DAI).unmined);
 	}
 }

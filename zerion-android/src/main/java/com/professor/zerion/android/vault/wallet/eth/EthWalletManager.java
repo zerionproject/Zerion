@@ -18,7 +18,9 @@ import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -48,6 +50,22 @@ public final class EthWalletManager {
 	public static final int MIN_PIN = 4;
 	public static final int MIN_PASSWORD = 6;
 	private static final Object MOVES = new Object();
+
+	public static final class TokenState {
+
+		public final WalletBalanceCache.Asset asset;
+		public final boolean shown;
+		public final boolean holdsBalance;
+		public final boolean unmined;
+
+		public TokenState(WalletBalanceCache.Asset asset, boolean shown,
+				boolean holdsBalance, boolean unmined) {
+			this.asset = asset;
+			this.shown = shown;
+			this.holdsBalance = holdsBalance;
+			this.unmined = unmined;
+		}
+	}
 
 	public interface Listener {
 		void onPolled(String walletId, EthBalances balances);
@@ -447,7 +465,9 @@ public final class EthWalletManager {
 		synchronized (lock) {
 			existing = open.get(walletId);
 		}
+		Set<WalletBalanceCache.Asset> hiddenNow = settings.hiddenTokens(walletId);
 		if (existing != null && existing.address().equals(address)) {
+			existing.setHiddenTokens(hiddenNow);
 			synchronized (lock) {
 				requireSectionAt(at);
 				current = walletId;
@@ -458,6 +478,7 @@ public final class EthWalletManager {
 		EthNetworkSource source = newSource(walletId);
 		EthWallet wallet = new EthWallet(walletId, address, source, journals,
 				cache, settings.startBlock(walletId), wallClock);
+		wallet.setHiddenTokens(hiddenNow);
 		synchronized (lock) {
 			requireSectionAt(at);
 			open.put(walletId, wallet);
@@ -480,6 +501,67 @@ public final class EthWalletManager {
 	@Nullable
 	public String openWalletId() {
 		return sectionValid() ? current : null;
+	}
+
+	public Set<WalletBalanceCache.Asset> hiddenTokens(String walletId)
+			throws Exception {
+		requireSection();
+		record(walletId);
+		return settings.hiddenTokens(walletId);
+	}
+
+	public List<WalletBalanceCache.Asset> shownAssets(String walletId)
+			throws Exception {
+		Set<WalletBalanceCache.Asset> hidden = hiddenTokens(walletId);
+		List<WalletBalanceCache.Asset> out = new ArrayList<>();
+		out.add(WalletBalanceCache.Asset.ETH);
+		for (EthTokens.Token t : EthTokens.shown(hidden)) out.add(t.asset);
+		return Collections.unmodifiableList(out);
+	}
+
+	public List<TokenState> tokenStates(String walletId) throws Exception {
+		Set<WalletBalanceCache.Asset> hidden = hiddenTokens(walletId);
+		Map<WalletBalanceCache.Asset, BigInteger> known =
+				lastKnownNonZeroBalances(walletId);
+		EthJournalStore.Status status = journals.read(walletId);
+		List<TokenState> out = new ArrayList<>();
+		for (EthTokens.Token t : EthTokens.enabled()) {
+			boolean unmined = !status.usable();
+			if (status.usable()) {
+				for (EthJournal.Record r : status.journal.records()) {
+					if (r.asset == t.asset && r.state.unmined()) unmined = true;
+				}
+			}
+			out.add(new TokenState(t.asset, !hidden.contains(t.asset),
+					known.containsKey(t.asset), unmined));
+		}
+		return Collections.unmodifiableList(out);
+	}
+
+	public Set<WalletBalanceCache.Asset> setTokenShown(String walletId,
+			WalletBalanceCache.Asset asset, boolean shown) throws Exception {
+		requireSection();
+		if (!EthTokens.hideable(asset)) {
+			throw new IllegalArgumentException("asset");
+		}
+		Set<WalletBalanceCache.Asset> next =
+				EnumSet.noneOf(WalletBalanceCache.Asset.class);
+		synchronized (MOVES) {
+			heal();
+			requireSettled(walletId);
+			record(walletId);
+			next.addAll(settings.hiddenTokens(walletId));
+			if (shown) next.remove(asset);
+			else next.add(asset);
+			settings.saveHiddenTokens(walletId, next);
+		}
+		EthWallet w;
+		synchronized (lock) {
+			w = open.get(walletId);
+		}
+		if (w != null) w.setHiddenTokens(next);
+		requireSection();
+		return Collections.unmodifiableSet(next);
 	}
 
 	public EthBalances balances(String walletId) throws EthWalletException {
@@ -964,7 +1046,7 @@ public final class EthWalletManager {
 		synchronized (lock) {
 			w = open.get(walletId);
 		}
-		if (w != null) known.putAll(w.balances().amounts());
+		if (w != null) known.putAll(w.lastKnownBalances().amounts());
 		Map<WalletBalanceCache.Asset, BigInteger> out =
 				new EnumMap<>(WalletBalanceCache.Asset.class);
 		for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e

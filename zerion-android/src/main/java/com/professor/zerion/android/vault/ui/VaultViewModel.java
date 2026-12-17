@@ -2640,11 +2640,23 @@ public class VaultViewModel extends AndroidViewModel {
 		public final String id;
 		public final String name;
 		public final boolean hasPassword;
+		public final List<com.professor.zerion.android.vault.wallet
+				.WalletBalanceCache.Asset> shown;
 
 		SwapTarget(String id, String name, boolean hasPassword) {
+			this(id, name, hasPassword, java.util.Collections.singletonList(
+					com.professor.zerion.android.vault.wallet.WalletBalanceCache
+							.Asset.ETH));
+		}
+
+		SwapTarget(String id, String name, boolean hasPassword,
+				List<com.professor.zerion.android.vault.wallet
+						.WalletBalanceCache.Asset> shown) {
 			this.id = id;
 			this.name = name;
 			this.hasPassword = hasPassword;
+			this.shown = java.util.Collections.unmodifiableList(
+					new ArrayList<>(shown));
 		}
 	}
 
@@ -2728,7 +2740,8 @@ public class VaultViewModel extends AndroidViewModel {
 					for (WalletRecord r : walletStore.listWallets()) {
 						if (r.coin == WalletCoin.ETH) {
 							out.add(new SwapTarget(r.id, m.displayName(r),
-									r.hasPassword));
+									r.hasPassword, EthViewModel.inOrder(
+											m.shownAssets(r.id))));
 						}
 					}
 				}

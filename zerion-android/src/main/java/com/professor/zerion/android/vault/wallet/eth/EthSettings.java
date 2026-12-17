@@ -1,12 +1,17 @@
 package com.professor.zerion.android.vault.wallet.eth;
 
+import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.xmr.XmrStore;
 
 import org.briarproject.nullsafety.NotNullByDefault;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.math.BigInteger;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.Iterator;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
@@ -19,6 +24,7 @@ public final class EthSettings {
 	public static final String ADDRESS = "addr";
 	public static final String START_BLOCK = "sb";
 	public static final String JOURNAL_EXISTS = "jx";
+	public static final String HIDDEN_TOKENS = "ht";
 	public static final String PRICE_RATES = "ethPriceRates";
 	public static final String PRICE_AT = "ethPriceAt";
 
@@ -98,6 +104,48 @@ public final class EthSettings {
 			throws Exception {
 		if (block.signum() < 0) throw new IllegalArgumentException("block");
 		mutate(walletId, w -> w.put(START_BLOCK, block.toString()));
+	}
+
+	public Set<WalletBalanceCache.Asset> hiddenTokens(String walletId) {
+		return hiddenIn(wallet(walletId));
+	}
+
+	public static Set<WalletBalanceCache.Asset> hiddenIn(
+			@Nullable JSONObject root, String walletId) {
+		JSONObject section = root == null ? null : root.optJSONObject(SECTION);
+		return hiddenIn(section == null ? null : section.optJSONObject(walletId));
+	}
+
+	private static Set<WalletBalanceCache.Asset> hiddenIn(
+			@Nullable JSONObject w) {
+		Set<WalletBalanceCache.Asset> out =
+				EnumSet.noneOf(WalletBalanceCache.Asset.class);
+		JSONArray list = w == null ? null : w.optJSONArray(HIDDEN_TOKENS);
+		if (list == null) return Collections.unmodifiableSet(out);
+		for (int i = 0; i < list.length(); i++) {
+			String name = list.optString(i, "");
+			for (WalletBalanceCache.Asset a : WalletBalanceCache.Asset.values()) {
+				if (a.name().equals(name) && EthTokens.hideable(a)) out.add(a);
+			}
+		}
+		return Collections.unmodifiableSet(out);
+	}
+
+	public void saveHiddenTokens(String walletId,
+			Set<WalletBalanceCache.Asset> hidden) throws Exception {
+		JSONArray list = new JSONArray();
+		for (WalletBalanceCache.Asset a : WalletBalanceCache.Asset.values()) {
+			if (!hidden.contains(a)) continue;
+			if (!EthTokens.hideable(a)) throw new IllegalArgumentException("asset");
+			list.put(a.name());
+		}
+		mutate(walletId, w -> {
+			if (list.length() == 0) w.remove(HIDDEN_TOKENS);
+			else w.put(HIDDEN_TOKENS, list);
+		});
+		if (!hiddenTokens(walletId).equals(hidden)) {
+			throw new IllegalStateException("read back");
+		}
 	}
 
 	public boolean journalExists(String walletId) {
