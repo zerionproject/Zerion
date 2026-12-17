@@ -25,9 +25,10 @@ public final class ThorClient {
 	public static final class QuoteRequest {
 
 		public final ThorAsset from;
-		public final ThorAsset to;
+		public final SwapAsset to;
 		public final BigInteger amount1e8;
 		public final String destination;
+		public final SwapAddress.Checked target;
 		public final int toleranceBps;
 		@Nullable
 		public final ThorAffiliate.Fee affiliate;
@@ -35,10 +36,19 @@ public final class ThorClient {
 		public QuoteRequest(ThorAsset from, ThorAsset to, BigInteger amount1e8,
 				String destination, int toleranceBps,
 				@Nullable ThorAffiliate.Fee affiliate) {
+			this(from, SwapAsset.of(to), amount1e8, new SwapAddress.Checked(
+					SwapChain.valueOf(to.chain), destination, false),
+					toleranceBps, affiliate);
+		}
+
+		public QuoteRequest(ThorAsset from, SwapAsset to, BigInteger amount1e8,
+				SwapAddress.Checked target, int toleranceBps,
+				@Nullable ThorAffiliate.Fee affiliate) {
 			this.from = from;
 			this.to = to;
 			this.amount1e8 = amount1e8;
-			this.destination = destination;
+			this.destination = target.memo;
+			this.target = target;
 			this.toleranceBps = toleranceBps;
 			this.affiliate = affiliate;
 		}
@@ -137,7 +147,7 @@ public final class ThorClient {
 
 	public ThorQuote quote(QuoteRequest r) throws SwapException {
 		StringBuilder q = new StringBuilder("/quote/swap?from_asset=");
-		q.append(r.from.pool()).append("&to_asset=").append(r.to.pool())
+		q.append(r.from.pool()).append("&to_asset=").append(safe(r.to.pool()))
 				.append("&amount=").append(r.amount1e8.toString())
 				.append("&destination=").append(safe(r.destination))
 				.append("&streaming_interval=")

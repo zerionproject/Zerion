@@ -19,6 +19,7 @@ import javax.annotation.Nullable;
 public final class SwapJournal {
 
 	public static final int FORMAT = 1;
+	public static final int FORMAT_ANY_ASSET = 2;
 	public static final int MAX_RECORDS = 200;
 	public static final int READ_LIMIT = 4_096;
 	static final int MAX_TEXT = 512;
@@ -50,7 +51,7 @@ public final class SwapJournal {
 		public final String fromWalletId;
 		public final String toWalletId;
 		public final ThorAsset from;
-		public final ThorAsset to;
+		public final SwapAsset to;
 		public final BigInteger amountNative;
 		public final BigInteger expectedOut;
 		public final BigInteger minimumOut;
@@ -64,6 +65,18 @@ public final class SwapJournal {
 
 		public Record(String id, long createdAt, String fromWalletId,
 				String toWalletId, ThorAsset from, ThorAsset to,
+				BigInteger amountNative, BigInteger expectedOut,
+				BigInteger minimumOut, String destination, String memo,
+				String vault, long expiry, List<String> depositHashes,
+				Stage stage, String outHash) {
+			this(id, createdAt, fromWalletId, toWalletId, from,
+					SwapAsset.of(to), amountNative, expectedOut, minimumOut,
+					destination, memo, vault, expiry, depositHashes, stage,
+					outHash);
+		}
+
+		public Record(String id, long createdAt, String fromWalletId,
+				String toWalletId, ThorAsset from, SwapAsset to,
 				BigInteger amountNative, BigInteger expectedOut,
 				BigInteger minimumOut, String destination, String memo,
 				String vault, long expiry, List<String> depositHashes,
@@ -94,6 +107,14 @@ public final class SwapJournal {
 			return new Record(id, createdAt, fromWalletId, toWalletId, from, to,
 					amountNative, expectedOut, minimumOut, destination, memo,
 					vault, expiry, hashes, next, out);
+		}
+
+		public boolean outside() {
+			return toWalletId.isEmpty();
+		}
+
+		boolean firstFormat() {
+			return to.own != null && !toWalletId.isEmpty();
 		}
 
 		@Nullable
@@ -163,7 +184,9 @@ public final class SwapJournal {
 			ByteArrayOutputStream bytes = new ByteArrayOutputStream();
 			DataOutputStream out = new DataOutputStream(bytes);
 			if (records.size() > READ_LIMIT) throw new IOException("count");
-			out.writeByte(FORMAT);
+			boolean first = true;
+			for (Record r : records) first &= r.firstFormat();
+			out.writeByte(first ? FORMAT : FORMAT_ANY_ASSET);
 			out.writeInt(records.size());
 			for (Record r : records) {
 				text(out, r.id);
@@ -171,7 +194,8 @@ public final class SwapJournal {
 				text(out, r.fromWalletId);
 				text(out, r.toWalletId);
 				text(out, r.from.name());
-				text(out, r.to.name());
+				ThorAsset own = r.to.own;
+				text(out, first && own != null ? own.name() : r.to.pool());
 				text(out, r.amountNative.toString());
 				text(out, r.expectedOut.toString());
 				text(out, r.minimumOut.toString());
@@ -193,7 +217,10 @@ public final class SwapJournal {
 
 	public static SwapJournal fromBytes(byte[] raw) throws IOException {
 		DataInputStream in = new DataInputStream(new ByteArrayInputStream(raw));
-		if (in.readUnsignedByte() != FORMAT) throw new IOException("format");
+		int format = in.readUnsignedByte();
+		if (format != FORMAT && format != FORMAT_ANY_ASSET) {
+			throw new IOException("format");
+		}
 		int n = in.readInt();
 		if (n < 0 || n > READ_LIMIT) throw new IOException("count");
 		List<Record> out = new ArrayList<>();
@@ -203,7 +230,8 @@ public final class SwapJournal {
 			String fromWallet = text(in);
 			String toWallet = text(in);
 			ThorAsset from = asset(text(in));
-			ThorAsset to = asset(text(in));
+			SwapAsset to = format == FORMAT ? SwapAsset.of(asset(text(in)))
+					: pool(text(in));
 			BigInteger amount = number(text(in));
 			BigInteger expected = number(text(in));
 			BigInteger minimum = number(text(in));
@@ -240,6 +268,12 @@ public final class SwapJournal {
 		} catch (IllegalArgumentException e) {
 			throw new IOException("asset");
 		}
+	}
+
+	private static SwapAsset pool(String name) throws IOException {
+		SwapAsset a = SwapAsset.parse(name);
+		if (a == null) throw new IOException("asset");
+		return a;
 	}
 
 	private static BigInteger number(String s) throws IOException {

@@ -18,7 +18,6 @@ public final class ThorMemoParser {
 	private static final Pattern LIMIT =
 			Pattern.compile("^([0-9]{1,30})(?:[eE]([0-9]{1,2}))?$");
 	private static final Pattern SMALL = Pattern.compile("^[0-9]{1,6}$");
-	private static final Pattern HEX = Pattern.compile("^[0-9A-F]{1,40}$");
 
 	public static final class Parsed {
 
@@ -111,28 +110,41 @@ public final class ThorMemoParser {
 
 	@Nullable
 	public static ThorAsset resolve(String field) {
+		return resolveNode(field, null);
+	}
+
+	static boolean ownField(String field, SwapAsset to) {
+		if (field.equals(to.pool())) return true;
+		String prefix = to.head() + "-";
+		return to.isToken() && field.startsWith(prefix)
+				&& to.tail(field.substring(prefix.length()));
+	}
+
+	static boolean nodeField(String field, SwapAsset to,
+			@Nullable List<String> pools) {
 		String f = field.toUpperCase(Locale.ROOT);
-		if (f.equals("E")) return ThorAsset.ETH;
-		if (f.equals("B")) return ThorAsset.BTC;
-		for (ThorAsset a : ThorAsset.values()) {
-			if (!a.isToken()) {
-				if (f.equals(a.pool())) return a;
-				continue;
+		if (f.equals(to.pool())) return true;
+		String code = to.nodeCode();
+		if (!code.isEmpty() && f.equals(code)) return true;
+		if (!to.isToken()) return false;
+		String head = to.head();
+		if (f.equals(head)) {
+			if (pools == null) return false;
+			String only = null;
+			int count = 0;
+			for (String p : pools) {
+				String pool = p.toUpperCase(Locale.ROOT);
+				if (!pool.startsWith(head + "-")) continue;
+				count++;
+				only = pool;
 			}
-			String prefix = a.chain + "." + a.symbol + "-";
-			if (!f.startsWith(prefix)) continue;
-			String suffix = f.substring(prefix.length());
-			if (suffix.startsWith("0X")) {
-				if (suffix.equals(a.contractHexUpper())) return a;
-				continue;
-			}
-			if (suffix.length() < ThorMemo.MIN_SUFFIX
-					|| !HEX.matcher(suffix).matches()) {
-				continue;
-			}
-			if (a.contractHexUpper().endsWith(suffix)) return a;
+			return count == 1 && to.pool().equals(only);
 		}
-		return null;
+		String prefix = head + "-";
+		if (!f.startsWith(prefix) || !to.tail(f.substring(prefix.length()))) {
+			return false;
+		}
+		return pools == null || suffixMatches(f, pools) == 1;
 	}
 
 	static int suffixMatches(String field, List<String> pools) {
@@ -154,10 +166,17 @@ public final class ThorMemoParser {
 
 	public static void verifyOwn(ThorMemo memo, ThorAsset to)
 			throws SwapException {
+		verifyOwn(memo, SwapAsset.of(to));
+	}
+
+	public static void verifyOwn(ThorMemo memo, SwapAsset to)
+			throws SwapException {
 		Parsed p = parse(memo.text);
 		if (memo.text.length() > ThorMemo.MAX_ETHEREUM_BYTES
-				|| resolve(p.assetField) != to || p.refund != null
+				|| !memo.assetField.equals(p.assetField)
+				|| !ownField(p.assetField, to) || p.refund != null
 				|| !p.destination.equals(memo.destination)
+				|| !memo.destination.equals(memo.target.memo)
 				|| !p.limit.equals(memo.limit)
 				|| p.interval != ThorMemo.STREAMING_INTERVAL
 				|| p.quantity != ThorMemo.STREAMING_QUANTITY
@@ -168,37 +187,31 @@ public final class ThorMemoParser {
 
 	@Nullable
 	static ThorAsset resolveNode(String field, @Nullable List<String> pools) {
-		ThorAsset exact = resolve(field);
-		if (exact != null || pools == null) return exact;
-		String f = field.toUpperCase(Locale.ROOT);
 		for (ThorAsset a : ThorAsset.values()) {
-			if (!a.isToken() || !f.equals(a.chain + "." + a.symbol)) continue;
-			String head = f + "-";
-			String only = null;
-			int count = 0;
-			for (String p : pools) {
-				String pool = p.toUpperCase(Locale.ROOT);
-				if (!pool.startsWith(head)) continue;
-				count++;
-				only = pool;
-			}
-			return count == 1 && a.pool().equals(only) ? a : null;
+			if (nodeField(field, SwapAsset.of(a), pools)) return a;
 		}
 		return null;
 	}
 
 	public static void requireCompatible(String nodeMemo, ThorMemo ours,
 			ThorAsset to, BigInteger nodeExpectedOut) throws SwapException {
-		requireCompatible(nodeMemo, ours, to, nodeExpectedOut, null);
+		requireCompatible(nodeMemo, ours, SwapAsset.of(to), nodeExpectedOut,
+				null);
 	}
 
 	public static void requireCompatible(String nodeMemo, ThorMemo ours,
 			ThorAsset to, BigInteger nodeExpectedOut,
 			@Nullable List<String> pools) throws SwapException {
+		requireCompatible(nodeMemo, ours, SwapAsset.of(to), nodeExpectedOut,
+				pools);
+	}
+
+	public static void requireCompatible(String nodeMemo, ThorMemo ours,
+			SwapAsset to, BigInteger nodeExpectedOut,
+			@Nullable List<String> pools) throws SwapException {
 		Parsed p = parse(nodeMemo);
-		if (resolveNode(p.assetField, pools) != to || p.refund != null
-				|| !p.destination.toLowerCase(Locale.ROOT)
-				.equals(ours.destination)
+		if (!nodeField(p.assetField, to, pools) || p.refund != null
+				|| !ours.target.sameAs(p.destination)
 				|| p.limit.compareTo(nodeExpectedOut) > 0
 				|| (p.interval != ABSENT
 				&& p.interval != ThorMemo.STREAMING_INTERVAL)

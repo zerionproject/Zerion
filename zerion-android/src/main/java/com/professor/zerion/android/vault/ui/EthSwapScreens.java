@@ -30,6 +30,7 @@ import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.eth.EthBalances;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
 import com.professor.zerion.android.vault.wallet.eth.EthTokens;
+import com.professor.zerion.android.vault.wallet.swap.SwapAsset;
 import com.professor.zerion.android.vault.wallet.swap.SwapJournal;
 import com.professor.zerion.android.vault.wallet.swap.SwapPlan;
 import com.professor.zerion.android.vault.wallet.swap.ThorAsset;
@@ -102,6 +103,12 @@ final class EthSwapScreens {
 	static String amount(ThorAsset asset, BigInteger atomic) {
 		WalletBalanceCache.Asset a = asset.ethAsset;
 		if (a != null) return EthText.amount(a, atomic);
+		return EthTokens.format(atomic, asset.decimals) + " " + asset.symbol;
+	}
+
+	static String amount(SwapAsset asset, BigInteger atomic) {
+		ThorAsset own = asset.own;
+		if (own != null) return amount(own, atomic);
 		return EthTokens.format(atomic, asset.decimals) + " " + asset.symbol;
 	}
 

@@ -47,7 +47,7 @@ public class ThorPartsTest {
 		assertEquals(2, back.records().size());
 		SwapJournal.Record a = back.find("a");
 		assertEquals(SwapJournal.Stage.SENT, a.stage);
-		assertEquals(ThorAsset.USDT, a.to);
+		assertEquals(ThorAsset.USDT, a.to.own);
 		assertEquals(BigInteger.TEN, a.amountNative);
 		assertEquals("ab", a.depositHash());
 		assertEquals(ThorFake.VAULT, a.vault);

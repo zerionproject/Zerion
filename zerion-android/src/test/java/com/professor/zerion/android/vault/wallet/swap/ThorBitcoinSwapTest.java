@@ -373,7 +373,7 @@ public class ThorBitcoinSwapTest {
 		SwapJournal.Record read = stored.get(0);
 		assertEquals(record.id, read.id);
 		assertEquals(ThorAsset.BTC, read.from);
-		assertEquals(ThorAsset.ETH, read.to);
+		assertEquals(ThorAsset.ETH, read.to.own);
 		assertEquals(BTC_WALLET, read.fromWalletId);
 		assertEquals(rig.walletId(), read.toWalletId);
 		assertEquals(r.swap.memo, read.memo);
@@ -613,7 +613,7 @@ public class ThorBitcoinSwapTest {
 				rig.walletId(), ThorAsset.ETH, TENTH, BTC_WALLET, ThorAsset.BTC,
 				100, ThorFake.BTC_OTHER));
 		SwapPlan s = r.swap;
-		assertEquals(ThorAsset.BTC, s.to);
+		assertEquals(ThorAsset.BTC, s.to.own);
 		assertEquals(BTC_WALLET, s.toWalletId);
 		assertEquals(ThorFake.BTC_OTHER, s.destination);
 		assertTrue(s.memo.contains(":" + ThorFake.BTC_OTHER + ":"));

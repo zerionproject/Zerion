@@ -365,33 +365,33 @@ public class ThorCrossCheckTest {
 		ThorCrossCheck.Checked c = check();
 		ThorCrossCheck.Checked base = c;
 		reason(SwapException.Reason.CHAIN_STALLED, () -> ThorCrossCheck.recheck(
-				base, net.snapshot(ThorFake.A, null, false),
-				net.snapshot(ThorFake.B, null, false), NOW + 12));
+				base, net.snapshot(ThorFake.A, null, true),
+				net.snapshot(ThorFake.B, null, true), NOW + 12));
 		net.a.height++;
 		net.b.height++;
-		ThorCrossCheck.recheck(c, net.snapshot(ThorFake.A, null, false),
-				net.snapshot(ThorFake.B, null, false), NOW + 12);
+		ThorCrossCheck.recheck(c, net.snapshot(ThorFake.A, null, true),
+				net.snapshot(ThorFake.B, null, true), NOW + 12);
 		net.a.height++;
 		net.b.height++;
 		reason(SwapException.Reason.EXPIRED, () -> ThorCrossCheck.recheck(base,
-				net.snapshot(ThorFake.A, null, false),
-				net.snapshot(ThorFake.B, null, false),
+				net.snapshot(ThorFake.A, null, true),
+				net.snapshot(ThorFake.B, null, true),
 				base.expiry - ThorCrossCheck.CLOSE_BEFORE_EXPIRY_SECONDS + 1));
 		net.b.halted = true;
 		reason(SwapException.Reason.HALTED, () -> ThorCrossCheck.recheck(base,
-				net.snapshot(ThorFake.A, null, false),
-				net.snapshot(ThorFake.B, null, false), NOW + 12));
+				net.snapshot(ThorFake.A, null, true),
+				net.snapshot(ThorFake.B, null, true), NOW + 12));
 		net.b.halted = false;
 		net.a.retiring = true;
 		reason(SwapException.Reason.VAULT_UNCONFIRMED,
 				() -> ThorCrossCheck.recheck(base,
-						net.snapshot(ThorFake.A, null, false),
-						net.snapshot(ThorFake.B, null, false), NOW + 12));
+						net.snapshot(ThorFake.A, null, true),
+						net.snapshot(ThorFake.B, null, true), NOW + 12));
 		net.a.retiring = false;
 		net.b.router = EthAddressGuard.ROUTER_V6_1.toLowerCase();
 		reason(SwapException.Reason.ROUTER_UNVERIFIED,
 				() -> ThorCrossCheck.recheck(base,
-						net.snapshot(ThorFake.A, null, false),
-						net.snapshot(ThorFake.B, null, false), NOW + 12));
+						net.snapshot(ThorFake.A, null, true),
+						net.snapshot(ThorFake.B, null, true), NOW + 12));
 	}
 }

@@ -551,7 +551,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 						toast(getString(R.string.eth_review_busy));
 						return;
 					}
-					if (request.to == ThorAsset.BTC) {
+					if (!request.outside && request.to.own == ThorAsset.BTC) {
 						askBitcoinDestination(request);
 						return;
 					}
@@ -609,9 +609,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		}
 		bitcoinDestinationWallet = d.walletId;
 		bitcoinDestinationIndex = d.index;
-		swapModel.quote(new ThorSwapService.Request(request.fromWalletId,
-				request.from, request.amountNative, request.toWalletId, request.to,
-				request.toleranceBps, address));
+		swapModel.quote(request.withDestination(address));
 	}
 
 	private List<EthViewModel.WalletItem> swapWallets() {
@@ -653,7 +651,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 						}
 						swapReview = null;
 						if (swapForm != null) swapForm.dialog.dismiss();
-						if (r.swap.to == ThorAsset.BTC
+						if (r.swap.to.own == ThorAsset.BTC
 								&& r.swap.toWalletId.equals(bitcoinDestinationWallet)
 								&& bitcoinDestinationIndex >= 0) {
 							vaultModel.noteSwapDestinationUsed(

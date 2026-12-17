@@ -192,7 +192,11 @@ public final class SwapAddressKit {
 	}
 
 	public static String sample(SwapChain chain) throws Exception {
-		byte[] h = bytes(20, 0x11);
+		return sample(chain, 0x11);
+	}
+
+	public static String sample(SwapChain chain, int first) throws Exception {
+		byte[] h = bytes(20, first);
 		switch (chain) {
 			case BTC:
 				return versioned(new int[] {0x00}, h);
@@ -216,7 +220,7 @@ public final class SwapAddressKit {
 			case XRP:
 				return xrp(h);
 			case SOL:
-				return solana(bytes(32, 0x21));
+				return solana(bytes(32, first + 0x10));
 			case TRON:
 				return versioned(new int[] {0x41}, h);
 			default:

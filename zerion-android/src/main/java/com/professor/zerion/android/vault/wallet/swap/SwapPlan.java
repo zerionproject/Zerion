@@ -25,7 +25,7 @@ public final class SwapPlan {
 	@Nullable
 	public final EthAddress sender;
 	public final ThorAsset from;
-	public final ThorAsset to;
+	public final SwapAsset to;
 	public final BigInteger amountNative;
 	public final BigInteger amount1e8;
 	public final String destination;
@@ -50,7 +50,26 @@ public final class SwapPlan {
 			BigInteger limit, BigInteger lowerExpectedOut,
 			BigInteger outboundFee, String endpointA, String endpointB,
 			@Nullable ThorAffiliate.Fee affiliate, long nowSec) {
-		if (fromWalletId.isEmpty() || toWalletId.isEmpty() || from == to
+		this(route, fromWalletId, requireWallet(toWalletId), sender, from,
+				SwapAsset.of(to), amountNative, amount1e8, destination, memo,
+				vault, router, expiry, limit, lowerExpectedOut, outboundFee,
+				endpointA, endpointB, affiliate, nowSec);
+	}
+
+	private static String requireWallet(String walletId) {
+		if (walletId.isEmpty()) throw new IllegalArgumentException("swap plan");
+		return walletId;
+	}
+
+	public SwapPlan(ThorAffiliate.Route route, String fromWalletId,
+			String toWalletId, @Nullable EthAddress sender, ThorAsset from,
+			SwapAsset to,
+			BigInteger amountNative, BigInteger amount1e8, String destination,
+			String memo, String vault, @Nullable EthAddress router, long expiry,
+			BigInteger limit, BigInteger lowerExpectedOut,
+			BigInteger outboundFee, String endpointA, String endpointB,
+			@Nullable ThorAffiliate.Fee affiliate, long nowSec) {
+		if (fromWalletId.isEmpty() || to.own == from || destination.isEmpty()
 				|| amountNative.signum() <= 0 || amount1e8.signum() <= 0
 				|| limit.signum() <= 0 || expiry <= 0 || memo.isEmpty()
 				|| vault.isEmpty() || (from.onEthereum() != (router != null))
@@ -84,6 +103,10 @@ public final class SwapPlan {
 		this.endpointA = endpointA;
 		this.endpointB = endpointB;
 		this.affiliate = affiliate;
+	}
+
+	public boolean outside() {
+		return toWalletId.isEmpty();
 	}
 
 	public BigInteger minimumOut() {
