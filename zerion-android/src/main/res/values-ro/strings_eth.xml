@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Sumele sunt rotunjite în jos la 8 zecimale. Doar propriile dvs. portofele Zerion pot primi.</string>
 	<string name="eth_swap_get_price">Obțineți prețul</string>
 	<string name="eth_swap_same_asset">Alegeți alt activ de primit.</string>
 	<string name="eth_swap_settings">Setări pentru schimb</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Comisioanele de schimb sunt prea mari acum.</string>
 	<string name="eth_swap_error_affiliate">Comisionul din preț nu se potrivește. Nu s-a trimis nimic.</string>
 	<string name="eth_swap_error_memo">Instrucțiunea de schimb nu a putut fi confirmată. Nu s-a trimis nimic.</string>
-	<string name="eth_swap_error_memo_long">Instrucțiunea de schimb este prea lungă pentru această pereche.</string>
 	<string name="eth_swap_error_pool_closed">Un pool pentru această pereche nu este disponibil.</string>
 	<string name="eth_swap_error_size">Această sumă depășește limita pentru un singur schimb.</string>
 	<string name="eth_swap_error_out_of_date">Prețul nu mai este actual. Obțineți un preț nou.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">În ce portofel Bitcoin primiți?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">În portofelul: alegeți un portofel Bitcoin</string>
-	<string name="eth_swap_open_ethereum">Deschideți mai întâi portofelele Ethereum, apoi reveniți pentru schimb.</string>
 	<string name="eth_swap_error_fee_rate">Comisionul de rețea Bitcoin a crescut. Obțineți un preț nou.</string>
 	<string name="eth_swap_review_memo">Instrucțiunea de schimb, scrisă în depunere</string>
 	<string name="eth_swap_review_btc_fee">Comision de rețea Bitcoin</string>

@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1 %</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2 %</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
-	<string name="eth_swap_form_note">Beträge werden auf 8 Dezimalstellen abgerundet. Nur deine eigenen Zerion-Wallets können empfangen.</string>
 	<string name="eth_swap_get_price">Preis abrufen</string>
 	<string name="eth_swap_same_asset">Wähle ein anderes Asset zum Empfangen.</string>
 	<string name="eth_swap_settings">Tausch-Einstellungen</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Die Tauschgebühren sind gerade zu hoch.</string>
 	<string name="eth_swap_error_affiliate">Die Gebühr im Preis stimmt nicht. Es wurde nichts gesendet.</string>
 	<string name="eth_swap_error_memo">Die Tauschanweisung konnte nicht bestätigt werden. Es wurde nichts gesendet.</string>
-	<string name="eth_swap_error_memo_long">Die Tauschanweisung ist für dieses Paar zu lang.</string>
 	<string name="eth_swap_error_pool_closed">Ein Pool für dieses Paar ist nicht verfügbar.</string>
 	<string name="eth_swap_error_size">Dieser Betrag liegt über der Grenze für einen Tausch.</string>
 	<string name="eth_swap_error_out_of_date">Der Preis ist veraltet. Hol einen neuen Preis.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">In welche Bitcoin-Wallet empfangen?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">In Wallet: Bitcoin-Wallet wählen</string>
-	<string name="eth_swap_open_ethereum">Öffne zuerst deine Ethereum-Wallets und komm dann zum Tauschen zurück.</string>
 	<string name="eth_swap_error_fee_rate">Die Bitcoin-Netzwerkgebühr ist gestiegen. Hol einen neuen Preis.</string>
 	<string name="eth_swap_review_memo">Tauschanweisung, in die Einzahlung geschrieben</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin-Netzwerkgebühr</string>

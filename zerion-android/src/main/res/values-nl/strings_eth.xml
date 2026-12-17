@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Bedragen worden naar beneden afgerond op 8 decimalen. Alleen je eigen Zerion-portemonnees kunnen ontvangen.</string>
 	<string name="eth_swap_get_price">Prijs ophalen</string>
 	<string name="eth_swap_same_asset">Kies een ander bezit om te ontvangen.</string>
 	<string name="eth_swap_settings">Instellingen voor wisselen</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">De wisselkosten zijn op dit moment te hoog.</string>
 	<string name="eth_swap_error_affiliate">De kosten in de prijs kloppen niet. Er is niets verzonden.</string>
 	<string name="eth_swap_error_memo">De wisselinstructie kon niet worden bevestigd. Er is niets verzonden.</string>
-	<string name="eth_swap_error_memo_long">De wisselinstructie is te lang voor dit paar.</string>
 	<string name="eth_swap_error_pool_closed">Een pool voor dit paar is niet beschikbaar.</string>
 	<string name="eth_swap_error_size">Dit bedrag ligt boven de limiet voor één wissel.</string>
 	<string name="eth_swap_error_out_of_date">De prijs is verouderd. Haal een nieuwe prijs op.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">In welke Bitcoin-portemonnee ontvangen?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">In portemonnee: kies een Bitcoin-portemonnee</string>
-	<string name="eth_swap_open_ethereum">Open eerst je Ethereum-portemonnees en kom dan terug om te wisselen.</string>
 	<string name="eth_swap_error_fee_rate">De Bitcoin-netwerkkosten zijn gestegen. Haal een nieuwe prijs op.</string>
 	<string name="eth_swap_review_memo">Wisselinstructie, opgenomen in de storting</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin-netwerkkosten</string>

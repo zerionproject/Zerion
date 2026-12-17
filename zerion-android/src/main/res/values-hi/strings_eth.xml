@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">रकमें 8 दशमलव तक नीचे की ओर पूर्णांकित की जाती हैं। सिर्फ़ आपके अपने Zerion वॉलेट ही प्राप्त कर सकते हैं।</string>
 	<string name="eth_swap_get_price">कीमत पाएँ</string>
 	<string name="eth_swap_same_asset">प्राप्त करने के लिए कोई दूसरी संपत्ति चुनें।</string>
 	<string name="eth_swap_settings">स्वैप सेटिंग्स</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">स्वैप फ़ीस अभी बहुत ज़्यादा है।</string>
 	<string name="eth_swap_error_affiliate">कीमत में शामिल फ़ीस मेल नहीं खाती। कुछ भी नहीं भेजा गया।</string>
 	<string name="eth_swap_error_memo">स्वैप निर्देश की पुष्टि नहीं हो सकी। कुछ भी नहीं भेजा गया।</string>
-	<string name="eth_swap_error_memo_long">इस जोड़ी के लिए स्वैप निर्देश बहुत लंबा है।</string>
 	<string name="eth_swap_error_pool_closed">इस जोड़ी का एक पूल उपलब्ध नहीं है।</string>
 	<string name="eth_swap_error_size">यह रकम एक स्वैप की सीमा से ज़्यादा है।</string>
 	<string name="eth_swap_error_out_of_date">कीमत पुरानी हो गई है। नई कीमत पाएँ।</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">किस Bitcoin वॉलेट में प्राप्त करें?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">इस वॉलेट में: कोई Bitcoin वॉलेट चुनें</string>
-	<string name="eth_swap_open_ethereum">पहले अपने Ethereum वॉलेट खोलें, फिर स्वैप करने के लिए वापस आएँ।</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin नेटवर्क फ़ीस बढ़ गई है। नई कीमत पाएँ।</string>
 	<string name="eth_swap_review_memo">स्वैप निर्देश, जमा में लिखा गया</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin नेटवर्क फ़ीस</string>

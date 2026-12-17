@@ -177,8 +177,16 @@ deposit. It stays pending, with its inputs and all of its outputs held, until
 it has 2 confirmations; missing or "not found" answers and a server's refusal
 of the broadcast never mark it failed, only a conflicting spend of its inputs with 2 confirmations or the user's own
 stop-waiting does. Its swap record lives in the target Ethereum wallet's swap
-journal and follows the deposit's state (see
-[ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md)).
+journal, or, for a swap paid out to an address the user entered, in the swap
+journal of the Ethereum wallet the user picked to list it in, and follows the
+deposit's state (see [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md)).
+
+Swaps pay from ETH, DAI, USDT and BTC only, and pay out any asset both swap
+nodes offer, into one of the user's own wallets or to an address the user
+enters, pastes or scans. Every such address is checked on the phone for the
+chain of the asset before any request is made, and the list of assets is read
+from both nodes each time the form opens and is not stored (see
+[ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md), Destinations).
 
 ## Recovery
 

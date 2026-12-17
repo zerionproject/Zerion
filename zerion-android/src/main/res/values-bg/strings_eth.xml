@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Сумите се закръглят надолу до 8 знака след десетичната запетая. Само твоите собствени Zerion портфейли могат да получават.</string>
 	<string name="eth_swap_get_price">Вземи цена</string>
 	<string name="eth_swap_same_asset">Избери друг актив за получаване.</string>
 	<string name="eth_swap_settings">Настройки за размяна</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Таксите за размяна са твърде високи в момента.</string>
 	<string name="eth_swap_error_affiliate">Таксата в цената не съвпада. Нищо не беше изпратено.</string>
 	<string name="eth_swap_error_memo">Инструкцията за размяна не можа да бъде потвърдена. Нищо не беше изпратено.</string>
-	<string name="eth_swap_error_memo_long">Инструкцията за размяна е твърде дълга за тази двойка.</string>
 	<string name="eth_swap_error_pool_closed">Един пул за тази двойка не е наличен.</string>
 	<string name="eth_swap_error_size">Тази сума е над лимита за една размяна.</string>
 	<string name="eth_swap_error_out_of_date">Цената е остаряла. Вземи нова цена.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">В кой Bitcoin портфейл да получиш?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">В портфейл: избери Bitcoin портфейл</string>
-	<string name="eth_swap_open_ethereum">Първо отвори своите Ethereum портфейли, после се върни за размяната.</string>
 	<string name="eth_swap_error_fee_rate">Мрежовата такса на Bitcoin се повиши. Вземи нова цена.</string>
 	<string name="eth_swap_review_memo">Инструкция за размяната, записана в депозита</string>
 	<string name="eth_swap_review_btc_fee">Мрежова такса на Bitcoin</string>

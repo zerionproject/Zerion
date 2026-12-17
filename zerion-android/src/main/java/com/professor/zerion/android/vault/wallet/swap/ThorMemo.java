@@ -25,19 +25,24 @@ public final class ThorMemo {
 	public static final int STREAMING_INTERVAL = 1;
 	public static final int STREAMING_QUANTITY = 0;
 	public static final int BPS_DENOMINATOR = 10_000;
+	public static final BigInteger LONGEST_LIMIT =
+			new BigInteger("123450000000000");
 
 	public final String text;
 	public final String assetField;
 	public final String destination;
+	public final SwapAddress.Checked target;
 	public final BigInteger limit;
 	@Nullable
 	public final ThorAffiliate.Fee affiliate;
 
-	private ThorMemo(String text, String assetField, String destination,
-			BigInteger limit, @Nullable ThorAffiliate.Fee affiliate) {
+	private ThorMemo(String text, String assetField,
+			SwapAddress.Checked target, BigInteger limit,
+			@Nullable ThorAffiliate.Fee affiliate) {
 		this.text = text;
 		this.assetField = assetField;
-		this.destination = destination;
+		this.destination = target.memo;
+		this.target = target;
 		this.limit = limit;
 		this.affiliate = affiliate;
 	}
@@ -55,7 +60,30 @@ public final class ThorMemo {
 			@Nullable ThorAffiliate.Fee affiliate, List<String> pools)
 			throws SwapException {
 		if (from == to) throw new SwapException(SwapException.Reason.UNSUPPORTED_PAIR);
-		String dest = destinationField(to, destination);
+		return build(from, SwapAsset.of(to), ownTarget(to, destination), limit,
+				affiliate, pools);
+	}
+
+	public static SwapAddress.Checked ownTarget(ThorAsset to,
+			String destination) throws SwapException {
+		return new SwapAddress.Checked(SwapChain.valueOf(to.chain),
+				destinationField(to, destination), false);
+	}
+
+	public static ThorMemo build(ThorAsset from, SwapAsset to,
+			SwapAddress.Checked target, BigInteger limit,
+			@Nullable ThorAffiliate.Fee affiliate, List<String> pools)
+			throws SwapException {
+		SwapChain chain = to.chainInfo();
+		if (to.own == from || chain == null || !to.supported()) {
+			throw new SwapException(SwapException.Reason.UNSUPPORTED_PAIR);
+		}
+		SwapAddress.Checked again = SwapAddress.check(chain, target.memo);
+		if (target.chain != chain || !again.memo.equals(target.memo)
+				|| again.caseSensitive != target.caseSensitive) {
+			throw new SwapException(SwapException.Reason.DESTINATION_INVALID);
+		}
+		String dest = target.memo;
 		if (limit.signum() <= 0 || !limit.equals(roundLimit(limit))) {
 			throw new SwapException(SwapException.Reason.MEMO_MISMATCH);
 		}
@@ -63,23 +91,58 @@ public final class ThorMemo {
 		String full = to.pool();
 		String memo = compose(full, dest, limit, affiliate);
 		if (memo.length() <= max) {
-			return new ThorMemo(memo, full, dest, limit, affiliate);
+			return new ThorMemo(memo, full, target, limit, affiliate);
 		}
 		if (!to.isToken()) {
 			throw new SwapException(SwapException.Reason.MEMO_TOO_LONG);
 		}
-		String hex = to.contractHexUpper().substring(2);
-		for (int n = hex.length() - 1; n >= MIN_SUFFIX; n--) {
-			String field = to.chain + "." + to.symbol + "-"
-					+ hex.substring(hex.length() - n);
+		String id = to.contractId();
+		for (int n = id.length() - 1; n >= MIN_SUFFIX; n--) {
+			String field = to.head() + "-" + id.substring(id.length() - n);
 			String m = compose(field, dest, limit, affiliate);
 			if (m.length() > max) continue;
-			if (ThorMemoParser.suffixMatches(field, pools) != 1) {
+			if (!to.tail(id.substring(id.length() - n))
+					|| ThorMemoParser.suffixMatches(field, pools) != 1) {
 				throw new SwapException(SwapException.Reason.MEMO_MISMATCH);
 			}
-			return new ThorMemo(m, field, dest, limit, affiliate);
+			return new ThorMemo(m, field, target, limit, affiliate);
 		}
 		throw new SwapException(SwapException.Reason.MEMO_TOO_LONG);
+	}
+
+	public static boolean fits(ThorAsset from, SwapAsset to,
+			SwapAddress.Checked target, @Nullable ThorAffiliate.Fee affiliate,
+			List<String> pools) {
+		try {
+			build(from, to, target, LONGEST_LIMIT, affiliate, pools);
+			return true;
+		} catch (SwapException e) {
+			return false;
+		}
+	}
+
+	public static boolean carries(ThorAsset from, SwapAsset to,
+			SwapAddress.Checked target, ThorAffiliate.Fee affiliate,
+			List<String> pools) {
+		try {
+			ThorMemo with = build(from, to, target, LONGEST_LIMIT, affiliate,
+					pools);
+			ThorMemo without = build(from, to, target, LONGEST_LIMIT, null,
+					pools);
+			return with.assetField.equals(without.assetField);
+		} catch (SwapException e) {
+			return false;
+		}
+	}
+
+	public static void requireRoom(ThorAsset from, SwapAsset to,
+			SwapAddress.Checked target, @Nullable ThorAffiliate.Fee affiliate,
+			List<String> pools) throws SwapException {
+		try {
+			build(from, to, target, LONGEST_LIMIT, affiliate, pools);
+		} catch (SwapException e) {
+			if (e.reason() != SwapException.Reason.MEMO_MISMATCH) throw e;
+		}
 	}
 
 	private static String compose(String asset, String dest, BigInteger limit,

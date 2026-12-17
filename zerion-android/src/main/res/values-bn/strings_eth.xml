@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">পরিমাণ ৮ দশমিক ঘর পর্যন্ত নিচের দিকে রাউন্ড করা হয়। শুধু আপনার নিজের Zerion ওয়ালেট গ্রহণ করতে পারে।</string>
 	<string name="eth_swap_get_price">দাম জানুন</string>
 	<string name="eth_swap_same_asset">গ্রহণের জন্য ভিন্ন একটি সম্পদ বেছে নিন।</string>
 	<string name="eth_swap_settings">সোয়াপ সেটিংস</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">এই মুহূর্তে সোয়াপ ফি খুব বেশি।</string>
 	<string name="eth_swap_error_affiliate">দামের মধ্যে থাকা ফি মিলছে না। কিছুই পাঠানো হয়নি।</string>
 	<string name="eth_swap_error_memo">সোয়াপের নির্দেশনা নিশ্চিত করা যায়নি। কিছুই পাঠানো হয়নি।</string>
-	<string name="eth_swap_error_memo_long">এই জোড়ার জন্য সোয়াপের নির্দেশনা খুব লম্বা।</string>
 	<string name="eth_swap_error_pool_closed">এই জোড়ার একটি পুল উপলব্ধ নয়।</string>
 	<string name="eth_swap_error_size">এই পরিমাণ একটি সোয়াপের সীমার চেয়ে বেশি।</string>
 	<string name="eth_swap_error_out_of_date">দামটি পুরোনো হয়ে গেছে। নতুন দাম জানুন।</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">কোন Bitcoin ওয়ালেটে গ্রহণ করবেন?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">যে ওয়ালেটে: একটি Bitcoin ওয়ালেট বেছে নিন</string>
-	<string name="eth_swap_open_ethereum">আগে আপনার Ethereum ওয়ালেটগুলো খুলুন, তারপর সোয়াপ করতে ফিরে আসুন।</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin নেটওয়ার্ক ফি বেড়ে গেছে। নতুন দাম জানুন।</string>
 	<string name="eth_swap_review_memo">সোয়াপের নির্দেশনা, জমায় লেখা</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin নেটওয়ার্ক ফি</string>

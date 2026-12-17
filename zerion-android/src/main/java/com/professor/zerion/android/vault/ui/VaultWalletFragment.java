@@ -216,7 +216,16 @@ public class VaultWalletFragment extends BaseFragment {
 	private final java.util.List<android.content.DialogInterface> liveDialogs =
 			new java.util.ArrayList<>();
 	@Nullable
-	private VaultSecureScreen swapForm;
+	private EthSwapScreens.Form swapForm;
+	@Nullable
+	private com.professor.zerion.android.vault.wallet.swap.SwapChain
+			swapScanChain;
+	@Nullable
+	private androidx.activity.result.ActivityResultLauncher<
+			android.content.Intent> swapScanLauncher;
+	@Nullable
+	private String swapKeptIn;
+	private EthSwapViewModel swapModel;
 	@Nullable
 	private EthSwapScreens.Review swapReview;
 	private boolean swapRequested;
@@ -300,6 +309,44 @@ public class VaultWalletFragment extends BaseFragment {
 						}
 					}
 				});
+		swapScanLauncher = registerForActivityResult(
+				new androidx.activity.result.contract.ActivityResultContracts
+						.StartActivityForResult(),
+				result -> {
+					com.professor.zerion.android.vault.wallet.swap.SwapChain
+							chain = swapScanChain;
+					swapScanChain = null;
+					String scanned = result.getData() == null ? null
+							: result.getData().getStringExtra(
+							com.professor.zerion.android.settings
+									.TransferQrScannerActivity
+									.EXTRA_SCANNED_LINK);
+					EthSwapScreens.Form form = swapForm;
+					if (chain == null || scanned == null || form == null
+							|| !EthSwapScreens.takesScan(chain,
+							result.getResultCode(), scanned, form,
+							viewModel.walletSessionValid())) {
+						return;
+					}
+					form.scanned(chain, scanned);
+				});
+	}
+
+	private void launchSwapScanner(
+			com.professor.zerion.android.vault.wallet.swap.SwapChain chain) {
+		if (swapScanLauncher == null || !viewModel.walletSessionValid()) {
+			return;
+		}
+		swapScanChain = chain;
+		if (getActivity() instanceof VaultActivity) {
+			((VaultActivity) getActivity()).setExpectingChildResult();
+		}
+		android.content.Intent i = new android.content.Intent(requireContext(),
+				com.professor.zerion.android.settings.TransferQrScannerActivity
+						.class);
+		i.putExtra(com.professor.zerion.android.settings
+				.TransferQrScannerActivity.EXTRA_ACCEPT_ANY, true);
+		swapScanLauncher.launch(i);
 	}
 
 	private void handleScanned(String raw) {
@@ -340,6 +387,8 @@ public class VaultWalletFragment extends BaseFragment {
 				false);
 		viewModel = new ViewModelProvider(requireActivity(), viewModelFactory)
 				.get(VaultViewModel.class);
+		swapModel = new ViewModelProvider(requireActivity(), viewModelFactory)
+				.get(EthSwapViewModel.class);
 
 		listScroll = v.findViewById(R.id.list_scroll);
 		detailScroll = v.findViewById(R.id.detail_scroll);
@@ -2783,10 +2832,18 @@ public class VaultWalletFragment extends BaseFragment {
 			if (list == null || !swapRequested) return;
 			swapRequested = false;
 			if (list.isEmpty()) {
-				toast(getString(R.string.eth_swap_open_ethereum));
+				toast(getString(R.string.eth_swap_need_ethereum_wallet));
 				return;
 			}
 			openSwapForm(list);
+		});
+		swapModel.getDestinations().observe(getViewLifecycleOwner(), d -> {
+			EthSwapScreens.Form form = swapForm;
+			if (d == null || form == null || !EthSwapScreens.takesList(d, form,
+					viewModel.walletSessionValid())) {
+				return;
+			}
+			form.offered(d.assets);
 		});
 		viewModel.getBtcSwapReview().observe(getViewLifecycleOwner(), ev -> {
 			VaultViewModel.BtcSwapReview r = ev == null ? null
@@ -2802,27 +2859,62 @@ public class VaultWalletFragment extends BaseFragment {
 
 	private void openSwapForm(List<VaultViewModel.SwapTarget> targets) {
 		if (!isAdded() || !viewModel.walletSessionValid()) return;
-		VaultSecureScreen screen = EthSwapScreens.openBitcoinForm(
+		EthSwapScreens.Form screen = EthSwapScreens.openBitcoinForm(
 				requireContext(), targets, viewModel.swapAvailableSat(),
-				(ethWalletId, to, sat, tolerance) -> {
-					if (swapQuotePending || swapSending
-							|| (swapReview != null && swapReview.isOpen())) {
-						toast(getString(R.string.eth_review_busy));
-						return;
+				new EthSwapScreens.BitcoinFormHost() {
+					@Override
+					public void quote(String ethWalletId,
+							com.professor.zerion.android.vault.wallet.swap
+									.SwapAsset to,
+							@Nullable String outsideAddress, long sat,
+							int tolerance) {
+						if (swapQuotePending || swapSending
+								|| (swapReview != null && swapReview.isOpen())) {
+							toast(getString(R.string.eth_review_busy));
+							return;
+						}
+						swapKeptIn = null;
+						if (outsideAddress != null) {
+							for (VaultViewModel.SwapTarget t : targets) {
+								if (t.id.equals(ethWalletId)) swapKeptIn = t.name;
+							}
+						}
+						swapQuotePending = true;
+						viewModel.prepareSwapDeposit(ethWalletId, to,
+								outsideAddress, sat, tolerance);
 					}
-					swapQuotePending = true;
-					viewModel.prepareSwapDeposit(ethWalletId, to, sat, tolerance);
+
+					@Override
+					public void scan(com.professor.zerion.android.vault.wallet
+							.swap.SwapChain chain) {
+						launchSwapScanner(chain);
+					}
+
+					@Override
+					public void track(android.app.Dialog dialog) {
+						VaultWalletFragment.this.track(dialog);
+					}
+
+					@Override
+					public void caseChecked(com.professor.zerion.android.vault
+							.wallet.swap.SwapChain chain, String entered) {
+						if (viewModel.walletSessionValid()) {
+							swapModel.caseChecked(chain, entered);
+						}
+					}
 				});
 		swapForm = screen;
 		screen.dialog.setOnDismissListener(d -> {
 			if (swapForm == screen) swapForm = null;
 		});
 		track(screen.dialog).show();
+		screen.asked(swapModel.loadDestinations(
+				EthSwapScreens.listWallet(openWalletId, targets)));
 	}
 
 	private void showSwapReview(VaultViewModel.BtcSwapReview r) {
 		swapQuotePending = false;
-		VaultSecureScreen form = swapForm;
+		EthSwapScreens.Form form = swapForm;
 		BtcWallet.DepositPlan pending = viewModel.pendingSwapDeposit();
 		if (!isAdded() || !viewModel.walletSessionValid() || form == null
 				|| !form.dialog.isShowing() || pending == null
@@ -2846,7 +2938,7 @@ public class VaultWalletFragment extends BaseFragment {
 							return;
 						}
 						swapReview = null;
-						VaultSecureScreen f = swapForm;
+						EthSwapScreens.Form f = swapForm;
 						if (f != null) f.dialog.dismiss();
 						swapSending = true;
 						viewModel.authorizeSwapDeposit(credential, r.fingerprint,
@@ -2877,8 +2969,9 @@ public class VaultWalletFragment extends BaseFragment {
 		swapRequested = false;
 		swapQuotePending = false;
 		closeSwapReview();
-		VaultSecureScreen f = swapForm;
+		EthSwapScreens.Form f = swapForm;
 		swapForm = null;
+		swapScanChain = null;
 		if (f != null && f.dialog.isShowing()) f.dialog.dismiss();
 	}
 
@@ -2889,7 +2982,10 @@ public class VaultWalletFragment extends BaseFragment {
 			case VaultViewModel.BtcSendOutcome.SENT:
 				track(new SecureAlertDialogBuilder(requireContext())
 						.setTitle(R.string.eth_swap_stage_sent)
-						.setMessage(getString(R.string.eth_swap_bitcoin_sent)
+						.setMessage((swapKeptIn == null
+								? getString(R.string.eth_swap_bitcoin_sent)
+								: getString(R.string.eth_swap_bitcoin_sent_kept,
+								swapKeptIn))
 								+ (o.message == null ? "" : "\n\n" + o.message)
 								+ (o.txid == null ? "" : "\n\n" + o.txid))
 						.setPositiveButton(android.R.string.ok, null)

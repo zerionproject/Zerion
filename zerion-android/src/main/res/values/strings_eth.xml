@@ -264,7 +264,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Amounts are rounded down to 8 decimals. Only your own Zerion wallets can receive.</string>
 	<string name="eth_swap_get_price">Get price</string>
 	<string name="eth_swap_same_asset">Choose a different asset to receive.</string>
 	<string name="eth_swap_settings">Swap settings</string>
@@ -332,7 +331,6 @@
 	<string name="eth_swap_error_fees">Swap fees are too high right now.</string>
 	<string name="eth_swap_error_affiliate">The fee in the price does not match. Nothing was sent.</string>
 	<string name="eth_swap_error_memo">The swap instruction could not be confirmed. Nothing was sent.</string>
-	<string name="eth_swap_error_memo_long">The swap instruction is too long for this pair.</string>
 	<string name="eth_swap_error_pool_closed">A pool for this pair is not available.</string>
 	<string name="eth_swap_error_size">This amount is above the limit for one swap.</string>
 	<string name="eth_swap_error_out_of_date">The price is out of date. Get a new price.</string>
@@ -342,7 +340,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Receive into which Bitcoin wallet?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Into wallet: choose a Bitcoin wallet</string>
-	<string name="eth_swap_open_ethereum">Open your Ethereum wallets first, then come back to swap.</string>
 	<string name="eth_swap_error_fee_rate">The Bitcoin network fee went up. Get a new price.</string>
 	<string name="eth_swap_review_memo">Swap instruction, written into the deposit</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin network fee</string>
@@ -356,4 +353,37 @@
 	<string name="eth_tokens_hide_title">Hide %1$s?</string>
 	<string name="eth_tokens_hide_note">Until you turn %1$s on again, its balance and incoming payments will not be shown or checked. Payments and swaps already under way are still followed. Nothing is moved or lost.</string>
 	<string name="eth_tokens_hide">Hide</string>
+	<string name="eth_swap_form_note_any">Amounts are rounded down to 8 decimals.</string>
+	<string name="eth_swap_asset_on_chain">%1$s on %2$s</string>
+	<string name="eth_swap_choose_asset">Receive which asset?</string>
+	<string name="eth_swap_asset_filter">Filter by name or network</string>
+	<string name="eth_swap_asset_none">No asset matches.</string>
+	<string name="eth_swap_assets_loading">Reading the list of assets from two sources.</string>
+	<string name="eth_swap_assets_ready">Assets that can be received: %1$d</string>
+	<string name="eth_swap_assets_failed">The list of assets could not be read. Close this screen and open it again to try once more.</string>
+	<string name="eth_swap_where_own">My wallet</string>
+	<string name="eth_swap_where_outside">Another address</string>
+	<string name="eth_swap_pick_wallet">Into wallet: choose a wallet</string>
+	<string name="eth_swap_no_wallet_shows">No wallet here shows this token. Turn it on in a wallet, or use another address.</string>
+	<string name="eth_swap_address_hint">Receiving address on %1$s</string>
+	<string name="eth_swap_address_invalid">This is not a valid %1$s address.</string>
+	<string name="eth_swap_outside_note">Zerion cannot check who holds this address. A payout to it cannot be brought back.</string>
+	<string name="eth_swap_scan_not_address">This code does not hold a %1$s address.</string>
+	<string name="eth_swap_scan_needs_tag">This code asks for a memo or tag. A swap cannot add one, so nothing was filled in.</string>
+	<string name="eth_swap_kept_in_wallet">Listed under Swaps in wallet: %1$s</string>
+	<string name="eth_swap_choose_keeper">List this swap in which wallet?</string>
+	<string name="eth_swap_review_to_outside">Receiving address, entered by you</string>
+	<string name="eth_swap_review_outside_warning">You entered this address yourself and Zerion cannot check who holds its keys. Once the swap is paid out to it, the funds cannot be brought back. Use an address of a wallet whose keys you hold. Deposit addresses of exchanges and addresses that need a memo or tag may not be credited.</string>
+	<string name="eth_swap_review_route_pool">Pool %1$s on the swap network</string>
+	<string name="eth_swap_stage_paid_out">Sent out by the swap network</string>
+	<string name="eth_swap_error_destination_network">This address belongs to the swap network. Use an address of a wallet whose keys you hold.</string>
+	<string name="eth_swap_bitcoin_sent_kept">Swap deposit sent. Follow it under Swaps in the Ethereum wallet %1$s.</string>
+	<string name="eth_swap_error_memo_does_not_fit">The swap instruction is too long for this asset and address. Nothing was sent. A swap from Bitcoin holds at most 80 characters, so a shorter address of the same wallet may fit.</string>
+	<string name="eth_swap_error_refused">The swap network refused this request. Nothing was sent.</string>
+	<string name="eth_swap_error_destination_contract">This address is a smart contract, not a wallet. The swap network may not credit a payout to it. Use an address of a wallet whose keys you hold.</string>
+	<string name="eth_swap_review_contract_note">Zerion could not check whether this address is a smart contract. A payout to a smart contract address may not be credited.</string>
+	<string name="eth_swap_review_fee_none">None on this swap</string>
+	<string name="eth_swap_need_ethereum_wallet">A swap from Bitcoin is listed under Swaps in an Ethereum wallet, and none is open here. Add an Ethereum wallet, or open your Ethereum wallets if they are locked, then come back to swap.</string>
+	<string name="eth_swap_paste_not_address">The copied text does not hold a %1$s address.</string>
+	<string name="eth_swap_paste_needs_tag">The copied text asks for a memo or tag. A swap cannot add one, so nothing was filled in.</string>
 </resources>

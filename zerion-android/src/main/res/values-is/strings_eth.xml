@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Upphæðir eru námundaðar niður í 8 aukastafi. Aðeins þín eigin Zerion-veski geta tekið á móti.</string>
 	<string name="eth_swap_get_price">Sækja verð</string>
 	<string name="eth_swap_same_asset">Veldu aðra eign til að taka á móti.</string>
 	<string name="eth_swap_settings">Stillingar skipta</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Gjöld fyrir skipti eru of há núna.</string>
 	<string name="eth_swap_error_affiliate">Gjaldið í verðinu passar ekki. Ekkert var sent.</string>
 	<string name="eth_swap_error_memo">Ekki tókst að staðfesta fyrirmæli skiptanna. Ekkert var sent.</string>
-	<string name="eth_swap_error_memo_long">Fyrirmæli skiptanna eru of löng fyrir þetta par.</string>
 	<string name="eth_swap_error_pool_closed">Einn sjóður fyrir þetta par er ekki í boði.</string>
 	<string name="eth_swap_error_size">Þessi upphæð er yfir hámarki fyrir ein skipti.</string>
 	<string name="eth_swap_error_out_of_date">Verðið er úrelt. Sæktu nýtt verð.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Í hvaða Bitcoin-veski á að taka á móti?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Í veski: veldu Bitcoin-veski</string>
-	<string name="eth_swap_open_ethereum">Opnaðu Ethereum-veskin þín fyrst og komdu svo aftur til að skipta.</string>
 	<string name="eth_swap_error_fee_rate">Netgjald Bitcoin hækkaði. Sæktu nýtt verð.</string>
 	<string name="eth_swap_review_memo">Fyrirmæli skiptanna, skrifuð í innleggið</string>
 	<string name="eth_swap_review_btc_fee">Netgjald Bitcoin</string>

@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Kiasi kinakatwa chini hadi desimali 8. Ni pochi zako za Zerion pekee zinazoweza kupokea.</string>
 	<string name="eth_swap_get_price">Pata bei</string>
 	<string name="eth_swap_same_asset">Chagua rasilimali tofauti ya kupokea.</string>
 	<string name="eth_swap_settings">Mipangilio ya kubadilishana</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Ada za kubadilishana ziko juu mno kwa sasa.</string>
 	<string name="eth_swap_error_affiliate">Ada iliyo kwenye bei hailingani. Hakuna kilichotumwa.</string>
 	<string name="eth_swap_error_memo">Maelekezo ya kubadilishana hayakuweza kuthibitishwa. Hakuna kilichotumwa.</string>
-	<string name="eth_swap_error_memo_long">Maelekezo ya kubadilishana ni marefu mno kwa jozi hii.</string>
 	<string name="eth_swap_error_pool_closed">Bwawa moja la jozi hii halipatikani.</string>
 	<string name="eth_swap_error_size">Kiasi hiki kinazidi kikomo cha badilishano moja.</string>
 	<string name="eth_swap_error_out_of_date">Bei imepitwa na wakati. Pata bei mpya.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Upokee kwenye pochi ipi ya Bitcoin?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Kwenye pochi: chagua pochi ya Bitcoin</string>
-	<string name="eth_swap_open_ethereum">Fungua pochi zako za Ethereum kwanza, kisha urudi ili kubadilishana.</string>
 	<string name="eth_swap_error_fee_rate">Ada ya mtandao wa Bitcoin imepanda. Pata bei mpya.</string>
 	<string name="eth_swap_review_memo">Maelekezo ya kubadilishana, yaliyoandikwa kwenye amana</string>
 	<string name="eth_swap_review_btc_fee">Ada ya mtandao wa Bitcoin</string>

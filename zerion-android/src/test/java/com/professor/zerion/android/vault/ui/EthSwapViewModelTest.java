@@ -4,7 +4,9 @@ import android.app.Application;
 import android.os.Looper;
 
 import com.professor.zerion.R;
+import com.professor.zerion.android.vault.wallet.swap.SwapAsset;
 import com.professor.zerion.android.vault.wallet.swap.SwapJournal;
+import com.professor.zerion.android.vault.wallet.swap.ThorAsset;
 import com.professor.zerion.android.vault.wallet.swap.ThorSwapService;
 import com.professor.zerion.android.vault.wallet.swap.ThorSwapTestKit;
 
@@ -106,6 +108,39 @@ public class EthSwapViewModelTest {
 		drain();
 		assertNull(taken(vm.getReview()));
 		assertEquals(0, kit.requests());
+	}
+
+	@Test
+	public void theListOfAssetsIsReadOnRequestAndDroppedOnLock() {
+		long first = vm.loadDestinations(kit.rig.walletId());
+		assertEquals(0, kit.requests());
+		drain();
+		EthSwapViewModel.Destinations d = vm.getDestinations().getValue();
+		assertNotNull(d);
+		assertEquals(kit.rig.walletId(), d.walletId);
+		List<SwapAsset> assets = d.assets;
+		assertNotNull(assets);
+		assertEquals(5, assets.size());
+		assertEquals(ThorAsset.BTC, assets.get(0).own);
+		assertEquals(ThorAsset.USDT, assets.get(3).own);
+		assertTrue(assets.get(4).isRune());
+		assertTrue(kit.requests() > 0);
+
+		assertEquals(first, d.request);
+
+		kit.unreachable();
+		long second = vm.loadDestinations(kit.rig.walletId());
+		drain();
+		EthSwapViewModel.Destinations failed = vm.getDestinations().getValue();
+		assertNotNull(failed);
+		assertNull(failed.assets);
+		assertEquals(second, failed.request);
+		assertTrue(second != first);
+
+		vm.loadDestinations(kit.rig.walletId());
+		kit.rig.lock();
+		drain();
+		assertNull(vm.getDestinations().getValue());
 	}
 
 	@Test

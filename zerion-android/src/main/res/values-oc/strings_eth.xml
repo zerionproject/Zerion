@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Los montants son arredondits per dejós a 8 decimalas. Sonque vòstras pròprias portafuèlhas Zerion pòdon recebre.</string>
 	<string name="eth_swap_get_price">Obténer lo prètz</string>
 	<string name="eth_swap_same_asset">Causissètz un autre actiu de recebre.</string>
 	<string name="eth_swap_settings">Paramètres d’escambi</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Los frais d’escambi son tròp nauts per ara.</string>
 	<string name="eth_swap_error_affiliate">Los frais dins lo prètz correspondon pas. Res es pas estat mandat.</string>
 	<string name="eth_swap_error_memo">L’instruccion d’escambi a pas pogut èsser confirmada. Res es pas estat mandat.</string>
-	<string name="eth_swap_error_memo_long">L’instruccion d’escambi es tròp longa per aquesta parelha.</string>
 	<string name="eth_swap_error_pool_closed">Una reserva per aquesta parelha es pas disponibla.</string>
 	<string name="eth_swap_error_size">Aqueste montant depassa lo limit per un sol escambi.</string>
 	<string name="eth_swap_error_out_of_date">Lo prètz es pas mai a jorn. Obtenètz un prètz novèl.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Recebre dins quina portafuèlha Bitcoin?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Dins la portafuèlha: causissètz una portafuèlha Bitcoin</string>
-	<string name="eth_swap_open_ethereum">Dobrissètz d’en primièr vòstras portafuèlhas Ethereum, puèi tornatz aicí per escambiar.</string>
 	<string name="eth_swap_error_fee_rate">Los frais de ret Bitcoin an aumentat. Obtenètz un prètz novèl.</string>
 	<string name="eth_swap_review_memo">Instruccion d’escambi, escricha dins lo depaus</string>
 	<string name="eth_swap_review_btc_fee">Frais de ret Bitcoin</string>

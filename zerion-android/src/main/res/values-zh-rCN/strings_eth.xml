@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">金额会向下舍入到 8 位小数。只有你自己的 Zerion 钱包可以接收。</string>
 	<string name="eth_swap_get_price">获取价格</string>
 	<string name="eth_swap_same_asset">请选择另一种资产来接收。</string>
 	<string name="eth_swap_settings">兑换设置</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">目前兑换费用过高。</string>
 	<string name="eth_swap_error_affiliate">价格中的费用不匹配。未发送任何内容。</string>
 	<string name="eth_swap_error_memo">无法确认兑换指令。未发送任何内容。</string>
-	<string name="eth_swap_error_memo_long">对于这个币对，兑换指令过长。</string>
 	<string name="eth_swap_error_pool_closed">这个币对的一个资金池不可用。</string>
 	<string name="eth_swap_error_size">此金额超过单次兑换的上限。</string>
 	<string name="eth_swap_error_out_of_date">价格已过时。请获取新价格。</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">收入哪个 Bitcoin 钱包？</string>
 	<string name="eth_swap_pick_bitcoin_wallet">收入钱包：选择一个 Bitcoin 钱包</string>
-	<string name="eth_swap_open_ethereum">请先打开你的以太坊钱包，然后回来兑换。</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin 网络费用上涨了。请获取新价格。</string>
 	<string name="eth_swap_review_memo">兑换指令，写入存入交易中</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin 网络费用</string>

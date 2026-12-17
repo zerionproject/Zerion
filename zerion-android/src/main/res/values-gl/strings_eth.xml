@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1 %</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2 %</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
-	<string name="eth_swap_form_note">As cantidades redondéanse á baixa a 8 decimais. Só as túas propias carteiras de Zerion poden recibir.</string>
 	<string name="eth_swap_get_price">Obter prezo</string>
 	<string name="eth_swap_same_asset">Escolle outro activo para recibir.</string>
 	<string name="eth_swap_settings">Axustes de intercambio</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">As taxas de intercambio son demasiado altas agora mesmo.</string>
 	<string name="eth_swap_error_affiliate">A taxa do prezo non coincide. Non se enviou nada.</string>
 	<string name="eth_swap_error_memo">Non se puido confirmar a instrución de intercambio. Non se enviou nada.</string>
-	<string name="eth_swap_error_memo_long">A instrución de intercambio é demasiado longa para este par.</string>
 	<string name="eth_swap_error_pool_closed">Un pool deste par non está dispoñible.</string>
 	<string name="eth_swap_error_size">Esta cantidade supera o límite para un só intercambio.</string>
 	<string name="eth_swap_error_out_of_date">O prezo está desactualizado. Obtén un prezo novo.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">En que carteira Bitcoin recibir?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Na carteira: escolle unha carteira Bitcoin</string>
-	<string name="eth_swap_open_ethereum">Abre primeiro as túas carteiras de Ethereum e despois volve para intercambiar.</string>
 	<string name="eth_swap_error_fee_rate">A taxa de rede de Bitcoin subiu. Obtén un prezo novo.</string>
 	<string name="eth_swap_review_memo">Instrución de intercambio, escrita no depósito</string>
 	<string name="eth_swap_review_btc_fee">Taxa de rede de Bitcoin</string>

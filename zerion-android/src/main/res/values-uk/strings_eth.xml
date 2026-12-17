@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Суми округлюються вниз до 8 знаків після коми. Отримувати можуть лише Ваші власні гаманці Zerion.</string>
 	<string name="eth_swap_get_price">Отримати ціну</string>
 	<string name="eth_swap_same_asset">Виберіть інший актив для отримання.</string>
 	<string name="eth_swap_settings">Налаштування обміну</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Комісії за обмін зараз зависокі.</string>
 	<string name="eth_swap_error_affiliate">Комісія в ціні не збігається. Нічого не надіслано.</string>
 	<string name="eth_swap_error_memo">Не вдалося підтвердити інструкцію обміну. Нічого не надіслано.</string>
-	<string name="eth_swap_error_memo_long">Інструкція обміну задовга для цієї пари.</string>
 	<string name="eth_swap_error_pool_closed">Один із пулів для цієї пари недоступний.</string>
 	<string name="eth_swap_error_size">Ця сума перевищує ліміт для одного обміну.</string>
 	<string name="eth_swap_error_out_of_date">Ціна застаріла. Отримайте нову ціну.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">У який гаманець Bitcoin отримати?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">У гаманець: виберіть гаманець Bitcoin</string>
-	<string name="eth_swap_open_ethereum">Спершу відкрийте свої гаманці Ethereum, потім поверніться для обміну.</string>
 	<string name="eth_swap_error_fee_rate">Мережева комісія Bitcoin зросла. Отримайте нову ціну.</string>
 	<string name="eth_swap_review_memo">Інструкція обміну, записана в депозит</string>
 	<string name="eth_swap_review_btc_fee">Мережева комісія Bitcoin</string>

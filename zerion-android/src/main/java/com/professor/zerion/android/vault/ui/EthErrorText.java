@@ -157,7 +157,7 @@ final class EthErrorText {
 			case MEMO_MISMATCH:
 				return R.string.eth_swap_error_memo;
 			case MEMO_TOO_LONG:
-				return R.string.eth_swap_error_memo_long;
+				return R.string.eth_swap_error_memo_does_not_fit;
 			case POOL_UNAVAILABLE:
 				return R.string.eth_swap_error_pool_closed;
 			case SIZE_LIMIT:
@@ -166,6 +166,12 @@ final class EthErrorText {
 				return R.string.eth_swap_error_out_of_date;
 			case DESTINATION_INVALID:
 				return R.string.eth_swap_error_destination;
+			case DESTINATION_NETWORK:
+				return R.string.eth_swap_error_destination_network;
+			case DESTINATION_CONTRACT:
+				return R.string.eth_swap_error_destination_contract;
+			case REFUSED:
+				return R.string.eth_swap_error_refused;
 			case STORAGE_FAILED:
 				return R.string.eth_error_storage;
 			case REVIEW_AGAIN:

@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">ပမာဏများကို ဒဿမ 8 နေရာအထိ အောက်သို့ ပိုင်းဖြတ်သည်။ သင့်ကိုယ်ပိုင် Zerion ပိုက်ဆံအိတ်များသာ လက်ခံနိုင်သည်။</string>
 	<string name="eth_swap_get_price">ဈေးနှုန်း ရယူမည်</string>
 	<string name="eth_swap_same_asset">လက်ခံရန် အခြား ပိုင်ဆိုင်မှုတစ်ခု ရွေးပါ။</string>
 	<string name="eth_swap_settings">လဲလှယ်ခြင်း ဆက်တင်များ</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">လဲလှယ်ခြင်း အခကြေးငွေများ ယခု မြင့်လွန်းသည်။</string>
 	<string name="eth_swap_error_affiliate">ဈေးနှုန်းထဲရှိ အခကြေးငွေ မကိုက်ညီပါ။ ဘာမျှ မပို့ခဲ့ပါ။</string>
 	<string name="eth_swap_error_memo">လဲလှယ်ရေး ညွှန်ကြားချက်ကို အတည်ပြု၍ မရခဲ့ပါ။ ဘာမျှ မပို့ခဲ့ပါ။</string>
-	<string name="eth_swap_error_memo_long">လဲလှယ်ရေး ညွှန်ကြားချက်သည် ဤအတွဲအတွက် ရှည်လွန်းသည်။</string>
 	<string name="eth_swap_error_pool_closed">ဤအတွဲအတွက် ငွေအစုတစ်ခုကို မရနိုင်ပါ။</string>
 	<string name="eth_swap_error_size">ဤပမာဏသည် လဲလှယ်မှု တစ်ခုအတွက် ကန့်သတ်ချက်ထက် ကျော်လွန်သည်။</string>
 	<string name="eth_swap_error_out_of_date">ဈေးနှုန်း ခေတ်နောက်ကျနေပြီ။ ဈေးနှုန်း အသစ် ရယူပါ။</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">မည်သည့် Bitcoin ပိုက်ဆံအိတ်သို့ လက်ခံမလဲ?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">ပိုက်ဆံအိတ်သို့: Bitcoin ပိုက်ဆံအိတ်တစ်ခု ရွေးပါ</string>
-	<string name="eth_swap_open_ethereum">သင်၏ Ethereum ပိုက်ဆံအိတ်များကို အရင်ဖွင့်ပြီးမှ လဲလှယ်ရန် ပြန်လာပါ။</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin ကွန်ရက် အခကြေးငွေ တက်သွားသည်။ ဈေးနှုန်း အသစ် ရယူပါ။</string>
 	<string name="eth_swap_review_memo">အပ်ငွေထဲတွင် ရေးထည့်ထားသော လဲလှယ်ရေး ညွှန်ကြားချက်</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin ကွန်ရက် အခကြေးငွေ</string>

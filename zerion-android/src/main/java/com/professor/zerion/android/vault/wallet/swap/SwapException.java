@@ -29,11 +29,14 @@ public final class SwapException extends Exception {
 		SIZE_LIMIT,
 		PRICE_OUT_OF_DATE,
 		DESTINATION_INVALID,
+		DESTINATION_NETWORK,
 		STORAGE_FAILED,
 		REVIEW_AGAIN,
 		EXPIRY_TOO_FAR,
 		JOURNAL_FULL,
-		FEE_RATE_TOO_LOW
+		FEE_RATE_TOO_LOW,
+		DESTINATION_CONTRACT,
+		REFUSED
 	}
 
 	private final Reason reason;

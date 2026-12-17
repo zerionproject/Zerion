@@ -24,6 +24,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
@@ -45,6 +46,8 @@ public final class TorHttp {
 
 	private static final Pattern STATUS_OK =
 			Pattern.compile("HTTP/1\\.[01] 200(?: [^\\r\\n]*)?");
+	private static final Pattern STATUS_ANY =
+			Pattern.compile("HTTP/1\\.[01] ([1-5][0-9]{2})(?: [^\\r\\n]*)?");
 	private static final Pattern DIGITS = Pattern.compile("[0-9]{1,10}");
 	private static final Pattern TOKEN =
 			Pattern.compile("[!#$%&'*+.^_`|~0-9A-Za-z-]+");
@@ -96,6 +99,59 @@ public final class TorHttp {
 			int readTimeoutMs, int deadlineMs) {
 		return fetch(url, null, MAX_BODY, socksPort, isolationTag,
 				readTimeoutMs, deadlineMs);
+	}
+
+	public static final class Answer {
+
+		public final int status;
+		public final String body;
+
+		Answer(int status, String body) {
+			this.status = status;
+			this.body = body;
+		}
+	}
+
+	@Nullable
+	public static Answer getAnswer(String url, int socksPort,
+			String isolationTag) {
+		int[] status = new int[1];
+		String body = fetch(url, null, MAX_BODY, socksPort, isolationTag,
+				READ_TIMEOUT_MS, RESPONSE_DEADLINE_MS, null, status);
+		return body == null ? null : new Answer(status[0], body);
+	}
+
+	@Nullable
+	public static Answer getAnswerWithin(String url, int socksPort,
+			String isolationTag, int limitMs) {
+		if (socksPort <= 0 || limitMs <= 0 || limitMs > READ_TIMEOUT_MS) {
+			return null;
+		}
+		Target target = parseUrl(url);
+		if (target == null) return null;
+		Socket socket;
+		try {
+			socket = com.professor.zerion.android.vault.net.TorSockets.open(
+					socksPort, limitMs);
+		} catch (IOException e) {
+			return null;
+		}
+		ScheduledFuture<?> deadline = DEADLINES.schedule(
+				() -> closeQuietly(socket), limitMs, TimeUnit.MILLISECONDS);
+		try {
+			socket.setSoTimeout(limitMs);
+			TorSocks.connect(socket, target.host, target.port,
+					"zw-" + isolationTag, isolationTag);
+			int[] status = new int[1];
+			String body = exchange(socket, target, null, MAX_BODY, limitMs,
+					limitMs, null, status);
+			return body == null ? null : new Answer(status[0], body);
+		} catch (Throwable e) {
+			return null;
+		} finally {
+			deadline.cancel(false);
+			closeQuietly(socket);
+		}
 	}
 
 	@Nullable
@@ -183,6 +239,15 @@ public final class TorHttp {
 			int maxBody, int socksPort, String isolationTag,
 			int readTimeoutMs, int deadlineMs,
 			@Nullable AtomicBoolean written) {
+		return fetch(url, postBody, maxBody, socksPort, isolationTag,
+				readTimeoutMs, deadlineMs, written, null);
+	}
+
+	@Nullable
+	private static String fetch(String url, @Nullable byte[] postBody,
+			int maxBody, int socksPort, String isolationTag,
+			int readTimeoutMs, int deadlineMs,
+			@Nullable AtomicBoolean written, @Nullable int[] status) {
 		if (socksPort <= 0) {
 			return null;
 		}
@@ -209,7 +274,7 @@ public final class TorHttp {
 					TimeUnit.MILLISECONDS);
 			try {
 				return exchange(socket, target, postBody, maxBody,
-						readTimeoutMs, deadlineMs, written);
+						readTimeoutMs, deadlineMs, written, status);
 			} finally {
 				deadline.cancel(false);
 			}
@@ -223,8 +288,8 @@ public final class TorHttp {
 	@Nullable
 	private static String exchange(Socket socket, Target target,
 			@Nullable byte[] postBody, int maxBody, int readTimeoutMs,
-			int deadlineMs, @Nullable AtomicBoolean written)
-			throws IOException {
+			int deadlineMs, @Nullable AtomicBoolean written,
+			@Nullable int[] status) throws IOException {
 		String host = target.host;
 		Socket stream = socket;
 		if (target.https) {
@@ -247,8 +312,9 @@ public final class TorHttp {
 					+ "Connection: close\r\n\r\n";
 			out.write(request.getBytes(StandardCharsets.US_ASCII));
 			out.flush();
-			return readResponse(stream, maxBody, readTimeoutMs, deadlineMs,
-					false);
+			return readResponse(new BufferedInputStream(
+					new DeadlineInputStream(stream, readTimeoutMs,
+							deadlineMs)), maxBody, false, status);
 		}
 		String request = "POST " + target.path + " HTTP/1.0\r\n"
 				+ "Host: " + host + "\r\n"
@@ -327,9 +393,20 @@ public final class TorHttp {
 
 	static String readResponse(InputStream in, int maxBody,
 			boolean requireJson) throws IOException {
+		return readResponse(in, maxBody, requireJson, null);
+	}
+
+	static String readResponse(InputStream in, int maxBody,
+			boolean requireJson, @Nullable int[] status) throws IOException {
 		String[] lines = readHeader(in).split("\r\n", -1);
-		if (!STATUS_OK.matcher(lines[0]).matches()) {
-			throw new IOException("unexpected status");
+		if (status == null) {
+			if (!STATUS_OK.matcher(lines[0]).matches()) {
+				throw new IOException("unexpected status");
+			}
+		} else {
+			Matcher any = STATUS_ANY.matcher(lines[0]);
+			if (!any.matches()) throw new IOException("unexpected status");
+			status[0] = Integer.parseInt(any.group(1));
 		}
 		long contentLength = -1;
 		String contentType = null;

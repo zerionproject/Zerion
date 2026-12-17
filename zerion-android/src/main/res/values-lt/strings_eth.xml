@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Sumos suapvalinamos žemyn iki 8 skaitmenų po kablelio. Gauti gali tik jūsų pačių Zerion piniginės.</string>
 	<string name="eth_swap_get_price">Gauti kainą</string>
 	<string name="eth_swap_same_asset">Pasirinkite kitą gaunamą turtą.</string>
 	<string name="eth_swap_settings">Keitimų nustatymai</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Keitimo mokesčiai dabar per dideli.</string>
 	<string name="eth_swap_error_affiliate">Kainoje nurodytas mokestis nesutampa. Niekas nebuvo išsiųsta.</string>
 	<string name="eth_swap_error_memo">Keitimo nurodymo patvirtinti nepavyko. Niekas nebuvo išsiųsta.</string>
-	<string name="eth_swap_error_memo_long">Keitimo nurodymas šiai porai per ilgas.</string>
 	<string name="eth_swap_error_pool_closed">Vienas šios poros fondas negalimas.</string>
 	<string name="eth_swap_error_size">Ši suma viršija vieno keitimo ribą.</string>
 	<string name="eth_swap_error_out_of_date">Kaina pasenusi. Gaukite naują kainą.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Į kurią Bitcoin piniginę gauti?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Į piniginę: pasirinkite Bitcoin piniginę</string>
-	<string name="eth_swap_open_ethereum">Pirmiausia atidarykite savo Ethereum pinigines, tada grįžkite keisti.</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin tinklo mokestis padidėjo. Gaukite naują kainą.</string>
 	<string name="eth_swap_review_memo">Keitimo nurodymas, įrašytas į įnešimą</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin tinklo mokestis</string>

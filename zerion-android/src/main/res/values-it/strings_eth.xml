@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Gli importi sono arrotondati per difetto a 8 decimali. Solo i tuoi portafogli Zerion possono ricevere.</string>
 	<string name="eth_swap_get_price">Ottieni prezzo</string>
 	<string name="eth_swap_same_asset">Scegli un asset diverso da ricevere.</string>
 	<string name="eth_swap_settings">Impostazioni degli scambi</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Le commissioni di scambio sono troppo alte in questo momento.</string>
 	<string name="eth_swap_error_affiliate">La commissione nel prezzo non corrisponde. Non è stato inviato nulla.</string>
 	<string name="eth_swap_error_memo">Non è stato possibile confermare l\'istruzione di scambio. Non è stato inviato nulla.</string>
-	<string name="eth_swap_error_memo_long">L\'istruzione di scambio è troppo lunga per questa coppia.</string>
 	<string name="eth_swap_error_pool_closed">Un pool per questa coppia non è disponibile.</string>
 	<string name="eth_swap_error_size">Questo importo supera il limite per un singolo scambio.</string>
 	<string name="eth_swap_error_out_of_date">Il prezzo non è aggiornato. Ottieni un nuovo prezzo.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">In quale portafoglio Bitcoin ricevere?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Nel portafoglio: scegli un portafoglio Bitcoin</string>
-	<string name="eth_swap_open_ethereum">Apri prima i tuoi portafogli Ethereum, poi torna qui per scambiare.</string>
 	<string name="eth_swap_error_fee_rate">La commissione di rete Bitcoin è aumentata. Ottieni un nuovo prezzo.</string>
 	<string name="eth_swap_review_memo">Istruzione di scambio, scritta nel deposito</string>
 	<string name="eth_swap_review_btc_fee">Commissione di rete Bitcoin</string>

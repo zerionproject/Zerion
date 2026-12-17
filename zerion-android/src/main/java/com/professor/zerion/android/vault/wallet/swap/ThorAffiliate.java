@@ -4,7 +4,6 @@ import org.bitcoinj.core.Bech32;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
 
@@ -18,11 +17,10 @@ public final class ThorAffiliate {
 	public static final int BPS = 50;
 	public static final int MAX_BPS = 1000;
 
-	@Nullable
-	public static final String BITCOIN_THORNAME = null;
-
-	private static final Pattern THORNAME =
-			Pattern.compile("^[a-z0-9+_.-]{1,30}$");
+	public static final String NAME = "zerionproject";
+	public static final String NAME_OWNER =
+			"thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw";
+	public static final long NAME_MIN_BLOCKS_LEFT = 100_800L;
 
 	public enum Route {
 		THORCHAIN("thor", THOR_ADDRESS, "/thorchain", true),
@@ -74,25 +72,40 @@ public final class ThorAffiliate {
 				throw new IllegalStateException("affiliate constant");
 			}
 		}
+		if (!ThorName.valid(NAME)
+				|| !validAddress(NAME_OWNER, Route.THORCHAIN.hrp)) {
+			throw new IllegalStateException("affiliate name");
+		}
 	}
 
 	private ThorAffiliate() {
 	}
 
-	@Nullable
-	public static Fee forSwap(Route route, ThorAsset from) {
-		return forSwap(route, from, BITCOIN_THORNAME);
+	public static boolean named(@Nullable ThorName a, @Nullable ThorName b,
+			long heightA, long heightB) {
+		if (a == null || b == null || !a.equals(b) || heightA <= 0
+				|| heightB <= 0) {
+			return false;
+		}
+		long height = Math.max(heightA, heightB);
+		return NAME.equals(a.name) && NAME_OWNER.equals(a.owner)
+				&& a.expiry >= height
+				&& a.expiry - height >= NAME_MIN_BLOCKS_LEFT;
 	}
 
 	@Nullable
-	static Fee forSwap(Route route, ThorAsset from,
-			@Nullable String bitcoinThorName) {
-		if (from.onEthereum()) return new Fee(route.address, BPS);
-		if (route != Route.THORCHAIN || bitcoinThorName == null) return null;
-		if (!THORNAME.matcher(bitcoinThorName).matches()) {
-			throw new IllegalStateException("thorname");
-		}
-		return new Fee(bitcoinThorName, BPS);
+	public static Fee forSwap(Route route, ThorAsset from) {
+		return forSwap(route, from, false);
+	}
+
+	@Nullable
+	public static Fee forSwap(Route route, ThorAsset from, boolean named) {
+		if (named && route == Route.THORCHAIN) return new Fee(NAME, BPS);
+		return from.onEthereum() ? new Fee(route.address, BPS) : null;
+	}
+
+	public static boolean byName(@Nullable Fee fee) {
+		return fee != null && NAME.equals(fee.name);
 	}
 
 	public static boolean validAddress(String address, String hrp) {

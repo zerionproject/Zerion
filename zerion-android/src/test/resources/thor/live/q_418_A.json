@@ -1,0 +1,29 @@
+{
+  "inbound_address": "bc1qszlynyyzug0ddj6wdnfmeczcchvyppv3pf55hq",
+  "inbound_confirmation_blocks": 1,
+  "inbound_confirmation_seconds": 600,
+  "outbound_delay_blocks": 1,
+  "outbound_delay_seconds": 6,
+  "fees": {
+    "asset": "BSC.USDT-0X55D398326F99059FF775485246999027B3197955",
+    "affiliate": "0",
+    "outbound": "24955148",
+    "liquidity": "91085666",
+    "total": "116040814",
+    "slippage_bps": 20,
+    "total_bps": 25
+  },
+  "expiry": 1797517853,
+  "warning": "Do not cache this response. Do not send funds after the expiry.",
+  "notes": "First output should be to inbound_address, second output should be change back to self, third output should be OP_RETURN, limited to 80 bytes. Do not send below the dust threshold. Do not use exotic spend scripts, locks or address formats.",
+  "dust_threshold": "1000",
+  "recommended_min_amount_in": "8574",
+  "recommended_gas_rate": "6",
+  "gas_rate_units": "satsperbyte",
+  "memo": "=:BSC.USDT:0xe02890902b437e8fd05c64331ea7942bf40e0d6b:44680693147/1/0",
+  "expected_amount_out": "45132013280",
+  "max_streaming_quantity": 7,
+  "streaming_swap_blocks": 6,
+  "streaming_swap_seconds": 36,
+  "total_swap_seconds": 636
+}

@@ -104,6 +104,51 @@ public class BtcSwapWiringTest {
 	}
 
 	@Test
+	public void bothFragmentsLeaveScanAndListDecisionsToTheSharedHelpers()
+			throws Exception {
+		String fragment = read("VaultWalletFragment.java");
+		String result = between(fragment,
+				"swapScanLauncher = registerForActivityResult(",
+				"private void launchSwapScanner(");
+		assertTrue(result.contains("swapScanChain = null"));
+		assertTrue(result.contains("!EthSwapScreens.takesScan(chain,"));
+		assertTrue(result.contains("viewModel.walletSessionValid())"));
+		assertFalse(result.contains("handleScanned("));
+		String list = between(fragment, "swapModel.getDestinations().observe(",
+				"viewModel.getBtcSwapReview().observe(");
+		assertTrue(list.contains("!EthSwapScreens.takesList(d, form,"));
+		assertTrue(list.contains("viewModel.walletSessionValid())"));
+		String open = body(fragment, "private void openSwapForm(");
+		assertTrue(open.contains("screen.asked(swapModel.loadDestinations("));
+		assertTrue(open.contains(
+				"EthSwapScreens.listWallet(openWalletId, targets)"));
+		assertTrue(open.contains("VaultWalletFragment.this.track(dialog)"));
+		assertTrue(open.contains("swapModel.caseChecked(chain, entered)"));
+		assertTrue(open.contains(
+				"viewModel.prepareSwapDeposit(ethWalletId, to,"));
+		assertTrue(body(fragment, "private void closeSwapScreens()")
+				.contains("swapScanChain = null"));
+
+		String eth = read("EthWalletDetailFragment.java");
+		String ethResult = between(eth, "swapScanLauncher =",
+				"public static EthWalletDetailFragment newInstance(");
+		assertTrue(ethResult.contains("swapScanChain = null"));
+		assertTrue(ethResult.contains("!EthSwapScreens.takesScan(chain,"));
+		assertTrue(ethResult.contains("walletOpen())"));
+		String ethList = between(eth, "swapModel.getDestinations().observe(",
+				"swapModel.getSent().observe(");
+		assertTrue(ethList.contains(
+				"!EthSwapScreens.takesList(d, form, walletOpen())"));
+		String ethOpen = body(eth, "private void openSwapForm()");
+		assertTrue(ethOpen.contains(
+				"screen.asked(swapModel.loadDestinations(walletId))"));
+		assertTrue(ethOpen.contains(
+				"EthWalletDetailFragment.this.track(dialog)"));
+		assertTrue(ethOpen.contains(
+				"if (walletOpen()) swapModel.caseChecked(chain, entered)"));
+	}
+
+	@Test
 	public void preparingADepositNeverScansUnderTheWalletMonitor()
 			throws Exception {
 		String vm = read("VaultViewModel.java");

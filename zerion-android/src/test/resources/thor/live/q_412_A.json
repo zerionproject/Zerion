@@ -1,0 +1,28 @@
+{
+  "inbound_address": "bc1qszlynyyzug0ddj6wdnfmeczcchvyppv3pf55hq",
+  "inbound_confirmation_blocks": 1,
+  "inbound_confirmation_seconds": 600,
+  "outbound_delay_blocks": 0,
+  "outbound_delay_seconds": 0,
+  "fees": {
+    "asset": "THOR.RUNE",
+    "affiliate": "0",
+    "outbound": "0",
+    "liquidity": "102011704",
+    "total": "102011704",
+    "slippage_bps": 9,
+    "total_bps": 9
+  },
+  "expiry": 1797517841,
+  "warning": "Do not cache this response. Do not send funds after the expiry.",
+  "notes": "First output should be to inbound_address, second output should be change back to self, third output should be OP_RETURN, limited to 80 bytes. Do not send below the dust threshold. Do not use exotic spend scripts, locks or address formats.",
+  "dust_threshold": "1000",
+  "recommended_min_amount_in": "8574",
+  "recommended_gas_rate": "6",
+  "gas_rate_units": "satsperbyte",
+  "memo": "=:r:thor1kwm6mqsuwk4zhhhxups3uf8wcjdf8nd5ndhdny:100890596142/1/0",
+  "expected_amount_out": "101909693073",
+  "max_streaming_quantity": 1,
+  "streaming_swap_blocks": 0,
+  "total_swap_seconds": 600
+}

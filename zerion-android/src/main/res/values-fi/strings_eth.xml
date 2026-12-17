@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1 %</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2 %</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
-	<string name="eth_swap_form_note">Määrät pyöristetään alaspäin 8 desimaaliin. Vain omat Zerion-lompakkosi voivat vastaanottaa.</string>
 	<string name="eth_swap_get_price">Hae hinta</string>
 	<string name="eth_swap_same_asset">Valitse vastaanotettavaksi eri omaisuuserä.</string>
 	<string name="eth_swap_settings">Vaihtoasetukset</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Vaihtomaksut ovat juuri nyt liian suuret.</string>
 	<string name="eth_swap_error_affiliate">Hinnan sisältämä maksu ei täsmää. Mitään ei lähetetty.</string>
 	<string name="eth_swap_error_memo">Vaihto-ohjetta ei voitu vahvistaa. Mitään ei lähetetty.</string>
-	<string name="eth_swap_error_memo_long">Vaihto-ohje on liian pitkä tälle parille.</string>
 	<string name="eth_swap_error_pool_closed">Yksi tämän parin pooleista ei ole käytettävissä.</string>
 	<string name="eth_swap_error_size">Tämä määrä ylittää yhden vaihdon rajan.</string>
 	<string name="eth_swap_error_out_of_date">Hinta on vanhentunut. Hae uusi hinta.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Mihin Bitcoin-lompakkoon vastaanotetaan?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Lompakkoon: valitse Bitcoin-lompakko</string>
-	<string name="eth_swap_open_ethereum">Avaa ensin Ethereum-lompakkosi ja palaa sitten vaihtamaan.</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin-verkon siirtomaksu nousi. Hae uusi hinta.</string>
 	<string name="eth_swap_review_memo">Vaihto-ohje, kirjoitettu talletukseen</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin-verkon siirtomaksu</string>

@@ -3,16 +3,18 @@ package com.professor.zerion.android.vault.wallet.swap;
 import com.professor.zerion.android.vault.VaultManager;
 import com.professor.zerion.android.vault.net.TorSocksGate;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.WalletStore;
 import com.professor.zerion.android.vault.wallet.btc.BtcKeys;
+import com.professor.zerion.android.vault.wallet.btc.TorHttp;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
 import com.professor.zerion.android.vault.wallet.eth.EthJournal;
 import com.professor.zerion.android.vault.wallet.eth.EthJournalStore;
-import com.professor.zerion.android.vault.wallet.eth.EthNetworkSource;
 import com.professor.zerion.android.vault.wallet.eth.EthSendGate;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
+import com.professor.zerion.android.vault.wallet.eth.EthSettings;
 import com.professor.zerion.android.vault.wallet.eth.EthTorIsolation;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
@@ -49,6 +51,7 @@ public final class ThorSwapService {
 	public static final int DEFAULT_TOLERANCE = 100;
 	public static final long FRESH_MS = 60_000L;
 	public static final long MOVING_MS = 12_000L;
+	public static final int NAME_LIMIT_MS = 15_000;
 	private static final java.util.regex.Pattern BITCOIN_TXID =
 			java.util.regex.Pattern.compile("^[0-9a-f]{64}$");
 
@@ -79,6 +82,12 @@ public final class ThorSwapService {
 				throws Exception {
 			return Collections.emptySet();
 		}
+
+		default void addSectionClosedListener(Runnable listener) {
+		}
+
+		default void removeSectionClosedListener(Runnable listener) {
+		}
 	}
 
 	public static final class Request {
@@ -87,10 +96,11 @@ public final class ThorSwapService {
 		public final ThorAsset from;
 		public final BigInteger amountNative;
 		public final String toWalletId;
-		public final ThorAsset to;
+		public final SwapAsset to;
 		public final int toleranceBps;
 		@Nullable
 		public final String destination;
+		public final boolean outside;
 
 		public Request(String fromWalletId, ThorAsset from,
 				BigInteger amountNative, String toWalletId, ThorAsset to,
@@ -102,6 +112,14 @@ public final class ThorSwapService {
 		public Request(String fromWalletId, ThorAsset from,
 				BigInteger amountNative, String toWalletId, ThorAsset to,
 				int toleranceBps, @Nullable String destination) {
+			this(fromWalletId, from, amountNative, toWalletId, SwapAsset.of(to),
+					toleranceBps, destination, false);
+		}
+
+		private Request(String fromWalletId, ThorAsset from,
+				BigInteger amountNative, String toWalletId, SwapAsset to,
+				int toleranceBps, @Nullable String destination,
+				boolean outside) {
 			this.fromWalletId = fromWalletId;
 			this.from = from;
 			this.amountNative = amountNative;
@@ -109,6 +127,26 @@ public final class ThorSwapService {
 			this.to = to;
 			this.toleranceBps = toleranceBps;
 			this.destination = destination;
+			this.outside = outside;
+		}
+
+		public Request withDestination(String address) {
+			return new Request(fromWalletId, from, amountNative, toWalletId, to,
+					toleranceBps, address, outside);
+		}
+
+		public static Request own(String fromWalletId, ThorAsset from,
+				BigInteger amountNative, String toWalletId, SwapAsset to,
+				int toleranceBps) {
+			return new Request(fromWalletId, from, amountNative, toWalletId, to,
+					toleranceBps, null, false);
+		}
+
+		public static Request outside(String fromWalletId, ThorAsset from,
+				BigInteger amountNative, SwapAsset to, int toleranceBps,
+				String address) {
+			return new Request(fromWalletId, from, amountNative, "", to,
+					toleranceBps, address, true);
 		}
 	}
 
@@ -117,16 +155,26 @@ public final class ThorSwapService {
 		public final String fromWalletId;
 		public final long amountSat;
 		public final String toWalletId;
-		public final ThorAsset to;
+		public final SwapAsset to;
 		public final int toleranceBps;
+		@Nullable
+		public final String outsideAddress;
 
 		public BitcoinRequest(String fromWalletId, long amountSat,
 				String toWalletId, ThorAsset to, int toleranceBps) {
+			this(fromWalletId, amountSat, toWalletId, SwapAsset.of(to),
+					toleranceBps, null);
+		}
+
+		public BitcoinRequest(String fromWalletId, long amountSat,
+				String ethWalletId, SwapAsset to, int toleranceBps,
+				@Nullable String outsideAddress) {
 			this.fromWalletId = fromWalletId;
 			this.amountSat = amountSat;
-			this.toWalletId = toWalletId;
+			this.toWalletId = ethWalletId;
 			this.to = to;
 			this.toleranceBps = toleranceBps;
+			this.outsideAddress = outsideAddress;
 		}
 	}
 
@@ -134,13 +182,15 @@ public final class ThorSwapService {
 
 		public final SwapPlan swap;
 		public final ThorCrossCheck.Checked checked;
+		public final String journalWalletId;
 		final long checkedAtMs;
 		final long lockGeneration;
 
 		BitcoinReview(SwapPlan swap, ThorCrossCheck.Checked checked,
-				long checkedAtMs, long lockGeneration) {
+				String journalWalletId, long checkedAtMs, long lockGeneration) {
 			this.swap = swap;
 			this.checked = checked;
+			this.journalWalletId = journalWalletId;
 			this.checkedAtMs = checkedAtMs;
 			this.lockGeneration = lockGeneration;
 		}
@@ -243,7 +293,7 @@ public final class ThorSwapService {
 	private final XmrStore store;
 	private final EthJournalStore journals;
 	private final VaultGate vault;
-	private final EthNetworkSource.HttpGet get;
+	private final ThorClient.Reader reader;
 	private final LongSupplier wallMs;
 	private final LongSupplier monoMs;
 	private final ThorClient.Sleeper sleeper;
@@ -253,26 +303,54 @@ public final class ThorSwapService {
 	private final AtomicReference<Review> pending = new AtomicReference<>();
 	private final AtomicReference<BitcoinReview> pendingBitcoin =
 			new AtomicReference<>();
+	private final AtomicReference<String> plainConfirmed =
+			new AtomicReference<>();
 	private final Runnable lockListener = this::onLocked;
 
 	@Inject
 	public ThorSwapService(EthWalletManager manager, WalletStore store,
 			VaultManager vault, TorSocksGate gate) {
-		this(managerWallets(manager), store, vault,
-				EthNetworkSource.torGet(gate::port), System::currentTimeMillis,
+		this(managerWallets(manager), store, vault, torReader(gate),
+				System::currentTimeMillis,
 				android.os.SystemClock::elapsedRealtime, Thread::sleep, null,
 				true);
 	}
 
+	static ThorClient.Reader torReader(TorSocksGate gate) {
+		return torReader(gate, NAME_LIMIT_MS);
+	}
+
+	static ThorClient.Reader torReader(TorSocksGate gate, int briefLimitMs) {
+		return new ThorClient.Reader() {
+			@Nullable
+			@Override
+			public ThorClient.Answer read(String url, String tag) {
+				return answer(TorHttp.getAnswer(url, gate.port(), tag));
+			}
+
+			@Nullable
+			@Override
+			public ThorClient.Answer readBriefly(String url, String tag) {
+				return answer(TorHttp.getAnswerWithin(url, gate.port(), tag,
+						briefLimitMs));
+			}
+		};
+	}
+
+	@Nullable
+	private static ThorClient.Answer answer(@Nullable TorHttp.Answer a) {
+		return a == null ? null : new ThorClient.Answer(a.status, a.body);
+	}
+
 	ThorSwapService(Wallets wallets, XmrStore store, VaultGate vault,
-			EthNetworkSource.HttpGet get, LongSupplier wallMs,
+			ThorClient.Reader reader, LongSupplier wallMs,
 			LongSupplier monoMs, ThorClient.Sleeper sleeper,
 			@Nullable byte[] routerCodeHash, boolean pinnedRouterHash) {
 		this.wallets = wallets;
 		this.store = store;
 		this.journals = new EthJournalStore(store);
 		this.vault = vault;
-		this.get = get;
+		this.reader = reader;
 		this.wallMs = wallMs;
 		this.monoMs = monoMs;
 		this.sleeper = sleeper;
@@ -280,6 +358,7 @@ public final class ThorSwapService {
 				: routerCodeHash.clone();
 		this.pinnedRouterHash = pinnedRouterHash;
 		vault.addLockListener(lockListener);
+		wallets.addSectionClosedListener(lockListener);
 	}
 
 	static Wallets managerWallets(EthWalletManager m) {
@@ -336,6 +415,16 @@ public final class ThorSwapService {
 					throws Exception {
 				return m.hiddenTokens(walletId);
 			}
+
+			@Override
+			public void addSectionClosedListener(Runnable listener) {
+				m.addSectionClosedListener(listener);
+			}
+
+			@Override
+			public void removeSectionClosedListener(Runnable listener) {
+				m.removeSectionClosedListener(listener);
+			}
 		};
 	}
 
@@ -345,6 +434,8 @@ public final class ThorSwapService {
 				EnumSet.noneOf(WalletBalanceCache.Asset.class);
 		EthJournalStore swaps = new EthJournalStore(store);
 		try {
+			EthAddress held = new EthSettings(store).address(walletId);
+			String own = held == null ? null : held.toLowerHex();
 			for (WalletRecord w : store.listWallets()) {
 				byte[] raw = swaps.readSwaps(w.id);
 				if (raw == null) continue;
@@ -359,8 +450,11 @@ public final class ThorSwapService {
 					if (r.fromWalletId.equals(walletId) && r.from.ethAsset != null) {
 						out.add(r.from.ethAsset);
 					}
-					if (r.toWalletId.equals(walletId) && r.to.ethAsset != null) {
-						out.add(r.to.ethAsset);
+					ThorAsset to = r.to.own;
+					if (to == null || to.ethAsset == null) continue;
+					if (r.toWalletId.equals(walletId) || (r.outside()
+							&& (own == null || r.destination.equals(own)))) {
+						out.add(to.ethAsset);
 					}
 				}
 			}
@@ -382,18 +476,118 @@ public final class ThorSwapService {
 
 	private void requireShown(SwapPlan swap) throws Exception {
 		if (swap.from.onEthereum()) requireShown(swap.fromWalletId, swap.from);
-		if (swap.to.onEthereum()) requireShown(swap.toWalletId, swap.to);
+		ThorAsset to = swap.to.own;
+		if (to == null || !to.onEthereum()) return;
+		if (swap.outside()) requireShownAt(swap.destination, to);
+		else requireShown(swap.toWalletId, to);
+	}
+
+	private void requireShownAt(String lowerHex, ThorAsset asset)
+			throws Exception {
+		if (asset.ethAsset == null || !asset.isToken()) return;
+		for (WalletRecord w : store.listWallets()) {
+			if (w.coin != WalletCoin.ETH) continue;
+			EthAddress held;
+			try {
+				held = wallets.storedAddress(w.id);
+			} catch (EthWalletException e) {
+				if (e.reason() != EthWalletException.Reason.ADDRESS_MISMATCH) {
+					throw e;
+				}
+				continue;
+			}
+			if (held.toLowerHex().equals(lowerHex)) requireShown(w.id, asset);
+		}
+	}
+
+	public List<SwapAsset> destinations(String walletId) throws Exception {
+		requireSection();
+		long generation = vault.getLockGeneration();
+		ThorEndpoints cfg = usableSettings();
+		ThorAffiliate.Route route = ThorAffiliate.Route.THORCHAIN;
+		if (!route.enabled) throw fail(SwapException.Reason.ROUTE_DISABLED);
+		EthEndpoint ea = endpoint(cfg.endpointA());
+		EthEndpoint eb = endpoint(cfg.endpointB());
+		ThorClient.Snapshot a = client(ea, EthTorIsolation.THOR_A, walletId,
+				route).state(null, true);
+		ThorClient.Snapshot b = client(eb, EthTorIsolation.THOR_B, walletId,
+				route).state(null, true);
+		List<SwapAsset> out = ThorCrossCheck.offered(a, b);
+		if (vault.getLockGeneration() != generation || !wallets.sectionOpen()) {
+			throw new EthWalletException(
+					EthWalletException.Reason.SESSION_INVALIDATED);
+		}
+		return out;
 	}
 
 	private void onLocked() {
 		pending.set(null);
 		pendingBitcoin.set(null);
+		plainConfirmed.set(null);
 	}
 
 	public void close() {
 		vault.removeLockListener(lockListener);
+		wallets.removeSectionClosedListener(lockListener);
 		pending.set(null);
 		pendingBitcoin.set(null);
+		plainConfirmed.set(null);
+	}
+
+	public static boolean needsCaseCheck(SwapChain chain, String entered) {
+		return chain.evm() && EthAddress.form(entered.trim())
+				== EthAddress.Form.NO_CHECKSUM;
+	}
+
+	private static String caseKey(SwapChain chain, String entered) {
+		return chain.id() + ":" + entered.trim().toLowerCase(Locale.ROOT);
+	}
+
+	public void confirmCaseChecked(SwapChain chain, String entered) {
+		plainConfirmed.set(needsCaseCheck(chain, entered)
+				? caseKey(chain, entered) : null);
+	}
+
+	private static void requireCaseChecked(SwapChain chain, String entered,
+			@Nullable String confirmed) throws EthWalletException {
+		if (!needsCaseCheck(chain, entered)) return;
+		if (!caseKey(chain, entered).equals(confirmed)) {
+			throw new EthWalletException(
+					EthWalletException.Reason.CONFIRM_NO_CHECKSUM);
+		}
+	}
+
+	private static ThorName[] names(ThorClient a, ThorClient b) {
+		ThorName first = a.nameOrNull(ThorAffiliate.NAME);
+		ThorName second = first == null ? null
+				: b.nameOrNull(ThorAffiliate.NAME);
+		return new ThorName[] {first, second};
+	}
+
+	private void requireNoCode(SwapPlan swap) throws Exception {
+		if (!swap.outside() || swap.to.chainInfo() != SwapChain.ETH) return;
+		if (wallets.code(swap.fromWalletId,
+				EthAddress.parse(swap.destination)).length != 0) {
+			throw fail(SwapException.Reason.DESTINATION_CONTRACT);
+		}
+	}
+
+	private static ThorQuote[] quotes(ThorClient a, ThorClient b,
+			ThorClient.QuoteRequest q) throws SwapException {
+		ThorQuote[] out = new ThorQuote[2];
+		int refused = 0;
+		ThorClient[] clients = {a, b};
+		for (int i = 0; i < clients.length; i++) {
+			try {
+				out[i] = clients[i].quote(q);
+			} catch (SwapException e) {
+				if (e.reason() != SwapException.Reason.REFUSED) throw e;
+				refused++;
+			}
+		}
+		if (refused == clients.length) throw fail(SwapException.Reason.REFUSED);
+		if (refused != 0) throw fail(SwapException.Reason.PRICES_DISAGREE);
+		return out;
 	}
 
 	@Nullable
@@ -427,15 +621,18 @@ public final class ThorSwapService {
 	}
 
 	public Review quote(Request r) throws Exception {
+		String confirmed = plainConfirmed.getAndSet(null);
 		requireSection();
 		pending.set(null);
 		long generation = vault.getLockGeneration();
 		ThorEndpoints cfg = usableSettings();
 		ThorAffiliate.Route route = ThorAffiliate.Route.THORCHAIN;
 		if (!route.enabled) throw fail(SwapException.Reason.ROUTE_DISABLED);
-		boolean toBitcoin = r.to == ThorAsset.BTC;
-		if (r.from == r.to || !r.from.onEthereum()
-				|| !(r.to.onEthereum() || toBitcoin)) {
+		ThorAsset own = r.to.own;
+		SwapChain chain = r.to.chainInfo();
+		boolean toBitcoin = own == ThorAsset.BTC;
+		if (own == r.from || !r.from.onEthereum() || chain == null
+				|| !r.to.supported() || (!r.outside && own == null)) {
 			throw fail(SwapException.Reason.UNSUPPORTED_PAIR);
 		}
 		if (!TOLERANCES.contains(r.toleranceBps)) {
@@ -451,22 +648,50 @@ public final class ThorSwapService {
 		}
 		if (amount1e8.signum() <= 0) throw fail(SwapException.Reason.INVALID_AMOUNT);
 		requireShown(r.fromWalletId, r.from);
-		if (!toBitcoin) requireShown(r.toWalletId, r.to);
 		EthAddress sender = wallets.storedAddress(r.fromWalletId);
-		String destination = toBitcoin ? bitcoinDestination(r.destination)
-				: ThorMemo.destinationField(r.to,
-				wallets.storedAddress(r.toWalletId).toLowerHex());
-		ThorAffiliate.Fee fee = ThorAffiliate.forSwap(route, r.from);
-		ThorClient.QuoteRequest q = new ThorClient.QuoteRequest(r.from, r.to,
-				amount1e8, destination, r.toleranceBps, fee);
+		SwapAddress.Checked target;
+		String entered = r.destination;
+		if (r.outside) {
+			target = outsideTarget(chain, entered);
+			if (own != null && own.onEthereum()) {
+				requireShownAt(target.memo, own);
+			}
+		} else if (own == null || r.toWalletId.isEmpty()) {
+			throw fail(SwapException.Reason.MALFORMED);
+		} else if (toBitcoin) {
+			target = ThorMemo.ownTarget(own, bitcoinDestination(r.destination));
+		} else {
+			requireShown(r.toWalletId, own);
+			target = ThorMemo.ownTarget(own,
+					wallets.storedAddress(r.toWalletId).toLowerHex());
+		}
+		String destination = target.memo;
 		EthEndpoint ea = endpoint(cfg.endpointA());
 		EthEndpoint eb = endpoint(cfg.endpointB());
 		requireDistinctSend(r.fromWalletId, ea, eb);
-		ThorClient.Snapshot a = client(ea, EthTorIsolation.THOR_A,
-				r.fromWalletId, route).state(q, true);
+		if (r.outside && entered != null) {
+			requireCaseChecked(chain, entered, confirmed);
+			if (chain == SwapChain.ETH && wallets.code(r.fromWalletId,
+					EthAddress.parse(target.memo)).length != 0) {
+				throw fail(SwapException.Reason.DESTINATION_CONTRACT);
+			}
+		}
+		ThorClient ca = client(ea, EthTorIsolation.THOR_A, r.fromWalletId,
+				route);
+		ThorClient cb = client(eb, EthTorIsolation.THOR_B, r.fromWalletId,
+				route);
+		ThorName[] names = names(ca, cb);
+		ThorClient.Snapshot a = ca.state(null, true).withName(names[0]);
 		long readAt = monoMs.getAsLong();
-		ThorClient.Snapshot b = client(eb, EthTorIsolation.THOR_B,
-				r.fromWalletId, route).state(q, true);
+		ThorClient.Snapshot b = cb.state(null, true).withName(names[1]);
+		ThorAffiliate.Fee fee = ThorAffiliate.forSwap(route, r.from,
+				ThorCrossCheck.named(a, b));
+		ThorClient.QuoteRequest q = new ThorClient.QuoteRequest(r.from, r.to,
+				amount1e8, target, r.toleranceBps, fee);
+		ThorCrossCheck.ready(q, a, b);
+		ThorQuote[] quoted = quotes(ca, cb, q);
+		a = a.withQuote(quoted[0]);
+		b = b.withQuote(quoted[1]);
 		ThorCrossCheck.Checked c = ThorCrossCheck.check(q, a, b, wallSec());
 		EthAddress router = c.router;
 		EthAddress vaultAddress = EthAddress.tryParse(c.vault);
@@ -479,7 +704,8 @@ public final class ThorSwapService {
 						: routerCodeHash);
 		SwapPlan swap;
 		try {
-			swap = new SwapPlan(route, r.fromWalletId, r.toWalletId,
+			swap = new SwapPlan(route, r.fromWalletId,
+				r.outside ? "" : r.toWalletId,
 				sender, r.from, r.to, amount, amount1e8, destination,
 				c.memo.text, c.vault, router, c.expiry, c.memo.limit,
 				c.lowerOut, c.outboundFee, ea.id(), eb.id(), fee, wallSec());
@@ -526,13 +752,27 @@ public final class ThorSwapService {
 				throw fail(SwapException.Reason.REVIEW_AGAIN);
 			}
 			requireDistinctSend(review.swap.fromWalletId, ea, eb);
-			ThorClient.Snapshot a = client(ea, EthTorIsolation.THOR_A,
-					review.swap.fromWalletId, review.swap.route)
-					.state(null, false);
-			ThorClient.Snapshot b = client(eb, EthTorIsolation.THOR_B,
-					review.swap.fromWalletId, review.swap.route)
-					.state(null, false);
-			ThorCrossCheck.recheck(review.checked, a, b, wallSec());
+			ThorClient ca = client(ea, EthTorIsolation.THOR_A,
+					review.swap.fromWalletId, review.swap.route);
+			ThorClient cb = client(eb, EthTorIsolation.THOR_B,
+					review.swap.fromWalletId, review.swap.route);
+			ThorName[] names = names(ca, cb);
+			ThorClient.Snapshot a = ca.state(null, true).withName(names[0]);
+			ThorClient.Snapshot b = cb.state(null, true).withName(names[1]);
+			try {
+				ThorCrossCheck.recheck(review.checked, a, b, wallSec());
+			} catch (SwapException e) {
+				if (e.reason() == SwapException.Reason.REVIEW_AGAIN) {
+					pending.compareAndSet(review, null);
+				}
+				throw e;
+			}
+			try {
+				requireNoCode(review.swap);
+			} catch (SwapException e) {
+				pending.compareAndSet(review, null);
+				throw e;
+			}
 			requireLive(review);
 			requireShownOrDrop(review);
 			String walletId = review.swap.fromWalletId;
@@ -575,33 +815,65 @@ public final class ThorSwapService {
 	}
 
 	public BitcoinReview quoteBitcoin(BitcoinRequest r) throws Exception {
+		String confirmed = plainConfirmed.getAndSet(null);
 		requireSection();
 		pendingBitcoin.set(null);
 		long generation = vault.getLockGeneration();
 		ThorEndpoints cfg = usableSettings();
 		ThorAffiliate.Route route = ThorAffiliate.Route.THORCHAIN;
 		if (!route.enabled) throw fail(SwapException.Reason.ROUTE_DISABLED);
-		if (!r.to.onEthereum() || r.fromWalletId.isEmpty()) {
+		ThorAsset own = r.to.own;
+		SwapChain chain = r.to.chainInfo();
+		String outsideAddress = r.outsideAddress;
+		if (own == ThorAsset.BTC || r.fromWalletId.isEmpty() || chain == null
+				|| !r.to.supported() || (outsideAddress == null
+				&& (own == null || !own.onEthereum()))) {
 			throw fail(SwapException.Reason.UNSUPPORTED_PAIR);
 		}
 		if (!TOLERANCES.contains(r.toleranceBps)) {
 			throw fail(SwapException.Reason.INVALID_TOLERANCE);
 		}
 		if (r.amountSat <= 0) throw fail(SwapException.Reason.INVALID_AMOUNT);
-		requireShown(r.toWalletId, r.to);
+		EthAddress keeper = wallets.storedAddress(r.toWalletId);
+		SwapAddress.Checked target;
+		if (outsideAddress != null) {
+			target = outsideTarget(chain, outsideAddress);
+			if (own != null && own.onEthereum()) {
+				requireShownAt(target.memo, own);
+			}
+			requireCaseChecked(chain, outsideAddress, confirmed);
+		} else if (own == null) {
+			throw fail(SwapException.Reason.MALFORMED);
+		} else {
+			requireShown(r.toWalletId, own);
+			target = ThorMemo.ownTarget(own, keeper.toLowerHex());
+		}
 		BigInteger amount = BigInteger.valueOf(r.amountSat);
-		String destination = ThorMemo.destinationField(r.to,
-				wallets.storedAddress(r.toWalletId).toLowerHex());
-		ThorAffiliate.Fee fee = ThorAffiliate.forSwap(route, ThorAsset.BTC);
-		ThorClient.QuoteRequest q = new ThorClient.QuoteRequest(ThorAsset.BTC,
-				r.to, amount, destination, r.toleranceBps, fee);
+		String destination = target.memo;
 		EthEndpoint ea = endpoint(cfg.endpointA());
 		EthEndpoint eb = endpoint(cfg.endpointB());
-		ThorClient.Snapshot a = client(ea, EthTorIsolation.THOR_A,
-				r.fromWalletId, route).state(q, true);
+		ThorClient ca = client(ea, EthTorIsolation.THOR_A, r.fromWalletId,
+				route);
+		ThorClient cb = client(eb, EthTorIsolation.THOR_B, r.fromWalletId,
+				route);
+		ThorName[] names = names(ca, cb);
+		ThorClient.Snapshot a = ca.state(null, true).withName(names[0]);
 		long readAt = monoMs.getAsLong();
-		ThorClient.Snapshot b = client(eb, EthTorIsolation.THOR_B,
-				r.fromWalletId, route).state(q, true);
+		ThorClient.Snapshot b = cb.state(null, true).withName(names[1]);
+		ThorPools listed = a.pools;
+		if (listed == null) throw fail(SwapException.Reason.MALFORMED);
+		ThorAffiliate.Fee fee = ThorAffiliate.forSwap(route, ThorAsset.BTC,
+				ThorCrossCheck.named(a, b));
+		if (fee != null && !ThorMemo.carries(ThorAsset.BTC, r.to, target, fee,
+				listed.names())) {
+			fee = null;
+		}
+		ThorClient.QuoteRequest q = new ThorClient.QuoteRequest(ThorAsset.BTC,
+				r.to, amount, target, r.toleranceBps, fee);
+		ThorCrossCheck.ready(q, a, b);
+		ThorQuote[] quoted = quotes(ca, cb, q);
+		a = a.withQuote(quoted[0]);
+		b = b.withQuote(quoted[1]);
 		ThorCrossCheck.Checked c = ThorCrossCheck.check(q, a, b, wallSec());
 		if (c.router != null || c.bitcoinFeeRate <= 0
 				|| c.memo.text.length() > ThorMemo.MAX_BITCOIN_BYTES) {
@@ -609,7 +881,8 @@ public final class ThorSwapService {
 		}
 		SwapPlan swap;
 		try {
-			swap = new SwapPlan(route, r.fromWalletId, r.toWalletId, null,
+			swap = new SwapPlan(route, r.fromWalletId,
+					outsideAddress != null ? "" : r.toWalletId, null,
 					ThorAsset.BTC, r.to, amount, amount, destination,
 					c.memo.text, c.vault, null, c.expiry, c.memo.limit,
 					c.lowerOut, c.outboundFee, ea.id(), eb.id(), fee, wallSec());
@@ -620,7 +893,8 @@ public final class ThorSwapService {
 			throw new EthWalletException(
 					EthWalletException.Reason.SESSION_INVALIDATED);
 		}
-		BitcoinReview review = new BitcoinReview(swap, c, readAt, generation);
+		BitcoinReview review = new BitcoinReview(swap, c, r.toWalletId, readAt,
+				generation);
 		pendingBitcoin.set(review);
 		return review;
 	}
@@ -667,10 +941,13 @@ public final class ThorSwapService {
 			pendingBitcoin.compareAndSet(review, null);
 			throw fail(SwapException.Reason.REVIEW_AGAIN);
 		}
-		ThorClient.Snapshot a = client(ea, EthTorIsolation.THOR_A,
-				review.swap.fromWalletId, review.swap.route).state(null, false);
-		ThorClient.Snapshot b = client(eb, EthTorIsolation.THOR_B,
-				review.swap.fromWalletId, review.swap.route).state(null, false);
+		ThorClient ca = client(ea, EthTorIsolation.THOR_A,
+				review.swap.fromWalletId, review.swap.route);
+		ThorClient cb = client(eb, EthTorIsolation.THOR_B,
+				review.swap.fromWalletId, review.swap.route);
+		ThorName[] names = names(ca, cb);
+		ThorClient.Snapshot a = ca.state(null, true).withName(names[0]);
+		ThorClient.Snapshot b = cb.state(null, true).withName(names[1]);
 		try {
 			ThorCrossCheck.recheckBitcoin(review.checked, a, b, wallSec(),
 					payingRate);
@@ -689,7 +966,7 @@ public final class ThorSwapService {
 		if (!BITCOIN_TXID.matcher(txid).matches()) {
 			throw fail(SwapException.Reason.MALFORMED);
 		}
-		String walletId = review.swap.toWalletId;
+		String walletId = review.journalWalletId;
 		wallets.storedAddress(walletId);
 		SwapJournal.Record record = newRecord(review.swap,
 				Collections.singletonList(txid));
@@ -708,7 +985,9 @@ public final class ThorSwapService {
 		try {
 			SwapJournal.Record after = record.with(stage, record.depositHashes,
 					"");
-			update(record.toWalletId, j -> {
+			String walletId = journalWallet(record);
+			if (walletId == null) return false;
+			update(walletId, j -> {
 				SwapJournal.Record cur = j.find(record.id);
 				if (cur != null && cur.stage != SwapJournal.Stage.PREPARED) {
 					return j;
@@ -787,6 +1066,26 @@ public final class ThorSwapService {
 			}
 		}
 		return out;
+	}
+
+	@Nullable
+	private String journalWallet(SwapJournal.Record record) throws Exception {
+		if (!record.outside()) return record.toWalletId;
+		for (WalletRecord w : store.listWallets()) {
+			if (w.coin != WalletCoin.ETH) continue;
+			try {
+				if (readJournal(w.id).find(record.id) != null) return w.id;
+			} catch (SwapException unreadable) {
+				continue;
+			}
+		}
+		return null;
+	}
+
+	static SwapAddress.Checked outsideTarget(SwapChain chain,
+			@Nullable String address) throws SwapException {
+		if (address == null) throw fail(SwapException.Reason.DESTINATION_INVALID);
+		return SwapAddress.check(chain, address);
 	}
 
 	static String bitcoinDestination(@Nullable String address)
@@ -1049,6 +1348,7 @@ public final class ThorSwapService {
 
 	private void requireSection() throws EthWalletException {
 		if (!wallets.sectionOpen()) {
+			plainConfirmed.set(null);
 			throw new EthWalletException(
 					EthWalletException.Reason.SESSION_INVALIDATED);
 		}
@@ -1078,12 +1378,12 @@ public final class ThorSwapService {
 
 	private ThorClient client(EthEndpoint e, String purpose, String walletId,
 			ThorAffiliate.Route route) {
-		return new ThorClient(e, get, EthTorIsolation.tag(walletId, purpose,
+		return new ThorClient(e, reader, EthTorIsolation.tag(walletId, purpose,
 				e.id()), route, sleeper);
 	}
 
 	private ThorClient statusClient(EthEndpoint e, String walletId) {
-		return new ThorClient(e, get, EthTorIsolation.tag(walletId,
+		return new ThorClient(e, reader, EthTorIsolation.tag(walletId,
 				EthTorIsolation.THOR_STATUS, e.id()),
 				ThorAffiliate.Route.THORCHAIN, sleeper);
 	}

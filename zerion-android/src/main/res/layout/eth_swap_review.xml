@@ -40,6 +40,25 @@
 				android:textAppearance="@style/TextAppearance.Zerion.Vault.Figure"
 				android:textColor="?attr/zerionColorOnSurface" />
 
+			<TextView
+				android:id="@+id/eth_swap_review_asset"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:textColor="?attr/zerionColorOnSurface" />
+
+			<TextView
+				android:id="@+id/eth_swap_review_pool"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="2dp"
+				android:fontFamily="@font/plex_mono_regular"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				android:textIsSelectable="true"
+				android:visibility="gone" />
+
 			<LinearLayout
 				android:id="@+id/eth_swap_review_rows"
 				android:layout_width="match_parent"
@@ -62,6 +81,7 @@
 				android:textColor="?attr/zerionColorOnSurface" />
 
 			<TextView
+				android:id="@+id/eth_swap_review_destination_label"
 				style="@style/Zerion.Vault.Kicker"
 				android:layout_marginTop="16dp"
 				android:text="@string/eth_swap_review_to_address" />
@@ -76,6 +96,26 @@
 				android:textAppearance="@style/TextAppearance.Zerion.Body"
 				android:textColor="?attr/zerionColorOnSurface"
 				android:textIsSelectable="true" />
+
+			<TextView
+				android:id="@+id/eth_swap_review_outside"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:text="@string/eth_swap_review_outside_warning"
+				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:textColor="?attr/zerionColorDangerText"
+				android:visibility="gone" />
+
+			<TextView
+				android:id="@+id/eth_swap_review_contract_note"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:text="@string/eth_swap_review_contract_note"
+				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:textColor="?attr/zerionColorDangerText"
+				android:visibility="gone" />
 
 			<TextView
 				style="@style/Zerion.Vault.Kicker"

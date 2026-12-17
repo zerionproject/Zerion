@@ -2,20 +2,22 @@ package com.professor.zerion.android.vault.wallet.swap;
 
 import com.professor.zerion.android.vault.wallet.eth.EthAddressGuard;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
-import com.professor.zerion.android.vault.wallet.eth.EthNetworkSource;
 
 import java.math.BigInteger;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
-final class ThorFake implements EthNetworkSource.HttpGet {
+final class ThorFake implements ThorClient.Reader {
 
 	static final String A = "https://thornode.alpha-example.org";
 	static final String B = "https://api.beta-example.net/thor";
@@ -23,7 +25,15 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 	static final String ROUTER = EthAddressGuard.ROUTER_V4_1.toLowerCase(Locale.ROOT);
 	static final String BTC_VAULT = "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu";
 	static final String BTC_OTHER = "bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g";
+	static final String VAULT_KEY = "thorpub1addwnpepq0vaultkeyofthefakenode"
+			+ "0000000000000000000000000000001";
+	static final String OTHER_KEY = "thorpub1addwnpepq0vaultkeyofthefakenode"
+			+ "0000000000000000000000000000002";
 	static final long NOW = 1_765_800_000L;
+	static final String REFUSAL = "{\"code\":3,\"message\":\"failed to "
+			+ "simulate swap: invalid request\",\"details\":[]}";
+	static final String NO_NAME = "{\"code\":5,\"message\":\"THORName "
+			+ "does not exist: not found\",\"details\":[]}";
 	static final String LIVE_WARNING = "Do not cache this response. Do not "
 			+ "send funds after the expiry. Rapid streaming time is a "
 			+ "best-case estimate. Actual execution may take longer due to "
@@ -76,6 +86,27 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 		@Nullable
 		String status;
 		final Map<String, String> statusByHash = new LinkedHashMap<>();
+		final Map<String, String> chains = new LinkedHashMap<>();
+		final Set<String> stoppedChains = new HashSet<>();
+		final List<String[]> morePools = new ArrayList<>();
+		final Map<String, String> poolStatus = new HashMap<>();
+		final Set<String> poolsHalted = new HashSet<>();
+		final List<String[]> moreVaults = new ArrayList<>();
+		final Map<String, String> poolBalance = new HashMap<>();
+		final Map<String, String> chainRouters = new HashMap<>();
+		final Map<String, Integer> poolDecimals = new HashMap<>();
+		final Set<String> refusedDestinations = new HashSet<>();
+		boolean refuseQuotes;
+		int refusalStatus = 400;
+		String refusalBody = REFUSAL;
+		boolean quotesDown;
+		String nameText = ThorAffiliate.NAME;
+		@Nullable
+		String nameOwner = ThorAffiliate.NAME_OWNER;
+		long nameExpiry = 5_000_000L;
+		boolean nameDown;
+		@Nullable
+		String vaultKey = VAULT_KEY;
 
 		BigInteger feeTotal() {
 			return feeAffiliate.add(feeOutbound).add(feeLiquidity);
@@ -94,6 +125,66 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 		b.expectedOut = new BigInteger("29810000000");
 	}
 
+	void chain(SwapChain chain, String address) {
+		a.chains.put(chain.id(), address);
+		b.chains.put(chain.id(), address);
+	}
+
+	void pool(String asset, String balance, String price) {
+		a.morePools.add(new String[] {asset, balance, price});
+		b.morePools.add(new String[] {asset, balance, price});
+	}
+
+	static String vaultOf(SwapChain chain) {
+		if (chain == SwapChain.BTC) return BTC_VAULT;
+		if (chain == SwapChain.ETH) return VAULT;
+		try {
+			return SwapAddressKit.sample(chain, 0x51);
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	static final String BSC_USDT =
+			"BSC.USDT-0X55D398326F99059FF775485246999027B3197955";
+	static final String BASE_USDC =
+			"BASE.USDC-0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913";
+	static final String TRON_USDT =
+			"TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T";
+
+	static String nativePool(SwapChain chain) {
+		switch (chain) {
+			case BSC:
+				return "BSC.BNB";
+			case AVAX:
+				return "AVAX.AVAX";
+			case BASE:
+				return "BASE.ETH";
+			case GAIA:
+				return "GAIA.ATOM";
+			case TRON:
+				return "TRON.TRX";
+			case THOR:
+				return SwapAsset.RUNE_POOL;
+			default:
+				return chain.id() + "." + chain.id();
+		}
+	}
+
+	ThorFake wide() {
+		for (SwapChain c : SwapChain.values()) {
+			if (c == SwapChain.BTC || c == SwapChain.ETH || c == SwapChain.THOR) {
+				continue;
+			}
+			chain(c, vaultOf(c));
+			pool(nativePool(c), "900000000000000", "100000000");
+		}
+		pool(BSC_USDT, "800000000000000", "100000000");
+		pool(BASE_USDC, "800000000000000", "100000000");
+		pool(TRON_USDT, "800000000000000", "100000000");
+		return this;
+	}
+
 	static EthEndpoint endpoint(String url) {
 		EthEndpoint e = ThorEndpoints.parse(url);
 		if (e == null) throw new IllegalStateException(url);
@@ -102,21 +193,54 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 
 	@Nullable
 	@Override
-	public String get(String url, String isolationTag) {
+	public ThorClient.Answer read(String url, String isolationTag) {
 		urls.add(url);
 		tags.add(isolationTag);
 		if (offline) return null;
-		Node n;
-		String rest;
-		if (url.startsWith(A + "/thorchain")) {
-			n = a;
-			rest = url.substring((A + "/thorchain").length());
-		} else if (url.startsWith(B + "/thorchain")) {
-			n = b;
-			rest = url.substring((B + "/thorchain").length());
-		} else {
-			return null;
+		Node n = url.startsWith(A + "/thorchain") ? a
+				: url.startsWith(B + "/thorchain") ? b : null;
+		if (n == null) return null;
+		String rest = url.substring(url.indexOf("/thorchain")
+				+ "/thorchain".length());
+		if (rest.startsWith("/thorname/")) {
+			if (n.nameDown) return null;
+			String owner = n.nameOwner;
+			if (owner == null || !rest.equals("/thorname/" + n.nameText)) {
+				return new ThorClient.Answer(404, NO_NAME);
+			}
+			return new ThorClient.Answer(200, "{\"name\":\"" + n.nameText
+					+ "\",\"expire_block_height\":" + n.nameExpiry
+					+ ",\"owner\":\"" + owner + "\",\"preferred_asset\":"
+					+ "\"ETH.DAI-0X6B175474E89094C44DA98B954EEDEAC495271D0F\","
+					+ "\"affiliate_collector_rune\":\"0\",\"aliases\":[]}");
 		}
+		if (rest.startsWith("/quote/swap?")) {
+			if (n.quotesDown) return null;
+			Map<String, String> q = query(rest.substring(
+					"/quote/swap?".length()));
+			if (n.refuseQuotes
+					|| n.refusedDestinations.contains(q.get("destination"))) {
+				return new ThorClient.Answer(n.refusalStatus, n.refusalBody);
+			}
+		}
+		String body = body(n, rest);
+		return body == null ? null : new ThorClient.Answer(200, body);
+	}
+
+	long count(String part) {
+		long n = 0;
+		for (String u : urls) if (u.contains(part)) n++;
+		return n;
+	}
+
+	@Nullable
+	String get(String url, String isolationTag) {
+		ThorClient.Answer answer = read(url, isolationTag);
+		return answer == null || answer.status != 200 ? null : answer.body;
+	}
+
+	@Nullable
+	private String body(Node n, String rest) {
 		if (rest.equals("/inbound_addresses")) return inbound(n);
 		if (rest.equals("/mimir")) return mimir(n);
 		if (rest.equals("/lastblock")) return lastBlock(n);
@@ -162,7 +286,26 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 				+ "\",\"router\":\"" + n.router + "\",\"halted\":" + n.halted
 				+ ",\"global_trading_paused\":" + n.globalPaused
 				+ ",\"chain_trading_paused\":" + n.chainPaused
-				+ ",\"gas_rate\":\"3\"}]";
+				+ ",\"gas_rate\":\"3\"}" + moreInbound(n) + "]";
+	}
+
+	private static String moreInbound(Node n) {
+		StringBuilder sb = new StringBuilder();
+		for (Map.Entry<String, String> e : n.chains.entrySet()) {
+			sb.append(",{\"chain\":\"").append(e.getKey())
+					.append("\",\"address\":\"").append(e.getValue())
+					.append('"');
+			String router = n.chainRouters.get(e.getKey());
+			if (router != null) {
+				sb.append(",\"router\":\"").append(router).append('"');
+			}
+			sb.append(",\"halted\":")
+					.append(n.stoppedChains.contains(e.getKey()))
+					.append(",\"global_trading_paused\":").append(n.globalPaused)
+					.append(",\"chain_trading_paused\":false,")
+					.append("\"gas_rate\":\"3\"}");
+		}
+		return sb.toString();
 	}
 
 	static String mimir(Node n) {
@@ -180,15 +323,35 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 	}
 
 	static String vaults(Node n) {
-		return "[{\"status\":\"" + (n.retiring ? ThorVaults.RETIRING
+		String key = n.vaultKey == null ? ""
+				: "\"pub_key\":\"" + n.vaultKey + "\",";
+		return "[{" + key + "\"status\":\"" + (n.retiring ? ThorVaults.RETIRING
 				: ThorVaults.ACTIVE) + "\",\"addresses\":[{\"chain\":\"ETH\","
 				+ "\"address\":\"" + VAULT + "\"}]},"
-				+ "{\"status\":\"" + (n.btcRetiring ? ThorVaults.RETIRING
+				+ "{" + key + "\"status\":\"" + (n.btcRetiring
+				? ThorVaults.RETIRING
 				: ThorVaults.ACTIVE) + "\",\"addresses\":[{\"chain\":\"BTC\","
 				+ "\"address\":\"" + n.btcVault + "\"}]},"
-				+ "{\"status\":\"" + ThorVaults.ACTIVE + "\",\"addresses\":"
+				+ "{\"pub_key\":\"" + OTHER_KEY + "\",\"status\":\""
+				+ ThorVaults.ACTIVE + "\",\"addresses\":"
 				+ "[{\"chain\":\"ETH\",\"address\":"
-				+ "\"0x0000000000000000000000000000000000000abc\"}]}]";
+				+ "\"0x0000000000000000000000000000000000000abc\"}]}"
+				+ moreVaults(n) + "]";
+	}
+
+	private static String moreVaults(Node n) {
+		StringBuilder sb = new StringBuilder();
+		for (String[] v : n.moreVaults) {
+			sb.append(",{");
+			if (v.length < 4 || v[3] != null) {
+				sb.append("\"pub_key\":\"").append(v.length < 4 ? OTHER_KEY
+						: v[3]).append("\",");
+			}
+			sb.append("\"status\":\"").append(v[0])
+					.append("\",\"addresses\":[{\"chain\":\"").append(v[1])
+					.append("\",\"address\":\"").append(v[2]).append("\"}]}");
+		}
+		return sb.toString();
 	}
 
 	static String pools(Node n) {
@@ -200,22 +363,44 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 		pool(sb, ThorAsset.DAI.pool(), "100000000000000", "100000000", n);
 		sb.append(',');
 		pool(sb, ThorAsset.USDT.pool(), "100000000000000", "100000000", n);
+		for (String[] p : n.morePools) {
+			sb.append(',');
+			pool(sb, p[0], p[1], p[2], n);
+		}
 		return sb.append(']').toString();
 	}
 
 	private static void pool(StringBuilder sb, String asset, String balance,
 			String price, Node n) {
+		String status = n.poolStatus.get(asset);
+		String changed = n.poolBalance.get(asset);
+		if (changed != null) balance = changed;
 		sb.append("{\"asset\":\"").append(asset).append("\",\"status\":\"")
-				.append(ThorPools.AVAILABLE).append("\",\"balance_asset\":\"")
+				.append(status == null ? ThorPools.AVAILABLE : status)
+				.append("\",\"balance_asset\":\"")
 				.append(balance).append('"');
+		if (n.poolsHalted.contains(asset)) {
+			sb.append(",\"trading_halted\":true");
+		}
+		Integer decimals = n.poolDecimals.get(asset);
+		if (decimals != null) sb.append(",\"decimals\":").append(decimals);
 		if (n.withPrices) {
 			sb.append(",\"asset_tor_price\":\"").append(price).append('"');
 		}
 		sb.append('}');
 	}
 
+	private static final String[][] NODE_CODES = {
+			{"THOR.RUNE", "r"}, {"GAIA.ATOM", "g"}, {"DOGE.DOGE", "d"},
+			{"LTC.LTC", "l"}, {"BCH.BCH", "c"}, {"AVAX.AVAX", "a"},
+			{"BSC.BNB", "s"}, {"BASE.ETH", "f"}, {"XRP.XRP", "x"},
+			{"TRON.TRX", "tr"}, {"SOL.SOL", "o"}, {"ZEC.ZEC", "z"}};
+
 	static String nodeAsset(String pool) {
 		if (pool.equals(ThorAsset.ETH.pool())) return "e";
+		for (String[] code : NODE_CODES) {
+			if (code[0].equals(pool)) return code[1];
+		}
 		int dash = pool.indexOf('-');
 		return dash < 0 ? pool : pool.substring(0, dash);
 	}

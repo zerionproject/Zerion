@@ -1,0 +1,27 @@
+{
+  "inbound_address": "0xb9b983e45316b925b08b7bb793f3000ea4845dd7",
+  "outbound_delay_blocks": 1,
+  "outbound_delay_seconds": 6,
+  "fees": {
+    "asset": "LTC.LTC",
+    "affiliate": "8888797",
+    "outbound": "616670",
+    "liquidity": "4881147",
+    "total": "14386614",
+    "slippage_bps": 27,
+    "total_bps": 80
+  },
+  "router": "0xb30ec53f98ff5947ede720d32ac2da7e52a5f56b",
+  "expiry": 1797517354,
+  "warning": "Do not cache this response. Do not send funds after the expiry.",
+  "notes": "Base Asset: Send the inbound_address the asset with the memo encoded in hex in the data field. Tokens: First approve router to spend tokens from user: asset.approve(router, amount). Then call router.depositWithExpiry(inbound_address, asset, amount, memo, expiry). Asset is the token contract address. Amount should be in native asset decimals (eg 1e18 for most tokens). Do not swap to smart contract addresses. Do not use MWEB (ltcmweb1) addresses as the destination; they are not supported.",
+  "dust_threshold": "10000",
+  "recommended_min_amount_in": "202734",
+  "recommended_gas_rate": "1",
+  "gas_rate_units": "gwei",
+  "memo": "=:l:LXUovN3pBTnshHq4QTWBqK39qda1yTZi3a:1750571320/1/0:zerionproject:50",
+  "expected_amount_out": "1768253859",
+  "max_streaming_quantity": 1,
+  "streaming_swap_blocks": 0,
+  "total_swap_seconds": 6
+}

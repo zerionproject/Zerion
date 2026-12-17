@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">金額會無條件捨去至小數點後 8 位。只有你自己的 Zerion 錢包可以收款。</string>
 	<string name="eth_swap_get_price">取得報價</string>
 	<string name="eth_swap_same_asset">請選擇另一種要收到的資產。</string>
 	<string name="eth_swap_settings">兌換設定</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">目前兌換費用過高。</string>
 	<string name="eth_swap_error_affiliate">報價中的手續費不符。沒有傳送任何內容。</string>
 	<string name="eth_swap_error_memo">無法確認兌換指令。沒有傳送任何內容。</string>
-	<string name="eth_swap_error_memo_long">這個交易對的兌換指令太長。</string>
 	<string name="eth_swap_error_pool_closed">這個交易對的一個資金池無法使用。</string>
 	<string name="eth_swap_error_size">此金額超過單次兌換的上限。</string>
 	<string name="eth_swap_error_out_of_date">報價已過時。請重新取得報價。</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">要收到哪個 Bitcoin 錢包？</string>
 	<string name="eth_swap_pick_bitcoin_wallet">收款錢包：選擇一個 Bitcoin 錢包</string>
-	<string name="eth_swap_open_ethereum">請先開啟你的 Ethereum 錢包，再回來兌換。</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin 網路手續費上漲了。請重新取得報價。</string>
 	<string name="eth_swap_review_memo">兌換指令，寫入存入交易中</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin 網路手續費</string>

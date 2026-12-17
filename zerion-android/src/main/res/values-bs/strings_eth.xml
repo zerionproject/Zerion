@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Iznosi se zaokružuju naniže na 8 decimala. Primati mogu samo tvoji vlastiti Zerion novčanici.</string>
 	<string name="eth_swap_get_price">Dobij cijenu</string>
 	<string name="eth_swap_same_asset">Odaberi drugu imovinu za primanje.</string>
 	<string name="eth_swap_settings">Postavke zamjene</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Naknade za zamjenu su trenutno previsoke.</string>
 	<string name="eth_swap_error_affiliate">Naknada u cijeni se ne podudara. Ništa nije poslano.</string>
 	<string name="eth_swap_error_memo">Uputa za zamjenu nije mogla biti potvrđena. Ništa nije poslano.</string>
-	<string name="eth_swap_error_memo_long">Uputa za zamjenu je predugačka za ovaj par.</string>
 	<string name="eth_swap_error_pool_closed">Jedan bazen za ovaj par nije dostupan.</string>
 	<string name="eth_swap_error_size">Ovaj iznos je iznad ograničenja za jednu zamjenu.</string>
 	<string name="eth_swap_error_out_of_date">Cijena je zastarjela. Dobij novu cijenu.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">U koji Bitcoin novčanik primiti?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">U novčanik: odaberi Bitcoin novčanik</string>
-	<string name="eth_swap_open_ethereum">Prvo otvori svoje Ethereum novčanike, pa se vrati na zamjenu.</string>
 	<string name="eth_swap_error_fee_rate">Mrežna naknada za Bitcoin je porasla. Dobij novu cijenu.</string>
 	<string name="eth_swap_review_memo">Uputa za zamjenu, upisana u depozit</string>
 	<string name="eth_swap_review_btc_fee">Mrežna naknada za Bitcoin</string>

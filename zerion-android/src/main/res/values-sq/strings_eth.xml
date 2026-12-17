@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Shumat rrumbullakosen poshtë në 8 shifra dhjetore. Mund të marrin vetëm portofolet e tua Zerion.</string>
 	<string name="eth_swap_get_price">Merr çmimin</string>
 	<string name="eth_swap_same_asset">Zgjidh një aset tjetër për të marrë.</string>
 	<string name="eth_swap_settings">Cilësimet e këmbimit</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Tarifat e këmbimit janë shumë të larta tani.</string>
 	<string name="eth_swap_error_affiliate">Tarifa në çmim nuk përputhet. Asgjë nuk u dërgua.</string>
 	<string name="eth_swap_error_memo">Udhëzimi i këmbimit nuk u konfirmua dot. Asgjë nuk u dërgua.</string>
-	<string name="eth_swap_error_memo_long">Udhëzimi i këmbimit është shumë i gjatë për këtë çift.</string>
 	<string name="eth_swap_error_pool_closed">Një pishinë për këtë çift nuk është e disponueshme.</string>
 	<string name="eth_swap_error_size">Kjo shumë është mbi kufirin për një këmbim.</string>
 	<string name="eth_swap_error_out_of_date">Çmimi është i vjetëruar. Merr një çmim të ri.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Në cilin portofol Bitcoin ta marrësh?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Në portofolin: zgjidh një portofol Bitcoin</string>
-	<string name="eth_swap_open_ethereum">Hap fillimisht portofolet Ethereum, pastaj kthehu për këmbimin.</string>
 	<string name="eth_swap_error_fee_rate">Tarifa e rrjetit Bitcoin u rrit. Merr një çmim të ri.</string>
 	<string name="eth_swap_review_memo">Udhëzimi i këmbimit, i shkruar në depozitë</string>
 	<string name="eth_swap_review_btc_fee">Tarifa e rrjetit Bitcoin</string>

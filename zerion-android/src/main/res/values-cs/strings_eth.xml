@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1 %</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2 %</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
-	<string name="eth_swap_form_note">Částky se zaokrouhlují dolů na 8 desetinných míst. Přijímat mohou jen vaše vlastní peněženky Zerion.</string>
 	<string name="eth_swap_get_price">Získat cenu</string>
 	<string name="eth_swap_same_asset">Zvolte jiné aktivum k přijetí.</string>
 	<string name="eth_swap_settings">Nastavení směny</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Poplatky za směnu jsou teď příliš vysoké.</string>
 	<string name="eth_swap_error_affiliate">Poplatek v ceně nesouhlasí. Nic nebylo odesláno.</string>
 	<string name="eth_swap_error_memo">Instrukci směny nebylo možné potvrdit. Nic nebylo odesláno.</string>
-	<string name="eth_swap_error_memo_long">Instrukce směny je pro tento pár příliš dlouhá.</string>
 	<string name="eth_swap_error_pool_closed">Jeden pool pro tento pár není k dispozici.</string>
 	<string name="eth_swap_error_size">Tato částka je nad limitem pro jednu směnu.</string>
 	<string name="eth_swap_error_out_of_date">Cena je zastaralá. Získejte novou cenu.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Do které peněženky Bitcoin přijmout?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Do peněženky: zvolte peněženku Bitcoin</string>
-	<string name="eth_swap_open_ethereum">Nejdřív otevřete své peněženky Ethereum a pak se vraťte ke směně.</string>
 	<string name="eth_swap_error_fee_rate">Síťový poplatek Bitcoin vzrostl. Získejte novou cenu.</string>
 	<string name="eth_swap_review_memo">Instrukce směny, zapsaná ve vkladu</string>
 	<string name="eth_swap_review_btc_fee">Síťový poplatek Bitcoin</string>

@@ -24,17 +24,26 @@ public final class ThorPools {
 		public final BigInteger balanceAsset;
 		@Nullable
 		public final BigInteger torPrice;
+		public final boolean tradingHalted;
+		public final int decimals;
 
 		Pool(String asset, String status, BigInteger balanceAsset,
-				@Nullable BigInteger torPrice) {
+				@Nullable BigInteger torPrice, boolean tradingHalted,
+				int decimals) {
 			this.asset = asset;
 			this.status = status;
 			this.balanceAsset = balanceAsset;
 			this.torPrice = torPrice;
+			this.tradingHalted = tradingHalted;
+			this.decimals = decimals;
 		}
 
 		public boolean available() {
 			return AVAILABLE.equals(status);
+		}
+
+		public boolean open() {
+			return available() && !tradingHalted;
 		}
 
 		@Nullable
@@ -54,7 +63,27 @@ public final class ThorPools {
 
 	@Nullable
 	public Pool get(ThorAsset asset) {
-		return pools.get(asset.pool().toUpperCase(Locale.ROOT));
+		return get(asset.pool());
+	}
+
+	@Nullable
+	public Pool get(String pool) {
+		return pools.get(pool.toUpperCase(Locale.ROOT));
+	}
+
+	public List<Pool> all() {
+		return Collections.unmodifiableList(new ArrayList<>(pools.values()));
+	}
+
+	public boolean namesContract(String normalAddress) {
+		for (Pool p : pools.values()) {
+			SwapAsset a = SwapAsset.parse(p.asset.toUpperCase(Locale.ROOT));
+			if (a != null && a.isToken()
+					&& a.contractLower().equals(normalAddress)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public List<String> names() {
@@ -74,8 +103,13 @@ public final class ThorPools {
 			}
 			BigInteger price = ThorJson.has(m, "asset_tor_price")
 					? ThorJson.uint(m, "asset_tor_price") : null;
+			BigInteger decimals = ThorJson.optUint(m, "decimals",
+					BigInteger.ZERO);
+			if (decimals.bitLength() > 8) throw ThorJson.malformed();
 			Pool p = new Pool(asset, ThorJson.str(m, "status"),
-					ThorJson.uint(m, "balance_asset"), price);
+					ThorJson.uint(m, "balance_asset"), price,
+					ThorJson.optBool(m, "trading_halted"),
+					decimals.intValue());
 			if (out.put(asset.toUpperCase(Locale.ROOT), p) != null) {
 				throw ThorJson.malformed();
 			}

@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">تُقرَّب المبالغ إلى الأدنى حتى 8 منازل عشرية. لا يمكن الاستلام إلا في محافظ Zerion الخاصة بك.</string>
 	<string name="eth_swap_get_price">الحصول على السعر</string>
 	<string name="eth_swap_same_asset">اختر أصلًا مختلفًا للاستلام.</string>
 	<string name="eth_swap_settings">إعدادات المبادلة</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">رسوم المبادلة مرتفعة جدًا الآن.</string>
 	<string name="eth_swap_error_affiliate">الرسوم في السعر غير مطابقة. لم يُرسَل شيء.</string>
 	<string name="eth_swap_error_memo">تعذّر تأكيد تعليمة المبادلة. لم يُرسَل شيء.</string>
-	<string name="eth_swap_error_memo_long">تعليمة المبادلة طويلة جدًا بالنسبة إلى هذا الزوج.</string>
 	<string name="eth_swap_error_pool_closed">أحد مجمّعات هذا الزوج غير متاح.</string>
 	<string name="eth_swap_error_size">هذا المبلغ أعلى من حد المبادلة الواحدة.</string>
 	<string name="eth_swap_error_out_of_date">السعر قديم. احصل على سعر جديد.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">الاستلام في أي محفظة Bitcoin؟</string>
 	<string name="eth_swap_pick_bitcoin_wallet">إلى المحفظة: اختر محفظة Bitcoin</string>
-	<string name="eth_swap_open_ethereum">افتح محافظ Ethereum أولًا، ثم عد لإجراء المبادلة.</string>
 	<string name="eth_swap_error_fee_rate">ارتفعت رسوم شبكة Bitcoin. احصل على سعر جديد.</string>
 	<string name="eth_swap_review_memo">تعليمة المبادلة، مكتوبة في الإيداع</string>
 	<string name="eth_swap_review_btc_fee">رسوم شبكة Bitcoin</string>

@@ -1,0 +1,80 @@
+[
+  {
+    "chain": "AVAX",
+    "last_observed_in": 103375296,
+    "last_signed_out": 29137280,
+    "thorchain": 29137284
+  },
+  {
+    "chain": "BASE",
+    "last_observed_in": 71665838,
+    "last_signed_out": 29137280,
+    "thorchain": 29137284
+  },
+  {
+    "chain": "BCH",
+    "last_observed_in": 982142,
+    "last_signed_out": 29137280,
+    "thorchain": 29137284
+  },
+  {
+    "chain": "BSC",
+    "last_observed_in": 139902863,
+    "last_signed_out": 29137280,
+    "thorchain": 29137284
+  },
+  {
+    "chain": "BTC",
+    "last_observed_in": 980565,
+    "last_signed_out": 29137280,
+    "thorchain": 29137284
+  },
+  {
+    "chain": "DOGE",
+    "last_observed_in": 6502422,
+    "last_signed_out": 29137280,
+    "thorchain": 29137284
+  },
+  {
+    "chain": "ETH",
+    "last_observed_in": 26651112,
+    "last_signed_out": 29137280,
+    "thorchain": 29137284
+  },
+  {
+    "chain": "GAIA",
+    "last_observed_in": 34374463,
+    "last_signed_out": 29137280,
+    "thorchain": 29137284
+  },
+  {
+    "chain": "LTC",
+    "last_observed_in": 3231535,
+    "last_signed_out": 29137280,
+    "thorchain": 29137284
+  },
+  {
+    "chain": "SOL",
+    "last_observed_in": 482671950,
+    "last_signed_out": 29137280,
+    "thorchain": 29137284
+  },
+  {
+    "chain": "TRON",
+    "last_observed_in": 88949996,
+    "last_signed_out": 29137280,
+    "thorchain": 29137284
+  },
+  {
+    "chain": "XRP",
+    "last_observed_in": 109053560,
+    "last_signed_out": 29137280,
+    "thorchain": 29137284
+  },
+  {
+    "chain": "ZEC",
+    "last_observed_in": 3686850,
+    "last_signed_out": 29137280,
+    "thorchain": 29137284
+  }
+]

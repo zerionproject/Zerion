@@ -57,6 +57,22 @@ public final class ThorInbound {
 		return byChain.get(chain);
 	}
 
+	public boolean globalPaused() {
+		for (Entry e : byChain.values()) {
+			if (e.globalTradingPaused) return true;
+		}
+		return false;
+	}
+
+	public boolean names(String normalAddress) {
+		for (Entry e : byChain.values()) {
+			if (SwapAddress.normal(e.address).equals(normalAddress)) return true;
+			EthAddress r = e.router;
+			if (r != null && r.toLowerHex().equals(normalAddress)) return true;
+		}
+		return false;
+	}
+
 	public static ThorInbound parse(@Nullable String json) throws SwapException {
 		List<Object> list = ThorJson.arr(ThorJson.root(json));
 		Map<String, Entry> out = new LinkedHashMap<>();

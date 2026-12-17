@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">%1</string>
 	<string name="eth_swap_tolerance_200" formatted="false">%2</string>
 	<string name="eth_swap_tolerance_300" formatted="false">%3</string>
-	<string name="eth_swap_form_note">Tutarlar 8 ondalık basamağa aşağı yuvarlanır. Yalnızca kendi Zerion cüzdanlarınız alabilir.</string>
 	<string name="eth_swap_get_price">Fiyat al</string>
 	<string name="eth_swap_same_asset">Almak için farklı bir varlık seçin.</string>
 	<string name="eth_swap_settings">Takas ayarları</string>
@@ -314,7 +313,6 @@
 	<string name="eth_swap_error_fees">Takas ücretleri şu anda çok yüksek.</string>
 	<string name="eth_swap_error_affiliate">Fiyattaki ücret eşleşmiyor. Hiçbir şey gönderilmedi.</string>
 	<string name="eth_swap_error_memo">Takas talimatı doğrulanamadı. Hiçbir şey gönderilmedi.</string>
-	<string name="eth_swap_error_memo_long">Takas talimatı bu çift için çok uzun.</string>
 	<string name="eth_swap_error_pool_closed">Bu çift için bir havuz kullanılamıyor.</string>
 	<string name="eth_swap_error_size">Bu tutar tek bir takas için sınırın üzerinde.</string>
 	<string name="eth_swap_error_out_of_date">Fiyat güncel değil. Yeni bir fiyat alın.</string>
@@ -324,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Hangi Bitcoin cüzdanına alınsın?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Alacak cüzdan: bir Bitcoin cüzdanı seçin</string>
-	<string name="eth_swap_open_ethereum">Önce Ethereum cüzdanlarınızı açın, sonra takas için geri dönün.</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin ağ ücreti arttı. Yeni bir fiyat alın.</string>
 	<string name="eth_swap_review_memo">Yatırmaya yazılan takas talimatı</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin ağ ücreti</string>
