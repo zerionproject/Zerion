@@ -295,10 +295,9 @@ public class EthWalletManagerTest {
 		String id = createOpen(null);
 		List<String> polled = new ArrayList<>();
 		manager.startPolling(id, (w, bal) -> polled.add(w));
-		assertEquals(Long.valueOf(EthWalletManager.FIRST_POLL_JITTER_MS / 2),
-				steps.delays.get(0));
+		assertEquals(Long.valueOf(0), steps.delays.get(0));
 		steps.run(0);
-		assertEquals(1, polled.size());
+		assertEquals(2, polled.size());
 		assertEquals(Long.valueOf(EthWalletManager.POLL_BASE_MS
 				+ EthWalletManager.POLL_JITTER_MS / 2), steps.delays.get(1));
 		assertFalse(priceTags.isEmpty());
@@ -308,11 +307,168 @@ public class EthWalletManagerTest {
 		manager.stopPolling();
 		assertTrue(steps.cancelled.get(1));
 		steps.runAll();
-		assertEquals(1, polled.size());
+		assertEquals(2, polled.size());
 		manager.startPolling(id, (w, bal) -> polled.add(w));
 		manager.close();
 		steps.runAll();
-		assertEquals(1, polled.size());
+		assertEquals(2, polled.size());
+	}
+
+	private static class Seen implements EthWalletManager.Listener {
+
+		final List<String> events = new ArrayList<>();
+		final List<EthBalances> balances = new ArrayList<>();
+		final List<Integer> rowsAtPublish = new ArrayList<>();
+		@Nullable
+		EthWalletManager from;
+
+		@Override
+		public void onPolled(String walletId, EthBalances b) {
+			events.add("polled");
+			balances.add(b);
+			EthWalletManager m = from;
+			if (m == null) return;
+			try {
+				rowsAtPublish.add(m.history(walletId).size());
+			} catch (EthWalletException e) {
+				throw new AssertionError(e);
+			}
+		}
+
+		@Override
+		public void onRefreshing(String walletId, boolean active) {
+			events.add(active ? "start" : "done");
+		}
+	}
+
+	private void pinnedTokensAnswer() {
+		for (EthNetFake.Node n : Arrays.asList(a, b)) {
+			n.code = "0x6060";
+			n.answer(EthTokens.DAI.contract, Erc20Calls.decimals(),
+					FakeChainSource.word(18));
+			n.answer(EthTokens.DAI.contract, Erc20Calls.symbol(),
+					FakeChainSource.string("DAI"));
+			n.answer(EthTokens.USDT.contract, Erc20Calls.decimals(),
+					FakeChainSource.word(6));
+			n.answer(EthTokens.USDT.contract, Erc20Calls.symbol(),
+					FakeChainSource.string("USDT"));
+		}
+	}
+
+	@Test
+	public void openingRefreshesAtOnceAndPublishesBalancesBeforeHistory()
+			throws Exception {
+		pinnedTokensAnswer();
+		String id = createOpen("pw");
+		assertTrue(manager.balances(id).isEmpty());
+		Seen seen = new Seen();
+		manager.startPolling(id, seen);
+		assertEquals(1, steps.delays.size());
+		assertEquals(Long.valueOf(0), steps.delays.get(0));
+		int before = net.calls.size();
+		List<Integer> callsAtPublish = new ArrayList<>();
+		manager.stopPolling();
+		Seen counting = new Seen() {
+			@Override
+			public void onPolled(String walletId, EthBalances b) {
+				super.onPolled(walletId, b);
+				callsAtPublish.add(net.calls.size() - before);
+			}
+		};
+		manager.startPolling(id, counting);
+		steps.run(1);
+		assertEquals(Arrays.asList("start", "polled", "polled", "done"),
+				counting.events);
+		assertTrue(counting.balances.get(0).isConfirmed(
+				WalletBalanceCache.Asset.ETH));
+		assertEquals(EthFixture.ETH, counting.balances.get(0).get(
+				WalletBalanceCache.Asset.ETH));
+		assertTrue(callsAtPublish.get(0) < callsAtPublish.get(1));
+		for (EthNetFake.Call c : net.calls.subList(before,
+				before + callsAtPublish.get(0))) {
+			assertNotEquals("eth_getLogs", c.method);
+			assertNotEquals("eth_getTransactionCount", c.method);
+		}
+	}
+
+	@Test
+	public void returningRefreshesAtOnceOnlyWhenTheLastReadIsOlderThanTheLimit()
+			throws Exception {
+		String id = createOpen(null);
+		Seen seen = new Seen();
+		manager.startPolling(id, seen);
+		steps.run(0);
+		assertEquals(Long.valueOf(EthWalletManager.POLL_BASE_MS
+				+ EthWalletManager.POLL_JITTER_MS / 2), steps.delays.get(1));
+		manager.stopPolling();
+		wall.addAndGet(10_000);
+		manager.startPolling(id, seen);
+		assertEquals(Long.valueOf(EthWalletManager.REFRESH_FRESH_MS - 10_000),
+				steps.delays.get(2));
+		assertFalse(manager.refreshIfStale(id));
+		assertEquals(3, steps.delays.size());
+		wall.addAndGet(EthWalletManager.REFRESH_FRESH_MS);
+		assertTrue(manager.refreshIfStale(id));
+		assertTrue(steps.cancelled.get(2));
+		assertEquals(Long.valueOf(0), steps.delays.get(3));
+		steps.run(3);
+		assertEquals(4, seen.balances.size());
+		assertFalse(manager.refreshIfStale(id));
+		assertTrue(manager.refreshNow(id));
+		assertEquals(Long.valueOf(0), steps.delays.get(5));
+		manager.stopPolling();
+		wall.addAndGet(EthWalletManager.REFRESH_FRESH_MS + 1);
+		manager.startPolling(id, seen);
+		assertEquals(Long.valueOf(0),
+				steps.delays.get(steps.delays.size() - 1));
+		manager.stopPolling();
+		assertFalse(manager.refreshIfStale(id));
+		assertFalse(manager.refreshNow(id));
+	}
+
+	@Test
+	public void aFailedReadDoesNotCountAsARefresh() throws Exception {
+		String id = createOpen(null);
+		pinnedTokensAnswer();
+		a.down = true;
+		b.down = true;
+		Seen seen = new Seen();
+		manager.startPolling(id, seen);
+		steps.run(0);
+		assertEquals(Arrays.asList("start", "polled", "polled", "done"),
+				seen.events);
+		assertTrue(seen.balances.get(0).isEmpty());
+		manager.stopPolling();
+		a.down = false;
+		b.down = false;
+		manager.startPolling(id, seen);
+		assertEquals(Long.valueOf(0),
+				steps.delays.get(steps.delays.size() - 1));
+		steps.run(steps.delays.size() - 1);
+		assertTrue(seen.balances.get(2).isConfirmed(
+				WalletBalanceCache.Asset.ETH));
+		assertTrue(seen.balances.get(2).isConfirmed(
+				WalletBalanceCache.Asset.DAI));
+	}
+
+	@Test
+	public void aNewWalletListsWhatArrivedBeforeItsFirstRead()
+			throws Exception {
+		String id = createOpen("pw");
+		Seen seen = new Seen();
+		seen.from = manager;
+		manager.startPolling(id, seen);
+		steps.run(0);
+		assertEquals(Integer.valueOf(1), seen.rowsAtPublish.get(0));
+		List<EthWallet.HistoryRow> rows = manager.history(id);
+		int eth = 0;
+		for (EthWallet.HistoryRow r : rows) {
+			if (r.asset != WalletBalanceCache.Asset.ETH) continue;
+			eth++;
+			assertEquals(EthWallet.HistoryRow.Direction.IN, r.direction);
+			assertEquals(EthFixture.ETH, r.amount);
+		}
+		assertEquals(1, eth);
 	}
 
 	@Test
@@ -506,11 +662,11 @@ public class EthWalletManagerTest {
 		m.startPolling(id, (w, bal) -> polled.add(w));
 		long before = memory.lastActivityTime;
 		own.run(0);
-		assertEquals(1, polled.size());
+		assertEquals(2, polled.size());
 		assertEquals(before, memory.lastActivityTime);
 		wall.addAndGet(EthWalletManager.PRICE_EVERY_MS * 2);
 		own.run(1);
-		assertEquals(2, polled.size());
+		assertEquals(4, polled.size());
 		assertEquals(before, memory.lastActivityTime);
 		assertNotNull(m.rates());
 		assertEquals(before, memory.lastActivityTime);

@@ -107,12 +107,38 @@ public final class EthCrossCheck {
 		boolean same(T a, T b);
 	}
 
+	private static final class Slot<T> {
+
+		@Nullable
+		private volatile T value;
+		@Nullable
+		private volatile EthRpc.RpcException failure;
+	}
+
+	private static final class Sim {
+
+		@Nullable
+		private volatile byte[] returned;
+		@Nullable
+		private volatile BigInteger estimate;
+		private volatile boolean wouldFail;
+		private volatile boolean unavailable;
+		@Nullable
+		private volatile EthRpc.RpcException failure;
+	}
+
 	private final List<EthRpc> sources;
 	private final boolean trustedAlone;
 	private final EthEndpointConfig.Health health;
+	private final EthTogether.Runner runner;
 
 	public EthCrossCheck(List<EthRpc> sources, boolean trustedAlone,
 			EthEndpointConfig.Health health) {
+		this(sources, trustedAlone, health, EthTogether.INLINE);
+	}
+
+	public EthCrossCheck(List<EthRpc> sources, boolean trustedAlone,
+			EthEndpointConfig.Health health, EthTogether.Runner runner) {
 		if (trustedAlone ? sources.size() != 1 : sources.size() != 2) {
 			throw new IllegalArgumentException("sources");
 		}
@@ -123,19 +149,27 @@ public final class EthCrossCheck {
 		this.sources = Collections.unmodifiableList(new ArrayList<>(sources));
 		this.trustedAlone = trustedAlone;
 		this.health = health;
+		this.runner = runner;
 	}
 
 	@Nullable
 	public static EthCrossCheck forPlan(EthEndpointConfig.ReadPlan plan,
 			EthRpc.Transport transport, String walletId,
 			EthEndpointConfig.Health health) {
+		return forPlan(plan, transport, walletId, health, EthTogether.INLINE);
+	}
+
+	@Nullable
+	public static EthCrossCheck forPlan(EthEndpointConfig.ReadPlan plan,
+			EthRpc.Transport transport, String walletId,
+			EthEndpointConfig.Health health, EthTogether.Runner runner) {
 		if (!plan.complete()) return null;
 		List<EthRpc> rpcs = new ArrayList<>();
 		for (EthEndpoint e : plan.sources) {
 			rpcs.add(new EthRpc(transport, e,
 					EthTorIsolation.read(walletId, e)));
 		}
-		return new EthCrossCheck(rpcs, plan.trustedAlone, health);
+		return new EthCrossCheck(rpcs, plan.trustedAlone, health, runner);
 	}
 
 	public List<EthRpc> sources() {
@@ -174,9 +208,26 @@ public final class EthCrossCheck {
 	}
 
 	public Status chainIds() {
+		Status[] each = new Status[sources.size()];
+		List<Runnable> tasks = new ArrayList<>();
+		for (int i = 0; i < sources.size(); i++) {
+			int at = i;
+			EthRpc rpc = sources.get(i);
+			tasks.add(() -> {
+				Status s = chainOk(rpc, health);
+				synchronized (each) {
+					each[at] = s;
+				}
+			});
+		}
+		runner.run(tasks);
 		Status out = Status.AGREED;
-		for (EthRpc rpc : sources) {
-			Status s = chainOk(rpc, health);
+		for (int i = 0; i < each.length; i++) {
+			Status s;
+			synchronized (each) {
+				s = each[i];
+			}
+			if (s == null) s = Status.UNAVAILABLE;
 			if (s == Status.WRONG_CHAIN) out = Status.WRONG_CHAIN;
 			else if (s == Status.UNAVAILABLE && out == Status.AGREED) {
 				out = Status.UNAVAILABLE;
@@ -191,15 +242,18 @@ public final class EthCrossCheck {
 
 	public Outcome<Head> heads() {
 		if (!chainVerified()) return notVerified();
+		List<Slot<Long>> got = ask(EthRpc::blockNumber);
+		if (anyFailed(got)) {
+			return new Outcome<>(Status.UNAVAILABLE, null, new ArrayList<>());
+		}
 		List<Long> numbers = new ArrayList<>();
-		for (EthRpc rpc : sources) {
-			try {
-				numbers.add(rpc.blockNumber());
-			} catch (EthRpc.RpcException e) {
-				noteFailure(rpc, e);
+		for (Slot<Long> slot : got) {
+			Long n = slot.value;
+			if (n == null) {
 				return new Outcome<>(Status.UNAVAILABLE, null,
 						new ArrayList<>());
 			}
+			numbers.add(n);
 		}
 		long low = Collections.min(numbers);
 		long high = Collections.max(numbers);
@@ -244,19 +298,22 @@ public final class EthCrossCheck {
 			int unconsumedOwn) {
 		if (unconsumedOwn < 0) throw new IllegalArgumentException("count");
 		if (!chainVerified()) return notVerified();
+		List<Slot<BigInteger[]>> got = ask(rpc -> new BigInteger[]{
+				rpc.getTransactionCount(address, EthRpc.Block.pending()),
+				rpc.getTransactionCount(address, EthRpc.Block.latest())});
+		if (anyFailed(got)) {
+			return new Outcome<>(Status.UNAVAILABLE, null, new ArrayList<>());
+		}
 		List<BigInteger> pending = new ArrayList<>();
 		List<BigInteger> latest = new ArrayList<>();
-		for (EthRpc rpc : sources) {
-			try {
-				pending.add(rpc.getTransactionCount(address,
-						EthRpc.Block.pending()));
-				latest.add(rpc.getTransactionCount(address,
-						EthRpc.Block.latest()));
-			} catch (EthRpc.RpcException e) {
-				noteFailure(rpc, e);
+		for (Slot<BigInteger[]> slot : got) {
+			BigInteger[] pair = slot.value;
+			if (pair == null) {
 				return new Outcome<>(Status.UNAVAILABLE, null,
 						new ArrayList<>());
 			}
+			pending.add(pair[0]);
+			latest.add(pair[1]);
 		}
 		EthNonce.Reading reading = new EthNonce.Reading(pending, latest);
 		List<EthNonce.Reading> per = new ArrayList<>();
@@ -287,34 +344,53 @@ public final class EthCrossCheck {
 			return new Simulation(SimStatus.UNAVAILABLE, new ArrayList<>(),
 					null);
 		}
+		List<Sim> sims = new ArrayList<>();
+		List<Runnable> tasks = new ArrayList<>();
+		for (EthRpc rpc : sources) {
+			Sim sim = new Sim();
+			sims.add(sim);
+			tasks.add(() -> {
+				try {
+					sim.returned = rpc.call(from, to, value, data,
+							EthRpc.Block.latest());
+				} catch (EthRpc.RpcException e) {
+					if (isRevert(e)) sim.wouldFail = true;
+					else {
+						sim.unavailable = true;
+						sim.failure = e;
+					}
+					return;
+				}
+				try {
+					sim.estimate = rpc.estimateGas(from, to, value, data);
+				} catch (EthRpc.RpcException e) {
+					if (isRevert(e)) sim.wouldFail = true;
+					else {
+						sim.unavailable = true;
+						sim.failure = e;
+					}
+				}
+			});
+		}
+		runner.run(tasks);
 		List<BigInteger> estimates = new ArrayList<>();
 		byte[] firstReturn = null;
 		boolean wouldFail = false;
 		boolean unavailable = false;
 		boolean disagree = false;
-		for (EthRpc rpc : sources) {
-			try {
-				byte[] ret = rpc.call(from, to, value, data,
-						EthRpc.Block.latest());
+		for (int i = 0; i < sims.size(); i++) {
+			Sim sim = sims.get(i);
+			EthRpc.RpcException failure = sim.failure;
+			if (failure != null) noteFailure(sources.get(i), failure);
+			if (sim.wouldFail) wouldFail = true;
+			if (sim.unavailable) unavailable = true;
+			byte[] ret = sim.returned;
+			if (ret != null) {
 				if (firstReturn == null) firstReturn = ret;
 				else if (!Arrays.equals(firstReturn, ret)) disagree = true;
-			} catch (EthRpc.RpcException e) {
-				if (isRevert(e)) wouldFail = true;
-				else {
-					unavailable = true;
-					noteFailure(rpc, e);
-				}
-				continue;
 			}
-			try {
-				estimates.add(rpc.estimateGas(from, to, value, data));
-			} catch (EthRpc.RpcException e) {
-				if (isRevert(e)) wouldFail = true;
-				else {
-					unavailable = true;
-					noteFailure(rpc, e);
-				}
-			}
+			BigInteger estimate = sim.estimate;
+			if (estimate != null) estimates.add(estimate);
 		}
 		if (wouldFail) {
 			return new Simulation(SimStatus.WOULD_FAIL, new ArrayList<>(), null);
@@ -335,16 +411,13 @@ public final class EthCrossCheck {
 
 	public Outcome<EthRpc.Receipt> receipt(byte[] txHash) {
 		if (!chainVerified()) return notVerified();
-		List<EthRpc.Receipt> per = new ArrayList<>();
-		for (EthRpc rpc : sources) {
-			try {
-				per.add(rpc.getTransactionReceipt(txHash));
-			} catch (EthRpc.RpcException e) {
-				noteFailure(rpc, e);
-				return new Outcome<>(Status.UNAVAILABLE, null,
-						new ArrayList<>());
-			}
+		List<Slot<EthRpc.Receipt>> got =
+				ask(rpc -> rpc.getTransactionReceipt(txHash));
+		if (anyFailed(got)) {
+			return new Outcome<>(Status.UNAVAILABLE, null, new ArrayList<>());
 		}
+		List<EthRpc.Receipt> per = new ArrayList<>();
+		for (Slot<EthRpc.Receipt> slot : got) per.add(slot.value);
 		EthRpc.Receipt first = per.get(0);
 		for (EthRpc.Receipt r : per) {
 			if (first == null ? r != null : r == null || !first.sameAs(r)) {
@@ -404,6 +477,36 @@ public final class EthCrossCheck {
 		}
 	}
 
+	private <T> List<Slot<T>> ask(Read<T> read) {
+		List<Slot<T>> slots = new ArrayList<>();
+		List<Runnable> tasks = new ArrayList<>();
+		for (EthRpc rpc : sources) {
+			Slot<T> slot = new Slot<>();
+			slots.add(slot);
+			tasks.add(() -> {
+				try {
+					slot.value = read.read(rpc);
+				} catch (EthRpc.RpcException e) {
+					slot.failure = e;
+				}
+			});
+		}
+		runner.run(tasks);
+		return slots;
+	}
+
+	private <T> boolean anyFailed(List<Slot<T>> slots) {
+		boolean failed = false;
+		for (int i = 0; i < slots.size(); i++) {
+			EthRpc.RpcException e = slots.get(i).failure;
+			if (e != null) {
+				noteFailure(sources.get(i), e);
+				failed = true;
+			}
+		}
+		return failed;
+	}
+
 	private static List<EthRpc.Log> sorted(List<EthRpc.Log> logs) {
 		List<EthRpc.Log> out = new ArrayList<>(logs);
 		Collections.sort(out, Comparator.<EthRpc.Log>comparingLong(
@@ -421,15 +524,18 @@ public final class EthCrossCheck {
 
 	private <T> Outcome<T> all(Read<T> read, Same<T> same) {
 		if (!chainVerified()) return notVerified();
+		List<Slot<T>> got = ask(read);
+		if (anyFailed(got)) {
+			return new Outcome<>(Status.UNAVAILABLE, null, new ArrayList<>());
+		}
 		List<T> per = new ArrayList<>();
-		for (EthRpc rpc : sources) {
-			try {
-				per.add(read.read(rpc));
-			} catch (EthRpc.RpcException e) {
-				noteFailure(rpc, e);
+		for (Slot<T> slot : got) {
+			T v = slot.value;
+			if (v == null) {
 				return new Outcome<>(Status.UNAVAILABLE, null,
 						new ArrayList<>());
 			}
+			per.add(v);
 		}
 		T first = per.get(0);
 		for (T v : per) {

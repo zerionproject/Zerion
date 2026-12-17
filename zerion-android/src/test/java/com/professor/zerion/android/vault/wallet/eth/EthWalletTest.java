@@ -360,10 +360,13 @@ public class EthWalletTest {
 	public void receivedEthShowsAtOnceAndSettlesAfterTwelveBlocks()
 			throws Exception {
 		EthFixture f = new EthFixture();
-		f.wallet.verifyTokens();
+		f.source.tokenBalance(EthTokens.DAI, OWN, BigInteger.ZERO);
+		f.source.tokenBalance(EthTokens.USDT, OWN, BigInteger.ZERO);
+		f.wallet.refreshBalances();
 		f.wallet.poll();
+		assertTrue(f.wallet.history().isEmpty());
 		f.source.balances.put(OWN, ETH.multiply(BigInteger.valueOf(3)));
-		f.wallet.poll();
+		f.wallet.refreshBalances();
 		List<EthWallet.HistoryRow> rows = f.wallet.history();
 		assertEquals(1, rows.size());
 		EthWallet.HistoryRow r = rows.get(0);
@@ -372,13 +375,18 @@ public class EthWalletTest {
 		assertEquals(ETH.multiply(BigInteger.valueOf(2)), r.amount);
 		assertEquals(BigInteger.valueOf(989), r.fromBlock);
 		assertEquals(BigInteger.valueOf(1000), r.block);
-		assertTrue(r.confirming);
+		assertTrue(r.provisional);
+		f.wallet.poll();
+		assertEquals(1, f.wallet.history().size());
+		assertTrue(f.wallet.history().get(0).provisional);
 
 		f.source.head = BigInteger.valueOf(1050);
+		f.wallet.refreshBalances();
 		f.wallet.poll();
 		rows = f.wallet.history();
 		assertEquals(1, rows.size());
 		assertEquals(ETH.multiply(BigInteger.valueOf(2)), rows.get(0).amount);
+		assertFalse(rows.get(0).provisional);
 		assertFalse(rows.get(0).confirming);
 	}
 

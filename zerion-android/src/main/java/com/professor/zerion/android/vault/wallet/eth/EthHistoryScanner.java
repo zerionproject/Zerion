@@ -112,6 +112,12 @@ public final class EthHistoryScanner {
 	public static List<EthHistory.Entry> recent(EthHistory history,
 			EthJournal journal, EthChainSource source, EthAddress own,
 			List<EthTokens.Token> tokens) {
+		return recent(history, journal, source, own, tokens, true);
+	}
+
+	public static List<EthHistory.Entry> recent(EthHistory history,
+			EthJournal journal, EthChainSource source, EthAddress own,
+			List<EthTokens.Token> tokens, boolean eth) {
 		List<EthHistory.Entry> out = new ArrayList<>();
 		BigInteger head;
 		try {
@@ -142,8 +148,9 @@ public final class EthHistoryScanner {
 				out.clear();
 			}
 		}
-		EthHistory.Entry eth = recentEth(history, journal, source, own, head);
-		if (eth != null) out.add(eth);
+		if (!eth) return out;
+		EthHistory.Entry seen = recentEth(history, journal, source, own, head);
+		if (seen != null) out.add(seen);
 		return out;
 	}
 

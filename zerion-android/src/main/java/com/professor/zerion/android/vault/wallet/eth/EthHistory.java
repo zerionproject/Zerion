@@ -34,7 +34,34 @@ public final class EthHistory {
 		TOKEN_IN,
 		TOKEN_OUT_OTHER,
 		ETH_IN,
-		GAP
+		GAP,
+		PLAIN_IN
+	}
+
+	public static final class Reading {
+
+		public final BigInteger block;
+		public final BigInteger amount;
+		public final long at;
+
+		public Reading(BigInteger block, BigInteger amount, long at) {
+			if (block.signum() < 0 || amount.signum() < 0
+					|| amount.bitLength() > 256 || at < 0) {
+				throw bad();
+			}
+			this.block = block;
+			this.amount = amount;
+			this.at = at;
+		}
+
+		boolean sameAmount(@Nullable Reading o) {
+			return o != null && amount.equals(o.amount);
+		}
+
+		boolean same(@Nullable Reading o) {
+			return o != null && amount.equals(o.amount) && block.equals(o.block)
+					&& at == o.at;
+		}
 	}
 
 	public static final class Entry {
@@ -59,10 +86,14 @@ public final class EthHistory {
 					|| toBlock.compareTo(fromBlock) < 0) {
 				throw bad();
 			}
-			boolean blockRange = kind == Kind.ETH_IN || kind == Kind.GAP;
-			if (blockRange != (asset == WalletBalanceCache.Asset.ETH)) {
+			boolean plain = kind == Kind.PLAIN_IN;
+			boolean blockRange = kind == Kind.ETH_IN || kind == Kind.GAP
+					|| plain;
+			if ((blockRange && !plain)
+					!= (asset == WalletBalanceCache.Asset.ETH)) {
 				throw bad();
 			}
+			if (plain && amount.signum() == 0) throw bad();
 			if (blockRange && (txHash != null || counterparty != null
 					|| logIndex != -1)) {
 				throw bad();
@@ -91,6 +122,9 @@ public final class EthHistory {
 		boolean sameEvent(Entry o) {
 			if (kind != o.kind) return false;
 			if (kind == Kind.ETH_IN) return toBlock.equals(o.toBlock);
+			if (kind == Kind.PLAIN_IN) {
+				return asset == o.asset && toBlock.equals(o.toBlock);
+			}
 			if (kind == Kind.GAP) {
 				return fromBlock.equals(o.fromBlock) && toBlock.equals(o.toBlock);
 			}
@@ -129,6 +163,8 @@ public final class EthHistory {
 	public final int failures;
 	private final List<Entry> entries;
 	private final Map<WalletBalanceCache.Asset, BigInteger> behind;
+	private final Map<WalletBalanceCache.Asset, Reading> last;
+	private final Map<WalletBalanceCache.Asset, Reading> refs;
 
 	EthHistory(@Nullable BigInteger startBlock, @Nullable BigInteger scannedTo,
 			@Nullable BigInteger baselineBlock, @Nullable BigInteger baselineWei,
@@ -141,7 +177,18 @@ public final class EthHistory {
 			@Nullable BigInteger baselineBlock, @Nullable BigInteger baselineWei,
 			int failures, List<Entry> entries,
 			Map<WalletBalanceCache.Asset, BigInteger> behind) {
+		this(startBlock, scannedTo, baselineBlock, baselineWei, failures,
+				entries, behind, Collections.emptyMap(), Collections.emptyMap());
+	}
+
+	EthHistory(@Nullable BigInteger startBlock, @Nullable BigInteger scannedTo,
+			@Nullable BigInteger baselineBlock, @Nullable BigInteger baselineWei,
+			int failures, List<Entry> entries,
+			Map<WalletBalanceCache.Asset, BigInteger> behind,
+			Map<WalletBalanceCache.Asset, Reading> last,
+			Map<WalletBalanceCache.Asset, Reading> refs) {
 		if ((baselineBlock == null) != (baselineWei == null)) throw bad();
+		if (refs.containsKey(WalletBalanceCache.Asset.ETH)) throw bad();
 		if (entries.size() > MAX_ENTRIES) throw bad();
 		if (failures < 0 || failures > MAX_FAILURES) throw bad();
 		Map<WalletBalanceCache.Asset, BigInteger> b =
@@ -161,6 +208,14 @@ public final class EthHistory {
 		this.failures = failures;
 		this.entries = Collections.unmodifiableList(new ArrayList<>(entries));
 		this.behind = Collections.unmodifiableMap(b);
+		Map<WalletBalanceCache.Asset, Reading> l =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		l.putAll(last);
+		this.last = Collections.unmodifiableMap(l);
+		Map<WalletBalanceCache.Asset, Reading> r =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		r.putAll(refs);
+		this.refs = Collections.unmodifiableMap(r);
 	}
 
 	public static EthHistory empty() {
@@ -176,9 +231,89 @@ public final class EthHistory {
 		return behind;
 	}
 
+	public Map<WalletBalanceCache.Asset, Reading> last() {
+		return last;
+	}
+
+	public Map<WalletBalanceCache.Asset, Reading> refs() {
+		return refs;
+	}
+
+	public static EthHistory fresh(BigInteger block) {
+		Map<WalletBalanceCache.Asset, Reading> r =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		for (EthTokens.Token t : EthTokens.enabled()) {
+			r.put(t.asset, new Reading(block, BigInteger.ZERO, 0));
+		}
+		return new EthHistory(null, null, block, BigInteger.ZERO, 0,
+				Collections.emptyList(), Collections.emptyMap(),
+				Collections.emptyMap(), r);
+	}
+
+	public EthHistory withReadings(
+			Map<WalletBalanceCache.Asset, Reading> read) {
+		if (read.isEmpty()) return this;
+		Map<WalletBalanceCache.Asset, Reading> l =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		l.putAll(last);
+		Map<WalletBalanceCache.Asset, Reading> r =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		r.putAll(refs);
+		for (Map.Entry<WalletBalanceCache.Asset, Reading> e
+				: read.entrySet()) {
+			Reading known = l.get(e.getKey());
+			if (known != null
+					&& known.block.compareTo(e.getValue().block) > 0) {
+				continue;
+			}
+			l.put(e.getKey(), e.getValue());
+			if (e.getKey() != WalletBalanceCache.Asset.ETH
+					&& !r.containsKey(e.getKey())) {
+				r.put(e.getKey(), new Reading(e.getValue().block,
+						e.getValue().amount, 0));
+			}
+		}
+		return new EthHistory(startBlock, scannedTo, baselineBlock, baselineWei,
+				failures, entries, behind, l, r);
+	}
+
+	public EthHistory seededBaseline(BigInteger block, BigInteger wei) {
+		if (baselineBlock != null) return this;
+		return new EthHistory(startBlock, scannedTo, block, wei, failures,
+				entries, behind, last, refs);
+	}
+
+	EthHistory advancedRef(WalletBalanceCache.Asset asset, Reading ref,
+			@Nullable Entry plain) {
+		Map<WalletBalanceCache.Asset, Reading> r =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		r.putAll(refs);
+		r.put(asset, new Reading(ref.block, ref.amount, 0));
+		EthHistory moved = new EthHistory(startBlock, scannedTo, baselineBlock,
+				baselineWei, failures, entries, behind, last, r);
+		if (plain == null) return moved;
+		return moved.merged(scannedTo, baselineBlock, baselineWei, failures,
+				Collections.singletonList(plain));
+	}
+
+	boolean sameShown(EthHistory o) {
+		if (last.size() != o.last.size() || refs.size() != o.refs.size()) {
+			return false;
+		}
+		for (Map.Entry<WalletBalanceCache.Asset, Reading> e : last.entrySet()) {
+			if (!e.getValue().sameAmount(o.last.get(e.getKey()))) return false;
+		}
+		for (Map.Entry<WalletBalanceCache.Asset, Reading> e : refs.entrySet()) {
+			if (!e.getValue().same(o.refs.get(e.getKey()))) return false;
+		}
+		return java.util.Objects.equals(baselineBlock, o.baselineBlock)
+				&& java.util.Objects.equals(baselineWei, o.baselineWei)
+				&& entries.size() == o.entries.size();
+	}
+
 	public EthHistory withStart(BigInteger start) {
 		return new EthHistory(start, scannedTo, baselineBlock, baselineWei,
-				failures, entries, behind);
+				failures, entries, behind, last, refs);
 	}
 
 	EthHistory markedBehind(WalletBalanceCache.Asset asset, BigInteger next) {
@@ -188,7 +323,7 @@ public final class EthHistory {
 		b.putAll(behind);
 		b.put(asset, next);
 		return new EthHistory(startBlock, scannedTo, baselineBlock, baselineWei,
-				failures, entries, b);
+				failures, entries, b, last, refs);
 	}
 
 	EthHistory behindFrom(WalletBalanceCache.Asset asset, BigInteger block) {
@@ -198,7 +333,7 @@ public final class EthHistory {
 		b.putAll(behind);
 		b.put(asset, block);
 		return new EthHistory(startBlock, scannedTo, baselineBlock, baselineWei,
-				failures, entries, b);
+				failures, entries, b, last, refs);
 	}
 
 	EthHistory caughtUp(WalletBalanceCache.Asset asset) {
@@ -208,7 +343,7 @@ public final class EthHistory {
 		b.putAll(behind);
 		b.remove(asset);
 		return new EthHistory(startBlock, scannedTo, baselineBlock, baselineWei,
-				failures, entries, b);
+				failures, entries, b, last, refs);
 	}
 
 	EthHistory backfilled(WalletBalanceCache.Asset asset, BigInteger to,
@@ -239,7 +374,8 @@ public final class EthHistory {
 
 	EthHistory failed() {
 		return new EthHistory(startBlock, scannedTo, baselineBlock, baselineWei,
-				Math.min(failures + 1, MAX_FAILURES), entries, behind);
+				Math.min(failures + 1, MAX_FAILURES), entries, behind, last,
+				refs);
 	}
 
 	EthHistory gap(BigInteger from, BigInteger to) {
@@ -289,7 +425,7 @@ public final class EthHistory {
 			all.remove(oldest);
 		}
 		return new EthHistory(startBlock, scanned, baseBlock, baseWei,
-				failureCount, all, nextBehind);
+				failureCount, all, nextBehind, last, refs);
 	}
 
 	public String serialize() {
@@ -301,6 +437,19 @@ public final class EthHistory {
 				: behind.entrySet()) {
 			sb.append(String.join(",", "B", b.getKey().name(),
 					b.getValue().toString())).append('\n');
+		}
+		for (Map.Entry<WalletBalanceCache.Asset, Reading> l
+				: last.entrySet()) {
+			sb.append(String.join(",", "L", l.getKey().name(),
+					l.getValue().block.toString(),
+					l.getValue().amount.toString(),
+					Long.toString(l.getValue().at))).append('\n');
+		}
+		for (Map.Entry<WalletBalanceCache.Asset, Reading> r
+				: refs.entrySet()) {
+			sb.append(String.join(",", "R", r.getKey().name(),
+					r.getValue().block.toString(),
+					r.getValue().amount.toString())).append('\n');
 		}
 		for (Entry e : entries) sb.append(e.serialize()).append('\n');
 		return sb.toString();
@@ -330,8 +479,32 @@ public final class EthHistory {
 			List<Entry> entries = new ArrayList<>();
 			Map<WalletBalanceCache.Asset, BigInteger> behind =
 					new EnumMap<>(WalletBalanceCache.Asset.class);
+			Map<WalletBalanceCache.Asset, Reading> last =
+					new EnumMap<>(WalletBalanceCache.Asset.class);
+			Map<WalletBalanceCache.Asset, Reading> refs =
+					new EnumMap<>(WalletBalanceCache.Asset.class);
 			for (int i = 2; i < lines.length; i++) {
 				String[] f = lines[i].split(",", -1);
+				if (f[0].equals("L")) {
+					if (f.length != 5 || !entries.isEmpty()) throw bad();
+					WalletBalanceCache.Asset a =
+							WalletBalanceCache.Asset.valueOf(f[1]);
+					if (last.containsKey(a)) throw bad();
+					last.put(a, new Reading(decimal(f[2]), decimal(f[3]),
+							longValue(f[4])));
+					continue;
+				}
+				if (f[0].equals("R")) {
+					if (f.length != 4 || !entries.isEmpty()) throw bad();
+					WalletBalanceCache.Asset a =
+							WalletBalanceCache.Asset.valueOf(f[1]);
+					if (a == WalletBalanceCache.Asset.ETH
+							|| refs.containsKey(a)) {
+						throw bad();
+					}
+					refs.put(a, new Reading(decimal(f[2]), decimal(f[3]), 0));
+					continue;
+				}
 				if (f[0].equals("B")) {
 					if (f.length != 3 || !entries.isEmpty()) throw bad();
 					WalletBalanceCache.Asset a =
@@ -349,7 +522,7 @@ public final class EthHistory {
 			if (count > MAX_FAILURES) throw bad();
 			return new EthHistory(optDecimal(s[1]), optDecimal(s[2]),
 					optDecimal(s[3]), optDecimal(s[4]), (int) count, entries,
-					behind);
+					behind, last, refs);
 		} catch (IllegalArgumentException e) {
 			throw new EthDecodeException("history");
 		}

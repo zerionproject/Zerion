@@ -43,6 +43,7 @@ public final class EthWalletManager {
 	public static final long POLL_BASE_MS = 30_000L;
 	public static final long POLL_JITTER_MS = 30_000L;
 	public static final long FIRST_POLL_JITTER_MS = 3_000L;
+	public static final long REFRESH_FRESH_MS = 30_000L;
 	public static final long PRICE_EVERY_MS = 10L * 60L * 1000L;
 	public static final long RATES_FRESH_MS = 60L * 60L * 1000L;
 	static final String FEE_KEY = "_fee";
@@ -81,6 +82,9 @@ public final class EthWalletManager {
 
 	public interface Listener {
 		void onPolled(String walletId, EthBalances balances);
+
+		default void onRefreshing(String walletId, boolean active) {
+		}
 	}
 
 	public interface Cancellable {
@@ -126,6 +130,9 @@ public final class EthWalletManager {
 	@Nullable
 	private Listener listener;
 	private long pollGeneration;
+	private boolean cycleRunning;
+	private final EthTogether.Runner together;
+	private final Map<String, Long> refreshedAt = new HashMap<>();
 	private final Map<String, Long> nextPriceAt = new HashMap<>();
 	private final java.util.concurrent.CopyOnWriteArrayList<Runnable>
 			sectionClosedListeners =
@@ -143,7 +150,8 @@ public final class EthWalletManager {
 				EthRpc.tor(socksPort), EthRpc.torSend(socksPort),
 				EthNetworkSource.torGet(socksPort), executorScheduler(),
 				System::currentTimeMillis,
-				android.os.SystemClock::elapsedRealtime, secureJitter());
+				android.os.SystemClock::elapsedRealtime, secureJitter(),
+				EthTogether.threads());
 	}
 
 	EthWalletManager(VaultGate vault, XmrStore store,
@@ -153,6 +161,19 @@ public final class EthWalletManager {
 			EthNetworkSource.HttpGet gets, Scheduler scheduler,
 			LongSupplier wallClock, LongSupplier monotonic,
 			LongUnaryOperator jitter) {
+		this(vault, store, credential, bitcoinCredential, cache, reads, sends,
+				gets, scheduler, wallClock, monotonic, jitter,
+				EthTogether.INLINE);
+	}
+
+	EthWalletManager(VaultGate vault, XmrStore store,
+			WalletCredential credential, WalletCredential bitcoinCredential,
+			@Nullable WalletBalanceCache cache,
+			EthRpc.Transport reads, EthRpc.SendTransport sends,
+			EthNetworkSource.HttpGet gets, Scheduler scheduler,
+			LongSupplier wallClock, LongSupplier monotonic,
+			LongUnaryOperator jitter, EthTogether.Runner together) {
+		this.together = together;
 		this.vault = vault;
 		this.store = store;
 		this.settings = new EthSettings(store);
@@ -354,8 +375,10 @@ public final class EthWalletManager {
 			@Nullable char[] password) throws Exception {
 		try {
 			requireSection();
-			return EthWalletSetup.create(store, settings, name, mnemonic,
+			String id = EthWalletSetup.create(store, settings, name, mnemonic,
 					password, null);
+			journals.writeHistory(id, EthHistory.fresh(BigInteger.ZERO));
+			return id;
 		} finally {
 			Arrays.fill(mnemonic, '\0');
 			wipe(password);
@@ -590,13 +613,52 @@ public final class EthWalletManager {
 			throws EthWalletException {
 		EthWallet w = wallet(walletId);
 		health.retryUnreachable();
-		return w.refreshBalances();
+		EthBalances b = w.refreshBalances();
+		if (w.refreshedNow()) markRefreshed(walletId);
+		return b;
 	}
 
 	public EthJournal poll(String walletId) throws EthWalletException {
 		EthWallet w = wallet(walletId);
 		health.retryUnreachable();
-		return w.poll();
+		return w.poll(w.takeFreshHead());
+	}
+
+	private void markRefreshed(String walletId) {
+		long now = wallClock.getAsLong();
+		synchronized (lock) {
+			if (open.containsKey(walletId)) refreshedAt.put(walletId, now);
+		}
+	}
+
+	private long untilStale(String walletId) {
+		Long last = refreshedAt.get(walletId);
+		long now = wallClock.getAsLong();
+		if (last == null || now < last || now - last >= REFRESH_FRESH_MS) {
+			return 0;
+		}
+		return REFRESH_FRESH_MS - (now - last);
+	}
+
+	public boolean refreshIfStale(String walletId) {
+		return runCycleNow(walletId, false);
+	}
+
+	public boolean refreshNow(String walletId) {
+		return runCycleNow(walletId, true);
+	}
+
+	private boolean runCycleNow(String walletId, boolean always) {
+		synchronized (lock) {
+			if (!walletId.equals(polling) || listener == null) return false;
+			if (cycleRunning) return true;
+			if (!always && untilStale(walletId) > 0) return false;
+			Cancellable t = pollTask;
+			if (t != null) t.cancel();
+			long gen = pollGeneration;
+			pollTask = scheduler.schedule(() -> pollOnce(gen), 0);
+			return true;
+		}
 	}
 
 	public EthSendPlan prepare(String walletId, EthWallet.SendRequest request,
@@ -1162,6 +1224,7 @@ public final class EthWalletManager {
 						dropped = open.remove(walletId);
 						sources.remove(walletId);
 						nextPriceAt.remove(walletId);
+						refreshedAt.remove(walletId);
 						if (walletId.equals(current)) current = null;
 						epoch.incrementAndGet();
 					}
@@ -1201,7 +1264,7 @@ public final class EthWalletManager {
 			listener = l;
 			long gen = ++pollGeneration;
 			pollTask = scheduler.schedule(() -> pollOnce(gen),
-					jitter.applyAsLong(FIRST_POLL_JITTER_MS));
+					untilStale(walletId));
 		}
 	}
 
@@ -1229,7 +1292,18 @@ public final class EthWalletManager {
 			}
 			id = polling;
 			l = listener;
+			cycleRunning = true;
 		}
+		try {
+			cycle(gen, id, l);
+		} finally {
+			synchronized (lock) {
+				cycleRunning = false;
+			}
+		}
+	}
+
+	private void cycle(long gen, String id, Listener l) {
 		EthWallet w;
 		try {
 			w = wallet(id);
@@ -1238,11 +1312,21 @@ public final class EthWalletManager {
 			return;
 		}
 		health.retryUnreachable();
+		l.onRefreshing(id, true);
+		EthBalances b = w.refreshBalances();
+		if (w.refreshedNow()) markRefreshed(id);
+		synchronized (lock) {
+			if (gen != pollGeneration) return;
+		}
+		if (!sectionValid()) {
+			stopPolling();
+			return;
+		}
+		l.onPolled(id, b);
 		try {
-			w.poll();
+			w.poll(w.takeFreshHead());
 		} catch (EthWalletException | RuntimeException ignored) {
 		}
-		EthBalances b = w.refreshBalances();
 		boolean priceDue;
 		synchronized (lock) {
 			Long due = nextPriceAt.get(id);
@@ -1262,6 +1346,7 @@ public final class EthWalletManager {
 			return;
 		}
 		l.onPolled(id, b);
+		l.onRefreshing(id, false);
 		synchronized (lock) {
 			if (gen != pollGeneration || polling == null) return;
 			pollTask = scheduler.schedule(() -> pollOnce(gen),
@@ -1282,6 +1367,7 @@ public final class EthWalletManager {
 			config = null;
 			health = new EthEndpointConfig.Health();
 			nextPriceAt.clear();
+			refreshedAt.clear();
 		}
 		gate.invalidateActive();
 		if (cache != null) cache.forgetMemory();
@@ -1370,7 +1456,7 @@ public final class EthWalletManager {
 	private EthNetworkSource newSource(String walletId) {
 		return new EthNetworkSource(walletId, this::config, () -> health,
 				reads, sends, new EthFeeGuard(feeStore(walletId),
-				wallClock::getAsLong));
+				wallClock::getAsLong), together);
 	}
 
 	private EthFeeGuard.Store feeStore(String walletId) {
