@@ -62,8 +62,14 @@ public class VaultHomeUsdAndClosedSectionsTest {
 		final EthWalletManager eth;
 
 		Home() throws Exception {
+			this(null);
+		}
+
+		Home(@javax.annotation.Nullable java.util.concurrent.Executor worker)
+				throws Exception {
 			rig = new VaultViewModelRig();
-			vm = rig.newModel();
+			vm = worker == null ? rig.newModel() : new VaultViewModel(rig.app,
+					rig.vault.manager, worker, rig.store, rig.gate);
 			String btc = rig.store.createWallet(WalletCoin.BTC, "Daily",
 					WORDS.toCharArray(), null);
 			String xmr = rig.store.createWallet(WalletCoin.XMR, "Savings",
@@ -440,6 +446,89 @@ public class VaultHomeUsdAndClosedSectionsTest {
 		home.load();
 		assertEquals(3, home.rows().size());
 		for (VaultHomeWallets.Row r : home.rows()) assertShowsNothing(a, r);
+	}
+
+	@Test
+	public void aReadThatFailsWithTheVaultOpenKeepsTheRowsAndClosesEveryCoin()
+			throws Exception {
+		Home home = new Home();
+		home.prices(true);
+		home.openAll();
+		FragmentActivity a = host();
+		assertTrue(home.row(WalletCoin.ETH).showsAmount());
+		boolean[] failing = {true};
+		org.mockito.Mockito.doAnswer(call -> {
+			if (failing[0]) throw new IllegalStateException("read");
+			return home.rig.vault.list();
+		}).when(home.rig.vault.manager).listItems();
+		home.load();
+		assertNull(home.vm.readHomeWallets(id -> true));
+		assertEquals(3, home.rows().size());
+		assertTrue(lists(home.rows(), WalletCoin.ETH));
+		for (VaultHomeWallets.Row r : home.rows()) assertShowsNothing(a, r);
+		assertTrue(home.eth.sectionOpenNow());
+
+		failing[0] = false;
+		home.load();
+		assertTrue(home.row(WalletCoin.ETH).showsAmount());
+		assertTrue(home.row(WalletCoin.BTC).showsAmount());
+
+		failing[0] = true;
+		home.rig.vault.lockGeneration++;
+		home.load();
+		assertEquals(VaultHomeWallets.closed().size(), home.rows().size());
+		assertFalse(lists(home.rows(), WalletCoin.ETH));
+		for (VaultHomeWallets.Row r : home.rows()) assertShowsNothing(a, r);
+	}
+
+	@Test
+	public void aReloadFromTheWorkerNeverAsksTheMainThreadLockQuestion()
+			throws Exception {
+		java.util.concurrent.ExecutorService worker =
+				java.util.concurrent.Executors.newSingleThreadExecutor();
+		try {
+			Home home = new Home(worker);
+			home.prices(true);
+			for (WalletCoin coin : WalletCoin.values()) home.open(coin);
+			Thread main = Thread.currentThread();
+			java.util.concurrent.atomic.AtomicInteger offMain =
+					new java.util.concurrent.atomic.AtomicInteger();
+			java.util.concurrent.atomic.AtomicInteger reads =
+					new java.util.concurrent.atomic.AtomicInteger();
+			boolean[] inside = {false};
+			org.mockito.Mockito.when(home.rig.vault.manager.isLockedNow())
+					.thenAnswer(call -> {
+						if (Thread.currentThread() != main && !inside[0]) {
+							offMain.incrementAndGet();
+						}
+						return !home.rig.vault.unlocked;
+					});
+			org.mockito.Mockito.doAnswer(call -> {
+				if (Thread.currentThread() != main
+						&& reads.incrementAndGet() == 1) {
+					inside[0] = true;
+					try {
+						home.eth.lockSection();
+						assertTrue(home.eth.unlockSection(
+								ETH_SECTION.toCharArray()));
+					} finally {
+						inside[0] = false;
+					}
+				}
+				return home.rig.vault.list();
+			}).when(home.rig.vault.manager).listItems();
+			home.vm.loadHomeWallets(id -> true);
+			java.util.concurrent.CountDownLatch done =
+					new java.util.concurrent.CountDownLatch(1);
+			worker.execute(done::countDown);
+			assertTrue(done.await(120, java.util.concurrent.TimeUnit.SECONDS));
+			shadowOf(Looper.getMainLooper()).idle();
+			assertTrue(reads.get() >= 2);
+			assertEquals(0, offMain.get());
+			assertTrue(home.row(WalletCoin.ETH).showsAmount());
+		} finally {
+			worker.shutdownNow();
+		}
 	}
 
 	@Test

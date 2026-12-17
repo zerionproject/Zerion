@@ -21,7 +21,6 @@ import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
 import com.professor.zerion.android.vault.wallet.eth.EthPrice;
 import com.professor.zerion.android.vault.wallet.eth.EthSendGate;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
-import com.professor.zerion.android.vault.wallet.eth.EthSettings;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
 import com.professor.zerion.android.vault.wallet.eth.EthTokens;
@@ -198,7 +197,7 @@ public class EthViewModel extends AndroidViewModel {
 
 		@Nullable
 		EthPrice.Rates ratesFor(boolean confirmed) {
-			return confirmed || rates != null ? rates : lastKnown;
+			return confirmed ? rates : lastKnown;
 		}
 	}
 
@@ -242,6 +241,7 @@ public class EthViewModel extends AndroidViewModel {
 	private final Runnable lockHook = this::onVaultLocked;
 	private final Object state = new Object();
 	private final AtomicLong lockEpoch = new AtomicLong();
+	private final AtomicLong pollToken = new AtomicLong();
 	@Nullable
 	private volatile Section known;
 	private volatile boolean pin;
@@ -475,10 +475,9 @@ public class EthViewModel extends AndroidViewModel {
 			JSONObject o = s.readIfPresent();
 			boolean shown = o == null
 					|| o.optBoolean(BtcWalletSettings.SHOW_FIAT, true);
-			EthSettings.Cached stored = shown ? manager.rates() : null;
 			Fiat f = new Fiat(shown, fiatCurrency(o),
 					shown ? manager.freshRates() : null,
-					stored == null ? null : stored.rates);
+					shown ? manager.lastKnownRates() : null);
 			synchronized (state) {
 				if (epoch != lockEpoch.get() || known != Section.OPEN) return;
 				fiat.postValue(f);
@@ -846,11 +845,30 @@ public class EthViewModel extends AndroidViewModel {
 		run(manager::close, false);
 	}
 
+	void screenStarted(String walletId) {
+		if (!walletId.equals(openWalletId())) return;
+		showCached(walletId);
+		startPolling(walletId);
+	}
+
+	void screenFocused(String walletId, boolean focused) {
+		if (!focused || !walletId.equals(openWalletId())) return;
+		refreshIfStale(walletId);
+	}
+
 	void showCached(String walletId) {
 		run(() -> {
-			shownAssets.postValue(inOrder(manager.shownAssets(walletId)));
-			balances.postValue(manager.balances(walletId));
-			history.postValue(manager.history(walletId));
+			long epoch = lockEpoch.get();
+			List<WalletBalanceCache.Asset> shown =
+					inOrder(manager.shownAssets(walletId));
+			EthBalances b = manager.balances(walletId);
+			List<EthWallet.HistoryRow> rows = manager.history(walletId);
+			synchronized (state) {
+				if (!showing(epoch, walletId)) return;
+				shownAssets.postValue(shown);
+				balances.postValue(b);
+				history.postValue(rows);
+			}
 			publishFiat();
 		}, false);
 	}
@@ -859,11 +877,12 @@ public class EthViewModel extends AndroidViewModel {
 		run(() -> {
 			long epoch = lockEpoch.get();
 			EthBalances b = manager.refreshBalances(walletId);
-			publish(epoch, b, manager.history(walletId));
+			publish(epoch, walletId, b, manager.history(walletId));
 			try {
 				manager.poll(walletId);
 			} finally {
-				publish(epoch, b, manager.history(walletId));
+				publish(epoch, walletId, manager.balances(walletId),
+						manager.history(walletId));
 			}
 			try {
 				manager.refreshRates(walletId);
@@ -873,50 +892,66 @@ public class EthViewModel extends AndroidViewModel {
 		}, true);
 	}
 
-	private void publish(long epoch, EthBalances b,
+	private boolean showing(long epoch, String walletId) {
+		return epoch == lockEpoch.get() && known == Section.OPEN
+				&& walletId.equals(openId);
+	}
+
+	private void publish(long epoch, String walletId, EthBalances b,
 			@Nullable List<EthWallet.HistoryRow> rows) {
 		synchronized (state) {
-			if (epoch != lockEpoch.get() || known != Section.OPEN) return;
+			if (!showing(epoch, walletId)) return;
 			balances.postValue(b);
 			if (rows != null) history.postValue(rows);
 		}
 	}
 
-	void startPolling(String walletId) {
-		run(() -> {
-			long epoch = lockEpoch.get();
-			manager.startPolling(walletId, new EthWalletManager.Listener() {
-				@Override
-				public void onPolled(String id, EthBalances b) {
-					if (!id.equals(walletId) || known != Section.OPEN) return;
-					List<EthWallet.HistoryRow> rows = null;
-					try {
-						rows = manager.history(id);
-					} catch (EthWalletException | RuntimeException ignored) {
-					}
-					publishFiat();
-					publish(epoch, b, rows);
+	EthWalletManager.Listener newPollListener(String walletId) {
+		long token = pollToken.incrementAndGet();
+		long epoch = lockEpoch.get();
+		return new EthWalletManager.Listener() {
+			@Override
+			public void onPolled(String id, EthBalances b) {
+				if (!id.equals(walletId) || token != pollToken.get()) return;
+				List<EthWallet.HistoryRow> rows = null;
+				try {
+					rows = manager.history(id);
+				} catch (EthWalletException | RuntimeException ignored) {
 				}
+				publishFiat();
+				synchronized (state) {
+					if (token != pollToken.get() || !showing(epoch, walletId)) {
+						return;
+					}
+					balances.postValue(b);
+					if (rows != null) history.postValue(rows);
+				}
+			}
 
-				@Override
-				public void onRefreshing(String id, boolean active) {
-					if (!id.equals(walletId)) return;
-					synchronized (state) {
-						if (epoch != lockEpoch.get() || known != Section.OPEN) {
-							return;
-						}
-						updating.postValue(active);
+			@Override
+			public void onRefreshing(String id, boolean active) {
+				if (!id.equals(walletId)) return;
+				synchronized (state) {
+					if (token != pollToken.get() || !showing(epoch, walletId)) {
+						return;
 					}
+					updating.postValue(active);
 				}
-			});
-		}, false);
+			}
+		};
+	}
+
+	void startPolling(String walletId) {
+		EthWalletManager.Listener l = newPollListener(walletId);
+		run(() -> manager.startPolling(walletId, l), false);
 	}
 
 	void stopPolling() {
-		run(() -> {
-			manager.stopPolling();
+		synchronized (state) {
+			pollToken.incrementAndGet();
 			updating.postValue(false);
-		}, false);
+		}
+		run(manager::stopPolling, false);
 	}
 
 	void refreshIfStale(String walletId) {
