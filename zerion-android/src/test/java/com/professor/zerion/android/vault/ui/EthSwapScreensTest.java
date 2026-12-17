@@ -174,4 +174,71 @@ public class EthSwapScreensTest {
 				R.string.eth_warning_fee_disagree)));
 		screen.close();
 	}
+
+	@Test
+	public void theReceiveButtonsFollowTheReceivingWalletsShownTokens() {
+		FragmentActivity a = host();
+		com.professor.zerion.android.vault.wallet.WalletBalanceCache.Asset eth =
+				com.professor.zerion.android.vault.wallet.WalletBalanceCache
+						.Asset.ETH;
+		com.professor.zerion.android.vault.wallet.WalletBalanceCache.Asset dai =
+				com.professor.zerion.android.vault.wallet.WalletBalanceCache
+						.Asset.DAI;
+		com.professor.zerion.android.vault.wallet.WalletBalanceCache.Asset usdt =
+				com.professor.zerion.android.vault.wallet.WalletBalanceCache
+						.Asset.USDT;
+		List<EthViewModel.WalletItem> wallets = java.util.Arrays.asList(
+				new EthViewModel.WalletItem("w1", "Own", false,
+						java.util.Arrays.asList(eth, dai)),
+				new EthViewModel.WalletItem("w2", "Other", false,
+						java.util.Arrays.asList(eth, usdt)));
+		assertEquals(java.util.Arrays.asList(eth, usdt),
+				EthSwapScreens.shownIn("w1", java.util.Arrays.asList(eth, dai),
+						wallets, "w2"));
+		assertEquals(java.util.Arrays.asList(eth, dai),
+				EthSwapScreens.shownIn("w1", java.util.Arrays.asList(eth, dai),
+						wallets, "w1"));
+		assertEquals(java.util.Collections.singletonList(eth),
+				EthSwapScreens.shownIn("w1", java.util.Arrays.asList(eth, dai),
+						wallets, "gone"));
+		VaultSecureScreen screen = EthSwapScreens.openForm(a, "w1",
+				() -> wallets, ArrayList::new, () -> {
+				}, java.util.Arrays.asList(eth, dai), null, r -> {
+				});
+		screen.dialog.show();
+		idle();
+		View root = screen.root;
+		assertEquals(View.VISIBLE,
+				root.findViewById(R.id.eth_swap_from_dai).getVisibility());
+		assertEquals(View.GONE,
+				root.findViewById(R.id.eth_swap_from_usdt).getVisibility());
+		assertEquals(View.VISIBLE,
+				root.findViewById(R.id.eth_swap_to_dai).getVisibility());
+		assertEquals(View.GONE,
+				root.findViewById(R.id.eth_swap_to_usdt).getVisibility());
+		com.google.android.material.button.MaterialButtonToggleGroup to =
+				root.findViewById(R.id.eth_swap_to_group);
+		assertEquals(R.id.eth_swap_to_dai, to.getCheckedButtonId());
+		EthSwapScreens.showReceivable(root, to, java.util.Arrays.asList(eth,
+				usdt));
+		assertEquals(View.GONE,
+				root.findViewById(R.id.eth_swap_to_dai).getVisibility());
+		assertEquals(View.VISIBLE,
+				root.findViewById(R.id.eth_swap_to_usdt).getVisibility());
+		assertEquals(R.id.eth_swap_to_eth, to.getCheckedButtonId());
+		screen.dialog.dismiss();
+
+		VaultSecureScreen fromBitcoin = EthSwapScreens.openBitcoinForm(a,
+				java.util.Collections.singletonList(new VaultViewModel.SwapTarget(
+						"w2", "Other", false, java.util.Arrays.asList(eth,
+						usdt))), 50_000L, (w, asset, sat, tolerance) -> {
+				});
+		fromBitcoin.dialog.show();
+		idle();
+		assertEquals(View.GONE, fromBitcoin.root.findViewById(
+				R.id.eth_swap_to_dai).getVisibility());
+		assertEquals(View.VISIBLE, fromBitcoin.root.findViewById(
+				R.id.eth_swap_to_usdt).getVisibility());
+		fromBitcoin.dialog.dismiss();
+	}
 }

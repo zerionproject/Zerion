@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
@@ -122,6 +123,20 @@ public final class EthTokens {
 		List<Token> out = new ArrayList<>();
 		for (Token t : ALL) if (t.enabled) out.add(t);
 		return Collections.unmodifiableList(out);
+	}
+
+	public static List<Token> shown(Set<WalletBalanceCache.Asset> hidden) {
+		List<Token> out = new ArrayList<>();
+		for (Token t : ALL) {
+			if (t.enabled && !hidden.contains(t.asset)) out.add(t);
+		}
+		return Collections.unmodifiableList(out);
+	}
+
+	public static boolean hideable(WalletBalanceCache.Asset asset) {
+		if (asset == WalletBalanceCache.Asset.ETH) return false;
+		Token t = forAsset(asset);
+		return t != null && t.enabled;
 	}
 
 	@Nullable

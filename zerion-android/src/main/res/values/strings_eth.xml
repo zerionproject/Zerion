@@ -178,6 +178,7 @@
 	<string name="eth_delete_title">Delete this wallet?</string>
 	<string name="eth_delete_body">This removes the wallet from this phone. Without the recovery phrase the coins cannot be recovered.</string>
 	<string name="eth_delete_funds">This wallet still holds coins or tokens.</string>
+	<string name="eth_delete_hidden_unknown">A hidden token may still hold funds. Its balance could not be checked.</string>
 	<string name="eth_delete_pending">This wallet has sends that are not in a block yet. They may still go through after you delete it.</string>
 	<string name="eth_delete_pending_ack">I understand these sends may still go through</string>
 	<string name="eth_delete_pending_needed">Tick the box about the waiting sends first.</string>
@@ -349,4 +350,10 @@
 	<string name="eth_swap_review_btc_note">The deposit pays at least the fee rate the swap network asks for. It cannot be sped up or replaced later, so it can only ever reach this deposit address.</string>
 	<string name="eth_swap_bitcoin_password">Enter the password of this Bitcoin wallet to make a fresh address that receives the swap.</string>
 	<string name="eth_swap_bitcoin_sent">Swap deposit sent. Follow it under Swaps in the Ethereum wallet that receives.</string>
+	<string name="eth_tokens_manage">Manage tokens</string>
+	<string name="eth_tokens_intro">A hidden token is not shown, counted or offered in this wallet, and its balance and incoming payments are not checked. Its payments not yet in a block and its swaps are still followed, and its past payments stay in the history.</string>
+	<string name="eth_tokens_eth_always">%1$s is always shown.</string>
+	<string name="eth_tokens_hide_title">Hide %1$s?</string>
+	<string name="eth_tokens_hide_note">Until you turn %1$s on again, its balance and incoming payments will not be shown or checked. Payments and swaps already under way are still followed. Nothing is moved or lost.</string>
+	<string name="eth_tokens_hide">Hide</string>
 </resources>

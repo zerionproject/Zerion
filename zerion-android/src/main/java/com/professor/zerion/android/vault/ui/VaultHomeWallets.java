@@ -219,9 +219,11 @@ public final class VaultHomeWallets {
 					out.add(new Row(coin, w.id, name, State.NOT_OPENED, 0, 0,
 							0, ""));
 				} else if (s.hasAssets()) {
+					Map<WalletBalanceCache.Asset, BigInteger> assets =
+							shownAssets(s.assets(),
+									EthSettings.hiddenIn(settings, w.id));
 					out.add(new Row(coin, w.id, name, State.SEEN, 0, s.at,
-							fiat.valueOf(s.assets()), fiat.currency,
-							s.assets()));
+							fiat.valueOf(assets), fiat.currency, assets));
 				} else {
 					out.add(new Row(coin, w.id, name, State.SEEN, s.amount,
 							s.at, fiat.rateFor(coin), fiat.currency));
@@ -232,6 +234,22 @@ public final class VaultHomeWallets {
 			}
 		}
 		return Collections.unmodifiableList(out);
+	}
+
+	static Map<WalletBalanceCache.Asset, BigInteger> shownAssets(
+			Map<WalletBalanceCache.Asset, BigInteger> assets,
+			java.util.Set<WalletBalanceCache.Asset> hidden) {
+		if (hidden.isEmpty()) return assets;
+		Map<WalletBalanceCache.Asset, BigInteger> out =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e
+				: assets.entrySet()) {
+			if (e.getKey() == WalletBalanceCache.Asset.ETH
+					|| !hidden.contains(e.getKey())) {
+				out.put(e.getKey(), e.getValue());
+			}
+		}
+		return out;
 	}
 
 	private static boolean hasWallet(List<WalletRecord> wallets,

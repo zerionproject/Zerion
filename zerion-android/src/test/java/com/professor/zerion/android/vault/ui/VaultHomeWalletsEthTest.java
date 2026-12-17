@@ -247,6 +247,40 @@ public class VaultHomeWalletsEthTest {
 	}
 
 	@Test
+	public void aHiddenTokenIsLeftOutOfTheHomeRowAndItsValue()
+			throws Exception {
+		JSONObject settings = new JSONObject();
+		settings.put("currency", "EUR");
+		settings.put("ethPriceRates", "ETH:EUR:2000;DAI:EUR:1;USDT:EUR:1");
+		settings.put("ethPriceAt", NOW - 60_000L);
+		settings.put("eth", new JSONObject().put("e1", new JSONObject()
+				.put("nm", "Main").put("ht", new org.json.JSONArray()
+						.put("DAI").put("ETH"))));
+		Map<String, WalletBalanceCache.Seen> seen = new HashMap<>();
+		seen.put("e1", new WalletBalanceCache.Seen(balances(
+				WalletBalanceCache.Asset.ETH, WEI,
+				WalletBalanceCache.Asset.DAI, WEI.multiply(BigInteger.TEN),
+				WalletBalanceCache.Asset.USDT, BigInteger.valueOf(5_000_000L)),
+				NOW));
+		seen.put("e2", seen.get("e1"));
+		List<VaultHomeWallets.Row> rows = VaultHomeWallets.rows(
+				Arrays.asList(eth("e1", "Main", false), eth("e2", "Spare", false)),
+				seen, settings, VaultHomeWallets.fiatFrom(settings, NOW),
+				id -> false, java.util.EnumSet.allOf(WalletCoin.class));
+		VaultHomeWallets.Row hidden = rows.get(2);
+		assertEquals("e1", hidden.walletId);
+		assertFalse(hidden.assets.containsKey(WalletBalanceCache.Asset.DAI));
+		assertEquals(WEI, hidden.assets.get(WalletBalanceCache.Asset.ETH));
+		assertEquals("1 ETH, 5 USDT", VaultHomeWallets.assetsText(
+				hidden.assets));
+		assertEquals("€2,005.00", VaultHomeWallets.fiatText(hidden));
+		VaultHomeWallets.Row all = rows.get(3);
+		assertEquals("e2", all.walletId);
+		assertTrue(all.assets.containsKey(WalletBalanceCache.Asset.DAI));
+		assertEquals("€2,015.00", VaultHomeWallets.fiatText(all));
+	}
+
+	@Test
 	public void noEthereumBalanceIsShownWhileItsSectionIsLocked()
 			throws Exception {
 		JSONObject settings = new JSONObject();

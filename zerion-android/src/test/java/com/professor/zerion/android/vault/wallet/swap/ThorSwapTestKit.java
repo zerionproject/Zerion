@@ -1,5 +1,6 @@
 package com.professor.zerion.android.vault.wallet.swap;
 
+import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
@@ -12,6 +13,10 @@ import com.professor.zerion.android.vault.wallet.eth.Keccak;
 
 import java.math.BigInteger;
 import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
 import javax.annotation.Nullable;
@@ -23,6 +28,8 @@ public final class ThorSwapTestKit {
 
 	public final EthSwapRig rig = new EthSwapRig();
 	public final ThorSwapService service;
+	public final Map<String, Set<WalletBalanceCache.Asset>> hidden =
+			new HashMap<>();
 	private final ThorFake net = new ThorFake();
 	private final AtomicLong mono = new AtomicLong(50_000L);
 
@@ -112,6 +119,13 @@ public final class ThorSwapTestKit {
 			@Override
 			public void dropAuthorization() {
 				rig.dropAuthorization();
+			}
+
+			@Override
+			public Set<WalletBalanceCache.Asset> hiddenTokens(String walletId) {
+				Set<WalletBalanceCache.Asset> h = hidden.get(walletId);
+				return h == null ? EnumSet.noneOf(WalletBalanceCache.Asset.class)
+						: h;
 			}
 		};
 	}

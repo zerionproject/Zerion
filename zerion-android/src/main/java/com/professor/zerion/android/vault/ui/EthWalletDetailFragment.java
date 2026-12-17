@@ -12,6 +12,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -31,6 +32,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.checkbox.MaterialCheckBox;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
@@ -61,7 +63,10 @@ import org.briarproject.nullsafety.ParametersNotNullByDefault;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 import javax.inject.Inject;
@@ -117,6 +122,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private String reviewPasted;
 	private int viewGeneration;
 	private final List<Dialog> trackedDialogs = new ArrayList<>();
+	private final Map<WalletBalanceCache.Asset, Consumer<Boolean>> tokenSwitches =
+			new EnumMap<>(WalletBalanceCache.Asset.class);
 	@Nullable
 	private VaultSecureScreen swapForm;
 	@Nullable
@@ -318,6 +325,21 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 		viewModel.getBalances().observe(getViewLifecycleOwner(),
 				this::renderBalances);
+		viewModel.getShownAssets().observe(getViewLifecycleOwner(),
+				shown -> renderBalances(viewModel.getBalances().getValue()));
+		viewModel.getTokens().observe(getViewLifecycleOwner(), ev -> {
+			EthViewModel.TokenList list = ev == null ? null
+					: ev.getIfNotHandled();
+			if (list != null && list.walletId.equals(walletId)
+					&& walletOpen()) {
+				showTokens(list);
+			}
+		});
+		viewModel.getTokenRestore().observe(getViewLifecycleOwner(), ev -> {
+			EthViewModel.TokenRestore r = ev == null ? null
+					: ev.getIfNotHandled();
+			if (r != null && r.walletId.equals(walletId)) restoreToken(r);
+		});
 		viewModel.getFiat().observe(getViewLifecycleOwner(), f -> {
 			fiat = f;
 			renderBalances(viewModel.getBalances().getValue());
@@ -602,7 +624,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		}
 		if (!found) {
 			wallets.add(0, new EthViewModel.WalletItem(walletId, walletName,
-					hasPassword));
+					hasPassword, shownAssets()));
 		}
 		return wallets;
 	}
@@ -713,22 +735,18 @@ public class EthWalletDetailFragment extends BaseFragment {
 		viewModel.loadNodeConfig();
 	}
 
-	static List<WalletBalanceCache.Asset> shownAssets() {
-		List<WalletBalanceCache.Asset> out = new ArrayList<>();
-		out.add(WalletBalanceCache.Asset.ETH);
-		for (EthTokens.Token t : EthTokens.enabled()) {
-			if (t.asset == WalletBalanceCache.Asset.DAI
-					|| t.asset == WalletBalanceCache.Asset.USDT) {
-				out.add(t.asset);
-			}
-		}
-		return out;
+	List<WalletBalanceCache.Asset> shownAssets() {
+		List<WalletBalanceCache.Asset> shown =
+				viewModel.getShownAssets().getValue();
+		return shown == null
+				? java.util.Collections.singletonList(WalletBalanceCache.Asset.ETH)
+				: shown;
 	}
 
 	static boolean needsGas(@Nullable EthBalances b) {
 		if (b == null) return false;
 		if (b.getOrZero(WalletBalanceCache.Asset.ETH).signum() > 0) return false;
-		for (WalletBalanceCache.Asset a : shownAssets()) {
+		for (WalletBalanceCache.Asset a : EthViewModel.allAssets()) {
 			if (a != WalletBalanceCache.Asset.ETH
 					&& b.getOrZero(a).signum() > 0) {
 				return true;
@@ -1191,6 +1209,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private void showSettings() {
 		track(new ActionSheet(requireContext())
 				.title(walletName)
+				.action(R.drawable.ic_visibility_off, R.string.eth_tokens_manage,
+						() -> viewModel.loadTokens(walletId))
 				.action(R.drawable.ic_settings, R.string.eth_nodes_title,
 						this::openNodeSettings)
 				.action(R.drawable.ic_settings, R.string.eth_swap_settings,
@@ -1206,6 +1226,124 @@ public class EthWalletDetailFragment extends BaseFragment {
 				.danger(R.drawable.ic_delete, R.string.wallet_delete,
 						() -> viewModel.prepareDelete(walletId))
 				.create()).show();
+	}
+
+	@VisibleForTesting
+	AlertDialog showTokens(EthViewModel.TokenList list) {
+		Context ctx = requireContext();
+		LinearLayout box = column();
+		TextView intro = new TextView(ctx);
+		intro.setText(R.string.eth_tokens_intro);
+		intro.setTextAppearance(R.style.TextAppearance_Zerion_Body);
+		box.addView(intro);
+		TextView eth = new TextView(ctx);
+		eth.setText(getString(R.string.eth_tokens_eth_always,
+				WalletBalanceCache.Asset.ETH.symbol));
+		eth.setTextAppearance(R.style.TextAppearance_Zerion_Body);
+		eth.setMinHeight(dp(48));
+		eth.setGravity(Gravity.CENTER_VERTICAL);
+		box.addView(eth);
+		ScrollView scroll = new ScrollView(ctx);
+		scroll.addView(box);
+		AlertDialog dlg = new SecureAlertDialogBuilder(ctx)
+				.setTitle(R.string.eth_tokens_manage)
+				.setView(scroll)
+				.setPositiveButton(android.R.string.ok, null)
+				.create();
+		Map<WalletBalanceCache.Asset, Consumer<Boolean>> switches =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		tokenSwitches.clear();
+		dlg.setOnDismissListener(d -> {
+			for (WalletBalanceCache.Asset a : switches.keySet()) {
+				if (tokenSwitches.get(a) == switches.get(a)) {
+					tokenSwitches.remove(a);
+				}
+			}
+		});
+		for (EthViewModel.TokenRow row : list.rows) {
+			MaterialSwitch toggle = new MaterialSwitch(ctx);
+			toggle.setText(row.asset.symbol);
+			toggle.setMinHeight(dp(48));
+			toggle.setChecked(row.shown);
+			boolean[] shownHere = {false};
+			boolean[] quiet = {false};
+			Consumer<Boolean> restore = restorer(toggle, quiet, shownHere);
+			switches.put(row.asset, restore);
+			tokenSwitches.put(row.asset, restore);
+			toggle.setOnCheckedChangeListener((b, on) -> {
+				if (quiet[0]) return;
+				if (!walletOpen()) {
+					dlg.dismiss();
+					leave();
+					return;
+				}
+				if (on) {
+					shownHere[0] = true;
+					viewModel.setTokenShown(walletId, row.asset, true);
+					return;
+				}
+				if (!row.askBeforeHiding && !shownHere[0]) {
+					viewModel.setTokenShown(walletId, row.asset, false);
+					return;
+				}
+				boolean[] decided = {false};
+				AlertDialog ask = new SecureAlertDialogBuilder(ctx)
+						.setTitle(getString(R.string.eth_tokens_hide_title,
+								row.asset.symbol))
+						.setMessage(getString(R.string.eth_tokens_hide_note,
+								row.asset.symbol))
+						.setPositiveButton(R.string.eth_tokens_hide, (d, w) -> {
+							decided[0] = true;
+							if (!walletOpen()) {
+								leave();
+								return;
+							}
+							viewModel.setTokenShown(walletId, row.asset, false);
+						})
+						.setNegativeButton(android.R.string.cancel, null)
+						.create();
+				ask.setOnDismissListener(d -> {
+					if (decided[0]) return;
+					quiet[0] = true;
+					toggle.setChecked(true);
+					quiet[0] = false;
+				});
+				track(ask).show();
+			});
+			box.addView(toggle);
+		}
+		track(dlg).show();
+		return dlg;
+	}
+
+	static Consumer<Boolean> restorer(CompoundButton toggle, boolean[] quiet,
+			boolean[] shownHere) {
+		return stored -> {
+			quiet[0] = true;
+			toggle.setChecked(stored);
+			quiet[0] = false;
+			if (!stored) shownHere[0] = false;
+		};
+	}
+
+	@VisibleForTesting
+	void restoreToken(EthViewModel.TokenRestore r) {
+		Consumer<Boolean> restore = tokenSwitches.get(r.asset);
+		if (restore != null) restore.accept(r.shown);
+	}
+
+	static String deleteBody(Context ctx, EthViewModel.DeleteCheck check) {
+		StringBuilder sb = new StringBuilder(ctx.getString(R.string.eth_delete_body));
+		if (check.holdsFunds) {
+			sb.append("\n\n").append(ctx.getString(R.string.eth_delete_funds));
+		}
+		if (check.hiddenUnknown) {
+			sb.append("\n\n").append(ctx.getString(R.string.eth_delete_hidden_unknown));
+		}
+		if (check.pending) {
+			sb.append("\n\n").append(ctx.getString(R.string.eth_delete_pending));
+		}
+		return sb.toString();
 	}
 
 	private void askPhrase() {
@@ -1286,15 +1424,9 @@ public class EthWalletDetailFragment extends BaseFragment {
 	AlertDialog askDelete(EthViewModel.DeleteCheck check) {
 		Context ctx = requireContext();
 		boolean pending = check.pending;
-		boolean funds = check.holdsFunds;
 		LinearLayout box = column();
 		TextView body = new TextView(ctx);
-		StringBuilder sb = new StringBuilder(getString(R.string.eth_delete_body));
-		if (funds) sb.append("\n\n").append(getString(R.string.eth_delete_funds));
-		if (pending) {
-			sb.append("\n\n").append(getString(R.string.eth_delete_pending));
-		}
-		body.setText(sb.toString());
+		body.setText(deleteBody(ctx, check));
 		body.setTextAppearance(R.style.TextAppearance_Zerion_Body);
 		box.addView(body);
 		MaterialCheckBox ack = new MaterialCheckBox(ctx);

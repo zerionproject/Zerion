@@ -84,6 +84,24 @@ public final class EthBalances {
 		return unconfirmed;
 	}
 
+	public EthBalances without(Set<WalletBalanceCache.Asset> hidden) {
+		if (hidden.isEmpty()) return this;
+		Map<WalletBalanceCache.Asset, BigInteger> kept =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		Set<WalletBalanceCache.Asset> open =
+				EnumSet.noneOf(WalletBalanceCache.Asset.class);
+		for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e
+				: amounts.entrySet()) {
+			if (e.getKey() == WalletBalanceCache.Asset.ETH
+					|| !hidden.contains(e.getKey())) {
+				kept.put(e.getKey(), e.getValue());
+				if (unconfirmed.contains(e.getKey())) open.add(e.getKey());
+			}
+		}
+		if (kept.size() == amounts.size()) return this;
+		return new EthBalances(kept, open, block, at);
+	}
+
 	public EthBalances asUnconfirmed() {
 		return new EthBalances(amounts, amounts.keySet(), block, at);
 	}

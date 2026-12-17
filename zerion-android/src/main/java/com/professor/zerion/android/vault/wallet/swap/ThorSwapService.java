@@ -2,6 +2,8 @@ package com.professor.zerion.android.vault.wallet.swap;
 
 import com.professor.zerion.android.vault.VaultManager;
 import com.professor.zerion.android.vault.net.TorSocksGate;
+import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.WalletStore;
 import com.professor.zerion.android.vault.wallet.btc.BtcKeys;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
@@ -27,8 +29,10 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 
@@ -70,6 +74,11 @@ public final class ThorSwapService {
 				EthSendPlan plan) throws EthWalletException;
 
 		void dropAuthorization();
+
+		default Set<WalletBalanceCache.Asset> hiddenTokens(String walletId)
+				throws Exception {
+			return Collections.emptySet();
+		}
 	}
 
 	public static final class Request {
@@ -321,7 +330,59 @@ public final class ThorSwapService {
 			public void dropAuthorization() {
 				m.dropAuthorization();
 			}
+
+			@Override
+			public Set<WalletBalanceCache.Asset> hiddenTokens(String walletId)
+					throws Exception {
+				return m.hiddenTokens(walletId);
+			}
 		};
+	}
+
+	public static Set<WalletBalanceCache.Asset> openSwapAssets(XmrStore store,
+			String walletId) {
+		Set<WalletBalanceCache.Asset> out =
+				EnumSet.noneOf(WalletBalanceCache.Asset.class);
+		EthJournalStore swaps = new EthJournalStore(store);
+		try {
+			for (WalletRecord w : store.listWallets()) {
+				byte[] raw = swaps.readSwaps(w.id);
+				if (raw == null) continue;
+				SwapJournal journal;
+				try {
+					journal = SwapJournal.fromBytes(raw);
+				} finally {
+					Arrays.fill(raw, (byte) 0);
+				}
+				for (SwapJournal.Record r : journal.records()) {
+					if (!r.stage.open) continue;
+					if (r.fromWalletId.equals(walletId) && r.from.ethAsset != null) {
+						out.add(r.from.ethAsset);
+					}
+					if (r.toWalletId.equals(walletId) && r.to.ethAsset != null) {
+						out.add(r.to.ethAsset);
+					}
+				}
+			}
+		} catch (Exception e) {
+			out.addAll(EnumSet.allOf(WalletBalanceCache.Asset.class));
+		}
+		out.remove(WalletBalanceCache.Asset.ETH);
+		return out;
+	}
+
+	private void requireShown(String walletId, ThorAsset asset)
+			throws Exception {
+		WalletBalanceCache.Asset a = asset.ethAsset;
+		if (a != null && wallets.hiddenTokens(walletId).contains(a)) {
+			throw new EthWalletException(
+					EthWalletException.Reason.TOKEN_UNAVAILABLE);
+		}
+	}
+
+	private void requireShown(SwapPlan swap) throws Exception {
+		if (swap.from.onEthereum()) requireShown(swap.fromWalletId, swap.from);
+		if (swap.to.onEthereum()) requireShown(swap.toWalletId, swap.to);
 	}
 
 	private void onLocked() {
@@ -389,6 +450,8 @@ public final class ThorSwapService {
 			throw fail(SwapException.Reason.INVALID_AMOUNT);
 		}
 		if (amount1e8.signum() <= 0) throw fail(SwapException.Reason.INVALID_AMOUNT);
+		requireShown(r.fromWalletId, r.from);
+		if (!toBitcoin) requireShown(r.toWalletId, r.to);
 		EthAddress sender = wallets.storedAddress(r.fromWalletId);
 		String destination = toBitcoin ? bitcoinDestination(r.destination)
 				: ThorMemo.destinationField(r.to,
@@ -441,6 +504,7 @@ public final class ThorSwapService {
 			@Nullable char[] walletPassword) throws Exception {
 		try {
 			requireLive(review);
+			requireShownOrDrop(review);
 			long now = monoMs.getAsLong();
 			if (now - review.checkedAtMs > FRESH_MS) {
 				pending.compareAndSet(review, null);
@@ -470,6 +534,7 @@ public final class ThorSwapService {
 					.state(null, false);
 			ThorCrossCheck.recheck(review.checked, a, b, wallSec());
 			requireLive(review);
+			requireShownOrDrop(review);
 			String walletId = review.swap.fromWalletId;
 			if (!readJournal(walletId).canAdd()) {
 				throw fail(SwapException.Reason.JOURNAL_FULL);
@@ -523,6 +588,7 @@ public final class ThorSwapService {
 			throw fail(SwapException.Reason.INVALID_TOLERANCE);
 		}
 		if (r.amountSat <= 0) throw fail(SwapException.Reason.INVALID_AMOUNT);
+		requireShown(r.toWalletId, r.to);
 		BigInteger amount = BigInteger.valueOf(r.amountSat);
 		String destination = ThorMemo.destinationField(r.to,
 				wallets.storedAddress(r.toWalletId).toLowerHex());
@@ -559,9 +625,28 @@ public final class ThorSwapService {
 		return review;
 	}
 
+	private void requireShownOrDrop(Review review) throws Exception {
+		try {
+			requireShown(review.swap);
+		} catch (EthWalletException e) {
+			pending.compareAndSet(review, null);
+			throw e;
+		}
+	}
+
+	private void requireShownOrDrop(BitcoinReview review) throws Exception {
+		try {
+			requireShown(review.swap);
+		} catch (EthWalletException e) {
+			pendingBitcoin.compareAndSet(review, null);
+			throw e;
+		}
+	}
+
 	public void recheckBitcoin(BitcoinReview review, double payingRate)
 			throws Exception {
 		requireLiveBitcoin(review);
+		requireShownOrDrop(review);
 		long now = monoMs.getAsLong();
 		if (now - review.checkedAtMs > FRESH_MS) {
 			pendingBitcoin.compareAndSet(review, null);
@@ -594,11 +679,13 @@ public final class ThorSwapService {
 			throw e;
 		}
 		requireLiveBitcoin(review);
+		requireShownOrDrop(review);
 	}
 
 	public SwapJournal.Record recordBitcoinDeposit(BitcoinReview review,
 			String txid) throws Exception {
 		requireLiveBitcoin(review);
+		requireShownOrDrop(review);
 		if (!BITCOIN_TXID.matcher(txid).matches()) {
 			throw fail(SwapException.Reason.MALFORMED);
 		}

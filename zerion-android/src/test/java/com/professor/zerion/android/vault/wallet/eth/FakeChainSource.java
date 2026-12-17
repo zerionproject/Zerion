@@ -42,8 +42,12 @@ final class FakeChainSource implements EthChainSource {
 	final List<BigInteger> balanceBlocks = new ArrayList<>();
 	final List<Integer> unconsumed = new ArrayList<>();
 	final List<BigInteger[]> logRanges = new ArrayList<>();
+	final List<EthAddress> touched = new ArrayList<>();
+	final List<List<EthAddress>> logContracts = new ArrayList<>();
 	@Nullable
 	Runnable onBroadcast;
+	@Nullable
+	Runnable onCode;
 
 	private void gate(String method) throws EthSourceException {
 		callCount++;
@@ -146,6 +150,7 @@ final class FakeChainSource implements EthChainSource {
 	public byte[] call(EthAddress to, byte[] data, @Nullable BigInteger block)
 			throws EthSourceException {
 		gate("call");
+		touched.add(to);
 		byte[] r = calls.get(key(to, data));
 		if (r == null) r = calls.get(selectorKey(to, data) + "*");
 		if (r == null) {
@@ -157,6 +162,10 @@ final class FakeChainSource implements EthChainSource {
 	@Override
 	public byte[] code(EthAddress address) throws EthSourceException {
 		gate("code");
+		touched.add(address);
+		Runnable hook = onCode;
+		onCode = null;
+		if (hook != null) hook.run();
 		byte[] c = codes.get(address);
 		return c == null ? new byte[0] : c.clone();
 	}
@@ -205,6 +214,8 @@ final class FakeChainSource implements EthChainSource {
 			throws EthSourceException {
 		gate("logs");
 		logRanges.add(new BigInteger[] {fromBlock, toBlock});
+		logContracts.add(new ArrayList<>(contracts));
+		touched.addAll(contracts);
 		if (toBlock.subtract(fromBlock).compareTo(
 				BigInteger.valueOf(logRange)) >= 0) {
 			throw new EthSourceException(EthSourceException.Reason.MALFORMED);
@@ -213,6 +224,10 @@ final class FakeChainSource implements EthChainSource {
 		for (Log l : logs) {
 			if (l.topics.size() != 3) {
 				out.add(l);
+				continue;
+			}
+			if (EthTokens.byContract(l.address) != null
+					&& !contracts.contains(l.address)) {
 				continue;
 			}
 			if (from != null && !Arrays.equals(l.topics.get(1),

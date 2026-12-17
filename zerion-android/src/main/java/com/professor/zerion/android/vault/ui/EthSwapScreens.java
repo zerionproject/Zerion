@@ -43,6 +43,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -142,11 +143,7 @@ final class EthSwapScreens {
 		boolean usdt = shown.contains(WalletBalanceCache.Asset.USDT);
 		form.findViewById(R.id.eth_swap_from_dai).setVisibility(
 				dai ? View.VISIBLE : View.GONE);
-		form.findViewById(R.id.eth_swap_to_dai).setVisibility(
-				dai ? View.VISIBLE : View.GONE);
 		form.findViewById(R.id.eth_swap_from_usdt).setVisibility(
-				usdt ? View.VISIBLE : View.GONE);
-		form.findViewById(R.id.eth_swap_to_usdt).setVisibility(
 				usdt ? View.VISIBLE : View.GONE);
 		form.findViewById(R.id.eth_swap_to_btc).setVisibility(View.VISIBLE);
 		from.check(R.id.eth_swap_from_eth);
@@ -155,6 +152,9 @@ final class EthSwapScreens {
 		tolerance.check(R.id.eth_swap_tolerance_100);
 		String[] target = {walletId};
 		String[] bitcoinTarget = {""};
+		Runnable showTargets = () -> showReceivable(form, to,
+				shownIn(walletId, shown, wallets.get(), target[0]));
+		showTargets.run();
 		Runnable showWallet = () -> {
 			if (fromButton(to.getCheckedButtonId()) == ThorAsset.BTC) {
 				String picked = null;
@@ -210,6 +210,7 @@ final class EthSwapScreens {
 					.setTitle(R.string.eth_swap_choose_wallet)
 					.setItems(names, (d, which) -> {
 						target[0] = list.get(which).id;
+						showTargets.run();
 						showWallet.run();
 					})
 					.setNegativeButton(android.R.string.cancel, null)
@@ -273,9 +274,33 @@ final class EthSwapScreens {
 		return screen;
 	}
 
+	static List<WalletBalanceCache.Asset> shownIn(String walletId,
+			List<WalletBalanceCache.Asset> own,
+			List<EthViewModel.WalletItem> wallets, String target) {
+		if (target.equals(walletId)) return own;
+		for (EthViewModel.WalletItem w : wallets) {
+			if (w.id.equals(target)) return w.shown;
+		}
+		return Collections.singletonList(WalletBalanceCache.Asset.ETH);
+	}
+
+	static void showReceivable(View form, MaterialButtonToggleGroup to,
+			List<WalletBalanceCache.Asset> receivable) {
+		boolean dai = receivable.contains(WalletBalanceCache.Asset.DAI);
+		boolean usdt = receivable.contains(WalletBalanceCache.Asset.USDT);
+		form.findViewById(R.id.eth_swap_to_dai).setVisibility(
+				dai ? View.VISIBLE : View.GONE);
+		form.findViewById(R.id.eth_swap_to_usdt).setVisibility(
+				usdt ? View.VISIBLE : View.GONE);
+		int checked = to.getCheckedButtonId();
+		if ((checked == R.id.eth_swap_to_dai && !dai)
+				|| (checked == R.id.eth_swap_to_usdt && !usdt)) {
+			to.check(R.id.eth_swap_to_eth);
+		}
+	}
+
 	static VaultSecureScreen openBitcoinForm(Context ctx,
-			List<VaultViewModel.SwapTarget> targets,
-			List<WalletBalanceCache.Asset> shown, @Nullable Long balanceSat,
+			List<VaultViewModel.SwapTarget> targets, @Nullable Long balanceSat,
 			BitcoinFormHost host) {
 		VaultSecureScreen screen = VaultSecureScreen.open(ctx,
 				R.layout.vt_screen_send_frame);
@@ -299,12 +324,6 @@ final class EthSwapScreens {
 		form.findViewById(R.id.eth_swap_from_dai).setVisibility(View.GONE);
 		form.findViewById(R.id.eth_swap_from_usdt).setVisibility(View.GONE);
 		form.findViewById(R.id.eth_swap_from_btc).setVisibility(View.VISIBLE);
-		form.findViewById(R.id.eth_swap_to_dai).setVisibility(
-				shown.contains(WalletBalanceCache.Asset.DAI) ? View.VISIBLE
-						: View.GONE);
-		form.findViewById(R.id.eth_swap_to_usdt).setVisibility(
-				shown.contains(WalletBalanceCache.Asset.USDT) ? View.VISIBLE
-						: View.GONE);
 		from.check(R.id.eth_swap_from_btc);
 		to.check(R.id.eth_swap_to_eth);
 		tolerance.check(R.id.eth_swap_tolerance_100);
@@ -316,9 +335,15 @@ final class EthSwapScreens {
 		String[] target = {targets.get(0).id};
 		Runnable showWallet = () -> {
 			String name = target[0];
+			List<WalletBalanceCache.Asset> receivable =
+					Collections.singletonList(WalletBalanceCache.Asset.ETH);
 			for (VaultViewModel.SwapTarget t : targets) {
-				if (t.id.equals(target[0])) name = t.name;
+				if (t.id.equals(target[0])) {
+					name = t.name;
+					receivable = t.shown;
+				}
 			}
+			showReceivable(form, to, receivable);
 			intoWallet.setText(ctx.getString(R.string.eth_swap_into_wallet, name));
 		};
 		showWallet.run();
