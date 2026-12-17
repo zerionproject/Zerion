@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Los montants son arredondits per dejós a 8 decimalas. Sonque vòstras pròprias portafuèlhas Zerion pòdon recebre.</string>
 	<string name="eth_swap_get_price">Obténer lo prètz</string>
 	<string name="eth_swap_same_asset">Causissètz un autre actiu de recebre.</string>
 	<string name="eth_swap_settings">Paramètres d’escambi</string>

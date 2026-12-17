@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1 %</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2 %</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
-	<string name="eth_swap_form_note">Sumy sa zaokrúhľujú nadol na 8 desatinných miest. Prijímať môžu iba vaše vlastné peňaženky Zerion.</string>
 	<string name="eth_swap_get_price">Získať cenu</string>
 	<string name="eth_swap_same_asset">Vyberte iné aktívum na prijatie.</string>
 	<string name="eth_swap_settings">Nastavenia výmeny</string>

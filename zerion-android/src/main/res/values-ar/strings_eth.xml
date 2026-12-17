@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">تُقرَّب المبالغ إلى الأدنى حتى 8 منازل عشرية. لا يمكن الاستلام إلا في محافظ Zerion الخاصة بك.</string>
 	<string name="eth_swap_get_price">الحصول على السعر</string>
 	<string name="eth_swap_same_asset">اختر أصلًا مختلفًا للاستلام.</string>
 	<string name="eth_swap_settings">إعدادات المبادلة</string>

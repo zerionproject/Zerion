@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">रकमें 8 दशमलव तक नीचे की ओर पूर्णांकित की जाती हैं। सिर्फ़ आपके अपने Zerion वॉलेट ही प्राप्त कर सकते हैं।</string>
 	<string name="eth_swap_get_price">कीमत पाएँ</string>
 	<string name="eth_swap_same_asset">प्राप्त करने के लिए कोई दूसरी संपत्ति चुनें।</string>
 	<string name="eth_swap_settings">स्वैप सेटिंग्स</string>

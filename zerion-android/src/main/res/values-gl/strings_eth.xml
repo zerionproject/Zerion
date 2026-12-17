@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1 %</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2 %</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
-	<string name="eth_swap_form_note">As cantidades redondéanse á baixa a 8 decimais. Só as túas propias carteiras de Zerion poden recibir.</string>
 	<string name="eth_swap_get_price">Obter prezo</string>
 	<string name="eth_swap_same_asset">Escolle outro activo para recibir.</string>
 	<string name="eth_swap_settings">Axustes de intercambio</string>

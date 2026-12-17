@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1 %</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2 %</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
-	<string name="eth_swap_form_note">Belopp avrundas nedåt till 8 decimaler. Endast dina egna Zerion-plånböcker kan ta emot.</string>
 	<string name="eth_swap_get_price">Hämta pris</string>
 	<string name="eth_swap_same_asset">Välj en annan tillgång att ta emot.</string>
 	<string name="eth_swap_settings">Växlingsinställningar</string>

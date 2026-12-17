@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Upphæðir eru námundaðar niður í 8 aukastafi. Aðeins þín eigin Zerion-veski geta tekið á móti.</string>
 	<string name="eth_swap_get_price">Sækja verð</string>
 	<string name="eth_swap_same_asset">Veldu aðra eign til að taka á móti.</string>
 	<string name="eth_swap_settings">Stillingar skipta</string>

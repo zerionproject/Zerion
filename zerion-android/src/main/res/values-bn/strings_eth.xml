@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">পরিমাণ ৮ দশমিক ঘর পর্যন্ত নিচের দিকে রাউন্ড করা হয়। শুধু আপনার নিজের Zerion ওয়ালেট গ্রহণ করতে পারে।</string>
 	<string name="eth_swap_get_price">দাম জানুন</string>
 	<string name="eth_swap_same_asset">গ্রহণের জন্য ভিন্ন একটি সম্পদ বেছে নিন।</string>
 	<string name="eth_swap_settings">সোয়াপ সেটিংস</string>

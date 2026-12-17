@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Износите се заокружуваат надолу на 8 децимали. Само твоите сопствени Zerion паричници можат да примаат.</string>
 	<string name="eth_swap_get_price">Земи цена</string>
 	<string name="eth_swap_same_asset">Избери друго средство за примање.</string>
 	<string name="eth_swap_settings">Поставки за замени</string>

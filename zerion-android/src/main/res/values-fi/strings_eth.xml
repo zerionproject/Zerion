@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1 %</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2 %</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
-	<string name="eth_swap_form_note">Määrät pyöristetään alaspäin 8 desimaaliin. Vain omat Zerion-lompakkosi voivat vastaanottaa.</string>
 	<string name="eth_swap_get_price">Hae hinta</string>
 	<string name="eth_swap_same_asset">Valitse vastaanotettavaksi eri omaisuuserä.</string>
 	<string name="eth_swap_settings">Vaihtoasetukset</string>

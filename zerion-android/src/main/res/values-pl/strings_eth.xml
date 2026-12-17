@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Kwoty są zaokrąglane w dół do 8 miejsc po przecinku. Odbierać mogą tylko twoje własne portfele Zerion.</string>
 	<string name="eth_swap_get_price">Pobierz cenę</string>
 	<string name="eth_swap_same_asset">Wybierz inne aktywo do odebrania.</string>
 	<string name="eth_swap_settings">Ustawienia wymiany</string>

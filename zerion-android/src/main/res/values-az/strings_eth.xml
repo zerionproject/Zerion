@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Məbləğlər 8 onluq rəqəmə qədər aşağı yuvarlaqlaşdırılır. Yalnız öz Zerion pul kisələriniz qəbul edə bilər.</string>
 	<string name="eth_swap_get_price">Qiyməti al</string>
 	<string name="eth_swap_same_asset">Almaq üçün fərqli aktiv seçin.</string>
 	<string name="eth_swap_settings">Mübadilə parametrləri</string>

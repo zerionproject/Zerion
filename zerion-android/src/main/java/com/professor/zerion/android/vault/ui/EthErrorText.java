@@ -166,6 +166,8 @@ final class EthErrorText {
 				return R.string.eth_swap_error_out_of_date;
 			case DESTINATION_INVALID:
 				return R.string.eth_swap_error_destination;
+			case DESTINATION_NETWORK:
+				return R.string.eth_swap_error_destination_network;
 			case STORAGE_FAILED:
 				return R.string.eth_error_storage;
 			case REVIEW_AGAIN:

@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Gli importi sono arrotondati per difetto a 8 decimali. Solo i tuoi portafogli Zerion possono ricevere.</string>
 	<string name="eth_swap_get_price">Ottieni prezzo</string>
 	<string name="eth_swap_same_asset">Scegli un asset diverso da ricevere.</string>
 	<string name="eth_swap_settings">Impostazioni degli scambi</string>

@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Kiasi kinakatwa chini hadi desimali 8. Ni pochi zako za Zerion pekee zinazoweza kupokea.</string>
 	<string name="eth_swap_get_price">Pata bei</string>
 	<string name="eth_swap_same_asset">Chagua rasilimali tofauti ya kupokea.</string>
 	<string name="eth_swap_settings">Mipangilio ya kubadilishana</string>

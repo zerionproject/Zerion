@@ -51,6 +51,21 @@ public final class ThorSwapTestKit {
 				new BigInteger("100000000000000000"), TARGET, ThorAsset.USDT, 100);
 	}
 
+	public ThorSwapTestKit wide() {
+		net.wide();
+		return this;
+	}
+
+	public ThorSwapService.Request ethToOutside(String pool, String address) {
+		return ThorSwapService.Request.outside(rig.walletId(), ThorAsset.ETH,
+				new BigInteger("100000000000000000"), SwapAsset.parse(pool),
+				100, address);
+	}
+
+	public void unreachable() {
+		net.offline = true;
+	}
+
 	public void moveOn() {
 		net.a.height++;
 		net.b.height++;

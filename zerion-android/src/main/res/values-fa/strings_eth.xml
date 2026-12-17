@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">مبلغ‌ها تا ۸ رقم اعشار به پایین گرد می‌شوند. فقط کیف پول‌های Zerion خودتان می‌توانند دریافت کنند.</string>
 	<string name="eth_swap_get_price">گرفتن قیمت</string>
 	<string name="eth_swap_same_asset">دارایی دیگری را برای دریافت انتخاب کنید.</string>
 	<string name="eth_swap_settings">تنظیمات مبادله</string>

@@ -27,9 +27,9 @@ import com.professor.zerion.android.vault.wallet.btc.ElectrumClient;
 import com.professor.zerion.android.vault.wallet.btc.SilentPaymentCoins;
 import com.professor.zerion.android.vault.wallet.btc.SwapDepositGate;
 import com.professor.zerion.android.vault.wallet.btc.WalletCredential;
+import com.professor.zerion.android.vault.wallet.swap.SwapAsset;
 import com.professor.zerion.android.vault.wallet.swap.SwapException;
 import com.professor.zerion.android.vault.wallet.swap.SwapJournal;
-import com.professor.zerion.android.vault.wallet.swap.ThorAsset;
 import com.professor.zerion.android.vault.wallet.swap.ThorSwapService;
 
 import org.bitcoinj.crypto.MnemonicCode;
@@ -2773,8 +2773,8 @@ public class VaultViewModel extends AndroidViewModel {
 		});
 	}
 
-	public void prepareSwapDeposit(String ethWalletId, ThorAsset to,
-			long amountSat, int toleranceBps) {
+	public void prepareSwapDeposit(String ethWalletId, SwapAsset to,
+			@Nullable String outsideAddress, long amountSat, int toleranceBps) {
 		if (sending.get()) {
 			postSendBusy();
 			return;
@@ -2802,7 +2802,8 @@ public class VaultViewModel extends AndroidViewModel {
 				}
 				ThorSwapService.BitcoinReview r = s.quoteBitcoin(
 						new ThorSwapService.BitcoinRequest(w.walletId(),
-								amountSat, ethWalletId, to, toleranceBps));
+								amountSat, ethWalletId, to, toleranceBps,
+								outsideAddress));
 				double rate = r.requiredFeeRate();
 				try {
 					double[] options = w.feeOptions();

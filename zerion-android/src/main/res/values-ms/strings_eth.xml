@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Jumlah dibundarkan ke bawah kepada 8 tempat perpuluhan. Hanya dompet Zerion anda sendiri boleh menerima.</string>
 	<string name="eth_swap_get_price">Dapatkan harga</string>
 	<string name="eth_swap_same_asset">Pilih aset lain untuk diterima.</string>
 	<string name="eth_swap_settings">Tetapan pertukaran</string>

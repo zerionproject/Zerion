@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Els imports s\'arrodoneixen a la baixa a 8 decimals. Només els teus propis moneders de Zerion poden rebre.</string>
 	<string name="eth_swap_get_price">Obtén el preu</string>
 	<string name="eth_swap_same_asset">Tria un actiu diferent per rebre.</string>
 	<string name="eth_swap_settings">Configuració dels intercanvis</string>

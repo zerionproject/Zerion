@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">ပမာဏများကို ဒဿမ 8 နေရာအထိ အောက်သို့ ပိုင်းဖြတ်သည်။ သင့်ကိုယ်ပိုင် Zerion ပိုက်ဆံအိတ်များသာ လက်ခံနိုင်သည်။</string>
 	<string name="eth_swap_get_price">ဈေးနှုန်း ရယူမည်</string>
 	<string name="eth_swap_same_asset">လက်ခံရန် အခြား ပိုင်ဆိုင်မှုတစ်ခု ရွေးပါ။</string>
 	<string name="eth_swap_settings">လဲလှယ်ခြင်း ဆက်တင်များ</string>

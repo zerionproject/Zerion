@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Ar sammadoù a vez rontaet d\'an traoñ da 8 sifr goude ar skej. Ho yalc\'hoù Zerion deoc\'h hepken a c\'hall degemer.</string>
 	<string name="eth_swap_get_price">Kaout ar priz</string>
 	<string name="eth_swap_same_asset">Dibabit ur moneiz all da zegemer.</string>
 	<string name="eth_swap_settings">Arventennoù an eskemmoù</string>

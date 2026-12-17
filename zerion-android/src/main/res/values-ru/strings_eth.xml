@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Суммы округляются вниз до 8 знаков после запятой. Получать могут только ваши собственные кошельки Zerion.</string>
 	<string name="eth_swap_get_price">Узнать цену</string>
 	<string name="eth_swap_same_asset">Выберите другой актив для получения.</string>
 	<string name="eth_swap_settings">Настройки обмена</string>

@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">金额会向下舍入到 8 位小数。只有你自己的 Zerion 钱包可以接收。</string>
 	<string name="eth_swap_get_price">获取价格</string>
 	<string name="eth_swap_same_asset">请选择另一种资产来接收。</string>
 	<string name="eth_swap_settings">兑换设置</string>

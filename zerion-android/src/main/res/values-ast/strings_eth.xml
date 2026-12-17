@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Les cantidaes redondéense a la baxa a 8 decimales. Namás puen recibir les tos propies carteres de Zerion.</string>
 	<string name="eth_swap_get_price">Consiguir preciu</string>
 	<string name="eth_swap_same_asset">Escueyi un activu distintu pa recibir.</string>
 	<string name="eth_swap_settings">Configuración d\'intercambios</string>

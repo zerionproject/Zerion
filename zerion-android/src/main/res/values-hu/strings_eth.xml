@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Az összegek 8 tizedesjegyre lefelé vannak kerekítve. Csak a saját Zerion-pénztárcái fogadhatnak.</string>
 	<string name="eth_swap_get_price">Ár lekérése</string>
 	<string name="eth_swap_same_asset">Válasszon másik fogadandó eszközt.</string>
 	<string name="eth_swap_settings">Csere beállításai</string>

@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">金額は小数点以下 8 桁に切り捨てられます。受け取れるのは自分の Zerion ウォレットだけです。</string>
 	<string name="eth_swap_get_price">価格を取得</string>
 	<string name="eth_swap_same_asset">受け取る資産を別のものにしてください。</string>
 	<string name="eth_swap_settings">スワップの設定</string>

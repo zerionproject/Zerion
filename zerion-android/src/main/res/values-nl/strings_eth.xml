@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">Bedragen worden naar beneden afgerond op 8 decimalen. Alleen je eigen Zerion-portemonnees kunnen ontvangen.</string>
 	<string name="eth_swap_get_price">Prijs ophalen</string>
 	<string name="eth_swap_same_asset">Kies een ander bezit om te ontvangen.</string>
 	<string name="eth_swap_settings">Instellingen voor wisselen</string>

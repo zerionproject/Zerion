@@ -246,7 +246,6 @@
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_form_note">הסכומים מעוגלים כלפי מטה ל-8 ספרות אחרי הנקודה. רק ארנקי Zerion שלך יכולים לקבל.</string>
 	<string name="eth_swap_get_price">קבלת מחיר</string>
 	<string name="eth_swap_same_asset">יש לבחור נכס אחר לקבלה.</string>
 	<string name="eth_swap_settings">הגדרות החלפה</string>
