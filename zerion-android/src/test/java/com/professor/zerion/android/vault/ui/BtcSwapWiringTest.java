@@ -104,6 +104,55 @@ public class BtcSwapWiringTest {
 	}
 
 	@Test
+	public void theSwapFormsReadTheListAndDropAScanOnceTheWalletIsClosed()
+			throws Exception {
+		String fragment = read("VaultWalletFragment.java");
+		String launch = body(fragment, "private void launchSwapScanner(");
+		assertTrue(launch.contains("viewModel.walletSessionValid()"));
+		assertTrue(launch.contains("setExpectingChildResult()"));
+		assertTrue(launch.contains("TransferQrScannerActivity"));
+		assertTrue(launch.contains("swapScanLauncher.launch("));
+		String result = between(fragment,
+				"swapScanLauncher = registerForActivityResult(",
+				"private void launchSwapScanner(");
+		assertTrue(result.contains("swapScanChain = null"));
+		assertTrue(result.contains("!viewModel.walletSessionValid()"));
+		assertTrue(result.contains("form.scanned(chain, scanned)"));
+		assertFalse(result.contains("handleScanned("));
+		assertTrue(body(fragment, "private void closeSwapScreens()")
+				.contains("swapScanChain = null"));
+		String open = body(fragment, "private void openSwapForm(");
+		assertTrue(open.contains(
+				"swapModel.loadDestinations(swapListWallet)"));
+		assertTrue(open.contains("openWalletId"));
+		assertTrue(open.contains(
+				"viewModel.prepareSwapDeposit(ethWalletId, to,"));
+		assertTrue(body(fragment, "private void handleScanned(")
+				.contains("Bip21Request"));
+
+		String eth = read("EthWalletDetailFragment.java");
+		String ethLaunch = body(eth, "private void launchSwapScanner(");
+		assertTrue(ethLaunch.contains("walletOpen()"));
+		assertTrue(ethLaunch.contains("setExpectingChildResult()"));
+		assertTrue(ethLaunch.contains("swapScanLauncher.launch("));
+		String ethResult = between(eth, "swapScanLauncher =",
+				"public static EthWalletDetailFragment newInstance(");
+		assertTrue(ethResult.contains("swapScanChain = null"));
+		assertTrue(ethResult.contains("!walletOpen()"));
+		assertTrue(ethResult.contains("form.scanned(chain, scanned)"));
+		String ethOpen = body(eth, "private void openSwapForm()");
+		assertTrue(ethOpen.contains("swapModel.loadDestinations(walletId)"));
+		assertTrue(ethOpen.contains("!request.outside"));
+		assertTrue(eth.contains("!r.swap.outside()"));
+		String model = read("EthSwapViewModel.java");
+		assertTrue(body(model, "private void clearData()")
+				.contains("destinations.postValue(null)"));
+		String load = body(model, "void loadDestinations(");
+		assertTrue(load.contains("live(epoch)"));
+		assertFalse(load.contains("synchronized"));
+	}
+
+	@Test
 	public void preparingADepositNeverScansUnderTheWalletMonitor()
 			throws Exception {
 		String vm = read("VaultViewModel.java");

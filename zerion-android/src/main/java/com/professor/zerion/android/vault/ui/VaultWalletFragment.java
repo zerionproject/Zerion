@@ -2902,7 +2902,8 @@ public class VaultWalletFragment extends BaseFragment {
 			if (swapForm == screen) swapForm = null;
 		});
 		track(screen.dialog).show();
-		swapListWallet = targets.get(0).id;
+		String open = openWalletId;
+		swapListWallet = open == null ? targets.get(0).id : open;
 		swapModel.loadDestinations(swapListWallet);
 	}
 
