@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import javax.annotation.Nullable;
@@ -51,13 +52,15 @@ public final class ThorCrossCheck {
 		public final long heightB;
 		public final boolean lowLiquidity;
 		public final long bitcoinFeeRate;
+		public final boolean named;
+		public final int shownDecimals;
 
 		Checked(ThorClient.QuoteRequest request, ThorQuote quoteA,
 				ThorQuote quoteB, BigInteger lowerOut, BigInteger outboundFee,
 				ThorMemo memo,
 				long expiry, String vault, @Nullable EthAddress router,
 				long heightA, long heightB, boolean lowLiquidity,
-				long bitcoinFeeRate) {
+				long bitcoinFeeRate, boolean named, int shownDecimals) {
 			this.request = request;
 			this.quoteA = quoteA;
 			this.quoteB = quoteB;
@@ -71,10 +74,58 @@ public final class ThorCrossCheck {
 			this.heightB = heightB;
 			this.lowLiquidity = lowLiquidity;
 			this.bitcoinFeeRate = bitcoinFeeRate;
+			this.named = named;
+			this.shownDecimals = shownDecimals;
 		}
 	}
 
 	private ThorCrossCheck() {
+	}
+
+	public static boolean named(ThorClient.Snapshot a, ThorClient.Snapshot b) {
+		return ThorAffiliate.named(a.name, b.name, a.height, b.height);
+	}
+
+	public static void ready(ThorClient.QuoteRequest req,
+			ThorClient.Snapshot a, ThorClient.Snapshot b)
+			throws SwapException {
+		if (a.endpoint.url.equals(b.endpoint.url)
+				|| a.endpoint.sameOperator(b.endpoint)) {
+			throw fail(SwapException.Reason.NEED_TWO_SOURCES);
+		}
+		ThorPools pa = a.pools;
+		ThorPools pb = b.pools;
+		if (pa == null || pb == null) throw fail(SwapException.Reason.MALFORMED);
+		if (!req.to.supported() || req.to.own == req.from) {
+			throw fail(SwapException.Reason.UNSUPPORTED_PAIR);
+		}
+		if (req.target.chain != req.to.chainInfo()) {
+			throw fail(SwapException.Reason.DESTINATION_INVALID);
+		}
+		requireRunning(a, req.from, req.to);
+		requireRunning(b, req.from, req.to);
+		if (Math.abs(a.height - b.height) > MAX_HEIGHT_GAP) {
+			throw fail(SwapException.Reason.CHAIN_STALLED);
+		}
+		if (ThorAffiliate.byName(req.affiliate) && !named(a, b)) {
+			throw fail(SwapException.Reason.AFFILIATE_MISMATCH);
+		}
+		requirePools(pa, pb, req);
+		requireSize(req, pa, pb);
+		requireNotTheirs(req.target, a, b);
+		ThorMemo.requireRoom(req.from, req.to, req.target, req.affiliate,
+				pa.names());
+	}
+
+	static int shownDecimals(ThorPools a, ThorPools b, SwapAsset to) {
+		if (to.isRune()) return ThorAsset.THOR_DECIMALS;
+		ThorPools.Pool pa = a.get(to.pool());
+		ThorPools.Pool pb = b.get(to.pool());
+		if (pa == null || pb == null || pa.decimals != pb.decimals
+				|| pa.decimals <= 0 || pa.decimals >= ThorAsset.THOR_DECIMALS) {
+			return ThorAsset.THOR_DECIMALS;
+		}
+		return pa.decimals;
 	}
 
 	public static Checked check(ThorClient.QuoteRequest req,
@@ -101,6 +152,10 @@ public final class ThorCrossCheck {
 		requireRunning(b, req.from, req.to);
 		if (Math.abs(a.height - b.height) > MAX_HEIGHT_GAP) {
 			throw fail(SwapException.Reason.CHAIN_STALLED);
+		}
+		boolean named = named(a, b);
+		if (ThorAffiliate.byName(req.affiliate) && !named) {
+			throw fail(SwapException.Reason.AFFILIATE_MISMATCH);
 		}
 		String vault = qa.inboundAddress;
 		requireVault(a, req.from, vault);
@@ -170,7 +225,8 @@ public final class ThorCrossCheck {
 				|| qb.slippageBps > LOW_LIQUIDITY_BPS;
 		return new Checked(req, qa, qb, lower,
 				qa.feeOutbound.max(qb.feeOutbound), memo, expiry, vault, router,
-				a.height, b.height, low, bitcoinFeeRate);
+				a.height, b.height, low, bitcoinFeeRate, named,
+				shownDecimals(pa, pb, req.to));
 	}
 
 	public static void recheckBitcoin(Checked c, ThorClient.Snapshot a,
@@ -189,12 +245,27 @@ public final class ThorCrossCheck {
 			ThorClient.Snapshot a, ThorClient.Snapshot b) throws SwapException {
 		ThorInbound.Entry ia = a.inbound.get(ThorAsset.CHAIN_BTC);
 		ThorInbound.Entry ib = b.inbound.get(ThorAsset.CHAIN_BTC);
-		if (ia == null || ib == null || !vault.equals(other)
-				|| !vault.equals(ia.address) || !vault.equals(ib.address)
-				|| !BtcKeys.isValidAddress(vault)
-				|| !vault.equals(vault.trim())) {
+		if (ia == null || ib == null || !bitcoinVault(vault, a, b)
+				|| !bitcoinVault(other, a, b)) {
 			throw fail(SwapException.Reason.VAULT_UNCONFIRMED);
 		}
+	}
+
+	private static boolean bitcoinVault(String vault, ThorClient.Snapshot a,
+			ThorClient.Snapshot b) {
+		return BtcKeys.isValidAddress(vault) && vault.equals(vault.trim())
+				&& vault.equals(vault.toLowerCase(Locale.ROOT))
+				&& usable(a, ThorAsset.CHAIN_BTC, vault)
+				&& usable(b, ThorAsset.CHAIN_BTC, vault);
+	}
+
+	private static boolean usable(ThorClient.Snapshot s, String chain,
+			String vault) {
+		if (!s.vaults.isActive(chain, vault)) return false;
+		for (String key : s.vaults.keysOf(chain, vault)) {
+			if (s.mimir.compromised(key)) return false;
+		}
+		return true;
 	}
 
 	static long bitcoinFeeRate(ThorQuote qa, ThorQuote qb,
@@ -274,6 +345,9 @@ public final class ThorCrossCheck {
 	public static void recheck(Checked c, ThorClient.Snapshot a,
 			ThorClient.Snapshot b, long nowSec) throws SwapException {
 		ThorClient.QuoteRequest req = c.request;
+		if (namedNow(req, a, b) != ThorAffiliate.byName(req.affiliate)) {
+			throw fail(SwapException.Reason.REVIEW_AGAIN);
+		}
 		requireRunning(a, req.from, req.to);
 		requireRunning(b, req.from, req.to);
 		if (a.height <= c.heightA || b.height <= c.heightB
@@ -304,6 +378,17 @@ public final class ThorCrossCheck {
 				pb.names()) != 1)) {
 			throw fail(SwapException.Reason.MEMO_MISMATCH);
 		}
+	}
+
+	private static boolean namedNow(ThorClient.QuoteRequest req,
+			ThorClient.Snapshot a, ThorClient.Snapshot b) {
+		if (!named(a, b)) return false;
+		if (req.from.onEthereum()) return true;
+		ThorPools pools = a.pools;
+		ThorAffiliate.Fee fee = ThorAffiliate.forSwap(
+				ThorAffiliate.Route.THORCHAIN, req.from, true);
+		return pools != null && fee != null && ThorMemo.fits(req.from, req.to,
+				req.target, fee, pools.names());
 	}
 
 	static void requireRunning(ThorClient.Snapshot s, ThorAsset from,
@@ -342,7 +427,7 @@ public final class ThorCrossCheck {
 
 	private static void requireVault(ThorClient.Snapshot s, ThorAsset from,
 			String vault) throws SwapException {
-		if (!s.vaults.isActive(from.chain, vault)) {
+		if (!usable(s, from.chain, vault)) {
 			throw fail(SwapException.Reason.VAULT_UNCONFIRMED);
 		}
 	}

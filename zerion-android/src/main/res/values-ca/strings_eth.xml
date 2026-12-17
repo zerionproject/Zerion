@@ -322,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">A quin moneder de Bitcoin vols rebre?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Al moneder: tria un moneder de Bitcoin</string>
-	<string name="eth_swap_open_ethereum">Obre primer els teus moneders d\'Ethereum i després torna per fer l\'intercanvi.</string>
 	<string name="eth_swap_error_fee_rate">La comissió de la xarxa Bitcoin ha pujat. Obtén un preu nou.</string>
 	<string name="eth_swap_review_memo">Instrucció d\'intercanvi, escrita al dipòsit</string>
 	<string name="eth_swap_review_btc_fee">Comissió de la xarxa Bitcoin</string>

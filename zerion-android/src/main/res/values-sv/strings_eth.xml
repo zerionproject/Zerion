@@ -322,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Vilken Bitcoin-plånbok ska ta emot?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Till plånbok: välj en Bitcoin-plånbok</string>
-	<string name="eth_swap_open_ethereum">Öppna dina Ethereum-plånböcker först och kom sedan tillbaka för att växla.</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin-nätverksavgiften har gått upp. Hämta ett nytt pris.</string>
 	<string name="eth_swap_review_memo">Växlingsinstruktion, skriven i insättningen</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin-nätverksavgift</string>

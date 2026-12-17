@@ -112,10 +112,10 @@ public class EthSwapViewModelTest {
 
 	@Test
 	public void theListOfAssetsIsReadOnRequestAndDroppedOnLock() {
-		vm.loadDestinations(kit.rig.walletId());
+		long first = vm.loadDestinations(kit.rig.walletId());
 		assertEquals(0, kit.requests());
 		drain();
-		EthSwapViewModel.Destinations d = taken(vm.getDestinations());
+		EthSwapViewModel.Destinations d = vm.getDestinations().getValue();
 		assertNotNull(d);
 		assertEquals(kit.rig.walletId(), d.walletId);
 		List<SwapAsset> assets = d.assets;
@@ -126,12 +126,16 @@ public class EthSwapViewModelTest {
 		assertTrue(assets.get(4).isRune());
 		assertTrue(kit.requests() > 0);
 
+		assertEquals(first, d.request);
+
 		kit.unreachable();
-		vm.loadDestinations(kit.rig.walletId());
+		long second = vm.loadDestinations(kit.rig.walletId());
 		drain();
-		EthSwapViewModel.Destinations failed = taken(vm.getDestinations());
+		EthSwapViewModel.Destinations failed = vm.getDestinations().getValue();
 		assertNotNull(failed);
 		assertNull(failed.assets);
+		assertEquals(second, failed.request);
+		assertTrue(second != first);
 
 		vm.loadDestinations(kit.rig.walletId());
 		kit.rig.lock();

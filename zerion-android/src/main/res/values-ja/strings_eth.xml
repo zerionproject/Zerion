@@ -322,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">どの Bitcoin ウォレットで受け取りますか？</string>
 	<string name="eth_swap_pick_bitcoin_wallet">受け取るウォレット：Bitcoin ウォレットを選択</string>
-	<string name="eth_swap_open_ethereum">先に Ethereum ウォレットを開いてから、スワップに戻ってください。</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin のネットワーク手数料が上がりました。新しい価格を取得してください。</string>
 	<string name="eth_swap_review_memo">入金に書き込まれるスワップの指示</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin ネットワーク手数料</string>

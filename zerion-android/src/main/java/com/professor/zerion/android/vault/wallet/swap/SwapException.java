@@ -34,7 +34,9 @@ public final class SwapException extends Exception {
 		REVIEW_AGAIN,
 		EXPIRY_TOO_FAR,
 		JOURNAL_FULL,
-		FEE_RATE_TOO_LOW
+		FEE_RATE_TOO_LOW,
+		DESTINATION_CONTRACT,
+		REFUSED
 	}
 
 	private final Reason reason;

@@ -322,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">U koji Bitcoin novčanik primaš?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">U novčanik: izaberi Bitcoin novčanik</string>
-	<string name="eth_swap_open_ethereum">Prvo otvori svoje Ethereum novčanike, pa se vrati da zameniš.</string>
 	<string name="eth_swap_error_fee_rate">Mrežna provizija za Bitcoin je porasla. Preuzmi novu cenu.</string>
 	<string name="eth_swap_review_memo">Uputstvo za zamenu, upisano u depozit</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin mrežna provizija</string>

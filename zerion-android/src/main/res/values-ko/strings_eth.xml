@@ -322,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">어느 Bitcoin 지갑으로 받을까요?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">받을 지갑: Bitcoin 지갑을 선택하세요</string>
-	<string name="eth_swap_open_ethereum">먼저 Ethereum 지갑을 연 다음, 다시 돌아와 스왑하세요.</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin 네트워크 수수료가 올랐습니다. 새 가격을 받으세요.</string>
 	<string name="eth_swap_review_memo">입금에 기록되는 스왑 지시문</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin 네트워크 수수료</string>

@@ -168,6 +168,10 @@ final class EthErrorText {
 				return R.string.eth_swap_error_destination;
 			case DESTINATION_NETWORK:
 				return R.string.eth_swap_error_destination_network;
+			case DESTINATION_CONTRACT:
+				return R.string.eth_swap_error_destination_contract;
+			case REFUSED:
+				return R.string.eth_swap_error_refused;
 			case STORAGE_FAILED:
 				return R.string.eth_error_storage;
 			case REVIEW_AGAIN:

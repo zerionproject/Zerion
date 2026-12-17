@@ -1,5 +1,6 @@
 package com.professor.zerion.android.vault.ui;
 
+import android.app.Dialog;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,7 +10,10 @@ import android.widget.TextView;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
+import com.professor.zerion.android.security.SecureDialogs;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.btc.BtcDepositPlans;
+import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.swap.SwapAddressKit;
 import com.professor.zerion.android.vault.wallet.swap.SwapAsset;
 import com.professor.zerion.android.vault.wallet.swap.SwapChain;
@@ -32,7 +36,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.FragmentActivity;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -72,6 +78,8 @@ public class EthSwapScreensTest {
 	private static final class Asked implements EthSwapScreens.FormHost {
 		final List<ThorSwapService.Request> requests = new ArrayList<>();
 		final List<SwapChain> scans = new ArrayList<>();
+		final List<Dialog> tracked = new ArrayList<>();
+		final List<String> checked = new ArrayList<>();
 
 		@Override
 		public void quote(ThorSwapService.Request request) {
@@ -81,6 +89,16 @@ public class EthSwapScreensTest {
 		@Override
 		public void scan(SwapChain chain) {
 			scans.add(chain);
+		}
+
+		@Override
+		public void track(Dialog dialog) {
+			tracked.add(dialog);
+		}
+
+		@Override
+		public void caseChecked(SwapChain chain, String entered) {
+			checked.add(chain.id() + ":" + entered);
 		}
 	}
 
@@ -102,6 +120,19 @@ public class EthSwapScreensTest {
 		@Override
 		public void scan(SwapChain chain) {
 			scans.add(chain);
+		}
+
+		final List<Dialog> tracked = new ArrayList<>();
+		final List<String> checked = new ArrayList<>();
+
+		@Override
+		public void track(Dialog dialog) {
+			tracked.add(dialog);
+		}
+
+		@Override
+		public void caseChecked(SwapChain chain, String entered) {
+			checked.add(chain.id() + ":" + entered);
 		}
 	}
 
@@ -446,15 +477,19 @@ public class EthSwapScreensTest {
 		f.dialog.dismiss();
 	}
 
+	private static void clip(FragmentActivity a, String text) {
+		android.content.ClipboardManager cm = (android.content.ClipboardManager)
+				a.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+		cm.setPrimaryClip(android.content.ClipData.newPlainText("x", text));
+	}
+
 	@Test
 	public void anAppAssetCanGoToAnotherAddressAndNothingIsPastedUnasked()
 			throws Exception {
 		FragmentActivity a = host();
 		Asked asked = new Asked();
 		String evm = SwapAddressKit.sample(SwapChain.ETH);
-		android.content.ClipboardManager cm = (android.content.ClipboardManager)
-				a.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
-		cm.setPrimaryClip(android.content.ClipData.newPlainText("x", evm));
+		clip(a, evm);
 		EthSwapScreens.Form f = form(a, asked);
 		View root = f.screen.root;
 		EditText address = root.findViewById(R.id.eth_swap_address);
@@ -469,15 +504,320 @@ public class EthSwapScreensTest {
 		idle();
 		assertEquals(evm, address.getText().toString());
 		type(root, R.id.eth_swap_amount, "0.1");
-		root.getRootView().findViewById(R.id.vt_frame_primary).performClick();
+		View primary = root.getRootView().findViewById(R.id.vt_frame_primary);
+		primary.performClick();
 		idle();
+		assertTrue(asked.requests.isEmpty());
+		assertEquals(1, asked.tracked.size());
+		AlertDialog question = (AlertDialog) asked.tracked.get(0);
+		assertTrue(question.isShowing());
+		assertTrue(SecureDialogs.isProtected(question.getWindow()));
+		assertEquals(a.getString(R.string.eth_confirm_no_checksum_body,
+				EthText.grouped(EthAddress.parse(evm))),
+				((TextView) question.findViewById(android.R.id.message))
+						.getText().toString());
+		question.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+		idle();
+		assertTrue(asked.requests.isEmpty());
+		assertTrue(asked.checked.isEmpty());
+		primary.performClick();
+		idle();
+		assertEquals(2, asked.tracked.size());
+		((AlertDialog) asked.tracked.get(1)).getButton(
+				AlertDialog.BUTTON_POSITIVE).performClick();
+		idle();
+		assertEquals(Collections.singletonList("ETH:" + evm), asked.checked);
 		assertEquals(1, asked.requests.size());
 		ThorSwapService.Request r = asked.requests.get(0);
 		assertTrue(r.outside);
 		assertEquals(ThorAsset.DAI, r.to.own);
-		assertEquals(evm.toLowerCase(java.util.Locale.ROOT), r.destination);
+		assertEquals(evm, r.destination);
 		assertEquals("", r.toWalletId);
+
+		String upper = "0x" + evm.substring(2).toUpperCase(Locale.ROOT);
+		assertFalse(upper.equals(evm));
+		type(root, R.id.eth_swap_address, upper);
+		primary.performClick();
+		idle();
+		assertEquals(3, asked.tracked.size());
+		assertEquals(1, asked.requests.size());
+		((AlertDialog) asked.tracked.get(2)).getButton(
+				AlertDialog.BUTTON_NEGATIVE).performClick();
+		idle();
+		assertEquals(1, asked.requests.size());
+		assertEquals(1, asked.checked.size());
+
+		String checksummed = EthAddress.parse(evm).toChecksumString();
+		assertFalse(checksummed.equals(evm));
+		type(root, R.id.eth_swap_address, checksummed);
+		primary.performClick();
+		idle();
+		assertEquals(3, asked.tracked.size());
+		assertEquals(1, asked.checked.size());
+		assertEquals(2, asked.requests.size());
+		assertEquals(checksummed, asked.requests.get(1).destination);
 		f.dialog.dismiss();
+	}
+
+	@Test
+	public void bitcoinToAnAddressWithoutAChecksumAsksFirstToo()
+			throws Exception {
+		FragmentActivity a = host();
+		AskedBitcoin asked = new AskedBitcoin();
+		EthSwapScreens.Form f = EthSwapScreens.openBitcoinForm(a,
+				Collections.singletonList(new VaultViewModel.SwapTarget("w1",
+						"First", false, Collections.singletonList(ETH))),
+				5_000_000L, asked);
+		f.dialog.show();
+		idle();
+		View root = f.screen.root;
+		f.offered(wideList());
+		f.receiver.select(SwapAsset.parse("AVAX.AVAX"));
+		idle();
+		String evm = SwapAddressKit.sample(SwapChain.AVAX);
+		type(root, R.id.eth_swap_address, evm);
+		type(root, R.id.eth_swap_amount, "0.01");
+		View primary = root.getRootView().findViewById(R.id.vt_frame_primary);
+		primary.performClick();
+		idle();
+		assertTrue(asked.wallets.isEmpty());
+		assertEquals(1, asked.tracked.size());
+		AlertDialog question = (AlertDialog) asked.tracked.get(0);
+		assertTrue(SecureDialogs.isProtected(question.getWindow()));
+		question.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+		idle();
+		assertEquals(Collections.singletonList("AVAX:" + evm), asked.checked);
+		assertEquals(Collections.singletonList("w1"), asked.wallets);
+		assertEquals(Collections.singletonList(evm), asked.addresses);
+		f.receiver.select(SwapAsset.of(ThorAsset.ETH));
+		idle();
+		primary.performClick();
+		idle();
+		assertEquals(1, asked.tracked.size());
+		assertEquals(2, asked.wallets.size());
+		assertNull(asked.addresses.get(1));
+		f.dialog.dismiss();
+	}
+
+	@Test
+	public void pastedTextIsReadLikeAScannedCodeAndNeverCut() throws Exception {
+		FragmentActivity a = host();
+		Asked asked = new Asked();
+		EthSwapScreens.Form f = form(a, asked);
+		View root = f.screen.root;
+		f.offered(wideList());
+		f.receiver.select(SwapAsset.parse("DOGE.DOGE"));
+		idle();
+		EditText address = root.findViewById(R.id.eth_swap_address);
+		View paste = root.findViewById(R.id.eth_swap_address_paste);
+		String doge = SwapAddressKit.sample(SwapChain.DOGE);
+		clip(a, "  dogecoin:" + doge + "?amount=5\n");
+		paste.performClick();
+		idle();
+		assertEquals(doge, address.getText().toString());
+		assertEquals("", ((EditText) root.findViewById(R.id.eth_swap_amount))
+				.getText().toString());
+		address.setText("");
+		clip(a, "dogecoin:" + doge + "?d%74=77");
+		paste.performClick();
+		idle();
+		assertEquals("", address.getText().toString());
+		assertEquals(a.getString(R.string.eth_swap_paste_needs_tag),
+				ShadowToast.getTextOfLatestToast());
+		clip(a, "litecoin:" + SwapAddressKit.sample(SwapChain.LTC));
+		paste.performClick();
+		idle();
+		assertEquals("", address.getText().toString());
+		assertEquals(a.getString(R.string.eth_swap_paste_not_address,
+				"Dogecoin"), ShadowToast.getTextOfLatestToast());
+		StringBuilder longText = new StringBuilder(doge);
+		while (longText.length() <= 1024) longText.append(' ').append(doge);
+		ShadowToast.reset();
+		clip(a, longText.toString());
+		paste.performClick();
+		idle();
+		assertEquals("", address.getText().toString());
+		assertEquals(a.getString(R.string.eth_swap_paste_not_address,
+				"Dogecoin"), ShadowToast.getTextOfLatestToast());
+		StringBuilder padded = new StringBuilder(doge);
+		while (padded.length() <= 1024) padded.append("?x=1");
+		ShadowToast.reset();
+		clip(a, "dogecoin:" + padded);
+		paste.performClick();
+		idle();
+		assertEquals("", address.getText().toString());
+		assertEquals(a.getString(R.string.eth_swap_paste_not_address,
+				"Dogecoin"), ShadowToast.getTextOfLatestToast());
+		clip(a, doge);
+		paste.performClick();
+		idle();
+		assertEquals(doge, address.getText().toString());
+		assertTrue(asked.requests.isEmpty());
+		f.dialog.dismiss();
+	}
+
+	@Test
+	public void theAssetListAndTheWalletChooserAreTrackedAndBlockScreenshots()
+			throws Exception {
+		FragmentActivity a = host();
+		Asked asked = new Asked();
+		EthSwapScreens.Form f = form(a, asked);
+		View root = f.screen.root;
+		root.findViewById(R.id.eth_swap_to_asset).performClick();
+		idle();
+		assertEquals(1, asked.tracked.size());
+		Dialog picker = asked.tracked.get(0);
+		assertTrue(picker.isShowing());
+		assertTrue(picker == ShadowDialog.getLatestDialog());
+		assertTrue(SecureDialogs.isProtected(picker.getWindow()));
+		picker.dismiss();
+		root.findViewById(R.id.eth_swap_to_wallet).performClick();
+		idle();
+		assertEquals(2, asked.tracked.size());
+		Dialog chooser = asked.tracked.get(1);
+		assertTrue(chooser.isShowing());
+		assertTrue(SecureDialogs.isProtected(chooser.getWindow()));
+		String names = allText(chooser.getWindow().getDecorView());
+		assertTrue(names, names.contains("Own"));
+		for (Dialog d : asked.tracked) d.dismiss();
+		idle();
+		assertFalse(chooser.isShowing());
+		f.dialog.dismiss();
+
+		AskedBitcoin bitcoin = new AskedBitcoin();
+		EthSwapScreens.Form b = EthSwapScreens.openBitcoinForm(a,
+				Arrays.asList(new VaultViewModel.SwapTarget("w1", "First",
+								false, Collections.singletonList(ETH)),
+						new VaultViewModel.SwapTarget("w2", "Second", false,
+								Arrays.asList(ETH, USDT))), 5_000_000L, bitcoin);
+		b.dialog.show();
+		idle();
+		b.screen.root.findViewById(R.id.eth_swap_to_asset).performClick();
+		idle();
+		b.screen.root.findViewById(R.id.eth_swap_to_wallet).performClick();
+		idle();
+		assertEquals(2, bitcoin.tracked.size());
+		for (Dialog d : bitcoin.tracked) {
+			assertTrue(d.isShowing());
+			assertTrue(SecureDialogs.isProtected(d.getWindow()));
+		}
+		String keepers = allText(bitcoin.tracked.get(1).getWindow()
+				.getDecorView());
+		assertTrue(keepers, keepers.contains("Second"));
+		for (Dialog d : bitcoin.tracked) d.dismiss();
+		b.dialog.dismiss();
+	}
+
+	@Test
+	public void twoPoolsWithTheSameNetworkAndSymbolAreToldApartByTheirContract()
+			throws Exception {
+		FragmentActivity a = host();
+		Asked asked = new Asked();
+		EthSwapScreens.Form f = form(a, asked);
+		View root = f.screen.root;
+		String known = "BSC.USDT-0X55D398326F99059FF775485246999027B3197955";
+		String twin = "BSC.USDT-0X1111111111111111111111111111111111111111";
+		List<SwapAsset> list = new ArrayList<>(wideList());
+		list.add(SwapAsset.parse(twin));
+		f.offered(list);
+		idle();
+		root.findViewById(R.id.eth_swap_to_asset).performClick();
+		idle();
+		Dialog picker = ShadowDialog.getLatestDialog();
+		ViewGroup rows = picker.findViewById(R.id.eth_swap_asset_list);
+		((EditText) picker.findViewById(R.id.eth_swap_filter)).setText("usdt");
+		idle();
+		List<String> ids = new ArrayList<>();
+		View twinRow = null;
+		for (int i = 0; i < rows.getChildCount(); i++) {
+			View row = rows.getChildAt(i);
+			TextView id = row.findViewById(R.id.eth_swap_asset_id);
+			TextView name = row.findViewById(R.id.eth_swap_asset_name);
+			if (!name.getText().toString().equals(a.getString(
+					R.string.eth_swap_asset_on_chain, "USDT",
+					"BNB Smart Chain"))) {
+				continue;
+			}
+			assertEquals(View.VISIBLE, id.getVisibility());
+			assertNull(id.getEllipsize());
+			ids.add(id.getText().toString());
+			if (id.getText().toString().equals(twin)) twinRow = row;
+		}
+		assertEquals(Arrays.asList(known, twin), ids);
+		assertNotNull(twinRow);
+		twinRow.performClick();
+		idle();
+		assertEquals(twin, f.receiver.asset().pool());
+		TextView shown = root.findViewById(R.id.eth_swap_to_asset_id);
+		assertEquals(View.VISIBLE, shown.getVisibility());
+		assertEquals(twin, shown.getText().toString());
+		String bsc = EthAddress.parse(SwapAddressKit.sample(SwapChain.BSC))
+				.toChecksumString();
+		type(root, R.id.eth_swap_address, bsc);
+		type(root, R.id.eth_swap_amount, "0.1");
+		root.getRootView().findViewById(R.id.vt_frame_primary).performClick();
+		idle();
+		assertEquals(1, asked.requests.size());
+		assertEquals(twin, asked.requests.get(0).to.pool());
+		f.dialog.dismiss();
+	}
+
+	@Test
+	public void aScanOrAListReachesOnlyTheOpenFormThatAskedWhileTheWalletIsOpen() {
+		FragmentActivity a = host();
+		EthSwapScreens.Form first = form(a, new Asked());
+		EthSwapScreens.Form second = form(a, new Asked());
+		EthSwapScreens.Form silent = form(a, new Asked());
+		first.asked(7L);
+		second.asked(8L);
+		EthSwapViewModel.Destinations forFirst =
+				new EthSwapViewModel.Destinations(7L, "w1", wideList());
+		EthSwapViewModel.Destinations forSecond =
+				new EthSwapViewModel.Destinations(8L, "btc-1", null);
+		EthSwapViewModel.Destinations unasked =
+				new EthSwapViewModel.Destinations(EthSwapScreens.NO_REQUEST,
+						"w1", wideList());
+		assertTrue(EthSwapScreens.takesList(forFirst, first, true));
+		assertFalse(EthSwapScreens.takesList(forFirst, second, true));
+		assertTrue(EthSwapScreens.takesList(forSecond, second, true));
+		assertFalse(EthSwapScreens.takesList(forSecond, first, true));
+		assertFalse(EthSwapScreens.takesList(forFirst, silent, true));
+		assertFalse(EthSwapScreens.takesList(unasked, silent, true));
+		assertFalse(EthSwapScreens.takesList(forFirst, first, false));
+		assertFalse(EthSwapScreens.takesList(null, first, true));
+		assertFalse(EthSwapScreens.takesList(forFirst, null, true));
+		first.asked(9L);
+		assertFalse(EthSwapScreens.takesList(forFirst, first, true));
+		first.asked(7L);
+		first.dialog.dismiss();
+		idle();
+		assertFalse(EthSwapScreens.takesList(forFirst, first, true));
+
+		int ok = android.app.Activity.RESULT_OK;
+		assertTrue(EthSwapScreens.takesScan(SwapChain.DOGE, ok, "x", second,
+				true));
+		assertFalse(EthSwapScreens.takesScan(SwapChain.DOGE, ok, "x", second,
+				false));
+		assertFalse(EthSwapScreens.takesScan(null, ok, "x", second, true));
+		assertFalse(EthSwapScreens.takesScan(SwapChain.DOGE,
+				android.app.Activity.RESULT_CANCELED, "x", second, true));
+		assertFalse(EthSwapScreens.takesScan(SwapChain.DOGE, ok, null, second,
+				true));
+		assertFalse(EthSwapScreens.takesScan(SwapChain.DOGE, ok, "x", null,
+				true));
+		second.dialog.dismiss();
+		idle();
+		assertFalse(EthSwapScreens.takesScan(SwapChain.DOGE, ok, "x", second,
+				true));
+		silent.dialog.dismiss();
+
+		List<VaultViewModel.SwapTarget> targets = Arrays.asList(
+				new VaultViewModel.SwapTarget("w1", "First", false,
+						Collections.singletonList(ETH)),
+				new VaultViewModel.SwapTarget("w2", "Second", false,
+						Collections.singletonList(ETH)));
+		assertEquals("btc-1", EthSwapScreens.listWallet("btc-1", targets));
+		assertEquals("w1", EthSwapScreens.listWallet(null, targets));
 	}
 
 	@Test
@@ -568,35 +908,84 @@ public class EthSwapScreensTest {
 		f.dialog.dismiss();
 	}
 
-	@Test
-	public void reviewOfAnOutsideSwapShowsTheWholeAddressAndTheWarning()
-			throws Exception {
+	private static View reviewRoot(EthSwapScreens.Review screen) {
+		return screen.dialog.findViewById(R.id.eth_swap_review_rows)
+				.getRootView();
+	}
+
+	private static void showsTheWholeAddress(EthSwapScreens.Review screen,
+			String address, boolean rightToLeft) {
+		View root = reviewRoot(screen);
+		TextView t = root.findViewById(R.id.eth_swap_review_destination);
+		assertEquals(address, t.getText().toString());
+		assertEquals(View.VISIBLE, t.getVisibility());
+		assertNull(t.getEllipsize());
+		assertFalse(t.isSingleLine());
+		assertTrue(t.getMaxLines() == -1
+				|| t.getMaxLines() == Integer.MAX_VALUE);
+		assertTrue(t.getMaxEms() == -1 || t.getMaxEms() == Integer.MAX_VALUE);
+		assertEquals(0, t.getFilters().length);
+		assertTrue(allText(root).contains(address + "\n"));
+		root.measure(View.MeasureSpec.makeMeasureSpec(320,
+				View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0,
+				View.MeasureSpec.UNSPECIFIED));
+		root.layout(0, 0, root.getMeasuredWidth(), root.getMeasuredHeight());
+		assertNotNull(t.getLayout());
+		assertEquals(address, t.getLayout().getText().toString());
+		assertEquals(0, t.getLayout().getEllipsisCount(
+				t.getLayout().getLineCount() - 1));
+		assertEquals(rightToLeft ? View.LAYOUT_DIRECTION_RTL
+				: View.LAYOUT_DIRECTION_LTR, t.getLayoutDirection());
+	}
+
+	private static boolean shown(EthSwapScreens.Review screen, int id) {
+		return reviewRoot(screen).findViewById(id).getVisibility()
+				== View.VISIBLE;
+	}
+
+	private static EthSwapScreens.Review open(FragmentActivity a,
+			ThorSwapService.Review r) {
+		EthSwapScreens.Review screen = EthSwapScreens.openReview(a, r, false,
+				true, new Recorder());
+		screen.dialog.show();
+		idle();
+		return screen;
+	}
+
+	private static EthSwapScreens.Review open(FragmentActivity a,
+			ThorSwapService.BitcoinReview b) {
+		VaultViewModel.BtcSwapReview r = new VaultViewModel.BtcSwapReview(b,
+				BtcDepositPlans.plan(b.swap.vault, 1_000_000L, 2_000L,
+						b.memoBytes(), b.swap.fingerprint()));
+		EthSwapScreens.Review screen = EthSwapScreens.openBitcoinReview(a, r,
+				true, new Recorder());
+		screen.dialog.show();
+		idle();
+		return screen;
+	}
+
+	private static void outsideReviews(boolean rightToLeft) throws Exception {
+		FragmentActivity a = host();
+		assertEquals(rightToLeft, a.getResources().getConfiguration()
+				.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL);
 		ThorSwapTestKit kit = new ThorSwapTestKit().wide();
 		String tron = SwapAddressKit.sample(SwapChain.TRON);
 		String pool = "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T";
 		ThorSwapService.Review r = kit.service.quote(kit.ethToOutside(pool,
 				tron));
 		assertTrue(r.swap.outside());
-		FragmentActivity a = host();
-		EthSwapScreens.Review screen = EthSwapScreens.openReview(a, r, false,
-				true, new Recorder());
-		screen.dialog.show();
-		idle();
-		View root = screen.dialog.findViewById(R.id.eth_swap_review_rows)
-				.getRootView();
+		EthSwapScreens.Review screen = open(a, r);
+		View root = reviewRoot(screen);
 		String text = allText(root);
 		assertTrue(text, text.contains(a.getString(
 				R.string.eth_swap_asset_on_chain, "USDT", "Tron")));
 		assertTrue(text, text.contains(r.swap.to.pool()));
-		assertTrue(text, text.contains(tron + "\n"));
-		assertEquals(tron, ((TextView) root.findViewById(
-				R.id.eth_swap_review_destination)).getText().toString());
-		assertNull(((TextView) root.findViewById(
-				R.id.eth_swap_review_destination)).getEllipsize());
+		showsTheWholeAddress(screen, tron, rightToLeft);
 		assertTrue(text, text.contains(a.getString(
 				R.string.eth_swap_review_to_outside)));
 		assertTrue(text, text.contains(a.getString(
 				R.string.eth_swap_review_outside_warning)));
+		assertFalse(shown(screen, R.id.eth_swap_review_contract_note));
 		String receive = ((TextView) root.findViewById(
 				R.id.eth_swap_review_receive)).getText().toString();
 		assertTrue(receive, receive.endsWith(" USDT"));
@@ -604,23 +993,178 @@ public class EthSwapScreensTest {
 				receive.indexOf(' ')).length());
 		screen.close();
 
+		String longest = SwapAddressKit.witness("bc", 0,
+				SwapAddressKit.bytes(32, 7));
+		assertEquals(62, longest.length());
+		EthSwapScreens.Review toBitcoin = open(a, kit.service.quote(
+				kit.ethToOutside("BTC.BTC", longest)));
+		showsTheWholeAddress(toBitcoin, longest, rightToLeft);
+		assertTrue(shown(toBitcoin, R.id.eth_swap_review_outside));
+		toBitcoin.close();
+
+		String solana = null;
+		for (int i = 0; i < 50 && solana == null; i++) {
+			String candidate = SwapAddressKit.solana(
+					SwapAddressKit.solanaKey(700 + i));
+			if (candidate.length() == 44) solana = candidate;
+		}
+		assertNotNull(solana);
+		EthSwapScreens.Review toSolana = open(a, kit.service.quote(
+				kit.ethToOutside("SOL.SOL", solana)));
+		showsTheWholeAddress(toSolana, solana, rightToLeft);
+		toSolana.close();
+
+		ThorSwapService.BitcoinReview fromBitcoin = kit.service.quoteBitcoin(
+				kit.bitcoinToOutside("SOL.SOL", solana));
+		assertNull(fromBitcoin.swap.affiliate);
+		EthSwapScreens.Review bitcoin = open(a, fromBitcoin);
+		showsTheWholeAddress(bitcoin, solana, rightToLeft);
+		String bitcoinText = allText(reviewRoot(bitcoin));
+		assertTrue(bitcoinText, bitcoinText.contains(a.getString(
+				R.string.eth_swap_review_outside_warning)));
+		assertTrue(bitcoinText, bitcoinText.contains(a.getString(
+				R.string.eth_swap_review_to_outside)));
+		assertTrue(bitcoinText, bitcoinText.contains(a.getString(
+				R.string.eth_swap_review_fee_none) + "\n"));
+		assertFalse(bitcoinText.contains("(0.5%)"));
+		assertTrue(bitcoinText, bitcoinText.contains(
+				new String(fromBitcoin.memoBytes(), "US-ASCII")));
+		assertFalse(shown(bitcoin, R.id.eth_swap_review_contract_note));
+		bitcoin.close();
+
 		ThorSwapTestKit plain = new ThorSwapTestKit();
-		EthSwapScreens.Review own = EthSwapScreens.openReview(a,
-				plain.service.quote(plain.ethToUsdt()), false, true,
-				new Recorder());
-		own.dialog.show();
-		idle();
-		View ownRoot = own.dialog.findViewById(R.id.eth_swap_review_rows)
-				.getRootView();
-		String ownText = allText(ownRoot);
+		EthSwapScreens.Review own = open(a,
+				plain.service.quote(plain.ethToUsdt()));
+		String ownText = allText(reviewRoot(own));
 		assertFalse(ownText.contains(a.getString(
 				R.string.eth_swap_review_outside_warning)));
 		assertFalse(ownText.contains(a.getString(
 				R.string.eth_swap_review_to_outside)));
+		assertFalse(ownText.contains(a.getString(
+				R.string.eth_swap_review_contract_note)));
+		assertFalse(ownText.contains(a.getString(
+				R.string.eth_swap_review_fee_none)));
 		assertTrue(ownText.contains(a.getString(
 				R.string.eth_swap_asset_on_chain, "USDT", "Ethereum")));
 		assertTrue(ownText.contains(ThorAsset.USDT.pool()));
 		own.close();
+	}
+
+	@Test
+	public void reviewOfAnOutsideSwapShowsTheWholeAddressAndTheWarning()
+			throws Exception {
+		outsideReviews(false);
+	}
+
+	@Test
+	@Config(sdk = 29, qualifiers = "ar")
+	public void reviewOfAnOutsideSwapShowsTheWholeAddressRightToLeft()
+			throws Exception {
+		outsideReviews(true);
+	}
+
+	@Test
+	public void theReviewSaysWhenAnAddressCouldNotBeCheckedForContractCode()
+			throws Exception {
+		FragmentActivity a = host();
+		ThorSwapTestKit kit = new ThorSwapTestKit().wide();
+		String note = a.getString(R.string.eth_swap_review_contract_note);
+		String[][] unread = {{"BSC.BNB", "BSC"}, {"AVAX.AVAX", "AVAX"},
+				{"BASE.ETH", "BASE"}, {"BSC.USDT-0X55D398326F99059FF775485246999027B3197955", "BSC"}};
+		for (String[] u : unread) {
+			SwapChain chain = SwapChain.valueOf(u[1]);
+			String address = EthAddress.parse(SwapAddressKit.sample(chain))
+					.toChecksumString();
+			ThorSwapService.Review r = kit.service.quote(
+					kit.ethToOutside(u[0], address));
+			assertTrue(EthSwapScreens.codeUnread(r.swap));
+			EthSwapScreens.Review screen = open(a, r);
+			assertTrue(u[0], shown(screen, R.id.eth_swap_review_contract_note));
+			assertTrue(u[0], shown(screen, R.id.eth_swap_review_outside));
+			assertTrue(allText(reviewRoot(screen)).contains(note));
+			screen.close();
+		}
+		String ethereum = EthAddress.parse(SwapAddressKit.sample(
+				SwapChain.ETH, 0x61)).toChecksumString();
+		ThorSwapService.Review read = kit.service.quote(kit.ethToOutside(
+				ThorAsset.USDT.pool(), ethereum));
+		assertTrue(read.swap.outside());
+		assertFalse(EthSwapScreens.codeUnread(read.swap));
+		EthSwapScreens.Review readScreen = open(a, read);
+		assertFalse(shown(readScreen, R.id.eth_swap_review_contract_note));
+		assertTrue(shown(readScreen, R.id.eth_swap_review_outside));
+		readScreen.close();
+
+		ThorSwapService.BitcoinReview fromBitcoin = kit.service.quoteBitcoin(
+				kit.bitcoinToOutside(ThorAsset.ETH.pool(), ethereum));
+		assertTrue(fromBitcoin.swap.outside());
+		assertTrue(EthSwapScreens.codeUnread(fromBitcoin.swap));
+		EthSwapScreens.Review bitcoin = open(a, fromBitcoin);
+		assertTrue(shown(bitcoin, R.id.eth_swap_review_contract_note));
+		assertTrue(allText(reviewRoot(bitcoin)).contains(note));
+		bitcoin.close();
+
+		ThorSwapService.BitcoinReview toDoge = kit.service.quoteBitcoin(
+				kit.bitcoinToOutside("DOGE.DOGE",
+						SwapAddressKit.sample(SwapChain.DOGE)));
+		assertFalse(EthSwapScreens.codeUnread(toDoge.swap));
+		assertNotNull(toDoge.swap.affiliate);
+		EthSwapScreens.Review doge = open(a, toDoge);
+		assertFalse(shown(doge, R.id.eth_swap_review_contract_note));
+		String dogeText = allText(reviewRoot(doge));
+		assertTrue(dogeText, dogeText.contains("1.50000000 DOGE (0.5%)"));
+		assertFalse(dogeText.contains(a.getString(
+				R.string.eth_swap_review_fee_none)));
+		doge.close();
+	}
+
+	@Test
+	public void amountsOfOtherAssetsAreRoundedDownToThePoolDecimals()
+			throws Exception {
+		SwapAsset xrp = SwapAsset.parse("XRP.XRP");
+		BigInteger value = new BigInteger("12345678999");
+		assertEquals("123.45678999 XRP", EthSwapScreens.amount(xrp, value));
+		assertEquals("123.45678999 XRP", EthSwapScreens.amount(xrp, value, 0));
+		assertEquals("123.45678999 XRP", EthSwapScreens.amount(xrp, value, 8));
+		assertEquals("123.45678999 XRP", EthSwapScreens.amount(xrp, value, 9));
+		assertEquals("123.456789 XRP", EthSwapScreens.amount(xrp, value, 6));
+		assertEquals("123.45 XRP", EthSwapScreens.amount(xrp, value, 2));
+		assertEquals("0.000000 XRP", EthSwapScreens.amount(xrp,
+				BigInteger.valueOf(99), 6));
+		SwapAsset usdt = SwapAsset.of(ThorAsset.USDT);
+		assertEquals(EthSwapScreens.amount(ThorAsset.USDT, value),
+				EthSwapScreens.amount(usdt, value, 2));
+
+		FragmentActivity a = host();
+		ThorSwapTestKit kit = new ThorSwapTestKit().wide();
+		kit.expected("29812345678", "29812345699");
+		kit.decimals("XRP.XRP", 6, 6);
+		String address = SwapAddressKit.sample(SwapChain.XRP);
+		ThorSwapService.Review six = kit.service.quote(
+				kit.ethToOutside("XRP.XRP", address));
+		assertEquals(6, six.checked.shownDecimals);
+		assertEquals(new BigInteger("29812345678"), six.swap.expectedOut());
+		EthSwapScreens.Review screen = open(a, six);
+		assertEquals("298.123456 XRP", ((TextView) reviewRoot(screen)
+				.findViewById(R.id.eth_swap_review_receive)).getText()
+				.toString());
+		String text = allText(reviewRoot(screen));
+		assertTrue(text, text.contains(EthSwapScreens.amount(xrp,
+				six.swap.minimumOut(), 6) + "\n"));
+		assertFalse(text.contains("298.12345678"));
+		screen.close();
+
+		kit.decimals("XRP.XRP", 6, 8);
+		ThorSwapService.Review differ = kit.service.quote(
+				kit.ethToOutside("XRP.XRP", address));
+		assertEquals(8, differ.checked.shownDecimals);
+		assertEquals(six.swap.memo, differ.swap.memo);
+		assertEquals(six.swap.limit, differ.swap.limit);
+		EthSwapScreens.Review whole = open(a, differ);
+		assertEquals("298.12345678 XRP", ((TextView) reviewRoot(whole)
+				.findViewById(R.id.eth_swap_review_receive)).getText()
+				.toString());
+		whole.close();
 	}
 
 	@Test
@@ -634,6 +1178,16 @@ public class EthSwapScreensTest {
 						SwapException.Reason.MEMO_TOO_LONG)));
 		assertTrue(a.getString(R.string.eth_swap_error_memo_does_not_fit)
 				.contains("80"));
+		assertEquals(R.string.eth_swap_error_refused,
+				EthErrorText.messageFor(new SwapException(
+						SwapException.Reason.REFUSED)));
+		assertEquals("The swap network refused this request. Nothing was sent.",
+				a.getString(R.string.eth_swap_error_refused));
+		assertEquals(R.string.eth_swap_error_destination_contract,
+				EthErrorText.messageFor(new SwapException(
+						SwapException.Reason.DESTINATION_CONTRACT)));
+		assertFalse(EthErrorText.messageFor(SwapException.Reason.REFUSED)
+				== EthErrorText.messageFor(SwapException.Reason.UNREACHABLE));
 		for (SwapException.Reason r : SwapException.Reason.values()) {
 			assertFalse(a.getString(EthErrorText.messageFor(r)).isEmpty());
 		}

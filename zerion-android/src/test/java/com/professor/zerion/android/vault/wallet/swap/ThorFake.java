@@ -2,7 +2,6 @@ package com.professor.zerion.android.vault.wallet.swap;
 
 import com.professor.zerion.android.vault.wallet.eth.EthAddressGuard;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
-import com.professor.zerion.android.vault.wallet.eth.EthNetworkSource;
 
 import java.math.BigInteger;
 import java.net.URLDecoder;
@@ -18,7 +17,7 @@ import java.util.Set;
 
 import javax.annotation.Nullable;
 
-final class ThorFake implements EthNetworkSource.HttpGet {
+final class ThorFake implements ThorClient.Reader {
 
 	static final String A = "https://thornode.alpha-example.org";
 	static final String B = "https://api.beta-example.net/thor";
@@ -27,6 +26,10 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 	static final String BTC_VAULT = "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu";
 	static final String BTC_OTHER = "bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g";
 	static final long NOW = 1_765_800_000L;
+	static final String REFUSAL = "{\"code\":3,\"message\":\"failed to "
+			+ "simulate swap: invalid request\",\"details\":[]}";
+	static final String NO_NAME = "{\"code\":5,\"message\":\"THORName "
+			+ "does not exist: not found\",\"details\":[]}";
 	static final String LIVE_WARNING = "Do not cache this response. Do not "
 			+ "send funds after the expiry. Rapid streaming time is a "
 			+ "best-case estimate. Actual execution may take longer due to "
@@ -87,6 +90,19 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 		final List<String[]> moreVaults = new ArrayList<>();
 		final Map<String, String> poolBalance = new HashMap<>();
 		final Map<String, String> chainRouters = new HashMap<>();
+		final Map<String, Integer> poolDecimals = new HashMap<>();
+		final Set<String> refusedDestinations = new HashSet<>();
+		boolean refuseQuotes;
+		int refusalStatus = 400;
+		String refusalBody = REFUSAL;
+		boolean quotesDown;
+		String nameText = ThorAffiliate.NAME;
+		@Nullable
+		String nameOwner = ThorAffiliate.NAME_OWNER;
+		long nameExpiry = 5_000_000L;
+		boolean nameDown;
+		@Nullable
+		String vaultKey;
 
 		BigInteger feeTotal() {
 			return feeAffiliate.add(feeOutbound).add(feeLiquidity);
@@ -173,21 +189,54 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 
 	@Nullable
 	@Override
-	public String get(String url, String isolationTag) {
+	public ThorClient.Answer read(String url, String isolationTag) {
 		urls.add(url);
 		tags.add(isolationTag);
 		if (offline) return null;
-		Node n;
-		String rest;
-		if (url.startsWith(A + "/thorchain")) {
-			n = a;
-			rest = url.substring((A + "/thorchain").length());
-		} else if (url.startsWith(B + "/thorchain")) {
-			n = b;
-			rest = url.substring((B + "/thorchain").length());
-		} else {
-			return null;
+		Node n = url.startsWith(A + "/thorchain") ? a
+				: url.startsWith(B + "/thorchain") ? b : null;
+		if (n == null) return null;
+		String rest = url.substring(url.indexOf("/thorchain")
+				+ "/thorchain".length());
+		if (rest.startsWith("/thorname/")) {
+			if (n.nameDown) return null;
+			String owner = n.nameOwner;
+			if (owner == null || !rest.equals("/thorname/" + n.nameText)) {
+				return new ThorClient.Answer(404, NO_NAME);
+			}
+			return new ThorClient.Answer(200, "{\"name\":\"" + n.nameText
+					+ "\",\"expire_block_height\":" + n.nameExpiry
+					+ ",\"owner\":\"" + owner + "\",\"preferred_asset\":"
+					+ "\"ETH.DAI-0X6B175474E89094C44DA98B954EEDEAC495271D0F\","
+					+ "\"affiliate_collector_rune\":\"0\",\"aliases\":[]}");
 		}
+		if (rest.startsWith("/quote/swap?")) {
+			if (n.quotesDown) return null;
+			Map<String, String> q = query(rest.substring(
+					"/quote/swap?".length()));
+			if (n.refuseQuotes
+					|| n.refusedDestinations.contains(q.get("destination"))) {
+				return new ThorClient.Answer(n.refusalStatus, n.refusalBody);
+			}
+		}
+		String body = body(n, rest);
+		return body == null ? null : new ThorClient.Answer(200, body);
+	}
+
+	long count(String part) {
+		long n = 0;
+		for (String u : urls) if (u.contains(part)) n++;
+		return n;
+	}
+
+	@Nullable
+	String get(String url, String isolationTag) {
+		ThorClient.Answer answer = read(url, isolationTag);
+		return answer == null || answer.status != 200 ? null : answer.body;
+	}
+
+	@Nullable
+	private String body(Node n, String rest) {
 		if (rest.equals("/inbound_addresses")) return inbound(n);
 		if (rest.equals("/mimir")) return mimir(n);
 		if (rest.equals("/lastblock")) return lastBlock(n);
@@ -270,10 +319,13 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 	}
 
 	static String vaults(Node n) {
-		return "[{\"status\":\"" + (n.retiring ? ThorVaults.RETIRING
+		String key = n.vaultKey == null ? ""
+				: "\"pub_key\":\"" + n.vaultKey + "\",";
+		return "[{" + key + "\"status\":\"" + (n.retiring ? ThorVaults.RETIRING
 				: ThorVaults.ACTIVE) + "\",\"addresses\":[{\"chain\":\"ETH\","
 				+ "\"address\":\"" + VAULT + "\"}]},"
-				+ "{\"status\":\"" + (n.btcRetiring ? ThorVaults.RETIRING
+				+ "{" + key + "\"status\":\"" + (n.btcRetiring
+				? ThorVaults.RETIRING
 				: ThorVaults.ACTIVE) + "\",\"addresses\":[{\"chain\":\"BTC\","
 				+ "\"address\":\"" + n.btcVault + "\"}]},"
 				+ "{\"status\":\"" + ThorVaults.ACTIVE + "\",\"addresses\":"
@@ -320,6 +372,8 @@ final class ThorFake implements EthNetworkSource.HttpGet {
 		if (n.poolsHalted.contains(asset)) {
 			sb.append(",\"trading_halted\":true");
 		}
+		Integer decimals = n.poolDecimals.get(asset);
+		if (decimals != null) sb.append(",\"decimals\":").append(decimals);
 		if (n.withPrices) {
 			sb.append(",\"asset_tor_price\":\"").append(price).append('"');
 		}

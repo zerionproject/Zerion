@@ -175,7 +175,7 @@ public class ThorSwapServiceTest {
 		assertEquals(TENTH, s.amountNative);
 		assertEquals(BigInteger.valueOf(10_000_000L), s.amount1e8);
 		assertEquals(EthSwapRig.DEST.toLowerHex(), s.destination);
-		assertTrue(s.memo.endsWith(":" + ThorAffiliate.THOR_ADDRESS + ":50"));
+		assertTrue(s.memo.endsWith(":" + ThorAffiliate.NAME + ":50"));
 		assertEquals(BigInteger.valueOf(293_539_900L), s.minimumOut());
 		assertEquals(BigInteger.valueOf(50_000_000L), s.outboundFee);
 		assertEquals(ThorFake.NOW + ThorCrossCheck.LOCAL_EXPIRY_SECONDS,

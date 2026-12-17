@@ -4,3 +4,133 @@ url: https://ethereum-rpc.publicnode.com, https://rpc.flashbots.net, https://eth
 fetched: 2026-12-16
 sha256: 8697e3dfdf6cdd5923e90cd9ad1ce5778eae03b148759b8ef1a876f0e10d86b0
 keccak256 of the code: 7f7ad48242b36385bc30ce3e3be2347d6954dd2e0fe872e05be8383db74768cc, equal to the codeHash in eth_getProof from publicnode and flashbots
+
+file: live/A_mimir.json
+copy: saved answer of /thorchain/mimir, source A, 13:55 UTC, unchanged
+fetched: 2026-12-17
+sha256: 39b6354aecec8e73766cefe927b5ef330ea930773257c767fabb69dc34fc498f
+
+file: live/B_mimir.json
+copy: saved answer of /thorchain/mimir, source B, 13:55 UTC, unchanged
+fetched: 2026-12-17
+sha256: e8ce76a41b8ce7ba18d483c3e18fad984165b301f3ed204069fbfb4e9eec2308
+
+file: live/r3_A_mimir.json
+copy: saved answer of /thorchain/mimir, source A, 14:16 UTC, unchanged
+fetched: 2026-12-17
+sha256: 7be49910ae0b7f9889a661736c48421ec131fd185558426950e80baa4a6d9380
+
+file: live/r3_B_mimir.json
+copy: saved answer of /thorchain/mimir, source B, 14:16 UTC, unchanged
+fetched: 2026-12-17
+sha256: 0a95ffcfc65e15501baf50cf801ce01c25eb792e11dda074f6a1ddcd0a78a9f2
+
+file: live/A_inbound_addresses.json
+copy: saved answer of /thorchain/inbound_addresses, source A, 13:55 UTC, unchanged
+fetched: 2026-12-17
+sha256: 72f05d7b5b0a96f2b0855b560f24b129f7293b9d4b26634e57fb28c168884b59
+
+file: live/r3_A_inbound_addresses.json
+copy: saved answer of /thorchain/inbound_addresses, source A, 14:16 UTC, unchanged
+fetched: 2026-12-17
+sha256: b6f6afaf193e04117f386f4da6e29b093a99c0aa2134a54629b891854d1729e1
+
+file: live/r3_B_inbound_addresses.json
+copy: saved answer of /thorchain/inbound_addresses, source B, 14:16 UTC, unchanged
+fetched: 2026-12-17
+sha256: 1afee2ba0e7360407ffdb2a4cd7e212ee43ce14d59b5b939ba5c05623b21d44f
+
+file: live/r3_A_vaults_asgard.json
+copy: saved answer of /thorchain/vaults/asgard, source A, 14:16 UTC, unchanged
+fetched: 2026-12-17
+sha256: 64261810d65be0f439dbee47c8777ca3d40163e4fb290ca70a159bf09cd059bb
+
+file: live/r3_B_vaults_asgard.json
+copy: saved answer of /thorchain/vaults/asgard, source B, 14:16 UTC, unchanged
+fetched: 2026-12-17
+sha256: 0cce9d53749af5f4dffa1c5422036150458455df012faa5ccfcf6e9fba76aeaa
+
+file: live/r3_A_pools.json
+copy: saved answer of /thorchain/pools, source A, 14:16 UTC, unchanged
+fetched: 2026-12-17
+sha256: edfa4061dbeeeeacdda427957e3ca195e21afd0e5496cc9b565d8547cf42cc86
+
+file: live/r3_B_pools.json
+copy: saved answer of /thorchain/pools, source B, 14:16 UTC, unchanged
+fetched: 2026-12-17
+sha256: 82eb1d748f5b4fe666c564e1cea6bc8d779d038fe8cd568308a2ea56663ad420
+
+file: live/r3_A_lastblock.json
+copy: saved answer of /thorchain/lastblock, source A, 14:16 UTC, unchanged
+fetched: 2026-12-17
+sha256: 78b0d2251d23b3db1d634fad6b20adb0263a0ccbd66d7d14106a5b96a98bdf45
+
+file: live/r3_B_lastblock.json
+copy: saved answer of /thorchain/lastblock, source B, 14:16 UTC, unchanged
+fetched: 2026-12-17
+sha256: b639c348bbce151bd95ddfce8a38b7508250d6d4187ba2a861f0c4447ed3a954
+
+file: live/thorname_zerionproject_A.json
+copy: saved answer of /thorchain/thorname/zerionproject, source A, unchanged
+fetched: 2026-12-17
+sha256: 26ee367a956e3a12bd9694a73df0090db6909fd4bc66abd53ccf870f8a94177b
+
+file: live/thorname_zerionproject_B.json
+copy: saved answer of /thorchain/thorname/zerionproject, source B, unchanged
+fetched: 2026-12-17
+sha256: 26ee367a956e3a12bd9694a73df0090db6909fd4bc66abd53ccf870f8a94177b
+
+file: live/thorname_time_lastblock_A.json
+copy: saved answer of /thorchain/lastblock, source A, at the time of the name lookup, unchanged
+fetched: 2026-12-17
+sha256: 26ca87d9826332329d1dec54cb78bdb3069d72b2446ceb6998cc0bc75c325b5b
+
+file: live/thorname_time_lastblock_B.json
+copy: saved answer of /thorchain/lastblock, source B, at the time of the name lookup, unchanged
+fetched: 2026-12-17
+sha256: 28f93f3443ea547a84957d55e43d0eb7d5de4731ce1899d5614493eae9849f1a
+
+file: live/q_001_A.json
+copy: saved answer of /thorchain/quote/swap, source A, HTTP 400, ETH.ETH to BTC.BTC while trading was halted, unchanged
+fetched: 2026-12-17
+sha256: 75069f0869c115637ec8cc069c703997ec182945ac65175d95ac43b78fc84681
+
+file: live/q_051_A.json
+copy: saved answer of /thorchain/quote/swap, source A, HTTP 200, no total_swap_seconds, unchanged
+fetched: 2026-12-17
+sha256: 08cc3722a73483f596c0c0dd22d60efe8643793669bc8616abb02a3fb3bc87d5
+
+file: live/q_301_A.json
+copy: saved answer of /thorchain/quote/swap, source A, HTTP 200, BSC.BNB to LTC.LTC, fee to the address, unchanged
+fetched: 2026-12-17
+sha256: 93a2d2c9609b1691ae80017f4b31ee1010291110c63795b705691deca28c4207
+
+file: live/q_302_A.json
+copy: saved answer of /thorchain/quote/swap, source A, HTTP 200, BSC.BNB to LTC.LTC, fee to the name, unchanged
+fetched: 2026-12-17
+sha256: 8d8d9c982a216ca42edea7d066284241bda603ce6e1a45beaf7a2a9003205465
+
+file: live/q_302_B.json
+copy: saved answer of /thorchain/quote/swap, source B, HTTP 200, BSC.BNB to LTC.LTC, fee to the name, unchanged
+fetched: 2026-12-17
+sha256: 8d8d9c982a216ca42edea7d066284241bda603ce6e1a45beaf7a2a9003205465
+
+file: live/q_408_A.json
+copy: saved answer of /thorchain/quote/swap, source A, HTTP 400, BTC.BTC to a long LTC.LTC address, memo too long, unchanged
+fetched: 2026-12-17
+sha256: 80ac545db9a923ec9b5404f5da2b637060879f2677c0fe2a029d64559a650f8f
+
+file: live/q_412_A.json
+copy: saved answer of /thorchain/quote/swap, source A, HTTP 200, BTC.BTC to THOR.RUNE, unchanged
+fetched: 2026-12-17
+sha256: de0c66f41b9560aa9e2b568857a351ccbd643c3a5581f359550c18ab7d7ca8bd
+
+file: live/q_418_A.json
+copy: saved answer of /thorchain/quote/swap, source A, HTTP 200, BTC.BTC to BSC.USDT, unchanged
+fetched: 2026-12-17
+sha256: 62df9db4139b0a10ff07ddf0afc64c84016b74d03169be3586dc9d9bdd317225
+
+file: live/q_423_A.json
+copy: saved answer of /thorchain/quote/swap, source A, HTTP 200, BTC.BTC to XRP.XRP, fee to the name, unchanged
+fetched: 2026-12-17
+sha256: 4365ce5764477e726ed7ef8a404ba0181a1bc4bb7279363faca59d8baf8440a4

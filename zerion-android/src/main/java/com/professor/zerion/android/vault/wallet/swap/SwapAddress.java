@@ -10,14 +10,21 @@ import org.bitcoinj.core.Bech32;
 import org.bitcoinj.core.LegacyAddress;
 import org.bitcoinj.core.SegwitAddress;
 import org.bitcoinj.script.Script;
+import org.bouncycastle.math.ec.rfc8032.Ed25519;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.io.ByteArrayOutputStream;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
@@ -36,6 +43,25 @@ public final class SwapAddress {
 			0xf33e5fb3c4L, 0xae2eabe2a8L, 0x1e4f43e470L};
 	private static final int CASH_BODY_LENGTH = 42;
 	private static final int CASH_PAYLOAD_GROUPS = 34;
+	private static final int SOLANA_KEY_BYTES = 32;
+	private static final int ACCOUNT_BYTES = 20;
+	private static final String THOR_HRP = "thor";
+	private static final String[] THOR_MODULES = {"asgard", "bond", "reserve",
+			"thorchain", "affiliate_collector", "treasury", "lending",
+			"rune_pool", "tcy_claim", "tcy_stake", "trade", "secured",
+			"fee_collector", "distribution", "gov", "mint", "transfer", "wasm"};
+	private static final Set<String> THOR_MODULE_ACCOUNTS = moduleAccounts();
+	private static final String[] SOLANA_PROGRAMS = {
+			"11111111111111111111111111111111",
+			"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+			"TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+			"ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+			"Stake11111111111111111111111111111111111111",
+			"Vote111111111111111111111111111111111111111",
+			"So11111111111111111111111111111111111111112",
+			"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+			"Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"};
+	private static final List<byte[]> SOLANA_NOT_WALLETS = solanaPrograms();
 
 	public static final class Checked {
 
@@ -56,6 +82,56 @@ public final class SwapAddress {
 	}
 
 	private SwapAddress() {
+	}
+
+	static String moduleAccount(String hrp, String module) {
+		byte[] hash;
+		try {
+			hash = MessageDigest.getInstance("SHA-256").digest(
+					module.getBytes(StandardCharsets.US_ASCII));
+		} catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException("SHA-256");
+		}
+		return Bech32.encode(Bech32.Encoding.BECH32, hrp,
+				groups(Arrays.copyOf(hash, ACCOUNT_BYTES)));
+	}
+
+	static List<String> thorModules() {
+		return Collections.unmodifiableList(Arrays.asList(THOR_MODULES));
+	}
+
+	private static Set<String> moduleAccounts() {
+		Set<String> out = new HashSet<>();
+		for (String module : THOR_MODULES) {
+			out.add(moduleAccount(THOR_HRP, module));
+		}
+		return Collections.unmodifiableSet(out);
+	}
+
+	private static List<byte[]> solanaPrograms() {
+		List<byte[]> out = new ArrayList<>();
+		for (String id : SOLANA_PROGRAMS) {
+			byte[] raw = decode58(id, BASE58);
+			if (raw != null && raw.length == SOLANA_KEY_BYTES) out.add(raw);
+		}
+		return Collections.unmodifiableList(out);
+	}
+
+	private static byte[] groups(byte[] bytes) {
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		int acc = 0;
+		int bits = 0;
+		for (byte b : bytes) {
+			acc = (acc << 8) | (b & 0xff);
+			bits += 8;
+			while (bits >= 5) {
+				bits -= 5;
+				out.write((acc >>> bits) & 0x1f);
+			}
+			acc &= (1 << bits) - 1;
+		}
+		if (bits > 0) out.write((acc << (5 - bits)) & 0x1f);
+		return out.toByteArray();
 	}
 
 	public static String normal(String address) {
@@ -98,7 +174,7 @@ public final class SwapAddress {
 			case GAIA:
 				return account(chain, t, "cosmos");
 			case THOR:
-				return account(chain, t, "thor");
+				return thor(t);
 			case XRP:
 				return ripple(t);
 			case SOL:
@@ -159,18 +235,32 @@ public final class SwapAddress {
 
 	private static Checked litecoin(String t) throws SwapException {
 		String lower = t.toLowerCase(Locale.ROOT);
-		if (lower.startsWith("ltc1")) {
-			if (mixedCase(t)) throw invalid();
-			byte[] data = bech32(lower, "ltc");
-			if (data.length < 1 || data[0] != 0) throw invalid();
-			byte[] program = regroup(data, 1, data.length);
-			if (program == null
-					|| (program.length != 20 && program.length != 32)) {
-				throw invalid();
+		if (lower.startsWith("ltc1") && !mixedCase(t)) {
+			byte[] data = null;
+			try {
+				data = bech32(lower, "ltc");
+			} catch (SwapException notBech32) {
+				data = null;
 			}
-			return new Checked(SwapChain.LTC, lower, false);
+			if (data != null) {
+				if (data.length < 1 || data[0] != 0) throw invalid();
+				byte[] program = regroup(data, 1, data.length);
+				if (program == null
+						|| (program.length != 20 && program.length != 32)) {
+					throw invalid();
+				}
+				return new Checked(SwapChain.LTC, lower, false);
+			}
 		}
 		return versioned(SwapChain.LTC, t, 21, new int[][] {{0x30}, {0x32}});
+	}
+
+	private static Checked thor(String t) throws SwapException {
+		Checked c = account(SwapChain.THOR, t, THOR_HRP);
+		if (THOR_MODULE_ACCOUNTS.contains(c.memo)) {
+			throw new SwapException(SwapException.Reason.DESTINATION_NETWORK);
+		}
+		return c;
 	}
 
 	private static Checked account(SwapChain chain, String t, String hrp)
@@ -244,8 +334,12 @@ public final class SwapAddress {
 
 	private static Checked solana(String t) throws SwapException {
 		byte[] raw = decode58(t, BASE58);
-		if (raw == null || raw.length != 32) throw invalid();
+		if (raw == null || raw.length != SOLANA_KEY_BYTES) throw invalid();
 		if (otherFormat(t)) throw invalid();
+		for (byte[] program : SOLANA_NOT_WALLETS) {
+			if (Arrays.equals(program, raw)) throw invalid();
+		}
+		if (!Ed25519.validatePublicKeyPartial(raw, 0)) throw invalid();
 		return new Checked(SwapChain.SOL, t, true);
 	}
 

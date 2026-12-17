@@ -329,6 +329,10 @@ public class SwapAddressTest {
 		refused(SwapChain.ZEC, versioned(new int[] {0x00}, H));
 		refused(SwapChain.ZEC, account("zs", bytes(43, 5)));
 		refused(SwapChain.ZEC, bech32("u", toFive(bytes(43, 5)), BECH32M));
+		String tex = bech32("tex", toFive(H), BECH32M);
+		assertTrue(tex.startsWith("tex1"));
+		refused(SwapChain.ZEC, tex);
+		refused(SwapChain.ZEC, tex.toUpperCase(Locale.ROOT));
 		refused(SwapChain.ZEC, versioned(new int[] {0x1c, 0xb8},
 				bytes(19, 1)));
 		everySingleCharacterChangeIsRefused(SwapChain.ZEC, t1, BITCOIN_ALPHABET,
@@ -391,20 +395,46 @@ public class SwapAddressTest {
 				RIPPLE_ALPHABET, 0);
 	}
 
+	private static final java.math.BigInteger ED_P = java.math.BigInteger.ONE
+			.shiftLeft(255).subtract(java.math.BigInteger.valueOf(19));
+	private static final java.math.BigInteger ED_D =
+			java.math.BigInteger.valueOf(-121665).multiply(
+					java.math.BigInteger.valueOf(121666).modInverse(ED_P))
+					.mod(ED_P);
+
+	private static boolean onCurve(byte[] key) {
+		byte[] big = new byte[32];
+		for (int i = 0; i < 32; i++) big[i] = key[31 - i];
+		boolean odd = (big[0] & 0x80) != 0;
+		big[0] &= 0x7f;
+		java.math.BigInteger y = new java.math.BigInteger(1, big);
+		if (y.compareTo(ED_P) >= 0) return false;
+		java.math.BigInteger yy = y.multiply(y).mod(ED_P);
+		java.math.BigInteger u = yy.subtract(java.math.BigInteger.ONE).mod(ED_P);
+		java.math.BigInteger v = ED_D.multiply(yy)
+				.add(java.math.BigInteger.ONE).mod(ED_P);
+		java.math.BigInteger xx = u.multiply(v.modInverse(ED_P)).mod(ED_P);
+		if (xx.signum() == 0) return !odd;
+		return xx.modPow(ED_P.subtract(java.math.BigInteger.ONE).shiftRight(1),
+				ED_P).equals(java.math.BigInteger.ONE);
+	}
+
 	@Test
-	public void solanaAcceptsExactlyThirtyTwoBytes() throws Exception {
-		String key = solana(H32);
+	public void solanaAcceptsAThirtyTwoByteKeyOfAWallet() throws Exception {
+		String key = solana(SwapAddressKit.solanaKey(1));
 		assertEquals(key, ok(SwapChain.SOL, key));
 		assertTrue(SwapAddress.check(SwapChain.SOL, key).caseSensitive);
-		byte[] leadingZeros = bytes(32, 0x21);
-		leadingZeros[0] = 0;
-		leadingZeros[1] = 0;
-		String zeros = solana(leadingZeros);
-		assertTrue(zeros.startsWith("11"));
+		byte[] leadingZero = null;
+		for (int i = 0; i < 20_000 && leadingZero == null; i++) {
+			byte[] k = SwapAddressKit.solanaKey(1000 + i);
+			if (k[0] == 0) leadingZero = k;
+		}
+		assertNotNull(leadingZero);
+		String zeros = solana(leadingZero);
+		assertTrue(zeros.startsWith("1"));
 		assertEquals(zeros, ok(SwapChain.SOL, zeros));
-		assertEquals(solana(new byte[32]), ok(SwapChain.SOL,
-				solana(new byte[32])));
 		assertEquals(32, solana(new byte[32]).length());
+		refused(SwapChain.SOL, solana(new byte[32]));
 		refused(SwapChain.SOL, solana(bytes(31, 1)));
 		refused(SwapChain.SOL, solana(bytes(33, 1)));
 		refused(SwapChain.SOL, "1" + key);
@@ -414,6 +444,129 @@ public class SwapAddressTest {
 		refused(SwapChain.SOL, key.substring(0, 5) + "l" + key.substring(6));
 		refused(SwapChain.SOL, versioned(new int[] {0x00}, H));
 		refused(SwapChain.SOL, evmLower(H));
+	}
+
+	@Test
+	public void solanaAcceptsEveryGeneratedKeyAndOnlyPointsOnTheCurve()
+			throws Exception {
+		for (int i = 0; i < 3000; i++) {
+			byte[] key = SwapAddressKit.solanaKey(50_000 + i);
+			assertTrue(onCurve(key));
+			String text = solana(key);
+			assertEquals(text, ok(SwapChain.SOL, text));
+		}
+		java.util.Random random = new java.util.Random(0x5EEDL);
+		int on = 0;
+		int off = 0;
+		for (int i = 0; i < 6000; i++) {
+			byte[] value = new byte[32];
+			random.nextBytes(value);
+			String text = solana(value);
+			boolean expected = onCurve(value);
+			assertEquals(text, expected, SwapAddress.valid(SwapChain.SOL, text));
+			if (expected) on++;
+			else off++;
+		}
+		assertTrue(on > 2000);
+		assertTrue(off > 2000);
+		byte[] noSquareRoot = new byte[32];
+		noSquareRoot[0] = 2;
+		assertFalse(onCurve(noSquareRoot));
+		refused(SwapChain.SOL, solana(noSquareRoot));
+		byte[] one = new byte[32];
+		one[0] = 1;
+		refused(SwapChain.SOL, solana(one));
+		byte[] aboveTheField = new byte[32];
+		java.util.Arrays.fill(aboveTheField, (byte) 0xff);
+		aboveTheField[31] = 0x7f;
+		refused(SwapChain.SOL, solana(aboveTheField));
+	}
+
+	@Test
+	public void solanaRefusesProgramsAndTokenMintsThatAreNotWallets()
+			throws Exception {
+		String[] notWallets = {
+				"11111111111111111111111111111111",
+				"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+				"TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+				"ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+				"Stake11111111111111111111111111111111111111",
+				"Vote111111111111111111111111111111111111111",
+				"So11111111111111111111111111111111111111112",
+				"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+				"Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"};
+		int onTheCurve = 0;
+		for (String id : notWallets) {
+			byte[] raw = SwapAddressKit.decode58(id);
+			assertEquals(id, 32, raw.length);
+			assertEquals(id, solana(raw));
+			if (onCurve(raw)) onTheCurve++;
+			refused(SwapChain.SOL, id);
+			refused(SwapChain.SOL, " " + id + " ");
+		}
+		assertTrue(onTheCurve > 0);
+	}
+
+	@Test
+	public void theSwapNetworksOwnModuleAccountsAreRefusedAsItsOwn()
+			throws Exception {
+		assertEquals("thor1g98cy3n9mmjrpn0sxmn63lztelera37n8n67c0",
+				SwapAddress.moduleAccount("thor", "asgard"));
+		assertEquals("thor1dheycdevq39qlkxs2a6wuuzyn4aqxhve4qxtxt",
+				SwapAddress.moduleAccount("thor", "reserve"));
+		assertEquals("thor17gw75axcnr8747pkanye45pnrwk7p9c3cqncsv",
+				SwapAddress.moduleAccount("thor", "bond"));
+		assertEquals(java.util.Arrays.asList("asgard", "bond", "reserve",
+				"thorchain", "affiliate_collector", "treasury", "lending",
+				"rune_pool", "tcy_claim", "tcy_stake", "trade", "secured",
+				"fee_collector", "distribution", "gov", "mint", "transfer",
+				"wasm"), SwapAddress.thorModules());
+		for (String module : SwapAddress.thorModules()) {
+			byte[] hash = java.security.MessageDigest.getInstance("SHA-256")
+					.digest(module.getBytes("US-ASCII"));
+			String address = account("thor",
+					java.util.Arrays.copyOf(hash, 20));
+			assertEquals(address, SwapAddress.moduleAccount("thor", module));
+			for (String form : new String[] {address,
+					address.toUpperCase(Locale.ROOT), " " + address + " "}) {
+				try {
+					SwapAddress.check(SwapChain.THOR, form);
+					fail(module);
+				} catch (SwapException e) {
+					assertEquals(SwapException.Reason.DESTINATION_NETWORK,
+							e.reason());
+				}
+				assertFalse(SwapAddress.valid(SwapChain.THOR, form));
+			}
+			refused(SwapChain.GAIA, address);
+		}
+		String ordinary = account("thor", H);
+		assertEquals(ordinary, ok(SwapChain.THOR, ordinary));
+		assertEquals(ThorAffiliate.THOR_ADDRESS, ok(SwapChain.THOR,
+				ThorAffiliate.THOR_ADDRESS));
+	}
+
+	@Test
+	public void aLitecoinLegacyAddressThatStartsLikeBech32IsStillRead()
+			throws Exception {
+		byte[] hash = hex("5762f9ccc245e03ef00d90e9981c699b1fbe49b8");
+		String legacy = versioned(new int[] {0x30}, hash);
+		assertEquals("LTC1crqVPZWYidev5bi4TmGvbfREEbRq4C", legacy);
+		assertEquals(legacy, ok(SwapChain.LTC, legacy));
+		assertTrue(SwapAddress.check(SwapChain.LTC, legacy).caseSensitive);
+		refused(SwapChain.LTC, legacy.toLowerCase(Locale.ROOT));
+		refused(SwapChain.LTC, legacy.toUpperCase(Locale.ROOT));
+		refused(SwapChain.LTC, legacy.substring(0, legacy.length() - 1) + "D");
+		String taproot = witness("ltc", 1, H32);
+		assertTrue(taproot.startsWith("ltc1p"));
+		refused(SwapChain.LTC, taproot);
+		refused(SwapChain.LTC, taproot.toUpperCase(Locale.ROOT));
+		refused(SwapChain.LTC, witness("ltc", 0, bytes(21, 1)));
+		String segwit = witness("ltc", 0, H);
+		assertEquals(segwit, ok(SwapChain.LTC, segwit));
+		assertEquals(segwit, ok(SwapChain.LTC,
+				segwit.toUpperCase(Locale.ROOT)));
+		refused(SwapChain.LTC, swapCase(segwit, 8));
 	}
 
 	@Test
@@ -516,7 +669,7 @@ public class SwapAddressTest {
 			refused(c, longText.toString());
 			String address = SwapAddressKit.sample(c);
 			refused(c, address + "é");
-			refused(c, address.substring(0, 4) + "​"
+			refused(c, address.substring(0, 4) + "\u200b"
 					+ address.substring(4));
 			refused(c, address + "?amount=1");
 			refused(c, address + "/");

@@ -322,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">¿En qué monedero Bitcoin recibir?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">En el monedero: elige un monedero Bitcoin</string>
-	<string name="eth_swap_open_ethereum">Abre primero tus monederos de Ethereum y luego vuelve para intercambiar.</string>
 	<string name="eth_swap_error_fee_rate">La comisión de la red Bitcoin ha subido. Obtén un precio nuevo.</string>
 	<string name="eth_swap_review_memo">Instrucción de intercambio, escrita en el depósito</string>
 	<string name="eth_swap_review_btc_fee">Comisión de la red Bitcoin</string>

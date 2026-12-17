@@ -340,7 +340,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Receive into which Bitcoin wallet?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Into wallet: choose a Bitcoin wallet</string>
-	<string name="eth_swap_open_ethereum">Open your Ethereum wallets first, then come back to swap.</string>
 	<string name="eth_swap_error_fee_rate">The Bitcoin network fee went up. Get a new price.</string>
 	<string name="eth_swap_review_memo">Swap instruction, written into the deposit</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin network fee</string>
@@ -380,4 +379,11 @@
 	<string name="eth_swap_error_destination_network">This address belongs to the swap network. Use an address of a wallet whose keys you hold.</string>
 	<string name="eth_swap_bitcoin_sent_kept">Swap deposit sent. Follow it under Swaps in the Ethereum wallet %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">The swap instruction is too long for this asset and address. Nothing was sent. A swap from Bitcoin holds at most 80 characters, so a shorter address of the same wallet may fit.</string>
+	<string name="eth_swap_error_refused">The swap network refused this request. Nothing was sent.</string>
+	<string name="eth_swap_error_destination_contract">This address is a smart contract, not a wallet. The swap network may not credit a payout to it. Use an address of a wallet whose keys you hold.</string>
+	<string name="eth_swap_review_contract_note">Zerion could not check whether this address is a smart contract. A payout to a smart contract address may not be credited.</string>
+	<string name="eth_swap_review_fee_none">None on this swap</string>
+	<string name="eth_swap_need_ethereum_wallet">A swap from Bitcoin is listed under Swaps in an Ethereum wallet, and none is open here. Add an Ethereum wallet, or open your Ethereum wallets if they are locked, then come back to swap.</string>
+	<string name="eth_swap_paste_not_address">The copied text does not hold a %1$s address.</string>
+	<string name="eth_swap_paste_needs_tag">The copied text asks for a memo or tag. A swap cannot add one, so nothing was filled in.</string>
 </resources>

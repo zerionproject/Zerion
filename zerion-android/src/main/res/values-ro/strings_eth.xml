@@ -322,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">În ce portofel Bitcoin primiți?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">În portofelul: alegeți un portofel Bitcoin</string>
-	<string name="eth_swap_open_ethereum">Deschideți mai întâi portofelele Ethereum, apoi reveniți pentru schimb.</string>
 	<string name="eth_swap_error_fee_rate">Comisionul de rețea Bitcoin a crescut. Obțineți un preț nou.</string>
 	<string name="eth_swap_review_memo">Instrucțiunea de schimb, scrisă în depunere</string>
 	<string name="eth_swap_review_btc_fee">Comision de rețea Bitcoin</string>

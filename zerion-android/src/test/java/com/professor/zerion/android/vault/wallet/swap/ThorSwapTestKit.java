@@ -62,6 +62,28 @@ public final class ThorSwapTestKit {
 				100, address);
 	}
 
+	public static final String BTC_WALLET = "btc-wallet";
+
+	public ThorSwapService.BitcoinRequest bitcoinToOutside(String pool,
+			String address) {
+		return new ThorSwapService.BitcoinRequest(BTC_WALLET, 1_000_000L,
+				rig.walletId(), SwapAsset.parse(pool), 100, address);
+	}
+
+	public void decimals(String pool, int a, int b) {
+		net.a.poolDecimals.put(pool, a);
+		net.b.poolDecimals.put(pool, b);
+	}
+
+	public void expected(String a, String b) {
+		net.a.expectedOut = new BigInteger(a);
+		net.b.expectedOut = new BigInteger(b);
+	}
+
+	public void nameGone() {
+		net.a.nameOwner = null;
+	}
+
 	public void unreachable() {
 		net.offline = true;
 	}

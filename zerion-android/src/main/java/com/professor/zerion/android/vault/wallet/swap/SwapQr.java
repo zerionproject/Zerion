@@ -17,8 +17,8 @@ public final class SwapQr {
 	private static final Pattern PLAIN = Pattern.compile("^[0-9A-Za-z]{1,110}$");
 	private static final Pattern CHAIN_ID = Pattern.compile("^[0-9]{1,12}$");
 	private static final Set<String> TAG_KEYS = new HashSet<>(Arrays.asList(
-			"dt", "tag", "memo", "memoid", "memo_id", "destinationtag",
-			"destination_tag", "desttag", "dest_tag"));
+			"dt", "tag", "memo", "memoid", "destinationtag", "desttag"));
+	private static final String HEX = "0123456789abcdefABCDEF";
 
 	public enum Kind {
 		ADDRESS,
@@ -52,9 +52,9 @@ public final class SwapQr {
 			rest = t.substring(colon + 1);
 			int query = rest.indexOf('?');
 			if (query >= 0) {
-				if (namesTag(rest.substring(query + 1))) {
-					return new Result(Kind.NEEDS_TAG, null);
-				}
+				Boolean tag = namesTag(rest.substring(query + 1));
+				if (tag == null) return refused();
+				if (tag) return new Result(Kind.NEEDS_TAG, null);
 				rest = rest.substring(0, query);
 			}
 			int at = rest.indexOf('@');
@@ -72,14 +72,42 @@ public final class SwapQr {
 		return new Result(Kind.ADDRESS, rest);
 	}
 
-	private static boolean namesTag(String query) {
+	@Nullable
+	private static Boolean namesTag(String query) {
+		boolean found = false;
+		if (query.isEmpty()) return false;
 		for (String part : query.split("[&;]", -1)) {
 			int eq = part.indexOf('=');
-			String key = (eq < 0 ? part : part.substring(0, eq))
-					.toLowerCase(Locale.ROOT);
-			if (TAG_KEYS.contains(key)) return true;
+			if (eq <= 0) return null;
+			String key = plainKey(part.substring(0, eq));
+			if (key == null || key.isEmpty()) return null;
+			if (TAG_KEYS.contains(key)) found = true;
 		}
-		return false;
+		return found;
+	}
+
+	@Nullable
+	private static String plainKey(String raw) {
+		StringBuilder out = new StringBuilder();
+		for (int i = 0; i < raw.length(); i++) {
+			char c = raw.charAt(i);
+			if (c == '%') {
+				if (i + 2 >= raw.length()) return null;
+				int hi = HEX.indexOf(raw.charAt(i + 1));
+				int lo = HEX.indexOf(raw.charAt(i + 2));
+				if (hi < 0 || lo < 0) return null;
+				c = (char) (Character.digit(raw.charAt(i + 1), 16) * 16
+						+ Character.digit(raw.charAt(i + 2), 16));
+				i += 2;
+				if (c == '%') return null;
+			}
+			if (c < 0x20 || c > 0x7e) return null;
+			boolean letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+			if (letter || (c >= '0' && c <= '9')) {
+				out.append(Character.toLowerCase(c));
+			}
+		}
+		return out.toString();
 	}
 
 	private static Result refused() {

@@ -161,10 +161,10 @@ public class ThorBitcoinSwapTest {
 	@Test
 	public void bitcoinOriginCarriesNoAffiliateAndFitsAnOpReturn()
 			throws Exception {
-		assertNull(ThorAffiliate.BITCOIN_THORNAME);
 		assertNull(ThorAffiliate.forSwap(ThorAffiliate.Route.THORCHAIN,
 				ThorAsset.BTC));
 		ThorSwapService.BitcoinReview r = quote();
+		assertTrue(r.checked.named);
 		assertSame(r, service.pendingBitcoinReview());
 		SwapPlan s = r.swap;
 		assertNull(s.affiliate);
@@ -177,6 +177,7 @@ public class ThorBitcoinSwapTest {
 		assertEquals(EthSwapRig.OWN.toLowerHex(), s.destination);
 		assertEquals(ThorFake.BTC_VAULT, s.vault);
 		assertFalse(s.memo.contains(ThorAffiliate.THOR_ADDRESS));
+		assertFalse(s.memo.contains(ThorAffiliate.NAME));
 		assertTrue(s.memo.contains(EthSwapRig.OWN.toLowerHex()));
 		assertTrue(r.memoBytes().length <= ThorMemo.MAX_BITCOIN_BYTES);
 		assertTrue(r.memoBytes().length <= 80);
@@ -617,7 +618,7 @@ public class ThorBitcoinSwapTest {
 		assertEquals(BTC_WALLET, s.toWalletId);
 		assertEquals(ThorFake.BTC_OTHER, s.destination);
 		assertTrue(s.memo.contains(":" + ThorFake.BTC_OTHER + ":"));
-		assertTrue(s.memo.endsWith(":" + ThorAffiliate.THOR_ADDRESS + ":50"));
+		assertTrue(s.memo.endsWith(":" + ThorAffiliate.NAME + ":50"));
 		assertNotNull(s.affiliate);
 		assertEquals(50, s.affiliate.bps);
 		assertEquals(EthSwapRig.OWN, s.sender);

@@ -291,7 +291,7 @@ public class ThorOutsideSwapTest {
 		assertEquals("LTC.LTC", s.to.pool());
 		assertNull(s.to.own);
 		assertEquals("=:LTC.LTC:" + ltc + LIMIT + ":"
-				+ ThorAffiliate.THOR_ADDRESS + ":50", s.memo);
+				+ ThorAffiliate.NAME + ":50", s.memo);
 		assertEquals(new BigInteger("29800000000"), s.expectedOut());
 		assertArrayEquals(s.fingerprint(), r.plan.swapFingerprint());
 		assertArrayEquals(fingerprintOf(s, "LTC.LTC"), s.fingerprint());
@@ -331,12 +331,22 @@ public class ThorOutsideSwapTest {
 			if (chain == SwapChain.ETH) continue;
 			String pool = ThorFake.nativePool(chain);
 			String address = sample(chain);
+			if (chain.evm()) {
+				try {
+					service.quote(etherTo(pool, address));
+					fail(pool);
+				} catch (EthWalletException e) {
+					assertEquals(EthWalletException.Reason.CONFIRM_NO_CHECKSUM,
+							e.reason());
+				}
+				service.confirmCaseChecked(chain, address);
+			}
 			ThorSwapService.Review r = service.quote(etherTo(pool, address));
 			assertEquals(pool, r.swap.to.pool());
 			assertEquals(address, r.swap.destination);
 			assertTrue(r.swap.outside());
 			assertEquals("=:" + pool + ":" + address + LIMIT + ":"
-					+ ThorAffiliate.THOR_ADDRESS + ":50", r.swap.memo);
+					+ ThorAffiliate.NAME + ":50", r.swap.memo);
 			ThorMemoParser.Parsed p = ThorMemoParser.parse(r.swap.memo);
 			assertEquals(address, p.destination);
 			assertEquals(pool, p.assetField);
@@ -362,7 +372,7 @@ public class ThorOutsideSwapTest {
 		assertEquals(TARGET, s.toWalletId);
 		assertEquals("=:" + ThorAsset.USDT.pool() + ":"
 				+ EthSwapRig.DEST.toLowerHex() + LIMIT + ":"
-				+ ThorAffiliate.THOR_ADDRESS + ":50", s.memo);
+				+ ThorAffiliate.NAME + ":50", s.memo);
 		assertArrayEquals(fingerprintOf(s, ThorAsset.USDT.pool()),
 				s.fingerprint());
 		ThorSwapService.Review general = service.quote(
@@ -630,6 +640,7 @@ public class ThorOutsideSwapTest {
 		hiddenRefused(() -> service.recheckBitcoin(dai, 12));
 		assertNull(service.pendingBitcoinReview());
 		hidden.clear();
+		service.confirmCaseChecked(SwapChain.ETH, EthSwapRig.DEST.toLowerHex());
 		ThorSwapService.BitcoinReview elsewhere = service.quoteBitcoin(bitcoinTo(
 				ThorAsset.USDT.pool(), EthSwapRig.DEST.toLowerHex()));
 		hidden.add(WalletBalanceCache.Asset.USDT);
@@ -648,9 +659,12 @@ public class ThorOutsideSwapTest {
 		assertEquals("", s.toWalletId);
 		assertEquals(rig.walletId(), r.journalWalletId);
 		assertEquals(BTC_WALLET, s.fromWalletId);
-		assertEquals("=:DOGE.DOGE:" + doge + LIMIT, s.memo);
+		assertEquals("=:DOGE.DOGE:" + doge + LIMIT + ":" + ThorAffiliate.NAME
+				+ ":50", s.memo);
 		assertTrue(r.memoBytes().length <= ThorMemo.MAX_BITCOIN_BYTES);
-		assertNull(s.affiliate);
+		assertNotNull(s.affiliate);
+		assertTrue(ThorAffiliate.byName(s.affiliate));
+		assertTrue(r.checked.named);
 		assertArrayEquals(fingerprintOf(s, "DOGE.DOGE"), s.fingerprint());
 		moveOn();
 		service.recheckBitcoin(r, 12);

@@ -170,16 +170,14 @@ public class EthWalletDetailFragment extends BaseFragment {
 					result -> {
 						SwapChain chain = swapScanChain;
 						swapScanChain = null;
-						if (chain == null
-								|| result.getResultCode() != Activity.RESULT_OK
-								|| result.getData() == null) {
-							return;
-						}
-						String scanned = result.getData().getStringExtra(
+						String scanned = result.getData() == null ? null
+								: result.getData().getStringExtra(
 								TransferQrScannerActivity.EXTRA_SCANNED_LINK);
 						EthSwapScreens.Form form = swapForm;
-						if (scanned == null || form == null
-								|| !form.dialog.isShowing() || !walletOpen()) {
+						if (chain == null || scanned == null || form == null
+								|| !EthSwapScreens.takesScan(chain,
+								result.getResultCode(), scanned, form,
+								walletOpen())) {
 							return;
 						}
 						form.scanned(chain, scanned);
@@ -512,12 +510,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 			ThorSwapService.Review r = ev == null ? null : ev.getIfNotHandled();
 			if (r != null) showSwapReview(r);
 		});
-		swapModel.getDestinations().observe(getViewLifecycleOwner(), ev -> {
-			EthSwapViewModel.Destinations d = ev == null ? null
-					: ev.getIfNotHandled();
+		swapModel.getDestinations().observe(getViewLifecycleOwner(), d -> {
 			EthSwapScreens.Form form = swapForm;
-			if (d == null || form == null || !form.dialog.isShowing()
-					|| !d.walletId.equals(walletId) || !walletOpen()) {
+			if (d == null || form == null
+					|| !EthSwapScreens.takesList(d, form, walletOpen())) {
 				return;
 			}
 			form.offered(d.assets);
@@ -602,13 +598,23 @@ public class EthWalletDetailFragment extends BaseFragment {
 					public void scan(SwapChain chain) {
 						launchSwapScanner(chain);
 					}
+
+					@Override
+					public void track(Dialog dialog) {
+						EthWalletDetailFragment.this.track(dialog);
+					}
+
+					@Override
+					public void caseChecked(SwapChain chain, String entered) {
+						if (walletOpen()) swapModel.caseChecked(chain, entered);
+					}
 				});
 		swapForm = screen;
 		screen.dialog.setOnDismissListener(d -> {
 			if (swapForm == screen) swapForm = null;
 		});
 		track(screen.dialog).show();
-		swapModel.loadDestinations(walletId);
+		screen.asked(swapModel.loadDestinations(walletId));
 	}
 
 	private void launchSwapScanner(SwapChain chain) {

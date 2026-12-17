@@ -158,6 +158,43 @@ public class SwapQrTest {
 	}
 
 	@Test
+	public void aTagKeyHiddenByEscapesSpacesOrDashesIsStillFound()
+			throws Exception {
+		String xrp = SwapAddressKit.sample(SwapChain.XRP);
+		String[] hidden = {"?%64t=123", "?d%74=1", "? dt=1", "?destination-tag=1",
+				"?%44%54=9", "?amount=5&d%74=1", "?amount=5;dt=1",
+				"?Destination_Tag=4", "?dest.tag=4", "?%6demo=x", "?m-e-m-o=x",
+				"?memo%5Fid=3", "?t%61g=1", "?dt%20=1", "?%20tag=1"};
+		for (String q : hidden) {
+			needsTag(SwapChain.XRP, "ripple:" + xrp + q);
+			needsTag(SwapChain.XRP, "xrpl:" + xrp + q);
+		}
+		String cosmos = SwapAddressKit.sample(SwapChain.GAIA);
+		needsTag(SwapChain.GAIA, "cosmos:" + cosmos + "?%4Demo=1");
+		assertEquals(xrp, address(SwapChain.XRP,
+				"ripple:" + xrp + "?amount=5&label=a%20shop"));
+		assertEquals(xrp, address(SwapChain.XRP,
+				"ripple:" + xrp + "?a%6dount=5"));
+		assertEquals(xrp, address(SwapChain.XRP, "ripple:" + xrp + "?"));
+	}
+
+	@Test
+	public void aQueryThatIsNotKeyValuePairsOrDoesNotDecodeIsRefused()
+			throws Exception {
+		String xrp = SwapAddressKit.sample(SwapChain.XRP);
+		String[] broken = {"?dt", "?=1", "?amount=5&dt", "?amount=5&", "?&dt=1",
+				"?%=1", "?%6=1", "?%zz=1", "?d%7=1", "?%25dt=1", "?d%00t=1",
+				"?d%0At=1", "?d\u00e9=1", "?%ff=1", "?amount=5&&dt=1",
+				"?--=1", "?%20=1"};
+		for (String q : broken) {
+			refused(SwapChain.XRP, "ripple:" + xrp + q);
+		}
+		String btc = SwapAddressKit.sample(SwapChain.BTC);
+		refused(SwapChain.BTC, "bitcoin:" + btc + "?amount");
+		refused(SwapChain.BTC, "bitcoin:" + btc + "?amount=1&%");
+	}
+
+	@Test
 	public void damagedOrOversizedCodesAreRefused() throws Exception {
 		String doge = SwapAddressKit.sample(SwapChain.DOGE);
 		refused(SwapChain.DOGE, "");

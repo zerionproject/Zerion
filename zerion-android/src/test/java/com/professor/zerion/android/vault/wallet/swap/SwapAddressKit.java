@@ -18,7 +18,7 @@ public final class SwapAddressKit {
 	private SwapAddressKit() {
 	}
 
-	static byte[] bytes(int length, int first) {
+	public static byte[] bytes(int length, int first) {
 		byte[] out = new byte[length];
 		for (int i = 0; i < length; i++) out[i] = (byte) (first + 7 * i);
 		return out;
@@ -73,7 +73,12 @@ public final class SwapAddressKit {
 					java.math.BigInteger.valueOf(d));
 		}
 		int size = (v.bitLength() + 7) / 8;
-		return new byte[zeros + size];
+		byte[] out = new byte[zeros + size];
+		byte[] magnitude = v.toByteArray();
+		int take = Math.min(size, magnitude.length);
+		System.arraycopy(magnitude, magnitude.length - take, out,
+				out.length - take, take);
+		return out;
 	}
 
 	static String base58Check(byte[] payload, String alphabet) throws Exception {
@@ -135,7 +140,7 @@ public final class SwapAddressKit {
 		return sb.toString();
 	}
 
-	static String witness(String hrp, int version, byte[] program) {
+	public static String witness(String hrp, int version, byte[] program) {
 		List<Integer> data = new ArrayList<>();
 		data.add(version);
 		data.addAll(toFive(program));
@@ -181,8 +186,15 @@ public final class SwapAddressKit {
 		return base58Check(join(new byte[] {0}, account), RIPPLE_ALPHABET);
 	}
 
-	static String solana(byte[] key) {
+	public static String solana(byte[] key) {
 		return base58(key, BITCOIN_ALPHABET);
+	}
+
+	public static byte[] solanaKey(int seed) {
+		byte[] secret = new byte[32];
+		new java.util.Random(0x501A4AL + seed).nextBytes(secret);
+		return new org.bouncycastle.crypto.params.Ed25519PrivateKeyParameters(
+				secret, 0).generatePublicKey().getEncoded();
 	}
 
 	static String evmLower(byte[] address) {
@@ -220,7 +232,7 @@ public final class SwapAddressKit {
 			case XRP:
 				return xrp(h);
 			case SOL:
-				return solana(bytes(32, first + 0x10));
+				return solana(solanaKey(first));
 			case TRON:
 				return versioned(new int[] {0x41}, h);
 			default:

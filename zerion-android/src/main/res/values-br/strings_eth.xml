@@ -322,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">E pe yalc\'h Bitcoin degemer?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Er yalc\'h: dibabit ur yalc\'h Bitcoin</string>
-	<string name="eth_swap_open_ethereum">Digorit ho yalc\'hoù Ethereum da gentañ, ha distroit goude evit eskemmañ.</string>
 	<string name="eth_swap_error_fee_rate">Kresket eo mizoù rouedad Bitcoin. Kemerit ur priz nevez.</string>
 	<string name="eth_swap_review_memo">Gourc\'hemenn an eskemm, skrivet er fiziadenn</string>
 	<string name="eth_swap_review_btc_fee">Mizoù rouedad Bitcoin</string>

@@ -25,14 +25,17 @@ public final class ThorPools {
 		@Nullable
 		public final BigInteger torPrice;
 		public final boolean tradingHalted;
+		public final int decimals;
 
 		Pool(String asset, String status, BigInteger balanceAsset,
-				@Nullable BigInteger torPrice, boolean tradingHalted) {
+				@Nullable BigInteger torPrice, boolean tradingHalted,
+				int decimals) {
 			this.asset = asset;
 			this.status = status;
 			this.balanceAsset = balanceAsset;
 			this.torPrice = torPrice;
 			this.tradingHalted = tradingHalted;
+			this.decimals = decimals;
 		}
 
 		public boolean available() {
@@ -100,9 +103,13 @@ public final class ThorPools {
 			}
 			BigInteger price = ThorJson.has(m, "asset_tor_price")
 					? ThorJson.uint(m, "asset_tor_price") : null;
+			BigInteger decimals = ThorJson.optUint(m, "decimals",
+					BigInteger.ZERO);
+			if (decimals.bitLength() > 8) throw ThorJson.malformed();
 			Pool p = new Pool(asset, ThorJson.str(m, "status"),
 					ThorJson.uint(m, "balance_asset"), price,
-					ThorJson.optBool(m, "trading_halted"));
+					ThorJson.optBool(m, "trading_halted"),
+					decimals.intValue());
 			if (out.put(asset.toUpperCase(Locale.ROOT), p) != null) {
 				throw ThorJson.malformed();
 			}

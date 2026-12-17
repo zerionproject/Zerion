@@ -2,6 +2,8 @@ package com.professor.zerion.android.vault.wallet.swap;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -15,16 +17,25 @@ public final class ThorVaults {
 
 	public static final String ACTIVE = "ActiveVault";
 	public static final String RETIRING = "RetiringVault";
+	private static final int MAX_KEY_TEXT = 160;
 
 	private final Set<String> active;
 	private final Set<String> retiring;
 	private final Set<String> known;
+	private final Map<String, Set<String>> keys;
 
 	private ThorVaults(Set<String> active, Set<String> retiring,
-			Set<String> known) {
+			Set<String> known, Map<String, Set<String>> keys) {
 		this.active = active;
 		this.retiring = retiring;
 		this.known = known;
+		this.keys = keys;
+	}
+
+	public Set<String> keysOf(String chain, String address) {
+		Set<String> found = keys.get(key(chain, address));
+		return found == null ? Collections.emptySet()
+				: Collections.unmodifiableSet(found);
 	}
 
 	public boolean names(String normalAddress) {
@@ -45,9 +56,23 @@ public final class ThorVaults {
 		return retiring.contains(key(chain, address));
 	}
 
-	private static void collect(Map<String, Object> v,
-			@Nullable Set<String> target, Set<String> known)
+	private static Set<String> vaultKeys(Map<String, Object> v)
 			throws SwapException {
+		Set<String> out = new HashSet<>();
+		for (String field : new String[] {"pub_key", "pub_key_eddsa"}) {
+			String k = ThorJson.optStr(v, field);
+			if (k == null || k.isEmpty()) continue;
+			if (k.length() > MAX_KEY_TEXT) throw ThorJson.malformed();
+			out.add(k);
+		}
+		return out;
+	}
+
+	private static void collect(Map<String, Object> v,
+			@Nullable Set<String> target, Set<String> known,
+			Map<String, Set<String>> keys) throws SwapException {
+		Set<String> own = target == null ? Collections.emptySet()
+				: vaultKeys(v);
 		if (!ThorJson.has(v, "addresses")) throw ThorJson.malformed();
 		for (Object a : ThorJson.arr(v.get("addresses"))) {
 			Map<String, Object> e = ThorJson.obj(a);
@@ -57,7 +82,15 @@ public final class ThorVaults {
 				throw ThorJson.malformed();
 			}
 			known.add(SwapAddress.normal(address));
-			if (target != null) target.add(key(chain, address));
+			if (target == null) continue;
+			String k = key(chain, address);
+			target.add(k);
+			Set<String> held = keys.get(k);
+			if (held == null) {
+				held = new HashSet<>();
+				keys.put(k, held);
+			}
+			held.addAll(own);
 		}
 	}
 
@@ -66,6 +99,7 @@ public final class ThorVaults {
 		Set<String> active = new HashSet<>();
 		Set<String> retiring = new HashSet<>();
 		Set<String> known = new HashSet<>();
+		Map<String, Set<String>> keys = new HashMap<>();
 		for (Object o : list) {
 			Map<String, Object> v = ThorJson.obj(o);
 			String status = ThorJson.str(v, "status");
@@ -74,14 +108,14 @@ public final class ThorVaults {
 			else if (RETIRING.equals(status)) target = retiring;
 			else {
 				try {
-					collect(v, null, known);
+					collect(v, null, known, keys);
 				} catch (SwapException ignored) {
 				}
 				continue;
 			}
-			collect(v, target, known);
+			collect(v, target, known, keys);
 		}
 		if (active.isEmpty()) throw ThorJson.malformed();
-		return new ThorVaults(active, retiring, known);
+		return new ThorVaults(active, retiring, known, keys);
 	}
 }

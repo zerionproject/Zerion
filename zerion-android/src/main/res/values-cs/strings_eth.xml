@@ -322,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Do které peněženky Bitcoin přijmout?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Do peněženky: zvolte peněženku Bitcoin</string>
-	<string name="eth_swap_open_ethereum">Nejdřív otevřete své peněženky Ethereum a pak se vraťte ke směně.</string>
 	<string name="eth_swap_error_fee_rate">Síťový poplatek Bitcoin vzrostl. Získejte novou cenu.</string>
 	<string name="eth_swap_review_memo">Instrukce směny, zapsaná ve vkladu</string>
 	<string name="eth_swap_review_btc_fee">Síťový poplatek Bitcoin</string>

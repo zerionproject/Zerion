@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.professor.zerion.android.vault.VaultManager;
 import com.professor.zerion.android.vault.wallet.swap.SwapAsset;
+import com.professor.zerion.android.vault.wallet.swap.SwapChain;
 import com.professor.zerion.android.vault.wallet.swap.SwapJournal;
 import com.professor.zerion.android.vault.wallet.swap.ThorEndpoints;
 import com.professor.zerion.android.vault.wallet.swap.ThorSwapService;
@@ -50,18 +51,22 @@ public class EthSwapViewModel extends AndroidViewModel {
 			new MutableLiveData<>();
 	private final MutableLiveData<List<SwapJournal.Record>> records =
 			new MutableLiveData<>();
-	private final MutableLiveData<Event<Destinations>> destinations =
+	private final MutableLiveData<Destinations> destinations =
 			new MutableLiveData<>();
+	private final AtomicLong listRequests = new AtomicLong();
 	private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
 	private final MutableLiveData<Event<Integer>> error = new MutableLiveData<>();
 
 	static final class Destinations {
 
+		final long request;
 		final String walletId;
 		@Nullable
 		final List<SwapAsset> assets;
 
-		Destinations(String walletId, @Nullable List<SwapAsset> assets) {
+		Destinations(long request, String walletId,
+				@Nullable List<SwapAsset> assets) {
+			this.request = request;
 			this.walletId = walletId;
 			this.assets = assets;
 		}
@@ -109,7 +114,7 @@ public class EthSwapViewModel extends AndroidViewModel {
 		return records;
 	}
 
-	LiveData<Event<Destinations>> getDestinations() {
+	LiveData<Destinations> getDestinations() {
 		return destinations;
 	}
 
@@ -160,8 +165,13 @@ public class EthSwapViewModel extends AndroidViewModel {
 		run(epoch -> service.discard(), false);
 	}
 
-	void loadDestinations(String walletId) {
+	void caseChecked(SwapChain chain, String entered) {
+		if (!vault.isLockedNow()) service.confirmCaseChecked(chain, entered);
+	}
+
+	long loadDestinations(String walletId) {
 		long epoch = lockEpoch.get();
+		long request = listRequests.incrementAndGet();
 		try {
 			executor.execute(() -> {
 				List<SwapAsset> list = null;
@@ -171,12 +181,13 @@ public class EthSwapViewModel extends AndroidViewModel {
 					list = null;
 				}
 				if (live(epoch)) {
-					destinations.postValue(new Event<>(
-							new Destinations(walletId, list)));
+					destinations.postValue(
+							new Destinations(request, walletId, list));
 				}
 			});
 		} catch (RejectedExecutionException ignored) {
 		}
+		return request;
 	}
 
 	void confirm(ThorSwapService.Review reviewed, char[] credential,

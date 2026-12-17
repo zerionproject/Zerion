@@ -322,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">কোন Bitcoin ওয়ালেটে গ্রহণ করবেন?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">যে ওয়ালেটে: একটি Bitcoin ওয়ালেট বেছে নিন</string>
-	<string name="eth_swap_open_ethereum">আগে আপনার Ethereum ওয়ালেটগুলো খুলুন, তারপর সোয়াপ করতে ফিরে আসুন।</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin নেটওয়ার্ক ফি বেড়ে গেছে। নতুন দাম জানুন।</string>
 	<string name="eth_swap_review_memo">সোয়াপের নির্দেশনা, জমায় লেখা</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin নেটওয়ার্ক ফি</string>

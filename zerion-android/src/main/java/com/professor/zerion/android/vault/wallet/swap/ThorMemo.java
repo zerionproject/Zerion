@@ -25,6 +25,8 @@ public final class ThorMemo {
 	public static final int STREAMING_INTERVAL = 1;
 	public static final int STREAMING_QUANTITY = 0;
 	public static final int BPS_DENOMINATOR = 10_000;
+	public static final BigInteger LONGEST_LIMIT =
+			new BigInteger("123450000000000");
 
 	public final String text;
 	public final String assetField;
@@ -106,6 +108,27 @@ public final class ThorMemo {
 			return new ThorMemo(m, field, target, limit, affiliate);
 		}
 		throw new SwapException(SwapException.Reason.MEMO_TOO_LONG);
+	}
+
+	public static boolean fits(ThorAsset from, SwapAsset to,
+			SwapAddress.Checked target, @Nullable ThorAffiliate.Fee affiliate,
+			List<String> pools) {
+		try {
+			build(from, to, target, LONGEST_LIMIT, affiliate, pools);
+			return true;
+		} catch (SwapException e) {
+			return false;
+		}
+	}
+
+	public static void requireRoom(ThorAsset from, SwapAsset to,
+			SwapAddress.Checked target, @Nullable ThorAffiliate.Fee affiliate,
+			List<String> pools) throws SwapException {
+		try {
+			build(from, to, target, LONGEST_LIMIT, affiliate, pools);
+		} catch (SwapException e) {
+			if (e.reason() != SwapException.Reason.MEMO_MISMATCH) throw e;
+		}
 	}
 
 	private static String compose(String asset, String dest, BigInteger limit,

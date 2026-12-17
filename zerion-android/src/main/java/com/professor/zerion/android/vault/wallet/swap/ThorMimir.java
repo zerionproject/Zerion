@@ -14,6 +14,9 @@ import javax.annotation.Nullable;
 @NotNullByDefault
 public final class ThorMimir {
 
+	public static final int MAX_KEY = 256;
+	private static final String COMPROMISED_VAULT = "COMPROMISEDVAULT-";
+
 	private final Map<String, Long> values;
 
 	private ThorMimir(Map<String, Long> values) {
@@ -46,6 +49,13 @@ public final class ThorMimir {
 		return false;
 	}
 
+	public boolean compromised(String vaultKey) {
+		if (vaultKey.isEmpty()) return false;
+		Long v = values.get(COMPROMISED_VAULT
+				+ vaultKey.toUpperCase(Locale.ROOT));
+		return v != null && v != 0;
+	}
+
 	@Nullable
 	public Long get(String key) {
 		return values.get(key);
@@ -55,7 +65,9 @@ public final class ThorMimir {
 		Map<String, Object> m = ThorJson.obj(ThorJson.root(json));
 		Map<String, Long> out = new HashMap<>();
 		for (String key : m.keySet()) {
-			if (key.isEmpty() || key.length() > 64) throw ThorJson.malformed();
+			if (key.isEmpty() || key.length() > MAX_KEY) {
+				throw ThorJson.malformed();
+			}
 			out.put(key.toUpperCase(Locale.ROOT), ThorJson.signedLong(m, key));
 		}
 		return new ThorMimir(out);

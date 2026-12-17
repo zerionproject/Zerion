@@ -78,23 +78,70 @@ public class ThorMemoTest {
 	}
 
 	@Test
-	public void bitcoinOriginCarriesNoAffiliateUntilANameIsSet() {
-		assertNull(ThorAffiliate.BITCOIN_THORNAME);
+	public void bitcoinOriginCarriesTheNameOrNothing() {
 		assertNull(ThorAffiliate.forSwap(ThorAffiliate.Route.THORCHAIN,
 				ThorAsset.BTC));
+		assertNull(ThorAffiliate.forSwap(ThorAffiliate.Route.THORCHAIN,
+				ThorAsset.BTC, false));
 		ThorAffiliate.Fee named = ThorAffiliate.forSwap(
-				ThorAffiliate.Route.THORCHAIN, ThorAsset.BTC, "zn");
+				ThorAffiliate.Route.THORCHAIN, ThorAsset.BTC, true);
 		assertNotNull(named);
-		assertEquals("zn", named.name);
+		assertEquals("zerionproject", named.name);
 		assertEquals(50, named.bps);
+		assertTrue(ThorAffiliate.byName(named));
 		assertNull(ThorAffiliate.forSwap(ThorAffiliate.Route.MAYA,
-				ThorAsset.BTC, "zn"));
-		try {
-			ThorAffiliate.forSwap(ThorAffiliate.Route.THORCHAIN, ThorAsset.BTC,
-					"bad:name");
-			fail();
-		} catch (IllegalStateException expected) {
+				ThorAsset.BTC, true));
+	}
+
+	@Test
+	public void ethereumOriginCarriesTheNameWhenItResolvedAndTheAddressOtherwise() {
+		for (ThorAsset from : new ThorAsset[] {ThorAsset.ETH, ThorAsset.DAI,
+				ThorAsset.USDT}) {
+			ThorAffiliate.Fee named = ThorAffiliate.forSwap(
+					ThorAffiliate.Route.THORCHAIN, from, true);
+			assertNotNull(named);
+			assertEquals("zerionproject", named.name);
+			assertEquals(50, named.bps);
+			ThorAffiliate.Fee fallback = ThorAffiliate.forSwap(
+					ThorAffiliate.Route.THORCHAIN, from, false);
+			assertNotNull(fallback);
+			assertEquals("thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs",
+					fallback.name);
+			assertEquals(50, fallback.bps);
+			assertFalse(ThorAffiliate.byName(fallback));
+			ThorAffiliate.Fee maya = ThorAffiliate.forSwap(
+					ThorAffiliate.Route.MAYA, from, true);
+			assertNotNull(maya);
+			assertEquals(ThorAffiliate.MAYA_ADDRESS, maya.name);
 		}
+	}
+
+	@Test
+	public void theNameCountsOnlyWhenBothSourcesGiveThePinnedOwnerAndAWeekOfLife() {
+		String owner = "thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw";
+		assertEquals(owner, ThorAffiliate.NAME_OWNER);
+		assertEquals(100_800L, ThorAffiliate.NAME_MIN_BLOCKS_LEFT);
+		long height = 29_135_849L;
+		ThorName good = new ThorName("zerionproject", owner, 39_647_149L);
+		ThorName same = new ThorName("zerionproject", owner, 39_647_149L);
+		assertTrue(ThorAffiliate.named(good, same, height, height - 1));
+		assertFalse(ThorAffiliate.named(good, null, height, height));
+		assertFalse(ThorAffiliate.named(null, same, height, height));
+		assertFalse(ThorAffiliate.named(good, same, 0, height));
+		assertFalse(ThorAffiliate.named(good, same, height, 0));
+		assertFalse(ThorAffiliate.named(good, new ThorName("zerionproject",
+				owner, 39_647_150L), height, height));
+		ThorName other = new ThorName("zerionproject",
+				ThorAffiliate.THOR_ADDRESS, 39_647_149L);
+		assertFalse(ThorAffiliate.named(other, other, height, height));
+		ThorName renamed = new ThorName("zerionprojec", owner, 39_647_149L);
+		assertFalse(ThorAffiliate.named(renamed, renamed, height, height));
+		ThorName edge = new ThorName("zerionproject", owner, height + 100_800L);
+		assertTrue(ThorAffiliate.named(edge, edge, height, height));
+		assertFalse(ThorAffiliate.named(edge, edge, height + 1, height));
+		assertFalse(ThorAffiliate.named(edge, edge, height, height + 1));
+		ThorName gone = new ThorName("zerionproject", owner, height - 5);
+		assertFalse(ThorAffiliate.named(gone, gone, height, height));
 	}
 
 	@Test

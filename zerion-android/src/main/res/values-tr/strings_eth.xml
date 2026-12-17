@@ -322,7 +322,6 @@
 	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Hangi Bitcoin cüzdanına alınsın?</string>
 	<string name="eth_swap_pick_bitcoin_wallet">Alacak cüzdan: bir Bitcoin cüzdanı seçin</string>
-	<string name="eth_swap_open_ethereum">Önce Ethereum cüzdanlarınızı açın, sonra takas için geri dönün.</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin ağ ücreti arttı. Yeni bir fiyat alın.</string>
 	<string name="eth_swap_review_memo">Yatırmaya yazılan takas talimatı</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin ağ ücreti</string>
