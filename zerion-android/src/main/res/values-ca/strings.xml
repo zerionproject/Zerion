@@ -3566,4 +3566,9 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_swap_deposit_refused_open">El node de la xarxa ha rebutjat aquest dipòsit d\'intercanvi, però encara es pot completar. Les seves monedes continuen retingudes i l\'intercanvi continua obert a Intercanvis fins que es confirmi el dipòsit, es confirmi un pagament que gasti les mateixes monedes o deixis d\'esperar-lo.</string>
 	<string name="wallet_swap_status_later">L\'estat de l\'intercanvi s\'actualitzarà quan el comprovis a Intercanvis.</string>
 	<string name="wallet_swap_stop_waiting_open">Aquest pagament és un dipòsit d\'intercanvi. No està confirmat i la xarxa ja no el mostra. Si deixes d\'esperar, les seves monedes es podran tornar a gastar. L\'intercanvi encara es pot completar, així que continua obert a Intercanvis i es continua comprovant. Si el dipòsit es completa després que hagis tornat a gastar aquestes monedes, podries pagar dues vegades.</string>
+	<string name="eth_wux_not_read_updating">Encara no s\'ha llegit. S\'està actualitzant.</string>
+	<string name="eth_wux_last_known_updating">Últims saldos coneguts. %1$s. S\'estan actualitzant.</string>
+	<string name="eth_wux_last_known_idle">Últims saldos coneguts. %1$s. Poden haver canviat.</string>
+	<string name="eth_wux_last_known_row">Últim conegut</string>
+	<string name="eth_wux_received_looking_up">Rebut, s\'estan buscant els detalls</string>
 </resources>

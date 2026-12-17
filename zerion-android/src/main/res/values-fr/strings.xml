@@ -3640,4 +3640,9 @@ copies des messages que vous envoyez.
 	<string name="wallet_swap_deposit_refused_open">Le nœud du réseau a refusé ce dépôt d\'échange, mais il peut encore aboutir. Ses pièces restent retenues et l\'échange reste ouvert dans Échanges jusqu\'à ce que le dépôt soit confirmé, qu\'un paiement dépensant les mêmes pièces soit confirmé ou que vous cessiez de l\'attendre.</string>
 	<string name="wallet_swap_status_later">Le statut de l\'échange sera mis à jour lorsque vous le vérifierez dans Échanges.</string>
 	<string name="wallet_swap_stop_waiting_open">Ce paiement est un dépôt d\'échange. Il n\'est pas confirmé et le réseau ne l\'affiche plus. Si vous cessez d\'attendre, ses pièces pourront être dépensées à nouveau. L\'échange peut encore aboutir, il reste donc ouvert dans Échanges et continue d\'être vérifié. Si le dépôt aboutit après que vous avez dépensé à nouveau ces pièces, vous pourriez payer deux fois.</string>
+	<string name="eth_wux_not_read_updating">Pas encore lu. Mise à jour en cours.</string>
+	<string name="eth_wux_last_known_updating">Derniers soldes connus. %1$s. Mise à jour en cours.</string>
+	<string name="eth_wux_last_known_idle">Derniers soldes connus. %1$s. Ils ont peut-être changé.</string>
+	<string name="eth_wux_last_known_row">Dernier connu</string>
+	<string name="eth_wux_received_looking_up">Reçu, recherche des détails en cours</string>
 </resources>

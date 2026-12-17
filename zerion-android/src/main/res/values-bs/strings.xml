@@ -3569,4 +3569,9 @@
 	<string name="wallet_swap_deposit_refused_open">Mrežni čvor je odbio ovaj depozit zamjene, ali on i dalje može proći. Njegovi novčići ostaju zadržani, a zamjena ostaje otvorena pod „Zamjene“ dok se depozit ne potvrdi, dok se ne potvrdi plaćanje koje troši iste novčiće ili dok ne prestaneš čekati na njega.</string>
 	<string name="wallet_swap_status_later">Status zamjene će se ažurirati kada ga provjeriš pod „Zamjene“.</string>
 	<string name="wallet_swap_stop_waiting_open">Ovo plaćanje je depozit zamjene. Nije potvrđeno i mreža ga više ne prikazuje. Ako prestaneš čekati, njegovi novčići se mogu ponovo potrošiti. Zamjena i dalje može proći, pa ostaje otvorena pod „Zamjene“ i dalje se provjerava. Ako depozit prođe nakon što ponovo potrošiš ove novčiće, moglo bi doći do dvostrukog plaćanja.</string>
+	<string name="eth_wux_not_read_updating">Još nije pročitano. Ažurira se.</string>
+	<string name="eth_wux_last_known_updating">Posljednja poznata stanja. %1$s. Ažurira se.</string>
+	<string name="eth_wux_last_known_idle">Posljednja poznata stanja. %1$s. Možda su se promijenila.</string>
+	<string name="eth_wux_last_known_row">Posljednje poznato</string>
+	<string name="eth_wux_received_looking_up">Primljeno, detalji se traže</string>
 </resources>

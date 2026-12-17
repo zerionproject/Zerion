@@ -3709,4 +3709,9 @@
 	<string name="wallet_swap_deposit_refused_open">Tinklo mazgas atmetė šį keitimo įnešimą, bet jis vis tiek gali praeiti. Jo monetos lieka rezervuotos, o keitimas lieka atviras skiltyje Keitimai, kol įnešimas bus patvirtintas, kol bus patvirtintas mokėjimas, išleidžiantis tas pačias monetas, arba kol nebelauksite.</string>
 	<string name="wallet_swap_status_later">Keitimo būsena atsinaujins, kai ją patikrinsite skiltyje Keitimai.</string>
 	<string name="wallet_swap_stop_waiting_open">Šis mokėjimas yra keitimo įnešimas. Jis nepatvirtintas, ir tinklas jo neberodo. Jei nebelauksite, jo monetas vėl bus galima išleisti. Keitimas vis tiek gali praeiti, todėl jis lieka atviras skiltyje Keitimai ir toliau tikrinamas. Jei įnešimas praeis jums vėl išleidus šias monetas, galite sumokėti du kartus.</string>
+	<string name="eth_wux_not_read_updating">Dar nenuskaityta. Atnaujinama.</string>
+	<string name="eth_wux_last_known_updating">Paskutiniai žinomi likučiai. %1$s. Atnaujinama.</string>
+	<string name="eth_wux_last_known_idle">Paskutiniai žinomi likučiai. %1$s. Jie galėjo pasikeisti.</string>
+	<string name="eth_wux_last_known_row">Paskutinis žinomas</string>
+	<string name="eth_wux_received_looking_up">Gauta, ieškoma išsamios informacijos</string>
 </resources>

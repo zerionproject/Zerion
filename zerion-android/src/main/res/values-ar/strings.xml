@@ -3860,4 +3860,9 @@
 	<string name="wallet_swap_deposit_refused_open">رفضت عقدة الشبكة إيداع المبادلة هذا، لكنه قد يمر رغم ذلك. تبقى عملاته محجوزة وتبقى المبادلة مفتوحة ضمن المبادلات إلى أن يتأكد الإيداع، أو تتأكد دفعة تنفق العملات نفسها، أو تتوقف عن انتظاره.</string>
 	<string name="wallet_swap_status_later">ستُحدَّث حالة المبادلة عندما تتحقق منها ضمن المبادلات.</string>
 	<string name="wallet_swap_stop_waiting_open">هذه الدفعة إيداع مبادلة. وهي غير مؤكدة ولم تعد الشبكة تعرضها. إذا توقفت عن الانتظار، يمكن إنفاق عملاتها مرة أخرى. قد تمر المبادلة رغم ذلك، لذا تبقى مفتوحة ضمن المبادلات ويستمر التحقق منها. إذا مر الإيداع بعد أن أنفقت هذه العملات مرة أخرى، فقد تدفع مرتين.</string>
+	<string name="eth_wux_not_read_updating">لم تُقرأ بعد. جارٍ التحديث.</string>
+	<string name="eth_wux_last_known_updating">آخر أرصدة معروفة. %1$s. جارٍ التحديث.</string>
+	<string name="eth_wux_last_known_idle">آخر أرصدة معروفة. %1$s. ربما تغيّرت.</string>
+	<string name="eth_wux_last_known_row">آخر رصيد معروف</string>
+	<string name="eth_wux_received_looking_up">مستلَم، جارٍ البحث عن التفاصيل</string>
 </resources>

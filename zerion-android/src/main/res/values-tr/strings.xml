@@ -3570,4 +3570,9 @@
 	<string name="wallet_swap_deposit_refused_open">Ağ düğümü bu takas yatırmasını reddetti, ancak yatırma yine de gerçekleşebilir. Yatırma onaylanana, aynı coinleri harcayan bir ödeme onaylanana veya siz beklemeyi bırakana kadar coinleri bekletilir ve takas Takaslar bölümünde açık kalır.</string>
 	<string name="wallet_swap_status_later">Takas durumu, Takaslar bölümünden kontrol ettiğinizde güncellenir.</string>
 	<string name="wallet_swap_stop_waiting_open">Bu ödeme bir takas yatırmasıdır. Onaylanmadı ve ağ artık onu göstermiyor. Beklemeyi bırakırsanız coinleri yeniden harcanabilir. Takas yine de gerçekleşebilir, bu yüzden Takaslar bölümünde açık kalır ve kontrol edilmeye devam eder. Bu coinleri yeniden harcadıktan sonra yatırma gerçekleşirse iki kez ödeme yapabilirsiniz.</string>
+	<string name="eth_wux_not_read_updating">Henüz okunmadı. Güncelleniyor.</string>
+	<string name="eth_wux_last_known_updating">Son bilinen bakiyeler. %1$s. Güncelleniyor.</string>
+	<string name="eth_wux_last_known_idle">Son bilinen bakiyeler. %1$s. Değişmiş olabilirler.</string>
+	<string name="eth_wux_last_known_row">Son bilinen</string>
+	<string name="eth_wux_received_looking_up">Alındı, ayrıntılar aranıyor</string>
 </resources>

@@ -3709,4 +3709,9 @@
 	<string name="wallet_swap_deposit_refused_open">Węzeł sieci odrzucił ten depozyt wymiany, ale może on jeszcze przejść. Jego monety pozostają wstrzymane, a wymiana pozostaje otwarta w sekcji Wymiany, dopóki depozyt nie zostanie potwierdzony, nie zostanie potwierdzona płatność wydająca te same monety albo nie przestaniesz na niego czekać.</string>
 	<string name="wallet_swap_status_later">Stan wymiany zaktualizuje się, gdy sprawdzisz go w sekcji Wymiany.</string>
 	<string name="wallet_swap_stop_waiting_open">Ta płatność jest depozytem wymiany. Nie jest potwierdzona, a sieć już jej nie pokazuje. Jeśli przestaniesz czekać, jej monety będzie można wydać ponownie. Wymiana może jeszcze przejść, więc pozostaje otwarta w sekcji Wymiany i nadal jest sprawdzana. Jeśli depozyt przejdzie po tym, jak ponownie wydasz te monety, możesz zapłacić dwa razy.</string>
+	<string name="eth_wux_not_read_updating">Jeszcze nie odczytano. Aktualizowanie.</string>
+	<string name="eth_wux_last_known_updating">Ostatnie znane salda. %1$s. Aktualizowanie.</string>
+	<string name="eth_wux_last_known_idle">Ostatnie znane salda. %1$s. Mogły się zmienić.</string>
+	<string name="eth_wux_last_known_row">Ostatnie znane</string>
+	<string name="eth_wux_received_looking_up">Odebrano, trwa sprawdzanie szczegółów</string>
 </resources>

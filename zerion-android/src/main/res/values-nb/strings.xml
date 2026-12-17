@@ -3568,4 +3568,9 @@
 	<string name="wallet_swap_deposit_refused_open">Nettverksnoden avviste dette innskuddet for byttet, men det kan fortsatt gå gjennom. Myntene forblir reservert, og byttet forblir åpent under Bytter til innskuddet er bekreftet, en betaling som bruker de samme myntene er bekreftet, eller du slutter å vente på det.</string>
 	<string name="wallet_swap_status_later">Statusen for byttet oppdateres når du sjekker det under Bytter.</string>
 	<string name="wallet_swap_stop_waiting_open">Denne betalingen er et innskudd for et bytte. Den er ikke bekreftet, og nettverket viser den ikke lenger. Hvis du slutter å vente, kan myntene brukes på nytt. Byttet kan fortsatt gå gjennom, så det forblir åpent under Bytter og blir fortsatt sjekket. Hvis innskuddet går gjennom etter at du har brukt disse myntene på nytt, kan du komme til å betale to ganger.</string>
+	<string name="eth_wux_not_read_updating">Ikke lest ennå. Oppdaterer.</string>
+	<string name="eth_wux_last_known_updating">Sist kjente saldoer. %1$s. Oppdaterer.</string>
+	<string name="eth_wux_last_known_idle">Sist kjente saldoer. %1$s. De kan ha endret seg.</string>
+	<string name="eth_wux_last_known_row">Sist kjent</string>
+	<string name="eth_wux_received_looking_up">Mottatt, detaljene slås opp</string>
 </resources>

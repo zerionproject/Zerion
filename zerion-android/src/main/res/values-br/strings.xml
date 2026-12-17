@@ -3712,4 +3712,9 @@
 	<string name="wallet_swap_deposit_refused_open">Skoulm ar rouedad en deus nac\'het ar fiziadenn eskemm-mañ, met marteze e vo kaset da benn memes tra. Derc\'het e vez he fezhioù hag e chom digor an eskemm dindan Eskemmoù betek ma vo kadarnaet ar fiziadenn, ma vo kadarnaet ur paeamant a zispign ar memes pezhioù, pe ma paouezot d\'he c\'hortoz.</string>
 	<string name="wallet_swap_status_later">Stad an eskemm a vo hizivaet pa wiriot anezhi dindan Eskemmoù.</string>
 	<string name="wallet_swap_stop_waiting_open">Ur fiziadenn eskemm eo ar paeamant-mañ. N\'eo ket bet kadarnaet ha n\'en diskouez ket ar rouedad ken. Ma paouezit da c\'hortoz, e c\'hall e bezhioù bezañ dispignet en-dro. Marteze e vo kaset da benn an eskemm memes tra, dre-se e chom digor dindan Eskemmoù hag e vez gwiriet c\'hoazh. Ma vez kaset da benn ar fiziadenn goude m\'ho peus dispignet ar pezhioù-se en-dro, e c\'hallfec\'h paeañ div wech.</string>
+	<string name="eth_wux_not_read_updating">N\'eo ket bet lennet c\'hoazh. O hizivaat.</string>
+	<string name="eth_wux_last_known_updating">Kempouezoù anavezet da ziwezhañ. %1$s. O hizivaat.</string>
+	<string name="eth_wux_last_known_idle">Kempouezoù anavezet da ziwezhañ. %1$s. Marteze o deus cheñchet.</string>
+	<string name="eth_wux_last_known_row">Anavezet da ziwezhañ</string>
+	<string name="eth_wux_received_looking_up">Degemeret, o klask ar munudoù</string>
 </resources>

@@ -3425,4 +3425,9 @@
 	<string name="wallet_swap_deposit_refused_open">Nod rangkaian menolak deposit pertukaran ini, tetapi ia mungkin masih berjaya. Syilingnya kekal ditahan dan pertukaran kekal terbuka di bawah Pertukaran sehingga deposit disahkan, pembayaran yang membelanjakan syiling yang sama disahkan, atau anda berhenti menunggunya.</string>
 	<string name="wallet_swap_status_later">Status pertukaran akan dikemas kini apabila anda menyemaknya di bawah Pertukaran.</string>
 	<string name="wallet_swap_stop_waiting_open">Pembayaran ini ialah deposit pertukaran. Ia belum disahkan dan rangkaian tidak lagi menunjukkannya. Jika anda berhenti menunggu, syilingnya boleh dibelanjakan semula. Pertukaran mungkin masih berjaya, jadi ia kekal terbuka di bawah Pertukaran dan masih disemak. Jika deposit berjaya selepas anda membelanjakan semula syiling ini, anda mungkin membayar dua kali.</string>
+	<string name="eth_wux_not_read_updating">Belum dibaca. Sedang dikemas kini.</string>
+	<string name="eth_wux_last_known_updating">Baki terakhir yang diketahui. %1$s. Sedang dikemas kini.</string>
+	<string name="eth_wux_last_known_idle">Baki terakhir yang diketahui. %1$s. Baki itu mungkin telah berubah.</string>
+	<string name="eth_wux_last_known_row">Terakhir diketahui</string>
+	<string name="eth_wux_received_looking_up">Diterima, butiran sedang dicari</string>
 </resources>

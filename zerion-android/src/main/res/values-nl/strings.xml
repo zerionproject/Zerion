@@ -3569,4 +3569,9 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="wallet_swap_deposit_refused_open">De netwerknode heeft deze storting voor de wissel geweigerd, maar die kan nog steeds doorgaan. De munten blijven gereserveerd en de wissel blijft open onder Wissels totdat de storting is bevestigd, een betaling die dezelfde munten uitgeeft is bevestigd, of je stopt met wachten.</string>
 	<string name="wallet_swap_status_later">De status van de wissel wordt bijgewerkt als je die controleert onder Wissels.</string>
 	<string name="wallet_swap_stop_waiting_open">Deze betaling is een storting voor een wissel. Ze is niet bevestigd en het netwerk toont haar niet meer. Als je stopt met wachten, kunnen de munten opnieuw worden uitgegeven. De wissel kan nog steeds doorgaan, dus hij blijft open onder Wissels en wordt nog steeds gecontroleerd. Als de storting doorgaat nadat je deze munten opnieuw hebt uitgegeven, kun je twee keer betalen.</string>
+	<string name="eth_wux_not_read_updating">Nog niet gelezen. Bezig met bijwerken.</string>
+	<string name="eth_wux_last_known_updating">Laatst bekende saldi. %1$s. Bezig met bijwerken.</string>
+	<string name="eth_wux_last_known_idle">Laatst bekende saldi. %1$s. Ze kunnen zijn veranderd.</string>
+	<string name="eth_wux_last_known_row">Laatst bekend</string>
+	<string name="eth_wux_received_looking_up">Ontvangen, details worden opgezocht</string>
 </resources>

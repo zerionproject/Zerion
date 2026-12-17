@@ -3549,4 +3549,9 @@
 	<string name="wallet_swap_deposit_refused_open">Sareko nodoak truke-gordailu hau baztertu du, baina oraindik burutu daiteke. Bere txanponak atxikita geratzen dira eta trukea Trukeak atalean irekita geratzen da gordailua berretsi arte, txanpon berberak gastatzen dituen ordainketa bat berretsi arte edo hura itxaroteari utzi arte.</string>
 	<string name="wallet_swap_status_later">Trukearen egoera eguneratu egingo da Trukeak atalean egiaztatzen duzunean.</string>
 	<string name="wallet_swap_stop_waiting_open">Ordainketa hau truke-gordailu bat da. Ez dago berretsita eta sareak ez du jada erakusten. Itxaroteari uzten badiozu, bere txanponak berriro gastatu ahal izango dira. Trukea oraindik burutu daiteke, beraz Trukeak atalean irekita geratzen da eta egiaztatzen jarraitzen da. Txanpon hauek berriro gastatu ondoren gordailua burutzen bada, bi aldiz ordain dezakezu.</string>
+	<string name="eth_wux_not_read_updating">Oraindik irakurri gabe. Eguneratzen.</string>
+	<string name="eth_wux_last_known_updating">Ezagututako azken saldoak. %1$s. Eguneratzen.</string>
+	<string name="eth_wux_last_known_idle">Ezagututako azken saldoak. %1$s. Baliteke aldatu izana.</string>
+	<string name="eth_wux_last_known_row">Azken ezaguna</string>
+	<string name="eth_wux_received_looking_up">Jasota, xehetasunak bilatzen</string>
 </resources>

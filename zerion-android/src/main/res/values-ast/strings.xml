@@ -3496,4 +3496,9 @@
 	<string name="wallet_swap_deposit_refused_open">El nodu de la rede refugó esti depósitu d\'intercambiu, pero entá pue completase. Les sos monedes siguen retenides y l\'intercambiu sigue abiertu n\'Intercambios hasta que se confirme\'l depósitu, se confirme un pagu que gaste les mesmes monedes o dexes d\'esperalu.</string>
 	<string name="wallet_swap_status_later">L\'estáu del intercambiu va anovase cuando lu revises n\'Intercambios.</string>
 	<string name="wallet_swap_stop_waiting_open">Esti pagu ye un depósitu d\'intercambiu. Nun ta confirmáu y la rede ya nun lu amuesa. Si dexes d\'esperar, les sos monedes puen volver gastase. L\'intercambiu entá pue completase, asina que sigue abiertu n\'Intercambios y sigue comprobándose. Si\'l depósitu se completa dempués de que volvieres gastar estes monedes, podríes pagar dos veces.</string>
+	<string name="eth_wux_not_read_updating">Entá ensin lleer. Anovando.</string>
+	<string name="eth_wux_last_known_updating">Últimos saldos conocíos. %1$s. Anovando.</string>
+	<string name="eth_wux_last_known_idle">Últimos saldos conocíos. %1$s. Quiciabes cambiaron.</string>
+	<string name="eth_wux_last_known_row">Últimu conocíu</string>
+	<string name="eth_wux_received_looking_up">Recibida, tán buscándose los detalles</string>
 </resources>

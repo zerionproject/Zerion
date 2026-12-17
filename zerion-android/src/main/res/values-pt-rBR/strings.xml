@@ -3647,4 +3647,9 @@
 	<string name="wallet_swap_deposit_refused_open">O nó da rede recusou este depósito da troca, mas ele ainda pode ser concluído. As moedas dele continuam retidas e a troca continua aberta em Trocas até que o depósito seja confirmado, um pagamento que gaste as mesmas moedas seja confirmado ou você pare de esperar por ele.</string>
 	<string name="wallet_swap_status_later">O status da troca será atualizado quando você verificá-lo em Trocas.</string>
 	<string name="wallet_swap_stop_waiting_open">Este pagamento é um depósito de troca. Ele não está confirmado e a rede não o mostra mais. Se você parar de esperar, as moedas dele podem ser gastas de novo. A troca ainda pode ser concluída, então ela continua aberta em Trocas e ainda é verificada. Se o depósito for concluído depois que você gastar essas moedas de novo, você pode pagar duas vezes.</string>
+	<string name="eth_wux_not_read_updating">Ainda não lido. Atualizando.</string>
+	<string name="eth_wux_last_known_updating">Últimos saldos conhecidos. %1$s. Atualizando.</string>
+	<string name="eth_wux_last_known_idle">Últimos saldos conhecidos. %1$s. Eles podem ter mudado.</string>
+	<string name="eth_wux_last_known_row">Último conhecido</string>
+	<string name="eth_wux_received_looking_up">Recebido, buscando os detalhes</string>
 </resources>

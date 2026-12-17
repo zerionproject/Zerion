@@ -3548,4 +3548,9 @@
 	<string name="wallet_swap_deposit_refused_open">Lo nos de la ret a refusat aqueste depaus d\'escambi, mas pòt encara passar. Sas pèças demòran retengudas e l\'escambi demòra dobèrt dins Escambis fins que lo depaus siá confirmat, qu\'un pagament que despensa las meteissas pèças siá confirmat o qu\'arrestetz d\'esperar.</string>
 	<string name="wallet_swap_status_later">L\'estat de l\'escambi se metrà a jorn quand lo verificaretz dins Escambis.</string>
 	<string name="wallet_swap_stop_waiting_open">Aqueste pagament es un depaus d\'escambi. Es pas confirmat e la ret lo mòstra pas mai. S\'arrestatz d\'esperar, sas pèças se poiràn tornar despensar. L\'escambi pòt encara passar, doncas demòra dobèrt dins Escambis e es totjorn verificat. Se lo depaus passa aprèp qu\'avètz tornat despensar aquestas pèças, poiriatz pagar dos còps.</string>
+	<string name="eth_wux_not_read_updating">Pas encara legit. Mesa a jorn en cors.</string>
+	<string name="eth_wux_last_known_updating">Darrièrs saldes coneguts. %1$s. Mesa a jorn en cors.</string>
+	<string name="eth_wux_last_known_idle">Darrièrs saldes coneguts. %1$s. An pogut cambiar.</string>
+	<string name="eth_wux_last_known_row">Darrièr conegut</string>
+	<string name="eth_wux_received_looking_up">Recebut, recèrca dels detalhs en cors</string>
 </resources>

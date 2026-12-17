@@ -3637,4 +3637,9 @@
 	<string name="wallet_swap_deposit_refused_open">Nodul rețelei a refuzat această depunere pentru schimb, dar ea poate trece totuși. Monedele ei rămân reținute, iar schimbul rămâne deschis la Schimburi până când depunerea este confirmată, o plată care cheltuiește aceleași monede este confirmată sau nu mai așteptați după ea.</string>
 	<string name="wallet_swap_status_later">Starea schimbului se va actualiza când o verificați la Schimburi.</string>
 	<string name="wallet_swap_stop_waiting_open">Această plată este o depunere pentru schimb. Nu este confirmată, iar rețeaua nu o mai arată. Dacă nu mai așteptați, monedele ei pot fi cheltuite din nou. Schimbul poate trece totuși, așa că rămâne deschis la Schimburi și este verificat în continuare. Dacă depunerea trece după ce ați cheltuit din nou aceste monede, ați putea plăti de două ori.</string>
+	<string name="eth_wux_not_read_updating">Încă necitit. Se actualizează.</string>
+	<string name="eth_wux_last_known_updating">Ultimele solduri cunoscute. %1$s. Se actualizează.</string>
+	<string name="eth_wux_last_known_idle">Ultimele solduri cunoscute. %1$s. Este posibil să se fi schimbat.</string>
+	<string name="eth_wux_last_known_row">Ultimul cunoscut</string>
+	<string name="eth_wux_received_looking_up">Primit, se caută detaliile</string>
 </resources>

@@ -3497,4 +3497,9 @@
 	<string name="wallet_swap_deposit_refused_open">Şəbəkə qovşağı bu mübadilə depozitini rədd etdi, lakin o, yenə də həyata keçə bilər. Depozit təsdiqlənənə, eyni sikkələri xərcləyən ödəniş təsdiqlənənə və ya siz onu gözləməyi dayandırana qədər onun sikkələri saxlanılır və mübadilə Mübadilələr bölməsində açıq qalır.</string>
 	<string name="wallet_swap_status_later">Mübadilə statusu siz onu Mübadilələr bölməsində yoxlayanda yenilənəcək.</string>
 	<string name="wallet_swap_stop_waiting_open">Bu ödəniş mübadilə depozitidir. O, təsdiqlənməyib və şəbəkə onu artıq göstərmir. Gözləməyi dayandırsanız, onun sikkələri yenidən xərclənə bilər. Mübadilə yenə də həyata keçə bilər, ona görə də Mübadilələr bölməsində açıq qalır və yoxlanılmağa davam edir. Bu sikkələri yenidən xərclədikdən sonra depozit həyata keçərsə, iki dəfə ödəyə bilərsiniz.</string>
+	<string name="eth_wux_not_read_updating">Hələ oxunmayıb. Yenilənir.</string>
+	<string name="eth_wux_last_known_updating">Son məlum balanslar. %1$s. Yenilənir.</string>
+	<string name="eth_wux_last_known_idle">Son məlum balanslar. %1$s. Onlar dəyişmiş ola bilər.</string>
+	<string name="eth_wux_last_known_row">Son məlum</string>
+	<string name="eth_wux_received_looking_up">Qəbul edildi, təfərrüatlar axtarılır</string>
 </resources>

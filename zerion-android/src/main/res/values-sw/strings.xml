@@ -3557,4 +3557,9 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_swap_deposit_refused_open">Nodi ya mtandao imekataa amana hii ya kubadilishana, lakini bado inaweza kufanikiwa. Sarafu zake zinaendelea kushikiliwa na badilishano linabaki wazi chini ya Mabadilishano hadi amana ithibitishwe, malipo yanayotumia sarafu zilezile yathibitishwe, au uache kuisubiri.</string>
 	<string name="wallet_swap_status_later">Hali ya badilishano itasasishwa utakapoiangalia chini ya Mabadilishano.</string>
 	<string name="wallet_swap_stop_waiting_open">Malipo haya ni amana ya kubadilishana. Hayajathibitishwa na mtandao hauyaonyeshi tena. Ukiacha kusubiri, sarafu zake zinaweza kutumika tena. Badilishano bado linaweza kufanikiwa, kwa hiyo linabaki wazi chini ya Mabadilishano na bado linakaguliwa. Amana ikifanikiwa baada ya wewe kutumia sarafu hizi tena, unaweza kulipa mara mbili.</string>
+	<string name="eth_wux_not_read_updating">Bado halijasomwa. Linasasishwa.</string>
+	<string name="eth_wux_last_known_updating">Salio la mwisho linalojulikana. %1$s. Linasasishwa.</string>
+	<string name="eth_wux_last_known_idle">Salio la mwisho linalojulikana. %1$s. Huenda limebadilika.</string>
+	<string name="eth_wux_last_known_row">La mwisho linalojulikana</string>
+	<string name="eth_wux_received_looking_up">Imepokelewa, maelezo yanatafutwa</string>
 </resources>

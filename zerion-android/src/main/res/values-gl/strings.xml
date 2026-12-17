@@ -3559,4 +3559,9 @@
 	<string name="wallet_swap_deposit_refused_open">O nodo da rede rexeitou este depósito do intercambio, pero aínda pode completarse. As súas moedas seguen retidas e o intercambio segue aberto en Intercambios ata que se confirme o depósito, se confirme un pagamento que gaste as mesmas moedas ou deixes de esperar por el.</string>
 	<string name="wallet_swap_status_later">O estado do intercambio actualizarase cando o comprobes en Intercambios.</string>
 	<string name="wallet_swap_stop_waiting_open">Este pagamento é o depósito dun intercambio. Non está confirmado e a rede xa non o mostra. Se deixas de esperar, as súas moedas poden gastarse de novo. O intercambio aínda pode completarse, así que segue aberto en Intercambios e continúa comprobándose. Se o depósito se completa despois de que volvas gastar estas moedas, poderías pagar dúas veces.</string>
+	<string name="eth_wux_not_read_updating">Aínda non se leu. Actualizando.</string>
+	<string name="eth_wux_last_known_updating">Últimos saldos coñecidos. %1$s. Actualizando.</string>
+	<string name="eth_wux_last_known_idle">Últimos saldos coñecidos. %1$s. Pode que cambiasen.</string>
+	<string name="eth_wux_last_known_row">Último coñecido</string>
+	<string name="eth_wux_received_looking_up">Recibido, estanse buscando os detalles</string>
 </resources>

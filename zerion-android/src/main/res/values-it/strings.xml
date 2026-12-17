@@ -3637,4 +3637,9 @@
 	<string name="wallet_swap_deposit_refused_open">Il nodo di rete ha rifiutato questo deposito dello scambio, ma potrebbe comunque andare a buon fine. Le sue monete restano bloccate e lo scambio resta aperto in Scambi finché il deposito non viene confermato, finché non viene confermato un pagamento che spende le stesse monete o finché non smetti di aspettarlo.</string>
 	<string name="wallet_swap_status_later">Lo stato dello scambio si aggiornerà quando lo controlli in Scambi.</string>
 	<string name="wallet_swap_stop_waiting_open">Questo pagamento è il deposito di uno scambio. Non è confermato e la rete non lo mostra più. Se smetti di aspettare, le sue monete possono essere spese di nuovo. Lo scambio potrebbe comunque andare a buon fine, quindi resta aperto in Scambi e continua a essere controllato. Se il deposito va a buon fine dopo che hai speso di nuovo queste monete, potresti pagare due volte.</string>
+	<string name="eth_wux_not_read_updating">Non ancora letto. Aggiornamento in corso.</string>
+	<string name="eth_wux_last_known_updating">Ultimi saldi noti. %1$s. Aggiornamento in corso.</string>
+	<string name="eth_wux_last_known_idle">Ultimi saldi noti. %1$s. Potrebbero essere cambiati.</string>
+	<string name="eth_wux_last_known_row">Ultimo noto</string>
+	<string name="eth_wux_received_looking_up">Ricevuto, ricerca dei dettagli in corso</string>
 </resources>

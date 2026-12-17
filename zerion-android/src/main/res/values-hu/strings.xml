@@ -3568,4 +3568,9 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="wallet_swap_deposit_refused_open">A hálózati csomópont elutasította ezt a cserebefizetést, de még végbemehet. Az érméi lefoglalva maradnak, és a csere nyitva marad a Cserék alatt, amíg a befizetés megerősítést nem kap, amíg egy ugyanezeket az érméket elköltő fizetés megerősítést nem kap, vagy amíg abba nem hagyja a várakozást.</string>
 	<string name="wallet_swap_status_later">A csere állapota akkor frissül, amikor megnézi a Cserék alatt.</string>
 	<string name="wallet_swap_stop_waiting_open">Ez a fizetés egy cserebefizetés. Nincs megerősítve, és a hálózat már nem mutatja. Ha abbahagyja a várakozást, az érméi újra elkölthetők. A csere még végbemehet, ezért nyitva marad a Cserék alatt, és továbbra is ellenőrizzük. Ha a befizetés azután megy végbe, hogy ezeket az érméket újra elköltötte, kétszer fizethet.</string>
+	<string name="eth_wux_not_read_updating">Még nincs beolvasva. Frissítés folyamatban.</string>
+	<string name="eth_wux_last_known_updating">Utolsó ismert egyenlegek. %1$s. Frissítés folyamatban.</string>
+	<string name="eth_wux_last_known_idle">Utolsó ismert egyenlegek. %1$s. Lehet, hogy megváltoztak.</string>
+	<string name="eth_wux_last_known_row">Utolsó ismert</string>
+	<string name="eth_wux_received_looking_up">Megérkezett, a részletek lekérése folyamatban</string>
 </resources>

@@ -3563,4 +3563,9 @@
 	<string name="wallet_swap_deposit_refused_open">Nethnúturinn hafnaði þessu innleggi skiptanna, en það gæti samt farið í gegn. Myntir þess eru áfram fráteknar og skiptin eru áfram opin undir Skipti þar til innleggið er staðfest, greiðsla sem notar sömu myntir er staðfest, eða þú hættir að bíða eftir því.</string>
 	<string name="wallet_swap_status_later">Staða skiptanna uppfærist þegar þú athugar hana undir Skipti.</string>
 	<string name="wallet_swap_stop_waiting_open">Þessi greiðsla er innlegg vegna skipta. Hún er ekki staðfest og netið sýnir hana ekki lengur. Ef þú hættir að bíða er hægt að nota myntir hennar á ný. Skiptin gætu samt farið í gegn, svo þau eru áfram opin undir Skipti og eru áfram athuguð. Ef innleggið fer í gegn eftir að þú hefur notað þessar myntir aftur gætir þú borgað tvisvar.</string>
+	<string name="eth_wux_not_read_updating">Ekki lesið enn. Uppfærir.</string>
+	<string name="eth_wux_last_known_updating">Síðustu þekktu innistæður. %1$s. Uppfærir.</string>
+	<string name="eth_wux_last_known_idle">Síðustu þekktu innistæður. %1$s. Þær gætu hafa breyst.</string>
+	<string name="eth_wux_last_known_row">Síðast þekkt</string>
+	<string name="eth_wux_received_looking_up">Móttekið, verið er að sækja upplýsingar</string>
 </resources>

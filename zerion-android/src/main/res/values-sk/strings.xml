@@ -3709,4 +3709,9 @@
 	<string name="wallet_swap_deposit_refused_open">Uzol siete odmietol tento vklad výmeny, no ten môže ešte prejsť. Jeho mince zostávajú zadržané a výmena zostáva otvorená v časti Výmeny, kým sa vklad nepotvrdí, nepotvrdí sa platba, ktorá míňa tie isté mince, alebo neprestanete naň čakať.</string>
 	<string name="wallet_swap_status_later">Stav výmeny sa aktualizuje, keď ho skontrolujete v časti Výmeny.</string>
 	<string name="wallet_swap_stop_waiting_open">Táto platba je vklad výmeny. Nie je potvrdená a sieť ju už nezobrazuje. Ak prestanete čakať, jej mince bude možné znova minúť. Výmena môže ešte prejsť, preto zostáva otvorená v časti Výmeny a stále sa kontroluje. Ak vklad prejde potom, čo ste tieto mince znova minuli, môžete zaplatiť dvakrát.</string>
+	<string name="eth_wux_not_read_updating">Zatiaľ nenačítané. Aktualizuje sa.</string>
+	<string name="eth_wux_last_known_updating">Posledné známe zostatky. %1$s. Aktualizuje sa.</string>
+	<string name="eth_wux_last_known_idle">Posledné známe zostatky. %1$s. Mohli sa zmeniť.</string>
+	<string name="eth_wux_last_known_row">Posledný známy</string>
+	<string name="eth_wux_received_looking_up">Prijaté, podrobnosti sa zisťujú</string>
 </resources>

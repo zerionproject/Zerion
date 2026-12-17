@@ -3497,4 +3497,9 @@
 	<string name="wallet_swap_deposit_refused_open">網路節點拒絕了這筆兌換存入，但它仍可能成功。它的幣會繼續被扣留，兌換也會在「兌換紀錄」中保持未完成，直到存入確認、花費相同幣的付款確認，或你不再等待它。</string>
 	<string name="wallet_swap_status_later">在「兌換紀錄」中查看時，兌換狀態會更新。</string>
 	<string name="wallet_swap_stop_waiting_open">這筆付款是一筆兌換存入。它尚未確認，網路也不再顯示它。如果你不再等待，它的幣可以再次花費。兌換仍可能成功，因此它會在「兌換紀錄」中保持未完成並繼續接受檢查。如果在你再次花費這些幣之後存入仍然成功，你可能會付款兩次。</string>
+	<string name="eth_wux_not_read_updating">尚未讀取。更新中。</string>
+	<string name="eth_wux_last_known_updating">上次已知的餘額。%1$s。更新中。</string>
+	<string name="eth_wux_last_known_idle">上次已知的餘額。%1$s。餘額可能已變動。</string>
+	<string name="eth_wux_last_known_row">上次已知</string>
+	<string name="eth_wux_received_looking_up">已收到，正在查詢詳細資料</string>
 </resources>

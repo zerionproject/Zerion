@@ -3575,4 +3575,9 @@
 	<string name="wallet_swap_deposit_refused_open">Der Netzwerkknoten hat diese Tauscheinzahlung abgelehnt, sie kann aber trotzdem noch durchgehen. Ihre Coins bleiben zurückgehalten und der Tausch bleibt unter Tauschvorgänge offen, bis die Einzahlung bestätigt ist, eine Zahlung mit denselben Coins bestätigt ist oder du nicht mehr darauf wartest.</string>
 	<string name="wallet_swap_status_later">Der Tauschstatus wird aktualisiert, wenn du ihn unter Tauschvorgänge prüfst.</string>
 	<string name="wallet_swap_stop_waiting_open">Diese Zahlung ist eine Tauscheinzahlung. Sie ist nicht bestätigt, und das Netzwerk zeigt sie nicht mehr an. Wenn du nicht mehr wartest, können ihre Coins wieder ausgegeben werden. Der Tausch kann trotzdem noch durchgehen, daher bleibt er unter Tauschvorgänge offen und wird weiter geprüft. Wenn die Einzahlung durchgeht, nachdem du diese Coins erneut ausgegeben hast, könntest du doppelt zahlen.</string>
+	<string name="eth_wux_not_read_updating">Noch nicht gelesen. Wird aktualisiert.</string>
+	<string name="eth_wux_last_known_updating">Zuletzt bekannte Guthaben. %1$s. Wird aktualisiert.</string>
+	<string name="eth_wux_last_known_idle">Zuletzt bekannte Guthaben. %1$s. Sie können sich geändert haben.</string>
+	<string name="eth_wux_last_known_row">Zuletzt bekannt</string>
+	<string name="eth_wux_received_looking_up">Empfangen, Details werden abgerufen</string>
 </resources>

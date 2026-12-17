@@ -3565,4 +3565,9 @@
 	<string name="wallet_swap_deposit_refused_open">Nätverksnoden avvisade den här växlingsinsättningen, men den kan ändå gå igenom. Dess mynt hålls tillbaka och växlingen förblir öppen under Växlingar tills insättningen bekräftas, en betalning som spenderar samma mynt bekräftas eller du slutar vänta på den.</string>
 	<string name="wallet_swap_status_later">Växlingens status uppdateras när du kontrollerar den under Växlingar.</string>
 	<string name="wallet_swap_stop_waiting_open">Den här betalningen är en växlingsinsättning. Den är inte bekräftad och nätverket visar den inte längre. Om du slutar vänta kan dess mynt spenderas igen. Växlingen kan ändå gå igenom, så den förblir öppen under Växlingar och kontrolleras fortfarande. Om insättningen går igenom efter att du har spenderat de här mynten igen kan du betala två gånger.</string>
+	<string name="eth_wux_not_read_updating">Inte läst ännu. Uppdaterar.</string>
+	<string name="eth_wux_last_known_updating">Senast kända saldon. %1$s. Uppdaterar.</string>
+	<string name="eth_wux_last_known_idle">Senast kända saldon. %1$s. De kan ha ändrats.</string>
+	<string name="eth_wux_last_known_row">Senast känt</string>
+	<string name="eth_wux_received_looking_up">Mottaget, detaljer söks upp</string>
 </resources>

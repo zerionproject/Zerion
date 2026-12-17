@@ -3566,4 +3566,9 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wallet_swap_deposit_refused_open">Nyja e rrjetit e refuzoi këtë depozitë këmbimi, por ajo mund të kalojë ende. Monedhat e saj mbeten të mbajtura dhe këmbimi mbetet i hapur te Këmbimet derisa depozita të konfirmohet, të konfirmohet një pagesë që shpenzon të njëjtat monedha, ose të reshtësh pritjen për të.</string>
 	<string name="wallet_swap_status_later">Gjendja e këmbimit do të përditësohet kur ta kontrollosh te Këmbimet.</string>
 	<string name="wallet_swap_stop_waiting_open">Kjo pagesë është një depozitë këmbimi. Nuk është konfirmuar dhe rrjeti nuk e shfaq më. Nëse reshton pritjen, monedhat e saj mund të shpenzohen sërish. Këmbimi mund të kalojë ende, prandaj mbetet i hapur te Këmbimet dhe vazhdon të kontrollohet. Nëse depozita kalon pasi i ke shpenzuar sërish këto monedha, mund të paguash dy herë.</string>
+	<string name="eth_wux_not_read_updating">Ende nuk është lexuar. Po përditësohet.</string>
+	<string name="eth_wux_last_known_updating">Gjendjet e fundit të njohura. %1$s. Po përditësohen.</string>
+	<string name="eth_wux_last_known_idle">Gjendjet e fundit të njohura. %1$s. Mund të kenë ndryshuar.</string>
+	<string name="eth_wux_last_known_row">E fundit e njohur</string>
+	<string name="eth_wux_received_looking_up">Marrë, hollësitë po kërkohen</string>
 </resources>

@@ -3658,4 +3658,9 @@
 	<string name="wallet_swap_deposit_refused_open">צומת הרשת דחה את ההפקדה של ההחלפה הזו, אבל היא עדיין עשויה לעבור. המטבעות שלה נשארים שמורים וההחלפה נשארת פתוחה תחת החלפות עד שההפקדה תאושר, עד שתשלום שמוציא את אותם מטבעות יאושר, או עד שתפסיקו להמתין לה.</string>
 	<string name="wallet_swap_status_later">סטטוס ההחלפה יתעדכן כשתבדקו אותו תחת החלפות.</string>
 	<string name="wallet_swap_stop_waiting_open">התשלום הזה הוא הפקדה של החלפה. הוא לא אושר והרשת כבר לא מציגה אותו. אם תפסיקו להמתין, אפשר יהיה להוציא שוב את המטבעות שלו. ההחלפה עדיין עשויה לעבור, ולכן היא נשארת פתוחה תחת החלפות וממשיכה להיבדק. אם ההפקדה תעבור אחרי שהוצאתם שוב את המטבעות האלה, אתם עלולים לשלם פעמיים.</string>
+	<string name="eth_wux_not_read_updating">עדיין לא נקרא. מתעדכן.</string>
+	<string name="eth_wux_last_known_updating">היתרות האחרונות הידועות. %1$s. מתעדכן.</string>
+	<string name="eth_wux_last_known_idle">היתרות האחרונות הידועות. %1$s. ייתכן שהן השתנו.</string>
+	<string name="eth_wux_last_known_row">ידוע לאחרונה</string>
+	<string name="eth_wux_received_looking_up">התקבל, מחפשים את הפרטים</string>
 </resources>
