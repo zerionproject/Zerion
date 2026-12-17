@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import javax.annotation.Nullable;
 
@@ -16,6 +17,7 @@ import javax.annotation.Nullable;
 public final class EthHistoryScanner {
 
 	public static final int CHUNKS_PER_SCAN = 20;
+	public static final int CATCH_UP_CHUNKS = CHUNKS_PER_SCAN / 2;
 	public static final int MAX_RANGE_FAILURES = 5;
 	public static final BigInteger NEAR_HEAD = BigInteger.valueOf(64);
 	public static final int MAX_LOG_RANGE = 10_000;
@@ -48,9 +50,16 @@ public final class EthHistoryScanner {
 		for (EthTokens.Token t : hidden) {
 			if (!tokens.contains(t)) h = h.markedBehind(t.asset, next);
 		}
+		for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e
+				: h.behind().entrySet()) {
+			if (e.getValue().compareTo(start) < 0) {
+				h = h.behindFrom(e.getKey(), start);
+			}
+		}
+		int catchUp = CATCH_UP_CHUNKS;
 		int budget = CHUNKS_PER_SCAN;
 		for (EthTokens.Token t : tokens) {
-			while (budget > 0) {
+			while (catchUp > 0) {
 				BigInteger from = h.behind().get(t.asset);
 				if (from == null) break;
 				BigInteger scanned = h.scannedTo;
@@ -60,6 +69,7 @@ public final class EthHistoryScanner {
 				}
 				BigInteger to = scanned.min(from.add(BigInteger.valueOf(range))
 						.subtract(BigInteger.ONE));
+				catchUp--;
 				budget--;
 				try {
 					h = h.backfilled(t.asset, to, tokenEntries(journal, source,

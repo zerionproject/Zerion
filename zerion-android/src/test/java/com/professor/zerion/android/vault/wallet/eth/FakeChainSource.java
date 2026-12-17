@@ -46,6 +46,8 @@ final class FakeChainSource implements EthChainSource {
 	final List<List<EthAddress>> logContracts = new ArrayList<>();
 	@Nullable
 	Runnable onBroadcast;
+	@Nullable
+	Runnable onCode;
 
 	private void gate(String method) throws EthSourceException {
 		callCount++;
@@ -161,6 +163,9 @@ final class FakeChainSource implements EthChainSource {
 	public byte[] code(EthAddress address) throws EthSourceException {
 		gate("code");
 		touched.add(address);
+		Runnable hook = onCode;
+		onCode = null;
+		if (hook != null) hook.run();
 		byte[] c = codes.get(address);
 		return c == null ? new byte[0] : c.clone();
 	}

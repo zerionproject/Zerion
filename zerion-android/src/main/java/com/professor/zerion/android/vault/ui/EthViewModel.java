@@ -102,6 +102,20 @@ public class EthViewModel extends AndroidViewModel {
 		}
 	}
 
+	static final class TokenRestore {
+
+		final String walletId;
+		final WalletBalanceCache.Asset asset;
+		final boolean shown;
+
+		TokenRestore(String walletId, WalletBalanceCache.Asset asset,
+				boolean shown) {
+			this.walletId = walletId;
+			this.asset = asset;
+			this.shown = shown;
+		}
+	}
+
 	static final class Created {
 
 		final String walletId;
@@ -193,11 +207,14 @@ public class EthViewModel extends AndroidViewModel {
 
 		final String walletId;
 		final boolean holdsFunds;
+		final boolean hiddenUnknown;
 		final boolean pending;
 
-		DeleteCheck(String walletId, boolean holdsFunds, boolean pending) {
+		DeleteCheck(String walletId, boolean holdsFunds, boolean hiddenUnknown,
+				boolean pending) {
 			this.walletId = walletId;
 			this.holdsFunds = holdsFunds;
+			this.hiddenUnknown = hiddenUnknown;
 			this.pending = pending;
 		}
 	}
@@ -258,6 +275,8 @@ public class EthViewModel extends AndroidViewModel {
 	private final MutableLiveData<List<WalletBalanceCache.Asset>> shownAssets =
 			new MutableLiveData<>();
 	private final MutableLiveData<Event<TokenList>> tokens =
+			new MutableLiveData<>();
+	private final MutableLiveData<Event<TokenRestore>> tokenRestore =
 			new MutableLiveData<>();
 	private final Set<String> pendingRefused =
 			Collections.newSetFromMap(new ConcurrentHashMap<>());
@@ -385,6 +404,10 @@ public class EthViewModel extends AndroidViewModel {
 
 	LiveData<Event<TokenList>> getTokens() {
 		return tokens;
+	}
+
+	LiveData<Event<TokenRestore>> getTokenRestore() {
+		return tokenRestore;
 	}
 
 	static List<WalletBalanceCache.Asset> allAssets() {
@@ -867,8 +890,19 @@ public class EthViewModel extends AndroidViewModel {
 	void setTokenShown(String walletId, WalletBalanceCache.Asset asset,
 			boolean show) {
 		run(() -> {
-			Set<WalletBalanceCache.Asset> hidden =
-					manager.setTokenShown(walletId, asset, show);
+			Set<WalletBalanceCache.Asset> hidden;
+			try {
+				hidden = manager.setTokenShown(walletId, asset, show);
+			} catch (Exception e) {
+				boolean stored = !show;
+				try {
+					stored = !manager.hiddenTokens(walletId).contains(asset);
+				} catch (Exception ignored) {
+				}
+				tokenRestore.postValue(new Event<>(new TokenRestore(walletId,
+						asset, stored)));
+				throw e;
+			}
 			shownAssets.postValue(onScreen(hidden));
 			balances.postValue(manager.balances(walletId));
 			history.postValue(manager.history(walletId));
@@ -994,16 +1028,22 @@ public class EthViewModel extends AndroidViewModel {
 	void prepareDelete(String walletId) {
 		run(() -> {
 			boolean funds;
+			boolean hiddenUnknown;
 			try {
-				funds = !manager.lastKnownNonZeroBalances(walletId).isEmpty();
+				EthWalletManager.DeleteFunds f =
+						manager.fundsBeforeDelete(walletId);
+				funds = !f.amounts.isEmpty();
+				hiddenUnknown = f.hiddenUnknown;
 			} catch (EthWalletException e) {
 				if (e.reason()
 						== EthWalletException.Reason.SESSION_INVALIDATED) {
 					throw e;
 				}
 				funds = true;
+				hiddenUnknown = false;
 			} catch (RuntimeException e) {
 				funds = true;
+				hiddenUnknown = false;
 			}
 			boolean pending = pendingRefused.contains(walletId);
 			try {
@@ -1011,7 +1051,7 @@ public class EthViewModel extends AndroidViewModel {
 			} catch (EthWalletException | RuntimeException ignored) {
 			}
 			deleteCheck.postValue(new Event<>(new DeleteCheck(walletId, funds,
-					pending)));
+					hiddenUnknown, pending)));
 		}, true);
 	}
 

@@ -3,6 +3,7 @@ package com.professor.zerion.android.vault.wallet.swap;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.eth.EthJournalStore;
 import com.professor.zerion.android.vault.wallet.eth.EthSwapRig;
+import com.professor.zerion.android.vault.wallet.eth.EthTokens;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
 
 import org.junit.Test;
@@ -12,8 +13,10 @@ import java.util.Collections;
 import java.util.EnumSet;
 
 import static com.professor.zerion.android.vault.wallet.swap.ThorSwapTestKit.TARGET;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -89,5 +92,34 @@ public class ThorHiddenTokenTest {
 		assertEquals(EnumSet.of(WalletBalanceCache.Asset.DAI,
 				WalletBalanceCache.Asset.USDT, WalletBalanceCache.Asset.USDC),
 				ThorSwapService.openSwapAssets(kit.rig.store(), own));
+	}
+
+	@Test
+	public void aReviewConfirmedAfterHidingIsRefusedBeforeSigning()
+			throws Exception {
+		ThorSwapTestKit kit = new ThorSwapTestKit();
+		ThorSwapService.Review r = kit.service.quote(kit.ethToUsdt());
+		kit.moveOn();
+		kit.hidden.put(TARGET, EnumSet.of(WalletBalanceCache.Asset.USDT));
+		char[] cred = ThorSwapTestKit.CREDENTIAL.clone();
+		refused(() -> kit.service.confirm(r, cred, null));
+		assertArrayEquals(new char[cred.length], cred);
+		assertEquals(0, kit.rig.broadcasts());
+		assertNull(kit.service.pendingReview());
+		assertTrue(kit.service.records(kit.rig.walletId()).isEmpty());
+
+		kit.hidden.clear();
+		kit.rig.tokenBalance(EthTokens.DAI, TENTH.multiply(BigInteger.TEN));
+		kit.rig.allowance(EthTokens.DAI, TENTH.multiply(BigInteger.TEN));
+		ThorSwapService.Review fromDai = kit.service.quote(
+				new ThorSwapService.Request(kit.rig.walletId(), ThorAsset.DAI,
+						TENTH, TARGET, ThorAsset.ETH, 100));
+		kit.moveOn();
+		kit.hidden.put(kit.rig.walletId(),
+				EnumSet.of(WalletBalanceCache.Asset.DAI));
+		refused(() -> kit.service.confirm(fromDai,
+				ThorSwapTestKit.CREDENTIAL.clone(), null));
+		assertEquals(0, kit.rig.broadcasts());
+		assertTrue(kit.service.records(kit.rig.walletId()).isEmpty());
 	}
 }

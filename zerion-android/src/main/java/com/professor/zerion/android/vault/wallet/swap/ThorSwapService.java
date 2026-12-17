@@ -380,6 +380,11 @@ public final class ThorSwapService {
 		}
 	}
 
+	private void requireShown(SwapPlan swap) throws Exception {
+		if (swap.from.onEthereum()) requireShown(swap.fromWalletId, swap.from);
+		if (swap.to.onEthereum()) requireShown(swap.toWalletId, swap.to);
+	}
+
 	private void onLocked() {
 		pending.set(null);
 		pendingBitcoin.set(null);
@@ -499,6 +504,7 @@ public final class ThorSwapService {
 			@Nullable char[] walletPassword) throws Exception {
 		try {
 			requireLive(review);
+			requireShownOrDrop(review);
 			long now = monoMs.getAsLong();
 			if (now - review.checkedAtMs > FRESH_MS) {
 				pending.compareAndSet(review, null);
@@ -528,6 +534,7 @@ public final class ThorSwapService {
 					.state(null, false);
 			ThorCrossCheck.recheck(review.checked, a, b, wallSec());
 			requireLive(review);
+			requireShownOrDrop(review);
 			String walletId = review.swap.fromWalletId;
 			if (!readJournal(walletId).canAdd()) {
 				throw fail(SwapException.Reason.JOURNAL_FULL);
@@ -618,9 +625,28 @@ public final class ThorSwapService {
 		return review;
 	}
 
+	private void requireShownOrDrop(Review review) throws Exception {
+		try {
+			requireShown(review.swap);
+		} catch (EthWalletException e) {
+			pending.compareAndSet(review, null);
+			throw e;
+		}
+	}
+
+	private void requireShownOrDrop(BitcoinReview review) throws Exception {
+		try {
+			requireShown(review.swap);
+		} catch (EthWalletException e) {
+			pendingBitcoin.compareAndSet(review, null);
+			throw e;
+		}
+	}
+
 	public void recheckBitcoin(BitcoinReview review, double payingRate)
 			throws Exception {
 		requireLiveBitcoin(review);
+		requireShownOrDrop(review);
 		long now = monoMs.getAsLong();
 		if (now - review.checkedAtMs > FRESH_MS) {
 			pendingBitcoin.compareAndSet(review, null);
@@ -653,11 +679,13 @@ public final class ThorSwapService {
 			throw e;
 		}
 		requireLiveBitcoin(review);
+		requireShownOrDrop(review);
 	}
 
 	public SwapJournal.Record recordBitcoinDeposit(BitcoinReview review,
 			String txid) throws Exception {
 		requireLiveBitcoin(review);
+		requireShownOrDrop(review);
 		if (!BITCOIN_TXID.matcher(txid).matches()) {
 			throw fail(SwapException.Reason.MALFORMED);
 		}

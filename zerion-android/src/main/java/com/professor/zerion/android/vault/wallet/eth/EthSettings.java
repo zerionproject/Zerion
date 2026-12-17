@@ -9,8 +9,10 @@ import org.json.JSONObject;
 
 import java.math.BigInteger;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Iterator;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -25,11 +27,14 @@ public final class EthSettings {
 	public static final String START_BLOCK = "sb";
 	public static final String JOURNAL_EXISTS = "jx";
 	public static final String HIDDEN_TOKENS = "ht";
+	public static final String HIDDEN_AMOUNTS = "hb";
 	public static final String PRICE_RATES = "ethPriceRates";
 	public static final String PRICE_AT = "ethPriceAt";
 
 	private static final Pattern DECIMAL =
 			Pattern.compile("^(0|[1-9][0-9]{0,18})$");
+	private static final Pattern AMOUNT =
+			Pattern.compile("^[1-9][0-9]{0,77}$");
 
 	public static final class Cached {
 
@@ -131,21 +136,100 @@ public final class EthSettings {
 		return Collections.unmodifiableSet(out);
 	}
 
+	public Map<WalletBalanceCache.Asset, BigInteger> hiddenAmounts(
+			String walletId) {
+		return amountsIn(wallet(walletId));
+	}
+
+	private static Map<WalletBalanceCache.Asset, BigInteger> amountsIn(
+			@Nullable JSONObject w) {
+		Map<WalletBalanceCache.Asset, BigInteger> out =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		JSONObject o = w == null ? null : w.optJSONObject(HIDDEN_AMOUNTS);
+		if (o == null) return Collections.unmodifiableMap(out);
+		Set<WalletBalanceCache.Asset> hidden = hiddenIn(w);
+		for (WalletBalanceCache.Asset a : hidden) {
+			String text = o.optString(a.name(), "");
+			if (!AMOUNT.matcher(text).matches()) continue;
+			BigInteger v = new BigInteger(text);
+			if (v.bitLength() <= 256) out.put(a, v);
+		}
+		return Collections.unmodifiableMap(out);
+	}
+
 	public void saveHiddenTokens(String walletId,
 			Set<WalletBalanceCache.Asset> hidden) throws Exception {
+		saveHiddenTokens(walletId, hidden,
+				Collections.<WalletBalanceCache.Asset, BigInteger>emptyMap());
+	}
+
+	public void saveHiddenTokens(String walletId,
+			Set<WalletBalanceCache.Asset> hidden,
+			Map<WalletBalanceCache.Asset, BigInteger> amounts) throws Exception {
 		JSONArray list = new JSONArray();
 		for (WalletBalanceCache.Asset a : WalletBalanceCache.Asset.values()) {
 			if (!hidden.contains(a)) continue;
 			if (!EthTokens.hideable(a)) throw new IllegalArgumentException("asset");
 			list.put(a.name());
 		}
+		for (BigInteger v : amounts.values()) {
+			if (v.signum() < 0 || v.bitLength() > 256) {
+				throw new IllegalArgumentException("amount");
+			}
+		}
+		Map<WalletBalanceCache.Asset, BigInteger> expected =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
 		mutate(walletId, w -> {
+			Map<WalletBalanceCache.Asset, BigInteger> before = amountsIn(w);
 			if (list.length() == 0) w.remove(HIDDEN_TOKENS);
 			else w.put(HIDDEN_TOKENS, list);
+			expected.clear();
+			for (WalletBalanceCache.Asset a : hidden) {
+				BigInteger v = amounts.containsKey(a) ? amounts.get(a)
+						: before.get(a);
+				if (v != null && v.signum() > 0) expected.put(a, v);
+			}
+			putAmounts(w, expected);
 		});
-		if (!hiddenTokens(walletId).equals(hidden)) {
+		if (!hiddenTokens(walletId).equals(hidden)
+				|| !hiddenAmounts(walletId).equals(expected)) {
 			throw new IllegalStateException("read back");
 		}
+	}
+
+	public void rememberHiddenAmounts(String walletId,
+			Map<WalletBalanceCache.Asset, BigInteger> amounts) throws Exception {
+		for (BigInteger v : amounts.values()) {
+			if (v.signum() < 0 || v.bitLength() > 256) {
+				throw new IllegalArgumentException("amount");
+			}
+		}
+		mutate(walletId, w -> {
+			Map<WalletBalanceCache.Asset, BigInteger> next =
+					new EnumMap<>(WalletBalanceCache.Asset.class);
+			next.putAll(amountsIn(w));
+			for (WalletBalanceCache.Asset a : hiddenIn(w)) {
+				BigInteger v = amounts.get(a);
+				if (v == null) continue;
+				if (v.signum() > 0) next.put(a, v);
+				else next.remove(a);
+			}
+			putAmounts(w, next);
+		});
+	}
+
+	private static void putAmounts(JSONObject w,
+			Map<WalletBalanceCache.Asset, BigInteger> amounts) throws Exception {
+		if (amounts.isEmpty()) {
+			w.remove(HIDDEN_AMOUNTS);
+			return;
+		}
+		JSONObject o = new JSONObject();
+		for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e
+				: amounts.entrySet()) {
+			o.put(e.getKey().name(), e.getValue().toString());
+		}
+		w.put(HIDDEN_AMOUNTS, o);
 	}
 
 	public boolean journalExists(String walletId) {

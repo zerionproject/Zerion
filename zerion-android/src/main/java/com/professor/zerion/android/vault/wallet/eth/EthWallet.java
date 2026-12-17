@@ -242,12 +242,8 @@ public final class EthWallet {
 		return hidden;
 	}
 
-	private List<EthTokens.Token> shownTokens() {
-		return EthTokens.shown(hidden);
-	}
-
-	private List<EthTokens.Token> hiddenTokenList() {
-		Set<WalletBalanceCache.Asset> h = hidden;
+	private static List<EthTokens.Token> hiddenTokenList(
+			Set<WalletBalanceCache.Asset> h) {
 		List<EthTokens.Token> out = new ArrayList<>();
 		for (EthTokens.Token t : EthTokens.enabled()) {
 			if (h.contains(t.asset)) out.add(t);
@@ -256,12 +252,42 @@ public final class EthWallet {
 	}
 
 	public synchronized Set<EthTokens.Token> verifyTokens() {
-		for (EthTokens.Token t : shownTokens()) {
+		return verifyTokens(hidden);
+	}
+
+	private Set<EthTokens.Token> verifyTokens(Set<WalletBalanceCache.Asset> h) {
+		for (EthTokens.Token t : EthTokens.shown(h)) {
 			if (verified.contains(t) || failed.contains(t)) continue;
 			if (EthTokens.verify(t, source)) verified.add(t);
 			else failed.add(t);
 		}
 		return Collections.unmodifiableSet(new LinkedHashSet<>(verified));
+	}
+
+	public synchronized Map<WalletBalanceCache.Asset, BigInteger>
+			hiddenBalancesNow() throws EthWalletException {
+		Set<WalletBalanceCache.Asset> h = hidden;
+		Map<WalletBalanceCache.Asset, BigInteger> out =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		List<EthTokens.Token> list = hiddenTokenList(h);
+		if (list.isEmpty()) return out;
+		requireMainnet();
+		try {
+			BigInteger head = source.head();
+			for (EthTokens.Token t : list) {
+				if (!EthTokens.verify(t, source)) {
+					throw fail(EthWalletException.Reason.TOKEN_UNAVAILABLE);
+				}
+				BigInteger v = Abi.decodeUint256(source.call(t.contract,
+						Erc20Calls.balanceOf(own), head));
+				out.put(t.asset, v);
+			}
+		} catch (EthSourceException e) {
+			throw sourceFailure(e);
+		} catch (EthDecodeException | RuntimeException e) {
+			throw fail(EthWalletException.Reason.SOURCES_UNAVAILABLE);
+		}
+		return out;
 	}
 
 	public synchronized Set<EthTokens.Token> unavailableTokens() {
@@ -277,8 +303,8 @@ public final class EthWallet {
 	}
 
 	public synchronized EthBalances refreshBalances() {
-		verifyTokens();
 		Set<WalletBalanceCache.Asset> h = hidden;
+		verifyTokens(h);
 		Map<WalletBalanceCache.Asset, BigInteger> fresh =
 				new EnumMap<>(WalletBalanceCache.Asset.class);
 		BigInteger head;
@@ -323,7 +349,6 @@ public final class EthWallet {
 		if (journal.active().size() >= EthJournal.MAX_ACTIVE) {
 			throw fail(EthWalletException.Reason.TOO_MANY_PENDING);
 		}
-		requireMainnet();
 		EthTokens.Token token = null;
 		if (request.asset != WalletBalanceCache.Asset.ETH) {
 			token = EthTokens.forAsset(request.asset);
@@ -331,6 +356,9 @@ public final class EthWallet {
 					|| hidden.contains(request.asset)) {
 				throw fail(EthWalletException.Reason.TOKEN_UNAVAILABLE);
 			}
+		}
+		requireMainnet();
+		if (token != null) {
 			verifyTokens();
 			if (!verified.contains(token)) {
 				throw fail(EthWalletException.Reason.TOKEN_UNAVAILABLE);
@@ -424,13 +452,15 @@ public final class EthWallet {
 		if (journal.active().size() >= EthJournal.MAX_ACTIVE) {
 			throw fail(EthWalletException.Reason.TOO_MANY_PENDING);
 		}
-		requireMainnet();
 		EthTokens.Token token = d.token;
 		if (token != null) {
 			if (!token.enabled || EthTokens.byContract(token.contract) != token
 					|| hidden.contains(token.asset)) {
 				throw fail(EthWalletException.Reason.TOKEN_UNAVAILABLE);
 			}
+		}
+		requireMainnet();
+		if (token != null) {
 			verifyTokens();
 			if (!verified.contains(token)) {
 				throw fail(EthWalletException.Reason.TOKEN_UNAVAILABLE);
@@ -691,6 +721,7 @@ public final class EthWallet {
 			}
 			journal = usableJournal();
 			requireCurrent(journal, plan);
+			requireShown(plan, hidden);
 		} catch (EthWalletException e) {
 			gate.discard(auth);
 			throw e;
@@ -744,6 +775,20 @@ public final class EthWallet {
 			return new SendResult(hashes, states);
 		} finally {
 			for (byte[] b : bytes) Arrays.fill(b, (byte) 0);
+		}
+	}
+
+	private static void requireShown(EthSendPlan plan,
+			Set<WalletBalanceCache.Asset> h) throws EthWalletException {
+		EthSendPlan.Purpose p = plan.purpose();
+		if (p == EthSendPlan.Purpose.SPEED_UP
+				|| p == EthSendPlan.Purpose.CANCEL) {
+			return;
+		}
+		for (EthSendPlan.Step s : plan.steps()) {
+			if (s.token != null && h.contains(s.token.asset)) {
+				throw fail(EthWalletException.Reason.TOKEN_UNAVAILABLE);
+			}
 		}
 	}
 
@@ -812,11 +857,12 @@ public final class EthWallet {
 			next = journal;
 		}
 		if (!next.sameAs(journal)) journals.writeDurably(walletId, next);
-		verifyTokens();
+		Set<WalletBalanceCache.Asset> h = hidden;
+		verifyTokens(h);
 		recent = Collections.emptyList();
-		List<EthTokens.Token> shown = shownTokens();
+		List<EthTokens.Token> shown = EthTokens.shown(h);
 		if (!verified.containsAll(shown)) return next;
-		List<EthTokens.Token> hiddenList = hiddenTokenList();
+		List<EthTokens.Token> hiddenList = hiddenTokenList(h);
 		EthHistory history = journals.readHistory(walletId);
 		if (history != null) {
 			if (history.startBlock == null && startBlock != null) {

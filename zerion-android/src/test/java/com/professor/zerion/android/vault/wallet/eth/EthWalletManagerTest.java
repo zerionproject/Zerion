@@ -1016,4 +1016,115 @@ public class EthWalletManagerTest {
 				new byte[] {9});
 		assertTrue(state(id, DAI).unmined);
 	}
+
+	private EthWalletManager restarted() {
+		return new EthWalletManager(vault, store, WalletCredential.forSection(
+				sectionSettings, clock::get, EthSettings.SECTION), bitcoin,
+				new WalletBalanceCache(store, () -> vault.unlocked), net,
+				this::echo, (url, tag) -> null, steps, wall::get, clock::get,
+				bound -> bound / 2);
+	}
+
+	private static void tokensVerify(EthNetFake.Node... nodes) {
+		for (EthNetFake.Node n : nodes) {
+			n.code = "0x6060";
+			n.answer(EthTokens.DAI.contract, Erc20Calls.decimals(),
+					FakeChainSource.word(18));
+			n.answer(EthTokens.DAI.contract, Erc20Calls.symbol(),
+					FakeChainSource.string("DAI"));
+			n.answer(EthTokens.USDT.contract, Erc20Calls.decimals(),
+					FakeChainSource.word(6));
+			n.answer(EthTokens.USDT.contract, Erc20Calls.symbol(),
+					FakeChainSource.string("USDT"));
+		}
+	}
+
+	@Test
+	public void theDeleteWarningKnowsAHiddenTokenAfterARestart()
+			throws Exception {
+		tokensVerify(a, b);
+		a.tokenBalance = BigInteger.valueOf(5000);
+		b.tokenBalance = BigInteger.valueOf(5000);
+		String id = createOpen("pw");
+		assertEquals(BigInteger.valueOf(5000),
+				manager.refreshBalances(id).get(DAI));
+		manager.setTokenShown(id, DAI, false);
+		assertEquals("5000", walletSettings(id).getJSONObject(
+				EthSettings.HIDDEN_AMOUNTS).getString("DAI"));
+		assertEquals(1, walletSettings(id).getJSONObject(
+				EthSettings.HIDDEN_AMOUNTS).length());
+
+		EthWalletManager m = restarted();
+		assertTrue(m.unlockSection(PIN.toCharArray()));
+		assertEquals(BigInteger.valueOf(5000),
+				m.lastKnownNonZeroBalances(id).get(DAI));
+		assertEquals(DAI, m.tokenStates(id).get(0).asset);
+		assertTrue(m.tokenStates(id).get(0).holdsBalance);
+		EthWalletManager.DeleteFunds notOpen = m.fundsBeforeDelete(id);
+		assertTrue(notOpen.hiddenUnknown);
+		assertEquals(BigInteger.valueOf(5000), notOpen.amounts.get(DAI));
+
+		m.open(id);
+		a.tokenBalance = BigInteger.valueOf(6000);
+		b.tokenBalance = BigInteger.valueOf(6000);
+		EthWalletManager.DeleteFunds fresh = m.fundsBeforeDelete(id);
+		assertFalse(fresh.hiddenUnknown);
+		assertEquals(BigInteger.valueOf(6000), fresh.amounts.get(DAI));
+		assertEquals("6000", walletSettings(id).getJSONObject(
+				EthSettings.HIDDEN_AMOUNTS).getString("DAI"));
+
+		a.tokenBalance = BigInteger.ZERO;
+		b.tokenBalance = BigInteger.ZERO;
+		EthWalletManager.DeleteFunds empty = m.fundsBeforeDelete(id);
+		assertFalse(empty.hiddenUnknown);
+		assertNull(empty.amounts.get(DAI));
+		assertFalse(walletSettings(id).has(EthSettings.HIDDEN_AMOUNTS));
+
+		a.tokenBalance = BigInteger.ONE;
+		b.tokenBalance = BigInteger.TEN;
+		assertTrue(m.fundsBeforeDelete(id).hiddenUnknown);
+		a.down = true;
+		b.down = true;
+		EthWalletManager.DeleteFunds failed = m.fundsBeforeDelete(id);
+		assertTrue(failed.hiddenUnknown);
+		a.down = false;
+		b.down = false;
+
+		m.setTokenShown(id, DAI, false);
+		m.setTokenShown(id, DAI, true);
+		assertFalse(walletSettings(id).has(EthSettings.HIDDEN_AMOUNTS));
+		assertFalse(m.fundsBeforeDelete(id).hiddenUnknown);
+	}
+
+	@Test
+	public void storedHiddenAmountsAreCheckedAndFollowTheHiddenList()
+			throws Exception {
+		String id = createOpen(null);
+		EthSettings settings = new EthSettings(store);
+		java.util.Map<WalletBalanceCache.Asset, BigInteger> amounts =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		amounts.put(DAI, BigInteger.valueOf(42));
+		amounts.put(USDT, BigInteger.valueOf(9));
+		settings.saveHiddenTokens(id, EnumSet.of(DAI), amounts);
+		assertEquals(java.util.Collections.singletonMap(DAI,
+				BigInteger.valueOf(42)), settings.hiddenAmounts(id));
+		settings.rememberHiddenAmounts(id, amounts);
+		assertEquals(java.util.Collections.singletonMap(DAI,
+				BigInteger.valueOf(42)), settings.hiddenAmounts(id));
+		JSONObject root = new JSONObject(EthQuiet.read(store));
+		root.getJSONObject(EthSettings.SECTION).getJSONObject(id).put(
+				EthSettings.HIDDEN_AMOUNTS, new JSONObject().put("DAI", "-1")
+						.put("USDT", "5"));
+		EthQuiet.write(store, root.toString());
+		assertTrue(settings.hiddenAmounts(id).isEmpty());
+		try {
+			settings.rememberHiddenAmounts(id, java.util.Collections.singletonMap(
+					DAI, BigInteger.valueOf(-1)));
+			fail();
+		} catch (IllegalArgumentException expected) {
+		}
+		settings.saveHiddenTokens(id, EnumSet.noneOf(
+				WalletBalanceCache.Asset.class));
+		assertFalse(walletSettings(id).has(EthSettings.HIDDEN_AMOUNTS));
+	}
 }

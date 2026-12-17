@@ -67,6 +67,18 @@ public final class EthWalletManager {
 		}
 	}
 
+	public static final class DeleteFunds {
+
+		public final Map<WalletBalanceCache.Asset, BigInteger> amounts;
+		public final boolean hiddenUnknown;
+
+		public DeleteFunds(Map<WalletBalanceCache.Asset, BigInteger> amounts,
+				boolean hiddenUnknown) {
+			this.amounts = Collections.unmodifiableMap(amounts);
+			this.hiddenUnknown = hiddenUnknown;
+		}
+	}
+
 	public interface Listener {
 		void onPolled(String walletId, EthBalances balances);
 	}
@@ -546,6 +558,12 @@ public final class EthWalletManager {
 		}
 		Set<WalletBalanceCache.Asset> next =
 				EnumSet.noneOf(WalletBalanceCache.Asset.class);
+		Map<WalletBalanceCache.Asset, BigInteger> remember =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		if (!shown) {
+			BigInteger v = lastKnownNonZeroBalances(walletId).get(asset);
+			if (v != null) remember.put(asset, v);
+		}
 		synchronized (MOVES) {
 			heal();
 			requireSettled(walletId);
@@ -553,7 +571,7 @@ public final class EthWalletManager {
 			next.addAll(settings.hiddenTokens(walletId));
 			if (shown) next.remove(asset);
 			else next.add(asset);
-			settings.saveHiddenTokens(walletId, next);
+			settings.saveHiddenTokens(walletId, next, remember);
 		}
 		EthWallet w;
 		synchronized (lock) {
@@ -1036,26 +1054,63 @@ public final class EthWalletManager {
 			String walletId) throws Exception {
 		requireSection();
 		record(walletId);
-		Map<WalletBalanceCache.Asset, BigInteger> known =
-				new EnumMap<>(WalletBalanceCache.Asset.class);
+		List<Map<WalletBalanceCache.Asset, BigInteger>> known =
+				new ArrayList<>();
+		known.add(settings.hiddenAmounts(walletId));
 		if (cache != null) {
 			WalletBalanceCache.Seen seen = cache.read(walletId);
-			if (seen != null && seen.hasAssets()) known.putAll(seen.assets());
+			if (seen != null && seen.hasAssets()) known.add(seen.assets());
 		}
 		EthWallet w;
 		synchronized (lock) {
 			w = open.get(walletId);
 		}
-		if (w != null) known.putAll(w.lastKnownBalances().amounts());
+		if (w != null) known.add(w.lastKnownBalances().amounts());
 		Map<WalletBalanceCache.Asset, BigInteger> out =
 				new EnumMap<>(WalletBalanceCache.Asset.class);
-		for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e
-				: known.entrySet()) {
-			if (e.getValue() != null && e.getValue().signum() != 0) {
-				out.put(e.getKey(), e.getValue());
+		for (Map<WalletBalanceCache.Asset, BigInteger> m : known) {
+			for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e
+					: m.entrySet()) {
+				if (e.getValue() != null && e.getValue().signum() != 0) {
+					out.put(e.getKey(), e.getValue());
+				}
 			}
 		}
 		return out;
+	}
+
+	public DeleteFunds fundsBeforeDelete(String walletId) throws Exception {
+		Map<WalletBalanceCache.Asset, BigInteger> known =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		known.putAll(lastKnownNonZeroBalances(walletId));
+		Set<WalletBalanceCache.Asset> hidden = settings.hiddenTokens(walletId);
+		if (hidden.isEmpty()) return new DeleteFunds(known, false);
+		EthWallet w;
+		synchronized (lock) {
+			w = open.get(walletId);
+		}
+		if (w == null) return new DeleteFunds(known, true);
+		Map<WalletBalanceCache.Asset, BigInteger> fresh;
+		try {
+			fresh = w.hiddenBalancesNow();
+		} catch (EthWalletException | RuntimeException e) {
+			requireSection();
+			return new DeleteFunds(known, true);
+		}
+		requireSection();
+		if (!fresh.keySet().containsAll(hidden)) {
+			return new DeleteFunds(known, true);
+		}
+		for (WalletBalanceCache.Asset a : hidden) {
+			BigInteger v = fresh.get(a);
+			if (v != null && v.signum() > 0) known.put(a, v);
+			else known.remove(a);
+		}
+		try {
+			settings.rememberHiddenAmounts(walletId, fresh);
+		} catch (Exception ignored) {
+		}
+		return new DeleteFunds(known, false);
 	}
 
 	public void delete(String walletId, char[] sectionCredential,

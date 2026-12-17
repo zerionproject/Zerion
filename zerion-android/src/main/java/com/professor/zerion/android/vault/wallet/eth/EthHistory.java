@@ -152,7 +152,7 @@ public final class EthHistory {
 					|| e.getValue().signum() < 0) {
 				throw bad();
 			}
-			b.put(e.getKey(), e.getValue());
+			if (EthTokens.hideable(e.getKey())) b.put(e.getKey(), e.getValue());
 		}
 		this.startBlock = startBlock;
 		this.scannedTo = scannedTo;
@@ -187,6 +187,16 @@ public final class EthHistory {
 				WalletBalanceCache.Asset.class);
 		b.putAll(behind);
 		b.put(asset, next);
+		return new EthHistory(startBlock, scannedTo, baselineBlock, baselineWei,
+				failures, entries, b);
+	}
+
+	EthHistory behindFrom(WalletBalanceCache.Asset asset, BigInteger block) {
+		if (!behind.containsKey(asset)) return this;
+		Map<WalletBalanceCache.Asset, BigInteger> b = new EnumMap<>(
+				WalletBalanceCache.Asset.class);
+		b.putAll(behind);
+		b.put(asset, block);
 		return new EthHistory(startBlock, scannedTo, baselineBlock, baselineWei,
 				failures, entries, b);
 	}
@@ -269,7 +279,15 @@ public final class EthHistory {
 			}
 			if (!dup) all.add(e);
 		}
-		while (all.size() > MAX_ENTRIES) all.remove(0);
+		while (all.size() > MAX_ENTRIES) {
+			int oldest = 0;
+			for (int i = 1; i < all.size(); i++) {
+				if (all.get(i).toBlock.compareTo(all.get(oldest).toBlock) < 0) {
+					oldest = i;
+				}
+			}
+			all.remove(oldest);
+		}
 		return new EthHistory(startBlock, scanned, baseBlock, baseWei,
 				failureCount, all, nextBehind);
 	}
@@ -318,8 +336,11 @@ public final class EthHistory {
 					if (f.length != 3 || !entries.isEmpty()) throw bad();
 					WalletBalanceCache.Asset a =
 							WalletBalanceCache.Asset.valueOf(f[1]);
+					BigInteger block = decimal(f[2]);
+					if (a == WalletBalanceCache.Asset.ETH) throw bad();
+					if (!EthTokens.hideable(a)) continue;
 					if (behind.containsKey(a)) throw bad();
-					behind.put(a, decimal(f[2]));
+					behind.put(a, block);
 					continue;
 				}
 				entries.add(Entry.parse(f));

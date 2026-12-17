@@ -279,7 +279,8 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   value token rows are hidden and incoming amounts below 0.1 unit are marked as
   small (`EthPoisonGuard`). Incoming ETH cannot be read from logs: it is
   inferred from a balance increase between two readings near the head while
-  nothing is unmined, without a sender. The history holds at most 1,000 rows.
+  nothing is unmined, without a sender. The history holds at most 1,000 rows;
+  when a new row would pass that, the row with the lowest block is dropped.
   The scan runs only when every shown token is verified.
 - **Received at once** (`EthHistoryScanner.recent`). The scan stops 12 blocks
   below the head, so on every refresh the newest 12 blocks are read separately:
@@ -299,14 +300,32 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   send form, and the swap form both as the asset paid from this wallet and as
   the asset received into it; when another wallet receives a swap, only that
   wallet's shown tokens are offered. `prepare`, `prepareRouterDeposit` and the
-  swap quote refuse a hidden token too. Its contract is no longer read for
+  swap quote refuse a hidden token too, before any network request. The hidden
+  list is checked again at commit time: `EthWallet.send` refuses a token
+  transfer, approval or router deposit of a hidden token before it is signed
+  (a speed up or cancel of an unmined payment is still allowed), and
+  `ThorSwapService.confirm`, `recheckBitcoin` and `recordBitcoinDeposit` refuse
+  a review whose paid or received token was hidden after the review was built,
+  with `TOKEN_UNAVAILABLE`, before anything is signed or broadcast. The balance
+  refresh and the history scan read the hidden list once per run, so a token
+  switched during a run is in exactly one of the two lists. Its contract is no
+  longer read for
   that wallet: no code and `decimals`/`symbol` check, no `balanceOf`, and no
   `Transfer` log request in the history scan or the newest 12 blocks.
   Journal and history rows of the token stay, and so do swap records to or
   from it: unmined payments and open swaps are still followed, sped up or
-  cancelled as before. The last known amount of a hidden token is kept, in
-  memory and for a wallet without its own password in the balance cache, only
-  to warn before the wallet is deleted.
+  cancelled as before. When a token is hidden, its last known amount above
+  zero is kept in the wallet's vault settings (`hb`), so it survives a lock or
+  a restart, and is used only to warn before the wallet is deleted. When a
+  delete starts and the wallet has a hidden token, that token's balance is
+  read fresh at that moment (code and `decimals`/`symbol` check, then
+  `balanceOf`, cross-checked by both sources); the fresh amount is used for the
+  warning and replaces the stored one. If that read fails, the sources
+  disagree or the wallet is not open, the delete dialog warns that a hidden
+  token may still hold funds.
+- **Switch errors.** If saving a switch fails (a password change not yet
+  finished, a storage error, or the section locked), the switch goes back to
+  its stored position and the usual error text is shown.
 - **Asking before hiding.** The switch asks first when the token's last known
   balance is above zero, when an unmined journal record moves it (or the
   journal cannot be read), or when an open swap record in any wallet pays from
@@ -320,9 +339,13 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   transfers that arrived while it was hidden are found however long it was
   hidden. The limits are the existing ones: the range starts no earlier than
   the wallet's start block, each request covers at most as many blocks as both
-  sources allow (never more than 10,000), the catch-up and the shared scan
-  together read at most 20 such chunks per refresh, a chunk that fails 5 times
-  becomes a gap row, and the history keeps at most 1,000 rows.
+  sources allow (never more than 10,000), the catch-up reads at most 10 such
+  chunks per refresh and the shared scan uses the rest of the 20, so the shared
+  scan and the incoming ETH check near the head keep running during a long
+  catch-up. A chunk that fails 5 times becomes a gap row, and the history
+  keeps at most 1,000 rows. A stored catch-up block below the wallet's start
+  block is raised to the start block, and a `B` line for a token that is not
+  enabled (USDC) is ignored, so the history stays readable.
 
 ## What is stored and where
 
@@ -330,7 +353,7 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
 |---|---|
 | Phrase | Vault `WALLET` item, sealed under the per-wallet password |
 | Section credential hash | Vault settings `eth._auth` |
-| Display name, address, start block, journal marker, hidden tokens | Vault settings `eth.<walletId>` (`nm`, `addr`, `sb`, `jx`, `ht`) |
+| Display name, address, start block, journal marker, hidden tokens, last known amounts of hidden tokens | Vault settings `eth.<walletId>` (`nm`, `addr`, `sb`, `jx`, `ht`, `hb`) |
 | Endpoints | Vault settings `eth._nodes` |
 | THORNode settings | Vault settings `eth._thor` (`on`, `a`, `b`) |
 | Fee baseline | Vault settings `eth._fee.<walletId>` |
@@ -338,7 +361,7 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
 | Send journal, history (with the catch-up block of each hidden token), swap journal | Per-wallet vault secrets `ETHJ`, `ETHH`, `SWAPJ` (`EthJournalStore`) |
 | Last seen balance | `WalletBalanceCache`, only for a wallet without its own password |
 
-Nothing is written outside the vault. The hidden token list moves with the
+Nothing is written outside the vault. The hidden token list and its amounts move with the
 wallet on a password change and is removed with the wallet. The vault home shows the last balance
 that both sources agreed on only while the Ethereum section is unlocked and
 never for a wallet with its own password, so for wallets made in the app it

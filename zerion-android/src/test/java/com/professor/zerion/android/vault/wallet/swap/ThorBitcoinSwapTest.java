@@ -1,5 +1,6 @@
 package com.professor.zerion.android.vault.wallet.swap;
 
+import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
@@ -17,7 +18,9 @@ import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
 import javax.annotation.Nullable;
@@ -51,6 +54,8 @@ public class ThorBitcoinSwapTest {
 	private final AtomicLong wall = new AtomicLong(ThorFake.NOW * 1000L);
 	private final AtomicLong mono = new AtomicLong(50_000L);
 	private final List<Long> sleeps = new ArrayList<>();
+	private final Set<WalletBalanceCache.Asset> hidden =
+			EnumSet.noneOf(WalletBalanceCache.Asset.class);
 	private ThorSwapService service;
 
 	private interface Call {
@@ -118,6 +123,12 @@ public class ThorBitcoinSwapTest {
 			@Override
 			public void dropAuthorization() {
 				rig.dropAuthorization();
+			}
+
+			@Override
+			public Set<WalletBalanceCache.Asset> hiddenTokens(String walletId) {
+				return walletId.equals(rig.walletId()) ? hidden
+						: EnumSet.noneOf(WalletBalanceCache.Asset.class);
 			}
 		};
 	}
@@ -612,5 +623,37 @@ public class ThorBitcoinSwapTest {
 		assertEquals(EthSwapRig.OWN, s.sender);
 		assertEquals(EthSendPlan.Purpose.ROUTER_DEPOSIT, r.plan.purpose());
 		assertEquals(ThorFake.VAULT, s.vault);
+	}
+
+	private static void hiddenRefused(Call c) throws Exception {
+		try {
+			c.run();
+			fail();
+		} catch (EthWalletException e) {
+			assertEquals(EthWalletException.Reason.TOKEN_UNAVAILABLE, e.reason());
+		}
+	}
+
+	@Test
+	public void aBitcoinReviewIntoATokenHiddenSinceIsRefused() throws Exception {
+		ThorSwapService.BitcoinRequest toUsdt = new ThorSwapService.BitcoinRequest(
+				BTC_WALLET, SAT, rig.walletId(), ThorAsset.USDT, 100);
+		ThorSwapService.BitcoinReview r = service.quoteBitcoin(toUsdt);
+		moveOn();
+		hidden.add(WalletBalanceCache.Asset.USDT);
+		hiddenRefused(() -> service.recheckBitcoin(r, 12));
+		assertNull(service.pendingBitcoinReview());
+		reason(SwapException.Reason.REVIEW_AGAIN,
+				() -> service.recordBitcoinDeposit(r, TXID));
+		assertTrue(service.records(rig.walletId()).isEmpty());
+
+		hidden.clear();
+		ThorSwapService.BitcoinReview again = service.quoteBitcoin(toUsdt);
+		moveOn();
+		service.recheckBitcoin(again, 12);
+		hidden.add(WalletBalanceCache.Asset.USDT);
+		hiddenRefused(() -> service.recordBitcoinDeposit(again, TXID));
+		assertNull(service.pendingBitcoinReview());
+		assertTrue(service.records(rig.walletId()).isEmpty());
 	}
 }

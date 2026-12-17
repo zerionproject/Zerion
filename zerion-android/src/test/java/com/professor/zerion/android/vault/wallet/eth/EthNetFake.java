@@ -136,6 +136,11 @@ final class EthNetFake implements EthRpc.Transport {
 		long finalized = 900;
 		byte[] blockHash = filled(32, 0x11);
 		boolean down;
+		final Map<String, byte[]> callAnswers = new HashMap<>();
+
+		void answer(EthAddress to, byte[] data, byte[] result) {
+			callAnswers.put(to.toLowerHex() + ":" + EthRpc.hex(data), result);
+		}
 
 		private String err(long id, long code) {
 			return errorData == null ? error(id, code, "nope")
@@ -160,6 +165,13 @@ final class EthNetFake implements EthRpc.Transport {
 					return result(id, "\"" + code + "\"");
 				case "eth_call":
 					if (callError != 0) return err(id, callError);
+					Object call = params.get(0);
+					if (call instanceof Map) {
+						Map<?, ?> o = (Map<?, ?>) call;
+						byte[] answer = callAnswers.get(o.get("to") + ":"
+								+ o.get("data"));
+						if (answer != null) return result(id, hex(answer));
+					}
 					if (callResult != null) {
 						return result(id, "\"" + callResult + "\"");
 					}

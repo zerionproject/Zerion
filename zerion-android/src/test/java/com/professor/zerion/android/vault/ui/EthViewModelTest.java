@@ -1,6 +1,7 @@
 package com.professor.zerion.android.vault.ui;
 
 import android.os.Looper;
+import android.widget.CheckBox;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
@@ -12,6 +13,7 @@ import com.professor.zerion.android.vault.wallet.eth.EthSettings;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletManager;
 
+import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -21,6 +23,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 
 import androidx.lifecycle.LiveData;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -646,5 +649,95 @@ public class EthViewModelTest {
 				WalletBalanceCache.Asset.USDT), vm.getShownAssets().getValue());
 		assertEquals(java.util.EnumSet.of(WalletBalanceCache.Asset.DAI),
 				new EthSettings(rig.store).hiddenTokens(c.walletId));
+	}
+
+	@Test
+	public void aHiddenTokenWhoseBalanceCannotBeReadStillWarnsOnDelete()
+			throws Exception {
+		open("section-pass");
+		vm.createNew("Main", "wallet-pass".toCharArray());
+		idle();
+		EthViewModel.Created c = taken(vm.getCreated());
+		assertNotNull(c);
+		vm.open(c.walletId);
+		idle();
+		vm.setTokenShown(c.walletId, WalletBalanceCache.Asset.DAI, false);
+		idle();
+		JSONObject root = new JSONObject(rig.store.readSettings());
+		root.getJSONObject(EthSettings.SECTION).put("_nodes", "blocked");
+		rig.store.writeSettings(root.toString());
+		vm.prepareDelete(c.walletId);
+		idle();
+		EthViewModel.DeleteCheck check = taken(vm.getDeleteCheck());
+		assertNotNull(check);
+		assertTrue(check.hiddenUnknown);
+		assertFalse(check.holdsFunds);
+		String body = EthWalletDetailFragment.deleteBody(rig.app, check);
+		assertTrue(body.contains(rig.app.getString(
+				R.string.eth_delete_hidden_unknown)));
+		assertFalse(body.contains(rig.app.getString(R.string.eth_delete_funds)));
+		String plain = EthWalletDetailFragment.deleteBody(rig.app,
+				new EthViewModel.DeleteCheck(c.walletId, true, false, false));
+		assertFalse(plain.contains(rig.app.getString(
+				R.string.eth_delete_hidden_unknown)));
+		assertTrue(plain.contains(rig.app.getString(R.string.eth_delete_funds)));
+	}
+
+	@Test
+	public void aFailedSwitchGoesBackToItsStoredPosition() throws Exception {
+		open("section-pass");
+		vm.createNew("Main", "wallet-pass".toCharArray());
+		idle();
+		EthViewModel.Created c = taken(vm.getCreated());
+		assertNotNull(c);
+		vm.open(c.walletId);
+		idle();
+		vm.setTokenShown(c.walletId, WalletBalanceCache.Asset.DAI, false);
+		idle();
+		assertNull(taken(vm.getTokenRestore()));
+		vm.setTokenShown(c.walletId, WalletBalanceCache.Asset.ETH, false);
+		idle();
+		EthViewModel.TokenRestore r = taken(vm.getTokenRestore());
+		assertNotNull(r);
+		assertEquals(c.walletId, r.walletId);
+		assertEquals(WalletBalanceCache.Asset.ETH, r.asset);
+		assertTrue(r.shown);
+		assertEquals(Integer.valueOf(R.string.eth_error_input),
+				taken(vm.getError()));
+
+		vm.lockSection();
+		idle();
+		vm.setTokenShown(c.walletId, WalletBalanceCache.Asset.USDT, false);
+		idle();
+		r = taken(vm.getTokenRestore());
+		assertNotNull(r);
+		assertEquals(WalletBalanceCache.Asset.USDT, r.asset);
+		assertTrue(r.shown);
+		assertNotNull(taken(vm.getError()));
+		vm.setTokenShown(c.walletId, WalletBalanceCache.Asset.DAI, true);
+		idle();
+		r = taken(vm.getTokenRestore());
+		assertNotNull(r);
+		assertFalse(r.shown);
+
+		CheckBox toggle = new CheckBox(rig.app);
+		toggle.setChecked(true);
+		boolean[] quiet = {false};
+		boolean[] shownHere = {true};
+		int[] fired = {0};
+		toggle.setOnCheckedChangeListener((b, on) -> {
+			if (!quiet[0]) fired[0]++;
+		});
+		Consumer<Boolean> restore = EthWalletDetailFragment.restorer(toggle,
+				quiet, shownHere);
+		restore.accept(false);
+		assertFalse(toggle.isChecked());
+		assertFalse(shownHere[0]);
+		assertFalse(quiet[0]);
+		restore.accept(true);
+		assertTrue(toggle.isChecked());
+		assertEquals(0, fired[0]);
+		toggle.setChecked(false);
+		assertEquals(1, fired[0]);
 	}
 }

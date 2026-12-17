@@ -228,7 +228,7 @@ public class EthHiddenTokensTest {
 	}
 
 	@Test
-	public void aCatchUpLongerThanOneRefreshContinuesOnTheNext()
+	public void aCatchUpTakesAtMostHalfTheBudgetAndTheSharedScanKeepsGoing()
 			throws Exception {
 		EthFixture f = new EthFixture();
 		f.wallet.setHiddenTokens(EnumSet.of(USDT));
@@ -242,23 +242,217 @@ public class EthHiddenTokensTest {
 		assertEquals(BigInteger.valueOf(500 + 100
 				* EthHistoryScanner.CHUNKS_PER_SCAN - 1), h.scannedTo);
 		assertEquals(BigInteger.valueOf(500), h.behind().get(USDT));
+		assertNull(h.baselineBlock);
+		assertEquals(EthHistoryScanner.CHUNKS_PER_SCAN / 2,
+				EthHistoryScanner.CATCH_UP_CHUNKS);
+
 		f.wallet.setHiddenTokens(Collections.emptySet());
+		int ranges = f.source.logRanges.size();
 		f.wallet.poll();
 		h = f.journals.readHistory(f.walletId);
 		assertNotNull(h);
-		assertTrue(h.behind().isEmpty());
 		assertEquals(BigInteger.valueOf(500 + 100
-				* EthHistoryScanner.CHUNKS_PER_SCAN - 1), h.scannedTo);
+				* EthHistoryScanner.CATCH_UP_CHUNKS), h.behind().get(USDT));
+		assertEquals(BigInteger.valueOf(2988), h.scannedTo);
+		assertEquals(BigInteger.valueOf(2988), h.baselineBlock);
+		int catchUp = 0;
+		for (int i = ranges; i < f.source.logRanges.size(); i++) {
+			if (f.source.logContracts.get(i).equals(
+					Collections.singletonList(EthTokens.USDT.contract))) {
+				catchUp++;
+			}
+		}
+		assertEquals(2 * EthHistoryScanner.CATCH_UP_CHUNKS, catchUp);
+		assertNull(row(f.wallet.history(), USDT,
+				EthWallet.HistoryRow.Direction.IN));
+
+		f.source.head = BigInteger.valueOf(3100);
+		f.wallet.poll();
+		h = f.journals.readHistory(f.walletId);
+		assertNotNull(h);
+		assertEquals(BigInteger.valueOf(500 + 200
+				* EthHistoryScanner.CATCH_UP_CHUNKS), h.behind().get(USDT));
+		assertEquals(BigInteger.valueOf(3088), h.scannedTo);
 		EthWallet.HistoryRow found = row(f.wallet.history(), USDT,
 				EthWallet.HistoryRow.Direction.IN);
 		assertNotNull(found);
 		assertEquals(BigInteger.valueOf(1500), found.block);
-		for (int i = 0; i < 4; i++) f.wallet.poll();
+		for (int i = 0; i < 3; i++) f.wallet.poll();
 		h = f.journals.readHistory(f.walletId);
 		assertNotNull(h);
-		assertEquals(BigInteger.valueOf(2988), h.scannedTo);
-		assertNotNull(row(f.wallet.history(), USDT,
-				EthWallet.HistoryRow.Direction.IN));
+		assertTrue(h.behind().isEmpty());
+		assertEquals(BigInteger.valueOf(3088), h.scannedTo);
+	}
+
+	@Test
+	public void aCatchUpBlockBelowTheStartIsRaisedToTheStart()
+			throws Exception {
+		EthFixture f = new EthFixture();
+		f.journals.writeHistory(f.walletId, EthHistory.parse(
+				"ZETHH1\nS,500,988,-,-,0\nB,USDT,100\n"));
+		f.wallet.verifyTokens();
+		int ranges = f.source.logRanges.size();
+		f.wallet.poll();
+		BigInteger first = null;
+		for (int i = ranges; i < f.source.logRanges.size(); i++) {
+			if (f.source.logContracts.get(i).equals(
+					Collections.singletonList(EthTokens.USDT.contract))) {
+				BigInteger[] r = f.source.logRanges.get(i);
+				if (first == null) first = r[0];
+				assertTrue(r[0].compareTo(BigInteger.valueOf(500)) >= 0);
+			}
+		}
+		assertEquals(BigInteger.valueOf(500), first);
+		EthHistory h = f.journals.readHistory(f.walletId);
+		assertNotNull(h);
+		assertTrue(h.behind().isEmpty());
+	}
+
+	@Test
+	public void aCatchUpLineForADisabledTokenIsIgnored() throws Exception {
+		String head = "ZETHH1\nS,500,988,-,-,0\n";
+		EthHistory h = EthHistory.parse(head + "B,USDC,700\nB,USDT,800\n");
+		assertNull(h.behind().get(WalletBalanceCache.Asset.USDC));
+		assertEquals(BigInteger.valueOf(800), h.behind().get(USDT));
+		assertEquals(head + "B,USDT,800\n", h.serialize());
+		assertTrue(EthHistory.parse(head + "B,USDC,700\n").behind().isEmpty());
+		EthFixture f = new EthFixture();
+		f.journals.writeHistory(f.walletId, EthHistory.parse(
+				head + "B,USDC,700\n"));
+		assertNotNull(f.journals.readHistory(f.walletId));
+		f.wallet.verifyTokens();
+		f.wallet.poll();
+		EthHistory after = f.journals.readHistory(f.walletId);
+		assertNotNull(after);
+		assertTrue(after.behind().isEmpty());
+	}
+
+	@Test
+	public void theFullHistoryDropsTheRowWithTheLowestBlock() throws Exception {
+		List<EthHistory.Entry> rows = new java.util.ArrayList<>();
+		rows.add(in(1, 5000));
+		for (int i = 0; i < EthHistory.MAX_ENTRIES - 1; i++) {
+			rows.add(in(100 + i, 1000 + i));
+		}
+		EthHistory full = EthHistory.empty().withStart(BigInteger.ZERO)
+				.advanced(BigInteger.valueOf(6000), rows);
+		assertEquals(EthHistory.MAX_ENTRIES, full.entries().size());
+		EthHistory next = full.advanced(BigInteger.valueOf(7000),
+				Collections.singletonList(in(2, 6500)));
+		assertEquals(EthHistory.MAX_ENTRIES, next.entries().size());
+		BigInteger lowest = null;
+		boolean kept = false;
+		boolean added = false;
+		for (EthHistory.Entry e : next.entries()) {
+			if (lowest == null || e.toBlock.compareTo(lowest) < 0) {
+				lowest = e.toBlock;
+			}
+			if (e.toBlock.equals(BigInteger.valueOf(5000))) kept = true;
+			if (e.toBlock.equals(BigInteger.valueOf(6500))) added = true;
+		}
+		assertTrue(kept);
+		assertTrue(added);
+		assertEquals(BigInteger.valueOf(1001), lowest);
+	}
+
+	private static EthHistory.Entry in(int hash, long block) {
+		return new EthHistory.Entry(EthHistory.Kind.TOKEN_IN, USDT,
+				BigInteger.ONE, OTHER, EthJournalTest.hash(hash), 0,
+				BigInteger.valueOf(block), BigInteger.valueOf(block));
+	}
+
+	@Test
+	public void aShowOrHideDuringARunDoesNotSplitTheLists() throws Exception {
+		EthFixture f = new EthFixture();
+		f.source.onCode = () -> f.wallet.setHiddenTokens(EnumSet.of(DAI));
+		int requests = f.source.logContracts.size();
+		f.wallet.poll();
+		assertEquals(EnumSet.of(DAI), f.wallet.hiddenTokens());
+		EthHistory h = f.journals.readHistory(f.walletId);
+		assertNotNull(h);
+		assertTrue(h.behind().isEmpty());
+		boolean daiRead = false;
+		for (List<EthAddress> c : f.source.logContracts.subList(requests,
+				f.source.logContracts.size())) {
+			if (c.contains(EthTokens.DAI.contract)) daiRead = true;
+		}
+		assertTrue(daiRead);
+		f.source.head = BigInteger.valueOf(1100);
+		f.wallet.poll();
+		h = f.journals.readHistory(f.walletId);
+		assertNotNull(h);
+		assertEquals(BigInteger.valueOf(989), h.behind().get(DAI));
+
+		EthFixture g = new EthFixture();
+		g.source.tokenBalance(EthTokens.DAI, OWN, BigInteger.TEN);
+		g.source.tokenBalance(EthTokens.USDT, OWN, BigInteger.ONE);
+		g.source.onCode = () -> g.wallet.setHiddenTokens(EnumSet.of(DAI));
+		g.wallet.refreshBalances();
+		assertEquals(BigInteger.TEN, g.wallet.lastKnownBalances().get(DAI));
+		assertTrue(g.wallet.lastKnownBalances().isConfirmed(DAI));
+		assertNull(g.wallet.balances().get(DAI));
+	}
+
+	@Test
+	public void aPlanMadeBeforeHidingIsRefusedBeforeSigning() throws Exception {
+		EthFixture f = new EthFixture();
+		f.source.estimate = BigInteger.valueOf(50_000);
+		f.source.tokenBalance(EthTokens.DAI, OWN,
+				ETH.multiply(BigInteger.valueOf(100)));
+		EthSendPlan plan = f.wallet.prepare(f.token(DAI, ETH), null, "USD");
+		EthSendGate.Authorization auth = f.gate.authorize(plan, null);
+		f.wallet.setHiddenTokens(EnumSet.of(DAI));
+		refused(() -> f.wallet.send(f.gate, auth, plan));
+		assertTrue(auth.isInvalidated());
+		assertTrue(f.source.broadcasts.isEmpty());
+		assertTrue(f.journal().records().isEmpty());
+
+		f.wallet.setHiddenTokens(Collections.emptySet());
+		EthSendPlan again = f.wallet.prepare(f.token(DAI, ETH), null, "USD");
+		byte[] sent = f.wallet.send(f.gate, f.gate.authorize(again, null),
+				again).txHashes().get(0);
+		f.wallet.setHiddenTokens(EnumSet.of(DAI));
+		EthSendPlan speed = f.wallet.prepareSpeedUp(sent);
+		f.wallet.send(f.gate, f.gate.authorize(speed, null), speed);
+		assertEquals(2, f.source.broadcasts.size());
+	}
+
+	@Test
+	public void aRefusedHiddenTokenMakesNoNetworkRequest() throws Exception {
+		EthFixture f = new EthFixture();
+		f.wallet.setHiddenTokens(EnumSet.of(DAI));
+		int calls = f.source.callCount;
+		refused(() -> f.wallet.prepare(f.token(DAI, BigInteger.ONE), null,
+				"USD"));
+		refused(() -> f.wallet.prepareRouterDeposit(new EthWallet.RouterDeposit(
+				EthTokens.DAI, BigInteger.ONE,
+				EthAddress.parse(EthAddressGuard.ROUTER_V4_1), OTHER, "=:x",
+				BigInteger.valueOf(1_765_801_000L), new byte[32])));
+		assertEquals(calls, f.source.callCount);
+	}
+
+	@Test
+	public void hiddenBalancesAreReadFreshOnRequest() throws Exception {
+		EthFixture f = new EthFixture();
+		assertTrue(f.wallet.hiddenBalancesNow().isEmpty());
+		f.source.tokenBalance(EthTokens.DAI, OWN, BigInteger.valueOf(5000));
+		f.wallet.setHiddenTokens(EnumSet.of(DAI));
+		assertEquals(Collections.singletonMap(DAI, BigInteger.valueOf(5000)),
+				f.wallet.hiddenBalancesNow());
+		assertTrue(f.source.touched.contains(EthTokens.DAI.contract));
+		f.source.failing.add("head");
+		try {
+			f.wallet.hiddenBalancesNow();
+			fail();
+		} catch (EthWalletException e) {
+			assertEquals(EthWalletException.Reason.SOURCES_DISAGREE, e.reason());
+		}
+		f.source.failing.clear();
+		f.source.failing.add("call");
+		refused(() -> f.wallet.hiddenBalancesNow());
+		f.source.failing.clear();
+		f.source.codes.remove(EthTokens.DAI.contract);
+		refused(() -> f.wallet.hiddenBalancesNow());
 	}
 
 	@Test
