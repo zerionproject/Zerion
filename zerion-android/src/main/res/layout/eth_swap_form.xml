@@ -114,6 +114,7 @@
 				android:layout_height="wrap_content"
 				android:layout_marginTop="6dp"
 				android:gravity="start|center_vertical"
+				android:text="@string/eth_swap_choose_asset"
 				android:textAlignment="viewStart"
 				app:icon="@drawable/ic_chevron_right"
 				app:iconGravity="end"
