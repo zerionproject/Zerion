@@ -137,6 +137,11 @@ final class EthNetFake implements EthRpc.Transport {
 		byte[] blockHash = filled(32, 0x11);
 		boolean down;
 		final Map<String, byte[]> callAnswers = new HashMap<>();
+		final Map<String, Long> callFailures = new HashMap<>();
+
+		void fail(EthAddress to, byte[] data, long code) {
+			callFailures.put(to.toLowerHex() + ":" + EthRpc.hex(data), code);
+		}
 
 		void answer(EthAddress to, byte[] data, byte[] result) {
 			callAnswers.put(to.toLowerHex() + ":" + EthRpc.hex(data), result);
@@ -168,6 +173,14 @@ final class EthNetFake implements EthRpc.Transport {
 					Object call = params.get(0);
 					if (call instanceof Map) {
 						Map<?, ?> o = (Map<?, ?>) call;
+						Long refused = callFailures.get(o.get("to") + ":"
+								+ o.get("data"));
+						if (refused != null) {
+							return refused == EthCrossCheck.REVERT_CODE
+									? errorWithData(id, refused,
+									"execution reverted", "0x")
+									: error(id, refused, "nope");
+						}
 						byte[] answer = callAnswers.get(o.get("to") + ":"
 								+ o.get("data"));
 						if (answer != null) return result(id, hex(answer));

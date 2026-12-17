@@ -139,12 +139,13 @@ public class EthHiddenTokensTest {
 		byte[] sent = f.wallet.send(f.gate, auth, plan).txHashes().get(0);
 		f.journals.writeHistory(f.walletId, EthHistory.empty()
 				.withStart(BigInteger.valueOf(500)).advanced(
-						BigInteger.valueOf(600), null, null,
+						BigInteger.valueOf(600),
 						Collections.singletonList(new EthHistory.Entry(
 								EthHistory.Kind.TOKEN_IN, DAI, ETH, OTHER,
 								EthJournalTest.hash(31), 0,
 								BigInteger.valueOf(550),
-								BigInteger.valueOf(550)))));
+								BigInteger.valueOf(550))),
+						Collections.emptyMap()));
 		f.wallet.setHiddenTokens(EnumSet.of(DAI));
 		List<EthWallet.HistoryRow> rows = f.wallet.history();
 		EthWallet.HistoryRow out = row(rows, DAI,
@@ -335,10 +336,12 @@ public class EthHiddenTokensTest {
 			rows.add(in(100 + i, 1000 + i));
 		}
 		EthHistory full = EthHistory.empty().withStart(BigInteger.ZERO)
-				.advanced(BigInteger.valueOf(6000), rows);
+				.advanced(BigInteger.valueOf(6000), rows,
+						Collections.emptyMap());
 		assertEquals(EthHistory.MAX_ENTRIES, full.entries().size());
 		EthHistory next = full.advanced(BigInteger.valueOf(7000),
-				Collections.singletonList(in(2, 6500)));
+				Collections.singletonList(in(2, 6500)),
+				Collections.emptyMap());
 		assertEquals(EthHistory.MAX_ENTRIES, next.entries().size());
 		BigInteger lowest = null;
 		boolean kept = false;

@@ -146,11 +146,12 @@ public class EthWalletTest {
 		EthAddress look = EthAddress.parse(
 				"0x5aaeffffffffffffffffffffffffffffffffeaed");
 		EthHistory h = EthHistory.empty().withStart(BigInteger.ONE).advanced(
-				BigInteger.ONE, null, null, Collections.singletonList(
+				BigInteger.ONE, Collections.singletonList(
 						new EthHistory.Entry(EthHistory.Kind.TOKEN_IN,
 								WalletBalanceCache.Asset.USDT, BigInteger.TEN,
 								look, EthJournalTest.hash(5), 0,
-								BigInteger.ONE, BigInteger.ONE)));
+								BigInteger.ONE, BigInteger.ONE)),
+				Collections.emptyMap());
 		f.journals.writeHistory(f.walletId, h);
 		assertTrue(f.wallet.knownAddresses().contains(look));
 		reason(EthWalletException.Reason.LOOKALIKE, f::prepareEth);
@@ -280,15 +281,25 @@ public class EthWalletTest {
 	}
 
 	@Test
-	public void historyWaitsForEveryTokenAndForTheHeadBeforeReadingBalances()
+	public void historyLeavesOutATokenThatFailedItsCheckAndWaitsForTheHeadBeforeReadingBalances()
 			throws Exception {
 		EthFixture f = new EthFixture();
 		f.source.token(EthTokens.DAI, 8, "DAI");
+		f.source.tokenBalance(EthTokens.USDT, OWN, BigInteger.ZERO);
 		f.wallet.poll();
 		EthHistory h = f.journals.readHistory(f.walletId);
 		assertNotNull(h);
-		assertNull(h.scannedTo);
-		assertTrue(f.source.logRanges.isEmpty());
+		assertEquals(BigInteger.valueOf(988), h.scannedTo);
+		assertEquals(BigInteger.valueOf(988), h.baselineBlock);
+		assertEquals(BigInteger.valueOf(500),
+				h.behind().get(WalletBalanceCache.Asset.DAI));
+		assertNull(h.refs().get(WalletBalanceCache.Asset.DAI));
+		assertNotNull(h.refs().get(WalletBalanceCache.Asset.USDT));
+		assertFalse(f.source.logContracts.isEmpty());
+		for (List<EthAddress> asked : f.source.logContracts) {
+			assertEquals(Collections.singletonList(EthTokens.USDT.contract),
+					asked);
+		}
 
 		EthFixture far = new EthFixture();
 		far.source.head = BigInteger.valueOf(100_000);

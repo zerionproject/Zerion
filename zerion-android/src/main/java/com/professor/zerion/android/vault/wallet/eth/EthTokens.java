@@ -168,11 +168,10 @@ public final class EthTokens {
 	public static Verdict check(Token token, EthChainSource source) {
 		if (!token.enabled) return Verdict.MISMATCH;
 		try {
-			byte[] code = source.code(token.contract);
-			if (code.length == 0) return Verdict.MISMATCH;
-			return matches(token, code, source.call(token.contract,
-					Erc20Calls.decimals(), null), source.call(token.contract,
-					Erc20Calls.symbol(), null));
+			List<EthChainSource.Answer> got = source.readAll(
+					checkQueries(token, source.head()));
+			if (got.size() != 3) return Verdict.UNKNOWN;
+			return check(token, got.get(0), got.get(1), got.get(2));
 		} catch (EthSourceException e) {
 			return verdictFor(e);
 		} catch (RuntimeException e) {

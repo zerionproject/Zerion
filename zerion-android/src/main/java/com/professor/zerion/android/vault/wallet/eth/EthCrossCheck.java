@@ -17,7 +17,7 @@ public final class EthCrossCheck {
 	public static final int MAX_HEAD_SPREAD = 3;
 	public static final long REVERT_CODE = 3L;
 
-	public enum Status { AGREED, DISAGREE, UNAVAILABLE, WRONG_CHAIN }
+	public enum Status { AGREED, DISAGREE, UNAVAILABLE, WRONG_CHAIN, REVERTED }
 
 	public enum SimStatus { OK, WOULD_FAIL, DISAGREE, UNAVAILABLE }
 
@@ -286,8 +286,22 @@ public final class EthCrossCheck {
 
 	public Outcome<byte[]> call(@Nullable EthAddress from, EthAddress to,
 			byte[] data, EthRpc.Block block) {
-		return all(rpc -> rpc.call(from, to, BigInteger.ZERO, data, block),
-				Arrays::equals);
+		if (!chainVerified()) return notVerified();
+		List<Slot<byte[]>> got = ask(rpc -> rpc.call(from, to,
+				BigInteger.ZERO, data, block));
+		if (allReverted(got)) {
+			return new Outcome<>(Status.REVERTED, null, new ArrayList<>());
+		}
+		return compared(got, Arrays::equals);
+	}
+
+	private static <T> boolean allReverted(List<Slot<T>> slots) {
+		if (slots.isEmpty()) return false;
+		for (Slot<T> slot : slots) {
+			EthRpc.RpcException e = slot.failure;
+			if (e == null || !isRevert(e)) return false;
+		}
+		return true;
 	}
 
 	public Outcome<byte[]> code(EthAddress address, EthRpc.Block block) {
@@ -524,7 +538,10 @@ public final class EthCrossCheck {
 
 	private <T> Outcome<T> all(Read<T> read, Same<T> same) {
 		if (!chainVerified()) return notVerified();
-		List<Slot<T>> got = ask(read);
+		return compared(ask(read), same);
+	}
+
+	private <T> Outcome<T> compared(List<Slot<T>> got, Same<T> same) {
 		if (anyFailed(got)) {
 			return new Outcome<>(Status.UNAVAILABLE, null, new ArrayList<>());
 		}

@@ -166,8 +166,13 @@ public final class EthNetworkSource implements EthChainSource {
 				case BALANCE:
 					return Answer.number(value(r.check.balance(q.target, at)));
 				case CALL:
-					return Answer.bytes(value(r.check.call(null, q.target,
-							q.data(), EthRpc.Block.number(at))));
+					EthCrossCheck.Outcome<byte[]> called = r.check.call(null,
+							q.target, q.data(), EthRpc.Block.number(at));
+					if (called.status == EthCrossCheck.Status.REVERTED) {
+						return Answer.failed(fail(
+								EthSourceException.Reason.REVERTED));
+					}
+					return Answer.bytes(value(called));
 				default:
 					return Answer.bytes(value(r.check.code(q.target,
 							EthRpc.Block.number(at))));

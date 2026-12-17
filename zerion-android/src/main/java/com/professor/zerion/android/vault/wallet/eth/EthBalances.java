@@ -21,10 +21,18 @@ public final class EthBalances {
 	@Nullable
 	public final BigInteger block;
 	public final long at;
+	private final Map<WalletBalanceCache.Asset, Long> times;
 
 	public EthBalances(Map<WalletBalanceCache.Asset, BigInteger> amounts,
 			Set<WalletBalanceCache.Asset> unconfirmed,
 			@Nullable BigInteger block, long at) {
+		this(amounts, unconfirmed, block, at, Collections.emptyMap());
+	}
+
+	public EthBalances(Map<WalletBalanceCache.Asset, BigInteger> amounts,
+			Set<WalletBalanceCache.Asset> unconfirmed,
+			@Nullable BigInteger block, long at,
+			Map<WalletBalanceCache.Asset, Long> times) {
 		Map<WalletBalanceCache.Asset, BigInteger> copy =
 				new EnumMap<>(WalletBalanceCache.Asset.class);
 		for (Map.Entry<WalletBalanceCache.Asset, BigInteger> e
@@ -42,6 +50,28 @@ public final class EthBalances {
 		this.unconfirmed = Collections.unmodifiableSet(u);
 		this.block = block;
 		this.at = at;
+		Map<WalletBalanceCache.Asset, Long> t =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		for (Map.Entry<WalletBalanceCache.Asset, Long> e : times.entrySet()) {
+			if (copy.containsKey(e.getKey()) && e.getValue() > 0) {
+				t.put(e.getKey(), e.getValue());
+			}
+		}
+		this.times = Collections.unmodifiableMap(t);
+	}
+
+	public long seenAt(WalletBalanceCache.Asset asset) {
+		Long t = times.get(asset);
+		return t == null ? at : t;
+	}
+
+	public long oldestAt() {
+		long oldest = 0;
+		for (WalletBalanceCache.Asset a : amounts.keySet()) {
+			long t = seenAt(a);
+			if (t > 0 && (oldest == 0 || t < oldest)) oldest = t;
+		}
+		return oldest == 0 ? at : oldest;
 	}
 
 	public static EthBalances none() {
@@ -99,7 +129,7 @@ public final class EthBalances {
 			}
 		}
 		if (kept.size() == amounts.size()) return this;
-		return new EthBalances(kept, open, block, at);
+		return new EthBalances(kept, open, block, at, times);
 	}
 
 	public EthBalances confirmedOnly() {
@@ -112,11 +142,11 @@ public final class EthBalances {
 				kept.put(e.getKey(), e.getValue());
 			}
 		}
-		return new EthBalances(kept, Collections.emptySet(), block, at);
+		return new EthBalances(kept, Collections.emptySet(), block, at, times);
 	}
 
 	public EthBalances asUnconfirmed() {
-		return new EthBalances(amounts, amounts.keySet(), block, at);
+		return new EthBalances(amounts, amounts.keySet(), block, at, times);
 	}
 
 	public boolean remember(WalletBalanceCache cache, String walletId) {

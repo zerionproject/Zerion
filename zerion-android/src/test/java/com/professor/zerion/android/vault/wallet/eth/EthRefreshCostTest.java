@@ -7,13 +7,16 @@ import org.junit.Test;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class EthRefreshCostTest {
@@ -125,7 +128,7 @@ public class EthRefreshCostTest {
 		wallet.poll(wallet.takeFreshHead());
 		int firstCycle = a();
 		assertEquals(11, balanceAfter);
-		assertEquals(15, firstCycle);
+		assertEquals(17, firstCycle);
 		assertEquals(firstCycle, b());
 		assertTrue(firstCycle < FIRST_CYCLE_PER_SOURCE_BEFORE);
 		a.head = 1003;
@@ -149,18 +152,125 @@ public class EthRefreshCostTest {
 		assertEquals(1, heads);
 	}
 
+	private EthNetworkSource together(String tagName) {
+		return new EthNetworkSource(tagName, () -> cfg, () -> health, net,
+				(url, body, tag, max) -> new EthRpc.Posted(false, null),
+				EthFeeGuard.inMemory(), EthTogether.threads());
+	}
+
 	@Test
-	public void everyRequestKeepsTheCircuitOfItsWalletAndSource() {
-		wallet.refreshBalances();
-		String tagA = EthTorIsolation.read(WALLET, cfg.readAEndpoint());
-		String tagB = EthTorIsolation.read(WALLET, cfg.readBEndpoint());
-		assertFalse(tagA.equals(tagB));
-		for (EthNetFake.Call c : net.calls) {
-			assertEquals(c.url.equals(cfg.readAEndpoint().url) ? tagA : tagB,
-					c.tag);
+	public void everyRequestKeepsTheCircuitOfItsWalletAndSource()
+			throws Exception {
+		String second = "wallet-cost-0002";
+		String secondId = store.addWallet(WalletCoin.ETH, EthFakeStore.WORDS,
+				"pw2");
+		EthWallet one = new EthWallet(walletId, EthFixture.OWN,
+				together(WALLET), new EthJournalStore(store), null, null,
+				() -> 1_000L);
+		EthWallet two = new EthWallet(secondId, EthFixture.OTHER,
+				together(second), new EthJournalStore(store), null, null,
+				() -> 1_000L);
+		AtomicBoolean secondRead = new AtomicBoolean();
+		Thread other = new Thread(() -> {
+			EthBalances seen = two.refreshBalances();
+			try {
+				two.poll(two.takeFreshHead());
+			} catch (EthWalletException e) {
+				return;
+			}
+			secondRead.set(seen.allConfirmed());
+		});
+		other.start();
+		allConfirmed(one.refreshBalances());
+		one.poll(one.takeFreshHead());
+		other.join(60_000);
+		assertTrue(secondRead.get());
+
+		Map<String, String> urlOf = new HashMap<>();
+		Map<String, String> ownerOf = new HashMap<>();
+		Map<String, Integer> count = new HashMap<>();
+		for (String name : new String[] {WALLET, second}) {
+			String tagA = EthTorIsolation.read(name, cfg.readAEndpoint());
+			String tagB = EthTorIsolation.read(name, cfg.readBEndpoint());
+			urlOf.put(tagA, cfg.readAEndpoint().url);
+			urlOf.put(tagB, cfg.readBEndpoint().url);
+			ownerOf.put(tagA, name);
+			ownerOf.put(tagB, name);
 		}
-		assertFalse(tagA.equals(EthTorIsolation.read("wallet-cost-0002",
-				cfg.readAEndpoint())));
+		assertEquals(4, urlOf.size());
+		String ownHex = EthFixture.OWN.toLowerHex().substring(2);
+		String otherHex = EthFixture.OTHER.toLowerHex().substring(2);
+		int attributed = 0;
+		assertFalse(net.calls.isEmpty());
+		for (EthNetFake.Call c : net.calls) {
+			assertEquals(c.url, urlOf.get(c.tag));
+			Integer n = count.get(c.tag);
+			count.put(c.tag, n == null ? 1 : n + 1);
+			String body = c.body.toLowerCase(java.util.Locale.ROOT);
+			boolean first = body.contains(ownHex);
+			boolean last = body.contains(otherHex);
+			if (first == last) continue;
+			attributed++;
+			assertEquals(first ? WALLET : second, ownerOf.get(c.tag));
+		}
+		assertTrue(attributed >= 12);
+		assertEquals(4, count.size());
+		for (Integer n : count.values()) assertTrue(n == 16 || n == 17);
+	}
+
+	@Test
+	public void sourcesAskedTogetherStillFailTheReadWhenOneIsDownOrDisagrees() {
+		EthWallet w = new EthWallet(walletId, EthFixture.OWN,
+				together(WALLET), new EthJournalStore(store), null, null,
+				() -> 1_000L);
+		b.balance = BigInteger.valueOf(6);
+		EthBalances seen = w.refreshBalances();
+		assertFalse(seen.isConfirmed(WalletBalanceCache.Asset.ETH));
+		assertTrue(seen.isEmpty());
+		b.balance = a.balance;
+		b.down = true;
+		assertTrue(w.refreshBalances().isEmpty());
+		b.down = false;
+		health.retryUnreachable();
+		allConfirmed(w.refreshBalances());
+	}
+
+	@Test
+	public void aCheckBothSourcesRejectSwitchesTheTokenOffAndOneSourceAloneDoesNot() {
+		a.fail(EthTokens.DAI.contract, Erc20Calls.decimals(),
+				EthCrossCheck.REVERT_CODE);
+		EthBalances seen = wallet.refreshBalances();
+		assertNull(seen.get(WalletBalanceCache.Asset.DAI));
+		assertTrue(seen.isConfirmed(WalletBalanceCache.Asset.ETH));
+		assertTrue(seen.isConfirmed(WalletBalanceCache.Asset.USDT));
+		assertTrue(wallet.unavailableTokens().isEmpty());
+		b.fail(EthTokens.DAI.contract, Erc20Calls.decimals(),
+				EthCrossCheck.REVERT_CODE);
+		seen = wallet.refreshBalances();
+		assertNull(seen.get(WalletBalanceCache.Asset.DAI));
+		assertTrue(seen.isConfirmed(WalletBalanceCache.Asset.ETH));
+		assertTrue(wallet.unavailableTokens().contains(EthTokens.DAI));
+		a.callFailures.clear();
+		b.callFailures.clear();
+		assertNull(wallet.refreshBalances().get(
+				WalletBalanceCache.Asset.DAI));
+		assertTrue(wallet.unavailableTokens().contains(EthTokens.DAI));
+	}
+
+	@Test
+	public void anAnswerThatIsNotAnExecutionResultLeavesTheTokenToBeAskedAgain() {
+		for (EthNetFake.Node n : new EthNetFake.Node[] {a, b}) {
+			n.fail(EthTokens.DAI.contract, Erc20Calls.decimals(), -32005);
+		}
+		EthBalances seen = wallet.refreshBalances();
+		assertNull(seen.get(WalletBalanceCache.Asset.DAI));
+		assertTrue(wallet.unavailableTokens().isEmpty());
+		a.callFailures.clear();
+		b.callFailures.clear();
+		health.retryUnreachable();
+		seen = wallet.refreshBalances();
+		allConfirmed(seen);
+		assertTrue(wallet.unavailableTokens().isEmpty());
 	}
 
 	@Test

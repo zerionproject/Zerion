@@ -27,7 +27,7 @@ public final class EthTogether {
 	};
 
 	private static final class Holder {
-		static final Runner THREADS = new Threads(pool());
+		static final Runner THREADS = threads(MAX_THREADS);
 	}
 
 	private EthTogether() {
@@ -37,8 +37,12 @@ public final class EthTogether {
 		return Holder.THREADS;
 	}
 
-	private static ExecutorService pool() {
-		ThreadPoolExecutor e = new ThreadPoolExecutor(0, MAX_THREADS,
+	static Runner threads(int most) {
+		return new Threads(pool(most));
+	}
+
+	private static ExecutorService pool(int most) {
+		ThreadPoolExecutor e = new ThreadPoolExecutor(0, most,
 				IDLE_SECONDS, TimeUnit.SECONDS, new SynchronousQueue<>(),
 				r -> {
 					Thread t = new Thread(r, "EthRead");
