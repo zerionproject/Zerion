@@ -442,7 +442,6 @@ public final class EthHistory {
 		Draft d = new Draft(this);
 		d.baselineBlock = block;
 		d.baselineWei = wei;
-		d.failures = 0;
 		return d.build().absorbed(WalletBalanceCache.Asset.ETH, Kind.ETH_IN,
 				from, block, increase.signum() > 0 ? increase
 						: BigInteger.ZERO);
@@ -478,6 +477,35 @@ public final class EthHistory {
 		if (rest.signum() > 0) {
 			BigInteger known = parts.get(upTo);
 			parts.put(upTo, known == null ? rest : known.add(rest));
+			BigInteger limit = upTo.add(BigInteger.valueOf(
+					EthPendingTracker.CONFIRMATIONS));
+			for (int i = 0; i < kept.size() && rest.signum() > 0; i++) {
+				Pending p = kept.get(i);
+				if (p.asset != asset || p.from.compareTo(upTo) <= 0
+						|| p.from.compareTo(limit) > 0) {
+					continue;
+				}
+				BigInteger cut = p.amount.min(rest);
+				rest = rest.subtract(cut);
+				if (cut.equals(p.amount)) {
+					kept.remove(i--);
+				} else {
+					kept.set(i, new Pending(asset, p.from, p.to,
+							p.amount.subtract(cut), p.seen));
+				}
+			}
+		}
+		BigInteger floor = upTo.add(BigInteger.ONE);
+		for (int i = 0; i < kept.size(); i++) {
+			Pending p = kept.get(i);
+			if (p.asset != asset) continue;
+			if (p.from.compareTo(floor) > 0) {
+				BigInteger known = EthIncoming.received(asset, entries,
+						Collections.emptyList(), floor, p.to);
+				kept.set(i, new Pending(asset, floor, p.to, p.amount,
+						known.bitLength() > MAX_BITS ? p.seen : known));
+			}
+			break;
 		}
 		List<Entry> added = new ArrayList<>();
 		BigInteger next = from;
@@ -532,6 +560,13 @@ public final class EthHistory {
 		return d.build();
 	}
 
+	EthHistory waiting(WalletBalanceCache.Asset asset, BigInteger next) {
+		if (behind.containsKey(asset)) return this;
+		Draft d = new Draft(this);
+		d.behind.put(asset, next);
+		return d.build();
+	}
+
 	EthHistory behindFrom(WalletBalanceCache.Asset asset, BigInteger block) {
 		if (!behind.containsKey(asset)) return this;
 		Draft d = new Draft(this);
@@ -547,7 +582,7 @@ public final class EthHistory {
 	}
 
 	EthHistory backfilled(WalletBalanceCache.Asset asset, BigInteger to,
-			List<Entry> added) {
+			List<Entry> added, @Nullable Flow moved) {
 		Map<WalletBalanceCache.Asset, BigInteger> b = assetMap(behind);
 		BigInteger next = to.add(BigInteger.ONE);
 		if (scannedTo == null || next.compareTo(scannedTo) > 0) {
@@ -555,14 +590,28 @@ public final class EthHistory {
 		} else {
 			b.put(asset, next);
 		}
-		return merged(scannedTo, baselineBlock, baselineWei, 0, added, b);
+		Draft d = new Draft(this);
+		Flow known = d.flows.get(asset);
+		if (known != null && moved != null) {
+			BigInteger in = known.in.add(moved.in);
+			BigInteger out = known.out.add(moved.out);
+			if (in.bitLength() > MAX_BITS || out.bitLength() > MAX_BITS) {
+				d.flows.remove(asset);
+			} else {
+				d.flows.put(asset, new Flow(in, out));
+			}
+		}
+		return d.build().merged(scannedTo, baselineBlock, baselineWei, 0,
+				added, b);
 	}
 
 	EthHistory backfillGap(WalletBalanceCache.Asset asset, BigInteger from,
 			BigInteger to) {
-		return backfilled(asset, to, Collections.singletonList(new Entry(
-				Kind.GAP, WalletBalanceCache.Asset.ETH, BigInteger.ZERO, null,
-				null, -1, from, to)));
+		Draft d = new Draft(this);
+		d.flows.remove(asset);
+		return d.build().backfilled(asset, to, Collections.singletonList(
+				new Entry(Kind.GAP, WalletBalanceCache.Asset.ETH,
+						BigInteger.ZERO, null, null, -1, from, to)), null);
 	}
 
 	EthHistory failed() {
@@ -574,7 +623,10 @@ public final class EthHistory {
 	EthHistory gap(BigInteger from, BigInteger to,
 			Collection<WalletBalanceCache.Asset> unread) {
 		Draft d = new Draft(this);
-		for (WalletBalanceCache.Asset a : unread) d.flows.remove(a);
+		for (WalletBalanceCache.Asset a : unread) {
+			Reading ref = refs.get(a);
+			if (ref == null || to.compareTo(ref.block) > 0) d.flows.remove(a);
+		}
 		return d.build().merged(to, baselineBlock, baselineWei, 0,
 				Collections.singletonList(new Entry(Kind.GAP,
 						WalletBalanceCache.Asset.ETH, BigInteger.ZERO, null, null,

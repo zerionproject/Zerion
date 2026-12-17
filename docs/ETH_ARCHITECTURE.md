@@ -151,9 +151,12 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   nothing. Counted per source for ETH, DAI and USDT: the first verified
   balance of a session takes 11 requests in 5 steps (before: 17, one after
   the other, after 11 more for the history), a later one 4 requests in 2
-  steps, a whole later cycle 8 requests (before: 15). A wallet whose history
-  has no token reference yet reads each token's balance once more, at the
-  last scanned block, in its first cycle. Every start, stop and return gives
+  steps, a whole later cycle 8 requests (before: 15), one of them the ETH
+  balance at the new final block, which is not asked while the head has not
+  moved. A wallet whose history has no token reference yet reads each
+  token's balance once more in its first cycle, at the last scanned block
+  or, while the scan is more than 64 blocks behind, at the block 12 below
+  the head. Every start, stop and return gives
   the poll a new generation: a cycle of an older generation publishes nothing
   more and schedules nothing, so there is never more than one chain of
   cycles, and a poll started while a read for the same wallet is still under
@@ -319,7 +322,10 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   journal. Token transfers in and out are read as `Transfer` logs of the
   verified tokens from the start block up to 12 blocks below the head, in
   chunks no larger than both sources allow and at most 20 chunks per scan; a
-  range that fails 5 times becomes a gap row. Removed logs are refused. Zero
+  range that fails 5 times becomes a gap row. When the log requests of a
+  cycle fail, the ETH position still moves in that cycle and the count of
+  failed tries of the range is kept; only when the sources are out of reach
+  is the ETH read left out too. Removed logs are refused. Zero
   value token rows are hidden and incoming amounts below 0.1 unit are marked as
   small (`EthPoisonGuard`). Incoming ETH cannot be read from logs: it is
   inferred, without a sender, from a balance increase between two balance
@@ -336,8 +342,14 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   A shown token that is not verified is left out of the scan, so no log of
   an unverified contract is read, and it catches up later the way a hidden
   token does; ETH and the verified tokens are scanned and settled without
-  it. Sending or swapping a token that is not verified is still refused
-  where the transaction is prepared.
+  it. A token whose check merely got no answer keeps its counted transfers
+  (`F` line) and its looked up rows: while it catches up nothing new is
+  computed for it, the catch-up adds the transfers of the blocks it missed
+  to the count, and an increase without a transfer still becomes a plain
+  incoming row afterwards. A token set aside by a mismatch or a
+  disagreement loses the count, as a hidden one does. Sending or swapping a
+  token that is not verified is still refused where the transaction is
+  prepared.
 - **Received at once** (`EthIncoming`, `EthHistoryScanner.recent`). An
   increase is listed in the same update as the balance that shows it, as
   received with details being looked up. Its amount is the last verified
@@ -349,13 +361,34 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   when that reading is at or beyond the scanned block, so the counted
   transfers never reach past the reading: after a cycle whose balance read
   failed, or one that left the token out because its check gave no answer,
-  nothing new is listed and the stored rows stay as they are until the next
-  verified reading. These rows are stored (`P`
+  nothing new is listed and the stored rows lose only what a stored
+  transfer explains until the next verified reading. These rows are stored
+  (`P`
   lines), so they come back after a restart. The baseline and the references
   are only ever set from a balance read at a final block, 12 or more below
-  the head (for a token the scanned block), never from a reading at the
-  head, so a reorganisation near the
-  head cannot list a payment twice. While an own transaction of that asset
+  the head, never from a reading at the head. A shown, verified token with
+  no reference gets one in its first successful cycle: at the scanned block
+  or, while the scan is more than 64 blocks behind, at the block 12 below
+  the head. From then on an increase is listed at once, also while a long
+  past is still being scanned and after a restart, and stays listed until
+  the scan reaches its transfer and replaces the row with it. The scan
+  counts only transfers above the reference; one it finds at or below the
+  reference is a history row and changes no looked up row, and a range
+  that could not be read below the reference leaves the count as it is.
+  The looked up rows of an asset keep their blocks joined: when a row is
+  explained, cut or settled away, its blocks go to the row next to it. A
+  transfer the scan stores takes its amount out of the
+  row whose blocks hold it; what that row does not need goes to the rows
+  next to it, up to 12 blocks away, and a stored transfer up to 12 blocks
+  above the newest row counts against that row, each transfer once and
+  whether or not a new amount can be computed. So a payment that a
+  reorganisation moved by a few blocks is listed once, in the list and in
+  the stored rows, and two separate payments of the same amount stay two
+  rows. One case is left as it is: when a reorganisation puts an own
+  transaction into a block that was already read and no newer verified
+  reading arrives before that transaction has 12 confirmations, its amount
+  is listed as received until the next verified reading; nothing is stored
+  as settled from it. While an own transaction of that asset
   is unmined, has fewer than 12 confirmations or, for a token, is not yet
   passed by the scan, nothing new is computed: rows already shown stay with
   the same amount, and what arrives meanwhile is listed once the own
@@ -367,13 +400,18 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   cross-checked request; a transfer found there is shown as receiving in
   place of the looked up row until the scan stores it. Once the ETH
   position has passed a looked up row, ETH becomes a stored balance
-  increase. Once the scan has passed a looked up token row, the transfers
+  increase. What a settled block lists beyond the looked up rows it
+  replaced is taken off the looked up rows that start up to 12 blocks above
+  it, so an amount that a reorganisation moved below the settled block is
+  not listed twice while no new amount can be computed. Once the scan has
+  passed a looked up token row, the transfers
   it stored are taken out of the looked up rows first, and an amount that
   the counted transfers up to that block do not explain then becomes a
   plain incoming row (`PLAIN_IN`), after one balance read at that block, so
   each row keeps the amount it was shown with.
-  Where the transfers of a span are not all known (a gap, a token that was
-  hidden or not verified, data written before the `F` lines existed), the
+  Where the transfers of a span are not all known (a gap above the
+  reference, a token that was hidden or set aside by its check, data
+  written before the `F` lines existed), the
   reference moves to the verified balance at the scanned block and no plain
   row is stored. A wallet created in the app starts from a zero reference,
   so what arrived before its first read is listed too.

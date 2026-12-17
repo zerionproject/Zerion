@@ -9,7 +9,9 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 import javax.annotation.Nullable;
 
@@ -17,6 +19,8 @@ import javax.annotation.Nullable;
 final class EthIncoming {
 
 	private static final int MAX_BITS = 256;
+	private static final BigInteger REACH =
+			BigInteger.valueOf(EthPendingTracker.CONFIRMATIONS);
 
 	private EthIncoming() {
 	}
@@ -65,6 +69,7 @@ final class EthIncoming {
 		EthHistory.Flow flow = h.flow(asset);
 		if (asset == WalletBalanceCache.Asset.ETH || ref == null
 				|| seen == null || flow == null
+				|| h.behind().containsKey(asset)
 				|| seen.block.compareTo(ref.block) <= 0) {
 			return null;
 		}
@@ -80,32 +85,23 @@ final class EthIncoming {
 			List<EthHistory.Entry> recent) {
 		List<EthHistory.Pending> out = new ArrayList<>(h.pending(asset));
 		if (asset == WalletBalanceCache.Asset.ETH || out.isEmpty()) return out;
-		EthHistory.Reading seen = h.last().get(asset);
-		if (seen == null) return out;
 		List<EthHistory.Entry> fresh = new ArrayList<>();
 		for (EthHistory.Entry e : recent) {
 			if (e.asset != asset || e.kind != EthHistory.Kind.TOKEN_IN
-					|| e.toBlock.compareTo(seen.block) > 0 || stored(h, e)) {
+					|| stored(h, e)) {
 				continue;
 			}
 			fresh.add(e);
 		}
-		if (fresh.isEmpty()) return out;
+		List<EthHistory.Pending> kept = explained(h, asset, out, fresh);
+		EthHistory.Reading seen = h.last().get(asset);
+		if (fresh.isEmpty() || seen == null) return kept;
 		boolean fitted = journal != null && token(h, journal, asset) != null;
-		BigInteger cut = received(asset, new ArrayList<>(), fresh,
-				BigInteger.ZERO, seen.block);
-		List<EthHistory.Pending> kept = new ArrayList<>();
-		for (EthHistory.Pending p : out) {
-			BigInteger own = received(asset, new ArrayList<>(), fresh, p.from,
-					p.to).min(p.amount);
-			cut = cut.subtract(own);
-			BigInteger left = p.amount.subtract(own);
-			if (left.signum() > 0) {
-				kept.add(new EthHistory.Pending(asset, p.from, p.to, left,
-						p.seen));
-			}
-		}
 		if (!fitted) return kept;
+		BigInteger used = sum(explained(h, asset, out, new ArrayList<>()))
+				.subtract(sum(kept));
+		BigInteger cut = received(asset, new ArrayList<>(), fresh,
+				BigInteger.ZERO, seen.block).subtract(used);
 		while (cut.signum() > 0 && !kept.isEmpty()) {
 			EthHistory.Pending p = kept.remove(kept.size() - 1);
 			if (p.amount.compareTo(cut) > 0) {
@@ -117,6 +113,12 @@ final class EthIncoming {
 			}
 		}
 		return kept;
+	}
+
+	private static BigInteger sum(List<EthHistory.Pending> rows) {
+		BigInteger sum = BigInteger.ZERO;
+		for (EthHistory.Pending p : rows) sum = sum.add(p.amount);
+		return sum;
 	}
 
 	private static boolean stored(EthHistory h, EthHistory.Entry e) {
@@ -197,7 +199,8 @@ final class EthIncoming {
 			if (a != WalletBalanceCache.Asset.ETH) assets.add(a);
 		}
 		for (WalletBalanceCache.Asset a : assets) {
-			List<EthHistory.Pending> mine = explained(h, a, h.pending(a));
+			List<EthHistory.Pending> mine = explained(h, a, h.pending(a),
+					new ArrayList<>());
 			BigInteger total = null;
 			if (journal != null) {
 				total = a == WalletBalanceCache.Asset.ETH ? eth(h, journal)
@@ -212,25 +215,120 @@ final class EthIncoming {
 	static EthHistory withoutExplained(EthHistory h) {
 		List<EthHistory.Pending> next = new ArrayList<>();
 		for (WalletBalanceCache.Asset a : WalletBalanceCache.Asset.values()) {
-			next.addAll(explained(h, a, h.pending(a)));
+			next.addAll(explained(h, a, h.pending(a), new ArrayList<>()));
 		}
 		return h.withPending(next);
 	}
 
 	private static List<EthHistory.Pending> explained(EthHistory h,
-			WalletBalanceCache.Asset asset, List<EthHistory.Pending> mine) {
-		if (asset == WalletBalanceCache.Asset.ETH) return mine;
+			WalletBalanceCache.Asset asset, List<EthHistory.Pending> mine,
+			List<EthHistory.Entry> fresh) {
+		if (asset == WalletBalanceCache.Asset.ETH || mine.isEmpty()) return mine;
+		List<EthHistory.Entry> stored = h.entries();
+		int n = mine.size();
+		BigInteger[] need = new BigInteger[n];
+		BigInteger[] spare = new BigInteger[n];
+		BigInteger[] low = new BigInteger[n];
+		BigInteger[] high = new BigInteger[n];
+		for (int i = 0; i < n; i++) {
+			EthHistory.Pending p = mine.get(i);
+			TreeMap<BigInteger, BigInteger> inside = transfers(asset, stored,
+					fresh, p.from, p.to);
+			BigInteger now = BigInteger.ZERO;
+			for (BigInteger v : inside.values()) now = now.add(v);
+			BigInteger own = now.bitLength() > MAX_BITS ? BigInteger.ZERO
+					: now.subtract(p.seen).max(BigInteger.ZERO);
+			BigInteger used = own.min(p.amount);
+			need[i] = p.amount.subtract(used);
+			spare[i] = own.subtract(used);
+			low[i] = inside.isEmpty() ? p.from : inside.firstKey();
+			high[i] = inside.isEmpty() ? p.to : inside.lastKey();
+		}
+		TreeMap<BigInteger, BigInteger> free = transfers(asset, stored, fresh,
+				mine.get(n - 1).to.add(BigInteger.ONE), null);
+		BigInteger reach = null;
+		for (int i = n - 1; i >= 0; i--) {
+			BigInteger limit = mine.get(i).to.add(REACH);
+			while (need[i].signum() > 0 && !free.isEmpty()) {
+				Map.Entry<BigInteger, BigInteger> e = free.firstEntry();
+				if (e.getKey().compareTo(limit) > 0) break;
+				BigInteger take = e.getValue().min(need[i]);
+				need[i] = need[i].subtract(take);
+				reach = reach == null ? e.getKey() : reach.max(e.getKey());
+				if (take.equals(e.getValue())) {
+					free.pollFirstEntry();
+				} else {
+					free.put(e.getKey(), e.getValue().subtract(take));
+				}
+			}
+			for (int j = i + 1; j < n && need[i].signum() > 0; j++) {
+				if (low[j].compareTo(limit) > 0) break;
+				BigInteger take = spare[j].min(need[i]);
+				need[i] = need[i].subtract(take);
+				spare[j] = spare[j].subtract(take);
+			}
+		}
+		for (int i = 0; i < n; i++) {
+			BigInteger floor = mine.get(i).from.subtract(REACH);
+			for (int j = i - 1; j >= 0 && need[i].signum() > 0; j--) {
+				if (high[j].compareTo(floor) < 0) break;
+				BigInteger take = spare[j].min(need[i]);
+				need[i] = need[i].subtract(take);
+				spare[j] = spare[j].subtract(take);
+			}
+		}
 		List<EthHistory.Pending> out = new ArrayList<>();
-		for (EthHistory.Pending p : mine) {
-			BigInteger now = received(asset, h.entries(), new ArrayList<>(),
-					p.from, p.to);
-			if (now.compareTo(p.seen) <= 0 || now.bitLength() > MAX_BITS) {
+		BigInteger from = mine.get(0).from;
+		for (int i = 0; i < n; i++) {
+			if (need[i].signum() == 0) continue;
+			EthHistory.Pending p = mine.get(i);
+			int next = i + 1;
+			while (next < n && need[next].signum() == 0) next++;
+			BigInteger to = next < n ? mine.get(next - 1).to
+					: reach == null ? mine.get(n - 1).to
+					: reach.max(mine.get(n - 1).to);
+			BigInteger start = out.isEmpty() ? from : p.from;
+			if (need[i].equals(p.amount) && to.equals(p.to)
+					&& start.equals(p.from)) {
 				out.add(p);
 				continue;
 			}
-			BigInteger left = p.amount.subtract(now.subtract(p.seen));
-			if (left.signum() > 0) {
-				out.add(new EthHistory.Pending(asset, p.from, p.to, left, now));
+			if (!fresh.isEmpty()) {
+				out.add(new EthHistory.Pending(asset, p.from, p.to, need[i],
+						p.seen));
+				continue;
+			}
+			BigInteger known = received(asset, stored, new ArrayList<>(),
+					start, to);
+			out.add(known.bitLength() > MAX_BITS ? p
+					: new EthHistory.Pending(asset, start, to, need[i], known));
+		}
+		return out;
+	}
+
+	private static TreeMap<BigInteger, BigInteger> transfers(
+			WalletBalanceCache.Asset asset, List<EthHistory.Entry> stored,
+			List<EthHistory.Entry> fresh, BigInteger from,
+			@Nullable BigInteger to) {
+		TreeMap<BigInteger, BigInteger> out = new TreeMap<>();
+		Set<String> counted = new HashSet<>();
+		for (int pass = 0; pass < 2; pass++) {
+			for (EthHistory.Entry e : pass == 0 ? stored : fresh) {
+				if (e.asset != asset || e.kind != EthHistory.Kind.TOKEN_IN) {
+					continue;
+				}
+				if (e.toBlock.compareTo(from) < 0
+						|| (to != null && e.toBlock.compareTo(to) > 0)) {
+					continue;
+				}
+				byte[] hash = e.txHash();
+				if (hash == null) continue;
+				if (!counted.add(Hex.toHexString(hash) + ":" + e.logIndex)) {
+					continue;
+				}
+				BigInteger known = out.get(e.toBlock);
+				out.put(e.toBlock, known == null ? e.amount
+						: known.add(e.amount));
 			}
 		}
 		return out;
@@ -243,14 +341,25 @@ final class EthIncoming {
 		BigInteger sum = BigInteger.ZERO;
 		for (EthHistory.Pending p : out) sum = sum.add(p.amount);
 		BigInteger over = sum.subtract(total);
+		BigInteger top = null;
 		while (over.signum() > 0 && !out.isEmpty()) {
 			EthHistory.Pending p = out.remove(out.size() - 1);
+			if (top == null) top = p.to;
 			if (p.amount.compareTo(over) > 0) {
 				out.add(new EthHistory.Pending(asset, p.from, p.to,
 						p.amount.subtract(over), p.seen));
 				over = BigInteger.ZERO;
 			} else {
 				over = over.subtract(p.amount);
+			}
+		}
+		if (top != null && !out.isEmpty()) {
+			EthHistory.Pending p = out.get(out.size() - 1);
+			BigInteger known = received(asset, h.entries(), new ArrayList<>(),
+					p.from, top);
+			if (p.to.compareTo(top) < 0 && known.bitLength() <= MAX_BITS) {
+				out.set(out.size() - 1, new EthHistory.Pending(asset, p.from,
+						top, p.amount, known));
 			}
 		}
 		BigInteger more = total.subtract(sum);

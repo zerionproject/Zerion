@@ -655,6 +655,38 @@ public class EthWalletManagerTest {
 	}
 
 	@Test
+	public void aFailureInACycleThatWasReplacedReportsNothingToItsListener()
+			throws Exception {
+		pinnedTokensAnswer();
+		String id = createOpen("pw");
+		Seen later = new Seen();
+		Seen seen = new Seen() {
+			@Override
+			public void onPolled(String walletId, EthBalances shown) {
+				super.onPolled(walletId, shown);
+				manager.stopPolling();
+				try {
+					manager.startPolling(walletId, later);
+				} catch (EthWalletException e) {
+					throw new AssertionError(e);
+				}
+				throw new IllegalStateException("broken");
+			}
+		};
+		manager.startPolling(id, seen);
+		steps.run(0);
+		assertEquals(Arrays.asList("start", "polled"), seen.events);
+		assertTrue(later.events.isEmpty());
+		assertEquals(2, steps.tasks.size());
+		assertFalse(steps.cancelled.get(1));
+		steps.run(1);
+		assertEquals(Arrays.asList("start", "polled"), seen.events);
+		assertEquals(Arrays.asList("start", "polled", "polled", "done"),
+				later.events);
+		assertEquals(3, steps.tasks.size());
+	}
+
+	@Test
 	public void aNewWalletListsWhatArrivedBeforeItsFirstRead()
 			throws Exception {
 		String id = createOpen("pw");

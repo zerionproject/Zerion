@@ -432,4 +432,54 @@ public class EthCycleRowsTest {
 		assertFalse(rows.get(0).provisional);
 		assertTrue(received(DAI).isEmpty());
 	}
+
+	@Test
+	public void aTokenReceivedWhileALongPastIsScannedIsListedOnce()
+			throws Exception {
+		begin(wall.get() - 3 * 86_400_000L, 100_000);
+		assertEquals(n(100_000 - 21_600),
+				new EthSettings(store).startBlock(id));
+		cycle(100_000);
+		EthHistory h = stored();
+		assertNotNull(h.scannedTo);
+		assertTrue(h.scannedTo.compareTo(n(90_000)) < 0);
+		assertEquals(n(99_988), h.refs().get(DAI).block);
+		assertEquals(n(100), h.refs().get(DAI).amount);
+		assertTrue(received(DAI).isEmpty());
+		moved(OTHER, own, 30, 5, 100_003);
+		dai(100_003, 130);
+		long head = 100_003;
+		int waited = 0;
+		boolean replaced = false;
+		for (int i = 0; i < 16; i++) {
+			cycle(head);
+			assertEquals(n(130), seen.balances.get(0).get(DAI));
+			List<EthWallet.HistoryRow> rows = received(DAI);
+			assertEquals(1, rows.size());
+			assertEquals(n(30), rows.get(0).amount);
+			boolean behind = stored().scannedTo.compareTo(n(100_003)) < 0;
+			if (behind && head - 12 >= 100_003) {
+				assertTrue(rows.get(0).provisional);
+				waited++;
+			}
+			if (!behind) {
+				assertFalse(rows.get(0).provisional);
+				assertNotNull(rows.get(0).txHash());
+				assertEquals(n(100_003), rows.get(0).block);
+				assertTrue(stored().pending().isEmpty());
+				replaced = true;
+			}
+			if (i == 0 || i == 3 || i == 15) {
+				restart();
+				rows = received(DAI);
+				assertEquals(1, rows.size());
+				assertEquals(n(30), rows.get(0).amount);
+				assertEquals(i < 15, rows.get(0).provisional);
+			}
+			head += 9;
+		}
+		assertTrue(waited >= 3);
+		assertTrue(replaced);
+		assertTrue(received(ETHER).isEmpty());
+	}
 }
