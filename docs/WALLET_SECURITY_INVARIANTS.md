@@ -255,11 +255,17 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
 2. **No swap during a halt.** Both nodes must show the chain's inbound address
    neither halted nor paused, and no global, trading, chain, signing or
    solvency halt in mimir, a solvency halt of one vault for that chain
-   included. The state is read and checked before any quote is requested.
+   included. `HALTTRADING`, `HALTSIGNING`, `HALTCHAINGLOBAL` and
+   `HALTTHORCHAIN` with any value other than 0 stop every pair, and so does
+   `NODEPAUSECHAINGLOBAL` while the node's height is below its value. The
+   state is read and checked before any quote is requested. The two nodes'
+   heights must be within 20 blocks.
 
 3. **Vault and router.** The inbound vault must be an active (not retiring)
    vault on both nodes, not marked compromised in mimir on either node, and
-   have no code on Ethereum. The router must be the same in both quotes and
+   have no code on Ethereum. A vault that a node lists without its key cannot
+   be matched against the compromised marks and is refused. The router must
+   be the same in both quotes and
    both inbound records, be on the allowlist and have the pinned code hash.
 
 4. **Agreement and limit.** The two expected outputs are within 150 basis
@@ -277,16 +283,19 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
    authorization.
 
 7. **Fee as shown, receiver as checked.** A swap with a fee carries exactly 50
-   basis points, the quoted affiliate fee must be above 0 and at most 1.1
-   times that share, and the review shows the worst-case minimum after that
-   fee. The receiver is the THORName `zerionproject` only when both nodes
+   basis points, the quoted affiliate fee must be at most 1.1 times that
+   share (and above 0 from Ethereum; from Bitcoin a reported 0 passes), and
+   the review shows the worst-case minimum after that fee. The receiver is
+   the THORName `zerionproject` only when both nodes
    have just resolved it, with equal answers, to the pinned owner
    `thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw` and with at least 100,800
    blocks left before it expires; the lookup uses the same two nodes and
    isolation tags as the quote. Otherwise an Ethereum-origin swap carries the
    pinned address `thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs` and a
    Bitcoin-origin swap carries no fee, as it does when the memo with the name
-   does not fit in 80 bytes. The fee never blocks a swap. The choice is made
+   does not fit in 80 bytes with the same asset field as without a fee. The
+   fee never blocks a swap: the lookup is one attempt of at most 15 s per
+   node, made before the reads that start the review's 60 s. The choice is made
    before the review; a node memo must carry exactly the chosen receiver and
    share; and when the name check at confirm or at the Bitcoin recheck would
    lead to another choice, the step is refused and nothing is signed.
@@ -296,10 +305,11 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
 
 9. **Record before send.** A `PREPARED` swap record with the transaction hashes
    is written before the deposit is sent, and confirm re-reads both nodes
-   (same endpoints, heights advanced and within 2, vault and router unchanged,
-   both chains running, both pools `Available` and not `trading_halted`, the
-   same fee receiver by the name check, the destination not an address of the
-   network) before it authorizes.
+   (same endpoints, the higher height above the review's higher height and
+   both within 20, vault and router unchanged, both chains running, both
+   pools `Available` and not `trading_halted`, the same fee receiver by the
+   name check, the destination not an address of the network, an entered
+   Ethereum address still without code) before it authorizes.
 
 10. **A Bitcoin deposit is one fixed payment.** It pays a quoted vault that
     both nodes list as an active Bitcoin vault (never a retiring or inactive
@@ -336,9 +346,11 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
     mint id. Case-sensitive forms reach the memo byte for byte. A text that
     cannot be checked is refused; there is no fallback that passes it on. An
     EVM address without a checksum needs the user's explicit confirmation
-    before each quote. An entered Ethereum address that has code is refused
-    when the swap pays from an Ethereum wallet; where the code cannot be read
-    the review says so.
+    before each quote; the confirmation is used up by the next quote request
+    and dropped on lock and on sign-out of the wallet section. An entered
+    Ethereum address that has code is refused when the swap pays from an
+    Ethereum wallet, at the review and again at confirm; where the code
+    cannot be read the review says so.
 
 14. **The memo maps back exactly.** `ThorMemoParser.verifyOwn` reads the built
     memo back and requires the same asset, the same destination string, the
@@ -356,8 +368,9 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
 16. **A scanned code gives an address and nothing else.** `SwapQr` accepts a
     bare address or a URI of the chosen chain whose address passes the chain's
     check; it refuses other schemes, other chain ids, paths and codes that ask
-    for a memo or tag, also when the key is hidden by escapes, spaces or
-    dashes, and a query that is not `key=value` pairs. It never reads an
+    for a memo or tag (any key that contains `memo` or `tag`, or is `dt`),
+    also when the key is hidden by escapes, spaces or dashes, and a query
+    that is not `key=value` pairs. It never reads an
     amount. Pasted text goes through the same reader and is never cut. The
     clipboard is read only on the user's tap.
 
