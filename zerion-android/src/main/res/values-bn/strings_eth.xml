@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">সোয়াপ</string>
 	<string name="eth_swap_from">আপনি দেন</string>
 	<string name="eth_swap_to">আপনি পান</string>
-	<string name="eth_swap_into_wallet">যে ওয়ালেটে: %1$s</string>
 	<string name="eth_swap_choose_wallet">কোন ওয়ালেটে গ্রহণ করবেন?</string>
-	<string name="eth_swap_amount">পরিমাণ</string>
 	<string name="eth_swap_tolerance">দামের সহনশীলতা</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0.5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">দাম জানুন</string>
 	<string name="eth_swap_same_asset">গ্রহণের জন্য ভিন্ন একটি সম্পদ বেছে নিন।</string>
 	<string name="eth_swap_settings">সোয়াপ সেটিংস</string>
 	<string name="eth_swap_history">সোয়াপ</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">গ্রহণকারী ওয়ালেটের ঠিকানা বৈধ নয়।</string>
 	<string name="eth_swap_error_pending">এই ওয়ালেট থেকে একটি পাঠানো এখনও কোনো ব্লকে নেই। সেটি ব্লকে ঢোকার পরে সোয়াপ করুন।</string>
 	<string name="eth_swap_error_journal_full">অনেকগুলো সোয়াপ এখনও খোলা আছে। সেগুলোর অবস্থা যাচাই করুন, তারপর আবার চেষ্টা করুন।</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">কোন Bitcoin ওয়ালেটে গ্রহণ করবেন?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">যে ওয়ালেটে: একটি Bitcoin ওয়ালেট বেছে নিন</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin নেটওয়ার্ক ফি বেড়ে গেছে। নতুন দাম জানুন।</string>
 	<string name="eth_swap_review_memo">সোয়াপের নির্দেশনা, জমায় লেখা</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin নেটওয়ার্ক ফি</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">দুটি উৎস থেকে সম্পদের তালিকা পড়া হচ্ছে।</string>
 	<string name="eth_swap_assets_ready">যেসব সম্পদ গ্রহণ করা যায়: %1$d</string>
 	<string name="eth_swap_assets_failed">সম্পদের তালিকা পড়া যায়নি। আবার চেষ্টা করতে এই স্ক্রিনটি বন্ধ করে আবার খুলুন।</string>
-	<string name="eth_swap_where_own">আমার ওয়ালেট</string>
 	<string name="eth_swap_where_outside">অন্য ঠিকানা</string>
-	<string name="eth_swap_pick_wallet">যে ওয়ালেটে: একটি ওয়ালেট বেছে নিন</string>
 	<string name="eth_swap_no_wallet_shows">এখানকার কোনো ওয়ালেট এই টোকেনটি দেখায় না। কোনো ওয়ালেটে এটি চালু করুন, অথবা অন্য ঠিকানা ব্যবহার করুন।</string>
 	<string name="eth_swap_address_hint">%1$s-এ গ্রহণের ঠিকানা</string>
 	<string name="eth_swap_address_invalid">এটি বৈধ %1$s ঠিকানা নয়।</string>

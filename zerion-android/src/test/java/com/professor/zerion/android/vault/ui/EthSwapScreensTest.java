@@ -7,7 +7,6 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.SecureDialogs;
@@ -107,6 +106,8 @@ public class EthSwapScreensTest {
 		final List<String> wallets = new ArrayList<>();
 		final List<SwapAsset> assets = new ArrayList<>();
 		final List<String> addresses = new ArrayList<>();
+		final List<Long> amounts = new ArrayList<>();
+		final List<Integer> tolerances = new ArrayList<>();
 		final List<SwapChain> scans = new ArrayList<>();
 
 		@Override
@@ -115,6 +116,8 @@ public class EthSwapScreensTest {
 			wallets.add(ethWalletId);
 			assets.add(to);
 			addresses.add(outsideAddress);
+			amounts.add(amountSat);
+			tolerances.add(toleranceBps);
 		}
 
 		@Override
@@ -165,6 +168,27 @@ public class EthSwapScreensTest {
 
 	private static void type(View root, int id, String text) {
 		((EditText) root.findViewById(id)).setText(text);
+	}
+
+	private static String text(View root, int id) {
+		return ((TextView) root.findViewById(id)).getText().toString();
+	}
+
+	private static List<String> items(Dialog d) {
+		android.widget.ListAdapter list = ((AlertDialog) d).getListView()
+				.getAdapter();
+		List<String> out = new ArrayList<>();
+		for (int i = 0; i < list.getCount(); i++) {
+			out.add(list.getItem(i).toString());
+		}
+		return out;
+	}
+
+	private static void choose(Dialog d, String item) {
+		android.widget.ListView list = ((AlertDialog) d).getListView();
+		int at = items(d).indexOf(item);
+		assertTrue(item, at >= 0);
+		list.performItemClick(null, at, list.getAdapter().getItemId(at));
 	}
 
 	private static String error(View root, int id) {
@@ -317,10 +341,8 @@ public class EthSwapScreensTest {
 		Asked asked = new Asked();
 		EthSwapScreens.Form f = form(a, asked);
 		View root = f.screen.root;
-		assertEquals(View.VISIBLE,
-				root.findViewById(R.id.eth_swap_from_dai).getVisibility());
-		assertEquals(View.GONE,
-				root.findViewById(R.id.eth_swap_from_usdt).getVisibility());
+		assertEquals(Arrays.asList(ThorAsset.ETH, ThorAsset.DAI),
+				f.payer.assets());
 		assertEquals(ThorAsset.DAI, f.receiver.asset().own);
 		assertFalse(f.receiver.outside());
 		EthSwapScreens.Target own = f.receiver.target();
@@ -332,13 +354,15 @@ public class EthSwapScreensTest {
 		assertNull(f.receiver.target());
 		idle();
 		type(root, R.id.eth_swap_amount, "0.1");
-		root.getRootView().findViewById(R.id.vt_frame_primary).performClick();
+		assertFalse(root.findViewById(R.id.eth_swap_review).isEnabled());
+		root.findViewById(R.id.eth_swap_review).performClick();
 		idle();
 		assertTrue(asked.requests.isEmpty());
 		f.dialog.dismiss();
 
 		AskedBitcoin bitcoin = new AskedBitcoin();
 		EthSwapScreens.Form fromBitcoin = EthSwapScreens.openBitcoinForm(a,
+				"Savings",
 				Collections.singletonList(new VaultViewModel.SwapTarget("w2",
 						"Other", false, Arrays.asList(ETH, USDT))), 50_000L,
 				bitcoin);
@@ -434,14 +458,21 @@ public class EthSwapScreensTest {
 		assertFalse(picker.isShowing());
 		assertEquals("DOGE.DOGE", f.receiver.asset().pool());
 		assertTrue(f.receiver.outside());
-		assertFalse(root.findViewById(R.id.eth_swap_where_own).isEnabled());
+		assertEquals(a.getString(R.string.eth_swap_where_outside),
+				text(root, R.id.eth_swap_recipient));
 		assertEquals(View.VISIBLE,
 				root.findViewById(R.id.eth_swap_outside_box).getVisibility());
 		assertEquals(View.GONE,
-				root.findViewById(R.id.eth_swap_to_wallet).getVisibility());
+				root.findViewById(R.id.eth_swap_keeper).getVisibility());
+		root.findViewById(R.id.eth_swap_recipient).performClick();
+		idle();
+		Dialog only = ShadowDialog.getLatestDialog();
+		assertEquals(Collections.singletonList(a.getString(
+				R.string.eth_swap_where_outside)), items(only));
+		only.dismiss();
 
 		type(root, R.id.eth_swap_amount, "0.1");
-		View primary = root.getRootView().findViewById(R.id.vt_frame_primary);
+		View primary = root.findViewById(R.id.eth_swap_review);
 		primary.performClick();
 		idle();
 		assertEquals(a.getString(R.string.eth_swap_address_invalid, "Dogecoin"),
@@ -495,19 +526,28 @@ public class EthSwapScreensTest {
 		EditText address = root.findViewById(R.id.eth_swap_address);
 		assertEquals("", address.getText().toString());
 		assertFalse(address.isSaveEnabled());
-		((MaterialButtonToggleGroup) root.findViewById(
-				R.id.eth_swap_where_group)).check(R.id.eth_swap_where_outside);
+		assertEquals(a.getString(R.string.eth_swf_to_wallet, "Own"),
+				text(root, R.id.eth_swap_recipient));
+		root.findViewById(R.id.eth_swap_recipient).performClick();
+		idle();
+		Dialog chooser = ShadowDialog.getLatestDialog();
+		assertEquals(Arrays.asList("Own", a.getString(
+				R.string.eth_swap_where_outside)), items(chooser));
+		choose(chooser, a.getString(R.string.eth_swap_where_outside));
 		idle();
 		assertTrue(f.receiver.outside());
+		assertEquals(a.getString(R.string.eth_swap_where_outside),
+				text(root, R.id.eth_swap_recipient));
 		assertEquals("", address.getText().toString());
 		root.findViewById(R.id.eth_swap_address_paste).performClick();
 		idle();
 		assertEquals(evm, address.getText().toString());
 		type(root, R.id.eth_swap_amount, "0.1");
-		View primary = root.getRootView().findViewById(R.id.vt_frame_primary);
+		View primary = root.findViewById(R.id.eth_swap_review);
 		primary.performClick();
 		idle();
 		assertTrue(asked.requests.isEmpty());
+		asked.tracked.remove(chooser);
 		assertEquals(1, asked.tracked.size());
 		AlertDialog question = (AlertDialog) asked.tracked.get(0);
 		assertTrue(question.isShowing());
@@ -565,6 +605,7 @@ public class EthSwapScreensTest {
 		FragmentActivity a = host();
 		AskedBitcoin asked = new AskedBitcoin();
 		EthSwapScreens.Form f = EthSwapScreens.openBitcoinForm(a,
+				"Savings",
 				Collections.singletonList(new VaultViewModel.SwapTarget("w1",
 						"First", false, Collections.singletonList(ETH))),
 				5_000_000L, asked);
@@ -577,7 +618,7 @@ public class EthSwapScreensTest {
 		String evm = SwapAddressKit.sample(SwapChain.AVAX);
 		type(root, R.id.eth_swap_address, evm);
 		type(root, R.id.eth_swap_amount, "0.01");
-		View primary = root.getRootView().findViewById(R.id.vt_frame_primary);
+		View primary = root.findViewById(R.id.eth_swap_review);
 		primary.performClick();
 		idle();
 		assertTrue(asked.wallets.isEmpty());
@@ -671,7 +712,7 @@ public class EthSwapScreensTest {
 		assertTrue(picker == ShadowDialog.getLatestDialog());
 		assertTrue(SecureDialogs.isProtected(picker.getWindow()));
 		picker.dismiss();
-		root.findViewById(R.id.eth_swap_to_wallet).performClick();
+		root.findViewById(R.id.eth_swap_recipient).performClick();
 		idle();
 		assertEquals(2, asked.tracked.size());
 		Dialog chooser = asked.tracked.get(1);
@@ -686,6 +727,7 @@ public class EthSwapScreensTest {
 
 		AskedBitcoin bitcoin = new AskedBitcoin();
 		EthSwapScreens.Form b = EthSwapScreens.openBitcoinForm(a,
+				"Savings",
 				Arrays.asList(new VaultViewModel.SwapTarget("w1", "First",
 								false, Collections.singletonList(ETH)),
 						new VaultViewModel.SwapTarget("w2", "Second", false,
@@ -694,16 +736,35 @@ public class EthSwapScreensTest {
 		idle();
 		b.screen.root.findViewById(R.id.eth_swap_to_asset).performClick();
 		idle();
-		b.screen.root.findViewById(R.id.eth_swap_to_wallet).performClick();
+		b.screen.root.findViewById(R.id.eth_swap_recipient).performClick();
 		idle();
 		assertEquals(2, bitcoin.tracked.size());
 		for (Dialog d : bitcoin.tracked) {
 			assertTrue(d.isShowing());
 			assertTrue(SecureDialogs.isProtected(d.getWindow()));
 		}
-		String keepers = allText(bitcoin.tracked.get(1).getWindow()
-				.getDecorView());
-		assertTrue(keepers, keepers.contains("Second"));
+		assertEquals(Arrays.asList("First", "Second", a.getString(
+				R.string.eth_swap_where_outside)),
+				items(bitcoin.tracked.get(1)));
+		choose(bitcoin.tracked.get(1), a.getString(
+				R.string.eth_swap_where_outside));
+		idle();
+		b.screen.root.findViewById(R.id.eth_swap_keeper).performClick();
+		idle();
+		assertEquals(3, bitcoin.tracked.size());
+		Dialog keepers = bitcoin.tracked.get(2);
+		assertTrue(keepers.isShowing());
+		assertTrue(SecureDialogs.isProtected(keepers.getWindow()));
+		assertEquals(Arrays.asList("First", "Second"), items(keepers));
+		choose(keepers, "Second");
+		idle();
+		assertEquals(a.getString(R.string.eth_swap_kept_in_wallet, "Second"),
+				text(b.screen.root, R.id.eth_swap_keeper));
+		b.screen.root.findViewById(R.id.eth_swap_options).performClick();
+		idle();
+		assertEquals(4, bitcoin.tracked.size());
+		assertTrue(SecureDialogs.isProtected(bitcoin.tracked.get(3)
+				.getWindow()));
 		for (Dialog d : bitcoin.tracked) d.dismiss();
 		b.dialog.dismiss();
 	}
@@ -755,7 +816,7 @@ public class EthSwapScreensTest {
 				.toChecksumString();
 		type(root, R.id.eth_swap_address, bsc);
 		type(root, R.id.eth_swap_amount, "0.1");
-		root.getRootView().findViewById(R.id.vt_frame_primary).performClick();
+		root.findViewById(R.id.eth_swap_review).performClick();
 		idle();
 		assertEquals(1, asked.requests.size());
 		assertEquals(twin, asked.requests.get(0).to.pool());
@@ -851,8 +912,17 @@ public class EthSwapScreensTest {
 		assertEquals("", amount);
 		f.receiver.select(SwapAsset.of(ThorAsset.DAI));
 		idle();
-		f.scanned(SwapChain.ETH, SwapAddressKit.sample(SwapChain.ETH));
+		assertFalse(f.receiver.outside());
 		assertEquals("", address.getText().toString());
+		f.scanned(SwapChain.DOGE, doge);
+		assertEquals("", address.getText().toString());
+		assertFalse(f.receiver.outside());
+		String evm = SwapAddressKit.sample(SwapChain.ETH);
+		f.scanned(SwapChain.ETH, evm);
+		assertEquals(evm, address.getText().toString());
+		assertTrue(f.receiver.outside());
+		assertEquals(a.getString(R.string.eth_swap_where_outside),
+				text(root, R.id.eth_swap_recipient));
 		f.dialog.dismiss();
 	}
 
@@ -878,6 +948,7 @@ public class EthSwapScreensTest {
 		FragmentActivity a = host();
 		AskedBitcoin asked = new AskedBitcoin();
 		EthSwapScreens.Form f = EthSwapScreens.openBitcoinForm(a,
+				"Savings",
 				Arrays.asList(new VaultViewModel.SwapTarget("w1", "First",
 								false, Collections.singletonList(ETH)),
 						new VaultViewModel.SwapTarget("w2", "Second", false,
@@ -889,19 +960,20 @@ public class EthSwapScreensTest {
 		f.receiver.select(SwapAsset.parse("XRP.XRP"));
 		idle();
 		assertEquals(a.getString(R.string.eth_swap_kept_in_wallet, "First"),
-				((TextView) root.findViewById(R.id.eth_swap_to_wallet))
-						.getText().toString());
+				text(root, R.id.eth_swap_keeper));
+		assertEquals(View.VISIBLE,
+				root.findViewById(R.id.eth_swap_keeper).getVisibility());
 		String xrp = SwapAddressKit.sample(SwapChain.XRP);
 		type(root, R.id.eth_swap_address, xrp);
 		type(root, R.id.eth_swap_amount, "0.01");
-		root.getRootView().findViewById(R.id.vt_frame_primary).performClick();
+		root.findViewById(R.id.eth_swap_review).performClick();
 		idle();
 		assertEquals(Collections.singletonList("w1"), asked.wallets);
 		assertEquals(Collections.singletonList(xrp), asked.addresses);
 		assertEquals("XRP.XRP", asked.assets.get(0).pool());
 		f.receiver.select(SwapAsset.of(ThorAsset.ETH));
 		idle();
-		root.getRootView().findViewById(R.id.vt_frame_primary).performClick();
+		root.findViewById(R.id.eth_swap_review).performClick();
 		idle();
 		assertEquals(Arrays.asList("w1", "w1"), asked.wallets);
 		assertNull(asked.addresses.get(1));

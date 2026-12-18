@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">Zamena</string>
 	<string name="eth_swap_from">Plaćaš</string>
 	<string name="eth_swap_to">Dobijaš</string>
-	<string name="eth_swap_into_wallet">U novčanik: %1$s</string>
 	<string name="eth_swap_choose_wallet">U koji novčanik primaš?</string>
-	<string name="eth_swap_amount">Iznos</string>
 	<string name="eth_swap_tolerance">Tolerancija cene</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Preuzmi cenu</string>
 	<string name="eth_swap_same_asset">Izaberi drugu imovinu za primanje.</string>
 	<string name="eth_swap_settings">Podešavanja zamene</string>
 	<string name="eth_swap_history">Zamene</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">Adresa novčanika za primanje nije važeća.</string>
 	<string name="eth_swap_error_pending">Jedno slanje iz ovog novčanika još nije u bloku. Napravi zamenu kada uđe u blok.</string>
 	<string name="eth_swap_error_journal_full">Previše zamena je još otvoreno. Proveri njihov status, pa pokušaj ponovo.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">U koji Bitcoin novčanik primaš?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">U novčanik: izaberi Bitcoin novčanik</string>
 	<string name="eth_swap_error_fee_rate">Mrežna provizija za Bitcoin je porasla. Preuzmi novu cenu.</string>
 	<string name="eth_swap_review_memo">Uputstvo za zamenu, upisano u depozit</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin mrežna provizija</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">Lista imovine se čita iz dva izvora.</string>
 	<string name="eth_swap_assets_ready">Imovina koja može da se primi: %1$d</string>
 	<string name="eth_swap_assets_failed">Lista imovine nije mogla da se pročita. Zatvori ovaj ekran i otvori ga ponovo da pokušaš još jednom.</string>
-	<string name="eth_swap_where_own">Moj novčanik</string>
 	<string name="eth_swap_where_outside">Druga adresa</string>
-	<string name="eth_swap_pick_wallet">U novčanik: izaberi novčanik</string>
 	<string name="eth_swap_no_wallet_shows">Nijedan novčanik ovde ne prikazuje ovaj token. Uključi ga u nekom novčaniku ili koristi drugu adresu.</string>
 	<string name="eth_swap_address_hint">Adresa za primanje na mreži %1$s</string>
 	<string name="eth_swap_address_invalid">Ovo nije važeća adresa na mreži %1$s.</string>

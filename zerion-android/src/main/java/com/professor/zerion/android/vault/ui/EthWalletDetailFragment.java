@@ -628,6 +628,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 						if (walletOpen()) swapModel.caseChecked(chain, entered);
 					}
 				});
+		screen.values((asset, atomic) -> {
+			EthViewModel.Fiat f = fiat;
+			return f == null || !f.shown ? null
+					: EthSwapScreens.value(f.rates, f.currency, asset, atomic);
+		});
 		swapForm = screen;
 		screen.dialog.setOnDismissListener(d -> {
 			if (swapForm == screen) swapForm = null;

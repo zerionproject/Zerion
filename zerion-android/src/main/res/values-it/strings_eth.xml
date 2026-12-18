@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">Scambio</string>
 	<string name="eth_swap_from">Paghi</string>
 	<string name="eth_swap_to">Ricevi</string>
-	<string name="eth_swap_into_wallet">Nel portafoglio: %1$s</string>
 	<string name="eth_swap_choose_wallet">In quale portafoglio ricevere?</string>
-	<string name="eth_swap_amount">Importo</string>
 	<string name="eth_swap_tolerance">Tolleranza di prezzo</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Ottieni prezzo</string>
 	<string name="eth_swap_same_asset">Scegli un asset diverso da ricevere.</string>
 	<string name="eth_swap_settings">Impostazioni degli scambi</string>
 	<string name="eth_swap_history">Scambi</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">L\'indirizzo del portafoglio di ricezione non è valido.</string>
 	<string name="eth_swap_error_pending">Un invio da questo portafoglio non è ancora in un blocco. Fai lo scambio quando sarà in un blocco.</string>
 	<string name="eth_swap_error_journal_full">Troppi scambi sono ancora aperti. Controlla il loro stato, poi riprova.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">In quale portafoglio Bitcoin ricevere?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Nel portafoglio: scegli un portafoglio Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">La commissione di rete Bitcoin è aumentata. Ottieni un nuovo prezzo.</string>
 	<string name="eth_swap_review_memo">Istruzione di scambio, scritta nel deposito</string>
 	<string name="eth_swap_review_btc_fee">Commissione di rete Bitcoin</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">Lettura dell\'elenco degli asset da due fonti.</string>
 	<string name="eth_swap_assets_ready">Asset che si possono ricevere: %1$d</string>
 	<string name="eth_swap_assets_failed">Non è stato possibile leggere l\'elenco degli asset. Chiudi questa schermata e riaprila per riprovare.</string>
-	<string name="eth_swap_where_own">Il mio portafoglio</string>
 	<string name="eth_swap_where_outside">Un altro indirizzo</string>
-	<string name="eth_swap_pick_wallet">Nel portafoglio: scegli un portafoglio</string>
 	<string name="eth_swap_no_wallet_shows">Nessun portafoglio qui mostra questo token. Attivalo in un portafoglio oppure usa un altro indirizzo.</string>
 	<string name="eth_swap_address_hint">Indirizzo di ricezione su %1$s</string>
 	<string name="eth_swap_address_invalid">Questo non è un indirizzo %1$s valido.</string>

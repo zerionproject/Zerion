@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">Mübadilə</string>
 	<string name="eth_swap_from">Ödəyirsiniz</string>
 	<string name="eth_swap_to">Alırsınız</string>
-	<string name="eth_swap_into_wallet">Pul kisəsinə: %1$s</string>
 	<string name="eth_swap_choose_wallet">Hansı pul kisəsinə alınsın?</string>
-	<string name="eth_swap_amount">Məbləğ</string>
 	<string name="eth_swap_tolerance">Qiymət sapması həddi</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Qiyməti al</string>
 	<string name="eth_swap_same_asset">Almaq üçün fərqli aktiv seçin.</string>
 	<string name="eth_swap_settings">Mübadilə parametrləri</string>
 	<string name="eth_swap_history">Mübadilələr</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">Qəbul edən pul kisəsinin ünvanı düzgün deyil.</string>
 	<string name="eth_swap_error_pending">Bu pul kisəsindən bir göndərmə hələ bloka düşməyib. O, bloka düşəndən sonra mübadilə edin.</string>
 	<string name="eth_swap_error_journal_full">Çox sayda mübadilə hələ açıqdır. Onların statusunu yoxlayın, sonra yenidən cəhd edin.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Hansı Bitcoin pul kisəsinə alınsın?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Pul kisəsinə: Bitcoin pul kisəsi seçin</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin şəbəkə komissiyası artıb. Yeni qiymət alın.</string>
 	<string name="eth_swap_review_memo">Depozitə yazılan mübadilə təlimatı</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin şəbəkə komissiyası</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">Aktivlərin siyahısı iki mənbədən oxunur.</string>
 	<string name="eth_swap_assets_ready">Alına bilən aktivlər: %1$d</string>
 	<string name="eth_swap_assets_failed">Aktivlərin siyahısını oxumaq mümkün olmadı. Yenidən cəhd etmək üçün bu ekranı bağlayıb yenidən açın.</string>
-	<string name="eth_swap_where_own">Mənim pul kisəm</string>
 	<string name="eth_swap_where_outside">Başqa ünvan</string>
-	<string name="eth_swap_pick_wallet">Pul kisəsinə: pul kisəsi seçin</string>
 	<string name="eth_swap_no_wallet_shows">Buradakı heç bir pul kisəsi bu tokeni göstərmir. Onu bir pul kisəsində aktiv edin və ya başqa ünvandan istifadə edin.</string>
 	<string name="eth_swap_address_hint">%1$s şəbəkəsində qəbul edən ünvan</string>
 	<string name="eth_swap_address_invalid">Bu, düzgün %1$s ünvanı deyil.</string>

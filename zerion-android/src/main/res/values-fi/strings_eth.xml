@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">Vaihda</string>
 	<string name="eth_swap_from">Maksat</string>
 	<string name="eth_swap_to">Saat</string>
-	<string name="eth_swap_into_wallet">Lompakkoon: %1$s</string>
 	<string name="eth_swap_choose_wallet">Mihin lompakkoon vastaanotetaan?</string>
-	<string name="eth_swap_amount">Määrä</string>
 	<string name="eth_swap_tolerance">Hintatoleranssi</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5 %</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1 %</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2 %</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
-	<string name="eth_swap_get_price">Hae hinta</string>
 	<string name="eth_swap_same_asset">Valitse vastaanotettavaksi eri omaisuuserä.</string>
 	<string name="eth_swap_settings">Vaihtoasetukset</string>
 	<string name="eth_swap_history">Vaihdot</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">Vastaanottavan lompakon osoite ei ole kelvollinen.</string>
 	<string name="eth_swap_error_pending">Yksi tämän lompakon lähetys ei ole vielä lohkossa. Vaihda vasta, kun se on lohkossa.</string>
 	<string name="eth_swap_error_journal_full">Liian monta vaihtoa on yhä auki. Tarkista niiden tila ja yritä sitten uudelleen.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Mihin Bitcoin-lompakkoon vastaanotetaan?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Lompakkoon: valitse Bitcoin-lompakko</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin-verkon siirtomaksu nousi. Hae uusi hinta.</string>
 	<string name="eth_swap_review_memo">Vaihto-ohje, kirjoitettu talletukseen</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin-verkon siirtomaksu</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">Luetaan omaisuuserien luetteloa kahdesta lähteestä.</string>
 	<string name="eth_swap_assets_ready">Vastaanotettavissa olevia omaisuuseriä: %1$d</string>
 	<string name="eth_swap_assets_failed">Omaisuuserien luetteloa ei voitu lukea. Sulje tämä näkymä ja avaa se uudelleen yrittääksesi vielä kerran.</string>
-	<string name="eth_swap_where_own">Oma lompakko</string>
 	<string name="eth_swap_where_outside">Toinen osoite</string>
-	<string name="eth_swap_pick_wallet">Lompakkoon: valitse lompakko</string>
 	<string name="eth_swap_no_wallet_shows">Mikään lompakko täällä ei näytä tätä tokenia. Ota se käyttöön jossakin lompakossa tai käytä toista osoitetta.</string>
 	<string name="eth_swap_address_hint">Vastaanotto-osoite verkossa %1$s</string>
 	<string name="eth_swap_address_invalid">Tämä ei ole kelvollinen osoite verkossa %1$s.</string>

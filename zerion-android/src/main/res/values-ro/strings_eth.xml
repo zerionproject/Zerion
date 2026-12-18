@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">Schimb</string>
 	<string name="eth_swap_from">Plătiți</string>
 	<string name="eth_swap_to">Primiți</string>
-	<string name="eth_swap_into_wallet">În portofelul: %1$s</string>
 	<string name="eth_swap_choose_wallet">În ce portofel primiți?</string>
-	<string name="eth_swap_amount">Sumă</string>
 	<string name="eth_swap_tolerance">Toleranța de preț</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Obțineți prețul</string>
 	<string name="eth_swap_same_asset">Alegeți alt activ de primit.</string>
 	<string name="eth_swap_settings">Setări pentru schimb</string>
 	<string name="eth_swap_history">Schimburi</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">Adresa portofelului care primește nu este validă.</string>
 	<string name="eth_swap_error_pending">O trimitere din acest portofel nu este încă într-un bloc. Faceți schimbul după ce intră într-un bloc.</string>
 	<string name="eth_swap_error_journal_full">Prea multe schimburi sunt încă deschise. Verificați-le starea, apoi încercați din nou.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">În ce portofel Bitcoin primiți?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">În portofelul: alegeți un portofel Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">Comisionul de rețea Bitcoin a crescut. Obțineți un preț nou.</string>
 	<string name="eth_swap_review_memo">Instrucțiunea de schimb, scrisă în depunere</string>
 	<string name="eth_swap_review_btc_fee">Comision de rețea Bitcoin</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">Se citește lista de active din două surse.</string>
 	<string name="eth_swap_assets_ready">Active care pot fi primite: %1$d</string>
 	<string name="eth_swap_assets_failed">Lista de active nu a putut fi citită. Închideți acest ecran și deschideți-l din nou pentru a mai încerca o dată.</string>
-	<string name="eth_swap_where_own">Portofelul meu</string>
 	<string name="eth_swap_where_outside">Altă adresă</string>
-	<string name="eth_swap_pick_wallet">În portofelul: alegeți un portofel</string>
 	<string name="eth_swap_no_wallet_shows">Niciun portofel de aici nu afișează acest token. Activați-l într-un portofel sau folosiți altă adresă.</string>
 	<string name="eth_swap_address_hint">Adresa de primire pe %1$s</string>
 	<string name="eth_swap_address_invalid">Aceasta nu este o adresă %1$s validă.</string>

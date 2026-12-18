@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">Pertukaran</string>
 	<string name="eth_swap_from">Anda bayar</string>
 	<string name="eth_swap_to">Anda terima</string>
-	<string name="eth_swap_into_wallet">Ke dompet: %1$s</string>
 	<string name="eth_swap_choose_wallet">Terima ke dompet mana?</string>
-	<string name="eth_swap_amount">Jumlah</string>
 	<string name="eth_swap_tolerance">Toleransi harga</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0.5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Dapatkan harga</string>
 	<string name="eth_swap_same_asset">Pilih aset lain untuk diterima.</string>
 	<string name="eth_swap_settings">Tetapan pertukaran</string>
 	<string name="eth_swap_history">Pertukaran</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">Alamat dompet penerima tidak sah.</string>
 	<string name="eth_swap_error_pending">Satu penghantaran daripada dompet ini belum masuk ke blok. Buat pertukaran selepas penghantaran itu masuk ke blok.</string>
 	<string name="eth_swap_error_journal_full">Terlalu banyak pertukaran masih terbuka. Semak status pertukaran itu, kemudian cuba lagi.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Terima ke dompet Bitcoin mana?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Ke dompet: pilih dompet Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">Yuran rangkaian Bitcoin telah naik. Dapatkan harga baharu.</string>
 	<string name="eth_swap_review_memo">Arahan pertukaran, ditulis dalam deposit</string>
 	<string name="eth_swap_review_btc_fee">Yuran rangkaian Bitcoin</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">Membaca senarai aset daripada dua sumber.</string>
 	<string name="eth_swap_assets_ready">Aset yang boleh diterima: %1$d</string>
 	<string name="eth_swap_assets_failed">Senarai aset tidak dapat dibaca. Tutup skrin ini dan buka semula untuk mencuba sekali lagi.</string>
-	<string name="eth_swap_where_own">Dompet saya</string>
 	<string name="eth_swap_where_outside">Alamat lain</string>
-	<string name="eth_swap_pick_wallet">Ke dompet: pilih dompet</string>
 	<string name="eth_swap_no_wallet_shows">Tiada dompet di sini yang menunjukkan token ini. Hidupkannya dalam dompet, atau gunakan alamat lain.</string>
 	<string name="eth_swap_address_hint">Alamat penerima pada %1$s</string>
 	<string name="eth_swap_address_invalid">Ini bukan alamat %1$s yang sah.</string>

@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">مبادله</string>
 	<string name="eth_swap_from">می‌پردازید</string>
 	<string name="eth_swap_to">دریافت می‌کنید</string>
-	<string name="eth_swap_into_wallet">به کیف پول: %1$s</string>
 	<string name="eth_swap_choose_wallet">در کدام کیف پول دریافت شود؟</string>
-	<string name="eth_swap_amount">مبلغ</string>
 	<string name="eth_swap_tolerance">تحمل قیمت</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0.5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">گرفتن قیمت</string>
 	<string name="eth_swap_same_asset">دارایی دیگری را برای دریافت انتخاب کنید.</string>
 	<string name="eth_swap_settings">تنظیمات مبادله</string>
 	<string name="eth_swap_history">مبادله‌ها</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">آدرس کیف پول دریافت‌کننده معتبر نیست.</string>
 	<string name="eth_swap_error_pending">یک ارسال از این کیف پول هنوز در بلوک نیست. پس از اینکه وارد بلوک شد، مبادله کنید.</string>
 	<string name="eth_swap_error_journal_full">مبادله‌های باز بیش از حد است. وضعیت آن‌ها را بررسی کنید و سپس دوباره تلاش کنید.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">در کدام کیف پول Bitcoin دریافت شود؟</string>
-	<string name="eth_swap_pick_bitcoin_wallet">به کیف پول: یک کیف پول Bitcoin انتخاب کنید</string>
 	<string name="eth_swap_error_fee_rate">کارمزد شبکه Bitcoin بالا رفت. قیمت تازه‌ای بگیرید.</string>
 	<string name="eth_swap_review_memo">دستور مبادله، نوشته‌شده در واریز</string>
 	<string name="eth_swap_review_btc_fee">کارمزد شبکه Bitcoin</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">در حال خواندن فهرست دارایی‌ها از دو منبع.</string>
 	<string name="eth_swap_assets_ready">دارایی‌های قابل دریافت: %1$d</string>
 	<string name="eth_swap_assets_failed">خواندن فهرست دارایی‌ها ممکن نشد. این صفحه را ببندید و دوباره باز کنید تا یک بار دیگر تلاش کنید.</string>
-	<string name="eth_swap_where_own">کیف پول من</string>
 	<string name="eth_swap_where_outside">آدرس دیگر</string>
-	<string name="eth_swap_pick_wallet">به کیف پول: یک کیف پول انتخاب کنید</string>
 	<string name="eth_swap_no_wallet_shows">هیچ کیف پولی در اینجا این توکن را نمایش نمی‌دهد. آن را در یک کیف پول روشن کنید، یا از آدرس دیگری استفاده کنید.</string>
 	<string name="eth_swap_address_hint">آدرس دریافت روی %1$s</string>
 	<string name="eth_swap_address_invalid">این یک آدرس معتبر %1$s نیست.</string>

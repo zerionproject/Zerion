@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">مبادلة</string>
 	<string name="eth_swap_from">أنت تدفع</string>
 	<string name="eth_swap_to">أنت تستلم</string>
-	<string name="eth_swap_into_wallet">إلى المحفظة: %1$s</string>
 	<string name="eth_swap_choose_wallet">الاستلام في أي محفظة؟</string>
-	<string name="eth_swap_amount">المبلغ</string>
 	<string name="eth_swap_tolerance">تفاوت السعر المسموح</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0.5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">الحصول على السعر</string>
 	<string name="eth_swap_same_asset">اختر أصلًا مختلفًا للاستلام.</string>
 	<string name="eth_swap_settings">إعدادات المبادلة</string>
 	<string name="eth_swap_history">المبادلات</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">عنوان المحفظة المستلمة غير صالح.</string>
 	<string name="eth_swap_error_pending">في هذه المحفظة إرسال ليس في كتلة بعد. أجرِ المبادلة بعد أن يصبح في كتلة.</string>
 	<string name="eth_swap_error_journal_full">مبادلات كثيرة جدًا لا تزال مفتوحة. تحقق من حالتها، ثم حاول مرة أخرى.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">الاستلام في أي محفظة Bitcoin؟</string>
-	<string name="eth_swap_pick_bitcoin_wallet">إلى المحفظة: اختر محفظة Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">ارتفعت رسوم شبكة Bitcoin. احصل على سعر جديد.</string>
 	<string name="eth_swap_review_memo">تعليمة المبادلة، مكتوبة في الإيداع</string>
 	<string name="eth_swap_review_btc_fee">رسوم شبكة Bitcoin</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">جارٍ قراءة قائمة الأصول من مصدرين.</string>
 	<string name="eth_swap_assets_ready">الأصول التي يمكن استلامها: %1$d</string>
 	<string name="eth_swap_assets_failed">تعذّرت قراءة قائمة الأصول. أغلق هذه الشاشة وافتحها مرة أخرى للمحاولة من جديد.</string>
-	<string name="eth_swap_where_own">محفظتي</string>
 	<string name="eth_swap_where_outside">عنوان آخر</string>
-	<string name="eth_swap_pick_wallet">إلى المحفظة: اختر محفظة</string>
 	<string name="eth_swap_no_wallet_shows">لا توجد هنا محفظة تعرض هذا التوكن. شغّله في إحدى المحافظ، أو استخدم عنوانًا آخر.</string>
 	<string name="eth_swap_address_hint">عنوان الاستلام على شبكة %1$s</string>
 	<string name="eth_swap_address_invalid">هذا ليس عنوان %1$s صالحًا.</string>

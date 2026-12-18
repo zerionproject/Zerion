@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">Intercambiar</string>
 	<string name="eth_swap_from">Pagas</string>
 	<string name="eth_swap_to">Recibes</string>
-	<string name="eth_swap_into_wallet">En el monedero: %1$s</string>
 	<string name="eth_swap_choose_wallet">¿En qué monedero recibir?</string>
-	<string name="eth_swap_amount">Importe</string>
 	<string name="eth_swap_tolerance">Tolerancia de precio</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5 %</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1 %</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2 %</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
-	<string name="eth_swap_get_price">Obtener precio</string>
 	<string name="eth_swap_same_asset">Elige otro activo para recibir.</string>
 	<string name="eth_swap_settings">Ajustes de intercambio</string>
 	<string name="eth_swap_history">Intercambios</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">La dirección del monedero que recibe no es válida.</string>
 	<string name="eth_swap_error_pending">Un envío de este monedero aún no está en un bloque. Haz el intercambio cuando esté en un bloque.</string>
 	<string name="eth_swap_error_journal_full">Hay demasiados intercambios todavía abiertos. Comprueba su estado e inténtalo de nuevo.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">¿En qué monedero Bitcoin recibir?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">En el monedero: elige un monedero Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">La comisión de la red Bitcoin ha subido. Obtén un precio nuevo.</string>
 	<string name="eth_swap_review_memo">Instrucción de intercambio, escrita en el depósito</string>
 	<string name="eth_swap_review_btc_fee">Comisión de la red Bitcoin</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">Leyendo la lista de activos de dos fuentes.</string>
 	<string name="eth_swap_assets_ready">Activos que se pueden recibir: %1$d</string>
 	<string name="eth_swap_assets_failed">No se pudo leer la lista de activos. Cierra esta pantalla y ábrela de nuevo para volver a intentarlo.</string>
-	<string name="eth_swap_where_own">Mi monedero</string>
 	<string name="eth_swap_where_outside">Otra dirección</string>
-	<string name="eth_swap_pick_wallet">En el monedero: elige un monedero</string>
 	<string name="eth_swap_no_wallet_shows">Ningún monedero de aquí muestra este token. Actívalo en un monedero o usa otra dirección.</string>
 	<string name="eth_swap_address_hint">Dirección de recepción en %1$s</string>
 	<string name="eth_swap_address_invalid">Esta no es una dirección de %1$s válida.</string>

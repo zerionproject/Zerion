@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">Tauschen</string>
 	<string name="eth_swap_from">Du zahlst</string>
 	<string name="eth_swap_to">Du erhältst</string>
-	<string name="eth_swap_into_wallet">In Wallet: %1$s</string>
 	<string name="eth_swap_choose_wallet">In welche Wallet empfangen?</string>
-	<string name="eth_swap_amount">Betrag</string>
 	<string name="eth_swap_tolerance">Preistoleranz</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5 %</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1 %</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2 %</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
-	<string name="eth_swap_get_price">Preis abrufen</string>
 	<string name="eth_swap_same_asset">Wähle ein anderes Asset zum Empfangen.</string>
 	<string name="eth_swap_settings">Tausch-Einstellungen</string>
 	<string name="eth_swap_history">Tauschvorgänge</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">Die Adresse der empfangenden Wallet ist nicht gültig.</string>
 	<string name="eth_swap_error_pending">Eine Zahlung aus dieser Wallet ist noch nicht in einem Block. Tausche erst, wenn sie in einem Block ist.</string>
 	<string name="eth_swap_error_journal_full">Zu viele Tauschvorgänge sind noch offen. Prüfe ihren Status und versuche es dann erneut.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">In welche Bitcoin-Wallet empfangen?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">In Wallet: Bitcoin-Wallet wählen</string>
 	<string name="eth_swap_error_fee_rate">Die Bitcoin-Netzwerkgebühr ist gestiegen. Hol einen neuen Preis.</string>
 	<string name="eth_swap_review_memo">Tauschanweisung, in die Einzahlung geschrieben</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin-Netzwerkgebühr</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">Die Liste der Assets wird aus zwei Quellen gelesen.</string>
 	<string name="eth_swap_assets_ready">Assets, die empfangen werden können: %1$d</string>
 	<string name="eth_swap_assets_failed">Die Liste der Assets konnte nicht gelesen werden. Schließe diesen Bildschirm und öffne ihn erneut, um es noch einmal zu versuchen.</string>
-	<string name="eth_swap_where_own">Meine Wallet</string>
 	<string name="eth_swap_where_outside">Andere Adresse</string>
-	<string name="eth_swap_pick_wallet">In Wallet: Wallet wählen</string>
 	<string name="eth_swap_no_wallet_shows">Keine Wallet hier zeigt diesen Token an. Schalte ihn in einer Wallet ein oder verwende eine andere Adresse.</string>
 	<string name="eth_swap_address_hint">Empfangsadresse auf %1$s</string>
 	<string name="eth_swap_address_invalid">Das ist keine gültige %1$s-Adresse.</string>

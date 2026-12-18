@@ -2860,7 +2860,8 @@ public class VaultWalletFragment extends BaseFragment {
 	private void openSwapForm(List<VaultViewModel.SwapTarget> targets) {
 		if (!isAdded() || !viewModel.walletSessionValid()) return;
 		EthSwapScreens.Form screen = EthSwapScreens.openBitcoinForm(
-				requireContext(), targets, viewModel.swapAvailableSat(),
+				requireContext(), headerTitle.getText().toString(), targets,
+				viewModel.swapAvailableSat(),
 				new EthSwapScreens.BitcoinFormHost() {
 					@Override
 					public void quote(String ethWalletId,
@@ -2903,6 +2904,8 @@ public class VaultWalletFragment extends BaseFragment {
 						}
 					}
 				});
+		screen.values((asset, sat) -> fiatShown
+				? EthSwapScreens.value(rates, fiatCurrency, sat) : null);
 		swapForm = screen;
 		screen.dialog.setOnDismissListener(d -> {
 			if (swapForm == screen) swapForm = null;

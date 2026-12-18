@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">Badilishana</string>
 	<string name="eth_swap_from">Unalipa</string>
 	<string name="eth_swap_to">Unapokea</string>
-	<string name="eth_swap_into_wallet">Kwenye pochi: %1$s</string>
 	<string name="eth_swap_choose_wallet">Upokee kwenye pochi ipi?</string>
-	<string name="eth_swap_amount">Kiasi</string>
 	<string name="eth_swap_tolerance">Uvumilivu wa bei</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0.5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Pata bei</string>
 	<string name="eth_swap_same_asset">Chagua rasilimali tofauti ya kupokea.</string>
 	<string name="eth_swap_settings">Mipangilio ya kubadilishana</string>
 	<string name="eth_swap_history">Mabadilishano</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">Anwani ya pochi inayopokea si sahihi.</string>
 	<string name="eth_swap_error_pending">Utumaji mmoja kutoka pochi hii bado haujaingia kwenye kitalu. Badilishana baada ya utumaji huo kuingia kwenye kitalu.</string>
 	<string name="eth_swap_error_journal_full">Mabadilishano mengi mno bado yako wazi. Kagua hali yake, kisha ujaribu tena.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Upokee kwenye pochi ipi ya Bitcoin?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Kwenye pochi: chagua pochi ya Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">Ada ya mtandao wa Bitcoin imepanda. Pata bei mpya.</string>
 	<string name="eth_swap_review_memo">Maelekezo ya kubadilishana, yaliyoandikwa kwenye amana</string>
 	<string name="eth_swap_review_btc_fee">Ada ya mtandao wa Bitcoin</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">Inasoma orodha ya rasilimali kutoka vyanzo viwili.</string>
 	<string name="eth_swap_assets_ready">Rasilimali zinazoweza kupokelewa: %1$d</string>
 	<string name="eth_swap_assets_failed">Orodha ya rasilimali haikuweza kusomwa. Funga skrini hii na uifungue tena ili kujaribu mara nyingine.</string>
-	<string name="eth_swap_where_own">Pochi yangu</string>
 	<string name="eth_swap_where_outside">Anwani nyingine</string>
-	<string name="eth_swap_pick_wallet">Kwenye pochi: chagua pochi</string>
 	<string name="eth_swap_no_wallet_shows">Hakuna pochi hapa inayoonyesha tokeni hii. Iwashe kwenye pochi, au tumia anwani nyingine.</string>
 	<string name="eth_swap_address_hint">Anwani ya kupokea kwenye %1$s</string>
 	<string name="eth_swap_address_invalid">Hii si anwani sahihi ya %1$s.</string>

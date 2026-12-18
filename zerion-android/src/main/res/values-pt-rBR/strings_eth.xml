@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">Troca</string>
 	<string name="eth_swap_from">Você paga</string>
 	<string name="eth_swap_to">Você recebe</string>
-	<string name="eth_swap_into_wallet">Na carteira: %1$s</string>
 	<string name="eth_swap_choose_wallet">Receber em qual carteira?</string>
-	<string name="eth_swap_amount">Valor</string>
 	<string name="eth_swap_tolerance">Tolerância de preço</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Obter preço</string>
 	<string name="eth_swap_same_asset">Escolha outro ativo para receber.</string>
 	<string name="eth_swap_settings">Configurações de troca</string>
 	<string name="eth_swap_history">Trocas</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">O endereço da carteira de recebimento não é válido.</string>
 	<string name="eth_swap_error_pending">Um envio desta carteira ainda não está em um bloco. Faça a troca depois que ele estiver em um bloco.</string>
 	<string name="eth_swap_error_journal_full">Há trocas demais ainda abertas. Verifique o status delas e tente de novo.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Receber em qual carteira Bitcoin?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Na carteira: escolha uma carteira Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">A taxa de rede do Bitcoin subiu. Obtenha um novo preço.</string>
 	<string name="eth_swap_review_memo">Instrução da troca, gravada no depósito</string>
 	<string name="eth_swap_review_btc_fee">Taxa de rede do Bitcoin</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">Lendo a lista de ativos em duas fontes.</string>
 	<string name="eth_swap_assets_ready">Ativos que podem ser recebidos: %1$d</string>
 	<string name="eth_swap_assets_failed">Não foi possível ler a lista de ativos. Feche esta tela e abra de novo para tentar mais uma vez.</string>
-	<string name="eth_swap_where_own">Minha carteira</string>
 	<string name="eth_swap_where_outside">Outro endereço</string>
-	<string name="eth_swap_pick_wallet">Na carteira: escolha uma carteira</string>
 	<string name="eth_swap_no_wallet_shows">Nenhuma carteira aqui mostra este token. Ative-o em uma carteira ou use outro endereço.</string>
 	<string name="eth_swap_address_hint">Endereço de recebimento na rede %1$s</string>
 	<string name="eth_swap_address_invalid">Este não é um endereço %1$s válido.</string>

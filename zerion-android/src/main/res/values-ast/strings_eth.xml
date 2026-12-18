@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">Intercambiu</string>
 	<string name="eth_swap_from">Pagues</string>
 	<string name="eth_swap_to">Recibes</string>
-	<string name="eth_swap_into_wallet">Na cartera: %1$s</string>
 	<string name="eth_swap_choose_wallet">¿En qué cartera recibir?</string>
-	<string name="eth_swap_amount">Cantidá</string>
 	<string name="eth_swap_tolerance">Tolerancia de preciu</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Consiguir preciu</string>
 	<string name="eth_swap_same_asset">Escueyi un activu distintu pa recibir.</string>
 	<string name="eth_swap_settings">Configuración d\'intercambios</string>
 	<string name="eth_swap_history">Intercambios</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">La direición de la cartera que recibe nun ye válida.</string>
 	<string name="eth_swap_error_pending">Hai un unviu d\'esta cartera que entá nun entró en dengún bloque. Fai l\'intercambiu cuando entre nun bloque.</string>
 	<string name="eth_swap_error_journal_full">Hai demasiaos intercambios abiertos entá. Comprueba\'l so estáu y depués volvi tentalo.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">¿En qué cartera de Bitcoin recibir?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Na cartera: escueyi una cartera de Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">La comisión de la rede de Bitcoin xubió. Consigui un preciu nuevu.</string>
 	<string name="eth_swap_review_memo">Instrucción d\'intercambiu, escrita nel depósitu</string>
 	<string name="eth_swap_review_btc_fee">Comisión de la rede de Bitcoin</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">Lleendo la llista d\'activos de dos fontes.</string>
 	<string name="eth_swap_assets_ready">Activos que se puen recibir: %1$d</string>
 	<string name="eth_swap_assets_failed">Nun se pudo lleer la llista d\'activos. Zarra esta pantalla y volvi abrila pa tentalo otra vegada.</string>
-	<string name="eth_swap_where_own">La mio cartera</string>
 	<string name="eth_swap_where_outside">Otra direición</string>
-	<string name="eth_swap_pick_wallet">Na cartera: escueyi una cartera</string>
 	<string name="eth_swap_no_wallet_shows">Denguna cartera d\'equí amuesa esta ficha. Actívala nuna cartera o usa otra direición.</string>
 	<string name="eth_swap_address_hint">Direición que recibe en %1$s</string>
 	<string name="eth_swap_address_invalid">Esta nun ye una direición válida de la rede %1$s.</string>

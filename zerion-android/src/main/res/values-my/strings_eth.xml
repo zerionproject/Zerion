@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">လဲလှယ်ခြင်း</string>
 	<string name="eth_swap_from">သင် ပေးချေမည်</string>
 	<string name="eth_swap_to">သင် လက်ခံရမည်</string>
-	<string name="eth_swap_into_wallet">ပိုက်ဆံအိတ်သို့: %1$s</string>
 	<string name="eth_swap_choose_wallet">မည်သည့် ပိုက်ဆံအိတ်သို့ လက်ခံမလဲ?</string>
-	<string name="eth_swap_amount">ပမာဏ</string>
 	<string name="eth_swap_tolerance">ဈေးနှုန်း ခွင့်ပြုအတိုင်းအတာ</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0.5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">ဈေးနှုန်း ရယူမည်</string>
 	<string name="eth_swap_same_asset">လက်ခံရန် အခြား ပိုင်ဆိုင်မှုတစ်ခု ရွေးပါ။</string>
 	<string name="eth_swap_settings">လဲလှယ်ခြင်း ဆက်တင်များ</string>
 	<string name="eth_swap_history">လဲလှယ်မှုများ</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">လက်ခံမည့် ပိုက်ဆံအိတ်၏ လိပ်စာ မမှန်ကန်ပါ။</string>
 	<string name="eth_swap_error_pending">ဤပိုက်ဆံအိတ်မှ ပို့ခြင်းတစ်ခု ဘလောက်ထဲ မရောက်သေးပါ။ ဘလောက်ထဲ ရောက်ပြီးမှ လဲလှယ်ပါ။</string>
 	<string name="eth_swap_error_journal_full">မပြီးဆုံးသေးသော လဲလှယ်မှုများ များလွန်းသည်။ ၎င်းတို့၏ အခြေအနေကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">မည်သည့် Bitcoin ပိုက်ဆံအိတ်သို့ လက်ခံမလဲ?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">ပိုက်ဆံအိတ်သို့: Bitcoin ပိုက်ဆံအိတ်တစ်ခု ရွေးပါ</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin ကွန်ရက် အခကြေးငွေ တက်သွားသည်။ ဈေးနှုန်း အသစ် ရယူပါ။</string>
 	<string name="eth_swap_review_memo">အပ်ငွေထဲတွင် ရေးထည့်ထားသော လဲလှယ်ရေး ညွှန်ကြားချက်</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin ကွန်ရက် အခကြေးငွေ</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">ပိုင်ဆိုင်မှု စာရင်းကို ရင်းမြစ် နှစ်ခုမှ ဖတ်နေသည်။</string>
 	<string name="eth_swap_assets_ready">လက်ခံနိုင်သော ပိုင်ဆိုင်မှုများ: %1$d</string>
 	<string name="eth_swap_assets_failed">ပိုင်ဆိုင်မှု စာရင်းကို ဖတ်၍ မရခဲ့ပါ။ ထပ်ကြိုးစားရန် ဤဖန်သားပြင်ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။</string>
-	<string name="eth_swap_where_own">ကျွန်ုပ်၏ ပိုက်ဆံအိတ်</string>
 	<string name="eth_swap_where_outside">အခြား လိပ်စာ</string>
-	<string name="eth_swap_pick_wallet">ပိုက်ဆံအိတ်သို့: ပိုက်ဆံအိတ်တစ်ခု ရွေးပါ</string>
 	<string name="eth_swap_no_wallet_shows">ဤနေရာရှိ မည်သည့် ပိုက်ဆံအိတ်ကမျှ ဤတိုကင်ကို မပြထားပါ။ ပိုက်ဆံအိတ်တစ်ခုတွင် ၎င်းကို ဖွင့်ပါ သို့မဟုတ် အခြား လိပ်စာကို သုံးပါ။</string>
 	<string name="eth_swap_address_hint">%1$s ပေါ်ရှိ လက်ခံမည့် လိပ်စာ</string>
 	<string name="eth_swap_address_invalid">ဤသည်မှာ မှန်ကန်သော %1$s လိပ်စာ မဟုတ်ပါ။</string>

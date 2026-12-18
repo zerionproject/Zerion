@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:fillViewport="true">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingHorizontal="16dp"
+		android:paddingTop="8dp"
+		android:paddingBottom="16dp">
+
+		<LinearLayout style="@style/Zerion.Vault.Card">
+
+			<TextView
+				style="@style/Zerion.Vault.Kicker"
+				android:text="@string/eth_swap_tolerance" />
+
+			<com.google.android.material.button.MaterialButtonToggleGroup
+				android:id="@+id/eth_swap_tolerance_group"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				app:selectionRequired="true"
+				app:singleSelection="true">
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/eth_swap_tolerance_50"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:minHeight="48dp"
+					android:text="@string/eth_swap_tolerance_50"
+					android:textColor="@color/zerion_toggle_text"
+					app:strokeColor="?attr/zerionColorOutline" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/eth_swap_tolerance_100"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:minHeight="48dp"
+					android:text="@string/eth_swap_tolerance_100"
+					android:textColor="@color/zerion_toggle_text"
+					app:strokeColor="?attr/zerionColorOutline" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/eth_swap_tolerance_200"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:minHeight="48dp"
+					android:text="@string/eth_swap_tolerance_200"
+					android:textColor="@color/zerion_toggle_text"
+					app:strokeColor="?attr/zerionColorOutline" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/eth_swap_tolerance_300"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:minHeight="48dp"
+					android:text="@string/eth_swap_tolerance_300"
+					android:textColor="@color/zerion_toggle_text"
+					app:strokeColor="?attr/zerionColorOutline" />
+
+			</com.google.android.material.button.MaterialButtonToggleGroup>
+
+		</LinearLayout>
+
+		<LinearLayout
+			style="@style/Zerion.Vault.Card"
+			android:layout_marginTop="12dp">
+
+			<TextView
+				style="@style/Zerion.Vault.Kicker"
+				android:text="@string/eth_swap_notice_title" />
+
+			<TextView
+				android:id="@+id/eth_swap_notice"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:text="@string/eth_swap_notice_network"
+				android:textAlignment="viewStart"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		</LinearLayout>
+
+	</LinearLayout>
+
+</ScrollView>

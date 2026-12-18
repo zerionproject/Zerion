@@ -238,15 +238,12 @@
 	<string name="eth_swap_title">Обмен</string>
 	<string name="eth_swap_from">Вы платите</string>
 	<string name="eth_swap_to">Вы получаете</string>
-	<string name="eth_swap_into_wallet">В кошелёк: %1$s</string>
 	<string name="eth_swap_choose_wallet">В какой кошелёк получить?</string>
-	<string name="eth_swap_amount">Сумма</string>
 	<string name="eth_swap_tolerance">Допуск по цене</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Узнать цену</string>
 	<string name="eth_swap_same_asset">Выберите другой актив для получения.</string>
 	<string name="eth_swap_settings">Настройки обмена</string>
 	<string name="eth_swap_history">Обмены</string>
@@ -319,9 +316,7 @@
 	<string name="eth_swap_error_destination">Адрес кошелька получения недействителен.</string>
 	<string name="eth_swap_error_pending">Отправка из этого кошелька ещё не попала в блок. Сделайте обмен после того, как она попадёт в блок.</string>
 	<string name="eth_swap_error_journal_full">Слишком много обменов ещё не завершено. Проверьте их статус и попробуйте снова.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">В какой кошелёк Bitcoin получить?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">В кошелёк: выберите кошелёк Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">Комиссия сети Bitcoin выросла. Получите новую цену.</string>
 	<string name="eth_swap_review_memo">Инструкция обмена, записанная в депозит</string>
 	<string name="eth_swap_review_btc_fee">Комиссия сети Bitcoin</string>
@@ -344,9 +339,7 @@
 	<string name="eth_swap_assets_loading">Список активов читается из двух источников.</string>
 	<string name="eth_swap_assets_ready">Активов, которые можно получить: %1$d</string>
 	<string name="eth_swap_assets_failed">Не удалось прочитать список активов. Закройте этот экран и откройте его снова, чтобы попробовать ещё раз.</string>
-	<string name="eth_swap_where_own">Мой кошелёк</string>
 	<string name="eth_swap_where_outside">Другой адрес</string>
-	<string name="eth_swap_pick_wallet">В кошелёк: выберите кошелёк</string>
 	<string name="eth_swap_no_wallet_shows">Ни один кошелёк здесь не показывает этот токен. Включите его в кошельке или используйте другой адрес.</string>
 	<string name="eth_swap_address_hint">Адрес получения в сети %1$s</string>
 	<string name="eth_swap_address_invalid">Это недействительный адрес %1$s.</string>
