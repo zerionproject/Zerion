@@ -139,7 +139,7 @@ android {
             all {
                 it.systemProperty 'net.bytebuddy.experimental', 'true'
                 it.jvmArgs '--add-opens=java.base/javax.crypto=ALL-UNNAMED'
-                it.maxHeapSize = '2g'
+                it.maxHeapSize = '3g'
             }
         }
     }
