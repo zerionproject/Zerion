@@ -46,6 +46,8 @@ public class XmrWalletFragment extends BaseFragment {
 	private TextView emptyView;
 	private boolean bitcoinRestore;
 	@Nullable
+	private String askedWallet;
+	@Nullable
 	private WalletPasswordScreen unlockScreen;
 
 	public static XmrWalletFragment newInstance() {
@@ -462,7 +464,10 @@ public class XmrWalletFragment extends BaseFragment {
 				unlockScreen = null;
 				openRequest.promptClosed(w.id);
 			}
-		}).onSubmit(entry -> viewModel.openWallet(w.id, entry.password));
+		}).onSubmit(entry -> {
+			askedWallet = w.name;
+			viewModel.openWallet(w.id, entry.password);
+		});
 		openRequest.ask(w.id, true);
 		unlockScreen = screen;
 		screen.show();
@@ -486,8 +491,10 @@ public class XmrWalletFragment extends BaseFragment {
 				R.string.wallet_delete)
 				.icon(R.drawable.ic_delete)
 				.closeOnSubmit()
-				.onSubmit(entry -> viewModel.deleteWallet(w.id,
-						entry.password))
+				.onSubmit(entry -> {
+					askedWallet = w.name;
+					viewModel.deleteWallet(w.id, entry.password);
+				})
 				.show().dialog);
 	}
 
@@ -543,7 +550,8 @@ public class XmrWalletFragment extends BaseFragment {
 	private String messageFor(XmrError e) {
 		switch (e) {
 			case WRONG_PASSWORD:
-				return getString(R.string.wallet_wrong_password);
+				return WalletSecretText.walletWrong(requireContext(),
+						askedWallet);
 			case EMPTY_PASSWORD:
 				return getString(R.string.wallet_xmr_create_invalid);
 			case MALFORMED_SEED:

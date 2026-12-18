@@ -294,4 +294,69 @@ public class WalletSecretTextTest {
 			}
 		}
 	}
+
+	@Test
+	public void aWrongWalletsSecretIsNamedByCoinAndKind() {
+		FragmentActivity a = host();
+		for (WalletCoin coin : WalletCoin.values()) {
+			String coinName = WalletSecretText.coin(a, coin);
+			assertEquals("Wrong " + coinName + " wallets PIN.",
+					WalletSecretText.sectionWrong(a, coin, true));
+			assertEquals("Wrong " + coinName + " wallets password.",
+					WalletSecretText.sectionWrong(a, coin, false));
+		}
+	}
+
+	@Test
+	public void aWrongWalletPasswordCarriesTheWalletName() {
+		FragmentActivity a = host();
+		assertEquals("Wrong password of wallet " + SPACED + ".",
+				plain(WalletSecretText.walletWrong(a, SPACED)));
+		String hebrew = WalletSecretText.walletWrong(a, HEBREW);
+		assertEquals("Wrong password of wallet " + HEBREW + ".",
+				plain(hebrew));
+		assertFalse("a right-to-left name is set apart",
+				hebrew.equals(plain(hebrew)));
+		assertEquals(a.getString(R.string.wallet_wrong_password),
+				WalletSecretText.walletWrong(a, ""));
+		assertEquals(a.getString(R.string.wallet_wrong_password),
+				WalletSecretText.walletWrong(a, null));
+	}
+
+	@Test
+	public void aWrongEntryOnTwoFieldsNamesBothSecrets() {
+		FragmentActivity a = host();
+		assertEquals("Wrong Ethereum wallets PIN or wrong password of wallet "
+						+ SPACED + ".",
+				plain(WalletSecretText.bothWrong(a, WalletCoin.ETH, true,
+						SPACED)));
+		assertEquals("Wrong Ethereum wallets password or wrong password of "
+						+ "wallet " + SPACED + ".",
+				plain(WalletSecretText.bothWrong(a, WalletCoin.ETH, false,
+						SPACED)));
+		assertEquals("without a wallet name nothing is claimed about a wallet",
+				a.getString(R.string.uw_section_wrong),
+				WalletSecretText.bothWrong(a, WalletCoin.ETH, true, ""));
+	}
+
+	@Test
+	public void thePasswordOfAWalletOfAnotherCoinNamesThatCoin() {
+		FragmentActivity a = host();
+		assertEquals("Password of Bitcoin wallet " + SPACED,
+				plain(WalletSecretText.walletOf(a, WalletCoin.BTC, SPACED)));
+		assertEquals(WalletSecretText.wallet(a, ""),
+				WalletSecretText.walletOf(a, WalletCoin.BTC, ""));
+	}
+
+	@Test
+	public void theWrongEntryTextsNeverNameASecretThatWasNotAsked() {
+		FragmentActivity a = host();
+		String section = WalletSecretText.sectionWrong(a, WalletCoin.BTC,
+				true);
+		assertFalse(section.contains("password"));
+		assertFalse(section.contains("vault"));
+		String wallet = plain(WalletSecretText.walletWrong(a, SPACED));
+		assertFalse(wallet.contains("PIN"));
+		assertFalse(wallet.contains("wallets"));
+	}
 }

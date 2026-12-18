@@ -375,7 +375,8 @@ public class WalletPromptWordingTest {
 		String reuse = body(list,
 				"private void showReuseDialog(WalletRecord btc)");
 		assertTrue(reuse.contains("R.string.eth_reuse_btc_credential"));
-		assertTrue(reuse.contains("WalletSecretText.wallet(ctx, btc.name)"));
+		assertTrue(reuse.contains(
+				"WalletSecretText.walletOf(ctx, WalletCoin.BTC, btc.name)"));
 		String shown = body(list, "void showChangeScreen()");
 		assertTrue(shown.contains("WalletSectionGate.changeScreen("));
 		assertTrue(shown.contains("WalletCoin.ETH"));
@@ -476,5 +477,105 @@ public class WalletPromptWordingTest {
 		assertEquals(a.getString(R.string.wallet_xmr_send_authorize_hint)
 						+ "\n" + walletHelper("Monero"),
 				WalletSecretText.moneroSendAsk(a, null));
+	}
+
+	private static String flat(String s) {
+		return s.replaceAll("\\s+", "");
+	}
+
+	private static void comesBefore(String where, String src, String first,
+			String then) {
+		String f = flat(src);
+		int at = f.indexOf(flat(then));
+		assertTrue(where + ": " + then, at > 0);
+		int from = Math.max(0, at - 160);
+		assertTrue(where + ": " + first,
+				f.substring(from, at).contains(flat(first)));
+	}
+
+	@Test
+	public void theBitcoinScreensNameAWrongEntry() throws Exception {
+		String fragment = source("VaultWalletFragment.java");
+		assertFalse(fragment.contains("R.string.uw_section_wrong"));
+		String review = flat(fragment);
+		assertTrue(review.contains(flat("r.til.setError(viewModel"
+				+ ".sectionThrottled(WalletCoin.BTC) ? getString("
+				+ "R.string.wallet_auth_too_many) : WalletSecretText"
+				+ ".sectionWrong(requireContext(), WalletCoin.BTC,")));
+		assertTrue(review.contains(flat("screen.error(err.equals(getString("
+				+ "R.string.wallet_wrong_password)) ? WalletSecretText"
+				+ ".walletWrong(requireContext(), asked.name) : err);")));
+		String gate = source("WalletSectionGate.java");
+		assertFalse(gate.contains("R.string.uw_section_wrong"));
+		assertEquals(2, gate.split("WalletSecretText\\.sectionWrong\\(",
+				-1).length - 1);
+		assertEquals(2, gate.split("R\\.string\\.wallet_auth_too_many",
+				-1).length - 1);
+		String model = source("VaultViewModel.java");
+		assertFalse(model.contains("R.string.uw_section_wrong"));
+		assertEquals(2, model.split("new Event<>\\(bitcoinSecretRefused\\("
+				+ "\\)\\)", -1).length - 1);
+	}
+
+	@Test
+	public void theMoneroWalletScreenNamesAWrongWalletPassword()
+			throws Exception {
+		String detail = source("XmrWalletDetailFragment.java");
+		assertFalse(detail.contains("R.string.wallet_wrong_password"));
+		assertTrue(flat(body(detail, "private void showAuthorize(PendingSend "
+				+ "p, boolean wrongPassword)")).contains(flat(
+				"til.setError(WalletSecretText.walletWrong(requireContext(),"
+						+ " walletName));")));
+		for (String texts : new String[] {"private String messageFor(",
+				"private String sendMessageFor(XmrError e)"}) {
+			assertTrue(texts, flat(body(detail, texts)).contains(flat(
+					"case WRONG_PASSWORD: return WalletSecretText"
+							+ ".walletWrong(requireContext(), walletName);")));
+		}
+		String list = source("XmrWalletFragment.java");
+		assertFalse(list.contains("R.string.wallet_wrong_password"));
+		for (String prompt : new String[] {
+				"private void showUnlockDialog(WalletRecord w)",
+				"private void promptDeleteAuth(WalletRecord w)"}) {
+			assertTrue(prompt, body(list, prompt)
+					.contains("askedWallet = w.name;"));
+		}
+	}
+
+	@Test
+	public void everyEthereumPromptOfTheWalletScreenRecordsWhatItAsked()
+			throws Exception {
+		String detail = source("EthWalletDetailFragment.java");
+		comesBefore("send review", detail,
+				"secretAsk.both(walletPassword == null ? null : walletName);",
+				"viewModel.authorizeAndSend(plan, credential,");
+		comesBefore("delete", detail,
+				"secretAsk.both(p == null ? null : walletName);",
+				"viewModel.delete(walletId, c, p,");
+		comesBefore("phrase with the wallet password", detail,
+				"secretAsk.wallet(walletName);",
+				"viewModel.revealPhrase(walletId, true, pw);");
+		comesBefore("phrase without a wallet password", detail,
+				"secretAsk.section();",
+				"viewModel.revealPhrase(walletId, false, c);");
+		comesBefore("password change", detail,
+				"secretAsk.wallet(walletName);",
+				"viewModel.changePassword(walletId, o, n1);");
+		for (String call : new String[] {"viewModel.authorizeAndSend(",
+				"viewModel.delete(", "viewModel.revealPhrase(",
+				"viewModel.changePassword("}) {
+			int calls = detail.split(java.util.regex.Pattern.quote(call), -1)
+					.length - 1;
+			assertEquals(call, call.contains("revealPhrase") ? 2 : 1, calls);
+		}
+		String list = source("EthWalletFragment.java");
+		comesBefore("unlock", list, "secretAsk.section();",
+				"viewModel.unlockSection(value);");
+		comesBefore("backup", list, "secretAsk.wallet(b.name);",
+				"viewModel.revealPhrase(b.walletId, true, pw);");
+		comesBefore("open", list, "secretAsk.wallet(w.name);",
+				"viewModel.open(w.id, entry.password);");
+		comesBefore("reuse", list, "secretAsk.forget();",
+				"viewModel.reuseBitcoin(btc.id, cred, bp, nm, p1, from);");
 	}
 }

@@ -144,7 +144,8 @@ public class EthWalletNavigationTest {
 		WalletScreensRig.type(prompt, "not-the-one");
 		WalletScreensRig.settle();
 		assertTrue(prompt.isShowing());
-		assertNotNull(WalletScreensRig.errorOf(prompt));
+		assertEquals("Wrong password of wallet Savings.",
+				WalletSecretTextTest.plain(WalletScreensRig.errorOf(prompt)));
 		assertFalse(walletScreenAnywhere());
 		nothingOpen();
 		WalletScreensRig.type(prompt, WALLET);
@@ -442,5 +443,101 @@ public class EthWalletNavigationTest {
 		java.util.List<?> tracked = (java.util.List<?>)
 				VaultViewModelRig.field(list(), "trackedDialogs");
 		assertEquals(1, tracked.size());
+	}
+
+	private static android.app.Dialog latestPrompt() {
+		android.app.Dialog d =
+				org.robolectric.shadows.ShadowDialog.getLatestDialog();
+		assertNotNull(d);
+		assertTrue(d.isShowing());
+		assertNotNull(d.findViewById(R.id.uw_pw_field));
+		return d;
+	}
+
+	private static void typeInto(android.app.Dialog d, String text) {
+		((android.widget.EditText) d.findViewById(R.id.uw_pw_field))
+				.setText(text);
+		d.findViewById(R.id.uw_pw_primary).performClick();
+		WalletScreensRig.settle();
+	}
+
+	private static String toast() {
+		return WalletSecretTextTest.plain(String.valueOf(
+				org.robolectric.shadows.ShadowToast.getTextOfLatestToast()));
+	}
+
+	@Test
+	public void aWrongEntryAtTheUnlockPromptNamesTheEthereumWalletsSecret() {
+		vm.lockSection();
+		WalletScreensRig.settle();
+		String tooMany = host.getString(R.string.wallet_auth_too_many);
+		String last = null;
+		int named = 0;
+		for (int i = 0; i < 8 && vm.getSection().getValue()
+				!= EthViewModel.Section.THROTTLED; i++) {
+			typeInto(latestPrompt(), "not-the-one");
+			last = toast();
+			if (vm.getSection().getValue()
+					!= EthViewModel.Section.THROTTLED) {
+				assertEquals("Wrong Ethereum wallets password.", last);
+				named++;
+			}
+		}
+		assertTrue(named > 0);
+		assertEquals(EthViewModel.Section.THROTTLED,
+				vm.getSection().getValue());
+		assertEquals("at the attempt limit the entry is not called wrong",
+				tooMany, last);
+		assertFalse(walletScreenAnywhere());
+	}
+
+	@Test
+	public void aWrongPasswordForTheRecoveryPhraseNamesTheWallet()
+			throws Exception {
+		openWithPassword();
+		VaultViewModelRig.invoke(detail(), "askPhrase", new Class<?>[0]);
+		WalletScreensRig.settle();
+		typeInto(latestPrompt(), "not-the-one");
+		assertEquals("Wrong password of wallet Savings.", toast());
+		detail();
+		assertEquals(walletId, vm.openWalletId());
+	}
+
+	private static void hints(View v, java.util.List<String> out) {
+		if (v instanceof com.google.android.material.textfield
+				.TextInputLayout) {
+			CharSequence h = ((com.google.android.material.textfield
+					.TextInputLayout) v).getHint();
+			if (h != null) out.add(WalletSecretTextTest.plain(h));
+		}
+		if (v instanceof ViewGroup) {
+			ViewGroup g = (ViewGroup) v;
+			for (int i = 0; i < g.getChildCount(); i++) {
+				hints(g.getChildAt(i), out);
+			}
+		}
+	}
+
+	@Test
+	public void theReuseDialogSaysThatThePasswordIsTheOneOfTheBitcoinWallet()
+			throws Exception {
+		com.professor.zerion.android.vault.wallet.WalletRecord bitcoin =
+				new com.professor.zerion.android.vault.wallet.WalletRecord(
+						"btc-1", com.professor.zerion.android.vault.wallet
+						.WalletCoin.BTC, "Coins", 0, true);
+		VaultViewModelRig.invoke(list(), "showReuseDialog", new Class<?>[] {
+				com.professor.zerion.android.vault.wallet.WalletRecord.class},
+				bitcoin);
+		WalletScreensRig.settle();
+		android.app.Dialog d =
+				org.robolectric.shadows.ShadowDialog.getLatestDialog();
+		assertNotNull(d);
+		assertTrue(d.isShowing());
+		java.util.List<String> shown = new java.util.ArrayList<>();
+		hints(d.getWindow().getDecorView(), shown);
+		assertTrue(String.valueOf(shown),
+				shown.contains("Password of Bitcoin wallet Coins"));
+		assertFalse(String.valueOf(shown),
+				shown.contains("Password of wallet Coins"));
 	}
 }

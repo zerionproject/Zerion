@@ -340,7 +340,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			com.professor.zerion.android.vault.wallet.xmr.XmrError e) {
 		switch (e) {
 			case WRONG_PASSWORD:
-				return getString(R.string.wallet_wrong_password);
+				return WalletSecretText.walletWrong(requireContext(),
+						walletName);
 			case SESSION_INVALIDATED:
 				return getString(R.string.wallet_offline);
 			case BUSY:
@@ -803,7 +804,10 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		final TextInputLayout til = v.findViewById(R.id.review_til_password);
 		final TextInputEditText pw = v.findViewById(R.id.review_password);
 		pw.setSaveEnabled(false);
-		if (wrongPassword) til.setError(getString(R.string.wallet_wrong_password));
+		if (wrongPassword) {
+			til.setError(WalletSecretText.walletWrong(requireContext(),
+					walletName));
+		}
 		pw.addTextChangedListener(new android.text.TextWatcher() {
 			public void beforeTextChanged(CharSequence s, int a, int b, int c) {
 			}
@@ -1287,7 +1291,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private String sendMessageFor(XmrError e) {
 		switch (e) {
 			case WRONG_PASSWORD:
-				return getString(R.string.wallet_wrong_password);
+				return WalletSecretText.walletWrong(requireContext(),
+						walletName);
 			case SPEND_QUARANTINED:
 				return getString(R.string.wallet_xmr_send_quarantine);
 			case NODE_UNREACHABLE:

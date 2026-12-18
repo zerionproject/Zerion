@@ -110,6 +110,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private TextView title;
 	private boolean nodesRequested;
 	private boolean leaving;
+	private final WalletSecretAsk secretAsk = new WalletSecretAsk();
 	@Nullable
 	private Dialog busyDialog;
 	@Nullable
@@ -432,6 +433,17 @@ public class EthWalletDetailFragment extends BaseFragment {
 			Integer res = ev == null ? null : ev.getIfNotHandled();
 			if (res == null) return;
 			reviewPending = false;
+			if (res == R.string.eth_error_wrong_password) {
+				String named = secretAsk.wrong(requireContext(),
+						WalletCoin.ETH, viewModel.credentialIsPin(),
+						viewModel.getSection().getValue()
+								== EthViewModel.Section.THROTTLED);
+				if (named != null) {
+					toast(named);
+					return;
+				}
+			}
+			secretAsk.forget();
 			showError(res);
 		});
 		viewModel.getReceive().observe(getViewLifecycleOwner(), ev -> {
@@ -1331,6 +1343,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 						}
 						review = null;
 						if (sendScreen != null) sendScreen.dialog.dismiss();
+						secretAsk.both(walletPassword == null ? null
+								: walletName);
 						viewModel.authorizeAndSend(plan, credential,
 								walletPassword);
 					}
@@ -1581,12 +1595,18 @@ public class EthWalletDetailFragment extends BaseFragment {
 			track(EthPasswordPrompt.forWallet(requireContext(), walletName,
 					R.string.eth_show_phrase, R.string.eth_show_phrase_body,
 					android.R.string.ok,
-					pw -> viewModel.revealPhrase(walletId, true, pw))).show();
+					pw -> {
+						secretAsk.wallet(walletName);
+						viewModel.revealPhrase(walletId, true, pw);
+					})).show();
 		} else {
 			track(EthPasswordPrompt.forSection(requireContext(),
 					viewModel.credentialIsPin(), R.string.eth_show_phrase,
 					R.string.eth_show_phrase_body, android.R.string.ok,
-					c -> viewModel.revealPhrase(walletId, false, c))).show();
+					c -> {
+						secretAsk.section();
+						viewModel.revealPhrase(walletId, false, c);
+					})).show();
 		}
 	}
 
@@ -1642,6 +1662,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 						return;
 					}
 					dlg.dismiss();
+					secretAsk.wallet(walletName);
 					viewModel.changePassword(walletId, o, n1);
 				}));
 		dlg.setOnDismissListener(d -> {
@@ -1707,6 +1728,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 						return;
 					}
 					dlg.dismiss();
+					secretAsk.both(p == null ? null : walletName);
 					viewModel.delete(walletId, c, p, pending && ack.isChecked());
 				}));
 		dlg.setOnDismissListener(d -> {

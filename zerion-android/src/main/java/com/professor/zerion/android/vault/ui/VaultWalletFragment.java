@@ -462,11 +462,15 @@ public class VaultWalletFragment extends BaseFragment {
 			swapRequested = false;
 			swapQuotePending = false;
 			if (pendingOpen != null) {
+				WalletRecord asked = pendingOpen;
 				pendingOpen = null;
 				dismissUnlocking();
 				WalletPasswordScreen screen = unlockScreen;
 				if (screen != null && screen.isShowing()) {
-					screen.error(err);
+					screen.error(err.equals(getString(
+							R.string.wallet_wrong_password))
+							? WalletSecretText.walletWrong(requireContext(),
+									asked.name) : err);
 					return;
 				}
 			}
@@ -1775,9 +1779,11 @@ public class VaultWalletFragment extends BaseFragment {
 		TextInputEditText pin = r.pin;
 		if (reviewRetry) {
 			reviewRetry = false;
-			r.til.setError(getString(viewModel.sectionThrottled(WalletCoin.BTC)
-					? R.string.wallet_auth_too_many
-					: R.string.uw_section_wrong));
+			r.til.setError(viewModel.sectionThrottled(WalletCoin.BTC)
+					? getString(R.string.wallet_auth_too_many)
+					: WalletSecretText.sectionWrong(requireContext(),
+							WalletCoin.BTC,
+							viewModel.sectionUsesPin(WalletCoin.BTC)));
 		}
 		android.app.Dialog dlg = r.frame.dialog;
 		Runnable edit = () -> {

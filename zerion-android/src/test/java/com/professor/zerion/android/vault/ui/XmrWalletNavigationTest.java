@@ -127,8 +127,7 @@ public class XmrWalletNavigationTest {
 	private void openWithPassword() throws Exception {
 		tapWallet();
 		WalletScreensRig.type(prompt(), WALLET);
-		await(
-				() -> host.shown() instanceof XmrWalletDetailFragment);
+		await(() -> host.shown() instanceof XmrWalletDetailFragment);
 		WalletScreensRig.settle();
 		assertTrue(manager.walletOpen(walletId));
 	}
@@ -178,14 +177,14 @@ public class XmrWalletNavigationTest {
 		WalletPasswordScreen prompt = prompt();
 		assertFalse(manager.walletOpen(walletId));
 		WalletScreensRig.type(prompt, "not-the-one");
-		await(
-				() -> WalletScreensRig.errorOf(prompt) != null);
+		await(() -> WalletScreensRig.errorOf(prompt) != null);
+		assertEquals("Wrong password of wallet Savings.",
+				WalletSecretTextTest.plain(WalletScreensRig.errorOf(prompt)));
 		assertTrue(prompt.isShowing());
 		assertFalse(walletScreenAnywhere());
 		assertFalse(manager.walletOpen(walletId));
 		WalletScreensRig.type(prompt, WALLET);
-		await(
-				() -> host.shown() instanceof XmrWalletDetailFragment);
+		await(() -> host.shown() instanceof XmrWalletDetailFragment);
 		WalletScreensRig.settle();
 		assertTrue(manager.walletOpen(walletId));
 		assertFalse(prompt.isShowing());
@@ -250,11 +249,9 @@ public class XmrWalletNavigationTest {
 		kit.stageSend();
 		manager.prepareSend(walletId, "Savings", XmrScreenKit.DESTINATION,
 				1_000_000_000_000L, 0, WALLET.toCharArray());
-		await(
-				() -> kit.sendKind() == XmrSendUiState.Kind.REVIEW);
+		await(() -> kit.sendKind() == XmrSendUiState.Kind.REVIEW);
 		manager.confirmSend(WALLET.toCharArray());
-		await(
-				() -> kit.sendKind() == XmrSendUiState.Kind.SUCCESS);
+		await(() -> kit.sendKind() == XmrSendUiState.Kind.SUCCESS);
 		assertTrue("the view was opened again after the relay",
 				kit.viewOpenedAfter(firstView));
 		WalletScreensRig.settle();
@@ -277,11 +274,9 @@ public class XmrWalletNavigationTest {
 		kit.stageSend();
 		manager.prepareSend(walletId, "Savings", XmrScreenKit.DESTINATION,
 				1_000_000_000_000L, 0, WALLET.toCharArray());
-		await(
-				() -> kit.sendKind() == XmrSendUiState.Kind.REVIEW);
+		await(() -> kit.sendKind() == XmrSendUiState.Kind.REVIEW);
 		manager.cancelSend();
-		await(
-				() -> kit.sendKind() == XmrSendUiState.Kind.CANCELLED
+		await(() -> kit.sendKind() == XmrSendUiState.Kind.CANCELLED
 						&& kit.viewOpenedAfter(firstView)
 						&& manager.isSessionValid());
 		quiet();
@@ -396,11 +391,9 @@ public class XmrWalletNavigationTest {
 		kit.stageSend();
 		manager.prepareSend(walletId, "Savings", XmrScreenKit.DESTINATION,
 				1_000_000_000_000L, 0, WALLET.toCharArray());
-		await(
-				() -> kit.sendKind() == XmrSendUiState.Kind.REVIEW);
+		await(() -> kit.sendKind() == XmrSendUiState.Kind.REVIEW);
 		manager.confirmSend(WALLET.toCharArray());
-		await(
-				() -> kit.sendKind() == XmrSendUiState.Kind.SUCCESS);
+		await(() -> kit.sendKind() == XmrSendUiState.Kind.SUCCESS);
 		controller.pause().stop();
 		lockVault();
 		controller.restart().start().resume();
@@ -455,8 +448,7 @@ public class XmrWalletNavigationTest {
 			throws Exception {
 		openWithPassword();
 		manager.revealSeed(walletId, WALLET.toCharArray());
-		await(
-				() -> host.shown() instanceof XmrRecoveryPhraseFragment);
+		await(() -> host.shown() instanceof XmrRecoveryPhraseFragment);
 		quiet();
 		assertTrue("showing the phrase does not close the wallet",
 				manager.walletOpen(walletId));
