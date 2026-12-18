@@ -194,6 +194,30 @@ public class EthBlockTimeTest {
 	}
 
 	@Test
+	public void aKeptTimeIsNotHandedOutOnceTheWalletIsClosedOrNotLive()
+			throws Exception {
+		EthFixture f = fixture();
+		assertTrue(f.journals.rememberBlockTime(f.walletId, 900, TIME));
+		boolean[] live = {true};
+		EthWallet guarded = new EthWallet(f.walletId, OWN, f.source,
+				new EthJournalStore(f.store), null, BigInteger.valueOf(500),
+				f.wall::get, () -> live[0]);
+		assertEquals(TIME, guarded.blockTime(BigInteger.valueOf(900)));
+		live[0] = false;
+		assertThrows(EthSourceException.class,
+				() -> guarded.blockTime(BigInteger.valueOf(900)));
+		live[0] = true;
+		assertEquals(TIME, guarded.blockTime(BigInteger.valueOf(900)));
+		assertEquals(TIME, f.wallet.blockTime(BigInteger.valueOf(900)));
+		f.wallet.close();
+		assertThrows(EthSourceException.class,
+				() -> f.wallet.blockTime(BigInteger.valueOf(900)));
+		assertTrue(f.source.blockTimeReads.isEmpty());
+		assertEquals(Long.valueOf(TIME),
+				f.journals.readBlockTimes(f.walletId).get(900L));
+	}
+
+	@Test
 	public void historyRowsCarryTheHeadAndAKeptBlockTime() throws Exception {
 		EthFixture f = fixture();
 		f.wallet.verifyTokens();

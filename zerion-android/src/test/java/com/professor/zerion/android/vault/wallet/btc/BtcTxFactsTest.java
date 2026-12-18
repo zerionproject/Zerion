@@ -250,9 +250,213 @@ public class BtcTxFactsTest {
 		again.noteUnconfirmed("w", Collections.singleton("b"),
 				Collections.emptySet(), 12_000L);
 		BtcWalletSettings.TxTimes pruned = settings.txTimes("w");
-		assertEquals(0L, pruned.firstSeen("a"));
+		assertEquals(5_000L, pruned.firstSeen("a"));
+		assertEquals(12_000L, pruned.missingSince("a"));
 		assertEquals(5_000L, pruned.firstSeen("b"));
+		assertEquals(0L, pruned.missingSince("b"));
 		assertEquals(0, pruned.blockCount());
+	}
+
+	@Test
+	public void aFirstSeenTimeSurvivesListingsThatMissItForAWhile()
+			throws Exception {
+		InMemoryVault vault = new InMemoryVault();
+		WalletStore store = new WalletStore(vault.manager);
+		BtcWalletSettings settings = new BtcWalletSettings(store);
+		long grace = BtcWalletSettings.SEEN_GRACE_MS;
+		Set<Integer> none = Collections.emptySet();
+		Set<String> nothing = Collections.emptySet();
+		settings.noteUnconfirmed("w", Collections.singleton("a"), none,
+				5_000L);
+		settings.noteUnconfirmed("w", nothing, none, 9_000L);
+		assertEquals(5_000L, settings.txTimes("w").firstSeen("a"));
+		assertEquals(9_000L, settings.txTimes("w").missingSince("a"));
+		assertEquals(9_000L, settings.read().getJSONObject("txt")
+				.getJSONObject("w").getJSONObject("a").getLong("a"));
+		settings.noteUnconfirmed("w", nothing, none, 9_000L + grace - 1);
+		assertEquals(5_000L, settings.txTimes("w").firstSeen("a"));
+		settings.noteUnconfirmed("w", Collections.singleton("a"), none,
+				9_000L + grace + 50);
+		BtcWalletSettings.TxTimes back = new BtcWalletSettings(store)
+				.txTimes("w");
+		assertEquals(5_000L, back.firstSeen("a"));
+		assertEquals(0L, back.missingSince("a"));
+		assertFalse(settings.read().getJSONObject("txt").getJSONObject("w")
+				.has("a"));
+		long later = 9_000L + 3 * grace;
+		settings.noteUnconfirmed("w", nothing, none, later);
+		assertEquals(5_000L, settings.txTimes("w").firstSeen("a"));
+		settings.noteUnconfirmed("w", nothing, none, later + grace);
+		assertEquals(0L, settings.txTimes("w").firstSeen("a"));
+		assertEquals(0, settings.txTimes("w").seenCount());
+		settings.noteUnconfirmed("w", Collections.singleton("a"), none,
+				later + grace + 1);
+		assertEquals(later + grace + 1, settings.txTimes("w").firstSeen("a"));
+	}
+
+	@Test
+	public void firstSeenTimesStayBoundedAndMissingOnesGoFirst()
+			throws Exception {
+		InMemoryVault vault = new InMemoryVault();
+		WalletStore store = new WalletStore(vault.manager);
+		BtcWalletSettings settings = new BtcWalletSettings(store);
+		Set<Integer> none = Collections.emptySet();
+		Set<String> early = new HashSet<>();
+		for (int i = 0; i < 10; i++) early.add("early" + i);
+		settings.noteUnconfirmed("w", early, none, 1_000L);
+		Set<String> listed = new HashSet<>();
+		for (int i = 0; i < BtcWalletSettings.MAX_TX_TIMES; i++) {
+			listed.add("tx" + i);
+		}
+		BtcWalletSettings.TxTimes t = settings.noteUnconfirmed("w", listed,
+				none, 2_000L);
+		assertEquals(BtcWalletSettings.MAX_TX_TIMES, t.seenCount());
+		assertEquals(0L, t.firstSeen("early0"));
+		assertEquals(2_000L, t.firstSeen("tx0"));
+		listed.add("more");
+		BtcWalletSettings.TxTimes over = settings.noteUnconfirmed("w", listed,
+				none, 3_000L);
+		assertEquals(BtcWalletSettings.MAX_TX_TIMES, over.seenCount());
+		assertEquals(3_000L, over.firstSeen("more"));
+	}
+
+	@Test
+	public void theWalletRecordsTheAmountAndFeeOfItsOwnPayment()
+			throws Exception {
+		FakeElectrum e = new FakeElectrum();
+		Transaction funding = tx(new String[] {PREV}, own(0), 100_000L);
+		String fundId = funding.getTxId().toString();
+		e.txs.put(fundId, hex(funding));
+		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), fundId, 0, 100_000);
+		e.serverLike = true;
+		BroadcastDurabilityTest.MemLog log =
+				new BroadcastDurabilityTest.MemLog();
+		BtcWallet w = wallet(e, log);
+		String sent = w.send(DEST, 40_000, 1.0, false);
+		PendingTx p = log.only();
+		assertTrue(p.paymentRecorded());
+		assertEquals(40_000L, p.amountSat);
+		assertTrue(p.feeSat > 0);
+		assertEquals(-(p.amountSat + p.feeSat), p.netSat);
+		assertEquals(p.feeSat, p.withState(PendingTx.SETTLED).feeSat);
+		assertEquals(p.amountSat, p.withHost("h").withMiss(5L).amountSat);
+		BtcWallet fresh = wallet(e, log);
+		List<BtcWallet.TxSummary> own = fresh.pendingSummaries();
+		assertEquals(1, own.size());
+		assertEquals(p.feeSat, own.get(0).feeSat);
+		assertEquals(40_000L, own.get(0).paidSat);
+		assertEquals(40_000L, own.get(0).amountSat());
+		assertFalse(own.get(0).amountIncludesFee());
+		BtcWallet.TxSummary listed = new BtcWallet.TxSummary(sent, 800_000,
+				p.netSat, 3, true, BtcWallet.STATE_CONFIRMED);
+		assertTrue(listed.amountIncludesFee());
+		assertEquals(40_000L + p.feeSat, listed.amountSat());
+		BtcWallet.TxSummary merged = BtcWallet.mergePending(
+				Collections.singletonList(listed), own).get(0);
+		assertTrue(merged.feeKnown());
+		assertEquals(p.feeSat, merged.feeSat);
+		assertEquals(40_000L, merged.amountSat());
+		assertFalse(merged.amountIncludesFee());
+		assertEquals(800_000, merged.height);
+		BtcWallet.TxSummary other = new BtcWallet.TxSummary(sent, 800_000,
+				p.netSat - 7, 3, true, BtcWallet.STATE_CONFIRMED);
+		BtcWallet.TxSummary odd = BtcWallet.mergePending(
+				Collections.singletonList(other), own).get(0);
+		assertFalse(odd.feeKnown());
+		assertTrue(odd.amountIncludesFee());
+		assertEquals(40_007L + p.feeSat, odd.amountSat());
+		PendingTx before = new PendingTx(p.id, p.txid, p.rawHex, p.outpoints,
+				p.state, p.createdAt, p.netSat);
+		assertFalse(before.paymentRecorded());
+		BroadcastDurabilityTest.MemLog oldLog =
+				new BroadcastDurabilityTest.MemLog();
+		oldLog.put(before);
+		BtcWallet.TxSummary bare = wallet(e, oldLog).pendingSummaries().get(0);
+		assertFalse(bare.feeKnown());
+		assertTrue(bare.amountIncludesFee());
+		assertFalse(p.paying(40_000L, -1L).paymentRecorded());
+	}
+
+	@Test
+	public void theRecordedAmountAndFeeAreStoredAndOlderRecordsStillLoad()
+			throws Exception {
+		InMemoryVault vault = new InMemoryVault();
+		WalletStore store = new WalletStore(vault.manager);
+		BtcWalletSettings settings = new BtcWalletSettings(store);
+		long now = System.currentTimeMillis();
+		PendingLog log = settings.pendingLog("w");
+		log.put(new PendingTx("one", "tx1", "00",
+				Collections.singletonList("a:0"), PendingTx.SENT, now,
+				-41_000L).paying(40_000L, 1_000L));
+		log.put(new PendingTx("two", "tx2", "00",
+				Collections.singletonList("b:1"), PendingTx.SENT, now,
+				-9_000L));
+		List<PendingTx> all = new BtcWalletSettings(store).pendingLog("w")
+				.all();
+		assertEquals(2, all.size());
+		assertEquals("one", all.get(0).id);
+		assertTrue(all.get(0).paymentRecorded());
+		assertEquals(40_000L, all.get(0).amountSat);
+		assertEquals(1_000L, all.get(0).feeSat);
+		assertFalse(all.get(1).paymentRecorded());
+		assertEquals(-1L, all.get(1).amountSat);
+		assertEquals(-9_000L, all.get(1).netSat);
+		org.json.JSONArray stored = settings.read().getJSONObject("pending")
+				.getJSONArray("w");
+		assertEquals(40_000L, stored.getJSONObject(0).getLong("amountSat"));
+		assertFalse(stored.getJSONObject(1).has("amountSat"));
+		assertFalse(stored.getJSONObject(1).has("feeSat"));
+	}
+
+	@Test
+	public void aPaymentHoldsCoinsOnlyWhileItsInputsAreStillListedUnspent()
+			throws Exception {
+		FakeElectrum e = new FakeElectrum();
+		Transaction funding = tx(new String[] {PREV}, own(0), 100_000L);
+		String fundId = funding.getTxId().toString();
+		e.txs.put(fundId, hex(funding));
+		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), fundId, 0, 100_000);
+		e.broadcastError = new IOException("connection reset");
+		BroadcastDurabilityTest.MemLog log =
+				new BroadcastDurabilityTest.MemLog();
+		BtcWallet w = wallet(e, log);
+		assertThrows(BroadcastUncertainException.class,
+				() -> w.send(DEST, 40_000, 1.0, false));
+		assertFalse(w.pendingSummaries().get(0).holdsCoins);
+		w.scan();
+		BtcWallet.TxSummary unsure = w.pendingSummaries().get(0);
+		assertEquals(BtcWallet.STATE_POSSIBLY_SENT, unsure.state);
+		assertTrue(unsure.holdsCoins);
+		e.broadcastError = null;
+		e.applyLikeServer(log.only().rawHex);
+		w.scan();
+		for (BtcWallet.TxSummary t : w.pendingSummaries()) {
+			assertFalse(t.holdsCoins);
+		}
+	}
+
+	@Test
+	public void aScanCarriesTheTipAndAKeyThatChangesWhenAPaymentConfirms()
+			throws Exception {
+		FakeElectrum e = new FakeElectrum();
+		Transaction incoming = tx(new String[] {PREV}, own(0), 100_000L);
+		String id = incoming.getTxId().toString();
+		e.txs.put(id, hex(incoming));
+		String sh = TestKeys.scriptHash(MNEMONIC, 0, 0);
+		e.history.computeIfAbsent(sh, k -> new java.util.ArrayList<>())
+				.add(new ElectrumClient.HistItem(id, 0));
+		BtcWallet w = wallet(e, new BroadcastDurabilityTest.MemLog());
+		BtcWallet.ScanResult first = w.scan();
+		assertEquals(e.tip, first.tipHeight);
+		assertEquals(id + ":0;", first.historyKey());
+		assertEquals(first.historyKey(), w.scanLight().historyKey());
+		e.confirm(id, e.tip);
+		BtcWallet.ScanResult mined = w.scanLight();
+		assertEquals(id + ":" + e.tip + ";", mined.historyKey());
+		e.tip++;
+		BtcWallet.ScanResult next = w.scanLight();
+		assertEquals(mined.historyKey(), next.historyKey());
+		assertEquals(e.tip, next.tipHeight);
 	}
 
 	@Test

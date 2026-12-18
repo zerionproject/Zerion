@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import javax.annotation.Nullable;
@@ -57,6 +58,7 @@ final class WalletTxView {
 	final String key;
 	final boolean received;
 	final String headline;
+	final String spoken;
 	final String pill;
 	final Tone pillTone;
 	final String date;
@@ -86,6 +88,7 @@ final class WalletTxView {
 		key = b.key;
 		received = b.received;
 		headline = b.headline;
+		spoken = b.spoken.isEmpty() ? b.headline : b.spoken;
 		pill = b.pill;
 		pillTone = b.pillTone;
 		date = b.date;
@@ -113,6 +116,30 @@ final class WalletTxView {
 		return group == Group.PENDING;
 	}
 
+	boolean sameAs(@Nullable WalletTxView o) {
+		if (o == null) return false;
+		if (addresses.size() != o.addresses.size()) return false;
+		for (int i = 0; i < addresses.size(); i++) {
+			if (!addresses.get(i).shown.equals(o.addresses.get(i).shown)
+					|| !addresses.get(i).copied.equals(
+					o.addresses.get(i).copied)) {
+				return false;
+			}
+		}
+		return coin == o.coin && key.equals(o.key) && received == o.received
+				&& headline.equals(o.headline) && spoken.equals(o.spoken)
+				&& pill.equals(o.pill) && pillTone == o.pillTone
+				&& date.equals(o.date) && dateBlock == o.dateBlock
+				&& amount.equals(o.amount) && fee.equals(o.fee)
+				&& txids.equals(o.txids) && txidNote.equals(o.txidNote)
+				&& status.equals(o.status) && statusTone == o.statusTone
+				&& Objects.equals(confirmations, o.confirmations)
+				&& Objects.equals(block, o.block) && party == o.party
+				&& Objects.equals(total, o.total) && notes.equals(o.notes)
+				&& actions.equals(o.actions) && group == o.group
+				&& listStatus.equals(o.listStatus) && listId.equals(o.listId);
+	}
+
 	static String dateTime(long ms) {
 		return DateFormat.getDateTimeInstance(DateFormat.MEDIUM,
 				DateFormat.SHORT).format(new Date(ms));
@@ -129,6 +156,7 @@ final class WalletTxView {
 		private final String key;
 		private boolean received;
 		private String headline = "";
+		private String spoken = "";
 		private String pill = "";
 		private Tone pillTone = Tone.PLAIN;
 		private String date = "";
@@ -165,6 +193,11 @@ final class WalletTxView {
 
 		Builder headline(String text) {
 			headline = text;
+			return this;
+		}
+
+		Builder spoken(String text) {
+			spoken = text;
 			return this;
 		}
 

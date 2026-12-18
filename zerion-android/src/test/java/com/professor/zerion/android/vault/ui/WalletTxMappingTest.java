@@ -58,7 +58,7 @@ public class WalletTxMappingTest {
 	private static WalletTxDates dates(Map<Long, Long> blocks,
 			Map<String, Long> seen) {
 		WalletTxDates.Tracker t = new WalletTxDates.Tracker();
-		t.load(blocks, seen);
+		assertTrue(t.load(t.generation(), blocks, seen, blocks.keySet()));
 		return t.snapshot();
 	}
 
@@ -109,7 +109,7 @@ public class WalletTxMappingTest {
 		assertTrue(v.pending());
 		assertTrue(v.received);
 		assertEquals(text(R.string.eth_state_pending), v.listStatus);
-		assertEquals(v.listStatus, v.pill);
+		assertEquals(text(R.string.wtx_pill_pending), v.pill);
 		assertEquals(v.listStatus, v.status);
 		assertEquals(WalletTxView.Tone.PLAIN, v.statusTone);
 		assertEquals(WalletTxView.dateTime(NOW - 60_000L), v.date);
@@ -140,12 +140,15 @@ public class WalletTxMappingTest {
 	}
 
 	@Test
-	public void aBitcoinPaymentWithAnUnknownFeeSaysSoAndShowsNoTotal() {
+	public void aBitcoinPaymentWithAnUnknownFeeSaysTheAmountIncludesIt() {
 		WalletTxView v = BtcTxViews.of(ctx, BtcUiProbe.row(TXID, 800000,
 				-41000, 6, BtcWallet.STATE_CONFIRMED), WalletTxDates.NONE,
 				NOW);
 		assertEquals(text(R.string.wtx_fee_unknown), v.fee);
-		assertEquals(BtcAmountText.formatBtc(41000), v.amount);
+		assertEquals(text(R.string.wtx_amount_with_fee,
+				BtcAmountText.formatBtc(41000)), v.amount);
+		assertEquals("-" + BtcAmountText.formatBtc(41000), v.headline);
+		assertEquals(text(R.string.wtx_sent_amount, v.amount), v.spoken);
 		assertNull(v.total);
 		assertEquals(WalletTxView.Party.NONE, v.party);
 		assertEquals(800000L, v.dateBlock);
@@ -158,28 +161,66 @@ public class WalletTxMappingTest {
 		WalletTxView unknown = BtcTxViews.of(ctx,
 				BtcUiProbe.unknownNet(TXID, 800000, 2), WalletTxDates.NONE,
 				NOW);
-		assertEquals(text(R.string.wtx_fee_unknown), unknown.amount);
+		assertEquals(text(R.string.wtx_amount_unknown), unknown.amount);
 		assertEquals(unknown.amount, unknown.headline);
 	}
 
 	@Test
-	public void bitcoinPaymentsBeingSentArePendingAndHoldCoins() {
-		WalletTxView sending = BtcTxViews.of(ctx, BtcUiProbe.waiting(TXID,
-				-41000, BtcWallet.STATE_BROADCASTING, NOW, false, NOW),
+	public void aBitcoinPaymentTheWalletRecordedShowsItsAmountAndFee() {
+		BtcWallet.TxSummary listed = BtcUiProbe.row(TXID, 800000, -41000, 6,
+				BtcWallet.STATE_CONFIRMED);
+		BtcWallet.TxSummary own = BtcUiProbe.recorded(TXID, -41000,
+				BtcWallet.STATE_PENDING, 40000, 1000, NOW - 5_000L);
+		WalletTxView v = BtcTxViews.of(ctx, BtcUiProbe.merged(
+				Collections.singletonList(listed),
+				Collections.singletonList(own)).get(0), WalletTxDates.NONE,
+				NOW);
+		assertEquals(BtcAmountText.formatBtc(40000), v.amount);
+		assertEquals("-" + BtcAmountText.formatBtc(40000), v.headline);
+		assertEquals(BtcAmountText.formatBtc(1000), v.fee);
+		assertEquals(BtcAmountText.formatBtc(41000), v.total);
+		BtcWallet.TxSummary other = BtcUiProbe.recorded(TXID, -41000,
+				BtcWallet.STATE_PENDING, 40000, 2000, NOW - 5_000L);
+		WalletTxView odd = BtcTxViews.of(ctx, BtcUiProbe.merged(
+				Collections.singletonList(listed),
+				Collections.singletonList(other)).get(0), WalletTxDates.NONE,
+				NOW);
+		assertEquals(text(R.string.wtx_fee_unknown), odd.fee);
+		assertEquals(text(R.string.wtx_amount_with_fee,
+				BtcAmountText.formatBtc(41000)), odd.amount);
+		assertNull(odd.total);
+	}
+
+	@Test
+	public void bitcoinPaymentsBeingSentArePendingAndSayWhenTheyHoldCoins() {
+		WalletTxView sending = BtcTxViews.of(ctx, BtcUiProbe.holding(TXID,
+				-41000, BtcWallet.STATE_BROADCASTING, 1000, NOW),
 				WalletTxDates.NONE, NOW);
 		assertTrue(sending.pending());
 		assertEquals(text(R.string.wallet_tx_state_broadcasting),
 				sending.listStatus);
+		assertEquals(sending.listStatus, sending.status);
+		assertEquals(text(R.string.wtx_pill_pending), sending.pill);
 		assertEquals(WalletTxView.Tone.WARN, sending.statusTone);
 		assertEquals(Collections.singletonList(
-				text(R.string.uw7_coins_held)), sending.notes);
+				text(R.string.wtx_coins_held_by_payment)), sending.notes);
 		assertEquals(WalletTxView.dateTime(NOW), sending.date);
+		WalletTxView free = BtcTxViews.of(ctx, BtcUiProbe.waiting(TXID,
+				-41000, BtcWallet.STATE_PENDING, NOW, false, NOW),
+				WalletTxDates.NONE, NOW);
+		assertTrue(free.pending());
+		assertTrue(free.notes.isEmpty());
+		WalletTxView settled = BtcTxViews.of(ctx, BtcUiProbe.holding(TXID,
+				-41000, BtcWallet.STATE_FAILED, 1000, NOW),
+				WalletTxDates.NONE, NOW);
+		assertTrue(settled.notes.isEmpty());
 		WalletTxView maybe = BtcTxViews.of(ctx, BtcUiProbe.waiting(TXID,
 				-41000, BtcWallet.STATE_POSSIBLY_SENT, NOW, true, NOW),
 				WalletTxDates.NONE, NOW);
 		assertTrue(maybe.pending());
 		assertEquals(text(R.string.wallet_tx_state_possibly_sent),
 				maybe.status);
+		assertEquals(text(R.string.wtx_pill_unclear), maybe.pill);
 		assertEquals(WalletTxView.Tone.WARN, maybe.pillTone);
 	}
 
@@ -192,6 +233,28 @@ public class WalletTxMappingTest {
 		assertEquals(text(R.string.wallet_tx_state_failed), v.status);
 		assertEquals(WalletTxView.Tone.BAD, v.statusTone);
 		assertTrue(v.notes.isEmpty());
+	}
+
+	@Test
+	public void aFailedBitcoinPaymentPaidNoFeeAndHasNoTotal() {
+		WalletTxView v = BtcTxViews.of(ctx, BtcUiProbe.row(TXID, 0, -41000, 0,
+				BtcWallet.STATE_FAILED, 1000, NOW - 5_000L, DEST),
+				WalletTxDates.NONE, NOW);
+		assertFalse(v.pending());
+		assertFalse(v.received);
+		assertEquals(text(R.string.wtx_fee_none), v.fee);
+		assertNull(v.total);
+		assertEquals(BtcAmountText.formatBtc(40000), v.amount);
+		assertEquals(BtcAmountText.formatBtc(40000), v.headline);
+		assertEquals(text(R.string.wallet_tx_state_failed), v.pill);
+		assertEquals(WalletTxView.Tone.BAD, v.pillTone);
+		assertEquals(text(R.string.wtx_amount_and_state, v.amount, v.pill),
+				v.spoken);
+		WalletTxView sent = BtcTxViews.of(ctx, BtcUiProbe.row(TXID, 0, -41000,
+				0, BtcWallet.STATE_PENDING, 1000, NOW - 5_000L, DEST),
+				WalletTxDates.NONE, NOW);
+		assertEquals(text(R.string.wtx_sent_amount, sent.amount), sent.spoken);
+		assertEquals(BtcAmountText.formatBtc(41000), sent.total);
 	}
 
 	@Test
@@ -251,7 +314,7 @@ public class WalletTxMappingTest {
 		assertTrue(in.received);
 		assertTrue(in.pending());
 		assertEquals(text(R.string.eth_state_pending), in.listStatus);
-		assertEquals(in.listStatus, in.pill);
+		assertEquals(text(R.string.wtx_pill_pending), in.pill);
 		assertEquals(in.listStatus, in.status);
 		assertNull(in.confirmations);
 		WalletTxView out = XmrTxViews.of(ctx, monero(1, 2_000_000_000_000L,
@@ -274,21 +337,32 @@ public class WalletTxMappingTest {
 		assertTrue(unsure.pending());
 		assertEquals(text(R.string.wallet_xmr_tx_state_unresolved),
 				unsure.status);
+		assertEquals(text(R.string.wtx_pill_unclear), unsure.pill);
 		assertEquals(WalletTxView.Tone.WARN, unsure.statusTone);
 		assertEquals(Collections.singletonList(text(
 				R.string.wallet_xmr_send_unresolved_body)), unsure.notes);
 	}
 
 	@Test
-	public void aFailedMoneroPaymentIsNotPendingAndAnUnknownFeeSaysSo() {
-		WalletTxView v = XmrTxViews.of(ctx, monero(1, 1_000_000_000_000L, 0,
-				0, 0, 0, 1, 1));
+	public void aFailedMoneroPaymentPaidNoFeeAndHasNoTotal() {
+		WalletTxView v = XmrTxViews.of(ctx, monero(1, 1_000_000_000_000L,
+				30_000_000L, 0, 0, 0, 1, 1));
 		assertFalse(v.pending());
 		assertEquals(text(R.string.wallet_xmr_tx_state_failed), v.status);
+		assertEquals(v.status, v.pill);
 		assertEquals(WalletTxView.Tone.BAD, v.statusTone);
-		assertEquals(text(R.string.wtx_fee_unknown), v.fee);
+		assertEquals(text(R.string.wtx_fee_none), v.fee);
 		assertEquals(text(R.string.wtx_not_known_yet), v.date);
 		assertNull(v.total);
+		assertEquals("1.0000 XMR", v.headline);
+		assertEquals(text(R.string.wtx_amount_and_state, "1.0000 XMR",
+				v.pill), v.spoken);
+		WalletTxView sent = XmrTxViews.of(ctx, monero(1, 1_000_000_000_000L,
+				0, 3_200_000, 1_700_000_000L, 12, 0, 0));
+		assertEquals(text(R.string.wtx_fee_unknown), sent.fee);
+		assertEquals("-1.0000 XMR", sent.headline);
+		assertEquals(text(R.string.wtx_sent_amount, "1.0000 XMR"),
+				sent.spoken);
 	}
 
 	private static EthUiProbe.Row received() {
@@ -358,7 +432,7 @@ public class WalletTxMappingTest {
 		assertTrue(v.pending());
 		String progress = text(R.string.wtx_in_block_progress, 5, 12);
 		assertEquals(progress, v.listStatus);
-		assertEquals(progress, v.pill);
+		assertEquals(text(R.string.wtx_pill_confirming), v.pill);
 		assertEquals(progress, v.status);
 		assertEquals("5", v.confirmations);
 		assertEquals(996L, v.dateBlock);
@@ -373,6 +447,7 @@ public class WalletTxMappingTest {
 		assertTrue(looking.pending());
 		assertEquals(text(R.string.eth_wux_received_looking_up),
 				looking.status);
+		assertEquals(text(R.string.wtx_pill_pending), looking.pill);
 	}
 
 	@Test
@@ -455,6 +530,7 @@ public class WalletTxMappingTest {
 		assertEquals(WalletTxView.Tone.BAD, failed.statusTone);
 		assertEquals(EthText.amount(WalletBalanceCache.Asset.ETH, paid),
 				failed.fee);
+		assertEquals(failed.fee, failed.total);
 		Map<EthJournal.State, Integer> labels = new HashMap<>();
 		labels.put(EthJournal.State.REPLACED, R.string.eth_state_replaced);
 		labels.put(EthJournal.State.DROPPED, R.string.eth_state_dropped);
@@ -466,7 +542,20 @@ public class WalletTxMappingTest {
 			assertEquals(text(R.string.wtx_fee_none), v.fee);
 			assertNull(v.total);
 			assertTrue(v.actions.isEmpty());
+			assertEquals(EthText.amount(WalletBalanceCache.Asset.ETH, ETH),
+					v.headline);
+			assertEquals(text(R.string.wtx_amount_and_state, v.amount,
+					v.pill), v.spoken);
+			WalletTxView charged = eth(own(e.getKey()).feePaid(paid));
+			assertEquals(text(R.string.wtx_fee_none), charged.fee);
+			assertNull(charged.total);
 		}
+		assertEquals(text(R.string.eth_state_replaced),
+				eth(own(EthJournal.State.REPLACED)).pill);
+		assertEquals(text(R.string.wtx_pill_dropped),
+				eth(own(EthJournal.State.DROPPED)).pill);
+		assertEquals(text(R.string.eth_state_not_sent),
+				eth(own(EthJournal.State.NOT_SENT)).pill);
 		WalletTxView other = eth(new EthUiProbe.Row()
 				.direction(EthWallet.HistoryRow.Direction.OUT_OTHER)
 				.asset(WalletBalanceCache.Asset.DAI).amount(ETH)
@@ -475,7 +564,149 @@ public class WalletTxMappingTest {
 		assertFalse(other.pending());
 		assertEquals(text(R.string.wtx_fee_unknown), other.fee);
 		assertEquals(text(R.string.eth_history_out_other), other.status);
+		assertEquals(text(R.string.eth_result_sent), other.pill);
 		assertEquals(900L, other.dateBlock);
+	}
+
+	@Test
+	public void anEthPaymentThatRevertedReadsAsFailedAsSoonAsThatIsKnown() {
+		BigInteger paid = GWEI.multiply(BigInteger.valueOf(420_000));
+		String fee = EthText.amount(WalletBalanceCache.Asset.ETH, paid);
+		String amount = EthText.amount(WalletBalanceCache.Asset.ETH, ETH);
+		for (EthJournal.State s : new EthJournal.State[] {
+				EthJournal.State.INCLUDED, EthJournal.State.CONFIRMED,
+				EthJournal.State.FINAL, EthJournal.State.FAILED_ONCHAIN}) {
+			WalletTxView v = eth(own(s).outcome(EthJournal.Outcome.FAILED)
+					.feePaid(paid).block(900).head(1000));
+			assertFalse(s.name(), v.pending());
+			assertEquals(s.name(), text(R.string.eth_state_failed), v.status);
+			assertEquals(s.name(), v.status, v.listStatus);
+			assertEquals(s.name(), text(R.string.wallet_tx_state_failed),
+					v.pill);
+			assertEquals(s.name(), WalletTxView.Tone.BAD, v.statusTone);
+			assertEquals(s.name(), WalletTxView.Tone.BAD, v.pillTone);
+			assertEquals(s.name(), fee, v.fee);
+			assertEquals(s.name(), fee, v.total);
+			assertEquals(s.name(), amount, v.headline);
+			assertEquals(s.name(), text(R.string.wtx_amount_and_state, amount,
+					v.pill), v.spoken);
+		}
+		WalletTxView token = eth(own(EthJournal.State.CONFIRMED)
+				.outcome(EthJournal.Outcome.FAILED).feePaid(paid)
+				.asset(WalletBalanceCache.Asset.USDT)
+				.amount(BigInteger.valueOf(7_000_000)));
+		assertEquals(fee, token.total);
+		WalletTxView unclear = eth(own(EthJournal.State.CONFIRMED)
+				.outcome(EthJournal.Outcome.UNCLEAR).feePaid(paid));
+		assertEquals(text(R.string.eth_state_unclear), unclear.status);
+		assertEquals(text(R.string.wtx_pill_unclear), unclear.pill);
+		assertEquals(fee, unclear.fee);
+		assertNull(unclear.total);
+		assertEquals("-" + amount, unclear.headline);
+		WalletTxView fine = eth(own(EthJournal.State.CONFIRMED).feePaid(paid));
+		assertEquals("-" + amount, fine.headline);
+		assertEquals(text(R.string.wtx_sent_amount, amount), fine.spoken);
+		assertEquals(text(R.string.eth_state_confirmed), fine.pill);
+		assertEquals(text(R.string.wtx_pill_confirming),
+				eth(own(EthJournal.State.INCLUDED)).pill);
+		assertEquals(text(R.string.wtx_pill_pending),
+				eth(own(EthJournal.State.SENT)).pill);
+		assertEquals(text(R.string.eth_state_stuck),
+				eth(own(EthJournal.State.SENT).stuck()).pill);
+	}
+
+	@Test
+	public void twoTransfersOfOneTokenInOneTransactionAreTwoRows() {
+		EthUiProbe.Row first = received().asset(WalletBalanceCache.Asset.USDT)
+				.amount(BigInteger.valueOf(7_000_000)).hash(hash(3))
+				.block(900).head(1000).logIndex(4);
+		EthUiProbe.Row second = received()
+				.asset(WalletBalanceCache.Asset.USDT)
+				.amount(BigInteger.valueOf(9_000_000)).hash(hash(3))
+				.block(900).head(1000).logIndex(11);
+		String a = EthTxViews.key(first.build());
+		String b = EthTxViews.key(second.build());
+		assertFalse(a.equals(b));
+		assertEquals(a, eth(first).key);
+		assertEquals(b, eth(second).key);
+		assertEquals(a, EthTxViews.key(first.blockTime(1_700_000_000L)
+				.build()));
+		assertFalse(eth(first).sameAs(eth(second)));
+	}
+
+	@Test
+	public void speedUpAndCancelGoToTheWalletEvenWhenTheRowHasChanged() {
+		WalletTxView stale = eth(own(EthJournal.State.SENT).stuck()
+				.replaceable());
+		final java.util.List<String> calls = new java.util.ArrayList<>();
+		EthTxViews.Replacer to = new EthTxViews.Replacer() {
+			@Override
+			public void speedUp(byte[] h) {
+				calls.add("speed " + EthText.hash(h));
+			}
+
+			@Override
+			public void cancel(byte[] h) {
+				calls.add("cancel " + EthText.hash(h));
+			}
+		};
+		assertTrue(EthTxViews.act(WalletTxView.Action.SPEED_UP, stale, to));
+		assertTrue(EthTxViews.act(WalletTxView.Action.CANCEL_SEND, stale, to));
+		assertEquals(Arrays.asList("speed " + EthText.hash(hash(7)),
+				"cancel " + EthText.hash(hash(7))), calls);
+		assertFalse(EthTxViews.act(WalletTxView.Action.STOP_WAITING, stale,
+				to));
+		WalletTxView noId = EthTxViews.of(ctx, new EthUiProbe.Row()
+				.amount(ETH).blocks(880, 900).build(), WalletTxDates.NONE);
+		assertFalse(EthTxViews.act(WalletTxView.Action.SPEED_UP, noId, to));
+		assertEquals(2, calls.size());
+	}
+
+	@Test
+	public void aViewWithTheSameContentIsTheSameAndAnyChangeIsNot() {
+		WalletTxView a = eth(received().hash(hash(3)).block(996).head(1000)
+				.confirming());
+		WalletTxView b = eth(received().hash(hash(3)).block(996).head(1000)
+				.confirming());
+		assertTrue(a.sameAs(b));
+		assertFalse(a.sameAs(null));
+		assertFalse(a.sameAs(eth(received().hash(hash(3)).block(996)
+				.head(1001).confirming())));
+		assertFalse(a.sameAs(EthTxViews.of(ctx, received().hash(hash(3))
+				.block(996).head(1000).confirming().build(),
+				blockAt(996, 1_700_000_000L))));
+	}
+
+	@Test
+	public void aDateLoadFromAnEarlierSessionIsRefused() {
+		WalletTxDates.Tracker t = new WalletTxDates.Tracker();
+		long before = t.generation();
+		t.reset();
+		assertFalse(t.load(before, Collections.singletonMap(800000L, 5L),
+				Collections.singletonMap(TXID, NOW),
+				Collections.singleton(800000L)));
+		assertEquals(0L, t.snapshot().blockSeconds(800000));
+		assertEquals(0L, t.snapshot().firstSeenMs(TXID));
+		assertTrue(t.load(t.generation(),
+				Collections.singletonMap(800000L, 5L),
+				Collections.singletonMap(TXID, NOW),
+				Collections.singleton(800000L)));
+		assertEquals(5L, t.snapshot().blockSeconds(800000));
+	}
+
+	@Test
+	public void aBlockTimeReadThisSessionStaysShownWhileItsBlockIsListed() {
+		WalletTxDates.Tracker t = new WalletTxDates.Tracker();
+		assertTrue(t.begin(800000));
+		assertTrue(t.done(t.generation(), 800000, 1_700_000_000L));
+		assertTrue(t.load(t.generation(), Collections.emptyMap(),
+				Collections.emptyMap(), Collections.singleton(800000L)));
+		assertEquals(1_700_000_000L, t.snapshot().blockSeconds(800000));
+		assertFalse(t.begin(800000));
+		assertTrue(t.load(t.generation(), Collections.emptyMap(),
+				Collections.emptyMap(), Collections.emptySet()));
+		assertEquals(0L, t.snapshot().blockSeconds(800000));
+		assertTrue(t.begin(800000));
 	}
 
 	@Test

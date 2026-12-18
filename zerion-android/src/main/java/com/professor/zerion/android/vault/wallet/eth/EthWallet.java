@@ -146,6 +146,7 @@ public final class EthWallet {
 		@Nullable
 		public final BigInteger head;
 		public final long blockTime;
+		public final long logIndex;
 
 		HistoryRow(Direction direction, WalletBalanceCache.Asset asset,
 				BigInteger amount, @Nullable EthAddress counterparty,
@@ -191,6 +192,21 @@ public final class EthWallet {
 				boolean confirming, boolean provisional,
 				@Nullable BigInteger feePaid, @Nullable BigInteger feeCap,
 				@Nullable BigInteger head, long blockTime) {
+			this(direction, asset, amount, counterparty, txHash, state, outcome,
+					block, fromBlock, visibility, stuck, replaceable, createdAt,
+					confirming, provisional, feePaid, feeCap, head, blockTime,
+					-1L);
+		}
+
+		HistoryRow(Direction direction, WalletBalanceCache.Asset asset,
+				BigInteger amount, @Nullable EthAddress counterparty,
+				@Nullable byte[] txHash, @Nullable EthJournal.State state,
+				EthJournal.Outcome outcome, @Nullable BigInteger block,
+				@Nullable BigInteger fromBlock, EthPoisonGuard.Row visibility,
+				boolean stuck, boolean replaceable, long createdAt,
+				boolean confirming, boolean provisional,
+				@Nullable BigInteger feePaid, @Nullable BigInteger feeCap,
+				@Nullable BigInteger head, long blockTime, long logIndex) {
 			this.direction = direction;
 			this.asset = asset;
 			this.amount = amount;
@@ -210,13 +226,21 @@ public final class EthWallet {
 			this.feeCap = feeCap;
 			this.head = head;
 			this.blockTime = Math.max(0L, blockTime);
+			this.logIndex = logIndex < 0 ? -1L : logIndex;
 		}
 
 		HistoryRow seen(@Nullable BigInteger atHead, long atBlockTime) {
 			return new HistoryRow(direction, asset, amount, counterparty,
 					txHash, state, outcome, block, fromBlock, visibility, stuck,
 					replaceable, createdAt, confirming, provisional, feePaid,
-					feeCap, atHead, atBlockTime);
+					feeCap, atHead, atBlockTime, logIndex);
+		}
+
+		HistoryRow logged(long index) {
+			return new HistoryRow(direction, asset, amount, counterparty,
+					txHash, state, outcome, block, fromBlock, visibility, stuck,
+					replaceable, createdAt, confirming, provisional, feePaid,
+					feeCap, head, blockTime, index);
 		}
 
 		public boolean singleBlock() {
@@ -1254,7 +1278,8 @@ public final class EthWallet {
 						d == HistoryRow.Direction.IN, token, e.amount);
 				rows.add(new HistoryRow(d, e.asset, e.amount, e.counterparty,
 						e.txHash(), null, EthJournal.Outcome.SUCCEEDED,
-						e.toBlock, e.fromBlock, visibility, false, false, 0));
+						e.toBlock, e.fromBlock, visibility, false, false, 0)
+						.logged(e.logIndex));
 			}
 		}
 		for (EthHistory.Entry e : recent) {
@@ -1264,7 +1289,8 @@ public final class EthWallet {
 					EthTokens.forAsset(e.asset), e.amount);
 			rows.add(new HistoryRow(HistoryRow.Direction.IN, e.asset, e.amount,
 					e.counterparty, hash, null, EthJournal.Outcome.SUCCEEDED,
-					e.toBlock, e.fromBlock, visibility, false, false, 0, true));
+					e.toBlock, e.fromBlock, visibility, false, false, 0, true)
+					.logged(e.logIndex));
 		}
 		Collections.sort(pending, (a, b) -> Long.compare(b.createdAt,
 				a.createdAt));
@@ -1293,12 +1319,12 @@ public final class EthWallet {
 			throw new EthSourceException(EthSourceException.Reason.MALFORMED);
 		}
 		long number = block.longValue();
-		Long known = journals.readBlockTimes(walletId).get(number);
-		if (known != null) return known;
 		if (closed || !live.getAsBoolean()) {
 			throw new EthSourceException(
 					EthSourceException.Reason.UNREACHABLE);
 		}
+		Long known = journals.readBlockTimes(walletId).get(number);
+		if (known != null) return known;
 		long seconds = source.blockTime(block);
 		if (seconds <= 0 || seconds > clock.getAsLong() / 1000L
 				+ BLOCK_TIME_AHEAD_SECONDS) {

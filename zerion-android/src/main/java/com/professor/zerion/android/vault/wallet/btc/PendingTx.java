@@ -30,6 +30,8 @@ public final class PendingTx {
 	public final long firstSeenAt;
 	public final long firstMissAt;
 	public final String broadcastHost;
+	public final long amountSat;
+	public final long feeSat;
 
 	public PendingTx(String id, String txid, String rawHex,
 			List<String> outpoints, String state, long createdAt, long netSat) {
@@ -68,6 +70,17 @@ public final class PendingTx {
 			boolean silent, List<String> inputScripts, int misses,
 			long lastMissAt, int spendHeight, boolean abandoned,
 			long firstSeenAt, long firstMissAt, String broadcastHost) {
+		this(id, txid, rawHex, outpoints, state, createdAt, netSat, silent,
+				inputScripts, misses, lastMissAt, spendHeight, abandoned,
+				firstSeenAt, firstMissAt, broadcastHost, -1L, -1L);
+	}
+
+	public PendingTx(String id, String txid, String rawHex,
+			List<String> outpoints, String state, long createdAt, long netSat,
+			boolean silent, List<String> inputScripts, int misses,
+			long lastMissAt, int spendHeight, boolean abandoned,
+			long firstSeenAt, long firstMissAt, String broadcastHost,
+			long amountSat, long feeSat) {
 		this.id = id;
 		this.txid = txid;
 		this.rawHex = rawHex;
@@ -84,6 +97,9 @@ public final class PendingTx {
 		this.firstSeenAt = firstSeenAt;
 		this.firstMissAt = firstMissAt;
 		this.broadcastHost = broadcastHost;
+		boolean recorded = amountSat >= 0 && feeSat >= 0;
+		this.amountSat = recorded ? amountSat : -1L;
+		this.feeSat = recorded ? feeSat : -1L;
 	}
 
 	private PendingTx copy(String newState, int newMisses, long newFirstMissAt,
@@ -93,14 +109,25 @@ public final class PendingTx {
 				newState, createdAt, netSat, silent,
 				new ArrayList<>(inputScripts), newMisses, newLastMissAt,
 				newSpendHeight, newAbandoned, newFirstSeenAt, newFirstMissAt,
-				broadcastHost);
+				broadcastHost, amountSat, feeSat);
 	}
 
 	public PendingTx withHost(String host) {
 		return new PendingTx(id, txid, rawHex, new ArrayList<>(outpoints),
 				state, createdAt, netSat, silent, new ArrayList<>(inputScripts),
 				misses, lastMissAt, spendHeight, abandoned, firstSeenAt,
-				firstMissAt, host);
+				firstMissAt, host, amountSat, feeSat);
+	}
+
+	public PendingTx paying(long amount, long fee) {
+		return new PendingTx(id, txid, rawHex, new ArrayList<>(outpoints),
+				state, createdAt, netSat, silent, new ArrayList<>(inputScripts),
+				misses, lastMissAt, spendHeight, abandoned, firstSeenAt,
+				firstMissAt, broadcastHost, amount, fee);
+	}
+
+	public boolean paymentRecorded() {
+		return amountSat >= 0 && feeSat >= 0;
 	}
 
 	public PendingTx withState(String newState) {

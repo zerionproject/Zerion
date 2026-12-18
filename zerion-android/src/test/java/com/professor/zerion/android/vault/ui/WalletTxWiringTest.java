@@ -71,6 +71,7 @@ public class WalletTxWiringTest {
 		String btc = read("VaultWalletFragment.java");
 		String btcDetails = body(btc,
 				"private void showTxDetailDialog(String txid)");
+		assertTrue(btcDetails.contains("txScreens.showDetails(screen);"));
 		assertTrue(btcDetails.contains("track(screen.dialog).show();"));
 		assertTrue(btcDetails.contains(
 				"return isAdded() && viewModel.walletSessionValid();"));
@@ -84,6 +85,8 @@ public class WalletTxWiringTest {
 		String xmrDetails = body(xmr,
 				"private void showTxDetails(String txid)");
 		assertTrue(xmrDetails.contains("trackedDialogs.add(screen.dialog);"));
+		assertTrue(xmrDetails.contains("screen.whenClosed("
+				+ "() -> trackedDialogs.remove(screen.dialog));"));
 		assertTrue(xmrDetails.contains("return sessionLive();"));
 		String xmrSent = body(xmr, "private void showSendResult(");
 		assertTrue(xmrSent.contains("swapSendDialog(screen.dialog);"));
@@ -97,6 +100,108 @@ public class WalletTxWiringTest {
 				"private void showResult(EthViewModel.Sent s)");
 		assertTrue(ethSent.contains("track(screen.dialog).show();"));
 		assertTrue(ethSent.contains("return isAdded() && walletOpen();"));
+	}
+
+	@Test
+	public void everyWalletClosesItsOpenScreensFirstWhenItIsNoLongerLive()
+			throws Exception {
+		String[][] refresh = {
+				{"VaultWalletFragment.java", "private void refreshTxScreen()",
+						"txScreens.closeUnlessLive("
+								+ "viewModel.walletSessionValid())"},
+				{"XmrWalletDetailFragment.java",
+						"private void refreshTxScreen(",
+						"txScreens.closeUnlessLive(sessionLive())"},
+				{"EthWalletDetailFragment.java",
+						"private void refreshTxScreen()",
+						"txScreens.closeUnlessLive(walletOpen())"}};
+		for (String[] r : refresh) {
+			String code = read(r[0]);
+			String body = body(code, r[1]);
+			int close = body.indexOf(r[2]);
+			int look = body.indexOf("txScreens.details()");
+			assertTrue(r[0], close >= 0 && look > close);
+			assertEquals(r[0], 1, count(code, "txScreens.showDetails(screen);"));
+			assertEquals(r[0], 1, count(code, "txScreens.showSent(screen,"));
+			assertEquals(r[0], 1, count(code, "txScreens.forget();"));
+			assertFalse(r[0], code.contains("WalletTxDetailScreen txScreen;"));
+		}
+		String btc = read("VaultWalletFragment.java");
+		assertTrue(btc.contains("txScreens.showSent(screen, this::finishSend);"));
+		String btcGone = body(btc, "public void onDestroyView()");
+		assertTrue(btcGone.contains("txScreens.forget();"));
+		assertTrue(btcGone.contains("shownHistory = null;"));
+		String xmr = read("XmrWalletDetailFragment.java");
+		assertTrue(xmr.contains("txScreens.showSent(screen, this::finishSend);"));
+		assertTrue(body(xmr, "public void onDestroyView()")
+				.contains("txScreens.forget();"));
+		assertTrue(body(read("EthWalletDetailFragment.java"),
+				"private void closeAll()").contains("txScreens.forget();"));
+	}
+
+	@Test
+	public void speedUpAndCancelAlwaysReachTheWallet() throws Exception {
+		String details = body(read("EthWalletDetailFragment.java"),
+				"private void showTxDetails(String key)");
+		assertTrue(details.contains("EthTxViews.act(action, shown,"));
+		assertFalse(details.contains("replaceable"));
+		assertFalse(details.contains("shownRow(shown.key)"));
+		assertEquals(1, count(details,
+				"viewModel.prepareSpeedUp(walletId, hash);"));
+		assertEquals(1, count(details,
+				"viewModel.prepareCancel(walletId, hash);"));
+		assertEquals(2, count(details, "if (reviewBusy()) return;"));
+	}
+
+	@Test
+	public void theDateAndFeeWordsAreUsedForTheirOwnRowsOnly() throws Exception {
+		for (String name : WALLETS) {
+			String code = read(name);
+			assertFalse(name, code.contains("R.string.wtx_not_known_yet"));
+			assertFalse(name, code.contains("R.string.wtx_fee_unknown"));
+		}
+		for (String name : new String[] {"BtcTxViews.java", "XmrTxViews.java",
+				"EthTxViews.java"}) {
+			String code = read(name).replaceAll("\\s+", " ");
+			int dates = count(code, "R.string.wtx_not_known_yet");
+			assertTrue(name, dates >= 1);
+			assertFalse(name, code.contains(
+					"b.txidNote(ctx.getString(R.string.wtx_not_known_yet"));
+			assertFalse(name, code.contains(
+					"b.amount(ctx.getString(R.string.wtx_fee_unknown"));
+			assertEquals(name, count(code, "R.string.wtx_fee_unknown"),
+					count(code, "b.fee(ctx.getString(R.string.wtx_fee_unknown"));
+		}
+		String btc = read("BtcTxViews.java");
+		assertTrue(body(btc, "private static void date(")
+				.contains("R.string.wtx_not_known_yet"));
+		assertEquals(1, count(btc, "R.string.wtx_not_known_yet"));
+		String eth = read("EthTxViews.java");
+		assertEquals(1, count(eth, "R.string.wtx_not_known_yet"));
+		assertTrue(body(eth, "private static void date(")
+				.contains("R.string.wtx_not_known_yet"));
+		assertEquals(1, count(eth, "R.string.wtx_txid_not_known_yet"));
+		String xmr = read("XmrTxViews.java");
+		assertEquals(1, count(xmr, "R.string.wtx_not_known_yet"));
+		assertTrue(xmr.replaceAll("\\s+", " ").contains("b.date(tx.timestamp"
+				+ " > 0 ? WalletTxView.dateTime(tx.timestamp * 1000L)"
+				+ " : ctx.getString(R.string.wtx_not_known_yet));"));
+	}
+
+	@Test
+	public void theBitcoinDateLoadIsBoundToTheSessionItBelongsTo()
+			throws Exception {
+		String vm = read("VaultViewModel.java");
+		String note = body(vm, "private void noteTxTimes(BtcWallet w,");
+		int taken = note.indexOf("long at = btcDates.generation();");
+		int checked = note.indexOf("openBtc != w");
+		int loaded = note.indexOf("btcDates.load(at,");
+		assertTrue(taken >= 0 && checked > taken && loaded > checked);
+		assertTrue(note.contains("publishBtcDates(at);"));
+		String publish = body(vm, "private void publishBtcDates(long at)");
+		assertTrue(publish.contains("btcDates.generation() != at"));
+		assertTrue(publish.contains(
+				"btcTxDates.postValue(WalletTxDates.NONE);"));
 	}
 
 	@Test

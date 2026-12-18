@@ -664,6 +664,38 @@ public class EthIncomingRowsTest {
 	}
 
 	@Test
+	public void twoTransfersOfOneTokenInOneTransactionKeepTheirOwnLogIndex()
+			throws Exception {
+		EthFixture f = started();
+		byte[] hash = EthJournalTest.hash(41);
+		f.source.logs.add(FakeChainSource.transferLog(EthTokens.DAI, OTHER,
+				OWN, n(10), hash, 3, 1002));
+		f.source.logs.add(FakeChainSource.transferLog(EthTokens.DAI, OTHER,
+				OWN, n(20), hash, 4, 1002));
+		f.source.tokenBalanceFrom(EthTokens.DAI, OWN, 1002, n(130));
+		for (long head : new long[] {1003, 1015, 1030, 1100}) {
+			cycle(f, head);
+			List<EthWallet.HistoryRow> withHash = new ArrayList<>();
+			for (EthWallet.HistoryRow r : incoming(f.wallet)) {
+				if (r.txHash() != null) withHash.add(r);
+			}
+			if (withHash.isEmpty()) continue;
+			assertEquals(2, withHash.size());
+			long small = withHash.get(0).amount.equals(n(10))
+					? withHash.get(0).logIndex : withHash.get(1).logIndex;
+			long large = withHash.get(0).amount.equals(n(20))
+					? withHash.get(0).logIndex : withHash.get(1).logIndex;
+			assertEquals(3L, small);
+			assertEquals(4L, large);
+		}
+		List<EthWallet.HistoryRow> in = incoming(f.wallet);
+		assertEquals(2, in.size());
+		assertNotNull(in.get(0).txHash());
+		assertNotNull(in.get(1).txHash());
+		assertTrue(in.get(0).logIndex != in.get(1).logIndex);
+	}
+
+	@Test
 	public void entriesDroppedForSpaceNeverCreateAPlainRow() throws Exception {
 		assertEquals(BigInteger.ZERO, plainAfterMoreTransfersThanFit(0));
 		assertEquals(n(7), plainAfterMoreTransfersThanFit(7));
