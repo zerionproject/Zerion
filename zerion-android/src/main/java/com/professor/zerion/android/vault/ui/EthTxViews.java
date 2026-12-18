@@ -121,14 +121,12 @@ final class EthTxViews {
 
 	private static void date(Context ctx, WalletTxView.Builder b,
 			EthWallet.HistoryRow r, WalletTxDates dates, boolean own) {
-		if (own) {
-			b.date(r.createdAt > 0 ? WalletTxView.dateTime(r.createdAt)
-					: ctx.getString(R.string.wtx_not_known_yet));
-			return;
-		}
+		String recorded = own && r.createdAt > 0
+				? WalletTxView.dateTime(r.createdAt)
+				: ctx.getString(R.string.wtx_not_known_yet);
 		BigInteger block = r.block;
 		if (block == null || block.bitLength() > 62) {
-			b.date(ctx.getString(R.string.wtx_not_known_yet));
+			b.date(recorded);
 			return;
 		}
 		long number = block.longValue();
@@ -141,8 +139,8 @@ final class EthTxViews {
 			return;
 		}
 		b.dateBlock(number);
-		b.date(ctx.getString(dates.reading(number)
-				? R.string.wtx_date_reading : R.string.wtx_not_known_yet));
+		b.date(dates.reading(number)
+				? ctx.getString(R.string.wtx_date_reading) : recorded);
 	}
 
 	private static void fee(Context ctx, WalletTxView.Builder b,

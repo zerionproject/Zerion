@@ -421,6 +421,18 @@ public class WalletTxMappingTest {
 		assertEquals(text(R.string.eth_state_confirmed), v.status);
 		assertEquals(WalletTxView.Tone.GOOD, v.statusTone);
 		assertEquals("101", v.confirmations);
+		assertEquals(900L, v.dateBlock);
+		assertEquals(WalletTxView.dateTime(NOW - 90_000L), v.date);
+		WalletTxView dated = EthTxViews.of(ctx,
+				own(EthJournal.State.CONFIRMED).feePaid(paid).block(900)
+						.head(1000).build(), blockAt(900, 1_700_000_000L));
+		assertEquals(WalletTxView.dateTime(1_700_000_000_000L), dated.date);
+		assertEquals(-1L, dated.dateBlock);
+		WalletTxDates.Tracker reading = new WalletTxDates.Tracker();
+		assertTrue(reading.begin(900));
+		assertEquals(text(R.string.wtx_date_reading), EthTxViews.of(ctx,
+				own(EthJournal.State.CONFIRMED).feePaid(paid).block(900)
+						.head(1000).build(), reading.snapshot()).date);
 		WalletTxView token = eth(own(EthJournal.State.FINAL).feePaid(paid)
 				.asset(WalletBalanceCache.Asset.USDT)
 				.amount(BigInteger.valueOf(7_000_000)));

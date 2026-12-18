@@ -66,6 +66,14 @@ public class WalletTxListTest {
 		return out;
 	}
 
+	private static int pendingCount(List<WalletTxList.Item> items) {
+		int n = 0;
+		for (WalletTxList.Item i : items) {
+			if (i.pending) n++;
+		}
+		return n;
+	}
+
 	private static String text(View row, int id) {
 		return ((TextView) row.findViewById(id)).getText().toString();
 	}
@@ -87,7 +95,7 @@ public class WalletTxListTest {
 		List<WalletTxList.Item> items = Arrays.asList(
 				btc(a, A, 800000, 5000, opened), btc(a, B, 0, 7000, opened),
 				btc(a, C, 0, -9000, opened));
-		assertEquals(2, WalletTxList.pendingCount(items));
+		assertEquals(2, pendingCount(items));
 		assertEquals(3, WalletTxList.render(a, box, items));
 		assertEquals(Arrays.asList(WalletTxList.TAG_PENDING_HEADING,
 				WalletTxList.TAG_PENDING_ROW, WalletTxList.TAG_PENDING_ROW,
@@ -183,7 +191,7 @@ public class WalletTxListTest {
 				WalletTxList.Item.of(XmrTxViews.of(a,
 						XmrTxInfo.pendingOutgoing(C, 1_000_000_000_000L,
 								40_000_000L, 1_700_000_000L, true)), none));
-		assertEquals(2, WalletTxList.pendingCount(xmr));
+		assertEquals(2, pendingCount(xmr));
 		EthWallet.HistoryRow confirming = new EthUiProbe.Row().amount(ETH)
 				.hash(new byte[32]).block(996).head(1000).confirming()
 				.build();
@@ -203,7 +211,7 @@ public class WalletTxListTest {
 		}
 		eth.add(WalletTxList.Item.notice(
 				a.getString(R.string.eth_history_gap), "1 to 2"));
-		assertEquals(2, WalletTxList.pendingCount(eth));
+		assertEquals(2, pendingCount(eth));
 		LinearLayout box = box(a);
 		WalletTxList.render(a, box, eth);
 		assertEquals(Arrays.asList(WalletTxList.TAG_PENDING_HEADING,

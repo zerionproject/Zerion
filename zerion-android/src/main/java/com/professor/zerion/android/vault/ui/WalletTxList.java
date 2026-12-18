@@ -75,14 +75,6 @@ final class WalletTxList {
 	private WalletTxList() {
 	}
 
-	static int pendingCount(List<Item> items) {
-		int n = 0;
-		for (Item i : items) {
-			if (i.pending) n++;
-		}
-		return n;
-	}
-
 	static int render(Context ctx, LinearLayout box, List<Item> items) {
 		box.removeAllViews();
 		List<Item> pending = new ArrayList<>();

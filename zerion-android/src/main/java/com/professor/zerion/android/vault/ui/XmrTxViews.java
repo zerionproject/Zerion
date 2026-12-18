@@ -26,10 +26,6 @@ final class XmrTxViews {
 		return whole + "." + f + " XMR";
 	}
 
-	static boolean pending(XmrTxInfo tx) {
-		return !tx.failed && (tx.pending || tx.uncertain);
-	}
-
 	static WalletTxView of(Context ctx, XmrTxInfo tx) {
 		boolean received = tx.direction == XmrTxInfo.Direction.IN;
 		String amount = amount(tx.amountAtomic);
