@@ -343,4 +343,14 @@ public class XmrViewModel extends AndroidViewModel {
 	public String openWalletId() {
 		return manager.openWalletId();
 	}
+
+	public boolean walletOpen(String walletId) {
+		return manager.sectionOpen() && manager.walletOpen(walletId);
+	}
+
+	@Override
+	protected void onCleared() {
+		manager.closeSession();
+		super.onCleared();
+	}
 }

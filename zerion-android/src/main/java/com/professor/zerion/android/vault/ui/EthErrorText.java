@@ -114,6 +114,8 @@ final class EthErrorText {
 				return R.string.eth_error_migration_pending;
 			case UNMINED_BEFORE_SWAP:
 				return R.string.eth_swap_error_pending;
+			case OPEN_AGAIN:
+				return R.string.wpw_eth_open_again;
 			default:
 				return R.string.eth_error_generic;
 		}

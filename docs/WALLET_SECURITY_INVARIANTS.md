@@ -138,20 +138,24 @@ release blocker, not a refactor.
    re-activated after a rescan. Over-reservation (showing less) is acceptable;
    under-reservation is not.
 
-4. **A same-seed external spend is reconciled before its funds are shown as
-   spendable.** A view-only wallet cannot compute key images, so an output that a
+4. **A same-seed external spend is reconciled before its funds can be spent, at
+   the latest at the next send.** A view-only wallet cannot compute key images, so an output that a
    different wallet holding the same seed has spent stays unspent in the view
    cache. Zerion reconciles this with the supported wallet2 mechanism: the
    background wallet records the spending transaction as a plausible spend in the
-   background cache, and whenever the wallet password is supplied (on a
-   password-gated wallet open, and in the shipped flow on every send, whose
-   spend session is the spend wallet) the spend wallet is opened locally, which runs wallet2
+   background cache, and whenever the spend wallet is opened with the wallet
+   password (on every send, whose spend session is the spend wallet, and on a
+   password open that has to build or migrate the view files) wallet2 runs
    `process_background_cache_on_open` to replay that plausible spend with the
    spend key present, resolve its key image and mark the output spent; the store
    regenerates the background cache with the spent flag, so the reopened view
-   excludes it. This is local (no daemon) and transient (the spend key is wiped
+   excludes it. The ordinary open of a wallet whose view files exist only checks
+   the wallet password against the sealed recovery phrase and opens the view
+   wallet; it does not open the spend wallet, so between two sends the displayed
+   balance can still count an output that another wallet with the same seed has
+   spent. This is local (no daemon) and transient (the spend key is wiped
    immediately after), so Store-1 holds. It is best-effort and fail-safe: on any
-   failure the displayed balance is never increased and the next entry retries.
+   failure the displayed balance is never increased and the next send retries.
    The reconciliation also converges any own send the spend wallet now reports as
    outgoing, so the same debit is never subtracted twice, and it re-runs after a
    rescan (the plausible spend is re-scanned and re-reconciled), so a spent

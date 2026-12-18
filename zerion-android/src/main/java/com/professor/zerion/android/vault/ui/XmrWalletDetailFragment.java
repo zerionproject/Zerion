@@ -70,6 +70,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private LinearLayout historyContainer;
 	private TextView historyEmpty;
 
+	private boolean leaving;
+	private boolean phraseShown;
 	private boolean synced = false;
 	private long unlockedAtomic = 0;
 	private int priority = 0;
@@ -136,7 +138,21 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			viewModel.closeSession();
 			vault.resetMoneroSession();
 			showNextFragment(VaultDashboardFragment.newInstance());
+		} else if (!viewModel.walletOpen(walletId)) {
+			returnToList();
 		}
+	}
+
+	private void askReceive() {
+		if (viewModel.walletOpen(walletId)) {
+			viewModel.showReceiveAddress(walletId);
+		} else {
+			returnToList();
+		}
+	}
+
+	private void closeWallet() {
+		if (viewModel.walletOpen(walletId)) viewModel.closeSession();
 	}
 
 	@Override
@@ -234,7 +250,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 		v.findViewById(R.id.xmr_back).setOnClickListener(x -> onBack());
 		v.findViewById(R.id.xmr_btn_receive).setOnClickListener(
-				x -> viewModel.showReceiveAddress(walletId));
+				x -> askReceive());
 		View sendBtn = v.findViewById(R.id.xmr_btn_send);
 		sendBtn.setAlpha(1f);
 		sendBtn.setOnClickListener(x -> openSendForm());
@@ -247,6 +263,16 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		showNetwork();
 		backupNotice.setOnClickListener(x -> showRecovery());
 
+		leaving = false;
+		phraseShown = false;
+		requireActivity().getOnBackPressedDispatcher().addCallback(
+				getViewLifecycleOwner(),
+				new androidx.activity.OnBackPressedCallback(true) {
+					@Override
+					public void handleOnBackPressed() {
+						returnToList();
+					}
+				});
 		observe();
 		viewModel.loadHistory(walletId);
 		viewModel.loadReceiveList(walletId);
@@ -269,6 +295,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		viewModel.getSeedReveal().observe(getViewLifecycleOwner(), ev -> {
 			String id = ev == null ? null : ev.getIfNotHandled();
 			if (id != null && id.equals(walletId)) {
+				phraseShown = true;
 				showNextFragment(XmrRecoveryPhraseFragment.newInstance(
 						walletId, walletName, false));
 			}
@@ -313,7 +340,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			com.professor.zerion.android.vault.wallet.xmr.XmrError e) {
 		switch (e) {
 			case WRONG_PASSWORD:
-				return getString(R.string.wallet_wrong_password);
+				return WalletSecretText.walletWrong(requireContext(),
+						walletName);
 			case SESSION_INVALIDATED:
 				return getString(R.string.wallet_offline);
 			case BUSY:
@@ -768,7 +796,10 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		final TextInputLayout til = v.findViewById(R.id.review_til_password);
 		final TextInputEditText pw = v.findViewById(R.id.review_password);
 		pw.setSaveEnabled(false);
-		if (wrongPassword) til.setError(getString(R.string.wallet_wrong_password));
+		if (wrongPassword) {
+			til.setError(WalletSecretText.walletWrong(requireContext(),
+					walletName));
+		}
 		pw.addTextChangedListener(new android.text.TextWatcher() {
 			public void beforeTextChanged(CharSequence s, int a, int b, int c) {
 			}
@@ -1253,7 +1284,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private String sendMessageFor(XmrError e) {
 		switch (e) {
 			case WRONG_PASSWORD:
-				return getString(R.string.wallet_wrong_password);
+				return WalletSecretText.walletWrong(requireContext(),
+						walletName);
 			case SPEND_QUARANTINED:
 				return getString(R.string.wallet_xmr_send_quarantine);
 			case NODE_UNREACHABLE:
@@ -1618,6 +1650,10 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 	@Override
 	public void onDestroyView() {
+		if (!leaving && !phraseShown
+				&& !requireActivity().isChangingConfigurations()) {
+			closeWallet();
+		}
 		dropSendPassword();
 		if (sendFlowActive) {
 			sendFlowActive = false;
@@ -1636,8 +1672,11 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 	private void returnToList() {
 		if (!isAdded()) return;
+		closeWallet();
 		androidx.fragment.app.FragmentManager fm =
 				requireActivity().getSupportFragmentManager();
+		if (leaving || fm.isStateSaved()) return;
+		leaving = true;
 		if (fm.getBackStackEntryCount() > 0) {
 			fm.popBackStack();
 		} else {

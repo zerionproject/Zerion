@@ -131,6 +131,17 @@ public class EthViewModel extends AndroidViewModel {
 		}
 	}
 
+	static final class Receive {
+
+		final String walletId;
+		final EthAddress address;
+
+		Receive(String walletId, EthAddress address) {
+			this.walletId = walletId;
+			this.address = address;
+		}
+	}
+
 	static final class Confirm {
 
 		final EthWalletException.Reason reason;
@@ -265,7 +276,7 @@ public class EthViewModel extends AndroidViewModel {
 	private final MutableLiveData<EthBalances> balances = new MutableLiveData<>();
 	private final MutableLiveData<List<EthWallet.HistoryRow>> history =
 			new MutableLiveData<>();
-	private final MutableLiveData<Event<EthAddress>> receive =
+	private final MutableLiveData<Event<Receive>> receive =
 			new MutableLiveData<>();
 	private final MutableLiveData<Event<EthSendPlan>> plan =
 			new MutableLiveData<>();
@@ -405,7 +416,7 @@ public class EthViewModel extends AndroidViewModel {
 		txDates.postValue(WalletTxDates.NONE);
 	}
 
-	LiveData<Event<EthAddress>> getReceive() {
+	LiveData<Event<Receive>> getReceive() {
 		return receive;
 	}
 
@@ -884,19 +895,37 @@ public class EthViewModel extends AndroidViewModel {
 							EthWalletException.Reason.SESSION_INVALIDATED);
 				}
 				openId = walletId;
+				shownAssets.postValue(shown);
+				balances.postValue(b);
+				history.postValue(h);
+				opened.postValue(new Event<>(walletId));
 			}
-			shownAssets.postValue(shown);
-			balances.postValue(b);
-			history.postValue(h);
 			publishFiat();
-			opened.postValue(new Event<>(walletId));
 		}, password == null, password);
 	}
 
 	void close() {
-		openId = null;
+		forgetOpen();
+		run(() -> {
+			try {
+				manager.close();
+			} finally {
+				forgetOpen();
+			}
+		}, false);
+	}
+
+	private void forgetOpen() {
+		synchronized (state) {
+			openId = null;
+			opened.postValue(null);
+			shownAssets.postValue(null);
+			balances.postValue(null);
+			history.postValue(null);
+			receive.postValue(null);
+			updating.postValue(false);
+		}
 		forgetDates();
-		run(manager::close, false);
 	}
 
 	void screenStarted(String walletId) {
@@ -1112,8 +1141,15 @@ public class EthViewModel extends AndroidViewModel {
 	}
 
 	void showReceive(String walletId) {
-		run(() -> receive.postValue(new Event<>(
-				manager.receiveAddress(walletId))), true);
+		run(() -> {
+			long epoch = lockEpoch.get();
+			EthAddress address = manager.receiveAddress(walletId);
+			synchronized (state) {
+				if (!showing(epoch, walletId)) return;
+				receive.postValue(new Event<>(new Receive(walletId,
+						address)));
+			}
+		}, true);
 	}
 
 	void rename(String walletId, String name) {
@@ -1307,7 +1343,10 @@ public class EthViewModel extends AndroidViewModel {
 		vault.removeLockListener(lockHook);
 		wipeSecrets();
 		try {
-			executor.execute(manager::stopPolling);
+			executor.execute(() -> {
+				manager.stopPolling();
+				manager.close();
+			});
 		} catch (RejectedExecutionException ignored) {
 		}
 		if (ownExecutor != null) ownExecutor.shutdown();

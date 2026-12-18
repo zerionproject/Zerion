@@ -576,7 +576,7 @@ public final class XmrWalletManager
 			return;
 		}
 		try {
-			activateBackgroundSession(walletId, epoch);
+			activateBackgroundSession(walletId, epoch, false);
 		} catch (Throwable reopenFailed) {
 		}
 	}
@@ -1473,7 +1473,7 @@ public final class XmrWalletManager
 
 	public void newReceiveAddress(String walletId) {
 		cryptoExecutor.execute(() -> {
-			if (sectionRefused()) return;
+			if (receiveRefused(walletId)) return;
 			try {
 				XmrSubaddressLedger ledger = new XmrSubaddressLedger(
 						new XmrReceiveJsonStore(walletStore, walletId));
@@ -1521,6 +1521,7 @@ public final class XmrWalletManager
 	public void loadReceiveList(String walletId) {
 		cryptoExecutor.execute(() -> {
 			if (!sectionGate.getAsBoolean()) return;
+			if (!walletOpenChecked(walletId)) return;
 			try {
 				XmrSubaddressLedger ledger = new XmrSubaddressLedger(
 						new XmrReceiveJsonStore(walletStore, walletId));
@@ -1541,6 +1542,7 @@ public final class XmrWalletManager
 			@Nullable String label) {
 		cryptoExecutor.execute(() -> {
 			if (!sectionGate.getAsBoolean()) return;
+			if (!walletOpenChecked(walletId)) return;
 			try {
 				new XmrSubaddressLedger(new XmrReceiveJsonStore(walletStore,
 						walletId)).setLabel(index, label);
@@ -1554,7 +1556,7 @@ public final class XmrWalletManager
 			@Nullable String label,
 			java.util.function.Consumer<Boolean> done) {
 		cryptoExecutor.execute(() -> {
-			if (!sectionGate.getAsBoolean()) {
+			if (!sectionGate.getAsBoolean() || !walletOpenChecked(walletId)) {
 				done.accept(false);
 				return;
 			}
@@ -1573,7 +1575,7 @@ public final class XmrWalletManager
 
 	public void showReceiveAddress(String walletId) {
 		cryptoExecutor.execute(() -> {
-			if (sectionRefused()) return;
+			if (receiveRefused(walletId)) return;
 			try {
 				XmrSubaddressLedger ledger = new XmrSubaddressLedger(
 						new XmrReceiveJsonStore(walletStore, walletId));
@@ -1931,6 +1933,11 @@ public final class XmrWalletManager
 
 	private void activateBackgroundSession(String walletId, long epoch)
 			throws XmrError.XmrException {
+		activateBackgroundSession(walletId, epoch, true);
+	}
+
+	private void activateBackgroundSession(String walletId, long epoch,
+			boolean announce) throws XmrError.XmrException {
 		File dir = liveDir(walletId);
 		char[] bgPw = loadBackgroundPassword(walletId);
 		if (bgPw == null) {
@@ -1965,7 +1972,7 @@ public final class XmrWalletManager
 
 		pendingSends = readPendingSends(walletId);
 		ensureReceivePool(s, walletId);
-		sessionOpened.postValue(new Event<>(walletId));
+		if (announce) sessionOpened.postValue(new Event<>(walletId));
 		try {
 			publishHistoryWithOverlay(s.history());
 		} catch (Throwable ignored) {
@@ -2021,7 +2028,7 @@ public final class XmrWalletManager
 			return ok;
 		}
 		try {
-			activateBackgroundSession(id, epoch);
+			activateBackgroundSession(id, epoch, false);
 		} catch (Throwable reopenFailed) {
 			return ok;
 		}
@@ -2363,6 +2370,22 @@ public final class XmrWalletManager
 		return isSessionValid() ? openWalletId : null;
 	}
 
+	public boolean walletOpen(String walletId) {
+		return walletId.equals(openWalletId)
+				&& !vaultManager.isLockedNow()
+				&& sessionEpoch == vaultManager.getLockGeneration();
+	}
+
+	private boolean walletOpenChecked(String walletId) {
+		return walletId.equals(openWalletId)
+				&& vaultManager.isUnlocked()
+				&& sessionEpoch == vaultManager.getLockGeneration();
+	}
+
+	private boolean receiveRefused(String walletId) {
+		return sectionRefused() || !walletOpenChecked(walletId);
+	}
+
 	public long currentSessionEpoch() {
 		return isSessionValid() ? sessionEpoch : -1;
 	}
@@ -2397,6 +2420,7 @@ public final class XmrWalletManager
 	}
 
 	public void closeSession() {
+		sessionOpened.postValue(null);
 		syncManager.stop();
 		invalidateSendFlow();
 		sessionExecutor.execute(() -> {
@@ -2488,6 +2512,7 @@ public final class XmrWalletManager
 	}
 
 	private void sectionClosed() {
+		sessionOpened.postValue(null);
 		wipePendingSeed();
 		invalidateSendFlow();
 		Object run = syncManager.activeRun();
@@ -2499,6 +2524,7 @@ public final class XmrWalletManager
 	}
 
 	private void invalidateSession() {
+		sessionOpened.postValue(null);
 		wipePendingSeed();
 		nodeVersion.incrementAndGet();
 		nodeConfig = null;
@@ -2519,6 +2545,7 @@ public final class XmrWalletManager
 		openWorkDir = null;
 		openWalletId = null;
 		sessionEpoch = -1;
+		sessionOpened.postValue(null);
 		pendingSends = java.util.Collections.emptyList();
 		if (s != null) {
 			try {

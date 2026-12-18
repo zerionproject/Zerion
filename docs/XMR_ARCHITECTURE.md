@@ -54,13 +54,30 @@ which is why a rescan can discard and rebuild it without risk.
 The ordinary wallet view runs against the **background (view-only) wallet**:
 opening a wallet for viewing (`openWalletForView`) and the sync loop
 (`XmrSyncManager`) use `w.background`, so day-to-day balance and history display
-never bring the spend key into memory. The background wallet is opened with the
-vault-tier credential and requires no wallet-password prompt.
+never bring the spend key into memory. The background wallet file is opened with
+the vault-tier credential. The wallet list asks for the wallet password before
+it opens a wallet (every wallet has one: create and import refuse an empty
+password): the app checks the password by decrypting the sealed recovery
+phrase, wipes the phrase at once and then opens only the background wallet. The
+spend wallet is not opened for this. The prompt is a gate in the app, not a
+second layer of encryption on the view files: the view files open with the
+vault-tier credential, and the vault home row shows the balance last seen in a
+synced open wallet, which is kept in the vault, without the wallet password.
+
+The list shows a wallet screen only for an open that this list asked for. A
+send announces no open, and the announced open is forgotten when the session
+closes, when the Monero wallets are locked and when the vault locks, so an
+earlier announcement cannot show a wallet screen later. Leaving the wallet
+screen by the back arrow, by system back or because the screen is removed closes
+the view session and stops the sync loop; a screen rotation and showing the
+recovery phrase from that screen do not. The receive address and the receive
+list are served only while the session of that wallet is open
+(`XmrWalletManager.walletOpen`).
 
 A **transient spend session** is opened only when the user sends. It opens the
 spend wallet `w` with the wallet-password-derived key, builds and relays exactly
-one transaction, and is closed immediately. The wallet password is required only
-for this operation.
+one transaction, and is closed immediately. The spend wallet is opened only for
+this operation and for the local reconciliation described below.
 
 On vault lock, the session is invalidated: the sync loop is stopped, the pending
 recovery-phrase hand-off is wiped, any in-flight send authorization is
@@ -120,11 +137,17 @@ mechanism rather than a parallel representation:
   transaction that spends one of its outputs (matched by global output index,
   not key image) as a *plausible spend* in the background cache
   (`m_background_sync_data`), and the periodic cache store persists it.
-- On every wallet entry, once the wallet password is supplied,
-  `reconcileExternalSpends` opens the spend wallet locally with no view session
-  holding the cache. Opening it runs wallet2
+- The replay runs whenever the spend wallet is opened with the wallet password.
+  That is on every send, where the spend session opened for the send runs it
+  before the transaction is built (`reconcileExternalSpendsOn`), and on a
+  password open that has to build or migrate the view files
+  (`reconcileExternalSpends`, with no view session holding the cache). The
+  ordinary open of a wallet whose view files exist checks the wallet password
+  against the sealed recovery phrase and opens only the view wallet: it does not
+  open the spend wallet and does not run the replay. Opening the spend wallet
+  runs wallet2
   `process_background_cache_on_open`, which replays those plausible spends with
-  the spend key present, resolves each real key image and marks the
+  the spend key present, resolves each key image and marks the
   externally-spent outputs spent. Storing the spend wallet regenerates
   `w.background` carrying the spent flags (a store on the CustomPassword main
   wallet updates the background cache), so the reopened view excludes them.
@@ -133,7 +156,7 @@ mechanism rather than a parallel representation:
   password derived from the wallet password. Store-1 holds — vault-tier access
   alone still cannot open the spend wallet. The step is best-effort: on any
   failure the cache is left unchanged and the displayed balance is never
-  increased, and the next entry retries.
+  increased, and the next send retries.
 - The same store also incorporates any of Zerion's own sends the view has since
   scanned, so every pending send the reopened spend wallet authoritatively
   reports as outgoing is converged there. Its reservation is released exactly
@@ -144,7 +167,7 @@ mechanism rather than a parallel representation:
 - Correctness across a rescan: a rescan rebuilds the cache from the seed and
   re-activates every reservation (`deconvergePendingSends`); the background
   wallet re-scans the external spend and re-records the plausible spend, and the
-  next entry re-reconciles it, so no stale spent-state can outlive a rebuild and
+  next send re-reconciles it, so no stale spent-state can outlive a rebuild and
   no already-spent output reappears as spendable.
 - The daemon-based alternative (`export_key_images` on the spend wallet →
   `import_key_images` with `check_spent`, which queries `/is_key_image_spent`)

@@ -165,7 +165,8 @@ public class EthWalletManagerTest {
 		unlock();
 		String id = manager.create("main", EthFakeStore.WORDS.toCharArray(),
 				password == null ? null : password.toCharArray());
-		manager.open(id);
+		manager.openChecked(id,
+				password == null ? null : password.toCharArray());
 		return id;
 	}
 
@@ -735,7 +736,7 @@ public class EthWalletManagerTest {
 		reason(EthWalletException.Reason.SESSION_INVALIDATED,
 				() -> manager.balances(id));
 		assertNotNull(store.loadMnemonicChars(newId, "new".toCharArray()));
-		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+		reason(EthWalletException.Reason.OPEN_AGAIN,
 				() -> manager.receiveAddress(newId));
 		manager.close();
 		manager.openChecked(newId, "new".toCharArray());
@@ -875,7 +876,7 @@ public class EthWalletManagerTest {
 			assertTrue(key, key.startsWith("_") || key.equals(id));
 		}
 		assertNotNull(store.loadMnemonicChars(id, password.toCharArray()));
-		assertNotNull(manager.open(id));
+		assertNotNull(manager.openChecked(id, password.toCharArray()));
 	}
 
 	@Test
@@ -895,7 +896,7 @@ public class EthWalletManagerTest {
 		m.setupCredential("PIN", PIN.toCharArray());
 		assertTrue(m.unlockSection(PIN.toCharArray()));
 		String id = m.create("main", EthFakeStore.WORDS.toCharArray(), null);
-		m.open(id);
+		m.openChecked(id, null);
 		List<String> polled = new ArrayList<>();
 		m.startPolling(id, (w, bal) -> polled.add(w));
 		long before = memory.lastActivityTime;
@@ -1039,7 +1040,7 @@ public class EthWalletManagerTest {
 		assertEquals(1, store.wallets.size());
 		assertEquals(newId, store.wallets.get(0).id);
 		reason(EthWalletException.Reason.MIGRATION_PENDING,
-				() -> manager.open(newId));
+				() -> manager.openChecked(newId, "newpass".toCharArray()));
 		store.failRemove.clear();
 		assertOnly(newId, "newpass");
 		resetHooks();
@@ -1088,9 +1089,9 @@ public class EthWalletManagerTest {
 		assertEquals(id, listed.get(0).id);
 		String pendingTo = to;
 		reason(EthWalletException.Reason.MIGRATION_PENDING,
-				() -> manager.open(id));
+				() -> manager.openChecked(id, "oldpass".toCharArray()));
 		reason(EthWalletException.Reason.MIGRATION_PENDING,
-				() -> manager.open(pendingTo));
+				() -> manager.openChecked(pendingTo, "x".toCharArray()));
 		reason(EthWalletException.Reason.MIGRATION_PENDING,
 				() -> manager.delete(id, PIN.toCharArray(), null, true));
 		store.failDelete.clear();
@@ -1259,7 +1260,7 @@ public class EthWalletManagerTest {
 		wall.addAndGet(EthWalletManager.PRICE_EVERY_MS);
 		steps.run(1);
 		assertEquals(afterFirst, priceTags.size());
-		manager.open(second);
+		manager.openChecked(second, null);
 		manager.startPolling(second, (w, bal) -> { });
 		steps.run(steps.tasks.size() - 1);
 		assertTrue(priceTags.size() > afterFirst);
@@ -1267,7 +1268,7 @@ public class EthWalletManagerTest {
 			assertEquals(EthTorIsolation.price(second), priceTags.get(i));
 		}
 		int afterSecond = priceTags.size();
-		manager.open(first);
+		manager.openChecked(first, null);
 		manager.startPolling(first, (w, bal) -> { });
 		wall.addAndGet(EthWalletManager.PRICE_EVERY_MS / 2);
 		steps.run(steps.tasks.size() - 1);
@@ -1317,7 +1318,7 @@ public class EthWalletManagerTest {
 		vault.unlocked = true;
 		unlock();
 		assertEquals(EnumSet.of(USDT), manager.hiddenTokens(id));
-		manager.open(id);
+		manager.openChecked(id, "old".toCharArray());
 		assertNull(manager.balances(id).get(USDT));
 
 		String newId = manager.changePassword(id, "old".toCharArray(),
@@ -1362,7 +1363,7 @@ public class EthWalletManagerTest {
 		assertTrue(EthSettings.hiddenIn(null, id).isEmpty());
 		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, USDT),
 				manager.shownAssets(id));
-		manager.open(id);
+		manager.openChecked(id, null);
 		reason(EthWalletException.Reason.TOKEN_UNAVAILABLE,
 				() -> manager.prepare(id, new EthWallet.SendRequest(DAI,
 						EthFixture.DEST.toChecksumString(), BigInteger.ONE,
@@ -1458,7 +1459,7 @@ public class EthWalletManagerTest {
 		assertTrue(notOpen.hiddenUnknown);
 		assertEquals(BigInteger.valueOf(5000), notOpen.amounts.get(DAI));
 
-		m.open(id);
+		m.openChecked(id, "pw".toCharArray());
 		a.tokenBalance = BigInteger.valueOf(6000);
 		b.tokenBalance = BigInteger.valueOf(6000);
 		EthWalletManager.DeleteFunds fresh = m.fundsBeforeDelete(id);
@@ -1552,7 +1553,7 @@ public class EthWalletManagerTest {
 		assertNull(manager.openWalletId());
 		reason(EthWalletException.Reason.SESSION_INVALIDATED,
 				() -> manager.balances(id));
-		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+		reason(EthWalletException.Reason.OPEN_AGAIN,
 				() -> manager.receiveAddress(id));
 		assertTrue(manager.sectionUnlocked());
 		char[] good = "wallet-pw".toCharArray();
@@ -1575,18 +1576,34 @@ public class EthWalletManagerTest {
 	}
 
 	@Test
-	public void aWalletOpenedWithoutItsPasswordCannotShowReceive()
+	public void aWalletReopenedAfterAFailedPasswordChangeCannotShowReceive()
 			throws Exception {
 		String id = createLocked("wallet-pw");
-		manager.open(id);
+		manager.openChecked(id, "wallet-pw".toCharArray());
+		assertEquals(EthFixture.OWN, manager.receiveAddress(id));
+		resetHooks();
+		store.failSettingsAt = 0;
+		reason(EthWalletException.Reason.STORAGE_FAILED,
+				() -> manager.changePassword(id, "wallet-pw".toCharArray(),
+						"next-pw".toCharArray()));
+		resetHooks();
 		assertEquals(id, manager.openWalletId());
-		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+		assertNotNull(manager.balances(id));
+		assertTrue(manager.sectionUnlocked());
+		reason(EthWalletException.Reason.OPEN_AGAIN,
 				() -> manager.receiveAddress(id));
 		manager.openChecked(id, "wallet-pw".toCharArray());
 		assertEquals(EthFixture.OWN, manager.receiveAddress(id));
-		manager.open(id);
-		reason(EthWalletException.Reason.SESSION_INVALIDATED,
-				() -> manager.receiveAddress(id));
+	}
+
+	@Test
+	public void thePlainOpenIsNotPartOfTheManagerInterface() {
+		for (java.lang.reflect.Method m
+				: EthWalletManager.class.getDeclaredMethods()) {
+			if (!m.getName().equals("open")) continue;
+			assertTrue(m.toString(),
+					java.lang.reflect.Modifier.isPrivate(m.getModifiers()));
+		}
 	}
 
 	@Test
@@ -1595,11 +1612,11 @@ public class EthWalletManagerTest {
 		manager.openChecked(id, "wallet-pw".toCharArray());
 		manager.close();
 		assertNull(manager.openWalletId());
-		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+		reason(EthWalletException.Reason.OPEN_AGAIN,
 				() -> manager.receiveAddress(id));
 		reason(EthWalletException.Reason.WRONG_PASSWORD,
 				() -> manager.openChecked(id, "other".toCharArray()));
-		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+		reason(EthWalletException.Reason.OPEN_AGAIN,
 				() -> manager.receiveAddress(id));
 		manager.openChecked(id, "wallet-pw".toCharArray());
 		assertEquals(EthFixture.OWN, manager.receiveAddress(id));
@@ -1614,10 +1631,7 @@ public class EthWalletManagerTest {
 				() -> manager.receiveAddress(id));
 		assertTrue(manager.unlockSection(PIN.toCharArray()));
 		assertNull(manager.openWalletId());
-		reason(EthWalletException.Reason.SESSION_INVALIDATED,
-				() -> manager.receiveAddress(id));
-		manager.open(id);
-		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+		reason(EthWalletException.Reason.OPEN_AGAIN,
 				() -> manager.receiveAddress(id));
 		manager.openChecked(id, "wallet-pw".toCharArray());
 		assertEquals(EthFixture.OWN, manager.receiveAddress(id));
@@ -1634,7 +1648,7 @@ public class EthWalletManagerTest {
 		reason(EthWalletException.Reason.SESSION_INVALIDATED,
 				() -> manager.receiveAddress(id));
 		assertTrue(manager.unlockSection(PIN.toCharArray()));
-		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+		reason(EthWalletException.Reason.OPEN_AGAIN,
 				() -> manager.receiveAddress(id));
 		reason(EthWalletException.Reason.SESSION_INVALIDATED,
 				() -> manager.balances(id));
@@ -1649,7 +1663,7 @@ public class EthWalletManagerTest {
 		reason(EthWalletException.Reason.SESSION_INVALIDATED,
 				() -> manager.receiveAddress(id));
 		assertTrue(manager.unlockSection(PIN.toCharArray()));
-		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+		reason(EthWalletException.Reason.OPEN_AGAIN,
 				() -> manager.receiveAddress(id));
 	}
 
@@ -1662,7 +1676,7 @@ public class EthWalletManagerTest {
 		manager.openChecked(first, "wallet-pw".toCharArray());
 		manager.openChecked(second, null);
 		assertEquals(second, manager.openWalletId());
-		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+		reason(EthWalletException.Reason.OPEN_AGAIN,
 				() -> manager.receiveAddress(first));
 		assertEquals(EthFixture.OWN, manager.receiveAddress(second));
 	}
@@ -1679,7 +1693,7 @@ public class EthWalletManagerTest {
 		assertArrayEquals(new char[9], pw);
 		assertNull(manager.openWalletId());
 		phraseCopiesAreWiped();
-		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+		reason(EthWalletException.Reason.OPEN_AGAIN,
 				() -> manager.receiveAddress(id));
 	}
 
@@ -1721,7 +1735,7 @@ public class EthWalletManagerTest {
 		String newId = manager.changePassword(id, "wallet-pw".toCharArray(),
 				"next-pw".toCharArray());
 		assertEquals(newId, manager.openWalletId());
-		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+		reason(EthWalletException.Reason.OPEN_AGAIN,
 				() -> manager.receiveAddress(newId));
 		reason(EthWalletException.Reason.WRONG_PASSWORD,
 				() -> manager.openChecked(newId, "wallet-pw".toCharArray()));

@@ -79,6 +79,8 @@ public class EthWalletFragment extends BaseFragment {
 	private WalletPasswordScreen changeScreen;
 	@Nullable
 	private WalletPasswordScreen openScreen;
+	private final WalletOpenRequest openRequest = new WalletOpenRequest();
+	private final WalletSecretAsk secretAsk = new WalletSecretAsk();
 	private final List<Dialog> trackedDialogs = new ArrayList<>();
 
 	public static EthWalletFragment newInstance() {
@@ -144,6 +146,7 @@ public class EthWalletFragment extends BaseFragment {
 	}
 
 	private void dismissOpen() {
+		openRequest.drop();
 		WalletPasswordScreen s = openScreen;
 		openScreen = null;
 		if (s != null) s.dismiss();
@@ -179,11 +182,13 @@ public class EthWalletFragment extends BaseFragment {
 		viewModel.getError().observe(getViewLifecycleOwner(), ev -> {
 			Integer res = ev == null ? null : ev.getIfNotHandled();
 			if (res == null) return;
+			String text = errorText(res);
 			WalletPasswordScreen asking = openScreen;
 			if (asking != null && asking.isShowing()) {
-				asking.error(getString(res));
+				asking.error(text);
 			} else {
-				toast(getString(res));
+				openRequest.drop();
+				toast(text);
 			}
 		});
 		viewModel.getCreated().observe(getViewLifecycleOwner(), ev -> {
@@ -210,13 +215,18 @@ public class EthWalletFragment extends BaseFragment {
 			String id = ev == null ? null : ev.getIfNotHandled();
 			if (id == null) return;
 			EthViewModel.WalletItem w = item(id);
-			if (w != null && w.hasPassword && openScreen == null) {
+			WalletPasswordScreen asking = openScreen;
+			boolean shows = openRequest.takes(id, w != null,
+					w != null && w.hasPassword,
+					asking != null && asking.isShowing(),
+					id.equals(viewModel.openWalletId()));
+			dismissOpen();
+			if (!shows || w == null) {
 				viewModel.close();
 				return;
 			}
-			dismissOpen();
-			showNextFragment(EthWalletDetailFragment.newInstance(id,
-					w == null ? "" : w.name, w != null && w.hasPassword));
+			showNextFragment(EthWalletDetailFragment.newInstance(id, w.name,
+					w.hasPassword));
 		});
 		viewModel.getBitcoinWallets().observe(getViewLifecycleOwner(), list -> {
 			if (!reuseRequested || list == null) return;
@@ -332,7 +342,10 @@ public class EthWalletFragment extends BaseFragment {
 		track(EthPasswordPrompt.forWallet(requireContext(), b.name,
 				R.string.eth_backup_pending_title,
 				R.string.eth_backup_pending_password, android.R.string.ok,
-				pw -> viewModel.revealPhrase(b.walletId, true, pw))).show();
+				pw -> {
+					secretAsk.wallet(b.name);
+					viewModel.revealPhrase(b.walletId, true, pw);
+				})).show();
 	}
 
 	private boolean sectionShowing() {
@@ -395,7 +408,10 @@ public class EthWalletFragment extends BaseFragment {
 	private void showUnlockDialog() {
 		if (sectionShowing()) return;
 		Dialog dlg = EthPasswordPrompt.unlock(requireContext(),
-				viewModel.credentialIsPin(), viewModel::unlockSection);
+				viewModel.credentialIsPin(), value -> {
+					secretAsk.section();
+					viewModel.unlockSection(value);
+				});
 		sectionDialog = track(dlg);
 		dlg.show();
 	}
@@ -405,6 +421,7 @@ public class EthWalletFragment extends BaseFragment {
 		if (!requireOpen()) return;
 		dismissOpen();
 		if (!w.hasPassword) {
+			openRequest.ask(w.id, false);
 			viewModel.open(w.id, null);
 			return;
 		}
@@ -413,8 +430,15 @@ public class EthWalletFragment extends BaseFragment {
 				getString(R.string.uw_wallet_open_subtitle),
 				R.string.uw_wallet_open);
 		screen.onClose(() -> {
-			if (openScreen == screen) openScreen = null;
-		}).onSubmit(entry -> viewModel.open(w.id, entry.password));
+			if (openScreen == screen) {
+				openScreen = null;
+				openRequest.promptClosed(w.id);
+			}
+		}).onSubmit(entry -> {
+			secretAsk.wallet(w.name);
+			viewModel.open(w.id, entry.password);
+		});
+		openRequest.ask(w.id, true);
 		openScreen = screen;
 		track(screen.dialog);
 		screen.show();
@@ -485,11 +509,26 @@ public class EthWalletFragment extends BaseFragment {
 		return changeScreen;
 	}
 
+	private String errorText(@StringRes int res) {
+		if (res != R.string.eth_error_wrong_password
+				&& res != R.string.wallet_wrong_password) {
+			secretAsk.forget();
+			return getString(res);
+		}
+		String named = secretAsk.wrong(requireContext(), WalletCoin.ETH,
+				viewModel.credentialIsPin(), viewModel.getSection().getValue()
+						== EthViewModel.Section.THROTTLED);
+		return named == null ? getString(res) : named;
+	}
+
 	private void changeAnswered(EthViewModel.SectionChange c) {
 		WalletPasswordScreen s = changeScreen;
 		if (c.outcome == EthViewModel.SectionChange.REFUSED && s != null
 				&& s.isShowing()) {
-			s.error(getString(c.message));
+			s.error(c.message == R.string.uw_section_wrong
+					? WalletSecretText.sectionWrong(requireContext(),
+							WalletCoin.ETH, viewModel.credentialIsPin())
+					: getString(c.message));
 			return;
 		}
 		if (c.outcome != EthViewModel.SectionChange.REFUSED) dismissChange();
@@ -639,7 +678,8 @@ public class EthWalletFragment extends BaseFragment {
 		EditText btcPw = null;
 		if (btc.hasPassword) {
 			btcPw = field(box, new TextInputLayout(ctx),
-					WalletSecretText.wallet(ctx, btc.name), true);
+					WalletSecretText.walletOf(ctx, WalletCoin.BTC, btc.name),
+					true);
 		}
 		EditText name = field(box, new TextInputLayout(ctx),
 				R.string.wallet_name_hint, false);
@@ -688,6 +728,7 @@ public class EthWalletFragment extends BaseFragment {
 						return;
 					}
 					dlg.dismiss();
+					secretAsk.forget();
 					viewModel.reuseBitcoin(btc.id, cred, bp, nm, p1, from);
 				}));
 		dlg.setOnDismissListener(d -> {
@@ -772,6 +813,7 @@ public class EthWalletFragment extends BaseFragment {
 	}
 
 	private <T extends Dialog> T track(T d) {
+		trackedDialogs.removeIf(old -> !old.isShowing());
 		trackedDialogs.add(d);
 		return d;
 	}

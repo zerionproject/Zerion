@@ -243,8 +243,10 @@ final class WalletSectionGate {
 			return;
 		}
 		WalletCoin counted = ADOPT.equals(state) ? otherCoin(coin) : coin;
-		s.error(host.getString(viewModel.sectionThrottled(counted)
-				? R.string.wallet_auth_too_many : R.string.uw_section_wrong));
+		s.error(viewModel.sectionThrottled(counted)
+				? host.getString(R.string.wallet_auth_too_many)
+				: WalletSecretText.sectionWrong(host.requireContext(),
+						counted, viewModel.sectionUsesPin(coin)));
 	}
 
 	@StringRes
@@ -363,7 +365,9 @@ final class WalletSectionGate {
 			if (relocked != null) relocked.run();
 			return;
 		}
-		s.error(host.getString(viewModel.sectionThrottled(coin)
-				? R.string.wallet_auth_too_many : R.string.uw_section_wrong));
+		s.error(viewModel.sectionThrottled(coin)
+				? host.getString(R.string.wallet_auth_too_many)
+				: WalletSecretText.sectionWrong(host.requireContext(), coin,
+						viewModel.sectionUsesPin(coin)));
 	}
 }

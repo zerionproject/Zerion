@@ -108,6 +108,35 @@ final class WalletSecretText {
 		return ctx.getString(R.string.wpw_wallet_current, name);
 	}
 
+	static String walletOf(Context ctx, WalletCoin coin,
+			@Nullable String walletName) {
+		String name = shown(walletName);
+		if (name.isEmpty()) return wallet(ctx, walletName);
+		return ctx.getString(R.string.wpw_wallet_of_coin, coin(ctx, coin),
+				name);
+	}
+
+	static String sectionWrong(Context ctx, WalletCoin coin, boolean pin) {
+		return ctx.getString(pin ? R.string.wpw_section_wrong_pin
+				: R.string.wpw_section_wrong_password, coin(ctx, coin));
+	}
+
+	static String walletWrong(Context ctx, @Nullable String walletName) {
+		String name = shown(walletName);
+		if (name.isEmpty()) {
+			return ctx.getString(R.string.wallet_wrong_password);
+		}
+		return ctx.getString(R.string.wpw_wallet_wrong, name);
+	}
+
+	static String bothWrong(Context ctx, WalletCoin coin, boolean pin,
+			@Nullable String walletName) {
+		String name = shown(walletName);
+		if (name.isEmpty()) return ctx.getString(R.string.uw_section_wrong);
+		return ctx.getString(pin ? R.string.wpw_both_wrong_pin
+				: R.string.wpw_both_wrong_password, coin(ctx, coin), name);
+	}
+
 	static String moneroSendBefore(Context ctx) {
 		return walletHelper(ctx, WalletCoin.XMR) + "\n"
 				+ ctx.getString(R.string.wpw_xmr_send_before);

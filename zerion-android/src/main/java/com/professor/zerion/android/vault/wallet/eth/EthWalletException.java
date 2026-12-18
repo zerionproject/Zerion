@@ -48,7 +48,8 @@ public final class EthWalletException extends Exception {
 		INVALID_CREDENTIAL,
 		CREDENTIAL_EXISTS,
 		MIGRATION_PENDING,
-		UNMINED_BEFORE_SWAP
+		UNMINED_BEFORE_SWAP,
+		OPEN_AGAIN
 	}
 
 	private final Reason reason;

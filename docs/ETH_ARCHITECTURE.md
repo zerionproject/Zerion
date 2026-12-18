@@ -34,9 +34,21 @@ library, no WebView and no dapp browser.
   classified: a mixed-case address whose checksum fails is refused; an address
   in one case only has no checksum and needs an explicit confirmation
   (warning `NO_CHECKSUM`).
-- **Address check.** The address is saved in settings at creation. The receive
-  screen and every signing re-derive it from the phrase and refuse on a
-  mismatch (`EthWalletSetup.verifiedAddress`, `EthKeys.sign`).
+- **Address check.** The address is saved in settings at creation. Every
+  signing derives it again from the phrase and refuses on a mismatch
+  (`EthKeys.sign`). For a wallet with a password, the open from the list derives
+  the address with the typed password and compares it with the saved one
+  (`EthWalletManager.openChecked`, `EthWalletSetup.verifiedAddress`); a
+  mismatch refuses the open. Receive of such a wallet asks for nothing more and
+  returns the address checked at that open (`EthWalletManager.receiveAddress`),
+  as long as that check belongs to this wallet, this wallet is the current one,
+  the unlock of the Ethereum wallets is the same one and the saved address
+  still equals it. The checked address is dropped when the wallet is closed,
+  when another wallet is opened, when its password is changed, when it is
+  deleted and when the Ethereum wallets or the vault lock, including the lock
+  at the attempt limit. Receive then answers that the wallet has to be opened
+  again. A wallet without a password derives and compares the address at each
+  Receive.
 - **Start block.** A wallet restored with a date stores a scan start block
   estimated from that date at 12 seconds per block
   (`EthWalletSetup.blockForDate`). A wallet without a stored start block (a new
@@ -67,8 +79,14 @@ library, no WebView and no dapp browser.
   the screen's view model wipes the secrets it holds.
 - **Per-wallet password.** The screens that create, restore or reuse a wallet
   require one (the wallet code also accepts a wallet without one). The phrase
-  is sealed under it as for Bitcoin, and every send and every deletion needs
-  it. Changing it
+  is sealed under it as for Bitcoin. The wallet list asks for it at every open
+  of the wallet and the open is refused without it; the list shows a wallet
+  screen only for an open that this list asked for. Every send and every
+  deletion needs it again. The wallet stays open only while its screen is
+  shown: the back arrow, system back, the removal of the screen (a screen
+  rotation is not one) and a lock of the Ethereum wallets or of the vault close
+  it, and the screen model then keeps no balances, history, shown assets or
+  receive address of it. Changing it
   creates a new vault item with a new id and moves the journals, the settings
   and the fee baseline to it, with a `_move` marker that `heal()` completes or
   rolls back after a crash. Renaming changes only the display name.

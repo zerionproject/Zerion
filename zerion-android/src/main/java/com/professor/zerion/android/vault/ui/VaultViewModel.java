@@ -1405,6 +1405,14 @@ public class VaultViewModel extends AndroidViewModel {
 		return credentialFor(coin).isThrottled();
 	}
 
+	private String bitcoinSecretRefused() {
+		if (sectionThrottled(WalletCoin.BTC)) {
+			return getApplication().getString(R.string.wallet_auth_too_many);
+		}
+		return WalletSecretText.sectionWrong(getApplication(), WalletCoin.BTC,
+				sectionUsesPin(WalletCoin.BTC));
+	}
+
 	boolean sectionUsesPin(WalletCoin coin) {
 		return coin == WalletCoin.XMR ? xmrAuthPin : btcAuthPin;
 	}
@@ -2025,10 +2033,7 @@ public class VaultViewModel extends AndroidViewModel {
 				return;
 			}
 			if (!authed) {
-				walletError.postValue(new Event<>(getApplication().getString(
-						sectionThrottled(WalletCoin.BTC)
-								? R.string.wallet_auth_too_many
-								: R.string.uw_section_wrong)));
+				walletError.postValue(new Event<>(bitcoinSecretRefused()));
 				return;
 			}
 			if (openBtc != w || !walletSessionValidChecked()) {
@@ -2077,10 +2082,7 @@ public class VaultViewModel extends AndroidViewModel {
 				return;
 			}
 			if (!authed) {
-				walletError.postValue(new Event<>(getApplication().getString(
-						sectionThrottled(WalletCoin.BTC)
-								? R.string.wallet_auth_too_many
-								: R.string.uw_section_wrong)));
+				walletError.postValue(new Event<>(bitcoinSecretRefused()));
 				return;
 			}
 			try {
