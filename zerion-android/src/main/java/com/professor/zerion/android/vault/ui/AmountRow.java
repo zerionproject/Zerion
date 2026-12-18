@@ -155,8 +155,9 @@ final class AmountRow {
 
 	void toggle(boolean shown, String typedUnit, String otherUnit) {
 		toggle.setVisibility(shown ? View.VISIBLE : View.GONE);
-		toggle.setContentDescription(shown ? root.getContext().getString(
-				R.string.amt_switch, typedUnit, otherUnit) : null);
+		toggle.setContentDescription(root.getContext().getString(shown
+				? R.string.amt_switch : R.string.amt_switch_unit, typedUnit,
+				otherUnit));
 	}
 
 	void other(@Nullable CharSequence text) {

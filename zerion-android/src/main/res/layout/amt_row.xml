@@ -18,6 +18,7 @@
 			android:id="@+id/amt_switch"
 			style="@style/Zerion.Swap.IconButton"
 			android:layout_marginEnd="8dp"
+			android:contentDescription="@string/amt_switch_unit"
 			android:src="@drawable/amt_ic_switch"
 			android:visibility="gone"
 			app:tint="?attr/zerionColorAccentIcon" />
