@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">გამოიყენეთ მინიმუმ 4 ციფრი.</string>
 	<string name="eth_section_password_short">გამოიყენეთ მინიმუმ 6 სიმბოლო.</string>
 	<string name="eth_section_pin_digits">PIN შეიძლება შეიცავდეს მხოლოდ ციფრებს.</string>
-	<string name="eth_section_unlock_title">Ethereum-ის საფულეების განბლოკვა</string>
-	<string name="eth_section_unlock_body">შეიყვანეთ თქვენი Ethereum-ის საფულეების PIN ან პაროლი.</string>
-	<string name="eth_section_unlock">განბლოკვა</string>
 	<string name="eth_section_credential_hint">Ethereum-ის PIN ან პაროლი</string>
 	<string name="eth_wallet_password_hint">საფულის პაროლი</string>
 	<string name="eth_list_empty">Ethereum-ის საფულეები ჯერ არ არის. დასამატებლად შეეხეთ +-ს.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">მესმის, რომ ორივე საფულეს ერთი ფრაზა აქვს</string>
 	<string name="eth_reuse_tick">მონიშნეთ ველი, რომ დაადასტუროთ, რომ გესმით.</string>
 	<string name="eth_reuse_btc_credential">Bitcoin-ის საფულეების PIN ან პაროლი</string>
-	<string name="eth_reuse_btc_password">Bitcoin-ის საფულის პაროლი</string>
 	<string name="eth_reuse_ok">საფულის დამატება</string>
 	<string name="eth_reuse_invalid">შეავსეთ ყველა ველი და შეიყვანეთ ერთი და იგივე პაროლი ორჯერ.</string>
 	<string name="eth_network_line">Ethereum-ის მთავარი ქსელი Tor-ით</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">ვინც ამ ფრაზას დაინახავს, შეძლებს თქვენი მონეტების წაღებას. დარწმუნდით, რომ არავინ გიყურებთ.</string>
 	<string name="eth_rename">გადარქმევა</string>
 	<string name="eth_change_password">პაროლის შეცვლა</string>
-	<string name="eth_password_current">მიმდინარე პაროლი</string>
 	<string name="eth_password_new">ახალი პაროლი</string>
 	<string name="eth_password_changed">პაროლი შეიცვალა. ხელახლა გახსენით საფულე.</string>
 	<string name="eth_delete_title">წაიშალოს ეს საფულე?</string>

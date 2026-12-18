@@ -110,7 +110,7 @@ public class EthSendReviewDialogTest {
 	private static EthSendReviewDialog open(FragmentActivity a,
 			EthSendPlan plan, boolean password, String pasted,
 			String clipboard, Recorder r) {
-		EthSendReviewDialog d = EthSendReviewDialog.open(a, plan, password,
+		EthSendReviewDialog d = EthSendReviewDialog.open(a, plan, "Main", password,
 				false, pasted, () -> clipboard, r);
 		d.dialog.show();
 		idle();
@@ -385,5 +385,85 @@ public class EthSendReviewDialogTest {
 		contract.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
 		idle();
 		assertEquals(1, runs[0]);
+	}
+
+	private static String plain(CharSequence text) {
+		return WalletSecretTextTest.plain(text);
+	}
+
+	private static String hint(Dialog d, int id) {
+		return plain(((com.google.android.material.textfield.TextInputLayout)
+				d.findViewById(id)).getHint());
+	}
+
+	private static String error(Dialog d, int id) {
+		CharSequence e = ((com.google.android.material.textfield
+				.TextInputLayout) d.findViewById(id)).getError();
+		return e == null ? null : plain(e);
+	}
+
+	@Test
+	public void theReviewNamesTheWalletsSecretAndThePasswordOfThisWallet()
+			throws Exception {
+		String hebrew = "\u05DB\u05E1\u05E3 \u05E9\u05DC\u05D9";
+		for (String name : new String[] {"My daily wallet", hebrew}) {
+			for (boolean pin : new boolean[] {true, false}) {
+				FragmentActivity a = host();
+				Recorder r = new Recorder();
+				EthSendReviewDialog d = EthSendReviewDialog.open(a, ethPlan(),
+						name, true, pin, null, () -> null, r);
+				d.dialog.show();
+				idle();
+				String kind = pin ? "PIN" : "password";
+				assertEquals("Ethereum wallets " + kind,
+						hint(d.dialog, R.id.eth_til_credential));
+				assertEquals("This unlocks all your Ethereum wallets. It is "
+								+ "not the password of one wallet and not the "
+								+ "vault password.",
+						text(d.dialog, R.id.eth_review_credential_helper));
+				assertEquals("Password of wallet " + name,
+						hint(d.dialog, R.id.eth_til_wallet_password));
+				assertEquals(View.VISIBLE, d.dialog.findViewById(
+						R.id.eth_review_password_helper).getVisibility());
+				assertEquals("The password you set for this wallet. It is "
+								+ "not the Ethereum wallets PIN or password "
+								+ "and not the vault password.",
+						text(d.dialog, R.id.eth_review_password_helper));
+				d.confirm.performClick();
+				idle();
+				assertEquals("Enter the Ethereum wallets " + kind + ".",
+						error(d.dialog, R.id.eth_til_credential));
+				assertNull(error(d.dialog, R.id.eth_til_wallet_password));
+				d.credential.setText("1357");
+				d.confirm.performClick();
+				idle();
+				assertNull(error(d.dialog, R.id.eth_til_credential));
+				assertEquals("Enter the password of wallet " + name + ".",
+						error(d.dialog, R.id.eth_til_wallet_password));
+				assertTrue(r.credentials.isEmpty());
+				d.walletPassword.setText("wallet pass");
+				d.confirm.performClick();
+				idle();
+				assertEquals(Collections.singletonList("1357"), r.credentials);
+				assertEquals(Collections.singletonList("wallet pass"),
+						r.passwords);
+			}
+		}
+	}
+
+	@Test
+	public void aWalletWithoutAPasswordShowsOnlyTheWalletsSecret()
+			throws Exception {
+		FragmentActivity a = host();
+		EthSendReviewDialog d = EthSendReviewDialog.open(a, ethPlan(), "Main",
+				false, true, null, () -> null, new Recorder());
+		d.dialog.show();
+		idle();
+		assertEquals("Ethereum wallets PIN",
+				hint(d.dialog, R.id.eth_til_credential));
+		assertEquals(View.GONE, d.dialog.findViewById(
+				R.id.eth_til_wallet_password).getVisibility());
+		assertEquals(View.GONE, d.dialog.findViewById(
+				R.id.eth_review_password_helper).getVisibility());
 	}
 }

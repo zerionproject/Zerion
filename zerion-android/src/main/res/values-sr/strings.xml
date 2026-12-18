@@ -3368,8 +3368,6 @@
 	<string name="xr_review_fee_later">Prikazuje se kada se transakcija napravi</string>
 	<string name="xr_review_all_note">Maks: mrežna provizija se oduzima od ovog iznosa, pa je plaćanje malo manje. Sledeći korak prikazuje tačan iznos.</string>
 	<string name="xr_review_password_title">Lozinka novčanika</string>
-	<string name="xr_review_password_hint">Unesi lozinku novčanika. Novčanik otvara ključ za trošenje, pravi ovu transakciju i prikazuje njenu mrežnu proviziju pre nego što se bilo šta pošalje. Ključ za trošenje se zatvara kada se slanje završi ili posle 3 minuta na pregledu.</string>
-	<string name="xr_review_password_empty">Unesi lozinku novčanika.</string>
 	<string name="xr_review_build_note">Pravljenje transakcije može da traje do jednog minuta.</string>
 	<string name="xr_send_all_no_fit">Novčanik nije mogao da napravi plaćanje svega što možeš da potrošiš zajedno sa provizijom.</string>
 	<string name="xr_send_all_wallet_says">Poruka novčanika: %1$s</string>
@@ -3504,8 +3502,6 @@
 	<string name="uw_xmr_delete_subtitle">Unesi lozinku novčanika %1$s da bi ga obrisao sa ovog telefona.</string>
 	<string name="uw_section_btc_title">Bitcoin novčanici</string>
 	<string name="uw_section_xmr_title">Monero novčanici</string>
-	<string name="uw_section_label_pin">PIN novčanika</string>
-	<string name="uw_section_label_password">Lozinka novčanika</string>
 	<string name="uw_section_setup_subtitle">Izaberi PIN ili lozinku za ove novčanike. Traži se svaki put kada ih otvoriš nakon što se sef zaključa. Ne koristi lozinku sefa.</string>
 	<string name="uw_section_setup_label">Novi PIN ili lozinka</string>
 	<string name="uw_section_setup_note">Posle 3 pogrešna unosa novčanici se zaključavaju i svaki sledeći pokušaj čeka duže.</string>
@@ -3519,8 +3515,6 @@
 	<string name="uw_section_change_action">Promeni PIN ili lozinku novčanika</string>
 	<string name="uw_section_change_title">Promena PIN-a ili lozinke</string>
 	<string name="uw_section_change_button">Promeni</string>
-	<string name="uw_section_current_pin_hint">Trenutni PIN</string>
-	<string name="uw_section_current_password_hint">Trenutna lozinka</string>
 	<string name="uw_section_changed">PIN ili lozinka su promenjeni</string>
 	<string name="uw_section_relocked">Previše pokušaja. Novčanici su zaključani.</string>
 	<string name="uw_btc_send_available_pill">Dostupno %1$s</string>

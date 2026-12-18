@@ -3499,8 +3499,6 @@
 	<string name="xr_review_fee_later">Показується після створення транзакції</string>
 	<string name="xr_review_all_note">Макс.: мережева комісія віднімається з цієї суми, тож платіж трохи менший. Наступний крок покаже точну суму.</string>
 	<string name="xr_review_password_title">Пароль гаманця</string>
-	<string name="xr_review_password_hint">Введіть пароль гаманця. Гаманець відкриває ключ витрачання, створює цю транзакцію й показує її мережеву комісію, перш ніж щось буде надіслано. Ключ витрачання закривається, коли надсилання завершується, або через 3 хвилини на екрані перевірки.</string>
-	<string name="xr_review_password_empty">Введіть пароль гаманця.</string>
 	<string name="xr_review_build_note">Створення транзакції може тривати до хвилини.</string>
 	<string name="xr_send_all_no_fit">Гаманець не зміг вмістити в один платіж усю суму, яку ви можете витратити, разом із комісією.</string>
 	<string name="xr_send_all_wallet_says">Повідомлення гаманця: %1$s</string>
@@ -3642,8 +3640,6 @@
 	<string name="uw_xmr_delete_subtitle">Введіть пароль гаманця %1$s, щоб видалити його з цього телефона.</string>
 	<string name="uw_section_btc_title">Гаманці Bitcoin</string>
 	<string name="uw_section_xmr_title">Гаманці Monero</string>
-	<string name="uw_section_label_pin">PIN-код гаманців</string>
-	<string name="uw_section_label_password">Пароль гаманців</string>
 	<string name="uw_section_setup_subtitle">Виберіть PIN-код або пароль для цих гаманців. Його запитують щоразу, коли Ви відкриваєте їх після блокування сховища. Не використовуйте повторно пароль сховища.</string>
 	<string name="uw_section_setup_label">Новий PIN-код або пароль</string>
 	<string name="uw_section_setup_note">Після 3 неправильних введень гаманці блокуються, а кожна наступна спроба чекає довше.</string>
@@ -3657,8 +3653,6 @@
 	<string name="uw_section_change_action">Змінити PIN-код або пароль гаманців</string>
 	<string name="uw_section_change_title">Змінити PIN-код або пароль</string>
 	<string name="uw_section_change_button">Змінити</string>
-	<string name="uw_section_current_pin_hint">Поточний PIN-код</string>
-	<string name="uw_section_current_password_hint">Поточний пароль</string>
 	<string name="uw_section_changed">PIN-код або пароль змінено</string>
 	<string name="uw_section_relocked">Забагато спроб. Гаманці заблоковано.</string>
 	<string name="uw_btc_send_available_pill">Доступно %1$s</string>

@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Usa al menos 4 dígitos.</string>
 	<string name="eth_section_password_short">Usa al menos 6 caracteres.</string>
 	<string name="eth_section_pin_digits">Un PIN solo puede contener dígitos.</string>
-	<string name="eth_section_unlock_title">Desbloquear los monederos de Ethereum</string>
-	<string name="eth_section_unlock_body">Introduce el PIN o la contraseña de tus monederos de Ethereum.</string>
-	<string name="eth_section_unlock">Desbloquear</string>
 	<string name="eth_section_credential_hint">PIN o contraseña de Ethereum</string>
 	<string name="eth_wallet_password_hint">Contraseña del monedero</string>
 	<string name="eth_list_empty">Aún no hay monederos de Ethereum. Toca + para añadir uno.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Entiendo que ambos monederos comparten una frase</string>
 	<string name="eth_reuse_tick">Marca la casilla para confirmar que lo entiendes.</string>
 	<string name="eth_reuse_btc_credential">PIN o contraseña de los monederos Bitcoin</string>
-	<string name="eth_reuse_btc_password">Contraseña del monedero Bitcoin</string>
 	<string name="eth_reuse_ok">Añadir monedero</string>
 	<string name="eth_reuse_invalid">Rellena todos los campos e introduce la misma contraseña dos veces.</string>
 	<string name="eth_network_line">Red principal de Ethereum a través de Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Quien vea esta frase puede llevarse tus monedas. Asegúrate de que nadie esté mirando.</string>
 	<string name="eth_rename">Cambiar nombre</string>
 	<string name="eth_change_password">Cambiar contraseña</string>
-	<string name="eth_password_current">Contraseña actual</string>
 	<string name="eth_password_new">Nueva contraseña</string>
 	<string name="eth_password_changed">Contraseña cambiada. Abre el monedero de nuevo.</string>
 	<string name="eth_delete_title">¿Eliminar este monedero?</string>

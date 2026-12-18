@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">請至少使用 4 位數字。</string>
 	<string name="eth_section_password_short">請至少使用 6 個字元。</string>
 	<string name="eth_section_pin_digits">PIN 只能包含數字。</string>
-	<string name="eth_section_unlock_title">解鎖 Ethereum 錢包</string>
-	<string name="eth_section_unlock_body">請輸入你的 Ethereum 錢包 PIN 或密碼。</string>
-	<string name="eth_section_unlock">解鎖</string>
 	<string name="eth_section_credential_hint">Ethereum PIN 或密碼</string>
 	<string name="eth_wallet_password_hint">錢包密碼</string>
 	<string name="eth_list_empty">還沒有 Ethereum 錢包。點一下 + 即可新增。</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">我了解兩個錢包共用同一組助記詞</string>
 	<string name="eth_reuse_tick">請勾選方塊，確認你已了解。</string>
 	<string name="eth_reuse_btc_credential">Bitcoin 錢包 PIN 或密碼</string>
-	<string name="eth_reuse_btc_password">Bitcoin 錢包密碼</string>
 	<string name="eth_reuse_ok">新增錢包</string>
 	<string name="eth_reuse_invalid">請填寫每個欄位，並輸入兩次相同的密碼。</string>
 	<string name="eth_network_line">透過 Tor 連線至 Ethereum 主網路</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">看到這組助記詞的人都能拿走你的資產。請確認沒有人在看。</string>
 	<string name="eth_rename">重新命名</string>
 	<string name="eth_change_password">變更密碼</string>
-	<string name="eth_password_current">目前的密碼</string>
 	<string name="eth_password_new">新密碼</string>
 	<string name="eth_password_changed">密碼已變更。請重新開啟錢包。</string>
 	<string name="eth_delete_title">要刪除這個錢包嗎？</string>

@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Użyj co najmniej 4 cyfr.</string>
 	<string name="eth_section_password_short">Użyj co najmniej 6 znaków.</string>
 	<string name="eth_section_pin_digits">PIN może zawierać tylko cyfry.</string>
-	<string name="eth_section_unlock_title">Odblokuj portfele Ethereum</string>
-	<string name="eth_section_unlock_body">Wpisz PIN lub hasło do portfeli Ethereum.</string>
-	<string name="eth_section_unlock">Odblokuj</string>
 	<string name="eth_section_credential_hint">PIN lub hasło do Ethereum</string>
 	<string name="eth_wallet_password_hint">Hasło portfela</string>
 	<string name="eth_list_empty">Nie ma jeszcze portfeli Ethereum. Dotknij +, aby dodać portfel.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Rozumiem, że oba portfele mają jedną wspólną frazę</string>
 	<string name="eth_reuse_tick">Zaznacz pole, aby potwierdzić, że rozumiesz.</string>
 	<string name="eth_reuse_btc_credential">PIN lub hasło do portfeli Bitcoin</string>
-	<string name="eth_reuse_btc_password">Hasło portfela Bitcoin</string>
 	<string name="eth_reuse_ok">Dodaj portfel</string>
 	<string name="eth_reuse_invalid">Wypełnij wszystkie pola i wpisz dwa razy to samo hasło.</string>
 	<string name="eth_network_line">Główna sieć Ethereum przez Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Każdy, kto zobaczy tę frazę, może zabrać twoje monety. Upewnij się, że nikt nie patrzy.</string>
 	<string name="eth_rename">Zmień nazwę</string>
 	<string name="eth_change_password">Zmień hasło</string>
-	<string name="eth_password_current">Obecne hasło</string>
 	<string name="eth_password_new">Nowe hasło</string>
 	<string name="eth_password_changed">Zmieniono hasło. Otwórz portfel ponownie.</string>
 	<string name="eth_delete_title">Usunąć ten portfel?</string>

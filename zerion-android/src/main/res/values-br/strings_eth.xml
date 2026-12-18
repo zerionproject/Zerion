@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Implijit 4 sifr da nebeutañ.</string>
 	<string name="eth_section_password_short">Implijit 6 arouezenn da nebeutañ.</string>
 	<string name="eth_section_pin_digits">Ur PIN ne c\'hall bezañ ennañ nemet sifroù.</string>
-	<string name="eth_section_unlock_title">Dibrennañ ar yalc\'hoù Ethereum</string>
-	<string name="eth_section_unlock_body">Roit PIN pe ger-tremen ho yalc\'hoù Ethereum.</string>
-	<string name="eth_section_unlock">Dibrennañ</string>
 	<string name="eth_section_credential_hint">PIN pe ger-tremen Ethereum</string>
 	<string name="eth_wallet_password_hint">Ger-tremen ar yalc\'h</string>
 	<string name="eth_list_empty">N\'eus yalc\'h Ethereum ebet c\'hoazh. Touchit + evit ouzhpennañ unan.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Kompren a ran e rann an daou yalc\'h an hevelep frazenn</string>
 	<string name="eth_reuse_tick">Askit ar voest evit kadarnaat ez eo komprenet ganeoc\'h.</string>
 	<string name="eth_reuse_btc_credential">PIN pe ger-tremen ar yalc\'hoù Bitcoin</string>
-	<string name="eth_reuse_btc_password">Ger-tremen ar yalc\'h Bitcoin</string>
 	<string name="eth_reuse_ok">Ouzhpennañ ar yalc\'h</string>
 	<string name="eth_reuse_invalid">Leunit pep maezienn ha roit an hevelep ger-tremen div wech.</string>
 	<string name="eth_network_line">Rouedad pennañ Ethereum dre Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Forzh piv a wel ar frazenn-mañ a c\'hall kemer hoc\'h arc\'hant. Bezit sur ne sell den ouzhoc\'h.</string>
 	<string name="eth_rename">Adenvel</string>
 	<string name="eth_change_password">Cheñch ar ger-tremen</string>
-	<string name="eth_password_current">Ger-tremen red</string>
 	<string name="eth_password_new">Ger-tremen nevez</string>
 	<string name="eth_password_changed">Cheñchet eo ar ger-tremen. Digorit ar yalc\'h en-dro.</string>
 	<string name="eth_delete_title">Dilemel ar yalc\'h-mañ?</string>

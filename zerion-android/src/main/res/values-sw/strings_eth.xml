@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Tumia angalau tarakimu 4.</string>
 	<string name="eth_section_password_short">Tumia angalau herufi 6.</string>
 	<string name="eth_section_pin_digits">PIN inaweza kuwa na tarakimu pekee.</string>
-	<string name="eth_section_unlock_title">Fungua pochi za Ethereum</string>
-	<string name="eth_section_unlock_body">Weka PIN au nenosiri la pochi zako za Ethereum.</string>
-	<string name="eth_section_unlock">Fungua</string>
 	<string name="eth_section_credential_hint">PIN au nenosiri la Ethereum</string>
 	<string name="eth_wallet_password_hint">Nenosiri la pochi</string>
 	<string name="eth_list_empty">Bado hakuna pochi za Ethereum. Gusa + ili kuongeza moja.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Ninaelewa kwamba pochi zote mbili zinatumia kifungu kimoja</string>
 	<string name="eth_reuse_tick">Weka alama kwenye kisanduku kuthibitisha kwamba unaelewa.</string>
 	<string name="eth_reuse_btc_credential">PIN au nenosiri la pochi za Bitcoin</string>
-	<string name="eth_reuse_btc_password">Nenosiri la pochi ya Bitcoin</string>
 	<string name="eth_reuse_ok">Ongeza pochi</string>
 	<string name="eth_reuse_invalid">Jaza kila sehemu na uweke nenosiri lilelile mara mbili.</string>
 	<string name="eth_network_line">Mtandao mkuu wa Ethereum kupitia Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Yeyote anayeona kifungu hiki anaweza kuchukua sarafu zako. Hakikisha hakuna mtu anayeangalia.</string>
 	<string name="eth_rename">Badilisha jina</string>
 	<string name="eth_change_password">Badilisha nenosiri</string>
-	<string name="eth_password_current">Nenosiri la sasa</string>
 	<string name="eth_password_new">Nenosiri jipya</string>
 	<string name="eth_password_changed">Nenosiri limebadilishwa. Fungua pochi tena.</string>
 	<string name="eth_delete_title">Ufute pochi hii?</string>

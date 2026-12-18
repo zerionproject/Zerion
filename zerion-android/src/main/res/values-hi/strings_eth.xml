@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">कम से कम 4 अंक इस्तेमाल करें।</string>
 	<string name="eth_section_password_short">कम से कम 6 अक्षर इस्तेमाल करें।</string>
 	<string name="eth_section_pin_digits">पिन में सिर्फ़ अंक हो सकते हैं।</string>
-	<string name="eth_section_unlock_title">Ethereum वॉलेट अनलॉक करें</string>
-	<string name="eth_section_unlock_body">अपने Ethereum वॉलेट का पिन या पासवर्ड डालें।</string>
-	<string name="eth_section_unlock">अनलॉक करें</string>
 	<string name="eth_section_credential_hint">Ethereum पिन या पासवर्ड</string>
 	<string name="eth_wallet_password_hint">वॉलेट पासवर्ड</string>
 	<string name="eth_list_empty">अभी कोई Ethereum वॉलेट नहीं है। जोड़ने के लिए + पर टैप करें।</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">मैं समझता/समझती हूँ कि दोनों वॉलेट एक ही वाक्यांश साझा करते हैं</string>
 	<string name="eth_reuse_tick">यह पुष्टि करने के लिए कि आप समझते हैं, बॉक्स पर निशान लगाएँ।</string>
 	<string name="eth_reuse_btc_credential">Bitcoin वॉलेट का पिन या पासवर्ड</string>
-	<string name="eth_reuse_btc_password">Bitcoin वॉलेट पासवर्ड</string>
 	<string name="eth_reuse_ok">वॉलेट जोड़ें</string>
 	<string name="eth_reuse_invalid">हर फ़ील्ड भरें और दो बार एक ही पासवर्ड डालें।</string>
 	<string name="eth_network_line">Tor के ज़रिए Ethereum मुख्य नेटवर्क</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">जो भी यह वाक्यांश देखे, वह आपके सिक्के ले सकता है। पक्का करें कि कोई देख नहीं रहा।</string>
 	<string name="eth_rename">नाम बदलें</string>
 	<string name="eth_change_password">पासवर्ड बदलें</string>
-	<string name="eth_password_current">मौजूदा पासवर्ड</string>
 	<string name="eth_password_new">नया पासवर्ड</string>
 	<string name="eth_password_changed">पासवर्ड बदल गया। वॉलेट फिर से खोलें।</string>
 	<string name="eth_delete_title">यह वॉलेट मिटाएँ?</string>

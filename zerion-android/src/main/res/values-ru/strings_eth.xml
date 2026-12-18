@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Используйте не менее 4 цифр.</string>
 	<string name="eth_section_password_short">Используйте не менее 6 символов.</string>
 	<string name="eth_section_pin_digits">PIN-код может содержать только цифры.</string>
-	<string name="eth_section_unlock_title">Разблокировать кошельки Ethereum</string>
-	<string name="eth_section_unlock_body">Введите PIN-код или пароль кошельков Ethereum.</string>
-	<string name="eth_section_unlock">Разблокировать</string>
 	<string name="eth_section_credential_hint">PIN-код или пароль Ethereum</string>
 	<string name="eth_wallet_password_hint">Пароль кошелька</string>
 	<string name="eth_list_empty">Кошельков Ethereum пока нет. Нажмите +, чтобы добавить.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Я понимаю, что у обоих кошельков одна фраза</string>
 	<string name="eth_reuse_tick">Отметьте флажок, чтобы подтвердить, что вы понимаете.</string>
 	<string name="eth_reuse_btc_credential">PIN-код или пароль кошельков Bitcoin</string>
-	<string name="eth_reuse_btc_password">Пароль кошелька Bitcoin</string>
 	<string name="eth_reuse_ok">Добавить кошелёк</string>
 	<string name="eth_reuse_invalid">Заполните все поля и дважды введите один и тот же пароль.</string>
 	<string name="eth_network_line">Основная сеть Ethereum через Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Любой, кто увидит эту фразу, сможет забрать ваши монеты. Убедитесь, что никто не смотрит.</string>
 	<string name="eth_rename">Переименовать</string>
 	<string name="eth_change_password">Сменить пароль</string>
-	<string name="eth_password_current">Текущий пароль</string>
 	<string name="eth_password_new">Новый пароль</string>
 	<string name="eth_password_changed">Пароль изменён. Откройте кошелёк снова.</string>
 	<string name="eth_delete_title">Удалить этот кошелёк?</string>

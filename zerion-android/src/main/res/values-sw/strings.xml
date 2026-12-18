@@ -3361,8 +3361,6 @@ Umepoteza nenosiri.</string>
 	<string name="xr_review_fee_later">Huonyeshwa baada ya muamala kuundwa</string>
 	<string name="xr_review_all_note">Max: ada ya mtandao hutolewa kwenye kiasi hiki, hivyo malipo yanakuwa madogo kidogo. Hatua inayofuata inaonyesha kiasi kamili.</string>
 	<string name="xr_review_password_title">Nenosiri la pochi</string>
-	<string name="xr_review_password_hint">Weka nenosiri la pochi yako. Pochi hufungua ufunguo wa matumizi, huunda muamala huu na kuonyesha ada yake ya mtandao kabla chochote hakijatumwa. Ufunguo wa matumizi hufungwa utumaji unapoisha, au baada ya dakika 3 kwenye ukaguzi.</string>
-	<string name="xr_review_password_empty">Weka nenosiri la pochi.</string>
 	<string name="xr_review_build_note">Kuunda muamala kunaweza kuchukua hadi dakika moja.</string>
 	<string name="xr_send_all_no_fit">Pochi haikuweza kutoshea malipo ya kila kitu unachoweza kutumia pamoja na ada yake.</string>
 	<string name="xr_send_all_wallet_says">Ujumbe wa pochi: %1$s</string>
@@ -3490,8 +3488,6 @@ Umepoteza nenosiri.</string>
 	<string name="uw_xmr_delete_subtitle">Weka nenosiri la %1$s ili kuifuta kwenye simu hii.</string>
 	<string name="uw_section_btc_title">Pochi za Bitcoin</string>
 	<string name="uw_section_xmr_title">Pochi za Monero</string>
-	<string name="uw_section_label_pin">PIN ya pochi</string>
-	<string name="uw_section_label_password">Nenosiri la pochi</string>
 	<string name="uw_section_setup_subtitle">Chagua PIN au nenosiri la pochi hizi. Huulizwa kila unapozifungua baada ya Hazina kufungwa. Usitumie tena nenosiri la Hazina yako.</string>
 	<string name="uw_section_setup_label">PIN au nenosiri jipya</string>
 	<string name="uw_section_setup_note">Baada ya maingizo 3 yasiyo sahihi pochi hufungwa na kila jaribio linalofuata hungoja muda mrefu zaidi.</string>
@@ -3505,8 +3501,6 @@ Umepoteza nenosiri.</string>
 	<string name="uw_section_change_action">Badilisha PIN au nenosiri la pochi</string>
 	<string name="uw_section_change_title">Badilisha PIN au nenosiri</string>
 	<string name="uw_section_change_button">Badili</string>
-	<string name="uw_section_current_pin_hint">PIN ya sasa</string>
-	<string name="uw_section_current_password_hint">Nenosiri la sasa</string>
 	<string name="uw_section_changed">PIN au nenosiri limebadilishwa</string>
 	<string name="uw_section_relocked">Majaribio mengi mno. Pochi zimefungwa.</string>
 	<string name="uw_btc_send_available_pill">Inapatikana %1$s</string>

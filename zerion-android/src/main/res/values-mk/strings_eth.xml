@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Користи најмалку 4 цифри.</string>
 	<string name="eth_section_password_short">Користи најмалку 6 знаци.</string>
 	<string name="eth_section_pin_digits">PIN може да содржи само цифри.</string>
-	<string name="eth_section_unlock_title">Отклучи ги Ethereum паричниците</string>
-	<string name="eth_section_unlock_body">Внеси го PIN-от или лозинката за твоите Ethereum паричници.</string>
-	<string name="eth_section_unlock">Отклучи</string>
 	<string name="eth_section_credential_hint">Ethereum PIN или лозинка</string>
 	<string name="eth_wallet_password_hint">Лозинка на паричникот</string>
 	<string name="eth_list_empty">Сè уште нема Ethereum паричници. Допри + за да додадеш еден.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Разбирам дека двата паричника делат една фраза</string>
 	<string name="eth_reuse_tick">Штиклирај го полето за да потврдиш дека разбираш.</string>
 	<string name="eth_reuse_btc_credential">PIN или лозинка на Bitcoin паричниците</string>
-	<string name="eth_reuse_btc_password">Лозинка на Bitcoin паричникот</string>
 	<string name="eth_reuse_ok">Додај паричник</string>
 	<string name="eth_reuse_invalid">Пополни ги сите полиња и внеси иста лозинка двапати.</string>
 	<string name="eth_network_line">Главна мрежа на Ethereum преку Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Секој што ја гледа оваа фраза може да ги земе твоите монети. Увери се дека никој не гледа.</string>
 	<string name="eth_rename">Преименувај</string>
 	<string name="eth_change_password">Промени лозинка</string>
-	<string name="eth_password_current">Сегашна лозинка</string>
 	<string name="eth_password_new">Нова лозинка</string>
 	<string name="eth_password_changed">Лозинката е променета. Отвори го паричникот повторно.</string>
 	<string name="eth_delete_title">Да се избрише овој паричник?</string>

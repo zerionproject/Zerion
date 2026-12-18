@@ -108,6 +108,27 @@ final class WalletSecretText {
 		return ctx.getString(R.string.wpw_wallet_current, name);
 	}
 
+	static String moneroSendBefore(Context ctx) {
+		return walletHelper(ctx, WalletCoin.XMR) + "\n"
+				+ ctx.getString(R.string.wpw_xmr_send_before);
+	}
+
+	static String moneroSendTyped(Context ctx, @Nullable String walletName) {
+		String name = shown(walletName);
+		if (name.isEmpty()) {
+			return ctx.getString(R.string.wallet_xmr_send_confirm_hint);
+		}
+		return ctx.getString(R.string.wpw_xmr_send_typed, name);
+	}
+
+	static String moneroSendAsk(Context ctx, @Nullable String walletName) {
+		String name = shown(walletName);
+		String ask = name.isEmpty()
+				? ctx.getString(R.string.wallet_xmr_send_authorize_hint)
+				: ctx.getString(R.string.wpw_xmr_send_ask, name);
+		return ask + "\n" + walletHelper(ctx, WalletCoin.XMR);
+	}
+
 	private static String shown(@Nullable String walletName) {
 		String clean = DisplayNames.clean(walletName).trim();
 		if (clean.isEmpty()) return "";

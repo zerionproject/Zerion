@@ -3370,8 +3370,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="xr_review_fee_later">Es mostra després de crear la transacció</string>
 	<string name="xr_review_all_note">Màxim: la comissió de xarxa surt d\'aquest import, així que el pagament és una mica menor. El pas següent mostra l\'import exacte.</string>
 	<string name="xr_review_password_title">Contrasenya del moneder</string>
-	<string name="xr_review_password_hint">Introdueix la contrasenya del moneder. El moneder obre la clau de despesa, crea aquesta transacció i en mostra la comissió de xarxa abans d\'enviar res. La clau de despesa es tanca quan acaba l\'enviament, o després de 3 minuts a la revisió.</string>
-	<string name="xr_review_password_empty">Introdueix la contrasenya del moneder.</string>
 	<string name="xr_review_build_note">Crear la transacció pot trigar fins a un minut.</string>
 	<string name="xr_send_all_no_fit">El moneder no ha pogut encabir un pagament de tot el que pots gastar juntament amb la seva comissió.</string>
 	<string name="xr_send_all_wallet_says">Missatge del moneder: %1$s</string>
@@ -3499,8 +3497,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="uw_xmr_delete_subtitle">Introdueix la contrasenya de %1$s per suprimir-lo d\'aquest telèfon.</string>
 	<string name="uw_section_btc_title">Moneders de Bitcoin</string>
 	<string name="uw_section_xmr_title">Moneders de Monero</string>
-	<string name="uw_section_label_pin">PIN dels moneders</string>
-	<string name="uw_section_label_password">Contrasenya dels moneders</string>
 	<string name="uw_section_setup_subtitle">Tria un PIN o una contrasenya per a aquests moneders. Es demana cada cop que els obres després que la caixa forta es bloquegi. No reutilitzis la contrasenya de la caixa forta.</string>
 	<string name="uw_section_setup_label">PIN o contrasenya nous</string>
 	<string name="uw_section_setup_note">Després de 3 entrades errònies els moneders es bloquegen i cada intent següent espera més.</string>
@@ -3514,8 +3510,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="uw_section_change_action">Canvia el PIN o la contrasenya dels moneders</string>
 	<string name="uw_section_change_title">Canvia el PIN o la contrasenya</string>
 	<string name="uw_section_change_button">Canvia</string>
-	<string name="uw_section_current_pin_hint">PIN actual</string>
-	<string name="uw_section_current_password_hint">Contrasenya actual</string>
 	<string name="uw_section_changed">S\'ha canviat el PIN o la contrasenya</string>
 	<string name="uw_section_relocked">Massa intents. Els moneders estan bloquejats.</string>
 	<string name="uw_btc_send_available_pill">Disponible %1$s</string>

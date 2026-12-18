@@ -3353,8 +3353,6 @@
 	<string name="xr_review_fee_later">Се прикажува откако ќе се состави трансакцијата</string>
 	<string name="xr_review_all_note">Макс.: мрежната такса се одзема од овој износ, па плаќањето е малку помало. Следниот чекор го покажува точниот износ.</string>
 	<string name="xr_review_password_title">Лозинка на паричникот</string>
-	<string name="xr_review_password_hint">Внеси ја лозинката на паричникот. Паричникот го отвора клучот за трошење, ја составува оваа трансакција и ја прикажува нејзината мрежна такса пред да се испрати било што. Клучот за трошење се затвора кога испраќањето ќе заврши, или по 3 минути на екранот за преглед.</string>
-	<string name="xr_review_password_empty">Внеси ја лозинката на паричникот.</string>
 	<string name="xr_review_build_note">Составувањето на трансакцијата може да трае до една минута.</string>
 	<string name="xr_send_all_no_fit">Паричникот не можеше да собере плаќање на сè што можеш да потрошиш заедно со таксата.</string>
 	<string name="xr_send_all_wallet_says">Порака од паричникот: %1$s</string>
@@ -3482,8 +3480,6 @@
 	<string name="uw_xmr_delete_subtitle">Внеси ја лозинката на %1$s за да го избришеш од овој телефон.</string>
 	<string name="uw_section_btc_title">Bitcoin паричници</string>
 	<string name="uw_section_xmr_title">Monero паричници</string>
-	<string name="uw_section_label_pin">PIN на паричниците</string>
-	<string name="uw_section_label_password">Лозинка на паричниците</string>
 	<string name="uw_section_setup_subtitle">Избери PIN или лозинка за овие паричници. Се бара секогаш кога ги отвораш откако сефот ќе се заклучи. Не ја користи повторно лозинката на сефот.</string>
 	<string name="uw_section_setup_label">Нов PIN или лозинка</string>
 	<string name="uw_section_setup_note">По 3 погрешни внесови паричниците се заклучуваат, а секој следен обид чека подолго.</string>
@@ -3497,8 +3493,6 @@
 	<string name="uw_section_change_action">Промени го PIN-от или лозинката на паричниците</string>
 	<string name="uw_section_change_title">Промени PIN или лозинка</string>
 	<string name="uw_section_change_button">Промени</string>
-	<string name="uw_section_current_pin_hint">Сегашен PIN</string>
-	<string name="uw_section_current_password_hint">Сегашна лозинка</string>
 	<string name="uw_section_changed">PIN-от или лозинката е променет</string>
 	<string name="uw_section_relocked">Премногу обиди. Паричниците се заклучени.</string>
 	<string name="uw_btc_send_available_pill">Достапно %1$s</string>

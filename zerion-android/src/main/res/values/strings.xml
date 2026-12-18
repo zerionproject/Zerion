@@ -3462,8 +3462,6 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="xr_review_fee_later">Shown after the transaction is built</string>
 	<string name="xr_review_all_note">Max: the network fee comes out of this amount, so the payment is a little less. The next step shows the exact amount.</string>
 	<string name="xr_review_password_title">Wallet password</string>
-	<string name="xr_review_password_hint">Enter your wallet password. The wallet opens the spend key, builds this transaction and shows its network fee before anything is sent. The spend key closes when the send ends, or after 3 minutes on the review.</string>
-	<string name="xr_review_password_empty">Enter the wallet password.</string>
 	<string name="xr_review_build_note">Building the transaction can take up to a minute.</string>
 	<string name="xr_send_all_no_fit">The wallet could not fit a payment of everything you can spend together with its fee.</string>
 	<string name="xr_send_all_wallet_says">Wallet message: %1$s</string>
@@ -3578,11 +3576,13 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="wpw_wallet_helper">The password you set for this wallet. It is not the %1$s wallets PIN or password and not the vault password.</string>
 	<string name="wpw_wallet_empty">Enter the password of wallet %1$s.</string>
 	<string name="wpw_wallet_current">Current password of wallet %1$s</string>
+	<string name="wpw_section_eth_title">Ethereum wallets</string>
+	<string name="wpw_xmr_send_before">The wallet opens the spend key, builds this transaction and shows its network fee before anything is sent. The spend key closes when the send ends, or after 3 minutes on the review.</string>
+	<string name="wpw_xmr_send_typed">You typed the password of wallet %1$s for this send. Confirm sends this exact transaction.</string>
+	<string name="wpw_xmr_send_ask">Enter the password of wallet %1$s to authorize this exact transaction.</string>
 	<string name="uw_xmr_delete_subtitle">Enter the password of %1$s to delete it from this phone.</string>
 	<string name="uw_section_btc_title">Bitcoin wallets</string>
 	<string name="uw_section_xmr_title">Monero wallets</string>
-	<string name="uw_section_label_pin">Wallets PIN</string>
-	<string name="uw_section_label_password">Wallets password</string>
 	<string name="uw_section_setup_subtitle">Choose a PIN or password for these wallets. It is asked each time you open them after the vault locks. Do not reuse your vault password.</string>
 	<string name="uw_section_setup_label">New PIN or password</string>
 	<string name="uw_section_setup_note">After 3 wrong entries the wallets lock and each next try waits longer.</string>
@@ -3596,8 +3596,6 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="uw_section_change_action">Change wallets PIN or password</string>
 	<string name="uw_section_change_title">Change PIN or password</string>
 	<string name="uw_section_change_button">Change</string>
-	<string name="uw_section_current_pin_hint">Current PIN</string>
-	<string name="uw_section_current_password_hint">Current password</string>
 	<string name="uw_section_changed">PIN or password changed</string>
 	<string name="uw_section_relocked">Too many attempts. The wallets are locked.</string>
 	<string name="uw_btc_send_available_pill">Available %1$s</string>

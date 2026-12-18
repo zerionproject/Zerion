@@ -3367,8 +3367,6 @@
 	<string name="xr_review_fee_later">Sýnt eftir að færslan er sett saman</string>
 	<string name="xr_review_all_note">Hámark: netgjaldið dregst frá þessari upphæð, svo greiðslan verður aðeins lægri. Næsta skref sýnir nákvæma upphæð.</string>
 	<string name="xr_review_password_title">Lykilorð veskis</string>
-	<string name="xr_review_password_hint">Sláðu inn lykilorð veskisins. Veskið opnar eyðslulykilinn, setur saman þessa færslu og sýnir netgjald hennar áður en nokkuð er sent. Eyðslulykillinn lokast þegar sendingunni lýkur, eða eftir 3 mínútur á yfirlitsskjánum.</string>
-	<string name="xr_review_password_empty">Sláðu inn lykilorð veskisins.</string>
 	<string name="xr_review_build_note">Það getur tekið allt að mínútu að setja færsluna saman.</string>
 	<string name="xr_send_all_no_fit">Veskið gat ekki komið greiðslu fyrir allt sem þú getur eytt fyrir ásamt gjaldinu.</string>
 	<string name="xr_send_all_wallet_says">Skilaboð frá veskinu: %1$s</string>
@@ -3496,8 +3494,6 @@
 	<string name="uw_xmr_delete_subtitle">Sláðu inn lykilorð %1$s til að eyða því úr þessum síma.</string>
 	<string name="uw_section_btc_title">Bitcoin-veski</string>
 	<string name="uw_section_xmr_title">Monero-veski</string>
-	<string name="uw_section_label_pin">PIN-númer veskjanna</string>
-	<string name="uw_section_label_password">Lykilorð veskjanna</string>
 	<string name="uw_section_setup_subtitle">Veldu PIN-númer eða lykilorð fyrir þessi veski. Það er beðið um það í hvert sinn sem þú opnar þau eftir að hvelfingin læsist. Notaðu ekki aftur lykilorð hvelfingarinnar.</string>
 	<string name="uw_section_setup_label">Nýtt PIN-númer eða lykilorð</string>
 	<string name="uw_section_setup_note">Eftir 3 rangar tilraunir læsast veskin og biðin eftir hverri næstu tilraun lengist.</string>
@@ -3511,8 +3507,6 @@
 	<string name="uw_section_change_action">Breyta PIN-númeri eða lykilorði veskjanna</string>
 	<string name="uw_section_change_title">Breyta PIN-númeri eða lykilorði</string>
 	<string name="uw_section_change_button">Breyta</string>
-	<string name="uw_section_current_pin_hint">Núverandi PIN-númer</string>
-	<string name="uw_section_current_password_hint">Núverandi lykilorð</string>
 	<string name="uw_section_changed">PIN-númeri eða lykilorði breytt</string>
 	<string name="uw_section_relocked">Of margar tilraunir. Veskin eru læst.</string>
 	<string name="uw_btc_send_available_pill">Tiltækt: %1$s</string>

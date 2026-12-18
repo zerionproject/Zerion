@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Notaðu að minnsta kosti 4 tölustafi.</string>
 	<string name="eth_section_password_short">Notaðu að minnsta kosti 6 stafi.</string>
 	<string name="eth_section_pin_digits">PIN-númer má aðeins innihalda tölustafi.</string>
-	<string name="eth_section_unlock_title">Aflæsa Ethereum-veskjum</string>
-	<string name="eth_section_unlock_body">Sláðu inn PIN-númerið eða lykilorðið fyrir Ethereum-veskin þín.</string>
-	<string name="eth_section_unlock">Aflæsa</string>
 	<string name="eth_section_credential_hint">PIN-númer eða lykilorð Ethereum</string>
 	<string name="eth_wallet_password_hint">Lykilorð veskis</string>
 	<string name="eth_list_empty">Engin Ethereum-veski enn. Ýttu á + til að bæta einu við.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Ég skil að bæði veskin deila einni setningu</string>
 	<string name="eth_reuse_tick">Hakaðu í reitinn til að staðfesta að þú skiljir.</string>
 	<string name="eth_reuse_btc_credential">PIN-númer eða lykilorð Bitcoin-veskja</string>
-	<string name="eth_reuse_btc_password">Lykilorð Bitcoin-veskis</string>
 	<string name="eth_reuse_ok">Bæta við veski</string>
 	<string name="eth_reuse_invalid">Fylltu út alla reiti og sláðu inn sama lykilorðið tvisvar.</string>
 	<string name="eth_network_line">Aðalnet Ethereum um Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Hver sem sér þessa setningu getur tekið myntirnar þínar. Gættu þess að enginn sé að horfa.</string>
 	<string name="eth_rename">Endurnefna</string>
 	<string name="eth_change_password">Breyta lykilorði</string>
-	<string name="eth_password_current">Núverandi lykilorð</string>
 	<string name="eth_password_new">Nýtt lykilorð</string>
 	<string name="eth_password_changed">Lykilorði breytt. Opnaðu veskið aftur.</string>
 	<string name="eth_delete_title">Eyða þessu veski?</string>

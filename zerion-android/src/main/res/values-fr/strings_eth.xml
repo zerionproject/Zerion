@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Utilisez au moins 4 chiffres.</string>
 	<string name="eth_section_password_short">Utilisez au moins 6 caractères.</string>
 	<string name="eth_section_pin_digits">Un PIN ne peut contenir que des chiffres.</string>
-	<string name="eth_section_unlock_title">Déverrouiller les portefeuilles Ethereum</string>
-	<string name="eth_section_unlock_body">Saisissez le PIN ou le mot de passe de vos portefeuilles Ethereum.</string>
-	<string name="eth_section_unlock">Déverrouiller</string>
 	<string name="eth_section_credential_hint">PIN ou mot de passe Ethereum</string>
 	<string name="eth_wallet_password_hint">Mot de passe du portefeuille</string>
 	<string name="eth_list_empty">Aucun portefeuille Ethereum pour le moment. Appuyez sur + pour en ajouter un.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Je comprends que les deux portefeuilles partagent une phrase</string>
 	<string name="eth_reuse_tick">Cochez la case pour confirmer que vous avez compris.</string>
 	<string name="eth_reuse_btc_credential">PIN ou mot de passe des portefeuilles Bitcoin</string>
-	<string name="eth_reuse_btc_password">Mot de passe du portefeuille Bitcoin</string>
 	<string name="eth_reuse_ok">Ajouter le portefeuille</string>
 	<string name="eth_reuse_invalid">Remplissez tous les champs et saisissez deux fois le même mot de passe.</string>
 	<string name="eth_network_line">Réseau principal Ethereum via Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Toute personne qui voit cette phrase peut prendre vos fonds. Assurez-vous que personne ne regarde.</string>
 	<string name="eth_rename">Renommer</string>
 	<string name="eth_change_password">Changer le mot de passe</string>
-	<string name="eth_password_current">Mot de passe actuel</string>
 	<string name="eth_password_new">Nouveau mot de passe</string>
 	<string name="eth_password_changed">Mot de passe changé. Rouvrez le portefeuille.</string>
 	<string name="eth_delete_title">Supprimer ce portefeuille ?</string>

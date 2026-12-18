@@ -3352,8 +3352,6 @@
 	<string name="xr_review_fee_later">Afichat aprèp la construccion de la transaccion</string>
 	<string name="xr_review_all_note">Max.: los fraisses de ret son levats d’aqueste montant, doncas lo pagament es un pauc mai pichon. L’etapa seguenta mòstra lo montant exacte.</string>
 	<string name="xr_review_password_title">Senhal de la portafuèlha</string>
-	<string name="xr_review_password_hint">Picatz lo senhal de vòstra portafuèlha. La portafuèlha dobrís la clau de despensa, bastís aquesta transaccion e mòstra sos fraisses de ret abans que quicòm siá mandat. La clau de despensa se tampa quand lo mandadís s’acaba, o aprèp 3 minutas sus la verificacion.</string>
-	<string name="xr_review_password_empty">Picatz lo senhal de la portafuèlha.</string>
 	<string name="xr_review_build_note">La construccion de la transaccion pòt prene fins a una minuta.</string>
 	<string name="xr_send_all_no_fit">La portafuèlha a pas pogut far un pagament de tot çò que podètz despensar amb sos fraisses.</string>
 	<string name="xr_send_all_wallet_says">Messatge de la portafuèlha: %1$s</string>
@@ -3481,8 +3479,6 @@
 	<string name="uw_xmr_delete_subtitle">Picatz lo senhal de %1$s per la suprimir d’aqueste telefòn.</string>
 	<string name="uw_section_btc_title">Portafuèlhas Bitcoin</string>
 	<string name="uw_section_xmr_title">Portafuèlhas Monero</string>
-	<string name="uw_section_label_pin">Còdi PIN de las portafuèlhas</string>
-	<string name="uw_section_label_password">Senhal de las portafuèlhas</string>
 	<string name="uw_section_setup_subtitle">Causissètz un còdi PIN o un senhal per aquestas portafuèlhas. Es demandat cada còp que las dobrissètz aprèp lo verrolhatge del còfre. Reutilizetz pas lo senhal del còfre.</string>
 	<string name="uw_section_setup_label">Còdi PIN o senhal novèl</string>
 	<string name="uw_section_setup_note">Aprèp 3 entradas marridas, las portafuèlhas se verrolhan e cada ensag seguent demanda d’esperar mai.</string>
@@ -3496,8 +3492,6 @@
 	<string name="uw_section_change_action">Cambiar lo còdi PIN o lo senhal de las portafuèlhas</string>
 	<string name="uw_section_change_title">Cambiar lo còdi PIN o lo senhal</string>
 	<string name="uw_section_change_button">Cambiar</string>
-	<string name="uw_section_current_pin_hint">Còdi PIN actual</string>
-	<string name="uw_section_current_password_hint">Senhal actual</string>
 	<string name="uw_section_changed">Còdi PIN o senhal cambiat</string>
 	<string name="uw_section_relocked">Tròp d’ensages. Las portafuèlhas son verrolhadas.</string>
 	<string name="uw_btc_send_available_pill">Disponible %1$s</string>

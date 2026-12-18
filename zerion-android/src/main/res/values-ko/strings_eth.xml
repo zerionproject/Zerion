@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">4자리 이상을 사용하세요.</string>
 	<string name="eth_section_password_short">6자 이상을 사용하세요.</string>
 	<string name="eth_section_pin_digits">PIN에는 숫자만 쓸 수 있습니다.</string>
-	<string name="eth_section_unlock_title">Ethereum 지갑 잠금 해제</string>
-	<string name="eth_section_unlock_body">Ethereum 지갑의 PIN 또는 비밀번호를 입력하세요.</string>
-	<string name="eth_section_unlock">잠금 해제</string>
 	<string name="eth_section_credential_hint">Ethereum PIN 또는 비밀번호</string>
 	<string name="eth_wallet_password_hint">지갑 비밀번호</string>
 	<string name="eth_list_empty">아직 Ethereum 지갑이 없습니다. +를 눌러 추가하세요.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">두 지갑이 한 문구를 공유한다는 것을 이해했습니다</string>
 	<string name="eth_reuse_tick">이해했음을 확인하려면 상자를 선택하세요.</string>
 	<string name="eth_reuse_btc_credential">Bitcoin 지갑 PIN 또는 비밀번호</string>
-	<string name="eth_reuse_btc_password">Bitcoin 지갑 비밀번호</string>
 	<string name="eth_reuse_ok">지갑 추가</string>
 	<string name="eth_reuse_invalid">모든 칸을 채우고 같은 비밀번호를 두 번 입력하세요.</string>
 	<string name="eth_network_line">Tor를 통한 Ethereum 메인 네트워크</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">이 문구를 본 사람은 누구나 코인을 가져갈 수 있습니다. 아무도 보고 있지 않은지 확인하세요.</string>
 	<string name="eth_rename">이름 변경</string>
 	<string name="eth_change_password">비밀번호 변경</string>
-	<string name="eth_password_current">현재 비밀번호</string>
 	<string name="eth_password_new">새 비밀번호</string>
 	<string name="eth_password_changed">비밀번호를 변경했습니다. 지갑을 다시 여세요.</string>
 	<string name="eth_delete_title">이 지갑을 삭제할까요?</string>

@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Folosiți cel puțin 4 cifre.</string>
 	<string name="eth_section_password_short">Folosiți cel puțin 6 caractere.</string>
 	<string name="eth_section_pin_digits">Un PIN poate conține doar cifre.</string>
-	<string name="eth_section_unlock_title">Deblocați portofelele Ethereum</string>
-	<string name="eth_section_unlock_body">Introduceți PIN-ul sau parola portofelelor Ethereum.</string>
-	<string name="eth_section_unlock">Deblocați</string>
 	<string name="eth_section_credential_hint">PIN sau parolă Ethereum</string>
 	<string name="eth_wallet_password_hint">Parola portofelului</string>
 	<string name="eth_list_empty">Încă nu există portofele Ethereum. Atingeți + pentru a adăuga unul.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Înțeleg că ambele portofele au aceeași frază</string>
 	<string name="eth_reuse_tick">Bifați caseta pentru a confirma că înțelegeți.</string>
 	<string name="eth_reuse_btc_credential">PIN-ul sau parola portofelelor Bitcoin</string>
-	<string name="eth_reuse_btc_password">Parola portofelului Bitcoin</string>
 	<string name="eth_reuse_ok">Adăugați portofelul</string>
 	<string name="eth_reuse_invalid">Completați toate câmpurile și introduceți de două ori aceeași parolă.</string>
 	<string name="eth_network_line">Rețeaua principală Ethereum prin Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Oricine vede această frază vă poate lua monedele. Asigurați-vă că nu se uită nimeni.</string>
 	<string name="eth_rename">Redenumiți</string>
 	<string name="eth_change_password">Schimbați parola</string>
-	<string name="eth_password_current">Parola actuală</string>
 	<string name="eth_password_new">Parola nouă</string>
 	<string name="eth_password_changed">Parola a fost schimbată. Deschideți din nou portofelul.</string>
 	<string name="eth_delete_title">Ștergeți acest portofel?</string>

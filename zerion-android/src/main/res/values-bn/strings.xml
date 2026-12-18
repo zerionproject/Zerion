@@ -3370,8 +3370,6 @@
 	<string name="xr_review_fee_later">লেনদেন তৈরি হওয়ার পরে দেখানো হয়</string>
 	<string name="xr_review_all_note">সর্বোচ্চ: নেটওয়ার্ক ফি এই পরিমাণ থেকে কাটা হয়, তাই পেমেন্ট একটু কম হয়। পরের ধাপে সঠিক পরিমাণ দেখানো হয়।</string>
 	<string name="xr_review_password_title">ওয়ালেট পাসওয়ার্ড</string>
-	<string name="xr_review_password_hint">আপনার ওয়ালেট পাসওয়ার্ড লিখুন। কিছু পাঠানোর আগে ওয়ালেট স্পেন্ড কী খোলে, এই লেনদেন তৈরি করে এবং এর নেটওয়ার্ক ফি দেখায়। পাঠানো শেষ হলে, অথবা পর্যালোচনায় 3 মিনিট পরে, স্পেন্ড কী বন্ধ হয়ে যায়।</string>
-	<string name="xr_review_password_empty">ওয়ালেট পাসওয়ার্ড লিখুন।</string>
 	<string name="xr_review_build_note">লেনদেন তৈরি করতে এক মিনিট পর্যন্ত লাগতে পারে।</string>
 	<string name="xr_send_all_no_fit">আপনি যা খরচ করতে পারেন তার সবটার একটি পেমেন্ট ও তার ফি ওয়ালেট একসাথে মেলাতে পারেনি।</string>
 	<string name="xr_send_all_wallet_says">ওয়ালেটের বার্তা: %1$s</string>
@@ -3499,8 +3497,6 @@
 	<string name="uw_xmr_delete_subtitle">এই ফোন থেকে %1$s মুছতে এর পাসওয়ার্ড লিখুন।</string>
 	<string name="uw_section_btc_title">Bitcoin ওয়ালেট</string>
 	<string name="uw_section_xmr_title">Monero ওয়ালেট</string>
-	<string name="uw_section_label_pin">ওয়ালেটের PIN</string>
-	<string name="uw_section_label_password">ওয়ালেটের পাসওয়ার্ড</string>
 	<string name="uw_section_setup_subtitle">এই ওয়ালেটগুলোর জন্য একটি PIN বা পাসওয়ার্ড বেছে নিন। Vault লক হওয়ার পর প্রতিবার ওয়ালেট খুললে এটি চাওয়া হয়। আপনার Vault-এর পাসওয়ার্ড আবার ব্যবহার করবেন না।</string>
 	<string name="uw_section_setup_label">নতুন PIN বা পাসওয়ার্ড</string>
 	<string name="uw_section_setup_note">৩ বার ভুল দিলে ওয়ালেট লক হয়ে যায় এবং পরের প্রতিটি চেষ্টায় অপেক্ষা বাড়ে।</string>
@@ -3514,8 +3510,6 @@
 	<string name="uw_section_change_action">ওয়ালেটের PIN বা পাসওয়ার্ড পরিবর্তন করুন</string>
 	<string name="uw_section_change_title">PIN বা পাসওয়ার্ড পরিবর্তন</string>
 	<string name="uw_section_change_button">পরিবর্তন করুন</string>
-	<string name="uw_section_current_pin_hint">বর্তমান PIN</string>
-	<string name="uw_section_current_password_hint">বর্তমান পাসওয়ার্ড</string>
 	<string name="uw_section_changed">PIN বা পাসওয়ার্ড পরিবর্তিত হয়েছে</string>
 	<string name="uw_section_relocked">অনেকবার চেষ্টা হয়েছে। ওয়ালেটগুলো লক করা।</string>
 	<string name="uw_btc_send_available_pill">উপলব্ধ %1$s</string>

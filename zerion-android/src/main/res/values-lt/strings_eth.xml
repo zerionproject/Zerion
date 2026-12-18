@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Naudokite bent 4 skaitmenis.</string>
 	<string name="eth_section_password_short">Naudokite bent 6 simbolius.</string>
 	<string name="eth_section_pin_digits">PIN kode gali būti tik skaitmenys.</string>
-	<string name="eth_section_unlock_title">Atrakinti Ethereum pinigines</string>
-	<string name="eth_section_unlock_body">Įveskite savo Ethereum piniginių PIN kodą arba slaptažodį.</string>
-	<string name="eth_section_unlock">Atrakinti</string>
 	<string name="eth_section_credential_hint">Ethereum PIN kodas arba slaptažodis</string>
 	<string name="eth_wallet_password_hint">Piniginės slaptažodis</string>
 	<string name="eth_list_empty">Ethereum piniginių dar nėra. Bakstelėkite +, kad pridėtumėte.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Suprantu, kad abi piniginės naudoja vieną frazę</string>
 	<string name="eth_reuse_tick">Pažymėkite langelį, kad patvirtintumėte, jog suprantate.</string>
 	<string name="eth_reuse_btc_credential">Bitcoin piniginių PIN kodas arba slaptažodis</string>
-	<string name="eth_reuse_btc_password">Bitcoin piniginės slaptažodis</string>
 	<string name="eth_reuse_ok">Pridėti piniginę</string>
 	<string name="eth_reuse_invalid">Užpildykite visus laukus ir du kartus įveskite tą patį slaptažodį.</string>
 	<string name="eth_network_line">Ethereum pagrindinis tinklas per Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Kas pamatys šią frazę, galės pasiimti jūsų monetas. Įsitikinkite, kad niekas nežiūri.</string>
 	<string name="eth_rename">Pervadinti</string>
 	<string name="eth_change_password">Keisti slaptažodį</string>
-	<string name="eth_password_current">Dabartinis slaptažodis</string>
 	<string name="eth_password_new">Naujas slaptažodis</string>
 	<string name="eth_password_changed">Slaptažodis pakeistas. Atidarykite piniginę iš naujo.</string>
 	<string name="eth_delete_title">Ištrinti šią piniginę?</string>

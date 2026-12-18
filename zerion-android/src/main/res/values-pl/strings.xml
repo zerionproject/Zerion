@@ -3499,8 +3499,6 @@
 	<string name="xr_review_fee_later">Widoczna po utworzeniu transakcji</string>
 	<string name="xr_review_all_note">Maks.: opłata sieciowa jest pobierana z tej kwoty, więc płatność jest nieco mniejsza. Dokładną kwotę pokazuje następny krok.</string>
 	<string name="xr_review_password_title">Hasło portfela</string>
-	<string name="xr_review_password_hint">Wpisz hasło portfela. Portfel otwiera klucz wydawania, tworzy tę transakcję i pokazuje jej opłatę sieciową, zanim cokolwiek zostanie wysłane. Klucz wydawania zamyka się po zakończeniu wysyłki albo po 3 minutach na ekranie podsumowania.</string>
-	<string name="xr_review_password_empty">Wpisz hasło portfela.</string>
 	<string name="xr_review_build_note">Tworzenie transakcji może potrwać do minuty.</string>
 	<string name="xr_send_all_no_fit">Portfel nie mógł zmieścić płatności wszystkiego, co możesz wydać, razem z opłatą.</string>
 	<string name="xr_send_all_wallet_says">Komunikat portfela: %1$s</string>
@@ -3642,8 +3640,6 @@
 	<string name="uw_xmr_delete_subtitle">Wpisz hasło portfela %1$s, aby usunąć go z tego telefonu.</string>
 	<string name="uw_section_btc_title">Portfele Bitcoin</string>
 	<string name="uw_section_xmr_title">Portfele Monero</string>
-	<string name="uw_section_label_pin">PIN do portfeli</string>
-	<string name="uw_section_label_password">Hasło do portfeli</string>
 	<string name="uw_section_setup_subtitle">Wybierz PIN lub hasło do tych portfeli. Będzie wymagane za każdym razem, gdy je otworzysz po zablokowaniu sejfu. Nie używaj hasła do sejfu.</string>
 	<string name="uw_section_setup_label">Nowy PIN lub hasło</string>
 	<string name="uw_section_setup_note">Po 3 błędnych wpisach portfele zostaną zablokowane, a każda kolejna próba będzie trwać dłużej.</string>
@@ -3657,8 +3653,6 @@
 	<string name="uw_section_change_action">Zmień PIN lub hasło do portfeli</string>
 	<string name="uw_section_change_title">Zmień PIN lub hasło</string>
 	<string name="uw_section_change_button">Zmień</string>
-	<string name="uw_section_current_pin_hint">Obecny PIN</string>
-	<string name="uw_section_current_password_hint">Obecne hasło</string>
 	<string name="uw_section_changed">PIN lub hasło zostało zmienione</string>
 	<string name="uw_section_relocked">Zbyt wiele prób. Portfele są zablokowane.</string>
 	<string name="uw_btc_send_available_pill">Dostępne %1$s</string>

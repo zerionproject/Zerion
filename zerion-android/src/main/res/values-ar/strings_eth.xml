@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">استخدم 4 أرقام على الأقل.</string>
 	<string name="eth_section_password_short">استخدم 6 أحرف على الأقل.</string>
 	<string name="eth_section_pin_digits">يمكن أن يحتوي رمز PIN على أرقام فقط.</string>
-	<string name="eth_section_unlock_title">فتح قفل محافظ Ethereum</string>
-	<string name="eth_section_unlock_body">أدخل رمز PIN أو كلمة المرور لمحافظ Ethereum.</string>
-	<string name="eth_section_unlock">فتح القفل</string>
 	<string name="eth_section_credential_hint">رمز PIN أو كلمة مرور Ethereum</string>
 	<string name="eth_wallet_password_hint">كلمة مرور المحفظة</string>
 	<string name="eth_list_empty">لا توجد محافظ Ethereum بعد. اضغط + لإضافة واحدة.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">أفهم أن المحفظتين تتشاركان عبارة واحدة</string>
 	<string name="eth_reuse_tick">حدّد المربع لتأكيد أنك تفهم.</string>
 	<string name="eth_reuse_btc_credential">رمز PIN أو كلمة مرور محافظ Bitcoin</string>
-	<string name="eth_reuse_btc_password">كلمة مرور محفظة Bitcoin</string>
 	<string name="eth_reuse_ok">إضافة المحفظة</string>
 	<string name="eth_reuse_invalid">املأ كل الحقول وأدخل كلمة المرور نفسها مرتين.</string>
 	<string name="eth_network_line">شبكة Ethereum الرئيسية عبر Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">أي شخص يرى هذه العبارة يمكنه أخذ عملاتك. تأكد من أن لا أحد يراقبك.</string>
 	<string name="eth_rename">إعادة التسمية</string>
 	<string name="eth_change_password">تغيير كلمة المرور</string>
-	<string name="eth_password_current">كلمة المرور الحالية</string>
 	<string name="eth_password_new">كلمة المرور الجديدة</string>
 	<string name="eth_password_changed">تم تغيير كلمة المرور. افتح المحفظة مرة أخرى.</string>
 	<string name="eth_delete_title">حذف هذه المحفظة؟</string>

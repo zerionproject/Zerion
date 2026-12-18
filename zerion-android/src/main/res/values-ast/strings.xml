@@ -3300,8 +3300,6 @@
 	<string name="xr_review_fee_later">Amuésase dempués de construir la transaición</string>
 	<string name="xr_review_all_note">Máximu: la comisión de la rede sal d\'esta cantidá, asina que\'l pagu ye un poco menor. El pasu siguiente amuesa la cantidá exacta.</string>
 	<string name="xr_review_password_title">Contraseña de la cartera</string>
-	<string name="xr_review_password_hint">Introduz la contraseña de la cartera. La cartera abre la clave de gastu, construye esta transaición y amuesa la so comisión de la rede enantes d\'unviar nada. La clave de gastu zárrase cuando acaba l\'unviu, o dempués de 3 minutos na revisión.</string>
-	<string name="xr_review_password_empty">Introduz la contraseña de la cartera.</string>
 	<string name="xr_review_build_note">Construyir la transaición pue tardar hasta un minutu.</string>
 	<string name="xr_send_all_no_fit">La cartera nun pudo encaxar un pagu de too lo que pues gastar xunto cola so comisión.</string>
 	<string name="xr_send_all_wallet_says">Mensaxe de la cartera: %1$s</string>
@@ -3429,8 +3427,6 @@
 	<string name="uw_xmr_delete_subtitle">Introduz la contraseña de %1$s pa desaniciala d\'esti teléfonu.</string>
 	<string name="uw_section_btc_title">Carteres de Bitcoin</string>
 	<string name="uw_section_xmr_title">Carteres de Monero</string>
-	<string name="uw_section_label_pin">PIN de les carteres</string>
-	<string name="uw_section_label_password">Contraseña de les carteres</string>
 	<string name="uw_section_setup_subtitle">Escueyi un PIN o una contraseña pa estes carteres. Pídese cada vez que les abres dempués de que la caxa fuerte se bloquie. Nun reutilices la contraseña de la caxa fuerte.</string>
 	<string name="uw_section_setup_label">PIN o contraseña nueva</string>
 	<string name="uw_section_setup_note">Dempués de 3 entraes incorreutes les carteres bloquiense y cada intentu siguiente espera más.</string>
@@ -3444,8 +3440,6 @@
 	<string name="uw_section_change_action">Camudar el PIN o la contraseña de les carteres</string>
 	<string name="uw_section_change_title">Camudar el PIN o la contraseña</string>
 	<string name="uw_section_change_button">Camudar</string>
-	<string name="uw_section_current_pin_hint">PIN actual</string>
-	<string name="uw_section_current_password_hint">Contraseña actual</string>
 	<string name="uw_section_changed">Camudó\'l PIN o la contraseña</string>
 	<string name="uw_section_relocked">Demasiaos intentos. Les carteres tán bloquiaes.</string>
 	<string name="uw_btc_send_available_pill">Disponible %1$s</string>

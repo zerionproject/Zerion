@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Використайте щонайменше 4 цифри.</string>
 	<string name="eth_section_password_short">Використайте щонайменше 6 символів.</string>
 	<string name="eth_section_pin_digits">PIN-код може містити лише цифри.</string>
-	<string name="eth_section_unlock_title">Розблокувати гаманці Ethereum</string>
-	<string name="eth_section_unlock_body">Введіть PIN-код або пароль Ваших гаманців Ethereum.</string>
-	<string name="eth_section_unlock">Розблокувати</string>
 	<string name="eth_section_credential_hint">PIN-код або пароль Ethereum</string>
 	<string name="eth_wallet_password_hint">Пароль гаманця</string>
 	<string name="eth_list_empty">Гаманців Ethereum ще немає. Торкніться +, щоб додати.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Я розумію, що обидва гаманці мають одну фразу</string>
 	<string name="eth_reuse_tick">Позначте поле, щоб підтвердити, що Ви розумієте.</string>
 	<string name="eth_reuse_btc_credential">PIN-код або пароль гаманців Bitcoin</string>
-	<string name="eth_reuse_btc_password">Пароль гаманця Bitcoin</string>
 	<string name="eth_reuse_ok">Додати гаманець</string>
 	<string name="eth_reuse_invalid">Заповніть усі поля й двічі введіть той самий пароль.</string>
 	<string name="eth_network_line">Основна мережа Ethereum через Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Будь-хто, хто побачить цю фразу, може забрати Ваші кошти. Переконайтеся, що ніхто не дивиться.</string>
 	<string name="eth_rename">Перейменувати</string>
 	<string name="eth_change_password">Змінити пароль</string>
-	<string name="eth_password_current">Поточний пароль</string>
 	<string name="eth_password_new">Новий пароль</string>
 	<string name="eth_password_changed">Пароль змінено. Відкрийте гаманець знову.</string>
 	<string name="eth_delete_title">Видалити цей гаманець?</string>

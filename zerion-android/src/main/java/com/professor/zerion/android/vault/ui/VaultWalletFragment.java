@@ -1545,13 +1545,29 @@ public class VaultWalletFragment extends BaseFragment {
 		final VaultSendFrame frame;
 		final TextInputLayout til;
 		final TextInputEditText pin;
+		final String empty;
 
 		BtcReview(VaultSendFrame frame, TextInputLayout til,
-				TextInputEditText pin) {
+				TextInputEditText pin, String empty) {
 			this.frame = frame;
 			this.til = til;
 			this.pin = pin;
+			this.empty = empty;
 		}
+	}
+
+	static String nameReviewCredential(View v, boolean usePin) {
+		Context ctx = v.getContext();
+		WalletSecretText.Kind kind = WalletSecretText.kind(usePin);
+		String named = WalletSecretText.section(ctx, WalletCoin.BTC, kind);
+		((TextView) v.findViewById(R.id.uw_btc_review_cred_title))
+				.setText(named);
+		((TextInputLayout) v.findViewById(R.id.uw_btc_review_til_pin))
+				.setHint(named);
+		((TextView) v.findViewById(R.id.uw_btc_review_cred_hint)).setText(
+				WalletSecretText.sectionHelper(ctx, WalletCoin.BTC) + "\n"
+						+ ctx.getString(R.string.uw_btc_review_cred_hint));
+		return WalletSecretText.sectionEmpty(ctx, WalletCoin.BTC, kind);
 	}
 
 	private BtcReview btcReview(int titleRes, String amountText, boolean all,
@@ -1598,11 +1614,8 @@ public class VaultWalletFragment extends BaseFragment {
 					.setText(privacyDetailsText(analysis));
 		}
 		boolean usePin = viewModel.sectionUsesPin(WalletCoin.BTC);
-		((TextView) v.findViewById(R.id.uw_btc_review_cred_title))
-				.setText(WalletSectionGate.credentialLabel(usePin));
+		String empty = nameReviewCredential(v, usePin);
 		TextInputLayout til = v.findViewById(R.id.uw_btc_review_til_pin);
-		til.setHint(getString(usePin ? R.string.uw_section_pin_hint
-				: R.string.uw_section_password_hint));
 		TextInputEditText field = v.findViewById(R.id.uw_btc_review_pin);
 		field.setInputType(WalletPasswordScreen.inputType(usePin));
 		field.addTextChangedListener(new android.text.TextWatcher() {
@@ -1623,7 +1636,7 @@ public class VaultWalletFragment extends BaseFragment {
 		frame.primary.setText(R.string.wallet_xmr_send_confirm);
 		frame.secondary.setText(R.string.wallet_xmr_send_edit);
 		frame.dialog.setOnDismissListener(d -> clearField(field));
-		return new BtcReview(frame, til, field);
+		return new BtcReview(frame, til, field, empty);
 	}
 
 	private void confirmSend(String to, long sat, boolean sweep, double rate,
@@ -1788,7 +1801,7 @@ public class VaultWalletFragment extends BaseFragment {
 			}
 			char[] cred = chars(pin);
 			if (cred.length == 0) {
-				r.til.setError(getString(R.string.uw_section_empty));
+				r.til.setError(r.empty);
 				return;
 			}
 			x.setEnabled(false);
@@ -1853,7 +1866,7 @@ public class VaultWalletFragment extends BaseFragment {
 			}
 			char[] cred = chars(pin);
 			if (cred.length == 0) {
-				r.til.setError(getString(R.string.uw_section_empty));
+				r.til.setError(r.empty);
 				return;
 			}
 			x.setEnabled(false);
@@ -2744,7 +2757,7 @@ public class VaultWalletFragment extends BaseFragment {
 			}
 			char[] cred = chars(pin);
 			if (cred.length == 0) {
-				r.til.setError(getString(R.string.uw_section_empty));
+				r.til.setError(r.empty);
 				return;
 			}
 			x.setEnabled(false);

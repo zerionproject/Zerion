@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Legalább 4 számjegyet használjon.</string>
 	<string name="eth_section_password_short">Legalább 6 karaktert használjon.</string>
 	<string name="eth_section_pin_digits">A PIN-kód csak számjegyeket tartalmazhat.</string>
-	<string name="eth_section_unlock_title">Ethereum-pénztárcák feloldása</string>
-	<string name="eth_section_unlock_body">Adja meg az Ethereum-pénztárcái PIN-kódját vagy jelszavát.</string>
-	<string name="eth_section_unlock">Feloldás</string>
 	<string name="eth_section_credential_hint">Ethereum PIN-kód vagy jelszó</string>
 	<string name="eth_wallet_password_hint">Pénztárca jelszava</string>
 	<string name="eth_list_empty">Még nincs Ethereum-pénztárca. Koppintson a + jelre a hozzáadáshoz.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Értem, hogy a két pénztárca egy kifejezésen osztozik</string>
 	<string name="eth_reuse_tick">Jelölje be a négyzetet, hogy megerősítse: érti.</string>
 	<string name="eth_reuse_btc_credential">Bitcoin-pénztárcák PIN-kódja vagy jelszava</string>
-	<string name="eth_reuse_btc_password">Bitcoin-pénztárca jelszava</string>
 	<string name="eth_reuse_ok">Pénztárca hozzáadása</string>
 	<string name="eth_reuse_invalid">Töltsön ki minden mezőt, és adja meg kétszer ugyanazt a jelszót.</string>
 	<string name="eth_network_line">Ethereum fő hálózat Tor-on keresztül</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Aki látja ezt a kifejezést, elviheti az érméit. Győződjön meg róla, hogy senki sem figyeli.</string>
 	<string name="eth_rename">Átnevezés</string>
 	<string name="eth_change_password">Jelszó módosítása</string>
-	<string name="eth_password_current">Jelenlegi jelszó</string>
 	<string name="eth_password_new">Új jelszó</string>
 	<string name="eth_password_changed">A jelszó módosítva. Nyissa meg újra a pénztárcát.</string>
 	<string name="eth_delete_title">Törli ezt a pénztárcát?</string>

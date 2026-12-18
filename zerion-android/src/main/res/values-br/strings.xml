@@ -3495,8 +3495,6 @@
 	<string name="xr_review_fee_later">Diskouezet goude ma vo savet an dreuzgwerzh</string>
 	<string name="xr_review_all_note">Muiañ: ar mizoù rouedad a vez tennet eus ar sammad-mañ, neuze e vez un tammig bihanoc\'h ar paeamant. Ar bazenn da-heul a ziskouez ar sammad resis.</string>
 	<string name="xr_review_password_title">Ger-tremen ar yalc\'h</string>
-	<string name="xr_review_password_hint">Roit ger-tremen ho yalc\'h. Ar yalc\'h a zigor an alc\'hwez dispign, a sav an dreuzgwerzh-mañ hag a ziskouez he mizoù rouedad a-raok ma vo kaset tra pe dra. An alc\'hwez dispign a vez serret pa echu ar c\'has, pe goude 3 munutenn war an adwel.</string>
-	<string name="xr_review_password_empty">Roit ger-tremen ar yalc\'h.</string>
 	<string name="xr_review_build_note">Sevel an dreuzgwerzh a c\'hall padout betek ur vunutenn.</string>
 	<string name="xr_send_all_no_fit">N\'he deus ket gallet ar yalc\'h lakaat e-barzh ur paeamant eus kement tra a c\'hallit dispign asambles gant he mizoù.</string>
 	<string name="xr_send_all_wallet_says">Kemennadenn ar yalc\'h: %1$s</string>
@@ -3645,8 +3643,6 @@
 	<string name="uw_xmr_delete_subtitle">Skrivit ger-tremen %1$s evit e zilemel eus ar pellgomzer-mañ.</string>
 	<string name="uw_section_btc_title">Yalc\'hoù Bitcoin</string>
 	<string name="uw_section_xmr_title">Yalc\'hoù Monero</string>
-	<string name="uw_section_label_pin">PIN ar yalc\'hoù</string>
-	<string name="uw_section_label_password">Ger-tremen ar yalc\'hoù</string>
 	<string name="uw_section_setup_subtitle">Dibabit ur PIN pe ur ger-tremen evit ar yalc\'hoù-mañ. Goulennet e vez bep tro ma tigorit anezho goude ma vez prennet ar c\'hofr-kreñv. Arabat adimplij ger-tremen ho kofr-kreñv.</string>
 	<string name="uw_section_setup_label">PIN pe ger-tremen nevez</string>
 	<string name="uw_section_setup_note">Goude 3 enankad fall e vez prennet ar yalc\'hoù ha pep esae war-lerc\'h a rank gortoz hiroc\'h.</string>
@@ -3660,8 +3656,6 @@
 	<string name="uw_section_change_action">Cheñch PIN pe ger-tremen ar yalc\'hoù</string>
 	<string name="uw_section_change_title">Cheñch ar PIN pe ar ger-tremen</string>
 	<string name="uw_section_change_button">Cheñch</string>
-	<string name="uw_section_current_pin_hint">PIN red</string>
-	<string name="uw_section_current_password_hint">Ger-tremen red</string>
 	<string name="uw_section_changed">Cheñchet eo ar PIN pe ar ger-tremen</string>
 	<string name="uw_section_relocked">Re a esaeoù. Prennet eo ar yalc\'hoù.</string>
 	<string name="uw_btc_send_available_pill">Hegerz %1$s</string>

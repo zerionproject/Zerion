@@ -3373,8 +3373,6 @@
 	<string name="xr_review_fee_later">پس از ساخته شدن تراکنش نمایش داده می‌شود</string>
 	<string name="xr_review_all_note">حداکثر: کارمزد شبکه از همین مبلغ کم می‌شود، پس پرداخت کمی کمتر است. مرحله بعد مبلغ دقیق را نشان می‌دهد.</string>
 	<string name="xr_review_password_title">رمز کیف پول</string>
-	<string name="xr_review_password_hint">رمز کیف پول خود را وارد کنید. کیف پول کلید خرج را باز می‌کند، این تراکنش را می‌سازد و پیش از ارسال هر چیزی کارمزد شبکه آن را نشان می‌دهد. کلید خرج با پایان ارسال، یا پس از ۳ دقیقه در صفحه بازبینی، بسته می‌شود.</string>
-	<string name="xr_review_password_empty">رمز کیف پول را وارد کنید.</string>
 	<string name="xr_review_build_note">ساخت تراکنش ممکن است تا یک دقیقه طول بکشد.</string>
 	<string name="xr_send_all_no_fit">کیف پول نتوانست پرداختی شامل همه آنچه می‌توانید خرج کنید را همراه با کارمزدش جای دهد.</string>
 	<string name="xr_send_all_wallet_says">پیام کیف پول: %1$s</string>
@@ -3502,8 +3500,6 @@
 	<string name="uw_xmr_delete_subtitle">برای حذف %1$s از این تلفن، رمز عبور آن را وارد کنید.</string>
 	<string name="uw_section_btc_title">کیف پول‌های Bitcoin</string>
 	<string name="uw_section_xmr_title">کیف پول‌های Monero</string>
-	<string name="uw_section_label_pin">پین کیف پول‌ها</string>
-	<string name="uw_section_label_password">رمز عبور کیف پول‌ها</string>
 	<string name="uw_section_setup_subtitle">برای این کیف پول‌ها یک پین یا رمز عبور انتخاب کنید. بعد از قفل شدن گاوصندوق، هر بار که این کیف پول‌ها را باز می‌کنید پرسیده می‌شود. رمز عبور گاوصندوق را دوباره استفاده نکنید.</string>
 	<string name="uw_section_setup_label">پین یا رمز عبور جدید</string>
 	<string name="uw_section_setup_note">بعد از ۳ ورود اشتباه، کیف پول‌ها قفل می‌شوند و هر تلاش بعدی زمان انتظار بیشتری دارد.</string>
@@ -3517,8 +3513,6 @@
 	<string name="uw_section_change_action">تغییر پین یا رمز عبور کیف پول‌ها</string>
 	<string name="uw_section_change_title">تغییر پین یا رمز عبور</string>
 	<string name="uw_section_change_button">تغییر</string>
-	<string name="uw_section_current_pin_hint">پین فعلی</string>
-	<string name="uw_section_current_password_hint">رمز عبور فعلی</string>
 	<string name="uw_section_changed">پین یا رمز عبور تغییر کرد</string>
 	<string name="uw_section_relocked">تلاش‌های بیش از حد. کیف پول‌ها قفل هستند.</string>
 	<string name="uw_btc_send_available_pill">قابل استفاده %1$s</string>

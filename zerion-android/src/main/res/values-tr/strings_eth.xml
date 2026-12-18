@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">En az 4 rakam kullanın.</string>
 	<string name="eth_section_password_short">En az 6 karakter kullanın.</string>
 	<string name="eth_section_pin_digits">PIN yalnızca rakam içerebilir.</string>
-	<string name="eth_section_unlock_title">Ethereum cüzdanlarının kilidini aç</string>
-	<string name="eth_section_unlock_body">Ethereum cüzdanlarınızın PIN\'ini veya parolasını girin.</string>
-	<string name="eth_section_unlock">Kilidi aç</string>
 	<string name="eth_section_credential_hint">Ethereum PIN\'i veya parolası</string>
 	<string name="eth_wallet_password_hint">Cüzdan parolası</string>
 	<string name="eth_list_empty">Henüz Ethereum cüzdanı yok. Eklemek için + simgesine dokunun.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">İki cüzdanın tek bir ifadeyi paylaştığını anlıyorum</string>
 	<string name="eth_reuse_tick">Anladığınızı onaylamak için kutuyu işaretleyin.</string>
 	<string name="eth_reuse_btc_credential">Bitcoin cüzdanlarının PIN\'i veya parolası</string>
-	<string name="eth_reuse_btc_password">Bitcoin cüzdanı parolası</string>
 	<string name="eth_reuse_ok">Cüzdan ekle</string>
 	<string name="eth_reuse_invalid">Tüm alanları doldurun ve iki kez aynı parolayı girin.</string>
 	<string name="eth_network_line">Tor üzerinden Ethereum ana ağı</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Bu ifadeyi gören herkes paralarınızı alabilir. Kimsenin bakmadığından emin olun.</string>
 	<string name="eth_rename">Yeniden adlandır</string>
 	<string name="eth_change_password">Parolayı değiştir</string>
-	<string name="eth_password_current">Geçerli parola</string>
 	<string name="eth_password_new">Yeni parola</string>
 	<string name="eth_password_changed">Parola değiştirildi. Cüzdanı yeniden açın.</string>
 	<string name="eth_delete_title">Bu cüzdan silinsin mi?</string>

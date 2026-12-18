@@ -3309,8 +3309,6 @@
 	<string name="xr_review_fee_later">トランザクションの作成後に表示されます</string>
 	<string name="xr_review_all_note">最大: ネットワーク手数料はこの金額から差し引かれるため、支払額は少し少なくなります。正確な金額は次の手順で表示されます。</string>
 	<string name="xr_review_password_title">ウォレットのパスワード</string>
-	<string name="xr_review_password_hint">ウォレットのパスワードを入力してください。ウォレットはスペンドキーを開き、このトランザクションを作成して、何かが送信される前にネットワーク手数料を表示します。スペンドキーは、送金が終わったとき、または確認画面で3分経つと閉じます。</string>
-	<string name="xr_review_password_empty">ウォレットのパスワードを入力してください。</string>
 	<string name="xr_review_build_note">トランザクションの作成には最大1分かかることがあります。</string>
 	<string name="xr_send_all_no_fit">使える金額すべての支払いを、手数料と合わせて収めることができませんでした。</string>
 	<string name="xr_send_all_wallet_says">ウォレットからのメッセージ: %1$s</string>
@@ -3431,8 +3429,6 @@
 	<string name="uw_xmr_delete_subtitle">%1$s をこの電話から削除するには、そのパスワードを入力してください。</string>
 	<string name="uw_section_btc_title">Bitcoin ウォレット</string>
 	<string name="uw_section_xmr_title">Monero ウォレット</string>
-	<string name="uw_section_label_pin">ウォレットの PIN</string>
-	<string name="uw_section_label_password">ウォレットのパスワード</string>
 	<string name="uw_section_setup_subtitle">これらのウォレット用の PIN またはパスワードを選んでください。保管庫がロックされた後、ウォレットを開くたびに求められます。保管庫のパスワードは使い回さないでください。</string>
 	<string name="uw_section_setup_label">新しい PIN またはパスワード</string>
 	<string name="uw_section_setup_note">3回間違えるとウォレットがロックされ、次の試行までの待ち時間が毎回長くなります。</string>
@@ -3446,8 +3442,6 @@
 	<string name="uw_section_change_action">ウォレットの PIN またはパスワードを変更</string>
 	<string name="uw_section_change_title">PIN またはパスワードを変更</string>
 	<string name="uw_section_change_button">変更</string>
-	<string name="uw_section_current_pin_hint">現在の PIN</string>
-	<string name="uw_section_current_password_hint">現在のパスワード</string>
 	<string name="uw_section_changed">PIN またはパスワードを変更しました</string>
 	<string name="uw_section_relocked">試行回数が多すぎます。ウォレットはロックされました。</string>
 	<string name="uw_btc_send_available_pill">利用可能 %1$s</string>

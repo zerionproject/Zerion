@@ -3372,8 +3372,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="xr_review_fee_later">A tranzakció összeállítása után látható</string>
 	<string name="xr_review_all_note">Max: a hálózati díj ebből az összegből vonódik le, így a kifizetés kicsit kevesebb. A következő lépés mutatja a pontos összeget.</string>
 	<string name="xr_review_password_title">Pénztárca jelszava</string>
-	<string name="xr_review_password_hint">Adja meg a pénztárca jelszavát. A pénztárca megnyitja a költési kulcsot, összeállítja ezt a tranzakciót, és megmutatja a hálózati díját, mielőtt bármi el lenne küldve. A költési kulcs bezárul, amikor a küldés véget ér, vagy 3 perc után az ellenőrző képernyőn.</string>
-	<string name="xr_review_password_empty">Adja meg a pénztárca jelszavát.</string>
 	<string name="xr_review_build_note">A tranzakció összeállítása akár egy percig is tarthat.</string>
 	<string name="xr_send_all_no_fit">A pénztárca nem tudta egyetlen kifizetésbe foglalni a teljes elkölthető összeget a díjjal együtt.</string>
 	<string name="xr_send_all_wallet_says">A pénztárca üzenete: %1$s</string>
@@ -3501,8 +3499,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="uw_xmr_delete_subtitle">A(z) %1$s telefonról való törléséhez adja meg a jelszavát.</string>
 	<string name="uw_section_btc_title">Bitcoin-pénztárcák</string>
 	<string name="uw_section_xmr_title">Monero-pénztárcák</string>
-	<string name="uw_section_label_pin">Pénztárcák PIN-kódja</string>
-	<string name="uw_section_label_password">Pénztárcák jelszava</string>
 	<string name="uw_section_setup_subtitle">Válasszon PIN-kódot vagy jelszót ezekhez a pénztárcákhoz. A széf zárolása után minden megnyitáskor kérni fogja. Ne használja újra a széf jelszavát.</string>
 	<string name="uw_section_setup_label">Új PIN-kód vagy jelszó</string>
 	<string name="uw_section_setup_note">3 hibás megadás után a pénztárcák zárolódnak, és minden következő próbálkozás előtt egyre tovább kell várni.</string>
@@ -3516,8 +3512,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="uw_section_change_action">Pénztárcák PIN-kódjának vagy jelszavának módosítása</string>
 	<string name="uw_section_change_title">PIN-kód vagy jelszó módosítása</string>
 	<string name="uw_section_change_button">Módosítás</string>
-	<string name="uw_section_current_pin_hint">Jelenlegi PIN-kód</string>
-	<string name="uw_section_current_password_hint">Jelenlegi jelszó</string>
 	<string name="uw_section_changed">A PIN-kód vagy a jelszó módosítva</string>
 	<string name="uw_section_relocked">Túl sok próbálkozás. A pénztárcák zárolva vannak.</string>
 	<string name="uw_btc_send_available_pill">Elérhető: %1$s</string>

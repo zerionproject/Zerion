@@ -37,7 +37,7 @@ public class WalletSecretTextTest {
 
 	private static final String SPACED = "My daily wallet";
 	private static final String HEBREW =
-			"כסף שלי";
+			"\u05DB\u05E1\u05E3 \u05E9\u05DC\u05D9";
 
 	private static FragmentActivity host() {
 		FragmentActivity a = Robolectric.buildActivity(FragmentActivity.class)
@@ -189,7 +189,7 @@ public class WalletSecretTextTest {
 	public void hiddenCharactersInAWalletNameAreNotShown() {
 		Context c = host();
 		assertEquals("Password of wallet Savings",
-				WalletSecretText.wallet(c, "Sav‮ings\u0000"));
+				WalletSecretText.wallet(c, "Sav\u202Eings\u0000"));
 	}
 
 	@Test

@@ -3236,8 +3236,6 @@
 	<string name="xr_review_fee_later">Ditunjukkan selepas transaksi dibina</string>
 	<string name="xr_review_all_note">Maks: yuran rangkaian diambil daripada jumlah ini, jadi pembayaran sedikit kurang. Langkah seterusnya menunjukkan jumlah tepat.</string>
 	<string name="xr_review_password_title">Kata laluan dompet</string>
-	<string name="xr_review_password_hint">Masukkan kata laluan dompet anda. Dompet membuka kunci perbelanjaan, membina transaksi ini dan menunjukkan yuran rangkaiannya sebelum apa-apa dihantar. Kunci perbelanjaan ditutup apabila penghantaran tamat, atau selepas 3 minit pada skrin semakan.</string>
-	<string name="xr_review_password_empty">Masukkan kata laluan dompet.</string>
 	<string name="xr_review_build_note">Membina transaksi boleh mengambil masa sehingga seminit.</string>
 	<string name="xr_send_all_no_fit">Dompet tidak dapat memuatkan pembayaran semua yang boleh anda belanjakan bersama yurannya.</string>
 	<string name="xr_send_all_wallet_says">Mesej dompet: %1$s</string>
@@ -3358,8 +3356,6 @@
 	<string name="uw_xmr_delete_subtitle">Masukkan kata laluan %1$s untuk memadamkannya daripada telefon ini.</string>
 	<string name="uw_section_btc_title">Dompet Bitcoin</string>
 	<string name="uw_section_xmr_title">Dompet Monero</string>
-	<string name="uw_section_label_pin">PIN dompet</string>
-	<string name="uw_section_label_password">Kata laluan dompet</string>
 	<string name="uw_section_setup_subtitle">Pilih PIN atau kata laluan untuk dompet ini. Ia diminta setiap kali anda membukanya selepas bilik kebal dikunci. Jangan guna semula kata laluan bilik kebal anda.</string>
 	<string name="uw_section_setup_label">PIN atau kata laluan baharu</string>
 	<string name="uw_section_setup_note">Selepas 3 entri yang salah, dompet dikunci dan setiap cubaan seterusnya menunggu lebih lama.</string>
@@ -3373,8 +3369,6 @@
 	<string name="uw_section_change_action">Tukar PIN atau kata laluan dompet</string>
 	<string name="uw_section_change_title">Tukar PIN atau kata laluan</string>
 	<string name="uw_section_change_button">Tukar</string>
-	<string name="uw_section_current_pin_hint">PIN semasa</string>
-	<string name="uw_section_current_password_hint">Kata laluan semasa</string>
 	<string name="uw_section_changed">PIN atau kata laluan telah ditukar</string>
 	<string name="uw_section_relocked">Terlalu banyak cubaan. Dompet dikunci.</string>
 	<string name="uw_btc_send_available_pill">Tersedia %1$s</string>

@@ -329,10 +329,9 @@ public class EthWalletFragment extends BaseFragment {
 
 	private void askBackupPassword(EthViewModel.Backup b) {
 		if (!requireOpen()) return;
-		track(EthPasswordPrompt.create(requireContext(),
+		track(EthPasswordPrompt.forWallet(requireContext(), b.name,
 				R.string.eth_backup_pending_title,
-				R.string.eth_backup_pending_password,
-				R.string.wallet_password_prompt, false, android.R.string.ok,
+				R.string.eth_backup_pending_password, android.R.string.ok,
 				pw -> viewModel.revealPhrase(b.walletId, true, pw))).show();
 	}
 
@@ -395,12 +394,8 @@ public class EthWalletFragment extends BaseFragment {
 
 	private void showUnlockDialog() {
 		if (sectionShowing()) return;
-		Dialog dlg = EthPasswordPrompt.create(requireContext(),
-				R.string.eth_section_unlock_title,
-				R.string.eth_section_unlock_body,
-				R.string.eth_section_credential_hint,
-				viewModel.credentialIsPin(), R.string.eth_section_unlock,
-				viewModel::unlockSection);
+		Dialog dlg = EthPasswordPrompt.unlock(requireContext(),
+				viewModel.credentialIsPin(), viewModel::unlockSection);
 		sectionDialog = track(dlg);
 		dlg.show();
 	}
@@ -644,7 +639,7 @@ public class EthWalletFragment extends BaseFragment {
 		EditText btcPw = null;
 		if (btc.hasPassword) {
 			btcPw = field(box, new TextInputLayout(ctx),
-					R.string.eth_reuse_btc_password, true);
+					WalletSecretText.wallet(ctx, btc.name), true);
 		}
 		EditText name = field(box, new TextInputLayout(ctx),
 				R.string.wallet_name_hint, false);
@@ -797,6 +792,11 @@ public class EthWalletFragment extends BaseFragment {
 
 	private TextInputEditText field(LinearLayout parent, TextInputLayout til,
 			@StringRes int hint, boolean password) {
+		return field(parent, til, getString(hint), password);
+	}
+
+	private TextInputEditText field(LinearLayout parent, TextInputLayout til,
+			CharSequence hint, boolean password) {
 		TextInputEditText et = new TextInputEditText(til.getContext());
 		et.setHint(hint);
 		et.setSaveEnabled(false);

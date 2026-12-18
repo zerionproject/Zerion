@@ -3301,8 +3301,6 @@
 	<string name="xr_review_fee_later">Əməliyyat qurulduqdan sonra göstərilir</string>
 	<string name="xr_review_all_note">Maksimum: şəbəkə komissiyası bu məbləğdən çıxılır, ona görə ödəniş bir az az olur. Növbəti addım dəqiq məbləği göstərir.</string>
 	<string name="xr_review_password_title">Pul kisəsinin parolu</string>
-	<string name="xr_review_password_hint">Pul kisəsinin parolunu daxil edin. Pul kisəsi xərcləmə açarını açır, bu əməliyyatı qurur və nəsə göndərilməzdən əvvəl onun şəbəkə komissiyasını göstərir. Xərcləmə açarı göndərmə bitəndə və ya yoxlama ekranında 3 dəqiqədən sonra bağlanır.</string>
-	<string name="xr_review_password_empty">Pul kisəsinin parolunu daxil edin.</string>
 	<string name="xr_review_build_note">Əməliyyatın qurulması bir dəqiqəyə qədər çəkə bilər.</string>
 	<string name="xr_send_all_no_fit">Pul kisəsi xərcləyə biləcəyiniz hər şeyin ödənişini komissiyası ilə birlikdə yerləşdirə bilmədi.</string>
 	<string name="xr_send_all_wallet_says">Pul kisəsinin mesajı: %1$s</string>
@@ -3430,8 +3428,6 @@
 	<string name="uw_xmr_delete_subtitle">%1$s pul kisəsini bu telefondan silmək üçün onun parolunu daxil edin.</string>
 	<string name="uw_section_btc_title">Bitcoin pul kisələri</string>
 	<string name="uw_section_xmr_title">Monero pul kisələri</string>
-	<string name="uw_section_label_pin">Pul kisələrinin PIN-i</string>
-	<string name="uw_section_label_password">Pul kisələrinin parolu</string>
 	<string name="uw_section_setup_subtitle">Bu pul kisələri üçün PIN və ya parol seçin. Seyf kilidləndikdən sonra onları hər açanda soruşulur. Seyfinizin parolunu təkrar istifadə etməyin.</string>
 	<string name="uw_section_setup_label">Yeni PIN və ya parol</string>
 	<string name="uw_section_setup_note">3 yanlış daxiletmədən sonra pul kisələri kilidlənir və hər növbəti cəhd daha uzun gözləyir.</string>
@@ -3445,8 +3441,6 @@
 	<string name="uw_section_change_action">Pul kisələrinin PIN-ini və ya parolunu dəyiş</string>
 	<string name="uw_section_change_title">PIN-i və ya parolu dəyiş</string>
 	<string name="uw_section_change_button">Dəyiş</string>
-	<string name="uw_section_current_pin_hint">Cari PIN</string>
-	<string name="uw_section_current_password_hint">Cari parol</string>
 	<string name="uw_section_changed">PIN və ya parol dəyişdirildi</string>
 	<string name="uw_section_relocked">Çox cəhd edildi. Pul kisələri kilidlidir.</string>
 	<string name="uw_btc_send_available_pill">Mövcud %1$s</string>

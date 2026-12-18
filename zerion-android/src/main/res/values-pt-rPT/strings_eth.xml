@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Utilize pelo menos 4 dígitos.</string>
 	<string name="eth_section_password_short">Utilize pelo menos 6 carateres.</string>
 	<string name="eth_section_pin_digits">Um PIN só pode conter dígitos.</string>
-	<string name="eth_section_unlock_title">Desbloquear as carteiras Ethereum</string>
-	<string name="eth_section_unlock_body">Introduza o PIN ou a palavra-passe das suas carteiras Ethereum.</string>
-	<string name="eth_section_unlock">Desbloquear</string>
 	<string name="eth_section_credential_hint">PIN ou palavra-passe do Ethereum</string>
 	<string name="eth_wallet_password_hint">Palavra-passe da carteira</string>
 	<string name="eth_list_empty">Ainda não há carteiras Ethereum. Toque em + para adicionar uma.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Compreendo que as duas carteiras partilham uma frase</string>
 	<string name="eth_reuse_tick">Assinale a caixa para confirmar que compreende.</string>
 	<string name="eth_reuse_btc_credential">PIN ou palavra-passe das carteiras Bitcoin</string>
-	<string name="eth_reuse_btc_password">Palavra-passe da carteira Bitcoin</string>
 	<string name="eth_reuse_ok">Adicionar carteira</string>
 	<string name="eth_reuse_invalid">Preencha todos os campos e introduza a mesma palavra-passe duas vezes.</string>
 	<string name="eth_network_line">Rede principal Ethereum através do Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Quem vir esta frase pode levar as suas moedas. Certifique-se de que ninguém está a ver.</string>
 	<string name="eth_rename">Mudar o nome</string>
 	<string name="eth_change_password">Alterar palavra-passe</string>
-	<string name="eth_password_current">Palavra-passe atual</string>
 	<string name="eth_password_new">Nova palavra-passe</string>
 	<string name="eth_password_changed">Palavra-passe alterada. Abra a carteira novamente.</string>
 	<string name="eth_delete_title">Eliminar esta carteira?</string>

@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">دست‌کم ۴ رقم وارد کنید.</string>
 	<string name="eth_section_password_short">دست‌کم ۶ نویسه وارد کنید.</string>
 	<string name="eth_section_pin_digits">پین فقط می‌تواند رقم داشته باشد.</string>
-	<string name="eth_section_unlock_title">باز کردن قفل کیف پول‌های Ethereum</string>
-	<string name="eth_section_unlock_body">پین یا رمز عبور کیف پول‌های Ethereum خود را وارد کنید.</string>
-	<string name="eth_section_unlock">باز کردن قفل</string>
 	<string name="eth_section_credential_hint">پین یا رمز عبور Ethereum</string>
 	<string name="eth_wallet_password_hint">رمز عبور کیف پول</string>
 	<string name="eth_list_empty">هنوز کیف پول Ethereum ندارید. برای افزودن یکی، روی + ضربه بزنید.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">می‌دانم که هر دو کیف پول یک عبارت مشترک دارند</string>
 	<string name="eth_reuse_tick">برای تأیید اینکه متوجه شده‌اید، کادر را علامت بزنید.</string>
 	<string name="eth_reuse_btc_credential">پین یا رمز عبور کیف پول‌های Bitcoin</string>
-	<string name="eth_reuse_btc_password">رمز عبور کیف پول Bitcoin</string>
 	<string name="eth_reuse_ok">افزودن کیف پول</string>
 	<string name="eth_reuse_invalid">همه خانه‌ها را پر کنید و دو بار همان رمز عبور را وارد کنید.</string>
 	<string name="eth_network_line">شبکه اصلی Ethereum از طریق Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">هر کسی که این عبارت را ببیند، می‌تواند سکه‌های شما را بردارد. مطمئن شوید کسی نگاه نمی‌کند.</string>
 	<string name="eth_rename">تغییر نام</string>
 	<string name="eth_change_password">تغییر رمز عبور</string>
-	<string name="eth_password_current">رمز عبور فعلی</string>
 	<string name="eth_password_new">رمز عبور جدید</string>
 	<string name="eth_password_changed">رمز عبور تغییر کرد. کیف پول را دوباره باز کنید.</string>
 	<string name="eth_delete_title">این کیف پول حذف شود؟</string>

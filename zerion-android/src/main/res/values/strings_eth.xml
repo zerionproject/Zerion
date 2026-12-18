@@ -17,9 +17,6 @@
 	<string name="eth_section_pin_short">Use at least 4 digits.</string>
 	<string name="eth_section_password_short">Use at least 6 characters.</string>
 	<string name="eth_section_pin_digits">A PIN can only contain digits.</string>
-	<string name="eth_section_unlock_title">Unlock Ethereum wallets</string>
-	<string name="eth_section_unlock_body">Enter the PIN or password for your Ethereum wallets.</string>
-	<string name="eth_section_unlock">Unlock</string>
 	<string name="eth_section_credential_hint">Ethereum PIN or password</string>
 	<string name="eth_wallet_password_hint">Wallet password</string>
 
@@ -44,7 +41,6 @@
 	<string name="eth_reuse_understood">I understand both wallets share one phrase</string>
 	<string name="eth_reuse_tick">Tick the box to confirm you understand.</string>
 	<string name="eth_reuse_btc_credential">Bitcoin wallets PIN or password</string>
-	<string name="eth_reuse_btc_password">Bitcoin wallet password</string>
 	<string name="eth_reuse_ok">Add wallet</string>
 	<string name="eth_reuse_invalid">Fill in every field and enter the same password twice.</string>
 
@@ -171,7 +167,6 @@
 	<string name="eth_show_phrase_body">Anyone who sees this phrase can take your coins. Make sure no one is watching.</string>
 	<string name="eth_rename">Rename</string>
 	<string name="eth_change_password">Change password</string>
-	<string name="eth_password_current">Current password</string>
 	<string name="eth_password_new">New password</string>
 	<string name="eth_password_changed">Password changed. Open the wallet again.</string>
 	<string name="eth_delete_title">Delete this wallet?</string>

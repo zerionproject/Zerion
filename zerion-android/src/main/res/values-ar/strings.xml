@@ -3636,8 +3636,6 @@
 	<string name="xr_review_fee_later">تظهر بعد إنشاء المعاملة</string>
 	<string name="xr_review_all_note">الحد الأقصى: تُقتطع رسوم الشبكة من هذا المبلغ، لذا تكون الدفعة أقل قليلًا. تعرض الخطوة التالية المبلغ الدقيق.</string>
 	<string name="xr_review_password_title">كلمة مرور المحفظة</string>
-	<string name="xr_review_password_hint">أدخل كلمة مرور محفظتك. تفتح المحفظة مفتاح الإنفاق وتنشئ هذه المعاملة وتعرض رسوم شبكتها قبل إرسال أي شيء. يُغلَق مفتاح الإنفاق عند انتهاء الإرسال، أو بعد 3 دقائق في شاشة المراجعة.</string>
-	<string name="xr_review_password_empty">أدخل كلمة مرور المحفظة.</string>
 	<string name="xr_review_build_note">قد يستغرق إنشاء المعاملة حتى دقيقة واحدة.</string>
 	<string name="xr_send_all_no_fit">لم تتمكن المحفظة من إدراج دفعة بكل ما يمكنك إنفاقه مع رسومها.</string>
 	<string name="xr_send_all_wallet_says">رسالة المحفظة: %1$s</string>
@@ -3793,8 +3791,6 @@
 	<string name="uw_xmr_delete_subtitle">أدخل كلمة مرور %1$s لحذفها من هذا الهاتف.</string>
 	<string name="uw_section_btc_title">محافظ Bitcoin</string>
 	<string name="uw_section_xmr_title">محافظ Monero</string>
-	<string name="uw_section_label_pin">رمز PIN للمحافظ</string>
-	<string name="uw_section_label_password">كلمة مرور المحافظ</string>
 	<string name="uw_section_setup_subtitle">اختر رمز PIN أو كلمة مرور لهذه المحافظ. يُطلب في كل مرة تفتحها بعد قفل الخزنة. لا تستخدم كلمة مرور خزنتك نفسها.</string>
 	<string name="uw_section_setup_label">رمز PIN أو كلمة مرور جديدة</string>
 	<string name="uw_section_setup_note">بعد 3 إدخالات خاطئة تُقفل المحافظ وتطول مدة الانتظار قبل كل محاولة تالية.</string>
@@ -3808,8 +3804,6 @@
 	<string name="uw_section_change_action">تغيير رمز PIN أو كلمة مرور المحافظ</string>
 	<string name="uw_section_change_title">تغيير رمز PIN أو كلمة المرور</string>
 	<string name="uw_section_change_button">تغيير</string>
-	<string name="uw_section_current_pin_hint">رمز PIN الحالي</string>
-	<string name="uw_section_current_password_hint">كلمة المرور الحالية</string>
 	<string name="uw_section_changed">تم تغيير رمز PIN أو كلمة المرور</string>
 	<string name="uw_section_relocked">محاولات كثيرة جدًا. المحافظ مقفلة.</string>
 	<string name="uw_btc_send_available_pill">المتاح %1$s</string>

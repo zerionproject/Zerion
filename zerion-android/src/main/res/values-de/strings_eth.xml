@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Verwende mindestens 4 Ziffern.</string>
 	<string name="eth_section_password_short">Verwende mindestens 6 Zeichen.</string>
 	<string name="eth_section_pin_digits">Eine PIN darf nur Ziffern enthalten.</string>
-	<string name="eth_section_unlock_title">Ethereum-Wallets entsperren</string>
-	<string name="eth_section_unlock_body">Gib die PIN oder das Passwort deiner Ethereum-Wallets ein.</string>
-	<string name="eth_section_unlock">Entsperren</string>
 	<string name="eth_section_credential_hint">Ethereum-PIN oder -Passwort</string>
 	<string name="eth_wallet_password_hint">Wallet-Passwort</string>
 	<string name="eth_list_empty">Noch keine Ethereum-Wallets. Tippe auf +, um eine hinzuzufügen.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Ich verstehe, dass beide Wallets eine Phrase teilen</string>
 	<string name="eth_reuse_tick">Setze das Häkchen, um zu bestätigen, dass du es verstehst.</string>
 	<string name="eth_reuse_btc_credential">PIN oder Passwort der Bitcoin-Wallets</string>
-	<string name="eth_reuse_btc_password">Passwort der Bitcoin-Wallet</string>
 	<string name="eth_reuse_ok">Wallet hinzufügen</string>
 	<string name="eth_reuse_invalid">Fülle jedes Feld aus und gib zweimal dasselbe Passwort ein.</string>
 	<string name="eth_network_line">Ethereum-Hauptnetz über Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Wer diese Phrase sieht, kann deine Coins nehmen. Achte darauf, dass niemand zusieht.</string>
 	<string name="eth_rename">Umbenennen</string>
 	<string name="eth_change_password">Passwort ändern</string>
-	<string name="eth_password_current">Aktuelles Passwort</string>
 	<string name="eth_password_new">Neues Passwort</string>
 	<string name="eth_password_changed">Passwort geändert. Öffne die Wallet erneut.</string>
 	<string name="eth_delete_title">Diese Wallet löschen?</string>

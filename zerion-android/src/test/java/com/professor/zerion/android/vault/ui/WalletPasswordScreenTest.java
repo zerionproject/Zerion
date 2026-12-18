@@ -175,7 +175,7 @@ public class WalletPasswordScreenTest {
 		List<WalletPasswordScreen.Entry> got = new ArrayList<>();
 		FragmentActivity a = host();
 		WalletPasswordScreen s = WalletPasswordScreen.open(a)
-				.askCurrent(R.string.uw_section_current_pin_hint, true)
+				.askCurrent(R.string.uw_current_hint, true)
 				.newCredential(true).onSubmit(got::add).show();
 		int type = field(s, R.id.uw_pw_current).getInputType();
 		assertEquals(InputType.TYPE_CLASS_NUMBER,

@@ -203,6 +203,7 @@
 			android:layout_marginTop="16dp">
 
 			<TextView
+				android:id="@+id/xr_review_password_title"
 				style="@style/Zerion.Vault.Kicker"
 				android:text="@string/xr_review_password_title" />
 

@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Usa 4 díxitos como mínimu.</string>
 	<string name="eth_section_password_short">Usa 6 caráuteres como mínimu.</string>
 	<string name="eth_section_pin_digits">Un PIN namás pue tener díxitos.</string>
-	<string name="eth_section_unlock_title">Desbloquiar les carteres d\'Ethereum</string>
-	<string name="eth_section_unlock_body">Introduz el PIN o la contraseña de les tos carteres d\'Ethereum.</string>
-	<string name="eth_section_unlock">Desbloquiar</string>
 	<string name="eth_section_credential_hint">PIN o contraseña d\'Ethereum</string>
 	<string name="eth_wallet_password_hint">Contraseña de la cartera</string>
 	<string name="eth_list_empty">Entá nun hai carteres d\'Ethereum. Toca + p\'amestar una.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Entiendo que les dos carteres comparten una frase</string>
 	<string name="eth_reuse_tick">Marca la caxella pa confirmar que lo entiendes.</string>
 	<string name="eth_reuse_btc_credential">PIN o contraseña de les carteres de Bitcoin</string>
-	<string name="eth_reuse_btc_password">Contraseña de la cartera de Bitcoin</string>
 	<string name="eth_reuse_ok">Amestar la cartera</string>
 	<string name="eth_reuse_invalid">Completa tolos campos y introduz la mesma contraseña dos veces.</string>
 	<string name="eth_network_line">Rede principal d\'Ethereum per Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Cualquiera que vea esta frase pue quedase coles tos monedes. Asegúrate de que naide te ta mirando.</string>
 	<string name="eth_rename">Renomar</string>
 	<string name="eth_change_password">Camudar la contraseña</string>
-	<string name="eth_password_current">Contraseña actual</string>
 	<string name="eth_password_new">Contraseña nueva</string>
 	<string name="eth_password_changed">Camudóse la contraseña. Abri la cartera otra vegada.</string>
 	<string name="eth_delete_title">¿Desaniciar esta cartera?</string>

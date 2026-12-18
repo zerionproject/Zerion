@@ -3379,8 +3379,6 @@
 	<string name="xr_review_fee_later">Wird angezeigt, nachdem die Transaktion erstellt wurde</string>
 	<string name="xr_review_all_note">Max: Die Netzwerkgebühr wird von diesem Betrag abgezogen, daher ist die Zahlung etwas geringer. Der nächste Schritt zeigt den genauen Betrag.</string>
 	<string name="xr_review_password_title">Wallet-Passwort</string>
-	<string name="xr_review_password_hint">Gib dein Wallet-Passwort ein. Die Wallet öffnet den Ausgabeschlüssel, erstellt diese Transaktion und zeigt ihre Netzwerkgebühr, bevor etwas gesendet wird. Der Ausgabeschlüssel wird geschlossen, wenn der Sendevorgang endet oder nach 3 Minuten in der Überprüfung.</string>
-	<string name="xr_review_password_empty">Gib das Wallet-Passwort ein.</string>
 	<string name="xr_review_build_note">Das Erstellen der Transaktion kann bis zu einer Minute dauern.</string>
 	<string name="xr_send_all_no_fit">Die Wallet konnte keine Zahlung über alles, was du ausgeben kannst, zusammen mit ihrer Gebühr unterbringen.</string>
 	<string name="xr_send_all_wallet_says">Meldung der Wallet: %1$s</string>
@@ -3508,8 +3506,6 @@
 	<string name="uw_xmr_delete_subtitle">Gib das Passwort von %1$s ein, um sie von diesem Telefon zu löschen.</string>
 	<string name="uw_section_btc_title">Bitcoin-Wallets</string>
 	<string name="uw_section_xmr_title">Monero-Wallets</string>
-	<string name="uw_section_label_pin">Wallet-PIN</string>
-	<string name="uw_section_label_password">Wallet-Passwort</string>
 	<string name="uw_section_setup_subtitle">Wähle eine PIN oder ein Passwort für diese Wallets. Sie werden bei jedem Öffnen abgefragt, nachdem sich der Tresor gesperrt hat. Verwende nicht dein Tresor-Passwort.</string>
 	<string name="uw_section_setup_label">Neue PIN oder neues Passwort</string>
 	<string name="uw_section_setup_note">Nach 3 falschen Eingaben sperren sich die Wallets, und jeder weitere Versuch dauert länger.</string>
@@ -3523,8 +3519,6 @@
 	<string name="uw_section_change_action">Wallet-PIN oder Passwort ändern</string>
 	<string name="uw_section_change_title">PIN oder Passwort ändern</string>
 	<string name="uw_section_change_button">Ändern</string>
-	<string name="uw_section_current_pin_hint">Aktuelle PIN</string>
-	<string name="uw_section_current_password_hint">Aktuelles Passwort</string>
 	<string name="uw_section_changed">PIN oder Passwort geändert</string>
 	<string name="uw_section_relocked">Zu viele Versuche. Die Wallets sind gesperrt.</string>
 	<string name="uw_btc_send_available_pill">Verfügbar %1$s</string>

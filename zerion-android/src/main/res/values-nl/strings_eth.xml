@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Gebruik minstens 4 cijfers.</string>
 	<string name="eth_section_password_short">Gebruik minstens 6 tekens.</string>
 	<string name="eth_section_pin_digits">Een pincode mag alleen cijfers bevatten.</string>
-	<string name="eth_section_unlock_title">Ethereum-portemonnees ontgrendelen</string>
-	<string name="eth_section_unlock_body">Voer de pincode of het wachtwoord van je Ethereum-portemonnees in.</string>
-	<string name="eth_section_unlock">Ontgrendelen</string>
 	<string name="eth_section_credential_hint">Ethereum-pincode of -wachtwoord</string>
 	<string name="eth_wallet_password_hint">Wachtwoord van de portemonnee</string>
 	<string name="eth_list_empty">Nog geen Ethereum-portemonnees. Tik op + om er een toe te voegen.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Ik begrijp dat beide portemonnees één herstelzin delen</string>
 	<string name="eth_reuse_tick">Vink het vakje aan om te bevestigen dat je het begrijpt.</string>
 	<string name="eth_reuse_btc_credential">Pincode of wachtwoord van de Bitcoin-portemonnees</string>
-	<string name="eth_reuse_btc_password">Wachtwoord van de Bitcoin-portemonnee</string>
 	<string name="eth_reuse_ok">Portemonnee toevoegen</string>
 	<string name="eth_reuse_invalid">Vul elk veld in en voer twee keer hetzelfde wachtwoord in.</string>
 	<string name="eth_network_line">Ethereum-hoofdnetwerk via Tor</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Iedereen die deze zin ziet, kan je munten meenemen. Zorg dat niemand meekijkt.</string>
 	<string name="eth_rename">Hernoemen</string>
 	<string name="eth_change_password">Wachtwoord wijzigen</string>
-	<string name="eth_password_current">Huidig wachtwoord</string>
 	<string name="eth_password_new">Nieuw wachtwoord</string>
 	<string name="eth_password_changed">Wachtwoord gewijzigd. Open de portemonnee opnieuw.</string>
 	<string name="eth_delete_title">Deze portemonnee verwijderen?</string>

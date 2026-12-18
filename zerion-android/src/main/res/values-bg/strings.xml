@@ -3365,8 +3365,6 @@
 	<string name="xr_review_fee_later">Показва се, след като транзакцията бъде изградена</string>
 	<string name="xr_review_all_note">Максимум: мрежовата такса се приспада от тази сума, така че плащането е малко по-малко. Следващата стъпка показва точната сума.</string>
 	<string name="xr_review_password_title">Парола на портфейла</string>
-	<string name="xr_review_password_hint">Въведи паролата на портфейла си. Портфейлът отваря ключа за харчене, изгражда тази транзакция и показва мрежовата ѝ такса, преди да бъде изпратено каквото и да било. Ключът за харчене се затваря, когато изпращането приключи, или след 3 минути на прегледа.</string>
-	<string name="xr_review_password_empty">Въведи паролата на портфейла.</string>
 	<string name="xr_review_build_note">Изграждането на транзакцията може да отнеме до минута.</string>
 	<string name="xr_send_all_no_fit">Портфейлът не успя да побере плащане на всичко, което можеш да похарчиш, заедно с таксата му.</string>
 	<string name="xr_send_all_wallet_says">Съобщение от портфейла: %1$s</string>
@@ -3494,8 +3492,6 @@
 	<string name="uw_xmr_delete_subtitle">Въведи паролата на %1$s, за да го изтриеш от този телефон.</string>
 	<string name="uw_section_btc_title">Bitcoin портфейли</string>
 	<string name="uw_section_xmr_title">Monero портфейли</string>
-	<string name="uw_section_label_pin">PIN на портфейлите</string>
-	<string name="uw_section_label_password">Парола на портфейлите</string>
 	<string name="uw_section_setup_subtitle">Избери PIN или парола за тези портфейли. Иска се всеки път, когато ги отваряш, след като трезорът се заключи. Не използвай повторно паролата на трезора.</string>
 	<string name="uw_section_setup_label">Нов PIN или парола</string>
 	<string name="uw_section_setup_note">След 3 грешни опита портфейлите се заключват и всеки следващ опит чака по-дълго.</string>
@@ -3509,8 +3505,6 @@
 	<string name="uw_section_change_action">Промяна на PIN или парола на портфейлите</string>
 	<string name="uw_section_change_title">Промяна на PIN или парола</string>
 	<string name="uw_section_change_button">Промени</string>
-	<string name="uw_section_current_pin_hint">Текущ PIN</string>
-	<string name="uw_section_current_password_hint">Текуща парола</string>
 	<string name="uw_section_changed">PIN или паролата са променени</string>
 	<string name="uw_section_relocked">Твърде много опити. Портфейлите са заключени.</string>
 	<string name="uw_btc_send_available_pill">Налично %1$s</string>

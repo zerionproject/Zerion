@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Ən azı 4 rəqəm istifadə edin.</string>
 	<string name="eth_section_password_short">Ən azı 6 simvol istifadə edin.</string>
 	<string name="eth_section_pin_digits">PIN yalnız rəqəmlərdən ibarət ola bilər.</string>
-	<string name="eth_section_unlock_title">Ethereum pul kisələrinin kilidini açın</string>
-	<string name="eth_section_unlock_body">Ethereum pul kisələrinizin PIN-ini və ya parolunu daxil edin.</string>
-	<string name="eth_section_unlock">Kilidi aç</string>
 	<string name="eth_section_credential_hint">Ethereum PIN-i və ya parolu</string>
 	<string name="eth_wallet_password_hint">Pul kisəsinin parolu</string>
 	<string name="eth_list_empty">Hələ Ethereum pul kisəsi yoxdur. Əlavə etmək üçün + düyməsinə toxunun.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Hər iki pul kisəsinin bir ifadəni paylaşdığını başa düşürəm</string>
 	<string name="eth_reuse_tick">Başa düşdüyünüzü təsdiqləmək üçün xananı işarələyin.</string>
 	<string name="eth_reuse_btc_credential">Bitcoin pul kisələrinin PIN-i və ya parolu</string>
-	<string name="eth_reuse_btc_password">Bitcoin pul kisəsinin parolu</string>
 	<string name="eth_reuse_ok">Pul kisəsi əlavə et</string>
 	<string name="eth_reuse_invalid">Bütün sahələri doldurun və eyni parolu iki dəfə daxil edin.</string>
 	<string name="eth_network_line">Tor üzərindən Ethereum əsas şəbəkəsi</string>
@@ -156,7 +152,6 @@
 	<string name="eth_show_phrase_body">Bu ifadəni görən hər kəs vəsaitlərinizi götürə bilər. Heç kimin baxmadığından əmin olun.</string>
 	<string name="eth_rename">Adını dəyiş</string>
 	<string name="eth_change_password">Parolu dəyiş</string>
-	<string name="eth_password_current">Cari parol</string>
 	<string name="eth_password_new">Yeni parol</string>
 	<string name="eth_password_changed">Parol dəyişdirildi. Pul kisəsini yenidən açın.</string>
 	<string name="eth_delete_title">Bu pul kisəsi silinsin?</string>

@@ -3369,8 +3369,6 @@
 	<string name="xr_review_fee_later">Visas när transaktionen har byggts</string>
 	<string name="xr_review_all_note">Max: nätverksavgiften dras från beloppet, så betalningen blir lite mindre. Nästa steg visar det exakta beloppet.</string>
 	<string name="xr_review_password_title">Plånbokslösenord</string>
-	<string name="xr_review_password_hint">Ange ditt plånbokslösenord. Plånboken öppnar spendernyckeln, bygger transaktionen och visar nätverksavgiften innan något skickas. Spendernyckeln stängs när sändningen är klar, eller efter 3 minuter på granskningen.</string>
-	<string name="xr_review_password_empty">Ange plånbokslösenordet.</string>
 	<string name="xr_review_build_note">Det kan ta upp till en minut att bygga transaktionen.</string>
 	<string name="xr_send_all_no_fit">Plånboken kunde inte få plats med en betalning av allt du kan spendera tillsammans med avgiften.</string>
 	<string name="xr_send_all_wallet_says">Meddelande från plånboken: %1$s</string>
@@ -3498,8 +3496,6 @@
 	<string name="uw_xmr_delete_subtitle">Ange lösenordet för %1$s för att ta bort den från den här telefonen.</string>
 	<string name="uw_section_btc_title">Bitcoin-plånböcker</string>
 	<string name="uw_section_xmr_title">Monero-plånböcker</string>
-	<string name="uw_section_label_pin">Plånböckernas PIN-kod</string>
-	<string name="uw_section_label_password">Plånböckernas lösenord</string>
 	<string name="uw_section_setup_subtitle">Välj en PIN-kod eller ett lösenord för de här plånböckerna. Det efterfrågas varje gång du öppnar dem efter att valvet har låsts. Återanvänd inte ditt valvlösenord.</string>
 	<string name="uw_section_setup_label">Ny PIN-kod eller nytt lösenord</string>
 	<string name="uw_section_setup_note">Efter 3 felaktiga försök låses plånböckerna och varje nytt försök tar längre tid.</string>
@@ -3513,8 +3509,6 @@
 	<string name="uw_section_change_action">Ändra plånböckernas PIN-kod eller lösenord</string>
 	<string name="uw_section_change_title">Ändra PIN-kod eller lösenord</string>
 	<string name="uw_section_change_button">Ändra</string>
-	<string name="uw_section_current_pin_hint">Nuvarande PIN-kod</string>
-	<string name="uw_section_current_password_hint">Nuvarande lösenord</string>
 	<string name="uw_section_changed">PIN-koden eller lösenordet har ändrats</string>
 	<string name="uw_section_relocked">För många försök. Plånböckerna är låsta.</string>
 	<string name="uw_btc_send_available_pill">Tillgängligt %1$s</string>
