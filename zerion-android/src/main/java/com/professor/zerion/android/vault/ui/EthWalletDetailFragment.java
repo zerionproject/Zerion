@@ -983,7 +983,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	@VisibleForTesting
 	void renderHistory(@Nullable List<EthWallet.HistoryRow> rows) {
-		if (!isAdded() || drawsNothing()) return;
+		if (!isAdded()) return;
+		if (drawsNothing()) {
+			refreshTxScreen();
+			return;
+		}
 		historyContainer.removeAllViews();
 		int small = 0;
 		Context ctx = requireContext();

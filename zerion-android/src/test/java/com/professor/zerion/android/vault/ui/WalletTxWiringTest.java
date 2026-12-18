@@ -132,6 +132,19 @@ public class WalletTxWiringTest {
 	}
 
 	@Test
+	public void anEthereumWalletThatDrawsNothingStillClosesItsOpenScreens()
+			throws Exception {
+		String body = body(read("EthWalletDetailFragment.java"),
+				"void renderHistory(");
+		int guard = body.indexOf("if (drawsNothing()) {");
+		int refresh = body.indexOf("refreshTxScreen();");
+		assertTrue(guard >= 0 && refresh > guard);
+		assertTrue(body.indexOf("return;", refresh) > refresh);
+		assertTrue(refresh
+				< body.indexOf("historyContainer.removeAllViews();"));
+	}
+
+	@Test
 	public void theFragmentsLetGoOfTheirScreensAndRowsWithTheirView()
 			throws Exception {
 		String btc = read("VaultWalletFragment.java");
