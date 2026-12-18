@@ -31,6 +31,13 @@ public class EthMaxTest {
 				: fees.normalTip);
 	}
 
+	private static BigInteger kept(BigInteger gas, EthChainSource.Fees fees,
+			boolean fast) {
+		BigInteger m = maxFee(fees, fast);
+		return gas.multiply(m.add(m.shiftRight(2)))
+				.min(EthSendPlan.TX_FEE_CAP);
+	}
+
 	@Test
 	public void ethMaxIsTheBalanceLessTheWorstCaseFeeTheReviewUses()
 			throws Exception {
@@ -38,29 +45,40 @@ public class EthMaxTest {
 		EthChainSource.Fees fees = f.source.fees;
 		BigInteger plain = EthSendPlan.GAS_PLAIN.multiply(maxFee(fees, false));
 		BigInteger max = f.wallet.maxEth(null, false, false);
-		assertEquals(ETH.subtract(plain), max);
+		assertEquals(ETH.subtract(kept(EthSendPlan.GAS_PLAIN, fees, false)),
+				max);
 
 		EthSendPlan plan = f.wallet.prepare(f.eth(max), null, "USD");
 		assertEquals(max, plan.steps().get(0).amount);
 		assertEquals(plain, plan.feeCap());
-		assertEquals(ETH, max.add(plan.feeCap()));
+		assertTrue(max.add(plan.feeCap()).compareTo(ETH) < 0);
+		f.wallet.prepare(f.eth(ETH.subtract(plain)), null, "USD");
 		reason(EthWalletException.Reason.INSUFFICIENT_FUNDS,
-				() -> f.wallet.prepare(f.eth(max.add(BigInteger.ONE)), null,
-						"USD"));
+				() -> f.wallet.prepare(f.eth(ETH.subtract(plain)
+						.add(BigInteger.ONE)), null, "USD"));
 
-		BigInteger fast = EthSendPlan.GAS_PLAIN.multiply(maxFee(fees, true));
-		assertEquals(ETH.subtract(fast), f.wallet.maxEth(
-				DEST.toChecksumString(), true, false));
+		assertEquals(ETH.subtract(kept(EthSendPlan.GAS_PLAIN, fees, true)),
+				f.wallet.maxEth(DEST.toChecksumString(), true, false));
 
 		f.source.codes.put(DEST, new byte[] {1});
-		assertEquals(ETH.subtract(EthSendPlan.GAS_ETH_CONTRACT_CAP.multiply(
-				maxFee(fees, false))), f.wallet.maxEth(DEST.toChecksumString(),
-				false, false));
+		assertEquals(ETH.subtract(kept(EthSendPlan.GAS_ETH_CONTRACT_CAP, fees,
+				false)), f.wallet.maxEth(DEST.toChecksumString(), false, false));
 		f.source.codes.remove(DEST);
 
-		BigInteger router = EthSendPlan.GAS_ROUTER_CAP.multiply(
-				maxFee(fees, true)).min(EthSendPlan.TX_FEE_CAP);
-		assertEquals(ETH.subtract(router), f.wallet.maxEth(null, false, true));
+		assertEquals(ETH.subtract(kept(EthSendPlan.GAS_ROUTER_CAP, fees, true)),
+				f.wallet.maxEth(null, false, true));
+	}
+
+	@Test
+	public void aSmallFeeRiseAfterMaxStillPassesTheReview() throws Exception {
+		EthFixture f = new EthFixture();
+		BigInteger max = f.wallet.maxEth(null, false, false);
+		EthChainSource.Fees was = f.source.fees;
+		f.source.fees = new EthChainSource.Fees(
+				was.baseFee.add(was.baseFee.divide(BigInteger.TEN)),
+				was.normalTip, was.fastTip, false);
+		assertEquals(max, f.wallet.prepare(f.eth(max), null, "USD")
+				.steps().get(0).amount);
 	}
 
 	@Test
@@ -96,8 +114,7 @@ public class EthMaxTest {
 				() -> f.wallet.maxEth(null, false, false));
 
 		EthFixture g = new EthFixture();
-		BigInteger plain = EthSendPlan.GAS_PLAIN.multiply(
-				maxFee(g.source.fees, false));
+		BigInteger plain = kept(EthSendPlan.GAS_PLAIN, g.source.fees, false);
 		g.source.balances.put(OWN, plain);
 		reason(EthWalletException.Reason.INSUFFICIENT_FUNDS,
 				() -> g.wallet.maxEth(null, false, false));
@@ -114,10 +131,11 @@ public class EthMaxTest {
 		BigInteger plain = EthSendPlan.GAS_PLAIN.multiply(
 				maxFee(f.source.fees, false));
 		BigInteger max = f.wallet.maxEth(null, false, false);
-		assertEquals(ETH.subtract(pending).subtract(plain), max);
+		assertEquals(ETH.subtract(pending).subtract(kept(EthSendPlan.GAS_PLAIN,
+				f.source.fees, false)), max);
 		f.wallet.prepare(f.eth(max), null, "USD");
 		reason(EthWalletException.Reason.INSUFFICIENT_FUNDS,
-				() -> f.wallet.prepare(f.eth(max.add(BigInteger.ONE)), null,
-						"USD"));
+				() -> f.wallet.prepare(f.eth(ETH.subtract(pending)
+						.subtract(plain).add(BigInteger.ONE)), null, "USD"));
 	}
 }

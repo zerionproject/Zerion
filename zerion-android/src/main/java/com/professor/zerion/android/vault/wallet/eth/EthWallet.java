@@ -717,7 +717,8 @@ public final class EthWallet {
 		BigInteger gas = swap ? EthSendPlan.GAS_ROUTER_CAP
 				: contractDestination(destination)
 				? EthSendPlan.GAS_ETH_CONTRACT_CAP : EthSendPlan.GAS_PLAIN;
-		BigInteger reserve = gas.multiply(maxFee).min(EthSendPlan.TX_FEE_CAP);
+		BigInteger reserve = gas.multiply(maxFee.add(maxFee.shiftRight(2)))
+				.min(EthSendPlan.TX_FEE_CAP);
 		BigInteger eth;
 		try {
 			BigInteger head = source.head();
