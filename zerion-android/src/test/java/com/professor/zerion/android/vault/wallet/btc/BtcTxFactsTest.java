@@ -192,9 +192,17 @@ public class BtcTxFactsTest {
 		assertEquals(ElectrumClient.FIRST_BLOCK_TIME,
 				ElectrumClient.parseHeaderTime(headerReply(genesis)));
 		byte[] changedTime = genesis.clone();
-		changedTime[68] ^= 1;
+		changedTime[68] ^= 2;
 		assertThrows(IOException.class, () -> ElectrumClient.parseHeaderTime(
 				headerReply(changedTime)));
+		byte[] changedNonce = genesis.clone();
+		changedNonce[76] ^= 1;
+		assertThrows(IOException.class, () -> ElectrumClient.parseHeaderTime(
+				headerReply(changedNonce)));
+		byte[] early = genesis.clone();
+		early[68] ^= 1;
+		assertThrows(IOException.class, () -> ElectrumClient.parseHeaderTime(
+				headerReply(early)));
 		byte[] noWork = genesis.clone();
 		Arrays.fill(noWork, 72, 76, (byte) 0);
 		assertThrows(IOException.class, () -> ElectrumClient.parseHeaderTime(
