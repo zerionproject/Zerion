@@ -22,6 +22,7 @@ import com.professor.zerion.android.vault.wallet.swap.ThorAffiliate;
 import com.professor.zerion.android.vault.wallet.swap.ThorAsset;
 import com.professor.zerion.android.vault.wallet.swap.ThorSwapService;
 import com.professor.zerion.android.vault.wallet.swap.ThorSwapTestKit;
+import com.professor.zerion.android.vault.wallet.swap.ThorTestWallets;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -45,6 +46,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -99,10 +101,30 @@ public class EthSwapScreensTest {
 		public void caseChecked(SwapChain chain, String entered) {
 			checked.add(chain.id() + ":" + entered);
 		}
+
+		final List<String> walletChecks = new ArrayList<>();
+		final List<ThorSwapService.CheckedWallet> dropped = new ArrayList<>();
+		long lastCheck = EthSwapScreens.NO_REQUEST;
+
+		@Override
+		public long checkWallet(String walletId, char[] password) {
+			walletChecks.add(walletId + "|" + (password == null ? "none"
+					: java.util.Arrays.equals(password,
+					ThorTestWallets.password()) ? "right" : "wrong"));
+			if (password != null) java.util.Arrays.fill(password, '\0');
+			lastCheck = walletChecks.size();
+			return lastCheck;
+		}
+
+		@Override
+		public void dropChecked(ThorSwapService.CheckedWallet wallet) {
+			dropped.add(wallet);
+		}
 	}
 
 	private static final class AskedBitcoin
 			implements EthSwapScreens.BitcoinFormHost {
+		final List<ThorSwapService.CheckedWallet> proofs = new ArrayList<>();
 		final List<String> wallets = new ArrayList<>();
 		final List<SwapAsset> assets = new ArrayList<>();
 		final List<String> addresses = new ArrayList<>();
@@ -112,7 +134,9 @@ public class EthSwapScreensTest {
 
 		@Override
 		public void quote(String ethWalletId, SwapAsset to,
-				String outsideAddress, long amountSat, int toleranceBps) {
+				String outsideAddress, ThorSwapService.CheckedWallet checked,
+				long amountSat, int toleranceBps) {
+			proofs.add(checked);
 			wallets.add(ethWalletId);
 			assets.add(to);
 			addresses.add(outsideAddress);
@@ -136,6 +160,25 @@ public class EthSwapScreensTest {
 		@Override
 		public void caseChecked(SwapChain chain, String entered) {
 			checked.add(chain.id() + ":" + entered);
+		}
+
+		final List<String> walletChecks = new ArrayList<>();
+		final List<ThorSwapService.CheckedWallet> dropped = new ArrayList<>();
+		long lastCheck = EthSwapScreens.NO_REQUEST;
+
+		@Override
+		public long checkWallet(String walletId, char[] password) {
+			walletChecks.add(walletId + "|" + (password == null ? "none"
+					: java.util.Arrays.equals(password,
+					ThorTestWallets.password()) ? "right" : "wrong"));
+			if (password != null) java.util.Arrays.fill(password, '\0');
+			lastCheck = walletChecks.size();
+			return lastCheck;
+		}
+
+		@Override
+		public void dropChecked(ThorSwapService.CheckedWallet wallet) {
+			dropped.add(wallet);
 		}
 	}
 
@@ -326,7 +369,8 @@ public class EthSwapScreensTest {
 	}
 
 	@Test
-	public void ownWalletsAreOfferedOnlyWhereTheTokenIsShown() {
+	public void ownWalletsAreOfferedOnlyWhereTheTokenIsShown()
+			throws Exception {
 		FragmentActivity a = host();
 		List<EthViewModel.WalletItem> wallets = twoWallets();
 		assertEquals(Arrays.asList(ETH, USDT),
@@ -369,15 +413,26 @@ public class EthSwapScreensTest {
 		fromBitcoin.dialog.show();
 		idle();
 		assertEquals(ThorAsset.ETH, fromBitcoin.receiver.asset().own);
+		assertNull(fromBitcoin.receiver.target());
+		idle();
+		choose(ShadowDialog.getLatestDialog(), "Other");
+		idle();
+		assertEquals(Collections.singletonList("w2|none"),
+				bitcoin.walletChecks);
+		ThorSwapService.CheckedWallet proof = SwapWalletChecks.deliver(
+				fromBitcoin, bitcoin.lastCheck, "w2");
 		EthSwapScreens.Target ether = fromBitcoin.receiver.target();
 		assertNotNull(ether);
 		assertEquals("w2", ether.walletId);
+		assertSame(proof, ether.checked);
 		fromBitcoin.receiver.select(SwapAsset.of(ThorAsset.USDT));
 		EthSwapScreens.Target tether = fromBitcoin.receiver.target();
 		assertNotNull(tether);
 		assertEquals("w2", tether.walletId);
+		assertSame(proof, tether.checked);
 		fromBitcoin.receiver.select(SwapAsset.of(ThorAsset.DAI));
 		assertNull(fromBitcoin.receiver.target());
+		assertEquals(Collections.singletonList(proof), bitcoin.dropped);
 		assertEquals(a.getString(R.string.eth_swap_no_wallet_shows),
 				ShadowToast.getTextOfLatestToast());
 		fromBitcoin.dialog.dismiss();
@@ -634,9 +689,19 @@ public class EthSwapScreensTest {
 		idle();
 		primary.performClick();
 		idle();
-		assertEquals(1, asked.tracked.size());
+		assertEquals(1, asked.wallets.size());
+		assertEquals(2, asked.tracked.size());
+		choose(asked.tracked.get(1), "First");
+		idle();
+		ThorSwapService.CheckedWallet proof = SwapWalletChecks.deliver(f,
+				asked.lastCheck, "w1");
+		primary.performClick();
+		idle();
+		assertEquals(2, asked.tracked.size());
 		assertEquals(2, asked.wallets.size());
 		assertNull(asked.addresses.get(1));
+		assertSame(proof, asked.proofs.get(1));
+		assertNull(asked.proofs.get(0));
 		f.dialog.dismiss();
 	}
 
@@ -973,6 +1038,16 @@ public class EthSwapScreensTest {
 		assertEquals("XRP.XRP", asked.assets.get(0).pool());
 		f.receiver.select(SwapAsset.of(ThorAsset.ETH));
 		idle();
+		assertEquals(a.getString(R.string.eth_swf_select_recipient),
+				text(root, R.id.eth_swap_recipient));
+		root.findViewById(R.id.eth_swap_review).performClick();
+		idle();
+		assertEquals(Collections.singletonList("w1"), asked.wallets);
+		assertTrue(asked.walletChecks.isEmpty());
+		choose(ShadowDialog.getLatestDialog(), "First");
+		idle();
+		assertEquals(Collections.singletonList("w1|none"), asked.walletChecks);
+		SwapWalletChecks.deliver(f, asked.lastCheck, "w1");
 		root.findViewById(R.id.eth_swap_review).performClick();
 		idle();
 		assertEquals(Arrays.asList("w1", "w1"), asked.wallets);

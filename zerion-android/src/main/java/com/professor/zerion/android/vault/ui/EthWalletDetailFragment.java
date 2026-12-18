@@ -595,6 +595,16 @@ public class EthWalletDetailFragment extends BaseFragment {
 			}
 			form.offered(d.assets);
 		});
+		swapModel.getWalletCheck().observe(getViewLifecycleOwner(), ev -> {
+			EthSwapViewModel.WalletCheck r = ev == null ? null
+					: ev.getIfNotHandled();
+			if (r == null) return;
+			EthSwapScreens.Form form = swapForm;
+			if (form == null || !form.dialog.isShowing() || !walletOpen()
+					|| !form.walletChecked(r)) {
+				swapModel.dropChecked(r.wallet);
+			}
+		});
 		swapModel.getSent().observe(getViewLifecycleOwner(), ev -> {
 			ThorSwapService.Sent s = ev == null ? null : ev.getIfNotHandled();
 			if (s != null) showSwapResult(s);
@@ -685,6 +695,20 @@ public class EthWalletDetailFragment extends BaseFragment {
 					public void caseChecked(SwapChain chain, String entered) {
 						if (walletOpen()) swapModel.caseChecked(chain, entered);
 					}
+
+					@Override
+					public long checkWallet(String id, @Nullable char[] password) {
+						if (!walletOpen()) {
+							if (password != null) Arrays.fill(password, '\0');
+							return EthSwapScreens.NO_REQUEST;
+						}
+						return swapModel.checkWallet(id, password);
+					}
+
+					@Override
+					public void dropChecked(ThorSwapService.CheckedWallet wallet) {
+						swapModel.dropChecked(wallet);
+					}
 				});
 		screen.values((asset, atomic) -> {
 			EthViewModel.Fiat f = fiat;
@@ -693,6 +717,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 		swapForm = screen;
 		screen.dialog.setOnDismissListener(d -> {
+			screen.forget();
 			if (swapForm == screen) swapForm = null;
 		});
 		track(screen.dialog).show();
@@ -727,7 +752,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 			return;
 		}
 		Dialog prompt = EthSwapScreens.openWalletPassword(requireContext(),
-				target.name, password -> {
+				target.name, R.string.wallet_asset_bitcoin, password -> {
 					if (bitcoinPending != request) {
 						Arrays.fill(password, '\0');
 						return;

@@ -113,7 +113,8 @@ public class ThorHiddenTokenTest {
 		kit.rig.allowance(EthTokens.DAI, TENTH.multiply(BigInteger.TEN));
 		ThorSwapService.Review fromDai = kit.service.quote(
 				new ThorSwapService.Request(kit.rig.walletId(), ThorAsset.DAI,
-						TENTH, TARGET, ThorAsset.ETH, 100));
+						TENTH, TARGET, ThorAsset.ETH, 100)
+						.withChecked(kit.checked(TARGET)));
 		kit.moveOn();
 		kit.hidden.put(kit.rig.walletId(),
 				EnumSet.of(WalletBalanceCache.Asset.DAI));

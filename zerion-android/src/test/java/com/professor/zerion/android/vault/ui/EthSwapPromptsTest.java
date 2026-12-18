@@ -225,7 +225,7 @@ public class EthSwapPromptsTest {
 		FragmentActivity a = host();
 		List<String> handed = new ArrayList<>();
 		VaultSecureScreen screen = EthSwapScreens.openWalletPassword(a,
-				"Coins", secret -> handed.add(new String(secret)));
+				"Coins", R.string.wallet_asset_bitcoin, secret -> handed.add(new String(secret)));
 		screen.dialog.show();
 		idle();
 		View root = screen.root;
@@ -252,7 +252,7 @@ public class EthSwapPromptsTest {
 		assertFalse(screen.dialog.isShowing());
 
 		VaultSecureScreen second = EthSwapScreens.openWalletPassword(a,
-				"Coins", secret -> handed.add(new String(secret)));
+				"Coins", R.string.wallet_asset_bitcoin, secret -> handed.add(new String(secret)));
 		second.dialog.show();
 		idle();
 		EditText other = second.root.findViewById(

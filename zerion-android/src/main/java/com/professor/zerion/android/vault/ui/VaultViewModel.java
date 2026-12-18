@@ -2923,7 +2923,9 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	public void prepareSwapDeposit(String ethWalletId, SwapAsset to,
-			@Nullable String outsideAddress, long amountSat, int toleranceBps) {
+			@Nullable String outsideAddress,
+			@Nullable ThorSwapService.CheckedWallet checked, long amountSat,
+			int toleranceBps) {
 		if (sending.get()) {
 			postSendBusy();
 			return;
@@ -2952,7 +2954,7 @@ public class VaultViewModel extends AndroidViewModel {
 				ThorSwapService.BitcoinReview r = s.quoteBitcoin(
 						new ThorSwapService.BitcoinRequest(w.walletId(),
 								amountSat, ethWalletId, to, toleranceBps,
-								outsideAddress));
+								outsideAddress, checked));
 				double rate = r.requiredFeeRate();
 				try {
 					double[] options = w.feeOptions();

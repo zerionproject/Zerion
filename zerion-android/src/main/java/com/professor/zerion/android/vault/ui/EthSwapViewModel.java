@@ -3,6 +3,7 @@ package com.professor.zerion.android.vault.ui;
 import android.app.Application;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -54,6 +55,9 @@ public class EthSwapViewModel extends AndroidViewModel {
 	private final MutableLiveData<Destinations> destinations =
 			new MutableLiveData<>();
 	private final AtomicLong listRequests = new AtomicLong();
+	private final MutableLiveData<Event<WalletCheck>> walletCheck =
+			new MutableLiveData<>();
+	private final AtomicLong checkRequests = new AtomicLong();
 	private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
 	private final MutableLiveData<Event<Integer>> error = new MutableLiveData<>();
 
@@ -69,6 +73,25 @@ public class EthSwapViewModel extends AndroidViewModel {
 			this.request = request;
 			this.walletId = walletId;
 			this.assets = assets;
+		}
+	}
+
+	static final class WalletCheck {
+
+		final long request;
+		final String walletId;
+		@Nullable
+		final ThorSwapService.CheckedWallet wallet;
+		@StringRes
+		final int error;
+
+		WalletCheck(long request, String walletId,
+				@Nullable ThorSwapService.CheckedWallet wallet,
+				@StringRes int error) {
+			this.request = request;
+			this.walletId = walletId;
+			this.wallet = wallet;
+			this.error = error;
 		}
 	}
 
@@ -116,6 +139,10 @@ public class EthSwapViewModel extends AndroidViewModel {
 
 	LiveData<Destinations> getDestinations() {
 		return destinations;
+	}
+
+	LiveData<Event<WalletCheck>> getWalletCheck() {
+		return walletCheck;
 	}
 
 	LiveData<Boolean> getBusy() {
@@ -190,6 +217,39 @@ public class EthSwapViewModel extends AndroidViewModel {
 		return request;
 	}
 
+	long checkWallet(String walletId, @Nullable char[] password) {
+		long request = checkRequests.incrementAndGet();
+		if (password != null) hold(password);
+		run(epoch -> {
+			try {
+				if (!live(epoch)) return;
+				ThorSwapService.CheckedWallet c;
+				try {
+					c = service.checkWallet(walletId, password);
+				} catch (Exception refused) {
+					if (live(epoch)) {
+						walletCheck.postValue(new Event<>(new WalletCheck(request,
+								walletId, null, EthErrorText.messageFor(refused))));
+					}
+					return;
+				}
+				if (live(epoch)) {
+					walletCheck.postValue(new Event<>(new WalletCheck(request,
+							walletId, c, 0)));
+				} else {
+					service.dropChecked(c);
+				}
+			} finally {
+				if (password != null) release(password);
+			}
+		}, true);
+		return request;
+	}
+
+	void dropChecked(@Nullable ThorSwapService.CheckedWallet wallet) {
+		service.dropChecked(wallet);
+	}
+
 	void confirm(ThorSwapService.Review reviewed, char[] credential,
 			@Nullable char[] walletPassword) {
 		hold(credential);
@@ -250,6 +310,7 @@ public class EthSwapViewModel extends AndroidViewModel {
 		sent.postValue(null);
 		records.postValue(null);
 		destinations.postValue(null);
+		walletCheck.postValue(null);
 	}
 
 	private void onVaultLocked() {

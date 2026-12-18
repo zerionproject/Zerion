@@ -165,6 +165,18 @@ public class ThorSwapGuardsTest {
 						EthWalletException.Reason.SESSION_INVALIDATED);
 			}
 
+			@Override
+			public EthAddress receiveAddress(String walletId)
+					throws EthWalletException {
+				return ThorTestWallets.receive(walletId, rig.walletId());
+			}
+
+			@Override
+			public EthAddress checkedAddress(String walletId,
+					@Nullable char[] password) throws EthWalletException {
+				return ThorTestWallets.checked(storedAddress(walletId), password);
+			}
+
 			@Nullable
 			@Override
 			public EthEndpoint sendEndpoint(String walletId) {
@@ -1192,7 +1204,9 @@ public class ThorSwapGuardsTest {
 		net.urls.clear();
 		ThorSwapService.BitcoinReview inApp = service.quoteBitcoin(
 				new ThorSwapService.BitcoinRequest(BTC_WALLET, SAT,
-						rig.walletId(), ThorAsset.USDT, 100));
+						rig.walletId(), ThorAsset.USDT, 100).withChecked(
+						service.checkWallet(rig.walletId(),
+								ThorTestWallets.password())));
 		assertNull(inApp.swap.affiliate);
 		assertFalse(inApp.swap.memo.contains(ThorAffiliate.NAME));
 		assertTrue(inApp.memoBytes().length <= ThorMemo.MAX_BITCOIN_BYTES);
