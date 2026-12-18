@@ -48,7 +48,10 @@ library, no WebView and no dapp browser.
   deleted and when the Ethereum wallets or the vault lock, including the lock
   at the attempt limit. Receive then answers that the wallet has to be opened
   again. A wallet without a password derives and compares the address at each
-  Receive.
+  Receive. A swap into another of the user's Ethereum wallets asks for that
+  wallet's password in the swap form and derives and compares its address the
+  same way (`EthWalletManager.checkedAddress`), without opening it and without
+  changing the current wallet or its checked address.
 - **Start block.** A wallet restored with a date stores a scan start block
   estimated from that date at 12 seconds per block
   (`EthWalletSetup.blockForDate`). A wallet without a stored start block (a new
@@ -832,6 +835,20 @@ different operators.
   hides the token, the swap is refused as it is for that wallet. The asset
   list and the wallet chooser are tracked like the other swap dialogs: they
   block screenshots and close when the vault or the section locks.
+- **Own Ethereum wallet as recipient.** The swap takes the address of one of
+  the user's Ethereum wallets only from a check made in this form. The wallet
+  the form is opened from uses the address checked at its open and asks
+  nothing. Picking any other Ethereum wallet asks "Password of wallet" with its
+  name, derives its address with that password and compares it with the saved
+  one (`ThorSwapService.checkWallet`); a wallet without a password is derived
+  and compared without a prompt. Cancel, a wrong password or a mismatch leaves
+  no recipient. The form from Bitcoin selects no Ethereum wallet by itself and
+  asks the same way for every one. The checked address belongs to this form
+  only and is never saved: it is dropped when the form closes, when another
+  recipient or an asset the wallet does not show is picked, and when the
+  Ethereum wallets or the vault lock. The service refuses an own Ethereum
+  destination without such a check from the same unlock of the Ethereum
+  wallets and never takes a saved address as a destination.
 - **Review.** Before the password the review shows the asset with its chain,
   a token's full pool identifier, the whole destination address in a monospace
   face, never shortened, and the amount to receive. For an asset the app does
@@ -937,7 +954,9 @@ different operators.
   `trading_halted` on both nodes, a shortened contract tail still unique, the
   name check leading to the same fee receiver as at the review, and
   the destination still not an address of the network. An entered Ethereum
-  address must still have no code. It then
+  address must still have no code. For an own Ethereum wallet the checked
+  address must still come from the same unlock of the Ethereum wallets and
+  still equal the saved address, or the swap is dropped before signing. It then
   authorizes, writes a `PREPARED` swap record with the transaction hashes, and
   sends through the Ethereum journal.
 - **Heights at confirm.** One node may answer from a backend a few blocks
@@ -963,7 +982,9 @@ different operators.
 
 - **Needs.** The open Bitcoin wallet with a finished scan (the deposit is
   planned from the cached scan only, so no network call runs under the wallet
-  lock) and the unlocked Ethereum section for the target wallet.
+  lock), the unlocked Ethereum section for the target wallet and that
+  wallet's address checked in the swap form (see "Own Ethereum wallet as
+  recipient").
 - **Fee rate.** THORChain's ask is the highest of both nodes' quoted
   `recommended_gas_rate` and both Bitcoin inbound `gas_rate` values in sat/vB;
   it must be above 0 and at most 100 sat/vB, or the swap is refused. The
@@ -996,7 +1017,10 @@ different operators.
   within 20, the same vault
   still active on both nodes, the same fee receiver by the name check, and
   the paying rate at or above the checked ask and both nodes' current inbound
-  rate. A `PREPARED` swap record with the deposit txid is then written to the
+  rate. The checked address of the target wallet must still come from the
+  same unlock and equal its saved address, both at this check and again
+  before the record is written. A `PREPARED` swap record with the deposit
+  txid is then written to the
   target Ethereum wallet's swap journal, and only then is the deposit signed
   and broadcast.
 - **Outcome.** A broadcast that a server took is `SENT`. An unclear answer,
