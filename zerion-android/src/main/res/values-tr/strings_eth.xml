@@ -380,4 +380,13 @@
 	<string name="eth_swf_amount_paid">Ödenen tutar</string>
 	<string name="eth_swf_amount">Tutar</string>
 	<string name="eth_swf_pays_out">Takasın ödediği</string>
+	<string name="amt_percent">%%%1$d</string>
+	<string name="amt_percent_desc">Harcayabileceğinizin %%%1$d kadarını doldur</string>
+	<string name="amt_max_desc">Gönderebileceğiniz en yüksek tutarı doldur</string>
+	<string name="amt_switch">%1$s ile %2$s arasında geçiş yap</string>
+	<string name="amt_max_checking">Maks için ağ ücreti okunuyor.</string>
+	<string name="amt_max_failed">Maks şu anda kullanılamıyor. %1$s</string>
+	<string name="amt_review_about">Yaklaşık %1$s, yazdığınız tutardan</string>
+	<string name="amt_unit_price">Fiyat: 1 %1$s %2$s</string>
+	<string name="amt_switch_unit">Tutar birimini değiştir</string>
 </resources>

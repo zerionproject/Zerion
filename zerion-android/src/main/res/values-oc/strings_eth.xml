@@ -380,4 +380,13 @@
 	<string name="eth_swf_amount_paid">Montant pagat</string>
 	<string name="eth_swf_amount">Montant</string>
 	<string name="eth_swf_pays_out">Paga en</string>
+	<string name="amt_percent">%1$d %%</string>
+	<string name="amt_percent_desc">Emplenar %1$d %% de çò que podètz dependre</string>
+	<string name="amt_max_desc">Emplenar lo maximum que podètz enviar</string>
+	<string name="amt_switch">Cambiar entre %1$s e %2$s</string>
+	<string name="amt_max_checking">Lectura de las fraisses de ret per Max.</string>
+	<string name="amt_max_failed">Max. es pas disponible ara. %1$s</string>
+	<string name="amt_review_about">Environ %1$s, a partir del montant qu’avètz picat</string>
+	<string name="amt_unit_price">Prètz : 1 %1$s %2$s</string>
+	<string name="amt_switch_unit">Cambiar l’unitat del montant</string>
 </resources>

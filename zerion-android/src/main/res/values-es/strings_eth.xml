@@ -380,4 +380,13 @@
 	<string name="eth_swf_amount_paid">Importe pagado</string>
 	<string name="eth_swf_amount">Importe</string>
 	<string name="eth_swf_pays_out">Se paga en</string>
+	<string name="amt_percent">%1$d %%</string>
+	<string name="amt_percent_desc">Rellenar el %1$d %% de lo que puedes gastar</string>
+	<string name="amt_max_desc">Rellenar con lo máximo que puedes enviar</string>
+	<string name="amt_switch">Cambiar entre %1$s y %2$s</string>
+	<string name="amt_max_checking">Leyendo la comisión de red para Máx.</string>
+	<string name="amt_max_failed">Máx. no está disponible ahora. %1$s</string>
+	<string name="amt_review_about">Aprox. %1$s, a partir del importe escrito</string>
+	<string name="amt_unit_price">Precio: 1 %1$s %2$s</string>
+	<string name="amt_switch_unit">Cambiar la unidad del importe</string>
 </resources>

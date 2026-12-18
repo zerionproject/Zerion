@@ -380,4 +380,13 @@
 	<string name="eth_swf_amount_paid">Betaald bedrag</string>
 	<string name="eth_swf_amount">Bedrag</string>
 	<string name="eth_swf_pays_out">Betaalt uit in</string>
+	<string name="amt_percent">%1$d%%</string>
+	<string name="amt_percent_desc">Vul %1$d%% in van wat je kunt uitgeven</string>
+	<string name="amt_max_desc">Vul het meeste in dat je kunt versturen</string>
+	<string name="amt_switch">Wissel tussen %1$s en %2$s</string>
+	<string name="amt_max_checking">De netwerkkosten voor Max worden opgehaald.</string>
+	<string name="amt_max_failed">Max is nu niet beschikbaar. %1$s</string>
+	<string name="amt_review_about">Ongeveer %1$s, uit het bedrag dat je hebt getypt</string>
+	<string name="amt_unit_price">Prijs: 1 %1$s %2$s</string>
+	<string name="amt_switch_unit">Wissel de eenheid van het bedrag</string>
 </resources>

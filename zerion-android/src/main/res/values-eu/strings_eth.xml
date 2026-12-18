@@ -380,4 +380,13 @@
 	<string name="eth_swf_amount_paid">Ordaindutako zenbatekoa</string>
 	<string name="eth_swf_amount">Zenbatekoa</string>
 	<string name="eth_swf_pays_out">Ordaintzen duena</string>
+	<string name="amt_percent">%%%1$d</string>
+	<string name="amt_percent_desc">Bete zure gastu-ahalmenaren %%%1$d</string>
+	<string name="amt_max_desc">Bete bidal dezakezun gehienezko kopuruarekin</string>
+	<string name="amt_switch">Aldatu %1$s eta %2$s artean</string>
+	<string name="amt_max_checking">Gehienez aukerarako sareko komisioa irakurtzen.</string>
+	<string name="amt_max_failed">Gehienez ez dago erabilgarri orain. %1$s</string>
+	<string name="amt_review_about">Gutxi gorabehera %1$s, idatzitako zenbatekotik</string>
+	<string name="amt_unit_price">Prezioa: 1 %1$s %2$s</string>
+	<string name="amt_switch_unit">Aldatu zenbatekoaren unitatea</string>
 </resources>

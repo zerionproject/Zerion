@@ -380,4 +380,13 @@
 	<string name="eth_swf_amount_paid">Сплачена сума</string>
 	<string name="eth_swf_amount">Сума</string>
 	<string name="eth_swf_pays_out">Виплачується</string>
+	<string name="amt_percent">%1$d%%</string>
+	<string name="amt_percent_desc">Заповнити %1$d%% від суми, яку можна витратити</string>
+	<string name="amt_max_desc">Заповнити найбільшу суму, яку можна надіслати</string>
+	<string name="amt_switch">Перемкнути між %1$s і %2$s</string>
+	<string name="amt_max_checking">Зчитується комісія мережі для Макс.</string>
+	<string name="amt_max_failed">Макс. зараз недоступно. %1$s</string>
+	<string name="amt_review_about">Близько %1$s, від введеної суми</string>
+	<string name="amt_unit_price">Ціна: 1 %1$s %2$s</string>
+	<string name="amt_switch_unit">Змінити одиницю суми</string>
 </resources>

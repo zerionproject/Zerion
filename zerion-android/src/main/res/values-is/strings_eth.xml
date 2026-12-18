@@ -380,4 +380,13 @@
 	<string name="eth_swf_amount_paid">Greidd upphæð</string>
 	<string name="eth_swf_amount">Upphæð</string>
 	<string name="eth_swf_pays_out">Greiðir út</string>
+	<string name="amt_percent">%1$d%%</string>
+	<string name="amt_percent_desc">Fylla inn %1$d%% af upphæðinni sem þú getur eytt</string>
+	<string name="amt_max_desc">Fylla inn hæstu upphæð sem þú getur sent</string>
+	<string name="amt_switch">Skipta á milli %1$s og %2$s</string>
+	<string name="amt_max_checking">Les netgjaldið fyrir Hámark.</string>
+	<string name="amt_max_failed">Hámark er ekki í boði núna. %1$s</string>
+	<string name="amt_review_about">Um %1$s, út frá upphæðinni sem þú slóst inn</string>
+	<string name="amt_unit_price">Verð: 1 %1$s %2$s</string>
+	<string name="amt_switch_unit">Skipta um einingu upphæðar</string>
 </resources>

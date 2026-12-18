@@ -380,4 +380,13 @@
 	<string name="eth_swf_amount_paid">已支付金额</string>
 	<string name="eth_swf_amount">金额</string>
 	<string name="eth_swf_pays_out">兑出</string>
+	<string name="amt_percent">%1$d%%</string>
+	<string name="amt_percent_desc">填入可花费金额的 %1$d%%</string>
+	<string name="amt_max_desc">填入可发送的最大金额</string>
+	<string name="amt_switch">在 %1$s 和 %2$s 之间切换</string>
+	<string name="amt_max_checking">正在读取最大金额所需的网络费用。</string>
+	<string name="amt_max_failed">最大金额暂时不可用。%1$s</string>
+	<string name="amt_review_about">约 %1$s，根据您输入的金额</string>
+	<string name="amt_unit_price">价格：1 %1$s %2$s</string>
+	<string name="amt_switch_unit">切换金额单位</string>
 </resources>

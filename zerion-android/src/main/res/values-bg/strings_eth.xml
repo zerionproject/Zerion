@@ -380,4 +380,13 @@
 	<string name="eth_swf_amount_paid">Платена сума</string>
 	<string name="eth_swf_amount">Сума</string>
 	<string name="eth_swf_pays_out">Изплащане в</string>
+	<string name="amt_percent">%1$d%%</string>
+	<string name="amt_percent_desc">Попълни %1$d%% от сумата, която можете да похарчите</string>
+	<string name="amt_max_desc">Попълни най-голямата сума, която можете да изпратите</string>
+	<string name="amt_switch">Превключване между %1$s и %2$s</string>
+	<string name="amt_max_checking">Прочита се мрежовата такса за Максимум.</string>
+	<string name="amt_max_failed">Максимум не е наличен в момента. %1$s</string>
+	<string name="amt_review_about">Около %1$s, от въведената от вас сума</string>
+	<string name="amt_unit_price">Цена: 1 %1$s %2$s</string>
+	<string name="amt_switch_unit">Смяна на единицата на сумата</string>
 </resources>

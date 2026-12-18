@@ -380,4 +380,13 @@
 	<string name="eth_swf_amount_paid">הסכום ששולם</string>
 	<string name="eth_swf_amount">סכום</string>
 	<string name="eth_swf_pays_out">משולם בנכס</string>
+	<string name="amt_percent">%1$d%%</string>
+	<string name="amt_percent_desc">מילוי %1$d%% ממה שאפשר להוציא</string>
+	<string name="amt_max_desc">מילוי הסכום המקסימלי שאפשר לשלוח</string>
+	<string name="amt_switch">מעבר בין %1$s ל-%2$s</string>
+	<string name="amt_max_checking">קוראים את עמלת הרשת עבור מקסימום.</string>
+	<string name="amt_max_failed">מקסימום אינו זמין כרגע. %1$s</string>
+	<string name="amt_review_about">בערך %1$s, לפי הסכום שהוקלד</string>
+	<string name="amt_unit_price">מחיר: 1 %1$s %2$s</string>
+	<string name="amt_switch_unit">החלפת יחידת הסכום</string>
 </resources>
