@@ -72,6 +72,9 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 	private boolean leaving;
 	private boolean phraseShown;
+	private boolean revealAsked;
+	@Nullable
+	private WalletPasswordScreen revealScreen;
 	private boolean synced = false;
 	private long unlockedAtomic = 0;
 	private int priority = 0;
@@ -265,6 +268,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 		leaving = false;
 		phraseShown = false;
+		revealAsked = false;
+		revealScreen = null;
 		requireActivity().getOnBackPressedDispatcher().addCallback(
 				getViewLifecycleOwner(),
 				new androidx.activity.OnBackPressedCallback(true) {
@@ -290,15 +295,14 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				this::renderHistory);
 		viewModel.getReceiveAddress().observe(getViewLifecycleOwner(), ev -> {
 			XmrReceiveAddress a = ev == null ? null : ev.getIfNotHandled();
-			if (a != null && a.walletId.equals(walletId)) showReceive(a, false);
+			if (a != null && a.walletId.equals(walletId)
+					&& viewModel.walletOpen(walletId)) {
+				showReceive(a, false);
+			}
 		});
 		viewModel.getSeedReveal().observe(getViewLifecycleOwner(), ev -> {
 			String id = ev == null ? null : ev.getIfNotHandled();
-			if (id != null && id.equals(walletId)) {
-				phraseShown = true;
-				showNextFragment(XmrRecoveryPhraseFragment.newInstance(
-						walletId, walletName, false));
-			}
+			if (id != null) onSeedReveal(id);
 		});
 		viewModel.getBackupVerified().observe(getViewLifecycleOwner(), v -> {
 			boolean verified = v != null && v;
@@ -315,7 +319,14 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		viewModel.getError().observe(getViewLifecycleOwner(), ev -> {
 			com.professor.zerion.android.vault.wallet.xmr.XmrError e =
 					ev == null ? null : ev.getIfNotHandled();
-			if (e != null) toast(messageFor(e));
+			if (e == null) return;
+			WalletPasswordScreen asking = revealScreen;
+			if (revealAsked && asking != null && asking.isShowing()) {
+				revealAsked = false;
+				asking.error(messageFor(e));
+			} else {
+				toast(messageFor(e));
+			}
 		});
 		viewModel.getSpendReleased().observe(getViewLifecycleOwner(), ev -> {
 			String id = ev == null ? null : ev.getIfNotHandled();
@@ -354,7 +365,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void renderStatus(@Nullable XmrSyncStatus s) {
-		if (s == null) return;
+		if (s == null || !viewModel.walletOpen(walletId)) return;
 		synced = s.state == XmrSyncState.SYNCED && s.scanComplete();
 		unlockedAtomic = s.unlockedAtomic;
 		balanceValue.setText(formatXmr(s.unlockedAtomic) + " XMR");
@@ -444,6 +455,11 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 	private void renderHistory(@Nullable List<XmrTxInfo> txs) {
 		historyContainer.removeAllViews();
+		if (!viewModel.walletOpen(walletId)) {
+			historyEmpty.setVisibility(View.GONE);
+			txScreens.closeUnlessLive(false);
+			return;
+		}
 		((View) historyContainer.getParent()).setVisibility(View.VISIBLE);
 		if (txs == null || txs.isEmpty()) {
 			historyEmpty.setVisibility(View.VISIBLE);
@@ -1580,8 +1596,62 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void showRecovery() {
-		promptPassword(R.string.wallet_show_recovery,
-				pw -> viewModel.revealSeed(walletId, pw));
+		if (!isAdded()) return;
+		if (!viewModel.walletOpen(walletId)) {
+			returnToList();
+			return;
+		}
+		dismissRevealScreen();
+		WalletPasswordScreen screen = WalletPasswordScreen.forWallet(
+				requireContext(), WalletCoin.XMR, walletName,
+				getString(R.string.wallet_show_recovery), walletName,
+				R.string.wallet_show_recovery)
+				.icon(R.drawable.ic_key);
+		screen.onClose(() -> {
+			if (revealScreen == screen) {
+				revealScreen = null;
+				revealAsked = false;
+			}
+		}).onSubmit(entry -> {
+			if (!viewModel.walletOpen(walletId)) {
+				entry.wipe();
+				dismissRevealScreen();
+				returnToList();
+				return;
+			}
+			revealAsked = true;
+			viewModel.revealSeed(walletId, entry.password);
+		});
+		revealScreen = screen;
+		track(screen.dialog);
+		screen.show();
+	}
+
+	private void onSeedReveal(String id) {
+		WalletPasswordScreen asking = revealScreen;
+		boolean shows = id.equals(walletId) && revealAsked && asking != null
+				&& asking.isShowing() && viewModel.walletOpen(walletId);
+		revealAsked = false;
+		dismissRevealScreen();
+		if (!shows) {
+			viewModel.discardRecoverySeed(id);
+			return;
+		}
+		phraseShown = true;
+		showNextFragment(XmrRecoveryPhraseFragment.newInstance(walletId,
+				walletName, false));
+	}
+
+	private void dismissRevealScreen() {
+		WalletPasswordScreen s = revealScreen;
+		revealScreen = null;
+		if (s != null) s.dismiss();
+	}
+
+	@androidx.annotation.VisibleForTesting
+	@Nullable
+	WalletPasswordScreen revealScreen() {
+		return revealScreen;
 	}
 
 	private void showRename() {

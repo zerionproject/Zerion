@@ -1,5 +1,6 @@
 package com.professor.zerion.android.vault.ui;
 
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
@@ -443,13 +444,64 @@ public class XmrWalletNavigationTest {
 		assertTrue(error == null || error.getIfNotHandled() == null);
 	}
 
+	private WalletPasswordScreen askPhrase() {
+		detail().requireView().findViewById(R.id.xmr_backup_notice)
+				.performClick();
+		WalletScreensRig.settle();
+		WalletPasswordScreen prompt = detail().revealScreen();
+		assertNotNull("the wallet screen asks the wallet password", prompt);
+		assertTrue(prompt.isShowing());
+		return prompt;
+	}
+
+	private WalletPasswordScreen submitPhraseWhileHeld() throws Exception {
+		WalletPasswordScreen prompt = askPhrase();
+		kit.holdCrypto();
+		WalletScreensRig.type(prompt, WALLET);
+		WalletScreensRig.settle();
+		assertTrue("the prompt stays up while the password is checked",
+				prompt.isShowing());
+		assertEquals(android.view.View.VISIBLE,
+				prompt.dialog.findViewById(R.id.uw_pw_progress)
+						.getVisibility());
+		assertFalse(prompt.dialog.findViewById(R.id.uw_pw_primary)
+				.isEnabled());
+		return prompt;
+	}
+
+	private boolean phraseAnywhere() {
+		return host.holds(XmrRecoveryPhraseFragment.class,
+				XmrRecoveryPhraseFragment.TAG);
+	}
+
+	private void nothingRevealed() throws Exception {
+		quiet();
+		assertFalse("no recovery phrase screen", phraseAnywhere());
+		assertFalse("no phrase is kept", kit.seedHeld());
+		Event<String> left = manager.getSeedReveal().getValue();
+		assertTrue("no reveal is left to be shown",
+				left == null || left.getIfNotHandled() == null);
+	}
+
+	private static int wordsShown(Fragment f) {
+		ViewGroup grid = f.requireView().findViewById(R.id.recovery_word_grid);
+		int words = 0;
+		for (int i = 0; i < grid.getChildCount(); i++) {
+			View row = grid.getChildAt(i);
+			if (row instanceof ViewGroup) words += ((ViewGroup) row).getChildCount();
+		}
+		return words;
+	}
+
 	@Test
 	public void theRecoveryPhraseScreenKeepsTheWalletOpenAndBackReturnsToIt()
 			throws Exception {
 		openWithPassword();
-		manager.revealSeed(walletId, WALLET.toCharArray());
+		WalletScreensRig.type(askPhrase(), WALLET);
 		await(() -> host.shown() instanceof XmrRecoveryPhraseFragment);
 		quiet();
+		assertTrue("the words are shown", wordsShown(host.shown()) >= 25);
+		assertFalse(kit.seedHeld());
 		assertTrue("showing the phrase does not close the wallet",
 				manager.walletOpen(walletId));
 		WalletScreensRig.back(host);
@@ -459,6 +511,182 @@ public class XmrWalletNavigationTest {
 		WalletScreensRig.back(host);
 		list();
 		assertFalse(walletScreenAnywhere());
+		closed();
+	}
+
+	@Test
+	public void backDuringThePhraseCheckClosesThePromptAndShowsNoPhrase()
+			throws Exception {
+		openWithPassword();
+		WalletPasswordScreen prompt = submitPhraseWhileHeld();
+		prompt.dialog.cancel();
+		WalletScreensRig.settle();
+		assertNull(detail().revealScreen());
+		kit.releaseCrypto();
+		nothingRevealed();
+		detail();
+		assertTrue(manager.walletOpen(walletId));
+	}
+
+	@Test
+	public void leavingTheWalletScreenDuringThePhraseCheckShowsNoPhrase()
+			throws Exception {
+		openWithPassword();
+		submitPhraseWhileHeld();
+		WalletScreensRig.back(host);
+		list();
+		closed();
+		kit.releaseCrypto();
+		nothingRevealed();
+		list();
+		assertFalse(walletScreenAnywhere());
+	}
+
+	@Test
+	public void aPhraseCheckLeftBehindIsNotShownByANewList() throws Exception {
+		openWithPassword();
+		WalletPasswordScreen prompt = submitPhraseWhileHeld();
+		prompt.dialog.cancel();
+		WalletScreensRig.settle();
+		WalletScreensRig.back(host);
+		list();
+		WalletScreensRig.back(host);
+		assertFalse(host.shown() instanceof XmrWalletFragment);
+		closed();
+		kit.releaseCrypto();
+		quiet();
+		host.showNextFragment(XmrWalletFragment.newInstance());
+		nothingRevealed();
+		list();
+		assertNull(list().unlockScreen());
+		assertFalse(walletScreenAnywhere());
+	}
+
+	@Test
+	public void aLockDuringThePhraseCheckShowsNoPhrase() throws Exception {
+		openWithPassword();
+		submitPhraseWhileHeld();
+		controller.pause().stop();
+		lockVault();
+		kit.releaseCrypto();
+		controller.restart().start().resume();
+		nothingRevealed();
+		unlockAgain();
+		nothingRevealed();
+		assertFalse(manager.walletOpen(walletId));
+	}
+
+	@Test
+	public void aNewWalletStillShowsItsRecoveryPhrase() throws Exception {
+		VaultViewModelRig.invoke(list(), "showCreateDialog", new Class<?>[0]);
+		WalletScreensRig.settle();
+		android.app.Dialog d = ShadowDialog.getLatestDialog();
+		assertNotNull(d);
+		((android.widget.EditText) d.findViewById(R.id.vt_create_name))
+				.setText("Spare");
+		((android.widget.EditText) d.findViewById(R.id.vt_create_password))
+				.setText(WALLET);
+		((android.widget.EditText) d.findViewById(R.id.vt_create_confirm))
+				.setText(WALLET);
+		d.findViewById(R.id.vt_create_confirm_button).performClick();
+		await(() -> host.shown() instanceof XmrRecoveryPhraseFragment);
+		quiet();
+		assertTrue("the words are shown", wordsShown(host.shown()) >= 25);
+		assertFalse(kit.seedHeld());
+	}
+
+	@Test
+	public void aNewWalletTheListDidNotAskForShowsNoPhrase() throws Exception {
+		list();
+		manager.createWallet("Spare", WALLET.toCharArray());
+		nothingRevealed();
+		list();
+	}
+
+	@Test
+	public void leavingTheListWhileThePasswordIsCheckedClosesTheWallet()
+			throws Exception {
+		tapWallet();
+		WalletPasswordScreen prompt = prompt();
+		Object before = kit.view();
+		kit.hold();
+		WalletScreensRig.type(prompt, WALLET);
+		WalletScreensRig.settle();
+		list().requireView().findViewById(R.id.xmr_list_back).performClick();
+		WalletScreensRig.settle();
+		assertFalse(host.shown() instanceof XmrWalletFragment);
+		kit.release();
+		await(() -> kit.viewOpenedAfter(before));
+		closed();
+		quiet();
+		assertFalse(manager.isSessionValid());
+		assertFalse(walletScreenAnywhere());
+	}
+
+	@Test
+	public void anEarlierCheckDoesNotAnswerALaterPrompt() throws Exception {
+		tapWallet();
+		WalletPasswordScreen first = prompt();
+		Object before = kit.view();
+		kit.hold();
+		WalletScreensRig.type(first, WALLET);
+		WalletScreensRig.settle();
+		first.dialog.cancel();
+		WalletScreensRig.settle();
+		tapWallet();
+		WalletPasswordScreen second = prompt();
+		kit.release();
+		await(() -> kit.viewOpenedAfter(before));
+		closed();
+		quiet();
+		assertFalse("the earlier check opens no wallet screen",
+				walletScreenAnywhere());
+		assertTrue("the later prompt still waits for its password",
+				second.isShowing());
+		WalletScreensRig.type(second, WALLET);
+		await(() -> host.shown() instanceof XmrWalletDetailFragment);
+		assertTrue(manager.walletOpen(walletId));
+	}
+
+	@Test
+	public void aClosedWalletScreenDrawsNoBalanceHistoryOrAddress()
+			throws Exception {
+		openWithPassword();
+		XmrWalletDetailFragment screen = detail();
+		kit.hold();
+		manager.closeSession();
+		assertFalse(manager.walletOpen(walletId));
+		TextView balance = screen.requireView().findViewById(
+				R.id.xmr_balance_value);
+		balance.setText("");
+		VaultViewModelRig.invoke(screen, "renderStatus",
+				new Class<?>[] {com.professor.zerion.android.vault.wallet.xmr
+						.XmrSyncStatus.class},
+				com.professor.zerion.android.vault.wallet.xmr.XmrSyncStatus.of(
+						com.professor.zerion.android.vault.wallet.xmr
+								.XmrSyncState.SYNCED));
+		assertEquals("", balance.getText().toString());
+		VaultViewModelRig.invoke(screen, "renderHistory",
+				new Class<?>[] {java.util.List.class},
+				java.util.Collections.singletonList(
+						com.professor.zerion.android.vault.wallet.xmr.XmrTxInfo
+								.pendingOutgoing("aa", 1L, 2L, 3L)));
+		ViewGroup rows = screen.requireView().findViewById(
+				R.id.xmr_history_container);
+		assertEquals(0, rows.getChildCount());
+		@SuppressWarnings("unchecked")
+		androidx.lifecycle.MutableLiveData<Event<com.professor.zerion.android
+				.vault.wallet.xmr.XmrReceiveAddress>> receive =
+				(androidx.lifecycle.MutableLiveData<Event<com.professor.zerion
+						.android.vault.wallet.xmr.XmrReceiveAddress>>)
+						VaultViewModelRig.field(manager, "receiveAddress");
+		receive.setValue(new Event<>(
+				new com.professor.zerion.android.vault.wallet.xmr
+						.XmrReceiveAddress(walletId, 0, XmrScreenKit.DESTINATION,
+						null, 0L, null)));
+		WalletScreensRig.settle();
+		assertNull(shownAddress());
+		kit.release();
 		closed();
 	}
 

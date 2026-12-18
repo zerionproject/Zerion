@@ -364,7 +364,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 	}
 
 	private void closeWallet() {
-		if (walletId.equals(viewModel.openWalletId())) viewModel.close();
+		String open = viewModel.openWalletId();
+		if (open == null || walletId.equals(open)) viewModel.close();
 	}
 
 	private void leave() {
@@ -465,7 +466,9 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 		viewModel.getSent().observe(getViewLifecycleOwner(), ev -> {
 			EthViewModel.Sent s = ev == null ? null : ev.getIfNotHandled();
-			if (s != null) showResult(s);
+			if (s != null && s.plan.walletId().equals(walletId) && walletOpen()) {
+				showResult(s);
+			}
 		});
 		viewModel.getPhrase().observe(getViewLifecycleOwner(), ev -> {
 			EthViewModel.Phrase p = ev == null ? null : ev.getIfNotHandled();

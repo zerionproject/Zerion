@@ -45,6 +45,7 @@ public class XmrWalletFragment extends BaseFragment {
 	private LinearLayout listContainer;
 	private TextView emptyView;
 	private boolean bitcoinRestore;
+	private boolean createAsked;
 	@Nullable
 	private String askedWallet;
 	@Nullable
@@ -55,6 +56,7 @@ public class XmrWalletFragment extends BaseFragment {
 	}
 
 	private static final String ARG_START = "vt_start";
+	private static final String STATE_CREATE = "vt_create_asked";
 	private static final int START_CREATE = 1;
 	private static final int START_RESTORE = 2;
 
@@ -84,6 +86,7 @@ public class XmrWalletFragment extends BaseFragment {
 				.get(XmrViewModel.class);
 		vaultViewModel = new ViewModelProvider(requireActivity(),
 				viewModelFactory).get(VaultViewModel.class);
+		if (state != null) createAsked = state.getBoolean(STATE_CREATE, false);
 		gate = new WalletSectionGate(this, vaultViewModel, coin -> {
 			if (coin == com.professor.zerion.android.vault.wallet.WalletCoin.BTC) {
 				showNextFragment(VaultWalletFragment.adding(bitcoinRestore));
@@ -197,11 +200,17 @@ public class XmrWalletFragment extends BaseFragment {
 			}
 		});
 		viewModel.getSessionOpened().observe(getViewLifecycleOwner(), ev -> {
+			long ticket = viewModel.ticketOf(ev);
 			String id = ev == null ? null : ev.getIfNotHandled();
 			if (id != null) {
+				if (openRequest.earlier(id, ticket)) return;
+				if (openRequest.waitsFor(id)) {
+					viewModel.closeSession();
+					return;
+				}
 				dismissOpening();
 				WalletRecord w = record(id);
-				boolean shows = openRequest.takes(id, w != null,
+				boolean shows = openRequest.takes(id, ticket, w != null,
 						w != null && w.hasPassword, unlockScreenShowing(),
 						viewModel.walletOpen(id));
 				dismissUnlockScreen();
@@ -214,9 +223,13 @@ public class XmrWalletFragment extends BaseFragment {
 		});
 		viewModel.getSeedReveal().observe(getViewLifecycleOwner(), ev -> {
 			String id = ev == null ? null : ev.getIfNotHandled();
-			if (id != null) {
+			if (id == null) return;
+			if (createAsked && viewModel.createdSeedPending(id)) {
+				createAsked = false;
 				showNextFragment(XmrRecoveryPhraseFragment.newInstance(id,
 						nameOf(id), true));
+			} else {
+				viewModel.discardRecoverySeed(id);
 			}
 		});
 		viewModel.getWalletDeleted().observe(getViewLifecycleOwner(), ev -> {
@@ -274,10 +287,19 @@ public class XmrWalletFragment extends BaseFragment {
 	}
 
 	@Override
+	public void onSaveInstanceState(Bundle out) {
+		super.onSaveInstanceState(out);
+		out.putBoolean(STATE_CREATE, createAsked);
+	}
+
+	@Override
 	public void onDestroyView() {
 		super.onDestroyView();
 		dismissOpening();
+		boolean abandoned = openRequest.checking();
 		dismissUnlockScreen();
+		if (abandoned) viewModel.closeSession();
+		if (!requireActivity().isChangingConfigurations()) createAsked = false;
 		if (gate != null) gate.dismiss();
 		dismissTrackedDialogs();
 	}
@@ -383,6 +405,7 @@ public class XmrWalletFragment extends BaseFragment {
 				return;
 			}
 			wipe(p2);
+			createAsked = true;
 			viewModel.createWallet(nm, p1);
 			screen.dialog.dismiss();
 		});
@@ -448,7 +471,7 @@ public class XmrWalletFragment extends BaseFragment {
 			dismissUnlockScreen();
 			openRequest.ask(w.id, false);
 			showOpening();
-			viewModel.openWalletForView(w.id);
+			openRequest.submitted(viewModel.openWalletForView(w.id));
 		}
 	}
 
@@ -462,11 +485,11 @@ public class XmrWalletFragment extends BaseFragment {
 		screen.onClose(() -> {
 			if (unlockScreen == screen) {
 				unlockScreen = null;
-				openRequest.promptClosed(w.id);
+				if (openRequest.promptClosed(w.id)) viewModel.closeSession();
 			}
 		}).onSubmit(entry -> {
 			askedWallet = w.name;
-			viewModel.openWallet(w.id, entry.password);
+			openRequest.submitted(viewModel.openWallet(w.id, entry.password));
 		});
 		openRequest.ask(w.id, true);
 		unlockScreen = screen;

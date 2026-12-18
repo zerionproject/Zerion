@@ -417,7 +417,7 @@ public class EthOpenPasswordTest {
 	public void anOpenPublishesTheWalletOnlyWhileItHoldsTheStateLock()
 			throws Exception {
 		String open = body(source("EthViewModel.java"),
-				"void open(String walletId, @Nullable char[] password)")
+				"long open(String walletId, @Nullable char[] password)")
 				.replaceAll("\\s+", "");
 		int locked = open.indexOf("synchronized(state){");
 		int released = open.indexOf("}publishFiat();", locked);
@@ -425,7 +425,9 @@ public class EthOpenPasswordTest {
 		String inside = open.substring(locked, released);
 		for (String post : new String[] {"shownAssets.postValue(shown);",
 				"balances.postValue(b);", "history.postValue(h);",
-				"opened.postValue(newEvent<>(walletId));"}) {
+				"Event<String>ev=newEvent<>(walletId);",
+				"announced=newAnnounced(ev,ticket);",
+				"opened.postValue(ev);"}) {
 			assertTrue(post, inside.contains(post));
 			assertEquals(post, 1, open.split(java.util.regex.Pattern.quote(
 					post), -1).length - 1);

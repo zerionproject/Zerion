@@ -574,7 +574,7 @@ public class WalletPromptWordingTest {
 		comesBefore("backup", list, "secretAsk.wallet(b.name);",
 				"viewModel.revealPhrase(b.walletId, true, pw);");
 		comesBefore("open", list, "secretAsk.wallet(w.name);",
-				"viewModel.open(w.id, entry.password);");
+				"viewModel.open(w.id, entry.password));");
 		comesBefore("reuse", list, "secretAsk.forget();",
 				"viewModel.reuseBitcoin(btc.id, cred, bp, nm, p1, from);");
 	}
