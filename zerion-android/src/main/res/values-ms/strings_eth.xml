@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Terima</string>
 	<string name="eth_receive_title">Terima di Ethereum</string>
 	<string name="eth_receive_address_label">Alamat anda</string>
-	<string name="eth_receive_password_body">Masukkan kata laluan dompet untuk menunjukkan alamat.</string>
 	<string name="eth_copy">Salin</string>
 	<string name="eth_share">Kongsi</string>
 	<string name="eth_address_copied">Alamat disalin.</string>

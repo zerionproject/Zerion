@@ -124,6 +124,8 @@ public final class EthWalletManager {
 	@Nullable
 	private volatile String current;
 	@Nullable
+	private Checked checked;
+	@Nullable
 	private Cancellable pollTask;
 	@Nullable
 	private String polling;
@@ -484,18 +486,62 @@ public final class EthWalletManager {
 		}
 	}
 
+	private static final class Checked {
+
+		final String walletId;
+		final EthAddress address;
+		final WalletLockHooks.LockBinding binding;
+
+		Checked(String walletId, EthAddress address,
+				WalletLockHooks.LockBinding binding) {
+			this.walletId = walletId;
+			this.address = address;
+			this.binding = binding;
+		}
+	}
+
 	public EthBalances open(String walletId) throws Exception {
+		return open(walletId, null, false);
+	}
+
+	public EthBalances openChecked(String walletId, @Nullable char[] password)
+			throws Exception {
+		try {
+			return open(walletId, password, true);
+		} finally {
+			wipe(password);
+		}
+	}
+
+	private EthBalances open(String walletId, @Nullable char[] password,
+			boolean check) throws Exception {
 		requireSection();
+		WalletLockHooks.LockBinding binding = section;
 		long at = epoch.get();
 		synchronized (MOVES) {
 			heal();
 			requireSettled(walletId);
 		}
-		record(walletId);
+		WalletRecord record = record(walletId);
 		EthAddress address = settings.address(walletId);
 		if (address == null) {
 			throw new EthWalletException(
 					EthWalletException.Reason.ADDRESS_MISMATCH);
+		}
+		Checked proof = null;
+		if (check && record.hasPassword) {
+			if (password == null || password.length == 0) {
+				throw new EthWalletException(
+						EthWalletException.Reason.EMPTY_PASSWORD);
+			}
+			EthAddress verified = EthWalletSetup.verifiedAddress(store,
+					settings, walletId, password);
+			if (binding == null || !verified.equals(address)) {
+				throw new EthWalletException(binding == null
+						? EthWalletException.Reason.SESSION_INVALIDATED
+						: EthWalletException.Reason.ADDRESS_MISMATCH);
+			}
+			proof = new Checked(walletId, verified, binding);
 		}
 		EthWallet existing;
 		synchronized (lock) {
@@ -506,7 +552,9 @@ public final class EthWalletManager {
 			existing.setHiddenTokens(hiddenNow);
 			synchronized (lock) {
 				requireSectionAt(at);
+				requireBinding(proof);
 				current = walletId;
+				checked = proof;
 				epoch.incrementAndGet();
 			}
 			return existing.balances();
@@ -518,18 +566,29 @@ public final class EthWalletManager {
 		wallet.setHiddenTokens(hiddenNow);
 		synchronized (lock) {
 			requireSectionAt(at);
+			requireBinding(proof);
 			open.put(walletId, wallet);
 			sources.put(walletId, source);
 			current = walletId;
+			checked = proof;
 			epoch.incrementAndGet();
 		}
 		return wallet.balances();
+	}
+
+	private void requireBinding(@Nullable Checked proof)
+			throws EthWalletException {
+		if (proof != null && proof.binding != section) {
+			throw new EthWalletException(
+					EthWalletException.Reason.SESSION_INVALIDATED);
+		}
 	}
 
 	public void close() {
 		synchronized (lock) {
 			stopPollingLocked();
 			current = null;
+			checked = null;
 			epoch.incrementAndGet();
 		}
 		gate.invalidateActive();
@@ -776,14 +835,27 @@ public final class EthWalletManager {
 		return wallet(walletId).knownAddresses();
 	}
 
-	public EthAddress receiveAddress(String walletId,
-			@Nullable char[] password) throws EthWalletException {
-		try {
-			requireSection();
+	public EthAddress receiveAddress(String walletId) throws Exception {
+		requireSection();
+		if (!record(walletId).hasPassword) {
 			return EthWalletSetup.verifiedAddress(store, settings, walletId,
-					password);
-		} finally {
-			wipe(password);
+					null);
+		}
+		EthAddress stored = settings.address(walletId);
+		synchronized (lock) {
+			Checked proof = checked;
+			if (proof == null || !proof.walletId.equals(walletId)
+					|| !walletId.equals(current)
+					|| proof.binding != section
+					|| !sectionValidLockFree()) {
+				throw new EthWalletException(
+						EthWalletException.Reason.SESSION_INVALIDATED);
+			}
+			if (stored == null || !stored.equals(proof.address)) {
+				throw new EthWalletException(
+						EthWalletException.Reason.ADDRESS_MISMATCH);
+			}
+			return proof.address;
 		}
 	}
 
@@ -889,7 +961,10 @@ public final class EthWalletManager {
 					if (walletId.equals(polling)) stopPollingLocked();
 					dropped = open.remove(walletId);
 					sources.remove(walletId);
-					if (wasCurrent) current = null;
+					if (wasCurrent) {
+						current = null;
+						checked = null;
+					}
 					epoch.incrementAndGet();
 				}
 				gate.invalidateActive();
@@ -945,13 +1020,16 @@ public final class EthWalletManager {
 		if (dropped == null) return;
 		try {
 			String before;
+			Checked proof;
 			synchronized (lock) {
 				before = current;
+				proof = checked;
 			}
 			open(walletId);
 			if (!wasCurrent) {
 				synchronized (lock) {
 					current = before;
+					checked = proof;
 					epoch.incrementAndGet();
 				}
 			}
@@ -1021,7 +1099,10 @@ public final class EthWalletManager {
 			if (walletId.equals(polling)) stopPollingLocked();
 			sources.remove(walletId);
 			nextPriceAt.remove(walletId);
-			if (walletId.equals(current)) current = null;
+			if (walletId.equals(current)) {
+				current = null;
+				checked = null;
+			}
 			epoch.incrementAndGet();
 		}
 		gate.invalidateActive();
@@ -1229,7 +1310,10 @@ public final class EthWalletManager {
 						sources.remove(walletId);
 						nextPriceAt.remove(walletId);
 						refreshedAt.remove(walletId);
-						if (walletId.equals(current)) current = null;
+						if (walletId.equals(current)) {
+							current = null;
+							checked = null;
+						}
 						epoch.incrementAndGet();
 					}
 					if (dropped != null) dropped.close();
@@ -1384,6 +1468,7 @@ public final class EthWalletManager {
 			stopPollingLocked();
 			section = null;
 			current = null;
+			checked = null;
 			epoch.incrementAndGet();
 			dropped = new ArrayList<>(open.values());
 			open.clear();

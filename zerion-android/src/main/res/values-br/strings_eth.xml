@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Degemer</string>
 	<string name="eth_receive_title">Degemer war Ethereum</string>
 	<string name="eth_receive_address_label">Ho chomlec\'h</string>
-	<string name="eth_receive_password_body">Roit ger-tremen ar yalc\'h evit diskouez ar chomlec\'h.</string>
 	<string name="eth_copy">Eilañ</string>
 	<string name="eth_share">Rannañ</string>
 	<string name="eth_address_copied">Chomlec\'h eilet.</string>

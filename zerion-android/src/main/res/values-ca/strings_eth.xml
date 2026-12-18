@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Rep</string>
 	<string name="eth_receive_title">Rep a Ethereum</string>
 	<string name="eth_receive_address_label">La teva adreça</string>
-	<string name="eth_receive_password_body">Introdueix la contrasenya del moneder per mostrar l\'adreça.</string>
 	<string name="eth_copy">Copia</string>
 	<string name="eth_share">Comparteix</string>
 	<string name="eth_address_copied">Adreça copiada.</string>

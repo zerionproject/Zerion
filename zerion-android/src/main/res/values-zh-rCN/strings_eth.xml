@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">接收</string>
 	<string name="eth_receive_title">在以太坊上接收</string>
 	<string name="eth_receive_address_label">你的地址</string>
-	<string name="eth_receive_password_body">输入钱包密码以显示地址。</string>
 	<string name="eth_copy">复制</string>
 	<string name="eth_share">分享</string>
 	<string name="eth_address_copied">地址已复制。</string>

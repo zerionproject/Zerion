@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Ontvangen</string>
 	<string name="eth_receive_title">Ontvangen op Ethereum</string>
 	<string name="eth_receive_address_label">Je adres</string>
-	<string name="eth_receive_password_body">Voer het wachtwoord van de portemonnee in om het adres te tonen.</string>
 	<string name="eth_copy">Kopiëren</string>
 	<string name="eth_share">Delen</string>
 	<string name="eth_address_copied">Adres gekopieerd.</string>

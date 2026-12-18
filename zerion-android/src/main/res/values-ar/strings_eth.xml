@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">استلام</string>
 	<string name="eth_receive_title">الاستلام على Ethereum</string>
 	<string name="eth_receive_address_label">عنوانك</string>
-	<string name="eth_receive_password_body">أدخل كلمة مرور المحفظة لإظهار العنوان.</string>
 	<string name="eth_copy">نسخ</string>
 	<string name="eth_share">مشاركة</string>
 	<string name="eth_address_copied">تم نسخ العنوان.</string>

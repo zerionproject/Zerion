@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Qəbul et</string>
 	<string name="eth_receive_title">Ethereum ilə qəbul et</string>
 	<string name="eth_receive_address_label">Sizin ünvanınız</string>
-	<string name="eth_receive_password_body">Ünvanı göstərmək üçün pul kisəsinin parolunu daxil edin.</string>
 	<string name="eth_copy">Kopyala</string>
 	<string name="eth_share">Paylaş</string>
 	<string name="eth_address_copied">Ünvan kopyalandı.</string>

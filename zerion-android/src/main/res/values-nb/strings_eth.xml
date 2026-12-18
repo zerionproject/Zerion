@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Motta</string>
 	<string name="eth_receive_title">Motta på Ethereum</string>
 	<string name="eth_receive_address_label">Adressen din</string>
-	<string name="eth_receive_password_body">Skriv inn passordet for lommeboken for å vise adressen.</string>
 	<string name="eth_copy">Kopier</string>
 	<string name="eth_share">Del</string>
 	<string name="eth_address_copied">Adresse kopiert.</string>

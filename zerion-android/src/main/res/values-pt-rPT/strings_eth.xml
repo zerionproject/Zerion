@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Receber</string>
 	<string name="eth_receive_title">Receber em Ethereum</string>
 	<string name="eth_receive_address_label">O seu endereço</string>
-	<string name="eth_receive_password_body">Introduza a palavra-passe da carteira para mostrar o endereço.</string>
 	<string name="eth_copy">Copiar</string>
 	<string name="eth_share">Partilhar</string>
 	<string name="eth_address_copied">Endereço copiado.</string>

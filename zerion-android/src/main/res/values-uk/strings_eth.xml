@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Отримати</string>
 	<string name="eth_receive_title">Отримати в Ethereum</string>
 	<string name="eth_receive_address_label">Ваша адреса</string>
-	<string name="eth_receive_password_body">Введіть пароль гаманця, щоб показати адресу.</string>
 	<string name="eth_copy">Копіювати</string>
 	<string name="eth_share">Поділитися</string>
 	<string name="eth_address_copied">Адресу скопійовано.</string>

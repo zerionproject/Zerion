@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">دریافت</string>
 	<string name="eth_receive_title">دریافت در Ethereum</string>
 	<string name="eth_receive_address_label">آدرس شما</string>
-	<string name="eth_receive_password_body">برای نمایش آدرس، رمز عبور کیف پول را وارد کنید.</string>
 	<string name="eth_copy">کپی</string>
 	<string name="eth_share">اشتراک‌گذاری</string>
 	<string name="eth_address_copied">آدرس کپی شد.</string>

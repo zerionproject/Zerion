@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">קבלה</string>
 	<string name="eth_receive_title">קבלה ב-Ethereum</string>
 	<string name="eth_receive_address_label">הכתובת שלך</string>
-	<string name="eth_receive_password_body">יש להזין את סיסמת הארנק כדי להציג את הכתובת.</string>
 	<string name="eth_copy">העתקה</string>
 	<string name="eth_share">שיתוף</string>
 	<string name="eth_address_copied">הכתובת הועתקה.</string>

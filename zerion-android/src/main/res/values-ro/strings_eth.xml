@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Primește</string>
 	<string name="eth_receive_title">Primiți pe Ethereum</string>
 	<string name="eth_receive_address_label">Adresa dvs.</string>
-	<string name="eth_receive_password_body">Introduceți parola portofelului pentru a afișa adresa.</string>
 	<string name="eth_copy">Copiați</string>
 	<string name="eth_share">Distribuiți</string>
 	<string name="eth_address_copied">Adresă copiată.</string>

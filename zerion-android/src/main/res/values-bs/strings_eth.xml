@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Primi</string>
 	<string name="eth_receive_title">Primi na Ethereum</string>
 	<string name="eth_receive_address_label">Tvoja adresa</string>
-	<string name="eth_receive_password_body">Unesi lozinku novčanika da se prikaže adresa.</string>
 	<string name="eth_copy">Kopiraj</string>
 	<string name="eth_share">Podijeli</string>
 	<string name="eth_address_copied">Adresa kopirana.</string>

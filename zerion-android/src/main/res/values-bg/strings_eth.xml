@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Получаване</string>
 	<string name="eth_receive_title">Получаване в Ethereum</string>
 	<string name="eth_receive_address_label">Твоят адрес</string>
-	<string name="eth_receive_password_body">Въведи паролата на портфейла, за да се покаже адресът.</string>
 	<string name="eth_copy">Копирай</string>
 	<string name="eth_share">Сподели</string>
 	<string name="eth_address_copied">Адресът е копиран.</string>

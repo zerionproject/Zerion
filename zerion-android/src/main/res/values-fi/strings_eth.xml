@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Vastaanota</string>
 	<string name="eth_receive_title">Vastaanota Ethereumissa</string>
 	<string name="eth_receive_address_label">Osoitteesi</string>
-	<string name="eth_receive_password_body">Näytä osoite antamalla lompakon salasana.</string>
 	<string name="eth_copy">Kopioi</string>
 	<string name="eth_share">Jaa</string>
 	<string name="eth_address_copied">Osoite kopioitu.</string>

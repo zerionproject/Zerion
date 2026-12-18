@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">მიღება</string>
 	<string name="eth_receive_title">მიღება Ethereum-ზე</string>
 	<string name="eth_receive_address_label">თქვენი მისამართი</string>
-	<string name="eth_receive_password_body">მისამართის საჩვენებლად შეიყვანეთ საფულის პაროლი.</string>
 	<string name="eth_copy">კოპირება</string>
 	<string name="eth_share">გაზიარება</string>
 	<string name="eth_address_copied">მისამართი დაკოპირდა.</string>

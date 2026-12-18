@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">গ্রহণ</string>
 	<string name="eth_receive_title">Ethereum-এ গ্রহণ করুন</string>
 	<string name="eth_receive_address_label">আপনার ঠিকানা</string>
-	<string name="eth_receive_password_body">ঠিকানা দেখাতে ওয়ালেট পাসওয়ার্ড লিখুন।</string>
 	<string name="eth_copy">কপি করুন</string>
 	<string name="eth_share">শেয়ার করুন</string>
 	<string name="eth_address_copied">ঠিকানা কপি হয়েছে।</string>

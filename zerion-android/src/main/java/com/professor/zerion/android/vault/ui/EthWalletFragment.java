@@ -77,6 +77,8 @@ public class EthWalletFragment extends BaseFragment {
 	private Dialog busyDialog;
 	@Nullable
 	private WalletPasswordScreen changeScreen;
+	@Nullable
+	private WalletPasswordScreen openScreen;
 	private final List<Dialog> trackedDialogs = new ArrayList<>();
 
 	public static EthWalletFragment newInstance() {
@@ -136,8 +138,15 @@ public class EthWalletFragment extends BaseFragment {
 		super.onDestroyView();
 		dismissBusy();
 		dismissChange();
+		dismissOpen();
 		closeDialogs(null);
 		sectionDialog = null;
+	}
+
+	private void dismissOpen() {
+		WalletPasswordScreen s = openScreen;
+		openScreen = null;
+		if (s != null) s.dismiss();
 	}
 
 	private void dismissChange() {
@@ -169,7 +178,13 @@ public class EthWalletFragment extends BaseFragment {
 		});
 		viewModel.getError().observe(getViewLifecycleOwner(), ev -> {
 			Integer res = ev == null ? null : ev.getIfNotHandled();
-			if (res != null) toast(getString(res));
+			if (res == null) return;
+			WalletPasswordScreen asking = openScreen;
+			if (asking != null && asking.isShowing()) {
+				asking.error(getString(res));
+			} else {
+				toast(getString(res));
+			}
 		});
 		viewModel.getCreated().observe(getViewLifecycleOwner(), ev -> {
 			EthViewModel.Created c = ev == null ? null : ev.getIfNotHandled();
@@ -195,6 +210,11 @@ public class EthWalletFragment extends BaseFragment {
 			String id = ev == null ? null : ev.getIfNotHandled();
 			if (id == null) return;
 			EthViewModel.WalletItem w = item(id);
+			if (w != null && w.hasPassword && openScreen == null) {
+				viewModel.close();
+				return;
+			}
+			dismissOpen();
 			showNextFragment(EthWalletDetailFragment.newInstance(id,
 					w == null ? "" : w.name, w != null && w.hasPassword));
 		});
@@ -252,6 +272,7 @@ public class EthWalletFragment extends BaseFragment {
 			listContainer.removeAllViews();
 			emptyView.setVisibility(View.GONE);
 			dismissChange();
+			dismissOpen();
 			closeDialogs(sectionDialog);
 		}
 		switch (s) {
@@ -382,6 +403,32 @@ public class EthWalletFragment extends BaseFragment {
 				viewModel::unlockSection);
 		sectionDialog = track(dlg);
 		dlg.show();
+	}
+
+	@VisibleForTesting
+	void openWallet(EthViewModel.WalletItem w) {
+		if (!requireOpen()) return;
+		dismissOpen();
+		if (!w.hasPassword) {
+			viewModel.open(w.id, null);
+			return;
+		}
+		WalletPasswordScreen screen = WalletPasswordScreen.forWallet(
+				requireContext(), WalletCoin.ETH, w.name, w.name,
+				getString(R.string.uw_wallet_open_subtitle),
+				R.string.uw_wallet_open);
+		screen.onClose(() -> {
+			if (openScreen == screen) openScreen = null;
+		}).onSubmit(entry -> viewModel.open(w.id, entry.password));
+		openScreen = screen;
+		track(screen.dialog);
+		screen.show();
+	}
+
+	@VisibleForTesting
+	@Nullable
+	WalletPasswordScreen openScreen() {
+		return openScreen;
 	}
 
 	private boolean requireOpen() {
@@ -698,9 +745,7 @@ public class EthWalletFragment extends BaseFragment {
 			((TextView) row.findViewById(R.id.wallet_row_name)).setText(w.name);
 			((TextView) row.findViewById(R.id.wallet_row_coin))
 					.setText(R.string.eth_asset_name);
-			row.setOnClickListener(x -> {
-				if (requireOpen()) viewModel.open(w.id);
-			});
+			row.setOnClickListener(x -> openWallet(w));
 			listContainer.addView(row);
 		}
 	}

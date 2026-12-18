@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">受け取る</string>
 	<string name="eth_receive_title">Ethereum で受け取る</string>
 	<string name="eth_receive_address_label">あなたのアドレス</string>
-	<string name="eth_receive_password_body">アドレスを表示するには、ウォレットのパスワードを入力してください。</string>
 	<string name="eth_copy">コピー</string>
 	<string name="eth_share">共有</string>
 	<string name="eth_address_copied">アドレスをコピーしました。</string>

@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Ta emot</string>
 	<string name="eth_receive_title">Ta emot på Ethereum</string>
 	<string name="eth_receive_address_label">Din adress</string>
-	<string name="eth_receive_password_body">Ange plånbokens lösenord för att visa adressen.</string>
 	<string name="eth_copy">Kopiera</string>
 	<string name="eth_share">Dela</string>
 	<string name="eth_address_copied">Adressen har kopierats.</string>

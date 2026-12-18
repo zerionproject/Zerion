@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">လက်ခံမည်</string>
 	<string name="eth_receive_title">Ethereum ပေါ်တွင် လက်ခံမည်</string>
 	<string name="eth_receive_address_label">သင့်လိပ်စာ</string>
-	<string name="eth_receive_password_body">လိပ်စာကို ပြရန် ပိုက်ဆံအိတ် စကားဝှက်ကို ထည့်ပါ။</string>
 	<string name="eth_copy">မိတ္တူကူးရန်</string>
 	<string name="eth_share">ဝေမျှမည်</string>
 	<string name="eth_address_copied">လိပ်စာကို မိတ္တူကူးပြီးပါပြီ။</string>

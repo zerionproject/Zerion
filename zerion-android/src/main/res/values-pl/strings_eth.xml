@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Odbierz</string>
 	<string name="eth_receive_title">Odbierz w Ethereum</string>
 	<string name="eth_receive_address_label">Twój adres</string>
-	<string name="eth_receive_password_body">Wpisz hasło portfela, aby pokazać adres.</string>
 	<string name="eth_copy">Kopiuj</string>
 	<string name="eth_share">Udostępnij</string>
 	<string name="eth_address_copied">Skopiowano adres.</string>

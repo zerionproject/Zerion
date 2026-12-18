@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Prijať</string>
 	<string name="eth_receive_title">Prijať na Ethereum</string>
 	<string name="eth_receive_address_label">Vaša adresa</string>
-	<string name="eth_receive_password_body">Zadajte heslo peňaženky, aby sa zobrazila adresa.</string>
 	<string name="eth_copy">Kopírovať</string>
 	<string name="eth_share">Zdieľať</string>
 	<string name="eth_address_copied">Adresa skopírovaná.</string>

@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">收款</string>
 	<string name="eth_receive_title">以 Ethereum 收款</string>
 	<string name="eth_receive_address_label">你的位址</string>
-	<string name="eth_receive_password_body">請輸入錢包密碼以顯示位址。</string>
 	<string name="eth_copy">複製</string>
 	<string name="eth_share">分享</string>
 	<string name="eth_address_copied">已複製位址。</string>

@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Fogadás</string>
 	<string name="eth_receive_title">Fogadás Ethereumon</string>
 	<string name="eth_receive_address_label">Az Ön címe</string>
-	<string name="eth_receive_password_body">A cím megjelenítéséhez adja meg a pénztárca jelszavát.</string>
 	<string name="eth_copy">Másolás</string>
 	<string name="eth_share">Megosztás</string>
 	<string name="eth_address_copied">Cím másolva.</string>

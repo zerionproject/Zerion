@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Pokea</string>
 	<string name="eth_receive_title">Pokea kwenye Ethereum</string>
 	<string name="eth_receive_address_label">Anwani yako</string>
-	<string name="eth_receive_password_body">Weka nenosiri la pochi ili kuonyesha anwani.</string>
 	<string name="eth_copy">Nakili</string>
 	<string name="eth_share">Shiriki</string>
 	<string name="eth_address_copied">Anwani imenakiliwa.</string>

@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Al</string>
 	<string name="eth_receive_title">Ethereum al</string>
 	<string name="eth_receive_address_label">Adresiniz</string>
-	<string name="eth_receive_password_body">Adresi göstermek için cüzdan parolasını girin.</string>
 	<string name="eth_copy">Kopyala</string>
 	<string name="eth_share">Paylaş</string>
 	<string name="eth_address_copied">Adres kopyalandı.</string>

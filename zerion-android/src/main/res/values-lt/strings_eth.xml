@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Gauti</string>
 	<string name="eth_receive_title">Gauti per Ethereum</string>
 	<string name="eth_receive_address_label">Jūsų adresas</string>
-	<string name="eth_receive_password_body">Įveskite piniginės slaptažodį, kad būtų parodytas adresas.</string>
 	<string name="eth_copy">Kopijuoti</string>
 	<string name="eth_share">Bendrinti</string>
 	<string name="eth_address_copied">Adresas nukopijuotas.</string>

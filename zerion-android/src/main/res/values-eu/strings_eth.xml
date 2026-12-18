@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Jaso</string>
 	<string name="eth_receive_title">Jaso Ethereum-en</string>
 	<string name="eth_receive_address_label">Zure helbidea</string>
-	<string name="eth_receive_password_body">Sartu diruzorroaren pasahitza helbidea erakusteko.</string>
 	<string name="eth_copy">Kopiatu</string>
 	<string name="eth_share">Partekatu</string>
 	<string name="eth_address_copied">Helbidea kopiatu da.</string>

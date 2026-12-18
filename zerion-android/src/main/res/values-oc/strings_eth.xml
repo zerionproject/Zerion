@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Recebre</string>
 	<string name="eth_receive_title">Recebre sus Ethereum</string>
 	<string name="eth_receive_address_label">Vòstra adreça</string>
-	<string name="eth_receive_password_body">Picatz lo senhal de la portafuèlha per afichar l’adreça.</string>
 	<string name="eth_copy">Copiar</string>
 	<string name="eth_share">Partejar</string>
 	<string name="eth_address_copied">Adreça copiada.</string>

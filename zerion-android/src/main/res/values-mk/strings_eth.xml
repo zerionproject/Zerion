@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Прими</string>
 	<string name="eth_receive_title">Прими на Ethereum</string>
 	<string name="eth_receive_address_label">Твојата адреса</string>
-	<string name="eth_receive_password_body">Внеси ја лозинката на паричникот за да се прикаже адресата.</string>
 	<string name="eth_copy">Копирај</string>
 	<string name="eth_share">Сподели</string>
 	<string name="eth_address_copied">Адресата е копирана.</string>

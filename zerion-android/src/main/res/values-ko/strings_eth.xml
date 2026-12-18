@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">받기</string>
 	<string name="eth_receive_title">Ethereum으로 받기</string>
 	<string name="eth_receive_address_label">내 주소</string>
-	<string name="eth_receive_password_body">주소를 표시하려면 지갑 비밀번호를 입력하세요.</string>
 	<string name="eth_copy">복사</string>
 	<string name="eth_share">공유</string>
 	<string name="eth_address_copied">주소를 복사했습니다.</string>

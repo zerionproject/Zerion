@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Taka á móti</string>
 	<string name="eth_receive_title">Taka á móti á Ethereum</string>
 	<string name="eth_receive_address_label">Vistfangið þitt</string>
-	<string name="eth_receive_password_body">Sláðu inn lykilorð veskisins til að sýna vistfangið.</string>
 	<string name="eth_copy">Afrita</string>
 	<string name="eth_share">Deila</string>
 	<string name="eth_address_copied">Vistfang afritað.</string>

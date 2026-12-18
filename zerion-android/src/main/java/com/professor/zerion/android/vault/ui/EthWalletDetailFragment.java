@@ -1044,13 +1044,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 	}
 
 	private void askReceive() {
-		if (!hasPassword) {
-			viewModel.showReceive(walletId, null);
-			return;
-		}
-		askSecret(R.string.eth_receive_title, R.string.eth_receive_password_body,
-				R.string.wallet_password_prompt, false,
-				pw -> viewModel.showReceive(walletId, pw));
+		viewModel.showReceive(walletId);
 	}
 
 	private void showReceive(EthAddress a) {

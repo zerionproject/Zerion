@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">प्राप्त करें</string>
 	<string name="eth_receive_title">Ethereum पर प्राप्त करें</string>
 	<string name="eth_receive_address_label">आपका पता</string>
-	<string name="eth_receive_password_body">पता दिखाने के लिए वॉलेट पासवर्ड डालें।</string>
 	<string name="eth_copy">कॉपी करें</string>
 	<string name="eth_share">शेयर करें</string>
 	<string name="eth_address_copied">पता कॉपी हो गया।</string>

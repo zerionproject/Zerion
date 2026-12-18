@@ -84,7 +84,6 @@
 	<string name="eth_receive_pill">Merr</string>
 	<string name="eth_receive_title">Merr në Ethereum</string>
 	<string name="eth_receive_address_label">Adresa jote</string>
-	<string name="eth_receive_password_body">Shkruaj fjalëkalimin e portofolit për të shfaqur adresën.</string>
 	<string name="eth_copy">Kopjo</string>
 	<string name="eth_share">Ndaj</string>
 	<string name="eth_address_copied">Adresa u kopjua.</string>
