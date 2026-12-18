@@ -125,7 +125,8 @@ final class BtcSendAmount {
 	}
 
 	private static String btcText(long sat) {
-		return BigDecimal.valueOf(sat).movePointLeft(DECIMALS).toPlainString();
+		return BigDecimal.valueOf(sat).movePointLeft(DECIMALS)
+				.stripTrailingZeros().toPlainString();
 	}
 
 	private void setQuietly(String text) {
