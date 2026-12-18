@@ -1865,6 +1865,22 @@ public final class XmrWalletManager
 					fail(XmrError.WRONG_PASSWORD, walletPassword, null);
 					return;
 				}
+				if (viewReady(walletId)) {
+					java.util.Arrays.fill(seed, '\0');
+					java.util.Arrays.fill(walletPassword, '\0');
+					if (!vaultManager.isUnlocked()
+							|| epoch != vaultManager.getLockGeneration()) {
+						fail(XmrError.SESSION_INVALIDATED);
+						return;
+					}
+					if (walletId.equals(openWalletId) && sessionLive()) {
+						sessionOpened.postValue(new Event<>(walletId));
+						return;
+					}
+					closeCurrentSession();
+					activateBackgroundSession(walletId, epoch);
+					return;
+				}
 				try {
 					ensureV2(walletId, seed, walletPassword);
 				} catch (XmrError.XmrException xe) {
@@ -1903,6 +1919,14 @@ public final class XmrWalletManager
 				rearmSyncIfIdle();
 			}
 		});
+	}
+
+	private boolean viewReady(String walletId) {
+		try {
+			return !needsPasswordToOpen(walletId);
+		} catch (Throwable e) {
+			return false;
+		}
 	}
 
 	private void activateBackgroundSession(String walletId, long epoch)

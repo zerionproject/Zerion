@@ -400,6 +400,10 @@ public class XmrWalletFragment extends BaseFragment {
 	}
 
 	private void openWallet(WalletRecord w) {
+		if (w.hasPassword) {
+			showUnlockDialog(w);
+			return;
+		}
 		viewModel.whenNeedsPassword(w.id, needsPw -> {
 			if (isAdded()) openWallet(w, needsPw);
 		});
