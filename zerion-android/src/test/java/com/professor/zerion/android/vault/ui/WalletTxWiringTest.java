@@ -123,20 +123,32 @@ public class WalletTxWiringTest {
 			assertTrue(r[0], close >= 0 && look > close);
 			assertEquals(r[0], 1, count(code, "txScreens.showDetails(screen);"));
 			assertEquals(r[0], 1, count(code, "txScreens.showSent(screen,"));
-			assertEquals(r[0], 1, count(code, "txScreens.forget();"));
 			assertFalse(r[0], code.contains("WalletTxDetailScreen txScreen;"));
 		}
+		assertTrue(read("VaultWalletFragment.java").contains(
+				"txScreens.showSent(screen, this::finishSend);"));
+		assertTrue(read("XmrWalletDetailFragment.java").contains(
+				"txScreens.showSent(screen, this::finishSend);"));
+	}
+
+	@Test
+	public void theFragmentsLetGoOfTheirScreensAndRowsWithTheirView()
+			throws Exception {
 		String btc = read("VaultWalletFragment.java");
-		assertTrue(btc.contains("txScreens.showSent(screen, this::finishSend);"));
+		assertEquals(1, count(btc, "txScreens.forget();"));
 		String btcGone = body(btc, "public void onDestroyView()");
 		assertTrue(btcGone.contains("txScreens.forget();"));
 		assertTrue(btcGone.contains("shownHistory = null;"));
 		String xmr = read("XmrWalletDetailFragment.java");
-		assertTrue(xmr.contains("txScreens.showSent(screen, this::finishSend);"));
+		assertEquals(1, count(xmr, "txScreens.forget();"));
 		assertTrue(body(xmr, "public void onDestroyView()")
 				.contains("txScreens.forget();"));
-		assertTrue(body(read("EthWalletDetailFragment.java"),
-				"private void closeAll()").contains("txScreens.forget();"));
+		String eth = read("EthWalletDetailFragment.java");
+		assertEquals(1, count(eth, "txScreens.forget();"));
+		assertTrue(body(eth, "private void closeAll()")
+				.contains("txScreens.forget();"));
+		assertTrue(body(eth, "public void onDestroyView()")
+				.contains("closeAll();"));
 	}
 
 	@Test
