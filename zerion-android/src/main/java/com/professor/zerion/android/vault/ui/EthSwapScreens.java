@@ -1144,27 +1144,116 @@ final class EthSwapScreens {
 		}
 	}
 
+	static String credentialName(Context ctx, @StringRes int coin,
+			boolean pin) {
+		return ctx.getString(pin ? R.string.eth_swf_wallets_pin
+				: R.string.eth_swf_wallets_password, ctx.getString(coin));
+	}
+
+	static String credentialNeeded(Context ctx, @StringRes int coin,
+			boolean pin) {
+		return ctx.getString(pin ? R.string.eth_swf_enter_wallets_pin
+				: R.string.eth_swf_enter_wallets_password, ctx.getString(coin));
+	}
+
+	static String credentialRefused(Context ctx, @StringRes int coin,
+			boolean pin) {
+		return ctx.getString(pin ? R.string.eth_swf_refused_wallets_pin
+				: R.string.eth_swf_refused_wallets_password,
+				ctx.getString(coin));
+	}
+
+	static String wrongSecret(Context ctx, @StringRes int coin, boolean pin,
+			@Nullable String passwordWallet) {
+		String name = ctx.getString(coin);
+		if (passwordWallet == null) {
+			return ctx.getString(pin ? R.string.eth_swf_wrong_wallets_pin
+					: R.string.eth_swf_wrong_wallets_password, name);
+		}
+		return ctx.getString(pin ? R.string.eth_swf_wrong_pin_or_wallet
+				: R.string.eth_swf_wrong_password_or_wallet, name,
+				passwordWallet);
+	}
+
+	static String destinationError(Context ctx, @Nullable String error,
+			@Nullable String walletName) {
+		if (error == null) {
+			return ctx.getString(R.string.eth_swap_error_destination);
+		}
+		if (walletName != null && error.equals(ctx.getString(
+				R.string.wallet_wrong_password))) {
+			return ctx.getString(R.string.eth_swf_wrong_wallet_password,
+					walletName);
+		}
+		return error;
+	}
+
+	static VaultSecureScreen openWalletPassword(Context ctx, String walletName,
+			EthPasswordPrompt.Use use) {
+		VaultSecureScreen screen = VaultSecureScreen.open(ctx,
+				R.layout.vt_screen_send_frame);
+		ViewGroup frame = screen.root.findViewById(R.id.vt_frame_content);
+		View content = LayoutInflater.from(screen.dialog.getContext()).inflate(
+				R.layout.eth_swap_wallet_secret, frame, false);
+		frame.addView(content);
+		((TextView) screen.root.findViewById(R.id.vt_frame_title)).setText(
+				R.string.eth_swap_title);
+		((TextView) screen.root.findViewById(R.id.xr_frame_pill)).setText(
+				R.string.wallet_asset_bitcoin);
+		TextInputLayout layout =
+				content.findViewById(R.id.eth_swap_til_destination_password);
+		TextInputEditText field =
+				content.findViewById(R.id.eth_swap_destination_password);
+		field.setSaveEnabled(false);
+		layout.setHint(ctx.getString(R.string.eth_swf_wallet_password,
+				walletName));
+		((TextView) content.findViewById(R.id.eth_swap_destination_helper))
+				.setText(ctx.getString(R.string.eth_swf_wallet_helper,
+						ctx.getString(R.string.wallet_asset_bitcoin)));
+		MaterialButton ok = screen.root.findViewById(R.id.vt_frame_primary);
+		MaterialButton cancel = screen.root.findViewById(R.id.vt_frame_secondary);
+		ok.setText(android.R.string.ok);
+		cancel.setText(android.R.string.cancel);
+		cancel.setOnClickListener(v -> screen.dialog.dismiss());
+		screen.root.findViewById(R.id.vt_frame_back).setOnClickListener(
+				v -> screen.dialog.dismiss());
+		screen.dialog.setOnDismissListener(d -> field.setText(""));
+		ok.setOnClickListener(v -> {
+			layout.setError(null);
+			if (length(field) == 0) {
+				layout.setError(ctx.getString(
+						R.string.eth_swf_enter_wallet_password, walletName));
+				return;
+			}
+			char[] password = EthSendReviewDialog.chars(field);
+			screen.dialog.dismiss();
+			use.use(password);
+		});
+		return screen;
+	}
+
 	static Review openReview(Context ctx, ThorSwapService.Review r,
-			boolean walletHasPassword, boolean credentialIsPin,
-			ReviewHost host) {
-		return openReviewFrame(ctx, R.string.eth_asset_name, walletHasPassword,
-				credentialIsPin, 0, r.closesAtSec(), r.freshUntilElapsedMs(),
+			String walletName, boolean walletHasPassword,
+			boolean credentialIsPin, ReviewHost host) {
+		return openReviewFrame(ctx, R.string.eth_asset_name,
+				walletHasPassword ? walletName : null, credentialIsPin,
+				r.closesAtSec(), r.freshUntilElapsedMs(),
 				content -> fillReview(ctx, content, r), host);
 	}
 
 	static Review openBitcoinReview(Context ctx, VaultViewModel.BtcSwapReview r,
 			boolean credentialIsPin, ReviewHost host) {
-		return openReviewFrame(ctx, R.string.wallet_asset_bitcoin, false,
-				credentialIsPin, credentialIsPin ? R.string.uw_section_pin_hint
-						: R.string.uw_section_password_hint,
-				r.swap.closesAtSec(), r.swap.freshUntilElapsedMs(),
+		return openReviewFrame(ctx, R.string.wallet_asset_bitcoin, null,
+				credentialIsPin, r.swap.closesAtSec(),
+				r.swap.freshUntilElapsedMs(),
 				content -> fillBitcoinReview(ctx, content, r), host);
 	}
 
-	private static Review openReviewFrame(Context ctx, @StringRes int pill,
-			boolean walletHasPassword, boolean credentialIsPin,
-			@StringRes int credentialHint, long closesAtSec,
-			long freshUntilElapsedMs, Consumer<View> fill, ReviewHost host) {
+	private static Review openReviewFrame(Context ctx, @StringRes int coin,
+			@Nullable String passwordWallet, boolean credentialIsPin,
+			long closesAtSec, long freshUntilElapsedMs, Consumer<View> fill,
+			ReviewHost host) {
+		boolean walletHasPassword = passwordWallet != null;
 		VaultSecureScreen screen = VaultSecureScreen.open(ctx,
 				R.layout.vt_screen_send_frame);
 		ViewGroup frame = screen.root.findViewById(R.id.vt_frame_content);
@@ -1173,7 +1262,7 @@ final class EthSwapScreens {
 		frame.addView(content);
 		((TextView) screen.root.findViewById(R.id.vt_frame_title)).setText(
 				R.string.eth_swap_review_title);
-		((TextView) screen.root.findViewById(R.id.xr_frame_pill)).setText(pill);
+		((TextView) screen.root.findViewById(R.id.xr_frame_pill)).setText(coin);
 		TextInputEditText credential = content.findViewById(R.id.eth_swap_credential);
 		TextInputEditText password =
 				content.findViewById(R.id.eth_swap_wallet_password);
@@ -1183,11 +1272,23 @@ final class EthSwapScreens {
 				content.findViewById(R.id.eth_swap_til_wallet_password);
 		Review made = new Review(screen.dialog, credential, password);
 		fill.accept(content);
-		if (credentialHint != 0) credentialLayout.setHint(credentialHint);
+		credentialLayout.setHint(credentialName(ctx, coin, credentialIsPin));
+		((TextView) content.findViewById(R.id.eth_swap_credential_helper))
+				.setText(ctx.getString(R.string.eth_swf_wallets_helper,
+						ctx.getString(coin)));
 		credential.setSaveEnabled(false);
 		password.setSaveEnabled(false);
 		credential.setInputType(EthPasswordPrompt.inputType(credentialIsPin));
-		if (walletHasPassword) passwordLayout.setVisibility(View.VISIBLE);
+		if (passwordWallet != null) {
+			passwordLayout.setHint(ctx.getString(
+					R.string.eth_swf_wallet_password, passwordWallet));
+			passwordLayout.setVisibility(View.VISIBLE);
+			TextView helper =
+					content.findViewById(R.id.eth_swap_wallet_password_helper);
+			helper.setText(ctx.getString(R.string.eth_swf_wallet_helper,
+					ctx.getString(coin)));
+			helper.setVisibility(View.VISIBLE);
+		}
 		View noticeToggle = content.findViewById(R.id.eth_swap_review_notice_toggle);
 		View notice = content.findViewById(R.id.eth_swap_review_notice);
 		noticeToggle.setOnClickListener(v -> notice.setVisibility(
@@ -1232,13 +1333,14 @@ final class EthSwapScreens {
 			credentialLayout.setError(null);
 			passwordLayout.setError(null);
 			if (length(credential) == 0) {
-				credentialLayout.setError(ctx.getString(
-						R.string.eth_error_password_needed));
+				credentialLayout.setError(credentialNeeded(ctx, coin,
+						credentialIsPin));
 				return;
 			}
-			if (walletHasPassword && length(password) == 0) {
+			if (passwordWallet != null && length(password) == 0) {
 				passwordLayout.setError(ctx.getString(
-						R.string.eth_error_password_needed));
+						R.string.eth_swf_enter_wallet_password,
+						passwordWallet));
 				return;
 			}
 			char[] cred = EthSendReviewDialog.chars(credential);

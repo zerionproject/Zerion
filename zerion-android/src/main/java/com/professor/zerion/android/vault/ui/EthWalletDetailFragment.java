@@ -505,6 +505,12 @@ public class EthWalletDetailFragment extends BaseFragment {
 			swapSettingsRequested = false;
 			swapHistoryRequested = false;
 			swapSavePending = false;
+			if (res == R.string.eth_error_wrong_password) {
+				toast(EthSwapScreens.wrongSecret(requireContext(),
+						R.string.eth_asset_name, viewModel.credentialIsPin(),
+						hasPassword ? walletName : null));
+				return;
+			}
 			showError(res);
 		});
 		swapModel.getSettings().observe(getViewLifecycleOwner(), s -> {
@@ -668,17 +674,15 @@ public class EthWalletDetailFragment extends BaseFragment {
 			vaultModel.bitcoinSwapDestination(id, null);
 			return;
 		}
-		Dialog prompt = EthPasswordPrompt.create(requireContext(),
-				R.string.wallet_asset_bitcoin, R.string.eth_swap_bitcoin_password,
-				R.string.eth_wallet_password_hint, false, android.R.string.ok,
-				password -> {
+		Dialog prompt = EthSwapScreens.openWalletPassword(requireContext(),
+				target.name, password -> {
 					if (bitcoinPending != request) {
 						Arrays.fill(password, '\0');
 						return;
 					}
 					swapQuotePending = true;
 					vaultModel.bitcoinSwapDestination(id, password);
-				});
+				}).dialog;
 		track(prompt).show();
 	}
 
@@ -689,8 +693,12 @@ public class EthWalletDetailFragment extends BaseFragment {
 		String address = d.address;
 		if (address == null || d.error != null) {
 			swapQuotePending = false;
-			toast(d.error == null ? getString(R.string.eth_swap_error_destination)
-					: d.error);
+			String name = null;
+			for (EthViewModel.WalletItem w : bitcoinWallets) {
+				if (w.id.equals(d.walletId)) name = w.name;
+			}
+			toast(EthSwapScreens.destinationError(requireContext(), d.error,
+					name));
 			return;
 		}
 		if (!walletOpen() || swapForm == null || !swapForm.dialog.isShowing()) {
@@ -727,7 +735,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		}
 		EthSwapScreens.Review[] self = new EthSwapScreens.Review[1];
 		EthSwapScreens.Review made = EthSwapScreens.openReview(requireContext(), r,
-				hasPassword, viewModel.credentialIsPin(),
+				walletName, hasPassword, viewModel.credentialIsPin(),
 				new EthSwapScreens.ReviewHost() {
 					@Override
 					public void confirm(char[] credential,

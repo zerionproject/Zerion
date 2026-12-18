@@ -234,7 +234,7 @@ public class EthSwapScreensTest {
 		ThorSwapTestKit kit = new ThorSwapTestKit();
 		ThorSwapService.Review r = review(kit);
 		FragmentActivity a = host();
-		EthSwapScreens.Review screen = EthSwapScreens.openReview(a, r, false,
+		EthSwapScreens.Review screen = EthSwapScreens.openReview(a, r, "Own", false,
 				true, new Recorder());
 		screen.dialog.show();
 		idle();
@@ -271,7 +271,7 @@ public class EthSwapScreensTest {
 		ThorSwapTestKit kit = new ThorSwapTestKit();
 		ThorSwapService.Review r = review(kit);
 		Recorder rec = new Recorder();
-		EthSwapScreens.Review screen = EthSwapScreens.openReview(host(), r, true,
+		EthSwapScreens.Review screen = EthSwapScreens.openReview(host(), r, "Own", true,
 				true, rec);
 		screen.dialog.show();
 		idle();
@@ -299,7 +299,7 @@ public class EthSwapScreensTest {
 		ThorSwapTestKit kit = new ThorSwapTestKit();
 		Recorder rec = new Recorder();
 		EthSwapScreens.Review screen = EthSwapScreens.openReview(host(),
-				review(kit), false, false, rec);
+				review(kit), "Own", false, false, rec);
 		screen.dialog.show();
 		idle();
 		screen.dialog.dismiss();
@@ -314,7 +314,7 @@ public class EthSwapScreensTest {
 		kit.rig.feesDisagree();
 		ThorSwapService.Review r = review(kit);
 		FragmentActivity a = host();
-		EthSwapScreens.Review screen = EthSwapScreens.openReview(a, r, false,
+		EthSwapScreens.Review screen = EthSwapScreens.openReview(a, r, "Own", false,
 				true, new Recorder());
 		screen.dialog.show();
 		idle();
@@ -1017,7 +1017,7 @@ public class EthSwapScreensTest {
 
 	private static EthSwapScreens.Review open(FragmentActivity a,
 			ThorSwapService.Review r) {
-		EthSwapScreens.Review screen = EthSwapScreens.openReview(a, r, false,
+		EthSwapScreens.Review screen = EthSwapScreens.openReview(a, r, "Own", false,
 				true, new Recorder());
 		screen.dialog.show();
 		idle();

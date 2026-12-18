@@ -3003,8 +3003,13 @@ public class VaultWalletFragment extends BaseFragment {
 						.setPositiveButton(android.R.string.ok, null)
 						.create()).show();
 				break;
-			case VaultViewModel.BtcSendOutcome.BUSY:
 			case VaultViewModel.BtcSendOutcome.DENIED:
+				toast(EthSwapScreens.credentialRefused(requireContext(),
+						R.string.wallet_asset_bitcoin,
+						viewModel.sectionUsesPin(WalletCoin.BTC)));
+				if (!viewModel.walletSessionValid()) leaveSection();
+				break;
+			case VaultViewModel.BtcSendOutcome.BUSY:
 				if (o.message != null) toast(o.message);
 				if (!viewModel.walletSessionValid()) leaveSection();
 				break;

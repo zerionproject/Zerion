@@ -391,4 +391,19 @@
 	<string name="eth_swf_open_bitcoin_wallets">Open my Bitcoin wallets</string>
 	<string name="eth_swf_tolerance_line">Price tolerance: %1$s</string>
 	<string name="eth_swf_review">Review swap</string>
+	<string name="eth_swf_wallets_pin">%1$s wallets PIN</string>
+	<string name="eth_swf_wallets_password">%1$s wallets password</string>
+	<string name="eth_swf_wallets_helper">This unlocks all your %1$s wallets. It is not the password of one wallet and not the vault password.</string>
+	<string name="eth_swf_wallet_password">Password of wallet %1$s</string>
+	<string name="eth_swf_wallet_helper">The password you set for this wallet. It is not the %1$s wallets PIN or password and not the vault password.</string>
+	<string name="eth_swf_enter_wallets_pin">Enter the %1$s wallets PIN.</string>
+	<string name="eth_swf_enter_wallets_password">Enter the %1$s wallets password.</string>
+	<string name="eth_swf_enter_wallet_password">Enter the password of wallet %1$s.</string>
+	<string name="eth_swf_wrong_wallets_pin">Wrong %1$s wallets PIN.</string>
+	<string name="eth_swf_wrong_wallets_password">Wrong %1$s wallets password.</string>
+	<string name="eth_swf_wrong_pin_or_wallet">Wrong %1$s wallets PIN or wrong password of wallet %2$s.</string>
+	<string name="eth_swf_wrong_password_or_wallet">Wrong %1$s wallets password or wrong password of wallet %2$s.</string>
+	<string name="eth_swf_refused_wallets_pin">The %1$s wallets PIN was not accepted. The payment was not sent.</string>
+	<string name="eth_swf_refused_wallets_password">The %1$s wallets password was not accepted. The payment was not sent.</string>
+	<string name="eth_swf_wrong_wallet_password">Wrong password of wallet %1$s.</string>
 </resources>
