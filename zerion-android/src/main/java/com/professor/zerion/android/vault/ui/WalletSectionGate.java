@@ -119,8 +119,7 @@ final class WalletSectionGate {
 	}
 
 	static String coinName(Context ctx, WalletCoin coin) {
-		return ctx.getString(coin == WalletCoin.XMR
-				? R.string.wallet_asset_monero : R.string.wallet_asset_bitcoin);
+		return WalletSecretText.coin(ctx, coin);
 	}
 
 	@StringRes
@@ -157,13 +156,17 @@ final class WalletSectionGate {
 				});
 		if (ADOPT.equals(state)) {
 			boolean pin = viewModel.sectionUsesPin(coin);
+			WalletCoin asked = otherCoin(coin);
+			WalletSecretText.Kind kind = WalletSecretText.kind(pin);
+			String named = WalletSecretText.section(ctx, asked, kind);
 			s.subtitle(ctx.getString(adoptSubtitle(coin)))
-					.label(credentialLabel(pin))
-					.hint(pin ? R.string.uw_section_pin_hint
-							: R.string.uw_section_password_hint)
+					.label(named)
+					.hint(named)
+					.note(WalletSecretText.sectionHelper(ctx, asked))
 					.pin(pin)
 					.button(R.string.uw_unlock)
-					.emptyError(R.string.uw_section_empty)
+					.emptyError(WalletSecretText.sectionEmpty(ctx, asked,
+							kind))
 					.onSubmit(entry -> {
 						if (coin == WalletCoin.XMR) {
 							viewModel.adoptMoneroAuth(entry.password);
@@ -188,14 +191,17 @@ final class WalletSectionGate {
 					});
 		} else {
 			boolean pin = viewModel.sectionUsesPin(coin);
+			WalletSecretText.Kind kind = WalletSecretText.kind(pin);
+			String named = WalletSecretText.section(ctx, coin, kind);
 			s.subtitle(ctx.getString(pin ? R.string.uw_section_verify_pin
 							: R.string.uw_section_verify_password))
-					.label(credentialLabel(pin))
-					.hint(pin ? R.string.uw_section_pin_hint
-							: R.string.uw_section_password_hint)
+					.label(named)
+					.hint(named)
+					.note(WalletSecretText.sectionHelper(ctx, coin))
 					.pin(pin)
 					.button(R.string.uw_unlock)
-					.emptyError(R.string.uw_section_empty)
+					.emptyError(WalletSecretText.sectionEmpty(ctx, coin,
+							kind))
 					.onSubmit(entry -> {
 						if (coin == WalletCoin.XMR) {
 							viewModel.verifyMoneroAuth(entry.password);
@@ -287,7 +293,7 @@ final class WalletSectionGate {
 		Context ctx = host.requireContext();
 		changing = coin;
 		boolean pin = viewModel.sectionUsesPin(coin);
-		changeScreen = changeScreen(ctx, coinName(ctx, coin),
+		changeScreen = changeScreen(ctx, coin,
 				ctx.getString(sectionTitle(coin)), pin)
 				.onClose(() -> changing = null)
 				.onSubmit(entry -> {
@@ -302,16 +308,18 @@ final class WalletSectionGate {
 				.show();
 	}
 
-	static WalletPasswordScreen changeScreen(Context ctx, CharSequence pill,
+	static WalletPasswordScreen changeScreen(Context ctx, WalletCoin coin,
 			CharSequence subtitle, boolean pin) {
+		WalletSecretText.Kind kind = WalletSecretText.kind(pin);
 		return WalletPasswordScreen.open(ctx)
-				.pill(pill)
+				.pill(WalletSecretText.coin(ctx, coin))
 				.icon(R.drawable.ic_key)
 				.title(ctx.getString(R.string.uw_section_change_title))
 				.subtitle(subtitle)
 				.label(R.string.uw_section_setup_label)
-				.askCurrent(pin ? R.string.uw_section_current_pin_hint
-						: R.string.uw_section_current_password_hint, pin)
+				.askCurrent(WalletSecretText.sectionCurrent(ctx, coin, kind),
+						WalletSecretText.sectionEmpty(ctx, coin, kind), pin)
+				.note(WalletSecretText.sectionHelper(ctx, coin))
 				.newCredential(pin)
 				.emptyError(R.string.uw_section_empty)
 				.button(R.string.uw_section_change_button);

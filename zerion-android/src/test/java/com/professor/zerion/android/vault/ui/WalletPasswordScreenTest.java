@@ -60,7 +60,8 @@ public class WalletPasswordScreenTest {
 	@Test
 	public void theScreenIsProtectedFromScreenshots() {
 		WalletPasswordScreen s = WalletPasswordScreen.forWallet(host(),
-				WalletCoin.BTC, "Daily", "", R.string.uw_wallet_open).show();
+				WalletCoin.BTC, "Daily", "Daily", "",
+				R.string.uw_wallet_open).show();
 		int flags = s.dialog.getWindow().getAttributes().flags;
 		assertTrue((flags & WindowManager.LayoutParams.FLAG_SECURE) != 0);
 		s.dismiss();
@@ -92,11 +93,12 @@ public class WalletPasswordScreenTest {
 	public void anEmptyEntryIsNotSubmitted() {
 		List<char[]> got = new ArrayList<>();
 		WalletPasswordScreen s = WalletPasswordScreen.forWallet(host(),
-				WalletCoin.XMR, "Savings", "", R.string.uw_wallet_open)
+				WalletCoin.XMR, "Savings", "Savings", "",
+				R.string.uw_wallet_open)
 				.onSubmit(e -> got.add(e.password)).show();
 		tap(s);
 		assertTrue(got.isEmpty());
-		assertEquals(s.dialog.getContext().getString(R.string.uw_password_empty),
+		assertEquals("Enter the password of wallet Savings.",
 				error(s, R.id.uw_pw_field_layout).toString());
 		s.dismiss();
 	}
@@ -105,7 +107,8 @@ public class WalletPasswordScreenTest {
 	public void aSubmittedPasswordLeavesTheFieldEmpty() {
 		List<char[]> got = new ArrayList<>();
 		WalletPasswordScreen s = WalletPasswordScreen.forWallet(host(),
-				WalletCoin.BTC, "Daily", "", R.string.uw_wallet_open)
+				WalletCoin.BTC, "Daily", "Daily", "",
+				R.string.uw_wallet_open)
 				.onSubmit(e -> got.add(e.password)).show();
 		field(s, R.id.uw_pw_field).setText("secret");
 		tap(s);
@@ -196,7 +199,8 @@ public class WalletPasswordScreenTest {
 	public void closingTheScreenClearsWhatWasTyped() {
 		boolean[] closed = {false};
 		WalletPasswordScreen s = WalletPasswordScreen.forWallet(host(),
-				WalletCoin.BTC, "Daily", "", R.string.uw_wallet_open)
+				WalletCoin.BTC, "Daily", "Daily", "",
+				R.string.uw_wallet_open)
 				.onClose(() -> closed[0] = true).show();
 		field(s, R.id.uw_pw_field).setText("typed");
 		s.dialog.findViewById(R.id.uw_pw_back).performClick();
@@ -210,7 +214,8 @@ public class WalletPasswordScreenTest {
 		List<WalletPasswordScreen.Entry> got = new ArrayList<>();
 		FragmentActivity a = host();
 		WalletPasswordScreen s = WalletPasswordScreen.forWallet(a,
-				WalletCoin.XMR, "Rename", "", R.string.uw_wallet_open)
+				WalletCoin.XMR, "Savings", "Rename", "",
+				R.string.uw_wallet_open)
 				.extraField(R.string.uw_wallet_name_hint,
 						InputType.TYPE_CLASS_TEXT, "", true)
 				.onSubmit(got::add).show();

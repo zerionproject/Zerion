@@ -763,7 +763,7 @@ public class VaultWalletFragment extends BaseFragment {
 	private void promptWalletPassword(WalletRecord w) {
 		dismissUnlockScreen();
 		unlockScreen = WalletPasswordScreen.forWallet(requireContext(),
-				WalletCoin.BTC, w.name,
+				WalletCoin.BTC, w.name, w.name,
 				getString(R.string.uw_wallet_open_subtitle),
 				R.string.uw_wallet_open)
 				.onClose(() -> {
@@ -2003,6 +2003,7 @@ public class VaultWalletFragment extends BaseFragment {
 			return;
 		}
 		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.BTC,
+				openWalletTitle(),
 				getString(R.string.wallet_backup_title), openWalletTitle(),
 				R.string.wallet_show_recovery)
 				.icon(R.drawable.ic_key)
@@ -2511,6 +2512,7 @@ public class VaultWalletFragment extends BaseFragment {
 			return;
 		}
 		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.BTC,
+				openWalletTitle(),
 				getString(R.string.wallet_rename_title), "",
 				R.string.wallet_settings_rename)
 				.icon(R.drawable.ic_edit)
@@ -2533,10 +2535,14 @@ public class VaultWalletFragment extends BaseFragment {
 		}
 		String name = headerTitle.getText().toString();
 		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.BTC,
+				name,
 				getString(R.string.wallet_change_pw_title), name,
 				R.string.wallet_settings_change_pw)
 				.icon(R.drawable.ic_key)
-				.askCurrent(R.string.uw_current_hint, false)
+				.emptyError(R.string.uw_password_empty)
+				.askCurrent(WalletSecretText.walletCurrent(requireContext(),
+						name), WalletSecretText.walletEmpty(requireContext(),
+						name), false)
 				.newPassword()
 				.closeOnSubmit()
 				.onSubmit(entry -> {

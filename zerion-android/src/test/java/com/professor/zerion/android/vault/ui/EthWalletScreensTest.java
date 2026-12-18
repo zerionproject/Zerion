@@ -14,6 +14,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.SecureDialogs;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
 import com.professor.zerion.android.vault.wallet.btc.FiatDisplay;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
@@ -281,7 +282,7 @@ public class EthWalletScreensTest {
 	public void theChangeScreenAsksForTheCurrentValueAndANewOne() {
 		FragmentActivity a = host();
 		WalletPasswordScreen s = WalletSectionGate.changeScreen(a,
-				a.getString(R.string.eth_asset_name), "", true).show();
+				WalletCoin.ETH, "", true).show();
 		idle();
 		assertEquals(a.getString(R.string.eth_asset_name),
 				((TextView) s.dialog.findViewById(R.id.uw_pw_pill)).getText()
@@ -293,6 +294,9 @@ public class EthWalletScreensTest {
 				s.dialog.findViewById(R.id.uw_pw_subtitle).getVisibility());
 		assertEquals(View.VISIBLE, s.dialog.findViewById(
 				R.id.uw_pw_current_layout).getVisibility());
+		assertEquals("Current Ethereum wallets PIN",
+				((TextInputLayout) s.dialog.findViewById(
+						R.id.uw_pw_current_layout)).getHint().toString());
 		assertEquals(View.VISIBLE,
 				s.dialog.findViewById(R.id.uw_pw_type).getVisibility());
 		assertEquals(View.VISIBLE, s.dialog.findViewById(

@@ -29,6 +29,7 @@ import com.professor.zerion.android.activity.ActivityComponent;
 import com.professor.zerion.android.fragment.BaseFragment;
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
 import com.professor.zerion.android.util.ActionSheet;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletManager;
@@ -412,7 +413,7 @@ public class EthWalletFragment extends BaseFragment {
 		if (!requireOpen()) return;
 		dismissChange();
 		WalletPasswordScreen screen = WalletSectionGate.changeScreen(
-				requireContext(), getString(R.string.eth_asset_name), "",
+				requireContext(), WalletCoin.ETH, "",
 				viewModel.credentialIsPin());
 		screen.onClose(() -> {
 			if (changeScreen == screen) changeScreen = null;

@@ -89,7 +89,9 @@ final class WalletPasswordScreen {
 	private boolean newCredential;
 	private boolean extraRequired;
 	private boolean closeOnSubmit;
-	private int emptyError = R.string.uw_password_empty;
+	private CharSequence emptyError;
+	@Nullable
+	private CharSequence currentEmptyError;
 	@Nullable
 	private Submit submit;
 	@Nullable
@@ -141,6 +143,7 @@ final class WalletPasswordScreen {
 			if (checked) applyPin(id == R.id.uw_pw_type_pin);
 		});
 		primary.setText(R.string.uw_unlock);
+		emptyError = context.getString(R.string.uw_password_empty);
 	}
 
 	static WalletPasswordScreen open(Context ctx) {
@@ -149,16 +152,18 @@ final class WalletPasswordScreen {
 	}
 
 	static WalletPasswordScreen forWallet(Context ctx,
-			WalletCoin coin,
+			WalletCoin coin, @Nullable String walletName,
 			CharSequence title, CharSequence subtitle, @StringRes int button) {
+		String named = WalletSecretText.wallet(ctx, walletName);
 		return open(ctx)
-				.pill(WalletSectionGate.coinName(ctx, coin))
+				.pill(WalletSecretText.coin(ctx, coin))
 				.icon(R.drawable.ic_wallet_24dp)
 				.title(title)
 				.subtitle(subtitle)
-				.label(R.string.uw_wallet_password_label)
-				.hint(R.string.uw_wallet_password_hint)
-				.emptyError(R.string.uw_password_empty)
+				.label(named)
+				.hint(named)
+				.note(WalletSecretText.walletHelper(ctx, coin))
+				.emptyError(WalletSecretText.walletEmpty(ctx, walletName))
 				.button(button);
 	}
 
@@ -166,15 +171,17 @@ final class WalletPasswordScreen {
 			WalletCoin coin,
 			boolean pin, CharSequence title, CharSequence subtitle,
 			@StringRes int button) {
+		WalletSecretText.Kind kind = WalletSecretText.kind(pin);
+		String named = WalletSecretText.section(ctx, coin, kind);
 		return open(ctx)
-				.pill(WalletSectionGate.coinName(ctx, coin))
+				.pill(WalletSecretText.coin(ctx, coin))
 				.title(title)
 				.subtitle(subtitle)
-				.label(WalletSectionGate.credentialLabel(pin))
-				.hint(pin ? R.string.uw_section_pin_hint
-						: R.string.uw_section_password_hint)
+				.label(named)
+				.hint(named)
+				.note(WalletSecretText.sectionHelper(ctx, coin))
 				.pin(pin)
-				.emptyError(R.string.uw_section_empty)
+				.emptyError(WalletSecretText.sectionEmpty(ctx, coin, kind))
 				.button(button);
 	}
 
@@ -204,8 +211,18 @@ final class WalletPasswordScreen {
 		return this;
 	}
 
+	WalletPasswordScreen label(CharSequence text) {
+		label.setText(text);
+		return this;
+	}
+
 	WalletPasswordScreen hint(@StringRes int res) {
 		fieldLayout.setHint(context.getString(res));
+		return this;
+	}
+
+	WalletPasswordScreen hint(CharSequence text) {
+		fieldLayout.setHint(text);
 		return this;
 	}
 
@@ -221,7 +238,12 @@ final class WalletPasswordScreen {
 	}
 
 	WalletPasswordScreen emptyError(@StringRes int res) {
-		emptyError = res;
+		emptyError = context.getString(res);
+		return this;
+	}
+
+	WalletPasswordScreen emptyError(CharSequence text) {
+		emptyError = text;
 		return this;
 	}
 
@@ -249,7 +271,13 @@ final class WalletPasswordScreen {
 	}
 
 	WalletPasswordScreen askCurrent(@StringRes int hint, boolean pinInput) {
-		currentLayout.setHint(context.getString(hint));
+		return askCurrent(context.getString(hint), null, pinInput);
+	}
+
+	WalletPasswordScreen askCurrent(CharSequence hint,
+			@Nullable CharSequence empty, boolean pinInput) {
+		currentLayout.setHint(hint);
+		currentEmptyError = empty;
 		current.setInputType(inputType(pinInput));
 		currentLayout.setVisibility(View.VISIBLE);
 		return this;
@@ -358,7 +386,8 @@ final class WalletPasswordScreen {
 		if (currentLayout.getVisibility() == View.VISIBLE) {
 			cur = take(current);
 			if (cur.length == 0) {
-				currentLayout.setError(context.getString(emptyError));
+				currentLayout.setError(currentEmptyError != null
+						? currentEmptyError : emptyError);
 				return;
 			}
 			currentLayout.setError(null);
@@ -366,7 +395,7 @@ final class WalletPasswordScreen {
 		char[] typed = take(field);
 		if (typed.length == 0) {
 			wipe(cur);
-			error(context.getString(emptyError));
+			error(emptyError);
 			return;
 		}
 		if (newCredential) {

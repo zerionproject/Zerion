@@ -418,7 +418,7 @@ public class XmrWalletFragment extends BaseFragment {
 		dismissUnlockScreen();
 		unlockScreen = WalletPasswordScreen.forWallet(requireContext(),
 				com.professor.zerion.android.vault.wallet.WalletCoin.XMR,
-				w.name, getString(R.string.uw_wallet_open_subtitle),
+				w.name, w.name, getString(R.string.uw_wallet_open_subtitle),
 				R.string.uw_wallet_open)
 				.onSubmit(entry -> viewModel.openWallet(w.id, entry.password))
 				.show();
@@ -437,7 +437,7 @@ public class XmrWalletFragment extends BaseFragment {
 	private void promptDeleteAuth(WalletRecord w) {
 		track(WalletPasswordScreen.forWallet(requireContext(),
 				com.professor.zerion.android.vault.wallet.WalletCoin.XMR,
-				getString(R.string.wallet_delete),
+				w.name, getString(R.string.wallet_delete),
 				getString(R.string.uw_xmr_delete_subtitle, w.name),
 				R.string.wallet_delete)
 				.icon(R.drawable.ic_delete)

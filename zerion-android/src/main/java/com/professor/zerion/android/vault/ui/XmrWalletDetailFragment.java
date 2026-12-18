@@ -1663,6 +1663,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private void showRename() {
 		if (!isAdded()) return;
 		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.XMR,
+				walletName,
 				getString(R.string.wallet_rename), "", R.string.wallet_rename)
 				.icon(R.drawable.ic_edit)
 				.extraField(R.string.uw_wallet_name_hint,
@@ -1706,7 +1707,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private void promptPassword(int titleRes, PwSink sink) {
 		if (!isAdded()) return;
 		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.XMR,
-				getString(titleRes), walletName, titleRes)
+				walletName, getString(titleRes), walletName, titleRes)
 				.icon(titleRes == R.string.wallet_delete ? R.drawable.ic_delete
 						: R.drawable.ic_key)
 				.closeOnSubmit()
