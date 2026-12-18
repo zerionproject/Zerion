@@ -52,7 +52,12 @@ public class VaultTextsFromResourcesTest {
 		assertFalse(code.contains("\" conf\""));
 		assertFalse(code.contains("\" XMR pending\""));
 		assertTrue(code.contains("R.string.vt_xmr_pending"));
-		assertTrue(code.contains("R.string.wallet_confirmations"));
+		String rows = new String(Files.readAllBytes(new File(
+				"src/main/java/com/professor/zerion/android/vault/ui/"
+						+ "XmrTxViews.java").toPath()),
+				StandardCharsets.UTF_8);
+		assertFalse(rows.contains("\" conf\""));
+		assertTrue(rows.contains("R.string.wallet_confirmations"));
 	}
 
 	@Test

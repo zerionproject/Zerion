@@ -89,6 +89,16 @@ public final class EthUiProbe {
 			b.balance = wei;
 		}
 
+		public void head(long number) {
+			a.head = number;
+			b.head = number;
+		}
+
+		public void blockTimes(long first, long second) {
+			a.blockTimestamp = first;
+			b.blockTimestamp = second;
+		}
+
 		public int requests() {
 			synchronized (fake) {
 				return fake.calls.size();
@@ -131,6 +141,134 @@ public final class EthUiProbe {
 				asset, amount, null, new byte[32], null,
 				EthJournal.Outcome.SUCCEEDED, BigInteger.TEN, BigInteger.TEN,
 				EthPoisonGuard.Row.SHOWN, false, false, 0, confirming);
+	}
+
+	public static EthWallet.SendResult result(List<byte[]> hashes,
+			List<EthJournal.State> states) {
+		return new EthWallet.SendResult(new ArrayList<>(hashes),
+				new ArrayList<>(states));
+	}
+
+	public static final class Row {
+
+		private EthWallet.HistoryRow.Direction direction =
+				EthWallet.HistoryRow.Direction.IN;
+		private WalletBalanceCache.Asset asset = WalletBalanceCache.Asset.ETH;
+		private BigInteger amount = BigInteger.ONE;
+		private EthAddress counterparty;
+		private byte[] hash;
+		private EthJournal.State state;
+		private EthJournal.Outcome outcome = EthJournal.Outcome.SUCCEEDED;
+		private BigInteger block;
+		private BigInteger fromBlock;
+		private boolean stuck;
+		private boolean replaceable;
+		private long createdAt;
+		private boolean confirming;
+		private boolean provisional;
+		private BigInteger feePaid;
+		private BigInteger feeCap;
+		private BigInteger head;
+		private long blockTime;
+
+		public Row direction(EthWallet.HistoryRow.Direction d) {
+			direction = d;
+			return this;
+		}
+
+		public Row asset(WalletBalanceCache.Asset a) {
+			asset = a;
+			return this;
+		}
+
+		public Row amount(BigInteger a) {
+			amount = a;
+			return this;
+		}
+
+		public Row counterparty(EthAddress a) {
+			counterparty = a;
+			return this;
+		}
+
+		public Row hash(byte[] h) {
+			hash = h;
+			return this;
+		}
+
+		public Row state(EthJournal.State s) {
+			state = s;
+			return this;
+		}
+
+		public Row outcome(EthJournal.Outcome o) {
+			outcome = o;
+			return this;
+		}
+
+		public Row blocks(long from, long to) {
+			fromBlock = BigInteger.valueOf(from);
+			block = BigInteger.valueOf(to);
+			return this;
+		}
+
+		public Row block(long number) {
+			fromBlock = null;
+			block = BigInteger.valueOf(number);
+			return this;
+		}
+
+		public Row stuck() {
+			stuck = true;
+			return this;
+		}
+
+		public Row replaceable() {
+			replaceable = true;
+			return this;
+		}
+
+		public Row createdAt(long ms) {
+			createdAt = ms;
+			return this;
+		}
+
+		public Row confirming() {
+			confirming = true;
+			return this;
+		}
+
+		public Row provisional() {
+			provisional = true;
+			return this;
+		}
+
+		public Row feePaid(BigInteger wei) {
+			feePaid = wei;
+			return this;
+		}
+
+		public Row feeCap(BigInteger wei) {
+			feeCap = wei;
+			return this;
+		}
+
+		public Row head(long number) {
+			head = BigInteger.valueOf(number);
+			return this;
+		}
+
+		public Row blockTime(long seconds) {
+			blockTime = seconds;
+			return this;
+		}
+
+		public EthWallet.HistoryRow build() {
+			return new EthWallet.HistoryRow(direction, asset, amount,
+					counterparty, hash, state, outcome, block, fromBlock,
+					EthPoisonGuard.Row.SHOWN, stuck, replaceable, createdAt,
+					confirming, provisional, feePaid, feeCap, head, blockTime);
+		}
 	}
 
 	public static EthBalances balances(

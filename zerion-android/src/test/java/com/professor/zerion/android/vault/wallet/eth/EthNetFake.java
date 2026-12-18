@@ -118,6 +118,7 @@ final class EthNetFake implements EthRpc.Transport {
 
 		long chainId = 1;
 		long head = 1000;
+		long blockTimestamp = 1_700_000_000L;
 		BigInteger balance = BigInteger.valueOf(5);
 		BigInteger tokenBalance = BigInteger.valueOf(7);
 		long pending = 4;
@@ -204,7 +205,7 @@ final class EthNetFake implements EthRpc.Transport {
 					long n = "finalized".equals(tag) ? finalized
 							: Long.parseLong(tag.substring(2), 16);
 					return result(id, "{\"number\":" + q(n) + ",\"hash\":"
-							+ hex(blockHash) + ",\"timestamp\":" + q(1_700_000_000L)
+							+ hex(blockHash) + ",\"timestamp\":" + q(blockTimestamp)
 							+ "}");
 				}
 				default:
