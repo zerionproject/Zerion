@@ -17,7 +17,6 @@ import static androidx.test.espresso.intent.Intents.intended;
 import static androidx.test.espresso.intent.matcher.IntentMatchers.hasComponent;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
-import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
 @RunWith(AndroidJUnit4.class)
 public class NavDrawerActivityTest extends UiTest {
@@ -34,11 +33,7 @@ public class NavDrawerActivityTest extends UiTest {
 	@Test
 	public void openSettings() {
 
-		onView(withId(R.id.menuButton))
-				.check(matches(isDisplayed()))
-				.perform(click());
-
-		onView(withText(R.string.settings_button))
+		onView(withId(R.id.profileIcon))
 				.check(matches(isDisplayed()))
 				.perform(click());
 		intended(hasComponent(SettingsActivity.class.getName()));

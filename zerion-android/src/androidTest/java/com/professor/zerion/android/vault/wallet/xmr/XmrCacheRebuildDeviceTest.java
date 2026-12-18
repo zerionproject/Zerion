@@ -259,6 +259,11 @@ public class XmrCacheRebuildDeviceTest {
 		}
 
 		@Override
+		public boolean isLockedNow() {
+			return false;
+		}
+
+		@Override
 		public long getLockGeneration() {
 			return 7;
 		}
