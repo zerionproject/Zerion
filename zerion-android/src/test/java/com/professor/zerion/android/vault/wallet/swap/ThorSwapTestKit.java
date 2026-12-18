@@ -12,9 +12,11 @@ import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
 import com.professor.zerion.android.vault.wallet.eth.Keccak;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
@@ -30,6 +32,8 @@ public final class ThorSwapTestKit {
 	public final ThorSwapService service;
 	public final Map<String, Set<WalletBalanceCache.Asset>> hidden =
 			new HashMap<>();
+	public final Map<String, EthAddress> stored = new HashMap<>();
+	private final List<Runnable> sectionListeners = new ArrayList<>();
 	private final ThorFake net = new ThorFake();
 	private final AtomicLong mono = new AtomicLong(50_000L);
 
@@ -46,9 +50,15 @@ public final class ThorSwapTestKit {
 		new ThorEndpoints(true, ThorFake.A, ThorFake.B).save(rig.store());
 	}
 
-	public ThorSwapService.Request ethToUsdt() {
+	public ThorSwapService.Request ethToUsdt() throws Exception {
 		return new ThorSwapService.Request(rig.walletId(), ThorAsset.ETH,
-				new BigInteger("100000000000000000"), TARGET, ThorAsset.USDT, 100);
+				new BigInteger("100000000000000000"), TARGET, ThorAsset.USDT, 100)
+				.withChecked(checked(TARGET));
+	}
+
+	public ThorSwapService.CheckedWallet checked(String walletId)
+			throws Exception {
+		return service.checkWallet(walletId, ThorTestWallets.password());
 	}
 
 	public ThorSwapTestKit wide() {
@@ -98,6 +108,10 @@ public final class ThorSwapTestKit {
 		return net.urls.size();
 	}
 
+	public void closeSection() {
+		for (Runnable r : new ArrayList<>(sectionListeners)) r.run();
+	}
+
 	private final EthEndpoint sendNode = EthEndpoint.tryParse(
 			EthEndpointConfig.DEFAULT_SEND, EthEndpoint.Role.SEND,
 			EthEndpoint.Source.DEFAULT, 0);
@@ -112,10 +126,24 @@ public final class ThorSwapTestKit {
 			@Override
 			public EthAddress storedAddress(String walletId)
 					throws EthWalletException {
+				EthAddress other = stored.get(walletId);
+				if (other != null) return other;
 				if (walletId.equals(rig.walletId())) return EthSwapRig.OWN;
 				if (walletId.equals(TARGET)) return EthSwapRig.DEST;
 				throw new EthWalletException(
 						EthWalletException.Reason.SESSION_INVALIDATED);
+			}
+
+			@Override
+			public EthAddress receiveAddress(String walletId)
+					throws EthWalletException {
+				return ThorTestWallets.receive(walletId, rig.walletId());
+			}
+
+			@Override
+			public EthAddress checkedAddress(String walletId,
+					@Nullable char[] password) throws EthWalletException {
+				return ThorTestWallets.checked(storedAddress(walletId), password);
 			}
 
 			@Nullable
@@ -163,6 +191,16 @@ public final class ThorSwapTestKit {
 				Set<WalletBalanceCache.Asset> h = hidden.get(walletId);
 				return h == null ? EnumSet.noneOf(WalletBalanceCache.Asset.class)
 						: h;
+			}
+
+			@Override
+			public void addSectionClosedListener(Runnable listener) {
+				sectionListeners.add(listener);
+			}
+
+			@Override
+			public void removeSectionClosedListener(Runnable listener) {
+				sectionListeners.remove(listener);
 			}
 		};
 	}

@@ -89,6 +89,18 @@ public class ThorBitcoinSwapTest {
 						EthWalletException.Reason.SESSION_INVALIDATED);
 			}
 
+			@Override
+			public EthAddress receiveAddress(String walletId)
+					throws EthWalletException {
+				return ThorTestWallets.receive(walletId, rig.walletId());
+			}
+
+			@Override
+			public EthAddress checkedAddress(String walletId,
+					@Nullable char[] password) throws EthWalletException {
+				return ThorTestWallets.checked(storedAddress(walletId), password);
+			}
+
 			@Nullable
 			@Override
 			public EthEndpoint sendEndpoint(String walletId) {
@@ -142,9 +154,13 @@ public class ThorBitcoinSwapTest {
 		new ThorEndpoints(true, ThorFake.A, ThorFake.B).save(rig.store());
 	}
 
-	private ThorSwapService.BitcoinRequest btcToEth() {
+	private ThorSwapService.BitcoinRequest btcToEth() throws Exception {
 		return new ThorSwapService.BitcoinRequest(BTC_WALLET, SAT, rig.walletId(),
-				ThorAsset.ETH, 100);
+				ThorAsset.ETH, 100).withChecked(checked());
+	}
+
+	private ThorSwapService.CheckedWallet checked() throws Exception {
+		return service.checkWallet(rig.walletId(), ThorTestWallets.password());
 	}
 
 	private ThorSwapService.BitcoinReview quote() throws Exception {
@@ -638,7 +654,8 @@ public class ThorBitcoinSwapTest {
 	@Test
 	public void aBitcoinReviewIntoATokenHiddenSinceIsRefused() throws Exception {
 		ThorSwapService.BitcoinRequest toUsdt = new ThorSwapService.BitcoinRequest(
-				BTC_WALLET, SAT, rig.walletId(), ThorAsset.USDT, 100);
+				BTC_WALLET, SAT, rig.walletId(), ThorAsset.USDT, 100)
+				.withChecked(checked());
 		ThorSwapService.BitcoinReview r = service.quoteBitcoin(toUsdt);
 		moveOn();
 		hidden.add(WalletBalanceCache.Asset.USDT);

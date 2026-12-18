@@ -1742,4 +1742,63 @@ public class EthWalletManagerTest {
 		manager.openChecked(newId, "next-pw".toCharArray());
 		assertEquals(EthFixture.OWN, manager.receiveAddress(newId));
 	}
+
+	@Test
+	public void aSwapCheckOfAnotherWalletLeavesTheOpenWalletAlone()
+			throws Exception {
+		String open = createOpen("open-pw");
+		String other = manager.create("other",
+				EthFakeStore.WORDS.toCharArray(), "other-pw".toCharArray());
+		char[] right = "other-pw".toCharArray();
+		assertEquals(EthFixture.OWN, manager.checkedAddress(other, right));
+		assertArrayEquals(new char[right.length], right);
+		phraseCopiesAreWiped();
+		assertEquals(open, manager.openWalletId());
+		assertEquals(EthFixture.OWN, manager.receiveAddress(open));
+		reason(EthWalletException.Reason.OPEN_AGAIN,
+				() -> manager.receiveAddress(other));
+
+		char[] wrong = "nottheone".toCharArray();
+		reason(EthWalletException.Reason.WRONG_PASSWORD,
+				() -> manager.checkedAddress(other, wrong));
+		assertArrayEquals(new char[wrong.length], wrong);
+		reason(EthWalletException.Reason.EMPTY_PASSWORD,
+				() -> manager.checkedAddress(other, null));
+		char[] empty = new char[0];
+		reason(EthWalletException.Reason.EMPTY_PASSWORD,
+				() -> manager.checkedAddress(other, empty));
+		assertTrue(manager.sectionUnlocked());
+		assertEquals(open, manager.openWalletId());
+		assertEquals(EthFixture.OWN, manager.receiveAddress(open));
+
+		new EthSettings(store).saveWallet(other, "other", EthFixture.OTHER,
+				null);
+		char[] again = "other-pw".toCharArray();
+		reason(EthWalletException.Reason.ADDRESS_MISMATCH,
+				() -> manager.checkedAddress(other, again));
+		assertArrayEquals(new char[again.length], again);
+		phraseCopiesAreWiped();
+		assertEquals(open, manager.openWalletId());
+		assertEquals(EthFixture.OWN, manager.receiveAddress(open));
+		assertTrue(manager.sectionUnlocked());
+	}
+
+	@Test
+	public void aSwapCheckNeedsTheSectionAndNoPromptForAWalletWithoutOne()
+			throws Exception {
+		unlock();
+		String plain = manager.create("plain",
+				EthFakeStore.WORDS.toCharArray(), null);
+		assertEquals(EthFixture.OWN, manager.checkedAddress(plain, null));
+		assertNull(manager.openWalletId());
+		new EthSettings(store).saveWallet(plain, "plain", EthFixture.OTHER,
+				null);
+		reason(EthWalletException.Reason.ADDRESS_MISMATCH,
+				() -> manager.checkedAddress(plain, null));
+		manager.lockSection();
+		char[] pw = "anything".toCharArray();
+		reason(EthWalletException.Reason.SESSION_INVALIDATED,
+				() -> manager.checkedAddress(plain, pw));
+		assertArrayEquals(new char[pw.length], pw);
+	}
 }

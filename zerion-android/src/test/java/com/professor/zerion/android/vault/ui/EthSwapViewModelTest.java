@@ -9,6 +9,7 @@ import com.professor.zerion.android.vault.wallet.swap.SwapJournal;
 import com.professor.zerion.android.vault.wallet.swap.ThorAsset;
 import com.professor.zerion.android.vault.wallet.swap.ThorSwapService;
 import com.professor.zerion.android.vault.wallet.swap.ThorSwapTestKit;
+import com.professor.zerion.android.vault.wallet.swap.ThorTestWallets;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -57,7 +58,7 @@ public class EthSwapViewModelTest {
 		return e == null ? null : e.getIfNotHandled();
 	}
 
-	private ThorSwapService.Review quote() {
+	private ThorSwapService.Review quote() throws Exception {
 		vm.quote(kit.ethToUsdt());
 		drain();
 		ThorSwapService.Review r = taken(vm.getReview());
@@ -66,7 +67,7 @@ public class EthSwapViewModelTest {
 	}
 
 	@Test
-	public void confirmedSwapIsJournalled() {
+	public void confirmedSwapIsJournalled() throws Exception {
 		ThorSwapService.Review r = quote();
 		kit.moveOn();
 		char[] cred = ThorSwapTestKit.CREDENTIAL.clone();
@@ -82,7 +83,7 @@ public class EthSwapViewModelTest {
 	}
 
 	@Test
-	public void lockWipesHeldCredentialsAndTheReview() {
+	public void lockWipesHeldCredentialsAndTheReview() throws Exception {
 		ThorSwapService.Review r = quote();
 		kit.moveOn();
 		char[] cred = ThorSwapTestKit.CREDENTIAL.clone();
@@ -102,7 +103,7 @@ public class EthSwapViewModelTest {
 	}
 
 	@Test
-	public void lockDuringQuoteDropsTheReview() {
+	public void lockDuringQuoteDropsTheReview() throws Exception {
 		vm.quote(kit.ethToUsdt());
 		kit.rig.lock();
 		drain();
@@ -144,12 +145,44 @@ public class EthSwapViewModelTest {
 	}
 
 	@Test
-	public void refusalsAreShownAsText() {
+	public void refusalsAreShownAsText() throws Exception {
 		ThorSwapService.Review r = quote();
 		vm.confirm(r, ThorSwapTestKit.CREDENTIAL.clone(), null);
 		drain();
 		assertEquals(Integer.valueOf(R.string.eth_swap_error_not_moving),
 				taken(vm.getError()));
 		assertEquals(0, kit.rig.broadcasts());
+	}
+
+	@Test
+	public void aWalletCheckIsHandedBackAndDroppedOnLock() throws Exception {
+		char[] wrong = "not-it".toCharArray();
+		long first = vm.checkWallet(ThorSwapTestKit.TARGET, wrong);
+		drain();
+		assertArrayEquals(new char[wrong.length], wrong);
+		EthSwapViewModel.WalletCheck refused = taken(vm.getWalletCheck());
+		assertNotNull(refused);
+		assertEquals(first, refused.request);
+		assertNull(refused.wallet);
+		assertEquals(R.string.eth_error_wrong_password, refused.error);
+
+		char[] right = ThorTestWallets.password();
+		long second = vm.checkWallet(ThorSwapTestKit.TARGET, right);
+		drain();
+		assertArrayEquals(new char[right.length], right);
+		EthSwapViewModel.WalletCheck checked = taken(vm.getWalletCheck());
+		assertNotNull(checked);
+		assertEquals(second, checked.request);
+		assertNotNull(checked.wallet);
+		assertEquals(ThorSwapTestKit.TARGET, checked.wallet.walletId);
+		assertTrue(second != first);
+
+		char[] held = ThorTestWallets.password();
+		vm.checkWallet(ThorSwapTestKit.TARGET, held);
+		kit.rig.lock();
+		assertArrayEquals(new char[held.length], held);
+		drain();
+		assertTrue(checked.wallet.dropped());
+		assertNull(vm.getWalletCheck().getValue());
 	}
 }

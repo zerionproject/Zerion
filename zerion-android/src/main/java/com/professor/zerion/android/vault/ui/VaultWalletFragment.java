@@ -2793,6 +2793,16 @@ public class VaultWalletFragment extends BaseFragment {
 			}
 			form.offered(d.assets);
 		});
+		swapModel.getWalletCheck().observe(getViewLifecycleOwner(), ev -> {
+			EthSwapViewModel.WalletCheck r = ev == null ? null
+					: ev.getIfNotHandled();
+			if (r == null) return;
+			EthSwapScreens.Form form = swapForm;
+			if (form == null || !form.dialog.isShowing()
+					|| !viewModel.walletSessionValid() || !form.walletChecked(r)) {
+				swapModel.dropChecked(r.wallet);
+			}
+		});
 		viewModel.getBtcSwapReview().observe(getViewLifecycleOwner(), ev -> {
 			VaultViewModel.BtcSwapReview r = ev == null ? null
 					: ev.getIfNotHandled();
@@ -2815,8 +2825,10 @@ public class VaultWalletFragment extends BaseFragment {
 					public void quote(String ethWalletId,
 							com.professor.zerion.android.vault.wallet.swap
 									.SwapAsset to,
-							@Nullable String outsideAddress, long sat,
-							int tolerance) {
+							@Nullable String outsideAddress,
+							@Nullable com.professor.zerion.android.vault.wallet
+									.swap.ThorSwapService.CheckedWallet checked,
+							long sat, int tolerance) {
 						if (swapQuotePending || swapSending
 								|| (swapReview != null && swapReview.isOpen())) {
 							toast(getString(R.string.eth_review_busy));
@@ -2830,7 +2842,7 @@ public class VaultWalletFragment extends BaseFragment {
 						}
 						swapQuotePending = true;
 						viewModel.prepareSwapDeposit(ethWalletId, to,
-								outsideAddress, sat, tolerance);
+								outsideAddress, checked, sat, tolerance);
 					}
 
 					@Override
@@ -2851,11 +2863,29 @@ public class VaultWalletFragment extends BaseFragment {
 							swapModel.caseChecked(chain, entered);
 						}
 					}
+
+					@Override
+					public long checkWallet(String id, @Nullable char[] password) {
+						if (!viewModel.walletSessionValid()) {
+							if (password != null) {
+								java.util.Arrays.fill(password, '\0');
+							}
+							return EthSwapScreens.NO_REQUEST;
+						}
+						return swapModel.checkWallet(id, password);
+					}
+
+					@Override
+					public void dropChecked(com.professor.zerion.android.vault
+							.wallet.swap.ThorSwapService.CheckedWallet wallet) {
+						swapModel.dropChecked(wallet);
+					}
 				});
 		screen.values((asset, sat) -> fiatShown
 				? EthSwapScreens.value(rates, fiatCurrency, sat) : null);
 		swapForm = screen;
 		screen.dialog.setOnDismissListener(d -> {
+			screen.forget();
 			if (swapForm == screen) swapForm = null;
 		});
 		track(screen.dialog).show();

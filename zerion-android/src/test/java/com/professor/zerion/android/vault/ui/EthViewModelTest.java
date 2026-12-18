@@ -1230,6 +1230,16 @@ public class EthViewModelTest {
 					com.professor.zerion.android.vault.wallet.swap.SwapChain
 							chain, String entered) {
 			}
+
+			@Override
+			public long checkWallet(String walletId, char[] password) {
+				return EthSwapScreens.NO_REQUEST;
+			}
+
+			@Override
+			public void dropChecked(com.professor.zerion.android.vault.wallet
+					.swap.ThorSwapService.CheckedWallet wallet) {
+			}
 		};
 		VaultSecureScreen screen = (throughTheScreen
 				? EthWalletDetailFragment.swapForm(a, "w1", () -> wallets,

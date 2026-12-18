@@ -97,6 +97,18 @@ public class ThorSwapServiceTest {
 						EthWalletException.Reason.SESSION_INVALIDATED);
 			}
 
+			@Override
+			public EthAddress receiveAddress(String walletId)
+					throws EthWalletException {
+				return ThorTestWallets.receive(walletId, rig.walletId());
+			}
+
+			@Override
+			public EthAddress checkedAddress(String walletId,
+					@Nullable char[] password) throws EthWalletException {
+				return ThorTestWallets.checked(storedAddress(walletId), password);
+			}
+
 			@Nullable
 			@Override
 			public EthEndpoint sendEndpoint(String walletId) {
@@ -153,9 +165,10 @@ public class ThorSwapServiceTest {
 		new ThorEndpoints(true, ThorFake.A, ThorFake.B).save(rig.store());
 	}
 
-	private ThorSwapService.Request ethToUsdt() {
+	private ThorSwapService.Request ethToUsdt() throws Exception {
 		return new ThorSwapService.Request(rig.walletId(), ThorAsset.ETH, TENTH,
-				TARGET, ThorAsset.USDT, 100);
+				TARGET, ThorAsset.USDT, 100).withChecked(
+				service.checkWallet(TARGET, ThorTestWallets.password()));
 	}
 
 	private void moveOn() {
@@ -436,7 +449,8 @@ public class ThorSwapServiceTest {
 		rig.allowance(EthTokens.DAI, BigInteger.ONE.shiftLeft(255));
 		ThorSwapService.Review r = service.quote(new ThorSwapService.Request(
 				rig.walletId(), ThorAsset.DAI, amount, TARGET, ThorAsset.ETH,
-				100));
+				100).withChecked(service.checkWallet(TARGET,
+				ThorTestWallets.password())));
 		List<EthSendPlan.Step> steps = r.plan.steps();
 		assertEquals(2, steps.size());
 		assertEquals(EthJournal.Kind.APPROVE, steps.get(0).kind);

@@ -110,6 +110,18 @@ public class ThorOutsideSwapTest {
 						EthWalletException.Reason.SESSION_INVALIDATED);
 			}
 
+			@Override
+			public EthAddress receiveAddress(String walletId)
+					throws EthWalletException {
+				return ThorTestWallets.receive(walletId, rig.walletId());
+			}
+
+			@Override
+			public EthAddress checkedAddress(String walletId,
+					@Nullable char[] password) throws EthWalletException {
+				return ThorTestWallets.checked(storedAddress(walletId), password);
+			}
+
 			@Nullable
 			@Override
 			public EthEndpoint sendEndpoint(String walletId) {
@@ -366,7 +378,8 @@ public class ThorOutsideSwapTest {
 			throws Exception {
 		ThorSwapService.Review r = service.quote(new ThorSwapService.Request(
 				rig.walletId(), ThorAsset.ETH, TENTH, TARGET, ThorAsset.USDT,
-				100));
+				100).withChecked(service.checkWallet(TARGET,
+				ThorTestWallets.password())));
 		SwapPlan s = r.swap;
 		assertFalse(s.outside());
 		assertEquals(TARGET, s.toWalletId);
@@ -377,7 +390,8 @@ public class ThorOutsideSwapTest {
 				s.fingerprint());
 		ThorSwapService.Review general = service.quote(
 				ThorSwapService.Request.own(rig.walletId(), ThorAsset.ETH, TENTH,
-						TARGET, SwapAsset.of(ThorAsset.USDT), 100));
+						TARGET, SwapAsset.of(ThorAsset.USDT), 100,
+						service.checkWallet(TARGET, ThorTestWallets.password())));
 		assertEquals(s.memo, general.swap.memo);
 		assertArrayEquals(s.fingerprint(), general.swap.fingerprint());
 		moveOn();
