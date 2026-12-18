@@ -545,7 +545,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="wallet_scan">QR beolvasása</string>
 	<string name="wallet_scan_label">Beolvasás</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Pénznem váltása</string>
 	<string name="wallet_connecting_tor">Csatlakozás Toron keresztül…</string>
 	<string name="wallet_settings_title">Pénztárca beállításai</string>
 	<string name="wallet_settings_currency">Megjelenített pénznem</string>
@@ -2056,10 +2055,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="wallet_xmr_send_multi">Ez a fizetés %1$d tranzakcióban lesz elküldve.</string>
 	<string name="wallet_xmr_send_confirm">Megerősítés és küldés</string>
 	<string name="wallet_xmr_send_authorize_hint">Adja meg a pénztárca jelszavát, hogy jóváhagyja pontosan ezt a tranzakciót.</string>
-	<string name="wallet_xmr_send_switch_currency">Váltás</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Szerkesztés</string>
 	<string name="wallet_xmr_send_preparing">Tranzakció előkészítése…\nToron keresztül ez akár egy percig is tarthat.</string>
 	<string name="wallet_xmr_send_authenticating">Hitelesítés…</string>

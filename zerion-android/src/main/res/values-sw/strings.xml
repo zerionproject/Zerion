@@ -461,7 +461,6 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_scan">Skani QR</string>
 	<string name="wallet_scan_label">Skani</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Badilisha sarafu</string>
 	<string name="wallet_connecting_tor">Inaunganisha kupitia Tor…</string>
 	<string name="wallet_settings_title">Mipangilio ya pochi</string>
 	<string name="wallet_settings_currency">Sarafu ya kuonyesha</string>
@@ -2028,10 +2027,6 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_xmr_send_multi">Malipo haya yanatumwa kama miamala %1$d.</string>
 	<string name="wallet_xmr_send_confirm">Thibitisha na utume</string>
 	<string name="wallet_xmr_send_authorize_hint">Weka nenosiri la pochi yako ili kuidhinisha muamala huu mahususi.</string>
-	<string name="wallet_xmr_send_switch_currency">Badilisha</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Hariri</string>
 	<string name="wallet_xmr_send_preparing">Inaandaa muamala…\nHii inaweza kuchukua hadi dakika moja kupitia Tor.</string>
 	<string name="wallet_xmr_send_authenticating">Inathibitisha…</string>

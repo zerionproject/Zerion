@@ -562,7 +562,6 @@
 	<string name="wallet_scan">Сканувати QR</string>
 	<string name="wallet_scan_label">Сканувати</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Змінити валюту</string>
 	<string name="wallet_connecting_tor">Зʼєднання через Tor…</string>
 	<string name="wallet_settings_title">Налаштування гаманця</string>
 	<string name="wallet_settings_currency">Валюта відображення</string>
@@ -2089,10 +2088,6 @@
 	<string name="wallet_xmr_send_multi">Цей платіж буде надіслано кількома транзакціями: %1$d.</string>
 	<string name="wallet_xmr_send_confirm">Підтвердити й надіслати</string>
 	<string name="wallet_xmr_send_authorize_hint">Введіть пароль гаманця, щоб авторизувати саме цю транзакцію.</string>
-	<string name="wallet_xmr_send_switch_currency">Змінити</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Редагувати</string>
 	<string name="wallet_xmr_send_preparing">Підготовка транзакції…\nЧерез Tor це може тривати до хвилини.</string>
 	<string name="wallet_xmr_send_authenticating">Автентифікація…</string>

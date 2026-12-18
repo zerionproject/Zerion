@@ -374,7 +374,6 @@
 	<string name="wallet_scan">QR skan et</string>
 	<string name="wallet_scan_label">Skan et</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Valyutanı dəyiş</string>
 	<string name="wallet_connecting_tor">Tor üzərindən qoşulur…</string>
 	<string name="wallet_settings_title">Pul kisəsi parametrləri</string>
 	<string name="wallet_settings_currency">Göstərilən valyuta</string>
@@ -1876,10 +1875,6 @@
 	<string name="wallet_xmr_send_multi">Bu ödəniş %1$d əməliyyat kimi göndərilir.</string>
 	<string name="wallet_xmr_send_confirm">Təsdiqlə və göndər</string>
 	<string name="wallet_xmr_send_authorize_hint">Məhz bu əməliyyata icazə vermək üçün pul kisəsinin parolunu daxil edin.</string>
-	<string name="wallet_xmr_send_switch_currency">Dəyiş</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Redaktə et</string>
 	<string name="wallet_xmr_send_preparing">Əməliyyat hazırlanır…\nTor üzərindən bu, bir dəqiqəyə qədər çəkə bilər.</string>
 	<string name="wallet_xmr_send_authenticating">Kimlik doğrulanır…</string>

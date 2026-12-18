@@ -93,7 +93,6 @@
 	<string name="wallet_scan">Imbas QR</string>
 	<string name="wallet_scan_label">Imbas</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Tukar mata wang</string>
 	<string name="wallet_connecting_tor">Menyambung melalui Tor…</string>
 	<string name="wallet_settings_title">Tetapan dompet</string>
 	<string name="wallet_settings_currency">Mata wang paparan</string>
@@ -1952,10 +1951,6 @@
 	<string name="wallet_xmr_send_multi">Pembayaran ini dihantar sebagai %1$d transaksi.</string>
 	<string name="wallet_xmr_send_confirm">Sahkan dan hantar</string>
 	<string name="wallet_xmr_send_authorize_hint">Masukkan kata laluan dompet anda untuk membenarkan transaksi khusus ini.</string>
-	<string name="wallet_xmr_send_switch_currency">Tukar</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Sunting</string>
 	<string name="wallet_xmr_send_preparing">Menyediakan transaksi…\nIni boleh mengambil masa sehingga seminit melalui Tor.</string>
 	<string name="wallet_xmr_send_authenticating">Mengesahkan…</string>

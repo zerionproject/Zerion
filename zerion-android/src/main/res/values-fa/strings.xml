@@ -540,7 +540,6 @@
 	<string name="wallet_scan">اسکن QR</string>
 	<string name="wallet_scan_label">اسکن</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">تغییر ارز</string>
 	<string name="wallet_connecting_tor">در حال اتصال از طریق Tor…</string>
 	<string name="wallet_settings_title">تنظیمات کیف پول</string>
 	<string name="wallet_settings_currency">ارز نمایشی</string>
@@ -1948,10 +1947,6 @@
 	<string name="wallet_xmr_send_multi">این پرداخت در قالب %1$d تراکنش ارسال می‌شود.</string>
 	<string name="wallet_xmr_send_confirm">تأیید و ارسال</string>
 	<string name="wallet_xmr_send_authorize_hint">برای مجاز کردن دقیقاً همین تراکنش، رمز عبور کیف پول خود را وارد کنید.</string>
-	<string name="wallet_xmr_send_switch_currency">تغییر</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">ویرایش</string>
 	<string name="wallet_xmr_send_preparing">در حال آماده‌سازی تراکنش…\nاز طریق Tor این کار ممکن است تا یک دقیقه طول بکشد.</string>
 	<string name="wallet_xmr_send_authenticating">در حال احراز هویت…</string>

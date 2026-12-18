@@ -470,7 +470,6 @@
 	<string name="wallet_scan">Скенирај QR</string>
 	<string name="wallet_scan_label">Скенирај</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Промени валута</string>
 	<string name="wallet_connecting_tor">Се поврзува преку Tor…</string>
 	<string name="wallet_settings_title">Поставки на паричникот</string>
 	<string name="wallet_settings_currency">Валута за приказ</string>
@@ -2037,10 +2036,6 @@
 	<string name="wallet_xmr_send_multi">Ова плаќање се испраќа како %1$d трансакции.</string>
 	<string name="wallet_xmr_send_confirm">Потврди и испрати</string>
 	<string name="wallet_xmr_send_authorize_hint">Внеси ја лозинката на паричникот за да ја одобриш токму оваа трансакција.</string>
-	<string name="wallet_xmr_send_switch_currency">Промени</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Уреди</string>
 	<string name="wallet_xmr_send_preparing">Се подготвува трансакцијата…\nПреку Tor ова може да трае до една минута.</string>
 	<string name="wallet_xmr_send_authenticating">Се врши автентикација…</string>

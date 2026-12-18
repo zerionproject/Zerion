@@ -484,7 +484,6 @@
 	<string name="wallet_scan">סריקת QR</string>
 	<string name="wallet_scan_label">סריקה</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">החלפת מטבע</string>
 	<string name="wallet_connecting_tor">מתחבר דרך Tor…</string>
 	<string name="wallet_settings_title">הגדרות ארנק</string>
 	<string name="wallet_settings_currency">מטבע תצוגה</string>
@@ -2062,10 +2061,6 @@
 	<string name="wallet_xmr_send_multi">התשלום הזה נשלח כ-%1$d עסקאות.</string>
 	<string name="wallet_xmr_send_confirm">אישור ושליחה</string>
 	<string name="wallet_xmr_send_authorize_hint">יש להזין את סיסמת הארנק כדי לאשר בדיוק את העסקה הזו.</string>
-	<string name="wallet_xmr_send_switch_currency">החלפה</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">עריכה</string>
 	<string name="wallet_xmr_send_preparing">מכין את העסקה…\nדרך Tor זה עשוי לקחת עד דקה.</string>
 	<string name="wallet_xmr_send_authenticating">מאמת…</string>

@@ -307,7 +307,6 @@
 	<string name="wallet_scan">Skeniraj QR</string>
 	<string name="wallet_scan_label">Skeniraj</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Promeni valutu</string>
 	<string name="wallet_connecting_tor">Povezivanje preko Tor mreže…</string>
 	<string name="wallet_settings_title">Podešavanja novčanika</string>
 	<string name="wallet_settings_currency">Valuta prikaza</string>
@@ -2000,10 +1999,6 @@
 	<string name="wallet_xmr_send_multi">Ova uplata se šalje kroz više transakcija (ukupno %1$d).</string>
 	<string name="wallet_xmr_send_confirm">Potvrdi i pošalji</string>
 	<string name="wallet_xmr_send_authorize_hint">Unesi lozinku novčanika da odobriš baš ovu transakciju.</string>
-	<string name="wallet_xmr_send_switch_currency">Promeni</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Izmeni</string>
 	<string name="wallet_xmr_send_preparing">Priprema transakcije…\nPreko Tora ovo može da potraje do jednog minuta.</string>
 	<string name="wallet_xmr_send_authenticating">Autentikacija…</string>

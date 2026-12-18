@@ -1938,10 +1938,6 @@
 	<string name="wallet_xmr_send_multi">Aqueste pagament es mandat en %1$d transaccions.</string>
 	<string name="wallet_xmr_send_confirm">Confirmar e mandar</string>
 	<string name="wallet_xmr_send_authorize_hint">Picatz lo senhal de vòstra portafuèlha per autorizar exactament aquesta transaccion.</string>
-	<string name="wallet_xmr_send_switch_currency">Cambiar</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Modificar</string>
 	<string name="wallet_xmr_send_preparing">Preparacion de la transaccion…\nAquò pòt prene fins a una minuta via Tor.</string>
 	<string name="wallet_xmr_send_authenticating">Autentificacion…</string>
@@ -2151,7 +2147,6 @@
 	<string name="wallet_scan">Numerizar lo còdi QR</string>
 	<string name="wallet_scan_label">Numerizar</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Cambiar de moneda</string>
 	<string name="wallet_connecting_tor">Connexion via Tor…</string>
 	<string name="wallet_settings_title">Paramètres de la portafuèlha</string>
 	<string name="wallet_settings_currency">Moneda d’afichatge</string>

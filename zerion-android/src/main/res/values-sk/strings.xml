@@ -565,7 +565,6 @@
 	<string name="wallet_scan">Skenovať QR</string>
 	<string name="wallet_scan_label">Skenovať</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Prepnúť menu</string>
 	<string name="wallet_connecting_tor">Pripája sa cez Tor…</string>
 	<string name="wallet_settings_title">Nastavenia peňaženky</string>
 	<string name="wallet_settings_currency">Zobrazovaná mena</string>
@@ -2089,10 +2088,6 @@
 	<string name="wallet_xmr_send_multi">Táto platba sa odošle v %1$d transakciách.</string>
 	<string name="wallet_xmr_send_confirm">Potvrdiť a odoslať</string>
 	<string name="wallet_xmr_send_authorize_hint">Zadajte heslo peňaženky na autorizáciu presne tejto transakcie.</string>
-	<string name="wallet_xmr_send_switch_currency">Prepnúť</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Upraviť</string>
 	<string name="wallet_xmr_send_preparing">Pripravuje sa transakcia…\nCez Tor to môže trvať až minútu.</string>
 	<string name="wallet_xmr_send_authenticating">Overuje sa…</string>

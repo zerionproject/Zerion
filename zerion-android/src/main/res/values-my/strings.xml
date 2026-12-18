@@ -1943,10 +1943,6 @@
 	<string name="wallet_xmr_send_multi">ဤငွေပေးချေမှုကို ငွေလွှဲမှု %1$d ခုအဖြစ် ပို့မည်။</string>
 	<string name="wallet_xmr_send_confirm">အတည်ပြုပြီး ပို့မည်</string>
 	<string name="wallet_xmr_send_authorize_hint">ဤငွေလွှဲမှု အတိအကျကို ခွင့်ပြုရန် သင့်ပိုက်ဆံအိတ် စကားဝှက်ကို ထည့်ပါ။</string>
-	<string name="wallet_xmr_send_switch_currency">ပြောင်းမည်</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">ပြင်ဆင်မည်</string>
 	<string name="wallet_xmr_send_preparing">ငွေလွှဲမှုကို ပြင်ဆင်နေသည်…\nTor မှတစ်ဆင့် တစ်မိနစ်အထိ ကြာနိုင်သည်။</string>
 	<string name="wallet_xmr_send_authenticating">အထောက်အထား စိစစ်နေသည်…</string>
@@ -2156,7 +2152,6 @@
 	<string name="wallet_scan">QR စကင်ဖတ်မည်</string>
 	<string name="wallet_scan_label">စကင်ဖတ်မည်</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">ငွေကြေး ပြောင်းမည်</string>
 	<string name="wallet_connecting_tor">Tor မှတစ်ဆင့် ချိတ်ဆက်နေသည်…</string>
 	<string name="wallet_settings_title">ပိုက်ဆံအိတ် ဆက်တင်များ</string>
 	<string name="wallet_settings_currency">ပြသမည့် ငွေကြေး</string>

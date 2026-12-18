@@ -1225,6 +1225,8 @@ public final class XmrWalletManager
 	private volatile PriceSource priceSource = XmrPrice::fetch;
 
 	private final MutableLiveData<Boolean> showFiat = new MutableLiveData<>();
+	private final MutableLiveData<String> fiatCurrency =
+			new MutableLiveData<>();
 
 	void usePriceSource(PriceSource source) {
 		priceSource = source;
@@ -1232,6 +1234,22 @@ public final class XmrWalletManager
 
 	public LiveData<Boolean> getShowFiat() {
 		return showFiat;
+	}
+
+	public LiveData<String> getFiatCurrency() {
+		return fiatCurrency;
+	}
+
+	private String chosenCurrency() {
+		try {
+			return "EUR".equals(com.professor.zerion.android.vault.wallet.btc
+					.BtcWalletSettings.currencyIn(settingsObject())) ? "EUR"
+					: com.professor.zerion.android.vault.wallet.btc
+					.BtcWalletSettings.DEFAULT_CURRENCY;
+		} catch (Throwable e) {
+			return com.professor.zerion.android.vault.wallet.btc
+					.BtcWalletSettings.DEFAULT_CURRENCY;
+		}
 	}
 
 	private boolean fiatShown() {
@@ -1243,7 +1261,10 @@ public final class XmrWalletManager
 	}
 
 	public void loadShowFiat() {
-		cryptoExecutor.execute(() -> showFiat.postValue(fiatShown()));
+		cryptoExecutor.execute(() -> {
+			fiatCurrency.postValue(chosenCurrency());
+			showFiat.postValue(fiatShown());
+		});
 	}
 
 	public void saveShowFiat(boolean show) {

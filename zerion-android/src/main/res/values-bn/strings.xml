@@ -549,7 +549,6 @@
 	<string name="wallet_scan">QR স্ক্যান করুন</string>
 	<string name="wallet_scan_label">স্ক্যান করুন</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">মুদ্রা পরিবর্তন করুন</string>
 	<string name="wallet_connecting_tor">Tor-এর মাধ্যমে সংযোগ করা হচ্ছে…</string>
 	<string name="wallet_settings_title">ওয়ালেট সেটিংস</string>
 	<string name="wallet_settings_currency">প্রদর্শনের মুদ্রা</string>
@@ -1944,10 +1943,6 @@
 	<string name="wallet_xmr_send_multi">এই পেমেন্টটি %1$dটি লেনদেন হিসেবে পাঠানো হবে।</string>
 	<string name="wallet_xmr_send_confirm">নিশ্চিত করে পাঠান</string>
 	<string name="wallet_xmr_send_authorize_hint">ঠিক এই লেনদেনটি অনুমোদন করতে আপনার ওয়ালেট পাসওয়ার্ড লিখুন।</string>
-	<string name="wallet_xmr_send_switch_currency">পরিবর্তন করুন</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">সম্পাদনা করুন</string>
 	<string name="wallet_xmr_send_preparing">লেনদেন প্রস্তুত করা হচ্ছে…\nTor-এর মাধ্যমে এতে এক মিনিট পর্যন্ত সময় লাগতে পারে।</string>
 	<string name="wallet_xmr_send_authenticating">প্রমাণীকরণ করা হচ্ছে…</string>

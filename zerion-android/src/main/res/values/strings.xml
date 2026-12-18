@@ -2169,10 +2169,6 @@
 	<string name="wallet_xmr_send_confirm">Confirm and send</string>
 	<string name="wallet_xmr_send_authorize_hint">Enter your wallet password to authorize this exact transaction.</string>
 	<string name="wallet_xmr_send_confirm_hint">You typed the wallet password for this send. Confirm sends this exact transaction.</string>
-	<string name="wallet_xmr_send_switch_currency">Switch</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Edit</string>
 	<string name="wallet_xmr_send_preparing">Preparing transaction…\nThis can take up to a minute over Tor.</string>
 	<string name="wallet_xmr_send_authenticating">Authenticating…</string>
@@ -2382,7 +2378,6 @@
 	<string name="wallet_scan">Scan QR</string>
 	<string name="wallet_scan_label">Scan</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Switch currency</string>
 	<string name="wallet_connecting_tor">Connecting over Tor…</string>
 	<string name="wallet_settings_title">Wallet settings</string>
 	<string name="wallet_settings_currency">Display currency</string>

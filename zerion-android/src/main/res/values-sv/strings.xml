@@ -539,7 +539,6 @@
 	<string name="wallet_scan">Skanna QR</string>
 	<string name="wallet_scan_label">Skanna</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Byt valuta</string>
 	<string name="wallet_connecting_tor">Ansluter över Tor…</string>
 	<string name="wallet_settings_title">Plånboksinställningar</string>
 	<string name="wallet_settings_currency">Visningsvaluta</string>
@@ -2053,10 +2052,6 @@
 	<string name="wallet_xmr_send_multi">Den här betalningen skickas som %1$d transaktioner.</string>
 	<string name="wallet_xmr_send_confirm">Bekräfta och skicka</string>
 	<string name="wallet_xmr_send_authorize_hint">Ange plånbokens lösenord för att godkänna exakt den här transaktionen.</string>
-	<string name="wallet_xmr_send_switch_currency">Växla</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Redigera</string>
 	<string name="wallet_xmr_send_preparing">Förbereder transaktionen…\nDet kan ta upp till en minut över Tor.</string>
 	<string name="wallet_xmr_send_authenticating">Autentiserar…</string>

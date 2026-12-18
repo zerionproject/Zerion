@@ -174,7 +174,14 @@ final class EthSendAmount {
 		EthViewModel.Fiat f = fiat;
 		EthPrice.Rates r = f == null || !f.shown ? null : f.rates;
 		BigDecimal p = r == null ? null : r.get(asset, f.currency);
-		units.price(p, f == null ? "" : f.currency);
+		if (units.price(p, f == null ? "" : f.currency)) {
+			filling = true;
+			try {
+				AmountRow.fill(field, "");
+			} finally {
+				filling = false;
+			}
+		}
 	}
 
 	@Nullable

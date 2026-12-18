@@ -59,6 +59,10 @@ public class XmrViewModel extends AndroidViewModel {
 		return manager.getShowFiat();
 	}
 
+	public LiveData<String> getFiatCurrency() {
+		return manager.getFiatCurrency();
+	}
+
 	public void loadShowFiat() {
 		manager.loadShowFiat();
 	}

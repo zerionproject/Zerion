@@ -88,37 +88,7 @@
 
 			</com.google.android.material.textfield.TextInputLayout>
 
-			<LinearLayout
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="4dp"
-				android:gravity="center_vertical"
-				android:orientation="horizontal">
-
-				<TextView
-					android:id="@+id/uw_btc_equiv"
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-					android:textColor="?attr/zerionColorOnSurfaceMuted" />
-
-				<com.google.android.material.button.MaterialButton
-					android:id="@+id/uw_btc_unit_toggle"
-					style="@style/Zerion.Button.Text"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:minHeight="48dp"
-					android:text="@string/wallet_send_switch_currency" />
-
-				<com.google.android.material.button.MaterialButton
-					android:id="@+id/uw_btc_max"
-					style="@style/Zerion.Vault.Chip"
-					android:layout_width="wrap_content"
-					android:layout_marginStart="8dp"
-					android:text="@string/xr_send_max" />
-
-			</LinearLayout>
+			<include layout="@layout/amt_row" />
 
 			<TextView
 				style="@style/Zerion.Vault.Kicker"

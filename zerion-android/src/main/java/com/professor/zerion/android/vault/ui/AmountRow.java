@@ -48,10 +48,13 @@ final class AmountRow {
 			this.shownDecimals = shownDecimals;
 		}
 
-		void price(@Nullable BigDecimal next, String nextCurrency) {
+		boolean price(@Nullable BigDecimal next, String nextCurrency) {
 			price = next == null || next.signum() <= 0 ? null : next;
+			boolean lost = fiat && (price == null
+					|| !currency.equals(nextCurrency));
 			currency = nextCurrency;
-			if (price == null) fiat = false;
+			if (lost) fiat = false;
+			return lost;
 		}
 
 		boolean canSwitch() {

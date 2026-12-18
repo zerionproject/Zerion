@@ -1678,7 +1678,6 @@ copies des messages que vous envoyez.
 	<string name="wallet_scan">Scanner un QR</string>
 	<string name="wallet_scan_label">Scanner</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Changer de devise</string>
 	<string name="wallet_connecting_tor">Connexion via Tor…</string>
 	<string name="wallet_settings_title">Paramètres du portefeuille</string>
 	<string name="wallet_settings_currency">Devise d\'affichage</string>
@@ -1959,10 +1958,6 @@ copies des messages que vous envoyez.
 	<string name="wallet_xmr_send_multi">Ce paiement est envoyé en %1$d transactions.</string>
 	<string name="wallet_xmr_send_confirm">Confirmer et envoyer</string>
 	<string name="wallet_xmr_send_authorize_hint">Saisissez le mot de passe de votre portefeuille pour autoriser exactement cette transaction.</string>
-	<string name="wallet_xmr_send_switch_currency">Changer</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Modifier</string>
 	<string name="wallet_xmr_send_preparing">Préparation de la transaction…\nCela peut prendre jusqu\'à une minute via Tor.</string>
 	<string name="wallet_xmr_send_authenticating">Authentification…</string>

@@ -1675,7 +1675,6 @@
 	<string name="wallet_scan">Scansiona QR</string>
 	<string name="wallet_scan_label">Scansiona</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Cambia valuta</string>
 	<string name="wallet_connecting_tor">Connessione tramite Tor…</string>
 	<string name="wallet_settings_title">Impostazioni del portafoglio</string>
 	<string name="wallet_settings_currency">Valuta visualizzata</string>
@@ -1956,10 +1955,6 @@
 	<string name="wallet_xmr_send_multi">Questo pagamento viene inviato come %1$d transazioni.</string>
 	<string name="wallet_xmr_send_confirm">Conferma e invia</string>
 	<string name="wallet_xmr_send_authorize_hint">Inserisci la password del portafoglio per autorizzare esattamente questa transazione.</string>
-	<string name="wallet_xmr_send_switch_currency">Cambia</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Modifica</string>
 	<string name="wallet_xmr_send_preparing">Preparazione della transazione…\nTramite Tor può richiedere fino a un minuto.</string>
 	<string name="wallet_xmr_send_authenticating">Autenticazione…</string>

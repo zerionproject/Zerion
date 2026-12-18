@@ -1644,7 +1644,6 @@
 	<string name="wallet_scan">QR 스캔</string>
 	<string name="wallet_scan_label">스캔</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">통화 전환</string>
 	<string name="wallet_connecting_tor">Tor를 통해 연결 중…</string>
 	<string name="wallet_settings_title">지갑 설정</string>
 	<string name="wallet_settings_currency">표시 통화</string>
@@ -1920,10 +1919,6 @@
 	<string name="wallet_xmr_send_multi">이 결제는 %1$d개의 거래로 나뉘어 전송됩니다.</string>
 	<string name="wallet_xmr_send_confirm">확인 후 보내기</string>
 	<string name="wallet_xmr_send_authorize_hint">바로 이 거래를 승인하려면 지갑 비밀번호를 입력하세요.</string>
-	<string name="wallet_xmr_send_switch_currency">전환</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">편집</string>
 	<string name="wallet_xmr_send_preparing">거래를 준비하는 중…\nTor를 통하면 최대 1분이 걸릴 수 있습니다.</string>
 	<string name="wallet_xmr_send_authenticating">인증하는 중…</string>

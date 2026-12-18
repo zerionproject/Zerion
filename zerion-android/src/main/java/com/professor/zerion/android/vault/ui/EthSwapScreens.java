@@ -603,8 +603,15 @@ final class EthSwapScreens {
 
 		private void price() {
 			Prices p = prices;
-			units.price(p == null ? null : p.price(asset),
-					p == null ? "" : p.currency());
+			if (units.price(p == null ? null : p.price(asset),
+					p == null ? "" : p.currency())) {
+				filling = true;
+				try {
+					AmountRow.fill(amount, "");
+				} finally {
+					filling = false;
+				}
+			}
 		}
 
 		private void fillCoin(BigInteger atomic) {

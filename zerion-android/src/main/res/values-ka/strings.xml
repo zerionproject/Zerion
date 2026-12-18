@@ -1955,10 +1955,6 @@
 	<string name="wallet_xmr_send_multi">ეს გადახდა გაიგზავნება %1$d ტრანზაქციად.</string>
 	<string name="wallet_xmr_send_confirm">დადასტურება და გაგზავნა</string>
 	<string name="wallet_xmr_send_authorize_hint">სწორედ ამ ტრანზაქციის ავტორიზაციისთვის შეიყვანეთ საფულის პაროლი.</string>
-	<string name="wallet_xmr_send_switch_currency">გადართვა</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">რედაქტირება</string>
 	<string name="wallet_xmr_send_preparing">ტრანზაქცია მზადდება…\nTor-ით ამას შეიძლება ერთ წუთამდე დასჭირდეს.</string>
 	<string name="wallet_xmr_send_authenticating">ავთენტიფიკაცია…</string>
@@ -2168,7 +2164,6 @@
 	<string name="wallet_scan">QR-კოდის სკანირება</string>
 	<string name="wallet_scan_label">სკანირება</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">ვალუტის გადართვა</string>
 	<string name="wallet_connecting_tor">Tor-ით დაკავშირება…</string>
 	<string name="wallet_settings_title">საფულის პარამეტრები</string>
 	<string name="wallet_settings_currency">საჩვენებელი ვალუტა</string>
