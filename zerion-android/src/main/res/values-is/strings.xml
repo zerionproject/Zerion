@@ -522,7 +522,6 @@
 	<string name="wallet_scan">Skanna QR</string>
 	<string name="wallet_scan_label">Skanna</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Skipta um gjaldmiðil</string>
 	<string name="wallet_connecting_tor">Tengist um Tor…</string>
 	<string name="wallet_settings_title">Stillingar veskis</string>
 	<string name="wallet_settings_currency">Birtingargjaldmiðill</string>
@@ -2051,10 +2050,6 @@
 	<string name="wallet_xmr_send_multi">Þessi greiðsla er send sem %1$d færslur.</string>
 	<string name="wallet_xmr_send_confirm">Staðfesta og senda</string>
 	<string name="wallet_xmr_send_authorize_hint">Sláðu inn lykilorð veskisins til að heimila nákvæmlega þessa færslu.</string>
-	<string name="wallet_xmr_send_switch_currency">Skipta</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Breyta</string>
 	<string name="wallet_xmr_send_preparing">Undirbý færslu…\nÞetta getur tekið allt að mínútu um Tor.</string>
 	<string name="wallet_xmr_send_authenticating">Sannvotta…</string>

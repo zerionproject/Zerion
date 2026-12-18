@@ -446,7 +446,6 @@
 	<string name="wallet_scan">Eskaneatu QR</string>
 	<string name="wallet_scan_label">Eskaneatu</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Aldatu moneta</string>
 	<string name="wallet_connecting_tor">Tor bidez konektatzen…</string>
 	<string name="wallet_settings_title">Diruzorroaren ezarpenak</string>
 	<string name="wallet_settings_currency">Bistaratzeko moneta</string>
@@ -1927,10 +1926,6 @@
 	<string name="wallet_xmr_send_multi">Ordainketa hau %1$d transakziotan bidaltzen da.</string>
 	<string name="wallet_xmr_send_confirm">Berretsi eta bidali</string>
 	<string name="wallet_xmr_send_authorize_hint">Sartu zure diruzorroaren pasahitza transakzio zehatz hau baimentzeko.</string>
-	<string name="wallet_xmr_send_switch_currency">Aldatu</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Editatu</string>
 	<string name="wallet_xmr_send_preparing">Transakzioa prestatzen…\nTor bidez minutu bat arte iraun dezake.</string>
 	<string name="wallet_xmr_send_authenticating">Autentifikatzen…</string>

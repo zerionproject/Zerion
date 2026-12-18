@@ -213,6 +213,23 @@ public class EthViewModel extends AndroidViewModel {
 		}
 	}
 
+	static final class Max {
+
+		final String walletId;
+		final long request;
+		@Nullable
+		final BigInteger amount;
+		final int message;
+
+		Max(String walletId, long request, @Nullable BigInteger amount,
+				int message) {
+			this.walletId = walletId;
+			this.request = request;
+			this.amount = amount;
+			this.message = message;
+		}
+	}
+
 	static final class SectionChange {
 
 		static final int DONE = 0;
@@ -298,6 +315,8 @@ public class EthViewModel extends AndroidViewModel {
 			new MutableLiveData<>();
 	private final MutableLiveData<Event<Confirm>> confirm =
 			new MutableLiveData<>();
+	private final MutableLiveData<Event<Max>> max = new MutableLiveData<>();
+	private final AtomicLong maxRequests = new AtomicLong();
 	private final MutableLiveData<Event<Sent>> sent = new MutableLiveData<>();
 	private final MutableLiveData<Event<Phrase>> phrase = new MutableLiveData<>();
 	private final MutableLiveData<Event<String>> deleted = new MutableLiveData<>();
@@ -438,6 +457,10 @@ public class EthViewModel extends AndroidViewModel {
 
 	LiveData<Event<EthSendPlan>> getPlan() {
 		return plan;
+	}
+
+	LiveData<Event<Max>> getMax() {
+		return max;
 	}
 
 	LiveData<Event<Confirm>> getConfirm() {
@@ -685,6 +708,7 @@ public class EthViewModel extends AndroidViewModel {
 		receive.postValue(null);
 		plan.postValue(null);
 		confirm.postValue(null);
+		max.postValue(null);
 		sent.postValue(null);
 		phrase.postValue(null);
 		deleted.postValue(null);
@@ -964,6 +988,7 @@ public class EthViewModel extends AndroidViewModel {
 			receive.postValue(null);
 			plan.postValue(null);
 			confirm.postValue(null);
+			max.postValue(null);
 			sent.postValue(null);
 			phrase.postValue(null);
 			tokens.postValue(null);
@@ -1173,6 +1198,27 @@ public class EthViewModel extends AndroidViewModel {
 				throw e;
 			}
 		}, true);
+	}
+
+	long max(String walletId, @Nullable String destination, boolean fast,
+			boolean swap) {
+		long request = maxRequests.incrementAndGet();
+		run(() -> {
+			long epoch = lockEpoch.get();
+			BigInteger amount = null;
+			int message = 0;
+			try {
+				amount = manager.maxEth(walletId, destination, fast, swap);
+			} catch (EthWalletException e) {
+				message = EthErrorText.messageFor(e);
+			}
+			synchronized (state) {
+				if (!showing(epoch, walletId)) return;
+				max.postValue(new Event<>(new Max(walletId, request, amount,
+						message)));
+			}
+		}, false);
+		return request;
 	}
 
 	void prepareSpeedUp(String walletId, byte[] txHash) {

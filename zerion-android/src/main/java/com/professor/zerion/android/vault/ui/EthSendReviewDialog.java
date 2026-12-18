@@ -87,6 +87,14 @@ final class EthSendReviewDialog {
 			@Nullable String walletName, boolean walletHasPassword,
 			boolean credentialIsPin, @Nullable String pasted,
 			Clipboard clipboard, Host host) {
+		return open(ctx, plan, walletName, walletHasPassword, credentialIsPin,
+				pasted, null, clipboard, host);
+	}
+
+	static EthSendReviewDialog open(Context ctx, EthSendPlan plan,
+			@Nullable String walletName, boolean walletHasPassword,
+			boolean credentialIsPin, @Nullable String pasted,
+			@Nullable String typedFiat, Clipboard clipboard, Host host) {
 		VaultSecureScreen screen = VaultSecureScreen.open(ctx,
 				R.layout.vt_screen_send_frame);
 		LayoutInflater inf = LayoutInflater.from(screen.dialog.getContext());
@@ -99,11 +107,21 @@ final class EthSendReviewDialog {
 				R.string.eth_review_pill);
 		EthSendReviewDialog made = new EthSendReviewDialog(screen, content);
 		made.fill(ctx, content, plan);
+		if (typedFiat != null && fromForm(plan)) {
+			TextView about = content.findViewById(R.id.eth_review_amount_about);
+			about.setText(ctx.getString(R.string.amt_review_about, typedFiat));
+			about.setVisibility(View.VISIBLE);
+		}
 		String[] empty = nameSecrets(content, walletName, walletHasPassword,
 				credentialIsPin);
 		made.wire(ctx, plan, walletHasPassword, credentialIsPin, pasted,
 				clipboard, host, empty);
 		return made;
+	}
+
+	private static boolean fromForm(EthSendPlan plan) {
+		return plan.purpose() == EthSendPlan.Purpose.ETH_TRANSFER
+				|| plan.purpose() == EthSendPlan.Purpose.TOKEN_TRANSFER;
 	}
 
 	private void fill(Context ctx, View content, EthSendPlan plan) {

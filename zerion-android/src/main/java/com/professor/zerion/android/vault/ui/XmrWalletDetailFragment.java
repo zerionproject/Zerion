@@ -78,7 +78,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private boolean synced = false;
 	private long unlockedAtomic = 0;
 	private int priority = 0;
-	private int sendUnit = 0;
+	private String xmrCurrency = com.professor.zerion.android.vault.wallet.btc
+			.BtcWalletSettings.DEFAULT_CURRENCY;
 	private boolean sendFlowActive = false;
 	private boolean sendAll = false;
 	private boolean awaitingPrepare = false;
@@ -378,6 +379,11 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		viewModel.getShowFiat().observe(getViewLifecycleOwner(), show -> {
 			if (show != null) applyFiatShown(show);
 		});
+		viewModel.getFiatCurrency().observe(getViewLifecycleOwner(), c -> {
+			if (c == null) return;
+			xmrCurrency = c;
+			if (refreshEquiv != null) refreshEquiv.run();
+		});
 		viewModel.getXmrRates().observe(getViewLifecycleOwner(), r -> {
 			sendRates = fiatShown ? r : null;
 			if (refreshEquiv != null) refreshEquiv.run();
@@ -578,64 +584,59 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		final TextInputEditText recipient =
 				form.findViewById(R.id.xmr_send_address);
 		recipient.setSaveEnabled(false);
-		final TextInputLayout tilAmount = form.findViewById(R.id.xmr_til_amount);
 		final TextInputEditText amount = form.findViewById(R.id.xmr_send_amount);
 		amount.setSaveEnabled(false);
-		final TextView equiv = form.findViewById(R.id.xmr_send_equiv);
-		final TextView unitToggle = form.findViewById(R.id.xmr_send_unit_toggle);
 		final TextView typeLine = form.findViewById(R.id.xr_send_type);
-		final MaterialButton max = form.findViewById(R.id.xr_send_max);
-		final boolean[] settingAmount = {false};
+		final XmrSendAmount amountRow = new XmrSendAmount(form,
+				new XmrSendAmount.Source() {
+					@Nullable
+					@Override
+					public XmrPrice.Rates rates() {
+						return sendRates;
+					}
+
+					@Override
+					public String currency() {
+						return xmrCurrency;
+					}
+
+					@Override
+					public long unlocked() {
+						return unlockedAtomic;
+					}
+
+					@Override
+					public boolean synced() {
+						return synced;
+					}
+
+					@Override
+					public void notSynced() {
+						toast(getString(R.string.wallet_xmr_send_wait_sync));
+					}
+				});
 
 		if (pendingScanAddress != null) {
 			recipient.setText(pendingScanAddress);
 			pendingScanAddress = null;
 		}
 		if (pendingScanAmount != null) {
-			sendUnit = 0;
-			sendAll = false;
-			amount.setText(pendingScanAmount);
+			amountRow.start(pendingScanAmount, false);
 			pendingScanAmount = null;
 		} else if (pendingFormAmount != null) {
-			sendUnit = 0;
-			sendAll = false;
-			amount.setText(pendingFormAmount);
+			amountRow.start(pendingFormAmount, false);
 		} else if (sendAll) {
-			sendUnit = 0;
-			amount.setText(formatXmr(unlockedAtomic));
+			amountRow.start(XmrSendAmount.coinText(unlockedAtomic), true);
+		} else {
+			amountRow.start(null, false);
 		}
 		pendingFormAmount = null;
-		if (rateFor(1) <= 0 && rateFor(2) <= 0) sendUnit = 0;
 		showAddressType(typeLine, recipient.getText() == null ? ""
 				: recipient.getText().toString());
 
-		final Runnable refresh = () -> {
-			tilAmount.setSuffixText(unitName(sendUnit));
-			unitToggle.setText(unitName(sendUnit) + "  ⇄");
-			unitToggle.setVisibility(
-					rateFor(1) > 0 || rateFor(2) > 0 ? View.VISIBLE : View.GONE);
-			equiv.setText(equivText(
-					amount.getText() == null ? "" : amount.getText().toString(),
-					sendUnit));
-			max.setChecked(sendAll);
-			tilAmount.setHelperText(sendAll
-					? getString(R.string.xr_send_max_helper) : null);
-		};
+		final Runnable refresh = amountRow::refresh;
 		refreshEquiv = refresh;
-		refresh.run();
 
-		amount.addTextChangedListener(new android.text.TextWatcher() {
-			public void beforeTextChanged(CharSequence s, int a, int b, int c) {
-			}
-
-			public void onTextChanged(CharSequence s, int a, int b, int c) {
-			}
-
-			public void afterTextChanged(android.text.Editable s) {
-				if (!settingAmount[0]) sendAll = false;
-				refresh.run();
-			}
-		});
 		recipient.addTextChangedListener(new android.text.TextWatcher() {
 			public void beforeTextChanged(CharSequence s, int a, int b, int c) {
 			}
@@ -647,43 +648,10 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				showAddressType(typeLine, s.toString());
 			}
 		});
-		unitToggle.setOnClickListener(v -> {
-			sendAll = false;
-			sendUnit = nextUnit(sendUnit);
-			refresh.run();
-		});
 
 		form.findViewById(R.id.xmr_send_paste).setOnClickListener(v -> {
 			String pasted = clipboardText();
 			if (!pasted.isEmpty()) recipient.setText(pasted);
-		});
-
-		form.findViewById(R.id.xmr_pct_10).setOnClickListener(
-				v -> setAmountFraction(amount, 10));
-		form.findViewById(R.id.xmr_pct_25).setOnClickListener(
-				v -> setAmountFraction(amount, 25));
-		form.findViewById(R.id.xmr_pct_50).setOnClickListener(
-				v -> setAmountFraction(amount, 50));
-		max.setOnClickListener(v -> {
-			if (sendAll) {
-				sendAll = false;
-				refresh.run();
-				return;
-			}
-			if (!synced || unlockedAtomic <= 0) {
-				refresh.run();
-				toast(getString(R.string.wallet_xmr_send_wait_sync));
-				return;
-			}
-			settingAmount[0] = true;
-			try {
-				sendUnit = 0;
-				sendAll = true;
-				setAmountAtomic(amount, unlockedAtomic);
-			} finally {
-				settingAmount[0] = false;
-			}
-			refresh.run();
 		});
 
 		MaterialButtonToggleGroup prio =
@@ -709,12 +677,13 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		frame.pill.setText(getString(R.string.xr_send_available_pill,
 				formatXmr(unlockedAtomic)));
 		frame.primary.setText(R.string.wallet_xmr_send_review);
-		frame.primary.setOnClickListener(x -> onSendContinue(
-				recipient.getText() == null ? ""
-						: recipient.getText().toString().trim(),
-				amount.getText() == null ? ""
-						: amount.getText().toString().trim(),
-				sendUnit));
+		frame.primary.setOnClickListener(x -> {
+			String typed = amountRow.text();
+			sendAll = amountRow.all();
+			onSendContinue(recipient.getText() == null ? ""
+					: recipient.getText().toString().trim(), typed,
+					amountRow.atomic(typed));
+		});
 		frame.secondary.setVisibility(View.GONE);
 		frame.back.setOnClickListener(x -> dlg.dismiss());
 		swapSendDialog(dlg);
@@ -785,7 +754,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void onSendContinue(String recipientRaw, String amountText,
-			int unit) {
+			long typedAtomic) {
 		if (!synced || unlockedAtomic <= 0) {
 			toast(getString(R.string.wallet_xmr_send_wait_sync));
 			return;
@@ -811,7 +780,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		boolean all = sendAll;
 		long amountAtomic = all ? unlockedAtomic
 				: uriAtomic != null ? uriAtomic
-				: atomicFromUnit(amountText, unit);
+				: typedAtomic;
 		if (amountAtomic <= 0) {
 			toast(getString(R.string.wallet_xmr_send_bad_amount));
 			return;
@@ -921,83 +890,6 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		return getString(p == 1 ? R.string.wallet_xmr_send_priority_low
 				: p == 3 ? R.string.wallet_xmr_send_priority_high
 				: R.string.wallet_xmr_send_priority_normal);
-	}
-
-	private String unitName(int u) {
-		return u == 1 ? "USD" : u == 2 ? "EUR" : "XMR";
-	}
-
-	private double rateFor(int u) {
-		XmrPrice.Rates r = sendRates;
-		if (r == null) return 0;
-		return u == 1 ? r.usd : u == 2 ? r.eur : 0;
-	}
-
-	private int nextUnit(int u) {
-		for (int i = 0; i < 3; i++) {
-			u = (u + 1) % 3;
-			if (u == 0 || rateFor(u) > 0) return u;
-		}
-		return 0;
-	}
-
-	private long atomicFromUnit(String text, int u) {
-		String t = text.trim();
-		if (t.isEmpty()) return -1;
-		if (u == 0) {
-			try {
-				return MoneroUri.parseXmrToAtomic(t);
-			} catch (XmrError.XmrException e) {
-				return -1;
-			}
-		}
-		double rate = rateFor(u);
-		if (rate <= 0) return -1;
-		try {
-			java.math.BigDecimal fiat = new java.math.BigDecimal(t);
-			if (fiat.signum() <= 0) return -1;
-			java.math.BigDecimal xmr = fiat.divide(
-					java.math.BigDecimal.valueOf(rate), 12,
-					java.math.RoundingMode.DOWN);
-			return xmr.multiply(
-					java.math.BigDecimal.valueOf(1_000_000_000_000L))
-					.setScale(0, java.math.RoundingMode.DOWN).longValueExact();
-		} catch (Exception e) {
-			return -1;
-		}
-	}
-
-	private void setAmountFraction(TextInputEditText amount, int pct) {
-
-		sendUnit = 0;
-		setAmountAtomic(amount, unlockedAtomic / 100 * pct);
-	}
-
-	private void setAmountAtomic(TextInputEditText amount, long atomic) {
-		String text;
-		double rate = rateFor(sendUnit);
-		if (sendUnit == 0 || rate <= 0) {
-			text = formatXmr(atomic);
-		} else {
-			text = String.format(Locale.US, "%.2f", (atomic / 1e12) * rate);
-		}
-		amount.setText(text);
-		if (amount.getText() != null) {
-			amount.setSelection(amount.getText().length());
-		}
-	}
-
-	private String equivText(String amountText, int u) {
-		long atomic = atomicFromUnit(amountText, u);
-		if (atomic <= 0) return "";
-		if (u == 0) {
-			double rate = rateFor(1) > 0 ? rateFor(1) : rateFor(2);
-			if (rate <= 0) return "";
-			String cur = rateFor(1) > 0 ? "USD" : "EUR";
-			return "≈ " + String.format(Locale.US, "%.2f",
-					(atomic / 1e12) * rate) + " " + cur;
-		}
-		return "≈ " + formatXmr(atomic) + " XMR";
 	}
 
 	private void applyScannedUri(String scanned) {

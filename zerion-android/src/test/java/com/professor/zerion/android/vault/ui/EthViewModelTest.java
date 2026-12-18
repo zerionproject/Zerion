@@ -1251,7 +1251,7 @@ public class EthViewModelTest {
 		screen.dialog.show();
 		idle();
 		String text = ((android.widget.TextView) screen.root.findViewById(
-				R.id.eth_swap_available)).getText().toString();
+				R.id.amt_available)).getText().toString();
 		screen.dialog.dismiss();
 		idle();
 		return text;

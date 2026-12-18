@@ -1773,10 +1773,6 @@
 	<string name="wallet_xmr_send_multi">Esti pagu unvíase en %1$d transaiciones.</string>
 	<string name="wallet_xmr_send_confirm">Confirmar y unviar</string>
 	<string name="wallet_xmr_send_authorize_hint">Introduz la contraseña de la cartera p\'autorizar esta transaición exacta.</string>
-	<string name="wallet_xmr_send_switch_currency">Cambiar</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Editar</string>
 	<string name="wallet_xmr_send_preparing">Tresnando la transaición…\nPer Tor esto pue tardar hasta un minutu.</string>
 	<string name="wallet_xmr_send_authenticating">Autenticando…</string>
@@ -1986,7 +1982,6 @@
 	<string name="wallet_scan">Escaniar QR</string>
 	<string name="wallet_scan_label">Escaniar</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Cambiar de divisa</string>
 	<string name="wallet_connecting_tor">Coneutando per Tor…</string>
 	<string name="wallet_settings_title">Configuración de la cartera</string>
 	<string name="wallet_settings_currency">Divisa amosada</string>

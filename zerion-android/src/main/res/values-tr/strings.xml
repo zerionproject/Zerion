@@ -583,7 +583,6 @@
 	<string name="wallet_scan">QR tara</string>
 	<string name="wallet_scan_label">Tara</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Para birimini değiştir</string>
 	<string name="wallet_connecting_tor">Tor üzerinden bağlanılıyor…</string>
 	<string name="wallet_settings_title">Cüzdan ayarları</string>
 	<string name="wallet_settings_currency">Görüntüleme para birimi</string>
@@ -2058,10 +2057,6 @@
 	<string name="wallet_xmr_send_multi">Bu ödeme %1$d ayrı işlem olarak gönderilir.</string>
 	<string name="wallet_xmr_send_confirm">Onayla ve gönder</string>
 	<string name="wallet_xmr_send_authorize_hint">Tam olarak bu işlemi yetkilendirmek için cüzdan parolanızı girin.</string>
-	<string name="wallet_xmr_send_switch_currency">Değiştir</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Düzenle</string>
 	<string name="wallet_xmr_send_preparing">İşlem hazırlanıyor…\nTor üzerinden bu bir dakikaya kadar sürebilir.</string>
 	<string name="wallet_xmr_send_authenticating">Kimlik doğrulanıyor…</string>

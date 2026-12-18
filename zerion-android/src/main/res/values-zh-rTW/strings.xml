@@ -1661,7 +1661,6 @@
 	<string name="wallet_scan">掃描 QR</string>
 	<string name="wallet_scan_label">掃描</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">切換貨幣</string>
 	<string name="wallet_connecting_tor">正在透過 Tor 連線…</string>
 	<string name="wallet_settings_title">錢包設定</string>
 	<string name="wallet_settings_currency">顯示貨幣</string>
@@ -1928,10 +1927,6 @@
 	<string name="wallet_xmr_send_multi">這筆付款將以 %1$d 筆交易傳送。</string>
 	<string name="wallet_xmr_send_confirm">確認並傳送</string>
 	<string name="wallet_xmr_send_authorize_hint">請輸入你的錢包密碼，以授權這筆確切的交易。</string>
-	<string name="wallet_xmr_send_switch_currency">切換</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">編輯</string>
 	<string name="wallet_xmr_send_preparing">正在準備交易…\n透過 Tor 最多可能需要一分鐘。</string>
 	<string name="wallet_xmr_send_authenticating">驗證中…</string>

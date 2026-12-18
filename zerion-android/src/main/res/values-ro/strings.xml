@@ -556,7 +556,6 @@
 	<string name="wallet_scan">Scanează QR</string>
 	<string name="wallet_scan_label">Scanează</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Schimbă moneda</string>
 	<string name="wallet_connecting_tor">Se conectează prin Tor…</string>
 	<string name="wallet_settings_title">Setări portofel</string>
 	<string name="wallet_settings_currency">Moneda de afișare</string>
@@ -2071,10 +2070,6 @@
 	<string name="wallet_xmr_send_multi">Această plată este trimisă în %1$d tranzacții.</string>
 	<string name="wallet_xmr_send_confirm">Confirmați și trimiteți</string>
 	<string name="wallet_xmr_send_authorize_hint">Introduceți parola portofelului pentru a autoriza exact această tranzacție.</string>
-	<string name="wallet_xmr_send_switch_currency">Comutați</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Editați</string>
 	<string name="wallet_xmr_send_preparing">Se pregătește tranzacția…\nPrin Tor, acest lucru poate dura până la un minut.</string>
 	<string name="wallet_xmr_send_authenticating">Se autentifică…</string>

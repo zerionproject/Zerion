@@ -1106,10 +1106,6 @@ public class VaultWalletFragment extends BaseFragment {
 		TextView addressCheck = form.findViewById(R.id.uw_btc_address_check);
 		TextInputLayout tilAmount = form.findViewById(R.id.uw_btc_til_amount);
 		TextInputEditText amount = form.findViewById(R.id.uw_btc_amount);
-		TextView fiatEquiv = form.findViewById(R.id.uw_btc_equiv);
-		View unitToggle = form.findViewById(R.id.uw_btc_unit_toggle);
-		com.google.android.material.button.MaterialButton maxBtn =
-				form.findViewById(R.id.uw_btc_max);
 		com.google.android.material.button.MaterialButtonToggleGroup feeToggle =
 				form.findViewById(R.id.uw_btc_fee_toggle);
 		TextView feeDetail = form.findViewById(R.id.uw_btc_fee_detail);
@@ -1132,66 +1128,26 @@ public class VaultWalletFragment extends BaseFragment {
 			}
 		});
 
-		final int[] unit = {0};
-		final boolean[] ignore = {false};
-		final boolean[] sweep = {false};
-		Runnable refreshEquiv = () -> {
-			tilAmount.setSuffixText(unitName(unit[0]));
-			fiatEquiv.setText(sendEquivText(unit[0], text(amount)));
-			maxBtn.setChecked(sweep[0]);
-			tilAmount.setHelperText(sweep[0]
-					? getString(R.string.uw_btc_max_helper) : null);
-		};
-		unitToggle.setVisibility(rates != null && fiatPrice() > 0
-				? View.VISIBLE : View.GONE);
-		unitToggle.setOnClickListener(v -> {
-			if (rates == null || fiatPrice() <= 0) {
-				unit[0] = 0;
-			} else {
-				unit[0] = BtcAmountText.nextUnit(unit[0], fiatCurrency);
-			}
-			ignore[0] = true;
-			sweep[0] = false;
-			ignore[0] = false;
-			refreshEquiv.run();
-		});
+		BtcSendAmount amountRow = new BtcSendAmount(form,
+				new BtcSendAmount.Source() {
+					@Nullable
+					@Override
+					public com.professor.zerion.android.vault.wallet.btc.BtcPrice
+							.Rates rates() {
+						return rates;
+					}
 
-		maxBtn.setOnClickListener(v -> {
-			if (sweep[0]) {
-				sweep[0] = false;
-				refreshEquiv.run();
-				return;
-			}
-			Long b = viewModel.getBtcBalanceSat().getValue();
-			if (b == null || b <= 0) {
-				refreshEquiv.run();
-				return;
-			}
-			sweep[0] = true;
-			unit[0] = 0;
-			ignore[0] = true;
-			amount.setText(BigDecimal.valueOf(b).movePointLeft(8).toPlainString());
-			if (amount.getText() != null) {
-				amount.setSelection(amount.getText().length());
-			}
-			ignore[0] = false;
-			refreshEquiv.run();
-		});
-		amount.addTextChangedListener(new android.text.TextWatcher() {
-			public void beforeTextChanged(CharSequence s, int a, int b, int c) {
-			}
+					@Override
+					public String currency() {
+						return fiatCurrency;
+					}
 
-			public void onTextChanged(CharSequence s, int a, int b, int c) {
-			}
-
-			public void afterTextChanged(android.text.Editable s) {
-				if (!ignore[0]) {
-					sweep[0] = false;
-				}
-				tilAmount.setError(null);
-				refreshEquiv.run();
-			}
-		});
+					@Nullable
+					@Override
+					public Long balance() {
+						return viewModel.getBtcBalanceSat().getValue();
+					}
+				});
 		address.addTextChangedListener(new android.text.TextWatcher() {
 			public void beforeTextChanged(CharSequence s, int a, int b, int c) {
 			}
@@ -1207,22 +1163,17 @@ public class VaultWalletFragment extends BaseFragment {
 
 		if (prior != null) {
 			address.setText(prior.to);
-			unit[0] = prior.unit;
-			ignore[0] = true;
-			amount.setText(prior.amountText);
-			sweep[0] = prior.sweep;
-			ignore[0] = false;
+			amountRow.restore(prior.unit, prior.amountText, prior.sweep);
 		}
 		if (pendingScanAddress != null) {
 			address.setText(pendingScanAddress);
 			pendingScanAddress = null;
 		}
 		if (pendingScanAmount != null) {
-			unit[0] = 0;
-			amount.setText(pendingScanAmount);
+			amountRow.scanned(pendingScanAmount);
 			pendingScanAmount = null;
 		}
-		refreshEquiv.run();
+		amountRow.refresh();
 		final java.util.Set<String> coinsChosen = manual != null ? manual
 				: prior != null ? prior.manual : null;
 
@@ -1263,24 +1214,33 @@ public class VaultWalletFragment extends BaseFragment {
 				tilAddress.setError(getString(R.string.wallet_send_bad_address));
 				return;
 			}
-			long sat = 0;
-			if (!sweep[0]) {
-				sat = computeSats(unit[0], text(amount));
-				if (sat <= 0) {
-					tilAmount.setError(getString(R.string.wallet_amount_invalid));
-					return;
-				}
-			}
 			double rate = feeOptions != null
 					&& feeChoice < feeOptions.length
 					? feeOptions[feeChoice] : feeRate;
-			SendRequest req = new SendRequest(to, text(amount), unit[0], sat,
-					sweep[0], feeChoice, rate, coinsChosen);
+			SendRequest req = request(to, text(amount), amountRow, feeChoice,
+					rate, coinsChosen);
+			if (req == null) {
+				tilAmount.setError(getString(R.string.wallet_amount_invalid));
+				return;
+			}
 			lastRequest = req;
 			startPrepare(req);
 		});
 		sendStage = STAGE_FORM;
 		swapSendDialog(dlg);
+	}
+
+	@Nullable
+	static SendRequest request(String to, String amountText,
+			BtcSendAmount amount, int feeChoice, double rate,
+			@Nullable java.util.Set<String> manual) {
+		long sat = 0;
+		if (!amount.sweep()) {
+			sat = amount.sats();
+			if (sat <= 0) return null;
+		}
+		return new SendRequest(to, amountText, amount.unit(), sat,
+				amount.sweep(), feeChoice, rate, manual);
 	}
 
 	private void showAddressCheck(TextView line, String raw) {
@@ -2883,6 +2843,23 @@ public class VaultWalletFragment extends BaseFragment {
 				});
 		screen.values((asset, sat) -> fiatShown
 				? EthSwapScreens.value(rates, fiatCurrency, sat) : null);
+		java.math.BigDecimal btcPrice = fiatShown
+				? AmountRow.price(fiatPrice()) : null;
+		String btcCurrency = fiatCurrency;
+		screen.prices(btcPrice == null ? null : new EthSwapScreens.Prices() {
+			@Nullable
+			@Override
+			public java.math.BigDecimal price(
+					com.professor.zerion.android.vault.wallet.swap.ThorAsset a) {
+				return a == com.professor.zerion.android.vault.wallet.swap
+						.ThorAsset.BTC ? btcPrice : null;
+			}
+
+			@Override
+			public String currency() {
+				return btcCurrency;
+			}
+		});
 		swapForm = screen;
 		screen.dialog.setOnDismissListener(d -> {
 			screen.forget();

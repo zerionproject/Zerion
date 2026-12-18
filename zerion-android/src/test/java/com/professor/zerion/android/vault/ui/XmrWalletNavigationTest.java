@@ -721,8 +721,8 @@ public class XmrWalletNavigationTest {
 		setField(screen, "synced", true);
 		setField(screen, "unlockedAtomic", 5_000_000_000_000L);
 		VaultViewModelRig.invoke(screen, "onSendContinue",
-				new Class<?>[] {String.class, String.class, int.class},
-				XmrScreenKit.DESTINATION, "1", 0);
+				new Class<?>[] {String.class, String.class, long.class},
+				XmrScreenKit.DESTINATION, "1", 1_000_000_000_000L);
 		WalletScreensRig.settle();
 		return staged;
 	}

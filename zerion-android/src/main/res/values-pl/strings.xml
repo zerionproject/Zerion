@@ -559,7 +559,6 @@
 	<string name="wallet_scan">Skanuj kod QR</string>
 	<string name="wallet_scan_label">Skanuj</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Zmień walutę</string>
 	<string name="wallet_connecting_tor">Łączenie przez Tor…</string>
 	<string name="wallet_settings_title">Ustawienia portfela</string>
 	<string name="wallet_settings_currency">Waluta wyświetlania</string>
@@ -2089,10 +2088,6 @@
 	<string name="wallet_xmr_send_multi">Ta płatność zostanie wysłana w postaci osobnych transakcji (%1$d).</string>
 	<string name="wallet_xmr_send_confirm">Potwierdź i wyślij</string>
 	<string name="wallet_xmr_send_authorize_hint">Wprowadź hasło portfela, aby autoryzować dokładnie tę transakcję.</string>
-	<string name="wallet_xmr_send_switch_currency">Przełącz</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Edytuj</string>
 	<string name="wallet_xmr_send_preparing">Przygotowywanie transakcji…\nPrzez Tor może to potrwać do minuty.</string>
 	<string name="wallet_xmr_send_authenticating">Uwierzytelnianie…</string>

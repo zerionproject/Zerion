@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:id="@+id/amt_row"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="4dp"
+		android:gravity="center_vertical"
+		android:minHeight="48dp"
+		android:orientation="horizontal">
+
+		<ImageButton
+			android:id="@+id/amt_switch"
+			style="@style/Zerion.Swap.IconButton"
+			android:layout_marginEnd="8dp"
+			android:contentDescription="@string/amt_switch_unit"
+			android:src="@drawable/amt_ic_switch"
+			android:visibility="gone"
+			app:tint="?attr/zerionColorAccentIcon" />
+
+		<TextView
+			android:id="@+id/amt_other"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:accessibilityLiveRegion="polite"
+			android:textAlignment="viewStart"
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+			android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		<TextView
+			android:id="@+id/amt_available"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="8dp"
+			android:accessibilityLiveRegion="polite"
+			android:textAlignment="viewEnd"
+			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+			android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+	</LinearLayout>
+
+	<LinearLayout
+		android:id="@+id/amt_chips"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="4dp"
+		android:orientation="horizontal">
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/amt_pct_25"
+			style="@style/Zerion.Vault.Chip"
+			android:layout_width="0dp"
+			android:layout_weight="1"
+			android:layout_marginEnd="6dp"
+			android:checkable="false"
+			android:paddingStart="4dp"
+			android:paddingEnd="4dp" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/amt_pct_50"
+			style="@style/Zerion.Vault.Chip"
+			android:layout_width="0dp"
+			android:layout_weight="1"
+			android:layout_marginEnd="6dp"
+			android:checkable="false"
+			android:paddingStart="4dp"
+			android:paddingEnd="4dp" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/amt_pct_75"
+			style="@style/Zerion.Vault.Chip"
+			android:layout_width="0dp"
+			android:layout_weight="1"
+			android:layout_marginEnd="6dp"
+			android:checkable="false"
+			android:paddingStart="4dp"
+			android:paddingEnd="4dp" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/amt_max"
+			style="@style/Zerion.Vault.Chip"
+			android:layout_width="0dp"
+			android:layout_weight="1"
+			android:paddingStart="4dp"
+			android:paddingEnd="4dp"
+			android:text="@string/xr_send_max" />
+
+	</LinearLayout>
+
+	<TextView
+		android:id="@+id/amt_note"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="4dp"
+		android:accessibilityLiveRegion="polite"
+		android:textAlignment="viewStart"
+		android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+		android:textColor="?attr/zerionColorOnSurfaceMuted"
+		android:visibility="gone" />
+
+</LinearLayout>

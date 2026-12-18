@@ -351,7 +351,6 @@
 	<string name="wallet_scan">Skannaa QR</string>
 	<string name="wallet_scan_label">Skannaa</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Vaihda valuutta</string>
 	<string name="wallet_connecting_tor">Yhdistetään Torin kautta…</string>
 	<string name="wallet_settings_title">Lompakon asetukset</string>
 	<string name="wallet_settings_currency">Näyttövaluutta</string>
@@ -2027,10 +2026,6 @@
 	<string name="wallet_xmr_send_multi">Tämä maksu lähetetään %1$d tapahtumana.</string>
 	<string name="wallet_xmr_send_confirm">Vahvista ja lähetä</string>
 	<string name="wallet_xmr_send_authorize_hint">Anna lompakon salasana hyväksyäksesi juuri tämän tapahtuman.</string>
-	<string name="wallet_xmr_send_switch_currency">Vaihda</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Muokkaa</string>
 	<string name="wallet_xmr_send_preparing">Valmistellaan tapahtumaa…\nTorin kautta tämä voi kestää jopa minuutin.</string>
 	<string name="wallet_xmr_send_authenticating">Tunnistaudutaan…</string>

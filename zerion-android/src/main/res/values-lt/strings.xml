@@ -565,7 +565,6 @@
 	<string name="wallet_scan">Nuskaityti QR</string>
 	<string name="wallet_scan_label">Nuskaityti</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Keisti valiutą</string>
 	<string name="wallet_connecting_tor">Jungiamasi per Tor…</string>
 	<string name="wallet_settings_title">Piniginės nustatymai</string>
 	<string name="wallet_settings_currency">Rodoma valiuta</string>
@@ -2089,10 +2088,6 @@
 	<string name="wallet_xmr_send_multi">Šis mokėjimas siunčiamas keliomis operacijomis (%1$d).</string>
 	<string name="wallet_xmr_send_confirm">Patvirtinti ir siųsti</string>
 	<string name="wallet_xmr_send_authorize_hint">Įveskite piniginės slaptažodį, kad autorizuotumėte būtent šią operaciją.</string>
-	<string name="wallet_xmr_send_switch_currency">Keisti</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Redaguoti</string>
 	<string name="wallet_xmr_send_preparing">Rengiama operacija…\nPer Tor tai gali užtrukti iki minutės.</string>
 	<string name="wallet_xmr_send_authenticating">Tikrinama tapatybė…</string>

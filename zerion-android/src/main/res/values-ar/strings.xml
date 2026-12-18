@@ -1709,7 +1709,6 @@
 	<string name="wallet_scan">مسح رمز QR</string>
 	<string name="wallet_scan_label">مسح</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">تبديل العملة</string>
 	<string name="wallet_connecting_tor">جارٍ الاتصال عبر Tor…</string>
 	<string name="wallet_settings_title">إعدادات المحفظة</string>
 	<string name="wallet_settings_currency">عملة العرض</string>
@@ -2011,10 +2010,6 @@
 	<string name="wallet_xmr_send_multi">تُرسَل هذه الدفعة على عدة معاملات، عددها %1$d.</string>
 	<string name="wallet_xmr_send_confirm">تأكيد وإرسال</string>
 	<string name="wallet_xmr_send_authorize_hint">أدخل كلمة مرور محفظتك لتفويض هذه المعاملة بعينها.</string>
-	<string name="wallet_xmr_send_switch_currency">تبديل</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">تعديل</string>
 	<string name="wallet_xmr_send_preparing">جارٍ تحضير المعاملة…\nقد يستغرق هذا ما يصل إلى دقيقة عبر Tor.</string>
 	<string name="wallet_xmr_send_authenticating">جارٍ المصادقة…</string>

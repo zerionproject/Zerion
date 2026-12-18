@@ -1814,10 +1814,6 @@
 	<string name="wallet_xmr_send_multi">Kaset e vez ar paeamant-mañ e %1$d treuzgwerzh.</string>
 	<string name="wallet_xmr_send_confirm">Kadarnaat ha kas</string>
 	<string name="wallet_xmr_send_authorize_hint">Roit ger-tremen ho yalc\'h evit aotren an dreuzgwerzh resis-mañ.</string>
-	<string name="wallet_xmr_send_switch_currency">Cheñch</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Kemmañ</string>
 	<string name="wallet_xmr_send_preparing">O prientiñ an dreuzgwerzh…\nGallout a ra padout betek ur vunutenn dre Tor.</string>
 	<string name="wallet_xmr_send_authenticating">O wiriañ an identelezh…</string>
@@ -2027,7 +2023,6 @@
 	<string name="wallet_scan">Skanañ ur c\'hod QR</string>
 	<string name="wallet_scan_label">Skanañ</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Cheñch moneiz</string>
 	<string name="wallet_connecting_tor">O kennaskañ dre Tor…</string>
 	<string name="wallet_settings_title">Arventennoù ar yalc\'h</string>
 	<string name="wallet_settings_currency">Moneiz diskouezet</string>

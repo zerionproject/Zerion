@@ -606,7 +606,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="wallet_scan">Ler QR</string>
 	<string name="wallet_scan_label">Ler</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Mudar de moeda</string>
 	<string name="wallet_connecting_tor">A ligar através do Tor…</string>
 	<string name="wallet_settings_title">Definições da carteira</string>
 	<string name="wallet_settings_currency">Moeda de apresentação</string>
@@ -2079,10 +2078,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="wallet_xmr_send_multi">Este pagamento é enviado em %1$d transações.</string>
 	<string name="wallet_xmr_send_confirm">Confirmar e enviar</string>
 	<string name="wallet_xmr_send_authorize_hint">Introduza a palavra-passe da carteira para autorizar exatamente esta transação.</string>
-	<string name="wallet_xmr_send_switch_currency">Mudar</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Editar</string>
 	<string name="wallet_xmr_send_preparing">A preparar a transação…\nIsto pode demorar até um minuto através do Tor.</string>
 	<string name="wallet_xmr_send_authenticating">A autenticar…</string>

@@ -1689,7 +1689,6 @@
 	<string name="wallet_scan">Сканировать QR</string>
 	<string name="wallet_scan_label">Сканировать</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Сменить валюту</string>
 	<string name="wallet_connecting_tor">Подключение через Tor…</string>
 	<string name="wallet_settings_title">Настройки кошелька</string>
 	<string name="wallet_settings_currency">Валюта отображения</string>
@@ -1977,10 +1976,6 @@
 	<string name="wallet_xmr_send_multi">Этот платёж будет отправлен несколькими транзакциями: %1$d.</string>
 	<string name="wallet_xmr_send_confirm">Подтвердить и отправить</string>
 	<string name="wallet_xmr_send_authorize_hint">Введите пароль кошелька, чтобы подтвердить именно эту транзакцию.</string>
-	<string name="wallet_xmr_send_switch_currency">Сменить</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Изменить</string>
 	<string name="wallet_xmr_send_preparing">Подготовка транзакции…\nЧерез Tor это может занять до минуты.</string>
 	<string name="wallet_xmr_send_authenticating">Проверка подлинности…</string>

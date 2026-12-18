@@ -29,6 +29,16 @@
 				android:textColor="?attr/zerionColorOnSurface" />
 
 			<TextView
+				android:id="@+id/eth_review_amount_about"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:textAlignment="viewStart"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				android:visibility="gone" />
+
+			<TextView
 				android:id="@+id/eth_review_to_label"
 				style="@style/Zerion.Vault.Kicker"
 				android:layout_marginTop="16dp"

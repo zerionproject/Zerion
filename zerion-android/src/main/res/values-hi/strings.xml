@@ -476,7 +476,6 @@
 	<string name="wallet_scan">QR स्कैन करें</string>
 	<string name="wallet_scan_label">स्कैन करें</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">मुद्रा बदलें</string>
 	<string name="wallet_connecting_tor">Tor के ज़रिए कनेक्ट किया जा रहा है…</string>
 	<string name="wallet_settings_title">वॉलेट सेटिंग</string>
 	<string name="wallet_settings_currency">प्रदर्शन मुद्रा</string>
@@ -2049,10 +2048,6 @@
 	<string name="wallet_xmr_send_multi">यह भुगतान %1$d लेन-देन के रूप में भेजा जाएगा।</string>
 	<string name="wallet_xmr_send_confirm">पुष्टि करें और भेजें</string>
 	<string name="wallet_xmr_send_authorize_hint">ठीक इसी लेन-देन को अधिकृत करने के लिए अपना वॉलेट पासवर्ड डालें।</string>
-	<string name="wallet_xmr_send_switch_currency">बदलें</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">संपादित करें</string>
 	<string name="wallet_xmr_send_preparing">लेन-देन तैयार किया जा रहा है…\nTor के ज़रिए इसमें एक मिनट तक लग सकता है।</string>
 	<string name="wallet_xmr_send_authenticating">प्रमाणित किया जा रहा है…</string>

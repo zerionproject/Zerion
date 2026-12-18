@@ -1769,7 +1769,6 @@
 	<string name="wallet_scan">QR scannen</string>
 	<string name="wallet_scan_label">Scannen</string>
 	<string name="wallet_balance_fiat">≈ %1$s</string>
-	<string name="wallet_send_switch_currency">Valuta wisselen</string>
 	<string name="wallet_connecting_tor">Verbinden via Tor…</string>
 	<string name="wallet_settings_title">Portemonnee-instellingen</string>
 	<string name="wallet_settings_currency">Weergavevaluta</string>
@@ -2011,10 +2010,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="wallet_xmr_send_multi">Deze betaling wordt verzonden als %1$d transacties.</string>
 	<string name="wallet_xmr_send_confirm">Bevestigen en verzenden</string>
 	<string name="wallet_xmr_send_authorize_hint">Voer het wachtwoord van je portemonnee in om precies deze transactie te autoriseren.</string>
-	<string name="wallet_xmr_send_switch_currency">Wisselen</string>
-	<string name="wallet_xmr_send_pct_10">10%</string>
-	<string name="wallet_xmr_send_pct_25">25%</string>
-	<string name="wallet_xmr_send_pct_50">50%</string>
 	<string name="wallet_xmr_send_edit">Bewerken</string>
 	<string name="wallet_xmr_send_preparing">Transactie voorbereiden…\nVia Tor kan dit tot een minuut duren.</string>
 	<string name="wallet_xmr_send_authenticating">Authenticeren…</string>

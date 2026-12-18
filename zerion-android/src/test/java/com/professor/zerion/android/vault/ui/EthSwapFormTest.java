@@ -631,15 +631,15 @@ public class EthSwapFormTest {
 				"2000000000000000000", "5500000000000000001", "7250000"));
 		View root = f.screen.root;
 		assertEquals(a.getString(R.string.eth_send_available, "2 ETH"),
-				text(root, R.id.eth_swap_available));
-		assertFalse(shown(root, R.id.eth_swap_max));
+				text(root, R.id.amt_available));
+		assertFalse(shown(root, R.id.amt_max));
 
 		f.payer.select(ThorAsset.DAI);
 		assertEquals(a.getString(R.string.eth_send_available,
 				"5.500000000000000001 DAI"),
-				text(root, R.id.eth_swap_available));
-		assertTrue(shown(root, R.id.eth_swap_max));
-		root.findViewById(R.id.eth_swap_max).performClick();
+				text(root, R.id.amt_available));
+		assertTrue(shown(root, R.id.amt_max));
+		root.findViewById(R.id.amt_max).performClick();
 		assertEquals("5.500000000000000001",
 				text(root, R.id.eth_swap_amount));
 		f.receiver.select(SwapAsset.of(ThorAsset.USDT));
@@ -649,9 +649,9 @@ public class EthSwapFormTest {
 
 		f.payer.select(ThorAsset.USDT);
 		assertEquals(a.getString(R.string.eth_send_available, "7.25 USDT"),
-				text(root, R.id.eth_swap_available));
-		assertTrue(shown(root, R.id.eth_swap_max));
-		root.findViewById(R.id.eth_swap_max).performClick();
+				text(root, R.id.amt_available));
+		assertTrue(shown(root, R.id.amt_max));
+		root.findViewById(R.id.amt_max).performClick();
 		assertEquals("7.25", text(root, R.id.eth_swap_amount));
 		f.dialog.dismiss();
 
@@ -659,28 +659,28 @@ public class EthSwapFormTest {
 				balances("1", "0", null));
 		empty.payer.select(ThorAsset.DAI);
 		assertEquals(a.getString(R.string.eth_send_available, "0 DAI"),
-				text(empty.screen.root, R.id.eth_swap_available));
-		assertFalse(shown(empty.screen.root, R.id.eth_swap_max));
+				text(empty.screen.root, R.id.amt_available));
+		assertFalse(shown(empty.screen.root, R.id.amt_max));
 		empty.payer.select(ThorAsset.USDT);
 		assertEquals(a.getString(R.string.eth_amount_unknown, "USDT"),
-				text(empty.screen.root, R.id.eth_swap_available));
-		assertFalse(shown(empty.screen.root, R.id.eth_swap_max));
+				text(empty.screen.root, R.id.amt_available));
+		assertFalse(shown(empty.screen.root, R.id.amt_max));
 		empty.dialog.dismiss();
 
 		EthSwapScreens.Form unknown = form(a, new Asked(), coins(), null);
 		assertEquals(a.getString(R.string.eth_amount_unknown, "ETH"),
-				text(unknown.screen.root, R.id.eth_swap_available));
+				text(unknown.screen.root, R.id.amt_available));
 		unknown.dialog.dismiss();
 
 		EthSwapScreens.Form bitcoin = bitcoinForm(a, new AskedBitcoin(),
 				50_000L);
 		assertEquals(a.getString(R.string.eth_send_available, "0.0005 BTC"),
-				text(bitcoin.screen.root, R.id.eth_swap_available));
-		assertFalse(shown(bitcoin.screen.root, R.id.eth_swap_max));
+				text(bitcoin.screen.root, R.id.amt_available));
+		assertFalse(shown(bitcoin.screen.root, R.id.amt_max));
 		bitcoin.dialog.dismiss();
 		EthSwapScreens.Form noScan = bitcoinForm(a, new AskedBitcoin(), null);
 		assertEquals(a.getString(R.string.eth_amount_unknown, "BTC"),
-				text(noScan.screen.root, R.id.eth_swap_available));
+				text(noScan.screen.root, R.id.amt_available));
 		noScan.dialog.dismiss();
 
 		assertNull(EthSwapScreens.Payer.largest(ThorAsset.ETH,
@@ -827,7 +827,7 @@ public class EthSwapFormTest {
 		FragmentActivity a = host();
 		EthSwapScreens.Form f = form(a, new Asked(), coins(), null);
 		View root = f.screen.root;
-		View value = root.findViewById(R.id.eth_swap_pay_value);
+		View value = root.findViewById(R.id.amt_other);
 		type(root, R.id.eth_swap_amount, "0.5");
 		assertEquals(View.INVISIBLE, value.getVisibility());
 		EthPrice.Rates rates = EthPrice.Rates.parse("ETH:USD:2000;DAI:USD:1");
@@ -836,17 +836,19 @@ public class EthSwapFormTest {
 		assertEquals(View.VISIBLE, value.getVisibility());
 		assertEquals(EthText.fiatLine(rates, ETH, new BigInteger(
 				"500000000000000000"), "USD"),
-				text(root, R.id.eth_swap_pay_value));
-		assertTrue(text(root, R.id.eth_swap_pay_value).contains("1000.00"));
+				text(root, R.id.amt_other));
+		assertTrue(text(root, R.id.amt_other).contains("1000.00"));
 		type(root, R.id.eth_swap_amount, "");
-		assertEquals(View.INVISIBLE, value.getVisibility());
+		assertEquals(View.VISIBLE, value.getVisibility());
+		assertEquals(EthText.fiatLine(rates, ETH, BigInteger.ZERO, "USD"),
+				text(root, R.id.amt_other));
 		type(root, R.id.eth_swap_amount, "3");
-		assertTrue(text(root, R.id.eth_swap_pay_value).contains("6000.00"));
+		assertTrue(text(root, R.id.amt_other).contains("6000.00"));
 		f.payer.select(ThorAsset.DAI);
-		assertTrue(text(root, R.id.eth_swap_pay_value).contains("3.00"));
+		assertTrue(text(root, R.id.amt_other).contains("3.00"));
 		f.payer.select(ThorAsset.USDT);
 		assertEquals(View.INVISIBLE, value.getVisibility());
-		assertEquals("", text(root, R.id.eth_swap_pay_value));
+		assertEquals("", text(root, R.id.amt_other));
 		f.values(null);
 		f.payer.select(ThorAsset.ETH);
 		assertEquals(View.INVISIBLE, value.getVisibility());
@@ -869,7 +871,7 @@ public class EthSwapFormTest {
 		EthSwapScreens.Form b = bitcoinForm(a, new AskedBitcoin(), 1L);
 		b.values((asset, sat) -> EthSwapScreens.value(bitcoin, "USD", sat));
 		type(b.screen.root, R.id.eth_swap_amount, "0.5");
-		assertEquals(worth, text(b.screen.root, R.id.eth_swap_pay_value));
+		assertEquals(worth, text(b.screen.root, R.id.amt_other));
 		b.dialog.dismiss();
 	}
 
