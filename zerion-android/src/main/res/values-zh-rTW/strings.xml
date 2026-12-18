@@ -1632,10 +1632,8 @@
 	<string name="wallet_send_failed">無法傳送此交易</string>
 	<string name="wallet_network_failed">無法透過 Tor 連上 Bitcoin 網路</string>
 	<string name="wallet_amount_invalid">請輸入有效的金額</string>
-	<string name="wallet_pending">處理中</string>
 	<string name="wallet_confirmations">%1$d 次確認</string>
 	<string name="wallet_received">已收款</string>
-	<string name="wallet_sent_label">已付款</string>
 	<string name="wallet_backup">顯示助記詞</string>
 	<string name="wallet_backup_title">助記詞</string>
 	<string name="wallet_backup_warning">請將這些字詞抄寫下來並離線保管。任何看到它們的人都能取走你的資產。</string>
@@ -1652,7 +1650,6 @@
 	<string name="wallet_send_paste">貼上</string>
 	<string name="wallet_send_review">檢視</string>
 	<string name="wallet_send_confirm_title">確認付款</string>
-	<string name="wallet_send_amount_label">金額</string>
 	<string name="wallet_send_total">總計</string>
 	<string name="wallet_fee_economy_eta">~1 小時</string>
 	<string name="wallet_fee_normal_eta">~30 分鐘</string>
@@ -1906,7 +1903,6 @@
 	<string name="wallet_xmr_send_paste">貼上</string>
 	<string name="wallet_xmr_send_amount_label">金額</string>
 	<string name="wallet_xmr_send_continue">繼續</string>
-	<string name="wallet_xmr_copied">已複製</string>
 	<string name="wallet_xmr_spend_cache_incomplete">錢包的掃描狀態不完整。傳送前請先從錢包設定重新掃描錢包。</string>
 	<string name="wallet_xmr_node_unreachable">無法連上 Monero 節點。請檢查你的連線後再試一次。</string>
 	<string name="wallet_xmr_open_failed">無法開啟錢包。請再試一次。</string>
@@ -1948,20 +1944,13 @@
 	<string name="wallet_xmr_send_session_gone">錢包已鎖定。請再試一次。</string>
 	<string name="wallet_xmr_send_unresolved">傳送狀態未確定</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion 正在檢查上一筆交易是否已送達 Monero 網路。在確定之前，你無法發起另一筆付款。</string>
-	<string name="wallet_xmr_tx_details">交易</string>
 	<string name="wallet_xmr_tx_direction">方向</string>
-	<string name="wallet_xmr_tx_received">已收款</string>
-	<string name="wallet_xmr_tx_sent">已付款</string>
 	<string name="wallet_xmr_tx_amount">金額</string>
-	<string name="wallet_xmr_tx_state">狀態</string>
-	<string name="wallet_xmr_tx_state_pending">處理中</string>
 	<string name="wallet_xmr_tx_state_confirmed">已確認</string>
 	<string name="wallet_xmr_tx_state_failed">失敗</string>
 	<string name="wallet_xmr_tx_state_unresolved">未確定：請檢查狀態</string>
 	<string name="wallet_xmr_tx_confirmations">確認數</string>
-	<string name="wallet_xmr_tx_id">交易 ID</string>
 	<string name="wallet_xmr_tx_date">日期</string>
-	<string name="wallet_xmr_tx_height">區塊高度</string>
 	<string name="wallet_xmr_tx_gone">已無法取得此交易。</string>
 	<string name="wallet_xmr_send_quarantine">上一筆傳送未確定</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion 仍在檢查你的上一筆交易是否已送達 Monero 網路。在確定之前，無法建立另一筆付款。</string>
@@ -2016,7 +2005,6 @@
 	<string name="wallet_xmr_restore_height_title">錢包建立日期（選填）</string>
 	<string name="wallet_xmr_restore_height_note">有助於 Monero 更快完成同步。請選擇錢包首次收到資金之前的日期或區塊高度。如果不確定，請留空；從更早的位置開始掃描，比遺漏交易更安全。</string>
 	<string name="wallet_xmr_restore_height_hint">還原高度（選填）</string>
-	<string name="wallet_tx_pending">處理中</string>
 	<string name="wallet_show_recovery">顯示助記詞</string>
 	<string name="wallet_rename">重新命名</string>
 	<string name="wallet_xmr_settings_in_list">請從錢包清單開啟錢包設定。</string>
@@ -2111,11 +2099,9 @@
 	<string name="wallet_pin_saved">已釘選憑證</string>
 	<string name="wallet_tx_detail_title">交易</string>
 	<string name="wallet_tx_amount_label">金額</string>
-	<string name="wallet_tx_direction_label">類型</string>
 	<string name="wallet_tx_status_label">狀態</string>
 	<string name="wallet_tx_block_label">區塊</string>
 	<string name="wallet_tx_id_label">交易 ID</string>
-	<string name="wallet_tx_copy_id">複製 ID</string>
 	<string name="wallet_tx_id_copied">已複製交易 ID</string>
 	<string name="wallet_tx_mempool">在 mempool 上檢視（Tor）</string>
 	<string name="wallet_tx_mempool_no_browser">找不到 Tor 瀏覽器。已改為複製交易 ID。</string>
@@ -3458,7 +3444,6 @@
 	<string name="uw_btc_signing">正在簽署並傳送…</string>
 	<string name="uw_btc_send_uncertain_title">傳送結果不明</string>
 	<string name="uw_btc_send_failed_title">未傳送</string>
-	<string name="uw_btc_txid_copied">交易 ID 已複製</string>
 	<string name="uw_btc_receive_pill">Bitcoin 位址</string>
 	<string name="uw_btc_receive_kicker">您的位址</string>
 	<string name="uw_btc_receive_note">給每位付款人一個新位址，這樣他們的付款不會被關聯起來。</string>

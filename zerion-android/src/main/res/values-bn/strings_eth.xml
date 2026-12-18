@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">নেটওয়ার্ক বাদ দিয়েছে</string>
 	<string name="eth_state_stuck">আটকে আছে</string>
 	<string name="eth_state_unclear">এখনও স্পষ্ট নয়</string>
-	<string name="eth_tx_title">ট্রান্সফার</string>
 	<string name="eth_tx_from">উৎস</string>
 	<string name="eth_tx_to">প্রাপক</string>
-	<string name="eth_tx_hash">লেনদেন ID</string>
-	<string name="eth_tx_block">ব্লক %1$s</string>
 	<string name="eth_tx_stuck_note">এই পাঠানোটি স্বাভাবিকের চেয়ে বেশি সময় অপেক্ষা করছে। আপনি এটি দ্রুত করতে বা বাতিল করতে পারেন।</string>
 	<string name="eth_tx_possibly_note">নেটওয়ার্কের কাছে এই পাঠানোটি থাকতে পারে। আবার পাঠাবেন না। ওয়ালেট যাচাই চালিয়ে যাচ্ছে।</string>
-	<string name="eth_tx_copy_hash">লেনদেন ID কপি করুন</string>
 	<string name="eth_tx_speed_up">দ্রুত করুন</string>
 	<string name="eth_tx_cancel">এই পাঠানো বাতিল করুন</string>
-	<string name="eth_copied">কপি করা হয়েছে।</string>
 	<string name="eth_receive_pill">গ্রহণ</string>
 	<string name="eth_receive_title">Ethereum-এ গ্রহণ করুন</string>
 	<string name="eth_receive_address_label">আপনার ঠিকানা</string>

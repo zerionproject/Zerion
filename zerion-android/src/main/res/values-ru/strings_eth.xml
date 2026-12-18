@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Отброшено сетью</string>
 	<string name="eth_state_stuck">Застряло</string>
 	<string name="eth_state_unclear">Пока неясно</string>
-	<string name="eth_tx_title">Перевод</string>
 	<string name="eth_tx_from">От</string>
 	<string name="eth_tx_to">Кому</string>
-	<string name="eth_tx_hash">ID транзакции</string>
-	<string name="eth_tx_block">Блок %1$s</string>
 	<string name="eth_tx_stuck_note">Эта отправка ожидает дольше обычного. Вы можете ускорить или отменить её.</string>
 	<string name="eth_tx_possibly_note">Возможно, сеть уже получила эту отправку. Не отправляйте повторно. Кошелёк продолжает проверку.</string>
-	<string name="eth_tx_copy_hash">Копировать ID транзакции</string>
 	<string name="eth_tx_speed_up">Ускорить</string>
 	<string name="eth_tx_cancel">Отменить эту отправку</string>
-	<string name="eth_copied">Скопировано.</string>
 	<string name="eth_receive_pill">Получить</string>
 	<string name="eth_receive_title">Получить в Ethereum</string>
 	<string name="eth_receive_address_label">Ваш адрес</string>

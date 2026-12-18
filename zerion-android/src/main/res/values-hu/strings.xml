@@ -516,10 +516,8 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="wallet_send_failed">A tranzakciót nem sikerült elküldeni</string>
 	<string name="wallet_network_failed">Nem sikerült elérni a Bitcoin hálózatot Toron keresztül</string>
 	<string name="wallet_amount_invalid">Adjon meg egy érvényes összeget</string>
-	<string name="wallet_pending">Függőben</string>
 	<string name="wallet_confirmations">%1$d megerősítés</string>
 	<string name="wallet_received">Fogadva</string>
-	<string name="wallet_sent_label">Elküldve</string>
 	<string name="wallet_backup">Helyreállítási kifejezés megjelenítése</string>
 	<string name="wallet_backup_title">Helyreállítási kifejezés</string>
 	<string name="wallet_backup_warning">Írja le ezeket a szavakat, és tartsa őket offline. Bárki, aki látja őket, hozzáférhet a pénzéhez.</string>
@@ -536,7 +534,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="wallet_send_paste">Beillesztés</string>
 	<string name="wallet_send_review">Áttekintés</string>
 	<string name="wallet_send_confirm_title">Küldés megerősítése</string>
-	<string name="wallet_send_amount_label">Összeg</string>
 	<string name="wallet_send_total">Összesen</string>
 	<string name="wallet_fee_economy_eta">~1 óra</string>
 	<string name="wallet_fee_normal_eta">~30 perc</string>
@@ -2034,7 +2031,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="wallet_xmr_send_paste">Beillesztés</string>
 	<string name="wallet_xmr_send_amount_label">Összeg</string>
 	<string name="wallet_xmr_send_continue">Folytatás</string>
-	<string name="wallet_xmr_copied">Másolva</string>
 	<string name="wallet_xmr_spend_cache_incomplete">A pénztárca beolvasott állapota hiányos. Küldés előtt indítsa el a pénztárca újbóli beolvasását a beállításaiban.</string>
 	<string name="wallet_xmr_node_unreachable">Nem sikerült elérni egy Monero-csomópontot. Ellenőrizze a kapcsolatát, és próbálja újra.</string>
 	<string name="wallet_xmr_open_failed">Nem sikerült megnyitni a pénztárcát. Kérjük, próbálja újra.</string>
@@ -2076,20 +2072,13 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="wallet_xmr_send_session_gone">A pénztárca zárolva lett. Kérjük, próbálja újra.</string>
 	<string name="wallet_xmr_send_unresolved">A küldés állapota tisztázatlan</string>
 	<string name="wallet_xmr_send_unresolved_body">A Zerion ellenőrzi, hogy az utolsó tranzakció elérte-e a Monero-hálózatot. Amíg ez nem tisztázódik, nem indíthat újabb fizetést.</string>
-	<string name="wallet_xmr_tx_details">Tranzakció</string>
 	<string name="wallet_xmr_tx_direction">Irány</string>
-	<string name="wallet_xmr_tx_received">Fogadva</string>
-	<string name="wallet_xmr_tx_sent">Elküldve</string>
 	<string name="wallet_xmr_tx_amount">Összeg</string>
-	<string name="wallet_xmr_tx_state">Állapot</string>
-	<string name="wallet_xmr_tx_state_pending">Függőben</string>
 	<string name="wallet_xmr_tx_state_confirmed">Megerősítve</string>
 	<string name="wallet_xmr_tx_state_failed">Sikertelen</string>
 	<string name="wallet_xmr_tx_state_unresolved">Tisztázatlan: ellenőrizze az állapotot</string>
 	<string name="wallet_xmr_tx_confirmations">Megerősítések</string>
-	<string name="wallet_xmr_tx_id">Tranzakcióazonosító</string>
 	<string name="wallet_xmr_tx_date">Dátum</string>
-	<string name="wallet_xmr_tx_height">Blokkmagasság</string>
 	<string name="wallet_xmr_tx_gone">Ez a tranzakció már nem érhető el.</string>
 	<string name="wallet_xmr_send_quarantine">Az előző küldés tisztázatlan</string>
 	<string name="wallet_xmr_send_quarantine_body">A Zerion még ellenőrzi, hogy az utolsó tranzakciója elérte-e a Monero-hálózatot. Amíg ez nem tisztázódik, nem hozható létre újabb fizetés.</string>
@@ -2144,7 +2133,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="wallet_xmr_restore_height_title">A pénztárca létrehozásának dátuma (nem kötelező)</string>
 	<string name="wallet_xmr_restore_height_note">Segít a Monerónak gyorsabban szinkronizálni. Válasszon egy dátumot vagy blokkmagasságot abból az időből, mielőtt a pénztárca először pénzt kapott. Ha nem tudja, hagyja üresen; biztonságosabb régebbről beolvasni, mint tranzakciókat kihagyni.</string>
 	<string name="wallet_xmr_restore_height_hint">Helyreállítási magasság (nem kötelező)</string>
-	<string name="wallet_tx_pending">Függőben</string>
 	<string name="wallet_show_recovery">Helyreállítási kifejezés megjelenítése</string>
 	<string name="wallet_rename">Átnevezés</string>
 	<string name="wallet_xmr_settings_in_list">A pénztárca beállításait a pénztárcák listájából nyithatja meg.</string>
@@ -2239,11 +2227,9 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="wallet_pin_saved">Tanúsítvány rögzítve</string>
 	<string name="wallet_tx_detail_title">Tranzakció</string>
 	<string name="wallet_tx_amount_label">Összeg</string>
-	<string name="wallet_tx_direction_label">Típus</string>
 	<string name="wallet_tx_status_label">Állapot</string>
 	<string name="wallet_tx_block_label">Blokk</string>
 	<string name="wallet_tx_id_label">Tranzakcióazonosító</string>
-	<string name="wallet_tx_copy_id">Azonosító másolása</string>
 	<string name="wallet_tx_id_copied">Tranzakcióazonosító másolva</string>
 	<string name="wallet_tx_mempool">Megtekintés a mempool oldalon (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Nem található Tor-böngésző. Helyette a tranzakcióazonosító lett kimásolva.</string>
@@ -3529,7 +3515,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="uw_btc_signing">Aláírás és küldés…</string>
 	<string name="uw_btc_send_uncertain_title">A küldés eredménye ismeretlen</string>
 	<string name="uw_btc_send_failed_title">Nincs elküldve</string>
-	<string name="uw_btc_txid_copied">Tranzakcióazonosító másolva</string>
 	<string name="uw_btc_receive_pill">Bitcoin-cím</string>
 	<string name="uw_btc_receive_kicker">Az Ön címe</string>
 	<string name="uw_btc_receive_note">Minden fizetőnek adjon új címet, hogy a befizetéseik ne legyenek összekapcsolhatók.</string>

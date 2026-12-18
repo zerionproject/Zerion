@@ -371,6 +371,10 @@ public class EthViewModel extends AndroidViewModel {
 		return txDates;
 	}
 
+	WalletTxDates txDatesNow() {
+		return dates.snapshot();
+	}
+
 	void requestBlockTime(String walletId, BigInteger block) {
 		if (!walletId.equals(openWalletId()) || block.signum() < 0
 				|| block.bitLength() > 62) {

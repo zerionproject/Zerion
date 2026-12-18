@@ -520,10 +520,8 @@
 	<string name="wallet_send_failed">লেনদেনটি পাঠানো যায়নি</string>
 	<string name="wallet_network_failed">Tor-এর মাধ্যমে Bitcoin নেটওয়ার্কে পৌঁছানো যায়নি</string>
 	<string name="wallet_amount_invalid">একটি বৈধ পরিমাণ লিখুন</string>
-	<string name="wallet_pending">অপেক্ষমাণ</string>
 	<string name="wallet_confirmations">%1$d নিশ্চিতকরণ</string>
 	<string name="wallet_received">গৃহীত</string>
-	<string name="wallet_sent_label">পাঠানো হয়েছে</string>
 	<string name="wallet_backup">রিকভারি ফ্রেজ দেখুন</string>
 	<string name="wallet_backup_title">রিকভারি ফ্রেজ</string>
 	<string name="wallet_backup_warning">এই শব্দগুলো লিখে রাখুন এবং অফলাইনে সংরক্ষণ করুন। যে কেউ এগুলো দেখলে আপনার তহবিল নিয়ে নিতে পারবে।</string>
@@ -540,7 +538,6 @@
 	<string name="wallet_send_paste">পেস্ট করুন</string>
 	<string name="wallet_send_review">পর্যালোচনা করুন</string>
 	<string name="wallet_send_confirm_title">পাঠানো নিশ্চিত করুন</string>
-	<string name="wallet_send_amount_label">পরিমাণ</string>
 	<string name="wallet_send_total">মোট</string>
 	<string name="wallet_fee_economy_eta">~১ ঘণ্টা</string>
 	<string name="wallet_fee_normal_eta">~৩০ মিনিট</string>
@@ -1922,7 +1919,6 @@
 	<string name="wallet_xmr_send_paste">পেস্ট করুন</string>
 	<string name="wallet_xmr_send_amount_label">পরিমাণ</string>
 	<string name="wallet_xmr_send_continue">চালিয়ে যান</string>
-	<string name="wallet_xmr_copied">কপি করা হয়েছে</string>
 	<string name="wallet_xmr_spend_cache_incomplete">ওয়ালেটের স্ক্যান করা অবস্থা অসম্পূর্ণ। পাঠানোর আগে ওয়ালেটের সেটিংস থেকে ওয়ালেটটি পুনরায় স্ক্যান করুন।</string>
 	<string name="wallet_xmr_node_unreachable">কোনো Monero নোডে পৌঁছানো যায়নি। আপনার সংযোগ দেখে নিয়ে আবার চেষ্টা করুন।</string>
 	<string name="wallet_xmr_open_failed">ওয়ালেটটি খোলা যায়নি। আবার চেষ্টা করুন।</string>
@@ -1964,20 +1960,13 @@
 	<string name="wallet_xmr_send_session_gone">ওয়ালেটটি লক হয়ে গেছে। আবার চেষ্টা করুন।</string>
 	<string name="wallet_xmr_send_unresolved">পাঠানোর অবস্থা অমীমাংসিত</string>
 	<string name="wallet_xmr_send_unresolved_body">শেষ লেনদেনটি Monero নেটওয়ার্কে পৌঁছেছে কিনা, Zerion তা যাচাই করছে। এর মীমাংসা না হওয়া পর্যন্ত আপনি আর কোনো পেমেন্ট শুরু করতে পারবেন না।</string>
-	<string name="wallet_xmr_tx_details">লেনদেন</string>
 	<string name="wallet_xmr_tx_direction">দিক</string>
-	<string name="wallet_xmr_tx_received">গৃহীত</string>
-	<string name="wallet_xmr_tx_sent">পাঠানো হয়েছে</string>
 	<string name="wallet_xmr_tx_amount">পরিমাণ</string>
-	<string name="wallet_xmr_tx_state">অবস্থা</string>
-	<string name="wallet_xmr_tx_state_pending">অপেক্ষমাণ</string>
 	<string name="wallet_xmr_tx_state_confirmed">নিশ্চিত হয়েছে</string>
 	<string name="wallet_xmr_tx_state_failed">ব্যর্থ</string>
 	<string name="wallet_xmr_tx_state_unresolved">অমীমাংসিত: অবস্থা যাচাই করুন</string>
 	<string name="wallet_xmr_tx_confirmations">নিশ্চিতকরণ</string>
-	<string name="wallet_xmr_tx_id">লেনদেন ID</string>
 	<string name="wallet_xmr_tx_date">তারিখ</string>
-	<string name="wallet_xmr_tx_height">ব্লক হাইট</string>
 	<string name="wallet_xmr_tx_gone">এই লেনদেনটি আর উপলব্ধ নেই।</string>
 	<string name="wallet_xmr_send_quarantine">আগের পাঠানো লেনদেন অমীমাংসিত</string>
 	<string name="wallet_xmr_send_quarantine_body">আপনার শেষ লেনদেনটি Monero নেটওয়ার্কে পৌঁছেছে কিনা, Zerion এখনও তা যাচাই করছে। এর মীমাংসা না হওয়া পর্যন্ত আর কোনো পেমেন্ট তৈরি করা যাবে না।</string>
@@ -2032,7 +2021,6 @@
 	<string name="wallet_xmr_restore_height_title">ওয়ালেট তৈরির তারিখ (ঐচ্ছিক)</string>
 	<string name="wallet_xmr_restore_height_note">এটি Monero-কে দ্রুত সিঙ্ক করতে সাহায্য করে। ওয়ালেটে প্রথমবার তহবিল আসার আগের একটি তারিখ বা ব্লক হাইট বেছে নিন। না জানলে খালি রাখুন; লেনদেন বাদ পড়ার চেয়ে আরও পেছন থেকে স্ক্যান করা বেশি নিরাপদ।</string>
 	<string name="wallet_xmr_restore_height_hint">রিস্টোর হাইট (ঐচ্ছিক)</string>
-	<string name="wallet_tx_pending">অপেক্ষমাণ</string>
 	<string name="wallet_show_recovery">রিকভারি ফ্রেজ দেখুন</string>
 	<string name="wallet_rename">নাম পরিবর্তন করুন</string>
 	<string name="wallet_xmr_settings_in_list">ওয়ালেটের তালিকা থেকে ওয়ালেট সেটিংস খুলুন।</string>
@@ -2127,11 +2115,9 @@
 	<string name="wallet_pin_saved">সার্টিফিকেট পিন করা হয়েছে</string>
 	<string name="wallet_tx_detail_title">লেনদেন</string>
 	<string name="wallet_tx_amount_label">পরিমাণ</string>
-	<string name="wallet_tx_direction_label">ধরন</string>
 	<string name="wallet_tx_status_label">অবস্থা</string>
 	<string name="wallet_tx_block_label">ব্লক</string>
 	<string name="wallet_tx_id_label">লেনদেন ID</string>
-	<string name="wallet_tx_copy_id">ID কপি করুন</string>
 	<string name="wallet_tx_id_copied">লেনদেন ID কপি হয়েছে</string>
 	<string name="wallet_tx_mempool">mempool-এ দেখুন (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">কোনো Tor ব্রাউজার পাওয়া যায়নি। এর বদলে লেনদেন ID কপি করা হয়েছে।</string>
@@ -3527,7 +3513,6 @@
 	<string name="uw_btc_signing">সাইন করে পাঠানো হচ্ছে…</string>
 	<string name="uw_btc_send_uncertain_title">পাঠানোর ফলাফল অজানা</string>
 	<string name="uw_btc_send_failed_title">পাঠানো হয়নি</string>
-	<string name="uw_btc_txid_copied">লেনদেনের ID কপি হয়েছে</string>
 	<string name="uw_btc_receive_pill">Bitcoin ঠিকানা</string>
 	<string name="uw_btc_receive_kicker">আপনার ঠিকানা</string>
 	<string name="uw_btc_receive_note">প্রত্যেক প্রদানকারীকে নতুন ঠিকানা দিন, যাতে তাদের পেমেন্টগুলো একসঙ্গে যুক্ত না হয়।</string>

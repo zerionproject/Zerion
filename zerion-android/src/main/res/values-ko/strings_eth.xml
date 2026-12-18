@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">네트워크에서 제외됨</string>
 	<string name="eth_state_stuck">멈춤</string>
 	<string name="eth_state_unclear">아직 불분명함</string>
-	<string name="eth_tx_title">이체</string>
 	<string name="eth_tx_from">보낸 주소</string>
 	<string name="eth_tx_to">받는 주소</string>
-	<string name="eth_tx_hash">거래 ID</string>
-	<string name="eth_tx_block">블록 %1$s</string>
 	<string name="eth_tx_stuck_note">이 전송이 평소보다 오래 기다리고 있습니다. 속도를 높이거나 취소할 수 있습니다.</string>
 	<string name="eth_tx_possibly_note">네트워크가 이 전송을 이미 받았을 수 있습니다. 다시 보내지 마세요. 지갑이 계속 확인합니다.</string>
-	<string name="eth_tx_copy_hash">거래 ID 복사</string>
 	<string name="eth_tx_speed_up">속도 높이기</string>
 	<string name="eth_tx_cancel">이 전송 취소</string>
-	<string name="eth_copied">복사했습니다.</string>
 	<string name="eth_receive_pill">받기</string>
 	<string name="eth_receive_title">Ethereum으로 받기</string>
 	<string name="eth_receive_address_label">내 주소</string>

@@ -326,10 +326,8 @@
 	<string name="wallet_send_failed">Transakciju nije bilo moguće poslati</string>
 	<string name="wallet_network_failed">Nije moguće pristupiti Bitcoin mreži preko Tor mreže</string>
 	<string name="wallet_amount_invalid">Unesite važeći iznos</string>
-	<string name="wallet_pending">Na čekanju</string>
 	<string name="wallet_confirmations">%1$d potvrda</string>
 	<string name="wallet_received">Primljeno</string>
-	<string name="wallet_sent_label">Poslano</string>
 	<string name="wallet_backup">Prikaži frazu za oporavak</string>
 	<string name="wallet_backup_title">Fraza za oporavak</string>
 	<string name="wallet_backup_warning">Zapišite ove riječi i čuvajte ih van mreže. Svako ko ih vidi može uzeti vaša sredstva.</string>
@@ -346,7 +344,6 @@
 	<string name="wallet_send_paste">Zalijepi</string>
 	<string name="wallet_send_review">Pregledaj</string>
 	<string name="wallet_send_confirm_title">Potvrdi slanje</string>
-	<string name="wallet_send_amount_label">Iznos</string>
 	<string name="wallet_send_total">Ukupno</string>
 	<string name="wallet_fee_economy_eta">~1 sat</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -1841,7 +1838,6 @@
 	<string name="wallet_xmr_send_paste">Zalijepi</string>
 	<string name="wallet_xmr_send_amount_label">Iznos</string>
 	<string name="wallet_xmr_send_continue">Nastavi</string>
-	<string name="wallet_xmr_copied">Kopirano</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Skenirano stanje novčanika nije potpuno. Prije slanja pokreni ponovno skeniranje novčanika iz njegovih postavki.</string>
 	<string name="wallet_xmr_node_unreachable">Nije moguće doći do Monero čvora. Provjeri vezu i pokušaj ponovo.</string>
 	<string name="wallet_xmr_open_failed">Nije moguće otvoriti novčanik. Pokušaj ponovo.</string>
@@ -1883,20 +1879,13 @@
 	<string name="wallet_xmr_send_session_gone">Novčanik je zaključan. Pokušaj ponovo.</string>
 	<string name="wallet_xmr_send_unresolved">Status slanja nije razriješen</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion provjerava da li je posljednja transakcija stigla do Monero mreže. Ne možeš započeti novo plaćanje dok se to ne razriješi.</string>
-	<string name="wallet_xmr_tx_details">Transakcija</string>
 	<string name="wallet_xmr_tx_direction">Smjer</string>
-	<string name="wallet_xmr_tx_received">Primljeno</string>
-	<string name="wallet_xmr_tx_sent">Poslano</string>
 	<string name="wallet_xmr_tx_amount">Iznos</string>
-	<string name="wallet_xmr_tx_state">Status</string>
-	<string name="wallet_xmr_tx_state_pending">Na čekanju</string>
 	<string name="wallet_xmr_tx_state_confirmed">Potvrđeno</string>
 	<string name="wallet_xmr_tx_state_failed">Nije uspjelo</string>
 	<string name="wallet_xmr_tx_state_unresolved">Nije razriješeno: provjeri status</string>
 	<string name="wallet_xmr_tx_confirmations">Potvrde</string>
-	<string name="wallet_xmr_tx_id">ID transakcije</string>
 	<string name="wallet_xmr_tx_date">Datum</string>
-	<string name="wallet_xmr_tx_height">Visina bloka</string>
 	<string name="wallet_xmr_tx_gone">Ova transakcija više nije dostupna.</string>
 	<string name="wallet_xmr_send_quarantine">Prethodno slanje nije razriješeno</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion još provjerava da li je tvoja posljednja transakcija stigla do Monero mreže. Novo plaćanje nije moguće kreirati dok se to ne razriješi.</string>
@@ -1951,7 +1940,6 @@
 	<string name="wallet_xmr_restore_height_title">Datum kreiranja novčanika (opcionalno)</string>
 	<string name="wallet_xmr_restore_height_note">Pomaže da se Monero brže sinhronizuje. Odaberi datum ili visinu bloka od prije nego što je novčanik prvi put primio sredstva. Ako ne znaš, ostavi prazno; skeniranje dalje unazad je sigurnije od propuštanja transakcija.</string>
 	<string name="wallet_xmr_restore_height_hint">Visina bloka za oporavak (opcionalno)</string>
-	<string name="wallet_tx_pending">Na čekanju</string>
 	<string name="wallet_show_recovery">Prikaži frazu za oporavak</string>
 	<string name="wallet_rename">Preimenuj</string>
 	<string name="wallet_xmr_settings_in_list">Postavke novčanika otvori sa liste novčanika.</string>
@@ -2046,11 +2034,9 @@
 	<string name="wallet_pin_saved">Certifikat je prikvačen</string>
 	<string name="wallet_tx_detail_title">Transakcija</string>
 	<string name="wallet_tx_amount_label">Iznos</string>
-	<string name="wallet_tx_direction_label">Vrsta</string>
 	<string name="wallet_tx_status_label">Status</string>
 	<string name="wallet_tx_block_label">Blok</string>
 	<string name="wallet_tx_id_label">ID transakcije</string>
-	<string name="wallet_tx_copy_id">Kopiraj ID</string>
 	<string name="wallet_tx_id_copied">ID transakcije je kopiran</string>
 	<string name="wallet_tx_mempool">Pogledaj na mempoolu (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Nije pronađen Tor preglednik. Umjesto toga je kopiran ID transakcije.</string>
@@ -3530,7 +3516,6 @@
 	<string name="uw_btc_signing">Potpisivanje i slanje…</string>
 	<string name="uw_btc_send_uncertain_title">Ishod slanja nije poznat</string>
 	<string name="uw_btc_send_failed_title">Nije poslano</string>
-	<string name="uw_btc_txid_copied">ID transakcije je kopiran</string>
 	<string name="uw_btc_receive_pill">Bitcoin adresa</string>
 	<string name="uw_btc_receive_kicker">Tvoja adresa</string>
 	<string name="uw_btc_receive_note">Svakom uplatiocu daj novu adresu da se njihove uplate ne bi povezale.</string>

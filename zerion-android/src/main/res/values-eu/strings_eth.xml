@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Sareak baztertuta</string>
 	<string name="eth_state_stuck">Trabatuta</string>
 	<string name="eth_state_unclear">Oraindik ez dago argi</string>
-	<string name="eth_tx_title">Transferentzia</string>
 	<string name="eth_tx_from">Nork</string>
 	<string name="eth_tx_to">Nori</string>
-	<string name="eth_tx_hash">Transakzioaren IDa</string>
-	<string name="eth_tx_block">%1$s blokea</string>
 	<string name="eth_tx_stuck_note">Bidalketa hau ohi baino gehiago ari da itxaroten. Azkartu edo ezeztatu dezakezu.</string>
 	<string name="eth_tx_possibly_note">Baliteke sareak bidalketa hau jaso izana. Ez bidali berriro. Diruzorroak egiaztatzen jarraitzen du.</string>
-	<string name="eth_tx_copy_hash">Kopiatu transakzioaren IDa</string>
 	<string name="eth_tx_speed_up">Azkartu</string>
 	<string name="eth_tx_cancel">Ezeztatu bidalketa hau</string>
-	<string name="eth_copied">Kopiatu da.</string>
 	<string name="eth_receive_pill">Jaso</string>
 	<string name="eth_receive_title">Jaso Ethereum-en</string>
 	<string name="eth_receive_address_label">Zure helbidea</string>

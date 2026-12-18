@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Отхвърлено от мрежата</string>
 	<string name="eth_state_stuck">Блокирало</string>
 	<string name="eth_state_unclear">Още не е ясно</string>
-	<string name="eth_tx_title">Превод</string>
 	<string name="eth_tx_from">От</string>
 	<string name="eth_tx_to">До</string>
-	<string name="eth_tx_hash">ID на транзакцията</string>
-	<string name="eth_tx_block">Блок %1$s</string>
 	<string name="eth_tx_stuck_note">Това изпращане чака по-дълго от обичайното. Можеш да го ускориш или да го откажеш.</string>
 	<string name="eth_tx_possibly_note">Мрежата може вече да има това изпращане. Не изпращай отново. Портфейлът продължава да проверява.</string>
-	<string name="eth_tx_copy_hash">Копирай ID на транзакцията</string>
 	<string name="eth_tx_speed_up">Ускори</string>
 	<string name="eth_tx_cancel">Откажи това изпращане</string>
-	<string name="eth_copied">Копирано.</string>
 	<string name="eth_receive_pill">Получаване</string>
 	<string name="eth_receive_title">Получаване в Ethereum</string>
 	<string name="eth_receive_address_label">Твоят адрес</string>

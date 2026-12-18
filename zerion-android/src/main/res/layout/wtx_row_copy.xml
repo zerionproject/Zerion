@@ -4,37 +4,36 @@
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
 	android:orientation="vertical"
-	android:paddingTop="8dp">
+	android:paddingTop="12dp">
 
 	<TextView
-		android:id="@+id/xr_txid_label"
-		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
-		android:text="@string/wallet_xmr_tx_id"
-		android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-		android:textColor="?attr/zerionColorOnSurfaceMuted" />
+		android:id="@+id/wtx_row_label"
+		style="@style/Zerion.Vault.Kicker" />
 
 	<LinearLayout
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:gravity="center_vertical"
+		android:minHeight="48dp"
 		android:orientation="horizontal">
 
 		<TextView
-			android:id="@+id/xr_txid_value"
+			android:id="@+id/wtx_row_value"
 			android:layout_width="0dp"
 			android:layout_height="wrap_content"
 			android:layout_weight="1"
 			android:fontFamily="@font/plex_mono_regular"
+			android:textAlignment="viewStart"
 			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 			android:textColor="?attr/zerionColorOnSurface"
-			android:textIsSelectable="true" />
+			android:textDirection="ltr" />
 
 		<com.google.android.material.button.MaterialButton
-			android:id="@+id/xr_txid_copy"
+			android:id="@+id/wtx_row_copy"
 			style="@style/Zerion.Button.Icon"
 			android:layout_width="48dp"
 			android:layout_height="48dp"
+			android:layout_marginStart="8dp"
 			android:contentDescription="@string/xr_sent_copy_txid"
 			app:icon="@drawable/ic_content_copy"
 			app:iconTint="?attr/zerionColorAccentIcon" />

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:fillViewport="true">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingHorizontal="16dp"
+		android:paddingTop="16dp"
+		android:paddingBottom="8dp">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center_horizontal"
+			android:orientation="vertical">
+
+			<ImageView
+				android:id="@+id/wtx_sent_badge"
+				android:layout_width="72dp"
+				android:layout_height="72dp"
+				android:background="@drawable/bg_xmr_result_badge"
+				android:importantForAccessibility="no"
+				android:padding="20dp"
+				android:src="@drawable/ic_call_made"
+				app:tint="@android:color/white" />
+
+			<TextView
+				android:id="@+id/wtx_sent_headline"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:accessibilityHeading="true"
+				android:gravity="center"
+				android:textAppearance="@style/TextAppearance.Zerion.Vault.ScreenTitle"
+				android:textColor="?attr/zerionColorOnSurface" />
+
+			<TextView
+				android:id="@+id/wtx_sent_amount"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:gravity="center"
+				android:textAppearance="@style/TextAppearance.Zerion.Title"
+				android:textColor="?attr/zerionColorOnSurface"
+				android:visibility="gone" />
+
+			<TextView
+				android:id="@+id/wtx_sent_next"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:gravity="center"
+				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/wtx_sent_notes"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical" />
+
+		<LinearLayout
+			android:id="@+id/wtx_sent_card"
+			style="@style/Zerion.Vault.Card"
+			android:layout_marginTop="16dp">
+
+			<TextView
+				style="@style/Zerion.Vault.Kicker.Accent"
+				android:accessibilityHeading="true"
+				android:text="@string/wtx_details" />
+
+			<LinearLayout
+				android:id="@+id/wtx_sent_rows"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical" />
+
+		</LinearLayout>
+
+		<Space
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_weight="1"
+			android:minHeight="16dp" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/wtx_sent_secondary"
+			style="@style/Zerion.Button.Outlined.Themed"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginHorizontal="4dp"
+			android:minHeight="52dp"
+			android:visibility="gone" />
+
+	</LinearLayout>
+
+</ScrollView>

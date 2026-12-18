@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Abandonat de rețea</string>
 	<string name="eth_state_stuck">Blocat în așteptare</string>
 	<string name="eth_state_unclear">Încă neclar</string>
-	<string name="eth_tx_title">Transfer</string>
 	<string name="eth_tx_from">De la</string>
 	<string name="eth_tx_to">Către</string>
-	<string name="eth_tx_hash">ID tranzacție</string>
-	<string name="eth_tx_block">Blocul %1$s</string>
 	<string name="eth_tx_stuck_note">Această trimitere așteaptă mai mult decât de obicei. O puteți accelera sau anula.</string>
 	<string name="eth_tx_possibly_note">Este posibil ca rețeaua să aibă această trimitere. Nu trimiteți din nou. Portofelul continuă să verifice.</string>
-	<string name="eth_tx_copy_hash">Copiați ID-ul tranzacției</string>
 	<string name="eth_tx_speed_up">Accelerați</string>
 	<string name="eth_tx_cancel">Anulați această trimitere</string>
-	<string name="eth_copied">Copiat.</string>
 	<string name="eth_receive_pill">Primește</string>
 	<string name="eth_receive_title">Primiți pe Ethereum</string>
 	<string name="eth_receive_address_label">Adresa dvs.</string>

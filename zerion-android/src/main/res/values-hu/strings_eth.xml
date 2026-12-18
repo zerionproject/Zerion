@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">A hálózat elvetette</string>
 	<string name="eth_state_stuck">Elakadt</string>
 	<string name="eth_state_unclear">Még nem egyértelmű</string>
-	<string name="eth_tx_title">Átutalás</string>
 	<string name="eth_tx_from">Feladó</string>
 	<string name="eth_tx_to">Címzett</string>
-	<string name="eth_tx_hash">Tranzakcióazonosító</string>
-	<string name="eth_tx_block">Blokk: %1$s</string>
 	<string name="eth_tx_stuck_note">Ez a küldés a szokásosnál tovább vár. Felgyorsíthatja vagy visszavonhatja.</string>
 	<string name="eth_tx_possibly_note">Lehet, hogy a hálózat már megkapta ezt a küldést. Ne küldje újra. A pénztárca tovább ellenőrzi.</string>
-	<string name="eth_tx_copy_hash">Tranzakcióazonosító másolása</string>
 	<string name="eth_tx_speed_up">Gyorsítás</string>
 	<string name="eth_tx_cancel">A küldés visszavonása</string>
-	<string name="eth_copied">Másolva.</string>
 	<string name="eth_receive_pill">Fogadás</string>
 	<string name="eth_receive_title">Fogadás Ethereumon</string>
 	<string name="eth_receive_address_label">Az Ön címe</string>

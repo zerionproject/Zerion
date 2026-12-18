@@ -536,10 +536,8 @@
 	<string name="wallet_send_failed">Transakciu sa nepodarilo odoslať</string>
 	<string name="wallet_network_failed">Nepodarilo sa spojiť s Bitcoin sieťou cez Tor</string>
 	<string name="wallet_amount_invalid">Zadajte platnú sumu</string>
-	<string name="wallet_pending">Čaká na spracovanie</string>
 	<string name="wallet_confirmations">%1$d potvrd.</string>
 	<string name="wallet_received">Prijaté</string>
-	<string name="wallet_sent_label">Odoslané</string>
 	<string name="wallet_backup">Zobraziť obnovovaciu frázu</string>
 	<string name="wallet_backup_title">Obnovovacia fráza</string>
 	<string name="wallet_backup_warning">Zapíšte si tieto slová a uchovávajte ich offline. Ktokoľvek, kto ich uvidí, môže získať vaše prostriedky.</string>
@@ -556,7 +554,6 @@
 	<string name="wallet_send_paste">Prilepiť</string>
 	<string name="wallet_send_review">Skontrolovať</string>
 	<string name="wallet_send_confirm_title">Potvrdiť odoslanie</string>
-	<string name="wallet_send_amount_label">Suma</string>
 	<string name="wallet_send_total">Celkovo</string>
 	<string name="wallet_fee_economy_eta">~1 hodina</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -2067,7 +2064,6 @@
 	<string name="wallet_xmr_send_paste">Prilepiť</string>
 	<string name="wallet_xmr_send_amount_label">Suma</string>
 	<string name="wallet_xmr_send_continue">Pokračovať</string>
-	<string name="wallet_xmr_copied">Skopírované</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Prehľadaný stav peňaženky je neúplný. Pred odoslaním peňaženku znova prehľadajte v jej nastaveniach.</string>
 	<string name="wallet_xmr_node_unreachable">Nepodarilo sa spojiť so žiadnym uzlom Monero. Skontrolujte pripojenie a skúste to znova.</string>
 	<string name="wallet_xmr_open_failed">Peňaženku sa nepodarilo otvoriť. Skúste to znova.</string>
@@ -2109,20 +2105,13 @@
 	<string name="wallet_xmr_send_session_gone">Peňaženka sa uzamkla. Skúste to znova.</string>
 	<string name="wallet_xmr_send_unresolved">Stav odoslania nie je vyriešený</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion overuje, či posledná transakcia dorazila do siete Monero. Kým sa to nevyrieši, nemôžete začať ďalšiu platbu.</string>
-	<string name="wallet_xmr_tx_details">Transakcia</string>
 	<string name="wallet_xmr_tx_direction">Smer</string>
-	<string name="wallet_xmr_tx_received">Prijaté</string>
-	<string name="wallet_xmr_tx_sent">Odoslané</string>
 	<string name="wallet_xmr_tx_amount">Suma</string>
-	<string name="wallet_xmr_tx_state">Stav</string>
-	<string name="wallet_xmr_tx_state_pending">Čaká na spracovanie</string>
 	<string name="wallet_xmr_tx_state_confirmed">Potvrdená</string>
 	<string name="wallet_xmr_tx_state_failed">Zlyhala</string>
 	<string name="wallet_xmr_tx_state_unresolved">Nevyriešená: skontrolujte stav</string>
 	<string name="wallet_xmr_tx_confirmations">Potvrdenia</string>
-	<string name="wallet_xmr_tx_id">ID transakcie</string>
 	<string name="wallet_xmr_tx_date">Dátum</string>
-	<string name="wallet_xmr_tx_height">Výška bloku</string>
 	<string name="wallet_xmr_tx_gone">Táto transakcia už nie je k dispozícii.</string>
 	<string name="wallet_xmr_send_quarantine">Predchádzajúce odoslanie nie je vyriešené</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion stále overuje, či vaša posledná transakcia dorazila do siete Monero. Kým sa to nevyrieši, nie je možné vytvoriť ďalšiu platbu.</string>
@@ -2177,7 +2166,6 @@
 	<string name="wallet_xmr_restore_height_title">Dátum vytvorenia peňaženky (voliteľné)</string>
 	<string name="wallet_xmr_restore_height_note">Pomáha Monero rýchlejšie sa synchronizovať. Vyberte dátum alebo výšku bloku z obdobia pred tým, ako peňaženka prvýkrát prijala prostriedky. Ak ho nepoznáte, nechajte pole prázdne; prehľadať viac do minulosti je bezpečnejšie ako vynechať transakcie.</string>
 	<string name="wallet_xmr_restore_height_hint">Výška obnovenia (voliteľné)</string>
-	<string name="wallet_tx_pending">Čaká na spracovanie</string>
 	<string name="wallet_show_recovery">Zobraziť obnovovaciu frázu</string>
 	<string name="wallet_rename">Premenovať</string>
 	<string name="wallet_xmr_settings_in_list">Nastavenia peňaženky otvoríte zo zoznamu peňaženiek.</string>
@@ -2272,11 +2260,9 @@
 	<string name="wallet_pin_saved">Certifikát bol pripnutý</string>
 	<string name="wallet_tx_detail_title">Transakcia</string>
 	<string name="wallet_tx_amount_label">Suma</string>
-	<string name="wallet_tx_direction_label">Typ</string>
 	<string name="wallet_tx_status_label">Stav</string>
 	<string name="wallet_tx_block_label">Blok</string>
 	<string name="wallet_tx_id_label">ID transakcie</string>
-	<string name="wallet_tx_copy_id">Kopírovať ID</string>
 	<string name="wallet_tx_id_copied">ID transakcie skopírované</string>
 	<string name="wallet_tx_mempool">Zobraziť na mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Nenašiel sa žiadny prehliadač Tor. Namiesto toho sa skopírovalo ID transakcie.</string>
@@ -3670,7 +3656,6 @@
 	<string name="uw_btc_signing">Podpisuje a odosiela sa…</string>
 	<string name="uw_btc_send_uncertain_title">Výsledok odoslania nie je známy</string>
 	<string name="uw_btc_send_failed_title">Neodoslané</string>
-	<string name="uw_btc_txid_copied">ID transakcie bolo skopírované</string>
 	<string name="uw_btc_receive_pill">Adresa Bitcoin</string>
 	<string name="uw_btc_receive_kicker">Vaša adresa</string>
 	<string name="uw_btc_receive_note">Každému platiteľovi dajte novú adresu, aby jeho platby neboli prepojené.</string>

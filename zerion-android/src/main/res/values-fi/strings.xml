@@ -322,10 +322,8 @@
 	<string name="wallet_send_failed">Tapahtumaa ei voitu lähettää</string>
 	<string name="wallet_network_failed">Bitcoin-verkkoon ei saatu yhteyttä Torin kautta</string>
 	<string name="wallet_amount_invalid">Anna kelvollinen määrä</string>
-	<string name="wallet_pending">Odottaa</string>
 	<string name="wallet_confirmations">%1$d vahv.</string>
 	<string name="wallet_received">Vastaanotettu</string>
-	<string name="wallet_sent_label">Lähetetty</string>
 	<string name="wallet_backup">Näytä palautuslause</string>
 	<string name="wallet_backup_title">Palautuslause</string>
 	<string name="wallet_backup_warning">Kirjoita nämä sanat muistiin ja säilytä ne offline-tilassa. Kuka tahansa, joka näkee ne, voi viedä varasi.</string>
@@ -342,7 +340,6 @@
 	<string name="wallet_send_paste">Liitä</string>
 	<string name="wallet_send_review">Tarkista</string>
 	<string name="wallet_send_confirm_title">Vahvista lähetys</string>
-	<string name="wallet_send_amount_label">Määrä</string>
 	<string name="wallet_send_total">Yhteensä</string>
 	<string name="wallet_fee_economy_eta">~1 tunti</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -2005,7 +2002,6 @@
 	<string name="wallet_xmr_send_paste">Liitä</string>
 	<string name="wallet_xmr_send_amount_label">Määrä</string>
 	<string name="wallet_xmr_send_continue">Jatka</string>
-	<string name="wallet_xmr_copied">Kopioitu</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Lompakon skannaustila on puutteellinen. Tee lompakolle uudelleenskannaus sen asetuksista ennen lähettämistä.</string>
 	<string name="wallet_xmr_node_unreachable">Monero-solmua ei tavoitettu. Tarkista yhteytesi ja yritä uudelleen.</string>
 	<string name="wallet_xmr_open_failed">Lompakkoa ei voitu avata. Yritä uudelleen.</string>
@@ -2047,20 +2043,13 @@
 	<string name="wallet_xmr_send_session_gone">Lompakko lukittiin. Yritä uudelleen.</string>
 	<string name="wallet_xmr_send_unresolved">Lähetyksen tila selvittämättä</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion tarkistaa, saavuttiko viimeisin tapahtuma Monero-verkon. Et voi aloittaa uutta maksua ennen kuin tämä on selvitetty.</string>
-	<string name="wallet_xmr_tx_details">Tapahtuma</string>
 	<string name="wallet_xmr_tx_direction">Suunta</string>
-	<string name="wallet_xmr_tx_received">Vastaanotettu</string>
-	<string name="wallet_xmr_tx_sent">Lähetetty</string>
 	<string name="wallet_xmr_tx_amount">Määrä</string>
-	<string name="wallet_xmr_tx_state">Tila</string>
-	<string name="wallet_xmr_tx_state_pending">Odottaa</string>
 	<string name="wallet_xmr_tx_state_confirmed">Vahvistettu</string>
 	<string name="wallet_xmr_tx_state_failed">Epäonnistui</string>
 	<string name="wallet_xmr_tx_state_unresolved">Selvittämättä: tarkista tila</string>
 	<string name="wallet_xmr_tx_confirmations">Vahvistukset</string>
-	<string name="wallet_xmr_tx_id">Tapahtuman tunnus</string>
 	<string name="wallet_xmr_tx_date">Päivämäärä</string>
-	<string name="wallet_xmr_tx_height">Lohkokorkeus</string>
 	<string name="wallet_xmr_tx_gone">Tämä tapahtuma ei ole enää saatavilla.</string>
 	<string name="wallet_xmr_send_quarantine">Edellinen lähetys selvittämättä</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion tarkistaa yhä, saavuttiko viimeisin tapahtumasi Monero-verkon. Uutta maksua ei voi luoda ennen kuin asia on selvitetty.</string>
@@ -2115,7 +2104,6 @@
 	<string name="wallet_xmr_restore_height_title">Lompakon luontipäivä (valinnainen)</string>
 	<string name="wallet_xmr_restore_height_note">Nopeuttaa Moneron synkronointia. Valitse päivämäärä tai lohkokorkeus ajalta ennen kuin lompakko vastaanotti varoja ensimmäisen kerran. Jos et tiedä, jätä kenttä tyhjäksi; kauempaa skannaaminen on turvallisempaa kuin tapahtumien ohittaminen.</string>
 	<string name="wallet_xmr_restore_height_hint">Palautuskorkeus (valinnainen)</string>
-	<string name="wallet_tx_pending">Odottaa</string>
 	<string name="wallet_show_recovery">Näytä palautuslause</string>
 	<string name="wallet_rename">Nimeä uudelleen</string>
 	<string name="wallet_xmr_settings_in_list">Avaa lompakon asetukset lompakkoluettelosta.</string>
@@ -2210,11 +2198,9 @@
 	<string name="wallet_pin_saved">Varmenne kiinnitetty</string>
 	<string name="wallet_tx_detail_title">Tapahtuma</string>
 	<string name="wallet_tx_amount_label">Määrä</string>
-	<string name="wallet_tx_direction_label">Tyyppi</string>
 	<string name="wallet_tx_status_label">Tila</string>
 	<string name="wallet_tx_block_label">Lohko</string>
 	<string name="wallet_tx_id_label">Tapahtuman tunnus</string>
-	<string name="wallet_tx_copy_id">Kopioi tunnus</string>
 	<string name="wallet_tx_id_copied">Tapahtuman tunnus kopioitu</string>
 	<string name="wallet_tx_mempool">Näytä mempoolissa (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Tor-selainta ei löytynyt. Tapahtuman tunnus kopioitiin sen sijaan.</string>
@@ -3504,7 +3490,6 @@
 	<string name="uw_btc_signing">Allekirjoitetaan ja lähetetään…</string>
 	<string name="uw_btc_send_uncertain_title">Lähetyksen tulos tuntematon</string>
 	<string name="uw_btc_send_failed_title">Ei lähetetty</string>
-	<string name="uw_btc_txid_copied">Tapahtumatunnus kopioitu</string>
 	<string name="uw_btc_receive_pill">Bitcoin-osoite</string>
 	<string name="uw_btc_receive_kicker">Osoitteesi</string>
 	<string name="uw_btc_receive_note">Anna jokaiselle maksajalle uusi osoite, jotta heidän maksujaan ei yhdistetä toisiinsa.</string>

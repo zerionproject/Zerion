@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">已被網路捨棄</string>
 	<string name="eth_state_stuck">卡住了</string>
 	<string name="eth_state_unclear">尚不明確</string>
-	<string name="eth_tx_title">轉帳</string>
 	<string name="eth_tx_from">來自</string>
 	<string name="eth_tx_to">傳送至</string>
-	<string name="eth_tx_hash">交易 ID</string>
-	<string name="eth_tx_block">區塊 %1$s</string>
 	<string name="eth_tx_stuck_note">這筆傳送等待的時間比平常久。你可以加速或取消它。</string>
 	<string name="eth_tx_possibly_note">網路可能已收到這筆傳送。請勿再次傳送。錢包會持續檢查。</string>
-	<string name="eth_tx_copy_hash">複製交易 ID</string>
 	<string name="eth_tx_speed_up">加速</string>
 	<string name="eth_tx_cancel">取消這筆傳送</string>
-	<string name="eth_copied">已複製。</string>
 	<string name="eth_receive_pill">收款</string>
 	<string name="eth_receive_title">以 Ethereum 收款</string>
 	<string name="eth_receive_address_label">你的位址</string>

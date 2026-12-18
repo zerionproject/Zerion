@@ -1,0 +1,73 @@
+package com.professor.zerion.android.vault.ui;
+
+import android.content.Context;
+
+import com.professor.zerion.R;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
+import com.professor.zerion.android.vault.wallet.xmr.XmrTxInfo;
+
+import org.briarproject.nullsafety.NotNullByDefault;
+
+import java.util.Locale;
+
+@NotNullByDefault
+final class XmrTxViews {
+
+	private XmrTxViews() {
+	}
+
+	static String amount(long atomic) {
+		long whole = atomic / 1_000_000_000_000L;
+		long frac = atomic % 1_000_000_000_000L;
+		String f = String.format(Locale.US, "%012d", frac);
+		while (f.length() > 4 && f.endsWith("0")) {
+			f = f.substring(0, f.length() - 1);
+		}
+		return whole + "." + f + " XMR";
+	}
+
+	static boolean pending(XmrTxInfo tx) {
+		return !tx.failed && (tx.pending || tx.uncertain);
+	}
+
+	static WalletTxView of(Context ctx, XmrTxInfo tx) {
+		boolean received = tx.direction == XmrTxInfo.Direction.IN;
+		String amount = amount(tx.amountAtomic);
+		WalletTxView.Builder b = new WalletTxView.Builder(WalletCoin.XMR,
+				tx.txid).received(received).txid(tx.txid).amount(amount)
+				.headline((received ? "+" : "-") + amount);
+		if (tx.failed) {
+			String s = ctx.getString(R.string.wallet_xmr_tx_state_failed);
+			b.state(WalletTxView.Group.HISTORY, s, s, s,
+					WalletTxView.Tone.BAD);
+		} else if (tx.uncertain) {
+			String s = ctx.getString(R.string.wallet_xmr_tx_state_unresolved);
+			b.state(WalletTxView.Group.PENDING, s, s, s,
+					WalletTxView.Tone.WARN);
+			b.note(ctx.getString(R.string.wallet_xmr_send_unresolved_body));
+		} else if (tx.pending) {
+			String s = ctx.getString(R.string.eth_state_pending);
+			b.state(WalletTxView.Group.PENDING, s, s, s,
+					WalletTxView.Tone.PLAIN);
+		} else {
+			String s = ctx.getString(R.string.wallet_xmr_tx_state_confirmed);
+			b.state(WalletTxView.Group.HISTORY, ctx.getString(
+					R.string.wallet_confirmations, tx.confirmations), s, s,
+					WalletTxView.Tone.GOOD);
+			b.confirmations(String.valueOf(tx.confirmations));
+			if (tx.height > 0) b.block(String.valueOf(tx.height));
+		}
+		b.date(tx.timestamp > 0 ? WalletTxView.dateTime(tx.timestamp * 1000L)
+				: ctx.getString(R.string.wtx_not_known_yet));
+		if (received) {
+			b.fee(ctx.getString(R.string.wtx_fee_by_sender));
+		} else if (tx.feeAtomic > 0) {
+			b.fee(amount(tx.feeAtomic));
+			long total = tx.amountAtomic + tx.feeAtomic;
+			if (total >= tx.amountAtomic) b.total(amount(total));
+		} else {
+			b.fee(ctx.getString(R.string.wtx_fee_unknown));
+		}
+		return b.build();
+	}
+}

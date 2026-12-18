@@ -1736,10 +1736,8 @@
 	<string name="wallet_send_failed">De transactie kon niet worden verzonden</string>
 	<string name="wallet_network_failed">Kon het Bitcoin-netwerk niet bereiken via Tor</string>
 	<string name="wallet_amount_invalid">Voer een geldig bedrag in</string>
-	<string name="wallet_pending">In afwachting</string>
 	<string name="wallet_confirmations">%1$d bev.</string>
 	<string name="wallet_received">Ontvangen</string>
-	<string name="wallet_sent_label">Verzonden</string>
 	<string name="wallet_backup">Herstelzin tonen</string>
 	<string name="wallet_backup_title">Herstelzin</string>
 	<string name="wallet_backup_warning">Schrijf deze woorden op en bewaar ze offline. Iedereen die ze ziet, kan je geld wegnemen.</string>
@@ -1760,7 +1758,6 @@
 	<string name="wallet_send_paste">Plakken</string>
 	<string name="wallet_send_review">Controleren</string>
 	<string name="wallet_send_confirm_title">Verzending bevestigen</string>
-	<string name="wallet_send_amount_label">Bedrag</string>
 	<string name="wallet_send_total">Totaal</string>
 	<string name="wallet_fee_economy_eta">~1 uur</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -1990,7 +1987,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="wallet_xmr_send_paste">Plakken</string>
 	<string name="wallet_xmr_send_amount_label">Bedrag</string>
 	<string name="wallet_xmr_send_continue">Doorgaan</string>
-	<string name="wallet_xmr_copied">Gekopieerd</string>
 	<string name="wallet_xmr_node_unreachable">Kon geen Monero-node bereiken. Controleer je verbinding en probeer het opnieuw.</string>
 	<string name="wallet_xmr_open_failed">Kon de portemonnee niet openen. Probeer het opnieuw.</string>
 	<string name="wallet_xmr_opening">Portemonnee wordt geopend</string>
@@ -2031,19 +2027,12 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="wallet_xmr_send_session_gone">De portemonnee is vergrendeld. Probeer het opnieuw.</string>
 	<string name="wallet_xmr_send_unresolved">Verzendstatus onopgelost</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion controleert of de laatste transactie het Monero-netwerk heeft bereikt. Je kunt geen nieuwe betaling starten totdat dit is opgelost.</string>
-	<string name="wallet_xmr_tx_details">Transactie</string>
 	<string name="wallet_xmr_tx_direction">Richting</string>
-	<string name="wallet_xmr_tx_received">Ontvangen</string>
-	<string name="wallet_xmr_tx_sent">Verzonden</string>
 	<string name="wallet_xmr_tx_amount">Bedrag</string>
-	<string name="wallet_xmr_tx_state">Status</string>
-	<string name="wallet_xmr_tx_state_pending">In afwachting</string>
 	<string name="wallet_xmr_tx_state_confirmed">Bevestigd</string>
 	<string name="wallet_xmr_tx_state_failed">Mislukt</string>
 	<string name="wallet_xmr_tx_confirmations">Bevestigingen</string>
-	<string name="wallet_xmr_tx_id">Transactie-ID</string>
 	<string name="wallet_xmr_tx_date">Datum</string>
-	<string name="wallet_xmr_tx_height">Blokhoogte</string>
 	<string name="wallet_xmr_tx_gone">Deze transactie is niet meer beschikbaar.</string>
 	<string name="wallet_xmr_send_quarantine">Vorige verzending onopgelost</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion controleert nog of je laatste transactie het Monero-netwerk heeft bereikt. Er kan geen nieuwe betaling worden aangemaakt totdat dat is opgelost.</string>
@@ -2092,7 +2081,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="wallet_xmr_restore_height_title">Aanmaakdatum portemonnee (optioneel)</string>
 	<string name="wallet_xmr_restore_height_note">Helpt Monero sneller te synchroniseren. Kies een datum of blokhoogte van vóór het moment waarop de portemonnee voor het eerst geld ontving. Weet je het niet, laat het dan leeg; verder terug scannen is veiliger dan transacties missen.</string>
 	<string name="wallet_xmr_restore_height_hint">Herstelhoogte (optioneel)</string>
-	<string name="wallet_tx_pending">In afwachting</string>
 	<string name="wallet_show_recovery">Herstelzin tonen</string>
 	<string name="wallet_rename">Hernoemen</string>
 	<string name="wallet_xmr_settings_in_list">Open de portemonnee-instellingen vanuit de lijst met portemonnees.</string>
@@ -2174,11 +2162,9 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="wallet_pin_saved">Certificaat vastgepind</string>
 	<string name="wallet_tx_detail_title">Transactie</string>
 	<string name="wallet_tx_amount_label">Bedrag</string>
-	<string name="wallet_tx_direction_label">Type</string>
 	<string name="wallet_tx_status_label">Status</string>
 	<string name="wallet_tx_block_label">Blok</string>
 	<string name="wallet_tx_id_label">Transactie-ID</string>
-	<string name="wallet_tx_copy_id">ID kopiëren</string>
 	<string name="wallet_tx_id_copied">Transactie-ID gekopieerd</string>
 	<string name="wallet_tx_mempool">Bekijken op mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Geen Tor-browser gevonden. In plaats daarvan is de transactie-ID gekopieerd.</string>
@@ -3530,7 +3516,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="uw_btc_signing">Ondertekenen en versturen…</string>
 	<string name="uw_btc_send_uncertain_title">Resultaat van versturen onbekend</string>
 	<string name="uw_btc_send_failed_title">Niet verstuurd</string>
-	<string name="uw_btc_txid_copied">Transactie-ID gekopieerd</string>
 	<string name="uw_btc_receive_pill">Bitcoin-adres</string>
 	<string name="uw_btc_receive_kicker">Je adres</string>
 	<string name="uw_btc_receive_note">Geef elke betaler een nieuw adres, zodat hun betalingen niet aan elkaar gekoppeld worden.</string>

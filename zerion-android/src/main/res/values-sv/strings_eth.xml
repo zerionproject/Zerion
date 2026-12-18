@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Släppt av nätverket</string>
 	<string name="eth_state_stuck">Fastnat</string>
 	<string name="eth_state_unclear">Inte klart ännu</string>
-	<string name="eth_tx_title">Överföring</string>
 	<string name="eth_tx_from">Från</string>
 	<string name="eth_tx_to">Till</string>
-	<string name="eth_tx_hash">Transaktions-ID</string>
-	<string name="eth_tx_block">Block %1$s</string>
 	<string name="eth_tx_stuck_note">Den här sändningen väntar längre än vanligt. Du kan snabba upp den eller avbryta den.</string>
 	<string name="eth_tx_possibly_note">Nätverket kan ha tagit emot den här sändningen. Skicka inte igen. Plånboken fortsätter att kontrollera.</string>
-	<string name="eth_tx_copy_hash">Kopiera transaktions-ID</string>
 	<string name="eth_tx_speed_up">Snabba upp</string>
 	<string name="eth_tx_cancel">Avbryt den här sändningen</string>
-	<string name="eth_copied">Kopierat.</string>
 	<string name="eth_receive_pill">Ta emot</string>
 	<string name="eth_receive_title">Ta emot på Ethereum</string>
 	<string name="eth_receive_address_label">Din adress</string>

@@ -455,10 +455,8 @@
 	<string name="wallet_send_failed">לא ניתן היה לשלוח את העסקה</string>
 	<string name="wallet_network_failed">לא ניתן להתחבר לרשת Bitcoin דרך Tor</string>
 	<string name="wallet_amount_invalid">הזינו סכום תקין</string>
-	<string name="wallet_pending">ממתין</string>
 	<string name="wallet_confirmations">%1$d אישורים</string>
 	<string name="wallet_received">התקבל</string>
-	<string name="wallet_sent_label">נשלח</string>
 	<string name="wallet_backup">הצגת ביטוי שחזור</string>
 	<string name="wallet_backup_title">ביטוי שחזור</string>
 	<string name="wallet_backup_warning">רשמו מילים אלו ושמרו אותן במצב לא מקוון. כל מי שרואה אותן יכול לקחת את הכספים שלכם.</string>
@@ -475,7 +473,6 @@
 	<string name="wallet_send_paste">הדבקה</string>
 	<string name="wallet_send_review">סקירה</string>
 	<string name="wallet_send_confirm_title">אישור שליחה</string>
-	<string name="wallet_send_amount_label">סכום</string>
 	<string name="wallet_send_total">סך הכול</string>
 	<string name="wallet_fee_economy_eta">~שעה</string>
 	<string name="wallet_fee_normal_eta">~30 דקות</string>
@@ -2040,7 +2037,6 @@
 	<string name="wallet_xmr_send_paste">הדבקה</string>
 	<string name="wallet_xmr_send_amount_label">סכום</string>
 	<string name="wallet_xmr_send_continue">המשך</string>
-	<string name="wallet_xmr_copied">הועתק</string>
 	<string name="wallet_xmr_spend_cache_incomplete">המצב הסרוק של הארנק אינו שלם. יש לבצע סריקה מחדש של הארנק מההגדרות שלו לפני השליחה.</string>
 	<string name="wallet_xmr_node_unreachable">לא ניתן היה להגיע לצומת Monero. יש לבדוק את החיבור ולנסות שוב.</string>
 	<string name="wallet_xmr_open_failed">לא ניתן היה לפתוח את הארנק. יש לנסות שוב.</string>
@@ -2082,20 +2078,13 @@
 	<string name="wallet_xmr_send_session_gone">הארנק ננעל. יש לנסות שוב.</string>
 	<string name="wallet_xmr_send_unresolved">מצב השליחה לא ידוע</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion בודק אם העסקה האחרונה הגיעה לרשת Monero. אי אפשר להתחיל תשלום נוסף עד שהדבר יתברר.</string>
-	<string name="wallet_xmr_tx_details">עסקה</string>
 	<string name="wallet_xmr_tx_direction">כיוון</string>
-	<string name="wallet_xmr_tx_received">התקבל</string>
-	<string name="wallet_xmr_tx_sent">נשלח</string>
 	<string name="wallet_xmr_tx_amount">סכום</string>
-	<string name="wallet_xmr_tx_state">מצב</string>
-	<string name="wallet_xmr_tx_state_pending">ממתין</string>
 	<string name="wallet_xmr_tx_state_confirmed">אושר</string>
 	<string name="wallet_xmr_tx_state_failed">נכשל</string>
 	<string name="wallet_xmr_tx_state_unresolved">לא ידוע: יש לבדוק את המצב</string>
 	<string name="wallet_xmr_tx_confirmations">אישורים</string>
-	<string name="wallet_xmr_tx_id">מזהה עסקה</string>
 	<string name="wallet_xmr_tx_date">תאריך</string>
-	<string name="wallet_xmr_tx_height">גובה בלוק</string>
 	<string name="wallet_xmr_tx_gone">העסקה הזו כבר אינה זמינה.</string>
 	<string name="wallet_xmr_send_quarantine">מצב השליחה הקודמת לא ידוע</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion עדיין בודק אם העסקה האחרונה שלך הגיעה לרשת Monero. אי אפשר ליצור תשלום נוסף עד שהדבר יתברר.</string>
@@ -2150,7 +2139,6 @@
 	<string name="wallet_xmr_restore_height_title">תאריך יצירת הארנק (רשות)</string>
 	<string name="wallet_xmr_restore_height_note">עוזר ל-Monero לסנכרן מהר יותר. יש לבחור תאריך או גובה בלוק מלפני שהארנק קיבל כספים לראשונה. אם זה לא ידוע, אפשר להשאיר ריק; סריקה מנקודה מוקדמת יותר בטוחה יותר מהחמצת עסקאות.</string>
 	<string name="wallet_xmr_restore_height_hint">גובה שחזור (רשות)</string>
-	<string name="wallet_tx_pending">ממתין</string>
 	<string name="wallet_show_recovery">הצגת ביטוי השחזור</string>
 	<string name="wallet_rename">שינוי שם</string>
 	<string name="wallet_xmr_settings_in_list">אפשר לפתוח את הגדרות הארנק מרשימת הארנקים.</string>
@@ -2245,11 +2233,9 @@
 	<string name="wallet_pin_saved">התעודה הוצמדה</string>
 	<string name="wallet_tx_detail_title">עסקה</string>
 	<string name="wallet_tx_amount_label">סכום</string>
-	<string name="wallet_tx_direction_label">סוג</string>
 	<string name="wallet_tx_status_label">מצב</string>
 	<string name="wallet_tx_block_label">בלוק</string>
 	<string name="wallet_tx_id_label">מזהה עסקה</string>
-	<string name="wallet_tx_copy_id">העתקת המזהה</string>
 	<string name="wallet_tx_id_copied">מזהה העסקה הועתק</string>
 	<string name="wallet_tx_mempool">צפייה ב-mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">לא נמצא דפדפן Tor. במקום זאת, מזהה העסקה הועתק.</string>
@@ -3619,7 +3605,6 @@
 	<string name="uw_btc_signing">חותם ושולח…</string>
 	<string name="uw_btc_send_uncertain_title">תוצאת השליחה לא ידועה</string>
 	<string name="uw_btc_send_failed_title">לא נשלח</string>
-	<string name="uw_btc_txid_copied">מזהה העסקה הועתק</string>
 	<string name="uw_btc_receive_pill">כתובת Bitcoin</string>
 	<string name="uw_btc_receive_kicker">הכתובת שלך</string>
 	<string name="uw_btc_receive_note">יש לתת לכל משלם כתובת חדשה כדי שהתשלומים שלהם לא יקושרו זה לזה.</string>

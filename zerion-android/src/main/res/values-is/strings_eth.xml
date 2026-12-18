@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Netið felldi niður</string>
 	<string name="eth_state_stuck">Fast</string>
 	<string name="eth_state_unclear">Ekki ljóst enn</string>
-	<string name="eth_tx_title">Millifærsla</string>
 	<string name="eth_tx_from">Frá</string>
 	<string name="eth_tx_to">Til</string>
-	<string name="eth_tx_hash">Auðkenni færslu</string>
-	<string name="eth_tx_block">Blokk %1$s</string>
 	<string name="eth_tx_stuck_note">Þessi sending bíður lengur en venjulega. Þú getur flýtt henni eða hætt við hana.</string>
 	<string name="eth_tx_possibly_note">Netið gæti verið með þessa sendingu. Ekki senda aftur. Veskið heldur áfram að athuga.</string>
-	<string name="eth_tx_copy_hash">Afrita auðkenni færslu</string>
 	<string name="eth_tx_speed_up">Flýta</string>
 	<string name="eth_tx_cancel">Hætta við þessa sendingu</string>
-	<string name="eth_copied">Afritað.</string>
 	<string name="eth_receive_pill">Taka á móti</string>
 	<string name="eth_receive_title">Taka á móti á Ethereum</string>
 	<string name="eth_receive_address_label">Vistfangið þitt</string>

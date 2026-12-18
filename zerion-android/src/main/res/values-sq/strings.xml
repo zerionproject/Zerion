@@ -519,10 +519,8 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wallet_send_failed">Transaksioni nuk u dërgua dot</string>
 	<string name="wallet_network_failed">Rrjeti Bitcoin nuk u arrit dot përmes Tor</string>
 	<string name="wallet_amount_invalid">Fut një shumë të vlefshme</string>
-	<string name="wallet_pending">Në pritje</string>
 	<string name="wallet_confirmations">%1$d konfirmime</string>
 	<string name="wallet_received">Marrë</string>
-	<string name="wallet_sent_label">Dërguar</string>
 	<string name="wallet_backup">Shfaq frazën e rikuperimit</string>
 	<string name="wallet_backup_title">Fraza e rikuperimit</string>
 	<string name="wallet_backup_warning">Shënoji këto fjalë dhe mbaji jashtë linje. Kushdo që i sheh mund të të marrë fondet.</string>
@@ -539,7 +537,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wallet_send_paste">Ngjit</string>
 	<string name="wallet_send_review">Shqyrto</string>
 	<string name="wallet_send_confirm_title">Konfirmo dërgimin</string>
-	<string name="wallet_send_amount_label">Shuma</string>
 	<string name="wallet_send_total">Totali</string>
 	<string name="wallet_fee_economy_eta">~1 orë</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -2032,7 +2029,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wallet_xmr_send_paste">Ngjit</string>
 	<string name="wallet_xmr_send_amount_label">Shuma</string>
 	<string name="wallet_xmr_send_continue">Vazhdo</string>
-	<string name="wallet_xmr_copied">U kopjua</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Gjendja e skanuar e portofolit është e paplotë. Riskano portofolin nga cilësimet e tij para se të dërgosh.</string>
 	<string name="wallet_xmr_node_unreachable">Nuk u arrit dot asnjë nyje Monero. Kontrollo lidhjen dhe provo sërish.</string>
 	<string name="wallet_xmr_open_failed">Portofoli nuk u hap dot. Provo sërish.</string>
@@ -2074,20 +2070,13 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wallet_xmr_send_session_gone">Portofoli u kyç. Provo sërish.</string>
 	<string name="wallet_xmr_send_unresolved">Gjendja e dërgimit është e pazgjidhur</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion-i po kontrollon nëse transaksioni i fundit arriti në rrjetin Monero. Nuk mund të nisësh një pagesë tjetër derisa kjo të zgjidhet.</string>
-	<string name="wallet_xmr_tx_details">Transaksioni</string>
 	<string name="wallet_xmr_tx_direction">Drejtimi</string>
-	<string name="wallet_xmr_tx_received">Marrë</string>
-	<string name="wallet_xmr_tx_sent">Dërguar</string>
 	<string name="wallet_xmr_tx_amount">Shuma</string>
-	<string name="wallet_xmr_tx_state">Gjendja</string>
-	<string name="wallet_xmr_tx_state_pending">Në pritje</string>
 	<string name="wallet_xmr_tx_state_confirmed">I konfirmuar</string>
 	<string name="wallet_xmr_tx_state_failed">Dështoi</string>
 	<string name="wallet_xmr_tx_state_unresolved">I pazgjidhur: kontrollo gjendjen</string>
 	<string name="wallet_xmr_tx_confirmations">Konfirmime</string>
-	<string name="wallet_xmr_tx_id">ID e transaksionit</string>
 	<string name="wallet_xmr_tx_date">Data</string>
-	<string name="wallet_xmr_tx_height">Lartësia e bllokut</string>
 	<string name="wallet_xmr_tx_gone">Ky transaksion nuk është më i disponueshëm.</string>
 	<string name="wallet_xmr_send_quarantine">Dërgimi i mëparshëm është i pazgjidhur</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion-i po kontrollon ende nëse transaksioni yt i fundit arriti në rrjetin Monero. Nuk mund të krijohet një pagesë tjetër derisa kjo të zgjidhet.</string>
@@ -2142,7 +2131,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wallet_xmr_restore_height_title">Data e krijimit të portofolit (opsionale)</string>
 	<string name="wallet_xmr_restore_height_note">Ndihmon Monero-n të sinkronizohet më shpejt. Zgjidh një datë ose lartësi blloku nga para se portofoli të merrte fonde për herë të parë. Nëse nuk e di, lëre të zbrazët; skanimi më mbrapa në kohë është më i sigurt se humbja e transaksioneve.</string>
 	<string name="wallet_xmr_restore_height_hint">Lartësia e rikthimit (opsionale)</string>
-	<string name="wallet_tx_pending">Në pritje</string>
 	<string name="wallet_show_recovery">Shfaq frazën e rikuperimit</string>
 	<string name="wallet_rename">Riemërto</string>
 	<string name="wallet_xmr_settings_in_list">Hap cilësimet e portofolit nga lista e portofolave.</string>
@@ -2237,11 +2225,9 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wallet_pin_saved">Certifikata u fiksua</string>
 	<string name="wallet_tx_detail_title">Transaksioni</string>
 	<string name="wallet_tx_amount_label">Shuma</string>
-	<string name="wallet_tx_direction_label">Lloji</string>
 	<string name="wallet_tx_status_label">Gjendja</string>
 	<string name="wallet_tx_block_label">Blloku</string>
 	<string name="wallet_tx_id_label">ID e transaksionit</string>
-	<string name="wallet_tx_copy_id">Kopjo ID-në</string>
 	<string name="wallet_tx_id_copied">ID-ja e transaksionit u kopjua</string>
 	<string name="wallet_tx_mempool">Shiko në mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Nuk u gjet asnjë shfletues Tor. Në vend të kësaj u kopjua ID-ja e transaksionit.</string>
@@ -3527,7 +3513,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="uw_btc_signing">Po nënshkruhet dhe po dërgohet…</string>
 	<string name="uw_btc_send_uncertain_title">Rezultati i dërgimit nuk dihet</string>
 	<string name="uw_btc_send_failed_title">Nuk u dërgua</string>
-	<string name="uw_btc_txid_copied">ID e transaksionit u kopjua</string>
 	<string name="uw_btc_receive_pill">Adresë Bitcoin</string>
 	<string name="uw_btc_receive_kicker">Adresa jote</string>
 	<string name="uw_btc_receive_note">Jepi çdo paguesi një adresë të re, që pagesat e tyre të mos lidhen me njëra-tjetrën.</string>

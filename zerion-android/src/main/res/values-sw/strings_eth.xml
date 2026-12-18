@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Imeachwa na mtandao</string>
 	<string name="eth_state_stuck">Imekwama</string>
 	<string name="eth_state_unclear">Bado haieleweki</string>
-	<string name="eth_tx_title">Uhamisho</string>
 	<string name="eth_tx_from">Kutoka</string>
 	<string name="eth_tx_to">Kwenda</string>
-	<string name="eth_tx_hash">Kitambulisho cha muamala</string>
-	<string name="eth_tx_block">Kitalu %1$s</string>
 	<string name="eth_tx_stuck_note">Utumaji huu unasubiri muda mrefu kuliko kawaida. Unaweza kuuharakisha au kuughairi.</string>
 	<string name="eth_tx_possibly_note">Huenda mtandao umepokea utumaji huu. Usitume tena. Pochi inaendelea kukagua.</string>
-	<string name="eth_tx_copy_hash">Nakili kitambulisho cha muamala</string>
 	<string name="eth_tx_speed_up">Harakisha</string>
 	<string name="eth_tx_cancel">Ghairi utumaji huu</string>
-	<string name="eth_copied">Imenakiliwa.</string>
 	<string name="eth_receive_pill">Pokea</string>
 	<string name="eth_receive_title">Pokea kwenye Ethereum</string>
 	<string name="eth_receive_address_label">Anwani yako</string>

@@ -511,10 +511,8 @@
 	<string name="wallet_send_failed">تراکنش ارسال نشد</string>
 	<string name="wallet_network_failed">دسترسی به شبکه Bitcoin از طریق Tor ممکن نشد</string>
 	<string name="wallet_amount_invalid">مبلغ معتبری وارد کنید</string>
-	<string name="wallet_pending">در انتظار</string>
 	<string name="wallet_confirmations">%1$d تأیید</string>
 	<string name="wallet_received">دریافت‌شده</string>
-	<string name="wallet_sent_label">ارسال‌شده</string>
 	<string name="wallet_backup">نمایش عبارت بازیابی</string>
 	<string name="wallet_backup_title">عبارت بازیابی</string>
 	<string name="wallet_backup_warning">این کلمات را یادداشت کنید و آفلاین نگه دارید. هر کسی که آن‌ها را ببیند می‌تواند دارایی شما را بردارد.</string>
@@ -531,7 +529,6 @@
 	<string name="wallet_send_paste">چسباندن</string>
 	<string name="wallet_send_review">بررسی</string>
 	<string name="wallet_send_confirm_title">تأیید ارسال</string>
-	<string name="wallet_send_amount_label">مبلغ</string>
 	<string name="wallet_send_total">مجموع</string>
 	<string name="wallet_fee_economy_eta">~۱ ساعت</string>
 	<string name="wallet_fee_normal_eta">~۳۰ دقیقه</string>
@@ -1926,7 +1923,6 @@
 	<string name="wallet_xmr_send_paste">چسباندن</string>
 	<string name="wallet_xmr_send_amount_label">مبلغ</string>
 	<string name="wallet_xmr_send_continue">ادامه</string>
-	<string name="wallet_xmr_copied">کپی شد</string>
 	<string name="wallet_xmr_spend_cache_incomplete">وضعیت اسکن‌شده کیف پول ناقص است. پیش از ارسال، از تنظیمات کیف پول، اسکن دوباره را اجرا کنید.</string>
 	<string name="wallet_xmr_node_unreachable">دسترسی به هیچ نود Monero ممکن نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.</string>
 	<string name="wallet_xmr_open_failed">باز کردن کیف پول ممکن نشد. لطفاً دوباره تلاش کنید.</string>
@@ -1968,20 +1964,13 @@
 	<string name="wallet_xmr_send_session_gone">کیف پول قفل شد. لطفاً دوباره تلاش کنید.</string>
 	<string name="wallet_xmr_send_unresolved">وضعیت ارسال نامشخص است</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion در حال بررسی این است که آیا آخرین تراکنش به شبکه Monero رسیده است یا نه. تا زمانی که این موضوع مشخص نشود، نمی‌توانید پرداخت دیگری را شروع کنید.</string>
-	<string name="wallet_xmr_tx_details">تراکنش</string>
 	<string name="wallet_xmr_tx_direction">جهت</string>
-	<string name="wallet_xmr_tx_received">دریافت‌شده</string>
-	<string name="wallet_xmr_tx_sent">ارسال‌شده</string>
 	<string name="wallet_xmr_tx_amount">مبلغ</string>
-	<string name="wallet_xmr_tx_state">وضعیت</string>
-	<string name="wallet_xmr_tx_state_pending">در انتظار</string>
 	<string name="wallet_xmr_tx_state_confirmed">تأییدشده</string>
 	<string name="wallet_xmr_tx_state_failed">ناموفق</string>
 	<string name="wallet_xmr_tx_state_unresolved">نامشخص: وضعیت را بررسی کنید</string>
 	<string name="wallet_xmr_tx_confirmations">تأییدها</string>
-	<string name="wallet_xmr_tx_id">شناسه تراکنش</string>
 	<string name="wallet_xmr_tx_date">تاریخ</string>
-	<string name="wallet_xmr_tx_height">ارتفاع بلاک</string>
 	<string name="wallet_xmr_tx_gone">این تراکنش دیگر در دسترس نیست.</string>
 	<string name="wallet_xmr_send_quarantine">ارسال قبلی نامشخص است</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion هنوز در حال بررسی این است که آیا آخرین تراکنش شما به شبکه Monero رسیده است یا نه. تا زمانی که این موضوع مشخص نشود، نمی‌توان پرداخت دیگری ایجاد کرد.</string>
@@ -2036,7 +2025,6 @@
 	<string name="wallet_xmr_restore_height_title">تاریخ ساخت کیف پول (اختیاری)</string>
 	<string name="wallet_xmr_restore_height_note">به همگام‌سازی سریع‌تر Monero کمک می‌کند. تاریخ یا ارتفاع بلاکی را انتخاب کنید که مربوط به پیش از اولین دریافت دارایی در این کیف پول باشد. اگر نمی‌دانید، خالی بگذارید؛ اسکن از زمانی عقب‌تر امن‌تر از جا انداختن تراکنش‌هاست.</string>
 	<string name="wallet_xmr_restore_height_hint">ارتفاع بازیابی (اختیاری)</string>
-	<string name="wallet_tx_pending">در انتظار</string>
 	<string name="wallet_show_recovery">نمایش عبارت بازیابی</string>
 	<string name="wallet_rename">تغییر نام</string>
 	<string name="wallet_xmr_settings_in_list">تنظیمات کیف پول را از فهرست کیف پول‌ها باز کنید.</string>
@@ -2131,11 +2119,9 @@
 	<string name="wallet_pin_saved">گواهی پین شد</string>
 	<string name="wallet_tx_detail_title">تراکنش</string>
 	<string name="wallet_tx_amount_label">مبلغ</string>
-	<string name="wallet_tx_direction_label">نوع</string>
 	<string name="wallet_tx_status_label">وضعیت</string>
 	<string name="wallet_tx_block_label">بلاک</string>
 	<string name="wallet_tx_id_label">شناسه تراکنش</string>
-	<string name="wallet_tx_copy_id">کپی شناسه</string>
 	<string name="wallet_tx_id_copied">شناسه تراکنش کپی شد</string>
 	<string name="wallet_tx_mempool">مشاهده در mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">مرورگر Tor پیدا نشد. به‌جای آن، شناسه تراکنش کپی شد.</string>
@@ -3530,7 +3516,6 @@
 	<string name="uw_btc_signing">در حال امضا و ارسال…</string>
 	<string name="uw_btc_send_uncertain_title">نتیجه ارسال معلوم نیست</string>
 	<string name="uw_btc_send_failed_title">ارسال نشد</string>
-	<string name="uw_btc_txid_copied">شناسه تراکنش کپی شد</string>
 	<string name="uw_btc_receive_pill">نشانی Bitcoin</string>
 	<string name="uw_btc_receive_kicker">نشانی شما</string>
 	<string name="uw_btc_receive_note">به هر پرداخت‌کننده یک نشانی جدید بدهید تا پرداخت‌های او به هم مرتبط نشوند.</string>

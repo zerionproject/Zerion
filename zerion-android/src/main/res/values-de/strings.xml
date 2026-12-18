@@ -1647,10 +1647,8 @@
 	<string name="wallet_send_failed">Die Transaktion konnte nicht gesendet werden</string>
 	<string name="wallet_network_failed">Das Bitcoin-Netzwerk konnte über Tor nicht erreicht werden</string>
 	<string name="wallet_amount_invalid">Gib einen gültigen Betrag ein</string>
-	<string name="wallet_pending">Ausstehend</string>
 	<string name="wallet_confirmations">%1$d Best.</string>
 	<string name="wallet_received">Empfangen</string>
-	<string name="wallet_sent_label">Gesendet</string>
 	<string name="wallet_backup">Wiederherstellungsphrase anzeigen</string>
 	<string name="wallet_backup_title">Wiederherstellungsphrase</string>
 	<string name="wallet_backup_warning">Notiere diese Wörter und bewahre sie offline auf. Wer sie sieht, kann dein Guthaben stehlen.</string>
@@ -1667,7 +1665,6 @@
 	<string name="wallet_send_paste">Einfügen</string>
 	<string name="wallet_send_review">Prüfen</string>
 	<string name="wallet_send_confirm_title">Senden bestätigen</string>
-	<string name="wallet_send_amount_label">Betrag</string>
 	<string name="wallet_send_total">Gesamt</string>
 	<string name="wallet_fee_economy_eta">~1 Stunde</string>
 	<string name="wallet_fee_normal_eta">~30 Min.</string>
@@ -1928,7 +1925,6 @@
 	<string name="wallet_xmr_send_paste">Einfügen</string>
 	<string name="wallet_xmr_send_amount_label">Betrag</string>
 	<string name="wallet_xmr_send_continue">Weiter</string>
-	<string name="wallet_xmr_copied">Kopiert</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Der gescannte Stand der Wallet ist unvollständig. Scanne die Wallet vor dem Senden über ihre Einstellungen neu.</string>
 	<string name="wallet_xmr_node_unreachable">Kein Monero-Knoten erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
 	<string name="wallet_xmr_open_failed">Die Wallet konnte nicht geöffnet werden. Bitte versuche es erneut.</string>
@@ -1970,20 +1966,13 @@
 	<string name="wallet_xmr_send_session_gone">Die Wallet wurde gesperrt. Bitte versuche es erneut.</string>
 	<string name="wallet_xmr_send_unresolved">Sendestatus ungeklärt</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion prüft, ob die letzte Transaktion das Monero-Netzwerk erreicht hat. Du kannst keine weitere Zahlung starten, bis dies geklärt ist.</string>
-	<string name="wallet_xmr_tx_details">Transaktion</string>
 	<string name="wallet_xmr_tx_direction">Richtung</string>
-	<string name="wallet_xmr_tx_received">Empfangen</string>
-	<string name="wallet_xmr_tx_sent">Gesendet</string>
 	<string name="wallet_xmr_tx_amount">Betrag</string>
-	<string name="wallet_xmr_tx_state">Status</string>
-	<string name="wallet_xmr_tx_state_pending">Ausstehend</string>
 	<string name="wallet_xmr_tx_state_confirmed">Bestätigt</string>
 	<string name="wallet_xmr_tx_state_failed">Fehlgeschlagen</string>
 	<string name="wallet_xmr_tx_state_unresolved">Ungeklärt: Status prüfen</string>
 	<string name="wallet_xmr_tx_confirmations">Bestätigungen</string>
-	<string name="wallet_xmr_tx_id">Transaktions-ID</string>
 	<string name="wallet_xmr_tx_date">Datum</string>
-	<string name="wallet_xmr_tx_height">Blockhöhe</string>
 	<string name="wallet_xmr_tx_gone">Diese Transaktion ist nicht mehr verfügbar.</string>
 	<string name="wallet_xmr_send_quarantine">Vorheriger Sendevorgang ungeklärt</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion prüft noch, ob deine letzte Transaktion das Monero-Netzwerk erreicht hat. Eine weitere Zahlung kann erst erstellt werden, wenn das geklärt ist.</string>
@@ -2038,7 +2027,6 @@
 	<string name="wallet_xmr_restore_height_title">Erstellungsdatum der Wallet (optional)</string>
 	<string name="wallet_xmr_restore_height_note">Hilft Monero, schneller zu synchronisieren. Wähle ein Datum oder eine Blockhöhe von vor dem ersten Geldeingang in der Wallet. Wenn du es nicht weißt, lass das Feld leer; weiter zurück zu scannen ist sicherer, als Transaktionen zu verpassen.</string>
 	<string name="wallet_xmr_restore_height_hint">Wiederherstellungshöhe (optional)</string>
-	<string name="wallet_tx_pending">Ausstehend</string>
 	<string name="wallet_show_recovery">Wiederherstellungsphrase anzeigen</string>
 	<string name="wallet_rename">Umbenennen</string>
 	<string name="wallet_xmr_settings_in_list">Öffne die Wallet-Einstellungen über die Wallet-Liste.</string>
@@ -2133,11 +2121,9 @@
 	<string name="wallet_pin_saved">Zertifikat gepinnt</string>
 	<string name="wallet_tx_detail_title">Transaktion</string>
 	<string name="wallet_tx_amount_label">Betrag</string>
-	<string name="wallet_tx_direction_label">Typ</string>
 	<string name="wallet_tx_status_label">Status</string>
 	<string name="wallet_tx_block_label">Block</string>
 	<string name="wallet_tx_id_label">Transaktions-ID</string>
-	<string name="wallet_tx_copy_id">ID kopieren</string>
 	<string name="wallet_tx_id_copied">Transaktions-ID kopiert</string>
 	<string name="wallet_tx_mempool">Auf mempool ansehen (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Kein Tor-Browser gefunden. Stattdessen wurde die Transaktions-ID kopiert.</string>
@@ -3536,7 +3522,6 @@
 	<string name="uw_btc_signing">Signieren und Senden…</string>
 	<string name="uw_btc_send_uncertain_title">Ergebnis des Sendens unbekannt</string>
 	<string name="uw_btc_send_failed_title">Nicht gesendet</string>
-	<string name="uw_btc_txid_copied">Transaktions-ID kopiert</string>
 	<string name="uw_btc_receive_pill">Bitcoin-Adresse</string>
 	<string name="uw_btc_receive_kicker">Deine Adresse</string>
 	<string name="uw_btc_receive_note">Gib jedem Zahlenden eine neue Adresse, damit seine Zahlungen nicht verknüpft werden.</string>

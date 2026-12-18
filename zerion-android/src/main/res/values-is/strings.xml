@@ -493,10 +493,8 @@
 	<string name="wallet_send_failed">Ekki var hægt að senda færsluna</string>
 	<string name="wallet_network_failed">Ekki tókst að ná í Bitcoin-netið um Tor</string>
 	<string name="wallet_amount_invalid">Sláðu inn gilda upphæð</string>
-	<string name="wallet_pending">Í bið</string>
 	<string name="wallet_confirmations">%1$d staðf.</string>
 	<string name="wallet_received">Móttekið</string>
-	<string name="wallet_sent_label">Sent</string>
 	<string name="wallet_backup">Sýna endurheimtarsetningu</string>
 	<string name="wallet_backup_title">Endurheimtarsetning</string>
 	<string name="wallet_backup_warning">Skrifaðu þessi orð niður og geymdu þau án nettengingar. Hver sem sér þau getur tekið fjármunina þína.</string>
@@ -513,7 +511,6 @@
 	<string name="wallet_send_paste">Líma</string>
 	<string name="wallet_send_review">Yfirfara</string>
 	<string name="wallet_send_confirm_title">Staðfesta sendingu</string>
-	<string name="wallet_send_amount_label">Upphæð</string>
 	<string name="wallet_send_total">Samtals</string>
 	<string name="wallet_fee_economy_eta">~1 klst.</string>
 	<string name="wallet_fee_normal_eta">~30 mín.</string>
@@ -2029,7 +2026,6 @@
 	<string name="wallet_xmr_send_paste">Líma</string>
 	<string name="wallet_xmr_send_amount_label">Upphæð</string>
 	<string name="wallet_xmr_send_continue">Halda áfram</string>
-	<string name="wallet_xmr_copied">Afritað</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Skannað ástand veskisins er ófullkomið. Skannaðu veskið aftur í stillingum þess áður en þú sendir.</string>
 	<string name="wallet_xmr_node_unreachable">Ekki náðist í Monero-þjón. Athugaðu tenginguna og reyndu aftur.</string>
 	<string name="wallet_xmr_open_failed">Ekki tókst að opna veskið. Reyndu aftur.</string>
@@ -2071,20 +2067,13 @@
 	<string name="wallet_xmr_send_session_gone">Veskið læstist. Reyndu aftur.</string>
 	<string name="wallet_xmr_send_unresolved">Staða sendingar óljós</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion er að athuga hvort síðasta færslan hafi náð til Monero-netsins. Þú getur ekki hafið aðra greiðslu fyrr en þetta hefur skýrst.</string>
-	<string name="wallet_xmr_tx_details">Færsla</string>
 	<string name="wallet_xmr_tx_direction">Stefna</string>
-	<string name="wallet_xmr_tx_received">Móttekið</string>
-	<string name="wallet_xmr_tx_sent">Sent</string>
 	<string name="wallet_xmr_tx_amount">Upphæð</string>
-	<string name="wallet_xmr_tx_state">Staða</string>
-	<string name="wallet_xmr_tx_state_pending">Í bið</string>
 	<string name="wallet_xmr_tx_state_confirmed">Staðfest</string>
 	<string name="wallet_xmr_tx_state_failed">Mistókst</string>
 	<string name="wallet_xmr_tx_state_unresolved">Óljóst: athugaðu stöðuna</string>
 	<string name="wallet_xmr_tx_confirmations">Staðfestingar</string>
-	<string name="wallet_xmr_tx_id">Auðkenni færslu</string>
 	<string name="wallet_xmr_tx_date">Dagsetning</string>
-	<string name="wallet_xmr_tx_height">Blokkarhæð</string>
 	<string name="wallet_xmr_tx_gone">Þessi færsla er ekki lengur tiltæk.</string>
 	<string name="wallet_xmr_send_quarantine">Staða fyrri sendingar óljós</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion er enn að athuga hvort síðasta færslan þín hafi náð til Monero-netsins. Ekki er hægt að stofna aðra greiðslu fyrr en það hefur skýrst.</string>
@@ -2139,7 +2128,6 @@
 	<string name="wallet_xmr_restore_height_title">Stofndagur veskis (valfrjálst)</string>
 	<string name="wallet_xmr_restore_height_note">Hjálpar Monero að samstilla hraðar. Veldu dagsetningu eða blokkarhæð frá því áður en veskið tók fyrst á móti fjármunum. Ef þú veist það ekki skaltu skilja reitinn eftir auðan; það er öruggara að skanna lengra aftur en að missa af færslum.</string>
 	<string name="wallet_xmr_restore_height_hint">Endurheimtarhæð (valfrjálst)</string>
-	<string name="wallet_tx_pending">Í bið</string>
 	<string name="wallet_show_recovery">Sýna endurheimtarsetningu</string>
 	<string name="wallet_rename">Endurnefna</string>
 	<string name="wallet_xmr_settings_in_list">Opnaðu stillingar veskisins úr listanum yfir veski.</string>
@@ -2234,11 +2222,9 @@
 	<string name="wallet_pin_saved">Skilríki fest</string>
 	<string name="wallet_tx_detail_title">Færsla</string>
 	<string name="wallet_tx_amount_label">Upphæð</string>
-	<string name="wallet_tx_direction_label">Tegund</string>
 	<string name="wallet_tx_status_label">Staða</string>
 	<string name="wallet_tx_block_label">Blokk</string>
 	<string name="wallet_tx_id_label">Auðkenni færslu</string>
-	<string name="wallet_tx_copy_id">Afrita auðkenni</string>
 	<string name="wallet_tx_id_copied">Auðkenni færslu afritað</string>
 	<string name="wallet_tx_mempool">Skoða á mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Enginn Tor-vafri fannst. Auðkenni færslunnar var afritað í staðinn.</string>
@@ -3524,7 +3510,6 @@
 	<string name="uw_btc_signing">Undirrita og sendi…</string>
 	<string name="uw_btc_send_uncertain_title">Niðurstaða sendingar óþekkt</string>
 	<string name="uw_btc_send_failed_title">Ekki sent</string>
-	<string name="uw_btc_txid_copied">Auðkenni færslu afritað</string>
 	<string name="uw_btc_receive_pill">Bitcoin-vistfang</string>
 	<string name="uw_btc_receive_kicker">Vistfangið þitt</string>
 	<string name="uw_btc_receive_note">Gefðu hverjum greiðanda nýtt vistfang svo greiðslur þeirra tengist ekki.</string>

@@ -1660,10 +1660,8 @@
 	<string name="wallet_send_failed">Не удалось отправить транзакцию</string>
 	<string name="wallet_network_failed">Не удалось подключиться к сети Bitcoin через Tor</string>
 	<string name="wallet_amount_invalid">Введите корректную сумму</string>
-	<string name="wallet_pending">В обработке</string>
 	<string name="wallet_confirmations">%1$d подтв.</string>
 	<string name="wallet_received">Получено</string>
-	<string name="wallet_sent_label">Отправлено</string>
 	<string name="wallet_backup">Показать секретную фразу</string>
 	<string name="wallet_backup_title">Секретная фраза</string>
 	<string name="wallet_backup_warning">Запишите эти слова и храните их офлайн. Любой, кто их увидит, сможет забрать ваши средства.</string>
@@ -1680,7 +1678,6 @@
 	<string name="wallet_send_paste">Вставить</string>
 	<string name="wallet_send_review">Проверить</string>
 	<string name="wallet_send_confirm_title">Подтвердите отправку</string>
-	<string name="wallet_send_amount_label">Сумма</string>
 	<string name="wallet_send_total">Итого</string>
 	<string name="wallet_fee_economy_eta">~1 час</string>
 	<string name="wallet_fee_normal_eta">~30 мин</string>
@@ -1955,7 +1952,6 @@
 	<string name="wallet_xmr_send_paste">Вставить</string>
 	<string name="wallet_xmr_send_amount_label">Сумма</string>
 	<string name="wallet_xmr_send_continue">Продолжить</string>
-	<string name="wallet_xmr_copied">Скопировано</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Данные сканирования кошелька неполные. Перед отправкой выполните повторное сканирование кошелька в его настройках.</string>
 	<string name="wallet_xmr_node_unreachable">Не удалось связаться с узлом Monero. Проверьте подключение и повторите попытку.</string>
 	<string name="wallet_xmr_open_failed">Не удалось открыть кошелёк. Пожалуйста, повторите попытку.</string>
@@ -1997,20 +1993,13 @@
 	<string name="wallet_xmr_send_session_gone">Кошелёк был заблокирован. Пожалуйста, повторите попытку.</string>
 	<string name="wallet_xmr_send_unresolved">Статус отправки не определён</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion проверяет, дошла ли последняя транзакция до сети Monero. Вы не сможете начать новый платёж, пока это не выяснится.</string>
-	<string name="wallet_xmr_tx_details">Транзакция</string>
 	<string name="wallet_xmr_tx_direction">Направление</string>
-	<string name="wallet_xmr_tx_received">Получено</string>
-	<string name="wallet_xmr_tx_sent">Отправлено</string>
 	<string name="wallet_xmr_tx_amount">Сумма</string>
-	<string name="wallet_xmr_tx_state">Статус</string>
-	<string name="wallet_xmr_tx_state_pending">В ожидании</string>
 	<string name="wallet_xmr_tx_state_confirmed">Подтверждено</string>
 	<string name="wallet_xmr_tx_state_failed">Сбой</string>
 	<string name="wallet_xmr_tx_state_unresolved">Не определено: проверьте статус</string>
 	<string name="wallet_xmr_tx_confirmations">Подтверждения</string>
-	<string name="wallet_xmr_tx_id">ID транзакции</string>
 	<string name="wallet_xmr_tx_date">Дата</string>
-	<string name="wallet_xmr_tx_height">Высота блока</string>
 	<string name="wallet_xmr_tx_gone">Эта транзакция больше недоступна.</string>
 	<string name="wallet_xmr_send_quarantine">Статус предыдущей отправки не определён</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion всё ещё проверяет, дошла ли ваша последняя транзакция до сети Monero. Новый платёж нельзя создать, пока это не выяснится.</string>
@@ -2065,7 +2054,6 @@
 	<string name="wallet_xmr_restore_height_title">Дата создания кошелька (необязательно)</string>
 	<string name="wallet_xmr_restore_height_note">Помогает Monero синхронизироваться быстрее. Выберите дату или высоту блока до того, как на кошелёк впервые поступили средства. Если не знаете, оставьте поле пустым: сканировать с более раннего момента безопаснее, чем пропустить транзакции.</string>
 	<string name="wallet_xmr_restore_height_hint">Высота восстановления (необязательно)</string>
-	<string name="wallet_tx_pending">В ожидании</string>
 	<string name="wallet_show_recovery">Показать секретную фразу</string>
 	<string name="wallet_rename">Переименовать</string>
 	<string name="wallet_xmr_settings_in_list">Настройки кошелька открываются из списка кошельков.</string>
@@ -2160,11 +2148,9 @@
 	<string name="wallet_pin_saved">Сертификат закреплён</string>
 	<string name="wallet_tx_detail_title">Транзакция</string>
 	<string name="wallet_tx_amount_label">Сумма</string>
-	<string name="wallet_tx_direction_label">Тип</string>
 	<string name="wallet_tx_status_label">Статус</string>
 	<string name="wallet_tx_block_label">Блок</string>
 	<string name="wallet_tx_id_label">ID транзакции</string>
-	<string name="wallet_tx_copy_id">Копировать ID</string>
 	<string name="wallet_tx_id_copied">ID транзакции скопирован</string>
 	<string name="wallet_tx_mempool">Посмотреть в mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Браузер Tor не найден. Вместо этого скопирован ID транзакции.</string>
@@ -3675,7 +3661,6 @@
 	<string name="uw_btc_signing">Подписание и отправка…</string>
 	<string name="uw_btc_send_uncertain_title">Результат отправки неизвестен</string>
 	<string name="uw_btc_send_failed_title">Не отправлено</string>
-	<string name="uw_btc_txid_copied">ID транзакции скопирован</string>
 	<string name="uw_btc_receive_pill">Адрес Bitcoin</string>
 	<string name="uw_btc_receive_kicker">Ваш адрес</string>
 	<string name="uw_btc_receive_note">Давайте каждому плательщику новый адрес, чтобы их платежи не были связаны между собой.</string>

@@ -527,10 +527,8 @@
 	<string name="wallet_send_failed">Tranzacția nu a putut fi trimisă</string>
 	<string name="wallet_network_failed">Rețeaua Bitcoin nu a putut fi accesată prin Tor</string>
 	<string name="wallet_amount_invalid">Introdu o sumă validă</string>
-	<string name="wallet_pending">În așteptare</string>
 	<string name="wallet_confirmations">%1$d conf</string>
 	<string name="wallet_received">Primit</string>
-	<string name="wallet_sent_label">Trimis</string>
 	<string name="wallet_backup">Afișează fraza de recuperare</string>
 	<string name="wallet_backup_title">Fraza de recuperare</string>
 	<string name="wallet_backup_warning">Notează aceste cuvinte și păstrează-le offline. Oricine le vede îți poate lua fondurile.</string>
@@ -547,7 +545,6 @@
 	<string name="wallet_send_paste">Lipește</string>
 	<string name="wallet_send_review">Verifică</string>
 	<string name="wallet_send_confirm_title">Confirmă trimiterea</string>
-	<string name="wallet_send_amount_label">Sumă</string>
 	<string name="wallet_send_total">Total</string>
 	<string name="wallet_fee_economy_eta">~1 oră</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -2049,7 +2046,6 @@
 	<string name="wallet_xmr_send_paste">Lipiți</string>
 	<string name="wallet_xmr_send_amount_label">Sumă</string>
 	<string name="wallet_xmr_send_continue">Continuați</string>
-	<string name="wallet_xmr_copied">Copiat</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Starea scanată a portofelului este incompletă. Rescanați portofelul din setările acestuia înainte de a trimite.</string>
 	<string name="wallet_xmr_node_unreachable">Nu s-a putut accesa niciun nod Monero. Verificați conexiunea și încercați din nou.</string>
 	<string name="wallet_xmr_open_failed">Portofelul nu a putut fi deschis. Încercați din nou.</string>
@@ -2091,20 +2087,13 @@
 	<string name="wallet_xmr_send_session_gone">Portofelul a fost blocat. Încercați din nou.</string>
 	<string name="wallet_xmr_send_unresolved">Starea trimiterii este nerezolvată</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion verifică dacă ultima tranzacție a ajuns în rețeaua Monero. Nu puteți iniția o altă plată până când acest lucru nu este rezolvat.</string>
-	<string name="wallet_xmr_tx_details">Tranzacție</string>
 	<string name="wallet_xmr_tx_direction">Direcție</string>
-	<string name="wallet_xmr_tx_received">Primit</string>
-	<string name="wallet_xmr_tx_sent">Trimis</string>
 	<string name="wallet_xmr_tx_amount">Sumă</string>
-	<string name="wallet_xmr_tx_state">Stare</string>
-	<string name="wallet_xmr_tx_state_pending">În așteptare</string>
 	<string name="wallet_xmr_tx_state_confirmed">Confirmată</string>
 	<string name="wallet_xmr_tx_state_failed">Eșuată</string>
 	<string name="wallet_xmr_tx_state_unresolved">Nerezolvată: verificați starea</string>
 	<string name="wallet_xmr_tx_confirmations">Confirmări</string>
-	<string name="wallet_xmr_tx_id">ID tranzacție</string>
 	<string name="wallet_xmr_tx_date">Dată</string>
-	<string name="wallet_xmr_tx_height">Înălțimea blocului</string>
 	<string name="wallet_xmr_tx_gone">Această tranzacție nu mai este disponibilă.</string>
 	<string name="wallet_xmr_send_quarantine">Trimiterea anterioară este nerezolvată</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion încă verifică dacă ultima dvs. tranzacție a ajuns în rețeaua Monero. Nu se poate crea o altă plată până când acest lucru nu este rezolvat.</string>
@@ -2159,7 +2148,6 @@
 	<string name="wallet_xmr_restore_height_title">Data creării portofelului (opțional)</string>
 	<string name="wallet_xmr_restore_height_note">Ajută Monero să se sincronizeze mai rapid. Alegeți o dată sau o înălțime de bloc dinainte ca portofelul să primească fonduri pentru prima dată. Dacă nu o știți, lăsați câmpul gol; o scanare care începe mai devreme este mai sigură decât ratarea unor tranzacții.</string>
 	<string name="wallet_xmr_restore_height_hint">Înălțime de restaurare (opțional)</string>
-	<string name="wallet_tx_pending">În așteptare</string>
 	<string name="wallet_show_recovery">Afișați fraza de recuperare</string>
 	<string name="wallet_rename">Redenumiți</string>
 	<string name="wallet_xmr_settings_in_list">Deschideți setările portofelului din lista de portofele.</string>
@@ -2254,11 +2242,9 @@
 	<string name="wallet_pin_saved">Certificat fixat</string>
 	<string name="wallet_tx_detail_title">Tranzacție</string>
 	<string name="wallet_tx_amount_label">Sumă</string>
-	<string name="wallet_tx_direction_label">Tip</string>
 	<string name="wallet_tx_status_label">Stare</string>
 	<string name="wallet_tx_block_label">Bloc</string>
 	<string name="wallet_tx_id_label">ID tranzacție</string>
-	<string name="wallet_tx_copy_id">Copiați ID-ul</string>
 	<string name="wallet_tx_id_copied">ID-ul tranzacției a fost copiat</string>
 	<string name="wallet_tx_mempool">Vedeți pe mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Nu s-a găsit niciun browser Tor. În schimb, ID-ul tranzacției a fost copiat.</string>
@@ -3598,7 +3584,6 @@
 	<string name="uw_btc_signing">Se semnează și se trimite…</string>
 	<string name="uw_btc_send_uncertain_title">Rezultatul trimiterii este necunoscut</string>
 	<string name="uw_btc_send_failed_title">Netrimis</string>
-	<string name="uw_btc_txid_copied">ID-ul tranzacției a fost copiat</string>
 	<string name="uw_btc_receive_pill">Adresă Bitcoin</string>
 	<string name="uw_btc_receive_kicker">Adresa dvs.</string>
 	<string name="uw_btc_receive_note">Dați fiecărui plătitor o adresă nouă, ca plățile lor să nu fie legate între ele.</string>

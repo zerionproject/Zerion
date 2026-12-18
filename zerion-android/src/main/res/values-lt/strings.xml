@@ -536,10 +536,8 @@
 	<string name="wallet_send_failed">Operacijos išsiųsti nepavyko</string>
 	<string name="wallet_network_failed">Nepavyko pasiekti Bitcoin tinklo per Tor</string>
 	<string name="wallet_amount_invalid">Įveskite tinkamą sumą</string>
-	<string name="wallet_pending">Vykdoma</string>
 	<string name="wallet_confirmations">%1$d patv.</string>
 	<string name="wallet_received">Gauta</string>
-	<string name="wallet_sent_label">Išsiųsta</string>
 	<string name="wallet_backup">Rodyti atkūrimo frazę</string>
 	<string name="wallet_backup_title">Atkūrimo frazė</string>
 	<string name="wallet_backup_warning">Užsirašykite šiuos žodžius ir laikykite juos neprisijungę. Kiekvienas, kas juos pamatys, gali pasiimti jūsų lėšas.</string>
@@ -556,7 +554,6 @@
 	<string name="wallet_send_paste">Įklijuoti</string>
 	<string name="wallet_send_review">Peržiūrėti</string>
 	<string name="wallet_send_confirm_title">Patvirtinti siuntimą</string>
-	<string name="wallet_send_amount_label">Suma</string>
 	<string name="wallet_send_total">Iš viso</string>
 	<string name="wallet_fee_economy_eta">~1 valanda</string>
 	<string name="wallet_fee_normal_eta">~30 min.</string>
@@ -2067,7 +2064,6 @@
 	<string name="wallet_xmr_send_paste">Įklijuoti</string>
 	<string name="wallet_xmr_send_amount_label">Suma</string>
 	<string name="wallet_xmr_send_continue">Tęsti</string>
-	<string name="wallet_xmr_copied">Nukopijuota</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Piniginės nuskaitymo būsena nepilna. Prieš siųsdami, nuskaitykite piniginę iš naujo jos nustatymuose.</string>
 	<string name="wallet_xmr_node_unreachable">Nepavyko pasiekti Monero mazgo. Patikrinkite ryšį ir bandykite dar kartą.</string>
 	<string name="wallet_xmr_open_failed">Nepavyko atidaryti piniginės. Bandykite dar kartą.</string>
@@ -2109,20 +2105,13 @@
 	<string name="wallet_xmr_send_session_gone">Piniginė buvo užrakinta. Bandykite dar kartą.</string>
 	<string name="wallet_xmr_send_unresolved">Siuntimo būsena neaiški</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion tikrina, ar paskutinė operacija pasiekė Monero tinklą. Kol tai nebus išsiaiškinta, naujo mokėjimo pradėti negalėsite.</string>
-	<string name="wallet_xmr_tx_details">Operacija</string>
 	<string name="wallet_xmr_tx_direction">Kryptis</string>
-	<string name="wallet_xmr_tx_received">Gauta</string>
-	<string name="wallet_xmr_tx_sent">Išsiųsta</string>
 	<string name="wallet_xmr_tx_amount">Suma</string>
-	<string name="wallet_xmr_tx_state">Būsena</string>
-	<string name="wallet_xmr_tx_state_pending">Vykdoma</string>
 	<string name="wallet_xmr_tx_state_confirmed">Patvirtinta</string>
 	<string name="wallet_xmr_tx_state_failed">Nepavyko</string>
 	<string name="wallet_xmr_tx_state_unresolved">Neaišku: patikrinkite būseną</string>
 	<string name="wallet_xmr_tx_confirmations">Patvirtinimai</string>
-	<string name="wallet_xmr_tx_id">Operacijos ID</string>
 	<string name="wallet_xmr_tx_date">Data</string>
-	<string name="wallet_xmr_tx_height">Bloko aukštis</string>
 	<string name="wallet_xmr_tx_gone">Ši operacija nebeprieinama.</string>
 	<string name="wallet_xmr_send_quarantine">Ankstesnio siuntimo būsena neaiški</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion vis dar tikrina, ar jūsų paskutinė operacija pasiekė Monero tinklą. Kol tai nebus išsiaiškinta, naujo mokėjimo sukurti negalima.</string>
@@ -2177,7 +2166,6 @@
 	<string name="wallet_xmr_restore_height_title">Piniginės sukūrimo data (neprivaloma)</string>
 	<string name="wallet_xmr_restore_height_note">Padeda Monero sinchronizuoti greičiau. Pasirinkite datą arba bloko aukštį iš laikotarpio prieš tai, kai piniginė pirmą kartą gavo lėšų. Jei nežinote, palikite tuščią; nuskaityti nuo ankstesnio taško saugiau nei praleisti operacijas.</string>
 	<string name="wallet_xmr_restore_height_hint">Atkūrimo aukštis (neprivaloma)</string>
-	<string name="wallet_tx_pending">Vykdoma</string>
 	<string name="wallet_show_recovery">Rodyti atkūrimo frazę</string>
 	<string name="wallet_rename">Pervadinti</string>
 	<string name="wallet_xmr_settings_in_list">Piniginės nustatymus atidarykite iš piniginių sąrašo.</string>
@@ -2272,11 +2260,9 @@
 	<string name="wallet_pin_saved">Sertifikatas prisegtas</string>
 	<string name="wallet_tx_detail_title">Operacija</string>
 	<string name="wallet_tx_amount_label">Suma</string>
-	<string name="wallet_tx_direction_label">Tipas</string>
 	<string name="wallet_tx_status_label">Būsena</string>
 	<string name="wallet_tx_block_label">Blokas</string>
 	<string name="wallet_tx_id_label">Operacijos ID</string>
-	<string name="wallet_tx_copy_id">Kopijuoti ID</string>
 	<string name="wallet_tx_id_copied">Operacijos ID nukopijuotas</string>
 	<string name="wallet_tx_mempool">Peržiūrėti mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Tor naršyklė nerasta. Vietoj to nukopijuotas operacijos ID.</string>
@@ -3670,7 +3656,6 @@
 	<string name="uw_btc_signing">Pasirašoma ir siunčiama…</string>
 	<string name="uw_btc_send_uncertain_title">Siuntimo rezultatas nežinomas</string>
 	<string name="uw_btc_send_failed_title">Neišsiųsta</string>
-	<string name="uw_btc_txid_copied">Operacijos ID nukopijuotas</string>
 	<string name="uw_btc_receive_pill">Bitcoin adresas</string>
 	<string name="uw_btc_receive_kicker">Jūsų adresas</string>
 	<string name="uw_btc_receive_note">Kiekvienam mokėtojui duokite naują adresą, kad jų mokėjimai nebūtų susieti.</string>

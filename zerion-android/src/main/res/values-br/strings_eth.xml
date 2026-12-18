@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Dilezet gant ar rouedad</string>
 	<string name="eth_state_stuck">Chomet a-sav</string>
 	<string name="eth_state_unclear">N\'eo ket sklaer c\'hoazh</string>
-	<string name="eth_tx_title">Treuzkas</string>
 	<string name="eth_tx_from">Digant</string>
 	<string name="eth_tx_to">Da</string>
-	<string name="eth_tx_hash">ID an dreuzgwerzh</string>
-	<string name="eth_tx_block">Bloc\'h %1$s</string>
 	<string name="eth_tx_stuck_note">Ar gasadenn-mañ a c\'hortoz pelloc\'h eget boaz. Gallout a rit he buanaat pe he nullañ.</string>
 	<string name="eth_tx_possibly_note">Marteze emañ ar gasadenn-mañ gant ar rouedad. Na gasit ket en-dro. Ar yalc\'h a gendalc\'h da wiriañ.</string>
-	<string name="eth_tx_copy_hash">Eilañ ID an dreuzgwerzh</string>
 	<string name="eth_tx_speed_up">Buanaat</string>
 	<string name="eth_tx_cancel">Nullañ ar gasadenn-mañ</string>
-	<string name="eth_copied">Eilet.</string>
 	<string name="eth_receive_pill">Degemer</string>
 	<string name="eth_receive_title">Degemer war Ethereum</string>
 	<string name="eth_receive_address_label">Ho chomlec\'h</string>

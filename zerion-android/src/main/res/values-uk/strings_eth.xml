@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Відкинуто мережею</string>
 	<string name="eth_state_stuck">Застрягло</string>
 	<string name="eth_state_unclear">Ще неясно</string>
-	<string name="eth_tx_title">Переказ</string>
 	<string name="eth_tx_from">Від</string>
 	<string name="eth_tx_to">Кому</string>
-	<string name="eth_tx_hash">ID транзакції</string>
-	<string name="eth_tx_block">Блок %1$s</string>
 	<string name="eth_tx_stuck_note">Це надсилання очікує довше, ніж зазвичай. Ви можете прискорити або скасувати його.</string>
 	<string name="eth_tx_possibly_note">Можливо, мережа вже отримала це надсилання. Не надсилайте ще раз. Гаманець продовжує перевіряти.</string>
-	<string name="eth_tx_copy_hash">Копіювати ID транзакції</string>
 	<string name="eth_tx_speed_up">Прискорити</string>
 	<string name="eth_tx_cancel">Скасувати це надсилання</string>
-	<string name="eth_copied">Скопійовано.</string>
 	<string name="eth_receive_pill">Отримати</string>
 	<string name="eth_receive_title">Отримати в Ethereum</string>
 	<string name="eth_receive_address_label">Ваша адреса</string>

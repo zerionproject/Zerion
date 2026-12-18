@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Отфрлено од мрежата</string>
 	<string name="eth_state_stuck">Заглавено</string>
 	<string name="eth_state_unclear">Сè уште не е јасно</string>
-	<string name="eth_tx_title">Пренос</string>
 	<string name="eth_tx_from">Од</string>
 	<string name="eth_tx_to">До</string>
-	<string name="eth_tx_hash">ID на трансакцијата</string>
-	<string name="eth_tx_block">Блок %1$s</string>
 	<string name="eth_tx_stuck_note">Ова испраќање чека подолго од вообичаено. Можеш да го забрзаш или откажеш.</string>
 	<string name="eth_tx_possibly_note">Мрежата можеби го има ова испраќање. Не испраќај повторно. Паричникот продолжува да проверува.</string>
-	<string name="eth_tx_copy_hash">Копирај ID на трансакцијата</string>
 	<string name="eth_tx_speed_up">Забрзај</string>
 	<string name="eth_tx_cancel">Откажи го ова испраќање</string>
-	<string name="eth_copied">Копирано.</string>
 	<string name="eth_receive_pill">Прими</string>
 	<string name="eth_receive_title">Прими на Ethereum</string>
 	<string name="eth_receive_address_label">Твојата адреса</string>

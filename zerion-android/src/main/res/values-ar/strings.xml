@@ -1680,10 +1680,8 @@
 	<string name="wallet_send_failed">تعذّر إرسال المعاملة</string>
 	<string name="wallet_network_failed">تعذّر الوصول إلى شبكة Bitcoin عبر Tor</string>
 	<string name="wallet_amount_invalid">أدخل مبلغًا صالحًا</string>
-	<string name="wallet_pending">قيد الانتظار</string>
 	<string name="wallet_confirmations">%1$d تأكيد</string>
 	<string name="wallet_received">مستلَم</string>
-	<string name="wallet_sent_label">مُرسَل</string>
 	<string name="wallet_backup">إظهار عبارة الاسترداد</string>
 	<string name="wallet_backup_title">عبارة الاسترداد</string>
 	<string name="wallet_backup_warning">دوّن هذه الكلمات واحتفظ بها دون اتصال بالإنترنت. أي شخص يراها يمكنه الاستيلاء على أموالك.</string>
@@ -1700,7 +1698,6 @@
 	<string name="wallet_send_paste">لصق</string>
 	<string name="wallet_send_review">مراجعة</string>
 	<string name="wallet_send_confirm_title">تأكيد الإرسال</string>
-	<string name="wallet_send_amount_label">المبلغ</string>
 	<string name="wallet_send_total">الإجمالي</string>
 	<string name="wallet_fee_economy_eta">~ ساعة واحدة</string>
 	<string name="wallet_fee_normal_eta">~ 30 دقيقة</string>
@@ -1989,7 +1986,6 @@
 	<string name="wallet_xmr_send_paste">لصق</string>
 	<string name="wallet_xmr_send_amount_label">المبلغ</string>
 	<string name="wallet_xmr_send_continue">متابعة</string>
-	<string name="wallet_xmr_copied">تم النسخ</string>
 	<string name="wallet_xmr_spend_cache_incomplete">حالة الفحص في المحفظة غير مكتملة. أعد فحص المحفظة من إعداداتها قبل الإرسال.</string>
 	<string name="wallet_xmr_node_unreachable">تعذّر الوصول إلى عقدة Monero. تحقق من اتصالك وحاول مرة أخرى.</string>
 	<string name="wallet_xmr_open_failed">تعذّر فتح المحفظة. يرجى المحاولة مرة أخرى.</string>
@@ -2031,20 +2027,13 @@
 	<string name="wallet_xmr_send_session_gone">تم قفل المحفظة. يرجى المحاولة مرة أخرى.</string>
 	<string name="wallet_xmr_send_unresolved">حالة الإرسال غير محسومة</string>
 	<string name="wallet_xmr_send_unresolved_body">يتحقق Zerion مما إذا كانت المعاملة الأخيرة قد وصلت إلى شبكة Monero. لا يمكنك بدء دفعة أخرى حتى يُحسم ذلك.</string>
-	<string name="wallet_xmr_tx_details">المعاملة</string>
 	<string name="wallet_xmr_tx_direction">الاتجاه</string>
-	<string name="wallet_xmr_tx_received">مستلَم</string>
-	<string name="wallet_xmr_tx_sent">مُرسَل</string>
 	<string name="wallet_xmr_tx_amount">المبلغ</string>
-	<string name="wallet_xmr_tx_state">الحالة</string>
-	<string name="wallet_xmr_tx_state_pending">قيد الانتظار</string>
 	<string name="wallet_xmr_tx_state_confirmed">مؤكَّدة</string>
 	<string name="wallet_xmr_tx_state_failed">فشلت</string>
 	<string name="wallet_xmr_tx_state_unresolved">غير محسومة: تحقق من الحالة</string>
 	<string name="wallet_xmr_tx_confirmations">التأكيدات</string>
-	<string name="wallet_xmr_tx_id">معرّف المعاملة</string>
 	<string name="wallet_xmr_tx_date">التاريخ</string>
-	<string name="wallet_xmr_tx_height">ارتفاع الكتلة</string>
 	<string name="wallet_xmr_tx_gone">لم تعد هذه المعاملة متاحة.</string>
 	<string name="wallet_xmr_send_quarantine">الإرسال السابق غير محسوم</string>
 	<string name="wallet_xmr_send_quarantine_body">لا يزال Zerion يتحقق مما إذا كانت معاملتك الأخيرة قد وصلت إلى شبكة Monero. لا يمكن إنشاء دفعة أخرى حتى يُحسم ذلك.</string>
@@ -2099,7 +2088,6 @@
 	<string name="wallet_xmr_restore_height_title">تاريخ إنشاء المحفظة (اختياري)</string>
 	<string name="wallet_xmr_restore_height_note">يساعد Monero على المزامنة بشكل أسرع. اختر تاريخًا أو ارتفاع كتلة يسبق أول مرة استلمت فيها المحفظة أموالًا. إذا لم تكن تعرفه، فاتركه فارغًا؛ الفحص من نقطة أبعد أكثر أمانًا من تفويت معاملات.</string>
 	<string name="wallet_xmr_restore_height_hint">ارتفاع الاستعادة (اختياري)</string>
-	<string name="wallet_tx_pending">قيد الانتظار</string>
 	<string name="wallet_show_recovery">إظهار عبارة الاسترداد</string>
 	<string name="wallet_rename">إعادة التسمية</string>
 	<string name="wallet_xmr_settings_in_list">افتح إعدادات المحفظة من قائمة المحافظ.</string>
@@ -2194,11 +2182,9 @@
 	<string name="wallet_pin_saved">تم تثبيت الشهادة</string>
 	<string name="wallet_tx_detail_title">المعاملة</string>
 	<string name="wallet_tx_amount_label">المبلغ</string>
-	<string name="wallet_tx_direction_label">النوع</string>
 	<string name="wallet_tx_status_label">الحالة</string>
 	<string name="wallet_tx_block_label">الكتلة</string>
 	<string name="wallet_tx_id_label">معرّف المعاملة</string>
-	<string name="wallet_tx_copy_id">نسخ المعرّف</string>
 	<string name="wallet_tx_id_copied">تم نسخ معرّف المعاملة</string>
 	<string name="wallet_tx_mempool">العرض على mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">لم يُعثر على متصفح Tor. تم نسخ معرّف المعاملة بدلًا من ذلك.</string>
@@ -3821,7 +3807,6 @@
 	<string name="uw_btc_signing">جارٍ التوقيع والإرسال…</string>
 	<string name="uw_btc_send_uncertain_title">نتيجة الإرسال غير معروفة</string>
 	<string name="uw_btc_send_failed_title">لم يُرسَل</string>
-	<string name="uw_btc_txid_copied">تم نسخ معرّف المعاملة</string>
 	<string name="uw_btc_receive_pill">عنوان Bitcoin</string>
 	<string name="uw_btc_receive_kicker">عنوانك</string>
 	<string name="uw_btc_receive_note">أعطِ كل شخص يدفع لك عنوانًا جديدًا حتى لا تترابط دفعاتهم.</string>

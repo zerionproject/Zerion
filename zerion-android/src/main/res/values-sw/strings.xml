@@ -432,10 +432,8 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_send_failed">Muamala haukuweza kutumwa</string>
 	<string name="wallet_network_failed">Imeshindwa kufikia mtandao wa Bitcoin kupitia Tor</string>
 	<string name="wallet_amount_invalid">Weka kiasi sahihi</string>
-	<string name="wallet_pending">Inasubiri</string>
 	<string name="wallet_confirmations">%1$d thibitisho</string>
 	<string name="wallet_received">Imepokelewa</string>
-	<string name="wallet_sent_label">Imetumwa</string>
 	<string name="wallet_backup">Onyesha kifungu cha urejeshaji</string>
 	<string name="wallet_backup_title">Kifungu cha urejeshaji</string>
 	<string name="wallet_backup_warning">Andika maneno haya na uyahifadhi nje ya mtandao. Yeyote atakayeyaona anaweza kuchukua fedha zako.</string>
@@ -452,7 +450,6 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_send_paste">Bandika</string>
 	<string name="wallet_send_review">Kagua</string>
 	<string name="wallet_send_confirm_title">Thibitisha kutuma</string>
-	<string name="wallet_send_amount_label">Kiasi</string>
 	<string name="wallet_send_total">Jumla</string>
 	<string name="wallet_fee_economy_eta">~saa 1</string>
 	<string name="wallet_fee_normal_eta">~dakika 30</string>
@@ -2006,7 +2003,6 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_xmr_send_paste">Bandika</string>
 	<string name="wallet_xmr_send_amount_label">Kiasi</string>
 	<string name="wallet_xmr_send_continue">Endelea</string>
-	<string name="wallet_xmr_copied">Imenakiliwa</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Hali iliyochambuliwa ya pochi haijakamilika. Chambua upya pochi kutoka kwenye mipangilio yake kabla ya kutuma.</string>
 	<string name="wallet_xmr_node_unreachable">Imeshindwa kufikia nodi ya Monero. Angalia muunganisho wako kisha ujaribu tena.</string>
 	<string name="wallet_xmr_open_failed">Imeshindwa kufungua pochi. Tafadhali jaribu tena.</string>
@@ -2048,20 +2044,13 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_xmr_send_session_gone">Pochi ilifungwa. Tafadhali jaribu tena.</string>
 	<string name="wallet_xmr_send_unresolved">Hali ya utumaji haijatatuliwa</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion inakagua iwapo muamala wa mwisho ulifika kwenye mtandao wa Monero. Huwezi kuanzisha malipo mengine hadi hili litatuliwe.</string>
-	<string name="wallet_xmr_tx_details">Muamala</string>
 	<string name="wallet_xmr_tx_direction">Mwelekeo</string>
-	<string name="wallet_xmr_tx_received">Imepokelewa</string>
-	<string name="wallet_xmr_tx_sent">Imetumwa</string>
 	<string name="wallet_xmr_tx_amount">Kiasi</string>
-	<string name="wallet_xmr_tx_state">Hali</string>
-	<string name="wallet_xmr_tx_state_pending">Inasubiri</string>
 	<string name="wallet_xmr_tx_state_confirmed">Imethibitishwa</string>
 	<string name="wallet_xmr_tx_state_failed">Imeshindwa</string>
 	<string name="wallet_xmr_tx_state_unresolved">Haijatatuliwa: angalia hali</string>
 	<string name="wallet_xmr_tx_confirmations">Uthibitisho</string>
-	<string name="wallet_xmr_tx_id">ID ya muamala</string>
 	<string name="wallet_xmr_tx_date">Tarehe</string>
-	<string name="wallet_xmr_tx_height">Kimo cha kizuizi</string>
 	<string name="wallet_xmr_tx_gone">Muamala huu haupatikani tena.</string>
 	<string name="wallet_xmr_send_quarantine">Utumaji uliopita haujatatuliwa</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion bado inakagua iwapo muamala wako wa mwisho ulifika kwenye mtandao wa Monero. Malipo mengine hayawezi kuundwa hadi hilo litatuliwe.</string>
@@ -2116,7 +2105,6 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_xmr_restore_height_title">Tarehe pochi ilipotengenezwa (si lazima)</string>
 	<string name="wallet_xmr_restore_height_note">Husaidia Monero kusawazisha haraka zaidi. Chagua tarehe au kimo cha kizuizi cha kabla pochi haijapokea fedha kwa mara ya kwanza. Ikiwa hujui, iache wazi; kuchambua kuanzia mbali zaidi nyuma ni salama zaidi kuliko kukosa miamala.</string>
 	<string name="wallet_xmr_restore_height_hint">Kimo cha urejeshaji (si lazima)</string>
-	<string name="wallet_tx_pending">Inasubiri</string>
 	<string name="wallet_show_recovery">Onyesha kifungu cha urejeshaji</string>
 	<string name="wallet_rename">Badilisha jina</string>
 	<string name="wallet_xmr_settings_in_list">Fungua mipangilio ya pochi kutoka kwenye orodha ya pochi.</string>
@@ -2211,11 +2199,9 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_pin_saved">Cheti kimebandikwa</string>
 	<string name="wallet_tx_detail_title">Muamala</string>
 	<string name="wallet_tx_amount_label">Kiasi</string>
-	<string name="wallet_tx_direction_label">Aina</string>
 	<string name="wallet_tx_status_label">Hali</string>
 	<string name="wallet_tx_block_label">Kizuizi</string>
 	<string name="wallet_tx_id_label">ID ya muamala</string>
-	<string name="wallet_tx_copy_id">Nakili ID</string>
 	<string name="wallet_tx_id_copied">ID ya muamala imenakiliwa</string>
 	<string name="wallet_tx_mempool">Tazama kwenye mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Hakuna kivinjari cha Tor kilichopatikana. Badala yake ID ya muamala imenakiliwa.</string>
@@ -3518,7 +3504,6 @@ Umepoteza nenosiri.</string>
 	<string name="uw_btc_signing">Inasaini na kutuma…</string>
 	<string name="uw_btc_send_uncertain_title">Matokeo ya kutuma hayajulikani</string>
 	<string name="uw_btc_send_failed_title">Haikutumwa</string>
-	<string name="uw_btc_txid_copied">ID ya muamala imenakiliwa</string>
 	<string name="uw_btc_receive_pill">Anwani ya Bitcoin</string>
 	<string name="uw_btc_receive_kicker">Anwani yako</string>
 	<string name="uw_btc_receive_note">Mpe kila anayelipa anwani mpya ili malipo yao yasiunganishwe.</string>

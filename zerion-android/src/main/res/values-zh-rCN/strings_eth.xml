@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">已被网络丢弃</string>
 	<string name="eth_state_stuck">卡住</string>
 	<string name="eth_state_unclear">尚不明确</string>
-	<string name="eth_tx_title">转账</string>
 	<string name="eth_tx_from">来自</string>
 	<string name="eth_tx_to">发往</string>
-	<string name="eth_tx_hash">交易 ID</string>
-	<string name="eth_tx_block">区块 %1$s</string>
 	<string name="eth_tx_stuck_note">这笔发送等待的时间比平常长。你可以加速或取消它。</string>
 	<string name="eth_tx_possibly_note">网络可能已收到这笔发送。请勿再次发送。钱包会继续检查。</string>
-	<string name="eth_tx_copy_hash">复制交易 ID</string>
 	<string name="eth_tx_speed_up">加速</string>
 	<string name="eth_tx_cancel">取消这笔发送</string>
-	<string name="eth_copied">已复制。</string>
 	<string name="eth_receive_pill">接收</string>
 	<string name="eth_receive_title">在以太坊上接收</string>
 	<string name="eth_receive_address_label">你的地址</string>

@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Abandonné par le réseau</string>
 	<string name="eth_state_stuck">Bloqué</string>
 	<string name="eth_state_unclear">Pas encore clair</string>
-	<string name="eth_tx_title">Transfert</string>
 	<string name="eth_tx_from">De</string>
 	<string name="eth_tx_to">À</string>
-	<string name="eth_tx_hash">ID de transaction</string>
-	<string name="eth_tx_block">Bloc %1$s</string>
 	<string name="eth_tx_stuck_note">Cet envoi attend plus longtemps que d\'habitude. Vous pouvez l\'accélérer ou l\'annuler.</string>
 	<string name="eth_tx_possibly_note">Le réseau a peut-être cet envoi. N\'envoyez pas à nouveau. Le portefeuille continue de vérifier.</string>
-	<string name="eth_tx_copy_hash">Copier l\'ID de transaction</string>
 	<string name="eth_tx_speed_up">Accélérer</string>
 	<string name="eth_tx_cancel">Annuler cet envoi</string>
-	<string name="eth_copied">Copié.</string>
 	<string name="eth_receive_pill">Recevoir</string>
 	<string name="eth_receive_title">Recevoir sur Ethereum</string>
 	<string name="eth_receive_address_label">Votre adresse</string>

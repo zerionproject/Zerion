@@ -417,10 +417,8 @@
 	<string name="wallet_send_failed">Transakzioa ezin izan da bidali</string>
 	<string name="wallet_network_failed">Ezin izan da Bitcoin sarera iritsi Tor bidez</string>
 	<string name="wallet_amount_invalid">Sartu baliozko zenbateko bat</string>
-	<string name="wallet_pending">Zain</string>
 	<string name="wallet_confirmations">%1$d berr.</string>
 	<string name="wallet_received">Jasota</string>
-	<string name="wallet_sent_label">Bidalita</string>
 	<string name="wallet_backup">Erakutsi berreskuratze-esaldia</string>
 	<string name="wallet_backup_title">Berreskuratze-esaldia</string>
 	<string name="wallet_backup_warning">Idatzi hitz hauek eta gorde konexiorik gabe. Ikusten dituen edonork zure funtsak har ditzake.</string>
@@ -437,7 +435,6 @@
 	<string name="wallet_send_paste">Itsatsi</string>
 	<string name="wallet_send_review">Berrikusi</string>
 	<string name="wallet_send_confirm_title">Berretsi bidalketa</string>
-	<string name="wallet_send_amount_label">Zenbatekoa</string>
 	<string name="wallet_send_total">Guztira</string>
 	<string name="wallet_fee_economy_eta">~ordu 1</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -1905,7 +1902,6 @@
 	<string name="wallet_xmr_send_paste">Itsatsi</string>
 	<string name="wallet_xmr_send_amount_label">Zenbatekoa</string>
 	<string name="wallet_xmr_send_continue">Jarraitu</string>
-	<string name="wallet_xmr_copied">Kopiatu da</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Diruzorroaren eskaneatze-egoera osatu gabe dago. Berriro eskaneatu diruzorroa bere ezarpenetatik bidali aurretik.</string>
 	<string name="wallet_xmr_node_unreachable">Ezin izan da Monero nodo batera iritsi. Egiaztatu konexioa eta saiatu berriro.</string>
 	<string name="wallet_xmr_open_failed">Ezin izan da diruzorroa ireki. Saiatu berriro.</string>
@@ -1947,20 +1943,13 @@
 	<string name="wallet_xmr_send_session_gone">Diruzorroa blokeatu egin da. Saiatu berriro.</string>
 	<string name="wallet_xmr_send_unresolved">Bidalketaren egoera ebatzi gabe</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion egiaztatzen ari da azken transakzioa Monero sarera iritsi den ala ez. Ezin duzu beste ordainketarik hasi hori ebatzi arte.</string>
-	<string name="wallet_xmr_tx_details">Transakzioa</string>
 	<string name="wallet_xmr_tx_direction">Norabidea</string>
-	<string name="wallet_xmr_tx_received">Jasota</string>
-	<string name="wallet_xmr_tx_sent">Bidalita</string>
 	<string name="wallet_xmr_tx_amount">Zenbatekoa</string>
-	<string name="wallet_xmr_tx_state">Egoera</string>
-	<string name="wallet_xmr_tx_state_pending">Zain</string>
 	<string name="wallet_xmr_tx_state_confirmed">Berretsita</string>
 	<string name="wallet_xmr_tx_state_failed">Huts egin du</string>
 	<string name="wallet_xmr_tx_state_unresolved">Ebatzi gabe: egiaztatu egoera</string>
 	<string name="wallet_xmr_tx_confirmations">Berrespenak</string>
-	<string name="wallet_xmr_tx_id">Transakzioaren IDa</string>
 	<string name="wallet_xmr_tx_date">Data</string>
-	<string name="wallet_xmr_tx_height">Blokearen altuera</string>
 	<string name="wallet_xmr_tx_gone">Transakzio hau jada ez dago erabilgarri.</string>
 	<string name="wallet_xmr_send_quarantine">Aurreko bidalketa ebatzi gabe</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion oraindik egiaztatzen ari da zure azken transakzioa Monero sarera iritsi den ala ez. Ezin da beste ordainketarik sortu hori ebatzi arte.</string>
@@ -2015,7 +2004,6 @@
 	<string name="wallet_xmr_restore_height_title">Diruzorroaren sorrera-data (aukerakoa)</string>
 	<string name="wallet_xmr_restore_height_note">Monero-ri azkarrago sinkronizatzen laguntzen dio. Aukeratu diruzorroak funtsak lehen aldiz jaso aurreko data edo bloke-altuera bat. Ez badakizu, utzi hutsik; atzerago eskaneatzea seguruagoa da transakzioak galtzea baino.</string>
 	<string name="wallet_xmr_restore_height_hint">Leheneratze-altuera (aukerakoa)</string>
-	<string name="wallet_tx_pending">Zain</string>
 	<string name="wallet_show_recovery">Erakutsi berreskuratze-esaldia</string>
 	<string name="wallet_rename">Berrizendatu</string>
 	<string name="wallet_xmr_settings_in_list">Ireki diruzorroaren ezarpenak diruzorroen zerrendatik.</string>
@@ -2110,11 +2098,9 @@
 	<string name="wallet_pin_saved">Ziurtagiria finkatu da</string>
 	<string name="wallet_tx_detail_title">Transakzioa</string>
 	<string name="wallet_tx_amount_label">Zenbatekoa</string>
-	<string name="wallet_tx_direction_label">Mota</string>
 	<string name="wallet_tx_status_label">Egoera</string>
 	<string name="wallet_tx_block_label">Blokea</string>
 	<string name="wallet_tx_id_label">Transakzioaren IDa</string>
-	<string name="wallet_tx_copy_id">Kopiatu IDa</string>
 	<string name="wallet_tx_id_copied">Transakzioaren IDa kopiatu da</string>
 	<string name="wallet_tx_mempool">Ikusi mempool-en (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Ez da Tor nabigatzailerik aurkitu. Horren ordez, transakzioaren IDa kopiatu da.</string>
@@ -3510,7 +3496,6 @@
 	<string name="uw_btc_signing">Sinatzen eta bidaltzen…</string>
 	<string name="uw_btc_send_uncertain_title">Bidalketaren emaitza ezezaguna</string>
 	<string name="uw_btc_send_failed_title">Ez da bidali</string>
-	<string name="uw_btc_txid_copied">Transakzioaren IDa kopiatu da</string>
 	<string name="uw_btc_receive_pill">Bitcoin helbidea</string>
 	<string name="uw_btc_receive_kicker">Zure helbidea</string>
 	<string name="uw_btc_receive_note">Eman ordaintzaile bakoitzari helbide berri bat, haien ordainketak lotuta ez geratzeko.</string>

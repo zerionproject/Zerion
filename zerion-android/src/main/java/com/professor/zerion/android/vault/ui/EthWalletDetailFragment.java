@@ -14,7 +14,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -388,6 +387,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 		viewModel.getHistory().observe(getViewLifecycleOwner(),
 				this::renderHistory);
+		viewModel.getTxDates().observe(getViewLifecycleOwner(),
+				d -> refreshTxScreen());
 		viewModel.getBusy().observe(getViewLifecycleOwner(), busy -> updateBusy());
 		swapModel.getBusy().observe(getViewLifecycleOwner(), busy -> updateBusy());
 		observeSwaps();
@@ -920,13 +921,17 @@ public class EthWalletDetailFragment extends BaseFragment {
 				: R.string.eth_balance_confirmed);
 	}
 
+	@Nullable
+	private WalletTxDetailScreen txScreen;
+
 	@VisibleForTesting
 	void renderHistory(@Nullable List<EthWallet.HistoryRow> rows) {
 		if (!isAdded()) return;
 		historyContainer.removeAllViews();
 		int small = 0;
-		int shown = 0;
-		LayoutInflater inf = LayoutInflater.from(requireContext());
+		Context ctx = requireContext();
+		WalletTxDates dates = viewModel.txDatesNow();
+		List<WalletTxList.Item> items = new ArrayList<>();
 		if (rows != null) {
 			for (EthWallet.HistoryRow r : rows) {
 				if (r.visibility == EthPoisonGuard.Row.HIDDEN) continue;
@@ -934,10 +939,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 					small++;
 					continue;
 				}
-				historyContainer.addView(historyRow(inf, r));
-				shown++;
+				items.add(historyItem(ctx, r, dates));
 			}
 		}
+		WalletTxList.render(ctx, historyContainer, items);
 		if (small > 0) {
 			TextView t = new TextView(requireContext());
 			t.setText(getString(R.string.eth_history_small_hidden, small));
@@ -946,101 +951,103 @@ public class EthWalletDetailFragment extends BaseFragment {
 			t.setGravity(Gravity.CENTER_VERTICAL);
 			historyContainer.addView(t);
 		}
-		historyEmpty.setVisibility(shown == 0 && small == 0 ? View.VISIBLE
+		historyEmpty.setVisibility(items.isEmpty() && small == 0 ? View.VISIBLE
 				: View.GONE);
+		refreshTxScreen();
 	}
 
-	private View historyRow(LayoutInflater inf, EthWallet.HistoryRow r) {
-		View row = inf.inflate(R.layout.item_vault_wallet_tx, historyContainer,
-				false);
-		ImageView icon = row.findViewById(R.id.tx_direction_icon);
-		TextView amount = row.findViewById(R.id.tx_amount);
-		TextView sub = row.findViewById(R.id.tx_txid);
-		TextView status = row.findViewById(R.id.tx_status);
-		boolean in = r.direction == EthWallet.HistoryRow.Direction.IN;
-		status.setText(EthText.stateLabel(r));
-		if (EthText.warns(r)) {
-			status.setTextColor(getResources().getColor(
-					R.color.zerion_warning_text, null));
-		}
-		if (r.direction == EthWallet.HistoryRow.Direction.GAP) {
-			icon.setImageResource(R.drawable.ic_warning);
-			icon.setColorFilter(getResources().getColor(
-					R.color.zerion_warning_text, null));
-			amount.setText(R.string.eth_history_gap);
-			sub.setText(r.fromBlock == null || r.block == null ? ""
+	private WalletTxList.Item historyItem(Context ctx, EthWallet.HistoryRow r,
+			WalletTxDates dates) {
+		if (!EthTxViews.shown(r)) {
+			String blocks = r.fromBlock == null || r.block == null
+					? getString(EthText.stateLabel(r))
 					: getString(R.string.eth_history_gap_blocks,
-					r.fromBlock.toString(), r.block.toString()));
-			row.setContentDescription(amount.getText() + ", " + sub.getText());
-			return row;
+					r.fromBlock.toString(), r.block.toString());
+			return WalletTxList.Item.notice(
+					getString(R.string.eth_history_gap), blocks);
 		}
-		icon.setImageResource(in ? R.drawable.ic_call_received
-				: R.drawable.ic_call_made);
-		icon.setColorFilter(getResources().getColor(in
-				? R.color.zerion_success_text
-				: R.color.zerion_destructive_text, null));
-		amount.setText((in ? "+" : "-") + EthText.amount(r.asset, r.amount));
-		byte[] hash = r.txHash();
-		sub.setText(hash == null ? "" : EthText.shortHash(hash));
-		row.setContentDescription(amount.getText() + ", " + status.getText());
-		row.setMinimumHeight(dp(48));
-		row.setOnClickListener(x -> showTxDetails(r));
-		return row;
+		final String key = EthTxViews.key(r);
+		return WalletTxList.Item.of(EthTxViews.of(ctx, r, dates),
+				() -> showTxDetails(key));
 	}
 
-	private void showTxDetails(EthWallet.HistoryRow r) {
-		Context ctx = requireContext();
-		StringBuilder sb = new StringBuilder();
-		sb.append(getString(EthText.stateLabel(r)));
-		sb.append("\n\n").append(EthText.amount(r.asset, r.amount));
-		if (r.counterparty != null) {
-			sb.append("\n\n").append(getString(r.direction
-					== EthWallet.HistoryRow.Direction.IN ? R.string.eth_tx_from
-					: R.string.eth_tx_to)).append('\n')
-					.append(EthText.grouped(r.counterparty));
+	@Nullable
+	private EthWallet.HistoryRow shownRow(@Nullable String key) {
+		List<EthWallet.HistoryRow> rows = viewModel.getHistory().getValue();
+		if (rows == null || key == null || !walletOpen()) return null;
+		for (EthWallet.HistoryRow r : rows) {
+			if (r.visibility == EthPoisonGuard.Row.HIDDEN
+					|| r.visibility == EthPoisonGuard.Row.SMALL_INCOMING
+					|| !EthTxViews.shown(r)) {
+				continue;
+			}
+			if (EthTxViews.key(r).equals(key)) return r;
 		}
-		byte[] hash = r.txHash();
-		if (hash != null) {
-			sb.append("\n\n").append(getString(R.string.eth_tx_hash))
-					.append('\n').append(EthText.hash(hash));
+		return null;
+	}
+
+	private void refreshTxScreen() {
+		WalletTxDetailScreen screen = txScreen;
+		if (screen == null || !isAdded()) return;
+		if (!screen.isShowing()) {
+			trackedDialogs.remove(screen.dialog);
+			txScreen = null;
+			return;
 		}
-		if (r.block != null) {
-			sb.append("\n\n").append(getString(R.string.eth_tx_block,
-					r.block.toString()));
+		EthWallet.HistoryRow r = shownRow(screen.key());
+		if (r == null) return;
+		WalletTxView tx = EthTxViews.of(requireContext(), r,
+				viewModel.txDatesNow());
+		screen.update(tx);
+	}
+
+	private void showTxDetails(String key) {
+		EthWallet.HistoryRow r = shownRow(key);
+		if (r == null || !isAdded()) return;
+		WalletTxView first = EthTxViews.of(requireContext(), r,
+				viewModel.txDatesNow());
+		if (first.dateBlock >= 0) {
+			viewModel.requestBlockTime(walletId,
+					BigInteger.valueOf(first.dateBlock));
 		}
-		if (r.stuck) {
-			sb.append("\n\n").append(getString(R.string.eth_tx_stuck_note));
+		WalletTxDetailScreen old = txScreen;
+		if (old != null) {
+			old.close();
+			trackedDialogs.remove(old.dialog);
 		}
-		if (r.state == EthJournal.State.POSSIBLY_SENT) {
-			sb.append("\n\n").append(getString(R.string.eth_tx_possibly_note));
-		}
-		ActionSheet sheet = new ActionSheet(ctx)
-				.title(getString(R.string.eth_tx_title))
-				.subtitle(sb.toString());
-		if (hash != null) {
-			String h = EthText.hash(hash);
-			sheet.action(R.drawable.ic_copy, R.string.eth_tx_copy_hash, () -> {
-				SecureClipboard.copy(ctx, "ethereum", h);
-				toast(getString(R.string.eth_copied));
-			});
-		}
-		if (r.replaceable && hash != null) {
-			sheet.action(R.drawable.ic_call_made, R.string.eth_tx_speed_up,
-					() -> {
-						if (reviewBusy()) return;
-						reviewPending = true;
-						reviewPasted = null;
-						viewModel.prepareSpeedUp(walletId, hash.clone());
-					});
-			sheet.danger(R.drawable.ic_close, R.string.eth_tx_cancel,
-					() -> {
-						if (reviewBusy()) return;
-						reviewPending = true;
-						reviewPasted = null;
-						viewModel.prepareCancel(walletId, hash.clone());
-					});
-		}
-		track(sheet.create()).show();
+		WalletTxDetailScreen screen = WalletTxDetailScreen.open(
+				requireContext(), EthTxViews.of(requireContext(), r,
+						viewModel.txDatesNow()),
+				new WalletTxDetailScreen.Host() {
+					@Override
+					public boolean live() {
+						return isAdded() && walletOpen();
+					}
+
+					@Override
+					public void act(WalletTxView.Action action,
+							WalletTxView shown) {
+						EthWallet.HistoryRow now = shownRow(shown.key);
+						byte[] hash = now == null ? null : now.txHash();
+						if (now == null || hash == null || !now.replaceable) {
+							return;
+						}
+						if (action == WalletTxView.Action.SPEED_UP) {
+							if (reviewBusy()) return;
+							reviewPending = true;
+							reviewPasted = null;
+							viewModel.prepareSpeedUp(walletId, hash.clone());
+						} else if (action
+								== WalletTxView.Action.CANCEL_SEND) {
+							if (reviewBusy()) return;
+							reviewPending = true;
+							reviewPasted = null;
+							viewModel.prepareCancel(walletId, hash.clone());
+						}
+					}
+				});
+		txScreen = screen;
+		track(screen.dialog).show();
 	}
 
 	private void askReceive() {
@@ -1322,16 +1329,71 @@ public class EthWalletDetailFragment extends BaseFragment {
 		return R.string.eth_result_sent_body;
 	}
 
-	private void showResult(EthViewModel.Sent s) {
-		StringBuilder sb = new StringBuilder(getString(resultBody(s.result)));
-		for (byte[] h : s.result.txHashes()) {
-			sb.append("\n\n").append(EthText.hash(h));
+	static WalletTxSentScreen.Kind resultKind(EthWallet.SendResult r) {
+		if (r.states.contains(EthJournal.State.POSSIBLY_SENT)) {
+			return WalletTxSentScreen.Kind.MAYBE_SENT;
 		}
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(resultTitle(s.result))
-				.setMessage(sb.toString())
-				.setPositiveButton(android.R.string.ok, null)
-				.create()).show();
+		if (!r.anySent()) return WalletTxSentScreen.Kind.NOT_SENT;
+		if (r.states.contains(EthJournal.State.NOT_SENT)) {
+			return WalletTxSentScreen.Kind.PARTLY_SENT;
+		}
+		return WalletTxSentScreen.Kind.SENT;
+	}
+
+	static WalletTxSentScreen.Model resultModel(Context ctx,
+			EthViewModel.Sent s, long now) {
+		WalletTxSentScreen.Kind kind = resultKind(s.result);
+		WalletTxSentScreen.Model m = new WalletTxSentScreen.Model(
+				WalletCoin.ETH, kind, ctx.getString(resultTitle(s.result)),
+				ctx.getString(resultBody(s.result)));
+		List<String> ids = new ArrayList<>();
+		for (byte[] h : s.result.txHashes()) ids.add(EthText.hash(h));
+		boolean sent = kind != WalletTxSentScreen.Kind.NOT_SENT;
+		if (!sent && ids.isEmpty()) return m;
+		EthSendPlan plan = s.plan;
+		EthSendPlan.Step step = plan.steps().get(0);
+		boolean cancel = plan.purpose() == EthSendPlan.Purpose.CANCEL;
+		WalletBalanceCache.Asset asset = step.token == null || cancel
+				? WalletBalanceCache.Asset.ETH : step.token.asset;
+		String amount = EthText.amount(asset,
+				cancel ? BigInteger.ZERO : step.amount);
+		String cap = EthText.amount(WalletBalanceCache.Asset.ETH,
+				plan.feeCap());
+		m.details(WalletTxView.dateTime(now), amount, sent
+						? ctx.getString(R.string.wtx_fee_up_to, cap)
+						: ctx.getString(R.string.wtx_fee_none), ids,
+				ctx.getString(R.string.wtx_not_known_yet));
+		if (cancel) return m;
+		m.to = new WalletTxView.Address(EthText.grouped(step.counterparty),
+				step.counterparty.toChecksumString());
+		if (!sent) return m;
+		m.total = step.token == null
+				? ctx.getString(R.string.wtx_fee_up_to, EthText.amount(
+				WalletBalanceCache.Asset.ETH,
+				step.amount.add(plan.feeCap())))
+				: ctx.getString(R.string.wtx_total_two_up_to, amount, cap);
+		return m;
+	}
+
+	private void showResult(EthViewModel.Sent s) {
+		if (!isAdded()) return;
+		WalletTxSentScreen screen = WalletTxSentScreen.open(requireContext(),
+				resultModel(requireContext(), s, System.currentTimeMillis()),
+				new WalletTxSentScreen.Host() {
+					@Override
+					public boolean live() {
+						return isAdded() && walletOpen();
+					}
+
+					@Override
+					public void done() {
+					}
+
+					@Override
+					public void secondary() {
+					}
+				});
+		track(screen.dialog).show();
 	}
 
 	private void showSettings() {

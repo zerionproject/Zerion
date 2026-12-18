@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Forkastet av nettverket</string>
 	<string name="eth_state_stuck">Står fast</string>
 	<string name="eth_state_unclear">Ikke klart ennå</string>
-	<string name="eth_tx_title">Overføring</string>
 	<string name="eth_tx_from">Fra</string>
 	<string name="eth_tx_to">Til</string>
-	<string name="eth_tx_hash">Transaksjons-ID</string>
-	<string name="eth_tx_block">Blokk %1$s</string>
 	<string name="eth_tx_stuck_note">Denne sendingen venter lenger enn vanlig. Du kan gjøre den raskere eller avbryte den.</string>
 	<string name="eth_tx_possibly_note">Nettverket kan ha denne sendingen. Ikke send på nytt. Lommeboken fortsetter å sjekke.</string>
-	<string name="eth_tx_copy_hash">Kopier transaksjons-ID</string>
 	<string name="eth_tx_speed_up">Gjør raskere</string>
 	<string name="eth_tx_cancel">Avbryt denne sendingen</string>
-	<string name="eth_copied">Kopiert.</string>
 	<string name="eth_receive_pill">Motta</string>
 	<string name="eth_receive_title">Motta på Ethereum</string>
 	<string name="eth_receive_address_label">Adressen din</string>

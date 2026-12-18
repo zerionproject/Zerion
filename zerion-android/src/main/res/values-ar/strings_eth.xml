@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">أسقطته الشبكة</string>
 	<string name="eth_state_stuck">عالق</string>
 	<string name="eth_state_unclear">غير واضح بعد</string>
-	<string name="eth_tx_title">تحويل</string>
 	<string name="eth_tx_from">من</string>
 	<string name="eth_tx_to">إلى</string>
-	<string name="eth_tx_hash">معرّف المعاملة</string>
-	<string name="eth_tx_block">الكتلة %1$s</string>
 	<string name="eth_tx_stuck_note">هذا الإرسال ينتظر أطول من المعتاد. يمكنك تسريعه أو إلغاؤه.</string>
 	<string name="eth_tx_possibly_note">قد يكون هذا الإرسال لدى الشبكة. لا ترسل مرة أخرى. تواصل المحفظة التحقق.</string>
-	<string name="eth_tx_copy_hash">نسخ معرّف المعاملة</string>
 	<string name="eth_tx_speed_up">تسريع</string>
 	<string name="eth_tx_cancel">إلغاء هذا الإرسال</string>
-	<string name="eth_copied">تم النسخ.</string>
 	<string name="eth_receive_pill">استلام</string>
 	<string name="eth_receive_title">الاستلام على Ethereum</string>
 	<string name="eth_receive_address_label">عنوانك</string>

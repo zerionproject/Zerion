@@ -510,10 +510,8 @@
 	<string name="wallet_send_failed">Transaktionen kunde inte skickas</string>
 	<string name="wallet_network_failed">Det gick inte att nå Bitcoin-nätverket över Tor</string>
 	<string name="wallet_amount_invalid">Ange ett giltigt belopp</string>
-	<string name="wallet_pending">Väntar</string>
 	<string name="wallet_confirmations">%1$d bekr</string>
 	<string name="wallet_received">Mottaget</string>
-	<string name="wallet_sent_label">Skickat</string>
 	<string name="wallet_backup">Visa återställningsfras</string>
 	<string name="wallet_backup_title">Återställningsfras</string>
 	<string name="wallet_backup_warning">Skriv ner de här orden och förvara dem offline. Den som ser dem kan ta dina pengar.</string>
@@ -530,7 +528,6 @@
 	<string name="wallet_send_paste">Klistra in</string>
 	<string name="wallet_send_review">Granska</string>
 	<string name="wallet_send_confirm_title">Bekräfta sändning</string>
-	<string name="wallet_send_amount_label">Belopp</string>
 	<string name="wallet_send_total">Totalt</string>
 	<string name="wallet_fee_economy_eta">~1 timme</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -2031,7 +2028,6 @@
 	<string name="wallet_xmr_send_paste">Klistra in</string>
 	<string name="wallet_xmr_send_amount_label">Belopp</string>
 	<string name="wallet_xmr_send_continue">Fortsätt</string>
-	<string name="wallet_xmr_copied">Kopierat</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Plånbokens skannade tillstånd är ofullständigt. Skanna om plånboken från dess inställningar innan du skickar.</string>
 	<string name="wallet_xmr_node_unreachable">Det gick inte att nå någon Monero-nod. Kontrollera din anslutning och försök igen.</string>
 	<string name="wallet_xmr_open_failed">Det gick inte att öppna plånboken. Försök igen.</string>
@@ -2073,20 +2069,13 @@
 	<string name="wallet_xmr_send_session_gone">Plånboken låstes. Försök igen.</string>
 	<string name="wallet_xmr_send_unresolved">Oklar sändningsstatus</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion kontrollerar om den senaste transaktionen nådde Monero-nätverket. Du kan inte starta en ny betalning förrän detta är klarlagt.</string>
-	<string name="wallet_xmr_tx_details">Transaktion</string>
 	<string name="wallet_xmr_tx_direction">Riktning</string>
-	<string name="wallet_xmr_tx_received">Mottaget</string>
-	<string name="wallet_xmr_tx_sent">Skickat</string>
 	<string name="wallet_xmr_tx_amount">Belopp</string>
-	<string name="wallet_xmr_tx_state">Status</string>
-	<string name="wallet_xmr_tx_state_pending">Väntar</string>
 	<string name="wallet_xmr_tx_state_confirmed">Bekräftad</string>
 	<string name="wallet_xmr_tx_state_failed">Misslyckades</string>
 	<string name="wallet_xmr_tx_state_unresolved">Oklar: kontrollera status</string>
 	<string name="wallet_xmr_tx_confirmations">Bekräftelser</string>
-	<string name="wallet_xmr_tx_id">Transaktions-ID</string>
 	<string name="wallet_xmr_tx_date">Datum</string>
-	<string name="wallet_xmr_tx_height">Blockhöjd</string>
 	<string name="wallet_xmr_tx_gone">Den här transaktionen är inte längre tillgänglig.</string>
 	<string name="wallet_xmr_send_quarantine">Föregående sändning är oklar</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion kontrollerar fortfarande om din senaste transaktion nådde Monero-nätverket. En ny betalning kan inte skapas förrän detta är klarlagt.</string>
@@ -2141,7 +2130,6 @@
 	<string name="wallet_xmr_restore_height_title">Datum då plånboken skapades (valfritt)</string>
 	<string name="wallet_xmr_restore_height_note">Hjälper Monero att synkronisera snabbare. Välj ett datum eller en blockhöjd från innan plånboken tog emot medel för första gången. Om du inte vet, lämna fältet tomt; att skanna längre bakåt är säkrare än att missa transaktioner.</string>
 	<string name="wallet_xmr_restore_height_hint">Återställningshöjd (valfritt)</string>
-	<string name="wallet_tx_pending">Väntar</string>
 	<string name="wallet_show_recovery">Visa återställningsfras</string>
 	<string name="wallet_rename">Byt namn</string>
 	<string name="wallet_xmr_settings_in_list">Öppna plånboksinställningarna från listan över plånböcker.</string>
@@ -2236,11 +2224,9 @@
 	<string name="wallet_pin_saved">Certifikatet har fästs</string>
 	<string name="wallet_tx_detail_title">Transaktion</string>
 	<string name="wallet_tx_amount_label">Belopp</string>
-	<string name="wallet_tx_direction_label">Typ</string>
 	<string name="wallet_tx_status_label">Status</string>
 	<string name="wallet_tx_block_label">Block</string>
 	<string name="wallet_tx_id_label">Transaktions-ID</string>
-	<string name="wallet_tx_copy_id">Kopiera ID</string>
 	<string name="wallet_tx_id_copied">Transaktions-ID kopierat</string>
 	<string name="wallet_tx_mempool">Visa på mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Ingen Tor-webbläsare hittades. Transaktions-ID:t kopierades i stället.</string>
@@ -3526,7 +3512,6 @@
 	<string name="uw_btc_signing">Signerar och skickar…</string>
 	<string name="uw_btc_send_uncertain_title">Resultatet av sändningen är okänt</string>
 	<string name="uw_btc_send_failed_title">Inte skickat</string>
-	<string name="uw_btc_txid_copied">Transaktions-ID kopierat</string>
 	<string name="uw_btc_receive_pill">Bitcoin-adress</string>
 	<string name="uw_btc_receive_kicker">Din adress</string>
 	<string name="uw_btc_receive_note">Ge varje betalare en ny adress så att deras betalningar inte kopplas ihop.</string>

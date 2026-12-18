@@ -2228,6 +2228,10 @@ public class VaultViewModel extends AndroidViewModel {
 		return btcTxDates;
 	}
 
+	WalletTxDates btcTxDatesNow() {
+		return btcDates.snapshot();
+	}
+
 	void requestBtcBlockTime(int height) {
 		BtcWallet w = openBtc;
 		String id = currentWalletId;

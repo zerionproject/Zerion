@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Hequr nga rrjeti</string>
 	<string name="eth_state_stuck">I bllokuar</string>
 	<string name="eth_state_unclear">Ende e paqartë</string>
-	<string name="eth_tx_title">Transferim</string>
 	<string name="eth_tx_from">Nga</string>
 	<string name="eth_tx_to">Te</string>
-	<string name="eth_tx_hash">ID e transaksionit</string>
-	<string name="eth_tx_block">Blloku %1$s</string>
 	<string name="eth_tx_stuck_note">Ky dërgim po pret më gjatë se zakonisht. Mund ta shpejtosh ose ta anulosh.</string>
 	<string name="eth_tx_possibly_note">Rrjeti mund ta ketë këtë dërgim. Mos e dërgo sërish. Portofoli vazhdon të kontrollojë.</string>
-	<string name="eth_tx_copy_hash">Kopjo ID-në e transaksionit</string>
 	<string name="eth_tx_speed_up">Shpejtoje</string>
 	<string name="eth_tx_cancel">Anulo këtë dërgim</string>
-	<string name="eth_copied">U kopjua.</string>
 	<string name="eth_receive_pill">Merr</string>
 	<string name="eth_receive_title">Merr në Ethereum</string>
 	<string name="eth_receive_address_label">Adresa jote</string>

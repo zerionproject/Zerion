@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Vom Netzwerk verworfen</string>
 	<string name="eth_state_stuck">Hängt fest</string>
 	<string name="eth_state_unclear">Noch unklar</string>
-	<string name="eth_tx_title">Transfer</string>
 	<string name="eth_tx_from">Von</string>
 	<string name="eth_tx_to">An</string>
-	<string name="eth_tx_hash">Transaktions-ID</string>
-	<string name="eth_tx_block">Block %1$s</string>
 	<string name="eth_tx_stuck_note">Diese Zahlung wartet länger als üblich. Du kannst sie beschleunigen oder abbrechen.</string>
 	<string name="eth_tx_possibly_note">Das Netzwerk hat diese Zahlung vielleicht schon. Sende nicht noch einmal. Die Wallet prüft weiter.</string>
-	<string name="eth_tx_copy_hash">Transaktions-ID kopieren</string>
 	<string name="eth_tx_speed_up">Beschleunigen</string>
 	<string name="eth_tx_cancel">Diese Zahlung abbrechen</string>
-	<string name="eth_copied">Kopiert.</string>
 	<string name="eth_receive_pill">Empfangen</string>
 	<string name="eth_receive_title">Auf Ethereum empfangen</string>
 	<string name="eth_receive_address_label">Deine Adresse</string>
