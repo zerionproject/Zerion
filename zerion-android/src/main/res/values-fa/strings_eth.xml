@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">شبکه آن را کنار گذاشت</string>
 	<string name="eth_state_stuck">گیر کرده</string>
 	<string name="eth_state_unclear">هنوز روشن نیست</string>
-	<string name="eth_tx_title">انتقال</string>
 	<string name="eth_tx_from">از</string>
 	<string name="eth_tx_to">به</string>
-	<string name="eth_tx_hash">شناسه تراکنش</string>
-	<string name="eth_tx_block">بلوک %1$s</string>
 	<string name="eth_tx_stuck_note">این ارسال بیشتر از معمول در انتظار مانده است. می‌توانید آن را سریع‌تر کنید یا لغو کنید.</string>
 	<string name="eth_tx_possibly_note">ممکن است شبکه این ارسال را داشته باشد. دوباره ارسال نکنید. کیف پول به بررسی ادامه می‌دهد.</string>
-	<string name="eth_tx_copy_hash">کپی شناسه تراکنش</string>
 	<string name="eth_tx_speed_up">سریع‌تر کردن</string>
 	<string name="eth_tx_cancel">لغو این ارسال</string>
-	<string name="eth_copied">کپی شد.</string>
 	<string name="eth_receive_pill">دریافت</string>
 	<string name="eth_receive_title">دریافت در Ethereum</string>
 	<string name="eth_receive_address_label">آدرس شما</string>

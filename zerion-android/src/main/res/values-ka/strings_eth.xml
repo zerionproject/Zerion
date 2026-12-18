@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">ქსელმა უარყო</string>
 	<string name="eth_state_stuck">გაჭედილია</string>
 	<string name="eth_state_unclear">ჯერ გაურკვეველია</string>
-	<string name="eth_tx_title">გადარიცხვა</string>
 	<string name="eth_tx_from">ვისგან</string>
 	<string name="eth_tx_to">ვის</string>
-	<string name="eth_tx_hash">ტრანზაქციის ID</string>
-	<string name="eth_tx_block">ბლოკი %1$s</string>
 	<string name="eth_tx_stuck_note">ეს გაგზავნა ჩვეულებრივზე დიდხანს ელოდება. შეგიძლიათ დააჩქაროთ ან გააუქმოთ.</string>
 	<string name="eth_tx_possibly_note">შესაძლოა, ქსელს ეს გაგზავნა უკვე აქვს. ხელახლა ნუ გაგზავნით. საფულე შემოწმებას აგრძელებს.</string>
-	<string name="eth_tx_copy_hash">ტრანზაქციის ID-ის კოპირება</string>
 	<string name="eth_tx_speed_up">დაჩქარება</string>
 	<string name="eth_tx_cancel">ამ გაგზავნის გაუქმება</string>
-	<string name="eth_copied">დაკოპირდა.</string>
 	<string name="eth_receive_pill">მიღება</string>
 	<string name="eth_receive_title">მიღება Ethereum-ზე</string>
 	<string name="eth_receive_address_label">თქვენი მისამართი</string>

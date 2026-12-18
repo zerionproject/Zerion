@@ -395,146 +395,83 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		return String.format(Locale.US, "%,d", Math.max(value, 0));
 	}
 
+	@Nullable
+	private WalletTxDetailScreen txScreen;
+
+	private boolean sessionLive() {
+		return isAdded() && new ViewModelProvider(requireActivity(),
+				viewModelFactory).get(VaultViewModel.class)
+				.moneroSessionValid();
+	}
+
 	private void renderHistory(@Nullable List<XmrTxInfo> txs) {
 		historyContainer.removeAllViews();
 		((View) historyContainer.getParent()).setVisibility(View.VISIBLE);
 		if (txs == null || txs.isEmpty()) {
 			historyEmpty.setVisibility(View.VISIBLE);
+			refreshTxScreen(txs);
 			return;
 		}
 		historyEmpty.setVisibility(View.GONE);
-		LayoutInflater inf = LayoutInflater.from(requireContext());
+		List<WalletTxList.Item> items = new java.util.ArrayList<>();
 		for (XmrTxInfo tx : txs) {
-			View row = inf.inflate(R.layout.item_vault_wallet_tx,
-					historyContainer, false);
-			ImageView icon = row.findViewById(R.id.tx_direction_icon);
-			TextView amount = row.findViewById(R.id.tx_amount);
-			TextView txid = row.findViewById(R.id.tx_txid);
-			TextView status = row.findViewById(R.id.tx_status);
-			boolean in = tx.direction == XmrTxInfo.Direction.IN;
-			icon.setImageResource(in ? R.drawable.ic_call_received
-					: R.drawable.ic_call_made);
-			icon.setColorFilter(getResources().getColor(
-					in ? R.color.zerion_success_text : R.color.zerion_destructive_text, null));
-			amount.setText((in ? "+" : "-") + formatXmr(tx.amountAtomic) + " XMR");
-			amount.setTextColor(getResources().getColor(
-					in ? R.color.zerion_success_text : R.color.zerion_text_primary,
-					null));
-			txid.setText(tx.txid.substring(0, 12) + "…");
-			status.setText(tx.uncertain
-					? getString(R.string.wallet_xmr_tx_state_unresolved)
-					: tx.pending ? getString(R.string.wallet_tx_pending)
-					: getString(R.string.wallet_confirmations,
-							tx.confirmations));
-			if (tx.uncertain) {
-				status.setTextColor(getResources().getColor(
-						R.color.zerion_warning_text, null));
-			}
 			final String rowTxid = tx.txid;
-			row.setOnClickListener(x -> showTxDetails(rowTxid));
-			historyContainer.addView(row);
+			items.add(WalletTxList.Item.of(XmrTxViews.of(requireContext(),
+					tx), () -> showTxDetails(rowTxid)));
 		}
+		WalletTxList.render(requireContext(), historyContainer, items);
+		refreshTxScreen(txs);
+	}
+
+	@Nullable
+	private static XmrTxInfo txOf(@Nullable List<XmrTxInfo> history,
+			@Nullable String txid) {
+		if (history == null || txid == null) return null;
+		for (XmrTxInfo t : history) {
+			if (t.txid.equals(txid)) return t;
+		}
+		return null;
+	}
+
+	private void refreshTxScreen(@Nullable List<XmrTxInfo> history) {
+		WalletTxDetailScreen screen = txScreen;
+		if (screen == null || !isAdded()) return;
+		if (!screen.isShowing()) {
+			trackedDialogs.remove(screen.dialog);
+			txScreen = null;
+			return;
+		}
+		XmrTxInfo tx = txOf(history, screen.key());
+		if (tx != null) screen.update(XmrTxViews.of(requireContext(), tx));
 	}
 
 	private void showTxDetails(String txid) {
-		List<XmrTxInfo> history = viewModel.getHistory().getValue();
-		XmrTxInfo tx = null;
-		if (history != null) {
-			for (XmrTxInfo t : history) {
-				if (t.txid.equals(txid)) {
-					tx = t;
-					break;
-				}
-			}
-		}
+		XmrTxInfo tx = txOf(viewModel.getHistory().getValue(), txid);
 		if (tx == null) {
 			toast(getString(R.string.wallet_xmr_tx_gone));
 			return;
 		}
-		boolean in = tx.direction == XmrTxInfo.Direction.IN;
-		View v = getLayoutInflater().inflate(R.layout.dialog_xmr_tx_detail,
-				null, false);
-
-		((TextView) v.findViewById(R.id.detail_direction)).setText(
-				getString(in ? R.string.wallet_xmr_tx_received
-						: R.string.wallet_xmr_tx_sent));
-		TextView amount = v.findViewById(R.id.detail_amount);
-		amount.setText((in ? "+" : "-") + formatXmr(tx.amountAtomic) + " XMR");
-		amount.setTextColor(getResources().getColor(
-				in ? R.color.zerion_success_text : R.color.zerion_text_primary, null));
-
-		TextView state = v.findViewById(R.id.detail_state);
-		if (tx.failed) {
-			state.setText(R.string.wallet_xmr_tx_state_failed);
-			state.setTextColor(getResources().getColor(
-					R.color.zerion_destructive_text, null));
-		} else if (tx.uncertain) {
-			state.setText(R.string.wallet_xmr_tx_state_unresolved);
-			state.setTextColor(getResources().getColor(
-					R.color.zerion_warning_text, null));
-		} else if (tx.pending) {
-			state.setText(R.string.wallet_xmr_tx_state_pending);
-			state.setTextColor(getResources().getColor(
-					R.color.zerion_warning_text, null));
-		} else {
-			state.setText(R.string.wallet_xmr_tx_state_confirmed);
-			state.setTextColor(getResources().getColor(
-					R.color.zerion_success_text, null));
+		WalletTxDetailScreen old = txScreen;
+		if (old != null) {
+			old.close();
+			trackedDialogs.remove(old.dialog);
 		}
+		WalletTxDetailScreen screen = WalletTxDetailScreen.open(
+				requireContext(), XmrTxViews.of(requireContext(), tx),
+				new WalletTxDetailScreen.Host() {
+					@Override
+					public boolean live() {
+						return sessionLive();
+					}
 
-		LinearLayout rows = v.findViewById(R.id.detail_rows);
-		if (!tx.pending && !tx.failed) {
-			detailRow(rows, getString(R.string.wallet_xmr_tx_confirmations),
-					String.valueOf(tx.confirmations));
-			if (tx.height > 0) {
-				detailRow(rows, getString(R.string.wallet_xmr_tx_height),
-						String.valueOf(tx.height));
-			}
-		}
-		if (!in && tx.feeAtomic > 0) {
-			detailRow(rows, getString(R.string.wallet_xmr_send_fee),
-					formatXmr(tx.feeAtomic) + " XMR");
-		}
-		if (tx.timestamp > 0) {
-			detailRow(rows, getString(R.string.wallet_xmr_tx_date),
-					java.text.DateFormat.getDateTimeInstance().format(
-							new java.util.Date(tx.timestamp * 1000L)));
-		}
-		((TextView) v.findViewById(R.id.detail_id)).setText(tx.txid);
-
-		final String copyTxid = tx.txid;
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(R.string.wallet_xmr_tx_details)
-				.setView(v)
-				.setPositiveButton(R.string.wallet_xmr_copy,
-						(d, w) -> copy(copyTxid))
-				.setNegativeButton(android.R.string.cancel, null)
-				.create()).show();
-	}
-
-	private void detailRow(LinearLayout box, String label, String value) {
-		LinearLayout row = new LinearLayout(requireContext());
-		row.setOrientation(LinearLayout.HORIZONTAL);
-		LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
-				ViewGroup.LayoutParams.MATCH_PARENT,
-				ViewGroup.LayoutParams.WRAP_CONTENT);
-		rlp.bottomMargin = dp(8);
-		row.setLayoutParams(rlp);
-		TextView l = new TextView(requireContext());
-		l.setText(label);
-		l.setTextColor(getResources().getColor(
-				R.color.zerion_text_secondary, null));
-		l.setTextSize(14);
-		l.setLayoutParams(new LinearLayout.LayoutParams(0,
-				ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-		row.addView(l);
-		TextView v = new TextView(requireContext());
-		v.setText(value);
-		v.setTextColor(getResources().getColor(
-				R.color.zerion_text_primary, null));
-		v.setTextSize(14);
-		row.addView(v);
-		box.addView(row);
+					@Override
+					public void act(WalletTxView.Action action,
+							WalletTxView shown) {
+					}
+				});
+		txScreen = screen;
+		trackedDialogs.add(screen.dialog);
+		screen.dialog.show();
 	}
 
 	private void showSendDialog() {
@@ -1141,24 +1078,20 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		dropSendPassword();
 		String amount = lastReview == null ? null
 				: getString(R.string.wallet_xmr_send_sent_body,
-						formatXmr(lastReview.amountAtomic) + " XMR");
-		showSendResult("↗", R.color.zerion_success_fill,
-				R.string.wallet_xmr_tx_state_pending,
+						XmrTxViews.amount(lastReview.amountAtomic));
+		showSendResult(WalletTxSentScreen.Kind.SENT,
 				getString(R.string.wallet_xmr_send_sent), amount,
 				getString(R.string.wallet_xmr_send_pending), txids,
-				getString(R.string.wallet_xmr_send_done), this::finishSend,
-				null, null);
+				this::finishSend, null, null);
 		viewModel.refreshNow();
 	}
 
 	private void showSendUncertain() {
 		dropSendPassword();
-		showSendResult("!", R.color.zerion_warning_fill,
-				R.string.wallet_xmr_tx_state_unresolved,
+		showSendResult(WalletTxSentScreen.Kind.MAYBE_SENT,
 				getString(R.string.wallet_xmr_send_unresolved), null,
 				getString(R.string.wallet_xmr_send_unresolved_body), null,
-				getString(R.string.wallet_xmr_send_done), this::finishSend,
-				null, null);
+				this::finishSend, null, null);
 		viewModel.refreshNow();
 	}
 
@@ -1171,17 +1104,15 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			body = body + "\n\n" + getString(R.string.xr_send_all_wallet_says,
 					shortened(walletError));
 		}
-		showSendResult("×", R.color.zerion_error_fill,
-				R.string.wallet_xmr_tx_state_failed,
-				getString(R.string.wallet_xmr_send_failed), null,
-				body, null,
+		showSendResult(WalletTxSentScreen.Kind.NOT_SENT,
+				getString(R.string.wallet_xmr_send_failed), null, body, null,
+				this::finishSend,
 				getString(R.string.wallet_xmr_send_edit), () -> {
 					PendingSend p = pendingSend;
 					finishSend();
 					if (p != null) returnToForm(p);
 					else openSendForm();
-				},
-				getString(R.string.wallet_xmr_send_done), this::finishSend);
+				});
 	}
 
 	static String shortened(String walletError) {
@@ -1195,11 +1126,10 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private void showSendQuarantined() {
 		dropSendPassword();
 		sendFlowActive = false;
-		showSendResult("×", R.color.zerion_error_fill,
-				R.string.wallet_xmr_tx_state_unresolved,
+		showSendResult(WalletTxSentScreen.Kind.NOT_SENT,
 				getString(R.string.wallet_xmr_send_quarantine), null,
 				getString(R.string.wallet_xmr_send_quarantine_body), null,
-				getString(R.string.wallet_xmr_send_done), this::finishSend,
+				this::finishSend,
 				getString(R.string.wallet_xmr_check_relay), () -> {
 					finishSend();
 					viewModel.refreshNow();
@@ -1219,100 +1149,46 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				.create()).show();
 	}
 
-	private void showSendResult(String glyph, int badgeColorRes, int stateRes,
-			String headline, @Nullable String amount, String subtext,
-			@Nullable List<String> txids, String primaryText,
-			Runnable primaryAction, @Nullable String secondaryText,
+	private void showSendResult(WalletTxSentScreen.Kind kind, String headline,
+			@Nullable String amount, String subtext,
+			@Nullable List<String> txids, Runnable doneAction,
+			@Nullable String secondaryText,
 			@Nullable Runnable secondaryAction) {
 		if (!isAdded()) return;
-		View v = getLayoutInflater().inflate(R.layout.fragment_xmr_send_result,
-				null, false);
-
-		TextView badge = v.findViewById(R.id.result_badge);
-		badge.setText(glyph);
-		badge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-				getResources().getColor(badgeColorRes, null)));
-		((TextView) v.findViewById(R.id.result_headline)).setText(headline);
-		if (amount != null && !amount.isEmpty()) {
-			TextView amt = v.findViewById(R.id.result_amount);
-			amt.setText(amount);
-			amt.setVisibility(View.VISIBLE);
-		}
-		((TextView) v.findViewById(R.id.result_subtext)).setText(subtext);
-
-		MaterialButton primary = v.findViewById(R.id.result_primary);
-		primary.setText(primaryText);
-		primary.setOnClickListener(x -> primaryAction.run());
-		if (secondaryText != null && secondaryAction != null) {
-			MaterialButton secondary = v.findViewById(R.id.result_secondary);
-			secondary.setText(secondaryText);
-			secondary.setVisibility(View.VISIBLE);
-			secondary.setOnClickListener(x -> secondaryAction.run());
-		}
-
-		showResultStatus(v, stateRes, txids);
-
-		SendFrame frame = sendFrame(0, v);
-		android.app.Dialog dlg = frame.dialog;
-		frame.pill.setVisibility(View.GONE);
-		frame.primary.setVisibility(View.GONE);
-		frame.secondary.setVisibility(View.GONE);
-		dlg.setCancelable(true);
-		dlg.setOnCancelListener(d -> {
-			sendFlowActive = false;
-			lastReview = null;
-			sendDialog = null;
-		});
-		frame.back.setOnClickListener(x -> dlg.cancel());
-		swapSendDialog(dlg);
-	}
-
-	private void showResultStatus(View result, int stateRes,
-			@Nullable List<String> txids) {
-		if (stateRes == 0) return;
-		LinearLayout card = result.findViewById(R.id.vt_result_status_card);
-		card.setVisibility(View.VISIBLE);
-		TextView state = statusRow(card, getString(R.string.wallet_xmr_tx_state),
-				getString(stateRes));
-		state.setTextColor(getResources().getColor(
-				stateRes == R.string.wallet_xmr_tx_state_failed
-						? R.color.zerion_destructive_text
-						: R.color.zerion_warning_text, null));
+		WalletTxSentScreen.Model m = new WalletTxSentScreen.Model(
+				WalletCoin.XMR, kind, headline, subtext);
+		m.amountLine = amount;
 		XmrSendUiState.Review r = lastReview;
-		if (r != null && stateRes == R.string.wallet_xmr_tx_state_pending) {
-			statusRow(card, getString(R.string.wallet_xmr_send_amount_label),
-					formatXmr(r.amountAtomic) + " XMR");
-			statusRow(card, getString(R.string.wallet_xmr_send_fee),
-					formatXmr(r.networkFeeAtomic) + " XMR");
-			statusRow(card, getString(R.string.wallet_xmr_send_total),
-					formatXmr(r.totalDebitAtomic) + " XMR");
+		if (r != null && kind != WalletTxSentScreen.Kind.NOT_SENT) {
+			m.details(WalletTxView.dateTime(System.currentTimeMillis()),
+					XmrTxViews.amount(r.amountAtomic),
+					XmrTxViews.amount(r.networkFeeAtomic),
+					txids == null ? new java.util.ArrayList<>() : txids,
+					getString(R.string.wtx_not_known_yet));
+			m.to = new WalletTxView.Address(r.destination, r.destination);
+			m.total = XmrTxViews.amount(r.totalDebitAtomic);
 		}
-		if (txids == null) return;
-		for (String txid : txids) {
-			View row = getLayoutInflater().inflate(R.layout.xr_row_txid,
-					card, false);
-			((TextView) row.findViewById(R.id.xr_txid_value)).setText(txid);
-			final String copyTxid = txid;
-			row.findViewById(R.id.xr_txid_copy).setOnClickListener(
-					x -> copyTxid(copyTxid));
-			card.addView(row);
+		if (secondaryText != null && secondaryAction != null) {
+			m.secondary = secondaryText;
 		}
-	}
+		WalletTxSentScreen screen = WalletTxSentScreen.open(requireContext(),
+				m, new WalletTxSentScreen.Host() {
+					@Override
+					public boolean live() {
+						return sessionLive();
+					}
 
-	private TextView statusRow(LinearLayout card, String label, String value) {
-		View row = getLayoutInflater().inflate(R.layout.vt_row_send_status,
-				card, false);
-		((TextView) row.findViewById(R.id.vt_status_label)).setText(label);
-		TextView shown = row.findViewById(R.id.vt_status_value);
-		shown.setText(value);
-		card.addView(row);
-		return shown;
-	}
+					@Override
+					public void done() {
+						doneAction.run();
+					}
 
-	private void copyTxid(String value) {
-		com.professor.zerion.android.util.SecureClipboard.copy(
-				requireContext(), "txid", value);
-		toast(getString(R.string.wallet_xmr_copied));
+					@Override
+					public void secondary() {
+						if (secondaryAction != null) secondaryAction.run();
+					}
+				});
+		swapSendDialog(screen.dialog);
 	}
 
 	private void swapSendDialog(android.app.Dialog next) {

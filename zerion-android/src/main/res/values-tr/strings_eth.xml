@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Ağ tarafından düşürüldü</string>
 	<string name="eth_state_stuck">Takıldı</string>
 	<string name="eth_state_unclear">Henüz belli değil</string>
-	<string name="eth_tx_title">Aktarım</string>
 	<string name="eth_tx_from">Gönderen</string>
 	<string name="eth_tx_to">Alıcı</string>
-	<string name="eth_tx_hash">İşlem kimliği</string>
-	<string name="eth_tx_block">Blok %1$s</string>
 	<string name="eth_tx_stuck_note">Bu gönderim her zamankinden uzun süredir bekliyor. Hızlandırabilir veya iptal edebilirsiniz.</string>
 	<string name="eth_tx_possibly_note">Bu gönderim ağa ulaşmış olabilir. Yeniden göndermeyin. Cüzdan denetlemeye devam ediyor.</string>
-	<string name="eth_tx_copy_hash">İşlem kimliğini kopyala</string>
 	<string name="eth_tx_speed_up">Hızlandır</string>
 	<string name="eth_tx_cancel">Bu gönderimi iptal et</string>
-	<string name="eth_copied">Kopyalandı.</string>
 	<string name="eth_receive_pill">Al</string>
 	<string name="eth_receive_title">Ethereum al</string>
 	<string name="eth_receive_address_label">Adresiniz</string>

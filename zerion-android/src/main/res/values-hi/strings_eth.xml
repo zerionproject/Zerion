@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">नेटवर्क ने छोड़ दिया</string>
 	<string name="eth_state_stuck">अटका हुआ</string>
 	<string name="eth_state_unclear">अभी साफ़ नहीं</string>
-	<string name="eth_tx_title">ट्रांसफ़र</string>
 	<string name="eth_tx_from">से</string>
 	<string name="eth_tx_to">को</string>
-	<string name="eth_tx_hash">लेन-देन ID</string>
-	<string name="eth_tx_block">ब्लॉक %1$s</string>
 	<string name="eth_tx_stuck_note">यह भुगतान सामान्य से ज़्यादा देर से इंतज़ार कर रहा है। आप इसे तेज़ कर सकते हैं या रद्द कर सकते हैं।</string>
 	<string name="eth_tx_possibly_note">हो सकता है नेटवर्क के पास यह भुगतान हो। दोबारा न भेजें। वॉलेट जाँच करता रहता है।</string>
-	<string name="eth_tx_copy_hash">लेन-देन ID कॉपी करें</string>
 	<string name="eth_tx_speed_up">तेज़ करें</string>
 	<string name="eth_tx_cancel">यह भुगतान रद्द करें</string>
-	<string name="eth_copied">कॉपी हो गया।</string>
 	<string name="eth_receive_pill">प्राप्त करें</string>
 	<string name="eth_receive_title">Ethereum पर प्राप्त करें</string>
 	<string name="eth_receive_address_label">आपका पता</string>

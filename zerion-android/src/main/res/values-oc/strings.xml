@@ -1913,7 +1913,6 @@
 	<string name="wallet_xmr_send_paste">Pegar</string>
 	<string name="wallet_xmr_send_amount_label">Montant</string>
 	<string name="wallet_xmr_send_continue">Contunhar</string>
-	<string name="wallet_xmr_copied">Copiat</string>
 	<string name="wallet_xmr_spend_cache_incomplete">L’estat analisat de la portafuèlha es incomplet. Tornatz analisar la portafuèlha dempuèi sos paramètres abans de mandar.</string>
 	<string name="wallet_xmr_node_unreachable">Impossible de jónher un nos Monero. Verificatz vòstra connexion e tornatz ensajar.</string>
 	<string name="wallet_xmr_open_failed">Impossible de dobrir la portafuèlha. Tornatz ensajar.</string>
@@ -1955,20 +1954,13 @@
 	<string name="wallet_xmr_send_session_gone">La portafuèlha es estada verrolhada. Tornatz ensajar.</string>
 	<string name="wallet_xmr_send_unresolved">Estat del mandadís pas resolgut</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion verifica se la darrièra transaccion a arribat a la ret Monero. Podètz pas començar un autre pagament tant qu’aquò es pas resolgut.</string>
-	<string name="wallet_xmr_tx_details">Transaccion</string>
 	<string name="wallet_xmr_tx_direction">Direccion</string>
-	<string name="wallet_xmr_tx_received">Recebut</string>
-	<string name="wallet_xmr_tx_sent">Mandat</string>
 	<string name="wallet_xmr_tx_amount">Montant</string>
-	<string name="wallet_xmr_tx_state">Estat</string>
-	<string name="wallet_xmr_tx_state_pending">En espèra</string>
 	<string name="wallet_xmr_tx_state_confirmed">Confirmada</string>
 	<string name="wallet_xmr_tx_state_failed">Fracassada</string>
 	<string name="wallet_xmr_tx_state_unresolved">Pas resolguda: verificatz l’estat</string>
 	<string name="wallet_xmr_tx_confirmations">Confirmacions</string>
-	<string name="wallet_xmr_tx_id">ID de transaccion</string>
 	<string name="wallet_xmr_tx_date">Data</string>
-	<string name="wallet_xmr_tx_height">Nautor de blòc</string>
 	<string name="wallet_xmr_tx_gone">Aquesta transaccion es pas mai disponibla.</string>
 	<string name="wallet_xmr_send_quarantine">Mandadís precedent pas resolgut</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion verifica encara se vòstra darrièra transaccion a arribat a la ret Monero. Cap d’autre pagament pòt pas èsser creat tant qu’aquò es pas resolgut.</string>
@@ -2023,7 +2015,6 @@
 	<string name="wallet_xmr_restore_height_title">Data de creacion de la portafuèlha (opcionala)</string>
 	<string name="wallet_xmr_restore_height_note">Ajuda Monero a se sincronizar mai lèu. Causissètz una data o una nautor de blòc d’abans que la portafuèlha recebèsse de fons per lo primièr còp. Se o sabètz pas, daissatz void; analisar mai luènh en arrièr es mai segur que mancar de transaccions.</string>
 	<string name="wallet_xmr_restore_height_hint">Nautor de restauracion (opcionala)</string>
-	<string name="wallet_tx_pending">En espèra</string>
 	<string name="wallet_show_recovery">Mostrar la frasa de recuperacion</string>
 	<string name="wallet_rename">Renomenar</string>
 	<string name="wallet_xmr_settings_in_list">Dobrissètz los paramètres de la portafuèlha dempuèi la lista de las portafuèlhas.</string>
@@ -2127,10 +2118,8 @@
 	<string name="wallet_routing_changed">Encaminament de la ret mes a jorn</string>
 	<string name="wallet_routing_direct_warning">Las connexions dirèctas expausan vòstra adreça IP al nos Electrum, daissan lo resolvedor DNS de vòstra ret veire quin nos cercatz, e pòdon facilitar la correlacion de l’activitat de la portafuèlha. Zerion recomanda Tor per la confidencialitat.</string>
 	<string name="wallet_amount_invalid">Picatz un montant valid</string>
-	<string name="wallet_pending">En espèra</string>
 	<string name="wallet_confirmations">%1$d conf.</string>
 	<string name="wallet_received">Recebut</string>
-	<string name="wallet_sent_label">Mandat</string>
 	<string name="wallet_backup">Mostrar la frasa de recuperacion</string>
 	<string name="wallet_backup_title">Frasa de recuperacion</string>
 	<string name="wallet_backup_warning">Escrivètz aquestes mots e gardatz-los fòra linha. Qual que siá que los vei pòt prene vòstres fons.</string>
@@ -2151,7 +2140,6 @@
 	<string name="wallet_send_paste">Pegar</string>
 	<string name="wallet_send_review">Verificar</string>
 	<string name="wallet_send_confirm_title">Confirmar lo mandadís</string>
-	<string name="wallet_send_amount_label">Montant</string>
 	<string name="wallet_send_total">Total</string>
 	<string name="wallet_fee_economy_eta">~1 ora</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -2207,11 +2195,9 @@
 	<string name="wallet_pin_saved">Certificat fixat</string>
 	<string name="wallet_tx_detail_title">Transaccion</string>
 	<string name="wallet_tx_amount_label">Montant</string>
-	<string name="wallet_tx_direction_label">Tipe</string>
 	<string name="wallet_tx_status_label">Estat</string>
 	<string name="wallet_tx_block_label">Blòc</string>
 	<string name="wallet_tx_id_label">ID de transaccion</string>
-	<string name="wallet_tx_copy_id">Copiar l’ID</string>
 	<string name="wallet_tx_id_copied">ID de transaccion copiat</string>
 	<string name="wallet_tx_mempool">Veire sus mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Cap de navegador Tor es pas estat trobat. L’ID de transaccion es estat copiat a la plaça.</string>
@@ -3509,7 +3495,6 @@
 	<string name="uw_btc_signing">Signatura e mandadís…</string>
 	<string name="uw_btc_send_uncertain_title">Resultat del mandadís desconegut</string>
 	<string name="uw_btc_send_failed_title">Pas enviat</string>
-	<string name="uw_btc_txid_copied">ID de transaccion copiat</string>
 	<string name="uw_btc_receive_pill">Adreça Bitcoin</string>
 	<string name="uw_btc_receive_kicker">Vòstra adreça</string>
 	<string name="uw_btc_receive_note">Donatz a cada pagaire una adreça novèla per que lors pagaments sián pas ligats entre eles.</string>

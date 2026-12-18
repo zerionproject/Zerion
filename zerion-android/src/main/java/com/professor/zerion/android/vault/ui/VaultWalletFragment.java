@@ -674,6 +674,8 @@ public class VaultWalletFragment extends BaseFragment {
 		});
 		viewModel.getBtcHistory().observe(getViewLifecycleOwner(),
 				this::renderHistory);
+		viewModel.getBtcTxDates().observe(getViewLifecycleOwner(),
+				d -> refreshTxScreen());
 		viewModel.getBtcFeeRate().observe(getViewLifecycleOwner(), r -> {
 			if (r != null) {
 				feeRate = r;
@@ -785,121 +787,89 @@ public class VaultWalletFragment extends BaseFragment {
 		}
 	}
 
+	@Nullable
+	private WalletTxDetailScreen txScreen;
+	@Nullable
+	private List<BtcWallet.TxSummary> shownHistory;
+
 	private void renderHistory(@Nullable List<BtcWallet.TxSummary> history) {
+		shownHistory = history;
 		historyContainer.removeAllViews();
 		((View) historyContainer.getParent()).setVisibility(View.VISIBLE);
 		if (history == null || history.isEmpty()) {
 			historyEmpty.setVisibility(View.VISIBLE);
+			refreshTxScreen();
 			return;
 		}
 		historyEmpty.setVisibility(View.GONE);
-		LayoutInflater inf = LayoutInflater.from(requireContext());
+		Context ctx = requireContext();
+		WalletTxDates dates = viewModel.btcTxDatesNow();
+		long now = System.currentTimeMillis();
+		List<WalletTxList.Item> items = new java.util.ArrayList<>();
 		for (BtcWallet.TxSummary tx : history) {
-			View row = inf.inflate(R.layout.item_vault_wallet_tx,
-					historyContainer, false);
-			ImageView icon = row.findViewById(R.id.tx_direction_icon);
-			TextView amount = row.findViewById(R.id.tx_amount);
-			TextView txid = row.findViewById(R.id.tx_txid);
-			TextView status = row.findViewById(R.id.tx_status);
-
-			boolean received = tx.netSat >= 0;
-			if (!tx.netKnown) {
-				amount.setText("—");
-				amount.setTextColor(colorRes(R.color.zerion_text_secondary));
-				icon.setImageResource(R.drawable.ic_call_received);
-				icon.setColorFilter(colorRes(R.color.zerion_text_secondary));
-			} else if (received) {
-				amount.setText("+" + formatBtc(tx.netSat));
-				amount.setTextColor(colorRes(R.color.zerion_success_text));
-				icon.setImageResource(R.drawable.ic_call_received);
-				icon.setColorFilter(colorRes(R.color.zerion_success_text));
-			} else {
-				amount.setText("-" + formatBtc(-tx.netSat));
-				amount.setTextColor(colorRes(R.color.zerion_destructive_text));
-				icon.setImageResource(R.drawable.ic_call_made);
-				icon.setColorFilter(colorRes(R.color.zerion_destructive_text));
-			}
-
-			txid.setText(shorten(tx.txid));
-			if (BtcWallet.STATE_BROADCASTING.equals(tx.state)) {
-				status.setText(R.string.wallet_tx_state_broadcasting);
-				status.setTextColor(colorRes(R.color.zerion_warning_text));
-			} else if (BtcWallet.STATE_POSSIBLY_SENT.equals(tx.state)) {
-				status.setText(R.string.wallet_tx_state_possibly_sent);
-				status.setTextColor(colorRes(R.color.zerion_warning_text));
-			} else if (BtcWallet.STATE_FAILED.equals(tx.state)) {
-				status.setText(R.string.wallet_tx_state_failed);
-				status.setTextColor(colorRes(R.color.zerion_destructive_text));
-			} else if (tx.isPending()) {
-				status.setText(R.string.wallet_pending);
-				status.setTextColor(colorRes(R.color.zerion_warning_text));
-			} else {
-				status.setText(getString(R.string.wallet_confirmations,
-						tx.confirmations));
-				status.setTextColor(colorRes(R.color.zerion_text_secondary));
-			}
-			row.setOnClickListener(v -> showTxDetailDialog(tx));
-			historyContainer.addView(row);
+			String txid = tx.txid;
+			items.add(WalletTxList.Item.of(BtcTxViews.of(ctx, tx, dates, now),
+					() -> showTxDetailDialog(txid)));
 		}
+		WalletTxList.render(ctx, historyContainer, items);
+		refreshTxScreen();
 	}
 
 	private static final String MEMPOOL_ONION =
 			"http://mempoolhqx4isw62xs7abwphsq7ldayuidyx2v2oethdhhj6mlo2r6ad"
 					+ ".onion/tx/";
 
-	private void showTxDetailDialog(BtcWallet.TxSummary tx) {
-		Context ctx = requireContext();
-		String direction = tx.netKnown
-				? (tx.netSat >= 0 ? getString(R.string.wallet_received)
-						: getString(R.string.wallet_sent_label))
-				: "—";
-		String amount = tx.netKnown
-				? (tx.netSat >= 0 ? "+" + formatBtc(tx.netSat)
-						: "-" + formatBtc(-tx.netSat))
-				: "—";
-		String statusLine;
-		if (BtcWallet.STATE_BROADCASTING.equals(tx.state)) {
-			statusLine = getString(R.string.wallet_tx_state_broadcasting);
-		} else if (BtcWallet.STATE_POSSIBLY_SENT.equals(tx.state)) {
-			statusLine = getString(R.string.wallet_tx_state_possibly_sent);
-		} else if (BtcWallet.STATE_FAILED.equals(tx.state)) {
-			statusLine = getString(R.string.wallet_tx_state_failed);
-		} else if (tx.isPending()) {
-			statusLine = getString(R.string.wallet_pending);
-		} else {
-			statusLine = getString(R.string.wallet_confirmations,
-					tx.confirmations);
+	@Nullable
+	private BtcWallet.TxSummary shownTx(@Nullable String txid) {
+		List<BtcWallet.TxSummary> history = shownHistory;
+		if (history == null || txid == null) return null;
+		for (BtcWallet.TxSummary t : history) {
+			if (t.txid.equals(txid)) return t;
 		}
-		StringBuilder msg = new StringBuilder();
-		msg.append(getString(R.string.wallet_tx_amount_label)).append(": ")
-				.append(amount).append('\n');
-		msg.append(getString(R.string.wallet_tx_direction_label)).append(": ")
-				.append(direction).append('\n');
-		msg.append(getString(R.string.wallet_tx_status_label)).append(": ")
-				.append(statusLine);
-		if (!tx.isPending() && tx.height > 0) {
-			msg.append('\n').append(getString(R.string.wallet_tx_block_label))
-					.append(": ").append(tx.height);
-		}
-		msg.append("\n\n").append(getString(R.string.wallet_tx_id_label))
-				.append(":\n").append(tx.txid);
+		return null;
+	}
 
-		SecureAlertDialogBuilder detail = new SecureAlertDialogBuilder(ctx);
-		detail.setTitle(R.string.wallet_tx_detail_title)
-				.setMessage(msg.toString())
-				.setPositiveButton(R.string.wallet_tx_copy_id, (d, w) -> {
-					copyToClipboard(tx.txid);
-					toast(getString(R.string.wallet_tx_id_copied));
-				})
-				.setNeutralButton(R.string.wallet_tx_mempool, (d, w) ->
-						openMempool(tx.txid));
-		if (tx.canStopWaiting(System.currentTimeMillis())) {
-			detail.setNegativeButton(R.string.uw8_stop_waiting, (d, w) ->
-					confirmStopWaiting(tx.txid));
-		} else {
-			detail.setNegativeButton(android.R.string.cancel, null);
+	private void refreshTxScreen() {
+		WalletTxDetailScreen screen = txScreen;
+		if (screen == null || !isAdded()) return;
+		if (!screen.isShowing()) {
+			txScreen = null;
+			return;
 		}
-		track(detail.show());
+		BtcWallet.TxSummary tx = shownTx(screen.key());
+		if (tx == null) return;
+		screen.update(BtcTxViews.of(requireContext(), tx,
+				viewModel.btcTxDatesNow(), System.currentTimeMillis()));
+	}
+
+	private void showTxDetailDialog(String txid) {
+		BtcWallet.TxSummary tx = shownTx(txid);
+		if (tx == null || !isAdded()) return;
+		if (tx.height > 0) viewModel.requestBtcBlockTime(tx.height);
+		WalletTxDetailScreen old = txScreen;
+		if (old != null) old.close();
+		WalletTxDetailScreen screen = WalletTxDetailScreen.open(
+				requireContext(), BtcTxViews.of(requireContext(), tx,
+						viewModel.btcTxDatesNow(), System.currentTimeMillis()),
+				new WalletTxDetailScreen.Host() {
+					@Override
+					public boolean live() {
+						return isAdded() && viewModel.walletSessionValid();
+					}
+
+					@Override
+					public void act(WalletTxView.Action action,
+							WalletTxView shown) {
+						if (action == WalletTxView.Action.VIEW_ON_MEMPOOL) {
+							openMempool(shown.key);
+						} else if (action
+								== WalletTxView.Action.STOP_WAITING) {
+							confirmStopWaiting(shown.key);
+						}
+					}
+				});
+		txScreen = screen;
+		track(screen.dialog).show();
 	}
 
 	private void confirmStopWaiting(String txid) {
@@ -1396,13 +1366,12 @@ public class VaultWalletFragment extends BaseFragment {
 				showSendSent(o.txid);
 				break;
 			case VaultViewModel.BtcSendOutcome.UNCERTAIN:
-				showSendResult("!", R.color.zerion_warning_fill,
-						R.string.wallet_xmr_tx_state_unresolved,
+				showSendResult(WalletTxSentScreen.Kind.MAYBE_SENT,
 						getString(R.string.uw_btc_send_uncertain_title), null,
 						o.message == null
 								? getString(R.string.wallet_send_uncertain)
 								: o.message,
-						null, false);
+						o.txid, false);
 				break;
 			case VaultViewModel.BtcSendOutcome.BUSY:
 				if (o.message != null) toast(o.message);
@@ -1432,8 +1401,7 @@ public class VaultWalletFragment extends BaseFragment {
 						req.allowMerge ? null : req.manual, req.allowMerge);
 				break;
 			default:
-				showSendResult("\u00d7", R.color.zerion_error_fill,
-						R.string.wallet_xmr_tx_state_failed,
+				showSendResult(WalletTxSentScreen.Kind.NOT_SENT,
 						getString(R.string.uw_btc_send_failed_title), null,
 						o.message == null
 								? getString(R.string.wallet_send_failed)
@@ -1448,97 +1416,54 @@ public class VaultWalletFragment extends BaseFragment {
 		String amount = r == null ? null
 				: getString(R.string.wallet_xmr_send_sent_body,
 						formatBtc(r.amountSat));
-		showSendResult("\u2197", R.color.zerion_success_fill,
-				R.string.wallet_xmr_tx_state_pending,
+		showSendResult(WalletTxSentScreen.Kind.SENT,
 				getString(R.string.wallet_xmr_send_sent), amount,
 				getString(R.string.wallet_xmr_send_pending), txid, false);
 	}
 
-	private void showSendResult(String glyph, int badgeColorRes, int stateRes,
-			String headline, @Nullable String amount, String subtext,
-			@Nullable String txid, boolean offerEdit) {
+	private void showSendResult(WalletTxSentScreen.Kind kind, String headline,
+			@Nullable String amount, String subtext, @Nullable String txid,
+			boolean offerEdit) {
 		if (!isAdded()) {
 			return;
 		}
-		View v = LayoutInflater.from(requireContext()).inflate(
-				R.layout.fragment_xmr_send_result, null, false);
-		TextView badge = v.findViewById(R.id.result_badge);
-		badge.setText(glyph);
-		badge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-				colorRes(badgeColorRes)));
-		((TextView) v.findViewById(R.id.result_headline)).setText(headline);
-		if (amount != null && !amount.isEmpty()) {
-			TextView amt = v.findViewById(R.id.result_amount);
-			amt.setText(amount);
-			amt.setVisibility(View.VISIBLE);
-		}
-		((TextView) v.findViewById(R.id.result_subtext)).setText(subtext);
-		com.google.android.material.button.MaterialButton primary =
-				v.findViewById(R.id.result_primary);
-		com.google.android.material.button.MaterialButton secondary =
-				v.findViewById(R.id.result_secondary);
-		if (offerEdit) {
-			primary.setText(R.string.wallet_xmr_send_edit);
-			primary.setOnClickListener(x -> returnToForm());
-			secondary.setText(R.string.wallet_xmr_send_done);
-			secondary.setVisibility(View.VISIBLE);
-			secondary.setOnClickListener(x -> finishSend());
-		} else {
-			primary.setText(R.string.wallet_xmr_send_done);
-			primary.setOnClickListener(x -> finishSend());
-		}
-		showResultStatus(v, stateRes, txid);
-		VaultSendFrame frame = VaultSendFrame.open(requireContext(), 0, v);
-		android.app.Dialog dlg = frame.dialog;
-		frame.pill.setVisibility(View.GONE);
-		frame.primary.setVisibility(View.GONE);
-		frame.secondary.setVisibility(View.GONE);
-		dlg.setCancelable(true);
-		dlg.setOnCancelListener(d -> finishSend());
-		frame.back.setOnClickListener(x -> finishSend());
-		sendStage = STAGE_RESULT;
-		swapSendDialog(dlg);
-	}
-
-	private void showResultStatus(View result, int stateRes,
-			@Nullable String txid) {
-		LinearLayout card = result.findViewById(R.id.vt_result_status_card);
-		card.setVisibility(View.VISIBLE);
-		TextView state = statusRow(card, getString(R.string.wallet_xmr_tx_state),
-				getString(stateRes));
-		state.setTextColor(colorRes(stateRes == R.string.wallet_xmr_tx_state_failed
-				? R.color.zerion_destructive_text
-				: R.color.zerion_warning_text));
+		WalletTxSentScreen.Model m = new WalletTxSentScreen.Model(
+				WalletCoin.BTC, kind, headline, subtext);
+		m.amountLine = amount;
 		VaultViewModel.SendReview r = lastReview;
-		if (r != null && stateRes == R.string.wallet_xmr_tx_state_pending) {
-			statusRow(card, getString(R.string.wallet_send_amount_label),
-					formatBtc(r.amountSat));
-			statusRow(card, getString(R.string.wallet_send_fee_label),
-					formatBtc(r.feeSat));
-			statusRow(card, getString(R.string.wallet_send_total),
-					formatBtc(r.amountSat + r.feeSat));
+		if (r != null && kind != WalletTxSentScreen.Kind.NOT_SENT) {
+			List<String> ids = new java.util.ArrayList<>();
+			if (txid != null && !txid.isEmpty()) {
+				ids.add(txid);
+			}
+			m.details(WalletTxView.dateTime(System.currentTimeMillis()),
+					formatBtc(r.amountSat), formatBtc(r.feeSat), ids,
+					getString(R.string.wtx_not_known_yet));
+			m.to = new WalletTxView.Address(r.toAddress, r.toAddress);
+			m.total = formatBtc(r.amountSat + r.feeSat);
 		}
-		if (txid == null || txid.isEmpty()) {
-			return;
+		if (offerEdit) {
+			m.secondary = getString(R.string.wallet_xmr_send_edit);
 		}
-		View row = LayoutInflater.from(requireContext()).inflate(
-				R.layout.xr_row_txid, card, false);
-		((TextView) row.findViewById(R.id.xr_txid_value)).setText(txid);
-		row.findViewById(R.id.xr_txid_copy).setOnClickListener(x -> {
-			copyToClipboard(txid);
-			toast(getString(R.string.uw_btc_txid_copied));
-		});
-		card.addView(row);
-	}
+		WalletTxSentScreen screen = WalletTxSentScreen.open(requireContext(),
+				m, new WalletTxSentScreen.Host() {
+					@Override
+					public boolean live() {
+						return isAdded() && viewModel.walletSessionValid();
+					}
 
-	private TextView statusRow(LinearLayout card, String label, String value) {
-		View row = LayoutInflater.from(requireContext()).inflate(
-				R.layout.vt_row_send_status, card, false);
-		((TextView) row.findViewById(R.id.vt_status_label)).setText(label);
-		TextView shown = row.findViewById(R.id.vt_status_value);
-		shown.setText(value);
-		card.addView(row);
-		return shown;
+					@Override
+					public void done() {
+						finishSend();
+					}
+
+					@Override
+					public void secondary() {
+						returnToForm();
+					}
+				});
+		sendStage = STAGE_RESULT;
+		swapSendDialog(screen.dialog);
 	}
 
 	private static final class BtcReview {

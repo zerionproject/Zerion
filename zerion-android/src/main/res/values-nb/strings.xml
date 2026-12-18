@@ -513,10 +513,8 @@
 	<string name="wallet_send_failed">Transaksjonen kunne ikke sendes</string>
 	<string name="wallet_network_failed">Kunne ikke nå Bitcoin-nettverket over Tor</string>
 	<string name="wallet_amount_invalid">Skriv inn et gyldig beløp</string>
-	<string name="wallet_pending">Venter</string>
 	<string name="wallet_confirmations">%1$d bekr.</string>
 	<string name="wallet_received">Mottatt</string>
-	<string name="wallet_sent_label">Sendt</string>
 	<string name="wallet_backup">Vis gjenopprettingsfrase</string>
 	<string name="wallet_backup_title">Gjenopprettingsfrase</string>
 	<string name="wallet_backup_warning">Skriv ned disse ordene og oppbevar dem frakoblet. Alle som ser dem, kan ta pengene dine.</string>
@@ -533,7 +531,6 @@
 	<string name="wallet_send_paste">Lim inn</string>
 	<string name="wallet_send_review">Gjennomgå</string>
 	<string name="wallet_send_confirm_title">Bekreft sending</string>
-	<string name="wallet_send_amount_label">Beløp</string>
 	<string name="wallet_send_total">Totalt</string>
 	<string name="wallet_fee_economy_eta">~1 time</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -2034,7 +2031,6 @@
 	<string name="wallet_xmr_send_paste">Lim inn</string>
 	<string name="wallet_xmr_send_amount_label">Beløp</string>
 	<string name="wallet_xmr_send_continue">Fortsett</string>
-	<string name="wallet_xmr_copied">Kopiert</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Lommebokens skannede tilstand er ufullstendig. Skann lommeboken på nytt fra innstillingene før du sender.</string>
 	<string name="wallet_xmr_node_unreachable">Fikk ikke kontakt med en Monero-node. Sjekk tilkoblingen din og prøv igjen.</string>
 	<string name="wallet_xmr_open_failed">Kunne ikke åpne lommeboken. Prøv igjen.</string>
@@ -2076,20 +2072,13 @@
 	<string name="wallet_xmr_send_session_gone">Lommeboken ble låst. Prøv igjen.</string>
 	<string name="wallet_xmr_send_unresolved">Sendestatus uavklart</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion sjekker om den siste transaksjonen nådde Monero-nettverket. Du kan ikke starte en ny betaling før dette er avklart.</string>
-	<string name="wallet_xmr_tx_details">Transaksjon</string>
 	<string name="wallet_xmr_tx_direction">Retning</string>
-	<string name="wallet_xmr_tx_received">Mottatt</string>
-	<string name="wallet_xmr_tx_sent">Sendt</string>
 	<string name="wallet_xmr_tx_amount">Beløp</string>
-	<string name="wallet_xmr_tx_state">Status</string>
-	<string name="wallet_xmr_tx_state_pending">Venter</string>
 	<string name="wallet_xmr_tx_state_confirmed">Bekreftet</string>
 	<string name="wallet_xmr_tx_state_failed">Mislyktes</string>
 	<string name="wallet_xmr_tx_state_unresolved">Uavklart: sjekk status</string>
 	<string name="wallet_xmr_tx_confirmations">Bekreftelser</string>
-	<string name="wallet_xmr_tx_id">Transaksjons-ID</string>
 	<string name="wallet_xmr_tx_date">Dato</string>
-	<string name="wallet_xmr_tx_height">Blokkhøyde</string>
 	<string name="wallet_xmr_tx_gone">Denne transaksjonen er ikke lenger tilgjengelig.</string>
 	<string name="wallet_xmr_send_quarantine">Forrige sending er uavklart</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion sjekker fortsatt om den siste transaksjonen din nådde Monero-nettverket. En ny betaling kan ikke opprettes før det er avklart.</string>
@@ -2144,7 +2133,6 @@
 	<string name="wallet_xmr_restore_height_title">Lommebokens opprettelsesdato (valgfritt)</string>
 	<string name="wallet_xmr_restore_height_note">Hjelper Monero med å synkronisere raskere. Velg en dato eller blokkhøyde fra før lommeboken mottok midler for første gang. Hvis du ikke vet den, lar du feltet stå tomt; det er tryggere å skanne lenger tilbake enn å gå glipp av transaksjoner.</string>
 	<string name="wallet_xmr_restore_height_hint">Gjenopprettingshøyde (valgfritt)</string>
-	<string name="wallet_tx_pending">Venter</string>
 	<string name="wallet_show_recovery">Vis gjenopprettingsfrase</string>
 	<string name="wallet_rename">Gi nytt navn</string>
 	<string name="wallet_xmr_settings_in_list">Åpne lommebokinnstillingene fra listen over lommebøker.</string>
@@ -2239,11 +2227,9 @@
 	<string name="wallet_pin_saved">Sertifikatet er festet</string>
 	<string name="wallet_tx_detail_title">Transaksjon</string>
 	<string name="wallet_tx_amount_label">Beløp</string>
-	<string name="wallet_tx_direction_label">Type</string>
 	<string name="wallet_tx_status_label">Status</string>
 	<string name="wallet_tx_block_label">Blokk</string>
 	<string name="wallet_tx_id_label">Transaksjons-ID</string>
-	<string name="wallet_tx_copy_id">Kopier ID</string>
 	<string name="wallet_tx_id_copied">Transaksjons-ID-en er kopiert</string>
 	<string name="wallet_tx_mempool">Vis på mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Fant ingen Tor-nettleser. Transaksjons-ID-en ble kopiert i stedet.</string>
@@ -3529,7 +3515,6 @@
 	<string name="uw_btc_signing">Signerer og sender…</string>
 	<string name="uw_btc_send_uncertain_title">Resultatet av sendingen er ukjent</string>
 	<string name="uw_btc_send_failed_title">Ikke sendt</string>
-	<string name="uw_btc_txid_copied">Transaksjons-ID kopiert</string>
 	<string name="uw_btc_receive_pill">Bitcoin-adresse</string>
 	<string name="uw_btc_receive_kicker">Adressen din</string>
 	<string name="uw_btc_receive_note">Gi hver som betaler deg en ny adresse, så betalingene deres ikke blir koblet sammen.</string>

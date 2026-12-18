@@ -30,6 +30,7 @@ import com.professor.zerion.android.vault.wallet.swap.ThorSwapService;
 import org.briarproject.nullsafety.NotNullByDefault;
 import org.json.JSONObject;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -362,6 +363,48 @@ public class EthViewModel extends AndroidViewModel {
 		return history;
 	}
 
+	private final WalletTxDates.Tracker dates = new WalletTxDates.Tracker();
+	private final MutableLiveData<WalletTxDates> txDates =
+			new MutableLiveData<>(WalletTxDates.NONE);
+
+	LiveData<WalletTxDates> getTxDates() {
+		return txDates;
+	}
+
+	WalletTxDates txDatesNow() {
+		return dates.snapshot();
+	}
+
+	void requestBlockTime(String walletId, BigInteger block) {
+		if (!walletId.equals(openWalletId()) || block.signum() < 0
+				|| block.bitLength() > 62) {
+			return;
+		}
+		long number = block.longValue();
+		if (!dates.begin(number)) return;
+		long at = dates.generation();
+		long epoch = lockEpoch.get();
+		txDates.postValue(dates.snapshot());
+		run(() -> {
+			long seconds = 0L;
+			try {
+				seconds = manager.blockTime(walletId, block);
+			} catch (Exception ignored) {
+			}
+			synchronized (state) {
+				if (!showing(epoch, walletId)) return;
+				if (dates.done(at, number, seconds)) {
+					txDates.postValue(dates.snapshot());
+				}
+			}
+		}, false);
+	}
+
+	private void forgetDates() {
+		dates.reset();
+		txDates.postValue(WalletTxDates.NONE);
+	}
+
 	LiveData<Event<EthAddress>> getReceive() {
 		return receive;
 	}
@@ -591,6 +634,7 @@ public class EthViewModel extends AndroidViewModel {
 	}
 
 	private void clearData() {
+		forgetDates();
 		wallets.postValue(null);
 		bitcoinWallets.postValue(null);
 		created.postValue(null);
@@ -842,6 +886,7 @@ public class EthViewModel extends AndroidViewModel {
 
 	void close() {
 		openId = null;
+		forgetDates();
 		run(manager::close, false);
 	}
 

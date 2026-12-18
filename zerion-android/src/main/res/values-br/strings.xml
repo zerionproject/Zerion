@@ -1789,7 +1789,6 @@
 	<string name="wallet_xmr_send_paste">Pegañ</string>
 	<string name="wallet_xmr_send_amount_label">Sammad</string>
 	<string name="wallet_xmr_send_continue">Kenderc\'hel</string>
-	<string name="wallet_xmr_copied">Eilet</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Diglok eo stad skanet ar yalc\'h. Adskanit ar yalc\'h diwar e arventennoù a-raok kas.</string>
 	<string name="wallet_xmr_node_unreachable">N\'eus ket bet gallet tizhout ur skoulm Monero. Gwiriit ho kennask ha klaskit en-dro.</string>
 	<string name="wallet_xmr_open_failed">N\'eus ket bet gallet digeriñ ar yalc\'h. Klaskit en-dro, mar plij.</string>
@@ -1831,20 +1830,13 @@
 	<string name="wallet_xmr_send_session_gone">Prennet eo bet ar yalc\'h. Klaskit en-dro, mar plij.</string>
 	<string name="wallet_xmr_send_unresolved">Stad ar gasadenn n\'eo ket diskoulmet</string>
 	<string name="wallet_xmr_send_unresolved_body">Emañ Zerion o wiriañ hag-eñ eo tizhet ar rouedad Monero gant an dreuzgwerzh diwezhañ. Ne c\'hallit ket kregiñ gant ur paeamant all betek ma vo diskoulmet an dra-se.</string>
-	<string name="wallet_xmr_tx_details">Treuzgwerzh</string>
 	<string name="wallet_xmr_tx_direction">Tu</string>
-	<string name="wallet_xmr_tx_received">Degemeret</string>
-	<string name="wallet_xmr_tx_sent">Kaset</string>
 	<string name="wallet_xmr_tx_amount">Sammad</string>
-	<string name="wallet_xmr_tx_state">Stad</string>
-	<string name="wallet_xmr_tx_state_pending">O c\'hortoz</string>
 	<string name="wallet_xmr_tx_state_confirmed">Kadarnaet</string>
 	<string name="wallet_xmr_tx_state_failed">C\'hwitet</string>
 	<string name="wallet_xmr_tx_state_unresolved">Diziskoulm: gwiriit ar stad</string>
 	<string name="wallet_xmr_tx_confirmations">Kadarnadurioù</string>
-	<string name="wallet_xmr_tx_id">ID an dreuzgwerzh</string>
 	<string name="wallet_xmr_tx_date">Deiziad</string>
-	<string name="wallet_xmr_tx_height">Uhelder ar bloc\'h</string>
 	<string name="wallet_xmr_tx_gone">N\'eo ket hegerz ken an dreuzgwerzh-mañ.</string>
 	<string name="wallet_xmr_send_quarantine">Ar gasadenn a-raok n\'eo ket diskoulmet</string>
 	<string name="wallet_xmr_send_quarantine_body">Emañ Zerion o wiriañ c\'hoazh hag-eñ eo tizhet ar rouedad Monero gant ho treuzgwerzh diwezhañ. Ne c\'haller ket krouiñ ur paeamant all betek ma vo diskoulmet an dra-se.</string>
@@ -1899,7 +1891,6 @@
 	<string name="wallet_xmr_restore_height_title">Deiziad krouiñ ar yalc\'h (diret)</string>
 	<string name="wallet_xmr_restore_height_note">Sikour a ra Monero da c\'houbredañ buanoc\'h. Dibabit un deiziad pe un uhelder bloc\'h a-raok an arc\'hant kentañ degemeret gant ar yalc\'h. Ma n\'ouzit ket, lezit goullo; diogeloc\'h eo skanañ pelloc\'h war-dreñv eget chom hep gwelout treuzgwerzhioù.</string>
 	<string name="wallet_xmr_restore_height_hint">Uhelder assav (diret)</string>
-	<string name="wallet_tx_pending">O c\'hortoz</string>
 	<string name="wallet_show_recovery">Diskouez ar frazenn adtapout</string>
 	<string name="wallet_rename">Adenvel</string>
 	<string name="wallet_xmr_settings_in_list">Digorit arventennoù ar yalc\'h diouzh listenn ar yalc\'hoù.</string>
@@ -2003,10 +1994,8 @@
 	<string name="wallet_routing_changed">Henchañ ar rouedad hizivaet</string>
 	<string name="wallet_routing_direct_warning">Ar c\'hennaskoù eeun a ziskouez ho chomlec\'h IP d\'ar skoulm Electrum, a lez diskoulmer DNS ho rouedad da welet peseurt skoulm a glaskit, ha gallout a reont aesaat kenstagañ obererezh ar yalc\'h. Erbediñ a ra Zerion Tor evit ar prevezded.</string>
 	<string name="wallet_amount_invalid">Roit ur sammad talvoudek</string>
-	<string name="wallet_pending">O c\'hortoz</string>
 	<string name="wallet_confirmations">%1$d kad.</string>
 	<string name="wallet_received">Degemeret</string>
-	<string name="wallet_sent_label">Kaset</string>
 	<string name="wallet_backup">Diskouez ar frazenn adtapout</string>
 	<string name="wallet_backup_title">Frazenn adtapout</string>
 	<string name="wallet_backup_warning">Skrivit ar gerioù-mañ ha mirit anezho ezlinenn. Forzh piv a wel anezho a c\'hall kemer hoc\'h arc\'hant.</string>
@@ -2027,7 +2016,6 @@
 	<string name="wallet_send_paste">Pegañ</string>
 	<string name="wallet_send_review">Adwelet</string>
 	<string name="wallet_send_confirm_title">Kadarnaat ar gasadenn</string>
-	<string name="wallet_send_amount_label">Sammad</string>
 	<string name="wallet_send_total">Hollad</string>
 	<string name="wallet_fee_economy_eta">~1 eur</string>
 	<string name="wallet_fee_normal_eta">~30 mun</string>
@@ -2083,11 +2071,9 @@
 	<string name="wallet_pin_saved">Testeni spilhennet</string>
 	<string name="wallet_tx_detail_title">Treuzgwerzh</string>
 	<string name="wallet_tx_amount_label">Sammad</string>
-	<string name="wallet_tx_direction_label">Seurt</string>
 	<string name="wallet_tx_status_label">Stad</string>
 	<string name="wallet_tx_block_label">Bloc\'h</string>
 	<string name="wallet_tx_id_label">ID an dreuzgwerzh</string>
-	<string name="wallet_tx_copy_id">Eilañ an ID</string>
 	<string name="wallet_tx_id_copied">ID an dreuzgwerzh eilet</string>
 	<string name="wallet_tx_mempool">Gwelout war mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">N\'eus bet kavet merdeer Tor ebet. Eilet eo bet ID an dreuzgwerzh e-lec\'h-se.</string>
@@ -3673,7 +3659,6 @@
 	<string name="uw_btc_signing">O sinañ hag o kas…</string>
 	<string name="uw_btc_send_uncertain_title">Disoc\'h ar c\'has dianav</string>
 	<string name="uw_btc_send_failed_title">N\'eo ket bet kaset</string>
-	<string name="uw_btc_txid_copied">ID an dreuzgwerzh eilet</string>
 	<string name="uw_btc_receive_pill">Chomlec\'h Bitcoin</string>
 	<string name="uw_btc_receive_kicker">Ho chomlec\'h</string>
 	<string name="uw_btc_receive_note">Roit ur chomlec\'h nevez da bep paeer, evit ma ne vo ket liammet o faeamantoù.</string>

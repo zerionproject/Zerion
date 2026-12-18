@@ -64,10 +64,8 @@
 	<string name="wallet_send_failed">Transaksi tidak dapat dihantar</string>
 	<string name="wallet_network_failed">Tidak dapat mencapai rangkaian Bitcoin melalui Tor</string>
 	<string name="wallet_amount_invalid">Masukkan jumlah yang sah</string>
-	<string name="wallet_pending">Menunggu</string>
 	<string name="wallet_confirmations">%1$d pengesahan</string>
 	<string name="wallet_received">Diterima</string>
-	<string name="wallet_sent_label">Dihantar</string>
 	<string name="wallet_backup">Tunjukkan frasa pemulihan</string>
 	<string name="wallet_backup_title">Frasa pemulihan</string>
 	<string name="wallet_backup_warning">Tuliskan perkataan ini dan simpan di luar talian. Sesiapa yang melihatnya boleh mengambil dana anda.</string>
@@ -84,7 +82,6 @@
 	<string name="wallet_send_paste">Tampal</string>
 	<string name="wallet_send_review">Semak</string>
 	<string name="wallet_send_confirm_title">Sahkan penghantaran</string>
-	<string name="wallet_send_amount_label">Jumlah</string>
 	<string name="wallet_send_total">Jumlah keseluruhan</string>
 	<string name="wallet_fee_economy_eta">~1 jam</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -1930,7 +1927,6 @@
 	<string name="wallet_xmr_send_paste">Tampal</string>
 	<string name="wallet_xmr_send_amount_label">Jumlah</string>
 	<string name="wallet_xmr_send_continue">Teruskan</string>
-	<string name="wallet_xmr_copied">Disalin</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Keadaan imbasan dompet tidak lengkap. Imbas semula dompet daripada tetapannya sebelum menghantar.</string>
 	<string name="wallet_xmr_node_unreachable">Tidak dapat mencapai nod Monero. Semak sambungan anda dan cuba lagi.</string>
 	<string name="wallet_xmr_open_failed">Tidak dapat membuka dompet. Sila cuba lagi.</string>
@@ -1972,20 +1968,13 @@
 	<string name="wallet_xmr_send_session_gone">Dompet telah dikunci. Sila cuba lagi.</string>
 	<string name="wallet_xmr_send_unresolved">Status penghantaran belum diselesaikan</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion sedang menyemak sama ada transaksi terakhir telah sampai ke rangkaian Monero. Anda tidak boleh memulakan pembayaran lain sehingga perkara ini diselesaikan.</string>
-	<string name="wallet_xmr_tx_details">Transaksi</string>
 	<string name="wallet_xmr_tx_direction">Arah</string>
-	<string name="wallet_xmr_tx_received">Diterima</string>
-	<string name="wallet_xmr_tx_sent">Dihantar</string>
 	<string name="wallet_xmr_tx_amount">Jumlah</string>
-	<string name="wallet_xmr_tx_state">Status</string>
-	<string name="wallet_xmr_tx_state_pending">Menunggu</string>
 	<string name="wallet_xmr_tx_state_confirmed">Disahkan</string>
 	<string name="wallet_xmr_tx_state_failed">Gagal</string>
 	<string name="wallet_xmr_tx_state_unresolved">Belum diselesaikan: semak status</string>
 	<string name="wallet_xmr_tx_confirmations">Pengesahan</string>
-	<string name="wallet_xmr_tx_id">ID transaksi</string>
 	<string name="wallet_xmr_tx_date">Tarikh</string>
-	<string name="wallet_xmr_tx_height">Ketinggian blok</string>
 	<string name="wallet_xmr_tx_gone">Transaksi ini tidak lagi tersedia.</string>
 	<string name="wallet_xmr_send_quarantine">Penghantaran sebelumnya belum diselesaikan</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion masih menyemak sama ada transaksi terakhir anda telah sampai ke rangkaian Monero. Pembayaran lain tidak boleh dicipta sehingga perkara itu diselesaikan.</string>
@@ -2040,7 +2029,6 @@
 	<string name="wallet_xmr_restore_height_title">Tarikh penciptaan dompet (pilihan)</string>
 	<string name="wallet_xmr_restore_height_note">Membantu Monero menyegerakkan dengan lebih pantas. Pilih tarikh atau ketinggian blok sebelum dompet pertama kali menerima dana. Jika tidak pasti, biarkan kosong; mengimbas lebih jauh ke belakang lebih selamat daripada terlepas transaksi.</string>
 	<string name="wallet_xmr_restore_height_hint">Ketinggian pemulihan (pilihan)</string>
-	<string name="wallet_tx_pending">Menunggu</string>
 	<string name="wallet_show_recovery">Tunjukkan frasa pemulihan</string>
 	<string name="wallet_rename">Namakan semula</string>
 	<string name="wallet_xmr_settings_in_list">Buka tetapan dompet daripada senarai dompet.</string>
@@ -2135,11 +2123,9 @@
 	<string name="wallet_pin_saved">Sijil disemat</string>
 	<string name="wallet_tx_detail_title">Transaksi</string>
 	<string name="wallet_tx_amount_label">Jumlah</string>
-	<string name="wallet_tx_direction_label">Jenis</string>
 	<string name="wallet_tx_status_label">Status</string>
 	<string name="wallet_tx_block_label">Blok</string>
 	<string name="wallet_tx_id_label">ID transaksi</string>
-	<string name="wallet_tx_copy_id">Salin ID</string>
 	<string name="wallet_tx_id_copied">ID transaksi disalin</string>
 	<string name="wallet_tx_mempool">Lihat di mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Tiada pelayar Tor ditemui. ID transaksi disalin sebagai gantinya.</string>
@@ -3386,7 +3372,6 @@
 	<string name="uw_btc_signing">Menandatangani dan menghantar…</string>
 	<string name="uw_btc_send_uncertain_title">Keputusan penghantaran tidak diketahui</string>
 	<string name="uw_btc_send_failed_title">Tidak dihantar</string>
-	<string name="uw_btc_txid_copied">ID transaksi disalin</string>
 	<string name="uw_btc_receive_pill">Alamat Bitcoin</string>
 	<string name="uw_btc_receive_kicker">Alamat anda</string>
 	<string name="uw_btc_receive_note">Beri setiap pembayar alamat baharu supaya pembayaran mereka tidak dihubungkan.</string>

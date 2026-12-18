@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Descartáu pola rede</string>
 	<string name="eth_state_stuck">Atascáu</string>
 	<string name="eth_state_unclear">Entá nun ta claro</string>
-	<string name="eth_tx_title">Tresferencia</string>
 	<string name="eth_tx_from">Dende</string>
 	<string name="eth_tx_to">A</string>
-	<string name="eth_tx_hash">ID de la transaición</string>
-	<string name="eth_tx_block">Bloque %1$s</string>
 	<string name="eth_tx_stuck_note">Esti unviu ta esperando más de lo avezao. Pues aceleralu o encaboxalu.</string>
 	<string name="eth_tx_possibly_note">Seique la rede yá tien esti unviu. Nun lu unvies otra vegada. La cartera sigue comprobando.</string>
-	<string name="eth_tx_copy_hash">Copiar l\'ID de la transaición</string>
 	<string name="eth_tx_speed_up">Acelerar</string>
 	<string name="eth_tx_cancel">Encaboxar esti unviu</string>
-	<string name="eth_copied">Copióse.</string>
 	<string name="eth_receive_pill">Recibir</string>
 	<string name="eth_receive_title">Recibir per Ethereum</string>
 	<string name="eth_receive_address_label">La to direición</string>

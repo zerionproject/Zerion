@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Síť zahodila</string>
 	<string name="eth_state_stuck">Uvízlo</string>
 	<string name="eth_state_unclear">Zatím nejasné</string>
-	<string name="eth_tx_title">Převod</string>
 	<string name="eth_tx_from">Od</string>
 	<string name="eth_tx_to">Komu</string>
-	<string name="eth_tx_hash">ID transakce</string>
-	<string name="eth_tx_block">Blok %1$s</string>
 	<string name="eth_tx_stuck_note">Toto odeslání čeká déle než obvykle. Můžete ho urychlit nebo zrušit.</string>
 	<string name="eth_tx_possibly_note">Síť možná toto odeslání má. Neodesílejte znovu. Peněženka ho dál kontroluje.</string>
-	<string name="eth_tx_copy_hash">Kopírovat ID transakce</string>
 	<string name="eth_tx_speed_up">Urychlit</string>
 	<string name="eth_tx_cancel">Zrušit toto odeslání</string>
-	<string name="eth_copied">Zkopírováno.</string>
 	<string name="eth_receive_pill">Přijmout</string>
 	<string name="eth_receive_title">Přijmout na Ethereum</string>
 	<string name="eth_receive_address_label">Vaše adresa</string>

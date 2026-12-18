@@ -67,80 +67,51 @@ public class XmrSendUiRenderTest {
 	@Test
 	public void renderSendResult() throws Exception {
 		Context ctx = themed();
-		View v = LayoutInflater.from(ctx).inflate(
-				R.layout.fragment_xmr_send_result, null, false);
-		TextView badge = v.findViewById(R.id.result_badge);
-		badge.setText("✓");
-		badge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-				ctx.getResources().getColor(R.color.zerion_success, null)));
-		((TextView) v.findViewById(R.id.result_headline)).setText("Sent");
-		TextView amt = v.findViewById(R.id.result_amount);
+		View v = LayoutInflater.from(ctx).inflate(R.layout.wtx_sent, null,
+				false);
+		((TextView) v.findViewById(R.id.wtx_sent_headline)).setText("Sent");
+		TextView amt = v.findViewById(R.id.wtx_sent_amount);
 		amt.setText("0.25000000 XMR");
 		amt.setVisibility(View.VISIBLE);
-		((TextView) v.findViewById(R.id.result_subtext)).setText(
+		((TextView) v.findViewById(R.id.wtx_sent_next)).setText(
 				"The transaction is broadcasting. It will appear as pending "
 						+ "until the network confirms it.");
-		android.widget.LinearLayout card =
-				v.findViewById(R.id.vt_result_status_card);
-		card.setVisibility(View.VISIBLE);
-		View row = LayoutInflater.from(ctx).inflate(R.layout.xr_row_txid,
-				card, false);
-		((TextView) row.findViewById(R.id.xr_txid_value)).setText(
+		android.widget.LinearLayout rows = v.findViewById(R.id.wtx_sent_rows);
+		View row = LayoutInflater.from(ctx).inflate(R.layout.wtx_row_copy,
+				rows, false);
+		((TextView) row.findViewById(R.id.wtx_row_label))
+				.setText("Transaction ID");
+		((TextView) row.findViewById(R.id.wtx_row_value)).setText(
 				"2b4d9f1c8a7e6035bd2149f0c7ea88b13d5f6072a9c1e4d8f0b3a25c7e9014fd");
-		card.addView(row);
-		com.google.android.material.button.MaterialButton primary =
-				v.findViewById(R.id.result_primary);
-		primary.setText("Done");
+		rows.addView(row);
 		renderToPng(v, "xmr_send_result.png");
 	}
 
 	@Test
 	public void renderTxDetail() throws Exception {
 		Context ctx = themed();
-		View v = LayoutInflater.from(ctx).inflate(
-				R.layout.dialog_xmr_tx_detail, null, false);
-		((TextView) v.findViewById(R.id.detail_direction)).setText("Received");
-		TextView amt = v.findViewById(R.id.detail_amount);
-		amt.setText("+0.10600000 XMR");
-		amt.setTextColor(ctx.getResources().getColor(R.color.zerion_success,
-				null));
-		TextView state = v.findViewById(R.id.detail_state);
-		state.setText("Confirmed");
-		state.setTextColor(ctx.getResources().getColor(R.color.zerion_success,
-				null));
-		android.widget.LinearLayout rows = v.findViewById(R.id.detail_rows);
-		addDetailRow(ctx, rows, "Confirmations", "42");
-		addDetailRow(ctx, rows, "Block height", "3 209 774");
+		View v = LayoutInflater.from(ctx).inflate(R.layout.wtx_detail, null,
+				false);
+		((TextView) v.findViewById(R.id.wtx_headline))
+				.setText("+0.10600000 XMR");
+		((TextView) v.findViewById(R.id.wtx_pill)).setText("Confirmed");
+		android.widget.LinearLayout rows = v.findViewById(
+				R.id.wtx_details_rows);
 		addDetailRow(ctx, rows, "Date", "31 Aug 2026, 14:22");
-		((TextView) v.findViewById(R.id.detail_id)).setText(
-				"9f1c8a7e6035bd2149f0c7ea88b13d5f6072a9c1e4d8f0b3a25c7e9014fd2b4d");
+		addDetailRow(ctx, rows, "Amount", "0.10600000 XMR");
+		addDetailRow(ctx, rows, "Network fee", "Paid by the sender");
+		android.widget.LinearLayout more = v.findViewById(R.id.wtx_more_rows);
+		addDetailRow(ctx, more, "Confirmations", "42");
+		addDetailRow(ctx, more, "Block", "3209774");
 		renderToPng(v, "xmr_tx_detail.png");
 	}
 
 	private static void addDetailRow(Context ctx, android.widget.LinearLayout box,
 			String label, String value) {
-		android.widget.LinearLayout row = new android.widget.LinearLayout(ctx);
-		row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-		android.widget.LinearLayout.LayoutParams rlp =
-				new android.widget.LinearLayout.LayoutParams(
-						android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-						android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
-		rlp.bottomMargin = 24;
-		row.setLayoutParams(rlp);
-		TextView l = new TextView(ctx);
-		l.setText(label);
-		l.setTextColor(ctx.getResources().getColor(R.color.zerion_text_secondary,
-				null));
-		l.setTextSize(14);
-		l.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0,
-				android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-		row.addView(l);
-		TextView vv = new TextView(ctx);
-		vv.setText(value);
-		vv.setTextColor(ctx.getResources().getColor(R.color.zerion_text_primary,
-				null));
-		vv.setTextSize(14);
-		row.addView(vv);
+		View row = LayoutInflater.from(ctx).inflate(R.layout.wtx_row_value,
+				box, false);
+		((TextView) row.findViewById(R.id.wtx_row_label)).setText(label);
+		((TextView) row.findViewById(R.id.wtx_row_value)).setText(value);
 		box.addView(row);
 	}
 

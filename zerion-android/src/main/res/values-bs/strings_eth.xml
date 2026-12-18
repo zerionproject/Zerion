@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Mreža je odbacila</string>
 	<string name="eth_state_stuck">Zaglavljeno</string>
 	<string name="eth_state_unclear">Još nije jasno</string>
-	<string name="eth_tx_title">Prijenos</string>
 	<string name="eth_tx_from">Od</string>
 	<string name="eth_tx_to">Za</string>
-	<string name="eth_tx_hash">ID transakcije</string>
-	<string name="eth_tx_block">Blok %1$s</string>
 	<string name="eth_tx_stuck_note">Ovo slanje čeka duže nego obično. Možeš ga ubrzati ili otkazati.</string>
 	<string name="eth_tx_possibly_note">Mreža možda već ima ovo slanje. Ne šalji ponovo. Novčanik nastavlja provjeravati.</string>
-	<string name="eth_tx_copy_hash">Kopiraj ID transakcije</string>
 	<string name="eth_tx_speed_up">Ubrzaj</string>
 	<string name="eth_tx_cancel">Otkaži ovo slanje</string>
-	<string name="eth_copied">Kopirano.</string>
 	<string name="eth_receive_pill">Primi</string>
 	<string name="eth_receive_title">Primi na Ethereum</string>
 	<string name="eth_receive_address_label">Tvoja adresa</string>

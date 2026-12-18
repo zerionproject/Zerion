@@ -257,6 +257,13 @@ public final class EthNetworkSource implements EthChainSource {
 	}
 
 	@Override
+	public long blockTime(BigInteger block) throws EthSourceException {
+		Long seconds = value(ready().check.blockTime(block(block)));
+		if (seconds <= 0) throw fail(EthSourceException.Reason.MALFORMED);
+		return seconds;
+	}
+
+	@Override
 	public int maxLogRange() {
 		EthEndpointConfig.ReadPlan plan = config.get().readPlan(health.get());
 		return plan.complete() ? Math.max(0, plan.logsChunk()) : 0;

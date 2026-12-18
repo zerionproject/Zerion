@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Verkko hylkäsi</string>
 	<string name="eth_state_stuck">Jumissa</string>
 	<string name="eth_state_unclear">Ei vielä selvä</string>
-	<string name="eth_tx_title">Siirto</string>
 	<string name="eth_tx_from">Lähettäjä</string>
 	<string name="eth_tx_to">Vastaanottaja</string>
-	<string name="eth_tx_hash">Tapahtuman tunnus</string>
-	<string name="eth_tx_block">Lohko %1$s</string>
 	<string name="eth_tx_stuck_note">Tämä lähetys odottaa tavallista kauemmin. Voit nopeuttaa sitä tai peruuttaa sen.</string>
 	<string name="eth_tx_possibly_note">Verkolla voi jo olla tämä lähetys. Älä lähetä uudelleen. Lompakko jatkaa tarkistamista.</string>
-	<string name="eth_tx_copy_hash">Kopioi tapahtuman tunnus</string>
 	<string name="eth_tx_speed_up">Nopeuta</string>
 	<string name="eth_tx_cancel">Peruuta tämä lähetys</string>
-	<string name="eth_copied">Kopioitu.</string>
 	<string name="eth_receive_pill">Vastaanota</string>
 	<string name="eth_receive_title">Vastaanota Ethereumissa</string>
 	<string name="eth_receive_address_label">Osoitteesi</string>

@@ -1633,10 +1633,8 @@
 	<string name="wallet_send_failed">取引を送信できませんでした</string>
 	<string name="wallet_network_failed">Tor経由でBitcoinネットワークに接続できませんでした</string>
 	<string name="wallet_amount_invalid">有効な金額を入力してください</string>
-	<string name="wallet_pending">保留中</string>
 	<string name="wallet_confirmations">%1$d 承認</string>
 	<string name="wallet_received">受け取り</string>
-	<string name="wallet_sent_label">送金</string>
 	<string name="wallet_backup">リカバリーフレーズを表示</string>
 	<string name="wallet_backup_title">リカバリーフレーズ</string>
 	<string name="wallet_backup_warning">これらの単語を書き留めて、オフラインで保管してください。これを見た人は誰でもあなたの資金を奪えます。</string>
@@ -1653,7 +1651,6 @@
 	<string name="wallet_send_paste">貼り付け</string>
 	<string name="wallet_send_review">確認</string>
 	<string name="wallet_send_confirm_title">送金の確認</string>
-	<string name="wallet_send_amount_label">金額</string>
 	<string name="wallet_send_total">合計</string>
 	<string name="wallet_fee_economy_eta">~1時間</string>
 	<string name="wallet_fee_normal_eta">~30分</string>
@@ -1907,7 +1904,6 @@
 	<string name="wallet_xmr_send_paste">貼り付け</string>
 	<string name="wallet_xmr_send_amount_label">金額</string>
 	<string name="wallet_xmr_send_continue">続行</string>
-	<string name="wallet_xmr_copied">コピーしました</string>
 	<string name="wallet_xmr_spend_cache_incomplete">ウォレットのスキャン状態が不完全です。送金する前に、ウォレットの設定から再スキャンしてください。</string>
 	<string name="wallet_xmr_node_unreachable">Monero ノードに接続できませんでした。接続を確認してもう一度お試しください。</string>
 	<string name="wallet_xmr_open_failed">ウォレットを開けませんでした。もう一度お試しください。</string>
@@ -1949,20 +1945,13 @@
 	<string name="wallet_xmr_send_session_gone">ウォレットがロックされました。もう一度お試しください。</string>
 	<string name="wallet_xmr_send_unresolved">送金状況が未確定です</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion は、直前のトランザクションが Monero ネットワークに届いたかどうかを確認しています。これが確定するまで、別の支払いを開始することはできません。</string>
-	<string name="wallet_xmr_tx_details">トランザクション</string>
 	<string name="wallet_xmr_tx_direction">方向</string>
-	<string name="wallet_xmr_tx_received">受取</string>
-	<string name="wallet_xmr_tx_sent">送金</string>
 	<string name="wallet_xmr_tx_amount">金額</string>
-	<string name="wallet_xmr_tx_state">状態</string>
-	<string name="wallet_xmr_tx_state_pending">保留中</string>
 	<string name="wallet_xmr_tx_state_confirmed">承認済み</string>
 	<string name="wallet_xmr_tx_state_failed">失敗</string>
 	<string name="wallet_xmr_tx_state_unresolved">未確定: 状態を確認してください</string>
 	<string name="wallet_xmr_tx_confirmations">承認数</string>
-	<string name="wallet_xmr_tx_id">トランザクション ID</string>
 	<string name="wallet_xmr_tx_date">日付</string>
-	<string name="wallet_xmr_tx_height">ブロック高</string>
 	<string name="wallet_xmr_tx_gone">このトランザクションはもう利用できません。</string>
 	<string name="wallet_xmr_send_quarantine">前回の送金が未確定です</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion は、直前のトランザクションが Monero ネットワークに届いたかどうかをまだ確認しています。これが確定するまで、別の支払いは作成できません。</string>
@@ -2017,7 +2006,6 @@
 	<string name="wallet_xmr_restore_height_title">ウォレットの作成日（任意）</string>
 	<string name="wallet_xmr_restore_height_note">Monero の同期を速くします。ウォレットが初めて資金を受け取る前の日付またはブロック高を選んでください。わからない場合は空欄のままにしてください。トランザクションを見落とすより、さらに前からスキャンする方が安全です。</string>
 	<string name="wallet_xmr_restore_height_hint">復元ブロック高（任意）</string>
-	<string name="wallet_tx_pending">保留中</string>
 	<string name="wallet_show_recovery">リカバリーフレーズを表示</string>
 	<string name="wallet_rename">名前を変更</string>
 	<string name="wallet_xmr_settings_in_list">ウォレットの設定はウォレット一覧から開いてください。</string>
@@ -2112,11 +2100,9 @@
 	<string name="wallet_pin_saved">証明書をピン留めしました</string>
 	<string name="wallet_tx_detail_title">トランザクション</string>
 	<string name="wallet_tx_amount_label">金額</string>
-	<string name="wallet_tx_direction_label">種類</string>
 	<string name="wallet_tx_status_label">状態</string>
 	<string name="wallet_tx_block_label">ブロック</string>
 	<string name="wallet_tx_id_label">トランザクション ID</string>
-	<string name="wallet_tx_copy_id">ID をコピー</string>
 	<string name="wallet_tx_id_copied">トランザクション ID をコピーしました</string>
 	<string name="wallet_tx_mempool">mempool で表示（Tor）</string>
 	<string name="wallet_tx_mempool_no_browser">Tor ブラウザーが見つかりません。代わりにトランザクション ID をコピーしました。</string>
@@ -3459,7 +3445,6 @@
 	<string name="uw_btc_signing">署名して送信しています…</string>
 	<string name="uw_btc_send_uncertain_title">送信結果が不明です</string>
 	<string name="uw_btc_send_failed_title">未送信</string>
-	<string name="uw_btc_txid_copied">トランザクション ID をコピーしました</string>
 	<string name="uw_btc_receive_pill">Bitcoin アドレス</string>
 	<string name="uw_btc_receive_kicker">あなたのアドレス</string>
 	<string name="uw_btc_receive_note">支払う人ごとに新しいアドレスを渡すと、それぞれの支払いが結び付けられません。</string>

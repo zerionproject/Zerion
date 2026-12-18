@@ -214,6 +214,8 @@ public class BtcWallet {
 	public static final String STATE_PENDING = "pending";
 	public static final String STATE_CONFIRMED = "confirmed";
 	public static final String STATE_FAILED = "failed";
+	public static final long FEE_UNKNOWN = -1L;
+	static final int MAX_SHOWN_ADDRESSES = 8;
 
 	public static final class TxSummary {
 		public final String txid;
@@ -224,6 +226,9 @@ public class BtcWallet {
 		public final String state;
 		public final long waitingSince;
 		public final boolean releasable;
+		public final long feeSat;
+		public final List<String> addresses;
+		public final long createdAt;
 
 		TxSummary(String txid, int height, long netSat, int confirmations,
 				boolean netKnown, String state) {
@@ -234,6 +239,15 @@ public class BtcWallet {
 		TxSummary(String txid, int height, long netSat, int confirmations,
 				boolean netKnown, String state, long waitingSince,
 				boolean releasable) {
+			this(txid, height, netSat, confirmations, netKnown, state,
+					waitingSince, releasable, FEE_UNKNOWN,
+					java.util.Collections.emptyList(), 0L);
+		}
+
+		TxSummary(String txid, int height, long netSat, int confirmations,
+				boolean netKnown, String state, long waitingSince,
+				boolean releasable, long feeSat, List<String> addresses,
+				long createdAt) {
 			this.txid = txid;
 			this.height = height;
 			this.netSat = netSat;
@@ -242,6 +256,32 @@ public class BtcWallet {
 			this.state = state;
 			this.waitingSince = waitingSince;
 			this.releasable = releasable;
+			this.feeSat = feeSat < 0 ? FEE_UNKNOWN : feeSat;
+			this.addresses = java.util.Collections.unmodifiableList(
+					new ArrayList<>(addresses));
+			this.createdAt = Math.max(0L, createdAt);
+		}
+
+		TxSummary withRecorded(TxSummary own) {
+			return new TxSummary(txid, height, netSat, confirmations, netKnown,
+					state, waitingSince, releasable,
+					feeKnown() ? feeSat : own.feeSat,
+					addresses.isEmpty() ? own.addresses : addresses,
+					createdAt > 0 ? createdAt : own.createdAt);
+		}
+
+		public boolean feeKnown() {
+			return feeSat >= 0;
+		}
+
+		public boolean outgoing() {
+			return netKnown && netSat < 0;
+		}
+
+		public long amountSat() {
+			long net = Math.abs(netSat);
+			if (!outgoing() || !feeKnown() || feeSat > net) return net;
+			return net - feeSat;
 		}
 
 		public boolean canStopWaiting(long now) {
@@ -448,6 +488,8 @@ public class BtcWallet {
 			keys.close();
 		}
 		txCache.clear();
+		knownOutputs = new HashMap<>();
+		knownOwned = new java.util.HashSet<>();
 		invalidateCachedScan();
 	}
 
@@ -1558,9 +1600,14 @@ public class BtcWallet {
 				}
 				int height = e.getValue();
 				int conf = height > 0 ? Math.max(0, tip - height + 1) : 0;
-				out.add(new TxSummary(e.getKey(), height, received - spent,
-						conf, true, height > 0 ? STATE_CONFIRMED : STATE_PENDING));
+				long net = received - spent;
+				out.add(new TxSummary(e.getKey(), height, net,
+						conf, true, height > 0 ? STATE_CONFIRMED : STATE_PENDING,
+						0L, false, feeOf(t, ownedOutputs),
+						shownAddresses(t, scan.ownedAddresses, net < 0), 0L));
 			}
+			knownOutputs = ownedOutputs;
+			knownOwned = scan.ownedAddresses;
 			out.sort((a, b) -> {
 				boolean ap = a.height <= 0;
 				boolean bp = b.height <= 0;
@@ -1570,6 +1617,66 @@ public class BtcWallet {
 				return Integer.compare(b.height, a.height);
 			});
 			return out;
+		}
+	}
+
+	private volatile Map<String, Long> knownOutputs = new HashMap<>();
+	private volatile Set<String> knownOwned = new java.util.HashSet<>();
+
+	static long feeOf(Transaction t, Map<String, Long> ownedOutputs) {
+		long in = 0;
+		for (TransactionInput input : t.getInputs()) {
+			if (input.isCoinBase()) return FEE_UNKNOWN;
+			TransactionOutPoint op = input.getOutpoint();
+			Long v = ownedOutputs.get(
+					op.getHash().toString() + ':' + op.getIndex());
+			if (v == null) return FEE_UNKNOWN;
+			in += v;
+		}
+		long outSum = 0;
+		for (TransactionOutput o : t.getOutputs()) {
+			outSum += o.getValue().value;
+		}
+		return in >= outSum ? in - outSum : FEE_UNKNOWN;
+	}
+
+	static List<String> shownAddresses(Transaction t, Set<String> owned,
+			boolean outgoing) {
+		List<String> own = new ArrayList<>();
+		List<String> other = new ArrayList<>();
+		for (TransactionOutput o : t.getOutputs()) {
+			String a = addressOf(o.getScriptPubKey());
+			if (a == null) continue;
+			List<String> side = owned.contains(a) ? own : other;
+			if (!side.contains(a) && side.size() < MAX_SHOWN_ADDRESSES) {
+				side.add(a);
+			}
+		}
+		if (!outgoing) return own;
+		return other.isEmpty() ? own : other;
+	}
+
+	private TxSummary pendingSummary(PendingTx p, String state) {
+		long fee = FEE_UNKNOWN;
+		List<String> addresses = new ArrayList<>();
+		try {
+			Transaction t = new Transaction(BtcKeys.PARAMS,
+					Utils.HEX.decode(p.rawHex));
+			fee = feeOf(t, knownOutputs);
+			Set<String> owned = knownOwned;
+			if (!owned.isEmpty()) {
+				addresses = shownAddresses(t, owned, p.netSat < 0);
+			}
+		} catch (RuntimeException ignored) {
+		}
+		return new TxSummary(p.txid, 0, p.netSat, 0, true, state,
+				p.firstSeenAt, p.isUnconfirmed() && shownUnspent(p), fee,
+				addresses, p.createdAt);
+	}
+
+	public long blockTime(int height) throws IOException {
+		try (ElectrumRpc c = openScan()) {
+			return c.blockTime(height);
 		}
 	}
 
@@ -1589,8 +1696,7 @@ public class BtcWallet {
 			} else {
 				continue;
 			}
-			out.add(new TxSummary(p.txid, 0, p.netSat, 0, true, state,
-					p.firstSeenAt, p.isUnconfirmed() && shownUnspent(p)));
+			out.add(pendingSummary(p, state));
 		}
 		return out;
 	}
@@ -1616,7 +1722,8 @@ public class BtcWallet {
 			if (t.txid.equalsIgnoreCase(txid) && t.canStopWaiting(Long.MAX_VALUE)) {
 				out.add(new TxSummary(t.txid, t.height, t.netSat,
 						t.confirmations, t.netKnown, STATE_FAILED,
-						t.waitingSince, false));
+						t.waitingSince, false, t.feeSat, t.addresses,
+						t.createdAt));
 			} else {
 				out.add(t);
 			}
@@ -1631,12 +1738,18 @@ public class BtcWallet {
 			seen.add(t.txid);
 		}
 		List<TxSummary> out = new ArrayList<>();
+		Map<String, TxSummary> own = new HashMap<>();
 		for (TxSummary p : pending) {
 			if (!seen.contains(p.txid)) {
 				out.add(p);
+			} else {
+				own.put(p.txid, p);
 			}
 		}
-		out.addAll(electrum);
+		for (TxSummary t : electrum) {
+			TxSummary p = own.get(t.txid);
+			out.add(p == null ? t : t.withRecorded(p));
+		}
 		return out;
 	}
 

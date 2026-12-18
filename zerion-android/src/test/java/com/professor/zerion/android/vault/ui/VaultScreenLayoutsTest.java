@@ -199,19 +199,19 @@ public class VaultScreenLayoutsTest {
 		assertTrue(((TextView) review.findViewById(R.id.review_password))
 				.getInputType() != 0);
 
-		View result = inflate(a, R.layout.fragment_xmr_send_result);
-		int[] resultIds = {R.id.result_badge, R.id.result_headline,
-				R.id.result_amount, R.id.result_subtext,
-				R.id.vt_result_status_card,
-				R.id.result_primary, R.id.result_secondary};
+		View result = inflate(a, R.layout.wtx_sent);
+		int[] resultIds = {R.id.wtx_sent_badge, R.id.wtx_sent_headline,
+				R.id.wtx_sent_amount, R.id.wtx_sent_next,
+				R.id.wtx_sent_notes, R.id.wtx_sent_card, R.id.wtx_sent_rows,
+				R.id.wtx_sent_secondary};
 		for (int id : resultIds) assertNotNull(result.findViewById(id));
 		assertEquals(View.GONE, result.findViewById(
-				R.id.vt_result_status_card).getVisibility());
+				R.id.wtx_sent_secondary).getVisibility());
 		assertNotNull(inflate(a, R.layout.vt_row_send_status)
 				.findViewById(R.id.vt_status_value));
-		View txid = inflate(a, R.layout.xr_row_txid);
-		assertNotNull(txid.findViewById(R.id.xr_txid_value));
-		assertFalse(txid.findViewById(R.id.xr_txid_copy)
+		View txid = inflate(a, R.layout.wtx_row_copy);
+		assertNotNull(txid.findViewById(R.id.wtx_row_value));
+		assertFalse(txid.findViewById(R.id.wtx_row_copy)
 				.getContentDescription().toString().isEmpty());
 		assertNotNull(inflate(a, R.layout.vt_screen_send_progress)
 				.findViewById(R.id.vt_progress_label));

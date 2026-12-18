@@ -1918,7 +1918,6 @@
 	<string name="wallet_xmr_send_paste">ကူးထည့်မည်</string>
 	<string name="wallet_xmr_send_amount_label">ပမာဏ</string>
 	<string name="wallet_xmr_send_continue">ဆက်လုပ်မည်</string>
-	<string name="wallet_xmr_copied">မိတ္တူကူးပြီးပါပြီ</string>
 	<string name="wallet_xmr_spend_cache_incomplete">ပိုက်ဆံအိတ်၏ စကင်ဖတ်ထားသော အခြေအနေ မပြည့်စုံပါ။ မပို့မီ ပိုက်ဆံအိတ်ကို ၎င်း၏ ဆက်တင်များမှ ပြန်စကင်ဖတ်ပါ။</string>
 	<string name="wallet_xmr_node_unreachable">Monero node ကို ဆက်သွယ်၍ မရပါ။ သင့်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။</string>
 	<string name="wallet_xmr_open_failed">ပိုက်ဆံအိတ်ကို ဖွင့်၍ မရပါ။ ကျေးဇူးပြု၍ ထပ်ကြိုးစားပါ။</string>
@@ -1960,20 +1959,13 @@
 	<string name="wallet_xmr_send_session_gone">ပိုက်ဆံအိတ်ကို သော့ခတ်လိုက်သည်။ ထပ်ကြိုးစားပါ။</string>
 	<string name="wallet_xmr_send_unresolved">ပို့ခြင်း အခြေအနေ မရှင်းလင်းသေးပါ</string>
 	<string name="wallet_xmr_send_unresolved_body">နောက်ဆုံး ငွေလွှဲမှုသည် Monero ကွန်ရက်သို့ ရောက်မရောက် Zerion စစ်ဆေးနေသည်။ ဤကိစ္စ ရှင်းလင်းသည်အထိ အခြား ငွေပေးချေမှုကို စတင်၍ မရပါ။</string>
-	<string name="wallet_xmr_tx_details">ငွေလွှဲမှု</string>
 	<string name="wallet_xmr_tx_direction">ဦးတည်ချက်</string>
-	<string name="wallet_xmr_tx_received">လက်ခံရရှိသည်</string>
-	<string name="wallet_xmr_tx_sent">ပို့ပြီး</string>
 	<string name="wallet_xmr_tx_amount">ပမာဏ</string>
-	<string name="wallet_xmr_tx_state">အခြေအနေ</string>
-	<string name="wallet_xmr_tx_state_pending">ဆိုင်းငံ့ထားသည်</string>
 	<string name="wallet_xmr_tx_state_confirmed">အတည်ပြုပြီး</string>
 	<string name="wallet_xmr_tx_state_failed">မအောင်မြင်ပါ</string>
 	<string name="wallet_xmr_tx_state_unresolved">မရှင်းလင်းသေးပါ: အခြေအနေကို စစ်ဆေးပါ</string>
 	<string name="wallet_xmr_tx_confirmations">အတည်ပြုချက်များ</string>
-	<string name="wallet_xmr_tx_id">ငွေလွှဲမှု ID</string>
 	<string name="wallet_xmr_tx_date">ရက်စွဲ</string>
-	<string name="wallet_xmr_tx_height">ဘလောက်အမြင့်</string>
 	<string name="wallet_xmr_tx_gone">ဤငွေလွှဲမှုကို မရနိုင်တော့ပါ။</string>
 	<string name="wallet_xmr_send_quarantine">ယခင် ပို့ခြင်း မရှင်းလင်းသေးပါ</string>
 	<string name="wallet_xmr_send_quarantine_body">သင့်နောက်ဆုံး ငွေလွှဲမှုသည် Monero ကွန်ရက်သို့ ရောက်မရောက် Zerion စစ်ဆေးနေဆဲ ဖြစ်သည်။ ထိုကိစ္စ ရှင်းလင်းသည်အထိ အခြား ငွေပေးချေမှုကို ဖန်တီး၍ မရပါ။</string>
@@ -2028,7 +2020,6 @@
 	<string name="wallet_xmr_restore_height_title">ပိုက်ဆံအိတ် ဖန်တီးခဲ့သည့် ရက်စွဲ (ရွေးချယ်နိုင်သည်)</string>
 	<string name="wallet_xmr_restore_height_note">Monero ကို ပိုမြန်မြန် စင့်ခ်လုပ်နိုင်အောင် ကူညီသည်။ ပိုက်ဆံအိတ်သို့ ငွေ ပထမဆုံး ဝင်လာခဲ့ချိန် မတိုင်မီက ရက်စွဲ သို့မဟုတ် ဘလောက်အမြင့်ကို ရွေးပါ။ မသိလျှင် ဗလာထားပါ။ ပိုစောသော အချိန်မှစ၍ စကင်ဖတ်ခြင်းသည် ငွေလွှဲမှုများ လွတ်သွားခြင်းထက် ပိုလုံခြုံသည်။</string>
 	<string name="wallet_xmr_restore_height_hint">ပြန်ယူမည့် ဘလောက်အမြင့် (ရွေးချယ်နိုင်သည်)</string>
-	<string name="wallet_tx_pending">ဆိုင်းငံ့ထားသည်</string>
 	<string name="wallet_show_recovery">ပြန်လည်ရယူရေး စကားစုကို ပြမည်</string>
 	<string name="wallet_rename">အမည်ပြောင်းမည်</string>
 	<string name="wallet_xmr_settings_in_list">ပိုက်ဆံအိတ် စာရင်းမှ ပိုက်ဆံအိတ် ဆက်တင်များကို ဖွင့်ပါ။</string>
@@ -2132,10 +2123,8 @@
 	<string name="wallet_routing_changed">ကွန်ရက် လမ်းကြောင်းကို အပ်ဒိတ်လုပ်ပြီးပါပြီ</string>
 	<string name="wallet_routing_direct_warning">တိုက်ရိုက်ချိတ်ဆက်မှုများက သင့် IP လိပ်စာကို Electrum နိုဒ်သို့ ပေါ်စေပြီး သင့်ကွန်ရက်၏ DNS ဖြေရှင်းကိရိယာအား သင်ရှာသော နိုဒ်ကို မြင်စေကာ ပိုက်ဆံအိတ် လှုပ်ရှားမှုကို ဆက်စပ်ရန် လွယ်စေနိုင်သည်။ Zerion သည် ကိုယ်ရေးလုံခြုံမှုအတွက် Tor ကို အကြံပြုသည်။</string>
 	<string name="wallet_amount_invalid">မှန်ကန်သော ပမာဏကို ထည့်ပါ</string>
-	<string name="wallet_pending">ဆိုင်းငံ့ထားသည်</string>
 	<string name="wallet_confirmations">အတည်ပြုချက် %1$d ခု</string>
 	<string name="wallet_received">လက်ခံရရှိသည်</string>
-	<string name="wallet_sent_label">ပို့ပြီး</string>
 	<string name="wallet_backup">ပြန်လည်ရယူရေး စကားစုကို ပြမည်</string>
 	<string name="wallet_backup_title">ပြန်လည်ရယူရေး စကားစု</string>
 	<string name="wallet_backup_warning">ဤစကားလုံးများကို ချရေးပြီး အော့ဖ်လိုင်းတွင် သိမ်းထားပါ။ ၎င်းတို့ကို မြင်သူ မည်သူမဆို သင့်ငွေများကို ယူသွားနိုင်သည်။</string>
@@ -2156,7 +2145,6 @@
 	<string name="wallet_send_paste">ကူးထည့်မည်</string>
 	<string name="wallet_send_review">ပြန်စစ်မည်</string>
 	<string name="wallet_send_confirm_title">ပို့ခြင်းကို အတည်ပြုပါ</string>
-	<string name="wallet_send_amount_label">ပမာဏ</string>
 	<string name="wallet_send_total">စုစုပေါင်း</string>
 	<string name="wallet_fee_economy_eta">~1 နာရီ</string>
 	<string name="wallet_fee_normal_eta">~30 မိနစ်</string>
@@ -2212,11 +2200,9 @@
 	<string name="wallet_pin_saved">လက်မှတ်ကို ပင်ထိုးပြီးပါပြီ</string>
 	<string name="wallet_tx_detail_title">ငွေလွှဲမှု</string>
 	<string name="wallet_tx_amount_label">ပမာဏ</string>
-	<string name="wallet_tx_direction_label">အမျိုးအစား</string>
 	<string name="wallet_tx_status_label">အခြေအနေ</string>
 	<string name="wallet_tx_block_label">ဘလောက်</string>
 	<string name="wallet_tx_id_label">ငွေလွှဲမှု ID</string>
-	<string name="wallet_tx_copy_id">ID ကို မိတ္တူကူးရန်</string>
 	<string name="wallet_tx_id_copied">ငွေလွှဲမှု ID ကို မိတ္တူကူးပြီးပါပြီ</string>
 	<string name="wallet_tx_mempool">mempool တွင် ကြည့်မည် (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Tor ဘရောက်ဇာ ရှာမတွေ့ပါ။ ယင်းအစား ငွေလွှဲမှု ID ကို မိတ္တူကူးထားသည်။</string>
@@ -3460,7 +3446,6 @@
 	<string name="uw_btc_signing">လက်မှတ်ထိုးပြီး ပို့နေသည်…</string>
 	<string name="uw_btc_send_uncertain_title">ပို့ခြင်း ရလဒ် မသိရပါ</string>
 	<string name="uw_btc_send_failed_title">မပို့ရပါ</string>
-	<string name="uw_btc_txid_copied">ငွေလွှဲမှု ID ကူးယူပြီးပြီ</string>
 	<string name="uw_btc_receive_pill">Bitcoin လိပ်စာ</string>
 	<string name="uw_btc_receive_kicker">သင့်လိပ်စာ</string>
 	<string name="uw_btc_receive_note">ငွေပေးသူတစ်ဦးစီကို လိပ်စာအသစ် ပေးပါ၊ ထိုသို့ဆိုလျှင် ၎င်းတို့၏ ငွေပေးချေမှုများ တစ်ခုနှင့်တစ်ခု ဆက်စပ်မနေပါ။</string>

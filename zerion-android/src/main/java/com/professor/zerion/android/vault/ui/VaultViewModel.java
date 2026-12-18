@@ -2219,6 +2219,83 @@ public class VaultViewModel extends AndroidViewModel {
 		WALLET_EXECUTOR.execute(() -> scanOpenBtc(false));
 	}
 
+	static final long BLOCK_TIME_AHEAD_SECONDS = 2L * 3600L;
+	private final WalletTxDates.Tracker btcDates = new WalletTxDates.Tracker();
+	private final MutableLiveData<WalletTxDates> btcTxDates =
+			new MutableLiveData<>(WalletTxDates.NONE);
+
+	LiveData<WalletTxDates> getBtcTxDates() {
+		return btcTxDates;
+	}
+
+	WalletTxDates btcTxDatesNow() {
+		return btcDates.snapshot();
+	}
+
+	void requestBtcBlockTime(int height) {
+		BtcWallet w = openBtc;
+		String id = currentWalletId;
+		if (w == null || id == null || !btcDates.begin(height)) {
+			return;
+		}
+		long at = btcDates.generation();
+		btcTxDates.postValue(btcDates.snapshot());
+		WALLET_EXECUTOR.execute(() -> {
+			long seconds = 0L;
+			try {
+				if (openBtc == w && walletSessionValidChecked()) {
+					seconds = acceptedBlockTime(w.blockTime(height),
+							System.currentTimeMillis());
+				}
+			} catch (Throwable ignored) {
+			}
+			if (openBtc != w || !walletSessionValidChecked()) {
+				return;
+			}
+			if (seconds > 0) {
+				walletSettings.rememberBlockTime(id, height, seconds);
+			}
+			if (btcDates.done(at, height, seconds) && openBtc == w) {
+				btcTxDates.postValue(btcDates.snapshot());
+			}
+		});
+	}
+
+	static long acceptedBlockTime(long seconds, long nowMs) {
+		return seconds > 0
+				&& seconds <= nowMs / 1000L + BLOCK_TIME_AHEAD_SECONDS
+				? seconds : 0L;
+	}
+
+	private void noteTxTimes(BtcWallet w,
+			List<BtcWallet.TxSummary> summaries) {
+		String id = currentWalletId;
+		if (id == null || openBtc != w) {
+			return;
+		}
+		java.util.Set<String> unconfirmed = new java.util.HashSet<>();
+		java.util.Set<Integer> heights = new java.util.HashSet<>();
+		for (BtcWallet.TxSummary t : summaries) {
+			if (t.height > 0) {
+				heights.add(t.height);
+			} else if (t.createdAt <= 0) {
+				unconfirmed.add(t.txid);
+			}
+		}
+		BtcWalletSettings.TxTimes times = walletSettings.noteUnconfirmed(id,
+				unconfirmed, heights, System.currentTimeMillis());
+		if (openBtc != w) {
+			return;
+		}
+		java.util.Map<Long, Long> blocks = new java.util.HashMap<>();
+		for (java.util.Map.Entry<Integer, Long> e
+				: times.blocks().entrySet()) {
+			blocks.put(e.getKey().longValue(), e.getValue());
+		}
+		btcDates.load(blocks, times.seen());
+		btcTxDates.postValue(btcDates.snapshot());
+	}
+
 	void dropReviewedPlans() {
 		synchronized (sendGate) {
 			sendEpoch++;
@@ -2259,6 +2336,8 @@ public class VaultViewModel extends AndroidViewModel {
 		btcHeldSat.postValue(null);
 		btcReceiveAddress.postValue(null);
 		btcHistory.postValue(new ArrayList<>());
+		btcDates.reset();
+		btcTxDates.postValue(WalletTxDates.NONE);
 	}
 
 	private final java.util.concurrent.atomic.AtomicBoolean sending =
@@ -3285,6 +3364,7 @@ public class VaultViewModel extends AndroidViewModel {
 				lastSummaries = summaries;
 				lastTxids = txids;
 				lastPendingKey = pendingKey;
+				noteTxTimes(w, summaries);
 				btcHistory.postValue(summaries);
 			}
 

@@ -93,6 +93,11 @@ final class EthPinnedHead implements EthChainSource {
 	}
 
 	@Override
+	public long blockTime(BigInteger block) throws EthSourceException {
+		return source.blockTime(block);
+	}
+
+	@Override
 	public List<Answer> readAll(List<Query> queries) {
 		return source.readAll(queries);
 	}

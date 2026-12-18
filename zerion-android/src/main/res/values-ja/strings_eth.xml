@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">ネットワークが破棄</string>
 	<string name="eth_state_stuck">停滞中</string>
 	<string name="eth_state_unclear">まだ不明</string>
-	<string name="eth_tx_title">送受金</string>
 	<string name="eth_tx_from">送金元</string>
 	<string name="eth_tx_to">送金先</string>
-	<string name="eth_tx_hash">トランザクション ID</string>
-	<string name="eth_tx_block">ブロック %1$s</string>
 	<string name="eth_tx_stuck_note">この送金はいつもより長く待機しています。速めるか、取り消すことができます。</string>
 	<string name="eth_tx_possibly_note">ネットワークがこの送金を受け取っている可能性があります。もう一度送らないでください。ウォレットが確認を続けます。</string>
-	<string name="eth_tx_copy_hash">トランザクション ID をコピー</string>
 	<string name="eth_tx_speed_up">速める</string>
 	<string name="eth_tx_cancel">この送金を取り消す</string>
-	<string name="eth_copied">コピーしました。</string>
 	<string name="eth_receive_pill">受け取る</string>
 	<string name="eth_receive_title">Ethereum で受け取る</string>
 	<string name="eth_receive_address_label">あなたのアドレス</string>

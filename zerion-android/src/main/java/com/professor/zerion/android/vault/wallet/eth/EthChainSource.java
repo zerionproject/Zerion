@@ -46,6 +46,10 @@ public interface EthChainSource {
 
 	Broadcast broadcast(byte[] signedTx);
 
+	default long blockTime(BigInteger block) throws EthSourceException {
+		throw new EthSourceException(EthSourceException.Reason.UNREACHABLE);
+	}
+
 	default List<Answer> readAll(List<Query> queries) {
 		List<Answer> out = new ArrayList<>();
 		for (Query q : queries) {

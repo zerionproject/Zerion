@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">הרשת זנחה אותו</string>
 	<string name="eth_state_stuck">תקוע</string>
 	<string name="eth_state_unclear">עדיין לא ברור</string>
-	<string name="eth_tx_title">העברה</string>
 	<string name="eth_tx_from">מאת</string>
 	<string name="eth_tx_to">אל</string>
-	<string name="eth_tx_hash">מזהה עסקה</string>
-	<string name="eth_tx_block">בלוק %1$s</string>
 	<string name="eth_tx_stuck_note">השליחה הזו ממתינה יותר מהרגיל. אפשר להאיץ אותה או לבטל אותה.</string>
 	<string name="eth_tx_possibly_note">ייתכן שהשליחה הזו כבר ברשת. אין לשלוח שוב. הארנק ממשיך לבדוק.</string>
-	<string name="eth_tx_copy_hash">העתקת מזהה העסקה</string>
 	<string name="eth_tx_speed_up">האצה</string>
 	<string name="eth_tx_cancel">ביטול השליחה הזו</string>
-	<string name="eth_copied">הועתק.</string>
 	<string name="eth_receive_pill">קבלה</string>
 	<string name="eth_receive_title">קבלה ב-Ethereum</string>
 	<string name="eth_receive_address_label">הכתובת שלך</string>

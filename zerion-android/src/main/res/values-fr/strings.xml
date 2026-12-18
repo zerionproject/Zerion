@@ -1649,10 +1649,8 @@ copies des messages que vous envoyez.
 	<string name="wallet_send_failed">La transaction n\'a pas pu être envoyée</string>
 	<string name="wallet_network_failed">Impossible de joindre le réseau Bitcoin via Tor</string>
 	<string name="wallet_amount_invalid">Saisissez un montant valide</string>
-	<string name="wallet_pending">En attente</string>
 	<string name="wallet_confirmations">%1$d conf.</string>
 	<string name="wallet_received">Reçu</string>
-	<string name="wallet_sent_label">Envoyé</string>
 	<string name="wallet_backup">Afficher la phrase de récupération</string>
 	<string name="wallet_backup_title">Phrase de récupération</string>
 	<string name="wallet_backup_warning">Notez ces mots et conservez-les hors ligne. Quiconque les voit peut s\'emparer de vos fonds.</string>
@@ -1669,7 +1667,6 @@ copies des messages que vous envoyez.
 	<string name="wallet_send_paste">Coller</string>
 	<string name="wallet_send_review">Vérifier</string>
 	<string name="wallet_send_confirm_title">Confirmer l\'envoi</string>
-	<string name="wallet_send_amount_label">Montant</string>
 	<string name="wallet_send_total">Total</string>
 	<string name="wallet_fee_economy_eta">~1 heure</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -1937,7 +1934,6 @@ copies des messages que vous envoyez.
 	<string name="wallet_xmr_send_paste">Coller</string>
 	<string name="wallet_xmr_send_amount_label">Montant</string>
 	<string name="wallet_xmr_send_continue">Continuer</string>
-	<string name="wallet_xmr_copied">Copié</string>
 	<string name="wallet_xmr_spend_cache_incomplete">L\'état analysé du portefeuille est incomplet. Réanalysez le portefeuille depuis ses paramètres avant d\'envoyer.</string>
 	<string name="wallet_xmr_node_unreachable">Impossible de joindre un nœud Monero. Vérifiez votre connexion et réessayez.</string>
 	<string name="wallet_xmr_open_failed">Impossible d\'ouvrir le portefeuille. Veuillez réessayer.</string>
@@ -1979,20 +1975,13 @@ copies des messages que vous envoyez.
 	<string name="wallet_xmr_send_session_gone">Le portefeuille a été verrouillé. Veuillez réessayer.</string>
 	<string name="wallet_xmr_send_unresolved">État de l\'envoi non résolu</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion vérifie si la dernière transaction a atteint le réseau Monero. Vous ne pouvez pas lancer un autre paiement tant que ce n\'est pas résolu.</string>
-	<string name="wallet_xmr_tx_details">Transaction</string>
 	<string name="wallet_xmr_tx_direction">Sens</string>
-	<string name="wallet_xmr_tx_received">Reçu</string>
-	<string name="wallet_xmr_tx_sent">Envoyé</string>
 	<string name="wallet_xmr_tx_amount">Montant</string>
-	<string name="wallet_xmr_tx_state">Statut</string>
-	<string name="wallet_xmr_tx_state_pending">En attente</string>
 	<string name="wallet_xmr_tx_state_confirmed">Confirmée</string>
 	<string name="wallet_xmr_tx_state_failed">Échouée</string>
 	<string name="wallet_xmr_tx_state_unresolved">Non résolue : vérifiez le statut</string>
 	<string name="wallet_xmr_tx_confirmations">Confirmations</string>
-	<string name="wallet_xmr_tx_id">ID de transaction</string>
 	<string name="wallet_xmr_tx_date">Date</string>
-	<string name="wallet_xmr_tx_height">Hauteur de bloc</string>
 	<string name="wallet_xmr_tx_gone">Cette transaction n\'est plus disponible.</string>
 	<string name="wallet_xmr_send_quarantine">Envoi précédent non résolu</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion vérifie encore si votre dernière transaction a atteint le réseau Monero. Aucun autre paiement ne peut être créé tant que ce n\'est pas résolu.</string>
@@ -2047,7 +2036,6 @@ copies des messages que vous envoyez.
 	<string name="wallet_xmr_restore_height_title">Date de création du portefeuille (facultatif)</string>
 	<string name="wallet_xmr_restore_height_note">Aide Monero à se synchroniser plus vite. Choisissez une date ou une hauteur de bloc antérieure à la première réception de fonds par le portefeuille. Si vous ne la connaissez pas, laissez vide ; analyser plus loin dans le passé est plus sûr que de manquer des transactions.</string>
 	<string name="wallet_xmr_restore_height_hint">Hauteur de restauration (facultatif)</string>
-	<string name="wallet_tx_pending">En attente</string>
 	<string name="wallet_show_recovery">Afficher la phrase de récupération</string>
 	<string name="wallet_rename">Renommer</string>
 	<string name="wallet_xmr_settings_in_list">Ouvrez les paramètres du portefeuille depuis la liste des portefeuilles.</string>
@@ -2142,11 +2130,9 @@ copies des messages que vous envoyez.
 	<string name="wallet_pin_saved">Certificat épinglé</string>
 	<string name="wallet_tx_detail_title">Transaction</string>
 	<string name="wallet_tx_amount_label">Montant</string>
-	<string name="wallet_tx_direction_label">Type</string>
 	<string name="wallet_tx_status_label">Statut</string>
 	<string name="wallet_tx_block_label">Bloc</string>
 	<string name="wallet_tx_id_label">ID de transaction</string>
-	<string name="wallet_tx_copy_id">Copier l\'ID</string>
 	<string name="wallet_tx_id_copied">ID de transaction copié</string>
 	<string name="wallet_tx_mempool">Voir sur mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Aucun navigateur Tor trouvé. L\'ID de transaction a été copié à la place.</string>
@@ -3601,7 +3587,6 @@ copies des messages que vous envoyez.
 	<string name="uw_btc_signing">Signature et envoi…</string>
 	<string name="uw_btc_send_uncertain_title">Résultat de l\'envoi inconnu</string>
 	<string name="uw_btc_send_failed_title">Non envoyé</string>
-	<string name="uw_btc_txid_copied">ID de transaction copié</string>
 	<string name="uw_btc_receive_pill">Adresse Bitcoin</string>
 	<string name="uw_btc_receive_kicker">Votre adresse</string>
 	<string name="uw_btc_receive_note">Donnez une nouvelle adresse à chaque payeur pour que leurs paiements ne soient pas reliés.</string>

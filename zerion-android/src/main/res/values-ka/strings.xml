@@ -1930,7 +1930,6 @@
 	<string name="wallet_xmr_send_paste">ჩასმა</string>
 	<string name="wallet_xmr_send_amount_label">თანხა</string>
 	<string name="wallet_xmr_send_continue">გაგრძელება</string>
-	<string name="wallet_xmr_copied">დაკოპირდა</string>
 	<string name="wallet_xmr_spend_cache_incomplete">საფულის სკანირების მდგომარეობა არასრულია. გაგზავნამდე შეასრულეთ საფულის ხელახალი სკანირება მისი პარამეტრებიდან.</string>
 	<string name="wallet_xmr_node_unreachable">Monero-ს კვანძთან დაკავშირება ვერ მოხერხდა. შეამოწმეთ კავშირი და ხელახლა სცადეთ.</string>
 	<string name="wallet_xmr_open_failed">საფულის გახსნა ვერ მოხერხდა. გთხოვთ, ხელახლა სცადოთ.</string>
@@ -1972,20 +1971,13 @@
 	<string name="wallet_xmr_send_session_gone">საფულე დაიბლოკა. გთხოვთ, ხელახლა სცადოთ.</string>
 	<string name="wallet_xmr_send_unresolved">გაგზავნის სტატუსი გაურკვეველია</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion ამოწმებს, მიაღწია თუ არა ბოლო ტრანზაქციამ Monero-ს ქსელს. სანამ ეს არ გაირკვევა, ახალ გადახდას ვერ დაიწყებთ.</string>
-	<string name="wallet_xmr_tx_details">ტრანზაქცია</string>
 	<string name="wallet_xmr_tx_direction">მიმართულება</string>
-	<string name="wallet_xmr_tx_received">მიღებული</string>
-	<string name="wallet_xmr_tx_sent">გაგზავნილი</string>
 	<string name="wallet_xmr_tx_amount">თანხა</string>
-	<string name="wallet_xmr_tx_state">სტატუსი</string>
-	<string name="wallet_xmr_tx_state_pending">მოლოდინში</string>
 	<string name="wallet_xmr_tx_state_confirmed">დადასტურებული</string>
 	<string name="wallet_xmr_tx_state_failed">წარუმატებელი</string>
 	<string name="wallet_xmr_tx_state_unresolved">გაურკვეველია: შეამოწმეთ სტატუსი</string>
 	<string name="wallet_xmr_tx_confirmations">დადასტურებები</string>
-	<string name="wallet_xmr_tx_id">ტრანზაქციის ID</string>
 	<string name="wallet_xmr_tx_date">თარიღი</string>
-	<string name="wallet_xmr_tx_height">ბლოკის სიმაღლე</string>
 	<string name="wallet_xmr_tx_gone">ეს ტრანზაქცია აღარ არის ხელმისაწვდომი.</string>
 	<string name="wallet_xmr_send_quarantine">წინა გაგზავნა გაურკვეველია</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion ჯერ კიდევ ამოწმებს, მიაღწია თუ არა თქვენმა ბოლო ტრანზაქციამ Monero-ს ქსელს. სანამ ეს არ გაირკვევა, ახალი გადახდის შექმნა შეუძლებელია.</string>
@@ -2040,7 +2032,6 @@
 	<string name="wallet_xmr_restore_height_title">საფულის შექმნის თარიღი (არასავალდებულო)</string>
 	<string name="wallet_xmr_restore_height_note">ეხმარება Monero-ს უფრო სწრაფ სინქრონიზაციაში. აირჩიეთ თარიღი ან ბლოკის სიმაღლე იმ მომენტამდე, როცა საფულემ პირველად მიიღო თანხა. თუ არ იცით, დატოვეთ ცარიელი; უფრო ადრიდან სკანირება უფრო უსაფრთხოა, ვიდრე ტრანზაქციების გამოტოვება.</string>
 	<string name="wallet_xmr_restore_height_hint">აღდგენის სიმაღლე (არასავალდებულო)</string>
-	<string name="wallet_tx_pending">მოლოდინში</string>
 	<string name="wallet_show_recovery">აღდგენის ფრაზის ჩვენება</string>
 	<string name="wallet_rename">გადარქმევა</string>
 	<string name="wallet_xmr_settings_in_list">საფულის პარამეტრები გახსენით საფულეების სიიდან.</string>
@@ -2144,10 +2135,8 @@
 	<string name="wallet_routing_changed">ქსელის მარშრუტიზაცია განახლდა</string>
 	<string name="wallet_routing_direct_warning">პირდაპირი კავშირები თქვენს IP-მისამართს Electrum-კვანძს აჩვენებს, თქვენი ქსელის DNS-გადამწყვეტს აძლევს საშუალებას ნახოს, რომელ კვანძს ეძებთ, და საფულის აქტივობების ერთმანეთთან დაკავშირებას აადვილებს. Zerion კონფიდენციალურობისთვის Tor-ს გირჩევთ.</string>
 	<string name="wallet_amount_invalid">შეიყვანეთ სწორი თანხა</string>
-	<string name="wallet_pending">მოლოდინში</string>
 	<string name="wallet_confirmations">%1$d დადასტ.</string>
 	<string name="wallet_received">მიღებული</string>
-	<string name="wallet_sent_label">გაგზავნილი</string>
 	<string name="wallet_backup">აღდგენის ფრაზის ჩვენება</string>
 	<string name="wallet_backup_title">აღდგენის ფრაზა</string>
 	<string name="wallet_backup_warning">ჩაიწერეთ ეს სიტყვები და შეინახეთ ოფლაინ. ნებისმიერს, ვინც მათ დაინახავს, შეუძლია თქვენი თანხების მითვისება.</string>
@@ -2168,7 +2157,6 @@
 	<string name="wallet_send_paste">ჩასმა</string>
 	<string name="wallet_send_review">გადახედვა</string>
 	<string name="wallet_send_confirm_title">გაგზავნის დადასტურება</string>
-	<string name="wallet_send_amount_label">თანხა</string>
 	<string name="wallet_send_total">სულ</string>
 	<string name="wallet_fee_economy_eta">~1 საათი</string>
 	<string name="wallet_fee_normal_eta">~30 წთ</string>
@@ -2224,11 +2212,9 @@
 	<string name="wallet_pin_saved">სერტიფიკატი მიმაგრდა</string>
 	<string name="wallet_tx_detail_title">ტრანზაქცია</string>
 	<string name="wallet_tx_amount_label">თანხა</string>
-	<string name="wallet_tx_direction_label">ტიპი</string>
 	<string name="wallet_tx_status_label">სტატუსი</string>
 	<string name="wallet_tx_block_label">ბლოკი</string>
 	<string name="wallet_tx_id_label">ტრანზაქციის ID</string>
-	<string name="wallet_tx_copy_id">ID-ის კოპირება</string>
 	<string name="wallet_tx_id_copied">ტრანზაქციის ID დაკოპირდა</string>
 	<string name="wallet_tx_mempool">ნახვა mempool-ზე (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Tor-ბრაუზერი ვერ მოიძებნა. სანაცვლოდ ტრანზაქციის ID დაკოპირდა.</string>
@@ -3526,7 +3512,6 @@
 	<string name="uw_btc_signing">ხელმოწერა და გაგზავნა…</string>
 	<string name="uw_btc_send_uncertain_title">გაგზავნის შედეგი უცნობია</string>
 	<string name="uw_btc_send_failed_title">არ გაიგზავნა</string>
-	<string name="uw_btc_txid_copied">ტრანზაქციის ID დაკოპირდა</string>
 	<string name="uw_btc_receive_pill">Bitcoin-მისამართი</string>
 	<string name="uw_btc_receive_kicker">თქვენი მისამართი</string>
 	<string name="uw_btc_receive_note">თითოეულ გადამხდელს მიეცით ახალი მისამართი, რომ მათი გადახდები ერთმანეთს არ დაუკავშირდეს.</string>

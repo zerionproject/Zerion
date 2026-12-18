@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Descartado pela rede</string>
 	<string name="eth_state_stuck">Bloqueado em espera</string>
 	<string name="eth_state_unclear">Ainda não está claro</string>
-	<string name="eth_tx_title">Transferência</string>
 	<string name="eth_tx_from">De</string>
 	<string name="eth_tx_to">Para</string>
-	<string name="eth_tx_hash">ID da transação</string>
-	<string name="eth_tx_block">Bloco %1$s</string>
 	<string name="eth_tx_stuck_note">Este envio está à espera há mais tempo do que o habitual. Pode acelerá-lo ou cancelá-lo.</string>
 	<string name="eth_tx_possibly_note">A rede pode já ter este envio. Não envie novamente. A carteira continua a verificar.</string>
-	<string name="eth_tx_copy_hash">Copiar ID da transação</string>
 	<string name="eth_tx_speed_up">Acelerar</string>
 	<string name="eth_tx_cancel">Cancelar este envio</string>
-	<string name="eth_copied">Copiado.</string>
 	<string name="eth_receive_pill">Receber</string>
 	<string name="eth_receive_title">Receber em Ethereum</string>
 	<string name="eth_receive_address_label">O seu endereço</string>

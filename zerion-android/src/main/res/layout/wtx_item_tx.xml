@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:background="?attr/selectableItemBackground"
+	android:gravity="center_vertical"
+	android:minHeight="56dp"
+	android:orientation="horizontal"
+	android:paddingVertical="8dp">
+
+	<ImageView
+		android:id="@+id/wtx_item_icon"
+		android:layout_width="40dp"
+		android:layout_height="40dp"
+		android:background="@drawable/vt_bg_coin_badge"
+		android:importantForAccessibility="no"
+		android:padding="10dp"
+		android:src="@drawable/ic_call_received"
+		app:tint="?attr/zerionColorOnSurface" />
+
+	<LinearLayout
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="12dp"
+		android:layout_weight="1"
+		android:orientation="vertical">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center_vertical"
+			android:orientation="horizontal">
+
+			<TextView
+				android:id="@+id/wtx_item_amount"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:textAlignment="viewStart"
+				android:textAppearance="@style/TextAppearance.Zerion.Body.Strong"
+				android:textColor="?attr/zerionColorOnSurface" />
+
+			<TextView
+				android:id="@+id/wtx_item_id"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="8dp"
+				android:ellipsize="middle"
+				android:fontFamily="@font/plex_mono_regular"
+				android:importantForAccessibility="no"
+				android:maxWidth="128dp"
+				android:singleLine="true"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				android:textDirection="ltr" />
+
+		</LinearLayout>
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="2dp"
+			android:gravity="center_vertical"
+			android:orientation="horizontal">
+
+			<ImageView
+				android:id="@+id/wtx_item_clock"
+				android:layout_width="16dp"
+				android:layout_height="16dp"
+				android:layout_marginEnd="4dp"
+				android:importantForAccessibility="no"
+				android:src="@drawable/hm_ic_clock"
+				android:visibility="gone"
+				app:tint="?attr/zerionColorOnSurfaceMuted" />
+
+			<TextView
+				android:id="@+id/wtx_item_status"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:textAlignment="viewStart"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+		</LinearLayout>
+
+	</LinearLayout>
+
+</LinearLayout>

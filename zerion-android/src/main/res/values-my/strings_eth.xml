@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">ကွန်ရက်က ပယ်လိုက်သည်</string>
 	<string name="eth_state_stuck">ရပ်တန့်နေသည်</string>
 	<string name="eth_state_unclear">မရှင်းလင်းသေးပါ</string>
-	<string name="eth_tx_title">လွှဲပြောင်းမှု</string>
 	<string name="eth_tx_from">ပို့သူ</string>
 	<string name="eth_tx_to">လက်ခံသူ</string>
-	<string name="eth_tx_hash">ငွေလွှဲမှု ID</string>
-	<string name="eth_tx_block">ဘလောက် %1$s</string>
 	<string name="eth_tx_stuck_note">ဤပို့ခြင်းသည် ပုံမှန်ထက် ပိုကြာစွာ စောင့်နေသည်။ ၎င်းကို အရှိန်မြှင့်နိုင်သည် သို့မဟုတ် ပယ်ဖျက်နိုင်သည်။</string>
 	<string name="eth_tx_possibly_note">ကွန်ရက်တွင် ဤပို့ခြင်း ရှိနေနိုင်သည်။ ထပ်မပို့ပါနှင့်။ ပိုက်ဆံအိတ်က ဆက်လက် စစ်ဆေးနေသည်။</string>
-	<string name="eth_tx_copy_hash">ငွေလွှဲမှု ID ကို မိတ္တူကူးရန်</string>
 	<string name="eth_tx_speed_up">အရှိန်မြှင့်မည်</string>
 	<string name="eth_tx_cancel">ဤပို့ခြင်းကို ပယ်ဖျက်မည်</string>
-	<string name="eth_copied">မိတ္တူကူးပြီးပါပြီ။</string>
 	<string name="eth_receive_pill">လက်ခံမည်</string>
 	<string name="eth_receive_title">Ethereum ပေါ်တွင် လက်ခံမည်</string>
 	<string name="eth_receive_address_label">သင့်လိပ်စာ</string>

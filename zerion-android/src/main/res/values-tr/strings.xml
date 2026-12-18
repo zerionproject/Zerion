@@ -554,10 +554,8 @@
 	<string name="wallet_send_failed">İşlem gönderilemedi</string>
 	<string name="wallet_network_failed">Tor üzerinden Bitcoin ağına ulaşılamadı</string>
 	<string name="wallet_amount_invalid">Geçerli bir tutar girin</string>
-	<string name="wallet_pending">Beklemede</string>
 	<string name="wallet_confirmations">%1$d onay</string>
 	<string name="wallet_received">Alındı</string>
-	<string name="wallet_sent_label">Gönderildi</string>
 	<string name="wallet_backup">Kurtarma ifadesini göster</string>
 	<string name="wallet_backup_title">Kurtarma ifadesi</string>
 	<string name="wallet_backup_warning">Bu kelimeleri bir yere yazın ve çevrimdışı saklayın. Onları gören herkes paranızı alabilir.</string>
@@ -574,7 +572,6 @@
 	<string name="wallet_send_paste">Yapıştır</string>
 	<string name="wallet_send_review">Gözden geçir</string>
 	<string name="wallet_send_confirm_title">Göndermeyi onayla</string>
-	<string name="wallet_send_amount_label">Tutar</string>
 	<string name="wallet_send_total">Toplam</string>
 	<string name="wallet_fee_economy_eta">~1 saat</string>
 	<string name="wallet_fee_normal_eta">~30 dk</string>
@@ -2036,7 +2033,6 @@
 	<string name="wallet_xmr_send_paste">Yapıştır</string>
 	<string name="wallet_xmr_send_amount_label">Tutar</string>
 	<string name="wallet_xmr_send_continue">Devam</string>
-	<string name="wallet_xmr_copied">Kopyalandı</string>
 	<string name="wallet_xmr_spend_cache_incomplete">Cüzdanın tarama durumu eksik. Göndermeden önce cüzdanı ayarlarından yeniden tarayın.</string>
 	<string name="wallet_xmr_node_unreachable">Bir Monero düğümüne ulaşılamadı. Bağlantınızı denetleyip yeniden deneyin.</string>
 	<string name="wallet_xmr_open_failed">Cüzdan açılamadı. Lütfen yeniden deneyin.</string>
@@ -2078,20 +2074,13 @@
 	<string name="wallet_xmr_send_session_gone">Cüzdan kilitlendi. Lütfen yeniden deneyin.</string>
 	<string name="wallet_xmr_send_unresolved">Gönderim durumu belirsiz</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion son işlemin Monero ağına ulaşıp ulaşmadığını denetliyor. Bu durum netleşene kadar yeni bir ödeme başlatamazsınız.</string>
-	<string name="wallet_xmr_tx_details">İşlem</string>
 	<string name="wallet_xmr_tx_direction">Yön</string>
-	<string name="wallet_xmr_tx_received">Alındı</string>
-	<string name="wallet_xmr_tx_sent">Gönderildi</string>
 	<string name="wallet_xmr_tx_amount">Tutar</string>
-	<string name="wallet_xmr_tx_state">Durum</string>
-	<string name="wallet_xmr_tx_state_pending">Beklemede</string>
 	<string name="wallet_xmr_tx_state_confirmed">Onaylandı</string>
 	<string name="wallet_xmr_tx_state_failed">Başarısız</string>
 	<string name="wallet_xmr_tx_state_unresolved">Belirsiz: durumu denetleyin</string>
 	<string name="wallet_xmr_tx_confirmations">Onaylar</string>
-	<string name="wallet_xmr_tx_id">İşlem kimliği</string>
 	<string name="wallet_xmr_tx_date">Tarih</string>
-	<string name="wallet_xmr_tx_height">Blok yüksekliği</string>
 	<string name="wallet_xmr_tx_gone">Bu işlem artık mevcut değil.</string>
 	<string name="wallet_xmr_send_quarantine">Önceki gönderim belirsiz</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion son işleminizin Monero ağına ulaşıp ulaşmadığını hâlâ denetliyor. Bu durum netleşene kadar yeni bir ödeme oluşturulamaz.</string>
@@ -2146,7 +2135,6 @@
 	<string name="wallet_xmr_restore_height_title">Cüzdan oluşturma tarihi (isteğe bağlı)</string>
 	<string name="wallet_xmr_restore_height_note">Monero\'nun daha hızlı eşitlenmesine yardımcı olur. Cüzdanın ilk kez para aldığı zamandan önceki bir tarih veya blok yüksekliği seçin. Bilmiyorsanız boş bırakın; daha geriden taramak, işlemleri kaçırmaktan daha güvenlidir.</string>
 	<string name="wallet_xmr_restore_height_hint">Geri yükleme yüksekliği (isteğe bağlı)</string>
-	<string name="wallet_tx_pending">Beklemede</string>
 	<string name="wallet_show_recovery">Kurtarma ifadesini göster</string>
 	<string name="wallet_rename">Yeniden adlandır</string>
 	<string name="wallet_xmr_settings_in_list">Cüzdan ayarlarını cüzdan listesinden açın.</string>
@@ -2241,11 +2229,9 @@
 	<string name="wallet_pin_saved">Sertifika sabitlendi</string>
 	<string name="wallet_tx_detail_title">İşlem</string>
 	<string name="wallet_tx_amount_label">Tutar</string>
-	<string name="wallet_tx_direction_label">Tür</string>
 	<string name="wallet_tx_status_label">Durum</string>
 	<string name="wallet_tx_block_label">Blok</string>
 	<string name="wallet_tx_id_label">İşlem kimliği</string>
-	<string name="wallet_tx_copy_id">Kimliği kopyala</string>
 	<string name="wallet_tx_id_copied">İşlem kimliği kopyalandı</string>
 	<string name="wallet_tx_mempool">mempool\'da görüntüle (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Tor tarayıcısı bulunamadı. Bunun yerine işlem kimliği kopyalandı.</string>
@@ -3531,7 +3517,6 @@
 	<string name="uw_btc_signing">İmzalanıyor ve gönderiliyor…</string>
 	<string name="uw_btc_send_uncertain_title">Gönderim sonucu bilinmiyor</string>
 	<string name="uw_btc_send_failed_title">Gönderilmedi</string>
-	<string name="uw_btc_txid_copied">İşlem kimliği kopyalandı</string>
 	<string name="uw_btc_receive_pill">Bitcoin adresi</string>
 	<string name="uw_btc_receive_kicker">Adresiniz</string>
 	<string name="uw_btc_receive_note">Ödemelerin birbirine bağlanmaması için her ödeme yapana yeni bir adres verin.</string>

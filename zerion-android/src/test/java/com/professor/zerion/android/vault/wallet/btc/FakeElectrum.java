@@ -216,6 +216,17 @@ final class FakeElectrum implements ElectrumRpc {
 				.getTxId().toString();
 	}
 
+	final Map<Integer, Long> blockTimes = new HashMap<>();
+	final List<Integer> blockTimeCalls = new ArrayList<>();
+
+	@Override
+	public long blockTime(int height) throws IOException {
+		blockTimeCalls.add(height);
+		Long seconds = blockTimes.get(height);
+		if (seconds == null) throw new IOException("no header");
+		return seconds;
+	}
+
 	@Override
 	public double estimateFeeBtcPerKb(int blocks) {
 		return feeBtcPerKb;

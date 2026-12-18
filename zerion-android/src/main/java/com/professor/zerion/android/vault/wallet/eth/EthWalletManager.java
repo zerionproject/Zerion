@@ -771,6 +771,11 @@ public final class EthWalletManager {
 		return wallet(walletId).history();
 	}
 
+	public long blockTime(String walletId, BigInteger block)
+			throws EthWalletException, EthSourceException {
+		return wallet(walletId).blockTime(block);
+	}
+
 	public List<EthAddress> knownAddresses(String walletId)
 			throws EthWalletException {
 		return wallet(walletId).knownAddresses();

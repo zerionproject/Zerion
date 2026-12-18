@@ -447,10 +447,8 @@
 	<string name="wallet_send_failed">लेन-देन भेजा नहीं जा सका</string>
 	<string name="wallet_network_failed">Tor के ज़रिए Bitcoin नेटवर्क तक नहीं पहुँचा जा सका</string>
 	<string name="wallet_amount_invalid">एक मान्य रकम डालें</string>
-	<string name="wallet_pending">लंबित</string>
 	<string name="wallet_confirmations">%1$d पुष्टि</string>
 	<string name="wallet_received">प्राप्त हुआ</string>
-	<string name="wallet_sent_label">भेजा गया</string>
 	<string name="wallet_backup">रिकवरी वाक्यांश दिखाएँ</string>
 	<string name="wallet_backup_title">रिकवरी वाक्यांश</string>
 	<string name="wallet_backup_warning">इन शब्दों को लिख लें और इन्हें ऑफ़लाइन सुरक्षित रखें। जो कोई भी इन्हें देखेगा वह आपके फ़ंड ले सकता है।</string>
@@ -467,7 +465,6 @@
 	<string name="wallet_send_paste">पेस्ट करें</string>
 	<string name="wallet_send_review">समीक्षा करें</string>
 	<string name="wallet_send_confirm_title">भेजने की पुष्टि करें</string>
-	<string name="wallet_send_amount_label">रकम</string>
 	<string name="wallet_send_total">कुल</string>
 	<string name="wallet_fee_economy_eta">~1 घंटा</string>
 	<string name="wallet_fee_normal_eta">~30 मिनट</string>
@@ -2027,7 +2024,6 @@
 	<string name="wallet_xmr_send_paste">पेस्ट करें</string>
 	<string name="wallet_xmr_send_amount_label">रकम</string>
 	<string name="wallet_xmr_send_continue">जारी रखें</string>
-	<string name="wallet_xmr_copied">कॉपी किया गया</string>
 	<string name="wallet_xmr_spend_cache_incomplete">वॉलेट की स्कैन की गई स्थिति अधूरी है। भेजने से पहले वॉलेट की सेटिंग से वॉलेट को दोबारा स्कैन करें।</string>
 	<string name="wallet_xmr_node_unreachable">किसी Monero नोड तक नहीं पहुँचा जा सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
 	<string name="wallet_xmr_open_failed">वॉलेट नहीं खोला जा सका। कृपया फिर से कोशिश करें।</string>
@@ -2069,20 +2065,13 @@
 	<string name="wallet_xmr_send_session_gone">वॉलेट लॉक हो गया था। कृपया फिर से कोशिश करें।</string>
 	<string name="wallet_xmr_send_unresolved">भुगतान की स्थिति अनसुलझी है</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion जाँच रहा है कि पिछला लेन-देन Monero नेटवर्क तक पहुँचा या नहीं। जब तक यह सुलझ नहीं जाता, आप कोई दूसरा भुगतान शुरू नहीं कर सकते।</string>
-	<string name="wallet_xmr_tx_details">लेन-देन</string>
 	<string name="wallet_xmr_tx_direction">दिशा</string>
-	<string name="wallet_xmr_tx_received">प्राप्त हुआ</string>
-	<string name="wallet_xmr_tx_sent">भेजा गया</string>
 	<string name="wallet_xmr_tx_amount">रकम</string>
-	<string name="wallet_xmr_tx_state">स्थिति</string>
-	<string name="wallet_xmr_tx_state_pending">लंबित</string>
 	<string name="wallet_xmr_tx_state_confirmed">पुष्टि हो गई</string>
 	<string name="wallet_xmr_tx_state_failed">विफल</string>
 	<string name="wallet_xmr_tx_state_unresolved">अनसुलझा: स्थिति जाँचें</string>
 	<string name="wallet_xmr_tx_confirmations">पुष्टियाँ</string>
-	<string name="wallet_xmr_tx_id">लेन-देन ID</string>
 	<string name="wallet_xmr_tx_date">तारीख</string>
-	<string name="wallet_xmr_tx_height">ब्लॉक ऊँचाई</string>
 	<string name="wallet_xmr_tx_gone">यह लेन-देन अब उपलब्ध नहीं है।</string>
 	<string name="wallet_xmr_send_quarantine">पिछला भुगतान अनसुलझा है</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion अभी भी जाँच रहा है कि आपका पिछला लेन-देन Monero नेटवर्क तक पहुँचा या नहीं। जब तक यह सुलझ नहीं जाता, कोई दूसरा भुगतान नहीं बनाया जा सकता।</string>
@@ -2137,7 +2126,6 @@
 	<string name="wallet_xmr_restore_height_title">वॉलेट बनने की तारीख (वैकल्पिक)</string>
 	<string name="wallet_xmr_restore_height_note">इससे Monero तेज़ी से सिंक होता है। ऐसी तारीख या ब्लॉक ऊँचाई चुनें जो वॉलेट में पहली बार फ़ंड आने से पहले की हो। अगर पता नहीं है, तो इसे खाली छोड़ें; ज़्यादा पीछे से स्कैन करना लेन-देन छूट जाने से ज़्यादा सुरक्षित है।</string>
 	<string name="wallet_xmr_restore_height_hint">रिस्टोर ऊँचाई (वैकल्पिक)</string>
-	<string name="wallet_tx_pending">लंबित</string>
 	<string name="wallet_show_recovery">रिकवरी वाक्यांश दिखाएँ</string>
 	<string name="wallet_rename">नाम बदलें</string>
 	<string name="wallet_xmr_settings_in_list">वॉलेट की सूची से वॉलेट सेटिंग खोलें।</string>
@@ -2232,11 +2220,9 @@
 	<string name="wallet_pin_saved">सर्टिफ़िकेट पिन किया गया</string>
 	<string name="wallet_tx_detail_title">लेन-देन</string>
 	<string name="wallet_tx_amount_label">रकम</string>
-	<string name="wallet_tx_direction_label">प्रकार</string>
 	<string name="wallet_tx_status_label">स्थिति</string>
 	<string name="wallet_tx_block_label">ब्लॉक</string>
 	<string name="wallet_tx_id_label">लेन-देन ID</string>
-	<string name="wallet_tx_copy_id">ID कॉपी करें</string>
 	<string name="wallet_tx_id_copied">लेन-देन ID कॉपी हो गई</string>
 	<string name="wallet_tx_mempool">mempool पर देखें (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">कोई Tor ब्राउज़र नहीं मिला। इसके बजाय लेन-देन ID कॉपी की गई।</string>
@@ -3522,7 +3508,6 @@
 	<string name="uw_btc_signing">हस्ताक्षर करके भेजा जा रहा है…</string>
 	<string name="uw_btc_send_uncertain_title">भेजने का नतीजा पता नहीं</string>
 	<string name="uw_btc_send_failed_title">भेजा नहीं गया</string>
-	<string name="uw_btc_txid_copied">लेन-देन ID कॉपी हो गई</string>
 	<string name="uw_btc_receive_pill">Bitcoin पता</string>
 	<string name="uw_btc_receive_kicker">आपका पता</string>
 	<string name="uw_btc_receive_note">हर भुगतान करने वाले को नया पता दें, ताकि उनके भुगतान आपस में जुड़ें नहीं।</string>

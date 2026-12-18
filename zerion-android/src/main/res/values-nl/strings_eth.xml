@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Door het netwerk laten vallen</string>
 	<string name="eth_state_stuck">Vastgelopen</string>
 	<string name="eth_state_unclear">Nog niet duidelijk</string>
-	<string name="eth_tx_title">Overboeking</string>
 	<string name="eth_tx_from">Van</string>
 	<string name="eth_tx_to">Naar</string>
-	<string name="eth_tx_hash">Transactie-ID</string>
-	<string name="eth_tx_block">Blok %1$s</string>
 	<string name="eth_tx_stuck_note">Deze verzending wacht langer dan normaal. Je kunt hem versnellen of annuleren.</string>
 	<string name="eth_tx_possibly_note">Het netwerk heeft deze verzending misschien al. Verzend niet opnieuw. De portemonnee blijft controleren.</string>
-	<string name="eth_tx_copy_hash">Transactie-ID kopiëren</string>
 	<string name="eth_tx_speed_up">Versnellen</string>
 	<string name="eth_tx_cancel">Deze verzending annuleren</string>
-	<string name="eth_copied">Gekopieerd.</string>
 	<string name="eth_receive_pill">Ontvangen</string>
 	<string name="eth_receive_title">Ontvangen op Ethereum</string>
 	<string name="eth_receive_address_label">Je adres</string>

@@ -1748,7 +1748,6 @@
 	<string name="wallet_xmr_send_paste">Apegar</string>
 	<string name="wallet_xmr_send_amount_label">Cantidá</string>
 	<string name="wallet_xmr_send_continue">Siguir</string>
-	<string name="wallet_xmr_copied">Copióse</string>
 	<string name="wallet_xmr_spend_cache_incomplete">L\'estáu escaniáu de la cartera ta incompletu. Reescania la cartera dende los sos axustes enantes d\'unviar.</string>
 	<string name="wallet_xmr_node_unreachable">Nun se pudo algamar dengún nodu de Monero. Comprueba la conexón y volvi tentalo.</string>
 	<string name="wallet_xmr_open_failed">Nun se pudo abrir la cartera. Volvi tentalo.</string>
@@ -1790,20 +1789,13 @@
 	<string name="wallet_xmr_send_session_gone">La cartera bloquióse. Volvi tentalo.</string>
 	<string name="wallet_xmr_send_unresolved">Estáu del unviu sin resolver</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion ta comprobando si la última transaición llegó a la rede Monero. Nun pues aniciar otru pagu hasta que se resuelva esto.</string>
-	<string name="wallet_xmr_tx_details">Transaición</string>
 	<string name="wallet_xmr_tx_direction">Sentíu</string>
-	<string name="wallet_xmr_tx_received">Recibida</string>
-	<string name="wallet_xmr_tx_sent">Unviada</string>
 	<string name="wallet_xmr_tx_amount">Cantidá</string>
-	<string name="wallet_xmr_tx_state">Estáu</string>
-	<string name="wallet_xmr_tx_state_pending">Pendiente</string>
 	<string name="wallet_xmr_tx_state_confirmed">Confirmada</string>
 	<string name="wallet_xmr_tx_state_failed">Fallida</string>
 	<string name="wallet_xmr_tx_state_unresolved">Sin resolver: comprueba l\'estáu</string>
 	<string name="wallet_xmr_tx_confirmations">Confirmaciones</string>
-	<string name="wallet_xmr_tx_id">ID de la transaición</string>
 	<string name="wallet_xmr_tx_date">Data</string>
-	<string name="wallet_xmr_tx_height">Altura del bloque</string>
 	<string name="wallet_xmr_tx_gone">Esta transaición yá nun ta disponible.</string>
 	<string name="wallet_xmr_send_quarantine">Unviu anterior sin resolver</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion inda ta comprobando si la to última transaición llegó a la rede Monero. Nun se pue crear otru pagu hasta que se resuelva esto.</string>
@@ -1858,7 +1850,6 @@
 	<string name="wallet_xmr_restore_height_title">Data de creación de la cartera (opcional)</string>
 	<string name="wallet_xmr_restore_height_note">Ayuda a Monero a sincronizar más rápido. Escueyi una data o una altura de bloque d\'enantes de que la cartera recibiera fondos per primer vegada. Si nun lo sabes, déxalo baleru; escaniar dende más atrás ye más seguro que perder transaiciones.</string>
 	<string name="wallet_xmr_restore_height_hint">Altura de restauración (opcional)</string>
-	<string name="wallet_tx_pending">Pendiente</string>
 	<string name="wallet_show_recovery">Amosar la frase de recuperación</string>
 	<string name="wallet_rename">Renomar</string>
 	<string name="wallet_xmr_settings_in_list">Abri la configuración de la cartera dende la llista de carteres.</string>
@@ -1962,10 +1953,8 @@
 	<string name="wallet_routing_changed">Anovóse l\'enrutamientu de la rede</string>
 	<string name="wallet_routing_direct_warning">Les conexones direutes esponen la to direición IP al nodu d\'Electrum, dexen que\'l resolvedor DNS de la to rede vea qué nodu guetes y puen facer más fácil correlacionar la actividá de la cartera. Zerion encamienta Tor pa la privacidá.</string>
 	<string name="wallet_amount_invalid">Introduz una cantidá válida</string>
-	<string name="wallet_pending">Pendiente</string>
 	<string name="wallet_confirmations">%1$d conf.</string>
 	<string name="wallet_received">Recibida</string>
-	<string name="wallet_sent_label">Unviada</string>
 	<string name="wallet_backup">Amosar la frase de recuperación</string>
 	<string name="wallet_backup_title">Frase de recuperación</string>
 	<string name="wallet_backup_warning">Apunta estes pallabres y guárdales fuera de llinia. Cualquiera que les vea pue quedase colos tos fondos.</string>
@@ -1986,7 +1975,6 @@
 	<string name="wallet_send_paste">Apegar</string>
 	<string name="wallet_send_review">Revisar</string>
 	<string name="wallet_send_confirm_title">Confirmar l\'unviu</string>
-	<string name="wallet_send_amount_label">Cantidá</string>
 	<string name="wallet_send_total">Total</string>
 	<string name="wallet_fee_economy_eta">~1 hora</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -2042,11 +2030,9 @@
 	<string name="wallet_pin_saved">Fixóse\'l certificáu</string>
 	<string name="wallet_tx_detail_title">Transaición</string>
 	<string name="wallet_tx_amount_label">Cantidá</string>
-	<string name="wallet_tx_direction_label">Tipu</string>
 	<string name="wallet_tx_status_label">Estáu</string>
 	<string name="wallet_tx_block_label">Bloque</string>
 	<string name="wallet_tx_id_label">ID de la transaición</string>
-	<string name="wallet_tx_copy_id">Copiar la ID</string>
 	<string name="wallet_tx_id_copied">Copióse la ID de la transaición</string>
 	<string name="wallet_tx_mempool">Ver en mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">Nun s\'atopó dengún restolador Tor. Copióse la ID de la transaición en so llugar.</string>
@@ -3457,7 +3443,6 @@
 	<string name="uw_btc_signing">Firmando y unviando…</string>
 	<string name="uw_btc_send_uncertain_title">Resultáu del unviu desconocíu</string>
 	<string name="uw_btc_send_failed_title">Nun s\'unvió</string>
-	<string name="uw_btc_txid_copied">Copióse l\'ID de la transaición</string>
 	<string name="uw_btc_receive_pill">Direición de Bitcoin</string>
 	<string name="uw_btc_receive_kicker">La to direición</string>
 	<string name="uw_btc_receive_note">Da a cada pagador una direición nueva pa que los sos pagos nun queden enllazaos.</string>

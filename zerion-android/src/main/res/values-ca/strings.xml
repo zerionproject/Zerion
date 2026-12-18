@@ -513,10 +513,8 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_send_failed">No s\'ha pogut enviar la transacció</string>
 	<string name="wallet_network_failed">No s\'ha pogut connectar amb la xarxa de Bitcoin a través de Tor</string>
 	<string name="wallet_amount_invalid">Introdueix un import vàlid</string>
-	<string name="wallet_pending">Pendent</string>
 	<string name="wallet_confirmations">%1$d conf</string>
 	<string name="wallet_received">Rebut</string>
-	<string name="wallet_sent_label">Enviat</string>
 	<string name="wallet_backup">Mostra la frase de recuperació</string>
 	<string name="wallet_backup_title">Frase de recuperació</string>
 	<string name="wallet_backup_warning">Anota aquestes paraules i guarda-les fora de línia. Qualsevol que les vegi pot endur-se els teus fons.</string>
@@ -533,7 +531,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_send_paste">Enganxa</string>
 	<string name="wallet_send_review">Revisa</string>
 	<string name="wallet_send_confirm_title">Confirma l\'enviament</string>
-	<string name="wallet_send_amount_label">Import</string>
 	<string name="wallet_send_total">Total</string>
 	<string name="wallet_fee_economy_eta">~1 hora</string>
 	<string name="wallet_fee_normal_eta">~30 min</string>
@@ -1923,7 +1920,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_xmr_send_paste">Enganxa</string>
 	<string name="wallet_xmr_send_amount_label">Import</string>
 	<string name="wallet_xmr_send_continue">Continua</string>
-	<string name="wallet_xmr_copied">Copiat</string>
 	<string name="wallet_xmr_spend_cache_incomplete">L\'estat escanejat del moneder és incomplet. Torna a escanejar el moneder des de la configuració abans d\'enviar.</string>
 	<string name="wallet_xmr_node_unreachable">No s\'ha pogut accedir a cap node de Monero. Comprova la connexió i torna-ho a provar.</string>
 	<string name="wallet_xmr_open_failed">No s\'ha pogut obrir el moneder. Torna-ho a provar.</string>
@@ -1965,20 +1961,13 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_xmr_send_session_gone">El moneder s\'ha bloquejat. Torna-ho a provar.</string>
 	<string name="wallet_xmr_send_unresolved">Estat de l\'enviament sense resoldre</string>
 	<string name="wallet_xmr_send_unresolved_body">Zerion està comprovant si l\'última transacció ha arribat a la xarxa de Monero. No pots iniciar cap altre pagament fins que això es resolgui.</string>
-	<string name="wallet_xmr_tx_details">Transacció</string>
 	<string name="wallet_xmr_tx_direction">Direcció</string>
-	<string name="wallet_xmr_tx_received">Rebut</string>
-	<string name="wallet_xmr_tx_sent">Enviat</string>
 	<string name="wallet_xmr_tx_amount">Import</string>
-	<string name="wallet_xmr_tx_state">Estat</string>
-	<string name="wallet_xmr_tx_state_pending">Pendent</string>
 	<string name="wallet_xmr_tx_state_confirmed">Confirmada</string>
 	<string name="wallet_xmr_tx_state_failed">Fallida</string>
 	<string name="wallet_xmr_tx_state_unresolved">Sense resoldre: comprova l\'estat</string>
 	<string name="wallet_xmr_tx_confirmations">Confirmacions</string>
-	<string name="wallet_xmr_tx_id">ID de la transacció</string>
 	<string name="wallet_xmr_tx_date">Data</string>
-	<string name="wallet_xmr_tx_height">Alçada del bloc</string>
 	<string name="wallet_xmr_tx_gone">Aquesta transacció ja no està disponible.</string>
 	<string name="wallet_xmr_send_quarantine">Enviament anterior sense resoldre</string>
 	<string name="wallet_xmr_send_quarantine_body">Zerion encara està comprovant si l\'última transacció ha arribat a la xarxa de Monero. No es pot crear cap altre pagament fins que això es resolgui.</string>
@@ -2033,7 +2022,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_xmr_restore_height_title">Data de creació del moneder (opcional)</string>
 	<string name="wallet_xmr_restore_height_note">Ajuda Monero a sincronitzar-se més ràpidament. Tria una data o una alçada de bloc anterior al moment en què el moneder va rebre fons per primera vegada. Si no la saps, deixa-ho en blanc; escanejar més enrere és més segur que deixar-se transaccions sense detectar.</string>
 	<string name="wallet_xmr_restore_height_hint">Alçada de restauració (opcional)</string>
-	<string name="wallet_tx_pending">Pendent</string>
 	<string name="wallet_show_recovery">Mostra la frase de recuperació</string>
 	<string name="wallet_rename">Canvia el nom</string>
 	<string name="wallet_xmr_settings_in_list">Obre la configuració del moneder des de la llista de moneders.</string>
@@ -2128,11 +2116,9 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_pin_saved">Certificat fixat</string>
 	<string name="wallet_tx_detail_title">Transacció</string>
 	<string name="wallet_tx_amount_label">Import</string>
-	<string name="wallet_tx_direction_label">Tipus</string>
 	<string name="wallet_tx_status_label">Estat</string>
 	<string name="wallet_tx_block_label">Bloc</string>
 	<string name="wallet_tx_id_label">ID de la transacció</string>
-	<string name="wallet_tx_copy_id">Copia l\'ID</string>
 	<string name="wallet_tx_id_copied">S\'ha copiat l\'ID de la transacció</string>
 	<string name="wallet_tx_mempool">Mostra a mempool (Tor)</string>
 	<string name="wallet_tx_mempool_no_browser">No s\'ha trobat cap navegador Tor. En lloc d\'això, s\'ha copiat l\'ID de la transacció.</string>
@@ -3527,7 +3513,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="uw_btc_signing">S\'està signant i enviant…</string>
 	<string name="uw_btc_send_uncertain_title">Es desconeix el resultat de l\'enviament</string>
 	<string name="uw_btc_send_failed_title">No enviat</string>
-	<string name="uw_btc_txid_copied">S\'ha copiat l\'ID de la transacció</string>
 	<string name="uw_btc_receive_pill">Adreça de Bitcoin</string>
 	<string name="uw_btc_receive_kicker">La teva adreça</string>
 	<string name="uw_btc_receive_note">Dona una adreça nova a cada pagador perquè els seus pagaments no quedin enllaçats.</string>

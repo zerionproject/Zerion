@@ -77,17 +77,12 @@
 	<string name="eth_state_stuck">Stuck</string>
 	<string name="eth_state_unclear">Not clear yet</string>
 
-	<string name="eth_tx_title">Transfer</string>
 	<string name="eth_tx_from">From</string>
 	<string name="eth_tx_to">To</string>
-	<string name="eth_tx_hash">Transaction ID</string>
-	<string name="eth_tx_block">Block %1$s</string>
 	<string name="eth_tx_stuck_note">This send is waiting longer than usual. You can speed it up or cancel it.</string>
 	<string name="eth_tx_possibly_note">The network may have this send. Do not send again. The wallet keeps checking.</string>
-	<string name="eth_tx_copy_hash">Copy transaction ID</string>
 	<string name="eth_tx_speed_up">Speed up</string>
 	<string name="eth_tx_cancel">Cancel this send</string>
-	<string name="eth_copied">Copied.</string>
 
 	<string name="eth_receive_pill">Receive</string>
 	<string name="eth_receive_title">Receive on Ethereum</string>

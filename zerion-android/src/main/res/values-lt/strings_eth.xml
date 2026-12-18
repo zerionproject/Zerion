@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Tinklas atmetė</string>
 	<string name="eth_state_stuck">Užstrigo</string>
 	<string name="eth_state_unclear">Dar neaišku</string>
-	<string name="eth_tx_title">Pervedimas</string>
 	<string name="eth_tx_from">Iš</string>
 	<string name="eth_tx_to">Kam</string>
-	<string name="eth_tx_hash">Operacijos ID</string>
-	<string name="eth_tx_block">Blokas %1$s</string>
 	<string name="eth_tx_stuck_note">Šis siuntimas laukia ilgiau nei įprastai. Galite jį pagreitinti arba atšaukti.</string>
 	<string name="eth_tx_possibly_note">Tinklas galbūt jau turi šį siuntimą. Nesiųskite dar kartą. Piniginė toliau tikrina.</string>
-	<string name="eth_tx_copy_hash">Kopijuoti operacijos ID</string>
 	<string name="eth_tx_speed_up">Pagreitinti</string>
 	<string name="eth_tx_cancel">Atšaukti šį siuntimą</string>
-	<string name="eth_copied">Nukopijuota.</string>
 	<string name="eth_receive_pill">Gauti</string>
 	<string name="eth_receive_title">Gauti per Ethereum</string>
 	<string name="eth_receive_address_label">Jūsų adresas</string>

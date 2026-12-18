@@ -156,6 +156,21 @@ final class FakeChainSource implements EthChainSource {
 		return head;
 	}
 
+	final Map<BigInteger, Long> blockTimes = new HashMap<>();
+	final List<BigInteger> blockTimeReads = new ArrayList<>();
+
+	@Override
+	public long blockTime(BigInteger block) throws EthSourceException {
+		gate("blockTime");
+		blockTimeReads.add(block);
+		Long seconds = blockTimes.get(block);
+		if (seconds == null) {
+			throw new EthSourceException(
+					EthSourceException.Reason.UNREACHABLE);
+		}
+		return seconds;
+	}
+
 	@Override
 	public BigInteger finalizedBlock() throws EthSourceException {
 		gate("finalized");

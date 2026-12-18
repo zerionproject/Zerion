@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Şəbəkə tərəfindən atıldı</string>
 	<string name="eth_state_stuck">İlişib qalıb</string>
 	<string name="eth_state_unclear">Hələ aydın deyil</string>
-	<string name="eth_tx_title">Köçürmə</string>
 	<string name="eth_tx_from">Göndərən</string>
 	<string name="eth_tx_to">Alan</string>
-	<string name="eth_tx_hash">Əməliyyat ID-si</string>
-	<string name="eth_tx_block">Blok %1$s</string>
 	<string name="eth_tx_stuck_note">Bu göndərmə adi haldan uzun gözləyir. Onu sürətləndirə və ya ləğv edə bilərsiniz.</string>
 	<string name="eth_tx_possibly_note">Bu göndərmə şəbəkədə ola bilər. Yenidən göndərməyin. Pul kisəsi yoxlamağa davam edir.</string>
-	<string name="eth_tx_copy_hash">Əməliyyat ID-sini kopyala</string>
 	<string name="eth_tx_speed_up">Sürətləndir</string>
 	<string name="eth_tx_cancel">Bu göndərməni ləğv et</string>
-	<string name="eth_copied">Kopyalandı.</string>
 	<string name="eth_receive_pill">Qəbul et</string>
 	<string name="eth_receive_title">Ethereum ilə qəbul et</string>
 	<string name="eth_receive_address_label">Sizin ünvanınız</string>

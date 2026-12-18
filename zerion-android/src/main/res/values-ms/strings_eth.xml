@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Digugurkan oleh rangkaian</string>
 	<string name="eth_state_stuck">Tersekat</string>
 	<string name="eth_state_unclear">Belum jelas</string>
-	<string name="eth_tx_title">Pemindahan</string>
 	<string name="eth_tx_from">Daripada</string>
 	<string name="eth_tx_to">Kepada</string>
-	<string name="eth_tx_hash">ID transaksi</string>
-	<string name="eth_tx_block">Blok %1$s</string>
 	<string name="eth_tx_stuck_note">Penghantaran ini menunggu lebih lama daripada biasa. Anda boleh mempercepatkan atau membatalkannya.</string>
 	<string name="eth_tx_possibly_note">Rangkaian mungkin sudah menerima penghantaran ini. Jangan hantar lagi. Dompet terus menyemak.</string>
-	<string name="eth_tx_copy_hash">Salin ID transaksi</string>
 	<string name="eth_tx_speed_up">Percepatkan</string>
 	<string name="eth_tx_cancel">Batalkan penghantaran ini</string>
-	<string name="eth_copied">Disalin.</string>
 	<string name="eth_receive_pill">Terima</string>
 	<string name="eth_receive_title">Terima di Ethereum</string>
 	<string name="eth_receive_address_label">Alamat anda</string>

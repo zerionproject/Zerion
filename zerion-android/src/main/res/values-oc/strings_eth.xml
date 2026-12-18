@@ -70,17 +70,12 @@
 	<string name="eth_state_dropped">Abandonat per la ret</string>
 	<string name="eth_state_stuck">Blocat</string>
 	<string name="eth_state_unclear">Pas encara clar</string>
-	<string name="eth_tx_title">Transferiment</string>
 	<string name="eth_tx_from">De</string>
 	<string name="eth_tx_to">A</string>
-	<string name="eth_tx_hash">ID de transaccion</string>
-	<string name="eth_tx_block">Blòc %1$s</string>
 	<string name="eth_tx_stuck_note">Aqueste mandadís espèra mai longtemps que de costuma. Podètz l’accelerar o l’anullar.</string>
 	<string name="eth_tx_possibly_note">La ret a benlèu aqueste mandadís. Lo tornetz pas mandar. La portafuèlha contunha de verificar.</string>
-	<string name="eth_tx_copy_hash">Copiar l’ID de transaccion</string>
 	<string name="eth_tx_speed_up">Accelerar</string>
 	<string name="eth_tx_cancel">Anullar aqueste mandadís</string>
-	<string name="eth_copied">Copiat.</string>
 	<string name="eth_receive_pill">Recebre</string>
 	<string name="eth_receive_title">Recebre sus Ethereum</string>
 	<string name="eth_receive_address_label">Vòstra adreça</string>
