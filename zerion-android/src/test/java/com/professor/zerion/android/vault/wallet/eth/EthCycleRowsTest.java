@@ -154,7 +154,7 @@ public class EthCycleRowsTest {
 		for (EthBlockNode node : nodes()) {
 			node.heldFrom(EthTokens.USDT, own, 0, BigInteger.ZERO);
 		}
-		manager.open(id);
+		manager.openChecked(id, null);
 		manager.startPolling(id, seen);
 	}
 
@@ -177,7 +177,7 @@ public class EthCycleRowsTest {
 		manager = newManager();
 		seen = new Seen();
 		assertTrue(manager.unlockSection(PIN.toCharArray()));
-		manager.open(id);
+		manager.openChecked(id, null);
 		manager.startPolling(id, seen);
 	}
 

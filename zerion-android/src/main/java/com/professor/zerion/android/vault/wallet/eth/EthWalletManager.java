@@ -500,10 +500,6 @@ public final class EthWalletManager {
 		}
 	}
 
-	public EthBalances open(String walletId) throws Exception {
-		return open(walletId, null, false);
-	}
-
 	public EthBalances openChecked(String walletId, @Nullable char[] password)
 			throws Exception {
 		try {
@@ -848,13 +844,16 @@ public final class EthWalletManager {
 		}
 		EthAddress stored = settings.address(walletId);
 		synchronized (lock) {
+			if (!sectionValidLockFree()) {
+				throw new EthWalletException(
+						EthWalletException.Reason.SESSION_INVALIDATED);
+			}
 			Checked proof = checked;
 			if (proof == null || !proof.walletId.equals(walletId)
 					|| !walletId.equals(current)
-					|| proof.binding != section
-					|| !sectionValidLockFree()) {
+					|| proof.binding != section) {
 				throw new EthWalletException(
-						EthWalletException.Reason.SESSION_INVALIDATED);
+						EthWalletException.Reason.OPEN_AGAIN);
 			}
 			if (stored == null || !stored.equals(proof.address)) {
 				throw new EthWalletException(
@@ -1030,7 +1029,7 @@ public final class EthWalletManager {
 				before = current;
 				proof = checked;
 			}
-			open(walletId);
+			open(walletId, null, false);
 			if (!wasCurrent) {
 				synchronized (lock) {
 					current = before;

@@ -3566,6 +3566,7 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="wpw_xmr_send_before">The wallet opens the spend key, builds this transaction and shows its network fee before anything is sent. The spend key closes when the send ends, or after 3 minutes on the review.</string>
 	<string name="wpw_xmr_send_typed">You typed the password of wallet %1$s for this send. Confirm sends this exact transaction.</string>
 	<string name="wpw_xmr_send_ask">Enter the password of wallet %1$s to authorize this exact transaction.</string>
+	<string name="wpw_eth_open_again">Open this wallet again to show its address.</string>
 	<string name="uw_xmr_delete_subtitle">Enter the password of %1$s to delete it from this phone.</string>
 	<string name="uw_section_btc_title">Bitcoin wallets</string>
 	<string name="uw_section_xmr_title">Monero wallets</string>

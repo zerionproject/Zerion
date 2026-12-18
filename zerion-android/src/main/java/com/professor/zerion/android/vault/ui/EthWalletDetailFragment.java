@@ -20,6 +20,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
@@ -253,6 +254,14 @@ public class EthWalletDetailFragment extends BaseFragment {
 				x -> viewModel.refresh(walletId));
 		v.findViewById(R.id.eth_btn_swap).setOnClickListener(
 				x -> requestSwap());
+		leaving = false;
+		requireActivity().getOnBackPressedDispatcher().addCallback(
+				getViewLifecycleOwner(), new OnBackPressedCallback(true) {
+					@Override
+					public void handleOnBackPressed() {
+						leave();
+					}
+				});
 		observe();
 		return v;
 	}
@@ -288,6 +297,9 @@ public class EthWalletDetailFragment extends BaseFragment {
 	@Override
 	public void onDestroyView() {
 		super.onDestroyView();
+		if (!leaving && !requireActivity().isChangingConfigurations()) {
+			closeWallet();
+		}
 		dismissBusy();
 		closeAll();
 	}
@@ -349,10 +361,32 @@ public class EthWalletDetailFragment extends BaseFragment {
 				&& walletId.equals(viewModel.openWalletId());
 	}
 
+	private void closeWallet() {
+		if (walletId.equals(viewModel.openWalletId())) viewModel.close();
+	}
+
 	private void leave() {
-		if (leaving || !isAdded()) return;
+		if (!isAdded()) return;
+		closeWallet();
+		androidx.fragment.app.FragmentManager fm =
+				requireActivity().getSupportFragmentManager();
+		if (leaving || fm.isStateSaved()) return;
 		leaving = true;
-		showNextFragment(EthWalletFragment.newInstance());
+		if (fm.getBackStackEntryCount() > 0) {
+			fm.popBackStack();
+		} else {
+			showNextFragment(EthWalletFragment.newInstance());
+		}
+	}
+
+	private boolean drawsNothing() {
+		if (walletOpen()) return false;
+		balanceRows.removeAllViews();
+		balanceStatus.setText("");
+		gasNote.setVisibility(View.GONE);
+		historyContainer.removeAllViews();
+		historyEmpty.setVisibility(View.GONE);
+		return true;
 	}
 
 	private void observe() {
@@ -401,8 +435,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 			showError(res);
 		});
 		viewModel.getReceive().observe(getViewLifecycleOwner(), ev -> {
-			EthAddress a = ev == null ? null : ev.getIfNotHandled();
-			if (a != null) showReceive(a);
+			EthViewModel.Receive r = ev == null ? null : ev.getIfNotHandled();
+			if (r != null && r.walletId.equals(walletId) && walletOpen()) {
+				showReceive(r.address);
+			}
 		});
 		viewModel.getConfirm().observe(getViewLifecycleOwner(), ev -> {
 			EthViewModel.Confirm c = ev == null ? null : ev.getIfNotHandled();
@@ -850,7 +886,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	@VisibleForTesting
 	void renderBalances(@Nullable EthBalances b) {
-		if (!isAdded()) return;
+		if (!isAdded() || drawsNothing()) return;
 		boolean lastKnown = lastKnown(b);
 		balanceRows.removeAllViews();
 		LayoutInflater inf = LayoutInflater.from(requireContext());
@@ -935,7 +971,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	@VisibleForTesting
 	void renderHistory(@Nullable List<EthWallet.HistoryRow> rows) {
-		if (!isAdded()) return;
+		if (!isAdded() || drawsNothing()) return;
 		historyContainer.removeAllViews();
 		int small = 0;
 		Context ctx = requireContext();

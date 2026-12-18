@@ -59,6 +59,13 @@ public class EthOpenPasswordTest {
 		return e == null ? null : e.getIfNotHandled();
 	}
 
+	private EthAddress shownFor(String walletId) {
+		EthViewModel.Receive r = taken(vm.getReceive());
+		if (r == null) return null;
+		assertEquals(walletId, r.walletId);
+		return r.address;
+	}
+
 	private String restored(String password) {
 		vm.restore("Restored", WORDS.toCharArray(), password.toCharArray(),
 				null);
@@ -148,7 +155,7 @@ public class EthOpenPasswordTest {
 		vm.showReceive(id);
 		idle();
 		assertNull(taken(vm.getError()));
-		assertEquals(OWN, taken(vm.getReceive()));
+		assertEquals(OWN, shownFor(id));
 	}
 
 	@Test
@@ -160,14 +167,14 @@ public class EthOpenPasswordTest {
 		idle();
 		vm.showReceive(id);
 		idle();
-		assertEquals(Integer.valueOf(R.string.eth_error_session),
+		assertEquals(Integer.valueOf(R.string.wpw_eth_open_again),
 				taken(vm.getError()));
 		assertNull(taken(vm.getReceive()));
 		vm.open(id, WALLET.toCharArray());
 		idle();
 		vm.showReceive(id);
 		idle();
-		assertEquals(OWN, taken(vm.getReceive()));
+		assertEquals(OWN, shownFor(id));
 	}
 
 	@Test
@@ -190,7 +197,7 @@ public class EthOpenPasswordTest {
 		assertNull(manager.openWalletId());
 		vm.showReceive(id);
 		idle();
-		assertEquals(Integer.valueOf(R.string.eth_error_session),
+		assertEquals(Integer.valueOf(R.string.wpw_eth_open_again),
 				taken(vm.getError()));
 		assertNull(vm.getReceive().getValue());
 	}
@@ -215,7 +222,7 @@ public class EthOpenPasswordTest {
 		assertNull(manager.openWalletId());
 		vm.showReceive(id);
 		idle();
-		assertEquals(Integer.valueOf(R.string.eth_error_session),
+		assertEquals(Integer.valueOf(R.string.wpw_eth_open_again),
 				taken(vm.getError()));
 		assertNull(vm.getReceive().getValue());
 	}
@@ -232,7 +239,7 @@ public class EthOpenPasswordTest {
 		vm.showReceive(id);
 		idle();
 		assertNull(taken(vm.getError()));
-		assertEquals(OWN, taken(vm.getReceive()));
+		assertEquals(OWN, shownFor(id));
 	}
 
 	@Test
@@ -308,5 +315,120 @@ public class EthOpenPasswordTest {
 		assertTrue(direct > open.indexOf("if (!w.hasPassword) {"));
 		assertTrue(direct < open.indexOf("WalletPasswordScreen.forWallet("));
 		assertEquals(2, s.split("viewModel\\.open\\(", -1).length - 1);
+	}
+
+	@Test
+	public void afterCloseTheViewModelHoldsNothingOfTheWallet() {
+		String id = restored(WALLET);
+		vm.open(id, WALLET.toCharArray());
+		idle();
+		vm.showReceive(id);
+		idle();
+		assertNotNull(vm.getBalances().getValue());
+		assertNotNull(vm.getHistory().getValue());
+		assertNotNull(vm.getShownAssets().getValue());
+		assertNotNull(vm.getReceive().getValue());
+		assertNotNull(vm.getOpened().getValue());
+		vm.close();
+		idle();
+		assertNull(vm.getBalances().getValue());
+		assertNull(vm.getHistory().getValue());
+		assertNull(vm.getShownAssets().getValue());
+		assertNull(vm.getReceive().getValue());
+		assertNull(vm.getOpened().getValue());
+		assertNull(vm.openWalletId());
+		assertNull(manager.openWalletId());
+	}
+
+	@Test
+	public void aSectionRefreshQueuedBeforeTheCloseDoesNotBringTheWalletBack() {
+		String id = restored(WALLET);
+		java.util.ArrayDeque<Runnable> queue = new java.util.ArrayDeque<>();
+		boolean[] held = {false};
+		EthViewModel slow = new EthViewModel(rig.app, manager, rig.store,
+				rig.vault.manager, task -> {
+					if (held[0]) queue.add(task);
+					else task.run();
+				});
+		slow.refreshSection();
+		idle();
+		slow.open(id, WALLET.toCharArray());
+		idle();
+		assertEquals(id, slow.openWalletId());
+		held[0] = true;
+		slow.refreshSection();
+		slow.close();
+		assertNull(slow.openWalletId());
+		Runnable refresh = queue.poll();
+		assertNotNull(refresh);
+		refresh.run();
+		idle();
+		while (!queue.isEmpty()) queue.poll().run();
+		idle();
+		assertNull(slow.openWalletId());
+		assertNull(manager.openWalletId());
+		assertNull(slow.getBalances().getValue());
+	}
+
+	@Test
+	public void aViewModelThatIsClearedClosesItsWallet() {
+		String id = restored(WALLET);
+		vm.open(id, WALLET.toCharArray());
+		idle();
+		assertEquals(id, manager.openWalletId());
+		vm.onCleared();
+		idle();
+		assertNull(manager.openWalletId());
+		EthViewModel next = new EthViewModel(rig.app, manager, rig.store,
+				rig.vault.manager, Runnable::run);
+		next.refreshSection();
+		idle();
+		assertTrue(next.sectionOpen());
+		assertNull(next.openWalletId());
+		next.showReceive(id);
+		idle();
+		assertNull(next.getReceive().getValue());
+	}
+
+	@Test
+	public void aReceiveAnswerThatArrivesAfterTheCloseIsNotKept() {
+		String id = restored(WALLET);
+		java.util.ArrayDeque<Runnable> queue = new java.util.ArrayDeque<>();
+		boolean[] held = {false};
+		EthViewModel slow = new EthViewModel(rig.app, manager, rig.store,
+				rig.vault.manager, task -> {
+					if (held[0]) queue.add(task);
+					else task.run();
+				});
+		slow.refreshSection();
+		idle();
+		slow.open(id, WALLET.toCharArray());
+		idle();
+		held[0] = true;
+		slow.showReceive(id);
+		slow.close();
+		while (!queue.isEmpty()) queue.poll().run();
+		idle();
+		assertNull(slow.getReceive().getValue());
+		assertNull(manager.openWalletId());
+	}
+
+	@Test
+	public void anOpenPublishesTheWalletOnlyWhileItHoldsTheStateLock()
+			throws Exception {
+		String open = body(source("EthViewModel.java"),
+				"void open(String walletId, @Nullable char[] password)")
+				.replaceAll("\\s+", "");
+		int locked = open.indexOf("synchronized(state){");
+		int released = open.indexOf("}publishFiat();", locked);
+		assertTrue(locked >= 0 && released > locked);
+		String inside = open.substring(locked, released);
+		for (String post : new String[] {"shownAssets.postValue(shown);",
+				"balances.postValue(b);", "history.postValue(h);",
+				"opened.postValue(newEvent<>(walletId));"}) {
+			assertTrue(post, inside.contains(post));
+			assertEquals(post, 1, open.split(java.util.regex.Pattern.quote(
+					post), -1).length - 1);
+		}
 	}
 }

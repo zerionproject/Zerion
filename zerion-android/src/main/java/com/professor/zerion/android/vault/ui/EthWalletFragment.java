@@ -79,6 +79,7 @@ public class EthWalletFragment extends BaseFragment {
 	private WalletPasswordScreen changeScreen;
 	@Nullable
 	private WalletPasswordScreen openScreen;
+	private final WalletOpenRequest openRequest = new WalletOpenRequest();
 	private final List<Dialog> trackedDialogs = new ArrayList<>();
 
 	public static EthWalletFragment newInstance() {
@@ -144,6 +145,7 @@ public class EthWalletFragment extends BaseFragment {
 	}
 
 	private void dismissOpen() {
+		openRequest.drop();
 		WalletPasswordScreen s = openScreen;
 		openScreen = null;
 		if (s != null) s.dismiss();
@@ -183,6 +185,7 @@ public class EthWalletFragment extends BaseFragment {
 			if (asking != null && asking.isShowing()) {
 				asking.error(getString(res));
 			} else {
+				openRequest.drop();
 				toast(getString(res));
 			}
 		});
@@ -210,13 +213,18 @@ public class EthWalletFragment extends BaseFragment {
 			String id = ev == null ? null : ev.getIfNotHandled();
 			if (id == null) return;
 			EthViewModel.WalletItem w = item(id);
-			if (w != null && w.hasPassword && openScreen == null) {
+			WalletPasswordScreen asking = openScreen;
+			boolean shows = openRequest.takes(id, w != null,
+					w != null && w.hasPassword,
+					asking != null && asking.isShowing(),
+					id.equals(viewModel.openWalletId()));
+			dismissOpen();
+			if (!shows || w == null) {
 				viewModel.close();
 				return;
 			}
-			dismissOpen();
-			showNextFragment(EthWalletDetailFragment.newInstance(id,
-					w == null ? "" : w.name, w != null && w.hasPassword));
+			showNextFragment(EthWalletDetailFragment.newInstance(id, w.name,
+					w.hasPassword));
 		});
 		viewModel.getBitcoinWallets().observe(getViewLifecycleOwner(), list -> {
 			if (!reuseRequested || list == null) return;
@@ -405,6 +413,7 @@ public class EthWalletFragment extends BaseFragment {
 		if (!requireOpen()) return;
 		dismissOpen();
 		if (!w.hasPassword) {
+			openRequest.ask(w.id, false);
 			viewModel.open(w.id, null);
 			return;
 		}
@@ -413,8 +422,12 @@ public class EthWalletFragment extends BaseFragment {
 				getString(R.string.uw_wallet_open_subtitle),
 				R.string.uw_wallet_open);
 		screen.onClose(() -> {
-			if (openScreen == screen) openScreen = null;
+			if (openScreen == screen) {
+				openScreen = null;
+				openRequest.promptClosed(w.id);
+			}
 		}).onSubmit(entry -> viewModel.open(w.id, entry.password));
+		openRequest.ask(w.id, true);
 		openScreen = screen;
 		track(screen.dialog);
 		screen.show();
@@ -772,6 +785,7 @@ public class EthWalletFragment extends BaseFragment {
 	}
 
 	private <T extends Dialog> T track(T d) {
+		trackedDialogs.removeIf(old -> !old.isShowing());
 		trackedDialogs.add(d);
 		return d;
 	}
