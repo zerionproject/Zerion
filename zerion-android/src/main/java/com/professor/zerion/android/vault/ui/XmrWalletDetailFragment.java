@@ -94,6 +94,14 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private View reviewPasswordField;
 	@Nullable
 	private TextView reviewHint;
+	@Nullable
+	private android.app.Dialog authorizeDialog;
+	@Nullable
+	private PendingSend authorizeSend;
+	private boolean authorizeWrong;
+	private boolean restoreAuthorize;
+	@Nullable
+	private XmrSendUiState sendStateBefore;
 
 	private void holdSendPassword(char[] typed) {
 		dropSendPassword();
@@ -129,6 +137,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		super.onStart();
 		VaultViewModel vault = new ViewModelProvider(requireActivity(),
 				viewModelFactory).get(VaultViewModel.class);
+		boolean restore = restoreAuthorize;
+		restoreAuthorize = false;
 		if (!vault.moneroSessionValid()) {
 			dropSendPassword();
 			if (sendFlowActive) {
@@ -143,7 +153,33 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			showNextFragment(VaultDashboardFragment.newInstance());
 		} else if (!viewModel.walletOpen(walletId)) {
 			returnToList();
+		} else if (restore && authorizeSend != null) {
+			showAuthorize(authorizeSend, authorizeWrong);
 		}
+	}
+
+	private void restoreSend(@Nullable XmrViewModel.KeptSend kept) {
+		if (kept == null) return;
+		pendingSend = kept.pending;
+		authorizeSend = kept.asked;
+		authorizeWrong = kept.askedWrong;
+		restoreAuthorize = kept.asked != null;
+		awaitingPrepare = kept.awaitingPrepare;
+		lastReview = kept.review;
+		sendStateBefore = kept.before;
+		sendFlowActive = kept.flowActive;
+	}
+
+	@Nullable
+	private XmrViewModel.KeptSend keptSend() {
+		android.app.Dialog shown = sendDialog;
+		PendingSend asked = !sendFlowActive && shown != null
+				&& shown == authorizeDialog && shown.isShowing()
+				? authorizeSend : null;
+		if (!sendFlowActive && asked == null) return null;
+		return new XmrViewModel.KeptSend(walletId, pendingSend, asked,
+				authorizeWrong, sendFlowActive, awaitingPrepare, lastReview,
+				sendStateBefore);
 	}
 
 	private void askReceive() {
@@ -278,6 +314,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 						returnToList();
 					}
 				});
+		restoreSend(viewModel.takeKeptSend(walletId));
 		observe();
 		viewModel.loadHistory(walletId);
 		viewModel.loadReceiveList(walletId);
@@ -845,6 +882,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 						walletName));
 				return;
 			}
+			sendStateBefore = viewModel.getSendState().getValue();
 			sendFlowActive = true;
 			awaitingPrepare = true;
 			holdSendPassword(typed);
@@ -861,6 +899,9 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		frame.secondary.setOnClickListener(x -> returnToForm(p));
 		frame.back.setOnClickListener(x -> returnToForm(p));
 		swapSendDialog(dlg);
+		authorizeDialog = dlg;
+		authorizeSend = p;
+		authorizeWrong = wrongPassword;
 	}
 
 	private void returnToForm(PendingSend p) {
@@ -994,7 +1035,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void onSendState(XmrSendUiState st) {
-		if (!sendFlowActive) return;
+		if (!sendFlowActive || st == sendStateBefore) return;
+		sendStateBefore = null;
 		switch (st.kind) {
 			case PREPARING:
 				showSendProgress(R.string.wallet_xmr_send_preparing);
@@ -1720,16 +1762,21 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 	@Override
 	public void onDestroyView() {
-		if (!leaving && !phraseShown
-				&& !requireActivity().isChangingConfigurations()) {
+		boolean turning = !leaving
+				&& requireActivity().isChangingConfigurations();
+		if (!leaving && !phraseShown && !turning) {
 			closeWallet();
 		}
+		viewModel.keepSend(turning ? keptSend() : null);
 		dropSendPassword();
-		if (sendFlowActive) {
-			sendFlowActive = false;
+		if (sendFlowActive && !turning) {
 			lastReview = null;
 			viewModel.cancelSend();
 		}
+		sendFlowActive = false;
+		restoreAuthorize = false;
+		authorizeDialog = null;
+		sendStateBefore = null;
 		dismissSendDialog();
 		dismissTrackedDialogs();
 		txScreens.forget();
