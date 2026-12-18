@@ -172,8 +172,9 @@ the first scan of a session has no baseline and is published as received.
 
 Replies are read in two steps. The JSON-RPC envelope (the `id` that pairs a
 reply with its request, and the `error` field) is read with `org.json`. The
-`result` payload of every reply the wallet uses (tip height, balance,
-history, unspent outputs, transaction, broadcast txid, fee estimate) is then
+`result` payload of every reply the wallet uses (tip height, block header,
+balance, history, unspent outputs, transaction, broadcast txid, fee estimate)
+is then
 parsed with `StrictJson`: values are taken only from the top-level `result`
 and its items, a repeated key refuses the reply, numbers must be integers in
 range, and a history or unspent reply whose `result` is missing, null or not
@@ -192,6 +193,73 @@ connection resists a network-level MITM; full independent header/merkle
 verification is tracked as **future hardening**, deliberately not added now
 because it would materially change the client for a receiver-side confirmation
 concern with no fund-loss exposure.
+
+## History, dates and the details screen
+
+- **Pending and History** (`WalletTxList`, `BtcTxViews`). The wallet screen
+  lists Pending above History. Pending holds a payment the wallet is still
+  sending (broadcasting or possibly sent) and every listed transaction that
+  is not in a block. History holds confirmed and failed payments. The
+  details screen is the one all three wallets share; its rows are described
+  in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md), Transaction dates, details
+  and the Pending group.
+- **The poll follows confirmations.** Each scan reads the tip height with
+  `blockchain.headers.subscribe` on the scan connection it has open; when
+  that read fails the scan is used with the tip known before. The list is
+  published again when the listed transaction ids with their heights have
+  changed, so a payment that confirms moves from Pending to History on the
+  normal poll, and when the tip has changed while a confirmed row is shown,
+  so confirmation counts follow. A poll after which nothing in the list
+  differs publishes nothing.
+- **Amount, Network fee and Total.** A received payment says the fee was
+  paid by the sender. For a payment out, the fee is known when the wallet
+  knows the value of every input, or when the wallet made the payment
+  itself and its pending record holds the amount and fee of the reviewed
+  plan (`amountSat`, `feeSat`, written with the record before the
+  broadcast; a record written by an earlier version has neither). The
+  recorded pair is used only when amount plus fee equals what the listing
+  says left the wallet. With a known fee the rows
+  show the amount without the fee, the fee, and their sum as Total. When
+  neither is known the wallet does not guess: the Amount row and the
+  headline show what left the wallet and say that this includes the network
+  fee, the fee row says not known and there is no Total. A failed payment
+  says no fee was paid, has no Total, and its headline shows the amount
+  without a minus sign.
+- **Held coins note.** The details of a payment that is still pending say
+  that its coins are held only while the record holds coins and the last
+  scan lists one of its inputs as unspent.
+- **Date of a confirmed transaction** (`ElectrumClient.blockTime`,
+  `VaultViewModel.requestBtcBlockTime`). The date is the time field of the
+  block header. It is read when the user opens the details of a confirmed
+  transaction whose block time is not known, once per height and session,
+  with `blockchain.block.header` and the height, on a new connection to the
+  scan node (or its fallbacks) with the scan isolation tag. The answer must
+  be 80 bytes of hex.
+  Its compact target must be above zero and not above the network maximum,
+  the double SHA-256 of the header must not be above that target, and the
+  time must not be before the time of the first block. The app then refuses
+  a time more than 2 hours ahead of the phone's clock. Nothing ties the
+  header to the height that was asked, to the transaction or to a chain of
+  headers, and a header at the lowest difficulty passes, so the time is the
+  word of one node. It is shown as the date and used for nothing else. A
+  result that arrives after the wallet or its section has closed is
+  dropped.
+- **Stored times** (`BtcWalletSettings`, settings section `"txt"`, one
+  object per wallet id). `"b"` maps a height to its block time in seconds. A
+  time is stored only when the transaction at that height has 6 or more
+  confirmations in the list on screen; before that it is shown for the
+  session and read again in a later one. At most 1,000 heights are kept,
+  the lowest is dropped first, and a height that is no longer listed is
+  removed when the list is next published. `"s"` maps the id of an
+  unconfirmed listed transaction that has no own pending record to the time
+  the app first saw it, in milliseconds; this is the date shown until a
+  block time is known.
+  `"a"` maps such an id to the time a listing first missed it. An id that a
+  listing misses keeps its first-seen time for 24 hours after that first
+  miss and gets it back unchanged when it is listed again; a miss time in
+  the future is set to now. At most 1,000 ids are kept: missed ones go
+  first, then the oldest. The section is removed with the wallet and moves
+  with it when its password changes, like the other per-wallet sections.
 
 ## Receive
 

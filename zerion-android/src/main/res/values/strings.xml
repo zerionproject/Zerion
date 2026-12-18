@@ -3648,4 +3648,14 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="wtx_copy_address">Copy address</string>
 	<string name="wtx_received_amount">Received %1$s</string>
 	<string name="wtx_sent_amount">Sent %1$s</string>
+	<string name="wtx_txid_not_known_yet">Not known yet</string>
+	<string name="wtx_amount_unknown">Not known</string>
+	<string name="wtx_amount_with_fee">%1$s including the network fee</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">Pending</string>
+	<string name="wtx_pill_confirming">Confirming</string>
+	<string name="wtx_pill_unclear">Not clear</string>
+	<string name="wtx_pill_dropped">Dropped</string>
+	<string name="wtx_copy_txid_n">Copy transaction ID %1$d of %2$d</string>
+	<string name="wtx_coins_held_by_payment">The coins this payment uses are held until it confirms or fails.</string>
 </resources>

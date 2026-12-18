@@ -172,6 +172,23 @@ view-only Monero wallet keeps permanent local outgoing history, and
 [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md) for the Ethereum journal, which is
 written durably before any broadcast.
 
+The three wallets share one list layout, one details screen and one sent
+screen (`WalletTxList`, `WalletTxDetailScreen`, `WalletTxSentScreen`). The list
+puts what is not settled yet under Pending, above History. Details show the
+amount with a status pill of one or two words and four fixed rows in the same
+order for every coin, Date, Amount, Network fee and Transaction ID, followed
+by the Status sentence and the rows the coin has (Confirmations, Block,
+address, Total, notes). Fee and Total follow the outcome: a payment that
+failed before it was mined paid no fee and has no Total, and an amount that
+includes the fee says so. The dates of confirmed Bitcoin and Ethereum
+transactions are block times read when details are opened; they are shown
+and decide nothing in the wallet. An open details or sent screen closes on
+its own when its wallet, its section or the vault is no longer open. What
+each coin reads and stores for this is in
+[BTC_ARCHITECTURE.md](BTC_ARCHITECTURE.md) (History, dates and the details
+screen) and [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md) (Transaction dates,
+details and the Pending group).
+
 A Bitcoin payment that carries an `OP_RETURN` output is a THORChain swap
 deposit. It stays pending, with its inputs and all of its outputs held, until
 it has 2 confirmations; missing or "not found" answers and a server's refusal

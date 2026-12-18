@@ -66,13 +66,15 @@ final class WalletTxDates {
 			failed.clear();
 		}
 
-		synchronized void load(Map<Long, Long> knownBlocks,
-				Map<String, Long> knownSeen) {
-			blocks.clear();
+		synchronized boolean load(long at, Map<Long, Long> knownBlocks,
+				Map<String, Long> knownSeen, Set<Long> listed) {
+			if (at != generation) return false;
+			blocks.keySet().retainAll(listed);
 			blocks.putAll(knownBlocks);
 			seen.clear();
 			seen.putAll(knownSeen);
 			failed.removeAll(blocks.keySet());
+			return true;
 		}
 
 		synchronized boolean begin(long block) {

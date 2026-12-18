@@ -302,6 +302,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 			}
 		}
 		trackedDialogs.clear();
+		txScreens.forget();
 		sendScreen = null;
 		formPasted = null;
 		reviewPasted = null;
@@ -930,8 +931,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 				: R.string.eth_balance_confirmed);
 	}
 
-	@Nullable
-	private WalletTxDetailScreen txScreen;
+	private final WalletTxOpenScreens txScreens = new WalletTxOpenScreens();
 
 	@VisibleForTesting
 	void renderHistory(@Nullable List<EthWallet.HistoryRow> rows) {
@@ -996,13 +996,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 	}
 
 	private void refreshTxScreen() {
-		WalletTxDetailScreen screen = txScreen;
-		if (screen == null || !isAdded()) return;
-		if (!screen.isShowing()) {
-			trackedDialogs.remove(screen.dialog);
-			txScreen = null;
-			return;
-		}
+		if (!isAdded()) return;
+		if (txScreens.closeUnlessLive(walletOpen())) return;
+		WalletTxDetailScreen screen = txScreens.details();
+		if (screen == null) return;
 		EthWallet.HistoryRow r = shownRow(screen.key());
 		if (r == null) return;
 		WalletTxView tx = EthTxViews.of(requireContext(), r,
@@ -1019,11 +1016,6 @@ public class EthWalletDetailFragment extends BaseFragment {
 			viewModel.requestBlockTime(walletId,
 					BigInteger.valueOf(first.dateBlock));
 		}
-		WalletTxDetailScreen old = txScreen;
-		if (old != null) {
-			old.close();
-			trackedDialogs.remove(old.dialog);
-		}
 		WalletTxDetailScreen screen = WalletTxDetailScreen.open(
 				requireContext(), EthTxViews.of(requireContext(), r,
 						viewModel.txDatesNow()),
@@ -1036,26 +1028,27 @@ public class EthWalletDetailFragment extends BaseFragment {
 					@Override
 					public void act(WalletTxView.Action action,
 							WalletTxView shown) {
-						EthWallet.HistoryRow now = shownRow(shown.key);
-						byte[] hash = now == null ? null : now.txHash();
-						if (now == null || hash == null || !now.replaceable) {
-							return;
-						}
-						if (action == WalletTxView.Action.SPEED_UP) {
-							if (reviewBusy()) return;
-							reviewPending = true;
-							reviewPasted = null;
-							viewModel.prepareSpeedUp(walletId, hash.clone());
-						} else if (action
-								== WalletTxView.Action.CANCEL_SEND) {
-							if (reviewBusy()) return;
-							reviewPending = true;
-							reviewPasted = null;
-							viewModel.prepareCancel(walletId, hash.clone());
-						}
+						EthTxViews.act(action, shown, new EthTxViews.Replacer() {
+							@Override
+							public void speedUp(byte[] hash) {
+								if (reviewBusy()) return;
+								reviewPending = true;
+								reviewPasted = null;
+								viewModel.prepareSpeedUp(walletId, hash);
+							}
+
+							@Override
+							public void cancel(byte[] hash) {
+								if (reviewBusy()) return;
+								reviewPending = true;
+								reviewPasted = null;
+								viewModel.prepareCancel(walletId, hash);
+							}
+						});
 					}
 				});
-		txScreen = screen;
+		txScreens.showDetails(screen);
+		screen.whenClosed(() -> trackedDialogs.remove(screen.dialog));
 		track(screen.dialog).show();
 	}
 
@@ -1366,7 +1359,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		m.details(WalletTxView.dateTime(now), amount, sent
 						? ctx.getString(R.string.wtx_fee_up_to, cap)
 						: ctx.getString(R.string.wtx_fee_none), ids,
-				ctx.getString(R.string.wtx_not_known_yet));
+				ctx.getString(R.string.wtx_txid_not_known_yet));
 		if (cancel) return m;
 		m.to = new WalletTxView.Address(EthText.grouped(step.counterparty),
 				step.counterparty.toChecksumString());
@@ -1397,6 +1390,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 					public void secondary() {
 					}
 				});
+		txScreens.showSent(screen, () -> {
+		});
 		track(screen.dialog).show();
 	}
 

@@ -2,6 +2,8 @@ package com.professor.zerion.android.vault.ui;
 
 import android.content.Context;
 
+import androidx.annotation.StringRes;
+
 import com.professor.zerion.R;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
@@ -13,8 +15,17 @@ import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.math.BigInteger;
 
+import javax.annotation.Nullable;
+
 @NotNullByDefault
 final class EthTxViews {
+
+	interface Replacer {
+
+		void speedUp(byte[] hash);
+
+		void cancel(byte[] hash);
+	}
 
 	private EthTxViews() {
 	}
@@ -34,26 +45,85 @@ final class EthTxViews {
 		}
 	}
 
+	static boolean failed(EthWallet.HistoryRow r) {
+		EthJournal.State s = r.state;
+		if (r.direction != EthWallet.HistoryRow.Direction.OUT || s == null) {
+			return false;
+		}
+		return s == EthJournal.State.FAILED_ONCHAIN || (s.included()
+				&& r.outcome == EthJournal.Outcome.FAILED);
+	}
+
+	static boolean neverLeft(EthWallet.HistoryRow r) {
+		EthJournal.State s = r.state;
+		if (r.direction != EthWallet.HistoryRow.Direction.OUT) return false;
+		return s == EthJournal.State.NOT_SENT || s == EthJournal.State.DROPPED
+				|| s == EthJournal.State.REPLACED;
+	}
+
 	static String key(EthWallet.HistoryRow r) {
 		byte[] hash = r.txHash();
 		StringBuilder sb = new StringBuilder(r.direction.name()).append(':')
 				.append(r.asset.name()).append(':');
-		if (hash != null) return sb.append(EthText.hash(hash)).toString();
+		if (hash != null) {
+			sb.append(EthText.hash(hash));
+			if (r.logIndex >= 0) sb.append(':').append(r.logIndex);
+			return sb.toString();
+		}
 		return sb.append(r.fromBlock).append(':').append(r.block).append(':')
 				.append(r.amount).toString();
+	}
+
+	@Nullable
+	static byte[] actionHash(WalletTxView shown) {
+		if (shown.coin != WalletCoin.ETH || shown.txids.size() != 1) {
+			return null;
+		}
+		String id = shown.txids.get(0);
+		if (id.length() != 66 || !id.startsWith("0x")) return null;
+		try {
+			return org.bouncycastle.util.encoders.Hex.decode(id.substring(2));
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
+	static boolean act(WalletTxView.Action action, WalletTxView shown,
+			Replacer to) {
+		if (action != WalletTxView.Action.SPEED_UP
+				&& action != WalletTxView.Action.CANCEL_SEND) {
+			return false;
+		}
+		byte[] hash = actionHash(shown);
+		if (hash == null) return false;
+		if (action == WalletTxView.Action.SPEED_UP) {
+			to.speedUp(hash);
+		} else {
+			to.cancel(hash);
+		}
+		return true;
 	}
 
 	static WalletTxView of(Context ctx, EthWallet.HistoryRow r,
 			WalletTxDates dates) {
 		boolean received = r.direction == EthWallet.HistoryRow.Direction.IN;
 		boolean own = r.direction == EthWallet.HistoryRow.Direction.OUT;
+		boolean kept = failed(r) || neverLeft(r);
 		String amount = EthText.amount(r.asset, r.amount);
+		String pill = ctx.getString(pill(r));
 		WalletTxView.Builder b = new WalletTxView.Builder(WalletCoin.ETH,
-				key(r)).received(received).amount(amount)
-				.headline((received ? "+" : "-") + amount);
+				key(r)).received(received).amount(amount);
+		if (kept) {
+			b.headline(amount).spoken(ctx.getString(
+					R.string.wtx_amount_and_state, amount, pill));
+		} else {
+			b.headline((received ? "+" : "-") + amount).spoken(ctx.getString(
+					received ? R.string.wtx_received_amount
+							: R.string.wtx_sent_amount, amount));
+		}
 		String label = statusText(ctx, r);
 		b.state(pending(r) ? WalletTxView.Group.PENDING
-				: WalletTxView.Group.HISTORY, label, label, label, tone(r));
+				: WalletTxView.Group.HISTORY, label, pill, label, tone(r));
 		date(ctx, b, r, dates, own);
 		fee(ctx, b, r, received, own);
 		byte[] hash = r.txHash();
@@ -62,7 +132,7 @@ final class EthTxViews {
 		} else if (r.asset == WalletBalanceCache.Asset.ETH && received) {
 			b.txidNote(ctx.getString(R.string.wtx_txid_plain_eth));
 		} else {
-			b.txidNote(ctx.getString(R.string.wtx_not_known_yet));
+			b.txidNote(ctx.getString(R.string.wtx_txid_not_known_yet));
 		}
 		long confirmations = r.confirmations();
 		if (confirmations >= 0) b.confirmations(String.valueOf(confirmations));
@@ -89,6 +159,7 @@ final class EthTxViews {
 	}
 
 	static String statusText(Context ctx, EthWallet.HistoryRow r) {
+		if (failed(r)) return ctx.getString(R.string.eth_state_failed);
 		if (r.direction == EthWallet.HistoryRow.Direction.IN && r.confirming
 				&& !r.provisional) {
 			long n = r.confirmations();
@@ -101,10 +172,49 @@ final class EthTxViews {
 		return ctx.getString(EthText.stateLabel(r));
 	}
 
+	@StringRes
+	static int pill(EthWallet.HistoryRow r) {
+		switch (r.direction) {
+			case IN:
+				if (r.provisional) return R.string.wtx_pill_pending;
+				return r.confirming ? R.string.wtx_pill_confirming
+						: R.string.eth_state_confirmed;
+			case OUT_OTHER:
+				return R.string.eth_result_sent;
+			case GAP:
+				return R.string.wtx_pill_unclear;
+			default:
+				break;
+		}
+		EthJournal.State s = r.state;
+		if (s == null) return R.string.wtx_pill_unclear;
+		if (failed(r)) return R.string.wallet_tx_state_failed;
+		if (s.unmined() && r.stuck) return R.string.eth_state_stuck;
+		switch (s) {
+			case SIGNED:
+			case SENT:
+				return R.string.wtx_pill_pending;
+			case POSSIBLY_SENT:
+				return R.string.wtx_pill_unclear;
+			case NOT_SENT:
+				return R.string.eth_state_not_sent;
+			case REPLACED:
+				return R.string.eth_state_replaced;
+			case DROPPED:
+				return R.string.wtx_pill_dropped;
+			default:
+				break;
+		}
+		if (r.outcome == EthJournal.Outcome.UNCLEAR) {
+			return R.string.wtx_pill_unclear;
+		}
+		return s == EthJournal.State.INCLUDED ? R.string.wtx_pill_confirming
+				: R.string.eth_state_confirmed;
+	}
+
 	static WalletTxView.Tone tone(EthWallet.HistoryRow r) {
 		EthJournal.State s = r.state;
-		if (s == EthJournal.State.FAILED_ONCHAIN
-				|| s == EthJournal.State.DROPPED
+		if (failed(r) || s == EthJournal.State.DROPPED
 				|| s == EthJournal.State.NOT_SENT) {
 			return WalletTxView.Tone.BAD;
 		}
@@ -154,22 +264,23 @@ final class EthTxViews {
 			b.fee(ctx.getString(R.string.wtx_fee_unknown));
 			return;
 		}
-		if (r.feePaid != null) {
-			String fee = EthText.amount(WalletBalanceCache.Asset.ETH,
-					r.feePaid);
-			b.fee(fee);
-			if (r.asset == WalletBalanceCache.Asset.ETH) {
-				b.total(EthText.amount(WalletBalanceCache.Asset.ETH,
-						r.amount.add(r.feePaid)));
-			} else {
-				b.total(ctx.getString(R.string.wtx_total_two,
-						EthText.amount(r.asset, r.amount), fee));
-			}
+		if (neverLeft(r)) {
+			b.fee(ctx.getString(R.string.wtx_fee_none));
 			return;
 		}
-		if (s == EthJournal.State.NOT_SENT || s == EthJournal.State.DROPPED
-				|| s == EthJournal.State.REPLACED) {
-			b.fee(ctx.getString(R.string.wtx_fee_none));
+		String paid = r.feePaid == null ? null
+				: EthText.amount(WalletBalanceCache.Asset.ETH, r.feePaid);
+		if (paid != null) {
+			b.fee(paid);
+			if (failed(r)) {
+				b.total(paid);
+			} else if (r.outcome == EthJournal.Outcome.SUCCEEDED) {
+				b.total(r.asset == WalletBalanceCache.Asset.ETH
+						? EthText.amount(WalletBalanceCache.Asset.ETH,
+						r.amount.add(r.feePaid))
+						: ctx.getString(R.string.wtx_total_two,
+						EthText.amount(r.asset, r.amount), paid));
+			}
 			return;
 		}
 		if (r.feeCap != null) {

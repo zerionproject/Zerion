@@ -789,8 +789,7 @@ public class VaultWalletFragment extends BaseFragment {
 		}
 	}
 
-	@Nullable
-	private WalletTxDetailScreen txScreen;
+	private final WalletTxOpenScreens txScreens = new WalletTxOpenScreens();
 	@Nullable
 	private List<BtcWallet.TxSummary> shownHistory;
 
@@ -832,12 +831,10 @@ public class VaultWalletFragment extends BaseFragment {
 	}
 
 	private void refreshTxScreen() {
-		WalletTxDetailScreen screen = txScreen;
-		if (screen == null || !isAdded()) return;
-		if (!screen.isShowing()) {
-			txScreen = null;
-			return;
-		}
+		if (!isAdded()) return;
+		if (txScreens.closeUnlessLive(viewModel.walletSessionValid())) return;
+		WalletTxDetailScreen screen = txScreens.details();
+		if (screen == null) return;
 		BtcWallet.TxSummary tx = shownTx(screen.key());
 		if (tx == null) return;
 		screen.update(BtcTxViews.of(requireContext(), tx,
@@ -848,8 +845,6 @@ public class VaultWalletFragment extends BaseFragment {
 		BtcWallet.TxSummary tx = shownTx(txid);
 		if (tx == null || !isAdded()) return;
 		if (tx.height > 0) viewModel.requestBtcBlockTime(tx.height);
-		WalletTxDetailScreen old = txScreen;
-		if (old != null) old.close();
 		WalletTxDetailScreen screen = WalletTxDetailScreen.open(
 				requireContext(), BtcTxViews.of(requireContext(), tx,
 						viewModel.btcTxDatesNow(), System.currentTimeMillis()),
@@ -870,7 +865,7 @@ public class VaultWalletFragment extends BaseFragment {
 						}
 					}
 				});
-		txScreen = screen;
+		txScreens.showDetails(screen);
 		track(screen.dialog).show();
 	}
 
@@ -1440,7 +1435,7 @@ public class VaultWalletFragment extends BaseFragment {
 			}
 			m.details(WalletTxView.dateTime(System.currentTimeMillis()),
 					formatBtc(r.amountSat), formatBtc(r.feeSat), ids,
-					getString(R.string.wtx_not_known_yet));
+					getString(R.string.wtx_txid_not_known_yet));
 			m.to = new WalletTxView.Address(r.toAddress, r.toAddress);
 			m.total = formatBtc(r.amountSat + r.feeSat);
 		}
@@ -1465,6 +1460,7 @@ public class VaultWalletFragment extends BaseFragment {
 					}
 				});
 		sendStage = STAGE_RESULT;
+		txScreens.showSent(screen, this::finishSend);
 		swapSendDialog(screen.dialog);
 	}
 
@@ -2976,6 +2972,8 @@ public class VaultWalletFragment extends BaseFragment {
 		}
 		finishSend();
 		dismissTrackedDialogs();
+		txScreens.forget();
+		shownHistory = null;
 		pendingOpen = null;
 		stopPolling();
 		viewModel.closeBtcWallet();

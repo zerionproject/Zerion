@@ -226,6 +226,8 @@ public class VaultViewModel extends AndroidViewModel {
 	@Nullable
 	private volatile List<BtcWallet.TxSummary> lastSummaries;
 	private volatile String lastPendingKey = "";
+	private volatile String lastHistoryKey = "";
+	private volatile int lastTip = 0;
 
 	public VaultViewModel(Application application, VaultManager vaultManager,
 			Executor dbExecutor, WalletStore walletStore,
@@ -2173,6 +2175,10 @@ public class VaultViewModel extends AndroidViewModel {
 						currentWalletId = walletId;
 						lastTxids = null;
 						lastSummaries = null;
+						lastHistoryKey = "";
+						lastTip = 0;
+						btcDates.reset();
+						btcTxDates.postValue(WalletTxDates.NONE);
 						swappable = null;
 						receiveIndex.set(persistedIndex);
 						walletExtremeMode.postValue(epm);
@@ -2220,6 +2226,7 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	static final long BLOCK_TIME_AHEAD_SECONDS = 2L * 3600L;
+	static final int BLOCK_TIME_KEEP_CONFIRMATIONS = 6;
 	private final WalletTxDates.Tracker btcDates = new WalletTxDates.Tracker();
 	private final MutableLiveData<WalletTxDates> btcTxDates =
 			new MutableLiveData<>(WalletTxDates.NONE);
@@ -2239,7 +2246,7 @@ public class VaultViewModel extends AndroidViewModel {
 			return;
 		}
 		long at = btcDates.generation();
-		btcTxDates.postValue(btcDates.snapshot());
+		publishBtcDates(at);
 		WALLET_EXECUTOR.execute(() -> {
 			long seconds = 0L;
 			try {
@@ -2252,13 +2259,35 @@ public class VaultViewModel extends AndroidViewModel {
 			if (openBtc != w || !walletSessionValidChecked()) {
 				return;
 			}
-			if (seconds > 0) {
+			if (seconds > 0 && keepsBlockTime(
+					confirmationsAt(lastSummaries, height))) {
 				walletSettings.rememberBlockTime(id, height, seconds);
 			}
 			if (btcDates.done(at, height, seconds) && openBtc == w) {
-				btcTxDates.postValue(btcDates.snapshot());
+				publishBtcDates(at);
 			}
 		});
+	}
+
+	private void publishBtcDates(long at) {
+		btcTxDates.postValue(btcDates.snapshot());
+		if (btcDates.generation() != at) {
+			btcTxDates.postValue(WalletTxDates.NONE);
+		}
+	}
+
+	static boolean keepsBlockTime(int confirmations) {
+		return confirmations >= BLOCK_TIME_KEEP_CONFIRMATIONS;
+	}
+
+	static int confirmationsAt(@Nullable List<BtcWallet.TxSummary> summaries,
+			int height) {
+		int most = 0;
+		if (summaries == null || height <= 0) return most;
+		for (BtcWallet.TxSummary t : summaries) {
+			if (t.height == height) most = Math.max(most, t.confirmations);
+		}
+		return most;
 	}
 
 	static long acceptedBlockTime(long seconds, long nowMs) {
@@ -2269,31 +2298,32 @@ public class VaultViewModel extends AndroidViewModel {
 
 	private void noteTxTimes(BtcWallet w,
 			List<BtcWallet.TxSummary> summaries) {
+		long at = btcDates.generation();
 		String id = currentWalletId;
 		if (id == null || openBtc != w) {
 			return;
 		}
 		java.util.Set<String> unconfirmed = new java.util.HashSet<>();
 		java.util.Set<Integer> heights = new java.util.HashSet<>();
+		java.util.Set<Long> listed = new java.util.HashSet<>();
 		for (BtcWallet.TxSummary t : summaries) {
 			if (t.height > 0) {
 				heights.add(t.height);
+				listed.add((long) t.height);
 			} else if (t.createdAt <= 0) {
 				unconfirmed.add(t.txid);
 			}
 		}
 		BtcWalletSettings.TxTimes times = walletSettings.noteUnconfirmed(id,
 				unconfirmed, heights, System.currentTimeMillis());
-		if (openBtc != w) {
-			return;
-		}
 		java.util.Map<Long, Long> blocks = new java.util.HashMap<>();
 		for (java.util.Map.Entry<Integer, Long> e
 				: times.blocks().entrySet()) {
 			blocks.put(e.getKey().longValue(), e.getValue());
 		}
-		btcDates.load(blocks, times.seen());
-		btcTxDates.postValue(btcDates.snapshot());
+		if (btcDates.load(at, blocks, times.seen(), listed)) {
+			publishBtcDates(at);
+		}
 	}
 
 	void dropReviewedPlans() {
@@ -2328,6 +2358,8 @@ public class VaultViewModel extends AndroidViewModel {
 			currentWalletId = null;
 			lastTxids = null;
 			lastSummaries = null;
+			lastHistoryKey = "";
+			lastTip = 0;
 		}
 		swappable = null;
 		if (previous != null) previous.close();
@@ -3354,8 +3386,12 @@ public class VaultViewModel extends AndroidViewModel {
 
 			List<BtcWallet.TxSummary> pending = w.pendingSummaries();
 			String pendingKey = BtcWallet.pendingKey(pending);
+			String historyKey = r.historyKey();
+			int tip = r.tipHeight > 0 ? r.tipHeight : lastTip;
 			if (force || lastSummaries == null || !txids.equals(lastTxids)
-					|| !pendingKey.equals(lastPendingKey)) {
+					|| !pendingKey.equals(lastPendingKey)
+					|| historyMoved(historyKey, lastHistoryKey, tip, lastTip,
+							lastSummaries)) {
 				List<BtcWallet.TxSummary> summaries = BtcWallet.mergePending(
 						w.history(r), pending);
 				if (scanEpoch != epoch || openBtc != w) {
@@ -3364,6 +3400,8 @@ public class VaultViewModel extends AndroidViewModel {
 				lastSummaries = summaries;
 				lastTxids = txids;
 				lastPendingKey = pendingKey;
+				lastHistoryKey = historyKey;
+				lastTip = tip;
 				noteTxTimes(w, summaries);
 				btcHistory.postValue(summaries);
 			}
@@ -3384,6 +3422,16 @@ public class VaultViewModel extends AndroidViewModel {
 			scanInFlight.set(false);
 			walletBusy.postValue(false);
 		}
+	}
+
+	static boolean historyMoved(String key, String shownKey, int tip,
+			int shownTip, @Nullable List<BtcWallet.TxSummary> shown) {
+		if (!key.equals(shownKey)) return true;
+		if (tip == shownTip || shown == null) return false;
+		for (BtcWallet.TxSummary t : shown) {
+			if (t.height > 0) return true;
+		}
+		return false;
 	}
 
 	private static char[] generateMnemonic() throws Exception {

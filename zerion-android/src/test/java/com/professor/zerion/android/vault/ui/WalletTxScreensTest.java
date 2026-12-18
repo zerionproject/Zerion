@@ -403,14 +403,15 @@ public class WalletTxScreensTest {
 		TextView pill = s.dialog.findViewById(R.id.wtx_pill);
 		LinearLayout more = s.dialog.findViewById(R.id.wtx_more_rows);
 		String five = a.getString(R.string.wtx_in_block_progress, 5, 12);
-		assertEquals(five, pill.getText().toString());
+		String confirming = a.getString(R.string.wtx_pill_confirming);
+		assertEquals(confirming, pill.getText().toString());
 		assertEquals(five, value(more.findViewWithTag(
 				WalletTxRows.ROW_STATUS)));
 		WalletTxDates.Tracker t = new WalletTxDates.Tracker();
 		assertTrue(t.begin(996));
 		s.update(EthTxViews.of(a, row.head(1003).build(), t.snapshot()));
 		String eight = a.getString(R.string.wtx_in_block_progress, 8, 12);
-		assertEquals(eight, pill.getText().toString());
+		assertEquals(confirming, pill.getText().toString());
 		assertEquals(eight, value(more.findViewWithTag(
 				WalletTxRows.ROW_STATUS)));
 		LinearLayout rows = s.dialog.findViewById(R.id.wtx_details_rows);
@@ -422,12 +423,154 @@ public class WalletTxScreensTest {
 				.counterparty(PEER).hash(hash(3)).block(996).head(1010)
 				.build();
 		s.update(EthTxViews.of(a, settled, t.snapshot()));
-		assertEquals(a.getString(R.string.eth_history_received),
+		assertEquals(a.getString(R.string.eth_state_confirmed),
 				pill.getText().toString());
+		assertEquals(a.getString(R.string.eth_history_received),
+				value(more.findViewWithTag(WalletTxRows.ROW_STATUS)));
 		assertEquals(WalletTxView.dateTime(1_700_000_000_000L),
 				value(rows.getChildAt(0)));
 		assertEquals(4, rows.getChildCount());
 		s.close();
+	}
+
+	@Test
+	public void anUpdateWithTheSameDataLeavesTheRowsAlone() {
+		FragmentActivity a = host();
+		EthUiProbe.Row row = ownEth(EthJournal.State.SENT).stuck()
+				.replaceable();
+		WalletTxDetailScreen s = shown(a, EthTxViews.of(a, row.build(),
+				WalletTxDates.NONE), new Probe());
+		LinearLayout rows = s.dialog.findViewById(R.id.wtx_details_rows);
+		LinearLayout more = s.dialog.findViewById(R.id.wtx_more_rows);
+		LinearLayout actions = s.dialog.findViewById(R.id.wtx_actions);
+		View idRow = rows.getChildAt(3);
+		View status = more.getChildAt(0);
+		View speedUp = actions.getChildAt(0);
+		s.update(EthTxViews.of(a, row.build(), WalletTxDates.NONE));
+		assertTrue(idRow == rows.getChildAt(3));
+		assertTrue(status == more.getChildAt(0));
+		assertTrue(speedUp == actions.getChildAt(0));
+		WalletTxDates.Tracker t = new WalletTxDates.Tracker();
+		assertTrue(t.begin(900));
+		s.update(EthTxViews.of(a, row.build(), t.snapshot()));
+		assertTrue(idRow == rows.getChildAt(3));
+		s.update(EthTxViews.of(a, ownEth(EthJournal.State.CONFIRMED)
+				.block(900).head(1000).build(), WalletTxDates.NONE));
+		assertFalse(idRow == rows.getChildAt(3));
+		assertEquals(0, actions.getChildCount());
+		assertEquals(a.getString(R.string.eth_state_confirmed),
+				value(more.getChildAt(0)));
+		s.close();
+	}
+
+	@Test
+	public void thePillIsShortAndTheStatusRowKeepsTheSentence() {
+		FragmentActivity a = host();
+		long since = NOW - BtcWallet.STOP_WAITING_AFTER_MS;
+		WalletTxView maybe = BtcTxViews.of(a, BtcUiProbe.waiting(TXID, -41000,
+				BtcWallet.STATE_POSSIBLY_SENT, since, true, since),
+				WalletTxDates.NONE, NOW);
+		WalletTxDetailScreen s = shown(a, maybe, new Probe());
+		assertEquals(a.getString(R.string.wtx_pill_unclear), ((TextView)
+				s.dialog.findViewById(R.id.wtx_pill)).getText().toString());
+		assertEquals(a.getString(R.string.wallet_tx_state_possibly_sent),
+				value(((LinearLayout) s.dialog.findViewById(
+						R.id.wtx_more_rows)).getChildAt(0)));
+		s.close();
+		for (int id : new int[] {R.string.wtx_pill_pending,
+				R.string.wtx_pill_confirming, R.string.wtx_pill_unclear,
+				R.string.wtx_pill_dropped}) {
+			assertTrue(a.getString(id).split(" ").length <= 2);
+		}
+	}
+
+	@Test
+	public void aFailedPaymentIsNotSpokenAsSent() {
+		FragmentActivity a = host();
+		WalletTxView failed = BtcTxViews.of(a, BtcUiProbe.row(TXID, 0, -41000,
+				0, BtcWallet.STATE_FAILED, 1000, NOW, DEST),
+				WalletTxDates.NONE, NOW);
+		WalletTxDetailScreen s = shown(a, failed, new Probe());
+		TextView headline = s.dialog.findViewById(R.id.wtx_headline);
+		assertEquals(failed.amount, headline.getText().toString());
+		assertEquals(a.getString(R.string.wtx_amount_and_state, failed.amount,
+				a.getString(R.string.wallet_tx_state_failed)),
+				headline.getContentDescription().toString());
+		LinearLayout rows = s.dialog.findViewById(R.id.wtx_details_rows);
+		assertEquals(a.getString(R.string.wtx_fee_none),
+				value(rows.getChildAt(2)));
+		assertNull(((LinearLayout) s.dialog.findViewById(R.id.wtx_more_rows))
+				.findViewWithTag(WalletTxRows.ROW_TOTAL));
+		s.close();
+		WalletTxDetailScreen ok = shown(a, bitcoin(a), new Probe());
+		assertEquals(a.getString(R.string.wtx_sent_amount, bitcoin(a).amount),
+				((TextView) ok.dialog.findViewById(R.id.wtx_headline))
+						.getContentDescription().toString());
+		ok.close();
+	}
+
+	@Test
+	public void openScreensCloseOnTheirOwnWhenTheWalletIsNoLongerLive() {
+		FragmentActivity a = host();
+		WalletTxOpenScreens open = new WalletTxOpenScreens();
+		WalletTxDetailScreen details = shown(a, bitcoin(a), new Probe());
+		open.showDetails(details);
+		SentProbe probe = new SentProbe();
+		WalletTxSentScreen result = sent(a, sentModel(WalletCoin.BTC,
+				WalletTxSentScreen.Kind.SENT, Collections.singletonList(TXID)),
+				probe);
+		final int[] gone = {0};
+		open.showSent(result, () -> gone[0]++);
+		assertFalse(open.closeUnlessLive(true));
+		assertTrue(details.isShowing());
+		assertTrue(result.isShowing());
+		assertTrue(details == open.details());
+		assertTrue(open.closeUnlessLive(false));
+		idle();
+		assertFalse(details.isShowing());
+		assertFalse(result.isShowing());
+		assertNull(details.key());
+		assertEquals(0, ((LinearLayout) details.dialog.findViewById(
+				R.id.wtx_details_rows)).getChildCount());
+		assertEquals(0, ((LinearLayout) result.dialog.findViewById(
+				R.id.wtx_sent_rows)).getChildCount());
+		assertEquals(1, gone[0]);
+		assertEquals(0, probe.done);
+		assertNull(open.details());
+		assertTrue(open.closeUnlessLive(false));
+		assertEquals(1, gone[0]);
+	}
+
+	@Test
+	public void theHolderReplacesAnOlderDetailsScreenAndForgetsWithoutCallbacks() {
+		FragmentActivity a = host();
+		WalletTxOpenScreens open = new WalletTxOpenScreens();
+		WalletTxDetailScreen first = shown(a, bitcoin(a), new Probe());
+		final int[] untracked = {0};
+		first.whenClosed(() -> untracked[0]++);
+		assertNull(open.showDetails(first));
+		WalletTxDetailScreen second = shown(a, monero(a), new Probe());
+		assertTrue(first == open.showDetails(second));
+		idle();
+		assertFalse(first.isShowing());
+		assertEquals(1, untracked[0]);
+		assertTrue(second == open.details());
+		WalletTxSentScreen result = sent(a, sentModel(WalletCoin.XMR,
+				WalletTxSentScreen.Kind.SENT, Collections.singletonList(TXID)),
+				new SentProbe());
+		final int[] gone = {0};
+		open.showSent(result, () -> gone[0]++);
+		open.forget();
+		idle();
+		assertFalse(second.isShowing());
+		assertFalse(result.isShowing());
+		assertEquals(0, gone[0]);
+		assertNull(open.details());
+		WalletTxDetailScreen third = shown(a, bitcoin(a), new Probe());
+		open.showDetails(third);
+		third.close();
+		idle();
+		assertNull(open.details());
 	}
 
 	private static WalletTxSentScreen.Model sentModel(WalletCoin coin,
@@ -506,6 +649,12 @@ public class WalletTxScreensTest {
 		assertEquals(a.getString(R.string.wtx_txid_n, 2, 2),
 				label(rows.getChildAt(4)));
 		assertEquals(TXID2, value(rows.getChildAt(4)));
+		assertEquals(a.getString(R.string.wtx_copy_txid_n, 1, 2),
+				rows.getChildAt(3).findViewById(R.id.wtx_row_copy)
+						.getContentDescription().toString());
+		assertEquals(a.getString(R.string.wtx_copy_txid_n, 2, 2),
+				rows.getChildAt(4).findViewById(R.id.wtx_row_copy)
+						.getContentDescription().toString());
 		rows.getChildAt(4).findViewById(R.id.wtx_row_copy).performClick();
 		idle();
 		assertEquals(TXID2, clip(a));
@@ -548,24 +697,40 @@ public class WalletTxScreensTest {
 	}
 
 	@Test
-	public void theBadgeFollowsTheOutcome() {
+	public void theBadgeFollowsTheOutcomeInTheColoursOfTheTheme() {
 		assertEquals(R.drawable.ic_call_made, WalletTxSentScreen.badgeIcon(
 				WalletTxSentScreen.Kind.SENT));
-		assertEquals(R.color.zerion_success_fill,
+		assertEquals(R.attr.zerionColorSuccess,
 				WalletTxSentScreen.badgeColour(WalletTxSentScreen.Kind.SENT));
 		for (WalletTxSentScreen.Kind k : EnumSet.of(
 				WalletTxSentScreen.Kind.MAYBE_SENT,
 				WalletTxSentScreen.Kind.PARTLY_SENT)) {
 			assertEquals(R.drawable.ic_warning,
 					WalletTxSentScreen.badgeIcon(k));
-			assertEquals(R.color.zerion_warning_fill,
+			assertEquals(R.attr.zerionColorWarning,
 					WalletTxSentScreen.badgeColour(k));
 		}
 		assertEquals(R.drawable.ic_close, WalletTxSentScreen.badgeIcon(
 				WalletTxSentScreen.Kind.NOT_SENT));
-		assertEquals(R.color.zerion_error_fill,
+		assertEquals(R.attr.zerionColorDangerText,
 				WalletTxSentScreen.badgeColour(
 						WalletTxSentScreen.Kind.NOT_SENT));
+		FragmentActivity a = host();
+		for (WalletTxSentScreen.Kind k : WalletTxSentScreen.Kind.values()) {
+			WalletTxSentScreen s = sent(a, sentModel(WalletCoin.XMR, k,
+					Collections.singletonList(TXID)), new SentProbe());
+			android.widget.ImageView badge = s.dialog.findViewById(
+					R.id.wtx_sent_badge);
+			assertEquals(k.name(), WalletTxRows.colourOf(a,
+					WalletTxSentScreen.badgeColour(k)),
+					badge.getBackgroundTintList().getDefaultColor());
+			assertEquals(k.name(), WalletTxRows.colourOf(a,
+					R.attr.zerionColorSurface),
+					badge.getImageTintList().getDefaultColor());
+			s.close();
+		}
+		assertFalse(WalletTxRows.colourOf(a, R.attr.zerionColorSuccess)
+				== WalletTxRows.colourOf(a, R.attr.zerionColorDangerText));
 	}
 
 	private static EthTx tx(EthAddress to, BigInteger value, byte[] data,

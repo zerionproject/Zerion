@@ -27,7 +27,7 @@
 				android:importantForAccessibility="no"
 				android:padding="20dp"
 				android:src="@drawable/ic_call_made"
-				app:tint="@android:color/white" />
+				app:tint="?attr/zerionColorSurface" />
 
 			<TextView
 				android:id="@+id/wtx_sent_headline"

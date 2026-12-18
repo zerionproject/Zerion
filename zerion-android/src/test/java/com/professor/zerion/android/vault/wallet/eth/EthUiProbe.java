@@ -170,6 +170,12 @@ public final class EthUiProbe {
 		private BigInteger feeCap;
 		private BigInteger head;
 		private long blockTime;
+		private long logIndex = -1L;
+
+		public Row logIndex(long index) {
+			logIndex = index;
+			return this;
+		}
 
 		public Row direction(EthWallet.HistoryRow.Direction d) {
 			direction = d;
@@ -267,7 +273,8 @@ public final class EthUiProbe {
 			return new EthWallet.HistoryRow(direction, asset, amount,
 					counterparty, hash, state, outcome, block, fromBlock,
 					EthPoisonGuard.Row.SHOWN, stuck, replaceable, createdAt,
-					confirming, provisional, feePaid, feeCap, head, blockTime);
+					confirming, provisional, feePaid, feeCap, head, blockTime,
+					logIndex);
 		}
 	}
 

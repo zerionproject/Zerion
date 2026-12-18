@@ -406,8 +406,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		return String.format(Locale.US, "%,d", Math.max(value, 0));
 	}
 
-	@Nullable
-	private WalletTxDetailScreen txScreen;
+	private final WalletTxOpenScreens txScreens = new WalletTxOpenScreens();
 
 	private boolean sessionLive() {
 		return isAdded() && new ViewModelProvider(requireActivity(),
@@ -445,13 +444,10 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void refreshTxScreen(@Nullable List<XmrTxInfo> history) {
-		WalletTxDetailScreen screen = txScreen;
-		if (screen == null || !isAdded()) return;
-		if (!screen.isShowing()) {
-			trackedDialogs.remove(screen.dialog);
-			txScreen = null;
-			return;
-		}
+		if (!isAdded()) return;
+		if (txScreens.closeUnlessLive(sessionLive())) return;
+		WalletTxDetailScreen screen = txScreens.details();
+		if (screen == null) return;
 		XmrTxInfo tx = txOf(history, screen.key());
 		if (tx != null) screen.update(XmrTxViews.of(requireContext(), tx));
 	}
@@ -461,11 +457,6 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		if (tx == null) {
 			toast(getString(R.string.wallet_xmr_tx_gone));
 			return;
-		}
-		WalletTxDetailScreen old = txScreen;
-		if (old != null) {
-			old.close();
-			trackedDialogs.remove(old.dialog);
 		}
 		WalletTxDetailScreen screen = WalletTxDetailScreen.open(
 				requireContext(), XmrTxViews.of(requireContext(), tx),
@@ -480,7 +471,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 							WalletTxView shown) {
 					}
 				});
-		txScreen = screen;
+		txScreens.showDetails(screen);
+		screen.whenClosed(() -> trackedDialogs.remove(screen.dialog));
 		trackedDialogs.add(screen.dialog);
 		screen.dialog.show();
 	}
@@ -1183,7 +1175,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 					XmrTxViews.amount(r.amountAtomic),
 					XmrTxViews.amount(r.networkFeeAtomic),
 					txids == null ? new java.util.ArrayList<>() : txids,
-					getString(R.string.wtx_not_known_yet));
+					getString(R.string.wtx_txid_not_known_yet));
 			m.to = new WalletTxView.Address(r.destination, r.destination);
 			m.total = XmrTxViews.amount(r.totalDebitAtomic);
 		}
@@ -1208,6 +1200,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 					}
 				});
 		swapSendDialog(screen.dialog);
+		txScreens.showSent(screen, this::finishSend);
 	}
 
 	private void swapSendDialog(android.app.Dialog next) {
@@ -1633,6 +1626,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		}
 		dismissSendDialog();
 		dismissTrackedDialogs();
+		txScreens.forget();
 		super.onDestroyView();
 	}
 

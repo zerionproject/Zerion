@@ -481,6 +481,83 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   block is raised to the start block, and a `B` line for a token that is not
   enabled (USDC) is ignored, so the history stays readable.
 
+## Transaction dates, details and the Pending group
+
+- **Block time read** (`EthWallet.blockTime`, `EthCrossCheck.blockTime`). The
+  date of a row that is in a block is the timestamp of that block. It is read
+  when the user opens the details of a row whose block time the wallet does
+  not hold, one block per request; showing the list asks for nothing. The
+  request is `eth_getBlockByNumber` with the block number and `false` (no
+  transaction bodies), sent through the cross-check: the sources must answer
+  with the number that was asked, the same block hash and the same timestamp,
+  and a missing block or a timestamp of zero is a malformed answer. A time
+  more than 2 hours ahead of the phone's clock is refused. A wallet that is
+  closed, or whose section is no longer open, makes no request and hands out
+  no stored time. While the read runs the Date row says that the date is
+  being read; when it fails the row falls back as described under Date row,
+  and the block is asked again the next time details are opened. The time
+  is used for the Date row only.
+- **What is kept** (`EthJournalStore`, wallet secret `ETHT`). A time is stored
+  only when its block has 12 confirmations against the head the wallet last
+  showed (`EthPendingTracker.CONFIRMATIONS`). Before that it is shown for the
+  session and read again later. `ETHT` is ASCII text: the line `ZETHT1`, then
+  one `block,seconds` line per block, lowest block first. It holds at most
+  1,000 blocks; when one more would pass that, the lowest block is dropped.
+  A line that cannot be read is skipped and a text with another first line
+  reads as empty. Nothing is written for a wallet id that has no Ethereum
+  wallet record. `ETHT` is removed with the wallet and moves with it when its
+  own password changes, together with `ETHJ`, `ETHH` and `SWAPJ`. History
+  rows carry the kept time of their block, so a date that was kept is shown
+  in later sessions without a request.
+- **Details screen** (`WalletTxDetailScreen`, `WalletTxView`, `EthTxViews`).
+  Bitcoin, Monero and Ethereum use the same details screen. Under the amount
+  and a status pill of one or two words it has four fixed rows, in the same
+  order for every coin: Date, Amount, Network fee and Transaction ID. Below
+  them come the Status sentence, Confirmations, Block, the From or To
+  address, Total and notes, each only where the row has it. An open screen
+  follows its row as the history updates and is bound again only when what
+  it shows changed. It closes on its own once the wallet is no longer open,
+  and so does an open sent screen.
+- **Date row.** A row in one block shows the time of that block; a looked up
+  row that spans several blocks shows "No later than" the time of its last
+  block. Until the block time is known, an own payment shows the time its
+  journal record was made and every other row says the date is not known
+  yet.
+- **Network fee and Total.** A received row says the fee was paid by the
+  sender. An outgoing transfer that is not in the journal says the fee is
+  not known. An own payment that never left (`NOT_SENT`, `DROPPED`,
+  `REPLACED`) says no fee was paid and has no Total. An own payment whose
+  record holds the fee it paid shows that fee; its Total is amount plus fee
+  only when the outcome is `SUCCEEDED` (for a token both amounts are named),
+  the fee alone when it failed on the network, and left out while the
+  outcome is pending or not clear. Before the paid fee is known the row
+  shows the fee limit of the transaction as "Up to".
+- **Failed payments.** An own payment counts as failed from the moment the
+  journal holds it as `FAILED_ONCHAIN`, or as included with the outcome
+  `FAILED`. The pill and the Status row then say failed in the danger tone,
+  the headline shows the amount without a minus sign, and the text a screen
+  reader gets names the amount and the state in place of "Sent". The same
+  headline and spoken text are used for a payment that never left.
+- **Transfers of one transaction.** Each `Transfer` log is its own row. The
+  row and its key carry the log index, so two transfers of the same token in
+  one transaction are two rows and each opens its own details.
+- **Speed up and Cancel.** Both actions of the details screen are handed to
+  the wallet with the hash of the shown payment. When that payment can no
+  longer be replaced, the wallet's error text is shown.
+- **Pending group** (`WalletTxList`). The wallet screen lists Pending above
+  History, and the History heading is shown only while something is pending.
+  On Ethereum Pending holds an own payment whose journal state is unmined
+  (`SIGNED`, `SENT`, `POSSIBLY_SENT`), an incoming amount that is still being
+  looked up, and an incoming transfer found in the newest 12 blocks that is
+  still confirming. An own payment that is in a block is History from then
+  on, also with fewer than 12 confirmations, and so are failed, not sent,
+  replaced and dropped payments.
+- **Sent screen** (`WalletTxSentScreen`). After a send every coin shows the
+  same screen: a badge for the outcome (sent, possibly sent, partly sent or
+  not sent) in the colours of the theme, a headline, what happens next, and
+  the Date, Amount, Network fee and Transaction ID rows with the recipient
+  and the Total where they are known.
+
 ## What is stored and where
 
 | Data | Where |
@@ -493,6 +570,7 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
 | Fee baseline | Vault settings `eth._fee.<walletId>` |
 | Display prices | Vault settings `ethPriceRates`, `ethPriceAt` |
 | Send journal, history (with the catch-up block of each token that is behind, the last verified reading of each asset, the reference reading and the counted transfers of each token and the looked up incoming rows), swap journal | Per-wallet vault secrets `ETHJ`, `ETHH`, `SWAPJ` (`EthJournalStore`) |
+| Block times of blocks with 12 confirmations | Per-wallet vault secret `ETHT` (`EthJournalStore`) |
 | Last seen balance for the vault home | `WalletBalanceCache`, only for a wallet without its own password |
 
 Nothing is written outside the vault. The hidden token list and its amounts move with the

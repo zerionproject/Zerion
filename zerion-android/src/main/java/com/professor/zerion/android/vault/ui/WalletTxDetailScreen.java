@@ -38,6 +38,8 @@ final class WalletTxDetailScreen {
 	private final LinearLayout actions;
 	@Nullable
 	private WalletTxView shown;
+	@Nullable
+	private Runnable closed;
 
 	private WalletTxDetailScreen(Context ctx, VaultSendFrame frame,
 			View content, Host host) {
@@ -107,12 +109,21 @@ final class WalletTxDetailScreen {
 		return dialog.isShowing();
 	}
 
+	void whenClosed(Runnable then) {
+		closed = then;
+	}
+
 	void update(WalletTxView tx) {
 		if (!host.live()) {
 			close();
 			return;
 		}
-		if (shown != null && dialog.isShowing()) bind(tx);
+		if (shown == null || !dialog.isShowing()) return;
+		if (tx.sameAs(shown)) {
+			shown = tx;
+			return;
+		}
+		bind(tx);
 	}
 
 	void close() {
@@ -127,6 +138,9 @@ final class WalletTxDetailScreen {
 		actions.removeAllViews();
 		((TextView) content.findViewById(R.id.wtx_headline)).setText("");
 		((TextView) content.findViewById(R.id.wtx_pill)).setText("");
+		Runnable then = closed;
+		closed = null;
+		if (then != null) then.run();
 	}
 
 	private void bind(WalletTxView tx) {
@@ -139,9 +153,7 @@ final class WalletTxDetailScreen {
 						: R.attr.zerionColorOnSurface)));
 		TextView headline = content.findViewById(R.id.wtx_headline);
 		headline.setText(tx.headline);
-		headline.setContentDescription(ctx.getString(tx.received
-				? R.string.wtx_received_amount : R.string.wtx_sent_amount,
-				tx.amount));
+		headline.setContentDescription(tx.spoken);
 		TextView pill = content.findViewById(R.id.wtx_pill);
 		pill.setText(tx.pill);
 		details.tint(pill, tx.pillTone, false);

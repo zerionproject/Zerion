@@ -45,6 +45,7 @@ public final class BtcWalletSettings {
 	private static final long PENDING_RETENTION_MS = 7L * 24 * 3600 * 1000;
 	static final String TX_TIMES = "txt";
 	static final int MAX_TX_TIMES = 1000;
+	static final long SEEN_GRACE_MS = 24L * 60L * 60L * 1000L;
 	private static final String[] WALLET_SECTIONS =
 			{"privacy", "recv", "chg", "pending", "btc", "fee", TX_TIMES};
 
@@ -200,12 +201,30 @@ public final class BtcWalletSettings {
 
 		private final Map<Integer, Long> blocks;
 		private final Map<String, Long> seen;
+		private final Map<String, Long> missing;
 
 		TxTimes(Map<Integer, Long> blocks, Map<String, Long> seen) {
+			this(blocks, seen, new java.util.HashMap<>());
+		}
+
+		TxTimes(Map<Integer, Long> blocks, Map<String, Long> seen,
+				Map<String, Long> missing) {
 			this.blocks = java.util.Collections.unmodifiableMap(
 					new java.util.HashMap<>(blocks));
 			this.seen = java.util.Collections.unmodifiableMap(
 					new java.util.HashMap<>(seen));
+			Map<String, Long> gone = new java.util.HashMap<>();
+			for (Map.Entry<String, Long> e : missing.entrySet()) {
+				if (seen.containsKey(e.getKey())) {
+					gone.put(e.getKey(), e.getValue());
+				}
+			}
+			this.missing = java.util.Collections.unmodifiableMap(gone);
+		}
+
+		public long missingSince(String txid) {
+			Long t = missing.get(txid);
+			return t == null ? 0L : t;
 		}
 
 		public long blockTime(int height) {
@@ -275,7 +294,17 @@ public final class BtcWalletSettings {
 				if (t > 0) seen.put(k, t);
 			}
 		}
-		return new TxTimes(blocks, seen);
+		Map<String, Long> missing = new java.util.HashMap<>();
+		JSONObject gone = w.optJSONObject("a");
+		if (gone != null) {
+			java.util.Iterator<String> keys = gone.keys();
+			while (keys.hasNext()) {
+				String k = keys.next();
+				long t = gone.optLong(k, 0L);
+				if (t > 0) missing.put(k, t);
+			}
+		}
+		return new TxTimes(blocks, seen, missing);
 	}
 
 	public TxTimes rememberBlockTime(String walletId, int height,
@@ -291,7 +320,7 @@ public final class BtcWalletSettings {
 				while (blocks.size() > MAX_TX_TIMES) {
 					blocks.remove(blocks.keySet().iterator().next());
 				}
-				TxTimes next = new TxTimes(blocks, now.seen);
+				TxTimes next = new TxTimes(blocks, now.seen, now.missing);
 				writeTxTimes(o, walletId, next);
 				return next;
 			}
@@ -307,12 +336,35 @@ public final class BtcWalletSettings {
 				JSONObject o = read();
 				TxTimes now = parseTxTimes(timesOf(o, walletId));
 				Map<String, Long> seen = new java.util.HashMap<>();
-				int kept = 0;
+				Map<String, Long> missing = new java.util.HashMap<>();
+				for (Map.Entry<String, Long> e : now.seen.entrySet()) {
+					String txid = e.getKey();
+					if (unconfirmed.contains(txid)) continue;
+					long since = now.missingSince(txid);
+					if (since <= 0 || since > nowMs) since = nowMs;
+					if (nowMs - since >= SEEN_GRACE_MS) continue;
+					seen.put(txid, e.getValue());
+					missing.put(txid, since);
+				}
 				for (String txid : unconfirmed) {
-					if (kept >= MAX_TX_TIMES) break;
 					long at = now.firstSeen(txid);
 					seen.put(txid, at > 0 ? at : nowMs);
-					kept++;
+				}
+				if (seen.size() > MAX_TX_TIMES) {
+					List<String> order = new ArrayList<>(seen.keySet());
+					final Map<String, Long> times = seen;
+					final Map<String, Long> gone = missing;
+					java.util.Collections.sort(order, (x, y) -> {
+						boolean xg = gone.containsKey(x);
+						boolean yg = gone.containsKey(y);
+						if (xg != yg) return xg ? -1 : 1;
+						int c = Long.compare(times.get(x), times.get(y));
+						return c != 0 ? c : x.compareTo(y);
+					});
+					for (int i = 0; seen.size() > MAX_TX_TIMES; i++) {
+						seen.remove(order.get(i));
+						missing.remove(order.get(i));
+					}
 				}
 				Map<Integer, Long> blocks = new java.util.HashMap<>();
 				for (Map.Entry<Integer, Long> e : now.blocks.entrySet()) {
@@ -320,10 +372,11 @@ public final class BtcWalletSettings {
 						blocks.put(e.getKey(), e.getValue());
 					}
 				}
-				if (seen.equals(now.seen) && blocks.equals(now.blocks)) {
+				if (seen.equals(now.seen) && blocks.equals(now.blocks)
+						&& missing.equals(now.missing)) {
 					return now;
 				}
-				TxTimes next = new TxTimes(blocks, seen);
+				TxTimes next = new TxTimes(blocks, seen, missing);
 				writeTxTimes(o, walletId, next);
 				return next;
 			}
@@ -351,6 +404,13 @@ public final class BtcWalletSettings {
 			JSONObject w = new JSONObject();
 			w.put("b", b);
 			w.put("s", sn);
+			if (!t.missing.isEmpty()) {
+				JSONObject gone = new JSONObject();
+				for (Map.Entry<String, Long> e : t.missing.entrySet()) {
+					gone.put(e.getKey(), e.getValue().longValue());
+				}
+				w.put("a", gone);
+			}
 			all.put(walletId, w);
 		}
 		root.put(TX_TIMES, all);
@@ -588,6 +648,10 @@ public final class BtcWalletSettings {
 		if (!tx.broadcastHost.isEmpty()) {
 			r.put("broadcastHost", tx.broadcastHost);
 		}
+		if (tx.paymentRecorded()) {
+			r.put("amountSat", tx.amountSat);
+			r.put("feeSat", tx.feeSat);
+		}
 		return r;
 	}
 
@@ -640,7 +704,9 @@ public final class BtcWalletSettings {
 							r.optLong("firstSeenAt", 0L),
 							r.optLong("firstMissAt", r.optInt("misses", 0) > 0
 									? r.optLong("lastMissAt", 0L) : 0L),
-							r.optString("broadcastHost", "")));
+							r.optString("broadcastHost", ""),
+							r.optLong("amountSat", -1L),
+							r.optLong("feeSat", -1L)));
 				}
 				return out;
 			}

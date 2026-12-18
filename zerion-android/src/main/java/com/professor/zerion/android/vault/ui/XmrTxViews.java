@@ -30,20 +30,32 @@ final class XmrTxViews {
 		boolean received = tx.direction == XmrTxInfo.Direction.IN;
 		String amount = amount(tx.amountAtomic);
 		WalletTxView.Builder b = new WalletTxView.Builder(WalletCoin.XMR,
-				tx.txid).received(received).txid(tx.txid).amount(amount)
-				.headline((received ? "+" : "-") + amount);
+				tx.txid).received(received).txid(tx.txid).amount(amount);
+		b.date(tx.timestamp > 0 ? WalletTxView.dateTime(tx.timestamp * 1000L)
+				: ctx.getString(R.string.wtx_not_known_yet));
 		if (tx.failed) {
 			String s = ctx.getString(R.string.wallet_xmr_tx_state_failed);
 			b.state(WalletTxView.Group.HISTORY, s, s, s,
 					WalletTxView.Tone.BAD);
-		} else if (tx.uncertain) {
+			b.headline(amount).spoken(ctx.getString(
+					R.string.wtx_amount_and_state, amount, s));
+			b.fee(ctx.getString(received ? R.string.wtx_fee_by_sender
+					: R.string.wtx_fee_none));
+			return b.build();
+		}
+		b.headline((received ? "+" : "-") + amount).spoken(ctx.getString(
+				received ? R.string.wtx_received_amount
+						: R.string.wtx_sent_amount, amount));
+		if (tx.uncertain) {
 			String s = ctx.getString(R.string.wallet_xmr_tx_state_unresolved);
-			b.state(WalletTxView.Group.PENDING, s, s, s,
+			b.state(WalletTxView.Group.PENDING, s,
+					ctx.getString(R.string.wtx_pill_unclear), s,
 					WalletTxView.Tone.WARN);
 			b.note(ctx.getString(R.string.wallet_xmr_send_unresolved_body));
 		} else if (tx.pending) {
 			String s = ctx.getString(R.string.eth_state_pending);
-			b.state(WalletTxView.Group.PENDING, s, s, s,
+			b.state(WalletTxView.Group.PENDING, s,
+					ctx.getString(R.string.wtx_pill_pending), s,
 					WalletTxView.Tone.PLAIN);
 		} else {
 			String s = ctx.getString(R.string.wallet_xmr_tx_state_confirmed);
@@ -53,8 +65,6 @@ final class XmrTxViews {
 			b.confirmations(String.valueOf(tx.confirmations));
 			if (tx.height > 0) b.block(String.valueOf(tx.height));
 		}
-		b.date(tx.timestamp > 0 ? WalletTxView.dateTime(tx.timestamp * 1000L)
-				: ctx.getString(R.string.wtx_not_known_yet));
 		if (received) {
 			b.fee(ctx.getString(R.string.wtx_fee_by_sender));
 		} else if (tx.feeAtomic > 0) {

@@ -181,6 +181,7 @@ public class BtcWallet {
 		public final Set<String> ownedAddresses;
 		public final Set<Integer> usedReceiveIndexes;
 		public final long heldSat;
+		public final int tipHeight;
 
 		ScanResult(long balanceSat, String receiveAddress, int receiveIndex,
 				String changeAddress, int changeIndex,
@@ -196,6 +197,16 @@ public class BtcWallet {
 				List<ElectrumClient.HistItem> history, List<OwnedUtxo> utxos,
 				Set<String> ownedAddresses, Set<Integer> usedReceiveIndexes,
 				long heldSat) {
+			this(balanceSat, receiveAddress, receiveIndex, changeAddress,
+					changeIndex, history, utxos, ownedAddresses,
+					usedReceiveIndexes, heldSat, 0);
+		}
+
+		ScanResult(long balanceSat, String receiveAddress, int receiveIndex,
+				String changeAddress, int changeIndex,
+				List<ElectrumClient.HistItem> history, List<OwnedUtxo> utxos,
+				Set<String> ownedAddresses, Set<Integer> usedReceiveIndexes,
+				long heldSat, int tipHeight) {
 			this.balanceSat = balanceSat;
 			this.receiveAddress = receiveAddress;
 			this.receiveIndex = receiveIndex;
@@ -206,6 +217,17 @@ public class BtcWallet {
 			this.ownedAddresses = ownedAddresses;
 			this.usedReceiveIndexes = usedReceiveIndexes;
 			this.heldSat = heldSat;
+			this.tipHeight = Math.max(0, tipHeight);
+		}
+
+		public String historyKey() {
+			java.util.TreeSet<String> rows = new java.util.TreeSet<>();
+			for (ElectrumClient.HistItem h : history) {
+				rows.add(h.txHash + ':' + Math.max(0, h.height));
+			}
+			StringBuilder sb = new StringBuilder();
+			for (String row : rows) sb.append(row).append(';');
+			return sb.toString();
 		}
 	}
 
@@ -229,6 +251,8 @@ public class BtcWallet {
 		public final long feeSat;
 		public final List<String> addresses;
 		public final long createdAt;
+		public final long paidSat;
+		public final boolean holdsCoins;
 
 		TxSummary(String txid, int height, long netSat, int confirmations,
 				boolean netKnown, String state) {
@@ -248,6 +272,15 @@ public class BtcWallet {
 				boolean netKnown, String state, long waitingSince,
 				boolean releasable, long feeSat, List<String> addresses,
 				long createdAt) {
+			this(txid, height, netSat, confirmations, netKnown, state,
+					waitingSince, releasable, feeSat, addresses, createdAt,
+					-1L, false);
+		}
+
+		TxSummary(String txid, int height, long netSat, int confirmations,
+				boolean netKnown, String state, long waitingSince,
+				boolean releasable, long feeSat, List<String> addresses,
+				long createdAt, long paidSat, boolean holdsCoins) {
 			this.txid = txid;
 			this.height = height;
 			this.netSat = netSat;
@@ -260,14 +293,28 @@ public class BtcWallet {
 			this.addresses = java.util.Collections.unmodifiableList(
 					new ArrayList<>(addresses));
 			this.createdAt = Math.max(0L, createdAt);
+			this.paidSat = paidSat < 0 ? -1L : paidSat;
+			this.holdsCoins = holdsCoins;
 		}
 
 		TxSummary withRecorded(TxSummary own) {
+			boolean recorded = !feeKnown() && own.recordedFor(netSat);
 			return new TxSummary(txid, height, netSat, confirmations, netKnown,
 					state, waitingSince, releasable,
-					feeKnown() ? feeSat : own.feeSat,
+					recorded ? own.feeSat : feeSat,
 					addresses.isEmpty() ? own.addresses : addresses,
-					createdAt > 0 ? createdAt : own.createdAt);
+					createdAt > 0 ? createdAt : own.createdAt,
+					recorded ? own.paidSat : paidSat,
+					holdsCoins || own.holdsCoins);
+		}
+
+		boolean recordedFor(long net) {
+			return paidSat >= 0 && feeSat >= 0 && net < 0
+					&& paidSat <= -net && feeSat == -net - paidSat;
+		}
+
+		public boolean amountIncludesFee() {
+			return outgoing() && !feeKnown();
 		}
 
 		public boolean feeKnown() {
@@ -829,11 +876,18 @@ public class BtcWallet {
 				total = available;
 			}
 
+			int tipHeight = 0;
+			try {
+				tipHeight = c.blockHeight();
+			} catch (IOException | RuntimeException unknown) {
+				tipHeight = 0;
+			}
 			ScanResult result = new ScanResult(total,
 					keys.address(freshReceive),
 					freshReceive,
 					keys.changeAddress(freshChange),
-					freshChange, history, utxos, owned, usedReceive, heldSat);
+					freshChange, history, utxos, owned, usedReceive, heldSat,
+					tipHeight);
 			synchronized (cacheLock) {
 				if (cacheGeneration == generation) lastScan = result;
 			}
@@ -884,7 +938,8 @@ public class BtcWallet {
 		}
 		return new ScanResult(total, scan.receiveAddress, scan.receiveIndex,
 				scan.changeAddress, scan.changeIndex, scan.history, free,
-				scan.ownedAddresses, scan.usedReceiveIndexes, heldSat);
+				scan.ownedAddresses, scan.usedReceiveIndexes, heldSat,
+				scan.tipHeight);
 	}
 
 	private int[] probeChain(ElectrumRpc c, boolean change, int bound,
@@ -1270,7 +1325,8 @@ public class BtcWallet {
 		}
 		return new ScanResult(total, scan.receiveAddress, scan.receiveIndex,
 				scan.changeAddress, scan.changeIndex, scan.history, keep,
-				scan.ownedAddresses, scan.usedReceiveIndexes, held);
+				scan.ownedAddresses, scan.usedReceiveIndexes, held,
+				scan.tipHeight);
 	}
 
 	private boolean reconcileSilent(ElectrumRpc c, PendingTx p, long now,
@@ -1669,9 +1725,25 @@ public class BtcWallet {
 			}
 		} catch (RuntimeException ignored) {
 		}
+		long paid = -1L;
+		if (p.paymentRecorded() && p.netSat < 0
+				&& p.amountSat <= -p.netSat
+				&& p.feeSat == -p.netSat - p.amountSat) {
+			paid = p.amountSat;
+			if (fee < 0) fee = p.feeSat;
+		}
 		return new TxSummary(p.txid, 0, p.netSat, 0, true, state,
 				p.firstSeenAt, p.isUnconfirmed() && shownUnspent(p), fee,
-				addresses, p.createdAt);
+				addresses, p.createdAt, paid, holdsListedCoins(p));
+	}
+
+	private boolean holdsListedCoins(PendingTx p) {
+		if (!p.holdsCoins() || lastUnspentAt <= 0) return false;
+		Set<String> unspent = lastUnspent;
+		for (String op : p.outpoints) {
+			if (unspent.contains(op)) return true;
+		}
+		return false;
 	}
 
 	public long blockTime(int height) throws IOException {
@@ -1723,7 +1795,7 @@ public class BtcWallet {
 				out.add(new TxSummary(t.txid, t.height, t.netSat,
 						t.confirmations, t.netKnown, STATE_FAILED,
 						t.waitingSince, false, t.feeSat, t.addresses,
-						t.createdAt));
+						t.createdAt, t.paidSat, false));
 			} else {
 				out.add(t);
 			}
@@ -2142,7 +2214,7 @@ public class BtcWallet {
 		}
 		if (plan.changeIndex >= 0) setMinChangeProbe(plan.changeIndex + 1);
 		return broadcastTracked(rawHex, plan.outpoints, plan.netSat, false,
-				new ArrayList<>());
+				new ArrayList<>(), plan.amountSat, plan.feeSat);
 	}
 
 	public static final class DepositPlan {
@@ -2333,7 +2405,7 @@ public class BtcWallet {
 		}
 		if (plan.changeIndex >= 0) setMinChangeProbe(plan.changeIndex + 1);
 		return broadcastTracked(rawHex, plan.outpoints, plan.netSat, false,
-				new ArrayList<>());
+				new ArrayList<>(), plan.amountSat, plan.feeSat);
 	}
 
 	private void checkDepositOutputs(DepositPlan plan, long inSat)
@@ -2454,14 +2526,15 @@ public class BtcWallet {
 	private final Object recordLock = new Object();
 
 	private String broadcastTracked(String rawHex, List<String> outpoints,
-			long netSat, boolean silent, List<String> inputScripts)
-			throws IOException {
+			long netSat, boolean silent, List<String> inputScripts,
+			long amountSat, long feeSat) throws IOException {
 		String localTxid = txidOf(rawHex);
 		long createdAt = clock.now();
 		PendingTx pending = new PendingTx(
 				java.util.UUID.randomUUID().toString(), localTxid, rawHex,
 				outpoints, PendingTx.BROADCASTING, createdAt,
-				netSat, silent, inputScripts).observedAt(createdAt);
+				netSat, silent, inputScripts).observedAt(createdAt)
+				.paying(amountSat, feeSat);
 		synchronized (recordLock) {
 			requireOpen();
 			Set<String> held = heldOutpoints();
@@ -2713,7 +2786,7 @@ public class BtcWallet {
 			if (!inputScripts.contains(sh)) inputScripts.add(sh);
 		}
 		return broadcastTracked(rawHex, plan.outpoints, plan.spNetSat, true,
-				inputScripts);
+				inputScripts, plan.amountSat, plan.feeSat);
 	}
 
 	public SpSweepPlan planSweepSilentPayments(

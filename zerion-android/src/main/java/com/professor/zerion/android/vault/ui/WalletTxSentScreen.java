@@ -9,7 +9,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.core.content.ContextCompat;
+import androidx.annotation.AttrRes;
 
 import com.google.android.material.button.MaterialButton;
 import com.professor.zerion.R;
@@ -125,15 +125,20 @@ final class WalletTxSentScreen {
 		}
 	}
 
+	@AttrRes
 	static int badgeColour(Kind kind) {
 		switch (kind) {
 			case SENT:
-				return R.color.zerion_success_fill;
+				return R.attr.zerionColorSuccess;
 			case NOT_SENT:
-				return R.color.zerion_error_fill;
+				return R.attr.zerionColorDangerText;
 			default:
-				return R.color.zerion_warning_fill;
+				return R.attr.zerionColorWarning;
 		}
+	}
+
+	boolean isShowing() {
+		return dialog.isShowing();
 	}
 
 	void close() {
@@ -160,7 +165,9 @@ final class WalletTxSentScreen {
 		ImageView badge = content.findViewById(R.id.wtx_sent_badge);
 		badge.setImageResource(badgeIcon(m.kind));
 		badge.setBackgroundTintList(ColorStateList.valueOf(
-				ContextCompat.getColor(ctx, badgeColour(m.kind))));
+				WalletTxRows.colourOf(ctx, badgeColour(m.kind))));
+		badge.setImageTintList(ColorStateList.valueOf(
+				WalletTxRows.colourOf(ctx, R.attr.zerionColorSurface)));
 		((TextView) content.findViewById(R.id.wtx_sent_headline))
 				.setText(m.headline);
 		TextView amountLine = content.findViewById(R.id.wtx_sent_amount);

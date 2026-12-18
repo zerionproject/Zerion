@@ -78,15 +78,14 @@ final class WalletTxRows {
 	}
 
 	void copyable(String key, String label, String shown, String copied,
-			String clipLabel, @StringRes int describe,
-			@StringRes int confirm) {
+			String clipLabel, String describe, @StringRes int confirm) {
 		View row = LayoutInflater.from(ctx).inflate(R.layout.wtx_row_copy,
 				box, false);
 		row.setTag(key);
 		((TextView) row.findViewById(R.id.wtx_row_label)).setText(label);
 		((TextView) row.findViewById(R.id.wtx_row_value)).setText(shown);
 		View copy = row.findViewById(R.id.wtx_row_copy);
-		copy.setContentDescription(ctx.getString(describe));
+		copy.setContentDescription(describe);
 		copy.setOnClickListener(x -> {
 			if (!live.getAsBoolean()) {
 				gone.run();
@@ -104,18 +103,22 @@ final class WalletTxRows {
 			return;
 		}
 		for (int i = 0; i < ids.size(); i++) {
-			String label = ids.size() == 1
-					? ctx.getString(R.string.wallet_tx_id_label)
+			boolean one = ids.size() == 1;
+			String label = one ? ctx.getString(R.string.wallet_tx_id_label)
 					: ctx.getString(R.string.wtx_txid_n, i + 1, ids.size());
+			String describe = one ? ctx.getString(R.string.xr_sent_copy_txid)
+					: ctx.getString(R.string.wtx_copy_txid_n, i + 1,
+					ids.size());
 			copyable(ROW_TXID, label, ids.get(i), ids.get(i), "txid",
-					R.string.xr_sent_copy_txid, R.string.wallet_tx_id_copied);
+					describe, R.string.wallet_tx_id_copied);
 		}
 	}
 
 	void address(WalletTxView.Party party, WalletTxView.Address a) {
 		copyable(ROW_ADDRESS, ctx.getString(party == WalletTxView.Party.FROM
 						? R.string.eth_tx_from : R.string.eth_tx_to),
-				a.shown, a.copied, "address", R.string.wtx_copy_address,
+				a.shown, a.copied, "address",
+				ctx.getString(R.string.wtx_copy_address),
 				R.string.wallet_address_copied);
 	}
 
