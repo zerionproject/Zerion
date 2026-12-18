@@ -69,13 +69,26 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	@androidx.annotation.Nullable
-	public char[] takeRecoverySeed(String walletId) {
-		char[] seed = manager.takePendingSeed(walletId);
+	public char[] takeRecoverySeed(String walletId, boolean fromCreate) {
+		char[] seed = fromCreate ? manager.takeCreatedSeed(walletId)
+				: manager.takeRevealedSeed(walletId);
 		if (seed != null && !manager.sectionOpen()) {
 			java.util.Arrays.fill(seed, '\0');
 			return null;
 		}
 		return seed;
+	}
+
+	public void discardRecoverySeed(String walletId) {
+		manager.discardPendingSeed(walletId);
+	}
+
+	public boolean createdSeedPending(String walletId) {
+		return manager.createdSeedPending(walletId);
+	}
+
+	public long ticketOf(@androidx.annotation.Nullable Event<String> opened) {
+		return manager.ticketOf(opened);
 	}
 
 	public LiveData<Boolean> getBackupVerified() {
@@ -239,9 +252,9 @@ public class XmrViewModel extends AndroidViewModel {
 		manager.confirmSend(walletPassword);
 	}
 
-	public void openWalletForView(String walletId) {
-		if (!sectionOpen()) return;
-		manager.openWalletForView(walletId);
+	public long openWalletForView(String walletId) {
+		if (!sectionOpen()) return 0;
+		return manager.openWalletForView(walletId);
 	}
 
 	public boolean needsPasswordToOpen(String walletId) {
@@ -291,9 +304,9 @@ public class XmrViewModel extends AndroidViewModel {
 		manager.importWallet(name, seed, restoreHeight, password);
 	}
 
-	public void openWallet(String walletId, char[] password) {
-		if (!sectionOpen(password)) return;
-		manager.openWallet(walletId, password);
+	public long openWallet(String walletId, char[] password) {
+		if (!sectionOpen(password)) return 0;
+		return manager.openWallet(walletId, password);
 	}
 
 	public void revealSeed(String walletId, char[] password) {

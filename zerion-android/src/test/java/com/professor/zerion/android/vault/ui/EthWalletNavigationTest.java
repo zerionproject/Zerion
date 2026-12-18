@@ -5,6 +5,11 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import com.professor.zerion.R;
+import com.professor.zerion.android.vault.wallet.eth.EthAddress;
+import com.professor.zerion.android.vault.wallet.eth.EthJournal;
+import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
+import com.professor.zerion.android.vault.wallet.eth.EthTx;
+import com.professor.zerion.android.vault.wallet.eth.EthUiProbe;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletManager;
 import com.professor.zerion.android.vault.wallet.swap.ThorSwapTestKit;
 
@@ -15,6 +20,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
+import java.math.BigInteger;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.concurrent.Executor;
@@ -22,6 +28,7 @@ import java.util.concurrent.Executor;
 import androidx.fragment.app.Fragment;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -501,6 +508,212 @@ public class EthWalletNavigationTest {
 		assertEquals("Wrong password of wallet Savings.", toast());
 		detail();
 		assertEquals(walletId, vm.openWalletId());
+	}
+
+	@Test
+	public void leavingTheListWhileThePasswordIsCheckedClosesTheWallet() {
+		WalletScreensRig.stub("VaultDashboardFragment");
+		tapWallet();
+		WalletPasswordScreen prompt = list().openScreen();
+		assertNotNull(prompt);
+		held = true;
+		WalletScreensRig.type(prompt, WALLET);
+		WalletScreensRig.settle();
+		assertEquals(1, queue.size());
+		list().requireView().findViewById(R.id.eth_list_back).performClick();
+		WalletScreensRig.settle();
+		assertFalse(host.shown() instanceof EthWalletFragment);
+		held = false;
+		drain();
+		assertFalse(walletScreenAnywhere());
+		nothingOpen();
+	}
+
+	@Test
+	public void anEarlierCheckDoesNotAnswerALaterPrompt() {
+		tapWallet();
+		WalletPasswordScreen first = list().openScreen();
+		assertNotNull(first);
+		held = true;
+		WalletScreensRig.type(first, WALLET);
+		WalletScreensRig.settle();
+		first.dialog.cancel();
+		WalletScreensRig.settle();
+		tapWallet();
+		WalletPasswordScreen second = list().openScreen();
+		assertNotNull(second);
+		held = false;
+		drain();
+		assertFalse("the earlier check opens no wallet screen",
+				walletScreenAnywhere());
+		assertTrue("the later prompt still waits for its password",
+				second.isShowing());
+		nothingOpen();
+		WalletScreensRig.type(second, WALLET);
+		WalletScreensRig.settle();
+		detail();
+		assertEquals(walletId, vm.openWalletId());
+	}
+
+	@Test
+	public void aSectionThatLocksAgainDropsTheDataOfTheOpenWallet() {
+		openWithPassword();
+		detail();
+		assertNotNull(vm.getBalances().getValue());
+		controller.pause().stop();
+		manager.lockSection();
+		vm.refreshSection();
+		WalletScreensRig.settle();
+		assertNull(vm.openWalletId());
+		assertNull(vm.getBalances().getValue());
+		assertNull(vm.getHistory().getValue());
+		assertNull(vm.getShownAssets().getValue());
+		controller.restart().start().resume();
+		WalletScreensRig.settle();
+		assertFalse(walletScreenAnywhere());
+	}
+
+	@Test
+	public void aSectionThatLocksAgainOnTheWalletScreenLeavesNoWalletData() {
+		openWithPassword();
+		detail();
+		manager.lockSection();
+		vm.refreshSection();
+		WalletScreensRig.settle();
+		list();
+		assertFalse(walletScreenAnywhere());
+		nothingOpen();
+	}
+
+	@Test
+	public void aTokenChangeAnsweredAfterTheWalletClosedPublishesNothing()
+			throws Exception {
+		openWithPassword();
+		detail();
+		held = true;
+		vm.setTokenShown(walletId,
+				com.professor.zerion.android.vault.wallet.WalletBalanceCache
+						.Asset.DAI, false);
+		vm.close();
+		assertEquals(2, queue.size());
+		Runnable change = queue.poll();
+		Runnable closing = queue.poll();
+		closing.run();
+		change.run();
+		WalletScreensRig.settle();
+		assertNull(vm.getBalances().getValue());
+		assertNull(vm.getHistory().getValue());
+		assertNull(vm.getShownAssets().getValue());
+		held = false;
+		drain();
+	}
+
+	private EthSendPlan planOf(String id) throws Exception {
+		EthAddress own = EthAddress.parse(OWN);
+		EthAddress dest = EthAddress.parse(
+				"0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed");
+		BigInteger half = new BigInteger("500000000000000000");
+		BigInteger gwei = EthSendPlan.GWEI;
+		return EthSendPlan.create(id, own, EthSendPlan.Purpose.ETH_TRANSFER,
+				java.util.Collections.singletonList(new EthSendPlan.Step(
+						EthJournal.Kind.ETH_TRANSFER, EthTx.mainnet(
+						BigInteger.valueOf(3), gwei,
+						gwei.multiply(BigInteger.valueOf(30)),
+						EthSendPlan.GAS_PLAIN, dest, half, new byte[0]), null,
+						dest, half, false)), null, null, null,
+				java.util.EnumSet.noneOf(EthSendPlan.Warning.class), gwei);
+	}
+
+	@Test
+	public void aSendAnsweredAfterTheWalletClosedPublishesNoHistory()
+			throws Exception {
+		openWithPassword();
+		detail();
+		held = true;
+		vm.authorizeAndSend(planOf(walletId), "not-the-one".toCharArray(),
+				"not-the-one".toCharArray());
+		vm.close();
+		assertEquals(2, queue.size());
+		Runnable send = queue.poll();
+		Runnable closing = queue.poll();
+		closing.run();
+		WalletScreensRig.settle();
+		assertNull(vm.getHistory().getValue());
+		send.run();
+		WalletScreensRig.settle();
+		assertNull(vm.getHistory().getValue());
+		held = false;
+		drain();
+	}
+
+	@SuppressWarnings("unchecked")
+	private void put(String liveData, Object value) throws Exception {
+		((androidx.lifecycle.MutableLiveData<Object>)
+				VaultViewModelRig.field(vm, liveData)).setValue(value);
+	}
+
+	@Test
+	public void closingTheWalletDropsItsUnshownResultsAndPhrase()
+			throws Exception {
+		openWithPassword();
+		detail();
+		controller.pause().stop();
+		vm.revealPhrase(walletId, true, WALLET.toCharArray());
+		WalletScreensRig.settle();
+		Event<EthViewModel.Phrase> pending = vm.getPhrase().getValue();
+		assertNotNull(pending);
+		char[] words = ((EthViewModel.Phrase)
+				VaultViewModelRig.field(pending, "content")).words;
+		assertTrue(words.length > 0 && words[0] != '\0');
+		String[] names = {"plan", "confirm", "sent", "tokens", "deleteCheck"};
+		for (String n : names) put(n, new Event<>(n));
+		vm.close();
+		WalletScreensRig.settle();
+		assertNull(vm.getPhrase().getValue());
+		assertArrayEquals(new char[words.length], words);
+		assertNull(vm.getPlan().getValue());
+		assertNull(vm.getConfirm().getValue());
+		assertNull(vm.getSent().getValue());
+		assertNull(vm.getTokens().getValue());
+		assertNull(vm.getDeleteCheck().getValue());
+		controller.restart().start().resume();
+		WalletScreensRig.settle();
+		assertFalse(walletScreenAnywhere());
+	}
+
+	@Test
+	public void aSendResultOfAnotherWalletIsNotShown() throws Exception {
+		openWithPassword();
+		detail();
+		android.app.Dialog before =
+				org.robolectric.shadows.ShadowDialog.getLatestDialog();
+		put("sent", new Event<>(new EthViewModel.Sent(planOf("other"),
+				EthUiProbe.result(EthJournal.State.SENT))));
+		WalletScreensRig.settle();
+		assertTrue(before == org.robolectric.shadows.ShadowDialog
+				.getLatestDialog());
+		put("sent", new Event<>(new EthViewModel.Sent(planOf(walletId),
+				EthUiProbe.result(EthJournal.State.SENT))));
+		WalletScreensRig.settle();
+		assertTrue("the result of this wallet is shown",
+				before != org.robolectric.shadows.ShadowDialog
+						.getLatestDialog());
+	}
+
+	@Test
+	public void aPhraseTheListDidNotAskForIsNotShown() throws Exception {
+		list();
+		android.app.Dialog before =
+				org.robolectric.shadows.ShadowDialog.getLatestDialog();
+		vm.revealPhrase(walletId, true, WALLET.toCharArray());
+		WalletScreensRig.settle();
+		assertTrue(before == org.robolectric.shadows.ShadowDialog
+				.getLatestDialog());
+		Event<EthViewModel.Phrase> shown = vm.getPhrase().getValue();
+		assertNotNull(shown);
+		char[] words = ((EthViewModel.Phrase)
+				VaultViewModelRig.field(shown, "content")).words;
+		assertArrayEquals(new char[words.length], words);
 	}
 
 	private static void hints(View v, java.util.List<String> out) {

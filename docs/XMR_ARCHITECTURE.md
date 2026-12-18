@@ -72,7 +72,31 @@ screen by the back arrow, by system back or because the screen is removed closes
 the view session and stops the sync loop; a screen rotation and showing the
 recovery phrase from that screen do not. The receive address and the receive
 list are served only while the session of that wallet is open
-(`XmrWalletManager.walletOpen`).
+(`XmrWalletManager.walletOpen`). A wallet counts as closed from the moment its
+close is asked, before the session thread has saved and closed the wallet file,
+and the wallet screen draws its balance, history and receive address only while
+`walletOpen` holds. Each open that the list asks for carries its own number, and
+the list takes only the answer to the open it asked last; an open whose prompt
+was closed, or whose list was left, while its password was checked is closed
+again.
+
+The recovery phrase of an existing wallet is shown only from its wallet screen,
+after its wallet password is typed there while that wallet is open. The prompt
+stays up with a progress mark while the password is checked. When the check
+ends, the phrase is kept in memory for the phrase screen only if the same wallet
+is still open in the same session as when the request was made; otherwise it is
+wiped at once and nothing is announced. The wallet screen shows the phrase
+screen only for a request it made in this visit while its prompt is still up and
+the wallet is open; any other announcement is dropped and the kept phrase is
+wiped. The phrase screen takes the kept phrase once and only while that wallet is
+open. The wallet list shows a phrase screen only for a wallet it has just created
+itself, and drops and wipes any other. A kept phrase from a reveal, and its
+announcement, are wiped when the wallet session closes (leaving the wallet
+screen, opening another wallet), when the Monero wallets are locked and when the
+vault locks. The phrase of a newly created wallet is kept for its backup screen
+until that screen takes it, the Monero wallets are locked or the vault locks. A
+kept phrase older than ten minutes is not handed out and is wiped when it is
+next asked for.
 
 A **transient spend session** is opened only when the user sends. It opens the
 spend wallet `w` with the wallet-password-derived key, builds and relays exactly

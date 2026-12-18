@@ -58,8 +58,8 @@ public class XmrOpenPromptTest {
 			throws Exception {
 		String s = source("XmrViewModel.java");
 		String open = body(s,
-				"public void openWallet(String walletId, char[] password)");
-		assertTrue(open.contains("if (!sectionOpen(password)) return;"));
-		assertTrue(open.contains("manager.openWallet(walletId, password);"));
+				"public long openWallet(String walletId, char[] password)");
+		assertTrue(open.contains("if (!sectionOpen(password)) return 0;"));
+		assertTrue(open.contains("return manager.openWallet(walletId, password);"));
 	}
 }

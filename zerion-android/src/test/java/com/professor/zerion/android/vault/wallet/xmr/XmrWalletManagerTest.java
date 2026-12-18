@@ -2214,6 +2214,8 @@ public class XmrWalletManagerTest {
 	}
 
 	private void revealWhile(Runnable between) throws Exception {
+		mgr.openWallet("id", "pw".toCharArray());
+		assertTrue(mgr.walletOpen("id"));
 		java.util.concurrent.CountDownLatch hold =
 				new java.util.concurrent.CountDownLatch(1);
 		store.holdLoad = hold;
@@ -2237,6 +2239,8 @@ public class XmrWalletManagerTest {
 		try {
 			openSectionGuard();
 			store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+			mgr.openWallet("id", "pw".toCharArray());
+			assertTrue(mgr.walletOpen("id"));
 			mgr.revealSeed("id", "pw".toCharArray());
 			java.lang.reflect.Field f =
 					XmrWalletManager.class.getDeclaredField("pendingSeed");
@@ -2252,6 +2256,161 @@ public class XmrWalletManagerTest {
 		} finally {
 			MoneroSectionGuard.onClose(null);
 		}
+	}
+
+	private char[] stashedSeed() throws Exception {
+		java.lang.reflect.Field f =
+				XmrWalletManager.class.getDeclaredField("pendingSeed");
+		f.setAccessible(true);
+		return (char[]) f.get(mgr);
+	}
+
+	private void revealHeld(Runnable between) throws Exception {
+		java.util.concurrent.CountDownLatch hold =
+				new java.util.concurrent.CountDownLatch(1);
+		store.holdLoad = hold;
+		Thread t = new Thread(() -> mgr.revealSeed("id", "pw".toCharArray()));
+		t.start();
+		long deadline = System.currentTimeMillis() + 30_000;
+		while (t.getState() != Thread.State.WAITING
+				&& System.currentTimeMillis() < deadline) {
+			Thread.sleep(5);
+		}
+		between.run();
+		hold.countDown();
+		t.join(30_000);
+		store.holdLoad = null;
+	}
+
+	@Test
+	public void aRevealOfAWalletThatIsNotOpenReadsAndKeepsNothing()
+			throws Exception {
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		char[] pw = "pw".toCharArray();
+		mgr.revealSeed("id", pw);
+		assertNull(stashedSeed());
+		assertNull(mgr.getSeedReveal().getValue());
+		assertTrue("the phrase was not even read", store.handedOut.isEmpty());
+		assertArrayEquals(new char[2], pw);
+	}
+
+	@Test
+	public void aRevealAnsweredAfterTheWalletClosedIsWipedAndNotAnnounced()
+			throws Exception {
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		mgr.openWallet("id", "pw".toCharArray());
+		assertTrue(mgr.walletOpen("id"));
+		store.handedOut.clear();
+		Event<XmrError> before = mgr.getError().getValue();
+		revealHeld(() -> mgr.closeSession());
+		assertNull(stashedSeed());
+		assertNull(mgr.getSeedReveal().getValue());
+		assertNull(mgr.takePendingSeed("id"));
+		assertTrue("closing is not reported as an error",
+				before == mgr.getError().getValue());
+		assertEquals(1, store.handedOut.size());
+		assertArrayEquals(new char[store.handedOut.get(0).length],
+				store.handedOut.get(0));
+	}
+
+	@Test
+	public void aRevealAnsweredAfterTheWalletWasClosedAndOpenedAgainIsWiped()
+			throws Exception {
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		mgr.openWallet("id", "pw".toCharArray());
+		revealHeld(() -> {
+			mgr.closeSession();
+			store.holdLoad = null;
+			mgr.openWallet("id", "pw".toCharArray());
+			assertTrue(mgr.walletOpen("id"));
+		});
+		assertTrue(mgr.walletOpen("id"));
+		assertNull(stashedSeed());
+		assertNull(mgr.getSeedReveal().getValue());
+	}
+
+	@Test
+	public void closingTheWalletWipesARevealedPhraseAndItsEvent()
+			throws Exception {
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		mgr.openWallet("id", "pw".toCharArray());
+		mgr.revealSeed("id", "pw".toCharArray());
+		Event<String> reveal = mgr.getSeedReveal().getValue();
+		assertNotNull(reveal);
+		char[] stashed = stashedSeed();
+		assertNotNull(stashed);
+		mgr.closeSession();
+		assertNull(stashedSeed());
+		assertArrayEquals(new char[stashed.length], stashed);
+		assertNull(mgr.getSeedReveal().getValue());
+		assertNull(mgr.takeRevealedSeed("id"));
+	}
+
+	@Test
+	public void aRevealedPhraseIsHandedOnlyToTheOpenWallet() throws Exception {
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		mgr.openWallet("id", "pw".toCharArray());
+		mgr.revealSeed("id", "pw".toCharArray());
+		assertNull("a revealed phrase is not a new wallet backup",
+				mgr.takeCreatedSeed("id"));
+		assertFalse(mgr.createdSeedPending("id"));
+		char[] seed = mgr.takeRevealedSeed("id");
+		assertNotNull(seed);
+		assertEquals(25, new String(seed).trim().split("\\s+").length);
+		assertNull(mgr.takeRevealedSeed("id"));
+	}
+
+	@Test
+	public void closingAWalletKeepsTheBackupPhraseOfANewWallet() {
+		mgr.createWallet("w", "pass".toCharArray());
+		Event<String> reveal = mgr.getSeedReveal().getValue();
+		String id = reveal == null ? null : reveal.getIfNotHandled();
+		assertNotNull(id);
+		assertTrue(mgr.createdSeedPending(id));
+		mgr.closeSession();
+		assertTrue(mgr.createdSeedPending(id));
+		assertNull("a new wallet backup is not a reveal",
+				mgr.takeRevealedSeed(id));
+		char[] seed = mgr.takeCreatedSeed(id);
+		assertNotNull(seed);
+		assertFalse(mgr.createdSeedPending(id));
+	}
+
+	@Test
+	public void aWalletIsNoLongerOpenAsSoonAsItsCloseIsAsked() {
+		List<Runnable> queued = new ArrayList<>();
+		XmrWalletManager m = new XmrWalletManager(tmpBase, vault, store, engine,
+				Runnable::run, queued::add);
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		m.openWallet("id", "pw".toCharArray());
+		while (!queued.isEmpty()) queued.remove(0).run();
+		assertTrue(m.walletOpen("id"));
+		m.closeSession();
+		assertFalse("closed on the calling thread", m.walletOpen("id"));
+		assertFalse(queued.isEmpty());
+		while (!queued.isEmpty()) queued.remove(0).run();
+		assertFalse(m.walletOpen("id"));
+		assertNull(m.openWalletId());
+	}
+
+	@Test
+	public void eachOpenCarriesItsOwnTicket() {
+		List<Runnable> queued = new ArrayList<>();
+		XmrWalletManager m = new XmrWalletManager(tmpBase, vault, store, engine,
+				Runnable::run, queued::add);
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		long first = m.openWallet("id", "pw".toCharArray());
+		long second = m.openWallet("id", "pw".toCharArray());
+		assertTrue(first != 0 && second > first);
+		queued.remove(0).run();
+		Event<String> firstEvent = m.getSessionOpened().getValue();
+		assertEquals(first, m.ticketOf(firstEvent));
+		queued.remove(0).run();
+		Event<String> secondEvent = m.getSessionOpened().getValue();
+		assertTrue(firstEvent != secondEvent);
+		assertEquals(second, m.ticketOf(secondEvent));
+		assertEquals(0, m.ticketOf(firstEvent));
+		assertEquals(0, m.ticketOf(null));
 	}
 
 	@Test

@@ -52,9 +52,13 @@ public class MoneroSectionRefusalTest {
 				androidx.test.core.app.ApplicationProvider
 						.getApplicationContext(), m);
 		char[] seed = "abandon about".toCharArray();
-		when(m.takePendingSeed("id")).thenReturn(seed);
-		assertNull(x.takeRecoverySeed("id"));
+		when(m.takeCreatedSeed("id")).thenReturn(seed);
+		assertNull(x.takeRecoverySeed("id", true));
 		assertArrayEquals(new char[seed.length], seed);
+		char[] revealed = "abandon about".toCharArray();
+		when(m.takeRevealedSeed("id")).thenReturn(revealed);
+		assertNull(x.takeRecoverySeed("id", false));
+		assertArrayEquals(new char[revealed.length], revealed);
 
 		x.revealSeed("id", "pw".toCharArray());
 		x.renameWallet("id", "new", "pw".toCharArray());

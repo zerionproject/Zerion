@@ -49,6 +49,7 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 	private String walletName = "";
 	private boolean fromCreate;
 	private boolean verified;
+	private boolean left;
 	@Nullable
 	private char[] seed;
 	@Nullable
@@ -92,8 +93,9 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 		}
 		viewModel = new ViewModelProvider(requireActivity(), viewModelFactory)
 				.get(XmrViewModel.class);
+		left = false;
 
-		seed = viewModel.takeRecoverySeed(walletId);
+		seed = viewModel.takeRecoverySeed(walletId, fromCreate);
 		if (seed == null) {
 			toast(getString(R.string.wallet_xmr_phrase_unavailable));
 			leave();
@@ -208,6 +210,8 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 
 	private void leave() {
 		clearSecrets();
+		if (left) return;
+		left = true;
 		androidx.fragment.app.FragmentManager fm =
 				requireActivity().getSupportFragmentManager();
 		if (fm.getBackStackEntryCount() > 0) {
@@ -258,6 +262,9 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 			if (viewModel != null) viewModel.closeSession();
 			vault.resetMoneroSession();
 			showNextFragment(VaultDashboardFragment.newInstance());
+		} else if (!fromCreate && viewModel != null
+				&& !viewModel.walletOpen(walletId)) {
+			leave();
 		}
 	}
 

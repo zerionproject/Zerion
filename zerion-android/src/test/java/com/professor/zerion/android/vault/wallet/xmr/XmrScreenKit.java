@@ -25,9 +25,13 @@ public final class XmrScreenKit {
 	public final FakeMoneroEngine engine = new FakeMoneroEngine();
 	public final XmrWalletManager manager;
 	private final ExecutorService thread = Executors.newSingleThreadExecutor();
+	private final ExecutorService cryptoThread =
+			Executors.newSingleThreadExecutor();
 	private final File base;
 	@Nullable
 	private volatile CountDownLatch held;
+	@Nullable
+	private volatile CountDownLatch cryptoHeld;
 
 	public XmrScreenKit(VaultGate vault, XmrStore store) throws Exception {
 		base = Files.createTempDirectory("xmrscreens").toFile();
@@ -42,8 +46,23 @@ public final class XmrScreenKit {
 			}
 			task.run();
 		});
-		manager = new XmrWalletManager(base, vault, store, engine,
-				Runnable::run, session);
+		Executor crypto = task -> {
+			CountDownLatch h = cryptoHeld;
+			if (h == null) {
+				task.run();
+				return;
+			}
+			cryptoThread.execute(() -> {
+				try {
+					h.await(60, TimeUnit.SECONDS);
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+				}
+				task.run();
+			});
+		};
+		manager = new XmrWalletManager(base, vault, store, engine, crypto,
+				session);
 		manager.bindToSection();
 		manager.setTorSocksPort(9050);
 		manager.setSyncNodes(Collections.singletonList(
@@ -58,6 +77,25 @@ public final class XmrScreenKit {
 		CountDownLatch h = held;
 		held = null;
 		if (h != null) h.countDown();
+	}
+
+	public void holdCrypto() {
+		cryptoHeld = new CountDownLatch(1);
+	}
+
+	public void releaseCrypto() throws Exception {
+		CountDownLatch h = cryptoHeld;
+		cryptoHeld = null;
+		if (h != null) h.countDown();
+		cryptoThread.submit(() -> {
+		}).get(60, TimeUnit.SECONDS);
+	}
+
+	public boolean seedHeld() throws Exception {
+		java.lang.reflect.Field f =
+				XmrWalletManager.class.getDeclaredField("pendingSeed");
+		f.setAccessible(true);
+		return f.get(manager) != null;
 	}
 
 	@Nullable
@@ -101,9 +139,13 @@ public final class XmrScreenKit {
 
 	public void close() {
 		release();
+		CountDownLatch h = cryptoHeld;
+		cryptoHeld = null;
+		if (h != null) h.countDown();
 		MoneroSectionGuard.onClose(null);
 		manager.closeSession();
 		thread.shutdownNow();
+		cryptoThread.shutdownNow();
 		delete(base);
 	}
 

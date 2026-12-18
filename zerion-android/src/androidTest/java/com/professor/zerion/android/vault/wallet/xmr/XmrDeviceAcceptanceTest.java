@@ -174,6 +174,9 @@ public class XmrDeviceAcceptanceTest {
 		String importedId = pollForWalletId("Acc-D2", 60000);
 		assertNotNull("imported wallet stored", importedId);
 		final String openId = importedId;
+		assertEquals("the wallet opens before its phrase is shown", openId,
+				awaitString(importer.getSessionOpened(), importer.getError(),
+						() -> importer.openWallet(openId, W_PW.clone())));
 
 		char[] revealed = awaitSeed(importer,
 				importer.getError(),
@@ -259,6 +262,9 @@ public class XmrDeviceAcceptanceTest {
 		assertNotNull("renamed item survives", firstXmrIdNamed("Acc-G2"));
 
 		final String survivorId = firstXmrIdNamed("Acc-G2");
+		assertEquals("the wallet opens before its phrase is shown", survivorId,
+				awaitString(m.getSessionOpened(), m.getError(),
+						() -> m.openWallet(survivorId, W_PW.clone())));
 		char[] revealed = awaitSeed(m, m.getError(),
 				() -> m.revealSeed(survivorId, W_PW.clone()));
 		assertNotNull(revealed);
