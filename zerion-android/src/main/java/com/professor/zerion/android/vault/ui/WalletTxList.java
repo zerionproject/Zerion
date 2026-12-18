@@ -87,8 +87,11 @@ final class WalletTxList {
 			for (Item i : pending) box.addView(row(ctx, inf, box, i));
 		}
 		if (!settled.isEmpty()) {
-			heading(inf, box, ctx.getString(R.string.wtx_history_heading),
-					TAG_HISTORY_HEADING);
+			if (!pending.isEmpty()) {
+				heading(inf, box,
+						ctx.getString(R.string.wtx_history_heading),
+						TAG_HISTORY_HEADING);
+			}
 			for (Item i : settled) box.addView(row(ctx, inf, box, i));
 		}
 		return items.size();

@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">兌換</string>
 	<string name="eth_swap_from">你支付</string>
 	<string name="eth_swap_to">你收到</string>
-	<string name="eth_swap_into_wallet">收款錢包：%1$s</string>
 	<string name="eth_swap_choose_wallet">要收到哪個錢包？</string>
-	<string name="eth_swap_amount">金額</string>
 	<string name="eth_swap_tolerance">價格容許範圍</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0.5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">取得報價</string>
 	<string name="eth_swap_same_asset">請選擇另一種要收到的資產。</string>
 	<string name="eth_swap_settings">兌換設定</string>
 	<string name="eth_swap_history">兌換紀錄</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">收款錢包位址無效。</string>
 	<string name="eth_swap_error_pending">這個錢包的一筆傳送尚未寫入區塊。請等它寫入區塊後再兌換。</string>
 	<string name="eth_swap_error_journal_full">未完成的兌換太多。請檢查它們的狀態，然後再試一次。</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">要收到哪個 Bitcoin 錢包？</string>
-	<string name="eth_swap_pick_bitcoin_wallet">收款錢包：選擇一個 Bitcoin 錢包</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin 網路手續費上漲了。請重新取得報價。</string>
 	<string name="eth_swap_review_memo">兌換指令，寫入存入交易中</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin 網路手續費</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">正在從兩個來源讀取資產清單。</string>
 	<string name="eth_swap_assets_ready">可接收的資產：%1$d</string>
 	<string name="eth_swap_assets_failed">無法讀取資產清單。請關閉這個畫面後重新開啟，再試一次。</string>
-	<string name="eth_swap_where_own">我的錢包</string>
 	<string name="eth_swap_where_outside">其他位址</string>
-	<string name="eth_swap_pick_wallet">收款錢包：選擇一個錢包</string>
 	<string name="eth_swap_no_wallet_shows">這裡沒有錢包顯示這個代幣。請在某個錢包中開啟它，或使用其他位址。</string>
 	<string name="eth_swap_address_hint">%1$s 上的收款位址</string>
 	<string name="eth_swap_address_invalid">這不是有效的 %1$s 位址。</string>

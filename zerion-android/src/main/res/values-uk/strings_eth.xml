@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">Обмін</string>
 	<string name="eth_swap_from">Ви платите</string>
 	<string name="eth_swap_to">Ви отримуєте</string>
-	<string name="eth_swap_into_wallet">У гаманець: %1$s</string>
 	<string name="eth_swap_choose_wallet">У який гаманець отримати?</string>
-	<string name="eth_swap_amount">Сума</string>
 	<string name="eth_swap_tolerance">Допустиме відхилення ціни</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Отримати ціну</string>
 	<string name="eth_swap_same_asset">Виберіть інший актив для отримання.</string>
 	<string name="eth_swap_settings">Налаштування обміну</string>
 	<string name="eth_swap_history">Обміни</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">Адреса гаманця отримання недійсна.</string>
 	<string name="eth_swap_error_pending">Надсилання з цього гаманця ще не потрапило в блок. Обмінюйте після того, як воно потрапить у блок.</string>
 	<string name="eth_swap_error_journal_full">Забагато обмінів ще не завершено. Перевірте їхній стан, а потім спробуйте ще раз.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">У який гаманець Bitcoin отримати?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">У гаманець: виберіть гаманець Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">Мережева комісія Bitcoin зросла. Отримайте нову ціну.</string>
 	<string name="eth_swap_review_memo">Інструкція обміну, записана в депозит</string>
 	<string name="eth_swap_review_btc_fee">Мережева комісія Bitcoin</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">Список активів зчитується з двох джерел.</string>
 	<string name="eth_swap_assets_ready">Активи, які можна отримати: %1$d</string>
 	<string name="eth_swap_assets_failed">Не вдалося зчитати список активів. Закрийте цей екран і відкрийте його знову, щоб спробувати ще раз.</string>
-	<string name="eth_swap_where_own">Мій гаманець</string>
 	<string name="eth_swap_where_outside">Інша адреса</string>
-	<string name="eth_swap_pick_wallet">У гаманець: виберіть гаманець</string>
 	<string name="eth_swap_no_wallet_shows">Жоден гаманець тут не показує цей токен. Увімкніть його в гаманці або використайте іншу адресу.</string>
 	<string name="eth_swap_address_hint">Адреса отримання в мережі %1$s</string>
 	<string name="eth_swap_address_invalid">Це недійсна адреса мережі %1$s.</string>

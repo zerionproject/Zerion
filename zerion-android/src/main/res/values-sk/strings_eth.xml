@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">Výmena</string>
 	<string name="eth_swap_from">Platíte</string>
 	<string name="eth_swap_to">Dostanete</string>
-	<string name="eth_swap_into_wallet">Do peňaženky: %1$s</string>
 	<string name="eth_swap_choose_wallet">Do ktorej peňaženky prijať?</string>
-	<string name="eth_swap_amount">Suma</string>
 	<string name="eth_swap_tolerance">Cenová tolerancia</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5 %</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1 %</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2 %</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
-	<string name="eth_swap_get_price">Získať cenu</string>
 	<string name="eth_swap_same_asset">Vyberte iné aktívum na prijatie.</string>
 	<string name="eth_swap_settings">Nastavenia výmeny</string>
 	<string name="eth_swap_history">Výmeny</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">Adresa prijímajúcej peňaženky nie je platná.</string>
 	<string name="eth_swap_error_pending">Jedno odoslanie z tejto peňaženky zatiaľ nie je v bloku. Výmenu urobte, až bude v bloku.</string>
 	<string name="eth_swap_error_journal_full">Príliš veľa výmen je stále otvorených. Skontrolujte ich stav a skúste to znova.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Do ktorej peňaženky Bitcoin prijať?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Do peňaženky: vyberte peňaženku Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">Sieťový poplatok Bitcoin sa zvýšil. Získajte novú cenu.</string>
 	<string name="eth_swap_review_memo">Pokyn na výmenu zapísaný vo vklade</string>
 	<string name="eth_swap_review_btc_fee">Sieťový poplatok Bitcoin</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">Zoznam aktív sa načítava z dvoch zdrojov.</string>
 	<string name="eth_swap_assets_ready">Aktíva, ktoré možno prijať: %1$d</string>
 	<string name="eth_swap_assets_failed">Zoznam aktív sa nepodarilo načítať. Zatvorte túto obrazovku a znova ju otvorte, aby ste to skúsili ešte raz.</string>
-	<string name="eth_swap_where_own">Moja peňaženka</string>
 	<string name="eth_swap_where_outside">Iná adresa</string>
-	<string name="eth_swap_pick_wallet">Do peňaženky: vyberte peňaženku</string>
 	<string name="eth_swap_no_wallet_shows">Žiadna peňaženka tu tento token nezobrazuje. Zapnite ho v niektorej peňaženke alebo použite inú adresu.</string>
 	<string name="eth_swap_address_hint">Prijímajúca adresa v sieti %1$s</string>
 	<string name="eth_swap_address_invalid">Toto nie je platná adresa siete %1$s.</string>

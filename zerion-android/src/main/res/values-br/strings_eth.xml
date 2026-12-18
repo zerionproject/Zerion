@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">Eskemm</string>
 	<string name="eth_swap_from">Paeañ a rit</string>
 	<string name="eth_swap_to">Degemer a rit</string>
-	<string name="eth_swap_into_wallet">Er yalc\'h: %1$s</string>
 	<string name="eth_swap_choose_wallet">E pe yalc\'h degemer?</string>
-	<string name="eth_swap_amount">Sammad</string>
 	<string name="eth_swap_tolerance">Marz ar priz</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Kaout ar priz</string>
 	<string name="eth_swap_same_asset">Dibabit ur moneiz all da zegemer.</string>
 	<string name="eth_swap_settings">Arventennoù an eskemmoù</string>
 	<string name="eth_swap_history">Eskemmoù</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">N\'eo ket talvoudek chomlec\'h ar yalc\'h degemer.</string>
 	<string name="eth_swap_error_pending">Ur gasadenn eus ar yalc\'h-mañ n\'emañ ket en ur bloc\'h c\'hoazh. Eskemmit goude ma vo en ur bloc\'h.</string>
 	<string name="eth_swap_error_journal_full">Re a eskemmoù a zo digor c\'hoazh. Gwiriit o stad, ha klaskit en-dro goude.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">E pe yalc\'h Bitcoin degemer?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Er yalc\'h: dibabit ur yalc\'h Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">Kresket eo mizoù rouedad Bitcoin. Kemerit ur priz nevez.</string>
 	<string name="eth_swap_review_memo">Gourc\'hemenn an eskemm, skrivet er fiziadenn</string>
 	<string name="eth_swap_review_btc_fee">Mizoù rouedad Bitcoin</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">O lenn roll ar moneizioù diouzh div vammenn.</string>
 	<string name="eth_swap_assets_ready">Moneizioù a c\'haller degemer: %1$d</string>
 	<string name="eth_swap_assets_failed">N\'eus ket bet gallet lenn roll ar moneizioù. Serrit ar skramm-mañ ha digorit anezhañ en-dro evit klask ur wech all.</string>
-	<string name="eth_swap_where_own">Ma yalc\'h</string>
 	<string name="eth_swap_where_outside">Ur chomlec\'h all</string>
-	<string name="eth_swap_pick_wallet">Er yalc\'h: dibabit ur yalc\'h</string>
 	<string name="eth_swap_no_wallet_shows">Yalc\'h ebet amañ ne ziskouez ar jedoner-mañ. Gweredekait anezhañ en ur yalc\'h, pe implijit ur chomlec\'h all.</string>
 	<string name="eth_swap_address_hint">Chomlec\'h degemer war %1$s</string>
 	<string name="eth_swap_address_invalid">N\'eo ket ur chomlec\'h %1$s talvoudek.</string>

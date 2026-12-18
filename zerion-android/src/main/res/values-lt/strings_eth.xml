@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">Keitimas</string>
 	<string name="eth_swap_from">Mokate</string>
 	<string name="eth_swap_to">Gaunate</string>
-	<string name="eth_swap_into_wallet">Į piniginę: %1$s</string>
 	<string name="eth_swap_choose_wallet">Į kurią piniginę gauti?</string>
-	<string name="eth_swap_amount">Suma</string>
 	<string name="eth_swap_tolerance">Kainos nuokrypis</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Gauti kainą</string>
 	<string name="eth_swap_same_asset">Pasirinkite kitą gaunamą turtą.</string>
 	<string name="eth_swap_settings">Keitimų nustatymai</string>
 	<string name="eth_swap_history">Keitimai</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">Gaunančios piniginės adresas netinkamas.</string>
 	<string name="eth_swap_error_pending">Vienas šios piniginės siuntimas dar nepateko į bloką. Keiskite, kai jis pateks į bloką.</string>
 	<string name="eth_swap_error_journal_full">Atvirų keitimų vis dar per daug. Patikrinkite jų būseną ir bandykite dar kartą.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Į kurią Bitcoin piniginę gauti?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Į piniginę: pasirinkite Bitcoin piniginę</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin tinklo mokestis padidėjo. Gaukite naują kainą.</string>
 	<string name="eth_swap_review_memo">Keitimo nurodymas, įrašytas į įnešimą</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin tinklo mokestis</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">Turto sąrašas skaitomas iš dviejų šaltinių.</string>
 	<string name="eth_swap_assets_ready">Turtas, kurį galima gauti: %1$d</string>
 	<string name="eth_swap_assets_failed">Turto sąrašo nuskaityti nepavyko. Uždarykite šį ekraną ir vėl jį atidarykite, kad pabandytumėte dar kartą.</string>
-	<string name="eth_swap_where_own">Mano piniginė</string>
 	<string name="eth_swap_where_outside">Kitas adresas</string>
-	<string name="eth_swap_pick_wallet">Į piniginę: pasirinkite piniginę</string>
 	<string name="eth_swap_no_wallet_shows">Nė viena piniginė čia nerodo šio žetono. Įjunkite jį piniginėje arba naudokite kitą adresą.</string>
 	<string name="eth_swap_address_hint">Gaunantis adresas tinkle %1$s</string>
 	<string name="eth_swap_address_invalid">Tai nėra tinkamas %1$s adresas.</string>

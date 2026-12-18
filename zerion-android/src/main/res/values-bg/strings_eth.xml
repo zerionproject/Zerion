@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">Размяна</string>
 	<string name="eth_swap_from">Плащаш</string>
 	<string name="eth_swap_to">Получаваш</string>
-	<string name="eth_swap_into_wallet">В портфейл: %1$s</string>
 	<string name="eth_swap_choose_wallet">В кой портфейл да получиш?</string>
-	<string name="eth_swap_amount">Сума</string>
 	<string name="eth_swap_tolerance">Допустимо отклонение на цената</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Вземи цена</string>
 	<string name="eth_swap_same_asset">Избери друг актив за получаване.</string>
 	<string name="eth_swap_settings">Настройки за размяна</string>
 	<string name="eth_swap_history">Размени</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">Адресът на получаващия портфейл не е валиден.</string>
 	<string name="eth_swap_error_pending">Едно изпращане от този портфейл още не е в блок. Направи размяната, след като влезе в блок.</string>
 	<string name="eth_swap_error_journal_full">Твърде много размени са все още отворени. Провери състоянието им, после опитай отново.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">В кой Bitcoin портфейл да получиш?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">В портфейл: избери Bitcoin портфейл</string>
 	<string name="eth_swap_error_fee_rate">Мрежовата такса на Bitcoin се повиши. Вземи нова цена.</string>
 	<string name="eth_swap_review_memo">Инструкция за размяната, записана в депозита</string>
 	<string name="eth_swap_review_btc_fee">Мрежова такса на Bitcoin</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">Списъкът с активи се чете от два източника.</string>
 	<string name="eth_swap_assets_ready">Активи, които могат да се получат: %1$d</string>
 	<string name="eth_swap_assets_failed">Списъкът с активи не можа да бъде прочетен. Затвори този екран и го отвори отново, за да опиташ пак.</string>
-	<string name="eth_swap_where_own">Мой портфейл</string>
 	<string name="eth_swap_where_outside">Друг адрес</string>
-	<string name="eth_swap_pick_wallet">В портфейл: избери портфейл</string>
 	<string name="eth_swap_no_wallet_shows">Никой портфейл тук не показва този токен. Включи го в някой портфейл или използвай друг адрес.</string>
 	<string name="eth_swap_address_hint">Адрес за получаване в мрежата %1$s</string>
 	<string name="eth_swap_address_invalid">Това не е валиден %1$s адрес.</string>

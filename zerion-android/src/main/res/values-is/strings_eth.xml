@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">Skipti</string>
 	<string name="eth_swap_from">Þú greiðir</string>
 	<string name="eth_swap_to">Þú færð</string>
-	<string name="eth_swap_into_wallet">Í veski: %1$s</string>
 	<string name="eth_swap_choose_wallet">Í hvaða veski á að taka á móti?</string>
-	<string name="eth_swap_amount">Upphæð</string>
 	<string name="eth_swap_tolerance">Verðvikmörk</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Sækja verð</string>
 	<string name="eth_swap_same_asset">Veldu aðra eign til að taka á móti.</string>
 	<string name="eth_swap_settings">Stillingar skipta</string>
 	<string name="eth_swap_history">Skipti</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">Vistfang móttökuveskisins er ekki gilt.</string>
 	<string name="eth_swap_error_pending">Sending úr þessu veski er ekki enn komin í blokk. Skiptu eftir að hún er komin í blokk.</string>
 	<string name="eth_swap_error_journal_full">Of mörg skipti eru enn opin. Athugaðu stöðu þeirra og reyndu svo aftur.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Í hvaða Bitcoin-veski á að taka á móti?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Í veski: veldu Bitcoin-veski</string>
 	<string name="eth_swap_error_fee_rate">Netgjald Bitcoin hækkaði. Sæktu nýtt verð.</string>
 	<string name="eth_swap_review_memo">Fyrirmæli skiptanna, skrifuð í innleggið</string>
 	<string name="eth_swap_review_btc_fee">Netgjald Bitcoin</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">Les lista yfir eignir frá tveimur heimildum.</string>
 	<string name="eth_swap_assets_ready">Eignir sem hægt er að taka á móti: %1$d</string>
 	<string name="eth_swap_assets_failed">Ekki tókst að lesa listann yfir eignir. Lokaðu þessum skjá og opnaðu hann aftur til að reyna einu sinni enn.</string>
-	<string name="eth_swap_where_own">Veskið mitt</string>
 	<string name="eth_swap_where_outside">Annað vistfang</string>
-	<string name="eth_swap_pick_wallet">Í veski: veldu veski</string>
 	<string name="eth_swap_no_wallet_shows">Ekkert veski hér sýnir þetta tóken. Kveiktu á því í veski eða notaðu annað vistfang.</string>
 	<string name="eth_swap_address_hint">Móttökuvistfang á %1$s</string>
 	<string name="eth_swap_address_invalid">Þetta er ekki gilt %1$s-vistfang.</string>

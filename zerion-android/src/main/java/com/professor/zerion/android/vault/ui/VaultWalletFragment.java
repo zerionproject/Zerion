@@ -225,6 +225,8 @@ public class VaultWalletFragment extends BaseFragment {
 			android.content.Intent> swapScanLauncher;
 	@Nullable
 	private String swapKeptIn;
+	@Nullable
+	private VaultViewModel.BtcSwapReview swapConfirmed;
 	private EthSwapViewModel swapModel;
 	@Nullable
 	private EthSwapScreens.Review swapReview;
@@ -2785,7 +2787,8 @@ public class VaultWalletFragment extends BaseFragment {
 	private void openSwapForm(List<VaultViewModel.SwapTarget> targets) {
 		if (!isAdded() || !viewModel.walletSessionValid()) return;
 		EthSwapScreens.Form screen = EthSwapScreens.openBitcoinForm(
-				requireContext(), targets, viewModel.swapAvailableSat(),
+				requireContext(), headerTitle.getText().toString(), targets,
+				viewModel.swapAvailableSat(),
 				new EthSwapScreens.BitcoinFormHost() {
 					@Override
 					public void quote(String ethWalletId,
@@ -2828,6 +2831,8 @@ public class VaultWalletFragment extends BaseFragment {
 						}
 					}
 				});
+		screen.values((asset, sat) -> fiatShown
+				? EthSwapScreens.value(rates, fiatCurrency, sat) : null);
 		swapForm = screen;
 		screen.dialog.setOnDismissListener(d -> {
 			if (swapForm == screen) swapForm = null;
@@ -2866,6 +2871,7 @@ public class VaultWalletFragment extends BaseFragment {
 						EthSwapScreens.Form f = swapForm;
 						if (f != null) f.dialog.dismiss();
 						swapSending = true;
+						swapConfirmed = r;
 						viewModel.authorizeSwapDeposit(credential, r.fingerprint,
 								r.swapFingerprint());
 					}
@@ -2902,44 +2908,24 @@ public class VaultWalletFragment extends BaseFragment {
 
 	private void onSwapOutcome(VaultViewModel.BtcSendOutcome o) {
 		swapSending = false;
+		VaultViewModel.BtcSwapReview confirmed = swapConfirmed;
+		swapConfirmed = null;
 		if (!isAdded()) return;
-		switch (o.kind) {
-			case VaultViewModel.BtcSendOutcome.SENT:
-				track(new SecureAlertDialogBuilder(requireContext())
-						.setTitle(R.string.eth_swap_stage_sent)
-						.setMessage((swapKeptIn == null
-								? getString(R.string.eth_swap_bitcoin_sent)
-								: getString(R.string.eth_swap_bitcoin_sent_kept,
-								swapKeptIn))
-								+ (o.message == null ? "" : "\n\n" + o.message)
-								+ (o.txid == null ? "" : "\n\n" + o.txid))
-						.setPositiveButton(android.R.string.ok, null)
-						.create()).show();
-				break;
-			case VaultViewModel.BtcSendOutcome.UNCERTAIN:
-				track(new SecureAlertDialogBuilder(requireContext())
-						.setTitle(R.string.uw_btc_send_uncertain_title)
-						.setMessage(o.message == null
-								? getString(R.string.wallet_send_uncertain)
-								: o.message)
-						.setPositiveButton(android.R.string.ok, null)
-						.create()).show();
-				break;
-			case VaultViewModel.BtcSendOutcome.BUSY:
-			case VaultViewModel.BtcSendOutcome.DENIED:
-				if (o.message != null) toast(o.message);
-				if (!viewModel.walletSessionValid()) leaveSection();
-				break;
-			default:
-				track(new SecureAlertDialogBuilder(requireContext())
-						.setTitle(R.string.uw_btc_send_failed_title)
-						.setMessage(o.message == null
-								? getString(R.string.wallet_send_failed)
-								: o.message)
-						.setPositiveButton(android.R.string.ok, null)
-						.create()).show();
-				break;
+		if (EthSwapScreens.showsResult(o)) {
+			track(EthSwapScreens.openResult(requireContext(),
+					EthSwapScreens.outcome(requireContext(), o, confirmed,
+							swapKeptIn, System.currentTimeMillis()))
+					.dialog).show();
+			return;
 		}
+		if (o.kind == VaultViewModel.BtcSendOutcome.DENIED) {
+			toast(EthSwapScreens.credentialRefused(requireContext(),
+					R.string.wallet_asset_bitcoin,
+					viewModel.sectionUsesPin(WalletCoin.BTC)));
+		} else if (o.message != null) {
+			toast(o.message);
+		}
+		if (!viewModel.walletSessionValid()) leaveSection();
 	}
 
 	private void leaveSection() {

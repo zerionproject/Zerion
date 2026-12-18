@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+	<style name="Zerion.Swap.CoinBadge" parent="Zerion.VaultHome.CoinBadge">
+		<item name="android:layout_width">28dp</item>
+		<item name="android:layout_height">28dp</item>
+		<item name="android:background">@drawable/eth_swf_bg_coin_badge</item>
+		<item name="android:paddingStart">3dp</item>
+		<item name="android:paddingEnd">3dp</item>
+		<item name="autoSizeTextType">uniform</item>
+		<item name="autoSizeMinTextSize">6sp</item>
+		<item name="autoSizeMaxTextSize">11sp</item>
+		<item name="autoSizeStepGranularity">1sp</item>
+	</style>
+
+	<style name="Zerion.Swap.AssetPill" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">@drawable/eth_swf_bg_pill</item>
+		<item name="android:clickable">true</item>
+		<item name="android:focusable">true</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:orientation">horizontal</item>
+		<item name="android:paddingStart">8dp</item>
+		<item name="android:paddingEnd">12dp</item>
+	</style>
+
+	<style name="Zerion.Swap.AssetCode" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginStart">8dp</item>
+		<item name="android:importantForAccessibility">no</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Title</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="Zerion.Swap.PillChevron" parent="">
+		<item name="android:layout_width">20dp</item>
+		<item name="android:layout_height">20dp</item>
+		<item name="android:layout_marginStart">4dp</item>
+		<item name="android:importantForAccessibility">no</item>
+		<item name="android:src">@drawable/chevron_down_white</item>
+	</style>
+
+	<style name="Zerion.Swap.IconButton" parent="">
+		<item name="android:layout_width">48dp</item>
+		<item name="android:layout_height">48dp</item>
+		<item name="android:background">@drawable/bg_circle_button</item>
+		<item name="android:padding">13dp</item>
+		<item name="android:scaleType">fitCenter</item>
+	</style>
+
+</resources>

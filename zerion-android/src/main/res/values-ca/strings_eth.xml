@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">Intercanvi</string>
 	<string name="eth_swap_from">Pagues</string>
 	<string name="eth_swap_to">Reps</string>
-	<string name="eth_swap_into_wallet">Al moneder: %1$s</string>
 	<string name="eth_swap_choose_wallet">A quin moneder vols rebre?</string>
-	<string name="eth_swap_amount">Import</string>
 	<string name="eth_swap_tolerance">Tolerància de preu</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Obtén el preu</string>
 	<string name="eth_swap_same_asset">Tria un actiu diferent per rebre.</string>
 	<string name="eth_swap_settings">Configuració dels intercanvis</string>
 	<string name="eth_swap_history">Intercanvis</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">L\'adreça del moneder que rep no és vàlida.</string>
 	<string name="eth_swap_error_pending">Un enviament d\'aquest moneder encara no és en un bloc. Fes l\'intercanvi quan sigui en un bloc.</string>
 	<string name="eth_swap_error_journal_full">Hi ha massa intercanvis encara oberts. Comprova\'n l\'estat i torna-ho a provar.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">A quin moneder de Bitcoin vols rebre?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Al moneder: tria un moneder de Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">La comissió de la xarxa Bitcoin ha pujat. Obtén un preu nou.</string>
 	<string name="eth_swap_review_memo">Instrucció d\'intercanvi, escrita al dipòsit</string>
 	<string name="eth_swap_review_btc_fee">Comissió de la xarxa Bitcoin</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">S\'està llegint la llista d\'actius de dues fonts.</string>
 	<string name="eth_swap_assets_ready">Actius que es poden rebre: %1$d</string>
 	<string name="eth_swap_assets_failed">No s\'ha pogut llegir la llista d\'actius. Tanca aquesta pantalla i torna-la a obrir per provar-ho una altra vegada.</string>
-	<string name="eth_swap_where_own">El meu moneder</string>
 	<string name="eth_swap_where_outside">Una altra adreça</string>
-	<string name="eth_swap_pick_wallet">Al moneder: tria un moneder</string>
 	<string name="eth_swap_no_wallet_shows">Aquí no hi ha cap moneder que mostri aquest token. Activa\'l en un moneder o fes servir una altra adreça.</string>
 	<string name="eth_swap_address_hint">Adreça que rep a %1$s</string>
 	<string name="eth_swap_address_invalid">Aquesta no és una adreça vàlida de la xarxa %1$s.</string>

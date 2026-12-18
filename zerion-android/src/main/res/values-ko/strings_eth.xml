@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">스왑</string>
 	<string name="eth_swap_from">지불</string>
 	<string name="eth_swap_to">받기</string>
-	<string name="eth_swap_into_wallet">받을 지갑: %1$s</string>
 	<string name="eth_swap_choose_wallet">어느 지갑으로 받을까요?</string>
-	<string name="eth_swap_amount">금액</string>
 	<string name="eth_swap_tolerance">가격 허용 범위</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0.5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">가격 받기</string>
 	<string name="eth_swap_same_asset">받을 자산을 다른 것으로 고르세요.</string>
 	<string name="eth_swap_settings">스왑 설정</string>
 	<string name="eth_swap_history">스왑</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">받는 지갑 주소가 올바르지 않습니다.</string>
 	<string name="eth_swap_error_pending">이 지갑의 전송이 아직 블록에 들어가지 않았습니다. 블록에 들어간 뒤 스왑하세요.</string>
 	<string name="eth_swap_error_journal_full">아직 열려 있는 스왑이 너무 많습니다. 상태를 확인한 뒤 다시 시도하세요.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">어느 Bitcoin 지갑으로 받을까요?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">받을 지갑: Bitcoin 지갑을 선택하세요</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin 네트워크 수수료가 올랐습니다. 새 가격을 받으세요.</string>
 	<string name="eth_swap_review_memo">입금에 기록되는 스왑 지시문</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin 네트워크 수수료</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">두 소스에서 자산 목록을 읽는 중입니다.</string>
 	<string name="eth_swap_assets_ready">받을 수 있는 자산: %1$d</string>
 	<string name="eth_swap_assets_failed">자산 목록을 읽지 못했습니다. 이 화면을 닫았다가 다시 열어 한 번 더 시도하세요.</string>
-	<string name="eth_swap_where_own">내 지갑</string>
 	<string name="eth_swap_where_outside">다른 주소</string>
-	<string name="eth_swap_pick_wallet">받을 지갑: 지갑을 선택하세요</string>
 	<string name="eth_swap_no_wallet_shows">여기에는 이 토큰을 표시하는 지갑이 없습니다. 지갑에서 이 토큰을 켜거나 다른 주소를 사용하세요.</string>
 	<string name="eth_swap_address_hint">%1$s 받는 주소</string>
 	<string name="eth_swap_address_invalid">올바른 %1$s 주소가 아닙니다.</string>

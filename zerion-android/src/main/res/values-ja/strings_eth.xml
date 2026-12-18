@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">スワップ</string>
 	<string name="eth_swap_from">支払う</string>
 	<string name="eth_swap_to">受け取る</string>
-	<string name="eth_swap_into_wallet">受け取るウォレット：%1$s</string>
 	<string name="eth_swap_choose_wallet">どのウォレットで受け取りますか？</string>
-	<string name="eth_swap_amount">金額</string>
 	<string name="eth_swap_tolerance">価格の許容幅</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0.5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">価格を取得</string>
 	<string name="eth_swap_same_asset">受け取る資産を別のものにしてください。</string>
 	<string name="eth_swap_settings">スワップの設定</string>
 	<string name="eth_swap_history">スワップ</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">受け取るウォレットのアドレスが無効です。</string>
 	<string name="eth_swap_error_pending">このウォレットの送金がまだブロックに入っていません。ブロックに入ってからスワップしてください。</string>
 	<string name="eth_swap_error_journal_full">未完了のスワップが多すぎます。状況を確認してから、もう一度お試しください。</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">どの Bitcoin ウォレットで受け取りますか？</string>
-	<string name="eth_swap_pick_bitcoin_wallet">受け取るウォレット：Bitcoin ウォレットを選択</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin のネットワーク手数料が上がりました。新しい価格を取得してください。</string>
 	<string name="eth_swap_review_memo">入金に書き込まれるスワップの指示</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin ネットワーク手数料</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">2 つの情報源から資産の一覧を読み込んでいます。</string>
 	<string name="eth_swap_assets_ready">受け取れる資産：%1$d</string>
 	<string name="eth_swap_assets_failed">資産の一覧を読み込めませんでした。この画面を閉じて開き直し、もう一度お試しください。</string>
-	<string name="eth_swap_where_own">自分のウォレット</string>
 	<string name="eth_swap_where_outside">別のアドレス</string>
-	<string name="eth_swap_pick_wallet">受け取るウォレット：ウォレットを選択</string>
 	<string name="eth_swap_no_wallet_shows">ここには、このトークンを表示しているウォレットがありません。いずれかのウォレットでオンにするか、別のアドレスを使ってください。</string>
 	<string name="eth_swap_address_hint">%1$s の受け取りアドレス</string>
 	<string name="eth_swap_address_invalid">これは有効な %1$s アドレスではありません。</string>

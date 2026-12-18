@@ -131,6 +131,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 	@Nullable
 	private EthSwapScreens.Review swapReview;
 	@Nullable
+	private ThorSwapService.Review swapConfirmed;
+	@Nullable
 	private AlertDialog swapHistory;
 	private boolean swapFormRequested;
 	private boolean swapSettingsRequested;
@@ -506,6 +508,12 @@ public class EthWalletDetailFragment extends BaseFragment {
 			swapSettingsRequested = false;
 			swapHistoryRequested = false;
 			swapSavePending = false;
+			if (res == R.string.eth_error_wrong_password) {
+				toast(EthSwapScreens.wrongSecret(requireContext(),
+						R.string.eth_asset_name, viewModel.credentialIsPin(),
+						hasPassword ? walletName : null));
+				return;
+			}
 			showError(res);
 		});
 		swapModel.getSettings().observe(getViewLifecycleOwner(), s -> {
@@ -629,6 +637,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 						if (walletOpen()) swapModel.caseChecked(chain, entered);
 					}
 				});
+		screen.values((asset, atomic) -> {
+			EthViewModel.Fiat f = fiat;
+			return f == null || !f.shown ? null
+					: EthSwapScreens.value(f.rates, f.currency, asset, atomic);
+		});
 		swapForm = screen;
 		screen.dialog.setOnDismissListener(d -> {
 			if (swapForm == screen) swapForm = null;
@@ -664,17 +677,15 @@ public class EthWalletDetailFragment extends BaseFragment {
 			vaultModel.bitcoinSwapDestination(id, null);
 			return;
 		}
-		Dialog prompt = EthPasswordPrompt.create(requireContext(),
-				R.string.wallet_asset_bitcoin, R.string.eth_swap_bitcoin_password,
-				R.string.eth_wallet_password_hint, false, android.R.string.ok,
-				password -> {
+		Dialog prompt = EthSwapScreens.openWalletPassword(requireContext(),
+				target.name, password -> {
 					if (bitcoinPending != request) {
 						Arrays.fill(password, '\0');
 						return;
 					}
 					swapQuotePending = true;
 					vaultModel.bitcoinSwapDestination(id, password);
-				});
+				}).dialog;
 		track(prompt).show();
 	}
 
@@ -685,8 +696,12 @@ public class EthWalletDetailFragment extends BaseFragment {
 		String address = d.address;
 		if (address == null || d.error != null) {
 			swapQuotePending = false;
-			toast(d.error == null ? getString(R.string.eth_swap_error_destination)
-					: d.error);
+			String name = null;
+			for (EthViewModel.WalletItem w : bitcoinWallets) {
+				if (w.id.equals(d.walletId)) name = w.name;
+			}
+			toast(EthSwapScreens.destinationError(requireContext(), d.error,
+					name));
 			return;
 		}
 		if (!walletOpen() || swapForm == null || !swapForm.dialog.isShowing()) {
@@ -723,7 +738,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		}
 		EthSwapScreens.Review[] self = new EthSwapScreens.Review[1];
 		EthSwapScreens.Review made = EthSwapScreens.openReview(requireContext(), r,
-				hasPassword, viewModel.credentialIsPin(),
+				walletName, hasPassword, viewModel.credentialIsPin(),
 				new EthSwapScreens.ReviewHost() {
 					@Override
 					public void confirm(char[] credential,
@@ -745,6 +760,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 									bitcoinDestinationIndex);
 							bitcoinDestinationIndex = -1;
 						}
+						swapConfirmed = r;
 						swapModel.confirm(r, credential, walletPassword);
 					}
 
@@ -760,18 +776,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 	}
 
 	private void showSwapResult(ThorSwapService.Sent s) {
-		StringBuilder sb = new StringBuilder(getString(resultBody(s.result)));
-		for (byte[] h : s.result.txHashes()) {
-			sb.append("\n\n").append(EthText.hash(h));
-		}
-		if (s.result.anySent()) {
-			sb.append("\n\n").append(getString(R.string.eth_swap_result_track));
-		}
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(resultTitle(s.result))
-				.setMessage(sb.toString())
-				.setPositiveButton(android.R.string.ok, null)
-				.create()).show();
+		ThorSwapService.Review confirmed = swapConfirmed;
+		swapConfirmed = null;
+		track(EthSwapScreens.openResult(requireContext(),
+				EthSwapScreens.outcome(requireContext(), s, confirmed))
+				.dialog).show();
 		viewModel.refresh(walletId);
 	}
 

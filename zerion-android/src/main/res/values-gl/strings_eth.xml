@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">Intercambiar</string>
 	<string name="eth_swap_from">Pagas</string>
 	<string name="eth_swap_to">Recibes</string>
-	<string name="eth_swap_into_wallet">Na carteira: %1$s</string>
 	<string name="eth_swap_choose_wallet">En que carteira recibir?</string>
-	<string name="eth_swap_amount">Cantidade</string>
 	<string name="eth_swap_tolerance">Tolerancia de prezo</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5 %</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1 %</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2 %</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
-	<string name="eth_swap_get_price">Obter prezo</string>
 	<string name="eth_swap_same_asset">Escolle outro activo para recibir.</string>
 	<string name="eth_swap_settings">Axustes de intercambio</string>
 	<string name="eth_swap_history">Intercambios</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">O enderezo da carteira que recibe non é válido.</string>
 	<string name="eth_swap_error_pending">Un envío desta carteira aínda non está nun bloque. Fai o intercambio cando estea nun bloque.</string>
 	<string name="eth_swap_error_journal_full">Hai demasiados intercambios aínda abertos. Comproba o seu estado e téntao de novo.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">En que carteira Bitcoin recibir?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Na carteira: escolle unha carteira Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">A taxa de rede de Bitcoin subiu. Obtén un prezo novo.</string>
 	<string name="eth_swap_review_memo">Instrución de intercambio, escrita no depósito</string>
 	<string name="eth_swap_review_btc_fee">Taxa de rede de Bitcoin</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">Lendo a lista de activos de dúas fontes.</string>
 	<string name="eth_swap_assets_ready">Activos que se poden recibir: %1$d</string>
 	<string name="eth_swap_assets_failed">Non se puido ler a lista de activos. Pecha esta pantalla e ábrea de novo para tentalo outra vez.</string>
-	<string name="eth_swap_where_own">A miña carteira</string>
 	<string name="eth_swap_where_outside">Outro enderezo</string>
-	<string name="eth_swap_pick_wallet">Na carteira: escolle unha carteira</string>
 	<string name="eth_swap_no_wallet_shows">Ningunha carteira de aquí amosa este token. Actívao nunha carteira ou usa outro enderezo.</string>
 	<string name="eth_swap_address_hint">Enderezo de recepción en %1$s</string>
 	<string name="eth_swap_address_invalid">Este non é un enderezo de %1$s válido.</string>

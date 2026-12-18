@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">Bytte</string>
 	<string name="eth_swap_from">Du betaler</string>
 	<string name="eth_swap_to">Du mottar</string>
-	<string name="eth_swap_into_wallet">Til lommebok: %1$s</string>
 	<string name="eth_swap_choose_wallet">Hvilken lommebok skal motta?</string>
-	<string name="eth_swap_amount">Beløp</string>
 	<string name="eth_swap_tolerance">Pristoleranse</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Hent pris</string>
 	<string name="eth_swap_same_asset">Velg en annen eiendel å motta.</string>
 	<string name="eth_swap_settings">Innstillinger for bytte</string>
 	<string name="eth_swap_history">Bytter</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">Adressen til mottakerlommeboken er ikke gyldig.</string>
 	<string name="eth_swap_error_pending">En sending fra denne lommeboken er ikke i en blokk ennå. Bytt etter at den er i en blokk.</string>
 	<string name="eth_swap_error_journal_full">For mange bytter er fortsatt åpne. Sjekk statusen deres, og prøv igjen.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Hvilken Bitcoin-lommebok skal motta?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Til lommebok: velg en Bitcoin-lommebok</string>
 	<string name="eth_swap_error_fee_rate">Nettverksgebyret for Bitcoin har gått opp. Hent en ny pris.</string>
 	<string name="eth_swap_review_memo">Bytteinstruksjon, skrevet inn i innskuddet</string>
 	<string name="eth_swap_review_btc_fee">Nettverksgebyr for Bitcoin</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">Leser listen over eiendeler fra to kilder.</string>
 	<string name="eth_swap_assets_ready">Eiendeler som kan mottas: %1$d</string>
 	<string name="eth_swap_assets_failed">Listen over eiendeler kunne ikke leses. Lukk denne skjermen og åpne den igjen for å prøve en gang til.</string>
-	<string name="eth_swap_where_own">Min lommebok</string>
 	<string name="eth_swap_where_outside">En annen adresse</string>
-	<string name="eth_swap_pick_wallet">Til lommebok: velg en lommebok</string>
 	<string name="eth_swap_no_wallet_shows">Ingen lommebok her viser dette tokenet. Slå det på i en lommebok, eller bruk en annen adresse.</string>
 	<string name="eth_swap_address_hint">Mottakeradresse på %1$s</string>
 	<string name="eth_swap_address_invalid">Dette er ikke en gyldig %1$s-adresse.</string>

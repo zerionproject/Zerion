@@ -236,6 +236,15 @@
 
 			</com.google.android.material.textfield.TextInputLayout>
 
+			<TextView
+				android:id="@+id/eth_swap_credential_helper"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:textAlignment="viewStart"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
 			<com.google.android.material.textfield.TextInputLayout
 				android:id="@+id/eth_swap_til_wallet_password"
 				style="@style/Zerion.TextInput.Login.Themed"
@@ -256,6 +265,16 @@
 					android:saveEnabled="false" />
 
 			</com.google.android.material.textfield.TextInputLayout>
+
+			<TextView
+				android:id="@+id/eth_swap_wallet_password_helper"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:textAlignment="viewStart"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				android:visibility="gone" />
 
 			<TextView
 				android:layout_width="match_parent"

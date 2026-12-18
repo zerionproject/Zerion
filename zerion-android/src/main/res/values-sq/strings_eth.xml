@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">Këmbim</string>
 	<string name="eth_swap_from">Paguan</string>
 	<string name="eth_swap_to">Merr</string>
-	<string name="eth_swap_into_wallet">Në portofolin: %1$s</string>
 	<string name="eth_swap_choose_wallet">Në cilin portofol ta marrësh?</string>
-	<string name="eth_swap_amount">Shuma</string>
 	<string name="eth_swap_tolerance">Toleranca e çmimit</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0.5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Merr çmimin</string>
 	<string name="eth_swap_same_asset">Zgjidh një aset tjetër për të marrë.</string>
 	<string name="eth_swap_settings">Cilësimet e këmbimit</string>
 	<string name="eth_swap_history">Këmbimet</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">Adresa e portofolit marrës nuk është e vlefshme.</string>
 	<string name="eth_swap_error_pending">Një dërgim nga ky portofol nuk është ende në një bllok. Bëj këmbimin pasi të jetë në një bllok.</string>
 	<string name="eth_swap_error_journal_full">Shumë këmbime janë ende të hapura. Kontrollo gjendjen e tyre, pastaj provo sërish.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Në cilin portofol Bitcoin ta marrësh?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Në portofolin: zgjidh një portofol Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">Tarifa e rrjetit Bitcoin u rrit. Merr një çmim të ri.</string>
 	<string name="eth_swap_review_memo">Udhëzimi i këmbimit, i shkruar në depozitë</string>
 	<string name="eth_swap_review_btc_fee">Tarifa e rrjetit Bitcoin</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">Po lexohet lista e aseteve nga dy burime.</string>
 	<string name="eth_swap_assets_ready">Asete që mund të merren: %1$d</string>
 	<string name="eth_swap_assets_failed">Lista e aseteve nuk u lexua dot. Mbylle këtë ekran dhe hape sërish për të provuar edhe një herë.</string>
-	<string name="eth_swap_where_own">Portofoli im</string>
 	<string name="eth_swap_where_outside">Adresë tjetër</string>
-	<string name="eth_swap_pick_wallet">Në portofolin: zgjidh një portofol</string>
 	<string name="eth_swap_no_wallet_shows">Asnjë portofol këtu nuk e shfaq këtë token. Aktivizoje në një portofol, ose përdor një adresë tjetër.</string>
 	<string name="eth_swap_address_hint">Adresa marrëse në rrjetin %1$s</string>
 	<string name="eth_swap_address_invalid">Kjo nuk është një adresë e vlefshme e rrjetit %1$s.</string>

@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">Escambi</string>
 	<string name="eth_swap_from">Pagatz</string>
 	<string name="eth_swap_to">Recebètz</string>
-	<string name="eth_swap_into_wallet">Dins la portafuèlha: %1$s</string>
 	<string name="eth_swap_choose_wallet">Recebre dins quina portafuèlha?</string>
-	<string name="eth_swap_amount">Montant</string>
 	<string name="eth_swap_tolerance">Tolerància de prètz</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">Obténer lo prètz</string>
 	<string name="eth_swap_same_asset">Causissètz un autre actiu de recebre.</string>
 	<string name="eth_swap_settings">Paramètres d’escambi</string>
 	<string name="eth_swap_history">Escambis</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">L’adreça de la portafuèlha de recepcion es pas valida.</string>
 	<string name="eth_swap_error_pending">Un mandadís d’aquesta portafuèlha es pas encara dins un blòc. Escambiatz quand serà dins un blòc.</string>
 	<string name="eth_swap_error_journal_full">Tròp d’escambis son encara dobèrts. Verificatz lor estat, puèi tornatz ensajar.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Recebre dins quina portafuèlha Bitcoin?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">Dins la portafuèlha: causissètz una portafuèlha Bitcoin</string>
 	<string name="eth_swap_error_fee_rate">Los frais de ret Bitcoin an aumentat. Obtenètz un prètz novèl.</string>
 	<string name="eth_swap_review_memo">Instruccion d’escambi, escricha dins lo depaus</string>
 	<string name="eth_swap_review_btc_fee">Frais de ret Bitcoin</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">Lectura de la lista dels actius dempuèi doas fonts.</string>
 	<string name="eth_swap_assets_ready">Actius que se pòdon recebre: %1$d</string>
 	<string name="eth_swap_assets_failed">La lista dels actius a pas pogut èsser legida. Tampatz aqueste ecran e tornatz-lo dobrir per ensajar un còp de mai.</string>
-	<string name="eth_swap_where_own">Ma portafuèlha</string>
 	<string name="eth_swap_where_outside">Una autra adreça</string>
-	<string name="eth_swap_pick_wallet">Dins la portafuèlha: causissètz una portafuèlha</string>
 	<string name="eth_swap_no_wallet_shows">Cap de portafuèlha aicí mòstra pas aqueste geton. Activatz-lo dins una portafuèlha, o utilizatz una autra adreça.</string>
 	<string name="eth_swap_address_hint">Adreça de recepcion sus %1$s</string>
 	<string name="eth_swap_address_invalid">Aquò es pas una adreça %1$s valida.</string>

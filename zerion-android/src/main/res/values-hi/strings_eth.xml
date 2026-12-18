@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">स्वैप</string>
 	<string name="eth_swap_from">आप देते हैं</string>
 	<string name="eth_swap_to">आपको मिलता है</string>
-	<string name="eth_swap_into_wallet">इस वॉलेट में: %1$s</string>
 	<string name="eth_swap_choose_wallet">किस वॉलेट में प्राप्त करें?</string>
-	<string name="eth_swap_amount">रकम</string>
 	<string name="eth_swap_tolerance">कीमत में बदलाव की सीमा</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0.5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">कीमत पाएँ</string>
 	<string name="eth_swap_same_asset">प्राप्त करने के लिए कोई दूसरी संपत्ति चुनें।</string>
 	<string name="eth_swap_settings">स्वैप सेटिंग्स</string>
 	<string name="eth_swap_history">स्वैप</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">प्राप्त करने वाले वॉलेट का पता मान्य नहीं है।</string>
 	<string name="eth_swap_error_pending">इस वॉलेट का एक भुगतान अभी किसी ब्लॉक में नहीं है। उसके ब्लॉक में आने के बाद स्वैप करें।</string>
 	<string name="eth_swap_error_journal_full">बहुत ज़्यादा स्वैप अभी भी खुले हैं। उनकी स्थिति जाँचें, उसके बाद फिर से कोशिश करें।</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">किस Bitcoin वॉलेट में प्राप्त करें?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">इस वॉलेट में: कोई Bitcoin वॉलेट चुनें</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin नेटवर्क फ़ीस बढ़ गई है। नई कीमत पाएँ।</string>
 	<string name="eth_swap_review_memo">स्वैप निर्देश, जमा में लिखा गया</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin नेटवर्क फ़ीस</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">संपत्तियों की सूची दो स्रोतों से पढ़ी जा रही है।</string>
 	<string name="eth_swap_assets_ready">प्राप्त की जा सकने वाली संपत्तियाँ: %1$d</string>
 	<string name="eth_swap_assets_failed">संपत्तियों की सूची पढ़ी नहीं जा सकी। फिर से कोशिश करने के लिए यह स्क्रीन बंद करें और दोबारा खोलें।</string>
-	<string name="eth_swap_where_own">मेरा वॉलेट</string>
 	<string name="eth_swap_where_outside">कोई दूसरा पता</string>
-	<string name="eth_swap_pick_wallet">इस वॉलेट में: कोई वॉलेट चुनें</string>
 	<string name="eth_swap_no_wallet_shows">यहाँ कोई भी वॉलेट यह टोकन नहीं दिखाता। इसे किसी वॉलेट में चालू करें, या कोई दूसरा पता इस्तेमाल करें।</string>
 	<string name="eth_swap_address_hint">%1$s पर प्राप्त करने वाला पता</string>
 	<string name="eth_swap_address_invalid">यह एक मान्य %1$s पता नहीं है।</string>

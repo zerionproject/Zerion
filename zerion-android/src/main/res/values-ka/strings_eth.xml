@@ -233,15 +233,12 @@
 	<string name="eth_swap_title">გაცვლა</string>
 	<string name="eth_swap_from">იხდით</string>
 	<string name="eth_swap_to">იღებთ</string>
-	<string name="eth_swap_into_wallet">საფულეში: %1$s</string>
 	<string name="eth_swap_choose_wallet">რომელ საფულეში მიიღოთ?</string>
-	<string name="eth_swap_amount">თანხა</string>
 	<string name="eth_swap_tolerance">ფასის დაშვება</string>
 	<string name="eth_swap_tolerance_50" formatted="false">0,5%</string>
 	<string name="eth_swap_tolerance_100" formatted="false">1%</string>
 	<string name="eth_swap_tolerance_200" formatted="false">2%</string>
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
-	<string name="eth_swap_get_price">ფასის მიღება</string>
 	<string name="eth_swap_same_asset">მისაღებად აირჩიეთ სხვა აქტივი.</string>
 	<string name="eth_swap_settings">გაცვლის პარამეტრები</string>
 	<string name="eth_swap_history">გაცვლები</string>
@@ -314,9 +311,7 @@
 	<string name="eth_swap_error_destination">მიმღები საფულის მისამართი არასწორია.</string>
 	<string name="eth_swap_error_pending">ამ საფულიდან ერთი გაგზავნა ჯერ ბლოკში არ არის. გაცვალეთ მას შემდეგ, რაც ის ბლოკში მოხვდება.</string>
 	<string name="eth_swap_error_journal_full">ძალიან ბევრი გაცვლა ჯერ კიდევ ღიაა. შეამოწმეთ მათი სტატუსი და სცადეთ ხელახლა.</string>
-	<string name="eth_symbol_btc">BTC</string>
 	<string name="eth_swap_choose_bitcoin_wallet">Bitcoin-ის რომელ საფულეში მიიღოთ?</string>
-	<string name="eth_swap_pick_bitcoin_wallet">საფულეში: აირჩიეთ Bitcoin-ის საფულე</string>
 	<string name="eth_swap_error_fee_rate">Bitcoin-ის ქსელის საკომისიო გაიზარდა. მიიღეთ ახალი ფასი.</string>
 	<string name="eth_swap_review_memo">გაცვლის ინსტრუქცია, ჩაწერილი შენატანში</string>
 	<string name="eth_swap_review_btc_fee">Bitcoin-ის ქსელის საკომისიო</string>
@@ -339,9 +334,7 @@
 	<string name="eth_swap_assets_loading">აქტივების სია იკითხება ორი წყაროდან.</string>
 	<string name="eth_swap_assets_ready">აქტივები, რომელთა მიღებაც შეიძლება: %1$d</string>
 	<string name="eth_swap_assets_failed">აქტივების სიის წაკითხვა ვერ მოხერხდა. დახურეთ ეს ეკრანი და ხელახლა გახსენით, რომ კიდევ ერთხელ სცადოთ.</string>
-	<string name="eth_swap_where_own">ჩემი საფულე</string>
 	<string name="eth_swap_where_outside">სხვა მისამართი</string>
-	<string name="eth_swap_pick_wallet">საფულეში: აირჩიეთ საფულე</string>
 	<string name="eth_swap_no_wallet_shows">აქ არცერთი საფულე არ აჩვენებს ამ ტოკენს. ჩართეთ ის რომელიმე საფულეში ან გამოიყენეთ სხვა მისამართი.</string>
 	<string name="eth_swap_address_hint">%1$s-ის მიმღები მისამართი</string>
 	<string name="eth_swap_address_invalid">ეს არ არის %1$s-ის სწორი მისამართი.</string>

@@ -132,7 +132,7 @@ public class WalletTxListTest {
 		List<String> opened = new ArrayList<>();
 		WalletTxList.render(a, box, Collections.singletonList(
 				btc(a, A, 800000, 5000, opened)));
-		assertEquals(Arrays.asList(WalletTxList.TAG_HISTORY_HEADING,
+		assertEquals(Collections.singletonList(
 				WalletTxList.TAG_HISTORY_ROW), tags(box));
 		WalletTxList.render(a, box, Collections.singletonList(
 				btc(a, B, 0, 5000, opened)));
@@ -169,9 +169,8 @@ public class WalletTxListTest {
 		WalletTxList.render(a, box, Arrays.asList(
 				btc(a, A, 800001, 5000, opened),
 				btc(a, B, 800002, 7000, opened)));
-		assertEquals(Arrays.asList(WalletTxList.TAG_HISTORY_HEADING,
-				WalletTxList.TAG_HISTORY_ROW, WalletTxList.TAG_HISTORY_ROW),
-				tags(box));
+		assertEquals(Arrays.asList(WalletTxList.TAG_HISTORY_ROW,
+				WalletTxList.TAG_HISTORY_ROW), tags(box));
 	}
 
 	@Test
