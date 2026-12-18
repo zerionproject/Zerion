@@ -40,6 +40,7 @@ final class WalletScreensRig {
 	private static final Map<Class<?>, Supplier<? extends ViewModel>> MODELS =
 			new HashMap<>();
 	private static final List<ViewModel> BUILT = new ArrayList<>();
+	private static final List<String> STUBS = new ArrayList<>();
 
 	private WalletScreensRig() {
 	}
@@ -47,6 +48,11 @@ final class WalletScreensRig {
 	static void reset() {
 		MODELS.clear();
 		BUILT.clear();
+		STUBS.clear();
+	}
+
+	static void stub(String tag) {
+		STUBS.add(tag);
 	}
 
 	static <T extends ViewModel> void model(Class<T> type,
@@ -97,6 +103,11 @@ final class WalletScreensRig {
 					FACTORY;
 			return null;
 		}).when(c).inject(any(XmrWalletDetailFragment.class));
+		doAnswer(inv -> {
+			((XmrRecoveryPhraseFragment) inv.getArgument(0)).viewModelFactory =
+					FACTORY;
+			return null;
+		}).when(c).inject(any(XmrRecoveryPhraseFragment.class));
 		return c;
 	}
 
@@ -105,6 +116,29 @@ final class WalletScreensRig {
 		@Override
 		public String getUniqueTag() {
 			return "WalletScreensRig.Base";
+		}
+
+		@Override
+		public View onCreateView(android.view.LayoutInflater inflater,
+				@Nullable android.view.ViewGroup container,
+				@Nullable Bundle state) {
+			return new View(requireContext());
+		}
+	}
+
+	public static class Stub extends BaseFragment {
+
+		static Stub of(String tag) {
+			Stub s = new Stub();
+			Bundle b = new Bundle();
+			b.putString("tag", tag);
+			s.setArguments(b);
+			return s;
+		}
+
+		@Override
+		public String getUniqueTag() {
+			return requireArguments().getString("tag", "");
 		}
 
 		@Override
@@ -151,9 +185,10 @@ final class WalletScreensRig {
 					Lifecycle.State.STARTED)) {
 				return;
 			}
-			pushed.add(f.getUniqueTag());
-			UiUtils.showFragment(getSupportFragmentManager(), f,
-					f.getUniqueTag());
+			String tag = f.getUniqueTag();
+			pushed.add(tag);
+			UiUtils.showFragment(getSupportFragmentManager(),
+					STUBS.contains(tag) ? Stub.of(tag) : f, tag);
 		}
 
 		@Override

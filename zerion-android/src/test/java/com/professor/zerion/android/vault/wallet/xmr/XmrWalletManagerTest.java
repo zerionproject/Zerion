@@ -2345,6 +2345,158 @@ public class XmrWalletManagerTest {
 		}
 	}
 
+	@Nullable
+	private static String announcedOpen(XmrWalletManager m) {
+		Event<String> ev = m.getSessionOpened().getValue();
+		return ev == null ? null : ev.getIfNotHandled();
+	}
+
+	@Test(timeout = 90_000)
+	public void aRelayedSendAnnouncesNoOpen() throws Exception {
+		try (Live live = new Live()) {
+			FakeMoneroEngine.FakePrepared p = live.reachReview();
+			assertEquals("the open the list asked for is announced once",
+					live.id, announcedOpen(live.m));
+			FakeMoneroEngine.FakeSession firstView =
+					engine.lastBackgroundOpened;
+			live.m.confirmSend("pass".toCharArray());
+			awaitTrue(() -> live.kind() == XmrSendUiState.Kind.SUCCESS,
+					AWAIT_MS);
+			assertEquals(1, p.commits);
+			assertTrue("the view was opened again after the relay",
+					engine.lastBackgroundOpened != firstView);
+			assertTrue(live.m.isSessionValid());
+			assertNull("a relayed send announces no open",
+					announcedOpen(live.m));
+		}
+	}
+
+	@Test(timeout = 90_000)
+	public void aCancelledSendAnnouncesNoOpen() throws Exception {
+		try (Live live = new Live()) {
+			live.reachReview();
+			assertEquals(live.id, announcedOpen(live.m));
+			FakeMoneroEngine.FakeSession firstView =
+					engine.lastBackgroundOpened;
+			java.util.concurrent.CountDownLatch read =
+					new java.util.concurrent.CountDownLatch(1);
+			Runnable[] hook = new Runnable[1];
+			hook[0] = () -> {
+				if (engine.lastBackgroundOpened != firstView) {
+					read.countDown();
+				} else {
+					engine.onBackgroundHistory = hook[0];
+				}
+			};
+			engine.onBackgroundHistory = hook[0];
+			live.m.cancelSend();
+			awaitTrue(() -> live.kind() == XmrSendUiState.Kind.CANCELLED,
+					AWAIT_MS);
+			assertTrue("the view was opened again after the cancel",
+					read.await(AWAIT_MS,
+							java.util.concurrent.TimeUnit.MILLISECONDS));
+			assertTrue(live.m.isSessionValid());
+			assertNull("a cancelled send announces no open",
+					announcedOpen(live.m));
+		}
+	}
+
+	@Test
+	public void closingTheSessionForgetsTheAnnouncedOpen() {
+		String id = builtWallet();
+		mgr.openWallet(id, "pass".toCharArray());
+		assertNotNull(mgr.getSessionOpened().getValue());
+		mgr.closeSession();
+		assertNull("nothing is left to open after the close",
+				mgr.getSessionOpened().getValue());
+		assertFalse(mgr.walletOpen(id));
+	}
+
+	@Test
+	public void aVaultLockForgetsTheAnnouncedOpen() {
+		String id = builtWallet();
+		mgr.openWallet(id, "pass".toCharArray());
+		assertNotNull(mgr.getSessionOpened().getValue());
+		assertTrue(mgr.walletOpen(id));
+		vault.fireLock();
+		assertNull("nothing is left to open after the lock",
+				mgr.getSessionOpened().getValue());
+		vault.unlocked = true;
+		assertFalse(mgr.walletOpen(id));
+	}
+
+	@Test
+	public void closingTheMoneroSectionForgetsTheAnnouncedOpen() {
+		openSectionGuard();
+		mgr.bindToSection();
+		try {
+			String id = builtWallet();
+			mgr.openWallet(id, "pass".toCharArray());
+			assertNotNull(mgr.getSessionOpened().getValue());
+			MoneroSectionGuard.close();
+			assertNull(mgr.getSessionOpened().getValue());
+			assertFalse(mgr.walletOpen(id));
+		} finally {
+			MoneroSectionGuard.onClose(null);
+			MoneroSectionGuard.close();
+		}
+	}
+
+	@Test
+	public void receiveNeedsTheWalletToBeOpen() {
+		String id = openedForReceive();
+		mgr.showReceiveAddress(id);
+		assertNotNull(shownAddress());
+		mgr.loadReceiveList(id);
+		List<XmrReceiveAddress> listed = mgr.getReceiveList().getValue();
+		assertNotNull(listed);
+		assertFalse(listed.isEmpty());
+
+		mgr.showReceiveAddress("A");
+		assertNull("another wallet than the open one shows no address",
+				shownAddress());
+
+		mgr.closeSession();
+		assertFalse(mgr.walletOpen(id));
+		mgr.showReceiveAddress(id);
+		assertNull("a closed wallet shows no address", shownAddress());
+		mgr.newReceiveAddress(id);
+		assertNull("a closed wallet issues no address", shownAddress());
+		mgr.loadReceiveList(id);
+		List<XmrReceiveAddress> after = mgr.getReceiveList().getValue();
+		assertTrue("a closed wallet lists no addresses",
+				after == null || after.isEmpty());
+		boolean[] saved = {true};
+		mgr.saveReceiveLabel(id, 1, "Ferry fund", ok -> saved[0] = ok);
+		assertFalse("a closed wallet takes no label", saved[0]);
+		mgr.setReceiveLabel(id, 1, "Ferry fund");
+		String settings = store.readSettings();
+		assertFalse(settings != null && settings.contains("Ferry fund"));
+		assertNull(lastError());
+	}
+
+	@Test
+	public void receiveIsRefusedAfterALockUntilTheWalletIsOpenedAgain() {
+		String id = openedForReceive();
+		mgr.showReceiveAddress(id);
+		XmrReceiveAddress first = shownAddress();
+		assertNotNull(first);
+		vault.fireLock();
+		vault.unlocked = true;
+		mgr.showReceiveAddress(id);
+		assertNull("the address is not shown after a lock", shownAddress());
+		mgr.loadReceiveList(id);
+		List<XmrReceiveAddress> after = mgr.getReceiveList().getValue();
+		assertTrue(after == null || after.isEmpty());
+
+		mgr.openWallet(id, "pass".toCharArray());
+		assertTrue(mgr.walletOpen(id));
+		mgr.showReceiveAddress(id);
+		XmrReceiveAddress again = shownAddress();
+		assertNotNull("the wallet opened again shows its address", again);
+		assertEquals(first.address, again.address);
+	}
+
 	private static final class FakeVaultGate implements VaultGate {
 		boolean unlocked = true;
 		long generation = 5;

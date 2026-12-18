@@ -134,9 +134,30 @@ public class XmrWalletFragment extends BaseFragment {
 		return unlockScreen != null && unlockScreen.isShowing();
 	}
 
+	private final WalletOpenRequest openRequest = new WalletOpenRequest();
+
 	private void dismissUnlockScreen() {
-		if (unlockScreen != null) unlockScreen.dismiss();
+		openRequest.drop();
+		WalletPasswordScreen s = unlockScreen;
 		unlockScreen = null;
+		if (s != null) s.dismiss();
+	}
+
+	@androidx.annotation.VisibleForTesting
+	@Nullable
+	WalletPasswordScreen unlockScreen() {
+		return unlockScreen;
+	}
+
+	@Nullable
+	private WalletRecord record(String id) {
+		List<WalletRecord> ws = viewModel.getWallets().getValue();
+		if (ws != null) {
+			for (WalletRecord w : ws) {
+				if (w.id.equals(id)) return w;
+			}
+		}
+		return null;
 	}
 
 	private void showListSettings() {
@@ -168,6 +189,7 @@ public class XmrWalletFragment extends BaseFragment {
 				if (unlockScreenShowing()) {
 					unlockScreen.error(messageFor(e));
 				} else {
+					openRequest.drop();
 					toast(messageFor(e));
 				}
 			}
@@ -176,8 +198,16 @@ public class XmrWalletFragment extends BaseFragment {
 			String id = ev == null ? null : ev.getIfNotHandled();
 			if (id != null) {
 				dismissOpening();
+				WalletRecord w = record(id);
+				boolean shows = openRequest.takes(id, w != null,
+						w != null && w.hasPassword, unlockScreenShowing(),
+						viewModel.walletOpen(id));
 				dismissUnlockScreen();
-				openDetail(id);
+				if (shows) {
+					openDetail(id);
+				} else {
+					viewModel.closeSession();
+				}
 			}
 		});
 		viewModel.getSeedReveal().observe(getViewLifecycleOwner(), ev -> {
@@ -413,6 +443,8 @@ public class XmrWalletFragment extends BaseFragment {
 		if (needsPw) {
 			showUnlockDialog(w);
 		} else {
+			dismissUnlockScreen();
+			openRequest.ask(w.id, false);
 			showOpening();
 			viewModel.openWalletForView(w.id);
 		}
@@ -420,12 +452,20 @@ public class XmrWalletFragment extends BaseFragment {
 
 	private void showUnlockDialog(WalletRecord w) {
 		dismissUnlockScreen();
-		unlockScreen = WalletPasswordScreen.forWallet(requireContext(),
+		WalletPasswordScreen screen =
+				WalletPasswordScreen.forWallet(requireContext(),
 				com.professor.zerion.android.vault.wallet.WalletCoin.XMR,
 				w.name, w.name, getString(R.string.uw_wallet_open_subtitle),
-				R.string.uw_wallet_open)
-				.onSubmit(entry -> viewModel.openWallet(w.id, entry.password))
-				.show();
+				R.string.uw_wallet_open);
+		screen.onClose(() -> {
+			if (unlockScreen == screen) {
+				unlockScreen = null;
+				openRequest.promptClosed(w.id);
+			}
+		}).onSubmit(entry -> viewModel.openWallet(w.id, entry.password));
+		openRequest.ask(w.id, true);
+		unlockScreen = screen;
+		screen.show();
 	}
 
 	private void confirmDelete(WalletRecord w) {
