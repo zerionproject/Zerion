@@ -48,6 +48,7 @@ import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthBalances;
 import com.professor.zerion.android.vault.wallet.eth.EthJournal;
 import com.professor.zerion.android.vault.wallet.eth.EthPoisonGuard;
+import com.professor.zerion.android.vault.wallet.eth.EthPrice;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
 import com.professor.zerion.android.vault.wallet.eth.EthTokens;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
@@ -122,6 +123,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private String formPasted;
 	@Nullable
 	private String reviewPasted;
+	@Nullable
+	private String reviewFiat;
+	@Nullable
+	private EthSendAmount sendAmount;
 	private int viewGeneration;
 	private final List<Dialog> trackedDialogs = new ArrayList<>();
 	private final Map<WalletBalanceCache.Asset, Consumer<Boolean>> tokenSwitches =
@@ -317,8 +322,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 		trackedDialogs.clear();
 		txScreens.forget();
 		sendScreen = null;
+		sendAmount = null;
 		formPasted = null;
 		reviewPasted = null;
+		reviewFiat = null;
 		closeSwapReview();
 		if (bitcoinGate != null) bitcoinGate.dismiss();
 		bitcoinPending = null;
@@ -419,6 +426,24 @@ public class EthWalletDetailFragment extends BaseFragment {
 		viewModel.getFiat().observe(getViewLifecycleOwner(), f -> {
 			fiat = f;
 			renderBalances(viewModel.getBalances().getValue());
+			EthSendAmount s = sendAmount;
+			if (s != null) s.fiat(f);
+			EthSwapScreens.Form form = swapForm;
+			if (form != null) form.prices(swapPrices());
+		});
+		viewModel.getBalances().observe(getViewLifecycleOwner(), b -> {
+			EthSendAmount s = sendAmount;
+			if (s != null) s.balances(b);
+		});
+		viewModel.getMax().observe(getViewLifecycleOwner(), ev -> {
+			EthViewModel.Max m = ev == null ? null : ev.getIfNotHandled();
+			if (m == null || !m.walletId.equals(walletId) || !walletOpen()) {
+				return;
+			}
+			EthSendAmount s = sendAmount;
+			if (s != null) s.maxResult(m);
+			EthSwapScreens.Form form = swapForm;
+			if (form != null) form.maxResult(m.request, m.amount, m.message);
 		});
 		viewModel.getUpdating().observe(getViewLifecycleOwner(), u -> {
 			updating = u != null && u;
@@ -718,6 +743,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 			return f == null || !f.shown ? null
 					: EthSwapScreens.value(f.rates, f.currency, asset, atomic);
 		});
+		screen.prices(swapPrices());
+		screen.maxEth(() -> walletOpen()
+				? viewModel.max(walletId, null, true, true)
+				: EthSwapScreens.NO_REQUEST);
 		swapForm = screen;
 		screen.dialog.setOnDismissListener(d -> {
 			screen.forget();
@@ -725,6 +754,31 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 		track(screen.dialog).show();
 		screen.asked(swapModel.loadDestinations(walletId));
+	}
+
+	@Nullable
+	private EthSwapScreens.Prices swapPrices() {
+		return swapPrices(fiat);
+	}
+
+	@Nullable
+	static EthSwapScreens.Prices swapPrices(@Nullable EthViewModel.Fiat f) {
+		if (f == null || !f.shown || f.rates == null) return null;
+		EthPrice.Rates rates = f.rates;
+		String currency = f.currency;
+		return new EthSwapScreens.Prices() {
+			@Nullable
+			@Override
+			public java.math.BigDecimal price(ThorAsset asset) {
+				WalletBalanceCache.Asset a = asset.ethAsset;
+				return a == null ? null : rates.get(a, currency);
+			}
+
+			@Override
+			public String currency() {
+				return currency;
+			}
+		};
 	}
 
 	private void launchSwapScanner(SwapChain chain) {
@@ -1200,11 +1254,17 @@ public class EthWalletDetailFragment extends BaseFragment {
 				R.string.eth_asset_name);
 		MaterialButtonToggleGroup assets = form.findViewById(R.id.eth_asset_group);
 		MaterialButtonToggleGroup speed = form.findViewById(R.id.eth_speed_group);
-		TextView available = form.findViewById(R.id.eth_send_available);
 		TextInputLayout addressLayout = form.findViewById(R.id.eth_til_address);
 		TextInputEditText address = form.findViewById(R.id.eth_send_address);
 		TextInputLayout amountLayout = form.findViewById(R.id.eth_til_amount);
-		TextInputEditText amount = form.findViewById(R.id.eth_send_amount);
+		EthSendAmount amountRow = new EthSendAmount(form,
+				(to, fast) -> viewModel.max(walletId, to, fast, false),
+				() -> address.getText() == null ? ""
+						: address.getText().toString(),
+				() -> speed.getCheckedButtonId() == R.id.eth_speed_fast);
+		sendAmount = amountRow;
+		amountRow.fiat(fiat);
+		amountRow.balances(viewModel.getBalances().getValue());
 		View tokenGas = form.findViewById(R.id.eth_send_gas_note);
 		List<WalletBalanceCache.Asset> shown = shownAssets();
 		form.findViewById(R.id.eth_asset_dai).setVisibility(
@@ -1217,14 +1277,15 @@ public class EthWalletDetailFragment extends BaseFragment {
 		speed.check(R.id.eth_speed_normal);
 		Runnable showAsset = () -> {
 			WalletBalanceCache.Asset a = assetFor(assets.getCheckedButtonId());
-			available.setText(availableText(requireContext(), a,
-					viewModel.getBalances().getValue()));
 			tokenGas.setVisibility(a == WalletBalanceCache.Asset.ETH ? View.GONE
 					: View.VISIBLE);
-			amountLayout.setSuffixText(a.symbol);
+			amountRow.asset(a);
 		};
 		assets.addOnButtonCheckedListener((g, id, checked) -> {
 			if (checked) showAsset.run();
+		});
+		speed.addOnButtonCheckedListener((g, id, checked) -> {
+			if (checked) amountRow.speedChanged();
 		});
 		showAsset.run();
 		addressLayout.setEndIconOnClickListener(x -> launchScanner());
@@ -1254,8 +1315,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 				addressLayout.setError(getString(R.string.eth_error_malformed));
 				return;
 			}
-			BigInteger value = parseAmount(a, amount.getText() == null ? ""
-					: amount.getText().toString());
+			BigInteger value = amountRow.amount();
 			if (value == null) {
 				amountLayout.setError(getString(R.string.eth_error_amount));
 				return;
@@ -1264,6 +1324,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 			if (reviewBusy()) return;
 			reviewPending = true;
 			reviewPasted = formPasted;
+			reviewFiat = amountRow.typedFiat();
 			viewModel.prepare(walletId, new EthWallet.SendRequest(a, to, value,
 					false, false, null,
 					speed.getCheckedButtonId() == R.id.eth_speed_fast),
@@ -1272,8 +1333,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 		screen.dialog.setOnDismissListener(d -> {
 			if (sendScreen == screen) {
 				sendScreen = null;
+				sendAmount = null;
 				formPasted = null;
 				reviewPasted = null;
+				reviewFiat = null;
 			}
 		});
 		track(screen.dialog).show();
@@ -1350,11 +1413,13 @@ public class EthWalletDetailFragment extends BaseFragment {
 			return;
 		}
 		String pastedNow = fromForm ? reviewPasted : null;
+		String fiatNow = fromForm ? reviewFiat : null;
 		reviewPasted = null;
+		reviewFiat = null;
 		EthSendReviewDialog[] self = new EthSendReviewDialog[1];
 		EthSendReviewDialog made = EthSendReviewDialog.open(requireContext(),
 				plan, walletName, hasPassword, viewModel.credentialIsPin(),
-				pastedNow,
+				pastedNow, fiatNow,
 				this::clipboardText, new EthSendReviewDialog.Host() {
 					@Override
 					public void authorize(char[] credential,

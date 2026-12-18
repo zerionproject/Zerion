@@ -62,15 +62,6 @@
 
 			</com.google.android.material.button.MaterialButtonToggleGroup>
 
-			<TextView
-				android:id="@+id/eth_send_available"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="6dp"
-				android:accessibilityLiveRegion="polite"
-				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-				android:textColor="?attr/zerionColorOnSurfaceMuted" />
-
 			<com.google.android.material.textfield.TextInputLayout
 				android:id="@+id/eth_til_address"
 				style="@style/Zerion.TextInput.Login.Themed"
@@ -141,6 +132,8 @@
 					android:textAppearance="@style/TextAppearance.Zerion.Vault.Figure" />
 
 			</com.google.android.material.textfield.TextInputLayout>
+
+			<include layout="@layout/amt_row" />
 
 			<TextView
 				style="@style/Zerion.Vault.Kicker"

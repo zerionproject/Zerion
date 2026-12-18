@@ -702,6 +702,59 @@ public final class EthWallet {
 				fees.baseFee);
 	}
 
+	public synchronized BigInteger maxEth(@Nullable String destination,
+			boolean fast, boolean swap) throws EthWalletException {
+		EthJournal journal = usableJournal();
+		requireMainnet();
+		EthChainSource.Fees fees = fees();
+		BigInteger tip = swap || fast ? fees.fastTip : fees.normalTip;
+		BigInteger maxFee = fees.baseFee.shiftLeft(1).add(tip);
+		checkFeeCaps(tip, maxFee);
+		if (EthSendPlan.GAS_PLAIN.multiply(maxFee)
+				.compareTo(EthSendPlan.TX_FEE_CAP) > 0) {
+			throw fail(EthWalletException.Reason.FEE_TOO_HIGH);
+		}
+		BigInteger gas = swap ? EthSendPlan.GAS_ROUTER_CAP
+				: contractDestination(destination)
+				? EthSendPlan.GAS_ETH_CONTRACT_CAP : EthSendPlan.GAS_PLAIN;
+		BigInteger reserve = gas.multiply(maxFee).min(EthSendPlan.TX_FEE_CAP);
+		BigInteger eth;
+		try {
+			BigInteger head = source.head();
+			eth = source.balance(own, head).subtract(pendingEth(journal));
+		} catch (EthSourceException e) {
+			throw sourceFailure(e);
+		}
+		BigInteger amount = eth.subtract(reserve);
+		if (amount.signum() <= 0) {
+			throw fail(EthWalletException.Reason.INSUFFICIENT_FUNDS);
+		}
+		return amount;
+	}
+
+	private boolean contractDestination(@Nullable String destination)
+			throws EthWalletException {
+		EthAddress a = destination == null ? null
+				: EthAddress.tryParse(destination.trim());
+		if (a == null) return false;
+		try {
+			return source.code(a).length > 0;
+		} catch (EthSourceException e) {
+			throw sourceFailure(e);
+		}
+	}
+
+	private static BigInteger pendingEth(EthJournal journal) {
+		Map<BigInteger, BigInteger> ethOut = new HashMap<>();
+		for (EthJournal.Record r : journal.records()) {
+			if (!r.state.unmined()) continue;
+			ethOut.merge(r.nonce, r.value.add(r.feeCap), BigInteger::max);
+		}
+		BigInteger pending = BigInteger.ZERO;
+		for (BigInteger v : ethOut.values()) pending = pending.add(v);
+		return pending;
+	}
+
 	public synchronized byte[] code(EthAddress address)
 			throws EthWalletException {
 		requireMainnet();

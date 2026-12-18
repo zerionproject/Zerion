@@ -718,6 +718,11 @@ public final class EthWalletManager {
 		return plan;
 	}
 
+	public BigInteger maxEth(String walletId, @Nullable String destination,
+			boolean fast, boolean swap) throws EthWalletException {
+		return wallet(walletId).maxEth(destination, fast, swap);
+	}
+
 	public EthAddress storedAddress(String walletId) throws Exception {
 		requireSection();
 		record(walletId);

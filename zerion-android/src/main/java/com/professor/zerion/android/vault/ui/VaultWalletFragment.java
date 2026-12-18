@@ -2883,6 +2883,23 @@ public class VaultWalletFragment extends BaseFragment {
 				});
 		screen.values((asset, sat) -> fiatShown
 				? EthSwapScreens.value(rates, fiatCurrency, sat) : null);
+		java.math.BigDecimal btcPrice = fiatShown
+				? AmountRow.price(fiatPrice()) : null;
+		String btcCurrency = fiatCurrency;
+		screen.prices(btcPrice == null ? null : new EthSwapScreens.Prices() {
+			@Nullable
+			@Override
+			public java.math.BigDecimal price(
+					com.professor.zerion.android.vault.wallet.swap.ThorAsset a) {
+				return a == com.professor.zerion.android.vault.wallet.swap
+						.ThorAsset.BTC ? btcPrice : null;
+			}
+
+			@Override
+			public String currency() {
+				return btcCurrency;
+			}
+		});
 		swapForm = screen;
 		screen.dialog.setOnDismissListener(d -> {
 			screen.forget();

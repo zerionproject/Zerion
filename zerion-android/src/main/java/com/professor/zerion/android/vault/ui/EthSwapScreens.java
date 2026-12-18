@@ -111,6 +111,17 @@ final class EthSwapScreens {
 		BigInteger of(ThorAsset asset);
 	}
 
+	interface Prices {
+		@Nullable
+		BigDecimal price(ThorAsset asset);
+
+		String currency();
+	}
+
+	interface MaxAsk {
+		long ask();
+	}
+
 	static final class Choice {
 
 		final String id;
@@ -186,6 +197,20 @@ final class EthSwapScreens {
 
 		void values(@Nullable Valuer valuer) {
 			payer.values(valuer);
+		}
+
+		void prices(@Nullable Prices prices) {
+			payer.prices(prices);
+			receiver.prices(prices);
+		}
+
+		void maxEth(@Nullable MaxAsk ask) {
+			payer.maxEth(ask);
+		}
+
+		void maxResult(long request, @Nullable BigInteger amount,
+				@StringRes int message) {
+			payer.maxResult(request, amount, message);
 		}
 
 		boolean walletChecked(EthSwapViewModel.WalletCheck result) {
@@ -393,17 +418,23 @@ final class EthSwapScreens {
 		private final Balances balances;
 		private final EditText amount;
 		private final TextView error;
-		private final TextView value;
-		private final TextView available;
-		private final MaterialButton max;
+		private final TextView unit;
+		private final AmountRow row;
 		private final MaterialButton toleranceLine;
 		private final View pill;
 		private final TextView badge;
 		private final TextView code;
 		private ThorAsset asset;
+		private AmountRow.Units units;
 		private int bps = ThorSwapService.DEFAULT_TOLERANCE;
 		@Nullable
 		private Valuer valuer;
+		@Nullable
+		private Prices prices;
+		@Nullable
+		private MaxAsk maxAsk;
+		private long maxRequest = NO_REQUEST;
+		private boolean filling;
 		private Runnable changed = () -> {
 		};
 		private Runnable assetChanged = () -> {
@@ -417,11 +448,10 @@ final class EthSwapScreens {
 			this.assets = new ArrayList<>(assets);
 			this.balances = balances;
 			this.asset = assets.get(0);
+			this.units = units(asset);
 			amount = form.findViewById(R.id.eth_swap_amount);
 			error = form.findViewById(R.id.eth_swap_amount_error);
-			value = form.findViewById(R.id.eth_swap_pay_value);
-			available = form.findViewById(R.id.eth_swap_available);
-			max = form.findViewById(R.id.eth_swap_max);
+			unit = form.findViewById(R.id.eth_swap_amount_unit);
 			toleranceLine = form.findViewById(R.id.eth_swap_tolerance_line);
 			pill = form.findViewById(R.id.eth_swap_from_asset);
 			badge = form.findViewById(R.id.eth_swap_from_badge);
@@ -435,16 +465,41 @@ final class EthSwapScreens {
 				pill.setClickable(false);
 				pill.setFocusable(false);
 			}
-			max.setOnClickListener(v -> fillMax());
+			row = AmountRow.bind(form.findViewById(R.id.eth_swap_pay_card),
+					new AmountRow.Actions() {
+						@Override
+						public void percent(int percent) {
+							fillPercent(percent);
+						}
+
+						@Override
+						public void max() {
+							fillMax();
+						}
+
+						@Override
+						public void switched() {
+							switchUnit();
+						}
+					});
 			toleranceLine.setOnClickListener(v -> options());
 			form.findViewById(R.id.eth_swap_options)
 					.setOnClickListener(v -> options());
 			amount.addTextChangedListener(after(() -> {
 				error.setVisibility(View.GONE);
+				if (!filling) {
+					maxRequest = NO_REQUEST;
+					row.note(null);
+				}
 				renderValue();
 				changed.run();
 			}));
 			render();
+		}
+
+		private static AmountRow.Units units(ThorAsset a) {
+			return new AmountRow.Units(a.decimals, Math.min(a.decimals,
+					ThorAsset.THOR_DECIMALS));
 		}
 
 		ThorAsset asset() {
@@ -463,6 +518,15 @@ final class EthSwapScreens {
 			return text(amount);
 		}
 
+		@Nullable
+		BigInteger amount() {
+			return units.atomic(entered());
+		}
+
+		boolean fiatTyped() {
+			return units.fiat();
+		}
+
 		boolean hasAmount() {
 			return !entered().trim().isEmpty();
 		}
@@ -477,6 +541,33 @@ final class EthSwapScreens {
 			renderValue();
 		}
 
+		void prices(@Nullable Prices next) {
+			prices = next;
+			price();
+			renderValue();
+		}
+
+		void maxEth(@Nullable MaxAsk ask) {
+			maxAsk = ask;
+			render();
+		}
+
+		void maxResult(long request, @Nullable BigInteger most,
+				@StringRes int message) {
+			if (request != maxRequest) return;
+			maxRequest = NO_REQUEST;
+			if (most == null || asset != ThorAsset.ETH) {
+				row.note(message == 0 ? null : ctx.getString(
+						R.string.amt_max_failed, ctx.getString(message)));
+				render();
+				return;
+			}
+			BigInteger shown = asset.roundDown(most);
+			row.note(null);
+			if (shown.signum() > 0) fillCoin(shown);
+			render();
+		}
+
 		void refuse(@StringRes int message) {
 			error.setText(message);
 			error.setVisibility(View.VISIBLE);
@@ -489,6 +580,10 @@ final class EthSwapScreens {
 		void select(ThorAsset next) {
 			if (!assets.contains(next)) return;
 			asset = next;
+			units = units(next);
+			maxRequest = NO_REQUEST;
+			row.note(null);
+			price();
 			error.setVisibility(View.GONE);
 			render();
 			assetChanged.run();
@@ -506,11 +601,59 @@ final class EthSwapScreens {
 					? have : null;
 		}
 
+		private void price() {
+			Prices p = prices;
+			units.price(p == null ? null : p.price(asset),
+					p == null ? "" : p.currency());
+		}
+
+		private void fillCoin(BigInteger atomic) {
+			filling = true;
+			try {
+				units.coin();
+				AmountRow.fill(amount, AmountRow.coinText(atomic,
+						asset.decimals));
+			} finally {
+				filling = false;
+			}
+		}
+
+		private void fillPercent(int percent) {
+			BigInteger have = balances.of(asset);
+			if (have == null || have.signum() <= 0) return;
+			row.note(null);
+			maxRequest = NO_REQUEST;
+			fillCoin(asset.roundDown(AmountRow.percentOf(have, percent,
+					asset.decimals, Math.min(asset.decimals,
+							ThorAsset.THOR_DECIMALS))));
+			render();
+		}
+
 		private void fillMax() {
 			BigInteger most = largest(asset, balances.of(asset));
-			if (most == null) return;
-			amount.setText(EthTokens.format(most, asset.decimals));
-			amount.setSelection(amount.length());
+			if (most != null) {
+				row.note(null);
+				maxRequest = NO_REQUEST;
+				fillCoin(most);
+				render();
+				return;
+			}
+			MaxAsk ask = maxAsk;
+			if (asset != ThorAsset.ETH || ask == null) return;
+			maxRequest = ask.ask();
+			row.note(ctx.getString(R.string.amt_max_checking));
+			render();
+		}
+
+		private void switchUnit() {
+			if (!units.canSwitch()) return;
+			filling = true;
+			try {
+				AmountRow.fill(amount, units.switchText(entered()));
+			} finally {
+				filling = false;
+			}
+			render();
 		}
 
 		private void render() {
@@ -520,24 +663,40 @@ final class EthSwapScreens {
 					? R.string.eth_swf_pay_asset_change
 					: R.string.eth_swf_pay_asset, asset.symbol));
 			BigInteger have = balances.of(asset);
-			available.setText(have == null
+			row.available(have == null
 					? ctx.getString(R.string.eth_amount_unknown, asset.symbol)
 					: ctx.getString(R.string.eth_send_available,
 					EthSwapScreens.amount(asset, have)));
-			max.setVisibility(largest(asset, have) == null ? View.GONE
-					: View.VISIBLE);
+			boolean known = have != null && have.signum() > 0;
+			row.percentsEnabled(known);
+			boolean ethMax = asset == ThorAsset.ETH && maxAsk != null;
+			boolean offered = largest(asset, have) != null || ethMax;
+			row.max.setVisibility(offered ? View.VISIBLE : View.GONE);
+			row.maxState(offered && maxRequest == NO_REQUEST, false);
 			toleranceLine.setText(ctx.getString(R.string.eth_swf_tolerance_line,
 					percent(ctx, bps)));
 			renderValue();
 		}
 
 		private void renderValue() {
+			boolean fiat = units.fiat();
+			String currency = units.currency();
+			row.toggle(units.canSwitch(), fiat ? currency : asset.symbol,
+					fiat ? asset.symbol : currency);
+			unit.setText(fiat ? currency : "");
+			unit.setVisibility(fiat ? View.VISIBLE : View.GONE);
+			BigInteger typed = units.atomic(entered());
+			BigInteger shownAmount = typed == null ? BigInteger.ZERO : typed;
 			Valuer v = valuer;
-			BigInteger typed = v == null ? null : parse(asset, entered());
-			String shown = v == null || typed == null ? null
-					: v.value(asset, typed);
-			value.setText(shown == null ? "" : shown);
-			value.setVisibility(shown == null ? View.INVISIBLE : View.VISIBLE);
+			String shown;
+			if (fiat) {
+				shown = "\u2248 " + EthSwapScreens.amount(asset, shownAmount);
+			} else {
+				shown = v == null ? null : v.value(asset, shownAmount);
+			}
+			row.other(shown);
+			row.other.setVisibility(shown == null ? View.INVISIBLE
+					: View.VISIBLE);
 		}
 
 		private void choose() {
@@ -611,6 +770,7 @@ final class EthSwapScreens {
 		private final TextView assetCode;
 		private final TextView assetName;
 		private final TextView assetId;
+		private final TextView value;
 		private final TextView note;
 		private final MaterialButton recipient;
 		private final MaterialButton keeper;
@@ -626,6 +786,8 @@ final class EthSwapScreens {
 		@Nullable
 		private ThorSwapService.CheckedWallet checked;
 		private long checkRequest = NO_REQUEST;
+		@Nullable
+		private Prices prices;
 		private String checking = "";
 		private String checkingName = "";
 		private Runnable changed = () -> {
@@ -650,6 +812,7 @@ final class EthSwapScreens {
 			assetCode = form.findViewById(R.id.eth_swap_to_code);
 			assetName = form.findViewById(R.id.eth_swap_to_asset_label);
 			assetId = form.findViewById(R.id.eth_swap_to_asset_id);
+			value = form.findViewById(R.id.eth_swap_to_value);
 			note = form.findViewById(R.id.eth_swap_assets_note);
 			recipient = form.findViewById(R.id.eth_swap_recipient);
 			keeper = form.findViewById(R.id.eth_swap_keeper);
@@ -680,6 +843,17 @@ final class EthSwapScreens {
 
 		void onChange(Runnable changed) {
 			this.changed = changed;
+		}
+
+		void prices(@Nullable Prices next) {
+			prices = next;
+			renderValue();
+		}
+
+		private void renderValue() {
+			String line = unitPrice(ctx, prices, asset);
+			value.setText(line == null ? "" : line);
+			value.setVisibility(line == null ? View.GONE : View.VISIBLE);
 		}
 
 		boolean recipientSet() {
@@ -840,6 +1014,7 @@ final class EthSwapScreens {
 			} else {
 				assetId.setVisibility(View.GONE);
 			}
+			renderValue();
 			ThorAsset own = asset.own;
 			boolean outside = outside();
 			outsideBox.setVisibility(outside ? View.VISIBLE : View.GONE);
@@ -1061,6 +1236,19 @@ final class EthSwapScreens {
 	}
 
 	@Nullable
+	static String unitPrice(Context ctx, @Nullable Prices prices,
+			SwapAsset asset) {
+		ThorAsset own = asset.own;
+		BigDecimal p = prices == null || own == null ? null : prices.price(own);
+		if (prices == null || p == null || p.signum() <= 0) return null;
+		String currency = prices.currency();
+		return ctx.getString(R.string.amt_unit_price, asset.symbol,
+				"\u2248 " + BtcAmountText.symbolFor(currency)
+						+ p.setScale(AmountRow.FIAT_DECIMALS,
+						RoundingMode.DOWN).toPlainString() + "  " + currency);
+	}
+
+	@Nullable
 	static BigInteger parse(ThorAsset asset, String text) {
 		try {
 			BigInteger v = EthTokens.parseAmount(text, asset.decimals);
@@ -1153,7 +1341,7 @@ final class EthSwapScreens {
 		review.setOnClickListener(v -> {
 			payer.clearError();
 			ThorAsset a = payer.asset();
-			BigInteger value = parse(a, payer.entered());
+			BigInteger value = payer.amount();
 			if (value == null || a.roundDown(value).signum() <= 0) {
 				payer.refuse(R.string.eth_error_amount);
 				return;
@@ -1215,7 +1403,7 @@ final class EthSwapScreens {
 		MaterialButton review = wire(screen, payer, receiver, walletName);
 		review.setOnClickListener(v -> {
 			payer.clearError();
-			BigInteger value = parse(ThorAsset.BTC, payer.entered());
+			BigInteger value = payer.amount();
 			if (value == null || value.bitLength() > 62) {
 				payer.refuse(R.string.eth_error_amount);
 				return;
