@@ -6,6 +6,7 @@ import android.widget.TextView;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
+import com.professor.zerion.android.vault.wallet.xmr.FakeMoneroEngine;
 import com.professor.zerion.android.vault.wallet.xmr.XmrError;
 import com.professor.zerion.android.vault.wallet.xmr.XmrScreenKit;
 import com.professor.zerion.android.vault.wallet.xmr.XmrSendUiState;
@@ -704,6 +705,226 @@ public class XmrWalletNavigationTest {
 		list();
 		assertFalse(walletScreenAnywhere());
 		closed();
+	}
+
+	private static void setField(Object target, String name, Object value)
+			throws Exception {
+		java.lang.reflect.Field f = target.getClass().getDeclaredField(name);
+		f.setAccessible(true);
+		f.set(target, value);
+	}
+
+	private FakeMoneroEngine.FakePrepared askToSend() throws Exception {
+		kit.stopSendClock();
+		FakeMoneroEngine.FakePrepared staged = kit.stageSend();
+		XmrWalletDetailFragment screen = detail();
+		setField(screen, "synced", true);
+		setField(screen, "unlockedAtomic", 5_000_000_000_000L);
+		VaultViewModelRig.invoke(screen, "onSendContinue",
+				new Class<?>[] {String.class, String.class, int.class},
+				XmrScreenKit.DESTINATION, "1", 0);
+		WalletScreensRig.settle();
+		return staged;
+	}
+
+	private static android.app.Dialog sendScreen() {
+		android.app.Dialog d = ShadowDialog.getLatestDialog();
+		assertNotNull("a send screen is shown", d);
+		assertTrue("the send screen is showing", d.isShowing());
+		return d;
+	}
+
+	@Nullable
+	private static String pill() {
+		android.app.Dialog d = ShadowDialog.getLatestDialog();
+		if (d == null || !d.isShowing()) return null;
+		TextView t = d.findViewById(R.id.xr_frame_pill);
+		return t == null ? null : t.getText().toString();
+	}
+
+	private String text(int res) {
+		return host.getString(res);
+	}
+
+	private void authorizeShown() {
+		android.app.Dialog d = sendScreen();
+		assertEquals(text(R.string.xr_review_pill_before), pill());
+		android.widget.EditText pw = d.findViewById(R.id.review_password);
+		assertEquals("no typed password is kept", "",
+				pw.getText().toString());
+	}
+
+	private void authorize() throws Exception {
+		authorizeShown();
+		android.app.Dialog d = sendScreen();
+		((android.widget.EditText) d.findViewById(R.id.review_password))
+				.setText(WALLET);
+		d.findViewById(R.id.vt_frame_primary).performClick();
+		await(() -> kit.sendKind() == XmrSendUiState.Kind.REVIEW);
+		WalletScreensRig.settle();
+		assertEquals(text(R.string.xr_review_pill_open), pill());
+	}
+
+	private void confirm() {
+		sendScreen().findViewById(R.id.vt_frame_primary).performClick();
+	}
+
+	private boolean sentShown() {
+		android.app.Dialog d = ShadowDialog.getLatestDialog();
+		if (d == null || !d.isShowing()) return false;
+		TextView headline = d.findViewById(R.id.wtx_sent_headline);
+		TextView amount = d.findViewById(R.id.wtx_sent_amount);
+		return headline != null && amount != null
+				&& text(R.string.wallet_xmr_send_sent).equals(
+						headline.getText().toString())
+				&& amount.getText().toString().contains("1");
+	}
+
+	private boolean progressShown() {
+		android.app.Dialog d = ShadowDialog.getLatestDialog();
+		return d != null && d.isShowing()
+				&& d.findViewById(R.id.vt_progress_label) != null;
+	}
+
+	private void turn() throws Exception {
+		controller.recreate();
+		host = controller.get();
+		WalletScreensRig.settle();
+		assertEquals(1, WalletScreensRig.built(XmrViewModel.class));
+		detail();
+		assertTrue(manager.walletOpen(walletId));
+	}
+
+	private static java.util.concurrent.CountDownLatch holdRelay(
+			FakeMoneroEngine.FakePrepared staged,
+			java.util.concurrent.CountDownLatch go) {
+		java.util.concurrent.CountDownLatch entered =
+				new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.atomic.AtomicBoolean once =
+				new java.util.concurrent.atomic.AtomicBoolean();
+		staged.onInspect = () -> {
+			if (!once.compareAndSet(false, true)) return;
+			entered.countDown();
+			try {
+				go.await(60, java.util.concurrent.TimeUnit.SECONDS);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
+		};
+		return entered;
+	}
+
+	@Test
+	public void aTurnedScreenWhileSendingShowsTheSentScreenAndSendsOnce()
+			throws Exception {
+		openWithPassword();
+		FakeMoneroEngine.FakePrepared staged = askToSend();
+		authorize();
+		java.util.concurrent.CountDownLatch go =
+				new java.util.concurrent.CountDownLatch(1);
+		try {
+			java.util.concurrent.CountDownLatch entered =
+					holdRelay(staged, go);
+			confirm();
+			assertTrue(entered.await(20, java.util.concurrent.TimeUnit.SECONDS));
+			await(() -> kit.sendKind() == XmrSendUiState.Kind.RELAYING);
+			assertTrue("the sending screen is shown", progressShown());
+			turn();
+			assertTrue("the turned screen still shows the sending step",
+					progressShown());
+		} finally {
+			go.countDown();
+		}
+		await(this::sentShown);
+		quiet();
+		assertTrue(sentShown());
+		assertEquals(XmrSendUiState.Kind.SUCCESS, kit.sendKind());
+		assertEquals("the payment was handed to the network once", 1,
+				staged.commits);
+		assertTrue(manager.walletOpen(walletId));
+	}
+
+	@Test
+	public void aTurnedScreenAfterTheSendStillShowsTheSentScreen()
+			throws Exception {
+		openWithPassword();
+		FakeMoneroEngine.FakePrepared staged = askToSend();
+		authorize();
+		confirm();
+		await(this::sentShown);
+		turn();
+		quiet();
+		assertTrue("the sent screen is shown again", sentShown());
+		assertEquals(XmrSendUiState.Kind.SUCCESS, kit.sendKind());
+		assertEquals(1, staged.commits);
+		sendScreen().findViewById(R.id.vt_frame_primary).performClick();
+		quiet();
+		assertFalse(sentShown());
+		turn();
+		quiet();
+		assertFalse("a finished send is not shown again", sentShown());
+		assertEquals(1, staged.commits);
+		WalletScreensRig.back(host);
+		list();
+		closed();
+	}
+
+	@Test
+	public void aTurnedScreenKeepsThePasswordAndReviewStepsButNoTypedPassword()
+			throws Exception {
+		openWithPassword();
+		FakeMoneroEngine.FakePrepared staged = askToSend();
+		authorizeShown();
+		((android.widget.EditText) sendScreen().findViewById(
+				R.id.review_password)).setText(WALLET);
+		turn();
+		authorize();
+		turn();
+		quiet();
+		assertEquals(XmrSendUiState.Kind.REVIEW, kit.sendKind());
+		android.app.Dialog review = sendScreen();
+		assertEquals(text(R.string.xr_review_pill_open), pill());
+		assertEquals(View.VISIBLE,
+				review.findViewById(R.id.review_til_password).getVisibility());
+		android.widget.EditText pw = review.findViewById(R.id.review_password);
+		assertEquals("no typed password is kept", "", pw.getText().toString());
+		pw.setText(WALLET);
+		confirm();
+		await(this::sentShown);
+		quiet();
+		assertTrue(sentShown());
+		assertEquals(1, staged.commits);
+	}
+
+	@Test
+	public void backWhileSendingStillCancelsTheSendAndClosesTheWallet()
+			throws Exception {
+		openWithPassword();
+		FakeMoneroEngine.FakePrepared staged = askToSend();
+		authorize();
+		java.util.concurrent.CountDownLatch go =
+				new java.util.concurrent.CountDownLatch(1);
+		try {
+			java.util.concurrent.CountDownLatch entered =
+					holdRelay(staged, go);
+			confirm();
+			assertTrue(entered.await(20, java.util.concurrent.TimeUnit.SECONDS));
+			await(() -> kit.sendKind() == XmrSendUiState.Kind.RELAYING);
+			WalletScreensRig.back(host);
+			list();
+			assertFalse(walletScreenAnywhere());
+		} finally {
+			go.countDown();
+		}
+		await(() -> kit.sendKind() == XmrSendUiState.Kind.CANCELLED);
+		closed();
+		quiet();
+		assertEquals(XmrSendUiState.Kind.CANCELLED, kit.sendKind());
+		assertFalse(sentShown());
+		list();
+		assertFalse(walletScreenAnywhere());
+		assertEquals("the payment left behind is not handed to the network", 0,
+				staged.commits);
 	}
 
 	@Test

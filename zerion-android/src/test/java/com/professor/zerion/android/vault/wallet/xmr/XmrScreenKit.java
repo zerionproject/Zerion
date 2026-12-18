@@ -121,6 +121,10 @@ public final class XmrScreenKit {
 		return p;
 	}
 
+	public void stopSendClock() {
+		manager.setSendClock(() -> 1_000_000L);
+	}
+
 	@Nullable
 	public XmrSendUiState.Kind sendKind() {
 		XmrSendUiState st = manager.getSendState().getValue();

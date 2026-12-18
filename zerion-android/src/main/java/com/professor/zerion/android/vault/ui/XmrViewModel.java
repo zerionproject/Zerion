@@ -275,6 +275,62 @@ public class XmrViewModel extends AndroidViewModel {
 		manager.cancelSend();
 	}
 
+	static final class KeptSend {
+		final String walletId;
+		@androidx.annotation.Nullable
+		final XmrWalletDetailFragment.PendingSend pending;
+		@androidx.annotation.Nullable
+		final XmrWalletDetailFragment.PendingSend asked;
+		final boolean askedWrong;
+		final boolean flowActive;
+		final boolean awaitingPrepare;
+		@androidx.annotation.Nullable
+		final com.professor.zerion.android.vault.wallet.xmr.XmrSendUiState
+				.Review review;
+		@androidx.annotation.Nullable
+		final com.professor.zerion.android.vault.wallet.xmr.XmrSendUiState
+				before;
+
+		KeptSend(String walletId,
+				@androidx.annotation.Nullable
+				XmrWalletDetailFragment.PendingSend pending,
+				@androidx.annotation.Nullable
+				XmrWalletDetailFragment.PendingSend asked, boolean askedWrong,
+				boolean flowActive, boolean awaitingPrepare,
+				@androidx.annotation.Nullable
+				com.professor.zerion.android.vault.wallet.xmr.XmrSendUiState
+						.Review review,
+				@androidx.annotation.Nullable
+				com.professor.zerion.android.vault.wallet.xmr.XmrSendUiState
+						before) {
+			this.walletId = walletId;
+			this.pending = pending;
+			this.asked = asked;
+			this.askedWrong = askedWrong;
+			this.flowActive = flowActive;
+			this.awaitingPrepare = awaitingPrepare;
+			this.review = review;
+			this.before = before;
+		}
+	}
+
+	@androidx.annotation.Nullable
+	private KeptSend keptSend;
+
+	void keepSend(@androidx.annotation.Nullable KeptSend kept) {
+		keptSend = kept;
+	}
+
+	@androidx.annotation.Nullable
+	KeptSend takeKeptSend(String walletId) {
+		KeptSend kept = keptSend;
+		keptSend = null;
+		if (kept == null) return null;
+		if (kept.walletId.equals(walletId) && walletOpen(walletId)) return kept;
+		if (kept.flowActive) manager.cancelSend();
+		return null;
+	}
+
 	public void setReceiveLabel(String walletId, int index,
 			@androidx.annotation.Nullable String label,
 			java.util.function.Consumer<Boolean> done) {
@@ -345,6 +401,7 @@ public class XmrViewModel extends AndroidViewModel {
 	}
 
 	public void closeSession() {
+		keptSend = null;
 		manager.closeSession();
 	}
 
