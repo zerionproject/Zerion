@@ -712,10 +712,26 @@ different operators.
   never read from a code. Pasted text goes through the same reader as a
   scanned code. Clipboard text of more than 1,024 characters is refused and
   never cut. The clipboard is read only when the user taps Paste.
-- **Where it is paid out.** "My wallet" is offered when the app holds a wallet
-  for the asset; the wallet chooser lists only wallets that show the token,
-  and the hidden token rule below is unchanged. "Another address" works for
-  every asset and is the only choice for assets the app does not hold. When an
+- **The form** (`eth_swap_form`, `EthSwapScreens.openForm`,
+  `openBitcoinForm`). Two cards. The pay card holds the amount, a pill with
+  the asset to pay (a choice among the assets the wallet shows; fixed to BTC
+  from a Bitcoin wallet), the value of the amount when the wallet already
+  holds a price, the available amount and the name of the paying wallet. "Max"
+  is offered for DAI and USDT only, where the largest amount is the whole
+  balance; for ETH and BTC it depends on a fee the form does not know. The
+  receive card holds the asset to receive with its pill, which opens the
+  offered list, and the recipient. Price tolerance and the text about swaps
+  sit on a small options screen. One button, "Review swap", opens the review
+  and is enabled once an amount and a recipient are set. The form hands the
+  service the same request as before for the same inputs and shows no
+  estimate of the amount to receive: the review is the first place that
+  shows amounts from the swap network.
+- **Where it is paid out.** "Select recipient" lists the user's wallets for
+  the asset when the app holds one; the list holds only wallets that show the
+  token, and the hidden token rule below is unchanged. Its last entry,
+  "Another address", works for
+  every asset and is the only choice for assets the app does not hold. Paste
+  and Scan switch to "Another address" when they deliver a valid address. When an
   entered address is the address of one of the user's own Ethereum wallets that
   hides the token, the swap is refused as it is for that wallet. The asset
   list and the wallet chooser are tracked like the other swap dialogs: they
