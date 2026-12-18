@@ -8,6 +8,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.format.DateUtils;
 import android.view.LayoutInflater;
@@ -29,15 +30,18 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
+import com.professor.zerion.android.util.SecureClipboard;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
 import com.professor.zerion.android.vault.wallet.btc.BtcPrice;
 import com.professor.zerion.android.vault.wallet.btc.FiatDisplay;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthBalances;
+import com.professor.zerion.android.vault.wallet.eth.EthJournal;
 import com.professor.zerion.android.vault.wallet.eth.EthPrice;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
 import com.professor.zerion.android.vault.wallet.eth.EthTokens;
+import com.professor.zerion.android.vault.wallet.eth.EthWallet;
 import com.professor.zerion.android.vault.wallet.swap.SwapAddress;
 import com.professor.zerion.android.vault.wallet.swap.SwapAsset;
 import com.professor.zerion.android.vault.wallet.swap.SwapChain;
@@ -1350,6 +1354,181 @@ final class EthSwapScreens {
 			host.confirm(cred, pw);
 		});
 		return made;
+	}
+
+	static final class Outcome {
+
+		@StringRes
+		final int coin;
+		final String title;
+		final List<String> lines;
+		final boolean payment;
+		final long at;
+		final String amountLabel;
+		final String amount;
+		@Nullable
+		final String feeLabel;
+		@Nullable
+		final String fee;
+		final List<String> ids;
+		final String asset;
+		final String address;
+
+		Outcome(@StringRes int coin, String title, List<String> lines,
+				boolean payment, long at, String amountLabel, String amount,
+				@Nullable String feeLabel, @Nullable String fee,
+				List<String> ids, String asset, String address) {
+			this.coin = coin;
+			this.title = title;
+			this.lines = Collections.unmodifiableList(new ArrayList<>(lines));
+			this.payment = payment;
+			this.at = at;
+			this.amountLabel = amountLabel;
+			this.amount = amount;
+			this.feeLabel = feeLabel;
+			this.fee = fee;
+			this.ids = Collections.unmodifiableList(new ArrayList<>(ids));
+			this.asset = asset;
+			this.address = address;
+		}
+	}
+
+	static boolean reviewed(ThorSwapService.Review r,
+			SwapJournal.Record record) {
+		return r.swap.fromWalletId.equals(record.fromWalletId)
+				&& r.swap.from == record.from
+				&& r.swap.amountNative.equals(record.amountNative)
+				&& r.swap.to.equals(record.to)
+				&& r.swap.destination.equals(record.destination);
+	}
+
+	static Outcome outcome(Context ctx, ThorSwapService.Sent s,
+			@Nullable ThorSwapService.Review confirmed) {
+		EthWallet.SendResult r = s.result;
+		SwapJournal.Record record = s.record;
+		List<String> lines = new ArrayList<>();
+		lines.add(ctx.getString(EthWalletDetailFragment.resultBody(r)));
+		if (r.anySent()) {
+			lines.add(ctx.getString(R.string.eth_swap_result_track));
+		}
+		List<String> ids = new ArrayList<>();
+		for (byte[] h : r.txHashes()) ids.add(EthText.hash(h));
+		boolean unsure = r.states.contains(EthJournal.State.POSSIBLY_SENT);
+		boolean whole = r.anySent() && !unsure
+				&& !r.states.contains(EthJournal.State.NOT_SENT);
+		BigInteger cap = confirmed != null && reviewed(confirmed, record)
+				? confirmed.plan.feeCap() : null;
+		return new Outcome(R.string.eth_asset_name,
+				ctx.getString(EthWalletDetailFragment.resultTitle(r)), lines,
+				r.anySent() || unsure, record.createdAt,
+				ctx.getString(whole ? R.string.eth_swf_amount_paid
+						: R.string.eth_swf_amount),
+				amount(record.from, record.amountNative),
+				cap == null ? null
+						: ctx.getString(R.string.eth_swap_review_network_total),
+				cap == null ? null
+						: EthText.amount(WalletBalanceCache.Asset.ETH, cap),
+				ids, assetLabel(ctx, record.to), record.destination);
+	}
+
+	static boolean showsResult(VaultViewModel.BtcSendOutcome o) {
+		return o.kind != VaultViewModel.BtcSendOutcome.DENIED
+				&& o.kind != VaultViewModel.BtcSendOutcome.BUSY;
+	}
+
+	static Outcome outcome(Context ctx, VaultViewModel.BtcSendOutcome o,
+			@Nullable VaultViewModel.BtcSwapReview confirmed,
+			@Nullable String keptIn, long now) {
+		boolean sent = o.kind == VaultViewModel.BtcSendOutcome.SENT;
+		boolean unsure = o.kind == VaultViewModel.BtcSendOutcome.UNCERTAIN;
+		List<String> lines = new ArrayList<>();
+		if (sent) {
+			lines.add(keptIn == null
+					? ctx.getString(R.string.eth_swap_bitcoin_sent)
+					: ctx.getString(R.string.eth_swap_bitcoin_sent_kept,
+					keptIn));
+			if (o.message != null) lines.add(o.message);
+		} else {
+			lines.add(o.message != null ? o.message : ctx.getString(unsure
+					? R.string.wallet_send_uncertain
+					: R.string.wallet_send_failed));
+		}
+		List<String> ids = new ArrayList<>();
+		if (o.txid != null) {
+			ids.add(o.txid);
+		} else if (unsure && confirmed != null) {
+			ids.add(confirmed.txid);
+		}
+		boolean payment = (sent || unsure) && confirmed != null;
+		return new Outcome(R.string.wallet_asset_bitcoin,
+				ctx.getString(sent ? R.string.eth_swap_stage_sent : unsure
+						? R.string.uw_btc_send_uncertain_title
+						: R.string.uw_btc_send_failed_title), lines, payment,
+				now, ctx.getString(sent ? R.string.eth_swf_amount_paid
+						: R.string.eth_swf_amount),
+				confirmed == null ? "" : amount(ThorAsset.BTC,
+						BigInteger.valueOf(confirmed.amountSat)),
+				payment ? ctx.getString(R.string.wallet_send_fee_label) : null,
+				confirmed == null ? null : amount(ThorAsset.BTC,
+						BigInteger.valueOf(confirmed.feeSat)),
+				ids, confirmed == null ? ""
+						: assetLabel(ctx, confirmed.swap.swap.to),
+				confirmed == null ? "" : confirmed.swap.swap.destination);
+	}
+
+	static VaultSecureScreen openResult(Context ctx, Outcome o) {
+		VaultSecureScreen screen = VaultSecureScreen.open(ctx,
+				R.layout.vt_screen_send_frame);
+		ViewGroup frame = screen.root.findViewById(R.id.vt_frame_content);
+		View content = LayoutInflater.from(screen.dialog.getContext()).inflate(
+				R.layout.eth_swap_result, frame, false);
+		frame.addView(content);
+		((TextView) screen.root.findViewById(R.id.vt_frame_title))
+				.setText(o.title);
+		((TextView) screen.root.findViewById(R.id.xr_frame_pill))
+				.setText(o.coin);
+		((TextView) content.findViewById(R.id.eth_swap_result_text)).setText(
+				TextUtils.join("\n\n", o.lines));
+		LinearLayout rows = content.findViewById(R.id.eth_swap_result_rows);
+		if (o.payment) {
+			row(ctx, rows, R.string.wallet_xmr_tx_date,
+					DateUtils.formatDateTime(ctx, o.at,
+							DateUtils.FORMAT_SHOW_DATE
+									| DateUtils.FORMAT_SHOW_TIME
+									| DateUtils.FORMAT_SHOW_YEAR));
+			rowText(ctx, rows, o.amountLabel, o.amount);
+			if (o.feeLabel != null && o.fee != null) {
+				rowText(ctx, rows, o.feeLabel, o.fee);
+			}
+			((TextView) content.findViewById(R.id.eth_swap_result_asset))
+					.setText(o.asset);
+			((TextView) content.findViewById(R.id.eth_swap_result_address))
+					.setText(o.address);
+			content.findViewById(R.id.eth_swap_result_payout)
+					.setVisibility(View.VISIBLE);
+		}
+		LinearLayout ids = content.findViewById(R.id.eth_swap_result_ids);
+		for (String id : o.ids) {
+			View row = LayoutInflater.from(screen.dialog.getContext()).inflate(
+					R.layout.xr_row_txid, ids, false);
+			((TextView) row.findViewById(R.id.xr_txid_value)).setText(id);
+			row.findViewById(R.id.xr_txid_copy).setOnClickListener(v -> {
+				SecureClipboard.copy(ctx, "swap", id);
+				Toast.makeText(ctx, R.string.eth_copied, Toast.LENGTH_SHORT)
+						.show();
+			});
+			ids.addView(row);
+		}
+		content.findViewById(R.id.eth_swap_result_card).setVisibility(
+				o.payment || !o.ids.isEmpty() ? View.VISIBLE : View.GONE);
+		MaterialButton done = screen.root.findViewById(R.id.vt_frame_primary);
+		done.setText(R.string.wallet_xmr_send_done);
+		done.setOnClickListener(v -> screen.dialog.dismiss());
+		screen.root.findViewById(R.id.vt_frame_secondary)
+				.setVisibility(View.GONE);
+		screen.root.findViewById(R.id.vt_frame_back).setOnClickListener(
+				v -> screen.dialog.dismiss());
+		return screen;
 	}
 
 	private static String zerionFee(Context ctx, SwapPlan s, BigInteger fee) {

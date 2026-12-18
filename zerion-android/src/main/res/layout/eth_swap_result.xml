@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:fillViewport="true">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingHorizontal="16dp"
+		android:paddingTop="8dp"
+		android:paddingBottom="16dp">
+
+		<TextView
+			android:id="@+id/eth_swap_result_text"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:paddingHorizontal="4dp"
+			android:textAlignment="viewStart"
+			android:textAppearance="@style/TextAppearance.Zerion.Body"
+			android:textColor="?attr/zerionColorOnSurface" />
+
+		<LinearLayout
+			android:id="@+id/eth_swap_result_card"
+			style="@style/Zerion.Vault.Card"
+			android:layout_marginTop="12dp"
+			android:visibility="gone">
+
+			<LinearLayout
+				android:id="@+id/eth_swap_result_rows"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical" />
+
+			<LinearLayout
+				android:id="@+id/eth_swap_result_ids"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical" />
+
+			<LinearLayout
+				android:id="@+id/eth_swap_result_payout"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:visibility="gone">
+
+				<TextView
+					style="@style/Zerion.Vault.Kicker"
+					android:layout_marginTop="12dp"
+					android:text="@string/eth_swf_pays_out" />
+
+				<TextView
+					android:id="@+id/eth_swap_result_asset"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="4dp"
+					android:textAlignment="viewStart"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorOnSurface" />
+
+				<TextView
+					style="@style/Zerion.Vault.Kicker"
+					android:layout_marginTop="12dp"
+					android:text="@string/eth_swap_review_to_address" />
+
+				<TextView
+					android:id="@+id/eth_swap_result_address"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="4dp"
+					android:fontFamily="@font/plex_mono_regular"
+					android:minHeight="48dp"
+					android:textAlignment="viewStart"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorOnSurface"
+					android:textIsSelectable="true" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+	</LinearLayout>
+
+</ScrollView>

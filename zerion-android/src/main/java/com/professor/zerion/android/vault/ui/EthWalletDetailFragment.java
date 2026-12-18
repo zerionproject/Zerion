@@ -132,6 +132,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 	@Nullable
 	private EthSwapScreens.Review swapReview;
 	@Nullable
+	private ThorSwapService.Review swapConfirmed;
+	@Nullable
 	private AlertDialog swapHistory;
 	private boolean swapFormRequested;
 	private boolean swapSettingsRequested;
@@ -757,6 +759,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 									bitcoinDestinationIndex);
 							bitcoinDestinationIndex = -1;
 						}
+						swapConfirmed = r;
 						swapModel.confirm(r, credential, walletPassword);
 					}
 
@@ -772,18 +775,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 	}
 
 	private void showSwapResult(ThorSwapService.Sent s) {
-		StringBuilder sb = new StringBuilder(getString(resultBody(s.result)));
-		for (byte[] h : s.result.txHashes()) {
-			sb.append("\n\n").append(EthText.hash(h));
-		}
-		if (s.result.anySent()) {
-			sb.append("\n\n").append(getString(R.string.eth_swap_result_track));
-		}
-		track(new SecureAlertDialogBuilder(requireContext())
-				.setTitle(resultTitle(s.result))
-				.setMessage(sb.toString())
-				.setPositiveButton(android.R.string.ok, null)
-				.create()).show();
+		ThorSwapService.Review confirmed = swapConfirmed;
+		swapConfirmed = null;
+		track(EthSwapScreens.openResult(requireContext(),
+				EthSwapScreens.outcome(requireContext(), s, confirmed))
+				.dialog).show();
 		viewModel.refresh(walletId);
 	}
 

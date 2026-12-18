@@ -406,4 +406,7 @@
 	<string name="eth_swf_refused_wallets_pin">The %1$s wallets PIN was not accepted. The payment was not sent.</string>
 	<string name="eth_swf_refused_wallets_password">The %1$s wallets password was not accepted. The payment was not sent.</string>
 	<string name="eth_swf_wrong_wallet_password">Wrong password of wallet %1$s.</string>
+	<string name="eth_swf_amount_paid">Amount paid</string>
+	<string name="eth_swf_amount">Amount</string>
+	<string name="eth_swf_pays_out">Pays out</string>
 </resources>

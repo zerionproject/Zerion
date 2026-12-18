@@ -310,7 +310,7 @@ public class EthSwapPromptsTest {
 		assertTrue(eth.contains("EthSwapScreens.destinationError("));
 		assertTrue(eth.contains("walletName, hasPassword, "
 				+ "viewModel.credentialIsPin(),"));
-		int denied = btc.indexOf("case VaultViewModel.BtcSendOutcome.DENIED:",
+		int denied = btc.indexOf("o.kind == VaultViewModel.BtcSendOutcome.DENIED",
 				btc.indexOf("private void onSwapOutcome("));
 		assertTrue(denied > 0);
 		assertTrue(btc.substring(denied, denied + 200).contains(
