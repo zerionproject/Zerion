@@ -863,6 +863,31 @@ public final class EthWalletManager {
 		}
 	}
 
+	public EthAddress checkedAddress(String walletId, @Nullable char[] password)
+			throws Exception {
+		try {
+			requireSection();
+			WalletLockHooks.LockBinding binding = section;
+			synchronized (MOVES) {
+				requireSettled(walletId);
+			}
+			boolean needsPassword = record(walletId).hasPassword;
+			if (needsPassword && (password == null || password.length == 0)) {
+				throw new EthWalletException(
+						EthWalletException.Reason.EMPTY_PASSWORD);
+			}
+			EthAddress verified = EthWalletSetup.verifiedAddress(store, settings,
+					walletId, needsPassword ? password : null);
+			if (binding == null || binding != section || !sectionValid()) {
+				throw new EthWalletException(
+						EthWalletException.Reason.SESSION_INVALIDATED);
+			}
+			return verified;
+		} finally {
+			wipe(password);
+		}
+	}
+
 	@Nullable
 	public EthSettings.Cached rates() {
 		return settings.cachedRates();
