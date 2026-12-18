@@ -254,6 +254,17 @@ public class EthOpenPasswordTest {
 		assertNull(taken(vm.getReceive()));
 	}
 
+	@Test
+	public void aPasswordThatCannotBeHandedToTheWorkerIsWipedAtOnce() {
+		EthViewModel closed = new EthViewModel(rig.app, manager, rig.store,
+				rig.vault.manager, task -> {
+					throw new java.util.concurrent.RejectedExecutionException();
+				});
+		char[] typed = WALLET.toCharArray();
+		closed.open("any", typed);
+		assertArrayEquals(new char[11], typed);
+	}
+
 	private static String source(String name) throws Exception {
 		return new String(java.nio.file.Files.readAllBytes(
 				java.nio.file.Paths.get("src/main/java/com/professor/zerion/"
@@ -293,6 +304,7 @@ public class EthOpenPasswordTest {
 		assertTrue(open.contains("WalletPasswordScreen.forWallet("));
 		assertTrue(open.contains("viewModel.open(w.id, entry.password)"));
 		int direct = open.indexOf("viewModel.open(w.id, null)");
+		assertTrue(open.contains("if (!w.hasPassword) {"));
 		assertTrue(direct > open.indexOf("if (!w.hasPassword) {"));
 		assertTrue(direct < open.indexOf("WalletPasswordScreen.forWallet("));
 		assertEquals(2, s.split("viewModel\\.open\\(", -1).length - 1);
