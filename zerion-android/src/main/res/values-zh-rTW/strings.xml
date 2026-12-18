@@ -3294,8 +3294,6 @@
 	<string name="xr_review_fee_later">交易建立後顯示</string>
 	<string name="xr_review_all_note">最大：網路手續費從此金額中扣除，因此付款金額會略少。下一步會顯示確切金額。</string>
 	<string name="xr_review_password_title">錢包密碼</string>
-	<string name="xr_review_password_hint">輸入您的錢包密碼。錢包會開啟花費金鑰、建立此交易，並在傳送任何內容之前顯示其網路手續費。傳送結束時，或在檢閱畫面停留 3 分鐘後，花費金鑰會關閉。</string>
-	<string name="xr_review_password_empty">請輸入錢包密碼。</string>
 	<string name="xr_review_build_note">建立交易最多可能需要一分鐘。</string>
 	<string name="xr_send_all_no_fit">錢包無法將您可花費的全部金額連同手續費放入一筆付款中。</string>
 	<string name="xr_send_all_wallet_says">錢包訊息：%1$s</string>
@@ -3416,8 +3414,6 @@
 	<string name="uw_xmr_delete_subtitle">輸入 %1$s 的密碼，將其從這支手機刪除。</string>
 	<string name="uw_section_btc_title">Bitcoin 錢包</string>
 	<string name="uw_section_xmr_title">Monero 錢包</string>
-	<string name="uw_section_label_pin">錢包 PIN</string>
-	<string name="uw_section_label_password">錢包密碼</string>
 	<string name="uw_section_setup_subtitle">為這些錢包選擇一個 PIN 或密碼。保險庫鎖定後，每次開啟它們都會要求輸入。請勿與保險庫密碼重複使用。</string>
 	<string name="uw_section_setup_label">新 PIN 或密碼</string>
 	<string name="uw_section_setup_note">輸錯 3 次後，錢包會被鎖定，之後每次重試的等待時間都會變長。</string>
@@ -3431,8 +3427,6 @@
 	<string name="uw_section_change_action">變更錢包 PIN 或密碼</string>
 	<string name="uw_section_change_title">變更 PIN 或密碼</string>
 	<string name="uw_section_change_button">變更</string>
-	<string name="uw_section_current_pin_hint">目前的 PIN</string>
-	<string name="uw_section_current_password_hint">目前的密碼</string>
 	<string name="uw_section_changed">PIN 或密碼已變更</string>
 	<string name="uw_section_relocked">嘗試次數過多。錢包已鎖定。</string>
 	<string name="uw_btc_send_available_pill">可用 %1$s</string>

@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Fes servir almenys 4 dígits.</string>
 	<string name="eth_section_password_short">Fes servir almenys 6 caràcters.</string>
 	<string name="eth_section_pin_digits">Un PIN només pot contenir dígits.</string>
-	<string name="eth_section_unlock_title">Desbloqueja els moneders d\'Ethereum</string>
-	<string name="eth_section_unlock_body">Introdueix el PIN o la contrasenya dels teus moneders d\'Ethereum.</string>
-	<string name="eth_section_unlock">Desbloqueja</string>
 	<string name="eth_section_credential_hint">PIN o contrasenya d\'Ethereum</string>
 	<string name="eth_wallet_password_hint">Contrasenya del moneder</string>
 	<string name="eth_list_empty">Encara no hi ha moneders d\'Ethereum. Toca + per afegir-ne un.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Entenc que els dos moneders comparteixen una frase</string>
 	<string name="eth_reuse_tick">Marca la casella per confirmar que ho entens.</string>
 	<string name="eth_reuse_btc_credential">PIN o contrasenya dels moneders de Bitcoin</string>
-	<string name="eth_reuse_btc_password">Contrasenya del moneder de Bitcoin</string>
 	<string name="eth_reuse_ok">Afegeix el moneder</string>
 	<string name="eth_reuse_invalid">Omple tots els camps i introdueix la mateixa contrasenya dues vegades.</string>
 	<string name="eth_network_line">Xarxa principal d\'Ethereum per Tor</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Rep</string>
 	<string name="eth_receive_title">Rep a Ethereum</string>
 	<string name="eth_receive_address_label">La teva adreça</string>
-	<string name="eth_receive_password_body">Introdueix la contrasenya del moneder per mostrar l\'adreça.</string>
 	<string name="eth_copy">Copia</string>
 	<string name="eth_share">Comparteix</string>
 	<string name="eth_address_copied">Adreça copiada.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Qualsevol que vegi aquesta frase pot endur-se les teves monedes. Assegura\'t que ningú no et mira.</string>
 	<string name="eth_rename">Canvia el nom</string>
 	<string name="eth_change_password">Canvia la contrasenya</string>
-	<string name="eth_password_current">Contrasenya actual</string>
 	<string name="eth_password_new">Contrasenya nova</string>
 	<string name="eth_password_changed">Contrasenya canviada. Torna a obrir el moneder.</string>
 	<string name="eth_delete_title">Vols eliminar aquest moneder?</string>

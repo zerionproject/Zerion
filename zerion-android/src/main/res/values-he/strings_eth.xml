@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">יש להשתמש לפחות ב-4 ספרות.</string>
 	<string name="eth_section_password_short">יש להשתמש לפחות ב-6 תווים.</string>
 	<string name="eth_section_pin_digits">PIN יכול להכיל ספרות בלבד.</string>
-	<string name="eth_section_unlock_title">ביטול נעילת ארנקי Ethereum</string>
-	<string name="eth_section_unlock_body">יש להזין את ה-PIN או הסיסמה של ארנקי ה-Ethereum שלך.</string>
-	<string name="eth_section_unlock">ביטול נעילה</string>
 	<string name="eth_section_credential_hint">PIN או סיסמה של Ethereum</string>
 	<string name="eth_wallet_password_hint">סיסמת הארנק</string>
 	<string name="eth_list_empty">אין עדיין ארנקי Ethereum. יש להקיש על + כדי להוסיף ארנק.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">אני מבין/ה ששני הארנקים חולקים ביטוי אחד</string>
 	<string name="eth_reuse_tick">יש לסמן את התיבה כדי לאשר שהדבר מובן.</string>
 	<string name="eth_reuse_btc_credential">PIN או סיסמה של ארנקי Bitcoin</string>
-	<string name="eth_reuse_btc_password">סיסמת ארנק ה-Bitcoin</string>
 	<string name="eth_reuse_ok">הוספת ארנק</string>
 	<string name="eth_reuse_invalid">יש למלא את כל השדות ולהזין את אותה סיסמה פעמיים.</string>
 	<string name="eth_network_line">הרשת הראשית של Ethereum דרך Tor</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">קבלה</string>
 	<string name="eth_receive_title">קבלה ב-Ethereum</string>
 	<string name="eth_receive_address_label">הכתובת שלך</string>
-	<string name="eth_receive_password_body">יש להזין את סיסמת הארנק כדי להציג את הכתובת.</string>
 	<string name="eth_copy">העתקה</string>
 	<string name="eth_share">שיתוף</string>
 	<string name="eth_address_copied">הכתובת הועתקה.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">כל מי שרואה את הביטוי הזה יכול לקחת את המטבעות שלך. יש לוודא שאף אחד לא מסתכל.</string>
 	<string name="eth_rename">שינוי שם</string>
 	<string name="eth_change_password">שינוי סיסמה</string>
-	<string name="eth_password_current">הסיסמה הנוכחית</string>
 	<string name="eth_password_new">סיסמה חדשה</string>
 	<string name="eth_password_changed">הסיסמה שונתה. יש לפתוח את הארנק שוב.</string>
 	<string name="eth_delete_title">למחוק את הארנק הזה?</string>

@@ -3298,8 +3298,6 @@
 	<string name="xr_review_fee_later">交易构建后显示</string>
 	<string name="xr_review_all_note">最大：网络费用从此金额中扣除，因此付款金额会略少。下一步会显示确切金额。</string>
 	<string name="xr_review_password_title">钱包密码</string>
-	<string name="xr_review_password_hint">输入你的钱包密码。钱包会打开花费密钥，构建此交易，并在发送任何内容之前显示其网络费用。发送结束时，或在审核页面停留 3 分钟后，花费密钥会关闭。</string>
-	<string name="xr_review_password_empty">请输入钱包密码。</string>
 	<string name="xr_review_build_note">构建交易最多可能需要一分钟。</string>
 	<string name="xr_send_all_no_fit">钱包无法将你可花费的全部金额连同费用放入一笔付款中。</string>
 	<string name="xr_send_all_wallet_says">钱包消息：%1$s</string>
@@ -3420,8 +3418,6 @@
 	<string name="uw_xmr_delete_subtitle">输入 %1$s 的密码，将其从这部手机删除。</string>
 	<string name="uw_section_btc_title">Bitcoin 钱包</string>
 	<string name="uw_section_xmr_title">Monero 钱包</string>
-	<string name="uw_section_label_pin">钱包 PIN</string>
-	<string name="uw_section_label_password">钱包密码</string>
 	<string name="uw_section_setup_subtitle">为这些钱包选择一个 PIN 或密码。保险库锁定后，每次打开它们都会要求输入。请勿与保险库密码重复使用。</string>
 	<string name="uw_section_setup_label">新 PIN 或密码</string>
 	<string name="uw_section_setup_note">输错 3 次后，钱包会被锁定，之后每次重试的等待时间都会变长。</string>
@@ -3435,8 +3431,6 @@
 	<string name="uw_section_change_action">更改钱包 PIN 或密码</string>
 	<string name="uw_section_change_title">更改 PIN 或密码</string>
 	<string name="uw_section_change_button">更改</string>
-	<string name="uw_section_current_pin_hint">当前 PIN</string>
-	<string name="uw_section_current_password_hint">当前密码</string>
 	<string name="uw_section_changed">PIN 或密码已更改</string>
 	<string name="uw_section_relocked">尝试次数过多。钱包已锁定。</string>
 	<string name="uw_btc_send_available_pill">可用 %1$s</string>

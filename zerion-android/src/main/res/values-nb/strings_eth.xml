@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Bruk minst 4 sifre.</string>
 	<string name="eth_section_password_short">Bruk minst 6 tegn.</string>
 	<string name="eth_section_pin_digits">En PIN-kode kan kun inneholde sifre.</string>
-	<string name="eth_section_unlock_title">Lås opp Ethereum-lommebøkene</string>
-	<string name="eth_section_unlock_body">Skriv inn PIN-koden eller passordet for Ethereum-lommebøkene.</string>
-	<string name="eth_section_unlock">Lås opp</string>
 	<string name="eth_section_credential_hint">PIN-kode eller passord for Ethereum</string>
 	<string name="eth_wallet_password_hint">Passord for lommeboken</string>
 	<string name="eth_list_empty">Ingen Ethereum-lommebøker ennå. Trykk på + for å legge til en.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Jeg forstår at begge lommebøkene deler én frase</string>
 	<string name="eth_reuse_tick">Kryss av i boksen for å bekrefte at du forstår.</string>
 	<string name="eth_reuse_btc_credential">PIN-kode eller passord for Bitcoin-lommebøkene</string>
-	<string name="eth_reuse_btc_password">Passord for Bitcoin-lommeboken</string>
 	<string name="eth_reuse_ok">Legg til lommebok</string>
 	<string name="eth_reuse_invalid">Fyll ut alle feltene og skriv inn det samme passordet to ganger.</string>
 	<string name="eth_network_line">Ethereum-hovednettet over Tor</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Motta</string>
 	<string name="eth_receive_title">Motta på Ethereum</string>
 	<string name="eth_receive_address_label">Adressen din</string>
-	<string name="eth_receive_password_body">Skriv inn passordet for lommeboken for å vise adressen.</string>
 	<string name="eth_copy">Kopier</string>
 	<string name="eth_share">Del</string>
 	<string name="eth_address_copied">Adresse kopiert.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Alle som ser denne frasen, kan ta myntene dine. Sørg for at ingen ser på.</string>
 	<string name="eth_rename">Gi nytt navn</string>
 	<string name="eth_change_password">Endre passord</string>
-	<string name="eth_password_current">Nåværende passord</string>
 	<string name="eth_password_new">Nytt passord</string>
 	<string name="eth_password_changed">Passordet er endret. Åpne lommeboken på nytt.</string>
 	<string name="eth_delete_title">Slette denne lommeboken?</string>

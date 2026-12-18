@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Usa polo menos 4 díxitos.</string>
 	<string name="eth_section_password_short">Usa polo menos 6 caracteres.</string>
 	<string name="eth_section_pin_digits">Un PIN só pode conter díxitos.</string>
-	<string name="eth_section_unlock_title">Desbloquear as carteiras de Ethereum</string>
-	<string name="eth_section_unlock_body">Introduce o PIN ou o contrasinal das túas carteiras de Ethereum.</string>
-	<string name="eth_section_unlock">Desbloquear</string>
 	<string name="eth_section_credential_hint">PIN ou contrasinal de Ethereum</string>
 	<string name="eth_wallet_password_hint">Contrasinal da carteira</string>
 	<string name="eth_list_empty">Aínda non hai carteiras de Ethereum. Toca + para engadir unha.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Entendo que as dúas carteiras comparten unha frase</string>
 	<string name="eth_reuse_tick">Marca a caixa para confirmar que o entendes.</string>
 	<string name="eth_reuse_btc_credential">PIN ou contrasinal das carteiras Bitcoin</string>
-	<string name="eth_reuse_btc_password">Contrasinal da carteira Bitcoin</string>
 	<string name="eth_reuse_ok">Engadir carteira</string>
 	<string name="eth_reuse_invalid">Enche todos os campos e introduce o mesmo contrasinal dúas veces.</string>
 	<string name="eth_network_line">Rede principal de Ethereum a través de Tor</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Recibir</string>
 	<string name="eth_receive_title">Recibir en Ethereum</string>
 	<string name="eth_receive_address_label">O teu enderezo</string>
-	<string name="eth_receive_password_body">Introduce o contrasinal da carteira para amosar o enderezo.</string>
 	<string name="eth_copy">Copiar</string>
 	<string name="eth_share">Compartir</string>
 	<string name="eth_address_copied">Enderezo copiado.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Quen vexa esta frase pode levar as túas moedas. Asegúrate de que ninguén está mirando.</string>
 	<string name="eth_rename">Cambiar nome</string>
 	<string name="eth_change_password">Cambiar contrasinal</string>
-	<string name="eth_password_current">Contrasinal actual</string>
 	<string name="eth_password_new">Novo contrasinal</string>
 	<string name="eth_password_changed">Contrasinal cambiado. Abre a carteira de novo.</string>
 	<string name="eth_delete_title">Eliminar esta carteira?</string>

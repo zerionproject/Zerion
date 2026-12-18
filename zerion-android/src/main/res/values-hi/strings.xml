@@ -3351,8 +3351,6 @@
 	<string name="xr_review_fee_later">लेन-देन बनने के बाद दिखाई जाती है</string>
 	<string name="xr_review_all_note">अधिकतम: नेटवर्क फ़ीस इसी राशि से कटती है, इसलिए भुगतान थोड़ा कम होता है। अगला चरण सटीक राशि दिखाता है।</string>
 	<string name="xr_review_password_title">वॉलेट पासवर्ड</string>
-	<string name="xr_review_password_hint">अपना वॉलेट पासवर्ड डालें। वॉलेट स्पेंड की खोलता है, यह लेन-देन बनाता है और कुछ भी भेजे जाने से पहले उसकी नेटवर्क फ़ीस दिखाता है। भेजना पूरा होने पर, या समीक्षा पर 3 मिनट के बाद, स्पेंड की बंद हो जाती है।</string>
-	<string name="xr_review_password_empty">वॉलेट पासवर्ड डालें।</string>
 	<string name="xr_review_build_note">लेन-देन बनाने में एक मिनट तक लग सकता है।</string>
 	<string name="xr_send_all_no_fit">वॉलेट, आप जो कुछ खर्च कर सकते हैं उस सबका भुगतान उसकी फ़ीस के साथ एक लेन-देन में नहीं समा सका।</string>
 	<string name="xr_send_all_wallet_says">वॉलेट का संदेश: %1$s</string>
@@ -3480,8 +3478,6 @@
 	<string name="uw_xmr_delete_subtitle">%1$s को इस फ़ोन से हटाने के लिए इसका पासवर्ड डालें।</string>
 	<string name="uw_section_btc_title">Bitcoin वॉलेट</string>
 	<string name="uw_section_xmr_title">Monero वॉलेट</string>
-	<string name="uw_section_label_pin">वॉलेट का पिन</string>
-	<string name="uw_section_label_password">वॉलेट का पासवर्ड</string>
 	<string name="uw_section_setup_subtitle">इन वॉलेट के लिए पिन या पासवर्ड चुनें। तिजोरी लॉक होने के बाद जब भी आप इन्हें खोलते हैं, यह पूछा जाता है। अपनी तिजोरी का पासवर्ड दोबारा इस्तेमाल न करें।</string>
 	<string name="uw_section_setup_label">नया पिन या पासवर्ड</string>
 	<string name="uw_section_setup_note">3 गलत प्रविष्टियों के बाद वॉलेट लॉक हो जाते हैं और हर अगली कोशिश के लिए इंतज़ार बढ़ता जाता है।</string>
@@ -3495,8 +3491,6 @@
 	<string name="uw_section_change_action">वॉलेट का पिन या पासवर्ड बदलें</string>
 	<string name="uw_section_change_title">पिन या पासवर्ड बदलें</string>
 	<string name="uw_section_change_button">बदलें</string>
-	<string name="uw_section_current_pin_hint">मौजूदा पिन</string>
-	<string name="uw_section_current_password_hint">मौजूदा पासवर्ड</string>
 	<string name="uw_section_changed">पिन या पासवर्ड बदल गया</string>
 	<string name="uw_section_relocked">बहुत ज़्यादा कोशिशें। वॉलेट लॉक हैं।</string>
 	<string name="uw_btc_send_available_pill">उपलब्ध %1$s</string>

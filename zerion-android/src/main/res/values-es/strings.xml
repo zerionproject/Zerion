@@ -3430,8 +3430,6 @@
 	<string name="xr_review_fee_later">Se muestra cuando se crea la transacción</string>
 	<string name="xr_review_all_note">Máx.: la comisión de red sale de esta cantidad, así que el pago es un poco menor. El siguiente paso muestra la cantidad exacta.</string>
 	<string name="xr_review_password_title">Contraseña del monedero</string>
-	<string name="xr_review_password_hint">Introduce la contraseña de tu monedero. El monedero abre la clave de gasto, crea esta transacción y muestra su comisión de red antes de enviar nada. La clave de gasto se cierra cuando termina el envío o tras 3 minutos en la revisión.</string>
-	<string name="xr_review_password_empty">Introduce la contraseña del monedero.</string>
 	<string name="xr_review_build_note">Crear la transacción puede tardar hasta un minuto.</string>
 	<string name="xr_send_all_no_fit">El monedero no pudo incluir un pago de todo lo que puedes gastar junto con su comisión.</string>
 	<string name="xr_send_all_wallet_says">Mensaje del monedero: %1$s</string>
@@ -3566,8 +3564,6 @@
 	<string name="uw_xmr_delete_subtitle">Introduce la contraseña de %1$s para eliminarlo de este teléfono.</string>
 	<string name="uw_section_btc_title">Monederos Bitcoin</string>
 	<string name="uw_section_xmr_title">Monederos Monero</string>
-	<string name="uw_section_label_pin">PIN de los monederos</string>
-	<string name="uw_section_label_password">Contraseña de los monederos</string>
 	<string name="uw_section_setup_subtitle">Elige un PIN o una contraseña para estos monederos. Se pide cada vez que los abres después de que la bóveda se bloquea. No reutilices la contraseña de tu bóveda.</string>
 	<string name="uw_section_setup_label">PIN o contraseña nuevos</string>
 	<string name="uw_section_setup_note">Tras 3 intentos incorrectos los monederos se bloquean y cada intento siguiente espera más.</string>
@@ -3581,8 +3577,6 @@
 	<string name="uw_section_change_action">Cambiar el PIN o la contraseña de los monederos</string>
 	<string name="uw_section_change_title">Cambiar PIN o contraseña</string>
 	<string name="uw_section_change_button">Cambiar</string>
-	<string name="uw_section_current_pin_hint">PIN actual</string>
-	<string name="uw_section_current_password_hint">Contraseña actual</string>
 	<string name="uw_section_changed">PIN o contraseña cambiados</string>
 	<string name="uw_section_relocked">Demasiados intentos. Los monederos están bloqueados.</string>
 	<string name="uw_btc_send_available_pill">Disponible %1$s</string>

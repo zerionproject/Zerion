@@ -3485,8 +3485,6 @@
 	<string name="xr_review_fee_later">Zobrazí se po sestavení transakce</string>
 	<string name="xr_review_all_note">Maximum: síťový poplatek se odečte z této částky, takže platba bude o něco menší. Přesnou částku ukáže další krok.</string>
 	<string name="xr_review_password_title">Heslo peněženky</string>
-	<string name="xr_review_password_hint">Zadejte heslo peněženky. Peněženka otevře klíč pro utrácení, sestaví tuto transakci a ukáže její síťový poplatek dřív, než se cokoli odešle. Klíč pro utrácení se zavře po skončení odeslání nebo po 3 minutách na kontrole.</string>
-	<string name="xr_review_password_empty">Zadejte heslo peněženky.</string>
 	<string name="xr_review_build_note">Sestavení transakce může trvat až minutu.</string>
 	<string name="xr_send_all_no_fit">Peněženka nedokázala vměstnat platbu všeho, co můžete utratit, spolu s jejím poplatkem.</string>
 	<string name="xr_send_all_wallet_says">Zpráva peněženky: %1$s</string>
@@ -3628,8 +3626,6 @@
 	<string name="uw_xmr_delete_subtitle">Zadejte heslo peněženky %1$s a odstraňte ji z tohoto telefonu.</string>
 	<string name="uw_section_btc_title">Peněženky Bitcoin</string>
 	<string name="uw_section_xmr_title">Peněženky Monero</string>
-	<string name="uw_section_label_pin">PIN peněženek</string>
-	<string name="uw_section_label_password">Heslo peněženek</string>
 	<string name="uw_section_setup_subtitle">Zvolte PIN nebo heslo pro tyto peněženky. Zeptáme se na něj pokaždé, když je otevřete po zamknutí trezoru. Nepoužívejte znovu heslo k trezoru.</string>
 	<string name="uw_section_setup_label">Nový PIN nebo heslo</string>
 	<string name="uw_section_setup_note">Po 3 chybných zadáních se peněženky zamknou a každý další pokus čeká déle.</string>
@@ -3643,8 +3639,6 @@
 	<string name="uw_section_change_action">Změnit PIN nebo heslo peněženek</string>
 	<string name="uw_section_change_title">Změnit PIN nebo heslo</string>
 	<string name="uw_section_change_button">Změnit</string>
-	<string name="uw_section_current_pin_hint">Současný PIN</string>
-	<string name="uw_section_current_password_hint">Současné heslo</string>
 	<string name="uw_section_changed">PIN nebo heslo bylo změněno</string>
 	<string name="uw_section_relocked">Příliš mnoho pokusů. Peněženky jsou zamčené.</string>
 	<string name="uw_btc_send_available_pill">K dispozici %1$s</string>

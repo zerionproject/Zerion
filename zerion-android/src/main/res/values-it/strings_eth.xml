@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Usa almeno 4 cifre.</string>
 	<string name="eth_section_password_short">Usa almeno 6 caratteri.</string>
 	<string name="eth_section_pin_digits">Un PIN può contenere solo cifre.</string>
-	<string name="eth_section_unlock_title">Sblocca i portafogli Ethereum</string>
-	<string name="eth_section_unlock_body">Inserisci il PIN o la password dei tuoi portafogli Ethereum.</string>
-	<string name="eth_section_unlock">Sblocca</string>
 	<string name="eth_section_credential_hint">PIN o password Ethereum</string>
 	<string name="eth_wallet_password_hint">Password del portafoglio</string>
 	<string name="eth_list_empty">Ancora nessun portafoglio Ethereum. Tocca + per aggiungerne uno.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Ho capito che entrambi i portafogli condividono una sola frase</string>
 	<string name="eth_reuse_tick">Seleziona la casella per confermare di aver capito.</string>
 	<string name="eth_reuse_btc_credential">PIN o password dei portafogli Bitcoin</string>
-	<string name="eth_reuse_btc_password">Password del portafoglio Bitcoin</string>
 	<string name="eth_reuse_ok">Aggiungi portafoglio</string>
 	<string name="eth_reuse_invalid">Compila tutti i campi e inserisci la stessa password due volte.</string>
 	<string name="eth_network_line">Rete principale Ethereum tramite Tor</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Ricevi</string>
 	<string name="eth_receive_title">Ricevi su Ethereum</string>
 	<string name="eth_receive_address_label">Il tuo indirizzo</string>
-	<string name="eth_receive_password_body">Inserisci la password del portafoglio per mostrare l\'indirizzo.</string>
 	<string name="eth_copy">Copia</string>
 	<string name="eth_share">Condividi</string>
 	<string name="eth_address_copied">Indirizzo copiato.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Chiunque veda questa frase può prendere le tue monete. Assicurati che nessuno stia guardando.</string>
 	<string name="eth_rename">Rinomina</string>
 	<string name="eth_change_password">Cambia password</string>
-	<string name="eth_password_current">Password attuale</string>
 	<string name="eth_password_new">Nuova password</string>
 	<string name="eth_password_changed">Password cambiata. Apri di nuovo il portafoglio.</string>
 	<string name="eth_delete_title">Eliminare questo portafoglio?</string>

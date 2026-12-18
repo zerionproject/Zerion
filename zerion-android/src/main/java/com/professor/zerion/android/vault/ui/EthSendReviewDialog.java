@@ -21,6 +21,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthPoisonGuard;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
@@ -83,8 +84,9 @@ final class EthSendReviewDialog {
 	}
 
 	static EthSendReviewDialog open(Context ctx, EthSendPlan plan,
-			boolean walletHasPassword, boolean credentialIsPin,
-			@Nullable String pasted, Clipboard clipboard, Host host) {
+			@Nullable String walletName, boolean walletHasPassword,
+			boolean credentialIsPin, @Nullable String pasted,
+			Clipboard clipboard, Host host) {
 		VaultSecureScreen screen = VaultSecureScreen.open(ctx,
 				R.layout.vt_screen_send_frame);
 		LayoutInflater inf = LayoutInflater.from(screen.dialog.getContext());
@@ -97,8 +99,10 @@ final class EthSendReviewDialog {
 				R.string.eth_review_pill);
 		EthSendReviewDialog made = new EthSendReviewDialog(screen, content);
 		made.fill(ctx, content, plan);
+		String[] empty = nameSecrets(content, walletName, walletHasPassword,
+				credentialIsPin);
 		made.wire(ctx, plan, walletHasPassword, credentialIsPin, pasted,
-				clipboard, host);
+				clipboard, host, empty);
 		return made;
 	}
 
@@ -164,9 +168,31 @@ final class EthSendReviewDialog {
 		rows.addView(r);
 	}
 
+	static String[] nameSecrets(View content, @Nullable String walletName,
+			boolean walletHasPassword, boolean credentialIsPin) {
+		Context ctx = content.getContext();
+		WalletSecretText.Kind kind = WalletSecretText.kind(credentialIsPin);
+		((TextInputLayout) content.findViewById(R.id.eth_til_credential))
+				.setHint(WalletSecretText.section(ctx, WalletCoin.ETH, kind));
+		((TextView) content.findViewById(R.id.eth_review_credential_helper))
+				.setText(WalletSecretText.sectionHelper(ctx, WalletCoin.ETH));
+		if (walletHasPassword) {
+			((TextInputLayout) content.findViewById(
+					R.id.eth_til_wallet_password)).setHint(
+					WalletSecretText.wallet(ctx, walletName));
+			TextView helper = content.findViewById(
+					R.id.eth_review_password_helper);
+			helper.setText(WalletSecretText.walletHelper(ctx, WalletCoin.ETH));
+			helper.setVisibility(View.VISIBLE);
+		}
+		return new String[] {
+				WalletSecretText.sectionEmpty(ctx, WalletCoin.ETH, kind),
+				WalletSecretText.walletEmpty(ctx, walletName)};
+	}
+
 	private void wire(Context ctx, EthSendPlan plan, boolean walletHasPassword,
 			boolean credentialIsPin, @Nullable String pasted,
-			Clipboard clipboard, Host host) {
+			Clipboard clipboard, Host host, String[] empty) {
 		credential.setSaveEnabled(false);
 		walletPassword.setSaveEnabled(false);
 		credential.setInputType(credentialIsPin
@@ -198,14 +224,14 @@ final class EthSendReviewDialog {
 				highFee.requestFocus();
 				return;
 			}
+			credentialLayout.setError(null);
+			passwordLayout.setError(null);
 			if (length(credential) == 0) {
-				credentialLayout.setError(ctx.getString(
-						R.string.eth_error_password_needed));
+				credentialLayout.setError(empty[0]);
 				return;
 			}
 			if (walletHasPassword && length(walletPassword) == 0) {
-				passwordLayout.setError(ctx.getString(
-						R.string.eth_error_password_needed));
+				passwordLayout.setError(empty[1]);
 				return;
 			}
 			char[] cred = chars(credential);

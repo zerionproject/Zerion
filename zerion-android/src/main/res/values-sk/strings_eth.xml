@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Použite aspoň 4 číslice.</string>
 	<string name="eth_section_password_short">Použite aspoň 6 znakov.</string>
 	<string name="eth_section_pin_digits">PIN môže obsahovať iba číslice.</string>
-	<string name="eth_section_unlock_title">Odomknúť peňaženky Ethereum</string>
-	<string name="eth_section_unlock_body">Zadajte PIN alebo heslo svojich peňaženiek Ethereum.</string>
-	<string name="eth_section_unlock">Odomknúť</string>
 	<string name="eth_section_credential_hint">PIN alebo heslo pre Ethereum</string>
 	<string name="eth_wallet_password_hint">Heslo peňaženky</string>
 	<string name="eth_list_empty">Zatiaľ žiadne peňaženky Ethereum. Ťuknutím na + nejakú pridáte.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Rozumiem, že obe peňaženky zdieľajú jednu frázu</string>
 	<string name="eth_reuse_tick">Začiarknutím políčka potvrďte, že tomu rozumiete.</string>
 	<string name="eth_reuse_btc_credential">PIN alebo heslo peňaženiek Bitcoin</string>
-	<string name="eth_reuse_btc_password">Heslo peňaženky Bitcoin</string>
 	<string name="eth_reuse_ok">Pridať peňaženku</string>
 	<string name="eth_reuse_invalid">Vyplňte všetky polia a zadajte dvakrát rovnaké heslo.</string>
 	<string name="eth_network_line">Hlavná sieť Ethereum cez Tor</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Prijať</string>
 	<string name="eth_receive_title">Prijať na Ethereum</string>
 	<string name="eth_receive_address_label">Vaša adresa</string>
-	<string name="eth_receive_password_body">Zadajte heslo peňaženky, aby sa zobrazila adresa.</string>
 	<string name="eth_copy">Kopírovať</string>
 	<string name="eth_share">Zdieľať</string>
 	<string name="eth_address_copied">Adresa skopírovaná.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Ktokoľvek, kto uvidí túto frázu, môže vziať vaše mince. Uistite sa, že sa nikto nepozerá.</string>
 	<string name="eth_rename">Premenovať</string>
 	<string name="eth_change_password">Zmeniť heslo</string>
-	<string name="eth_password_current">Aktuálne heslo</string>
 	<string name="eth_password_new">Nové heslo</string>
 	<string name="eth_password_changed">Heslo bolo zmenené. Otvorte peňaženku znova.</string>
 	<string name="eth_delete_title">Odstrániť túto peňaženku?</string>

@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">အနည်းဆုံး ဂဏန်း 4 လုံး သုံးပါ။</string>
 	<string name="eth_section_password_short">အနည်းဆုံး အက္ခရာ 6 လုံး သုံးပါ။</string>
 	<string name="eth_section_pin_digits">PIN တွင် ဂဏန်းများသာ ပါဝင်နိုင်သည်။</string>
-	<string name="eth_section_unlock_title">Ethereum ပိုက်ဆံအိတ်များကို လော့ခ်ဖွင့်ပါ</string>
-	<string name="eth_section_unlock_body">သင့် Ethereum ပိုက်ဆံအိတ်များ၏ PIN သို့မဟုတ် စကားဝှက်ကို ထည့်ပါ။</string>
-	<string name="eth_section_unlock">လော့ခ်ဖွင့်မည်</string>
 	<string name="eth_section_credential_hint">Ethereum PIN သို့မဟုတ် စကားဝှက်</string>
 	<string name="eth_wallet_password_hint">ပိုက်ဆံအိတ် စကားဝှက်</string>
 	<string name="eth_list_empty">Ethereum ပိုက်ဆံအိတ် မရှိသေးပါ။ တစ်ခု ထည့်ရန် + ကို နှိပ်ပါ။</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">ပိုက်ဆံအိတ် နှစ်ခုလုံး စကားစုတစ်ခုတည်းကို မျှသုံးကြောင်း နားလည်ပါသည်</string>
 	<string name="eth_reuse_tick">နားလည်ကြောင်း အတည်ပြုရန် အကွက်ကို အမှန်ခြစ်ပါ။</string>
 	<string name="eth_reuse_btc_credential">Bitcoin ပိုက်ဆံအိတ်များ၏ PIN သို့မဟုတ် စကားဝှက်</string>
-	<string name="eth_reuse_btc_password">Bitcoin ပိုက်ဆံအိတ် စကားဝှက်</string>
 	<string name="eth_reuse_ok">ပိုက်ဆံအိတ် ထည့်မည်</string>
 	<string name="eth_reuse_invalid">အကွက်တိုင်းကို ဖြည့်ပြီး တူညီသော စကားဝှက်ကို နှစ်ကြိမ် ထည့်ပါ။</string>
 	<string name="eth_network_line">Tor မှတစ်ဆင့် Ethereum ပင်မကွန်ရက်</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">လက်ခံမည်</string>
 	<string name="eth_receive_title">Ethereum ပေါ်တွင် လက်ခံမည်</string>
 	<string name="eth_receive_address_label">သင့်လိပ်စာ</string>
-	<string name="eth_receive_password_body">လိပ်စာကို ပြရန် ပိုက်ဆံအိတ် စကားဝှက်ကို ထည့်ပါ။</string>
 	<string name="eth_copy">မိတ္တူကူးရန်</string>
 	<string name="eth_share">ဝေမျှမည်</string>
 	<string name="eth_address_copied">လိပ်စာကို မိတ္တူကူးပြီးပါပြီ။</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">ဤစကားစုကို မြင်သူတိုင်း သင့်ဒင်္ဂါးများကို ယူနိုင်သည်။ မည်သူမျှ မကြည့်နေကြောင်း သေချာပါစေ။</string>
 	<string name="eth_rename">အမည်ပြောင်းမည်</string>
 	<string name="eth_change_password">စကားဝှက် ပြောင်းလဲမည်</string>
-	<string name="eth_password_current">လက်ရှိ စကားဝှက်</string>
 	<string name="eth_password_new">စကားဝှက် အသစ်</string>
 	<string name="eth_password_changed">စကားဝှက် ပြောင်းပြီးပါပြီ။ ပိုက်ဆံအိတ်ကို ထပ်ဖွင့်ပါ။</string>
 	<string name="eth_delete_title">ဤပိုက်ဆံအိတ်ကို ဖျက်မလား?</string>

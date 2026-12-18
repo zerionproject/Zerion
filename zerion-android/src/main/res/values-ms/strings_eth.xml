@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Gunakan sekurang-kurangnya 4 digit.</string>
 	<string name="eth_section_password_short">Gunakan sekurang-kurangnya 6 aksara.</string>
 	<string name="eth_section_pin_digits">PIN hanya boleh mengandungi digit.</string>
-	<string name="eth_section_unlock_title">Buka kunci dompet Ethereum</string>
-	<string name="eth_section_unlock_body">Masukkan PIN atau kata laluan untuk dompet Ethereum anda.</string>
-	<string name="eth_section_unlock">Buka kunci</string>
 	<string name="eth_section_credential_hint">PIN atau kata laluan Ethereum</string>
 	<string name="eth_wallet_password_hint">Kata laluan dompet</string>
 	<string name="eth_list_empty">Belum ada dompet Ethereum. Ketik + untuk menambah satu.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Saya faham kedua-dua dompet berkongsi satu frasa</string>
 	<string name="eth_reuse_tick">Tandakan kotak untuk mengesahkan anda faham.</string>
 	<string name="eth_reuse_btc_credential">PIN atau kata laluan dompet Bitcoin</string>
-	<string name="eth_reuse_btc_password">Kata laluan dompet Bitcoin</string>
 	<string name="eth_reuse_ok">Tambah dompet</string>
 	<string name="eth_reuse_invalid">Isi setiap medan dan masukkan kata laluan yang sama dua kali.</string>
 	<string name="eth_network_line">Rangkaian utama Ethereum melalui Tor</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Terima</string>
 	<string name="eth_receive_title">Terima di Ethereum</string>
 	<string name="eth_receive_address_label">Alamat anda</string>
-	<string name="eth_receive_password_body">Masukkan kata laluan dompet untuk menunjukkan alamat.</string>
 	<string name="eth_copy">Salin</string>
 	<string name="eth_share">Kongsi</string>
 	<string name="eth_address_copied">Alamat disalin.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Sesiapa yang melihat frasa ini boleh mengambil syiling anda. Pastikan tiada sesiapa yang sedang melihat.</string>
 	<string name="eth_rename">Namakan semula</string>
 	<string name="eth_change_password">Tukar kata laluan</string>
-	<string name="eth_password_current">Kata laluan semasa</string>
 	<string name="eth_password_new">Kata laluan baharu</string>
 	<string name="eth_password_changed">Kata laluan ditukar. Buka dompet sekali lagi.</string>
 	<string name="eth_delete_title">Padam dompet ini?</string>

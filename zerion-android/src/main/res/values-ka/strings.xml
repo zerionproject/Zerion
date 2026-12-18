@@ -3355,8 +3355,6 @@
 	<string name="xr_review_fee_later">ნაჩვენები იქნება ტრანზაქციის შედგენის შემდეგ</string>
 	<string name="xr_review_all_note">მაქს.: ქსელის საკომისიო ამ თანხიდან გამოიქვითება, ამიტომ გადახდა ცოტა ნაკლები იქნება. ზუსტ თანხას შემდეგი ნაბიჯი აჩვენებს.</string>
 	<string name="xr_review_password_title">საფულის პაროლი</string>
-	<string name="xr_review_password_hint">შეიყვანეთ საფულის პაროლი. საფულე ხსნის ხარჯვის გასაღებს, ადგენს ამ ტრანზაქციას და აჩვენებს მის ქსელის საკომისიოს, სანამ რამე გაიგზავნება. ხარჯვის გასაღები იხურება, როცა გაგზავნა დასრულდება, ან გადამოწმების ეკრანზე 3 წუთის შემდეგ.</string>
-	<string name="xr_review_password_empty">შეიყვანეთ საფულის პაროლი.</string>
 	<string name="xr_review_build_note">ტრანზაქციის შედგენას შეიძლება ერთ წუთამდე დასჭირდეს.</string>
 	<string name="xr_send_all_no_fit">საფულემ ვერ მოათავსა ერთ გადახდაში ყველაფერი, რისი დახარჯვაც შეგიძლიათ, საკომისიოსთან ერთად.</string>
 	<string name="xr_send_all_wallet_says">საფულის შეტყობინება: %1$s</string>
@@ -3484,8 +3482,6 @@
 	<string name="uw_xmr_delete_subtitle">ამ ტელეფონიდან %1$s-ის წასაშლელად შეიყვანეთ მისი პაროლი.</string>
 	<string name="uw_section_btc_title">Bitcoin-ის საფულეები</string>
 	<string name="uw_section_xmr_title">Monero-ს საფულეები</string>
-	<string name="uw_section_label_pin">საფულეების PIN</string>
-	<string name="uw_section_label_password">საფულეების პაროლი</string>
 	<string name="uw_section_setup_subtitle">აირჩიეთ PIN ან პაროლი ამ საფულეებისთვის. სეიფის დაბლოკვის შემდეგ ის მოგეთხოვებათ საფულეების ყოველი გახსნისას. ნუ გამოიყენებთ სეიფის პაროლს ხელახლა.</string>
 	<string name="uw_section_setup_label">ახალი PIN ან პაროლი</string>
 	<string name="uw_section_setup_note">3 მცდარი შეყვანის შემდეგ საფულეები იბლოკება და ყოველი მომდევნო მცდელობა უფრო დიდხანს ელოდება.</string>
@@ -3499,8 +3495,6 @@
 	<string name="uw_section_change_action">საფულეების PIN-ის ან პაროლის შეცვლა</string>
 	<string name="uw_section_change_title">PIN-ის ან პაროლის შეცვლა</string>
 	<string name="uw_section_change_button">შეცვლა</string>
-	<string name="uw_section_current_pin_hint">მიმდინარე PIN</string>
-	<string name="uw_section_current_password_hint">მიმდინარე პაროლი</string>
 	<string name="uw_section_changed">PIN ან პაროლი შეიცვალა</string>
 	<string name="uw_section_relocked">მეტისმეტად ბევრი მცდელობა. საფულეები დაბლოკილია.</string>
 	<string name="uw_btc_send_available_pill">ხელმისაწვდომია %1$s</string>

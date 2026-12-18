@@ -3420,8 +3420,6 @@
 	<string name="xr_review_fee_later">Afișat după ce tranzacția este construită</string>
 	<string name="xr_review_all_note">Maxim: comisionul de rețea se scade din această sumă, deci plata este puțin mai mică. Pasul următor arată suma exactă.</string>
 	<string name="xr_review_password_title">Parola portofelului</string>
-	<string name="xr_review_password_hint">Introduceți parola portofelului. Portofelul deschide cheia de cheltuire, construiește această tranzacție și arată comisionul de rețea înainte să se trimită ceva. Cheia de cheltuire se închide când se termină trimiterea sau după 3 minute pe ecranul de verificare.</string>
-	<string name="xr_review_password_empty">Introduceți parola portofelului.</string>
 	<string name="xr_review_build_note">Construirea tranzacției poate dura până la un minut.</string>
 	<string name="xr_send_all_no_fit">Portofelul nu a putut încadra o plată cu tot ce puteți cheltui împreună cu comisionul.</string>
 	<string name="xr_send_all_wallet_says">Mesajul portofelului: %1$s</string>
@@ -3556,8 +3554,6 @@
 	<string name="uw_xmr_delete_subtitle">Introduceți parola portofelului %1$s ca să îl ștergeți de pe acest telefon.</string>
 	<string name="uw_section_btc_title">Portofele Bitcoin</string>
 	<string name="uw_section_xmr_title">Portofele Monero</string>
-	<string name="uw_section_label_pin">PIN-ul portofelelor</string>
-	<string name="uw_section_label_password">Parola portofelelor</string>
 	<string name="uw_section_setup_subtitle">Alegeți un PIN sau o parolă pentru aceste portofele. Se cere de fiecare dată când le deschideți după blocarea seifului. Nu folosiți parola seifului.</string>
 	<string name="uw_section_setup_label">PIN sau parolă nouă</string>
 	<string name="uw_section_setup_note">După 3 introduceri greșite, portofelele se blochează, iar fiecare încercare următoare durează mai mult.</string>
@@ -3571,8 +3567,6 @@
 	<string name="uw_section_change_action">Schimbați PIN-ul sau parola portofelelor</string>
 	<string name="uw_section_change_title">Schimbați PIN-ul sau parola</string>
 	<string name="uw_section_change_button">Schimbă</string>
-	<string name="uw_section_current_pin_hint">PIN-ul actual</string>
-	<string name="uw_section_current_password_hint">Parola actuală</string>
 	<string name="uw_section_changed">PIN-ul sau parola a fost schimbată</string>
 	<string name="uw_section_relocked">Prea multe încercări. Portofelele sunt blocate.</string>
 	<string name="uw_btc_send_available_pill">Disponibil %1$s</string>

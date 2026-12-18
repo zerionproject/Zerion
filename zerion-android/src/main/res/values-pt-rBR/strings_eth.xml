@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Use pelo menos 4 dígitos.</string>
 	<string name="eth_section_password_short">Use pelo menos 6 caracteres.</string>
 	<string name="eth_section_pin_digits">Um PIN só pode conter dígitos.</string>
-	<string name="eth_section_unlock_title">Desbloquear carteiras Ethereum</string>
-	<string name="eth_section_unlock_body">Digite o PIN ou a senha das suas carteiras Ethereum.</string>
-	<string name="eth_section_unlock">Desbloquear</string>
 	<string name="eth_section_credential_hint">PIN ou senha do Ethereum</string>
 	<string name="eth_wallet_password_hint">Senha da carteira</string>
 	<string name="eth_list_empty">Ainda não há carteiras Ethereum. Toque em + para adicionar uma.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Entendo que as duas carteiras compartilham uma frase</string>
 	<string name="eth_reuse_tick">Marque a caixa para confirmar que você entendeu.</string>
 	<string name="eth_reuse_btc_credential">PIN ou senha das carteiras Bitcoin</string>
-	<string name="eth_reuse_btc_password">Senha da carteira Bitcoin</string>
 	<string name="eth_reuse_ok">Adicionar carteira</string>
 	<string name="eth_reuse_invalid">Preencha todos os campos e digite a mesma senha duas vezes.</string>
 	<string name="eth_network_line">Rede principal Ethereum via Tor</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Receber</string>
 	<string name="eth_receive_title">Receber em Ethereum</string>
 	<string name="eth_receive_address_label">Seu endereço</string>
-	<string name="eth_receive_password_body">Digite a senha da carteira para mostrar o endereço.</string>
 	<string name="eth_copy">Copiar</string>
 	<string name="eth_share">Compartilhar</string>
 	<string name="eth_address_copied">Endereço copiado.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Quem vir esta frase pode levar suas moedas. Garanta que ninguém esteja olhando.</string>
 	<string name="eth_rename">Renomear</string>
 	<string name="eth_change_password">Alterar senha</string>
-	<string name="eth_password_current">Senha atual</string>
 	<string name="eth_password_new">Nova senha</string>
 	<string name="eth_password_changed">Senha alterada. Abra a carteira de novo.</string>
 	<string name="eth_delete_title">Excluir esta carteira?</string>

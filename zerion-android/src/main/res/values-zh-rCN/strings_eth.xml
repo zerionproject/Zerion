@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">请至少使用 4 位数字。</string>
 	<string name="eth_section_password_short">请至少使用 6 个字符。</string>
 	<string name="eth_section_pin_digits">PIN 码只能包含数字。</string>
-	<string name="eth_section_unlock_title">解锁以太坊钱包</string>
-	<string name="eth_section_unlock_body">输入你的以太坊钱包的 PIN 码或密码。</string>
-	<string name="eth_section_unlock">解锁</string>
 	<string name="eth_section_credential_hint">以太坊 PIN 码或密码</string>
 	<string name="eth_wallet_password_hint">钱包密码</string>
 	<string name="eth_list_empty">还没有以太坊钱包。点按 + 添加一个。</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">我了解两个钱包共用同一个助记词</string>
 	<string name="eth_reuse_tick">请勾选此框，确认你已了解。</string>
 	<string name="eth_reuse_btc_credential">Bitcoin 钱包的 PIN 码或密码</string>
-	<string name="eth_reuse_btc_password">Bitcoin 钱包密码</string>
 	<string name="eth_reuse_ok">添加钱包</string>
 	<string name="eth_reuse_invalid">请填写所有字段，并两次输入相同的密码。</string>
 	<string name="eth_network_line">通过 Tor 连接以太坊主网</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">接收</string>
 	<string name="eth_receive_title">在以太坊上接收</string>
 	<string name="eth_receive_address_label">你的地址</string>
-	<string name="eth_receive_password_body">输入钱包密码以显示地址。</string>
 	<string name="eth_copy">复制</string>
 	<string name="eth_share">分享</string>
 	<string name="eth_address_copied">地址已复制。</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">看到这个助记词的任何人都能取走你的币。请确保没有人在看。</string>
 	<string name="eth_rename">重命名</string>
 	<string name="eth_change_password">更改密码</string>
-	<string name="eth_password_current">当前密码</string>
 	<string name="eth_password_new">新密码</string>
 	<string name="eth_password_changed">密码已更改。请重新打开钱包。</string>
 	<string name="eth_delete_title">删除此钱包？</string>

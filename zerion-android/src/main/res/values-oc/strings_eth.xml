@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Utilizatz almens 4 chifras.</string>
 	<string name="eth_section_password_short">Utilizatz almens 6 caractèrs.</string>
 	<string name="eth_section_pin_digits">Un còdi PIN pòt pas conténer que de chifras.</string>
-	<string name="eth_section_unlock_title">Desverrolhar las portafuèlhas Ethereum</string>
-	<string name="eth_section_unlock_body">Picatz lo còdi PIN o lo senhal de vòstras portafuèlhas Ethereum.</string>
-	<string name="eth_section_unlock">Desverrolhar</string>
 	<string name="eth_section_credential_hint">Còdi PIN o senhal Ethereum</string>
 	<string name="eth_wallet_password_hint">Senhal de la portafuèlha</string>
 	<string name="eth_list_empty">Pas encara de portafuèlha Ethereum. Tocatz + per n’apondre una.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Compreni que las doas portafuèlhas partejan una sola frasa</string>
 	<string name="eth_reuse_tick">Marcatz la casa per confirmar que comprenètz.</string>
 	<string name="eth_reuse_btc_credential">Còdi PIN o senhal de las portafuèlhas Bitcoin</string>
-	<string name="eth_reuse_btc_password">Senhal de la portafuèlha Bitcoin</string>
 	<string name="eth_reuse_ok">Apondre la portafuèlha</string>
 	<string name="eth_reuse_invalid">Emplenatz cada camp e picatz doas còps lo meteis senhal.</string>
 	<string name="eth_network_line">Ret principala Ethereum via Tor</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Recebre</string>
 	<string name="eth_receive_title">Recebre sus Ethereum</string>
 	<string name="eth_receive_address_label">Vòstra adreça</string>
-	<string name="eth_receive_password_body">Picatz lo senhal de la portafuèlha per afichar l’adreça.</string>
 	<string name="eth_copy">Copiar</string>
 	<string name="eth_share">Partejar</string>
 	<string name="eth_address_copied">Adreça copiada.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Qual que vei aquesta frasa pòt prendre vòstras pèças. Asseguratz-vos que degun agacha pas.</string>
 	<string name="eth_rename">Renomenar</string>
 	<string name="eth_change_password">Cambiar lo senhal</string>
-	<string name="eth_password_current">Senhal actual</string>
 	<string name="eth_password_new">Senhal novèl</string>
 	<string name="eth_password_changed">Senhal cambiat. Tornatz dobrir la portafuèlha.</string>
 	<string name="eth_delete_title">Suprimir aquesta portafuèlha?</string>

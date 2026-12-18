@@ -3420,8 +3420,6 @@
 	<string name="xr_review_fee_later">Mostrata dopo la creazione della transazione</string>
 	<string name="xr_review_all_note">Max: la commissione di rete viene tolta da questo importo, quindi il pagamento è un po\' inferiore. Il passaggio successivo mostra l\'importo esatto.</string>
 	<string name="xr_review_password_title">Password del portafoglio</string>
-	<string name="xr_review_password_hint">Inserisci la password del portafoglio. Il portafoglio apre la chiave di spesa, crea questa transazione e ne mostra la commissione di rete prima che venga inviato qualsiasi cosa. La chiave di spesa si chiude quando l\'invio termina, o dopo 3 minuti sulla schermata di verifica.</string>
-	<string name="xr_review_password_empty">Inserisci la password del portafoglio.</string>
 	<string name="xr_review_build_note">La creazione della transazione può richiedere fino a un minuto.</string>
 	<string name="xr_send_all_no_fit">Il portafoglio non è riuscito a far stare in un pagamento tutto ciò che puoi spendere insieme alla sua commissione.</string>
 	<string name="xr_send_all_wallet_says">Messaggio del portafoglio: %1$s</string>
@@ -3556,8 +3554,6 @@
 	<string name="uw_xmr_delete_subtitle">Inserisci la password di %1$s per eliminarlo da questo telefono.</string>
 	<string name="uw_section_btc_title">Portafogli Bitcoin</string>
 	<string name="uw_section_xmr_title">Portafogli Monero</string>
-	<string name="uw_section_label_pin">PIN dei portafogli</string>
-	<string name="uw_section_label_password">Password dei portafogli</string>
 	<string name="uw_section_setup_subtitle">Scegli un PIN o una password per questi portafogli. Viene richiesto ogni volta che li apri dopo il blocco del vault. Non riutilizzare la password del vault.</string>
 	<string name="uw_section_setup_label">Nuovo PIN o password</string>
 	<string name="uw_section_setup_note">Dopo 3 inserimenti errati i portafogli si bloccano e ogni tentativo successivo richiede un\'attesa più lunga.</string>
@@ -3571,8 +3567,6 @@
 	<string name="uw_section_change_action">Cambia PIN o password dei portafogli</string>
 	<string name="uw_section_change_title">Cambia PIN o password</string>
 	<string name="uw_section_change_button">Cambia</string>
-	<string name="uw_section_current_pin_hint">PIN attuale</string>
-	<string name="uw_section_current_password_hint">Password attuale</string>
 	<string name="uw_section_changed">PIN o password cambiati</string>
 	<string name="uw_section_relocked">Troppi tentativi. I portafogli sono bloccati.</string>
 	<string name="uw_btc_send_available_pill">Disponibile %1$s</string>

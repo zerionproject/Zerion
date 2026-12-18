@@ -3434,8 +3434,6 @@
 	<string name="xr_review_fee_later">מוצגת אחרי שהעסקה נבנית</string>
 	<string name="xr_review_all_note">מקסימום: עמלת הרשת יורדת מהסכום הזה, ולכן התשלום קצת קטן יותר. השלב הבא מציג את הסכום המדויק.</string>
 	<string name="xr_review_password_title">סיסמת הארנק</string>
-	<string name="xr_review_password_hint">הזינו את סיסמת הארנק. הארנק פותח את מפתח ההוצאה, בונה את העסקה הזו ומציג את עמלת הרשת שלה לפני שנשלח משהו. מפתח ההוצאה נסגר כשהשליחה מסתיימת, או אחרי 3 דקות במסך הבדיקה.</string>
-	<string name="xr_review_password_empty">יש להזין את סיסמת הארנק.</string>
 	<string name="xr_review_build_note">בניית העסקה יכולה לקחת עד דקה.</string>
 	<string name="xr_send_all_no_fit">הארנק לא הצליח להכניס תשלום של כל מה שאפשר להוציא יחד עם העמלה שלו.</string>
 	<string name="xr_send_all_wallet_says">הודעת הארנק: %1$s</string>
@@ -3577,8 +3575,6 @@
 	<string name="uw_xmr_delete_subtitle">יש להזין את הסיסמה של %1$s כדי למחוק אותו מהטלפון הזה.</string>
 	<string name="uw_section_btc_title">ארנקי Bitcoin</string>
 	<string name="uw_section_xmr_title">ארנקי Monero</string>
-	<string name="uw_section_label_pin">PIN של הארנקים</string>
-	<string name="uw_section_label_password">סיסמת הארנקים</string>
 	<string name="uw_section_setup_subtitle">יש לבחור PIN או סיסמה לארנקים האלה. הם יידרשו בכל פעם שפותחים את הארנקים אחרי שהכספת ננעלת. אין להשתמש שוב בסיסמת הכספת.</string>
 	<string name="uw_section_setup_label">PIN או סיסמה חדשים</string>
 	<string name="uw_section_setup_note">אחרי 3 הזנות שגויות הארנקים ננעלים, וכל ניסיון הבא מחכה זמן ארוך יותר.</string>
@@ -3592,8 +3588,6 @@
 	<string name="uw_section_change_action">שינוי ה-PIN או הסיסמה של הארנקים</string>
 	<string name="uw_section_change_title">שינוי PIN או סיסמה</string>
 	<string name="uw_section_change_button">שינוי</string>
-	<string name="uw_section_current_pin_hint">ה-PIN הנוכחי</string>
-	<string name="uw_section_current_password_hint">הסיסמה הנוכחית</string>
 	<string name="uw_section_changed">ה-PIN או הסיסמה שונו</string>
 	<string name="uw_section_relocked">יותר מדי ניסיונות. הארנקים נעולים.</string>
 	<string name="uw_btc_send_available_pill">זמין %1$s</string>

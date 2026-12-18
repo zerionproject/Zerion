@@ -52,7 +52,7 @@ public class EthTxDatesViewModelTest {
 		EthViewModel.Created c = taken(vm.getCreated());
 		assertNotNull(c);
 		id = c.walletId;
-		vm.open(id);
+		vm.open(id, null);
 		idle();
 		vm.screenStarted(id);
 		idle();
@@ -123,7 +123,7 @@ public class EthTxDatesViewModelTest {
 		assertEquals(0L, vm.getTxDates().getValue().blockSeconds(900));
 		vm.unlockSection("section-pass".toCharArray());
 		idle();
-		vm.open(id);
+		vm.open(id, null);
 		idle();
 		net.blockTimes(TIME + 99, TIME + 99);
 		int before = net.requests();

@@ -3333,8 +3333,6 @@
 	<string name="xr_review_fee_later">Näytetään, kun tapahtuma on muodostettu</string>
 	<string name="xr_review_all_note">Maks.: verkkomaksu vähennetään tästä summasta, joten maksu on hieman pienempi. Seuraava vaihe näyttää tarkan summan.</string>
 	<string name="xr_review_password_title">Lompakon salasana</string>
-	<string name="xr_review_password_hint">Anna lompakon salasana. Lompakko avaa kulutusavaimen, muodostaa tämän tapahtuman ja näyttää sen verkkomaksun ennen kuin mitään lähetetään. Kulutusavain suljetaan, kun lähetys päättyy tai kun tarkistusnäkymässä on kulunut 3 minuuttia.</string>
-	<string name="xr_review_password_empty">Anna lompakon salasana.</string>
 	<string name="xr_review_build_note">Tapahtuman muodostaminen voi kestää enintään minuutin.</string>
 	<string name="xr_send_all_no_fit">Lompakko ei saanut kaikkea käytettävissäsi olevaa summaa ja sen maksua mahtumaan samaan maksuun.</string>
 	<string name="xr_send_all_wallet_says">Lompakon viesti: %1$s</string>
@@ -3462,8 +3460,6 @@
 	<string name="uw_xmr_delete_subtitle">Poista %1$s tästä puhelimesta antamalla sen salasana.</string>
 	<string name="uw_section_btc_title">Bitcoin-lompakot</string>
 	<string name="uw_section_xmr_title">Monero-lompakot</string>
-	<string name="uw_section_label_pin">Lompakoiden PIN</string>
-	<string name="uw_section_label_password">Lompakoiden salasana</string>
 	<string name="uw_section_setup_subtitle">Valitse PIN tai salasana näille lompakoille. Se kysytään aina, kun avaat ne holvin lukittumisen jälkeen. Älä käytä uudelleen holvin salasanaa.</string>
 	<string name="uw_section_setup_label">Uusi PIN tai salasana</string>
 	<string name="uw_section_setup_note">3 väärän syötön jälkeen lompakot lukittuvat, ja jokainen seuraava yritys odottaa pidempään.</string>
@@ -3477,8 +3473,6 @@
 	<string name="uw_section_change_action">Vaihda lompakoiden PIN tai salasana</string>
 	<string name="uw_section_change_title">Vaihda PIN tai salasana</string>
 	<string name="uw_section_change_button">Vaihda</string>
-	<string name="uw_section_current_pin_hint">Nykyinen PIN</string>
-	<string name="uw_section_current_password_hint">Nykyinen salasana</string>
 	<string name="uw_section_changed">PIN tai salasana vaihdettu</string>
 	<string name="uw_section_relocked">Liian monta yritystä. Lompakot on lukittu.</string>
 	<string name="uw_btc_send_available_pill">Käytettävissä %1$s</string>

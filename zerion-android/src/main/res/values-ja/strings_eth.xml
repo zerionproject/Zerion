@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">4 桁以上にしてください。</string>
 	<string name="eth_section_password_short">6 文字以上にしてください。</string>
 	<string name="eth_section_pin_digits">PIN には数字のみ使用できます。</string>
-	<string name="eth_section_unlock_title">Ethereum ウォレットのロックを解除</string>
-	<string name="eth_section_unlock_body">Ethereum ウォレットの PIN またはパスワードを入力してください。</string>
-	<string name="eth_section_unlock">ロック解除</string>
 	<string name="eth_section_credential_hint">Ethereum の PIN またはパスワード</string>
 	<string name="eth_wallet_password_hint">ウォレットのパスワード</string>
 	<string name="eth_list_empty">Ethereum ウォレットはまだありません。+ をタップして追加してください。</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">2 つのウォレットが 1 つのフレーズを共有することを理解しました</string>
 	<string name="eth_reuse_tick">理解したことを確認するため、チェックボックスをオンにしてください。</string>
 	<string name="eth_reuse_btc_credential">Bitcoin ウォレットの PIN またはパスワード</string>
-	<string name="eth_reuse_btc_password">Bitcoin ウォレットのパスワード</string>
 	<string name="eth_reuse_ok">ウォレットを追加</string>
 	<string name="eth_reuse_invalid">すべての欄に入力し、同じパスワードを 2 回入力してください。</string>
 	<string name="eth_network_line">Tor 経由の Ethereum メインネットワーク</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">受け取る</string>
 	<string name="eth_receive_title">Ethereum で受け取る</string>
 	<string name="eth_receive_address_label">あなたのアドレス</string>
-	<string name="eth_receive_password_body">アドレスを表示するには、ウォレットのパスワードを入力してください。</string>
 	<string name="eth_copy">コピー</string>
 	<string name="eth_share">共有</string>
 	<string name="eth_address_copied">アドレスをコピーしました。</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">このフレーズを見た人は、あなたのコインを持ち出せます。誰にも見られていないことを確認してください。</string>
 	<string name="eth_rename">名前を変更</string>
 	<string name="eth_change_password">パスワードを変更</string>
-	<string name="eth_password_current">現在のパスワード</string>
 	<string name="eth_password_new">新しいパスワード</string>
 	<string name="eth_password_changed">パスワードを変更しました。ウォレットをもう一度開いてください。</string>
 	<string name="eth_delete_title">このウォレットを削除しますか？</string>

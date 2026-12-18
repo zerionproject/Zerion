@@ -3430,8 +3430,6 @@
 	<string name="xr_review_fee_later">Mostrada depois que a transação é montada</string>
 	<string name="xr_review_all_note">Máx.: a taxa de rede sai deste valor, então o pagamento fica um pouco menor. A próxima etapa mostra o valor exato.</string>
 	<string name="xr_review_password_title">Senha da carteira</string>
-	<string name="xr_review_password_hint">Digite a senha da carteira. A carteira abre a chave de gasto, monta esta transação e mostra a taxa de rede antes de qualquer envio. A chave de gasto fecha quando o envio termina, ou após 3 minutos na revisão.</string>
-	<string name="xr_review_password_empty">Digite a senha da carteira.</string>
 	<string name="xr_review_build_note">Montar a transação pode levar até um minuto.</string>
 	<string name="xr_send_all_no_fit">A carteira não conseguiu montar um pagamento de tudo o que você pode gastar junto com a taxa.</string>
 	<string name="xr_send_all_wallet_says">Mensagem da carteira: %1$s</string>
@@ -3566,8 +3564,6 @@
 	<string name="uw_xmr_delete_subtitle">Digite a senha de %1$s para excluí-la deste telefone.</string>
 	<string name="uw_section_btc_title">Carteiras Bitcoin</string>
 	<string name="uw_section_xmr_title">Carteiras Monero</string>
-	<string name="uw_section_label_pin">PIN das carteiras</string>
-	<string name="uw_section_label_password">Senha das carteiras</string>
 	<string name="uw_section_setup_subtitle">Escolha um PIN ou uma senha para estas carteiras. Ele é pedido sempre que você as abre depois que o cofre é bloqueado. Não reutilize a senha do cofre.</string>
 	<string name="uw_section_setup_label">Novo PIN ou senha</string>
 	<string name="uw_section_setup_note">Após 3 entradas erradas, as carteiras são bloqueadas e cada nova tentativa demora mais.</string>
@@ -3581,8 +3577,6 @@
 	<string name="uw_section_change_action">Alterar o PIN ou a senha das carteiras</string>
 	<string name="uw_section_change_title">Alterar PIN ou senha</string>
 	<string name="uw_section_change_button">Alterar</string>
-	<string name="uw_section_current_pin_hint">PIN atual</string>
-	<string name="uw_section_current_password_hint">Senha atual</string>
 	<string name="uw_section_changed">PIN ou senha alterados</string>
 	<string name="uw_section_relocked">Tentativas demais. As carteiras estão bloqueadas.</string>
 	<string name="uw_btc_send_available_pill">Disponível %1$s</string>

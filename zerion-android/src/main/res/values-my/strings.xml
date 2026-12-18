@@ -3296,8 +3296,6 @@
 	<string name="xr_review_fee_later">ငွေလွှဲမှုကို တည်ဆောက်ပြီးနောက် ပြမည်</string>
 	<string name="xr_review_all_note">အများဆုံး: ကွန်ရက် အခကြေးငွေကို ဤပမာဏထဲမှ နုတ်သဖြင့် ငွေပေးချေမှုသည် အနည်းငယ် နည်းမည်။ နောက်အဆင့်တွင် အတိအကျ ပမာဏကို ပြမည်။</string>
 	<string name="xr_review_password_title">ပိုက်ဆံအိတ် စကားဝှက်</string>
-	<string name="xr_review_password_hint">သင့်ပိုက်ဆံအိတ် စကားဝှက်ကို ထည့်ပါ။ ပိုက်ဆံအိတ်က သုံးစွဲရေး ကီးကို ဖွင့်ပြီး ဤငွေလွှဲမှုကို တည်ဆောက်ကာ မည်သည့်အရာမျှ မပို့မီ ၎င်း၏ ကွန်ရက် အခကြေးငွေကို ပြသည်။ ပို့ခြင်း ပြီးဆုံးသည့်အခါ သို့မဟုတ် ပြန်လည်စစ်ဆေးမှုတွင် 3 မိနစ် ကြာပြီးနောက် သုံးစွဲရေး ကီး ပိတ်သွားမည်။</string>
-	<string name="xr_review_password_empty">ပိုက်ဆံအိတ် စကားဝှက်ကို ထည့်ပါ။</string>
 	<string name="xr_review_build_note">ငွေလွှဲမှုကို တည်ဆောက်ရန် တစ်မိနစ်အထိ ကြာနိုင်သည်။</string>
 	<string name="xr_send_all_no_fit">သုံးနိုင်သမျှ အားလုံးကို ၎င်း၏ အခကြေးငွေနှင့်အတူ ငွေပေးချေမှု တစ်ခုတည်းတွင် ပိုက်ဆံအိတ်က မထည့်နိုင်ခဲ့ပါ။</string>
 	<string name="xr_send_all_wallet_says">ပိုက်ဆံအိတ် မက်ဆေ့ချ်: %1$s</string>
@@ -3418,8 +3416,6 @@
 	<string name="uw_xmr_delete_subtitle">%1$s ကို ဤဖုန်းမှ ဖျက်ရန် ၎င်း၏ စကားဝှက်ကို ထည့်ပါ။</string>
 	<string name="uw_section_btc_title">Bitcoin ပိုက်ဆံအိတ်များ</string>
 	<string name="uw_section_xmr_title">Monero ပိုက်ဆံအိတ်များ</string>
-	<string name="uw_section_label_pin">ပိုက်ဆံအိတ်များ၏ PIN</string>
-	<string name="uw_section_label_password">ပိုက်ဆံအိတ်များ၏ စကားဝှက်</string>
 	<string name="uw_section_setup_subtitle">ဤပိုက်ဆံအိတ်များအတွက် PIN သို့မဟုတ် စကားဝှက် ရွေးပါ။ လုံခြုံသေတ္တာ လော့ခ်ကျပြီးနောက် ပိုက်ဆံအိတ်များကို ဖွင့်တိုင်း ၎င်းကို တောင်းမည်။ လုံခြုံသေတ္တာ စကားဝှက်ကို ပြန်မသုံးပါနှင့်။</string>
 	<string name="uw_section_setup_label">PIN သို့မဟုတ် စကားဝှက် အသစ်</string>
 	<string name="uw_section_setup_note">မှားယွင်းစွာ 3 ကြိမ် ထည့်ပြီးနောက် ပိုက်ဆံအိတ်များ လော့ခ်ကျမည်ဖြစ်ပြီး နောက်ထပ် ကြိုးစားတိုင်း ပိုကြာမည်။</string>
@@ -3433,8 +3429,6 @@
 	<string name="uw_section_change_action">ပိုက်ဆံအိတ်များ၏ PIN သို့မဟုတ် စကားဝှက်ကို ပြောင်းမည်</string>
 	<string name="uw_section_change_title">PIN သို့မဟုတ် စကားဝှက် ပြောင်းမည်</string>
 	<string name="uw_section_change_button">ပြောင်းမည်</string>
-	<string name="uw_section_current_pin_hint">လက်ရှိ PIN</string>
-	<string name="uw_section_current_password_hint">လက်ရှိ စကားဝှက်</string>
 	<string name="uw_section_changed">PIN သို့မဟုတ် စကားဝှက် ပြောင်းပြီးပြီ</string>
 	<string name="uw_section_relocked">ကြိုးစားမှု များလွန်းသည်။ ပိုက်ဆံအိတ်များ လော့ခ်ကျနေသည်။</string>
 	<string name="uw_btc_send_available_pill">သုံးနိုင်သော %1$s</string>

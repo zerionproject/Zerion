@@ -767,7 +767,7 @@ public class VaultWalletFragment extends BaseFragment {
 	private void promptWalletPassword(WalletRecord w) {
 		dismissUnlockScreen();
 		unlockScreen = WalletPasswordScreen.forWallet(requireContext(),
-				WalletCoin.BTC, w.name,
+				WalletCoin.BTC, w.name, w.name,
 				getString(R.string.uw_wallet_open_subtitle),
 				R.string.uw_wallet_open)
 				.onClose(() -> {
@@ -1472,13 +1472,29 @@ public class VaultWalletFragment extends BaseFragment {
 		final VaultSendFrame frame;
 		final TextInputLayout til;
 		final TextInputEditText pin;
+		final String empty;
 
 		BtcReview(VaultSendFrame frame, TextInputLayout til,
-				TextInputEditText pin) {
+				TextInputEditText pin, String empty) {
 			this.frame = frame;
 			this.til = til;
 			this.pin = pin;
+			this.empty = empty;
 		}
+	}
+
+	static String nameReviewCredential(View v, boolean usePin) {
+		Context ctx = v.getContext();
+		WalletSecretText.Kind kind = WalletSecretText.kind(usePin);
+		String named = WalletSecretText.section(ctx, WalletCoin.BTC, kind);
+		((TextView) v.findViewById(R.id.uw_btc_review_cred_title))
+				.setText(named);
+		((TextInputLayout) v.findViewById(R.id.uw_btc_review_til_pin))
+				.setHint(named);
+		((TextView) v.findViewById(R.id.uw_btc_review_cred_hint)).setText(
+				WalletSecretText.sectionHelper(ctx, WalletCoin.BTC) + "\n"
+						+ ctx.getString(R.string.uw_btc_review_cred_hint));
+		return WalletSecretText.sectionEmpty(ctx, WalletCoin.BTC, kind);
 	}
 
 	private BtcReview btcReview(int titleRes, String amountText, boolean all,
@@ -1525,11 +1541,8 @@ public class VaultWalletFragment extends BaseFragment {
 					.setText(privacyDetailsText(analysis));
 		}
 		boolean usePin = viewModel.sectionUsesPin(WalletCoin.BTC);
-		((TextView) v.findViewById(R.id.uw_btc_review_cred_title))
-				.setText(WalletSectionGate.credentialLabel(usePin));
+		String empty = nameReviewCredential(v, usePin);
 		TextInputLayout til = v.findViewById(R.id.uw_btc_review_til_pin);
-		til.setHint(getString(usePin ? R.string.uw_section_pin_hint
-				: R.string.uw_section_password_hint));
 		TextInputEditText field = v.findViewById(R.id.uw_btc_review_pin);
 		field.setInputType(WalletPasswordScreen.inputType(usePin));
 		field.addTextChangedListener(new android.text.TextWatcher() {
@@ -1550,7 +1563,7 @@ public class VaultWalletFragment extends BaseFragment {
 		frame.primary.setText(R.string.wallet_xmr_send_confirm);
 		frame.secondary.setText(R.string.wallet_xmr_send_edit);
 		frame.dialog.setOnDismissListener(d -> clearField(field));
-		return new BtcReview(frame, til, field);
+		return new BtcReview(frame, til, field, empty);
 	}
 
 	private void confirmSend(String to, long sat, boolean sweep, double rate,
@@ -1715,7 +1728,7 @@ public class VaultWalletFragment extends BaseFragment {
 			}
 			char[] cred = chars(pin);
 			if (cred.length == 0) {
-				r.til.setError(getString(R.string.uw_section_empty));
+				r.til.setError(r.empty);
 				return;
 			}
 			x.setEnabled(false);
@@ -1780,7 +1793,7 @@ public class VaultWalletFragment extends BaseFragment {
 			}
 			char[] cred = chars(pin);
 			if (cred.length == 0) {
-				r.til.setError(getString(R.string.uw_section_empty));
+				r.til.setError(r.empty);
 				return;
 			}
 			x.setEnabled(false);
@@ -1930,6 +1943,7 @@ public class VaultWalletFragment extends BaseFragment {
 			return;
 		}
 		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.BTC,
+				openWalletTitle(),
 				getString(R.string.wallet_backup_title), openWalletTitle(),
 				R.string.wallet_show_recovery)
 				.icon(R.drawable.ic_key)
@@ -2438,6 +2452,7 @@ public class VaultWalletFragment extends BaseFragment {
 			return;
 		}
 		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.BTC,
+				openWalletTitle(),
 				getString(R.string.wallet_rename_title), "",
 				R.string.wallet_settings_rename)
 				.icon(R.drawable.ic_edit)
@@ -2460,10 +2475,14 @@ public class VaultWalletFragment extends BaseFragment {
 		}
 		String name = headerTitle.getText().toString();
 		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.BTC,
+				name,
 				getString(R.string.wallet_change_pw_title), name,
 				R.string.wallet_settings_change_pw)
 				.icon(R.drawable.ic_key)
-				.askCurrent(R.string.uw_current_hint, false)
+				.emptyError(R.string.uw_password_empty)
+				.askCurrent(WalletSecretText.walletCurrent(requireContext(),
+						name), WalletSecretText.walletEmpty(requireContext(),
+						name), false)
 				.newPassword()
 				.closeOnSubmit()
 				.onSubmit(entry -> {
@@ -2665,7 +2684,7 @@ public class VaultWalletFragment extends BaseFragment {
 			}
 			char[] cred = chars(pin);
 			if (cred.length == 0) {
-				r.til.setError(getString(R.string.uw_section_empty));
+				r.til.setError(r.empty);
 				return;
 			}
 			x.setEnabled(false);

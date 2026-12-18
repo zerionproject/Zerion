@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Përdor të paktën 4 shifra.</string>
 	<string name="eth_section_password_short">Përdor të paktën 6 shenja.</string>
 	<string name="eth_section_pin_digits">Një PIN mund të ketë vetëm shifra.</string>
-	<string name="eth_section_unlock_title">Shkyç portofolet Ethereum</string>
-	<string name="eth_section_unlock_body">Shkruaj PIN-in ose fjalëkalimin e portofoleve Ethereum.</string>
-	<string name="eth_section_unlock">Shkyçe</string>
 	<string name="eth_section_credential_hint">PIN-i ose fjalëkalimi Ethereum</string>
 	<string name="eth_wallet_password_hint">Fjalëkalimi i portofolit</string>
 	<string name="eth_list_empty">Ende s\'ka portofole Ethereum. Prek + për të shtuar një.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">E kuptoj që të dy portofolet ndajnë një frazë</string>
 	<string name="eth_reuse_tick">Shëno kutinë për të konfirmuar që e kupton.</string>
 	<string name="eth_reuse_btc_credential">PIN-i ose fjalëkalimi i portofoleve Bitcoin</string>
-	<string name="eth_reuse_btc_password">Fjalëkalimi i portofolit Bitcoin</string>
 	<string name="eth_reuse_ok">Shto portofol</string>
 	<string name="eth_reuse_invalid">Plotëso çdo fushë dhe shkruaj të njëjtin fjalëkalim dy herë.</string>
 	<string name="eth_network_line">Rrjeti kryesor Ethereum përmes Tor</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Merr</string>
 	<string name="eth_receive_title">Merr në Ethereum</string>
 	<string name="eth_receive_address_label">Adresa jote</string>
-	<string name="eth_receive_password_body">Shkruaj fjalëkalimin e portofolit për të shfaqur adresën.</string>
 	<string name="eth_copy">Kopjo</string>
 	<string name="eth_share">Ndaj</string>
 	<string name="eth_address_copied">Adresa u kopjua.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Kushdo që e sheh këtë frazë mund të marrë monedhat e tua. Sigurohu që askush nuk po shikon.</string>
 	<string name="eth_rename">Riemërto</string>
 	<string name="eth_change_password">Ndrysho fjalëkalimin</string>
-	<string name="eth_password_current">Fjalëkalimi aktual</string>
 	<string name="eth_password_new">Fjalëkalim i ri</string>
 	<string name="eth_password_changed">Fjalëkalimi u ndryshua. Hape sërish portofolin.</string>
 	<string name="eth_delete_title">Të fshihet ky portofol?</string>

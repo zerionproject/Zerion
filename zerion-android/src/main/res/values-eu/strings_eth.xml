@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Erabili gutxienez 4 digitu.</string>
 	<string name="eth_section_password_short">Erabili gutxienez 6 karaktere.</string>
 	<string name="eth_section_pin_digits">PINak digituak bakarrik izan ditzake.</string>
-	<string name="eth_section_unlock_title">Desblokeatu Ethereum diruzorroak</string>
-	<string name="eth_section_unlock_body">Sartu zure Ethereum diruzorroen PINa edo pasahitza.</string>
-	<string name="eth_section_unlock">Desblokeatu</string>
 	<string name="eth_section_credential_hint">Ethereum PINa edo pasahitza</string>
 	<string name="eth_wallet_password_hint">Diruzorroaren pasahitza</string>
 	<string name="eth_list_empty">Oraindik ez dago Ethereum diruzorrorik. Sakatu + bat gehitzeko.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Ulertzen dut bi diruzorroek esaldi bera partekatzen dutela</string>
 	<string name="eth_reuse_tick">Markatu laukia ulertzen duzula berresteko.</string>
 	<string name="eth_reuse_btc_credential">Bitcoin diruzorroen PINa edo pasahitza</string>
-	<string name="eth_reuse_btc_password">Bitcoin diruzorroaren pasahitza</string>
 	<string name="eth_reuse_ok">Gehitu diruzorroa</string>
 	<string name="eth_reuse_invalid">Bete eremu guztiak eta sartu pasahitz bera bi aldiz.</string>
 	<string name="eth_network_line">Ethereum sare nagusia Tor bidez</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Jaso</string>
 	<string name="eth_receive_title">Jaso Ethereum-en</string>
 	<string name="eth_receive_address_label">Zure helbidea</string>
-	<string name="eth_receive_password_body">Sartu diruzorroaren pasahitza helbidea erakusteko.</string>
 	<string name="eth_copy">Kopiatu</string>
 	<string name="eth_share">Partekatu</string>
 	<string name="eth_address_copied">Helbidea kopiatu da.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Esaldi hau ikusten duen edonork zure txanponak har ditzake. Ziurtatu inor ez dagoela begira.</string>
 	<string name="eth_rename">Aldatu izena</string>
 	<string name="eth_change_password">Aldatu pasahitza</string>
-	<string name="eth_password_current">Uneko pasahitza</string>
 	<string name="eth_password_new">Pasahitz berria</string>
 	<string name="eth_password_changed">Pasahitza aldatu da. Ireki diruzorroa berriro.</string>
 	<string name="eth_delete_title">Diruzorro hau ezabatu?</string>

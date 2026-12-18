@@ -149,7 +149,7 @@ public class EthViewModelTest {
 		idle();
 		EthViewModel.Created c = taken(vm.getCreated());
 		assertNotNull(c);
-		vm.open(c.walletId);
+		vm.open(c.walletId, "wallet-pass".toCharArray());
 		idle();
 		assertEquals(c.walletId, vm.openWalletId());
 		EthViewModel.Fiat f = vm.getFiat().getValue();
@@ -598,7 +598,7 @@ public class EthViewModelTest {
 		idle();
 		EthViewModel.Created c = taken(vm.getCreated());
 		assertNotNull(c);
-		vm.open(c.walletId);
+		vm.open(c.walletId, "wallet-pass".toCharArray());
 		idle();
 		assertEquals(EthViewModel.allAssets(), vm.getShownAssets().getValue());
 		vm.loadTokens(c.walletId);
@@ -643,7 +643,7 @@ public class EthViewModelTest {
 		assertNull(taken(vm.getTokens()));
 		vm.unlockSection("section-pass".toCharArray());
 		idle();
-		vm.open(c.walletId);
+		vm.open(c.walletId, "wallet-pass".toCharArray());
 		idle();
 		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
 				WalletBalanceCache.Asset.USDT), vm.getShownAssets().getValue());
@@ -659,7 +659,7 @@ public class EthViewModelTest {
 		idle();
 		EthViewModel.Created c = taken(vm.getCreated());
 		assertNotNull(c);
-		vm.open(c.walletId);
+		vm.open(c.walletId, "wallet-pass".toCharArray());
 		idle();
 		vm.setTokenShown(c.walletId, WalletBalanceCache.Asset.DAI, false);
 		idle();
@@ -690,7 +690,7 @@ public class EthViewModelTest {
 		idle();
 		EthViewModel.Created c = taken(vm.getCreated());
 		assertNotNull(c);
-		vm.open(c.walletId);
+		vm.open(c.walletId, "wallet-pass".toCharArray());
 		idle();
 		vm.setTokenShown(c.walletId, WalletBalanceCache.Asset.DAI, false);
 		idle();
@@ -781,7 +781,7 @@ public class EthViewModelTest {
 		vm.unlockSection("section-pass".toCharArray());
 		idle();
 		assertNull(vm.getBalances().getValue());
-		vm.open(id);
+		vm.open(id, "wallet-pass".toCharArray());
 		idle();
 		com.professor.zerion.android.vault.wallet.eth.EthBalances b =
 				vm.getBalances().getValue();
@@ -892,7 +892,7 @@ public class EthViewModelTest {
 	public void aHiddenTokenIsNotInTheLastKnownViewOfTheScreen()
 			throws Exception {
 		String id = lastRead(System.currentTimeMillis() - 60_000L);
-		vm.open(id);
+		vm.open(id, "wallet-pass".toCharArray());
 		idle();
 		vm.setTokenShown(id, WalletBalanceCache.Asset.DAI, false);
 		idle();
@@ -900,7 +900,7 @@ public class EthViewModelTest {
 		idle();
 		vm.unlockSection("section-pass".toCharArray());
 		idle();
-		vm.open(id);
+		vm.open(id, "wallet-pass".toCharArray());
 		idle();
 		com.professor.zerion.android.vault.wallet.eth.EthBalances b =
 				vm.getBalances().getValue();
@@ -922,7 +922,7 @@ public class EthViewModelTest {
 		idle();
 		EthViewModel.Created c = taken(vm.getCreated());
 		assertNotNull(c);
-		vm.open(c.walletId);
+		vm.open(c.walletId, "wallet-pass".toCharArray());
 		idle();
 		com.professor.zerion.android.vault.wallet.eth.EthBalances b =
 				vm.getBalances().getValue();
@@ -984,7 +984,7 @@ public class EthViewModelTest {
 		probed();
 		open("section-pass");
 		String id = created("Main");
-		vm.open(id);
+		vm.open(id, null);
 		idle();
 		int asked = net.requests();
 		vm.screenStarted("another-wallet");
@@ -1019,7 +1019,7 @@ public class EthViewModelTest {
 		probed();
 		open("section-pass");
 		String id = created("Main");
-		vm.open(id);
+		vm.open(id, null);
 		idle();
 		vm.screenStarted(id);
 		idle();
@@ -1069,7 +1069,7 @@ public class EthViewModelTest {
 		open("section-pass");
 		String first = created("Main");
 		String second = created("Second");
-		vm.open(first);
+		vm.open(first, null);
 		idle();
 		com.professor.zerion.android.vault.wallet.eth.EthBalances one =
 				holding(1);
@@ -1109,7 +1109,7 @@ public class EthViewModelTest {
 		idle();
 		assertEquals(three, vm.getBalances().getValue());
 
-		vm.open(second);
+		vm.open(second, null);
 		idle();
 		assertEquals(second, vm.openWalletId());
 		com.professor.zerion.android.vault.wallet.eth.EthBalances shown =
@@ -1138,7 +1138,7 @@ public class EthViewModelTest {
 		assertEquals(Boolean.FALSE, vm.getUpdating().getValue());
 		vm.unlockSection("section-pass".toCharArray());
 		idle();
-		vm.open(second);
+		vm.open(second, null);
 		idle();
 		shown = vm.getBalances().getValue();
 		other.onPolled(second, three);

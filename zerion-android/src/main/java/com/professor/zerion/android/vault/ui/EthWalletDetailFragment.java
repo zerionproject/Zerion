@@ -1060,13 +1060,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 	}
 
 	private void askReceive() {
-		if (!hasPassword) {
-			viewModel.showReceive(walletId, null);
-			return;
-		}
-		askSecret(R.string.eth_receive_title, R.string.eth_receive_password_body,
-				R.string.wallet_password_prompt, false,
-				pw -> viewModel.showReceive(walletId, pw));
+		viewModel.showReceive(walletId);
 	}
 
 	private void showReceive(EthAddress a) {
@@ -1286,7 +1280,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 		reviewPasted = null;
 		EthSendReviewDialog[] self = new EthSendReviewDialog[1];
 		EthSendReviewDialog made = EthSendReviewDialog.open(requireContext(),
-				plan, hasPassword, viewModel.credentialIsPin(), pastedNow,
+				plan, walletName, hasPassword, viewModel.credentialIsPin(),
+				pastedNow,
 				this::clipboardText, new EthSendReviewDialog.Host() {
 					@Override
 					public void authorize(char[] credential,
@@ -1547,13 +1542,15 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	private void askPhrase() {
 		if (hasPassword) {
-			askSecret(R.string.eth_show_phrase, R.string.eth_show_phrase_body,
-					R.string.wallet_password_prompt, false,
-					pw -> viewModel.revealPhrase(walletId, true, pw));
+			track(EthPasswordPrompt.forWallet(requireContext(), walletName,
+					R.string.eth_show_phrase, R.string.eth_show_phrase_body,
+					android.R.string.ok,
+					pw -> viewModel.revealPhrase(walletId, true, pw))).show();
 		} else {
-			askSecret(R.string.eth_show_phrase, R.string.eth_show_phrase_body,
-					R.string.eth_section_credential_hint, true,
-					c -> viewModel.revealPhrase(walletId, false, c));
+			track(EthPasswordPrompt.forSection(requireContext(),
+					viewModel.credentialIsPin(), R.string.eth_show_phrase,
+					R.string.eth_show_phrase_body, android.R.string.ok,
+					c -> viewModel.revealPhrase(walletId, false, c))).show();
 		}
 	}
 
@@ -1582,7 +1579,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		Context ctx = requireContext();
 		LinearLayout box = column();
 		EditText old = hasPassword ? field(box, new TextInputLayout(ctx),
-				R.string.eth_password_current, true) : null;
+				WalletSecretText.walletCurrent(ctx, walletName), true) : null;
 		EditText next = field(box, new TextInputLayout(ctx),
 				R.string.eth_password_new, true);
 		EditText again = field(box, new TextInputLayout(ctx),
@@ -1634,12 +1631,15 @@ public class EthWalletDetailFragment extends BaseFragment {
 		ack.setVisibility(pending ? View.VISIBLE : View.GONE);
 		box.addView(ack);
 		TextInputLayout credLayout = new TextInputLayout(ctx);
+		TextInputLayout pwLayout = new TextInputLayout(ctx);
+		WalletSecretText.Kind kind = WalletSecretText.kind(
+				viewModel.credentialIsPin());
 		EditText cred = field(box, credLayout,
-				R.string.eth_section_credential_hint, true);
+				WalletSecretText.section(ctx, WalletCoin.ETH, kind), true);
 		cred.setInputType(EthPasswordPrompt.inputType(
 				viewModel.credentialIsPin()));
-		EditText pw = hasPassword ? field(box, new TextInputLayout(ctx),
-				R.string.eth_wallet_password_hint, true) : null;
+		EditText pw = hasPassword ? field(box, pwLayout,
+				WalletSecretText.wallet(ctx, walletName), true) : null;
 		ScrollView scroll = new ScrollView(ctx);
 		scroll.addView(box);
 		AlertDialog dlg = new SecureAlertDialogBuilder(ctx)
@@ -1656,11 +1656,18 @@ public class EthWalletDetailFragment extends BaseFragment {
 					}
 					char[] c = EthSendReviewDialog.chars(cred);
 					char[] p = pw == null ? null : EthSendReviewDialog.chars(pw);
+					credLayout.setError(null);
+					pwLayout.setError(null);
 					if (c.length == 0 || (p != null && p.length == 0)) {
+						if (c.length == 0) {
+							credLayout.setError(WalletSecretText.sectionEmpty(
+									ctx, WalletCoin.ETH, kind));
+						} else {
+							pwLayout.setError(WalletSecretText.walletEmpty(
+									ctx, walletName));
+						}
 						Arrays.fill(c, '\0');
 						if (p != null) Arrays.fill(p, '\0');
-						credLayout.setError(getString(
-								R.string.vault_password_required));
 						return;
 					}
 					dlg.dismiss();
@@ -1672,14 +1679,6 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 		track(dlg).show();
 		return dlg;
-	}
-
-	private void askSecret(@StringRes int titleRes, @StringRes int bodyRes,
-			@StringRes int hint, boolean sectionCredential,
-			EthPasswordPrompt.Use use) {
-		track(EthPasswordPrompt.create(requireContext(), titleRes, bodyRes, hint,
-				sectionCredential && viewModel.credentialIsPin(),
-				android.R.string.ok, use)).show();
 	}
 
 	@Nullable
@@ -1744,6 +1743,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	private TextInputEditText field(LinearLayout parent, TextInputLayout til,
 			@StringRes int hint, boolean password) {
+		return field(parent, til, getString(hint), password);
+	}
+
+	private TextInputEditText field(LinearLayout parent, TextInputLayout til,
+			CharSequence hint, boolean password) {
 		TextInputEditText et = new TextInputEditText(til.getContext());
 		et.setHint(hint);
 		et.setSaveEnabled(false);

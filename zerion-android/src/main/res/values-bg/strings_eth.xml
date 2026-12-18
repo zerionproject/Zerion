@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Използвай поне 4 цифри.</string>
 	<string name="eth_section_password_short">Използвай поне 6 знака.</string>
 	<string name="eth_section_pin_digits">PIN кодът може да съдържа само цифри.</string>
-	<string name="eth_section_unlock_title">Отключи Ethereum портфейлите</string>
-	<string name="eth_section_unlock_body">Въведи PIN кода или паролата за Ethereum портфейлите си.</string>
-	<string name="eth_section_unlock">Отключи</string>
 	<string name="eth_section_credential_hint">PIN или парола за Ethereum</string>
 	<string name="eth_wallet_password_hint">Парола на портфейла</string>
 	<string name="eth_list_empty">Все още няма Ethereum портфейли. Докосни +, за да добавиш.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Разбирам, че двата портфейла споделят една фраза</string>
 	<string name="eth_reuse_tick">Отметни полето, за да потвърдиш, че разбираш.</string>
 	<string name="eth_reuse_btc_credential">PIN или парола на Bitcoin портфейлите</string>
-	<string name="eth_reuse_btc_password">Парола на Bitcoin портфейла</string>
 	<string name="eth_reuse_ok">Добави портфейл</string>
 	<string name="eth_reuse_invalid">Попълни всяко поле и въведи една и съща парола два пъти.</string>
 	<string name="eth_network_line">Основна мрежа на Ethereum през Tor</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Получаване</string>
 	<string name="eth_receive_title">Получаване в Ethereum</string>
 	<string name="eth_receive_address_label">Твоят адрес</string>
-	<string name="eth_receive_password_body">Въведи паролата на портфейла, за да се покаже адресът.</string>
 	<string name="eth_copy">Копирай</string>
 	<string name="eth_share">Сподели</string>
 	<string name="eth_address_copied">Адресът е копиран.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Всеки, който види тази фраза, може да вземе монетите ти. Увери се, че никой не гледа.</string>
 	<string name="eth_rename">Преименувай</string>
 	<string name="eth_change_password">Смени паролата</string>
-	<string name="eth_password_current">Текуща парола</string>
 	<string name="eth_password_new">Нова парола</string>
 	<string name="eth_password_changed">Паролата е сменена. Отвори портфейла отново.</string>
 	<string name="eth_delete_title">Да се изтрие ли този портфейл?</string>

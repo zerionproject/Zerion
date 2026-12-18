@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Koristi najmanje 4 cifre.</string>
 	<string name="eth_section_password_short">Koristi najmanje 6 znakova.</string>
 	<string name="eth_section_pin_digits">PIN može da sadrži samo cifre.</string>
-	<string name="eth_section_unlock_title">Otključaj Ethereum novčanike</string>
-	<string name="eth_section_unlock_body">Unesi PIN ili lozinku za svoje Ethereum novčanike.</string>
-	<string name="eth_section_unlock">Otključaj</string>
 	<string name="eth_section_credential_hint">Ethereum PIN ili lozinka</string>
 	<string name="eth_wallet_password_hint">Lozinka novčanika</string>
 	<string name="eth_list_empty">Još nema Ethereum novčanika. Dodirni + da dodaš jedan.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Razumem da oba novčanika dele jednu frazu</string>
 	<string name="eth_reuse_tick">Označi polje da potvrdiš da razumeš.</string>
 	<string name="eth_reuse_btc_credential">PIN ili lozinka Bitcoin novčanika</string>
-	<string name="eth_reuse_btc_password">Lozinka Bitcoin novčanika</string>
 	<string name="eth_reuse_ok">Dodaj novčanik</string>
 	<string name="eth_reuse_invalid">Popuni sva polja i unesi istu lozinku dva puta.</string>
 	<string name="eth_network_line">Ethereum glavna mreža preko Tor mreže</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Primi</string>
 	<string name="eth_receive_title">Primi na Ethereum</string>
 	<string name="eth_receive_address_label">Tvoja adresa</string>
-	<string name="eth_receive_password_body">Unesi lozinku novčanika da se prikaže adresa.</string>
 	<string name="eth_copy">Kopiraj</string>
 	<string name="eth_share">Podeli</string>
 	<string name="eth_address_copied">Adresa je kopirana.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Svako ko vidi ovu frazu može da uzme tvoj novac. Proveri da niko ne gleda.</string>
 	<string name="eth_rename">Preimenuj</string>
 	<string name="eth_change_password">Promeni lozinku</string>
-	<string name="eth_password_current">Trenutna lozinka</string>
 	<string name="eth_password_new">Nova lozinka</string>
 	<string name="eth_password_changed">Lozinka je promenjena. Ponovo otvori novčanik.</string>
 	<string name="eth_delete_title">Obrisati ovaj novčanik?</string>

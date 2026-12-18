@@ -3360,8 +3360,6 @@
 	<string name="xr_review_fee_later">İşlem oluşturulduktan sonra gösterilir</string>
 	<string name="xr_review_all_note">Maks: ağ ücreti bu tutardan düşülür, bu yüzden ödeme biraz daha az olur. Sonraki adım kesin tutarı gösterir.</string>
 	<string name="xr_review_password_title">Cüzdan parolası</string>
-	<string name="xr_review_password_hint">Cüzdan parolanızı girin. Cüzdan harcama anahtarını açar, bu işlemi oluşturur ve herhangi bir şey gönderilmeden önce ağ ücretini gösterir. Harcama anahtarı, gönderim bittiğinde veya inceleme ekranında 3 dakika geçtikten sonra kapanır.</string>
-	<string name="xr_review_password_empty">Cüzdan parolasını girin.</string>
 	<string name="xr_review_build_note">İşlemin oluşturulması bir dakikaya kadar sürebilir.</string>
 	<string name="xr_send_all_no_fit">Cüzdan, harcayabileceğiniz her şeyin ödemesini ücretiyle birlikte sığdıramadı.</string>
 	<string name="xr_send_all_wallet_says">Cüzdan iletisi: %1$s</string>
@@ -3489,8 +3487,6 @@
 	<string name="uw_xmr_delete_subtitle">%1$s cüzdanını bu telefondan silmek için parolasını girin.</string>
 	<string name="uw_section_btc_title">Bitcoin cüzdanları</string>
 	<string name="uw_section_xmr_title">Monero cüzdanları</string>
-	<string name="uw_section_label_pin">Cüzdanların PIN\'i</string>
-	<string name="uw_section_label_password">Cüzdanların parolası</string>
 	<string name="uw_section_setup_subtitle">Bu cüzdanlar için bir PIN veya parola seçin. Kasa kilitlendikten sonra cüzdanları her açtığınızda istenir. Kasa parolanızı yeniden kullanmayın.</string>
 	<string name="uw_section_setup_label">Yeni PIN veya parola</string>
 	<string name="uw_section_setup_note">3 yanlış girişten sonra cüzdanlar kilitlenir ve sonraki her deneme daha uzun bekler.</string>
@@ -3504,8 +3500,6 @@
 	<string name="uw_section_change_action">Cüzdanların PIN\'ini veya parolasını değiştir</string>
 	<string name="uw_section_change_title">PIN veya parolayı değiştir</string>
 	<string name="uw_section_change_button">Değiştir</string>
-	<string name="uw_section_current_pin_hint">Mevcut PIN</string>
-	<string name="uw_section_current_password_hint">Mevcut parola</string>
 	<string name="uw_section_changed">PIN veya parola değiştirildi</string>
 	<string name="uw_section_relocked">Çok fazla deneme. Cüzdanlar kilitlendi.</string>
 	<string name="uw_btc_send_available_pill">Kullanılabilir %1$s</string>

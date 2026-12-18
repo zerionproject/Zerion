@@ -3358,8 +3358,6 @@
 	<string name="xr_review_fee_later">Vises etter at transaksjonen er bygget</string>
 	<string name="xr_review_all_note">Maks: nettverksgebyret trekkes fra dette beløpet, så betalingen blir litt mindre. Neste trinn viser det nøyaktige beløpet.</string>
 	<string name="xr_review_password_title">Lommebokpassord</string>
-	<string name="xr_review_password_hint">Skriv inn lommebokpassordet ditt. Lommeboken åpner brukenøkkelen, bygger denne transaksjonen og viser nettverksgebyret før noe sendes. Brukenøkkelen lukkes når sendingen er ferdig, eller etter 3 minutter på gjennomgangen.</string>
-	<string name="xr_review_password_empty">Skriv inn lommebokpassordet.</string>
 	<string name="xr_review_build_note">Det kan ta opptil ett minutt å bygge transaksjonen.</string>
 	<string name="xr_send_all_no_fit">Lommeboken fikk ikke plass til en betaling av alt du kan bruke sammen med gebyret.</string>
 	<string name="xr_send_all_wallet_says">Melding fra lommeboken: %1$s</string>
@@ -3487,8 +3485,6 @@
 	<string name="uw_xmr_delete_subtitle">Skriv inn passordet til %1$s for å slette den fra denne telefonen.</string>
 	<string name="uw_section_btc_title">Bitcoin-lommebøker</string>
 	<string name="uw_section_xmr_title">Monero-lommebøker</string>
-	<string name="uw_section_label_pin">PIN-kode for lommebøkene</string>
-	<string name="uw_section_label_password">Passord for lommebøkene</string>
 	<string name="uw_section_setup_subtitle">Velg en PIN-kode eller et passord for disse lommebøkene. Det spørres om hver gang du åpner dem etter at hvelvet er låst. Ikke bruk samme som hvelvpassordet.</string>
 	<string name="uw_section_setup_label">Ny PIN-kode eller nytt passord</string>
 	<string name="uw_section_setup_note">Etter 3 feil innskrivinger låses lommebøkene, og hvert nye forsøk tar lengre tid.</string>
@@ -3502,8 +3498,6 @@
 	<string name="uw_section_change_action">Endre PIN-kode eller passord for lommebøkene</string>
 	<string name="uw_section_change_title">Endre PIN-kode eller passord</string>
 	<string name="uw_section_change_button">Endre</string>
-	<string name="uw_section_current_pin_hint">Nåværende PIN-kode</string>
-	<string name="uw_section_current_password_hint">Nåværende passord</string>
 	<string name="uw_section_changed">PIN-koden eller passordet er endret</string>
 	<string name="uw_section_relocked">For mange forsøk. Lommebøkene er låst.</string>
 	<string name="uw_btc_send_available_pill">Tilgjengelig %1$s</string>

@@ -3349,8 +3349,6 @@
 	<string name="xr_review_fee_later">Amósase despois de crear a transacción</string>
 	<string name="xr_review_all_note">Máx.: a taxa de rede sae desta cantidade, polo que o pagamento é un pouco menor. O seguinte paso amosa a cantidade exacta.</string>
 	<string name="xr_review_password_title">Contrasinal da carteira</string>
-	<string name="xr_review_password_hint">Introduce o contrasinal da carteira. A carteira abre a chave de gasto, crea esta transacción e amosa a súa taxa de rede antes de enviar nada. A chave de gasto péchase cando remata o envío, ou despois de 3 minutos na revisión.</string>
-	<string name="xr_review_password_empty">Introduce o contrasinal da carteira.</string>
 	<string name="xr_review_build_note">Crear a transacción pode levar ata un minuto.</string>
 	<string name="xr_send_all_no_fit">A carteira non puido encaixar un pagamento de todo o que podes gastar xunto coa súa taxa.</string>
 	<string name="xr_send_all_wallet_says">Mensaxe da carteira: %1$s</string>
@@ -3478,8 +3476,6 @@
 	<string name="uw_xmr_delete_subtitle">Introduce o contrasinal de %1$s para eliminala deste teléfono.</string>
 	<string name="uw_section_btc_title">Carteiras Bitcoin</string>
 	<string name="uw_section_xmr_title">Carteiras Monero</string>
-	<string name="uw_section_label_pin">PIN das carteiras</string>
-	<string name="uw_section_label_password">Contrasinal das carteiras</string>
 	<string name="uw_section_setup_subtitle">Escolle un PIN ou un contrasinal para estas carteiras. Pídese cada vez que as abres despois de que o cofre se bloquee. Non reutilices o contrasinal do cofre.</string>
 	<string name="uw_section_setup_label">PIN ou contrasinal novo</string>
 	<string name="uw_section_setup_note">Despois de 3 entradas incorrectas as carteiras bloquéanse e cada intento seguinte espera máis.</string>
@@ -3493,8 +3489,6 @@
 	<string name="uw_section_change_action">Cambiar o PIN ou o contrasinal das carteiras</string>
 	<string name="uw_section_change_title">Cambiar PIN ou contrasinal</string>
 	<string name="uw_section_change_button">Cambiar</string>
-	<string name="uw_section_current_pin_hint">PIN actual</string>
-	<string name="uw_section_current_password_hint">Contrasinal actual</string>
 	<string name="uw_section_changed">PIN ou contrasinal cambiado</string>
 	<string name="uw_section_relocked">Demasiados intentos. As carteiras están bloqueadas.</string>
 	<string name="uw_btc_send_available_pill">Dispoñible %1$s</string>

@@ -104,8 +104,19 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			reviewPasswordField.setVisibility(View.VISIBLE);
 		}
 		if (reviewHint != null) {
-			reviewHint.setText(R.string.wallet_xmr_send_authorize_hint);
+			reviewHint.setText(WalletSecretText.moneroSendAsk(
+					reviewHint.getContext(), walletName));
 		}
+	}
+
+	static void nameSendPassword(View v, @Nullable String walletName,
+			CharSequence hint) {
+		String named = WalletSecretText.wallet(v.getContext(), walletName);
+		((TextView) v.findViewById(R.id.xr_review_password_title))
+				.setText(named);
+		((TextInputLayout) v.findViewById(R.id.review_til_password))
+				.setHint(named);
+		((TextView) v.findViewById(R.id.review_authorize_hint)).setText(hint);
 	}
 
 	@Override
@@ -759,8 +770,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		v.findViewById(R.id.xr_review_total_row).setVisibility(View.GONE);
 		((TextView) v.findViewById(R.id.review_from)).setText(
 				getString(R.string.wallet_xmr_send_from) + "  " + walletName);
-		((TextView) v.findViewById(R.id.review_authorize_hint))
-				.setText(R.string.xr_review_password_hint);
+		nameSendPassword(v, walletName,
+				WalletSecretText.moneroSendBefore(requireContext()));
 		v.findViewById(R.id.xr_review_build_note).setVisibility(View.VISIBLE);
 		final TextInputLayout til = v.findViewById(R.id.review_til_password);
 		final TextInputEditText pw = v.findViewById(R.id.review_password);
@@ -791,7 +802,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		frame.primary.setOnClickListener(x -> {
 			char[] typed = extract(pw);
 			if (typed.length == 0) {
-				til.setError(getString(R.string.xr_review_password_empty));
+				til.setError(WalletSecretText.walletEmpty(requireContext(),
+						walletName));
 				return;
 			}
 			sendFlowActive = true;
@@ -1020,11 +1032,17 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		}
 		final TextInputEditText pw = v.findViewById(R.id.review_password);
 		pw.setSaveEnabled(false);
-		reviewPasswordField = v.findViewById(R.id.review_til_password);
+		final TextInputLayout reviewTil = v.findViewById(
+				R.id.review_til_password);
+		reviewPasswordField = reviewTil;
 		reviewHint = v.findViewById(R.id.review_authorize_hint);
+		nameSendPassword(v, walletName, heldSendPassword != null
+				? WalletSecretText.moneroSendTyped(requireContext(),
+				walletName)
+				: WalletSecretText.moneroSendAsk(requireContext(),
+				walletName));
 		if (heldSendPassword != null) {
 			reviewPasswordField.setVisibility(View.GONE);
-			reviewHint.setText(R.string.wallet_xmr_send_confirm_hint);
 		}
 
 		SendFrame frame = sendFrame(R.string.wallet_xmr_send_review, v);
@@ -1045,7 +1063,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			heldSendPassword = null;
 			if (cred == null) cred = extract(pw);
 			if (cred.length == 0) {
-				toast(getString(R.string.wallet_wrong_password));
+				reviewTil.setError(WalletSecretText.walletEmpty(
+						requireContext(), walletName));
 				return;
 			}
 			dlg.dismiss();
@@ -1468,7 +1487,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		height.setSingleLine(true);
 		final android.widget.EditText pw =
 				new android.widget.EditText(requireContext());
-		pw.setHint(R.string.wallet_password_prompt);
+		pw.setHint(WalletSecretText.wallet(requireContext(), walletName));
 		pw.setInputType(android.text.InputType.TYPE_CLASS_TEXT
 				| android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
 		pw.setSaveEnabled(false);
@@ -1506,7 +1525,11 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				.setView(box)
 				.setPositiveButton(android.R.string.ok, (d, w) -> {
 					char[] p1 = extract(pw);
-					if (p1.length == 0) return;
+					if (p1.length == 0) {
+						toast(WalletSecretText.walletEmpty(requireContext(),
+								walletName));
+						return;
+					}
 					viewModel.rescan(walletId, p1, parseHeight(height.getText()));
 					toast(getString(R.string.wallet_xmr_rescan_started));
 					returnToList();
@@ -1539,6 +1562,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private void showRename() {
 		if (!isAdded()) return;
 		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.XMR,
+				walletName,
 				getString(R.string.wallet_rename), "", R.string.wallet_rename)
 				.icon(R.drawable.ic_edit)
 				.extraField(R.string.uw_wallet_name_hint,
@@ -1582,7 +1606,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private void promptPassword(int titleRes, PwSink sink) {
 		if (!isAdded()) return;
 		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.XMR,
-				getString(titleRes), walletName, titleRes)
+				walletName, getString(titleRes), walletName, titleRes)
 				.icon(titleRes == R.string.wallet_delete ? R.drawable.ic_delete
 						: R.drawable.ic_key)
 				.closeOnSubmit()

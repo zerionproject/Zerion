@@ -3490,8 +3490,6 @@
 	<string name="xr_review_fee_later">Показывается после формирования транзакции</string>
 	<string name="xr_review_all_note">Макс.: комиссия сети вычитается из этой суммы, поэтому платёж немного меньше. Точная сумма будет на следующем шаге.</string>
 	<string name="xr_review_password_title">Пароль кошелька</string>
-	<string name="xr_review_password_hint">Введите пароль кошелька. Кошелёк открывает ключ траты, формирует эту транзакцию и показывает её комиссию сети до того, как что-либо будет отправлено. Ключ траты закрывается, когда отправка завершена, или через 3 минуты на экране проверки.</string>
-	<string name="xr_review_password_empty">Введите пароль кошелька.</string>
 	<string name="xr_review_build_note">Формирование транзакции может занять до минуты.</string>
 	<string name="xr_send_all_no_fit">Кошелёк не смог уместить платёж на всю доступную сумму вместе с комиссией.</string>
 	<string name="xr_send_all_wallet_says">Сообщение кошелька: %1$s</string>
@@ -3633,8 +3631,6 @@
 	<string name="uw_xmr_delete_subtitle">Введите пароль кошелька %1$s, чтобы удалить его с этого телефона.</string>
 	<string name="uw_section_btc_title">Кошельки Bitcoin</string>
 	<string name="uw_section_xmr_title">Кошельки Monero</string>
-	<string name="uw_section_label_pin">PIN-код кошельков</string>
-	<string name="uw_section_label_password">Пароль кошельков</string>
 	<string name="uw_section_setup_subtitle">Выберите PIN-код или пароль для этих кошельков. Он запрашивается при каждом их открытии после блокировки хранилища. Не используйте пароль от хранилища.</string>
 	<string name="uw_section_setup_label">Новый PIN-код или пароль</string>
 	<string name="uw_section_setup_note">После 3 неверных вводов кошельки блокируются, и каждая следующая попытка занимает больше времени.</string>
@@ -3648,8 +3644,6 @@
 	<string name="uw_section_change_action">Изменить PIN-код или пароль кошельков</string>
 	<string name="uw_section_change_title">Изменить PIN-код или пароль</string>
 	<string name="uw_section_change_button">Изменить</string>
-	<string name="uw_section_current_pin_hint">Текущий PIN-код</string>
-	<string name="uw_section_current_password_hint">Текущий пароль</string>
 	<string name="uw_section_changed">PIN-код или пароль изменён</string>
 	<string name="uw_section_relocked">Слишком много попыток. Кошельки заблокированы.</string>
 	<string name="uw_btc_send_available_pill">Доступно %1$s</string>

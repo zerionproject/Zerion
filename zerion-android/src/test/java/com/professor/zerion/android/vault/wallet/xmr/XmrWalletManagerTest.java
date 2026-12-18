@@ -120,6 +120,123 @@ public class XmrWalletManagerTest {
 				mgr.needsPasswordToOpen("id"));
 	}
 
+	private String builtWallet() {
+		mgr.createWallet("w", "pass".toCharArray());
+		Event<String> reveal = mgr.getSeedReveal().getValue();
+		String id = reveal == null ? null : reveal.getIfNotHandled();
+		assertNotNull(id);
+		assertFalse(mgr.needsPasswordToOpen(id));
+		assertFalse(mgr.isSessionValid());
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		store.handedOut.clear();
+		return id;
+	}
+
+	private String openedId() {
+		Event<String> ev = mgr.getSessionOpened().getValue();
+		return ev == null ? null : ev.getIfNotHandled();
+	}
+
+	@Test
+	public void aPasswordOpenOfABuiltWalletChecksThePasswordAndOpensForViewOnly() {
+		String id = builtWallet();
+		FakeMoneroEngine.FakeSession spendBefore = engine.lastSpendOpened;
+		int opens = engine.openCount;
+		int restores = engine.restoreCalls.get();
+		char[] pw = "pass".toCharArray();
+		mgr.openWallet(id, pw);
+		assertNull(lastError());
+		assertTrue(mgr.isSessionValid());
+		assertEquals(id, mgr.openWalletId());
+		assertEquals(id, openedId());
+		assertEquals("the password was checked against the sealed phrase", 1,
+				store.handedOut.size());
+		assertArrayEquals("the phrase copy is wiped",
+				new char[store.handedOut.get(0).length],
+				store.handedOut.get(0));
+		assertArrayEquals("the password is wiped", new char[4], pw);
+		assertTrue("the spend key file was not opened",
+				spendBefore == engine.lastSpendOpened);
+		assertEquals("no wallet was rebuilt from the phrase", restores,
+				engine.restoreCalls.get());
+		assertEquals("one native open, the view file", opens + 1,
+				engine.openCount);
+		FakeMoneroEngine.FakeSession bg = engine.lastBackgroundOpened;
+		assertNotNull(bg);
+		assertTrue(bg.isBackgroundWallet());
+		assertFalse(bg.closed);
+	}
+
+	@Test
+	public void aWrongPasswordOnABuiltWalletOpensNothing() {
+		String id = builtWallet();
+		int opens = engine.openCount;
+		store.throwOnLoad = new SecurityException("bad");
+		char[] pw = "nope".toCharArray();
+		mgr.openWallet(id, pw);
+		assertEquals(XmrError.WRONG_PASSWORD, lastError());
+		assertFalse(mgr.isSessionValid());
+		assertNull(mgr.openWalletId());
+		assertNull(openedId());
+		assertEquals("no native wallet was opened", opens, engine.openCount);
+		assertArrayEquals(new char[4], pw);
+		mgr.openWallet(id, new char[0]);
+		assertEquals(XmrError.EMPTY_PASSWORD, lastError());
+		assertFalse(mgr.isSessionValid());
+		assertEquals(opens, engine.openCount);
+	}
+
+	@Test
+	public void afterCloseTheNextOpenChecksThePasswordAgain() {
+		String id = builtWallet();
+		mgr.openWallet(id, "pass".toCharArray());
+		assertTrue(mgr.isSessionValid());
+		FakeMoneroEngine.FakeSession first = engine.lastBackgroundOpened;
+		mgr.closeSession();
+		assertFalse(mgr.isSessionValid());
+		assertTrue(first.closed);
+		assertNull(mgr.openWalletId());
+		store.throwOnLoad = new SecurityException("bad");
+		mgr.openWallet(id, "nope".toCharArray());
+		assertEquals(XmrError.WRONG_PASSWORD, lastError());
+		assertFalse(mgr.isSessionValid());
+		store.throwOnLoad = null;
+		int checks = store.handedOut.size();
+		mgr.openWallet(id, "pass".toCharArray());
+		assertEquals(checks + 1, store.handedOut.size());
+		assertTrue(mgr.isSessionValid());
+		assertTrue(engine.lastBackgroundOpened != first);
+	}
+
+	@Test
+	public void aWalletThatIsStillOpenIsShownAgainOnlyAfterItsPassword() {
+		String id = builtWallet();
+		mgr.openWallet(id, "pass".toCharArray());
+		assertEquals(id, openedId());
+		int opens = engine.openCount;
+		store.throwOnLoad = new SecurityException("bad");
+		mgr.openWallet(id, "nope".toCharArray());
+		assertEquals(XmrError.WRONG_PASSWORD, lastError());
+		assertNull("a wrong password does not announce the wallet",
+				openedId());
+		store.throwOnLoad = null;
+		mgr.openWallet(id, "pass".toCharArray());
+		assertEquals(id, openedId());
+		assertEquals("the open session is reused", opens, engine.openCount);
+	}
+
+	@Test
+	public void aVaultLockClosesAWalletOpenedWithItsPassword() {
+		String id = builtWallet();
+		mgr.openWallet(id, "pass".toCharArray());
+		FakeMoneroEngine.FakeSession bg = engine.lastBackgroundOpened;
+		assertTrue(mgr.isSessionValid());
+		vault.fireLock();
+		assertFalse(mgr.isSessionValid());
+		assertNull(mgr.openWalletId());
+		assertTrue(bg.closed);
+	}
+
 	@Test
 	public void createRollsBackOnStorageFailure() {
 		store.failCreate = true;
@@ -2305,8 +2422,12 @@ public class XmrWalletManagerTest {
 			java.util.concurrent.CountDownLatch hold = holdLoad;
 			if (hold != null) hold.await();
 			if (throwOnLoad != null) throw throwOnLoad;
-			return secret == null ? new char[0] : secret.clone();
+			char[] out = secret == null ? new char[0] : secret.clone();
+			handedOut.add(out);
+			return out;
 		}
+
+		final List<char[]> handedOut = new ArrayList<>();
 
 		final List<WalletRecord> records = new ArrayList<>();
 

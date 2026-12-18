@@ -862,10 +862,19 @@ public class EthViewModel extends AndroidViewModel {
 		}, true);
 	}
 
-	void open(String walletId) {
+	void open(String walletId, @Nullable char[] password) {
 		run(() -> {
 			long epoch = lockEpoch.get();
-			EthBalances b = manager.open(walletId);
+			EthBalances b;
+			try {
+				b = manager.openChecked(walletId, password);
+			} catch (EthWalletException e) {
+				if (e.reason() != EthWalletException.Reason.WRONG_PASSWORD) {
+					throw e;
+				}
+				error.postValue(new Event<>(R.string.wallet_wrong_password));
+				return;
+			}
 			List<EthWallet.HistoryRow> h = manager.history(walletId);
 			List<WalletBalanceCache.Asset> shown =
 					inOrder(manager.shownAssets(walletId));
@@ -881,7 +890,7 @@ public class EthViewModel extends AndroidViewModel {
 			history.postValue(h);
 			publishFiat();
 			opened.postValue(new Event<>(walletId));
-		}, true);
+		}, password == null, password);
 	}
 
 	void close() {
@@ -1102,15 +1111,9 @@ public class EthViewModel extends AndroidViewModel {
 		}, true);
 	}
 
-	void showReceive(String walletId, @Nullable char[] password) {
-		run(() -> {
-			try {
-				receive.postValue(new Event<>(manager.receiveAddress(walletId,
-						password)));
-			} finally {
-				if (password != null) Arrays.fill(password, '\0');
-			}
-		}, true);
+	void showReceive(String walletId) {
+		run(() -> receive.postValue(new Event<>(
+				manager.receiveAddress(walletId))), true);
 	}
 
 	void rename(String walletId, String name) {
@@ -1269,6 +1272,10 @@ public class EthViewModel extends AndroidViewModel {
 	}
 
 	private void run(Task task, boolean showBusy) {
+		run(task, showBusy, null);
+	}
+
+	private void run(Task task, boolean showBusy, @Nullable char[] secret) {
 		if (showBusy) busy.postValue(true);
 		try {
 			executor.execute(() -> {
@@ -1277,10 +1284,12 @@ public class EthViewModel extends AndroidViewModel {
 				} catch (Throwable t) {
 					fail(t);
 				} finally {
+					if (secret != null) Arrays.fill(secret, '\0');
 					if (showBusy) busy.postValue(false);
 				}
 			});
 		} catch (RejectedExecutionException e) {
+			if (secret != null) Arrays.fill(secret, '\0');
 			if (showBusy) busy.postValue(false);
 		}
 	}

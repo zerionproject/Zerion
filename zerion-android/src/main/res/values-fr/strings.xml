@@ -3423,8 +3423,6 @@ copies des messages que vous envoyez.
 	<string name="xr_review_fee_later">Affichés après la création de la transaction</string>
 	<string name="xr_review_all_note">Max : les frais de réseau sont déduits de ce montant, donc le paiement est un peu inférieur. L\'étape suivante affiche le montant exact.</string>
 	<string name="xr_review_password_title">Mot de passe du portefeuille</string>
-	<string name="xr_review_password_hint">Saisissez le mot de passe de votre portefeuille. Le portefeuille ouvre la clé de dépense, crée cette transaction et affiche ses frais de réseau avant tout envoi. La clé de dépense se ferme à la fin de l\'envoi, ou après 3 minutes sur l\'écran de vérification.</string>
-	<string name="xr_review_password_empty">Saisissez le mot de passe du portefeuille.</string>
 	<string name="xr_review_build_note">La création de la transaction peut prendre jusqu\'à une minute.</string>
 	<string name="xr_send_all_no_fit">Le portefeuille n\'a pas pu faire tenir un paiement de tout ce que vous pouvez dépenser avec ses frais.</string>
 	<string name="xr_send_all_wallet_says">Message du portefeuille : %1$s</string>
@@ -3559,8 +3557,6 @@ copies des messages que vous envoyez.
 	<string name="uw_xmr_delete_subtitle">Saisissez le mot de passe de %1$s pour le supprimer de ce téléphone.</string>
 	<string name="uw_section_btc_title">Portefeuilles Bitcoin</string>
 	<string name="uw_section_xmr_title">Portefeuilles Monero</string>
-	<string name="uw_section_label_pin">PIN des portefeuilles</string>
-	<string name="uw_section_label_password">Mot de passe des portefeuilles</string>
 	<string name="uw_section_setup_subtitle">Choisissez un PIN ou un mot de passe pour ces portefeuilles. Il est demandé chaque fois que vous les ouvrez après le verrouillage du coffre. Ne réutilisez pas le mot de passe de votre coffre.</string>
 	<string name="uw_section_setup_label">Nouveau PIN ou mot de passe</string>
 	<string name="uw_section_setup_note">Après 3 saisies erronées, les portefeuilles se verrouillent et chaque essai suivant demande une attente plus longue.</string>
@@ -3574,8 +3570,6 @@ copies des messages que vous envoyez.
 	<string name="uw_section_change_action">Changer le PIN ou le mot de passe des portefeuilles</string>
 	<string name="uw_section_change_title">Changer le PIN ou le mot de passe</string>
 	<string name="uw_section_change_button">Changer</string>
-	<string name="uw_section_current_pin_hint">PIN actuel</string>
-	<string name="uw_section_current_password_hint">Mot de passe actuel</string>
 	<string name="uw_section_changed">PIN ou mot de passe modifié</string>
 	<string name="uw_section_relocked">Trop d\'essais. Les portefeuilles sont verrouillés.</string>
 	<string name="uw_btc_send_available_pill">Disponible %1$s</string>

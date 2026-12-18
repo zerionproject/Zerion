@@ -3485,8 +3485,6 @@
 	<string name="xr_review_fee_later">Rodomas, kai operacija sudaroma</string>
 	<string name="xr_review_all_note">Maks.: tinklo mokestis atimamas iš šios sumos, todėl mokėjimas šiek tiek mažesnis. Tikslią sumą parodo kitas žingsnis.</string>
 	<string name="xr_review_password_title">Piniginės slaptažodis</string>
-	<string name="xr_review_password_hint">Įveskite piniginės slaptažodį. Piniginė atveria išleidimo raktą, sudaro šią operaciją ir parodo jos tinklo mokestį, prieš ką nors išsiunčiant. Išleidimo raktas užsidaro, kai siuntimas baigiasi, arba po 3 minučių peržiūros ekrane.</string>
-	<string name="xr_review_password_empty">Įveskite piniginės slaptažodį.</string>
 	<string name="xr_review_build_note">Operacijos sudarymas gali užtrukti iki minutės.</string>
 	<string name="xr_send_all_no_fit">Piniginei nepavyko sutalpinti viso išleidžiamo likučio ir mokesčio į vieną mokėjimą.</string>
 	<string name="xr_send_all_wallet_says">Piniginės pranešimas: %1$s</string>
@@ -3628,8 +3626,6 @@
 	<string name="uw_xmr_delete_subtitle">Norėdami ištrinti %1$s iš šio telefono, įveskite jos slaptažodį.</string>
 	<string name="uw_section_btc_title">Bitcoin piniginės</string>
 	<string name="uw_section_xmr_title">Monero piniginės</string>
-	<string name="uw_section_label_pin">Piniginių PIN kodas</string>
-	<string name="uw_section_label_password">Piniginių slaptažodis</string>
 	<string name="uw_section_setup_subtitle">Pasirinkite šių piniginių PIN kodą arba slaptažodį. Jis prašomas kiekvieną kartą atidarant jas po to, kai saugykla užrakinama. Nenaudokite saugyklos slaptažodžio pakartotinai.</string>
 	<string name="uw_section_setup_label">Naujas PIN kodas arba slaptažodis</string>
 	<string name="uw_section_setup_note">Po 3 klaidingų įvedimų piniginės užrakinamos, o kiekvienas kitas bandymas laukia vis ilgiau.</string>
@@ -3643,8 +3639,6 @@
 	<string name="uw_section_change_action">Keisti piniginių PIN kodą arba slaptažodį</string>
 	<string name="uw_section_change_title">Keisti PIN kodą arba slaptažodį</string>
 	<string name="uw_section_change_button">Keisti</string>
-	<string name="uw_section_current_pin_hint">Dabartinis PIN kodas</string>
-	<string name="uw_section_current_password_hint">Dabartinis slaptažodis</string>
 	<string name="uw_section_changed">PIN kodas arba slaptažodis pakeistas</string>
 	<string name="uw_section_relocked">Per daug bandymų. Piniginės užrakintos.</string>
 	<string name="uw_btc_send_available_pill">Galima %1$s</string>

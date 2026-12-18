@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Käytä vähintään 4 numeroa.</string>
 	<string name="eth_section_password_short">Käytä vähintään 6 merkkiä.</string>
 	<string name="eth_section_pin_digits">PIN voi sisältää vain numeroita.</string>
-	<string name="eth_section_unlock_title">Avaa Ethereum-lompakoiden lukitus</string>
-	<string name="eth_section_unlock_body">Anna Ethereum-lompakoidesi PIN tai salasana.</string>
-	<string name="eth_section_unlock">Avaa lukitus</string>
 	<string name="eth_section_credential_hint">Ethereumin PIN tai salasana</string>
 	<string name="eth_wallet_password_hint">Lompakon salasana</string>
 	<string name="eth_list_empty">Ei vielä Ethereum-lompakoita. Lisää lompakko napauttamalla +.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Ymmärrän, että molemmat lompakot jakavat saman lauseen</string>
 	<string name="eth_reuse_tick">Vahvista ymmärtäväsi valitsemalla ruutu.</string>
 	<string name="eth_reuse_btc_credential">Bitcoin-lompakoiden PIN tai salasana</string>
-	<string name="eth_reuse_btc_password">Bitcoin-lompakon salasana</string>
 	<string name="eth_reuse_ok">Lisää lompakko</string>
 	<string name="eth_reuse_invalid">Täytä kaikki kentät ja anna sama salasana kahdesti.</string>
 	<string name="eth_network_line">Ethereumin pääverkko Torin kautta</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Vastaanota</string>
 	<string name="eth_receive_title">Vastaanota Ethereumissa</string>
 	<string name="eth_receive_address_label">Osoitteesi</string>
-	<string name="eth_receive_password_body">Näytä osoite antamalla lompakon salasana.</string>
 	<string name="eth_copy">Kopioi</string>
 	<string name="eth_share">Jaa</string>
 	<string name="eth_address_copied">Osoite kopioitu.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Kuka tahansa, joka näkee tämän lauseen, voi viedä kolikkosi. Varmista, ettei kukaan katso.</string>
 	<string name="eth_rename">Nimeä uudelleen</string>
 	<string name="eth_change_password">Vaihda salasana</string>
-	<string name="eth_password_current">Nykyinen salasana</string>
 	<string name="eth_password_new">Uusi salasana</string>
 	<string name="eth_password_changed">Salasana vaihdettu. Avaa lompakko uudelleen.</string>
 	<string name="eth_delete_title">Poistetaanko tämä lompakko?</string>

@@ -119,20 +119,19 @@ final class WalletSectionGate {
 	}
 
 	static String coinName(Context ctx, WalletCoin coin) {
-		return ctx.getString(coin == WalletCoin.XMR
-				? R.string.wallet_asset_monero : R.string.wallet_asset_bitcoin);
+		return WalletSecretText.coin(ctx, coin);
 	}
 
 	@StringRes
 	static int sectionTitle(WalletCoin coin) {
-		return coin == WalletCoin.XMR ? R.string.uw_section_xmr_title
-				: R.string.uw_section_btc_title;
-	}
-
-	@StringRes
-	static int credentialLabel(boolean pin) {
-		return pin ? R.string.uw_section_label_pin
-				: R.string.uw_section_label_password;
+		switch (coin) {
+			case XMR:
+				return R.string.uw_section_xmr_title;
+			case ETH:
+				return R.string.wpw_section_eth_title;
+			default:
+				return R.string.uw_section_btc_title;
+		}
 	}
 
 	private void ask(WalletCoin coin, String state) {
@@ -148,22 +147,9 @@ final class WalletSectionGate {
 			return;
 		}
 		askingState = state;
-		WalletPasswordScreen s = WalletPasswordScreen.open(ctx)
-				.pill(ctx.getString(R.string.uw_pill_locked))
-				.title(ctx.getString(sectionTitle(coin)))
-				.onClose(() -> {
-					asking = null;
-					askingState = null;
-				});
+		WalletPasswordScreen s;
 		if (ADOPT.equals(state)) {
-			boolean pin = viewModel.sectionUsesPin(coin);
-			s.subtitle(ctx.getString(adoptSubtitle(coin)))
-					.label(credentialLabel(pin))
-					.hint(pin ? R.string.uw_section_pin_hint
-							: R.string.uw_section_password_hint)
-					.pin(pin)
-					.button(R.string.uw_unlock)
-					.emptyError(R.string.uw_section_empty)
+			s = adoptScreen(ctx, coin, viewModel.sectionUsesPin(coin))
 					.onSubmit(entry -> {
 						if (coin == WalletCoin.XMR) {
 							viewModel.adoptMoneroAuth(entry.password);
@@ -172,7 +158,8 @@ final class WalletSectionGate {
 						}
 					});
 		} else if (SETUP.equals(state)) {
-			s.subtitle(ctx.getString(R.string.uw_section_setup_subtitle))
+			s = lockedScreen(ctx, coin)
+					.subtitle(ctx.getString(R.string.uw_section_setup_subtitle))
 					.label(R.string.uw_section_setup_label)
 					.newCredential(true)
 					.note(ctx.getString(R.string.uw_section_setup_note))
@@ -187,15 +174,7 @@ final class WalletSectionGate {
 						}
 					});
 		} else {
-			boolean pin = viewModel.sectionUsesPin(coin);
-			s.subtitle(ctx.getString(pin ? R.string.uw_section_verify_pin
-							: R.string.uw_section_verify_password))
-					.label(credentialLabel(pin))
-					.hint(pin ? R.string.uw_section_pin_hint
-							: R.string.uw_section_password_hint)
-					.pin(pin)
-					.button(R.string.uw_unlock)
-					.emptyError(R.string.uw_section_empty)
+			s = verifyScreen(ctx, coin, viewModel.sectionUsesPin(coin))
 					.onSubmit(entry -> {
 						if (coin == WalletCoin.XMR) {
 							viewModel.verifyMoneroAuth(entry.password);
@@ -204,8 +183,46 @@ final class WalletSectionGate {
 						}
 					});
 		}
+		s.onClose(() -> {
+			asking = null;
+			askingState = null;
+		});
 		screen = s;
 		s.show();
+	}
+
+	private static WalletPasswordScreen lockedScreen(Context ctx,
+			WalletCoin coin) {
+		return WalletPasswordScreen.open(ctx)
+				.pill(ctx.getString(R.string.uw_pill_locked))
+				.title(ctx.getString(sectionTitle(coin)));
+	}
+
+	static WalletPasswordScreen verifyScreen(Context ctx, WalletCoin coin,
+			boolean pin) {
+		return asking(lockedScreen(ctx, coin)
+				.subtitle(ctx.getString(pin ? R.string.uw_section_verify_pin
+						: R.string.uw_section_verify_password)), ctx, coin,
+				pin);
+	}
+
+	static WalletPasswordScreen adoptScreen(Context ctx, WalletCoin coin,
+			boolean pin) {
+		return asking(lockedScreen(ctx, coin)
+				.subtitle(ctx.getString(adoptSubtitle(coin))), ctx,
+				otherCoin(coin), pin);
+	}
+
+	private static WalletPasswordScreen asking(WalletPasswordScreen s,
+			Context ctx, WalletCoin asked, boolean pin) {
+		WalletSecretText.Kind kind = WalletSecretText.kind(pin);
+		String named = WalletSecretText.section(ctx, asked, kind);
+		return s.label(named)
+				.hint(named)
+				.note(WalletSecretText.sectionHelper(ctx, asked))
+				.pin(pin)
+				.button(R.string.uw_unlock)
+				.emptyError(WalletSecretText.sectionEmpty(ctx, asked, kind));
 	}
 
 	private void answered(WalletCoin coin, boolean granted) {
@@ -287,7 +304,7 @@ final class WalletSectionGate {
 		Context ctx = host.requireContext();
 		changing = coin;
 		boolean pin = viewModel.sectionUsesPin(coin);
-		changeScreen = changeScreen(ctx, coinName(ctx, coin),
+		changeScreen = changeScreen(ctx, coin,
 				ctx.getString(sectionTitle(coin)), pin)
 				.onClose(() -> changing = null)
 				.onSubmit(entry -> {
@@ -302,16 +319,18 @@ final class WalletSectionGate {
 				.show();
 	}
 
-	static WalletPasswordScreen changeScreen(Context ctx, CharSequence pill,
+	static WalletPasswordScreen changeScreen(Context ctx, WalletCoin coin,
 			CharSequence subtitle, boolean pin) {
+		WalletSecretText.Kind kind = WalletSecretText.kind(pin);
 		return WalletPasswordScreen.open(ctx)
-				.pill(pill)
+				.pill(WalletSecretText.coin(ctx, coin))
 				.icon(R.drawable.ic_key)
 				.title(ctx.getString(R.string.uw_section_change_title))
 				.subtitle(subtitle)
 				.label(R.string.uw_section_setup_label)
-				.askCurrent(pin ? R.string.uw_section_current_pin_hint
-						: R.string.uw_section_current_password_hint, pin)
+				.askCurrent(WalletSecretText.sectionCurrent(ctx, coin, kind),
+						WalletSecretText.sectionEmpty(ctx, coin, kind), pin)
+				.note(WalletSecretText.sectionHelper(ctx, coin))
 				.newCredential(pin)
 				.emptyError(R.string.uw_section_empty)
 				.button(R.string.uw_section_change_button);

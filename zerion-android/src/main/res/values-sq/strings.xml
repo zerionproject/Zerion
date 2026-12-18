@@ -3356,8 +3356,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="xr_review_fee_later">Shfaqet pasi të ndërtohet transaksioni</string>
 	<string name="xr_review_all_note">Maks: tarifa e rrjetit zbritet nga kjo shumë, ndaj pagesa është pak më e vogël. Hapi tjetër tregon shumën e saktë.</string>
 	<string name="xr_review_password_title">Fjalëkalimi i portofolit</string>
-	<string name="xr_review_password_hint">Fut fjalëkalimin e portofolit. Portofoli hap çelësin e shpenzimit, ndërton këtë transaksion dhe tregon tarifën e tij të rrjetit para se të dërgohet diçka. Çelësi i shpenzimit mbyllet kur mbaron dërgimi, ose pas 3 minutash në rishikim.</string>
-	<string name="xr_review_password_empty">Fut fjalëkalimin e portofolit.</string>
 	<string name="xr_review_build_note">Ndërtimi i transaksionit mund të zgjasë deri në një minutë.</string>
 	<string name="xr_send_all_no_fit">Portofoli nuk arriti të krijojë një pagesë me gjithçka që mund të shpenzosh bashkë me tarifën.</string>
 	<string name="xr_send_all_wallet_says">Mesazh nga portofoli: %1$s</string>
@@ -3485,8 +3483,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="uw_xmr_delete_subtitle">Shkruaj fjalëkalimin e %1$s për ta fshirë nga ky telefon.</string>
 	<string name="uw_section_btc_title">Portofolet Bitcoin</string>
 	<string name="uw_section_xmr_title">Portofolet Monero</string>
-	<string name="uw_section_label_pin">PIN-i i portofoleve</string>
-	<string name="uw_section_label_password">Fjalëkalimi i portofoleve</string>
 	<string name="uw_section_setup_subtitle">Zgjidh një PIN ose fjalëkalim për këto portofole. Kërkohet sa herë i hap pasi kasafortën e kyç. Mos e përdor fjalëkalimin e kasafortës.</string>
 	<string name="uw_section_setup_label">PIN ose fjalëkalim i ri</string>
 	<string name="uw_section_setup_note">Pas 3 shkrimeve të gabuara portofolet kyçen dhe çdo provë pasuese pret më gjatë.</string>
@@ -3500,8 +3496,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="uw_section_change_action">Ndrysho PIN-in ose fjalëkalimin e portofoleve</string>
 	<string name="uw_section_change_title">Ndrysho PIN-in ose fjalëkalimin</string>
 	<string name="uw_section_change_button">Ndrysho</string>
-	<string name="uw_section_current_pin_hint">PIN-i aktual</string>
-	<string name="uw_section_current_password_hint">Fjalëkalimi aktual</string>
 	<string name="uw_section_changed">PIN-i ose fjalëkalimi u ndryshua</string>
 	<string name="uw_section_relocked">Shumë përpjekje. Portofolet janë të kyçura.</string>
 	<string name="uw_btc_send_available_pill">Në dispozicion %1$s</string>

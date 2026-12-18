@@ -16,9 +16,6 @@
 	<string name="eth_section_pin_short">Använd minst 4 siffror.</string>
 	<string name="eth_section_password_short">Använd minst 6 tecken.</string>
 	<string name="eth_section_pin_digits">En PIN-kod får endast innehålla siffror.</string>
-	<string name="eth_section_unlock_title">Lås upp Ethereum-plånböckerna</string>
-	<string name="eth_section_unlock_body">Ange PIN-koden eller lösenordet för dina Ethereum-plånböcker.</string>
-	<string name="eth_section_unlock">Lås upp</string>
 	<string name="eth_section_credential_hint">PIN-kod eller lösenord för Ethereum</string>
 	<string name="eth_wallet_password_hint">Plånbokens lösenord</string>
 	<string name="eth_list_empty">Inga Ethereum-plånböcker ännu. Tryck på + för att lägga till en.</string>
@@ -40,7 +37,6 @@
 	<string name="eth_reuse_understood">Jag förstår att båda plånböckerna delar en fras</string>
 	<string name="eth_reuse_tick">Markera rutan för att bekräfta att du förstår.</string>
 	<string name="eth_reuse_btc_credential">PIN-kod eller lösenord för Bitcoin-plånböckerna</string>
-	<string name="eth_reuse_btc_password">Bitcoin-plånbokens lösenord</string>
 	<string name="eth_reuse_ok">Lägg till plånbok</string>
 	<string name="eth_reuse_invalid">Fyll i alla fält och ange samma lösenord två gånger.</string>
 	<string name="eth_network_line">Ethereums huvudnätverk via Tor</string>
@@ -79,7 +75,6 @@
 	<string name="eth_receive_pill">Ta emot</string>
 	<string name="eth_receive_title">Ta emot på Ethereum</string>
 	<string name="eth_receive_address_label">Din adress</string>
-	<string name="eth_receive_password_body">Ange plånbokens lösenord för att visa adressen.</string>
 	<string name="eth_copy">Kopiera</string>
 	<string name="eth_share">Dela</string>
 	<string name="eth_address_copied">Adressen har kopierats.</string>
@@ -152,7 +147,6 @@
 	<string name="eth_show_phrase_body">Den som ser den här frasen kan ta dina mynt. Se till att ingen tittar.</string>
 	<string name="eth_rename">Byt namn</string>
 	<string name="eth_change_password">Ändra lösenord</string>
-	<string name="eth_password_current">Nuvarande lösenord</string>
 	<string name="eth_password_new">Nytt lösenord</string>
 	<string name="eth_password_changed">Lösenordet har ändrats. Öppna plånboken igen.</string>
 	<string name="eth_delete_title">Ta bort den här plånboken?</string>

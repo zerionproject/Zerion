@@ -3339,8 +3339,6 @@
 	<string name="xr_review_fee_later">Transakzioa eraiki ondoren erakusten da</string>
 	<string name="xr_review_all_note">Gehienez: sareko komisioa zenbateko honetatik ateratzen da, beraz ordainketa pixka bat txikiagoa da. Hurrengo urratsak zenbateko zehatza erakusten du.</string>
 	<string name="xr_review_password_title">Diruzorroaren pasahitza</string>
-	<string name="xr_review_password_hint">Sartu zure diruzorroaren pasahitza. Diruzorroak gastu-gakoa irekitzen du, transakzio hau eraikitzen du eta bere sareko komisioa erakusten du ezer bidali aurretik. Gastu-gakoa bidalketa amaitzean ixten da, edo berrikuspenean 3 minutu igaro ondoren.</string>
-	<string name="xr_review_password_empty">Sartu diruzorroaren pasahitza.</string>
 	<string name="xr_review_build_note">Transakzioa eraikitzeak minutu bat behar izan dezake gehienez.</string>
 	<string name="xr_send_all_no_fit">Diruzorroak ezin izan du sartu gasta dezakezun guztiaren ordainketa bat bere komisioarekin batera.</string>
 	<string name="xr_send_all_wallet_says">Diruzorroaren mezua: %1$s</string>
@@ -3468,8 +3466,6 @@
 	<string name="uw_xmr_delete_subtitle">Sartu %1$s diruzorroaren pasahitza telefono honetatik ezabatzeko.</string>
 	<string name="uw_section_btc_title">Bitcoin diruzorroak</string>
 	<string name="uw_section_xmr_title">Monero diruzorroak</string>
-	<string name="uw_section_label_pin">Diruzorroen PINa</string>
-	<string name="uw_section_label_password">Diruzorroen pasahitza</string>
 	<string name="uw_section_setup_subtitle">Aukeratu PIN bat edo pasahitz bat diruzorro hauetarako. Kutxa blokeatu ondoren diruzorroak irekitzen dituzun bakoitzean eskatuko da. Ez erabili berriro kutxako pasahitza.</string>
 	<string name="uw_section_setup_label">PIN edo pasahitz berria</string>
 	<string name="uw_section_setup_note">3 sarrera okerren ondoren diruzorroak blokeatu egiten dira eta hurrengo saiakera bakoitzak gehiago itxaron behar du.</string>
@@ -3483,8 +3479,6 @@
 	<string name="uw_section_change_action">Aldatu diruzorroen PINa edo pasahitza</string>
 	<string name="uw_section_change_title">Aldatu PINa edo pasahitza</string>
 	<string name="uw_section_change_button">Aldatu</string>
-	<string name="uw_section_current_pin_hint">Oraingo PINa</string>
-	<string name="uw_section_current_password_hint">Oraingo pasahitza</string>
 	<string name="uw_section_changed">PINa edo pasahitza aldatu da</string>
 	<string name="uw_section_relocked">Saiakera gehiegi. Diruzorroak blokeatuta daude.</string>
 	<string name="uw_btc_send_available_pill">Erabilgarri %1$s</string>

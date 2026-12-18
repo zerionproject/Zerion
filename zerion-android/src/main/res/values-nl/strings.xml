@@ -3359,8 +3359,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="xr_review_fee_later">Getoond nadat de transactie is opgebouwd</string>
 	<string name="xr_review_all_note">Max: de netwerkkosten gaan van dit bedrag af, dus de betaling is iets lager. De volgende stap toont het exacte bedrag.</string>
 	<string name="xr_review_password_title">Portemonneewachtwoord</string>
-	<string name="xr_review_password_hint">Voer je portemonneewachtwoord in. De portemonnee opent de bestedingssleutel, bouwt deze transactie op en toont de netwerkkosten voordat er iets wordt verzonden. De bestedingssleutel gaat dicht als de verzending klaar is, of na 3 minuten op het controlescherm.</string>
-	<string name="xr_review_password_empty">Voer het portemonneewachtwoord in.</string>
 	<string name="xr_review_build_note">Het opbouwen van de transactie kan tot een minuut duren.</string>
 	<string name="xr_send_all_no_fit">De portemonnee kon geen betaling maken van alles wat je kunt uitgeven samen met de kosten.</string>
 	<string name="xr_send_all_wallet_says">Bericht van de portemonnee: %1$s</string>
@@ -3488,8 +3486,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="uw_xmr_delete_subtitle">Voer het wachtwoord van %1$s in om de portemonnee van deze telefoon te verwijderen.</string>
 	<string name="uw_section_btc_title">Bitcoin-portemonnees</string>
 	<string name="uw_section_xmr_title">Monero-portemonnees</string>
-	<string name="uw_section_label_pin">Pincode voor portemonnees</string>
-	<string name="uw_section_label_password">Wachtwoord voor portemonnees</string>
 	<string name="uw_section_setup_subtitle">Kies een pincode of wachtwoord voor deze portemonnees. Het wordt gevraagd telkens als je ze opent nadat de kluis is vergrendeld. Gebruik niet hetzelfde als je kluiswachtwoord.</string>
 	<string name="uw_section_setup_label">Nieuwe pincode of nieuw wachtwoord</string>
 	<string name="uw_section_setup_note">Na 3 foute invoeren worden de portemonnees vergrendeld en duurt elke volgende poging langer.</string>
@@ -3503,8 +3499,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="uw_section_change_action">Pincode of wachtwoord voor portemonnees wijzigen</string>
 	<string name="uw_section_change_title">Pincode of wachtwoord wijzigen</string>
 	<string name="uw_section_change_button">Wijzigen</string>
-	<string name="uw_section_current_pin_hint">Huidige pincode</string>
-	<string name="uw_section_current_password_hint">Huidig wachtwoord</string>
 	<string name="uw_section_changed">Pincode of wachtwoord gewijzigd</string>
 	<string name="uw_section_relocked">Te veel pogingen. De portemonnees zijn vergrendeld.</string>
 	<string name="uw_btc_send_available_pill">Beschikbaar %1$s</string>
