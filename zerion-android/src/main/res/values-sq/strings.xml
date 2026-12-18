@@ -3588,4 +3588,21 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wtx_copy_address">Kopjo adresën</string>
 	<string name="wtx_received_amount">Marrë %1$s</string>
 	<string name="wtx_sent_amount">Dërguar %1$s</string>
+	<string name="wtx_txid_not_known_yet">Ende e panjohur</string>
+	<string name="wtx_amount_unknown">E panjohur</string>
+	<string name="wtx_amount_with_fee">%1$s, përfshirë tarifën e rrjetit</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">Në pritje</string>
+	<string name="wtx_pill_confirming">Po konfirmohet</string>
+	<string name="wtx_pill_unclear">E paqartë</string>
+	<string name="wtx_pill_dropped">Hequr</string>
+	<string name="wtx_copy_txid_n">Kopjo ID-në e transaksionit %1$d nga %2$d</string>
+	<string name="wtx_coins_held_by_payment">Monedhat që përdor kjo pagesë mbahen derisa ajo të konfirmohet ose të dështojë.</string>
+	<string name="wpw_eth_open_again">Hape sërish këtë portofol për të shfaqur adresën e tij.</string>
+	<string name="wpw_section_wrong_pin">PIN-i i portofoleve %1$s është i pasaktë.</string>
+	<string name="wpw_section_wrong_password">Fjalëkalimi i portofoleve %1$s është i pasaktë.</string>
+	<string name="wpw_wallet_wrong">Fjalëkalimi i portofolit %1$s është i pasaktë.</string>
+	<string name="wpw_both_wrong_pin">PIN-i i portofoleve %1$s ose fjalëkalimi i portofolit %2$s është i pasaktë.</string>
+	<string name="wpw_both_wrong_password">Fjalëkalimi i portofoleve %1$s ose fjalëkalimi i portofolit %2$s është i pasaktë.</string>
+	<string name="wpw_wallet_of_coin">Fjalëkalimi i portofolit %1$s %2$s</string>
 </resources>

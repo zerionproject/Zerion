@@ -3659,4 +3659,21 @@
 	<string name="wtx_copy_address">Copiați adresa</string>
 	<string name="wtx_received_amount">Primit %1$s</string>
 	<string name="wtx_sent_amount">Trimis %1$s</string>
+	<string name="wtx_txid_not_known_yet">Încă necunoscut</string>
+	<string name="wtx_amount_unknown">Necunoscută</string>
+	<string name="wtx_amount_with_fee">%1$s, inclusiv comisionul de rețea</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">În așteptare</string>
+	<string name="wtx_pill_confirming">Se confirmă</string>
+	<string name="wtx_pill_unclear">Neclară</string>
+	<string name="wtx_pill_dropped">Abandonată</string>
+	<string name="wtx_copy_txid_n">Copiați ID-ul tranzacției %1$d din %2$d</string>
+	<string name="wtx_coins_held_by_payment">Monedele folosite de această plată sunt reținute până când plata este confirmată sau eșuează.</string>
+	<string name="wpw_eth_open_again">Deschideți din nou acest portofel pentru a-i afișa adresa.</string>
+	<string name="wpw_section_wrong_pin">PIN-ul portofelelor %1$s este incorect.</string>
+	<string name="wpw_section_wrong_password">Parola portofelelor %1$s este incorectă.</string>
+	<string name="wpw_wallet_wrong">Parola portofelului %1$s este incorectă.</string>
+	<string name="wpw_both_wrong_pin">PIN-ul portofelelor %1$s este incorect sau parola portofelului %2$s este incorectă.</string>
+	<string name="wpw_both_wrong_password">Parola portofelelor %1$s este incorectă sau parola portofelului %2$s este incorectă.</string>
+	<string name="wpw_wallet_of_coin">Parola portofelului %1$s %2$s</string>
 </resources>

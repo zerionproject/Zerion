@@ -3571,4 +3571,21 @@
 	<string name="wtx_copy_address">Копирај адреса</string>
 	<string name="wtx_received_amount">Примено %1$s</string>
 	<string name="wtx_sent_amount">Испратено %1$s</string>
+	<string name="wtx_txid_not_known_yet">Сè уште непознат</string>
+	<string name="wtx_amount_unknown">Непознат</string>
+	<string name="wtx_amount_with_fee">%1$s со вклучена мрежна такса</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">На чекање</string>
+	<string name="wtx_pill_confirming">Се потврдува</string>
+	<string name="wtx_pill_unclear">Нејасно</string>
+	<string name="wtx_pill_dropped">Отфрлено</string>
+	<string name="wtx_copy_txid_n">Копирај ID на трансакцијата %1$d од %2$d</string>
+	<string name="wtx_coins_held_by_payment">Монетите што ги користи ова плаќање се задржани додека плаќањето не се потврди или не пропадне.</string>
+	<string name="wpw_eth_open_again">Отвори го овој паричник повторно за да се прикаже неговата адреса.</string>
+	<string name="wpw_section_wrong_pin">Погрешен PIN на %1$s паричниците.</string>
+	<string name="wpw_section_wrong_password">Погрешна лозинка на %1$s паричниците.</string>
+	<string name="wpw_wallet_wrong">Погрешна лозинка на паричникот %1$s.</string>
+	<string name="wpw_both_wrong_pin">Погрешен PIN на %1$s паричниците или погрешна лозинка на паричникот %2$s.</string>
+	<string name="wpw_both_wrong_password">Погрешна лозинка на %1$s паричниците или погрешна лозинка на паричникот %2$s.</string>
+	<string name="wpw_wallet_of_coin">Лозинка на %1$s паричникот %2$s</string>
 </resources>

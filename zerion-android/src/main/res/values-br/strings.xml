@@ -3734,4 +3734,21 @@
 	<string name="wtx_copy_address">Eilañ ar chomlec\'h</string>
 	<string name="wtx_received_amount">Degemeret %1$s</string>
 	<string name="wtx_sent_amount">Kaset %1$s</string>
+	<string name="wtx_txid_not_known_yet">N\'eo ket anavezet c\'hoazh</string>
+	<string name="wtx_amount_unknown">Dianav</string>
+	<string name="wtx_amount_with_fee">%1$s, ar mizoù rouedad e-barzh</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">O c\'hortoz</string>
+	<string name="wtx_pill_confirming">O kadarnaat</string>
+	<string name="wtx_pill_unclear">N\'eo ket sklaer</string>
+	<string name="wtx_pill_dropped">Dilezet</string>
+	<string name="wtx_copy_txid_n">Eilañ ID an dreuzgwerzh %1$d diwar %2$d</string>
+	<string name="wtx_coins_held_by_payment">Derc\'hel a reer ar pezhioù implijet gant ar paeamant-mañ betek ma vo kadarnaet pe c\'hwitet.</string>
+	<string name="wpw_eth_open_again">Digorit ar yalc\'h-mañ en-dro evit diskouez he chomlec\'h.</string>
+	<string name="wpw_section_wrong_pin">PIN ar yalc\'hoù %1$s fall.</string>
+	<string name="wpw_section_wrong_password">Ger-tremen ar yalc\'hoù %1$s fall.</string>
+	<string name="wpw_wallet_wrong">Ger-tremen ar yalc\'h %1$s fall.</string>
+	<string name="wpw_both_wrong_pin">PIN ar yalc\'hoù %1$s fall pe ger-tremen ar yalc\'h %2$s fall.</string>
+	<string name="wpw_both_wrong_password">Ger-tremen ar yalc\'hoù %1$s fall pe ger-tremen ar yalc\'h %2$s fall.</string>
+	<string name="wpw_wallet_of_coin">Ger-tremen ar yalc\'h %1$s anvet %2$s</string>
 </resources>

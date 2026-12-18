@@ -3587,4 +3587,21 @@
 	<string name="wtx_copy_address">Kopiera adress</string>
 	<string name="wtx_received_amount">Mottaget %1$s</string>
 	<string name="wtx_sent_amount">Skickat %1$s</string>
+	<string name="wtx_txid_not_known_yet">Inte känt ännu</string>
+	<string name="wtx_amount_unknown">Inte känt</string>
+	<string name="wtx_amount_with_fee">%1$s inklusive nätverksavgiften</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">Väntande</string>
+	<string name="wtx_pill_confirming">Bekräftas</string>
+	<string name="wtx_pill_unclear">Oklart</string>
+	<string name="wtx_pill_dropped">Släppt</string>
+	<string name="wtx_copy_txid_n">Kopiera transaktions-ID %1$d av %2$d</string>
+	<string name="wtx_coins_held_by_payment">Mynten som den här betalningen använder hålls tillbaka tills den bekräftas eller misslyckas.</string>
+	<string name="wpw_eth_open_again">Öppna den här plånboken igen för att visa dess adress.</string>
+	<string name="wpw_section_wrong_pin">Fel PIN-kod för %1$s-plånböckerna.</string>
+	<string name="wpw_section_wrong_password">Fel lösenord för %1$s-plånböckerna.</string>
+	<string name="wpw_wallet_wrong">Fel lösenord för plånboken %1$s.</string>
+	<string name="wpw_both_wrong_pin">Fel PIN-kod för %1$s-plånböckerna eller fel lösenord för plånboken %2$s.</string>
+	<string name="wpw_both_wrong_password">Fel lösenord för %1$s-plånböckerna eller fel lösenord för plånboken %2$s.</string>
+	<string name="wpw_wallet_of_coin">Lösenord för %1$s-plånboken %2$s</string>
 </resources>

@@ -3590,4 +3590,21 @@
 	<string name="wtx_copy_address">Kopier adresse</string>
 	<string name="wtx_received_amount">Mottatt %1$s</string>
 	<string name="wtx_sent_amount">Sendt %1$s</string>
+	<string name="wtx_txid_not_known_yet">Ikke kjent ennå</string>
+	<string name="wtx_amount_unknown">Ikke kjent</string>
+	<string name="wtx_amount_with_fee">%1$s inkludert nettverksgebyret</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">Venter</string>
+	<string name="wtx_pill_confirming">Bekreftes</string>
+	<string name="wtx_pill_unclear">Ikke klart</string>
+	<string name="wtx_pill_dropped">Forkastet</string>
+	<string name="wtx_copy_txid_n">Kopier transaksjons-ID %1$d av %2$d</string>
+	<string name="wtx_coins_held_by_payment">Myntene denne betalingen bruker, holdes tilbake til den er bekreftet eller mislykkes.</string>
+	<string name="wpw_eth_open_again">Åpne denne lommeboken på nytt for å vise adressen.</string>
+	<string name="wpw_section_wrong_pin">Feil PIN-kode for %1$s-lommebøkene.</string>
+	<string name="wpw_section_wrong_password">Feil passord for %1$s-lommebøkene.</string>
+	<string name="wpw_wallet_wrong">Feil passord for lommeboken %1$s.</string>
+	<string name="wpw_both_wrong_pin">Feil PIN-kode for %1$s-lommebøkene eller feil passord for lommeboken %2$s.</string>
+	<string name="wpw_both_wrong_password">Feil passord for %1$s-lommebøkene eller feil passord for lommeboken %2$s.</string>
+	<string name="wpw_wallet_of_coin">Passord for %1$s-lommeboken %2$s</string>
 </resources>

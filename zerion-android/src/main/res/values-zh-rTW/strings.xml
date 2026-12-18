@@ -3519,4 +3519,21 @@
 	<string name="wtx_copy_address">複製位址</string>
 	<string name="wtx_received_amount">已收到 %1$s</string>
 	<string name="wtx_sent_amount">已傳送 %1$s</string>
+	<string name="wtx_txid_not_known_yet">尚不清楚</string>
+	<string name="wtx_amount_unknown">不清楚</string>
+	<string name="wtx_amount_with_fee">%1$s（含網路手續費）</string>
+	<string name="wtx_amount_and_state">%1$s，%2$s</string>
+	<string name="wtx_pill_pending">處理中</string>
+	<string name="wtx_pill_confirming">確認中</string>
+	<string name="wtx_pill_unclear">不明確</string>
+	<string name="wtx_pill_dropped">已捨棄</string>
+	<string name="wtx_copy_txid_n">複製交易 ID %1$d（共 %2$d 個）</string>
+	<string name="wtx_coins_held_by_payment">這筆付款使用的幣會被暫時扣留，直到它確認或失敗。</string>
+	<string name="wpw_eth_open_again">請重新開啟這個錢包，以顯示它的位址。</string>
+	<string name="wpw_section_wrong_pin">%1$s 錢包通用 PIN 不正確。</string>
+	<string name="wpw_section_wrong_password">%1$s 錢包通用密碼不正確。</string>
+	<string name="wpw_wallet_wrong">錢包「%1$s」的密碼不正確。</string>
+	<string name="wpw_both_wrong_pin">%1$s 錢包通用 PIN 不正確，或錢包「%2$s」的密碼不正確。</string>
+	<string name="wpw_both_wrong_password">%1$s 錢包通用密碼不正確，或錢包「%2$s」的密碼不正確。</string>
+	<string name="wpw_wallet_of_coin">%1$s 錢包「%2$s」的密碼</string>
 </resources>

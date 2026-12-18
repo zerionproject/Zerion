@@ -3588,4 +3588,21 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wtx_copy_address">Copia l\'adreça</string>
 	<string name="wtx_received_amount">Rebut %1$s</string>
 	<string name="wtx_sent_amount">Enviat %1$s</string>
+	<string name="wtx_txid_not_known_yet">Encara no se sap</string>
+	<string name="wtx_amount_unknown">No se sap</string>
+	<string name="wtx_amount_with_fee">%1$s, comissió de xarxa inclosa</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">Pendent</string>
+	<string name="wtx_pill_confirming">S\'està confirmant</string>
+	<string name="wtx_pill_unclear">No està clar</string>
+	<string name="wtx_pill_dropped">Descartat</string>
+	<string name="wtx_copy_txid_n">Copia l\'ID de la transacció %1$d de %2$d</string>
+	<string name="wtx_coins_held_by_payment">Les monedes que fa servir aquest pagament es retenen fins que es confirmi o falli.</string>
+	<string name="wpw_eth_open_again">Torna a obrir aquest moneder per mostrar-ne l\'adreça.</string>
+	<string name="wpw_section_wrong_pin">PIN dels moneders de %1$s incorrecte.</string>
+	<string name="wpw_section_wrong_password">Contrasenya dels moneders de %1$s incorrecta.</string>
+	<string name="wpw_wallet_wrong">Contrasenya del moneder %1$s incorrecta.</string>
+	<string name="wpw_both_wrong_pin">PIN dels moneders de %1$s incorrecte o contrasenya del moneder %2$s incorrecta.</string>
+	<string name="wpw_both_wrong_password">Contrasenya dels moneders de %1$s incorrecta o contrasenya del moneder %2$s incorrecta.</string>
+	<string name="wpw_wallet_of_coin">Contrasenya del moneder %2$s de %1$s</string>
 </resources>

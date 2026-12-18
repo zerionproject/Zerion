@@ -3581,4 +3581,21 @@
 	<string name="wtx_copy_address">Copiar enderezo</string>
 	<string name="wtx_received_amount">Recibido %1$s</string>
 	<string name="wtx_sent_amount">Enviado %1$s</string>
+	<string name="wtx_txid_not_known_yet">Aínda non se coñece</string>
+	<string name="wtx_amount_unknown">Non se coñece</string>
+	<string name="wtx_amount_with_fee">%1$s, incluída a taxa de rede</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">Pendente</string>
+	<string name="wtx_pill_confirming">Confirmando</string>
+	<string name="wtx_pill_unclear">Non está claro</string>
+	<string name="wtx_pill_dropped">Descartado</string>
+	<string name="wtx_copy_txid_n">Copiar ID da transacción %1$d de %2$d</string>
+	<string name="wtx_coins_held_by_payment">As moedas que usa este pagamento retéñense ata que se confirme ou falle.</string>
+	<string name="wpw_eth_open_again">Abre esta carteira de novo para amosar o seu enderezo.</string>
+	<string name="wpw_section_wrong_pin">PIN das carteiras %1$s incorrecto.</string>
+	<string name="wpw_section_wrong_password">Contrasinal das carteiras %1$s incorrecto.</string>
+	<string name="wpw_wallet_wrong">Contrasinal da carteira %1$s incorrecto.</string>
+	<string name="wpw_both_wrong_pin">PIN das carteiras %1$s incorrecto ou contrasinal da carteira %2$s incorrecto.</string>
+	<string name="wpw_both_wrong_password">Contrasinal das carteiras %1$s incorrecto ou contrasinal da carteira %2$s incorrecto.</string>
+	<string name="wpw_wallet_of_coin">Contrasinal da carteira %1$s %2$s</string>
 </resources>

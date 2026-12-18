@@ -3659,4 +3659,21 @@
 	<string name="wtx_copy_address">Copia indirizzo</string>
 	<string name="wtx_received_amount">Ricevuto: %1$s</string>
 	<string name="wtx_sent_amount">Inviato: %1$s</string>
+	<string name="wtx_txid_not_known_yet">Non ancora noto</string>
+	<string name="wtx_amount_unknown">Non noto</string>
+	<string name="wtx_amount_with_fee">%1$s inclusa la commissione di rete</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">In attesa</string>
+	<string name="wtx_pill_confirming">In conferma</string>
+	<string name="wtx_pill_unclear">Non chiaro</string>
+	<string name="wtx_pill_dropped">Scartato</string>
+	<string name="wtx_copy_txid_n">Copia ID transazione %1$d di %2$d</string>
+	<string name="wtx_coins_held_by_payment">Le monete usate da questo pagamento sono trattenute finché il pagamento non viene confermato o non riesce.</string>
+	<string name="wpw_eth_open_again">Riapri questo portafoglio per mostrarne l\'indirizzo.</string>
+	<string name="wpw_section_wrong_pin">PIN dei portafogli %1$s errato.</string>
+	<string name="wpw_section_wrong_password">Password dei portafogli %1$s errata.</string>
+	<string name="wpw_wallet_wrong">Password del portafoglio %1$s errata.</string>
+	<string name="wpw_both_wrong_pin">PIN dei portafogli %1$s errato o password del portafoglio %2$s errata.</string>
+	<string name="wpw_both_wrong_password">Password dei portafogli %1$s errata o password del portafoglio %2$s errata.</string>
+	<string name="wpw_wallet_of_coin">Password del portafoglio %1$s %2$s</string>
 </resources>

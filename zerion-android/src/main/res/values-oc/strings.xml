@@ -3570,4 +3570,21 @@
 	<string name="wtx_copy_address">Copiar l’adreça</string>
 	<string name="wtx_received_amount">Recebut %1$s</string>
 	<string name="wtx_sent_amount">Mandat %1$s</string>
+	<string name="wtx_txid_not_known_yet">Pas encara conegut</string>
+	<string name="wtx_amount_unknown">Pas conegut</string>
+	<string name="wtx_amount_with_fee">%1$s, fraisses de ret compreses</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">En espèra</string>
+	<string name="wtx_pill_confirming">En confirmacion</string>
+	<string name="wtx_pill_unclear">Pas clar</string>
+	<string name="wtx_pill_dropped">Abandonat</string>
+	<string name="wtx_copy_txid_n">Copiar l’ID de transaccion %1$d de %2$d</string>
+	<string name="wtx_coins_held_by_payment">Las pèças qu’aqueste pagament utiliza son retengudas fins que siá confirmat o fracasse.</string>
+	<string name="wpw_eth_open_again">Tornatz dobrir aquesta portafuèlha per afichar son adreça.</string>
+	<string name="wpw_section_wrong_pin">Còdi PIN de las portafuèlhas %1$s incorrècte.</string>
+	<string name="wpw_section_wrong_password">Senhal de las portafuèlhas %1$s incorrècte.</string>
+	<string name="wpw_wallet_wrong">Senhal de la portafuèlha %1$s incorrècte.</string>
+	<string name="wpw_both_wrong_pin">Còdi PIN de las portafuèlhas %1$s incorrècte o senhal de la portafuèlha %2$s incorrècte.</string>
+	<string name="wpw_both_wrong_password">Senhal de las portafuèlhas %1$s incorrècte o senhal de la portafuèlha %2$s incorrècte.</string>
+	<string name="wpw_wallet_of_coin">Senhal de la portafuèlha %1$s %2$s</string>
 </resources>

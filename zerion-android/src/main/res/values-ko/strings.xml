@@ -3511,4 +3511,21 @@
 	<string name="wtx_copy_address">주소 복사</string>
 	<string name="wtx_received_amount">%1$s 받음</string>
 	<string name="wtx_sent_amount">%1$s 보냄</string>
+	<string name="wtx_txid_not_known_yet">아직 알 수 없음</string>
+	<string name="wtx_amount_unknown">알 수 없음</string>
+	<string name="wtx_amount_with_fee">%1$s (네트워크 수수료 포함)</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">대기 중</string>
+	<string name="wtx_pill_confirming">확인 중</string>
+	<string name="wtx_pill_unclear">불분명함</string>
+	<string name="wtx_pill_dropped">제외됨</string>
+	<string name="wtx_copy_txid_n">거래 ID %1$d/%2$d 복사</string>
+	<string name="wtx_coins_held_by_payment">이 결제에 사용되는 코인은 결제가 확인되거나 실패할 때까지 보류됩니다.</string>
+	<string name="wpw_eth_open_again">주소를 표시하려면 이 지갑을 다시 여세요.</string>
+	<string name="wpw_section_wrong_pin">%1$s 지갑 PIN이 올바르지 않습니다.</string>
+	<string name="wpw_section_wrong_password">%1$s 지갑 비밀번호가 올바르지 않습니다.</string>
+	<string name="wpw_wallet_wrong">지갑 %1$s의 비밀번호가 올바르지 않습니다.</string>
+	<string name="wpw_both_wrong_pin">%1$s 지갑 PIN 또는 지갑 %2$s의 비밀번호가 올바르지 않습니다.</string>
+	<string name="wpw_both_wrong_password">%1$s 지갑 비밀번호 또는 지갑 %2$s의 비밀번호가 올바르지 않습니다.</string>
+	<string name="wpw_wallet_of_coin">%1$s 지갑 %2$s의 비밀번호</string>
 </resources>

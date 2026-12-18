@@ -3731,4 +3731,21 @@
 	<string name="wtx_copy_address">Kopijuoti adresą</string>
 	<string name="wtx_received_amount">Gauta %1$s</string>
 	<string name="wtx_sent_amount">Išsiųsta %1$s</string>
+	<string name="wtx_txid_not_known_yet">Dar nežinomas</string>
+	<string name="wtx_amount_unknown">Nežinoma</string>
+	<string name="wtx_amount_with_fee">%1$s, įskaitant tinklo mokestį</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">Laukiama</string>
+	<string name="wtx_pill_confirming">Tvirtinama</string>
+	<string name="wtx_pill_unclear">Neaišku</string>
+	<string name="wtx_pill_dropped">Atmesta</string>
+	<string name="wtx_copy_txid_n">Kopijuoti operacijos ID %1$d iš %2$d</string>
+	<string name="wtx_coins_held_by_payment">Šiam mokėjimui naudojamos monetos sulaikomos, kol mokėjimas bus patvirtintas arba nepavyks.</string>
+	<string name="wpw_eth_open_again">Vėl atidarykite šią piniginę, kad būtų parodytas jos adresas.</string>
+	<string name="wpw_section_wrong_pin">Neteisingas %1$s piniginių PIN kodas.</string>
+	<string name="wpw_section_wrong_password">Neteisingas %1$s piniginių slaptažodis.</string>
+	<string name="wpw_wallet_wrong">Neteisingas piniginės %1$s slaptažodis.</string>
+	<string name="wpw_both_wrong_pin">Neteisingas %1$s piniginių PIN kodas arba neteisingas piniginės %2$s slaptažodis.</string>
+	<string name="wpw_both_wrong_password">Neteisingas %1$s piniginių slaptažodis arba neteisingas piniginės %2$s slaptažodis.</string>
+	<string name="wpw_wallet_of_coin">%1$s piniginės %2$s slaptažodis</string>
 </resources>

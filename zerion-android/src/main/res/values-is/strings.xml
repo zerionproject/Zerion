@@ -3585,4 +3585,21 @@
 	<string name="wtx_copy_address">Afrita vistfang</string>
 	<string name="wtx_received_amount">Móttekið %1$s</string>
 	<string name="wtx_sent_amount">Sent %1$s</string>
+	<string name="wtx_txid_not_known_yet">Ekki vitað enn</string>
+	<string name="wtx_amount_unknown">Ekki vitað</string>
+	<string name="wtx_amount_with_fee">%1$s að netgjaldi meðtöldu</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">Í bið</string>
+	<string name="wtx_pill_confirming">Í staðfestingu</string>
+	<string name="wtx_pill_unclear">Ekki ljóst</string>
+	<string name="wtx_pill_dropped">Felld niður</string>
+	<string name="wtx_copy_txid_n">Afrita auðkenni færslu %1$d af %2$d</string>
+	<string name="wtx_coins_held_by_payment">Myntirnar sem þessi greiðsla notar eru haldnar eftir þar til hún er staðfest eða mistekst.</string>
+	<string name="wpw_eth_open_again">Opnaðu þetta veski aftur til að sýna vistfang þess.</string>
+	<string name="wpw_section_wrong_pin">Rangt PIN-númer %1$s-veskjanna.</string>
+	<string name="wpw_section_wrong_password">Rangt lykilorð %1$s-veskjanna.</string>
+	<string name="wpw_wallet_wrong">Rangt lykilorð veskisins %1$s.</string>
+	<string name="wpw_both_wrong_pin">Rangt PIN-númer %1$s-veskjanna eða rangt lykilorð veskisins %2$s.</string>
+	<string name="wpw_both_wrong_password">Rangt lykilorð %1$s-veskjanna eða rangt lykilorð veskisins %2$s.</string>
+	<string name="wpw_wallet_of_coin">Lykilorð %1$s-veskisins %2$s</string>
 </resources>

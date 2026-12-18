@@ -3597,4 +3597,21 @@
 	<string name="wtx_copy_address">Adresse kopieren</string>
 	<string name="wtx_received_amount">Empfangen %1$s</string>
 	<string name="wtx_sent_amount">Gesendet %1$s</string>
+	<string name="wtx_txid_not_known_yet">Noch nicht bekannt</string>
+	<string name="wtx_amount_unknown">Nicht bekannt</string>
+	<string name="wtx_amount_with_fee">%1$s einschließlich der Netzwerkgebühr</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">Ausstehend</string>
+	<string name="wtx_pill_confirming">Wird bestätigt</string>
+	<string name="wtx_pill_unclear">Unklar</string>
+	<string name="wtx_pill_dropped">Verworfen</string>
+	<string name="wtx_copy_txid_n">Transaktions-ID %1$d von %2$d kopieren</string>
+	<string name="wtx_coins_held_by_payment">Die Coins, die diese Zahlung verwendet, werden zurückgehalten, bis sie bestätigt wird oder fehlschlägt.</string>
+	<string name="wpw_eth_open_again">Öffne diese Wallet erneut, um ihre Adresse anzuzeigen.</string>
+	<string name="wpw_section_wrong_pin">Falsche PIN der %1$s-Wallets.</string>
+	<string name="wpw_section_wrong_password">Falsches Passwort der %1$s-Wallets.</string>
+	<string name="wpw_wallet_wrong">Falsches Passwort der Wallet %1$s.</string>
+	<string name="wpw_both_wrong_pin">Falsche PIN der %1$s-Wallets oder falsches Passwort der Wallet %2$s.</string>
+	<string name="wpw_both_wrong_password">Falsches Passwort der %1$s-Wallets oder falsches Passwort der Wallet %2$s.</string>
+	<string name="wpw_wallet_of_coin">Passwort der %1$s-Wallet %2$s</string>
 </resources>

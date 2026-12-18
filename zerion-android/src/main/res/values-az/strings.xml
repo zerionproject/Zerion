@@ -3519,4 +3519,21 @@
 	<string name="wtx_copy_address">Ünvanı kopyala</string>
 	<string name="wtx_received_amount">%1$s qəbul edildi</string>
 	<string name="wtx_sent_amount">%1$s göndərildi</string>
+	<string name="wtx_txid_not_known_yet">Hələ məlum deyil</string>
+	<string name="wtx_amount_unknown">Məlum deyil</string>
+	<string name="wtx_amount_with_fee">%1$s, şəbəkə komissiyası daxil olmaqla</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">Gözləmədə</string>
+	<string name="wtx_pill_confirming">Təsdiqlənir</string>
+	<string name="wtx_pill_unclear">Aydın deyil</string>
+	<string name="wtx_pill_dropped">Atıldı</string>
+	<string name="wtx_copy_txid_n">Əməliyyat ID-sini kopyala, %1$d / %2$d</string>
+	<string name="wtx_coins_held_by_payment">Bu ödənişin istifadə etdiyi sikkələr ödəniş təsdiqlənənə və ya uğursuz olana qədər saxlanılır.</string>
+	<string name="wpw_eth_open_again">Ünvanını göstərmək üçün bu pul kisəsini yenidən açın.</string>
+	<string name="wpw_section_wrong_pin">%1$s pul kisələrinin PIN-i yanlışdır.</string>
+	<string name="wpw_section_wrong_password">%1$s pul kisələrinin parolu yanlışdır.</string>
+	<string name="wpw_wallet_wrong">%1$s pul kisəsinin parolu yanlışdır.</string>
+	<string name="wpw_both_wrong_pin">%1$s pul kisələrinin PIN-i və ya %2$s pul kisəsinin parolu yanlışdır.</string>
+	<string name="wpw_both_wrong_password">%1$s pul kisələrinin parolu və ya %2$s pul kisəsinin parolu yanlışdır.</string>
+	<string name="wpw_wallet_of_coin">%2$s adlı %1$s pul kisəsinin parolu</string>
 </resources>

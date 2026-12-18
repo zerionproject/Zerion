@@ -3588,4 +3588,21 @@
 	<string name="wtx_copy_address">ঠিকানা কপি করুন</string>
 	<string name="wtx_received_amount">%1$s পাওয়া গেছে</string>
 	<string name="wtx_sent_amount">%1$s পাঠানো হয়েছে</string>
+	<string name="wtx_txid_not_known_yet">এখনও জানা নেই</string>
+	<string name="wtx_amount_unknown">জানা নেই</string>
+	<string name="wtx_amount_with_fee">নেটওয়ার্ক ফি-সহ %1$s</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">অপেক্ষমাণ</string>
+	<string name="wtx_pill_confirming">নিশ্চিত হচ্ছে</string>
+	<string name="wtx_pill_unclear">স্পষ্ট নয়</string>
+	<string name="wtx_pill_dropped">বাদ পড়েছে</string>
+	<string name="wtx_copy_txid_n">লেনদেন ID %1$d / %2$d কপি করুন</string>
+	<string name="wtx_coins_held_by_payment">এই পেমেন্ট যে কয়েনগুলো ব্যবহার করছে, পেমেন্টটি নিশ্চিত বা ব্যর্থ না হওয়া পর্যন্ত সেগুলো আটকে রাখা হয়েছে।</string>
+	<string name="wpw_eth_open_again">এর ঠিকানা দেখাতে এই ওয়ালেটটি আবার খুলুন।</string>
+	<string name="wpw_section_wrong_pin">%1$s ওয়ালেটগুলোর PIN ভুল।</string>
+	<string name="wpw_section_wrong_password">%1$s ওয়ালেটগুলোর পাসওয়ার্ড ভুল।</string>
+	<string name="wpw_wallet_wrong">%1$s ওয়ালেটটির পাসওয়ার্ড ভুল।</string>
+	<string name="wpw_both_wrong_pin">%1$s ওয়ালেটগুলোর PIN ভুল অথবা %2$s ওয়ালেটটির পাসওয়ার্ড ভুল।</string>
+	<string name="wpw_both_wrong_password">%1$s ওয়ালেটগুলোর পাসওয়ার্ড ভুল অথবা %2$s ওয়ালেটটির পাসওয়ার্ড ভুল।</string>
+	<string name="wpw_wallet_of_coin">%2$s নামের %1$s ওয়ালেটটির পাসওয়ার্ড</string>
 </resources>

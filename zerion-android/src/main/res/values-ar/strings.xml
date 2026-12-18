@@ -3882,4 +3882,21 @@
 	<string name="wtx_copy_address">نسخ العنوان</string>
 	<string name="wtx_received_amount">تم استلام %1$s</string>
 	<string name="wtx_sent_amount">تم إرسال %1$s</string>
+	<string name="wtx_txid_not_known_yet">غير معروف بعد</string>
+	<string name="wtx_amount_unknown">غير معروف</string>
+	<string name="wtx_amount_with_fee">%1$s بما في ذلك رسوم الشبكة</string>
+	<string name="wtx_amount_and_state">%1$s، %2$s</string>
+	<string name="wtx_pill_pending">قيد الانتظار</string>
+	<string name="wtx_pill_confirming">قيد التأكيد</string>
+	<string name="wtx_pill_unclear">غير واضحة</string>
+	<string name="wtx_pill_dropped">أُسقطت</string>
+	<string name="wtx_copy_txid_n">نسخ معرّف المعاملة %1$d من %2$d</string>
+	<string name="wtx_coins_held_by_payment">تبقى العملات التي تستخدمها هذه الدفعة محجوزة إلى أن تتأكد أو تفشل.</string>
+	<string name="wpw_eth_open_again">افتح هذه المحفظة مرة أخرى لعرض عنوانها.</string>
+	<string name="wpw_section_wrong_pin">رمز PIN لمحافظ %1$s غير صحيح.</string>
+	<string name="wpw_section_wrong_password">كلمة مرور محافظ %1$s غير صحيحة.</string>
+	<string name="wpw_wallet_wrong">كلمة مرور المحفظة %1$s غير صحيحة.</string>
+	<string name="wpw_both_wrong_pin">رمز PIN لمحافظ %1$s غير صحيح أو كلمة مرور المحفظة %2$s غير صحيحة.</string>
+	<string name="wpw_both_wrong_password">كلمة مرور محافظ %1$s غير صحيحة أو كلمة مرور المحفظة %2$s غير صحيحة.</string>
+	<string name="wpw_wallet_of_coin">كلمة مرور محفظة %1$s باسم %2$s</string>
 </resources>

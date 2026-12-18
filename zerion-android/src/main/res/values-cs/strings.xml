@@ -3731,4 +3731,21 @@
 	<string name="wtx_copy_address">Kopírovat adresu</string>
 	<string name="wtx_received_amount">Přijato %1$s</string>
 	<string name="wtx_sent_amount">Odesláno %1$s</string>
+	<string name="wtx_txid_not_known_yet">Zatím neznámé</string>
+	<string name="wtx_amount_unknown">Není známa</string>
+	<string name="wtx_amount_with_fee">%1$s včetně síťového poplatku</string>
+	<string name="wtx_amount_and_state">%1$s, %2$s</string>
+	<string name="wtx_pill_pending">Čekající</string>
+	<string name="wtx_pill_confirming">Potvrzuje se</string>
+	<string name="wtx_pill_unclear">Nejasné</string>
+	<string name="wtx_pill_dropped">Zahozeno</string>
+	<string name="wtx_copy_txid_n">Kopírovat ID transakce %1$d z %2$d</string>
+	<string name="wtx_coins_held_by_payment">Mince, které tato platba používá, jsou zadrženy, dokud se nepotvrdí nebo neselže.</string>
+	<string name="wpw_eth_open_again">Otevřete tuto peněženku znovu, aby se zobrazila její adresa.</string>
+	<string name="wpw_section_wrong_pin">Nesprávný PIN peněženek %1$s.</string>
+	<string name="wpw_section_wrong_password">Nesprávné heslo peněženek %1$s.</string>
+	<string name="wpw_wallet_wrong">Nesprávné heslo peněženky %1$s.</string>
+	<string name="wpw_both_wrong_pin">Nesprávný PIN peněženek %1$s nebo nesprávné heslo peněženky %2$s.</string>
+	<string name="wpw_both_wrong_password">Nesprávné heslo peněženek %1$s nebo nesprávné heslo peněženky %2$s.</string>
+	<string name="wpw_wallet_of_coin">Heslo peněženky %1$s s názvem %2$s</string>
 </resources>
