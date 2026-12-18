@@ -24,6 +24,7 @@ import javax.inject.Inject;
 import java.io.File;
 import java.util.ArrayList;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
@@ -99,6 +100,10 @@ public class VaultActivity extends ZerionActivity implements BaseFragment.BaseFr
 
 		viewModel = new ViewModelProvider(this, viewModelFactory)
 				.get(VaultViewModel.class);
+		getOnBackPressedDispatcher().addCallback(rootBack);
+		getSupportFragmentManager().addOnBackStackChangedListener(
+				this::syncRootBack);
+		syncRootBack();
 
 		if (savedInstanceState == null) {
 			checkAndShowFragment();
@@ -428,13 +433,40 @@ public class VaultActivity extends ZerionActivity implements BaseFragment.BaseFr
 			if (fm.getBackStackEntryCount() > 0) {
 				fm.popBackStack();
 			} else {
-				if (viewModel != null) {
-					viewModel.lockIfUnlocked();
-				}
-				super.onBackPressed();
+				leaveVault();
 			}
 		} catch (Exception e) {
-			super.onBackPressed();
+			rootBack.setEnabled(false);
+			try {
+				super.onBackPressed();
+			} finally {
+				syncRootBack();
+			}
+		}
+	}
+
+	private final OnBackPressedCallback rootBack =
+			new OnBackPressedCallback(false) {
+				@Override
+				public void handleOnBackPressed() {
+					leaveVault();
+				}
+			};
+
+	private void syncRootBack() {
+		rootBack.setEnabled(
+				getSupportFragmentManager().getBackStackEntryCount() == 0);
+	}
+
+	private void leaveVault() {
+		if (viewModel != null) {
+			viewModel.lockIfUnlocked();
+		}
+		rootBack.setEnabled(false);
+		try {
+			getOnBackPressedDispatcher().onBackPressed();
+		} finally {
+			syncRootBack();
 		}
 	}
 
