@@ -67,6 +67,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
@@ -85,6 +86,9 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private static final String ARG_NAME = "walletName";
 	private static final String ARG_PASSWORD = "walletHasPassword";
 	private static final String SCAN_SCHEME = "ethereum:";
+	private static final String SCAN_PAY = "pay-";
+	private static final String SCAN_MAINNET = "1";
+	private static final int SCAN_MAX_LENGTH = 1024;
 	private static final Pattern SCAN_ADDRESS =
 			Pattern.compile("^0x[0-9a-fA-F]{40}$");
 
@@ -1216,12 +1220,27 @@ public class EthWalletDetailFragment extends BaseFragment {
 	@Nullable
 	static String scannedAddress(String link) {
 		String t = link.trim();
-		if (!t.regionMatches(true, 0, SCAN_SCHEME, 0, SCAN_SCHEME.length())) {
-			return null;
+		if (t.isEmpty() || t.length() > SCAN_MAX_LENGTH) return null;
+		if (t.regionMatches(true, 0, SCAN_SCHEME, 0, SCAN_SCHEME.length())) {
+			t = t.substring(SCAN_SCHEME.length());
+			if (t.regionMatches(true, 0, SCAN_PAY, 0, SCAN_PAY.length())) {
+				t = t.substring(SCAN_PAY.length());
+			}
+			int query = t.indexOf('?');
+			if (query >= 0) t = t.substring(0, query);
+			int at = t.indexOf('@');
+			if (at >= 0) {
+				if (!SCAN_MAINNET.equals(t.substring(at + 1))) return null;
+				t = t.substring(0, at);
+			}
 		}
-		String a = t.substring(SCAN_SCHEME.length());
-		if (!SCAN_ADDRESS.matcher(a).matches()) return null;
-		return EthAddress.form(a) == EthAddress.Form.MALFORMED ? null : a;
+		if (t.startsWith("0X")) t = "0x" + t.substring(2);
+		if (!SCAN_ADDRESS.matcher(t).matches()) return null;
+		String body = t.substring(2);
+		if (body.equals(body.toUpperCase(Locale.ROOT))) {
+			t = "0x" + body.toLowerCase(Locale.ROOT);
+		}
+		return EthAddress.form(t) == EthAddress.Form.MALFORMED ? null : t;
 	}
 
 	@Nullable

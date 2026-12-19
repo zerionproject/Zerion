@@ -348,13 +348,47 @@ public class EthWalletScreensTest {
 				"ethereum:" + addr));
 		assertEquals(addr, EthWalletDetailFragment.scannedAddress(
 				" ETHEREUM:" + addr + "\n"));
-		assertNull(EthWalletDetailFragment.scannedAddress(addr));
-		assertNull(EthWalletDetailFragment.scannedAddress(
+		assertEquals(addr, EthWalletDetailFragment.scannedAddress(addr));
+		assertEquals(addr, EthWalletDetailFragment.scannedAddress(
+				"  " + addr + "\r\n"));
+		assertEquals(addr, EthWalletDetailFragment.scannedAddress(
 				"ethereum:" + addr + "@1?value=1e18"));
-		assertNull(EthWalletDetailFragment.scannedAddress(
+		assertEquals(addr, EthWalletDetailFragment.scannedAddress(
 				"ethereum:" + addr + "@1"));
-		assertNull(EthWalletDetailFragment.scannedAddress(
+		assertEquals(addr, EthWalletDetailFragment.scannedAddress(
 				"ethereum:" + addr + "?value=1"));
+		assertEquals(addr, EthWalletDetailFragment.scannedAddress(
+				"ethereum:" + addr + "?"));
+		assertEquals(addr, EthWalletDetailFragment.scannedAddress(
+				"ethereum:pay-" + addr));
+		assertEquals(addr, EthWalletDetailFragment.scannedAddress(
+				"ethereum:pay-" + addr + "@1?value=2.5e17&gas=21000"));
+		String lower = addr.toLowerCase(java.util.Locale.ROOT);
+		assertEquals(lower, EthWalletDetailFragment.scannedAddress(lower));
+		assertEquals(lower, EthWalletDetailFragment.scannedAddress(
+				"ETHEREUM:0X" + lower.substring(2).toUpperCase(
+						java.util.Locale.ROOT)));
+		assertEquals(lower, EthWalletDetailFragment.scannedAddress(
+				"0X" + lower.substring(2).toUpperCase(java.util.Locale.ROOT)));
+		assertEquals(EthAddress.Form.CHECKSUMMED,
+				EthAddress.form(EthWalletDetailFragment.scannedAddress(addr)));
+		String token = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+		assertNull(EthWalletDetailFragment.scannedAddress("ethereum:" + token
+				+ "@1/transfer?address=" + addr + "&uint256=1000000"));
+		assertNull(EthWalletDetailFragment.scannedAddress("ethereum:" + token
+				+ "/transfer?address=" + addr + "&uint256=1000000"));
+		assertNull(EthWalletDetailFragment.scannedAddress(
+				"ethereum:" + addr + "@56"));
+		assertNull(EthWalletDetailFragment.scannedAddress(
+				"ethereum:" + addr + "@137?value=1"));
+		assertNull(EthWalletDetailFragment.scannedAddress(
+				"ethereum:" + addr + "@"));
+		assertNull(EthWalletDetailFragment.scannedAddress(
+				"ethereum:" + addr + "@01"));
+		assertNull(EthWalletDetailFragment.scannedAddress(""));
+		assertNull(EthWalletDetailFragment.scannedAddress("ethereum:"));
+		assertNull(EthWalletDetailFragment.scannedAddress(
+				addr + new String(new char[1100]).replace('\0', 'a')));
 		assertNull(EthWalletDetailFragment.scannedAddress(
 				"ethereum:" + addr + "/transfer"));
 		assertNull(EthWalletDetailFragment.scannedAddress(
@@ -365,7 +399,6 @@ public class EthWalletScreensTest {
 				"ethereum:" + addr.substring(2)));
 		assertNull(EthWalletDetailFragment.scannedAddress(
 				"ethereum://" + addr));
-		assertNull(EthWalletDetailFragment.scannedAddress("ethereum:pay-" + addr));
 		assertNull(EthWalletDetailFragment.scannedAddress("vitalik.eth"));
 		assertNull(EthWalletDetailFragment.scannedAddress("bitcoin:bc1qxyz"));
 	}

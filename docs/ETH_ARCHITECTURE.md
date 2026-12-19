@@ -247,6 +247,14 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
 
 ## Send: plan, gate and fingerprint
 
+- **Scanned address** (`EthWalletDetailFragment.scannedAddress`). The send
+  form takes a plain `0x` address or an `ethereum:` link, with or without
+  `pay-`, `@1` for Ethereum mainnet and a query. Only the address is used; an
+  amount or gas value in the link is ignored. A link for another chain id, a
+  function call such as a token `transfer` (whose address would be the token
+  contract, not the recipient) and anything that is not 40 hex digits are
+  refused. An address written all in upper case is turned into lower case and
+  goes through the same checksum handling as a typed one.
 - **Preparation** (`EthWallet.prepare`). The destination must parse, must not
   be the zero address, the own address, a pinned token contract or a THORChain
   router (`EthAddressGuard`). An address whose first 4 and last 4 hex digits
