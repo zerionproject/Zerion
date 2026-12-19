@@ -54,7 +54,7 @@ key used for nothing else; it is not the APK signing key and not the release
 manifest key. Its raw public key is pinned in the app as
 `BridgeListKeys.PINNED_KEY`:
 
-    bJJq5mVcoBaEVU3hOWnr+FyR/gPqQKoBk5UbNEYIfN8=
+    FYG+zbC1OuB3r7Ve1pA+sEIBvFAgtp3GWFJ5MmrC1Wc=
 
 Key custody is a required procedure: the private key is kept on an offline
 medium and attached only for signing; it is never stored on a build machine.
@@ -270,3 +270,10 @@ is then no longer used, its sequence no longer counts, and a new list signed
 with the new key is accepted from the next download. Until that update
 reaches a phone, deleting `bridges.json` from `master` does not withdraw a list
 the phone already accepted, so the update is the only remedy.
+
+In December 2026 the passphrase of the first key
+(`bJJq5mVcoBaEVU3hOWnr+FyR/gPqQKoBk5UbNEYIfN8=`) was lost, so it was replaced
+in one step instead of the rotation above: 3.0.20 pins only the new key.
+Installations up to 3.0.19 reject lists signed with the new key and keep their
+bundled lists until they update, which is why the first list signed with the
+new key (`seq` 2) carries the same lines as the bundled ones.

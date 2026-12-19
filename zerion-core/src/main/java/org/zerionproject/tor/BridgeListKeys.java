@@ -17,7 +17,7 @@ import static java.util.Collections.singletonList;
 public final class BridgeListKeys {
 
 	public static final String PINNED_KEY =
-			"bJJq5mVcoBaEVU3hOWnr+FyR/gPqQKoBk5UbNEYIfN8=";
+			"FYG+zbC1OuB3r7Ve1pA+sEIBvFAgtp3GWFJ5MmrC1Wc=";
 
 	private static final int KEY_BYTES = 32;
 	private static final Pattern KEY = Pattern.compile("[A-Za-z0-9+/]{43}=");

@@ -91,7 +91,7 @@ public class PublishedBridgeListTest {
 
 	@Test
 	public void thePinnedKeyIsTheDedicatedBridgeListKey() {
-		assertEquals("bJJq5mVcoBaEVU3hOWnr+FyR/gPqQKoBk5UbNEYIfN8=",
+		assertEquals("FYG+zbC1OuB3r7Ve1pA+sEIBvFAgtp3GWFJ5MmrC1Wc=",
 				BridgeListKeys.PINNED_KEY);
 		assertEquals(32, BridgeListKeys.decodeKey(BridgeListKeys.PINNED_KEY)
 				.length);

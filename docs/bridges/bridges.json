@@ -1,8 +1,8 @@
 {
   "context": "zerion-bridge-list-v1",
-  "seq": 1,
-  "issued": "2026-10-18",
-  "expires": "2027-01-16",
+  "seq": 2,
+  "issued": "2026-12-18",
+  "expires": "2027-03-18",
   "bridges": {
     "obfs4-default": [
       "obfs4 51.222.13.177:80 5EDAC3B810E12B01F6FD8050D2FD3E277B289A08 cert=2uplIpLQ0q9+0qMFrK5pkaYRDOe460LL9WHBvatgkuRr/SL31wBOEupaMMJ6koRE6Ld0ew iat-mode=0",
