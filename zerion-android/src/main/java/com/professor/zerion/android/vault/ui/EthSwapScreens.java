@@ -1333,8 +1333,7 @@ final class EthSwapScreens {
 		}
 
 		boolean takesHere(ThorAsset wanted, ThorAsset paying) {
-			if (self.isEmpty() || wanted == ThorAsset.BTC
-					|| !EthSwapScreens.choices(offered, paying).contains(
+			if (!EthSwapScreens.choices(offered, paying).contains(
 					SwapAsset.of(wanted))) {
 				return false;
 			}
