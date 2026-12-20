@@ -234,7 +234,11 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   it (the typed currency amount, or the value of the typed coin amount), and
   the sent screen shows that line under its Amount row. The line is kept in
   the wallet screen only, from the form to the result of that one plan, and
-  is dropped when the screen closes.
+  is dropped when the screen closes. The Bitcoin and Monero review and sent
+  screens show the same line under the coin amount, written by the same
+  helper, when the currency display is on and a price is known at review.
+  It is worked out once per review, kept in memory with that review only,
+  shown again on the sent screen of that send and forgotten with it.
 - **Last known balances.** Every successful read stores the verified amount,
   its block and its time per asset in the wallet's history secret (`L` lines
   in `ETHH`). When the wallet is opened these are shown at once as last
@@ -483,6 +487,103 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   reference moves to the verified balance at the scanned block and no plain
   row is stored. A wallet created in the app starts from a zero reference,
   so what arrived before its first read is listed too.
+- **Incoming plain ETH with its transaction** (`EthReceipts`,
+  `EthCrossCheck.blockMoves`, `EthWallet.resolveReceipts`). A balance
+  increase alone names no sender and no transaction. Where the app was
+  refreshing while the ETH arrived, it looks the transaction up and shows
+  the receipt as a row of its own with sender, transaction ID, block and
+  date. This is for display only: the balance always comes from the
+  cross-checked balance read, the balance change logic above still runs
+  unchanged and is the fallback, and no row is ever counted into a balance.
+  - **Window.** When two verified ETH readings that follow each other
+    differ and lie 1 to 16 blocks apart (`MAX_WINDOW_BLOCKS`), the two
+    blocks and the two amounts are kept as a window (`W` line in `ETHH`).
+    Readings further apart are never looked into. At most 8 windows are
+    kept (`MAX_WINDOWS`); windows never overlap.
+  - **What is read.** After the balances, the pending tracker and the
+    history scan of a cycle are done and published, each block of an open
+    window is read whole with its transactions
+    (`eth_getBlockByNumber(n, true)`, about 0.5 MB each) from one source:
+    the first of the pair, and the second only when the first gives no
+    usable answer. The request names the block and nothing else, so it
+    does not carry the wallet's address. A failed block read is not held
+    against the source for the other reads. The answer is limited to 4 MiB
+    and 10,000 transactions, and every transaction in it must name the
+    number and hash of that block, otherwise the block is not used. From
+    the block the wallet takes the transactions whose `to` is its address
+    with a value of at least 0.0001 ETH (`FLOOR`; smaller receipts are not
+    looked up and never get a sender, so dust sent from a lookalike address
+    cannot put that address into the list), and the hashes of the
+    transactions its own address sent. A block with more than 8 such
+    receipts is not used.
+  - **Confirmation by both sources.** Each receipt is then asked by hash
+    on every source of the pair (`eth_getTransactionByHash`): block number,
+    block hash, sender, recipient and value must be the same on both and
+    equal to what the block said. Then the existing cross-checked receipt
+    call must give the same receipt on both, in that block, from that
+    sender to the wallet's address. A receipt with status 0 is left out.
+    Anything that does not agree means no row is named from that window in
+    this cycle. With an own node that is trusted alone, that node answers
+    alone, as for every other read.
+  - **What the sources learn.** The block request tells one source which
+    blocks the app looks at, not which address or transaction. The by-hash
+    requests name one transaction to both sources. They use the wallet's
+    read streams, on which the same sources already see the address in
+    every balance read; no new host and no new stream is used.
+  - **The rule.** The increase of a window is the later amount minus the
+    earlier amount plus what the wallet itself spent in those blocks
+    according to its journal (value and fee). While an own transaction is
+    unmined or has fewer than 12 confirmations the window waits. If the
+    confirmed receipts add up to exactly the increase, they replace the
+    balance change row. If they add up to less, they are listed and one
+    balance change row stays for the rest (ETH that arrived through a
+    contract). If they add up to more, nothing is named and the balance
+    change row stays as it is. The same holds when the window contains a
+    transaction sent by the wallet's address that the journal does not
+    know (the phrase is in use elsewhere): what it spent is not known, so
+    nothing is named. A transaction from the wallet's address to itself is
+    never taken as a receipt; made elsewhere, it also falls under that
+    rule. An own cancellation (value 0 to the own address) is in the
+    journal and is not a receipt.
+  - **Cost.** Per refresh cycle at most 4 block reads
+    (`BLOCKS_PER_CYCLE`) and 8 receipt reads that settle a named row
+    (`CONFIRMS_PER_CYCLE`), no new step after 20 s, and the work stops at
+    the first failure and goes on in the next cycle. Blocks already read
+    are kept in memory until their window is done, so a window of 16 blocks
+    takes 4 cycles and reads each block once per session. A window whose
+    blocks cannot be read, or whose sources disagree, is given up after 6
+    failed attempts (`MAX_WINDOW_TRIES`) and stays a balance change row. A
+    source that is out of reach while a named row waits to be stored does
+    not count as an attempt, so a row that is already listed is not taken
+    back for that reason. Nothing is looked up in a cycle whose balance
+    read was not verified, so a time without connection uses up no
+    attempt. The work runs after the updating state of the cycle has ended
+    and never delays the balance or the scan; the next cycle is scheduled
+    once it has returned.
+  - **Two steps.** A named receipt is listed at once, from memory, as
+    receiving. It is stored (an `E` line of kind `NATIVE_IN` with amount,
+    sender, transaction hash and block) once its block has 12 confirmations
+    and the cross-checked receipt, read again, still says status 1 in the
+    same block. If the transaction left that block, what was read for the
+    window is forgotten and read again. Because the window itself is
+    stored, a receipt that was not yet stored is found again after a lock
+    and sign in. A stored row is never removed or changed back; each hash
+    is stored once.
+  - **No amount twice.** The amount of a named receipt is taken out of the
+    balance change row (looked up or stored) whose blocks hold it, each
+    receipt once; a balance change row with nothing left is not listed. An
+    open details screen of a balance change row moves to the one row that
+    replaced it when that row has the same amount and lies in its blocks.
+  - **Limits.** These stay balance change rows without a sender and
+    without a transaction ID: ETH that arrives through a contract (an
+    internal transfer, for example a swap payout from a router), receipts
+    below 0.0001 ETH, ETH that arrived while the app was not refreshing
+    this wallet (the two readings around it are then more than 16 blocks,
+    about 3 minutes, apart; this includes everything received before the
+    wallet was first opened), any window in which the sources disagree or
+    cannot be read 6 times, and any window with a transaction of the same
+    phrase made elsewhere. Outgoing transactions made elsewhere with the
+    same phrase are not listed.
 - **Hidden tokens** (`EthSettings.hiddenTokens`, `EthWallet.setHiddenTokens`).
   Each Ethereum wallet has its own list of hidden tokens, set under Manage
   tokens in the wallet's settings sheet with one switch per token (today DAI
@@ -592,7 +693,8 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   Ethereum, 64 lower case hex characters for Bitcoin and Monero; anything
   else is left out and the row says the ID is not known. An Ethereum row
   carries the hash of its own transaction: the journal hash for an own
-  payment, the hash of the log for a token transfer. An incoming amount
+  payment, the hash of the log for a token transfer, the hash of the
+  confirmed transaction for a named plain ETH receipt. An incoming amount
   that was found from a balance change has no transaction to name and says
   "Not known, found from a balance change"; an own payment that has no hash
   yet says "Not known yet". The swap result inflates `wtx_row_copy` itself
@@ -672,7 +774,7 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
 | THORNode settings | Vault settings `eth._thor` (`on`, `a`, `b`) |
 | Fee baseline | Vault settings `eth._fee.<walletId>` |
 | Display prices | Vault settings `ethPriceRates`, `ethPriceAt` |
-| Send journal, history (with the catch-up block of each token that is behind, the last verified reading of each asset, the reference reading and the counted transfers of each token and the looked up incoming rows), swap journal | Per-wallet vault secrets `ETHJ`, `ETHH`, `SWAPJ` (`EthJournalStore`) |
+| Send journal, history (with the catch-up block of each token that is behind, the last verified reading of each asset, the reference reading and the counted transfers of each token, the looked up incoming rows, the open windows of ETH readings and the named plain ETH receipts), swap journal | Per-wallet vault secrets `ETHJ`, `ETHH`, `SWAPJ` (`EthJournalStore`) |
 | Block times of blocks with 12 confirmations | Per-wallet vault secret `ETHT` (`EthJournalStore`) |
 | Last seen balance for the vault home | `WalletBalanceCache`, only for a wallet without its own password |
 
