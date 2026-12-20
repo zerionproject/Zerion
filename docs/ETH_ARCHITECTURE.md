@@ -209,8 +209,9 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   No currency symbol is used. The value is cut after the second decimal and
   never rounded up. A value worked out from a price starts with the about
   sign (`≈ 1,538.17 USD`); the vault home row keeps its word "About".
-  Coin amounts keep the dot as decimal sign in every locale. The unit price
-  line of the swap form is written by `EthSwapScreens` and is not changed.
+  Coin amounts keep the dot as decimal sign in every locale. The swap flow
+  (form, preview, review, details, result, history) writes every currency
+  value through the same helper and holds no currency format of its own.
 - **Amount row** (`AmountRow`, `amt_row`). The Ethereum, Bitcoin and Monero
   send forms and the pay card of the swap form share one row under the
   amount field. Its first line is the value in the other unit, with the
@@ -912,21 +913,23 @@ different operators.
   never cut. The clipboard is read only when the user taps Paste.
 - **The form** (`eth_swap_form`, `EthSwapScreens.openForm`,
   `openBitcoinForm`). A top bar (close, title, a clock that opens the swap
-  history, options) and two cards. The pay card holds the available amount,
-  a pill with the asset to pay (a choice among the assets the wallet shows;
-  fixed to BTC from a Bitcoin wallet), the amount, directly under it the
-  value of the amount when the wallet already holds a price, the percent
-  chips and the name of the paying wallet. "Max" is offered for DAI and USDT
-  only, where the largest amount is the whole balance; for ETH and BTC it
-  depends on a fee the form does not know. The receive card holds the pill
-  of the asset to receive, which opens the asset picker, the amount the
-  price preview expects (below) in the same type as the amount paid, its
-  value directly under it, and the recipient. Both amounts and both values
-  start at the same edge of their card; the button that switches between
-  coin and currency sits at the end of the amount line so that it does not
-  indent the value. An amount that is too long for its line is drawn in a
+  history, options) and two cards. The pay card holds a pill with the asset
+  to pay (a choice among the assets the wallet shows; fixed to BTC from a
+  Bitcoin wallet), the amount, then the shared amount row (`amt_row`,
+  `AmountRow`, described above) exactly as the send forms host it: the value
+  of the amount directly under the typed amount with the unit switch at the
+  end of that value line, the available amount, the percent chips and the
+  note line; the name of the paying wallet closes the card. "Max" is offered
+  for DAI and USDT only, where the largest amount is the whole balance; for
+  ETH and BTC it depends on a fee the form does not know. The receive card
+  mirrors that geometry: the pill of the asset to receive, which opens the
+  asset picker, the amount the price preview expects (below) in the same
+  type as the amount paid, a value line of the same height directly under
+  it, and the recipient. Both amounts and both values start at the same edge
+  of their card. An amount that is too long for its line is drawn in a
   smaller size, down to half (`EthSwapScreens.Fit`); the amount to receive
-  is then cut in the middle. Under the cards there is one rate line and one
+  is then cut in the middle. The title in the top bar shrinks the same way.
+  Under the cards there is one rate line and one
   time line, and nothing else. Price tolerance and the text about swaps sit
   on the options screen. The one button at the bottom says "Review swap"
   when the form is complete; otherwise it is disabled and names what is
@@ -934,6 +937,33 @@ different operators.
   (the symbol paid) when the amount is above a balance the form knows,
   "Choose a recipient", or "Enter the address". The form hands the service
   the same request as before for the same inputs.
+- **Exchanging the two assets** (`Form.canFlip`, `Form.flip`). Between the
+  cards sits a plain arrow. In the form of an Ethereum wallet it is replaced
+  by a round button, "Switch pay and receive", while the asset to receive is
+  one this same wallet shows and can pay (ETH, DAI or USDT of the wallet the
+  form was opened from) and the asset now paid is offered as an asset to
+  receive. A tap makes the asset paid the asset to receive and the other way
+  round, sets the recipient to this wallet, which is the one recipient that
+  needs no password check, and empties the amount; nothing is converted from
+  the last preview, because that amount was an estimate and the field
+  decides exactly what is paid. A new preview is asked as soon as an amount
+  is typed. In every other case the button is absent and the plain arrow
+  shows: an asset the wallet does not show, Bitcoin or an asset of another
+  network as the asset to receive, and always in the form of a Bitcoin
+  wallet, which can pay BTC only. The button changes no check: the review,
+  the recipient check of other wallets and the hidden token rule run as
+  before on the request the form then builds.
+- **Rows that stack** (`EthSwapPairRow`). The recipient button with Paste
+  and Scan, every label and value row of the review, the details and the
+  result (`eth_sw9_row_pair`), and the two asset columns and the status line
+  of a history row are pairs that sit side by side while every text in them
+  is shown whole, and are stacked, the second under the first, as soon as
+  one would be cut, broken inside a word or pushed off the row. At the
+  largest font on a 320 dp screen the form, the review and the history
+  therefore show every amount, asset tag and button label whole; the form
+  scrolls and its button stays under the scrolling part
+  (`EthSwapLargestFontTest`). The letters in the round asset badge have a
+  size in dp, because the badge itself does not grow with the font.
 - **Where it is paid out.** "Select recipient" lists the user's wallets for
   the asset when the app holds one; the list holds only wallets that show the
   token, and the hidden token rule below is unchanged. Its last entry,
@@ -1019,8 +1049,18 @@ different operators.
   is shown with its fee total, the longer time and the higher recommended
   minimum. One answer, a refusal or a disagreement shows no amount.
 - **When it asks** (`EthSwapPreviewer`). 700 ms after the last change of
-  amount, asset to pay or asset to receive, once per input: the same input
-  is not asked twice, and nothing refreshes on a timer. Each request has a
+  amount, asset to pay or asset to receive. While the input stays the same,
+  the price is read again 30 seconds after each answer, also after a failed
+  one, so the amount on screen is at most about half a minute old when the
+  user taps "Review swap". That happens only while the form is in front: its
+  dialog is showing and its window has the focus. With the review, the asset
+  picker or any other dialog on top, with the screen off or the app in the
+  background, nothing is asked and no timer stays pending; the read that was
+  skipped is made once when the form is in front again, and the old amount
+  is hidden behind the progress wheel until the answer is there. A change
+  of the input, an empty amount, the close of the form and the lock of the
+  vault end the repeating. Only one request is on its way at a time. Each
+  request has a
   ticket; an answer is shown only when its ticket is the one waiting and
   its pair and amount are the ones on the form, so a late answer for an
   earlier input is dropped. The view model runs previews on their own
@@ -1037,6 +1077,21 @@ different operators.
   assets it is derived from the value paid, reduced by the share the nodes
   report as fees, and it is left empty when the wallet holds no price for
   the asset paid either. No price is requested for the preview.
+- **An amount under the minimum** (`ThorPreview.refusedAsTooSmall`). The
+  nodes refuse a preview of an amount below their minimum instead of
+  answering it. A refusal counts as "too small" only when its body is a
+  JSON object whose `code` is 3 and whose `message` holds the text
+  `amount less than min swap amount` or the key
+  `recommended_min_amount_in`. The minimum is read from the message only in
+  the exact form `(recommended_min_amount_in: N)` with N of 1 to 24 digits,
+  found exactly once, and only when N is above the amount asked; anything
+  else leaves the minimum unknown. Both nodes must refuse this way: one
+  such refusal next to an answer or to another refusal is a disagreement
+  and shows the general failure line. With a minimum from both nodes the
+  receive card says "Below the swap minimum of about X" with the higher of
+  the two; when either is unknown it says "Amount too small". The number is
+  shown and nothing else: it enters no request and no check. The review
+  treats the same refusal as a refusal, as before.
 
 ### Checks before review (`ThorCrossCheck`, `ThorRouter`)
 
@@ -1244,13 +1299,31 @@ the user's own wallets is written in format 1, byte for byte as before. As
 soon as one record pays to an entered address or an asset the app does not
 hold, the journal is written in format 2, which stores the full pool name of
 the asset to receive and an empty target wallet id for an entered address;
-both formats are read. For a swap to an entered address `COMPLETED` is shown
+both formats are read. Format 3 is format 2 with one more text field at the
+end of every record, the amount paid out (digits, or empty when unknown). A
+journal is written in format 3 only while at least one of its records holds
+such an amount; without one its bytes are those of format 1 or 2 as before.
+All three formats are read, a paid-out amount on a record that is not
+`COMPLETED` is refused as unreadable, and a build without format 3 cannot
+read a journal that holds one. For a swap to an entered address `COMPLETED` is shown
 as sent out by the swap network: the app knows that the network reports the
 outbound transaction and does not claim that it arrived. Status is checked when the user taps Check status
 in the swap history: a mined cancel or a failed deposit of an Ethereum swap
 marks the swap not sent locally; otherwise both THORNodes are asked for
 `/tx/status`, a disagreement shows `CHECKING`, and a speed-up of an Ethereum
-deposit is followed by its new hash. Swaps from Bitcoin are also updated from
+deposit is followed by its new hash. **Paid-out amount**
+(`ThorSwapService.paidOut`). When a status check moves a swap to `COMPLETED`,
+the amount paid out is stored with the record if both nodes report exactly
+one outbound transaction with an `OUT:` memo and no refund, each with one
+coin, and both give the same amount, the asset the swap was to receive and
+the address the swap was to pay to (compared the way the address check
+normalises it). The amount must also lie between half and twice the amount
+expected, as a guard against a wrong unit. If any of this fails, nothing is
+stored and the swap is still `COMPLETED`. A payout of another asset or to
+another address is never stored, and a refund stores nothing. The amount is
+kept in the unit of the expected amount. Only open swaps are checked, so a
+record is rewritten only when its own swap is refreshed, and a swap that
+completed before this was added keeps no paid-out amount. Swaps from Bitcoin are also updated from
 the Bitcoin wallet after each of its scans while the Ethereum section is open,
 as described above; an Ethereum wallet whose journal cannot be written is
 retried on the next scan without holding up the others.
@@ -1262,15 +1335,18 @@ an Ethereum wallet and of a Bitcoin wallet, and from the result screen of a
 swap. An Ethereum wallet lists the records of its own journal. A Bitcoin
 wallet lists the records that pay from it, collected from the journals of the
 user's Ethereum wallets (`ThorSwapService.bitcoinRecords`); that needs the
-Ethereum wallets to be open, and the screen says so when they are not. Nothing
-new is stored for the history and the stored format is unchanged.
+Ethereum wallets to be open, and the screen says so when they are not. The
+history adds no record of its own; the one thing stored for it is the paid-out
+amount of a completed swap (format 3 above).
 
 Each row shows the asset paid and the asset to receive with their tags, the
-amount paid, the amount to receive, a status and the date. The journal stores
-the amount the swap expected, not the amount the network paid out, so the
-amount to receive is the expected one and carries the sign for "about" in
-every state; a swap that was not sent or was refunded shows no amount to
-receive. The status groups the stored stage and never says more than it:
+amount paid, the amount to receive, a status and the date. A completed swap
+with a stored paid-out amount shows that amount without the sign for
+"about", and its detail labels it "Paid out": it is what the swap network
+reports as sent, not a reading of the receiving address. Every other swap
+shows the expected amount with the sign for "about"; a swap that was not
+sent or was refunded shows no amount to receive. The status groups the
+stored stage and never says more than it:
 
 | Status | Stored stage |
 | --- | --- |
@@ -1292,10 +1368,12 @@ list. A refresh replaces the rows in place and updates an open detail.
 
 - Status checks while the swap screen is open; status is read on Check status
   only.
-- The amount the network paid out, in the history: the journal does not
-  store it.
-- A price preview that refreshes on its own, and a button that swaps the two
-  assets on the form.
+- The paid-out amount of swaps that completed before it was stored, and the
+  shape of the outbound transaction in the status answer (`to_address`,
+  `coins[0].asset`, `coins[0].amount`) checked against a completed swap on
+  the live network; an answer in another shape stores nothing.
+- The button that exchanges the two assets for pairs that involve a second
+  wallet or Bitcoin.
 - USDC as an asset to pay: the wallet lists USDC as a disabled token, does
   not read its balance and refuses to send it, so it could not be paid from
   with the checks the other tokens get. USDC can be received on every
