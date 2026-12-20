@@ -297,8 +297,8 @@ public class EthWalletTest {
 		assertNotNull(h.refs().get(WalletBalanceCache.Asset.USDT));
 		assertFalse(f.source.logContracts.isEmpty());
 		for (List<EthAddress> asked : f.source.logContracts) {
-			assertEquals(Collections.singletonList(EthTokens.USDT.contract),
-					asked);
+			assertEquals(Arrays.asList(EthTokens.USDT.contract,
+					EthTokens.USDC.contract), asked);
 		}
 
 		EthFixture far = new EthFixture();
@@ -450,7 +450,8 @@ public class EthWalletTest {
 		EthBalances fresh = f.wallet.refreshBalances();
 		assertEquals(BigInteger.TEN, fresh.get(WalletBalanceCache.Asset.DAI));
 		assertEquals(BigInteger.ONE, fresh.get(WalletBalanceCache.Asset.USDT));
-		assertNull(fresh.get(WalletBalanceCache.Asset.USDC));
+		assertEquals(BigInteger.ZERO,
+				fresh.get(WalletBalanceCache.Asset.USDC));
 		assertEquals(BigInteger.valueOf(1000), fresh.block);
 	}
 

@@ -58,6 +58,10 @@ final class EthBlockNode implements EthNetFake.Handler {
 				FakeChainSource.word(6));
 		base.answer(EthTokens.USDT.contract, Erc20Calls.symbol(),
 				FakeChainSource.string("USDT"));
+		base.answer(EthTokens.USDC.contract, Erc20Calls.decimals(),
+				FakeChainSource.word(6));
+		base.answer(EthTokens.USDC.contract, Erc20Calls.symbol(),
+				FakeChainSource.string("USDC"));
 	}
 
 	static String callKey(EthAddress to, byte[] data) {

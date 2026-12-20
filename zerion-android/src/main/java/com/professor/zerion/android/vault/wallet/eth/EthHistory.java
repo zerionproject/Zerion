@@ -659,6 +659,20 @@ public final class EthHistory {
 		return d.build();
 	}
 
+	EthHistory unreadFrom(WalletBalanceCache.Asset asset, BigInteger start) {
+		if (scannedTo == null || scannedTo.compareTo(start) < 0
+				|| behind.containsKey(asset) || refs.containsKey(asset)
+				|| flows.containsKey(asset)) {
+			return this;
+		}
+		for (Entry e : entries) {
+			if (e.asset == asset) return this;
+		}
+		Draft d = new Draft(this);
+		d.behind.put(asset, start);
+		return d.build();
+	}
+
 	EthHistory behindFrom(WalletBalanceCache.Asset asset, BigInteger block) {
 		if (!behind.containsKey(asset)) return this;
 		Draft d = new Draft(this);

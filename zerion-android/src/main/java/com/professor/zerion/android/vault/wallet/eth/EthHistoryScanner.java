@@ -51,6 +51,9 @@ public final class EthHistoryScanner {
 		if (!based) h = firstBaseline(h, source, own, safe);
 		BigInteger next = h.scannedTo == null ? start
 				: h.scannedTo.add(BigInteger.ONE);
+		for (EthTokens.Token t : EthTokens.enabled()) {
+			if (t.addedLater) h = h.unreadFrom(t.asset, start);
+		}
 		for (EthTokens.Token t : hidden) {
 			if (!tokens.contains(t)) h = h.markedBehind(t.asset, next);
 		}

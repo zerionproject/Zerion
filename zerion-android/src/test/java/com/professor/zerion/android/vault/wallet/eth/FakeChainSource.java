@@ -48,6 +48,7 @@ final class FakeChainSource implements EthChainSource {
 	final List<Integer> unconsumed = new ArrayList<>();
 	final List<BigInteger[]> logRanges = new ArrayList<>();
 	final List<EthAddress> touched = new ArrayList<>();
+	final List<String> asked = new ArrayList<>();
 	final List<List<EthAddress>> logContracts = new ArrayList<>();
 	@Nullable
 	Runnable onBroadcast;
@@ -110,6 +111,17 @@ final class FakeChainSource implements EthChainSource {
 		usdt(false, false, 0, 0, false);
 		answerAll(EthTokens.USDT.contract,
 				Erc20Calls.isBlackListed(EthTokens.USDT.contract), word(0));
+		token(EthTokens.USDC, 6, "USDC");
+		usdc(false);
+		answerAll(EthTokens.USDC.contract,
+				Erc20Calls.isBlacklisted(EthTokens.USDC.contract), word(0));
+		answerAll(EthTokens.USDC.contract,
+				Erc20Calls.balanceOf(EthTokens.USDC.contract), word(0));
+	}
+
+	void usdc(boolean paused) {
+		answer(EthTokens.USDC.contract, Erc20Calls.paused(),
+				word(paused ? 1 : 0));
 	}
 
 	void usdt(boolean deprecated, boolean upgraded, long rate, long maxFee,
@@ -247,6 +259,7 @@ final class FakeChainSource implements EthChainSource {
 			throws EthSourceException {
 		gate("call");
 		touched.add(to);
+		asked.add(key(to, data));
 		if (block != null) callBlocks.add(block);
 		TreeMap<BigInteger, byte[]> steps = callSteps.get(key(to, data));
 		if (steps != null) {

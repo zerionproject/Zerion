@@ -580,13 +580,19 @@ public class EthViewModelTest {
 				new EthWalletManager.TokenState(dai, false, true, true),
 				java.util.EnumSet.of(dai)));
 		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, dai,
-				WalletBalanceCache.Asset.USDT), EthViewModel.allAssets());
+				WalletBalanceCache.Asset.USDT,
+				WalletBalanceCache.Asset.USDC), EthViewModel.allAssets());
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
+				WalletBalanceCache.Asset.USDT,
+				WalletBalanceCache.Asset.USDC), EthViewModel.onScreen(
+				java.util.EnumSet.of(dai, WalletBalanceCache.Asset.ETH)));
 		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
 				WalletBalanceCache.Asset.USDT), EthViewModel.onScreen(
-				java.util.EnumSet.of(dai, WalletBalanceCache.Asset.ETH)));
-		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, dai),
-				EthViewModel.inOrder(Arrays.asList(dai,
-						WalletBalanceCache.Asset.USDC,
+				java.util.EnumSet.of(dai, WalletBalanceCache.Asset.USDC)));
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, dai,
+				WalletBalanceCache.Asset.USDC),
+				EthViewModel.inOrder(Arrays.asList(
+						WalletBalanceCache.Asset.USDC, dai,
 						WalletBalanceCache.Asset.ETH)));
 	}
 
@@ -606,7 +612,8 @@ public class EthViewModelTest {
 		EthViewModel.TokenList list = taken(vm.getTokens());
 		assertNotNull(list);
 		assertEquals(c.walletId, list.walletId);
-		assertEquals(2, list.rows.size());
+		assertEquals(3, list.rows.size());
+		assertEquals(WalletBalanceCache.Asset.USDC, list.rows.get(2).asset);
 		for (EthViewModel.TokenRow r : list.rows) {
 			assertTrue(r.shown);
 			assertFalse(r.askBeforeHiding);
@@ -615,11 +622,14 @@ public class EthViewModelTest {
 		vm.setTokenShown(c.walletId, WalletBalanceCache.Asset.DAI, false);
 		idle();
 		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
-				WalletBalanceCache.Asset.USDT), vm.getShownAssets().getValue());
+				WalletBalanceCache.Asset.USDT,
+				WalletBalanceCache.Asset.USDC),
+				vm.getShownAssets().getValue());
 		List<EthViewModel.WalletItem> items = vm.getWallets().getValue();
 		assertNotNull(items);
 		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
-				WalletBalanceCache.Asset.USDT), items.get(0).shown);
+				WalletBalanceCache.Asset.USDT,
+				WalletBalanceCache.Asset.USDC), items.get(0).shown);
 		vm.loadTokens(c.walletId);
 		idle();
 		list = taken(vm.getTokens());
@@ -632,7 +642,9 @@ public class EthViewModelTest {
 		assertEquals(Integer.valueOf(R.string.eth_error_input),
 				taken(vm.getError()));
 		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
-				WalletBalanceCache.Asset.USDT), vm.getShownAssets().getValue());
+				WalletBalanceCache.Asset.USDT,
+				WalletBalanceCache.Asset.USDC),
+				vm.getShownAssets().getValue());
 
 		vm.lockSection();
 		idle();
@@ -646,7 +658,9 @@ public class EthViewModelTest {
 		vm.open(c.walletId, "wallet-pass".toCharArray());
 		idle();
 		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
-				WalletBalanceCache.Asset.USDT), vm.getShownAssets().getValue());
+				WalletBalanceCache.Asset.USDT,
+				WalletBalanceCache.Asset.USDC),
+				vm.getShownAssets().getValue());
 		assertEquals(java.util.EnumSet.of(WalletBalanceCache.Asset.DAI),
 				new EthSettings(rig.store).hiddenTokens(c.walletId));
 	}
@@ -792,6 +806,10 @@ public class EthViewModelTest {
 		assertEquals(java.math.BigInteger.valueOf(3_000_000),
 				b.get(WalletBalanceCache.Asset.USDT));
 		for (WalletBalanceCache.Asset a : EthViewModel.allAssets()) {
+			if (a == WalletBalanceCache.Asset.USDC) {
+				assertNull(b.get(a));
+				continue;
+			}
 			assertNotNull(b.get(a));
 			assertFalse(b.isConfirmed(a));
 		}
@@ -908,7 +926,9 @@ public class EthViewModelTest {
 		assertNull(b.get(WalletBalanceCache.Asset.DAI));
 		assertNotNull(b.get(WalletBalanceCache.Asset.USDT));
 		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH,
-				WalletBalanceCache.Asset.USDT), vm.getShownAssets().getValue());
+				WalletBalanceCache.Asset.USDT,
+				WalletBalanceCache.Asset.USDC),
+				vm.getShownAssets().getValue());
 		for (com.professor.zerion.android.vault.wallet.eth.EthWallet.HistoryRow
 				r : vm.getHistory().getValue()) {
 			assertTrue(r.asset != WalletBalanceCache.Asset.DAI);

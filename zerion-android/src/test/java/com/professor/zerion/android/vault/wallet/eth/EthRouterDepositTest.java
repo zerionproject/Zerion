@@ -240,4 +240,72 @@ public class EthRouterDepositTest {
 		assertEquals(EthSendPlan.Purpose.CANCEL,
 				f.wallet.prepareCancel(hash).purpose());
 	}
+
+	@Test
+	public void usdcIsApprovedOnceForExactlyTheSwapAmount() throws Exception {
+		BigInteger amount = BigInteger.valueOf(40_000_000L);
+		for (BigInteger allowance : Arrays.asList(BigInteger.ZERO,
+				BigInteger.valueOf(5), UNLIMITED)) {
+			EthFixture f = tokenFixture(EthTokens.USDC, amount, allowance);
+			EthSendPlan plan = f.wallet.prepareRouterDeposit(
+					deposit(EthTokens.USDC, amount, ROUTER));
+			List<EthSendPlan.Step> steps = plan.steps();
+			assertEquals(2, steps.size());
+			assertEquals(EthJournal.Kind.APPROVE, steps.get(0).kind);
+			assertEquals(EthTokens.USDC.contract, steps.get(0).tx.to());
+			assertEquals(amount, approvedAmount(steps.get(0)));
+			assertEquals(ROUTER, steps.get(0).counterparty);
+			assertEquals(EthJournal.Kind.ROUTER_DEPOSIT, steps.get(1).kind);
+			assertEquals(ROUTER, steps.get(1).tx.to());
+			assertEquals(BigInteger.ZERO, steps.get(1).tx.value());
+			assertEquals(amount, plan.approvalServes());
+			Erc20Calls.Deposit d = Erc20Calls.decodeDepositWithExpiry(
+					steps.get(1).tx.data());
+			assertEquals(EthTokens.USDC.contract, d.asset);
+			assertEquals(amount, d.amount);
+			assertEquals(OTHER, d.vault);
+		}
+		EthFixture exact = tokenFixture(EthTokens.USDC, amount, amount);
+		assertEquals(1, exact.wallet.prepareRouterDeposit(
+				deposit(EthTokens.USDC, amount, ROUTER)).steps().size());
+		assertEquals(Arrays.asList(amount), EthWallet.approvalsFor(
+				EthTokens.USDC, BigInteger.ONE, amount));
+	}
+
+	@Test
+	public void aUsdcDepositAsksTheIssuerStateAboutTheRouter()
+			throws Exception {
+		BigInteger amount = BigInteger.valueOf(40_000_000L);
+		EthAddress usdc = EthTokens.USDC.contract;
+		EthFixture f = tokenFixture(EthTokens.USDC, amount, BigInteger.ZERO);
+		f.wallet.prepareRouterDeposit(deposit(EthTokens.USDC, amount, ROUTER));
+		assertTrue(f.source.asked.contains(FakeChainSource.key(usdc,
+				Erc20Calls.paused())));
+		assertTrue(f.source.asked.contains(FakeChainSource.key(usdc,
+				Erc20Calls.isBlacklisted(OWN))));
+		assertTrue(f.source.asked.contains(FakeChainSource.key(usdc,
+				Erc20Calls.isBlacklisted(ROUTER))));
+
+		EthFixture paused = tokenFixture(EthTokens.USDC, amount,
+				BigInteger.ZERO);
+		paused.source.usdc(true);
+		reason(EthWalletException.Reason.USDC_PAUSED, () -> paused.wallet
+				.prepareRouterDeposit(deposit(EthTokens.USDC, amount, ROUTER)));
+		EthFixture listed = tokenFixture(EthTokens.USDC, amount,
+				BigInteger.ZERO);
+		listed.source.answer(usdc, Erc20Calls.isBlacklisted(ROUTER),
+				FakeChainSource.word(1));
+		reason(EthWalletException.Reason.USDC_FROZEN, () -> listed.wallet
+				.prepareRouterDeposit(deposit(EthTokens.USDC, amount, ROUTER)));
+		EthFixture own = tokenFixture(EthTokens.USDC, amount, BigInteger.ZERO);
+		own.source.answer(usdc, Erc20Calls.isBlacklisted(OWN),
+				FakeChainSource.word(1));
+		reason(EthWalletException.Reason.USDC_FROZEN, () -> own.wallet
+				.prepareRouterDeposit(deposit(EthTokens.USDC, amount, ROUTER)));
+		EthFixture silent = tokenFixture(EthTokens.USDC, amount,
+				BigInteger.ZERO);
+		silent.source.answer(usdc, Erc20Calls.paused(), new byte[0]);
+		reason(EthWalletException.Reason.TOKEN_UNAVAILABLE, () -> silent.wallet
+				.prepareRouterDeposit(deposit(EthTokens.USDC, amount, ROUTER)));
+	}
 }

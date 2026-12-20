@@ -47,10 +47,12 @@ public final class EthTokens {
 		public final boolean enabled;
 		public final boolean resetApprovalFirst;
 		public final boolean issuerControls;
+		public final boolean addedLater;
 
 		private Token(WalletBalanceCache.Asset asset, String symbol,
 				String contract, int decimals, boolean enabled,
-				boolean resetApprovalFirst, boolean issuerControls) {
+				boolean resetApprovalFirst, boolean issuerControls,
+				boolean addedLater) {
 			if (asset.decimals != decimals || !asset.symbol.equals(symbol)) {
 				throw new IllegalStateException("token table");
 			}
@@ -64,6 +66,7 @@ public final class EthTokens {
 			this.enabled = enabled;
 			this.resetApprovalFirst = resetApprovalFirst;
 			this.issuerControls = issuerControls;
+			this.addedLater = addedLater;
 		}
 
 		public BigInteger parseAmount(String text) {
@@ -80,11 +83,11 @@ public final class EthTokens {
 	}
 
 	public static final Token DAI = new Token(WalletBalanceCache.Asset.DAI,
-			"DAI", DAI_CONTRACT, 18, true, false, false);
+			"DAI", DAI_CONTRACT, 18, true, false, false, false);
 	public static final Token USDT = new Token(WalletBalanceCache.Asset.USDT,
-			"USDT", USDT_CONTRACT, 6, true, true, true);
+			"USDT", USDT_CONTRACT, 6, true, true, true, false);
 	public static final Token USDC = new Token(WalletBalanceCache.Asset.USDC,
-			"USDC", USDC_CONTRACT, 6, false, false, true);
+			"USDC", USDC_CONTRACT, 6, true, false, true, true);
 
 	private static final List<Token> ALL =
 			Collections.unmodifiableList(Arrays.asList(DAI, USDT, USDC));

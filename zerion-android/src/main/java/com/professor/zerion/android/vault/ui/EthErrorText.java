@@ -68,6 +68,10 @@ final class EthErrorText {
 				return R.string.eth_error_usdt_paused;
 			case USDT_FROZEN:
 				return R.string.eth_error_usdt_frozen;
+			case USDC_PAUSED:
+				return R.string.wt9_usdc_paused;
+			case USDC_FROZEN:
+				return R.string.wt9_usdc_frozen;
 			case MALFORMED_ADDRESS:
 				return R.string.eth_error_malformed;
 			case BAD_CHECKSUM:

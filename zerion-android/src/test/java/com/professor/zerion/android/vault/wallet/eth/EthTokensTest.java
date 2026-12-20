@@ -42,11 +42,18 @@ public class EthTokensTest {
 		assertEquals("USDC", EthTokens.USDC.symbol);
 		assertTrue(EthTokens.DAI.enabled);
 		assertTrue(EthTokens.USDT.enabled);
-		assertFalse(EthTokens.USDC.enabled);
+		assertTrue(EthTokens.USDC.enabled);
 		assertTrue(EthTokens.USDT.resetApprovalFirst);
 		assertFalse(EthTokens.DAI.resetApprovalFirst);
-		assertEquals(Arrays.asList(EthTokens.DAI, EthTokens.USDT),
-				EthTokens.enabled());
+		assertFalse(EthTokens.USDC.resetApprovalFirst);
+		assertFalse(EthTokens.DAI.issuerControls);
+		assertTrue(EthTokens.USDT.issuerControls);
+		assertTrue(EthTokens.USDC.issuerControls);
+		assertFalse(EthTokens.DAI.addedLater);
+		assertFalse(EthTokens.USDT.addedLater);
+		assertTrue(EthTokens.USDC.addedLater);
+		assertEquals(Arrays.asList(EthTokens.DAI, EthTokens.USDT,
+				EthTokens.USDC), EthTokens.enabled());
 		assertEquals(3, EthTokens.all().size());
 	}
 
@@ -82,6 +89,14 @@ public class EthTokensTest {
 		s.tokensOk();
 		assertTrue(EthTokens.verify(EthTokens.DAI, s));
 		assertTrue(EthTokens.verify(EthTokens.USDT, s));
+		assertTrue(EthTokens.verify(EthTokens.USDC, s));
+		s.token(EthTokens.USDC, 18, "USDC");
+		assertFalse(EthTokens.verify(EthTokens.USDC, s));
+		s.token(EthTokens.USDC, 6, "USDT");
+		assertFalse(EthTokens.verify(EthTokens.USDC, s));
+		s.token(EthTokens.USDC, 6, "USDC");
+		assertTrue(EthTokens.verify(EthTokens.USDC, s));
+		s.codes.remove(EthTokens.USDC.contract);
 		assertFalse(EthTokens.verify(EthTokens.USDC, s));
 		s.token(EthTokens.DAI, 18, "MKR");
 		assertFalse(EthTokens.verify(EthTokens.DAI, s));
@@ -113,5 +128,15 @@ public class EthTokensTest {
 		assertEquals("0", EthTokens.format(BigInteger.ZERO, 6));
 		assertEquals("100", EthTokens.format(BigInteger.valueOf(100_000_000), 6));
 		assertEquals(BigInteger.valueOf(100_000), EthTokens.USDT.dustFloor());
+		assertEquals(BigInteger.valueOf(100_000), EthTokens.USDC.dustFloor());
+		assertEquals(BigInteger.valueOf(1_250_000),
+				EthTokens.USDC.parseAmount("1.25"));
+		assertEquals("1.25", EthTokens.USDC.format(
+				BigInteger.valueOf(1_250_000)));
+		try {
+			EthTokens.USDC.parseAmount("0.0000001");
+			fail();
+		} catch (IllegalArgumentException expected) {
+		}
 	}
 }

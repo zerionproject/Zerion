@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 @NotNullByDefault
 public final class EthTogether {
 
-	public static final int MAX_QUESTIONS = 3;
+	public static final int MAX_QUESTIONS = 4;
 	static final int MAX_THREADS = 16;
 	private static final long IDLE_SECONDS = 30;
 

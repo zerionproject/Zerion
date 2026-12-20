@@ -531,12 +531,7 @@ public class EthViewModel extends AndroidViewModel {
 			Set<WalletBalanceCache.Asset> hidden) {
 		List<WalletBalanceCache.Asset> out = new ArrayList<>();
 		out.add(WalletBalanceCache.Asset.ETH);
-		for (EthTokens.Token t : EthTokens.shown(hidden)) {
-			if (t.asset == WalletBalanceCache.Asset.DAI
-					|| t.asset == WalletBalanceCache.Asset.USDT) {
-				out.add(t.asset);
-			}
-		}
+		for (EthTokens.Token t : EthTokens.shown(hidden)) out.add(t.asset);
 		return Collections.unmodifiableList(out);
 	}
 

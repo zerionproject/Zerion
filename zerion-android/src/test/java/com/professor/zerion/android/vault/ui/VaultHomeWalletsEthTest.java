@@ -281,6 +281,48 @@ public class VaultHomeWalletsEthTest {
 	}
 
 	@Test
+	public void usdcCountsInTheHomeRowAndItsValueUnlessItIsHidden()
+			throws Exception {
+		JSONObject settings = new JSONObject();
+		settings.put("currency", "EUR");
+		settings.put("ethPriceRates", "ETH:EUR:2000;USDC:EUR:0.92");
+		settings.put("ethPriceAt", NOW - 60_000L);
+		settings.put("eth", new JSONObject().put("e2", new JSONObject()
+				.put("nm", "Spare").put("ht", new org.json.JSONArray()
+						.put("USDC"))));
+		Map<String, WalletBalanceCache.Seen> seen = new HashMap<>();
+		seen.put("e1", new WalletBalanceCache.Seen(balances(
+				WalletBalanceCache.Asset.ETH, WEI,
+				WalletBalanceCache.Asset.USDC,
+				BigInteger.valueOf(100_500_000L)), NOW));
+		seen.put("e2", seen.get("e1"));
+		List<VaultHomeWallets.Row> rows = VaultHomeWallets.rows(
+				Arrays.asList(eth("e1", "Main", false), eth("e2", "Spare", false)),
+				seen, settings, VaultHomeWallets.fiatFrom(settings, NOW),
+				id -> false, java.util.EnumSet.allOf(WalletCoin.class));
+		VaultHomeWallets.Row shown = rows.get(2);
+		assertEquals("e1", shown.walletId);
+		assertEquals(BigInteger.valueOf(100_500_000L),
+				shown.assets.get(WalletBalanceCache.Asset.USDC));
+		assertEquals("1 ETH, 100.5 USDC", VaultHomeWallets.assetsText(
+				shown.assets));
+		assertTrue(shown.showsFiat());
+		assertEquals("2,092.46 EUR", VaultHomeWallets.fiatText(shown));
+		VaultHomeWallets.Row hidden = rows.get(3);
+		assertEquals("e2", hidden.walletId);
+		assertFalse(hidden.assets.containsKey(WalletBalanceCache.Asset.USDC));
+		assertEquals("1 ETH", VaultHomeWallets.assetsText(hidden.assets));
+		assertEquals("2,000.00 EUR", VaultHomeWallets.fiatText(hidden));
+
+		settings.put("ethPriceRates", "ETH:EUR:2000;USDT:EUR:0.92");
+		VaultHomeWallets.Row noPrice = VaultHomeWallets.rows(
+				Collections.singletonList(eth("e1", "Main", false)), seen,
+				settings, VaultHomeWallets.fiatFrom(settings, NOW),
+				id -> false, java.util.EnumSet.allOf(WalletCoin.class)).get(2);
+		assertFalse(noPrice.showsFiat());
+	}
+
+	@Test
 	public void noEthereumBalanceIsShownWhileItsSectionIsLocked()
 			throws Exception {
 		JSONObject settings = new JSONObject();

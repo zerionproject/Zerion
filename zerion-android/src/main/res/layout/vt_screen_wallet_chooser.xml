@@ -213,7 +213,7 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:layout_marginTop="2dp"
-						android:text="@string/eth_chooser_about"
+						android:text="@string/wt9_eth_chooser_about"
 						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 						android:textColor="?attr/zerionColorOnSurfaceMuted" />
 

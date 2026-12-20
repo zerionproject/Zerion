@@ -915,9 +915,12 @@ public final class EthWallet {
 				request.contractConfirmed);
 		if (!code.ok()) throw fail(EthAddressGuard.reasonFor(code.verdict));
 		if (code.contract) warnings.add(EthSendPlan.Warning.CONTRACT_DESTINATION);
-		if (token == EthTokens.USDT) {
-			UsdtGuard.Verdict v = UsdtGuard.check(source, own, dest);
-			if (v != UsdtGuard.Verdict.OK) throw fail(UsdtGuard.reasonFor(v));
+		if (token != null) {
+			EthTokenGuard.Verdict v = EthTokenGuard.check(source, token, own,
+					dest);
+			if (v != EthTokenGuard.Verdict.OK) {
+				throw fail(EthTokenGuard.reasonFor(token, v));
+			}
 		}
 		BigInteger nonce = nextNonce(journal);
 		if (journal.hasUnmined()) {
@@ -1062,9 +1065,12 @@ public final class EthWallet {
 				|| EthAddressGuard.forbidden(d.vault, own, false) != null) {
 			throw fail(EthWalletException.Reason.INVALID_PLAN);
 		}
-		if (token == EthTokens.USDT) {
-			UsdtGuard.Verdict v = UsdtGuard.check(source, own, d.router);
-			if (v != UsdtGuard.Verdict.OK) throw fail(UsdtGuard.reasonFor(v));
+		if (token != null) {
+			EthTokenGuard.Verdict v = EthTokenGuard.check(source, token, own,
+					d.router);
+			if (v != EthTokenGuard.Verdict.OK) {
+				throw fail(EthTokenGuard.reasonFor(token, v));
+			}
 		}
 		byte[] depositData;
 		try {
@@ -1219,10 +1225,12 @@ public final class EthWallet {
 			}
 			EthTokens.Token token = r.asset == null ? null
 					: EthTokens.forAsset(r.asset);
-			if (token == EthTokens.USDT) {
-				UsdtGuard.Verdict v = UsdtGuard.check(source, own,
-						r.counterparty);
-				if (v != UsdtGuard.Verdict.OK) throw fail(UsdtGuard.reasonFor(v));
+			if (token != null) {
+				EthTokenGuard.Verdict v = EthTokenGuard.check(source, token,
+						own, r.counterparty);
+				if (v != EthTokenGuard.Verdict.OK) {
+					throw fail(EthTokenGuard.reasonFor(token, v));
+				}
 			}
 			boolean contract = r.kind == EthJournal.Kind.ETH_TRANSFER
 					&& !original.gasLimit().equals(EthSendPlan.GAS_PLAIN);

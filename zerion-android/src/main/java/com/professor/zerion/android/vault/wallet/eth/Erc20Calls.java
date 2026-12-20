@@ -18,6 +18,8 @@ public final class Erc20Calls {
 	public static final String SYMBOL_SIGNATURE = "symbol()";
 	public static final String IS_BLACKLISTED_SIGNATURE =
 			"isBlackListed(address)";
+	public static final String IS_BLACKLISTED_LOWER_SIGNATURE =
+			"isBlacklisted(address)";
 	public static final String PAUSED_SIGNATURE = "paused()";
 	public static final String DEPRECATED_SIGNATURE = "deprecated()";
 	public static final String BASIS_POINTS_RATE_SIGNATURE =
@@ -35,6 +37,7 @@ public final class Erc20Calls {
 	public static final String DECIMALS_HEX = "313ce567";
 	public static final String SYMBOL_HEX = "95d89b41";
 	public static final String IS_BLACKLISTED_HEX = "e47d6060";
+	public static final String IS_BLACKLISTED_LOWER_HEX = "fe575a87";
 	public static final String PAUSED_HEX = "5c975abb";
 	public static final String DEPRECATED_HEX = "0e136b19";
 	public static final String BASIS_POINTS_RATE_HEX = "dd644f72";
@@ -65,6 +68,8 @@ public final class Erc20Calls {
 	private static final byte[] SYMBOL = pinned(SYMBOL_SIGNATURE, SYMBOL_HEX);
 	private static final byte[] IS_BLACKLISTED =
 			pinned(IS_BLACKLISTED_SIGNATURE, IS_BLACKLISTED_HEX);
+	private static final byte[] IS_BLACKLISTED_LOWER =
+			pinned(IS_BLACKLISTED_LOWER_SIGNATURE, IS_BLACKLISTED_LOWER_HEX);
 	private static final byte[] PAUSED = pinned(PAUSED_SIGNATURE, PAUSED_HEX);
 	private static final byte[] DEPRECATED =
 			pinned(DEPRECATED_SIGNATURE, DEPRECATED_HEX);
@@ -168,6 +173,10 @@ public final class Erc20Calls {
 
 	public static byte[] isBlackListed(EthAddress who) {
 		return Abi.call(IS_BLACKLISTED.clone(), Abi.Arg.address(who));
+	}
+
+	public static byte[] isBlacklisted(EthAddress who) {
+		return Abi.call(IS_BLACKLISTED_LOWER.clone(), Abi.Arg.address(who));
 	}
 
 	public static byte[] paused() {

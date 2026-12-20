@@ -1,8 +1,8 @@
 # Ethereum (ETH) Wallet and THORChain Swap Architecture
 
 Architecture of the Ethereum wallet in the Zerion vault (ETH and the ERC-20
-tokens DAI and USDT) and of swaps through THORChain from them and from the
-user's own Bitcoin wallets to every asset the swap network offers, as of the 3.0.20 branch. Every statement is taken from the code; features that are absent
+tokens DAI, USDT and USDC) and of swaps through THORChain from ETH, DAI and
+USDT and from the user's own Bitcoin wallets to every asset the swap network offers, as of the 3.0.20 branch. Every statement is taken from the code; features that are absent
 or switched off are named as such. Shared ZVault behavior (identity, password
 layering, storage and crash safety, locking, network privacy, recovery,
 release) lives in `WALLET_ARCHITECTURE.md`; the rules that gate changes are in
@@ -159,9 +159,10 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   last known good value marked as not confirmed (`EthCrossCheck.Kept`).
   The two sources are asked at the same time (`EthTogether`), each still over
   its own circuit, and every answer is parsed alone by the same strict reader:
-  there is no JSON-RPC batch. A balance read groups its questions, at most 3
-  at a time (`EthChainSource.readAll`), all pinned to the one head read for
-  that cycle.
+  there is no JSON-RPC batch. A balance read groups its questions, at most 4
+  at a time (`EthTogether.MAX_QUESTIONS`, `EthChainSource.readAll`), all
+  pinned to the one head read for that cycle. Four is ETH and the three
+  tokens, so the balances of one refresh are asked in one step.
 - **Refresh cycle** (`EthWalletManager.pollOnce`). Opening the wallet screen
   starts a cycle at once, and so does coming back to it when the last
   successful read is older than 30 s; while the screen is open a cycle runs
@@ -169,12 +170,15 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   the head, then ETH and every shown token together) and publishes them, and
   only then tracks pending transactions, scans the history and fetches prices,
   reusing the head it already read. With nothing to track the tracker asks
-  nothing. Counted per source for ETH, DAI and USDT: the first verified
-  balance of a session takes 11 requests in 5 steps (before: 17, one after
-  the other, after 11 more for the history), a later one 4 requests in 2
-  steps, a whole later cycle 8 requests (before: 15), one of them the ETH
-  balance at the new final block, which is not asked while the head has not
-  moved. A wallet whose history has no token reference yet reads each
+  nothing. Counted per source with ETH, DAI, USDT and USDC shown: the first
+  verified balance of a session takes 15 requests in 6 steps, a later one 5
+  requests in 2 steps, a whole first cycle 22 requests and a whole later
+  cycle 9, one of them the ETH balance at the new final block, which is not
+  asked while the head has not moved. Each shown token costs 3 requests for
+  its check in the first read and 1 request in every balance read; a hidden
+  token costs none. (With two tokens the same counts were 11, 4, 17 and 8;
+  before the questions were grouped a first read took 17 requests one after
+  the other and a later cycle 15.) A wallet whose history has no token reference yet reads each
   token's balance once more in its first cycle, at the last scanned block
   or, while the scan is more than 64 blocks behind, at the block 12 below
   the head. Every start, stop and return gives
@@ -193,7 +197,9 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   their own isolation tag, are used for display and the fee warning only, are
   checked for plausibility (ETH between 1 and 1,000,000, stablecoins between
   0.01 and 10), are fetched every 10 minutes plus jitter and count as fresh for
-  one hour.
+  one hour. One pair is asked per asset and currency (the asset's symbol
+  followed by `USD` or `EUR`), for ETH and every token of the table, shown or
+  hidden: 8 requests per fetch with DAI, USDT and USDC.
 - **Fiat values.** Each asset row shows its balance's value in USD, or in EUR
   when EUR is chosen in the Bitcoin wallet settings, behind the same show or
   hide switch as Bitcoin (shown by default). Without a fresh price the value
@@ -298,7 +304,7 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   match a different address from the wallet's journal or history needs the
   last 8 characters retyped (`EthPoisonGuard`, warning `LOOKALIKE_CONFIRMED`).
   A destination with code needs a confirmation (`CONTRACT_DESTINATION`). USDT
-  goes through `UsdtGuard` (below). The transaction is simulated on both
+  and USDC go through `EthTokenGuard` (below). The transaction is simulated on both
   sources; a revert on either refuses it. The balance check subtracts the value
   and fee cap of every unmined transaction and pending token amounts.
 - **Plan** (`EthSendPlan`). One plan holds at most 4 consecutive-nonce steps
@@ -366,8 +372,13 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
 
 - **Pinned tokens** (`EthTokens`): DAI `0x6B175474E89094C44Da98b954EedeAC495271d0F`
   (18 decimals), USDT `0xdAC17F958D2ee523a2206206994597C13D831ec7` (6
-  decimals) and USDC `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6 decimals,
-  pinned but disabled). There is no way to add a token. Before use, each token
+  decimals) and USDC `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6
+  decimals). All three are full wallet tokens: balance, receive, history,
+  send, Manage tokens and the vault home row come from this one table, so a
+  screen never lists tokens by hand, with two exceptions: the asset buttons of
+  the send form, and the swap form, which offers ETH, DAI and USDT as the
+  asset paid and does not offer USDC (see THORChain swaps).
+  There is no way to add a token. Before use, each token
   is verified once per wallet object through the cross-check: the contract has
   code and `decimals()` and `symbol()` return the pinned values; a mismatch or
   a disagreement marks the token unavailable for the session, while sources
@@ -379,11 +390,39 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
 - **ERC-20 calls** (`Erc20Calls`). The function selectors are pinned and
   checked when the class loads. Approvals are exact: 0 or the exact amount,
   never unlimited.
-- **USDT** (`UsdtGuard`). Before a USDT transfer or deposit the contract is
-  read: deprecated or upgraded means an app update is needed, a nonzero fee
-  rate or maximum fee is refused, a paused contract is refused, and a sender or
-  counterparty on the issuer's block list is refused. Any read error refuses.
-  An existing nonzero USDT allowance is reset to 0 before a new one is set.
+- **Tokens an issuer controls** (`EthTokenGuard`). USDT and USDC can be
+  paused by their issuer, and the issuer can block single addresses. Each such
+  token has a fixed set of rules (`EthTokenGuard.rules`), and the class does
+  not load when a token marked as issuer controlled (`issuerControls`) has no
+  rules or a token with rules is not marked. Before a transfer, a router
+  deposit, and a speed up of either, the contract is read through the
+  cross-check, so both sources must give the same answer:
+  - USDT: deprecated or upgraded means an app update is needed
+    (`deprecated()`, `upgradedAddress()`), a nonzero fee rate or maximum fee
+    is refused (`basisPointsRate()`, `maximumFee()`), a paused contract is
+    refused (`paused()`), and a sender or counterparty on the issuer's block
+    list is refused (`isBlackListed(address)`).
+  - USDC: a paused contract is refused (`paused()`), and a sender or
+    counterparty on the issuer's blacklist is refused
+    (`isBlacklisted(address)`, a different function from the USDT one, with
+    its own pinned selector). USDC is an upgradeable proxy: if a new
+    implementation no longer answers these two questions, the calls fail and
+    USDC cannot be sent until the app is updated.
+
+  The counterparty is the recipient of a transfer and the router of a deposit.
+  An answer that is not exactly 0 or 1, a read error, sources that disagree
+  and sources out of reach all refuse the send. The user sees which token is
+  paused or which token froze an address; anything else shows the general
+  "token unavailable" text. DAI has no rules and is asked nothing. A cancel
+  moves no tokens and is not checked.
+  An existing nonzero USDT allowance is reset to 0 before a new one is set
+  (`resetApprovalFirst`), because the USDT contract refuses to change a
+  nonzero allowance. DAI and USDC accept the change, so they get one approval
+  for the exact amount.
+  USDC is not offered as the asset paid in a swap. The wallet side needs no
+  change for it: `EthWallet.prepareRouterDeposit` with the USDC token applies
+  the rules above with the router as counterparty, reads the allowance
+  through both sources and plans one exact approval followed by the deposit.
 - **History** (`EthHistoryScanner`, `EthHistory`). Outgoing rows come from the
   journal. Token transfers in and out are read as `Transfer` logs of the
   verified tokens from the start block up to 12 blocks below the head, in
@@ -586,10 +625,13 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
     same phrase are not listed.
 - **Hidden tokens** (`EthSettings.hiddenTokens`, `EthWallet.setHiddenTokens`).
   Each Ethereum wallet has its own list of hidden tokens, set under Manage
-  tokens in the wallet's settings sheet with one switch per token (today DAI
-  and USDT). ETH has no switch and cannot be hidden: `EthTokens.hideable`
+  tokens in the wallet's settings sheet with one switch per token (DAI, USDT
+  and USDC). ETH has no switch and cannot be hidden: `EthTokens.hideable`
   refuses it, and storing it is refused. A new wallet and a wallet made before
-  this list existed hide nothing. A hidden token is left out of the wallet's
+  this list existed hide nothing. The stored list names only hidden tokens,
+  so a token the list has never seen is shown: USDC appears in every wallet,
+  also in one made before USDC was a wallet token, until the user hides it,
+  and a list stored before then reads unchanged. A hidden token is left out of the wallet's
   asset list, its balance and fiat value, the vault home row and its total, the
   send form, and the swap form both as the asset paid from this wallet and as
   the asset received into it; when another wallet receives a swap, only that
@@ -641,8 +683,24 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   scan and the incoming ETH check near the head keep running during a long
   catch-up. A chunk that fails 5 times becomes a gap row, and the history
   keeps at most 1,000 rows. A stored catch-up block below the wallet's start
-  block is raised to the start block, and a `B` line for a token that is not
-  enabled (USDC) is ignored, so the history stays readable.
+  block is raised to the start block. A `B` line for a pinned token that is
+  switched off in the token table is ignored, so the history stays readable;
+  no token is switched off today.
+- **A token that became a wallet token later** (`Token.addedLater`,
+  `EthHistory.unreadFrom`; today USDC). A history written before the token
+  was read has no rows of it. When a scan starts and the history has scanned
+  blocks but knows nothing of the token (no catch-up block, no reference
+  balance, no flow and no row), the token gets a catch-up block at the
+  wallet's start block, in the existing `B` line. Its `Transfer` logs are
+  then read by the catch-up above, with the same limits, so earlier USDC
+  transfers of an existing wallet appear without a new stored format. This
+  also holds when the token is hidden at that moment: the block is kept and
+  worked off once it is shown. The mark is set once: after the catch-up the
+  token has a reference balance. If that reference could not be read in the
+  same cycle and the token still has no row, the range is read once more in
+  the next cycle; this costs requests but cannot add a row twice, because
+  the mark needs a history without rows of the token. A new wallet reads
+  USDC in the shared scan from its first cycle and is not marked.
 
 ## Transaction dates, details and the Pending group
 
