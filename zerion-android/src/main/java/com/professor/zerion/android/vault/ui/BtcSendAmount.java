@@ -195,13 +195,17 @@ final class BtcSendAmount {
 		row.toggle(canSwitch, name, BtcAmountText.unitName(
 				BtcAmountText.nextUnit(unit, source.currency())));
 		layout.setSuffixText(name);
-		row.other(BtcAmountText.equivalent(unit, text(), source.rates(),
-				source.currency()));
+		String other = BtcAmountText.equivalent(unit, text(), source.rates(),
+				source.currency());
+		if (other.isEmpty() && canSwitch) {
+			other = BtcAmountText.equivalent(unit, "0", source.rates(),
+					source.currency());
+		}
+		row.other(other);
 		Long b = source.balance();
 		boolean known = b != null && b > 0;
 		row.percentsEnabled(known);
 		row.maxState(true, sweep);
-		layout.setHelperText(sweep ? ctx.getString(R.string.uw_btc_max_helper)
-				: null);
+		row.note(sweep ? ctx.getString(R.string.uw_btc_max_helper) : null);
 	}
 }

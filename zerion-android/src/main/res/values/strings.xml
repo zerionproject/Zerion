@@ -3662,4 +3662,11 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="wt9_txid_show_full">Show the full transaction ID</string>
 	<string name="wt9_txid_show_short">Show the short transaction ID</string>
 	<string name="wt9_txid_balance_change">Not known, found from a balance change</string>
+	<string name="wt9_tx_kind_approval">Token approval</string>
+	<string name="wt9_tx_kind_deposit">Swap deposit</string>
+	<string name="wt9_tx_kind_cancel">Cancellation</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">A token approval lets a swap take up to this amount. It moves no coins.</string>
+	<string name="wt9_tx_deposit_note">This amount is paid into a swap.</string>
+	<string name="wt9_tx_cancel_note">A cancellation replaces an earlier send. It moves no coins.</string>
 </resources>

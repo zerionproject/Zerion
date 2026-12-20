@@ -7,21 +7,12 @@
 	android:orientation="vertical">
 
 	<LinearLayout
+		android:id="@+id/amt_value_line"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:layout_marginTop="4dp"
 		android:gravity="center_vertical"
 		android:minHeight="48dp"
 		android:orientation="horizontal">
-
-		<ImageButton
-			android:id="@+id/amt_switch"
-			style="@style/Zerion.Swap.IconButton"
-			android:layout_marginEnd="8dp"
-			android:contentDescription="@string/amt_switch_unit"
-			android:src="@drawable/amt_ic_switch"
-			android:visibility="gone"
-			app:tint="?attr/zerionColorAccentIcon" />
 
 		<TextView
 			android:id="@+id/amt_other"
@@ -29,21 +20,31 @@
 			android:layout_height="wrap_content"
 			android:layout_weight="1"
 			android:accessibilityLiveRegion="polite"
+			android:gravity="start|center_vertical"
 			android:textAlignment="viewStart"
-			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-			android:textColor="?attr/zerionColorOnSurfaceMuted" />
+			android:textAppearance="@style/TextAppearance.Zerion.Body"
+			android:textColor="?attr/zerionColorOnSurfaceMuted"
+			android:visibility="invisible" />
 
-		<TextView
-			android:id="@+id/amt_available"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
+		<ImageButton
+			android:id="@+id/amt_switch"
+			style="@style/Zerion.Swap.IconButton"
 			android:layout_marginStart="8dp"
-			android:accessibilityLiveRegion="polite"
-			android:textAlignment="viewEnd"
-			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-			android:textColor="?attr/zerionColorOnSurfaceMuted" />
+			android:contentDescription="@string/amt_switch_unit"
+			android:src="@drawable/amt_ic_switch"
+			android:visibility="invisible"
+			app:tint="?attr/zerionColorAccentIcon" />
 
 	</LinearLayout>
+
+	<TextView
+		android:id="@+id/amt_available"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:accessibilityLiveRegion="polite"
+		android:textAlignment="viewStart"
+		android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+		android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
 	<LinearLayout
 		android:id="@+id/amt_chips"

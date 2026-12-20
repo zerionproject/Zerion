@@ -51,7 +51,7 @@ final class EthTxViews {
 			return false;
 		}
 		return s == EthJournal.State.FAILED_ONCHAIN || (s.included()
-				&& r.outcome == EthJournal.Outcome.FAILED);
+				&& EthText.outcome(r) == EthJournal.Outcome.FAILED);
 	}
 
 	static boolean neverLeft(EthWallet.HistoryRow r) {
@@ -113,9 +113,14 @@ final class EthTxViews {
 		String pill = ctx.getString(pill(r));
 		WalletTxView.Builder b = new WalletTxView.Builder(WalletCoin.ETH,
 				key(r)).received(received).amount(amount);
+		int kind = EthText.kindLabel(r);
 		if (kept) {
 			b.headline(amount).spoken(ctx.getString(
 					R.string.wtx_amount_and_state, amount, pill));
+		} else if (EthText.movesNothing(r)) {
+			b.headline(amount).spoken(ctx.getString(
+					R.string.wtx_amount_and_state, ctx.getString(kind),
+					amount));
 		} else {
 			b.headline((received ? "+" : "-") + amount).spoken(ctx.getString(
 					received ? R.string.wtx_received_amount
@@ -123,7 +128,9 @@ final class EthTxViews {
 		}
 		String label = statusText(ctx, r);
 		b.state(pending(r) ? WalletTxView.Group.PENDING
-				: WalletTxView.Group.HISTORY, label, pill, label, tone(r));
+				: WalletTxView.Group.HISTORY, kind == 0 ? label
+				: ctx.getString(R.string.wt9_tx_kind_state,
+				ctx.getString(kind), label), pill, label, tone(r));
 		date(ctx, b, r, dates, own);
 		fee(ctx, b, r, received, own);
 		byte[] hash = r.txHash();
@@ -148,6 +155,7 @@ final class EthTxViews {
 					EthText.grouped(r.counterparty),
 					r.counterparty.toChecksumString());
 		}
+		if (kind != 0) b.note(ctx.getString(EthText.kindNote(r)));
 		if (r.stuck) b.note(ctx.getString(R.string.eth_tx_stuck_note));
 		if (r.state == EthJournal.State.POSSIBLY_SENT) {
 			b.note(ctx.getString(R.string.eth_tx_possibly_note));
@@ -206,7 +214,7 @@ final class EthTxViews {
 			default:
 				break;
 		}
-		if (r.outcome == EthJournal.Outcome.UNCLEAR) {
+		if (EthText.outcome(r) == EthJournal.Outcome.UNCLEAR) {
 			return R.string.wtx_pill_unclear;
 		}
 		return s == EthJournal.State.INCLUDED ? R.string.wtx_pill_confirming
@@ -273,9 +281,10 @@ final class EthTxViews {
 				: EthText.amount(WalletBalanceCache.Asset.ETH, r.feePaid);
 		if (paid != null) {
 			b.fee(paid);
-			if (failed(r)) {
+			if (failed(r) || (EthText.movesNothing(r)
+					&& r.outcome == EthJournal.Outcome.SUCCEEDED)) {
 				b.total(paid);
-			} else if (r.outcome == EthJournal.Outcome.SUCCEEDED) {
+			} else if (EthText.outcome(r) == EthJournal.Outcome.SUCCEEDED) {
 				b.total(r.asset == WalletBalanceCache.Asset.ETH
 						? EthText.amount(WalletBalanceCache.Asset.ETH,
 						r.amount.add(r.feePaid))

@@ -39,6 +39,7 @@ final class WalletTxRows {
 	static final String ROW_ADDRESS = "address";
 	static final String ROW_TOTAL = "total";
 	static final String ROW_NOTE = "note";
+	static final String ROW_ABOUT = "about";
 
 	private final Context ctx;
 	private final LinearLayout box;
@@ -182,6 +183,14 @@ final class WalletTxRows {
 				a.shown, a.copied, "address",
 				ctx.getString(R.string.wtx_copy_address),
 				R.string.wallet_address_copied);
+	}
+
+	void about(String text) {
+		TextView t = (TextView) LayoutInflater.from(ctx).inflate(
+				R.layout.wtx_row_about, box, false);
+		t.setTag(ROW_ABOUT);
+		t.setText(text);
+		box.addView(t);
 	}
 
 	void note(String text) {

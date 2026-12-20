@@ -17,7 +17,7 @@
 		android:minHeight="48dp"
 		android:orientation="horizontal">
 
-		<TextView
+		<com.professor.zerion.android.vault.ui.WalletTxIdText
 			android:id="@+id/wtx_row_value"
 			android:layout_width="0dp"
 			android:layout_height="wrap_content"

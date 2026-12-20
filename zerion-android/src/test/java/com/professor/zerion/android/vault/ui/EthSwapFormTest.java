@@ -837,13 +837,13 @@ public class EthSwapFormTest {
 		assertEquals(EthText.fiatLine(rates, ETH, new BigInteger(
 				"500000000000000000"), "USD"),
 				text(root, R.id.amt_other));
-		assertTrue(text(root, R.id.amt_other).contains("1000.00"));
+		assertTrue(text(root, R.id.amt_other).contains("1,000.00"));
 		type(root, R.id.eth_swap_amount, "");
 		assertEquals(View.VISIBLE, value.getVisibility());
 		assertEquals(EthText.fiatLine(rates, ETH, BigInteger.ZERO, "USD"),
 				text(root, R.id.amt_other));
 		type(root, R.id.eth_swap_amount, "3");
-		assertTrue(text(root, R.id.amt_other).contains("6000.00"));
+		assertTrue(text(root, R.id.amt_other).contains("6,000.00"));
 		f.payer.select(ThorAsset.DAI);
 		assertTrue(text(root, R.id.amt_other).contains("3.00"));
 		f.payer.select(ThorAsset.USDT);
@@ -867,7 +867,7 @@ public class EthSwapFormTest {
 		String worth = EthSwapScreens.value(bitcoin, "USD",
 				BigInteger.valueOf(50_000_000L));
 		assertNotNull(worth);
-		assertTrue(worth, worth.contains("30000.00"));
+		assertTrue(worth, worth.contains("30,000.00"));
 		EthSwapScreens.Form b = bitcoinForm(a, new AskedBitcoin(), 1L);
 		b.values((asset, sat) -> EthSwapScreens.value(bitcoin, "USD", sat));
 		type(b.screen.root, R.id.eth_swap_amount, "0.5");

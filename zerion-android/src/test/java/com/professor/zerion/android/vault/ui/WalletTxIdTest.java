@@ -355,6 +355,30 @@ public class WalletTxIdTest {
 	}
 
 	@Test
+	public void theSharedRowOpensTheFullIdWithoutHelpFromItsScreen() {
+		FragmentActivity a = host();
+		View row = android.view.LayoutInflater.from(a).inflate(
+				R.layout.wtx_row_copy, null, false);
+		TextView id = row.findViewById(R.id.wtx_row_value);
+		id.setText(ETH_ID);
+		assertEquals(TextUtils.TruncateAt.MIDDLE, id.getEllipsize());
+		assertEquals(1, id.getMaxLines());
+		assertEquals(ETH_ID, id.getText().toString());
+		id.performClick();
+		idle();
+		assertNull(id.getEllipsize());
+		assertTrue(id.getMaxLines() > 1);
+		assertTrue(id.isTextSelectable());
+		assertEquals(ETH_ID, id.getText().toString());
+		id.performClick();
+		idle();
+		assertEquals(TextUtils.TruncateAt.MIDDLE, id.getEllipsize());
+		assertEquals(1, id.getMaxLines());
+		assertFalse(id.isTextSelectable());
+		assertEquals(ETH_ID, id.getText().toString());
+	}
+
+	@Test
 	public void theRowKeepsItsDirectionAndItsButtonInARightToLeftLayout() {
 		FragmentActivity a = host();
 		WalletTxDetailScreen s = shown(a, ethSent(a), new Probe());

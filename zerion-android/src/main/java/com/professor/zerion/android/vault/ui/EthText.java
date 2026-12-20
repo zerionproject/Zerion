@@ -10,8 +10,7 @@ import androidx.annotation.StringRes;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
-import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
-import com.professor.zerion.android.vault.wallet.btc.FiatDisplay;
+import com.professor.zerion.android.vault.wallet.FiatText;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthAddressGuard;
 import com.professor.zerion.android.vault.wallet.eth.EthJournal;
@@ -143,13 +142,13 @@ final class EthText {
 			case NOT_SENT:
 				return R.string.eth_state_not_sent;
 			case INCLUDED:
-				return row.outcome == EthJournal.Outcome.UNCLEAR
+				return outcome(row) == EthJournal.Outcome.UNCLEAR
 						? R.string.eth_state_unclear : R.string.eth_state_included;
 			case CONFIRMED:
-				return row.outcome == EthJournal.Outcome.UNCLEAR
+				return outcome(row) == EthJournal.Outcome.UNCLEAR
 						? R.string.eth_state_unclear : R.string.eth_state_confirmed;
 			case FINAL:
-				return row.outcome == EthJournal.Outcome.UNCLEAR
+				return outcome(row) == EthJournal.Outcome.UNCLEAR
 						? R.string.eth_state_unclear : R.string.eth_state_final;
 			case FAILED_ONCHAIN:
 				return R.string.eth_state_failed;
@@ -168,10 +167,9 @@ final class EthText {
 		BigDecimal value = rates == null || atomic == null ? null
 				: rates.fiatValue(asset, atomic, currency);
 		if (value == null) {
-			return "\u2248 " + FiatDisplay.UNAVAILABLE_VALUE + " " + currency;
+			return FiatText.unknown(currency);
 		}
-		return "\u2248 " + BtcAmountText.symbolFor(currency)
-				+ value.toPlainString() + "  " + currency;
+		return FiatText.about(value, currency);
 	}
 
 	static boolean warns(EthWallet.HistoryRow row) {
@@ -185,7 +183,61 @@ final class EthText {
 				|| s == EthJournal.State.NOT_SENT
 				|| s == EthJournal.State.FAILED_ONCHAIN
 				|| s == EthJournal.State.DROPPED
-				|| row.outcome == EthJournal.Outcome.UNCLEAR;
+				|| outcome(row) == EthJournal.Outcome.UNCLEAR;
+	}
+
+	static EthJournal.Outcome outcome(EthWallet.HistoryRow row) {
+		EthJournal.State s = row.state;
+		boolean inBlock = s == EthJournal.State.INCLUDED
+				|| s == EthJournal.State.CONFIRMED
+				|| s == EthJournal.State.FINAL;
+		if (row.kind == EthJournal.Kind.ROUTER_DEPOSIT && inBlock
+				&& row.outcome == EthJournal.Outcome.UNCLEAR) {
+			return EthJournal.Outcome.SUCCEEDED;
+		}
+		return row.outcome;
+	}
+
+	@StringRes
+	static int kindLabel(EthWallet.HistoryRow row) {
+		if (row.direction != EthWallet.HistoryRow.Direction.OUT
+				|| row.kind == null) {
+			return 0;
+		}
+		switch (row.kind) {
+			case APPROVE:
+				return R.string.wt9_tx_kind_approval;
+			case ROUTER_DEPOSIT:
+				return R.string.wt9_tx_kind_deposit;
+			case CANCEL:
+				return R.string.wt9_tx_kind_cancel;
+			default:
+				return 0;
+		}
+	}
+
+	@StringRes
+	static int kindNote(EthWallet.HistoryRow row) {
+		if (row.direction != EthWallet.HistoryRow.Direction.OUT
+				|| row.kind == null) {
+			return 0;
+		}
+		switch (row.kind) {
+			case APPROVE:
+				return R.string.wt9_tx_approval_note;
+			case ROUTER_DEPOSIT:
+				return R.string.wt9_tx_deposit_note;
+			case CANCEL:
+				return R.string.wt9_tx_cancel_note;
+			default:
+				return 0;
+		}
+	}
+
+	static boolean movesNothing(EthWallet.HistoryRow row) {
+		return row.direction == EthWallet.HistoryRow.Direction.OUT
+				&& (row.kind == EthJournal.Kind.APPROVE
+				|| row.kind == EthJournal.Kind.CANCEL);
 	}
 
 	static boolean hasUnminedSends(@Nullable List<EthWallet.HistoryRow> rows) {

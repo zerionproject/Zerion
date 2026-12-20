@@ -72,7 +72,6 @@
 				android:layout_height="wrap_content"
 				android:layout_marginTop="8dp"
 				android:hint="@string/wallet_xmr_send_amount_label"
-				app:helperTextEnabled="true"
 				app:suffixText="XMR">
 
 				<com.google.android.material.textfield.TextInputEditText

@@ -195,7 +195,7 @@ public class VaultHomeWalletsTest {
 		View v = bound(a, rows.get(0));
 		assertEquals(View.VISIBLE,
 				v.findViewById(R.id.vh_wallet_fiat).getVisibility());
-		assertEquals("About €2,060.00", text(v, R.id.vh_wallet_fiat));
+		assertEquals("About 2,060.00 EUR", text(v, R.id.vh_wallet_fiat));
 
 		settings.put("showFiat", false);
 		assertTrue(VaultHomeWallets.fiatFrom(settings, NOW)
@@ -366,7 +366,7 @@ public class VaultHomeWalletsTest {
 		FragmentActivity a = host();
 		View xmr = bound(a, rows.get(1));
 		assertEquals("1.84 XMR", text(xmr, R.id.vh_wallet_balance));
-		assertEquals("About $276.00", text(xmr, R.id.vh_wallet_fiat));
+		assertEquals("About 276.00 USD", text(xmr, R.id.vh_wallet_fiat));
 	}
 
 	@Test
