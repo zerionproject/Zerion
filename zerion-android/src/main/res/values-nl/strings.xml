@@ -3129,8 +3129,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="st_section_data">Gegevens</string>
 	<string name="st_section_display_alerts">Weergave en meldingen</string>
 	<string name="st_value_on">Aan</string>
-	<string name="st_security_reviews_title">Beveiligingsonderzoeken</string>
-	<string name="st_security_reviews_summary">Onafhankelijke beveiligingsbeoordeling door Cure53 in 2026. De rapporten zijn gepubliceerd.</string>
 	<string name="st_profiles_invisible_title">Andere profielen blijven onzichtbaar</string>
 	<string name="st_create_profile_password_note">Kies een wachtwoord dat geen ander profiel gebruikt. Dit wachtwoord opent het nieuwe profiel.</string>
 	<string name="st_notifications_how">Hoe je gewaarschuwd wordt</string>

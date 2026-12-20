@@ -3135,8 +3135,6 @@
 	<string name="st_section_data">Daten</string>
 	<string name="st_section_display_alerts">Anzeige und Benachrichtigungen</string>
 	<string name="st_value_on">An</string>
-	<string name="st_security_reviews_title">Sicherheitsprüfungen</string>
-	<string name="st_security_reviews_summary">Unabhängige Sicherheitsbewertung durch Cure53 im Jahr 2026. Die Berichte sind veröffentlicht.</string>
 	<string name="st_profiles_invisible_title">Andere Profile bleiben unsichtbar</string>
 	<string name="st_create_profile_password_note">Wähle ein Passwort, das kein anderes Profil nutzt. Dieses Passwort öffnet das neue Profil.</string>
 	<string name="st_notifications_how">Wie du benachrichtigt wirst</string>

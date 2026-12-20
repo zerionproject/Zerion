@@ -3129,8 +3129,6 @@
 	<string name="st_section_data">داده‌ها</string>
 	<string name="st_section_display_alerts">نمایش و اعلان‌ها</string>
 	<string name="st_value_on">روشن</string>
-	<string name="st_security_reviews_title">بررسی‌های امنیتی</string>
-	<string name="st_security_reviews_summary">ارزیابی امنیتی مستقل توسط Cure53 در سال ۲۰۲۶. گزارش‌ها منتشر شده‌اند.</string>
 	<string name="st_profiles_invisible_title">نمایه‌های دیگر نامرئی می‌مانند</string>
 	<string name="st_create_profile_password_note">رمز عبوری انتخاب کنید که هیچ نمایه دیگری از آن استفاده نمی‌کند. این رمز عبور نمایه جدید را باز می‌کند.</string>
 	<string name="st_notifications_how">نحوه اطلاع‌رسانی به شما</string>

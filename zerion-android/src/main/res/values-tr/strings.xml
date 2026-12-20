@@ -3130,8 +3130,6 @@
 	<string name="st_section_data">Veriler</string>
 	<string name="st_section_display_alerts">Görünüm ve bildirimler</string>
 	<string name="st_value_on">Açık</string>
-	<string name="st_security_reviews_title">Güvenlik incelemeleri</string>
-	<string name="st_security_reviews_summary">Cure53 tarafından 2026\'da yapılan bağımsız güvenlik değerlendirmesi. Raporlar yayınlandı.</string>
 	<string name="st_profiles_invisible_title">Diğer profiller görünmez kalır</string>
 	<string name="st_create_profile_password_note">Başka hiçbir profilin kullanmadığı bir parola seçin. Bu parola yeni profili açar.</string>
 	<string name="st_notifications_how">Nasıl uyarılırsınız</string>

@@ -3182,8 +3182,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="st_section_data">Dados</string>
 	<string name="st_section_display_alerts">Ecrã e notificações</string>
 	<string name="st_value_on">Ativado</string>
-	<string name="st_security_reviews_title">Análises de segurança</string>
-	<string name="st_security_reviews_summary">Avaliação de segurança independente feita pela Cure53 em 2026. Os relatórios estão publicados.</string>
 	<string name="st_profiles_invisible_title">Os outros perfis ficam invisíveis</string>
 	<string name="st_create_profile_password_note">Escolha uma palavra-passe que nenhum outro perfil use. Esta palavra-passe abre o novo perfil.</string>
 	<string name="st_notifications_how">Como é avisado</string>

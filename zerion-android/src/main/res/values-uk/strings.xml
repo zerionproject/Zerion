@@ -3223,8 +3223,6 @@
 	<string name="st_section_data">Дані</string>
 	<string name="st_section_display_alerts">Екран і сповіщення</string>
 	<string name="st_value_on">Увімкнено</string>
-	<string name="st_security_reviews_title">Перевірки безпеки</string>
-	<string name="st_security_reviews_summary">Незалежна оцінка безпеки від Cure53 у 2026 році. Звіти опубліковано.</string>
 	<string name="st_profiles_invisible_title">Інші профілі залишаються невидимими</string>
 	<string name="st_create_profile_password_note">Оберіть пароль, який не використовується в жодному іншому профілі. Цей пароль відкриває новий профіль.</string>
 	<string name="st_notifications_how">Спосіб сповіщення</string>

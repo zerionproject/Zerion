@@ -3109,8 +3109,6 @@
 	<string name="st_section_data">Datuak</string>
 	<string name="st_section_display_alerts">Bistaratzea eta jakinarazpenak</string>
 	<string name="st_value_on">Aktibatuta</string>
-	<string name="st_security_reviews_title">Segurtasun-berrikuspenak</string>
-	<string name="st_security_reviews_summary">Cure53-k 2026an egindako segurtasun-ebaluazio independentea. Txostenak argitaratuta daude.</string>
 	<string name="st_profiles_invisible_title">Beste profilak ikusezin geratzen dira</string>
 	<string name="st_create_profile_password_note">Aukeratu beste inongo profilek erabiltzen ez duen pasahitz bat. Pasahitz honek profil berria irekitzen du.</string>
 	<string name="st_notifications_how">Nola jasotzen dituzun abisuak</string>

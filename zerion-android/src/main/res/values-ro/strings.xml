@@ -3174,8 +3174,6 @@
 	<string name="st_section_data">Date</string>
 	<string name="st_section_display_alerts">Afișare și notificări</string>
 	<string name="st_value_on">Activat</string>
-	<string name="st_security_reviews_title">Evaluări de securitate</string>
-	<string name="st_security_reviews_summary">Evaluare independentă de securitate realizată de Cure53 în 2026. Rapoartele sunt publicate.</string>
 	<string name="st_profiles_invisible_title">Celelalte profiluri rămân invizibile</string>
 	<string name="st_create_profile_password_note">Alegeți o parolă pe care nu o folosește niciun alt profil. Această parolă deschide profilul nou.</string>
 	<string name="st_notifications_how">Cum sunteți alertat</string>

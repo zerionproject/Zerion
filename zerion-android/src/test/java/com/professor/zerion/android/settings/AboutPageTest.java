@@ -59,8 +59,6 @@ public class AboutPageTest {
 				copiedBy(page, R.id.zerion_source_code));
 		assertEquals(SettingsLinks.PRIVACY_POLICY,
 				copiedBy(page, R.id.zerion_privacy_policy));
-		assertEquals(SettingsLinks.SECURITY_REVIEWS,
-				copiedBy(page, R.id.st_about_reviews));
 		assertEquals(page.getString(
 						R.string.zerion_url_copied_open_in_tor_browser),
 				ShadowToast.getTextOfLatestToast());

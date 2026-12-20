@@ -3109,8 +3109,6 @@
 	<string name="st_section_data">Податоци</string>
 	<string name="st_section_display_alerts">Приказ и известувања</string>
 	<string name="st_value_on">Вклучено</string>
-	<string name="st_security_reviews_title">Безбедносни прегледи</string>
-	<string name="st_security_reviews_summary">Независна безбедносна процена од Cure53 во 2026 година. Извештаите се објавени.</string>
 	<string name="st_profiles_invisible_title">Другите профили остануваат невидливи</string>
 	<string name="st_create_profile_password_note">Избери лозинка што не ја користи ниту еден друг профил. Оваа лозинка го отвора новиот профил.</string>
 	<string name="st_notifications_how">Како добиваш известувања</string>

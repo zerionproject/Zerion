@@ -3174,8 +3174,6 @@
 	<string name="st_section_data">Dati</string>
 	<string name="st_section_display_alerts">Schermo e notifiche</string>
 	<string name="st_value_on">Attivo</string>
-	<string name="st_security_reviews_title">Verifiche di sicurezza</string>
-	<string name="st_security_reviews_summary">Valutazione di sicurezza indipendente di Cure53 nel 2026. I rapporti sono pubblicati.</string>
 	<string name="st_profiles_invisible_title">Gli altri profili restano invisibili</string>
 	<string name="st_create_profile_password_note">Scegli una password che nessun altro profilo usa. Questa password apre il nuovo profilo.</string>
 	<string name="st_notifications_how">Come ricevi gli avvisi</string>

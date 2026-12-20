@@ -3057,8 +3057,6 @@
 	<string name="st_section_data">Məlumatlar</string>
 	<string name="st_section_display_alerts">Ekran və bildirişlər</string>
 	<string name="st_value_on">Aktiv</string>
-	<string name="st_security_reviews_title">Təhlükəsizlik yoxlamaları</string>
-	<string name="st_security_reviews_summary">2026-cı ildə Cure53 tərəfindən müstəqil təhlükəsizlik qiymətləndirməsi. Hesabatlar dərc olunub.</string>
 	<string name="st_profiles_invisible_title">Digər profillər görünməz qalır</string>
 	<string name="st_create_profile_password_note">Heç bir başqa profilin istifadə etmədiyi parol seçin. Bu parol yeni profili açır.</string>
 	<string name="st_notifications_how">Sizə necə xəbər verilir</string>

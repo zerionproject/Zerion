@@ -3125,8 +3125,6 @@
 	<string name="st_section_data">მონაცემები</string>
 	<string name="st_section_display_alerts">ეკრანი და შეტყობინებები</string>
 	<string name="st_value_on">ჩართული</string>
-	<string name="st_security_reviews_title">უსაფრთხოების შემოწმებები</string>
-	<string name="st_security_reviews_summary">Cure53-ის დამოუკიდებელი უსაფრთხოების შეფასება 2026 წელს. ანგარიშები გამოქვეყნებულია.</string>
 	<string name="st_profiles_invisible_title">სხვა პროფილები უხილავი რჩება</string>
 	<string name="st_create_profile_password_note">აირჩიეთ პაროლი, რომელსაც სხვა არცერთი პროფილი არ იყენებს. ეს პაროლი ხსნის ახალ პროფილს.</string>
 	<string name="st_notifications_how">როგორ გაცნობებთ</string>

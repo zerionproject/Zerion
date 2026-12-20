@@ -3056,8 +3056,6 @@
 	<string name="st_section_data">Datos</string>
 	<string name="st_section_display_alerts">Pantalla y avisos</string>
 	<string name="st_value_on">Activáu</string>
-	<string name="st_security_reviews_title">Revisiones de seguridá</string>
-	<string name="st_security_reviews_summary">Evaluación de seguridá independiente de Cure53 en 2026. Los informes tán espublizaos.</string>
 	<string name="st_profiles_invisible_title">Los otros perfiles siguen invisibles</string>
 	<string name="st_create_profile_password_note">Escueyi una contraseña que nun use nengún otru perfil. Esta contraseña abre\'l perfil nuevu.</string>
 	<string name="st_notifications_how">Cómo recibes los avisos</string>

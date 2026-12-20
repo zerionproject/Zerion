@@ -3084,8 +3084,6 @@
 	<string name="st_section_data">数据</string>
 	<string name="st_section_display_alerts">显示和通知</string>
 	<string name="st_value_on">开启</string>
-	<string name="st_security_reviews_title">安全审查</string>
-	<string name="st_security_reviews_summary">2026 年由 Cure53 进行的独立安全评估。报告已公开发布。</string>
 	<string name="st_profiles_invisible_title">其他配置文件保持不可见</string>
 	<string name="st_create_profile_password_note">请选择一个其他配置文件都未使用的密码。此密码用于打开新的配置文件。</string>
 	<string name="st_notifications_how">提醒方式</string>

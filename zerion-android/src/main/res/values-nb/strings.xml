@@ -3128,8 +3128,6 @@
 	<string name="st_section_data">Data</string>
 	<string name="st_section_display_alerts">Visning og varsler</string>
 	<string name="st_value_on">På</string>
-	<string name="st_security_reviews_title">Sikkerhetsgjennomganger</string>
-	<string name="st_security_reviews_summary">Uavhengig sikkerhetsvurdering av Cure53 i 2026. Rapportene er publisert.</string>
 	<string name="st_profiles_invisible_title">Andre profiler forblir usynlige</string>
 	<string name="st_create_profile_password_note">Velg et passord som ingen annen profil bruker. Dette passordet åpner den nye profilen.</string>
 	<string name="st_notifications_how">Hvordan du varsles</string>

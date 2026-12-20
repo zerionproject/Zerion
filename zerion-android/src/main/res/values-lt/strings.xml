@@ -3223,8 +3223,6 @@
 	<string name="st_section_data">Duomenys</string>
 	<string name="st_section_display_alerts">Ekranas ir pranešimai</string>
 	<string name="st_value_on">Įjungta</string>
-	<string name="st_security_reviews_title">Saugumo auditai</string>
-	<string name="st_security_reviews_summary">Nepriklausomas saugumo vertinimas, atliktas Cure53 2026 m. Ataskaitos paskelbtos.</string>
 	<string name="st_profiles_invisible_title">Kiti profiliai lieka nematomi</string>
 	<string name="st_create_profile_password_note">Pasirinkite slaptažodį, kurio nenaudoja joks kitas profilis. Šis slaptažodis atveria naują profilį.</string>
 	<string name="st_notifications_how">Kaip jums pranešama</string>

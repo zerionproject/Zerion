@@ -3106,8 +3106,6 @@
 	<string name="st_section_data">Podaci</string>
 	<string name="st_section_display_alerts">Prikaz i obavještenja</string>
 	<string name="st_value_on">Uključeno</string>
-	<string name="st_security_reviews_title">Sigurnosne provjere</string>
-	<string name="st_security_reviews_summary">Nezavisna sigurnosna procjena koju je izvršio Cure53 u 2026. Izvještaji su objavljeni.</string>
 	<string name="st_profiles_invisible_title">Ostali profili ostaju nevidljivi</string>
 	<string name="st_create_profile_password_note">Odaberi lozinku koju ne koristi nijedan drugi profil. Ova lozinka otvara novi profil.</string>
 	<string name="st_notifications_how">Kako dobijaš obavještenja</string>

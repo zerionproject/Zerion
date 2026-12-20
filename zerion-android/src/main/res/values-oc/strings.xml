@@ -3108,8 +3108,6 @@
 	<string name="st_section_data">Donadas</string>
 	<string name="st_section_display_alerts">Afichatge e notificacions</string>
 	<string name="st_value_on">Activat</string>
-	<string name="st_security_reviews_title">Auditas de seguretat</string>
-	<string name="st_security_reviews_summary">Evaluacion de seguretat independenta per Cure53 en 2026. Los rapòrts son publicats.</string>
 	<string name="st_profiles_invisible_title">Los autres perfils demòran invisibles</string>
 	<string name="st_create_profile_password_note">Causissètz un senhal que cap d’autre perfil utiliza pas. Aqueste senhal dobrís lo perfil novèl.</string>
 	<string name="st_notifications_how">Cossí sètz avisat</string>

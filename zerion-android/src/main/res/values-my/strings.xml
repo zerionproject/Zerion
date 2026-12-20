@@ -3082,8 +3082,6 @@
 	<string name="st_section_data">ဒေတာ</string>
 	<string name="st_section_display_alerts">ပြသမှုနှင့် အသိပေးချက်များ</string>
 	<string name="st_value_on">ဖွင့်ထားသည်</string>
-	<string name="st_security_reviews_title">လုံခြုံရေး စစ်ဆေးမှုများ</string>
-	<string name="st_security_reviews_summary">2026 ခုနှစ်တွင် Cure53 မှ ပြုလုပ်သော လွတ်လပ်သည့် လုံခြုံရေး အကဲဖြတ်မှု။ အစီရင်ခံစာများကို ထုတ်ပြန်ထားသည်။</string>
 	<string name="st_profiles_invisible_title">အခြား ပရိုဖိုင်းများကို မမြင်ရအောင် ထားသည်</string>
 	<string name="st_create_profile_password_note">အခြား ပရိုဖိုင်းတစ်ခုမှ မသုံးသော စကားဝှက်ကို ရွေးပါ။ ဤစကားဝှက်ဖြင့် ပရိုဖိုင်းအသစ်ကို ဖွင့်သည်။</string>
 	<string name="st_notifications_how">သင့်ကို သတိပေးပုံ</string>

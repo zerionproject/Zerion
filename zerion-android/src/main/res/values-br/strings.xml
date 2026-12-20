@@ -3203,8 +3203,6 @@
 	<string name="st_section_data">Roadennoù</string>
 	<string name="st_section_display_alerts">Skrammañ ha kemennoù</string>
 	<string name="st_value_on">Gweredekaet</string>
-	<string name="st_security_reviews_title">Gwiriadennoù surentezh</string>
-	<string name="st_security_reviews_summary">Priziadenn surentezh dizalc\'h gant Cure53 e 2026. Embannet eo an danevelloù.</string>
 	<string name="st_profiles_invisible_title">An aeladoù all a chom diwelus</string>
 	<string name="st_create_profile_password_note">Dibabit ur ger-tremen na vez implijet gant aelad all ebet. Ar ger-tremen-mañ a zigor an aelad nevez.</string>
 	<string name="st_notifications_how">Penaos e vezit kemennet</string>

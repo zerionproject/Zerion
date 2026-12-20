@@ -3328,8 +3328,6 @@
 	<string name="st_section_data">البيانات</string>
 	<string name="st_section_display_alerts">العرض والإشعارات</string>
 	<string name="st_value_on">مفعّل</string>
-	<string name="st_security_reviews_title">المراجعات الأمنية</string>
-	<string name="st_security_reviews_summary">تقييم أمني مستقل أجرته Cure53 في 2026. التقارير منشورة.</string>
 	<string name="st_profiles_invisible_title">الملفات الشخصية الأخرى تبقى غير مرئية</string>
 	<string name="st_create_profile_password_note">اختر كلمة مرور لا يستخدمها أي ملف شخصي آخر. تفتح كلمة المرور هذه الملف الشخصي الجديد.</string>
 	<string name="st_notifications_how">كيف يتم تنبيهك</string>

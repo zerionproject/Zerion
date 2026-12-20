@@ -3223,8 +3223,6 @@
 	<string name="st_section_data">Dane</string>
 	<string name="st_section_display_alerts">Wyświetlanie i powiadomienia</string>
 	<string name="st_value_on">Włączone</string>
-	<string name="st_security_reviews_title">Audyty bezpieczeństwa</string>
-	<string name="st_security_reviews_summary">Niezależna ocena bezpieczeństwa przeprowadzona przez Cure53 w 2026 roku. Raporty są opublikowane.</string>
 	<string name="st_profiles_invisible_title">Inne profile pozostają niewidoczne</string>
 	<string name="st_create_profile_password_note">Wybierz hasło, którego nie używa żaden inny profil. To hasło otwiera nowy profil.</string>
 	<string name="st_notifications_how">Sposób powiadamiania</string>

@@ -3236,8 +3236,6 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="st_section_data">Data</string>
 	<string name="st_section_display_alerts">Display and notifications</string>
 	<string name="st_value_on">On</string>
-	<string name="st_security_reviews_title">Security reviews</string>
-	<string name="st_security_reviews_summary">Independent security assessment by Cure53 in 2026. The reports are published.</string>
 	<string name="st_profile_summary_format" translatable="false">%1$s · %2$s</string>
 	<string name="st_profiles_invisible_title">Other profiles stay invisible</string>
 	<string name="st_create_profile_password_note">Choose a password that no other profile uses. This password opens the new profile.</string>

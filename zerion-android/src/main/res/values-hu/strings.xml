@@ -3128,8 +3128,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="st_section_data">Adatok</string>
 	<string name="st_section_display_alerts">Megjelenítés és értesítések</string>
 	<string name="st_value_on">Be</string>
-	<string name="st_security_reviews_title">Biztonsági auditok</string>
-	<string name="st_security_reviews_summary">A Cure53 független biztonsági értékelése 2026-ban. A jelentések nyilvánosak.</string>
 	<string name="st_profiles_invisible_title">A többi profil láthatatlan marad</string>
 	<string name="st_create_profile_password_note">Olyan jelszót válasszon, amelyet egyik másik profil sem használ. Ez a jelszó nyitja meg az új profilt.</string>
 	<string name="st_notifications_how">Hogyan kap értesítést</string>

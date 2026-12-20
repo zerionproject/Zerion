@@ -3228,8 +3228,6 @@
 	<string name="st_section_data">Данные</string>
 	<string name="st_section_display_alerts">Экран и уведомления</string>
 	<string name="st_value_on">Вкл.</string>
-	<string name="st_security_reviews_title">Проверки безопасности</string>
-	<string name="st_security_reviews_summary">Независимая оценка безопасности от Cure53 в 2026 году. Отчёты опубликованы.</string>
 	<string name="st_profiles_invisible_title">Другие профили остаются невидимыми</string>
 	<string name="st_create_profile_password_note">Выберите пароль, который не используется в других профилях. Этот пароль открывает новый профиль.</string>
 	<string name="st_notifications_how">Способ оповещения</string>

@@ -3126,8 +3126,6 @@
 	<string name="st_section_data">ডেটা</string>
 	<string name="st_section_display_alerts">ডিসপ্লে ও নোটিফিকেশন</string>
 	<string name="st_value_on">চালু</string>
-	<string name="st_security_reviews_title">নিরাপত্তা পর্যালোচনা</string>
-	<string name="st_security_reviews_summary">২০২৬ সালে Cure53-এর স্বাধীন নিরাপত্তা মূল্যায়ন। রিপোর্টগুলো প্রকাশিত।</string>
 	<string name="st_profiles_invisible_title">অন্য প্রোফাইলগুলো অদৃশ্য থাকে</string>
 	<string name="st_create_profile_password_note">এমন একটি পাসওয়ার্ড বেছে নিন যা অন্য কোনো প্রোফাইল ব্যবহার করে না। এই পাসওয়ার্ড নতুন প্রোফাইলটি খোলে।</string>
 	<string name="st_notifications_how">আপনাকে কীভাবে জানানো হয়</string>

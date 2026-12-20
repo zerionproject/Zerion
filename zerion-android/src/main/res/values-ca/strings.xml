@@ -3126,8 +3126,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="st_section_data">Dades</string>
 	<string name="st_section_display_alerts">Visualització i notificacions</string>
 	<string name="st_value_on">Activat</string>
-	<string name="st_security_reviews_title">Revisions de seguretat</string>
-	<string name="st_security_reviews_summary">Avaluació de seguretat independent de Cure53 el 2026. Els informes estan publicats.</string>
 	<string name="st_profiles_invisible_title">Els altres perfils es mantenen invisibles</string>
 	<string name="st_create_profile_password_note">Tria una contrasenya que no faci servir cap altre perfil. Aquesta contrasenya obre el perfil nou.</string>
 	<string name="st_notifications_how">Com se t\'avisa</string>

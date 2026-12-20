@@ -3223,8 +3223,6 @@
 	<string name="st_section_data">Dáta</string>
 	<string name="st_section_display_alerts">Zobrazenie a upozornenia</string>
 	<string name="st_value_on">Zapnuté</string>
-	<string name="st_security_reviews_title">Bezpečnostné audity</string>
-	<string name="st_security_reviews_summary">Nezávislé bezpečnostné posúdenie od Cure53 v roku 2026. Správy sú zverejnené.</string>
 	<string name="st_profiles_invisible_title">Ostatné profily zostávajú neviditeľné</string>
 	<string name="st_create_profile_password_note">Zvoľte heslo, ktoré nepoužíva žiadny iný profil. Toto heslo otvára nový profil.</string>
 	<string name="st_notifications_how">Ako ste upozorňovaní</string>

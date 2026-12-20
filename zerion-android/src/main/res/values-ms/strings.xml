@@ -3008,8 +3008,6 @@
 	<string name="st_section_data">Data</string>
 	<string name="st_section_display_alerts">Paparan dan pemberitahuan</string>
 	<string name="st_value_on">Hidup</string>
-	<string name="st_security_reviews_title">Semakan keselamatan</string>
-	<string name="st_security_reviews_summary">Penilaian keselamatan bebas oleh Cure53 pada 2026. Laporan telah diterbitkan.</string>
 	<string name="st_profiles_invisible_title">Profil lain kekal tidak kelihatan</string>
 	<string name="st_create_profile_password_note">Pilih kata laluan yang tidak digunakan oleh profil lain. Kata laluan ini membuka profil baharu.</string>
 	<string name="st_notifications_how">Cara anda dimaklumkan</string>

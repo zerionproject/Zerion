@@ -3081,8 +3081,6 @@
 	<string name="st_section_data">データ</string>
 	<string name="st_section_display_alerts">表示と通知</string>
 	<string name="st_value_on">オン</string>
-	<string name="st_security_reviews_title">セキュリティレビュー</string>
-	<string name="st_security_reviews_summary">2026 年に Cure53 が実施した独立したセキュリティ評価です。報告書は公開されています。</string>
 	<string name="st_profiles_invisible_title">ほかのプロフィールは見えないままです</string>
 	<string name="st_create_profile_password_note">ほかのプロフィールで使っていないパスワードを選んでください。このパスワードで新しいプロフィールを開きます。</string>
 	<string name="st_notifications_how">通知の方法</string>

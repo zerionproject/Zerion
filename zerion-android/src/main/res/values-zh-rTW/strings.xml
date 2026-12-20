@@ -3080,8 +3080,6 @@
 	<string name="st_section_data">資料</string>
 	<string name="st_section_display_alerts">顯示與通知</string>
 	<string name="st_value_on">開啟</string>
-	<string name="st_security_reviews_title">安全審查</string>
-	<string name="st_security_reviews_summary">2026 年由 Cure53 進行的獨立安全評估。報告已公開發布。</string>
 	<string name="st_profiles_invisible_title">其他設定檔保持不可見</string>
 	<string name="st_create_profile_password_note">請選擇一個其他設定檔都未使用的密碼。此密碼用於開啟新的設定檔。</string>
 	<string name="st_notifications_how">提醒方式</string>

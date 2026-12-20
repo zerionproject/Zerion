@@ -3123,8 +3123,6 @@
 	<string name="st_section_data">Gögn</string>
 	<string name="st_section_display_alerts">Birting og tilkynningar</string>
 	<string name="st_value_on">Kveikt</string>
-	<string name="st_security_reviews_title">Öryggisúttektir</string>
-	<string name="st_security_reviews_summary">Óháð öryggismat Cure53 árið 2026. Skýrslurnar hafa verið birtar.</string>
 	<string name="st_profiles_invisible_title">Önnur notandasnið haldast ósýnileg</string>
 	<string name="st_create_profile_password_note">Veldu lykilorð sem ekkert annað notandasnið notar. Þetta lykilorð opnar nýja notandasniðið.</string>
 	<string name="st_notifications_how">Hvernig þú færð tilkynningar</string>

@@ -3103,8 +3103,6 @@
 	<string name="st_section_data">Tiedot</string>
 	<string name="st_section_display_alerts">Näyttö ja ilmoitukset</string>
 	<string name="st_value_on">Päällä</string>
-	<string name="st_security_reviews_title">Tietoturva-arvioinnit</string>
-	<string name="st_security_reviews_summary">Cure53:n riippumaton tietoturva-arviointi vuonna 2026. Raportit on julkaistu.</string>
 	<string name="st_profiles_invisible_title">Muut profiilit pysyvät näkymättöminä</string>
 	<string name="st_create_profile_password_note">Valitse salasana, jota mikään muu profiili ei käytä. Tämä salasana avaa uuden profiilin.</string>
 	<string name="st_notifications_how">Miten sinulle ilmoitetaan</string>

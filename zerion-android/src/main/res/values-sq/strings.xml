@@ -3126,8 +3126,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="st_section_data">Të dhënat</string>
 	<string name="st_section_display_alerts">Ekrani dhe njoftimet</string>
 	<string name="st_value_on">Aktiv</string>
-	<string name="st_security_reviews_title">Shqyrtime sigurie</string>
-	<string name="st_security_reviews_summary">Vlerësim i pavarur sigurie nga Cure53 në 2026. Raportet janë publikuar.</string>
 	<string name="st_profiles_invisible_title">Profilet e tjera mbeten të padukshme</string>
 	<string name="st_create_profile_password_note">Zgjidh një fjalëkalim që nuk e përdor asnjë profil tjetër. Ky fjalëkalim hap profilin e ri.</string>
 	<string name="st_notifications_how">Si njoftohesh</string>

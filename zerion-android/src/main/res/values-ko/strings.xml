@@ -3072,8 +3072,6 @@
 	<string name="st_section_data">데이터</string>
 	<string name="st_section_display_alerts">화면 및 알림</string>
 	<string name="st_value_on">켜짐</string>
-	<string name="st_security_reviews_title">보안 검토</string>
-	<string name="st_security_reviews_summary">2026년 Cure53의 독립 보안 평가. 보고서가 공개되어 있습니다.</string>
 	<string name="st_profiles_invisible_title">다른 프로필은 보이지 않게 유지됩니다</string>
 	<string name="st_create_profile_password_note">다른 프로필에서 사용하지 않는 비밀번호를 정하세요. 이 비밀번호로 새 프로필을 엽니다.</string>
 	<string name="st_notifications_how">알림 방식</string>

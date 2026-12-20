@@ -3119,8 +3119,6 @@
 	<string name="st_section_data">Datos</string>
 	<string name="st_section_display_alerts">Pantalla e notificacións</string>
 	<string name="st_value_on">Activado</string>
-	<string name="st_security_reviews_title">Revisións de seguridade</string>
-	<string name="st_security_reviews_summary">Avaliación de seguridade independente de Cure53 en 2026. Os informes están publicados.</string>
 	<string name="st_profiles_invisible_title">Os outros perfís seguen invisibles</string>
 	<string name="st_create_profile_password_note">Escolle un contrasinal que non use ningún outro perfil. Este contrasinal abre o perfil novo.</string>
 	<string name="st_notifications_how">Como recibes os avisos</string>

@@ -55,9 +55,6 @@ public class AboutFragment extends Fragment {
 				SettingsLinks.SOURCE_CODE);
 		link(view, R.id.zerion_privacy_policy, R.id.st_about_privacy_url,
 				SettingsLinks.PRIVACY_POLICY);
-		view.findViewById(R.id.st_about_reviews).setOnClickListener(v ->
-				SettingsLinks.copyForTorBrowser(requireContext(),
-						SettingsLinks.SECURITY_REVIEWS));
 		view.findViewById(R.id.st_about_disclosure).setOnClickListener(v ->
 				showDisclosureOptions());
 		view.findViewById(R.id.st_about_donate_copy).setOnClickListener(v ->

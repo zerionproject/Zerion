@@ -3177,8 +3177,6 @@ copies des messages que vous envoyez.
 	<string name="st_section_data">Données</string>
 	<string name="st_section_display_alerts">Affichage et notifications</string>
 	<string name="st_value_on">Activé</string>
-	<string name="st_security_reviews_title">Audits de sécurité</string>
-	<string name="st_security_reviews_summary">Évaluation de sécurité indépendante par Cure53 en 2026. Les rapports sont publiés.</string>
 	<string name="st_profiles_invisible_title">Les autres profils restent invisibles</string>
 	<string name="st_create_profile_password_note">Choisissez un mot de passe qu\'aucun autre profil n\'utilise. Ce mot de passe ouvre le nouveau profil.</string>
 	<string name="st_notifications_how">Mode d\'alerte</string>

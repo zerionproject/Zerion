@@ -3121,8 +3121,6 @@
 	<string name="st_section_data">डेटा</string>
 	<string name="st_section_display_alerts">डिस्प्ले और सूचनाएँ</string>
 	<string name="st_value_on">चालू</string>
-	<string name="st_security_reviews_title">सुरक्षा समीक्षाएँ</string>
-	<string name="st_security_reviews_summary">2026 में Cure53 द्वारा स्वतंत्र सुरक्षा आकलन। रिपोर्ट प्रकाशित हैं।</string>
 	<string name="st_profiles_invisible_title">दूसरी प्रोफ़ाइल अदृश्य रहती हैं</string>
 	<string name="st_create_profile_password_note">ऐसा पासवर्ड चुनें जिसे कोई दूसरी प्रोफ़ाइल इस्तेमाल नहीं करती। यह पासवर्ड नई प्रोफ़ाइल खोलता है।</string>
 	<string name="st_notifications_how">आपको कैसे सूचित किया जाता है</string>

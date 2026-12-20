@@ -3121,8 +3121,6 @@
 	<string name="st_section_data">Данни</string>
 	<string name="st_section_display_alerts">Екран и известия</string>
 	<string name="st_value_on">Включено</string>
-	<string name="st_security_reviews_title">Прегледи на сигурността</string>
-	<string name="st_security_reviews_summary">Независима оценка на сигурността от Cure53 през 2026 г. Докладите са публикувани.</string>
 	<string name="st_profiles_invisible_title">Другите профили остават невидими</string>
 	<string name="st_create_profile_password_note">Избери парола, която не се използва от друг профил. Тази парола отваря новия профил.</string>
 	<string name="st_notifications_how">Как получаваш известия</string>
