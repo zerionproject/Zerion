@@ -1487,9 +1487,8 @@ public final class ThorSwapService {
 					continue;
 				}
 				next = stageFor(r, found[0], found[1]);
-				if (found[0].sameAs(found[1]) && found[0].outHash != null) {
-					out = found[0].outHash;
-				}
+				String id = payoutId(r, next, found[0]);
+				if (id != null) out = id;
 				if (next == SwapJournal.Stage.COMPLETED) {
 					paid = paidOut(r, found[0], found[1]);
 				}
@@ -1640,31 +1639,62 @@ public final class ThorSwapService {
 		return null;
 	}
 
+	static List<Integer> payouts(SwapJournal.Record r, ThorStatus s) {
+		List<Integer> found = new ArrayList<>();
+		SwapChain chain = r.to.chainInfo();
+		if (chain == null || s.stage != ThorStatus.Stage.COMPLETED) {
+			return found;
+		}
+		SwapAddress.Checked wanted;
+		try {
+			wanted = SwapAddress.check(chain, r.destination);
+		} catch (SwapException unread) {
+			return found;
+		}
+		for (int i = 0; i < s.outs.size(); i++) {
+			ThorStatus.Out o = s.outs.get(i);
+			String name = o.asset;
+			String to = o.address;
+			if (name == null || to == null) continue;
+			SwapAsset asset = SwapAsset.parse(name);
+			if (asset != null && asset.equals(r.to) && wanted.sameAs(to)) {
+				found.add(i);
+			}
+		}
+		return found;
+	}
+
+	@Nullable
+	static String payoutId(SwapJournal.Record r, SwapJournal.Stage next,
+			ThorStatus agreed) {
+		String id;
+		if (next == SwapJournal.Stage.REFUNDED) {
+			id = agreed.refundHash();
+		} else if (next == SwapJournal.Stage.COMPLETED) {
+			List<Integer> at = payouts(r, agreed);
+			id = at.size() == 1 ? agreed.outs.get(at.get(0)).shownId() : null;
+		} else {
+			return null;
+		}
+		return id == null ? "" : id;
+	}
+
 	@Nullable
 	static BigInteger paidOut(SwapJournal.Record r, ThorStatus a,
 			ThorStatus b) {
-		ThorStatus.Payout pa = a.payout;
-		ThorStatus.Payout pb = b.payout;
-		SwapChain chain = r.to.chainInfo();
-		if (!a.sameAs(b) || a.stage != ThorStatus.Stage.COMPLETED
-				|| pa == null || pb == null || chain == null
-				|| !pa.amount.equals(pb.amount)) {
+		List<Integer> at = payouts(r, a);
+		if (!a.sameAs(b) || at.size() != 1 || !at.equals(payouts(r, b))) {
 			return null;
 		}
-		SwapAddress.Checked wanted;
+		BigInteger given = a.outs.get(at.get(0)).amount;
+		if (given == null || !given.equals(b.outs.get(at.get(0)).amount)) {
+			return null;
+		}
 		BigInteger paid;
 		try {
-			wanted = SwapAddress.check(chain, r.destination);
-			paid = r.to.fromThorFloor(pa.amount);
-		} catch (SwapException | IllegalArgumentException unread) {
+			paid = r.to.fromThorFloor(given);
+		} catch (IllegalArgumentException unread) {
 			return null;
-		}
-		for (ThorStatus.Payout p : new ThorStatus.Payout[] {pa, pb}) {
-			SwapAsset asset = SwapAsset.parse(p.asset);
-			if (asset == null || !asset.equals(r.to)
-					|| !wanted.sameAs(p.address)) {
-				return null;
-			}
 		}
 		if (paid.signum() <= 0 || r.expectedOut.signum() <= 0
 				|| paid.compareTo(r.expectedOut.shiftLeft(PAID_OUT_SPAN)) > 0
@@ -1685,7 +1715,12 @@ public final class ThorSwapService {
 			case OUTBOUND:
 				return SwapJournal.Stage.OUTBOUND;
 			case COMPLETED:
-				return SwapJournal.Stage.COMPLETED;
+				List<Integer> at = payouts(r, a);
+				if (!at.equals(payouts(r, b))) {
+					return SwapJournal.Stage.CHECKING;
+				}
+				return at.isEmpty() ? SwapJournal.Stage.OUTBOUND
+						: SwapJournal.Stage.COMPLETED;
 			case REFUNDED:
 				return SwapJournal.Stage.REFUNDED;
 			default:

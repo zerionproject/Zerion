@@ -22,6 +22,7 @@ import com.professor.zerion.R;
 import com.professor.zerion.android.util.SecureClipboard;
 import com.professor.zerion.android.vault.wallet.swap.SwapAsset;
 import com.professor.zerion.android.vault.wallet.swap.SwapJournal;
+import com.professor.zerion.android.vault.wallet.swap.ThorStatus;
 
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
@@ -331,9 +332,10 @@ final class EthSwapHistory {
 						R.string.xr_sent_copy_txid,
 						R.string.wallet_tx_id_copied);
 			}
-			if (!r.outHash.isEmpty()) {
+			String payout = ThorStatus.shown(r.outHash);
+			if (payout != null) {
 				copy(themed, rows, R.layout.wtx_row_copy,
-						R.string.eth_sw9_payout_id, r.outHash,
+						R.string.eth_sw9_payout_id, payout,
 						R.string.xr_sent_copy_txid,
 						R.string.wallet_tx_id_copied);
 			}

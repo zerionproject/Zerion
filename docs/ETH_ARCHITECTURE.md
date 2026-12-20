@@ -1311,17 +1311,34 @@ outbound transaction and does not claim that it arrived. Status is checked when 
 in the swap history: a mined cancel or a failed deposit of an Ethereum swap
 marks the swap not sent locally; otherwise both THORNodes are asked for
 `/tx/status`, a disagreement shows `CHECKING`, and a speed-up of an Ethereum
-deposit is followed by its new hash. **Paid-out amount**
+deposit is followed by its new hash. **The user's payout**
+(`ThorSwapService.payouts`). A finished swap can list several outbound
+transactions with the same `OUT:` memo: a swap that carries a service fee
+pays the fee first, in RUNE to a THORChain address with a transaction ID of
+zeros, and then the user. The status keeps every `OUT:` and `REFUND:` entry
+in the order given (at most 32, more is refused as unreadable). The user's
+payout is the entry whose one coin is the asset the swap was to receive and
+whose `to_address` is the address the swap was to pay to (compared the way
+the address check normalises it); every other entry is ignored, whatever it
+is. When the user receives RUNE, the fee payout and the user's payout have
+the same asset and the address alone decides. Both nodes must give the same
+entries in the same order (same transaction IDs, same refund marks) and the
+same entries must match on both, otherwise the swap shows `CHECKING`. A swap
+becomes `COMPLETED` only when the nodes report the outbound as signed and at
+least one entry matches; while none matches, for example when only the fee
+payout is listed, it stays `OUTBOUND`. The payout transaction ID is stored
+only when exactly one entry matches, and an ID of zeros, as a payout in RUNE
+can carry, is never stored or shown: the history then has no payout ID line.
+A refund (a `REFUND:` memo or a planned refund) is `REFUNDED` as before; it
+stores the ID of the refund transaction and no payout. **Paid-out amount**
 (`ThorSwapService.paidOut`). When a status check moves a swap to `COMPLETED`,
-the amount paid out is stored with the record if both nodes report exactly
-one outbound transaction with an `OUT:` memo and no refund, each with one
-coin, and both give the same amount, the asset the swap was to receive and
-the address the swap was to pay to (compared the way the address check
-normalises it). The amount must also lie between half and twice the amount
-expected, as a guard against a wrong unit. If any of this fails, nothing is
-stored and the swap is still `COMPLETED`. A payout of another asset or to
-another address is never stored, and a refund stores nothing. The amount is
-kept in the unit of the expected amount. Only open swaps are checked, so a
+the amount paid out is stored with the record if exactly one entry matches
+as described above and both nodes give the same amount for it. The amount
+must also lie between half and twice the amount expected, as a guard against
+a wrong unit. If any of this fails, for example when two entries match,
+nothing is stored and the swap is still `COMPLETED`. A payout of another
+asset or to another address is never stored, and a refund stores nothing.
+The amount is kept in the unit of the expected amount. Only open swaps are checked, so a
 record is rewritten only when its own swap is refreshed, and a swap that
 completed before this was added keeps no paid-out amount. Swaps from Bitcoin are also updated from
 the Bitcoin wallet after each of its scans while the Ethereum section is open,
@@ -1368,10 +1385,12 @@ list. A refresh replaces the rows in place and updates an open detail.
 
 - Status checks while the swap screen is open; status is read on Check status
   only.
-- The paid-out amount of swaps that completed before it was stored, and the
-  shape of the outbound transaction in the status answer (`to_address`,
-  `coins[0].asset`, `coins[0].amount`) checked against a completed swap on
-  the live network; an answer in another shape stores nothing.
+- The paid-out amount of swaps that completed before it was stored.
+- The status answer of a refund and of a payout in RUNE checked against the
+  live network. The shape of a completed swap was compared with three
+  finished swaps there, one without and two with fee payouts; an answer in
+  another shape stores nothing, and a completed swap whose payout entry
+  cannot be matched to the recipient address stays "Paying out".
 - The button that exchanges the two assets for pairs that involve a second
   wallet or Bitcoin.
 - USDC as an asset to pay: the wallet lists USDC as a disabled token, does

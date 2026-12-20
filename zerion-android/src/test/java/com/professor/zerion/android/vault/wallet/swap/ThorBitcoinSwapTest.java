@@ -42,7 +42,7 @@ public class ThorBitcoinSwapTest {
 	private static final byte[] ROUTER_CODE = {0x60, (byte) 0x80, 0x60, 0x40};
 	private static final String TXID =
 			"9f2c45a12db0144909b5db269415f7319179105982ac70ed80d76ea79d923ebf";
-	private static final String COMPLETED = "{\"stages\":{"
+	private static final String BARE = "{\"stages\":{"
 			+ "\"inbound_observed\":{\"completed\":true},"
 			+ "\"inbound_finalised\":{\"completed\":true},"
 			+ "\"swap_finalised\":{\"completed\":true},"
@@ -400,14 +400,22 @@ public class ThorBitcoinSwapTest {
 		service.settleBitcoinDeposit(record, SwapJournal.Stage.SENT);
 		assertEquals(SwapJournal.Stage.SENT,
 				service.records(rig.walletId()).get(0).stage);
-		net.a.status = COMPLETED;
+		net.a.status = ThorFake.completed(read);
 		net.b.status = "{\"stages\":{\"inbound_observed\":{\"completed\":true}}}";
 		assertEquals(SwapJournal.Stage.CHECKING,
 				service.refreshStatus(rig.walletId()).get(0).stage);
-		net.b.status = COMPLETED;
+		net.b.status = BARE;
+		assertEquals(SwapJournal.Stage.CHECKING,
+				service.refreshStatus(rig.walletId()).get(0).stage);
+		net.a.status = BARE;
+		assertEquals(SwapJournal.Stage.OUTBOUND,
+				service.refreshStatus(rig.walletId()).get(0).stage);
+		net.a.status = ThorFake.completed(read);
+		net.b.status = ThorFake.completed(read);
 		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
 		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
-		assertEquals("ABCD", done.outHash);
+		assertEquals(ThorFake.PAID_ID, done.outHash);
+		assertEquals(read.expectedOut, done.paidOut);
 		boolean asked = false;
 		for (String url : net.urls) {
 			if (url.contains("/tx/status/") && url.toLowerCase().contains(TXID)) {
@@ -480,8 +488,8 @@ public class ThorBitcoinSwapTest {
 		assertTrue(released.stage.open);
 		assertEquals(0, service.markBitcoinDepositsReleased(rig.walletId(),
 				Collections.singletonList(TXID)));
-		net.a.status = COMPLETED;
-		net.b.status = COMPLETED;
+		net.a.status = ThorFake.completed(released);
+		net.b.status = ThorFake.completed(released);
 		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
 		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
 		assertEquals(0, service.markBitcoinDepositsConfirmed(rig.walletId(),
@@ -692,13 +700,13 @@ public class ThorBitcoinSwapTest {
 		int before = net.urls.size();
 		assertTrue(service.refreshBitcoinStatus("another-wallet").isEmpty());
 		assertEquals(before, net.urls.size());
-		net.a.status = COMPLETED;
-		net.b.status = COMPLETED;
+		net.a.status = ThorFake.completed(mine.get(0));
+		net.b.status = ThorFake.completed(mine.get(0));
 		List<SwapJournal.Record> after =
 				service.refreshBitcoinStatus(BTC_WALLET);
 		assertEquals(1, after.size());
 		assertEquals(SwapJournal.Stage.COMPLETED, after.get(0).stage);
-		assertEquals("ABCD", after.get(0).outHash);
+		assertEquals(ThorFake.PAID_ID, after.get(0).outHash);
 		assertTrue(net.urls.size() > before);
 		int settled = net.urls.size();
 		service.refreshBitcoinStatus(BTC_WALLET);

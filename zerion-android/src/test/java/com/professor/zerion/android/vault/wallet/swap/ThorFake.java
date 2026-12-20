@@ -39,6 +39,96 @@ final class ThorFake implements ThorClient.Reader {
 			+ "best-case estimate. Actual execution may take longer due to "
 			+ "direction skipping, swap failures, or queue budget limits.";
 
+	static final String NO_ID =
+			"0000000000000000000000000000000000000000000000000000000000000000";
+	static final String PAID_ID =
+			"7B31C0A95D2E4F6681A7C3D05E9F214B6A8D0C37E52F9B146D80A3C7E15F2B94";
+	static final String PAID_AGAIN_ID =
+			"C4E82A17F5093D6BB8E1A46C2D7F905E3A1B68D4F27C09E5B3A6D18F4C720E9A";
+	static final String INBOUND_ID =
+			"2D94E7A1B60C3F58D7A2E9146B0C5F83A7D1E4926C0B5F38D2A7E1946B3C0F5D";
+	static final String FEE_TO = SwapAddressKit.account("thor",
+			SwapAddressKit.bytes(20, 0x51));
+	static final String FEE_ALSO_TO = SwapAddressKit.account("thor",
+			SwapAddressKit.bytes(20, 0x52));
+	static final String MODULE = SwapAddressKit.account("thor",
+			SwapAddressKit.bytes(20, 0x61));
+
+	static final class Answer {
+
+		private final List<String> planned = new ArrayList<>();
+		private final List<String> sent = new ArrayList<>();
+		private boolean signed = true;
+		private boolean plannedBack;
+
+		Answer plannedAsRefund() {
+			plannedBack = true;
+			return this;
+		}
+
+		Answer fee(String to, long rune) {
+			return add(NO_ID, SwapAsset.rune(), to, BigInteger.valueOf(rune),
+					false);
+		}
+
+		Answer pay(String id, SwapAsset asset, String to, BigInteger thor) {
+			return add(id, asset, to, thor, false);
+		}
+
+		Answer refund(String id, SwapAsset asset, String to, BigInteger thor) {
+			return add(id, asset, to, thor, true);
+		}
+
+		Answer unsigned() {
+			signed = false;
+			return this;
+		}
+
+		private Answer add(String id, SwapAsset asset, String to,
+				BigInteger thor, boolean refund) {
+			String coin = "{\"asset\":\"" + asset.pool() + "\",\"amount\":\""
+					+ thor + "\"}";
+			planned.add("{\"chain\":\"" + asset.chain + "\",\"to_address\":\""
+					+ to + "\",\"coin\":" + coin + ",\"refund\":"
+					+ (refund || plannedBack) + "}");
+			sent.add("{\"id\":\"" + id + "\",\"chain\":\"" + asset.chain
+					+ "\",\"from_address\":\"" + MODULE
+					+ "\",\"to_address\":\"" + to + "\",\"coins\":[" + coin
+					+ "],\"gas\":[{\"asset\":\"" + asset.pool()
+					+ "\",\"amount\":\"1000\"}],\"memo\":\""
+					+ (refund ? "REFUND:" : "OUT:") + INBOUND_ID + "\"}");
+			return this;
+		}
+
+		String json() {
+			return "{\"tx\":{\"id\":\"" + INBOUND_ID + "\"},"
+					+ "\"planned_out_txs\":[" + String.join(",", planned)
+					+ "],\"out_txs\":[" + String.join(",", sent)
+					+ "],\"stages\":{\"inbound_observed\":{"
+					+ "\"pre_confirmation_count\":93,\"final_count\":93,"
+					+ "\"completed\":true},"
+					+ "\"inbound_confirmation_counted\":{"
+					+ "\"remaining_confirmation_seconds\":0,"
+					+ "\"completed\":true},"
+					+ "\"inbound_finalised\":{\"completed\":true},"
+					+ "\"swap_status\":{\"pending\":false},"
+					+ "\"swap_finalised\":{\"completed\":true},"
+					+ "\"outbound_signed\":{\"completed\":" + signed + "}}}";
+		}
+	}
+
+	static BigInteger units(SwapJournal.Record r) {
+		int more = r.to.decimals - ThorAsset.THOR_DECIMALS;
+		if (more == 0) return r.expectedOut;
+		return more > 0 ? r.expectedOut.divide(BigInteger.TEN.pow(more))
+				: r.expectedOut.multiply(BigInteger.TEN.pow(-more));
+	}
+
+	static String completed(SwapJournal.Record r) {
+		return new Answer().fee(FEE_TO, 2_872_204L)
+				.pay(PAID_ID, r.to, r.destination, units(r)).json();
+	}
+
 	static final class Node {
 
 		boolean halted;

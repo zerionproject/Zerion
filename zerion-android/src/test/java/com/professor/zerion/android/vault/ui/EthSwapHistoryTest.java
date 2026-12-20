@@ -464,6 +464,20 @@ public class EthSwapHistoryTest {
 		assertEquals(0, actions.getChildCount());
 		assertTrue(detail.isShowing());
 
+		for (String none : new String[] {"", "0", "00000000000000000000"
+				+ "00000000000000000000000000000000000000000000"}) {
+			screen.show(Arrays.asList(open.with(SwapJournal.Stage.COMPLETED,
+					open.depositHashes, none),
+					own(SwapJournal.Stage.COMPLETED)));
+			String shown = allText(content);
+			assertFalse(shown, shown.contains(a.getString(
+					R.string.eth_sw9_payout_id)));
+			assertFalse(shown, shown.contains("\n" + (none.isEmpty() ? "0"
+					: none) + "\n"));
+			assertTrue(shown, shown.contains(a.getString(
+					R.string.eth_sw9_deposit_id) + "\ncd34\n"));
+		}
+
 		screen.close();
 		idle();
 		assertFalse(detail.isShowing());

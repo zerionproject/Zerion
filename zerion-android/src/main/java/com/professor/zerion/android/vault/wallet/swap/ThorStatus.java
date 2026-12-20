@@ -3,6 +3,8 @@ package com.professor.zerion.android.vault.wallet.swap;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -14,6 +16,8 @@ import javax.annotation.Nullable;
 public final class ThorStatus {
 
 	private static final Pattern OUT_HASH = Pattern.compile("^[0-9A-Za-z]{1,128}$");
+	private static final Pattern NO_HASH = Pattern.compile("^0+$");
+	static final int MAX_OUTS = 32;
 
 	public enum Stage {
 		NOT_SEEN,
@@ -24,76 +28,114 @@ public final class ThorStatus {
 		REFUNDED
 	}
 
-	public static final class Payout {
+	public static final class Out {
 
+		@Nullable
+		public final String id;
+		public final boolean refund;
+		@Nullable
 		public final String asset;
+		@Nullable
 		public final String address;
+		@Nullable
 		public final BigInteger amount;
 
-		Payout(String asset, String address, BigInteger amount) {
+		Out(@Nullable String id, boolean refund, @Nullable String asset,
+				@Nullable String address, @Nullable BigInteger amount) {
+			this.id = id;
+			this.refund = refund;
 			this.asset = asset;
 			this.address = address;
 			this.amount = amount;
 		}
+
+		@Nullable
+		public String shownId() {
+			return shown(id);
+		}
+
+		boolean sameAs(Out o) {
+			String a = id;
+			String b = o.id;
+			return refund == o.refund
+					&& (a == null ? b == null
+					: b != null && a.equalsIgnoreCase(b));
+		}
 	}
 
 	public final Stage stage;
-	@Nullable
-	public final String outHash;
-	@Nullable
-	public final Payout payout;
+	public final List<Out> outs;
 
-	ThorStatus(Stage stage, @Nullable String outHash) {
-		this(stage, outHash, null);
+	ThorStatus(Stage stage) {
+		this(stage, Collections.<Out>emptyList());
 	}
 
-	ThorStatus(Stage stage, @Nullable String outHash,
-			@Nullable Payout payout) {
+	ThorStatus(Stage stage, List<Out> outs) {
 		this.stage = stage;
-		this.outHash = outHash;
-		this.payout = stage == Stage.COMPLETED ? payout : null;
+		this.outs = Collections.unmodifiableList(new ArrayList<>(outs));
 	}
 
 	@Nullable
-	private static Payout payout(Map<String, Object> tx) {
+	public static String shown(@Nullable String id) {
+		return id == null || id.isEmpty() || NO_HASH.matcher(id).matches()
+				? null : id;
+	}
+
+	@Nullable
+	public String refundHash() {
+		String found = null;
+		for (Out o : outs) {
+			if (o.refund && o.shownId() != null) found = o.shownId();
+		}
+		return found;
+	}
+
+	private static Out out(Map<String, Object> tx, boolean refund)
+			throws SwapException {
+		String id = ThorJson.optStr(tx, "id");
+		if (id != null && !OUT_HASH.matcher(id).matches()) {
+			throw ThorJson.malformed();
+		}
 		try {
 			String to = ThorJson.optStr(tx, "to_address");
 			if (to == null || to.isEmpty()
 					|| to.length() > SwapAddress.MAX_LENGTH
 					|| !ThorJson.has(tx, "coins")) {
-				return null;
+				return new Out(id, refund, null, null, null);
 			}
 			List<Object> coins = ThorJson.arr(tx.get("coins"));
-			if (coins.size() != 1) return null;
+			if (coins.size() != 1) return new Out(id, refund, null, null, null);
 			Map<String, Object> coin = ThorJson.obj(coins.get(0));
 			String asset = ThorJson.optStr(coin, "asset");
-			if (asset == null || !ThorJson.has(coin, "amount")) return null;
+			if (asset == null || !ThorJson.has(coin, "amount")) {
+				return new Out(id, refund, null, null, null);
+			}
 			BigInteger amount = ThorJson.uint(coin, "amount");
-			return amount.signum() > 0 ? new Payout(asset, to, amount) : null;
+			return amount.signum() > 0
+					? new Out(id, refund, asset, to, amount)
+					: new Out(id, refund, null, null, null);
 		} catch (SwapException unread) {
-			return null;
+			return new Out(id, refund, null, null, null);
 		}
 	}
 
 	public boolean sameAs(ThorStatus o) {
-		if (stage != o.stage) return false;
-		String a = outHash;
-		String b = o.outHash;
-		return a == null ? b == null : b != null && a.equalsIgnoreCase(b);
+		if (stage != o.stage || outs.size() != o.outs.size()) return false;
+		for (int i = 0; i < outs.size(); i++) {
+			if (!outs.get(i).sameAs(o.outs.get(i))) return false;
+		}
+		return true;
 	}
 
 	public static ThorStatus parse(@Nullable String json) throws SwapException {
 		Map<String, Object> m = ThorJson.obj(ThorJson.root(json));
-		if (!ThorJson.has(m, "stages")) return new ThorStatus(Stage.NOT_SEEN, null);
+		if (!ThorJson.has(m, "stages")) return new ThorStatus(Stage.NOT_SEEN);
 		Map<String, Object> stages = ThorJson.obj(m.get("stages"));
 		if (!completed(stages, "inbound_observed")) {
-			return new ThorStatus(Stage.NOT_SEEN, null);
+			return new ThorStatus(Stage.NOT_SEEN);
 		}
 		boolean refund = false;
-		String outMemo = null;
-		String outHash = null;
-		int sent = 0;
-		Payout paid = null;
+		List<Out> outs = new ArrayList<>();
 		if (ThorJson.has(m, "planned_out_txs")) {
 			for (Object o : ThorJson.arr(m.get("planned_out_txs"))) {
 				if (ThorJson.optBool(ThorJson.obj(o), "refund")) refund = true;
@@ -103,34 +145,28 @@ public final class ThorStatus {
 			for (Object o : ThorJson.arr(m.get("out_txs"))) {
 				Map<String, Object> tx = ThorJson.obj(o);
 				String memo = ThorJson.optStr(tx, "memo");
-				if (memo != null) {
-					String upper = memo.toUpperCase(Locale.ROOT);
-					if (upper.startsWith("REFUND:")) refund = true;
-					if (upper.startsWith("OUT:") || upper.startsWith("REFUND:")) {
-						sent++;
-						paid = upper.startsWith("OUT:") ? payout(tx) : null;
-						outMemo = upper;
-						outHash = ThorJson.optStr(tx, "id");
-						if (outHash != null
-								&& !OUT_HASH.matcher(outHash).matches()) {
-							throw ThorJson.malformed();
-						}
-					}
+				if (memo == null) continue;
+				String upper = memo.toUpperCase(Locale.ROOT);
+				boolean back = upper.startsWith("REFUND:");
+				if (back) refund = true;
+				if (back || upper.startsWith("OUT:")) {
+					if (outs.size() >= MAX_OUTS) throw ThorJson.malformed();
+					outs.add(out(tx, back));
 				}
 			}
 		}
 		boolean signed = completed(stages, "outbound_signed");
-		if (signed && outMemo != null) {
+		if (signed && !outs.isEmpty()) {
 			return new ThorStatus(refund ? Stage.REFUNDED : Stage.COMPLETED,
-					outHash, sent == 1 && !refund ? paid : null);
+					outs);
 		}
 		if (completed(stages, "swap_finalised") || refund) {
-			return new ThorStatus(Stage.OUTBOUND, null);
+			return new ThorStatus(Stage.OUTBOUND);
 		}
 		if (completed(stages, "inbound_finalised")) {
-			return new ThorStatus(Stage.SWAPPING, null);
+			return new ThorStatus(Stage.SWAPPING);
 		}
-		return new ThorStatus(Stage.OBSERVED, null);
+		return new ThorStatus(Stage.OBSERVED);
 	}
 
 	private static boolean completed(Map<String, Object> stages, String key)
