@@ -164,6 +164,10 @@ public class VaultWalletFragment extends BaseFragment {
 	private SendRequest lastRequest;
 	@Nullable
 	private VaultViewModel.SendReview lastReview;
+	@Nullable
+	private String reviewAbout;
+	@Nullable
+	private VaultViewModel.SendReview reviewAboutFor;
 	private boolean reviewRetry;
 
 	static final class SendRequest {
@@ -1309,6 +1313,8 @@ public class VaultWalletFragment extends BaseFragment {
 	private void finishSend() {
 		sendStage = STAGE_NONE;
 		lastReview = null;
+		reviewAbout = null;
+		reviewAboutFor = null;
 		lastRequest = null;
 		reviewRetry = false;
 		android.app.Dialog old = sendDialog;
@@ -1402,6 +1408,7 @@ public class VaultWalletFragment extends BaseFragment {
 					getString(R.string.wtx_txid_not_known_yet));
 			m.to = new WalletTxView.Address(r.toAddress, r.toAddress);
 			m.total = formatBtc(r.amountSat + r.feeSat);
+			m.about = reviewAboutFor == r ? reviewAbout : null;
 		}
 		if (offerEdit) {
 			m.secondary = getString(R.string.wallet_xmr_send_edit);
@@ -1457,7 +1464,33 @@ public class VaultWalletFragment extends BaseFragment {
 		return WalletSecretText.sectionEmpty(ctx, WalletCoin.BTC, kind);
 	}
 
-	private BtcReview btcReview(int titleRes, String amountText, boolean all,
+	@Nullable
+	private String fiatAbout(long sat) {
+		return fiatAbout(fiatShown, sat, fiatCurrency, rates);
+	}
+
+	@Nullable
+	static String fiatAbout(boolean shown, long sat, String currency,
+			@Nullable com.professor.zerion.android.vault.wallet.btc
+					.BtcPrice.Rates known) {
+		if (!shown || sat < 0
+				|| !com.professor.zerion.android.vault.wallet.btc.FiatDisplay
+				.hasPrice(known, currency)) {
+			return null;
+		}
+		return com.professor.zerion.android.vault.wallet.btc.FiatDisplay
+				.line(sat, currency, BtcAmountText.symbolFor(currency), known);
+	}
+
+	static void showAbout(View review, @Nullable String about) {
+		if (about == null || about.isEmpty()) return;
+		TextView line = review.findViewById(R.id.uw_btc_review_amount_about);
+		line.setText(about);
+		line.setVisibility(View.VISIBLE);
+	}
+
+	private BtcReview btcReview(int titleRes, String amountText,
+			@Nullable String about, boolean all,
 			String to, String fee, @Nullable String feeDetail,
 			@Nullable String total, String warnings,
 			@Nullable PrivacyAnalyzer.Analysis analysis) {
@@ -1466,6 +1499,7 @@ public class VaultWalletFragment extends BaseFragment {
 				null, false);
 		((TextView) v.findViewById(R.id.uw_btc_review_amount))
 				.setText(amountText);
+		showAbout(v, about);
 		if (all) {
 			v.findViewById(R.id.uw_btc_review_all_note)
 					.setVisibility(View.VISIBLE);
@@ -1669,7 +1703,8 @@ public class VaultWalletFragment extends BaseFragment {
 			return;
 		}
 		BtcReview r = btcReview(R.string.payjoin_review_title,
-				formatBtc(data.amountSat), false, data.recipient,
+				formatBtc(data.amountSat), fiatAbout(data.amountSat), false,
+				data.recipient,
 				formatBtc(data.feeSat), null, formatBtc(data.totalSat), "",
 				data.analysis);
 		TextInputEditText pin = r.pin;
@@ -1705,6 +1740,10 @@ public class VaultWalletFragment extends BaseFragment {
 			return;
 		}
 		lastReview = review;
+		if (reviewAboutFor != review) {
+			reviewAbout = fiatAbout(review.amountSat);
+			reviewAboutFor = review;
+		}
 		String rateText = String.format(java.util.Locale.US, "%.1f",
 				review.feeRateSatPerVb);
 		String feeDetail = review.sweep
@@ -1728,7 +1767,8 @@ public class VaultWalletFragment extends BaseFragment {
 					R.string.wallet_send_fee_disagree_warning));
 		}
 		BtcReview r = btcReview(R.string.wallet_send_review,
-				formatBtc(review.amountSat), review.sweep, review.toAddress,
+				formatBtc(review.amountSat), reviewAbout, review.sweep,
+				review.toAddress,
 				formatBtc(review.feeSat) + " (" + review.feeSat + " sat)",
 				feeDetail, formatBtc(review.amountSat + review.feeSat),
 				warnings.toString(), review.analysis);
@@ -2627,7 +2667,8 @@ public class VaultWalletFragment extends BaseFragment {
 			return;
 		}
 		BtcReview r = btcReview(R.string.wallet_sp_move,
-				formatBtc(review.amountSat), false, review.toAddress,
+				formatBtc(review.amountSat), fiatAbout(review.amountSat),
+				false, review.toAddress,
 				formatBtc(review.feeSat) + " (" + review.feeSat + " sat)", null,
 				formatBtc(review.amountSat + review.feeSat), "", null);
 		TextInputEditText pin = r.pin;

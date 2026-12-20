@@ -145,6 +145,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			if (sendFlowActive) {
 				sendFlowActive = false;
 				lastReview = null;
+				forgetReviewAbout();
 				viewModel.cancelSend();
 			}
 			dismissSendDialog();
@@ -223,6 +224,10 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private Runnable refreshEquiv;
 	@Nullable
 	private XmrSendUiState.Review lastReview;
+	@Nullable
+	private String reviewAbout;
+	@Nullable
+	private XmrSendUiState.Review reviewAboutFor;
 	@Nullable
 	private android.app.Dialog sendDialog;
 	private final java.util.List<android.app.Dialog> trackedDialogs =
@@ -799,6 +804,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				null, false);
 		((TextView) v.findViewById(R.id.review_amount))
 				.setText(formatXmr(p.amountAtomic) + " XMR");
+		showAbout(v, fiatAbout(p.amountAtomic));
 		if (p.all) {
 			v.findViewById(R.id.xr_review_all_note).setVisibility(View.VISIBLE);
 		}
@@ -979,6 +985,11 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				null, false);
 		((TextView) v.findViewById(R.id.review_amount))
 				.setText(formatXmr(r.amountAtomic) + " XMR");
+		if (reviewAboutFor != r) {
+			reviewAbout = fiatAbout(r.amountAtomic);
+			reviewAboutFor = r;
+		}
+		showAbout(v, reviewAbout);
 		((TextView) v.findViewById(R.id.review_to)).setText(r.destination);
 		((TextView) v.findViewById(R.id.review_type))
 				.setText(addressType(r.destinationKind));
@@ -1159,6 +1170,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 					getString(R.string.wtx_txid_not_known_yet));
 			m.to = new WalletTxView.Address(r.destination, r.destination);
 			m.total = XmrTxViews.amount(r.totalDebitAtomic);
+			m.about = reviewAboutFor == r ? reviewAbout : null;
 		}
 		if (secondaryText != null && secondaryAction != null) {
 			m.secondary = secondaryText;
@@ -1217,7 +1229,36 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		sendFlowActive = false;
 		awaitingPrepare = false;
 		lastReview = null;
+		forgetReviewAbout();
 		dismissSendDialog();
+	}
+
+	private void forgetReviewAbout() {
+		reviewAbout = null;
+		reviewAboutFor = null;
+	}
+
+	@Nullable
+	private String fiatAbout(long atomic) {
+		return fiatAbout(fiatShown, atomic, xmrCurrency, sendRates);
+	}
+
+	@Nullable
+	static String fiatAbout(boolean shown, long atomic, String currency,
+			@Nullable XmrPrice.Rates known) {
+		if (!shown || known == null || atomic < 0) return null;
+		java.math.BigDecimal price = AmountRow.price(known.get(currency));
+		if (price == null) return null;
+		return com.professor.zerion.android.vault.wallet.FiatText.about(
+				java.math.BigDecimal.valueOf(atomic).movePointLeft(12)
+						.multiply(price), currency);
+	}
+
+	static void showAbout(View review, @Nullable String about) {
+		if (about == null || about.isEmpty()) return;
+		TextView line = review.findViewById(R.id.xr_review_amount_about);
+		line.setText(about);
+		line.setVisibility(View.VISIBLE);
 	}
 
 	private String addressType(MoneroEngine.AddressKind kind) {
@@ -1663,6 +1704,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		dropSendPassword();
 		if (sendFlowActive && !turning) {
 			lastReview = null;
+			forgetReviewAbout();
 			viewModel.cancelSend();
 		}
 		sendFlowActive = false;
