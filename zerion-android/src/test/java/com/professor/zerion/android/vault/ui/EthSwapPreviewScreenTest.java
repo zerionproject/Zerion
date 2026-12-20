@@ -9,6 +9,7 @@ import android.widget.TextView;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.SecureDialogs;
+import com.professor.zerion.android.vault.wallet.FiatText;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthBalances;
@@ -277,11 +278,11 @@ public class EthSwapPreviewScreenTest {
 
 		f.prices(prices("3000", "1"));
 		assertTrue(shown(root, R.id.eth_swap_to_value));
-		assertEquals(EthSwapScreens.fiatLine(new BigDecimal("598.12345678"),
+		assertEquals(FiatText.about(new BigDecimal("598.12345678"),
 				"USD"), text(root, R.id.eth_swap_to_value));
 		assertTrue(text(root, R.id.eth_swap_to_value).startsWith(
 				EthSwapScreens.ABOUT));
-		assertTrue(text(root, R.id.eth_swap_to_value).contains("598.12"));
+		assertEquals("\u2248 598.12 USD", text(root, R.id.eth_swap_to_value));
 		f.prices(prices("3000", null));
 		assertTrue(shown(root, R.id.eth_swap_to_value));
 		assertTrue(text(root, R.id.eth_swap_to_value),
@@ -540,22 +541,24 @@ public class EthSwapPreviewScreenTest {
 		assertEquals("0.5 ETH", EthSwapScreens.plain("0.5 ETH", "TH"));
 		assertEquals("12", EthSwapScreens.plain("12", "ETH"));
 
-		String line = EthSwapScreens.fiatLine(new BigDecimal("12.3456"),
+		String line = FiatText.about(new BigDecimal("12.3456"),
 				"EUR");
 		assertTrue(line, line.startsWith(EthSwapScreens.ABOUT));
 		assertTrue(line, line.contains("12.34"));
 		assertFalse(line.contains("12.345"));
-		assertTrue(line, line.endsWith("EUR"));
+		assertTrue(line, line.endsWith(" EUR"));
+		assertEquals("\u2248 1,234,567.89 USD", FiatText.about(
+				new BigDecimal("1234567.899"), "USD", java.util.Locale.US));
 
 		ThorSwapService.Preview toToken = answer(ThorAsset.ETH, TO_USDT,
 				"200000000000000000", "59700000000", 0L, "0");
 		assertNull(EthSwapScreens.receiveFiat(toToken, null));
-		assertEquals(EthSwapScreens.fiatLine(new BigDecimal("597"), "USD"),
+		assertEquals(FiatText.about(new BigDecimal("597"), "USD"),
 				EthSwapScreens.receiveFiat(toToken, prices("3000", "1")));
 		ThorSwapService.Preview toOther = answer(ThorAsset.ETH,
 				SwapAsset.parse("DOGE.DOGE"), "200000000000000000",
 				"59850000000", 0L, "0");
-		assertEquals(EthSwapScreens.fiatLine(new BigDecimal("598.5"), "USD"),
+		assertEquals(FiatText.about(new BigDecimal("598.5"), "USD"),
 				EthSwapScreens.receiveFiat(toOther, prices("3000", "1")));
 		assertNull(EthSwapScreens.receiveFiat(toOther, prices("0", "1")));
 
@@ -714,38 +717,66 @@ public class EthSwapPreviewScreenTest {
 		assertEquals(View.VISIBLE, swap.getVisibility());
 		assertEquals(View.VISIBLE, payValue.getVisibility());
 		assertEquals(View.VISIBLE, gotValue.getVisibility());
-		assertEquals(0, payAmount.getPaddingStart());
-		assertEquals(0, gotAmount.getPaddingStart());
-		assertEquals(0, payValue.getPaddingStart());
-		assertEquals(0, gotValue.getPaddingStart());
-		int start = edge(payAmount, root, rightToLeft);
-		assertEquals(start, edge(payValue, root, rightToLeft));
-		assertEquals(start, edge(gotAmount, root, rightToLeft));
-		assertEquals(start, edge(gotValue, root, rightToLeft));
 		View payLine = (View) payAmount.getParent();
 		View gotLine = (View) gotAmount.getParent();
-		assertEquals(payLine.getBottom(), payValue.getTop());
-		assertEquals(gotLine.getBottom(), gotValue.getTop());
+		View payValueLine = root.findViewById(R.id.amt_value_line);
+		assertEquals(payValueLine, payValue.getParent());
+		assertEquals(payValueLine, swap.getParent());
+		assertEquals(root.findViewById(R.id.eth_swap_pay_card),
+				((View) payValueLine.getParent()).getParent());
+		int start = textStart(payAmount, root, rightToLeft);
+		assertEquals(start, textStart(payValue, root, rightToLeft));
+		assertEquals(start, textStart(gotAmount, root, rightToLeft));
+		assertEquals(start, textStart(gotValue, root, rightToLeft));
+		assertEquals(top(payLine, root) + payLine.getHeight(),
+				top(payValueLine, root));
+		assertEquals(top(gotLine, root) + gotLine.getHeight(),
+				top(gotValue, root));
 		assertEquals(payAmount.getHeight(), gotAmount.getHeight());
-		assertEquals(payValue.getHeight(), gotValue.getHeight());
+		assertEquals(payValueLine.getHeight(), gotValue.getHeight());
+		assertEquals(top(payValue, root) + payValue.getBaseline()
+				- top(payValueLine, root), gotValue.getBaseline());
 		assertEquals(((TextView) payAmount).getTextSize(),
 				((TextView) gotAmount).getTextSize(), 0f);
 		assertEquals(((TextView) payValue).getTextSize(),
 				((TextView) gotValue).getTextSize(), 0f);
-		int far = edge(swap, root, !rightToLeft);
-		assertEquals(edge(payLine, root, !rightToLeft), far);
+		assertEquals(((TextView) payValue).getCurrentTextColor(),
+				((TextView) gotValue).getCurrentTextColor());
+		assertEquals(edge(payValueLine, root, !rightToLeft),
+				edge(swap, root, !rightToLeft));
 		assertEquals(rightToLeft, edge(swap, root, false)
-				< edge(payAmount, root, false));
+				< edge(payValue, root, false));
+		int[] before = {top(payValueLine, root), top(gotValue, root),
+				top(root.findViewById(R.id.eth_swap_recipient), root),
+				top(root.findViewById(R.id.amt_pct_25), root)};
 
 		f.values(null);
 		f.prices(null);
 		lay(root);
 		assertEquals(View.INVISIBLE, payValue.getVisibility());
+		assertEquals(View.INVISIBLE, swap.getVisibility());
 		assertEquals(View.INVISIBLE, gotValue.getVisibility());
-		assertEquals(payLine.getBottom(), payValue.getTop());
-		assertEquals(gotLine.getBottom(), gotValue.getTop());
-		assertEquals(payValue.getHeight(), gotValue.getHeight());
+		assertEquals(before[0], top(payValueLine, root));
+		assertEquals(before[1], top(gotValue, root));
+		assertEquals(before[2],
+				top(root.findViewById(R.id.eth_swap_recipient), root));
+		assertEquals(before[3], top(root.findViewById(R.id.amt_pct_25), root));
+		assertEquals(payValueLine.getHeight(), gotValue.getHeight());
 		f.dialog.dismiss();
+	}
+
+	private static int top(View v, View root) {
+		int[] at = new int[2];
+		v.getLocationInWindow(at);
+		int[] origin = new int[2];
+		root.getLocationInWindow(origin);
+		return at[1] - origin[1];
+	}
+
+	private static int textStart(View v, View root, boolean rightToLeft) {
+		int edge = edge(v, root, rightToLeft);
+		return rightToLeft ? edge - v.getPaddingStart()
+				: edge + v.getPaddingStart();
 	}
 
 	@Test

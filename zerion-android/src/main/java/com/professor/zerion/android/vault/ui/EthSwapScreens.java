@@ -33,8 +33,8 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.SecureAlertDialogBuilder;
 import com.professor.zerion.android.util.SecureClipboard;
+import com.professor.zerion.android.vault.wallet.FiatText;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
-import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
 import com.professor.zerion.android.vault.wallet.btc.BtcPrice;
 import com.professor.zerion.android.vault.wallet.btc.FiatDisplay;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
@@ -213,12 +213,6 @@ final class EthSwapScreens {
 				EthSwapPreviewer.minutes(seconds));
 	}
 
-	static String fiatLine(BigDecimal value, String currency) {
-		return ABOUT + BtcAmountText.symbolFor(currency)
-				+ value.setScale(AmountRow.FIAT_DECIMALS, RoundingMode.DOWN)
-				.toPlainString() + "  " + currency;
-	}
-
 	@Nullable
 	static String receiveFiat(ThorSwapService.Preview p,
 			@Nullable Prices prices) {
@@ -226,7 +220,7 @@ final class EthSwapScreens {
 		ThorAsset own = p.to.own;
 		BigDecimal v = EthSwapPreviewer.value(p,
 				own == null ? null : prices.price(own), prices.price(p.from));
-		return v == null ? null : fiatLine(v, prices.currency());
+		return v == null ? null : FiatText.about(v, prices.currency());
 	}
 
 	static String plain(String amount, String symbol) {
@@ -426,7 +420,7 @@ final class EthSwapScreens {
 
 	static final long NO_REQUEST = -1L;
 	static final int BADGE_LETTERS = 4;
-	static final String ABOUT = "\u2248 ";
+	static final String ABOUT = FiatText.ABOUT;
 
 	private EthSwapScreens() {
 	}
@@ -529,12 +523,12 @@ final class EthSwapScreens {
 	@Nullable
 	static String value(@Nullable BtcPrice.Rates rates, String currency,
 			BigInteger sat) {
-		if (!FiatDisplay.hasPrice(rates, currency) || sat.signum() < 0
-				|| sat.bitLength() > 62) {
+		if (rates == null || !FiatDisplay.hasPrice(rates, currency)
+				|| sat.signum() < 0 || sat.bitLength() > 62) {
 			return null;
 		}
-		return FiatDisplay.line(sat.longValue(), currency,
-				BtcAmountText.symbolFor(currency), rates);
+		return FiatText.about(new BigDecimal(sat).movePointLeft(8).multiply(
+				BigDecimal.valueOf(rates.get(currency))), currency);
 	}
 
 	static List<SwapAsset> appAssets() {
@@ -960,8 +954,6 @@ final class EthSwapScreens {
 				shown = v == null ? null : v.value(asset, shownAmount);
 			}
 			row.other(shown);
-			row.other.setVisibility(shown == null ? View.INVISIBLE
-					: View.VISIBLE);
 		}
 
 		private void choose() {

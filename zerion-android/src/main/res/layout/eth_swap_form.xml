@@ -76,211 +76,117 @@
 					app:layout_constraintStart_toStartOf="parent"
 					app:layout_constraintTop_toTopOf="parent">
 
+					<TextView
+						style="@style/Zerion.Vault.Kicker"
+						android:labelFor="@+id/eth_swap_amount"
+						android:text="@string/eth_swap_from" />
+
 					<LinearLayout
-						android:id="@+id/amt_row"
+						android:id="@+id/eth_swap_from_asset"
+						style="@style/Zerion.Swap.AssetPill"
+						android:layout_marginTop="8dp">
+
+						<androidx.appcompat.widget.AppCompatTextView
+							android:id="@+id/eth_swap_from_badge"
+							style="@style/Zerion.Swap.CoinBadge" />
+
+						<LinearLayout
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginStart="8dp"
+							android:orientation="vertical"
+							android:paddingVertical="8dp">
+
+							<TextView
+								android:id="@+id/eth_swap_from_code"
+								style="@style/Zerion.Swap.AssetSymbol"
+								android:importantForAccessibility="no" />
+
+							<TextView
+								android:id="@+id/eth_swap_from_tags"
+								style="@style/Zerion.Swap.Tags"
+								android:importantForAccessibility="no" />
+
+						</LinearLayout>
+
+						<ImageView
+							android:id="@+id/eth_swap_from_chevron"
+							style="@style/Zerion.Swap.PillChevron"
+							app:tint="?attr/zerionColorOnSurfaceMuted" />
+
+					</LinearLayout>
+
+					<LinearLayout
 						android:layout_width="match_parent"
 						android:layout_height="wrap_content"
-						android:orientation="vertical">
+						android:layout_marginTop="4dp"
+						android:gravity="center_vertical"
+						android:orientation="horizontal">
 
-						<LinearLayout
-							android:layout_width="match_parent"
+						<EditText
+							android:id="@+id/eth_swap_amount"
+							android:layout_width="0dp"
 							android:layout_height="wrap_content"
-							android:gravity="center_vertical"
-							android:orientation="horizontal">
-
-							<TextView
-								style="@style/Zerion.Vault.Kicker"
-								android:labelFor="@+id/eth_swap_amount"
-								android:text="@string/eth_swap_from" />
-
-							<TextView
-								android:id="@+id/amt_available"
-								android:layout_width="0dp"
-								android:layout_height="wrap_content"
-								android:layout_marginStart="12dp"
-								android:layout_weight="1"
-								android:accessibilityLiveRegion="polite"
-								android:textAlignment="viewEnd"
-								android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-								android:textColor="?attr/zerionColorOnSurfaceMuted" />
-
-						</LinearLayout>
-
-						<LinearLayout
-							android:id="@+id/eth_swap_from_asset"
-							style="@style/Zerion.Swap.AssetPill"
-							android:layout_marginTop="8dp">
-
-							<androidx.appcompat.widget.AppCompatTextView
-								android:id="@+id/eth_swap_from_badge"
-								style="@style/Zerion.Swap.CoinBadge" />
-
-							<LinearLayout
-								android:layout_width="wrap_content"
-								android:layout_height="wrap_content"
-								android:layout_marginStart="8dp"
-								android:orientation="vertical"
-								android:paddingVertical="8dp">
-
-								<TextView
-									android:id="@+id/eth_swap_from_code"
-									style="@style/Zerion.Swap.AssetSymbol"
-									android:importantForAccessibility="no" />
-
-								<TextView
-									android:id="@+id/eth_swap_from_tags"
-									style="@style/Zerion.Swap.Tags"
-									android:importantForAccessibility="no" />
-
-							</LinearLayout>
-
-							<ImageView
-								android:id="@+id/eth_swap_from_chevron"
-								style="@style/Zerion.Swap.PillChevron"
-								app:tint="?attr/zerionColorOnSurfaceMuted" />
-
-						</LinearLayout>
-
-						<LinearLayout
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:layout_marginTop="4dp"
-							android:gravity="center_vertical"
-							android:orientation="horizontal">
-
-							<EditText
-								android:id="@+id/eth_swap_amount"
-								android:layout_width="0dp"
-								android:layout_height="wrap_content"
-								android:layout_weight="1"
-								android:background="@null"
-								android:fontFamily="@font/plex_mono_medium"
-								android:hint="@string/eth_swf_amount_hint"
-								android:importantForAutofill="no"
-								android:inputType="numberDecimal"
-								android:maxLines="1"
-								android:minHeight="48dp"
-								android:textAlignment="viewStart"
-								android:textAppearance="@style/TextAppearance.Zerion.Vault.Figure"
-								android:textColor="?attr/zerionColorOnSurface"
-								android:textColorHint="?attr/zerionColorOnSurfaceMuted" />
-
-							<TextView
-								android:id="@+id/eth_swap_amount_unit"
-								android:layout_width="wrap_content"
-								android:layout_height="wrap_content"
-								android:layout_marginStart="4dp"
-								android:textAppearance="@style/TextAppearance.Zerion.Body"
-								android:textColor="?attr/zerionColorOnSurfaceMuted"
-								android:visibility="gone" />
-
-							<ImageButton
-								android:id="@+id/amt_switch"
-								style="@style/Zerion.Swap.IconButton"
-								android:layout_marginStart="8dp"
-								android:contentDescription="@string/amt_switch_unit"
-								android:src="@drawable/amt_ic_switch"
-								android:visibility="gone"
-								app:tint="?attr/zerionColorAccentIcon" />
-
-						</LinearLayout>
+							android:layout_weight="1"
+							android:background="@null"
+							android:fontFamily="@font/plex_mono_medium"
+							android:hint="@string/eth_swf_amount_hint"
+							android:importantForAutofill="no"
+							android:inputType="numberDecimal"
+							android:maxLines="1"
+							android:minHeight="48dp"
+							android:textAlignment="viewStart"
+							android:textAppearance="@style/TextAppearance.Zerion.Vault.Figure"
+							android:textColor="?attr/zerionColorOnSurface"
+							android:textColorHint="?attr/zerionColorOnSurfaceMuted" />
 
 						<TextView
-							android:id="@+id/amt_other"
-							style="@style/Zerion.Swap.Line"
-							android:accessibilityLiveRegion="polite" />
+							android:id="@+id/eth_swap_amount_unit"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginStart="4dp"
+							android:textAppearance="@style/TextAppearance.Zerion.Body"
+							android:textColor="?attr/zerionColorOnSurfaceMuted"
+							android:visibility="gone" />
+
+					</LinearLayout>
+
+					<TextView
+						android:id="@+id/eth_swap_amount_error"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="4dp"
+						android:accessibilityLiveRegion="polite"
+						android:textAlignment="viewStart"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorDangerText"
+						android:visibility="gone" />
+
+					<include layout="@layout/amt_row" />
+
+					<LinearLayout
+						android:id="@+id/eth_swap_from_row"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="8dp"
+						android:gravity="center_vertical"
+						android:orientation="horizontal">
 
 						<TextView
-							android:id="@+id/eth_swap_amount_error"
-							android:layout_width="match_parent"
+							style="@style/Zerion.Vault.Kicker"
+							android:text="@string/eth_swf_from" />
+
+						<TextView
+							android:id="@+id/eth_swap_from_wallet"
+							android:layout_width="0dp"
 							android:layout_height="wrap_content"
-							android:layout_marginTop="4dp"
-							android:accessibilityLiveRegion="polite"
+							android:layout_marginStart="8dp"
+							android:layout_weight="1"
+							android:ellipsize="end"
+							android:maxLines="2"
 							android:textAlignment="viewStart"
 							android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-							android:textColor="?attr/zerionColorDangerText"
-							android:visibility="gone" />
-
-						<LinearLayout
-							android:id="@+id/amt_chips"
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:layout_marginTop="8dp"
-							android:orientation="horizontal">
-
-							<com.google.android.material.button.MaterialButton
-								android:id="@+id/amt_pct_25"
-								style="@style/Zerion.Vault.Chip"
-								android:layout_width="0dp"
-								android:layout_marginEnd="6dp"
-								android:layout_weight="1"
-								android:checkable="false"
-								android:paddingStart="4dp"
-								android:paddingEnd="4dp" />
-
-							<com.google.android.material.button.MaterialButton
-								android:id="@+id/amt_pct_50"
-								style="@style/Zerion.Vault.Chip"
-								android:layout_width="0dp"
-								android:layout_marginEnd="6dp"
-								android:layout_weight="1"
-								android:checkable="false"
-								android:paddingStart="4dp"
-								android:paddingEnd="4dp" />
-
-							<com.google.android.material.button.MaterialButton
-								android:id="@+id/amt_pct_75"
-								style="@style/Zerion.Vault.Chip"
-								android:layout_width="0dp"
-								android:layout_marginEnd="6dp"
-								android:layout_weight="1"
-								android:checkable="false"
-								android:paddingStart="4dp"
-								android:paddingEnd="4dp" />
-
-							<com.google.android.material.button.MaterialButton
-								android:id="@+id/amt_max"
-								style="@style/Zerion.Vault.Chip"
-								android:layout_width="0dp"
-								android:layout_weight="1"
-								android:paddingStart="4dp"
-								android:paddingEnd="4dp"
-								android:text="@string/xr_send_max" />
-
-						</LinearLayout>
-
-						<TextView
-							android:id="@+id/amt_note"
-							style="@style/Zerion.Swap.Line"
-							android:layout_marginTop="4dp"
-							android:accessibilityLiveRegion="polite"
-							android:visibility="gone" />
-
-						<LinearLayout
-							android:id="@+id/eth_swap_from_row"
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:layout_marginTop="8dp"
-							android:gravity="center_vertical"
-							android:orientation="horizontal">
-
-							<TextView
-								style="@style/Zerion.Vault.Kicker"
-								android:text="@string/eth_swf_from" />
-
-							<TextView
-								android:id="@+id/eth_swap_from_wallet"
-								android:layout_width="0dp"
-								android:layout_height="wrap_content"
-								android:layout_marginStart="8dp"
-								android:layout_weight="1"
-								android:ellipsize="end"
-								android:maxLines="2"
-								android:textAlignment="viewStart"
-								android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-								android:textColor="?attr/zerionColorOnSurface" />
-
-						</LinearLayout>
+							android:textColor="?attr/zerionColorOnSurface" />
 
 					</LinearLayout>
 
@@ -383,8 +289,14 @@
 
 					<TextView
 						android:id="@+id/eth_swap_to_value"
-						style="@style/Zerion.Swap.Line"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
 						android:accessibilityLiveRegion="polite"
+						android:gravity="start|center_vertical"
+						android:minHeight="48dp"
+						android:textAlignment="viewStart"
+						android:textAppearance="@style/TextAppearance.Zerion.Body"
+						android:textColor="?attr/zerionColorOnSurfaceMuted"
 						android:visibility="invisible" />
 
 					<TextView

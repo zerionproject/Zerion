@@ -12,6 +12,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.AttrRes;
+import androidx.annotation.LayoutRes;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
@@ -306,16 +307,19 @@ final class EthSwapHistory {
 			value(themed, rows, R.string.eth_sw9_stage,
 					ctx.getString(EthSwapScreens.stageLabel(r)));
 			value(themed, rows, R.string.wallet_xmr_tx_date, date(ctx, row.at));
-			copy(themed, rows, r.outside() ? R.string.eth_swap_review_to_outside
+			copy(themed, rows, R.layout.wtx_row_address, r.outside()
+					? R.string.eth_swap_review_to_outside
 					: R.string.eth_sw9_recipient, r.destination,
 					R.string.wtx_copy_address, R.string.wallet_address_copied);
 			for (String hash : r.depositHashes) {
-				copy(themed, rows, R.string.eth_sw9_deposit_id, hash,
+				copy(themed, rows, R.layout.wtx_row_copy,
+						R.string.eth_sw9_deposit_id, hash,
 						R.string.xr_sent_copy_txid,
 						R.string.wallet_tx_id_copied);
 			}
 			if (!r.outHash.isEmpty()) {
-				copy(themed, rows, R.string.eth_sw9_payout_id, r.outHash,
+				copy(themed, rows, R.layout.wtx_row_copy,
+						R.string.eth_sw9_payout_id, r.outHash,
 						R.string.xr_sent_copy_txid,
 						R.string.wallet_tx_id_copied);
 			}
@@ -354,12 +358,13 @@ final class EthSwapHistory {
 		}
 
 		private void copy(Context themed, LinearLayout rows,
-				@StringRes int label, String value, @StringRes int describe,
-				@StringRes int copied) {
-			View v = LayoutInflater.from(themed).inflate(R.layout.wtx_row_copy,
-					rows, false);
+				@LayoutRes int layout, @StringRes int label, String value,
+				@StringRes int describe, @StringRes int copied) {
+			View v = LayoutInflater.from(themed).inflate(layout, rows, false);
 			((TextView) v.findViewById(R.id.wtx_row_label)).setText(label);
-			((TextView) v.findViewById(R.id.wtx_row_value)).setText(value);
+			TextView shown = v.findViewById(R.id.wtx_row_value);
+			shown.setText(value);
+			shown.setContentDescription(value);
 			View button = v.findViewById(R.id.wtx_row_copy);
 			button.setContentDescription(ctx.getString(describe));
 			button.setOnClickListener(x -> {
