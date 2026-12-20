@@ -372,7 +372,5 @@
 	<string name="amt_switch">Perjungti tarp %1$s ir %2$s</string>
 	<string name="amt_max_checking">Skaitomas tinklo mokestis Maks. sumai.</string>
 	<string name="amt_max_failed">Maks. dabar nepasiekiama. %1$s</string>
-	<string name="amt_review_about">Apie %1$s, pagal įvestą sumą</string>
-	<string name="amt_unit_price">Kaina: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Perjungti sumos vienetą</string>
 </resources>

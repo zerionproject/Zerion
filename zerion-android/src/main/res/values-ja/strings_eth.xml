@@ -372,7 +372,5 @@
 	<string name="amt_switch">%1$s と %2$s を切り替え</string>
 	<string name="amt_max_checking">最大のネットワーク手数料を読み取っています。</string>
 	<string name="amt_max_failed">現在、最大は使用できません。%1$s</string>
-	<string name="amt_review_about">約 %1$s、入力した金額から</string>
-	<string name="amt_unit_price">価格: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">金額の単位を切り替え</string>
 </resources>

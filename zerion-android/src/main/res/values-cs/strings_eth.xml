@@ -372,7 +372,5 @@
 	<string name="amt_switch">Přepnout mezi %1$s a %2$s</string>
 	<string name="amt_max_checking">Čte se síťový poplatek pro Maximum.</string>
 	<string name="amt_max_failed">Maximum teď není k dispozici. %1$s</string>
-	<string name="amt_review_about">Přibližně %1$s, z částky, kterou jste zadali</string>
-	<string name="amt_unit_price">Cena: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Přepnout jednotku částky</string>
 </resources>

@@ -372,7 +372,5 @@
 	<string name="amt_switch">Váltás: %1$s és %2$s között</string>
 	<string name="amt_max_checking">A hálózati díj beolvasása a Max-hoz.</string>
 	<string name="amt_max_failed">A Max most nem érhető el. %1$s</string>
-	<string name="amt_review_about">Kb. %1$s, a beírt összegből</string>
-	<string name="amt_unit_price">Ár: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Az összeg egységének váltása</string>
 </resources>

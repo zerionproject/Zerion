@@ -372,7 +372,5 @@
 	<string name="amt_switch">Växla mellan %1$s och %2$s</string>
 	<string name="amt_max_checking">Läser nätverksavgiften för Max.</string>
 	<string name="amt_max_failed">Max är inte tillgängligt just nu. %1$s</string>
-	<string name="amt_review_about">Cirka %1$s, från beloppet du skrev</string>
-	<string name="amt_unit_price">Pris: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Växla beloppets enhet</string>
 </resources>

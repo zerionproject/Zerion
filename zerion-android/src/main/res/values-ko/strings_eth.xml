@@ -372,7 +372,5 @@
 	<string name="amt_switch">%1$s와 %2$s 간 전환</string>
 	<string name="amt_max_checking">최대 금액을 위한 네트워크 수수료를 읽는 중입니다.</string>
 	<string name="amt_max_failed">지금은 최대를 사용할 수 없습니다. %1$s</string>
-	<string name="amt_review_about">약 %1$s, 입력한 금액 기준</string>
-	<string name="amt_unit_price">가격: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">금액 단위 전환</string>
 </resources>

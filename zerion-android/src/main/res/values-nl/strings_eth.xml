@@ -372,7 +372,5 @@
 	<string name="amt_switch">Wissel tussen %1$s en %2$s</string>
 	<string name="amt_max_checking">De netwerkkosten voor Max worden opgehaald.</string>
 	<string name="amt_max_failed">Max is nu niet beschikbaar. %1$s</string>
-	<string name="amt_review_about">Ongeveer %1$s, uit het bedrag dat je hebt getypt</string>
-	<string name="amt_unit_price">Prijs: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Wissel de eenheid van het bedrag</string>
 </resources>

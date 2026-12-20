@@ -372,7 +372,5 @@
 	<string name="amt_switch">تغییر بین %1$s و %2$s</string>
 	<string name="amt_max_checking">در حال خواندن کارمزد شبکه برای حداکثر.</string>
 	<string name="amt_max_failed">حداکثر اکنون در دسترس نیست. %1$s</string>
-	<string name="amt_review_about">حدود %1$s، از مبلغی که وارد کردید</string>
-	<string name="amt_unit_price">قیمت: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">تغییر واحد مبلغ</string>
 </resources>
