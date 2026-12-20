@@ -432,4 +432,5 @@
 	<string name="eth_sw9_history_needs_ethereum">Swaps from Bitcoin are kept with your Ethereum wallets. Open your Ethereum wallets to see them.</string>
 	<string name="eth_sw9_wanted">You asked for</string>
 	<string name="eth_sw9_amount_too_small">Amount too small</string>
+	<string name="eth_sw9_paid_out">Paid out</string>
 </resources>

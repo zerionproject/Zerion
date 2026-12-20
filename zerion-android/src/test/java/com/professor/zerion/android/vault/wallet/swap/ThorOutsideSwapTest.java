@@ -512,7 +512,7 @@ public class ThorOutsideSwapTest {
 		assertEquals(ThorAsset.BTC, d.to.own);
 		assertTrue(d.outside());
 		byte[] unknown = wider.clone();
-		unknown[0] = 3;
+		unknown[0] = 4;
 		for (byte[] bad : new byte[][] {unknown,
 				new String(wider, StandardCharsets.ISO_8859_1).replace(
 						"DOGE.DOGE", "doge.doge").getBytes(

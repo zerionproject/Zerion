@@ -22,6 +22,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -360,6 +361,111 @@ public class ThorSwapServiceTest {
 		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
 		assertEquals("ABCD", done.outHash);
 		assertFalse(done.stage.open);
+	}
+
+	private static String paidOut(String memo, String asset, String address,
+			BigInteger amount) {
+		return "{\"stages\":{"
+				+ "\"inbound_observed\":{\"completed\":true},"
+				+ "\"inbound_finalised\":{\"completed\":true},"
+				+ "\"swap_finalised\":{\"completed\":true},"
+				+ "\"outbound_signed\":{\"completed\":true}},"
+				+ "\"out_txs\":[{\"id\":\"ABCD\",\"memo\":\"" + memo
+				+ "\",\"to_address\":\"" + address + "\",\"coins\":"
+				+ "[{\"asset\":\"" + asset + "\",\"amount\":\"" + amount
+				+ "\"}]}]}";
+	}
+
+	private SwapJournal.Record sentToUsdt() throws Exception {
+		ThorSwapService.Review r = service.quote(ethToUsdt());
+		moveOn();
+		service.confirm(r, CREDENTIAL.clone(), null);
+		return service.records(rig.walletId()).get(0);
+	}
+
+	@Test
+	public void aCompletedSwapKeepsWhatBothSourcesSayWasPaidOut()
+			throws Exception {
+		SwapJournal.Record sent = sentToUsdt();
+		assertNull(sent.paidOut);
+		String usdt = ThorAsset.USDT.pool();
+		String lower = EthSwapRig.DEST.toLowerHex();
+		String upper = "0x" + lower.substring(2).toUpperCase(Locale.ROOT);
+		BigInteger thor = ThorAsset.USDT.to1e8(sent.expectedOut)
+				.subtract(BigInteger.valueOf(123_456L));
+		net.a.status = paidOut("OUT:1234", usdt, lower, thor);
+		net.b.status = paidOut("OUT:1234", usdt, upper, thor);
+		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
+		assertEquals("ABCD", done.outHash);
+		BigInteger expected = sent.expectedOut.subtract(
+				BigInteger.valueOf(1_235L));
+		assertEquals(expected, done.paidOut);
+		assertEquals(sent.expectedOut, done.expectedOut);
+		assertEquals(expected,
+				service.records(rig.walletId()).get(0).paidOut);
+		net.a.status = COMPLETED;
+		net.b.status = COMPLETED;
+		assertEquals(expected,
+				service.refreshStatus(rig.walletId()).get(0).paidOut);
+	}
+
+	@Test
+	public void sourcesThatDisagreeOnThePayoutGiveNoPaidOutAmount()
+			throws Exception {
+		SwapJournal.Record sent = sentToUsdt();
+		String usdt = ThorAsset.USDT.pool();
+		String dest = EthSwapRig.DEST.toLowerHex();
+		BigInteger thor = ThorAsset.USDT.to1e8(sent.expectedOut);
+		net.a.status = paidOut("OUT:1234", usdt, dest, thor);
+		net.b.status = paidOut("OUT:1234", usdt, dest,
+				thor.subtract(BigInteger.ONE));
+		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
+		assertEquals("ABCD", done.outHash);
+		assertNull(done.paidOut);
+		assertNull(service.records(rig.walletId()).get(0).paidOut);
+	}
+
+	@Test
+	public void onlyAPayoutOfTheExpectedAssetToTheExpectedAddressCounts()
+			throws Exception {
+		SwapJournal.Record sent = sentToUsdt();
+		String usdt = ThorAsset.USDT.pool();
+		String dest = EthSwapRig.DEST.toLowerHex();
+		String other = EthSwapRig.OWN.toLowerHex();
+		BigInteger thor = ThorAsset.USDT.to1e8(sent.expectedOut);
+		ThorStatus good = ThorStatus.parse(
+				paidOut("OUT:1234", usdt, dest, thor));
+		assertEquals(sent.expectedOut,
+				ThorSwapService.paidOut(sent, good, good));
+		String[] wrong = {
+				COMPLETED,
+				paidOut("OUT:1234", ThorAsset.ETH.pool(), dest, thor),
+				paidOut("OUT:1234", ThorAsset.DAI.pool(), dest, thor),
+				paidOut("OUT:1234", "ETH.USDT", dest, thor),
+				paidOut("OUT:1234", usdt, other, thor),
+				paidOut("OUT:1234", usdt, dest.substring(0, 40), thor),
+				paidOut("OUT:1234", usdt, dest,
+						thor.multiply(BigInteger.valueOf(2)).add(
+								BigInteger.valueOf(100))),
+				paidOut("OUT:1234", usdt, dest,
+						thor.divide(BigInteger.valueOf(2)).subtract(
+								BigInteger.valueOf(100))),
+				paidOut("REFUND:1234", usdt, dest, thor)};
+		for (String body : wrong) {
+			ThorStatus s = ThorStatus.parse(body);
+			assertNull(body, ThorSwapService.paidOut(sent, s, s));
+			if (s.stage == ThorStatus.Stage.COMPLETED) {
+				assertNull(body, ThorSwapService.paidOut(sent, good, s));
+				assertNull(body, ThorSwapService.paidOut(sent, s, good));
+			}
+		}
+		net.a.status = paidOut("REFUND:1234", usdt, dest, thor);
+		net.b.status = paidOut("REFUND:1234", usdt, dest, thor);
+		SwapJournal.Record back = service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.REFUNDED, back.stage);
+		assertNull(back.paidOut);
 	}
 
 	@Test

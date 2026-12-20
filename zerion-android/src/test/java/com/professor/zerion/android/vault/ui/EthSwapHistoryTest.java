@@ -168,6 +168,47 @@ public class EthSwapHistoryTest {
 	}
 
 	@Test
+	public void aCompletedSwapShowsWhatWasPaidOutWithoutTheAboutSign() {
+		SwapJournal.Record done = own(SwapJournal.Stage.COMPLETED);
+		SwapJournal.Record paid = done.with(SwapJournal.Stage.COMPLETED,
+				done.depositHashes, "EF", new BigInteger("297123456"));
+		EthSwapHistory.Row plain = EthSwapHistory.row(done);
+		assertFalse(plain.paidOut);
+		assertEquals(EthSwapScreens.ABOUT + "298 USDT", plain.received);
+		assertEquals(R.string.eth_sw9_receive_about, plain.receivedLabel());
+		EthSwapHistory.Row row = EthSwapHistory.row(paid);
+		assertTrue(row.paidOut);
+		assertEquals("297.123456 USDT", row.received);
+		assertEquals(R.string.eth_sw9_paid_out, row.receivedLabel());
+		assertEquals(R.string.eth_sw9_wanted, EthSwapHistory.row(
+				own(SwapJournal.Stage.REFUNDED)).receivedLabel());
+
+		FragmentActivity a = host();
+		Asked asked = new Asked();
+		EthSwapHistory.Screen screen = EthSwapHistory.open(a,
+				Arrays.asList(paid, own(SwapJournal.Stage.SWAPPING)), asked);
+		screen.dialog.show();
+		idle();
+		ViewGroup rows = screen.screen.root.findViewById(
+				R.id.eth_sw9_history_rows);
+		assertEquals("297.123456 USDT", ((TextView) rows.getChildAt(0)
+				.findViewById(R.id.eth_sw9_row_received)).getText().toString());
+		assertEquals(EthSwapScreens.ABOUT + "298 USDT",
+				((TextView) rows.getChildAt(1).findViewById(
+						R.id.eth_sw9_row_received)).getText().toString());
+		rows.getChildAt(0).performClick();
+		idle();
+		String text = allText(asked.tracked.get(0).findViewById(
+				R.id.vt_frame_content));
+		assertTrue(text, text.contains(a.getString(R.string.eth_sw9_paid_out)
+				+ "\nUSDT\n"));
+		assertTrue(text, text.contains("\n297.123456 USDT\n"));
+		assertFalse(text, text.contains(EthSwapScreens.ABOUT));
+		assertFalse(text, text.contains(a.getString(
+				R.string.eth_sw9_receive_about)));
+	}
+
+	@Test
 	public void aRowShowsBothAssetsWhatWasPaidAndWhatIsExpected() {
 		for (SwapJournal.Stage stage : SwapJournal.Stage.values()) {
 			EthSwapHistory.Row row = EthSwapHistory.row(own(stage));

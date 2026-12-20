@@ -26,6 +26,7 @@ import com.professor.zerion.android.vault.wallet.swap.SwapJournal;
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -56,22 +57,31 @@ final class EthSwapHistory {
 		final String paid;
 		@Nullable
 		final String received;
+		final boolean paidOut;
 		final Status status;
 		@StringRes
 		final int label;
 		final long at;
 
 		Row(String id, SwapAsset from, SwapAsset to, String paid,
-				@Nullable String received, Status status,
+				@Nullable String received, boolean paidOut, Status status,
 				@StringRes int label, long at) {
 			this.id = id;
 			this.from = from;
 			this.to = to;
 			this.paid = paid;
 			this.received = received;
+			this.paidOut = paidOut;
 			this.status = status;
 			this.label = label;
 			this.at = at;
+		}
+
+		@StringRes
+		int receivedLabel() {
+			if (received == null) return R.string.eth_sw9_wanted;
+			return paidOut ? R.string.eth_sw9_paid_out
+					: R.string.eth_sw9_receive_about;
 		}
 	}
 
@@ -141,11 +151,14 @@ final class EthSwapHistory {
 
 	static Row row(SwapJournal.Record r) {
 		Status status = status(r.stage);
+		BigInteger paidOut = status == Status.COMPLETED ? r.paidOut : null;
+		String received = paidOut != null
+				? EthSwapScreens.amount(r.to, paidOut)
+				: expects(status) ? EthSwapScreens.ABOUT
+				+ EthSwapScreens.amount(r.to, r.expectedOut) : null;
 		return new Row(r.id, SwapAsset.of(r.from), r.to,
-				EthSwapScreens.amount(r.from, r.amountNative),
-				expects(status) ? EthSwapScreens.ABOUT
-						+ EthSwapScreens.amount(r.to, r.expectedOut) : null,
-				status, label(r), r.createdAt);
+				EthSwapScreens.amount(r.from, r.amountNative), received,
+				paidOut != null, status, label(r), r.createdAt);
 	}
 
 	static List<Row> rows(List<SwapJournal.Record> records) {
@@ -302,8 +315,7 @@ final class EthSwapHistory {
 			LinearLayout rows = content.findViewById(R.id.wtx_details_rows);
 			rows.removeAllViews();
 			asset(themed, rows, R.string.eth_sw9_paid, row.from, row.paid);
-			asset(themed, rows, row.received == null ? R.string.eth_sw9_wanted
-					: R.string.eth_sw9_receive_about, row.to, row.received);
+			asset(themed, rows, row.receivedLabel(), row.to, row.received);
 			value(themed, rows, R.string.eth_sw9_stage,
 					ctx.getString(EthSwapScreens.stageLabel(r)));
 			value(themed, rows, R.string.wallet_xmr_tx_date, date(ctx, row.at));

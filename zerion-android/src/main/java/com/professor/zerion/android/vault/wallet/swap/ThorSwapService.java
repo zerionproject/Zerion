@@ -48,6 +48,7 @@ import javax.inject.Singleton;
 @NotNullByDefault
 public final class ThorSwapService {
 
+	static final int PAID_OUT_SPAN = 1;
 	public static final List<Integer> TOLERANCES = Collections.unmodifiableList(
 			Arrays.asList(50, 100, 200, 300));
 	public static final int DEFAULT_TOLERANCE = 100;
@@ -1477,6 +1478,7 @@ public final class ThorSwapService {
 			List<String> hashes = followed(r, eth);
 			SwapJournal.Stage next = localOutcome(r, eth);
 			String out = r.outHash;
+			BigInteger paid = null;
 			if (next == null) {
 				ThorStatus[] found;
 				try {
@@ -1488,11 +1490,14 @@ public final class ThorSwapService {
 				if (found[0].sameAs(found[1]) && found[0].outHash != null) {
 					out = found[0].outHash;
 				}
+				if (next == SwapJournal.Stage.COMPLETED) {
+					paid = paidOut(r, found[0], found[1]);
+				}
 			}
 			if (next != r.stage || !out.equals(r.outHash)
 					|| !hashes.equals(r.depositHashes)) {
 				bases.add(r);
-				changed.add(r.with(next, hashes, out));
+				changed.add(r.with(next, hashes, out, paid));
 			}
 		}
 		requireSection();
@@ -1633,6 +1638,40 @@ public final class ThorSwapService {
 			}
 		}
 		return null;
+	}
+
+	@Nullable
+	static BigInteger paidOut(SwapJournal.Record r, ThorStatus a,
+			ThorStatus b) {
+		ThorStatus.Payout pa = a.payout;
+		ThorStatus.Payout pb = b.payout;
+		SwapChain chain = r.to.chainInfo();
+		if (!a.sameAs(b) || a.stage != ThorStatus.Stage.COMPLETED
+				|| pa == null || pb == null || chain == null
+				|| !pa.amount.equals(pb.amount)) {
+			return null;
+		}
+		SwapAddress.Checked wanted;
+		BigInteger paid;
+		try {
+			wanted = SwapAddress.check(chain, r.destination);
+			paid = r.to.fromThorFloor(pa.amount);
+		} catch (SwapException | IllegalArgumentException unread) {
+			return null;
+		}
+		for (ThorStatus.Payout p : new ThorStatus.Payout[] {pa, pb}) {
+			SwapAsset asset = SwapAsset.parse(p.asset);
+			if (asset == null || !asset.equals(r.to)
+					|| !wanted.sameAs(p.address)) {
+				return null;
+			}
+		}
+		if (paid.signum() <= 0 || r.expectedOut.signum() <= 0
+				|| paid.compareTo(r.expectedOut.shiftLeft(PAID_OUT_SPAN)) > 0
+				|| paid.shiftLeft(PAID_OUT_SPAN).compareTo(r.expectedOut) < 0) {
+			return null;
+		}
+		return paid;
 	}
 
 	static SwapJournal.Stage stageFor(SwapJournal.Record r, ThorStatus a,

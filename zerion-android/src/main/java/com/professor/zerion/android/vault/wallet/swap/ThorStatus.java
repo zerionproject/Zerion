@@ -2,6 +2,8 @@ package com.professor.zerion.android.vault.wallet.swap;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
+import java.math.BigInteger;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -22,13 +24,55 @@ public final class ThorStatus {
 		REFUNDED
 	}
 
+	public static final class Payout {
+
+		public final String asset;
+		public final String address;
+		public final BigInteger amount;
+
+		Payout(String asset, String address, BigInteger amount) {
+			this.asset = asset;
+			this.address = address;
+			this.amount = amount;
+		}
+	}
+
 	public final Stage stage;
 	@Nullable
 	public final String outHash;
+	@Nullable
+	public final Payout payout;
 
 	ThorStatus(Stage stage, @Nullable String outHash) {
+		this(stage, outHash, null);
+	}
+
+	ThorStatus(Stage stage, @Nullable String outHash,
+			@Nullable Payout payout) {
 		this.stage = stage;
 		this.outHash = outHash;
+		this.payout = stage == Stage.COMPLETED ? payout : null;
+	}
+
+	@Nullable
+	private static Payout payout(Map<String, Object> tx) {
+		try {
+			String to = ThorJson.optStr(tx, "to_address");
+			if (to == null || to.isEmpty()
+					|| to.length() > SwapAddress.MAX_LENGTH
+					|| !ThorJson.has(tx, "coins")) {
+				return null;
+			}
+			List<Object> coins = ThorJson.arr(tx.get("coins"));
+			if (coins.size() != 1) return null;
+			Map<String, Object> coin = ThorJson.obj(coins.get(0));
+			String asset = ThorJson.optStr(coin, "asset");
+			if (asset == null || !ThorJson.has(coin, "amount")) return null;
+			BigInteger amount = ThorJson.uint(coin, "amount");
+			return amount.signum() > 0 ? new Payout(asset, to, amount) : null;
+		} catch (SwapException unread) {
+			return null;
+		}
 	}
 
 	public boolean sameAs(ThorStatus o) {
@@ -48,6 +92,8 @@ public final class ThorStatus {
 		boolean refund = false;
 		String outMemo = null;
 		String outHash = null;
+		int sent = 0;
+		Payout paid = null;
 		if (ThorJson.has(m, "planned_out_txs")) {
 			for (Object o : ThorJson.arr(m.get("planned_out_txs"))) {
 				if (ThorJson.optBool(ThorJson.obj(o), "refund")) refund = true;
@@ -61,6 +107,8 @@ public final class ThorStatus {
 					String upper = memo.toUpperCase(Locale.ROOT);
 					if (upper.startsWith("REFUND:")) refund = true;
 					if (upper.startsWith("OUT:") || upper.startsWith("REFUND:")) {
+						sent++;
+						paid = upper.startsWith("OUT:") ? payout(tx) : null;
 						outMemo = upper;
 						outHash = ThorJson.optStr(tx, "id");
 						if (outHash != null
@@ -74,7 +122,7 @@ public final class ThorStatus {
 		boolean signed = completed(stages, "outbound_signed");
 		if (signed && outMemo != null) {
 			return new ThorStatus(refund ? Stage.REFUNDED : Stage.COMPLETED,
-					outHash);
+					outHash, sent == 1 && !refund ? paid : null);
 		}
 		if (completed(stages, "swap_finalised") || refund) {
 			return new ThorStatus(Stage.OUTBOUND, null);
