@@ -426,9 +426,13 @@ final class ThorFake implements ThorClient.Reader {
 		BigInteger total = n.feeOutbound.add(n.feeLiquidity).add(affiliate);
 		boolean eth = q.get("from_asset").startsWith("ETH.");
 		StringBuilder sb = new StringBuilder("{");
-		sb.append("\"inbound_address\":\"").append(eth ? n.quoteVault
-				: n.btcQuoteVault).append("\",");
-		if (eth) sb.append("\"router\":\"").append(n.quoteRouter).append("\",");
+		if (dest != null) {
+			sb.append("\"inbound_address\":\"").append(eth ? n.quoteVault
+					: n.btcQuoteVault).append("\",");
+		}
+		if (eth && dest != null) {
+			sb.append("\"router\":\"").append(n.quoteRouter).append("\",");
+		}
 		if (!eth) {
 			sb.append("\"recommended_gas_rate\":\"").append(n.quoteGasRate)
 					.append("\",");
@@ -451,8 +455,10 @@ final class ThorFake implements ThorClient.Reader {
 				.append("\"recommended_min_amount_in\":\"")
 				.append(n.recommendedMin).append("\",")
 				.append("\"dust_threshold\":\"").append(n.dust).append("\",")
-				.append("\"total_swap_seconds\":24,")
-				.append("\"memo\":\"").append(memo).append('"');
+				.append("\"total_swap_seconds\":24");
+		if (dest != null) {
+			sb.append(",\"memo\":\"").append(memo).append('"');
+		}
 		if (n.warning != null) {
 			sb.append(",\"warning\":\"").append(n.warning).append('"');
 		}

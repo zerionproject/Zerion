@@ -37,8 +37,11 @@ public class EthSwapViewModel extends AndroidViewModel {
 	private final ThorSwapService service;
 	private final VaultGate vault;
 	private final Executor executor;
+	private final Executor previewExecutor;
 	@Nullable
 	private final ExecutorService ownExecutor;
+	@Nullable
+	private final ExecutorService ownPreviewExecutor;
 	private final Runnable lockHook = this::onVaultLocked;
 	private final AtomicLong lockEpoch = new AtomicLong();
 	private final Set<char[]> secrets =
@@ -58,6 +61,9 @@ public class EthSwapViewModel extends AndroidViewModel {
 	private final MutableLiveData<Event<WalletCheck>> walletCheck =
 			new MutableLiveData<>();
 	private final AtomicLong checkRequests = new AtomicLong();
+	private final MutableLiveData<Event<Previewed>> previewed =
+			new MutableLiveData<>();
+	private final AtomicLong previewTickets = new AtomicLong();
 	private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
 	private final MutableLiveData<Event<Integer>> error = new MutableLiveData<>();
 
@@ -95,30 +101,56 @@ public class EthSwapViewModel extends AndroidViewModel {
 		}
 	}
 
+	static final class Previewed {
+
+		final long ticket;
+		@Nullable
+		final ThorSwapService.Preview preview;
+		@StringRes
+		final int error;
+
+		Previewed(long ticket, @Nullable ThorSwapService.Preview preview,
+				@StringRes int error) {
+			this.ticket = ticket;
+			this.preview = preview;
+			this.error = error;
+		}
+	}
+
 	@Inject
 	public EthSwapViewModel(Application application, ThorSwapService service,
 			VaultManager vault) {
-		this(application, service, vault, Executors.newSingleThreadExecutor(r -> {
-			Thread t = new Thread(r, "EthSwapUi");
-			t.setDaemon(true);
-			return t;
-		}), true);
+		this(application, service, vault, worker("EthSwapUi"),
+				worker("EthSwapPreview"), true);
 	}
 
 	EthSwapViewModel(Application application, ThorSwapService service,
 			VaultGate vault, Executor executor) {
-		this(application, service, vault, executor, false);
+		this(application, service, vault, executor, executor, false);
 	}
 
 	private EthSwapViewModel(Application application, ThorSwapService service,
-			VaultGate vault, Executor executor, boolean owned) {
+			VaultGate vault, Executor executor, Executor previewExecutor,
+			boolean owned) {
 		super(application);
 		this.service = service;
 		this.vault = vault;
 		this.executor = executor;
+		this.previewExecutor = previewExecutor;
 		this.ownExecutor = owned && executor instanceof ExecutorService
 				? (ExecutorService) executor : null;
+		this.ownPreviewExecutor =
+				owned && previewExecutor instanceof ExecutorService
+						? (ExecutorService) previewExecutor : null;
 		vault.addLockListener(lockHook);
+	}
+
+	private static ExecutorService worker(String name) {
+		return Executors.newSingleThreadExecutor(r -> {
+			Thread t = new Thread(r, name);
+			t.setDaemon(true);
+			return t;
+		});
 	}
 
 	LiveData<ThorEndpoints> getSettings() {
@@ -143,6 +175,10 @@ public class EthSwapViewModel extends AndroidViewModel {
 
 	LiveData<Event<WalletCheck>> getWalletCheck() {
 		return walletCheck;
+	}
+
+	LiveData<Event<Previewed>> getPreviewed() {
+		return previewed;
 	}
 
 	LiveData<Boolean> getBusy() {
@@ -246,6 +282,32 @@ public class EthSwapViewModel extends AndroidViewModel {
 		return request;
 	}
 
+	long preview(ThorSwapService.PreviewRequest request) {
+		long epoch = lockEpoch.get();
+		long ticket = previewTickets.incrementAndGet();
+		try {
+			previewExecutor.execute(() -> {
+				if (ticket != previewTickets.get() || !live(epoch)) return;
+				ThorSwapService.Preview answer = null;
+				int message = 0;
+				try {
+					answer = service.preview(request);
+				} catch (Throwable refused) {
+					message = EthErrorText.messageFor(refused);
+				}
+				if (ticket != previewTickets.get() || !live(epoch)) return;
+				previewed.postValue(
+						new Event<>(new Previewed(ticket, answer, message)));
+			});
+		} catch (RejectedExecutionException ignored) {
+		}
+		return ticket;
+	}
+
+	void dropPreviews() {
+		previewTickets.incrementAndGet();
+	}
+
 	void dropChecked(@Nullable ThorSwapService.CheckedWallet wallet) {
 		service.dropChecked(wallet);
 	}
@@ -284,6 +346,22 @@ public class EthSwapViewModel extends AndroidViewModel {
 		}, true);
 	}
 
+	void loadBitcoinRecords(String bitcoinWalletId) {
+		run(epoch -> {
+			List<SwapJournal.Record> list =
+					service.bitcoinRecords(bitcoinWalletId);
+			if (live(epoch)) records.postValue(list);
+		}, false);
+	}
+
+	void refreshBitcoinStatus(String bitcoinWalletId) {
+		run(epoch -> {
+			List<SwapJournal.Record> list =
+					service.refreshBitcoinStatus(bitcoinWalletId);
+			if (live(epoch)) records.postValue(list);
+		}, true);
+	}
+
 	private void hold(char[] secret) {
 		synchronized (secrets) {
 			secrets.add(secret);
@@ -311,10 +389,12 @@ public class EthSwapViewModel extends AndroidViewModel {
 		records.postValue(null);
 		destinations.postValue(null);
 		walletCheck.postValue(null);
+		previewed.postValue(null);
 	}
 
 	private void onVaultLocked() {
 		lockEpoch.incrementAndGet();
+		previewTickets.incrementAndGet();
 		wipeSecrets();
 		clearData();
 	}
@@ -352,6 +432,7 @@ public class EthSwapViewModel extends AndroidViewModel {
 		} catch (RejectedExecutionException ignored) {
 		}
 		if (ownExecutor != null) ownExecutor.shutdown();
+		if (ownPreviewExecutor != null) ownPreviewExecutor.shutdown();
 		super.onCleared();
 	}
 }

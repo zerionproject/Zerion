@@ -354,6 +354,56 @@ public final class ThorSwapService {
 		}
 	}
 
+	public static final class PreviewRequest {
+
+		public final String walletId;
+		public final ThorAsset from;
+		public final BigInteger amountNative;
+		public final SwapAsset to;
+
+		public PreviewRequest(String walletId, ThorAsset from,
+				BigInteger amountNative, SwapAsset to) {
+			this.walletId = walletId;
+			this.from = from;
+			this.amountNative = amountNative;
+			this.to = to;
+		}
+	}
+
+	public static final class Preview {
+
+		public final ThorAsset from;
+		public final SwapAsset to;
+		public final BigInteger amountNative;
+		public final BigInteger amount1e8;
+		public final BigInteger expectedOut1e8;
+		public final BigInteger feeTotal1e8;
+		public final long totalSwapSeconds;
+		public final BigInteger recommendedMin1e8;
+
+		public Preview(ThorAsset from, SwapAsset to, BigInteger amountNative,
+				BigInteger amount1e8, BigInteger expectedOut1e8,
+				BigInteger feeTotal1e8, long totalSwapSeconds,
+				BigInteger recommendedMin1e8) {
+			this.from = from;
+			this.to = to;
+			this.amountNative = amountNative;
+			this.amount1e8 = amount1e8;
+			this.expectedOut1e8 = expectedOut1e8;
+			this.feeTotal1e8 = feeTotal1e8;
+			this.totalSwapSeconds = totalSwapSeconds;
+			this.recommendedMin1e8 = recommendedMin1e8;
+		}
+
+		public BigInteger expectedOut() {
+			return to.fromThorFloor(expectedOut1e8);
+		}
+
+		public boolean belowMinimum() {
+			return amount1e8.compareTo(recommendedMin1e8) < 0;
+		}
+	}
+
 	public static final class Sent {
 
 		public final SwapJournal.Record record;
@@ -608,6 +658,41 @@ public final class ThorSwapService {
 					EthWalletException.Reason.SESSION_INVALIDATED);
 		}
 		return out;
+	}
+
+	public Preview preview(PreviewRequest r) throws Exception {
+		requireSection();
+		long generation = vault.getLockGeneration();
+		ThorEndpoints cfg = usableSettings();
+		ThorAffiliate.Route route = ThorAffiliate.Route.THORCHAIN;
+		if (!route.enabled) throw fail(SwapException.Reason.ROUTE_DISABLED);
+		if (r.to.own == r.from || r.to.chainInfo() == null
+				|| !r.to.supported() || r.walletId.isEmpty()) {
+			throw fail(SwapException.Reason.UNSUPPORTED_PAIR);
+		}
+		BigInteger amount;
+		BigInteger amount1e8;
+		try {
+			amount = r.from.roundDown(r.amountNative);
+			amount1e8 = r.from.to1e8(amount);
+		} catch (IllegalArgumentException e) {
+			throw fail(SwapException.Reason.INVALID_AMOUNT);
+		}
+		if (amount1e8.signum() <= 0) throw fail(SwapException.Reason.INVALID_AMOUNT);
+		EthEndpoint ea = endpoint(cfg.endpointA());
+		EthEndpoint eb = endpoint(cfg.endpointB());
+		ThorAffiliate.Fee fee = ThorAffiliate.forSwap(route, r.from);
+		ThorPreview a = client(ea, EthTorIsolation.THOR_A, r.walletId, route)
+				.preview(r.from, r.to, amount1e8, fee);
+		ThorPreview b = client(eb, EthTorIsolation.THOR_B, r.walletId, route)
+				.preview(r.from, r.to, amount1e8, fee);
+		ThorPreview both = ThorPreview.agreed(a, b);
+		if (vault.getLockGeneration() != generation || !wallets.sectionOpen()) {
+			throw new EthWalletException(
+					EthWalletException.Reason.SESSION_INVALIDATED);
+		}
+		return new Preview(r.from, r.to, amount, amount1e8, both.expectedOut,
+				both.feeTotal, both.totalSwapSeconds, both.recommendedMin);
 	}
 
 	private void onLocked() {
@@ -1389,6 +1474,59 @@ public final class ThorSwapService {
 			});
 		}
 		return records(walletId);
+	}
+
+	public List<SwapJournal.Record> bitcoinRecords(String bitcoinWalletId)
+			throws Exception {
+		requireSection();
+		List<SwapJournal.Record> out = new ArrayList<>();
+		for (String holder : ethereumWallets()) {
+			SwapJournal journal;
+			try {
+				journal = readJournal(holder);
+			} catch (SwapException unreadable) {
+				continue;
+			}
+			for (SwapJournal.Record r : journal.records()) {
+				if (fromBitcoin(r, bitcoinWalletId)) out.add(r);
+			}
+		}
+		Collections.sort(out, (x, y) -> Long.compare(y.createdAt, x.createdAt));
+		requireSection();
+		return Collections.unmodifiableList(out);
+	}
+
+	public List<SwapJournal.Record> refreshBitcoinStatus(
+			String bitcoinWalletId) throws Exception {
+		requireSection();
+		for (String holder : ethereumWallets()) {
+			SwapJournal journal;
+			try {
+				journal = readJournal(holder);
+			} catch (SwapException unreadable) {
+				continue;
+			}
+			boolean open = false;
+			for (SwapJournal.Record r : journal.records()) {
+				open |= r.stage.open && fromBitcoin(r, bitcoinWalletId);
+			}
+			if (open) refreshStatus(holder);
+		}
+		return bitcoinRecords(bitcoinWalletId);
+	}
+
+	private static boolean fromBitcoin(SwapJournal.Record r,
+			String bitcoinWalletId) {
+		return r.from == ThorAsset.BTC
+				&& r.fromWalletId.equals(bitcoinWalletId);
+	}
+
+	private List<String> ethereumWallets() throws Exception {
+		List<String> out = new ArrayList<>();
+		for (WalletRecord w : store.listWallets()) {
+			if (w.coin == WalletCoin.ETH) out.add(w.id);
+		}
+		return out;
 	}
 
 	private static ThorStatus[] lookUp(ThorClient ca, ThorClient cb,

@@ -16,6 +16,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
 
+import java.math.BigInteger;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
@@ -184,5 +185,78 @@ public class EthSwapViewModelTest {
 		drain();
 		assertTrue(checked.wallet.dropped());
 		assertNull(vm.getWalletCheck().getValue());
+	}
+
+	private ThorSwapService.PreviewRequest previewTo(ThorAsset to) {
+		return new ThorSwapService.PreviewRequest(kit.rig.walletId(),
+				ThorAsset.ETH, new BigInteger("100000000000000000"),
+				SwapAsset.of(to));
+	}
+
+	@Test
+	public void onlyTheLatestPreviewIsAskedAndHandedBack() {
+		long first = vm.preview(previewTo(ThorAsset.USDT));
+		long second = vm.preview(previewTo(ThorAsset.DAI));
+		assertTrue(second != first);
+		assertEquals(0, kit.requests());
+		drain();
+		EthSwapViewModel.Previewed p = taken(vm.getPreviewed());
+		assertNotNull(p);
+		assertEquals(second, p.ticket);
+		assertEquals(0, p.error);
+		ThorSwapService.Preview answer = p.preview;
+		assertNotNull(answer);
+		assertEquals(ThorAsset.DAI, answer.to.own);
+		assertEquals(2, kit.requests());
+		assertNull(vm.getError().getValue());
+		assertEquals(Boolean.FALSE, vm.getBusy().getValue());
+	}
+
+	@Test
+	public void aPreviewThatFailsCarriesItsReasonAndRaisesNoError() {
+		kit.unreachable();
+		long ticket = vm.preview(previewTo(ThorAsset.USDT));
+		drain();
+		EthSwapViewModel.Previewed p = taken(vm.getPreviewed());
+		assertNotNull(p);
+		assertEquals(ticket, p.ticket);
+		assertNull(p.preview);
+		assertEquals(R.string.eth_swap_error_network_unreachable, p.error);
+		assertNull(vm.getError().getValue());
+	}
+
+	@Test
+	public void aPreviewIsNotAskedOnceItIsLetGo() {
+		vm.preview(previewTo(ThorAsset.USDT));
+		vm.dropPreviews();
+		drain();
+		assertNull(vm.getPreviewed().getValue());
+		assertEquals(0, kit.requests());
+	}
+
+	@Test
+	public void aPreviewIsDroppedOnLock() {
+		vm.preview(previewTo(ThorAsset.USDT));
+		drain();
+		assertNotNull(vm.getPreviewed().getValue());
+		vm.preview(previewTo(ThorAsset.DAI));
+		int before = kit.requests();
+		kit.rig.lock();
+		drain();
+		assertNull(vm.getPreviewed().getValue());
+		assertEquals(before, kit.requests());
+	}
+
+	@Test
+	public void swapsFromABitcoinWalletAreReadOnRequest() {
+		vm.loadBitcoinRecords(ThorSwapTestKit.BTC_WALLET);
+		drain();
+		List<SwapJournal.Record> list = vm.getRecords().getValue();
+		assertNotNull(list);
+		assertTrue(list.isEmpty());
+		vm.refreshBitcoinStatus(ThorSwapTestKit.BTC_WALLET);
+		drain();
+		assertNotNull(vm.getRecords().getValue());
+		assertEquals(0, kit.requests());
 	}
 }

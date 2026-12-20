@@ -108,6 +108,23 @@ public final class ThorSwapTestKit {
 		return net.urls.size();
 	}
 
+	public List<String> asked() {
+		return new ArrayList<>(net.urls);
+	}
+
+	public List<String> tags() {
+		return new ArrayList<>(net.tags);
+	}
+
+	public void refuseQuotes() {
+		net.a.refuseQuotes = true;
+		net.b.refuseQuotes = true;
+	}
+
+	public void oneSourceDown() {
+		net.b.quotesDown = true;
+	}
+
 	public void closeSection() {
 		for (Runnable r : new ArrayList<>(sectionListeners)) r.run();
 	}

@@ -674,4 +674,46 @@ public class ThorBitcoinSwapTest {
 		assertNull(service.pendingBitcoinReview());
 		assertTrue(service.records(rig.walletId()).isEmpty());
 	}
+
+	@Test
+	public void swapsFromBitcoinAreListedForTheWalletThatPaid()
+			throws Exception {
+		assertTrue(service.bitcoinRecords(BTC_WALLET).isEmpty());
+		ThorSwapService.BitcoinReview r = quote();
+		moveOn();
+		service.recheckBitcoin(r, 12);
+		SwapJournal.Record record = service.recordBitcoinDeposit(r, TXID);
+		service.settleBitcoinDeposit(record, SwapJournal.Stage.SENT);
+		List<SwapJournal.Record> mine = service.bitcoinRecords(BTC_WALLET);
+		assertEquals(1, mine.size());
+		assertEquals(record.id, mine.get(0).id);
+		assertEquals(SwapJournal.Stage.SENT, mine.get(0).stage);
+		assertTrue(service.bitcoinRecords("another-wallet").isEmpty());
+		int before = net.urls.size();
+		assertTrue(service.refreshBitcoinStatus("another-wallet").isEmpty());
+		assertEquals(before, net.urls.size());
+		net.a.status = COMPLETED;
+		net.b.status = COMPLETED;
+		List<SwapJournal.Record> after =
+				service.refreshBitcoinStatus(BTC_WALLET);
+		assertEquals(1, after.size());
+		assertEquals(SwapJournal.Stage.COMPLETED, after.get(0).stage);
+		assertEquals("ABCD", after.get(0).outHash);
+		assertTrue(net.urls.size() > before);
+		int settled = net.urls.size();
+		service.refreshBitcoinStatus(BTC_WALLET);
+		assertEquals(settled, net.urls.size());
+	}
+
+	@Test
+	public void swapsFromBitcoinAreNotListedOnceTheVaultIsLocked()
+			throws Exception {
+		rig.lock();
+		try {
+			service.bitcoinRecords(BTC_WALLET);
+			fail("expected a refusal");
+		} catch (Exception refused) {
+			assertTrue(net.urls.isEmpty());
+		}
+	}
 }
