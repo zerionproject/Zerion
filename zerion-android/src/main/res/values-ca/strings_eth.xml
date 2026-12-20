@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Tria un actiu diferent per rebre.</string>
 	<string name="eth_swap_settings">Configuració dels intercanvis</string>
-	<string name="eth_swap_history">Intercanvis</string>
 	<string name="eth_swap_history_empty">Encara no hi ha intercanvis.</string>
 	<string name="eth_swap_refresh">Comprova l\'estat</string>
-	<string name="eth_swap_record_line">%1$s a %2$s</string>
 	<string name="eth_swap_notice_title">Sobre els intercanvis</string>
 	<string name="eth_swap_notice_network">Els intercanvis passen per una xarxa d\'intercanvi pública. El teu telèfon demana un preu a dos dels seus nodes a través de Tor i envia els fons ell mateix; Zerion no els guarda mai. L\'intercanvi queda públic a la cadena de blocs per sempre: l\'adreça des de la qual pagues, l\'adreça que rep, els imports i la instrucció que els enllaça. Qualsevol pot veure que aquestes adreces van juntes. Els intercanvis des d\'ETH, DAI i USDT porten una comissió de Zerion del 0,5 per cent, escrita en aquesta instrucció pública, així que qualsevol pot veure quins intercanvis s\'han fet amb Zerion. Si l\'intercanvi no es pot completar, la xarxa d\'intercanvi retorna els teus fons a l\'adreça des de la qual has pagat, menys la seva comissió de xarxa. La xarxa d\'intercanvi ha aturat intercanvis i ha perdut fons en el passat; intercanvia només el que et puguis permetre esperar.</string>
 	<string name="eth_swap_enable">Ho he llegit. Activa els intercanvis.</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">Introdueix una adreça de node vàlida.</string>
 	<string name="eth_swap_saved">S\'ha desat la configuració dels intercanvis.</string>
 	<string name="eth_swap_review_title">Revisa l\'intercanvi</string>
-	<string name="eth_swap_review_expected">Previst de rebre</string>
-	<string name="eth_swap_review_minimum">Mínim després de la tolerància de preu</string>
 	<string name="eth_swap_review_fee_liquidity">Comissió de liquiditat</string>
 	<string name="eth_swap_review_fee_outbound">Comissió de sortida</string>
 	<string name="eth_swap_review_fee_zerion">Comissió de Zerion</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">Límit de comissió de xarxa, tots els passos</string>
 	<string name="eth_swap_review_route">Ruta</string>
 	<string name="eth_swap_review_route_pools">Reserves %1$s i %2$s a la xarxa d\'intercanvi</string>
-	<string name="eth_swap_review_time">Temps estimat</string>
 	<string name="eth_swap_review_expiry">Preu vàlid fins a</string>
 	<string name="eth_swap_review_countdown">Aquesta revisió es tanca d\'aquí a %1$s.</string>
 	<string name="eth_swap_review_to_address">Adreça que rep</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">El preu ha caducat abans que confirmessis. Obtén un preu nou.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Intercanvia</string>
-	<string name="eth_swap_result_track">Segueix-lo a Intercanvis, al menú del moneder.</string>
 	<string name="eth_swap_stage_prepared">Preparant</string>
 	<string name="eth_swap_stage_not_sent">No enviat</string>
 	<string name="eth_swap_stage_sent">Dipòsit enviat</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s a %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">El dipòsit paga com a mínim la taxa de comissió que demana la xarxa d\'intercanvi. No es pot accelerar ni substituir més endavant, de manera que només pot arribar a aquesta adreça de dipòsit.</string>
 	<string name="eth_swap_bitcoin_password">Introdueix la contrasenya d\'aquest moneder de Bitcoin per crear una adreça nova que rebi l\'intercanvi.</string>
-	<string name="eth_swap_bitcoin_sent">Dipòsit d\'intercanvi enviat. Segueix-lo a Intercanvis, al moneder d\'Ethereum que el rep.</string>
 	<string name="eth_delete_hidden_unknown">Un token amagat encara pot contenir fons. No s\'ha pogut comprovar el seu saldo.</string>
 	<string name="eth_tokens_manage">Gestiona els tokens</string>
 	<string name="eth_tokens_intro">Un token amagat no es mostra, no es compta ni s\'ofereix en aquest moneder, i el seu saldo i els seus pagaments entrants no es comproven. Els seus pagaments que encara no són en un bloc i els seus intercanvis es continuen seguint, i els seus pagaments anteriors es queden a l\'historial.</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">Filtra per nom o xarxa</string>
 	<string name="eth_swap_asset_none">No hi ha cap actiu que coincideixi.</string>
 	<string name="eth_swap_assets_loading">S\'està llegint la llista d\'actius de dues fonts.</string>
-	<string name="eth_swap_assets_ready">Actius que es poden rebre: %1$d</string>
-	<string name="eth_swap_assets_failed">No s\'ha pogut llegir la llista d\'actius. Tanca aquesta pantalla i torna-la a obrir per provar-ho una altra vegada.</string>
 	<string name="eth_swap_where_outside">Una altra adreça</string>
 	<string name="eth_swap_no_wallet_shows">Aquí no hi ha cap moneder que mostri aquest token. Activa\'l en un moneder o fes servir una altra adreça.</string>
 	<string name="eth_swap_address_hint">Adreça que rep a %1$s</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">Zerion no pot comprovar qui té aquesta adreça. Un pagament que s\'hi faci no es pot recuperar.</string>
 	<string name="eth_swap_scan_not_address">Aquest codi no conté cap adreça de la xarxa %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">Aquest codi demana un memo o una etiqueta. Un intercanvi no en pot afegir cap, així que no s\'ha omplert res.</string>
-	<string name="eth_swap_kept_in_wallet">Apareix a Intercanvis, al moneder: %1$s</string>
 	<string name="eth_swap_choose_keeper">A quin moneder vols que aparegui aquest intercanvi?</string>
 	<string name="eth_swap_review_to_outside">Adreça que rep, introduïda per tu</string>
 	<string name="eth_swap_review_outside_warning">Aquesta adreça l\'has introduïda tu i Zerion no pot comprovar qui en té les claus. Un cop l\'intercanvi s\'hi hagi pagat, els fons no es poden recuperar. Fes servir una adreça d\'un moneder del qual tinguis les claus. Pot ser que els fons no s\'abonin a les adreces de dipòsit de cases de canvi ni a les adreces que necessiten un memo o una etiqueta.</string>
 	<string name="eth_swap_review_route_pool">Reserva %1$s a la xarxa d\'intercanvi</string>
 	<string name="eth_swap_stage_paid_out">Enviat per la xarxa d\'intercanvi</string>
 	<string name="eth_swap_error_destination_network">Aquesta adreça pertany a la xarxa d\'intercanvi. Fes servir una adreça d\'un moneder del qual tinguis les claus.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Dipòsit d\'intercanvi enviat. Segueix-lo a Intercanvis, al moneder d\'Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">La instrucció d\'intercanvi és massa llarga per a aquest actiu i aquesta adreça. No s\'ha enviat res. Un intercanvi des de Bitcoin admet com a màxim 80 caràcters, de manera que una adreça més curta del mateix moneder potser hi cap.</string>
 	<string name="eth_swap_error_refused">La xarxa d\'intercanvi ha rebutjat aquesta petició. No s\'ha enviat res.</string>
 	<string name="eth_swap_error_destination_contract">Aquesta adreça és un contracte intel·ligent, no un moneder. Pot ser que la xarxa d\'intercanvi no hi aboni un pagament. Fes servir una adreça d\'un moneder del qual tinguis les claus.</string>
 	<string name="eth_swap_review_contract_note">Zerion no ha pogut comprovar si aquesta adreça és un contracte intel·ligent. Pot ser que un pagament a l\'adreça d\'un contracte intel·ligent no s\'aboni.</string>
 	<string name="eth_swap_review_fee_none">Cap en aquest intercanvi</string>
-	<string name="eth_swap_need_ethereum_wallet">Un intercanvi des de Bitcoin apareix a Intercanvis, en un moneder d\'Ethereum, i aquí no n\'hi ha cap d\'obert. Afegeix un moneder d\'Ethereum, o obre els teus moneders d\'Ethereum si estan bloquejats, i després torna per fer l\'intercanvi.</string>
 	<string name="eth_swap_paste_not_address">El text copiat no conté cap adreça de la xarxa %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">El text copiat demana un memo o una etiqueta. Un intercanvi no en pot afegir cap, així que no s\'ha omplert res.</string>
 	<string name="eth_swf_options">Opcions d\'intercanvi</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">Tria el destinatari</string>
 	<string name="eth_swf_to_wallet">Al moneder: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Obre els meus moneders de Bitcoin</string>
-	<string name="eth_swf_tolerance_line">Tolerància de preu: %1$s</string>
 	<string name="eth_swf_review">Revisa l\'intercanvi</string>
 	<string name="eth_swf_wallets_pin">PIN dels moneders de %1$s</string>
 	<string name="eth_swf_wallets_password">Contrasenya dels moneders de %1$s</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">Contrasenya del moneder %1$s incorrecta.</string>
 	<string name="eth_swf_amount_paid">Import pagat</string>
 	<string name="eth_swf_amount">Import</string>
-	<string name="eth_swf_pays_out">Es paga en</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Omple el %1$d%% del que pots gastar</string>
 	<string name="amt_max_desc">Omple el màxim que pots enviar</string>

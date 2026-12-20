@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">請選擇另一種要收到的資產。</string>
 	<string name="eth_swap_settings">兌換設定</string>
-	<string name="eth_swap_history">兌換紀錄</string>
 	<string name="eth_swap_history_empty">尚無兌換紀錄。</string>
 	<string name="eth_swap_refresh">檢查狀態</string>
-	<string name="eth_swap_record_line">%1$s 兌換為 %2$s</string>
 	<string name="eth_swap_notice_title">關於兌換</string>
 	<string name="eth_swap_notice_network">兌換透過一個公開的兌換網路進行。你的手機透過 Tor 向該網路的兩個節點詢價，並由手機自己傳送資金；Zerion 從不持有這些資金。兌換會永久公開在區塊鏈上：你付款的位址、收款的位址、金額，以及將它們連結起來的指令。任何人都能看出這些位址彼此相關。從 ETH、DAI 和 USDT 發起的兌換會收取百分之 0.5 的 Zerion 手續費，寫在那條公開指令中，因此任何人都能看出哪些兌換是透過 Zerion 完成的。如果兌換無法完成，兌換網路會將你的資金退回你付款的位址，並扣除它自己的網路手續費。兌換網路過去曾暫停兌換並損失資金；請只兌換你等得起的金額。</string>
 	<string name="eth_swap_enable">我已閱讀。開啟兌換功能。</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">請輸入有效的節點位址。</string>
 	<string name="eth_swap_saved">已儲存兌換設定。</string>
 	<string name="eth_swap_review_title">檢視兌換</string>
-	<string name="eth_swap_review_expected">預計收到</string>
-	<string name="eth_swap_review_minimum">扣除價格容許範圍後的最低金額</string>
 	<string name="eth_swap_review_fee_liquidity">流動性費用</string>
 	<string name="eth_swap_review_fee_outbound">撥出費用</string>
 	<string name="eth_swap_review_fee_zerion">Zerion 手續費</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">網路手續費上限，全部步驟</string>
 	<string name="eth_swap_review_route">路徑</string>
 	<string name="eth_swap_review_route_pools">兌換網路上的資金池 %1$s 和 %2$s</string>
-	<string name="eth_swap_review_time">預估時間</string>
 	<string name="eth_swap_review_expiry">報價有效至</string>
 	<string name="eth_swap_review_countdown">此檢視畫面將在 %1$s 後關閉。</string>
 	<string name="eth_swap_review_to_address">收款位址</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">報價在你確認前已過期。請重新取得報價。</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">兌換</string>
-	<string name="eth_swap_result_track">可在錢包選單的「兌換紀錄」中追蹤進度。</string>
 	<string name="eth_swap_stage_prepared">準備中</string>
 	<string name="eth_swap_stage_not_sent">未傳送</string>
 	<string name="eth_swap_stage_sent">已傳送存入</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s，費率 %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">這筆存入至少支付兌換網路要求的費率。之後無法加速或取代，因此只能到達這個存入位址。</string>
 	<string name="eth_swap_bitcoin_password">輸入這個 Bitcoin 錢包的密碼，以產生接收兌換的新位址。</string>
-	<string name="eth_swap_bitcoin_sent">已傳送兌換存入。可在接收的 Ethereum 錢包的「兌換紀錄」中追蹤。</string>
 	<string name="eth_delete_hidden_unknown">隱藏的代幣中可能仍有資金。無法檢查它的餘額。</string>
 	<string name="eth_tokens_manage">管理代幣</string>
 	<string name="eth_tokens_intro">隱藏的代幣在這個錢包中不會被顯示、計入或列為選項，其餘額和收到的付款也不會被檢查。它尚未寫入區塊的付款和它的兌換仍會被追蹤，它以往的付款仍會保留在紀錄中。</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">依名稱或網路篩選</string>
 	<string name="eth_swap_asset_none">沒有符合的資產。</string>
 	<string name="eth_swap_assets_loading">正在從兩個來源讀取資產清單。</string>
-	<string name="eth_swap_assets_ready">可接收的資產：%1$d</string>
-	<string name="eth_swap_assets_failed">無法讀取資產清單。請關閉這個畫面後重新開啟，再試一次。</string>
 	<string name="eth_swap_where_outside">其他位址</string>
 	<string name="eth_swap_no_wallet_shows">這裡沒有錢包顯示這個代幣。請在某個錢包中開啟它，或使用其他位址。</string>
 	<string name="eth_swap_address_hint">%1$s 上的收款位址</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">Zerion 無法檢查誰持有這個位址。撥付到這個位址的款項無法追回。</string>
 	<string name="eth_swap_scan_not_address">此碼中沒有 %1$s 位址。</string>
 	<string name="eth_swap_scan_needs_tag">此碼要求填寫 Memo 或標籤。兌換無法加入，因此沒有填入任何內容。</string>
-	<string name="eth_swap_kept_in_wallet">列在這個錢包的「兌換紀錄」中：%1$s</string>
 	<string name="eth_swap_choose_keeper">要將這筆兌換列在哪個錢包中？</string>
 	<string name="eth_swap_review_to_outside">收款位址，由你輸入</string>
 	<string name="eth_swap_review_outside_warning">這個位址是你自己輸入的，Zerion 無法檢查誰持有它的金鑰。兌換一旦撥付到這個位址，資金就無法追回。請使用你自己持有金鑰的錢包的位址。傳送到交易所入金位址以及需要 Memo 或標籤的位址的資金可能無法入帳。</string>
 	<string name="eth_swap_review_route_pool">兌換網路上的資金池 %1$s</string>
 	<string name="eth_swap_stage_paid_out">兌換網路已送出</string>
 	<string name="eth_swap_error_destination_network">此位址屬於兌換網路。請使用你自己持有金鑰的錢包的位址。</string>
-	<string name="eth_swap_bitcoin_sent_kept">已傳送兌換存入。可在 Ethereum 錢包 %1$s 的「兌換紀錄」中追蹤。</string>
 	<string name="eth_swap_error_memo_does_not_fit">對這種資產和這個位址來說，兌換指令太長。沒有傳送任何內容。從 Bitcoin 發起的兌換最多容納 80 個字元，因此同一個錢包中較短的位址可能放得下。</string>
 	<string name="eth_swap_error_refused">兌換網路拒絕了這個請求。沒有傳送任何內容。</string>
 	<string name="eth_swap_error_destination_contract">此位址是智慧合約，不是錢包。兌換網路可能不會將款項記入這個位址。請使用你自己持有金鑰的錢包的位址。</string>
 	<string name="eth_swap_review_contract_note">Zerion 無法檢查此位址是否為智慧合約。撥付到智慧合約位址的款項可能無法入帳。</string>
 	<string name="eth_swap_review_fee_none">這筆兌換不收取</string>
-	<string name="eth_swap_need_ethereum_wallet">從 Bitcoin 發起的兌換會列在某個 Ethereum 錢包的「兌換紀錄」中，而這裡沒有已開啟的 Ethereum 錢包。請新增一個 Ethereum 錢包，或者如果你的 Ethereum 錢包已鎖定就先開啟它們，然後再回來兌換。</string>
 	<string name="eth_swap_paste_not_address">複製的文字中沒有 %1$s 位址。</string>
 	<string name="eth_swap_paste_needs_tag">複製的文字要求填寫 Memo 或標籤。兌換無法加入，因此沒有填入任何內容。</string>
 	<string name="eth_swf_options">兌換選項</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">選擇收款方</string>
 	<string name="eth_swf_to_wallet">收款錢包：%1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">開啟我的 Bitcoin 錢包</string>
-	<string name="eth_swf_tolerance_line">價格容許範圍：%1$s</string>
 	<string name="eth_swf_review">檢視兌換</string>
 	<string name="eth_swf_wallets_pin">%1$s 錢包通用 PIN</string>
 	<string name="eth_swf_wallets_password">%1$s 錢包通用密碼</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">錢包「%1$s」的密碼不正確。</string>
 	<string name="eth_swf_amount_paid">已支付金額</string>
 	<string name="eth_swf_amount">金額</string>
-	<string name="eth_swf_pays_out">撥付</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">填入可花費金額的 %1$d%%</string>
 	<string name="amt_max_desc">填入可傳送的最大金額</string>

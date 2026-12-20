@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Kies een ander bezit om te ontvangen.</string>
 	<string name="eth_swap_settings">Instellingen voor wisselen</string>
-	<string name="eth_swap_history">Wissels</string>
 	<string name="eth_swap_history_empty">Nog geen wissels.</string>
 	<string name="eth_swap_refresh">Status controleren</string>
-	<string name="eth_swap_record_line">%1$s naar %2$s</string>
 	<string name="eth_swap_notice_title">Over wisselen</string>
 	<string name="eth_swap_notice_network">Wissels gaan via een openbaar wisselnetwerk. Je telefoon vraagt via Tor twee van zijn nodes om een prijs en verstuurt het geld zelf; Zerion beheert het nooit. De wissel staat voor altijd openbaar op de blockchain: het adres waarvan je betaalt, het adres dat ontvangt, de bedragen en de instructie die ze koppelt. Iedereen kan zien dat deze adressen bij elkaar horen. Wissels vanuit ETH, DAI en USDT bevatten Zerion-kosten van 0,5 procent, vastgelegd in die openbare instructie, zodat iedereen kan zien welke wissels met Zerion zijn gedaan. Als de wissel niet kan worden afgerond, stuurt het wisselnetwerk je geld terug naar het adres waarvan je betaalde, min zijn netwerkkosten. Het wisselnetwerk heeft in het verleden wissels gepauzeerd en geld verloren; wissel alleen wat je je kunt veroorloven om op te wachten.</string>
 	<string name="eth_swap_enable">Ik heb dit gelezen. Wisselen aanzetten.</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">Voer een geldig node-adres in.</string>
 	<string name="eth_swap_saved">Instellingen voor wisselen opgeslagen.</string>
 	<string name="eth_swap_review_title">Wissel controleren</string>
-	<string name="eth_swap_review_expected">Verwacht te ontvangen</string>
-	<string name="eth_swap_review_minimum">Minimum na prijsmarge</string>
 	<string name="eth_swap_review_fee_liquidity">Liquiditeitskosten</string>
 	<string name="eth_swap_review_fee_outbound">Uitbetalingskosten</string>
 	<string name="eth_swap_review_fee_zerion">Zerion-kosten</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">Maximale netwerkkosten, alle stappen</string>
 	<string name="eth_swap_review_route">Route</string>
 	<string name="eth_swap_review_route_pools">Pools %1$s en %2$s op het wisselnetwerk</string>
-	<string name="eth_swap_review_time">Geschatte tijd</string>
 	<string name="eth_swap_review_expiry">Prijs geldig tot</string>
 	<string name="eth_swap_review_countdown">Deze controle sluit over %1$s.</string>
 	<string name="eth_swap_review_to_address">Ontvangstadres</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">De prijs is verlopen voordat je bevestigde. Haal een nieuwe prijs op.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Wisselen</string>
-	<string name="eth_swap_result_track">Volg hem onder Wissels in het portemonneemenu.</string>
 	<string name="eth_swap_stage_prepared">Voorbereiden</string>
 	<string name="eth_swap_stage_not_sent">Niet verzonden</string>
 	<string name="eth_swap_stage_sent">Storting verzonden</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s bij %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">De storting betaalt minstens het tarief dat het wisselnetwerk vraagt. Ze kan later niet worden versneld of vervangen, dus ze kan alleen bij dit stortingsadres aankomen.</string>
 	<string name="eth_swap_bitcoin_password">Voer het wachtwoord van deze Bitcoin-portemonnee in om een nieuw adres te maken dat de wissel ontvangt.</string>
-	<string name="eth_swap_bitcoin_sent">Storting voor de wissel verzonden. Volg hem onder Wissels in de Ethereum-portemonnee die ontvangt.</string>
 	<string name="eth_delete_hidden_unknown">Een verborgen token kan nog tegoed bevatten. Het saldo ervan kon niet worden gecontroleerd.</string>
 	<string name="eth_tokens_manage">Tokens beheren</string>
 	<string name="eth_tokens_intro">Een verborgen token wordt in deze portemonnee niet getoond, niet meegeteld en niet aangeboden, en het saldo en de inkomende betalingen ervan worden niet gecontroleerd. Betalingen ervan die nog niet in een blok staan en wissels ervan worden nog gevolgd, en eerdere betalingen blijven in de geschiedenis.</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">Filter op naam of netwerk</string>
 	<string name="eth_swap_asset_none">Geen bezit komt overeen.</string>
 	<string name="eth_swap_assets_loading">De lijst met bezittingen wordt bij twee bronnen gelezen.</string>
-	<string name="eth_swap_assets_ready">Bezittingen die je kunt ontvangen: %1$d</string>
-	<string name="eth_swap_assets_failed">De lijst met bezittingen kon niet worden gelezen. Sluit dit scherm en open het opnieuw om het nog een keer te proberen.</string>
 	<string name="eth_swap_where_outside">Ander adres</string>
 	<string name="eth_swap_no_wallet_shows">Geen portemonnee hier toont dit token. Zet het aan in een portemonnee of gebruik een ander adres.</string>
 	<string name="eth_swap_address_hint">Ontvangstadres op %1$s</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">Zerion kan niet controleren wie dit adres beheert. Een uitbetaling ernaar kan niet worden teruggehaald.</string>
 	<string name="eth_swap_scan_not_address">Deze code bevat geen %1$s-adres.</string>
 	<string name="eth_swap_scan_needs_tag">Deze code vraagt om een memo of tag. Een wissel kan die niet toevoegen, dus er is niets ingevuld.</string>
-	<string name="eth_swap_kept_in_wallet">Staat onder Wissels in portemonnee: %1$s</string>
 	<string name="eth_swap_choose_keeper">In welke portemonnee moet deze wissel staan?</string>
 	<string name="eth_swap_review_to_outside">Ontvangstadres, door jou ingevoerd</string>
 	<string name="eth_swap_review_outside_warning">Je hebt dit adres zelf ingevoerd en Zerion kan niet controleren wie de sleutels ervan beheert. Zodra de wissel ernaar is uitbetaald, kan het geld niet worden teruggehaald. Gebruik een adres van een portemonnee waarvan jij de sleutels beheert. Stortingsadressen van cryptobeurzen en adressen die een memo of tag nodig hebben, worden mogelijk niet bijgeschreven.</string>
 	<string name="eth_swap_review_route_pool">Pool %1$s op het wisselnetwerk</string>
 	<string name="eth_swap_stage_paid_out">Verzonden door het wisselnetwerk</string>
 	<string name="eth_swap_error_destination_network">Dit adres is van het wisselnetwerk. Gebruik een adres van een portemonnee waarvan jij de sleutels beheert.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Storting voor de wissel verzonden. Volg hem onder Wissels in de Ethereum-portemonnee %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">De wisselinstructie is te lang voor dit bezit en dit adres. Er is niets verzonden. Een wissel vanuit Bitcoin bevat hoogstens 80 tekens, dus een korter adres van dezelfde portemonnee past misschien wel.</string>
 	<string name="eth_swap_error_refused">Het wisselnetwerk heeft dit verzoek geweigerd. Er is niets verzonden.</string>
 	<string name="eth_swap_error_destination_contract">Dit adres is een smart contract, geen portemonnee. Het wisselnetwerk schrijft een uitbetaling ernaar mogelijk niet bij. Gebruik een adres van een portemonnee waarvan jij de sleutels beheert.</string>
 	<string name="eth_swap_review_contract_note">Zerion kon niet controleren of dit adres een smart contract is. Een uitbetaling naar het adres van een smart contract wordt mogelijk niet bijgeschreven.</string>
 	<string name="eth_swap_review_fee_none">Geen bij deze wissel</string>
-	<string name="eth_swap_need_ethereum_wallet">Een wissel vanuit Bitcoin staat onder Wissels in een Ethereum-portemonnee, en hier is er geen open. Voeg een Ethereum-portemonnee toe, of open je Ethereum-portemonnees als ze vergrendeld zijn, en kom dan terug om te wisselen.</string>
 	<string name="eth_swap_paste_not_address">De gekopieerde tekst bevat geen %1$s-adres.</string>
 	<string name="eth_swap_paste_needs_tag">De gekopieerde tekst vraagt om een memo of tag. Een wissel kan die niet toevoegen, dus er is niets ingevuld.</string>
 	<string name="eth_swf_options">Opties voor wisselen</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">Ontvanger kiezen</string>
 	<string name="eth_swf_to_wallet">Naar portemonnee: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Mijn Bitcoin-portemonnees openen</string>
-	<string name="eth_swf_tolerance_line">Prijsmarge: %1$s</string>
 	<string name="eth_swf_review">Wissel controleren</string>
 	<string name="eth_swf_wallets_pin">Pincode van de %1$s-portemonnees</string>
 	<string name="eth_swf_wallets_password">Wachtwoord van de %1$s-portemonnees</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">Onjuist wachtwoord van portemonnee %1$s.</string>
 	<string name="eth_swf_amount_paid">Betaald bedrag</string>
 	<string name="eth_swf_amount">Bedrag</string>
-	<string name="eth_swf_pays_out">Betaalt uit in</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Vul %1$d%% in van wat je kunt uitgeven</string>
 	<string name="amt_max_desc">Vul het meeste in dat je kunt versturen</string>

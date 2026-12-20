@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Causissètz un autre actiu de recebre.</string>
 	<string name="eth_swap_settings">Paramètres d’escambi</string>
-	<string name="eth_swap_history">Escambis</string>
 	<string name="eth_swap_history_empty">Pas encara cap d’escambi.</string>
 	<string name="eth_swap_refresh">Verificar l’estat</string>
-	<string name="eth_swap_record_line">%1$s cap a %2$s</string>
 	<string name="eth_swap_notice_title">A prepaus dels escambis</string>
 	<string name="eth_swap_notice_network">Los escambis passan per una ret d’escambi publica. Vòstre telefòn demanda un prètz a dos de sos nosses via Tor e manda los fons el meteis; Zerion los garda pas jamai. L’escambi demòra public sus la cadena de blòcs per totjorn: l’adreça d’ont pagatz, l’adreça que recep, los montants e l’instruccion que los liga. Qual que siá pòt veire qu’aquestas adreças van amassa. Los escambis dempuèi ETH, DAI e USDT pòrtan de frais Zerion de 0,5 per cent, escrits dins aquesta instruccion publica, alara qual que siá pòt veire quines escambis son estats faches amb Zerion. Se l’escambi pòt pas s’acabar, la ret d’escambi torna vòstres fons a l’adreça d’ont avètz pagat, mens sos frais de ret. La ret d’escambi a ja suspendut d’escambis e perdut de fons dins lo passat; escambiatz sonque çò que vos podètz permetre d’esperar.</string>
 	<string name="eth_swap_enable">Ai legit aquò. Activar los escambis.</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">Picatz una adreça de nos valida.</string>
 	<string name="eth_swap_saved">Paramètres d’escambi enregistrats.</string>
 	<string name="eth_swap_review_title">Verificar l’escambi</string>
-	<string name="eth_swap_review_expected">Previst de recebre</string>
-	<string name="eth_swap_review_minimum">Minimum aprèp tolerància de prètz</string>
 	<string name="eth_swap_review_fee_liquidity">Frais de liquiditat</string>
 	<string name="eth_swap_review_fee_outbound">Frais de pagament de sortida</string>
 	<string name="eth_swap_review_fee_zerion">Frais Zerion</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">Plafond dels frais de ret, totas las etapas</string>
 	<string name="eth_swap_review_route">Rota</string>
 	<string name="eth_swap_review_route_pools">Reservas %1$s e %2$s sus la ret d’escambi</string>
-	<string name="eth_swap_review_time">Temps estimat</string>
 	<string name="eth_swap_review_expiry">Prètz valid fins a</string>
 	<string name="eth_swap_review_countdown">Aquesta verificacion se tampa dins %1$s.</string>
 	<string name="eth_swap_review_to_address">Adreça de recepcion</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">Lo prètz a expirat abans vòstra confirmacion. Obtenètz un prètz novèl.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Escambiar</string>
-	<string name="eth_swap_result_track">Seguissètz-lo dins Escambis, al menú de la portafuèlha.</string>
 	<string name="eth_swap_stage_prepared">Preparacion</string>
 	<string name="eth_swap_stage_not_sent">Pas mandat</string>
 	<string name="eth_swap_stage_sent">Depaus mandat</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s a %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Lo depaus paga almens lo taus de frais que demanda la ret d’escambi. Se pòt pas accelerar ni remplaçar pus tard, doncas pòt pas jamai arribar qu’a aquesta adreça de depaus.</string>
 	<string name="eth_swap_bitcoin_password">Picatz lo senhal d’aquesta portafuèlha Bitcoin per crear una adreça novèla que recep l’escambi.</string>
-	<string name="eth_swap_bitcoin_sent">Depaus d’escambi mandat. Seguissètz-lo dins Escambis, a la portafuèlha Ethereum que recep.</string>
 	<string name="eth_delete_hidden_unknown">Un geton amagat pòt encara contenir de fons. Son salde a pas pogut èsser verificat.</string>
 	<string name="eth_tokens_manage">Gerir los getons</string>
 	<string name="eth_tokens_intro">Un geton amagat es pas mostrat, comptat ni prepausat dins aquesta portafuèlha, e son salde e sos pagaments entrants son pas verificats. Sos pagaments que son pas encara dins un blòc e sos escambis son totjorn seguits, e sos pagaments passats demòran dins l’istoric.</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">Filtrar per nom o ret</string>
 	<string name="eth_swap_asset_none">Cap d’actiu correspond pas.</string>
 	<string name="eth_swap_assets_loading">Lectura de la lista dels actius dempuèi doas fonts.</string>
-	<string name="eth_swap_assets_ready">Actius que se pòdon recebre: %1$d</string>
-	<string name="eth_swap_assets_failed">La lista dels actius a pas pogut èsser legida. Tampatz aqueste ecran e tornatz-lo dobrir per ensajar un còp de mai.</string>
 	<string name="eth_swap_where_outside">Una autra adreça</string>
 	<string name="eth_swap_no_wallet_shows">Cap de portafuèlha aicí mòstra pas aqueste geton. Activatz-lo dins una portafuèlha, o utilizatz una autra adreça.</string>
 	<string name="eth_swap_address_hint">Adreça de recepcion sus %1$s</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">Zerion pòt pas verificar qual ten aquesta adreça. Un pagament cap a ela se pòt pas recuperar.</string>
 	<string name="eth_swap_scan_not_address">Aqueste còdi conten pas cap d’adreça %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">Aqueste còdi demanda un memo o un tag. Un escambi ne pòt pas apondre, doncas res es pas estat emplenat.</string>
-	<string name="eth_swap_kept_in_wallet">Listat dins Escambis, a la portafuèlha: %1$s</string>
 	<string name="eth_swap_choose_keeper">Dins quina portafuèlha listar aqueste escambi?</string>
 	<string name="eth_swap_review_to_outside">Adreça de recepcion, picada per vos</string>
 	<string name="eth_swap_review_outside_warning">Aquesta adreça es estada picada per vos e Zerion pòt pas verificar qual ne ten las claus. Un còp l’escambi pagat cap a ela, los fons se pòdon pas recuperar. Utilizatz una adreça d’una portafuèlha que ne tenètz las claus. Las adreças de depaus de las borsas de criptomonedas e las adreças qu’an besonh d’un memo o d’un tag poirián èsser pas creditadas.</string>
 	<string name="eth_swap_review_route_pool">Reserva %1$s sus la ret d’escambi</string>
 	<string name="eth_swap_stage_paid_out">Mandat per la ret d’escambi</string>
 	<string name="eth_swap_error_destination_network">Aquesta adreça aparten a la ret d’escambi. Utilizatz una adreça d’una portafuèlha que ne tenètz las claus.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Depaus d’escambi mandat. Seguissètz-lo dins Escambis, a la portafuèlha Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">L’instruccion d’escambi es tròp longa per aqueste actiu e aquesta adreça. Res es pas estat mandat. Un escambi dempuèi Bitcoin conten al mai 80 caractèrs, doncas una adreça mai corta de la meteissa portafuèlha poiriá convenir.</string>
 	<string name="eth_swap_error_refused">La ret d’escambi a refusat aquesta requèsta. Res es pas estat mandat.</string>
 	<string name="eth_swap_error_destination_contract">Aquesta adreça es un contracte intelligent, pas una portafuèlha. La ret d’escambi poiriá pas creditar un pagament cap a ela. Utilizatz una adreça d’una portafuèlha que ne tenètz las claus.</string>
 	<string name="eth_swap_review_contract_note">Zerion a pas pogut verificar s’aquesta adreça es un contracte intelligent. Un pagament cap a una adreça de contracte intelligent poiriá èsser pas creditat.</string>
 	<string name="eth_swap_review_fee_none">Cap per aqueste escambi</string>
-	<string name="eth_swap_need_ethereum_wallet">Un escambi dempuèi Bitcoin es listat dins Escambis, a una portafuèlha Ethereum, e n’i a pas cap de dobèrta aicí. Apondètz una portafuèlha Ethereum, o dobrissètz vòstras portafuèlhas Ethereum se son verrolhadas, puèi tornatz aicí per escambiar.</string>
 	<string name="eth_swap_paste_not_address">Lo tèxt copiat conten pas cap d’adreça %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">Lo tèxt copiat demanda un memo o un tag. Un escambi ne pòt pas apondre, doncas res es pas estat emplenat.</string>
 	<string name="eth_swf_options">Opcions d’escambi</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">Causir lo destinatari</string>
 	<string name="eth_swf_to_wallet">A la portafuèlha: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Dobrir mas portafuèlhas Bitcoin</string>
-	<string name="eth_swf_tolerance_line">Tolerància de prètz: %1$s</string>
 	<string name="eth_swf_review">Verificar l’escambi</string>
 	<string name="eth_swf_wallets_pin">Còdi PIN de las portafuèlhas %1$s</string>
 	<string name="eth_swf_wallets_password">Senhal de las portafuèlhas %1$s</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">Senhal de la portafuèlha %1$s incorrècte.</string>
 	<string name="eth_swf_amount_paid">Montant pagat</string>
 	<string name="eth_swf_amount">Montant</string>
-	<string name="eth_swf_pays_out">Paga en</string>
 	<string name="amt_percent">%1$d %%</string>
 	<string name="amt_percent_desc">Emplenar %1$d %% de çò que podètz dependre</string>
 	<string name="amt_max_desc">Emplenar lo maximum que podètz enviar</string>

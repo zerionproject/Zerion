@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
 	<string name="eth_swap_same_asset">Välj en annan tillgång att ta emot.</string>
 	<string name="eth_swap_settings">Växlingsinställningar</string>
-	<string name="eth_swap_history">Växlingar</string>
 	<string name="eth_swap_history_empty">Inga växlingar ännu.</string>
 	<string name="eth_swap_refresh">Kontrollera status</string>
-	<string name="eth_swap_record_line">%1$s till %2$s</string>
 	<string name="eth_swap_notice_title">Om växlingar</string>
 	<string name="eth_swap_notice_network">Växlingar går genom ett offentligt växlingsnätverk. Din telefon frågar två av dess noder om ett pris via Tor och skickar medlen själv; Zerion håller dem aldrig. Växlingen är offentlig i blockkedjan för alltid: adressen du betalar från, adressen som tar emot, beloppen och instruktionen som knyter ihop dem. Vem som helst kan se att adresserna hör ihop. Växlingar från ETH, DAI och USDT har en Zerion-avgift på 0,5 procent, inskriven i den offentliga instruktionen, så vem som helst kan se vilka växlingar som gjorts med Zerion. Om växlingen inte kan slutföras skickar växlingsnätverket tillbaka dina medel till adressen du betalade från, minus sin nätverksavgift. Växlingsnätverket har tidigare pausat växlingar och förlorat medel; växla bara det du har råd att vänta på.</string>
 	<string name="eth_swap_enable">Jag har läst detta. Slå på växlingar.</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">Ange en giltig nodadress.</string>
 	<string name="eth_swap_saved">Växlingsinställningarna har sparats.</string>
 	<string name="eth_swap_review_title">Granska växling</string>
-	<string name="eth_swap_review_expected">Förväntas tas emot</string>
-	<string name="eth_swap_review_minimum">Minst, efter pristolerans</string>
 	<string name="eth_swap_review_fee_liquidity">Likviditetsavgift</string>
 	<string name="eth_swap_review_fee_outbound">Utbetalningsavgift</string>
 	<string name="eth_swap_review_fee_zerion">Zerion-avgift</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">Tak för nätverksavgift, alla steg</string>
 	<string name="eth_swap_review_route">Väg</string>
 	<string name="eth_swap_review_route_pools">Poolerna %1$s och %2$s i växlingsnätverket</string>
-	<string name="eth_swap_review_time">Beräknad tid</string>
 	<string name="eth_swap_review_expiry">Priset gäller till</string>
 	<string name="eth_swap_review_countdown">Den här granskningen stängs om %1$s.</string>
 	<string name="eth_swap_review_to_address">Mottagande adress</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">Priset gick ut innan du bekräftade. Hämta ett nytt pris.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Växla</string>
-	<string name="eth_swap_result_track">Följ den under Växlingar i plånboksmenyn.</string>
 	<string name="eth_swap_stage_prepared">Förbereds</string>
 	<string name="eth_swap_stage_not_sent">Inte skickad</string>
 	<string name="eth_swap_stage_sent">Insättning skickad</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s vid %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Insättningen betalar minst den avgiftsnivå som växlingsnätverket begär. Den kan inte snabbas upp eller ersättas senare, så den kan bara nå den här insättningsadressen.</string>
 	<string name="eth_swap_bitcoin_password">Ange lösenordet för den här Bitcoin-plånboken för att skapa en ny adress som tar emot växlingen.</string>
-	<string name="eth_swap_bitcoin_sent">Växlingsinsättningen har skickats. Följ den under Växlingar i Ethereum-plånboken som tar emot.</string>
 	<string name="eth_delete_hidden_unknown">En dold token kan fortfarande innehålla medel. Dess saldo kunde inte kontrolleras.</string>
 	<string name="eth_tokens_manage">Hantera tokens</string>
 	<string name="eth_tokens_intro">En dold token visas inte, räknas inte och erbjuds inte i den här plånboken, och dess saldo och inkommande betalningar kontrolleras inte. Dess betalningar som inte är i ett block ännu och dess växlingar följs fortfarande, och dess tidigare betalningar finns kvar i historiken.</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">Filtrera på namn eller nätverk</string>
 	<string name="eth_swap_asset_none">Ingen tillgång matchar.</string>
 	<string name="eth_swap_assets_loading">Läser listan över tillgångar från två källor.</string>
-	<string name="eth_swap_assets_ready">Tillgångar som kan tas emot: %1$d</string>
-	<string name="eth_swap_assets_failed">Listan över tillgångar kunde inte läsas. Stäng den här skärmen och öppna den igen för att försöka en gång till.</string>
 	<string name="eth_swap_where_outside">Annan adress</string>
 	<string name="eth_swap_no_wallet_shows">Ingen plånbok här visar den här token. Slå på den i en plånbok, eller använd en annan adress.</string>
 	<string name="eth_swap_address_hint">Mottagande adress på %1$s</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">Zerion kan inte kontrollera vem som innehar den här adressen. En utbetalning till den kan inte tas tillbaka.</string>
 	<string name="eth_swap_scan_not_address">Den här koden innehåller ingen %1$s-adress.</string>
 	<string name="eth_swap_scan_needs_tag">Den här koden begär ett memo eller en tagg. En växling kan inte lägga till det, så inget fylldes i.</string>
-	<string name="eth_swap_kept_in_wallet">Listas under Växlingar i plånboken: %1$s</string>
 	<string name="eth_swap_choose_keeper">I vilken plånbok ska den här växlingen listas?</string>
 	<string name="eth_swap_review_to_outside">Mottagande adress, angiven av dig</string>
 	<string name="eth_swap_review_outside_warning">Du angav den här adressen själv och Zerion kan inte kontrollera vem som innehar dess nycklar. När växlingen har betalats ut till den kan medlen inte tas tillbaka. Använd en adress i en plånbok vars nycklar du innehar. Insättningsadresser hos börser och adresser som kräver ett memo eller en tagg kanske inte krediteras.</string>
 	<string name="eth_swap_review_route_pool">Poolen %1$s i växlingsnätverket</string>
 	<string name="eth_swap_stage_paid_out">Skickad av växlingsnätverket</string>
 	<string name="eth_swap_error_destination_network">Den här adressen tillhör växlingsnätverket. Använd en adress i en plånbok vars nycklar du innehar.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Växlingsinsättningen har skickats. Följ den under Växlingar i Ethereum-plånboken %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Växlingsinstruktionen är för lång för den här tillgången och adressen. Inget skickades. En växling från Bitcoin rymmer högst 80 tecken, så en kortare adress i samma plånbok kan få plats.</string>
 	<string name="eth_swap_error_refused">Växlingsnätverket avvisade den här förfrågan. Inget skickades.</string>
 	<string name="eth_swap_error_destination_contract">Den här adressen är ett smart kontrakt, inte en plånbok. Växlingsnätverket kanske inte krediterar en utbetalning till den. Använd en adress i en plånbok vars nycklar du innehar.</string>
 	<string name="eth_swap_review_contract_note">Zerion kunde inte kontrollera om den här adressen är ett smart kontrakt. En utbetalning till en adress som är ett smart kontrakt kanske inte krediteras.</string>
 	<string name="eth_swap_review_fee_none">Ingen för den här växlingen</string>
-	<string name="eth_swap_need_ethereum_wallet">En växling från Bitcoin listas under Växlingar i en Ethereum-plånbok, och ingen är öppen här. Lägg till en Ethereum-plånbok, eller öppna dina Ethereum-plånböcker om de är låsta, och kom sedan tillbaka för att växla.</string>
 	<string name="eth_swap_paste_not_address">Den kopierade texten innehåller ingen %1$s-adress.</string>
 	<string name="eth_swap_paste_needs_tag">Den kopierade texten begär ett memo eller en tagg. En växling kan inte lägga till det, så inget fylldes i.</string>
 	<string name="eth_swf_options">Växlingsalternativ</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">Välj mottagare</string>
 	<string name="eth_swf_to_wallet">Till plånbok: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Öppna mina Bitcoin-plånböcker</string>
-	<string name="eth_swf_tolerance_line">Pristolerans: %1$s</string>
 	<string name="eth_swf_review">Granska växling</string>
 	<string name="eth_swf_wallets_pin">PIN-kod för %1$s-plånböckerna</string>
 	<string name="eth_swf_wallets_password">Lösenord för %1$s-plånböckerna</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">Fel lösenord för plånboken %1$s.</string>
 	<string name="eth_swf_amount_paid">Betalt belopp</string>
 	<string name="eth_swf_amount">Belopp</string>
-	<string name="eth_swf_pays_out">Betalar ut</string>
 	<string name="amt_percent">%1$d %%</string>
 	<string name="amt_percent_desc">Fyll i %1$d %% av det du kan spendera</string>
 	<string name="amt_max_desc">Fyll i det mesta du kan skicka</string>

@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Pasirinkite kitą gaunamą turtą.</string>
 	<string name="eth_swap_settings">Keitimų nustatymai</string>
-	<string name="eth_swap_history">Keitimai</string>
 	<string name="eth_swap_history_empty">Keitimų dar nėra.</string>
 	<string name="eth_swap_refresh">Tikrinti būseną</string>
-	<string name="eth_swap_record_line">%1$s į %2$s</string>
 	<string name="eth_swap_notice_title">Apie keitimus</string>
 	<string name="eth_swap_notice_network">Keitimai vyksta per viešą keitimo tinklą. Jūsų telefonas per Tor paklausia dviejų šio tinklo mazgų kainos ir pats išsiunčia lėšas; Zerion jų niekada nelaiko. Keitimas amžinai lieka viešas blokų grandinėje: adresas, iš kurio mokate, gaunantis adresas, sumos ir nurodymas, kuris juos susieja. Bet kas gali matyti, kad šie adresai susiję. Keitimams iš ETH, DAI ir USDT taikomas 0,5 procento Zerion mokestis, įrašytas į tą viešą nurodymą, todėl bet kas gali matyti, kurie keitimai atlikti su Zerion. Jei keitimo nepavyksta užbaigti, keitimo tinklas grąžina jūsų lėšas į adresą, iš kurio mokėjote, atskaičiavęs savo tinklo mokestį. Keitimo tinklas praeityje yra sustabdęs keitimus ir praradęs lėšų; keiskite tik tiek, kiek galite sau leisti palaukti.</string>
 	<string name="eth_swap_enable">Perskaičiau. Įjungti keitimus.</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">Įveskite tinkamą mazgo adresą.</string>
 	<string name="eth_swap_saved">Keitimų nustatymai išsaugoti.</string>
 	<string name="eth_swap_review_title">Peržiūrėti keitimą</string>
-	<string name="eth_swap_review_expected">Numatoma gauti</string>
-	<string name="eth_swap_review_minimum">Mažiausiai, įvertinus kainos nuokrypį</string>
 	<string name="eth_swap_review_fee_liquidity">Likvidumo mokestis</string>
 	<string name="eth_swap_review_fee_outbound">Išmokėjimo mokestis</string>
 	<string name="eth_swap_review_fee_zerion">Zerion mokestis</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">Tinklo mokesčio riba, visi žingsniai</string>
 	<string name="eth_swap_review_route">Maršrutas</string>
 	<string name="eth_swap_review_route_pools">Fondai %1$s ir %2$s keitimo tinkle</string>
-	<string name="eth_swap_review_time">Numatomas laikas</string>
 	<string name="eth_swap_review_expiry">Kaina galioja iki</string>
 	<string name="eth_swap_review_countdown">Ši peržiūra užsidarys po %1$s.</string>
 	<string name="eth_swap_review_to_address">Gaunantis adresas</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">Kaina nustojo galioti, kol dar nepatvirtinote. Gaukite naują kainą.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Keisti</string>
-	<string name="eth_swap_result_track">Sekite piniginės meniu skiltyje Keitimai.</string>
 	<string name="eth_swap_stage_prepared">Ruošiama</string>
 	<string name="eth_swap_stage_not_sent">Neišsiųsta</string>
 	<string name="eth_swap_stage_sent">Įnešimas išsiųstas</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s, tarifas %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Įnešimas sumoka bent tokį mokesčio tarifą, kokio prašo keitimo tinklas. Vėliau jo negalima pagreitinti ar pakeisti, todėl jis gali patekti tik šiuo įnešimo adresu.</string>
 	<string name="eth_swap_bitcoin_password">Įveskite šios Bitcoin piniginės slaptažodį, kad būtų sukurtas naujas adresas keitimui gauti.</string>
-	<string name="eth_swap_bitcoin_sent">Keitimo įnešimas išsiųstas. Sekite jį gaunančios Ethereum piniginės skiltyje Keitimai.</string>
 	<string name="eth_delete_hidden_unknown">Paslėptame žetone dar gali būti lėšų. Jo likučio nepavyko patikrinti.</string>
 	<string name="eth_tokens_manage">Tvarkyti žetonus</string>
 	<string name="eth_tokens_intro">Paslėptas žetonas šioje piniginėje nerodomas, neskaičiuojamas ir nesiūlomas, o jo likutis ir gaunami mokėjimai netikrinami. Jo mokėjimai, kurie dar nepateko į bloką, ir jo keitimai toliau stebimi, o ankstesni jo mokėjimai lieka istorijoje.</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">Filtruoti pagal pavadinimą arba tinklą</string>
 	<string name="eth_swap_asset_none">Nėra atitinkančio turto.</string>
 	<string name="eth_swap_assets_loading">Turto sąrašas skaitomas iš dviejų šaltinių.</string>
-	<string name="eth_swap_assets_ready">Turtas, kurį galima gauti: %1$d</string>
-	<string name="eth_swap_assets_failed">Turto sąrašo nuskaityti nepavyko. Uždarykite šį ekraną ir vėl jį atidarykite, kad pabandytumėte dar kartą.</string>
 	<string name="eth_swap_where_outside">Kitas adresas</string>
 	<string name="eth_swap_no_wallet_shows">Nė viena piniginė čia nerodo šio žetono. Įjunkite jį piniginėje arba naudokite kitą adresą.</string>
 	<string name="eth_swap_address_hint">Gaunantis adresas tinkle %1$s</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">Zerion negali patikrinti, kam priklauso šis adresas. Į jį išmokėtų lėšų susigrąžinti negalima.</string>
 	<string name="eth_swap_scan_not_address">Šiame kode nėra %1$s adreso.</string>
 	<string name="eth_swap_scan_needs_tag">Šis kodas prašo memo arba žymos (tag). Keitimas jos pridėti negali, todėl niekas nebuvo įrašyta.</string>
-	<string name="eth_swap_kept_in_wallet">Rodoma skiltyje Keitimai piniginėje: %1$s</string>
 	<string name="eth_swap_choose_keeper">Kurioje piniginėje rodyti šį keitimą?</string>
 	<string name="eth_swap_review_to_outside">Gaunantis adresas, įvestas jūsų</string>
 	<string name="eth_swap_review_outside_warning">Šį adresą įvedėte jūs, ir Zerion negali patikrinti, kas turi jo raktus. Kai keitimas bus į jį išmokėtas, lėšų susigrąžinti nebus galima. Naudokite piniginės, kurios raktus turite jūs, adresą. Į biržų įnešimo adresus ir adresus, kuriems reikia memo arba žymos (tag), lėšos gali būti neįskaitytos.</string>
 	<string name="eth_swap_review_route_pool">Fondas %1$s keitimo tinkle</string>
 	<string name="eth_swap_stage_paid_out">Išsiųsta keitimo tinklo</string>
 	<string name="eth_swap_error_destination_network">Šis adresas priklauso keitimo tinklui. Naudokite piniginės, kurios raktus turite jūs, adresą.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Keitimo įnešimas išsiųstas. Sekite jį skiltyje Keitimai Ethereum piniginėje %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Keitimo nurodymas šiam turtui ir adresui per ilgas. Niekas nebuvo išsiųsta. Keitime iš Bitcoin telpa ne daugiau kaip 80 simbolių, todėl trumpesnis tos pačios piniginės adresas gali tilpti.</string>
 	<string name="eth_swap_error_refused">Keitimo tinklas atmetė šią užklausą. Niekas nebuvo išsiųsta.</string>
 	<string name="eth_swap_error_destination_contract">Šis adresas yra išmanioji sutartis, o ne piniginė. Keitimo tinklas gali neįskaityti išmokos į jį. Naudokite piniginės, kurios raktus turite jūs, adresą.</string>
 	<string name="eth_swap_review_contract_note">Zerion nepavyko patikrinti, ar šis adresas yra išmanioji sutartis. Išmoka į išmaniosios sutarties adresą gali būti neįskaityta.</string>
 	<string name="eth_swap_review_fee_none">Šiam keitimui nėra</string>
-	<string name="eth_swap_need_ethereum_wallet">Keitimas iš Bitcoin rodomas Ethereum piniginės skiltyje Keitimai, o čia nė viena neatidaryta. Pridėkite Ethereum piniginę arba atidarykite savo Ethereum pinigines, jei jos užrakintos, tada grįžkite keisti.</string>
 	<string name="eth_swap_paste_not_address">Nukopijuotame tekste nėra %1$s adreso.</string>
 	<string name="eth_swap_paste_needs_tag">Nukopijuotas tekstas prašo memo arba žymos (tag). Keitimas jos pridėti negali, todėl niekas nebuvo įrašyta.</string>
 	<string name="eth_swf_options">Keitimo parinktys</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">Pasirinkti gavėją</string>
 	<string name="eth_swf_to_wallet">Į piniginę: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Atidaryti mano Bitcoin pinigines</string>
-	<string name="eth_swf_tolerance_line">Kainos nuokrypis: %1$s</string>
 	<string name="eth_swf_review">Peržiūrėti keitimą</string>
 	<string name="eth_swf_wallets_pin">%1$s piniginių PIN kodas</string>
 	<string name="eth_swf_wallets_password">%1$s piniginių slaptažodis</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">Neteisingas piniginės %1$s slaptažodis.</string>
 	<string name="eth_swf_amount_paid">Sumokėta suma</string>
 	<string name="eth_swf_amount">Suma</string>
-	<string name="eth_swf_pays_out">Išmokama</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Įrašyti %1$d%% sumos, kurią galite išleisti</string>
 	<string name="amt_max_desc">Įrašyti didžiausią galimą siųsti sumą</string>

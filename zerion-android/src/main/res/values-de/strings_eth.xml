@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
 	<string name="eth_swap_same_asset">Wähle ein anderes Asset zum Empfangen.</string>
 	<string name="eth_swap_settings">Tausch-Einstellungen</string>
-	<string name="eth_swap_history">Tauschvorgänge</string>
 	<string name="eth_swap_history_empty">Noch keine Tauschvorgänge.</string>
 	<string name="eth_swap_refresh">Status prüfen</string>
-	<string name="eth_swap_record_line">%1$s zu %2$s</string>
 	<string name="eth_swap_notice_title">Über das Tauschen</string>
 	<string name="eth_swap_notice_network">Tauschvorgänge laufen über ein öffentliches Tauschnetzwerk. Dein Telefon fragt über Tor zwei seiner Knoten nach einem Preis und sendet das Guthaben selbst; Zerion verwahrt es nie. Der Tausch bleibt für immer öffentlich in der Blockchain: die Adresse, von der du zahlst, die Adresse, die empfängt, die Beträge und die Anweisung, die sie verknüpft. Jeder kann sehen, dass diese Adressen zusammengehören. Tauschvorgänge aus ETH, DAI und USDT enthalten eine Zerion-Gebühr von 0,5 Prozent, die in dieser öffentlichen Anweisung steht, sodass jeder sehen kann, welche Tauschvorgänge mit Zerion gemacht wurden. Kann der Tausch nicht abgeschlossen werden, gibt das Tauschnetzwerk dein Guthaben an die Adresse zurück, von der du gezahlt hast, abzüglich seiner Netzwerkgebühr. Das Tauschnetzwerk hat in der Vergangenheit Tauschvorgänge pausiert und Guthaben verloren; tausche nur so viel, wie du dir leisten kannst, darauf zu warten.</string>
 	<string name="eth_swap_enable">Ich habe das gelesen. Tauschen einschalten.</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">Gib eine gültige Knotenadresse ein.</string>
 	<string name="eth_swap_saved">Tausch-Einstellungen gespeichert.</string>
 	<string name="eth_swap_review_title">Tausch prüfen</string>
-	<string name="eth_swap_review_expected">Voraussichtlich erhalten</string>
-	<string name="eth_swap_review_minimum">Minimum nach Preistoleranz</string>
 	<string name="eth_swap_review_fee_liquidity">Liquiditätsgebühr</string>
 	<string name="eth_swap_review_fee_outbound">Auszahlungsgebühr</string>
 	<string name="eth_swap_review_fee_zerion">Zerion-Gebühr</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">Obergrenze der Netzwerkgebühr, alle Schritte</string>
 	<string name="eth_swap_review_route">Route</string>
 	<string name="eth_swap_review_route_pools">Pools %1$s und %2$s im Tauschnetzwerk</string>
-	<string name="eth_swap_review_time">Geschätzte Dauer</string>
 	<string name="eth_swap_review_expiry">Preis gültig bis</string>
 	<string name="eth_swap_review_countdown">Diese Prüfung schließt in %1$s.</string>
 	<string name="eth_swap_review_to_address">Empfangsadresse</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">Der Preis ist abgelaufen, bevor du bestätigt hast. Hol einen neuen Preis.</string>
 	<string name="eth_swap_percent">%1$s %%</string>
 	<string name="eth_swap_confirm">Tauschen</string>
-	<string name="eth_swap_result_track">Verfolge ihn unter Tauschvorgänge im Wallet-Menü.</string>
 	<string name="eth_swap_stage_prepared">Wird vorbereitet</string>
 	<string name="eth_swap_stage_not_sent">Nicht gesendet</string>
 	<string name="eth_swap_stage_sent">Einzahlung gesendet</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s bei %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Die Einzahlung zahlt mindestens die Gebührenrate, die das Tauschnetzwerk verlangt. Sie kann später weder beschleunigt noch ersetzt werden und kann daher nur bei dieser Einzahlungsadresse ankommen.</string>
 	<string name="eth_swap_bitcoin_password">Gib das Passwort dieser Bitcoin-Wallet ein, um eine neue Adresse zu erzeugen, die den Tausch empfängt.</string>
-	<string name="eth_swap_bitcoin_sent">Tauscheinzahlung gesendet. Verfolge sie unter Tauschvorgänge in der Ethereum-Wallet, die empfängt.</string>
 	<string name="eth_delete_hidden_unknown">Ein ausgeblendeter Token kann noch Guthaben enthalten. Es konnte nicht geprüft werden.</string>
 	<string name="eth_tokens_manage">Token verwalten</string>
 	<string name="eth_tokens_intro">Ein ausgeblendeter Token wird in dieser Wallet nicht angezeigt, nicht mitgezählt und nicht angeboten, und sein Guthaben und seine eingehenden Zahlungen werden nicht geprüft. Seine Zahlungen, die noch in keinem Block sind, und seine Tauschvorgänge werden weiter verfolgt, und seine früheren Zahlungen bleiben im Verlauf.</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">Nach Name oder Netzwerk filtern</string>
 	<string name="eth_swap_asset_none">Kein passendes Asset.</string>
 	<string name="eth_swap_assets_loading">Die Liste der Assets wird aus zwei Quellen gelesen.</string>
-	<string name="eth_swap_assets_ready">Assets, die empfangen werden können: %1$d</string>
-	<string name="eth_swap_assets_failed">Die Liste der Assets konnte nicht gelesen werden. Schließe diesen Bildschirm und öffne ihn erneut, um es noch einmal zu versuchen.</string>
 	<string name="eth_swap_where_outside">Andere Adresse</string>
 	<string name="eth_swap_no_wallet_shows">Keine Wallet hier zeigt diesen Token an. Schalte ihn in einer Wallet ein oder verwende eine andere Adresse.</string>
 	<string name="eth_swap_address_hint">Empfangsadresse auf %1$s</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">Zerion kann nicht prüfen, wem diese Adresse gehört. Eine Auszahlung dorthin kann nicht zurückgeholt werden.</string>
 	<string name="eth_swap_scan_not_address">Dieser Code enthält keine %1$s-Adresse.</string>
 	<string name="eth_swap_scan_needs_tag">Dieser Code verlangt ein Memo oder einen Tag. Ein Tausch kann das nicht hinzufügen, daher wurde nichts ausgefüllt.</string>
-	<string name="eth_swap_kept_in_wallet">Unter Tauschvorgänge aufgeführt in Wallet: %1$s</string>
 	<string name="eth_swap_choose_keeper">In welcher Wallet soll dieser Tausch aufgeführt werden?</string>
 	<string name="eth_swap_review_to_outside">Empfangsadresse, von dir eingegeben</string>
 	<string name="eth_swap_review_outside_warning">Du hast diese Adresse selbst eingegeben, und Zerion kann nicht prüfen, wer ihre Schlüssel hält. Sobald der Tausch dorthin ausgezahlt ist, kann das Guthaben nicht zurückgeholt werden. Verwende eine Adresse einer Wallet, deren Schlüssel du hältst. Einzahlungsadressen von Börsen und Adressen, die ein Memo oder einen Tag brauchen, werden möglicherweise nicht gutgeschrieben.</string>
 	<string name="eth_swap_review_route_pool">Pool %1$s im Tauschnetzwerk</string>
 	<string name="eth_swap_stage_paid_out">Vom Tauschnetzwerk ausgezahlt</string>
 	<string name="eth_swap_error_destination_network">Diese Adresse gehört zum Tauschnetzwerk. Verwende eine Adresse einer Wallet, deren Schlüssel du hältst.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Tauscheinzahlung gesendet. Verfolge sie unter Tauschvorgänge in der Ethereum-Wallet %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Die Tauschanweisung ist für dieses Asset und diese Adresse zu lang. Es wurde nichts gesendet. Ein Tausch von Bitcoin fasst höchstens 80 Zeichen, daher passt vielleicht eine kürzere Adresse derselben Wallet.</string>
 	<string name="eth_swap_error_refused">Das Tauschnetzwerk hat diese Anfrage abgelehnt. Es wurde nichts gesendet.</string>
 	<string name="eth_swap_error_destination_contract">Diese Adresse ist ein Smart Contract, keine Wallet. Das Tauschnetzwerk schreibt eine Auszahlung dorthin möglicherweise nicht gut. Verwende eine Adresse einer Wallet, deren Schlüssel du hältst.</string>
 	<string name="eth_swap_review_contract_note">Zerion konnte nicht prüfen, ob diese Adresse ein Smart Contract ist. Eine Auszahlung an die Adresse eines Smart Contracts wird möglicherweise nicht gutgeschrieben.</string>
 	<string name="eth_swap_review_fee_none">Keine bei diesem Tausch</string>
-	<string name="eth_swap_need_ethereum_wallet">Ein Tausch von Bitcoin wird unter Tauschvorgänge in einer Ethereum-Wallet aufgeführt, und hier ist keine geöffnet. Füge eine Ethereum-Wallet hinzu oder öffne deine Ethereum-Wallets, falls sie gesperrt sind, und komm dann zum Tauschen zurück.</string>
 	<string name="eth_swap_paste_not_address">Der kopierte Text enthält keine %1$s-Adresse.</string>
 	<string name="eth_swap_paste_needs_tag">Der kopierte Text verlangt ein Memo oder einen Tag. Ein Tausch kann das nicht hinzufügen, daher wurde nichts ausgefüllt.</string>
 	<string name="eth_swf_options">Tausch-Optionen</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">Empfänger wählen</string>
 	<string name="eth_swf_to_wallet">An Wallet: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Meine Bitcoin-Wallets öffnen</string>
-	<string name="eth_swf_tolerance_line">Preistoleranz: %1$s</string>
 	<string name="eth_swf_review">Tausch prüfen</string>
 	<string name="eth_swf_wallets_pin">PIN der %1$s-Wallets</string>
 	<string name="eth_swf_wallets_password">Passwort der %1$s-Wallets</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">Falsches Passwort der Wallet %1$s.</string>
 	<string name="eth_swf_amount_paid">Bezahlter Betrag</string>
 	<string name="eth_swf_amount">Betrag</string>
-	<string name="eth_swf_pays_out">Auszahlung in</string>
 	<string name="amt_percent">%1$d %%</string>
 	<string name="amt_percent_desc">%1$d %% von dem eintragen, was du ausgeben kannst</string>
 	<string name="amt_max_desc">Den höchsten sendbaren Betrag eintragen</string>

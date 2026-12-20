@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Velg en annen eiendel å motta.</string>
 	<string name="eth_swap_settings">Innstillinger for bytte</string>
-	<string name="eth_swap_history">Bytter</string>
 	<string name="eth_swap_history_empty">Ingen bytter ennå.</string>
 	<string name="eth_swap_refresh">Sjekk status</string>
-	<string name="eth_swap_record_line">%1$s til %2$s</string>
 	<string name="eth_swap_notice_title">Om bytter</string>
 	<string name="eth_swap_notice_network">Bytter går gjennom et offentlig byttenettverk. Telefonen din spør to av nodene dets om en pris over Tor og sender midlene selv; Zerion holder dem aldri. Byttet er offentlig i blokkjeden for alltid: adressen du betaler fra, adressen som mottar, beløpene og instruksjonen som knytter dem sammen. Hvem som helst kan se at disse adressene hører sammen. Bytter fra ETH, DAI og USDT har et Zerion-gebyr på 0,5 prosent, skrevet inn i den offentlige instruksjonen, så hvem som helst kan se hvilke bytter som ble gjort med Zerion. Hvis byttet ikke kan fullføres, sender byttenettverket midlene dine tilbake til adressen du betalte fra, minus sitt nettverksgebyr. Byttenettverket har tidligere satt bytter på pause og mistet midler; bytt bare det du har råd til å vente på.</string>
 	<string name="eth_swap_enable">Jeg har lest dette. Slå på bytter.</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">Skriv inn en gyldig nodeadresse.</string>
 	<string name="eth_swap_saved">Innstillingene for bytte er lagret.</string>
 	<string name="eth_swap_review_title">Gjennomgå byttet</string>
-	<string name="eth_swap_review_expected">Forventet å motta</string>
-	<string name="eth_swap_review_minimum">Minimum etter pristoleranse</string>
 	<string name="eth_swap_review_fee_liquidity">Likviditetsgebyr</string>
 	<string name="eth_swap_review_fee_outbound">Utbetalingsgebyr</string>
 	<string name="eth_swap_review_fee_zerion">Zerion-gebyr</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">Tak for nettverksgebyr, alle trinn</string>
 	<string name="eth_swap_review_route">Rute</string>
 	<string name="eth_swap_review_route_pools">Poolene %1$s og %2$s i byttenettverket</string>
-	<string name="eth_swap_review_time">Beregnet tid</string>
 	<string name="eth_swap_review_expiry">Prisen gjelder til</string>
 	<string name="eth_swap_review_countdown">Denne gjennomgangen lukkes om %1$s.</string>
 	<string name="eth_swap_review_to_address">Mottakeradresse</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">Prisen gikk ut før du bekreftet. Hent en ny pris.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Bytt</string>
-	<string name="eth_swap_result_track">Følg det under Bytter i lommebokmenyen.</string>
 	<string name="eth_swap_stage_prepared">Forbereder</string>
 	<string name="eth_swap_stage_not_sent">Ikke sendt</string>
 	<string name="eth_swap_stage_sent">Innskudd sendt</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s med %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Innskuddet betaler minst gebyrsatsen byttenettverket ber om. Det kan ikke fremskyndes eller erstattes senere, så det kan bare nå denne innskuddsadressen.</string>
 	<string name="eth_swap_bitcoin_password">Skriv inn passordet for denne Bitcoin-lommeboken for å lage en ny adresse som mottar byttet.</string>
-	<string name="eth_swap_bitcoin_sent">Innskudd for byttet sendt. Følg det under Bytter i Ethereum-lommeboken som mottar.</string>
 	<string name="eth_delete_hidden_unknown">Et skjult token kan fortsatt inneholde midler. Saldoen kunne ikke sjekkes.</string>
 	<string name="eth_tokens_manage">Administrer tokener</string>
 	<string name="eth_tokens_intro">Et skjult token blir ikke vist, telt eller tilbudt i denne lommeboken, og saldoen og de innkommende betalingene blir ikke sjekket. Tokenets betalinger som ikke er i en blokk ennå, og tokenets bytter blir fortsatt fulgt, og tidligere betalinger blir værende i historikken.</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">Filtrer på navn eller nettverk</string>
 	<string name="eth_swap_asset_none">Ingen eiendeler samsvarer.</string>
 	<string name="eth_swap_assets_loading">Leser listen over eiendeler fra to kilder.</string>
-	<string name="eth_swap_assets_ready">Eiendeler som kan mottas: %1$d</string>
-	<string name="eth_swap_assets_failed">Listen over eiendeler kunne ikke leses. Lukk denne skjermen og åpne den igjen for å prøve en gang til.</string>
 	<string name="eth_swap_where_outside">En annen adresse</string>
 	<string name="eth_swap_no_wallet_shows">Ingen lommebok her viser dette tokenet. Slå det på i en lommebok, eller bruk en annen adresse.</string>
 	<string name="eth_swap_address_hint">Mottakeradresse på %1$s</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">Zerion kan ikke kontrollere hvem som har denne adressen. En utbetaling til den kan ikke hentes tilbake.</string>
 	<string name="eth_swap_scan_not_address">Denne koden inneholder ikke en %1$s-adresse.</string>
 	<string name="eth_swap_scan_needs_tag">Denne koden ber om et memo eller en tag. Et bytte kan ikke legge til det, så ingenting ble fylt inn.</string>
-	<string name="eth_swap_kept_in_wallet">Står under Bytter i lommeboken: %1$s</string>
 	<string name="eth_swap_choose_keeper">Hvilken lommebok skal dette byttet stå i?</string>
 	<string name="eth_swap_review_to_outside">Mottakeradresse, skrevet inn av deg</string>
 	<string name="eth_swap_review_outside_warning">Du skrev inn denne adressen selv, og Zerion kan ikke kontrollere hvem som har nøklene til den. Når byttet er utbetalt til den, kan midlene ikke hentes tilbake. Bruk en adresse fra en lommebok du selv har nøklene til. Innskuddsadresser hos børser og adresser som trenger et memo eller en tag, blir kanskje ikke godskrevet.</string>
 	<string name="eth_swap_review_route_pool">Poolen %1$s i byttenettverket</string>
 	<string name="eth_swap_stage_paid_out">Sendt ut av byttenettverket</string>
 	<string name="eth_swap_error_destination_network">Denne adressen tilhører byttenettverket. Bruk en adresse fra en lommebok du selv har nøklene til.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Innskudd for byttet sendt. Følg det under Bytter i Ethereum-lommeboken %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Bytteinstruksjonen er for lang for denne eiendelen og adressen. Ingenting ble sendt. Et bytte fra Bitcoin rommer høyst 80 tegn, så en kortere adresse fra samme lommebok kan passe.</string>
 	<string name="eth_swap_error_refused">Byttenettverket avviste denne forespørselen. Ingenting ble sendt.</string>
 	<string name="eth_swap_error_destination_contract">Denne adressen er en smartkontrakt, ikke en lommebok. Byttenettverket godskriver kanskje ikke en utbetaling til den. Bruk en adresse fra en lommebok du selv har nøklene til.</string>
 	<string name="eth_swap_review_contract_note">Zerion kunne ikke kontrollere om denne adressen er en smartkontrakt. En utbetaling til en smartkontraktadresse blir kanskje ikke godskrevet.</string>
 	<string name="eth_swap_review_fee_none">Ingen på dette byttet</string>
-	<string name="eth_swap_need_ethereum_wallet">Et bytte fra Bitcoin står under Bytter i en Ethereum-lommebok, og ingen er åpen her. Legg til en Ethereum-lommebok, eller åpne Ethereum-lommebøkene dine hvis de er låst, og kom så tilbake for å bytte.</string>
 	<string name="eth_swap_paste_not_address">Den kopierte teksten inneholder ikke en %1$s-adresse.</string>
 	<string name="eth_swap_paste_needs_tag">Den kopierte teksten ber om et memo eller en tag. Et bytte kan ikke legge til det, så ingenting ble fylt inn.</string>
 	<string name="eth_swf_options">Alternativer for bytte</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">Velg mottaker</string>
 	<string name="eth_swf_to_wallet">Til lommebok: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Åpne Bitcoin-lommebøkene mine</string>
-	<string name="eth_swf_tolerance_line">Pristoleranse: %1$s</string>
 	<string name="eth_swf_review">Gjennomgå byttet</string>
 	<string name="eth_swf_wallets_pin">PIN-kode for %1$s-lommebøkene</string>
 	<string name="eth_swf_wallets_password">Passord for %1$s-lommebøkene</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">Feil passord for lommeboken %1$s.</string>
 	<string name="eth_swf_amount_paid">Betalt beløp</string>
 	<string name="eth_swf_amount">Beløp</string>
-	<string name="eth_swf_pays_out">Utbetales i</string>
 	<string name="amt_percent">%1$d %%</string>
 	<string name="amt_percent_desc">Fyll inn %1$d %% av det du kan bruke</string>
 	<string name="amt_max_desc">Fyll inn det mest du kan sende</string>

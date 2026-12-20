@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Escueyi un activu distintu pa recibir.</string>
 	<string name="eth_swap_settings">Configuración d\'intercambios</string>
-	<string name="eth_swap_history">Intercambios</string>
 	<string name="eth_swap_history_empty">Entá nun hai intercambios.</string>
 	<string name="eth_swap_refresh">Comprobar l\'estáu</string>
-	<string name="eth_swap_record_line">%1$s a %2$s</string>
 	<string name="eth_swap_notice_title">Sobre los intercambios</string>
 	<string name="eth_swap_notice_network">Los intercambios pasen per una rede d\'intercambiu pública. El to teléfonu pide un preciu a dos de los sos nodos per Tor y unvia los fondos él mesmu; Zerion enxamás los guarda. L\'intercambiu queda públicu na cadena de bloques pa siempre: la direición dende la que pagues, la direición que recibe, les cantidaes y la instrucción que les xune. Cualquiera pue ver qu\'eses direiciones van xuntes. Los intercambios dende ETH, DAI y USDT lleven una comisión de Zerion del 0,5 per cientu, escrita nesa instrucción pública, asina que cualquiera pue ver qué intercambios se fixeron con Zerion. Si l\'intercambiu nun pue acabar, la rede d\'intercambiu devuelve los tos fondos a la direición dende la que pagasti, menos la so comisión de la rede. La rede d\'intercambiu yá posó intercambios y perdió fondos nel pasáu; intercambia namás lo que puedas permitite esperar.</string>
 	<string name="eth_swap_enable">Lleílo. Activar los intercambios.</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">Introduz una direición de nodu válida.</string>
 	<string name="eth_swap_saved">Guardóse la configuración d\'intercambios.</string>
 	<string name="eth_swap_review_title">Revisar l\'intercambiu</string>
-	<string name="eth_swap_review_expected">Cantidá esperada</string>
-	<string name="eth_swap_review_minimum">Mínimu dempués de la tolerancia de preciu</string>
 	<string name="eth_swap_review_fee_liquidity">Comisión de lliquidez</string>
 	<string name="eth_swap_review_fee_outbound">Comisión de salida</string>
 	<string name="eth_swap_review_fee_zerion">Comisión de Zerion</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">Llímite de comisión de la rede, tolos pasos</string>
 	<string name="eth_swap_review_route">Ruta</string>
 	<string name="eth_swap_review_route_pools">Reserves %1$s y %2$s na rede d\'intercambiu</string>
-	<string name="eth_swap_review_time">Tiempu estimáu</string>
 	<string name="eth_swap_review_expiry">Preciu válidu hasta</string>
 	<string name="eth_swap_review_countdown">Esta revisión zárrase en %1$s.</string>
 	<string name="eth_swap_review_to_address">Direición que recibe</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">El preciu caducó enantes de que confirmares. Consigui un preciu nuevu.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Intercambiar</string>
-	<string name="eth_swap_result_track">Siguilu n\'Intercambios, nel menú de la cartera.</string>
 	<string name="eth_swap_stage_prepared">Preparando</string>
 	<string name="eth_swap_stage_not_sent">Nun s\'unvió</string>
 	<string name="eth_swap_stage_sent">Depósitu unviáu</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s a %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">El depósitu paga polo menos la tasa de comisión que pide la rede d\'intercambiu. Nun se pue acelerar nin sustituyir más sero, polo que namás pue llegar a esta direición de depósitu.</string>
 	<string name="eth_swap_bitcoin_password">Introduz la contraseña d\'esta cartera de Bitcoin pa crear una direición nueva que reciba l\'intercambiu.</string>
-	<string name="eth_swap_bitcoin_sent">Depósitu d\'intercambiu unviáu. Síguilu n\'Intercambios, na cartera d\'Ethereum que lu recibe.</string>
 	<string name="eth_delete_hidden_unknown">Una ficha anubría entá pue tener fondos. Nun se pudo comprobar el so saldu.</string>
 	<string name="eth_tokens_manage">Xestionar fiches</string>
 	<string name="eth_tokens_intro">Una ficha anubría nun s\'amuesa, nun se cuenta nin s\'ufre nesta cartera, y el so saldu y los sos pagos entrantes nun se comprueben. Los sos pagos que entá nun tán en dengún bloque y los sos intercambios siguen controlándose, y los sos pagos anteriores queden nel historial.</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">Peñerar por nome o rede</string>
 	<string name="eth_swap_asset_none">Nun concuaya dengún activu.</string>
 	<string name="eth_swap_assets_loading">Lleendo la llista d\'activos de dos fontes.</string>
-	<string name="eth_swap_assets_ready">Activos que se puen recibir: %1$d</string>
-	<string name="eth_swap_assets_failed">Nun se pudo lleer la llista d\'activos. Zarra esta pantalla y volvi abrila pa tentalo otra vegada.</string>
 	<string name="eth_swap_where_outside">Otra direición</string>
 	<string name="eth_swap_no_wallet_shows">Denguna cartera d\'equí amuesa esta ficha. Actívala nuna cartera o usa otra direición.</string>
 	<string name="eth_swap_address_hint">Direición que recibe en %1$s</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">Zerion nun pue comprobar quién tien esta direición. Un pagu fechu a ella nun se pue recuperar.</string>
 	<string name="eth_swap_scan_not_address">Esti códigu nun contién una direición de la rede %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">Esti códigu pide un memo o una etiqueta. Un intercambiu nun pue amestalos, asina que nun se rellenó nada.</string>
-	<string name="eth_swap_kept_in_wallet">Apaez n\'Intercambios, na cartera: %1$s</string>
 	<string name="eth_swap_choose_keeper">¿En qué cartera tien d\'apaecer esti intercambiu?</string>
 	<string name="eth_swap_review_to_outside">Direición que recibe, introducida por ti</string>
 	<string name="eth_swap_review_outside_warning">Introduxisti tu esta direición y Zerion nun pue comprobar quién tien les sos claves. Una vegada que l\'intercambiu se pague a ella, los fondos nun se puen recuperar. Usa una direición d\'una cartera de la que tengas les claves. Ye posible que los fondos nun s\'abonen nes direiciones de depósitu de cases de cambiu nin nes direiciones que precisen un memo o una etiqueta.</string>
 	<string name="eth_swap_review_route_pool">Reserva %1$s na rede d\'intercambiu</string>
 	<string name="eth_swap_stage_paid_out">Unviáu pola rede d\'intercambiu</string>
 	<string name="eth_swap_error_destination_network">Esta direición ye de la rede d\'intercambiu. Usa una direición d\'una cartera de la que tengas les claves.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Depósitu d\'intercambiu unviáu. Síguilu n\'Intercambios, na cartera d\'Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">La instrucción d\'intercambiu ye demasiao llarga pa esti activu y esta direición. Nun s\'unvió nada. Un intercambiu dende Bitcoin almite como muncho 80 caráuteres, asina que pue valir una direición más curtia de la mesma cartera.</string>
 	<string name="eth_swap_error_refused">La rede d\'intercambiu refugó esta solicitú. Nun s\'unvió nada.</string>
 	<string name="eth_swap_error_destination_contract">Esta direición ye un contratu intelixente, non una cartera. Ye posible que la rede d\'intercambiu nun abone un pagu fechu a ella. Usa una direición d\'una cartera de la que tengas les claves.</string>
 	<string name="eth_swap_review_contract_note">Zerion nun pudo comprobar si esta direición ye un contratu intelixente. Ye posible que nun s\'abone un pagu a la direición d\'un contratu intelixente.</string>
 	<string name="eth_swap_review_fee_none">Denguna nesti intercambiu</string>
-	<string name="eth_swap_need_ethereum_wallet">Un intercambiu dende Bitcoin apaez n\'Intercambios, nuna cartera d\'Ethereum, y equí nun hai denguna abierta. Amiesta una cartera d\'Ethereum, o abri les tos carteres d\'Ethereum si tán bloquiaes, y depués vuelvi pa intercambiar.</string>
 	<string name="eth_swap_paste_not_address">El testu copiáu nun contién una direición de la rede %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">El testu copiáu pide un memo o una etiqueta. Un intercambiu nun pue amestalos, asina que nun se rellenó nada.</string>
 	<string name="eth_swf_options">Opciones d\'intercambiu</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">Escoyer destinatariu</string>
 	<string name="eth_swf_to_wallet">A la cartera: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Abrir les mios carteres de Bitcoin</string>
-	<string name="eth_swf_tolerance_line">Tolerancia de preciu: %1$s</string>
 	<string name="eth_swf_review">Revisar l\'intercambiu</string>
 	<string name="eth_swf_wallets_pin">PIN de les carteres de %1$s</string>
 	<string name="eth_swf_wallets_password">Contraseña de les carteres de %1$s</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">Contraseña de la cartera %1$s incorreuta.</string>
 	<string name="eth_swf_amount_paid">Cantidá pagada</string>
 	<string name="eth_swf_amount">Cantidá</string>
-	<string name="eth_swf_pays_out">Págase en</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Rellena el %1$d%% de lo que pues gastar</string>
 	<string name="amt_max_desc">Rellena lo máximo que pues unviar</string>

@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
 	<string name="eth_swap_same_asset">Choisissez un autre actif à recevoir.</string>
 	<string name="eth_swap_settings">Paramètres d\'échange</string>
-	<string name="eth_swap_history">Échanges</string>
 	<string name="eth_swap_history_empty">Aucun échange pour le moment.</string>
 	<string name="eth_swap_refresh">Vérifier l\'état</string>
-	<string name="eth_swap_record_line">%1$s vers %2$s</string>
 	<string name="eth_swap_notice_title">À propos des échanges</string>
 	<string name="eth_swap_notice_network">Les échanges passent par un réseau d\'échange public. Votre téléphone demande un prix à deux de ses nœuds via Tor et envoie les fonds lui-même ; Zerion ne les détient jamais. L\'échange reste public sur la blockchain pour toujours : l\'adresse depuis laquelle vous payez, l\'adresse qui reçoit, les montants et l\'instruction qui les lie. Tout le monde peut voir que ces adresses vont ensemble. Les échanges depuis ETH, DAI et USDT comportent des frais Zerion de 0,5 pour cent, inscrits dans cette instruction publique, si bien que tout le monde peut voir quels échanges ont été faits avec Zerion. Si l\'échange ne peut pas aboutir, le réseau d\'échange renvoie vos fonds à l\'adresse depuis laquelle vous avez payé, moins ses frais de réseau. Le réseau d\'échange a déjà suspendu des échanges et perdu des fonds par le passé ; n\'échangez que ce que vous pouvez vous permettre d\'attendre.</string>
 	<string name="eth_swap_enable">J\'ai lu ceci. Activer les échanges.</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">Saisissez une adresse de nœud valide.</string>
 	<string name="eth_swap_saved">Paramètres d\'échange enregistrés.</string>
 	<string name="eth_swap_review_title">Vérifier l\'échange</string>
-	<string name="eth_swap_review_expected">Montant prévu reçu</string>
-	<string name="eth_swap_review_minimum">Minimum après tolérance de prix</string>
 	<string name="eth_swap_review_fee_liquidity">Frais de liquidité</string>
 	<string name="eth_swap_review_fee_outbound">Frais de sortie</string>
 	<string name="eth_swap_review_fee_zerion">Frais Zerion</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">Plafond des frais de réseau, toutes les étapes</string>
 	<string name="eth_swap_review_route">Itinéraire</string>
 	<string name="eth_swap_review_route_pools">Pools %1$s et %2$s sur le réseau d\'échange</string>
-	<string name="eth_swap_review_time">Durée estimée</string>
 	<string name="eth_swap_review_expiry">Prix valable jusqu\'à</string>
 	<string name="eth_swap_review_countdown">Cette vérification se ferme dans %1$s.</string>
 	<string name="eth_swap_review_to_address">Adresse de réception</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">Le prix a expiré avant votre confirmation. Obtenez un nouveau prix.</string>
 	<string name="eth_swap_percent">%1$s %%</string>
 	<string name="eth_swap_confirm">Échanger</string>
-	<string name="eth_swap_result_track">Suivez-le dans Échanges, dans le menu du portefeuille.</string>
 	<string name="eth_swap_stage_prepared">Préparation</string>
 	<string name="eth_swap_stage_not_sent">Non envoyé</string>
 	<string name="eth_swap_stage_sent">Dépôt envoyé</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s à %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Le dépôt paie au moins le taux de frais demandé par le réseau d\'échange. Il ne pourra être ni accéléré ni remplacé plus tard, il ne peut donc arriver qu\'à cette adresse de dépôt.</string>
 	<string name="eth_swap_bitcoin_password">Saisissez le mot de passe de ce portefeuille Bitcoin pour créer une nouvelle adresse qui recevra l\'échange.</string>
-	<string name="eth_swap_bitcoin_sent">Dépôt d\'échange envoyé. Suivez-le dans Échanges, dans le portefeuille Ethereum qui reçoit.</string>
 	<string name="eth_delete_hidden_unknown">Un jeton masqué peut encore contenir des fonds. Son solde n\'a pas pu être vérifié.</string>
 	<string name="eth_tokens_manage">Gérer les jetons</string>
 	<string name="eth_tokens_intro">Un jeton masqué n\'est ni affiché, ni compté, ni proposé dans ce portefeuille, et son solde et ses paiements entrants ne sont pas vérifiés. Ses paiements pas encore dans un bloc et ses échanges sont toujours suivis, et ses paiements passés restent dans l\'historique.</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">Filtrer par nom ou réseau</string>
 	<string name="eth_swap_asset_none">Aucun actif ne correspond.</string>
 	<string name="eth_swap_assets_loading">Lecture de la liste des actifs depuis deux sources.</string>
-	<string name="eth_swap_assets_ready">Actifs pouvant être reçus : %1$d</string>
-	<string name="eth_swap_assets_failed">La liste des actifs n\'a pas pu être lue. Fermez cet écran et rouvrez-le pour réessayer.</string>
 	<string name="eth_swap_where_outside">Autre adresse</string>
 	<string name="eth_swap_no_wallet_shows">Aucun portefeuille ici n\'affiche ce jeton. Activez-le dans un portefeuille ou utilisez une autre adresse.</string>
 	<string name="eth_swap_address_hint">Adresse de réception sur %1$s</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">Zerion ne peut pas vérifier qui détient cette adresse. Un versement vers celle-ci ne peut pas être récupéré.</string>
 	<string name="eth_swap_scan_not_address">Ce code ne contient pas d\'adresse %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">Ce code demande un mémo ou un tag. Un échange ne peut pas en ajouter, donc rien n\'a été rempli.</string>
-	<string name="eth_swap_kept_in_wallet">Répertorié dans Échanges, dans le portefeuille : %1$s</string>
 	<string name="eth_swap_choose_keeper">Dans quel portefeuille répertorier cet échange ?</string>
 	<string name="eth_swap_review_to_outside">Adresse de réception, saisie par vous</string>
 	<string name="eth_swap_review_outside_warning">Vous avez saisi cette adresse vous-même et Zerion ne peut pas vérifier qui détient ses clés. Une fois l\'échange versé à cette adresse, les fonds ne peuvent pas être récupérés. Utilisez une adresse d\'un portefeuille dont vous détenez les clés. Les adresses de dépôt de plateformes d\'échange et les adresses qui nécessitent un mémo ou un tag peuvent ne pas être créditées.</string>
 	<string name="eth_swap_review_route_pool">Pool %1$s sur le réseau d\'échange</string>
 	<string name="eth_swap_stage_paid_out">Envoyé par le réseau d\'échange</string>
 	<string name="eth_swap_error_destination_network">Cette adresse appartient au réseau d\'échange. Utilisez une adresse d\'un portefeuille dont vous détenez les clés.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Dépôt d\'échange envoyé. Suivez-le dans Échanges, dans le portefeuille Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">L\'instruction d\'échange est trop longue pour cet actif et cette adresse. Rien n\'a été envoyé. Un échange depuis Bitcoin contient au maximum 80 caractères, une adresse plus courte du même portefeuille peut donc convenir.</string>
 	<string name="eth_swap_error_refused">Le réseau d\'échange a refusé cette demande. Rien n\'a été envoyé.</string>
 	<string name="eth_swap_error_destination_contract">Cette adresse est un contrat intelligent, pas un portefeuille. Le réseau d\'échange peut ne pas créditer un versement vers celle-ci. Utilisez une adresse d\'un portefeuille dont vous détenez les clés.</string>
 	<string name="eth_swap_review_contract_note">Zerion n\'a pas pu vérifier si cette adresse est un contrat intelligent. Un versement vers l\'adresse d\'un contrat intelligent peut ne pas être crédité.</string>
 	<string name="eth_swap_review_fee_none">Aucuns pour cet échange</string>
-	<string name="eth_swap_need_ethereum_wallet">Un échange depuis Bitcoin est répertorié dans Échanges, dans un portefeuille Ethereum, et aucun n\'est ouvert ici. Ajoutez un portefeuille Ethereum, ou ouvrez vos portefeuilles Ethereum s\'ils sont verrouillés, puis revenez pour échanger.</string>
 	<string name="eth_swap_paste_not_address">Le texte copié ne contient pas d\'adresse %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">Le texte copié demande un mémo ou un tag. Un échange ne peut pas en ajouter, donc rien n\'a été rempli.</string>
 	<string name="eth_swf_options">Options d\'échange</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">Choisir le destinataire</string>
 	<string name="eth_swf_to_wallet">Vers le portefeuille : %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Ouvrir mes portefeuilles Bitcoin</string>
-	<string name="eth_swf_tolerance_line">Tolérance de prix : %1$s</string>
 	<string name="eth_swf_review">Vérifier l\'échange</string>
 	<string name="eth_swf_wallets_pin">PIN des portefeuilles %1$s</string>
 	<string name="eth_swf_wallets_password">Mot de passe des portefeuilles %1$s</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">Mot de passe du portefeuille %1$s incorrect.</string>
 	<string name="eth_swf_amount_paid">Montant payé</string>
 	<string name="eth_swf_amount">Montant</string>
-	<string name="eth_swf_pays_out">Versé en</string>
 	<string name="amt_percent">%1$d %%</string>
 	<string name="amt_percent_desc">Saisir %1$d %% de ce que vous pouvez dépenser</string>
 	<string name="amt_max_desc">Saisir le maximum que vous pouvez envoyer</string>

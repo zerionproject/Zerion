@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
 	<string name="eth_swap_same_asset">Aukeratu jasotzeko beste aktibo bat.</string>
 	<string name="eth_swap_settings">Trukeen ezarpenak</string>
-	<string name="eth_swap_history">Trukeak</string>
 	<string name="eth_swap_history_empty">Oraindik ez dago trukerik.</string>
 	<string name="eth_swap_refresh">Egiaztatu egoera</string>
-	<string name="eth_swap_record_line">%1$s, %2$s bihurtuta</string>
 	<string name="eth_swap_notice_title">Trukeei buruz</string>
 	<string name="eth_swap_notice_network">Trukeak truke-sare publiko baten bidez egiten dira. Zure telefonoak sare horren bi nodori eskatzen die prezioa Tor bidez eta funtsak berak bidaltzen ditu; Zerionek ez ditu inoiz gordetzen. Trukea publikoa da blokekatean betiko: ordaintzeko erabiltzen duzun helbidea, jasotzen duen helbidea, zenbatekoak eta horiek lotzen dituen agindua. Edonork ikus dezake helbide horiek elkarrekin doazela. ETH, DAI eta USDT-tik egindako trukeek ehuneko 0,5eko Zerion komisioa dute, agindu publiko horretan idatzita, beraz edonork ikus dezake zein truke egin diren Zerionekin. Trukea ezin bada amaitu, truke-sareak zure funtsak ordaindu zenuen helbidera itzultzen ditu, bere sareko komisioa kenduta. Truke-sareak iraganean trukeak eten ditu eta funtsak galdu ditu; trukatu bakarrik itxaron dezakezun zenbatekoa.</string>
 	<string name="eth_swap_enable">Irakurri dut. Aktibatu trukeak.</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">Sartu nodo-helbide baliodun bat.</string>
 	<string name="eth_swap_saved">Trukeen ezarpenak gorde dira.</string>
 	<string name="eth_swap_review_title">Berrikusi trukea</string>
-	<string name="eth_swap_review_expected">Jasotzea aurreikusten da</string>
-	<string name="eth_swap_review_minimum">Gutxienekoa prezio-tolerantziaren ondoren</string>
 	<string name="eth_swap_review_fee_liquidity">Likidezia-komisioa</string>
 	<string name="eth_swap_review_fee_outbound">Irteera-komisioa</string>
 	<string name="eth_swap_review_fee_zerion">Zerion komisioa</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">Sareko komisioaren muga, urrats guztiak</string>
 	<string name="eth_swap_review_route">Ibilbidea</string>
 	<string name="eth_swap_review_route_pools">%1$s eta %2$s poolak truke-sarean</string>
-	<string name="eth_swap_review_time">Aurreikusitako denbora</string>
 	<string name="eth_swap_review_expiry">Prezioa baliozkoa noiz arte</string>
 	<string name="eth_swap_review_countdown">Berrikuspen hau %1$s barru itxiko da.</string>
 	<string name="eth_swap_review_to_address">Jasotzeko helbidea</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">Prezioa iraungi egin da berretsi aurretik. Lortu prezio berri bat.</string>
 	<string name="eth_swap_percent">%1$s %%</string>
 	<string name="eth_swap_confirm">Trukatu</string>
-	<string name="eth_swap_result_track">Jarraitu diruzorroaren menuko Trukeak atalean.</string>
 	<string name="eth_swap_stage_prepared">Prestatzen</string>
 	<string name="eth_swap_stage_not_sent">Bidali gabe</string>
 	<string name="eth_swap_stage_sent">Gordailua bidalita</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s, %2$s sat/vB-ko tasan</string>
 	<string name="eth_swap_review_btc_note">Gordailuak truke-sareak eskatzen duen komisio-tasa ordaintzen du gutxienez. Ezin da gero bizkortu edo ordeztu, beraz gordailu-helbide honetara bakarrik irits daiteke.</string>
 	<string name="eth_swap_bitcoin_password">Sartu Bitcoin diruzorro honen pasahitza trukea jasoko duen helbide berri bat sortzeko.</string>
-	<string name="eth_swap_bitcoin_sent">Truke-gordailua bidalita. Jarraitu Trukeak atalean, jasotzen duen Ethereum diruzorroan.</string>
 	<string name="eth_delete_hidden_unknown">Ezkutatutako token batek funtsak izan ditzake oraindik. Ezin izan da haren saldoa egiaztatu.</string>
 	<string name="eth_tokens_manage">Kudeatu tokenak</string>
 	<string name="eth_tokens_intro">Ezkutatutako token bat ez da diruzorro honetan erakusten, zenbatzen edo eskaintzen, eta haren saldoa eta sarrerako ordainketak ez dira egiaztatzen. Bloke batean oraindik ez dauden haren ordainketei eta haren trukeei jarraipena egiten zaie, eta haren lehengo ordainketak historian geratzen dira.</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">Iragazi izenaren edo sarearen arabera</string>
 	<string name="eth_swap_asset_none">Ez dago bat datorren aktiborik.</string>
 	<string name="eth_swap_assets_loading">Aktiboen zerrenda bi iturritatik irakurtzen.</string>
-	<string name="eth_swap_assets_ready">Jaso daitezkeen aktiboak: %1$d</string>
-	<string name="eth_swap_assets_failed">Ezin izan da aktiboen zerrenda irakurri. Itxi pantaila hau eta ireki berriro, beste behin saiatzeko.</string>
 	<string name="eth_swap_where_outside">Beste helbide bat</string>
 	<string name="eth_swap_no_wallet_shows">Hemengo diruzorro batek ere ez du token hau erakusten. Aktibatu diruzorro batean, edo erabili beste helbide bat.</string>
 	<string name="eth_swap_address_hint">Jasotzeko helbidea, %1$s sarean</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">Zerionek ezin du egiaztatu helbide hau noren esku dagoen. Helbide horretara egindako ordainketa ezin da berreskuratu.</string>
 	<string name="eth_swap_scan_not_address">Kode honek ez du %1$s helbiderik.</string>
 	<string name="eth_swap_scan_needs_tag">Kode honek memo edo etiketa bat eskatzen du. Truke batek ezin du halakorik gehitu, beraz ez da ezer bete.</string>
-	<string name="eth_swap_kept_in_wallet">Trukeak atalean ageri da, diruzorro honetan: %1$s</string>
 	<string name="eth_swap_choose_keeper">Zein diruzorrotan agertu behar du truke honek?</string>
 	<string name="eth_swap_review_to_outside">Jasotzeko helbidea, zuk sartua</string>
 	<string name="eth_swap_review_outside_warning">Helbide hau zuk zeuk sartu duzu, eta Zerionek ezin du egiaztatu haren gakoak noren esku dauden. Trukea helbide horretara ordaindu ondoren, funtsak ezin dira berreskuratu. Erabili gakoak zure esku dituen diruzorro baten helbide bat. Baliteke kanbio-etxeen gordailu-helbideak eta memo edo etiketa bat behar duten helbideak ez kreditatzea.</string>
 	<string name="eth_swap_review_route_pool">%1$s poola truke-sarean</string>
 	<string name="eth_swap_stage_paid_out">Truke-sareak bidalia</string>
 	<string name="eth_swap_error_destination_network">Helbide hau truke-sarearena da. Erabili gakoak zure esku dituen diruzorro baten helbide bat.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Truke-gordailua bidalita. Jarraitu Trukeak atalean, %1$s Ethereum diruzorroan.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Truke-agindua luzeegia da aktibo eta helbide honetarako. Ez da ezer bidali. Bitcoinetik egindako truke batean gehienez 80 karaktere sartzen dira, beraz baliteke diruzorro bereko helbide laburrago bat sartzea.</string>
 	<string name="eth_swap_error_refused">Truke-sareak eskaera hau ukatu du. Ez da ezer bidali.</string>
 	<string name="eth_swap_error_destination_contract">Helbide hau kontratu adimendun bat da, ez diruzorro bat. Baliteke truke-sareak helbide horretara egindako ordainketa ez kreditatzea. Erabili gakoak zure esku dituen diruzorro baten helbide bat.</string>
 	<string name="eth_swap_review_contract_note">Zerionek ezin izan du egiaztatu helbide hau kontratu adimendun bat den. Baliteke kontratu adimendun baten helbidera egindako ordainketa ez kreditatzea.</string>
 	<string name="eth_swap_review_fee_none">Bat ere ez truke honetan</string>
-	<string name="eth_swap_need_ethereum_wallet">Bitcoinetik egindako truke bat Ethereum diruzorro bateko Trukeak atalean ageri da, eta hemen ez dago bat ere irekita. Gehitu Ethereum diruzorro bat, edo ireki zure Ethereum diruzorroak blokeatuta badaude, eta itzuli gero trukatzeko.</string>
 	<string name="eth_swap_paste_not_address">Kopiatutako testuak ez du %1$s helbiderik.</string>
 	<string name="eth_swap_paste_needs_tag">Kopiatutako testuak memo edo etiketa bat eskatzen du. Truke batek ezin du halakorik gehitu, beraz ez da ezer bete.</string>
 	<string name="eth_swf_options">Trukearen aukerak</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">Aukeratu hartzailea</string>
 	<string name="eth_swf_to_wallet">Diruzorrora: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Ireki nire Bitcoin diruzorroak</string>
-	<string name="eth_swf_tolerance_line">Prezio-tolerantzia: %1$s</string>
 	<string name="eth_swf_review">Berrikusi trukea</string>
 	<string name="eth_swf_wallets_pin">%1$s diruzorroen PINa</string>
 	<string name="eth_swf_wallets_password">%1$s diruzorroen pasahitza</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">%1$s diruzorroaren pasahitz okerra.</string>
 	<string name="eth_swf_amount_paid">Ordaindutako zenbatekoa</string>
 	<string name="eth_swf_amount">Zenbatekoa</string>
-	<string name="eth_swf_pays_out">Ordaintzen duena</string>
 	<string name="amt_percent">%%%1$d</string>
 	<string name="amt_percent_desc">Bete zure gastu-ahalmenaren %%%1$d</string>
 	<string name="amt_max_desc">Bete bidal dezakezun gehienezko kopuruarekin</string>

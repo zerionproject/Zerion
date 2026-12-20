@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Válasszon másik fogadandó eszközt.</string>
 	<string name="eth_swap_settings">Csere beállításai</string>
-	<string name="eth_swap_history">Cserék</string>
 	<string name="eth_swap_history_empty">Még nincsenek cserék.</string>
 	<string name="eth_swap_refresh">Állapot ellenőrzése</string>
-	<string name="eth_swap_record_line">%1$s → %2$s</string>
 	<string name="eth_swap_notice_title">A cserékről</string>
 	<string name="eth_swap_notice_network">A cserék egy nyilvános cserehálózaton keresztül zajlanak. A telefonja Tor-on keresztül a hálózat két csomópontjától kér árat, és saját maga küldi el a pénzt; a Zerion soha nem tartja magánál. A csere örökre nyilvános marad a blokkláncon: a cím, amelyről fizet, a cím, amely fogad, az összegek és az utasítás, amely összeköti őket. Bárki láthatja, hogy ezek a címek összetartoznak. Az ETH-ből, DAI-ból és USDT-ből indított cserék 0,5 százalékos Zerion-díjat tartalmaznak, amely bele van írva ebbe a nyilvános utasításba, így bárki láthatja, mely cseréket végezték a Zerionnal. Ha a csere nem tud befejeződni, a cserehálózat visszaküldi a pénzt arra a címre, amelyről fizetett, a saját hálózati díjával csökkentve. A cserehálózat a múltban már szüneteltetett cseréket és veszített el pénzt; csak annyit cseréljen, amennyi miatt megengedheti magának a várakozást.</string>
 	<string name="eth_swap_enable">Elolvastam. Cserék bekapcsolása.</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">Adjon meg egy érvényes csomópontcímet.</string>
 	<string name="eth_swap_saved">Csere beállításai mentve.</string>
 	<string name="eth_swap_review_title">Csere ellenőrzése</string>
-	<string name="eth_swap_review_expected">Várhatóan kapott összeg</string>
-	<string name="eth_swap_review_minimum">Minimum az ártűrés után</string>
 	<string name="eth_swap_review_fee_liquidity">Likviditási díj</string>
 	<string name="eth_swap_review_fee_outbound">Kifizetési díj</string>
 	<string name="eth_swap_review_fee_zerion">Zerion-díj</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">Hálózati díjplafon, minden lépés</string>
 	<string name="eth_swap_review_route">Útvonal</string>
 	<string name="eth_swap_review_route_pools">%1$s és %2$s pool a cserehálózaton</string>
-	<string name="eth_swap_review_time">Becsült idő</string>
 	<string name="eth_swap_review_expiry">Az ár érvényes eddig</string>
 	<string name="eth_swap_review_countdown">Ez az ellenőrzés %1$s múlva bezárul.</string>
 	<string name="eth_swap_review_to_address">Fogadó cím</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">Az ár lejárt, mielőtt megerősítette. Kérjen le új árat.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Csere</string>
-	<string name="eth_swap_result_track">Kövesse a pénztárca menüjében, a Cserék alatt.</string>
 	<string name="eth_swap_stage_prepared">Előkészítés</string>
 	<string name="eth_swap_stage_not_sent">Nincs elküldve</string>
 	<string name="eth_swap_stage_sent">Befizetés elküldve</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s, %2$s sat/vB díjszabással</string>
 	<string name="eth_swap_review_btc_note">A befizetés legalább akkora díjszabással megy, amekkorát a cserehálózat kér. Később nem gyorsítható és nem cserélhető le, így csak erre a befizetési címre érkezhet meg.</string>
 	<string name="eth_swap_bitcoin_password">Adja meg ennek a Bitcoin-pénztárcának a jelszavát, hogy új cím készüljön a csere fogadásához.</string>
-	<string name="eth_swap_bitcoin_sent">Cserebefizetés elküldve. Kövesse a fogadó Ethereum-pénztárcában, a Cserék alatt.</string>
 	<string name="eth_delete_hidden_unknown">Egy elrejtett token még tartalmazhat pénzt. Az egyenlegét nem sikerült ellenőrizni.</string>
 	<string name="eth_tokens_manage">Tokenek kezelése</string>
 	<string name="eth_tokens_intro">Az elrejtett tokent ez a pénztárca nem jeleníti meg, nem számolja bele és nem kínálja fel, egyenlegét és bejövő fizetéseit pedig nem ellenőrzi. Még blokkba nem került fizetéseit és cseréit továbbra is követi, korábbi fizetései pedig az előzményekben maradnak.</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">Szűrés név vagy hálózat szerint</string>
 	<string name="eth_swap_asset_none">Nincs egyező eszköz.</string>
 	<string name="eth_swap_assets_loading">Az eszközök listájának beolvasása két forrásból.</string>
-	<string name="eth_swap_assets_ready">Fogadható eszközök: %1$d</string>
-	<string name="eth_swap_assets_failed">Az eszközök listáját nem sikerült beolvasni. Zárja be ezt a képernyőt, és nyissa meg újra, hogy még egyszer megpróbálja.</string>
 	<string name="eth_swap_where_outside">Másik cím</string>
 	<string name="eth_swap_no_wallet_shows">Itt egyik pénztárca sem jeleníti meg ezt a tokent. Kapcsolja be egy pénztárcában, vagy használjon másik címet.</string>
 	<string name="eth_swap_address_hint">Fogadó cím ezen a hálózaton: %1$s</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">A Zerion nem tudja ellenőrizni, kié ez a cím. Az erre a címre küldött kifizetés nem hozható vissza.</string>
 	<string name="eth_swap_scan_not_address">Ez a kód nem tartalmaz %1$s-címet.</string>
 	<string name="eth_swap_scan_needs_tag">Ez a kód memót vagy címkét (tag) kér. A csere ilyet nem tud hozzáadni, ezért semmi nem lett kitöltve.</string>
-	<string name="eth_swap_kept_in_wallet">A Cserék alatt szerepel ebben a pénztárcában: %1$s</string>
 	<string name="eth_swap_choose_keeper">Melyik pénztárcában szerepeljen ez a csere?</string>
 	<string name="eth_swap_review_to_outside">Fogadó cím, Ön adta meg</string>
 	<string name="eth_swap_review_outside_warning">Ezt a címet Ön adta meg, és a Zerion nem tudja ellenőrizni, kinél vannak a kulcsai. Ha a cserét már kifizették erre a címre, a pénz nem hozható vissza. Olyan pénztárca címét használja, amelynek kulcsai Önnél vannak. Előfordulhat, hogy a tőzsdék befizetési címein és a memót vagy címkét (tag) igénylő címeken az összeget nem írják jóvá.</string>
 	<string name="eth_swap_review_route_pool">%1$s pool a cserehálózaton</string>
 	<string name="eth_swap_stage_paid_out">A cserehálózat elküldte</string>
 	<string name="eth_swap_error_destination_network">Ez a cím a cserehálózathoz tartozik. Olyan pénztárca címét használja, amelynek kulcsai Önnél vannak.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Cserebefizetés elküldve. Kövesse a Cserék alatt ebben az Ethereum-pénztárcában: %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">A csereutasítás túl hosszú ehhez az eszközhöz és címhez. Semmi nem lett elküldve. A Bitcoinból indított csere legfeljebb 80 karaktert tartalmazhat, ezért ugyanannak a pénztárcának egy rövidebb címe beleférhet.</string>
 	<string name="eth_swap_error_refused">A cserehálózat elutasította ezt a kérést. Semmi nem lett elküldve.</string>
 	<string name="eth_swap_error_destination_contract">Ez a cím okosszerződés, nem pénztárca. Előfordulhat, hogy a cserehálózat az erre a címre küldött kifizetést nem írja jóvá. Olyan pénztárca címét használja, amelynek kulcsai Önnél vannak.</string>
 	<string name="eth_swap_review_contract_note">A Zerion nem tudta ellenőrizni, hogy ez a cím okosszerződés-e. Előfordulhat, hogy az okosszerződés címére küldött kifizetést nem írják jóvá.</string>
 	<string name="eth_swap_review_fee_none">Ennél a cserénél nincs</string>
-	<string name="eth_swap_need_ethereum_wallet">A Bitcoinból indított csere egy Ethereum-pénztárcában, a Cserék alatt szerepel, és itt egy sincs nyitva. Adjon hozzá egy Ethereum-pénztárcát, vagy nyissa meg az Ethereum-pénztárcáit, ha zárolva vannak, aztán térjen vissza a cseréhez.</string>
 	<string name="eth_swap_paste_not_address">A másolt szöveg nem tartalmaz %1$s-címet.</string>
 	<string name="eth_swap_paste_needs_tag">A másolt szöveg memót vagy címkét (tag) kér. A csere ilyet nem tud hozzáadni, ezért semmi nem lett kitöltve.</string>
 	<string name="eth_swf_options">Csere lehetőségei</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">Címzett kiválasztása</string>
 	<string name="eth_swf_to_wallet">Pénztárcába: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Bitcoin-pénztárcáim megnyitása</string>
-	<string name="eth_swf_tolerance_line">Ártűrés: %1$s</string>
 	<string name="eth_swf_review">Csere ellenőrzése</string>
 	<string name="eth_swf_wallets_pin">%1$s-pénztárcák PIN-kódja</string>
 	<string name="eth_swf_wallets_password">%1$s-pénztárcák jelszava</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">A következő pénztárca jelszava hibás: %1$s.</string>
 	<string name="eth_swf_amount_paid">Fizetett összeg</string>
 	<string name="eth_swf_amount">Összeg</string>
-	<string name="eth_swf_pays_out">Kifizetés</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">A költhető összeg %1$d%%-ának beírása</string>
 	<string name="amt_max_desc">A legnagyobb elküldhető összeg beírása</string>

@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Pilih aset lain untuk diterima.</string>
 	<string name="eth_swap_settings">Tetapan pertukaran</string>
-	<string name="eth_swap_history">Pertukaran</string>
 	<string name="eth_swap_history_empty">Belum ada pertukaran.</string>
 	<string name="eth_swap_refresh">Semak status</string>
-	<string name="eth_swap_record_line">%1$s ke %2$s</string>
 	<string name="eth_swap_notice_title">Tentang pertukaran</string>
 	<string name="eth_swap_notice_network">Pertukaran dibuat melalui rangkaian pertukaran awam. Telefon anda bertanya harga kepada dua nod rangkaian itu melalui Tor dan menghantar dana itu sendiri; Zerion tidak pernah memegangnya. Pertukaran itu kekal awam pada rantaian blok selama-lamanya: alamat yang anda gunakan untuk membayar, alamat yang menerima, jumlah dan arahan yang menghubungkannya. Sesiapa pun boleh melihat bahawa alamat-alamat ini berkaitan. Pertukaran daripada ETH, DAI dan USDT dikenakan yuran Zerion sebanyak 0.5 peratus, yang ditulis dalam arahan awam itu, jadi sesiapa pun boleh melihat pertukaran mana yang dibuat dengan Zerion. Jika pertukaran tidak dapat selesai, rangkaian pertukaran memulangkan dana anda ke alamat yang anda gunakan untuk membayar, ditolak yuran rangkaiannya. Rangkaian pertukaran pernah menjeda pertukaran dan kehilangan dana pada masa lalu; tukar hanya jumlah yang anda mampu tunggu.</string>
 	<string name="eth_swap_enable">Saya telah membaca ini. Hidupkan pertukaran.</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">Masukkan alamat nod yang sah.</string>
 	<string name="eth_swap_saved">Tetapan pertukaran disimpan.</string>
 	<string name="eth_swap_review_title">Semak pertukaran</string>
-	<string name="eth_swap_review_expected">Jangkaan diterima</string>
-	<string name="eth_swap_review_minimum">Minimum selepas toleransi harga</string>
 	<string name="eth_swap_review_fee_liquidity">Yuran kecairan</string>
 	<string name="eth_swap_review_fee_outbound">Yuran pembayaran keluar</string>
 	<string name="eth_swap_review_fee_zerion">Yuran Zerion</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">Had yuran rangkaian, semua langkah</string>
 	<string name="eth_swap_review_route">Laluan</string>
 	<string name="eth_swap_review_route_pools">Kumpulan %1$s dan %2$s pada rangkaian pertukaran</string>
-	<string name="eth_swap_review_time">Anggaran masa</string>
 	<string name="eth_swap_review_expiry">Harga sah sehingga</string>
 	<string name="eth_swap_review_countdown">Semakan ini ditutup dalam %1$s.</string>
 	<string name="eth_swap_review_to_address">Alamat penerima</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">Harga tamat tempoh sebelum anda mengesahkan. Dapatkan harga baharu.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Tukar</string>
-	<string name="eth_swap_result_track">Ikutinya di bawah Pertukaran dalam menu dompet.</string>
 	<string name="eth_swap_stage_prepared">Sedang disediakan</string>
 	<string name="eth_swap_stage_not_sent">Tidak dihantar</string>
 	<string name="eth_swap_stage_sent">Deposit dihantar</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s pada %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Deposit membayar sekurang-kurangnya kadar yuran yang diminta oleh rangkaian pertukaran. Ia tidak boleh dipercepat atau diganti kemudian, jadi ia hanya boleh sampai ke alamat deposit ini.</string>
 	<string name="eth_swap_bitcoin_password">Masukkan kata laluan dompet Bitcoin ini untuk membuat alamat baharu yang menerima pertukaran.</string>
-	<string name="eth_swap_bitcoin_sent">Deposit pertukaran dihantar. Ikutinya di bawah Pertukaran dalam dompet Ethereum yang menerima.</string>
 	<string name="eth_delete_hidden_unknown">Token yang disembunyikan mungkin masih menyimpan dana. Bakinya tidak dapat disemak.</string>
 	<string name="eth_tokens_manage">Urus token</string>
 	<string name="eth_tokens_intro">Token yang disembunyikan tidak ditunjukkan, dikira atau ditawarkan dalam dompet ini, dan bakinya serta pembayaran masuknya tidak disemak. Pembayarannya yang belum masuk ke blok dan pertukarannya masih dijejaki, dan pembayaran lampaunya kekal dalam sejarah.</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">Tapis mengikut nama atau rangkaian</string>
 	<string name="eth_swap_asset_none">Tiada aset yang sepadan.</string>
 	<string name="eth_swap_assets_loading">Membaca senarai aset daripada dua sumber.</string>
-	<string name="eth_swap_assets_ready">Aset yang boleh diterima: %1$d</string>
-	<string name="eth_swap_assets_failed">Senarai aset tidak dapat dibaca. Tutup skrin ini dan buka semula untuk mencuba sekali lagi.</string>
 	<string name="eth_swap_where_outside">Alamat lain</string>
 	<string name="eth_swap_no_wallet_shows">Tiada dompet di sini yang menunjukkan token ini. Hidupkannya dalam dompet, atau gunakan alamat lain.</string>
 	<string name="eth_swap_address_hint">Alamat penerima pada %1$s</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">Zerion tidak dapat menyemak siapa yang memegang alamat ini. Pembayaran ke alamat ini tidak boleh dibawa balik.</string>
 	<string name="eth_swap_scan_not_address">Kod ini tidak mengandungi alamat %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">Kod ini meminta memo atau tag. Pertukaran tidak boleh menambahnya, jadi tiada apa-apa yang diisi.</string>
-	<string name="eth_swap_kept_in_wallet">Disenaraikan di bawah Pertukaran dalam dompet: %1$s</string>
 	<string name="eth_swap_choose_keeper">Senaraikan pertukaran ini dalam dompet mana?</string>
 	<string name="eth_swap_review_to_outside">Alamat penerima, dimasukkan oleh anda</string>
 	<string name="eth_swap_review_outside_warning">Anda sendiri memasukkan alamat ini dan Zerion tidak dapat menyemak siapa yang memegang kuncinya. Setelah pertukaran dibayar ke alamat ini, dana tidak boleh dibawa balik. Gunakan alamat dompet yang kuncinya anda pegang. Alamat deposit bursa dan alamat yang memerlukan memo atau tag mungkin tidak dikreditkan.</string>
 	<string name="eth_swap_review_route_pool">Kumpulan %1$s pada rangkaian pertukaran</string>
 	<string name="eth_swap_stage_paid_out">Dihantar keluar oleh rangkaian pertukaran</string>
 	<string name="eth_swap_error_destination_network">Alamat ini milik rangkaian pertukaran. Gunakan alamat dompet yang kuncinya anda pegang.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Deposit pertukaran dihantar. Ikutinya di bawah Pertukaran dalam dompet Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Arahan pertukaran terlalu panjang untuk aset dan alamat ini. Tiada apa-apa yang dihantar. Pertukaran daripada Bitcoin memuatkan paling banyak 80 aksara, jadi alamat yang lebih pendek daripada dompet yang sama mungkin muat.</string>
 	<string name="eth_swap_error_refused">Rangkaian pertukaran menolak permintaan ini. Tiada apa-apa yang dihantar.</string>
 	<string name="eth_swap_error_destination_contract">Alamat ini ialah kontrak pintar, bukan dompet. Rangkaian pertukaran mungkin tidak mengkreditkan pembayaran ke alamat ini. Gunakan alamat dompet yang kuncinya anda pegang.</string>
 	<string name="eth_swap_review_contract_note">Zerion tidak dapat menyemak sama ada alamat ini ialah kontrak pintar. Pembayaran ke alamat kontrak pintar mungkin tidak dikreditkan.</string>
 	<string name="eth_swap_review_fee_none">Tiada untuk pertukaran ini</string>
-	<string name="eth_swap_need_ethereum_wallet">Pertukaran daripada Bitcoin disenaraikan di bawah Pertukaran dalam dompet Ethereum, dan tiada yang terbuka di sini. Tambah dompet Ethereum, atau buka dompet Ethereum anda jika dikunci, kemudian kembali untuk membuat pertukaran.</string>
 	<string name="eth_swap_paste_not_address">Teks yang disalin tidak mengandungi alamat %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">Teks yang disalin meminta memo atau tag. Pertukaran tidak boleh menambahnya, jadi tiada apa-apa yang diisi.</string>
 	<string name="eth_swf_options">Pilihan pertukaran</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">Pilih penerima</string>
 	<string name="eth_swf_to_wallet">Ke dompet: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Buka dompet Bitcoin saya</string>
-	<string name="eth_swf_tolerance_line">Toleransi harga: %1$s</string>
 	<string name="eth_swf_review">Semak pertukaran</string>
 	<string name="eth_swf_wallets_pin">PIN semua dompet %1$s</string>
 	<string name="eth_swf_wallets_password">Kata laluan semua dompet %1$s</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">Kata laluan dompet %1$s salah.</string>
 	<string name="eth_swf_amount_paid">Jumlah dibayar</string>
 	<string name="eth_swf_amount">Jumlah</string>
-	<string name="eth_swf_pays_out">Bayaran keluar</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Isi %1$d%% daripada jumlah yang boleh dibelanjakan</string>
 	<string name="amt_max_desc">Isi jumlah maksimum yang boleh dihantar</string>

@@ -235,10 +235,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Избери друго средство за примање.</string>
 	<string name="eth_swap_settings">Поставки за замени</string>
-	<string name="eth_swap_history">Замени</string>
 	<string name="eth_swap_history_empty">Сè уште нема замени.</string>
 	<string name="eth_swap_refresh">Провери статус</string>
-	<string name="eth_swap_record_line">%1$s во %2$s</string>
 	<string name="eth_swap_notice_title">За замените</string>
 	<string name="eth_swap_notice_network">Замените одат преку јавна мрежа за замена. Твојот телефон преку Tor бара цена од два нејзини јазли и сам ги испраќа средствата; Zerion никогаш не ги чува. Замената засекогаш останува јавна на блокчејнот: адресата од која плаќаш, адресата што прима, износите и упатството што ги поврзува. Секој може да види дека овие адреси се поврзани. Замените од ETH, DAI и USDT носат Zerion такса од 0,5 проценти, запишана во тоа јавно упатство, па секој може да види кои замени се направени со Zerion. Ако замената не може да заврши, мрежата за замена ги враќа твоите средства на адресата од која си платил, намалени за нејзината мрежна такса. Мрежата за замена во минатото паузирала замени и губела средства; заменувај само онолку колку што можеш да си дозволиш да чекаш.</string>
 	<string name="eth_swap_enable">Го прочитав ова. Вклучи замени.</string>
@@ -249,8 +247,6 @@
 	<string name="eth_swap_source_invalid">Внеси валидна адреса на јазол.</string>
 	<string name="eth_swap_saved">Поставките за замени се зачувани.</string>
 	<string name="eth_swap_review_title">Прегледај ја замената</string>
-	<string name="eth_swap_review_expected">Очекувано за примање</string>
-	<string name="eth_swap_review_minimum">Минимум по толеранцијата на цената</string>
 	<string name="eth_swap_review_fee_liquidity">Такса за ликвидност</string>
 	<string name="eth_swap_review_fee_outbound">Такса за исплата</string>
 	<string name="eth_swap_review_fee_zerion">Zerion такса</string>
@@ -259,7 +255,6 @@
 	<string name="eth_swap_review_network_total">Горна граница на мрежната такса, сите чекори</string>
 	<string name="eth_swap_review_route">Рута</string>
 	<string name="eth_swap_review_route_pools">Базени %1$s и %2$s во мрежата за замена</string>
-	<string name="eth_swap_review_time">Проценето време</string>
 	<string name="eth_swap_review_expiry">Цената важи до</string>
 	<string name="eth_swap_review_countdown">Овој преглед се затвора за %1$s.</string>
 	<string name="eth_swap_review_to_address">Адреса за примање</string>
@@ -271,7 +266,6 @@
 	<string name="eth_swap_review_closed">Цената истече пред да потврдиш. Земи нова цена.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Замени</string>
-	<string name="eth_swap_result_track">Следи ја под Замени во менито на паричникот.</string>
 	<string name="eth_swap_stage_prepared">Се подготвува</string>
 	<string name="eth_swap_stage_not_sent">Не е испратено</string>
 	<string name="eth_swap_stage_sent">Уплатата е испратена</string>
@@ -312,7 +306,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s по %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Уплатата ја плаќа барем стапката на такса што ја бара мрежата за замена. Подоцна не може да се забрза ниту да се замени, па може да стигне само до оваа адреса за уплата.</string>
 	<string name="eth_swap_bitcoin_password">Внеси ја лозинката на овој Bitcoin паричник за да се направи нова адреса што ќе ја прими замената.</string>
-	<string name="eth_swap_bitcoin_sent">Уплатата за замена е испратена. Следи ја под Замени во Ethereum паричникот што прима.</string>
 	<string name="eth_delete_hidden_unknown">Скриен токен можеби сè уште содржи средства. Неговото салдо не можеше да се провери.</string>
 	<string name="eth_tokens_manage">Управувај со токени</string>
 	<string name="eth_tokens_intro">Скриениот токен во овој паричник не се прикажува, не се брои и не се нуди, а неговото салдо и дојдовните плаќања не се проверуваат. Неговите плаќања што сè уште не се во блок и неговите замени и понатаму се следат, а неговите минати плаќања остануваат во историјата.</string>
@@ -326,8 +319,6 @@
 	<string name="eth_swap_asset_filter">Филтрирај по име или мрежа</string>
 	<string name="eth_swap_asset_none">Нема средство што одговара.</string>
 	<string name="eth_swap_assets_loading">Се чита списокот на средства од два извора.</string>
-	<string name="eth_swap_assets_ready">Средства што можат да се примат: %1$d</string>
-	<string name="eth_swap_assets_failed">Списокот на средства не можеше да се прочита. Затвори го овој екран и отвори го повторно за да се обидеш уште еднаш.</string>
 	<string name="eth_swap_where_outside">Друга адреса</string>
 	<string name="eth_swap_no_wallet_shows">Ниту еден паричник тука не го прикажува овој токен. Вклучи го во некој паричник или користи друга адреса.</string>
 	<string name="eth_swap_address_hint">Адреса за примање на %1$s</string>
@@ -335,20 +326,17 @@
 	<string name="eth_swap_outside_note">Zerion не може да провери кој ја држи оваа адреса. Исплата на неа не може да се врати.</string>
 	<string name="eth_swap_scan_not_address">Овој код не содржи %1$s адреса.</string>
 	<string name="eth_swap_scan_needs_tag">Овој код бара мемо или таг. Замената не може да го додаде, па ништо не е пополнето.</string>
-	<string name="eth_swap_kept_in_wallet">Наведена под Замени во паричникот: %1$s</string>
 	<string name="eth_swap_choose_keeper">Во кој паричник да се наведе оваа замена?</string>
 	<string name="eth_swap_review_to_outside">Адреса за примање, внесена од тебе</string>
 	<string name="eth_swap_review_outside_warning">Оваа адреса ја внесе ти и Zerion не може да провери кој ги држи нејзините клучеви. Откако замената ќе се исплати на неа, средствата не можат да се вратат. Користи адреса на паричник чии клучеви ги држиш ти. На адреси за уплата на берзи и на адреси што бараат мемо или таг, средствата може да не бидат книжени.</string>
 	<string name="eth_swap_review_route_pool">Базен %1$s во мрежата за замена</string>
 	<string name="eth_swap_stage_paid_out">Испратено од мрежата за замена</string>
 	<string name="eth_swap_error_destination_network">Оваа адреса ѝ припаѓа на мрежата за замена. Користи адреса на паричник чии клучеви ги држиш ти.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Уплатата за замена е испратена. Следи ја под Замени во Ethereum паричникот %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Упатството за замена е предолго за ова средство и оваа адреса. Ништо не е испратено. Замена од Bitcoin собира најмногу 80 знаци, па пократка адреса од истиот паричник може да собере.</string>
 	<string name="eth_swap_error_refused">Мрежата за замена го одби ова барање. Ништо не е испратено.</string>
 	<string name="eth_swap_error_destination_contract">Оваа адреса е паметен договор, а не паричник. Мрежата за замена може да не книжи исплата на неа. Користи адреса на паричник чии клучеви ги држиш ти.</string>
 	<string name="eth_swap_review_contract_note">Zerion не можеше да провери дали оваа адреса е паметен договор. Исплата на адреса на паметен договор може да не биде книжена.</string>
 	<string name="eth_swap_review_fee_none">Нема за оваа замена</string>
-	<string name="eth_swap_need_ethereum_wallet">Замена од Bitcoin се наведува под Замени во Ethereum паричник, а тука ниту еден не е отворен. Додај Ethereum паричник, или отвори ги твоите Ethereum паричници ако се заклучени, па врати се за замена.</string>
 	<string name="eth_swap_paste_not_address">Копираниот текст не содржи %1$s адреса.</string>
 	<string name="eth_swap_paste_needs_tag">Копираниот текст бара мемо или таг. Замената не може да го додаде, па ништо не е пополнето.</string>
 	<string name="eth_swf_options">Опции за замена</string>
@@ -360,7 +348,6 @@
 	<string name="eth_swf_select_recipient">Избери примач</string>
 	<string name="eth_swf_to_wallet">Во паричник: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Отвори ги моите Bitcoin паричници</string>
-	<string name="eth_swf_tolerance_line">Толеранција на цената: %1$s</string>
 	<string name="eth_swf_review">Прегледај ја замената</string>
 	<string name="eth_swf_wallets_pin">PIN на %1$s паричниците</string>
 	<string name="eth_swf_wallets_password">Лозинка на %1$s паричниците</string>
@@ -379,7 +366,6 @@
 	<string name="eth_swf_wrong_wallet_password">Погрешна лозинка на паричникот %1$s.</string>
 	<string name="eth_swf_amount_paid">Платен износ</string>
 	<string name="eth_swf_amount">Износ</string>
-	<string name="eth_swf_pays_out">Се исплаќа</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Внеси %1$d%% од износот што можеш да го потрошиш</string>
 	<string name="amt_max_desc">Внеси го најголемиот износ што можеш да го испратиш</string>
