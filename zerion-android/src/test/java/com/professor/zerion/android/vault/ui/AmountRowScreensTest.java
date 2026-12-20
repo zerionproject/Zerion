@@ -361,9 +361,7 @@ public class AmountRowScreensTest {
 			}
 		});
 		assertTrue(shown(root, R.id.amt_switch));
-		assertTrue(shown(root, R.id.eth_swap_to_value));
-		assertEquals(a.getString(R.string.amt_unit_price, "USDT",
-				"≈ $1.00  USD"), text(root, R.id.eth_swap_to_value));
+		assertFalse(shown(root, R.id.eth_swap_to_value));
 		click(root, R.id.amt_switch);
 		assertEquals("3000.00", text(root, R.id.eth_swap_amount));
 		assertTrue(shown(root, R.id.eth_swap_amount_unit));

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical"
+	android:paddingTop="12dp">
+
+	<TextView
+		android:id="@+id/eth_sw9_block_label"
+		style="@style/Zerion.Vault.Kicker" />
+
+	<TextView
+		android:id="@+id/eth_sw9_block_value"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="4dp"
+		android:fontFamily="@font/plex_mono_regular"
+		android:textAlignment="viewStart"
+		android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+		android:textColor="?attr/zerionColorOnSurface"
+		android:textIsSelectable="true" />
+
+</LinearLayout>

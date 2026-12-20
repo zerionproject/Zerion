@@ -6,14 +6,15 @@
 	android:clickable="true"
 	android:focusable="true"
 	android:gravity="center_vertical"
-	android:minHeight="48dp"
+	android:minHeight="56dp"
 	android:orientation="horizontal"
-	android:paddingHorizontal="24dp"
+	android:paddingHorizontal="20dp"
 	android:paddingVertical="8dp">
 
 	<androidx.appcompat.widget.AppCompatTextView
 		android:id="@+id/eth_swap_asset_badge"
-		style="@style/Zerion.Swap.CoinBadge" />
+		style="@style/Zerion.Swap.CoinBadge"
+		android:importantForAccessibility="no" />
 
 	<LinearLayout
 		android:layout_width="0dp"
@@ -24,19 +25,20 @@
 
 		<TextView
 			android:id="@+id/eth_swap_asset_name"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:textAlignment="viewStart"
-			android:textAppearance="@style/TextAppearance.Zerion.Body"
-			android:textColor="?attr/zerionColorOnSurface" />
+			style="@style/Zerion.Swap.AssetSymbol" />
+
+		<TextView
+			android:id="@+id/eth_swap_asset_tags"
+			style="@style/Zerion.Swap.Tags" />
 
 		<TextView
 			android:id="@+id/eth_swap_asset_id"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
+			android:layout_marginTop="2dp"
 			android:fontFamily="@font/plex_mono_regular"
 			android:textAlignment="viewStart"
-			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+			android:textAppearance="@style/TextAppearance.Zerion.Meta"
 			android:textColor="?attr/zerionColorOnSurfaceMuted"
 			android:visibility="gone" />
 

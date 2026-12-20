@@ -1,16 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
 	android:layout_width="match_parent"
-	android:layout_height="wrap_content"
-	android:orientation="vertical"
-	android:paddingTop="8dp">
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient"
+	android:orientation="vertical">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingHorizontal="16dp"
+		android:paddingVertical="8dp">
+
+		<ImageButton
+			android:id="@+id/eth_swap_picker_close"
+			style="@style/Zerion.Swap.IconButton"
+			android:contentDescription="@string/close"
+			android:src="@drawable/ic_close"
+			app:tint="?attr/zerionColorOnSurface" />
+
+		<TextView
+			android:id="@+id/eth_swap_picker_title"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:accessibilityHeading="true"
+			android:paddingHorizontal="12dp"
+			android:textAlignment="viewStart"
+			android:textAppearance="@style/TextAppearance.Zerion.Title"
+			android:textColor="?attr/zerionColorOnSurface" />
+
+	</LinearLayout>
 
 	<com.google.android.material.textfield.TextInputLayout
 		android:id="@+id/eth_swap_til_filter"
 		style="@style/Zerion.TextInput.Login.Themed"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:layout_marginHorizontal="24dp"
+		android:layout_marginHorizontal="16dp"
 		android:hint="@string/eth_swap_asset_filter">
 
 		<com.google.android.material.textfield.TextInputEditText
@@ -26,26 +55,37 @@
 	</com.google.android.material.textfield.TextInputLayout>
 
 	<TextView
+		android:id="@+id/eth_swap_picker_status"
+		style="@style/Zerion.Swap.Line"
+		android:accessibilityLiveRegion="polite"
+		android:paddingHorizontal="20dp"
+		android:paddingTop="8dp"
+		android:visibility="gone" />
+
+	<TextView
 		android:id="@+id/eth_swap_filter_empty"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:minHeight="48dp"
-		android:paddingHorizontal="24dp"
+		android:paddingHorizontal="20dp"
 		android:paddingVertical="12dp"
 		android:text="@string/eth_swap_asset_none"
+		android:textAlignment="viewStart"
 		android:textAppearance="@style/TextAppearance.Zerion.Body"
 		android:textColor="?attr/zerionColorOnSurfaceMuted"
 		android:visibility="gone" />
 
 	<ScrollView
 		android:layout_width="match_parent"
-		android:layout_height="wrap_content">
+		android:layout_height="0dp"
+		android:layout_weight="1">
 
 		<LinearLayout
 			android:id="@+id/eth_swap_asset_list"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:orientation="vertical" />
+			android:orientation="vertical"
+			android:paddingBottom="16dp" />
 
 	</ScrollView>
 

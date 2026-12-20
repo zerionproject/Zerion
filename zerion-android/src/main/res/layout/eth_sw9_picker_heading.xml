@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+	style="@style/Zerion.Vault.Kicker.Accent"
+	android:layout_width="match_parent"
+	android:accessibilityHeading="true"
+	android:paddingHorizontal="20dp"
+	android:paddingTop="16dp"
+	android:paddingBottom="4dp"
+	android:textAlignment="viewStart" />

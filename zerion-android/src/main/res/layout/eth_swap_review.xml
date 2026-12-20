@@ -19,34 +19,35 @@
 				style="@style/Zerion.Vault.Kicker"
 				android:text="@string/eth_swap_from" />
 
+			<include
+				android:id="@+id/eth_swap_review_pay_asset"
+				layout="@layout/eth_sw9_asset"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp" />
+
 			<TextView
 				android:id="@+id/eth_swap_review_pay"
-				android:layout_width="wrap_content"
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginTop="6dp"
-				android:textAppearance="@style/TextAppearance.Zerion.Vault.Figure"
-				android:textColor="?attr/zerionColorOnSurface" />
+				android:layout_marginTop="4dp"
+				android:fontFamily="@font/plex_mono_medium"
+				android:textAlignment="viewStart"
+				android:textAppearance="@style/TextAppearance.Zerion.Headline"
+				android:textColor="?attr/zerionColorOnSurface"
+				android:textDirection="ltr" />
 
 			<TextView
 				style="@style/Zerion.Vault.Kicker.Accent"
 				android:layout_marginTop="16dp"
-				android:text="@string/eth_swap_review_expected" />
+				android:text="@string/eth_sw9_receive_about" />
 
-			<TextView
-				android:id="@+id/eth_swap_review_receive"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="6dp"
-				android:textAppearance="@style/TextAppearance.Zerion.Vault.Figure"
-				android:textColor="?attr/zerionColorOnSurface" />
-
-			<TextView
-				android:id="@+id/eth_swap_review_asset"
+			<include
+				android:id="@+id/eth_swap_review_receive_asset"
+				layout="@layout/eth_sw9_asset"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginTop="4dp"
-				android:textAppearance="@style/TextAppearance.Zerion.Body"
-				android:textColor="?attr/zerionColorOnSurface" />
+				android:layout_marginTop="8dp" />
 
 			<TextView
 				android:id="@+id/eth_swap_review_pool"
@@ -54,10 +55,22 @@
 				android:layout_height="wrap_content"
 				android:layout_marginTop="2dp"
 				android:fontFamily="@font/plex_mono_regular"
-				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textAlignment="viewStart"
+				android:textAppearance="@style/TextAppearance.Zerion.Meta"
 				android:textColor="?attr/zerionColorOnSurfaceMuted"
 				android:textIsSelectable="true"
 				android:visibility="gone" />
+
+			<TextView
+				android:id="@+id/eth_swap_review_receive"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:fontFamily="@font/plex_mono_medium"
+				android:textAlignment="viewStart"
+				android:textAppearance="@style/TextAppearance.Zerion.Headline"
+				android:textColor="?attr/zerionColorOnSurface"
+				android:textDirection="ltr" />
 
 			<LinearLayout
 				android:id="@+id/eth_swap_review_rows"
@@ -66,25 +79,11 @@
 				android:layout_marginTop="12dp"
 				android:orientation="vertical" />
 
-			<LinearLayout
-				android:id="@+id/eth_swap_review_warnings"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:orientation="vertical" />
-
-			<TextView
-				android:id="@+id/eth_swap_review_countdown"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="8dp"
-				android:textAppearance="@style/TextAppearance.Zerion.Body"
-				android:textColor="?attr/zerionColorOnSurface" />
-
 			<TextView
 				android:id="@+id/eth_swap_review_destination_label"
 				style="@style/Zerion.Vault.Kicker"
-				android:layout_marginTop="16dp"
-				android:text="@string/eth_swap_review_to_address" />
+				android:layout_marginTop="12dp"
+				android:text="@string/eth_sw9_recipient" />
 
 			<TextView
 				android:id="@+id/eth_swap_review_destination"
@@ -92,7 +91,7 @@
 				android:layout_height="wrap_content"
 				android:layout_marginTop="4dp"
 				android:fontFamily="@font/plex_mono_regular"
-				android:minHeight="48dp"
+				android:textAlignment="viewStart"
 				android:textAppearance="@style/TextAppearance.Zerion.Body"
 				android:textColor="?attr/zerionColorOnSurface"
 				android:textIsSelectable="true" />
@@ -101,9 +100,10 @@
 				android:id="@+id/eth_swap_review_outside"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginTop="4dp"
-				android:text="@string/eth_swap_review_outside_warning"
-				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:layout_marginTop="8dp"
+				android:text="@string/eth_sw9_warn_outside"
+				android:textAlignment="viewStart"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 				android:textColor="?attr/zerionColorDangerText"
 				android:visibility="gone" />
 
@@ -111,102 +111,57 @@
 				android:id="@+id/eth_swap_review_contract_note"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginTop="4dp"
-				android:text="@string/eth_swap_review_contract_note"
-				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:layout_marginTop="8dp"
+				android:text="@string/eth_sw9_warn_contract"
+				android:textAlignment="viewStart"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 				android:textColor="?attr/zerionColorDangerText"
 				android:visibility="gone" />
-
-			<TextView
-				style="@style/Zerion.Vault.Kicker"
-				android:layout_marginTop="12dp"
-				android:text="@string/eth_swap_review_deposit_address" />
-
-			<TextView
-				android:id="@+id/eth_swap_review_vault"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="4dp"
-				android:fontFamily="@font/plex_mono_regular"
-				android:minHeight="48dp"
-				android:textAppearance="@style/TextAppearance.Zerion.Body"
-				android:textColor="?attr/zerionColorOnSurface"
-				android:textIsSelectable="true" />
-
-			<TextView
-				android:id="@+id/eth_swap_review_router_label"
-				style="@style/Zerion.Vault.Kicker"
-				android:layout_marginTop="12dp"
-				android:text="@string/eth_swap_review_router" />
-
-			<TextView
-				android:id="@+id/eth_swap_review_router"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="4dp"
-				android:fontFamily="@font/plex_mono_regular"
-				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-				android:textColor="?attr/zerionColorOnSurfaceMuted"
-				android:textIsSelectable="true" />
 
 			<TextView
 				android:id="@+id/eth_swap_review_low_liquidity"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginTop="12dp"
-				android:text="@string/eth_swap_review_low_liquidity"
-				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:layout_marginTop="8dp"
+				android:text="@string/eth_sw9_warn_liquidity"
+				android:textAlignment="viewStart"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 				android:textColor="?attr/zerionColorDangerText"
 				android:visibility="gone" />
 
-			<TextView
-				android:id="@+id/eth_swap_review_approval_note"
+			<LinearLayout
+				android:id="@+id/eth_swap_review_warnings"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginTop="12dp"
-				android:text="@string/eth_swap_review_approval_note"
-				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-				android:textColor="?attr/zerionColorOnSurfaceMuted"
-				android:visibility="gone" />
+				android:orientation="vertical" />
 
-			<TextView
-				android:id="@+id/eth_swap_review_btc_note"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="12dp"
-				android:text="@string/eth_swap_review_btc_note"
-				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-				android:textColor="?attr/zerionColorOnSurfaceMuted"
-				android:visibility="gone" />
-
-			<TextView
+			<LinearLayout
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginTop="8dp"
-				android:text="@string/eth_swap_review_streaming"
-				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+				android:gravity="center_vertical"
+				android:orientation="horizontal">
+
+				<TextView
+					android:id="@+id/eth_swap_review_countdown"
+					style="@style/Zerion.Swap.Line"
+					android:layout_width="0dp"
+					android:layout_weight="1" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/eth_swap_review_info"
+					style="@style/Zerion.Button.Text"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="8dp"
+					android:minHeight="48dp"
+					android:text="@string/wtx_details"
+					app:icon="@drawable/ic_info_white"
+					app:iconTint="?attr/zerionColorAccentIcon" />
+
+			</LinearLayout>
 
 		</LinearLayout>
-
-		<com.google.android.material.button.MaterialButton
-			android:id="@+id/eth_swap_review_notice_toggle"
-			style="@style/Zerion.Button.Text"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:layout_marginTop="8dp"
-			android:gravity="start|center_vertical"
-			android:minHeight="48dp"
-			android:text="@string/eth_swap_notice_title" />
-
-		<TextView
-			android:id="@+id/eth_swap_review_notice"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:text="@string/eth_swap_notice_network"
-			android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-			android:textColor="?attr/zerionColorOnSurfaceMuted"
-			android:visibility="gone" />
 
 		<LinearLayout
 			style="@style/Zerion.Vault.Card"
@@ -214,7 +169,7 @@
 
 			<TextView
 				style="@style/Zerion.Vault.Kicker"
-				android:text="@string/eth_review_authorize" />
+				android:text="@string/eth_sw9_authorize" />
 
 			<com.google.android.material.textfield.TextInputLayout
 				android:id="@+id/eth_swap_til_credential"
@@ -275,14 +230,6 @@
 				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 				android:textColor="?attr/zerionColorOnSurfaceMuted"
 				android:visibility="gone" />
-
-			<TextView
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="8dp"
-				android:text="@string/eth_review_authorize_hint"
-				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-				android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
 		</LinearLayout>
 

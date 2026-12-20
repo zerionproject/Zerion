@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:gravity="center_vertical"
+	android:orientation="horizontal">
+
+	<androidx.appcompat.widget.AppCompatTextView
+		android:id="@+id/eth_sw9_asset_badge"
+		style="@style/Zerion.Swap.CoinBadge" />
+
+	<LinearLayout
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:layout_weight="1"
+		android:orientation="vertical">
+
+		<TextView
+			android:id="@+id/eth_sw9_asset_symbol"
+			style="@style/Zerion.Swap.AssetSymbol" />
+
+		<TextView
+			android:id="@+id/eth_sw9_asset_tags"
+			style="@style/Zerion.Swap.Tags" />
+
+	</LinearLayout>
+
+</LinearLayout>

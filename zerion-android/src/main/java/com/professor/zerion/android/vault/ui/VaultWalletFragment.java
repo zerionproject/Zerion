@@ -226,6 +226,11 @@ public class VaultWalletFragment extends BaseFragment {
 	@Nullable
 	private String swapKeptIn;
 	@Nullable
+	private String swapRecipient;
+	@Nullable
+	private EthSwapHistory.Screen swapHistory;
+	private boolean swapHistoryAsked;
+	@Nullable
 	private VaultViewModel.BtcSwapReview swapConfirmed;
 	private EthSwapViewModel swapModel;
 	@Nullable
@@ -1945,6 +1950,8 @@ public class VaultWalletFragment extends BaseFragment {
 							}
 						});
 		if (openWalletId != null) {
+			sheet.action(R.drawable.hm_ic_clock, R.string.eth_sw9_history,
+					this::requestSwapHistory);
 			sheet.action(R.drawable.ic_edit, R.string.wallet_settings_rename,
 					this::showRenameDialog);
 			sheet.action(R.drawable.ic_key,
@@ -2740,7 +2747,7 @@ public class VaultWalletFragment extends BaseFragment {
 			if (list == null || !swapRequested) return;
 			swapRequested = false;
 			if (list.isEmpty()) {
-				toast(getString(R.string.eth_swap_need_ethereum_wallet));
+				toast(getString(R.string.eth_sw9_need_ethereum_wallet));
 				return;
 			}
 			openSwapForm(list);
@@ -2762,6 +2769,34 @@ public class VaultWalletFragment extends BaseFragment {
 					|| !viewModel.walletSessionValid() || !form.walletChecked(r)) {
 				swapModel.dropChecked(r.wallet);
 			}
+		});
+		swapModel.getPreviewed().observe(getViewLifecycleOwner(), ev -> {
+			EthSwapViewModel.Previewed p = ev == null ? null
+					: ev.getIfNotHandled();
+			EthSwapScreens.Form form = swapForm;
+			if (p != null && form != null && form.dialog.isShowing()
+					&& viewModel.walletSessionValid()) {
+				form.previewed(p);
+			}
+		});
+		swapModel.getRecords().observe(getViewLifecycleOwner(), list -> {
+			if (list == null || !swapHistoryAsked) return;
+			swapHistoryAsked = false;
+			if (!isAdded() || !viewModel.walletSessionValid()) return;
+			EthSwapHistory.Screen open = swapHistory;
+			if (open != null && open.dialog.isShowing()) {
+				open.show(list);
+			} else {
+				showSwapHistory(list);
+			}
+		});
+		swapModel.getError().observe(getViewLifecycleOwner(), ev -> {
+			if (!swapHistoryAsked) return;
+			Integer res = ev == null ? null : ev.getIfNotHandled();
+			if (res == null) return;
+			swapHistoryAsked = false;
+			toast(getString(res == R.string.eth_error_session
+					? R.string.eth_sw9_history_needs_ethereum : res));
 		});
 		viewModel.getBtcSwapReview().observe(getViewLifecycleOwner(), ev -> {
 			VaultViewModel.BtcSwapReview r = ev == null ? null
@@ -2795,10 +2830,11 @@ public class VaultWalletFragment extends BaseFragment {
 							return;
 						}
 						swapKeptIn = null;
-						if (outsideAddress != null) {
-							for (VaultViewModel.SwapTarget t : targets) {
-								if (t.id.equals(ethWalletId)) swapKeptIn = t.name;
-							}
+						swapRecipient = null;
+						for (VaultViewModel.SwapTarget t : targets) {
+							if (!t.id.equals(ethWalletId)) continue;
+							if (outsideAddress != null) swapKeptIn = t.name;
+							else swapRecipient = t.name;
 						}
 						swapQuotePending = true;
 						viewModel.prepareSwapDeposit(ethWalletId, to,
@@ -2840,6 +2876,26 @@ public class VaultWalletFragment extends BaseFragment {
 							.wallet.swap.ThorSwapService.CheckedWallet wallet) {
 						swapModel.dropChecked(wallet);
 					}
+
+					@Override
+					public long preview(com.professor.zerion.android.vault
+							.wallet.swap.ThorAsset from,
+							java.math.BigInteger amount,
+							com.professor.zerion.android.vault.wallet.swap
+									.SwapAsset to) {
+						if (!viewModel.walletSessionValid()) {
+							return EthSwapScreens.NO_REQUEST;
+						}
+						return swapModel.preview(new com.professor.zerion
+								.android.vault.wallet.swap.ThorSwapService
+								.PreviewRequest(EthSwapScreens.listWallet(
+								openWalletId, targets), from, amount, to));
+					}
+
+					@Override
+					public void history() {
+						requestSwapHistory();
+					}
 				});
 		screen.values((asset, sat) -> fiatShown
 				? EthSwapScreens.value(rates, fiatCurrency, sat) : null);
@@ -2863,11 +2919,46 @@ public class VaultWalletFragment extends BaseFragment {
 		swapForm = screen;
 		screen.dialog.setOnDismissListener(d -> {
 			screen.forget();
+			swapModel.dropPreviews();
 			if (swapForm == screen) swapForm = null;
 		});
 		track(screen.dialog).show();
 		screen.asked(swapModel.loadDestinations(
 				EthSwapScreens.listWallet(openWalletId, targets)));
+	}
+
+	private void requestSwapHistory() {
+		String id = openWalletId;
+		if (id == null || !viewModel.walletSessionValid()) return;
+		swapHistoryAsked = true;
+		swapModel.loadBitcoinRecords(id);
+	}
+
+	private void showSwapHistory(
+			List<com.professor.zerion.android.vault.wallet.swap.SwapJournal
+					.Record> records) {
+		EthSwapHistory.Screen made = EthSwapHistory.open(requireContext(),
+				records, new EthSwapHistory.Host() {
+					@Override
+					public void refresh() {
+						String id = openWalletId;
+						if (id == null || !viewModel.walletSessionValid()) {
+							return;
+						}
+						swapHistoryAsked = true;
+						swapModel.refreshBitcoinStatus(id);
+					}
+
+					@Override
+					public void track(android.app.Dialog dialog) {
+						VaultWalletFragment.this.track(dialog);
+					}
+				});
+		swapHistory = made;
+		made.dialog.setOnDismissListener(d -> {
+			if (swapHistory == made) swapHistory = null;
+		});
+		track(made.dialog).show();
 	}
 
 	private void showSwapReview(VaultViewModel.BtcSwapReview r) {
@@ -2884,7 +2975,7 @@ public class VaultWalletFragment extends BaseFragment {
 		EthSwapScreens.Review[] self = new EthSwapScreens.Review[1];
 		EthSwapScreens.Review made = EthSwapScreens.openBitcoinReview(
 				requireContext(), r, viewModel.sectionUsesPin(WalletCoin.BTC),
-				new EthSwapScreens.ReviewHost() {
+				swapRecipient, new EthSwapScreens.ReviewHost() {
 					@Override
 					public void confirm(char[] credential,
 							@Nullable char[] walletPassword) {
@@ -2931,7 +3022,11 @@ public class VaultWalletFragment extends BaseFragment {
 		EthSwapScreens.Form f = swapForm;
 		swapForm = null;
 		swapScanChain = null;
+		swapHistoryAsked = false;
 		if (f != null && f.dialog.isShowing()) f.dialog.dismiss();
+		EthSwapHistory.Screen h = swapHistory;
+		swapHistory = null;
+		if (h != null) h.close();
 	}
 
 	private void onSwapOutcome(VaultViewModel.BtcSendOutcome o) {
@@ -2942,8 +3037,8 @@ public class VaultWalletFragment extends BaseFragment {
 		if (EthSwapScreens.showsResult(o)) {
 			track(EthSwapScreens.openResult(requireContext(),
 					EthSwapScreens.outcome(requireContext(), o, confirmed,
-							swapKeptIn, System.currentTimeMillis()))
-					.dialog).show();
+							swapKeptIn, System.currentTimeMillis()),
+					this::requestSwapHistory).dialog).show();
 			return;
 		}
 		if (o.kind == VaultViewModel.BtcSendOutcome.DENIED) {

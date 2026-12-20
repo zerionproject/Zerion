@@ -419,7 +419,7 @@ public class EthSwapFormTest {
 		String evm = EthAddress.parse(SwapAddressKit.sample(SwapChain.ETH))
 				.toChecksumString();
 		choose(recipients(root), another);
-		assertEquals(a.getString(R.string.eth_swap_kept_in_wallet, "Second"),
+		assertEquals(a.getString(R.string.eth_sw9_kept_in_wallet, "Second"),
 				text(root, R.id.eth_swap_keeper));
 		type(root, R.id.eth_swap_address, evm);
 		review(root);
@@ -703,9 +703,7 @@ public class EthSwapFormTest {
 		View root = f.screen.root;
 		assertEquals(100, ThorSwapService.DEFAULT_TOLERANCE);
 		assertEquals(100, f.payer.tolerance());
-		assertEquals(a.getString(R.string.eth_swf_tolerance_line, "1%"),
-				text(root, R.id.eth_swap_tolerance_line));
-		root.findViewById(R.id.eth_swap_tolerance_line).performClick();
+		root.findViewById(R.id.eth_swap_options).performClick();
 		idle();
 		assertEquals(1, asked.tracked.size());
 		Dialog options = asked.tracked.get(0);
@@ -730,8 +728,6 @@ public class EthSwapFormTest {
 		group.check(R.id.eth_swap_tolerance_200);
 		idle();
 		assertEquals(200, f.payer.tolerance());
-		assertEquals(a.getString(R.string.eth_swf_tolerance_line, "2%"),
-				text(root, R.id.eth_swap_tolerance_line));
 		options.findViewById(R.id.vt_frame_primary).performClick();
 		idle();
 		assertFalse(options.isShowing());
@@ -750,8 +746,6 @@ public class EthSwapFormTest {
 		idle();
 		assertFalse(again.isShowing());
 		assertEquals(50, f.payer.tolerance());
-		assertEquals(a.getString(R.string.eth_swf_tolerance_line, "0.5%"),
-				text(root, R.id.eth_swap_tolerance_line));
 		type(root, R.id.eth_swap_amount, "1");
 		review(root);
 		assertEquals(50, asked.requests.get(0).toleranceBps);
@@ -774,13 +768,15 @@ public class EthSwapFormTest {
 		EthSwapScreens.Form f = form(a, asked, coins(), null);
 		View root = f.screen.root;
 		View review = root.findViewById(R.id.eth_swap_review);
-		assertEquals(a.getString(R.string.eth_swf_review),
+		assertEquals(a.getString(R.string.eth_sw9_enter_amount),
 				((TextView) review).getText().toString());
 		assertNull(root.findViewById(R.id.vt_frame_secondary));
 		assertFalse(review.isEnabled());
 		assertFalse(shown(root, R.id.eth_swap_amount_error));
 		type(root, R.id.eth_swap_amount, "0");
 		assertTrue(review.isEnabled());
+		assertEquals(a.getString(R.string.eth_swf_review),
+				((TextView) review).getText().toString());
 		review(root);
 		assertTrue(asked.requests.isEmpty());
 		assertTrue(shown(root, R.id.eth_swap_amount_error));
@@ -890,20 +886,19 @@ public class EthSwapFormTest {
 		assertEquals("ETH", text(root, R.id.eth_swap_from_badge));
 		assertEquals("ETH", text(root, R.id.eth_swap_from_code));
 		View pay = root.findViewById(R.id.eth_swap_from_asset);
-		assertEquals(a.getString(R.string.eth_swf_pay_asset_change, "ETH"),
-				pay.getContentDescription().toString());
+		assertEquals(a.getString(R.string.eth_swf_pay_asset_change,
+				"ETH on Ethereum"), pay.getContentDescription().toString());
+		assertEquals("Ethereum", text(root, R.id.eth_swap_from_tags));
 		assertTrue(pay.isClickable());
 		assertTrue(shown(root, R.id.eth_swap_from_chevron));
 		assertEquals("USDT", text(root, R.id.eth_swap_to_badge));
 		assertEquals("USDT", text(root, R.id.eth_swap_to_code));
-		assertEquals(a.getString(R.string.eth_swap_asset_on_chain, "USDT",
-				"Ethereum"), text(root, R.id.eth_swap_to_asset_label));
-		assertEquals(ThorAsset.USDT.pool(),
-				text(root, R.id.eth_swap_to_asset_id));
+		assertEquals("Ethereum  ERC-20", text(root, R.id.eth_swap_to_tags));
+		assertFalse(shown(root, R.id.eth_swap_to_asset_id));
 		assertEquals(a.getString(R.string.eth_swf_receive_asset_change,
-				a.getString(R.string.eth_swap_asset_on_chain, "USDT",
-						"Ethereum")), root.findViewById(R.id.eth_swap_to_asset)
-				.getContentDescription().toString());
+				"USDT on Ethereum, ERC-20"),
+				root.findViewById(R.id.eth_swap_to_asset)
+						.getContentDescription().toString());
 		assertEquals("Own", text(root, R.id.eth_swap_from_wallet));
 		assertTrue(shown(root, R.id.eth_swap_from_row));
 		View arrow = root.findViewById(R.id.eth_swap_direction);
@@ -918,16 +913,17 @@ public class EthSwapFormTest {
 		Dialog chooser = asked.tracked.get(0);
 		assertTrue(chooser.isShowing());
 		assertTrue(SecureDialogs.isProtected(chooser.getWindow()));
-		ViewGroup rows = chooser.findViewById(R.id.eth_swap_asset_list);
-		assertEquals(3, rows.getChildCount());
+		List<View> rows = assetRows(chooser.findViewById(
+				R.id.eth_swap_asset_list));
+		assertEquals(3, rows.size());
 		assertEquals(View.GONE, chooser.findViewById(
 				R.id.eth_swap_til_filter).getVisibility());
-		assertEquals("DAI", text(rows.getChildAt(1),
-				R.id.eth_swap_asset_badge));
-		assertEquals(a.getString(R.string.eth_swap_asset_on_chain, "DAI",
-				"Ethereum"), text(rows.getChildAt(1),
-				R.id.eth_swap_asset_name));
-		rows.getChildAt(2).performClick();
+		assertEquals("DAI", text(rows.get(1), R.id.eth_swap_asset_badge));
+		assertEquals("DAI", text(rows.get(1), R.id.eth_swap_asset_name));
+		assertEquals("Ethereum  ERC-20",
+				text(rows.get(1), R.id.eth_swap_asset_tags));
+		assertEquals("Ethereum", text(rows.get(0), R.id.eth_swap_asset_tags));
+		rows.get(2).performClick();
 		idle();
 		assertFalse(chooser.isShowing());
 		assertEquals(ThorAsset.USDT, f.payer.asset());
@@ -940,16 +936,17 @@ public class EthSwapFormTest {
 		root.findViewById(R.id.eth_swap_to_asset).performClick();
 		idle();
 		Dialog picker = ShadowDialog.getLatestDialog();
-		ViewGroup list = picker.findViewById(R.id.eth_swap_asset_list);
-		assertEquals(7, list.getChildCount());
-		assertEquals("RUNE", text(list.getChildAt(6),
-				R.id.eth_swap_asset_badge));
+		List<View> list = assetRows(picker.findViewById(
+				R.id.eth_swap_asset_list));
+		assertEquals(7, list.size());
+		assertEquals("BTC", text(list.get(0), R.id.eth_swap_asset_badge));
+		assertEquals("RUNE", text(list.get(6), R.id.eth_swap_asset_badge));
 		picker.dismiss();
 		f.dialog.dismiss();
 
 		EthSwapScreens.Form b = bitcoinForm(a, new AskedBitcoin(), 1L);
 		View fixed = b.screen.root.findViewById(R.id.eth_swap_from_asset);
-		assertEquals(a.getString(R.string.eth_swf_pay_asset, "BTC"),
+		assertEquals(a.getString(R.string.eth_swf_pay_asset, "BTC on Bitcoin"),
 				fixed.getContentDescription().toString());
 		assertFalse(fixed.isClickable());
 		assertFalse(fixed.hasOnClickListeners());
@@ -957,6 +954,15 @@ public class EthSwapFormTest {
 		assertEquals("BTC", text(b.screen.root, R.id.eth_swap_from_badge));
 		assertEquals("Savings", text(b.screen.root, R.id.eth_swap_from_wallet));
 		b.dialog.dismiss();
+	}
+
+	private static List<View> assetRows(ViewGroup list) {
+		List<View> out = new ArrayList<>();
+		for (int i = 0; i < list.getChildCount(); i++) {
+			View row = list.getChildAt(i);
+			if (row.findViewById(R.id.eth_swap_asset_name) != null) out.add(row);
+		}
+		return out;
 	}
 
 	private static void fits(boolean rightToLeft) {
@@ -978,7 +984,7 @@ public class EthSwapFormTest {
 				R.id.eth_swap_address_paste, R.id.eth_swap_address_scan,
 				R.id.eth_swap_from_asset, R.id.eth_swap_to_asset,
 				R.id.eth_swap_recipient, R.id.eth_swap_keeper,
-				R.id.eth_swap_tolerance_line, R.id.eth_swap_review};
+				R.id.eth_swap_history, R.id.eth_swap_review};
 		for (int id : targets) {
 			View v = root.findViewById(id);
 			String name = a.getResources().getResourceEntryName(id);

@@ -253,10 +253,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Choose a different asset to receive.</string>
 	<string name="eth_swap_settings">Swap settings</string>
-	<string name="eth_swap_history">Swaps</string>
 	<string name="eth_swap_history_empty">No swaps yet.</string>
 	<string name="eth_swap_refresh">Check status</string>
-	<string name="eth_swap_record_line">%1$s to %2$s</string>
 	<string name="eth_swap_notice_title">About swaps</string>
 	<string name="eth_swap_notice_network">Swaps go through a public swap network. Your phone asks two of its nodes for a price over Tor and sends the funds itself; Zerion never holds them. The swap is public on the blockchain forever: the address you pay from, the address that receives, the amounts and the instruction that links them. Anyone can see that these addresses belong together. Swaps from ETH, DAI and USDT carry a Zerion fee of 0.5 percent, written into that public instruction, so anyone can see which swaps were made with Zerion. If the swap cannot finish, the swap network returns your funds to the address you paid from, minus its network fee. The swap network has paused swaps and lost funds in the past; swap only what you can afford to wait for.</string>
 	<string name="eth_swap_enable">I have read this. Turn on swaps.</string>
@@ -267,8 +265,6 @@
 	<string name="eth_swap_source_invalid">Enter a valid node address.</string>
 	<string name="eth_swap_saved">Swap settings saved.</string>
 	<string name="eth_swap_review_title">Review swap</string>
-	<string name="eth_swap_review_expected">Expected to receive</string>
-	<string name="eth_swap_review_minimum">Minimum after price tolerance</string>
 	<string name="eth_swap_review_fee_liquidity">Liquidity fee</string>
 	<string name="eth_swap_review_fee_outbound">Outbound fee</string>
 	<string name="eth_swap_review_fee_zerion">Zerion fee</string>
@@ -277,7 +273,6 @@
 	<string name="eth_swap_review_network_total">Network fee cap, all steps</string>
 	<string name="eth_swap_review_route">Route</string>
 	<string name="eth_swap_review_route_pools">Pools %1$s and %2$s on the swap network</string>
-	<string name="eth_swap_review_time">Estimated time</string>
 	<string name="eth_swap_review_expiry">Price valid until</string>
 	<string name="eth_swap_review_countdown">This review closes in %1$s.</string>
 	<string name="eth_swap_review_to_address">Receiving address</string>
@@ -289,7 +284,6 @@
 	<string name="eth_swap_review_closed">The price expired before you confirmed. Get a new price.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Swap</string>
-	<string name="eth_swap_result_track">Follow it under Swaps in the wallet menu.</string>
 	<string name="eth_swap_stage_prepared">Preparing</string>
 	<string name="eth_swap_stage_not_sent">Not sent</string>
 	<string name="eth_swap_stage_sent">Deposit sent</string>
@@ -330,7 +324,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s at %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">The deposit pays at least the fee rate the swap network asks for. It cannot be sped up or replaced later, so it can only ever reach this deposit address.</string>
 	<string name="eth_swap_bitcoin_password">Enter the password of this Bitcoin wallet to make a fresh address that receives the swap.</string>
-	<string name="eth_swap_bitcoin_sent">Swap deposit sent. Follow it under Swaps in the Ethereum wallet that receives.</string>
 	<string name="eth_tokens_manage">Manage tokens</string>
 	<string name="eth_tokens_intro">A hidden token is not shown, counted or offered in this wallet, and its balance and incoming payments are not checked. Its payments not yet in a block and its swaps are still followed, and its past payments stay in the history.</string>
 	<string name="eth_tokens_eth_always">%1$s is always shown.</string>
@@ -343,8 +336,6 @@
 	<string name="eth_swap_asset_filter">Filter by name or network</string>
 	<string name="eth_swap_asset_none">No asset matches.</string>
 	<string name="eth_swap_assets_loading">Reading the list of assets from two sources.</string>
-	<string name="eth_swap_assets_ready">Assets that can be received: %1$d</string>
-	<string name="eth_swap_assets_failed">The list of assets could not be read. Close this screen and open it again to try once more.</string>
 	<string name="eth_swap_where_outside">Another address</string>
 	<string name="eth_swap_no_wallet_shows">No wallet here shows this token. Turn it on in a wallet, or use another address.</string>
 	<string name="eth_swap_address_hint">Receiving address on %1$s</string>
@@ -352,20 +343,17 @@
 	<string name="eth_swap_outside_note">Zerion cannot check who holds this address. A payout to it cannot be brought back.</string>
 	<string name="eth_swap_scan_not_address">This code does not hold a %1$s address.</string>
 	<string name="eth_swap_scan_needs_tag">This code asks for a memo or tag. A swap cannot add one, so nothing was filled in.</string>
-	<string name="eth_swap_kept_in_wallet">Listed under Swaps in wallet: %1$s</string>
 	<string name="eth_swap_choose_keeper">List this swap in which wallet?</string>
 	<string name="eth_swap_review_to_outside">Receiving address, entered by you</string>
 	<string name="eth_swap_review_outside_warning">You entered this address yourself and Zerion cannot check who holds its keys. Once the swap is paid out to it, the funds cannot be brought back. Use an address of a wallet whose keys you hold. Deposit addresses of exchanges and addresses that need a memo or tag may not be credited.</string>
 	<string name="eth_swap_review_route_pool">Pool %1$s on the swap network</string>
 	<string name="eth_swap_stage_paid_out">Sent out by the swap network</string>
 	<string name="eth_swap_error_destination_network">This address belongs to the swap network. Use an address of a wallet whose keys you hold.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Swap deposit sent. Follow it under Swaps in the Ethereum wallet %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">The swap instruction is too long for this asset and address. Nothing was sent. A swap from Bitcoin holds at most 80 characters, so a shorter address of the same wallet may fit.</string>
 	<string name="eth_swap_error_refused">The swap network refused this request. Nothing was sent.</string>
 	<string name="eth_swap_error_destination_contract">This address is a smart contract, not a wallet. The swap network may not credit a payout to it. Use an address of a wallet whose keys you hold.</string>
 	<string name="eth_swap_review_contract_note">Zerion could not check whether this address is a smart contract. A payout to a smart contract address may not be credited.</string>
 	<string name="eth_swap_review_fee_none">None on this swap</string>
-	<string name="eth_swap_need_ethereum_wallet">A swap from Bitcoin is listed under Swaps in an Ethereum wallet, and none is open here. Add an Ethereum wallet, or open your Ethereum wallets if they are locked, then come back to swap.</string>
 	<string name="eth_swap_paste_not_address">The copied text does not hold a %1$s address.</string>
 	<string name="eth_swap_paste_needs_tag">The copied text asks for a memo or tag. A swap cannot add one, so nothing was filled in.</string>
 	<string name="eth_swf_options">Swap options</string>
@@ -378,7 +366,6 @@
 	<string name="eth_swf_select_recipient">Select recipient</string>
 	<string name="eth_swf_to_wallet">To wallet: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Open my Bitcoin wallets</string>
-	<string name="eth_swf_tolerance_line">Price tolerance: %1$s</string>
 	<string name="eth_swf_review">Review swap</string>
 	<string name="eth_swf_wallets_pin">%1$s wallets PIN</string>
 	<string name="eth_swf_wallets_password">%1$s wallets password</string>
@@ -397,7 +384,6 @@
 	<string name="eth_swf_wrong_wallet_password">Wrong password of wallet %1$s.</string>
 	<string name="eth_swf_amount_paid">Amount paid</string>
 	<string name="eth_swf_amount">Amount</string>
-	<string name="eth_swf_pays_out">Pays out</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Fill in %1$d%% of what you can spend</string>
 	<string name="amt_max_desc">Fill in the most you can send</string>
@@ -407,4 +393,44 @@
 	<string name="amt_review_about">About %1$s, from the amount you typed</string>
 	<string name="amt_unit_price">Price: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Switch the amount unit</string>
+	<string name="eth_sw9_history">Swap history</string>
+	<string name="eth_sw9_enter_amount">Enter an amount</string>
+	<string name="eth_sw9_not_enough">Not enough %1$s</string>
+	<string name="eth_sw9_choose_recipient">Choose a recipient</string>
+	<string name="eth_sw9_enter_address">Enter the address</string>
+	<string name="eth_sw9_rate">1 %1$s = %2$s %3$s</string>
+	<string name="eth_sw9_time_minutes">About %1$d min</string>
+	<string name="eth_sw9_time_short">Under a minute</string>
+	<string name="eth_sw9_preview_failed">No price right now. Tap to try again.</string>
+	<string name="eth_sw9_preview_minimum">Below the swap minimum of about %1$s</string>
+	<string name="eth_sw9_preview_loading">Reading the price</string>
+	<string name="eth_sw9_assets_failed">The list of assets could not be read. Close the swap screen and open it again to try once more.</string>
+	<string name="eth_sw9_receive_about">You receive (about)</string>
+	<string name="eth_sw9_minimum">Minimum you receive</string>
+	<string name="eth_sw9_network_fee">Network fee</string>
+	<string name="eth_sw9_network_fee_most">Network fee, at most</string>
+	<string name="eth_sw9_service_fee">Service fee</string>
+	<string name="eth_sw9_recipient">Recipient</string>
+	<string name="eth_sw9_time">Time</string>
+	<string name="eth_sw9_details_title">Swap details</string>
+	<string name="eth_sw9_asset_id">Asset on the swap network</string>
+	<string name="eth_sw9_authorize">Approve this swap</string>
+	<string name="eth_sw9_warn_outside">You entered this address. A payout to it cannot be brought back.</string>
+	<string name="eth_sw9_warn_contract">This address could not be checked for a smart contract.</string>
+	<string name="eth_sw9_warn_liquidity">Low liquidity: the price moves with the amount.</string>
+	<string name="eth_sw9_status_waiting">Waiting for deposit</string>
+	<string name="eth_sw9_status_progress">In progress</string>
+	<string name="eth_sw9_status_failed">Failed</string>
+	<string name="eth_sw9_status_unclear">Unclear</string>
+	<string name="eth_sw9_paid">You paid</string>
+	<string name="eth_sw9_stage">Status</string>
+	<string name="eth_sw9_deposit_id">Deposit transaction ID</string>
+	<string name="eth_sw9_payout_id">Payout transaction ID</string>
+	<string name="eth_sw9_swap_item">%1$s to %2$s, %3$s</string>
+	<string name="eth_sw9_deposit_sent">Swap deposit sent.</string>
+	<string name="eth_sw9_kept_in_wallet">Kept in the swap history of wallet: %1$s</string>
+	<string name="eth_sw9_need_ethereum_wallet">A swap from Bitcoin is kept in the swap history of an Ethereum wallet, and none is open here. Add an Ethereum wallet, or open your Ethereum wallets if they are locked, then come back to swap.</string>
+	<string name="eth_sw9_deposit_sent_kept">Swap deposit sent. It is kept in the swap history of the Ethereum wallet %1$s.</string>
+	<string name="eth_sw9_history_needs_ethereum">Swaps from Bitcoin are kept with your Ethereum wallets. Open your Ethereum wallets to see them.</string>
+	<string name="eth_sw9_wanted">You asked for</string>
 </resources>
