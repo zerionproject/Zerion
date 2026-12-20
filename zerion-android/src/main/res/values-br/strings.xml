@@ -3718,7 +3718,6 @@
 	<string name="wtx_fee_unknown">Dianav</string>
 	<string name="wtx_fee_up_to">Betek %1$s</string>
 	<string name="wtx_fee_none">N\'eus bet paeet mizoù ebet</string>
-	<string name="wtx_txid_plain_eth">N\'eo ket roet gant ar rouedad evit an ETH degemeret war-eeun</string>
 	<string name="wtx_txid_n">ID an dreuzgwerzh %1$d diwar %2$d</string>
 	<string name="wtx_block_range">%1$s betek %2$s</string>
 	<string name="wtx_total_two">%1$s ha %2$s</string>

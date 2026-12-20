@@ -153,7 +153,7 @@ final class WalletTxSentScreen {
 	}
 
 	private void forget() {
-		rows.clear();
+		rows.forget();
 		((LinearLayout) content.findViewById(R.id.wtx_sent_notes))
 				.removeAllViews();
 		((TextView) content.findViewById(R.id.wtx_sent_headline)).setText("");

@@ -3572,7 +3572,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wtx_fee_unknown">No se sap</string>
 	<string name="wtx_fee_up_to">Fins a %1$s</string>
 	<string name="wtx_fee_none">No s\'ha pagat cap comissió</string>
-	<string name="wtx_txid_plain_eth">La xarxa no l\'indica quan es rep ETH directament</string>
 	<string name="wtx_txid_n">ID de la transacció %1$d de %2$d</string>
 	<string name="wtx_block_range">%1$s a %2$s</string>
 	<string name="wtx_total_two">%1$s i %2$s</string>

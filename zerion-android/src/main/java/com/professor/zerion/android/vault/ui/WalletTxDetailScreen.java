@@ -133,8 +133,8 @@ final class WalletTxDetailScreen {
 
 	private void forget() {
 		shown = null;
-		details.clear();
-		more.clear();
+		details.forget();
+		more.forget();
 		actions.removeAllViews();
 		((TextView) content.findViewById(R.id.wtx_headline)).setText("");
 		((TextView) content.findViewById(R.id.wtx_pill)).setText("");

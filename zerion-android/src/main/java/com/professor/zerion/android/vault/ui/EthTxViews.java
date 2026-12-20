@@ -129,8 +129,9 @@ final class EthTxViews {
 		byte[] hash = r.txHash();
 		if (hash != null) {
 			b.txid(EthText.hash(hash));
-		} else if (r.asset == WalletBalanceCache.Asset.ETH && received) {
-			b.txidNote(ctx.getString(R.string.wtx_txid_plain_eth));
+		} else if (received && (!r.provisional
+				|| r.asset == WalletBalanceCache.Asset.ETH)) {
+			b.txidNote(ctx.getString(R.string.wt9_txid_balance_change));
 		} else {
 			b.txidNote(ctx.getString(R.string.wtx_txid_not_known_yet));
 		}

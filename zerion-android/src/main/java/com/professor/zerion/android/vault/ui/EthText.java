@@ -89,8 +89,7 @@ final class EthText {
 	}
 
 	static String shortHash(byte[] hash) {
-		String full = hash(hash);
-		return full.substring(0, 10) + "…" + full.substring(full.length() - 6);
+		return WalletTxId.shorten(hash(hash));
 	}
 
 	@Nullable

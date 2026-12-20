@@ -3715,7 +3715,6 @@
 	<string name="wtx_fee_unknown">Nieznana</string>
 	<string name="wtx_fee_up_to">Do %1$s</string>
 	<string name="wtx_fee_none">Nie zapłacono opłaty</string>
-	<string name="wtx_txid_plain_eth">Sieć nie podaje go dla bezpośrednio odebranego ETH</string>
 	<string name="wtx_txid_n">ID transakcji %1$d z %2$d</string>
 	<string name="wtx_block_range">Od %1$s do %2$s</string>
 	<string name="wtx_total_two">%1$s i %2$s</string>

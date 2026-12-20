@@ -3563,7 +3563,6 @@ Umepoteza nenosiri.</string>
 	<string name="wtx_fee_unknown">Haijulikani</string>
 	<string name="wtx_fee_up_to">Hadi %1$s</string>
 	<string name="wtx_fee_none">Hakuna ada iliyolipwa</string>
-	<string name="wtx_txid_plain_eth">Mtandao hauionyeshi kwa mapokezi ya ETH pekee</string>
 	<string name="wtx_txid_n">ID ya muamala %1$d kati ya %2$d</string>
 	<string name="wtx_block_range">%1$s hadi %2$s</string>
 	<string name="wtx_total_two">%1$s na %2$s</string>

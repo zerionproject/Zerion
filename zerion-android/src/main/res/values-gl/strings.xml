@@ -3565,7 +3565,6 @@
 	<string name="wtx_fee_unknown">Non se coñece</string>
 	<string name="wtx_fee_up_to">Ata %1$s</string>
 	<string name="wtx_fee_none">Non se pagou ningunha taxa</string>
-	<string name="wtx_txid_plain_eth">A rede non o indica para recepcións simples de ETH</string>
 	<string name="wtx_txid_n">ID da transacción %1$d de %2$d</string>
 	<string name="wtx_block_range">%1$s a %2$s</string>
 	<string name="wtx_total_two">%1$s e %2$s</string>

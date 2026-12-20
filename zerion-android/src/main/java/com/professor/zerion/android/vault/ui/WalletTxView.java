@@ -146,8 +146,7 @@ final class WalletTxView {
 	}
 
 	static String shortId(String id) {
-		if (id.length() <= 18) return id;
-		return id.substring(0, 10) + "…" + id.substring(id.length() - 6);
+		return WalletTxId.shorten(id);
 	}
 
 	static final class Builder {
@@ -233,6 +232,7 @@ final class WalletTxView {
 		}
 
 		Builder txid(String id) {
+			if (!WalletTxId.valid(coin, id) || txids.contains(id)) return this;
 			txids.add(id);
 			if (listId.isEmpty()) listId = shortId(id);
 			return this;

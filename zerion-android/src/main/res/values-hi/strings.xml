@@ -3567,7 +3567,6 @@
 	<string name="wtx_fee_unknown">पता नहीं</string>
 	<string name="wtx_fee_up_to">अधिकतम %1$s</string>
 	<string name="wtx_fee_none">कोई फ़ीस नहीं चुकाई गई</string>
-	<string name="wtx_txid_plain_eth">सादे ETH की प्राप्ति के लिए नेटवर्क यह नहीं दिखाता</string>
 	<string name="wtx_txid_n">लेन-देन ID %2$d में से %1$d</string>
 	<string name="wtx_block_range">%1$s से %2$s तक</string>
 	<string name="wtx_total_two">%1$s और %2$s</string>
