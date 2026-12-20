@@ -12,6 +12,7 @@ import android.widget.TextView;
 import com.professor.zerion.R;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
+import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthJournal;
 import com.professor.zerion.android.vault.wallet.eth.EthUiProbe;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
@@ -402,6 +403,48 @@ public class WalletTxIdTest {
 		row.layout(0, 0, row.getMeasuredWidth(), row.getMeasuredHeight());
 		assertTrue(copy.getRight() <= value.getLeft());
 		assertTrue(value.getRight() <= 720);
+		s.close();
+	}
+
+	@Test
+	public void anOpenBalanceChangeTakesTheRowThatNamesItsTransaction() {
+		FragmentActivity a = host();
+		WalletTxView change = EthTxViews.of(a, new EthUiProbe.Row()
+				.amount(ONE_ETH).blocks(989, 1003).head(1003).provisional()
+				.build(), WalletTxDates.NONE);
+		WalletTxDetailScreen s = shown(a, change, new Probe());
+		assertNull(idRow(s, 0).findViewById(R.id.wtx_row_copy));
+		assertEquals(change.key, s.key());
+
+		EthWallet.HistoryRow named = new EthUiProbe.Row().amount(ONE_ETH)
+				.counterparty(EthAddress.parse(
+						"0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"))
+				.hash(bytes(BARE)).blocks(1002, 1002).head(1003).confirming()
+				.build();
+		assertTrue(named == EthTxViews.successor(s.key(),
+				java.util.Collections.singletonList(named)));
+		WalletTxView exact = EthTxViews.of(a, named, WalletTxDates.NONE);
+		s.update(exact);
+		idle();
+		assertTrue(s.isShowing());
+		assertEquals(exact.key, s.key());
+		View row = idRow(s, 0);
+		assertEquals(WalletTxId.shorten(ETH_ID),
+				valueOf(row).getText().toString());
+		assertNotNull(row.findViewById(R.id.wtx_row_copy));
+		StringBuilder all = new StringBuilder();
+		for (int box : new int[] {R.id.wtx_details_rows,
+				R.id.wtx_more_rows}) {
+			LinearLayout rows = s.dialog.findViewById(box);
+			for (int i = 0; i < rows.getChildCount(); i++) {
+				TextView value = rows.getChildAt(i).findViewById(
+						R.id.wtx_row_value);
+				if (value != null) all.append(value.getText()).append('\n');
+			}
+		}
+		assertTrue(all.toString(), all.toString().contains("1002"));
+		assertTrue(all.toString(), all.toString().toLowerCase(
+				java.util.Locale.ROOT).contains("5aae"));
 		s.close();
 	}
 }

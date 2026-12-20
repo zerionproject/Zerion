@@ -53,9 +53,12 @@ final class FakeChainSource implements EthChainSource {
 	Runnable onBroadcast;
 	@Nullable
 	Runnable onCode;
+	final Map<String, Runnable> during = new HashMap<>();
 
 	private void gate(String method) throws EthSourceException {
 		callCount++;
+		Runnable then = during.remove(method);
+		if (then != null) then.run();
 		if (failing.contains(method) || failing.contains("*")) {
 			throw new EthSourceException(failure);
 		}
@@ -169,6 +172,54 @@ final class FakeChainSource implements EthChainSource {
 					EthSourceException.Reason.UNREACHABLE);
 		}
 		return seconds;
+	}
+
+	final Map<BigInteger, List<Received>> received = new HashMap<>();
+	final Map<BigInteger, List<byte[]>> sentBy = new HashMap<>();
+	final List<BigInteger> moveReads = new ArrayList<>();
+	final Set<BigInteger> disputed = new HashSet<>();
+
+	void received(long block, byte[] txHash, EthAddress from,
+			BigInteger value, byte blockTag) {
+		byte[] blockHash = new byte[32];
+		Arrays.fill(blockHash, blockTag);
+		BigInteger at = BigInteger.valueOf(block);
+		List<Received> known = received.get(at);
+		if (known == null) {
+			known = new ArrayList<>();
+			received.put(at, known);
+		}
+		known.add(new Received(txHash, blockHash, at, from, value));
+		receipt(txHash, 1, block, blockTag, new ArrayList<>());
+	}
+
+	void ownSent(long block, byte[] txHash) {
+		BigInteger at = BigInteger.valueOf(block);
+		List<byte[]> known = sentBy.get(at);
+		if (known == null) {
+			known = new ArrayList<>();
+			sentBy.put(at, known);
+		}
+		known.add(txHash.clone());
+	}
+
+	@Override
+	public BlockMoves blockMoves(EthAddress owner, BigInteger block,
+			BigInteger floor) throws EthSourceException {
+		gate("moves");
+		moveReads.add(block);
+		if (disputed.contains(block)) {
+			throw new EthSourceException(EthSourceException.Reason.DISAGREE);
+		}
+		List<Received> in = new ArrayList<>();
+		List<Received> known = received.get(block);
+		if (known != null) {
+			for (Received r : known) {
+				if (r.value.compareTo(floor) >= 0) in.add(r);
+			}
+		}
+		List<byte[]> out = sentBy.get(block);
+		return new BlockMoves(in, out == null ? new ArrayList<>() : out);
 	}
 
 	@Override

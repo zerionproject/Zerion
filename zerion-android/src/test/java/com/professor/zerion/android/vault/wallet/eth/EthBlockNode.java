@@ -42,6 +42,8 @@ final class EthBlockNode implements EthNetFake.Handler {
 	final Map<String, TreeMap<Long, BigInteger>> held = new HashMap<>();
 	final List<Moved> moved = new ArrayList<>();
 	final Map<String, String> receipts = new HashMap<>();
+	final Map<String, String> plain = new HashMap<>();
+	final Map<Long, List<String>> plainByBlock = new HashMap<>();
 	@Nullable
 	volatile Refusal refusal;
 
@@ -94,6 +96,48 @@ final class EthBlockNode implements EthNetFake.Handler {
 		}
 		sb.append("]}");
 		receipts.put(EthRpc.hex(txHash), sb.toString());
+	}
+
+	synchronized void paid(EthAddress from, EthAddress to, BigInteger value,
+			byte[] txHash, long block) {
+		String tx = "{\"hash\":" + EthNetFake.hex(txHash)
+				+ ",\"nonce\":\"0x1\",\"from\":\"" + from.toLowerHex()
+				+ "\",\"to\":\"" + to.toLowerHex() + "\",\"value\":"
+				+ EthNetFake.q(value) + ",\"input\":\"0x\",\"gas\":"
+				+ EthNetFake.q(21_000) + ",\"blockNumber\":"
+				+ EthNetFake.q(block) + ",\"blockHash\":"
+				+ EthNetFake.hex(base.blockHash) + "}";
+		plain.put(EthRpc.hex(txHash), tx);
+		List<String> known = plainByBlock.get(block);
+		if (known == null) {
+			known = new ArrayList<>();
+			plainByBlock.put(block, known);
+		}
+		known.add(tx);
+		receipts.put(EthRpc.hex(txHash), "{\"transactionHash\":"
+				+ EthNetFake.hex(txHash) + ",\"blockHash\":"
+				+ EthNetFake.hex(base.blockHash) + ",\"blockNumber\":"
+				+ EthNetFake.q(block) + ",\"status\":\"0x1\",\"gasUsed\":"
+				+ EthNetFake.q(21_000) + ",\"effectiveGasPrice\":"
+				+ EthNetFake.q(3) + ",\"from\":\"" + from.toLowerHex()
+				+ "\",\"to\":\"" + to.toLowerHex() + "\",\"logs\":[]}");
+	}
+
+	private String fullBlock(long number) {
+		StringBuilder sb = new StringBuilder("{\"number\":")
+				.append(EthNetFake.q(number)).append(",\"hash\":")
+				.append(EthNetFake.hex(base.blockHash))
+				.append(",\"timestamp\":")
+				.append(EthNetFake.q(base.blockTimestamp))
+				.append(",\"transactions\":[");
+		List<String> known = plainByBlock.get(number);
+		if (known != null) {
+			for (int i = 0; i < known.size(); i++) {
+				if (i > 0) sb.append(',');
+				sb.append(known.get(i));
+			}
+		}
+		return sb.append("]}").toString();
 	}
 
 	private String json(Moved m) {
@@ -177,6 +221,17 @@ final class EthBlockNode implements EthNetFake.Handler {
 				String rc = receipts.get(String.valueOf(params.get(0)));
 				return EthNetFake.result(id, rc == null ? "null" : rc);
 			}
+			case "eth_getTransactionByHash": {
+				String tx = plain.get(String.valueOf(params.get(0)));
+				return EthNetFake.result(id, tx == null ? "null" : tx);
+			}
+			case "eth_getBlockByNumber":
+				if (params.size() == 2
+						&& Boolean.TRUE.equals(params.get(1))) {
+					return EthNetFake.result(id,
+							fullBlock(block(params.get(0))));
+				}
+				break;
 			default:
 				break;
 		}

@@ -257,6 +257,23 @@ public final class EthNetworkSource implements EthChainSource {
 	}
 
 	@Override
+	public BlockMoves blockMoves(EthAddress owner, BigInteger block,
+			BigInteger floor) throws EthSourceException {
+		EthCrossCheck.BlockMoves m = value(ready().check.blockMoves(owner,
+				block(block), floor));
+		try {
+			List<Received> received = new ArrayList<>();
+			for (EthCrossCheck.Incoming i : m.received) {
+				received.add(new Received(i.txHash, i.blockHash,
+						BigInteger.valueOf(i.blockNumber), i.from, i.value));
+			}
+			return new BlockMoves(received, m.sent);
+		} catch (IllegalArgumentException e) {
+			throw fail(EthSourceException.Reason.MALFORMED);
+		}
+	}
+
+	@Override
 	public long blockTime(BigInteger block) throws EthSourceException {
 		Long seconds = value(ready().check.blockTime(block(block)));
 		if (seconds <= 0) throw fail(EthSourceException.Reason.MALFORMED);

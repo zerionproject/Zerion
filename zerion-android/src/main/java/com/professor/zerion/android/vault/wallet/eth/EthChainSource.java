@@ -50,6 +50,11 @@ public interface EthChainSource {
 		throw new EthSourceException(EthSourceException.Reason.UNREACHABLE);
 	}
 
+	default BlockMoves blockMoves(EthAddress owner, BigInteger block,
+			BigInteger floor) throws EthSourceException {
+		throw new EthSourceException(EthSourceException.Reason.UNREACHABLE);
+	}
+
 	default List<Answer> readAll(List<Query> queries) {
 		List<Answer> out = new ArrayList<>();
 		for (Query q : queries) {
@@ -227,6 +232,63 @@ public interface EthChainSource {
 			this.txHash = txHash.clone();
 			this.logIndex = logIndex;
 			this.blockNumber = blockNumber;
+		}
+	}
+
+	final class Received {
+
+		private final byte[] txHash;
+		private final byte[] blockHash;
+		public final BigInteger block;
+		public final EthAddress from;
+		public final BigInteger value;
+
+		public Received(byte[] txHash, byte[] blockHash, BigInteger block,
+				EthAddress from, BigInteger value) {
+			if (txHash.length != Keccak.HASH_LENGTH
+					|| blockHash.length != Keccak.HASH_LENGTH
+					|| block.signum() < 0 || value.signum() <= 0
+					|| value.bitLength() > 256) {
+				throw new IllegalArgumentException("received");
+			}
+			this.txHash = txHash.clone();
+			this.blockHash = blockHash.clone();
+			this.block = block;
+			this.from = from;
+			this.value = value;
+		}
+
+		public byte[] txHash() {
+			return txHash.clone();
+		}
+
+		public byte[] blockHash() {
+			return blockHash.clone();
+		}
+	}
+
+	final class BlockMoves {
+
+		public final List<Received> received;
+		private final List<byte[]> sent;
+
+		public BlockMoves(List<Received> received, List<byte[]> sent) {
+			List<byte[]> copy = new ArrayList<>();
+			for (byte[] h : sent) {
+				if (h.length != Keccak.HASH_LENGTH) {
+					throw new IllegalArgumentException("sent");
+				}
+				copy.add(h.clone());
+			}
+			this.received = Collections.unmodifiableList(
+					new ArrayList<>(received));
+			this.sent = copy;
+		}
+
+		public List<byte[]> sent() {
+			List<byte[]> out = new ArrayList<>();
+			for (byte[] h : sent) out.add(h.clone());
+			return out;
 		}
 	}
 

@@ -68,6 +68,7 @@ public final class EthRpc {
 	public static final int MAX_FEE_HISTORY_BLOCKS = 32;
 	public static final int MAX_PERCENTILES = 8;
 	public static final int HASH_LENGTH = 32;
+	public static final int MAX_BLOCK_TRANSACTIONS = 10_000;
 
 	private static final Pattern QUANTITY =
 			Pattern.compile("^0x(0|[1-9a-f][0-9a-f]{0,63})$");
@@ -355,6 +356,36 @@ public final class EthRpc {
 		}
 	}
 
+	public static final class BlockTx {
+
+		public final byte[] hash;
+		public final EthAddress from;
+		@Nullable
+		public final EthAddress to;
+		public final BigInteger value;
+
+		BlockTx(byte[] hash, EthAddress from, @Nullable EthAddress to,
+				BigInteger value) {
+			this.hash = hash;
+			this.from = from;
+			this.to = to;
+			this.value = value;
+		}
+	}
+
+	public static final class FullBlock {
+
+		public final long number;
+		public final byte[] hash;
+		public final List<BlockTx> transactions;
+
+		FullBlock(long number, byte[] hash, List<BlockTx> transactions) {
+			this.number = number;
+			this.hash = hash;
+			this.transactions = Collections.unmodifiableList(transactions);
+		}
+	}
+
 	public static final class LogFilter {
 
 		public final long fromBlock;
@@ -513,6 +544,39 @@ public final class EthRpc {
 				toLong(quantity(field(o, "timestamp"))));
 		if (block.explicit() && ref.number != block.number) throw malformed();
 		return ref;
+	}
+
+	@Nullable
+	public FullBlock getBlockWithTransactions(long number)
+			throws RpcException {
+		Object result = request("eth_getBlockByNumber",
+				str(Block.number(number).param) + ",true", MAX_LOGS_RESPONSE);
+		if (result == StrictJson.NULL) return null;
+		return parseFullBlock(result, number);
+	}
+
+	static FullBlock parseFullBlock(Object result, long number)
+			throws RpcException {
+		Map<String, Object> o = object(result);
+		if (toLong(quantity(field(o, "number"))) != number) throw malformed();
+		byte[] blockHash = hash(field(o, "hash"));
+		List<Object> raw = array(field(o, "transactions"));
+		if (raw.size() > MAX_BLOCK_TRANSACTIONS) throw malformed();
+		List<BlockTx> txs = new ArrayList<>(raw.size());
+		for (Object item : raw) {
+			Map<String, Object> t = object(item);
+			if (toLong(quantity(field(t, "blockNumber"))) != number
+					|| !Arrays.equals(hash(field(t, "blockHash")), blockHash)) {
+				throw malformed();
+			}
+			Object toRaw = t.get("to");
+			txs.add(new BlockTx(hash(field(t, "hash")),
+					address(field(t, "from")),
+					toRaw == null || toRaw == StrictJson.NULL ? null
+							: address(toRaw),
+					quantity(field(t, "value"))));
+		}
+		return new FullBlock(number, blockHash, txs);
 	}
 
 	public List<Log> getLogs(LogFilter filter) throws RpcException {

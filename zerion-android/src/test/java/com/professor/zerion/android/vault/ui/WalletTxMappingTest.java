@@ -758,4 +758,85 @@ public class WalletTxMappingTest {
 		assertFalse(EthTxViews.shown(new EthUiProbe.Row()
 				.direction(EthWallet.HistoryRow.Direction.GAP).build()));
 	}
+
+	@Test
+	public void aPlainEthReceiptWithAKnownTransactionShowsSenderIdBlockAndDate() {
+		WalletTxView v = EthTxViews.of(ctx, new EthUiProbe.Row().amount(ETH)
+				.counterparty(PEER).hash(hash(7)).blocks(900, 900).head(1000)
+				.build(), blockAt(900, 1_700_000_000L));
+		assertTrue(v.received);
+		assertFalse(v.pending());
+		assertEquals(Collections.singletonList(EthText.hash(hash(7))),
+				v.txids);
+		assertEquals("", v.txidNote);
+		assertEquals(WalletTxView.Party.FROM, v.party);
+		assertEquals(1, v.addresses.size());
+		assertEquals(PEER.toChecksumString(), v.addresses.get(0).copied);
+		assertEquals("900", v.block);
+		assertEquals(WalletTxView.dateTime(1_700_000_000_000L), v.date);
+		assertEquals("101", v.confirmations);
+		assertEquals(text(R.string.eth_history_received), v.status);
+		assertEquals(text(R.string.wtx_fee_by_sender), v.fee);
+
+		WalletTxView fresh = EthTxViews.of(ctx, new EthUiProbe.Row()
+				.amount(ETH).counterparty(PEER).hash(hash(7)).blocks(900, 900)
+				.head(903).confirming().build(), WalletTxDates.NONE);
+		assertTrue(fresh.pending());
+		assertEquals(text(R.string.wtx_in_block_progress, 4,
+				EthPendingTracker.CONFIRMATIONS), fresh.status);
+		assertEquals(Collections.singletonList(EthText.hash(hash(7))),
+				fresh.txids);
+		assertEquals(WalletTxView.Party.FROM, fresh.party);
+	}
+
+	@Test
+	public void anOpenBalanceChangeIsFollowedOnlyByTheOneRowThatReplacesIt() {
+		EthWallet.HistoryRow change = new EthUiProbe.Row().amount(ETH)
+				.blocks(989, 1003).provisional().build();
+		String key = EthTxViews.key(change);
+		EthWallet.HistoryRow named = new EthUiProbe.Row().amount(ETH)
+				.counterparty(PEER).hash(hash(7)).blocks(1002, 1002)
+				.confirming().build();
+		EthWallet.HistoryRow second = new EthUiProbe.Row().amount(ETH)
+				.counterparty(PEER).hash(hash(8)).blocks(1001, 1001).build();
+		EthWallet.HistoryRow smaller = new EthUiProbe.Row()
+				.amount(ETH.subtract(GWEI)).counterparty(PEER).hash(hash(7))
+				.blocks(1002, 1002).build();
+		EthWallet.HistoryRow outside = new EthUiProbe.Row().amount(ETH)
+				.counterparty(PEER).hash(hash(7)).blocks(1004, 1004).build();
+		EthWallet.HistoryRow rest = new EthUiProbe.Row().amount(GWEI)
+				.blocks(992, 1003).provisional().build();
+		EthWallet.HistoryRow earlier = new EthUiProbe.Row().amount(GWEI)
+				.blocks(900, 950).build();
+		EthWallet.HistoryRow token = new EthUiProbe.Row()
+				.asset(WalletBalanceCache.Asset.DAI).amount(ETH)
+				.counterparty(PEER).hash(hash(9)).blocks(1002, 1002)
+				.logIndex(3).build();
+		EthWallet.HistoryRow sent = new EthUiProbe.Row()
+				.direction(EthWallet.HistoryRow.Direction.OUT).amount(ETH)
+				.counterparty(PEER).hash(hash(5)).block(1002)
+				.state(EthJournal.State.CONFIRMED).build();
+
+		assertTrue(named == EthTxViews.successor(key,
+				Arrays.asList(sent, token, earlier, named)));
+		assertNull(EthTxViews.successor(key, Arrays.asList(named, second)));
+		assertNull(EthTxViews.successor(key, Arrays.asList(named, rest)));
+		assertNull(EthTxViews.successor(key,
+				Collections.singletonList(smaller)));
+		assertNull(EthTxViews.successor(key,
+				Collections.singletonList(outside)));
+		assertNull(EthTxViews.successor(key, Arrays.asList(sent, token)));
+		assertNull(EthTxViews.successor(key, null));
+		assertNull(EthTxViews.successor(null,
+				Collections.singletonList(named)));
+		assertNull(EthTxViews.successor(EthTxViews.key(named),
+				Collections.singletonList(named)));
+		assertNull(EthTxViews.successor(EthTxViews.key(token),
+				Collections.singletonList(named)));
+		EthWallet.HistoryRow daiChange = new EthUiProbe.Row()
+				.asset(WalletBalanceCache.Asset.DAI).amount(ETH)
+				.blocks(989, 1003).provisional().build();
+		assertNull(EthTxViews.successor(EthTxViews.key(daiChange),
+				Collections.singletonList(named)));
+	}
 }

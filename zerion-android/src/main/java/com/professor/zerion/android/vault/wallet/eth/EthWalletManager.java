@@ -1446,10 +1446,22 @@ public final class EthWalletManager {
 			l.onRefreshing(id, false);
 		} catch (RuntimeException ignored) {
 		}
+		receipts(gen, id, l);
 		synchronized (lock) {
 			if (gen != pollGeneration || polling == null) return;
 			pollTask = scheduler.schedule(() -> pollOnce(gen),
 					POLL_BASE_MS + jitter.applyAsLong(POLL_JITTER_MS));
+		}
+	}
+
+	private void receipts(long gen, String id, Listener l) {
+		try {
+			EthWallet w = wallet(id);
+			if (superseded(gen) || !sectionValid()) return;
+			if (!w.resolveReceipts()) return;
+			if (superseded(gen) || !sectionValid()) return;
+			l.onPolled(id, w.balances());
+		} catch (EthWalletException | RuntimeException ignored) {
 		}
 	}
 

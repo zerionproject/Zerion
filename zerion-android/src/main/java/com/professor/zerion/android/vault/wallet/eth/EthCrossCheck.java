@@ -16,6 +16,7 @@ public final class EthCrossCheck {
 
 	public static final int MAX_HEAD_SPREAD = 3;
 	public static final long REVERT_CODE = 3L;
+	public static final int MAX_BLOCK_CANDIDATES = 8;
 
 	public enum Status { AGREED, DISAGREE, UNAVAILABLE, WRONG_CHAIN, REVERTED }
 
@@ -47,6 +48,37 @@ public final class EthCrossCheck {
 		Head(long low, long high) {
 			this.low = low;
 			this.high = high;
+		}
+	}
+
+	public static final class Incoming {
+
+		public final byte[] txHash;
+		public final byte[] blockHash;
+		public final long blockNumber;
+		public final EthAddress from;
+		public final BigInteger value;
+
+		Incoming(byte[] txHash, byte[] blockHash, long blockNumber,
+				EthAddress from, BigInteger value) {
+			this.txHash = txHash;
+			this.blockHash = blockHash;
+			this.blockNumber = blockNumber;
+			this.from = from;
+			this.value = value;
+		}
+	}
+
+	public static final class BlockMoves {
+
+		public final long number;
+		public final List<Incoming> received;
+		public final List<byte[]> sent;
+
+		BlockMoves(long number, List<Incoming> received, List<byte[]> sent) {
+			this.number = number;
+			this.received = Collections.unmodifiableList(received);
+			this.sent = Collections.unmodifiableList(sent);
 		}
 	}
 
@@ -439,6 +471,61 @@ public final class EthCrossCheck {
 			}
 		}
 		return new Outcome<>(Status.AGREED, first, per);
+	}
+
+	public Outcome<BlockMoves> blockMoves(EthAddress owner, long number,
+			BigInteger floor) {
+		if (!chainVerified()) return notVerified();
+		EthRpc.FullBlock block = null;
+		for (EthRpc rpc : sources) {
+			try {
+				block = rpc.getBlockWithTransactions(number);
+			} catch (EthRpc.RpcException e) {
+				block = null;
+			}
+			if (block != null) break;
+		}
+		if (block == null) return notVerified();
+		List<byte[]> sent = new ArrayList<>();
+		List<EthRpc.BlockTx> wanted = new ArrayList<>();
+		for (EthRpc.BlockTx t : block.transactions) {
+			if (t.from.equals(owner)) sent.add(t.hash);
+			if (owner.equals(t.to) && !t.from.equals(owner)
+					&& t.value.signum() > 0
+					&& t.value.compareTo(floor) >= 0) {
+				wanted.add(t);
+			}
+		}
+		if (wanted.size() > MAX_BLOCK_CANDIDATES) return notVerified();
+		List<Incoming> received = new ArrayList<>();
+		for (EthRpc.BlockTx t : wanted) {
+			List<Slot<EthRpc.TxInfo>> got =
+					ask(rpc -> rpc.getTransactionByHash(t.hash));
+			if (anyFailed(got)) return notVerified();
+			for (Slot<EthRpc.TxInfo> slot : got) {
+				EthRpc.TxInfo info = slot.value;
+				if (info == null || info.blockNumber != number
+						|| !Arrays.equals(info.blockHash, block.hash)
+						|| !info.from.equals(t.from) || !owner.equals(info.to)
+						|| !info.value.equals(t.value)) {
+					return new Outcome<>(Status.DISAGREE, null,
+							new ArrayList<>());
+				}
+			}
+			Outcome<EthRpc.Receipt> mined = receipt(t.hash);
+			if (mined.status == Status.UNAVAILABLE) return notVerified();
+			EthRpc.Receipt r = mined.value;
+			if (!mined.agreed() || r == null || r.blockNumber != number
+					|| !Arrays.equals(r.blockHash, block.hash)
+					|| !r.from.equals(t.from) || !owner.equals(r.to)) {
+				return new Outcome<>(Status.DISAGREE, null, new ArrayList<>());
+			}
+			if (!r.success) continue;
+			received.add(new Incoming(t.hash, block.hash, number, t.from,
+					t.value));
+		}
+		return new Outcome<>(Status.AGREED, new BlockMoves(number, received,
+				sent), new ArrayList<>());
 	}
 
 	public Outcome<List<EthRpc.Log>> logs(EthRpc.LogFilter filter) {

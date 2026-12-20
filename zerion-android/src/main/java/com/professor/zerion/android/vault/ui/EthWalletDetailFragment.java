@@ -1145,9 +1145,17 @@ public class EthWalletDetailFragment extends BaseFragment {
 		WalletTxDetailScreen screen = txScreens.details();
 		if (screen == null) return;
 		EthWallet.HistoryRow r = shownRow(screen.key());
+		if (r == null && walletOpen()) {
+			r = EthTxViews.successor(screen.key(),
+					viewModel.getHistory().getValue());
+		}
 		if (r == null) return;
 		WalletTxView tx = EthTxViews.of(requireContext(), r,
 				viewModel.txDatesNow());
+		if (tx.dateBlock >= 0 && !tx.key.equals(screen.key())) {
+			viewModel.requestBlockTime(walletId,
+					BigInteger.valueOf(tx.dateBlock));
+		}
 		screen.update(tx);
 	}
 
