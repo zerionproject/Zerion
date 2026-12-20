@@ -125,6 +125,13 @@ public final class ThorSwapTestKit {
 		net.b.quotesDown = true;
 	}
 
+	public void refuseWith(@Nullable String first, @Nullable String second) {
+		net.a.refuseQuotes = first != null;
+		net.a.refusalBody = first != null ? first : ThorFake.REFUSAL;
+		net.b.refuseQuotes = second != null;
+		net.b.refusalBody = second != null ? second : ThorFake.REFUSAL;
+	}
+
 	public void refuseNamedQuotes(boolean first, boolean second) {
 		net.a.refuseNamedQuotes = first;
 		net.b.refuseNamedQuotes = second;

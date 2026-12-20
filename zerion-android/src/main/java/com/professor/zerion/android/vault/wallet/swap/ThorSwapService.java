@@ -380,11 +380,20 @@ public final class ThorSwapService {
 		public final BigInteger feeTotal1e8;
 		public final long totalSwapSeconds;
 		public final BigInteger recommendedMin1e8;
+		public final boolean tooSmall;
 
 		public Preview(ThorAsset from, SwapAsset to, BigInteger amountNative,
 				BigInteger amount1e8, BigInteger expectedOut1e8,
 				BigInteger feeTotal1e8, long totalSwapSeconds,
 				BigInteger recommendedMin1e8) {
+			this(from, to, amountNative, amount1e8, expectedOut1e8,
+					feeTotal1e8, totalSwapSeconds, recommendedMin1e8, false);
+		}
+
+		private Preview(ThorAsset from, SwapAsset to, BigInteger amountNative,
+				BigInteger amount1e8, BigInteger expectedOut1e8,
+				BigInteger feeTotal1e8, long totalSwapSeconds,
+				BigInteger recommendedMin1e8, boolean tooSmall) {
 			this.from = from;
 			this.to = to;
 			this.amountNative = amountNative;
@@ -393,6 +402,16 @@ public final class ThorSwapService {
 			this.feeTotal1e8 = feeTotal1e8;
 			this.totalSwapSeconds = totalSwapSeconds;
 			this.recommendedMin1e8 = recommendedMin1e8;
+			this.tooSmall = tooSmall;
+		}
+
+		public static Preview tooSmall(ThorAsset from, SwapAsset to,
+				BigInteger amountNative, BigInteger amount1e8,
+				BigInteger minimum1e8) {
+			return new Preview(from, to, amountNative, amount1e8,
+					BigInteger.ZERO, BigInteger.ZERO, 0L,
+					minimum1e8.compareTo(amount1e8) > 0 ? minimum1e8
+							: BigInteger.ZERO, true);
 		}
 
 		public BigInteger expectedOut() {
@@ -400,7 +419,11 @@ public final class ThorSwapService {
 		}
 
 		public boolean belowMinimum() {
-			return amount1e8.compareTo(recommendedMin1e8) < 0;
+			return tooSmall || amount1e8.compareTo(recommendedMin1e8) < 0;
+		}
+
+		public boolean minimumKnown() {
+			return recommendedMin1e8.signum() > 0;
 		}
 	}
 
@@ -702,6 +725,10 @@ public final class ThorSwapService {
 		if (vault.getLockGeneration() != generation || !wallets.sectionOpen()) {
 			throw new EthWalletException(
 					EthWalletException.Reason.SESSION_INVALIDATED);
+		}
+		if (both.tooSmall) {
+			return Preview.tooSmall(r.from, r.to, amount, amount1e8,
+					both.recommendedMin);
 		}
 		return new Preview(r.from, r.to, amount, amount1e8, both.expectedOut,
 				both.feeTotal, both.totalSwapSeconds, both.recommendedMin);

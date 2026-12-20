@@ -99,6 +99,90 @@ public class ThorPreviewTest {
 		assertTrue(fromB.contains(tags.get(1)));
 	}
 
+	private static String small(String number) {
+		return "{\"code\":3,\"message\":\"amount less than min swap amount "
+				+ "(recommended_min_amount_in: " + number
+				+ "): invalid request\",\"details\":[]}";
+	}
+
+	@Test
+	public void anAmountUnderTheMinimumIsToldWithTheHigherMinimum()
+			throws Exception {
+		kit.refuseWith(small("183571000"), small("183601000"));
+		ThorSwapService.Preview p = kit.service.preview(ethTo(ThorAsset.USDT));
+		assertTrue(p.tooSmall);
+		assertTrue(p.belowMinimum());
+		assertTrue(p.minimumKnown());
+		assertEquals(new BigInteger("183601000"), p.recommendedMin1e8);
+		assertEquals(BigInteger.ZERO, p.expectedOut1e8);
+		assertEquals(TENTH, p.amountNative);
+		assertEquals(2, quotes().size());
+		kit.refuseWith(small("183601000"), small("183571000"));
+		assertEquals(new BigInteger("183601000"), kit.service.preview(
+				ethTo(ThorAsset.USDT)).recommendedMin1e8);
+	}
+
+	@Test
+	public void aMinimumThatCannotBeReadFromBothSourcesIsNotShown()
+			throws Exception {
+		String[] unread = {small(""), small("18357x"), small("-5"),
+				small("1.5"), small("1234567890123456789012345"),
+				small("0"), small("9999999"), small("10000000"),
+				"{\"code\":3,\"message\":\"amount less than min swap amount: "
+						+ "invalid request\",\"details\":[]}",
+				"{\"code\":3,\"message\":\"amount less than min swap amount "
+						+ "(recommended_min_amount_in: 183571000) "
+						+ "(recommended_min_amount_in: 283571000)\"}"};
+		for (String body : unread) {
+			kit.refuseWith(small("183571000"), body);
+			ThorSwapService.Preview p =
+					kit.service.preview(ethTo(ThorAsset.USDT));
+			assertTrue(body, p.tooSmall);
+			assertTrue(body, p.belowMinimum());
+			assertFalse(body, p.minimumKnown());
+			assertEquals(body, BigInteger.ZERO, p.recommendedMin1e8);
+			kit.refuseWith(body, small("183571000"));
+			assertFalse(body, kit.service.preview(ethTo(ThorAsset.USDT))
+					.minimumKnown());
+		}
+		kit.refuseWith(small("123456789012345678901234"),
+				small("123456789012345678901234"));
+		assertEquals(new BigInteger("123456789012345678901234"),
+				kit.service.preview(ethTo(ThorAsset.USDT)).recommendedMin1e8);
+	}
+
+	@Test
+	public void onlyBothSourcesTogetherSayThatAnAmountIsTooSmall()
+			throws Exception {
+		kit.refuseWith(small("183571000"), null);
+		reason(SwapException.Reason.PRICES_DISAGREE,
+				() -> kit.service.preview(ethTo(ThorAsset.USDT)));
+		kit.refuseWith(null, small("183571000"));
+		reason(SwapException.Reason.PRICES_DISAGREE,
+				() -> kit.service.preview(ethTo(ThorAsset.USDT)));
+		kit.refuseWith(small("183571000"), ThorFake.REFUSAL);
+		reason(SwapException.Reason.REFUSED,
+				() -> kit.service.preview(ethTo(ThorAsset.USDT)));
+		String otherCode = small("183571000").replace("\"code\":3",
+				"\"code\":5");
+		kit.refuseWith(otherCode, otherCode);
+		reason(SwapException.Reason.REFUSED,
+				() -> kit.service.preview(ethTo(ThorAsset.USDT)));
+		String otherText = "{\"code\":3,\"message\":\"swap halted\"}";
+		kit.refuseWith(otherText, otherText);
+		reason(SwapException.Reason.REFUSED,
+				() -> kit.service.preview(ethTo(ThorAsset.USDT)));
+		kit.refuseWith(null, null);
+		assertFalse(kit.service.preview(ethTo(ThorAsset.USDT)).tooSmall);
+	}
+
+	@Test
+	public void aReviewStillTreatsTheSameRefusalAsARefusal() throws Exception {
+		kit.refuseWith(small("183571000"), small("183601000"));
+		reason(SwapException.Reason.REFUSED,
+				() -> kit.service.quote(kit.ethToUsdt()));
+	}
+
 	@Test
 	public void theLowerOfTwoAnswersIsShown() throws Exception {
 		kit.expected("29810000000", "29800000000");

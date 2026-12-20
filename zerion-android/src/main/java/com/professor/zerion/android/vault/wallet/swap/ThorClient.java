@@ -252,6 +252,9 @@ public final class ThorClient {
 		}
 		if (answer.status == STATUS_OK) return ThorPreview.parse(answer.body);
 		if (refusal(answer)) {
+			ThorPreview small = ThorPreview.refusedAsTooSmall(answer.body,
+					amount1e8);
+			if (small != null) return small;
 			throw new SwapException(SwapException.Reason.REFUSED);
 		}
 		throw new SwapException(SwapException.Reason.UNREACHABLE);
