@@ -8,9 +8,9 @@
 		<item name="android:paddingStart">3dp</item>
 		<item name="android:paddingEnd">3dp</item>
 		<item name="autoSizeTextType">uniform</item>
-		<item name="autoSizeMinTextSize">6sp</item>
-		<item name="autoSizeMaxTextSize">11sp</item>
-		<item name="autoSizeStepGranularity">1sp</item>
+		<item name="autoSizeMinTextSize">6dp</item>
+		<item name="autoSizeMaxTextSize">11dp</item>
+		<item name="autoSizeStepGranularity">1dp</item>
 	</style>
 
 	<style name="Zerion.Swap.AssetPill" parent="">

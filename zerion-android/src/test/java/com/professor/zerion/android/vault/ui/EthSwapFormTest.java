@@ -1000,8 +1000,8 @@ public class EthSwapFormTest {
 		View pay = root.findViewById(R.id.eth_swap_pay_card);
 		View receive = root.findViewById(R.id.eth_swap_receive_card);
 		View arrow = root.findViewById(R.id.eth_swap_direction);
-		assertEquals(12, receive.getTop() - pay.getBottom());
-		assertEquals(pay.getBottom() + 6, (arrow.getTop() + arrow.getBottom())
+		assertEquals(16, receive.getTop() - pay.getBottom());
+		assertEquals(pay.getBottom() + 8, (arrow.getTop() + arrow.getBottom())
 				/ 2);
 		assertEquals((pay.getLeft() + pay.getRight()) / 2,
 				(arrow.getLeft() + arrow.getRight()) / 2);

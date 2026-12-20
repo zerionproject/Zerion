@@ -213,6 +213,8 @@ final class EthSwapHistory {
 				Row row = row(r);
 				View v = LayoutInflater.from(themed).inflate(
 						R.layout.eth_sw9_history_row, rows, false);
+				((EthSwapPairRow) v.findViewById(R.id.eth_sw9_row_assets))
+						.even(true);
 				EthSwapNames.show(v.findViewById(R.id.eth_sw9_row_from),
 						row.from);
 				EthSwapNames.show(v.findViewById(R.id.eth_sw9_row_to), row.to);

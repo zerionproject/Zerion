@@ -295,6 +295,7 @@ final class EthSwapScreens {
 			rate = root.findViewById(R.id.eth_swap_rate);
 			timeRow = root.findViewById(R.id.eth_swap_time_row);
 			time = root.findViewById(R.id.eth_swap_time);
+			Fit.attach(root.findViewById(R.id.eth_swap_title));
 			direction = root.findViewById(R.id.eth_swap_direction);
 			flip = root.findViewById(R.id.eth_swap_flip);
 			flip.setOnClickListener(v -> flip());
@@ -2464,7 +2465,7 @@ final class EthSwapScreens {
 
 	private static void rowText(Context ctx, LinearLayout rows, String label,
 			String value) {
-		View v = LayoutInflater.from(ctx).inflate(R.layout.vt_row_send_status,
+		View v = LayoutInflater.from(ctx).inflate(R.layout.eth_sw9_row_pair,
 				rows, false);
 		((TextView) v.findViewById(R.id.vt_status_label)).setText(label);
 		((TextView) v.findViewById(R.id.vt_status_value)).setText(value);

@@ -909,8 +909,11 @@ public class EthSwapPreviewScreenTest {
 		assertTrue(flip.getWidth() >= 48);
 		assertTrue(flip.getHeight() >= 48);
 		View pay = root.findViewById(R.id.eth_swap_pay_card);
-		assertEquals(pay.getBottom() + 6,
+		assertEquals(pay.getBottom() + 8,
 				(flip.getTop() + flip.getBottom()) / 2);
+		assertEquals(pay.getBottom() - 16, flip.getTop());
+		assertEquals(root.findViewById(R.id.eth_swap_receive_card).getTop()
+				+ 16, flip.getBottom());
 		assertEquals((pay.getLeft() + pay.getRight()) / 2,
 				(flip.getLeft() + flip.getRight()) / 2);
 

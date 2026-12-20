@@ -196,7 +196,7 @@
 					android:id="@+id/eth_swap_receive_card"
 					style="@style/Zerion.Vault.Card"
 					android:layout_width="0dp"
-					android:layout_marginTop="12dp"
+					android:layout_marginTop="16dp"
 					app:layout_constraintEnd_toEndOf="parent"
 					app:layout_constraintStart_toStartOf="parent"
 					app:layout_constraintTop_toBottomOf="@id/eth_swap_pay_card">
@@ -307,19 +307,17 @@
 						android:minHeight="48dp"
 						android:visibility="gone" />
 
-					<LinearLayout
+					<com.professor.zerion.android.vault.ui.EthSwapPairRow
+						android:id="@+id/eth_swap_recipient_row"
 						android:layout_width="match_parent"
 						android:layout_height="wrap_content"
-						android:layout_marginTop="8dp"
-						android:gravity="center_vertical"
-						android:orientation="horizontal">
+						android:layout_marginTop="8dp">
 
 						<com.google.android.material.button.MaterialButton
 							android:id="@+id/eth_swap_recipient"
 							style="@style/Zerion.Button.Primary.Themed"
-							android:layout_width="0dp"
+							android:layout_width="wrap_content"
 							android:layout_height="wrap_content"
-							android:layout_weight="1"
 							android:ellipsize="end"
 							android:gravity="start|center_vertical"
 							android:maxLines="2"
@@ -328,23 +326,31 @@
 							app:icon="@drawable/ic_chevron_right"
 							app:iconGravity="end" />
 
-						<ImageButton
-							android:id="@+id/eth_swap_address_paste"
-							style="@style/Zerion.Swap.IconButton"
+						<LinearLayout
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
 							android:layout_marginStart="8dp"
-							android:contentDescription="@string/eth_send_paste"
-							android:src="@drawable/ic_content_paste"
-							app:tint="?attr/zerionColorOnSurface" />
+							android:layout_marginTop="8dp"
+							android:orientation="horizontal">
 
-						<ImageButton
-							android:id="@+id/eth_swap_address_scan"
-							style="@style/Zerion.Swap.IconButton"
-							android:layout_marginStart="8dp"
-							android:contentDescription="@string/wallet_scan"
-							android:src="@drawable/hm_ic_qr"
-							app:tint="?attr/zerionColorOnSurface" />
+							<ImageButton
+								android:id="@+id/eth_swap_address_paste"
+								style="@style/Zerion.Swap.IconButton"
+								android:contentDescription="@string/eth_send_paste"
+								android:src="@drawable/ic_content_paste"
+								app:tint="?attr/zerionColorOnSurface" />
 
-					</LinearLayout>
+							<ImageButton
+								android:id="@+id/eth_swap_address_scan"
+								style="@style/Zerion.Swap.IconButton"
+								android:layout_marginStart="8dp"
+								android:contentDescription="@string/wallet_scan"
+								android:src="@drawable/hm_ic_qr"
+								app:tint="?attr/zerionColorOnSurface" />
+
+						</LinearLayout>
+
+					</com.professor.zerion.android.vault.ui.EthSwapPairRow>
 
 					<LinearLayout
 						android:id="@+id/eth_swap_outside_box"

@@ -7,15 +7,14 @@
 	android:focusable="true"
 	android:foreground="?attr/selectableItemBackground">
 
-	<LinearLayout
+	<com.professor.zerion.android.vault.ui.EthSwapPairRow
+		android:id="@+id/eth_sw9_row_assets"
 		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
-		android:orientation="horizontal">
+		android:layout_height="wrap_content">
 
 		<LinearLayout
-			android:layout_width="0dp"
+			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:layout_weight="1"
 			android:orientation="vertical">
 
 			<include
@@ -35,63 +34,75 @@
 
 		</LinearLayout>
 
-		<ImageView
-			android:id="@+id/eth_sw9_row_arrow"
-			android:layout_width="20dp"
-			android:layout_height="20dp"
-			android:layout_marginHorizontal="8dp"
-			android:layout_marginTop="4dp"
-			android:importantForAccessibility="no"
-			android:rotation="-90"
-			android:src="@drawable/eth_swf_ic_arrow_down"
-			app:tint="?attr/zerionColorOnSurfaceMuted" />
-
 		<LinearLayout
-			android:layout_width="0dp"
+			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:layout_weight="1"
-			android:orientation="vertical">
+			android:layout_marginTop="8dp"
+			android:orientation="horizontal">
 
-			<include
-				android:id="@+id/eth_sw9_row_to"
-				layout="@layout/eth_sw9_asset" />
+			<ImageView
+				android:id="@+id/eth_sw9_row_arrow"
+				android:layout_width="20dp"
+				android:layout_height="20dp"
+				android:layout_marginTop="4dp"
+				android:layout_marginEnd="8dp"
+				android:importantForAccessibility="no"
+				android:rotation="-90"
+				android:src="@drawable/eth_swf_ic_arrow_down"
+				app:tint="?attr/zerionColorOnSurfaceMuted" />
 
-			<TextView
-				android:id="@+id/eth_sw9_row_received"
-				android:layout_width="match_parent"
+			<LinearLayout
+				android:layout_width="0dp"
 				android:layout_height="wrap_content"
-				android:layout_marginTop="6dp"
-				android:fontFamily="@font/plex_mono_medium"
-				android:textAlignment="viewStart"
-				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
-				android:textColor="?attr/zerionColorOnSurface"
-				android:textDirection="ltr" />
+				android:layout_weight="1"
+				android:orientation="vertical">
+
+				<include
+					android:id="@+id/eth_sw9_row_to"
+					layout="@layout/eth_sw9_asset" />
+
+				<TextView
+					android:id="@+id/eth_sw9_row_received"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="6dp"
+					android:fontFamily="@font/plex_mono_medium"
+					android:textAlignment="viewStart"
+					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+					android:textColor="?attr/zerionColorOnSurface"
+					android:textDirection="ltr" />
+
+			</LinearLayout>
 
 		</LinearLayout>
 
-	</LinearLayout>
+	</com.professor.zerion.android.vault.ui.EthSwapPairRow>
 
-	<LinearLayout
+	<com.professor.zerion.android.vault.ui.EthSwapPairRow
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:layout_marginTop="12dp"
-		android:gravity="center_vertical"
-		android:orientation="horizontal">
+		android:layout_marginTop="12dp">
 
-		<TextView
-			android:id="@+id/eth_sw9_row_status"
-			style="@style/Zerion.Swap.Status" />
+		<FrameLayout
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content">
+
+			<TextView
+				android:id="@+id/eth_sw9_row_status"
+				style="@style/Zerion.Swap.Status" />
+
+		</FrameLayout>
 
 		<TextView
 			android:id="@+id/eth_sw9_row_date"
-			android:layout_width="0dp"
+			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:layout_marginStart="8dp"
-			android:layout_weight="1"
-			android:textAlignment="viewEnd"
+			android:layout_marginTop="4dp"
+			android:textAlignment="viewStart"
 			android:textAppearance="@style/TextAppearance.Zerion.Meta"
 			android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
-	</LinearLayout>
+	</com.professor.zerion.android.vault.ui.EthSwapPairRow>
 
 </LinearLayout>
