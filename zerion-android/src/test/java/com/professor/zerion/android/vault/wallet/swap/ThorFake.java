@@ -97,6 +97,7 @@ final class ThorFake implements ThorClient.Reader {
 		final Map<String, Integer> poolDecimals = new HashMap<>();
 		final Set<String> refusedDestinations = new HashSet<>();
 		boolean refuseQuotes;
+		boolean refuseNamedQuotes;
 		int refusalStatus = 400;
 		String refusalBody = REFUSAL;
 		boolean quotesDown;
@@ -218,7 +219,8 @@ final class ThorFake implements ThorClient.Reader {
 			if (n.quotesDown) return null;
 			Map<String, String> q = query(rest.substring(
 					"/quote/swap?".length()));
-			if (n.refuseQuotes
+			if (n.refuseQuotes || (n.refuseNamedQuotes
+					&& ThorAffiliate.NAME.equals(q.get("affiliate")))
 					|| n.refusedDestinations.contains(q.get("destination"))) {
 				return new ThorClient.Answer(n.refusalStatus, n.refusalBody);
 			}

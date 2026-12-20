@@ -681,11 +681,23 @@ public final class ThorSwapService {
 		if (amount1e8.signum() <= 0) throw fail(SwapException.Reason.INVALID_AMOUNT);
 		EthEndpoint ea = endpoint(cfg.endpointA());
 		EthEndpoint eb = endpoint(cfg.endpointB());
-		ThorAffiliate.Fee fee = ThorAffiliate.forSwap(route, r.from);
-		ThorPreview a = client(ea, EthTorIsolation.THOR_A, r.walletId, route)
-				.preview(r.from, r.to, amount1e8, fee);
-		ThorPreview b = client(eb, EthTorIsolation.THOR_B, r.walletId, route)
-				.preview(r.from, r.to, amount1e8, fee);
+		ThorAffiliate.Fee fee = ThorAffiliate.forSwap(route, r.from,
+				!r.from.onEthereum());
+		ThorClient ca = client(ea, EthTorIsolation.THOR_A, r.walletId, route);
+		ThorClient cb = client(eb, EthTorIsolation.THOR_B, r.walletId, route);
+		ThorPreview a;
+		ThorPreview b;
+		try {
+			a = ca.preview(r.from, r.to, amount1e8, fee);
+			b = cb.preview(r.from, r.to, amount1e8, fee);
+		} catch (SwapException refused) {
+			if (refused.reason() != SwapException.Reason.REFUSED
+					|| !ThorAffiliate.byName(fee)) {
+				throw refused;
+			}
+			a = ca.preview(r.from, r.to, amount1e8, null);
+			b = cb.preview(r.from, r.to, amount1e8, null);
+		}
 		ThorPreview both = ThorPreview.agreed(a, b);
 		if (vault.getLockGeneration() != generation || !wallets.sectionOpen()) {
 			throw new EthWalletException(

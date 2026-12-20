@@ -155,18 +155,57 @@ public class ThorPreviewTest {
 		assertTrue(p.belowMinimum());
 	}
 
+	private ThorSwapService.PreviewRequest fromBitcoin() {
+		return new ThorSwapService.PreviewRequest(kit.rig.walletId(),
+				ThorAsset.BTC, BigInteger.valueOf(1_000_000L),
+				SwapAsset.of(ThorAsset.ETH));
+	}
+
 	@Test
-	public void aSwapFromBitcoinIsPreviewedWithoutAFee() throws Exception {
-		ThorSwapService.Preview p = kit.service.preview(
-				new ThorSwapService.PreviewRequest(kit.rig.walletId(),
-						ThorAsset.BTC, BigInteger.valueOf(1_000_000L),
-						SwapAsset.of(ThorAsset.ETH)));
-		assertEquals(BigInteger.valueOf(80_000_000L), p.feeTotal1e8);
+	public void aSwapFromBitcoinIsPreviewedWithTheFeeItNormallyCarries()
+			throws Exception {
+		ThorSwapService.Preview p = kit.service.preview(fromBitcoin());
+		assertEquals(BigInteger.valueOf(230_000_000L), p.feeTotal1e8);
 		assertEquals(2, quotes().size());
 		for (String url : quotes()) {
-			assertFalse(url, url.contains("affiliate"));
+			assertTrue(url, url.contains("&affiliate=" + ThorAffiliate.NAME
+					+ "&affiliate_bps=50"));
+			assertFalse(url, url.contains(ThorAffiliate.THOR_ADDRESS));
 			assertFalse(url, url.contains("destination"));
+			assertFalse(url, url.contains("thorname"));
 		}
+		assertEquals(2, kit.asked().size());
+	}
+
+	@Test
+	public void aRefusedNameIsAskedAgainWithoutAFeeFromBothSources()
+			throws Exception {
+		for (boolean[] refusing : new boolean[][] {{true, true},
+				{true, false}, {false, true}}) {
+			int before = quotes().size();
+			kit.refuseNamedQuotes(refusing[0], refusing[1]);
+			ThorSwapService.Preview p = kit.service.preview(fromBitcoin());
+			assertEquals(BigInteger.valueOf(80_000_000L), p.feeTotal1e8);
+			List<String> asked = quotes().subList(before, quotes().size());
+			List<String> plain = new ArrayList<>();
+			for (String url : asked) {
+				if (!url.contains("affiliate")) plain.add(url);
+			}
+			assertEquals(2, plain.size());
+			assertTrue(plain.get(0).startsWith(ThorFake.A));
+			assertTrue(plain.get(1).startsWith(ThorFake.B));
+			assertEquals(refusing[0] ? 3 : 4, asked.size());
+		}
+		kit.refuseNamedQuotes(false, false);
+		kit.refuseQuotes();
+		int before = quotes().size();
+		reason(SwapException.Reason.REFUSED,
+				() -> kit.service.preview(fromBitcoin()));
+		assertEquals(before + 2, quotes().size());
+		before = quotes().size();
+		reason(SwapException.Reason.REFUSED,
+				() -> kit.service.preview(ethTo(ThorAsset.USDT)));
+		assertEquals(before + 1, quotes().size());
 	}
 
 	@Test

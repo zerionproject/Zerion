@@ -125,6 +125,11 @@ public final class ThorSwapTestKit {
 		net.b.quotesDown = true;
 	}
 
+	public void refuseNamedQuotes(boolean first, boolean second) {
+		net.a.refuseNamedQuotes = first;
+		net.b.refuseNamedQuotes = second;
+	}
+
 	public void closeSection() {
 		for (Runnable r : new ArrayList<>(sectionListeners)) r.run();
 	}
