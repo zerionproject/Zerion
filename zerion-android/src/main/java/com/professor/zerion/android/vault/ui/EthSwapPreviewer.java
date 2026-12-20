@@ -21,6 +21,7 @@ import java.math.RoundingMode;
 final class EthSwapPreviewer {
 
 	static final long DELAY_MS = 700L;
+	static final long REFRESH_MS = 30_000L;
 	static final long NONE = EthSwapScreens.NO_REQUEST;
 	static final int RATE_DIGITS = 6;
 
@@ -39,6 +40,10 @@ final class EthSwapPreviewer {
 
 	interface Source {
 		long ask(Key key);
+
+		default boolean inFront() {
+			return true;
+		}
 	}
 
 	static final class Key {
@@ -81,6 +86,9 @@ final class EthSwapPreviewer {
 	private Key key;
 	@Nullable
 	private Runnable due;
+	@Nullable
+	private Runnable again;
+	private boolean owed;
 	private long ticket = NONE;
 	@Nullable
 	private ThorSwapService.Preview answer;
@@ -153,10 +161,67 @@ final class EthSwapPreviewer {
 		changed.run();
 	}
 
+	private void planRefresh() {
+		Runnable old = again;
+		if (old != null) clock.forget(old);
+		Runnable task = new Runnable() {
+			@Override
+			public void run() {
+				if (again != this) return;
+				again = null;
+				if (closed || key == null || ticket != NONE) return;
+				if (!source.inFront()) {
+					owed = true;
+					return;
+				}
+				askAgain(false);
+			}
+		};
+		again = task;
+		clock.later(task, REFRESH_MS);
+	}
+
+	private void askAgain(boolean late) {
+		Key k = key;
+		if (k == null) return;
+		owed = false;
+		long asked = source.ask(k);
+		if (closed || !k.equals(key)) return;
+		if (asked == NONE) {
+			drop();
+			state = State.IDLE;
+			changed.run();
+			return;
+		}
+		ticket = asked;
+		if (late && state != State.WAITING) {
+			answer = null;
+			error = 0;
+			state = State.WAITING;
+			changed.run();
+		}
+	}
+
+	void cameToFront() {
+		if (closed || !owed || key == null || ticket != NONE
+				|| !source.inFront()) {
+			return;
+		}
+		askAgain(true);
+	}
+
+	boolean refreshOwed() {
+		return owed;
+	}
+
 	private void drop() {
 		Runnable d = due;
 		due = null;
 		if (d != null) clock.forget(d);
+		Runnable r = again;
+		again = null;
+		if (r != null) clock.forget(r);
+		owed = false;
 		key = null;
 		ticket = NONE;
 		answer = null;
@@ -166,19 +231,21 @@ final class EthSwapPreviewer {
 	boolean answered(long asked, @Nullable ThorSwapService.Preview p,
 			@StringRes int message) {
 		Key k = key;
-		if (closed || k == null || state != State.WAITING || ticket == NONE
-				|| asked != ticket) {
+		if (closed || k == null || ticket == NONE || asked != ticket) {
 			return false;
 		}
 		ticket = NONE;
 		if (p != null && k.answers(p)) {
 			answer = p;
+			error = 0;
 			state = State.READY;
 		} else {
+			answer = null;
 			error = message == 0 ? R.string.eth_error_generic : message;
 			state = State.FAILED;
 		}
 		changed.run();
+		planRefresh();
 		return true;
 	}
 
@@ -187,6 +254,13 @@ final class EthSwapPreviewer {
 		closed = true;
 		drop();
 		state = State.IDLE;
+	}
+
+	@Nullable
+	static BigInteger shownMinimum(ThorSwapService.Preview p) {
+		if (!p.belowMinimum() || !p.minimumKnown()) return null;
+		BigInteger shown = p.from.fromThorFloor(p.recommendedMin1e8);
+		return shown.signum() > 0 ? shown : null;
 	}
 
 	static String rate(BigInteger paid1e8, BigInteger out1e8) {

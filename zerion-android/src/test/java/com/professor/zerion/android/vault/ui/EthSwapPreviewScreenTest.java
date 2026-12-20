@@ -407,6 +407,118 @@ public class EthSwapPreviewScreenTest {
 	}
 
 	@Test
+	public void anAmountUnderTheMinimumSaysSoInTheReceiveCard() {
+		FragmentActivity a = host();
+		AskedEthereum asked = new AskedEthereum();
+		EthSwapScreens.Form f = form(a, asked, null);
+		View root = f.screen.root;
+		f.prices(prices("3000", "1"));
+		type(root, "0.001");
+		pass(700L);
+		BigInteger paid = new BigInteger("1000000000000000");
+		assertTrue(f.previewed(new EthSwapViewModel.Previewed(asked.ticket,
+				ThorSwapService.Preview.tooSmall(ThorAsset.ETH, TO_USDT, paid,
+						ThorAsset.ETH.to1e8(paid), new BigInteger("183601")),
+				0)));
+		assertEquals(EthSwapPreviewer.State.READY, f.previewState());
+		TextView note = root.findViewById(R.id.eth_swap_to_note);
+		assertEquals(View.VISIBLE, note.getVisibility());
+		String least = EthSwapScreens.amount(ThorAsset.ETH,
+				new BigInteger("1836010000000000"));
+		assertTrue(least, least.startsWith("0.00183601"));
+		assertEquals(a.getString(R.string.eth_sw9_preview_minimum, least),
+				note.getText().toString());
+		assertEquals("Below the swap minimum of about " + least,
+				note.getText().toString());
+		assertFalse(note.isClickable());
+		assertEquals(a.getString(R.string.eth_swf_amount_hint),
+				text(root, R.id.eth_swap_to_amount));
+		assertFalse(shown(root, R.id.eth_swap_to_progress));
+		assertFalse(shown(root, R.id.eth_swap_rate));
+		assertFalse(shown(root, R.id.eth_swap_time_row));
+		assertEquals(View.INVISIBLE, root.findViewById(R.id.eth_swap_to_value)
+				.getVisibility());
+		assertTrue(root.findViewById(R.id.eth_swap_review).isEnabled());
+
+		type(root, "0.002");
+		pass(700L);
+		BigInteger more = new BigInteger("2000000000000000");
+		assertTrue(f.previewed(new EthSwapViewModel.Previewed(asked.ticket,
+				ThorSwapService.Preview.tooSmall(ThorAsset.ETH, TO_USDT, more,
+						ThorAsset.ETH.to1e8(more), BigInteger.ZERO), 0)));
+		assertEquals(View.VISIBLE, note.getVisibility());
+		assertEquals("Amount too small", note.getText().toString());
+		assertEquals(a.getString(R.string.eth_sw9_amount_too_small),
+				note.getText().toString());
+		assertFalse(note.isClickable());
+		assertEquals(a.getString(R.string.eth_swf_amount_hint),
+				text(root, R.id.eth_swap_to_amount));
+		assertFalse(shown(root, R.id.eth_swap_rate));
+		f.dialog.dismiss();
+	}
+
+	@Test
+	public void theFormReadsThePriceAgainOnlyWhileItIsInFront() {
+		FragmentActivity a = host();
+		AskedEthereum asked = new AskedEthereum();
+		EthSwapScreens.Form f = form(a, asked, null);
+		View root = f.screen.root;
+		boolean[] front = {true};
+		f.frontWhen(() -> front[0]);
+		type(root, "0.1");
+		pass(700L);
+		assertEquals(1, asked.previews.size());
+		assertTrue(f.previewed(new EthSwapViewModel.Previewed(asked.ticket,
+				answer(ThorAsset.ETH, TO_USDT, "100000000000000000",
+						"29800000000", 600L, "1000"), 0)));
+		assertEquals(EthSwapScreens.ABOUT + "298",
+				text(root, R.id.eth_swap_to_amount));
+		pass(29_999L);
+		assertEquals(1, asked.previews.size());
+		pass(1L);
+		assertEquals(2, asked.previews.size());
+		assertEquals(asked.previews.get(0), asked.previews.get(1));
+		assertEquals(EthSwapScreens.ABOUT + "298",
+				text(root, R.id.eth_swap_to_amount));
+		assertFalse(shown(root, R.id.eth_swap_to_progress));
+		assertTrue(f.previewed(new EthSwapViewModel.Previewed(asked.ticket,
+				answer(ThorAsset.ETH, TO_USDT, "100000000000000000",
+						"29700000000", 600L, "1000"), 0)));
+		assertEquals(EthSwapScreens.ABOUT + "297",
+				text(root, R.id.eth_swap_to_amount));
+
+		front[0] = false;
+		pass(30_000L);
+		pass(300_000L);
+		assertEquals(2, asked.previews.size());
+		f.cameToFront();
+		assertEquals(2, asked.previews.size());
+		assertEquals(EthSwapScreens.ABOUT + "297",
+				text(root, R.id.eth_swap_to_amount));
+
+		front[0] = true;
+		f.cameToFront();
+		assertEquals(3, asked.previews.size());
+		assertTrue(shown(root, R.id.eth_swap_to_progress));
+		assertEquals(a.getString(R.string.eth_swf_amount_hint),
+				text(root, R.id.eth_swap_to_amount));
+		assertFalse(shown(root, R.id.eth_swap_rate));
+		assertTrue(f.previewed(new EthSwapViewModel.Previewed(asked.ticket,
+				answer(ThorAsset.ETH, TO_USDT, "100000000000000000",
+						"29600000000", 600L, "1000"), 0)));
+		assertEquals(EthSwapScreens.ABOUT + "296",
+				text(root, R.id.eth_swap_to_amount));
+
+		f.dialog.dismiss();
+		idle();
+		pass(60_000L);
+		assertEquals(3, asked.previews.size());
+		f.forget();
+		pass(60_000L);
+		assertEquals(3, asked.previews.size());
+	}
+
+	@Test
 	public void theReviewButtonNamesWhatIsMissing() throws Exception {
 		FragmentActivity a = host();
 		String ready = a.getString(R.string.eth_swf_review);

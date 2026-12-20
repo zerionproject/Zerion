@@ -66,6 +66,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
@@ -278,6 +279,7 @@ final class EthSwapScreens {
 		private long listRequest = NO_REQUEST;
 		@Nullable
 		private Prices prices;
+		private BooleanSupplier front;
 
 		Form(Context ctx, VaultSecureScreen screen, Receiver receiver,
 				Payer payer, Host host, @Nullable String walletName) {
@@ -291,6 +293,7 @@ final class EthSwapScreens {
 			rate = root.findViewById(R.id.eth_swap_rate);
 			timeRow = root.findViewById(R.id.eth_swap_time_row);
 			time = root.findViewById(R.id.eth_swap_time);
+			front = root::hasWindowFocus;
 			previewer = new EthSwapPreviewer(new EthSwapPreviewer.Clock() {
 				@Override
 				public void later(Runnable task, long delayMs) {
@@ -301,9 +304,22 @@ final class EthSwapScreens {
 				public void forget(Runnable task) {
 					handler.removeCallbacks(task);
 				}
-			}, key -> dialog.isShowing()
-					? host.preview(key.from, key.amount, key.to) : NO_REQUEST,
-					this::renderPreview);
+			}, new EthSwapPreviewer.Source() {
+				@Override
+				public long ask(EthSwapPreviewer.Key key) {
+					return dialog.isShowing()
+							? host.preview(key.from, key.amount, key.to)
+							: NO_REQUEST;
+				}
+
+				@Override
+				public boolean inFront() {
+					return dialog.isShowing() && front.getAsBoolean();
+				}
+			}, this::renderPreview);
+			root.getViewTreeObserver().addOnWindowFocusChangeListener(focused -> {
+				if (focused) cameToFront();
+			});
 			receiver.onRetry(previewer::retry);
 			payer.onChange(this::changed, receiver::sourceChanged);
 			receiver.onChange(this::changed);
@@ -369,6 +385,16 @@ final class EthSwapScreens {
 			return previewer.state();
 		}
 
+		void frontWhen(BooleanSupplier next) {
+			front = next;
+		}
+
+		void cameToFront() {
+			if (dialog.isShowing() && front.getAsBoolean()) {
+				previewer.cameToFront();
+			}
+		}
+
 		void forget() {
 			receiver.forgetCheck();
 			previewer.close();
@@ -396,13 +422,14 @@ final class EthSwapScreens {
 		private void renderPreview() {
 			ThorSwapService.Preview p = previewer.answer();
 			receiver.preview(previewer.state(), p, prices);
-			String took = p == null ? null : timeText(ctx, p.totalSwapSeconds);
-			if (p != null) {
+			boolean priced = p != null && !p.tooSmall;
+			String took = priced ? timeText(ctx, p.totalSwapSeconds) : null;
+			if (priced) {
 				rate.setText(ctx.getString(R.string.eth_sw9_rate, p.from.symbol,
 						EthSwapPreviewer.rate(p.amount1e8, p.expectedOut1e8),
 						p.to.symbol));
 			}
-			rate.setVisibility(p == null ? View.GONE : View.VISIBLE);
+			rate.setVisibility(priced ? View.VISIBLE : View.GONE);
 			time.setText(took == null ? "" : took);
 			timeRow.setVisibility(took == null ? View.GONE : View.VISIBLE);
 		}
@@ -1110,22 +1137,27 @@ final class EthSwapScreens {
 			String fiat = null;
 			String line = null;
 			boolean failed = state == EthSwapPreviewer.State.FAILED;
-			if (p != null) {
+			boolean priced = p != null && !p.tooSmall;
+			BigInteger least = p == null ? null
+					: EthSwapPreviewer.shownMinimum(p);
+			if (priced) {
 				amountView.setText(ABOUT + plain(amount(p.to, p.expectedOut()),
 						p.to.symbol));
 				fiat = receiveFiat(p, prices);
-				if (p.belowMinimum()) {
-					line = ctx.getString(R.string.eth_sw9_preview_minimum,
-							amount(p.from, p.from.fromThorFloor(
-									p.recommendedMin1e8)));
-				}
 			} else {
 				amountView.setText(R.string.eth_swf_amount_hint);
-				if (failed) line = ctx.getString(R.string.eth_sw9_preview_failed);
+			}
+			if (p != null && least != null) {
+				line = ctx.getString(R.string.eth_sw9_preview_minimum,
+						amount(p.from, least));
+			} else if (p != null && p.tooSmall) {
+				line = ctx.getString(R.string.eth_sw9_amount_too_small);
+			} else if (failed) {
+				line = ctx.getString(R.string.eth_sw9_preview_failed);
 			}
 			amountView.setTextColor(MaterialColors.getColor(amountView,
-					p == null ? R.attr.zerionColorOnSurfaceMuted
-							: R.attr.zerionColorOnSurface));
+					priced ? R.attr.zerionColorOnSurface
+							: R.attr.zerionColorOnSurfaceMuted));
 			value.setText(fiat == null ? "" : fiat);
 			value.setVisibility(fiat == null ? View.INVISIBLE : View.VISIBLE);
 			note.setText(line == null ? "" : line);

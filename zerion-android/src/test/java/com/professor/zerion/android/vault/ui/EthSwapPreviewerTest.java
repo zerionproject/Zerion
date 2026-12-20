@@ -34,6 +34,7 @@ public class EthSwapPreviewerTest {
 		long now;
 		long ticket = 40L;
 		boolean silent;
+		boolean front = true;
 		int changes;
 		int forgotten;
 		final EthSwapPreviewer previewer =
@@ -58,6 +59,11 @@ public class EthSwapPreviewerTest {
 		public long ask(EthSwapPreviewer.Key key) {
 			asked.add(key);
 			return silent ? EthSwapPreviewer.NONE : ++ticket;
+		}
+
+		@Override
+		public boolean inFront() {
+			return front;
 		}
 
 		void pass(long ms) {
@@ -292,6 +298,171 @@ public class EthSwapPreviewerTest {
 				answer(key("100"), "29900000000"), 0));
 		assertEquals(before, sent.changes);
 		assertNull(sent.previewer.answer());
+	}
+
+	@Test
+	public void thePriceIsReadAgainEveryThirtySecondsForTheSameInput() {
+		Rig rig = new Rig();
+		EthSwapPreviewer p = rig.previewer;
+		assertEquals(30_000L, EthSwapPreviewer.REFRESH_MS);
+		p.want(key("100"));
+		rig.pass(700L);
+		rig.pass(120_000L);
+		assertEquals(1, rig.asked.size());
+		ThorSwapService.Preview first = answer(key("100"), "29900000000");
+		assertTrue(p.answered(rig.ticket, first, 0));
+		rig.pass(29_999L);
+		assertEquals(1, rig.asked.size());
+		int before = rig.changes;
+		rig.pass(1L);
+		assertEquals(Arrays.asList(key("100"), key("100")), rig.asked);
+		assertEquals(EthSwapPreviewer.State.READY, p.state());
+		assertSame(first, p.answer());
+		assertEquals(before, rig.changes);
+		assertFalse(p.refreshOwed());
+
+		rig.pass(120_000L);
+		assertEquals(2, rig.asked.size());
+		assertFalse(p.answered(rig.ticket - 1,
+				answer(key("100"), "1"), 0));
+		assertSame(first, p.answer());
+		ThorSwapService.Preview second = answer(key("100"), "29700000000");
+		assertTrue(p.answered(rig.ticket, second, 0));
+		assertSame(second, p.answer());
+		assertEquals(before + 1, rig.changes);
+
+		rig.pass(30_000L);
+		assertEquals(3, rig.asked.size());
+		assertTrue(p.answered(rig.ticket, null,
+				R.string.eth_swap_error_paused));
+		assertEquals(EthSwapPreviewer.State.FAILED, p.state());
+		assertNull(p.answer());
+		rig.pass(30_000L);
+		assertEquals(4, rig.asked.size());
+		assertEquals(EthSwapPreviewer.State.FAILED, p.state());
+		assertTrue(p.answered(rig.ticket, second, 0));
+		assertEquals(EthSwapPreviewer.State.READY, p.state());
+		assertEquals(0, p.error());
+
+		p.want(key("200"));
+		assertEquals(1, rig.tasks.size());
+		rig.pass(700L);
+		assertEquals(key("200"), rig.asked.get(4));
+		rig.pass(120_000L);
+		assertEquals(5, rig.asked.size());
+		assertTrue(p.answered(rig.ticket, answer(key("200"), "59700000000"),
+				0));
+		p.want(null);
+		assertTrue(rig.tasks.isEmpty());
+		rig.pass(120_000L);
+		assertEquals(5, rig.asked.size());
+
+		p.want(key("300"));
+		rig.pass(700L);
+		assertTrue(p.answered(rig.ticket, answer(key("300"), "89700000000"),
+				0));
+		p.close();
+		assertTrue(rig.tasks.isEmpty());
+		rig.pass(120_000L);
+		assertEquals(6, rig.asked.size());
+	}
+
+	@Test
+	public void nothingIsReadAgainWhileTheFormIsNotInFront() {
+		Rig rig = new Rig();
+		EthSwapPreviewer p = rig.previewer;
+		p.want(key("100"));
+		rig.pass(700L);
+		ThorSwapService.Preview first = answer(key("100"), "29900000000");
+		assertTrue(p.answered(rig.ticket, first, 0));
+		p.cameToFront();
+		assertEquals(1, rig.asked.size());
+
+		rig.front = false;
+		rig.pass(30_000L);
+		assertEquals(1, rig.asked.size());
+		assertTrue(p.refreshOwed());
+		assertTrue(rig.tasks.isEmpty());
+		rig.pass(600_000L);
+		assertEquals(1, rig.asked.size());
+		assertSame(first, p.answer());
+		p.cameToFront();
+		assertEquals(1, rig.asked.size());
+
+		rig.front = true;
+		int before = rig.changes;
+		p.cameToFront();
+		assertEquals(Arrays.asList(key("100"), key("100")), rig.asked);
+		assertFalse(p.refreshOwed());
+		assertEquals(EthSwapPreviewer.State.WAITING, p.state());
+		assertNull(p.answer());
+		assertEquals(before + 1, rig.changes);
+		p.cameToFront();
+		assertEquals(2, rig.asked.size());
+		ThorSwapService.Preview second = answer(key("100"), "29700000000");
+		assertTrue(p.answered(rig.ticket, second, 0));
+		assertSame(second, p.answer());
+		rig.pass(30_000L);
+		assertEquals(3, rig.asked.size());
+
+		Rig gone = new Rig();
+		gone.previewer.want(key("100"));
+		gone.pass(700L);
+		assertTrue(gone.previewer.answered(gone.ticket,
+				answer(key("100"), "29900000000"), 0));
+		gone.silent = true;
+		gone.pass(30_000L);
+		assertEquals(2, gone.asked.size());
+		assertEquals(EthSwapPreviewer.State.IDLE, gone.previewer.state());
+		assertNull(gone.previewer.answer());
+		assertTrue(gone.tasks.isEmpty());
+
+		Rig left = new Rig();
+		left.previewer.want(key("100"));
+		left.pass(700L);
+		assertTrue(left.previewer.answered(left.ticket,
+				answer(key("100"), "29900000000"), 0));
+		left.front = false;
+		left.pass(30_000L);
+		left.previewer.close();
+		left.front = true;
+		left.previewer.cameToFront();
+		assertEquals(1, left.asked.size());
+	}
+
+	@Test
+	public void anAmountThatIsTooSmallCarriesTheMinimumOnlyWhenItIsKnown() {
+		BigInteger paid = new BigInteger("1000000000000000");
+		ThorSwapService.Preview known = ThorSwapService.Preview.tooSmall(
+				ThorAsset.ETH, USDT, paid, ThorAsset.ETH.to1e8(paid),
+				new BigInteger("183601"));
+		assertTrue(known.tooSmall);
+		assertTrue(known.belowMinimum());
+		assertEquals(new BigInteger("1836010000000000"),
+				EthSwapPreviewer.shownMinimum(known));
+		assertNull(EthSwapPreviewer.shownMinimum(
+				ThorSwapService.Preview.tooSmall(ThorAsset.ETH, USDT, paid,
+						ThorAsset.ETH.to1e8(paid), BigInteger.ZERO)));
+		assertNull(EthSwapPreviewer.shownMinimum(
+				ThorSwapService.Preview.tooSmall(ThorAsset.ETH, USDT, paid,
+						ThorAsset.ETH.to1e8(paid), new BigInteger("100000"))));
+		assertNull(EthSwapPreviewer.shownMinimum(new ThorSwapService.Preview(
+				ThorAsset.ETH, USDT, paid, ThorAsset.ETH.to1e8(paid),
+				BigInteger.TEN, BigInteger.ONE, 0L, BigInteger.ZERO)));
+		ThorSwapService.Preview under = new ThorSwapService.Preview(
+				ThorAsset.ETH, USDT, paid, ThorAsset.ETH.to1e8(paid),
+				BigInteger.TEN, BigInteger.ONE, 0L, new BigInteger("183601"));
+		assertFalse(under.tooSmall);
+		assertEquals(new BigInteger("1836010000000000"),
+				EthSwapPreviewer.shownMinimum(under));
+
+		Rig rig = new Rig();
+		rig.previewer.want(new EthSwapPreviewer.Key(ThorAsset.ETH, USDT,
+				paid));
+		rig.pass(700L);
+		assertTrue(rig.previewer.answered(rig.ticket, known, 0));
+		assertEquals(EthSwapPreviewer.State.READY, rig.previewer.state());
+		assertSame(known, rig.previewer.answer());
 	}
 
 	@Test
