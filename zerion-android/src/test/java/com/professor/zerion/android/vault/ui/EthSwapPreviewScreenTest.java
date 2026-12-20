@@ -892,6 +892,152 @@ public class EthSwapPreviewScreenTest {
 	}
 
 	@Test
+	public void theFlipButtonExchangesTheAssetsOfThisWalletAndStartsOver() {
+		FragmentActivity a = host();
+		AskedEthereum asked = new AskedEthereum();
+		EthSwapScreens.Form f = form(a, asked,
+				balances("1000000000000000000", "5000000"));
+		View root = f.screen.root;
+		String hint = a.getString(R.string.eth_swf_amount_hint);
+		View flip = root.findViewById(R.id.eth_swap_flip);
+		View arrow = root.findViewById(R.id.eth_swap_direction);
+		assertTrue(f.canFlip());
+		assertEquals(View.VISIBLE, flip.getVisibility());
+		assertEquals(View.INVISIBLE, arrow.getVisibility());
+		assertEquals(a.getString(R.string.eth_sw9_flip),
+				flip.getContentDescription().toString());
+		assertTrue(flip.getWidth() >= 48);
+		assertTrue(flip.getHeight() >= 48);
+		View pay = root.findViewById(R.id.eth_swap_pay_card);
+		assertEquals(pay.getBottom() + 6,
+				(flip.getTop() + flip.getBottom()) / 2);
+		assertEquals((pay.getLeft() + pay.getRight()) / 2,
+				(flip.getLeft() + flip.getRight()) / 2);
+
+		f.receiver.toAnotherAddress();
+		((EditText) root.findViewById(R.id.eth_swap_address)).setText(
+				"0x2222222222222222222222222222222222222222");
+		assertTrue(f.receiver.outside());
+		assertTrue(f.canFlip());
+		type(root, "0.1");
+		pass(700L);
+		assertEquals(1, asked.previews.size());
+		assertTrue(f.previewed(new EthSwapViewModel.Previewed(asked.ticket,
+				answer(ThorAsset.ETH, TO_USDT, "100000000000000000",
+						"29900000000", 630L, "1000"), 0)));
+		assertEquals(EthSwapPreviewer.State.READY, f.previewState());
+
+		flip.performClick();
+		idle();
+		assertEquals(ThorAsset.USDT, f.payer.asset());
+		assertEquals(SwapAsset.of(ThorAsset.ETH), f.receiver.asset());
+		assertEquals("", f.payer.entered());
+		assertFalse(f.receiver.outside());
+		assertTrue(f.receiver.recipientSet());
+		assertFalse(shown(root, R.id.eth_swap_outside_box));
+		assertEquals(a.getString(R.string.eth_swf_to_wallet, "Own"),
+				text(root, R.id.eth_swap_recipient));
+		assertEquals(EthSwapPreviewer.State.IDLE, f.previewState());
+		assertEquals(hint, text(root, R.id.eth_swap_to_amount));
+		assertFalse(shown(root, R.id.eth_swap_rate));
+		assertEquals(a.getString(R.string.eth_sw9_enter_amount),
+				f.review.getText().toString());
+		assertFalse(f.review.isEnabled());
+		assertEquals("USDT", text(root, R.id.eth_swap_from_code));
+		assertEquals("ETH", text(root, R.id.eth_swap_to_code));
+		pass(60_000L);
+		assertEquals(1, asked.previews.size());
+		assertTrue(f.canFlip());
+		assertEquals(View.VISIBLE, flip.getVisibility());
+
+		type(root, "5");
+		pass(700L);
+		assertEquals(2, asked.previews.size());
+		assertEquals("USDT|5000000|" + ThorAsset.ETH.pool(),
+				asked.previews.get(1));
+		assertTrue(f.review.isEnabled());
+		f.review.performClick();
+		idle();
+		assertEquals(1, asked.requests.size());
+		ThorSwapService.Request asks = asked.requests.get(0);
+		assertEquals(ThorAsset.USDT, asks.from);
+		assertEquals(SwapAsset.of(ThorAsset.ETH), asks.to);
+		assertEquals(new BigInteger("5000000"), asks.amountNative);
+		assertEquals("w1", asks.fromWalletId);
+		assertEquals("w1", asks.toWalletId);
+		assertFalse(asks.outside);
+
+		flip.performClick();
+		idle();
+		assertEquals(ThorAsset.ETH, f.payer.asset());
+		assertEquals(TO_USDT, f.receiver.asset());
+		assertEquals("", f.payer.entered());
+		assertEquals(EthSwapPreviewer.State.IDLE, f.previewState());
+		f.dialog.dismiss();
+	}
+
+	@Test
+	public void theFlipButtonIsHiddenWhereThisWalletCannotPayTheOtherWay() {
+		FragmentActivity a = host();
+		AskedEthereum asked = new AskedEthereum();
+		EthSwapScreens.Form f = form(a, asked, null);
+		View root = f.screen.root;
+		View flip = root.findViewById(R.id.eth_swap_flip);
+		View arrow = root.findViewById(R.id.eth_swap_direction);
+		assertEquals(View.VISIBLE, flip.getVisibility());
+		for (SwapAsset other : new SwapAsset[] {SwapAsset.of(ThorAsset.BTC),
+				SwapAsset.parse("DOGE.DOGE"), SwapAsset.rune()}) {
+			f.receiver.select(other);
+			assertFalse(other.pool(), f.canFlip());
+			assertEquals(other.pool(), View.GONE, flip.getVisibility());
+			assertEquals(other.pool(), View.VISIBLE, arrow.getVisibility());
+			f.flip();
+			assertEquals(ThorAsset.ETH, f.payer.asset());
+			assertEquals(other, f.receiver.asset());
+		}
+		f.receiver.select(SwapAsset.of(ThorAsset.DAI));
+		assertEquals(View.VISIBLE, flip.getVisibility());
+		assertEquals(View.INVISIBLE, arrow.getVisibility());
+		f.offered(Arrays.asList(SwapAsset.of(ThorAsset.BTC),
+				SwapAsset.of(ThorAsset.DAI), SwapAsset.of(ThorAsset.USDT)));
+		assertEquals(SwapAsset.of(ThorAsset.DAI), f.receiver.asset());
+		assertFalse(f.canFlip());
+		assertEquals(View.GONE, flip.getVisibility());
+		assertEquals(View.VISIBLE, arrow.getVisibility());
+		f.offered(wideList());
+		assertEquals(View.VISIBLE, flip.getVisibility());
+		f.dialog.dismiss();
+
+		EthSwapScreens.Form plain = EthSwapScreens.openForm(a, "w1",
+				EthSwapPreviewScreenTest::wallets, Collections::emptyList,
+				() -> {
+				}, Collections.singletonList(ETH), null, new AskedEthereum());
+		plain.dialog.show();
+		idle();
+		View plainFlip = plain.screen.root.findViewById(R.id.eth_swap_flip);
+		assertEquals(View.GONE, plainFlip.getVisibility());
+		plain.receiver.select(TO_USDT);
+		assertFalse(plain.canFlip());
+		assertEquals(View.GONE, plainFlip.getVisibility());
+		plain.dialog.dismiss();
+
+		EthSwapScreens.Form coins = bitcoinForm(a, new AskedBitcoin(),
+				5_000_000L);
+		View coinsFlip = coins.screen.root.findViewById(R.id.eth_swap_flip);
+		assertEquals(SwapAsset.of(ThorAsset.ETH), coins.receiver.asset());
+		assertFalse(coins.canFlip());
+		assertEquals(View.GONE, coinsFlip.getVisibility());
+		assertEquals(View.VISIBLE, coins.screen.root.findViewById(
+				R.id.eth_swap_direction).getVisibility());
+		coins.receiver.select(TO_USDT);
+		assertEquals(View.GONE, coinsFlip.getVisibility());
+		coins.flip();
+		assertEquals(ThorAsset.BTC, coins.payer.asset());
+		assertEquals(TO_USDT, coins.receiver.asset());
+		coins.dialog.dismiss();
+	}
+
+	@Test
 	public void theValueSitsDirectlyUnderTheAmountOnTheSameEdgeInBothCards() {
 		valuesSitUnderTheirAmounts(false);
 	}

@@ -276,6 +276,8 @@ final class EthSwapScreens {
 		private final TextView rate;
 		private final View timeRow;
 		private final TextView time;
+		private final View direction;
+		private final View flip;
 		private long listRequest = NO_REQUEST;
 		@Nullable
 		private Prices prices;
@@ -293,6 +295,9 @@ final class EthSwapScreens {
 			rate = root.findViewById(R.id.eth_swap_rate);
 			timeRow = root.findViewById(R.id.eth_swap_time_row);
 			time = root.findViewById(R.id.eth_swap_time);
+			direction = root.findViewById(R.id.eth_swap_direction);
+			flip = root.findViewById(R.id.eth_swap_flip);
+			flip.setOnClickListener(v -> flip());
 			front = root::hasWindowFocus;
 			previewer = new EthSwapPreviewer(new EthSwapPreviewer.Clock() {
 				@Override
@@ -347,6 +352,7 @@ final class EthSwapScreens {
 
 		void offered(@Nullable List<SwapAsset> assets) {
 			receiver.offered(assets);
+			renderFlip();
 		}
 
 		void scanned(SwapChain chain, String raw) {
@@ -355,6 +361,26 @@ final class EthSwapScreens {
 
 		void values(@Nullable Valuer valuer) {
 			payer.values(valuer);
+		}
+
+		boolean canFlip() {
+			ThorAsset back = receiver.asset().own;
+			return back != null && payer.assets().contains(back)
+					&& receiver.takesHere(payer.asset(), back);
+		}
+
+		void flip() {
+			ThorAsset back = receiver.asset().own;
+			if (back == null || !canFlip()) return;
+			ThorAsset paid = payer.asset();
+			receiver.receiveHere(paid);
+			payer.startOver(back);
+		}
+
+		private void renderFlip() {
+			boolean can = canFlip();
+			flip.setVisibility(can ? View.VISIBLE : View.GONE);
+			direction.setVisibility(can ? View.INVISIBLE : View.VISIBLE);
 		}
 
 		void prices(@Nullable Prices next) {
@@ -416,6 +442,7 @@ final class EthSwapScreens {
 					payer.have(), receiver.outside(), receiver.recipientSet());
 			review.setEnabled(missing == Missing.NOTHING);
 			review.setText(reviewLabel(ctx, missing, payer.asset().symbol));
+			renderFlip();
 			previewer.want(key());
 		}
 
@@ -870,6 +897,12 @@ final class EthSwapScreens {
 			changed.run();
 		}
 
+		void startOver(ThorAsset next) {
+			if (!assets.contains(next)) return;
+			amount.setText("");
+			select(next);
+		}
+
 		void tolerance(int next) {
 			bps = next;
 			render();
@@ -1296,6 +1329,24 @@ final class EthSwapScreens {
 				elsewhere = false;
 			}
 			render();
+		}
+
+		boolean takesHere(ThorAsset wanted, ThorAsset paying) {
+			if (self.isEmpty() || wanted == ThorAsset.BTC
+					|| !EthSwapScreens.choices(offered, paying).contains(
+					SwapAsset.of(wanted))) {
+				return false;
+			}
+			for (Choice c : wallets.forAsset(wanted)) {
+				if (c.id.equals(self)) return true;
+			}
+			return false;
+		}
+
+		void receiveHere(ThorAsset wanted) {
+			ethTarget = self;
+			elsewhere = false;
+			select(SwapAsset.of(wanted));
 		}
 
 		void toAnotherAddress() {

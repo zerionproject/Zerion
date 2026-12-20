@@ -411,6 +411,18 @@
 					app:layout_constraintTop_toBottomOf="@id/eth_swap_pay_card"
 					app:tint="?attr/zerionColorOnSurface" />
 
+				<ImageButton
+					android:id="@+id/eth_swap_flip"
+					style="@style/Zerion.Swap.IconButton"
+					android:contentDescription="@string/eth_sw9_flip"
+					android:src="@drawable/eth_sw9_ic_flip"
+					android:visibility="gone"
+					app:layout_constraintBottom_toTopOf="@id/eth_swap_receive_card"
+					app:layout_constraintEnd_toEndOf="parent"
+					app:layout_constraintStart_toStartOf="parent"
+					app:layout_constraintTop_toBottomOf="@id/eth_swap_pay_card"
+					app:tint="?attr/zerionColorOnSurface" />
+
 			</androidx.constraintlayout.widget.ConstraintLayout>
 
 			<TextView
