@@ -131,6 +131,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 	@Nullable
 	private String reviewFiat;
 	@Nullable
+	private String sentFiat;
+	@Nullable
+	private EthSendPlan sentFiatPlan;
+	@Nullable
 	private EthSendAmount sendAmount;
 	private int viewGeneration;
 	private final List<Dialog> trackedDialogs = new ArrayList<>();
@@ -331,6 +335,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 		formPasted = null;
 		reviewPasted = null;
 		reviewFiat = null;
+		sentFiat = null;
+		sentFiatPlan = null;
 		closeSwapReview();
 		if (bitcoinGate != null) bitcoinGate.dismiss();
 		bitcoinPending = null;
@@ -1382,7 +1388,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 			if (reviewBusy()) return;
 			reviewPending = true;
 			reviewPasted = formPasted;
-			reviewFiat = amountRow.typedFiat();
+			reviewFiat = amountRow.fiatLine();
 			viewModel.prepare(walletId, new EthWallet.SendRequest(a, to, value,
 					false, false, null,
 					speed.getCheckedButtonId() == R.id.eth_speed_fast),
@@ -1474,6 +1480,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 		String fiatNow = fromForm ? reviewFiat : null;
 		reviewPasted = null;
 		reviewFiat = null;
+		sentFiat = fiatNow;
+		sentFiatPlan = fiatNow == null ? null : plan;
 		EthSendReviewDialog[] self = new EthSendReviewDialog[1];
 		EthSendReviewDialog made = EthSendReviewDialog.open(requireContext(),
 				plan, walletName, hasPassword, viewModel.credentialIsPin(),
@@ -1544,6 +1552,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	static WalletTxSentScreen.Model resultModel(Context ctx,
 			EthViewModel.Sent s, long now) {
+		return resultModel(ctx, s, now, null);
+	}
+
+	static WalletTxSentScreen.Model resultModel(Context ctx,
+			EthViewModel.Sent s, long now, @Nullable String about) {
 		WalletTxSentScreen.Kind kind = resultKind(s.result);
 		WalletTxSentScreen.Model m = new WalletTxSentScreen.Model(
 				WalletCoin.ETH, kind, ctx.getString(resultTitle(s.result)),
@@ -1566,6 +1579,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 						: ctx.getString(R.string.wtx_fee_none), ids,
 				ctx.getString(R.string.wtx_txid_not_known_yet));
 		if (cancel) return m;
+		m.about = about;
 		m.to = new WalletTxView.Address(EthText.grouped(step.counterparty),
 				step.counterparty.toChecksumString());
 		if (!sent) return m;
@@ -1579,8 +1593,12 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	private void showResult(EthViewModel.Sent s) {
 		if (!isAdded()) return;
+		String about = sentFiatPlan == s.plan ? sentFiat : null;
+		sentFiat = null;
+		sentFiatPlan = null;
 		WalletTxSentScreen screen = WalletTxSentScreen.open(requireContext(),
-				resultModel(requireContext(), s, System.currentTimeMillis()),
+				resultModel(requireContext(), s, System.currentTimeMillis(),
+						about),
 				new WalletTxSentScreen.Host() {
 					@Override
 					public boolean live() {

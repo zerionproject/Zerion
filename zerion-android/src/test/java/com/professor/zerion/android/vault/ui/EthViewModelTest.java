@@ -817,10 +817,10 @@ public class EthViewModelTest {
 		assertNull(f.ratesFor(true));
 		assertTrue(EthText.fiatLine(f.ratesFor(false),
 				WalletBalanceCache.Asset.ETH, twoEth, f.currency)
-				.contains("6000"));
+				.contains("6,000"));
 		assertFalse(EthText.fiatLine(f.ratesFor(true),
 				WalletBalanceCache.Asset.ETH, twoEth, f.currency)
-				.contains("6000"));
+				.contains("6,000"));
 
 		List<com.professor.zerion.android.vault.wallet.eth.EthWallet.HistoryRow>
 				rows = vm.getHistory().getValue();
@@ -851,7 +851,7 @@ public class EthViewModelTest {
 		assertNull(f.ratesFor(false));
 		assertFalse(EthText.fiatLine(f.ratesFor(false),
 				WalletBalanceCache.Asset.ETH, twoEth, f.currency)
-				.contains("6000"));
+				.contains("6,000"));
 		new EthSettings(rig.store).saveRates(EthPrice.Rates.parse(
 				"ETH:USD:3000;DAI:USD:1;USDT:USD:1"), now);
 		vm.showCached(id);
@@ -863,7 +863,7 @@ public class EthViewModelTest {
 		assertNotNull(f.ratesFor(false));
 		assertTrue(EthText.fiatLine(f.ratesFor(false),
 				WalletBalanceCache.Asset.ETH, twoEth, f.currency)
-				.contains("6000"));
+				.contains("6,000"));
 
 		java.util.Map<WalletBalanceCache.Asset, Long> times =
 				new java.util.EnumMap<>(WalletBalanceCache.Asset.class);

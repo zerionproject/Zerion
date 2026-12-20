@@ -3664,7 +3664,6 @@
 	<string name="wtx_fee_unknown">לא ידועה</string>
 	<string name="wtx_fee_up_to">עד %1$s</string>
 	<string name="wtx_fee_none">לא שולמה עמלה</string>
-	<string name="wtx_txid_plain_eth">הרשת לא מציינת אותו עבור קבלת ETH רגיל</string>
 	<string name="wtx_txid_n">מזהה עסקה %1$d מתוך %2$d</string>
 	<string name="wtx_block_range">%1$s עד %2$s</string>
 	<string name="wtx_total_two">%1$s ו-%2$s</string>

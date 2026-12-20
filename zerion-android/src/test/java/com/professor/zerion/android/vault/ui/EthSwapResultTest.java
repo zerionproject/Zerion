@@ -150,7 +150,8 @@ public class EthSwapResultTest {
 		assertEquals(o.ids.size(), ids.getChildCount());
 		TextView id = ids.getChildAt(0).findViewById(R.id.wtx_row_value);
 		assertEquals(o.ids.get(0), id.getText().toString());
-		assertNull(id.getEllipsize());
+		assertEquals(android.text.TextUtils.TruncateAt.MIDDLE,
+				id.getEllipsize());
 		View copy = ids.getChildAt(0).findViewById(R.id.wtx_row_copy);
 		assertNotNull(copy.getContentDescription());
 		float density = a.getResources().getDisplayMetrics().density;

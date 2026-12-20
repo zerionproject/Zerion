@@ -3715,7 +3715,6 @@
 	<string name="wtx_fee_unknown">Není znám</string>
 	<string name="wtx_fee_up_to">Nejvýše %1$s</string>
 	<string name="wtx_fee_none">Žádný poplatek nebyl zaplacen</string>
-	<string name="wtx_txid_plain_eth">U přímo přijatého ETH ho síť neuvádí</string>
 	<string name="wtx_txid_n">ID transakce %1$d z %2$d</string>
 	<string name="wtx_block_range">%1$s až %2$s</string>
 	<string name="wtx_total_two">%1$s a %2$s</string>

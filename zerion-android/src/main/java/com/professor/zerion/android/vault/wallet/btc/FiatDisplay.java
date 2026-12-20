@@ -1,8 +1,10 @@
 package com.professor.zerion.android.vault.wallet.btc;
 
+import com.professor.zerion.android.vault.wallet.FiatText;
+
 import org.briarproject.nullsafety.NotNullByDefault;
 
-import java.util.Locale;
+import java.math.BigDecimal;
 
 import javax.annotation.Nullable;
 
@@ -22,11 +24,10 @@ public final class FiatDisplay {
 	public static String line(long sat, String currency, String symbol,
 			@Nullable BtcPrice.Rates rates) {
 		if (sat < 0 || !hasPrice(rates, currency)) {
-			return "≈ " + UNAVAILABLE_VALUE + " " + currency;
+			return FiatText.unknown(currency);
 		}
-		double fiat = (sat / 1e8) * rates.get(currency);
-		return "≈ " + symbol
-				+ String.format(Locale.US, "%.2f", fiat) + "  " + currency;
+		return FiatText.about(BigDecimal.valueOf(sat).movePointLeft(8)
+				.multiply(BigDecimal.valueOf(rates.get(currency))), currency);
 	}
 
 	public static boolean isStale(long fetchedAtMillis, long nowMillis,

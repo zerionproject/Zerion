@@ -217,7 +217,8 @@ public class WalletTxScreensTest {
 			assertEquals(tx.fee, value(rows.getChildAt(2)));
 			assertEquals(a.getString(R.string.wallet_tx_id_label),
 					label(rows.getChildAt(3)));
-			assertEquals(tx.txids.get(0), value(rows.getChildAt(3)));
+			assertEquals(WalletTxId.shorten(tx.txids.get(0)),
+					value(rows.getChildAt(3)));
 			assertEquals(tx.headline, ((TextView) s.dialog.findViewById(
 					R.id.wtx_headline)).getText().toString());
 			assertEquals(tx.pill, ((TextView) s.dialog.findViewById(
@@ -270,7 +271,7 @@ public class WalletTxScreensTest {
 		assertEquals(Arrays.asList(WalletTxRows.ROW_DATE,
 				WalletTxRows.ROW_AMOUNT, WalletTxRows.ROW_FEE,
 				WalletTxRows.ROW_TXID), tags(rows));
-		assertEquals(a.getString(R.string.wtx_txid_plain_eth),
+		assertEquals(a.getString(R.string.wt9_txid_balance_change),
 				value(rows.getChildAt(3)));
 		assertNull(rows.getChildAt(3).findViewById(R.id.wtx_row_copy));
 		s.close();
@@ -610,7 +611,7 @@ public class WalletTxScreensTest {
 				WalletTxRows.ROW_AMOUNT, WalletTxRows.ROW_FEE,
 				WalletTxRows.ROW_TXID, WalletTxRows.ROW_ADDRESS,
 				WalletTxRows.ROW_TOTAL), tags(rows));
-		assertEquals(TXID, value(rows.getChildAt(3)));
+		assertEquals(WalletTxId.shorten(TXID), value(rows.getChildAt(3)));
 		assertEquals("Sent", ((TextView) s.dialog.findViewById(
 				R.id.wtx_sent_headline)).getText().toString());
 		assertEquals(View.GONE, s.dialog.findViewById(
@@ -645,10 +646,10 @@ public class WalletTxScreensTest {
 				WalletTxRows.ROW_ADDRESS, WalletTxRows.ROW_TOTAL), tags(rows));
 		assertEquals(a.getString(R.string.wtx_txid_n, 1, 2),
 				label(rows.getChildAt(3)));
-		assertEquals(TXID, value(rows.getChildAt(3)));
+		assertEquals(WalletTxId.shorten(TXID), value(rows.getChildAt(3)));
 		assertEquals(a.getString(R.string.wtx_txid_n, 2, 2),
 				label(rows.getChildAt(4)));
-		assertEquals(TXID2, value(rows.getChildAt(4)));
+		assertEquals(WalletTxId.shorten(TXID2), value(rows.getChildAt(4)));
 		assertEquals(a.getString(R.string.wtx_copy_txid_n, 1, 2),
 				rows.getChildAt(3).findViewById(R.id.wtx_row_copy)
 						.getContentDescription().toString());

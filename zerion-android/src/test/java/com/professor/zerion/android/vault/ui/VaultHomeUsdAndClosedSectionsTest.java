@@ -237,9 +237,9 @@ public class VaultHomeUsdAndClosedSectionsTest {
 
 		home.openAll();
 		FragmentActivity a = host();
-		assertShowsFiat(a, home.row(WalletCoin.BTC), "USD", "$500.00");
-		assertShowsFiat(a, home.row(WalletCoin.XMR), "USD", "$375.00");
-		assertShowsFiat(a, home.row(WalletCoin.ETH), "USD", "$20,000.00");
+		assertShowsFiat(a, home.row(WalletCoin.BTC), "USD", "500.00 USD");
+		assertShowsFiat(a, home.row(WalletCoin.XMR), "USD", "375.00 USD");
+		assertShowsFiat(a, home.row(WalletCoin.ETH), "USD", "20,000.00 USD");
 		assertFalse(home.rig.settings().has(BtcWalletSettings.CURRENCY));
 	}
 
@@ -267,10 +267,10 @@ public class VaultHomeUsdAndClosedSectionsTest {
 		home.prices(true);
 		home.openAll();
 		FragmentActivity a = host();
-		assertShowsFiat(a, home.row(WalletCoin.BTC), "EUR", "€400.00");
-		assertShowsFiat(a, home.row(WalletCoin.XMR), "EUR", "€350.00");
+		assertShowsFiat(a, home.row(WalletCoin.BTC), "EUR", "400.00 EUR");
+		assertShowsFiat(a, home.row(WalletCoin.XMR), "EUR", "350.00 EUR");
 		assertShowsFiat(a, home.row(WalletCoin.ETH), "EUR",
-				"€18,000.00");
+				"18,000.00 EUR");
 		assertEquals("EUR", settings.currency());
 
 		home.vm.saveWalletCurrency("USD");
@@ -278,7 +278,7 @@ public class VaultHomeUsdAndClosedSectionsTest {
 		assertEquals("USD", home.rig.settings()
 				.getString(BtcWalletSettings.CURRENCY));
 		home.load();
-		assertShowsFiat(a, home.row(WalletCoin.BTC), "USD", "$500.00");
+		assertShowsFiat(a, home.row(WalletCoin.BTC), "USD", "500.00 USD");
 	}
 
 	@Test

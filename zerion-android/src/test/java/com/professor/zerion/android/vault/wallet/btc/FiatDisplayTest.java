@@ -5,9 +5,26 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 
+import java.util.Locale;
+
 public class FiatDisplayTest {
+
+	private Locale saved;
+
+	@Before
+	public void usLocale() {
+		saved = Locale.getDefault();
+		Locale.setDefault(Locale.US);
+	}
+
+	@After
+	public void restoreLocale() {
+		Locale.setDefault(saved);
+	}
 
 	private static BtcPrice.Rates rates(double eur) {
 		return BtcPrice.Rates.fromJson("{\"EUR\":" + eur + ",\"USD\":" + (eur + 5)
@@ -17,7 +34,7 @@ public class FiatDisplayTest {
 	@Test
 	public void freshPriceFormatsConversion() {
 		String line = FiatDisplay.line(23763, "EUR", "€", rates(50000));
-		assertEquals("≈ €11.88  EUR", line);
+		assertEquals("≈ 11.88 EUR", line);
 	}
 
 	@Test
@@ -50,9 +67,9 @@ public class FiatDisplayTest {
 	@Test
 	public void currencySwitchUsesSameCachedRates() {
 		BtcPrice.Rates r = rates(50000);
-		assertEquals("≈ €5.00  EUR",
+		assertEquals("≈ 5.00 EUR",
 				FiatDisplay.line(10000, "EUR", "€", r));
-		assertEquals("≈ $5.00  USD",
+		assertEquals("≈ 5.00 USD",
 				FiatDisplay.line(10000, "USD", "$", r));
 	}
 

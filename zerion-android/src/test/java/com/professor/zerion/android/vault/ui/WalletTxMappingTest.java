@@ -390,7 +390,7 @@ public class WalletTxMappingTest {
 		assertTrue(v.received);
 		assertFalse(v.pending());
 		assertTrue(v.txids.isEmpty());
-		assertEquals(text(R.string.wtx_txid_plain_eth), v.txidNote);
+		assertEquals(text(R.string.wt9_txid_balance_change), v.txidNote);
 		assertEquals("", v.listId);
 		assertEquals(text(R.string.wtx_fee_by_sender), v.fee);
 		assertEquals(text(R.string.wtx_block_range, "880", "900"), v.block);

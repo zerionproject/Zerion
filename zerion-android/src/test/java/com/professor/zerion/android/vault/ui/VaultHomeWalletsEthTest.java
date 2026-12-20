@@ -227,7 +227,7 @@ public class VaultHomeWalletsEthTest {
 				Collections.singletonList(eth("e1", "Main", false)), seen,
 				settings, fiat, id -> false, java.util.EnumSet.allOf(WalletCoin.class)).get(2);
 		assertTrue(row.showsFiat());
-		assertEquals("\u20ac1,009.20", VaultHomeWallets.fiatText(row));
+		assertEquals("1,009.20 EUR", VaultHomeWallets.fiatText(row));
 
 		seen.put("e1", new WalletBalanceCache.Seen(balances(
 				WalletBalanceCache.Asset.ETH, WEI,
@@ -273,11 +273,11 @@ public class VaultHomeWalletsEthTest {
 		assertEquals(WEI, hidden.assets.get(WalletBalanceCache.Asset.ETH));
 		assertEquals("1 ETH, 5 USDT", VaultHomeWallets.assetsText(
 				hidden.assets));
-		assertEquals("€2,005.00", VaultHomeWallets.fiatText(hidden));
+		assertEquals("2,005.00 EUR", VaultHomeWallets.fiatText(hidden));
 		VaultHomeWallets.Row all = rows.get(3);
 		assertEquals("e2", all.walletId);
 		assertTrue(all.assets.containsKey(WalletBalanceCache.Asset.DAI));
-		assertEquals("€2,015.00", VaultHomeWallets.fiatText(all));
+		assertEquals("2,015.00 EUR", VaultHomeWallets.fiatText(all));
 	}
 
 	@Test

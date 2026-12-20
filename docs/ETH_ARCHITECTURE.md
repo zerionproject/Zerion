@@ -202,6 +202,39 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   whole wallet is shown as last known or one row is carried as not confirmed,
   is valued with the stored price only when that price is at most 24 hours
   old (`RATES_LAST_KNOWN_MS`); with an older price it shows no value.
+- **One format for currency values** (`FiatText`). Every currency value in
+  the Bitcoin, Monero and Ethereum wallets and on the vault home is written
+  by one helper: the number in the user's locale with grouping and exactly
+  two decimals, a space, then the currency code, for example `1,538.17 USD`.
+  No currency symbol is used. The value is cut after the second decimal and
+  never rounded up. A value worked out from a price starts with the about
+  sign (`≈ 1,538.17 USD`); the vault home row keeps its word "About".
+  Coin amounts keep the dot as decimal sign in every locale. The unit price
+  line of the swap form is written by `EthSwapScreens` and is not changed.
+- **Amount row** (`AmountRow`, `amt_row`). The Ethereum, Bitcoin and Monero
+  send forms and the pay card of the swap form share one row under the
+  amount field. Its first line is the value in the other unit, with the
+  button that switches the typed unit at the end of that line; below it come
+  the available amount, the 25, 50, 75 percent and Max buttons and a note
+  line. The row finds the amount field that precedes it in the same parent
+  and gives the value, available and note lines the start inset of the typed
+  text, so the value sits directly under the typed amount on the same edge,
+  also right to left. A screen hosts the row by including `amt_row` after the
+  amount field inside the same vertical container; nothing else is needed.
+  While no price is known the value line and the switch are invisible and
+  keep their space, so nothing moves when the price arrives, and no `0.00`
+  is shown. With a price and an empty field the line reads `≈ 0.00` and the
+  code. A typed coin amount shows its currency value; a typed currency
+  amount shows the coin amount, cut to at most 8 decimals (6 for USDT), and
+  exactly that coin amount is sent. The text fields no longer reserve a
+  helper line; the Bitcoin and Monero "send everything" text uses the note
+  line of the row.
+- **Review and sent screen.** When a price was known on the Ethereum send
+  form, the review shows the coin amount with the same currency line under
+  it (the typed currency amount, or the value of the typed coin amount), and
+  the sent screen shows that line under its Amount row. The line is kept in
+  the wallet screen only, from the form to the result of that one plan, and
+  is dropped when the screen closes.
 - **Last known balances.** Every successful read stores the verified amount,
   its block and its time per asset in the wallet's history secret (`L` lines
   in `ETHH`). When the wallet is opened these are shown at once as last
@@ -547,6 +580,46 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   follows its row as the history updates and is bound again only when what
   it shows changed. It closes on its own once the wallet is no longer open,
   and so does an open sent screen.
+- **Transaction ID row** (`WalletTxRows.txid`, `WalletTxId`,
+  `WalletTxIdText`, `wtx_row_copy`). One row per ID with the label
+  "Transaction ID" (or "Transaction ID 1 of 2"), in the monospace face, left
+  to right in every layout direction. The row shows the first 8 and the last
+  6 characters with an ellipsis between them on one line. The copy button
+  always copies the full ID. A tap on the row opens the full ID over several
+  lines, where it can be selected, and another tap closes it; an opened ID
+  stays open while the screen follows its row. A view accepts an ID only in
+  the full form of its coin: `0x` and 64 lower case hex characters for
+  Ethereum, 64 lower case hex characters for Bitcoin and Monero; anything
+  else is left out and the row says the ID is not known. An Ethereum row
+  carries the hash of its own transaction: the journal hash for an own
+  payment, the hash of the log for a token transfer. An incoming amount
+  that was found from a balance change has no transaction to name and says
+  "Not known, found from a balance change"; an own payment that has no hash
+  yet says "Not known yet". The swap result inflates `wtx_row_copy` itself
+  with the full ID: there the text view shows it on one line with the
+  ellipsis in the middle and opens and closes on a tap by itself. Addresses
+  use `wtx_row_address`, which keeps the full text over several lines.
+- **Row kinds** (`EthWallet.HistoryRow.kind`, `EthText.kindLabel`). An own
+  row carries the kind of its journal record. A token approval is listed as
+  "Token approval" with the approved amount and no minus sign, its Total is
+  the fee alone, and a note says it moves no coins. A deposit into a swap is
+  listed as "Swap deposit" with the amount and asset paid in. A cancellation
+  is listed as "Cancellation" with a note. The list line reads kind, a
+  middle dot, then the state. The tracker never proves the outcome of a
+  router deposit from a log, so its journal outcome stays `UNCLEAR`; because
+  a receipt with status 0 is always stored as failed, the screens treat a
+  router deposit that is in a block with that outcome as succeeded
+  (`EthText.outcome`): the pill says confirming or confirmed and the Total
+  is shown. The journal record and the tracker are unchanged, and a token
+  transfer without its `Transfer` log still says not clear.
+- **Order of the list** (`EthWallet.history`). History is ordered by block,
+  newest first, across all assets; within one block by log index, highest
+  first. An own payment that has no block (`NOT_SENT`, `DROPPED`,
+  `REPLACED`) is placed at the block that was current when it was made. That
+  block is estimated from the time of the record and the nearest known pair
+  of block and time (a kept block time, a stored last reading, or an own
+  payment that is in a block), at 12 seconds per block. Without any such
+  pair it is listed first. Nothing is stored for this.
 - **Date row.** A row in one block shows the time of that block; a looked up
   row that spans several blocks shows "No later than" the time of its last
   block. Until the block time is known, an own payment shows the time its
@@ -585,7 +658,8 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   same screen: a badge for the outcome (sent, possibly sent, partly sent or
   not sent) in the colours of the theme, a headline, what happens next, and
   the Date, Amount, Network fee and Transaction ID rows with the recipient
-  and the Total where they are known.
+  and the Total where they are known. After an Ethereum send from the form
+  the currency line of the review is repeated under the Amount row.
 
 ## What is stored and where
 

@@ -3576,7 +3576,6 @@
 	<string name="wtx_fee_unknown">Bilinmiyor</string>
 	<string name="wtx_fee_up_to">En fazla %1$s</string>
 	<string name="wtx_fee_none">Ücret ödenmedi</string>
-	<string name="wtx_txid_plain_eth">Yalnızca ETH alındığında ağ bunu listelemez</string>
 	<string name="wtx_txid_n">İşlem kimliği %1$d / %2$d</string>
 	<string name="wtx_block_range">%1$s ile %2$s arası</string>
 	<string name="wtx_total_two">%1$s ve %2$s</string>

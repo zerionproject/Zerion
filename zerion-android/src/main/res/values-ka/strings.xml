@@ -3571,7 +3571,6 @@
 	<string name="wtx_fee_unknown">უცნობია</string>
 	<string name="wtx_fee_up_to">მაქსიმუმ %1$s</string>
 	<string name="wtx_fee_none">საკომისიო არ გადახდილა</string>
-	<string name="wtx_txid_plain_eth">ქსელი არ უთითებს ETH-ის პირდაპირი მიღებისას</string>
 	<string name="wtx_txid_n">ტრანზაქციის ID %1$d/%2$d</string>
 	<string name="wtx_block_range">%1$s-დან %2$s-მდე</string>
 	<string name="wtx_total_two">%1$s და %2$s</string>

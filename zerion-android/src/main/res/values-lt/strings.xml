@@ -3715,7 +3715,6 @@
 	<string name="wtx_fee_unknown">Nežinoma</string>
 	<string name="wtx_fee_up_to">Iki %1$s</string>
 	<string name="wtx_fee_none">Mokestis nemokėtas</string>
-	<string name="wtx_txid_plain_eth">Tinklas nepateikia, kai ETH gaunamas tiesiogiai</string>
 	<string name="wtx_txid_n">Operacijos ID %1$d iš %2$d</string>
 	<string name="wtx_block_range">Nuo %1$s iki %2$s</string>
 	<string name="wtx_total_two">%1$s ir %2$s</string>

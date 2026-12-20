@@ -3503,7 +3503,6 @@
 	<string name="wtx_fee_unknown">不清楚</string>
 	<string name="wtx_fee_up_to">最多 %1$s</string>
 	<string name="wtx_fee_none">未支付手續費</string>
-	<string name="wtx_txid_plain_eth">僅收到 ETH 時，網路不會列出</string>
 	<string name="wtx_txid_n">交易 ID %1$d（共 %2$d 個）</string>
 	<string name="wtx_block_range">%1$s 至 %2$s</string>
 	<string name="wtx_total_two">%1$s 和 %2$s</string>

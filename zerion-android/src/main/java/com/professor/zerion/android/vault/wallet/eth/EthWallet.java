@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -147,6 +148,8 @@ public final class EthWallet {
 		public final BigInteger head;
 		public final long blockTime;
 		public final long logIndex;
+		@Nullable
+		public final EthJournal.Kind kind;
 
 		HistoryRow(Direction direction, WalletBalanceCache.Asset asset,
 				BigInteger amount, @Nullable EthAddress counterparty,
@@ -207,6 +210,22 @@ public final class EthWallet {
 				boolean confirming, boolean provisional,
 				@Nullable BigInteger feePaid, @Nullable BigInteger feeCap,
 				@Nullable BigInteger head, long blockTime, long logIndex) {
+			this(direction, asset, amount, counterparty, txHash, state, outcome,
+					block, fromBlock, visibility, stuck, replaceable, createdAt,
+					confirming, provisional, feePaid, feeCap, head, blockTime,
+					logIndex, null);
+		}
+
+		HistoryRow(Direction direction, WalletBalanceCache.Asset asset,
+				BigInteger amount, @Nullable EthAddress counterparty,
+				@Nullable byte[] txHash, @Nullable EthJournal.State state,
+				EthJournal.Outcome outcome, @Nullable BigInteger block,
+				@Nullable BigInteger fromBlock, EthPoisonGuard.Row visibility,
+				boolean stuck, boolean replaceable, long createdAt,
+				boolean confirming, boolean provisional,
+				@Nullable BigInteger feePaid, @Nullable BigInteger feeCap,
+				@Nullable BigInteger head, long blockTime, long logIndex,
+				@Nullable EthJournal.Kind kind) {
 			this.direction = direction;
 			this.asset = asset;
 			this.amount = amount;
@@ -227,20 +246,28 @@ public final class EthWallet {
 			this.head = head;
 			this.blockTime = Math.max(0L, blockTime);
 			this.logIndex = logIndex < 0 ? -1L : logIndex;
+			this.kind = kind;
 		}
 
 		HistoryRow seen(@Nullable BigInteger atHead, long atBlockTime) {
 			return new HistoryRow(direction, asset, amount, counterparty,
 					txHash, state, outcome, block, fromBlock, visibility, stuck,
 					replaceable, createdAt, confirming, provisional, feePaid,
-					feeCap, atHead, atBlockTime, logIndex);
+					feeCap, atHead, atBlockTime, logIndex, kind);
 		}
 
 		HistoryRow logged(long index) {
 			return new HistoryRow(direction, asset, amount, counterparty,
 					txHash, state, outcome, block, fromBlock, visibility, stuck,
 					replaceable, createdAt, confirming, provisional, feePaid,
-					feeCap, head, blockTime, index);
+					feeCap, head, blockTime, index, kind);
+		}
+
+		HistoryRow as(@Nullable EthJournal.Kind journalKind) {
+			return new HistoryRow(direction, asset, amount, counterparty,
+					txHash, state, outcome, block, fromBlock, visibility, stuck,
+					replaceable, createdAt, confirming, provisional, feePaid,
+					feeCap, head, blockTime, logIndex, journalKind);
 		}
 
 		public boolean singleBlock() {
@@ -1309,7 +1336,8 @@ public final class EthWallet {
 					r.block, null, EthPoisonGuard.Row.SHOWN,
 					EthPendingTracker.isStuck(r, now),
 					EthPendingTracker.offersReplacement(journal, r),
-					r.createdAt, false, false, r.feePaid, r.feeCap, null, 0L);
+					r.createdAt, false, false, r.feePaid, r.feeCap, null, 0L)
+					.as(r.kind);
 			if (r.state.unmined()) pending.add(row);
 			else rows.add(row);
 		}
@@ -1348,13 +1376,23 @@ public final class EthWallet {
 		}
 		Collections.sort(pending, (a, b) -> Long.compare(b.createdAt,
 				a.createdAt));
-		Collections.sort(rows, (a, b) -> {
-			BigInteger x = a.block == null ? BigInteger.ZERO : a.block;
-			BigInteger y = b.block == null ? BigInteger.ZERO : b.block;
-			int c = y.compareTo(x);
-			return c != 0 ? c : Long.compare(b.createdAt, a.createdAt);
-		});
 		Map<Long, Long> times = journals.readBlockTimes(walletId);
+		List<long[]> anchors = anchors(journal, history, times);
+		Map<HistoryRow, BigInteger> places = new IdentityHashMap<>();
+		for (HistoryRow r : rows) places.put(r, place(r, anchors));
+		Collections.sort(rows, (a, b) -> {
+			BigInteger x = places.get(a);
+			BigInteger y = places.get(b);
+			if (x == null || y == null) {
+				if (x != null) return 1;
+				if (y != null) return -1;
+			} else {
+				int c = y.compareTo(x);
+				if (c != 0) return c;
+			}
+			int c = Long.compare(b.createdAt, a.createdAt);
+			return c != 0 ? c : Long.compare(b.logIndex, a.logIndex);
+		});
 		BigInteger head = shownHead;
 		List<HistoryRow> out = new ArrayList<>();
 		for (HistoryRow r : pending) out.add(r.seen(head, 0L));
@@ -1364,6 +1402,49 @@ public final class EthWallet {
 			out.add(r.seen(head, at == null ? 0L : at));
 		}
 		return Collections.unmodifiableList(out);
+	}
+
+	static final long BLOCK_MILLIS = 12_000L;
+
+	private static List<long[]> anchors(EthJournal journal,
+			@Nullable EthHistory history, Map<Long, Long> times) {
+		List<long[]> out = new ArrayList<>();
+		for (Map.Entry<Long, Long> e : times.entrySet()) {
+			if (e.getKey() >= 0 && e.getValue() > 0) {
+				out.add(new long[] {e.getKey(), e.getValue() * 1000L});
+			}
+		}
+		if (history != null) {
+			for (EthHistory.Reading r : history.last().values()) {
+				if (r.at > 0 && r.block.bitLength() < 63) {
+					out.add(new long[] {r.block.longValue(), r.at});
+				}
+			}
+		}
+		for (EthJournal.Record r : journal.records()) {
+			if (r.block != null && r.block.bitLength() < 63
+					&& r.createdAt > 0 && !r.state.unmined()) {
+				out.add(new long[] {r.block.longValue(), r.createdAt});
+			}
+		}
+		return out;
+	}
+
+	@Nullable
+	private static BigInteger place(HistoryRow r, List<long[]> anchors) {
+		if (r.block != null) return r.block;
+		if (r.createdAt <= 0) return BigInteger.ZERO;
+		long[] near = null;
+		for (long[] a : anchors) {
+			if (near == null || Math.abs(a[1] - r.createdAt)
+					< Math.abs(near[1] - r.createdAt)) {
+				near = a;
+			}
+		}
+		if (near == null) return null;
+		BigInteger at = BigInteger.valueOf(near[0]).add(BigInteger.valueOf(
+				Math.floorDiv(r.createdAt - near[1], BLOCK_MILLIS)));
+		return at.signum() < 0 ? BigInteger.ZERO : at;
 	}
 
 	static final long BLOCK_TIME_AHEAD_SECONDS = 2L * 3600L;

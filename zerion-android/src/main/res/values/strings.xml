@@ -3639,7 +3639,6 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="wtx_fee_unknown">Not known</string>
 	<string name="wtx_fee_up_to">Up to %1$s</string>
 	<string name="wtx_fee_none">No fee was paid</string>
-	<string name="wtx_txid_plain_eth">Not listed by the network for plain ETH receipts</string>
 	<string name="wtx_txid_n">Transaction ID %1$d of %2$d</string>
 	<string name="wtx_block_range">%1$s to %2$s</string>
 	<string name="wtx_total_two">%1$s and %2$s</string>
@@ -3660,4 +3659,14 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="wtx_pill_dropped">Dropped</string>
 	<string name="wtx_copy_txid_n">Copy transaction ID %1$d of %2$d</string>
 	<string name="wtx_coins_held_by_payment">The coins this payment uses are held until it confirms or fails.</string>
+	<string name="wt9_txid_show_full">Show the full transaction ID</string>
+	<string name="wt9_txid_show_short">Show the short transaction ID</string>
+	<string name="wt9_txid_balance_change">Not known, found from a balance change</string>
+	<string name="wt9_tx_kind_approval">Token approval</string>
+	<string name="wt9_tx_kind_deposit">Swap deposit</string>
+	<string name="wt9_tx_kind_cancel">Cancellation</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">A token approval lets a swap take up to this amount. It moves no coins.</string>
+	<string name="wt9_tx_deposit_note">This amount is paid into a swap.</string>
+	<string name="wt9_tx_cancel_note">A cancellation replaces an earlier send. It moves no coins.</string>
 </resources>

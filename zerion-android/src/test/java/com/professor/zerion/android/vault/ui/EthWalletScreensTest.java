@@ -166,11 +166,11 @@ public class EthWalletScreensTest {
 				"ETH:USD:3000.5;USDT:USD:1;ETH:EUR:2800");
 		BigInteger halfEth = BigInteger.TEN.pow(17).multiply(
 				BigInteger.valueOf(5));
-		assertEquals("\u2248 $1500.25  USD", EthText.fiatLine(rates,
+		assertEquals("\u2248 1,500.25 USD", EthText.fiatLine(rates,
 				WalletBalanceCache.Asset.ETH, halfEth, "USD"));
-		assertEquals("\u2248 \u20ac1400.00  EUR", EthText.fiatLine(rates,
+		assertEquals("\u2248 1,400.00 EUR", EthText.fiatLine(rates,
 				WalletBalanceCache.Asset.ETH, halfEth, "EUR"));
-		assertEquals("\u2248 $12.34  USD", EthText.fiatLine(rates,
+		assertEquals("\u2248 12.34 USD", EthText.fiatLine(rates,
 				WalletBalanceCache.Asset.USDT, BigInteger.valueOf(12_345_678),
 				"USD"));
 		String unknown = "\u2248 " + FiatDisplay.UNAVAILABLE_VALUE + " USD";
@@ -180,7 +180,7 @@ public class EthWalletScreensTest {
 				WalletBalanceCache.Asset.ETH, halfEth, "USD"));
 		assertEquals(unknown, EthText.fiatLine(rates,
 				WalletBalanceCache.Asset.ETH, null, "USD"));
-		assertEquals(BtcAmountText.symbolFor("USD") + "1500.25  USD",
+		assertEquals("1,500.25 USD",
 				EthText.fiatLine(rates, WalletBalanceCache.Asset.ETH, halfEth,
 						"USD").substring(2));
 

@@ -3651,7 +3651,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="wtx_fee_unknown">Desconhecida</string>
 	<string name="wtx_fee_up_to">Até %1$s</string>
 	<string name="wtx_fee_none">Não foi paga nenhuma taxa</string>
-	<string name="wtx_txid_plain_eth">Não indicado pela rede para ETH recebido diretamente</string>
 	<string name="wtx_txid_n">ID da transação %1$d de %2$d</string>
 	<string name="wtx_block_range">%1$s a %2$s</string>
 	<string name="wtx_total_two">%1$s e %2$s</string>

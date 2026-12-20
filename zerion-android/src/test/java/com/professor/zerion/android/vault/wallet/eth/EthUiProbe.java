@@ -171,6 +171,12 @@ public final class EthUiProbe {
 		private BigInteger head;
 		private long blockTime;
 		private long logIndex = -1L;
+		private EthJournal.Kind kind;
+
+		public Row kind(EthJournal.Kind k) {
+			kind = k;
+			return this;
+		}
 
 		public Row logIndex(long index) {
 			logIndex = index;
@@ -274,7 +280,7 @@ public final class EthUiProbe {
 					counterparty, hash, state, outcome, block, fromBlock,
 					EthPoisonGuard.Row.SHOWN, stuck, replaceable, createdAt,
 					confirming, provisional, feePaid, feeCap, head, blockTime,
-					logIndex);
+					logIndex).as(kind);
 		}
 	}
 

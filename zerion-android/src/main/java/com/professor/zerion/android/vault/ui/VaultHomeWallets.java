@@ -6,6 +6,7 @@ import com.professor.zerion.R;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
+import com.professor.zerion.android.vault.wallet.FiatText;
 import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
 import com.professor.zerion.android.vault.wallet.btc.BtcPrice;
 import com.professor.zerion.android.vault.wallet.btc.BtcWalletSettings;
@@ -410,13 +411,11 @@ public final class VaultHomeWallets {
 				break;
 			case ETH:
 				if (row.fiatRate <= 0) return "";
-				return BtcAmountText.symbolFor(row.currency)
-						+ String.format(Locale.US, "%,.2f", row.fiatRate);
+				return FiatText.amount(row.fiatRate, row.currency);
 			default:
 				return "";
 		}
-		return BtcAmountText.symbolFor(row.currency)
-				+ String.format(Locale.US, "%,.2f", units * row.fiatRate);
+		return FiatText.amount(units * row.fiatRate, row.currency);
 	}
 
 	static String seenText(Resources res, long at, long now) {

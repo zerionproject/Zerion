@@ -119,8 +119,7 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginTop="8dp"
-				android:hint="@string/eth_send_amount"
-				app:helperTextEnabled="true">
+				android:hint="@string/eth_send_amount">
 
 				<com.google.android.material.textfield.TextInputEditText
 					android:id="@+id/eth_send_amount"

@@ -53,6 +53,8 @@ final class WalletTxSentScreen {
 		boolean details;
 		String date = "";
 		String amount = "";
+		@Nullable
+		String about;
 		String fee = "";
 		final List<String> txids = new ArrayList<>();
 		String txidNote = "";
@@ -153,7 +155,7 @@ final class WalletTxSentScreen {
 	}
 
 	private void forget() {
-		rows.clear();
+		rows.forget();
 		((LinearLayout) content.findViewById(R.id.wtx_sent_notes))
 				.removeAllViews();
 		((TextView) content.findViewById(R.id.wtx_sent_headline)).setText("");
@@ -186,6 +188,7 @@ final class WalletTxSentScreen {
 					m.date);
 			rows.value(WalletTxRows.ROW_AMOUNT,
 					R.string.wallet_tx_amount_label, m.amount);
+			if (m.about != null && !m.about.isEmpty()) rows.about(m.about);
 			rows.value(WalletTxRows.ROW_FEE, R.string.wallet_send_fee_label,
 					m.fee);
 			rows.txids(m.txids, m.txidNote);

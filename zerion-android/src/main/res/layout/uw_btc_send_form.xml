@@ -73,7 +73,6 @@
 				android:layout_height="wrap_content"
 				android:layout_marginTop="8dp"
 				android:hint="@string/wallet_send_amount"
-				app:helperTextEnabled="true"
 				app:suffixText="BTC">
 
 				<com.google.android.material.textfield.TextInputEditText
