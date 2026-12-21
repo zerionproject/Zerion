@@ -52,6 +52,33 @@ public class EthHealthTest {
 	}
 
 	@Test
+	public void aNodeOfTheUserThatHasNoStandInRestsHalfAMinuteAtMost() {
+		EthEndpoint own = EthEndpoint.tryParse("http://7ikxpzt676bjj3vvgdfafr"
+				+ "yn3qtyvhf4oscja3wzv6ga2nzo2z3ugoqd.onion",
+				EthEndpoint.Role.READ, EthEndpoint.Source.OWN_NODE,
+				EthEndpoint.LOGS_RANGE_OWN_NODE);
+		EthEndpoint send = EthEndpoint.tryParse("https://rpc.example.org",
+				EthEndpoint.Role.SEND, EthEndpoint.Source.USER,
+				EthEndpoint.LOGS_RANGE_UNKNOWN);
+		EthEndpoint typedRead = EthEndpoint.tryParse(
+				"https://read.example.org", EthEndpoint.Role.READ,
+				EthEndpoint.Source.USER, EthEndpoint.LOGS_RANGE_UNKNOWN);
+		assertTrue(own != null && send != null && typedRead != null);
+		for (int i = 0; i < 6; i++) {
+			health.markUnreachable(own);
+			assertEquals(clock.get() + 30_000, health.restEndsAt(own));
+			health.markLimited(send);
+			assertEquals(clock.get() + 30_000, health.restEndsAt(send));
+			clock.addAndGet(30_000);
+			assertTrue(health.usable(own));
+			assertTrue(health.usable(send));
+		}
+		health.markUnreachable(typedRead);
+		health.markUnreachable(typedRead);
+		assertEquals(clock.get() + 60_000, health.restEndsAt(typedRead));
+	}
+
+	@Test
 	public void aLimitedOrRefusedSourceRestsAtLeastAMinute() {
 		health.markLimited(A);
 		assertEquals(clock.get() + 60_000, health.restEndsAt(A));

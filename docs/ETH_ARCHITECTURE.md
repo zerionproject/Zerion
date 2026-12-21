@@ -252,9 +252,11 @@ never a send node and a built-in send node is never read from
   never held against a source, and a disagreement is never asked again. One
   read is left out: a source that refuses a full block for the incoming
   scan stays in use while the other source reads the block.
-- **Own node at rest.** An own node that failed rests like any other
-  source. While it rests, reads end at once as unreachable instead of
-  waiting for it again, and public sources are never used in its place.
+- **Own node at rest.** An own node and a send node the user typed have no
+  stand-in, so their rest is 30 s at most, whatever the number of failures
+  in a row (`Health.withoutStandIn`). While an own node rests, reads end at
+  once as unreachable instead of waiting for it again, and public sources
+  are never used in its place.
 - **Stable pair.** The pair in use is kept while both members are fine. When
   one fails only that one is replaced, by the first candidate that may pair
   with the other: one that was seen working first, then one not checked yet,

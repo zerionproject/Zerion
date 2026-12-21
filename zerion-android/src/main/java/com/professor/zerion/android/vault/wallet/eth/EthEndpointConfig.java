@@ -506,6 +506,12 @@ public final class EthEndpointConfig {
 			en.answeredAt = now();
 		}
 
+		static boolean withoutStandIn(EthEndpoint e) {
+			return e.source == EthEndpoint.Source.OWN_NODE
+					|| (e.source == EthEndpoint.Source.USER
+					&& e.role == EthEndpoint.Role.SEND);
+		}
+
 		public void markUnreachable(EthEndpoint e) {
 			failed(e, false, now());
 		}
@@ -523,6 +529,7 @@ public final class EthEndpointConfig {
 			en.streak = Math.min(en.streak + 1, REST_MS.length);
 			long rest = REST_MS[en.streak - 1];
 			if (limited) rest = Math.max(rest, LIMITED_REST_MS);
+			if (withoutStandIn(e)) rest = Math.min(rest, REST_MS[0]);
 			en.restUntil = now + rest;
 			en.failedAt = now;
 			en.verified = false;
