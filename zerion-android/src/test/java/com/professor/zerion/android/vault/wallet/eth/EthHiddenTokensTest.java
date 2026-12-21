@@ -86,19 +86,23 @@ public class EthHiddenTokensTest {
 	@Test
 	public void ethCanNeverBeHidden() throws Exception {
 		assertFalse(EthTokens.hideable(WalletBalanceCache.Asset.ETH));
-		assertFalse(EthTokens.hideable(WalletBalanceCache.Asset.USDC));
+		assertTrue(EthTokens.hideable(WalletBalanceCache.Asset.USDC));
 		assertTrue(EthTokens.hideable(DAI));
 		assertTrue(EthTokens.hideable(USDT));
 		EthFixture f = new EthFixture();
 		f.wallet.setHiddenTokens(EnumSet.of(WalletBalanceCache.Asset.ETH, DAI,
 				USDT, WalletBalanceCache.Asset.USDC));
-		assertEquals(EnumSet.of(DAI, USDT), f.wallet.hiddenTokens());
+		assertEquals(EnumSet.of(DAI, USDT, WalletBalanceCache.Asset.USDC),
+				f.wallet.hiddenTokens());
 		EthBalances b = f.wallet.refreshBalances();
 		assertEquals(ETH, b.get(WalletBalanceCache.Asset.ETH));
 		assertEquals(1, b.amounts().size());
-		assertTrue(EthTokens.shown(EnumSet.of(DAI, USDT)).isEmpty());
-		assertEquals(Arrays.asList(EthTokens.DAI, EthTokens.USDT),
-				EthTokens.shown(Collections.emptySet()));
+		assertEquals(Collections.singletonList(EthTokens.USDC),
+				EthTokens.shown(EnumSet.of(DAI, USDT)));
+		assertTrue(EthTokens.shown(EnumSet.of(DAI, USDT,
+				WalletBalanceCache.Asset.USDC)).isEmpty());
+		assertEquals(Arrays.asList(EthTokens.DAI, EthTokens.USDT,
+				EthTokens.USDC), EthTokens.shown(Collections.emptySet()));
 		EthBalances none = b.without(EnumSet.allOf(
 				WalletBalanceCache.Asset.class));
 		assertEquals(ETH, none.get(WalletBalanceCache.Asset.ETH));
@@ -310,13 +314,19 @@ public class EthHiddenTokensTest {
 	}
 
 	@Test
-	public void aCatchUpLineForADisabledTokenIsIgnored() throws Exception {
+	public void aCatchUpLineOfEveryPinnedTokenIsReadAndWorkedOff()
+			throws Exception {
 		String head = "ZETHH1\nS,500,988,-,-,0\n";
-		EthHistory h = EthHistory.parse(head + "B,USDC,700\nB,USDT,800\n");
-		assertNull(h.behind().get(WalletBalanceCache.Asset.USDC));
+		EthHistory h = EthHistory.parse(head + "B,USDT,800\nB,USDC,700\n");
+		assertEquals(BigInteger.valueOf(700),
+				h.behind().get(WalletBalanceCache.Asset.USDC));
 		assertEquals(BigInteger.valueOf(800), h.behind().get(USDT));
-		assertEquals(head + "B,USDT,800\n", h.serialize());
-		assertTrue(EthHistory.parse(head + "B,USDC,700\n").behind().isEmpty());
+		assertEquals(head + "B,USDT,800\nB,USDC,700\n", h.serialize());
+		try {
+			EthHistory.parse(head + "B,ETH,700\n");
+			fail();
+		} catch (EthDecodeException expected) {
+		}
 		EthFixture f = new EthFixture();
 		f.journals.writeHistory(f.walletId, EthHistory.parse(
 				head + "B,USDC,700\n"));
@@ -326,6 +336,14 @@ public class EthHiddenTokensTest {
 		EthHistory after = f.journals.readHistory(f.walletId);
 		assertNotNull(after);
 		assertTrue(after.behind().isEmpty());
+		BigInteger first = null;
+		for (int i = 0; i < f.source.logContracts.size(); i++) {
+			if (f.source.logContracts.get(i).equals(
+					Collections.singletonList(EthTokens.USDC.contract))) {
+				if (first == null) first = f.source.logRanges.get(i)[0];
+			}
+		}
+		assertEquals(BigInteger.valueOf(700), first);
 	}
 
 	@Test

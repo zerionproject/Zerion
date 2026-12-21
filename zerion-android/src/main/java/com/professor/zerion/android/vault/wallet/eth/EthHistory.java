@@ -25,6 +25,8 @@ public final class EthHistory {
 	public static final int MAX_ENTRIES = 1000;
 	public static final int MAX_FAILURES = 1000;
 	public static final int MAX_PENDING_PER_ASSET = 8;
+	public static final int MAX_WINDOWS = 8;
+	public static final int MAX_WINDOW_TRIES = 6;
 
 	private static final String MAGIC = "ZETHH1";
 	private static final String NONE = "-";
@@ -39,7 +41,45 @@ public final class EthHistory {
 		TOKEN_OUT_OTHER,
 		ETH_IN,
 		GAP,
-		PLAIN_IN
+		PLAIN_IN,
+		NATIVE_IN
+	}
+
+	public static final class Window {
+
+		public final BigInteger from;
+		public final BigInteger to;
+		public final BigInteger before;
+		public final BigInteger after;
+		public final int tries;
+
+		public Window(BigInteger from, BigInteger to, BigInteger before,
+				BigInteger after, int tries) {
+			if (from.signum() < 0 || to.compareTo(from) <= 0
+					|| before.signum() < 0 || before.bitLength() > MAX_BITS
+					|| after.signum() < 0 || after.bitLength() > MAX_BITS
+					|| tries < 0 || tries > MAX_WINDOW_TRIES) {
+				throw bad();
+			}
+			this.from = from;
+			this.to = to;
+			this.before = before;
+			this.after = after;
+			this.tries = tries;
+		}
+
+		public boolean sameBlocks(Window o) {
+			return from.equals(o.from) && to.equals(o.to);
+		}
+
+		boolean same(Window o) {
+			return sameBlocks(o) && before.equals(o.before)
+					&& after.equals(o.after) && tries == o.tries;
+		}
+
+		Window tried() {
+			return new Window(from, to, before, after, tries + 1);
+		}
 	}
 
 	public static final class Reading {
@@ -140,10 +180,17 @@ public final class EthHistory {
 				throw bad();
 			}
 			boolean plain = kind == Kind.PLAIN_IN;
+			boolean exact = kind == Kind.NATIVE_IN;
 			boolean blockRange = kind == Kind.ETH_IN || kind == Kind.GAP
 					|| plain;
-			if ((blockRange && !plain)
+			if ((exact || (blockRange && !plain))
 					!= (asset == WalletBalanceCache.Asset.ETH)) {
+				throw bad();
+			}
+			if (exact && (amount.signum() == 0 || txHash == null
+					|| txHash.length != Keccak.HASH_LENGTH
+					|| counterparty == null || logIndex != -1
+					|| !fromBlock.equals(toBlock))) {
 				throw bad();
 			}
 			if (plain && amount.signum() == 0) throw bad();
@@ -152,7 +199,7 @@ public final class EthHistory {
 				throw bad();
 			}
 			if (kind == Kind.GAP && amount.signum() != 0) throw bad();
-			if (!blockRange && (txHash == null
+			if (!blockRange && !exact && (txHash == null
 					|| txHash.length != Keccak.HASH_LENGTH || logIndex < 0
 					|| counterparty == null)) {
 				throw bad();
@@ -222,6 +269,7 @@ public final class EthHistory {
 		Map<WalletBalanceCache.Asset, Reading> refs;
 		Map<WalletBalanceCache.Asset, Flow> flows;
 		List<Pending> pending;
+		List<Window> windows;
 
 		Draft(EthHistory h) {
 			startBlock = h.startBlock;
@@ -235,12 +283,13 @@ public final class EthHistory {
 			refs = assetMap(h.refs);
 			flows = assetMap(h.flows);
 			pending = new ArrayList<>(h.pending);
+			windows = new ArrayList<>(h.windows);
 		}
 
 		EthHistory build() {
 			return new EthHistory(startBlock, scannedTo, baselineBlock,
 					baselineWei, failures, entries, behind, last, refs, flows,
-					pending);
+					pending, windows);
 		}
 	}
 
@@ -267,6 +316,7 @@ public final class EthHistory {
 	private final Map<WalletBalanceCache.Asset, Reading> refs;
 	private final Map<WalletBalanceCache.Asset, Flow> flows;
 	private final List<Pending> pending;
+	private final List<Window> windows;
 
 	EthHistory(@Nullable BigInteger startBlock, @Nullable BigInteger scannedTo,
 			@Nullable BigInteger baselineBlock, @Nullable BigInteger baselineWei,
@@ -291,7 +341,21 @@ public final class EthHistory {
 			Map<WalletBalanceCache.Asset, Reading> last,
 			Map<WalletBalanceCache.Asset, Reading> refs,
 			Map<WalletBalanceCache.Asset, Flow> flows, List<Pending> pending) {
+		this(startBlock, scannedTo, baselineBlock, baselineWei, failures,
+				entries, behind, last, refs, flows, pending,
+				Collections.emptyList());
+	}
+
+	EthHistory(@Nullable BigInteger startBlock, @Nullable BigInteger scannedTo,
+			@Nullable BigInteger baselineBlock, @Nullable BigInteger baselineWei,
+			int failures, List<Entry> entries,
+			Map<WalletBalanceCache.Asset, BigInteger> behind,
+			Map<WalletBalanceCache.Asset, Reading> last,
+			Map<WalletBalanceCache.Asset, Reading> refs,
+			Map<WalletBalanceCache.Asset, Flow> flows, List<Pending> pending,
+			List<Window> windows) {
 		if ((baselineBlock == null) != (baselineWei == null)) throw bad();
+		if (windows.size() > MAX_WINDOWS) throw bad();
 		if (refs.containsKey(WalletBalanceCache.Asset.ETH)
 				|| flows.containsKey(WalletBalanceCache.Asset.ETH)) {
 			throw bad();
@@ -332,6 +396,14 @@ public final class EthHistory {
 			return c != 0 ? c : x.to.compareTo(y.to);
 		});
 		this.pending = Collections.unmodifiableList(sorted);
+		List<Window> ordered = new ArrayList<>(windows);
+		Collections.sort(ordered, (x, y) -> x.to.compareTo(y.to));
+		for (int i = 1; i < ordered.size(); i++) {
+			if (ordered.get(i).from.compareTo(ordered.get(i - 1).to) < 0) {
+				throw bad();
+			}
+		}
+		this.windows = Collections.unmodifiableList(ordered);
 	}
 
 	public static EthHistory empty() {
@@ -362,6 +434,22 @@ public final class EthHistory {
 
 	public List<Pending> pending() {
 		return pending;
+	}
+
+	public List<Window> windows() {
+		return windows;
+	}
+
+	public EthHistory withWindows(List<Window> next) {
+		Draft d = new Draft(this);
+		d.windows = new ArrayList<>(next);
+		return d.build();
+	}
+
+	public EthHistory withExact(Entry entry) {
+		if (entry.kind != Kind.NATIVE_IN) throw bad();
+		return merged(scannedTo, baselineBlock, baselineWei, failures,
+				Collections.singletonList(entry), behind);
 	}
 
 	public List<Pending> pending(WalletBalanceCache.Asset asset) {
@@ -524,8 +612,12 @@ public final class EthHistory {
 	boolean sameStored(EthHistory o) {
 		if (last.size() != o.last.size() || refs.size() != o.refs.size()
 				|| flows.size() != o.flows.size()
-				|| pending.size() != o.pending.size()) {
+				|| pending.size() != o.pending.size()
+				|| windows.size() != o.windows.size()) {
 			return false;
+		}
+		for (int i = 0; i < windows.size(); i++) {
+			if (!windows.get(i).same(o.windows.get(i))) return false;
 		}
 		for (Map.Entry<WalletBalanceCache.Asset, Reading> e : last.entrySet()) {
 			if (!e.getValue().sameAmount(o.last.get(e.getKey()))) return false;
@@ -564,6 +656,20 @@ public final class EthHistory {
 		if (behind.containsKey(asset)) return this;
 		Draft d = new Draft(this);
 		d.behind.put(asset, next);
+		return d.build();
+	}
+
+	EthHistory unreadFrom(WalletBalanceCache.Asset asset, BigInteger start) {
+		if (scannedTo == null || scannedTo.compareTo(start) < 0
+				|| behind.containsKey(asset) || refs.containsKey(asset)
+				|| flows.containsKey(asset)) {
+			return this;
+		}
+		for (Entry e : entries) {
+			if (e.asset == asset) return this;
+		}
+		Draft d = new Draft(this);
+		d.behind.put(asset, start);
 		return d.build();
 	}
 
@@ -676,7 +782,8 @@ public final class EthHistory {
 			all.remove(oldest);
 		}
 		return new EthHistory(startBlock, scanned, baseBlock, baseWei,
-				failureCount, all, nextBehind, last, refs, flows, pending);
+				failureCount, all, nextBehind, last, refs, flows, pending,
+				windows);
 	}
 
 	public String serialize() {
@@ -711,6 +818,11 @@ public final class EthHistory {
 			sb.append(String.join(",", "P", p.asset.name(), p.from.toString(),
 					p.to.toString(), p.amount.toString(), p.seen.toString()))
 					.append('\n');
+		}
+		for (Window w : windows) {
+			sb.append(String.join(",", "W", w.from.toString(), w.to.toString(),
+					w.before.toString(), w.after.toString(),
+					Integer.toString(w.tries))).append('\n');
 		}
 		for (Entry e : entries) sb.append(e.serialize()).append('\n');
 		return sb.toString();
@@ -747,8 +859,17 @@ public final class EthHistory {
 			Map<WalletBalanceCache.Asset, Flow> flows =
 					new EnumMap<>(WalletBalanceCache.Asset.class);
 			List<Pending> pending = new ArrayList<>();
+			List<Window> windows = new ArrayList<>();
 			for (int i = 2; i < lines.length; i++) {
 				String[] f = lines[i].split(",", -1);
+				if (f[0].equals("W")) {
+					if (f.length != 6 || !entries.isEmpty()) throw bad();
+					long tries = longValue(f[5]);
+					if (tries > MAX_WINDOW_TRIES) throw bad();
+					windows.add(new Window(decimal(f[1]), decimal(f[2]),
+							decimal(f[3]), decimal(f[4]), (int) tries));
+					continue;
+				}
 				if (f[0].equals("L")) {
 					if (f.length != 5 || !entries.isEmpty()) throw bad();
 					Reading r = new Reading(decimal(f[2]), decimal(f[3]),
@@ -814,7 +935,7 @@ public final class EthHistory {
 			if (count > MAX_FAILURES) throw bad();
 			return new EthHistory(optDecimal(s[1]), optDecimal(s[2]),
 					optDecimal(s[3]), optDecimal(s[4]), (int) count, entries,
-					behind, last, refs, flows, pending);
+					behind, last, refs, flows, pending, windows);
 		} catch (IllegalArgumentException e) {
 			throw new EthDecodeException("history");
 		}

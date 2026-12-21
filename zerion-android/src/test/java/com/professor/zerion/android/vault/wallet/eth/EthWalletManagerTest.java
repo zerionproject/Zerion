@@ -1299,12 +1299,12 @@ public class EthWalletManagerTest {
 			throws Exception {
 		String id = createOpen("old");
 		assertTrue(manager.hiddenTokens(id).isEmpty());
-		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, DAI, USDT),
-				manager.shownAssets(id));
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, DAI, USDT,
+				WalletBalanceCache.Asset.USDC), manager.shownAssets(id));
 		assertFalse(walletSettings(id).has(EthSettings.HIDDEN_TOKENS));
 		assertEquals(EnumSet.of(USDT), manager.setTokenShown(id, USDT, false));
-		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, DAI),
-				manager.shownAssets(id));
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, DAI,
+				WalletBalanceCache.Asset.USDC), manager.shownAssets(id));
 		JSONArray stored = walletSettings(id).getJSONArray(
 				EthSettings.HIDDEN_TOKENS);
 		assertEquals(1, stored.length());
@@ -1333,16 +1333,52 @@ public class EthWalletManagerTest {
 	}
 
 	@Test
+	public void usdcIsShownUntilItIsHiddenAndAnOlderHiddenListStillReads()
+			throws Exception {
+		WalletBalanceCache.Asset usdc = WalletBalanceCache.Asset.USDC;
+		String id = createOpen(null);
+		JSONObject root = new JSONObject(EthQuiet.read(store));
+		root.getJSONObject(EthSettings.SECTION).getJSONObject(id).put(
+				EthSettings.HIDDEN_TOKENS, new JSONArray().put("DAI"));
+		EthQuiet.write(store, root.toString());
+		assertEquals(EnumSet.of(DAI), manager.hiddenTokens(id));
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, USDT, usdc),
+				manager.shownAssets(id));
+		assertTrue(state(id, usdc).shown);
+		assertFalse(state(id, DAI).shown);
+
+		assertEquals(EnumSet.of(DAI, usdc),
+				manager.setTokenShown(id, usdc, false));
+		JSONArray stored = walletSettings(id).getJSONArray(
+				EthSettings.HIDDEN_TOKENS);
+		assertEquals(2, stored.length());
+		assertEquals("DAI", stored.getString(0));
+		assertEquals("USDC", stored.getString(1));
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, USDT),
+				manager.shownAssets(id));
+		assertFalse(state(id, usdc).shown);
+		assertEquals(EnumSet.of(DAI, usdc),
+				new EthSettings(store).hiddenTokens(id));
+		reason(EthWalletException.Reason.TOKEN_UNAVAILABLE,
+				() -> manager.prepare(id, new EthWallet.SendRequest(usdc,
+						EthFixture.DEST.toChecksumString(), BigInteger.ONE,
+						false, false, null, false), "USD"));
+
+		assertEquals(EnumSet.of(DAI), manager.setTokenShown(id, usdc, true));
+		stored = walletSettings(id).getJSONArray(EthSettings.HIDDEN_TOKENS);
+		assertEquals(1, stored.length());
+		assertEquals("DAI", stored.getString(0));
+		assertTrue(state(id, usdc).shown);
+	}
+
+	@Test
 	public void ethCannotBeHiddenAndOlderWalletsShowEveryToken()
 			throws Exception {
 		String id = createOpen(null);
-		for (WalletBalanceCache.Asset a : new WalletBalanceCache.Asset[] {
-				WalletBalanceCache.Asset.ETH, WalletBalanceCache.Asset.USDC}) {
-			try {
-				manager.setTokenShown(id, a, false);
-				fail();
-			} catch (IllegalArgumentException expected) {
-			}
+		try {
+			manager.setTokenShown(id, WalletBalanceCache.Asset.ETH, false);
+			fail();
+		} catch (IllegalArgumentException expected) {
 		}
 		EthSettings settings = new EthSettings(store);
 		try {
@@ -1355,14 +1391,14 @@ public class EthWalletManagerTest {
 		JSONObject root = new JSONObject(EthQuiet.read(store));
 		root.getJSONObject(EthSettings.SECTION).getJSONObject(id).put(
 				EthSettings.HIDDEN_TOKENS, new JSONArray().put("ETH").put("DAI")
-						.put("NOPE").put("USDC"));
+						.put("NOPE"));
 		EthQuiet.write(store, root.toString());
 		assertEquals(EnumSet.of(DAI), manager.hiddenTokens(id));
 		assertEquals(EnumSet.of(DAI), EthSettings.hiddenIn(root, id));
 		assertTrue(EthSettings.hiddenIn(root, "other").isEmpty());
 		assertTrue(EthSettings.hiddenIn(null, id).isEmpty());
-		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, USDT),
-				manager.shownAssets(id));
+		assertEquals(Arrays.asList(WalletBalanceCache.Asset.ETH, USDT,
+				WalletBalanceCache.Asset.USDC), manager.shownAssets(id));
 		manager.openChecked(id, null);
 		reason(EthWalletException.Reason.TOKEN_UNAVAILABLE,
 				() -> manager.prepare(id, new EthWallet.SendRequest(DAI,

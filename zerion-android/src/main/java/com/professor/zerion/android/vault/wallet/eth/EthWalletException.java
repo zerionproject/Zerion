@@ -25,6 +25,8 @@ public final class EthWalletException extends Exception {
 		USDT_FEE_ACTIVE,
 		USDT_PAUSED,
 		USDT_FROZEN,
+		USDC_PAUSED,
+		USDC_FROZEN,
 		MALFORMED_ADDRESS,
 		BAD_CHECKSUM,
 		CONFIRM_NO_CHECKSUM,

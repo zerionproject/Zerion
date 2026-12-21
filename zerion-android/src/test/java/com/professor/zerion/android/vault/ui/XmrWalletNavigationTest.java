@@ -954,4 +954,77 @@ public class XmrWalletNavigationTest {
 		assertFalse(walletScreenAnywhere());
 		closed();
 	}
+
+	@Test
+	public void theReviewAndTheSentScreenShowTheAmountAtThePriceOfTheReview()
+			throws Exception {
+		openWithPassword();
+		XmrWalletDetailFragment screen = detail();
+		setField(screen, "sendRates",
+				new com.professor.zerion.android.vault.wallet.xmr.XmrPrice
+						.Rates(150.0, 140.0));
+		XmrSendUiState.Review review = new XmrSendUiState.Review(
+				2_500_000_000_000L, XmrScreenKit.DESTINATION,
+				com.professor.zerion.android.vault.wallet.xmr.MoneroEngine
+						.AddressKind.STANDARD, 1_000_000L,
+				2_500_001_000_000L, 1, "");
+		setField(screen, "lastReview", review);
+		VaultViewModelRig.invoke(screen, "showReviewDialog",
+				new Class<?>[] {XmrSendUiState.Review.class}, review);
+		WalletScreensRig.settle();
+		TextView about = sendScreen().findViewById(
+				R.id.xr_review_amount_about);
+		assertEquals(View.VISIBLE, about.getVisibility());
+		assertEquals("≈ 375.00 USD", about.getText().toString());
+		setField(screen, "sendRates",
+				new com.professor.zerion.android.vault.wallet.xmr.XmrPrice
+						.Rates(900.0, 800.0));
+		VaultViewModelRig.invoke(screen, "showSendResult",
+				new Class<?>[] {WalletTxSentScreen.Kind.class, String.class,
+						String.class, String.class, java.util.List.class,
+						Runnable.class, String.class, Runnable.class},
+				WalletTxSentScreen.Kind.SENT, "Sent", "2.5 XMR", "",
+				null, (Runnable) () -> {
+				}, null, null);
+		WalletScreensRig.settle();
+		ViewGroup rows = sendScreen().findViewById(R.id.wtx_sent_rows);
+		View line = rows.findViewWithTag(WalletTxRows.ROW_ABOUT);
+		assertNotNull("the sent screen keeps the line of the review", line);
+		assertEquals("≈ 375.00 USD",
+				((TextView) line).getText().toString());
+		assertEquals(rows.indexOfChild(rows.findViewWithTag(
+				WalletTxRows.ROW_AMOUNT)) + 1, rows.indexOfChild(line));
+	}
+
+	@Test
+	public void aSendWithoutAKnownPriceShowsNoCurrencyLine() throws Exception {
+		openWithPassword();
+		XmrWalletDetailFragment screen = detail();
+		setField(screen, "sendRates", null);
+		XmrSendUiState.Review review = new XmrSendUiState.Review(
+				2_500_000_000_000L, XmrScreenKit.DESTINATION,
+				com.professor.zerion.android.vault.wallet.xmr.MoneroEngine
+						.AddressKind.STANDARD, 1_000_000L,
+				2_500_001_000_000L, 1, "");
+		setField(screen, "lastReview", review);
+		VaultViewModelRig.invoke(screen, "showReviewDialog",
+				new Class<?>[] {XmrSendUiState.Review.class}, review);
+		WalletScreensRig.settle();
+		assertEquals(View.GONE, sendScreen().findViewById(
+				R.id.xr_review_amount_about).getVisibility());
+		setField(screen, "sendRates",
+				new com.professor.zerion.android.vault.wallet.xmr.XmrPrice
+						.Rates(150.0, 140.0));
+		VaultViewModelRig.invoke(screen, "showSendResult",
+				new Class<?>[] {WalletTxSentScreen.Kind.class, String.class,
+						String.class, String.class, java.util.List.class,
+						Runnable.class, String.class, Runnable.class},
+				WalletTxSentScreen.Kind.SENT, "Sent", "2.5 XMR", "",
+				null, (Runnable) () -> {
+				}, null, null);
+		WalletScreensRig.settle();
+		ViewGroup rows = sendScreen().findViewById(R.id.wtx_sent_rows);
+		assertNotNull(rows.findViewWithTag(WalletTxRows.ROW_AMOUNT));
+		assertNull(rows.findViewWithTag(WalletTxRows.ROW_ABOUT));
+	}
 }

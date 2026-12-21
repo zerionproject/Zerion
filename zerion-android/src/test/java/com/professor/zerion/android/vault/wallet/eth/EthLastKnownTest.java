@@ -314,7 +314,7 @@ public class EthLastKnownTest {
 		assertEquals(writes + 1, f.store.writes);
 		h = f.journals.readHistory(f.walletId);
 		assertNotNull(h);
-		assertEquals(3, h.last().size());
+		assertEquals(4, h.last().size());
 		for (EthHistory.Reading r : h.last().values()) {
 			assertEquals(first + EthWallet.RENEW_AFTER_MS, r.at);
 		}

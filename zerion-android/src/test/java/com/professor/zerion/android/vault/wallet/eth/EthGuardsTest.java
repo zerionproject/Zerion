@@ -103,19 +103,20 @@ public class EthGuardsTest {
 	public void usdtGuardFailsClosedWhenUnreadable() {
 		FakeChainSource s = new FakeChainSource();
 		s.tokensOk();
-		assertEquals(UsdtGuard.Verdict.OK, UsdtGuard.check(s, OWN, DEST));
+		assertEquals(EthTokenGuard.Verdict.OK,
+				EthTokenGuard.check(s, EthTokens.USDT, OWN, DEST));
 		s.answer(EthTokens.USDT.contract, Erc20Calls.paused(),
 				FakeChainSource.word(2));
-		assertEquals(UsdtGuard.Verdict.UNAVAILABLE,
-				UsdtGuard.check(s, OWN, DEST));
+		assertEquals(EthTokenGuard.Verdict.UNAVAILABLE,
+				EthTokenGuard.check(s, EthTokens.USDT, OWN, DEST));
 		s.usdt(false, false, 0, 0, false);
 		s.failing.add("call");
-		assertEquals(UsdtGuard.Verdict.UNAVAILABLE,
-				UsdtGuard.check(s, OWN, DEST));
-		assertTrue(UsdtGuard.approvalSteps(EthTokens.USDT, BigInteger.TEN,
+		assertEquals(EthTokenGuard.Verdict.UNAVAILABLE,
+				EthTokenGuard.check(s, EthTokens.USDT, OWN, DEST));
+		assertTrue(EthTokenGuard.approvalSteps(EthTokens.USDT, BigInteger.TEN,
 				BigInteger.TEN).isEmpty());
 		assertEquals(Collections.singletonList(BigInteger.TEN),
-				UsdtGuard.approvalSteps(EthTokens.USDT, BigInteger.ZERO,
+				EthTokenGuard.approvalSteps(EthTokens.USDT, BigInteger.ZERO,
 						BigInteger.TEN));
 	}
 }

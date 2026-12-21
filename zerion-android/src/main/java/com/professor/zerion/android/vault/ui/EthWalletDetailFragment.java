@@ -1184,9 +1184,17 @@ public class EthWalletDetailFragment extends BaseFragment {
 		WalletTxDetailScreen screen = txScreens.details();
 		if (screen == null) return;
 		EthWallet.HistoryRow r = shownRow(screen.key());
+		if (r == null && walletOpen()) {
+			r = EthTxViews.successor(screen.key(),
+					viewModel.getHistory().getValue());
+		}
 		if (r == null) return;
 		WalletTxView tx = EthTxViews.of(requireContext(), r,
 				viewModel.txDatesNow());
+		if (tx.dateBlock >= 0 && !tx.key.equals(screen.key())) {
+			viewModel.requestBlockTime(walletId,
+					BigInteger.valueOf(tx.dateBlock));
+		}
 		screen.update(tx);
 	}
 
@@ -1330,13 +1338,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		amountRow.fiat(fiat);
 		amountRow.balances(viewModel.getBalances().getValue());
 		View tokenGas = form.findViewById(R.id.eth_send_gas_note);
-		List<WalletBalanceCache.Asset> shown = shownAssets();
-		form.findViewById(R.id.eth_asset_dai).setVisibility(
-				shown.contains(WalletBalanceCache.Asset.DAI) ? View.VISIBLE
-						: View.GONE);
-		form.findViewById(R.id.eth_asset_usdt).setVisibility(
-				shown.contains(WalletBalanceCache.Asset.USDT) ? View.VISIBLE
-						: View.GONE);
+		offerAssets(form, shownAssets());
 		assets.check(R.id.eth_asset_eth);
 		speed.check(R.id.eth_speed_normal);
 		Runnable showAsset = () -> {
@@ -1406,9 +1408,23 @@ public class EthWalletDetailFragment extends BaseFragment {
 		track(screen.dialog).show();
 	}
 
+	static void offerAssets(View form, List<WalletBalanceCache.Asset> shown) {
+		form.findViewById(R.id.eth_asset_dai).setVisibility(
+				shown.contains(WalletBalanceCache.Asset.DAI) ? View.VISIBLE
+						: View.GONE);
+		form.findViewById(R.id.eth_asset_usdt).setVisibility(
+				shown.contains(WalletBalanceCache.Asset.USDT) ? View.VISIBLE
+						: View.GONE);
+		TextView usdc = form.findViewById(R.id.eth_asset_usdc);
+		usdc.setText(WalletBalanceCache.Asset.USDC.symbol);
+		usdc.setVisibility(shown.contains(WalletBalanceCache.Asset.USDC)
+				? View.VISIBLE : View.GONE);
+	}
+
 	static WalletBalanceCache.Asset assetFor(int buttonId) {
 		if (buttonId == R.id.eth_asset_dai) return WalletBalanceCache.Asset.DAI;
 		if (buttonId == R.id.eth_asset_usdt) return WalletBalanceCache.Asset.USDT;
+		if (buttonId == R.id.eth_asset_usdc) return WalletBalanceCache.Asset.USDC;
 		return WalletBalanceCache.Asset.ETH;
 	}
 

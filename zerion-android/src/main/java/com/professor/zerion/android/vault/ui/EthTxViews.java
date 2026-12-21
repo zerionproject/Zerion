@@ -9,11 +9,13 @@ import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.eth.EthJournal;
 import com.professor.zerion.android.vault.wallet.eth.EthPendingTracker;
+import com.professor.zerion.android.vault.wallet.eth.EthPoisonGuard;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.math.BigInteger;
+import java.util.List;
 
 import javax.annotation.Nullable;
 
@@ -72,6 +74,50 @@ final class EthTxViews {
 		}
 		return sb.append(r.fromBlock).append(':').append(r.block).append(':')
 				.append(r.amount).toString();
+	}
+
+	@Nullable
+	static EthWallet.HistoryRow successor(@Nullable String key,
+			@Nullable List<EthWallet.HistoryRow> rows) {
+		if (key == null || rows == null) return null;
+		String[] parts = key.split(":", -1);
+		if (parts.length != 5
+				|| !parts[0].equals(EthWallet.HistoryRow.Direction.IN.name())
+				|| !parts[1].equals(WalletBalanceCache.Asset.ETH.name())) {
+			return null;
+		}
+		BigInteger from;
+		BigInteger to;
+		BigInteger amount;
+		try {
+			from = new BigInteger(parts[2]);
+			to = new BigInteger(parts[3]);
+			amount = new BigInteger(parts[4]);
+		} catch (NumberFormatException e) {
+			return null;
+		}
+		EthWallet.HistoryRow found = null;
+		for (EthWallet.HistoryRow r : rows) {
+			if (r.direction != EthWallet.HistoryRow.Direction.IN
+					|| r.asset != WalletBalanceCache.Asset.ETH
+					|| r.visibility != EthPoisonGuard.Row.SHOWN
+					|| r.block == null) {
+				continue;
+			}
+			if (r.txHash() == null) {
+				BigInteger start = r.fromBlock == null ? r.block : r.fromBlock;
+				if (start.compareTo(to) <= 0 && r.block.compareTo(from) >= 0) {
+					return null;
+				}
+				continue;
+			}
+			if (r.block.compareTo(from) < 0 || r.block.compareTo(to) > 0) {
+				continue;
+			}
+			if (found != null) return null;
+			found = r;
+		}
+		return found != null && found.amount.equals(amount) ? found : null;
 	}
 
 	@Nullable
