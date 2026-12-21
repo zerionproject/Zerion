@@ -81,6 +81,10 @@ final class AmountRow {
 			fiat = false;
 		}
 
+		void fiat(boolean wanted) {
+			fiat = wanted && price != null;
+		}
+
 		@Nullable
 		BigInteger atomic(String typed) {
 			BigDecimal p = price;

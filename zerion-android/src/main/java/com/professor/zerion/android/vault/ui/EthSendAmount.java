@@ -111,12 +111,15 @@ final class EthSendAmount {
 
 	void asset(WalletBalanceCache.Asset next) {
 		if (next == asset) return;
+		boolean inCurrency = units.fiat();
 		asset = next;
 		units = units(next);
 		maxed = false;
 		maxRequest = NO_REQUEST;
 		row.note(null);
 		price();
+		units.fiat(inCurrency);
+		clear();
 		render();
 	}
 
@@ -170,13 +173,15 @@ final class EthSendAmount {
 		EthViewModel.Fiat f = fiat;
 		EthPrice.Rates r = f == null || !f.shown ? null : f.rates;
 		BigDecimal p = r == null ? null : r.get(asset, f.currency);
-		if (units.price(p, f == null ? "" : f.currency)) {
-			filling = true;
-			try {
-				AmountRow.fill(field, "");
-			} finally {
-				filling = false;
-			}
+		if (units.price(p, f == null ? "" : f.currency)) clear();
+	}
+
+	private void clear() {
+		filling = true;
+		try {
+			AmountRow.fill(field, "");
+		} finally {
+			filling = false;
 		}
 	}
 
