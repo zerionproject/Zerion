@@ -43,6 +43,7 @@ public final class EthWalletManager {
 	public static final long POLL_BASE_MS = 30_000L;
 	public static final long POLL_JITTER_MS = 30_000L;
 	public static final long REFRESH_FRESH_MS = 30_000L;
+	public static final long RETRY_AFTER_YIELD_MS = 3_000L;
 	public static final long PRICE_EVERY_MS = 10L * 60L * 1000L;
 	public static final long RATES_FRESH_MS = 60L * 60L * 1000L;
 	public static final long RATES_LAST_KNOWN_MS = 24L * 60L * 60L * 1000L;
@@ -80,10 +81,20 @@ public final class EthWalletManager {
 		}
 	}
 
+	public enum Outcome {
+		VERIFIED,
+		FAILED,
+		POSTPONED
+	}
+
 	public interface Listener {
 		void onPolled(String walletId, EthBalances balances);
 
 		default void onRefreshing(String walletId, boolean active) {
+		}
+
+		default void onCycleEnded(String walletId, Outcome outcome,
+				long lastVerifiedAt) {
 		}
 	}
 
@@ -136,6 +147,9 @@ public final class EthWalletManager {
 	private long readsAtStart = -1;
 	private final EthTogether.Runner together;
 	private final Map<String, Long> refreshedAt = new HashMap<>();
+	private final Map<String, Outcome> outcomes = new HashMap<>();
+	private boolean pastRead;
+	private boolean again;
 	private final Map<String, Long> nextPriceAt = new HashMap<>();
 	private final java.util.concurrent.CopyOnWriteArrayList<Runnable>
 			sectionClosedListeners =
@@ -558,7 +572,7 @@ public final class EthWalletManager {
 		EthNetworkSource source = newSource(walletId);
 		EthWallet wallet = new EthWallet(walletId, address, source, journals,
 				cache, settings.startBlock(walletId), wallClock,
-				this::sectionValid);
+				this::sectionValid, together);
 		wallet.setHiddenTokens(hiddenNow);
 		synchronized (lock) {
 			requireSectionAt(at);
@@ -710,10 +724,28 @@ public final class EthWalletManager {
 		}
 	}
 
+	public long lastVerifiedAt(String walletId) {
+		synchronized (lock) {
+			if (!open.containsKey(walletId)) return 0L;
+			Long at = refreshedAt.get(walletId);
+			return at == null ? 0L : at;
+		}
+	}
+
+	@Nullable
+	public Outcome lastOutcome(String walletId) {
+		synchronized (lock) {
+			return open.containsKey(walletId) ? outcomes.get(walletId) : null;
+		}
+	}
+
 	public boolean refreshNow(String walletId) {
 		synchronized (lock) {
 			if (!walletId.equals(polling) || listener == null) return false;
-			if (runningGeneration == pollGeneration) return true;
+			if (runningGeneration == pollGeneration) {
+				if (pastRead) again = true;
+				return true;
+			}
 			Cancellable t = pollTask;
 			if (t != null) t.cancel();
 			long gen = ++pollGeneration;
@@ -1145,6 +1177,7 @@ public final class EthWalletManager {
 			if (walletId.equals(polling)) stopPollingLocked();
 			sources.remove(walletId);
 			nextPriceAt.remove(walletId);
+			outcomes.remove(walletId);
 			if (walletId.equals(current)) {
 				current = null;
 				checked = null;
@@ -1356,6 +1389,7 @@ public final class EthWalletManager {
 						sources.remove(walletId);
 						nextPriceAt.remove(walletId);
 						refreshedAt.remove(walletId);
+						outcomes.remove(walletId);
 						if (walletId.equals(current)) {
 							current = null;
 							checked = null;
@@ -1430,6 +1464,8 @@ public final class EthWalletManager {
 			id = polling;
 			l = listener;
 			runningGeneration = gen;
+			pastRead = false;
+			again = false;
 			since = readsAtStart;
 			readsAtStart = -1;
 		}
@@ -1449,20 +1485,41 @@ public final class EthWalletManager {
 	}
 
 	private void cycle(long gen, String id, Listener l, long since) {
+		boolean[] verified = new boolean[1];
+		Outcome outcome;
 		try {
-			if (!work(gen, id, l, since)) return;
+			outcome = work(gen, id, l, since, verified);
+			if (outcome == null) return;
 		} catch (RuntimeException e) {
 			if (superseded(gen)) return;
+			outcome = verified[0] ? Outcome.VERIFIED : Outcome.FAILED;
 		}
+		long verifiedAt = ended(id, outcome);
 		try {
 			l.onRefreshing(id, false);
 		} catch (RuntimeException ignored) {
 		}
-		receipts(gen, id, l);
+		try {
+			l.onCycleEnded(id, outcome, verifiedAt);
+		} catch (RuntimeException ignored) {
+		}
+		boolean postponed = outcome == Outcome.POSTPONED;
+		if (!postponed) receipts(gen, id, l);
 		synchronized (lock) {
 			if (gen != pollGeneration || polling == null) return;
-			pollTask = scheduler.schedule(() -> pollOnce(gen),
-					POLL_BASE_MS + jitter.applyAsLong(POLL_JITTER_MS));
+			long delay = again ? 0L : postponed ? RETRY_AFTER_YIELD_MS
+					: POLL_BASE_MS + jitter.applyAsLong(POLL_JITTER_MS);
+			again = false;
+			pollTask = scheduler.schedule(() -> pollOnce(gen), delay);
+		}
+	}
+
+	private long ended(String id, Outcome outcome) {
+		synchronized (lock) {
+			if (!open.containsKey(id)) return 0L;
+			outcomes.put(id, outcome);
+			Long at = refreshedAt.get(id);
+			return at == null ? 0L : at;
 		}
 	}
 
@@ -1477,27 +1534,40 @@ public final class EthWalletManager {
 		}
 	}
 
-	private boolean work(long gen, String id, Listener l, long since) {
+	@Nullable
+	private Outcome work(long gen, String id, Listener l, long since,
+			boolean[] verified) {
 		EthWallet w;
 		try {
 			w = wallet(id);
 		} catch (EthWalletException e) {
 			stopPolling();
-			return false;
+			return null;
 		}
 		health.retryUnreachable();
-		if (superseded(gen)) return false;
+		if (superseded(gen)) return null;
 		l.onRefreshing(id, true);
-		EthBalances b = w.refreshBalancesSince(since);
-		if (w.refreshedNow()) markRefreshed(id);
-		if (superseded(gen)) return false;
+		EthWallet.Pass<EthBalances> read = w.backgroundBalances(since);
+		if (!read.gaveWay && w.refreshedNow()) {
+			markRefreshed(id);
+			verified[0] = true;
+		}
+		if (superseded(gen)) return null;
 		if (!sectionValid()) {
 			stopPolling();
-			return false;
+			return null;
+		}
+		EthBalances b = read.value;
+		if (read.gaveWay || b == null) return Outcome.POSTPONED;
+		synchronized (lock) {
+			if (runningGeneration == gen) pastRead = true;
 		}
 		l.onPolled(id, b);
+		boolean gave = false;
 		try {
-			w.poll(w.takeFreshHead());
+			BigInteger head = w.takeFreshHead();
+			gave = w.backgroundTrack().gaveWay
+					|| w.backgroundScan(head).gaveWay;
 		} catch (EthWalletException | RuntimeException ignored) {
 		}
 		boolean priceDue;
@@ -1505,19 +1575,20 @@ public final class EthWalletManager {
 			Long due = nextPriceAt.get(id);
 			priceDue = due == null || wallClock.getAsLong() >= due;
 		}
-		if (priceDue) {
+		if (priceDue && !gave) {
 			try {
 				refreshRates(id);
 			} catch (EthWalletException | RuntimeException ignored) {
 			}
 		}
-		if (superseded(gen)) return false;
+		if (superseded(gen)) return null;
 		if (!sectionValid()) {
 			stopPolling();
-			return false;
+			return null;
 		}
 		l.onPolled(id, w.balances());
-		return true;
+		if (gave) return Outcome.POSTPONED;
+		return verified[0] ? Outcome.VERIFIED : Outcome.FAILED;
 	}
 
 	private void forgetAll() {
@@ -1535,6 +1606,7 @@ public final class EthWalletManager {
 			health = new EthEndpointConfig.Health();
 			nextPriceAt.clear();
 			refreshedAt.clear();
+			outcomes.clear();
 		}
 		gate.invalidateActive();
 		if (cache != null) cache.forgetMemory();

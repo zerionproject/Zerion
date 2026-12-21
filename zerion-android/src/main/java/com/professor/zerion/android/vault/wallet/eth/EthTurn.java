@@ -42,12 +42,6 @@ final class EthTurn {
 		return anyoneWaits;
 	}
 
-	boolean heldByCaller() {
-		synchronized (monitor) {
-			return owner == Thread.currentThread();
-		}
-	}
-
 	private boolean mustWait(Kind kind) {
 		if (owner != null) return true;
 		if (kind == Kind.BACKGROUND) return users + callers > 0;
@@ -83,7 +77,6 @@ final class EthTurn {
 			}
 			owner = me;
 			depth = 1;
-			monitor.notifyAll();
 		}
 		if (interrupted) me.interrupt();
 	}
