@@ -466,6 +466,50 @@ public class EthFlowLanesTest {
 	}
 
 	@Test
+	public void aCycleThatGaveWayIsNotShownAsFailed() {
+		watched();
+		long now = System.currentTimeMillis();
+		EthBalances earlier = lastKnown(9, now - 5 * 60_000L);
+		asked.listener.onRefreshing(walletId, true);
+		asked.listener.onPolled(walletId, earlier);
+		asked.listener.onRefreshing(walletId, false);
+		asked.listener.onCycleEnded(walletId,
+				EthWalletManager.Outcome.POSTPONED, 0L);
+		idle();
+		assertEquals(new EthRefresh.Status(true, false),
+				vm.getRefreshStatus().getValue());
+
+		asked.listener.onRefreshing(walletId, true);
+		asked.listener.onPolled(walletId, earlier);
+		asked.listener.onRefreshing(walletId, false);
+		asked.listener.onCycleEnded(walletId,
+				EthWalletManager.Outcome.FAILED, 0L);
+		idle();
+		assertEquals(new EthRefresh.Status(false, true),
+				vm.getRefreshStatus().getValue());
+
+		asked.listener.onRefreshing(walletId, true);
+		asked.listener.onPolled(walletId, holding(9));
+		asked.listener.onRefreshing(walletId, false);
+		asked.listener.onCycleEnded(walletId,
+				EthWalletManager.Outcome.VERIFIED, now);
+		idle();
+		assertEquals(EthRefresh.Status.IDLE, vm.getRefreshStatus().getValue());
+
+		asked.listener.onRefreshing(walletId, true);
+		asked.listener.onRefreshing(walletId, false);
+		asked.listener.onCycleEnded(walletId,
+				EthWalletManager.Outcome.POSTPONED, now);
+		idle();
+		assertTrue(vm.getRefreshStatus().getValue().updating);
+		elapsed.addAndGet(EthRefresh.ASK_AGAIN_MS);
+		shadowOf(Looper.getMainLooper()).idleFor(
+				Duration.ofMillis(EthRefresh.ASK_AGAIN_MS));
+		assertEquals(EthRefresh.Status.IDLE, vm.getRefreshStatus().getValue());
+		assertNull(taken(vm.getError()));
+	}
+
+	@Test
 	public void aReviewAnswerAfterTheFormChangedOrClosedIsDropped() {
 		lanes();
 		String lower = DEST.toLowerCase(java.util.Locale.ROOT);

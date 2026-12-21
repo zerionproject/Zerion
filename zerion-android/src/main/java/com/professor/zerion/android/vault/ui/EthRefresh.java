@@ -131,6 +131,18 @@ final class EthRefresh {
 		failed = !verified;
 	}
 
+	synchronized void ended(EthWalletManager.Outcome outcome) {
+		active = false;
+		if (outcome == EthWalletManager.Outcome.POSTPONED) {
+			asked = true;
+			askedAt = elapsed.getAsLong();
+			failed = false;
+			return;
+		}
+		asked = false;
+		failed = outcome == EthWalletManager.Outcome.FAILED;
+	}
+
 	synchronized boolean expire() {
 		long now = elapsed.getAsLong();
 		if (!asked || active) return false;

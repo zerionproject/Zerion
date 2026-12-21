@@ -1336,6 +1336,25 @@ public class EthViewModel extends AndroidViewModel {
 					refreshStatus.postValue(now);
 				}
 			}
+
+			@Override
+			public void onCycleEnded(String id,
+					EthWalletManager.Outcome outcome, long lastVerifiedAt) {
+				if (!id.equals(walletId)) return;
+				synchronized (state) {
+					if (token != pollToken.get() || !showing(epoch, walletId)) {
+						return;
+					}
+					refresh.ended(outcome);
+					EthRefresh.Status now = refresh.status();
+					updating.postValue(now.updating);
+					refreshStatus.postValue(now);
+				}
+				if (outcome != EthWalletManager.Outcome.POSTPONED) return;
+				main.postDelayed(() -> {
+					if (refresh.expire()) publishRefresh(epoch, walletId);
+				}, EthRefresh.ASK_AGAIN_MS);
+			}
 		};
 	}
 
@@ -1799,7 +1818,7 @@ public class EthViewModel extends AndroidViewModel {
 	}
 
 	void loadNodeConfig() {
-		run(() -> nodeConfig.postValue(manager.nodeConfig()), false);
+		local(() -> nodeConfig.postValue(manager.nodeConfig()));
 	}
 
 	void saveNodeConfig(EthEndpointConfig next) {
