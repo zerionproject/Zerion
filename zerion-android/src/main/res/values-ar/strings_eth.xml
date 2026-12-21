@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">حدّد أولًا المربع الخاص بعمليات الإرسال المنتظرة.</string>
 	<string name="eth_nodes_pill">الشبكة</string>
 	<string name="eth_nodes_title">عقد Ethereum</string>
-	<string name="eth_nodes_intro">تقرأ المحفظة من مصدرين وتقارن بينهما. تذهب عمليات الإرسال إلى عقدة ثالثة. يتم الوصول إليها كلها عبر Tor.</string>
 	<string name="eth_nodes_blocked">الإرسال متوقف مؤقتًا لأن عقدة تغيّرت. تحقّق من العقد أدناه واضغط حفظ لتأكيدها.</string>
 	<string name="eth_nodes_read_a">مصدر القراءة الأول</string>
 	<string name="eth_nodes_read_b">مصدر القراءة الثاني</string>

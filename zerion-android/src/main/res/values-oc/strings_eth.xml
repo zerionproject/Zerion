@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Marcatz d’en primièr la casa suls mandadisses en espèra.</string>
 	<string name="eth_nodes_pill">Ret</string>
 	<string name="eth_nodes_title">Nosses Ethereum</string>
-	<string name="eth_nodes_intro">La portafuèlha legís doas fonts e las compara. Los mandadisses passan per un tresen nos. Totes son atenhuts via Tor.</string>
 	<string name="eth_nodes_blocked">Los mandadisses son en pausa perque un nos a cambiat. Verificatz los nosses çai-jos e tocatz Enregistrar per los confirmar.</string>
 	<string name="eth_nodes_read_a">Primièra font de lectura</string>
 	<string name="eth_nodes_read_b">Segonda font de lectura</string>

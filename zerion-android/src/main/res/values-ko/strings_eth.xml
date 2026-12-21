@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">먼저 대기 중인 전송에 관한 상자를 선택하세요.</string>
 	<string name="eth_nodes_pill">네트워크</string>
 	<string name="eth_nodes_title">Ethereum 노드</string>
-	<string name="eth_nodes_intro">지갑은 두 소스에서 읽고 서로 비교합니다. 전송은 세 번째 노드로 갑니다. 모두 Tor를 통해 연결합니다.</string>
 	<string name="eth_nodes_blocked">노드가 바뀌어서 전송을 멈췄습니다. 아래 노드를 확인하고 저장을 눌러 확정하세요.</string>
 	<string name="eth_nodes_read_a">첫 번째 읽기 소스</string>
 	<string name="eth_nodes_read_b">두 번째 읽기 소스</string>

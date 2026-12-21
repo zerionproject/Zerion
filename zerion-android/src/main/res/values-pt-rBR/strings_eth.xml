@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Marque primeiro a caixa sobre os envios pendentes.</string>
 	<string name="eth_nodes_pill">Rede</string>
 	<string name="eth_nodes_title">Nós Ethereum</string>
-	<string name="eth_nodes_intro">A carteira lê de duas fontes e as compara. Os envios vão para um terceiro nó. Todos são acessados via Tor.</string>
 	<string name="eth_nodes_blocked">Os envios estão pausados porque um nó mudou. Confira os nós abaixo e toque em Salvar para confirmá-los.</string>
 	<string name="eth_nodes_read_a">Primeira fonte de leitura</string>
 	<string name="eth_nodes_read_b">Segunda fonte de leitura</string>

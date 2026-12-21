@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">请先勾选关于等待中发送的选项。</string>
 	<string name="eth_nodes_pill">网络</string>
 	<string name="eth_nodes_title">以太坊节点</string>
-	<string name="eth_nodes_intro">钱包从两个来源读取数据并进行比较。发送会通过第三个节点。所有节点都通过 Tor 连接。</string>
 	<string name="eth_nodes_blocked">由于某个节点发生了变化，发送已暂停。请检查下方的节点，然后点按“保存”进行确认。</string>
 	<string name="eth_nodes_read_a">第一个读取来源</string>
 	<string name="eth_nodes_read_b">第二个读取来源</string>

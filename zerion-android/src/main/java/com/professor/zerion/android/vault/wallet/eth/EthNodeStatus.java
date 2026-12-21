@@ -29,15 +29,18 @@ public final class EthNodeStatus {
 	public final int answering;
 	public final int builtIn;
 	public final boolean allChecked;
+	public final boolean ownNode;
 	public final boolean ownNodeAlone;
 
 	public EthNodeStatus(List<Line> reads, @Nullable Line send, int answering,
-			int builtIn, boolean allChecked, boolean ownNodeAlone) {
+			int builtIn, boolean allChecked, boolean ownNode,
+			boolean ownNodeAlone) {
 		this.reads = Collections.unmodifiableList(new ArrayList<>(reads));
 		this.send = send;
 		this.answering = answering;
 		this.builtIn = builtIn;
 		this.allChecked = allChecked;
+		this.ownNode = ownNode;
 		this.ownNodeAlone = ownNodeAlone;
 	}
 }

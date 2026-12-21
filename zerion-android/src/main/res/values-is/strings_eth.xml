@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Hakaðu fyrst í reitinn um sendingarnar sem bíða.</string>
 	<string name="eth_nodes_pill">Net</string>
 	<string name="eth_nodes_title">Ethereum-hnútar</string>
-	<string name="eth_nodes_intro">Veskið les frá tveimur heimildum og ber þær saman. Sendingar fara á þriðja hnútinn. Allir eru tengdir um Tor.</string>
 	<string name="eth_nodes_blocked">Sendingar eru í bið vegna þess að hnútur breyttist. Athugaðu hnútana hér fyrir neðan og ýttu á Vista til að staðfesta þá.</string>
 	<string name="eth_nodes_read_a">Fyrsta lesheimild</string>
 	<string name="eth_nodes_read_b">Önnur lesheimild</string>

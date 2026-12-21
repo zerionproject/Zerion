@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">पहले इंतज़ार कर रहे भुगतानों वाले बॉक्स पर निशान लगाएँ।</string>
 	<string name="eth_nodes_pill">नेटवर्क</string>
 	<string name="eth_nodes_title">Ethereum नोड</string>
-	<string name="eth_nodes_intro">वॉलेट दो स्रोतों से पढ़ता है और उनकी तुलना करता है। भुगतान एक तीसरे नोड को जाते हैं। इन सभी तक Tor के ज़रिए पहुँचा जाता है।</string>
 	<string name="eth_nodes_blocked">भेजना रोका गया है क्योंकि एक नोड बदल गया है। नीचे दिए नोड जाँचें और उनकी पुष्टि के लिए सहेजें पर टैप करें।</string>
 	<string name="eth_nodes_read_a">पहला पढ़ने का स्रोत</string>
 	<string name="eth_nodes_read_b">दूसरा पढ़ने का स्रोत</string>

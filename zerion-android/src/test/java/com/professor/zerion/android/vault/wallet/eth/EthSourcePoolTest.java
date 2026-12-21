@@ -366,6 +366,7 @@ public class EthSourcePoolTest {
 		assertEquals(0, s.answering);
 		assertEquals(7, s.builtIn);
 		assertFalse(s.allChecked);
+		assertFalse(s.ownNode);
 		assertFalse(s.ownNodeAlone);
 		for (int i = 0; i < 5; i++) health.markOk(R.get(i));
 		health.markUnreachable(R.get(5));
@@ -385,6 +386,7 @@ public class EthSourcePoolTest {
 		s = EthSourcePool.status(cfg, new EthEndpointConfig.Health(
 				clock::get), NONE);
 		assertTrue(s.ownNodeAlone);
+		assertTrue(s.ownNode);
 		assertEquals(1, s.reads.size());
 		assertEquals(OWN, s.reads.get(0).endpoint.url);
 		assertEquals("https://rpc2.example.org/", s.send.endpoint.url);
@@ -402,6 +404,10 @@ public class EthSourcePoolTest {
 				EthEndpointConfig.blockedUntilConfirmed(), health, NONE)
 				.isEmpty());
 		cfg = cfg.withOwnNode(OWN, false);
+		due = EthSourcePool.probesDue(cfg,
+				new EthEndpointConfig.Health(clock::get), NONE);
+		assertEquals(urls(cfg.ownNodeEndpoint(), S.get(0)), urls(due));
+		cfg = cfg.withOwnNode(OWN, true);
 		due = EthSourcePool.probesDue(cfg,
 				new EthEndpointConfig.Health(clock::get), NONE);
 		assertEquals(OWN, due.get(0).url);

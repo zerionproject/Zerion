@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Pirmiausia pažymėkite langelį apie laukiančius siuntimus.</string>
 	<string name="eth_nodes_pill">Tinklas</string>
 	<string name="eth_nodes_title">Ethereum mazgai</string>
-	<string name="eth_nodes_intro">Piniginė skaito iš dviejų šaltinių ir juos palygina. Siuntimai keliauja į trečią mazgą. Visi jie pasiekiami per Tor.</string>
 	<string name="eth_nodes_blocked">Siuntimas pristabdytas, nes pasikeitė mazgas. Patikrinkite toliau esančius mazgus ir bakstelėkite Išsaugoti, kad juos patvirtintumėte.</string>
 	<string name="eth_nodes_read_a">Pirmasis skaitymo šaltinis</string>
 	<string name="eth_nodes_read_b">Antrasis skaitymo šaltinis</string>

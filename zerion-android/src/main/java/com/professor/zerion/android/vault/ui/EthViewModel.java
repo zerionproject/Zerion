@@ -1412,6 +1412,45 @@ public class EthViewModel extends AndroidViewModel {
 		run(() -> done.accept(manager.checkNode(endpoint)), false);
 	}
 
+	static final long NODE_WATCH_MS = 5_000;
+
+	Runnable watchNodes(Consumer<
+			com.professor.zerion.android.vault.wallet.eth.EthNodeStatus> shown) {
+		return watchNodes(shown, NODE_WATCH_MS);
+	}
+
+	Runnable watchNodes(Consumer<
+			com.professor.zerion.android.vault.wallet.eth.EthNodeStatus> shown,
+			long everyMs) {
+		Object gate = new Object();
+		boolean[] stopped = {false};
+		Thread watcher = new Thread(() -> {
+			try {
+				shown.accept(manager.nodeStatus());
+				while (true) {
+					synchronized (gate) {
+						if (stopped[0]) return;
+					}
+					shown.accept(manager.checkedNodeStatus());
+					synchronized (gate) {
+						if (stopped[0]) return;
+						gate.wait(everyMs);
+						if (stopped[0]) return;
+					}
+				}
+			} catch (Exception ignored) {
+			}
+		}, "EthNodeWatch");
+		watcher.setDaemon(true);
+		watcher.start();
+		return () -> {
+			synchronized (gate) {
+				stopped[0] = true;
+				gate.notifyAll();
+			}
+		};
+	}
+
 	private interface Task {
 		void run() throws Exception;
 	}

@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Vink eerst het vakje over de wachtende verzendingen aan.</string>
 	<string name="eth_nodes_pill">Netwerk</string>
 	<string name="eth_nodes_title">Ethereum-nodes</string>
-	<string name="eth_nodes_intro">De portemonnee leest uit twee bronnen en vergelijkt ze. Verzendingen gaan naar een derde node. Ze worden allemaal via Tor bereikt.</string>
 	<string name="eth_nodes_blocked">Verzenden is gepauzeerd omdat een node is gewijzigd. Controleer de nodes hieronder en tik op Opslaan om ze te bevestigen.</string>
 	<string name="eth_nodes_read_a">Eerste leesbron</string>
 	<string name="eth_nodes_read_b">Tweede leesbron</string>

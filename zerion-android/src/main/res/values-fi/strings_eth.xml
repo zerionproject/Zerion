@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Valitse ensin odottavia lähetyksiä koskeva ruutu.</string>
 	<string name="eth_nodes_pill">Verkko</string>
 	<string name="eth_nodes_title">Ethereum-solmut</string>
-	<string name="eth_nodes_intro">Lompakko lukee kahdesta lähteestä ja vertaa niitä. Lähetykset menevät kolmanteen solmuun. Kaikkiin otetaan yhteys Torin kautta.</string>
 	<string name="eth_nodes_blocked">Lähettäminen on keskeytetty, koska solmu muuttui. Tarkista alla olevat solmut ja vahvista ne napauttamalla Tallenna.</string>
 	<string name="eth_nodes_read_a">Ensimmäinen lukulähde</string>
 	<string name="eth_nodes_read_b">Toinen lukulähde</string>

@@ -283,7 +283,7 @@ public final class EthSourcePool {
 			EthEndpointConfig.Health h, List<EthEndpoint> keptApart) {
 		List<EthNodeStatus.Line> reads = new ArrayList<>();
 		if (cfg.blocked) {
-			return new EthNodeStatus(reads, null, 0, 0, false, false);
+			return new EthNodeStatus(reads, null, 0, 0, false, false, false);
 		}
 		EthEndpointConfig.ReadPlan plan = cfg.readPlan(h);
 		for (EthEndpoint e : plan.sources) {
@@ -302,7 +302,7 @@ public final class EthSourcePool {
 			if (s != EthEndpointConfig.Health.State.UNCHECKED) checked++;
 		}
 		return new EthNodeStatus(reads, send, answering, builtIn.size(),
-				checked == builtIn.size(), plan.trustedAlone);
+				checked == builtIn.size(), plan.ownNode, plan.trustedAlone);
 	}
 
 	public static List<EthEndpoint> probesDue(EthEndpointConfig cfg,
@@ -312,9 +312,8 @@ public final class EthSourcePool {
 		List<EthEndpoint> all = new ArrayList<>();
 		EthEndpoint own = cfg.ownNodeEndpoint();
 		if (own != null) all.add(own);
-		all.addAll(cfg.publicReadCandidates());
-		for (EthEndpoint d : EthEndpointConfig.defaultReads()) {
-			if (find(all, d.id()) == null) all.add(d);
+		if (own == null || cfg.ownCrossCheck) {
+			all.addAll(cfg.publicReadCandidates());
 		}
 		List<EthEndpoint> order = sendOrder(eligibleSends(cfg, h, keptApart),
 				h);

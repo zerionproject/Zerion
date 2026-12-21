@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Prima seleziona la casella sugli invii in attesa.</string>
 	<string name="eth_nodes_pill">Rete</string>
 	<string name="eth_nodes_title">Nodi Ethereum</string>
-	<string name="eth_nodes_intro">Il portafoglio legge da due fonti e le confronta. Gli invii vanno a un terzo nodo. Tutti vengono raggiunti tramite Tor.</string>
 	<string name="eth_nodes_blocked">Gli invii sono in pausa perché un nodo è cambiato. Controlla i nodi qui sotto e tocca Salva per confermarli.</string>
 	<string name="eth_nodes_read_a">Prima fonte di lettura</string>
 	<string name="eth_nodes_read_b">Seconda fonte di lettura</string>

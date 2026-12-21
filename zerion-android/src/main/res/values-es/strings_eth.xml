@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Primero marca la casilla sobre los envíos en espera.</string>
 	<string name="eth_nodes_pill">Red</string>
 	<string name="eth_nodes_title">Nodos de Ethereum</string>
-	<string name="eth_nodes_intro">El monedero lee de dos fuentes y las compara. Los envíos van a un tercer nodo. A todos se llega a través de Tor.</string>
 	<string name="eth_nodes_blocked">Los envíos están en pausa porque un nodo cambió. Revisa los nodos de abajo y toca Guardar para confirmarlos.</string>
 	<string name="eth_nodes_read_a">Primera fuente de lectura</string>
 	<string name="eth_nodes_read_b">Segunda fuente de lectura</string>

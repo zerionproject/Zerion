@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Bifați mai întâi caseta despre trimiterile în așteptare.</string>
 	<string name="eth_nodes_pill">Rețea</string>
 	<string name="eth_nodes_title">Noduri Ethereum</string>
-	<string name="eth_nodes_intro">Portofelul citește din două surse și le compară. Trimiterile merg la un al treilea nod. Toate sunt accesate prin Tor.</string>
 	<string name="eth_nodes_blocked">Trimiterea este întreruptă pentru că un nod s-a schimbat. Verificați nodurile de mai jos și atingeți Salvați pentru a le confirma.</string>
 	<string name="eth_nodes_read_a">Prima sursă de citire</string>
 	<string name="eth_nodes_read_b">A doua sursă de citire</string>

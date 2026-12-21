@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Primero marca la caxella sobre los unvios n\'espera.</string>
 	<string name="eth_nodes_pill">Rede</string>
 	<string name="eth_nodes_title">Nodos d\'Ethereum</string>
-	<string name="eth_nodes_intro">La cartera llee de dos fontes y compárales. Los unvios van a un tercer nodu. Llégase a toos ellos per Tor.</string>
 	<string name="eth_nodes_blocked">Los unvios tán posaos porque camudó un nodu. Comprueba los nodos d\'embaxo y toca Guardar pa confirmalos.</string>
 	<string name="eth_nodes_read_a">Primer fonte de llectura</string>
 	<string name="eth_nodes_read_b">Segunda fonte de llectura</string>

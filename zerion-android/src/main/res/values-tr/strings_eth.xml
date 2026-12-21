@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Önce bekleyen gönderimlerle ilgili kutuyu işaretleyin.</string>
 	<string name="eth_nodes_pill">Ağ</string>
 	<string name="eth_nodes_title">Ethereum düğümleri</string>
-	<string name="eth_nodes_intro">Cüzdan iki kaynaktan okur ve bunları karşılaştırır. Gönderimler üçüncü bir düğüme gider. Hepsine Tor üzerinden ulaşılır.</string>
 	<string name="eth_nodes_blocked">Bir düğüm değiştiği için gönderme duraklatıldı. Aşağıdaki düğümleri denetleyin ve onaylamak için Kaydet\'e dokunun.</string>
 	<string name="eth_nodes_read_a">Birinci okuma kaynağı</string>
 	<string name="eth_nodes_read_b">İkinci okuma kaynağı</string>

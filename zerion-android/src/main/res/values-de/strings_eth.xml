@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Setze zuerst das Häkchen zu den wartenden Zahlungen.</string>
 	<string name="eth_nodes_pill">Netzwerk</string>
 	<string name="eth_nodes_title">Ethereum-Knoten</string>
-	<string name="eth_nodes_intro">Die Wallet liest von zwei Quellen und vergleicht sie. Zahlungen gehen an einen dritten Knoten. Alle werden über Tor erreicht.</string>
 	<string name="eth_nodes_blocked">Das Senden ist pausiert, weil sich ein Knoten geändert hat. Prüfe die Knoten unten und tippe auf Speichern, um sie zu bestätigen.</string>
 	<string name="eth_nodes_read_a">Erste Lesequelle</string>
 	<string name="eth_nodes_read_b">Zweite Lesequelle</string>

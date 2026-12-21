@@ -285,6 +285,13 @@ public class EthWalletFragment extends BaseFragment {
 					java.util.function.Consumer<EthEndpointConfig.Health.State> d) {
 				vm.checkNode(e, d);
 			}
+
+			@Override
+			public Runnable watch(java.util.function.Consumer<
+					com.professor.zerion.android.vault.wallet.eth.EthNodeStatus>
+					shown) {
+				return vm.watchNodes(shown);
+			}
 		};
 	}
 

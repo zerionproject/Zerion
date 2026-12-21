@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Əvvəlcə gözləyən göndərmələr haqqındakı xananı işarələyin.</string>
 	<string name="eth_nodes_pill">Şəbəkə</string>
 	<string name="eth_nodes_title">Ethereum qovşaqları</string>
-	<string name="eth_nodes_intro">Pul kisəsi iki mənbədən oxuyur və onları müqayisə edir. Göndərmələr üçüncü qovşağa gedir. Onların hamısına Tor üzərindən qoşulur.</string>
 	<string name="eth_nodes_blocked">Bir qovşaq dəyişdiyi üçün göndərmə dayandırılıb. Aşağıdakı qovşaqları yoxlayın və onları təsdiqləmək üçün Yadda saxla düyməsinə toxunun.</string>
 	<string name="eth_nodes_read_a">Birinci oxuma mənbəyi</string>
 	<string name="eth_nodes_read_b">İkinci oxuma mənbəyi</string>

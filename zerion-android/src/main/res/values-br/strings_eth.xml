@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Askit ar voest diwar-benn ar c\'hasadennoù o c\'hortoz da gentañ.</string>
 	<string name="eth_nodes_pill">Rouedad</string>
 	<string name="eth_nodes_title">Skoulmoù Ethereum</string>
-	<string name="eth_nodes_intro">Ar yalc\'h a lenn diwar div vammenn hag o c\'heñver. Ar c\'hasadennoù a ya d\'un trede skoulm. Tizhet e vezont holl dre Tor.</string>
 	<string name="eth_nodes_blocked">Ehanet eo ar c\'has abalamour m\'eo cheñchet ur skoulm. Gwiriit ar skoulmoù amañ dindan ha touchit Enrollañ evit o c\'hadarnaat.</string>
 	<string name="eth_nodes_read_a">Kentañ mammenn lenn</string>
 	<string name="eth_nodes_read_b">Eil mammenn lenn</string>

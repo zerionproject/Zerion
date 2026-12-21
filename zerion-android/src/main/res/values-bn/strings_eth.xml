@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">আগে অপেক্ষমাণ পাঠানো নিয়ে বক্সে টিক দিন।</string>
 	<string name="eth_nodes_pill">নেটওয়ার্ক</string>
 	<string name="eth_nodes_title">Ethereum নোড</string>
-	<string name="eth_nodes_intro">ওয়ালেট দুটি উৎস থেকে পড়ে এবং সেগুলো মিলিয়ে দেখে। পাঠানো যায় তৃতীয় একটি নোডে। সবগুলোতে Tor-এর মাধ্যমে পৌঁছানো হয়।</string>
 	<string name="eth_nodes_blocked">একটি নোড বদলেছে বলে পাঠানো থামানো আছে। নিচের নোডগুলো দেখে নিন এবং নিশ্চিত করতে সংরক্ষণ করুন-এ ট্যাপ করুন।</string>
 	<string name="eth_nodes_read_a">প্রথম পড়ার উৎস</string>
 	<string name="eth_nodes_read_b">দ্বিতীয় পড়ার উৎস</string>

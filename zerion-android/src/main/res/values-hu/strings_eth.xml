@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Előbb jelölje be a várakozó küldésekről szóló négyzetet.</string>
 	<string name="eth_nodes_pill">Hálózat</string>
 	<string name="eth_nodes_title">Ethereum-csomópontok</string>
-	<string name="eth_nodes_intro">A pénztárca két forrásból olvas, és összeveti őket. A küldések egy harmadik csomóponthoz mennek. Mindegyiket Tor-on keresztül éri el.</string>
 	<string name="eth_nodes_blocked">A küldés szünetel, mert egy csomópont megváltozott. Ellenőrizze lent a csomópontokat, és koppintson a Mentés gombra a megerősítésükhöz.</string>
 	<string name="eth_nodes_read_a">Első olvasási forrás</string>
 	<string name="eth_nodes_read_b">Második olvasási forrás</string>

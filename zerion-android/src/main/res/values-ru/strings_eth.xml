@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Сначала отметьте флажок об ожидающих отправках.</string>
 	<string name="eth_nodes_pill">Сеть</string>
 	<string name="eth_nodes_title">Узлы Ethereum</string>
-	<string name="eth_nodes_intro">Кошелёк читает данные из двух источников и сравнивает их. Отправки идут через третий узел. Все они доступны через Tor.</string>
 	<string name="eth_nodes_blocked">Отправка приостановлена, потому что узел изменился. Проверьте узлы ниже и нажмите «Сохранить», чтобы подтвердить их.</string>
 	<string name="eth_nodes_read_a">Первый источник чтения</string>
 	<string name="eth_nodes_read_b">Второй источник чтения</string>
