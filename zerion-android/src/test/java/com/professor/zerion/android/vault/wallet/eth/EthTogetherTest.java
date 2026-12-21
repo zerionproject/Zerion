@@ -80,6 +80,37 @@ public class EthTogetherTest {
 	}
 
 	@Test
+	public void anErrorInABranchReachesTheCallerAfterTheOthersHaveFinished() {
+		EthTogether.Runner runner = EthTogether.threads(4);
+		AtomicInteger finished = new AtomicInteger();
+		Error broken = new Error("branch");
+		Runnable slow = () -> {
+			pause(200);
+			finished.incrementAndGet();
+		};
+		Runnable breaks = () -> {
+			throw broken;
+		};
+		try {
+			runner.run(Arrays.asList(slow, breaks, slow,
+					finished::incrementAndGet));
+			fail();
+		} catch (Error e) {
+			assertSame(broken, e);
+		}
+		assertEquals(3, finished.get());
+
+		finished.set(0);
+		try {
+			runner.run(Arrays.asList(slow, slow, breaks));
+			fail();
+		} catch (Error e) {
+			assertSame(broken, e);
+		}
+		assertEquals(2, finished.get());
+	}
+
+	@Test
 	public void whenEveryThreadIsBusyTheCallerDoesTheWorkItself()
 			throws Exception {
 		EthTogether.Runner runner = EthTogether.threads(2);

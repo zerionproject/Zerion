@@ -102,10 +102,13 @@ public final class EthTogether {
 				started.add(pool.submit(tasks.get(i)));
 			}
 			RuntimeException failed = null;
+			Error fatal = null;
 			try {
 				tasks.get(n - 1).run();
 			} catch (RuntimeException e) {
 				failed = e;
+			} catch (Error e) {
+				fatal = e;
 			}
 			boolean interrupted = false;
 			for (Future<?> f : started) {
@@ -117,7 +120,9 @@ public final class EthTogether {
 						interrupted = true;
 					} catch (ExecutionException e) {
 						Throwable cause = e.getCause();
-						if (failed == null) {
+						if (cause instanceof Error) {
+							if (fatal == null) fatal = (Error) cause;
+						} else if (failed == null) {
 							failed = cause instanceof RuntimeException
 									? (RuntimeException) cause
 									: new IllegalStateException("task");
@@ -127,6 +132,7 @@ public final class EthTogether {
 				}
 			}
 			if (interrupted) Thread.currentThread().interrupt();
+			if (fatal != null) throw fatal;
 			if (failed != null) throw failed;
 		}
 	}
