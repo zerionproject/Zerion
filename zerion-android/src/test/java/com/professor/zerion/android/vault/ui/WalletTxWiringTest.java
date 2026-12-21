@@ -257,5 +257,12 @@ public class WalletTxWiringTest {
 		int update = body.indexOf("screen.update(tx);");
 		assertTrue(own >= 0 && next > own && update > next);
 		assertTrue(body.contains("if (r == null && walletOpen()) {"));
+		int gone = body.indexOf(
+				"if (r == null && EthTxViews.gone(screen.key(), rows)) {");
+		int close = body.indexOf("screen.close();", gone);
+		int leave = body.indexOf("return;", close);
+		assertTrue(gone > next && close > gone && leave > close
+				&& update > leave);
+		assertTrue(body.substring(gone, leave).split("\\n").length <= 3);
 	}
 }

@@ -11,6 +11,7 @@ import com.professor.zerion.android.vault.wallet.btc.BtcWallet;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthJournal;
 import com.professor.zerion.android.vault.wallet.eth.EthPendingTracker;
+import com.professor.zerion.android.vault.wallet.eth.EthPoisonGuard;
 import com.professor.zerion.android.vault.wallet.eth.EthUiProbe;
 import com.professor.zerion.android.vault.wallet.eth.EthWallet;
 import com.professor.zerion.android.vault.wallet.xmr.XmrTxInfo;
@@ -24,6 +25,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -790,6 +792,54 @@ public class WalletTxMappingTest {
 	}
 
 	@Test
+	public void anOpenBalanceChangeNeverKeepsAnAmountThatIsNoLongerARow() {
+		BigInteger half = ETH.shiftRight(1);
+		EthWallet.HistoryRow open = new EthUiProbe.Row()
+				.amount(ETH.add(half)).blocks(1000, 1003).provisional()
+				.build();
+		String key = EthTxViews.key(open);
+		EthWallet.HistoryRow named = new EthUiProbe.Row().amount(ETH)
+				.counterparty(PEER).hash(hash(7)).blocks(1002, 1002)
+				.confirming().build();
+		EthWallet.HistoryRow remaining = new EthUiProbe.Row().amount(half)
+				.blocks(1000, 1003).provisional().build();
+		EthWallet.HistoryRow alsoNamed = new EthUiProbe.Row().amount(half)
+				.counterparty(PEER).hash(hash(8)).blocks(1003, 1003)
+				.confirming().build();
+		EthWallet.HistoryRow dust = new EthUiProbe.Row().amount(half)
+				.blocks(1000, 1003).provisional()
+				.visibility(EthPoisonGuard.Row.SMALL_INCOMING).build();
+
+		List<EthWallet.HistoryRow> split = Arrays.asList(named, remaining);
+		assertFalse(key.equals(EthTxViews.key(remaining)));
+		assertTrue(remaining == EthTxViews.successor(key, split));
+
+		List<EthWallet.HistoryRow> allNamed = Arrays.asList(named, alsoNamed);
+		assertNull(EthTxViews.successor(key, allNamed));
+		assertTrue(EthTxViews.gone(key, allNamed));
+
+		List<EthWallet.HistoryRow> hidden = Arrays.asList(named, dust);
+		assertNull(EthTxViews.successor(key, hidden));
+		assertTrue(EthTxViews.gone(key, hidden));
+
+		assertNull(EthTxViews.successor(key, Collections.emptyList()));
+		assertTrue(EthTxViews.gone(key, Collections.emptyList()));
+		assertFalse(EthTxViews.gone(key, null));
+		assertFalse(EthTxViews.gone(null, allNamed));
+		assertTrue(EthTxViews.gone(EthTxViews.key(named),
+				Collections.emptyList()));
+		assertFalse(EthTxViews.gone(EthTxViews.key(new EthUiProbe.Row()
+				.asset(WalletBalanceCache.Asset.DAI).amount(ETH)
+				.counterparty(PEER).hash(hash(9)).blocks(1002, 1002)
+				.logIndex(3).build()), Collections.emptyList()));
+		assertFalse(EthTxViews.gone(EthTxViews.key(new EthUiProbe.Row()
+				.direction(EthWallet.HistoryRow.Direction.OUT).amount(ETH)
+				.counterparty(PEER).hash(hash(5)).block(1002)
+				.state(EthJournal.State.CONFIRMED).build()),
+				Collections.emptyList()));
+	}
+
+	@Test
 	public void anOpenBalanceChangeIsFollowedOnlyByTheOneRowThatReplacesIt() {
 		EthWallet.HistoryRow change = new EthUiProbe.Row().amount(ETH)
 				.blocks(989, 1003).provisional().build();
@@ -820,7 +870,13 @@ public class WalletTxMappingTest {
 		assertTrue(named == EthTxViews.successor(key,
 				Arrays.asList(sent, token, earlier, named)));
 		assertNull(EthTxViews.successor(key, Arrays.asList(named, second)));
-		assertNull(EthTxViews.successor(key, Arrays.asList(named, rest)));
+		assertTrue(rest == EthTxViews.successor(key,
+				Arrays.asList(named, rest)));
+		assertTrue(rest == EthTxViews.successor(key,
+				Arrays.asList(sent, rest, earlier)));
+		assertNull(EthTxViews.successor(key, Arrays.asList(named, rest,
+				new EthUiProbe.Row().amount(GWEI).blocks(1003, 1010)
+						.provisional().build())));
 		assertNull(EthTxViews.successor(key,
 				Collections.singletonList(smaller)));
 		assertNull(EthTxViews.successor(key,

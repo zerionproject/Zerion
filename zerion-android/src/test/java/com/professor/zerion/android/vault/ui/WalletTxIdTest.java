@@ -407,6 +407,46 @@ public class WalletTxIdTest {
 	}
 
 	@Test
+	public void anOpenBalanceChangeFollowsWhatIsLeftOfItOrCloses() {
+		FragmentActivity a = host();
+		java.math.BigInteger half = ONE_ETH.shiftRight(1);
+		EthWallet.HistoryRow open = new EthUiProbe.Row()
+				.amount(ONE_ETH.add(half)).blocks(1000, 1003).head(1003)
+				.provisional().build();
+		WalletTxDetailScreen s = shown(a, EthTxViews.of(a, open,
+				WalletTxDates.NONE), new Probe());
+		String first = s.key();
+		EthWallet.HistoryRow named = new EthUiProbe.Row().amount(ONE_ETH)
+				.counterparty(EthAddress.parse(
+						"0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"))
+				.hash(bytes(BARE)).blocks(1002, 1002).head(1003).confirming()
+				.build();
+		EthWallet.HistoryRow left = new EthUiProbe.Row().amount(half)
+				.blocks(1000, 1003).head(1003).provisional().build();
+		java.util.List<EthWallet.HistoryRow> rows =
+				java.util.Arrays.asList(named, left);
+		EthWallet.HistoryRow next = EthTxViews.successor(first, rows);
+		assertTrue(next == left);
+		WalletTxView rest = EthTxViews.of(a, next, WalletTxDates.NONE);
+		s.update(rest);
+		idle();
+		assertTrue(s.isShowing());
+		assertEquals(rest.key, s.key());
+		assertFalse(first.equals(s.key()));
+		assertTrue(((TextView) s.dialog.findViewById(R.id.wtx_headline))
+				.getText().toString().contains("0.5"));
+
+		java.util.List<EthWallet.HistoryRow> later =
+				java.util.Collections.singletonList(named);
+		assertNull(EthTxViews.successor(s.key(), later));
+		assertTrue(EthTxViews.gone(s.key(), later));
+		s.close();
+		idle();
+		assertFalse(s.isShowing());
+		assertNull(s.key());
+	}
+
+	@Test
 	public void anOpenBalanceChangeTakesTheRowThatNamesItsTransaction() {
 		FragmentActivity a = host();
 		WalletTxView change = EthTxViews.of(a, new EthUiProbe.Row()
