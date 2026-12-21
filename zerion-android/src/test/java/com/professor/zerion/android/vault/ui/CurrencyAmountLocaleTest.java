@@ -98,7 +98,7 @@ public class CurrencyAmountLocaleTest {
 		assertEquals("1.538 ETH ≈ 4,614.00 USD", line);
 		latinOnly(line);
 		assertEquals("≈ 600,000.00 USD", FiatDisplay.line(1_000_000_000L,
-				"USD", "$", BtcPrice.Rates.fromJson(
+				"USD", BtcPrice.Rates.fromJson(
 						"{\"EUR\":50000,\"USD\":60000}")));
 		assertEquals("≈ 3,750.00 USD", XmrWalletDetailFragment.fiatAbout(true,
 				25_000_000_000_000L, "USD", new XmrPrice.Rates(150.0, 140.0)));
