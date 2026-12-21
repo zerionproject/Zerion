@@ -100,55 +100,169 @@ library, no WebView and no dapp browser.
 
 ## Network: endpoints, Tor isolation and the cross-check
 
-All Ethereum and THORChain traffic goes over Tor through `TorHttp`, which fails
-closed when no SOCKS port is available. There is no direct mode. Plain HTTP is
-allowed only to `.onion` hosts; clearnet hosts need HTTPS with TLS 1.2 or 1.3
-and hostname verification. Only status 200 is accepted, headers are capped at
-16 KiB, JSON-RPC responses at 1 MiB (4 MiB for log queries), requests at
-1 MiB, with a 45 s read timeout and a 120 s deadline. JSON is parsed strictly
-(`StrictJson`): the response id must match, quantities must be canonical hex,
-and the number of elements is capped (20,000, or 200,000 for logs).
+All Ethereum and THORChain traffic goes over Tor and fails closed when no
+SOCKS port is available. There is no direct mode. Plain HTTP is allowed only
+to `.onion` hosts; clearnet hosts need HTTPS with TLS 1.2 or 1.3 and hostname
+verification. Headers are capped at 16 KiB, JSON-RPC responses at 1 MiB
+(4 MiB for log queries and full blocks), requests at 1 MiB. JSON is parsed
+strictly (`StrictJson`): the response id must match, quantities must be
+canonical hex, and the number of elements is capped (20,000, or 200,000 for
+logs). THORChain sources and prices keep using `TorHttp` (HTTP/1.0, one
+connection per request, status 200 only, 45 s read timeout, 120 s deadline).
+Ethereum JSON-RPC uses its own client, described next.
 
-**Default endpoints** (`EthEndpointConfig`):
+**Transport** (`TorJsonClient`, reached through `EthRpc.tor` and
+`EthRpc.torSend`):
 
-| Role | Default | Operator |
+- **Kept connections.** Reads use HTTP/1.1 and keep the connection open. A
+  connection belongs to one pair of address and isolation tag and is never
+  used for another, so the Tor isolation below is unchanged. At most 4
+  connections are open per pair (`MAX_PER_KEY`, the number of questions asked
+  at once), at most 16 wait unused, and an unused connection is closed after
+  60 s. The socket path is the one of `TorHttp`: `TorSockets.open`,
+  `TorSocks.connect` with the tag as SOCKS credentials, `TlsProtocols.restrict`
+  and hostname verification. The client asks for no compression, reads bodies
+  with a `Content-Length` or in chunks, refuses conflicting lengths, any other
+  transfer or content encoding and repeated content types, and honours
+  `Connection: close`. A connection is kept only after a complete answer with
+  status 200.
+- **Closed on lock and on save.** Every open connection is closed when the
+  section or the vault locks and when the node settings are saved
+  (`EthWalletManager.renewedHealth`, `TorJsonClient.closeAll`). A request that
+  is under way at that moment ends without an answer, an answer that arrives
+  later is not kept, and a wallet object that outlived the lock can only open
+  one-off connections (`EthRpc.whileOpen`).
+- **A dead kept connection.** When a kept connection fails before any byte of
+  the answer arrived, the read is asked once more on a new connection, and
+  nothing is counted against the source. A timeout is not asked again, and a
+  new connection that fails is not asked again.
+- **Broadcasts** always open a new connection, send `Connection: close`, are
+  never kept and never repeated by the transport. `written` is true as soon
+  as the request bytes were handed to the socket.
+- **Time limits by kind of request** (`EthRpc.limits`, `EthRpc.sendLimits`):
+
+  | Kind | Connect (SOCKS and TLS) | Silence | Whole answer |
+  |---|---|---|---|
+  | Small read, chain check | 12 s (onion 25 s) | 10 s | 10 s |
+  | Large read (logs, full block) | 12 s (onion 25 s) | 25 s | 45 s |
+  | Broadcast | 20 s (onion 25 s) | 30 s | 30 s |
+
+  On top of these every request gets what is left of the budget of its call
+  (25 s for a small read, 60 s for a large read, 60 s for a broadcast over
+  all its nodes) as one overall deadline.
+- **Why a request failed** reaches the caller (`EthRpc.Detail` on
+  `EthRpc.RpcException`): could not connect, timed out, limited or refused
+  (status 429 or 403), source trouble (status 500 and above), bad answer, a
+  problem on the phone (Tor not ready, pool closed) or a spent budget. An
+  answer under another status that carries a well formed JSON-RPC error with
+  our id is an error reply of the node, as under status 200; a result under
+  such a status is refused. The kinds that existing callers see
+  (`TRANSPORT`, `MALFORMED`, `ERROR_REPLY`, `REFUSED`) are unchanged.
+
+**Built-in sources** (`EthEndpointConfig.DEFAULT_READS`, `DEFAULT_SENDS`), in
+their order:
+
+| Read source | Blocks per log query | Operator |
 |---|---|---|
-| Read A | dRPC onion `http://7ikxpzt676bjj3vvgdfafryn3qtyvhf4oscja3wzv6ga2nzo2z3ugoqd.onion` | drpc.org |
-| Read B | `https://ethereum-rpc.publicnode.com` | publicnode.com |
-| Fallback read | `https://rpc.mevblocker.io` | mevblocker.io |
-| Send | Flashbots Protect onion `http://protectfbnoqyfgo3t5ouw3c7odp55qqoxnfdd7u24nzz5pkbclbzzyd.onion` | flashbots.net |
+| `https://ethereum-rpc.publicnode.com` | 2000 | publicnode.com |
+| `https://public-eth.nownodes.io` | 2000 | nownodes.io |
+| `https://ethereum-rpc.polkachu.com` | 2000 | polkachu.com |
+| `https://ethereum-json-rpc.stakely.io` | 1000 | stakely.io |
+| `https://eth.blockrazor.xyz` | 25 | blockrazor.xyz |
+| `https://eth.rpc.blxrbdn.com` | 0 (no logs) | blxrbdn.com |
+| dRPC onion `http://7ikxpzt676bjj3vvgdfafryn3qtyvhf4oscja3wzv6ga2nzo2z3ugoqd.onion` | 100 | drpc.org |
 
-- **User endpoints.** The user can replace read A, read B and send, and add an
-  own node (`EthEndpoint`). An onion must be v3 over HTTP, a clearnet host must
-  use HTTPS, an own node must be an onion; user info, query, fragment, IP
+| Send node | Operator |
+|---|---|
+| `https://rpc.flashbots.net/fast` | flashbots.net |
+| `https://rpc.mevblocker.io` | mevblocker.io |
+| `https://eth.rpc.blxrbdn.com` | blxrbdn.com |
+| `https://ethereum-rpc.polkachu.com` | polkachu.com |
+
+- **User endpoints.** The user can enter a first read source, a second read
+  source, a send node and an own node (`EthEndpoint`). A field left empty
+  means automatic. An onion must be v3 over HTTP, a clearnet host must use
+  HTTPS, an own node must be an onion; user info, query, fragment, IP
   literals, `localhost` and `.local` are refused, and URLs are at most 512
   characters. Providers that need an API key (Infura, Alchemy, QuickNode,
   Ankr, Chainstack, GetBlock, Blast, Etherscan, Moralis, NodeReal) are refused.
-  Settings live under `eth._nodes`; a malformed entry blocks the network until
+  Settings live under `eth._nodes` in the unchanged form (`readA`, `readB`,
+  `send`, `own`, `ownCrossCheck`); a malformed entry blocks the network until
   the user confirms the settings again.
 - **Operators.** Each endpoint has an operator: its registrable domain or its
   onion host, with pinned mappings (the dRPC onion, `drpc.org` and `drpc.live`
   are one operator; `publicnode.com` and `allnodes.com` are one;
-  `mevblocker.io`; the Flashbots onion and `flashbots.net` are one).
-- **Read plan.** Without an own node the wallet reads from the first usable
-  pair among read A, read B and the fallback whose two members have different
-  operators and are not both entered by the user. An own node is trusted alone,
-  unless the user turns on its cross-check, which pairs it with a public
-  endpoint.
-- **Send operator.** A send is refused unless the send endpoint's operator
-  differs from the operator of every read source
-  (`SEND_OPERATOR_NOT_DISTINCT`). A send is never handed to a read source.
+  `mevblocker.io`; the Flashbots onion and `flashbots.net` are one;
+  `blxrbdn.com` and `bloxroute.com` are one).
+- **Read plan** (`EthSourcePool.plan`). The read candidates are the sources
+  the user typed, in front, then the built-in list. Without an own node the
+  wallet reads from a pair of candidates with different operators that are
+  not both typed by the user. An own node is trusted alone, unless the user
+  turns on its cross-check, which pairs it with a public candidate. A value
+  is never decided by one public source.
+- **Health of a source** (`EthEndpointConfig.Health`, with an injected clock).
+  A failure (cannot connect, timeout, limited or refused, source trouble, bad
+  answer) puts the source to rest. The rest grows with failures in a row:
+  30 s, 1 min, 2 min, 5 min, then 10 min at most; a limited or refused answer
+  rests at least 60 s. An answered read or broadcast clears the row; a passed
+  chain check alone does not. Failures of requests that started before the
+  last counted failure of the same source are one failure. A problem on the
+  phone, a spent budget and a JSON-RPC error reply do not count. A resting
+  source is not used for new work; after its rest it is a standby again and
+  must pass the chain check before it joins a pair. Nothing brings all
+  sources back at once. All of this is forgotten when the section locks or
+  the settings are saved.
+- **Stable pair.** The pair in use is kept while both members are fine. When
+  one fails only that one is replaced, by the first candidate that may pair
+  with the other: one that was seen working first, then one not checked yet,
+  then the resting one whose rest ends soonest. When no complete pair exists
+  among sources that are not resting, the resting ones whose rest ends
+  soonest are tried. A higher ranked source comes back only when the pair
+  changes anyway, or when the pair was unchanged for 3 minutes
+  (`EthSourcePool.RETURN_AFTER_MS`) and that source was seen working.
+- **Failover inside one read** (`EthNetworkSource.failover`). When a source
+  failed, the pair is planned again and the same read is asked again, at most
+  two more times per call and inside the budget of the call (25 s, 60 s for
+  logs and full blocks). A disagreement, a revert, a wrong chain and a
+  malformed value are reported at once and never asked elsewhere. `readAll`
+  asks again only the questions that came back unanswered. A spent budget
+  ends the call as unreachable without blaming a source.
+- **Standby checks.** Once a pair is in use the next two candidates are
+  checked with `eth_chainId` in the background (`EthTogether.later`, one
+  thread), each at most every 5 minutes, under a fresh random tag, without
+  any address, so that the next failover lands on a source that was seen
+  working. They stop when the section locks.
+- **Log ranges.** A log query covers at most the smaller range of the pair
+  (`ReadPlan.logsChunk`), read again for every chunk, so a scan follows a
+  change of the pair. A pair with a source that allows no logs answers log
+  questions as unavailable until the pair changes.
+- **Send operator.** A send node is eligible only when its operator differs
+  from the operator of every read source in use
+  (`SEND_OPERATOR_NOT_DISTINCT` when none is eligible). A built-in send node
+  is also left out when it shares its operator with one of the two swap
+  sources, so the swap check of the send node holds for every node a
+  broadcast may use. A send node the user typed is used alone: the built-in
+  send nodes are not tried after it. A send is never handed to a read source
+  of the pair in use.
 - **Chain check.** Each endpoint is checked with `eth_chainId` and must answer
   chain 1. A wrong chain marks it `WRONG_CHAIN` until the endpoint settings are
-  saved again or the section locks, and while such an endpoint is configured as
-  a read source the wallet reads nothing. Reads require every source in the plan
-  to be checked.
+  saved again or the section locks, and while any read candidate carries that
+  mark the wallet reads nothing. Reads require every source in the plan
+  to be checked. A send node is checked before it is written to, unless it
+  answered a chain check or a broadcast within the last 2 minutes; a send
+  node is never asked any other read.
 - **Tor isolation** (`EthTorIsolation`). Each stream uses a SOCKS user name
   built from an HMAC-SHA256 tag over the wallet id, a purpose (`eth-read`,
-  `eth-send`, `eth-price`, `thor-a`, `thor-b`, `thor-status`) and the endpoint
-  id, keyed with a 32-byte secret drawn once per process. Two wallets, two
-  purposes or two endpoints therefore never share a circuit, and the tags change
-  with every app start. Health checks use a fresh random tag each time.
+  `eth-send`, `eth-price`, `thor-a`, `thor-b`, `thor-status`), the endpoint
+  id and a generation, keyed with a 32-byte secret drawn once per process.
+  Two wallets, two purposes or two endpoints therefore never share a circuit,
+  and the tags change with every app start. When a request to a source times
+  out or cannot connect, the generation of that one wallet, purpose and source
+  is replaced by a number that was never used before in the process, at most
+  once per 10 s, so the next connection gets a new circuit and a dead source
+  cannot make the phone build circuits without end. A new section session or
+  saved settings start from a new number too, so a tag never comes back.
+  Health checks use a fresh random tag each time.
 - **Cross-check** (`EthCrossCheck`, `EthNetworkSource`). The two read sources
   are asked the same questions. Their heads must be within 3 blocks
   (`MAX_HEAD_SPREAD`), and balances, contract calls, code, receipts and logs
@@ -189,10 +303,23 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   only: the updating state is cleared and the next cycle is scheduled at
   the usual interval. The second publish of a cycle carries the balances and
   the hidden tokens the wallet has at that moment.
-- **Broadcast** (`EthNetworkSource.broadcast`): `eth_sendRawTransaction` to the
-  send endpoint only. A request that was not written counts as not sent; an
-  answer that echoes the expected hash counts as accepted; anything else
-  counts as uncertain and the transaction stays tracked.
+- **Broadcast** (`EthNetworkSource.broadcast`): `eth_sendRawTransaction` with
+  the same signed bytes to the eligible send nodes in their order, resting
+  ones last, at most three nodes and 60 s per broadcast. A node that was not
+  written to is followed by the next. A node that was written to without
+  echoing the expected hash makes the result uncertain and the next node still
+  gets the same bytes. The result is accepted as soon as one node echoes the
+  hash, otherwise uncertain when the bytes were written anywhere, otherwise
+  not sent; an uncertain transaction stays tracked. The same bytes at several
+  nodes are one transaction with one nonce and one hash, and nothing in this
+  layer asks for a new signature.
+- **Node screen** (`EthNodeSettings`). The block "In use now" names the read
+  sources and the send node in use by host with their state and counts how
+  many built-in read sources are answering. It is filled without a press and
+  renewed every 5 s while the screen is open, from a thread of its own
+  (`EthViewModel.watchNodes`, `EthWalletManager.checkedNodeStatus`); a source
+  is checked for it at most every 5 minutes, and with an own node used alone
+  the built-in read sources are not contacted for it.
 - **Prices** (`EthPrice`) come from the Kraken public ticker over Tor with
   their own isolation tag, are used for display and the fee warning only, are
   checked for plausibility (ETH between 1 and 1,000,000, stablecoins between
