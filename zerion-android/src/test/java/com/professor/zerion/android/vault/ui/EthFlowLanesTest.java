@@ -468,6 +468,8 @@ public class EthFlowLanesTest {
 	@Test
 	public void aCycleThatGaveWayIsNotShownAsFailed() {
 		watched();
+		vm.refresh(walletId);
+		idle();
 		long now = System.currentTimeMillis();
 		EthBalances earlier = lastKnown(9, now - 5 * 60_000L);
 		asked.listener.onRefreshing(walletId, true);
