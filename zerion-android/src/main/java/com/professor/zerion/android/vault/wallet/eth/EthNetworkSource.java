@@ -518,7 +518,7 @@ public final class EthNetworkSource implements EthChainSource {
 		EthEndpointConfig cfg = config.get();
 		EthEndpointConfig.Health h = health.get();
 		for (int attempt = 0; attempt < PLAN_ATTEMPTS; attempt++) {
-			if (wrongChainConfigured(cfg, h)) {
+			if (ownSettingOnWrongChain(cfg, h)) {
 				throw fail(EthSourceException.Reason.WRONG_CHAIN);
 			}
 			EthEndpointConfig.ReadPlan plan = cfg.readPlan(h);
@@ -530,7 +530,10 @@ public final class EthNetworkSource implements EthChainSource {
 			if (h.now() >= deadline) break;
 			EthCrossCheck.Status s = check.within(deadline).chainIds();
 			if (s == EthCrossCheck.Status.WRONG_CHAIN) {
-				throw fail(EthSourceException.Reason.WRONG_CHAIN);
+				if (ownSettingOnWrongChain(cfg, h)) {
+					throw fail(EthSourceException.Reason.WRONG_CHAIN);
+				}
+				continue;
 			}
 			if (s == EthCrossCheck.Status.AGREED && check.chainVerified()) {
 				return inUse(cfg, h, check, plan);
@@ -578,10 +581,11 @@ public final class EthNetworkSource implements EthChainSource {
 		return relevant;
 	}
 
-	private static boolean wrongChainConfigured(EthEndpointConfig cfg,
+	private static boolean ownSettingOnWrongChain(EthEndpointConfig cfg,
 			EthEndpointConfig.Health h) {
 		for (EthEndpoint e : relevantReads(cfg)) {
-			if (h.state(e) == EthEndpointConfig.Health.State.WRONG_CHAIN) {
+			if (e.source != EthEndpoint.Source.DEFAULT && h.state(e)
+					== EthEndpointConfig.Health.State.WRONG_CHAIN) {
 				return true;
 			}
 		}

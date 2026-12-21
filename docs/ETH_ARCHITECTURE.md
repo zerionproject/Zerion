@@ -223,8 +223,10 @@ their order:
 - **Failover inside one read** (`EthNetworkSource.failover`). When a source
   failed, the pair is planned again and the same read is asked again, at most
   two more times per call and inside the budget of the call (25 s, 60 s for
-  logs and full blocks). A disagreement, a revert, a wrong chain and a
-  malformed value are reported at once and never asked elsewhere. `readAll`
+  logs and full blocks). A disagreement, a revert, a wrong chain in the
+  user's own settings and a malformed value are reported at once and never
+  asked elsewhere. A built-in source that fails the chain check is set aside
+  and the pair is planned again before any value is read. `readAll`
   asks again only the questions that came back unanswered. A spent budget
   ends the call as unreachable without blaming a source.
 - **Standby checks.** Once a pair is in use the next two candidates are
@@ -246,9 +248,15 @@ their order:
   of the pair in use.
 - **Chain check.** Each endpoint is checked with `eth_chainId` and must answer
   chain 1. A wrong chain marks it `WRONG_CHAIN` until the endpoint settings are
-  saved again or the section locks, and while any read candidate carries that
-  mark the wallet reads nothing. Reads require every source in the plan
-  to be checked. A send node is checked before it is written to, unless it
+  saved again or the section locks. A built-in source or send node with that
+  mark is set aside for the session: it is never part of a pair, never checked
+  as a standby, never written to and never counted as answering on the node
+  screen, and the other sources carry on. A read source the user typed or the
+  own node with that mark stops every read with `WRONG_CHAIN` until the
+  settings are saved, because a wrong network in the user's own settings must
+  be seen and fixed. Reads require every source in the plan to be checked, so
+  the pair in use is always two independent operators that both passed the
+  chain check. A send node is checked before it is written to, unless it
   answered a chain check or a broadcast within the last 2 minutes; a send
   node is never asked any other read.
 - **Tor isolation** (`EthTorIsolation`). Each stream uses a SOCKS user name

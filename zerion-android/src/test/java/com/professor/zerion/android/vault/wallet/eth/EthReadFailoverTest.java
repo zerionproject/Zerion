@@ -29,6 +29,12 @@ public class EthReadFailoverTest {
 			"0x6B175474E89094C44Da98b954EedeAC495271d0F");
 	private static final List<EthEndpoint> R =
 			EthEndpointConfig.defaultReads();
+	private static final String TYPED_A = "https://rpc.example.org/";
+	private static final String TYPED_B = "https://rpc.example.net/";
+	private static final String OWN =
+			"http://2chk3x3x2iyreog6y2vhljpraqmwiqdmmafhiiab443t7xyfeadqfuad.onion:8545/";
+	private static final EthEndpointConfig.Health.State WRONG_CHAIN =
+			EthEndpointConfig.Health.State.WRONG_CHAIN;
 
 	private interface Read {
 		void run(EthNetworkSource s) throws Exception;
@@ -69,7 +75,7 @@ public class EthReadFailoverTest {
 	private final AtomicLong clock = new AtomicLong(3_000_000);
 	private EthEndpointConfig.Health health =
 			new EthEndpointConfig.Health(clock::get);
-	private final EthEndpointConfig cfg = EthEndpointConfig.defaults();
+	private EthEndpointConfig cfg = EthEndpointConfig.defaults();
 	private final EthNetFake.Node[] n = new EthNetFake.Node[R.size()];
 	private final EthNetFake net = new EthNetFake();
 	private final Wire wire = new Wire();
@@ -90,6 +96,21 @@ public class EthReadFailoverTest {
 				(url, body, tag, max) -> new EthRpc.Posted(false, null),
 				EthFeeGuard.inMemory(), EthTogether.INLINE, queued::add,
 				Collections::emptyList);
+	}
+
+	private EthNetFake.Node other(String url, long chainId) {
+		EthNetFake.Node node = new EthNetFake.Node();
+		node.chainId = chainId;
+		net.on(url, node);
+		return node;
+	}
+
+	private int asked(String method) {
+		int c = 0;
+		for (EthNetFake.Call call : net.calls) {
+			if (call.method.equals(method)) c++;
+		}
+		return c;
 	}
 
 	private int count(int source, String method) {
@@ -446,18 +467,142 @@ public class EthReadFailoverTest {
 	}
 
 	@Test
-	public void aWrongChainStandbyStopsReadsUntilTheSettingsChange()
+	public void aBuiltInSourceOnAnotherChainIsSetAsideAndTheNextPairAnswers()
+			throws Exception {
+		n[1].chainId = 5;
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertEquals(WRONG_CHAIN, health.state(R.get(1)));
+		assertEquals(urls(0, 2), pair());
+		assertEquals(1, count(0, "eth_blockNumber"));
+		assertEquals(1, count(2, "eth_blockNumber"));
+		n[1].chainId = 1;
+		clock.addAndGet(3_600_000);
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertEquals(BigInteger.valueOf(5),
+				source.balance(ME, BigInteger.valueOf(990)));
+		assertEquals(urls(0, 2), pair());
+		assertEquals(WRONG_CHAIN, health.state(R.get(1)));
+		assertEquals(1, net.callsTo(R.get(1).url).size());
+		assertEquals("eth_chainId",
+				net.callsTo(R.get(1).url).get(0).method);
+		EthNodeStatus status = EthSourcePool.status(cfg, health,
+				Collections.emptyList());
+		assertEquals(2, status.answering);
+		for (EthNodeStatus.Line line : status.reads) {
+			assertNotEquals(R.get(1).url, line.endpoint.url);
+		}
+	}
+
+	@Test
+	public void aBuiltInStandbyOnAnotherChainIsNeverPickedAndReadsGoOn()
 			throws Exception {
 		source.head();
 		n[2].chainId = 5;
 		queued.remove(0).run();
-		assertEquals(EthEndpointConfig.Health.State.WRONG_CHAIN,
-				health.state(R.get(2)));
+		assertEquals(WRONG_CHAIN, health.state(R.get(2)));
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertEquals(urls(0, 1), pair());
+		wire.failing.put(R.get(1).url, EthRpc.Detail.CONNECT);
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertEquals(urls(0, 3), pair());
+		n[2].chainId = 1;
+		clock.addAndGet(3_600_000);
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertFalse(pair().contains(R.get(2).url));
+		assertEquals(0, count(2, "eth_blockNumber"));
+		assertEquals(1, count(2, "eth_chainId"));
+		health = health.successor();
+		wire.failing.clear();
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertEquals(urls(0, 1), pair());
+	}
+
+	@Test
+	public void twoBuiltInSourcesOnAnotherChainAreBothSetAsideInOneRead()
+			throws Exception {
+		n[0].chainId = 5;
+		n[1].chainId = 5;
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertEquals(urls(2, 3), pair());
+		assertEquals(WRONG_CHAIN, health.state(R.get(0)));
+		assertEquals(WRONG_CHAIN, health.state(R.get(1)));
+		assertEquals(0, count(0, "eth_blockNumber"));
+		assertEquals(0, count(1, "eth_blockNumber"));
+	}
+
+	@Test
+	public void aTypedSourceOnAnotherChainStillStopsEveryRead()
+			throws Exception {
+		EthNetFake.Node typed = other(TYPED_A, 5);
+		cfg = EthEndpointConfig.defaults().withReadA(TYPED_A);
+		fresh();
+		reason(EthSourceException.Reason.WRONG_CHAIN, EthNetworkSource::head);
+		assertEquals(WRONG_CHAIN, health.state(cfg.readAEndpoint()));
+		reason(EthSourceException.Reason.WRONG_CHAIN,
+				s -> s.balance(ME, BigInteger.valueOf(990)));
+		typed.chainId = 1;
+		clock.addAndGet(3_600_000);
+		reason(EthSourceException.Reason.WRONG_CHAIN, EthNetworkSource::head);
+		assertEquals(0, asked("eth_blockNumber"));
+		assertEquals(0, asked("eth_getBalance"));
+		health = health.successor();
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertEquals(Arrays.asList(TYPED_A, R.get(0).url), pair());
+	}
+
+	@Test
+	public void aTypedStandbyOnAnotherChainStillStopsEveryRead()
+			throws Exception {
+		other(TYPED_A, 1);
+		other(TYPED_B, 5);
+		cfg = EthEndpointConfig.defaults().withReadA(TYPED_A)
+				.withReadB(TYPED_B);
+		fresh();
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertEquals(Arrays.asList(TYPED_A, R.get(0).url), pair());
+		queued.remove(0).run();
+		assertEquals(WRONG_CHAIN, health.state(cfg.readBEndpoint()));
+		int before = asked("eth_blockNumber");
 		reason(EthSourceException.Reason.WRONG_CHAIN, EthNetworkSource::head);
 		clock.addAndGet(3_600_000);
 		reason(EthSourceException.Reason.WRONG_CHAIN, EthNetworkSource::head);
+		assertEquals(before, asked("eth_blockNumber"));
+	}
+
+	@Test
+	public void theOwnNodeOnAnotherChainStillStopsEveryRead()
+			throws Exception {
+		EthNetFake.Node own = other(OWN, 5);
+		cfg = EthEndpointConfig.defaults().withOwnNode(OWN, false);
+		fresh();
+		reason(EthSourceException.Reason.WRONG_CHAIN, EthNetworkSource::head);
+		assertEquals(WRONG_CHAIN, health.state(cfg.ownNodeEndpoint()));
+		own.chainId = 1;
+		clock.addAndGet(3_600_000);
+		reason(EthSourceException.Reason.WRONG_CHAIN, EthNetworkSource::head);
+		own.chainId = 5;
+		cfg = EthEndpointConfig.defaults().withOwnNode(OWN, true);
+		fresh();
+		reason(EthSourceException.Reason.WRONG_CHAIN, EthNetworkSource::head);
+		reason(EthSourceException.Reason.WRONG_CHAIN,
+				s -> s.balance(ME, BigInteger.valueOf(990)));
+		assertEquals(0, asked("eth_blockNumber"));
+		assertEquals(0, asked("eth_getBalance"));
+		own.chainId = 1;
 		health = health.successor();
-		n[2].chainId = 1;
 		assertEquals(BigInteger.valueOf(1000), source.head());
+	}
+
+	@Test
+	public void aBuiltInPartnerOfTheOwnNodeOnAnotherChainIsReplaced()
+			throws Exception {
+		other(OWN, 1);
+		n[0].chainId = 5;
+		cfg = EthEndpointConfig.defaults().withOwnNode(OWN, true);
+		fresh();
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertEquals(Arrays.asList(OWN, R.get(1).url), pair());
+		assertEquals(WRONG_CHAIN, health.state(R.get(0)));
+		assertEquals(0, count(0, "eth_blockNumber"));
 	}
 }

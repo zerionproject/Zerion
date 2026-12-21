@@ -134,13 +134,33 @@ public class EthNetworkSourceTest {
 
 	@Test
 	public void aSourceOnAnotherChainStopsEveryReadAndStaysStopped() {
-		b.chainId = 5;
+		String typed = "https://rpc.example.org/";
+		EthNetFake.Node other = new EthNetFake.Node();
+		other.chainId = 5;
+		net.on(typed, other);
+		cfg = cfg.withReadB(typed);
 		reason(EthSourceException.Reason.WRONG_CHAIN, source::head);
 		reason(EthSourceException.Reason.WRONG_CHAIN,
 				() -> source.balance(ME, BigInteger.TEN));
 		reason(EthSourceException.Reason.WRONG_CHAIN, source::chainId);
-		assertTrue(calls(EthEndpointConfig.defaultReads().get(2).url, "eth_chainId")
-				.isEmpty());
+		assertEquals(1, calls(typed, "eth_chainId").size());
+		assertTrue(calls(EthEndpointConfig.defaultReads().get(1).url,
+				"eth_chainId").isEmpty());
+		assertTrue(calls(EthEndpointConfig.defaultReads().get(2).url,
+				"eth_chainId").isEmpty());
+	}
+
+	@Test
+	public void aBuiltInSourceOnAnotherChainIsLeftOutAndReadsGoOn()
+			throws Exception {
+		b.chainId = 5;
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertEquals(BigInteger.ONE, source.chainId());
+		assertEquals(EthEndpointConfig.Health.State.WRONG_CHAIN,
+				health.state(cfg.readBEndpoint()));
+		assertTrue(calls(urlB(), "eth_blockNumber").isEmpty());
+		assertEquals(1, calls(EthEndpointConfig.defaultReads().get(2).url,
+				"eth_blockNumber").size());
 	}
 
 	@Test

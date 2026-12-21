@@ -5,6 +5,7 @@ import com.professor.zerion.android.vault.wallet.btc.StrictJson;
 import org.junit.Test;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -348,6 +349,48 @@ public class EthSendFailoverTest {
 		assertEquals(ACCEPTED, source.broadcast(signed).outcome);
 		assertEquals(urls(S.get(1)), sender.urls);
 		assertEquals(1, chainChecks(S.get(0)));
+	}
+
+	@Test
+	public void aBuiltInSendNodeOnAnotherChainIsSkippedAndTheNextGetsTheSameBytes()
+			throws Exception {
+		node(S.get(0).url).chainId = 5;
+		byte[] signed = signed();
+		EthChainSource.Broadcast b = source.broadcast(signed);
+		assertEquals(ACCEPTED, b.outcome);
+		assertArrayEquals(Keccak.hash(signed), b.echoedHash());
+		assertEquals(urls(S.get(1)), sender.urls);
+		sameBytesEverywhere(signed);
+		assertEquals(EthEndpointConfig.Health.State.WRONG_CHAIN,
+				health.state(S.get(0)));
+		node(S.get(0).url).chainId = 1;
+		clock.addAndGet(3_600_000);
+		sender.urls.clear();
+		assertEquals(S.get(1).url, source.sendEndpoint().url);
+		assertEquals(ACCEPTED, source.broadcast(signed).outcome);
+		assertEquals(urls(S.get(1)), sender.urls);
+		sameBytesEverywhere(signed);
+		assertEquals(1, chainChecks(S.get(0)));
+		assertEquals(BigInteger.valueOf(1000), source.head());
+	}
+
+	@Test
+	public void aBuiltInSendNodeOnAnotherChainThatIsAlsoAReadSourceDoesNotStopReads()
+			throws Exception {
+		assertEquals(S.get(3).url, R.get(2).url);
+		health.markUnreachable(S.get(0));
+		health.markUnreachable(S.get(1));
+		health.markUnreachable(S.get(2));
+		node(S.get(3).url).chainId = 5;
+		byte[] signed = signed();
+		assertEquals(ACCEPTED, source.broadcast(signed).outcome);
+		assertEquals(urls(S.get(0)), sender.urls);
+		sameBytesEverywhere(signed);
+		assertEquals(EthEndpointConfig.Health.State.WRONG_CHAIN,
+				health.state(R.get(2)));
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertFalse(urls(cfg.readPlan(health).sources.toArray(
+				new EthEndpoint[0])).contains(R.get(2).url));
 	}
 
 	@Test

@@ -393,6 +393,33 @@ public class EthSourcePoolTest {
 	}
 
 	@Test
+	public void aBuiltInSourceOnAnotherChainIsNotCountedAsAnsweringAndIsNotShown() {
+		for (EthEndpoint e : R) health.markOk(e);
+		for (EthEndpoint e : S) health.markOk(e);
+		assertEquals(7, EthSourcePool.status(cfg, health, NONE).answering);
+		health.markWrongChain(R.get(0));
+		health.markWrongChain(S.get(0));
+		EthNodeStatus s = EthSourcePool.status(cfg, health, NONE);
+		assertEquals(6, s.answering);
+		assertEquals(7, s.builtIn);
+		assertTrue(s.allChecked);
+		assertEquals(urls(R.get(1), R.get(2)), pair());
+		assertEquals(R.get(1).url, s.reads.get(0).endpoint.url);
+		assertEquals(R.get(2).url, s.reads.get(1).endpoint.url);
+		assertNotNull(s.send);
+		assertEquals(S.get(1).url, s.send.endpoint.url);
+		assertTrue(EthSourcePool.standbysDue(cfg, health,
+				cfg.readPlan(health)).isEmpty());
+		clock.addAndGet(3_600_000);
+		List<EthEndpoint> standbys = EthSourcePool.standbysDue(cfg, health,
+				cfg.readPlan(health));
+		assertEquals(urls(R.get(3), R.get(4)), urls(standbys));
+		assertFalse(urls(EthSourcePool.probesDue(cfg, health, NONE))
+				.contains(R.get(0).url));
+		assertEquals(6, EthSourcePool.status(cfg, health, NONE).answering);
+	}
+
+	@Test
 	public void theNodeScreenProbesEverySourceOnceAndLeavesRestingOnesAlone() {
 		health.markUnreachable(R.get(4));
 		health.markWrongChain(R.get(5));
