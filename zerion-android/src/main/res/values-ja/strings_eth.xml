@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">ウォレットの安全チェックに失敗したため、送金しません。</string>
 	<string name="eth_error_storage">この電話に保存できませんでした。</string>
 	<string name="eth_error_journal">このウォレットの送金記録を読み取れません。送金を一時停止しています。</string>
-	<string name="eth_error_sources">Ethereum ネットワークに接続できませんでした。Tor とノードの設定を確認してください。</string>
 	<string name="eth_error_disagree">2 つの読み取り用の情報源の内容が一致しません。何も送信されていません。しばらくしてからもう一度お試しください。</string>
 	<string name="eth_error_wrong_chain">ノードが違うネットワークにあります。ノードの設定を確認してください。</string>
 	<string name="eth_error_send_node">送金用ノードは使えません。違うネットワークにあるか、読み取り用の情報源と同じ運営者のものです。ノードの設定で変更してください。</string>

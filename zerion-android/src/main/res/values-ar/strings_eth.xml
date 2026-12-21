@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">فشلت المحفظة في فحص الأمان الذاتي ولن ترسل.</string>
 	<string name="eth_error_storage">تعذّر الحفظ على هذا الهاتف.</string>
 	<string name="eth_error_journal">لا يمكن قراءة سجل الإرسال لهذه المحفظة. الإرسال متوقف مؤقتًا.</string>
-	<string name="eth_error_sources">تعذّر الوصول إلى شبكة Ethereum. تحقّق من Tor ومن إعدادات العقد.</string>
 	<string name="eth_error_disagree">مصدرا القراءة غير متفقين. لم يُرسَل شيء. حاول مرة أخرى لاحقًا.</string>
 	<string name="eth_error_wrong_chain">إحدى العقد على شبكة خاطئة. تحقّق من إعدادات العقد.</string>
 	<string name="eth_error_send_node">لا يمكن استخدام عقدة الإرسال. إنها على شبكة خاطئة أو يشغّلها المشغّل نفسه الذي يشغّل أحد مصادر القراءة. غيّرها في إعدادات العقد.</string>

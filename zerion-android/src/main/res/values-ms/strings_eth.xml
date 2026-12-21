@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">Dompet gagal dalam semakan keselamatannya sendiri dan tidak akan menghantar.</string>
 	<string name="eth_error_storage">Tidak dapat menyimpan pada telefon ini.</string>
 	<string name="eth_error_journal">Rekod penghantaran dompet ini tidak dapat dibaca. Penghantaran dijeda.</string>
-	<string name="eth_error_sources">Tidak dapat mencapai rangkaian Ethereum. Semak Tor dan tetapan nod.</string>
 	<string name="eth_error_disagree">Dua sumber bacaan tidak sepadan. Tiada apa-apa yang dihantar. Cuba lagi nanti.</string>
 	<string name="eth_error_wrong_chain">Satu nod berada pada rangkaian yang salah. Semak tetapan nod.</string>
 	<string name="eth_error_send_node">Nod penghantaran tidak boleh digunakan. Ia berada pada rangkaian yang salah atau dikendalikan oleh pengendali yang sama dengan sumber bacaan. Tukarnya dalam tetapan nod.</string>

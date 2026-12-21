@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">钱包未通过自身的安全检查，因此不会发送。</string>
 	<string name="eth_error_storage">无法保存到此手机。</string>
 	<string name="eth_error_journal">无法读取此钱包的发送记录。发送已暂停。</string>
-	<string name="eth_error_sources">无法连接到以太坊网络。请检查 Tor 和节点设置。</string>
 	<string name="eth_error_disagree">两个读取来源的数据不一致。未发送任何内容。请稍后重试。</string>
 	<string name="eth_error_wrong_chain">某个节点所在的网络不符。请检查节点设置。</string>
 	<string name="eth_error_send_node">无法使用此发送节点。它所在的网络不符，或与某个读取来源由同一运营方运行。请在节点设置中更改。</string>

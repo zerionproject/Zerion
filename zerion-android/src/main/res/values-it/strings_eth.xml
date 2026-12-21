@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">Il portafoglio non ha superato il proprio controllo di sicurezza e non invierà.</string>
 	<string name="eth_error_storage">Impossibile salvare su questo telefono.</string>
 	<string name="eth_error_journal">Il registro degli invii di questo portafoglio non può essere letto. Gli invii sono in pausa.</string>
-	<string name="eth_error_sources">Impossibile raggiungere la rete Ethereum. Controlla Tor e le impostazioni dei nodi.</string>
 	<string name="eth_error_disagree">Le due fonti di lettura non concordano. Non è stato inviato nulla. Riprova più tardi.</string>
 	<string name="eth_error_wrong_chain">Un nodo è sulla rete sbagliata. Controlla le impostazioni dei nodi.</string>
 	<string name="eth_error_send_node">Il nodo di invio non può essere usato. È sulla rete sbagliata o è gestito dallo stesso operatore di una fonte di lettura. Cambialo nelle impostazioni dei nodi.</string>

@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">A pénztárca saját biztonsági ellenőrzése sikertelen volt, ezért nem küld.</string>
 	<string name="eth_error_storage">Nem sikerült menteni ezen a telefonon.</string>
 	<string name="eth_error_journal">A pénztárca küldési naplója nem olvasható. A küldés szünetel.</string>
-	<string name="eth_error_sources">Nem sikerült elérni az Ethereum-hálózatot. Ellenőrizze a Tor-t és a csomópont-beállításokat.</string>
 	<string name="eth_error_disagree">A két olvasási forrás nem egyezik. Semmi nem lett elküldve. Próbálja újra később.</string>
 	<string name="eth_error_wrong_chain">Egy csomópont rossz hálózaton van. Ellenőrizze a csomópont-beállításokat.</string>
 	<string name="eth_error_send_node">A küldési csomópont nem használható. Rossz hálózaton van, vagy ugyanaz üzemelteti, mint egy olvasási forrást. Módosítsa a csomópont-beállításokban.</string>

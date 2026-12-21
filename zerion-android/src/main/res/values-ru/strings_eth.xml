@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">Кошелёк не прошёл собственную проверку безопасности и не будет отправлять.</string>
 	<string name="eth_error_storage">Не удалось сохранить на этом телефоне.</string>
 	<string name="eth_error_journal">Не удаётся прочитать журнал отправок этого кошелька. Отправка приостановлена.</string>
-	<string name="eth_error_sources">Не удалось связаться с сетью Ethereum. Проверьте Tor и настройки узлов.</string>
 	<string name="eth_error_disagree">Два источника чтения не совпадают. Ничего не отправлено. Попробуйте позже.</string>
 	<string name="eth_error_wrong_chain">Узел находится в другой сети. Проверьте настройки узлов.</string>
 	<string name="eth_error_send_node">Узел для отправки нельзя использовать. Он в другой сети или принадлежит тому же оператору, что и источник чтения. Измените его в настройках узлов.</string>

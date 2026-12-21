@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">Plånboken klarade inte sin egen säkerhetskontroll och skickar inte.</string>
 	<string name="eth_error_storage">Det gick inte att spara på den här telefonen.</string>
 	<string name="eth_error_journal">Sändningsloggen för den här plånboken kan inte läsas. Sändning är pausad.</string>
-	<string name="eth_error_sources">Det gick inte att nå Ethereum-nätverket. Kontrollera Tor och nodinställningarna.</string>
 	<string name="eth_error_disagree">De två läskällorna stämmer inte överens. Inget skickades. Försök igen senare.</string>
 	<string name="eth_error_wrong_chain">En nod är på fel nätverk. Kontrollera nodinställningarna.</string>
 	<string name="eth_error_send_node">Sändningsnoden kan inte användas. Den är på fel nätverk eller drivs av samma operatör som en läskälla. Ändra den i nodinställningarna.</string>

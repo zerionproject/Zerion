@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">הארנק נכשל בבדיקת הבטיחות של עצמו ולא ישלח.</string>
 	<string name="eth_error_storage">לא ניתן היה לשמור בטלפון הזה.</string>
 	<string name="eth_error_journal">לא ניתן לקרוא את רישום השליחות של הארנק הזה. השליחה מושהית.</string>
-	<string name="eth_error_sources">לא ניתן היה להגיע לרשת Ethereum. יש לבדוק את Tor ואת הגדרות הצמתים.</string>
 	<string name="eth_error_disagree">שני מקורות הקריאה לא מסכימים. דבר לא נשלח. יש לנסות שוב מאוחר יותר.</string>
 	<string name="eth_error_wrong_chain">צומת נמצא ברשת שגויה. יש לבדוק את הגדרות הצמתים.</string>
 	<string name="eth_error_send_node">אי אפשר להשתמש בצומת השליחה. הוא ברשת שגויה או מופעל על ידי אותו מפעיל כמו מקור קריאה. יש לשנות אותו בהגדרות הצמתים.</string>

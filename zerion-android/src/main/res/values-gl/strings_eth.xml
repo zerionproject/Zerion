@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">A carteira non superou a súa propia comprobación de seguranza e non enviará nada.</string>
 	<string name="eth_error_storage">Non se puido gardar neste teléfono.</string>
 	<string name="eth_error_journal">Non se pode ler o rexistro de envíos desta carteira. Os envíos están en pausa.</string>
-	<string name="eth_error_sources">Non se puido contactar coa rede de Ethereum. Comproba Tor e os axustes dos nodos.</string>
 	<string name="eth_error_disagree">As dúas fontes de lectura non coinciden. Non se enviou nada. Téntao de novo máis tarde.</string>
 	<string name="eth_error_wrong_chain">Un nodo está na rede equivocada. Revisa os axustes dos nodos.</string>
 	<string name="eth_error_send_node">O nodo de envío non se pode usar. Está na rede equivocada ou xestionao o mesmo operador ca unha fonte de lectura. Cámbiao nos axustes dos nodos.</string>

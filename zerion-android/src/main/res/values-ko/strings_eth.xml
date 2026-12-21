@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">지갑이 자체 안전 확인을 통과하지 못해 보내지 않습니다.</string>
 	<string name="eth_error_storage">이 휴대폰에 저장하지 못했습니다.</string>
 	<string name="eth_error_journal">이 지갑의 전송 기록을 읽을 수 없습니다. 전송을 멈췄습니다.</string>
-	<string name="eth_error_sources">Ethereum 네트워크에 연결하지 못했습니다. Tor와 노드 설정을 확인하세요.</string>
 	<string name="eth_error_disagree">두 읽기 소스가 서로 맞지 않습니다. 아무것도 전송되지 않았습니다. 나중에 다시 시도하세요.</string>
 	<string name="eth_error_wrong_chain">노드가 잘못된 네트워크에 있습니다. 노드 설정을 확인하세요.</string>
 	<string name="eth_error_send_node">전송 노드를 쓸 수 없습니다. 잘못된 네트워크에 있거나 읽기 소스와 같은 운영자가 운영합니다. 노드 설정에서 바꾸세요.</string>

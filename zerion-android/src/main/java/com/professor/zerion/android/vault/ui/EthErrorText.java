@@ -47,7 +47,7 @@ final class EthErrorText {
 			case JOURNAL_UNREADABLE:
 				return R.string.eth_error_journal;
 			case SOURCES_UNAVAILABLE:
-				return R.string.eth_error_sources;
+				return R.string.eth_ux10_unreachable;
 			case SOURCES_DISAGREE:
 				return R.string.eth_error_disagree;
 			case WRONG_CHAIN:
@@ -189,6 +189,32 @@ final class EthErrorText {
 			default:
 				return R.string.eth_swap_error_unchecked_answer;
 		}
+	}
+
+	static boolean offersRetry(@StringRes int message) {
+		return message == R.string.eth_ux10_unreachable
+				|| message == R.string.eth_error_disagree
+				|| message == R.string.eth_error_generic
+				|| message == R.string.eth_error_review_again
+				|| message == R.string.eth_swap_error_network_unreachable
+				|| message == R.string.eth_swap_error_unchecked_answer
+				|| message == R.string.eth_swap_error_disagree
+				|| message == R.string.eth_swap_error_out_of_date
+				|| message == R.string.eth_swap_error_expired
+				|| message == R.string.eth_swap_error_not_moving
+				|| message == R.string.eth_swap_error_paused
+				|| message == R.string.eth_swap_error_vault;
+	}
+
+	static boolean offersNodes(@StringRes int message) {
+		return message == R.string.eth_ux10_unreachable
+				|| message == R.string.eth_error_wrong_chain
+				|| message == R.string.eth_error_send_node;
+	}
+
+	static boolean offersSwapSettings(@StringRes int message) {
+		return message == R.string.eth_swap_error_off
+				|| message == R.string.eth_swap_error_need_sources;
 	}
 
 	static boolean asksForConfirmation(EthWalletException.Reason reason) {

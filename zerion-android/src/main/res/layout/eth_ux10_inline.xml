@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/eth_ux10_inline"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical"
+	android:visibility="gone">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal">
+
+		<ProgressBar
+			android:id="@+id/eth_ux10_inline_spinner"
+			android:layout_width="14dp"
+			android:layout_height="14dp"
+			android:layout_marginEnd="8dp"
+			android:importantForAccessibility="no"
+			android:indeterminateTint="?attr/zerionColorOnSurfaceMuted"
+			android:visibility="gone" />
+
+		<TextView
+			android:id="@+id/eth_ux10_inline_text"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:accessibilityLiveRegion="polite"
+			android:textAlignment="viewStart"
+			android:textAppearance="@style/TextAppearance.Zerion.Caption"
+			android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+	</LinearLayout>
+
+	<LinearLayout
+		android:id="@+id/eth_ux10_inline_actions"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:baselineAligned="false"
+		android:orientation="horizontal"
+		android:visibility="gone">
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/eth_ux10_inline_retry"
+			style="@style/Zerion.Button.Text"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:gravity="start|center_vertical"
+			android:minHeight="48dp"
+			android:text="@string/try_again_button"
+			android:textAlignment="viewStart" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/eth_ux10_inline_link"
+			style="@style/Zerion.Button.Text"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:gravity="start|center_vertical"
+			android:minHeight="48dp"
+			android:textAlignment="viewStart" />
+
+	</LinearLayout>
+
+</LinearLayout>

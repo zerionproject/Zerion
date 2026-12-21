@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">ওয়ালেট নিজের নিরাপত্তা যাচাইয়ে ব্যর্থ হয়েছে এবং পাঠাবে না।</string>
 	<string name="eth_error_storage">এই ফোনে সংরক্ষণ করা যায়নি।</string>
 	<string name="eth_error_journal">এই ওয়ালেটের পাঠানোর রেকর্ড পড়া যাচ্ছে না। পাঠানো থামানো আছে।</string>
-	<string name="eth_error_sources">Ethereum নেটওয়ার্কে পৌঁছানো যায়নি। Tor এবং নোড সেটিংস দেখে নিন।</string>
 	<string name="eth_error_disagree">দুটি পড়ার উৎস একমত নয়। কিছুই পাঠানো হয়নি। পরে আবার চেষ্টা করুন।</string>
 	<string name="eth_error_wrong_chain">একটি নোড ভুল নেটওয়ার্কে আছে। নোড সেটিংস দেখে নিন।</string>
 	<string name="eth_error_send_node">পাঠানোর নোডটি ব্যবহার করা যাবে না। এটি ভুল নেটওয়ার্কে আছে বা একটি পড়ার উৎসের একই অপারেটর এটি চালায়। নোড সেটিংসে এটি বদলান।</string>

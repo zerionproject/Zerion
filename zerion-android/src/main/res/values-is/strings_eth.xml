@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">Veskið stóðst ekki eigin öryggisprófun og mun ekki senda.</string>
 	<string name="eth_error_storage">Ekki tókst að vista á þessum síma.</string>
 	<string name="eth_error_journal">Ekki er hægt að lesa sendingaskrá þessa veskis. Sendingar eru í bið.</string>
-	<string name="eth_error_sources">Ekki tókst að ná í Ethereum-netið. Athugaðu Tor og stillingar hnúta.</string>
 	<string name="eth_error_disagree">Lesheimildirnar tvær eru ekki sammála. Ekkert var sent. Reyndu aftur síðar.</string>
 	<string name="eth_error_wrong_chain">Hnútur er á röngu neti. Athugaðu stillingar hnúta.</string>
 	<string name="eth_error_send_node">Ekki er hægt að nota sendingarhnútinn. Hann er á röngu neti eða rekinn af sama aðila og lesheimild. Breyttu honum í stillingum hnúta.</string>

@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">La portafuèlha a pas capitat sa pròpria verificacion de seguretat e mandarà pas res.</string>
 	<string name="eth_error_storage">Impossible d’enregistrar sus aqueste telefòn.</string>
 	<string name="eth_error_journal">Lo registre dels mandadisses d’aquesta portafuèlha se pòt pas legir. Los mandadisses son en pausa.</string>
-	<string name="eth_error_sources">Impossible de jónher la ret Ethereum. Verificatz Tor e los paramètres dels nosses.</string>
 	<string name="eth_error_disagree">Las doas fonts de lectura son pas d’acòrdi. Res es pas estat mandat. Tornatz ensajar mai tard.</string>
 	<string name="eth_error_wrong_chain">Un nos es sus una marrida ret. Verificatz los paramètres dels nosses.</string>
 	<string name="eth_error_send_node">Lo nos de mandadís se pòt pas utilizar. Es sus una marrida ret o es gerit pel meteis operador qu’una font de lectura. Cambiatz-lo dins los paramètres dels nosses.</string>

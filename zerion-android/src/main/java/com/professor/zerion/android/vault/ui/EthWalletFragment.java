@@ -75,6 +75,7 @@ public class EthWalletFragment extends BaseFragment {
 	private Dialog sectionDialog;
 	@Nullable
 	private Dialog busyDialog;
+	private EthInline opening;
 	@Nullable
 	private WalletPasswordScreen changeScreen;
 	@Nullable
@@ -118,6 +119,7 @@ public class EthWalletFragment extends BaseFragment {
 		emptyView = v.findViewById(R.id.eth_wallet_empty);
 		lockedBanner = v.findViewById(R.id.eth_list_locked);
 		lockedBanner.setOnClickListener(x -> viewModel.refreshSection());
+		opening = EthInline.in(v);
 		v.findViewById(R.id.eth_list_back).setOnClickListener(
 				x -> showNextFragment(VaultDashboardFragment.newInstance()));
 		v.findViewById(R.id.eth_list_settings).setOnClickListener(
@@ -183,6 +185,15 @@ public class EthWalletFragment extends BaseFragment {
 		viewModel.getBusy().observe(getViewLifecycleOwner(), busy -> {
 			if (busy != null && busy) showBusy();
 			else dismissBusy();
+		});
+		viewModel.getOpening().observe(getViewLifecycleOwner(), on -> {
+			WalletPasswordScreen asking = openScreen;
+			boolean asked = asking != null && asking.isShowing();
+			if (on != null && on && !asked) {
+				opening.working(getString(R.string.eth_ux10_opening_wallet));
+			} else {
+				opening.hide();
+			}
 		});
 		viewModel.getError().observe(getViewLifecycleOwner(), ev -> {
 			Integer res = ev == null ? null : ev.getIfNotHandled();

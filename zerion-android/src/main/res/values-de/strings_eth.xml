@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">Die Wallet hat ihre eigene Sicherheitsprüfung nicht bestanden und sendet nicht.</string>
 	<string name="eth_error_storage">Konnte nicht auf diesem Telefon gespeichert werden.</string>
 	<string name="eth_error_journal">Das Zahlungsprotokoll dieser Wallet kann nicht gelesen werden. Das Senden ist pausiert.</string>
-	<string name="eth_error_sources">Das Ethereum-Netzwerk ist nicht erreichbar. Prüfe Tor und die Knoteneinstellungen.</string>
 	<string name="eth_error_disagree">Die beiden Lesequellen stimmen nicht überein. Es wurde nichts gesendet. Versuche es später erneut.</string>
 	<string name="eth_error_wrong_chain">Ein Knoten ist im falschen Netzwerk. Prüfe die Knoteneinstellungen.</string>
 	<string name="eth_error_send_node">Der Sendeknoten kann nicht verwendet werden. Er ist im falschen Netzwerk oder wird vom selben Betreiber wie eine Lesequelle betrieben. Ändere ihn in den Knoteneinstellungen.</string>

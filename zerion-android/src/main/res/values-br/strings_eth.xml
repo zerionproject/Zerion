@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">C\'hwitet eo gwiriadur surentez ar yalc\'h e-unan ha ne gaso ket.</string>
 	<string name="eth_error_storage">N\'eus ket bet gallet enrollañ war ar pellgomzer-mañ.</string>
 	<string name="eth_error_journal">Ne c\'haller ket lenn enrolladenn ar c\'hasadennoù evit ar yalc\'h-mañ. Ehanet eo ar c\'has.</string>
-	<string name="eth_error_sources">N\'eus ket bet gallet tizhout ar rouedad Ethereum. Gwiriit Tor hag arventennoù ar skoulmoù.</string>
 	<string name="eth_error_disagree">Ne glot ket an div vammenn lenn. N\'eus netra bet kaset. Klaskit en-dro diwezhatoc\'h.</string>
 	<string name="eth_error_wrong_chain">Emañ ur skoulm war ar rouedad fall. Gwiriit arventennoù ar skoulmoù.</string>
 	<string name="eth_error_send_node">Ne c\'haller ket implijout ar skoulm kas. War ar rouedad fall emañ, pe meret eo gant an hevelep oberataer hag ur vammenn lenn. Cheñchit anezhañ en arventennoù ar skoulmoù.</string>

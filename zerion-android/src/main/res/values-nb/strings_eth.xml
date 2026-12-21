@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">Lommeboken besto ikke sin egen sikkerhetskontroll og sender ikke.</string>
 	<string name="eth_error_storage">Kunne ikke lagre på denne telefonen.</string>
 	<string name="eth_error_journal">Sendingsloggen for denne lommeboken kan ikke leses. Sending er satt på pause.</string>
-	<string name="eth_error_sources">Kunne ikke nå Ethereum-nettverket. Sjekk Tor og nodeinnstillingene.</string>
 	<string name="eth_error_disagree">De to lesekildene er ikke enige. Ingenting ble sendt. Prøv igjen senere.</string>
 	<string name="eth_error_wrong_chain">En node er på feil nettverk. Sjekk nodeinnstillingene.</string>
 	<string name="eth_error_send_node">Sendenoden kan ikke brukes. Den er på feil nettverk eller drives av samme operatør som en lesekilde. Endre den i nodeinnstillingene.</string>

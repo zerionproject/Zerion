@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">La cartera nun pasó la so propia comprobación de seguridá y nun va unviar.</string>
 	<string name="eth_error_storage">Nun se pudo guardar nesti teléfonu.</string>
 	<string name="eth_error_journal">Nun se pue lleer el rexistru d\'unvios d\'esta cartera. Los unvios tán posaos.</string>
-	<string name="eth_error_sources">Nun se pudo llegar a la rede d\'Ethereum. Comprueba Tor y la configuración de los nodos.</string>
 	<string name="eth_error_disagree">Les dos fontes de llectura nun concuayen. Nun s\'unvió nada. Volvi tentalo más sero.</string>
 	<string name="eth_error_wrong_chain">Un nodu ta na rede incorreuta. Comprueba la configuración de los nodos.</string>
 	<string name="eth_error_send_node">Nun se pue usar el nodu d\'unviu. Ta na rede incorreuta o xestiónalu\'l mesmu operador qu\'una fonte de llectura. Camúdalu na configuración de los nodos.</string>

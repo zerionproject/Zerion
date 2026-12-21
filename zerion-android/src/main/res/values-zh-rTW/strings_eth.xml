@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">錢包未通過自身的安全檢查，不會進行傳送。</string>
 	<string name="eth_error_storage">無法儲存在此手機上。</string>
 	<string name="eth_error_journal">無法讀取這個錢包的傳送紀錄。傳送已暫停。</string>
-	<string name="eth_error_sources">無法連上 Ethereum 網路。請檢查 Tor 和節點設定。</string>
 	<string name="eth_error_disagree">兩個讀取來源的資料不一致。沒有傳送任何內容。請稍後再試。</string>
 	<string name="eth_error_wrong_chain">有節點位於錯誤的網路。請檢查節點設定。</string>
 	<string name="eth_error_send_node">無法使用這個傳送節點。它位於錯誤的網路，或與某個讀取來源由同一個營運者經營。請在節點設定中變更。</string>

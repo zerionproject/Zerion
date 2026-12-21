@@ -7,6 +7,8 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -82,6 +84,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 	public static final String TAG = "EthWalletDetailFragment";
 
 	static final String RATIO_CURRENCY = "USD";
+	static final long STATUS_TICK_MS = 30_000L;
 
 	private static final String ARG_ID = "walletId";
 	private static final String ARG_NAME = "walletName";
@@ -120,10 +123,39 @@ public class EthWalletDetailFragment extends BaseFragment {
 	@Nullable
 	private Dialog busyDialog;
 	@Nullable
+	private Dialog sendingDialog;
+	@Nullable
 	private VaultSecureScreen sendScreen;
 	@Nullable
 	private EthSendReviewDialog review;
 	private boolean reviewPending;
+	private boolean reviewFromForm;
+	@Nullable
+	private EthViewModel.Review.Kind reviewAwaited;
+	private boolean swapQuoteAwaited;
+	@Nullable
+	private Runnable replaceAgain;
+	@Nullable
+	private EthInline formInline;
+	@Nullable
+	private EthInline.Button reviewProgress;
+	private EthInline notice;
+	private Notice noticeFor = Notice.NONE;
+	private EthInline.Button sendProgress;
+	private EthInline.Button refreshProgress;
+	private View statusSpinner;
+	private View statusRetry;
+	private EthRefresh.Status refreshState = EthRefresh.Status.IDLE;
+	private final Handler ticker = new Handler(Looper.getMainLooper());
+	private final Runnable tick = new Runnable() {
+		@Override
+		public void run() {
+			renderStatus(viewModel.getBalances().getValue());
+			ticker.postDelayed(this, STATUS_TICK_MS);
+		}
+	};
+
+	enum Notice { NONE, SENDER, REPLACE, DELETE, ERROR }
 	@Nullable
 	private String formPasted;
 	@Nullable
@@ -156,9 +188,9 @@ public class EthWalletDetailFragment extends BaseFragment {
 			new EthSwapHistory.Asked();
 	private boolean swapQuotePending;
 	private boolean swapSavePending;
+	private boolean unconfirmedShown;
 	@Nullable
 	private EthViewModel.Fiat fiat;
-	private boolean updating;
 	@VisibleForTesting
 	java.util.function.LongSupplier clock = System::currentTimeMillis;
 	private final android.view.ViewTreeObserver.OnWindowFocusChangeListener
@@ -264,8 +296,16 @@ public class EthWalletDetailFragment extends BaseFragment {
 				x -> showSettings());
 		v.findViewById(R.id.eth_btn_receive).setOnClickListener(
 				x -> askReceive());
-		v.findViewById(R.id.eth_btn_send).setOnClickListener(
-				x -> viewModel.checkSender(walletId));
+		statusSpinner = v.findViewById(R.id.eth_ux10_status_spinner);
+		statusRetry = v.findViewById(R.id.eth_ux10_status_retry);
+		statusRetry.setOnClickListener(x -> viewModel.refresh(walletId));
+		notice = EthInline.in(v);
+		noticeFor = Notice.NONE;
+		sendProgress = new EthInline.Button(v.findViewById(R.id.eth_btn_send));
+		refreshProgress = new EthInline.Button(
+				v.findViewById(R.id.eth_btn_refresh));
+		refreshState = EthRefresh.Status.IDLE;
+		v.findViewById(R.id.eth_btn_send).setOnClickListener(x -> askSend());
 		v.findViewById(R.id.eth_btn_refresh).setOnClickListener(
 				x -> viewModel.refresh(walletId));
 		v.findViewById(R.id.eth_btn_swap).setOnClickListener(
@@ -295,6 +335,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 			root.getViewTreeObserver().addOnWindowFocusChangeListener(
 					focusListener);
 		}
+		ticker.removeCallbacks(tick);
+		ticker.postDelayed(tick, STATUS_TICK_MS);
 	}
 
 	@Override
@@ -304,6 +346,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 			root.getViewTreeObserver().removeOnWindowFocusChangeListener(
 					focusListener);
 		}
+		ticker.removeCallbacks(tick);
 		viewModel.stopPolling();
 		closeReview();
 		closeSwapReview();
@@ -316,13 +359,16 @@ public class EthWalletDetailFragment extends BaseFragment {
 		if (!leaving && !requireActivity().isChangingConfigurations()) {
 			closeWallet();
 		}
+		ticker.removeCallbacks(tick);
 		dismissBusy();
+		dismissSending();
 		closeAll();
 	}
 
 	private void closeAll() {
 		viewGeneration++;
 		closeReview();
+		dropFormReview();
 		for (Dialog d : new ArrayList<>(trackedDialogs)) {
 			try {
 				if (d.isShowing()) d.dismiss();
@@ -332,6 +378,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 		trackedDialogs.clear();
 		txScreens.forget();
 		sendScreen = null;
+		formInline = null;
+		reviewProgress = null;
+		replaceAgain = null;
+		reviewAwaited = null;
+		swapQuoteAwaited = false;
 		sendAmount = null;
 		formPasted = null;
 		reviewPasted = null;
@@ -461,21 +512,37 @@ public class EthWalletDetailFragment extends BaseFragment {
 			EthSwapScreens.Form form = swapForm;
 			if (form != null) form.maxResult(m.request, m.amount, m.message);
 		});
-		viewModel.getUpdating().observe(getViewLifecycleOwner(), u -> {
-			updating = u != null && u;
-			renderBalances(viewModel.getBalances().getValue());
+		viewModel.getRefreshStatus().observe(getViewLifecycleOwner(), r -> {
+			refreshState = r == null ? EthRefresh.Status.IDLE : r;
+			renderStatus(viewModel.getBalances().getValue());
 		});
+		viewModel.getSender().observe(getViewLifecycleOwner(),
+				this::renderSender);
+		viewModel.getReview().observe(getViewLifecycleOwner(),
+				this::renderReview);
+		viewModel.getDeleteChecking().observe(getViewLifecycleOwner(), w -> {
+			if (w != null && w.pending && w.walletId.equals(walletId)) {
+				noticeFor = Notice.DELETE;
+				notice.working(getString(R.string.eth_ux10_checking_wallet));
+			} else if (noticeFor == Notice.DELETE) {
+				clearNotice();
+			}
+		});
+		viewModel.getSending().observe(getViewLifecycleOwner(),
+				x -> updateSending());
+		swapModel.getSending().observe(getViewLifecycleOwner(),
+				x -> updateSending());
+		swapModel.getQuoting().observe(getViewLifecycleOwner(),
+				this::renderQuoting);
 		viewModel.getHistory().observe(getViewLifecycleOwner(),
 				this::renderHistory);
 		viewModel.getTxDates().observe(getViewLifecycleOwner(),
 				d -> refreshTxScreen());
 		viewModel.getBusy().observe(getViewLifecycleOwner(), busy -> updateBusy());
-		swapModel.getBusy().observe(getViewLifecycleOwner(), busy -> updateBusy());
 		observeSwaps();
 		viewModel.getError().observe(getViewLifecycleOwner(), ev -> {
 			Integer res = ev == null ? null : ev.getIfNotHandled();
 			if (res == null) return;
-			reviewPending = false;
 			if (res == R.string.eth_error_wrong_password) {
 				String named = secretAsk.wrong(requireContext(),
 						WalletCoin.ETH, viewModel.credentialIsPin(),
@@ -499,11 +566,16 @@ public class EthWalletDetailFragment extends BaseFragment {
 			EthViewModel.Confirm c = ev == null ? null : ev.getIfNotHandled();
 			if (c == null) return;
 			reviewPending = false;
-			askConfirmation(c);
+			boolean awaited = reviewAwaited != null;
+			reviewAwaited = null;
+			if (awaited) askConfirmation(c);
 		});
 		viewModel.getPlan().observe(getViewLifecycleOwner(), ev -> {
 			EthSendPlan p = ev == null ? null : ev.getIfNotHandled();
-			if (p != null) showReview(p);
+			if (p == null) return;
+			boolean awaited = reviewAwaited != null;
+			reviewAwaited = null;
+			if (awaited) showReview(p);
 		});
 		viewModel.getSent().observe(getViewLifecycleOwner(), ev -> {
 			EthViewModel.Sent s = ev == null ? null : ev.getIfNotHandled();
@@ -557,9 +629,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 		viewModel.getSenderChecked().observe(getViewLifecycleOwner(), ev -> {
 			Boolean distinct = ev == null ? null : ev.getIfNotHandled();
-			if (distinct == null) return;
-			if (distinct) showSendForm();
-			else showError(R.string.eth_error_send_node);
+			if (distinct != null && distinct) showSendForm();
 		});
 		viewModel.getNodeConfig().observe(getViewLifecycleOwner(), cfg -> {
 			if (cfg == null || !nodesRequested) return;
@@ -571,9 +641,191 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	private void updateBusy() {
 		Boolean a = viewModel.getBusy().getValue();
-		Boolean b = swapModel.getBusy().getValue();
-		if ((a != null && a) || (b != null && b)) showBusy();
+		if (a != null && a) showBusy();
 		else dismissBusy();
+	}
+
+	private void updateSending() {
+		Boolean a = viewModel.getSending().getValue();
+		Boolean b = swapModel.getSending().getValue();
+		if ((a != null && a) || (b != null && b)) showSending();
+		else dismissSending();
+	}
+
+	private void showSending() {
+		if (!isAdded()) return;
+		if (sendingDialog != null && sendingDialog.isShowing()) return;
+		VaultSecureScreen screen = VaultSecureScreen.open(requireContext(),
+				R.layout.vt_screen_send_progress);
+		((TextView) screen.find(R.id.vt_progress_label)).setText(
+				R.string.uw_btc_signing);
+		screen.dialog.setCancelable(false);
+		sendingDialog = screen.dialog;
+		screen.dialog.show();
+	}
+
+	private void dismissSending() {
+		Dialog d = sendingDialog;
+		sendingDialog = null;
+		if (d != null && d.isShowing()) d.dismiss();
+	}
+
+	private void askSend() {
+		if (!walletOpen()) {
+			leave();
+			return;
+		}
+		if (sendProgress.running()) return;
+		clearNotice();
+		sendProgress.start(getString(R.string.eth_ux10_checking_nodes), null,
+				true);
+		viewModel.checkSender(walletId);
+	}
+
+	private void clearNotice() {
+		noticeFor = Notice.NONE;
+		notice.hide();
+	}
+
+	private void failNotice(Notice kind, @StringRes int message,
+			@Nullable Runnable again) {
+		noticeFor = kind;
+		boolean swaps = EthErrorText.offersSwapSettings(message);
+		boolean nodes = EthErrorText.offersNodes(message);
+		notice.failed(getString(message),
+				EthErrorText.offersRetry(message) ? again : null,
+				swaps ? getString(R.string.eth_swap_settings)
+						: nodes ? getString(R.string.eth_nodes_title) : null,
+				swaps ? this::requestSwapSettings
+						: nodes ? this::openNodeSettings : null);
+	}
+
+	@VisibleForTesting
+	void renderSender(@Nullable EthViewModel.Work w) {
+		if (!isAdded()) return;
+		boolean mine = w != null && w.walletId.equals(walletId);
+		if (mine && w.pending) {
+			sendProgress.start(getString(R.string.eth_ux10_checking_nodes),
+					null, true);
+			return;
+		}
+		sendProgress.stop();
+		if (mine && w.error != 0) {
+			failNotice(Notice.SENDER, w.error, this::askSend);
+		} else if (noticeFor == Notice.SENDER) {
+			clearNotice();
+		}
+	}
+
+	@VisibleForTesting
+	void renderReview(@Nullable EthViewModel.Review r) {
+		if (!isAdded()) return;
+		boolean mine = r != null && r.walletId.equals(walletId);
+		boolean pending = mine && r.pending;
+		boolean form = mine && r.kind == EthViewModel.Review.Kind.SEND;
+		reviewPending = pending;
+		EthInline.Button button = reviewProgress;
+		EthInline inline = formInline;
+		if (button != null) {
+			if (pending && form) {
+				button.start(getString(R.string.eth_ux10_checking_network),
+						null, true);
+			} else {
+				button.stop();
+			}
+		}
+		if (pending) {
+			if (form) {
+				if (inline != null) inline.hide();
+			} else {
+				noticeFor = Notice.REPLACE;
+				notice.working(getString(R.string.eth_ux10_checking_network));
+			}
+			return;
+		}
+		reviewFromForm = false;
+		if (!mine || r.error == 0) {
+			if (noticeFor == Notice.REPLACE) clearNotice();
+			return;
+		}
+		if (form) {
+			if (inline == null) return;
+			MaterialButton primary = sendScreen == null ? null
+					: sendScreen.find(R.id.vt_frame_primary);
+			boolean nodes = EthErrorText.offersNodes(r.error);
+			inline.failed(getString(r.error),
+					EthErrorText.offersRetry(r.error) && primary != null
+							? primary::performClick : null,
+					nodes ? getString(R.string.eth_nodes_title) : null,
+					nodes ? this::openNodeSettings : null);
+			return;
+		}
+		failNotice(Notice.REPLACE, r.error, replaceAgain);
+	}
+
+	private void dropFormReview() {
+		EthInline inline = formInline;
+		if (inline != null) inline.hide();
+		EthInline.Button button = reviewProgress;
+		if (button != null) button.stop();
+		if (reviewAwaited == EthViewModel.Review.Kind.SEND) {
+			reviewAwaited = null;
+		}
+		EthViewModel.Review r = viewModel.getReview().getValue();
+		boolean shown = r != null
+				&& r.kind == EthViewModel.Review.Kind.SEND;
+		if (!reviewFromForm && !shown) return;
+		reviewFromForm = false;
+		reviewPending = false;
+		viewModel.dropReview();
+	}
+
+	private void startSwapWait() {
+		swapQuotePending = true;
+		swapQuoteAwaited = true;
+		EthSwapScreens.Form form = swapForm;
+		if (form != null) {
+			form.quoting(getString(R.string.eth_ux10_swap_checking));
+		}
+	}
+
+	private void endSwapWait() {
+		swapQuotePending = false;
+		EthSwapScreens.Form form = swapForm;
+		if (form != null && form.quoteRunning()) form.quoteIdle();
+	}
+
+	private void dropSwapQuote() {
+		boolean waiting = swapQuotePending || bitcoinPending != null;
+		bitcoinPending = null;
+		swapQuotePending = false;
+		swapQuoteAwaited = false;
+		if (waiting || swapModel.getQuoting().getValue() != null) {
+			swapModel.dropQuote();
+		}
+	}
+
+	@VisibleForTesting
+	void renderQuoting(@Nullable EthSwapViewModel.Quote q) {
+		if (!isAdded()) return;
+		if (q == null && bitcoinPending != null) return;
+		swapQuotePending = q != null && q.pending;
+		EthSwapScreens.Form form = swapForm;
+		if (form == null) return;
+		if (q == null) {
+			form.quoteIdle();
+		} else if (q.pending) {
+			form.quoting(getString(R.string.eth_ux10_swap_checking));
+		} else {
+			boolean swaps = EthErrorText.offersSwapSettings(q.error);
+			boolean nodes = EthErrorText.offersNodes(q.error);
+			form.quoteFailed(getString(q.error),
+					EthErrorText.offersRetry(q.error),
+					swaps ? getString(R.string.eth_swap_settings)
+							: nodes ? getString(R.string.eth_nodes_title) : null,
+					swaps ? this::requestSwapSettings
+							: nodes ? this::openNodeSettings : null);
+		}
 	}
 
 	private void observeSwaps() {
@@ -596,7 +848,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 		swapModel.getError().observe(getViewLifecycleOwner(), ev -> {
 			Integer res = ev == null ? null : ev.getIfNotHandled();
 			if (res == null) return;
-			swapQuotePending = false;
+			EthSwapViewModel.Quote asked = swapModel.getQuoting().getValue();
+			if (asked == null || !asked.pending) endSwapWait();
 			swapFormRequested = false;
 			swapSettingsRequested = false;
 			swapSavePending = false;
@@ -659,6 +912,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 			}
 			List<SwapJournal.Record> list = answer.list;
 			if (list == null) {
+				EthSwapHistory.Screen shown = swapHistory;
+				if (shown != null && shown.dialog.isShowing()) {
+					shown.failed(EthSwapHistory.unreadText(answer.error, false));
+					return;
+				}
 				showError(EthSwapHistory.unreadText(answer.error, false));
 				return;
 			}
@@ -689,6 +947,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 			toast(getString(R.string.eth_review_busy));
 			return;
 		}
+		clearNotice();
 		swapFormRequested = true;
 		viewModel.loadWallets();
 		vaultModel.loadSwapBtcWallets();
@@ -737,7 +996,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 							askBitcoinDestination(request);
 							return;
 						}
-						swapQuotePending = true;
+						startSwapWait();
 						swapModel.quote(request);
 					}
 
@@ -794,10 +1053,16 @@ public class EthWalletDetailFragment extends BaseFragment {
 				? viewModel.max(walletId, null, true, true)
 				: EthSwapScreens.NO_REQUEST);
 		swapForm = screen;
+		screen.onEdited(() -> {
+			if (swapForm == screen) dropSwapQuote();
+		});
 		screen.dialog.setOnDismissListener(d -> {
 			screen.forget();
 			swapModel.dropPreviews();
-			if (swapForm == screen) swapForm = null;
+			if (swapForm == screen) {
+				dropSwapQuote();
+				swapForm = null;
+			}
 		});
 		track(screen.dialog).show();
 		screen.asked(swapModel.loadDestinations(walletId));
@@ -851,7 +1116,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		String id = target.id;
 		bitcoinPending = request;
 		if (!target.hasPassword) {
-			swapQuotePending = true;
+			startSwapWait();
 			vaultModel.bitcoinSwapDestination(id, null);
 			return;
 		}
@@ -861,7 +1126,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 						Arrays.fill(password, '\0');
 						return;
 					}
-					swapQuotePending = true;
+					startSwapWait();
 					vaultModel.bitcoinSwapDestination(id, password);
 				}).dialog;
 		track(prompt).show();
@@ -873,7 +1138,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		if (request == null || !request.toWalletId.equals(d.walletId)) return;
 		String address = d.address;
 		if (address == null || d.error != null) {
-			swapQuotePending = false;
+			endSwapWait();
 			String name = null;
 			for (EthViewModel.WalletItem w : bitcoinWallets) {
 				if (w.id.equals(d.walletId)) name = w.name;
@@ -883,7 +1148,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 			return;
 		}
 		if (!walletOpen() || swapForm == null || !swapForm.dialog.isShowing()) {
-			swapQuotePending = false;
+			endSwapWait();
 			return;
 		}
 		bitcoinDestinationWallet = d.walletId;
@@ -908,7 +1173,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	private void showSwapReview(ThorSwapService.Review r) {
 		swapQuotePending = false;
-		if (!walletOpen() || swapForm == null || !swapForm.dialog.isShowing()
+		boolean awaited = swapQuoteAwaited;
+		swapQuoteAwaited = false;
+		if (!awaited || !walletOpen() || swapForm == null
+				|| !swapForm.dialog.isShowing()
 				|| (swapReview != null && swapReview.isOpen())
 				|| !r.swap.fromWalletId.equals(walletId)) {
 			swapModel.discard();
@@ -943,7 +1211,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 							bitcoinDestinationIndex = -1;
 						}
 						swapConfirmed = r;
-						swapModel.confirm(r, credential, walletPassword);
+						clearNotice();
+						if (swapModel.confirm(r, credential, walletPassword)) {
+							showSending();
+						}
 					}
 
 					@Override
@@ -971,6 +1242,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 				records, new EthSwapHistory.Host() {
 					@Override
 					public void refresh() {
+						EthSwapHistory.Screen open = swapHistory;
+						if (walletOpen() && open != null) open.checking();
 						if (walletOpen()) {
 							swapHistoryAsked.ask(
 									swapModel.refreshStatus(walletId));
@@ -993,25 +1266,9 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	private void showError(@StringRes int res) {
 		if (!isAdded()) return;
-		if (res == R.string.eth_error_send_node
-				|| res == R.string.eth_error_wrong_chain
-				|| res == R.string.eth_error_sources) {
-			track(new SecureAlertDialogBuilder(requireContext())
-					.setMessage(res)
-					.setPositiveButton(R.string.eth_nodes_title,
-							(d, w) -> openNodeSettings())
-					.setNegativeButton(android.R.string.cancel, null)
-					.create()).show();
-			return;
-		}
-		if (res == R.string.eth_swap_error_off
-				|| res == R.string.eth_swap_error_need_sources) {
-			track(new SecureAlertDialogBuilder(requireContext())
-					.setMessage(res)
-					.setPositiveButton(R.string.eth_swap_settings,
-							(d, w) -> requestSwapSettings())
-					.setNegativeButton(android.R.string.cancel, null)
-					.create()).show();
+		if (EthErrorText.offersNodes(res)
+				|| EthErrorText.offersSwapSettings(res)) {
+			failNotice(Notice.ERROR, res, null);
 			return;
 		}
 		toast(getString(res));
@@ -1074,9 +1331,30 @@ public class EthWalletDetailFragment extends BaseFragment {
 					+ (confirmed ? "" : ", " + note));
 			balanceRows.addView(row);
 		}
-		balanceStatus.setText(statusText(requireContext(), b, anyUnconfirmed,
-				updating, clock.getAsLong()));
+		unconfirmedShown = anyUnconfirmed;
+		renderStatus(b);
 		gasNote.setVisibility(needsGas(b) ? View.VISIBLE : View.GONE);
+	}
+
+	@VisibleForTesting
+	void renderStatus(@Nullable EthBalances b) {
+		if (!isAdded() || getView() == null || drawsNothing()) return;
+		EthRefresh.Status state = refreshState;
+		String text = statusText(requireContext(), b, unconfirmedShown,
+				state.updating, state.failed, clock.getAsLong());
+		if (!text.contentEquals(balanceStatus.getText())) {
+			balanceStatus.setText(text);
+		}
+		statusSpinner.setVisibility(state.updating ? View.VISIBLE : View.GONE);
+		statusRetry.setVisibility(state.failed ? View.VISIBLE : View.GONE);
+		if (state.updating) {
+			if (!refreshProgress.running()) {
+				refreshProgress.start(null,
+						getString(R.string.eth_ux10_refresh_running), false);
+			}
+		} else {
+			refreshProgress.stop();
+		}
 	}
 
 	static boolean lastKnown(@Nullable EthBalances b) {
@@ -1109,15 +1387,28 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	static String statusText(Context ctx, @Nullable EthBalances b,
 			boolean anyUnconfirmed, boolean updating, long now) {
+		return statusText(ctx, b, anyUnconfirmed, updating, false, now);
+	}
+
+	static String statusText(Context ctx, @Nullable EthBalances b,
+			boolean anyUnconfirmed, boolean updating, boolean failed,
+			long now) {
 		if (b == null || b.isEmpty()) {
-			return ctx.getString(updating ? R.string.eth_wux_not_read_updating
+			if (updating) {
+				return ctx.getString(R.string.eth_wux_not_read_updating);
+			}
+			return ctx.getString(failed
+					? R.string.eth_ux10_status_unread_failed
 					: R.string.eth_balance_unknown);
 		}
 		if (lastKnown(b)) {
 			String seen = VaultHomeWallets.seenText(ctx.getResources(),
 					b.oldestAt(), now);
-			return ctx.getString(updating
-					? R.string.eth_wux_last_known_updating
+			if (updating) {
+				return ctx.getString(R.string.eth_wux_last_known_updating,
+						seen);
+			}
+			return ctx.getString(failed ? R.string.eth_ux10_status_failed
 					: R.string.eth_wux_last_known_idle, seen);
 		}
 		return ctx.getString(anyUnconfirmed ? R.string.eth_balance_unconfirmed
@@ -1240,18 +1531,16 @@ public class EthWalletDetailFragment extends BaseFragment {
 						EthTxViews.act(action, shown, new EthTxViews.Replacer() {
 							@Override
 							public void speedUp(byte[] hash) {
-								if (reviewBusy()) return;
-								reviewPending = true;
-								reviewPasted = null;
-								viewModel.prepareSpeedUp(walletId, hash);
+								replace(() -> {
+									viewModel.prepareSpeedUp(walletId, hash);
+								});
 							}
 
 							@Override
 							public void cancel(byte[] hash) {
-								if (reviewBusy()) return;
-								reviewPending = true;
-								reviewPasted = null;
-								viewModel.prepareCancel(walletId, hash);
+								replace(() -> {
+									viewModel.prepareCancel(walletId, hash);
+								});
 							}
 						});
 					}
@@ -1259,6 +1548,22 @@ public class EthWalletDetailFragment extends BaseFragment {
 		txScreens.showDetails(screen);
 		screen.whenClosed(() -> trackedDialogs.remove(screen.dialog));
 		track(screen.dialog).show();
+	}
+
+	private void replace(Runnable ask) {
+		if (!walletOpen()) {
+			leave();
+			return;
+		}
+		if (reviewBusy()) return;
+		reviewPending = true;
+		reviewFromForm = false;
+		reviewAwaited = EthViewModel.Review.Kind.SPEED_UP;
+		reviewPasted = null;
+		replaceAgain = () -> replace(ask);
+		noticeFor = Notice.REPLACE;
+		notice.working(getString(R.string.eth_ux10_checking_network));
+		ask.run();
 	}
 
 	private void askReceive() {
@@ -1389,6 +1694,38 @@ public class EthWalletDetailFragment extends BaseFragment {
 		secondary.setOnClickListener(x -> screen.dialog.dismiss());
 		screen.find(R.id.vt_frame_back).setOnClickListener(
 				x -> screen.dialog.dismiss());
+		EthInline.Button progress = new EthInline.Button(primary);
+		EthInline inline = EthInline.below(primary, dp(20));
+		reviewProgress = progress;
+		formInline = inline;
+		Runnable edited = () -> {
+			if (sendScreen == screen) dropFormReview();
+		};
+		android.text.TextWatcher watcher = new android.text.TextWatcher() {
+			@Override
+			public void beforeTextChanged(CharSequence t, int start,
+					int count, int after) {
+			}
+
+			@Override
+			public void onTextChanged(CharSequence t, int start, int before,
+					int count) {
+			}
+
+			@Override
+			public void afterTextChanged(android.text.Editable t) {
+				edited.run();
+			}
+		};
+		address.addTextChangedListener(watcher);
+		((EditText) form.findViewById(R.id.eth_send_amount))
+				.addTextChangedListener(watcher);
+		assets.addOnButtonCheckedListener((g, id, checked) -> {
+			if (checked) edited.run();
+		});
+		speed.addOnButtonCheckedListener((g, id, checked) -> {
+			if (checked) edited.run();
+		});
 		primary.setOnClickListener(x -> {
 			WalletBalanceCache.Asset a = assetFor(assets.getCheckedButtonId());
 			String to = address.getText() == null ? ""
@@ -1407,8 +1744,13 @@ public class EthWalletDetailFragment extends BaseFragment {
 			if (formPasted != null && !formPasted.equals(to)) formPasted = null;
 			if (reviewBusy()) return;
 			reviewPending = true;
+			reviewFromForm = true;
+			reviewAwaited = EthViewModel.Review.Kind.SEND;
 			reviewPasted = formPasted;
 			reviewFiat = amountRow.fiatLine();
+			inline.hide();
+			progress.start(getString(R.string.eth_ux10_checking_network), null,
+					true);
 			viewModel.prepare(walletId, new EthWallet.SendRequest(a, to, value,
 					false, false, null,
 					speed.getCheckedButtonId() == R.id.eth_speed_fast),
@@ -1416,7 +1758,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 		});
 		screen.dialog.setOnDismissListener(d -> {
 			if (sendScreen == screen) {
+				dropFormReview();
 				sendScreen = null;
+				formInline = null;
+				reviewProgress = null;
 				sendAmount = null;
 				formPasted = null;
 				reviewPasted = null;
@@ -1487,6 +1832,15 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private void prepareAgain(EthViewModel.Confirm c, @Nullable String retyped) {
 		if (reviewBusy()) return;
 		reviewPending = true;
+		reviewFromForm = true;
+		reviewAwaited = EthViewModel.Review.Kind.SEND;
+		EthInline inline = formInline;
+		if (inline != null) inline.hide();
+		EthInline.Button progress = reviewProgress;
+		if (progress != null) {
+			progress.start(getString(R.string.eth_ux10_checking_network), null,
+					true);
+		}
 		viewModel.prepare(walletId, confirmed(c.request, c.reason, retyped),
 				RATIO_CURRENCY);
 	}
@@ -1535,8 +1889,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 						if (sendScreen != null) sendScreen.dialog.dismiss();
 						secretAsk.both(walletPassword == null ? null
 								: walletName);
-						viewModel.authorizeAndSend(plan, credential,
-								walletPassword);
+						clearNotice();
+						if (viewModel.authorizeAndSend(plan, credential,
+								walletPassword)) {
+							showSending();
+						}
 					}
 
 					@Override

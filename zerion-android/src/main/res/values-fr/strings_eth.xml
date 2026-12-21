@@ -183,7 +183,6 @@
 	<string name="eth_error_self_check">Le portefeuille a échoué à son propre contrôle de sécurité et n\'enverra rien.</string>
 	<string name="eth_error_storage">Impossible d\'enregistrer sur ce téléphone.</string>
 	<string name="eth_error_journal">Le registre d\'envois de ce portefeuille ne peut pas être lu. Les envois sont en pause.</string>
-	<string name="eth_error_sources">Impossible de joindre le réseau Ethereum. Vérifiez Tor et les paramètres des nœuds.</string>
 	<string name="eth_error_disagree">Les deux sources de lecture ne concordent pas. Rien n\'a été envoyé. Réessayez plus tard.</string>
 	<string name="eth_error_wrong_chain">Un nœud est sur le mauvais réseau. Vérifiez les paramètres des nœuds.</string>
 	<string name="eth_error_send_node">Le nœud d\'envoi ne peut pas être utilisé. Il est sur le mauvais réseau ou géré par le même opérateur qu\'une source de lecture. Changez-le dans les paramètres des nœuds.</string>
