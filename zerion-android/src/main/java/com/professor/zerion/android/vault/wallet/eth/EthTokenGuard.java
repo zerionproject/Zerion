@@ -63,6 +63,28 @@ public final class EthTokenGuard {
 				: Erc20Calls.isBlacklisted(who);
 	}
 
+	static List<byte[]> calls(EthTokens.Token token, EthAddress own,
+			@Nullable EthAddress counterparty) {
+		Set<Rule> rules = rules(token);
+		List<byte[]> out = new ArrayList<>();
+		if (rules.contains(Rule.NOT_REPLACED)) {
+			out.add(Erc20Calls.deprecated());
+			out.add(Erc20Calls.upgradedAddress());
+		}
+		if (rules.contains(Rule.NO_TRANSFER_FEE)) {
+			out.add(Erc20Calls.basisPointsRate());
+			out.add(Erc20Calls.maximumFee());
+		}
+		if (rules.contains(Rule.NOT_PAUSED)) out.add(Erc20Calls.paused());
+		if (rules.contains(Rule.NOT_BLOCKED)) {
+			out.add(blockedCall(token, own));
+			if (counterparty != null) {
+				out.add(blockedCall(token, counterparty));
+			}
+		}
+		return out;
+	}
+
 	public static Verdict check(EthChainSource source, EthTokens.Token token,
 			EthAddress own, @Nullable EthAddress counterparty) {
 		Set<Rule> rules = rules(token);

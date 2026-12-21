@@ -107,4 +107,9 @@ final class EthPinnedHead implements EthChainSource {
 	public List<Answer> readAll(List<Query> queries) {
 		return source.readAll(queries);
 	}
+
+	@Override
+	public void together(List<Runnable> questions) {
+		source.together(questions);
+	}
 }

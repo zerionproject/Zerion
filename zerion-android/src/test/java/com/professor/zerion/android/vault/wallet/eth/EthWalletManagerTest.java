@@ -25,7 +25,9 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
 import javax.annotation.Nullable;
 
@@ -1836,5 +1838,219 @@ public class EthWalletManagerTest {
 		reason(EthWalletException.Reason.SESSION_INVALIDATED,
 				() -> manager.checkedAddress(plain, pw));
 		assertArrayEquals(new char[pw.length], pw);
+	}
+
+	private static final class Ended extends Seen {
+
+		final List<EthWalletManager.Outcome> outcomes = new ArrayList<>();
+		final List<Long> verifiedAt = new ArrayList<>();
+		@Nullable
+		Runnable atStart;
+		@Nullable
+		Runnable atFirstPublish;
+
+		@Override
+		public void onPolled(String walletId, EthBalances b) {
+			super.onPolled(walletId, b);
+			Runnable r = atFirstPublish;
+			atFirstPublish = null;
+			if (r != null) r.run();
+		}
+
+		@Override
+		public void onRefreshing(String walletId, boolean active) {
+			super.onRefreshing(walletId, active);
+			Runnable r = active ? atStart : null;
+			if (r != null) {
+				atStart = null;
+				r.run();
+			}
+		}
+
+		@Override
+		public void onCycleEnded(String walletId,
+				EthWalletManager.Outcome outcome, long lastVerifiedAt) {
+			events.add("ended");
+			outcomes.add(outcome);
+			verifiedAt.add(lastVerifiedAt);
+		}
+	}
+
+	private static final Long USUAL_WAIT = EthWalletManager.POLL_BASE_MS
+			+ EthWalletManager.POLL_JITTER_MS / 2;
+	private static final List<String> ONE_CYCLE = Arrays.asList("start",
+			"polled", "polled", "done", "ended");
+
+	@Test
+	public void twoRefreshRequestsInARowCauseOneCycle() throws Exception {
+		String id = createOpen(null);
+		Ended seen = new Ended();
+		manager.startPolling(id, seen);
+		assertTrue(manager.refreshNow(id));
+		assertTrue(manager.refreshNow(id));
+		assertEquals(Arrays.asList(true, true, false), steps.cancelled);
+		steps.run(0);
+		steps.run(1);
+		steps.run(2);
+		assertEquals(ONE_CYCLE, seen.events);
+		assertEquals(Arrays.asList(EthWalletManager.Outcome.VERIFIED),
+				seen.outcomes);
+		assertEquals(4, steps.delays.size());
+		assertEquals(USUAL_WAIT, steps.delays.get(3));
+		assertFalse(manager.refreshNow("other"));
+	}
+
+	@Test
+	public void aRequestWhileTheBalancesAreReadIsCoveredByTheRunningCycle()
+			throws Exception {
+		String id = createOpen(null);
+		Ended seen = new Ended();
+		seen.atStart = () -> {
+			assertTrue(manager.refreshNow(id));
+			assertTrue(manager.refreshNow(id));
+		};
+		manager.startPolling(id, seen);
+		steps.run(0);
+		assertEquals(ONE_CYCLE, seen.events);
+		assertEquals(2, steps.delays.size());
+		assertEquals(USUAL_WAIT, steps.delays.get(1));
+	}
+
+	@Test
+	public void aRequestAfterTheBalancesWereReadCausesExactlyOneMoreCycle()
+			throws Exception {
+		String id = createOpen(null);
+		Ended seen = new Ended();
+		seen.atFirstPublish = () -> {
+			assertTrue(manager.refreshNow(id));
+			assertTrue(manager.refreshNow(id));
+		};
+		manager.startPolling(id, seen);
+		steps.run(0);
+		assertEquals(ONE_CYCLE, seen.events);
+		assertEquals(2, steps.delays.size());
+		assertEquals(Long.valueOf(0), steps.delays.get(1));
+		int calls = net.calls.size();
+		steps.run(1);
+		assertTrue(net.calls.size() > calls);
+		List<String> twice = new ArrayList<>(ONE_CYCLE);
+		twice.addAll(ONE_CYCLE);
+		assertEquals(twice, seen.events);
+		assertEquals(3, steps.delays.size());
+		assertEquals(USUAL_WAIT, steps.delays.get(2));
+	}
+
+	@Test
+	public void aCycleThatGivesWayToAUserActionIsRetriedSoonAndStaysConfirmed()
+			throws Exception {
+		pinnedTokensAnswer();
+		String id = createOpen(null);
+		Ended seen = new Ended();
+		AtomicReference<Thread> user = new AtomicReference<>();
+		AtomicReference<Object> got = new AtomicReference<>();
+		net.on(cfg.readAEndpoint().url, (method, params, rid) -> {
+			if (method.equals("eth_getLogs") && user.get() == null) {
+				Thread t = new Thread(() -> {
+					try {
+						got.set(manager.maxEth(id, null, false, false));
+					} catch (EthWalletException | RuntimeException e) {
+						got.set(e);
+					}
+				});
+				user.set(t);
+				t.setDaemon(true);
+				t.start();
+				long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+				while (t.getState() != Thread.State.WAITING) {
+					if (System.nanoTime() > end || !t.isAlive()) {
+						throw new AssertionError("the user never waited");
+					}
+					Thread.yield();
+				}
+			}
+			return a.reply(method, params, rid);
+		});
+		manager.startPolling(id, seen);
+		steps.run(0);
+		Thread t = user.get();
+		assertNotNull(t);
+		t.join(TimeUnit.SECONDS.toMillis(10));
+		assertFalse(t.isAlive());
+		assertTrue(String.valueOf(got.get()),
+				got.get() instanceof BigInteger);
+		assertEquals(ONE_CYCLE, seen.events);
+		assertEquals(Arrays.asList(EthWalletManager.Outcome.POSTPONED),
+				seen.outcomes);
+		assertEquals(EthWalletManager.Outcome.POSTPONED,
+				manager.lastOutcome(id));
+		assertEquals(Long.valueOf(wall.get()), seen.verifiedAt.get(0));
+		assertEquals(2, steps.delays.size());
+		assertEquals(Long.valueOf(EthWalletManager.RETRY_AFTER_YIELD_MS),
+				steps.delays.get(1));
+		for (EthBalances b : seen.balances) {
+			assertTrue(b.isConfirmed(WalletBalanceCache.Asset.ETH));
+		}
+		assertTrue(manager.balances(id).isConfirmed(
+				WalletBalanceCache.Asset.ETH));
+		BigInteger scanned = journalsOf(id).scannedTo;
+		steps.run(1);
+		assertEquals(Arrays.asList(EthWalletManager.Outcome.POSTPONED,
+				EthWalletManager.Outcome.VERIFIED), seen.outcomes);
+		assertEquals(3, steps.delays.size());
+		assertEquals(USUAL_WAIT, steps.delays.get(2));
+		assertNotEquals(scanned, journalsOf(id).scannedTo);
+		assertNotNull(journalsOf(id).scannedTo);
+	}
+
+	private EthHistory journalsOf(String id) {
+		EthHistory h = new EthJournalStore(store).readHistory(id);
+		assertNotNull(h);
+		return h;
+	}
+
+	@Test
+	public void aFailedCycleSaysSoAndKeepsTheTimeOfTheLastVerifiedOne()
+			throws Exception {
+		String id = createOpen(null);
+		Ended seen = new Ended();
+		assertEquals(0L, manager.lastVerifiedAt(id));
+		assertNull(manager.lastOutcome(id));
+		manager.startPolling(id, seen);
+		steps.run(0);
+		long first = wall.get();
+		assertEquals(first, manager.lastVerifiedAt(id));
+		assertEquals(EthWalletManager.Outcome.VERIFIED,
+				manager.lastOutcome(id));
+		a.down = true;
+		b.down = true;
+		wall.addAndGet(60_000);
+		steps.run(1);
+		assertEquals(Arrays.asList(EthWalletManager.Outcome.VERIFIED,
+				EthWalletManager.Outcome.FAILED), seen.outcomes);
+		assertEquals(Arrays.asList(first, first), seen.verifiedAt);
+		assertEquals(first, manager.lastVerifiedAt(id));
+		assertEquals(EthWalletManager.Outcome.FAILED, manager.lastOutcome(id));
+		assertEquals("done", seen.events.get(seen.events.size() - 2));
+		assertEquals(3, steps.delays.size());
+		assertEquals(USUAL_WAIT, steps.delays.get(2));
+		manager.lockSection();
+		assertEquals(0L, manager.lastVerifiedAt(id));
+		assertNull(manager.lastOutcome(id));
+	}
+
+	@Test
+	public void aCycleThatThrowsStillSaysThatItEnded() throws Exception {
+		String id = createOpen(null);
+		Ended seen = new Ended();
+		seen.atFirstPublish = () -> {
+			throw new IllegalStateException("listener");
+		};
+		manager.startPolling(id, seen);
+		steps.run(0);
+		assertEquals(Arrays.asList("start", "polled", "done", "ended"),
+				seen.events);
+		assertEquals(Arrays.asList(EthWalletManager.Outcome.VERIFIED),
+				seen.outcomes);
+		assertEquals(2, steps.delays.size());
 	}
 }
