@@ -429,6 +429,69 @@ their order:
   Nothing is written to the history secret after the section or the vault
   has closed.
 
+## Who goes first: the turn, the background cycle and the screens
+
+Before this design every network method of `EthWallet` was `synchronized` and ran
+inside the journal lock of its wallet, and both view models ran all their
+work on one thread. A review or a tap on Refresh therefore waited behind a
+running background cycle, and reading stored balances waited behind the
+network.
+
+- **The turn** (`EthTurn`). One lock per wallet with three ranks: a user
+  action (review, send, speed up, cancel, swap), a caller (a direct read asked
+  by a screen) and the background cycle. A higher rank that waits goes before
+  a lower one. The lock order is turn, then the journal lock, then the
+  wallet's own small `state` monitor.
+- **Giving way** (`EthGiveWay`). The background cycle reads through a wrapper
+  that refuses the next request while a user action waits for the turn. The
+  step ends as "gave way" (`EthWallet.Pass.gaveWay`), nothing is counted
+  against a source, and nothing half read is stored. After three steps given
+  away in a row the cycle holds on to its turn, so it cannot be starved.
+- **Readers never wait.** `balances()`, `history()` and the other stored
+  views read under the `state` monitor only. A writer marks a short write
+  section (`open()` and `shut()`); a reader that meets one is served the last
+  stable view.
+- **Asking ahead** (`EthAhead`, `EthChainSource.together`). The independent
+  questions of a review (balance, nonce, code, fee history, simulation,
+  token checks) are asked at the same time with at most 4 workers and then
+  replayed to the unchanged sequential checks, so the checks and their order
+  are the same as before and only the waiting is shared.
+- **One cycle at a time** (`EthWalletManager`). A cycle reads the balances,
+  follows open payments, scans for transfers and resolves receipts. It ends
+  as `VERIFIED`, `FAILED` or `POSTPONED` (`Listener.onCycleEnded`,
+  `lastOutcome`, `lastVerifiedAt`). A postponed cycle runs again after 3
+  seconds, the others after 30 to 60 seconds. `refreshNow` joins a running
+  cycle: before the balances were read the running cycle is the answer,
+  after that exactly one more cycle follows. Any number of requests in
+  between adds nothing.
+- **Lanes in the view models.** `EthViewModel` runs stored state on one
+  thread (`EthUi`), network work on another (`EthNet`), address lookups on a
+  third and node checks on a fourth; `EthSwapViewModel` has its own three.
+  Stored state never queues behind the network. Each review, sender check
+  and delete check carries a ticket; an answer whose ticket was replaced, or
+  that arrives after the wallet closed or the section locked, is dropped and
+  its secrets are wiped.
+- **Inline states** (`EthInline`, `EthRefresh`). Refresh, review, speed up,
+  cancel, Max, the sender check, the delete check, the swap quote and the
+  swap status show a small progress mark with a short label in the screen
+  and a calm error line with a retry in the same place. The status line of
+  the wallet says "Last known" with the age while a refresh runs and says
+  that the update failed when a cycle ends as `FAILED`; a postponed cycle is
+  not shown as a failure.
+- **What still covers the screen.** The "Working" box is kept for setting up
+  and unlocking the section, making, restoring and deleting a wallet,
+  changing a password and showing the recovery phrase. "Signing and sending"
+  keeps its own screen that cannot be left, and a second send while one runs
+  is refused and its secrets are wiped. Every confirmation question (contract
+  destination, address without checksum, similar address, final review) is
+  unchanged.
+- **No second payment from a retry.** A read may be asked again from another
+  source; a broadcast offers the same signed bytes to the next send node and
+  never asks for a new signature (see the send section). Tests:
+  `EthNoDoublePayTest`, `EthSameReviewTest`, `EthUserFirstTest`,
+  `EthQuietReadsTest`, `EthAskTogetherTest`, `EthFlowLanesTest`,
+  `EthSwapFlowLanesTest`, `EthWalletFlowScreenTest`.
+
 ## Fees (EIP-1559 and the fee guard)
 
 Transactions are EIP-1559 type 2, chain id 1 only, with an empty access list
