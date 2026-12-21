@@ -44,10 +44,11 @@ public final class BtcAmountText {
 			if (unit == UNIT_BTC) {
 				return BtcAmounts.parseBtc(typed);
 			}
-			BigDecimal v = new BigDecimal(typed.trim());
-			if (v.signum() < 0) {
+			String plain = FiatText.typed(typed);
+			if (plain == null) {
 				return -1;
 			}
+			BigDecimal v = new BigDecimal(plain);
 			double price = priceForUnit(unit, rates);
 			if (price <= 0) {
 				return -1;
@@ -64,24 +65,21 @@ public final class BtcAmountText {
 		if (typed == null || typed.trim().isEmpty()) {
 			return "";
 		}
+		if (unit != UNIT_BTC) {
+			long sat = toSats(unit, typed, rates);
+			return sat < 0 ? "" : FiatText.ABOUT + formatBtc(sat);
+		}
 		double val;
 		try {
 			val = Double.parseDouble(typed.trim());
 		} catch (Exception e) {
 			return "";
 		}
-		if (unit == UNIT_BTC) {
-			double price = rates == null ? 0 : rates.get(fiatCurrency);
-			if (price <= 0) {
-				return "";
-			}
-			return FiatText.about(val * price, fiatCurrency);
-		}
-		long sat = toSats(unit, typed, rates);
-		if (sat < 0) {
+		double price = rates == null ? 0 : rates.get(fiatCurrency);
+		if (price <= 0) {
 			return "";
 		}
-		return FiatText.ABOUT + formatBtc(sat);
+		return FiatText.about(val * price, fiatCurrency);
 	}
 
 	public static String symbolFor(String currency) {

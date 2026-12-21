@@ -355,8 +355,10 @@ final class AmountRow {
 
 	@Nullable
 	static BigDecimal parseFiat(String typed) {
+		String plain = FiatText.typed(typed);
+		if (plain == null) return null;
 		try {
-			BigInteger cents = EthTokens.parseAmount(typed, FIAT_DECIMALS);
+			BigInteger cents = EthTokens.parseAmount(plain, FIAT_DECIMALS);
 			return cents.signum() > 0
 					? new BigDecimal(cents, FIAT_DECIMALS) : null;
 		} catch (IllegalArgumentException | ArithmeticException e) {

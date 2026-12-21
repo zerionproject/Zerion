@@ -3,7 +3,11 @@ package com.professor.zerion.android.vault.wallet.btc;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.Parameterized;
 
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Locale;
 
 import static com.professor.zerion.android.vault.wallet.btc.BtcAmountText.UNIT_BTC;
@@ -11,14 +15,29 @@ import static com.professor.zerion.android.vault.wallet.btc.BtcAmountText.UNIT_E
 import static com.professor.zerion.android.vault.wallet.btc.BtcAmountText.UNIT_USD;
 import static org.junit.Assert.assertEquals;
 
+@RunWith(Parameterized.class)
 public class BtcAmountTextTest {
 
+	@Parameterized.Parameters(name = "{0}")
+	public static Collection<Object[]> locales() {
+		return Arrays.asList(new Object[][] {
+				{Locale.US},
+				{Locale.GERMANY},
+				{new Locale("ar", "EG")}
+		});
+	}
+
+	private final Locale locale;
 	private Locale saved;
 
+	public BtcAmountTextTest(Locale locale) {
+		this.locale = locale;
+	}
+
 	@Before
-	public void usLocale() {
+	public void useLocale() {
 		saved = Locale.getDefault();
-		Locale.setDefault(Locale.US);
+		Locale.setDefault(locale);
 	}
 
 	@After
@@ -43,6 +62,31 @@ public class BtcAmountTextTest {
 		assertEquals(250_000L, BtcAmountText.toSats(UNIT_USD, "100", RATES));
 		assertEquals(-1L, BtcAmountText.toSats(UNIT_EUR, "1e30", RATES));
 		assertEquals(0L, BtcAmountText.toSats(UNIT_EUR, "0", RATES));
+	}
+
+	@Test
+	public void aCurrencyAmountMayUseACommaAsItsOneDecimalMark() {
+		assertEquals(201_000L, BtcAmountText.toSats(UNIT_EUR, "100.5", RATES));
+		assertEquals(201_000L, BtcAmountText.toSats(UNIT_EUR, "100,5", RATES));
+		assertEquals(201_000L, BtcAmountText.toSats(UNIT_EUR, "100,50",
+				RATES));
+		assertEquals("≈ 0.00201 BTC",
+				BtcAmountText.equivalent(UNIT_EUR, "100,5", RATES, "EUR"));
+		assertEquals("≈ 0.00201 BTC",
+				BtcAmountText.equivalent(UNIT_EUR, "100.5", RATES, "EUR"));
+	}
+
+	@Test
+	public void aCurrencyAmountThatCouldBeReadTwoWaysIsRefused() {
+		for (String typed : new String[] {"1,234", "1.234", "1,234.56",
+				"1.234,56", "1 234", "1e2", "-5", "+5", "5f", "0x10", "NaN",
+				"\u0661\u0662", ".", ","}) {
+			assertEquals(typed, -1L,
+					BtcAmountText.toSats(UNIT_EUR, typed, RATES));
+			assertEquals(typed, "",
+					BtcAmountText.equivalent(UNIT_EUR, typed, RATES, "EUR"));
+		}
+		assertEquals(-1L, BtcAmountText.toSats(UNIT_BTC, "0,1", RATES));
 	}
 
 	@Test
