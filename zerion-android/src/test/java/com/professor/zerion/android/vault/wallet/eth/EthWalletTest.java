@@ -164,6 +164,24 @@ public class EthWalletTest {
 	}
 
 	@Test
+	public void tooLittleForTheAmountIsSaidBeforeTheSimulationIsAsked()
+			throws Exception {
+		EthFixture f = new EthFixture();
+		f.source.failing.add("simulate");
+		f.source.failure = EthSourceException.Reason.UNREACHABLE;
+		reason(EthWalletException.Reason.INSUFFICIENT_FUNDS,
+				() -> f.wallet.prepare(f.eth(ETH), null, "USD"));
+		reason(EthWalletException.Reason.SOURCES_UNAVAILABLE,
+				() -> f.wallet.prepare(f.eth(ETH.divide(BigInteger.TEN)), null,
+						"USD"));
+		BigInteger dai = ETH.multiply(BigInteger.TEN);
+		f.source.tokenBalance(EthTokens.DAI, OWN, dai);
+		reason(EthWalletException.Reason.INSUFFICIENT_FUNDS, () ->
+				f.wallet.prepare(f.token(WalletBalanceCache.Asset.DAI,
+						dai.add(BigInteger.ONE)), null, "USD"));
+	}
+
+	@Test
 	public void fundsAndFeeRatioAreChecked() throws Exception {
 		EthFixture f = new EthFixture();
 		reason(EthWalletException.Reason.INSUFFICIENT_FUNDS,

@@ -247,6 +247,7 @@ public class EthInvariantsTest {
 		expect(EthWalletException.Reason.FEE_TOO_HIGH, f::prepareEth);
 		f.source.fees = new EthChainSource.Fees(GWEI, GWEI, GWEI, false);
 		f.source.estimate = BigInteger.valueOf(100_001);
+		f.source.tokenBalance(EthTokens.DAI, OWN, BigInteger.TEN);
 		expect(EthWalletException.Reason.GAS_TOO_HIGH, () -> f.wallet.prepare(
 				f.token(WalletBalanceCache.Asset.DAI, BigInteger.ONE), null,
 				"USD"));

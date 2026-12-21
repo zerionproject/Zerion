@@ -1342,13 +1342,16 @@ public final class EthWallet {
 			data = Erc20Calls.transfer(dest, request.amount);
 			kind = EthJournal.Kind.TOKEN_TRANSFER;
 		}
+		Funds funds = funds(asked, journal, token);
+		requireFunds(funds, request.amount,
+				EthSendPlan.GAS_PLAIN.multiply(maxFee));
 		BigInteger gas = gasFor(asked, kind, code.contract, to, value,
 				data);
 		BigInteger feeCap = gas.multiply(maxFee);
 		if (feeCap.compareTo(EthSendPlan.TX_FEE_CAP) > 0) {
 			throw fail(EthWalletException.Reason.FEE_TOO_HIGH);
 		}
-		checkFunds(asked, journal, token, request.amount, feeCap);
+		requireFunds(funds, request.amount, feeCap);
 		if (highFeeRatio(token, request.amount, feeCap, rates, currency)) {
 			warnings.add(EthSendPlan.Warning.HIGH_FEE_RATIO);
 		}
@@ -1553,6 +1556,8 @@ public final class EthWallet {
 		BigInteger tip = fees.fastTip;
 		BigInteger maxFee = fees.baseFee.shiftLeft(1).add(tip);
 		checkFeeCaps(tip, maxFee);
+		Funds funds = funds(asked, journal, token);
+		requireFunds(funds, d.amount, EthSendPlan.GAS_PLAIN.multiply(maxFee));
 		List<EthSendPlan.Step> steps = new ArrayList<>();
 		BigInteger n = nonce;
 		if (token == null) {
@@ -1607,7 +1612,7 @@ public final class EthWallet {
 			}
 			feeCap = feeCap.add(s.tx.maxFeeTotal());
 		}
-		checkFunds(asked, journal, token, d.amount, feeCap);
+		requireFunds(funds, d.amount, feeCap);
 		return EthSendPlan.create(walletId, own,
 				EthSendPlan.Purpose.ROUTER_DEPOSIT, steps, null,
 				d.swapFingerprint(), token == null ? null : d.amount, warnings,
@@ -2483,9 +2488,34 @@ public final class EthWallet {
 		return gas;
 	}
 
-	private void checkFunds(EthChainSource asked, EthJournal journal,
-			@Nullable EthTokens.Token token, BigInteger amount,
+	private static final class Funds {
+
+		final BigInteger eth;
+		@Nullable
+		final BigInteger held;
+
+		Funds(BigInteger eth, @Nullable BigInteger held) {
+			this.eth = eth;
+			this.held = held;
+		}
+	}
+
+	private static void requireFunds(Funds funds, BigInteger amount,
 			BigInteger feeCap) throws EthWalletException {
+		BigInteger held = funds.held;
+		if (held == null) {
+			if (funds.eth.compareTo(amount.add(feeCap)) < 0) {
+				throw fail(EthWalletException.Reason.INSUFFICIENT_FUNDS);
+			}
+			return;
+		}
+		if (held.compareTo(amount) < 0 || funds.eth.compareTo(feeCap) < 0) {
+			throw fail(EthWalletException.Reason.INSUFFICIENT_FUNDS);
+		}
+	}
+
+	private Funds funds(EthChainSource asked, EthJournal journal,
+			@Nullable EthTokens.Token token) throws EthWalletException {
 		Map<BigInteger, BigInteger> ethOut = new HashMap<>();
 		Map<BigInteger, BigInteger> tokenOut = new HashMap<>();
 		for (EthJournal.Record r : journal.records()) {
@@ -2506,17 +2536,10 @@ public final class EthWallet {
 		try {
 			BigInteger head = asked.head();
 			BigInteger eth = asked.balance(own, head).subtract(pendingEth);
-			if (token == null) {
-				if (eth.compareTo(amount.add(feeCap)) < 0) {
-					throw fail(EthWalletException.Reason.INSUFFICIENT_FUNDS);
-				}
-				return;
-			}
+			if (token == null) return new Funds(eth, null);
 			BigInteger held = Abi.decodeUint256(asked.call(token.contract,
 					Erc20Calls.balanceOf(own), head)).subtract(pendingToken);
-			if (held.compareTo(amount) < 0 || eth.compareTo(feeCap) < 0) {
-				throw fail(EthWalletException.Reason.INSUFFICIENT_FUNDS);
-			}
+			return new Funds(eth, held);
 		} catch (EthSourceException e) {
 			throw sourceFailure(e);
 		} catch (EthDecodeException e) {
