@@ -198,7 +198,7 @@ journal, or, for a swap paid out to an address the user entered, in the swap
 journal of the Ethereum wallet the user picked to list it in, and follows the
 deposit's state (see [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md)).
 
-Swaps pay from ETH, DAI, USDT and BTC only, and pay out any asset both swap
+Swaps pay from ETH, DAI, USDT, USDC and BTC only, and pay out any asset both swap
 nodes offer, into one of the user's own wallets or to an address the user
 enters, pastes or scans. Every such address is checked on the phone for the
 chain of the asset before any request is made, and the list of assets is read

@@ -1,8 +1,8 @@
 # Ethereum (ETH) Wallet and THORChain Swap Architecture
 
 Architecture of the Ethereum wallet in the Zerion vault (ETH and the ERC-20
-tokens DAI, USDT and USDC) and of swaps through THORChain from ETH, DAI and
-USDT and from the user's own Bitcoin wallets to every asset the swap network offers, as of the 3.0.20 branch. Every statement is taken from the code; features that are absent
+tokens DAI, USDT and USDC) and of swaps through THORChain from ETH, DAI,
+USDT and USDC and from the user's own Bitcoin wallets to every asset the swap network offers, as of the 3.0.20 branch. Every statement is taken from the code; features that are absent
 or switched off are named as such. Shared ZVault behavior (identity, password
 layering, storage and crash safety, locking, network privacy, recovery,
 release) lives in `WALLET_ARCHITECTURE.md`; the rules that gate changes are in
@@ -376,9 +376,10 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   decimals) and USDC `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6
   decimals). All three are full wallet tokens: balance, receive, history,
   send, Manage tokens and the vault home row come from this one table, so a
-  screen never lists tokens by hand, with two exceptions: the asset buttons of
-  the send form, and the swap form, which offers ETH, DAI and USDT as the
-  asset paid and does not offer USDC (see THORChain swaps).
+  screen never lists tokens by hand, with one exception: the asset buttons of
+  the send form. The swap assets take their tokens from the same table
+  (`ThorAsset` is built from the `EthTokens` entries), so the pool name of a
+  token cannot drift from its pinned contract.
   There is no way to add a token. Before use, each token
   is verified once per wallet object through the cross-check: the contract has
   code and `decimals()` and `symbol()` return the pinned values; a mismatch or
@@ -420,8 +421,8 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   (`resetApprovalFirst`), because the USDT contract refuses to change a
   nonzero allowance. DAI and USDC accept the change, so they get one approval
   for the exact amount.
-  USDC is not offered as the asset paid in a swap. The wallet side needs no
-  change for it: `EthWallet.prepareRouterDeposit` with the USDC token applies
+  A swap that pays USDC goes through `EthWallet.prepareRouterDeposit` with
+  the USDC token like the other tokens: it refuses a hidden token, applies
   the rules above with the router as counterparty, reads the allowance
   through both sources and plans one exact approval followed by the deposit.
 - **History** (`EthHistoryScanner`, `EthHistory`). Outgoing rows come from the
@@ -846,12 +847,12 @@ whenever an Ethereum wallet exists, without a name, an amount or a value.
 
 ## THORChain swaps
 
-Swaps through THORChain pay from ETH, DAI or USDT in one of the user's
+Swaps through THORChain pay from ETH, DAI, USDT or USDC in one of the user's
 Ethereum wallets or from BTC in the open Bitcoin wallet. Nothing else can be
 paid from, and Monero is not part of swaps. The asset received is any asset
 both THORNodes offer (see Destinations below), and it is paid out either into
-one of the user's own wallets (ETH, DAI and USDT into an Ethereum wallet, BTC
-into a Bitcoin wallet) or to an address the user enters by hand, by paste or
+one of the user's own wallets (ETH, DAI, USDT and USDC into an Ethereum
+wallet, BTC into a Bitcoin wallet) or to an address the user enters by hand, by paste or
 by QR code. Swaps are off by default and need two THORNode endpoints of
 different operators.
 
@@ -890,7 +891,7 @@ different operators.
   phone.
 - **Zerion fee** (`ThorAffiliate`, `ThorName`). 50 basis points (0.5
   percent). The memo names the receiver by the THORName `zerionproject` on a
-  swap from ETH, DAI or USDT, and on a swap from Bitcoin when the whole memo
+  swap from ETH, DAI, USDT or USDC, and on a swap from Bitcoin when the whole memo
   with the name still fits in 80 bytes for the longest limit the app can
   write, with exactly the asset field the memo without a fee would carry
   (`ThorMemo.carries`, `LONGEST_LIMIT`). Pinned in the code: the name, its owner
@@ -917,7 +918,7 @@ different operators.
     Bitcoin recheck look the name up the same way.
   - **Fallback, never a refusal.** When the check does not pass (no answer,
     not found, the nodes differ, another owner, expiring), a swap from ETH,
-    DAI or USDT carries the pinned fallback address as before and a swap from
+    DAI, USDT or USDC carries the pinned fallback address as before and a swap from
     Bitcoin carries no fee. A swap from Bitcoin whose memo has no room for the
     name carries no fee either; nothing else is shortened to make room, so a
     token whose name would have to be cut further than in the memo without a
@@ -994,8 +995,8 @@ different operators.
   readers hear "USDT on Ethereum, ERC-20". A token the app holds no wallet
   for also shows its full pool identifier with the contract, in the picker,
   on the form and in the review, because two pools can share symbol and
-  network; for DAI and USDT on Ethereum the identifier is on the details
-  screen of the review.
+  network; for DAI, USDT and USDC on Ethereum the identifier is on the
+  details screen of the review.
 - **Address checks** (`SwapAddress.check`). Run locally before any network
   request and again inside `ThorMemo.build`. The text is trimmed and must be
   ASCII letters and digits (Bitcoin Cash may carry its prefix).
@@ -1080,7 +1081,7 @@ different operators.
   of the amount directly under the typed amount with the unit switch at the
   end of that value line, the available amount, the percent chips and the
   note line; the name of the paying wallet closes the card. "Max" is offered
-  for DAI and USDT only, where the largest amount is the whole balance; for
+  for DAI, USDT and USDC only, where the largest amount is the whole balance; for
   ETH and BTC it depends on a fee the form does not know. The receive card
   mirrors that geometry: the pill of the asset to receive, which opens the
   asset picker, the amount the price preview expects (below) in the same
@@ -1100,8 +1101,8 @@ different operators.
 - **Exchanging the two assets** (`Form.canFlip`, `Form.flip`). Between the
   cards sits a plain arrow. In the form of an Ethereum wallet it is replaced
   by a round button, "Switch pay and receive", while the asset to receive is
-  one this same wallet shows and can pay (ETH, DAI or USDT of the wallet the
-  form was opened from) and the asset now paid is offered as an asset to
+  one this same wallet shows and can pay (ETH, DAI, USDT or USDC of the wallet
+  the form was opened from) and the asset now paid is offered as an asset to
   receive. A tap makes the asset paid the asset to receive and the other way
   round, sets the recipient to this wallet, which is the one recipient that
   needs no password check, and empties the amount; nothing is converted from
@@ -1190,7 +1191,7 @@ different operators.
 - **Request.** `GET /thorchain/quote/swap` with `from_asset`, `to_asset`,
   `amount`, the streaming interval and quantity the app always uses, and
   the Zerion fee of 50 basis points (`ThorAffiliate.forSwap`): by the pinned
-  fee address for a swap from ETH, DAI or USDT, and by the name
+  fee address for a swap from ETH, DAI, USDT or USDC, and by the name
   `zerionproject` for a swap from Bitcoin, which is how such a swap carries
   the fee when the name resolves and fits in the memo. The preview does not
   look the name up; when a node refuses the request with the name, both
@@ -1233,7 +1234,7 @@ different operators.
   stays usable: the review button does not depend on the preview. When the
   amount is below the minimum the nodes recommend, one line says so with
   that minimum. The value under the amount comes from a price the wallet
-  already holds for the asset received (ETH, DAI, USDT or BTC); for other
+  already holds for the asset received (ETH, DAI, USDT, USDC or BTC); for other
   assets it is derived from the value paid, reduced by the share the nodes
   report as fees, and it is left empty when the wallet holds no price for
   the asset paid either. No price is requested for the preview.
@@ -1465,7 +1466,23 @@ journal is written in format 3 only while at least one of its records holds
 such an amount; without one its bytes are those of format 1 or 2 as before.
 All three formats are read, a paid-out amount on a record that is not
 `COMPLETED` is refused as unreadable, and a build without format 3 cannot
-read a journal that holds one. For a swap to an entered address `COMPLETED` is shown
+read a journal that holds one. **USDC in the journal.** The asset paid is
+stored by its name, so a record that pays USDC is written with the name
+`USDC`; format 1 also stores the asset received by name. Formats 2 and 3
+store the asset received by its pool name, and a build from before USDC was
+a swap asset of the app stored a swap to USDC on Ethereum there as an asset
+the app does not hold, with its amounts in the network's unit of 8 decimals.
+To keep those journals correct, formats 2 and 3 keep that unit for the
+expected, minimum and paid-out amount of a swap that receives USDC on
+Ethereum: they are multiplied by 100 when written and divided by 100,
+rounded down, when read, so the record in memory is in USDC's own unit of 6
+decimals like every other asset the app holds. Format 1 stores them in the
+own unit. A build from before this change reads a format 2 or 3 journal with
+a swap to USDC to an entered address as before; it cannot read a journal
+that names `USDC` as the asset paid, or as the asset received in format 1,
+and then reports a storage failure for the swaps of that Ethereum wallet
+(no history, no new swap, no status check) without writing anything, until
+a build with USDC reads the journal again. For a swap to an entered address `COMPLETED` is shown
 as sent out by the swap network: the app knows that the network reports the
 outbound transaction and does not claim that it arrived. Status is checked when the user taps Check status
 in the swap history: a mined cancel or a failed deposit of an Ethereum swap
@@ -1553,15 +1570,11 @@ list. A refresh replaces the rows in place and updates an open detail.
   cannot be matched to the recipient address stays "Paying out".
 - The button that exchanges the two assets for pairs that involve a second
   wallet or Bitcoin.
-- USDC as an asset to pay: the wallet lists USDC as a disabled token, does
-  not read its balance and refuses to send it, so it could not be paid from
-  with the checks the other tokens get. USDC can be received on every
-  network the swap network offers it on.
 - A Zerion fee on swaps from Bitcoin whose memo has no room for the name.
 - Reading contract code on BNB Smart Chain, Avalanche and Base.
 - Maya.
-- Paying from any asset other than ETH, DAI, USDT and BTC, and Monero in any
-  direction.
+- Paying from any asset other than ETH, DAI, USDT, USDC and BTC, and Monero
+  in any direction.
 - An address book, amounts from QR codes, destination memos or tags, XRP
   X-addresses, shielded Zcash addresses and Litecoin MWEB addresses.
 - A swap from Bitcoin to an entered address when the vault holds no Ethereum
