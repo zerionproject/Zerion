@@ -82,27 +82,6 @@ public final class BtcAmountText {
 		return FiatText.about(val * price, fiatCurrency);
 	}
 
-	public static String symbolFor(String currency) {
-		switch (currency) {
-			case "USD":
-				return "$";
-			case "GBP":
-				return "£";
-			case "JPY":
-				return "¥";
-			case "CAD":
-				return "CA$";
-			case "AUD":
-				return "A$";
-			case "CHF":
-				return "CHF ";
-			case "EUR":
-				return "€";
-			default:
-				return currency + " ";
-		}
-	}
-
 	public static String formatBtc(long sat) {
 		if (sat == 0) {
 			return "0 BTC";
