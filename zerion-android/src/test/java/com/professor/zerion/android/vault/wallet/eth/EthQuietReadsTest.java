@@ -197,6 +197,36 @@ public class EthQuietReadsTest {
 	}
 
 	@Test
+	public void nothingKeptForReadersOutlivesForgettingDuringASend()
+			throws Exception {
+		wallet.refreshBalances();
+		byte[] earlier = send();
+		assertEquals(1, wallet.history().size());
+		f.source.nonces = new EthChainSource.Nonces(BigInteger.ONE,
+				BigInteger.ONE, BigInteger.ONE);
+		EthSendPlan plan = wallet.prepare(f.eth(ETH.divide(BigInteger.TEN)),
+				null, "USD");
+		EthSendGate.Authorization auth = f.gate.authorize(plan, null);
+		EthGatedSource.Hold hold = gated.hold("broadcast");
+		Future<EthWallet.SendResult> sent = pool.submit(
+				() -> wallet.send(f.gate, auth, plan));
+		assertTrue(hold.awaitEntered());
+		try {
+			assertEquals(1, soon("history", wallet::history).size());
+			wallet.forgetMemory();
+			assertTrue(soon("history", wallet::history).isEmpty());
+			assertTrue(soon("knownAddresses", wallet::knownAddresses)
+					.isEmpty());
+			assertTrue(soon("balances", wallet::balances).isEmpty());
+		} finally {
+			hold.release();
+		}
+		done(sent);
+		assertEquals(2, wallet.history().size());
+		assertNotEquals(0, earlier.length);
+	}
+
+	@Test
 	public void aClosedWalletAnswersNothing() throws Exception {
 		wallet.refreshBalances();
 		byte[] hash = send();

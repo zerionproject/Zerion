@@ -206,7 +206,7 @@ public class EthNoDoublePayTest {
 		f.store.failAfter = -1;
 		f.source.outcome = EthChainSource.Broadcast.Outcome.ACCEPTED;
 		assertEquals(EthJournal.State.SIGNED, f.journal().find(hash).state);
-		EthGatedSource.Hold hold = gated.hold("head");
+		EthGatedSource.Hold hold = gated.hold("nonces");
 		Future<EthWallet.Pass<EthJournal>> track = pool.submit(
 				() -> calm.backgroundTrack());
 		assertTrue(hold.awaitEntered());

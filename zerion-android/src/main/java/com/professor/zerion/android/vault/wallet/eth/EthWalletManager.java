@@ -1506,6 +1506,7 @@ public final class EthWalletManager {
 		boolean postponed = outcome == Outcome.POSTPONED;
 		if (!postponed) receipts(gen, id, l);
 		synchronized (lock) {
+			if (runningGeneration == gen) runningGeneration = -1;
 			if (gen != pollGeneration || polling == null) return;
 			long delay = again ? 0L : postponed ? RETRY_AFTER_YIELD_MS
 					: POLL_BASE_MS + jitter.applyAsLong(POLL_JITTER_MS);

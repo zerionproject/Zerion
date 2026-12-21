@@ -336,14 +336,10 @@ public final class EthWallet {
 			this.status = status;
 			this.history = history;
 		}
-
-		Stored forgotten() {
-			return new Stored(Memory.NONE, status, history);
-		}
 	}
 
 	static final int YIELDS_BEFORE_FIRM = 3;
-	private static final int READ_TRIES = 3;
+	private static final int READ_TRIES = 8;
 
 	private final String walletId;
 	private final EthAddress own;
@@ -480,31 +476,33 @@ public final class EthWallet {
 			freshReceipts = Collections.emptyList();
 			receiptEpoch++;
 			readVerified = false;
-			Stored s = stable;
-			if (s != null) stable = s.forgotten();
+			stable = null;
 		}
 	}
 
+	@Nullable
 	private Stored stored() {
+		Stored last = null;
 		for (int i = 0; i < READ_TRIES; i++) {
 			long w = writing;
-			if ((w & 1L) != 0) break;
+			if ((w & 1L) != 0) {
+				Stored s = stable;
+				if (writing == w) return s;
+				continue;
+			}
 			Memory m;
 			synchronized (state) {
 				m = new Memory(recent, freshReceipts, shownHead, receiptEpoch);
 			}
 			EthJournalStore.Status status = journals.read(walletId);
 			EthHistory history = journals.readHistory(walletId);
-			if (writing != w) continue;
 			synchronized (state) {
 				if (m.epoch != receiptEpoch) m = Memory.NONE;
 			}
-			return new Stored(m, status, history);
+			last = new Stored(m, status, history);
+			if (writing == w) return last;
 		}
-		Stored s = stable;
-		if (s != null) return s;
-		return new Stored(Memory.NONE, journals.read(walletId),
-				journals.readHistory(walletId));
+		return last;
 	}
 
 	private void open() {
@@ -528,6 +526,9 @@ public final class EthWallet {
 	private void shut() {
 		if (--sections > 0) return;
 		writing = writing + 1L;
+		synchronized (state) {
+			stable = null;
+		}
 	}
 
 	private EthGiveWay way(boolean toCallers) {
@@ -1793,6 +1794,9 @@ public final class EthWallet {
 		synchronized (EthJournalStore.lockFor(walletId)) {
 			closed = true;
 		}
+		synchronized (state) {
+			stable = null;
+		}
 	}
 
 	public boolean isClosed() {
@@ -2195,6 +2199,7 @@ public final class EthWallet {
 	public List<HistoryRow> history() {
 		if (closed) return Collections.emptyList();
 		Stored s = stored();
+		if (s == null) return Collections.emptyList();
 		EthJournalStore.Status status = s.status;
 		EthJournal journal = status.journal;
 		long now = clock.getAsLong();
@@ -2402,6 +2407,7 @@ public final class EthWallet {
 	public List<EthAddress> knownAddresses() {
 		if (closed) return new ArrayList<>();
 		Stored s = stored();
+		if (s == null) return new ArrayList<>();
 		return knownAddresses(s.status.journal, s.history);
 	}
 
