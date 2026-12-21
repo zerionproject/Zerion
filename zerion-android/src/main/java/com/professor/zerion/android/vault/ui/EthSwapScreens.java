@@ -1609,12 +1609,7 @@ final class EthSwapScreens {
 		VaultSecureScreen screen = VaultSecureScreen.open(ctx,
 				R.layout.eth_swap_form);
 		View form = screen.root;
-		boolean dai = shown.contains(WalletBalanceCache.Asset.DAI);
-		boolean usdt = shown.contains(WalletBalanceCache.Asset.USDT);
-		List<ThorAsset> payable = new ArrayList<>();
-		payable.add(ThorAsset.ETH);
-		if (dai) payable.add(ThorAsset.DAI);
-		if (usdt) payable.add(ThorAsset.USDT);
+		List<ThorAsset> payable = payable(shown);
 		Payer payer = new Payer(ctx, screen.dialog.getContext(), form, payable,
 				a -> {
 					WalletBalanceCache.Asset ea = a.ethAsset;
@@ -1649,8 +1644,8 @@ final class EthSwapScreens {
 		};
 		Receiver receiver = new Receiver(ctx, screen.dialog.getContext(), form,
 				payer::asset, own, false,
-				SwapAsset.of(usdt ? ThorAsset.USDT : dai ? ThorAsset.DAI
-						: ThorAsset.BTC), walletId, walletId, host);
+				SwapAsset.of(firstReceived(payable)), walletId, walletId,
+				host);
 		Form made = new Form(ctx, screen, receiver, payer, host,
 				nameOf(walletId, wallets.get()));
 		made.review.setOnClickListener(v -> {
@@ -1672,6 +1667,23 @@ final class EthSwapScreens {
 					t.asset, bps, t.checked)));
 		});
 		return made;
+	}
+
+	static List<ThorAsset> payable(List<WalletBalanceCache.Asset> shown) {
+		List<ThorAsset> out = new ArrayList<>();
+		out.add(ThorAsset.ETH);
+		for (ThorAsset a : ThorAsset.values()) {
+			if (a.isToken() && shown.contains(a.ethAsset)) out.add(a);
+		}
+		return out;
+	}
+
+	static ThorAsset firstReceived(List<ThorAsset> payable) {
+		for (ThorAsset a : new ThorAsset[] {ThorAsset.USDT, ThorAsset.DAI,
+				ThorAsset.USDC}) {
+			if (payable.contains(a)) return a;
+		}
+		return ThorAsset.BTC;
 	}
 
 	static List<WalletBalanceCache.Asset> shownIn(String walletId,

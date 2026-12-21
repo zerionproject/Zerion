@@ -61,6 +61,11 @@ public final class ThorSwapTestKit {
 		return service.checkWallet(walletId, ThorTestWallets.password());
 	}
 
+	public ThorSwapTestKit usdc() {
+		net.pool(ThorAsset.USDC.pool(), "100000000000000", "100000000");
+		return this;
+	}
+
 	public ThorSwapTestKit wide() {
 		net.wide();
 		return this;

@@ -535,8 +535,12 @@ public class EthSwapScreensTest {
 	public void theListKeepsAppAssetsFirstAndFiltersByNameNetworkAndContract() {
 		List<SwapAsset> fallback = EthSwapScreens.choices(null, ThorAsset.ETH);
 		assertEquals(Arrays.asList(SwapAsset.of(ThorAsset.BTC),
-				SwapAsset.of(ThorAsset.DAI), SwapAsset.of(ThorAsset.USDT)),
-				fallback);
+				SwapAsset.of(ThorAsset.DAI), SwapAsset.of(ThorAsset.USDT),
+				SwapAsset.of(ThorAsset.USDC)), fallback);
+		assertEquals(Arrays.asList(SwapAsset.of(ThorAsset.BTC),
+				SwapAsset.of(ThorAsset.ETH), SwapAsset.of(ThorAsset.DAI),
+				SwapAsset.of(ThorAsset.USDT)),
+				EthSwapScreens.choices(null, ThorAsset.USDC));
 		List<SwapAsset> wide = new ArrayList<>(wideList());
 		wide.add(SwapAsset.parse("NEW.COIN"));
 		wide.add(SwapAsset.parse("DOGE.DOGE"));
@@ -1104,7 +1108,9 @@ public class EthSwapScreensTest {
 		EthSwapScreens.Form f = form(a, new Asked());
 		f.offered(null);
 		assertEquals(R.string.eth_sw9_assets_failed, f.receiver.listStatus());
-		assertEquals(3, f.receiver.choices().size());
+		assertEquals(Arrays.asList(SwapAsset.of(ThorAsset.BTC),
+				SwapAsset.of(ThorAsset.DAI), SwapAsset.of(ThorAsset.USDT),
+				SwapAsset.of(ThorAsset.USDC)), f.receiver.choices());
 		f.offered(Arrays.asList(SwapAsset.of(ThorAsset.ETH),
 				SwapAsset.of(ThorAsset.BTC), SwapAsset.parse("LTC.LTC")));
 		assertEquals(ThorAsset.BTC, f.receiver.asset().own);

@@ -223,9 +223,10 @@ public final class SwapJournal {
 				text(out, r.from.name());
 				ThorAsset own = r.to.own;
 				text(out, first && own != null ? own.name() : r.to.pool());
+				boolean wide = !first && networkUnits(r.to);
 				text(out, r.amountNative.toString());
-				text(out, r.expectedOut.toString());
-				text(out, r.minimumOut.toString());
+				text(out, stored(r.expectedOut, wide).toString());
+				text(out, stored(r.minimumOut, wide).toString());
 				text(out, r.destination);
 				text(out, r.memo);
 				text(out, r.vault);
@@ -236,7 +237,8 @@ public final class SwapJournal {
 				text(out, r.outHash);
 				if (paid) {
 					BigInteger given = r.paidOut;
-					text(out, given == null ? "" : given.toString());
+					text(out, given == null ? ""
+							: stored(given, wide).toString());
 				}
 			}
 			out.flush();
@@ -264,9 +266,10 @@ public final class SwapJournal {
 			ThorAsset from = asset(text(in));
 			SwapAsset to = format == FORMAT ? SwapAsset.of(asset(text(in)))
 					: pool(text(in));
+			boolean wide = format != FORMAT && networkUnits(to);
 			BigInteger amount = number(text(in));
-			BigInteger expected = number(text(in));
-			BigInteger minimum = number(text(in));
+			BigInteger expected = read(number(text(in)), wide);
+			BigInteger minimum = read(number(text(in)), wide);
 			String dest = text(in);
 			String memo = text(in);
 			String vault = text(in);
@@ -290,6 +293,7 @@ public final class SwapJournal {
 					if (paid.signum() <= 0 || stage != Stage.COMPLETED) {
 						throw new IOException("paid");
 					}
+					paid = read(paid, wide);
 				}
 			}
 			try {
@@ -302,6 +306,18 @@ public final class SwapJournal {
 		}
 		if (in.read() != -1) throw new IOException("trailing");
 		return new SwapJournal(out);
+	}
+
+	static boolean networkUnits(SwapAsset to) {
+		return to.own == ThorAsset.USDC;
+	}
+
+	private static BigInteger stored(BigInteger own, boolean wide) {
+		return wide ? ThorAsset.USDC.to1e8(own) : own;
+	}
+
+	private static BigInteger read(BigInteger stored, boolean wide) {
+		return wide ? ThorAsset.USDC.fromThorFloor(stored) : stored;
 	}
 
 	private static ThorAsset asset(String name) throws IOException {

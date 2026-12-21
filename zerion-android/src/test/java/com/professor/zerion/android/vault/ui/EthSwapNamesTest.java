@@ -110,7 +110,11 @@ public class EthSwapNamesTest {
 			assertFalse(own.name(), EthSwapNames.showsId(SwapAsset.of(own)));
 		}
 		assertTrue(EthSwapNames.showsId(SwapAsset.parse(BSC_USDT)));
-		assertTrue(EthSwapNames.showsId(SwapAsset.parse(ETH_USDC)));
+		assertEquals(ETH_USDC, ThorAsset.USDC.pool());
+		assertFalse(EthSwapNames.showsId(SwapAsset.parse(ETH_USDC)));
+		assertTrue(EthSwapNames.showsId(SwapAsset.parse(BASE_USDC)));
+		assertTrue(EthSwapNames.showsId(SwapAsset.parse(
+				"ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB49")));
 		assertFalse(EthSwapNames.showsId(SwapAsset.parse("BSC.BNB")));
 		assertFalse(EthSwapNames.showsId(SwapAsset.rune()));
 	}

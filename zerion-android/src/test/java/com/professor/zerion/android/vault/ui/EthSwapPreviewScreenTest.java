@@ -57,7 +57,10 @@ public class EthSwapPreviewScreenTest {
 			WalletBalanceCache.Asset.DAI;
 	private static final WalletBalanceCache.Asset USDT =
 			WalletBalanceCache.Asset.USDT;
+	private static final WalletBalanceCache.Asset USDC =
+			WalletBalanceCache.Asset.USDC;
 	private static final SwapAsset TO_USDT = SwapAsset.of(ThorAsset.USDT);
+	private static final SwapAsset TO_USDC = SwapAsset.of(ThorAsset.USDC);
 
 	private static class Asked implements EthSwapScreens.Host {
 		final List<String> previews = new ArrayList<>();
@@ -731,13 +734,19 @@ public class EthSwapPreviewScreenTest {
 				status.getText().toString());
 		ViewGroup rows = picker.findViewById(R.id.eth_swap_asset_list);
 		assertEquals(Arrays.asList("Bitcoin", "BTC", "Ethereum", "DAI",
-				"USDT"), outline(rows));
+				"USDT", "USDC"), outline(rows));
+		View usdcRow = rows.getChildAt(5);
+		assertEquals("USDC", text(usdcRow, R.id.eth_swap_asset_badge));
+		assertEquals("Ethereum  ERC-20",
+				text(usdcRow, R.id.eth_swap_asset_tags));
+		assertEquals("USDC on Ethereum, ERC-20",
+				usdcRow.getContentDescription().toString());
 
 		f.offered(null);
 		assertEquals(View.VISIBLE, status.getVisibility());
 		assertEquals(a.getString(R.string.eth_sw9_assets_failed),
 				status.getText().toString());
-		assertEquals(5, rows.getChildCount());
+		assertEquals(6, rows.getChildCount());
 
 		f.offered(wideList());
 		assertEquals(View.GONE, status.getVisibility());
@@ -763,6 +772,21 @@ public class EthSwapPreviewScreenTest {
 		((EditText) picker.findViewById(R.id.eth_swap_filter)).setText(
 				"erc-20");
 		assertEquals(Arrays.asList("Ethereum", "DAI", "USDT"), outline(rows));
+		List<SwapAsset> withUsdc = new ArrayList<>(wideList());
+		withUsdc.add(TO_USDC);
+		withUsdc.add(SwapAsset.parse(
+				"BASE.USDC-0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913"));
+		f.offered(withUsdc);
+		assertEquals(Arrays.asList("Ethereum", "DAI", "USDT", "USDC"),
+				outline(rows));
+		((EditText) picker.findViewById(R.id.eth_swap_filter)).setText("usdc");
+		assertEquals(Arrays.asList("Ethereum", "USDC", "Base", "USDC"),
+				outline(rows));
+		assertEquals(View.GONE, rows.getChildAt(1).findViewById(
+				R.id.eth_swap_asset_id).getVisibility());
+		assertEquals(View.VISIBLE, rows.getChildAt(3).findViewById(
+				R.id.eth_swap_asset_id).getVisibility());
+		f.offered(wideList());
 		((EditText) picker.findViewById(R.id.eth_swap_filter)).setText("zzz");
 		assertEquals(0, rows.getChildCount());
 		assertEquals(View.VISIBLE, picker.findViewById(
@@ -977,6 +1001,198 @@ public class EthSwapPreviewScreenTest {
 		assertEquals("", f.payer.entered());
 		assertEquals(EthSwapPreviewer.State.IDLE, f.previewState());
 		f.dialog.dismiss();
+	}
+
+	private static EthSwapScreens.Form formShowing(FragmentActivity a,
+			AskedEthereum host, List<WalletBalanceCache.Asset> shown,
+			EthBalances balances) {
+		EthSwapScreens.Form f = EthSwapScreens.openForm(a, "w1",
+				() -> Arrays.asList(
+						new EthViewModel.WalletItem("w1", "Own", false, shown),
+						new EthViewModel.WalletItem("w2", "Other", false,
+								Arrays.asList(ETH, USDT))),
+				() -> Collections.singletonList(
+						new EthViewModel.WalletItem("b1", "Coins", false)),
+				() -> {
+				}, shown, balances, host);
+		f.dialog.show();
+		idle();
+		return f;
+	}
+
+	@Test
+	public void usdcIsOfferedToPayAndToReceiveWhereTheWalletShowsIt() {
+		assertEquals(Arrays.asList(ThorAsset.ETH, ThorAsset.DAI,
+				ThorAsset.USDT, ThorAsset.USDC), EthSwapScreens.payable(
+				Arrays.asList(ETH, DAI, USDT, USDC)));
+		assertEquals(Arrays.asList(ThorAsset.ETH, ThorAsset.USDC),
+				EthSwapScreens.payable(Arrays.asList(USDC, ETH)));
+		assertEquals(Arrays.asList(ThorAsset.ETH, ThorAsset.DAI,
+				ThorAsset.USDT), EthSwapScreens.payable(
+				Arrays.asList(ETH, DAI, USDT)));
+		assertEquals(Collections.singletonList(ThorAsset.ETH),
+				EthSwapScreens.payable(Collections.singletonList(ETH)));
+		assertEquals(Collections.singletonList(ThorAsset.ETH),
+				EthSwapScreens.payable(new ArrayList<>()));
+		assertEquals(ThorAsset.USDT, EthSwapScreens.firstReceived(
+				EthSwapScreens.payable(Arrays.asList(ETH, DAI, USDT, USDC))));
+		assertEquals(ThorAsset.DAI, EthSwapScreens.firstReceived(
+				EthSwapScreens.payable(Arrays.asList(ETH, DAI, USDC))));
+		assertEquals(ThorAsset.USDC, EthSwapScreens.firstReceived(
+				EthSwapScreens.payable(Arrays.asList(ETH, USDC))));
+		assertEquals(ThorAsset.BTC, EthSwapScreens.firstReceived(
+				EthSwapScreens.payable(Collections.singletonList(ETH))));
+
+		FragmentActivity a = host();
+		AskedEthereum asked = new AskedEthereum();
+		Map<WalletBalanceCache.Asset, BigInteger> held =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		held.put(ETH, new BigInteger("1000000000000000000"));
+		held.put(USDC, new BigInteger("40500000"));
+		EthSwapScreens.Form f = formShowing(a, asked,
+				Arrays.asList(ETH, USDC), new EthBalances(held,
+						EnumSet.noneOf(WalletBalanceCache.Asset.class),
+						BigInteger.TEN, 1L));
+		View root = f.screen.root;
+		assertEquals(Arrays.asList(ThorAsset.ETH, ThorAsset.USDC),
+				f.payer.assets());
+		assertEquals(TO_USDC, f.receiver.asset());
+		assertEquals("USDC", text(root, R.id.eth_swap_to_badge));
+		assertEquals("USDC", text(root, R.id.eth_swap_to_code));
+		assertEquals("Ethereum  ERC-20", text(root, R.id.eth_swap_to_tags));
+		assertFalse(shown(root, R.id.eth_swap_to_asset_id));
+		assertEquals(a.getString(R.string.eth_swf_receive_asset_change,
+				"USDC on Ethereum, ERC-20"),
+				root.findViewById(R.id.eth_swap_to_asset)
+						.getContentDescription().toString());
+		assertTrue(f.receiver.recipientSet());
+		assertEquals(a.getString(R.string.eth_swf_to_wallet, "Own"),
+				text(root, R.id.eth_swap_recipient));
+
+		root.findViewById(R.id.eth_swap_from_asset).performClick();
+		idle();
+		Dialog chooser = asked.tracked.get(asked.tracked.size() - 1);
+		ViewGroup rows = chooser.findViewById(R.id.eth_swap_asset_list);
+		assertEquals(Arrays.asList("Ethereum", "ETH", "USDC"), outline(rows));
+		rows.getChildAt(2).performClick();
+		idle();
+		assertFalse(chooser.isShowing());
+		assertEquals(ThorAsset.USDC, f.payer.asset());
+		assertEquals("USDC", text(root, R.id.eth_swap_from_badge));
+		assertEquals("USDC", text(root, R.id.eth_swap_from_code));
+		assertEquals("Ethereum  ERC-20", text(root, R.id.eth_swap_from_tags));
+		assertEquals(a.getString(R.string.eth_swf_pay_asset_change,
+				"USDC on Ethereum, ERC-20"),
+				root.findViewById(R.id.eth_swap_from_asset)
+						.getContentDescription().toString());
+		assertEquals(ThorAsset.BTC, f.receiver.asset().own);
+
+		f.receiver.select(SwapAsset.of(ThorAsset.ETH));
+		type(root, "40.5");
+		pass(700L);
+		assertEquals(1, asked.previews.size());
+		assertEquals("USDC|40500000|" + ThorAsset.ETH.pool(),
+				asked.previews.get(0));
+		assertTrue(f.review.isEnabled());
+		f.review.performClick();
+		idle();
+		assertEquals(1, asked.requests.size());
+		ThorSwapService.Request asks = asked.requests.get(0);
+		assertEquals(ThorAsset.USDC, asks.from);
+		assertEquals(new BigInteger("40500000"), asks.amountNative);
+		assertEquals(SwapAsset.of(ThorAsset.ETH), asks.to);
+		assertEquals("w1", asks.toWalletId);
+		type(root, "40.5000001");
+		pass(700L);
+		assertEquals(1, asked.previews.size());
+		f.dialog.dismiss();
+
+		EthSwapScreens.Form plain = formShowing(a, new AskedEthereum(),
+				Arrays.asList(ETH, DAI, USDT), null);
+		assertEquals(Arrays.asList(ThorAsset.ETH, ThorAsset.DAI,
+				ThorAsset.USDT), plain.payer.assets());
+		plain.receiver.select(TO_USDC);
+		assertFalse(plain.receiver.recipientSet());
+		assertFalse(plain.canFlip());
+		plain.dialog.dismiss();
+
+		EthSwapScreens.Form coins = EthSwapScreens.openBitcoinForm(a,
+				"Savings", Arrays.asList(
+						new VaultViewModel.SwapTarget("w1", "First", false,
+								Arrays.asList(ETH, USDT)),
+						new VaultViewModel.SwapTarget("w2", "Second", false,
+								Arrays.asList(ETH, USDC))), 5_000_000L,
+				new AskedBitcoin());
+		coins.dialog.show();
+		idle();
+		List<String> forEther = recipientNames(coins.screen.root);
+		assertTrue(forEther.toString(), forEther.contains("First"));
+		assertTrue(forEther.toString(), forEther.contains("Second"));
+		coins.receiver.select(TO_USDC);
+		assertEquals("USDC", text(coins.screen.root, R.id.eth_swap_to_code));
+		assertEquals("Ethereum  ERC-20",
+				text(coins.screen.root, R.id.eth_swap_to_tags));
+		List<String> forUsdc = recipientNames(coins.screen.root);
+		assertFalse(forUsdc.toString(), forUsdc.contains("First"));
+		assertTrue(forUsdc.toString(), forUsdc.contains("Second"));
+		coins.receiver.select(TO_USDT);
+		List<String> forUsdt = recipientNames(coins.screen.root);
+		assertTrue(forUsdt.toString(), forUsdt.contains("First"));
+		assertFalse(forUsdt.toString(), forUsdt.contains("Second"));
+		coins.dialog.dismiss();
+	}
+
+	private static List<String> recipientNames(View root) {
+		root.findViewById(R.id.eth_swap_recipient).performClick();
+		idle();
+		Dialog d = ShadowDialog.getLatestDialog();
+		android.widget.ListAdapter list = ((AlertDialog) d).getListView()
+				.getAdapter();
+		List<String> out = new ArrayList<>();
+		for (int i = 0; i < list.getCount(); i++) {
+			out.add(list.getItem(i).toString());
+		}
+		d.dismiss();
+		idle();
+		return out;
+	}
+
+	@Test
+	public void theFlipButtonExchangesUsdcWithAnotherAssetOfThisWallet() {
+		FragmentActivity a = host();
+		AskedEthereum asked = new AskedEthereum();
+		EthSwapScreens.Form f = formShowing(a, asked,
+				Arrays.asList(ETH, DAI, USDT, USDC), null);
+		View flip = f.screen.root.findViewById(R.id.eth_swap_flip);
+		f.receiver.select(TO_USDC);
+		assertTrue(f.canFlip());
+		assertEquals(View.VISIBLE, flip.getVisibility());
+		flip.performClick();
+		idle();
+		assertEquals(ThorAsset.USDC, f.payer.asset());
+		assertEquals(SwapAsset.of(ThorAsset.ETH), f.receiver.asset());
+		assertEquals("USDC", text(f.screen.root, R.id.eth_swap_from_code));
+		assertEquals("ETH", text(f.screen.root, R.id.eth_swap_to_code));
+		assertFalse(f.receiver.outside());
+		assertTrue(f.canFlip());
+		f.receiver.select(TO_USDT);
+		assertTrue(f.canFlip());
+		flip.performClick();
+		idle();
+		assertEquals(ThorAsset.USDT, f.payer.asset());
+		assertEquals(TO_USDC, f.receiver.asset());
+		f.dialog.dismiss();
+
+		EthSwapScreens.Form hidden = formShowing(a, new AskedEthereum(),
+				Arrays.asList(ETH, DAI, USDT), null);
+		hidden.receiver.select(TO_USDC);
+		assertFalse(hidden.canFlip());
+		assertEquals(View.GONE, hidden.screen.root.findViewById(
+				R.id.eth_swap_flip).getVisibility());
+		hidden.flip();
+		assertEquals(ThorAsset.ETH, hidden.payer.asset());
+		assertEquals(TO_USDC, hidden.receiver.asset());
+		hidden.dialog.dismiss();
 	}
 
 	@Test
