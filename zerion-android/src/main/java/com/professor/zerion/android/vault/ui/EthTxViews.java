@@ -97,6 +97,9 @@ final class EthTxViews {
 			return null;
 		}
 		EthWallet.HistoryRow found = null;
+		EthWallet.HistoryRow change = null;
+		int named = 0;
+		int changes = 0;
 		for (EthWallet.HistoryRow r : rows) {
 			if (r.direction != EthWallet.HistoryRow.Direction.IN
 					|| r.asset != WalletBalanceCache.Asset.ETH
@@ -107,17 +110,26 @@ final class EthTxViews {
 			if (r.txHash() == null) {
 				BigInteger start = r.fromBlock == null ? r.block : r.fromBlock;
 				if (start.compareTo(to) <= 0 && r.block.compareTo(from) >= 0) {
-					return null;
+					changes++;
+					change = r;
 				}
 				continue;
 			}
 			if (r.block.compareTo(from) < 0 || r.block.compareTo(to) > 0) {
 				continue;
 			}
-			if (found != null) return null;
+			named++;
 			found = r;
 		}
-		return found != null && found.amount.equals(amount) ? found : null;
+		if (changes > 0) return changes == 1 ? change : null;
+		return named == 1 && found.amount.equals(amount) ? found : null;
+	}
+
+	static boolean gone(@Nullable String key,
+			@Nullable List<EthWallet.HistoryRow> rows) {
+		return key != null && rows != null && key.startsWith(
+				EthWallet.HistoryRow.Direction.IN.name() + ':'
+						+ WalletBalanceCache.Asset.ETH.name() + ':');
 	}
 
 	@Nullable

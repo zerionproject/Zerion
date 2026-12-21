@@ -203,21 +203,57 @@ and the number of elements is capped (20,000, or 200,000 for logs).
 - **Fiat values.** Each asset row shows its balance's value in USD, or in EUR
   when EUR is chosen in the Bitcoin wallet settings, behind the same show or
   hide switch as Bitcoin (shown by default). Without a fresh price the value
-  of a confirmed balance is shown as unavailable; a confirmed balance is never
+  line of a confirmed balance stays empty; a confirmed balance is never
   valued with a stale price. An amount that is not confirmed, whether the
   whole wallet is shown as last known or one row is carried as not confirmed,
   is valued with the stored price only when that price is at most 24 hours
   old (`RATES_LAST_KNOWN_MS`); with an older price it shows no value.
 - **One format for currency values** (`FiatText`). Every currency value in
   the Bitcoin, Monero and Ethereum wallets and on the vault home is written
-  by one helper: the number in the user's locale with grouping and exactly
-  two decimals, a space, then the currency code, for example `1,538.17 USD`.
-  No currency symbol is used. The value is cut after the second decimal and
-  never rounded up. A value worked out from a price starts with the about
-  sign (`≈ 1,538.17 USD`); the vault home row keeps its word "About".
-  Coin amounts keep the dot as decimal sign in every locale. The swap flow
-  (form, preview, review, details, result, history) writes every currency
-  value through the same helper and holds no currency format of its own.
+  by one helper in one fixed form that does not follow the language of the
+  device: Latin digits, a comma between groups of three, a dot before
+  exactly two decimals, a space, then the currency code, for example
+  `4,614.00 USD`. This is the convention of the coin amounts, which always
+  use Latin digits and a dot, so one line never mixes two number forms
+  (`1.538 ETH ≈ 4,614.00 USD`). No currency symbol is used. The value is cut
+  after the second decimal and never rounded up. A value worked out from a
+  price starts with the about sign (`≈ 1,538.17 USD`); the vault home row
+  keeps its word "About". Where no price is known the line stays empty; no
+  placeholder sign is written. The swap flow (form, preview, review,
+  details, result, history) writes every currency value through the same
+  helper and holds no currency format of its own.
+- **Typed currency amounts** (`FiatText.typed`). A currency amount typed
+  into a send or swap form may use a dot or a comma as its decimal mark
+  when it holds exactly one mark, only Latin digits besides it and at most
+  two digits after it: `10.5`, `10,5` and `1234,56` are read, each the same
+  in every language. Anything that could be read two ways is refused and
+  the amount counts as not entered: a mark followed by three digits
+  (`1,234`, `1.234`), two marks (`1,234.56`, `1.234,56`), a space or any
+  other grouping sign, digits of another script, a sign or an exponent.
+  Because a grouping mark is always followed by three digits and a currency
+  amount has at most two decimals, a single mark is never a grouping mark.
+  The Bitcoin form uses the same rule, so a currency amount there has at
+  most two decimals too. Coin amounts are not changed: they take a dot
+  only. The amount fields use the plain decimal keyboard, which today lets
+  through Latin digits and the dot only.
+- **Age of the price on the send path.** In the Bitcoin and Monero send
+  form, review and sent screen a price older than 20 minutes
+  (`PriceAge.SEND_MAX_AGE_MS`) counts as no price: no currency mode, no
+  value line and no conversion. The view model keeps the time of the price
+  it published (the stored time for a price read back from the vault, the
+  fetch time for a fetched one) and hands it out only for that exact price,
+  so a price whose time is not known counts as old. When the price goes old
+  while a currency amount is in the form, the form leaves currency mode and
+  clears the field, on the next change and again when Review is pressed, and
+  the form asks for a new price when it opens without a fresh one. The
+  Bitcoin balance card keeps its own line and may still show the stored
+  price. The Ethereum form gets only the price that is at most one hour old
+  (`RATES_FRESH_MS`, published again with every refresh cycle), the same
+  bound that the Ethereum fee warning uses.
+- **Changing the asset on the Ethereum send form** (`EthSendAmount.asset`)
+  always clears the amount field, so a number typed for one asset or as a
+  currency amount is never read as coins of the next asset. Currency mode
+  is kept only when the next asset has a fresh price.
 - **Amount row** (`AmountRow`, `amt_row`). The Ethereum, Bitcoin and Monero
   send forms and the pay card of the swap form share one row under the
   amount field. Its first line is the value in the other unit, with the
@@ -560,7 +596,14 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   - **Confirmation by both sources.** Each receipt is then asked by hash
     on every source of the pair (`eth_getTransactionByHash`): block number,
     block hash, sender, recipient and value must be the same on both and
-    equal to what the block said. Then the existing cross-checked receipt
+    equal to what the block said. A transaction whose input in the block is
+    larger than the parser takes (128 KiB) is not asked at all, and one
+    whose by-hash answer or receipt cannot be parsed is left out: it gets no
+    name, its amount stays in the balance change row, no source is marked
+    out of reach for it and the other receipts of the block are still
+    named. So a transaction that somebody else sends to the wallet cannot
+    make the sources look unreachable to the rest of the wallet. A source
+    that does not answer at all is still treated as out of reach. Then the existing cross-checked receipt
     call must give the same receipt on both, in that block, from that
     sender to the wallet's address. A receipt with status 0 is left out.
     Anything that does not agree means no row is named from that window in
@@ -589,14 +632,21 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   - **Cost.** Per refresh cycle at most 4 block reads
     (`BLOCKS_PER_CYCLE`) and 8 receipt reads that settle a named row
     (`CONFIRMS_PER_CYCLE`), no new step after 20 s, and the work stops at
-    the first failure and goes on in the next cycle. Blocks already read
+    the first source that is out of reach and goes on in the next cycle. Blocks already read
     are kept in memory until their window is done, so a window of 16 blocks
     takes 4 cycles and reads each block once per session. A window whose
     blocks cannot be read, or whose sources disagree, is given up after 6
     failed attempts (`MAX_WINDOW_TRIES`) and stays a balance change row. A
     source that is out of reach while a named row waits to be stored does
     not count as an attempt, so a row that is already listed is not taken
-    back for that reason. Nothing is looked up in a cycle whose balance
+    back for that reason. Sources that disagree at that step do count: it
+    is one attempt, what was read for the window is forgotten, the named
+    row goes back to the balance change row until the blocks were read
+    again and agree, and the window rests for the remainder of that cycle
+    while the other windows are still served. The same holds for a block
+    read on which the sources disagree. After the 6 attempts the window is
+    dropped and the amount stays a plain balance change row; a named row
+    that both sources no longer confirm is never kept. Nothing is looked up in a cycle whose balance
     read was not verified, so a time without connection uses up no
     attempt. The work runs after the updating state of the cycle has ended
     and never delays the balance or the scan; the next cycle is scheduled
@@ -605,16 +655,25 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
     receiving. It is stored (an `E` line of kind `NATIVE_IN` with amount,
     sender, transaction hash and block) once its block has 12 confirmations
     and the cross-checked receipt, read again, still says status 1 in the
-    same block. If the transaction left that block, what was read for the
-    window is forgotten and read again. Because the window itself is
+    same block. If the transaction left that block, or the sources
+    disagree about its receipt, what was read for the window is forgotten
+    and read again. Because the window itself is
     stored, a receipt that was not yet stored is found again after a lock
     and sign in. A stored row is never removed or changed back; each hash
     is stored once.
   - **No amount twice.** The amount of a named receipt is taken out of the
     balance change row (looked up or stored) whose blocks hold it, each
     receipt once; a balance change row with nothing left is not listed. An
-    open details screen of a balance change row moves to the one row that
-    replaced it when that row has the same amount and lies in its blocks.
+    open details screen of a balance change row whose row is gone in that
+    form moves to the one balance change row that is left for its blocks
+    (the rest after a part was named), or, when none is left, to the one
+    named row in its blocks with the same amount. In every other case it
+    closes; it never keeps showing an amount that is no longer a row. An
+    open screen of a named receipt whose name was taken back closes too.
+  - **Stored windows.** A stored window wider than 16 blocks is refused
+    when the history is read, like any other malformed line, so the
+    planner never walks a range that the app itself could not have
+    written.
   - **Limits.** These stay balance change rows without a sender and
     without a transaction ID: ETH that arrives through a contract (an
     internal transfer, for example a swap payout from a router), receipts
@@ -746,8 +805,11 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   "Transaction ID" (or "Transaction ID 1 of 2"), in the monospace face, left
   to right in every layout direction. The row shows the first 8 and the last
   6 characters with an ellipsis between them on one line. The copy button
-  always copies the full ID. A tap on the row opens the full ID over several
-  lines, where it can be selected, and another tap closes it; an opened ID
+  always copies the full ID, through the app's clipboard helper
+  (`SecureClipboard`), and is the only way to copy it: the text is never
+  selectable, shortened or opened, so the system selection cannot copy it
+  around that helper. A tap on the row opens the full ID over several
+  lines, and another tap on the row or on the ID closes it; an opened ID
   stays open while the screen follows its row. A view accepts an ID only in
   the full form of its coin: `0x` and 64 lower case hex characters for
   Ethereum, 64 lower case hex characters for Bitcoin and Monero; anything
@@ -760,7 +822,8 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   yet says "Not known yet". The swap result inflates `wtx_row_copy` itself
   with the full ID: there the text view shows it on one line with the
   ellipsis in the middle and opens and closes on a tap by itself. Addresses
-  use `wtx_row_address`, which keeps the full text over several lines.
+  use `wtx_row_address`, which keeps the full text over several lines and
+  is not selectable either; its copy button is the way to copy it.
 - **Row kinds** (`EthWallet.HistoryRow.kind`, `EthText.kindLabel`). An own
   row carries the kind of its journal record. A token approval is listed as
   "Token approval" with the approved amount and no minus sign, its Total is

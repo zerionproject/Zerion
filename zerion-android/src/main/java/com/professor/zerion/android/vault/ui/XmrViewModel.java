@@ -47,6 +47,11 @@ public class XmrViewModel extends AndroidViewModel {
 		return manager.getXmrRates();
 	}
 
+	public long priceAt(@androidx.annotation.Nullable
+			com.professor.zerion.android.vault.wallet.xmr.XmrPrice.Rates shown) {
+		return manager.priceAt(shown);
+	}
+
 	public void loadPrice() {
 		manager.loadPrice();
 	}

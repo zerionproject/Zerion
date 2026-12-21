@@ -1,13 +1,11 @@
 package com.professor.zerion.android.vault.wallet;
 
-import com.professor.zerion.android.vault.wallet.btc.FiatDisplay;
-
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.NumberFormat;
-import java.util.Locale;
+
+import javax.annotation.Nullable;
 
 @NotNullByDefault
 public final class FiatText {
@@ -15,25 +13,18 @@ public final class FiatText {
 	public static final int DECIMALS = 2;
 	public static final String ABOUT = "≈ ";
 
+	private static final int GROUP = 3;
+	private static final int MAX_TYPED = 64;
+
 	private FiatText() {
 	}
 
 	public static String amount(BigDecimal value, String currency) {
-		return amount(value, currency, Locale.getDefault());
-	}
-
-	public static String amount(BigDecimal value, String currency,
-			Locale locale) {
-		return number(value, locale) + " " + currency;
+		return number(value) + " " + currency;
 	}
 
 	public static String about(BigDecimal value, String currency) {
-		return about(value, currency, Locale.getDefault());
-	}
-
-	public static String about(BigDecimal value, String currency,
-			Locale locale) {
-		return ABOUT + amount(value, currency, locale);
+		return ABOUT + amount(value, currency);
 	}
 
 	public static String amount(double value, String currency) {
@@ -44,17 +35,36 @@ public final class FiatText {
 		return about(decimal(value), currency);
 	}
 
-	public static String unknown(String currency) {
-		return ABOUT + FiatDisplay.UNAVAILABLE_VALUE + " " + currency;
+	public static String number(BigDecimal value) {
+		String plain = floor(value).toPlainString();
+		int whole = plain.length() - DECIMALS - 1;
+		StringBuilder out = new StringBuilder(plain.length() + whole / GROUP);
+		for (int i = 0; i < whole; i++) {
+			if (i > 0 && (whole - i) % GROUP == 0) out.append(',');
+			out.append(plain.charAt(i));
+		}
+		return out.append(plain, whole, plain.length()).toString();
 	}
 
-	public static String number(BigDecimal value, Locale locale) {
-		NumberFormat f = NumberFormat.getNumberInstance(locale);
-		f.setGroupingUsed(true);
-		f.setMinimumFractionDigits(DECIMALS);
-		f.setMaximumFractionDigits(DECIMALS);
-		f.setRoundingMode(RoundingMode.DOWN);
-		return f.format(floor(value));
+	@Nullable
+	public static String typed(String text) {
+		String t = text.trim();
+		if (t.isEmpty() || t.length() > MAX_TYPED) return null;
+		StringBuilder plain = new StringBuilder(t.length());
+		int mark = -1;
+		for (int i = 0; i < t.length(); i++) {
+			char c = t.charAt(i);
+			if (c >= '0' && c <= '9') {
+				plain.append(c);
+			} else if ((c == '.' || c == ',') && mark < 0) {
+				mark = i;
+				plain.append('.');
+			} else {
+				return null;
+			}
+		}
+		if (mark >= 0 && t.length() - 1 - mark > DECIMALS) return null;
+		return plain.toString();
 	}
 
 	public static BigDecimal floor(BigDecimal value) {

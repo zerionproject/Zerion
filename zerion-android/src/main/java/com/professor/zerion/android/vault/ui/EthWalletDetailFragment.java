@@ -1185,8 +1185,12 @@ public class EthWalletDetailFragment extends BaseFragment {
 		if (screen == null) return;
 		EthWallet.HistoryRow r = shownRow(screen.key());
 		if (r == null && walletOpen()) {
-			r = EthTxViews.successor(screen.key(),
-					viewModel.getHistory().getValue());
+			List<EthWallet.HistoryRow> rows = viewModel.getHistory().getValue();
+			r = EthTxViews.successor(screen.key(), rows);
+			if (r == null && EthTxViews.gone(screen.key(), rows)) {
+				screen.close();
+				return;
+			}
 		}
 		if (r == null) return;
 		WalletTxView tx = EthTxViews.of(requireContext(), r,

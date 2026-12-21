@@ -1,5 +1,6 @@
 package com.professor.zerion.android.vault.wallet.xmr;
 
+import com.professor.zerion.android.vault.wallet.PriceAge;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 
@@ -105,6 +106,39 @@ public class XmrFiatSwitchTest {
 		assertTrue(new JSONObject(store.settings).getBoolean("showFiat"));
 		assertEquals(1, requests.get());
 		assertNotNull(mgr.getXmrRates().getValue());
+	}
+
+	@Test
+	public void aFetchedPriceCarriesItsTimeAndAnOldOneNeverCountsForASend()
+			throws Exception {
+		long before = System.currentTimeMillis();
+		mgr.loadPrice();
+		XmrPrice.Rates r = mgr.getXmrRates().getValue();
+		assertNotNull(r);
+		long at = mgr.priceAt(r);
+		assertTrue(at >= before);
+		assertNotNull(PriceAge.forSend(true, r, at, at));
+		assertNull(PriceAge.forSend(true, r, at,
+				at + PriceAge.SEND_MAX_AGE_MS + 1));
+		assertEquals(0, mgr.priceAt(new XmrPrice.Rates(150.0, 140.0)));
+		assertEquals(0, mgr.priceAt(null));
+	}
+
+	@Test
+	public void aStoredPriceKeepsTheTimeItWasFetched() throws Exception {
+		long now = System.currentTimeMillis();
+		long then = now - 19L * 60L * 1000L;
+		JSONObject o = new JSONObject();
+		o.put("xmrPriceRates", new XmrPrice.Rates(150.0, 140.0).toJson());
+		o.put("xmrPriceAt", then);
+		store.settings = o.toString();
+		mgr.loadCachedPrice();
+		XmrPrice.Rates r = mgr.getXmrRates().getValue();
+		assertNotNull(r);
+		assertEquals(then, mgr.priceAt(r));
+		assertNotNull(PriceAge.forSend(true, r, mgr.priceAt(r), now));
+		assertNull(PriceAge.forSend(true, r, mgr.priceAt(r),
+				now + 2L * 60L * 1000L));
 	}
 
 	@Test

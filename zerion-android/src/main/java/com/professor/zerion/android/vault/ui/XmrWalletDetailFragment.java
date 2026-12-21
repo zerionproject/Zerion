@@ -597,7 +597,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 					@Nullable
 					@Override
 					public XmrPrice.Rates rates() {
-						return sendRates;
+						return freshSendRates();
 					}
 
 					@Override
@@ -641,6 +641,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 		final Runnable refresh = amountRow::refresh;
 		refreshEquiv = refresh;
+		if (fiatShown && freshSendRates() == null) viewModel.loadPrice();
 
 		recipient.addTextChangedListener(new android.text.TextWatcher() {
 			public void beforeTextChanged(CharSequence s, int a, int b, int c) {
@@ -683,6 +684,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				formatXmr(unlockedAtomic)));
 		frame.primary.setText(R.string.wallet_xmr_send_review);
 		frame.primary.setOnClickListener(x -> {
+			amountRow.refresh();
 			String typed = amountRow.text();
 			sendAll = amountRow.all();
 			onSendContinue(recipient.getText() == null ? ""
@@ -1240,7 +1242,14 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 	@Nullable
 	private String fiatAbout(long atomic) {
-		return fiatAbout(fiatShown, atomic, xmrCurrency, sendRates);
+		return fiatAbout(fiatShown, atomic, xmrCurrency, freshSendRates());
+	}
+
+	@Nullable
+	private XmrPrice.Rates freshSendRates() {
+		return com.professor.zerion.android.vault.wallet.PriceAge.forSend(
+				fiatShown, sendRates, viewModel.priceAt(sendRates),
+				System.currentTimeMillis());
 	}
 
 	@Nullable

@@ -662,8 +662,10 @@ public final class EthWallet {
 		int reads = EthReceipts.BLOCKS_PER_CYCLE;
 		int confirms = EthReceipts.CONFIRMS_PER_CYCLE;
 		boolean worked = false;
+		Set<BigInteger> unsettled = new LinkedHashSet<>();
 		while (true) {
-			EthReceipts.Step step = planReceipts(reads > 0, confirms > 0);
+			EthReceipts.Step step = planReceipts(reads > 0, confirms > 0,
+					unsettled);
 			if (step == null) break;
 			worked = true;
 			boolean done;
@@ -671,21 +673,30 @@ public final class EthWallet {
 			EthChainSource.Received confirm = step.confirm;
 			if (block != null) {
 				reads--;
-				EthChainSource.BlockMoves moves;
+				EthChainSource.BlockMoves moves = null;
+				boolean disputed = false;
 				try {
 					moves = source.blockMoves(own, block, EthReceipts.FLOOR);
-				} catch (EthSourceException | RuntimeException e) {
+				} catch (EthSourceException e) {
+					disputed = e.reason() == EthSourceException.Reason.DISAGREE;
+				} catch (RuntimeException e) {
 					moves = null;
 				}
-				done = blockRead(step, block, moves);
+				if (disputed) unsettled.add(step.window.to);
+				done = blockRead(step, block, moves, disputed);
 			} else if (confirm != null) {
 				confirms--;
 				EthChainSource.Receipt receipt = null;
 				boolean failed = false;
 				try {
 					receipt = source.receipt(confirm.txHash());
-				} catch (EthSourceException | RuntimeException e) {
+				} catch (EthSourceException e) {
+					failed = e.reason() != EthSourceException.Reason.DISAGREE;
+				} catch (RuntimeException e) {
 					failed = true;
+				}
+				if (!failed && !EthReceipts.settled(confirm, receipt)) {
+					unsettled.add(step.window.to);
 				}
 				done = receiptRead(step, confirm, receipt, failed);
 			} else {
@@ -695,7 +706,7 @@ public final class EthWallet {
 			long spent = clock.getAsLong() - started;
 			if (spent < 0 || spent > EthReceipts.CYCLE_BUDGET_MS) break;
 		}
-		if (worked) planReceipts(false, false);
+		if (worked) planReceipts(false, false, unsettled);
 		return receiptsMoved();
 	}
 
@@ -707,7 +718,7 @@ public final class EthWallet {
 
 	@Nullable
 	private synchronized EthReceipts.Step planReceipts(boolean mayRead,
-			boolean mayConfirm) {
+			boolean mayConfirm, Set<BigInteger> unsettled) {
 		if (closed || !live.getAsBoolean() || !readVerified) return null;
 		synchronized (EthJournalStore.lockFor(walletId)) {
 			if (closed || !live.getAsBoolean()) return null;
@@ -727,6 +738,7 @@ public final class EthWallet {
 			List<EthChainSource.Received> shown = new ArrayList<>();
 			EthReceipts.Step step = null;
 			for (EthHistory.Window w : history.windows()) {
+				boolean rests = unsettled.contains(w.to);
 				List<EthChainSource.Received> found = judged.get(w.to);
 				if (found == null) {
 					BigInteger increase = EthReceipts.increase(w, journal);
@@ -748,7 +760,7 @@ public final class EthWallet {
 					}
 					if (missing != null) {
 						kept.add(w);
-						if (step == null && mayRead) {
+						if (step == null && mayRead && !rests) {
 							step = new EthReceipts.Step(w, missing, null,
 									receiptEpoch);
 						}
@@ -766,7 +778,7 @@ public final class EthWallet {
 					if (EthReceipts.stored(history, r.txHash())) continue;
 					open = true;
 					shown.add(r);
-					if (step == null && mayConfirm && head != null
+					if (step == null && mayConfirm && !rests && head != null
 							&& r.block.add(depth).compareTo(head) <= 0) {
 						step = new EthReceipts.Step(w, null, r, receiptEpoch);
 					}
@@ -819,13 +831,14 @@ public final class EthWallet {
 	}
 
 	private synchronized boolean blockRead(EthReceipts.Step step,
-			BigInteger block, @Nullable EthChainSource.BlockMoves moves) {
+			BigInteger block, @Nullable EthChainSource.BlockMoves moves,
+			boolean disputed) {
 		if (closed || !live.getAsBoolean() || step.epoch != receiptEpoch) {
 			return false;
 		}
 		if (moves == null) {
 			receiptFailed(step.window);
-			return false;
+			return disputed;
 		}
 		blockMoves.put(block, moves);
 		return true;
@@ -843,7 +856,7 @@ public final class EthWallet {
 			blockMoves.keySet().removeIf(b -> b.compareTo(step.window.from) > 0
 					&& b.compareTo(step.window.to) <= 0);
 			receiptFailed(step.window);
-			return false;
+			return true;
 		}
 		synchronized (EthJournalStore.lockFor(walletId)) {
 			if (closed || !live.getAsBoolean()) return false;
