@@ -3570,7 +3570,6 @@
 	<string name="wtx_fee_unknown">জানা নেই</string>
 	<string name="wtx_fee_up_to">সর্বোচ্চ %1$s</string>
 	<string name="wtx_fee_none">কোনো ফি দেওয়া হয়নি</string>
-	<string name="wtx_txid_plain_eth">সরাসরি ETH প্রাপ্তির ক্ষেত্রে নেটওয়ার্ক এটি দেখায় না</string>
 	<string name="wtx_txid_n">লেনদেন ID %1$d / %2$d</string>
 	<string name="wtx_block_range">%1$s থেকে %2$s</string>
 	<string name="wtx_total_two">%1$s এবং %2$s</string>

@@ -48,14 +48,18 @@ final class FakeChainSource implements EthChainSource {
 	final List<Integer> unconsumed = new ArrayList<>();
 	final List<BigInteger[]> logRanges = new ArrayList<>();
 	final List<EthAddress> touched = new ArrayList<>();
+	final List<String> asked = new ArrayList<>();
 	final List<List<EthAddress>> logContracts = new ArrayList<>();
 	@Nullable
 	Runnable onBroadcast;
 	@Nullable
 	Runnable onCode;
+	final Map<String, Runnable> during = new HashMap<>();
 
 	private void gate(String method) throws EthSourceException {
 		callCount++;
+		Runnable then = during.remove(method);
+		if (then != null) then.run();
 		if (failing.contains(method) || failing.contains("*")) {
 			throw new EthSourceException(failure);
 		}
@@ -107,6 +111,17 @@ final class FakeChainSource implements EthChainSource {
 		usdt(false, false, 0, 0, false);
 		answerAll(EthTokens.USDT.contract,
 				Erc20Calls.isBlackListed(EthTokens.USDT.contract), word(0));
+		token(EthTokens.USDC, 6, "USDC");
+		usdc(false);
+		answerAll(EthTokens.USDC.contract,
+				Erc20Calls.isBlacklisted(EthTokens.USDC.contract), word(0));
+		answerAll(EthTokens.USDC.contract,
+				Erc20Calls.balanceOf(EthTokens.USDC.contract), word(0));
+	}
+
+	void usdc(boolean paused) {
+		answer(EthTokens.USDC.contract, Erc20Calls.paused(),
+				word(paused ? 1 : 0));
 	}
 
 	void usdt(boolean deprecated, boolean upgraded, long rate, long maxFee,
@@ -171,6 +186,54 @@ final class FakeChainSource implements EthChainSource {
 		return seconds;
 	}
 
+	final Map<BigInteger, List<Received>> received = new HashMap<>();
+	final Map<BigInteger, List<byte[]>> sentBy = new HashMap<>();
+	final List<BigInteger> moveReads = new ArrayList<>();
+	final Set<BigInteger> disputed = new HashSet<>();
+
+	void received(long block, byte[] txHash, EthAddress from,
+			BigInteger value, byte blockTag) {
+		byte[] blockHash = new byte[32];
+		Arrays.fill(blockHash, blockTag);
+		BigInteger at = BigInteger.valueOf(block);
+		List<Received> known = received.get(at);
+		if (known == null) {
+			known = new ArrayList<>();
+			received.put(at, known);
+		}
+		known.add(new Received(txHash, blockHash, at, from, value));
+		receipt(txHash, 1, block, blockTag, new ArrayList<>());
+	}
+
+	void ownSent(long block, byte[] txHash) {
+		BigInteger at = BigInteger.valueOf(block);
+		List<byte[]> known = sentBy.get(at);
+		if (known == null) {
+			known = new ArrayList<>();
+			sentBy.put(at, known);
+		}
+		known.add(txHash.clone());
+	}
+
+	@Override
+	public BlockMoves blockMoves(EthAddress owner, BigInteger block,
+			BigInteger floor) throws EthSourceException {
+		gate("moves");
+		moveReads.add(block);
+		if (disputed.contains(block)) {
+			throw new EthSourceException(EthSourceException.Reason.DISAGREE);
+		}
+		List<Received> in = new ArrayList<>();
+		List<Received> known = received.get(block);
+		if (known != null) {
+			for (Received r : known) {
+				if (r.value.compareTo(floor) >= 0) in.add(r);
+			}
+		}
+		List<byte[]> out = sentBy.get(block);
+		return new BlockMoves(in, out == null ? new ArrayList<>() : out);
+	}
+
 	@Override
 	public BigInteger finalizedBlock() throws EthSourceException {
 		gate("finalized");
@@ -196,6 +259,7 @@ final class FakeChainSource implements EthChainSource {
 			throws EthSourceException {
 		gate("call");
 		touched.add(to);
+		asked.add(key(to, data));
 		if (block != null) callBlocks.add(block);
 		TreeMap<BigInteger, byte[]> steps = callSteps.get(key(to, data));
 		if (steps != null) {

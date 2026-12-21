@@ -3502,7 +3502,6 @@
 	<string name="wtx_fee_unknown">不明</string>
 	<string name="wtx_fee_up_to">最大 %1$s</string>
 	<string name="wtx_fee_none">手数料の支払いなし</string>
-	<string name="wtx_txid_plain_eth">ETH を直接受け取った場合、ネットワークからは提供されません</string>
 	<string name="wtx_txid_n">トランザクション ID %1$d/%2$d</string>
 	<string name="wtx_block_range">%1$s から %2$s</string>
 	<string name="wtx_total_two">%1$s と %2$s</string>

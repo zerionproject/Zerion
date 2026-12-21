@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">عبارت بازیابی ۱۲ کلمه‌ای. ETH، DAI و USDT را نگه می‌دارد. از طریق Tor وصل می‌شود.</string>
 	<string name="eth_create_info">عبارت بازیابی بعد از زدن ایجاد نشان داده می‌شود. آدرس Ethereum شما همیشه یکی است. هر کسی که آن را بداند، می‌تواند کل سابقه و موجودی آن را ببیند.</string>
 	<string name="eth_create_invalid">یک نام و دو بار همان رمز عبور را وارد کنید.</string>
 	<string name="eth_wallet_added">کیف پول اضافه شد.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">اشتراک‌گذاری</string>
 	<string name="eth_address_copied">آدرس کپی شد.</string>
 	<string name="eth_same_address_note">آدرس Ethereum شما همیشه یکی است. هر کسی که آن را بداند، می‌تواند کل سابقه و موجودی آن را ببیند.</string>
-	<string name="eth_gas_note_receive">DAI و USDT به همین آدرس می‌رسند. برای ارسال توکن در آینده، کیف پول به کمی ETH برای کارمزد شبکه هم نیاز دارد.</string>
 	<string name="eth_send_title">ارسال</string>
 	<string name="eth_send_asset">چه چیزی ارسال شود</string>
 	<string name="eth_send_available">در دسترس: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">دارایی دیگری را برای دریافت انتخاب کنید.</string>
 	<string name="eth_swap_settings">تنظیمات مبادله</string>
-	<string name="eth_swap_history">مبادله‌ها</string>
 	<string name="eth_swap_history_empty">هنوز مبادله‌ای نیست.</string>
 	<string name="eth_swap_refresh">بررسی وضعیت</string>
-	<string name="eth_swap_record_line">%1$s به %2$s</string>
 	<string name="eth_swap_notice_title">درباره مبادله‌ها</string>
 	<string name="eth_swap_notice_network">مبادله‌ها از طریق یک شبکه مبادله عمومی انجام می‌شوند. گوشی شما از طریق Tor از دو نود این شبکه قیمت می‌پرسد و خودش وجوه را ارسال می‌کند؛ Zerion هرگز آن‌ها را نگه نمی‌دارد. مبادله برای همیشه روی بلاکچین عمومی می‌ماند: آدرسی که از آن پرداخت می‌کنید، آدرسی که دریافت می‌کند، مبلغ‌ها و دستوری که آن‌ها را به هم پیوند می‌دهد. هر کسی می‌تواند ببیند که این آدرس‌ها به هم تعلق دارند. مبادله‌ها از ETH، DAI و USDT یک کارمزد Zerion به میزان 0.5 درصد دارند که در همان دستور عمومی نوشته می‌شود، بنابراین هر کسی می‌تواند ببیند کدام مبادله‌ها با Zerion انجام شده‌اند. اگر مبادله نتواند تمام شود، شبکه مبادله وجوه شما را پس از کسر کارمزد شبکه خودش به آدرسی که از آن پرداخت کرده‌اید برمی‌گرداند. شبکه مبادله در گذشته مبادله‌ها را متوقف کرده و وجوه از دست داده است؛ فقط مقداری را مبادله کنید که توان انتظار برای آن را دارید.</string>
 	<string name="eth_swap_enable">این را خواندم. مبادله‌ها روشن شوند.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">یک آدرس نود معتبر وارد کنید.</string>
 	<string name="eth_swap_saved">تنظیمات مبادله ذخیره شد.</string>
 	<string name="eth_swap_review_title">بازبینی مبادله</string>
-	<string name="eth_swap_review_expected">دریافت پیش‌بینی‌شده</string>
-	<string name="eth_swap_review_minimum">حداقل پس از تحمل قیمت</string>
 	<string name="eth_swap_review_fee_liquidity">کارمزد نقدینگی</string>
 	<string name="eth_swap_review_fee_outbound">کارمزد پرداخت خروجی</string>
 	<string name="eth_swap_review_fee_zerion">کارمزد Zerion</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">سقف کارمزد شبکه، همه مرحله‌ها</string>
 	<string name="eth_swap_review_route">مسیر</string>
 	<string name="eth_swap_review_route_pools">استخرهای %1$s و %2$s در شبکه مبادله</string>
-	<string name="eth_swap_review_time">زمان تخمینی</string>
 	<string name="eth_swap_review_expiry">قیمت معتبر تا</string>
 	<string name="eth_swap_review_countdown">این بازبینی تا %1$s دیگر بسته می‌شود.</string>
 	<string name="eth_swap_review_to_address">آدرس دریافت</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">قیمت پیش از تأیید شما منقضی شد. قیمت تازه‌ای بگیرید.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">مبادله</string>
-	<string name="eth_swap_result_track">آن را در بخش مبادله‌ها در منوی کیف پول دنبال کنید.</string>
 	<string name="eth_swap_stage_prepared">در حال آماده‌سازی</string>
 	<string name="eth_swap_stage_not_sent">ارسال نشد</string>
 	<string name="eth_swap_stage_sent">واریز ارسال شد</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s با نرخ %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">واریز دست‌کم نرخ کارمزدی را که شبکه مبادله می‌خواهد می‌پردازد. بعداً نمی‌توان آن را سریع‌تر یا جایگزین کرد، پس فقط می‌تواند به همین آدرس واریز برسد.</string>
 	<string name="eth_swap_bitcoin_password">رمز عبور این کیف پول Bitcoin را وارد کنید تا یک آدرس تازه برای دریافت مبادله ساخته شود.</string>
-	<string name="eth_swap_bitcoin_sent">واریز مبادله ارسال شد. آن را در بخش مبادله‌ها در کیف پول Ethereum دریافت‌کننده دنبال کنید.</string>
 	<string name="eth_delete_hidden_unknown">ممکن است یک توکن پنهان هنوز وجوهی داشته باشد. بررسی موجودی آن ممکن نشد.</string>
 	<string name="eth_tokens_manage">مدیریت توکن‌ها</string>
 	<string name="eth_tokens_intro">توکن پنهان در این کیف پول نمایش داده نمی‌شود، شمرده نمی‌شود و پیشنهاد نمی‌شود، و موجودی و پرداخت‌های ورودی آن بررسی نمی‌شوند. پرداخت‌های آن که هنوز در بلوک نیستند و مبادله‌های آن همچنان پیگیری می‌شوند، و پرداخت‌های گذشتهٔ آن در سابقه می‌مانند.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">فیلتر بر اساس نام یا شبکه</string>
 	<string name="eth_swap_asset_none">هیچ دارایی‌ای مطابقت ندارد.</string>
 	<string name="eth_swap_assets_loading">در حال خواندن فهرست دارایی‌ها از دو منبع.</string>
-	<string name="eth_swap_assets_ready">دارایی‌های قابل دریافت: %1$d</string>
-	<string name="eth_swap_assets_failed">خواندن فهرست دارایی‌ها ممکن نشد. این صفحه را ببندید و دوباره باز کنید تا یک بار دیگر تلاش کنید.</string>
 	<string name="eth_swap_where_outside">آدرس دیگر</string>
 	<string name="eth_swap_no_wallet_shows">هیچ کیف پولی در اینجا این توکن را نمایش نمی‌دهد. آن را در یک کیف پول روشن کنید، یا از آدرس دیگری استفاده کنید.</string>
 	<string name="eth_swap_address_hint">آدرس دریافت روی %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion نمی‌تواند بررسی کند این آدرس در اختیار چه کسی است. پرداخت به آن را نمی‌توان برگرداند.</string>
 	<string name="eth_swap_scan_not_address">این کد آدرس %1$s ندارد.</string>
 	<string name="eth_swap_scan_needs_tag">این کد ممو یا تگ می‌خواهد. مبادله نمی‌تواند آن را اضافه کند، برای همین چیزی پر نشد.</string>
-	<string name="eth_swap_kept_in_wallet">در بخش مبادله‌های این کیف پول فهرست شده: %1$s</string>
 	<string name="eth_swap_choose_keeper">این مبادله در کدام کیف پول فهرست شود؟</string>
 	<string name="eth_swap_review_to_outside">آدرس دریافت، واردشده توسط شما</string>
 	<string name="eth_swap_review_outside_warning">این آدرس را خودتان وارد کرده‌اید و Zerion نمی‌تواند بررسی کند کلیدهای آن در اختیار چه کسی است. پس از اینکه مبادله به آن پرداخت شد، وجوه را نمی‌توان برگرداند. از آدرس کیف پولی استفاده کنید که کلیدهایش در اختیار خودتان است. ممکن است پرداخت به آدرس‌های واریز صرافی‌ها و آدرس‌هایی که به ممو یا تگ نیاز دارند به حساب منظور نشود.</string>
 	<string name="eth_swap_review_route_pool">استخر %1$s در شبکه مبادله</string>
 	<string name="eth_swap_stage_paid_out">فرستاده‌شده توسط شبکه مبادله</string>
 	<string name="eth_swap_error_destination_network">این آدرس متعلق به شبکه مبادله است. از آدرس کیف پولی استفاده کنید که کلیدهایش در اختیار خودتان است.</string>
-	<string name="eth_swap_bitcoin_sent_kept">واریز مبادله ارسال شد. آن را در بخش مبادله‌ها در کیف پول Ethereum %1$s دنبال کنید.</string>
 	<string name="eth_swap_error_memo_does_not_fit">دستور مبادله برای این دارایی و آدرس خیلی طولانی است. چیزی ارسال نشد. مبادله از Bitcoin حداکثر ۸۰ نویسه جا دارد، پس شاید آدرس کوتاه‌تری از همان کیف پول جا شود.</string>
 	<string name="eth_swap_error_refused">شبکه مبادله این درخواست را رد کرد. چیزی ارسال نشد.</string>
 	<string name="eth_swap_error_destination_contract">این آدرس یک قرارداد هوشمند است، نه کیف پول. ممکن است شبکه مبادله پرداخت به آن را به حساب منظور نکند. از آدرس کیف پولی استفاده کنید که کلیدهایش در اختیار خودتان است.</string>
 	<string name="eth_swap_review_contract_note">Zerion نتوانست بررسی کند که این آدرس قرارداد هوشمند است یا نه. ممکن است پرداخت به آدرس یک قرارداد هوشمند به حساب منظور نشود.</string>
 	<string name="eth_swap_review_fee_none">در این مبادله ندارد</string>
-	<string name="eth_swap_need_ethereum_wallet">مبادله از Bitcoin در بخش مبادله‌های یک کیف پول Ethereum فهرست می‌شود، و اینجا هیچ‌کدام باز نیست. یک کیف پول Ethereum اضافه کنید، یا اگر کیف پول‌های Ethereum شما قفل هستند آن‌ها را باز کنید، سپس برای مبادله برگردید.</string>
 	<string name="eth_swap_paste_not_address">متن کپی‌شده آدرس %1$s ندارد.</string>
 	<string name="eth_swap_paste_needs_tag">متن کپی‌شده ممو یا تگ می‌خواهد. مبادله نمی‌تواند آن را اضافه کند، برای همین چیزی پر نشد.</string>
 	<string name="eth_swf_options">گزینه‌های مبادله</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">انتخاب گیرنده</string>
 	<string name="eth_swf_to_wallet">به کیف پول: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">باز کردن کیف پول‌های Bitcoin من</string>
-	<string name="eth_swf_tolerance_line">تحمل قیمت: %1$s</string>
 	<string name="eth_swf_review">بازبینی مبادله</string>
 	<string name="eth_swf_wallets_pin">پین کیف پول‌های %1$s</string>
 	<string name="eth_swf_wallets_password">رمز عبور کیف پول‌های %1$s</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">رمز عبور کیف پول %1$s اشتباه است.</string>
 	<string name="eth_swf_amount_paid">مبلغ پرداخت‌شده</string>
 	<string name="eth_swf_amount">مبلغ</string>
-	<string name="eth_swf_pays_out">پرداخت می‌شود</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">پر کردن %1$d%% از مبلغی که می‌توانید خرج کنید</string>
 	<string name="amt_max_desc">پر کردن با بیشترین مبلغی که می‌توانید بفرستید</string>
 	<string name="amt_switch">تغییر بین %1$s و %2$s</string>
 	<string name="amt_max_checking">در حال خواندن کارمزد شبکه برای حداکثر.</string>
 	<string name="amt_max_failed">حداکثر اکنون در دسترس نیست. %1$s</string>
-	<string name="amt_review_about">حدود %1$s، از مبلغی که وارد کردید</string>
-	<string name="amt_unit_price">قیمت: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">تغییر واحد مبلغ</string>
 </resources>

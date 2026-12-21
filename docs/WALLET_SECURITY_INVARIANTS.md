@@ -234,12 +234,14 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
    serves, and its spender must be the allowed THORChain deposit router. An
    unlimited approval is never built.
 
-10. **Pinned tokens only.** Only the pinned DAI and USDT contracts are used
-    (USDC is pinned and disabled), each after its code, `decimals()` and
-    `symbol()` have been checked through both sources. A USDT transfer or
-    deposit is refused when the contract is paused, deprecated or upgraded,
-    charges a fee, or lists either party as blocked, or when that cannot be
-    read.
+10. **Pinned tokens only.** Only the pinned DAI, USDT and USDC contracts are
+    used, each after its code, `decimals()` and `symbol()` have been checked
+    through both sources. A USDT transfer or deposit is refused when the
+    contract is paused, deprecated or upgraded, charges a fee, or lists either
+    party as blocked, or when that cannot be read. A USDC transfer or deposit
+    is refused when the contract is paused or lists either party as
+    blacklisted, or when that cannot be read. Every token marked as issuer
+    controlled must have such rules, or the guard class does not load.
 
 11. **Forbidden destinations.** A send to the zero address, the own address, a
     pinned token contract or a THORChain router is refused; a lookalike of a

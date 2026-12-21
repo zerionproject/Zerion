@@ -1,6 +1,10 @@
 package com.professor.zerion.android.vault.wallet.btc;
 
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
+
+import java.util.Locale;
 
 import static com.professor.zerion.android.vault.wallet.btc.BtcAmountText.UNIT_BTC;
 import static com.professor.zerion.android.vault.wallet.btc.BtcAmountText.UNIT_EUR;
@@ -8,6 +12,19 @@ import static com.professor.zerion.android.vault.wallet.btc.BtcAmountText.UNIT_U
 import static org.junit.Assert.assertEquals;
 
 public class BtcAmountTextTest {
+
+	private Locale saved;
+
+	@Before
+	public void usLocale() {
+		saved = Locale.getDefault();
+		Locale.setDefault(Locale.US);
+	}
+
+	@After
+	public void restoreLocale() {
+		Locale.setDefault(saved);
+	}
 
 	private static final BtcPrice.Rates RATES = BtcPrice.Rates.fromJson(
 			"{\"EUR\":50000.0,\"USD\":40000.0,\"JPY\":7000000.0}");
@@ -30,7 +47,7 @@ public class BtcAmountTextTest {
 
 	@Test
 	public void theEquivalentLineFollowsTheDisplayCurrency() {
-		assertEquals("≈ ¥700000.00",
+		assertEquals("≈ 700,000.00 JPY",
 				BtcAmountText.equivalent(UNIT_BTC, "0.1", RATES, "JPY"));
 		assertEquals("", BtcAmountText.equivalent(UNIT_BTC, "0.1", RATES,
 				"GBP"));
@@ -43,7 +60,7 @@ public class BtcAmountTextTest {
 		java.util.Locale saved = java.util.Locale.getDefault();
 		try {
 			java.util.Locale.setDefault(java.util.Locale.GERMANY);
-			assertEquals("≈ 0.00020000 BTC",
+			assertEquals("≈ 0.0002 BTC",
 					BtcAmountText.equivalent(UNIT_EUR, "10", RATES, "EUR"));
 			assertEquals("1.5 BTC", BtcAmountText.formatBtc(150_000_000L));
 		} finally {

@@ -3718,7 +3718,6 @@
 	<string name="wtx_fee_unknown">Неизвестна</string>
 	<string name="wtx_fee_up_to">До %1$s</string>
 	<string name="wtx_fee_none">Комиссия не уплачена</string>
-	<string name="wtx_txid_plain_eth">Сеть не указывает его при прямом получении ETH</string>
 	<string name="wtx_txid_n">ID транзакции %1$d из %2$d</string>
 	<string name="wtx_block_range">С %1$s по %2$s</string>
 	<string name="wtx_total_two">%1$s и %2$s</string>

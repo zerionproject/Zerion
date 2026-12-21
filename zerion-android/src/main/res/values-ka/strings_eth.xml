@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12-სიტყვიანი აღდგენის ფრაზა. ინახავს ETH-ს, DAI-სა და USDT-ს. უკავშირდება Tor-ით.</string>
 	<string name="eth_create_info">აღდგენის ფრაზა გამოჩნდება მას შემდეგ, რაც შეეხებით „შექმნას“. თქვენი Ethereum-ის მისამართი ყოველთვის ერთი და იგივეა. ვინც მას იცნობს, ხედავს მის მთელ ისტორიასა და ბალანსს.</string>
 	<string name="eth_create_invalid">შეიყვანეთ სახელი და ერთი და იგივე პაროლი ორჯერ.</string>
 	<string name="eth_wallet_added">საფულე დაემატა.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">გაზიარება</string>
 	<string name="eth_address_copied">მისამართი დაკოპირდა.</string>
 	<string name="eth_same_address_note">თქვენი Ethereum-ის მისამართი ყოველთვის ერთი და იგივეა. ვინც მას იცნობს, ხედავს მის მთელ ისტორიასა და ბალანსს.</string>
-	<string name="eth_gas_note_receive">DAI და USDT ამავე მისამართზე მოდის. მოგვიანებით ტოკენების გასაგზავნად საფულეს ქსელის საკომისიოსთვის ცოტა ETH-იც დასჭირდება.</string>
 	<string name="eth_send_title">გაგზავნა</string>
 	<string name="eth_send_asset">რა გაიგზავნოს</string>
 	<string name="eth_send_available">ხელმისაწვდომია: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">მისაღებად აირჩიეთ სხვა აქტივი.</string>
 	<string name="eth_swap_settings">გაცვლის პარამეტრები</string>
-	<string name="eth_swap_history">გაცვლები</string>
 	<string name="eth_swap_history_empty">გაცვლები ჯერ არ არის.</string>
 	<string name="eth_swap_refresh">სტატუსის შემოწმება</string>
-	<string name="eth_swap_record_line">%1$s → %2$s</string>
 	<string name="eth_swap_notice_title">გაცვლის შესახებ</string>
 	<string name="eth_swap_notice_network">გაცვლა ხდება საჯარო გაცვლის ქსელის მეშვეობით. თქვენი ტელეფონი Tor-ით ფასს ეკითხება ამ ქსელის ორ კვანძს და თანხას თავად აგზავნის; Zerion მას არასდროს ინახავს. გაცვლა ბლოკჩეინზე სამუდამოდ საჯარო რჩება: მისამართი, საიდანაც იხდით, მიმღები მისამართი, თანხები და ინსტრუქცია, რომელიც მათ აკავშირებს. ნებისმიერს შეუძლია დაინახოს, რომ ეს მისამართები ერთმანეთს ეკუთვნის. ETH-დან, DAI-დან და USDT-დან გაცვლას აქვს Zerion-ის 0,5 პროცენტიანი საკომისიო, რომელიც ამ საჯარო ინსტრუქციაშია ჩაწერილი, ამიტომ ნებისმიერს შეუძლია დაინახოს, რომელი გაცვლები გაკეთდა Zerion-ით. თუ გაცვლა ვერ დასრულდება, გაცვლის ქსელი თქვენს თანხას დააბრუნებს იმ მისამართზე, საიდანაც გადაიხადეთ, საკუთარი ქსელის საკომისიოს გამოკლებით. გაცვლის ქსელს წარსულში შეუჩერებია გაცვლები და დაუკარგავს თანხები; გაცვალეთ მხოლოდ იმდენი, რისი ლოდინიც შეგიძლიათ.</string>
 	<string name="eth_swap_enable">წავიკითხე. გაცვლის ჩართვა.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">შეიყვანეთ კვანძის სწორი მისამართი.</string>
 	<string name="eth_swap_saved">გაცვლის პარამეტრები შენახულია.</string>
 	<string name="eth_swap_review_title">გაცვლის გადახედვა</string>
-	<string name="eth_swap_review_expected">მოსალოდნელი მისაღები</string>
-	<string name="eth_swap_review_minimum">მინიმუმი ფასის დაშვების შემდეგ</string>
 	<string name="eth_swap_review_fee_liquidity">ლიკვიდობის საკომისიო</string>
 	<string name="eth_swap_review_fee_outbound">გამავალი საკომისიო</string>
 	<string name="eth_swap_review_fee_zerion">Zerion-ის საკომისიო</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">ქსელის საკომისიოს ზღვარი, ყველა ნაბიჯი</string>
 	<string name="eth_swap_review_route">მარშრუტი</string>
 	<string name="eth_swap_review_route_pools">პულები %1$s და %2$s გაცვლის ქსელში</string>
-	<string name="eth_swap_review_time">სავარაუდო დრო</string>
 	<string name="eth_swap_review_expiry">ფასი მოქმედებს</string>
 	<string name="eth_swap_review_countdown">ეს გადახედვა დაიხურება %1$s-ში.</string>
 	<string name="eth_swap_review_to_address">მიმღები მისამართი</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">ფასს ვადა გაუვიდა, სანამ დაადასტურებდით. მიიღეთ ახალი ფასი.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">გაცვლა</string>
-	<string name="eth_swap_result_track">თვალი ადევნეთ საფულის მენიუში, „გაცვლების“ განყოფილებაში.</string>
 	<string name="eth_swap_stage_prepared">მზადდება</string>
 	<string name="eth_swap_stage_not_sent">არ გაიგზავნა</string>
 	<string name="eth_swap_stage_sent">შენატანი გაიგზავნა</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s, %2$s sat/vB განაკვეთით</string>
 	<string name="eth_swap_review_btc_note">შენატანი იხდის სულ მცირე იმ საკომისიოს განაკვეთს, რასაც გაცვლის ქსელი ითხოვს. მისი მოგვიანებით დაჩქარება ან ჩანაცვლება შეუძლებელია, ამიტომ ის მხოლოდ ამ შესატან მისამართზე შეიძლება მივიდეს.</string>
 	<string name="eth_swap_bitcoin_password">შეიყვანეთ ამ Bitcoin-ის საფულის პაროლი, რომ შეიქმნას ახალი მისამართი, რომელიც გაცვლას მიიღებს.</string>
-	<string name="eth_swap_bitcoin_sent">გაცვლის შენატანი გაიგზავნა. თვალი ადევნეთ მიმღები Ethereum-ის საფულის „გაცვლების“ განყოფილებაში.</string>
 	<string name="eth_delete_hidden_unknown">დამალულ ტოკენზე შეიძლება ჯერ კიდევ იყოს თანხა. მისი ბალანსის შემოწმება ვერ მოხერხდა.</string>
 	<string name="eth_tokens_manage">ტოკენების მართვა</string>
 	<string name="eth_tokens_intro">დამალული ტოკენი ამ საფულეში არ ჩანს, არ ითვლება და არჩევანში არ გამოჩნდება, ხოლო მისი ბალანსი და შემომავალი გადახდები არ მოწმდება. საფულე კვლავ ადევნებს თვალყურს მის გადახდებს, რომლებიც ჯერ ბლოკში არ არის, და მის გაცვლებს, ხოლო მისი წარსული გადახდები ისტორიაში რჩება.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">გაფილტვრა სახელით ან ქსელით</string>
 	<string name="eth_swap_asset_none">შესაბამისი აქტივი არ არის.</string>
 	<string name="eth_swap_assets_loading">აქტივების სია იკითხება ორი წყაროდან.</string>
-	<string name="eth_swap_assets_ready">აქტივები, რომელთა მიღებაც შეიძლება: %1$d</string>
-	<string name="eth_swap_assets_failed">აქტივების სიის წაკითხვა ვერ მოხერხდა. დახურეთ ეს ეკრანი და ხელახლა გახსენით, რომ კიდევ ერთხელ სცადოთ.</string>
 	<string name="eth_swap_where_outside">სხვა მისამართი</string>
 	<string name="eth_swap_no_wallet_shows">აქ არცერთი საფულე არ აჩვენებს ამ ტოკენს. ჩართეთ ის რომელიმე საფულეში ან გამოიყენეთ სხვა მისამართი.</string>
 	<string name="eth_swap_address_hint">%1$s-ის მიმღები მისამართი</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion ვერ შეამოწმებს, ვინ ფლობს ამ მისამართს. მასზე გადახდილი თანხის დაბრუნება შეუძლებელია.</string>
 	<string name="eth_swap_scan_not_address">ეს კოდი არ შეიცავს %1$s-ის მისამართს.</string>
 	<string name="eth_swap_scan_needs_tag">ეს კოდი ითხოვს memo-ს ან tag-ს. გაცვლა მას ვერ დაამატებს, ამიტომ არაფერი შევსებულა.</string>
-	<string name="eth_swap_kept_in_wallet">ჩანს „გაცვლების“ განყოფილებაში, საფულეში: %1$s</string>
 	<string name="eth_swap_choose_keeper">რომელ საფულეში გამოჩნდეს ეს გაცვლა?</string>
 	<string name="eth_swap_review_to_outside">მიმღები მისამართი, თქვენ მიერ შეყვანილი</string>
 	<string name="eth_swap_review_outside_warning">ეს მისამართი თავად შეიყვანეთ და Zerion ვერ შეამოწმებს, ვის აქვს მისი გასაღებები. როცა გაცვლა ამ მისამართზე გადაიხდება, თანხის დაბრუნება შეუძლებელია. გამოიყენეთ იმ საფულის მისამართი, რომლის გასაღებებიც თქვენ გაქვთ. ბირჟების შესატან მისამართებზე და იმ მისამართებზე, რომლებსაც memo ან tag სჭირდება, თანხა შეიძლება არ ჩაირიცხოს.</string>
 	<string name="eth_swap_review_route_pool">პული %1$s გაცვლის ქსელში</string>
 	<string name="eth_swap_stage_paid_out">გაცვლის ქსელმა გაგზავნა</string>
 	<string name="eth_swap_error_destination_network">ეს მისამართი გაცვლის ქსელს ეკუთვნის. გამოიყენეთ იმ საფულის მისამართი, რომლის გასაღებებიც თქვენ გაქვთ.</string>
-	<string name="eth_swap_bitcoin_sent_kept">გაცვლის შენატანი გაიგზავნა. თვალი ადევნეთ „გაცვლების“ განყოფილებაში, Ethereum-ის საფულეში: %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">გაცვლის ინსტრუქცია ამ აქტივისა და მისამართისთვის ძალიან გრძელია. არაფერი გაგზავნილა. Bitcoin-დან გაცვლა იტევს არაუმეტეს 80 სიმბოლოს, ამიტომ იმავე საფულის უფრო მოკლე მისამართი შეიძლება ჩაეტიოს.</string>
 	<string name="eth_swap_error_refused">გაცვლის ქსელმა ეს მოთხოვნა უარყო. არაფერი გაგზავნილა.</string>
 	<string name="eth_swap_error_destination_contract">ეს მისამართი სმარტ-კონტრაქტია და არა საფულე. გაცვლის ქსელმა მასზე გადახდა შეიძლება არ ჩარიცხოს. გამოიყენეთ იმ საფულის მისამართი, რომლის გასაღებებიც თქვენ გაქვთ.</string>
 	<string name="eth_swap_review_contract_note">Zerion-მა ვერ შეამოწმა, არის თუ არა ეს მისამართი სმარტ-კონტრაქტი. სმარტ-კონტრაქტის მისამართზე გადახდა შეიძლება არ ჩაირიცხოს.</string>
 	<string name="eth_swap_review_fee_none">ამ გაცვლაზე არ არის</string>
-	<string name="eth_swap_need_ethereum_wallet">Bitcoin-დან გაცვლა ჩანს Ethereum-ის საფულის „გაცვლების“ განყოფილებაში, აქ კი არცერთი არ არის გახსნილი. დაამატეთ Ethereum-ის საფულე, ან გახსენით თქვენი Ethereum-ის საფულეები, თუ ისინი ჩაკეტილია, შემდეგ დაბრუნდით გასაცვლელად.</string>
 	<string name="eth_swap_paste_not_address">დაკოპირებული ტექსტი არ შეიცავს %1$s-ის მისამართს.</string>
 	<string name="eth_swap_paste_needs_tag">დაკოპირებული ტექსტი ითხოვს memo-ს ან tag-ს. გაცვლა მას ვერ დაამატებს, ამიტომ არაფერი შევსებულა.</string>
 	<string name="eth_swf_options">გაცვლის ოფციები</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">მიმღების არჩევა</string>
 	<string name="eth_swf_to_wallet">საფულეში: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">ჩემი Bitcoin-ის საფულეების გახსნა</string>
-	<string name="eth_swf_tolerance_line">ფასის დაშვება: %1$s</string>
 	<string name="eth_swf_review">გაცვლის გადახედვა</string>
 	<string name="eth_swf_wallets_pin">%1$s-საფულეების PIN</string>
 	<string name="eth_swf_wallets_password">%1$s-საფულეების პაროლი</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">საფულის „%1$s“ პაროლი არასწორია.</string>
 	<string name="eth_swf_amount_paid">გადახდილი თანხა</string>
 	<string name="eth_swf_amount">თანხა</string>
-	<string name="eth_swf_pays_out">გაიცემა</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">შეიყვანეთ დახარჯვადი თანხის %1$d%%</string>
 	<string name="amt_max_desc">შეიყვანეთ მაქსიმალური გასაგზავნი თანხა</string>
 	<string name="amt_switch">გადართვა %1$s და %2$s შორის</string>
 	<string name="amt_max_checking">იკითხება ქსელის საკომისიო მაქს.-ისთვის.</string>
 	<string name="amt_max_failed">მაქს. ახლა მიუწვდომელია. %1$s</string>
-	<string name="amt_review_about">დაახლოებით %1$s, თქვენ შეყვანილი თანხიდან</string>
-	<string name="amt_unit_price">ფასი: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">თანხის ერთეულის გადართვა</string>
 </resources>

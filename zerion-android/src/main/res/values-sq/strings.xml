@@ -3570,7 +3570,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wtx_fee_unknown">E panjohur</string>
 	<string name="wtx_fee_up_to">Deri në %1$s</string>
 	<string name="wtx_fee_none">Nuk u pagua asnjë tarifë</string>
-	<string name="wtx_txid_plain_eth">Rrjeti nuk e tregon kur merret vetëm ETH</string>
 	<string name="wtx_txid_n">ID e transaksionit %1$d nga %2$d</string>
 	<string name="wtx_block_range">%1$s deri %2$s</string>
 	<string name="wtx_total_two">%1$s dhe %2$s</string>

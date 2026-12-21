@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 sözdən ibarət bərpa ifadəsi. ETH, DAI və USDT saxlayır. Tor üzərindən qoşulur.</string>
 	<string name="eth_create_info">Bərpa ifadəsi Yarat düyməsinə toxunduqdan sonra göstərilir. Ethereum ünvanınız hər dəfə eyni olur. Onu bilən hər kəs onun bütün tarixçəsini və balansını görə bilər.</string>
 	<string name="eth_create_invalid">Ad və eyni parolu iki dəfə daxil edin.</string>
 	<string name="eth_wallet_added">Pul kisəsi əlavə edildi.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Paylaş</string>
 	<string name="eth_address_copied">Ünvan kopyalandı.</string>
 	<string name="eth_same_address_note">Ethereum ünvanınız hər dəfə eyni olur. Onu bilən hər kəs onun bütün tarixçəsini və balansını görə bilər.</string>
-	<string name="eth_gas_note_receive">DAI və USDT bu eyni ünvana gəlir. Sonra token göndərmək üçün pul kisəsinə şəbəkə komissiyası üçün bir az ETH də lazımdır.</string>
 	<string name="eth_send_title">Göndər</string>
 	<string name="eth_send_asset">Nə göndərilsin</string>
 	<string name="eth_send_available">Mövcud: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Almaq üçün fərqli aktiv seçin.</string>
 	<string name="eth_swap_settings">Mübadilə parametrləri</string>
-	<string name="eth_swap_history">Mübadilələr</string>
 	<string name="eth_swap_history_empty">Hələ mübadilə yoxdur.</string>
 	<string name="eth_swap_refresh">Statusu yoxla</string>
-	<string name="eth_swap_record_line">%1$s → %2$s</string>
 	<string name="eth_swap_notice_title">Mübadilələr haqqında</string>
 	<string name="eth_swap_notice_network">Mübadilələr açıq mübadilə şəbəkəsi üzərindən aparılır. Telefonunuz Tor üzərindən onun iki qovşağından qiymət soruşur və vəsaiti özü göndərir; Zerion onu heç vaxt saxlamır. Mübadilə blokçeyndə həmişəlik açıq qalır: ödədiyiniz ünvan, qəbul edən ünvan, məbləğlər və onları bir-birinə bağlayan təlimat. Hər kəs bu ünvanların bir-birinə aid olduğunu görə bilər. ETH, DAI və USDT-dən mübadilələrə 0,5 faiz Zerion komissiyası tətbiq olunur və o, həmin açıq təlimata yazılır, ona görə hər kəs hansı mübadilələrin Zerion ilə edildiyini görə bilər. Mübadilə başa çatmasa, mübadilə şəbəkəsi vəsaitinizi öz şəbəkə komissiyasını çıxmaqla ödədiyiniz ünvana qaytarır. Mübadilə şəbəkəsi keçmişdə mübadilələri dayandırıb və vəsait itirib; yalnız gözləməyə imkanınız olan məbləği mübadilə edin.</string>
 	<string name="eth_swap_enable">Bunu oxudum. Mübadilələri aktiv et.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">Düzgün qovşaq ünvanı daxil edin.</string>
 	<string name="eth_swap_saved">Mübadilə parametrləri yadda saxlanıldı.</string>
 	<string name="eth_swap_review_title">Mübadiləni nəzərdən keçir</string>
-	<string name="eth_swap_review_expected">Alınması gözlənilən</string>
-	<string name="eth_swap_review_minimum">Qiymət sapmasından sonra minimum</string>
 	<string name="eth_swap_review_fee_liquidity">Likvidlik komissiyası</string>
 	<string name="eth_swap_review_fee_outbound">Çıxış komissiyası</string>
 	<string name="eth_swap_review_fee_zerion">Zerion komissiyası</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">Şəbəkə komissiyası həddi, bütün addımlar</string>
 	<string name="eth_swap_review_route">Marşrut</string>
 	<string name="eth_swap_review_route_pools">Mübadilə şəbəkəsində %1$s və %2$s hovuzları</string>
-	<string name="eth_swap_review_time">Təxmini vaxt</string>
 	<string name="eth_swap_review_expiry">Qiymətin etibarlılıq müddəti</string>
 	<string name="eth_swap_review_countdown">Bu baxış %1$s ərzində bağlanır.</string>
 	<string name="eth_swap_review_to_address">Qəbul edən ünvan</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">Siz təsdiqləməzdən əvvəl qiymətin vaxtı bitdi. Yeni qiymət alın.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Mübadilə et</string>
-	<string name="eth_swap_result_track">Onu pul kisəsi menyusundakı Mübadilələr bölməsində izləyin.</string>
 	<string name="eth_swap_stage_prepared">Hazırlanır</string>
 	<string name="eth_swap_stage_not_sent">Göndərilmədi</string>
 	<string name="eth_swap_stage_sent">Depozit göndərildi</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s, %2$s sat/vB dərəcəsi ilə</string>
 	<string name="eth_swap_review_btc_note">Depozit ən azı mübadilə şəbəkəsinin tələb etdiyi komissiya dərəcəsini ödəyir. Onu sonradan sürətləndirmək və ya əvəz etmək mümkün deyil, ona görə də o, yalnız bu depozit ünvanına çata bilər.</string>
 	<string name="eth_swap_bitcoin_password">Mübadiləni qəbul edəcək yeni ünvan yaratmaq üçün bu Bitcoin pul kisəsinin parolunu daxil edin.</string>
-	<string name="eth_swap_bitcoin_sent">Mübadilə depoziti göndərildi. Onu qəbul edən Ethereum pul kisəsinin Mübadilələr bölməsində izləyin.</string>
 	<string name="eth_delete_hidden_unknown">Gizlədilmiş tokendə hələ də vəsait ola bilər. Onun balansı yoxlanıla bilmədi.</string>
 	<string name="eth_tokens_manage">Tokenləri idarə et</string>
 	<string name="eth_tokens_intro">Gizlədilmiş token bu pul kisəsində göstərilmir, hesablanmır və təklif olunmur, onun balansı və daxil olan ödənişləri də yoxlanılmır. Onun hələ bloka düşməmiş ödənişləri və mübadilələri izlənməyə davam edir, keçmiş ödənişləri isə tarixçədə qalır.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">Ad və ya şəbəkə üzrə filtr</string>
 	<string name="eth_swap_asset_none">Uyğun aktiv yoxdur.</string>
 	<string name="eth_swap_assets_loading">Aktivlərin siyahısı iki mənbədən oxunur.</string>
-	<string name="eth_swap_assets_ready">Alına bilən aktivlər: %1$d</string>
-	<string name="eth_swap_assets_failed">Aktivlərin siyahısını oxumaq mümkün olmadı. Yenidən cəhd etmək üçün bu ekranı bağlayıb yenidən açın.</string>
 	<string name="eth_swap_where_outside">Başqa ünvan</string>
 	<string name="eth_swap_no_wallet_shows">Buradakı heç bir pul kisəsi bu tokeni göstərmir. Onu bir pul kisəsində aktiv edin və ya başqa ünvandan istifadə edin.</string>
 	<string name="eth_swap_address_hint">%1$s şəbəkəsində qəbul edən ünvan</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion bu ünvanın kimin əlində olduğunu yoxlaya bilmir. Ona edilən ödənişi geri qaytarmaq mümkün deyil.</string>
 	<string name="eth_swap_scan_not_address">Bu kodda %1$s ünvanı yoxdur.</string>
 	<string name="eth_swap_scan_needs_tag">Bu kod memo və ya tag tələb edir. Mübadilə onu əlavə edə bilmir, ona görə də heç nə doldurulmadı.</string>
-	<string name="eth_swap_kept_in_wallet">Mübadilələr bölməsində göstərildiyi pul kisəsi: %1$s</string>
 	<string name="eth_swap_choose_keeper">Bu mübadilə hansı pul kisəsində göstərilsin?</string>
 	<string name="eth_swap_review_to_outside">Qəbul edən ünvan, siz daxil etmisiniz</string>
 	<string name="eth_swap_review_outside_warning">Bu ünvanı özünüz daxil etmisiniz və Zerion onun açarlarının kimin əlində olduğunu yoxlaya bilmir. Mübadilə ona ödənildikdən sonra vəsaiti geri qaytarmaq mümkün deyil. Açarları sizdə olan pul kisəsinin ünvanından istifadə edin. Birjaların depozit ünvanlarında və memo və ya tag tələb edən ünvanlarda vəsait hesaba yazılmaya bilər.</string>
 	<string name="eth_swap_review_route_pool">Mübadilə şəbəkəsində %1$s hovuzu</string>
 	<string name="eth_swap_stage_paid_out">Mübadilə şəbəkəsi tərəfindən göndərildi</string>
 	<string name="eth_swap_error_destination_network">Bu ünvan mübadilə şəbəkəsinə məxsusdur. Açarları sizdə olan pul kisəsinin ünvanından istifadə edin.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Mübadilə depoziti göndərildi. Onu %1$s Ethereum pul kisəsinin Mübadilələr bölməsində izləyin.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Mübadilə təlimatı bu aktiv və ünvan üçün çox uzundur. Heç nə göndərilmədi. Bitcoin-dən mübadilə ən çoxu 80 simvol tutur, ona görə də eyni pul kisəsinin daha qısa ünvanı uyğun gələ bilər.</string>
 	<string name="eth_swap_error_refused">Mübadilə şəbəkəsi bu sorğunu rədd etdi. Heç nə göndərilmədi.</string>
 	<string name="eth_swap_error_destination_contract">Bu ünvan pul kisəsi deyil, ağıllı müqavilədir. Mübadilə şəbəkəsi ona edilən ödənişi hesaba yazmaya bilər. Açarları sizdə olan pul kisəsinin ünvanından istifadə edin.</string>
 	<string name="eth_swap_review_contract_note">Zerion bu ünvanın ağıllı müqavilə olub-olmadığını yoxlaya bilmədi. Ağıllı müqavilə ünvanına edilən ödəniş hesaba yazılmaya bilər.</string>
 	<string name="eth_swap_review_fee_none">Bu mübadilədə yoxdur</string>
-	<string name="eth_swap_need_ethereum_wallet">Bitcoin-dən mübadilə Ethereum pul kisəsinin Mübadilələr bölməsində göstərilir, burada isə açıq Ethereum pul kisəsi yoxdur. Ethereum pul kisəsi əlavə edin və ya Ethereum pul kisələriniz kilidlidirsə, onları açın, sonra mübadilə üçün geri qayıdın.</string>
 	<string name="eth_swap_paste_not_address">Kopyalanmış mətndə %1$s ünvanı yoxdur.</string>
 	<string name="eth_swap_paste_needs_tag">Kopyalanmış mətn memo və ya tag tələb edir. Mübadilə onu əlavə edə bilmir, ona görə də heç nə doldurulmadı.</string>
 	<string name="eth_swf_options">Mübadilə seçimləri</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">Alıcını seçin</string>
 	<string name="eth_swf_to_wallet">Pul kisəsinə: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Bitcoin pul kisələrimi aç</string>
-	<string name="eth_swf_tolerance_line">Qiymət sapması həddi: %1$s</string>
 	<string name="eth_swf_review">Mübadiləni nəzərdən keçir</string>
 	<string name="eth_swf_wallets_pin">%1$s pul kisələrinin PIN-i</string>
 	<string name="eth_swf_wallets_password">%1$s pul kisələrinin parolu</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">%1$s pul kisəsinin parolu yanlışdır.</string>
 	<string name="eth_swf_amount_paid">Ödənilən məbləğ</string>
 	<string name="eth_swf_amount">Məbləğ</string>
-	<string name="eth_swf_pays_out">Ödəniş aktivi</string>
 	<string name="amt_percent">%%%1$d</string>
 	<string name="amt_percent_desc">Xərcləyə biləcəyiniz məbləğin %%%1$d hissəsini doldur</string>
 	<string name="amt_max_desc">Göndərə biləcəyiniz maksimum məbləği doldur</string>
 	<string name="amt_switch">%1$s və %2$s arasında keç</string>
 	<string name="amt_max_checking">Maksimum üçün şəbəkə komissiyası oxunur.</string>
 	<string name="amt_max_failed">Maksimum hazırda əlçatan deyil. %1$s</string>
-	<string name="amt_review_about">Təxminən %1$s, yazdığınız məbləğdən</string>
-	<string name="amt_unit_price">Qiymət: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Məbləğ vahidini dəyişin</string>
 </resources>

@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -147,6 +148,8 @@ public final class EthWallet {
 		public final BigInteger head;
 		public final long blockTime;
 		public final long logIndex;
+		@Nullable
+		public final EthJournal.Kind kind;
 
 		HistoryRow(Direction direction, WalletBalanceCache.Asset asset,
 				BigInteger amount, @Nullable EthAddress counterparty,
@@ -207,6 +210,22 @@ public final class EthWallet {
 				boolean confirming, boolean provisional,
 				@Nullable BigInteger feePaid, @Nullable BigInteger feeCap,
 				@Nullable BigInteger head, long blockTime, long logIndex) {
+			this(direction, asset, amount, counterparty, txHash, state, outcome,
+					block, fromBlock, visibility, stuck, replaceable, createdAt,
+					confirming, provisional, feePaid, feeCap, head, blockTime,
+					logIndex, null);
+		}
+
+		HistoryRow(Direction direction, WalletBalanceCache.Asset asset,
+				BigInteger amount, @Nullable EthAddress counterparty,
+				@Nullable byte[] txHash, @Nullable EthJournal.State state,
+				EthJournal.Outcome outcome, @Nullable BigInteger block,
+				@Nullable BigInteger fromBlock, EthPoisonGuard.Row visibility,
+				boolean stuck, boolean replaceable, long createdAt,
+				boolean confirming, boolean provisional,
+				@Nullable BigInteger feePaid, @Nullable BigInteger feeCap,
+				@Nullable BigInteger head, long blockTime, long logIndex,
+				@Nullable EthJournal.Kind kind) {
 			this.direction = direction;
 			this.asset = asset;
 			this.amount = amount;
@@ -227,20 +246,28 @@ public final class EthWallet {
 			this.head = head;
 			this.blockTime = Math.max(0L, blockTime);
 			this.logIndex = logIndex < 0 ? -1L : logIndex;
+			this.kind = kind;
 		}
 
 		HistoryRow seen(@Nullable BigInteger atHead, long atBlockTime) {
 			return new HistoryRow(direction, asset, amount, counterparty,
 					txHash, state, outcome, block, fromBlock, visibility, stuck,
 					replaceable, createdAt, confirming, provisional, feePaid,
-					feeCap, atHead, atBlockTime, logIndex);
+					feeCap, atHead, atBlockTime, logIndex, kind);
 		}
 
 		HistoryRow logged(long index) {
 			return new HistoryRow(direction, asset, amount, counterparty,
 					txHash, state, outcome, block, fromBlock, visibility, stuck,
 					replaceable, createdAt, confirming, provisional, feePaid,
-					feeCap, head, blockTime, index);
+					feeCap, head, blockTime, index, kind);
+		}
+
+		HistoryRow as(@Nullable EthJournal.Kind journalKind) {
+			return new HistoryRow(direction, asset, amount, counterparty,
+					txHash, state, outcome, block, fromBlock, visibility, stuck,
+					replaceable, createdAt, confirming, provisional, feePaid,
+					feeCap, head, blockTime, logIndex, journalKind);
 		}
 
 		public boolean singleBlock() {
@@ -287,6 +314,15 @@ public final class EthWallet {
 	@Nullable
 	private volatile BigInteger shownHead;
 	private List<EthHistory.Entry> recent = Collections.emptyList();
+	private final Map<BigInteger, EthChainSource.BlockMoves> blockMoves =
+			new HashMap<>();
+	private final Map<BigInteger, List<EthChainSource.Received>> judged =
+			new HashMap<>();
+	private List<EthChainSource.Received> freshReceipts =
+			Collections.emptyList();
+	private long receiptEpoch;
+	private boolean receiptsMoved;
+	private boolean readVerified;
 	private volatile boolean closed;
 	private volatile Set<WalletBalanceCache.Asset> hidden =
 			Collections.emptySet();
@@ -364,6 +400,11 @@ public final class EthWallet {
 		candidates.clear();
 		freshHead = null;
 		shownHead = null;
+		blockMoves.clear();
+		judged.clear();
+		freshReceipts = Collections.emptyList();
+		receiptEpoch++;
+		readVerified = false;
 	}
 
 	public void setHiddenTokens(Set<WalletBalanceCache.Asset> assets) {
@@ -473,6 +514,7 @@ public final class EthWallet {
 				new EnumMap<>(WalletBalanceCache.Asset.class);
 		BigInteger head;
 		freshHead = null;
+		readVerified = false;
 		try {
 			requireMainnet();
 			head = source.head();
@@ -526,13 +568,16 @@ public final class EthWallet {
 			lastGood = lastGood.asUnconfirmed();
 			return lastGood.without(h);
 		}
+		EthHistory.Reading earlier = readings.get(
+				WalletBalanceCache.Asset.ETH);
 		readings.putAll(read);
 		try {
-			rememberReadings(read, h);
+			rememberReadings(read, h, earlier);
 		} catch (RuntimeException ignored) {
 		}
 		freshHead = head;
 		shownHead = head;
+		readVerified = true;
 		Map<WalletBalanceCache.Asset, BigInteger> shown = new EnumMap<>(fresh);
 		Map<WalletBalanceCache.Asset, BigInteger> kept = new EnumMap<>(fresh);
 		Map<WalletBalanceCache.Asset, Long> times =
@@ -566,13 +611,17 @@ public final class EthWallet {
 
 	private void rememberReadings(
 			Map<WalletBalanceCache.Asset, EthHistory.Reading> read,
-			Set<WalletBalanceCache.Asset> h) {
+			Set<WalletBalanceCache.Asset> h,
+			@Nullable EthHistory.Reading earlier) {
 		if (!live.getAsBoolean()) return;
 		synchronized (EthJournalStore.lockFor(walletId)) {
 			if (closed || !live.getAsBoolean()) return;
 			EthHistory stored = journals.readHistory(walletId);
 			if (stored == null) return;
-			EthHistory next = stored.withReadings(read);
+			EthHistory next = EthReceipts.noted(stored.withReadings(read),
+					EthReceipts.later(earlier, stored.last().get(
+							WalletBalanceCache.Asset.ETH)),
+					read.get(WalletBalanceCache.Asset.ETH));
 			for (Map.Entry<WalletBalanceCache.Asset, EthHistory.Reading> e
 					: read.entrySet()) {
 				if (e.getKey() == WalletBalanceCache.Asset.ETH) continue;
@@ -606,6 +655,217 @@ public final class EthWallet {
 
 	private EthHistory withReadings(EthHistory stored) {
 		return stored.withReadings(readings);
+	}
+
+	public boolean resolveReceipts() {
+		long started = clock.getAsLong();
+		int reads = EthReceipts.BLOCKS_PER_CYCLE;
+		int confirms = EthReceipts.CONFIRMS_PER_CYCLE;
+		boolean worked = false;
+		while (true) {
+			EthReceipts.Step step = planReceipts(reads > 0, confirms > 0);
+			if (step == null) break;
+			worked = true;
+			boolean done;
+			BigInteger block = step.block;
+			EthChainSource.Received confirm = step.confirm;
+			if (block != null) {
+				reads--;
+				EthChainSource.BlockMoves moves;
+				try {
+					moves = source.blockMoves(own, block, EthReceipts.FLOOR);
+				} catch (EthSourceException | RuntimeException e) {
+					moves = null;
+				}
+				done = blockRead(step, block, moves);
+			} else if (confirm != null) {
+				confirms--;
+				EthChainSource.Receipt receipt = null;
+				boolean failed = false;
+				try {
+					receipt = source.receipt(confirm.txHash());
+				} catch (EthSourceException | RuntimeException e) {
+					failed = true;
+				}
+				done = receiptRead(step, confirm, receipt, failed);
+			} else {
+				break;
+			}
+			if (!done) break;
+			long spent = clock.getAsLong() - started;
+			if (spent < 0 || spent > EthReceipts.CYCLE_BUDGET_MS) break;
+		}
+		if (worked) planReceipts(false, false);
+		return receiptsMoved();
+	}
+
+	private synchronized boolean receiptsMoved() {
+		boolean moved = receiptsMoved;
+		receiptsMoved = false;
+		return moved;
+	}
+
+	@Nullable
+	private synchronized EthReceipts.Step planReceipts(boolean mayRead,
+			boolean mayConfirm) {
+		if (closed || !live.getAsBoolean() || !readVerified) return null;
+		synchronized (EthJournalStore.lockFor(walletId)) {
+			if (closed || !live.getAsBoolean()) return null;
+			EthHistory history = journals.readHistory(walletId);
+			if (history == null) return null;
+			if (history.windows().isEmpty()) {
+				forgetReceipts(Collections.emptyList());
+				return null;
+			}
+			EthJournalStore.Status status = journals.read(walletId);
+			if (!status.usable()) return null;
+			EthJournal journal = status.journal;
+			BigInteger head = shownHead;
+			BigInteger depth = BigInteger.valueOf(
+					EthPendingTracker.CONFIRMATIONS);
+			List<EthHistory.Window> kept = new ArrayList<>();
+			List<EthChainSource.Received> shown = new ArrayList<>();
+			EthReceipts.Step step = null;
+			for (EthHistory.Window w : history.windows()) {
+				List<EthChainSource.Received> found = judged.get(w.to);
+				if (found == null) {
+					BigInteger increase = EthReceipts.increase(w, journal);
+					if (increase == null) {
+						kept.add(w);
+						continue;
+					}
+					if (increase.signum() <= 0) continue;
+					List<EthChainSource.BlockMoves> blocks = new ArrayList<>();
+					BigInteger missing = null;
+					for (BigInteger b = w.from.add(BigInteger.ONE);
+							b.compareTo(w.to) <= 0; b = b.add(BigInteger.ONE)) {
+						EthChainSource.BlockMoves m = blockMoves.get(b);
+						if (m == null) {
+							missing = b;
+							break;
+						}
+						blocks.add(m);
+					}
+					if (missing != null) {
+						kept.add(w);
+						if (step == null && mayRead) {
+							step = new EthReceipts.Step(w, missing, null,
+									receiptEpoch);
+						}
+						continue;
+					}
+					found = new ArrayList<>();
+					if (EthReceipts.judge(w, journal, blocks, found)
+							!= EthReceipts.Verdict.EXACT) {
+						continue;
+					}
+					judged.put(w.to, found);
+				}
+				boolean open = false;
+				for (EthChainSource.Received r : found) {
+					if (EthReceipts.stored(history, r.txHash())) continue;
+					open = true;
+					shown.add(r);
+					if (step == null && mayConfirm && head != null
+							&& r.block.add(depth).compareTo(head) <= 0) {
+						step = new EthReceipts.Step(w, null, r, receiptEpoch);
+					}
+				}
+				if (open) kept.add(w);
+			}
+			forgetReceipts(kept);
+			if (!sameReceipts(freshReceipts, shown)) receiptsMoved = true;
+			freshReceipts = Collections.unmodifiableList(shown);
+			if (kept.size() != history.windows().size()) {
+				journals.writeHistory(walletId, history.withWindows(kept));
+			}
+			return step;
+		}
+	}
+
+	private static boolean sameReceipts(List<EthChainSource.Received> a,
+			List<EthChainSource.Received> b) {
+		if (a.size() != b.size()) return false;
+		for (int i = 0; i < a.size(); i++) {
+			if (!Arrays.equals(a.get(i).txHash(), b.get(i).txHash())) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private void forgetReceipts(List<EthHistory.Window> kept) {
+		if (kept.isEmpty()) {
+			if (!freshReceipts.isEmpty()) receiptsMoved = true;
+			blockMoves.clear();
+			judged.clear();
+			freshReceipts = Collections.emptyList();
+			return;
+		}
+		blockMoves.keySet().removeIf(b -> {
+			for (EthHistory.Window w : kept) {
+				if (b.compareTo(w.from) > 0 && b.compareTo(w.to) <= 0) {
+					return false;
+				}
+			}
+			return true;
+		});
+		judged.keySet().removeIf(to -> {
+			for (EthHistory.Window w : kept) {
+				if (w.to.equals(to)) return false;
+			}
+			return true;
+		});
+	}
+
+	private synchronized boolean blockRead(EthReceipts.Step step,
+			BigInteger block, @Nullable EthChainSource.BlockMoves moves) {
+		if (closed || !live.getAsBoolean() || step.epoch != receiptEpoch) {
+			return false;
+		}
+		if (moves == null) {
+			receiptFailed(step.window);
+			return false;
+		}
+		blockMoves.put(block, moves);
+		return true;
+	}
+
+	private synchronized boolean receiptRead(EthReceipts.Step step,
+			EthChainSource.Received r,
+			@Nullable EthChainSource.Receipt receipt, boolean failed) {
+		if (closed || !live.getAsBoolean() || step.epoch != receiptEpoch) {
+			return false;
+		}
+		if (failed) return false;
+		if (!EthReceipts.settled(r, receipt)) {
+			judged.remove(step.window.to);
+			blockMoves.keySet().removeIf(b -> b.compareTo(step.window.from) > 0
+					&& b.compareTo(step.window.to) <= 0);
+			receiptFailed(step.window);
+			return false;
+		}
+		synchronized (EthJournalStore.lockFor(walletId)) {
+			if (closed || !live.getAsBoolean()) return false;
+			EthHistory history = journals.readHistory(walletId);
+			if (history == null) return false;
+			if (!EthReceipts.stored(history, r.txHash())) {
+				journals.writeHistory(walletId,
+						history.withExact(EthReceipts.entry(r)));
+			}
+		}
+		receiptsMoved = true;
+		return true;
+	}
+
+	private void receiptFailed(EthHistory.Window w) {
+		synchronized (EthJournalStore.lockFor(walletId)) {
+			if (closed || !live.getAsBoolean()) return;
+			EthHistory history = journals.readHistory(walletId);
+			if (history == null) return;
+			journals.writeHistory(walletId, history.withWindows(
+					EthReceipts.tried(history.windows(), w)));
+		}
 	}
 
 	public synchronized EthSendPlan prepare(SendRequest request,
@@ -655,9 +915,12 @@ public final class EthWallet {
 				request.contractConfirmed);
 		if (!code.ok()) throw fail(EthAddressGuard.reasonFor(code.verdict));
 		if (code.contract) warnings.add(EthSendPlan.Warning.CONTRACT_DESTINATION);
-		if (token == EthTokens.USDT) {
-			UsdtGuard.Verdict v = UsdtGuard.check(source, own, dest);
-			if (v != UsdtGuard.Verdict.OK) throw fail(UsdtGuard.reasonFor(v));
+		if (token != null) {
+			EthTokenGuard.Verdict v = EthTokenGuard.check(source, token, own,
+					dest);
+			if (v != EthTokenGuard.Verdict.OK) {
+				throw fail(EthTokenGuard.reasonFor(token, v));
+			}
 		}
 		BigInteger nonce = nextNonce(journal);
 		if (journal.hasUnmined()) {
@@ -802,9 +1065,12 @@ public final class EthWallet {
 				|| EthAddressGuard.forbidden(d.vault, own, false) != null) {
 			throw fail(EthWalletException.Reason.INVALID_PLAN);
 		}
-		if (token == EthTokens.USDT) {
-			UsdtGuard.Verdict v = UsdtGuard.check(source, own, d.router);
-			if (v != UsdtGuard.Verdict.OK) throw fail(UsdtGuard.reasonFor(v));
+		if (token != null) {
+			EthTokenGuard.Verdict v = EthTokenGuard.check(source, token, own,
+					d.router);
+			if (v != EthTokenGuard.Verdict.OK) {
+				throw fail(EthTokenGuard.reasonFor(token, v));
+			}
 		}
 		byte[] depositData;
 		try {
@@ -959,10 +1225,12 @@ public final class EthWallet {
 			}
 			EthTokens.Token token = r.asset == null ? null
 					: EthTokens.forAsset(r.asset);
-			if (token == EthTokens.USDT) {
-				UsdtGuard.Verdict v = UsdtGuard.check(source, own,
-						r.counterparty);
-				if (v != UsdtGuard.Verdict.OK) throw fail(UsdtGuard.reasonFor(v));
+			if (token != null) {
+				EthTokenGuard.Verdict v = EthTokenGuard.check(source, token,
+						own, r.counterparty);
+				if (v != EthTokenGuard.Verdict.OK) {
+					throw fail(EthTokenGuard.reasonFor(token, v));
+				}
 			}
 			boolean contract = r.kind == EthJournal.Kind.ETH_TRANSFER
 					&& !original.gasLimit().equals(EthSendPlan.GAS_PLAIN);
@@ -1309,13 +1577,17 @@ public final class EthWallet {
 					r.block, null, EthPoisonGuard.Row.SHOWN,
 					EthPendingTracker.isStuck(r, now),
 					EthPendingTracker.offersReplacement(journal, r),
-					r.createdAt, false, false, r.feePaid, r.feeCap, null, 0L);
+					r.createdAt, false, false, r.feePaid, r.feeCap, null, 0L)
+					.as(r.kind);
 			if (r.state.unmined()) pending.add(row);
 			else rows.add(row);
 		}
 		EthHistory history = journals.readHistory(walletId);
+		EthReceipts.Shown exact = new EthReceipts.Shown(history,
+				freshReceipts);
 		if (history != null) {
-			addProvisional(rows, history, status.usable() ? journal : null);
+			addProvisional(rows, history, status.usable() ? journal : null,
+					exact);
 			for (EthHistory.Entry e : history.entries()) {
 				EthTokens.Token token = EthTokens.forAsset(e.asset);
 				HistoryRow.Direction d = e.kind == EthHistory.Kind.TOKEN_OUT_OTHER
@@ -1328,13 +1600,25 @@ public final class EthWallet {
 							EthPoisonGuard.Row.SHOWN, false, false, 0));
 					continue;
 				}
+				BigInteger amount = e.amount;
+				if (e.kind == EthHistory.Kind.ETH_IN && amount.signum() > 0) {
+					amount = exact.rest(e.fromBlock, e.toBlock, amount);
+					if (amount.signum() == 0) continue;
+				}
 				EthPoisonGuard.Row visibility = EthPoisonGuard.rowFor(
-						d == HistoryRow.Direction.IN, token, e.amount);
-				rows.add(new HistoryRow(d, e.asset, e.amount, e.counterparty,
+						d == HistoryRow.Direction.IN, token, amount);
+				rows.add(new HistoryRow(d, e.asset, amount, e.counterparty,
 						e.txHash(), null, EthJournal.Outcome.SUCCEEDED,
 						e.toBlock, e.fromBlock, visibility, false, false, 0)
 						.logged(e.logIndex));
 			}
+		}
+		for (EthChainSource.Received r : freshReceipts) {
+			if (EthReceipts.stored(history, r.txHash())) continue;
+			rows.add(new HistoryRow(HistoryRow.Direction.IN,
+					WalletBalanceCache.Asset.ETH, r.value, r.from, r.txHash(),
+					null, EthJournal.Outcome.SUCCEEDED, r.block, r.block,
+					EthPoisonGuard.Row.SHOWN, false, false, 0, true));
 		}
 		for (EthHistory.Entry e : recent) {
 			byte[] hash = e.txHash();
@@ -1348,13 +1632,23 @@ public final class EthWallet {
 		}
 		Collections.sort(pending, (a, b) -> Long.compare(b.createdAt,
 				a.createdAt));
-		Collections.sort(rows, (a, b) -> {
-			BigInteger x = a.block == null ? BigInteger.ZERO : a.block;
-			BigInteger y = b.block == null ? BigInteger.ZERO : b.block;
-			int c = y.compareTo(x);
-			return c != 0 ? c : Long.compare(b.createdAt, a.createdAt);
-		});
 		Map<Long, Long> times = journals.readBlockTimes(walletId);
+		List<long[]> anchors = anchors(journal, history, times);
+		Map<HistoryRow, BigInteger> places = new IdentityHashMap<>();
+		for (HistoryRow r : rows) places.put(r, place(r, anchors));
+		Collections.sort(rows, (a, b) -> {
+			BigInteger x = places.get(a);
+			BigInteger y = places.get(b);
+			if (x == null || y == null) {
+				if (x != null) return 1;
+				if (y != null) return -1;
+			} else {
+				int c = y.compareTo(x);
+				if (c != 0) return c;
+			}
+			int c = Long.compare(b.createdAt, a.createdAt);
+			return c != 0 ? c : Long.compare(b.logIndex, a.logIndex);
+		});
 		BigInteger head = shownHead;
 		List<HistoryRow> out = new ArrayList<>();
 		for (HistoryRow r : pending) out.add(r.seen(head, 0L));
@@ -1364,6 +1658,49 @@ public final class EthWallet {
 			out.add(r.seen(head, at == null ? 0L : at));
 		}
 		return Collections.unmodifiableList(out);
+	}
+
+	static final long BLOCK_MILLIS = 12_000L;
+
+	private static List<long[]> anchors(EthJournal journal,
+			@Nullable EthHistory history, Map<Long, Long> times) {
+		List<long[]> out = new ArrayList<>();
+		for (Map.Entry<Long, Long> e : times.entrySet()) {
+			if (e.getKey() >= 0 && e.getValue() > 0) {
+				out.add(new long[] {e.getKey(), e.getValue() * 1000L});
+			}
+		}
+		if (history != null) {
+			for (EthHistory.Reading r : history.last().values()) {
+				if (r.at > 0 && r.block.bitLength() < 63) {
+					out.add(new long[] {r.block.longValue(), r.at});
+				}
+			}
+		}
+		for (EthJournal.Record r : journal.records()) {
+			if (r.block != null && r.block.bitLength() < 63
+					&& r.createdAt > 0 && !r.state.unmined()) {
+				out.add(new long[] {r.block.longValue(), r.createdAt});
+			}
+		}
+		return out;
+	}
+
+	@Nullable
+	private static BigInteger place(HistoryRow r, List<long[]> anchors) {
+		if (r.block != null) return r.block;
+		if (r.createdAt <= 0) return BigInteger.ZERO;
+		long[] near = null;
+		for (long[] a : anchors) {
+			if (near == null || Math.abs(a[1] - r.createdAt)
+					< Math.abs(near[1] - r.createdAt)) {
+				near = a;
+			}
+		}
+		if (near == null) return null;
+		BigInteger at = BigInteger.valueOf(near[0]).add(BigInteger.valueOf(
+				Math.floorDiv(r.createdAt - near[1], BLOCK_MILLIS)));
+		return at.signum() < 0 ? BigInteger.ZERO : at;
 	}
 
 	static final long BLOCK_TIME_AHEAD_SECONDS = 2L * 3600L;
@@ -1398,17 +1735,20 @@ public final class EthWallet {
 	}
 
 	private void addProvisional(List<HistoryRow> rows, EthHistory history,
-			@Nullable EthJournal journal) {
+			@Nullable EthJournal journal, EthReceipts.Shown exact) {
 		List<WalletBalanceCache.Asset> assets = new ArrayList<>();
 		assets.add(WalletBalanceCache.Asset.ETH);
 		assets.addAll(shownAssets(hidden));
 		for (WalletBalanceCache.Asset a : assets) {
 			for (EthHistory.Pending p : EthIncoming.visible(history, journal,
 					a, recent)) {
-				rows.add(new HistoryRow(HistoryRow.Direction.IN, a, p.amount,
+				BigInteger amount = a == WalletBalanceCache.Asset.ETH
+						? exact.rest(p.from, p.to, p.amount) : p.amount;
+				if (amount.signum() == 0) continue;
+				rows.add(new HistoryRow(HistoryRow.Direction.IN, a, amount,
 						null, null, null, EthJournal.Outcome.SUCCEEDED, p.to,
 						p.from, EthPoisonGuard.rowFor(true,
-						EthTokens.forAsset(a), p.amount), false, false, 0,
+						EthTokens.forAsset(a), amount), false, false, 0,
 						false, true));
 			}
 		}

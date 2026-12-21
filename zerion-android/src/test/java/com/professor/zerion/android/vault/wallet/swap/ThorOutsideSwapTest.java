@@ -53,12 +53,6 @@ public class ThorOutsideSwapTest {
 	private static final String TXID =
 			"9f2c45a12db0144909b5db269415f7319179105982ac70ed80d76ea79d923ebf";
 	private static final String LIMIT = ":29502e6/1/0";
-	private static final String COMPLETED = "{\"stages\":{"
-			+ "\"inbound_observed\":{\"completed\":true},"
-			+ "\"inbound_finalised\":{\"completed\":true},"
-			+ "\"swap_finalised\":{\"completed\":true},"
-			+ "\"outbound_signed\":{\"completed\":true}},"
-			+ "\"out_txs\":[{\"id\":\"ABCD\",\"memo\":\"OUT:1234\"}]}";
 
 	private final EthSwapRig rig = new EthSwapRig();
 	private final ThorFake net = new ThorFake().wide();
@@ -329,11 +323,12 @@ public class ThorOutsideSwapTest {
 				service.readJournal(rig.walletId()).toBytes()[0]);
 		assertTrue(ThorSwapService.openSwapAssets(rig.store(), rig.walletId())
 				.isEmpty());
-		net.a.status = COMPLETED;
-		net.b.status = COMPLETED;
+		net.a.status = ThorFake.completed(read);
+		net.b.status = ThorFake.completed(read);
 		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
 		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
-		assertEquals("ABCD", done.outHash);
+		assertEquals(ThorFake.PAID_ID, done.outHash);
+		assertEquals(read.expectedOut, done.paidOut);
 		assertTrue(done.outside());
 	}
 
@@ -512,7 +507,7 @@ public class ThorOutsideSwapTest {
 		assertEquals(ThorAsset.BTC, d.to.own);
 		assertTrue(d.outside());
 		byte[] unknown = wider.clone();
-		unknown[0] = 3;
+		unknown[0] = 4;
 		for (byte[] bad : new byte[][] {unknown,
 				new String(wider, StandardCharsets.ISO_8859_1).replace(
 						"DOGE.DOGE", "doge.doge").getBytes(
@@ -699,10 +694,12 @@ public class ThorOutsideSwapTest {
 				service.records(rig.walletId()).get(0).stage);
 		assertEquals(1, service.markBitcoinDepositsConfirmed(rig.walletId(),
 				Collections.singletonList(TXID)));
-		net.a.status = COMPLETED;
-		net.b.status = COMPLETED;
+		net.a.status = ThorFake.completed(stored.get(0));
+		net.b.status = ThorFake.completed(stored.get(0));
 		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
 		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
+		assertEquals(ThorFake.PAID_ID, done.outHash);
+		assertEquals(stored.get(0).expectedOut, done.paidOut);
 		assertTrue(done.outside());
 		SwapJournal.Record stray = new SwapJournal.Record("feed", 1L, BTC_WALLET,
 				"", ThorAsset.BTC, asset("DOGE.DOGE"), BigInteger.TEN,

@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Секретная фраза из 12 слов. Хранит ETH, DAI и USDT. Подключается через Tor.</string>
 	<string name="eth_create_info">Секретная фраза появится после нажатия «Создать». Ваш адрес Ethereum всегда один и тот же. Любой, кто его знает, видит всю его историю и баланс.</string>
 	<string name="eth_create_invalid">Введите название и дважды один и тот же пароль.</string>
 	<string name="eth_wallet_added">Кошелёк добавлен.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Поделиться</string>
 	<string name="eth_address_copied">Адрес скопирован.</string>
 	<string name="eth_same_address_note">Ваш адрес Ethereum всегда один и тот же. Любой, кто его знает, видит всю его историю и баланс.</string>
-	<string name="eth_gas_note_receive">DAI и USDT приходят на этот же адрес. Чтобы потом отправлять токены, кошельку также нужно немного ETH для комиссии сети.</string>
 	<string name="eth_send_title">Отправить</string>
 	<string name="eth_send_asset">Что отправить</string>
 	<string name="eth_send_available">Доступно: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Выберите другой актив для получения.</string>
 	<string name="eth_swap_settings">Настройки обмена</string>
-	<string name="eth_swap_history">Обмены</string>
 	<string name="eth_swap_history_empty">Обменов пока нет.</string>
 	<string name="eth_swap_refresh">Проверить статус</string>
-	<string name="eth_swap_record_line">%1$s в %2$s</string>
 	<string name="eth_swap_notice_title">Об обменах</string>
 	<string name="eth_swap_notice_network">Обмены проходят через публичную сеть обмена. Ваш телефон через Tor запрашивает цену у двух её узлов и сам отправляет средства; Zerion никогда их не хранит. Обмен навсегда остаётся публичным в блокчейне: адрес, с которого вы платите, адрес получения, суммы и инструкция, которая их связывает. Любой может увидеть, что эти адреса связаны между собой. Обмены из ETH, DAI и USDT включают комиссию Zerion в 0,5 процента, записанную в эту публичную инструкцию, поэтому любой может увидеть, какие обмены сделаны через Zerion. Если обмен не может завершиться, сеть обмена возвращает ваши средства на адрес, с которого вы платили, за вычетом своей комиссии сети. В прошлом сеть обмена приостанавливала обмены и теряла средства; обменивайте только ту сумму, ожидание которой вы можете себе позволить.</string>
 	<string name="eth_swap_enable">Прочитано. Включить обмены.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">Введите правильный адрес узла.</string>
 	<string name="eth_swap_saved">Настройки обмена сохранены.</string>
 	<string name="eth_swap_review_title">Проверка обмена</string>
-	<string name="eth_swap_review_expected">Ожидается к получению</string>
-	<string name="eth_swap_review_minimum">Минимум с учётом допуска по цене</string>
 	<string name="eth_swap_review_fee_liquidity">Комиссия за ликвидность</string>
 	<string name="eth_swap_review_fee_outbound">Комиссия за вывод</string>
 	<string name="eth_swap_review_fee_zerion">Комиссия Zerion</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">Предел комиссии сети, все шаги</string>
 	<string name="eth_swap_review_route">Маршрут</string>
 	<string name="eth_swap_review_route_pools">Пулы %1$s и %2$s в сети обмена</string>
-	<string name="eth_swap_review_time">Примерное время</string>
 	<string name="eth_swap_review_expiry">Цена действует до</string>
 	<string name="eth_swap_review_countdown">Эта проверка закроется через %1$s.</string>
 	<string name="eth_swap_review_to_address">Адрес получения</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">Цена истекла до вашего подтверждения. Получите новую цену.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Обменять</string>
-	<string name="eth_swap_result_track">Следите за ним в разделе «Обмены» в меню кошелька.</string>
 	<string name="eth_swap_stage_prepared">Подготовка</string>
 	<string name="eth_swap_stage_not_sent">Не отправлено</string>
 	<string name="eth_swap_stage_sent">Депозит отправлен</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s по ставке %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Депозит платит не меньше той ставки комиссии, которую требует сеть обмена. Его нельзя позже ускорить или заменить, поэтому он может попасть только на этот адрес депозита.</string>
 	<string name="eth_swap_bitcoin_password">Введите пароль этого кошелька Bitcoin, чтобы создать новый адрес для получения обмена.</string>
-	<string name="eth_swap_bitcoin_sent">Депозит для обмена отправлен. Следите за ним в разделе «Обмены» в кошельке Ethereum, который получает.</string>
 	<string name="eth_delete_hidden_unknown">На скрытом токене ещё могут быть средства. Его баланс не удалось проверить.</string>
 	<string name="eth_tokens_manage">Управление токенами</string>
 	<string name="eth_tokens_intro">Скрытый токен в этом кошельке не показывается, не учитывается и не предлагается, а его баланс и входящие платежи не проверяются. Его платежи, которые ещё не попали в блок, и его обмены по-прежнему отслеживаются, а его прошлые платежи остаются в истории.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">Фильтр по названию или сети</string>
 	<string name="eth_swap_asset_none">Нет подходящих активов.</string>
 	<string name="eth_swap_assets_loading">Список активов читается из двух источников.</string>
-	<string name="eth_swap_assets_ready">Активов, которые можно получить: %1$d</string>
-	<string name="eth_swap_assets_failed">Не удалось прочитать список активов. Закройте этот экран и откройте его снова, чтобы попробовать ещё раз.</string>
 	<string name="eth_swap_where_outside">Другой адрес</string>
 	<string name="eth_swap_no_wallet_shows">Ни один кошелёк здесь не показывает этот токен. Включите его в кошельке или используйте другой адрес.</string>
 	<string name="eth_swap_address_hint">Адрес получения в сети %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion не может проверить, кому принадлежит этот адрес. Выплату на него нельзя вернуть.</string>
 	<string name="eth_swap_scan_not_address">В этом коде нет адреса %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">Этот код запрашивает мемо или тег. Обмен не может его добавить, поэтому ничего не заполнено.</string>
-	<string name="eth_swap_kept_in_wallet">Показан в разделе «Обмены» в кошельке: %1$s</string>
 	<string name="eth_swap_choose_keeper">В каком кошельке показывать этот обмен?</string>
 	<string name="eth_swap_review_to_outside">Адрес получения, введённый вами</string>
 	<string name="eth_swap_review_outside_warning">Вы сами ввели этот адрес, и Zerion не может проверить, у кого ключи от него. После выплаты обмена на этот адрес средства нельзя вернуть. Используйте адрес кошелька, ключи от которого у вас. На депозитные адреса бирж и на адреса, которым нужен мемо или тег, средства могут не зачислиться.</string>
 	<string name="eth_swap_review_route_pool">Пул %1$s в сети обмена</string>
 	<string name="eth_swap_stage_paid_out">Отправлено сетью обмена</string>
 	<string name="eth_swap_error_destination_network">Этот адрес принадлежит сети обмена. Используйте адрес кошелька, ключи от которого у вас.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Депозит для обмена отправлен. Следите за ним в разделе «Обмены» в кошельке Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Инструкция обмена слишком длинная для этого актива и адреса. Ничего не отправлено. Обмен из Bitcoin вмещает не больше 80 символов, поэтому более короткий адрес того же кошелька может подойти.</string>
 	<string name="eth_swap_error_refused">Сеть обмена отклонила этот запрос. Ничего не отправлено.</string>
 	<string name="eth_swap_error_destination_contract">Этот адрес является смарт-контрактом, а не кошельком. Сеть обмена может не зачислить выплату на него. Используйте адрес кошелька, ключи от которого у вас.</string>
 	<string name="eth_swap_review_contract_note">Zerion не смог проверить, является ли этот адрес смарт-контрактом. Выплата на адрес смарт-контракта может не зачислиться.</string>
 	<string name="eth_swap_review_fee_none">В этом обмене нет</string>
-	<string name="eth_swap_need_ethereum_wallet">Обмен из Bitcoin показывается в разделе «Обмены» в кошельке Ethereum, а здесь ни один не открыт. Добавьте кошелёк Ethereum или откройте свои кошельки Ethereum, если они заблокированы, затем вернитесь для обмена.</string>
 	<string name="eth_swap_paste_not_address">В скопированном тексте нет адреса %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">Скопированный текст запрашивает мемо или тег. Обмен не может его добавить, поэтому ничего не заполнено.</string>
 	<string name="eth_swf_options">Параметры обмена</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">Выбрать получателя</string>
 	<string name="eth_swf_to_wallet">В кошелёк: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Открыть мои кошельки Bitcoin</string>
-	<string name="eth_swf_tolerance_line">Допуск по цене: %1$s</string>
 	<string name="eth_swf_review">Проверить обмен</string>
 	<string name="eth_swf_wallets_pin">PIN-код кошельков %1$s</string>
 	<string name="eth_swf_wallets_password">Пароль кошельков %1$s</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">Неверный пароль кошелька «%1$s».</string>
 	<string name="eth_swf_amount_paid">Уплаченная сумма</string>
 	<string name="eth_swf_amount">Сумма</string>
-	<string name="eth_swf_pays_out">Выплата в</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Заполнить %1$d%% от доступной для траты суммы</string>
 	<string name="amt_max_desc">Заполнить максимум, который можно отправить</string>
 	<string name="amt_switch">Переключить между %1$s и %2$s</string>
 	<string name="amt_max_checking">Чтение комиссии сети для Макс.</string>
 	<string name="amt_max_failed">Макс. сейчас недоступно. %1$s</string>
-	<string name="amt_review_about">Около %1$s, из введённой вами суммы</string>
-	<string name="amt_unit_price">Цена: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Переключить единицу суммы</string>
 </resources>

@@ -300,11 +300,14 @@ public class EthInvariantsTest {
 	public void e8PinnedTokensOnly() throws Exception {
 		EthFixture f = new EthFixture();
 		f.source.token(EthTokens.DAI, 8, "DAI");
+		f.source.token(EthTokens.USDC, 6, "USDT");
 		assertFalse(f.wallet.verifyTokens().contains(EthTokens.DAI));
 		assertTrue(f.wallet.unavailableTokens().contains(EthTokens.DAI));
 		expect(EthWalletException.Reason.TOKEN_UNAVAILABLE, () ->
 				f.wallet.prepare(f.token(WalletBalanceCache.Asset.DAI,
 						BigInteger.ONE), null, "USD"));
+		assertFalse(f.wallet.verifyTokens().contains(EthTokens.USDC));
+		assertTrue(f.wallet.unavailableTokens().contains(EthTokens.USDC));
 		expect(EthWalletException.Reason.TOKEN_UNAVAILABLE, () ->
 				f.wallet.prepare(f.token(WalletBalanceCache.Asset.USDC,
 						BigInteger.ONE), null, "USD"));
@@ -403,10 +406,10 @@ public class EthInvariantsTest {
 				f.token(WalletBalanceCache.Asset.USDT,
 						BigInteger.valueOf(1_000_000)), null, "USD"));
 		assertEquals(Arrays.asList(BigInteger.ZERO, BigInteger.TEN),
-				UsdtGuard.approvalSteps(EthTokens.USDT, BigInteger.ONE,
+				EthTokenGuard.approvalSteps(EthTokens.USDT, BigInteger.ONE,
 						BigInteger.TEN));
 		assertEquals(Collections.singletonList(BigInteger.TEN),
-				UsdtGuard.approvalSteps(EthTokens.DAI, BigInteger.ONE,
+				EthTokenGuard.approvalSteps(EthTokens.DAI, BigInteger.ONE,
 						BigInteger.TEN));
 	}
 

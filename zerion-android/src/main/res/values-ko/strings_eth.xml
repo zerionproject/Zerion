@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12단어 복구 문구. ETH, DAI, USDT를 보관합니다. Tor로 연결합니다.</string>
 	<string name="eth_create_info">복구 문구는 만들기를 누른 뒤에 표시됩니다. Ethereum 주소는 항상 같습니다. 이 주소를 아는 사람은 누구나 전체 기록과 잔액을 볼 수 있습니다.</string>
 	<string name="eth_create_invalid">이름을 입력하고 같은 비밀번호를 두 번 입력하세요.</string>
 	<string name="eth_wallet_added">지갑을 추가했습니다.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">공유</string>
 	<string name="eth_address_copied">주소를 복사했습니다.</string>
 	<string name="eth_same_address_note">Ethereum 주소는 항상 같습니다. 이 주소를 아는 사람은 누구나 전체 기록과 잔액을 볼 수 있습니다.</string>
-	<string name="eth_gas_note_receive">DAI와 USDT도 이 같은 주소로 들어옵니다. 나중에 토큰을 보내려면 지갑에 네트워크 수수료로 낼 ETH도 조금 있어야 합니다.</string>
 	<string name="eth_send_title">보내기</string>
 	<string name="eth_send_asset">보낼 자산</string>
 	<string name="eth_send_available">사용 가능: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">받을 자산을 다른 것으로 고르세요.</string>
 	<string name="eth_swap_settings">스왑 설정</string>
-	<string name="eth_swap_history">스왑</string>
 	<string name="eth_swap_history_empty">아직 스왑이 없습니다.</string>
 	<string name="eth_swap_refresh">상태 확인</string>
-	<string name="eth_swap_record_line">%1$s → %2$s</string>
 	<string name="eth_swap_notice_title">스왑 안내</string>
 	<string name="eth_swap_notice_network">스왑은 공개 스왑 네트워크를 거쳐 이루어집니다. 휴대폰이 Tor를 통해 그 네트워크의 노드 두 곳에 가격을 묻고 자금을 직접 보냅니다. Zerion은 자금을 보관하지 않습니다. 결제하는 주소, 받는 주소, 금액, 그리고 이들을 연결하는 지시문은 블록체인에 영구히 공개됩니다. 누구나 이 주소들이 서로 연결되어 있다는 것을 알 수 있습니다. ETH, DAI, USDT에서 하는 스왑에는 0.5퍼센트의 Zerion 수수료가 붙고, 이 수수료는 그 공개 지시문에 기록되므로 누구나 어떤 스왑이 Zerion으로 이루어졌는지 알 수 있습니다. 스왑을 끝낼 수 없으면 스왑 네트워크가 자체 네트워크 수수료를 뺀 뒤 결제한 주소로 자금을 돌려보냅니다. 스왑 네트워크는 과거에 스왑을 멈추고 자금을 잃은 적이 있습니다. 기다릴 여유가 있는 만큼만 스왑하세요.</string>
 	<string name="eth_swap_enable">읽었습니다. 스왑 켜기.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">올바른 노드 주소를 입력하세요.</string>
 	<string name="eth_swap_saved">스왑 설정을 저장했습니다.</string>
 	<string name="eth_swap_review_title">스왑 검토</string>
-	<string name="eth_swap_review_expected">예상 수령액</string>
-	<string name="eth_swap_review_minimum">가격 허용 범위 적용 후 최소 금액</string>
 	<string name="eth_swap_review_fee_liquidity">유동성 수수료</string>
 	<string name="eth_swap_review_fee_outbound">출금 수수료</string>
 	<string name="eth_swap_review_fee_zerion">Zerion 수수료</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">네트워크 수수료 상한, 전체 단계</string>
 	<string name="eth_swap_review_route">경로</string>
 	<string name="eth_swap_review_route_pools">스왑 네트워크의 %1$s 풀과 %2$s 풀</string>
-	<string name="eth_swap_review_time">예상 시간</string>
 	<string name="eth_swap_review_expiry">가격 유효 기한</string>
 	<string name="eth_swap_review_countdown">이 검토 화면은 %1$s 후에 닫힙니다.</string>
 	<string name="eth_swap_review_to_address">받는 주소</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">확인하기 전에 가격이 만료되었습니다. 새 가격을 받으세요.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">스왑</string>
-	<string name="eth_swap_result_track">지갑 메뉴의 스왑에서 진행 상황을 볼 수 있습니다.</string>
 	<string name="eth_swap_stage_prepared">준비 중</string>
 	<string name="eth_swap_stage_not_sent">보내지 않음</string>
 	<string name="eth_swap_stage_sent">입금 보냄</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s (%2$s sat/vB)</string>
 	<string name="eth_swap_review_btc_note">입금은 스왑 네트워크가 요구하는 수수료율 이상을 지불합니다. 나중에 가속하거나 대체할 수 없으므로 이 입금 주소에만 도달할 수 있습니다.</string>
 	<string name="eth_swap_bitcoin_password">스왑을 받을 새 주소를 만들려면 이 Bitcoin 지갑의 비밀번호를 입력하세요.</string>
-	<string name="eth_swap_bitcoin_sent">스왑 입금을 보냈습니다. 받는 Ethereum 지갑의 스왑에서 진행 상황을 볼 수 있습니다.</string>
 	<string name="eth_delete_hidden_unknown">숨긴 토큰에 아직 자금이 남아 있을 수 있습니다. 잔액을 확인하지 못했습니다.</string>
 	<string name="eth_tokens_manage">토큰 관리</string>
 	<string name="eth_tokens_intro">숨긴 토큰은 이 지갑에서 표시되지 않고, 합계에 포함되지 않으며, 선택지에 나오지 않고, 잔액과 입금도 확인되지 않습니다. 아직 블록에 들어가지 않은 결제와 스왑은 계속 추적되며, 이전 결제는 기록에 남습니다.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">이름이나 네트워크로 필터</string>
 	<string name="eth_swap_asset_none">일치하는 자산이 없습니다.</string>
 	<string name="eth_swap_assets_loading">두 소스에서 자산 목록을 읽는 중입니다.</string>
-	<string name="eth_swap_assets_ready">받을 수 있는 자산: %1$d</string>
-	<string name="eth_swap_assets_failed">자산 목록을 읽지 못했습니다. 이 화면을 닫았다가 다시 열어 한 번 더 시도하세요.</string>
 	<string name="eth_swap_where_outside">다른 주소</string>
 	<string name="eth_swap_no_wallet_shows">여기에는 이 토큰을 표시하는 지갑이 없습니다. 지갑에서 이 토큰을 켜거나 다른 주소를 사용하세요.</string>
 	<string name="eth_swap_address_hint">%1$s 받는 주소</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion은 이 주소를 누가 보유하는지 확인할 수 없습니다. 이 주소로 지급되면 되찾을 수 없습니다.</string>
 	<string name="eth_swap_scan_not_address">이 코드에는 %1$s 주소가 없습니다.</string>
 	<string name="eth_swap_scan_needs_tag">이 코드는 메모나 태그를 요구합니다. 스왑은 이를 추가할 수 없어서 아무것도 입력되지 않았습니다.</string>
-	<string name="eth_swap_kept_in_wallet">다음 지갑의 스왑에 표시됨: %1$s</string>
 	<string name="eth_swap_choose_keeper">이 스왑을 어느 지갑에 표시할까요?</string>
 	<string name="eth_swap_review_to_outside">받는 주소, 직접 입력함</string>
 	<string name="eth_swap_review_outside_warning">이 주소는 직접 입력한 것이며 Zerion은 누가 이 주소의 키를 보유하는지 확인할 수 없습니다. 스왑이 이 주소로 지급되면 자금을 되찾을 수 없습니다. 내가 키를 보유한 지갑의 주소를 사용하세요. 거래소 입금 주소와 메모나 태그가 필요한 주소는 입금이 반영되지 않을 수 있습니다.</string>
 	<string name="eth_swap_review_route_pool">스왑 네트워크의 %1$s 풀</string>
 	<string name="eth_swap_stage_paid_out">스왑 네트워크가 보냄</string>
 	<string name="eth_swap_error_destination_network">이 주소는 스왑 네트워크의 주소입니다. 내가 키를 보유한 지갑의 주소를 사용하세요.</string>
-	<string name="eth_swap_bitcoin_sent_kept">스왑 입금을 보냈습니다. 다음 Ethereum 지갑의 스왑에서 진행 상황을 볼 수 있습니다: %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">이 자산과 주소에는 스왑 지시문이 너무 깁니다. 아무것도 전송되지 않았습니다. Bitcoin에서 하는 스왑에는 최대 80자까지 들어가므로, 같은 지갑의 더 짧은 주소는 맞을 수 있습니다.</string>
 	<string name="eth_swap_error_refused">스왑 네트워크가 이 요청을 거부했습니다. 아무것도 전송되지 않았습니다.</string>
 	<string name="eth_swap_error_destination_contract">이 주소는 지갑이 아니라 스마트 컨트랙트입니다. 스왑 네트워크가 이 주소로의 지급을 반영하지 않을 수 있습니다. 내가 키를 보유한 지갑의 주소를 사용하세요.</string>
 	<string name="eth_swap_review_contract_note">Zerion이 이 주소가 스마트 컨트랙트인지 확인하지 못했습니다. 스마트 컨트랙트 주소로 지급하면 반영되지 않을 수 있습니다.</string>
 	<string name="eth_swap_review_fee_none">이 스왑에는 없음</string>
-	<string name="eth_swap_need_ethereum_wallet">Bitcoin에서 하는 스왑은 Ethereum 지갑의 스왑에 표시되는데, 여기에는 열려 있는 Ethereum 지갑이 없습니다. Ethereum 지갑을 추가하거나, 잠겨 있다면 Ethereum 지갑을 연 다음, 다시 돌아와 스왑하세요.</string>
 	<string name="eth_swap_paste_not_address">복사한 텍스트에 %1$s 주소가 없습니다.</string>
 	<string name="eth_swap_paste_needs_tag">복사한 텍스트는 메모나 태그를 요구합니다. 스왑은 이를 추가할 수 없어서 아무것도 입력되지 않았습니다.</string>
 	<string name="eth_swf_options">스왑 옵션</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">받는 곳 선택</string>
 	<string name="eth_swf_to_wallet">받는 지갑: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">내 Bitcoin 지갑 열기</string>
-	<string name="eth_swf_tolerance_line">가격 허용 범위: %1$s</string>
 	<string name="eth_swf_review">스왑 검토</string>
 	<string name="eth_swf_wallets_pin">%1$s 지갑 PIN</string>
 	<string name="eth_swf_wallets_password">%1$s 지갑 비밀번호</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">지갑 %1$s의 비밀번호가 틀렸습니다.</string>
 	<string name="eth_swf_amount_paid">지불한 금액</string>
 	<string name="eth_swf_amount">금액</string>
-	<string name="eth_swf_pays_out">지급 자산</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">사용할 수 있는 금액의 %1$d%% 입력</string>
 	<string name="amt_max_desc">보낼 수 있는 최대 금액 입력</string>
 	<string name="amt_switch">%1$s와 %2$s 간 전환</string>
 	<string name="amt_max_checking">최대 금액을 위한 네트워크 수수료를 읽는 중입니다.</string>
 	<string name="amt_max_failed">지금은 최대를 사용할 수 없습니다. %1$s</string>
-	<string name="amt_review_about">약 %1$s, 입력한 금액 기준</string>
-	<string name="amt_unit_price">가격: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">금액 단위 전환</string>
 </resources>

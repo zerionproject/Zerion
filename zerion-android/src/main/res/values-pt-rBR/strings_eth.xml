@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frase de recuperação de 12 palavras. Guarda ETH, DAI e USDT. Conecta via Tor.</string>
 	<string name="eth_create_info">A frase de recuperação aparece depois que você toca em Criar. Seu endereço Ethereum é sempre o mesmo. Quem o conhece pode ver todo o histórico e o saldo dele.</string>
 	<string name="eth_create_invalid">Digite um nome e a mesma senha duas vezes.</string>
 	<string name="eth_wallet_added">Carteira adicionada.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Compartilhar</string>
 	<string name="eth_address_copied">Endereço copiado.</string>
 	<string name="eth_same_address_note">Seu endereço Ethereum é sempre o mesmo. Quem o conhece pode ver todo o histórico e o saldo dele.</string>
-	<string name="eth_gas_note_receive">DAI e USDT chegam neste mesmo endereço. Para enviar tokens depois, a carteira também precisa de um pouco de ETH para a taxa de rede.</string>
 	<string name="eth_send_title">Enviar</string>
 	<string name="eth_send_asset">O que enviar</string>
 	<string name="eth_send_available">Disponível: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Escolha outro ativo para receber.</string>
 	<string name="eth_swap_settings">Configurações de troca</string>
-	<string name="eth_swap_history">Trocas</string>
 	<string name="eth_swap_history_empty">Nenhuma troca ainda.</string>
 	<string name="eth_swap_refresh">Verificar status</string>
-	<string name="eth_swap_record_line">%1$s para %2$s</string>
 	<string name="eth_swap_notice_title">Sobre as trocas</string>
 	<string name="eth_swap_notice_network">As trocas passam por uma rede de troca pública. Seu celular pede um preço a dois nós dessa rede pelo Tor e envia os fundos ele mesmo; o Zerion nunca fica com eles. A troca fica pública no blockchain para sempre: o endereço de onde você paga, o endereço que recebe, os valores e a instrução que os liga. Qualquer pessoa pode ver que esses endereços estão ligados. As trocas a partir de ETH, DAI e USDT têm uma taxa do Zerion de 0,5 por cento, escrita nessa instrução pública, então qualquer pessoa pode ver quais trocas foram feitas com o Zerion. Se a troca não puder ser concluída, a rede de troca devolve seus fundos ao endereço de onde você pagou, descontada a taxa de rede dela. A rede de troca já pausou trocas e perdeu fundos no passado; troque apenas o que você pode se dar ao luxo de esperar.</string>
 	<string name="eth_swap_enable">Li este aviso. Ativar trocas.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">Digite um endereço de nó válido.</string>
 	<string name="eth_swap_saved">Configurações de troca salvas.</string>
 	<string name="eth_swap_review_title">Revisar troca</string>
-	<string name="eth_swap_review_expected">Previsto para receber</string>
-	<string name="eth_swap_review_minimum">Mínimo após a tolerância de preço</string>
 	<string name="eth_swap_review_fee_liquidity">Taxa de liquidez</string>
 	<string name="eth_swap_review_fee_outbound">Taxa de saída</string>
 	<string name="eth_swap_review_fee_zerion">Taxa do Zerion</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">Limite da taxa de rede, todas as etapas</string>
 	<string name="eth_swap_review_route">Rota</string>
 	<string name="eth_swap_review_route_pools">Pools %1$s e %2$s na rede de troca</string>
-	<string name="eth_swap_review_time">Tempo estimado</string>
 	<string name="eth_swap_review_expiry">Preço válido até</string>
 	<string name="eth_swap_review_countdown">Esta revisão fecha em %1$s.</string>
 	<string name="eth_swap_review_to_address">Endereço de recebimento</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">O preço expirou antes de você confirmar. Obtenha um novo preço.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Trocar</string>
-	<string name="eth_swap_result_track">Acompanhe em Trocas, no menu da carteira.</string>
 	<string name="eth_swap_stage_prepared">Preparando</string>
 	<string name="eth_swap_stage_not_sent">Não enviado</string>
 	<string name="eth_swap_stage_sent">Depósito enviado</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s a %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">O depósito paga pelo menos a taxa que a rede de troca pede. Ele não pode ser acelerado nem substituído depois, então só pode chegar a este endereço de depósito.</string>
 	<string name="eth_swap_bitcoin_password">Digite a senha desta carteira Bitcoin para criar um novo endereço que vai receber a troca.</string>
-	<string name="eth_swap_bitcoin_sent">Depósito da troca enviado. Acompanhe em Trocas, na carteira Ethereum que recebe.</string>
 	<string name="eth_delete_hidden_unknown">Um token oculto ainda pode ter fundos. Não foi possível verificar o saldo dele.</string>
 	<string name="eth_tokens_manage">Gerenciar tokens</string>
 	<string name="eth_tokens_intro">Um token oculto não é mostrado, contado nem oferecido nesta carteira, e seu saldo e seus pagamentos recebidos não são verificados. Seus pagamentos que ainda não estão em um bloco e suas trocas continuam sendo acompanhados, e seus pagamentos anteriores ficam no histórico.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">Filtrar por nome ou rede</string>
 	<string name="eth_swap_asset_none">Nenhum ativo corresponde.</string>
 	<string name="eth_swap_assets_loading">Lendo a lista de ativos em duas fontes.</string>
-	<string name="eth_swap_assets_ready">Ativos que podem ser recebidos: %1$d</string>
-	<string name="eth_swap_assets_failed">Não foi possível ler a lista de ativos. Feche esta tela e abra de novo para tentar mais uma vez.</string>
 	<string name="eth_swap_where_outside">Outro endereço</string>
 	<string name="eth_swap_no_wallet_shows">Nenhuma carteira aqui mostra este token. Ative-o em uma carteira ou use outro endereço.</string>
 	<string name="eth_swap_address_hint">Endereço de recebimento na rede %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">O Zerion não consegue verificar quem detém este endereço. Um pagamento feito a ele não pode ser recuperado.</string>
 	<string name="eth_swap_scan_not_address">Este código não contém um endereço %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">Este código pede um memo ou uma tag. Uma troca não pode adicionar isso, então nada foi preenchido.</string>
-	<string name="eth_swap_kept_in_wallet">Listada em Trocas, na carteira: %1$s</string>
 	<string name="eth_swap_choose_keeper">Listar esta troca em qual carteira?</string>
 	<string name="eth_swap_review_to_outside">Endereço de recebimento, digitado por você</string>
 	<string name="eth_swap_review_outside_warning">Este endereço foi digitado por você, e o Zerion não consegue verificar quem detém as chaves dele. Depois que a troca for paga a ele, os fundos não podem ser recuperados. Use um endereço de uma carteira cujas chaves estão com você. Endereços de depósito de corretoras e endereços que exigem memo ou tag podem não ser creditados.</string>
 	<string name="eth_swap_review_route_pool">Pool %1$s na rede de troca</string>
 	<string name="eth_swap_stage_paid_out">Enviado pela rede de troca</string>
 	<string name="eth_swap_error_destination_network">Este endereço pertence à rede de troca. Use um endereço de uma carteira cujas chaves estão com você.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Depósito da troca enviado. Acompanhe em Trocas, na carteira Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">A instrução da troca é longa demais para este ativo e este endereço. Nada foi enviado. Uma troca a partir de Bitcoin comporta no máximo 80 caracteres, então um endereço mais curto da mesma carteira pode caber.</string>
 	<string name="eth_swap_error_refused">A rede de troca recusou este pedido. Nada foi enviado.</string>
 	<string name="eth_swap_error_destination_contract">Este endereço é um contrato inteligente, não uma carteira. A rede de troca pode não creditar um pagamento feito a ele. Use um endereço de uma carteira cujas chaves estão com você.</string>
 	<string name="eth_swap_review_contract_note">O Zerion não conseguiu verificar se este endereço é um contrato inteligente. Um pagamento a um endereço de contrato inteligente pode não ser creditado.</string>
 	<string name="eth_swap_review_fee_none">Nenhuma nesta troca</string>
-	<string name="eth_swap_need_ethereum_wallet">Uma troca a partir de Bitcoin fica listada em Trocas, em uma carteira Ethereum, e nenhuma está aberta aqui. Adicione uma carteira Ethereum, ou abra suas carteiras Ethereum se estiverem bloqueadas, e depois volte para trocar.</string>
 	<string name="eth_swap_paste_not_address">O texto copiado não contém um endereço %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">O texto copiado pede um memo ou uma tag. Uma troca não pode adicionar isso, então nada foi preenchido.</string>
 	<string name="eth_swf_options">Opções de troca</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">Selecionar destinatário</string>
 	<string name="eth_swf_to_wallet">Para a carteira: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Abrir minhas carteiras Bitcoin</string>
-	<string name="eth_swf_tolerance_line">Tolerância de preço: %1$s</string>
 	<string name="eth_swf_review">Revisar troca</string>
 	<string name="eth_swf_wallets_pin">PIN das carteiras %1$s</string>
 	<string name="eth_swf_wallets_password">Senha das carteiras %1$s</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">Senha da carteira %1$s incorreta.</string>
 	<string name="eth_swf_amount_paid">Valor pago</string>
 	<string name="eth_swf_amount">Valor</string>
-	<string name="eth_swf_pays_out">Paga em</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Preencher %1$d%% do que você pode gastar</string>
 	<string name="amt_max_desc">Preencher o máximo que você pode enviar</string>
 	<string name="amt_switch">Alternar entre %1$s e %2$s</string>
 	<string name="amt_max_checking">Lendo a taxa de rede para Máx.</string>
 	<string name="amt_max_failed">Máx. não está disponível agora. %1$s</string>
-	<string name="amt_review_about">Cerca de %1$s, a partir do valor digitado</string>
-	<string name="amt_unit_price">Preço: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Alternar a unidade do valor</string>
 </resources>

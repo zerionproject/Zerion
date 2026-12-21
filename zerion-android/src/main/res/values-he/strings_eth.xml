@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">ביטוי שחזור של 12 מילים. מחזיק ETH, DAI ו-USDT. מתחבר דרך Tor.</string>
 	<string name="eth_create_info">ביטוי השחזור מוצג אחרי הקשה על יצירה. כתובת ה-Ethereum שלך תמיד זהה. כל מי שמכיר אותה יכול לראות את כל ההיסטוריה והיתרה שלה.</string>
 	<string name="eth_create_invalid">יש להזין שם ואת אותה סיסמה פעמיים.</string>
 	<string name="eth_wallet_added">הארנק נוסף.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">שיתוף</string>
 	<string name="eth_address_copied">הכתובת הועתקה.</string>
 	<string name="eth_same_address_note">כתובת ה-Ethereum שלך תמיד זהה. כל מי שמכיר אותה יכול לראות את כל ההיסטוריה והיתרה שלה.</string>
-	<string name="eth_gas_note_receive">DAI ו-USDT מגיעים לאותה כתובת. כדי לשלוח טוקנים בהמשך, הארנק צריך גם מעט ETH לעמלת הרשת.</string>
 	<string name="eth_send_title">שליחה</string>
 	<string name="eth_send_asset">מה לשלוח</string>
 	<string name="eth_send_available">זמין: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">יש לבחור נכס אחר לקבלה.</string>
 	<string name="eth_swap_settings">הגדרות החלפה</string>
-	<string name="eth_swap_history">החלפות</string>
 	<string name="eth_swap_history_empty">אין עדיין החלפות.</string>
 	<string name="eth_swap_refresh">בדיקת מצב</string>
-	<string name="eth_swap_record_line">%1$s אל %2$s</string>
 	<string name="eth_swap_notice_title">על החלפות</string>
 	<string name="eth_swap_notice_network">החלפות עוברות דרך רשת החלפה ציבורית. הטלפון שלך מבקש מחיר משני צמתים שלה דרך Tor ושולח את הכסף בעצמו; Zerion אף פעם לא מחזיק בו. ההחלפה נשארת ציבורית בבלוקצ\'יין לתמיד: הכתובת שממנה משלמים, הכתובת שמקבלת, הסכומים וההוראה שמקשרת ביניהם. כל אחד יכול לראות שהכתובות האלה שייכות זו לזו. בהחלפות מ-ETH, DAI ו-USDT יש עמלת Zerion של 0.5 אחוז, שכתובה באותה הוראה ציבורית, כך שכל אחד יכול לראות אילו החלפות נעשו עם Zerion. אם ההחלפה לא יכולה להסתיים, רשת ההחלפה מחזירה את הכסף לכתובת שממנה בוצע התשלום, פחות עמלת הרשת שלה. רשת ההחלפה השהתה בעבר החלפות ואיבדה כספים; כדאי להחליף רק סכום שאפשר להרשות לעצמך לחכות לו.</string>
 	<string name="eth_swap_enable">קראתי את זה. הפעלת החלפות.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">יש להזין כתובת צומת תקינה.</string>
 	<string name="eth_swap_saved">הגדרות ההחלפה נשמרו.</string>
 	<string name="eth_swap_review_title">בדיקת ההחלפה</string>
-	<string name="eth_swap_review_expected">צפוי להתקבל</string>
-	<string name="eth_swap_review_minimum">מינימום אחרי סבילות המחיר</string>
 	<string name="eth_swap_review_fee_liquidity">עמלת נזילות</string>
 	<string name="eth_swap_review_fee_outbound">עמלת תשלום יוצא</string>
 	<string name="eth_swap_review_fee_zerion">עמלת Zerion</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">תקרת עמלת רשת, כל השלבים</string>
 	<string name="eth_swap_review_route">מסלול</string>
 	<string name="eth_swap_review_route_pools">המאגרים %1$s ו-%2$s ברשת ההחלפה</string>
-	<string name="eth_swap_review_time">זמן משוער</string>
 	<string name="eth_swap_review_expiry">המחיר בתוקף עד</string>
 	<string name="eth_swap_review_countdown">הבדיקה הזו תיסגר בעוד %1$s.</string>
 	<string name="eth_swap_review_to_address">כתובת הקבלה</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">המחיר פג לפני שאישרת. יש לקבל מחיר חדש.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">החלפה</string>
-	<string name="eth_swap_result_track">אפשר לעקוב אחריה תחת החלפות בתפריט הארנק.</string>
 	<string name="eth_swap_stage_prepared">בהכנה</string>
 	<string name="eth_swap_stage_not_sent">לא נשלח</string>
 	<string name="eth_swap_stage_sent">ההפקדה נשלחה</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s בתעריף %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">ההפקדה משלמת לפחות את תעריף העמלה שרשת ההחלפה דורשת. אי אפשר להאיץ או להחליף אותה בהמשך, ולכן היא יכולה להגיע רק לכתובת ההפקדה הזו.</string>
 	<string name="eth_swap_bitcoin_password">יש להזין את הסיסמה של ארנק ה-Bitcoin הזה כדי ליצור כתובת חדשה שתקבל את ההחלפה.</string>
-	<string name="eth_swap_bitcoin_sent">הפקדת ההחלפה נשלחה. אפשר לעקוב אחריה תחת החלפות בארנק ה-Ethereum המקבל.</string>
 	<string name="eth_delete_hidden_unknown">ייתכן שבטוקן מוסתר עדיין יש כספים. לא ניתן היה לבדוק את היתרה שלו.</string>
 	<string name="eth_tokens_manage">ניהול טוקנים</string>
 	<string name="eth_tokens_intro">טוקן מוסתר לא מוצג, לא נספר ולא מוצע בארנק הזה, והיתרה והתשלומים הנכנסים שלו לא נבדקים. התשלומים שלו שעדיין לא בבלוק וההחלפות שלו ממשיכים להיות במעקב, והתשלומים הקודמים שלו נשארים בהיסטוריה.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">סינון לפי שם או רשת</string>
 	<string name="eth_swap_asset_none">אין נכס תואם.</string>
 	<string name="eth_swap_assets_loading">קוראים את רשימת הנכסים משני מקורות.</string>
-	<string name="eth_swap_assets_ready">נכסים שאפשר לקבל: %1$d</string>
-	<string name="eth_swap_assets_failed">לא ניתן היה לקרוא את רשימת הנכסים. יש לסגור את המסך הזה ולפתוח אותו שוב כדי לנסות פעם נוספת.</string>
 	<string name="eth_swap_where_outside">כתובת אחרת</string>
 	<string name="eth_swap_no_wallet_shows">אף ארנק כאן לא מציג את הטוקן הזה. יש להפעיל אותו בארנק, או להשתמש בכתובת אחרת.</string>
 	<string name="eth_swap_address_hint">כתובת קבלה ברשת %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion לא יכול לבדוק מי מחזיק בכתובת הזו. תשלום שנשלח אליה לא ניתן להחזיר.</string>
 	<string name="eth_swap_scan_not_address">הקוד הזה לא מכיל כתובת %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">הקוד הזה מבקש ממו או תג. החלפה לא יכולה להוסיף אותם, ולכן שום דבר לא מולא.</string>
-	<string name="eth_swap_kept_in_wallet">מופיעה תחת החלפות בארנק: %1$s</string>
 	<string name="eth_swap_choose_keeper">באיזה ארנק להציג את ההחלפה הזו?</string>
 	<string name="eth_swap_review_to_outside">כתובת הקבלה, שהוזנה על ידך</string>
 	<string name="eth_swap_review_outside_warning">הכתובת הזו הוזנה על ידך, ו-Zerion לא יכול לבדוק מי מחזיק במפתחות שלה. אחרי שההחלפה משולמת אליה, אי אפשר להחזיר את הכספים. יש להשתמש בכתובת של ארנק שהמפתחות שלו בידיך. ייתכן שכתובות הפקדה של בורסות וכתובות שדורשות ממו או תג לא יזוכו.</string>
 	<string name="eth_swap_review_route_pool">המאגר %1$s ברשת ההחלפה</string>
 	<string name="eth_swap_stage_paid_out">נשלח על ידי רשת ההחלפה</string>
 	<string name="eth_swap_error_destination_network">הכתובת הזו שייכת לרשת ההחלפה. יש להשתמש בכתובת של ארנק שהמפתחות שלו בידיך.</string>
-	<string name="eth_swap_bitcoin_sent_kept">הפקדת ההחלפה נשלחה. אפשר לעקוב אחריה תחת החלפות בארנק ה-Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">הוראת ההחלפה ארוכה מדי עבור הנכס והכתובת האלה. דבר לא נשלח. החלפה מ-Bitcoin מכילה לכל היותר 80 תווים, ולכן ייתכן שכתובת קצרה יותר של אותו ארנק תתאים.</string>
 	<string name="eth_swap_error_refused">רשת ההחלפה דחתה את הבקשה הזו. דבר לא נשלח.</string>
 	<string name="eth_swap_error_destination_contract">הכתובת הזו היא חוזה חכם, לא ארנק. ייתכן שרשת ההחלפה לא תזכה תשלום שנשלח אליה. יש להשתמש בכתובת של ארנק שהמפתחות שלו בידיך.</string>
 	<string name="eth_swap_review_contract_note">Zerion לא הצליח לבדוק אם הכתובת הזו היא חוזה חכם. ייתכן שתשלום לכתובת של חוזה חכם לא יזוכה.</string>
 	<string name="eth_swap_review_fee_none">אין בהחלפה הזו</string>
-	<string name="eth_swap_need_ethereum_wallet">החלפה מ-Bitcoin מופיעה תחת החלפות בארנק Ethereum, ואין כאן ארנק כזה פתוח. יש להוסיף ארנק Ethereum, או לפתוח את ארנקי ה-Ethereum אם הם נעולים, ואז לחזור כדי להחליף.</string>
 	<string name="eth_swap_paste_not_address">הטקסט שהועתק לא מכיל כתובת %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">הטקסט שהועתק מבקש ממו או תג. החלפה לא יכולה להוסיף אותם, ולכן שום דבר לא מולא.</string>
 	<string name="eth_swf_options">אפשרויות החלפה</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">בחירת נמען</string>
 	<string name="eth_swf_to_wallet">אל הארנק: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">פתיחת ארנקי ה-Bitcoin שלי</string>
-	<string name="eth_swf_tolerance_line">סבילות מחיר: %1$s</string>
 	<string name="eth_swf_review">בדיקת ההחלפה</string>
 	<string name="eth_swf_wallets_pin">PIN של ארנקי %1$s</string>
 	<string name="eth_swf_wallets_password">סיסמת ארנקי %1$s</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">סיסמה שגויה של הארנק %1$s.</string>
 	<string name="eth_swf_amount_paid">הסכום ששולם</string>
 	<string name="eth_swf_amount">סכום</string>
-	<string name="eth_swf_pays_out">משולם בנכס</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">מילוי %1$d%% ממה שאפשר להוציא</string>
 	<string name="amt_max_desc">מילוי הסכום המקסימלי שאפשר לשלוח</string>
 	<string name="amt_switch">מעבר בין %1$s ל-%2$s</string>
 	<string name="amt_max_checking">קוראים את עמלת הרשת עבור מקסימום.</string>
 	<string name="amt_max_failed">מקסימום אינו זמין כרגע. %1$s</string>
-	<string name="amt_review_about">בערך %1$s, לפי הסכום שהוקלד</string>
-	<string name="amt_unit_price">מחיר: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">החלפת יחידת הסכום</string>
 </resources>

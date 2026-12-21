@@ -70,6 +70,42 @@ public class EthPriceTest {
 	}
 
 	@Test
+	public void usdcIsPricedThroughItsOwnPairs() {
+		Map<String, String> answers = new HashMap<>();
+		answers.put(EthPrice.BASE_URL + "USDCUSD", ticker("USDCUSD", "0.9999"));
+		answers.put(EthPrice.BASE_URL + "USDCEUR", ticker("USDCEUR", "0.92"));
+		answers.put(EthPrice.BASE_URL + "USDTUSD", ticker("USDTZUSD", "0.5"));
+		List<String> asked = new ArrayList<>();
+		EthPrice.Rates r = EthPrice.fetch(url -> {
+			asked.add(url);
+			return answers.get(url);
+		}, Arrays.asList(WalletBalanceCache.Asset.USDC));
+		assertNotNull(r);
+		assertEquals(Arrays.asList(EthPrice.BASE_URL + "USDCUSD",
+				EthPrice.BASE_URL + "USDCEUR"), asked);
+		assertEquals(new BigDecimal("0.9999"),
+				r.get(WalletBalanceCache.Asset.USDC, "USD"));
+		assertEquals(new BigDecimal("0.92"),
+				r.get(WalletBalanceCache.Asset.USDC, "EUR"));
+		assertNull(r.get(WalletBalanceCache.Asset.USDT, "USD"));
+		assertEquals(new BigDecimal("12.34"), r.fiatValue(
+				WalletBalanceCache.Asset.USDC, BigInteger.valueOf(12_345_678),
+				"USD"));
+		assertEquals(r.serialize(),
+				EthPrice.Rates.parse(r.serialize()).serialize());
+		assertNotNull(EthPrice.Rates.parse(r.serialize()).get(
+				WalletBalanceCache.Asset.USDC, "EUR"));
+
+		answers.put(EthPrice.BASE_URL + "USDCUSD", ticker("USDCUSD", "40"));
+		EthPrice.Rates off = EthPrice.fetch(answers::get,
+				Arrays.asList(WalletBalanceCache.Asset.USDC));
+		assertNotNull(off);
+		assertNull(off.get(WalletBalanceCache.Asset.USDC, "USD"));
+		assertNull(EthPrice.Rates.parse("USDC:USD:0.001").get(
+				WalletBalanceCache.Asset.USDC, "USD"));
+	}
+
+	@Test
 	public void cachedRatesIgnoreJunk() {
 		EthPrice.Rates r = EthPrice.Rates.parse(
 				"ETH:USD:2500;XYZ:USD:1;DAI:GBP:1;USDT:EUR:abc;DAI:USD:0.001");

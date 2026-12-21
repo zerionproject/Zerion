@@ -3501,7 +3501,6 @@
 	<string name="wtx_fee_unknown">Məlum deyil</string>
 	<string name="wtx_fee_up_to">Ən çox %1$s</string>
 	<string name="wtx_fee_none">Komissiya ödənilməyib</string>
-	<string name="wtx_txid_plain_eth">Birbaşa ETH qəbulunda şəbəkə bunu göstərmir</string>
 	<string name="wtx_txid_n">Əməliyyat ID-si %1$d / %2$d</string>
 	<string name="wtx_block_range">%1$s ilə %2$s arası</string>
 	<string name="wtx_total_two">%1$s və %2$s</string>

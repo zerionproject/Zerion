@@ -3553,7 +3553,6 @@
 	<string name="wtx_fee_unknown">Ez da ezagutzen</string>
 	<string name="wtx_fee_up_to">Gehienez %1$s</string>
 	<string name="wtx_fee_none">Ez da komisiorik ordaindu</string>
-	<string name="wtx_txid_plain_eth">Sareak ez du adierazten ETH soila jasotzean</string>
 	<string name="wtx_txid_n">Transakzioaren IDa (%1$d/%2$d)</string>
 	<string name="wtx_block_range">%1$s eta %2$s artean</string>
 	<string name="wtx_total_two">%1$s eta %2$s</string>

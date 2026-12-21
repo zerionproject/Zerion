@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
+import com.professor.zerion.android.vault.wallet.FiatText;
 import com.professor.zerion.android.vault.wallet.xmr.MoneroUri;
 import com.professor.zerion.android.vault.wallet.xmr.XmrError;
 import com.professor.zerion.android.vault.wallet.xmr.XmrPrice;
@@ -25,6 +26,7 @@ import java.math.BigInteger;
 final class XmrSendAmount {
 
 	static final int DECIMALS = 12;
+	static final int SHOWN_DECIMALS = 8;
 	static final String SYMBOL = "XMR";
 
 	interface Source {
@@ -133,8 +135,10 @@ final class XmrSendAmount {
 		}
 		BigDecimal p = price();
 		if (p == null) return -1;
-		BigInteger v = AmountRow.coinFromFiat(t, p, DECIMALS);
-		if (v == null || v.bitLength() > 62) return -1;
+		BigInteger exact = AmountRow.coinFromFiat(t, p, DECIMALS);
+		if (exact == null) return -1;
+		BigInteger v = AmountRow.roundDown(exact, DECIMALS, SHOWN_DECIMALS);
+		if (v.signum() <= 0 || v.bitLength() > 62) return -1;
 		return v.longValue();
 	}
 
@@ -219,16 +223,13 @@ final class XmrSendAmount {
 		if (p == null) {
 			row.other(null);
 		} else if (fiat) {
-			row.other("≈ " + coinText(shown) + " " + SYMBOL);
+			row.other(FiatText.ABOUT + coinText(shown) + " " + SYMBOL);
 		} else {
-			row.other("≈ " + com.professor.zerion.android.vault.wallet.btc
-					.BtcAmountText.symbolFor(currency) + AmountRow.fiatOf(
-					BigInteger.valueOf(shown), DECIMALS, p).toPlainString()
-					+ "  " + currency);
+			row.other(FiatText.about(AmountRow.fiatOf(
+					BigInteger.valueOf(shown), DECIMALS, p), currency));
 		}
 		row.percentsEnabled(source.unlocked() > 0);
 		row.maxState(true, all);
-		layout.setHelperText(all ? ctx.getString(R.string.xr_send_max_helper)
-				: null);
+		row.note(all ? ctx.getString(R.string.xr_send_max_helper) : null);
 	}
 }

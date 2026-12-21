@@ -3644,7 +3644,6 @@ copies des messages que vous envoyez.
 	<string name="wtx_fee_unknown">Non connus</string>
 	<string name="wtx_fee_up_to">Jusqu\'à %1$s</string>
 	<string name="wtx_fee_none">Aucuns frais payés</string>
-	<string name="wtx_txid_plain_eth">Non indiqué par le réseau pour les réceptions simples d\'ETH</string>
 	<string name="wtx_txid_n">ID de transaction %1$d sur %2$d</string>
 	<string name="wtx_block_range">%1$s à %2$s</string>
 	<string name="wtx_total_two">%1$s et %2$s</string>

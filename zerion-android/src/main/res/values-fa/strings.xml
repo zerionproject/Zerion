@@ -3573,7 +3573,6 @@
 	<string name="wtx_fee_unknown">معلوم نیست</string>
 	<string name="wtx_fee_up_to">حداکثر %1$s</string>
 	<string name="wtx_fee_none">کارمزدی پرداخت نشد</string>
-	<string name="wtx_txid_plain_eth">شبکه برای دریافت‌های ساده ETH آن را نشان نمی‌دهد</string>
 	<string name="wtx_txid_n">شناسه تراکنش %1$d از %2$d</string>
 	<string name="wtx_block_range">%1$s تا %2$s</string>
 	<string name="wtx_total_two">%1$s و %2$s</string>

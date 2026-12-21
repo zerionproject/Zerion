@@ -1,8 +1,8 @@
 # Ethereum (ETH) Wallet and THORChain Swap Architecture
 
 Architecture of the Ethereum wallet in the Zerion vault (ETH and the ERC-20
-tokens DAI and USDT) and of swaps through THORChain from them and from the
-user's own Bitcoin wallets to every asset the swap network offers, as of the 3.0.20 branch. Every statement is taken from the code; features that are absent
+tokens DAI, USDT and USDC) and of swaps through THORChain from ETH, DAI,
+USDT and USDC and from the user's own Bitcoin wallets to every asset the swap network offers, as of the 3.0.20 branch. Every statement is taken from the code; features that are absent
 or switched off are named as such. Shared ZVault behavior (identity, password
 layering, storage and crash safety, locking, network privacy, recovery,
 release) lives in `WALLET_ARCHITECTURE.md`; the rules that gate changes are in
@@ -159,9 +159,10 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   last known good value marked as not confirmed (`EthCrossCheck.Kept`).
   The two sources are asked at the same time (`EthTogether`), each still over
   its own circuit, and every answer is parsed alone by the same strict reader:
-  there is no JSON-RPC batch. A balance read groups its questions, at most 3
-  at a time (`EthChainSource.readAll`), all pinned to the one head read for
-  that cycle.
+  there is no JSON-RPC batch. A balance read groups its questions, at most 4
+  at a time (`EthTogether.MAX_QUESTIONS`, `EthChainSource.readAll`), all
+  pinned to the one head read for that cycle. Four is ETH and the three
+  tokens, so the balances of one refresh are asked in one step.
 - **Refresh cycle** (`EthWalletManager.pollOnce`). Opening the wallet screen
   starts a cycle at once, and so does coming back to it when the last
   successful read is older than 30 s; while the screen is open a cycle runs
@@ -169,12 +170,15 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   the head, then ETH and every shown token together) and publishes them, and
   only then tracks pending transactions, scans the history and fetches prices,
   reusing the head it already read. With nothing to track the tracker asks
-  nothing. Counted per source for ETH, DAI and USDT: the first verified
-  balance of a session takes 11 requests in 5 steps (before: 17, one after
-  the other, after 11 more for the history), a later one 4 requests in 2
-  steps, a whole later cycle 8 requests (before: 15), one of them the ETH
-  balance at the new final block, which is not asked while the head has not
-  moved. A wallet whose history has no token reference yet reads each
+  nothing. Counted per source with ETH, DAI, USDT and USDC shown: the first
+  verified balance of a session takes 15 requests in 6 steps, a later one 5
+  requests in 2 steps, a whole first cycle 22 requests and a whole later
+  cycle 9, one of them the ETH balance at the new final block, which is not
+  asked while the head has not moved. Each shown token costs 3 requests for
+  its check in the first read and 1 request in every balance read; a hidden
+  token costs none. (With two tokens the same counts were 11, 4, 17 and 8;
+  before the questions were grouped a first read took 17 requests one after
+  the other and a later cycle 15.) A wallet whose history has no token reference yet reads each
   token's balance once more in its first cycle, at the last scanned block
   or, while the scan is more than 64 blocks behind, at the block 12 below
   the head. Every start, stop and return gives
@@ -193,7 +197,9 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   their own isolation tag, are used for display and the fee warning only, are
   checked for plausibility (ETH between 1 and 1,000,000, stablecoins between
   0.01 and 10), are fetched every 10 minutes plus jitter and count as fresh for
-  one hour.
+  one hour. One pair is asked per asset and currency (the asset's symbol
+  followed by `USD` or `EUR`), for ETH and every token of the table, shown or
+  hidden: 8 requests per fetch with DAI, USDT and USDC.
 - **Fiat values.** Each asset row shows its balance's value in USD, or in EUR
   when EUR is chosen in the Bitcoin wallet settings, behind the same show or
   hide switch as Bitcoin (shown by default). Without a fresh price the value
@@ -202,6 +208,44 @@ and the number of elements is capped (20,000, or 200,000 for logs).
   whole wallet is shown as last known or one row is carried as not confirmed,
   is valued with the stored price only when that price is at most 24 hours
   old (`RATES_LAST_KNOWN_MS`); with an older price it shows no value.
+- **One format for currency values** (`FiatText`). Every currency value in
+  the Bitcoin, Monero and Ethereum wallets and on the vault home is written
+  by one helper: the number in the user's locale with grouping and exactly
+  two decimals, a space, then the currency code, for example `1,538.17 USD`.
+  No currency symbol is used. The value is cut after the second decimal and
+  never rounded up. A value worked out from a price starts with the about
+  sign (`≈ 1,538.17 USD`); the vault home row keeps its word "About".
+  Coin amounts keep the dot as decimal sign in every locale. The swap flow
+  (form, preview, review, details, result, history) writes every currency
+  value through the same helper and holds no currency format of its own.
+- **Amount row** (`AmountRow`, `amt_row`). The Ethereum, Bitcoin and Monero
+  send forms and the pay card of the swap form share one row under the
+  amount field. Its first line is the value in the other unit, with the
+  button that switches the typed unit at the end of that line; below it come
+  the available amount, the 25, 50, 75 percent and Max buttons and a note
+  line. The row finds the amount field that precedes it in the same parent
+  and gives the value, available and note lines the start inset of the typed
+  text, so the value sits directly under the typed amount on the same edge,
+  also right to left. A screen hosts the row by including `amt_row` after the
+  amount field inside the same vertical container; nothing else is needed.
+  While no price is known the value line and the switch are invisible and
+  keep their space, so nothing moves when the price arrives, and no `0.00`
+  is shown. With a price and an empty field the line reads `≈ 0.00` and the
+  code. A typed coin amount shows its currency value; a typed currency
+  amount shows the coin amount, cut to at most 8 decimals (6 for USDT), and
+  exactly that coin amount is sent. The text fields no longer reserve a
+  helper line; the Bitcoin and Monero "send everything" text uses the note
+  line of the row.
+- **Review and sent screen.** When a price was known on the Ethereum send
+  form, the review shows the coin amount with the same currency line under
+  it (the typed currency amount, or the value of the typed coin amount), and
+  the sent screen shows that line under its Amount row. The line is kept in
+  the wallet screen only, from the form to the result of that one plan, and
+  is dropped when the screen closes. The Bitcoin and Monero review and sent
+  screens show the same line under the coin amount, written by the same
+  helper, when the currency display is on and a price is known at review.
+  It is worked out once per review, kept in memory with that review only,
+  shown again on the sent screen of that send and forgotten with it.
 - **Last known balances.** Every successful read stores the verified amount,
   its block and its time per asset in the wallet's history secret (`L` lines
   in `ETHH`). When the wallet is opened these are shown at once as last
@@ -261,7 +305,7 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   match a different address from the wallet's journal or history needs the
   last 8 characters retyped (`EthPoisonGuard`, warning `LOOKALIKE_CONFIRMED`).
   A destination with code needs a confirmation (`CONTRACT_DESTINATION`). USDT
-  goes through `UsdtGuard` (below). The transaction is simulated on both
+  and USDC go through `EthTokenGuard` (below). The transaction is simulated on both
   sources; a revert on either refuses it. The balance check subtracts the value
   and fee cap of every unmined transaction and pending token amounts.
 - **Plan** (`EthSendPlan`). One plan holds at most 4 consecutive-nonce steps
@@ -329,8 +373,14 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
 
 - **Pinned tokens** (`EthTokens`): DAI `0x6B175474E89094C44Da98b954EedeAC495271d0F`
   (18 decimals), USDT `0xdAC17F958D2ee523a2206206994597C13D831ec7` (6
-  decimals) and USDC `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6 decimals,
-  pinned but disabled). There is no way to add a token. Before use, each token
+  decimals) and USDC `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6
+  decimals). All three are full wallet tokens: balance, receive, history,
+  send, Manage tokens and the vault home row come from this one table, so a
+  screen never lists tokens by hand, with one exception: the asset buttons of
+  the send form. The swap assets take their tokens from the same table
+  (`ThorAsset` is built from the `EthTokens` entries), so the pool name of a
+  token cannot drift from its pinned contract.
+  There is no way to add a token. Before use, each token
   is verified once per wallet object through the cross-check: the contract has
   code and `decimals()` and `symbol()` return the pinned values; a mismatch or
   a disagreement marks the token unavailable for the session, while sources
@@ -342,11 +392,39 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
 - **ERC-20 calls** (`Erc20Calls`). The function selectors are pinned and
   checked when the class loads. Approvals are exact: 0 or the exact amount,
   never unlimited.
-- **USDT** (`UsdtGuard`). Before a USDT transfer or deposit the contract is
-  read: deprecated or upgraded means an app update is needed, a nonzero fee
-  rate or maximum fee is refused, a paused contract is refused, and a sender or
-  counterparty on the issuer's block list is refused. Any read error refuses.
-  An existing nonzero USDT allowance is reset to 0 before a new one is set.
+- **Tokens an issuer controls** (`EthTokenGuard`). USDT and USDC can be
+  paused by their issuer, and the issuer can block single addresses. Each such
+  token has a fixed set of rules (`EthTokenGuard.rules`), and the class does
+  not load when a token marked as issuer controlled (`issuerControls`) has no
+  rules or a token with rules is not marked. Before a transfer, a router
+  deposit, and a speed up of either, the contract is read through the
+  cross-check, so both sources must give the same answer:
+  - USDT: deprecated or upgraded means an app update is needed
+    (`deprecated()`, `upgradedAddress()`), a nonzero fee rate or maximum fee
+    is refused (`basisPointsRate()`, `maximumFee()`), a paused contract is
+    refused (`paused()`), and a sender or counterparty on the issuer's block
+    list is refused (`isBlackListed(address)`).
+  - USDC: a paused contract is refused (`paused()`), and a sender or
+    counterparty on the issuer's blacklist is refused
+    (`isBlacklisted(address)`, a different function from the USDT one, with
+    its own pinned selector). USDC is an upgradeable proxy: if a new
+    implementation no longer answers these two questions, the calls fail and
+    USDC cannot be sent until the app is updated.
+
+  The counterparty is the recipient of a transfer and the router of a deposit.
+  An answer that is not exactly 0 or 1, a read error, sources that disagree
+  and sources out of reach all refuse the send. The user sees which token is
+  paused or which token froze an address; anything else shows the general
+  "token unavailable" text. DAI has no rules and is asked nothing. A cancel
+  moves no tokens and is not checked.
+  An existing nonzero USDT allowance is reset to 0 before a new one is set
+  (`resetApprovalFirst`), because the USDT contract refuses to change a
+  nonzero allowance. DAI and USDC accept the change, so they get one approval
+  for the exact amount.
+  A swap that pays USDC goes through `EthWallet.prepareRouterDeposit` with
+  the USDC token like the other tokens: it refuses a hidden token, applies
+  the rules above with the router as counterparty, reads the allowance
+  through both sources and plans one exact approval followed by the deposit.
 - **History** (`EthHistoryScanner`, `EthHistory`). Outgoing rows come from the
   journal. Token transfers in and out are read as `Transfer` logs of the
   verified tokens from the start block up to 12 blocks below the head, in
@@ -450,12 +528,112 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   reference moves to the verified balance at the scanned block and no plain
   row is stored. A wallet created in the app starts from a zero reference,
   so what arrived before its first read is listed too.
+- **Incoming plain ETH with its transaction** (`EthReceipts`,
+  `EthCrossCheck.blockMoves`, `EthWallet.resolveReceipts`). A balance
+  increase alone names no sender and no transaction. Where the app was
+  refreshing while the ETH arrived, it looks the transaction up and shows
+  the receipt as a row of its own with sender, transaction ID, block and
+  date. This is for display only: the balance always comes from the
+  cross-checked balance read, the balance change logic above still runs
+  unchanged and is the fallback, and no row is ever counted into a balance.
+  - **Window.** When two verified ETH readings that follow each other
+    differ and lie 1 to 16 blocks apart (`MAX_WINDOW_BLOCKS`), the two
+    blocks and the two amounts are kept as a window (`W` line in `ETHH`).
+    Readings further apart are never looked into. At most 8 windows are
+    kept (`MAX_WINDOWS`); windows never overlap.
+  - **What is read.** After the balances, the pending tracker and the
+    history scan of a cycle are done and published, each block of an open
+    window is read whole with its transactions
+    (`eth_getBlockByNumber(n, true)`, about 0.5 MB each) from one source:
+    the first of the pair, and the second only when the first gives no
+    usable answer. The request names the block and nothing else, so it
+    does not carry the wallet's address. A failed block read is not held
+    against the source for the other reads. The answer is limited to 4 MiB
+    and 10,000 transactions, and every transaction in it must name the
+    number and hash of that block, otherwise the block is not used. From
+    the block the wallet takes the transactions whose `to` is its address
+    with a value of at least 0.0001 ETH (`FLOOR`; smaller receipts are not
+    looked up and never get a sender, so dust sent from a lookalike address
+    cannot put that address into the list), and the hashes of the
+    transactions its own address sent. A block with more than 8 such
+    receipts is not used.
+  - **Confirmation by both sources.** Each receipt is then asked by hash
+    on every source of the pair (`eth_getTransactionByHash`): block number,
+    block hash, sender, recipient and value must be the same on both and
+    equal to what the block said. Then the existing cross-checked receipt
+    call must give the same receipt on both, in that block, from that
+    sender to the wallet's address. A receipt with status 0 is left out.
+    Anything that does not agree means no row is named from that window in
+    this cycle. With an own node that is trusted alone, that node answers
+    alone, as for every other read.
+  - **What the sources learn.** The block request tells one source which
+    blocks the app looks at, not which address or transaction. The by-hash
+    requests name one transaction to both sources. They use the wallet's
+    read streams, on which the same sources already see the address in
+    every balance read; no new host and no new stream is used.
+  - **The rule.** The increase of a window is the later amount minus the
+    earlier amount plus what the wallet itself spent in those blocks
+    according to its journal (value and fee). While an own transaction is
+    unmined or has fewer than 12 confirmations the window waits. If the
+    confirmed receipts add up to exactly the increase, they replace the
+    balance change row. If they add up to less, they are listed and one
+    balance change row stays for the rest (ETH that arrived through a
+    contract). If they add up to more, nothing is named and the balance
+    change row stays as it is. The same holds when the window contains a
+    transaction sent by the wallet's address that the journal does not
+    know (the phrase is in use elsewhere): what it spent is not known, so
+    nothing is named. A transaction from the wallet's address to itself is
+    never taken as a receipt; made elsewhere, it also falls under that
+    rule. An own cancellation (value 0 to the own address) is in the
+    journal and is not a receipt.
+  - **Cost.** Per refresh cycle at most 4 block reads
+    (`BLOCKS_PER_CYCLE`) and 8 receipt reads that settle a named row
+    (`CONFIRMS_PER_CYCLE`), no new step after 20 s, and the work stops at
+    the first failure and goes on in the next cycle. Blocks already read
+    are kept in memory until their window is done, so a window of 16 blocks
+    takes 4 cycles and reads each block once per session. A window whose
+    blocks cannot be read, or whose sources disagree, is given up after 6
+    failed attempts (`MAX_WINDOW_TRIES`) and stays a balance change row. A
+    source that is out of reach while a named row waits to be stored does
+    not count as an attempt, so a row that is already listed is not taken
+    back for that reason. Nothing is looked up in a cycle whose balance
+    read was not verified, so a time without connection uses up no
+    attempt. The work runs after the updating state of the cycle has ended
+    and never delays the balance or the scan; the next cycle is scheduled
+    once it has returned.
+  - **Two steps.** A named receipt is listed at once, from memory, as
+    receiving. It is stored (an `E` line of kind `NATIVE_IN` with amount,
+    sender, transaction hash and block) once its block has 12 confirmations
+    and the cross-checked receipt, read again, still says status 1 in the
+    same block. If the transaction left that block, what was read for the
+    window is forgotten and read again. Because the window itself is
+    stored, a receipt that was not yet stored is found again after a lock
+    and sign in. A stored row is never removed or changed back; each hash
+    is stored once.
+  - **No amount twice.** The amount of a named receipt is taken out of the
+    balance change row (looked up or stored) whose blocks hold it, each
+    receipt once; a balance change row with nothing left is not listed. An
+    open details screen of a balance change row moves to the one row that
+    replaced it when that row has the same amount and lies in its blocks.
+  - **Limits.** These stay balance change rows without a sender and
+    without a transaction ID: ETH that arrives through a contract (an
+    internal transfer, for example a swap payout from a router), receipts
+    below 0.0001 ETH, ETH that arrived while the app was not refreshing
+    this wallet (the two readings around it are then more than 16 blocks,
+    about 3 minutes, apart; this includes everything received before the
+    wallet was first opened), any window in which the sources disagree or
+    cannot be read 6 times, and any window with a transaction of the same
+    phrase made elsewhere. Outgoing transactions made elsewhere with the
+    same phrase are not listed.
 - **Hidden tokens** (`EthSettings.hiddenTokens`, `EthWallet.setHiddenTokens`).
   Each Ethereum wallet has its own list of hidden tokens, set under Manage
-  tokens in the wallet's settings sheet with one switch per token (today DAI
-  and USDT). ETH has no switch and cannot be hidden: `EthTokens.hideable`
+  tokens in the wallet's settings sheet with one switch per token (DAI, USDT
+  and USDC). ETH has no switch and cannot be hidden: `EthTokens.hideable`
   refuses it, and storing it is refused. A new wallet and a wallet made before
-  this list existed hide nothing. A hidden token is left out of the wallet's
+  this list existed hide nothing. The stored list names only hidden tokens,
+  so a token the list has never seen is shown: USDC appears in every wallet,
+  also in one made before USDC was a wallet token, until the user hides it,
+  and a list stored before then reads unchanged. A hidden token is left out of the wallet's
   asset list, its balance and fiat value, the vault home row and its total, the
   send form, and the swap form both as the asset paid from this wallet and as
   the asset received into it; when another wallet receives a swap, only that
@@ -507,8 +685,24 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   scan and the incoming ETH check near the head keep running during a long
   catch-up. A chunk that fails 5 times becomes a gap row, and the history
   keeps at most 1,000 rows. A stored catch-up block below the wallet's start
-  block is raised to the start block, and a `B` line for a token that is not
-  enabled (USDC) is ignored, so the history stays readable.
+  block is raised to the start block. A `B` line for a pinned token that is
+  switched off in the token table is ignored, so the history stays readable;
+  no token is switched off today.
+- **A token that became a wallet token later** (`Token.addedLater`,
+  `EthHistory.unreadFrom`; today USDC). A history written before the token
+  was read has no rows of it. When a scan starts and the history has scanned
+  blocks but knows nothing of the token (no catch-up block, no reference
+  balance, no flow and no row), the token gets a catch-up block at the
+  wallet's start block, in the existing `B` line. Its `Transfer` logs are
+  then read by the catch-up above, with the same limits, so earlier USDC
+  transfers of an existing wallet appear without a new stored format. This
+  also holds when the token is hidden at that moment: the block is kept and
+  worked off once it is shown. The mark is set once: after the catch-up the
+  token has a reference balance. If that reference could not be read in the
+  same cycle and the token still has no row, the range is read once more in
+  the next cycle; this costs requests but cannot add a row twice, because
+  the mark needs a history without rows of the token. A new wallet reads
+  USDC in the shared scan from its first cycle and is not marked.
 
 ## Transaction dates, details and the Pending group
 
@@ -547,6 +741,47 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   follows its row as the history updates and is bound again only when what
   it shows changed. It closes on its own once the wallet is no longer open,
   and so does an open sent screen.
+- **Transaction ID row** (`WalletTxRows.txid`, `WalletTxId`,
+  `WalletTxIdText`, `wtx_row_copy`). One row per ID with the label
+  "Transaction ID" (or "Transaction ID 1 of 2"), in the monospace face, left
+  to right in every layout direction. The row shows the first 8 and the last
+  6 characters with an ellipsis between them on one line. The copy button
+  always copies the full ID. A tap on the row opens the full ID over several
+  lines, where it can be selected, and another tap closes it; an opened ID
+  stays open while the screen follows its row. A view accepts an ID only in
+  the full form of its coin: `0x` and 64 lower case hex characters for
+  Ethereum, 64 lower case hex characters for Bitcoin and Monero; anything
+  else is left out and the row says the ID is not known. An Ethereum row
+  carries the hash of its own transaction: the journal hash for an own
+  payment, the hash of the log for a token transfer, the hash of the
+  confirmed transaction for a named plain ETH receipt. An incoming amount
+  that was found from a balance change has no transaction to name and says
+  "Not known, found from a balance change"; an own payment that has no hash
+  yet says "Not known yet". The swap result inflates `wtx_row_copy` itself
+  with the full ID: there the text view shows it on one line with the
+  ellipsis in the middle and opens and closes on a tap by itself. Addresses
+  use `wtx_row_address`, which keeps the full text over several lines.
+- **Row kinds** (`EthWallet.HistoryRow.kind`, `EthText.kindLabel`). An own
+  row carries the kind of its journal record. A token approval is listed as
+  "Token approval" with the approved amount and no minus sign, its Total is
+  the fee alone, and a note says it moves no coins. A deposit into a swap is
+  listed as "Swap deposit" with the amount and asset paid in. A cancellation
+  is listed as "Cancellation" with a note. The list line reads kind, a
+  middle dot, then the state. The tracker never proves the outcome of a
+  router deposit from a log, so its journal outcome stays `UNCLEAR`; because
+  a receipt with status 0 is always stored as failed, the screens treat a
+  router deposit that is in a block with that outcome as succeeded
+  (`EthText.outcome`): the pill says confirming or confirmed and the Total
+  is shown. The journal record and the tracker are unchanged, and a token
+  transfer without its `Transfer` log still says not clear.
+- **Order of the list** (`EthWallet.history`). History is ordered by block,
+  newest first, across all assets; within one block by log index, highest
+  first. An own payment that has no block (`NOT_SENT`, `DROPPED`,
+  `REPLACED`) is placed at the block that was current when it was made. That
+  block is estimated from the time of the record and the nearest known pair
+  of block and time (a kept block time, a stored last reading, or an own
+  payment that is in a block), at 12 seconds per block. Without any such
+  pair it is listed first. Nothing is stored for this.
 - **Date row.** A row in one block shows the time of that block; a looked up
   row that spans several blocks shows "No later than" the time of its last
   block. Until the block time is known, an own payment shows the time its
@@ -585,7 +820,8 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
   same screen: a badge for the outcome (sent, possibly sent, partly sent or
   not sent) in the colours of the theme, a headline, what happens next, and
   the Date, Amount, Network fee and Transaction ID rows with the recipient
-  and the Total where they are known.
+  and the Total where they are known. After an Ethereum send from the form
+  the currency line of the review is repeated under the Amount row.
 
 ## What is stored and where
 
@@ -598,7 +834,7 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
 | THORNode settings | Vault settings `eth._thor` (`on`, `a`, `b`) |
 | Fee baseline | Vault settings `eth._fee.<walletId>` |
 | Display prices | Vault settings `ethPriceRates`, `ethPriceAt` |
-| Send journal, history (with the catch-up block of each token that is behind, the last verified reading of each asset, the reference reading and the counted transfers of each token and the looked up incoming rows), swap journal | Per-wallet vault secrets `ETHJ`, `ETHH`, `SWAPJ` (`EthJournalStore`) |
+| Send journal, history (with the catch-up block of each token that is behind, the last verified reading of each asset, the reference reading and the counted transfers of each token, the looked up incoming rows, the open windows of ETH readings and the named plain ETH receipts), swap journal | Per-wallet vault secrets `ETHJ`, `ETHH`, `SWAPJ` (`EthJournalStore`) |
 | Block times of blocks with 12 confirmations | Per-wallet vault secret `ETHT` (`EthJournalStore`) |
 | Last seen balance for the vault home | `WalletBalanceCache`, only for a wallet without its own password |
 
@@ -611,12 +847,12 @@ whenever an Ethereum wallet exists, without a name, an amount or a value.
 
 ## THORChain swaps
 
-Swaps through THORChain pay from ETH, DAI or USDT in one of the user's
+Swaps through THORChain pay from ETH, DAI, USDT or USDC in one of the user's
 Ethereum wallets or from BTC in the open Bitcoin wallet. Nothing else can be
 paid from, and Monero is not part of swaps. The asset received is any asset
 both THORNodes offer (see Destinations below), and it is paid out either into
-one of the user's own wallets (ETH, DAI and USDT into an Ethereum wallet, BTC
-into a Bitcoin wallet) or to an address the user enters by hand, by paste or
+one of the user's own wallets (ETH, DAI, USDT and USDC into an Ethereum
+wallet, BTC into a Bitcoin wallet) or to an address the user enters by hand, by paste or
 by QR code. Swaps are off by default and need two THORNode endpoints of
 different operators.
 
@@ -655,7 +891,7 @@ different operators.
   phone.
 - **Zerion fee** (`ThorAffiliate`, `ThorName`). 50 basis points (0.5
   percent). The memo names the receiver by the THORName `zerionproject` on a
-  swap from ETH, DAI or USDT, and on a swap from Bitcoin when the whole memo
+  swap from ETH, DAI, USDT or USDC, and on a swap from Bitcoin when the whole memo
   with the name still fits in 80 bytes for the longest limit the app can
   write, with exactly the asset field the memo without a fee would carry
   (`ThorMemo.carries`, `LONGEST_LIMIT`). Pinned in the code: the name, its owner
@@ -682,7 +918,7 @@ different operators.
     Bitcoin recheck look the name up the same way.
   - **Fallback, never a refusal.** When the check does not pass (no answer,
     not found, the nodes differ, another owner, expiring), a swap from ETH,
-    DAI or USDT carries the pinned fallback address as before and a swap from
+    DAI, USDT or USDC carries the pinned fallback address as before and a swap from
     Bitcoin carries no fee. A swap from Bitcoin whose memo has no room for the
     name carries no fee either; nothing else is shortened to make room, so a
     token whose name would have to be cut further than in the memo without a
@@ -737,13 +973,30 @@ different operators.
   running on both nodes, and, for a token on an EVM chain, its contract is 20
   bytes of hex. `THOR.RUNE` is added when the THORChain chain itself is
   running. A pool only one node lists, a staged pool and an unknown chain are
-  left out. ETH, DAI, USDT and BTC come first, the rest by symbol; the form
-  hides the asset being paid. When the list cannot be read the form says so
-  and offers only the four assets the app holds.
-- **Naming.** An asset is shown as symbol on chain with the chain's display
-  name pinned in `SwapChain` (for example USDT on BNB Smart Chain), and a
-  token also shows its full pool identifier with the contract in the list, in
-  the form and in the review.
+  left out. Nothing that is offered is disabled or greyed out: an asset that
+  cannot be swapped to is not in the list. The form hides the asset being
+  paid. When the list cannot be read the asset picker says so and offers only
+  the four assets the app holds.
+- **Asset picker** (`eth_swap_asset_picker`, `EthSwapScreens.openPicker`,
+  `EthSwapNames.groups`). A full screen with a search field. Assets are
+  grouped under their network: Bitcoin first, Ethereum second, the other
+  networks by name; inside a network the assets the app holds come first,
+  then the native coin, then tokens by symbol. The search matches symbol,
+  network name, chain id, token standard and contract. While the offered list
+  is being read, or when it could not be read, one line at the top says so;
+  the list on screen is replaced in place when the answer arrives. The picker
+  for the asset to pay is the same screen without the search field.
+- **Naming** (`EthSwapNames`). One scheme in the whole swap flow (form,
+  picker, review, result, history): the symbol, then a tag with the network
+  name pinned in `SwapChain`, always, and a second tag with the token
+  standard only where it is well known: ERC-20 for tokens on Ethereum, BEP-20
+  on BNB Smart Chain, TRC-20 on Tron (`SwapChain.tokenStandard`). Native
+  coins and tokens on other networks carry the network tag only. Screen
+  readers hear "USDT on Ethereum, ERC-20". A token the app holds no wallet
+  for also shows its full pool identifier with the contract, in the picker,
+  on the form and in the review, because two pools can share symbol and
+  network; for DAI, USDT and USDC on Ethereum the identifier is on the
+  details screen of the review.
 - **Address checks** (`SwapAddress.check`). Run locally before any network
   request and again inside `ThorMemo.build`. The text is trimmed and must be
   ASCII letters and digits (Bitcoin Cash may carry its prefix).
@@ -820,19 +1073,58 @@ different operators.
   scanned code. Clipboard text of more than 1,024 characters is refused and
   never cut. The clipboard is read only when the user taps Paste.
 - **The form** (`eth_swap_form`, `EthSwapScreens.openForm`,
-  `openBitcoinForm`). Two cards. The pay card holds the amount, a pill with
-  the asset to pay (a choice among the assets the wallet shows; fixed to BTC
-  from a Bitcoin wallet), the value of the amount when the wallet already
-  holds a price, the available amount and the name of the paying wallet. "Max"
-  is offered for DAI and USDT only, where the largest amount is the whole
-  balance; for ETH and BTC it depends on a fee the form does not know. The
-  receive card holds the asset to receive with its pill, which opens the
-  offered list, and the recipient. Price tolerance and the text about swaps
-  sit on a small options screen. One button, "Review swap", opens the review
-  and is enabled once an amount and a recipient are set. The form hands the
-  service the same request as before for the same inputs and shows no
-  estimate of the amount to receive: the review is the first place that
-  shows amounts from the swap network.
+  `openBitcoinForm`). A top bar (close, title, a clock that opens the swap
+  history, options) and two cards. The pay card holds a pill with the asset
+  to pay (a choice among the assets the wallet shows; fixed to BTC from a
+  Bitcoin wallet), the amount, then the shared amount row (`amt_row`,
+  `AmountRow`, described above) exactly as the send forms host it: the value
+  of the amount directly under the typed amount with the unit switch at the
+  end of that value line, the available amount, the percent chips and the
+  note line; the name of the paying wallet closes the card. "Max" is offered
+  for DAI, USDT and USDC only, where the largest amount is the whole balance; for
+  ETH and BTC it depends on a fee the form does not know. The receive card
+  mirrors that geometry: the pill of the asset to receive, which opens the
+  asset picker, the amount the price preview expects (below) in the same
+  type as the amount paid, a value line of the same height directly under
+  it, and the recipient. Both amounts and both values start at the same edge
+  of their card. An amount that is too long for its line is drawn in a
+  smaller size, down to half (`EthSwapScreens.Fit`); the amount to receive
+  is then cut in the middle. The title in the top bar shrinks the same way.
+  Under the cards there is one rate line and one
+  time line, and nothing else. Price tolerance and the text about swaps sit
+  on the options screen. The one button at the bottom says "Review swap"
+  when the form is complete; otherwise it is disabled and names what is
+  missing (`EthSwapScreens.missing`): "Enter an amount", "Not enough ETH"
+  (the symbol paid) when the amount is above a balance the form knows,
+  "Choose a recipient", or "Enter the address". The form hands the service
+  the same request as before for the same inputs.
+- **Exchanging the two assets** (`Form.canFlip`, `Form.flip`). Between the
+  cards sits a plain arrow. In the form of an Ethereum wallet it is replaced
+  by a round button, "Switch pay and receive", while the asset to receive is
+  one this same wallet shows and can pay (ETH, DAI, USDT or USDC of the wallet
+  the form was opened from) and the asset now paid is offered as an asset to
+  receive. A tap makes the asset paid the asset to receive and the other way
+  round, sets the recipient to this wallet, which is the one recipient that
+  needs no password check, and empties the amount; nothing is converted from
+  the last preview, because that amount was an estimate and the field
+  decides exactly what is paid. A new preview is asked as soon as an amount
+  is typed. In every other case the button is absent and the plain arrow
+  shows: an asset the wallet does not show, Bitcoin or an asset of another
+  network as the asset to receive, and always in the form of a Bitcoin
+  wallet, which can pay BTC only. The button changes no check: the review,
+  the recipient check of other wallets and the hidden token rule run as
+  before on the request the form then builds.
+- **Rows that stack** (`EthSwapPairRow`). The recipient button with Paste
+  and Scan, every label and value row of the review, the details and the
+  result (`eth_sw9_row_pair`), and the two asset columns and the status line
+  of a history row are pairs that sit side by side while every text in them
+  is shown whole, and are stacked, the second under the first, as soon as
+  one would be cut, broken inside a word or pushed off the row. At the
+  largest font on a 320 dp screen the form, the review and the history
+  therefore show every amount, asset tag and button label whole; the form
+  scrolls and its button stays under the scrolling part
+  (`EthSwapLargestFontTest`). The letters in the round asset badge have a
+  size in dp, because the badge itself does not grow with the font.
 - **Where it is paid out.** "Select recipient" lists the user's wallets for
   the asset when the app holds one; the list holds only wallets that show the
   token, and the hidden token rule below is unchanged. Its last entry,
@@ -857,16 +1149,110 @@ different operators.
   Ethereum wallets or the vault lock. The service refuses an own Ethereum
   destination without such a check from the same unlock of the Ethereum
   wallets and never takes a saved address as a destination.
-- **Review.** Before the password the review shows the asset with its chain,
-  a token's full pool identifier, the whole destination address in a monospace
-  face, never shortened, and the amount to receive. For an asset the app does
-  not hold the expected and minimum amounts show 8 decimals, or the pool's
-  `decimals` when both nodes give the same value below 8; they are then
-  rounded down for display only, and the memo limit and every check keep the
-  1e8 values. For an entered address the label says so and a warning
-  states that the payout cannot be brought back, that the address should be of
-  a wallet whose keys the user holds, and that exchange deposit addresses and
-  addresses that need a memo or tag may not be credited.
+- **Review** (`eth_swap_review`, `EthSwapScreens.openReview`,
+  `openBitcoinReview`). Before the password the review shows compact rows
+  only: You pay and You receive (about), each with the asset and its tags,
+  Minimum you receive, Network fee (for Ethereum the most the transactions
+  can cost, for Bitcoin the fee of the deposit), Service fee when one
+  applies, Time when the nodes give one, and Recipient. The recipient is the
+  wallet name for one of the user's own wallets, and for an entered address
+  the whole address in a monospace face, never shortened, under a label that
+  says the user entered it. For an asset the app does not hold the expected
+  and minimum amounts show 8 decimals, or the pool's `decimals` when both
+  nodes give the same value below 8; they are then rounded down for display
+  only, and the memo limit and every check keep the 1e8 values. Warnings
+  show only when they apply, one line each: an entered address (the payout
+  cannot be brought back), an address whose contract code could not be
+  read, low liquidity, and the warnings of the send plan (a high fee, fee
+  sources that differ). The countdown and every confirmation, password and
+  retype step are unchanged.
+- **Details** (`eth_sw9_details`, `EthSwapScreens.openDetails`). One
+  "Details" button on the review opens a second screen with everything the
+  review showed before: the liquidity, outbound and Zerion fee and the total
+  in percent, the network fee per transaction and its total, the route, the
+  expiry, the receiving address in full (also when the review shows a wallet
+  name), a token's pool identifier, the deposit address, the router or the
+  memo of a Bitcoin deposit, the long text of each warning that applies and
+  the notes about approvals, streaming and the swap network. It blocks
+  screenshots and closes with the review.
+- **Result** (`eth_swap_result`). The title and one line about the outcome,
+  the date, the amount paid, the network fee, the transaction IDs with copy,
+  then what is received (about) with the asset and its tags and the
+  recipient address. A second button opens the swap history.
+
+### Price preview on the form (`ThorSwapService.preview`, `EthSwapPreviewer`)
+
+- **What it is.** Display only. While the user fills in the form, the
+  receive card shows the amount the swap network expects to pay out,
+  prefixed with the sign for "about", the rate line and the time line. No
+  check of the review is skipped or relaxed because of it: the review still
+  reads the state of both nodes, runs every check below and requests its own
+  quotes.
+- **Request.** `GET /thorchain/quote/swap` with `from_asset`, `to_asset`,
+  `amount`, the streaming interval and quantity the app always uses, and
+  the Zerion fee of 50 basis points (`ThorAffiliate.forSwap`): by the pinned
+  fee address for a swap from ETH, DAI, USDT or USDC, and by the name
+  `zerionproject` for a swap from Bitcoin, which is how such a swap carries
+  the fee when the name resolves and fits in the memo. The preview does not
+  look the name up; when a node refuses the request with the name, both
+  nodes are asked once more without a fee. A swap from Bitcoin that ends up
+  without a fee therefore pays out slightly more than the preview showed.
+  There is no `destination`, no tolerance and no refund address in the
+  request, so the nodes learn the asset pair and the amount typed, and
+  nothing about the recipient or the wallet. The
+  request goes to the same two THORNodes over Tor under the same isolation
+  tags as the other swap requests of that wallet (`EthTorIsolation.THOR_A`
+  and `THOR_B`), one attempt each with the short read (`readBriefly`). No
+  other host is contacted.
+- **Agreement** (`ThorPreview.agreed`). Both nodes must answer and their
+  expected amounts must lie within 150 basis points of each other, the same
+  bound the review uses (`ThorCrossCheck.AGREEMENT_BPS`); the lower amount
+  is shown with its fee total, the longer time and the higher recommended
+  minimum. One answer, a refusal or a disagreement shows no amount.
+- **When it asks** (`EthSwapPreviewer`). 700 ms after the last change of
+  amount, asset to pay or asset to receive. While the input stays the same,
+  the price is read again 30 seconds after each answer, also after a failed
+  one, so the amount on screen is at most about half a minute old when the
+  user taps "Review swap". That happens only while the form is in front: its
+  dialog is showing and its window has the focus. With the review, the asset
+  picker or any other dialog on top, with the screen off or the app in the
+  background, nothing is asked and no timer stays pending; the read that was
+  skipped is made once when the form is in front again, and the old amount
+  is hidden behind the progress wheel until the answer is there. A change
+  of the input, an empty amount, the close of the form and the lock of the
+  vault end the repeating. Only one request is on its way at a time. Each
+  request has a
+  ticket; an answer is shown only when its ticket is the one waiting and
+  its pair and amount are the ones on the form, so a late answer for an
+  earlier input is dropped. The view model runs previews on their own
+  single thread, skips a request that a newer one has replaced before it
+  starts, and posts nothing after the vault locked or the form closed
+  (`EthSwapViewModel.preview`, `dropPreviews`). A preview never shows the
+  busy state and never blocks the form.
+- **On screen.** A small progress wheel next to the amount while waiting.
+  On failure one line, "No price right now. Tap to try again.", and the form
+  stays usable: the review button does not depend on the preview. When the
+  amount is below the minimum the nodes recommend, one line says so with
+  that minimum. The value under the amount comes from a price the wallet
+  already holds for the asset received (ETH, DAI, USDT, USDC or BTC); for other
+  assets it is derived from the value paid, reduced by the share the nodes
+  report as fees, and it is left empty when the wallet holds no price for
+  the asset paid either. No price is requested for the preview.
+- **An amount under the minimum** (`ThorPreview.refusedAsTooSmall`). The
+  nodes refuse a preview of an amount below their minimum instead of
+  answering it. A refusal counts as "too small" only when its body is a
+  JSON object whose `code` is 3 and whose `message` holds the text
+  `amount less than min swap amount` or the key
+  `recommended_min_amount_in`. The minimum is read from the message only in
+  the exact form `(recommended_min_amount_in: N)` with N of 1 to 24 digits,
+  found exactly once, and only when N is above the amount asked; anything
+  else leaves the minimum unknown. Both nodes must refuse this way: one
+  such refusal next to an answer or to another refusal is a disagreement
+  and shows the general failure line. With a minimum from both nodes the
+  receive card says "Below the swap minimum of about X" with the higher of
+  the two; when either is unknown it says "Amount too small". The number is
+  shown and nothing else: it enters no request and no check. The review
+  treats the same refusal as a refusal, as before.
 
 ### Checks before review (`ThorCrossCheck`, `ThorRouter`)
 
@@ -1074,25 +1460,121 @@ the user's own wallets is written in format 1, byte for byte as before. As
 soon as one record pays to an entered address or an asset the app does not
 hold, the journal is written in format 2, which stores the full pool name of
 the asset to receive and an empty target wallet id for an entered address;
-both formats are read. For a swap to an entered address `COMPLETED` is shown
+both formats are read. Format 3 is format 2 with one more text field at the
+end of every record, the amount paid out (digits, or empty when unknown). A
+journal is written in format 3 only while at least one of its records holds
+such an amount; without one its bytes are those of format 1 or 2 as before.
+All three formats are read, a paid-out amount on a record that is not
+`COMPLETED` is refused as unreadable, and a build without format 3 cannot
+read a journal that holds one. **USDC in the journal.** The asset paid is
+stored by its name, so a record that pays USDC is written with the name
+`USDC`; format 1 also stores the asset received by name. Formats 2 and 3
+store the asset received by its pool name, and a build from before USDC was
+a swap asset of the app stored a swap to USDC on Ethereum there as an asset
+the app does not hold, with its amounts in the network's unit of 8 decimals.
+To keep those journals correct, formats 2 and 3 keep that unit for the
+expected, minimum and paid-out amount of a swap that receives USDC on
+Ethereum: they are multiplied by 100 when written and divided by 100,
+rounded down, when read, so the record in memory is in USDC's own unit of 6
+decimals like every other asset the app holds. Format 1 stores them in the
+own unit. A build from before this change reads a format 2 or 3 journal with
+a swap to USDC to an entered address as before; it cannot read a journal
+that names `USDC` as the asset paid, or as the asset received in format 1,
+and then reports a storage failure for the swaps of that Ethereum wallet
+(no history, no new swap, no status check) without writing anything, until
+a build with USDC reads the journal again. For a swap to an entered address `COMPLETED` is shown
 as sent out by the swap network: the app knows that the network reports the
-outbound transaction and does not claim that it arrived. Status is checked when the user taps Refresh
+outbound transaction and does not claim that it arrived. Status is checked when the user taps Check status
 in the swap history: a mined cancel or a failed deposit of an Ethereum swap
 marks the swap not sent locally; otherwise both THORNodes are asked for
 `/tx/status`, a disagreement shows `CHECKING`, and a speed-up of an Ethereum
-deposit is followed by its new hash. Swaps from Bitcoin are also updated from
+deposit is followed by its new hash. **The user's payout**
+(`ThorSwapService.payouts`). A finished swap can list several outbound
+transactions with the same `OUT:` memo: a swap that carries a service fee
+pays the fee first, in RUNE to a THORChain address with a transaction ID of
+zeros, and then the user. The status keeps every `OUT:` and `REFUND:` entry
+in the order given (at most 32, more is refused as unreadable). The user's
+payout is the entry whose one coin is the asset the swap was to receive and
+whose `to_address` is the address the swap was to pay to (compared the way
+the address check normalises it); every other entry is ignored, whatever it
+is. When the user receives RUNE, the fee payout and the user's payout have
+the same asset and the address alone decides. Both nodes must give the same
+entries in the same order (same transaction IDs, same refund marks) and the
+same entries must match on both, otherwise the swap shows `CHECKING`. A swap
+becomes `COMPLETED` only when the nodes report the outbound as signed and at
+least one entry matches; while none matches, for example when only the fee
+payout is listed, it stays `OUTBOUND`. The payout transaction ID is stored
+only when exactly one entry matches, and an ID of zeros, as a payout in RUNE
+can carry, is never stored or shown: the history then has no payout ID line.
+A refund (a `REFUND:` memo or a planned refund) is `REFUNDED` as before; it
+stores the ID of the refund transaction and no payout. **Paid-out amount**
+(`ThorSwapService.paidOut`). When a status check moves a swap to `COMPLETED`,
+the amount paid out is stored with the record if exactly one entry matches
+as described above and both nodes give the same amount for it. The amount
+must also lie between half and twice the amount expected, as a guard against
+a wrong unit. If any of this fails, for example when two entries match,
+nothing is stored and the swap is still `COMPLETED`. A payout of another
+asset or to another address is never stored, and a refund stores nothing.
+The amount is kept in the unit of the expected amount. Only open swaps are checked, so a
+record is rewritten only when its own swap is refreshed, and a swap that
+completed before this was added keeps no paid-out amount. Swaps from Bitcoin are also updated from
 the Bitcoin wallet after each of its scans while the Ethereum section is open,
 as described above; an Ethereum wallet whose journal cannot be written is
 retried on the next scan without holding up the others.
 
+**Swap history** (`EthSwapHistory`, `eth_sw9_history`). A full screen that
+blocks screenshots and closes with the wallet. It opens from the clock in the
+top bar of the swap form, from "Swap history" in the wallet settings sheet of
+an Ethereum wallet and of a Bitcoin wallet, and from the result screen of a
+swap. An Ethereum wallet lists the records of its own journal. A Bitcoin
+wallet lists the records that pay from it, collected from the journals of the
+user's Ethereum wallets (`ThorSwapService.bitcoinRecords`); that needs the
+Ethereum wallets to be open, and the screen says so when they are not. The
+history adds no record of its own; the one thing stored for it is the paid-out
+amount of a completed swap (format 3 above).
+
+Each row shows the asset paid and the asset to receive with their tags, the
+amount paid, the amount to receive, a status and the date. A completed swap
+with a stored paid-out amount shows that amount without the sign for
+"about", and its detail labels it "Paid out": it is what the swap network
+reports as sent, not a reading of the receiving address. Every other swap
+shows the expected amount with the sign for "about"; a swap that was not
+sent or was refunded shows no amount to receive. The status groups the
+stored stage and never says more than it:
+
+| Status | Stored stage |
+| --- | --- |
+| Waiting for deposit | `PREPARED`, `SENT` |
+| In progress | `OBSERVED`, `SWAPPING`, `OUTBOUND` |
+| Completed (to an entered address: sent out by the swap network) | `COMPLETED` |
+| Refunded | `REFUNDED` |
+| Failed | `NOT_SENT` |
+| Unclear | `UNCLEAR`, `CHECKING` |
+
+A tap opens the detail of one swap: what was paid and what is expected, the
+exact stage in the words used before (for example "Seen by the swap network"),
+the date, the recipient address, every deposit transaction ID and the payout
+transaction ID once the nodes report one, each with a copy button, and "Check
+status" while the swap is open. "Check status" is also in the top bar of the
+list. A refresh replaces the rows in place and updates an open detail.
+
 ### Not done yet
 
-- Status checks while the swap screen is open; status is read on Refresh only.
+- Status checks while the swap screen is open; status is read on Check status
+  only.
+- The paid-out amount of swaps that completed before it was stored.
+- The status answer of a refund and of a payout in RUNE checked against the
+  live network. The shape of a completed swap was compared with three
+  finished swaps there, one without and two with fee payouts; an answer in
+  another shape stores nothing, and a completed swap whose payout entry
+  cannot be matched to the recipient address stays "Paying out".
+- The button that exchanges the two assets for pairs that involve a second
+  wallet or Bitcoin.
 - A Zerion fee on swaps from Bitcoin whose memo has no room for the name.
 - Reading contract code on BNB Smart Chain, Avalanche and Base.
 - Maya.
-- Paying from any asset other than ETH, DAI, USDT and BTC, and Monero in any
-  direction.
+- Paying from any asset other than ETH, DAI, USDT, USDC and BTC, and Monero
+  in any direction.
 - An address book, amounts from QR codes, destination memos or tags, XRP
   X-addresses, shielded Zcash addresses and Litecoin MWEB addresses.
 - A swap from Bitcoin to an entered address when the vault holds no Ethereum

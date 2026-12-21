@@ -8,9 +8,9 @@
 		<item name="android:paddingStart">3dp</item>
 		<item name="android:paddingEnd">3dp</item>
 		<item name="autoSizeTextType">uniform</item>
-		<item name="autoSizeMinTextSize">6sp</item>
-		<item name="autoSizeMaxTextSize">11sp</item>
-		<item name="autoSizeStepGranularity">1sp</item>
+		<item name="autoSizeMinTextSize">6dp</item>
+		<item name="autoSizeMaxTextSize">11dp</item>
+		<item name="autoSizeStepGranularity">1dp</item>
 	</style>
 
 	<style name="Zerion.Swap.AssetPill" parent="">
@@ -50,6 +50,45 @@
 		<item name="android:background">@drawable/bg_circle_button</item>
 		<item name="android:padding">13dp</item>
 		<item name="android:scaleType">fitCenter</item>
+	</style>
+
+	<style name="Zerion.Swap.AssetSymbol" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:ellipsize">end</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:textAlignment">viewStart</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Title</item>
+		<item name="android:textColor">?attr/zerionColorOnSurface</item>
+	</style>
+
+	<style name="Zerion.Swap.Tags" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:lineSpacingExtra">4dp</item>
+		<item name="android:textAlignment">viewStart</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="Zerion.Swap.Status" parent="">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">@drawable/eth_sw9_bg_tag</item>
+		<item name="android:paddingStart">8dp</item>
+		<item name="android:paddingEnd">8dp</item>
+		<item name="android:paddingTop">2dp</item>
+		<item name="android:paddingBottom">2dp</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.Meta</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
+	</style>
+
+	<style name="Zerion.Swap.Line" parent="">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textAlignment">viewStart</item>
+		<item name="android:textAppearance">@style/TextAppearance.Zerion.BodySmall</item>
+		<item name="android:textColor">?attr/zerionColorOnSurfaceMuted</item>
 	</style>
 
 </resources>

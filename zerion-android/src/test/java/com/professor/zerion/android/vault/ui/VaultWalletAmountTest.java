@@ -1,6 +1,7 @@
 package com.professor.zerion.android.vault.ui;
 
 import com.professor.zerion.android.security.TestAndroidKeyStore;
+import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
 import com.professor.zerion.android.vault.wallet.btc.BtcPrice;
 
 import org.junit.Test;
@@ -58,7 +59,7 @@ public class VaultWalletAmountTest {
 	}
 
 	private String symbol(String cur) throws Exception {
-		return (String) call("symbolFor", new Class<?>[] {String.class}, cur);
+		return BtcAmountText.symbolFor(cur);
 	}
 
 	private String unit(int u) throws Exception {
@@ -90,9 +91,9 @@ public class VaultWalletAmountTest {
 	@Test
 	public void theEquivalentLineUsesTheDisplayCurrency() throws Exception {
 		rates("{\"EUR\":50000.0,\"USD\":40000.0,\"GBP\":45000.0}", "GBP");
-		assertEquals("≈ £22500.00", equiv(0, "0.5"));
-		assertEquals("≈ 0.00020000 BTC", equiv(1, "10"));
-		assertEquals("≈ 0.00025000 BTC", equiv(2, "10"));
+		assertEquals("≈ 22,500.00 GBP", equiv(0, "0.5"));
+		assertEquals("≈ 0.0002 BTC", equiv(1, "10"));
+		assertEquals("≈ 0.00025 BTC", equiv(2, "10"));
 		assertEquals("", equiv(0, " "));
 		assertEquals("", equiv(0, "x"));
 		rates(null, "EUR");

@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 शब्दों का रिकवरी वाक्यांश। ETH, DAI और USDT रखता है। Tor के ज़रिए जुड़ता है।</string>
 	<string name="eth_create_info">बनाएँ पर टैप करने के बाद रिकवरी वाक्यांश दिखाया जाता है। आपका Ethereum पता हर बार एक ही रहता है। जो भी इसे जानता है, वह इसका पूरा इतिहास और शेष राशि देख सकता है।</string>
 	<string name="eth_create_invalid">एक नाम और दो बार एक ही पासवर्ड डालें।</string>
 	<string name="eth_wallet_added">वॉलेट जोड़ा गया।</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">शेयर करें</string>
 	<string name="eth_address_copied">पता कॉपी हो गया।</string>
 	<string name="eth_same_address_note">आपका Ethereum पता हर बार एक ही रहता है। जो भी इसे जानता है, वह इसका पूरा इतिहास और शेष राशि देख सकता है।</string>
-	<string name="eth_gas_note_receive">DAI और USDT इसी पते पर आते हैं। बाद में टोकन भेजने के लिए वॉलेट को नेटवर्क फ़ीस के लिए थोड़ा ETH भी चाहिए।</string>
 	<string name="eth_send_title">भेजें</string>
 	<string name="eth_send_asset">क्या भेजना है</string>
 	<string name="eth_send_available">उपलब्ध: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">प्राप्त करने के लिए कोई दूसरी संपत्ति चुनें।</string>
 	<string name="eth_swap_settings">स्वैप सेटिंग्स</string>
-	<string name="eth_swap_history">स्वैप</string>
 	<string name="eth_swap_history_empty">अभी कोई स्वैप नहीं।</string>
 	<string name="eth_swap_refresh">स्थिति जाँचें</string>
-	<string name="eth_swap_record_line">%1$s से %2$s</string>
 	<string name="eth_swap_notice_title">स्वैप के बारे में</string>
 	<string name="eth_swap_notice_network">स्वैप एक सार्वजनिक स्वैप नेटवर्क के ज़रिए होते हैं। आपका फ़ोन Tor के ज़रिए उसके दो नोड से कीमत पूछता है और राशि खुद भेजता है; Zerion उसे कभी अपने पास नहीं रखता। स्वैप ब्लॉकचेन पर हमेशा के लिए सार्वजनिक रहता है: वह पता जिससे आप भुगतान करते हैं, वह पता जो प्राप्त करता है, रकमें और वह निर्देश जो इन्हें जोड़ता है। कोई भी देख सकता है कि ये पते आपस में जुड़े हैं। ETH, DAI और USDT से होने वाले स्वैप पर 0.5 प्रतिशत की Zerion फ़ीस लगती है, जो उसी सार्वजनिक निर्देश में लिखी होती है, इसलिए कोई भी देख सकता है कि कौन से स्वैप Zerion से किए गए। अगर स्वैप पूरा नहीं हो पाता, तो स्वैप नेटवर्क अपनी नेटवर्क फ़ीस काटकर आपकी राशि उसी पते पर लौटा देता है जिससे आपने भुगतान किया था। स्वैप नेटवर्क ने पहले स्वैप रोके हैं और राशि गँवाई है; सिर्फ़ उतना ही स्वैप करें जितने के लिए आप इंतज़ार कर सकते हैं।</string>
 	<string name="eth_swap_enable">मैंने इसे पढ़ लिया है। स्वैप चालू करें।</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">एक मान्य नोड पता डालें।</string>
 	<string name="eth_swap_saved">स्वैप सेटिंग्स सहेजी गईं।</string>
 	<string name="eth_swap_review_title">स्वैप जाँचें</string>
-	<string name="eth_swap_review_expected">अनुमानित प्राप्ति</string>
-	<string name="eth_swap_review_minimum">कीमत में बदलाव की सीमा के बाद न्यूनतम</string>
 	<string name="eth_swap_review_fee_liquidity">तरलता फ़ीस</string>
 	<string name="eth_swap_review_fee_outbound">भुगतान निकासी फ़ीस</string>
 	<string name="eth_swap_review_fee_zerion">Zerion फ़ीस</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">नेटवर्क फ़ीस सीमा, सभी चरण</string>
 	<string name="eth_swap_review_route">रास्ता</string>
 	<string name="eth_swap_review_route_pools">स्वैप नेटवर्क पर %1$s और %2$s पूल</string>
-	<string name="eth_swap_review_time">अनुमानित समय</string>
 	<string name="eth_swap_review_expiry">कीमत इस समय तक मान्य</string>
 	<string name="eth_swap_review_countdown">यह जाँच %1$s में बंद हो जाएगी।</string>
 	<string name="eth_swap_review_to_address">प्राप्त करने वाला पता</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">आपकी पुष्टि से पहले कीमत की समय सीमा खत्म हो गई। नई कीमत पाएँ।</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">स्वैप करें</string>
-	<string name="eth_swap_result_track">वॉलेट मेनू में स्वैप के अंदर इसे देखते रहें।</string>
 	<string name="eth_swap_stage_prepared">तैयारी हो रही है</string>
 	<string name="eth_swap_stage_not_sent">नहीं भेजा गया</string>
 	<string name="eth_swap_stage_sent">जमा भेजा गया</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s, %2$s sat/vB की दर पर</string>
 	<string name="eth_swap_review_btc_note">जमा कम से कम उतनी फ़ीस दर देता है जितनी स्वैप नेटवर्क माँगता है। इसे बाद में तेज़ नहीं किया जा सकता और न ही बदला जा सकता है, इसलिए यह सिर्फ़ इसी जमा पते पर पहुँच सकता है।</string>
 	<string name="eth_swap_bitcoin_password">स्वैप प्राप्त करने वाला नया पता बनाने के लिए इस Bitcoin वॉलेट का पासवर्ड डालें।</string>
-	<string name="eth_swap_bitcoin_sent">स्वैप जमा भेजा गया। प्राप्त करने वाले Ethereum वॉलेट में स्वैप के अंदर इसे देखते रहें।</string>
 	<string name="eth_delete_hidden_unknown">छिपाए गए टोकन में अभी भी राशि हो सकती है। उसकी शेष राशि जाँची नहीं जा सकी।</string>
 	<string name="eth_tokens_manage">टोकन प्रबंधित करें</string>
 	<string name="eth_tokens_intro">छिपाया गया टोकन इस वॉलेट में न दिखाया जाता है, न गिना जाता है और न पेश किया जाता है, और उसकी शेष राशि और आने वाले भुगतान जाँचे नहीं जाते। उसके उन भुगतानों पर जो अभी किसी ब्लॉक में नहीं हैं, और उसके स्वैप पर नज़र रखी जाती रहती है, और उसके पिछले भुगतान इतिहास में बने रहते हैं।</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">नाम या नेटवर्क से फ़िल्टर करें</string>
 	<string name="eth_swap_asset_none">कोई संपत्ति मेल नहीं खाती।</string>
 	<string name="eth_swap_assets_loading">संपत्तियों की सूची दो स्रोतों से पढ़ी जा रही है।</string>
-	<string name="eth_swap_assets_ready">प्राप्त की जा सकने वाली संपत्तियाँ: %1$d</string>
-	<string name="eth_swap_assets_failed">संपत्तियों की सूची पढ़ी नहीं जा सकी। फिर से कोशिश करने के लिए यह स्क्रीन बंद करें और दोबारा खोलें।</string>
 	<string name="eth_swap_where_outside">कोई दूसरा पता</string>
 	<string name="eth_swap_no_wallet_shows">यहाँ कोई भी वॉलेट यह टोकन नहीं दिखाता। इसे किसी वॉलेट में चालू करें, या कोई दूसरा पता इस्तेमाल करें।</string>
 	<string name="eth_swap_address_hint">%1$s पर प्राप्त करने वाला पता</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion यह नहीं जाँच सकता कि यह पता किसके पास है। इस पर किया गया भुगतान वापस नहीं लाया जा सकता।</string>
 	<string name="eth_swap_scan_not_address">इस कोड में %1$s पता नहीं है।</string>
 	<string name="eth_swap_scan_needs_tag">यह कोड मेमो या टैग माँगता है। स्वैप उसे जोड़ नहीं सकता, इसलिए कुछ भी नहीं भरा गया।</string>
-	<string name="eth_swap_kept_in_wallet">इस वॉलेट में स्वैप के अंदर दर्ज: %1$s</string>
 	<string name="eth_swap_choose_keeper">यह स्वैप किस वॉलेट में दर्ज हो?</string>
 	<string name="eth_swap_review_to_outside">प्राप्त करने वाला पता, आपका डाला हुआ</string>
 	<string name="eth_swap_review_outside_warning">यह पता आपने खुद डाला है और Zerion यह नहीं जाँच सकता कि इसकी कुंजियाँ किसके पास हैं। स्वैप का भुगतान इस पर हो जाने के बाद राशि वापस नहीं लाई जा सकती। ऐसे वॉलेट का पता इस्तेमाल करें जिसकी कुंजियाँ आपके पास हों। हो सकता है कि एक्सचेंजों के जमा पतों और मेमो या टैग माँगने वाले पतों पर भुगतान क्रेडिट न हो।</string>
 	<string name="eth_swap_review_route_pool">स्वैप नेटवर्क पर %1$s पूल</string>
 	<string name="eth_swap_stage_paid_out">स्वैप नेटवर्क ने भेज दिया</string>
 	<string name="eth_swap_error_destination_network">यह पता स्वैप नेटवर्क का है। ऐसे वॉलेट का पता इस्तेमाल करें जिसकी कुंजियाँ आपके पास हों।</string>
-	<string name="eth_swap_bitcoin_sent_kept">स्वैप जमा भेजा गया। Ethereum वॉलेट %1$s में स्वैप के अंदर इसे देखते रहें।</string>
 	<string name="eth_swap_error_memo_does_not_fit">इस संपत्ति और पते के लिए स्वैप निर्देश बहुत लंबा है। कुछ भी नहीं भेजा गया। Bitcoin से स्वैप में ज़्यादा से ज़्यादा 80 अक्षर आते हैं, इसलिए उसी वॉलेट का कोई छोटा पता शायद आ जाए।</string>
 	<string name="eth_swap_error_refused">स्वैप नेटवर्क ने यह अनुरोध ठुकरा दिया। कुछ भी नहीं भेजा गया।</string>
 	<string name="eth_swap_error_destination_contract">यह पता एक स्मार्ट कॉन्ट्रैक्ट है, वॉलेट नहीं। हो सकता है कि स्वैप नेटवर्क इस पर किया गया भुगतान क्रेडिट न करे। ऐसे वॉलेट का पता इस्तेमाल करें जिसकी कुंजियाँ आपके पास हों।</string>
 	<string name="eth_swap_review_contract_note">Zerion यह नहीं जाँच सका कि यह पता स्मार्ट कॉन्ट्रैक्ट है या नहीं। हो सकता है कि स्मार्ट कॉन्ट्रैक्ट के पते पर किया गया भुगतान क्रेडिट न हो।</string>
 	<string name="eth_swap_review_fee_none">इस स्वैप पर कोई नहीं</string>
-	<string name="eth_swap_need_ethereum_wallet">Bitcoin से किया गया स्वैप किसी Ethereum वॉलेट में स्वैप के अंदर दर्ज होता है, और यहाँ कोई खुला नहीं है। कोई Ethereum वॉलेट जोड़ें, या अगर आपके Ethereum वॉलेट लॉक हैं तो उन्हें खोलें, फिर स्वैप करने के लिए वापस आएँ।</string>
 	<string name="eth_swap_paste_not_address">कॉपी किए गए टेक्स्ट में %1$s पता नहीं है।</string>
 	<string name="eth_swap_paste_needs_tag">कॉपी किया गया टेक्स्ट मेमो या टैग माँगता है। स्वैप उसे जोड़ नहीं सकता, इसलिए कुछ भी नहीं भरा गया।</string>
 	<string name="eth_swf_options">स्वैप विकल्प</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">प्राप्तकर्ता चुनें</string>
 	<string name="eth_swf_to_wallet">वॉलेट में: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">मेरे Bitcoin वॉलेट खोलें</string>
-	<string name="eth_swf_tolerance_line">कीमत में बदलाव की सीमा: %1$s</string>
 	<string name="eth_swf_review">स्वैप जाँचें</string>
 	<string name="eth_swf_wallets_pin">सभी %1$s वॉलेट का पिन</string>
 	<string name="eth_swf_wallets_password">सभी %1$s वॉलेट का पासवर्ड</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">वॉलेट %1$s का पासवर्ड गलत है।</string>
 	<string name="eth_swf_amount_paid">चुकाई गई रकम</string>
 	<string name="eth_swf_amount">रकम</string>
-	<string name="eth_swf_pays_out">भुगतान इसमें</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">खर्च कर सकने वाली राशि का %1$d%% भरें</string>
 	<string name="amt_max_desc">भेज सकने वाली अधिकतम राशि भरें</string>
 	<string name="amt_switch">%1$s और %2$s के बीच बदलें</string>
 	<string name="amt_max_checking">अधिकतम के लिए नेटवर्क फ़ीस पढ़ी जा रही है।</string>
 	<string name="amt_max_failed">अधिकतम अभी उपलब्ध नहीं है। %1$s</string>
-	<string name="amt_review_about">लगभग %1$s, आपकी लिखी राशि से</string>
-	<string name="amt_unit_price">कीमत: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">राशि की इकाई बदलें</string>
 </resources>

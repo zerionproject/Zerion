@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Obnovovacia fráza s 12 slovami. Uchováva ETH, DAI a USDT. Pripája sa cez Tor.</string>
 	<string name="eth_create_info">Obnovovacia fráza sa zobrazí po ťuknutí na Vytvoriť. Vaša adresa Ethereum je vždy rovnaká. Ktokoľvek, kto ju pozná, vidí celú jej históriu a zostatok.</string>
 	<string name="eth_create_invalid">Zadajte názov a dvakrát rovnaké heslo.</string>
 	<string name="eth_wallet_added">Peňaženka pridaná.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Zdieľať</string>
 	<string name="eth_address_copied">Adresa skopírovaná.</string>
 	<string name="eth_same_address_note">Vaša adresa Ethereum je vždy rovnaká. Ktokoľvek, kto ju pozná, vidí celú jej históriu a zostatok.</string>
-	<string name="eth_gas_note_receive">DAI a USDT prichádzajú na túto istú adresu. Aby ste mohli neskôr odoslať tokeny, peňaženka potrebuje aj trochu ETH na sieťový poplatok.</string>
 	<string name="eth_send_title">Odoslať</string>
 	<string name="eth_send_asset">Čo odoslať</string>
 	<string name="eth_send_available">Dostupné: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
 	<string name="eth_swap_same_asset">Vyberte iné aktívum na prijatie.</string>
 	<string name="eth_swap_settings">Nastavenia výmeny</string>
-	<string name="eth_swap_history">Výmeny</string>
 	<string name="eth_swap_history_empty">Zatiaľ žiadne výmeny.</string>
 	<string name="eth_swap_refresh">Skontrolovať stav</string>
-	<string name="eth_swap_record_line">%1$s na %2$s</string>
 	<string name="eth_swap_notice_title">O výmenách</string>
 	<string name="eth_swap_notice_network">Výmeny prebiehajú cez verejnú výmennú sieť. Váš telefón sa cez Tor spýta dvoch jej uzlov na cenu a prostriedky odošle sám; Zerion ich nikdy nedrží. Výmena zostane navždy verejná na blockchaine: adresa, z ktorej platíte, adresa, ktorá prijíma, sumy a pokyn, ktorý ich spája. Ktokoľvek môže vidieť, že tieto adresy patria k sebe. Výmeny z ETH, DAI a USDT obsahujú poplatok Zerion vo výške 0,5 percenta, zapísaný v tomto verejnom pokyne, takže ktokoľvek môže vidieť, ktoré výmeny boli urobené cez Zerion. Ak sa výmena nemôže dokončiť, výmenná sieť vráti vaše prostriedky na adresu, z ktorej ste platili, po odpočítaní svojho sieťového poplatku. Výmenná sieť v minulosti pozastavila výmeny a prišla o prostriedky; vymieňajte len toľko, na koľko si môžete dovoliť čakať.</string>
 	<string name="eth_swap_enable">Rozumiem. Zapnúť výmeny.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">Zadajte platnú adresu uzla.</string>
 	<string name="eth_swap_saved">Nastavenia výmeny uložené.</string>
 	<string name="eth_swap_review_title">Kontrola výmeny</string>
-	<string name="eth_swap_review_expected">Očakávate, že dostanete</string>
-	<string name="eth_swap_review_minimum">Minimum po cenovej tolerancii</string>
 	<string name="eth_swap_review_fee_liquidity">Poplatok za likviditu</string>
 	<string name="eth_swap_review_fee_outbound">Poplatok za výplatu</string>
 	<string name="eth_swap_review_fee_zerion">Poplatok Zerion</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">Strop sieťového poplatku, všetky kroky</string>
 	<string name="eth_swap_review_route">Trasa</string>
 	<string name="eth_swap_review_route_pools">Pooly %1$s a %2$s vo výmennej sieti</string>
-	<string name="eth_swap_review_time">Odhadovaný čas</string>
 	<string name="eth_swap_review_expiry">Cena platí do</string>
 	<string name="eth_swap_review_countdown">Táto kontrola sa zatvorí o %1$s.</string>
 	<string name="eth_swap_review_to_address">Prijímajúca adresa</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">Cena vypršala skôr, než ste potvrdili. Získajte novú cenu.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Vymeniť</string>
-	<string name="eth_swap_result_track">Sledujte ju v časti Výmeny v ponuke peňaženky.</string>
 	<string name="eth_swap_stage_prepared">Pripravuje sa</string>
 	<string name="eth_swap_stage_not_sent">Neodoslané</string>
 	<string name="eth_swap_stage_sent">Vklad odoslaný</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s pri %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Vklad platí aspoň takú sadzbu poplatku, akú žiada výmenná sieť. Neskôr ho nemožno zrýchliť ani nahradiť, preto môže doraziť iba na túto vkladovú adresu.</string>
 	<string name="eth_swap_bitcoin_password">Zadajte heslo tejto peňaženky Bitcoin, aby sa vytvorila nová adresa, na ktorú príde výmena.</string>
-	<string name="eth_swap_bitcoin_sent">Vklad výmeny odoslaný. Sledujte ho v časti Výmeny v prijímajúcej peňaženke Ethereum.</string>
 	<string name="eth_delete_hidden_unknown">Skrytý token môže stále obsahovať prostriedky. Jeho zostatok sa nepodarilo skontrolovať.</string>
 	<string name="eth_tokens_manage">Spravovať tokeny</string>
 	<string name="eth_tokens_intro">Skrytý token sa v tejto peňaženke nezobrazuje, nezapočítava ani neponúka a jeho zostatok a prichádzajúce platby sa nekontrolujú. Jeho platby, ktoré ešte nie sú v bloku, a jeho výmeny sa ďalej sledujú a jeho predchádzajúce platby zostávajú v histórii.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">Filtrovať podľa názvu alebo siete</string>
 	<string name="eth_swap_asset_none">Nezodpovedá žiadne aktívum.</string>
 	<string name="eth_swap_assets_loading">Zoznam aktív sa načítava z dvoch zdrojov.</string>
-	<string name="eth_swap_assets_ready">Aktíva, ktoré možno prijať: %1$d</string>
-	<string name="eth_swap_assets_failed">Zoznam aktív sa nepodarilo načítať. Zatvorte túto obrazovku a znova ju otvorte, aby ste to skúsili ešte raz.</string>
 	<string name="eth_swap_where_outside">Iná adresa</string>
 	<string name="eth_swap_no_wallet_shows">Žiadna peňaženka tu tento token nezobrazuje. Zapnite ho v niektorej peňaženke alebo použite inú adresu.</string>
 	<string name="eth_swap_address_hint">Prijímajúca adresa v sieti %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion nemôže overiť, kto túto adresu drží. Výplatu na ňu nemožno vrátiť späť.</string>
 	<string name="eth_swap_scan_not_address">Tento kód neobsahuje adresu siete %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">Tento kód žiada memo alebo tag. Výmena ho nemôže pridať, preto sa nič nevyplnilo.</string>
-	<string name="eth_swap_kept_in_wallet">Uvedená v časti Výmeny v peňaženke: %1$s</string>
 	<string name="eth_swap_choose_keeper">V ktorej peňaženke uviesť túto výmenu?</string>
 	<string name="eth_swap_review_to_outside">Prijímajúca adresa, zadaná vami</string>
 	<string name="eth_swap_review_outside_warning">Túto adresu ste zadali sami a Zerion nemôže overiť, kto drží jej kľúče. Keď sa výmena na ňu vyplatí, prostriedky nemožno vrátiť späť. Použite adresu peňaženky, ktorej kľúče držíte. Na vkladové adresy búrz a na adresy, ktoré vyžadujú memo alebo tag, sa prostriedky nemusia pripísať.</string>
 	<string name="eth_swap_review_route_pool">Pool %1$s vo výmennej sieti</string>
 	<string name="eth_swap_stage_paid_out">Odoslané výmennou sieťou</string>
 	<string name="eth_swap_error_destination_network">Táto adresa patrí výmennej sieti. Použite adresu peňaženky, ktorej kľúče držíte.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Vklad výmeny odoslaný. Sledujte ho v časti Výmeny v peňaženke Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Pokyn na výmenu je pre toto aktívum a túto adresu príliš dlhý. Nič nebolo odoslané. Výmena z peňaženky Bitcoin pojme najviac 80 znakov, takže kratšia adresa tej istej peňaženky sa môže zmestiť.</string>
 	<string name="eth_swap_error_refused">Výmenná sieť túto požiadavku odmietla. Nič nebolo odoslané.</string>
 	<string name="eth_swap_error_destination_contract">Táto adresa je smart kontrakt, nie peňaženka. Výmenná sieť naň nemusí výplatu pripísať. Použite adresu peňaženky, ktorej kľúče držíte.</string>
 	<string name="eth_swap_review_contract_note">Zerion nemohol overiť, či je táto adresa smart kontrakt. Výplata na adresu smart kontraktu sa nemusí pripísať.</string>
 	<string name="eth_swap_review_fee_none">Pri tejto výmene žiadny</string>
-	<string name="eth_swap_need_ethereum_wallet">Výmena z peňaženky Bitcoin sa uvádza v časti Výmeny v peňaženke Ethereum a tu nie je žiadna otvorená. Pridajte peňaženku Ethereum, alebo otvorte svoje peňaženky Ethereum, ak sú zamknuté, a potom sa vráťte k výmene.</string>
 	<string name="eth_swap_paste_not_address">Skopírovaný text neobsahuje adresu siete %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">Skopírovaný text žiada memo alebo tag. Výmena ho nemôže pridať, preto sa nič nevyplnilo.</string>
 	<string name="eth_swf_options">Možnosti výmeny</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">Vybrať príjemcu</string>
 	<string name="eth_swf_to_wallet">Do peňaženky: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Otvoriť moje peňaženky Bitcoin</string>
-	<string name="eth_swf_tolerance_line">Cenová tolerancia: %1$s</string>
 	<string name="eth_swf_review">Skontrolovať výmenu</string>
 	<string name="eth_swf_wallets_pin">PIN peňaženiek %1$s</string>
 	<string name="eth_swf_wallets_password">Heslo peňaženiek %1$s</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">Nesprávne heslo peňaženky %1$s.</string>
 	<string name="eth_swf_amount_paid">Zaplatená suma</string>
 	<string name="eth_swf_amount">Suma</string>
-	<string name="eth_swf_pays_out">Vypláca sa</string>
 	<string name="amt_percent">%1$d %%</string>
 	<string name="amt_percent_desc">Vyplniť %1$d %% z toho, čo môžete minúť</string>
 	<string name="amt_max_desc">Vyplniť najviac, čo môžete odoslať</string>
 	<string name="amt_switch">Prepnúť medzi %1$s a %2$s</string>
 	<string name="amt_max_checking">Zisťuje sa sieťový poplatok pre Max.</string>
 	<string name="amt_max_failed">Max teraz nie je k dispozícii. %1$s</string>
-	<string name="amt_review_about">Asi %1$s, zo zadanej sumy</string>
-	<string name="amt_unit_price">Cena: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Prepnúť jednotku sumy</string>
 </resources>

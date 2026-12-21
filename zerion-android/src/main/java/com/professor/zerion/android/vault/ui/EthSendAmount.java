@@ -11,7 +11,6 @@ import androidx.annotation.Nullable;
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
-import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
 import com.professor.zerion.android.vault.wallet.eth.EthBalances;
 import com.professor.zerion.android.vault.wallet.eth.EthPrice;
 
@@ -146,11 +145,8 @@ final class EthSendAmount {
 	}
 
 	@Nullable
-	String typedFiat() {
-		String v = units.typedFiat(text());
-		if (v == null) return null;
-		String c = units.currency();
-		return BtcAmountText.symbolFor(c) + v + " " + c;
+	String fiatLine() {
+		return units.fiatLine(text());
 	}
 
 	void maxResult(EthViewModel.Max m) {
@@ -249,17 +245,7 @@ final class EthSendAmount {
 		row.toggle(canSwitch, units.fiat() ? currency : symbol,
 				units.fiat() ? symbol : currency);
 		layout.setSuffixText(units.fiat() ? currency : symbol);
-		BigInteger typed = units.atomic(text());
-		BigInteger shownAmount = typed == null ? BigInteger.ZERO : typed;
-		if (!canSwitch) {
-			row.other(null);
-		} else if (units.fiat()) {
-			row.other("≈ " + EthText.amount(asset, shownAmount));
-		} else {
-			EthViewModel.Fiat f = fiat;
-			row.other(f == null ? null : EthText.fiatLine(f.rates, asset,
-					shownAmount, f.currency));
-		}
+		row.other(units.other(text(), symbol));
 		row.available(EthWalletDetailFragment.availableText(ctx, asset,
 				balances));
 		BigInteger have = spendable();

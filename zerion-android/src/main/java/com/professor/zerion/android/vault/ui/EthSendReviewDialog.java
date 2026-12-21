@@ -94,7 +94,7 @@ final class EthSendReviewDialog {
 	static EthSendReviewDialog open(Context ctx, EthSendPlan plan,
 			@Nullable String walletName, boolean walletHasPassword,
 			boolean credentialIsPin, @Nullable String pasted,
-			@Nullable String typedFiat, Clipboard clipboard, Host host) {
+			@Nullable String fiatLine, Clipboard clipboard, Host host) {
 		VaultSecureScreen screen = VaultSecureScreen.open(ctx,
 				R.layout.vt_screen_send_frame);
 		LayoutInflater inf = LayoutInflater.from(screen.dialog.getContext());
@@ -107,9 +107,9 @@ final class EthSendReviewDialog {
 				R.string.eth_review_pill);
 		EthSendReviewDialog made = new EthSendReviewDialog(screen, content);
 		made.fill(ctx, content, plan);
-		if (typedFiat != null && fromForm(plan)) {
+		if (fiatLine != null && !fiatLine.isEmpty() && fromForm(plan)) {
 			TextView about = content.findViewById(R.id.eth_review_amount_about);
-			about.setText(ctx.getString(R.string.amt_review_about, typedFiat));
+			about.setText(fiatLine);
 			about.setVisibility(View.VISIBLE);
 		}
 		String[] empty = nameSecrets(content, walletName, walletHasPassword,

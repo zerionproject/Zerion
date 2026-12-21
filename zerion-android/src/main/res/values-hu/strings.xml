@@ -3572,7 +3572,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="wtx_fee_unknown">Nem ismert</string>
 	<string name="wtx_fee_up_to">Legfeljebb %1$s</string>
 	<string name="wtx_fee_none">Nem történt díjfizetés</string>
-	<string name="wtx_txid_plain_eth">Közvetlenül fogadott ETH esetén a hálózat nem adja meg</string>
 	<string name="wtx_txid_n">Tranzakcióazonosító %1$d/%2$d</string>
 	<string name="wtx_block_range">%1$s és %2$s között</string>
 	<string name="wtx_total_two">%1$s és %2$s</string>

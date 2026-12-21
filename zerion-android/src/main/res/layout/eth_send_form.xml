@@ -34,6 +34,10 @@
 					android:layout_height="wrap_content"
 					android:layout_weight="1"
 					android:minHeight="48dp"
+					android:minWidth="0dp"
+					android:paddingStart="4dp"
+					android:paddingEnd="4dp"
+					android:maxLines="1"
 					android:text="@string/eth_symbol_eth"
 					android:textColor="@color/zerion_toggle_text"
 					app:strokeColor="?attr/zerionColorOutline" />
@@ -45,6 +49,10 @@
 					android:layout_height="wrap_content"
 					android:layout_weight="1"
 					android:minHeight="48dp"
+					android:minWidth="0dp"
+					android:paddingStart="4dp"
+					android:paddingEnd="4dp"
+					android:maxLines="1"
 					android:text="@string/eth_symbol_dai"
 					android:textColor="@color/zerion_toggle_text"
 					app:strokeColor="?attr/zerionColorOutline" />
@@ -56,7 +64,25 @@
 					android:layout_height="wrap_content"
 					android:layout_weight="1"
 					android:minHeight="48dp"
+					android:minWidth="0dp"
+					android:paddingStart="4dp"
+					android:paddingEnd="4dp"
+					android:maxLines="1"
 					android:text="@string/eth_symbol_usdt"
+					android:textColor="@color/zerion_toggle_text"
+					app:strokeColor="?attr/zerionColorOutline" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/eth_asset_usdc"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:minHeight="48dp"
+					android:minWidth="0dp"
+					android:paddingStart="4dp"
+					android:paddingEnd="4dp"
+					android:maxLines="1"
 					android:textColor="@color/zerion_toggle_text"
 					app:strokeColor="?attr/zerionColorOutline" />
 
@@ -119,8 +145,7 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginTop="8dp"
-				android:hint="@string/eth_send_amount"
-				app:helperTextEnabled="true">
+				android:hint="@string/eth_send_amount">
 
 				<com.google.android.material.textfield.TextInputEditText
 					android:id="@+id/eth_send_amount"

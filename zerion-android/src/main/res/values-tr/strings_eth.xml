@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 kelimelik kurtarma ifadesi. ETH, DAI ve USDT tutar. Tor üzerinden bağlanır.</string>
 	<string name="eth_create_info">Kurtarma ifadesi, Oluştur\'a dokunduktan sonra gösterilir. Ethereum adresiniz her zaman aynıdır. Adresi bilen herkes tüm geçmişini ve bakiyesini görebilir.</string>
 	<string name="eth_create_invalid">Bir ad ve iki kez aynı parolayı girin.</string>
 	<string name="eth_wallet_added">Cüzdan eklendi.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Paylaş</string>
 	<string name="eth_address_copied">Adres kopyalandı.</string>
 	<string name="eth_same_address_note">Ethereum adresiniz her zaman aynıdır. Adresi bilen herkes tüm geçmişini ve bakiyesini görebilir.</string>
-	<string name="eth_gas_note_receive">DAI ve USDT de bu aynı adrese gelir. Daha sonra token göndermek için cüzdanda ağ ücreti için biraz ETH de olmalıdır.</string>
 	<string name="eth_send_title">Gönder</string>
 	<string name="eth_send_asset">Ne gönderilecek</string>
 	<string name="eth_send_available">Kullanılabilir: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">%3</string>
 	<string name="eth_swap_same_asset">Almak için farklı bir varlık seçin.</string>
 	<string name="eth_swap_settings">Takas ayarları</string>
-	<string name="eth_swap_history">Takaslar</string>
 	<string name="eth_swap_history_empty">Henüz takas yok.</string>
 	<string name="eth_swap_refresh">Durumu denetle</string>
-	<string name="eth_swap_record_line">%1$s, %2$s karşılığında</string>
 	<string name="eth_swap_notice_title">Takaslar hakkında</string>
 	<string name="eth_swap_notice_network">Takaslar herkese açık bir takas ağı üzerinden yapılır. Telefonunuz Tor üzerinden bu ağın iki düğümüne fiyat sorar ve parayı kendisi gönderir; Zerion parayı hiçbir zaman elinde tutmaz. Takas blok zincirinde sonsuza dek herkese açık kalır: ödeme yaptığınız adres, alan adres, tutarlar ve bunları birbirine bağlayan talimat. Bu adreslerin birbirine ait olduğunu herkes görebilir. ETH, DAI ve USDT\'den yapılan takaslarda, o herkese açık talimata yazılan yüzde 0,5 oranında bir Zerion ücreti bulunur; bu yüzden hangi takasların Zerion ile yapıldığını herkes görebilir. Takas tamamlanamazsa takas ağı, kendi ağ ücretini düşerek paranızı ödeme yaptığınız adrese iade eder. Takas ağı geçmişte takasları duraklattı ve fon kaybetti; yalnızca beklemeyi göze alabileceğiniz kadarını takas edin.</string>
 	<string name="eth_swap_enable">Bunu okudum. Takasları aç.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">Geçerli bir düğüm adresi girin.</string>
 	<string name="eth_swap_saved">Takas ayarları kaydedildi.</string>
 	<string name="eth_swap_review_title">Takası gözden geçir</string>
-	<string name="eth_swap_review_expected">Beklenen alınacak tutar</string>
-	<string name="eth_swap_review_minimum">Fiyat toleransından sonra en az</string>
 	<string name="eth_swap_review_fee_liquidity">Likidite ücreti</string>
 	<string name="eth_swap_review_fee_outbound">Çıkış ücreti</string>
 	<string name="eth_swap_review_fee_zerion">Zerion ücreti</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">Ağ ücreti sınırı, tüm adımlar</string>
 	<string name="eth_swap_review_route">Yol</string>
 	<string name="eth_swap_review_route_pools">Takas ağındaki %1$s ve %2$s havuzları</string>
-	<string name="eth_swap_review_time">Tahmini süre</string>
 	<string name="eth_swap_review_expiry">Fiyatın geçerlilik sonu</string>
 	<string name="eth_swap_review_countdown">Bu inceleme %1$s içinde kapanır.</string>
 	<string name="eth_swap_review_to_address">Alan adres</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">Fiyatın süresi siz onaylamadan doldu. Yeni bir fiyat alın.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Takas et</string>
-	<string name="eth_swap_result_track">Cüzdan menüsündeki Takaslar bölümünden takip edin.</string>
 	<string name="eth_swap_stage_prepared">Hazırlanıyor</string>
 	<string name="eth_swap_stage_not_sent">Gönderilmedi</string>
 	<string name="eth_swap_stage_sent">Yatırma gönderildi</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%2$s sat/vB oranında %1$s</string>
 	<string name="eth_swap_review_btc_note">Yatırma, takas ağının istediği ücret oranını en az öder. Daha sonra hızlandırılamaz veya yenisiyle değiştirilemez, bu yüzden yalnızca bu yatırma adresine ulaşabilir.</string>
 	<string name="eth_swap_bitcoin_password">Takası alacak yeni bir adres oluşturmak için bu Bitcoin cüzdanının parolasını girin.</string>
-	<string name="eth_swap_bitcoin_sent">Takas yatırması gönderildi. Alacak Ethereum cüzdanındaki Takaslar bölümünden takip edin.</string>
 	<string name="eth_delete_hidden_unknown">Gizlenen bir tokende hâlâ para olabilir. Bakiyesi denetlenemedi.</string>
 	<string name="eth_tokens_manage">Tokenleri yönet</string>
 	<string name="eth_tokens_intro">Gizlenen bir token bu cüzdanda gösterilmez, hesaba katılmaz ve sunulmaz; bakiyesi ve gelen ödemeleri de denetlenmez. Henüz bir bloğa girmemiş ödemeleri ve takasları izlenmeye devam eder, önceki ödemeleri de geçmişte kalır.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">Ada veya ağa göre filtrele</string>
 	<string name="eth_swap_asset_none">Eşleşen varlık yok.</string>
 	<string name="eth_swap_assets_loading">Varlık listesi iki kaynaktan okunuyor.</string>
-	<string name="eth_swap_assets_ready">Alınabilecek varlıklar: %1$d</string>
-	<string name="eth_swap_assets_failed">Varlık listesi okunamadı. Bir kez daha denemek için bu ekranı kapatıp yeniden açın.</string>
 	<string name="eth_swap_where_outside">Başka bir adres</string>
 	<string name="eth_swap_no_wallet_shows">Buradaki hiçbir cüzdan bu tokeni göstermiyor. Bir cüzdanda açın veya başka bir adres kullanın.</string>
 	<string name="eth_swap_address_hint">%1$s ağındaki alan adres</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion bu adresin kimin elinde olduğunu denetleyemez. Bu adrese yapılan ödeme geri alınamaz.</string>
 	<string name="eth_swap_scan_not_address">Bu kodda bir %1$s adresi yok.</string>
 	<string name="eth_swap_scan_needs_tag">Bu kod bir memo veya etiket istiyor. Takas bunu ekleyemez, bu yüzden hiçbir şey doldurulmadı.</string>
-	<string name="eth_swap_kept_in_wallet">Takaslar bölümünde listelendiği cüzdan: %1$s</string>
 	<string name="eth_swap_choose_keeper">Bu takas hangi cüzdanda listelensin?</string>
 	<string name="eth_swap_review_to_outside">Sizin girdiğiniz alan adres</string>
 	<string name="eth_swap_review_outside_warning">Bu adresi kendiniz girdiniz ve Zerion anahtarlarının kimin elinde olduğunu denetleyemez. Takas bu adrese ödendikten sonra para geri alınamaz. Anahtarları sizde olan bir cüzdanın adresini kullanın. Borsaların yatırma adreslerine ve memo veya etiket gerektiren adreslere gönderilen para hesaba geçmeyebilir.</string>
 	<string name="eth_swap_review_route_pool">Takas ağındaki %1$s havuzu</string>
 	<string name="eth_swap_stage_paid_out">Takas ağı tarafından gönderildi</string>
 	<string name="eth_swap_error_destination_network">Bu adres takas ağına ait. Anahtarları sizde olan bir cüzdanın adresini kullanın.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Takas yatırması gönderildi. %1$s adlı Ethereum cüzdanındaki Takaslar bölümünden takip edin.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Takas talimatı bu varlık ve bu adres için çok uzun. Hiçbir şey gönderilmedi. Bitcoin\'den yapılan bir takas en fazla 80 karakter alır, bu yüzden aynı cüzdanın daha kısa bir adresi sığabilir.</string>
 	<string name="eth_swap_error_refused">Takas ağı bu isteği reddetti. Hiçbir şey gönderilmedi.</string>
 	<string name="eth_swap_error_destination_contract">Bu adres bir cüzdan değil, bir akıllı sözleşme. Takas ağı bu adrese yapılan ödemeyi hesaba geçirmeyebilir. Anahtarları sizde olan bir cüzdanın adresini kullanın.</string>
 	<string name="eth_swap_review_contract_note">Zerion bu adresin bir akıllı sözleşme olup olmadığını denetleyemedi. Bir akıllı sözleşme adresine yapılan ödeme hesaba geçmeyebilir.</string>
 	<string name="eth_swap_review_fee_none">Bu takasta yok</string>
-	<string name="eth_swap_need_ethereum_wallet">Bitcoin\'den yapılan bir takas, bir Ethereum cüzdanındaki Takaslar bölümünde listelenir ve burada açık bir Ethereum cüzdanı yok. Bir Ethereum cüzdanı ekleyin veya Ethereum cüzdanlarınız kilitliyse onları açın, sonra takas için geri dönün.</string>
 	<string name="eth_swap_paste_not_address">Kopyalanan metinde bir %1$s adresi yok.</string>
 	<string name="eth_swap_paste_needs_tag">Kopyalanan metin bir memo veya etiket istiyor. Takas bunu ekleyemez, bu yüzden hiçbir şey doldurulmadı.</string>
 	<string name="eth_swf_options">Takas seçenekleri</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">Alıcı seç</string>
 	<string name="eth_swf_to_wallet">Alıcı cüzdan: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Bitcoin cüzdanlarımı aç</string>
-	<string name="eth_swf_tolerance_line">Fiyat toleransı: %1$s</string>
 	<string name="eth_swf_review">Takası gözden geçir</string>
 	<string name="eth_swf_wallets_pin">%1$s cüzdanlarının PIN\'i</string>
 	<string name="eth_swf_wallets_password">%1$s cüzdanlarının parolası</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">%1$s cüzdanının parolası yanlış.</string>
 	<string name="eth_swf_amount_paid">Ödenen tutar</string>
 	<string name="eth_swf_amount">Tutar</string>
-	<string name="eth_swf_pays_out">Takasın ödediği</string>
 	<string name="amt_percent">%%%1$d</string>
 	<string name="amt_percent_desc">Harcayabileceğinizin %%%1$d kadarını doldur</string>
 	<string name="amt_max_desc">Gönderebileceğiniz en yüksek tutarı doldur</string>
 	<string name="amt_switch">%1$s ile %2$s arasında geçiş yap</string>
 	<string name="amt_max_checking">Maks için ağ ücreti okunuyor.</string>
 	<string name="amt_max_failed">Maks şu anda kullanılamıyor. %1$s</string>
-	<string name="amt_review_about">Yaklaşık %1$s, yazdığınız tutardan</string>
-	<string name="amt_unit_price">Fiyat: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Tutar birimini değiştir</string>
 </resources>

@@ -3641,7 +3641,6 @@
 	<string name="wtx_fee_unknown">Non nota</string>
 	<string name="wtx_fee_up_to">Fino a %1$s</string>
 	<string name="wtx_fee_none">Nessuna commissione pagata</string>
-	<string name="wtx_txid_plain_eth">Non indicato dalla rete per le ricezioni dirette di ETH</string>
 	<string name="wtx_txid_n">ID transazione %1$d di %2$d</string>
 	<string name="wtx_block_range">Da %1$s a %2$s</string>
 	<string name="wtx_total_two">%1$s e %2$s</string>

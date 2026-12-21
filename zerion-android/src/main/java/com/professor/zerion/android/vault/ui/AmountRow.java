@@ -2,6 +2,8 @@ package com.professor.zerion.android.vault.ui;
 
 import android.content.Context;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -10,6 +12,7 @@ import androidx.annotation.Nullable;
 
 import com.google.android.material.button.MaterialButton;
 import com.professor.zerion.R;
+import com.professor.zerion.android.vault.wallet.FiatText;
 import com.professor.zerion.android.vault.wallet.eth.EthTokens;
 
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
@@ -24,7 +27,7 @@ import java.math.RoundingMode;
 final class AmountRow {
 
 	static final int[] PERCENTS = {25, 50, 75};
-	static final int FIAT_DECIMALS = 2;
+	static final int FIAT_DECIMALS = FiatText.DECIMALS;
 
 	interface Actions {
 		void percent(int percent);
@@ -81,8 +84,32 @@ final class AmountRow {
 		@Nullable
 		BigInteger atomic(String typed) {
 			BigDecimal p = price;
-			if (fiat) return p == null ? null : coinFromFiat(typed, p, decimals);
-			return parseCoin(typed, decimals);
+			if (!fiat) return parseCoin(typed, decimals);
+			BigInteger exact = p == null ? null
+					: coinFromFiat(typed, p, decimals);
+			if (exact == null) return null;
+			BigInteger shown = roundDown(exact, decimals, shownDecimals);
+			return shown.signum() > 0 ? shown : null;
+		}
+
+		@Nullable
+		String other(String typed, String symbol) {
+			BigDecimal p = price;
+			if (p == null) return null;
+			BigInteger atomic = atomic(typed);
+			BigInteger shown = atomic == null ? BigInteger.ZERO : atomic;
+			if (fiat) return aboutCoin(shown, decimals, shownDecimals, symbol);
+			return FiatText.about(fiatOf(shown, decimals, p), currency);
+		}
+
+		@Nullable
+		String fiatLine(String typed) {
+			BigDecimal p = price;
+			BigInteger atomic = atomic(typed);
+			if (p == null || atomic == null) return null;
+			BigDecimal v = fiat ? parseFiat(typed)
+					: fiatOf(atomic, decimals, p);
+			return v == null ? null : FiatText.about(v, currency);
 		}
 
 		@Nullable
@@ -124,6 +151,11 @@ final class AmountRow {
 	final MaterialButton[] percents = new MaterialButton[PERCENTS.length];
 	final MaterialButton max;
 	final TextView note;
+	@Nullable
+	private TextView field;
+	private int inset;
+	private final View.OnLayoutChangeListener moved =
+			(v, l, t, r, b, ol, ot, or, ob) -> align();
 
 	private AmountRow(View root) {
 		this.root = root;
@@ -135,6 +167,7 @@ final class AmountRow {
 		percents[2] = root.findViewById(R.id.amt_pct_75);
 		max = root.findViewById(R.id.amt_max);
 		note = root.findViewById(R.id.amt_note);
+		root.addOnLayoutChangeListener(moved);
 	}
 
 	static AmountRow bind(View root, Actions actions) {
@@ -150,18 +183,119 @@ final class AmountRow {
 		row.max.setContentDescription(ctx.getString(R.string.amt_max_desc));
 		row.max.setOnClickListener(v -> actions.max());
 		row.toggle.setOnClickListener(v -> actions.switched());
+		row.follow(typedField(row.root));
 		return row;
 	}
 
+	@Nullable
+	static TextView typedField(View row) {
+		ViewParent parent = row.getParent();
+		if (!(parent instanceof ViewGroup)) return null;
+		ViewGroup group = (ViewGroup) parent;
+		for (int i = group.indexOfChild(row) - 1; i >= 0; i--) {
+			EditText found = lastField(group.getChildAt(i));
+			if (found != null) return found;
+		}
+		return null;
+	}
+
+	@Nullable
+	private static EditText lastField(View v) {
+		if (v instanceof EditText) return (EditText) v;
+		if (!(v instanceof ViewGroup)) return null;
+		ViewGroup group = (ViewGroup) v;
+		for (int i = group.getChildCount() - 1; i >= 0; i--) {
+			EditText found = lastField(group.getChildAt(i));
+			if (found != null) return found;
+		}
+		return null;
+	}
+
+	void follow(@Nullable TextView next) {
+		TextView old = field;
+		if (old != null) old.removeOnLayoutChangeListener(moved);
+		field = next;
+		if (next != null) next.addOnLayoutChangeListener(moved);
+		align();
+	}
+
+	int inset() {
+		return inset;
+	}
+
+	private void align() {
+		TextView f = field;
+		if (f == null) return;
+		int next = Math.max(0, startInset(f));
+		if (next == inset) return;
+		inset = next;
+		if (root.isInLayout()) {
+			root.post(this::applyInset);
+		} else {
+			applyInset();
+		}
+	}
+
+	private void applyInset() {
+		for (TextView t : new TextView[] {other, available, note}) {
+			if (t.getPaddingStart() == inset) continue;
+			t.setPaddingRelative(inset, t.getPaddingTop(), t.getPaddingEnd(),
+					t.getPaddingBottom());
+		}
+	}
+
+	private int startInset(TextView f) {
+		boolean rtl = root.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+		int padding = f.getTotalPaddingStart();
+		View shared = sharedAncestor(f);
+		if (shared == null || f.getWidth() == 0 || root.getWidth() == 0) {
+			return padding;
+		}
+		int fieldLeft = leftIn(f, shared);
+		int rowLeft = leftIn(root, shared);
+		if (rtl) {
+			return rowLeft + root.getWidth()
+					- (fieldLeft + f.getWidth() - padding);
+		}
+		return fieldLeft + padding - rowLeft;
+	}
+
+	@Nullable
+	private View sharedAncestor(View f) {
+		for (ViewParent p = f.getParent(); p instanceof View;
+				p = p.getParent()) {
+			for (ViewParent q = root.getParent(); q instanceof View;
+					q = q.getParent()) {
+				if (p == q) return (View) p;
+			}
+		}
+		return null;
+	}
+
+	private static int leftIn(View v, View ancestor) {
+		int x = 0;
+		View at = v;
+		while (at != ancestor) {
+			x += at.getLeft();
+			ViewParent p = at.getParent();
+			if (!(p instanceof View)) break;
+			at = (View) p;
+			if (at != ancestor) x -= at.getScrollX();
+		}
+		return x;
+	}
+
 	void toggle(boolean shown, String typedUnit, String otherUnit) {
-		toggle.setVisibility(shown ? View.VISIBLE : View.GONE);
+		toggle.setVisibility(shown ? View.VISIBLE : View.INVISIBLE);
 		toggle.setContentDescription(root.getContext().getString(shown
 				? R.string.amt_switch : R.string.amt_switch_unit, typedUnit,
 				otherUnit));
 	}
 
 	void other(@Nullable CharSequence text) {
-		other.setText(text == null ? "" : text);
+		boolean none = text == null || text.length() == 0;
+		other.setText(none ? "" : text);
+		other.setVisibility(none ? View.INVISIBLE : View.VISIBLE);
 	}
 
 	void available(@Nullable CharSequence text) {
@@ -244,6 +378,12 @@ final class AmountRow {
 	static String coinText(BigInteger atomic, int decimals) {
 		return EthTokens.format(atomic.signum() < 0 ? BigInteger.ZERO : atomic,
 				decimals);
+	}
+
+	static String aboutCoin(BigInteger atomic, int decimals,
+			int shownDecimals, String symbol) {
+		return FiatText.ABOUT + coinText(roundDown(atomic, decimals,
+				shownDecimals), decimals) + " " + symbol;
 	}
 
 	@Nullable

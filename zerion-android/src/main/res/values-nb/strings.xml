@@ -3572,7 +3572,6 @@
 	<string name="wtx_fee_unknown">Ikke kjent</string>
 	<string name="wtx_fee_up_to">Opptil %1$s</string>
 	<string name="wtx_fee_none">Det ble ikke betalt noe gebyr</string>
-	<string name="wtx_txid_plain_eth">Oppgis ikke av nettverket når ETH mottas direkte</string>
 	<string name="wtx_txid_n">Transaksjons-ID %1$d av %2$d</string>
 	<string name="wtx_block_range">%1$s til %2$s</string>
 	<string name="wtx_total_two">%1$s og %2$s</string>

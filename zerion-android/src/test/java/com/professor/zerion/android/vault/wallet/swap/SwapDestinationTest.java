@@ -194,6 +194,30 @@ public class SwapDestinationTest {
 	}
 
 	@Test
+	public void everyNetworkWithAnAddressCheckHasAnOfferedAsset()
+			throws Exception {
+		for (ThorFake.Node n : new ThorFake.Node[] {net.a, net.b}) {
+			n.morePools.add(new String[] {"THOR.TCY", "800000000000000",
+					"100000000"});
+		}
+		List<SwapAsset> list = ThorCrossCheck.offered(
+				net.snapshot(ThorFake.A, null, true),
+				net.snapshot(ThorFake.B, null, true));
+		List<SwapChain> seen = new ArrayList<>();
+		boolean secondary = false;
+		for (SwapAsset a : list) {
+			SwapChain chain = a.chainInfo();
+			assertNotNull(a.pool(), chain);
+			if (!seen.contains(chain)) seen.add(chain);
+			secondary |= a.pool().equals("THOR.TCY");
+		}
+		assertTrue(secondary);
+		for (SwapChain chain : SwapChain.values()) {
+			assertTrue(chain.name(), seen.contains(chain));
+		}
+	}
+
+	@Test
 	public void theNarrowNetworkOffersTheAppAssetsAndTheNativeAsset()
 			throws Exception {
 		ThorFake narrow = new ThorFake();

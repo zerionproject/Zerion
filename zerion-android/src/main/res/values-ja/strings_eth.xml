@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 単語のリカバリーフレーズ。ETH、DAI、USDT を保管します。Tor 経由で接続します。</string>
 	<string name="eth_create_info">リカバリーフレーズは「作成」をタップした後に表示されます。Ethereum アドレスは常に同じです。このアドレスを知っている人は、その履歴と残高をすべて見ることができます。</string>
 	<string name="eth_create_invalid">名前を入力し、同じパスワードを 2 回入力してください。</string>
 	<string name="eth_wallet_added">ウォレットを追加しました。</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">共有</string>
 	<string name="eth_address_copied">アドレスをコピーしました。</string>
 	<string name="eth_same_address_note">Ethereum アドレスは常に同じです。このアドレスを知っている人は、その履歴と残高をすべて見ることができます。</string>
-	<string name="eth_gas_note_receive">DAI と USDT もこの同じアドレスに届きます。後でトークンを送るには、ネットワーク手数料用の ETH も少し必要です。</string>
 	<string name="eth_send_title">送金</string>
 	<string name="eth_send_asset">送るもの</string>
 	<string name="eth_send_available">利用可能：%1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">受け取る資産を別のものにしてください。</string>
 	<string name="eth_swap_settings">スワップの設定</string>
-	<string name="eth_swap_history">スワップ</string>
 	<string name="eth_swap_history_empty">スワップはまだありません。</string>
 	<string name="eth_swap_refresh">状況を確認</string>
-	<string name="eth_swap_record_line">%1$s から %2$s</string>
 	<string name="eth_swap_notice_title">スワップについて</string>
 	<string name="eth_swap_notice_network">スワップは公開のスワップネットワークを通じて行われます。お使いの電話は Tor 経由でそのノードのうち 2 つに価格を問い合わせ、資金を自分で送信します。Zerion が資金を預かることはありません。支払元のアドレス、受け取るアドレス、金額、それらを結び付ける指示が、ブロックチェーン上に永久に公開されます。これらのアドレスが互いに関連していることは誰でも分かります。ETH、DAI、USDT からのスワップには 0.5 パーセントの Zerion 手数料がかかり、その公開の指示に書き込まれるため、どのスワップが Zerion で行われたかは誰でも分かります。スワップを完了できない場合、スワップネットワークは自身のネットワーク手数料を差し引いて、支払元のアドレスに資金を返します。スワップネットワークは過去にスワップを停止したり資金を失ったりしたことがあります。待つ余裕のある額だけをスワップしてください。</string>
 	<string name="eth_swap_enable">読みました。スワップをオンにする。</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">有効なノードのアドレスを入力してください。</string>
 	<string name="eth_swap_saved">スワップの設定を保存しました。</string>
 	<string name="eth_swap_review_title">スワップを確認</string>
-	<string name="eth_swap_review_expected">受け取り見込み額</string>
-	<string name="eth_swap_review_minimum">価格の許容幅を考慮した最低額</string>
 	<string name="eth_swap_review_fee_liquidity">流動性手数料</string>
 	<string name="eth_swap_review_fee_outbound">送出手数料</string>
 	<string name="eth_swap_review_fee_zerion">Zerion 手数料</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">ネットワーク手数料の上限、全ステップ</string>
 	<string name="eth_swap_review_route">経路</string>
 	<string name="eth_swap_review_route_pools">スワップネットワーク上のプール %1$s と %2$s</string>
-	<string name="eth_swap_review_time">予想時間</string>
 	<string name="eth_swap_review_expiry">価格の有効期限</string>
 	<string name="eth_swap_review_countdown">この確認画面は %1$s 後に閉じます。</string>
 	<string name="eth_swap_review_to_address">受け取りアドレス</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">確認する前に価格の有効期限が切れました。新しい価格を取得してください。</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">スワップ</string>
-	<string name="eth_swap_result_track">ウォレットのメニューの「スワップ」で状況を確認できます。</string>
 	<string name="eth_swap_stage_prepared">準備中</string>
 	<string name="eth_swap_stage_not_sent">未送信</string>
 	<string name="eth_swap_stage_sent">入金を送信済み</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s（%2$s sat/vB）</string>
 	<string name="eth_swap_review_btc_note">入金では、スワップネットワークが求める手数料率以上を支払います。後から高速化や置き換えはできないため、この入金アドレス以外に届くことはありません。</string>
 	<string name="eth_swap_bitcoin_password">スワップを受け取る新しいアドレスを作成するため、この Bitcoin ウォレットのパスワードを入力してください。</string>
-	<string name="eth_swap_bitcoin_sent">スワップの入金を送信しました。受け取る Ethereum ウォレットの「スワップ」で状況を確認できます。</string>
 	<string name="eth_delete_hidden_unknown">非表示のトークンにまだ資金が残っている可能性があります。その残高は確認できませんでした。</string>
 	<string name="eth_tokens_manage">トークンの管理</string>
 	<string name="eth_tokens_intro">非表示にしたトークンは、このウォレットでは表示されず、合計に含まれず、選択肢にも出ません。残高と入金も確認されません。まだブロックに入っていない支払いとスワップは引き続き追跡され、過去の支払いは履歴に残ります。</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">名前またはネットワークで絞り込む</string>
 	<string name="eth_swap_asset_none">一致する資産がありません。</string>
 	<string name="eth_swap_assets_loading">2 つの情報源から資産の一覧を読み込んでいます。</string>
-	<string name="eth_swap_assets_ready">受け取れる資産：%1$d</string>
-	<string name="eth_swap_assets_failed">資産の一覧を読み込めませんでした。この画面を閉じて開き直し、もう一度お試しください。</string>
 	<string name="eth_swap_where_outside">別のアドレス</string>
 	<string name="eth_swap_no_wallet_shows">ここには、このトークンを表示しているウォレットがありません。いずれかのウォレットでオンにするか、別のアドレスを使ってください。</string>
 	<string name="eth_swap_address_hint">%1$s の受け取りアドレス</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion は、このアドレスを誰が持っているかを確認できません。このアドレスへの支払いは取り戻せません。</string>
 	<string name="eth_swap_scan_not_address">このコードには %1$s アドレスが含まれていません。</string>
 	<string name="eth_swap_scan_needs_tag">このコードはメモまたはタグを求めています。スワップでは追加できないため、何も入力されませんでした。</string>
-	<string name="eth_swap_kept_in_wallet">次のウォレットの「スワップ」に表示：%1$s</string>
 	<string name="eth_swap_choose_keeper">このスワップをどのウォレットに表示しますか？</string>
 	<string name="eth_swap_review_to_outside">自分で入力した受け取りアドレス</string>
 	<string name="eth_swap_review_outside_warning">このアドレスは自分で入力したもので、Zerion はその鍵を誰が持っているかを確認できません。スワップがこのアドレスに支払われると、資金は取り戻せません。自分が鍵を持っているウォレットのアドレスを使ってください。取引所の入金アドレスや、メモまたはタグが必要なアドレスでは、入金が反映されないことがあります。</string>
 	<string name="eth_swap_review_route_pool">スワップネットワーク上のプール %1$s</string>
 	<string name="eth_swap_stage_paid_out">スワップネットワークが送金済み</string>
 	<string name="eth_swap_error_destination_network">このアドレスはスワップネットワークのものです。自分が鍵を持っているウォレットのアドレスを使ってください。</string>
-	<string name="eth_swap_bitcoin_sent_kept">スワップの入金を送信しました。Ethereum ウォレット %1$s の「スワップ」で状況を確認できます。</string>
 	<string name="eth_swap_error_memo_does_not_fit">スワップの指示が、この資産とアドレスには長すぎます。何も送信されていません。Bitcoin からのスワップに入るのは最大 80 文字のため、同じウォレットのより短いアドレスなら収まる可能性があります。</string>
 	<string name="eth_swap_error_refused">スワップネットワークがこの要求を拒否しました。何も送信されていません。</string>
 	<string name="eth_swap_error_destination_contract">このアドレスはウォレットではなく、スマートコントラクトです。スワップネットワークは、このアドレスへの支払いを反映しないことがあります。自分が鍵を持っているウォレットのアドレスを使ってください。</string>
 	<string name="eth_swap_review_contract_note">Zerion は、このアドレスがスマートコントラクトかどうかを確認できませんでした。スマートコントラクトのアドレスへの支払いは、反映されないことがあります。</string>
 	<string name="eth_swap_review_fee_none">このスワップではなし</string>
-	<string name="eth_swap_need_ethereum_wallet">Bitcoin からのスワップは Ethereum ウォレットの「スワップ」に表示されますが、ここでは Ethereum ウォレットが開かれていません。Ethereum ウォレットを追加するか、ロックされている場合は Ethereum ウォレットを開いてから、スワップに戻ってください。</string>
 	<string name="eth_swap_paste_not_address">コピーしたテキストには %1$s アドレスが含まれていません。</string>
 	<string name="eth_swap_paste_needs_tag">コピーしたテキストはメモまたはタグを求めています。スワップでは追加できないため、何も入力されませんでした。</string>
 	<string name="eth_swf_options">スワップのオプション</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">受取先を選択</string>
 	<string name="eth_swf_to_wallet">受取先ウォレット：%1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">自分の Bitcoin ウォレットを開く</string>
-	<string name="eth_swf_tolerance_line">価格の許容幅：%1$s</string>
 	<string name="eth_swf_review">スワップを確認</string>
 	<string name="eth_swf_wallets_pin">%1$s ウォレットの PIN</string>
 	<string name="eth_swf_wallets_password">%1$s ウォレットのパスワード</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">ウォレット「%1$s」のパスワードが違います。</string>
 	<string name="eth_swf_amount_paid">支払った金額</string>
 	<string name="eth_swf_amount">金額</string>
-	<string name="eth_swf_pays_out">払い出し</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">使える金額の %1$d%% を入力</string>
 	<string name="amt_max_desc">送れる最大額を入力</string>
 	<string name="amt_switch">%1$s と %2$s を切り替え</string>
 	<string name="amt_max_checking">最大のネットワーク手数料を読み取っています。</string>
 	<string name="amt_max_failed">現在、最大は使用できません。%1$s</string>
-	<string name="amt_review_about">約 %1$s、入力した金額から</string>
-	<string name="amt_unit_price">価格: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">金額の単位を切り替え</string>
 </resources>

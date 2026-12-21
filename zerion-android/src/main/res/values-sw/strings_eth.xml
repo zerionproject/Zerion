@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Kifungu cha urejeshaji cha maneno 12. Huhifadhi ETH, DAI na USDT. Huunganishwa kupitia Tor.</string>
 	<string name="eth_create_info">Kifungu cha urejeshaji kinaonyeshwa baada ya kugusa Unda. Anwani yako ya Ethereum ni ileile kila wakati. Yeyote anayeijua anaweza kuona historia yake yote na salio lake.</string>
 	<string name="eth_create_invalid">Weka jina na nenosiri lilelile mara mbili.</string>
 	<string name="eth_wallet_added">Pochi imeongezwa.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Shiriki</string>
 	<string name="eth_address_copied">Anwani imenakiliwa.</string>
 	<string name="eth_same_address_note">Anwani yako ya Ethereum ni ileile kila wakati. Yeyote anayeijua anaweza kuona historia yake yote na salio lake.</string>
-	<string name="eth_gas_note_receive">DAI na USDT hufika kwenye anwani hii hii. Ili kutuma tokeni baadaye, pochi pia inahitaji ETH kidogo kwa ajili ya ada ya mtandao.</string>
 	<string name="eth_send_title">Tuma</string>
 	<string name="eth_send_asset">Unatuma nini</string>
 	<string name="eth_send_available">Inapatikana: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Chagua rasilimali tofauti ya kupokea.</string>
 	<string name="eth_swap_settings">Mipangilio ya kubadilishana</string>
-	<string name="eth_swap_history">Mabadilishano</string>
 	<string name="eth_swap_history_empty">Bado hakuna mabadilishano.</string>
 	<string name="eth_swap_refresh">Kagua hali</string>
-	<string name="eth_swap_record_line">%1$s kwenda %2$s</string>
 	<string name="eth_swap_notice_title">Kuhusu mabadilishano</string>
 	<string name="eth_swap_notice_network">Mabadilishano hupitia mtandao wa umma wa kubadilishana. Simu yako huuliza bei kwa nodi mbili za mtandao huo kupitia Tor na hutuma fedha yenyewe; Zerion haizishikilii kamwe. Mabadilishano hubaki hadharani kwenye mnyororo wa vitalu milele: anwani unayolipa kutoka kwake, anwani inayopokea, viasi na maelekezo yanayoviunganisha. Mtu yeyote anaweza kuona kwamba anwani hizi zinahusiana. Mabadilishano kutoka ETH, DAI na USDT yana ada ya Zerion ya asilimia 0.5, iliyoandikwa katika maelekezo hayo ya umma, kwa hiyo mtu yeyote anaweza kuona ni mabadilishano gani yalifanywa kwa Zerion. Ikiwa mabadilishano hayawezi kukamilika, mtandao wa kubadilishana hurudisha fedha zako kwenye anwani uliyolipa kutoka kwake, ukiondoa ada yake ya mtandao. Mtandao wa kubadilishana umewahi kusimamisha mabadilishano na kupoteza fedha hapo awali; badilishana tu kiasi ambacho unaweza kumudu kukisubiri.</string>
 	<string name="eth_swap_enable">Nimesoma hili. Washa mabadilishano.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">Weka anwani sahihi ya nodi.</string>
 	<string name="eth_swap_saved">Mipangilio ya kubadilishana imehifadhiwa.</string>
 	<string name="eth_swap_review_title">Kagua badilishano</string>
-	<string name="eth_swap_review_expected">Unatarajiwa kupokea</string>
-	<string name="eth_swap_review_minimum">Kiwango cha chini baada ya uvumilivu wa bei</string>
 	<string name="eth_swap_review_fee_liquidity">Ada ya ukwasi</string>
 	<string name="eth_swap_review_fee_outbound">Ada ya kutoa</string>
 	<string name="eth_swap_review_fee_zerion">Ada ya Zerion</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">Kikomo cha ada ya mtandao, hatua zote</string>
 	<string name="eth_swap_review_route">Njia</string>
 	<string name="eth_swap_review_route_pools">Mabwawa %1$s na %2$s kwenye mtandao wa kubadilishana</string>
-	<string name="eth_swap_review_time">Muda unaokadiriwa</string>
 	<string name="eth_swap_review_expiry">Bei ni halali hadi</string>
 	<string name="eth_swap_review_countdown">Ukaguzi huu unafungwa baada ya %1$s.</string>
 	<string name="eth_swap_review_to_address">Anwani ya kupokea</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">Bei iliisha muda kabla hujathibitisha. Pata bei mpya.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Badilishana</string>
-	<string name="eth_swap_result_track">Ifuatilie chini ya Mabadilishano kwenye menyu ya pochi.</string>
 	<string name="eth_swap_stage_prepared">Inaandaa</string>
 	<string name="eth_swap_stage_not_sent">Haijatumwa</string>
 	<string name="eth_swap_stage_sent">Amana imetumwa</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s kwa %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Amana inalipa angalau kiwango cha ada ambacho mtandao wa kubadilishana unaomba. Haiwezi kuharakishwa wala kubadilishwa na nyingine baadaye, kwa hiyo inaweza kufika tu kwenye anwani hii ya amana.</string>
 	<string name="eth_swap_bitcoin_password">Weka nenosiri la pochi hii ya Bitcoin ili kuunda anwani mpya itakayopokea badilishano.</string>
-	<string name="eth_swap_bitcoin_sent">Amana ya kubadilishana imetumwa. Ifuatilie chini ya Mabadilishano kwenye pochi ya Ethereum inayopokea.</string>
 	<string name="eth_delete_hidden_unknown">Tokeni iliyofichwa huenda bado ina fedha. Salio lake halikuweza kukaguliwa.</string>
 	<string name="eth_tokens_manage">Dhibiti tokeni</string>
 	<string name="eth_tokens_intro">Tokeni iliyofichwa haionyeshwi, haihesabiwi wala haipendekezwi katika pochi hii, na salio lake na malipo yake yanayoingia hayakaguliwi. Malipo yake ambayo bado hayajaingia kwenye kitalu na mabadilishano yake bado yanafuatiliwa, na malipo yake ya awali hubaki kwenye historia.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">Chuja kwa jina au mtandao</string>
 	<string name="eth_swap_asset_none">Hakuna rasilimali inayolingana.</string>
 	<string name="eth_swap_assets_loading">Inasoma orodha ya rasilimali kutoka vyanzo viwili.</string>
-	<string name="eth_swap_assets_ready">Rasilimali zinazoweza kupokelewa: %1$d</string>
-	<string name="eth_swap_assets_failed">Orodha ya rasilimali haikuweza kusomwa. Funga skrini hii na uifungue tena ili kujaribu mara nyingine.</string>
 	<string name="eth_swap_where_outside">Anwani nyingine</string>
 	<string name="eth_swap_no_wallet_shows">Hakuna pochi hapa inayoonyesha tokeni hii. Iwashe kwenye pochi, au tumia anwani nyingine.</string>
 	<string name="eth_swap_address_hint">Anwani ya kupokea kwenye %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion haiwezi kukagua ni nani anayeshikilia anwani hii. Malipo yanayotumwa kwake hayawezi kurudishwa.</string>
 	<string name="eth_swap_scan_not_address">Msimbo huu hauna anwani ya %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">Msimbo huu unaomba memo au tag. Badilishano haliwezi kuiongeza, kwa hiyo hakuna kilichojazwa.</string>
-	<string name="eth_swap_kept_in_wallet">Limeorodheshwa chini ya Mabadilishano kwenye pochi: %1$s</string>
 	<string name="eth_swap_choose_keeper">Badilishano hili liorodheshwe kwenye pochi ipi?</string>
 	<string name="eth_swap_review_to_outside">Anwani ya kupokea, uliyoiweka wewe</string>
 	<string name="eth_swap_review_outside_warning">Uliweka anwani hii wewe mwenyewe na Zerion haiwezi kukagua ni nani anayeshikilia funguo zake. Badilishano likishalipwa kwenye anwani hiyo, fedha haziwezi kurudishwa. Tumia anwani ya pochi ambayo funguo zake unazishikilia wewe. Fedha zinazotumwa kwa anwani za amana za masoko ya sarafu za kidijitali na kwa anwani zinazohitaji memo au tag huenda zisiingizwe kwenye akaunti.</string>
 	<string name="eth_swap_review_route_pool">Bwawa %1$s kwenye mtandao wa kubadilishana</string>
 	<string name="eth_swap_stage_paid_out">Imetumwa na mtandao wa kubadilishana</string>
 	<string name="eth_swap_error_destination_network">Anwani hii ni ya mtandao wa kubadilishana. Tumia anwani ya pochi ambayo funguo zake unazishikilia wewe.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Amana ya kubadilishana imetumwa. Ifuatilie chini ya Mabadilishano kwenye pochi ya Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Maelekezo ya kubadilishana ni marefu mno kwa rasilimali hii na anwani hii. Hakuna kilichotumwa. Badilishano kutoka Bitcoin linabeba herufi zisizozidi 80, kwa hiyo anwani fupi zaidi ya pochi hiyohiyo huenda ikatosha.</string>
 	<string name="eth_swap_error_refused">Mtandao wa kubadilishana umekataa ombi hili. Hakuna kilichotumwa.</string>
 	<string name="eth_swap_error_destination_contract">Anwani hii ni mkataba mahiri, si pochi. Mtandao wa kubadilishana huenda usiingize malipo kwenye anwani hiyo. Tumia anwani ya pochi ambayo funguo zake unazishikilia wewe.</string>
 	<string name="eth_swap_review_contract_note">Zerion haikuweza kukagua kama anwani hii ni mkataba mahiri. Malipo yanayotumwa kwa anwani ya mkataba mahiri huenda yasiingizwe.</string>
 	<string name="eth_swap_review_fee_none">Hakuna kwenye badilishano hili</string>
-	<string name="eth_swap_need_ethereum_wallet">Badilishano kutoka Bitcoin huorodheshwa chini ya Mabadilishano kwenye pochi ya Ethereum, na hakuna iliyo wazi hapa. Ongeza pochi ya Ethereum, au fungua pochi zako za Ethereum ikiwa zimefungwa, kisha urudi ili kubadilishana.</string>
 	<string name="eth_swap_paste_not_address">Maandishi yaliyonakiliwa hayana anwani ya %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">Maandishi yaliyonakiliwa yanaomba memo au tag. Badilishano haliwezi kuiongeza, kwa hiyo hakuna kilichojazwa.</string>
 	<string name="eth_swf_options">Chaguo za kubadilishana</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">Chagua mpokeaji</string>
 	<string name="eth_swf_to_wallet">Kwenda pochi: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Fungua pochi zangu za Bitcoin</string>
-	<string name="eth_swf_tolerance_line">Uvumilivu wa bei: %1$s</string>
 	<string name="eth_swf_review">Kagua badilishano</string>
 	<string name="eth_swf_wallets_pin">PIN ya pochi za %1$s</string>
 	<string name="eth_swf_wallets_password">Nenosiri la pochi za %1$s</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">Nenosiri la pochi iitwayo %1$s si sahihi.</string>
 	<string name="eth_swf_amount_paid">Kiasi kilicholipwa</string>
 	<string name="eth_swf_amount">Kiasi</string>
-	<string name="eth_swf_pays_out">Hulipa</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Jaza %1$d%% ya unachoweza kutumia</string>
 	<string name="amt_max_desc">Jaza kiasi kikubwa zaidi unachoweza kutuma</string>
 	<string name="amt_switch">Badilisha kati ya %1$s na %2$s</string>
 	<string name="amt_max_checking">Inasoma ada ya mtandao kwa Max.</string>
 	<string name="amt_max_failed">Max haipatikani sasa. %1$s</string>
-	<string name="amt_review_about">Takriban %1$s, kutoka kiasi ulichoandika</string>
-	<string name="amt_unit_price">Bei: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Badilisha kipimo cha kiasi</string>
 </resources>

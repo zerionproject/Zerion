@@ -3641,7 +3641,6 @@
 	<string name="wtx_fee_unknown">Necunoscut</string>
 	<string name="wtx_fee_up_to">Până la %1$s</string>
 	<string name="wtx_fee_none">Nu s-a plătit niciun comision</string>
-	<string name="wtx_txid_plain_eth">Rețeaua nu îl indică pentru ETH primit direct</string>
 	<string name="wtx_txid_n">ID tranzacție %1$d din %2$d</string>
 	<string name="wtx_block_range">%1$s până la %2$s</string>
 	<string name="wtx_total_two">%1$s și %2$s</string>

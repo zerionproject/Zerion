@@ -284,28 +284,121 @@ public class EthSwapScreensTest {
 		View root = screen.dialog.findViewById(R.id.eth_swap_review_rows)
 				.getRootView();
 		String text = allText(root);
-		assertTrue(text.contains("298 USDT"));
-		assertTrue(text, text.contains("293.5399 USDT"));
-		java.util.Calendar cal = java.util.Calendar.getInstance();
-		cal.setTimeInMillis(r.swap.expiry * 1000L);
-		assertTrue(text, text.contains(String.valueOf(
-				cal.get(java.util.Calendar.YEAR))));
+		assertEquals("0.1 ETH", text(root, R.id.eth_swap_review_pay));
+		assertEquals(EthSwapScreens.ABOUT + "298 USDT",
+				text(root, R.id.eth_swap_review_receive));
+		assertEquals(EthSwapNames.spoken(a, SwapAsset.of(ThorAsset.ETH)),
+				root.findViewById(R.id.eth_swap_review_pay_asset)
+						.getContentDescription().toString());
+		assertEquals(EthSwapNames.spoken(a, r.swap.to), root.findViewById(
+				R.id.eth_swap_review_receive_asset).getContentDescription()
+				.toString());
+		assertTrue(text, text.contains(a.getString(R.string.eth_swap_from)
+				+ "\nETH\nETH\nEthereum\n0.1 ETH\n"));
+		assertTrue(text, text.contains(a.getString(
+				R.string.eth_sw9_receive_about) + "\nUSDT\nUSDT\nEthereum"
+				+ EthSwapNames.GAP + "ERC-20\n" + EthSwapScreens.ABOUT
+				+ "298 USDT\n"));
+		assertTrue(text, text.contains(a.getString(R.string.eth_sw9_minimum)
+				+ "\n293.5399 USDT\n"));
+		assertTrue(text, text.contains(a.getString(
+				R.string.eth_sw9_network_fee_most) + "\n" + EthText.amount(
+				WalletBalanceCache.Asset.ETH, r.plan.feeCap()) + "\n"));
+		assertTrue(text, text.contains(a.getString(
+				R.string.eth_sw9_service_fee) + "\n1.5 USDT (0.5%)\n"));
+		String took = EthSwapScreens.timeText(a, r.totalSwapSeconds());
+		assertEquals(took != null, text.contains(a.getString(
+				R.string.eth_sw9_time) + "\n"));
+		if (took != null) {
+			assertTrue(text, text.contains(a.getString(R.string.eth_sw9_time)
+					+ "\n" + took + "\n"));
+		}
+		assertTrue(text, text.contains(a.getString(R.string.eth_sw9_recipient)
+				+ "\n" + r.swap.destination + "\n"));
 		assertFalse(text.contains(a.getString(R.string.eth_warning_fee_disagree)));
-		assertTrue(text.contains("1.5 USDT (0.5%)"));
-		assertTrue(text.contains("0.5 USDT"));
-		assertTrue(text.contains(r.swap.vault));
-		assertTrue(text.contains(r.swap.destination));
-		assertTrue(text.contains(a.getString(R.string.eth_swap_review_minimum)));
-		assertTrue(text.contains(a.getString(
+		assertFalse(text.contains(r.swap.vault));
+		assertFalse(text.contains(ThorAsset.USDT.pool()));
+		assertFalse(text.contains(a.getString(R.string.eth_swap_notice_network)));
+		assertFalse(text.contains(a.getString(
+				R.string.eth_swap_review_streaming)));
+		assertFalse(text.contains(a.getString(
 				R.string.eth_swap_review_fee_outbound)));
-		assertTrue(text.contains(a.getString(R.string.eth_swap_review_fee_zerion)));
-		assertTrue(text.contains(a.getString(
-				R.string.eth_swap_review_network_total)));
-		assertTrue(text.contains("0.1 ETH"));
+		for (int warning : new int[] {R.id.eth_swap_review_outside,
+				R.id.eth_swap_review_contract_note,
+				R.id.eth_swap_review_low_liquidity, R.id.eth_swap_review_pool}) {
+			assertEquals(View.GONE, root.findViewById(warning).getVisibility());
+		}
 		assertEquals(View.GONE, screen.dialog.findViewById(
 				R.id.eth_swap_til_wallet_password).getVisibility());
 		assertEquals(ThorAffiliate.BPS, r.swap.affiliate.bps);
+		View info = root.findViewById(R.id.eth_swap_review_info);
+		float density = a.getResources().getDisplayMetrics().density;
+		assertTrue(info.getMinimumHeight() >= (int) (48 * density));
+		assertFalse(screen.detailsOpen());
+
+		String more = details(screen);
+		java.util.Calendar cal = java.util.Calendar.getInstance();
+		cal.setTimeInMillis(r.swap.expiry * 1000L);
+		assertTrue(more, more.contains(String.valueOf(
+				cal.get(java.util.Calendar.YEAR))));
+		assertTrue(more, more.contains(a.getString(
+				R.string.eth_swap_review_fee_outbound) + "\n0.5 USDT\n"));
+		assertTrue(more, more.contains(a.getString(
+				R.string.eth_swap_review_fee_zerion) + "\n1.5 USDT (0.5%)\n"));
+		assertTrue(more, more.contains(a.getString(
+				R.string.eth_swap_review_fee_liquidity)));
+		assertTrue(more, more.contains(a.getString(
+				R.string.eth_swap_review_network_total) + "\n" + EthText.amount(
+				WalletBalanceCache.Asset.ETH, r.plan.feeCap()) + "\n"));
+		assertTrue(more, more.contains(a.getString(
+				R.string.eth_swap_review_deposit_address) + "\n" + r.swap.vault
+				+ "\n"));
+		assertTrue(more, more.contains(a.getString(
+				R.string.eth_swap_review_router) + "\n"
+				+ r.swap.router.toChecksumString() + "\n"));
+		assertTrue(more, more.contains(a.getString(
+				R.string.eth_swap_review_to_address) + "\n" + r.swap.destination
+				+ "\n"));
+		assertTrue(more, more.contains(a.getString(R.string.eth_sw9_asset_id)
+				+ "\n" + ThorAsset.USDT.pool() + "\n"));
+		assertTrue(more, more.contains(a.getString(
+				R.string.eth_swap_review_streaming)));
+		assertTrue(more, more.contains(a.getString(
+				R.string.eth_swap_notice_network)));
+		assertFalse(more.contains(a.getString(
+				R.string.eth_swap_review_outside_warning)));
+		Dialog sheet = ShadowDialog.getLatestDialog();
+		info.performClick();
+		idle();
+		assertSame(sheet, ShadowDialog.getLatestDialog());
 		screen.close();
+		idle();
+		assertFalse(sheet.isShowing());
+		assertFalse(screen.detailsOpen());
+
+		EthSwapScreens.Review named = EthSwapScreens.openReview(a, r, "Own",
+				false, true, "Savings", new Recorder());
+		named.dialog.show();
+		idle();
+		assertEquals("Savings", text(reviewRoot(named),
+				R.id.eth_swap_review_destination));
+		assertFalse(allText(reviewRoot(named)).contains(r.swap.destination));
+		assertTrue(details(named).contains(r.swap.destination + "\n"));
+		named.dialog.dismiss();
+		idle();
+		assertFalse(named.detailsOpen());
+		assertFalse(ShadowDialog.getLatestDialog().isShowing());
+	}
+
+	private static String details(EthSwapScreens.Review screen) {
+		reviewRoot(screen).findViewById(R.id.eth_swap_review_info)
+				.performClick();
+		idle();
+		assertTrue(screen.detailsOpen());
+		Dialog d = ShadowDialog.getLatestDialog();
+		assertTrue(SecureDialogs.isProtected(d.getWindow()));
+		return allText(d.findViewById(R.id.eth_sw9_details_rows)
+				.getRootView());
 	}
 
 	@Test
@@ -442,8 +535,12 @@ public class EthSwapScreensTest {
 	public void theListKeepsAppAssetsFirstAndFiltersByNameNetworkAndContract() {
 		List<SwapAsset> fallback = EthSwapScreens.choices(null, ThorAsset.ETH);
 		assertEquals(Arrays.asList(SwapAsset.of(ThorAsset.BTC),
-				SwapAsset.of(ThorAsset.DAI), SwapAsset.of(ThorAsset.USDT)),
-				fallback);
+				SwapAsset.of(ThorAsset.DAI), SwapAsset.of(ThorAsset.USDT),
+				SwapAsset.of(ThorAsset.USDC)), fallback);
+		assertEquals(Arrays.asList(SwapAsset.of(ThorAsset.BTC),
+				SwapAsset.of(ThorAsset.ETH), SwapAsset.of(ThorAsset.DAI),
+				SwapAsset.of(ThorAsset.USDT)),
+				EthSwapScreens.choices(null, ThorAsset.USDC));
 		List<SwapAsset> wide = new ArrayList<>(wideList());
 		wide.add(SwapAsset.parse("NEW.COIN"));
 		wide.add(SwapAsset.parse("DOGE.DOGE"));
@@ -472,6 +569,15 @@ public class EthSwapScreensTest {
 		assertEquals(list, EthSwapScreens.filter(list, ""));
 	}
 
+	private static List<View> assetRows(ViewGroup list) {
+		List<View> out = new ArrayList<>();
+		for (int i = 0; i < list.getChildCount(); i++) {
+			View row = list.getChildAt(i);
+			if (row.findViewById(R.id.eth_swap_asset_name) != null) out.add(row);
+		}
+		return out;
+	}
+
 	private static List<String> pools(List<SwapAsset> assets) {
 		List<String> out = new ArrayList<>();
 		for (SwapAsset a : assets) out.add(a.pool());
@@ -487,9 +593,7 @@ public class EthSwapScreensTest {
 		View root = f.screen.root;
 		f.offered(wideList());
 		idle();
-		assertEquals(a.getString(R.string.eth_swap_assets_ready, 9),
-				((TextView) root.findViewById(R.id.eth_swap_assets_note))
-						.getText().toString());
+		assertEquals(0, f.receiver.listStatus());
 		assertEquals(ThorAsset.DAI, f.receiver.asset().own);
 		assertEquals(View.GONE,
 				root.findViewById(R.id.eth_swap_outside_box).getVisibility());
@@ -497,7 +601,9 @@ public class EthSwapScreensTest {
 		idle();
 		android.app.Dialog picker = ShadowDialog.getLatestDialog();
 		ViewGroup rows = picker.findViewById(R.id.eth_swap_asset_list);
-		assertEquals(9, rows.getChildCount());
+		assertEquals(9, assetRows(rows).size());
+		assertEquals(View.GONE, picker.findViewById(
+				R.id.eth_swap_picker_status).getVisibility());
 		((EditText) picker.findViewById(R.id.eth_swap_filter)).setText("zzz");
 		idle();
 		assertEquals(0, rows.getChildCount());
@@ -505,10 +611,15 @@ public class EthSwapScreensTest {
 				R.id.eth_swap_filter_empty).getVisibility());
 		((EditText) picker.findViewById(R.id.eth_swap_filter)).setText("doge");
 		idle();
-		assertEquals(1, rows.getChildCount());
-		assertTrue(allText(rows).contains(a.getString(
-				R.string.eth_swap_asset_on_chain, "DOGE", "Dogecoin")));
-		rows.getChildAt(0).performClick();
+		assertEquals(1, assetRows(rows).size());
+		assertEquals(2, rows.getChildCount());
+		assertEquals("Dogecoin", ((TextView) rows.getChildAt(0)).getText()
+				.toString());
+		assertEquals("DOGE", text(assetRows(rows).get(0),
+				R.id.eth_swap_asset_name));
+		assertEquals("Dogecoin", text(assetRows(rows).get(0),
+				R.id.eth_swap_asset_tags));
+		assetRows(rows).get(0).performClick();
 		idle();
 		assertFalse(picker.isShowing());
 		assertEquals("DOGE.DOGE", f.receiver.asset().pool());
@@ -823,7 +934,7 @@ public class EthSwapScreensTest {
 		assertEquals(Arrays.asList("First", "Second"), items(keepers));
 		choose(keepers, "Second");
 		idle();
-		assertEquals(a.getString(R.string.eth_swap_kept_in_wallet, "Second"),
+		assertEquals(a.getString(R.string.eth_sw9_kept_in_wallet, "Second"),
 				text(b.screen.root, R.id.eth_swap_keeper));
 		b.screen.root.findViewById(R.id.eth_swap_options).performClick();
 		idle();
@@ -855,13 +966,13 @@ public class EthSwapScreensTest {
 		idle();
 		List<String> ids = new ArrayList<>();
 		View twinRow = null;
-		for (int i = 0; i < rows.getChildCount(); i++) {
-			View row = rows.getChildAt(i);
+		for (View row : assetRows(rows)) {
 			TextView id = row.findViewById(R.id.eth_swap_asset_id);
 			TextView name = row.findViewById(R.id.eth_swap_asset_name);
-			if (!name.getText().toString().equals(a.getString(
-					R.string.eth_swap_asset_on_chain, "USDT",
-					"BNB Smart Chain"))) {
+			TextView tags = row.findViewById(R.id.eth_swap_asset_tags);
+			if (!name.getText().toString().equals("USDT")
+					|| !tags.getText().toString().equals(
+					"BNB Smart Chain  BEP-20")) {
 				continue;
 			}
 			assertEquals(View.VISIBLE, id.getVisibility());
@@ -869,7 +980,7 @@ public class EthSwapScreensTest {
 			ids.add(id.getText().toString());
 			if (id.getText().toString().equals(twin)) twinRow = row;
 		}
-		assertEquals(Arrays.asList(known, twin), ids);
+		assertEquals(Arrays.asList(twin, known), ids);
 		assertNotNull(twinRow);
 		twinRow.performClick();
 		idle();
@@ -996,10 +1107,10 @@ public class EthSwapScreensTest {
 		FragmentActivity a = host();
 		EthSwapScreens.Form f = form(a, new Asked());
 		f.offered(null);
-		assertEquals(a.getString(R.string.eth_swap_assets_failed),
-				((TextView) f.screen.root.findViewById(
-						R.id.eth_swap_assets_note)).getText().toString());
-		assertEquals(3, f.receiver.choices().size());
+		assertEquals(R.string.eth_sw9_assets_failed, f.receiver.listStatus());
+		assertEquals(Arrays.asList(SwapAsset.of(ThorAsset.BTC),
+				SwapAsset.of(ThorAsset.DAI), SwapAsset.of(ThorAsset.USDT),
+				SwapAsset.of(ThorAsset.USDC)), f.receiver.choices());
 		f.offered(Arrays.asList(SwapAsset.of(ThorAsset.ETH),
 				SwapAsset.of(ThorAsset.BTC), SwapAsset.parse("LTC.LTC")));
 		assertEquals(ThorAsset.BTC, f.receiver.asset().own);
@@ -1024,7 +1135,7 @@ public class EthSwapScreensTest {
 		f.offered(wideList());
 		f.receiver.select(SwapAsset.parse("XRP.XRP"));
 		idle();
-		assertEquals(a.getString(R.string.eth_swap_kept_in_wallet, "First"),
+		assertEquals(a.getString(R.string.eth_sw9_kept_in_wallet, "First"),
 				text(root, R.id.eth_swap_keeper));
 		assertEquals(View.VISIBLE,
 				root.findViewById(R.id.eth_swap_keeper).getVisibility());
@@ -1124,20 +1235,33 @@ public class EthSwapScreensTest {
 		EthSwapScreens.Review screen = open(a, r);
 		View root = reviewRoot(screen);
 		String text = allText(root);
-		assertTrue(text, text.contains(a.getString(
-				R.string.eth_swap_asset_on_chain, "USDT", "Tron")));
+		assertTrue(text, text.contains("USDT\nTron" + EthSwapNames.GAP
+				+ "TRC-20\n"));
+		assertEquals(a.getString(R.string.eth_swap_asset_on_chain, "USDT",
+				"Tron") + ", TRC-20", root.findViewById(
+				R.id.eth_swap_review_receive_asset).getContentDescription()
+				.toString());
 		assertTrue(text, text.contains(r.swap.to.pool()));
 		showsTheWholeAddress(screen, tron, rightToLeft);
 		assertTrue(text, text.contains(a.getString(
 				R.string.eth_swap_review_to_outside)));
+		assertTrue(shown(screen, R.id.eth_swap_review_outside));
 		assertTrue(text, text.contains(a.getString(
+				R.string.eth_sw9_warn_outside)));
+		assertFalse(text.contains(a.getString(
 				R.string.eth_swap_review_outside_warning)));
 		assertFalse(shown(screen, R.id.eth_swap_review_contract_note));
 		String receive = ((TextView) root.findViewById(
 				R.id.eth_swap_review_receive)).getText().toString();
+		assertTrue(receive, receive.startsWith(EthSwapScreens.ABOUT));
 		assertTrue(receive, receive.endsWith(" USDT"));
 		assertEquals(8, receive.substring(receive.indexOf('.') + 1,
-				receive.indexOf(' ')).length());
+				receive.lastIndexOf(' ')).length());
+		String outsideMore = details(screen);
+		assertTrue(outsideMore, outsideMore.contains(a.getString(
+				R.string.eth_swap_review_outside_warning)));
+		assertTrue(outsideMore, outsideMore.contains(a.getString(
+				R.string.eth_swap_review_to_outside) + "\n" + tron + "\n"));
 		screen.close();
 
 		String longest = SwapAddressKit.witness("bc", 0,
@@ -1168,15 +1292,28 @@ public class EthSwapScreensTest {
 		showsTheWholeAddress(bitcoin, solana, rightToLeft);
 		String bitcoinText = allText(reviewRoot(bitcoin));
 		assertTrue(bitcoinText, bitcoinText.contains(a.getString(
-				R.string.eth_swap_review_outside_warning)));
+				R.string.eth_sw9_warn_outside)));
 		assertTrue(bitcoinText, bitcoinText.contains(a.getString(
 				R.string.eth_swap_review_to_outside)));
-		assertTrue(bitcoinText, bitcoinText.contains(a.getString(
-				R.string.eth_swap_review_fee_none) + "\n"));
+		assertFalse(bitcoinText.contains(a.getString(
+				R.string.eth_sw9_service_fee)));
 		assertFalse(bitcoinText.contains("(0.5%)"));
-		assertTrue(bitcoinText, bitcoinText.contains(
-				new String(fromBitcoin.memoBytes(), "US-ASCII")));
+		assertTrue(bitcoinText, bitcoinText.contains(a.getString(
+				R.string.eth_sw9_network_fee) + "\n" + EthSwapScreens.amount(
+				ThorAsset.BTC, BigInteger.valueOf(2_000L)) + "\n"));
 		assertFalse(shown(bitcoin, R.id.eth_swap_review_contract_note));
+		String bitcoinMore = details(bitcoin);
+		assertTrue(bitcoinMore, bitcoinMore.contains(a.getString(
+				R.string.eth_swap_review_outside_warning)));
+		assertTrue(bitcoinMore, bitcoinMore.contains(a.getString(
+				R.string.eth_swap_review_fee_zerion) + "\n" + a.getString(
+				R.string.eth_swap_review_fee_none) + "\n"));
+		assertFalse(bitcoinMore.contains("(0.5%)"));
+		assertTrue(bitcoinMore, bitcoinMore.contains(a.getString(
+				R.string.eth_swap_review_memo) + "\n"
+				+ new String(fromBitcoin.memoBytes(), "US-ASCII") + "\n"));
+		assertTrue(bitcoinMore, bitcoinMore.contains(a.getString(
+				R.string.eth_swap_review_btc_note)));
 		bitcoin.close();
 
 		ThorSwapTestKit plain = new ThorSwapTestKit();
@@ -1184,16 +1321,24 @@ public class EthSwapScreensTest {
 				plain.service.quote(plain.ethToUsdt()));
 		String ownText = allText(reviewRoot(own));
 		assertFalse(ownText.contains(a.getString(
-				R.string.eth_swap_review_outside_warning)));
+				R.string.eth_sw9_warn_outside)));
 		assertFalse(ownText.contains(a.getString(
 				R.string.eth_swap_review_to_outside)));
 		assertFalse(ownText.contains(a.getString(
-				R.string.eth_swap_review_contract_note)));
+				R.string.eth_sw9_warn_contract)));
 		assertFalse(ownText.contains(a.getString(
 				R.string.eth_swap_review_fee_none)));
-		assertTrue(ownText.contains(a.getString(
-				R.string.eth_swap_asset_on_chain, "USDT", "Ethereum")));
-		assertTrue(ownText.contains(ThorAsset.USDT.pool()));
+		assertTrue(ownText.contains(a.getString(R.string.eth_sw9_recipient)));
+		assertEquals(a.getString(R.string.eth_swap_asset_on_chain, "USDT",
+				"Ethereum") + ", ERC-20", reviewRoot(own).findViewById(
+				R.id.eth_swap_review_receive_asset).getContentDescription()
+				.toString());
+		assertFalse(ownText.contains(ThorAsset.USDT.pool()));
+		String ownMore = details(own);
+		assertFalse(ownMore.contains(a.getString(
+				R.string.eth_swap_review_outside_warning)));
+		assertFalse(ownMore.contains(a.getString(
+				R.string.eth_swap_review_contract_note)));
 		own.close();
 	}
 
@@ -1215,7 +1360,8 @@ public class EthSwapScreensTest {
 			throws Exception {
 		FragmentActivity a = host();
 		ThorSwapTestKit kit = new ThorSwapTestKit().wide();
-		String note = a.getString(R.string.eth_swap_review_contract_note);
+		String note = a.getString(R.string.eth_sw9_warn_contract);
+		String longer = a.getString(R.string.eth_swap_review_contract_note);
 		String[][] unread = {{"BSC.BNB", "BSC"}, {"AVAX.AVAX", "AVAX"},
 				{"BASE.ETH", "BASE"}, {"BSC.USDT-0X55D398326F99059FF775485246999027B3197955", "BSC"}};
 		for (String[] u : unread) {
@@ -1229,6 +1375,8 @@ public class EthSwapScreensTest {
 			assertTrue(u[0], shown(screen, R.id.eth_swap_review_contract_note));
 			assertTrue(u[0], shown(screen, R.id.eth_swap_review_outside));
 			assertTrue(allText(reviewRoot(screen)).contains(note));
+			assertFalse(allText(reviewRoot(screen)).contains(longer));
+			assertTrue(details(screen).contains(longer));
 			screen.close();
 		}
 		String ethereum = EthAddress.parse(SwapAddressKit.sample(
@@ -1292,7 +1440,7 @@ public class EthSwapScreensTest {
 		assertEquals(6, six.checked.shownDecimals);
 		assertEquals(new BigInteger("29812345678"), six.swap.expectedOut());
 		EthSwapScreens.Review screen = open(a, six);
-		assertEquals("298.123456 XRP", ((TextView) reviewRoot(screen)
+		assertEquals(EthSwapScreens.ABOUT + "298.123456 XRP", ((TextView) reviewRoot(screen)
 				.findViewById(R.id.eth_swap_review_receive)).getText()
 				.toString());
 		String text = allText(reviewRoot(screen));
@@ -1308,7 +1456,7 @@ public class EthSwapScreensTest {
 		assertEquals(six.swap.memo, differ.swap.memo);
 		assertEquals(six.swap.limit, differ.swap.limit);
 		EthSwapScreens.Review whole = open(a, differ);
-		assertEquals("298.12345678 XRP", ((TextView) reviewRoot(whole)
+		assertEquals(EthSwapScreens.ABOUT + "298.12345678 XRP", ((TextView) reviewRoot(whole)
 				.findViewById(R.id.eth_swap_review_receive)).getText()
 				.toString());
 		whole.close();
@@ -1363,20 +1511,69 @@ public class EthSwapScreensTest {
 		assertEquals(R.string.eth_swap_stage_outbound,
 				EthSwapScreens.stageLabel(out.with(SwapJournal.Stage.OUTBOUND,
 						out.depositHashes, "")));
-		androidx.appcompat.app.AlertDialog d = EthSwapScreens.history(a,
-				Arrays.asList(out, own), () -> {
+		List<Dialog> tracked = new ArrayList<>();
+		int[] refreshed = {0};
+		EthSwapHistory.Screen d = EthSwapHistory.open(a,
+				Arrays.asList(out, own), new EthSwapHistory.Host() {
+					@Override
+					public void refresh() {
+						refreshed[0]++;
+					}
+
+					@Override
+					public void track(Dialog dialog) {
+						tracked.add(dialog);
+					}
 				});
-		d.show();
+		d.dialog.show();
 		idle();
-		String text = allText(d.getWindow().getDecorView());
-		assertTrue(text, text.contains(doge + "\n"));
+		assertTrue(SecureDialogs.isProtected(d.dialog.getWindow()));
+		String text = allText(d.screen.root);
+		assertTrue(text, text.contains(a.getString(R.string.eth_sw9_history)));
 		assertTrue(text, text.contains(a.getString(
 				R.string.eth_swap_stage_paid_out)));
 		assertTrue(text, text.contains(a.getString(
 				R.string.eth_swap_stage_completed)));
-		assertTrue(text, text.contains(a.getString(
-				R.string.eth_swap_asset_on_chain, "DOGE", "Dogecoin")));
+		assertTrue(text, text.contains("DOGE\nDogecoin\n"));
+		assertTrue(text, text.contains("USDT\nEthereum  ERC-20\n"));
 		assertFalse(text.contains("0x11"));
-		d.dismiss();
+		assertFalse(text.contains(doge));
+		ViewGroup rows = d.screen.root.findViewById(R.id.eth_sw9_history_rows);
+		assertEquals(2, rows.getChildCount());
+		assertEquals(View.GONE, d.screen.root.findViewById(
+				R.id.eth_sw9_history_empty).getVisibility());
+		d.screen.root.findViewById(R.id.eth_sw9_history_refresh)
+				.performClick();
+		assertEquals(1, refreshed[0]);
+		rows.getChildAt(0).performClick();
+		idle();
+		assertEquals(1, tracked.size());
+		Dialog detail = tracked.get(0);
+		assertTrue(detail.isShowing());
+		assertTrue(SecureDialogs.isProtected(detail.getWindow()));
+		String more = allText(detail.findViewById(R.id.vt_frame_content));
+		assertTrue(more, more.contains(doge + "\n"));
+		assertTrue(more, more.contains("ab\n"));
+		assertTrue(more, more.contains(a.getString(
+				R.string.eth_swap_stage_paid_out)));
+		assertTrue(more, more.contains(a.getString(
+				R.string.eth_swap_review_to_outside)));
+		assertFalse(more, more.contains(a.getString(
+				R.string.eth_sw9_payout_id)));
+		assertEquals(0, ((ViewGroup) detail.findViewById(R.id.wtx_actions))
+				.getChildCount());
+		d.show(Arrays.asList(out.with(SwapJournal.Stage.COMPLETED,
+				out.depositHashes, "FEED"), own));
+		String after = allText(detail.findViewById(R.id.vt_frame_content));
+		assertTrue(after, after.contains(a.getString(
+				R.string.eth_sw9_payout_id) + "\nFEED\n"));
+		d.show(Collections.singletonList(own));
+		idle();
+		assertFalse(detail.isShowing());
+		d.show(Collections.emptyList());
+		assertEquals(View.VISIBLE, d.screen.root.findViewById(
+				R.id.eth_sw9_history_empty).getVisibility());
+		d.close();
+		assertFalse(d.dialog.isShowing());
 	}
 }

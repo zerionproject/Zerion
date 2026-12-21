@@ -22,6 +22,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -42,7 +43,7 @@ public class ThorSwapServiceTest {
 	private static final char[] CREDENTIAL = {'2', '4', '6', '8'};
 	private static final BigInteger TENTH = new BigInteger("100000000000000000");
 	private static final byte[] ROUTER_CODE = {0x60, (byte) 0x80, 0x60, 0x40};
-	private static final String COMPLETED = "{\"stages\":{"
+	private static final String BARE = "{\"stages\":{"
 			+ "\"inbound_observed\":{\"completed\":true},"
 			+ "\"inbound_finalised\":{\"completed\":true},"
 			+ "\"swap_finalised\":{\"completed\":true},"
@@ -350,16 +351,357 @@ public class ThorSwapServiceTest {
 	public void statusNeedsBothSourcesToAgree() throws Exception {
 		ThorSwapService.Review r = service.quote(ethToUsdt());
 		moveOn();
-		service.confirm(r, CREDENTIAL.clone(), null);
-		net.a.status = COMPLETED;
+		SwapJournal.Record sent = service.confirm(r, CREDENTIAL.clone(),
+				null).record;
+		net.a.status = ThorFake.completed(sent);
 		net.b.status = SWAPPING;
 		assertEquals(SwapJournal.Stage.CHECKING,
 				service.refreshStatus(rig.walletId()).get(0).stage);
-		net.b.status = COMPLETED;
+		net.b.status = ThorFake.completed(sent);
+		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
+		assertEquals(ThorFake.PAID_ID, done.outHash);
+		assertEquals(sent.expectedOut, done.paidOut);
+		assertFalse(done.stage.open);
+	}
+
+	private void bothSay(String answer) {
+		net.a.status = answer;
+		net.b.status = answer;
+	}
+
+	private static void told(SwapJournal.Record r, String answer,
+			SwapJournal.Stage stage, @Nullable String id,
+			@Nullable BigInteger paid) throws Exception {
+		ThorStatus s = ThorStatus.parse(answer);
+		SwapJournal.Stage next = ThorSwapService.stageFor(r, s, s);
+		assertEquals(answer, stage, next);
+		assertEquals(answer, id, ThorSwapService.payoutId(r, next, s));
+		assertEquals(answer, paid, ThorSwapService.paidOut(r, s, s));
+	}
+
+	@Test
+	public void theUsersPayoutIsFoundAmongFeePayouts() throws Exception {
+		SwapJournal.Record sent = sentToUsdt();
+		String dest = EthSwapRig.DEST.toLowerHex();
+		BigInteger thor = ThorFake.units(sent);
+		String one = new ThorFake.Answer()
+				.pay(ThorFake.PAID_ID, sent.to, dest, thor).json();
+		String withFee = new ThorFake.Answer()
+				.fee(ThorFake.FEE_TO, 2_872_204L)
+				.pay(ThorFake.PAID_ID, sent.to, dest, thor).json();
+		String withTwoFees = new ThorFake.Answer()
+				.fee(ThorFake.FEE_TO, 1_914_802L)
+				.fee(ThorFake.FEE_ALSO_TO, 957_402L)
+				.pay(ThorFake.PAID_ID, sent.to, dest, thor).json();
+		String feeLast = new ThorFake.Answer()
+				.pay(ThorFake.PAID_ID, sent.to, dest, thor)
+				.fee(ThorFake.FEE_TO, 2_872_204L).json();
+		for (String answer : new String[] {one, withFee, withTwoFees,
+				feeLast}) {
+			told(sent, answer, SwapJournal.Stage.COMPLETED, ThorFake.PAID_ID,
+					sent.expectedOut);
+		}
+		bothSay(feeLast);
+		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
+		assertEquals(ThorFake.PAID_ID, done.outHash);
+		assertEquals(sent.expectedOut, done.paidOut);
+	}
+
+	@Test
+	public void twoFeePayoutsBeforeTheUsersPayoutAreSkipped()
+			throws Exception {
+		SwapJournal.Record sent = sentToUsdt();
+		bothSay(new ThorFake.Answer()
+				.fee(ThorFake.FEE_TO, 1_914_802L)
+				.fee(ThorFake.FEE_ALSO_TO, 957_402L)
+				.pay(ThorFake.PAID_ID, sent.to, EthSwapRig.DEST.toLowerHex(),
+						ThorFake.units(sent)).json());
+		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
+		assertEquals(ThorFake.PAID_ID, done.outHash);
+		assertEquals(sent.expectedOut, done.paidOut);
+	}
+
+	@Test
+	public void aFeePayoutAloneDoesNotCompleteASwap() throws Exception {
+		SwapJournal.Record sent = sentToUsdt();
+		String dest = EthSwapRig.DEST.toLowerHex();
+		String other = EthSwapRig.OWN.toLowerHex();
+		BigInteger thor = ThorFake.units(sent);
+		String feeOnly = new ThorFake.Answer()
+				.fee(ThorFake.FEE_TO, 2_872_204L).json();
+		String elsewhere = new ThorFake.Answer()
+				.fee(ThorFake.FEE_TO, 2_872_204L)
+				.pay(ThorFake.PAID_ID, sent.to, other, thor).json();
+		String otherAsset = new ThorFake.Answer()
+				.fee(ThorFake.FEE_TO, 2_872_204L)
+				.pay(ThorFake.PAID_ID, SwapAsset.of(ThorAsset.DAI), dest, thor)
+				.json();
+		for (String answer : new String[] {BARE, feeOnly, elsewhere,
+				otherAsset}) {
+			told(sent, answer, SwapJournal.Stage.OUTBOUND, null, null);
+			bothSay(answer);
+			SwapJournal.Record open =
+					service.refreshStatus(rig.walletId()).get(0);
+			assertEquals(answer, SwapJournal.Stage.OUTBOUND, open.stage);
+			assertEquals(answer, "", open.outHash);
+			assertNull(answer, open.paidOut);
+			assertTrue(answer, open.stage.open);
+		}
+		bothSay(ThorFake.completed(sent));
+		assertEquals(SwapJournal.Stage.COMPLETED,
+				service.refreshStatus(rig.walletId()).get(0).stage);
+	}
+
+	@Test
+	public void twoPayoutsThatBothMatchStoreNeitherIdNorAmount()
+			throws Exception {
+		SwapJournal.Record sent = sentToUsdt();
+		String dest = EthSwapRig.DEST.toLowerHex();
+		BigInteger half = ThorFake.units(sent).divide(BigInteger.valueOf(2));
+		String twice = new ThorFake.Answer()
+				.fee(ThorFake.FEE_TO, 2_872_204L)
+				.pay(ThorFake.PAID_ID, sent.to, dest, half)
+				.pay(ThorFake.PAID_AGAIN_ID, sent.to, dest, half).json();
+		told(sent, twice, SwapJournal.Stage.COMPLETED, "", null);
+		bothSay(twice);
+		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
+		assertEquals("", done.outHash);
+		assertNull(done.paidOut);
+	}
+
+	@Test
+	public void sourcesThatNameDifferentPayoutsLeaveTheSwapChecking()
+			throws Exception {
+		SwapJournal.Record sent = sentToUsdt();
+		String dest = EthSwapRig.DEST.toLowerHex();
+		String other = EthSwapRig.OWN.toLowerHex();
+		BigInteger thor = ThorFake.units(sent);
+		String good = ThorFake.completed(sent);
+		String[] others = {
+				new ThorFake.Answer().fee(ThorFake.FEE_TO, 2_872_204L).json(),
+				new ThorFake.Answer().fee(ThorFake.FEE_TO, 2_872_204L)
+						.pay(ThorFake.PAID_AGAIN_ID, sent.to, dest, thor)
+						.json(),
+				new ThorFake.Answer().fee(ThorFake.FEE_TO, 2_872_204L)
+						.pay(ThorFake.PAID_ID, sent.to, other, thor).json(),
+				new ThorFake.Answer()
+						.pay(ThorFake.PAID_ID, sent.to, dest, thor)
+						.fee(ThorFake.FEE_TO, 2_872_204L).json(),
+				new ThorFake.Answer().fee(ThorFake.FEE_TO, 2_872_204L)
+						.pay(ThorFake.PAID_ID, sent.to, dest, thor).unsigned()
+						.json()};
+		String turned = new ThorFake.Answer()
+				.pay(ThorFake.PAID_ID, sent.to, other, thor)
+				.pay(ThorFake.PAID_AGAIN_ID, sent.to, dest, thor).json();
+		String turnedBack = new ThorFake.Answer()
+				.pay(ThorFake.PAID_ID, sent.to, dest, thor)
+				.pay(ThorFake.PAID_AGAIN_ID, sent.to, other, thor).json();
+		assertTrue(ThorStatus.parse(turned).sameAs(
+				ThorStatus.parse(turnedBack)));
+		assertEquals(SwapJournal.Stage.CHECKING, ThorSwapService.stageFor(sent,
+				ThorStatus.parse(turned), ThorStatus.parse(turnedBack)));
+		assertNull(ThorSwapService.paidOut(sent, ThorStatus.parse(turned),
+				ThorStatus.parse(turnedBack)));
+		assertEquals(sent.expectedOut, ThorSwapService.paidOut(sent,
+				ThorStatus.parse(turned), ThorStatus.parse(turned)));
+		assertNull(ThorSwapService.paidOut(sent, ThorStatus.parse(good),
+				ThorStatus.parse(others[1])));
+		assertNull(ThorSwapService.paidOut(sent, ThorStatus.parse(good),
+				ThorStatus.parse(others[2])));
+		assertEquals(sent.expectedOut, ThorSwapService.paidOut(sent,
+				ThorStatus.parse(good), ThorStatus.parse(good)));
+		for (String answer : others) {
+			net.a.status = good;
+			net.b.status = answer;
+			SwapJournal.Record open =
+					service.refreshStatus(rig.walletId()).get(0);
+			assertEquals(answer, SwapJournal.Stage.CHECKING, open.stage);
+			assertEquals(answer, "", open.outHash);
+			assertNull(answer, open.paidOut);
+			net.a.status = answer;
+			net.b.status = good;
+			assertEquals(answer, SwapJournal.Stage.CHECKING,
+					service.refreshStatus(rig.walletId()).get(0).stage);
+		}
+	}
+
+	private static SwapJournal.Record toRune(String destination) {
+		return new SwapJournal.Record("rune", 1L, "wallet", "",
+				ThorAsset.ETH, SwapAsset.rune(), TENTH,
+				BigInteger.valueOf(500_000_000L),
+				BigInteger.valueOf(480_000_000L), destination, "=:r",
+				ThorFake.VAULT, ThorFake.NOW + 900,
+				Collections.singletonList("ab"), SwapJournal.Stage.SENT, "");
+	}
+
+	@Test
+	public void runePaidToTheUserIsToldFromTheFeeByItsAddress()
+			throws Exception {
+		String dest = SwapAddressKit.sample(SwapChain.THOR);
+		SwapJournal.Record r = toRune(dest);
+		BigInteger paid = BigInteger.valueOf(497_127_796L);
+		String feeFirst = new ThorFake.Answer()
+				.fee(ThorFake.FEE_TO, 2_872_204L)
+				.pay(ThorFake.NO_ID, SwapAsset.rune(), dest, paid).json();
+		String feeLast = new ThorFake.Answer()
+				.pay(ThorFake.NO_ID, SwapAsset.rune(), dest, paid)
+				.fee(ThorFake.FEE_TO, 2_872_204L).json();
+		told(r, feeFirst, SwapJournal.Stage.COMPLETED, "", paid);
+		told(r, feeLast, SwapJournal.Stage.COMPLETED, "", paid);
+		String withId = new ThorFake.Answer()
+				.fee(ThorFake.FEE_TO, 2_872_204L)
+				.pay(ThorFake.PAID_ID, SwapAsset.rune(), dest, paid).json();
+		told(r, withId, SwapJournal.Stage.COMPLETED, ThorFake.PAID_ID, paid);
+		String feeToTheUser = new ThorFake.Answer()
+				.fee(dest, 2_872_204L)
+				.pay(ThorFake.NO_ID, SwapAsset.rune(), dest, paid).json();
+		told(r, feeToTheUser, SwapJournal.Stage.COMPLETED, "", null);
+		told(toRune(ThorFake.FEE_ALSO_TO), feeFirst,
+				SwapJournal.Stage.OUTBOUND, null, null);
+	}
+
+	@Test
+	public void aRefundStaysARefundAndStoresNoPayout() throws Exception {
+		SwapJournal.Record sent = sentToUsdt();
+		String dest = EthSwapRig.DEST.toLowerHex();
+		String own = EthSwapRig.OWN.toLowerHex();
+		BigInteger thor = ThorFake.units(sent);
+		String plain = new ThorFake.Answer().refund(ThorFake.PAID_ID,
+				SwapAsset.of(ThorAsset.ETH), own, BigInteger.TEN).json();
+		String toTheRecipient = new ThorFake.Answer().refund(ThorFake.PAID_ID,
+				sent.to, dest, thor).json();
+		String mixed = new ThorFake.Answer()
+				.refund(ThorFake.PAID_ID, SwapAsset.of(ThorAsset.ETH), own,
+						BigInteger.TEN)
+				.pay(ThorFake.PAID_AGAIN_ID, sent.to, dest, thor).json();
+		String noId = new ThorFake.Answer().refund(ThorFake.NO_ID,
+				SwapAsset.of(ThorAsset.ETH), own, BigInteger.TEN).json();
+		String planned = new ThorFake.Answer().plannedAsRefund()
+				.pay(ThorFake.PAID_AGAIN_ID, sent.to, dest, thor).json();
+		told(sent, plain, SwapJournal.Stage.REFUNDED, ThorFake.PAID_ID, null);
+		told(sent, toTheRecipient, SwapJournal.Stage.REFUNDED,
+				ThorFake.PAID_ID, null);
+		told(sent, mixed, SwapJournal.Stage.REFUNDED, ThorFake.PAID_ID, null);
+		told(sent, noId, SwapJournal.Stage.REFUNDED, "", null);
+		told(sent, planned, SwapJournal.Stage.REFUNDED, "", null);
+		bothSay(mixed);
+		SwapJournal.Record back = service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.REFUNDED, back.stage);
+		assertEquals(ThorFake.PAID_ID, back.outHash);
+		assertNull(back.paidOut);
+		assertFalse(back.stage.open);
+	}
+
+	private static String paidOut(String memo, String asset, String address,
+			BigInteger amount) {
+		return "{\"stages\":{"
+				+ "\"inbound_observed\":{\"completed\":true},"
+				+ "\"inbound_finalised\":{\"completed\":true},"
+				+ "\"swap_finalised\":{\"completed\":true},"
+				+ "\"outbound_signed\":{\"completed\":true}},"
+				+ "\"out_txs\":[{\"id\":\"ABCD\",\"memo\":\"" + memo
+				+ "\",\"to_address\":\"" + address + "\",\"coins\":"
+				+ "[{\"asset\":\"" + asset + "\",\"amount\":\"" + amount
+				+ "\"}]}]}";
+	}
+
+	private SwapJournal.Record sentToUsdt() throws Exception {
+		ThorSwapService.Review r = service.quote(ethToUsdt());
+		moveOn();
+		service.confirm(r, CREDENTIAL.clone(), null);
+		return service.records(rig.walletId()).get(0);
+	}
+
+	@Test
+	public void aCompletedSwapKeepsWhatBothSourcesSayWasPaidOut()
+			throws Exception {
+		SwapJournal.Record sent = sentToUsdt();
+		assertNull(sent.paidOut);
+		String usdt = ThorAsset.USDT.pool();
+		String lower = EthSwapRig.DEST.toLowerHex();
+		String upper = "0x" + lower.substring(2).toUpperCase(Locale.ROOT);
+		BigInteger thor = ThorAsset.USDT.to1e8(sent.expectedOut)
+				.subtract(BigInteger.valueOf(123_456L));
+		net.a.status = paidOut("OUT:1234", usdt, lower, thor);
+		net.b.status = paidOut("OUT:1234", usdt, upper, thor);
 		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
 		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
 		assertEquals("ABCD", done.outHash);
-		assertFalse(done.stage.open);
+		BigInteger expected = sent.expectedOut.subtract(
+				BigInteger.valueOf(1_235L));
+		assertEquals(expected, done.paidOut);
+		assertEquals(sent.expectedOut, done.expectedOut);
+		assertEquals(expected,
+				service.records(rig.walletId()).get(0).paidOut);
+		net.a.status = BARE;
+		net.b.status = BARE;
+		SwapJournal.Record kept = service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(expected, kept.paidOut);
+		assertEquals(SwapJournal.Stage.COMPLETED, kept.stage);
+		assertEquals("ABCD", kept.outHash);
+	}
+
+	@Test
+	public void sourcesThatDisagreeOnThePayoutGiveNoPaidOutAmount()
+			throws Exception {
+		SwapJournal.Record sent = sentToUsdt();
+		String usdt = ThorAsset.USDT.pool();
+		String dest = EthSwapRig.DEST.toLowerHex();
+		BigInteger thor = ThorAsset.USDT.to1e8(sent.expectedOut);
+		net.a.status = paidOut("OUT:1234", usdt, dest, thor);
+		net.b.status = paidOut("OUT:1234", usdt, dest,
+				thor.subtract(BigInteger.ONE));
+		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
+		assertEquals("ABCD", done.outHash);
+		assertNull(done.paidOut);
+		assertNull(service.records(rig.walletId()).get(0).paidOut);
+	}
+
+	@Test
+	public void onlyAPayoutOfTheExpectedAssetToTheExpectedAddressCounts()
+			throws Exception {
+		SwapJournal.Record sent = sentToUsdt();
+		String usdt = ThorAsset.USDT.pool();
+		String dest = EthSwapRig.DEST.toLowerHex();
+		String other = EthSwapRig.OWN.toLowerHex();
+		BigInteger thor = ThorAsset.USDT.to1e8(sent.expectedOut);
+		ThorStatus good = ThorStatus.parse(
+				paidOut("OUT:1234", usdt, dest, thor));
+		assertEquals(sent.expectedOut,
+				ThorSwapService.paidOut(sent, good, good));
+		String[] wrong = {
+				BARE,
+				paidOut("OUT:1234", ThorAsset.ETH.pool(), dest, thor),
+				paidOut("OUT:1234", ThorAsset.DAI.pool(), dest, thor),
+				paidOut("OUT:1234", "ETH.USDT", dest, thor),
+				paidOut("OUT:1234", usdt, other, thor),
+				paidOut("OUT:1234", usdt, dest.substring(0, 40), thor),
+				paidOut("OUT:1234", usdt, dest,
+						thor.multiply(BigInteger.valueOf(2)).add(
+								BigInteger.valueOf(100))),
+				paidOut("OUT:1234", usdt, dest,
+						thor.divide(BigInteger.valueOf(2)).subtract(
+								BigInteger.valueOf(100))),
+				paidOut("REFUND:1234", usdt, dest, thor)};
+		for (String body : wrong) {
+			ThorStatus s = ThorStatus.parse(body);
+			assertNull(body, ThorSwapService.paidOut(sent, s, s));
+			if (s.stage == ThorStatus.Stage.COMPLETED) {
+				assertNull(body, ThorSwapService.paidOut(sent, good, s));
+				assertNull(body, ThorSwapService.paidOut(sent, s, good));
+			}
+		}
+		net.a.status = paidOut("REFUND:1234", usdt, dest, thor);
+		net.b.status = paidOut("REFUND:1234", usdt, dest, thor);
+		SwapJournal.Record back = service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.REFUNDED, back.stage);
+		assertEquals("ABCD", back.outHash);
+		assertNull(back.paidOut);
 	}
 
 	@Test
@@ -532,8 +874,10 @@ public class ThorSwapServiceTest {
 		EthSendPlan speed = rig.prepareSpeedUp(Hex.decode(first));
 		EthWallet.SendResult replaced = rig.send(rig.authorize(speed), speed);
 		String second = Hex.toHexString(replaced.txHashes().get(0));
-		net.a.statusByHash.put(second.toUpperCase(), COMPLETED);
-		net.b.statusByHash.put(second.toUpperCase(), COMPLETED);
+		net.a.statusByHash.put(second.toUpperCase(),
+				ThorFake.completed(sent.record));
+		net.b.statusByHash.put(second.toUpperCase(),
+				ThorFake.completed(sent.record));
 		SwapJournal.Record after = service.refreshStatus(rig.walletId()).get(0);
 		assertEquals(SwapJournal.Stage.COMPLETED, after.stage);
 		assertTrue(after.depositHashes.contains(first));
@@ -545,8 +889,8 @@ public class ThorSwapServiceTest {
 		ThorSwapService.Review r = service.quote(ethToUsdt());
 		moveOn();
 		ThorSwapService.Sent sent = service.confirm(r, CREDENTIAL.clone(), null);
-		net.a.status = COMPLETED;
-		net.b.status = COMPLETED;
+		net.a.status = ThorFake.completed(sent.record);
+		net.b.status = ThorFake.completed(sent.record);
 		net.onStatus = () -> {
 			try {
 				SwapJournal j = service.readJournal(rig.walletId());

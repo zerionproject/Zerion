@@ -1,9 +1,10 @@
 package com.professor.zerion.android.vault.wallet.btc;
 
+import com.professor.zerion.android.vault.wallet.FiatText;
+
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.math.BigDecimal;
-import java.util.Locale;
 
 import javax.annotation.Nullable;
 
@@ -74,15 +75,13 @@ public final class BtcAmountText {
 			if (price <= 0) {
 				return "";
 			}
-			return "≈ " + symbolFor(fiatCurrency)
-					+ String.format(Locale.US, "%.2f", val * price);
+			return FiatText.about(val * price, fiatCurrency);
 		}
-		double price = priceForUnit(unit, rates);
-		if (price <= 0) {
+		long sat = toSats(unit, typed, rates);
+		if (sat < 0) {
 			return "";
 		}
-		return "≈ " + String.format(Locale.US, "%.8f", val / price)
-				+ " BTC";
+		return FiatText.ABOUT + formatBtc(sat);
 	}
 
 	public static String symbolFor(String currency) {

@@ -246,4 +246,16 @@ public class WalletTxWiringTest {
 		assertTrue(read("WalletTxRows.java").contains(
 				"SecureClipboard.copy(ctx, clipLabel, copied);"));
 	}
+
+	@Test
+	public void anOpenEthereumReceiptLooksForTheRowThatReplacedIt()
+			throws Exception {
+		String body = body(read("EthWalletDetailFragment.java"),
+				"private void refreshTxScreen()");
+		int own = body.indexOf("shownRow(screen.key())");
+		int next = body.indexOf("EthTxViews.successor(screen.key(),");
+		int update = body.indexOf("screen.update(tx);");
+		assertTrue(own >= 0 && next > own && update > next);
+		assertTrue(body.contains("if (r == null && walletOpen()) {"));
+	}
 }

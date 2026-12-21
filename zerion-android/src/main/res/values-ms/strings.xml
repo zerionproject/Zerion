@@ -3429,7 +3429,6 @@
 	<string name="wtx_fee_unknown">Tidak diketahui</string>
 	<string name="wtx_fee_up_to">Sehingga %1$s</string>
 	<string name="wtx_fee_none">Tiada yuran dibayar</string>
-	<string name="wtx_txid_plain_eth">Tidak disenaraikan oleh rangkaian untuk penerimaan ETH terus</string>
 	<string name="wtx_txid_n">ID transaksi %1$d daripada %2$d</string>
 	<string name="wtx_block_range">%1$s hingga %2$s</string>
 	<string name="wtx_total_two">%1$s dan %2$s</string>

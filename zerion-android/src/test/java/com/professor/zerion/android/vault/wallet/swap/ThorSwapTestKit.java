@@ -61,6 +61,11 @@ public final class ThorSwapTestKit {
 		return service.checkWallet(walletId, ThorTestWallets.password());
 	}
 
+	public ThorSwapTestKit usdc() {
+		net.pool(ThorAsset.USDC.pool(), "100000000000000", "100000000");
+		return this;
+	}
+
 	public ThorSwapTestKit wide() {
 		net.wide();
 		return this;
@@ -106,6 +111,35 @@ public final class ThorSwapTestKit {
 
 	public int requests() {
 		return net.urls.size();
+	}
+
+	public List<String> asked() {
+		return new ArrayList<>(net.urls);
+	}
+
+	public List<String> tags() {
+		return new ArrayList<>(net.tags);
+	}
+
+	public void refuseQuotes() {
+		net.a.refuseQuotes = true;
+		net.b.refuseQuotes = true;
+	}
+
+	public void oneSourceDown() {
+		net.b.quotesDown = true;
+	}
+
+	public void refuseWith(@Nullable String first, @Nullable String second) {
+		net.a.refuseQuotes = first != null;
+		net.a.refusalBody = first != null ? first : ThorFake.REFUSAL;
+		net.b.refuseQuotes = second != null;
+		net.b.refusalBody = second != null ? second : ThorFake.REFUSAL;
+	}
+
+	public void refuseNamedQuotes(boolean first, boolean second) {
+		net.a.refuseNamedQuotes = first;
+		net.b.refuseNamedQuotes = second;
 	}
 
 	public void closeSection() {

@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">စကားလုံး 12 လုံးပါ ပြန်လည်ရယူရေး စကားစု။ ETH၊ DAI နှင့် USDT ကို ထိန်းသိမ်းသည်။ Tor မှတစ်ဆင့် ချိတ်ဆက်သည်။</string>
 	<string name="eth_create_info">ဖန်တီးရန် ကို နှိပ်ပြီးနောက် ပြန်လည်ရယူရေး စကားစုကို ပြမည်။ သင့် Ethereum လိပ်စာသည် အမြဲတမ်း တူညီသည်။ ၎င်းကို သိသူတိုင်း ၎င်း၏ မှတ်တမ်းအားလုံးနှင့် လက်ကျန်ငွေကို မြင်နိုင်သည်။</string>
 	<string name="eth_create_invalid">အမည်တစ်ခုနှင့် တူညီသော စကားဝှက်ကို နှစ်ကြိမ် ထည့်ပါ။</string>
 	<string name="eth_wallet_added">ပိုက်ဆံအိတ် ထည့်ပြီးပါပြီ။</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">ဝေမျှမည်</string>
 	<string name="eth_address_copied">လိပ်စာကို မိတ္တူကူးပြီးပါပြီ။</string>
 	<string name="eth_same_address_note">သင့် Ethereum လိပ်စာသည် အမြဲတမ်း တူညီသည်။ ၎င်းကို သိသူတိုင်း ၎င်း၏ မှတ်တမ်းအားလုံးနှင့် လက်ကျန်ငွေကို မြင်နိုင်သည်။</string>
-	<string name="eth_gas_note_receive">DAI နှင့် USDT သည် ဤလိပ်စာတည်းသို့ ရောက်လာသည်။ နောက်ပိုင်း တိုကင်များ ပို့ရန် ပိုက်ဆံအိတ်တွင် ကွန်ရက် အခကြေးငွေအတွက် ETH အနည်းငယ်လည်း လိုအပ်သည်။</string>
 	<string name="eth_send_title">ပို့မည်</string>
 	<string name="eth_send_asset">ပို့မည့်အရာ</string>
 	<string name="eth_send_available">ရနိုင်သည်: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">လက်ခံရန် အခြား ပိုင်ဆိုင်မှုတစ်ခု ရွေးပါ။</string>
 	<string name="eth_swap_settings">လဲလှယ်ခြင်း ဆက်တင်များ</string>
-	<string name="eth_swap_history">လဲလှယ်မှုများ</string>
 	<string name="eth_swap_history_empty">လဲလှယ်မှု မရှိသေးပါ။</string>
 	<string name="eth_swap_refresh">အခြေအနေ စစ်ဆေးမည်</string>
-	<string name="eth_swap_record_line">%1$s မှ %2$s သို့</string>
 	<string name="eth_swap_notice_title">လဲလှယ်ခြင်းအကြောင်း</string>
 	<string name="eth_swap_notice_network">လဲလှယ်မှုများသည် အများသုံး လဲလှယ်ရေး ကွန်ရက်တစ်ခုမှတစ်ဆင့် ဖြစ်သည်။ သင့်ဖုန်းက Tor မှတစ်ဆင့် ၎င်း၏ နိုဒ် နှစ်ခုထံ ဈေးနှုန်း မေးပြီး ငွေကို ကိုယ်တိုင် ပို့သည်၊ Zerion က ငွေကို ဘယ်တော့မှ မကိုင်ထားပါ။ လဲလှယ်မှုသည် ဘလောက်ချိန်းပေါ်တွင် အမြဲတမ်း အများမြင်နိုင်သည်။ ၎င်းတွင် သင် ငွေပေးချေသည့် လိပ်စာ၊ လက်ခံသည့် လိပ်စာ၊ ပမာဏများနှင့် ၎င်းတို့ကို ချိတ်ဆက်ထားသည့် ညွှန်ကြားချက် ပါဝင်သည်။ ဤလိပ်စာများ အတူတကွ ဆက်စပ်နေကြောင်း မည်သူမဆို မြင်နိုင်သည်။ ETH၊ DAI နှင့် USDT မှ လဲလှယ်မှုများတွင် 0.5 ရာခိုင်နှုန်း Zerion အခကြေးငွေ ပါဝင်ပြီး ၎င်းကို ထိုအများမြင် ညွှန်ကြားချက်ထဲ ရေးထားသောကြောင့် မည်သည့် လဲလှယ်မှုများကို Zerion ဖြင့် ပြုလုပ်ခဲ့သည်ကို မည်သူမဆို မြင်နိုင်သည်။ လဲလှယ်မှု မပြီးဆုံးနိုင်ပါက လဲလှယ်ရေး ကွန်ရက်က ၎င်း၏ ကွန်ရက် အခကြေးငွေကို နုတ်ပြီး သင့်ငွေကို သင် ငွေပေးချေခဲ့သည့် လိပ်စာသို့ ပြန်ပို့သည်။ လဲလှယ်ရေး ကွန်ရက်သည် ယခင်က လဲလှယ်မှုများကို ခေတ္တ ရပ်ခဲ့ဖူးပြီး ငွေများ ဆုံးရှုံးခဲ့ဖူးသည်။ စောင့်ဆိုင်းရန် တတ်နိုင်သည့် ပမာဏကိုသာ လဲလှယ်ပါ။</string>
 	<string name="eth_swap_enable">ဤအကြောင်းအရာကို ဖတ်ပြီးပါပြီ။ လဲလှယ်ခြင်းကို ဖွင့်မည်။</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">မှန်ကန်သော နိုဒ် လိပ်စာ ထည့်ပါ။</string>
 	<string name="eth_swap_saved">လဲလှယ်ခြင်း ဆက်တင်များကို သိမ်းပြီးပါပြီ။</string>
 	<string name="eth_swap_review_title">လဲလှယ်မှုကို ပြန်စစ်ပါ</string>
-	<string name="eth_swap_review_expected">လက်ခံရရန် မျှော်မှန်းချက်</string>
-	<string name="eth_swap_review_minimum">ဈေးနှုန်း ခွင့်ပြုအတိုင်းအတာ ပြီးနောက် အနည်းဆုံး</string>
 	<string name="eth_swap_review_fee_liquidity">ငွေဖြစ်လွယ်မှု အခကြေးငွေ</string>
 	<string name="eth_swap_review_fee_outbound">ထုတ်ပေးခြင်း အခကြေးငွေ</string>
 	<string name="eth_swap_review_fee_zerion">Zerion အခကြေးငွေ</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">ကွန်ရက် အခကြေးငွေ အမြင့်ဆုံးကန့်သတ်ချက်၊ အဆင့်အားလုံး</string>
 	<string name="eth_swap_review_route">လမ်းကြောင်း</string>
 	<string name="eth_swap_review_route_pools">လဲလှယ်ရေး ကွန်ရက်ပေါ်ရှိ %1$s နှင့် %2$s ငွေအစုများ</string>
-	<string name="eth_swap_review_time">ခန့်မှန်းကြာချိန်</string>
 	<string name="eth_swap_review_expiry">ဈေးနှုန်း သက်တမ်း</string>
 	<string name="eth_swap_review_countdown">ဤပြန်စစ်ခြင်းသည် %1$s အတွင်း ပိတ်မည်။</string>
 	<string name="eth_swap_review_to_address">လက်ခံမည့် လိပ်စာ</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">သင် အတည်မပြုမီ ဈေးနှုန်း သက်တမ်းကုန်သွားသည်။ ဈေးနှုန်း အသစ် ရယူပါ။</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">လဲလှယ်မည်</string>
-	<string name="eth_swap_result_track">ပိုက်ဆံအိတ် မီနူးရှိ လဲလှယ်မှုများ အောက်တွင် ၎င်းကို ခြေရာခံပါ။</string>
 	<string name="eth_swap_stage_prepared">ပြင်ဆင်နေသည်</string>
 	<string name="eth_swap_stage_not_sent">မပို့ရပါ</string>
 	<string name="eth_swap_stage_sent">အပ်ငွေ ပို့ပြီး</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s (%2$s sat/vB နှုန်းဖြင့်)</string>
 	<string name="eth_swap_review_btc_note">အပ်ငွေသည် လဲလှယ်ရေး ကွန်ရက်က တောင်းသော အခကြေးငွေ နှုန်းကို အနည်းဆုံး ပေးချေသည်။ နောက်ပိုင်းတွင် အရှိန်မြှင့်ခြင်း သို့မဟုတ် အစားထိုးခြင်း မပြုနိုင်သောကြောင့် ဤအပ်ငွေ လိပ်စာသို့သာ ရောက်နိုင်သည်။</string>
 	<string name="eth_swap_bitcoin_password">လဲလှယ်မှုကို လက်ခံမည့် လိပ်စာအသစ်တစ်ခု ပြုလုပ်ရန် ဤ Bitcoin ပိုက်ဆံအိတ်၏ စကားဝှက်ကို ထည့်ပါ။</string>
-	<string name="eth_swap_bitcoin_sent">လဲလှယ်မှု အပ်ငွေ ပို့ပြီးပါပြီ။ လက်ခံမည့် Ethereum ပိုက်ဆံအိတ်ရှိ လဲလှယ်မှုများ အောက်တွင် ၎င်းကို ခြေရာခံပါ။</string>
 	<string name="eth_delete_hidden_unknown">ဖျောက်ထားသော တိုကင်တွင် ငွေ ရှိနေဆဲ ဖြစ်နိုင်သည်။ ၎င်း၏ လက်ကျန်ငွေကို စစ်ဆေး၍ မရခဲ့ပါ။</string>
 	<string name="eth_tokens_manage">တိုကင်များ စီမံရန်</string>
 	<string name="eth_tokens_intro">ဖျောက်ထားသော တိုကင်ကို ဤပိုက်ဆံအိတ်တွင် ပြသခြင်း၊ ရေတွက်ခြင်းနှင့် ရွေးချယ်စရာအဖြစ် ပေးခြင်း မပြုပါ။ ၎င်း၏ လက်ကျန်ငွေနှင့် ဝင်လာသော ငွေပေးချေမှုများကိုလည်း မစစ်ဆေးပါ။ ဘလောက်ထဲ မရောက်သေးသော ၎င်း၏ ငွေပေးချေမှုများနှင့် လဲလှယ်မှုများကို ဆက်လက် စောင့်ကြည့်ပြီး ယခင် ငွေပေးချေမှုများမှာ မှတ်တမ်းတွင် ဆက်ရှိနေမည်။</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">အမည် သို့မဟုတ် ကွန်ရက်ဖြင့် စစ်ထုတ်ရန်</string>
 	<string name="eth_swap_asset_none">ကိုက်ညီသော ပိုင်ဆိုင်မှု မရှိပါ။</string>
 	<string name="eth_swap_assets_loading">ပိုင်ဆိုင်မှု စာရင်းကို ရင်းမြစ် နှစ်ခုမှ ဖတ်နေသည်။</string>
-	<string name="eth_swap_assets_ready">လက်ခံနိုင်သော ပိုင်ဆိုင်မှုများ: %1$d</string>
-	<string name="eth_swap_assets_failed">ပိုင်ဆိုင်မှု စာရင်းကို ဖတ်၍ မရခဲ့ပါ။ ထပ်ကြိုးစားရန် ဤဖန်သားပြင်ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။</string>
 	<string name="eth_swap_where_outside">အခြား လိပ်စာ</string>
 	<string name="eth_swap_no_wallet_shows">ဤနေရာရှိ မည်သည့် ပိုက်ဆံအိတ်ကမျှ ဤတိုကင်ကို မပြထားပါ။ ပိုက်ဆံအိတ်တစ်ခုတွင် ၎င်းကို ဖွင့်ပါ သို့မဟုတ် အခြား လိပ်စာကို သုံးပါ။</string>
 	<string name="eth_swap_address_hint">%1$s ပေါ်ရှိ လက်ခံမည့် လိပ်စာ</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">ဤလိပ်စာကို မည်သူ ကိုင်ထားသည်ကို Zerion က စစ်ဆေး၍ မရပါ။ ၎င်းသို့ ထုတ်ပေးလိုက်သော ငွေကို ပြန်ယူ၍ မရပါ။</string>
 	<string name="eth_swap_scan_not_address">ဤကုဒ်တွင် %1$s လိပ်စာ မပါဝင်ပါ။</string>
 	<string name="eth_swap_scan_needs_tag">ဤကုဒ်သည် memo သို့မဟုတ် tag တစ်ခု တောင်းဆိုသည်။ လဲလှယ်မှုတွင် ၎င်းကို ထည့်၍ မရသောကြောင့် ဘာမျှ မဖြည့်ခဲ့ပါ။</string>
-	<string name="eth_swap_kept_in_wallet">ပိုက်ဆံအိတ်ရှိ လဲလှယ်မှုများ အောက်တွင် ပြထားသည်: %1$s</string>
 	<string name="eth_swap_choose_keeper">ဤလဲလှယ်မှုကို မည်သည့် ပိုက်ဆံအိတ်တွင် ပြမလဲ?</string>
 	<string name="eth_swap_review_to_outside">သင် ထည့်ခဲ့သော လက်ခံမည့် လိပ်စာ</string>
 	<string name="eth_swap_review_outside_warning">ဤလိပ်စာကို သင်ကိုယ်တိုင် ထည့်ခဲ့ပြီး ၎င်း၏ သော့များကို မည်သူ ကိုင်ထားသည်ကို Zerion က စစ်ဆေး၍ မရပါ။ လဲလှယ်မှုကို ၎င်းသို့ ထုတ်ပေးပြီးသည်နှင့် ငွေကို ပြန်ယူ၍ မရပါ။ သင် သော့များ ကိုင်ထားသော ပိုက်ဆံအိတ်၏ လိပ်စာကို သုံးပါ။ အိတ်စ်ချိန်းများ၏ အပ်ငွေ လိပ်စာများနှင့် memo သို့မဟုတ် tag လိုအပ်သော လိပ်စာများတွင် ငွေကို စာရင်းသွင်းမပေးခြင်း ဖြစ်နိုင်သည်။</string>
 	<string name="eth_swap_review_route_pool">လဲလှယ်ရေး ကွန်ရက်ပေါ်ရှိ %1$s ငွေအစု</string>
 	<string name="eth_swap_stage_paid_out">လဲလှယ်ရေး ကွန်ရက်က ပို့လိုက်ပြီ</string>
 	<string name="eth_swap_error_destination_network">ဤလိပ်စာသည် လဲလှယ်ရေး ကွန်ရက်၏ လိပ်စာ ဖြစ်သည်။ သင် သော့များ ကိုင်ထားသော ပိုက်ဆံအိတ်၏ လိပ်စာကို သုံးပါ။</string>
-	<string name="eth_swap_bitcoin_sent_kept">လဲလှယ်မှု အပ်ငွေ ပို့ပြီးပါပြီ။ Ethereum ပိုက်ဆံအိတ် %1$s ရှိ လဲလှယ်မှုများ အောက်တွင် ၎င်းကို ခြေရာခံပါ။</string>
 	<string name="eth_swap_error_memo_does_not_fit">လဲလှယ်ရေး ညွှန်ကြားချက်သည် ဤပိုင်ဆိုင်မှုနှင့် လိပ်စာအတွက် ရှည်လွန်းသည်။ ဘာမျှ မပို့ခဲ့ပါ။ Bitcoin မှ လဲလှယ်မှုတွင် အများဆုံး အက္ခရာ 80 လုံးသာ ဆံ့သောကြောင့် တူညီသော ပိုက်ဆံအိတ်၏ ပိုတိုသော လိပ်စာတစ်ခု ဆံ့နိုင်သည်။</string>
 	<string name="eth_swap_error_refused">လဲလှယ်ရေး ကွန်ရက်က ဤတောင်းဆိုမှုကို ငြင်းပယ်ခဲ့သည်။ ဘာမျှ မပို့ခဲ့ပါ။</string>
 	<string name="eth_swap_error_destination_contract">ဤလိပ်စာသည် ပိုက်ဆံအိတ် မဟုတ်ဘဲ စမတ် စာချုပ်တစ်ခု ဖြစ်သည်။ ၎င်းသို့ ထုတ်ပေးသော ငွေကို လဲလှယ်ရေး ကွန်ရက်က စာရင်းသွင်းမပေးခြင်း ဖြစ်နိုင်သည်။ သင် သော့များ ကိုင်ထားသော ပိုက်ဆံအိတ်၏ လိပ်စာကို သုံးပါ။</string>
 	<string name="eth_swap_review_contract_note">ဤလိပ်စာသည် စမတ် စာချုပ် ဟုတ်မဟုတ် Zerion က စစ်ဆေး၍ မရခဲ့ပါ။ စမတ် စာချုပ် လိပ်စာသို့ ထုတ်ပေးသော ငွေကို စာရင်းသွင်းမပေးခြင်း ဖြစ်နိုင်သည်။</string>
 	<string name="eth_swap_review_fee_none">ဤလဲလှယ်မှုတွင် မရှိပါ</string>
-	<string name="eth_swap_need_ethereum_wallet">Bitcoin မှ လဲလှယ်မှုကို Ethereum ပိုက်ဆံအိတ်တစ်ခုရှိ လဲလှယ်မှုများ အောက်တွင် ပြထားပြီး ဤနေရာတွင် ဖွင့်ထားသော ပိုက်ဆံအိတ် မရှိပါ။ Ethereum ပိုက်ဆံအိတ်တစ်ခု ထည့်ပါ၊ သို့မဟုတ် သင်၏ Ethereum ပိုက်ဆံအိတ်များ လော့ခ်ချထားပါက ဖွင့်ပါ၊ ထို့နောက် လဲလှယ်ရန် ပြန်လာပါ။</string>
 	<string name="eth_swap_paste_not_address">မိတ္တူကူးထားသော စာသားတွင် %1$s လိပ်စာ မပါဝင်ပါ။</string>
 	<string name="eth_swap_paste_needs_tag">မိတ္တူကူးထားသော စာသားသည် memo သို့မဟုတ် tag တစ်ခု တောင်းဆိုသည်။ လဲလှယ်မှုတွင် ၎င်းကို ထည့်၍ မရသောကြောင့် ဘာမျှ မဖြည့်ခဲ့ပါ။</string>
 	<string name="eth_swf_options">လဲလှယ်ခြင်း ရွေးချယ်စရာများ</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">လက်ခံသူ ရွေးမည်</string>
 	<string name="eth_swf_to_wallet">လက်ခံမည့် ပိုက်ဆံအိတ်: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">ကျွန်ုပ်၏ Bitcoin ပိုက်ဆံအိတ်များကို ဖွင့်မည်</string>
-	<string name="eth_swf_tolerance_line">ဈေးနှုန်း ခွင့်ပြုအတိုင်းအတာ: %1$s</string>
 	<string name="eth_swf_review">လဲလှယ်မှုကို ပြန်စစ်မည်</string>
 	<string name="eth_swf_wallets_pin">%1$s ပိုက်ဆံအိတ်များ၏ PIN</string>
 	<string name="eth_swf_wallets_password">%1$s ပိုက်ဆံအိတ်များ၏ စကားဝှက်</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">ပိုက်ဆံအိတ် %1$s ၏ စကားဝှက် မမှန်ပါ။</string>
 	<string name="eth_swf_amount_paid">ပေးချေခဲ့သော ပမာဏ</string>
 	<string name="eth_swf_amount">ပမာဏ</string>
-	<string name="eth_swf_pays_out">ထုတ်ပေးမည့် ပိုင်ဆိုင်မှု</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">သုံးနိုင်သည့်ပမာဏ၏ %1$d%% ကို ဖြည့်ပါ</string>
 	<string name="amt_max_desc">ပို့နိုင်သည့် အများဆုံးပမာဏကို ဖြည့်ပါ</string>
 	<string name="amt_switch">%1$s နှင့် %2$s အကြား ပြောင်းပါ</string>
 	<string name="amt_max_checking">အများဆုံးအတွက် ကွန်ရက် အခကြေးငွေကို ဖတ်နေသည်။</string>
 	<string name="amt_max_failed">အများဆုံးကို ယခု မရနိုင်ပါ။ %1$s</string>
-	<string name="amt_review_about">သင်ရိုက်ထည့်သော ပမာဏမှ ခန့်မှန်းခြေ %1$s</string>
-	<string name="amt_unit_price">ဈေးနှုန်း: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">ပမာဏ ယူနစ်ကို ပြောင်းပါ</string>
 </resources>

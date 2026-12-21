@@ -42,7 +42,7 @@ public class ThorBitcoinSwapTest {
 	private static final byte[] ROUTER_CODE = {0x60, (byte) 0x80, 0x60, 0x40};
 	private static final String TXID =
 			"9f2c45a12db0144909b5db269415f7319179105982ac70ed80d76ea79d923ebf";
-	private static final String COMPLETED = "{\"stages\":{"
+	private static final String BARE = "{\"stages\":{"
 			+ "\"inbound_observed\":{\"completed\":true},"
 			+ "\"inbound_finalised\":{\"completed\":true},"
 			+ "\"swap_finalised\":{\"completed\":true},"
@@ -400,14 +400,22 @@ public class ThorBitcoinSwapTest {
 		service.settleBitcoinDeposit(record, SwapJournal.Stage.SENT);
 		assertEquals(SwapJournal.Stage.SENT,
 				service.records(rig.walletId()).get(0).stage);
-		net.a.status = COMPLETED;
+		net.a.status = ThorFake.completed(read);
 		net.b.status = "{\"stages\":{\"inbound_observed\":{\"completed\":true}}}";
 		assertEquals(SwapJournal.Stage.CHECKING,
 				service.refreshStatus(rig.walletId()).get(0).stage);
-		net.b.status = COMPLETED;
+		net.b.status = BARE;
+		assertEquals(SwapJournal.Stage.CHECKING,
+				service.refreshStatus(rig.walletId()).get(0).stage);
+		net.a.status = BARE;
+		assertEquals(SwapJournal.Stage.OUTBOUND,
+				service.refreshStatus(rig.walletId()).get(0).stage);
+		net.a.status = ThorFake.completed(read);
+		net.b.status = ThorFake.completed(read);
 		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
 		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
-		assertEquals("ABCD", done.outHash);
+		assertEquals(ThorFake.PAID_ID, done.outHash);
+		assertEquals(read.expectedOut, done.paidOut);
 		boolean asked = false;
 		for (String url : net.urls) {
 			if (url.contains("/tx/status/") && url.toLowerCase().contains(TXID)) {
@@ -480,8 +488,8 @@ public class ThorBitcoinSwapTest {
 		assertTrue(released.stage.open);
 		assertEquals(0, service.markBitcoinDepositsReleased(rig.walletId(),
 				Collections.singletonList(TXID)));
-		net.a.status = COMPLETED;
-		net.b.status = COMPLETED;
+		net.a.status = ThorFake.completed(released);
+		net.b.status = ThorFake.completed(released);
 		SwapJournal.Record done = service.refreshStatus(rig.walletId()).get(0);
 		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
 		assertEquals(0, service.markBitcoinDepositsConfirmed(rig.walletId(),
@@ -673,5 +681,47 @@ public class ThorBitcoinSwapTest {
 		hiddenRefused(() -> service.recordBitcoinDeposit(again, TXID));
 		assertNull(service.pendingBitcoinReview());
 		assertTrue(service.records(rig.walletId()).isEmpty());
+	}
+
+	@Test
+	public void swapsFromBitcoinAreListedForTheWalletThatPaid()
+			throws Exception {
+		assertTrue(service.bitcoinRecords(BTC_WALLET).isEmpty());
+		ThorSwapService.BitcoinReview r = quote();
+		moveOn();
+		service.recheckBitcoin(r, 12);
+		SwapJournal.Record record = service.recordBitcoinDeposit(r, TXID);
+		service.settleBitcoinDeposit(record, SwapJournal.Stage.SENT);
+		List<SwapJournal.Record> mine = service.bitcoinRecords(BTC_WALLET);
+		assertEquals(1, mine.size());
+		assertEquals(record.id, mine.get(0).id);
+		assertEquals(SwapJournal.Stage.SENT, mine.get(0).stage);
+		assertTrue(service.bitcoinRecords("another-wallet").isEmpty());
+		int before = net.urls.size();
+		assertTrue(service.refreshBitcoinStatus("another-wallet").isEmpty());
+		assertEquals(before, net.urls.size());
+		net.a.status = ThorFake.completed(mine.get(0));
+		net.b.status = ThorFake.completed(mine.get(0));
+		List<SwapJournal.Record> after =
+				service.refreshBitcoinStatus(BTC_WALLET);
+		assertEquals(1, after.size());
+		assertEquals(SwapJournal.Stage.COMPLETED, after.get(0).stage);
+		assertEquals(ThorFake.PAID_ID, after.get(0).outHash);
+		assertTrue(net.urls.size() > before);
+		int settled = net.urls.size();
+		service.refreshBitcoinStatus(BTC_WALLET);
+		assertEquals(settled, net.urls.size());
+	}
+
+	@Test
+	public void swapsFromBitcoinAreNotListedOnceTheVaultIsLocked()
+			throws Exception {
+		rig.lock();
+		try {
+			service.bitcoinRecords(BTC_WALLET);
+			fail("expected a refusal");
+		} catch (Exception refused) {
+			assertTrue(net.urls.isEmpty());
+		}
 	}
 }

@@ -78,6 +78,10 @@ public class EthRefreshCostTest {
 				FakeChainSource.word(6));
 		n.answer(EthTokens.USDT.contract, Erc20Calls.symbol(),
 				FakeChainSource.string("USDT"));
+		n.answer(EthTokens.USDC.contract, Erc20Calls.decimals(),
+				FakeChainSource.word(6));
+		n.answer(EthTokens.USDC.contract, Erc20Calls.symbol(),
+				FakeChainSource.string("USDC"));
 		return n;
 	}
 
@@ -93,20 +97,22 @@ public class EthRefreshCostTest {
 		assertTrue(seen.isConfirmed(WalletBalanceCache.Asset.ETH));
 		assertTrue(seen.isConfirmed(WalletBalanceCache.Asset.DAI));
 		assertTrue(seen.isConfirmed(WalletBalanceCache.Asset.USDT));
+		assertTrue(seen.isConfirmed(WalletBalanceCache.Asset.USDC));
 	}
 
 	@Test
-	public void theFirstVerifiedBalanceTakesElevenRequestsPerSourceInFiveSteps() {
+	public void theFirstVerifiedBalanceTakesFifteenRequestsPerSourceInSixSteps() {
 		allConfirmed(wallet.refreshBalances());
-		assertEquals(11, a());
-		assertEquals(11, b());
-		assertEquals(5, waves.steps);
+		assertEquals(15, a());
+		assertEquals(15, b());
+		assertEquals(6, waves.steps);
+		assertEquals(4, waves.widest);
 		assertTrue(waves.widest <= EthTogether.MAX_QUESTIONS);
 		assertTrue(a() < FIRST_REFRESH_PER_SOURCE_BEFORE);
 	}
 
 	@Test
-	public void aLaterVerifiedBalanceTakesFourRequestsPerSourceInTwoSteps() {
+	public void aLaterVerifiedBalanceTakesFiveRequestsPerSourceInTwoSteps() {
 		wallet.refreshBalances();
 		int firstA = a();
 		int firstB = b();
@@ -114,10 +120,10 @@ public class EthRefreshCostTest {
 		a.head = 1003;
 		b.head = 1003;
 		allConfirmed(wallet.refreshBalances());
-		assertEquals(4, a() - firstA);
-		assertEquals(4, b() - firstB);
+		assertEquals(5, a() - firstA);
+		assertEquals(5, b() - firstB);
 		assertEquals(2, waves.steps - firstSteps);
-		assertEquals(LATER_REFRESH_PER_SOURCE_BEFORE, a() - firstA);
+		assertEquals(LATER_REFRESH_PER_SOURCE_BEFORE + 1, a() - firstA);
 	}
 
 	@Test
@@ -127,17 +133,17 @@ public class EthRefreshCostTest {
 		int balanceAfter = a();
 		wallet.poll(wallet.takeFreshHead());
 		int firstCycle = a();
-		assertEquals(11, balanceAfter);
-		assertEquals(17, firstCycle);
+		assertEquals(15, balanceAfter);
+		assertEquals(22, firstCycle);
 		assertEquals(firstCycle, b());
 		assertTrue(firstCycle < FIRST_CYCLE_PER_SOURCE_BEFORE);
 		a.head = 1003;
 		b.head = 1003;
 		allConfirmed(wallet.refreshBalances());
-		assertEquals(4, a() - firstCycle);
+		assertEquals(5, a() - firstCycle);
 		wallet.poll(wallet.takeFreshHead());
-		assertEquals(8, a() - firstCycle);
-		assertEquals(8, b() - firstCycle);
+		assertEquals(9, a() - firstCycle);
+		assertEquals(9, b() - firstCycle);
 		assertTrue(a() - firstCycle < LATER_CYCLE_PER_SOURCE_BEFORE);
 	}
 
@@ -215,7 +221,7 @@ public class EthRefreshCostTest {
 		}
 		assertTrue(attributed >= 12);
 		assertEquals(4, count.size());
-		for (Integer n : count.values()) assertTrue(n == 16 || n == 17);
+		for (Integer n : count.values()) assertTrue(n == 21 || n == 22);
 	}
 
 	@Test
@@ -301,8 +307,8 @@ public class EthRefreshCostTest {
 		allConfirmed(w.refreshBalances());
 		assertTrue(waited.get());
 		assertEquals(2, seen.size());
-		assertEquals(11, a());
-		assertEquals(11, b());
+		assertEquals(15, a());
+		assertEquals(15, b());
 	}
 
 	@Test

@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Fraza za oporavak od 12 reči. Čuva ETH, DAI i USDT. Povezuje se preko Tor mreže.</string>
 	<string name="eth_create_info">Fraza za oporavak se prikazuje kada dodirneš Napravi. Tvoja Ethereum adresa je uvek ista. Svako ko je zna može da vidi celu njenu istoriju i stanje.</string>
 	<string name="eth_create_invalid">Unesi naziv i istu lozinku dva puta.</string>
 	<string name="eth_wallet_added">Novčanik je dodat.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Podeli</string>
 	<string name="eth_address_copied">Adresa je kopirana.</string>
 	<string name="eth_same_address_note">Tvoja Ethereum adresa je uvek ista. Svako ko je zna može da vidi celu njenu istoriju i stanje.</string>
-	<string name="eth_gas_note_receive">DAI i USDT stižu na ovu istu adresu. Da bi kasnije slao tokene, novčaniku treba i malo ETH za mrežnu proviziju.</string>
 	<string name="eth_send_title">Pošalji</string>
 	<string name="eth_send_asset">Šta šalješ</string>
 	<string name="eth_send_available">Dostupno: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Izaberi drugu imovinu za primanje.</string>
 	<string name="eth_swap_settings">Podešavanja zamene</string>
-	<string name="eth_swap_history">Zamene</string>
 	<string name="eth_swap_history_empty">Još nema zamena.</string>
 	<string name="eth_swap_refresh">Proveri status</string>
-	<string name="eth_swap_record_line">%1$s u %2$s</string>
 	<string name="eth_swap_notice_title">O zamenama</string>
 	<string name="eth_swap_notice_network">Zamene idu preko javne mreže za zamenu. Tvoj telefon preko Tor mreže traži cenu od dva njena čvora i sam šalje sredstva; Zerion ih nikada ne drži. Zamena zauvek ostaje javna na blokčejnu: adresa sa koje plaćaš, adresa koja prima, iznosi i uputstvo koje ih povezuje. Svako može da vidi da te adrese pripadaju zajedno. Zamene iz ETH, DAI i USDT nose Zerion proviziju od 0,5 posto, upisanu u to javno uputstvo, pa svako može da vidi koje su zamene napravljene pomoću Zeriona. Ako zamena ne može da se završi, mreža za zamenu vraća tvoja sredstva na adresu sa koje si platio, umanjena za svoju mrežnu proviziju. Mreža za zamenu je u prošlosti pauzirala zamene i gubila sredstva; menjaj samo onoliko koliko možeš da priuštiš da čekaš.</string>
 	<string name="eth_swap_enable">Pročitao sam ovo. Uključi zamene.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">Unesi važeću adresu čvora.</string>
 	<string name="eth_swap_saved">Podešavanja zamene su sačuvana.</string>
 	<string name="eth_swap_review_title">Pregledaj zamenu</string>
-	<string name="eth_swap_review_expected">Očekuje se da primiš</string>
-	<string name="eth_swap_review_minimum">Najmanje, uz toleranciju cene</string>
 	<string name="eth_swap_review_fee_liquidity">Provizija za likvidnost</string>
 	<string name="eth_swap_review_fee_outbound">Provizija za isplatu</string>
 	<string name="eth_swap_review_fee_zerion">Zerion provizija</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">Gornja granica mrežne provizije, svi koraci</string>
 	<string name="eth_swap_review_route">Putanja</string>
 	<string name="eth_swap_review_route_pools">Bazeni %1$s i %2$s na mreži za zamenu</string>
-	<string name="eth_swap_review_time">Procenjeno vreme</string>
 	<string name="eth_swap_review_expiry">Cena važi do</string>
 	<string name="eth_swap_review_countdown">Ovaj pregled se zatvara za %1$s.</string>
 	<string name="eth_swap_review_to_address">Adresa za primanje</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">Cena je istekla pre nego što si potvrdio. Preuzmi novu cenu.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Zameni</string>
-	<string name="eth_swap_result_track">Prati je pod Zamene u meniju novčanika.</string>
 	<string name="eth_swap_stage_prepared">Priprema se</string>
 	<string name="eth_swap_stage_not_sent">Nije poslato</string>
 	<string name="eth_swap_stage_sent">Depozit poslat</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s po %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Depozit plaća najmanje onu stopu provizije koju traži mreža za zamenu. Kasnije ne može da se ubrza niti da se zameni novom transakcijom, pa može da stigne samo na ovu adresu za depozit.</string>
 	<string name="eth_swap_bitcoin_password">Unesi lozinku ovog Bitcoin novčanika da napraviš novu adresu koja prima zamenu.</string>
-	<string name="eth_swap_bitcoin_sent">Depozit zamene je poslat. Prati ga pod Zamene u Ethereum novčaniku koji prima.</string>
 	<string name="eth_delete_hidden_unknown">Sakriveni token možda još sadrži sredstva. Njegovo stanje nije moglo da se proveri.</string>
 	<string name="eth_tokens_manage">Upravljaj tokenima</string>
 	<string name="eth_tokens_intro">Sakriveni token se u ovom novčaniku ne prikazuje, ne računa i ne nudi, a njegovo stanje i dolazna plaćanja se ne proveravaju. Njegova plaćanja koja još nisu u bloku i njegove zamene se i dalje prate, a njegova ranija plaćanja ostaju u istoriji.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">Filtriraj po nazivu ili mreži</string>
 	<string name="eth_swap_asset_none">Nema imovine koja odgovara.</string>
 	<string name="eth_swap_assets_loading">Lista imovine se čita iz dva izvora.</string>
-	<string name="eth_swap_assets_ready">Imovina koja može da se primi: %1$d</string>
-	<string name="eth_swap_assets_failed">Lista imovine nije mogla da se pročita. Zatvori ovaj ekran i otvori ga ponovo da pokušaš još jednom.</string>
 	<string name="eth_swap_where_outside">Druga adresa</string>
 	<string name="eth_swap_no_wallet_shows">Nijedan novčanik ovde ne prikazuje ovaj token. Uključi ga u nekom novčaniku ili koristi drugu adresu.</string>
 	<string name="eth_swap_address_hint">Adresa za primanje na mreži %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion ne može da proveri ko drži ovu adresu. Isplata na nju ne može da se vrati.</string>
 	<string name="eth_swap_scan_not_address">Ovaj kod ne sadrži adresu na mreži %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">Ovaj kod traži memo ili tag. Zamena ne može da ga doda, pa ništa nije popunjeno.</string>
-	<string name="eth_swap_kept_in_wallet">Navedena pod Zamene u novčaniku: %1$s</string>
 	<string name="eth_swap_choose_keeper">U kom novčaniku da se navede ova zamena?</string>
 	<string name="eth_swap_review_to_outside">Adresa za primanje koju si uneo</string>
 	<string name="eth_swap_review_outside_warning">Ovu adresu si uneo sam i Zerion ne može da proveri ko drži njene ključeve. Kada se zamena isplati na nju, sredstva ne mogu da se vrate. Koristi adresu novčanika čije ključeve ti držiš. Sredstva poslata na adrese za depozit na berzama i na adrese koje traže memo ili tag možda neće biti proknjižena.</string>
 	<string name="eth_swap_review_route_pool">Bazen %1$s na mreži za zamenu</string>
 	<string name="eth_swap_stage_paid_out">Poslato iz mreže za zamenu</string>
 	<string name="eth_swap_error_destination_network">Ova adresa pripada mreži za zamenu. Koristi adresu novčanika čije ključeve ti držiš.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Depozit zamene je poslat. Prati ga pod Zamene u Ethereum novčaniku %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Uputstvo za zamenu je predugačko za ovu imovinu i ovu adresu. Ništa nije poslato. Zamena iz Bitcoin novčanika može da sadrži najviše 80 znakova, pa kraća adresa istog novčanika možda može da stane.</string>
 	<string name="eth_swap_error_refused">Mreža za zamenu je odbila ovaj zahtev. Ništa nije poslato.</string>
 	<string name="eth_swap_error_destination_contract">Ova adresa je pametni ugovor, a ne novčanik. Mreža za zamenu možda neće proknjižiti isplatu na nju. Koristi adresu novčanika čije ključeve ti držiš.</string>
 	<string name="eth_swap_review_contract_note">Zerion nije mogao da proveri da li je ova adresa pametni ugovor. Isplata na adresu pametnog ugovora možda neće biti proknjižena.</string>
 	<string name="eth_swap_review_fee_none">Nema za ovu zamenu</string>
-	<string name="eth_swap_need_ethereum_wallet">Zamena iz Bitcoin novčanika se navodi pod Zamene u Ethereum novčaniku, a ovde nijedan nije otvoren. Dodaj Ethereum novčanik ili otvori svoje Ethereum novčanike ako su zaključani, pa se vrati da zameniš.</string>
 	<string name="eth_swap_paste_not_address">Kopirani tekst ne sadrži adresu na mreži %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">Kopirani tekst traži memo ili tag. Zamena ne može da ga doda, pa ništa nije popunjeno.</string>
 	<string name="eth_swf_options">Opcije zamene</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">Izaberi primaoca</string>
 	<string name="eth_swf_to_wallet">U novčanik: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Otvori moje Bitcoin novčanike</string>
-	<string name="eth_swf_tolerance_line">Tolerancija cene: %1$s</string>
 	<string name="eth_swf_review">Pregledaj zamenu</string>
 	<string name="eth_swf_wallets_pin">PIN za %1$s novčanike</string>
 	<string name="eth_swf_wallets_password">Lozinka za %1$s novčanike</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">Pogrešna lozinka novčanika %1$s.</string>
 	<string name="eth_swf_amount_paid">Plaćeni iznos</string>
 	<string name="eth_swf_amount">Iznos</string>
-	<string name="eth_swf_pays_out">Isplaćuje se</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Popuni %1$d%% onoga što možete da potrošite</string>
 	<string name="amt_max_desc">Popuni najviše što možete da pošaljete</string>
 	<string name="amt_switch">Prebaci između %1$s i %2$s</string>
 	<string name="amt_max_checking">Čita se mrežna provizija za Maks.</string>
 	<string name="amt_max_failed">Maks trenutno nije dostupan. %1$s</string>
-	<string name="amt_review_about">Oko %1$s, od iznosa koji ste uneli</string>
-	<string name="amt_unit_price">Cena: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Promeni jedinicu iznosa</string>
 </resources>

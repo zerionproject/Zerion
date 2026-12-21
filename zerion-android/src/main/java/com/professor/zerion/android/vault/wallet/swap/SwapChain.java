@@ -48,6 +48,19 @@ public enum SwapChain {
 		return this != THOR;
 	}
 
+	public String tokenStandard() {
+		switch (this) {
+			case ETH:
+				return "ERC-20";
+			case BSC:
+				return "BEP-20";
+			case TRON:
+				return "TRC-20";
+			default:
+				return "";
+		}
+	}
+
 	public List<String> schemes() {
 		return schemes;
 	}

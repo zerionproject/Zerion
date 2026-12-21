@@ -57,6 +57,35 @@ public final class EthSwapRig {
 				FakeChainSource.word(value));
 	}
 
+	public void usdcPaused(boolean paused) {
+		f.source.usdc(paused);
+	}
+
+	public void usdcBlocks(EthAddress who) {
+		f.source.answer(EthTokens.USDC.contract,
+				Erc20Calls.isBlacklisted(who), FakeChainSource.word(1));
+	}
+
+	public void usdcSilentOnPause() {
+		f.source.answer(EthTokens.USDC.contract, Erc20Calls.paused(),
+				new byte[0]);
+	}
+
+	public void callsDisagree() {
+		f.source.failure = EthSourceException.Reason.DISAGREE;
+		f.source.failing.add("call");
+	}
+
+	public boolean askedUsdc(byte[] call) {
+		return f.source.asked.contains(FakeChainSource.key(
+				EthTokens.USDC.contract, call));
+	}
+
+	public void hide(java.util.Set<com.professor.zerion.android.vault.wallet
+			.WalletBalanceCache.Asset> assets) {
+		f.wallet.setHiddenTokens(assets);
+	}
+
 	public byte[] code(EthAddress address) throws EthWalletException {
 		return f.wallet.code(address);
 	}

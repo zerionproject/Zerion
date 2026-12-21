@@ -107,6 +107,192 @@ public class ThorPartsTest {
 	}
 
 	@Test
+	public void aPaidOutAmountIsStoredInItsOwnFormatAndReadBack()
+			throws Exception {
+		BigInteger given = new BigInteger("987654321");
+		SwapJournal.Record open = record("a", SwapJournal.Stage.SENT);
+		SwapJournal.Record done = record("b", SwapJournal.Stage.COMPLETED);
+		assertNull(done.paidOut);
+		byte[] before = SwapJournal.empty().put(open).put(done).toBytes();
+		assertEquals(SwapJournal.FORMAT, before[0]);
+		assertArrayEquals(before, SwapJournal.fromBytes(before).toBytes());
+		SwapJournal.Record paid = done.with(SwapJournal.Stage.COMPLETED,
+				done.depositHashes, "EF", given);
+		assertEquals(given, paid.paidOut);
+		byte[] raw = SwapJournal.fromBytes(before).put(paid).toBytes();
+		assertEquals(SwapJournal.FORMAT_PAID_OUT, raw[0]);
+		SwapJournal back = SwapJournal.fromBytes(raw);
+		assertEquals(2, back.records().size());
+		SwapJournal.Record b = back.find("b");
+		assertEquals(given, b.paidOut);
+		assertEquals("EF", b.outHash);
+		assertEquals(ThorAsset.USDT, b.to.own);
+		assertEquals(BigInteger.ONE, b.expectedOut);
+		SwapJournal.Record a = back.find("a");
+		assertNull(a.paidOut);
+		assertEquals(SwapJournal.Stage.SENT, a.stage);
+		assertEquals(ThorAsset.USDT, a.to.own);
+		assertEquals("ab", a.depositHash());
+		assertArrayEquals(raw, back.toBytes());
+		assertEquals(given, b.with(SwapJournal.Stage.COMPLETED,
+				b.depositHashes, "EF").paidOut);
+		assertNull(b.with(SwapJournal.Stage.REFUNDED, b.depositHashes,
+				"EF").paidOut);
+		assertNull(open.with(SwapJournal.Stage.SWAPPING, open.depositHashes,
+				"", given).paidOut);
+		assertNull(done.with(SwapJournal.Stage.COMPLETED, done.depositHashes,
+				"", BigInteger.ZERO).paidOut);
+		byte[] plain = back.put(b.with(SwapJournal.Stage.COMPLETED,
+				b.depositHashes, "EF", null)).toBytes();
+		assertEquals(SwapJournal.FORMAT, plain[0]);
+		byte[] short3 = before.clone();
+		short3[0] = SwapJournal.FORMAT_PAID_OUT;
+		for (byte[] bad : new byte[][] {short3,
+				new String(raw, StandardCharsets.ISO_8859_1).replace(
+						"987654321", "98765432x").getBytes(
+						StandardCharsets.ISO_8859_1),
+				new String(raw, StandardCharsets.ISO_8859_1).replace(
+						"987654321", "000000000").getBytes(
+						StandardCharsets.ISO_8859_1),
+				new String(raw, StandardCharsets.ISO_8859_1).replace(
+						"\tCOMPLETED", "\bREFUNDED").getBytes(
+						StandardCharsets.ISO_8859_1)}) {
+			try {
+				SwapJournal.fromBytes(bad);
+				fail("unreadable bytes were accepted");
+			} catch (IOException expected) {
+				assertNotNull(expected);
+			}
+		}
+	}
+
+	private static String paidStatus(String memo, String more) {
+		return "{\"stages\":{\"inbound_observed\":{\"completed\":true},"
+				+ "\"outbound_signed\":{\"completed\":true}},"
+				+ "\"out_txs\":[{\"id\":\"FF00\",\"memo\":\"" + memo + "\""
+				+ more + "}]}";
+	}
+
+	@Test
+	public void aStatusCarriesEveryOutgoingEntryInOrder() throws Exception {
+		String coins = ",\"to_address\":\"" + DEST + "\",\"coins\":"
+				+ "[{\"asset\":\"ETH.ETH\",\"amount\":\"12345\"}]";
+		ThorStatus paid = ThorStatus.parse(paidStatus("OUT:AB", coins));
+		assertEquals(ThorStatus.Stage.COMPLETED, paid.stage);
+		assertEquals(1, paid.outs.size());
+		assertEquals("FF00", paid.outs.get(0).id);
+		assertFalse(paid.outs.get(0).refund);
+		assertEquals("ETH.ETH", paid.outs.get(0).asset);
+		assertEquals(DEST, paid.outs.get(0).address);
+		assertEquals(BigInteger.valueOf(12345), paid.outs.get(0).amount);
+		assertNull(paid.refundHash());
+		assertTrue(paid.sameAs(ThorStatus.parse(paidStatus("OUT:AB", ""))));
+		ThorStatus refund = ThorStatus.parse(paidStatus("REFUND:AB", coins));
+		assertEquals(ThorStatus.Stage.REFUNDED, refund.stage);
+		assertEquals(1, refund.outs.size());
+		assertTrue(refund.outs.get(0).refund);
+		assertEquals("FF00", refund.refundHash());
+		assertFalse(paid.sameAs(refund));
+		String[] none = {
+				"",
+				",\"to_address\":\"" + DEST + "\"",
+				",\"coins\":[{\"asset\":\"ETH.ETH\",\"amount\":\"12345\"}]",
+				",\"to_address\":\"" + DEST + "\",\"coins\":[]",
+				",\"to_address\":\"" + DEST + "\",\"coins\":"
+						+ "[{\"asset\":\"ETH.ETH\",\"amount\":\"1\"},"
+						+ "{\"asset\":\"ETH.ETH\",\"amount\":\"2\"}]",
+				",\"to_address\":\"" + DEST + "\",\"coins\":"
+						+ "[{\"asset\":\"ETH.ETH\",\"amount\":\"0\"}]",
+				",\"to_address\":\"" + DEST + "\",\"coins\":"
+						+ "[{\"asset\":\"ETH.ETH\",\"amount\":\"-5\"}]",
+				",\"to_address\":\"" + DEST + "\",\"coins\":"
+						+ "[{\"asset\":\"ETH.ETH\",\"amount\":\"1.5\"}]",
+				",\"to_address\":\"" + DEST + "\",\"coins\":"
+						+ "[{\"asset\":\"ETH.ETH\"}]",
+				",\"to_address\":\"\",\"coins\":"
+						+ "[{\"asset\":\"ETH.ETH\",\"amount\":\"12345\"}]"};
+		for (String more : none) {
+			ThorStatus s = ThorStatus.parse(paidStatus("OUT:AB", more));
+			assertEquals(more, ThorStatus.Stage.COMPLETED, s.stage);
+			assertEquals(more, 1, s.outs.size());
+			assertEquals(more, "FF00", s.outs.get(0).id);
+			assertNull(more, s.outs.get(0).asset);
+			assertNull(more, s.outs.get(0).address);
+			assertNull(more, s.outs.get(0).amount);
+		}
+		ThorStatus twice = ThorStatus.parse("{\"stages\":{"
+				+ "\"inbound_observed\":{\"completed\":true},"
+				+ "\"outbound_signed\":{\"completed\":true}},"
+				+ "\"out_txs\":[{\"id\":\"FF00\",\"memo\":\"OUT:AB\"" + coins
+				+ "},{\"id\":\"FF01\",\"memo\":\"OUT:AB\"" + coins + "}]}");
+		assertEquals(ThorStatus.Stage.COMPLETED, twice.stage);
+		assertEquals(2, twice.outs.size());
+		assertEquals("FF00", twice.outs.get(0).id);
+		assertEquals("FF01", twice.outs.get(1).id);
+		assertFalse(twice.sameAs(paid));
+		ThorStatus turned = ThorStatus.parse("{\"stages\":{"
+				+ "\"inbound_observed\":{\"completed\":true},"
+				+ "\"outbound_signed\":{\"completed\":true}},"
+				+ "\"out_txs\":[{\"id\":\"ff01\",\"memo\":\"OUT:AB\"" + coins
+				+ "},{\"id\":\"ff00\",\"memo\":\"OUT:AB\"" + coins + "}]}");
+		assertFalse(twice.sameAs(turned));
+		assertTrue(turned.sameAs(turned));
+		ThorStatus firstBack = ThorStatus.parse(new ThorFake.Answer()
+				.refund("FF00", SwapAsset.of(ThorAsset.ETH), DEST,
+						BigInteger.TEN)
+				.pay("FF01", SwapAsset.of(ThorAsset.ETH), DEST,
+						BigInteger.TEN).json());
+		ThorStatus secondBack = ThorStatus.parse(new ThorFake.Answer()
+				.pay("FF00", SwapAsset.of(ThorAsset.ETH), DEST,
+						BigInteger.TEN)
+				.refund("FF01", SwapAsset.of(ThorAsset.ETH), DEST,
+						BigInteger.TEN).json());
+		assertEquals(ThorStatus.Stage.REFUNDED, firstBack.stage);
+		assertEquals(ThorStatus.Stage.REFUNDED, secondBack.stage);
+		assertEquals("FF00", firstBack.refundHash());
+		assertEquals("FF01", secondBack.refundHash());
+		assertFalse(firstBack.sameAs(secondBack));
+		assertTrue(firstBack.sameAs(firstBack));
+		ThorStatus feeFirst = ThorStatus.parse(new ThorFake.Answer()
+				.fee(ThorFake.FEE_TO, 2_872_204L)
+				.pay(ThorFake.PAID_ID, SwapAsset.of(ThorAsset.ETH), DEST,
+						BigInteger.valueOf(12345)).json());
+		assertEquals(ThorStatus.Stage.COMPLETED, feeFirst.stage);
+		assertEquals(2, feeFirst.outs.size());
+		assertEquals(ThorFake.NO_ID, feeFirst.outs.get(0).id);
+		assertNull(feeFirst.outs.get(0).shownId());
+		assertEquals(SwapAsset.RUNE_POOL, feeFirst.outs.get(0).asset);
+		assertEquals(ThorFake.FEE_TO, feeFirst.outs.get(0).address);
+		assertEquals(BigInteger.valueOf(2_872_204L),
+				feeFirst.outs.get(0).amount);
+		assertEquals(ThorFake.PAID_ID, feeFirst.outs.get(1).shownId());
+		assertEquals(DEST, feeFirst.outs.get(1).address);
+		assertTrue(ThorStatus.parse(new ThorFake.Answer()
+				.fee(ThorFake.FEE_TO, 2_872_204L).unsigned().json())
+				.outs.isEmpty());
+		assertNull(ThorStatus.shown(null));
+		assertNull(ThorStatus.shown(""));
+		assertNull(ThorStatus.shown("0"));
+		assertNull(ThorStatus.shown(ThorFake.NO_ID));
+		assertEquals("0A", ThorStatus.shown("0A"));
+		String head = "{\"stages\":{\"inbound_observed\":{\"completed\":true},"
+				+ "\"outbound_signed\":{\"completed\":true}},\"out_txs\":[";
+		String entry = "{\"id\":\"FF00\",\"memo\":\"OUT:AB\"}";
+		StringBuilder many = new StringBuilder(entry);
+		for (int i = 1; i < ThorStatus.MAX_OUTS; i++) {
+			many.append(',').append(entry);
+		}
+		assertEquals(ThorStatus.MAX_OUTS,
+				ThorStatus.parse(head + many + "]}").outs.size());
+		try {
+			ThorStatus.parse(head + many + "," + entry + "]}");
+			fail();
+		} catch (SwapException e) {
+			assertEquals(SwapException.Reason.MALFORMED, e.reason());
+		}
+	}
+
+	@Test
 	public void journalsFromAnOlderBuildStayReadable() throws Exception {
 		java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
 		java.io.DataOutputStream out = new java.io.DataOutputStream(bytes);
@@ -254,7 +440,7 @@ public class ThorPartsTest {
 				+ "\"outbound_signed\":{\"completed\":true}},"
 				+ "\"out_txs\":[{\"id\":\"FF00\",\"memo\":\"REFUND:AB\"}]}");
 		assertEquals(ThorStatus.Stage.REFUNDED, refund.stage);
-		assertEquals("FF00", refund.outHash);
+		assertEquals("FF00", refund.refundHash());
 		try {
 			ThorStatus.parse("{\"stages\":{"
 					+ "\"inbound_observed\":{\"completed\":true}},"

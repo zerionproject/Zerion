@@ -3547,7 +3547,6 @@
 	<string name="wtx_fee_unknown">Ei tiedossa</string>
 	<string name="wtx_fee_up_to">Enintään %1$s</string>
 	<string name="wtx_fee_none">Maksua ei maksettu</string>
-	<string name="wtx_txid_plain_eth">Verkko ei ilmoita tätä pelkän ETH:n vastaanotoista</string>
 	<string name="wtx_txid_n">Tapahtuman tunnus %1$d/%2$d</string>
 	<string name="wtx_block_range">Välillä %1$s ja %2$s</string>
 	<string name="wtx_total_two">%1$s ja %2$s</string>

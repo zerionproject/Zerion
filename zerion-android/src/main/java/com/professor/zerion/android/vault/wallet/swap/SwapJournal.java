@@ -20,6 +20,7 @@ public final class SwapJournal {
 
 	public static final int FORMAT = 1;
 	public static final int FORMAT_ANY_ASSET = 2;
+	public static final int FORMAT_PAID_OUT = 3;
 	public static final int MAX_RECORDS = 200;
 	public static final int READ_LIMIT = 4_096;
 	static final int MAX_TEXT = 512;
@@ -62,6 +63,8 @@ public final class SwapJournal {
 		public final List<String> depositHashes;
 		public final Stage stage;
 		public final String outHash;
+		@Nullable
+		public final BigInteger paidOut;
 
 		public Record(String id, long createdAt, String fromWalletId,
 				String toWalletId, ThorAsset from, ThorAsset to,
@@ -81,6 +84,17 @@ public final class SwapJournal {
 				BigInteger minimumOut, String destination, String memo,
 				String vault, long expiry, List<String> depositHashes,
 				Stage stage, String outHash) {
+			this(id, createdAt, fromWalletId, toWalletId, from, to,
+					amountNative, expectedOut, minimumOut, destination, memo,
+					vault, expiry, depositHashes, stage, outHash, null);
+		}
+
+		public Record(String id, long createdAt, String fromWalletId,
+				String toWalletId, ThorAsset from, SwapAsset to,
+				BigInteger amountNative, BigInteger expectedOut,
+				BigInteger minimumOut, String destination, String memo,
+				String vault, long expiry, List<String> depositHashes,
+				Stage stage, String outHash, @Nullable BigInteger paidOut) {
 			if (id.isEmpty() || depositHashes.size() > MAX_HASHES) {
 				throw new IllegalArgumentException("record");
 			}
@@ -101,12 +115,19 @@ public final class SwapJournal {
 					new ArrayList<>(depositHashes));
 			this.stage = stage;
 			this.outHash = outHash;
+			this.paidOut = stage == Stage.COMPLETED && paidOut != null
+					&& paidOut.signum() > 0 ? paidOut : null;
 		}
 
 		public Record with(Stage next, List<String> hashes, String out) {
+			return with(next, hashes, out, paidOut);
+		}
+
+		public Record with(Stage next, List<String> hashes, String out,
+				@Nullable BigInteger paid) {
 			return new Record(id, createdAt, fromWalletId, toWalletId, from, to,
 					amountNative, expectedOut, minimumOut, destination, memo,
-					vault, expiry, hashes, next, out);
+					vault, expiry, hashes, next, out, paid);
 		}
 
 		public boolean outside() {
@@ -185,8 +206,14 @@ public final class SwapJournal {
 			DataOutputStream out = new DataOutputStream(bytes);
 			if (records.size() > READ_LIMIT) throw new IOException("count");
 			boolean first = true;
-			for (Record r : records) first &= r.firstFormat();
-			out.writeByte(first ? FORMAT : FORMAT_ANY_ASSET);
+			boolean paid = false;
+			for (Record r : records) {
+				first &= r.firstFormat();
+				paid |= r.paidOut != null;
+			}
+			first &= !paid;
+			out.writeByte(paid ? FORMAT_PAID_OUT
+					: first ? FORMAT : FORMAT_ANY_ASSET);
 			out.writeInt(records.size());
 			for (Record r : records) {
 				text(out, r.id);
@@ -196,9 +223,10 @@ public final class SwapJournal {
 				text(out, r.from.name());
 				ThorAsset own = r.to.own;
 				text(out, first && own != null ? own.name() : r.to.pool());
+				boolean wide = !first && networkUnits(r.to);
 				text(out, r.amountNative.toString());
-				text(out, r.expectedOut.toString());
-				text(out, r.minimumOut.toString());
+				text(out, stored(r.expectedOut, wide).toString());
+				text(out, stored(r.minimumOut, wide).toString());
 				text(out, r.destination);
 				text(out, r.memo);
 				text(out, r.vault);
@@ -207,6 +235,11 @@ public final class SwapJournal {
 				for (String h : r.depositHashes) text(out, h);
 				text(out, r.stage.name());
 				text(out, r.outHash);
+				if (paid) {
+					BigInteger given = r.paidOut;
+					text(out, given == null ? ""
+							: stored(given, wide).toString());
+				}
 			}
 			out.flush();
 			return bytes.toByteArray();
@@ -218,7 +251,8 @@ public final class SwapJournal {
 	public static SwapJournal fromBytes(byte[] raw) throws IOException {
 		DataInputStream in = new DataInputStream(new ByteArrayInputStream(raw));
 		int format = in.readUnsignedByte();
-		if (format != FORMAT && format != FORMAT_ANY_ASSET) {
+		if (format != FORMAT && format != FORMAT_ANY_ASSET
+				&& format != FORMAT_PAID_OUT) {
 			throw new IOException("format");
 		}
 		int n = in.readInt();
@@ -232,9 +266,10 @@ public final class SwapJournal {
 			ThorAsset from = asset(text(in));
 			SwapAsset to = format == FORMAT ? SwapAsset.of(asset(text(in)))
 					: pool(text(in));
+			boolean wide = format != FORMAT && networkUnits(to);
 			BigInteger amount = number(text(in));
-			BigInteger expected = number(text(in));
-			BigInteger minimum = number(text(in));
+			BigInteger expected = read(number(text(in)), wide);
+			BigInteger minimum = read(number(text(in)), wide);
 			String dest = text(in);
 			String memo = text(in);
 			String vault = text(in);
@@ -250,16 +285,39 @@ public final class SwapJournal {
 				throw new IOException("stage");
 			}
 			String outHash = text(in);
+			BigInteger paid = null;
+			if (format == FORMAT_PAID_OUT) {
+				String given = text(in);
+				if (!given.isEmpty()) {
+					paid = number(given);
+					if (paid.signum() <= 0 || stage != Stage.COMPLETED) {
+						throw new IOException("paid");
+					}
+					paid = read(paid, wide);
+				}
+			}
 			try {
 				out.add(new Record(id, created, fromWallet, toWallet, from, to,
 						amount, expected, minimum, dest, memo, vault, expiry,
-						list, stage, outHash));
+						list, stage, outHash, paid));
 			} catch (IllegalArgumentException e) {
 				throw new IOException("record");
 			}
 		}
 		if (in.read() != -1) throw new IOException("trailing");
 		return new SwapJournal(out);
+	}
+
+	static boolean networkUnits(SwapAsset to) {
+		return to.own == ThorAsset.USDC;
+	}
+
+	private static BigInteger stored(BigInteger own, boolean wide) {
+		return wide ? ThorAsset.USDC.to1e8(own) : own;
+	}
+
+	private static BigInteger read(BigInteger stored, boolean wide) {
+		return wide ? ThorAsset.USDC.fromThorFloor(stored) : stored;
 	}
 
 	private static ThorAsset asset(String name) throws IOException {

@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Възстановителна фраза от 12 думи. Съхранява ETH, DAI и USDT. Свързва се през Tor.</string>
 	<string name="eth_create_info">Възстановителната фраза се показва, след като докоснеш Създай. Твоят Ethereum адрес е винаги един и същ. Всеки, който го знае, може да види цялата му история и баланса му.</string>
 	<string name="eth_create_invalid">Въведи име и една и съща парола два пъти.</string>
 	<string name="eth_wallet_added">Портфейлът е добавен.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Сподели</string>
 	<string name="eth_address_copied">Адресът е копиран.</string>
 	<string name="eth_same_address_note">Твоят Ethereum адрес е винаги един и същ. Всеки, който го знае, може да види цялата му история и баланса му.</string>
-	<string name="eth_gas_note_receive">DAI и USDT пристигат на същия адрес. За да изпращаш токени по-късно, портфейлът ще има нужда и от малко ETH за мрежовата такса.</string>
 	<string name="eth_send_title">Изпращане</string>
 	<string name="eth_send_asset">Какво да изпратиш</string>
 	<string name="eth_send_available">Налично: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Избери друг актив за получаване.</string>
 	<string name="eth_swap_settings">Настройки за размяна</string>
-	<string name="eth_swap_history">Размени</string>
 	<string name="eth_swap_history_empty">Все още няма размени.</string>
 	<string name="eth_swap_refresh">Провери състоянието</string>
-	<string name="eth_swap_record_line">%1$s към %2$s</string>
 	<string name="eth_swap_notice_title">За размените</string>
 	<string name="eth_swap_notice_network">Размените минават през публична мрежа за размяна. Телефонът ти пита два от нейните възли за цена през Tor и сам изпраща средствата; Zerion никога не ги държи. Размяната остава публична в блокчейна завинаги: адресът, от който плащаш, адресът, който получава, сумите и инструкцията, която ги свързва. Всеки може да види, че тези адреси са свързани. Размените от ETH, DAI и USDT носят такса на Zerion от 0,5 процента, записана в тази публична инструкция, така че всеки може да види кои размени са направени със Zerion. Ако размяната не може да завърши, мрежата за размяна връща средствата ти на адреса, от който си платил, минус своята мрежова такса. В миналото мрежата за размяна е спирала размени и е губила средства; разменяй само толкова, колкото можеш да си позволиш да чакаш.</string>
 	<string name="eth_swap_enable">Прочетох това. Включи размените.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">Въведи валиден адрес на възел.</string>
 	<string name="eth_swap_saved">Настройките за размяна са запазени.</string>
 	<string name="eth_swap_review_title">Преглед на размяната</string>
-	<string name="eth_swap_review_expected">Очаквано получаване</string>
-	<string name="eth_swap_review_minimum">Минимум след отклонението на цената</string>
 	<string name="eth_swap_review_fee_liquidity">Такса за ликвидност</string>
 	<string name="eth_swap_review_fee_outbound">Такса за изходящо плащане</string>
 	<string name="eth_swap_review_fee_zerion">Такса на Zerion</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">Таван на мрежовата такса, всички стъпки</string>
 	<string name="eth_swap_review_route">Маршрут</string>
 	<string name="eth_swap_review_route_pools">Пулове %1$s и %2$s в мрежата за размяна</string>
-	<string name="eth_swap_review_time">Очаквано време</string>
 	<string name="eth_swap_review_expiry">Цената е валидна до</string>
 	<string name="eth_swap_review_countdown">Този преглед се затваря след %1$s.</string>
 	<string name="eth_swap_review_to_address">Адрес за получаване</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">Цената изтече, преди да потвърдиш. Вземи нова цена.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Размени</string>
-	<string name="eth_swap_result_track">Следи размяната в „Размени“ в менюто на портфейла.</string>
 	<string name="eth_swap_stage_prepared">Подготвя се</string>
 	<string name="eth_swap_stage_not_sent">Не е изпратено</string>
 	<string name="eth_swap_stage_sent">Депозитът е изпратен</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s при %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Депозитът плаща поне размера на таксата, който мрежата за размяна изисква. Той не може да бъде ускорен или заменен по-късно, затова може да стигне само до този адрес за депозит.</string>
 	<string name="eth_swap_bitcoin_password">Въведи паролата на този Bitcoin портфейл, за да създадеш нов адрес, който получава размяната.</string>
-	<string name="eth_swap_bitcoin_sent">Депозитът за размяната е изпратен. Следи го в „Размени“ в Ethereum портфейла, който получава.</string>
 	<string name="eth_delete_hidden_unknown">Скрит токен може още да съдържа средства. Балансът му не можа да бъде проверен.</string>
 	<string name="eth_tokens_manage">Управление на токените</string>
 	<string name="eth_tokens_intro">Скритият токен не се показва, не се отчита и не се предлага в този портфейл, а балансът му и входящите му плащания не се проверяват. Плащанията му, които още не са в блок, и размените му продължават да се следят, а миналите му плащания остават в историята.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">Филтър по име или мрежа</string>
 	<string name="eth_swap_asset_none">Няма съвпадащ актив.</string>
 	<string name="eth_swap_assets_loading">Списъкът с активи се чете от два източника.</string>
-	<string name="eth_swap_assets_ready">Активи, които могат да се получат: %1$d</string>
-	<string name="eth_swap_assets_failed">Списъкът с активи не можа да бъде прочетен. Затвори този екран и го отвори отново, за да опиташ пак.</string>
 	<string name="eth_swap_where_outside">Друг адрес</string>
 	<string name="eth_swap_no_wallet_shows">Никой портфейл тук не показва този токен. Включи го в някой портфейл или използвай друг адрес.</string>
 	<string name="eth_swap_address_hint">Адрес за получаване в мрежата %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion не може да провери кой държи този адрес. Изплащане към него не може да бъде върнато.</string>
 	<string name="eth_swap_scan_not_address">Този код не съдържа %1$s адрес.</string>
 	<string name="eth_swap_scan_needs_tag">Този код изисква memo или tag. Размяната не може да го добави, затова нищо не беше попълнено.</string>
-	<string name="eth_swap_kept_in_wallet">Вписана в „Размени“ в портфейл: %1$s</string>
 	<string name="eth_swap_choose_keeper">В кой портфейл да се впише тази размяна?</string>
 	<string name="eth_swap_review_to_outside">Адрес за получаване, въведен от теб</string>
 	<string name="eth_swap_review_outside_warning">Този адрес е въведен лично от теб и Zerion не може да провери кой държи ключовете му. След като размяната бъде изплатена към него, средствата не могат да бъдат върнати. Използвай адрес на портфейл, чиито ключове държиш ти. При депозитни адреси на борси и адреси, които изискват memo или tag, сумата може да не бъде кредитирана.</string>
 	<string name="eth_swap_review_route_pool">Пул %1$s в мрежата за размяна</string>
 	<string name="eth_swap_stage_paid_out">Изпратено от мрежата за размяна</string>
 	<string name="eth_swap_error_destination_network">Този адрес принадлежи на мрежата за размяна. Използвай адрес на портфейл, чиито ключове държиш ти.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Депозитът за размяната е изпратен. Следи го в „Размени“ в Ethereum портфейла %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Инструкцията за размяна е твърде дълга за този актив и адрес. Нищо не беше изпратено. Размяна от Bitcoin побира най-много 80 знака, затова по-къс адрес на същия портфейл може да се побере.</string>
 	<string name="eth_swap_error_refused">Мрежата за размяна отказа тази заявка. Нищо не беше изпратено.</string>
 	<string name="eth_swap_error_destination_contract">Този адрес е умен договор, а не портфейл. Мрежата за размяна може да не кредитира изплащане към него. Използвай адрес на портфейл, чиито ключове държиш ти.</string>
 	<string name="eth_swap_review_contract_note">Zerion не можа да провери дали този адрес е умен договор. Изплащане към адрес на умен договор може да не бъде кредитирано.</string>
 	<string name="eth_swap_review_fee_none">Няма при тази размяна</string>
-	<string name="eth_swap_need_ethereum_wallet">Размяна от Bitcoin се вписва в „Размени“ в Ethereum портфейл, а тук няма отворен такъв. Добави Ethereum портфейл или отвори своите Ethereum портфейли, ако са заключени, после се върни за размяната.</string>
 	<string name="eth_swap_paste_not_address">Копираният текст не съдържа %1$s адрес.</string>
 	<string name="eth_swap_paste_needs_tag">Копираният текст изисква memo или tag. Размяната не може да го добави, затова нищо не беше попълнено.</string>
 	<string name="eth_swf_options">Опции за размяна</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">Избери получател</string>
 	<string name="eth_swf_to_wallet">Към портфейл: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Отвори моите Bitcoin портфейли</string>
-	<string name="eth_swf_tolerance_line">Допустимо отклонение на цената: %1$s</string>
 	<string name="eth_swf_review">Преглед на размяната</string>
 	<string name="eth_swf_wallets_pin">PIN на %1$s портфейлите</string>
 	<string name="eth_swf_wallets_password">Парола на %1$s портфейлите</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">Грешна парола на портфейл %1$s.</string>
 	<string name="eth_swf_amount_paid">Платена сума</string>
 	<string name="eth_swf_amount">Сума</string>
-	<string name="eth_swf_pays_out">Изплащане в</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Попълни %1$d%% от сумата, която можете да похарчите</string>
 	<string name="amt_max_desc">Попълни най-голямата сума, която можете да изпратите</string>
 	<string name="amt_switch">Превключване между %1$s и %2$s</string>
 	<string name="amt_max_checking">Прочита се мрежовата такса за Максимум.</string>
 	<string name="amt_max_failed">Максимум не е наличен в момента. %1$s</string>
-	<string name="amt_review_about">Около %1$s, от въведената от вас сума</string>
-	<string name="amt_unit_price">Цена: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Смяна на единицата на сумата</string>
 </resources>

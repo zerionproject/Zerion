@@ -98,6 +98,12 @@ final class EthPinnedHead implements EthChainSource {
 	}
 
 	@Override
+	public BlockMoves blockMoves(EthAddress owner, BigInteger block,
+			BigInteger floor) throws EthSourceException {
+		return source.blockMoves(owner, block, floor);
+	}
+
+	@Override
 	public List<Answer> readAll(List<Query> queries) {
 		return source.readAll(queries);
 	}

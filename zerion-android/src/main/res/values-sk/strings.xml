@@ -3713,7 +3713,6 @@
 	<string name="wtx_fee_unknown">Neznáme</string>
 	<string name="wtx_fee_up_to">Najviac %1$s</string>
 	<string name="wtx_fee_none">Nebol zaplatený žiadny poplatok</string>
-	<string name="wtx_txid_plain_eth">Sieť ho pri prijatí samotného ETH neuvádza</string>
 	<string name="wtx_txid_n">ID transakcie %1$d z %2$d</string>
 	<string name="wtx_block_range">%1$s až %2$s</string>
 	<string name="wtx_total_two">%1$s a %2$s</string>

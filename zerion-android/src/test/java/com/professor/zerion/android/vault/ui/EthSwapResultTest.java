@@ -100,8 +100,8 @@ public class EthSwapResultTest {
 		FragmentActivity a = host();
 		EthSwapScreens.Outcome o = EthSwapScreens.outcome(a, s, r);
 		assertEquals(a.getString(R.string.eth_result_sent), o.title);
-		assertEquals(Arrays.asList(a.getString(R.string.eth_result_sent_body),
-				a.getString(R.string.eth_swap_result_track)), o.lines);
+		assertEquals(Collections.singletonList(a.getString(
+				R.string.eth_result_sent_body)), o.lines);
 		assertTrue(o.payment);
 		assertEquals(s.record.createdAt, o.at);
 		assertEquals("Amount paid", o.amountLabel);
@@ -117,6 +117,10 @@ public class EthSwapResultTest {
 		assertEquals(a.getString(R.string.eth_swap_asset_on_chain, "USDT",
 				"Ethereum"), o.asset);
 		assertEquals(r.swap.destination, o.address);
+		assertEquals(r.swap.to, o.to);
+		assertEquals(EthSwapScreens.ABOUT + EthSwapScreens.amount(
+				s.record.to, s.record.expectedOut), o.receive);
+		assertTrue(o.receive, o.receive.endsWith(" USDT"));
 
 		VaultSecureScreen screen = EthSwapScreens.openResult(a, o);
 		screen.dialog.show();
@@ -134,14 +138,20 @@ public class EthSwapResultTest {
 		assertTrue(text, text.contains("Amount paid\n0.1 ETH"));
 		assertTrue(text, text.contains(o.feeLabel + "\n" + o.fee));
 		assertTrue(text, text.contains(a.getString(R.string.wallet_tx_id_label)));
-		assertTrue(text, text.contains("Pays out\n" + o.asset));
 		assertTrue(text, text.contains(a.getString(
-				R.string.eth_swap_review_to_address) + "\n" + o.address));
+				R.string.eth_sw9_receive_about) + "\nUSDT\nUSDT\nEthereum"
+				+ EthSwapNames.GAP + "ERC-20\n" + o.receive + "\n"));
+		assertTrue(text, text.contains(a.getString(
+				R.string.eth_sw9_recipient) + "\n" + o.address));
+		assertEquals(EthSwapNames.spoken(a, r.swap.to), root.findViewById(
+				R.id.eth_swap_result_asset).getContentDescription()
+				.toString());
 		ViewGroup ids = root.findViewById(R.id.eth_swap_result_ids);
 		assertEquals(o.ids.size(), ids.getChildCount());
 		TextView id = ids.getChildAt(0).findViewById(R.id.wtx_row_value);
 		assertEquals(o.ids.get(0), id.getText().toString());
-		assertNull(id.getEllipsize());
+		assertEquals(android.text.TextUtils.TruncateAt.MIDDLE,
+				id.getEllipsize());
 		View copy = ids.getChildAt(0).findViewById(R.id.wtx_row_copy);
 		assertNotNull(copy.getContentDescription());
 		float density = a.getResources().getDisplayMetrics().density;
@@ -162,6 +172,20 @@ public class EthSwapResultTest {
 		done.performClick();
 		idle();
 		assertFalse(screen.dialog.isShowing());
+
+		int[] asked = {0};
+		VaultSecureScreen linked = EthSwapScreens.openResult(a, o,
+				() -> asked[0]++);
+		linked.dialog.show();
+		idle();
+		TextView history = linked.root.findViewById(R.id.vt_frame_secondary);
+		assertEquals(View.VISIBLE, history.getVisibility());
+		assertEquals(a.getString(R.string.eth_sw9_history),
+				history.getText().toString());
+		history.performClick();
+		idle();
+		assertEquals(1, asked[0]);
+		assertFalse(linked.dialog.isShowing());
 
 		EthSwapScreens.Outcome bare = EthSwapScreens.outcome(a, s, null);
 		assertNull(bare.feeLabel);
@@ -195,7 +219,7 @@ public class EthSwapResultTest {
 				"Holiday", 1_700_000_000_000L);
 		assertEquals(a.getString(R.string.eth_swap_stage_sent), sent.title);
 		assertEquals(Collections.singletonList(a.getString(
-				R.string.eth_swap_bitcoin_sent_kept, "Holiday")), sent.lines);
+				R.string.eth_sw9_deposit_sent_kept, "Holiday")), sent.lines);
 		assertTrue(sent.payment);
 		assertEquals(1_700_000_000_000L, sent.at);
 		assertEquals("Amount paid", sent.amountLabel);
@@ -207,6 +231,10 @@ public class EthSwapResultTest {
 		assertEquals(EthSwapScreens.assetLabel(a, r.swap.swap.to), sent.asset);
 		assertTrue(sent.asset, sent.asset.startsWith("DOGE "));
 		assertEquals(r.swap.swap.destination, sent.address);
+		assertEquals(r.swap.swap.to, sent.to);
+		assertEquals(EthSwapScreens.ABOUT + EthSwapScreens.amount(
+				r.swap.swap.to, r.swap.swap.expectedOut(),
+				r.swap.checked.shownDecimals), sent.receive);
 		VaultSecureScreen screen = EthSwapScreens.openResult(a, sent);
 		screen.dialog.show();
 		idle();
@@ -216,6 +244,9 @@ public class EthSwapResultTest {
 		assertTrue(text, text.contains(sent.feeLabel + "\n" + fee));
 		assertTrue(text, text.contains("abcd"));
 		assertTrue(text, text.contains(sent.address));
+		assertTrue(text, text.contains(a.getString(
+				R.string.eth_sw9_receive_about) + "\nDOGE\nDOGE\nDogecoin\n"
+				+ sent.receive + "\n"));
 		assertEquals(a.getString(R.string.wallet_asset_bitcoin), ((TextView)
 				screen.root.findViewById(R.id.xr_frame_pill)).getText()
 				.toString());
@@ -225,7 +256,7 @@ public class EthSwapResultTest {
 				new VaultViewModel.BtcSendOutcome(
 						VaultViewModel.BtcSendOutcome.SENT, "abcd", "Note."), r,
 				null, 1L);
-		assertEquals(Arrays.asList(a.getString(R.string.eth_swap_bitcoin_sent),
+		assertEquals(Arrays.asList(a.getString(R.string.eth_sw9_deposit_sent),
 				"Note."), noted.lines);
 
 		EthSwapScreens.Outcome unsure = EthSwapScreens.outcome(a,
@@ -263,6 +294,11 @@ public class EthSwapResultTest {
 		assertTrue(allText(none.root).contains(failed.lines.get(0)));
 		assertFalse(allText(none.root).contains(paid));
 		none.dialog.dismiss();
+		VaultSecureScreen unlinked = EthSwapScreens.openResult(a, failed,
+				() -> {
+				});
+		assertEquals(View.GONE, unlinked.root.findViewById(
+				R.id.vt_frame_secondary).getVisibility());
 		assertEquals(Collections.singletonList("Why."), EthSwapScreens.outcome(
 				a, new VaultViewModel.BtcSendOutcome(
 						VaultViewModel.BtcSendOutcome.FAILED, null, "Why."), r,

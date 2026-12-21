@@ -48,6 +48,7 @@ import javax.inject.Singleton;
 @NotNullByDefault
 public final class ThorSwapService {
 
+	static final int PAID_OUT_SPAN = 1;
 	public static final List<Integer> TOLERANCES = Collections.unmodifiableList(
 			Arrays.asList(50, 100, 200, 300));
 	public static final int DEFAULT_TOLERANCE = 100;
@@ -354,6 +355,79 @@ public final class ThorSwapService {
 		}
 	}
 
+	public static final class PreviewRequest {
+
+		public final String walletId;
+		public final ThorAsset from;
+		public final BigInteger amountNative;
+		public final SwapAsset to;
+
+		public PreviewRequest(String walletId, ThorAsset from,
+				BigInteger amountNative, SwapAsset to) {
+			this.walletId = walletId;
+			this.from = from;
+			this.amountNative = amountNative;
+			this.to = to;
+		}
+	}
+
+	public static final class Preview {
+
+		public final ThorAsset from;
+		public final SwapAsset to;
+		public final BigInteger amountNative;
+		public final BigInteger amount1e8;
+		public final BigInteger expectedOut1e8;
+		public final BigInteger feeTotal1e8;
+		public final long totalSwapSeconds;
+		public final BigInteger recommendedMin1e8;
+		public final boolean tooSmall;
+
+		public Preview(ThorAsset from, SwapAsset to, BigInteger amountNative,
+				BigInteger amount1e8, BigInteger expectedOut1e8,
+				BigInteger feeTotal1e8, long totalSwapSeconds,
+				BigInteger recommendedMin1e8) {
+			this(from, to, amountNative, amount1e8, expectedOut1e8,
+					feeTotal1e8, totalSwapSeconds, recommendedMin1e8, false);
+		}
+
+		private Preview(ThorAsset from, SwapAsset to, BigInteger amountNative,
+				BigInteger amount1e8, BigInteger expectedOut1e8,
+				BigInteger feeTotal1e8, long totalSwapSeconds,
+				BigInteger recommendedMin1e8, boolean tooSmall) {
+			this.from = from;
+			this.to = to;
+			this.amountNative = amountNative;
+			this.amount1e8 = amount1e8;
+			this.expectedOut1e8 = expectedOut1e8;
+			this.feeTotal1e8 = feeTotal1e8;
+			this.totalSwapSeconds = totalSwapSeconds;
+			this.recommendedMin1e8 = recommendedMin1e8;
+			this.tooSmall = tooSmall;
+		}
+
+		public static Preview tooSmall(ThorAsset from, SwapAsset to,
+				BigInteger amountNative, BigInteger amount1e8,
+				BigInteger minimum1e8) {
+			return new Preview(from, to, amountNative, amount1e8,
+					BigInteger.ZERO, BigInteger.ZERO, 0L,
+					minimum1e8.compareTo(amount1e8) > 0 ? minimum1e8
+							: BigInteger.ZERO, true);
+		}
+
+		public BigInteger expectedOut() {
+			return to.fromThorFloor(expectedOut1e8);
+		}
+
+		public boolean belowMinimum() {
+			return tooSmall || amount1e8.compareTo(recommendedMin1e8) < 0;
+		}
+
+		public boolean minimumKnown() {
+			return recommendedMin1e8.signum() > 0;
+		}
+	}
+
 	public static final class Sent {
 
 		public final SwapJournal.Record record;
@@ -608,6 +682,57 @@ public final class ThorSwapService {
 					EthWalletException.Reason.SESSION_INVALIDATED);
 		}
 		return out;
+	}
+
+	public Preview preview(PreviewRequest r) throws Exception {
+		requireSection();
+		long generation = vault.getLockGeneration();
+		ThorEndpoints cfg = usableSettings();
+		ThorAffiliate.Route route = ThorAffiliate.Route.THORCHAIN;
+		if (!route.enabled) throw fail(SwapException.Reason.ROUTE_DISABLED);
+		if (r.to.own == r.from || r.to.chainInfo() == null
+				|| !r.to.supported() || r.walletId.isEmpty()) {
+			throw fail(SwapException.Reason.UNSUPPORTED_PAIR);
+		}
+		BigInteger amount;
+		BigInteger amount1e8;
+		try {
+			amount = r.from.roundDown(r.amountNative);
+			amount1e8 = r.from.to1e8(amount);
+		} catch (IllegalArgumentException e) {
+			throw fail(SwapException.Reason.INVALID_AMOUNT);
+		}
+		if (amount1e8.signum() <= 0) throw fail(SwapException.Reason.INVALID_AMOUNT);
+		EthEndpoint ea = endpoint(cfg.endpointA());
+		EthEndpoint eb = endpoint(cfg.endpointB());
+		ThorAffiliate.Fee fee = ThorAffiliate.forSwap(route, r.from,
+				!r.from.onEthereum());
+		ThorClient ca = client(ea, EthTorIsolation.THOR_A, r.walletId, route);
+		ThorClient cb = client(eb, EthTorIsolation.THOR_B, r.walletId, route);
+		ThorPreview a;
+		ThorPreview b;
+		try {
+			a = ca.preview(r.from, r.to, amount1e8, fee);
+			b = cb.preview(r.from, r.to, amount1e8, fee);
+		} catch (SwapException refused) {
+			if (refused.reason() != SwapException.Reason.REFUSED
+					|| !ThorAffiliate.byName(fee)) {
+				throw refused;
+			}
+			a = ca.preview(r.from, r.to, amount1e8, null);
+			b = cb.preview(r.from, r.to, amount1e8, null);
+		}
+		ThorPreview both = ThorPreview.agreed(a, b);
+		if (vault.getLockGeneration() != generation || !wallets.sectionOpen()) {
+			throw new EthWalletException(
+					EthWalletException.Reason.SESSION_INVALIDATED);
+		}
+		if (both.tooSmall) {
+			return Preview.tooSmall(r.from, r.to, amount, amount1e8,
+					both.recommendedMin);
+		}
+		return new Preview(r.from, r.to, amount, amount1e8, both.expectedOut,
+				both.feeTotal, both.totalSwapSeconds, both.recommendedMin);
 	}
 
 	private void onLocked() {
@@ -1353,6 +1478,7 @@ public final class ThorSwapService {
 			List<String> hashes = followed(r, eth);
 			SwapJournal.Stage next = localOutcome(r, eth);
 			String out = r.outHash;
+			BigInteger paid = null;
 			if (next == null) {
 				ThorStatus[] found;
 				try {
@@ -1361,14 +1487,16 @@ public final class ThorSwapService {
 					continue;
 				}
 				next = stageFor(r, found[0], found[1]);
-				if (found[0].sameAs(found[1]) && found[0].outHash != null) {
-					out = found[0].outHash;
+				String id = payoutId(r, next, found[0]);
+				if (id != null) out = id;
+				if (next == SwapJournal.Stage.COMPLETED) {
+					paid = paidOut(r, found[0], found[1]);
 				}
 			}
 			if (next != r.stage || !out.equals(r.outHash)
 					|| !hashes.equals(r.depositHashes)) {
 				bases.add(r);
-				changed.add(r.with(next, hashes, out));
+				changed.add(r.with(next, hashes, out, paid));
 			}
 		}
 		requireSection();
@@ -1389,6 +1517,59 @@ public final class ThorSwapService {
 			});
 		}
 		return records(walletId);
+	}
+
+	public List<SwapJournal.Record> bitcoinRecords(String bitcoinWalletId)
+			throws Exception {
+		requireSection();
+		List<SwapJournal.Record> out = new ArrayList<>();
+		for (String holder : ethereumWallets()) {
+			SwapJournal journal;
+			try {
+				journal = readJournal(holder);
+			} catch (SwapException unreadable) {
+				continue;
+			}
+			for (SwapJournal.Record r : journal.records()) {
+				if (fromBitcoin(r, bitcoinWalletId)) out.add(r);
+			}
+		}
+		Collections.sort(out, (x, y) -> Long.compare(y.createdAt, x.createdAt));
+		requireSection();
+		return Collections.unmodifiableList(out);
+	}
+
+	public List<SwapJournal.Record> refreshBitcoinStatus(
+			String bitcoinWalletId) throws Exception {
+		requireSection();
+		for (String holder : ethereumWallets()) {
+			SwapJournal journal;
+			try {
+				journal = readJournal(holder);
+			} catch (SwapException unreadable) {
+				continue;
+			}
+			boolean open = false;
+			for (SwapJournal.Record r : journal.records()) {
+				open |= r.stage.open && fromBitcoin(r, bitcoinWalletId);
+			}
+			if (open) refreshStatus(holder);
+		}
+		return bitcoinRecords(bitcoinWalletId);
+	}
+
+	private static boolean fromBitcoin(SwapJournal.Record r,
+			String bitcoinWalletId) {
+		return r.from == ThorAsset.BTC
+				&& r.fromWalletId.equals(bitcoinWalletId);
+	}
+
+	private List<String> ethereumWallets() throws Exception {
+		List<String> out = new ArrayList<>();
+		for (WalletRecord w : store.listWallets()) {
+			if (w.coin == WalletCoin.ETH) out.add(w.id);
+		}
+		return out;
 	}
 
 	private static ThorStatus[] lookUp(ThorClient ca, ThorClient cb,
@@ -1458,6 +1639,71 @@ public final class ThorSwapService {
 		return null;
 	}
 
+	static List<Integer> payouts(SwapJournal.Record r, ThorStatus s) {
+		List<Integer> found = new ArrayList<>();
+		SwapChain chain = r.to.chainInfo();
+		if (chain == null || s.stage != ThorStatus.Stage.COMPLETED) {
+			return found;
+		}
+		SwapAddress.Checked wanted;
+		try {
+			wanted = SwapAddress.check(chain, r.destination);
+		} catch (SwapException unread) {
+			return found;
+		}
+		for (int i = 0; i < s.outs.size(); i++) {
+			ThorStatus.Out o = s.outs.get(i);
+			String name = o.asset;
+			String to = o.address;
+			if (name == null || to == null) continue;
+			SwapAsset asset = SwapAsset.parse(name);
+			if (asset != null && asset.equals(r.to) && wanted.sameAs(to)) {
+				found.add(i);
+			}
+		}
+		return found;
+	}
+
+	@Nullable
+	static String payoutId(SwapJournal.Record r, SwapJournal.Stage next,
+			ThorStatus agreed) {
+		String id;
+		if (next == SwapJournal.Stage.REFUNDED) {
+			id = agreed.refundHash();
+		} else if (next == SwapJournal.Stage.COMPLETED) {
+			List<Integer> at = payouts(r, agreed);
+			id = at.size() == 1 ? agreed.outs.get(at.get(0)).shownId() : null;
+		} else {
+			return null;
+		}
+		return id == null ? "" : id;
+	}
+
+	@Nullable
+	static BigInteger paidOut(SwapJournal.Record r, ThorStatus a,
+			ThorStatus b) {
+		List<Integer> at = payouts(r, a);
+		if (!a.sameAs(b) || at.size() != 1 || !at.equals(payouts(r, b))) {
+			return null;
+		}
+		BigInteger given = a.outs.get(at.get(0)).amount;
+		if (given == null || !given.equals(b.outs.get(at.get(0)).amount)) {
+			return null;
+		}
+		BigInteger paid;
+		try {
+			paid = r.to.fromThorFloor(given);
+		} catch (IllegalArgumentException unread) {
+			return null;
+		}
+		if (paid.signum() <= 0 || r.expectedOut.signum() <= 0
+				|| paid.compareTo(r.expectedOut.shiftLeft(PAID_OUT_SPAN)) > 0
+				|| paid.shiftLeft(PAID_OUT_SPAN).compareTo(r.expectedOut) < 0) {
+			return null;
+		}
+		return paid;
+	}
+
 	static SwapJournal.Stage stageFor(SwapJournal.Record r, ThorStatus a,
 			ThorStatus b) {
 		if (!a.sameAs(b)) return SwapJournal.Stage.CHECKING;
@@ -1469,7 +1715,12 @@ public final class ThorSwapService {
 			case OUTBOUND:
 				return SwapJournal.Stage.OUTBOUND;
 			case COMPLETED:
-				return SwapJournal.Stage.COMPLETED;
+				List<Integer> at = payouts(r, a);
+				if (!at.equals(payouts(r, b))) {
+					return SwapJournal.Stage.CHECKING;
+				}
+				return at.isEmpty() ? SwapJournal.Stage.OUTBOUND
+						: SwapJournal.Stage.COMPLETED;
 			case REFUNDED:
 				return SwapJournal.Stage.REFUNDED;
 			default:

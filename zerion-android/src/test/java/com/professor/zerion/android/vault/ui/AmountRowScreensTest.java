@@ -5,11 +5,13 @@ import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
 import com.professor.zerion.android.vault.wallet.btc.BtcPrice;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
@@ -18,6 +20,7 @@ import com.professor.zerion.android.vault.wallet.eth.EthJournal;
 import com.professor.zerion.android.vault.wallet.eth.EthPrice;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
 import com.professor.zerion.android.vault.wallet.eth.EthTx;
+import com.professor.zerion.android.vault.wallet.eth.EthUiProbe;
 import com.professor.zerion.android.vault.wallet.swap.SwapChain;
 import com.professor.zerion.android.vault.wallet.swap.ThorAsset;
 import com.professor.zerion.android.vault.wallet.swap.ThorSwapService;
@@ -102,6 +105,72 @@ public class AmountRowScreensTest {
 
 	private static void click(View root, int id) {
 		root.findViewById(id).performClick();
+	}
+
+	private static void lay(View form, int direction) {
+		form.setLayoutDirection(direction);
+		int width = View.MeasureSpec.makeMeasureSpec(720,
+				View.MeasureSpec.EXACTLY);
+		int height = View.MeasureSpec.makeMeasureSpec(0,
+				View.MeasureSpec.UNSPECIFIED);
+		for (int i = 0; i < 3; i++) {
+			form.measure(width, height);
+			form.layout(0, 0, form.getMeasuredWidth(),
+					form.getMeasuredHeight());
+			idle();
+		}
+	}
+
+	private static int leftIn(View v, View root) {
+		int left = 0;
+		for (View at = v; at != root; at = (View) at.getParent()) {
+			left += at.getLeft();
+		}
+		return left;
+	}
+
+	private static int topIn(View v, View root) {
+		int top = 0;
+		for (View at = v; at != root; at = (View) at.getParent()) {
+			top += at.getTop();
+		}
+		return top;
+	}
+
+	private static int textStart(View root, TextView t, int padding) {
+		int left = leftIn(t, root);
+		return t.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+				? left + t.getWidth() - padding : left + padding;
+	}
+
+	private static void assertSameStartEdge(View form, int fieldId) {
+		TextView field = form.findViewById(fieldId);
+		TextView other = form.findViewById(R.id.amt_other);
+		TextView available = form.findViewById(R.id.amt_available);
+		TextView note = form.findViewById(R.id.amt_note);
+		View toggle = form.findViewById(R.id.amt_switch);
+		int edge = textStart(form, field, field.getTotalPaddingStart());
+		assertTrue(field.getWidth() > 0);
+		assertEquals(edge, textStart(form, other, other.getPaddingStart()));
+		assertEquals(other.getPaddingStart(), available.getPaddingStart());
+		assertEquals(other.getPaddingStart(), note.getPaddingStart());
+		if (available.getVisibility() == View.VISIBLE) {
+			assertEquals(edge, textStart(form, available,
+					available.getPaddingStart()));
+		}
+		assertEquals(View.TEXT_ALIGNMENT_VIEW_START,
+				other.getTextAlignment());
+		assertTrue(topIn(other, form) >= topIn(field, form)
+				+ field.getHeight());
+		assertTrue(toggle.getWidth() >= 48);
+		assertTrue(toggle.getHeight() >= 48);
+		if (other.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
+			assertTrue(leftIn(toggle, form) + toggle.getWidth()
+					<= leftIn(other, form));
+		} else {
+			assertTrue(leftIn(other, form) + other.getWidth()
+					<= leftIn(toggle, form));
+		}
 	}
 
 	private static final class Asks implements EthSendAmount.MaxAsk {
@@ -196,10 +265,10 @@ public class AmountRowScreensTest {
 		assertEquals(new BigInteger("50000000000000000"), sent);
 		assertEquals("≈ " + EthText.amount(ETH, sent),
 				text(form, R.id.amt_other));
-		assertEquals("$100.00 USD", eth.typedFiat());
+		assertEquals("≈ 100.00 USD", eth.fiatLine());
 
 		EthSendReviewDialog review = EthSendReviewDialog.open(a, plan(sent),
-				"Main", false, false, null, eth.typedFiat(), () -> null,
+				"Main", false, false, null, eth.fiatLine(), () -> null,
 				new EthSendReviewDialog.Host() {
 					@Override
 					public void authorize(char[] credential,
@@ -217,8 +286,7 @@ public class AmountRowScreensTest {
 		TextView about = review.dialog.findViewById(
 				R.id.eth_review_amount_about);
 		assertEquals(View.VISIBLE, about.getVisibility());
-		assertEquals(a.getString(R.string.amt_review_about, "$100.00 USD"),
-				about.getText().toString());
+		assertEquals("≈ 100.00 USD", about.getText().toString());
 
 		eth.fiat(new EthViewModel.Fiat(true, "USD",
 				EthPrice.Rates.parse("ETH:USD:4000")));
@@ -361,9 +429,7 @@ public class AmountRowScreensTest {
 			}
 		});
 		assertTrue(shown(root, R.id.amt_switch));
-		assertTrue(shown(root, R.id.eth_swap_to_value));
-		assertEquals(a.getString(R.string.amt_unit_price, "USDT",
-				"≈ $1.00  USD"), text(root, R.id.eth_swap_to_value));
+		assertFalse(shown(root, R.id.eth_swap_to_value));
 		click(root, R.id.amt_switch);
 		assertEquals("3000.00", text(root, R.id.eth_swap_amount));
 		assertTrue(shown(root, R.id.eth_swap_amount_unit));
@@ -390,8 +456,7 @@ public class AmountRowScreensTest {
 		assertTrue(all.sweep);
 		assertEquals(0L, all.sat);
 		assertEquals(a.getString(R.string.uw_btc_max_helper),
-				((TextInputLayout) form.findViewById(R.id.uw_btc_til_amount))
-						.getHelperText().toString());
+				text(form, R.id.amt_note));
 
 		click(form, R.id.amt_max);
 		assertFalse(btc.sweep());
@@ -431,8 +496,7 @@ public class AmountRowScreensTest {
 		assertTrue(xmr.all());
 		assertEquals("2.0000", text(form, R.id.xmr_send_amount));
 		assertEquals(a.getString(R.string.xr_send_max_helper),
-				((TextInputLayout) form.findViewById(R.id.xmr_til_amount))
-						.getHelperText().toString());
+				text(form, R.id.amt_note));
 		click(form, R.id.amt_max);
 		assertFalse(xmr.all());
 
@@ -456,6 +520,306 @@ public class AmountRowScreensTest {
 		xmr.refresh();
 		assertFalse(xmr.fiat());
 		assertEquals("", text(form, R.id.xmr_send_amount));
+	}
+
+	@Test
+	public void theOtherValueStartsUnderTheTypedAmountInEveryForm() {
+		FragmentActivity a = host();
+		int[] directions = {View.LAYOUT_DIRECTION_LTR,
+				View.LAYOUT_DIRECTION_RTL};
+		for (int direction : directions) {
+			View form = inflate(a, R.layout.eth_send_form);
+			EthSendAmount eth = new EthSendAmount(form, new Asks(), () -> "",
+					() -> false);
+			eth.fiat(new EthViewModel.Fiat(true, "USD",
+					EthPrice.Rates.parse("ETH:USD:2000")));
+			eth.balances(balances("2000000000000000000", "0", "0"));
+			type(form, R.id.eth_send_amount, "0.5");
+			lay(form, direction);
+			assertSameStartEdge(form, R.id.eth_send_amount);
+			assertFalse(((TextInputLayout) form.findViewById(
+					R.id.eth_til_amount)).isHelperTextEnabled());
+
+			View btcForm = inflate(a, R.layout.uw_btc_send_form);
+			BtcPrice.Rates[] rates = {BtcPrice.Rates.fromJson(
+					"{\"EUR\":50000,\"USD\":60000}")};
+			BtcSendAmount btc = new BtcSendAmount(btcForm, bitcoin(rates,
+					"EUR", 150_000L));
+			btc.refresh();
+			type(btcForm, R.id.uw_btc_amount, "0.001");
+			lay(btcForm, direction);
+			assertSameStartEdge(btcForm, R.id.uw_btc_amount);
+			assertFalse(((TextInputLayout) btcForm.findViewById(
+					R.id.uw_btc_til_amount)).isHelperTextEnabled());
+
+			View xmrForm = inflate(a, R.layout.dialog_xmr_send);
+			Monero m = new Monero();
+			m.rates = new XmrPrice.Rates(150.0, 140.0);
+			XmrSendAmount xmr = new XmrSendAmount(xmrForm, m);
+			xmr.start(null, false);
+			type(xmrForm, R.id.xmr_send_amount, "1");
+			lay(xmrForm, direction);
+			assertSameStartEdge(xmrForm, R.id.xmr_send_amount);
+			assertFalse(((TextInputLayout) xmrForm.findViewById(
+					R.id.xmr_til_amount)).isHelperTextEnabled());
+		}
+	}
+
+	@Test
+	public void theSwapCardHostsTheRowOnTheEdgeOfItsAmount() {
+		FragmentActivity a = host();
+		List<EthViewModel.WalletItem> wallets = Collections.singletonList(
+				new EthViewModel.WalletItem("w1", "Own", false,
+						Arrays.asList(ETH, DAI, USDT)));
+		EthSwapScreens.Form f = EthSwapScreens.openForm(a, "w1",
+				() -> wallets, ArrayList::new, () -> {
+				}, Arrays.asList(ETH, DAI, USDT),
+				balances("2000000000000000000", "0", "0"), swapHost());
+		f.dialog.show();
+		idle();
+		f.prices(new EthSwapScreens.Prices() {
+			@Override
+			public BigDecimal price(ThorAsset asset) {
+				return asset == ThorAsset.ETH ? new BigDecimal("2000") : null;
+			}
+
+			@Override
+			public String currency() {
+				return "USD";
+			}
+		});
+		View card = f.screen.root.findViewById(R.id.eth_swap_pay_card);
+		assertEquals(card.findViewById(R.id.eth_swap_amount),
+				AmountRow.typedField(card.findViewById(R.id.amt_row)));
+		View root = f.screen.root;
+		int[] directions = {View.LAYOUT_DIRECTION_LTR,
+				View.LAYOUT_DIRECTION_RTL};
+		for (int direction : directions) {
+			lay(root, direction);
+			TextView field = root.findViewById(R.id.eth_swap_amount);
+			TextView other = root.findViewById(R.id.amt_other);
+			assertTrue(field.getWidth() > 0);
+			assertEquals(textStart(root, field, field.getTotalPaddingStart()),
+					textStart(root, other, other.getPaddingStart()));
+		}
+		f.dialog.dismiss();
+		idle();
+	}
+
+	@Test
+	public void nothingMovesWhenThePriceArrivesLate() {
+		FragmentActivity a = host();
+		View form = inflate(a, R.layout.eth_send_form);
+		EthSendAmount eth = new EthSendAmount(form, new Asks(), () -> "",
+				() -> false);
+		eth.balances(balances("2000000000000000000", "0", "0"));
+		type(form, R.id.eth_send_amount, "0.5");
+		assertEquals(View.INVISIBLE,
+				form.findViewById(R.id.amt_switch).getVisibility());
+		assertEquals(View.INVISIBLE,
+				form.findViewById(R.id.amt_other).getVisibility());
+		assertEquals("", text(form, R.id.amt_other));
+		lay(form, View.LAYOUT_DIRECTION_LTR);
+		int[] ids = {R.id.amt_other, R.id.amt_switch, R.id.amt_available,
+				R.id.amt_pct_25, R.id.amt_max, R.id.eth_send_amount};
+		int[] before = new int[ids.length * 2];
+		for (int i = 0; i < ids.length; i++) {
+			before[2 * i] = leftIn(form.findViewById(ids[i]), form);
+			before[2 * i + 1] = topIn(form.findViewById(ids[i]), form);
+		}
+		eth.fiat(new EthViewModel.Fiat(true, "USD",
+				EthPrice.Rates.parse("ETH:USD:2000")));
+		assertTrue(shown(form, R.id.amt_switch));
+		assertTrue(shown(form, R.id.amt_other));
+		assertEquals("≈ 1,000.00 USD", text(form, R.id.amt_other));
+		lay(form, View.LAYOUT_DIRECTION_LTR);
+		for (int i = 0; i < ids.length; i++) {
+			assertEquals(before[2 * i],
+					leftIn(form.findViewById(ids[i]), form));
+			assertEquals(before[2 * i + 1],
+					topIn(form.findViewById(ids[i]), form));
+		}
+		eth.fiat(new EthViewModel.Fiat(true, "USD", null));
+		assertEquals(View.INVISIBLE,
+				form.findViewById(R.id.amt_other).getVisibility());
+		assertEquals("", text(form, R.id.amt_other));
+	}
+
+	@Test
+	public void aCurrencyAmountGivesAShortCoinAmountAndThatAmountIsSent() {
+		FragmentActivity a = host();
+		View form = inflate(a, R.layout.eth_send_form);
+		EthSendAmount eth = new EthSendAmount(form, new Asks(), () -> "",
+				() -> false);
+		eth.fiat(new EthViewModel.Fiat(true, "USD",
+				EthPrice.Rates.parse("ETH:USD:3076.33")));
+		type(form, R.id.eth_send_amount, "0.5");
+		assertEquals("≈ 1,538.16 USD", text(form, R.id.amt_other));
+		type(form, R.id.eth_send_amount, "");
+		click(form, R.id.amt_switch);
+		type(form, R.id.eth_send_amount, "100");
+		BigInteger sent = eth.amount();
+		assertEquals(new BigInteger("32506260000000000"), sent);
+		assertEquals("≈ 0.03250626 ETH", text(form, R.id.amt_other));
+		assertEquals("≈ 100.00 USD", eth.fiatLine());
+		type(form, R.id.eth_send_amount, "0.000000001");
+		assertNull(eth.amount());
+		assertEquals("≈ 0 ETH", text(form, R.id.amt_other));
+
+		eth.asset(USDT);
+		eth.fiat(new EthViewModel.Fiat(true, "USD",
+				EthPrice.Rates.parse("USDT:USD:0.9993")));
+		type(form, R.id.eth_send_amount, "");
+		if (!eth.fiatTyped()) click(form, R.id.amt_switch);
+		type(form, R.id.eth_send_amount, "25");
+		assertEquals(new BigInteger("25017512"), eth.amount());
+		assertEquals("≈ 25.017512 USDT", text(form, R.id.amt_other));
+
+		View xmrForm = inflate(a, R.layout.dialog_xmr_send);
+		Monero m = new Monero();
+		m.rates = new XmrPrice.Rates(150.0, 143.21);
+		XmrSendAmount xmr = new XmrSendAmount(xmrForm, m);
+		xmr.start(null, false);
+		type(xmrForm, R.id.xmr_send_amount, "1");
+		assertEquals("≈ 143.21 EUR", text(xmrForm, R.id.amt_other));
+		click(xmrForm, R.id.amt_switch);
+		type(xmrForm, R.id.xmr_send_amount, "10");
+		assertEquals(69_827_520_000L, xmr.atomic(xmr.text()));
+		assertEquals("≈ 0.06982752 XMR", text(xmrForm, R.id.amt_other));
+
+		View btcForm = inflate(a, R.layout.uw_btc_send_form);
+		BtcPrice.Rates[] rates = {BtcPrice.Rates.fromJson(
+				"{\"EUR\":50000,\"USD\":61234.5}")};
+		BtcSendAmount btc = new BtcSendAmount(btcForm, bitcoin(rates, "USD",
+				150_000L));
+		btc.refresh();
+		assertEquals("≈ 0.00 USD", text(btcForm, R.id.amt_other));
+		type(btcForm, R.id.uw_btc_amount, "0.001");
+		assertEquals("≈ 61.23 USD", text(btcForm, R.id.amt_other));
+		click(btcForm, R.id.amt_switch);
+		type(btcForm, R.id.uw_btc_amount, "10");
+		assertEquals(BtcAmountText.formatBtc(btc.sats()),
+				text(btcForm, R.id.amt_other).substring(2));
+		assertEquals(16_330L, btc.sats());
+	}
+
+	@Test
+	public void percentagesAndMaxUpdateBothLines() {
+		FragmentActivity a = host();
+		View form = inflate(a, R.layout.eth_send_form);
+		EthSendAmount eth = new EthSendAmount(form, new Asks(), () -> "",
+				() -> false);
+		eth.fiat(new EthViewModel.Fiat(true, "USD",
+				EthPrice.Rates.parse("ETH:USD:2000;DAI:USD:1")));
+		eth.balances(balances("2000000000000000000", "5500000000000000001",
+				"0"));
+		eth.asset(DAI);
+		click(form, R.id.amt_pct_50);
+		assertEquals("2.75", text(form, R.id.eth_send_amount));
+		assertEquals("≈ 2.75 USD", text(form, R.id.amt_other));
+		click(form, R.id.amt_max);
+		assertEquals("5.500000000000000001", text(form, R.id.eth_send_amount));
+		assertEquals("≈ 5.50 USD", text(form, R.id.amt_other));
+
+		View btcForm = inflate(a, R.layout.uw_btc_send_form);
+		BtcPrice.Rates[] rates = {BtcPrice.Rates.fromJson(
+				"{\"EUR\":50000,\"USD\":60000}")};
+		BtcSendAmount btc = new BtcSendAmount(btcForm, bitcoin(rates, "EUR",
+				150_000L));
+		btc.refresh();
+		click(btcForm, R.id.amt_pct_25);
+		assertEquals("0.000375", text(btcForm, R.id.uw_btc_amount));
+		assertEquals("≈ 18.75 EUR", text(btcForm, R.id.amt_other));
+		click(btcForm, R.id.amt_max);
+		assertEquals("0.0015", text(btcForm, R.id.uw_btc_amount));
+		assertEquals("≈ 75.00 EUR", text(btcForm, R.id.amt_other));
+
+		View xmrForm = inflate(a, R.layout.dialog_xmr_send);
+		Monero m = new Monero();
+		m.synced = true;
+		m.rates = new XmrPrice.Rates(150.0, 140.0);
+		XmrSendAmount xmr = new XmrSendAmount(xmrForm, m);
+		xmr.start(null, false);
+		click(xmrForm, R.id.amt_pct_50);
+		assertEquals("≈ 140.00 EUR", text(xmrForm, R.id.amt_other));
+		click(xmrForm, R.id.amt_max);
+		assertEquals("≈ 280.00 EUR", text(xmrForm, R.id.amt_other));
+	}
+
+	@Test
+	public void theReviewAndTheSentScreenShowTheSameTwoValues()
+			throws Exception {
+		FragmentActivity a = host();
+		View form = inflate(a, R.layout.eth_send_form);
+		EthSendAmount eth = new EthSendAmount(form, new Asks(), () -> "",
+				() -> false);
+		eth.fiat(new EthViewModel.Fiat(true, "USD",
+				EthPrice.Rates.parse("ETH:USD:2000")));
+		type(form, R.id.eth_send_amount, "0.5");
+		BigInteger sent = eth.amount();
+		String line = eth.fiatLine();
+		assertEquals("≈ 1,000.00 USD", line);
+		assertEquals(line, text(form, R.id.amt_other));
+		EthSendPlan plan = plan(sent);
+		EthSendReviewDialog review = EthSendReviewDialog.open(a, plan,
+				"Main", false, false, null, line, () -> null,
+				new EthSendReviewDialog.Host() {
+					@Override
+					public void authorize(char[] credential,
+							char[] walletPassword) {
+					}
+
+					@Override
+					public void cancelled() {
+					}
+				});
+		review.dialog.show();
+		idle();
+		assertEquals("0.5 ETH", ((TextView) review.dialog.findViewById(
+				R.id.eth_review_amount)).getText().toString());
+		TextView about = review.dialog.findViewById(
+				R.id.eth_review_amount_about);
+		assertEquals(View.VISIBLE, about.getVisibility());
+		assertEquals(line, about.getText().toString());
+		review.dialog.dismiss();
+		idle();
+
+		EthViewModel.Sent done = new EthViewModel.Sent(plan,
+				EthUiProbe.result(EthJournal.State.SENT));
+		WalletTxSentScreen.Model model = EthWalletDetailFragment.resultModel(
+				a, done, 1_700_000_000_000L, line);
+		assertEquals("0.5 ETH", model.amount);
+		assertEquals(line, model.about);
+		WalletTxSentScreen screen = WalletTxSentScreen.open(a, model,
+				new WalletTxSentScreen.Host() {
+					@Override
+					public boolean live() {
+						return true;
+					}
+
+					@Override
+					public void done() {
+					}
+
+					@Override
+					public void secondary() {
+					}
+				});
+		screen.dialog.show();
+		idle();
+		LinearLayout rows = screen.dialog.findViewById(R.id.wtx_sent_rows);
+		int at = rows.indexOfChild(rows.findViewWithTag(
+				WalletTxRows.ROW_AMOUNT));
+		assertEquals("0.5 ETH", ((TextView) rows.getChildAt(at).findViewById(
+				R.id.wtx_row_value)).getText().toString());
+		assertEquals(WalletTxRows.ROW_ABOUT, rows.getChildAt(at + 1).getTag());
+		assertEquals(line, ((TextView) rows.getChildAt(at + 1)).getText()
+				.toString());
+		screen.close();
+		idle();
+		assertNull(EthWalletDetailFragment.resultModel(a, done,
+				1_700_000_000_000L).about);
+		assertEquals(WalletCoin.ETH, model.coin);
 	}
 
 	private static final class Monero implements XmrSendAmount.Source {

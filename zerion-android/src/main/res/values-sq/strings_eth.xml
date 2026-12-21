@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frazë rikuperimi me 12 fjalë. Mban ETH, DAI dhe USDT. Lidhet përmes Tor.</string>
 	<string name="eth_create_info">Fraza e rikuperimit shfaqet pasi prek Krijo. Adresa jote Ethereum është gjithmonë e njëjta. Kushdo që e njeh mund të shohë gjithë historikun dhe gjendjen e saj.</string>
 	<string name="eth_create_invalid">Shkruaj një emër dhe të njëjtin fjalëkalim dy herë.</string>
 	<string name="eth_wallet_added">Portofoli u shtua.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Ndaj</string>
 	<string name="eth_address_copied">Adresa u kopjua.</string>
 	<string name="eth_same_address_note">Adresa jote Ethereum është gjithmonë e njëjta. Kushdo që e njeh mund të shohë gjithë historikun dhe gjendjen e saj.</string>
-	<string name="eth_gas_note_receive">DAI dhe USDT mbërrijnë në këtë të njëjtën adresë. Për të dërguar tokenë më vonë, portofolit i duhet edhe pak ETH për tarifën e rrjetit.</string>
 	<string name="eth_send_title">Dërgo</string>
 	<string name="eth_send_asset">Çfarë të dërgosh</string>
 	<string name="eth_send_available">Në dispozicion: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Zgjidh një aset tjetër për të marrë.</string>
 	<string name="eth_swap_settings">Cilësimet e këmbimit</string>
-	<string name="eth_swap_history">Këmbimet</string>
 	<string name="eth_swap_history_empty">Ende s\'ka këmbime.</string>
 	<string name="eth_swap_refresh">Kontrollo gjendjen</string>
-	<string name="eth_swap_record_line">%1$s në %2$s</string>
 	<string name="eth_swap_notice_title">Rreth këmbimeve</string>
 	<string name="eth_swap_notice_network">Këmbimet kalojnë përmes një rrjeti publik këmbimi. Telefoni yt u kërkon një çmim dy nyjeve të tij përmes Tor dhe i dërgon fondet vetë; Zerion nuk i mban kurrë. Këmbimi mbetet publik në blockchain përgjithmonë: adresa nga e cila paguan, adresa që merr, shumat dhe udhëzimi që i lidh. Kushdo mund të shohë që këto adresa shkojnë bashkë. Këmbimet nga ETH, DAI dhe USDT kanë një tarifë Zerion prej 0,5 përqind, të shkruar në atë udhëzim publik, kështu që kushdo mund të shohë cilat këmbime u bënë me Zerion. Nëse këmbimi nuk mund të përfundojë, rrjeti i këmbimit t\'i kthen fondet në adresën nga e cila pagove, duke zbritur tarifën e tij të rrjetit. Rrjeti i këmbimit ka ndalur këmbime dhe ka humbur fonde në të kaluarën; këmbe vetëm aq sa ke mundësi të presësh.</string>
 	<string name="eth_swap_enable">E lexova. Aktivizo këmbimet.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">Shkruaj një adresë të vlefshme nyjeje.</string>
 	<string name="eth_swap_saved">Cilësimet e këmbimit u ruajtën.</string>
 	<string name="eth_swap_review_title">Shqyrto këmbimin</string>
-	<string name="eth_swap_review_expected">Pritet të marrësh</string>
-	<string name="eth_swap_review_minimum">Minimumi pas tolerancës së çmimit</string>
 	<string name="eth_swap_review_fee_liquidity">Tarifa e likuiditetit</string>
 	<string name="eth_swap_review_fee_outbound">Tarifa e daljes</string>
 	<string name="eth_swap_review_fee_zerion">Tarifa e Zerion</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">Kufiri i tarifës së rrjetit, të gjithë hapat</string>
 	<string name="eth_swap_review_route">Rruga</string>
 	<string name="eth_swap_review_route_pools">Pishinat %1$s dhe %2$s në rrjetin e këmbimit</string>
-	<string name="eth_swap_review_time">Koha e përafërt</string>
 	<string name="eth_swap_review_expiry">Çmimi vlen deri më</string>
 	<string name="eth_swap_review_countdown">Ky shqyrtim mbyllet pas %1$s.</string>
 	<string name="eth_swap_review_to_address">Adresa marrëse</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">Çmimi skadoi para se ta konfirmoje. Merr një çmim të ri.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Këmbe</string>
-	<string name="eth_swap_result_track">Ndiqe te Këmbimet në menynë e portofolit.</string>
 	<string name="eth_swap_stage_prepared">Po përgatitet</string>
 	<string name="eth_swap_stage_not_sent">Nuk u dërgua</string>
 	<string name="eth_swap_stage_sent">Depozita u dërgua</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s me %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Depozita paguan të paktën normën e tarifës që kërkon rrjeti i këmbimit. Ajo nuk mund të përshpejtohet ose të zëvendësohet më vonë, prandaj mund të arrijë vetëm në këtë adresë depozite.</string>
 	<string name="eth_swap_bitcoin_password">Shkruaj fjalëkalimin e këtij portofoli Bitcoin për të krijuar një adresë të re që merr këmbimin.</string>
-	<string name="eth_swap_bitcoin_sent">Depozita e këmbimit u dërgua. Ndiqe te Këmbimet në portofolin Ethereum që e merr.</string>
 	<string name="eth_delete_hidden_unknown">Një token i fshehur mund të ketë ende fonde. Gjendja e tij nuk mund të kontrollohej.</string>
 	<string name="eth_tokens_manage">Menaxho tokenët</string>
 	<string name="eth_tokens_intro">Një token i fshehur nuk shfaqet, nuk numërohet dhe nuk ofrohet në këtë portofol, dhe gjendja dhe pagesat hyrëse të tij nuk kontrollohen. Pagesat e tij që nuk janë ende në një bllok dhe këmbimet e tij ndiqen ende, dhe pagesat e tij të mëparshme mbeten në historik.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">Filtro sipas emrit ose rrjetit</string>
 	<string name="eth_swap_asset_none">Asnjë aset nuk përputhet.</string>
 	<string name="eth_swap_assets_loading">Po lexohet lista e aseteve nga dy burime.</string>
-	<string name="eth_swap_assets_ready">Asete që mund të merren: %1$d</string>
-	<string name="eth_swap_assets_failed">Lista e aseteve nuk u lexua dot. Mbylle këtë ekran dhe hape sërish për të provuar edhe një herë.</string>
 	<string name="eth_swap_where_outside">Adresë tjetër</string>
 	<string name="eth_swap_no_wallet_shows">Asnjë portofol këtu nuk e shfaq këtë token. Aktivizoje në një portofol, ose përdor një adresë tjetër.</string>
 	<string name="eth_swap_address_hint">Adresa marrëse në rrjetin %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion nuk mund të kontrollojë kush e mban këtë adresë. Një pagesë drejt saj nuk mund të kthehet mbrapsht.</string>
 	<string name="eth_swap_scan_not_address">Ky kod nuk përmban një adresë të rrjetit %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">Ky kod kërkon një memo ose tag. Një këmbim nuk mund ta shtojë, prandaj nuk u plotësua asgjë.</string>
-	<string name="eth_swap_kept_in_wallet">Listuar te Këmbimet në portofolin: %1$s</string>
 	<string name="eth_swap_choose_keeper">Në cilin portofol të listohet ky këmbim?</string>
 	<string name="eth_swap_review_to_outside">Adresa marrëse, e futur nga ti</string>
 	<string name="eth_swap_review_outside_warning">Këtë adresë e fute vetë dhe Zerion nuk mund të kontrollojë kush i mban çelësat e saj. Pasi këmbimi të paguhet në të, fondet nuk mund të kthehen mbrapsht. Përdor një adresë të një portofoli, çelësat e të cilit i mban ti. Adresat e depozitës të bursave dhe adresat që kërkojnë një memo ose tag mund të mos kreditohen.</string>
 	<string name="eth_swap_review_route_pool">Pishina %1$s në rrjetin e këmbimit</string>
 	<string name="eth_swap_stage_paid_out">Dërguar nga rrjeti i këmbimit</string>
 	<string name="eth_swap_error_destination_network">Kjo adresë i përket rrjetit të këmbimit. Përdor një adresë të një portofoli, çelësat e të cilit i mban ti.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Depozita e këmbimit u dërgua. Ndiqe te Këmbimet në portofolin Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Udhëzimi i këmbimit është shumë i gjatë për këtë aset dhe këtë adresë. Asgjë nuk u dërgua. Një këmbim nga Bitcoin mban të shumtën 80 karaktere, prandaj një adresë më e shkurtër e të njëjtit portofol mund të përshtatet.</string>
 	<string name="eth_swap_error_refused">Rrjeti i këmbimit e refuzoi këtë kërkesë. Asgjë nuk u dërgua.</string>
 	<string name="eth_swap_error_destination_contract">Kjo adresë është një kontratë inteligjente, jo një portofol. Rrjeti i këmbimit mund të mos e kreditojë një pagesë drejt saj. Përdor një adresë të një portofoli, çelësat e të cilit i mban ti.</string>
 	<string name="eth_swap_review_contract_note">Zerion nuk mundi të kontrollojë nëse kjo adresë është një kontratë inteligjente. Një pagesë në adresën e një kontrate inteligjente mund të mos kreditohet.</string>
 	<string name="eth_swap_review_fee_none">Asnjë për këtë këmbim</string>
-	<string name="eth_swap_need_ethereum_wallet">Një këmbim nga Bitcoin listohet te Këmbimet në një portofol Ethereum, dhe këtu nuk është hapur asnjë. Shto një portofol Ethereum, ose hap portofolet e tua Ethereum nëse janë të kyçura, pastaj kthehu për këmbimin.</string>
 	<string name="eth_swap_paste_not_address">Teksti i kopjuar nuk përmban një adresë të rrjetit %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">Teksti i kopjuar kërkon një memo ose tag. Një këmbim nuk mund ta shtojë, prandaj nuk u plotësua asgjë.</string>
 	<string name="eth_swf_options">Opsionet e këmbimit</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">Zgjidh marrësin</string>
 	<string name="eth_swf_to_wallet">Te portofoli: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Hap portofolet e mia Bitcoin</string>
-	<string name="eth_swf_tolerance_line">Toleranca e çmimit: %1$s</string>
 	<string name="eth_swf_review">Shqyrto këmbimin</string>
 	<string name="eth_swf_wallets_pin">PIN-i i portofoleve %1$s</string>
 	<string name="eth_swf_wallets_password">Fjalëkalimi i portofoleve %1$s</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">Fjalëkalim i pasaktë i portofolit %1$s.</string>
 	<string name="eth_swf_amount_paid">Shuma e paguar</string>
 	<string name="eth_swf_amount">Shuma</string>
-	<string name="eth_swf_pays_out">Paguhet në</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Plotëso %1$d%% të asaj që mund të shpenzosh</string>
 	<string name="amt_max_desc">Plotëso më të shumtën që mund të dërgosh</string>
 	<string name="amt_switch">Ndërro mes %1$s dhe %2$s</string>
 	<string name="amt_max_checking">Po lexohet tarifa e rrjetit për Maks.</string>
 	<string name="amt_max_failed">Maks nuk është i disponueshëm tani. %1$s</string>
-	<string name="amt_review_about">Rreth %1$s, nga shuma që shkruatë</string>
-	<string name="amt_unit_price">Çmimi: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Ndërro njësinë e shumës</string>
 </resources>

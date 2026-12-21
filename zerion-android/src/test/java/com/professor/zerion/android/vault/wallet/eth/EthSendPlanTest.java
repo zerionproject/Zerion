@@ -65,9 +65,17 @@ public class EthSendPlanTest {
 		invalid(EthSendPlan.Purpose.TOKEN_TRANSFER, new EthSendPlan.Step(
 				EthJournal.Kind.TOKEN_TRANSFER, tokenTx, EthTokens.DAI, DEST,
 				amount, false));
+		plan(EthSendPlan.Purpose.TOKEN_TRANSFER, Collections.singletonList(
+				new EthSendPlan.Step(EthJournal.Kind.TOKEN_TRANSFER, tx(0,
+						EthTokens.USDC.contract, BigInteger.ZERO, transfer,
+						GAS), EthTokens.USDC, DEST, amount, false)), null,
+				null);
+		invalid(EthSendPlan.Purpose.TOKEN_TRANSFER, new EthSendPlan.Step(
+				EthJournal.Kind.TOKEN_TRANSFER, tokenTx, EthTokens.USDC, DEST,
+				amount, false));
 		invalid(EthSendPlan.Purpose.TOKEN_TRANSFER, new EthSendPlan.Step(
 				EthJournal.Kind.TOKEN_TRANSFER, tx(0, EthTokens.USDC.contract,
-				BigInteger.ZERO, transfer, GAS), EthTokens.USDC, DEST, amount,
+				BigInteger.ZERO, transfer, GAS), EthTokens.USDT, DEST, amount,
 				false));
 		invalid(EthSendPlan.Purpose.TOKEN_TRANSFER, new EthSendPlan.Step(
 				EthJournal.Kind.TOKEN_TRANSFER, tx(0, EthTokens.USDT.contract,

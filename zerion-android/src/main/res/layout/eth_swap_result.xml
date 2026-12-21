@@ -49,21 +49,30 @@
 				<TextView
 					style="@style/Zerion.Vault.Kicker"
 					android:layout_marginTop="12dp"
-					android:text="@string/eth_swf_pays_out" />
+					android:text="@string/eth_sw9_receive_about" />
+
+				<include
+					android:id="@+id/eth_swap_result_asset"
+					layout="@layout/eth_sw9_asset"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="8dp" />
 
 				<TextView
-					android:id="@+id/eth_swap_result_asset"
+					android:id="@+id/eth_swap_result_receive"
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
 					android:layout_marginTop="4dp"
+					android:fontFamily="@font/plex_mono_medium"
 					android:textAlignment="viewStart"
-					android:textAppearance="@style/TextAppearance.Zerion.Body"
-					android:textColor="?attr/zerionColorOnSurface" />
+					android:textAppearance="@style/TextAppearance.Zerion.Title"
+					android:textColor="?attr/zerionColorOnSurface"
+					android:textDirection="ltr" />
 
 				<TextView
 					style="@style/Zerion.Vault.Kicker"
 					android:layout_marginTop="12dp"
-					android:text="@string/eth_swap_review_to_address" />
+					android:text="@string/eth_sw9_recipient" />
 
 				<TextView
 					android:id="@+id/eth_swap_result_address"

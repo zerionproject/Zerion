@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 sanan palautuslause. Sisältää ETH:n, DAI:n ja USDT:n. Yhdistää Torin kautta.</string>
 	<string name="eth_create_info">Palautuslause näytetään, kun olet napauttanut Luo. Ethereum-osoitteesi on aina sama. Kuka tahansa, joka tietää sen, näkee sen koko historian ja saldon.</string>
 	<string name="eth_create_invalid">Anna nimi ja sama salasana kahdesti.</string>
 	<string name="eth_wallet_added">Lompakko lisätty.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Jaa</string>
 	<string name="eth_address_copied">Osoite kopioitu.</string>
 	<string name="eth_same_address_note">Ethereum-osoitteesi on aina sama. Kuka tahansa, joka tietää sen, näkee sen koko historian ja saldon.</string>
-	<string name="eth_gas_note_receive">DAI ja USDT saapuvat tähän samaan osoitteeseen. Jotta voit myöhemmin lähettää tokeneita, lompakko tarvitsee myös hieman ETH:ta verkkomaksuun.</string>
 	<string name="eth_send_title">Lähetä</string>
 	<string name="eth_send_asset">Mitä lähetetään</string>
 	<string name="eth_send_available">Käytettävissä: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3 %</string>
 	<string name="eth_swap_same_asset">Valitse vastaanotettavaksi eri omaisuuserä.</string>
 	<string name="eth_swap_settings">Vaihtoasetukset</string>
-	<string name="eth_swap_history">Vaihdot</string>
 	<string name="eth_swap_history_empty">Ei vielä vaihtoja.</string>
 	<string name="eth_swap_refresh">Tarkista tila</string>
-	<string name="eth_swap_record_line">%1$s kohteeseen %2$s</string>
 	<string name="eth_swap_notice_title">Tietoa vaihdoista</string>
 	<string name="eth_swap_notice_network">Vaihdot kulkevat julkisen vaihtoverkon kautta. Puhelimesi kysyy Torin kautta hintaa kahdelta sen solmulta ja lähettää varat itse; Zerion ei koskaan pidä niitä hallussaan. Vaihto on julkinen lohkoketjussa ikuisesti: osoite, josta maksat, osoite, joka vastaanottaa, summat ja ohje, joka yhdistää ne. Kuka tahansa näkee, että nämä osoitteet kuuluvat yhteen. ETH:sta, DAI:sta ja USDT:stä tehdyissä vaihdoissa on 0,5 prosentin Zerion-maksu, joka on kirjattu tuohon julkiseen ohjeeseen, joten kuka tahansa näkee, mitkä vaihdot on tehty Zerionilla. Jos vaihto ei voi valmistua, vaihtoverkko palauttaa varasi osoitteeseen, josta maksoit, omalla verkkomaksullaan vähennettynä. Vaihtoverkko on aiemmin keskeyttänyt vaihtoja ja menettänyt varoja; vaihda vain sen verran, kuin sinulla on varaa odottaa.</string>
 	<string name="eth_swap_enable">Olen lukenut tämän. Ota vaihdot käyttöön.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">Anna kelvollinen solmun osoite.</string>
 	<string name="eth_swap_saved">Vaihtoasetukset tallennettu.</string>
 	<string name="eth_swap_review_title">Tarkista vaihto</string>
-	<string name="eth_swap_review_expected">Odotettu saatava määrä</string>
-	<string name="eth_swap_review_minimum">Vähintään hintatoleranssin jälkeen</string>
 	<string name="eth_swap_review_fee_liquidity">Likviditeettimaksu</string>
 	<string name="eth_swap_review_fee_outbound">Ulosmaksun maksu</string>
 	<string name="eth_swap_review_fee_zerion">Zerion-maksu</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">Verkkomaksun katto, kaikki vaiheet</string>
 	<string name="eth_swap_review_route">Reitti</string>
 	<string name="eth_swap_review_route_pools">Poolit %1$s ja %2$s vaihtoverkossa</string>
-	<string name="eth_swap_review_time">Arvioitu aika</string>
 	<string name="eth_swap_review_expiry">Hinta voimassa asti</string>
 	<string name="eth_swap_review_countdown">Tämä tarkistus sulkeutuu ajassa %1$s.</string>
 	<string name="eth_swap_review_to_address">Vastaanotto-osoite</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">Hinta vanheni ennen kuin vahvistit. Hae uusi hinta.</string>
 	<string name="eth_swap_percent">%1$s %%</string>
 	<string name="eth_swap_confirm">Vaihda</string>
-	<string name="eth_swap_result_track">Seuraa sitä lompakon valikon kohdassa Vaihdot.</string>
 	<string name="eth_swap_stage_prepared">Valmistellaan</string>
 	<string name="eth_swap_stage_not_sent">Ei lähetetty</string>
 	<string name="eth_swap_stage_sent">Talletus lähetetty</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s tasolla %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Talletus maksaa vähintään vaihtoverkon pyytämän siirtomaksun tason. Sitä ei voi myöhemmin nopeuttaa tai korvata, joten se voi päätyä vain tähän talletusosoitteeseen.</string>
 	<string name="eth_swap_bitcoin_password">Anna tämän Bitcoin-lompakon salasana, niin vaihdon vastaanottamista varten luodaan uusi osoite.</string>
-	<string name="eth_swap_bitcoin_sent">Vaihdon talletus lähetetty. Seuraa sitä kohdassa Vaihdot siinä Ethereum-lompakossa, joka vastaanottaa.</string>
 	<string name="eth_delete_hidden_unknown">Piilotetulla tokenilla voi vielä olla varoja. Sen saldoa ei voitu tarkistaa.</string>
 	<string name="eth_tokens_manage">Hallitse tokeneita</string>
 	<string name="eth_tokens_intro">Piilotettua tokenia ei näytetä, lasketa eikä tarjota tässä lompakossa, eikä sen saldoa ja saapuvia maksuja tarkisteta. Sen maksuja, jotka eivät ole vielä lohkossa, ja sen vaihtoja seurataan edelleen, ja sen aiemmat maksut jäävät historiaan.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">Suodata nimen tai verkon mukaan</string>
 	<string name="eth_swap_asset_none">Yksikään omaisuuserä ei täsmää.</string>
 	<string name="eth_swap_assets_loading">Luetaan omaisuuserien luetteloa kahdesta lähteestä.</string>
-	<string name="eth_swap_assets_ready">Vastaanotettavissa olevia omaisuuseriä: %1$d</string>
-	<string name="eth_swap_assets_failed">Omaisuuserien luetteloa ei voitu lukea. Sulje tämä näkymä ja avaa se uudelleen yrittääksesi vielä kerran.</string>
 	<string name="eth_swap_where_outside">Toinen osoite</string>
 	<string name="eth_swap_no_wallet_shows">Mikään lompakko täällä ei näytä tätä tokenia. Ota se käyttöön jossakin lompakossa tai käytä toista osoitetta.</string>
 	<string name="eth_swap_address_hint">Vastaanotto-osoite verkossa %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion ei voi tarkistaa, kenen hallussa tämä osoite on. Siihen tehtyä ulosmaksua ei voi saada takaisin.</string>
 	<string name="eth_swap_scan_not_address">Tässä koodissa ei ole verkon %1$s osoitetta.</string>
 	<string name="eth_swap_scan_needs_tag">Tämä koodi pyytää memoa tai tagia. Vaihto ei voi lisätä sellaista, joten mitään ei täytetty.</string>
-	<string name="eth_swap_kept_in_wallet">Näkyy kohdassa Vaihdot lompakossa: %1$s</string>
 	<string name="eth_swap_choose_keeper">Missä lompakossa tämä vaihto näytetään?</string>
 	<string name="eth_swap_review_to_outside">Vastaanotto-osoite, itse antamasi</string>
 	<string name="eth_swap_review_outside_warning">Annoit tämän osoitteen itse, eikä Zerion voi tarkistaa, kenen hallussa sen avaimet ovat. Kun vaihto on maksettu siihen, varoja ei voi saada takaisin. Käytä sellaisen lompakon osoitetta, jonka avaimet ovat sinun hallussasi. Pörssien talletusosoitteita ja osoitteita, jotka vaativat memon tai tagin, ei välttämättä hyvitetä.</string>
 	<string name="eth_swap_review_route_pool">Pooli %1$s vaihtoverkossa</string>
 	<string name="eth_swap_stage_paid_out">Vaihtoverkko on lähettänyt</string>
 	<string name="eth_swap_error_destination_network">Tämä osoite kuuluu vaihtoverkolle. Käytä sellaisen lompakon osoitetta, jonka avaimet ovat sinun hallussasi.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Vaihdon talletus lähetetty. Seuraa sitä kohdassa Vaihdot Ethereum-lompakossa %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Vaihto-ohje on liian pitkä tälle omaisuuserälle ja osoitteelle. Mitään ei lähetetty. Vaihtoon Bitcoinista mahtuu enintään 80 merkkiä, joten saman lompakon lyhyempi osoite voi mahtua.</string>
 	<string name="eth_swap_error_refused">Vaihtoverkko hylkäsi tämän pyynnön. Mitään ei lähetetty.</string>
 	<string name="eth_swap_error_destination_contract">Tämä osoite on älysopimus, ei lompakko. Vaihtoverkko ei välttämättä hyvitä siihen tehtyä ulosmaksua. Käytä sellaisen lompakon osoitetta, jonka avaimet ovat sinun hallussasi.</string>
 	<string name="eth_swap_review_contract_note">Zerion ei voinut tarkistaa, onko tämä osoite älysopimus. Älysopimuksen osoitteeseen tehtyä ulosmaksua ei välttämättä hyvitetä.</string>
 	<string name="eth_swap_review_fee_none">Ei tässä vaihdossa</string>
-	<string name="eth_swap_need_ethereum_wallet">Vaihto Bitcoinista näkyy kohdassa Vaihdot jossakin Ethereum-lompakossa, eikä täällä ole yhtään avoinna. Lisää Ethereum-lompakko tai avaa Ethereum-lompakkosi, jos ne on lukittu, ja palaa sitten vaihtamaan.</string>
 	<string name="eth_swap_paste_not_address">Kopioidussa tekstissä ei ole verkon %1$s osoitetta.</string>
 	<string name="eth_swap_paste_needs_tag">Kopioitu teksti pyytää memoa tai tagia. Vaihto ei voi lisätä sellaista, joten mitään ei täytetty.</string>
 	<string name="eth_swf_options">Vaihdon valinnat</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">Valitse vastaanottaja</string>
 	<string name="eth_swf_to_wallet">Lompakkoon: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Avaa Bitcoin-lompakkoni</string>
-	<string name="eth_swf_tolerance_line">Hintatoleranssi: %1$s</string>
 	<string name="eth_swf_review">Tarkista vaihto</string>
 	<string name="eth_swf_wallets_pin">%1$s-lompakoiden PIN</string>
 	<string name="eth_swf_wallets_password">%1$s-lompakoiden salasana</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">Väärä lompakon %1$s salasana.</string>
 	<string name="eth_swf_amount_paid">Maksettu määrä</string>
 	<string name="eth_swf_amount">Määrä</string>
-	<string name="eth_swf_pays_out">Ulosmaksu</string>
 	<string name="amt_percent">%1$d %%</string>
 	<string name="amt_percent_desc">Täytä %1$d %% käytettävissä olevasta summasta</string>
 	<string name="amt_max_desc">Täytä suurin summa, jonka voit lähettää</string>
 	<string name="amt_switch">Vaihda yksiköiden %1$s ja %2$s välillä</string>
 	<string name="amt_max_checking">Luetaan verkkomaksua Maks.-arvoa varten.</string>
 	<string name="amt_max_failed">Maks. ei ole nyt käytettävissä. %1$s</string>
-	<string name="amt_review_about">Noin %1$s, kirjoittamastasi summasta</string>
-	<string name="amt_unit_price">Hinta: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Vaihda summan yksikköä</string>
 </resources>

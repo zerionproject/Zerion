@@ -232,6 +232,34 @@ public final class ThorClient {
 				r.from.onEthereum());
 	}
 
+	public ThorPreview preview(ThorAsset from, SwapAsset to,
+			BigInteger amount1e8, @Nullable ThorAffiliate.Fee fee)
+			throws SwapException {
+		StringBuilder q = new StringBuilder("/quote/swap?from_asset=");
+		q.append(from.pool()).append("&to_asset=").append(safe(to.pool()))
+				.append("&amount=").append(amount1e8.toString())
+				.append("&streaming_interval=")
+				.append(ThorMemo.STREAMING_INTERVAL)
+				.append("&streaming_quantity=")
+				.append(ThorMemo.STREAMING_QUANTITY);
+		if (fee != null) {
+			q.append("&affiliate=").append(safe(fee.name))
+					.append("&affiliate_bps=").append(fee.bps);
+		}
+		Answer answer = reader.readBriefly(base() + q, tag);
+		if (answer == null) {
+			throw new SwapException(SwapException.Reason.UNREACHABLE);
+		}
+		if (answer.status == STATUS_OK) return ThorPreview.parse(answer.body);
+		if (refusal(answer)) {
+			ThorPreview small = ThorPreview.refusedAsTooSmall(answer.body,
+					amount1e8);
+			if (small != null) return small;
+			throw new SwapException(SwapException.Reason.REFUSED);
+		}
+		throw new SwapException(SwapException.Reason.UNREACHABLE);
+	}
+
 	@Nullable
 	public ThorName nameOrNull(String name) {
 		try {

@@ -3503,7 +3503,6 @@
 	<string name="wtx_fee_unknown">မသိရပါ</string>
 	<string name="wtx_fee_up_to">အများဆုံး %1$s</string>
 	<string name="wtx_fee_none">အခကြေးငွေ မပေးခဲ့ရပါ</string>
-	<string name="wtx_txid_plain_eth">ETH ကို တိုက်ရိုက် လက်ခံရရှိမှုများအတွက် ကွန်ရက်က ဖော်ပြမထားပါ</string>
 	<string name="wtx_txid_n">ငွေလွှဲမှု ID %2$d ခုအနက် %1$d</string>
 	<string name="wtx_block_range">%1$s မှ %2$s အထိ</string>
 	<string name="wtx_total_two">%1$s နှင့် %2$s</string>

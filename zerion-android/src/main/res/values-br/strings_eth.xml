@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frazenn adtapout 12 ger. Mirout a ra ETH, DAI ha USDT. Kennaskañ a ra dre Tor.</string>
 	<string name="eth_create_info">Ar frazenn adtapout a vez diskouezet goude m\'ho po touchet Krouiñ. Ho chomlec\'h Ethereum a chom an hevelep bep tro. Forzh piv a anavez anezhañ a c\'hall gwelout e istor klok hag e gempouez.</string>
 	<string name="eth_create_invalid">Roit un anv hag an hevelep ger-tremen div wech.</string>
 	<string name="eth_wallet_added">Yalc\'h ouzhpennet.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Rannañ</string>
 	<string name="eth_address_copied">Chomlec\'h eilet.</string>
 	<string name="eth_same_address_note">Ho chomlec\'h Ethereum a chom an hevelep bep tro. Forzh piv a anavez anezhañ a c\'hall gwelout e istor klok hag e gempouez.</string>
-	<string name="eth_gas_note_receive">DAI ha USDT a erru war an hevelep chomlec\'h. Evit kas jedonerioù diwezhatoc\'h, ar yalc\'h en deus ezhomm ivez un tamm ETH evit ar mizoù rouedad.</string>
 	<string name="eth_send_title">Kas</string>
 	<string name="eth_send_asset">Petra kas</string>
 	<string name="eth_send_available">Hegerz: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Dibabit ur moneiz all da zegemer.</string>
 	<string name="eth_swap_settings">Arventennoù an eskemmoù</string>
-	<string name="eth_swap_history">Eskemmoù</string>
 	<string name="eth_swap_history_empty">Eskemm ebet c\'hoazh.</string>
 	<string name="eth_swap_refresh">Gwiriañ ar stad</string>
-	<string name="eth_swap_record_line">%1$s da %2$s</string>
 	<string name="eth_swap_notice_title">Diwar-benn an eskemmoù</string>
 	<string name="eth_swap_notice_network">An eskemmoù a dremen dre ur rouedad eskemm foran. Ho pellgomzer a c\'houlenn ur priz digant daou eus he skoulmoù dre Tor hag a gas an arc\'hant e-unan; Zerion n\'en derc\'h morse. An eskemm a chom foran war ar chadenn vloc\'hoù da viken: ar chomlec\'h a baeit dioutañ, ar chomlec\'h a zegemer, ar sammadoù hag ar gourc\'hemenn a liamm anezho. Forzh piv a c\'hall gwelout ez eo liammet ar chomlec\'hioù-se an eil ouzh egile. An eskemmoù diwar ETH, DAI ha USDT a gas ganto mizoù Zerion a 0,5 dre gant, skrivet er gourc\'hemenn foran-se, neuze e c\'hall forzh piv gwelout pe eskemmoù a zo bet graet gant Zerion. Ma ne c\'hall ket an eskemm echuiñ, ar rouedad eskemm a ro hoc\'h arc\'hant en-dro d\'ar chomlec\'h ho poa paeet dioutañ, goude bezañ lamet he mizoù rouedad. Ar rouedad eskemm he deus ehanet eskemmoù ha kollet arc\'hant gwechall; na eskemmit nemet ar pezh a c\'hallit gortoz warnañ hep poan.</string>
 	<string name="eth_swap_enable">Lennet em eus an dra-se. Gweredekaat an eskemmoù.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">Roit ur chomlec\'h skoulm talvoudek.</string>
 	<string name="eth_swap_saved">Arventennoù an eskemmoù enrollet.</string>
 	<string name="eth_swap_review_title">Adwelet an eskemm</string>
-	<string name="eth_swap_review_expected">Gortozet da vezañ degemeret</string>
-	<string name="eth_swap_review_minimum">Bihanañ goude marz ar priz</string>
 	<string name="eth_swap_review_fee_liquidity">Mizoù liñvded</string>
 	<string name="eth_swap_review_fee_outbound">Mizoù kas er-maez</string>
 	<string name="eth_swap_review_fee_zerion">Mizoù Zerion</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">Harz ar mizoù rouedad, an holl bazennoù</string>
 	<string name="eth_swap_review_route">Hent</string>
 	<string name="eth_swap_review_route_pools">Poulloù %1$s ha %2$s war ar rouedad eskemm</string>
-	<string name="eth_swap_review_time">Amzer vrasjedet</string>
 	<string name="eth_swap_review_expiry">Priz talvoudek betek</string>
 	<string name="eth_swap_review_countdown">An adweladenn-mañ a vo serret a-benn %1$s.</string>
 	<string name="eth_swap_review_to_address">Chomlec\'h degemer</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">Diamzeret eo ar priz a-raok ma ho peus kadarnaet. Kemerit ur priz nevez.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Eskemmañ</string>
-	<string name="eth_swap_result_track">Heuliit anezhañ dindan Eskemmoù e lañser ar yalc\'h.</string>
 	<string name="eth_swap_stage_prepared">O prientiñ</string>
 	<string name="eth_swap_stage_not_sent">N\'eo ket bet kaset</string>
 	<string name="eth_swap_stage_sent">Fiziadenn kaset</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s gant ur feur a %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Paeañ a ra ar fiziadenn da nebeutañ feur ar mizoù goulennet gant ar rouedad eskemm. Ne c\'haller ket he herrekaat nag he erlec\'hiañ diwezhatoc\'h, dre-se ne c\'hello biken tizhout nemet ar chomlec\'h fiziadenn-mañ.</string>
 	<string name="eth_swap_bitcoin_password">Skrivit ger-tremen ar yalc\'h Bitcoin-mañ evit krouiñ ur chomlec\'h nevez a zegemero an eskemm.</string>
-	<string name="eth_swap_bitcoin_sent">Fiziadenn an eskemm kaset. Heuliit anezhi dindan Eskemmoù er yalc\'h Ethereum a zegemer.</string>
 	<string name="eth_delete_hidden_unknown">Ur jedoner kuzhet a c\'hall kaout arc\'hant c\'hoazh. N\'eus ket bet gallet gwiriañ e gempouez.</string>
 	<string name="eth_tokens_manage">Merañ ar jedonerioù</string>
 	<string name="eth_tokens_intro">Ur jedoner kuzhet n\'eo na diskouezet, na kontet, na kinniget er yalc\'h-mañ, ha ne vez gwiriet na e gempouez na e baeamantoù o tont. E baeamantoù n\'int ket c\'hoazh en ur bloc\'h hag e eskemmoù a vez heuliet atav, hag e baeamantoù tremenet a chom en istor.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">Silañ dre anv pe rouedad</string>
 	<string name="eth_swap_asset_none">Ne glot moneiz ebet.</string>
 	<string name="eth_swap_assets_loading">O lenn roll ar moneizioù diouzh div vammenn.</string>
-	<string name="eth_swap_assets_ready">Moneizioù a c\'haller degemer: %1$d</string>
-	<string name="eth_swap_assets_failed">N\'eus ket bet gallet lenn roll ar moneizioù. Serrit ar skramm-mañ ha digorit anezhañ en-dro evit klask ur wech all.</string>
 	<string name="eth_swap_where_outside">Ur chomlec\'h all</string>
 	<string name="eth_swap_no_wallet_shows">Yalc\'h ebet amañ ne ziskouez ar jedoner-mañ. Gweredekait anezhañ en ur yalc\'h, pe implijit ur chomlec\'h all.</string>
 	<string name="eth_swap_address_hint">Chomlec\'h degemer war %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion ne c\'hall ket gwiriañ piv a zalc\'h ar chomlec\'h-mañ. Ne c\'haller ket adtapout ur paeamant kaset dezhañ.</string>
 	<string name="eth_swap_scan_not_address">N\'eus chomlec\'h %1$s ebet er c\'hod-mañ.</string>
 	<string name="eth_swap_scan_needs_tag">Ar c\'hod-mañ a c\'houlenn ur memo pe un tag. Un eskemm ne c\'hall ket ouzhpennañ unan, dre-se n\'eus bet leuniet netra.</string>
-	<string name="eth_swap_kept_in_wallet">Rollet dindan Eskemmoù er yalc\'h: %1$s</string>
 	<string name="eth_swap_choose_keeper">E pe yalc\'h rollañ an eskemm-mañ?</string>
 	<string name="eth_swap_review_to_outside">Chomlec\'h degemer, roet ganeoc\'h</string>
 	<string name="eth_swap_review_outside_warning">Roet ho peus ar chomlec\'h-mañ hoc\'h-unan ha Zerion ne c\'hall ket gwiriañ piv a zalc\'h e alc\'hwezioù. Ur wech paeet an eskemm dezhañ, ne c\'haller ket adtapout an arc\'hant. Implijit chomlec\'h ur yalc\'h a zalc\'hit hec\'h alc\'hwezioù. Gant chomlec\'hioù fiziadenn al leurennoù eskemm ha gant ar chomlec\'hioù o deus ezhomm ur memo pe un tag, marteze ne vo ket lakaet an arc\'hant war ar gont.</string>
 	<string name="eth_swap_review_route_pool">Poull %1$s war ar rouedad eskemm</string>
 	<string name="eth_swap_stage_paid_out">Kaset gant ar rouedad eskemm</string>
 	<string name="eth_swap_error_destination_network">Ar chomlec\'h-mañ a zo d\'ar rouedad eskemm. Implijit chomlec\'h ur yalc\'h a zalc\'hit hec\'h alc\'hwezioù.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Fiziadenn an eskemm kaset. Heuliit anezhi dindan Eskemmoù er yalc\'h Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Re hir eo gourc\'hemenn an eskemm evit ar moneiz-mañ hag ar chomlec\'h-mañ. N\'eus netra bet kaset. Un eskemm adalek Bitcoin a c\'hall delc\'her 80 arouezenn d\'ar muiañ, dre-se e c\'hallfe ur chomlec\'h berroc\'h eus ar memes yalc\'h mont e-barzh.</string>
 	<string name="eth_swap_error_refused">Ar rouedad eskemm he deus nac\'het ar goulenn-mañ. N\'eus netra bet kaset.</string>
 	<string name="eth_swap_error_destination_contract">Ur c\'hevrat speredek eo ar chomlec\'h-mañ, n\'eo ket ur yalc\'h. Marteze ne lakaio ket ar rouedad eskemm war ar gont ur paeamant kaset dezhañ. Implijit chomlec\'h ur yalc\'h a zalc\'hit hec\'h alc\'hwezioù.</string>
 	<string name="eth_swap_review_contract_note">Zerion n\'en deus ket gallet gwiriañ hag-eñ ez eo ar chomlec\'h-mañ ur c\'hevrat speredek. Marteze ne vo ket lakaet war ar gont ur paeamant kaset da chomlec\'h ur c\'hevrat speredek.</string>
 	<string name="eth_swap_review_fee_none">Hini ebet evit an eskemm-mañ</string>
-	<string name="eth_swap_need_ethereum_wallet">Un eskemm adalek Bitcoin a vez rollet dindan Eskemmoù en ur yalc\'h Ethereum, ha n\'eus hini ebet digor amañ. Ouzhpennit ur yalc\'h Ethereum, pe digorit ho yalc\'hoù Ethereum mard int prennet, ha distroit goude evit eskemmañ.</string>
 	<string name="eth_swap_paste_not_address">N\'eus chomlec\'h %1$s ebet en destenn eilet.</string>
 	<string name="eth_swap_paste_needs_tag">An destenn eilet a c\'houlenn ur memo pe un tag. Un eskemm ne c\'hall ket ouzhpennañ unan, dre-se n\'eus bet leuniet netra.</string>
 	<string name="eth_swf_options">Dibarzhioù an eskemm</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">Dibab an degemerer</string>
 	<string name="eth_swf_to_wallet">D\'ar yalc\'h: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Digeriñ ma yalc\'hoù Bitcoin</string>
-	<string name="eth_swf_tolerance_line">Marz ar priz: %1$s</string>
 	<string name="eth_swf_review">Adwelet an eskemm</string>
 	<string name="eth_swf_wallets_pin">PIN ar yalc\'hoù %1$s</string>
 	<string name="eth_swf_wallets_password">Ger-tremen ar yalc\'hoù %1$s</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">Ger-tremen ar yalc\'h %1$s fall.</string>
 	<string name="eth_swf_amount_paid">Sammad paeet</string>
 	<string name="eth_swf_amount">Sammad</string>
-	<string name="eth_swf_pays_out">Paeamant e</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Leuniañ %1$d%% eus ar pezh a c\'hallit gastañ</string>
 	<string name="amt_max_desc">Leuniañ ar muiañ a c\'hallit kas</string>
 	<string name="amt_switch">Cheñch etre %1$s ha %2$s</string>
 	<string name="amt_max_checking">O lenn mizoù ar rouedad evit Muiañ.</string>
 	<string name="amt_max_failed">Muiañ n\'eo ket hegerz bremañ. %1$s</string>
-	<string name="amt_review_about">War-dro %1$s, diwar ar c\'hementad ho peus skrivet</string>
-	<string name="amt_unit_price">Priz: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Cheñch unanenn ar c\'hementad</string>
 </resources>

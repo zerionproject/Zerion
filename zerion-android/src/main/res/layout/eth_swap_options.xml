@@ -93,6 +93,11 @@
 				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 				android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
+			<TextView
+				style="@style/Zerion.Swap.Line"
+				android:layout_marginTop="8dp"
+				android:text="@string/eth_swap_form_note_any" />
+
 		</LinearLayout>
 
 	</LinearLayout>

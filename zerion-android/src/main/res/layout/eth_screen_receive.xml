@@ -134,7 +134,7 @@
 				android:layout_height="wrap_content"
 				android:layout_marginTop="8dp"
 				android:paddingHorizontal="8dp"
-				android:text="@string/eth_gas_note_receive"
+				android:text="@string/wt9_gas_note_receive"
 				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 				android:textColor="?attr/zerionColorOnSurfaceMuted" />
 

@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frază de recuperare de 12 cuvinte. Păstrează ETH, DAI și USDT. Se conectează prin Tor.</string>
 	<string name="eth_create_info">Fraza de recuperare apare după ce atingeți Creați. Adresa dvs. Ethereum este mereu aceeași. Oricine o cunoaște îi poate vedea tot istoricul și soldul.</string>
 	<string name="eth_create_invalid">Introduceți un nume și de două ori aceeași parolă.</string>
 	<string name="eth_wallet_added">Portofel adăugat.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Distribuiți</string>
 	<string name="eth_address_copied">Adresă copiată.</string>
 	<string name="eth_same_address_note">Adresa dvs. Ethereum este mereu aceeași. Oricine o cunoaște îi poate vedea tot istoricul și soldul.</string>
-	<string name="eth_gas_note_receive">DAI și USDT ajung la aceeași adresă. Pentru a trimite tokenuri mai târziu, portofelul are nevoie și de puțin ETH pentru comisionul de rețea.</string>
 	<string name="eth_send_title">Trimite</string>
 	<string name="eth_send_asset">Ce trimiteți</string>
 	<string name="eth_send_available">Disponibil: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Alegeți alt activ de primit.</string>
 	<string name="eth_swap_settings">Setări pentru schimb</string>
-	<string name="eth_swap_history">Schimburi</string>
 	<string name="eth_swap_history_empty">Încă nu există schimburi.</string>
 	<string name="eth_swap_refresh">Verificați starea</string>
-	<string name="eth_swap_record_line">%1$s în %2$s</string>
 	<string name="eth_swap_notice_title">Despre schimburi</string>
 	<string name="eth_swap_notice_network">Schimburile trec printr-o rețea de schimb publică. Telefonul dvs. cere un preț de la două dintre nodurile ei prin Tor și trimite singur fondurile; Zerion nu le deține niciodată. Schimbul rămâne public pe blockchain pentru totdeauna: adresa de pe care plătiți, adresa care primește, sumele și instrucțiunea care le leagă. Oricine poate vedea că aceste adrese merg împreună. Schimburile din ETH, DAI și USDT au un comision Zerion de 0,5 la sută, scris în acea instrucțiune publică, așa că oricine poate vedea ce schimburi au fost făcute cu Zerion. Dacă schimbul nu se poate încheia, rețeaua de schimb vă returnează fondurile la adresa de pe care ați plătit, minus comisionul ei de rețea. Rețeaua de schimb a mai suspendat schimburi și a pierdut fonduri în trecut; schimbați doar cât vă permiteți să așteptați.</string>
 	<string name="eth_swap_enable">Am citit. Activați schimburile.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">Introduceți o adresă de nod validă.</string>
 	<string name="eth_swap_saved">Setările pentru schimb au fost salvate.</string>
 	<string name="eth_swap_review_title">Verificați schimbul</string>
-	<string name="eth_swap_review_expected">Estimat de primit</string>
-	<string name="eth_swap_review_minimum">Minimum după toleranța de preț</string>
 	<string name="eth_swap_review_fee_liquidity">Comision de lichiditate</string>
 	<string name="eth_swap_review_fee_outbound">Comision de plată</string>
 	<string name="eth_swap_review_fee_zerion">Comision Zerion</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">Plafonul comisionului de rețea, toți pașii</string>
 	<string name="eth_swap_review_route">Rută</string>
 	<string name="eth_swap_review_route_pools">Pool-urile %1$s și %2$s din rețeaua de schimb</string>
-	<string name="eth_swap_review_time">Timp estimat</string>
 	<string name="eth_swap_review_expiry">Preț valabil până la</string>
 	<string name="eth_swap_review_countdown">Această verificare se închide în %1$s.</string>
 	<string name="eth_swap_review_to_address">Adresa de primire</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">Prețul a expirat înainte să confirmați. Obțineți un preț nou.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Schimbă</string>
-	<string name="eth_swap_result_track">Urmăriți-l la Schimburi, în meniul portofelului.</string>
 	<string name="eth_swap_stage_prepared">Se pregătește</string>
 	<string name="eth_swap_stage_not_sent">Netrimis</string>
 	<string name="eth_swap_stage_sent">Depunere trimisă</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s la %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Depunerea plătește cel puțin rata comisionului cerută de rețeaua de schimb. Nu poate fi accelerată sau înlocuită ulterior, deci poate ajunge doar la această adresă de depunere.</string>
 	<string name="eth_swap_bitcoin_password">Introduceți parola acestui portofel Bitcoin pentru a crea o adresă nouă care primește schimbul.</string>
-	<string name="eth_swap_bitcoin_sent">Depunerea pentru schimb a fost trimisă. Urmăriți-o la Schimburi, în portofelul Ethereum care primește.</string>
 	<string name="eth_delete_hidden_unknown">Un token ascuns poate avea încă fonduri. Soldul lui nu a putut fi verificat.</string>
 	<string name="eth_tokens_manage">Gestionați tokenurile</string>
 	<string name="eth_tokens_intro">Un token ascuns nu este afișat, numărat sau oferit în acest portofel, iar soldul și plățile lui primite nu sunt verificate. Plățile lui care nu sunt încă într-un bloc și schimburile lui sunt urmărite în continuare, iar plățile lui anterioare rămân în istoric.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">Filtrați după nume sau rețea</string>
 	<string name="eth_swap_asset_none">Niciun activ nu corespunde.</string>
 	<string name="eth_swap_assets_loading">Se citește lista de active din două surse.</string>
-	<string name="eth_swap_assets_ready">Active care pot fi primite: %1$d</string>
-	<string name="eth_swap_assets_failed">Lista de active nu a putut fi citită. Închideți acest ecran și deschideți-l din nou pentru a mai încerca o dată.</string>
 	<string name="eth_swap_where_outside">Altă adresă</string>
 	<string name="eth_swap_no_wallet_shows">Niciun portofel de aici nu afișează acest token. Activați-l într-un portofel sau folosiți altă adresă.</string>
 	<string name="eth_swap_address_hint">Adresa de primire pe %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion nu poate verifica cine deține această adresă. O plată către ea nu poate fi recuperată.</string>
 	<string name="eth_swap_scan_not_address">Acest cod nu conține o adresă %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">Acest cod cere un memo sau un tag. Un schimb nu poate adăuga așa ceva, deci nu s-a completat nimic.</string>
-	<string name="eth_swap_kept_in_wallet">Listat la Schimburi, în portofelul: %1$s</string>
 	<string name="eth_swap_choose_keeper">În ce portofel să fie listat acest schimb?</string>
 	<string name="eth_swap_review_to_outside">Adresa de primire, introdusă de dvs.</string>
 	<string name="eth_swap_review_outside_warning">Ați introdus dvs. această adresă, iar Zerion nu poate verifica cine îi deține cheile. După ce schimbul este plătit către ea, fondurile nu pot fi recuperate. Folosiți o adresă a unui portofel ale cărui chei le dețineți. Adresele de depunere ale platformelor de tranzacționare și adresele care au nevoie de memo sau tag s-ar putea să nu fie creditate.</string>
 	<string name="eth_swap_review_route_pool">Pool-ul %1$s din rețeaua de schimb</string>
 	<string name="eth_swap_stage_paid_out">Trimis de rețeaua de schimb</string>
 	<string name="eth_swap_error_destination_network">Această adresă aparține rețelei de schimb. Folosiți o adresă a unui portofel ale cărui chei le dețineți.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Depunerea pentru schimb a fost trimisă. Urmăriți-o la Schimburi, în portofelul Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Instrucțiunea de schimb este prea lungă pentru acest activ și această adresă. Nu s-a trimis nimic. Un schimb din Bitcoin poate conține cel mult 80 de caractere, deci o adresă mai scurtă a aceluiași portofel ar putea încăpea.</string>
 	<string name="eth_swap_error_refused">Rețeaua de schimb a refuzat această cerere. Nu s-a trimis nimic.</string>
 	<string name="eth_swap_error_destination_contract">Această adresă este un contract inteligent, nu un portofel. Rețeaua de schimb s-ar putea să nu crediteze o plată către ea. Folosiți o adresă a unui portofel ale cărui chei le dețineți.</string>
 	<string name="eth_swap_review_contract_note">Zerion nu a putut verifica dacă această adresă este un contract inteligent. O plată către adresa unui contract inteligent s-ar putea să nu fie creditată.</string>
 	<string name="eth_swap_review_fee_none">Niciunul la acest schimb</string>
-	<string name="eth_swap_need_ethereum_wallet">Un schimb din Bitcoin este listat la Schimburi într-un portofel Ethereum, iar aici nu este deschis niciunul. Adăugați un portofel Ethereum sau deschideți portofelele Ethereum dacă sunt blocate, apoi reveniți pentru schimb.</string>
 	<string name="eth_swap_paste_not_address">Textul copiat nu conține o adresă %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">Textul copiat cere un memo sau un tag. Un schimb nu poate adăuga așa ceva, deci nu s-a completat nimic.</string>
 	<string name="eth_swf_options">Opțiuni pentru schimb</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">Alegeți destinatarul</string>
 	<string name="eth_swf_to_wallet">Către portofelul: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Deschideți portofelele mele Bitcoin</string>
-	<string name="eth_swf_tolerance_line">Toleranța de preț: %1$s</string>
 	<string name="eth_swf_review">Verificați schimbul</string>
 	<string name="eth_swf_wallets_pin">PIN-ul portofelelor %1$s</string>
 	<string name="eth_swf_wallets_password">Parola portofelelor %1$s</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">Parola portofelului %1$s este incorectă.</string>
 	<string name="eth_swf_amount_paid">Sumă plătită</string>
 	<string name="eth_swf_amount">Sumă</string>
-	<string name="eth_swf_pays_out">Plătește în</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Completează %1$d%% din ce poți cheltui</string>
 	<string name="amt_max_desc">Completează maximul pe care îl poți trimite</string>
 	<string name="amt_switch">Comută între %1$s și %2$s</string>
 	<string name="amt_max_checking">Se citește comisionul de rețea pentru Maxim.</string>
 	<string name="amt_max_failed">Maxim nu este disponibil acum. %1$s</string>
-	<string name="amt_review_about">Circa %1$s, din suma pe care ai scris-o</string>
-	<string name="amt_unit_price">Preț: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Comută unitatea sumei</string>
 </resources>

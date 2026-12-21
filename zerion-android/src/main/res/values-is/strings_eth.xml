@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Endurheimtarsetning með 12 orðum. Geymir ETH, DAI og USDT. Tengist um Tor.</string>
 	<string name="eth_create_info">Endurheimtarsetningin birtist eftir að þú ýtir á Búa til. Ethereum-vistfangið þitt er alltaf það sama. Hver sem þekkir það getur séð alla sögu þess og innistæðu.</string>
 	<string name="eth_create_invalid">Sláðu inn nafn og sama lykilorðið tvisvar.</string>
 	<string name="eth_wallet_added">Veski bætt við.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Deila</string>
 	<string name="eth_address_copied">Vistfang afritað.</string>
 	<string name="eth_same_address_note">Ethereum-vistfangið þitt er alltaf það sama. Hver sem þekkir það getur séð alla sögu þess og innistæðu.</string>
-	<string name="eth_gas_note_receive">DAI og USDT berast á þetta sama vistfang. Til að senda tóken síðar þarf veskið líka smá ETH fyrir netgjaldinu.</string>
 	<string name="eth_send_title">Senda</string>
 	<string name="eth_send_asset">Hvað á að senda</string>
 	<string name="eth_send_available">Tiltækt: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">Veldu aðra eign til að taka á móti.</string>
 	<string name="eth_swap_settings">Stillingar skipta</string>
-	<string name="eth_swap_history">Skipti</string>
 	<string name="eth_swap_history_empty">Engin skipti enn.</string>
 	<string name="eth_swap_refresh">Athuga stöðu</string>
-	<string name="eth_swap_record_line">%1$s í %2$s</string>
 	<string name="eth_swap_notice_title">Um skipti</string>
 	<string name="eth_swap_notice_network">Skipti fara um opinbert skiptanet. Síminn þinn spyr tvo hnúta þess um verð um Tor og sendir féð sjálfur; Zerion geymir það aldrei. Skiptin eru opinber á bálkakeðjunni að eilífu: vistfangið sem þú greiðir úr, vistfangið sem tekur við, upphæðirnar og fyrirmælin sem tengja þau saman. Hver sem er getur séð að þessi vistföng eiga saman. Skipti úr ETH, DAI og USDT bera Zerion-gjald upp á 0,5 prósent, sem er skrifað í þessi opinberu fyrirmæli, svo hver sem er getur séð hvaða skipti voru gerð með Zerion. Ef skiptin geta ekki klárast skilar skiptanetið fénu þínu á vistfangið sem þú greiddir úr, að frádregnu netgjaldi þess. Skiptanetið hefur áður gert hlé á skiptum og tapað fé; skiptu aðeins því sem þú hefur efni á að bíða eftir.</string>
 	<string name="eth_swap_enable">Ég hef lesið þetta. Kveikja á skiptum.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">Sláðu inn gilt vistfang hnúts.</string>
 	<string name="eth_swap_saved">Stillingar skipta vistaðar.</string>
 	<string name="eth_swap_review_title">Yfirfara skipti</string>
-	<string name="eth_swap_review_expected">Áætlað að fá</string>
-	<string name="eth_swap_review_minimum">Lágmark eftir verðvikmörk</string>
 	<string name="eth_swap_review_fee_liquidity">Lausafjárgjald</string>
 	<string name="eth_swap_review_fee_outbound">Útgreiðslugjald</string>
 	<string name="eth_swap_review_fee_zerion">Zerion-gjald</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">Hámarksnetgjald, öll skref</string>
 	<string name="eth_swap_review_route">Leið</string>
 	<string name="eth_swap_review_route_pools">Sjóðir %1$s og %2$s á skiptanetinu</string>
-	<string name="eth_swap_review_time">Áætlaður tími</string>
 	<string name="eth_swap_review_expiry">Verð gildir til</string>
 	<string name="eth_swap_review_countdown">Þessi yfirferð lokast eftir %1$s.</string>
 	<string name="eth_swap_review_to_address">Móttökuvistfang</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">Verðið rann út áður en þú staðfestir. Sæktu nýtt verð.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">Skipta</string>
-	<string name="eth_swap_result_track">Fylgstu með því undir Skipti í valmynd veskisins.</string>
 	<string name="eth_swap_stage_prepared">Í undirbúningi</string>
 	<string name="eth_swap_stage_not_sent">Ekki sent</string>
 	<string name="eth_swap_stage_sent">Innlegg sent</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s á %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">Innleggið greiðir að minnsta kosti þann gjaldtaxta sem skiptanetið biður um. Ekki er hægt að flýta því eða skipta því út síðar, svo það getur aðeins borist á þetta innleggsvistfang.</string>
 	<string name="eth_swap_bitcoin_password">Sláðu inn lykilorð þessa Bitcoin-veskis til að búa til nýtt vistfang sem tekur á móti skiptunum.</string>
-	<string name="eth_swap_bitcoin_sent">Innlegg skiptanna sent. Fylgstu með því undir Skipti í Ethereum-veskinu sem tekur á móti.</string>
 	<string name="eth_delete_hidden_unknown">Falið tóken gæti enn geymt fé. Ekki tókst að athuga innistæðu þess.</string>
 	<string name="eth_tokens_manage">Stjórna tókenum</string>
 	<string name="eth_tokens_intro">Falið tóken er hvorki sýnt, talið né boðið í þessu veski, og innistæða þess og innkomnar greiðslur eru ekki athugaðar. Áfram er fylgst með greiðslum þess sem eru ekki enn komnar í blokk og skiptum með það, og fyrri greiðslur haldast í sögunni.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">Sía eftir heiti eða neti</string>
 	<string name="eth_swap_asset_none">Engin eign passar.</string>
 	<string name="eth_swap_assets_loading">Les lista yfir eignir frá tveimur heimildum.</string>
-	<string name="eth_swap_assets_ready">Eignir sem hægt er að taka á móti: %1$d</string>
-	<string name="eth_swap_assets_failed">Ekki tókst að lesa listann yfir eignir. Lokaðu þessum skjá og opnaðu hann aftur til að reyna einu sinni enn.</string>
 	<string name="eth_swap_where_outside">Annað vistfang</string>
 	<string name="eth_swap_no_wallet_shows">Ekkert veski hér sýnir þetta tóken. Kveiktu á því í veski eða notaðu annað vistfang.</string>
 	<string name="eth_swap_address_hint">Móttökuvistfang á %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">Zerion getur ekki athugað hver ræður yfir þessu vistfangi. Útgreiðslu á það er ekki hægt að fá til baka.</string>
 	<string name="eth_swap_scan_not_address">Þessi kóði inniheldur ekki %1$s-vistfang.</string>
 	<string name="eth_swap_scan_needs_tag">Þessi kóði biður um memo eða tag. Skipti geta ekki bætt slíku við, svo ekkert var fyllt út.</string>
-	<string name="eth_swap_kept_in_wallet">Skráð undir Skipti í veskinu: %1$s</string>
 	<string name="eth_swap_choose_keeper">Í hvaða veski á að skrá þessi skipti?</string>
 	<string name="eth_swap_review_to_outside">Móttökuvistfang, slegið inn af þér</string>
 	<string name="eth_swap_review_outside_warning">Þú slóst þetta vistfang inn og Zerion getur ekki athugað hver hefur lyklana að því. Þegar skiptin hafa verið greidd út á það er ekki hægt að fá féð til baka. Notaðu vistfang veskis sem þú hefur lyklana að. Greiðslur á innleggsvistföng kauphalla og á vistföng sem þurfa memo eða tag verða hugsanlega ekki færðar til inneignar.</string>
 	<string name="eth_swap_review_route_pool">Sjóður %1$s á skiptanetinu</string>
 	<string name="eth_swap_stage_paid_out">Skiptanetið hefur sent út</string>
 	<string name="eth_swap_error_destination_network">Þetta vistfang tilheyrir skiptanetinu. Notaðu vistfang veskis sem þú hefur lyklana að.</string>
-	<string name="eth_swap_bitcoin_sent_kept">Innlegg skiptanna sent. Fylgstu með því undir Skipti í Ethereum-veskinu %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">Fyrirmæli skiptanna eru of löng fyrir þessa eign og þetta vistfang. Ekkert var sent. Skipti úr Bitcoin rúma mest 80 stafi, svo styttra vistfang úr sama veski gæti passað.</string>
 	<string name="eth_swap_error_refused">Skiptanetið hafnaði þessari beiðni. Ekkert var sent.</string>
 	<string name="eth_swap_error_destination_contract">Þetta vistfang er snjallsamningur, ekki veski. Skiptanetið færir útgreiðslu á það hugsanlega ekki til inneignar. Notaðu vistfang veskis sem þú hefur lyklana að.</string>
 	<string name="eth_swap_review_contract_note">Zerion gat ekki athugað hvort þetta vistfang er snjallsamningur. Útgreiðsla á vistfang snjallsamnings verður hugsanlega ekki færð til inneignar.</string>
 	<string name="eth_swap_review_fee_none">Ekkert í þessum skiptum</string>
-	<string name="eth_swap_need_ethereum_wallet">Skipti úr Bitcoin eru skráð undir Skipti í Ethereum-veski og ekkert slíkt er opið hér. Bættu við Ethereum-veski, eða opnaðu Ethereum-veskin þín ef þau eru læst, og komdu svo aftur til að skipta.</string>
 	<string name="eth_swap_paste_not_address">Afritaði textinn inniheldur ekki %1$s-vistfang.</string>
 	<string name="eth_swap_paste_needs_tag">Afritaði textinn biður um memo eða tag. Skipti geta ekki bætt slíku við, svo ekkert var fyllt út.</string>
 	<string name="eth_swf_options">Valkostir skipta</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">Velja viðtakanda</string>
 	<string name="eth_swf_to_wallet">Í veski: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">Opna Bitcoin-veskin mín</string>
-	<string name="eth_swf_tolerance_line">Verðvikmörk: %1$s</string>
 	<string name="eth_swf_review">Yfirfara skipti</string>
 	<string name="eth_swf_wallets_pin">PIN-númer %1$s-veskjanna</string>
 	<string name="eth_swf_wallets_password">Lykilorð %1$s-veskjanna</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">Rangt lykilorð veskisins %1$s.</string>
 	<string name="eth_swf_amount_paid">Greidd upphæð</string>
 	<string name="eth_swf_amount">Upphæð</string>
-	<string name="eth_swf_pays_out">Greiðir út</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">Fylla inn %1$d%% af upphæðinni sem þú getur eytt</string>
 	<string name="amt_max_desc">Fylla inn hæstu upphæð sem þú getur sent</string>
 	<string name="amt_switch">Skipta á milli %1$s og %2$s</string>
 	<string name="amt_max_checking">Les netgjaldið fyrir Hámark.</string>
 	<string name="amt_max_failed">Hámark er ekki í boði núna. %1$s</string>
-	<string name="amt_review_about">Um %1$s, út frá upphæðinni sem þú slóst inn</string>
-	<string name="amt_unit_price">Verð: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">Skipta um einingu upphæðar</string>
 </resources>

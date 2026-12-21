@@ -3552,7 +3552,6 @@
 	<string name="wtx_fee_unknown">Pas coneguts</string>
 	<string name="wtx_fee_up_to">Fins a %1$s</string>
 	<string name="wtx_fee_none">Cap de frais es pas estat pagat</string>
-	<string name="wtx_txid_plain_eth">Pas indicat per la ret per l’ETH recebut dirèctament</string>
 	<string name="wtx_txid_n">ID de transaccion %1$d de %2$d</string>
 	<string name="wtx_block_range">%1$s a %2$s</string>
 	<string name="wtx_total_two">%1$s e %2$s</string>

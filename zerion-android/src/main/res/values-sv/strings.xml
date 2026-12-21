@@ -3569,7 +3569,6 @@
 	<string name="wtx_fee_unknown">Inte känt</string>
 	<string name="wtx_fee_up_to">Upp till %1$s</string>
 	<string name="wtx_fee_none">Ingen avgift betalades</string>
-	<string name="wtx_txid_plain_eth">Anges inte av nätverket när enbart ETH tas emot</string>
 	<string name="wtx_txid_n">Transaktions-ID %1$d av %2$d</string>
 	<string name="wtx_block_range">%1$s till %2$s</string>
 	<string name="wtx_total_two">%1$s och %2$s</string>

@@ -14,11 +14,11 @@ import javax.annotation.Nullable;
 @NotNullByDefault
 public enum ThorAsset {
 
-	BTC("BTC", "BTC", null, 8, null),
-	ETH("ETH", "ETH", null, 18, WalletBalanceCache.Asset.ETH),
-	DAI("ETH", "DAI", EthTokens.DAI_CONTRACT, 18, WalletBalanceCache.Asset.DAI),
-	USDT("ETH", "USDT", EthTokens.USDT_CONTRACT, 6,
-			WalletBalanceCache.Asset.USDT);
+	BTC("BTC", "BTC", 8, null),
+	ETH("ETH", "ETH", 18, WalletBalanceCache.Asset.ETH),
+	DAI(EthTokens.DAI),
+	USDT(EthTokens.USDT),
+	USDC(EthTokens.USDC);
 
 	public static final int THOR_DECIMALS = 8;
 	public static final String CHAIN_BTC = "BTC";
@@ -32,13 +32,21 @@ public enum ThorAsset {
 	@Nullable
 	public final WalletBalanceCache.Asset ethAsset;
 
-	ThorAsset(String chain, String symbol, @Nullable String contract,
-			int decimals, @Nullable WalletBalanceCache.Asset ethAsset) {
+	ThorAsset(String chain, String symbol, int decimals,
+			@Nullable WalletBalanceCache.Asset ethAsset) {
 		this.chain = chain;
 		this.symbol = symbol;
-		this.contract = contract == null ? null : EthAddress.parse(contract);
+		this.contract = null;
 		this.decimals = decimals;
 		this.ethAsset = ethAsset;
+	}
+
+	ThorAsset(EthTokens.Token token) {
+		this.chain = CHAIN_ETH;
+		this.symbol = token.symbol;
+		this.contract = token.contract;
+		this.decimals = token.decimals;
+		this.ethAsset = token.asset;
 	}
 
 	public boolean onEthereum() {

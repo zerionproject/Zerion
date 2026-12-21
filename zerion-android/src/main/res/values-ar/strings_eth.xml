@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">عبارة استرداد من 12 كلمة. تحفظ ETH وDAI وUSDT. تتصل عبر Tor.</string>
 	<string name="eth_create_info">تظهر عبارة الاسترداد بعد أن تضغط على إنشاء. عنوان Ethereum الخاص بك هو نفسه في كل مرة. أي شخص يعرفه يمكنه رؤية سجله الكامل ورصيده.</string>
 	<string name="eth_create_invalid">أدخل اسمًا وكلمة المرور نفسها مرتين.</string>
 	<string name="eth_wallet_added">تمت إضافة المحفظة.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">مشاركة</string>
 	<string name="eth_address_copied">تم نسخ العنوان.</string>
 	<string name="eth_same_address_note">عنوان Ethereum الخاص بك هو نفسه في كل مرة. أي شخص يعرفه يمكنه رؤية سجله الكامل ورصيده.</string>
-	<string name="eth_gas_note_receive">يصل DAI وUSDT إلى هذا العنوان نفسه. لإرسال التوكنات لاحقًا، تحتاج المحفظة أيضًا إلى بعض ETH لرسوم الشبكة.</string>
 	<string name="eth_send_title">إرسال</string>
 	<string name="eth_send_asset">ما الذي تريد إرساله</string>
 	<string name="eth_send_available">المتاح: %1$s</string>
@@ -235,10 +233,8 @@
 	<string name="eth_swap_tolerance_300" formatted="false">3%</string>
 	<string name="eth_swap_same_asset">اختر أصلًا مختلفًا للاستلام.</string>
 	<string name="eth_swap_settings">إعدادات المبادلة</string>
-	<string name="eth_swap_history">المبادلات</string>
 	<string name="eth_swap_history_empty">لا توجد مبادلات بعد.</string>
 	<string name="eth_swap_refresh">التحقق من الحالة</string>
-	<string name="eth_swap_record_line">%1$s إلى %2$s</string>
 	<string name="eth_swap_notice_title">حول المبادلات</string>
 	<string name="eth_swap_notice_network">تمر المبادلات عبر شبكة مبادلة عامة. يطلب هاتفك سعرًا من عقدتين من عقدها عبر Tor ويرسل الأموال بنفسه؛ لا يحتفظ Zerion بها أبدًا. تبقى المبادلة علنية على سلسلة الكتل إلى الأبد: العنوان الذي تدفع منه، والعنوان الذي يستلم، والمبالغ، والتعليمة التي تربط بينها. يمكن لأي شخص أن يرى أن هذه العناوين مرتبطة ببعضها. تحمل المبادلات من ETH وDAI وUSDT رسوم Zerion بنسبة 0.5 بالمئة، مكتوبة في تلك التعليمة العلنية، لذا يمكن لأي شخص أن يرى أي المبادلات أُجريت عبر Zerion. إذا تعذّر إكمال المبادلة، تعيد شبكة المبادلة أموالك إلى العنوان الذي دفعت منه، بعد خصم رسوم الشبكة الخاصة بها. سبق لشبكة المبادلة أن أوقفت المبادلات مؤقتًا وفقدت أموالًا؛ لا تبادل إلا ما تستطيع تحمّل انتظاره.</string>
 	<string name="eth_swap_enable">قرأت هذا. شغّل المبادلات.</string>
@@ -249,8 +245,6 @@
 	<string name="eth_swap_source_invalid">أدخل عنوان عقدة صالحًا.</string>
 	<string name="eth_swap_saved">تم حفظ إعدادات المبادلة.</string>
 	<string name="eth_swap_review_title">مراجعة المبادلة</string>
-	<string name="eth_swap_review_expected">المتوقع استلامه</string>
-	<string name="eth_swap_review_minimum">الحد الأدنى بعد تفاوت السعر</string>
 	<string name="eth_swap_review_fee_liquidity">رسوم السيولة</string>
 	<string name="eth_swap_review_fee_outbound">رسوم الدفع الصادر</string>
 	<string name="eth_swap_review_fee_zerion">رسوم Zerion</string>
@@ -259,7 +253,6 @@
 	<string name="eth_swap_review_network_total">الحد الأقصى لرسوم الشبكة، كل الخطوات</string>
 	<string name="eth_swap_review_route">المسار</string>
 	<string name="eth_swap_review_route_pools">المجمّعان %1$s و%2$s على شبكة المبادلة</string>
-	<string name="eth_swap_review_time">الوقت المقدّر</string>
 	<string name="eth_swap_review_expiry">السعر صالح حتى</string>
 	<string name="eth_swap_review_countdown">تُغلق هذه المراجعة خلال %1$s.</string>
 	<string name="eth_swap_review_to_address">عنوان الاستلام</string>
@@ -271,7 +264,6 @@
 	<string name="eth_swap_review_closed">انتهت صلاحية السعر قبل أن تؤكد. احصل على سعر جديد.</string>
 	<string name="eth_swap_percent">%1$s%%</string>
 	<string name="eth_swap_confirm">مبادلة</string>
-	<string name="eth_swap_result_track">تابعها ضمن المبادلات في قائمة المحفظة.</string>
 	<string name="eth_swap_stage_prepared">جارٍ التحضير</string>
 	<string name="eth_swap_stage_not_sent">لم يُرسَل</string>
 	<string name="eth_swap_stage_sent">تم إرسال الإيداع</string>
@@ -312,7 +304,6 @@
 	<string name="eth_swap_review_btc_fee_value">%1$s بمعدل %2$s sat/vB</string>
 	<string name="eth_swap_review_btc_note">يدفع الإيداع على الأقل معدل الرسوم الذي تطلبه شبكة المبادلة. لا يمكن تسريعه أو استبداله لاحقًا، لذا لا يمكن أن يصل إلا إلى عنوان الإيداع هذا.</string>
 	<string name="eth_swap_bitcoin_password">أدخل كلمة مرور محفظة Bitcoin هذه لإنشاء عنوان جديد يستلم المبادلة.</string>
-	<string name="eth_swap_bitcoin_sent">تم إرسال إيداع المبادلة. تابعه ضمن المبادلات في محفظة Ethereum المستلِمة.</string>
 	<string name="eth_delete_hidden_unknown">ربما لا يزال توكن مخفي يحتوي على أموال. تعذّر فحص رصيده.</string>
 	<string name="eth_tokens_manage">إدارة التوكنات</string>
 	<string name="eth_tokens_intro">التوكن المخفي لا يظهر ولا يُحتسب ولا يُعرض للاختيار في هذه المحفظة، ولا يُفحص رصيده ولا مدفوعاته الواردة. تبقى مدفوعاته التي لم تدخل كتلة بعد ومبادلاته قيد المتابعة، وتبقى مدفوعاته السابقة في السجل.</string>
@@ -326,8 +317,6 @@
 	<string name="eth_swap_asset_filter">التصفية حسب الاسم أو الشبكة</string>
 	<string name="eth_swap_asset_none">لا يوجد أصل مطابق.</string>
 	<string name="eth_swap_assets_loading">جارٍ قراءة قائمة الأصول من مصدرين.</string>
-	<string name="eth_swap_assets_ready">الأصول التي يمكن استلامها: %1$d</string>
-	<string name="eth_swap_assets_failed">تعذّرت قراءة قائمة الأصول. أغلق هذه الشاشة وافتحها مرة أخرى للمحاولة من جديد.</string>
 	<string name="eth_swap_where_outside">عنوان آخر</string>
 	<string name="eth_swap_no_wallet_shows">لا توجد هنا محفظة تعرض هذا التوكن. شغّله في إحدى المحافظ، أو استخدم عنوانًا آخر.</string>
 	<string name="eth_swap_address_hint">عنوان الاستلام على شبكة %1$s</string>
@@ -335,20 +324,17 @@
 	<string name="eth_swap_outside_note">لا يستطيع Zerion التحقق ممن يملك هذا العنوان. لا يمكن استرجاع ما يُدفع إليه.</string>
 	<string name="eth_swap_scan_not_address">هذا الرمز لا يحتوي على عنوان %1$s.</string>
 	<string name="eth_swap_scan_needs_tag">هذا الرمز يطلب memo أو tag. لا تستطيع المبادلة إضافة أيٍّ منهما، لذا لم يُملأ أي شيء.</string>
-	<string name="eth_swap_kept_in_wallet">مدرجة ضمن المبادلات في المحفظة: %1$s</string>
 	<string name="eth_swap_choose_keeper">في أي محفظة تُدرَج هذه المبادلة؟</string>
 	<string name="eth_swap_review_to_outside">عنوان الاستلام، أدخلته أنت</string>
 	<string name="eth_swap_review_outside_warning">أدخلت هذا العنوان بنفسك ولا يستطيع Zerion التحقق ممن يملك مفاتيحه. بعد أن تُدفع المبادلة إليه، لا يمكن استرجاع الأموال. استخدم عنوان محفظة تملك أنت مفاتيحها. قد لا تُضاف إلى الرصيد المبالغ المدفوعة إلى عناوين الإيداع لدى منصات التداول وإلى العناوين التي تتطلب memo أو tag.</string>
 	<string name="eth_swap_review_route_pool">المجمّع %1$s على شبكة المبادلة</string>
 	<string name="eth_swap_stage_paid_out">أرسلته شبكة المبادلة</string>
 	<string name="eth_swap_error_destination_network">هذا العنوان يخص شبكة المبادلة. استخدم عنوان محفظة تملك أنت مفاتيحها.</string>
-	<string name="eth_swap_bitcoin_sent_kept">تم إرسال إيداع المبادلة. تابعه ضمن المبادلات في محفظة Ethereum %1$s.</string>
 	<string name="eth_swap_error_memo_does_not_fit">تعليمة المبادلة طويلة جدًا بالنسبة إلى هذا الأصل وهذا العنوان. لم يُرسَل شيء. المبادلة من Bitcoin تتسع لـ 80 حرفًا على الأكثر، لذا قد يناسبها عنوان أقصر من المحفظة نفسها.</string>
 	<string name="eth_swap_error_refused">رفضت شبكة المبادلة هذا الطلب. لم يُرسَل شيء.</string>
 	<string name="eth_swap_error_destination_contract">هذا العنوان عقد ذكي، وليس محفظة. قد لا تضيف شبكة المبادلة إلى رصيده ما يُدفع إليه. استخدم عنوان محفظة تملك أنت مفاتيحها.</string>
 	<string name="eth_swap_review_contract_note">تعذّر على Zerion التحقق مما إذا كان هذا العنوان عقدًا ذكيًا. ما يُدفع إلى عنوان عقد ذكي قد لا يُضاف إلى الرصيد.</string>
 	<string name="eth_swap_review_fee_none">لا شيء في هذه المبادلة</string>
-	<string name="eth_swap_need_ethereum_wallet">المبادلة من Bitcoin تُدرَج ضمن المبادلات في محفظة Ethereum، ولا توجد هنا أي محفظة Ethereum مفتوحة. أضف محفظة Ethereum، أو افتح محافظ Ethereum إن كانت مقفلة، ثم عد لإجراء المبادلة.</string>
 	<string name="eth_swap_paste_not_address">النص المنسوخ لا يحتوي على عنوان %1$s.</string>
 	<string name="eth_swap_paste_needs_tag">النص المنسوخ يطلب memo أو tag. لا تستطيع المبادلة إضافة أيٍّ منهما، لذا لم يُملأ أي شيء.</string>
 	<string name="eth_swf_options">خيارات المبادلة</string>
@@ -360,7 +346,6 @@
 	<string name="eth_swf_select_recipient">اختيار المستلم</string>
 	<string name="eth_swf_to_wallet">إلى المحفظة: %1$s</string>
 	<string name="eth_swf_open_bitcoin_wallets">فتح محافظ Bitcoin الخاصة بي</string>
-	<string name="eth_swf_tolerance_line">تفاوت السعر المسموح: %1$s</string>
 	<string name="eth_swf_review">مراجعة المبادلة</string>
 	<string name="eth_swf_wallets_pin">رمز PIN لمحافظ %1$s</string>
 	<string name="eth_swf_wallets_password">كلمة مرور محافظ %1$s</string>
@@ -379,14 +364,11 @@
 	<string name="eth_swf_wrong_wallet_password">كلمة مرور المحفظة %1$s غير صحيحة.</string>
 	<string name="eth_swf_amount_paid">المبلغ المدفوع</string>
 	<string name="eth_swf_amount">المبلغ</string>
-	<string name="eth_swf_pays_out">تدفع المبادلة</string>
 	<string name="amt_percent">%1$d%%</string>
 	<string name="amt_percent_desc">املأ %1$d%% مما يمكنك إنفاقه</string>
 	<string name="amt_max_desc">املأ أقصى مبلغ يمكنك إرساله</string>
 	<string name="amt_switch">التبديل بين %1$s و%2$s</string>
 	<string name="amt_max_checking">جارٍ قراءة رسوم الشبكة للحد الأقصى.</string>
 	<string name="amt_max_failed">الحد الأقصى غير متاح الآن. %1$s</string>
-	<string name="amt_review_about">حوالي %1$s، من المبلغ الذي كتبته</string>
-	<string name="amt_unit_price">السعر: 1 %1$s %2$s</string>
 	<string name="amt_switch_unit">تبديل وحدة المبلغ</string>
 </resources>
