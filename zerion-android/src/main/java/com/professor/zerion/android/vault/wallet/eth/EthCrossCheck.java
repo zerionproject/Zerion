@@ -462,6 +462,11 @@ public final class EthCrossCheck {
 		if (anyFailed(got)) {
 			return new Outcome<>(Status.UNAVAILABLE, null, new ArrayList<>());
 		}
+		return sameReceipt(got);
+	}
+
+	private static Outcome<EthRpc.Receipt> sameReceipt(
+			List<Slot<EthRpc.Receipt>> got) {
 		List<EthRpc.Receipt> per = new ArrayList<>();
 		for (Slot<EthRpc.Receipt> slot : got) per.add(slot.value);
 		EthRpc.Receipt first = per.get(0);
@@ -499,8 +504,10 @@ public final class EthCrossCheck {
 		if (wanted.size() > MAX_BLOCK_CANDIDATES) return notVerified();
 		List<Incoming> received = new ArrayList<>();
 		for (EthRpc.BlockTx t : wanted) {
+			if (t.oversized) continue;
 			List<Slot<EthRpc.TxInfo>> got =
 					ask(rpc -> rpc.getTransactionByHash(t.hash));
+			if (unreadable(got)) continue;
 			if (anyFailed(got)) return notVerified();
 			for (Slot<EthRpc.TxInfo> slot : got) {
 				EthRpc.TxInfo info = slot.value;
@@ -512,8 +519,11 @@ public final class EthCrossCheck {
 							new ArrayList<>());
 				}
 			}
-			Outcome<EthRpc.Receipt> mined = receipt(t.hash);
-			if (mined.status == Status.UNAVAILABLE) return notVerified();
+			List<Slot<EthRpc.Receipt>> receipts =
+					ask(rpc -> rpc.getTransactionReceipt(t.hash));
+			if (unreadable(receipts)) continue;
+			if (anyFailed(receipts)) return notVerified();
+			Outcome<EthRpc.Receipt> mined = sameReceipt(receipts);
 			EthRpc.Receipt r = mined.value;
 			if (!mined.agreed() || r == null || r.blockNumber != number
 					|| !Arrays.equals(r.blockHash, block.hash)
@@ -612,6 +622,17 @@ public final class EthCrossCheck {
 		}
 		runner.run(tasks);
 		return slots;
+	}
+
+	private static <T> boolean unreadable(List<Slot<T>> slots) {
+		boolean malformed = false;
+		for (Slot<T> slot : slots) {
+			EthRpc.RpcException e = slot.failure;
+			if (e == null) continue;
+			if (e.kind != EthRpc.RpcException.Kind.MALFORMED) return false;
+			malformed = true;
+		}
+		return malformed;
 	}
 
 	private <T> boolean anyFailed(List<Slot<T>> slots) {

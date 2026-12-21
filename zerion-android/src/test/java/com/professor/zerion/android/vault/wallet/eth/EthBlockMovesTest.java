@@ -212,6 +212,113 @@ public class EthBlockMovesTest {
 		assertTrue(moves().agreed());
 	}
 
+	private static String withInput(String tx, int bytes) {
+		StringBuilder input = new StringBuilder("\"input\":\"0x");
+		for (int i = 0; i < bytes; i++) input.append("00");
+		return tx.replace("\"input\":\"0x\"", input.append('"').toString());
+	}
+
+	private int askedAbout(byte[] hash) {
+		int count = 0;
+		for (EthNetFake.Call c : net.calls) {
+			if (c.method.equals("eth_getBlockByNumber")) continue;
+			if (c.params.contains(EthRpc.hex(hash))) count++;
+		}
+		return count;
+	}
+
+	private void bothStayInUse(EthCrossCheck c) {
+		assertEquals(EthEndpointConfig.Health.State.OK,
+				health.state(cfg.readAEndpoint()));
+		assertEquals(EthEndpointConfig.Health.State.OK,
+				health.state(cfg.readBEndpoint()));
+		assertTrue(c.chainVerified());
+	}
+
+	@Test
+	public void aCandidateTooLargeToReadIsLeftOutAndNoSourceIsBlamed() {
+		String large = withInput(tx(NOISE, STRANGER, ME, ETH, NUMBER, BLOCK),
+				EthTx.MAX_DATA + 1);
+		a.block = block(NUMBER, BLOCK, large, incoming(ETH));
+		b.block = a.block;
+		for (Source s : new Source[] {a, b}) {
+			s.knows(TX, incoming(ETH), mined(1));
+			s.knows(NOISE, large, receipt(NOISE, BLOCK, NUMBER, 1, STRANGER,
+					ME));
+		}
+		EthCrossCheck c = check();
+		EthCrossCheck.Outcome<EthCrossCheck.BlockMoves> o =
+				c.blockMoves(ME, NUMBER, FLOOR);
+		assertTrue(o.agreed());
+		assertEquals(1, o.value.received.size());
+		assertArrayEquals(TX, o.value.received.get(0).txHash);
+		assertEquals(0, askedAbout(NOISE));
+		assertEquals(4, askedAbout(TX));
+		bothStayInUse(c);
+		assertTrue(c.receipt(TX).agreed());
+	}
+
+	@Test
+	public void aCandidateAtTheSizeLimitIsStillNamed() {
+		String full = withInput(incoming(ETH), EthTx.MAX_DATA);
+		a.block = block(NUMBER, BLOCK, full);
+		b.block = a.block;
+		a.knows(TX, full, mined(1));
+		b.knows(TX, full, mined(1));
+		EthCrossCheck.Outcome<EthCrossCheck.BlockMoves> o = moves();
+		assertTrue(o.agreed());
+		assertEquals(1, o.value.received.size());
+	}
+
+	@Test
+	public void aCandidateWhoseAnswerCannotBeParsedIsLeftOutAndNoSourceIsBlamed() {
+		String large = withInput(tx(NOISE, STRANGER, ME, ETH, NUMBER, BLOCK),
+				EthTx.MAX_DATA + 1);
+		String listed = tx(NOISE, STRANGER, ME, ETH, NUMBER, BLOCK);
+		a.block = block(NUMBER, BLOCK, listed, incoming(ETH));
+		b.block = a.block;
+		for (Source s : new Source[] {a, b}) {
+			s.knows(TX, incoming(ETH), mined(1));
+			s.knows(NOISE, large, receipt(NOISE, BLOCK, NUMBER, 1, STRANGER,
+					ME));
+		}
+		EthCrossCheck c = check();
+		EthCrossCheck.Outcome<EthCrossCheck.BlockMoves> o =
+				c.blockMoves(ME, NUMBER, FLOOR);
+		assertTrue(o.agreed());
+		assertEquals(1, o.value.received.size());
+		assertArrayEquals(TX, o.value.received.get(0).txHash);
+		assertTrue(askedAbout(NOISE) > 0);
+		bothStayInUse(c);
+
+		b.knows(NOISE, listed, receipt(NOISE, BLOCK, NUMBER, 1, STRANGER,
+				ME));
+		o = c.blockMoves(ME, NUMBER, FLOOR);
+		assertTrue(o.agreed());
+		assertEquals(1, o.value.received.size());
+		bothStayInUse(c);
+
+		String odd = receipt(NOISE, BLOCK, NUMBER, 2, STRANGER, ME);
+		a.knows(NOISE, listed, odd);
+		b.knows(NOISE, listed, odd);
+		o = c.blockMoves(ME, NUMBER, FLOOR);
+		assertTrue(o.agreed());
+		assertEquals(1, o.value.received.size());
+		assertArrayEquals(TX, o.value.received.get(0).txHash);
+		bothStayInUse(c);
+		assertTrue(c.receipt(TX).agreed());
+	}
+
+	@Test
+	public void aSourceOutOfReachForACandidateStillFailsTheBlockRead() {
+		bothKnow(ETH);
+		EthCrossCheck c = check();
+		net.on(cfg.readBEndpoint().url, (method, params, id) -> null);
+		assertEquals(EthCrossCheck.Status.UNAVAILABLE,
+				c.blockMoves(ME, NUMBER, FLOOR).status);
+		assertFalse(c.chainVerified());
+	}
+
 	@Test
 	public void aRevertedCandidateIsLeftOut() {
 		bothKnow(ETH);
