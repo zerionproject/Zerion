@@ -8,6 +8,7 @@ import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -34,6 +35,7 @@ public final class EthTorIsolation {
 	private static final int SECRET_BYTES = 32;
 
 	private static final byte[] PROCESS_SECRET = randomBytes(SECRET_BYTES);
+	private static final AtomicLong GENERATIONS = new AtomicLong();
 
 	private EthTorIsolation() {
 	}
@@ -74,6 +76,20 @@ public final class EthTorIsolation {
 		return tag(walletId, SEND, endpoint.id());
 	}
 
+	public static String read(String walletId, EthEndpoint endpoint,
+			long generation) {
+		return tag(walletId, READ, endpoint.id(), generation);
+	}
+
+	public static String send(String walletId, EthEndpoint endpoint,
+			long generation) {
+		return tag(walletId, SEND, endpoint.id(), generation);
+	}
+
+	public static long nextGeneration() {
+		return GENERATIONS.incrementAndGet();
+	}
+
 	public static String tag(String walletId, String purpose) {
 		return tagWithSecret(walletId, purpose, "", PROCESS_SECRET);
 	}
@@ -84,12 +100,25 @@ public final class EthTorIsolation {
 		return tagWithSecret(walletId, purpose, endpointId, PROCESS_SECRET);
 	}
 
+	public static String tag(String walletId, String purpose,
+			String endpointId, long generation) {
+		if (endpointId.isEmpty()) throw new IllegalArgumentException("endpoint");
+		return tagWithSecret(walletId, purpose, endpointId, generation,
+				PROCESS_SECRET);
+	}
+
 	public static String ephemeral() {
 		return EPHEMERAL_PREFIX + hex(randomBytes(TAG_HEX_CHARS / 2));
 	}
 
 	static String tagWithSecret(String walletId, String purpose,
 			String endpointId, byte[] secret) {
+		return tagWithSecret(walletId, purpose, endpointId, 0, secret);
+	}
+
+	static String tagWithSecret(String walletId, String purpose,
+			String endpointId, long generation, byte[] secret) {
+		if (generation < 0) throw new IllegalArgumentException("generation");
 		if (walletId.isEmpty()) throw new IllegalArgumentException("wallet");
 		if (!PURPOSES.contains(purpose)) {
 			throw new IllegalArgumentException("purpose");
@@ -103,6 +132,12 @@ public final class EthTorIsolation {
 			if (!endpointId.isEmpty()) {
 				mac.update((byte) 0);
 				mac.update(endpointId.getBytes(StandardCharsets.UTF_8));
+			}
+			if (generation > 0) {
+				mac.update((byte) 0);
+				for (int shift = 56; shift >= 0; shift -= 8) {
+					mac.update((byte) (generation >>> shift));
+				}
 			}
 			return TAG_PREFIX + hex(mac.doFinal()).substring(0, TAG_HEX_CHARS);
 		} catch (GeneralSecurityException e) {

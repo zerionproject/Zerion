@@ -93,7 +93,7 @@ public class EthTorIsolationTest {
 		EthEndpointConfig d = EthEndpointConfig.defaults();
 		EthEndpoint a = d.readAEndpoint();
 		EthEndpoint b = d.readBEndpoint();
-		EthEndpoint f = d.fallbackReadEndpoint();
+		EthEndpoint f = EthEndpointConfig.defaultReads().get(2);
 		String ta = EthTorIsolation.read(W1, a);
 		assertEquals(ta, EthTorIsolation.read(W1, a));
 		assertNotEquals(ta, EthTorIsolation.read(W1, b));

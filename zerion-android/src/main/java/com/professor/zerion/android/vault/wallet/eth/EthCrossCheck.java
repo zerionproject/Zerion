@@ -145,6 +145,11 @@ public final class EthCrossCheck {
 		private volatile T value;
 		@Nullable
 		private volatile EthRpc.RpcException failure;
+		private final long startedAt;
+
+		Slot(long startedAt) {
+			this.startedAt = startedAt;
+		}
 	}
 
 	private static final class Sim {
@@ -198,10 +203,18 @@ public final class EthCrossCheck {
 		if (!plan.complete()) return null;
 		List<EthRpc> rpcs = new ArrayList<>();
 		for (EthEndpoint e : plan.sources) {
-			rpcs.add(new EthRpc(transport, e,
-					EthTorIsolation.read(walletId, e)));
+			rpcs.add(new EthRpc(transport, e, health.lane(walletId,
+					EthTorIsolation.READ, e)));
 		}
 		return new EthCrossCheck(rpcs, plan.trustedAlone, health, runner);
+	}
+
+	public EthCrossCheck within(long deadline) {
+		List<EthRpc> timed = new ArrayList<>();
+		for (EthRpc rpc : sources) {
+			timed.add(rpc.until(health.clock(), deadline));
+		}
+		return new EthCrossCheck(timed, trustedAlone, health, runner);
 	}
 
 	public List<EthRpc> sources() {
@@ -223,6 +236,7 @@ public final class EthCrossCheck {
 	}
 
 	public static Status chainOk(EthRpc rpc, EthEndpointConfig.Health health) {
+		long started = health.now();
 		try {
 			long id = rpc.chainId();
 			if (id != EthTx.MAINNET_CHAIN_ID) {
@@ -234,7 +248,7 @@ public final class EthCrossCheck {
 					== EthEndpointConfig.Health.State.OK
 					? Status.AGREED : Status.WRONG_CHAIN;
 		} catch (EthRpc.RpcException e) {
-			health.markUnreachable(rpc.endpoint());
+			health.note(rpc.endpoint(), e, started, true);
 			return Status.UNAVAILABLE;
 		}
 	}
@@ -392,6 +406,7 @@ public final class EthCrossCheck {
 		}
 		List<Sim> sims = new ArrayList<>();
 		List<Runnable> tasks = new ArrayList<>();
+		long started = health.now();
 		for (EthRpc rpc : sources) {
 			Sim sim = new Sim();
 			sims.add(sim);
@@ -409,6 +424,7 @@ public final class EthCrossCheck {
 				}
 				try {
 					sim.estimate = rpc.estimateGas(from, to, value, data);
+					health.markAnswered(rpc.endpoint());
 				} catch (EthRpc.RpcException e) {
 					if (isRevert(e)) sim.wouldFail = true;
 					else {
@@ -427,7 +443,7 @@ public final class EthCrossCheck {
 		for (int i = 0; i < sims.size(); i++) {
 			Sim sim = sims.get(i);
 			EthRpc.RpcException failure = sim.failure;
-			if (failure != null) noteFailure(sources.get(i), failure);
+			if (failure != null) noteFailure(sources.get(i), failure, started);
 			if (sim.wouldFail) wouldFail = true;
 			if (sim.unavailable) unavailable = true;
 			byte[] ret = sim.returned;
@@ -599,22 +615,22 @@ public final class EthCrossCheck {
 				: agreed.timestamp, per);
 	}
 
-	private void noteFailure(EthRpc rpc, EthRpc.RpcException e) {
-		if (e.kind == EthRpc.RpcException.Kind.TRANSPORT
-				|| e.kind == EthRpc.RpcException.Kind.MALFORMED) {
-			health.markUnreachable(rpc.endpoint());
-		}
+	private void noteFailure(EthRpc rpc, EthRpc.RpcException e,
+			long startedAt) {
+		health.note(rpc.endpoint(), e, startedAt, false);
 	}
 
 	private <T> List<Slot<T>> ask(Read<T> read) {
 		List<Slot<T>> slots = new ArrayList<>();
 		List<Runnable> tasks = new ArrayList<>();
+		long started = health.now();
 		for (EthRpc rpc : sources) {
-			Slot<T> slot = new Slot<>();
+			Slot<T> slot = new Slot<>(started);
 			slots.add(slot);
 			tasks.add(() -> {
 				try {
 					slot.value = read.read(rpc);
+					health.markAnswered(rpc.endpoint());
 				} catch (EthRpc.RpcException e) {
 					slot.failure = e;
 				}
@@ -640,7 +656,7 @@ public final class EthCrossCheck {
 		for (int i = 0; i < slots.size(); i++) {
 			EthRpc.RpcException e = slots.get(i).failure;
 			if (e != null) {
-				noteFailure(sources.get(i), e);
+				noteFailure(sources.get(i), e, slots.get(i).startedAt);
 				failed = true;
 			}
 		}

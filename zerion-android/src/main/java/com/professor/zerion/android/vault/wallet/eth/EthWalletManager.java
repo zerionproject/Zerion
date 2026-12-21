@@ -117,8 +117,7 @@ public final class EthWalletManager {
 	private final Map<String, EthNetworkSource> sources = new HashMap<>();
 	@Nullable
 	private volatile EthEndpointConfig config;
-	private volatile EthEndpointConfig.Health health =
-			new EthEndpointConfig.Health();
+	private volatile EthEndpointConfig.Health health;
 	@Nullable
 	private volatile WalletLockHooks.LockBinding section;
 	@Nullable
@@ -135,6 +134,7 @@ public final class EthWalletManager {
 	private long runningGeneration = -1;
 	private long readsAtStart = -1;
 	private final EthTogether.Runner together;
+	private final EthTogether.Later later;
 	private final Map<String, Long> refreshedAt = new HashMap<>();
 	private final Map<String, Long> nextPriceAt = new HashMap<>();
 	private final java.util.concurrent.CopyOnWriteArrayList<Runnable>
@@ -154,7 +154,7 @@ public final class EthWalletManager {
 				EthNetworkSource.torGet(socksPort), executorScheduler(),
 				System::currentTimeMillis,
 				android.os.SystemClock::elapsedRealtime, secureJitter(),
-				EthTogether.threads());
+				EthTogether.threads(), EthTogether.later());
 	}
 
 	EthWalletManager(VaultGate vault, XmrStore store,
@@ -176,7 +176,22 @@ public final class EthWalletManager {
 			EthNetworkSource.HttpGet gets, Scheduler scheduler,
 			LongSupplier wallClock, LongSupplier monotonic,
 			LongUnaryOperator jitter, EthTogether.Runner together) {
+		this(vault, store, credential, bitcoinCredential, cache, reads, sends,
+				gets, scheduler, wallClock, monotonic, jitter, together,
+				EthTogether.NOT_LATER);
+	}
+
+	EthWalletManager(VaultGate vault, XmrStore store,
+			WalletCredential credential, WalletCredential bitcoinCredential,
+			@Nullable WalletBalanceCache cache,
+			EthRpc.Transport reads, EthRpc.SendTransport sends,
+			EthNetworkSource.HttpGet gets, Scheduler scheduler,
+			LongSupplier wallClock, LongSupplier monotonic,
+			LongUnaryOperator jitter, EthTogether.Runner together,
+			EthTogether.Later later) {
 		this.together = together;
+		this.later = later;
+		this.health = new EthEndpointConfig.Health(monotonic);
 		this.vault = vault;
 		this.store = store;
 		this.settings = new EthSettings(store);
@@ -471,7 +486,6 @@ public final class EthWalletManager {
 	private BigInteger startFor(@Nullable Long fromDateMs)
 			throws EthWalletException {
 		if (fromDateMs == null) return null;
-		health.retryUnreachable();
 		byte[] r = new byte[16];
 		new SecureRandom().nextBytes(r);
 		StringBuilder id = new StringBuilder("setup-");
@@ -669,7 +683,6 @@ public final class EthWalletManager {
 	public EthBalances refreshBalances(String walletId)
 			throws EthWalletException {
 		EthWallet w = wallet(walletId);
-		health.retryUnreachable();
 		EthBalances b = w.refreshBalances();
 		if (w.refreshedNow()) markRefreshed(walletId);
 		return b;
@@ -677,7 +690,6 @@ public final class EthWalletManager {
 
 	public EthJournal poll(String walletId) throws EthWalletException {
 		EthWallet w = wallet(walletId);
-		health.retryUnreachable();
 		return w.poll(w.takeFreshHead());
 	}
 
@@ -749,7 +761,6 @@ public final class EthWalletManager {
 	public byte[] code(String walletId, EthAddress address)
 			throws EthWalletException {
 		EthWallet w = wallet(walletId);
-		health.retryUnreachable();
 		return w.code(address);
 	}
 
@@ -957,7 +968,7 @@ public final class EthWalletManager {
 		next.save(store);
 		synchronized (lock) {
 			config = null;
-			health = new EthEndpointConfig.Health();
+			health = renewedHealth();
 			epoch.incrementAndGet();
 		}
 		gate.invalidateActive();
@@ -971,6 +982,31 @@ public final class EthWalletManager {
 			throws EthWalletException {
 		requireSection();
 		return health.check(reads, endpoint);
+	}
+
+	public EthNodeStatus nodeStatus() throws EthWalletException {
+		requireSection();
+		return EthSourcePool.status(config(), health, keptApart());
+	}
+
+	public EthNodeStatus checkedNodeStatus() throws EthWalletException {
+		requireSection();
+		EthEndpointConfig cfg = config();
+		EthEndpointConfig.Health h = health;
+		List<EthEndpoint> apart = keptApart();
+		List<Runnable> checks = new ArrayList<>();
+		for (EthEndpoint e : EthSourcePool.probesDue(cfg, h, apart)) {
+			checks.add(() -> {
+				if (!h.retired()) h.check(reads, e);
+			});
+		}
+		for (int from = 0; from < checks.size();
+				from += EthTogether.MAX_QUESTIONS) {
+			together.run(checks.subList(from, Math.min(checks.size(),
+					from + EthTogether.MAX_QUESTIONS)));
+		}
+		requireSection();
+		return EthSourcePool.status(config(), health, keptApart());
 	}
 
 	public String changePassword(String walletId, char[] oldPassword,
@@ -1485,7 +1521,6 @@ public final class EthWalletManager {
 			stopPolling();
 			return false;
 		}
-		health.retryUnreachable();
 		if (superseded(gen)) return false;
 		l.onRefreshing(id, true);
 		EthBalances b = w.refreshBalancesSince(since);
@@ -1532,7 +1567,7 @@ public final class EthWalletManager {
 			open.clear();
 			sources.clear();
 			config = null;
-			health = new EthEndpointConfig.Health();
+			health = renewedHealth();
 			nextPriceAt.clear();
 			refreshedAt.clear();
 		}
@@ -1621,9 +1656,32 @@ public final class EthWalletManager {
 	}
 
 	private EthNetworkSource newSource(String walletId) {
+		WalletLockHooks.LockBinding opened = section;
 		return new EthNetworkSource(walletId, this::config, () -> health,
-				reads, sends, new EthFeeGuard(feeStore(walletId),
-				wallClock::getAsLong), together);
+				EthRpc.whileOpen(reads, () -> opened != null
+						&& section == opened), sends,
+				new EthFeeGuard(feeStore(walletId), wallClock::getAsLong),
+				together, later, this::keptApart);
+	}
+
+	private EthEndpointConfig.Health renewedHealth() {
+		EthEndpointConfig.Health old = health;
+		old.retire();
+		reads.closeAll();
+		return old.successor();
+	}
+
+	private List<EthEndpoint> keptApart() {
+		List<EthEndpoint> out = new ArrayList<>();
+		if (!vault.isUnlocked()) return out;
+		com.professor.zerion.android.vault.wallet.swap.ThorEndpoints swaps =
+				com.professor.zerion.android.vault.wallet.swap.ThorEndpoints
+						.load(store);
+		EthEndpoint a = swaps.endpointA();
+		EthEndpoint b = swaps.endpointB();
+		if (a != null) out.add(a);
+		if (b != null) out.add(b);
+		return out;
 	}
 
 	private EthFeeGuard.Store feeStore(String walletId) {

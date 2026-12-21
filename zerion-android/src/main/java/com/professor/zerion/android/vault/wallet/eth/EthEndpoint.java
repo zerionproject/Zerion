@@ -36,6 +36,7 @@ public final class EthEndpoint {
 	public static final String OPERATOR_PUBLICNODE = "publicnode.com";
 	public static final String OPERATOR_MEVBLOCKER = "mevblocker.io";
 	public static final String OPERATOR_FLASHBOTS = "flashbots.net";
+	public static final String OPERATOR_BLOXROUTE = "blxrbdn.com";
 
 	static final Map<String, String> PINNED_OPERATORS = pinnedOperators();
 
@@ -51,6 +52,8 @@ public final class EthEndpoint {
 		m.put("allnodes.com", OPERATOR_PUBLICNODE);
 		m.put("mevblocker.io", OPERATOR_MEVBLOCKER);
 		m.put("flashbots.net", OPERATOR_FLASHBOTS);
+		m.put("blxrbdn.com", OPERATOR_BLOXROUTE);
+		m.put("bloxroute.com", OPERATOR_BLOXROUTE);
 		return Collections.unmodifiableMap(m);
 	}
 

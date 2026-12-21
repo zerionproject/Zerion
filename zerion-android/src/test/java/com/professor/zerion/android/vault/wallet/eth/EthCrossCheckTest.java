@@ -38,7 +38,7 @@ public class EthCrossCheckTest {
 	private final EthNetFake net = new EthNetFake()
 			.on(cfg.readAEndpoint().url, a)
 			.on(cfg.readBEndpoint().url, b)
-			.on(cfg.fallbackReadEndpoint().url, f);
+			.on(EthEndpointConfig.defaultReads().get(2).url, f);
 
 	private static String zeros(int bytes) {
 		StringBuilder sb = new StringBuilder();
@@ -82,9 +82,9 @@ public class EthCrossCheckTest {
 				net.callsTo(cfg.readBEndpoint().url).get(0).tag);
 		health.markWrongChain(cfg.readBEndpoint());
 		EthCrossCheck next = check();
-		assertEquals(EthTorIsolation.read(WALLET, cfg.fallbackReadEndpoint()),
-				net.callsTo(cfg.fallbackReadEndpoint().url).get(0).tag);
-		assertEquals(cfg.fallbackReadEndpoint(),
+		assertEquals(EthTorIsolation.read(WALLET, EthEndpointConfig.defaultReads().get(2)),
+				net.callsTo(EthEndpointConfig.defaultReads().get(2).url).get(0).tag);
+		assertEquals(EthEndpointConfig.defaultReads().get(2),
 				next.sources().get(1).endpoint());
 	}
 
@@ -98,6 +98,11 @@ public class EthCrossCheckTest {
 		assertFalse(plan.sources.contains(cfg.readBEndpoint()));
 		f.chainId = 5;
 		assertEquals(EthCrossCheck.Status.WRONG_CHAIN, check().chainIds());
+		assertFalse(cfg.readPlan(health).sources.contains(
+				EthEndpointConfig.defaultReads().get(2)));
+		for (EthEndpoint e : EthEndpointConfig.defaultReads()) {
+			if (!e.equals(cfg.readAEndpoint())) health.markWrongChain(e);
+		}
 		assertNull("no complete source pair, so nothing can be sent",
 				EthCrossCheck.forPlan(cfg.readPlan(health), net, WALLET,
 						health));
@@ -188,7 +193,7 @@ public class EthCrossCheckTest {
 				check().balance(ME, 1000).status);
 		assertFalse(health.usable(cfg.readBEndpoint()));
 		EthCrossCheck next = check();
-		assertEquals(cfg.fallbackReadEndpoint(),
+		assertEquals(EthEndpointConfig.defaultReads().get(2),
 				next.sources().get(1).endpoint());
 		assertTrue(next.balance(ME, 1000).agreed());
 	}
@@ -224,7 +229,7 @@ public class EthCrossCheckTest {
 		new EthCrossCheck(Arrays.asList(ra, u1), false, health);
 		EthEndpoint sameOp = EthEndpoint.parse("https://x.publicnode.com",
 				EthEndpoint.Role.READ, EthEndpoint.Source.USER, 100);
-		EthRpc rb = new EthRpc(net, cfg.readBEndpoint(), "t2");
+		EthRpc rb = new EthRpc(net, cfg.readAEndpoint(), "t2");
 		EthRpc rc = new EthRpc(net, sameOp, "t3");
 		try {
 			new EthCrossCheck(Collections.singletonList(ra), false, health);
@@ -397,13 +402,13 @@ public class EthCrossCheckTest {
 		assertEquals(1001, o.value.get(0).blockNumber);
 		b.logs = "[" + log(1050, 3) + "]";
 		assertEquals(EthCrossCheck.Status.DISAGREE, check().logs(filter).status);
-		EthRpc.LogFilter wide = new EthRpc.LogFilter(1000, 1100,
+		EthRpc.LogFilter wide = new EthRpc.LogFilter(1000, 3000,
 				Collections.singletonList(DAI), Collections.emptyList());
 		EthCrossCheck c = check();
 		int before = net.calls.size();
 		assertEquals(EthCrossCheck.Status.UNAVAILABLE, c.logs(wide).status);
 		assertEquals(before, net.calls.size());
-		assertEquals(100, cfg.readPlan(health).logsChunk());
+		assertEquals(2000, cfg.readPlan(health).logsChunk());
 	}
 
 	@Test

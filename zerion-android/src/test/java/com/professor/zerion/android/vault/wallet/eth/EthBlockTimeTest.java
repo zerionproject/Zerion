@@ -35,7 +35,7 @@ public class EthBlockTimeTest {
 	private final EthNetFake net = new EthNetFake()
 			.on(cfg.readAEndpoint().url, a)
 			.on(cfg.readBEndpoint().url, b)
-			.on(cfg.fallbackReadEndpoint().url, f);
+			.on(EthEndpointConfig.defaultReads().get(2).url, f);
 
 	private EthCrossCheck check() {
 		EthCrossCheck c = EthCrossCheck.forPlan(cfg.readPlan(health), net,

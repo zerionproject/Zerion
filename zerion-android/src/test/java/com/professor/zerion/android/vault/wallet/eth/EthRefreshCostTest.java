@@ -49,8 +49,10 @@ public class EthRefreshCostTest {
 	}
 
 	private final EthEndpointConfig cfg = EthEndpointConfig.defaults();
+	private final java.util.concurrent.atomic.AtomicLong later =
+			new java.util.concurrent.atomic.AtomicLong(1_000_000);
 	private final EthEndpointConfig.Health health =
-			new EthEndpointConfig.Health();
+			new EthEndpointConfig.Health(later::get);
 	private final EthNetFake.Node a = node();
 	private final EthNetFake.Node b = node();
 	private final EthNetFake net = new EthNetFake()
@@ -237,7 +239,7 @@ public class EthRefreshCostTest {
 		b.down = true;
 		assertTrue(w.refreshBalances().isEmpty());
 		b.down = false;
-		health.retryUnreachable();
+		later.addAndGet(11 * 60_000);
 		allConfirmed(w.refreshBalances());
 	}
 
@@ -273,7 +275,7 @@ public class EthRefreshCostTest {
 		assertTrue(wallet.unavailableTokens().isEmpty());
 		a.callFailures.clear();
 		b.callFailures.clear();
-		health.retryUnreachable();
+		later.addAndGet(11 * 60_000);
 		seen = wallet.refreshBalances();
 		allConfirmed(seen);
 		assertTrue(wallet.unavailableTokens().isEmpty());
@@ -317,7 +319,7 @@ public class EthRefreshCostTest {
 		EthBalances seen = wallet.refreshBalances();
 		assertTrue(seen.isEmpty());
 		b.down = false;
-		health.retryUnreachable();
+		later.addAndGet(11 * 60_000);
 		allConfirmed(wallet.refreshBalances());
 	}
 
