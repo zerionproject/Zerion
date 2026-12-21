@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">Portofoli nuk e kaloi kontrollin e vet të sigurisë dhe nuk do të dërgojë.</string>
 	<string name="eth_error_storage">Nuk u ruajt dot në këtë telefon.</string>
 	<string name="eth_error_journal">Regjistri i dërgimeve të këtij portofoli nuk lexohet dot. Dërgimi është ndalur.</string>
-	<string name="eth_error_sources">Rrjeti Ethereum nuk u arrit dot. Kontrollo Tor dhe cilësimet e nyjeve.</string>
 	<string name="eth_error_disagree">Dy burimet e leximit nuk përputhen. Asgjë nuk u dërgua. Provo sërish më vonë.</string>
 	<string name="eth_error_wrong_chain">Një nyje është në rrjetin e gabuar. Kontrollo cilësimet e nyjeve.</string>
 	<string name="eth_error_send_node">Nyja e dërgimit nuk mund të përdoret. Është në rrjetin e gabuar ose drejtohet nga i njëjti operator si një burim leximi. Ndryshoje te cilësimet e nyjeve.</string>

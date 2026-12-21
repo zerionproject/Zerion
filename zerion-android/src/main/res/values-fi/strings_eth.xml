@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">Lompakko ei läpäissyt omaa turvatarkistustaan eikä lähetä.</string>
 	<string name="eth_error_storage">Tallentaminen tähän puhelimeen ei onnistunut.</string>
 	<string name="eth_error_journal">Tämän lompakon lähetyskirjaa ei voi lukea. Lähettäminen on keskeytetty.</string>
-	<string name="eth_error_sources">Ethereum-verkkoa ei tavoitettu. Tarkista Tor ja solmuasetukset.</string>
 	<string name="eth_error_disagree">Kaksi lukulähdettä eivät ole samaa mieltä. Mitään ei lähetetty. Yritä myöhemmin uudelleen.</string>
 	<string name="eth_error_wrong_chain">Solmu on väärässä verkossa. Tarkista solmuasetukset.</string>
 	<string name="eth_error_send_node">Lähetyssolmua ei voi käyttää. Se on väärässä verkossa tai sitä ylläpitää sama taho kuin lukulähdettä. Vaihda se solmuasetuksissa.</string>

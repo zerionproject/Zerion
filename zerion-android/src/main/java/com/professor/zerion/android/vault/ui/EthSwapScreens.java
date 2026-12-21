@@ -283,6 +283,12 @@ final class EthSwapScreens {
 		@Nullable
 		private Prices prices;
 		private BooleanSupplier front;
+		private final EthInline.Button reviewProgress;
+		private final EthInline inline;
+		private String entered = "";
+		private boolean quoteShown;
+		private Runnable edited = () -> {
+		};
 
 		Form(Context ctx, VaultSecureScreen screen, Receiver receiver,
 				Payer payer, Host host, @Nullable String walletName) {
@@ -293,6 +299,8 @@ final class EthSwapScreens {
 			this.payer = payer;
 			View root = screen.root;
 			review = root.findViewById(R.id.eth_swap_review);
+			reviewProgress = new EthInline.Button(review);
+			inline = EthInline.in(root);
 			rate = root.findViewById(R.id.eth_swap_rate);
 			timeRow = root.findViewById(R.id.eth_swap_time_row);
 			time = root.findViewById(R.id.eth_swap_time);
@@ -341,6 +349,56 @@ final class EthSwapScreens {
 					named ? walletName : "");
 			changed();
 			renderPreview();
+		}
+
+		void onEdited(Runnable next) {
+			edited = next;
+		}
+
+		boolean quoteShown() {
+			return quoteShown;
+		}
+
+		boolean quoteRunning() {
+			return reviewProgress.running();
+		}
+
+		CharSequence quoteMessage() {
+			return inline.failed() ? inline.message() : "";
+		}
+
+		void quoting(CharSequence label) {
+			quoteShown = true;
+			entered = entered();
+			inline.hide();
+			reviewProgress.start(label, null, true);
+		}
+
+		void quoteIdle() {
+			quoteShown = false;
+			inline.hide();
+			if (reviewProgress.running()) {
+				reviewProgress.stop();
+				renderReview();
+			}
+		}
+
+		void quoteFailed(CharSequence message, boolean retry,
+				@Nullable CharSequence linkLabel, @Nullable Runnable link) {
+			quoteShown = true;
+			entered = entered();
+			if (reviewProgress.running()) {
+				reviewProgress.stop();
+				renderReview();
+			}
+			inline.failed(message, retry ? review::performClick : null,
+					linkLabel, link);
+		}
+
+		private String entered() {
+			return payer.asset().name() + '|' + payer.amount() + '|'
+					+ payer.tolerance() + '|' + receiver.asset().pool() + '|'
+					+ receiver.recipientKey();
 		}
 
 		void asked(long request) {
@@ -450,12 +508,20 @@ final class EthSwapScreens {
 		}
 
 		private void changed() {
+			if (quoteShown && !entered.equals(entered())) {
+				quoteIdle();
+				edited.run();
+			}
+			if (!reviewProgress.running()) renderReview();
+			renderFlip();
+			previewer.want(key());
+		}
+
+		private void renderReview() {
 			Missing missing = missing(payer.hasAmount(), payer.amount(),
 					payer.have(), receiver.outside(), receiver.recipientSet());
 			review.setEnabled(missing == Missing.NOTHING);
 			review.setText(reviewLabel(ctx, missing, payer.asset().symbol));
-			renderFlip();
-			previewer.want(key());
 		}
 
 		private void renderPreview() {
@@ -949,6 +1015,7 @@ final class EthSwapScreens {
 		void tolerance(int next) {
 			bps = next;
 			render();
+			changed.run();
 		}
 
 		@Nullable
@@ -1142,6 +1209,7 @@ final class EthSwapScreens {
 		private Picker picker;
 		private String checking = "";
 		private String checkingName = "";
+		private final EthInline.Button checkProgress;
 		private Runnable changed = () -> {
 		};
 		private Runnable retry = () -> {
@@ -1172,6 +1240,7 @@ final class EthSwapScreens {
 			note = form.findViewById(R.id.eth_swap_to_note);
 			Fit.attach(amountView);
 			recipient = form.findViewById(R.id.eth_swap_recipient);
+			checkProgress = new EthInline.Button(recipient);
 			keeper = form.findViewById(R.id.eth_swap_keeper);
 			outsideBox = form.findViewById(R.id.eth_swap_outside_box);
 			addressLayout = form.findViewById(R.id.eth_swap_til_address);
@@ -1250,6 +1319,16 @@ final class EthSwapScreens {
 					: R.string.eth_swap_assets_loading;
 		}
 
+		boolean checkingWallet() {
+			return checkProgress.running();
+		}
+
+		String recipientKey() {
+			if (outside()) return "o:" + text(address).trim();
+			return asset.own == ThorAsset.BTC ? "b:" + bitcoinTarget
+					: "e:" + ethTarget;
+		}
+
 		boolean recipientSet() {
 			if (outside()) return !text(address).trim().isEmpty();
 			ThorAsset own = asset.own;
@@ -1288,6 +1367,7 @@ final class EthSwapScreens {
 			ThorSwapService.CheckedWallet c = checked;
 			checked = null;
 			checkRequest = NO_REQUEST;
+			checkProgress.stop();
 			if (c != null) host.dropChecked(c);
 		}
 
@@ -1310,6 +1390,10 @@ final class EthSwapScreens {
 			checking = wallet.id;
 			checkingName = wallet.name;
 			checkRequest = host.checkWallet(wallet.id, password);
+			if (checkRequest != NO_REQUEST) {
+				checkProgress.start(ctx.getString(
+						R.string.eth_ux10_checking_wallet), null, true);
+			}
 		}
 
 		boolean walletChecked(EthSwapViewModel.WalletCheck result) {
@@ -1317,6 +1401,7 @@ final class EthSwapScreens {
 				return false;
 			}
 			checkRequest = NO_REQUEST;
+			checkProgress.stop();
 			ThorSwapService.CheckedWallet w = result.wallet;
 			if (w == null) {
 				Toast.makeText(ctx, walletCheckError(ctx, result.error,
@@ -1425,6 +1510,7 @@ final class EthSwapScreens {
 
 		void render() {
 			keepCheckOnlyForRecipient();
+			checkProgress.stop();
 			EthSwapNames.show(assetBadge, assetCode, assetTags, asset);
 			assetPill.setContentDescription(ctx.getString(
 					R.string.eth_swf_receive_asset_change,
@@ -1450,6 +1536,10 @@ final class EthSwapScreens {
 						|| (own != ThorAsset.BTC && !usable(c.id))
 						? ctx.getString(R.string.eth_swf_select_recipient)
 						: ctx.getString(R.string.eth_swf_to_wallet, c.name));
+			}
+			if (checkRequest != NO_REQUEST) {
+				checkProgress.start(ctx.getString(
+						R.string.eth_ux10_checking_wallet), null, true);
 			}
 			changed.run();
 		}

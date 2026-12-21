@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">वॉलेट अपनी सुरक्षा जाँच में विफल रहा और कुछ नहीं भेजेगा।</string>
 	<string name="eth_error_storage">इस फ़ोन पर सहेजा नहीं जा सका।</string>
 	<string name="eth_error_journal">इस वॉलेट का भुगतान रिकॉर्ड पढ़ा नहीं जा सकता। भेजना रोका गया है।</string>
-	<string name="eth_error_sources">Ethereum नेटवर्क तक नहीं पहुँचा जा सका। Tor और नोड सेटिंग्स जाँचें।</string>
 	<string name="eth_error_disagree">दोनों पढ़ने के स्रोत आपस में मेल नहीं खाते। कुछ भी नहीं भेजा गया। बाद में फिर से कोशिश करें।</string>
 	<string name="eth_error_wrong_chain">एक नोड गलत नेटवर्क पर है। नोड सेटिंग्स जाँचें।</string>
 	<string name="eth_error_send_node">भेजने वाला नोड इस्तेमाल नहीं किया जा सकता। यह गलत नेटवर्क पर है या इसे वही संचालक चलाता है जो किसी पढ़ने के स्रोत को चलाता है। इसे नोड सेटिंग्स में बदलें।</string>

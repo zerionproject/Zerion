@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">Portofelul nu a trecut propria verificare de siguranță și nu va trimite.</string>
 	<string name="eth_error_storage">Nu s-a putut salva pe acest telefon.</string>
 	<string name="eth_error_journal">Registrul de trimiteri al acestui portofel nu poate fi citit. Trimiterea este întreruptă.</string>
-	<string name="eth_error_sources">Nu s-a putut accesa rețeaua Ethereum. Verificați Tor și setările nodurilor.</string>
 	<string name="eth_error_disagree">Cele două surse de citire nu se potrivesc. Nu s-a trimis nimic. Încercați din nou mai târziu.</string>
 	<string name="eth_error_wrong_chain">Un nod este în rețeaua greșită. Verificați setările nodurilor.</string>
 	<string name="eth_error_send_node">Nodul de trimitere nu poate fi folosit. Este în rețeaua greșită sau este administrat de același operator ca o sursă de citire. Schimbați-l în setările nodurilor.</string>

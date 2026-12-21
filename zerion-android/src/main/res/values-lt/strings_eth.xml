@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">Piniginė neišlaikė savo saugumo patikros ir nesiųs.</string>
 	<string name="eth_error_storage">Nepavyko išsaugoti šiame telefone.</string>
 	<string name="eth_error_journal">Šios piniginės siuntimų įrašo nepavyksta perskaityti. Siuntimas pristabdytas.</string>
-	<string name="eth_error_sources">Nepavyko pasiekti Ethereum tinklo. Patikrinkite Tor ir mazgų nustatymus.</string>
 	<string name="eth_error_disagree">Du skaitymo šaltiniai nesutampa. Niekas nebuvo išsiųsta. Bandykite vėliau.</string>
 	<string name="eth_error_wrong_chain">Mazgas yra netinkamame tinkle. Patikrinkite mazgų nustatymus.</string>
 	<string name="eth_error_send_node">Siuntimo mazgo naudoti negalima. Jis yra netinkamame tinkle arba jį valdo tas pats operatorius kaip skaitymo šaltinį. Pakeiskite jį mazgų nustatymuose.</string>

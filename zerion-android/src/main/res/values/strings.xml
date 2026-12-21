@@ -3685,4 +3685,14 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="eth_net10_count_checking">Checking the built-in read sources</string>
 	<string name="eth_net10_automatic">Automatic</string>
 	<string name="eth_net10_send_alone">A send node you enter here is used alone. The built-in send nodes are not tried after it.</string>
+	<string name="eth_ux10_status_failed">Last known balances. %1$s. Could not update just now.</string>
+	<string name="eth_ux10_status_unread_failed">The balances could not be read just now.</string>
+	<string name="eth_ux10_unreachable">Could not reach the Ethereum network just now. Try again in a moment.</string>
+	<string name="eth_ux10_checking_network">Checking the network</string>
+	<string name="eth_ux10_checking_nodes">Checking the nodes</string>
+	<string name="eth_ux10_checking_wallet">Checking the wallet</string>
+	<string name="eth_ux10_opening_wallet">Opening the wallet</string>
+	<string name="eth_ux10_swap_checking">Checking the swap</string>
+	<string name="eth_ux10_swap_status_checking">Checking the status</string>
+	<string name="eth_ux10_refresh_running">Refresh, updating now</string>
 </resources>

@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">Novčanik nije prošao sopstvenu bezbednosnu proveru i neće slati.</string>
 	<string name="eth_error_storage">Čuvanje na ovom telefonu nije uspelo.</string>
 	<string name="eth_error_journal">Evidencija slanja za ovaj novčanik ne može da se pročita. Slanje je pauzirano.</string>
-	<string name="eth_error_sources">Nije moguće pristupiti Ethereum mreži. Proveri Tor i podešavanja čvorova.</string>
 	<string name="eth_error_disagree">Dva izvora za čitanje se ne slažu. Ništa nije poslato. Pokušaj ponovo kasnije.</string>
 	<string name="eth_error_wrong_chain">Jedan čvor je na pogrešnoj mreži. Proveri podešavanja čvorova.</string>
 	<string name="eth_error_send_node">Čvor za slanje ne može da se koristi. Na pogrešnoj je mreži ili ga vodi isti operater kao neki izvor za čitanje. Promeni ga u podešavanjima čvorova.</string>

@@ -38,6 +38,15 @@
 
 	</LinearLayout>
 
+	<FrameLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:paddingHorizontal="20dp">
+
+		<include layout="@layout/eth_ux10_inline" />
+
+	</FrameLayout>
+
 	<TextView
 		android:id="@+id/eth_sw9_history_empty"
 		android:layout_width="match_parent"

@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">Pochi imeshindwa ukaguzi wake wa usalama na haitatuma.</string>
 	<string name="eth_error_storage">Imeshindwa kuhifadhi kwenye simu hii.</string>
 	<string name="eth_error_journal">Rekodi ya utumaji ya pochi hii haiwezi kusomwa. Kutuma kumesimamishwa.</string>
-	<string name="eth_error_sources">Imeshindwa kufikia mtandao wa Ethereum. Kagua Tor na mipangilio ya nodi.</string>
 	<string name="eth_error_disagree">Vyanzo viwili vya kusoma havikubaliani. Hakuna kilichotumwa. Jaribu tena baadaye.</string>
 	<string name="eth_error_wrong_chain">Nodi moja iko kwenye mtandao usio sahihi. Kagua mipangilio ya nodi.</string>
 	<string name="eth_error_send_node">Nodi ya kutuma haiwezi kutumika. Iko kwenye mtandao usio sahihi au inaendeshwa na mwendeshaji yuleyule wa chanzo cha kusoma. Ibadilishe kwenye mipangilio ya nodi.</string>

@@ -85,6 +85,15 @@
 					app:drawableStartCompat="@drawable/ic_key"
 					app:drawableTint="?attr/zerionColorAccentIcon" />
 
+				<FrameLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:paddingHorizontal="8dp">
+
+					<include layout="@layout/eth_ux10_inline" />
+
+				</FrameLayout>
+
 				<LinearLayout
 					android:id="@+id/eth_wallets_container"
 					android:layout_width="match_parent"

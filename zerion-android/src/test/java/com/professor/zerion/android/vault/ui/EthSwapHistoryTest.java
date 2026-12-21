@@ -673,4 +673,87 @@ public class EthSwapHistoryTest {
 				R.string.wallet_tx_id_label) + "\n"));
 		screen.close();
 	}
+
+	@Test
+	public void checkingTheStatusShowsInTheListAndAFailureOffersToTryAgain() {
+		FragmentActivity a = host();
+		Asked asked = new Asked();
+		EthSwapHistory.Screen screen = EthSwapHistory.open(a,
+				Collections.singletonList(own(SwapJournal.Stage.SWAPPING)),
+				asked);
+		screen.dialog.show();
+		idle();
+		View root = screen.screen.root;
+		View refresh = root.findViewById(R.id.eth_sw9_history_refresh);
+		View inline = root.findViewById(R.id.eth_ux10_inline);
+		String checking = a.getString(R.string.eth_ux10_swap_status_checking);
+		String failed = a.getString(
+				R.string.eth_swap_error_network_unreachable);
+		assertFalse(screen.checkingNow());
+		assertEquals(View.GONE, inline.getVisibility());
+		assertTrue(refresh.isEnabled());
+
+		screen.checking();
+		assertTrue(screen.checkingNow());
+		assertFalse(refresh.isEnabled());
+		assertEquals(View.VISIBLE, inline.getVisibility());
+		assertEquals(checking, ((TextView) root.findViewById(
+				R.id.eth_ux10_inline_text)).getText().toString());
+		assertEquals(View.VISIBLE, root.findViewById(
+				R.id.eth_ux10_inline_spinner).getVisibility());
+		assertEquals(View.GONE, root.findViewById(
+				R.id.eth_ux10_inline_actions).getVisibility());
+		assertTrue(screen.dialog.isShowing());
+
+		((ViewGroup) root.findViewById(R.id.eth_sw9_history_rows))
+				.getChildAt(0).performClick();
+		idle();
+		Dialog detail = asked.tracked.get(0);
+		com.google.android.material.button.MaterialButton check =
+				(com.google.android.material.button.MaterialButton)
+						((ViewGroup) detail.findViewById(R.id.wtx_actions))
+								.getChildAt(0);
+		assertFalse(check.isEnabled());
+		assertEquals(checking, check.getText().toString());
+
+		screen.failed(R.string.eth_swap_error_network_unreachable);
+		assertFalse(screen.checkingNow());
+		assertTrue(refresh.isEnabled());
+		assertEquals(failed, screen.failure().toString());
+		assertEquals(View.GONE, root.findViewById(
+				R.id.eth_ux10_inline_spinner).getVisibility());
+		assertEquals(View.VISIBLE, root.findViewById(
+				R.id.eth_ux10_inline_retry).getVisibility());
+		assertTrue(check.isEnabled());
+		assertEquals(a.getString(R.string.eth_swap_refresh),
+				check.getText().toString());
+		assertEquals(failed, org.robolectric.shadows.ShadowToast
+				.getTextOfLatestToast());
+		assertEquals(0, asked.refreshed);
+		root.findViewById(R.id.eth_ux10_inline_retry).performClick();
+		assertEquals(1, asked.refreshed);
+		check.performClick();
+		assertEquals(2, asked.refreshed);
+
+		screen.checking();
+		assertFalse(check.isEnabled());
+		screen.show(Collections.singletonList(
+				own(SwapJournal.Stage.SWAPPING)));
+		assertFalse(screen.checkingNow());
+		assertTrue(refresh.isEnabled());
+		assertEquals(View.GONE, inline.getVisibility());
+		assertEquals("", screen.failure().toString());
+		com.google.android.material.button.MaterialButton rebuilt =
+				(com.google.android.material.button.MaterialButton)
+						((ViewGroup) detail.findViewById(R.id.wtx_actions))
+								.getChildAt(0);
+		assertTrue(rebuilt.isEnabled());
+		assertEquals(a.getString(R.string.eth_swap_refresh),
+				rebuilt.getText().toString());
+
+		screen.failed(R.string.eth_swap_error_off);
+		assertEquals(View.GONE, root.findViewById(
+				R.id.eth_ux10_inline_actions).getVisibility());
+		screen.close();
+	}
 }

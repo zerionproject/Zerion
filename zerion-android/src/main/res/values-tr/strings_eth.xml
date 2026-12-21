@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">Cüzdan kendi güvenlik denetiminden geçemedi ve gönderim yapmayacak.</string>
 	<string name="eth_error_storage">Bu telefona kaydedilemedi.</string>
 	<string name="eth_error_journal">Bu cüzdanın gönderim kaydı okunamıyor. Gönderme duraklatıldı.</string>
-	<string name="eth_error_sources">Ethereum ağına ulaşılamadı. Tor\'u ve düğüm ayarlarını denetleyin.</string>
 	<string name="eth_error_disagree">İki okuma kaynağı aynı sonucu vermiyor. Hiçbir şey gönderilmedi. Daha sonra yeniden deneyin.</string>
 	<string name="eth_error_wrong_chain">Bir düğüm yanlış ağda. Düğüm ayarlarını denetleyin.</string>
 	<string name="eth_error_send_node">Gönderme düğümü kullanılamıyor. Yanlış ağda ya da bir okuma kaynağıyla aynı işletmeci tarafından çalıştırılıyor. Düğüm ayarlarından değiştirin.</string>

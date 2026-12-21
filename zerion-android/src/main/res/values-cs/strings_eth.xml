@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">Peněženka neprošla vlastní bezpečnostní kontrolou a nic neodešle.</string>
 	<string name="eth_error_storage">Nepodařilo se uložit v tomto telefonu.</string>
 	<string name="eth_error_journal">Záznam o odesláních této peněženky nelze přečíst. Odesílání je pozastaveno.</string>
-	<string name="eth_error_sources">Nepodařilo se spojit se sítí Ethereum. Zkontrolujte Tor a nastavení uzlů.</string>
 	<string name="eth_error_disagree">Dva zdroje pro čtení se neshodují. Nic nebylo odesláno. Zkuste to později.</string>
 	<string name="eth_error_wrong_chain">Jeden z uzlů je v nesprávné síti. Zkontrolujte nastavení uzlů.</string>
 	<string name="eth_error_send_node">Uzel pro odesílání nelze použít. Je v nesprávné síti nebo ho provozuje stejný provozovatel jako zdroj pro čtení. Změňte ho v nastavení uzlů.</string>

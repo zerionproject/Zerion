@@ -175,7 +175,12 @@ public class WalletTxWiringTest {
 				"viewModel.prepareSpeedUp(walletId, hash);"));
 		assertEquals(1, count(details,
 				"viewModel.prepareCancel(walletId, hash);"));
-		assertEquals(2, count(details, "if (reviewBusy()) return;"));
+		assertEquals(2, count(details, "replace(() -> {"));
+		String replace = body(read("EthWalletDetailFragment.java"),
+				"private void replace(Runnable ask)");
+		assertEquals(1, count(replace, "if (reviewBusy()) return;"));
+		assertTrue(replace.indexOf("if (reviewBusy()) return;")
+				< replace.indexOf("ask.run();"));
 	}
 
 	@Test

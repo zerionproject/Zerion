@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">De portemonnee is niet door zijn eigen veiligheidscontrole gekomen en verzendt niets.</string>
 	<string name="eth_error_storage">Kon niet opslaan op deze telefoon.</string>
 	<string name="eth_error_journal">Het verzendlogboek van deze portemonnee kan niet worden gelezen. Verzenden is gepauzeerd.</string>
-	<string name="eth_error_sources">Kon het Ethereum-netwerk niet bereiken. Controleer Tor en de node-instellingen.</string>
 	<string name="eth_error_disagree">De twee leesbronnen zijn het niet eens. Er is niets verzonden. Probeer het later opnieuw.</string>
 	<string name="eth_error_wrong_chain">Een node zit op het verkeerde netwerk. Controleer de node-instellingen.</string>
 	<string name="eth_error_send_node">De verzendnode kan niet worden gebruikt. Hij zit op het verkeerde netwerk of wordt beheerd door dezelfde partij als een leesbron. Wijzig hem in de node-instellingen.</string>

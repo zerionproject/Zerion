@@ -115,6 +115,8 @@ final class EthSwapHistory {
 		}
 	}
 
+	static final float DIMMED = 0.5f;
+
 	private EthSwapHistory() {
 	}
 
@@ -235,6 +237,9 @@ final class EthSwapHistory {
 		private final Host host;
 		private final LinearLayout rows;
 		private final View empty;
+		private final View refresh;
+		private final EthInline inline;
+		private boolean checking;
 		@Nullable
 		private Detail detail;
 
@@ -245,13 +250,53 @@ final class EthSwapHistory {
 			this.host = host;
 			rows = screen.root.findViewById(R.id.eth_sw9_history_rows);
 			empty = screen.root.findViewById(R.id.eth_sw9_history_empty);
+			inline = EthInline.in(screen.root);
 			screen.root.findViewById(R.id.eth_sw9_history_back)
 					.setOnClickListener(v -> dialog.dismiss());
-			screen.root.findViewById(R.id.eth_sw9_history_refresh)
-					.setOnClickListener(v -> host.refresh());
+			refresh = screen.root.findViewById(R.id.eth_sw9_history_refresh);
+			refresh.setOnClickListener(v -> host.refresh());
+		}
+
+		boolean checkingNow() {
+			return checking;
+		}
+
+		CharSequence failure() {
+			return inline.failed() ? inline.message() : "";
+		}
+
+		void checking() {
+			checking = true;
+			refresh.setEnabled(false);
+			refresh.setAlpha(DIMMED);
+			inline.working(ctx.getString(
+					R.string.eth_ux10_swap_status_checking));
+			Detail d = detail;
+			if (d != null) d.checking(true);
+		}
+
+		private void checked() {
+			checking = false;
+			refresh.setEnabled(true);
+			refresh.setAlpha(1f);
+			Detail d = detail;
+			if (d != null) d.checking(false);
+		}
+
+		void failed(@StringRes int message) {
+			checked();
+			inline.failed(ctx.getString(message),
+					EthErrorText.offersRetry(message) ? host::refresh : null,
+					null, null);
+			Detail d = detail;
+			if (d != null && d.screen.dialog.isShowing()) {
+				Toast.makeText(ctx, message, Toast.LENGTH_LONG).show();
+			}
 		}
 
 		void show(List<SwapJournal.Record> records) {
+			checked();
+			inline.hide();
 			rows.removeAllViews();
 			empty.setVisibility(records.isEmpty() ? View.VISIBLE : View.GONE);
 			Context themed = dialog.getContext();
@@ -300,6 +345,7 @@ final class EthSwapHistory {
 			Detail made = new Detail(ctx, r.id, host);
 			detail = made;
 			made.show(r);
+			made.checking(checking);
 			made.screen.dialog.setOnDismissListener(d -> {
 				if (detail == made) detail = null;
 			});
@@ -332,6 +378,8 @@ final class EthSwapHistory {
 		private final Context ctx;
 		private final Host host;
 		private final View content;
+		@Nullable
+		private EthInline.Button progress;
 
 		private Detail(Context ctx, String id, Host host) {
 			this.ctx = ctx;
@@ -392,6 +440,7 @@ final class EthSwapHistory {
 			}
 			LinearLayout actions = content.findViewById(R.id.wtx_actions);
 			actions.removeAllViews();
+			progress = null;
 			if (r.stage.open) {
 				MaterialButton check = (MaterialButton) LayoutInflater
 						.from(themed).inflate(R.layout.wtx_action_button,
@@ -399,6 +448,18 @@ final class EthSwapHistory {
 				check.setText(R.string.eth_swap_refresh);
 				check.setOnClickListener(v -> host.refresh());
 				actions.addView(check);
+				progress = new EthInline.Button(check);
+			}
+		}
+
+		void checking(boolean on) {
+			EthInline.Button p = progress;
+			if (p == null) return;
+			if (on) {
+				p.start(ctx.getString(R.string.eth_ux10_swap_status_checking),
+						null, true);
+			} else {
+				p.stop();
 			}
 		}
 

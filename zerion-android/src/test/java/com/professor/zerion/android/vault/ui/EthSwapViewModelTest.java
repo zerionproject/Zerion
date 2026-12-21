@@ -216,7 +216,8 @@ public class EthSwapViewModelTest {
 		assertEquals(ThorAsset.DAI, answer.to.own);
 		assertEquals(2, kit.requests());
 		assertNull(vm.getError().getValue());
-		assertEquals(Boolean.FALSE, vm.getBusy().getValue());
+		assertNull(vm.getQuoting().getValue());
+		assertEquals(Boolean.FALSE, vm.getSending().getValue());
 	}
 
 	@Test

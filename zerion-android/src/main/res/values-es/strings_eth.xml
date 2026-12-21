@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">El monedero no superó su propia comprobación de seguridad y no enviará nada.</string>
 	<string name="eth_error_storage">No se pudo guardar en este teléfono.</string>
 	<string name="eth_error_journal">No se puede leer el registro de envíos de este monedero. Los envíos están en pausa.</string>
-	<string name="eth_error_sources">No se pudo conectar con la red de Ethereum. Comprueba Tor y los ajustes de nodos.</string>
 	<string name="eth_error_disagree">Las dos fuentes de lectura no coinciden. No se envió nada. Inténtalo más tarde.</string>
 	<string name="eth_error_wrong_chain">Un nodo está en la red equivocada. Revisa los ajustes de nodos.</string>
 	<string name="eth_error_send_node">El nodo de envío no se puede usar. Está en la red equivocada o lo gestiona el mismo operador que una fuente de lectura. Cámbialo en los ajustes de nodos.</string>

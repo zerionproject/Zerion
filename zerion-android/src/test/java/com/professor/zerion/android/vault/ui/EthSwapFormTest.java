@@ -468,9 +468,14 @@ public class EthSwapFormTest {
 		assertEquals(Arrays.asList("Own", "Other", another),
 				items(recipients(root)));
 		choose(ShadowDialog.getLatestDialog(), "Other");
-		assertEquals(select, text(root, R.id.eth_swap_recipient));
+		assertTrue(f.receiver.checkingWallet());
+		assertEquals(a.getString(R.string.eth_ux10_checking_wallet),
+				text(root, R.id.eth_swap_recipient));
+		assertFalse(root.findViewById(R.id.eth_swap_recipient).isEnabled());
 		assertFalse(review.isEnabled());
 		SwapWalletChecks.deliver(f, asked.lastCheck, "w2");
+		assertFalse(f.receiver.checkingWallet());
+		assertTrue(root.findViewById(R.id.eth_swap_recipient).isEnabled());
 		assertEquals(a.getString(R.string.eth_swf_to_wallet, "Other"),
 				text(root, R.id.eth_swap_recipient));
 		assertTrue(review.isEnabled());
@@ -1123,7 +1128,9 @@ public class EthSwapFormTest {
 		ThorSwapService.CheckedWallet stale = SwapWalletChecks.made("w2");
 		assertFalse(f.walletChecked(new EthSwapViewModel.WalletCheck(refused,
 				"w2", stale, 0)));
-		assertEquals(select, text(root, R.id.eth_swap_recipient));
+		assertTrue(f.receiver.checkingWallet());
+		assertEquals(a.getString(R.string.eth_ux10_checking_wallet),
+				text(root, R.id.eth_swap_recipient));
 		ThorSwapService.CheckedWallet proof = SwapWalletChecks.deliver(f,
 				asked.lastCheck, "w2");
 		assertEquals(a.getString(R.string.eth_swf_to_wallet, "Other"),
@@ -1167,5 +1174,100 @@ public class EthSwapFormTest {
 						R.string.eth_error_address_mismatch, "Other"));
 		assertEquals(a.getString(R.string.eth_error_generic),
 				EthSwapScreens.walletCheckError(a, 0, "Other"));
+	}
+
+	@Test
+	public void theReviewButtonShowsItsOwnProgressAndAFailureStaysInTheForm() {
+		FragmentActivity a = host();
+		Asked asked = new Asked();
+		EthSwapScreens.Form f = form(a, asked, new ArrayList<>(), null);
+		View root = f.screen.root;
+		com.google.android.material.button.MaterialButton review =
+				root.findViewById(R.id.eth_swap_review);
+		int[] edits = new int[1];
+		f.onEdited(() -> edits[0]++);
+		type(root, R.id.eth_swap_amount, "1");
+		assertEquals(0, edits[0]);
+		assertTrue(review.isEnabled());
+		String label = review.getText().toString();
+		String checking = a.getString(R.string.eth_ux10_swap_checking);
+		String failed = a.getString(
+				R.string.eth_swap_error_network_unreachable);
+		Dialog before = ShadowDialog.getLatestDialog();
+		review(root);
+		assertEquals(1, asked.requests.size());
+
+		f.quoting(checking);
+		assertTrue(f.quoteRunning());
+		assertTrue(f.quoteShown());
+		assertFalse(review.isEnabled());
+		assertEquals(checking, review.getText().toString());
+		assertNotNull(review.getIcon());
+		assertTrue(f.dialog.isShowing());
+		assertFalse(shown(root, R.id.eth_ux10_inline));
+		f.balances(EthSwapScreens.held(null));
+		f.prices(null);
+		assertTrue(f.quoteRunning());
+		assertEquals(checking, review.getText().toString());
+		assertEquals(0, edits[0]);
+
+		f.quoteFailed(failed, true, null, null);
+		assertFalse(f.quoteRunning());
+		assertTrue(review.isEnabled());
+		assertEquals(label, review.getText().toString());
+		assertNull(review.getIcon());
+		assertTrue(shown(root, R.id.eth_ux10_inline));
+		assertEquals(failed, text(root, R.id.eth_ux10_inline_text));
+		assertEquals(failed, f.quoteMessage().toString());
+		assertTrue(shown(root, R.id.eth_ux10_inline_retry));
+		assertEquals(a.getString(R.string.try_again_button),
+				text(root, R.id.eth_ux10_inline_retry));
+		assertFalse(shown(root, R.id.eth_ux10_inline_link));
+		assertSame(before, ShadowDialog.getLatestDialog());
+		assertNull(ShadowToast.getLatestToast());
+		root.findViewById(R.id.eth_ux10_inline_retry).performClick();
+		idle();
+		assertEquals(2, asked.requests.size());
+
+		int[] linked = new int[1];
+		f.quoteFailed(a.getString(R.string.eth_swap_error_off), false,
+				a.getString(R.string.eth_swap_settings), () -> linked[0]++);
+		assertFalse(shown(root, R.id.eth_ux10_inline_retry));
+		assertTrue(shown(root, R.id.eth_ux10_inline_link));
+		assertEquals(a.getString(R.string.eth_swap_settings),
+				text(root, R.id.eth_ux10_inline_link));
+		root.findViewById(R.id.eth_ux10_inline_link).performClick();
+		assertEquals(1, linked[0]);
+		assertEquals(0, edits[0]);
+
+		type(root, R.id.eth_swap_amount, "2");
+		assertEquals(1, edits[0]);
+		assertFalse(f.quoteShown());
+		assertFalse(shown(root, R.id.eth_ux10_inline));
+		assertEquals("", f.quoteMessage().toString());
+
+		f.quoting(checking);
+		type(root, R.id.eth_swap_amount, "3");
+		assertEquals(2, edits[0]);
+		assertFalse(f.quoteRunning());
+		assertTrue(review.isEnabled());
+		assertEquals(label, review.getText().toString());
+
+		f.quoting(checking);
+		f.receiver.toAnotherAddress();
+		assertEquals(3, edits[0]);
+		assertFalse(f.quoteRunning());
+		assertFalse(review.isEnabled());
+
+		f.receiver.receiveHere(ThorAsset.USDT);
+		f.quoting(checking);
+		f.quoteIdle();
+		assertFalse(f.quoteRunning());
+		assertFalse(f.quoteShown());
+		assertTrue(review.isEnabled());
+		assertEquals(label, review.getText().toString());
+		assertEquals(3, edits[0]);
+		type(root, R.id.eth_swap_amount, "4");
+		assertEquals(3, edits[0]);
 	}
 }

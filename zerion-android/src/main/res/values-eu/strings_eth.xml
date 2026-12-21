@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">Diruzorroak ez du bere segurtasun-egiaztapena gainditu eta ez du bidaliko.</string>
 	<string name="eth_error_storage">Ezin izan da telefono honetan gorde.</string>
 	<string name="eth_error_journal">Ezin da diruzorro honen bidalketen erregistroa irakurri. Bidalketak etenda daude.</string>
-	<string name="eth_error_sources">Ezin izan da Ethereum sarera iritsi. Egiaztatu Tor eta nodoen ezarpenak.</string>
 	<string name="eth_error_disagree">Bi irakurketa-iturriak ez datoz bat. Ez da ezer bidali. Saiatu berriro geroago.</string>
 	<string name="eth_error_wrong_chain">Nodo bat sare okerrean dago. Egiaztatu nodoen ezarpenak.</string>
 	<string name="eth_error_send_node">Ezin da bidalketa-nodoa erabili. Sare okerrean dago edo irakurketa-iturri baten operadore berak kudeatzen du. Aldatu nodoen ezarpenetan.</string>

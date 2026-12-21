@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">Portfel nie przeszedł własnej kontroli bezpieczeństwa i nic nie wyśle.</string>
 	<string name="eth_error_storage">Nie udało się zapisać na tym telefonie.</string>
 	<string name="eth_error_journal">Nie można odczytać zapisu wysłań tego portfela. Wysyłanie jest wstrzymane.</string>
-	<string name="eth_error_sources">Nie udało się połączyć z siecią Ethereum. Sprawdź Tor i ustawienia węzłów.</string>
 	<string name="eth_error_disagree">Dwa źródła odczytu się nie zgadzają. Nic nie zostało wysłane. Spróbuj później.</string>
 	<string name="eth_error_wrong_chain">Węzeł działa w niewłaściwej sieci. Sprawdź ustawienia węzłów.</string>
 	<string name="eth_error_send_node">Nie można użyć węzła do wysyłania. Działa w niewłaściwej sieci lub prowadzi go ten sam operator co źródło odczytu. Zmień go w ustawieniach węzłów.</string>

@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">A carteira falhou na própria verificação de segurança e não vai enviar.</string>
 	<string name="eth_error_storage">Não foi possível salvar neste celular.</string>
 	<string name="eth_error_journal">O registro de envios desta carteira não pode ser lido. Os envios estão pausados.</string>
-	<string name="eth_error_sources">Não foi possível acessar a rede Ethereum. Verifique o Tor e as configurações dos nós.</string>
 	<string name="eth_error_disagree">As duas fontes de leitura não concordam. Nada foi enviado. Tente de novo mais tarde.</string>
 	<string name="eth_error_wrong_chain">Um nó está na rede errada. Verifique as configurações dos nós.</string>
 	<string name="eth_error_send_node">O nó de envio não pode ser usado. Ele está na rede errada ou é operado pelo mesmo operador de uma fonte de leitura. Altere-o nas configurações dos nós.</string>

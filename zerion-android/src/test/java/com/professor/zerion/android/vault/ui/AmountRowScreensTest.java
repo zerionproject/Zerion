@@ -362,12 +362,12 @@ public class AmountRowScreensTest {
 		assertEquals("", text(form, R.id.eth_send_amount));
 
 		eth.maxResult(new EthViewModel.Max("w", 1L, null,
-				R.string.eth_error_sources));
+				R.string.eth_ux10_unreachable));
 		assertEquals("", text(form, R.id.eth_send_amount));
 		assertNull(eth.amount());
 		assertTrue(form.findViewById(R.id.amt_max).isEnabled());
 		assertEquals(a.getString(R.string.amt_max_failed,
-				a.getString(R.string.eth_error_sources)),
+				a.getString(R.string.eth_ux10_unreachable)),
 				text(form, R.id.amt_note));
 
 		click(form, R.id.amt_max);

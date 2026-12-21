@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">Pul kisəsi öz təhlükəsizlik yoxlamasından keçmədi və göndərməyəcək.</string>
 	<string name="eth_error_storage">Bu telefonda yadda saxlamaq mümkün olmadı.</string>
 	<string name="eth_error_journal">Bu pul kisəsinin göndərmə qeydini oxumaq mümkün deyil. Göndərmə dayandırılıb.</string>
-	<string name="eth_error_sources">Ethereum şəbəkəsinə qoşulmaq mümkün olmadı. Tor-u və qovşaq parametrlərini yoxlayın.</string>
 	<string name="eth_error_disagree">İki oxuma mənbəyi uyğun gəlmir. Heç nə göndərilmədi. Sonra yenidən cəhd edin.</string>
 	<string name="eth_error_wrong_chain">Qovşaqlardan biri yanlış şəbəkədədir. Qovşaq parametrlərini yoxlayın.</string>
 	<string name="eth_error_send_node">Göndərmə qovşağından istifadə etmək olmur. O, yanlış şəbəkədədir və ya oxuma mənbəyi ilə eyni operator tərəfindən idarə olunur. Onu qovşaq parametrlərində dəyişin.</string>

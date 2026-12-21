@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">کیف پول در بررسی امنیتی خودش رد شد و ارسال نمی‌کند.</string>
 	<string name="eth_error_storage">ذخیره در این گوشی ممکن نشد.</string>
 	<string name="eth_error_journal">دفتر ارسال‌های این کیف پول خوانده نمی‌شود. ارسال متوقف شده است.</string>
-	<string name="eth_error_sources">دسترسی به شبکه Ethereum ممکن نشد. Tor و تنظیمات نود را بررسی کنید.</string>
 	<string name="eth_error_disagree">دو منبع خواندن با هم همخوانی ندارند. چیزی ارسال نشد. بعداً دوباره تلاش کنید.</string>
 	<string name="eth_error_wrong_chain">یک نود روی شبکه اشتباه است. تنظیمات نود را بررسی کنید.</string>
 	<string name="eth_error_send_node">نود ارسال قابل استفاده نیست. روی شبکه اشتباه است یا همان گرداننده یکی از منبع‌های خواندن آن را اداره می‌کند. آن را در تنظیمات نود تغییر دهید.</string>

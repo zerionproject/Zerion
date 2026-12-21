@@ -182,7 +182,6 @@
 	<string name="eth_error_self_check">El moneder no ha superat la seva pròpia comprovació de seguretat i no enviarà.</string>
 	<string name="eth_error_storage">No s\'ha pogut desar en aquest telèfon.</string>
 	<string name="eth_error_journal">No es pot llegir el registre d\'enviaments d\'aquest moneder. Els enviaments estan en pausa.</string>
-	<string name="eth_error_sources">No s\'ha pogut accedir a la xarxa d\'Ethereum. Comprova Tor i la configuració dels nodes.</string>
 	<string name="eth_error_disagree">Les dues fonts de lectura no coincideixen. No s\'ha enviat res. Torna-ho a provar més tard.</string>
 	<string name="eth_error_wrong_chain">Un node és a la xarxa incorrecta. Comprova la configuració dels nodes.</string>
 	<string name="eth_error_send_node">No es pot fer servir el node d\'enviament. És a la xarxa incorrecta o el gestiona el mateix operador que una font de lectura. Canvia\'l a la configuració dels nodes.</string>

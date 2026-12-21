@@ -200,7 +200,6 @@
 	<string name="eth_error_self_check">The wallet failed its own safety check and will not send.</string>
 	<string name="eth_error_storage">Could not save on this phone.</string>
 	<string name="eth_error_journal">The send record for this wallet cannot be read. Sending is paused.</string>
-	<string name="eth_error_sources">Could not reach the Ethereum network. Check Tor and the node settings.</string>
 	<string name="eth_error_disagree">The two read sources do not agree. Nothing was sent. Try again later.</string>
 	<string name="eth_error_wrong_chain">A node is on the wrong network. Check the node settings.</string>
 	<string name="eth_error_send_node">The send node cannot be used. It is on the wrong network or run by the same operator as a read source. Change it in the node settings.</string>
