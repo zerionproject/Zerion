@@ -2510,7 +2510,7 @@ final class EthSwapScreens {
 			note(ctx, notes, R.string.eth_swap_review_approval_note, false);
 		}
 		note(ctx, notes, R.string.eth_swap_review_streaming, false);
-		note(ctx, notes, R.string.eth_swap_notice_network, false);
+		note(ctx, notes, R.string.eth_sw9_notice_network, false);
 	}
 
 	private static void fillBitcoinDetails(Context ctx, View content,
@@ -2533,7 +2533,7 @@ final class EthSwapScreens {
 		swapNotes(ctx, notes, s, b.checked.lowLiquidity);
 		note(ctx, notes, R.string.eth_swap_review_btc_note, false);
 		note(ctx, notes, R.string.eth_swap_review_streaming, false);
-		note(ctx, notes, R.string.eth_swap_notice_network, false);
+		note(ctx, notes, R.string.eth_sw9_notice_network, false);
 	}
 
 	private static void row(Context ctx, LinearLayout rows, @StringRes int label,

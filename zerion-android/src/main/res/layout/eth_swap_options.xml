@@ -88,7 +88,7 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginTop="8dp"
-				android:text="@string/eth_swap_notice_network"
+				android:text="@string/eth_sw9_notice_network"
 				android:textAlignment="viewStart"
 				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 				android:textColor="?attr/zerionColorOnSurfaceMuted" />

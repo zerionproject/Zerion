@@ -236,7 +236,7 @@
 	<string name="eth_swap_history_empty">暂无兑换。</string>
 	<string name="eth_swap_refresh">查看状态</string>
 	<string name="eth_swap_notice_title">关于兑换</string>
-	<string name="eth_swap_notice_network">兑换通过一个公开的兑换网络进行。你的手机通过 Tor 向该网络的两个节点询价，并由手机自己发送资金；Zerion 从不持有这些资金。兑换会永久公开在区块链上：你付款的地址、收款的地址、金额，以及把它们关联起来的指令。任何人都能看出这些地址彼此关联。从 ETH、DAI 和 USDT 发起的兑换会收取百分之 0.5 的 Zerion 费用，写在那条公开指令中，因此任何人都能看出哪些兑换是通过 Zerion 完成的。如果兑换无法完成，兑换网络会把你的资金退回到你付款的地址，并扣除它自己的网络费用。兑换网络过去曾暂停兑换并损失资金；请只兑换你等得起的金额。</string>
+	<string name="eth_sw9_notice_network">兑换通过一个公开的兑换网络进行。你的手机通过 Tor 向该网络的两个节点询价，并由手机自己发送资金；Zerion 从不持有这些资金。兑换会永久公开在区块链上：你付款的地址、收款的地址、金额，以及把它们关联起来的指令。任何人都能看出这些地址彼此关联。从 ETH、DAI、USDT 和 USDC 发起的兑换会收取百分之 0.5 的 Zerion 费用，写在那条公开指令中，因此任何人都能看出哪些兑换是通过 Zerion 完成的。如果兑换无法完成，兑换网络会把你的资金退回到你付款的地址，并扣除它自己的网络费用。兑换网络过去曾暂停兑换并损失资金；请只兑换你等得起的金额。</string>
 	<string name="eth_swap_enable">我已阅读。开启兑换。</string>
 	<string name="eth_swap_sources">THORChain 来源</string>
 	<string name="eth_swap_source_a">来源 A</string>

@@ -318,7 +318,7 @@ public class EthSwapScreensTest {
 		assertFalse(text.contains(a.getString(R.string.eth_warning_fee_disagree)));
 		assertFalse(text.contains(r.swap.vault));
 		assertFalse(text.contains(ThorAsset.USDT.pool()));
-		assertFalse(text.contains(a.getString(R.string.eth_swap_notice_network)));
+		assertFalse(text.contains(a.getString(R.string.eth_sw9_notice_network)));
 		assertFalse(text.contains(a.getString(
 				R.string.eth_swap_review_streaming)));
 		assertFalse(text.contains(a.getString(
@@ -364,7 +364,7 @@ public class EthSwapScreensTest {
 		assertTrue(more, more.contains(a.getString(
 				R.string.eth_swap_review_streaming)));
 		assertTrue(more, more.contains(a.getString(
-				R.string.eth_swap_notice_network)));
+				R.string.eth_sw9_notice_network)));
 		assertFalse(more.contains(a.getString(
 				R.string.eth_swap_review_outside_warning)));
 		Dialog sheet = ShadowDialog.getLatestDialog();

@@ -236,7 +236,7 @@
 	<string name="eth_swap_history_empty">아직 스왑이 없습니다.</string>
 	<string name="eth_swap_refresh">상태 확인</string>
 	<string name="eth_swap_notice_title">스왑 안내</string>
-	<string name="eth_swap_notice_network">스왑은 공개 스왑 네트워크를 거쳐 이루어집니다. 휴대폰이 Tor를 통해 그 네트워크의 노드 두 곳에 가격을 묻고 자금을 직접 보냅니다. Zerion은 자금을 보관하지 않습니다. 결제하는 주소, 받는 주소, 금액, 그리고 이들을 연결하는 지시문은 블록체인에 영구히 공개됩니다. 누구나 이 주소들이 서로 연결되어 있다는 것을 알 수 있습니다. ETH, DAI, USDT에서 하는 스왑에는 0.5퍼센트의 Zerion 수수료가 붙고, 이 수수료는 그 공개 지시문에 기록되므로 누구나 어떤 스왑이 Zerion으로 이루어졌는지 알 수 있습니다. 스왑을 끝낼 수 없으면 스왑 네트워크가 자체 네트워크 수수료를 뺀 뒤 결제한 주소로 자금을 돌려보냅니다. 스왑 네트워크는 과거에 스왑을 멈추고 자금을 잃은 적이 있습니다. 기다릴 여유가 있는 만큼만 스왑하세요.</string>
+	<string name="eth_sw9_notice_network">스왑은 공개 스왑 네트워크를 거쳐 이루어집니다. 휴대폰이 Tor를 통해 그 네트워크의 노드 두 곳에 가격을 묻고 자금을 직접 보냅니다. Zerion은 자금을 보관하지 않습니다. 결제하는 주소, 받는 주소, 금액, 그리고 이들을 연결하는 지시문은 블록체인에 영구히 공개됩니다. 누구나 이 주소들이 서로 연결되어 있다는 것을 알 수 있습니다. ETH, DAI, USDT, USDC에서 하는 스왑에는 0.5퍼센트의 Zerion 수수료가 붙고, 이 수수료는 그 공개 지시문에 기록되므로 누구나 어떤 스왑이 Zerion으로 이루어졌는지 알 수 있습니다. 스왑을 끝낼 수 없으면 스왑 네트워크가 자체 네트워크 수수료를 뺀 뒤 결제한 주소로 자금을 돌려보냅니다. 스왑 네트워크는 과거에 스왑을 멈추고 자금을 잃은 적이 있습니다. 기다릴 여유가 있는 만큼만 스왑하세요.</string>
 	<string name="eth_swap_enable">읽었습니다. 스왑 켜기.</string>
 	<string name="eth_swap_sources">THORChain 소스</string>
 	<string name="eth_swap_source_a">소스 A</string>

@@ -721,7 +721,7 @@ public class EthSwapFormTest {
 		assertTrue(shownText, shownText.contains(a.getString(
 				R.string.eth_swap_notice_title)));
 		assertTrue(shownText, shownText.contains(a.getString(
-				R.string.eth_swap_notice_network)));
+				R.string.eth_sw9_notice_network)));
 		assertFalse(shownText.contains(a.getString(
 				R.string.eth_swap_sources)));
 		assertNull(options.findViewById(R.id.eth_swap_source_a));

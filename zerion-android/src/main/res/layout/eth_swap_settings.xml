@@ -23,7 +23,7 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginTop="6dp"
-				android:text="@string/eth_swap_notice_network"
+				android:text="@string/eth_sw9_notice_network"
 				android:textAppearance="@style/TextAppearance.Zerion.Body"
 				android:textColor="?attr/zerionColorOnSurface" />
 
