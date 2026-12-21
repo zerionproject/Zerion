@@ -113,7 +113,7 @@ public class EthNodeScreenLargestFontTest extends MaxFontTest {
 		s.show(a, new EthNodeStatus(Arrays.asList(
 				new EthNodeStatus.Line(reads.get(3),
 						EthEndpointConfig.Health.State.OK),
-				new EthNodeStatus.Line(reads.get(6),
+				new EthNodeStatus.Line(reads.get(5),
 						EthEndpointConfig.Health.State.UNREACHABLE)),
 				new EthNodeStatus.Line(
 						EthEndpointConfig.defaultSends().get(0),

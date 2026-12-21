@@ -232,18 +232,18 @@ final class EthAhead implements EthChainSource {
 			}
 			if (interrupted) Thread.currentThread().interrupt();
 			if (next == null) return;
-			Got answer = answer(next.question);
-			List<Runnable> more = Collections.emptyList();
-			synchronized (lock) {
-				if (HEAD.equals(next.key)) {
-					head = answer;
-					more = new ArrayList<>(atHead);
-					atHead.clear();
-				} else {
-					got.put(next.key, answer);
-				}
-			}
 			try {
+				Got answer = answer(next.question);
+				List<Runnable> more = Collections.emptyList();
+				synchronized (lock) {
+					if (HEAD.equals(next.key)) {
+						head = answer;
+						more = new ArrayList<>(atHead);
+						atHead.clear();
+					} else {
+						got.put(next.key, answer);
+					}
+				}
 				if (pinned() != null) {
 					for (Runnable r : more) r.run();
 				}

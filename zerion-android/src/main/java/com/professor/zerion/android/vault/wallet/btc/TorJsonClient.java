@@ -95,6 +95,43 @@ public final class TorJsonClient {
 		}
 	}
 
+	public static final class Stop {
+
+		private final Set<Runnable> open = new HashSet<>();
+		private boolean stopped;
+
+		public void stop() {
+			List<Runnable> closing;
+			synchronized (this) {
+				if (stopped) return;
+				stopped = true;
+				closing = new ArrayList<>(open);
+				open.clear();
+			}
+			for (Runnable r : closing) {
+				try {
+					r.run();
+				} catch (RuntimeException ignored) {
+				}
+			}
+		}
+
+		public synchronized boolean stopped() {
+			return stopped;
+		}
+
+		public synchronized boolean add(Runnable onStop) {
+			if (stopped) return false;
+			open.add(onStop);
+			return true;
+		}
+
+		public synchronized boolean remove(Runnable onStop) {
+			open.remove(onStop);
+			return !stopped;
+		}
+	}
+
 	public static final int MAX_PER_KEY = 4;
 	static final int MAX_IDLE = 16;
 	public static final long IDLE_MS = 60_000;
@@ -180,13 +217,35 @@ public final class TorJsonClient {
 		}
 	}
 
+	private static final class Watch {
+
+		private boolean done;
+		private boolean fired;
+
+		synchronized boolean fire() {
+			if (done) return false;
+			fired = true;
+			return true;
+		}
+
+		synchronized boolean finish() {
+			done = true;
+			return fired;
+		}
+
+		synchronized boolean fired() {
+			return fired;
+		}
+	}
+
 	private static final class Conn {
 
 		final String key;
 		final Socket raw;
 		final long epoch;
 		final boolean pooled;
-		final AtomicBoolean expired = new AtomicBoolean();
+		@Nullable
+		Runnable late;
 		@Nullable
 		Timed timed;
 		@Nullable
@@ -248,46 +307,65 @@ public final class TorJsonClient {
 
 	public Reply ask(String url, String body, String isolationTag,
 			int maxResponseBody, Limits limits, boolean keep) {
+		return ask(url, body, isolationTag, maxResponseBody, limits, keep,
+				null);
+	}
+
+	public Reply ask(String url, String body, String isolationTag,
+			int maxResponseBody, Limits limits, boolean keep,
+			@Nullable Stop stop) {
 		byte[] payload = payload(body, maxResponseBody);
 		TorHttp.Target target = payload == null ? null : TorHttp.parseUrl(url);
-		if (payload == null || target == null || isolationTag.isEmpty()) {
+		if (payload == null || target == null || isolationTag.isEmpty()
+				|| stopped(stop)) {
 			return Reply.failed(false, Failure.LOCAL);
 		}
 		long hardEnd = hardEnd(limits);
 		if (!keep) {
 			return once(target, payload, isolationTag, maxResponseBody,
-					limits, hardEnd);
+					limits, hardEnd, stop);
 		}
 		String key = key(url, isolationTag);
 		for (int attempt = 0; ; attempt++) {
 			Conn c;
 			try {
 				c = lease(key, target, isolationTag, limits, hardEnd,
-						attempt == 0);
+						attempt == 0, stop);
 			} catch (Fail f) {
-				return Reply.failed(false, f.failure);
+				return Reply.failed(false, stopped(stop) ? Failure.LOCAL
+						: f.failure);
 			}
 			boolean wasReused = c.reused;
+			Runnable closer = () -> closeQuietly(c.raw);
+			boolean kept = false;
 			try {
+				if (stop != null && !stop.add(closer)) {
+					return Reply.failed(false, Failure.LOCAL);
+				}
 				Reply r = exchange(c, target, payload, maxResponseBody,
 						limits, hardEnd, true, null);
-				if (reusable(c)) {
+				if ((stop == null || stop.remove(closer)) && reusable(c)) {
 					release(c);
-				} else {
-					discard(c);
+					kept = true;
 				}
 				return r;
 			} catch (Stale s) {
-				discard(c);
+				if (stopped(stop)) return Reply.failed(true, Failure.LOCAL);
 				if (wasReused && attempt == 0 && current(c)) continue;
 				return Reply.failed(true, current(c) ? Failure.BAD_ANSWER
 						: Failure.LOCAL);
 			} catch (Fail f) {
-				discard(c);
-				return Reply.failed(true, current(c) ? f.failure
-						: Failure.LOCAL);
+				return Reply.failed(true, current(c) && !stopped(stop)
+						? f.failure : Failure.LOCAL);
+			} finally {
+				if (stop != null) stop.remove(closer);
+				if (!kept) discard(c);
 			}
 		}
+	}
+
+	private static boolean stopped(@Nullable Stop stop) {
+		return stop != null && stop.stopped();
 	}
 
 	public static Reply send(String url, String body, int socksPort,
@@ -302,7 +380,7 @@ public final class TorJsonClient {
 		long hardEnd = hardEnd(limits);
 		try {
 			c = connect(key(url, isolationTag), target, isolationTag,
-					socksPort, limits, hardEnd, 0, false, null);
+					socksPort, limits, hardEnd, 0, false, null, null);
 		} catch (Fail f) {
 			return Reply.failed(false, f.failure);
 		}
@@ -370,8 +448,22 @@ public final class TorJsonClient {
 		for (Conn c : closing) closeQuietly(c.raw);
 	}
 
+	void lateWatchdogs() {
+		List<Runnable> late = new ArrayList<>();
+		synchronized (lock) {
+			for (ArrayDeque<Conn> d : idle.values()) {
+				for (Conn c : d) {
+					Runnable r = c.late;
+					if (r != null) late.add(r);
+				}
+			}
+		}
+		for (Runnable r : late) r.run();
+	}
+
 	private Reply once(TorHttp.Target target, byte[] payload, String tag,
-			int maxResponseBody, Limits limits, long hardEnd) {
+			int maxResponseBody, Limits limits, long hardEnd,
+			@Nullable Stop stop) {
 		Conn c;
 		long at;
 		synchronized (lock) {
@@ -379,78 +471,105 @@ public final class TorJsonClient {
 		}
 		try {
 			c = connect("", target, tag, socksPort.getAsInt(), limits, hardEnd,
-					at, false, this);
+					at, false, this, stop);
 		} catch (Fail f) {
-			return Reply.failed(false, f.failure);
+			return Reply.failed(false, stopped(stop) ? Failure.LOCAL
+					: f.failure);
 		}
+		Runnable closer = () -> closeQuietly(c.raw);
 		try {
+			if (stop != null && !stop.add(closer)) {
+				return Reply.failed(false, Failure.LOCAL);
+			}
 			return exchange(c, target, payload, maxResponseBody, limits,
 					hardEnd, false, null);
 		} catch (Stale s) {
-			return Reply.failed(true, current(c) ? Failure.BAD_ANSWER
-					: Failure.LOCAL);
+			return Reply.failed(true, current(c) && !stopped(stop)
+					? Failure.BAD_ANSWER : Failure.LOCAL);
 		} catch (Fail f) {
-			return Reply.failed(true, current(c) ? f.failure : Failure.LOCAL);
+			return Reply.failed(true, current(c) && !stopped(stop)
+					? f.failure : Failure.LOCAL);
 		} finally {
+			if (stop != null) stop.remove(closer);
 			discard(c);
 		}
 	}
 
 	private Conn lease(String key, TorHttp.Target target, String tag,
-			Limits limits, long hardEnd, boolean allowIdle) throws Fail {
+			Limits limits, long hardEnd, boolean allowIdle,
+			@Nullable Stop stop) throws Fail {
 		long waitEnd = Math.min(hardEnd, System.nanoTime()
 				+ limits.connectMs * 1_000_000L);
 		long at;
 		List<Conn> closing = new ArrayList<>();
 		Conn found = null;
-		synchronized (lock) {
-			while (true) {
-				sweepLocked(closing);
-				ArrayDeque<Conn> d = allowIdle ? idle.get(key) : null;
-				if (d != null && !d.isEmpty()) {
-					found = d.pollFirst();
-					idleTotal--;
-					found.reused = true;
-					break;
-				}
-				Integer n = counts.get(key);
-				int open = n == null ? 0 : n;
-				if (open < MAX_PER_KEY) {
-					counts.put(key, open + 1);
-					break;
-				}
-				long left = (waitEnd - System.nanoTime()) / 1_000_000L;
-				if (left <= 0) {
-					for (Conn c : closing) closeQuietly(c.raw);
-					throw new Fail(Failure.LOCAL);
-				}
-				try {
-					lock.wait(left);
-				} catch (InterruptedException e) {
-					Thread.currentThread().interrupt();
-					for (Conn c : closing) closeQuietly(c.raw);
-					throw new Fail(Failure.LOCAL);
-				}
-			}
-			at = epoch;
-		}
-		for (Conn c : closing) closeQuietly(c.raw);
-		if (found != null) return found;
-		try {
-			return connect(key, target, tag, socksPort.getAsInt(), limits,
-					hardEnd, at, true, this);
-		} catch (Fail f) {
+		Runnable wake = () -> {
 			synchronized (lock) {
-				if (at == epoch) lowerLocked(key);
 				lock.notifyAll();
 			}
-			throw f;
+		};
+		if (stop != null && !stop.add(wake)) throw new Fail(Failure.LOCAL);
+		try {
+			synchronized (lock) {
+				while (true) {
+					sweepLocked(closing);
+					ArrayDeque<Conn> d = allowIdle ? idle.get(key) : null;
+					if (d != null && !d.isEmpty()) {
+						Conn next = d.pollFirst();
+						idleTotal--;
+						if (d.isEmpty()) idle.remove(key);
+						if (next.raw.isClosed()) {
+							forgetLocked(next);
+							closing.add(next);
+							continue;
+						}
+						found = next;
+						found.reused = true;
+						break;
+					}
+					Integer n = counts.get(key);
+					int open = n == null ? 0 : n;
+					if (open < MAX_PER_KEY) {
+						counts.put(key, open + 1);
+						break;
+					}
+					long left = (waitEnd - System.nanoTime()) / 1_000_000L;
+					if (left <= 0 || stopped(stop)) {
+						throw new Fail(Failure.LOCAL);
+					}
+					try {
+						lock.wait(left);
+					} catch (InterruptedException e) {
+						Thread.currentThread().interrupt();
+						throw new Fail(Failure.LOCAL);
+					}
+				}
+				at = epoch;
+			}
+		} finally {
+			if (stop != null) stop.remove(wake);
+			for (Conn c : closing) closeQuietly(c.raw);
+		}
+		if (found != null) return found;
+		boolean made = false;
+		try {
+			Conn c = connect(key, target, tag, socksPort.getAsInt(), limits,
+					hardEnd, at, true, this, stop);
+			made = true;
+			return c;
+		} finally {
+			if (!made) {
+				synchronized (lock) {
+					if (at == epoch) lowerLocked(key);
+					lock.notifyAll();
+				}
+			}
 		}
 	}
 
 	private static Conn connect(String key, TorHttp.Target target, String tag,
 			int port, Limits limits, long hardEnd, long epoch, boolean pooled,
-			@Nullable TorJsonClient owner) throws Fail {
+			@Nullable TorJsonClient owner, @Nullable Stop stop) throws Fail {
 		long end = Math.min(hardEnd, System.nanoTime()
 				+ limits.connectMs * 1_000_000L);
 		int left = (int) Math.min(Integer.MAX_VALUE,
@@ -464,14 +583,21 @@ public final class TorJsonClient {
 			throw new Fail(Failure.LOCAL);
 		}
 		Conn c = new Conn(key, raw, epoch, pooled);
-		if (owner != null && !owner.adopt(c)) {
+		Runnable closer = () -> closeQuietly(raw);
+		if (stop != null && !stop.add(closer)) {
 			closeQuietly(raw);
 			throw new Fail(Failure.LOCAL);
 		}
-		ScheduledFuture<?> watchdog = TIMER.schedule(() -> {
-			c.expired.set(true);
+		if (owner != null && !owner.adopt(c)) {
+			if (stop != null) stop.remove(closer);
 			closeQuietly(raw);
+			throw new Fail(Failure.LOCAL);
+		}
+		Watch watch = new Watch();
+		ScheduledFuture<?> watchdog = TIMER.schedule(() -> {
+			if (watch.fire()) closeQuietly(raw);
 		}, left, TimeUnit.MILLISECONDS);
+		boolean ready = false;
 		try {
 			raw.setSoTimeout(left);
 			TorSocks.connect(raw, target.host, target.port, "zw-" + tag, tag);
@@ -492,18 +618,24 @@ public final class TorJsonClient {
 			c.timed = timed;
 			c.in = new BufferedInputStream(timed);
 			c.out = stream.getOutputStream();
+			if (watch.finish()) throw new SocketTimeoutException("connect");
+			ready = true;
 			return c;
 		} catch (IOException | RuntimeException e) {
 			boolean timeout = e instanceof SocketTimeoutException
-					|| c.expired.get();
-			if (owner != null) {
-				owner.abandon(c);
-			} else {
-				closeQuietly(raw);
-			}
+					|| watch.fired();
 			throw new Fail(timeout ? Failure.TIMEOUT : Failure.CONNECT);
 		} finally {
 			watchdog.cancel(false);
+			watch.finish();
+			if (stop != null) stop.remove(closer);
+			if (!ready) {
+				if (owner != null) {
+					owner.abandon(c);
+				} else {
+					closeQuietly(raw);
+				}
+			}
 		}
 	}
 
@@ -536,10 +668,13 @@ public final class TorJsonClient {
 		byte[] whole = new byte[head.length + payload.length];
 		System.arraycopy(head, 0, whole, 0, head.length);
 		System.arraycopy(payload, 0, whole, head.length, payload.length);
-		ScheduledFuture<?> watchdog = TIMER.schedule(() -> {
-			c.expired.set(true);
-			closeQuietly(c.raw);
-		}, left, TimeUnit.MILLISECONDS);
+		Watch watch = new Watch();
+		Runnable late = () -> {
+			if (watch.fire()) closeQuietly(c.raw);
+		};
+		c.late = late;
+		ScheduledFuture<?> watchdog = TIMER.schedule(late, left,
+				TimeUnit.MILLISECONDS);
 		c.reusable = false;
 		try {
 			if (written != null) written.set(true);
@@ -565,11 +700,12 @@ public final class TorJsonClient {
 		} catch (CharacterCodingException e) {
 			throw new Fail(Failure.BAD_ANSWER);
 		} catch (IOException e) {
-			if (c.expired.get()) throw new Fail(Failure.TIMEOUT);
+			if (watch.fired()) throw new Fail(Failure.TIMEOUT);
 			if (!timed.gotByte()) throw new Stale();
 			throw new Fail(Failure.BAD_ANSWER);
 		} finally {
 			watchdog.cancel(false);
+			if (watch.finish()) c.reusable = false;
 		}
 	}
 
@@ -749,7 +885,7 @@ public final class TorJsonClient {
 	}
 
 	private boolean reusable(Conn c) {
-		return c.reusable && !c.expired.get();
+		return c.reusable && !c.raw.isClosed();
 	}
 
 	private void release(Conn c) {

@@ -22,6 +22,7 @@ import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
@@ -742,6 +743,146 @@ public class TorJsonClientTest {
 		assertEquals(2, accepted.get());
 		sent(ask(), REPLY);
 		assertEquals(3, accepted.get());
+	}
+
+	@Test
+	public void aWatchdogThatRunsAfterTheAnswerLeavesTheKeptConnectionOpen() {
+		sent(ask(), REPLY);
+		client.lateWatchdogs();
+		assertEquals(1, client.idleConnections());
+		sent(ask(), REPLY);
+		client.lateWatchdogs();
+		sent(ask(), REPLY);
+		assertEquals(1, accepted.get());
+		assertEquals(3, requests.size());
+		assertEquals(0, requests.get(2).connection);
+		assertEquals(2, requests.get(2).number);
+		assertEquals(1, client.openConnections());
+	}
+
+	@Test
+	public void aConnectionAttemptThatThrowsDoesNotUseUpAPlace() {
+		AtomicBoolean broken = new AtomicBoolean(true);
+		TorJsonClient other = new TorJsonClient(() -> {
+			if (broken.get()) throw new IllegalStateException("port");
+			return PORT;
+		}, clock::get);
+		try {
+			int thrown = 0;
+			for (int i = 0; i < TorJsonClient.MAX_PER_KEY + 1; i++) {
+				try {
+					other.ask(URL, CALL, TAG, MAX, limits(), true);
+				} catch (IllegalStateException expected) {
+					thrown++;
+				}
+			}
+			assertEquals(TorJsonClient.MAX_PER_KEY + 1, thrown);
+			assertEquals(0, other.openConnections());
+			broken.set(false);
+			long start = System.nanoTime();
+			sent(other.ask(URL, CALL, TAG, MAX, limits(), true), REPLY);
+			assertTrue(millisSince(start) < 2_500);
+			assertEquals(1, other.openConnections());
+		} finally {
+			other.closeAll();
+		}
+	}
+
+	@Test
+	public void aStoppedRequestEndsAtOnceAndTheOtherKeptConnectionStaysUsable()
+			throws Exception {
+		CountDownLatch both = new CountDownLatch(2);
+		CountDownLatch stalled = new CountDownLatch(1);
+		CountDownLatch never = new CountDownLatch(1);
+		AtomicInteger phase = new AtomicInteger();
+		script = (r, out) -> {
+			int p = phase.get();
+			if (p == 0) {
+				both.countDown();
+				if (!both.await(5, TimeUnit.SECONDS)) return false;
+			}
+			if (p == 1) {
+				stalled.countDown();
+				never.await(8, TimeUnit.SECONDS);
+				return false;
+			}
+			out.write(ok(REPLY));
+			out.flush();
+			return true;
+		};
+		List<TorJsonClient.Reply> first = new CopyOnWriteArrayList<>();
+		Thread a = new Thread(() -> first.add(ask()));
+		Thread b = new Thread(() -> first.add(ask()));
+		a.start();
+		b.start();
+		a.join(10_000);
+		b.join(10_000);
+		assertEquals(2, first.size());
+		for (TorJsonClient.Reply r : first) sent(r, REPLY);
+		assertEquals(2, accepted.get());
+		assertEquals(2, client.idleConnections());
+		phase.set(1);
+		TorJsonClient.Stop stop = new TorJsonClient.Stop();
+		AtomicReference<TorJsonClient.Reply> got = new AtomicReference<>();
+		Thread t = new Thread(() -> got.set(client.ask(URL, CALL, TAG, MAX,
+				limits(), true, stop)));
+		t.start();
+		assertTrue(stalled.await(5, TimeUnit.SECONDS));
+		assertFalse(stop.stopped());
+		long start = System.nanoTime();
+		stop.stop();
+		t.join(3_000);
+		assertFalse(t.isAlive());
+		assertTrue(millisSince(start) < 1_000);
+		failed(TorJsonClient.Failure.LOCAL, got.get());
+		assertTrue(stop.stopped());
+		assertEquals(1, client.idleConnections());
+		assertEquals(1, client.openConnections());
+		assertEquals(3, requests.size());
+		phase.set(2);
+		never.countDown();
+		sent(ask(), REPLY);
+		assertEquals(2, accepted.get());
+		assertEquals(4, requests.size());
+		assertNotEquals(requests.get(2).connection,
+				requests.get(3).connection);
+		failed(TorJsonClient.Failure.LOCAL, client.ask(URL, CALL, TAG, MAX,
+				limits(), true, stop));
+		failed(TorJsonClient.Failure.LOCAL, client.ask(URL, CALL, TAG, MAX,
+				limits(), false, stop));
+		assertEquals(4, requests.size());
+		assertEquals(2, accepted.get());
+		assertEquals(1, client.idleConnections());
+	}
+
+	@Test
+	public void aStoppedRequestThatIsStillConnectingEndsAtOnce()
+			throws Exception {
+		stallSocksMs = 4_000;
+		for (boolean keep : new boolean[] {true, false}) {
+			int before = accepted.get();
+			TorJsonClient.Stop stop = new TorJsonClient.Stop();
+			AtomicReference<TorJsonClient.Reply> got = new AtomicReference<>();
+			Thread t = new Thread(() -> got.set(client.ask(URL, CALL, TAG,
+					MAX, limits(), keep, stop)));
+			t.start();
+			long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+			while (accepted.get() == before && System.nanoTime() < end) {
+				Thread.sleep(5);
+			}
+			assertEquals(before + 1, accepted.get());
+			Thread.sleep(100);
+			long start = System.nanoTime();
+			stop.stop();
+			t.join(3_000);
+			assertFalse(t.isAlive());
+			assertTrue(millisSince(start) < 1_000);
+			failed(TorJsonClient.Failure.LOCAL, got.get());
+			assertEquals(0, client.openConnections());
+		}
+		stallSocksMs = 0;
+		sent(ask(), REPLY);
+		assertEquals(1, client.openConnections());
 	}
 
 	@Test

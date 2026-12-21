@@ -145,6 +145,7 @@ public final class EthCrossCheck {
 		private volatile T value;
 		@Nullable
 		private volatile EthRpc.RpcException failure;
+		private volatile boolean answered;
 		private final long startedAt;
 
 		Slot(long startedAt) {
@@ -160,6 +161,7 @@ public final class EthCrossCheck {
 		private volatile BigInteger estimate;
 		private volatile boolean wouldFail;
 		private volatile boolean unavailable;
+		private volatile boolean answered;
 		@Nullable
 		private volatile EthRpc.RpcException failure;
 	}
@@ -424,7 +426,8 @@ public final class EthCrossCheck {
 				}
 				try {
 					sim.estimate = rpc.estimateGas(from, to, value, data);
-					health.markAnswered(rpc.endpoint());
+					sim.answered = true;
+					answered(rpc);
 				} catch (EthRpc.RpcException e) {
 					if (isRevert(e)) sim.wouldFail = true;
 					else {
@@ -440,10 +443,16 @@ public final class EthCrossCheck {
 		boolean wouldFail = false;
 		boolean unavailable = false;
 		boolean disagree = false;
+		boolean oneAnswered = false;
+		for (Sim sim : sims) {
+			if (sim.answered) oneAnswered = true;
+		}
 		for (int i = 0; i < sims.size(); i++) {
 			Sim sim = sims.get(i);
 			EthRpc.RpcException failure = sim.failure;
-			if (failure != null) noteFailure(sources.get(i), failure, started);
+			if (failure != null) {
+				noteFailure(sources.get(i), failure, started, oneAnswered);
+			}
 			if (sim.wouldFail) wouldFail = true;
 			if (sim.unavailable) unavailable = true;
 			byte[] ret = sim.returned;
@@ -616,8 +625,18 @@ public final class EthCrossCheck {
 	}
 
 	private void noteFailure(EthRpc rpc, EthRpc.RpcException e,
-			long startedAt) {
+			long startedAt, boolean anotherAnswered) {
+		if (anotherAnswered && e.errorReply() && !isRevert(e)) {
+			health.failed(rpc.endpoint(), e.limitReply(), startedAt);
+			if (e.limitReply()) rpc.newCircuit();
+			return;
+		}
 		health.note(rpc.endpoint(), e, startedAt, false);
+	}
+
+	private void answered(EthRpc rpc) {
+		health.markAnswered(rpc.endpoint());
+		health.servedARead(rpc.endpoint());
 	}
 
 	private <T> List<Slot<T>> ask(Read<T> read) {
@@ -630,7 +649,8 @@ public final class EthCrossCheck {
 			tasks.add(() -> {
 				try {
 					slot.value = read.read(rpc);
-					health.markAnswered(rpc.endpoint());
+					slot.answered = true;
+					answered(rpc);
 				} catch (EthRpc.RpcException e) {
 					slot.failure = e;
 				}
@@ -653,10 +673,15 @@ public final class EthCrossCheck {
 
 	private <T> boolean anyFailed(List<Slot<T>> slots) {
 		boolean failed = false;
+		boolean oneAnswered = false;
+		for (Slot<T> slot : slots) {
+			if (slot.answered) oneAnswered = true;
+		}
 		for (int i = 0; i < slots.size(); i++) {
 			EthRpc.RpcException e = slots.get(i).failure;
 			if (e != null) {
-				noteFailure(sources.get(i), e, slots.get(i).startedAt);
+				noteFailure(sources.get(i), e, slots.get(i).startedAt,
+						oneAnswered);
 				failed = true;
 			}
 		}

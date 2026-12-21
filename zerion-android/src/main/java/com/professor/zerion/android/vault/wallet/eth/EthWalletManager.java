@@ -1000,7 +1000,7 @@ public final class EthWalletManager {
 		next.save(store);
 		synchronized (lock) {
 			config = null;
-			health = renewedHealth();
+			health = renewedHealth(true);
 			epoch.incrementAndGet();
 		}
 		gate.invalidateActive();
@@ -1639,7 +1639,7 @@ public final class EthWalletManager {
 			open.clear();
 			sources.clear();
 			config = null;
-			health = renewedHealth();
+			health = renewedHealth(false);
 			nextPriceAt.clear();
 			refreshedAt.clear();
 			outcomes.clear();
@@ -1737,11 +1737,12 @@ public final class EthWalletManager {
 				together, later, this::keptApart);
 	}
 
-	private EthEndpointConfig.Health renewedHealth() {
+	private EthEndpointConfig.Health renewedHealth(boolean sameSection) {
 		EthEndpointConfig.Health old = health;
 		old.retire();
 		reads.closeAll();
-		return old.successor();
+		return sameSection ? old.successorInTheSameSession()
+				: old.successor();
 	}
 
 	private List<EthEndpoint> keptApart() {

@@ -137,12 +137,12 @@ public class EthManagerNetTest {
 		assertNotNull(s.send);
 		assertEquals(S.get(0).url, s.send.endpoint.url);
 		assertEquals(0, s.answering);
-		assertEquals(7, s.builtIn);
+		assertEquals(6, s.builtIn);
 		assertFalse(s.allChecked);
 		assertTrue(net.calls.isEmpty());
 		n[4].down = true;
 		s = manager.checkedNodeStatus();
-		assertEquals(8, net.calls.size());
+		assertEquals(7, net.calls.size());
 		Set<String> tags = new HashSet<>();
 		Set<String> asked = new HashSet<>();
 		for (EthNetFake.Call c : net.calls) {
@@ -151,10 +151,10 @@ public class EthManagerNetTest {
 			tags.add(c.tag);
 			asked.add(c.url);
 		}
-		assertEquals(8, tags.size());
-		assertEquals(8, asked.size());
+		assertEquals(7, tags.size());
+		assertEquals(7, asked.size());
 		assertTrue(asked.contains(S.get(0).url));
-		assertEquals(6, s.answering);
+		assertEquals(5, s.answering);
 		assertTrue(s.allChecked);
 		assertEquals(EthEndpointConfig.Health.State.OK, s.reads.get(0).state);
 		assertEquals(EthEndpointConfig.Health.State.OK, s.reads.get(1).state);
@@ -162,12 +162,12 @@ public class EthManagerNetTest {
 		manager.checkedNodeStatus();
 		clock.addAndGet(EthEndpointConfig.Health.STANDBY_EVERY_MS - 1);
 		manager.checkedNodeStatus();
-		assertEquals(8, net.calls.size());
+		assertEquals(7, net.calls.size());
 		clock.addAndGet(1);
 		n[4].down = false;
 		s = manager.checkedNodeStatus();
-		assertEquals(16, net.calls.size());
-		assertEquals(7, s.answering);
+		assertEquals(14, net.calls.size());
+		assertEquals(6, s.answering);
 	}
 
 	@Test
@@ -184,6 +184,29 @@ public class EthManagerNetTest {
 		} catch (EthWalletException expected) {
 		}
 		assertTrue(net.calls.isEmpty());
+	}
+
+	@Test
+	public void aSendNodeWhoseOperatorServedAReadStaysOutUntilTheSectionIsOpenedAgain()
+			throws Exception {
+		String typed = "https://thor.flashbots.net/";
+		net.on(typed, new EthNetFake.Node());
+		String id = manager.restore("main", EthFakeStore.WORDS.toCharArray(),
+				null, null);
+		manager.saveNodeConfig(EthEndpointConfig.defaults().withReadA(typed));
+		manager.openChecked(id, null);
+		manager.refreshBalances(id);
+		int reads = 0;
+		for (EthNetFake.Call c : net.callsTo(typed)) {
+			if (c.method.equals("eth_getBalance")) reads++;
+		}
+		assertTrue(reads > 0);
+		assertEquals(S.get(1).url, manager.nodeStatus().send.endpoint.url);
+		manager.saveNodeConfig(EthEndpointConfig.defaults());
+		assertEquals(S.get(1).url, manager.nodeStatus().send.endpoint.url);
+		manager.lockSection();
+		assertTrue(manager.unlockSection(PIN.toCharArray()));
+		assertEquals(S.get(0).url, manager.nodeStatus().send.endpoint.url);
 	}
 
 	@Test

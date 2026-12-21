@@ -67,7 +67,7 @@ public class EthHealthTest {
 	}
 
 	@Test
-	public void anAnswerClearsTheRowOfFailuresAndAChainCheckAloneDoesNot() {
+	public void tenAnswersInARowClearTheRowOfFailuresAndFewerDoNot() {
 		for (int i = 0; i < 3; i++) {
 			health.markUnreachable(A);
 			clock.set(health.restEndsAt(A));
@@ -76,14 +76,41 @@ public class EthHealthTest {
 		health.markOk(A);
 		assertEquals(EthEndpointConfig.Health.State.OK, state(A));
 		assertEquals(3, health.failuresInARow(A));
+		health.markAnswered(A);
+		assertEquals(3, health.failuresInARow(A));
 		health.markUnreachable(A);
 		assertEquals(clock.get() + 300_000, health.restEndsAt(A));
 		clock.set(health.restEndsAt(A));
 		health.markOk(A);
+		for (int i = 1; i < EthEndpointConfig.Health.ANSWERS_TO_FORGET; i++) {
+			health.markAnswered(A);
+		}
+		assertEquals(4, health.failuresInARow(A));
+		health.markUnreachable(A);
+		assertEquals(clock.get() + 600_000, health.restEndsAt(A));
+		clock.set(health.restEndsAt(A));
+		health.markOk(A);
+		for (int i = 1; i < EthEndpointConfig.Health.ANSWERS_TO_FORGET; i++) {
+			health.markAnswered(A);
+		}
+		assertEquals(5, health.failuresInARow(A));
 		health.markAnswered(A);
 		assertEquals(0, health.failuresInARow(A));
 		health.markUnreachable(A);
 		assertEquals(clock.get() + 30_000, health.restEndsAt(A));
+	}
+
+	@Test
+	public void aSourceThatFailsEverySecondRequestRestsLongerEachTime() {
+		long[] rests = EthEndpointConfig.Health.REST_MS;
+		for (int i = 0; i < rests.length + 2; i++) {
+			health.markUnreachable(A);
+			assertEquals(clock.get() + rests[Math.min(i, rests.length - 1)],
+					health.restEndsAt(A));
+			clock.set(health.restEndsAt(A));
+			health.markOk(A);
+			health.markAnswered(A);
+		}
 	}
 
 	@Test

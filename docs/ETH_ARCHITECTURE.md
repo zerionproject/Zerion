@@ -133,9 +133,22 @@ Ethereum JSON-RPC uses its own client, described next.
   later is not kept, and a wallet object that outlived the lock can only open
   one-off connections (`EthRpc.whileOpen`).
 - **A dead kept connection.** When a kept connection fails before any byte of
-  the answer arrived, the read is asked once more on a new connection, and
-  nothing is counted against the source. A timeout is not asked again, and a
-  new connection that fails is not asked again.
+  the answer arrived (the write fails or the stream ends at once), the read
+  is asked once more on a new connection, and nothing is counted against the
+  source. A timeout is not asked again, and a new connection that fails is
+  not asked again. The watchdog of a request belongs to that request alone:
+  once the answer is complete it can no longer close the connection, so a
+  connection that goes back to wait is open. A connection that was closed
+  while it waited is skipped when the next request picks one.
+- **Places are always given back.** A place among the 4 connections of a
+  pair is returned on every way out of a request, also when an unexpected
+  error is thrown, so a failing request can never use up the places.
+- **Ending a request** (`TorJsonClient.Stop`). A read can carry a stop
+  token. When the token is stopped, the connection of that request is closed
+  at once, also while it is still connecting or waiting for a free place.
+  The request ends as a problem on the phone: it is not asked again and
+  nothing is counted against the source. Connections of the same pair that
+  wait unused stay open and usable. A broadcast never carries a token.
 - **Broadcasts** always open a new connection, send `Connection: close`, are
   never kept and never repeated by the transport. `written` is true as soon
   as the request bytes were handed to the socket.
@@ -143,13 +156,21 @@ Ethereum JSON-RPC uses its own client, described next.
 
   | Kind | Connect (SOCKS and TLS) | Silence | Whole answer |
   |---|---|---|---|
-  | Small read, chain check | 12 s (onion 25 s) | 10 s | 10 s |
-  | Large read (logs, full block) | 12 s (onion 25 s) | 25 s | 45 s |
+  | Small read, chain check | 12 s (onion 20 s) | 10 s | 10 s |
+  | Large read (logs, full block) | 12 s (onion 20 s) | 25 s | 45 s |
   | Broadcast | 20 s (onion 25 s) | 30 s | 30 s |
 
   On top of these every request gets what is left of the budget of its call
-  (25 s for a small read, 60 s for a large read, 60 s for a broadcast over
-  all its nodes) as one overall deadline.
+  (30 s for a small read, 60 s for a large read, 60 s for a broadcast over
+  all its nodes) as one overall deadline. The onion connect limit of a read
+  (20 s) is shorter than the smallest budget (30 s), so after an onion that
+  does not connect 10 s are left to plan again and ask another source.
+- **A request cut by the budget.** A request that used up one of its own
+  limits is a timeout of its source. A request that was cut by the budget
+  of its call is a timeout of its source too when it had been running for
+  at least 8 s (20 s for a large read; `EthRpc.BLAME_AFTER_MS`,
+  `BLAME_AFTER_LARGE_MS`). Only a request that had less time than that when
+  the budget ended is a spent budget, which is nobody's fault.
 - **Why a request failed** reaches the caller (`EthRpc.Detail` on
   `EthRpc.RpcException`): could not connect, timed out, limited or refused
   (status 429 or 403), source trouble (status 500 and above), bad answer, a
@@ -157,7 +178,10 @@ Ethereum JSON-RPC uses its own client, described next.
   answer under another status that carries a well formed JSON-RPC error with
   our id is an error reply of the node, as under status 200; a result under
   such a status is refused. The kinds that existing callers see
-  (`TRANSPORT`, `MALFORMED`, `ERROR_REPLY`, `REFUSED`) are unchanged.
+  (`TRANSPORT`, `MALFORMED`, `ERROR_REPLY`, `REFUSED`) are unchanged. An
+  error reply with code 429, or with a message that speaks of a limit (rate
+  limit, too many requests, request limit, quota, throttling, capacity), is
+  marked as a limit (`RpcException.limitReply`).
 
 **Built-in sources** (`EthEndpointConfig.DEFAULT_READS`, `DEFAULT_SENDS`), in
 their order:
@@ -169,7 +193,6 @@ their order:
 | `https://ethereum-rpc.polkachu.com` | 2000 | polkachu.com |
 | `https://ethereum-json-rpc.stakely.io` | 1000 | stakely.io |
 | `https://eth.blockrazor.xyz` | 25 | blockrazor.xyz |
-| `https://eth.rpc.blxrbdn.com` | 0 (no logs) | blxrbdn.com |
 | dRPC onion `http://7ikxpzt676bjj3vvgdfafryn3qtyvhf4oscja3wzv6ga2nzo2z3ugoqd.onion` | 100 | drpc.org |
 
 | Send node | Operator |
@@ -177,7 +200,10 @@ their order:
 | `https://rpc.flashbots.net/fast` | flashbots.net |
 | `https://rpc.mevblocker.io` | mevblocker.io |
 | `https://eth.rpc.blxrbdn.com` | blxrbdn.com |
-| `https://ethereum-rpc.polkachu.com` | polkachu.com |
+
+The two lists share no address and no operator: a built-in read source is
+never a send node and a built-in send node is never read from
+(`EthSourcePoolTest.noBuiltInAddressAndNoOperatorIsInBothLists`).
 
 - **User endpoints.** The user can enter a first read source, a second read
   source, a send node and an own node (`EthEndpoint`). A field left empty
@@ -204,14 +230,31 @@ their order:
   A failure (cannot connect, timeout, limited or refused, source trouble, bad
   answer) puts the source to rest. The rest grows with failures in a row:
   30 s, 1 min, 2 min, 5 min, then 10 min at most; a limited or refused answer
-  rests at least 60 s. An answered read or broadcast clears the row; a passed
-  chain check alone does not. Failures of requests that started before the
-  last counted failure of the same source are one failure. A problem on the
-  phone, a spent budget and a JSON-RPC error reply do not count. A resting
+  rests at least 60 s. The row is forgotten only after 10 answered reads or
+  broadcasts in a row without a failure (`Health.ANSWERS_TO_FORGET`); one
+  answer or a passed chain check does not clear it, so a source that fails
+  every second request rests longer each time. Failures of requests that
+  started before the last counted failure of the same source are one
+  failure. A problem on the phone, a request that was ended to give way and
+  a budget that ended before the source had its time (see above) do not
+  count. A JSON-RPC error reply counts only under the next rule. A resting
   source is not used for new work; after its rest it is a standby again and
   must pass the chain check before it joins a pair. Nothing brings all
   sources back at once. All of this is forgotten when the section locks or
   the settings are saved.
+- **Error replies** (`EthCrossCheck.noteFailure`). When one source of the
+  pair gives a result and the other gives a JSON-RPC error object that is
+  not a revert for the same question, the error is held against the source
+  that gave it: it rests like after any failure, for at least 60 s and with
+  a new circuit when the error is a limit, and the read is planned again.
+  When both give an error, it is an answer about the question and not about
+  a source: nobody is blamed and nothing is asked elsewhere. A revert is
+  never held against a source, and a disagreement is never asked again. One
+  read is left out: a source that refuses a full block for the incoming
+  scan stays in use while the other source reads the block.
+- **Own node at rest.** An own node that failed rests like any other
+  source. While it rests, reads end at once as unreachable instead of
+  waiting for it again, and public sources are never used in its place.
 - **Stable pair.** The pair in use is kept while both members are fine. When
   one fails only that one is replaced, by the first candidate that may pair
   with the other: one that was seen working first, then one not checked yet,
@@ -222,13 +265,17 @@ their order:
   (`EthSourcePool.RETURN_AFTER_MS`) and that source was seen working.
 - **Failover inside one read** (`EthNetworkSource.failover`). When a source
   failed, the pair is planned again and the same read is asked again, at most
-  two more times per call and inside the budget of the call (25 s, 60 s for
-  logs and full blocks). A disagreement, a revert, a wrong chain in the
+  two more times per call and inside the budget of the call (30 s, 60 s for
+  logs and full blocks). The pair is also planned again when a source of the
+  pair lost its chain check while the read was getting ready, for example
+  through a failure that another question asked at the same time recorded.
+  A disagreement, a revert, a wrong chain in the
   user's own settings and a malformed value are reported at once and never
   asked elsewhere. A built-in source that fails the chain check is set aside
   and the pair is planned again before any value is read. `readAll`
   asks again only the questions that came back unanswered. A spent budget
-  ends the call as unreachable without blaming a source.
+  ends the call as unreachable; a source is blamed for it only when it had
+  at least 8 s (20 s for a large read) of that budget.
 - **Standby checks.** Once a pair is in use the next two candidates are
   checked with `eth_chainId` in the background (`EthTogether.later`, one
   thread), each at most every 5 minutes, under a fresh random tag, without
@@ -237,7 +284,8 @@ their order:
 - **Log ranges.** A log query covers at most the smaller range of the pair
   (`ReadPlan.logsChunk`), read again for every chunk, so a scan follows a
   change of the pair. A pair with a source that allows no logs answers log
-  questions as unavailable until the pair changes.
+  questions as unavailable until the pair changes; no built-in read source
+  is of that kind.
 - **Send operator.** A send node is eligible only when its operator differs
   from the operator of every read source in use
   (`SEND_OPERATOR_NOT_DISTINCT` when none is eligible). A built-in send node
@@ -245,7 +293,12 @@ their order:
   sources, so the swap check of the send node holds for every node a
   broadcast may use. A send node the user typed is used alone: the built-in
   send nodes are not tried after it. A send is never handed to a read source
-  of the pair in use.
+  of the pair in use. On top of that a built-in send node is left out when
+  its operator answered a read of this wallet section since the section was
+  opened (`Health.servedARead`, `EthSourcePool.eligibleSends`), which can
+  happen when the user typed a read source of that operator and took it out
+  again. This memory is kept when the settings are saved and forgotten when
+  the section locks.
 - **Chain check.** Each endpoint is checked with `eth_chainId` and must answer
   chain 1. A wrong chain marks it `WRONG_CHAIN` until the endpoint settings are
   saved again or the section locks. A built-in source or send node with that
@@ -265,10 +318,16 @@ their order:
   id and a generation, keyed with a 32-byte secret drawn once per process.
   Two wallets, two purposes or two endpoints therefore never share a circuit,
   and the tags change with every app start. When a request to a source times
-  out or cannot connect, the generation of that one wallet, purpose and source
+  out, cannot connect, is limited or refused, or brings an answer that cannot
+  be used, the generation of that one wallet, purpose and source
   is replaced by a number that was never used before in the process, at most
   once per 10 s, so the next connection gets a new circuit and a dead source
-  cannot make the phone build circuits without end. A new section session or
+  cannot make the phone build circuits without end. A change that was asked
+  for inside those 10 s is not lost: it is made when the source is next used
+  after the 10 s, so a source that comes back after a passed check never
+  goes on over the circuit it was limited on. The unused kept connections
+  of that source and tag are closed with every such failure. A request that
+  was ended to give way changes no circuit. A new section session or
   saved settings start from a new number too, so a tag never comes back.
   Health checks use a fresh random tag each time.
 - **Cross-check** (`EthCrossCheck`, `EthNetworkSource`). The two read sources
@@ -442,11 +501,24 @@ network.
   by a screen) and the background cycle. A higher rank that waits goes before
   a lower one. The lock order is turn, then the journal lock, then the
   wallet's own small `state` monitor.
-- **Giving way** (`EthGiveWay`). The background cycle reads through a wrapper
-  that refuses the next request while a user action waits for the turn. The
-  step ends as "gave way" (`EthWallet.Pass.gaveWay`), nothing is counted
-  against a source, and nothing half read is stored. After three steps given
-  away in a row the cycle holds on to its turn, so it cannot be starved.
+- **Giving way** (`EthGiveWay`, `EthStop`). The background cycle reads
+  through a wrapper that refuses the next request while a user action waits
+  for the turn. A request that is already under way is ended as well: when a
+  user action starts to wait, the turn tells the step that holds it
+  (`EthTurn.Holder`) and the step closes the connections of its running
+  requests (`TorJsonClient.Stop`), so the user action does not wait for an
+  answer that may never come. The step ends as "gave way"
+  (`EthWallet.Pass.gaveWay`), nothing is counted against a source, no
+  circuit is changed, and nothing half read is stored. The steps that give
+  way to callers (tracking, scan, receipts) are ended the same way for a
+  caller. Requests of user actions and of callers carry no stop token and
+  are never ended. A broadcast is never ended either: it runs outside the
+  token, and the rebroadcast of the tracking step does not go through the
+  wrapper. After three steps given away in a row the cycle holds on to its
+  turn, so it cannot be starved; such a step gets 3 s
+  (`EthGiveWay.FIRM_GRACE_MS`) from the moment a user action starts to wait
+  and is then ended like any other. A user action therefore waits at most
+  3 s behind the background cycle, and usually not at all.
 - **Readers never wait.** `balances()`, `history()` and the other stored
   views read under the `state` monitor only. A writer marks a short write
   section (`open()` and `shut()`); a reader that meets one is served the last
@@ -455,7 +527,10 @@ network.
   questions of a review (balance, nonce, code, fee history, simulation,
   token checks) are asked at the same time with at most 4 workers and then
   replayed to the unchanged sequential checks, so the checks and their order
-  are the same as before and only the waiting is shared.
+  are the same as before and only the waiting is shared. An `Error` thrown
+  by one question never leaves the other workers waiting: every worker gives
+  its place back on every way out, and the `Error` reaches the caller after
+  the other branches have ended (`EthTogether`).
 - **One cycle at a time** (`EthWalletManager`). A cycle reads the balances,
   follows open payments, scans for transfers and resolves receipts. It ends
   as `VERIFIED`, `FAILED` or `POSTPONED` (`Listener.onCycleEnded`,
@@ -489,7 +564,8 @@ network.
   source; a broadcast offers the same signed bytes to the next send node and
   never asks for a new signature (see the send section). Tests:
   `EthNoDoublePayTest`, `EthSameReviewTest`, `EthUserFirstTest`,
-  `EthQuietReadsTest`, `EthAskTogetherTest`, `EthFlowLanesTest`,
+  `EthGiveWayNowTest`, `EthQuietReadsTest`, `EthAskTogetherTest`,
+  `EthAheadErrorTest`, `EthFlowLanesTest`,
   `EthSwapFlowLanesTest`, `EthWalletFlowScreenTest`.
 
 ## Fees (EIP-1559 and the fee guard)

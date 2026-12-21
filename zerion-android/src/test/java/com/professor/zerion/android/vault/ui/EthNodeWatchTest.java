@@ -84,7 +84,7 @@ public class EthNodeWatchTest {
 		assertEquals(EthEndpointConfig.defaultReads().get(0).url,
 				first.reads.get(0).endpoint.url);
 		assertNotNull(first.send);
-		assertEquals(7, first.builtIn);
+		assertEquals(6, first.builtIn);
 		shadowOf(Looper.getMainLooper()).idle();
 		assertNull(vm.getError().getValue());
 	}

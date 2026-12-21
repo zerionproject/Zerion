@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
@@ -26,13 +27,16 @@ import javax.annotation.Nullable;
 public final class EthRpc {
 
 	public static final int CONNECT_MS = 12_000;
-	public static final int CONNECT_ONION_MS = 25_000;
+	public static final int CONNECT_ONION_MS = 20_000;
 	public static final int SMALL_ANSWER_MS = 10_000;
 	public static final int LARGE_SILENCE_MS = 25_000;
 	public static final int LARGE_ANSWER_MS = 45_000;
 	public static final int SEND_CONNECT_MS = 20_000;
+	public static final int SEND_CONNECT_ONION_MS = 25_000;
 	public static final int SEND_ANSWER_MS = 30_000;
 	public static final int HTTP_OK = 200;
+	public static final long BLAME_AFTER_MS = 8_000;
+	public static final long BLAME_AFTER_LARGE_MS = 20_000;
 
 	public enum Mode { READ, LARGE_READ, PROBE }
 
@@ -55,20 +59,30 @@ public final class EthRpc {
 		public final int maxResponseBody;
 		public final Mode mode;
 		public final long budgetMs;
+		@Nullable
+		public final TorJsonClient.Stop stop;
 
 		public Ask(String url, String body, String isolationTag,
 				int maxResponseBody, Mode mode, long budgetMs) {
+			this(url, body, isolationTag, maxResponseBody, mode, budgetMs,
+					null);
+		}
+
+		public Ask(String url, String body, String isolationTag,
+				int maxResponseBody, Mode mode, long budgetMs,
+				@Nullable TorJsonClient.Stop stop) {
 			this.url = url;
 			this.body = body;
 			this.isolationTag = isolationTag;
 			this.maxResponseBody = maxResponseBody;
 			this.mode = mode;
 			this.budgetMs = budgetMs;
+			this.stop = stop;
 		}
 
 		public Ask unpooled() {
 			return new Ask(url, body, isolationTag, maxResponseBody,
-					Mode.PROBE, budgetMs);
+					Mode.PROBE, budgetMs, stop);
 		}
 	}
 
@@ -157,7 +171,7 @@ public final class EthRpc {
 	}
 
 	static TorJsonClient.Limits sendLimits(String url, long budgetMs) {
-		return new TorJsonClient.Limits(onion(url) ? CONNECT_ONION_MS
+		return new TorJsonClient.Limits(onion(url) ? SEND_CONNECT_ONION_MS
 				: SEND_CONNECT_MS, SEND_ANSWER_MS, SEND_ANSWER_MS,
 				Math.max(0, budgetMs));
 	}
@@ -214,7 +228,7 @@ public final class EthRpc {
 			TorJsonClient.Reply r = client.ask(ask.url, ask.body,
 					ask.isolationTag, ask.maxResponseBody,
 					limits(ask.mode, ask.url, ask.budgetMs),
-					ask.mode != Mode.PROBE);
+					ask.mode != Mode.PROBE, ask.stop);
 			String body = r.body;
 			if (body == null || r.failure != TorJsonClient.Failure.NONE) {
 				return Reply.failed(detail(r.failure));
@@ -319,6 +333,9 @@ public final class EthRpc {
 			BigInteger.valueOf(Long.MAX_VALUE);
 	private static final char[] HEX = "0123456789abcdef".toCharArray();
 
+	private static final String[] LIMIT_SIGNS = {"rate limit", "ratelimit",
+			"too many requests", "request limit", "quota", "throttl",
+			"capacity"};
 	private static final long NO_DEADLINE = Long.MAX_VALUE;
 	private static final long BUDGET_SLACK_MS = 50;
 
@@ -376,6 +393,7 @@ public final class EthRpc {
 		public final long code;
 		public final boolean hasData;
 		public final Detail detail;
+		private final boolean limit;
 
 		RpcException(Kind kind) {
 			this(kind, 0, false);
@@ -383,20 +401,31 @@ public final class EthRpc {
 
 		RpcException(Kind kind, long code, boolean hasData) {
 			this(kind, code, hasData, kind == Kind.MALFORMED
-					? Detail.BAD_ANSWER : Detail.NONE);
+					? Detail.BAD_ANSWER : Detail.NONE, false);
 		}
 
 		RpcException(Detail detail) {
-			this(Kind.TRANSPORT, 0, false, detail);
+			this(Kind.TRANSPORT, 0, false, detail, false);
+		}
+
+		static RpcException errorReply(long code, boolean hasData,
+				boolean limit) {
+			return new RpcException(Kind.ERROR_REPLY, code, hasData,
+					Detail.NONE, limit);
 		}
 
 		private RpcException(Kind kind, long code, boolean hasData,
-				Detail detail) {
+				Detail detail, boolean limit) {
 			super(message(kind));
 			this.kind = kind;
 			this.code = code;
 			this.hasData = hasData;
 			this.detail = detail;
+			this.limit = limit;
+		}
+
+		public boolean limitReply() {
+			return kind == Kind.ERROR_REPLY && limit;
 		}
 
 		public boolean sourceFailed() {
@@ -997,35 +1026,59 @@ public final class EthRpc {
 		String body = envelope(id, method, params);
 		LongSupplier time = clock;
 		long budget = 0;
+		long started = 0;
 		if (time != null && deadline != NO_DEADLINE) {
-			budget = deadline - time.getAsLong();
+			started = time.getAsLong();
+			budget = deadline - started;
 			if (budget <= 0) throw new RpcException(Detail.BUDGET);
 		}
+		TorJsonClient.Stop stop = EthStop.current();
+		if (stop != null && stop.stopped()) {
+			throw new RpcException(Detail.LOCAL);
+		}
 		String tag = lane.tag();
-		Mode mode = probe ? Mode.PROBE : maxResponse == MAX_LOGS_RESPONSE
-				? Mode.LARGE_READ : Mode.READ;
+		boolean large = maxResponse == MAX_LOGS_RESPONSE;
+		Mode mode = probe ? Mode.PROBE : large ? Mode.LARGE_READ : Mode.READ;
 		Reply answer = transport.ask(new Ask(endpoint.url, body, tag,
-				maxResponse, mode, budget));
+				maxResponse, mode, budget, stop));
 		String reply = answer.body;
 		if (reply == null) {
 			Detail detail = answer.detail;
+			if (stop != null && stop.stopped()) detail = Detail.LOCAL;
 			if (detail == Detail.TIMEOUT && time != null
-					&& deadline != NO_DEADLINE
-					&& time.getAsLong() >= deadline - BUDGET_SLACK_MS) {
-				detail = Detail.BUDGET;
+					&& deadline != NO_DEADLINE) {
+				long now = time.getAsLong();
+				if (now >= deadline - BUDGET_SLACK_MS && now - started
+						< (large ? BLAME_AFTER_LARGE_MS : BLAME_AFTER_MS)) {
+					detail = Detail.BUDGET;
+				}
 			}
-			if (detail == Detail.TIMEOUT || detail == Detail.CONNECT) {
-				lane.stalled();
-				if (!tag.equals(lane.tag())) transport.drop(endpoint.url, tag);
+			if (detail == Detail.TIMEOUT || detail == Detail.CONNECT
+					|| detail == Detail.LIMITED
+					|| detail == Detail.BAD_ANSWER) {
+				renew(tag);
 			}
 			throw new RpcException(detail);
 		}
-		if (reply.length() > maxResponse) throw malformed();
-		Object result = parseReply(reply, id,
-				maxResponse == MAX_LOGS_RESPONSE ? LOGS_ELEMENT_BUDGET
-						: ELEMENT_BUDGET);
-		if (answer.status != HTTP_OK) throw malformed();
-		return result;
+		try {
+			if (reply.length() > maxResponse) throw malformed();
+			Object result = parseReply(reply, id, large ? LOGS_ELEMENT_BUDGET
+					: ELEMENT_BUDGET);
+			if (answer.status != HTTP_OK) throw malformed();
+			return result;
+		} catch (RpcException e) {
+			if (e.kind == RpcException.Kind.MALFORMED) renew(tag);
+			throw e;
+		}
+	}
+
+	private void renew(String tag) {
+		lane.stalled();
+		transport.drop(endpoint.url, tag);
+	}
+
+	public void newCircuit() {
+		renew(lane.tag());
 	}
 
 	static Object parseReply(String reply, long id) throws RpcException {
@@ -1056,6 +1109,7 @@ public final class EthRpc {
 			Object err = o.get("error");
 			if (!(err instanceof Map)) throw malformed();
 			Object code = ((Map<?, ?>) err).get("code");
+			Object message = ((Map<?, ?>) err).get("message");
 			Object errData = ((Map<?, ?>) err).get("data");
 			boolean hasData = errData instanceof String
 					&& isHexData((String) errData, MAX_CALL_RESULT);
@@ -1067,9 +1121,20 @@ public final class EthRpc {
 					c = 0;
 				}
 			}
-			throw new RpcException(RpcException.Kind.ERROR_REPLY, c, hasData);
+			throw RpcException.errorReply(c, hasData,
+					speaksOfALimit(c, message));
 		}
 		return o.get("result");
+	}
+
+	private static boolean speaksOfALimit(long code, @Nullable Object message) {
+		if (code == 429) return true;
+		if (!(message instanceof String)) return false;
+		String m = ((String) message).toLowerCase(Locale.US);
+		for (String sign : LIMIT_SIGNS) {
+			if (m.contains(sign)) return true;
+		}
+		return false;
 	}
 
 	static FeeHistory parseFeeHistory(Object result, int blockCount,

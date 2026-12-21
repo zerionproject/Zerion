@@ -259,27 +259,73 @@ public class EthCrossCheckTest {
 		b.errorData = "0x08c379a0";
 		assertEquals(EthCrossCheck.SimStatus.WOULD_FAIL,
 				check().simulate(ME, DAI, BigInteger.ZERO, data).status);
+		a.callError = EthCrossCheck.REVERT_CODE;
 		b.errorData = null;
 		assertEquals("code 3 without revert data is not a verdict",
 				EthCrossCheck.SimStatus.UNAVAILABLE,
 				check().simulate(ME, DAI, BigInteger.ZERO, data).status);
+		a.callError = 0;
 		b.callError = 0;
 		a.estimateError = REVERT;
 		a.errorData = "0x";
 		assertEquals(EthCrossCheck.SimStatus.WOULD_FAIL,
 				check().simulate(ME, DAI, BigInteger.ZERO, data).status);
 		a.estimateError = -32000;
+		b.estimateError = -32000;
 		a.errorData = null;
 		assertEquals("a bare server error is not a verdict",
 				EthCrossCheck.SimStatus.UNAVAILABLE,
 				check().simulate(ME, DAI, BigInteger.ZERO, data).status);
 		a.estimateError = -32005;
+		b.estimateError = -32005;
 		EthCrossCheck.Simulation limited = check().simulate(ME, DAI,
 				BigInteger.ZERO, data);
 		assertEquals(EthCrossCheck.SimStatus.UNAVAILABLE, limited.status);
 		assertFalse(limited.ok());
-		assertTrue("an error reply is not an outage",
+		assertTrue("an error reply from both is not an outage",
 				health.usable(cfg.readAEndpoint()));
+		assertTrue(health.usable(cfg.readBEndpoint()));
+		assertEquals(0, health.failureCount());
+	}
+
+	@Test
+	public void aSimulationErrorFromOneSourceAloneIsHeldAgainstThatSource() {
+		byte[] data = Erc20Calls.transfer(ME, BigInteger.ONE);
+		EthEndpointConfig.Health h = new EthEndpointConfig.Health();
+		EthCrossCheck c = checked(h);
+		b.estimateError = -32000;
+		assertEquals(EthCrossCheck.SimStatus.UNAVAILABLE,
+				c.simulate(ME, DAI, BigInteger.ZERO, data).status);
+		assertTrue(h.resting(cfg.readBEndpoint()));
+		assertTrue(h.usable(cfg.readAEndpoint()));
+		assertEquals(1, h.failureCount());
+		b.estimateError = 0;
+		h = new EthEndpointConfig.Health();
+		c = checked(h);
+		a.callError = EthCrossCheck.REVERT_CODE;
+		assertEquals(EthCrossCheck.SimStatus.UNAVAILABLE,
+				c.simulate(ME, DAI, BigInteger.ZERO, data).status);
+		assertTrue(h.resting(cfg.readAEndpoint()));
+		assertTrue(h.usable(cfg.readBEndpoint()));
+		assertEquals(1, h.failureCount());
+		a.callError = 0;
+		h = new EthEndpointConfig.Health();
+		c = checked(h);
+		a.estimateError = REVERT;
+		a.errorData = "0x";
+		assertEquals(EthCrossCheck.SimStatus.WOULD_FAIL,
+				c.simulate(ME, DAI, BigInteger.ZERO, data).status);
+		assertTrue(h.usable(cfg.readAEndpoint()));
+		assertTrue(h.usable(cfg.readBEndpoint()));
+		assertEquals(0, h.failureCount());
+	}
+
+	private EthCrossCheck checked(EthEndpointConfig.Health h) {
+		EthCrossCheck c = EthCrossCheck.forPlan(cfg.readPlan(h), net, WALLET,
+				h);
+		assertNotNull(c);
+		c.chainIds();
+		return c;
 	}
 
 	@Test

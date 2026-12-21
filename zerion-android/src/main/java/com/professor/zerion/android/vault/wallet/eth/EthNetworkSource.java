@@ -1,6 +1,7 @@
 package com.professor.zerion.android.vault.wallet.eth;
 
 import com.professor.zerion.android.vault.wallet.btc.TorHttp;
+import com.professor.zerion.android.vault.wallet.btc.TorJsonClient;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
@@ -19,7 +20,7 @@ public final class EthNetworkSource implements EthChainSource {
 
 	static final int PLAN_ATTEMPTS = 3;
 	static final int MAX_REPLANS = 2;
-	static final long SMALL_BUDGET_MS = 25_000;
+	static final long SMALL_BUDGET_MS = 30_000;
 	static final long LARGE_BUDGET_MS = 60_000;
 	static final long SEND_BUDGET_MS = 60_000;
 	static final long SEND_CHECK_FRESH_MS = 120_000;
@@ -122,7 +123,7 @@ public final class EthNetworkSource implements EthChainSource {
 		this.reads = reads;
 		this.sends = sends;
 		this.feeGuard = feeGuard;
-		this.runner = runner;
+		this.runner = EthStop.carrying(runner);
 		this.later = later;
 		this.keptApart = keptApart;
 	}
@@ -226,9 +227,9 @@ public final class EthNetworkSource implements EthChainSource {
 					again.add(i);
 				}
 			}
-			if (replans >= MAX_REPLANS
-					|| r.health.failureCount() == before
-					|| r.health.now() >= deadline) {
+			if (replans >= MAX_REPLANS || r.health.now() >= deadline
+					|| (r.health.failureCount() == before
+					&& r.check.chainVerified())) {
 				break;
 			}
 			open = again;
@@ -449,6 +450,15 @@ public final class EthNetworkSource implements EthChainSource {
 
 	@Override
 	public Broadcast broadcast(byte[] signedTx) {
+		TorJsonClient.Stop outer = EthStop.enter(null);
+		try {
+			return broadcastNow(signedTx);
+		} finally {
+			EthStop.leave(outer);
+		}
+	}
+
+	private Broadcast broadcastNow(byte[] signedTx) {
 		EthEndpointConfig cfg = config.get();
 		EthEndpointConfig.Health h = health.get();
 		List<EthEndpoint> order = sendNodes(cfg, h);
@@ -507,8 +517,9 @@ public final class EthNetworkSource implements EthChainSource {
 			long before = r.health.failureCount();
 			T v = attempt.ask(r, r.check.within(deadline));
 			if (v != null) return v;
-			if (replans >= MAX_REPLANS || r.health.failureCount() == before
-					|| r.health.now() >= deadline) {
+			if (replans >= MAX_REPLANS || r.health.now() >= deadline
+					|| (r.health.failureCount() == before
+					&& r.check.chainVerified())) {
 				throw fail(EthSourceException.Reason.UNREACHABLE);
 			}
 		}
@@ -522,7 +533,8 @@ public final class EthNetworkSource implements EthChainSource {
 				throw fail(EthSourceException.Reason.WRONG_CHAIN);
 			}
 			EthEndpointConfig.ReadPlan plan = cfg.readPlan(h);
-			if (!plan.complete()) {
+			if (!plan.complete() || (plan.ownNode
+					&& h.resting(plan.sources.get(0)))) {
 				throw fail(EthSourceException.Reason.UNREACHABLE);
 			}
 			EthCrossCheck check = crossCheck(plan, h);
@@ -548,9 +560,14 @@ public final class EthNetworkSource implements EthChainSource {
 			List<EthEndpoint> due = EthSourcePool.standbysDue(cfg, h, plan);
 			if (!due.isEmpty()) {
 				later.run(() -> {
-					for (EthEndpoint e : due) {
-						if (h.retired()) return;
-						h.check(reads, e);
+					TorJsonClient.Stop outer = EthStop.enter(null);
+					try {
+						for (EthEndpoint e : due) {
+							if (h.retired()) return;
+							h.check(reads, e);
+						}
+					} finally {
+						EthStop.leave(outer);
 					}
 				});
 			}
