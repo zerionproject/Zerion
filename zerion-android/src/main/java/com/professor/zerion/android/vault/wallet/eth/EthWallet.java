@@ -536,7 +536,9 @@ public final class EthWallet {
 		synchronized (state) {
 			firm = yields >= YIELDS_BEFORE_FIRM;
 		}
-		return new EthGiveWay(source, turn, firm, toCallers);
+		EthGiveWay way = new EthGiveWay(source, turn, firm, toCallers);
+		turn.hold(way);
+		return way;
 	}
 
 	private boolean yielded(EthGiveWay way) {

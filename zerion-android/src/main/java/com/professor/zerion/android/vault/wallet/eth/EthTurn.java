@@ -7,6 +7,10 @@ import javax.annotation.Nullable;
 @NotNullByDefault
 final class EthTurn {
 
+	interface Holder {
+		void someoneWaits(boolean user);
+	}
+
 	private enum Kind {
 		USER,
 		CALLER,
@@ -19,6 +23,8 @@ final class EthTurn {
 	private int depth;
 	private int users;
 	private int callers;
+	@Nullable
+	private Holder holder;
 	private volatile boolean userWaits;
 	private volatile boolean anyoneWaits;
 
@@ -42,6 +48,22 @@ final class EthTurn {
 		return anyoneWaits;
 	}
 
+	void hold(Holder h) {
+		synchronized (monitor) {
+			if (owner != Thread.currentThread()) {
+				throw new IllegalStateException("turn");
+			}
+			holder = h;
+			monitor.notifyAll();
+		}
+	}
+
+	boolean heldBy(Holder h) {
+		synchronized (monitor) {
+			return holder == h;
+		}
+	}
+
 	private boolean mustWait(Kind kind) {
 		if (owner != null) return true;
 		if (kind == Kind.BACKGROUND) return users + callers > 0;
@@ -58,27 +80,54 @@ final class EthTurn {
 	private void enter(Kind kind) {
 		Thread me = Thread.currentThread();
 		boolean interrupted = false;
-		synchronized (monitor) {
-			if (owner == me) {
-				depth++;
-				return;
-			}
-			count(kind, 1);
-			try {
-				while (mustWait(kind)) {
-					try {
-						monitor.wait();
-					} catch (InterruptedException e) {
-						interrupted = true;
+		boolean counted = false;
+		Holder told = null;
+		try {
+			while (true) {
+				Holder tell = null;
+				synchronized (monitor) {
+					if (owner == me) {
+						depth++;
+						return;
+					}
+					if (!counted) {
+						count(kind, 1);
+						counted = true;
+					}
+					while (mustWait(kind)) {
+						Holder h = kind == Kind.BACKGROUND ? null : holder;
+						if (h != null && h != told) {
+							tell = h;
+							break;
+						}
+						try {
+							monitor.wait();
+						} catch (InterruptedException e) {
+							interrupted = true;
+						}
+					}
+					if (tell == null) {
+						count(kind, -1);
+						counted = false;
+						owner = me;
+						depth = 1;
+						return;
 					}
 				}
-			} finally {
-				count(kind, -1);
+				told = tell;
+				try {
+					tell.someoneWaits(kind == Kind.USER);
+				} catch (RuntimeException ignored) {
+				}
 			}
-			owner = me;
-			depth = 1;
+		} finally {
+			if (counted) {
+				synchronized (monitor) {
+					count(kind, -1);
+				}
+			}
+			if (interrupted) me.interrupt();
 		}
-		if (interrupted) me.interrupt();
 	}
 
 	void exit() {
@@ -88,6 +137,7 @@ final class EthTurn {
 			}
 			if (--depth > 0) return;
 			owner = null;
+			holder = null;
 			monitor.notifyAll();
 		}
 	}
