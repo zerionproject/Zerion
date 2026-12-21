@@ -330,7 +330,7 @@ public class EthNodeScreenTest {
 			String text = a.getString(id);
 			String lower = text.toLowerCase(Locale.ROOT);
 			assertFalse(text.trim().isEmpty());
-			for (String banned : new String[] {"—", "–", "real",
+			for (String banned : new String[] {"\u2014", "\u2013", "real",
 					"actually", "simply", "server", "relay", "<", "&"}) {
 				assertFalse(text, lower.contains(banned));
 			}
