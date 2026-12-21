@@ -79,7 +79,7 @@ public class EthWalletScreensTest {
 		assertEquals(EnumSet.of(EthWalletException.Reason.CONFIRM_NO_CHECKSUM,
 				EthWalletException.Reason.CONFIRM_CONTRACT,
 				EthWalletException.Reason.LOOKALIKE), asks);
-		assertEquals(R.string.eth_error_sources, EthErrorText.messageFor(
+		assertEquals(R.string.eth_ux10_unreachable, EthErrorText.messageFor(
 				new EthWalletException(
 						EthWalletException.Reason.SOURCES_UNAVAILABLE)));
 		assertEquals(R.string.eth_error_wrong_password,
