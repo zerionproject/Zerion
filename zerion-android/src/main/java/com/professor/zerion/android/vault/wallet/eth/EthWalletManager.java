@@ -710,6 +710,18 @@ public final class EthWalletManager {
 		}
 	}
 
+	public boolean refreshNow(String walletId) {
+		synchronized (lock) {
+			if (!walletId.equals(polling) || listener == null) return false;
+			if (runningGeneration == pollGeneration) return true;
+			Cancellable t = pollTask;
+			if (t != null) t.cancel();
+			long gen = ++pollGeneration;
+			pollTask = scheduler.schedule(() -> pollOnce(gen), 0);
+			return true;
+		}
+	}
+
 	public EthSendPlan prepare(String walletId, EthWallet.SendRequest request,
 			String currency) throws EthWalletException {
 		EthSendPlan plan = wallet(walletId).prepare(request, freshRates(),
