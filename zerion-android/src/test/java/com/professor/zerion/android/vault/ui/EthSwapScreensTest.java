@@ -952,8 +952,9 @@ public class EthSwapScreensTest {
 		Asked asked = new Asked();
 		EthSwapScreens.Form f = form(a, asked);
 		View root = f.screen.root;
-		String known = "BSC.USDT-0X55D398326F99059FF775485246999027B3197955";
 		String twin = "BSC.USDT-0X1111111111111111111111111111111111111111";
+		String knownLine = "0x55d3\u20267955";
+		String twinLine = "0x1111\u20261111";
 		List<SwapAsset> list = new ArrayList<>(wideList());
 		list.add(SwapAsset.parse(twin));
 		f.offered(list);
@@ -978,9 +979,9 @@ public class EthSwapScreensTest {
 			assertEquals(View.VISIBLE, id.getVisibility());
 			assertNull(id.getEllipsize());
 			ids.add(id.getText().toString());
-			if (id.getText().toString().equals(twin)) twinRow = row;
+			if (id.getText().toString().equals(twinLine)) twinRow = row;
 		}
-		assertEquals(Arrays.asList(twin, known), ids);
+		assertEquals(Arrays.asList(twinLine, knownLine), ids);
 		assertNotNull(twinRow);
 		twinRow.performClick();
 		idle();
