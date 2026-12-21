@@ -30,7 +30,6 @@ public final class WalletTxIdText extends AppCompatTextView {
 		setTextIsSelectable(false);
 		setSingleLine(!next);
 		setEllipsize(next ? null : TextUtils.TruncateAt.MIDDLE);
-		if (next) setTextIsSelectable(true);
 		setOnClickListener(flip);
 		ViewCompat.replaceAccessibilityAction(this,
 				AccessibilityNodeInfoCompat.AccessibilityActionCompat

@@ -208,7 +208,7 @@ public class WalletTxIdTest {
 		value.performClick();
 		idle();
 		assertEquals(ETH_ID, value.getText().toString());
-		assertTrue(value.isTextSelectable());
+		assertFalse(value.isTextSelectable());
 		assertTrue(value.getMaxLines() > 1);
 		assertNull(value.getEllipsize());
 		assertEquals(View.TEXT_DIRECTION_LTR, value.getTextDirection());
@@ -223,7 +223,69 @@ public class WalletTxIdTest {
 		row.performClick();
 		idle();
 		assertEquals(ETH_ID, value.getText().toString());
+		assertFalse(value.isTextSelectable());
+		value.performClick();
+		idle();
+		assertEquals("0x4a5e1e…eda33b", value.getText().toString());
 		s.close();
+	}
+
+	@Test
+	public void anOpenedIdOrAnAddressCanOnlyBeCopiedWithItsButton()
+			throws Exception {
+		FragmentActivity a = host();
+		WalletTxDetailScreen s = shown(a, ethSent(a), new Probe());
+		TextView value = valueOf(idRow(s, 0));
+		value.performClick();
+		idle();
+		assertEquals(ETH_ID, value.getText().toString());
+		assertFalse(value.isTextSelectable());
+		assertFalse(value.hasSelection());
+		assertFalse(value.performLongClick());
+		idle();
+		assertFalse(value.hasSelection());
+		for (int box : new int[] {R.id.wtx_details_rows,
+				R.id.wtx_more_rows}) {
+			LinearLayout rows = s.dialog.findViewById(box);
+			for (int i = 0; i < rows.getChildCount(); i++) {
+				TextView shown = rows.getChildAt(i).findViewById(
+						R.id.wtx_row_value);
+				if (shown != null) assertFalse(shown.isTextSelectable());
+			}
+		}
+		s.close();
+		for (int layout : new int[] {R.layout.wtx_row_address,
+				R.layout.wtx_row_copy}) {
+			View row = android.view.LayoutInflater.from(a).inflate(layout,
+					null, false);
+			TextView shown = row.findViewById(R.id.wtx_row_value);
+			shown.setText(ETH_ID);
+			assertFalse(shown.isTextSelectable());
+			shown.performClick();
+			idle();
+			assertFalse(shown.isTextSelectable());
+		}
+		String rows = new String(java.nio.file.Files.readAllBytes(
+				new java.io.File("src/main/java/com/professor/zerion/android/"
+						+ "vault/ui/WalletTxRows.java").toPath()),
+				java.nio.charset.StandardCharsets.UTF_8);
+		assertFalse(rows.contains("setTextIsSelectable(true)"));
+		assertTrue(rows.contains("SecureClipboard.copy(ctx, clipLabel,"
+				+ " copied);"));
+		String text = new String(java.nio.file.Files.readAllBytes(
+				new java.io.File("src/main/java/com/professor/zerion/android/"
+						+ "vault/ui/WalletTxIdText.java").toPath()),
+				java.nio.charset.StandardCharsets.UTF_8);
+		assertFalse(text.contains("setTextIsSelectable(true)"));
+		java.io.File[] layouts = new java.io.File("src/main/res/layout")
+				.listFiles((dir, name) -> name.startsWith("wtx_"));
+		assertTrue(layouts != null && layouts.length > 0);
+		for (java.io.File f : layouts) {
+			assertFalse(f.getName(), new String(
+					java.nio.file.Files.readAllBytes(f.toPath()),
+					java.nio.charset.StandardCharsets.UTF_8)
+					.contains("textIsSelectable=\"true\""));
+		}
 	}
 
 	@Test
@@ -369,7 +431,7 @@ public class WalletTxIdTest {
 		idle();
 		assertNull(id.getEllipsize());
 		assertTrue(id.getMaxLines() > 1);
-		assertTrue(id.isTextSelectable());
+		assertFalse(id.isTextSelectable());
 		assertEquals(ETH_ID, id.getText().toString());
 		id.performClick();
 		idle();
