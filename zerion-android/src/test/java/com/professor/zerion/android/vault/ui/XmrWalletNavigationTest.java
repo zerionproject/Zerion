@@ -960,9 +960,8 @@ public class XmrWalletNavigationTest {
 			throws Exception {
 		openWithPassword();
 		XmrWalletDetailFragment screen = detail();
-		setField(screen, "sendRates",
-				new com.professor.zerion.android.vault.wallet.xmr.XmrPrice
-						.Rates(150.0, 140.0));
+		price(screen, new com.professor.zerion.android.vault.wallet.xmr
+				.XmrPrice.Rates(150.0, 140.0), System.currentTimeMillis());
 		XmrSendUiState.Review review = new XmrSendUiState.Review(
 				2_500_000_000_000L, XmrScreenKit.DESTINATION,
 				com.professor.zerion.android.vault.wallet.xmr.MoneroEngine
@@ -994,6 +993,46 @@ public class XmrWalletNavigationTest {
 				((TextView) line).getText().toString());
 		assertEquals(rows.indexOfChild(rows.findViewWithTag(
 				WalletTxRows.ROW_AMOUNT)) + 1, rows.indexOfChild(line));
+	}
+
+	private void price(XmrWalletDetailFragment screen,
+			com.professor.zerion.android.vault.wallet.xmr.XmrPrice.Rates r,
+			long at) throws Exception {
+		setField(screen, "sendRates", r);
+		setField(manager, "priceAge", com.professor.zerion.android.vault
+				.wallet.PriceAge.of(r, at));
+	}
+
+	@Test
+	public void aSendWithAnOldPriceShowsNoCurrencyLine() throws Exception {
+		openWithPassword();
+		XmrWalletDetailFragment screen = detail();
+		com.professor.zerion.android.vault.wallet.xmr.XmrPrice.Rates old =
+				new com.professor.zerion.android.vault.wallet.xmr.XmrPrice
+						.Rates(150.0, 140.0);
+		price(screen, old, System.currentTimeMillis() - 21L * 60L * 1000L);
+		XmrSendUiState.Review review = new XmrSendUiState.Review(
+				2_500_000_000_000L, XmrScreenKit.DESTINATION,
+				com.professor.zerion.android.vault.wallet.xmr.MoneroEngine
+						.AddressKind.STANDARD, 1_000_000L,
+				2_500_001_000_000L, 1, "");
+		setField(screen, "lastReview", review);
+		VaultViewModelRig.invoke(screen, "showReviewDialog",
+				new Class<?>[] {XmrSendUiState.Review.class}, review);
+		WalletScreensRig.settle();
+		assertEquals(View.GONE, sendScreen().findViewById(
+				R.id.xr_review_amount_about).getVisibility());
+		VaultViewModelRig.invoke(screen, "showSendResult",
+				new Class<?>[] {WalletTxSentScreen.Kind.class, String.class,
+						String.class, String.class, java.util.List.class,
+						Runnable.class, String.class, Runnable.class},
+				WalletTxSentScreen.Kind.SENT, "Sent", "2.5 XMR", "",
+				null, (Runnable) () -> {
+				}, null, null);
+		WalletScreensRig.settle();
+		ViewGroup rows = sendScreen().findViewById(R.id.wtx_sent_rows);
+		assertNotNull(rows.findViewWithTag(WalletTxRows.ROW_AMOUNT));
+		assertNull(rows.findViewWithTag(WalletTxRows.ROW_ABOUT));
 	}
 
 	@Test

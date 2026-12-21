@@ -401,6 +401,15 @@ public class VaultViewModel extends AndroidViewModel {
 	private static final long PRICE_TTL_MS = 15L * 60L * 1000L;
 	private final MutableLiveData<Boolean> priceStale =
 			new MutableLiveData<>(false);
+	private final Object priceLock = new Object();
+	private volatile com.professor.zerion.android.vault.wallet.PriceAge
+			priceAge = com.professor.zerion.android.vault.wallet.PriceAge
+			.none();
+
+	public long priceAt(@Nullable com.professor.zerion.android.vault.wallet
+			.btc.BtcPrice.Rates shown) {
+		return priceAge.at(shown);
+	}
 
 	public LiveData<Boolean> getPriceStale() {
 		return priceStale;
@@ -459,8 +468,12 @@ public class VaultViewModel extends AndroidViewModel {
 						&& walletSettings.showFiat();
 				if (usable) {
 					walletSettings.saveRates(r);
-					priceStale.postValue(false);
-					btcRates.postValue(r);
+					synchronized (priceLock) {
+						priceAge = com.professor.zerion.android.vault.wallet
+								.PriceAge.of(r, System.currentTimeMillis());
+						priceStale.postValue(false);
+						btcRates.postValue(r);
+					}
 				}
 			} catch (Throwable e) {
 			}
@@ -486,8 +499,12 @@ public class VaultViewModel extends AndroidViewModel {
 						boolean stale = com.professor.zerion.android.vault
 								.wallet.btc.FiatDisplay.isStale(at,
 										System.currentTimeMillis(), PRICE_TTL_MS);
-						priceStale.postValue(stale);
-						btcRates.postValue(r);
+						synchronized (priceLock) {
+							priceAge = com.professor.zerion.android.vault
+									.wallet.PriceAge.of(r, at);
+							priceStale.postValue(stale);
+							btcRates.postValue(r);
+						}
 						return;
 					}
 				}

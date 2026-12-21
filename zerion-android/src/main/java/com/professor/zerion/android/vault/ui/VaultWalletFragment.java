@@ -82,6 +82,8 @@ public class VaultWalletFragment extends BaseFragment {
 					.DEFAULT_CURRENCY;
 	private boolean fiatShown = true;
 	private boolean priceStale;
+	@Nullable
+	private BtcSendAmount sendAmount;
 	private boolean spEnabled;
 	private String displayUnit = "BTC";
 	@Nullable
@@ -524,6 +526,7 @@ public class VaultWalletFragment extends BaseFragment {
 			if (r != null && fiatShown) {
 				rates = r;
 				renderBalance();
+				if (sendAmount != null) sendAmount.refresh();
 			}
 		});
 		viewModel.getWalletCurrency().observe(getViewLifecycleOwner(), cur -> {
@@ -1138,7 +1141,7 @@ public class VaultWalletFragment extends BaseFragment {
 					@Override
 					public com.professor.zerion.android.vault.wallet.btc.BtcPrice
 							.Rates rates() {
-						return rates;
+						return sendRates();
 					}
 
 					@Override
@@ -1178,6 +1181,8 @@ public class VaultWalletFragment extends BaseFragment {
 			pendingScanAmount = null;
 		}
 		amountRow.refresh();
+		sendAmount = amountRow;
+		if (fiatShown && sendRates() == null) viewModel.loadPrice();
 		final java.util.Set<String> coinsChosen = manual != null ? manual
 				: prior != null ? prior.manual : null;
 
@@ -1221,6 +1226,7 @@ public class VaultWalletFragment extends BaseFragment {
 			double rate = feeOptions != null
 					&& feeChoice < feeOptions.length
 					? feeOptions[feeChoice] : feeRate;
+			amountRow.refresh();
 			SendRequest req = request(to, text(amount), amountRow, feeChoice,
 					rate, coinsChosen);
 			if (req == null) {
@@ -1317,6 +1323,7 @@ public class VaultWalletFragment extends BaseFragment {
 		reviewAboutFor = null;
 		lastRequest = null;
 		reviewRetry = false;
+		sendAmount = null;
 		android.app.Dialog old = sendDialog;
 		sendDialog = null;
 		if (old != null) {
@@ -1466,7 +1473,15 @@ public class VaultWalletFragment extends BaseFragment {
 
 	@Nullable
 	private String fiatAbout(long sat) {
-		return fiatAbout(fiatShown, sat, fiatCurrency, rates);
+		return fiatAbout(fiatShown, sat, fiatCurrency, sendRates());
+	}
+
+	@Nullable
+	private com.professor.zerion.android.vault.wallet.btc.BtcPrice.Rates
+			sendRates() {
+		return com.professor.zerion.android.vault.wallet.PriceAge.forSend(
+				fiatShown, rates, viewModel.priceAt(rates),
+				System.currentTimeMillis());
 	}
 
 	@Nullable

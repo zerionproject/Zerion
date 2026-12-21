@@ -191,6 +191,11 @@ final class BtcSendAmount {
 
 	void refresh() {
 		boolean canSwitch = canSwitch();
+		if (!canSwitch && unit != BtcAmountText.UNIT_BTC) {
+			unit = BtcAmountText.UNIT_BTC;
+			sweep = false;
+			setQuietly("");
+		}
 		String name = BtcAmountText.unitName(unit);
 		row.toggle(canSwitch, name, BtcAmountText.unitName(
 				BtcAmountText.nextUnit(unit, source.currency())));
