@@ -301,6 +301,8 @@ public class ThorUsdcSwapTest {
 						100)));
 		assertEquals(0, kit.requests());
 		kit.hidden.clear();
+		assertNotNull(kit.service.quote(usdcToEth(kit)));
+		kit.moveOn();
 		kit.rig.hide(EnumSet.of(WalletBalanceCache.Asset.USDC));
 		refused(EthWalletException.Reason.TOKEN_UNAVAILABLE,
 				() -> kit.service.quote(usdcToEth(kit)));
