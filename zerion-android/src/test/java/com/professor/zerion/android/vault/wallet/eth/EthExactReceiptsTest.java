@@ -865,6 +865,32 @@ public class EthExactReceiptsTest {
 	}
 
 	@Test
+	public void aStoredWindowWiderThanTheCapIsRefusedWhenRead()
+			throws Exception {
+		String head = "ZETHH1\n"
+				+ "S,500,990,988,5,0\n";
+		String tail = "L,ETH,1003,7,1700\n";
+		long cap = EthReceipts.MAX_WINDOW_BLOCKS;
+		EthHistory atCap = EthHistory.parse(head + "W,1000," + (1000 + cap)
+				+ ",5,7,0\n" + tail);
+		assertEquals(1, atCap.windows().size());
+		assertEquals(n(1000 + cap), atCap.windows().get(0).to);
+		String[] wide = {
+				"W,1000," + (1001 + cap) + ",5,7,0\n",
+				"W,1000,900000000,5,7,0\n",
+				"W,0,99999999999999999999999999999999999999,5,7,0\n"
+		};
+		for (String line : wide) {
+			try {
+				EthHistory.parse(head + line + tail);
+				fail();
+			} catch (EthDecodeException expected) {
+				assertNotNull(expected);
+			}
+		}
+	}
+
+	@Test
 	public void malformedExactRowsAndWindowsAreRefused() {
 		Runnable[] bad = {
 				() -> new EthHistory.Entry(EthHistory.Kind.NATIVE_IN, ETHER,
@@ -883,6 +909,8 @@ public class EthExactReceiptsTest {
 				() -> new EthHistory.Window(n(5), n(5), n(1), n(2), 0),
 				() -> new EthHistory.Window(n(5), n(6), n(1), n(2),
 						EthHistory.MAX_WINDOW_TRIES + 1),
+				() -> new EthHistory.Window(n(5),
+						n(6 + EthReceipts.MAX_WINDOW_BLOCKS), n(1), n(2), 0),
 				() -> EthHistory.empty().withWindows(Arrays.asList(
 						new EthHistory.Window(n(5), n(9), n(1), n(2), 0),
 						new EthHistory.Window(n(8), n(12), n(2), n(3), 0)))
