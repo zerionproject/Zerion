@@ -188,6 +188,13 @@ final class EthSwapHistory {
 				? R.string.eth_swap_stage_paid_out : label(status(r.stage));
 	}
 
+	@Nullable
+	static String paidWithRefund(SwapJournal.Record r) {
+		BigInteger paid = r.stage == SwapJournal.Stage.REFUNDED
+				? r.paidOut : null;
+		return paid == null ? null : EthSwapScreens.amount(r.to, paid);
+	}
+
 	static boolean expects(Status status) {
 		return status != Status.FAILED && status != Status.REFUNDED;
 	}
@@ -360,7 +367,10 @@ final class EthSwapHistory {
 			LinearLayout rows = content.findViewById(R.id.wtx_details_rows);
 			rows.removeAllViews();
 			asset(themed, rows, R.string.eth_sw9_paid, row.from, row.paid);
-			asset(themed, rows, row.receivedLabel(), row.to, row.received);
+			String part = paidWithRefund(r);
+			asset(themed, rows, part == null ? row.receivedLabel()
+					: R.string.eth_sw9_paid_out, row.to,
+					part == null ? row.received : part);
 			value(themed, rows, R.string.eth_sw9_stage,
 					ctx.getString(EthSwapScreens.stageLabel(r)));
 			value(themed, rows, R.string.wallet_xmr_tx_date, date(ctx, row.at));

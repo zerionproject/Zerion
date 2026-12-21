@@ -155,7 +155,7 @@ public class ThorPartsTest {
 						"987654321", "000000000").getBytes(
 						StandardCharsets.ISO_8859_1),
 				new String(raw, StandardCharsets.ISO_8859_1).replace(
-						"\tCOMPLETED", "\bREFUNDED").getBytes(
+						"\tCOMPLETED", "\bSWAPPING").getBytes(
 						StandardCharsets.ISO_8859_1)}) {
 			try {
 				SwapJournal.fromBytes(bad);
@@ -163,6 +163,60 @@ public class ThorPartsTest {
 			} catch (IOException expected) {
 				assertNotNull(expected);
 			}
+		}
+	}
+
+	@Test
+	public void aRefundKeepsAPaidOutAmountAndEveryOpenStageDropsIt()
+			throws Exception {
+		BigInteger given = new BigInteger("123456");
+		SwapJournal.Record back = record("r", SwapJournal.Stage.REFUNDED);
+		assertNull(back.paidOut);
+		byte[] plain = SwapJournal.empty().put(back).toBytes();
+		assertEquals(SwapJournal.FORMAT, plain[0]);
+		SwapJournal.Record bare = SwapJournal.fromBytes(plain).find("r");
+		assertNull(bare.paidOut);
+		assertEquals(SwapJournal.Stage.REFUNDED, bare.stage);
+		assertArrayEquals(plain, SwapJournal.fromBytes(plain).toBytes());
+
+		SwapJournal.Record part = back.with(SwapJournal.Stage.REFUNDED,
+				back.depositHashes, "EF", given);
+		assertEquals(given, part.paidOut);
+		byte[] raw = SwapJournal.empty().put(record("a",
+				SwapJournal.Stage.SENT)).put(part).toBytes();
+		assertEquals(SwapJournal.FORMAT_PAID_OUT, raw[0]);
+		SwapJournal read = SwapJournal.fromBytes(raw);
+		SwapJournal.Record r = read.find("r");
+		assertEquals(given, r.paidOut);
+		assertEquals(SwapJournal.Stage.REFUNDED, r.stage);
+		assertEquals("EF", r.outHash);
+		assertEquals(BigInteger.ONE, r.expectedOut);
+		assertNull(read.find("a").paidOut);
+		assertArrayEquals(raw, read.toBytes());
+
+		assertEquals(given, r.with(SwapJournal.Stage.REFUNDED,
+				r.depositHashes, "EF").paidOut);
+		assertNull(r.with(SwapJournal.Stage.COMPLETED, r.depositHashes,
+				"EF").paidOut);
+		assertNull(back.with(SwapJournal.Stage.REFUNDED, back.depositHashes,
+				"EF", BigInteger.ZERO).paidOut);
+		assertNull(back.with(SwapJournal.Stage.REFUNDED, back.depositHashes,
+				"EF", BigInteger.ONE.negate()).paidOut);
+		for (SwapJournal.Stage stage : SwapJournal.Stage.values()) {
+			boolean keeps = stage == SwapJournal.Stage.COMPLETED
+					|| stage == SwapJournal.Stage.REFUNDED;
+			assertEquals(stage.name(), keeps,
+					SwapJournal.keepsPaidOut(stage));
+			assertEquals(stage.name(), keeps ? given : null,
+					back.with(stage, back.depositHashes, "", given).paidOut);
+		}
+		byte[] zero = new String(raw, StandardCharsets.ISO_8859_1).replace(
+				"123456", "000000").getBytes(StandardCharsets.ISO_8859_1);
+		try {
+			SwapJournal.fromBytes(zero);
+			fail("an amount of zero was accepted");
+		} catch (IOException expected) {
+			assertNotNull(expected);
 		}
 	}
 

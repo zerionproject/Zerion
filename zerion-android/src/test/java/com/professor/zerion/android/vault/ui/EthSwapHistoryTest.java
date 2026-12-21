@@ -581,6 +581,58 @@ public class EthSwapHistoryTest {
 	}
 
 	@Test
+	public void aRefundThatPaidOutAPartShowsThatAmountInItsDetail() {
+		FragmentActivity a = host();
+		Asked asked = new Asked();
+		SwapJournal.Record bare = own(SwapJournal.Stage.REFUNDED);
+		SwapJournal.Record part = bare.with(SwapJournal.Stage.REFUNDED,
+				bare.depositHashes, "BEEF", new BigInteger("29712345"));
+		assertEquals("29.712345 USDT", EthSwapHistory.paidWithRefund(part));
+		assertNull(EthSwapHistory.paidWithRefund(bare));
+		SwapJournal.Record done = own(SwapJournal.Stage.COMPLETED);
+		assertNull(EthSwapHistory.paidWithRefund(done.with(
+				SwapJournal.Stage.COMPLETED, done.depositHashes, "EF",
+				new BigInteger("297123456"))));
+		EthSwapHistory.Row row = EthSwapHistory.row(part);
+		assertNull(row.received);
+		assertFalse(row.paidOut);
+		assertEquals(EthSwapHistory.Status.REFUNDED, row.status);
+
+		EthSwapHistory.Screen screen = EthSwapHistory.open(a,
+				Collections.singletonList(part), asked);
+		screen.dialog.show();
+		idle();
+		ViewGroup rows = screen.screen.root.findViewById(
+				R.id.eth_sw9_history_rows);
+		assertEquals(View.GONE, rows.getChildAt(0).findViewById(
+				R.id.eth_sw9_row_received).getVisibility());
+		rows.getChildAt(0).performClick();
+		idle();
+		View content = asked.tracked.get(0).findViewById(
+				R.id.vt_frame_content);
+		String text = allText(content);
+		assertTrue(text, text.contains(a.getString(R.string.eth_sw9_paid_out)
+				+ "\nUSDT\n"));
+		assertTrue(text, text.contains("\n29.712345 USDT\n"));
+		assertFalse(text, text.contains(a.getString(R.string.eth_sw9_wanted)));
+		assertFalse(text, text.contains(EthSwapScreens.ABOUT));
+		assertTrue(text, text.contains(a.getString(R.string.eth_sw9_stage)
+				+ "\n" + a.getString(R.string.eth_swap_stage_refunded)
+				+ "\n"));
+		assertTrue(text, text.contains("\n" + a.getString(
+				R.string.wallet_tx_id_label) + "\nBEEF\n"));
+
+		screen.show(Collections.singletonList(bare));
+		String plain = allText(content);
+		assertTrue(plain, plain.contains(a.getString(R.string.eth_sw9_wanted)
+				+ "\nUSDT\n"));
+		assertFalse(plain, plain.contains(a.getString(
+				R.string.eth_sw9_paid_out)));
+		assertFalse(plain, plain.contains("29.712345"));
+		screen.close();
+	}
+
+	@Test
 	public void aRefundIsShownUnderTheNeutralTransactionLabel() {
 		FragmentActivity a = host();
 		Asked asked = new Asked();
