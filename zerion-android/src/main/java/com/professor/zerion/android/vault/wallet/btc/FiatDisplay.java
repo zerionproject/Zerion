@@ -21,7 +21,7 @@ public final class FiatDisplay {
 		return rates != null && rates.get(currency) > 0;
 	}
 
-	public static String line(long sat, String currency, String symbol,
+	public static String line(long sat, String currency,
 			@Nullable BtcPrice.Rates rates) {
 		if (sat < 0 || !hasPrice(rates, currency)) {
 			return FiatText.unknown(currency);

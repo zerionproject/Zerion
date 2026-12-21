@@ -1484,7 +1484,7 @@ public class VaultWalletFragment extends BaseFragment {
 			return null;
 		}
 		return com.professor.zerion.android.vault.wallet.btc.FiatDisplay
-				.line(sat, currency, BtcAmountText.symbolFor(currency), known);
+				.line(sat, currency, known);
 	}
 
 	static void showAbout(View review, @Nullable String about) {
@@ -3181,8 +3181,7 @@ public class VaultWalletFragment extends BaseFragment {
 		}
 		showFiatLine(balanceFiat, fiatShown,
 				com.professor.zerion.android.vault.wallet.btc.FiatDisplay
-						.line(s, fiatCurrency, symbolFor(fiatCurrency),
-								rates));
+						.line(s, fiatCurrency, rates));
 		updateSyncStatus();
 	}
 
@@ -3244,10 +3243,6 @@ public class VaultWalletFragment extends BaseFragment {
 
 	private double fiatPrice() {
 		return rates == null ? 0 : rates.get(fiatCurrency);
-	}
-
-	private String symbolFor(String cur) {
-		return BtcAmountText.symbolFor(cur);
 	}
 
 	private String formatBtc(long sat) {

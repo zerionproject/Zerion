@@ -1,6 +1,7 @@
 package com.professor.zerion.android.vault.ui;
 
 import com.professor.zerion.android.security.TestAndroidKeyStore;
+import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
 import com.professor.zerion.android.vault.wallet.btc.BtcPrice;
 
 import org.junit.Test;
@@ -58,7 +59,7 @@ public class VaultWalletAmountTest {
 	}
 
 	private String symbol(String cur) throws Exception {
-		return (String) call("symbolFor", new Class<?>[] {String.class}, cur);
+		return BtcAmountText.symbolFor(cur);
 	}
 
 	private String unit(int u) throws Exception {
