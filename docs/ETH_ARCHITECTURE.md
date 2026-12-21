@@ -1056,10 +1056,10 @@ different operators.
   on BNB Smart Chain, TRC-20 on Tron (`SwapChain.tokenStandard`). Native
   coins and tokens on other networks carry the network tag only. Screen
   readers hear "USDT on Ethereum, ERC-20". A token the app holds no wallet
-  for also shows its full pool identifier with the contract on the form and
-  in the review, because two pools can share symbol and network; for DAI,
-  USDT and USDC on Ethereum the identifier is on the details screen of the
-  review. A picker row shows only the contract of such a token, in a short
+  for also shows its contract, because two pools can share symbol and
+  network: in a picker row, on the receive card of the form and in the
+  review. The full pool identifier of every token is on the details screen
+  of the review. The contract is shown in a short
   form on one muted line (`EthSwapNames.contractLine`): lower case with
   `0x` for a contract on an Ethereum-style network, the first 6 and the
   last 4 characters around an ellipsis (`0x7fc6…dae9`), always left to
@@ -1068,7 +1068,8 @@ different operators.
   would give the same short form, each of them shows its whole contract
   instead, also while the filter hides the other one. A token whose
   contract looks like that of DAI, USDT or USDC at both ends always shows
-  its whole contract.
+  its whole contract. The form and the review compare with the list the
+  open form offers (`Form.listed`).
   The spoken name of a row and the search are unchanged: a typed contract
   or pool name still finds the row.
 - **Address checks** (`SwapAddress.check`). Run locally before any network
@@ -1572,9 +1573,12 @@ both formats are read. Format 3 is format 2 with one more text field at the
 end of every record, the amount paid out (digits, or empty when unknown). A
 journal is written in format 3 only while at least one of its records holds
 such an amount; without one its bytes are those of format 1 or 2 as before.
-All three formats are read, a paid-out amount on a record that is not
-`COMPLETED` is refused as unreadable, and a build without format 3 cannot
-read a journal that holds one. **USDC in the journal.** The asset paid is
+All three formats are read, a paid-out amount on a record that is neither
+`COMPLETED` nor `REFUNDED` is refused as unreadable, and a build without
+format 3 cannot read a journal that holds one. A refunded record may hold
+an amount since the part paid before a refund is stored (below); format 3
+was not in any released build before that, and a format 3 journal without
+such a record reads as before. **USDC in the journal.** The asset paid is
 stored by its name, so a record that pays USDC is written with the name
 `USDC`; format 1 also stores the asset received by name. Formats 2 and 3
 store the asset received by its pool name, and a build from before USDC was
@@ -1615,7 +1619,7 @@ payout is listed, it stays `OUTBOUND`. The payout transaction ID is stored
 only when exactly one entry matches, and an ID of zeros, as a payout in RUNE
 can carry, is never stored or shown: the history then has no payout ID line.
 A refund (a `REFUND:` memo or a planned refund) is `REFUNDED` as before; it
-stores the ID of the refund transaction and no payout, and the history shows
+stores the ID of the refund transaction, never a payout ID, and the history shows
 that ID under the plain label "Transaction ID" (`EthSwapHistory.outIdLabel`),
 not under the payout label. **Paid-out amount**
 (`ThorSwapService.paidOut`). When a status check moves a swap to `COMPLETED`,
@@ -1624,7 +1628,20 @@ as described above and both nodes give the same amount for it. The amount
 must also lie between half and twice the amount expected, as a guard against
 a wrong unit. If any of this fails, for example when two entries match,
 nothing is stored and the swap is still `COMPLETED`. A payout of another
-asset or to another address is never stored, and a refund stores nothing.
+asset or to another address is never stored. **A part paid out before a
+refund.** A swap can pay out a part and refund the rest; its status then
+holds an `OUT:` entry next to the `REFUND:` entry and the swap is
+`REFUNDED`. When a status check moves a swap to `REFUNDED` and exactly one
+entry that is not a refund matches the asset and the recipient address as
+described above, with the same amount on both nodes, that amount is stored
+with the record. The stage stays `REFUNDED` and the stored ID stays the ID
+of the refund. The amount may be at most twice the amount expected; the
+lower limit of half the expected amount does not apply here, because a part
+is below the expected amount by nature. A refund with no such entry, with
+two of them, with nodes that differ, or with a refund entry in the wanted
+asset to the recipient stores no amount. This was built from the documented
+shape of the status answer and tested against that shape; it has not been
+seen on the live network.
 The amount is kept in the unit of the expected amount. Only open swaps are checked, so a
 record is rewritten only when its own swap is refreshed, and a swap that
 completed before this was added keeps no paid-out amount. Swaps from Bitcoin are also updated from
@@ -1647,7 +1664,8 @@ wallet lists the records that pay from it, collected from the journals of the
 user's Ethereum wallets (`ThorSwapService.bitcoinRecords`); that needs the
 Ethereum wallets to be open, and the screen says so when they are not. The
 history adds no record of its own; the one thing stored for it is the paid-out
-amount of a completed swap (format 3 above).
+amount of a completed swap, or of the part paid before a refund (format 3
+above).
 
 Each row shows the asset paid and the asset to receive with their tags, the
 amount paid, the amount to receive, a status and the date. A completed swap
@@ -1655,7 +1673,10 @@ with a stored paid-out amount shows that amount without the sign for
 "about", and its detail labels it "Paid out": it is what the swap network
 reports as sent, not a reading of the receiving address. Every other swap
 shows the expected amount with the sign for "about"; a swap that was not
-sent or was refunded shows no amount to receive. The status groups the
+sent or was refunded shows no amount to receive. The detail of a refunded
+swap with a stored paid-out amount shows that amount under "Paid out" next
+to the stage "Refunded" (`EthSwapHistory.paidWithRefund`); its row in the
+list is unchanged. The status groups the
 stored stage and never says more than it:
 
 | Status | Stored stage |
@@ -1694,10 +1715,9 @@ not shown; the result screen asks for the history itself.
 - Status checks while the swap screen is open; status is read on Check status
   only.
 - The paid-out amount of swaps that completed before it was stored.
-- A swap that was partly paid out and partly refunded shows "Refunded" and
-  the refund ID only. The journal refuses a paid-out amount on a record that
-  is not `COMPLETED` when it reads format 3, so storing it needs a change of
-  what that format admits.
+- The status answer of a swap that was partly paid out and partly refunded
+  checked against the live network; the stored part is built from the
+  documented shape only.
 - The status answer of a refund and of a payout in RUNE checked against the
   live network. The shape of a completed swap was compared with three
   finished swaps there, one without and two with fee payouts; an answer in
