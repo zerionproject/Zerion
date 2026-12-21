@@ -103,6 +103,71 @@ public class EthSwapPreviewWiringTest {
 				"previewed.postValue(null);"));
 	}
 
+	private static String upTo(String text, String from, String to) {
+		int a = text.indexOf(from);
+		assertTrue(from, a >= 0);
+		int b = text.indexOf(to, a);
+		assertTrue(to, b > a);
+		return flat(text.substring(a, b));
+	}
+
+	@Test
+	public void anOpenSwapFormFollowsLaterBalancesAndOnlyAFreshPrice()
+			throws Exception {
+		String eth = read(UI, "EthWalletDetailFragment.java");
+		assertTrue(flat(eth).contains("if (s != null) s.balances(b); "
+				+ "EthSwapScreens.Form form = swapForm; "
+				+ "if (form != null && walletOpen()) { "
+				+ "form.balances(EthSwapScreens.held(spendable(b))); } });"));
+		String ethPrices = body(eth,
+				"static EthSwapScreens.Prices swapPrices(");
+		assertTrue(ethPrices.contains("EthPrice.Rates rates = f.rates;"));
+		assertFalse(ethPrices.contains("lastKnown"));
+		assertFalse(ethPrices.contains("ratesFor"));
+		String ethOpen = flat(body(eth, "private void openSwapForm("));
+		assertTrue(ethOpen.contains(
+				"EthSwapScreens.value(f.rates, f.currency, asset, atomic)"));
+		assertFalse(ethOpen.contains("lastKnown"));
+		assertFalse(ethOpen.contains("ratesFor"));
+		assertTrue(upTo(eth, "viewModel.getFiat().observe(", "});")
+				.contains("if (form != null) form.prices(swapPrices());"));
+
+		String btc = read(UI, "VaultWalletFragment.java");
+		assertTrue(upTo(btc, "viewModel.getBtcBalanceSat().observe(", "});")
+				.contains("if (swapping != null) { swapping.balances("
+						+ "EthSwapScreens.heldSat( "
+						+ "viewModel.swapAvailableSat())); }"));
+		String btcOpen = flat(body(btc, "private void openSwapForm("));
+		assertTrue(btcOpen.contains("screen.values((asset, sat) -> "
+				+ "EthSwapScreens.value(sendRates(), fiatCurrency, sat));"));
+		assertTrue(btcOpen.contains("screen.prices(swapPrices());"));
+		assertTrue(btcOpen.contains(
+				"if (fiatShown && sendRates() == null) viewModel.loadPrice();"));
+		assertFalse(btcOpen.contains("(rates,"));
+		assertFalse(btc.contains("fiatPrice("));
+		assertTrue(body(btc, "private EthSwapScreens.Prices swapPrices()")
+				.contains("EthSwapScreens.bitcoinPrices(sendRates(), "
+						+ "fiatCurrency);"));
+		assertTrue(body(btc, "sendRates() {").contains("PriceAge.forSend("));
+		assertTrue(body(btc, "private void refreshSwapPrices()").contains(
+				"if (form != null) form.prices(swapPrices());"));
+		assertTrue(upTo(btc, "viewModel.getBtcRates().observe(", "});")
+				.contains("refreshSwapPrices();"));
+		assertTrue(upTo(btc, "viewModel.getWalletCurrency().observe(", "});")
+				.contains("refreshSwapPrices();"));
+		assertTrue(body(btc, "private void applyFiatShown(").contains(
+				"refreshSwapPrices();"));
+		assertTrue(flat(body(btc, "private void startPolling()")).contains(
+				"if (openWalletId != null) { refreshSwapPrices();"));
+
+		String scan = body(read(UI, "VaultViewModel.java"),
+				"private void scanOpenBtc(");
+		int noted = scan.indexOf("noteSwappable(w, r);");
+		assertTrue(noted > 0);
+		assertTrue(noted < scan.indexOf(
+				"btcBalanceSat.postValue(r.balanceSat);"));
+	}
+
 	@Test
 	public void theHistoryOpensFromBothWalletScreensAndClosesWithThem()
 			throws Exception {
@@ -111,8 +176,27 @@ public class EthSwapPreviewWiringTest {
 				"EthSwapHistory.open(requireContext(),"));
 		assertTrue(body(eth, "private void showSwapHistory(").contains(
 				"track(made.dialog).show();"));
-		assertTrue(body(eth, "private void showSwapHistory(").contains(
-				"if (walletOpen()) swapModel.refreshStatus(walletId);"));
+		String ethShow = flat(body(eth, "private void showSwapHistory("));
+		assertTrue(ethShow.contains("if (walletOpen()) { swapHistoryAsked.ask( "
+				+ "swapModel.refreshStatus(walletId)); }"));
+		assertTrue(ethShow.contains("if (swapHistory != made) return; "
+				+ "swapHistory = null; swapHistoryAsked.drop();"));
+		assertTrue(body(eth, "private void requestSwapHistory()").contains(
+				"swapHistoryAsked.ask(swapModel.loadRecords(walletId));"));
+		int ethTaken = eth.indexOf("swapModel.getRecords().observe(");
+		assertTrue(ethTaken > 0);
+		String ethTake = flat(eth.substring(ethTaken,
+				eth.indexOf("swapModel.getPreviewed().observe(", ethTaken)));
+		assertTrue(ethTake.contains("if (!swapHistoryAsked.takes(answer, "
+				+ "walletId, false, walletOpen())) { return; }"));
+		assertTrue(ethTake.contains(
+				"showError(EthSwapHistory.unreadText(answer.error, false));"));
+		int ethFailed = eth.indexOf("swapModel.getError().observe(");
+		assertTrue(ethFailed > 0);
+		assertFalse(eth.substring(ethFailed, eth.indexOf(
+				"swapModel.getSettings().observe(", ethFailed))
+				.contains("swapHistory"));
+		assertFalse(eth.contains("swapHistoryRequested"));
 		assertTrue(body(eth, "private void showSwapResult(").contains(
 				"this::requestSwapHistory"));
 		assertTrue(flat(eth).contains(".action(R.drawable.hm_ic_clock, "
@@ -122,14 +206,30 @@ public class EthSwapPreviewWiringTest {
 		String btc = read(UI, "VaultWalletFragment.java");
 		String ask = body(btc, "private void requestSwapHistory()");
 		assertTrue(ask.contains("id == null || !viewModel.walletSessionValid()"));
-		assertTrue(ask.contains("swapModel.loadBitcoinRecords(id);"));
-		String show = body(btc, "private void showSwapHistory(");
+		assertTrue(ask.contains(
+				"swapHistoryAsked.ask(swapModel.loadBitcoinRecords(id));"));
+		String show = flat(body(btc, "private void showSwapHistory("));
 		assertTrue(show.contains("EthSwapHistory.open(requireContext(),"));
-		assertTrue(show.contains("swapModel.refreshBitcoinStatus(id);"));
+		assertTrue(show.contains("swapHistoryAsked.ask( "
+				+ "swapModel.refreshBitcoinStatus(id));"));
+		assertTrue(show.contains("if (swapHistory != made) return; "
+				+ "swapHistory = null; swapHistoryAsked.drop();"));
 		assertTrue(show.contains("track(made.dialog).show();"));
 		String close = body(btc, "private void closeSwapScreens()");
-		assertTrue(close.contains("swapHistoryAsked = false;"));
+		assertTrue(close.contains("swapHistoryAsked.drop();"));
 		assertTrue(close.contains("if (h != null) h.close();"));
+		assertTrue(body(btc, "private void backToList()").contains(
+				"closeSwapScreens();"));
+		int btcTaken = btc.indexOf("swapModel.getRecords().observe(");
+		assertTrue(btcTaken > 0);
+		String btcTake = flat(btc.substring(btcTaken,
+				btc.indexOf("viewModel.getBtcSwapReview().observe(", btcTaken)));
+		assertTrue(btcTake.contains("if (!swapHistoryAsked.takes(answer, "
+				+ "openWalletId, true, isAdded() "
+				+ "&& viewModel.walletSessionValid())) { return; }"));
+		assertTrue(btcTake.contains("toast(getString("
+				+ "EthSwapHistory.unreadText(answer.error, true)));"));
+		assertFalse(btc.contains("swapModel.getError()"));
 		assertTrue(body(btc, "private void leaveSection()").contains(
 				"closeSwapScreens();"));
 		assertTrue(body(btc, "private void onSwapOutcome(").contains(

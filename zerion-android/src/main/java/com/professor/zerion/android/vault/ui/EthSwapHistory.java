@@ -86,7 +86,49 @@ final class EthSwapHistory {
 		}
 	}
 
+	static final class Asked {
+
+		private long request = EthSwapScreens.NO_REQUEST;
+
+		void ask(long next) {
+			request = next;
+		}
+
+		void drop() {
+			request = EthSwapScreens.NO_REQUEST;
+		}
+
+		boolean waiting() {
+			return request != EthSwapScreens.NO_REQUEST;
+		}
+
+		boolean takes(@Nullable EthSwapViewModel.Records answer,
+				@Nullable String walletId, boolean bitcoin, boolean open) {
+			if (answer == null || !open
+					|| request == EthSwapScreens.NO_REQUEST
+					|| answer.request != request || answer.bitcoin != bitcoin
+					|| !answer.walletId.equals(walletId)) {
+				return false;
+			}
+			request = EthSwapScreens.NO_REQUEST;
+			return true;
+		}
+	}
+
 	private EthSwapHistory() {
+	}
+
+	@StringRes
+	static int unreadText(@StringRes int error, boolean bitcoin) {
+		if (error == 0) return R.string.eth_error_generic;
+		return bitcoin && error == R.string.eth_error_session
+				? R.string.eth_sw9_history_needs_ethereum : error;
+	}
+
+	@StringRes
+	static int outIdLabel(SwapJournal.Record r) {
+		return r.stage == SwapJournal.Stage.REFUNDED
+				? R.string.wallet_tx_id_label : R.string.eth_sw9_payout_id;
 	}
 
 	static Status status(SwapJournal.Stage stage) {
@@ -334,9 +376,8 @@ final class EthSwapHistory {
 			}
 			String payout = ThorStatus.shown(r.outHash);
 			if (payout != null) {
-				copy(themed, rows, R.layout.wtx_row_copy,
-						R.string.eth_sw9_payout_id, payout,
-						R.string.xr_sent_copy_txid,
+				copy(themed, rows, R.layout.wtx_row_copy, outIdLabel(r),
+						payout, R.string.xr_sent_copy_txid,
 						R.string.wallet_tx_id_copied);
 			}
 			LinearLayout actions = content.findViewById(R.id.wtx_actions);

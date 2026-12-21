@@ -11,6 +11,7 @@ import com.professor.zerion.R;
 import com.professor.zerion.android.security.SecureDialogs;
 import com.professor.zerion.android.vault.wallet.FiatText;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
+import com.professor.zerion.android.vault.wallet.btc.BtcPrice;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthBalances;
 import com.professor.zerion.android.vault.wallet.swap.SwapAddressKit;
@@ -552,6 +553,8 @@ public class EthSwapPreviewScreenTest {
 		assertEquals("Choose a recipient", review.getText().toString());
 		f.payer.select(ThorAsset.DAI);
 		f.receiver.select(TO_USDT);
+		assertEquals("Enter an amount", review.getText().toString());
+		type(root, "5");
 		assertEquals(ready, review.getText().toString());
 		assertTrue(review.isEnabled());
 		f.payer.select(ThorAsset.ETH);
@@ -786,6 +789,53 @@ public class EthSwapPreviewScreenTest {
 				R.id.eth_swap_asset_id).getVisibility());
 		assertEquals(View.VISIBLE, rows.getChildAt(3).findViewById(
 				R.id.eth_swap_asset_id).getVisibility());
+		assertEquals("0x8335\u20262913",
+				text(rows.getChildAt(3), R.id.eth_swap_asset_id));
+		idle();
+		assertEquals(View.TEXT_DIRECTION_LTR, rows.getChildAt(3)
+				.findViewById(R.id.eth_swap_asset_id).getTextDirection());
+		assertEquals("USDC on Base",
+				rows.getChildAt(3).getContentDescription().toString());
+		EditText typed = picker.findViewById(R.id.eth_swap_filter);
+		typed.setText("0x833589fcd6");
+		assertEquals(Arrays.asList("Base", "USDC"), outline(rows));
+		typed.setText("base.usdc-0x8335");
+		assertEquals(Arrays.asList("Base", "USDC"), outline(rows));
+		List<SwapAsset> alike = new ArrayList<>(withUsdc);
+		alike.add(SwapAsset.parse(
+				"ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB49"));
+		alike.add(SwapAsset.parse(
+				"ETH.USDC-0XA0B800000000000000000000000000000000EB48"));
+		f.offered(alike);
+		typed.setText("ethereum");
+		assertEquals(Arrays.asList("Ethereum", "DAI", "USDT", "USDC",
+				"USDC", "USDC"), outline(rows));
+		assertEquals(View.GONE, rows.getChildAt(3).findViewById(
+				R.id.eth_swap_asset_id).getVisibility());
+		assertEquals("0xa0b800000000000000000000000000000000eb48",
+				text(rows.getChildAt(4), R.id.eth_swap_asset_id));
+		assertEquals("0xa0b8\u2026eb49",
+				text(rows.getChildAt(5), R.id.eth_swap_asset_id));
+		assertEquals("USDC on Ethereum, ERC-20",
+				rows.getChildAt(5).getContentDescription().toString());
+		typed.setText("0xa0b80000");
+		assertEquals(Arrays.asList("Ethereum", "USDC"), outline(rows));
+		assertEquals("0xa0b800000000000000000000000000000000eb48",
+				text(rows.getChildAt(1), R.id.eth_swap_asset_id));
+		List<SwapAsset> pair = new ArrayList<>(wideList());
+		pair.add(SwapAsset.parse(
+				"ETH.AAVE-0X7FC66500C84A76AD7E9C93437BFC5AC33E2DDAE9"));
+		pair.add(SwapAsset.parse(
+				"ETH.AAVE-0X7FC600000000000000000000000000000000DAE9"));
+		f.offered(pair);
+		typed.setText("0x7fc60000");
+		assertEquals(Arrays.asList("Ethereum", "AAVE"), outline(rows));
+		assertEquals("0x7fc600000000000000000000000000000000dae9",
+				text(rows.getChildAt(1), R.id.eth_swap_asset_id));
+		typed.setText("0x7fc66500");
+		assertEquals(Arrays.asList("Ethereum", "AAVE"), outline(rows));
+		assertEquals("0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+				text(rows.getChildAt(1), R.id.eth_swap_asset_id));
 		f.offered(wideList());
 		((EditText) picker.findViewById(R.id.eth_swap_filter)).setText("zzz");
 		assertEquals(0, rows.getChildCount());
@@ -1254,6 +1304,205 @@ public class EthSwapPreviewScreenTest {
 		assertEquals(ThorAsset.BTC, coins.payer.asset());
 		assertEquals(TO_USDT, coins.receiver.asset());
 		coins.dialog.dismiss();
+	}
+
+	@Test
+	public void aNewPriceUnderACurrencyAmountAsksAgainAndReadsTheButtonAgain() {
+		FragmentActivity a = host();
+		String ready = a.getString(R.string.eth_swf_review);
+		AskedEthereum asked = new AskedEthereum();
+		EthSwapScreens.Form f = form(a, asked,
+				balances("1000000000000000000", "5000000"));
+		View root = f.screen.root;
+		f.prices(prices("4000", "1"));
+		root.findViewById(R.id.amt_switch).performClick();
+		assertTrue(f.payer.fiatTyped());
+		type(root, "2000");
+		assertEquals(new BigInteger("500000000000000000"), f.payer.amount());
+		assertEquals(ready, f.review.getText().toString());
+		assertTrue(f.review.isEnabled());
+		pass(700L);
+		assertEquals(Collections.singletonList("ETH|500000000000000000|"
+				+ ThorAsset.USDT.pool()), asked.previews);
+
+		f.prices(prices("1000", "1"));
+		assertEquals("2000", f.payer.entered());
+		assertTrue(f.payer.fiatTyped());
+		assertEquals(new BigInteger("2000000000000000000"), f.payer.amount());
+		assertEquals("Not enough ETH", f.review.getText().toString());
+		assertFalse(f.review.isEnabled());
+		pass(700L);
+		assertEquals(Arrays.asList("ETH|500000000000000000|"
+				+ ThorAsset.USDT.pool(), "ETH|2000000000000000000|"
+				+ ThorAsset.USDT.pool()), asked.previews);
+
+		f.prices(prices("1000", "1"));
+		pass(700L);
+		assertEquals(2, asked.previews.size());
+
+		f.prices(prices("8000", "1"));
+		assertEquals(new BigInteger("250000000000000000"), f.payer.amount());
+		assertEquals(ready, f.review.getText().toString());
+		assertTrue(f.review.isEnabled());
+		pass(700L);
+		assertEquals("ETH|250000000000000000|" + ThorAsset.USDT.pool(),
+				asked.previews.get(2));
+
+		f.prices(null);
+		assertFalse(f.payer.fiatTyped());
+		assertEquals("", f.payer.entered());
+		assertEquals("Enter an amount", f.review.getText().toString());
+		assertFalse(f.review.isEnabled());
+		pass(60_000L);
+		assertEquals(3, asked.previews.size());
+		f.dialog.dismiss();
+	}
+
+	@Test
+	public void fundsThatArriveWhileTheFormIsOpenAreCounted() {
+		FragmentActivity a = host();
+		String ready = a.getString(R.string.eth_swf_review);
+		AskedEthereum asked = new AskedEthereum();
+		EthSwapScreens.Form f = form(a, asked,
+				balances("1000000000000000000", "5000000"));
+		View root = f.screen.root;
+		type(root, "2");
+		assertEquals("Not enough ETH", f.review.getText().toString());
+		assertFalse(f.review.isEnabled());
+		assertEquals(a.getString(R.string.eth_send_available,
+				EthSwapScreens.amount(ThorAsset.ETH,
+						new BigInteger("1000000000000000000"))),
+				text(root, R.id.amt_available));
+
+		f.balances(EthSwapScreens.held(
+				balances("3000000000000000000", "5000000")));
+		assertEquals("2", f.payer.entered());
+		assertEquals(ready, f.review.getText().toString());
+		assertTrue(f.review.isEnabled());
+		assertEquals(a.getString(R.string.eth_send_available,
+				EthSwapScreens.amount(ThorAsset.ETH,
+						new BigInteger("3000000000000000000"))),
+				text(root, R.id.amt_available));
+
+		f.balances(EthSwapScreens.held(
+				balances("1500000000000000000", "5000000")));
+		assertEquals("Not enough ETH", f.review.getText().toString());
+		assertFalse(f.review.isEnabled());
+
+		f.balances(EthSwapScreens.held(null));
+		assertEquals(ready, f.review.getText().toString());
+		assertEquals(a.getString(R.string.eth_amount_unknown, "ETH"),
+				text(root, R.id.amt_available));
+		f.dialog.dismiss();
+
+		AskedBitcoin bitcoin = new AskedBitcoin();
+		EthSwapScreens.Form b = bitcoinForm(a, bitcoin, 100_000L);
+		View broot = b.screen.root;
+		type(broot, "0.01");
+		assertEquals("Not enough BTC", text(broot, R.id.eth_swap_review));
+		assertFalse(b.review.isEnabled());
+		b.balances(EthSwapScreens.heldSat(1_000_000L));
+		assertEquals("Choose a recipient", text(broot, R.id.eth_swap_review));
+		b.balances(EthSwapScreens.heldSat(999_999L));
+		assertEquals("Not enough BTC", text(broot, R.id.eth_swap_review));
+		b.balances(EthSwapScreens.heldSat(null));
+		assertEquals("Choose a recipient", text(broot, R.id.eth_swap_review));
+		assertEquals(a.getString(R.string.eth_amount_unknown, "BTC"),
+				text(broot, R.id.amt_available));
+		b.dialog.dismiss();
+	}
+
+	@Test
+	public void anotherPayAssetStartsWithAnEmptyAmount() {
+		FragmentActivity a = host();
+		AskedEthereum asked = new AskedEthereum();
+		EthSwapScreens.Form f = form(a, asked,
+				balances("9000000000000000000", "9000000000"));
+		View root = f.screen.root;
+		f.receiver.select(SwapAsset.of(ThorAsset.DAI));
+		f.prices(prices("3000", "1"));
+		type(root, "2");
+		assertEquals(new BigInteger("2000000000000000000"), f.payer.amount());
+		pass(700L);
+		assertEquals(1, asked.previews.size());
+
+		f.payer.select(ThorAsset.USDT);
+		assertEquals(ThorAsset.USDT, f.payer.asset());
+		assertEquals("", f.payer.entered());
+		assertNull(f.payer.amount());
+		assertFalse(f.payer.fiatTyped());
+		assertEquals("Enter an amount", f.review.getText().toString());
+		assertEquals(EthSwapPreviewer.State.IDLE, f.previewState());
+		pass(60_000L);
+		assertEquals(1, asked.previews.size());
+
+		root.findViewById(R.id.amt_switch).performClick();
+		assertTrue(f.payer.fiatTyped());
+		type(root, "2");
+		assertEquals(new BigInteger("2000000"), f.payer.amount());
+
+		f.payer.select(ThorAsset.ETH);
+		assertEquals("", f.payer.entered());
+		assertNull(f.payer.amount());
+		assertTrue(f.payer.fiatTyped());
+		assertEquals("USD", text(root, R.id.eth_swap_amount_unit));
+		type(root, "3000");
+		assertEquals(new BigInteger("1000000000000000000"), f.payer.amount());
+
+		f.payer.select(ThorAsset.ETH);
+		assertEquals("3000", f.payer.entered());
+		assertTrue(f.payer.fiatTyped());
+		assertEquals(new BigInteger("1000000000000000000"), f.payer.amount());
+
+		f.payer.select(ThorAsset.DAI);
+		assertEquals("", f.payer.entered());
+		assertFalse(f.payer.fiatTyped());
+		assertFalse(shown(root, R.id.eth_swap_amount_unit));
+		type(root, "2");
+		assertEquals(new BigInteger("2000000000000000000"), f.payer.amount());
+		f.dialog.dismiss();
+	}
+
+	@Test
+	public void theBitcoinFormTakesOnlyAPriceItIsGiven() {
+		assertNull(EthSwapScreens.bitcoinPrices(null, "USD"));
+		BtcPrice.Rates rates = BtcPrice.Rates.fromJson(
+				"{\"EUR\":50000,\"USD\":60000}");
+		assertNull(EthSwapScreens.bitcoinPrices(rates, "GBP"));
+		EthSwapScreens.Prices p = EthSwapScreens.bitcoinPrices(rates, "USD");
+		assertNotNull(p);
+		assertEquals("USD", p.currency());
+		assertEquals(0, new BigDecimal("60000").compareTo(
+				p.price(ThorAsset.BTC)));
+		assertNull(p.price(ThorAsset.ETH));
+		assertNull(p.price(ThorAsset.USDT));
+
+		FragmentActivity a = host();
+		AskedBitcoin bitcoin = new AskedBitcoin();
+		EthSwapScreens.Form b = bitcoinForm(a, bitcoin, 100_000_000L);
+		View broot = b.screen.root;
+		BtcPrice.Rates[] fresh = {rates};
+		b.values((asset, sat) -> EthSwapScreens.value(fresh[0], "USD", sat));
+		b.prices(EthSwapScreens.bitcoinPrices(fresh[0], "USD"));
+		assertEquals(View.VISIBLE,
+				broot.findViewById(R.id.amt_switch).getVisibility());
+		broot.findViewById(R.id.amt_switch).performClick();
+		assertTrue(b.payer.fiatTyped());
+		type(broot, "6000");
+		assertEquals(new BigInteger("10000000"), b.payer.amount());
+
+		fresh[0] = null;
+		b.prices(EthSwapScreens.bitcoinPrices(fresh[0], "USD"));
+		assertFalse(b.payer.fiatTyped());
+		assertEquals("", b.payer.entered());
+		assertNull(b.payer.amount());
+		assertFalse(b.review.isEnabled());
+		assertFalse(broot.findViewById(R.id.amt_switch).getVisibility()
+				== View.VISIBLE);
+		type(broot, "0.1");
+		assertFalse(broot.findViewById(R.id.amt_other).getVisibility()
+				== View.VISIBLE && !text(broot, R.id.amt_other).isEmpty());
+		b.dialog.dismiss();
 	}
 
 	@Test

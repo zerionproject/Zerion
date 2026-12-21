@@ -525,4 +525,100 @@ public class EthSwapHistoryTest {
 		assertTrue(asked.tracked.get(1).isShowing());
 		screen.close();
 	}
+
+	private static EthSwapViewModel.Records answer(long request,
+			String walletId, boolean bitcoin) {
+		return new EthSwapViewModel.Records(request, walletId, bitcoin,
+				Collections.<SwapJournal.Record>emptyList(), 0);
+	}
+
+	@Test
+	public void aHistoryTakesOnlyTheAnswerToItsOwnLatestRequest() {
+		EthSwapHistory.Asked asked = new EthSwapHistory.Asked();
+		assertFalse(asked.waiting());
+		assertFalse(asked.takes(answer(4L, "b1", true), "b1", true, true));
+		assertFalse(asked.takes(null, "b1", true, true));
+
+		asked.ask(7L);
+		assertTrue(asked.waiting());
+		assertFalse(asked.takes(null, "b1", true, true));
+		assertFalse(asked.takes(answer(6L, "w1", false), "b1", true, true));
+		assertFalse(asked.takes(answer(6L, "b1", true), "b1", true, true));
+		assertFalse(asked.takes(answer(7L, "b1", true), "b1", true, false));
+		assertFalse(asked.takes(answer(7L, "b1", false), "b1", true, true));
+		assertFalse(asked.takes(answer(7L, "b1", true), "b1", false, true));
+		assertFalse(asked.takes(answer(7L, "b1", true), "b2", true, true));
+		assertFalse(asked.takes(answer(7L, "b1", true), null, true, true));
+		assertTrue(asked.waiting());
+		assertTrue(asked.takes(answer(7L, "b1", true), "b1", true, true));
+		assertFalse(asked.waiting());
+		assertFalse(asked.takes(answer(7L, "b1", true), "b1", true, true));
+
+		asked.ask(8L);
+		asked.ask(9L);
+		assertFalse(asked.takes(answer(8L, "b1", true), "b1", true, true));
+		assertTrue(asked.takes(answer(9L, "b1", true), "b1", true, true));
+
+		asked.ask(10L);
+		asked.drop();
+		assertFalse(asked.waiting());
+		assertFalse(asked.takes(answer(10L, "b1", true), "b1", true, true));
+
+		asked.ask(11L);
+		EthSwapViewModel.Records failed = new EthSwapViewModel.Records(11L,
+				"w1", false, null, R.string.eth_error_session);
+		assertTrue(asked.takes(failed, "w1", false, true));
+		assertEquals(R.string.eth_error_session,
+				EthSwapHistory.unreadText(failed.error, false));
+		assertEquals(R.string.eth_sw9_history_needs_ethereum,
+				EthSwapHistory.unreadText(failed.error, true));
+		assertEquals(R.string.eth_error_storage,
+				EthSwapHistory.unreadText(R.string.eth_error_storage, true));
+		assertEquals(R.string.eth_error_generic,
+				EthSwapHistory.unreadText(0, true));
+		assertEquals(R.string.eth_error_generic,
+				EthSwapHistory.unreadText(0, false));
+	}
+
+	@Test
+	public void aRefundIsShownUnderTheNeutralTransactionLabel() {
+		FragmentActivity a = host();
+		Asked asked = new Asked();
+		SwapJournal.Record open = outside(SwapJournal.Stage.OUTBOUND);
+		SwapJournal.Record back = open.with(SwapJournal.Stage.REFUNDED,
+				open.depositHashes, "BEEF");
+		assertEquals(R.string.wallet_tx_id_label,
+				EthSwapHistory.outIdLabel(back));
+		assertEquals(R.string.eth_sw9_payout_id, EthSwapHistory.outIdLabel(
+				open.with(SwapJournal.Stage.COMPLETED, open.depositHashes,
+						"FEED")));
+		EthSwapHistory.Screen screen = EthSwapHistory.open(a,
+				Collections.singletonList(back), asked);
+		screen.dialog.show();
+		idle();
+		((ViewGroup) screen.screen.root.findViewById(
+				R.id.eth_sw9_history_rows)).getChildAt(0).performClick();
+		idle();
+		Dialog detail = asked.tracked.get(0);
+		View content = detail.findViewById(R.id.vt_frame_content);
+		String text = allText(content);
+		assertTrue(text, text.contains("\n" + a.getString(
+				R.string.wallet_tx_id_label) + "\nBEEF\n"));
+		assertFalse(text, text.contains(a.getString(
+				R.string.eth_sw9_payout_id)));
+		assertTrue(text, text.contains(a.getString(R.string.eth_sw9_stage)
+				+ "\n" + a.getString(R.string.eth_swap_stage_refunded)
+				+ "\n"));
+		assertTrue(text, text.contains(a.getString(
+				R.string.eth_sw9_deposit_id) + "\ncd34\n"));
+
+		screen.show(Collections.singletonList(open.with(
+				SwapJournal.Stage.COMPLETED, open.depositHashes, "FEED")));
+		String paid = allText(content);
+		assertTrue(paid, paid.contains(a.getString(
+				R.string.eth_sw9_payout_id) + "\nFEED\n"));
+		assertFalse(paid, paid.contains("\n" + a.getString(
+				R.string.wallet_tx_id_label) + "\n"));
+		screen.close();
+	}
 }

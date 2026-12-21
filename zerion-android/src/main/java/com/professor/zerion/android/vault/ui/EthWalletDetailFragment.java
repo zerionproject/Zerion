@@ -152,7 +152,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private EthSwapHistory.Screen swapHistory;
 	private boolean swapFormRequested;
 	private boolean swapSettingsRequested;
-	private boolean swapHistoryRequested;
+	private final EthSwapHistory.Asked swapHistoryAsked =
+			new EthSwapHistory.Asked();
 	private boolean swapQuotePending;
 	private boolean swapSavePending;
 	@Nullable
@@ -347,7 +348,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 		swapHistory = null;
 		swapFormRequested = false;
 		swapSettingsRequested = false;
-		swapHistoryRequested = false;
+		swapHistoryAsked.drop();
 		swapQuotePending = false;
 		swapSavePending = false;
 	}
@@ -445,6 +446,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 		viewModel.getBalances().observe(getViewLifecycleOwner(), b -> {
 			EthSendAmount s = sendAmount;
 			if (s != null) s.balances(b);
+			EthSwapScreens.Form form = swapForm;
+			if (form != null && walletOpen()) {
+				form.balances(EthSwapScreens.held(spendable(b)));
+			}
 		});
 		viewModel.getMax().observe(getViewLifecycleOwner(), ev -> {
 			EthViewModel.Max m = ev == null ? null : ev.getIfNotHandled();
@@ -594,7 +599,6 @@ public class EthWalletDetailFragment extends BaseFragment {
 			swapQuotePending = false;
 			swapFormRequested = false;
 			swapSettingsRequested = false;
-			swapHistoryRequested = false;
 			swapSavePending = false;
 			if (res == R.string.eth_error_wrong_password) {
 				toast(EthSwapScreens.wrongSecret(requireContext(),
@@ -648,17 +652,22 @@ public class EthWalletDetailFragment extends BaseFragment {
 			ThorSwapService.Sent s = ev == null ? null : ev.getIfNotHandled();
 			if (s != null) showSwapResult(s);
 		});
-		swapModel.getRecords().observe(getViewLifecycleOwner(), list -> {
-			if (list == null) return;
-			EthSwapHistory.Screen open = swapHistory;
-			if (open != null && open.dialog.isShowing()) {
-				swapHistoryRequested = false;
-				if (walletOpen()) open.show(list);
+		swapModel.getRecords().observe(getViewLifecycleOwner(), answer -> {
+			if (!swapHistoryAsked.takes(answer, walletId, false,
+					walletOpen())) {
 				return;
 			}
-			if (!swapHistoryRequested) return;
-			swapHistoryRequested = false;
-			if (walletOpen()) showSwapHistory(list);
+			List<SwapJournal.Record> list = answer.list;
+			if (list == null) {
+				showError(EthSwapHistory.unreadText(answer.error, false));
+				return;
+			}
+			EthSwapHistory.Screen open = swapHistory;
+			if (open != null && open.dialog.isShowing()) {
+				open.show(list);
+			} else {
+				showSwapHistory(list);
+			}
 		});
 		swapModel.getPreviewed().observe(getViewLifecycleOwner(), ev -> {
 			EthSwapViewModel.Previewed p = ev == null ? null
@@ -692,8 +701,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 	}
 
 	private void requestSwapHistory() {
-		swapHistoryRequested = true;
-		swapModel.loadRecords(walletId);
+		swapHistoryAsked.ask(swapModel.loadRecords(walletId));
 	}
 
 	private void openSwapSettings(ThorEndpoints current) {
@@ -962,7 +970,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 				records, new EthSwapHistory.Host() {
 					@Override
 					public void refresh() {
-						if (walletOpen()) swapModel.refreshStatus(walletId);
+						if (walletOpen()) {
+							swapHistoryAsked.ask(
+									swapModel.refreshStatus(walletId));
+						}
 					}
 
 					@Override
@@ -972,7 +983,9 @@ public class EthWalletDetailFragment extends BaseFragment {
 				});
 		swapHistory = made;
 		made.dialog.setOnDismissListener(x -> {
-			if (swapHistory == made) swapHistory = null;
+			if (swapHistory != made) return;
+			swapHistory = null;
+			swapHistoryAsked.drop();
 		});
 		track(made.dialog).show();
 	}

@@ -3385,10 +3385,10 @@ public class VaultViewModel extends AndroidViewModel {
 				return;
 			}
 			lastBalance = r.balanceSat;
+			noteSwappable(w, r);
 			btcBalanceSat.postValue(r.balanceSat);
 			btcHeldSat.postValue(r.heldSat);
 			rememberSeenBtc(r.balanceSat);
-			noteSwappable(w, r);
 
 			int shown = receiveIndex.get();
 			int next = r.usedReceiveIndexes.contains(shown)

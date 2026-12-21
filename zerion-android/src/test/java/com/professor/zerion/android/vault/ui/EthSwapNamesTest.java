@@ -120,6 +120,64 @@ public class EthSwapNamesTest {
 	}
 
 	@Test
+	public void theContractLineIsShortAndStillTellsTwoContractsApart() {
+		SwapAsset aave = SwapAsset.parse(
+				"ETH.AAVE-0X7FC66500C84A76AD7E9C93437BFC5AC33E2DDAE9");
+		assertEquals("0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+				EthSwapNames.contract(aave));
+		assertEquals("0x7fc6\u2026dae9", EthSwapNames.shortContract(aave));
+		assertEquals(11, EthSwapNames.shortContract(aave).length());
+		assertEquals("0x8335\u20262913",
+				EthSwapNames.shortContract(SwapAsset.parse(BASE_USDC)));
+		assertEquals("TR7NHQ\u2026LJ6T",
+				EthSwapNames.shortContract(SwapAsset.parse(TRON_USDT)));
+		assertEquals("TABC1234567",
+				EthSwapNames.shortContract(SwapAsset.parse(
+						"TRON.ABC-TABC1234567")));
+		assertEquals("TABC12\u20265678",
+				EthSwapNames.shortContract(SwapAsset.parse(
+						"TRON.ABC-TABC12345678")));
+
+		SwapAsset own = SwapAsset.of(ThorAsset.USDC);
+		SwapAsset near = SwapAsset.parse(
+				"ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB49");
+		SwapAsset twin = SwapAsset.parse(
+				"ETH.USDC-0XA0B800000000000000000000000000000000EB48");
+		SwapAsset other = SwapAsset.parse(
+				"ETH.USDC-0XA0B811111111111111111111111111111111EB48");
+		SwapAsset elsewhere = SwapAsset.parse(
+				"BSC.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB49");
+		assertTrue(twin.supported());
+		assertTrue(EthSwapNames.showsId(twin));
+		assertEquals(EthSwapNames.shortContract(own),
+				EthSwapNames.shortContract(twin));
+		List<SwapAsset> plain = Arrays.asList(own, near, aave, elsewhere);
+		assertEquals("0xa0b8\u2026eb49",
+				EthSwapNames.contractLine(near, plain));
+		assertEquals("0xa0b8\u2026eb49",
+				EthSwapNames.contractLine(elsewhere, plain));
+		assertEquals("0x7fc6\u2026dae9",
+				EthSwapNames.contractLine(aave, plain));
+		assertEquals("0xa0b800000000000000000000000000000000eb48",
+				EthSwapNames.contractLine(twin, Arrays.asList(own, twin)));
+		List<SwapAsset> pair = Arrays.asList(aave, twin, other);
+		assertEquals("0xa0b800000000000000000000000000000000eb48",
+				EthSwapNames.contractLine(twin, pair));
+		assertEquals("0xa0b811111111111111111111111111111111eb48",
+				EthSwapNames.contractLine(other, pair));
+		assertEquals("0xa0b800000000000000000000000000000000eb48",
+				EthSwapNames.contractLine(twin, Arrays.asList(aave, twin)));
+		SwapAsset second = SwapAsset.parse(
+				"ETH.AAVE-0X7FC600000000000000000000000000000000DAE9");
+		assertEquals("0x7fc6\u2026dae9", EthSwapNames.contractLine(second,
+				Collections.singletonList(second)));
+		assertEquals("0x7fc600000000000000000000000000000000dae9",
+				EthSwapNames.contractLine(second, Arrays.asList(aave, second)));
+		assertEquals("0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+				EthSwapNames.contractLine(aave, Arrays.asList(aave, second)));
+	}
+
+	@Test
 	public void theSpokenNameSaysSymbolNetworkAndStandard() {
 		FragmentActivity a = host();
 		assertEquals(a.getString(R.string.eth_swap_asset_on_chain, "BTC",

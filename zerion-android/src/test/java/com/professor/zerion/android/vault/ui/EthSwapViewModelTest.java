@@ -28,8 +28,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -78,9 +80,14 @@ public class EthSwapViewModelTest {
 		assertNotNull(sent);
 		assertEquals(1, kit.rig.broadcasts());
 		assertArrayEquals(new char[cred.length], cred);
-		List<SwapJournal.Record> records = vm.getRecords().getValue();
+		EthSwapViewModel.Records records = vm.getRecords().getValue();
 		assertNotNull(records);
-		assertEquals(1, records.size());
+		assertEquals(kit.rig.walletId(), records.walletId);
+		assertFalse(records.bitcoin);
+		assertEquals(0, records.error);
+		List<SwapJournal.Record> list = records.list;
+		assertNotNull(list);
+		assertEquals(1, list.size());
 	}
 
 	@Test
@@ -249,14 +256,75 @@ public class EthSwapViewModelTest {
 
 	@Test
 	public void swapsFromABitcoinWalletAreReadOnRequest() {
-		vm.loadBitcoinRecords(ThorSwapTestKit.BTC_WALLET);
+		long first = vm.loadBitcoinRecords(ThorSwapTestKit.BTC_WALLET);
 		drain();
-		List<SwapJournal.Record> list = vm.getRecords().getValue();
+		EthSwapViewModel.Records read = vm.getRecords().getValue();
+		assertNotNull(read);
+		assertEquals(first, read.request);
+		assertEquals(ThorSwapTestKit.BTC_WALLET, read.walletId);
+		assertTrue(read.bitcoin);
+		List<SwapJournal.Record> list = read.list;
 		assertNotNull(list);
 		assertTrue(list.isEmpty());
-		vm.refreshBitcoinStatus(ThorSwapTestKit.BTC_WALLET);
+		long second = vm.refreshBitcoinStatus(ThorSwapTestKit.BTC_WALLET);
 		drain();
-		assertNotNull(vm.getRecords().getValue());
+		EthSwapViewModel.Records checked = vm.getRecords().getValue();
+		assertNotNull(checked);
+		assertEquals(second, checked.request);
+		assertTrue(second != first);
+		assertTrue(checked.bitcoin);
+		assertNotNull(checked.list);
 		assertEquals(0, kit.requests());
+	}
+
+	@Test
+	public void everyListOfSwapsNamesTheWalletAndTheRequestItAnswers() {
+		String own = kit.rig.walletId();
+		long listed = vm.loadRecords(own);
+		long bitcoin = vm.loadBitcoinRecords(ThorSwapTestKit.BTC_WALLET);
+		assertTrue(listed != bitcoin);
+		queue.poll().run();
+		shadowOf(Looper.getMainLooper()).idle();
+		EthSwapViewModel.Records first = vm.getRecords().getValue();
+		assertNotNull(first);
+		assertEquals(listed, first.request);
+		assertEquals(own, first.walletId);
+		assertFalse(first.bitcoin);
+		assertNotNull(first.list);
+		drain();
+		EthSwapViewModel.Records second = vm.getRecords().getValue();
+		assertNotNull(second);
+		assertEquals(bitcoin, second.request);
+		assertEquals(ThorSwapTestKit.BTC_WALLET, second.walletId);
+		assertTrue(second.bitcoin);
+		long status = vm.refreshStatus(own);
+		drain();
+		EthSwapViewModel.Records third = vm.getRecords().getValue();
+		assertNotNull(third);
+		assertEquals(status, third.request);
+		assertEquals(own, third.walletId);
+		assertFalse(third.bitcoin);
+		assertTrue(status != listed && status != bitcoin);
+	}
+
+	@Test
+	public void aListThatCannotBeReadCarriesItsReasonAndRaisesNoError()
+			throws Exception {
+		long asked = vm.loadRecords("no-such-wallet");
+		drain();
+		EthSwapViewModel.Records failed = vm.getRecords().getValue();
+		assertNotNull(failed);
+		assertEquals(asked, failed.request);
+		assertEquals("no-such-wallet", failed.walletId);
+		assertNull(failed.list);
+		assertEquals(R.string.eth_error_session, failed.error);
+		assertNull(vm.getError().getValue());
+
+		ThorSwapService.Review r = quote();
+		vm.confirm(r, ThorSwapTestKit.CREDENTIAL.clone(), null);
+		drain();
+		assertEquals(Integer.valueOf(R.string.eth_swap_error_not_moving),
+				taken(vm.getError()));
+		assertSame(failed, vm.getRecords().getValue());
 	}
 }

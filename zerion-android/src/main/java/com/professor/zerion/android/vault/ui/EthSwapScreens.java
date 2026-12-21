@@ -66,6 +66,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -385,9 +386,15 @@ final class EthSwapScreens {
 		}
 
 		void prices(@Nullable Prices next) {
+			BigInteger before = payer.amount();
 			prices = next;
 			payer.prices(next);
+			if (!Objects.equals(before, payer.amount())) changed();
 			renderPreview();
+		}
+
+		void balances(Balances next) {
+			payer.balances(next);
 		}
 
 		void maxEth(@Nullable MaxAsk ask) {
@@ -586,6 +593,26 @@ final class EthSwapScreens {
 				BigDecimal.valueOf(rates.get(currency))), currency);
 	}
 
+	@Nullable
+	static Prices bitcoinPrices(@Nullable BtcPrice.Rates fresh,
+			String currency) {
+		BigDecimal price = fresh == null ? null
+				: AmountRow.price(fresh.get(currency));
+		if (price == null) return null;
+		return new Prices() {
+			@Nullable
+			@Override
+			public BigDecimal price(ThorAsset asset) {
+				return asset == ThorAsset.BTC ? price : null;
+			}
+
+			@Override
+			public String currency() {
+				return currency;
+			}
+		};
+	}
+
 	static List<SwapAsset> appAssets() {
 		List<SwapAsset> out = new ArrayList<>();
 		for (ThorAsset a : ThorAsset.values()) out.add(SwapAsset.of(a));
@@ -614,7 +641,7 @@ final class EthSwapScreens {
 	}
 
 	private static View assetRow(Context ctx, Context dialogs, ViewGroup rows,
-			SwapAsset a) {
+			SwapAsset a, List<SwapAsset> listed) {
 		View row = LayoutInflater.from(dialogs).inflate(
 				R.layout.eth_swap_asset_row, rows, false);
 		EthSwapNames.show(row.findViewById(R.id.eth_swap_asset_badge),
@@ -622,7 +649,7 @@ final class EthSwapScreens {
 				row.findViewById(R.id.eth_swap_asset_tags), a);
 		if (EthSwapNames.showsId(a)) {
 			TextView id = row.findViewById(R.id.eth_swap_asset_id);
-			id.setText(a.pool());
+			id.setText(EthSwapNames.contractLine(a, listed));
 			id.setVisibility(View.VISIBLE);
 		}
 		row.setContentDescription(EthSwapNames.spoken(ctx, a));
@@ -664,7 +691,8 @@ final class EthSwapScreens {
 			int state = status.get();
 			if (state != 0) note.setText(state);
 			note.setVisibility(state == 0 ? View.GONE : View.VISIBLE);
-			List<SwapAsset> shown = filter(assets.get(), text(filter));
+			List<SwapAsset> listed = assets.get();
+			List<SwapAsset> shown = filter(listed, text(filter));
 			empty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
 			for (EthSwapNames.Group g : EthSwapNames.groups(shown)) {
 				TextView heading = (TextView) LayoutInflater.from(themed)
@@ -672,7 +700,7 @@ final class EthSwapScreens {
 				heading.setText(g.network);
 				rows.addView(heading);
 				for (SwapAsset a : g.assets) {
-					View row = assetRow(ctx, themed, rows, a);
+					View row = assetRow(ctx, themed, rows, a, listed);
 					row.setOnClickListener(x -> {
 						screen.dialog.dismiss();
 						picked.accept(a);
@@ -718,7 +746,7 @@ final class EthSwapScreens {
 		private final Context dialogs;
 		private final Host host;
 		private final List<ThorAsset> assets;
-		private final Balances balances;
+		private Balances balances;
 		private final EditText amount;
 		private final TextView error;
 		private final TextView unit;
@@ -849,6 +877,12 @@ final class EthSwapScreens {
 			renderValue();
 		}
 
+		void balances(Balances next) {
+			balances = next;
+			render();
+			changed.run();
+		}
+
 		void prices(@Nullable Prices next) {
 			prices = next;
 			price();
@@ -887,11 +921,15 @@ final class EthSwapScreens {
 
 		void select(ThorAsset next) {
 			if (!assets.contains(next)) return;
+			boolean other = next != asset;
+			boolean inCurrency = units.fiat();
 			asset = next;
 			units = units(next);
 			maxRequest = NO_REQUEST;
 			row.note(null);
 			price();
+			units.fiat(inCurrency);
+			if (other) amount.setText("");
 			error.setVisibility(View.GONE);
 			render();
 			assetChanged.run();
@@ -1611,11 +1649,7 @@ final class EthSwapScreens {
 		View form = screen.root;
 		List<ThorAsset> payable = payable(shown);
 		Payer payer = new Payer(ctx, screen.dialog.getContext(), form, payable,
-				a -> {
-					WalletBalanceCache.Asset ea = a.ethAsset;
-					return balances == null || ea == null ? null
-							: balances.get(ea);
-				}, host);
+				held(balances), host);
 		OwnWallets own = new OwnWallets() {
 			@Override
 			public List<Choice> forAsset(ThorAsset asset) {
@@ -1669,6 +1703,40 @@ final class EthSwapScreens {
 		return made;
 	}
 
+	static Balances held(@Nullable EthBalances balances) {
+		return a -> {
+			WalletBalanceCache.Asset ea = a.ethAsset;
+			return balances == null || ea == null ? null : balances.get(ea);
+		};
+	}
+
+	static Balances heldSat(@Nullable Long balanceSat) {
+		return a -> balanceSat == null ? null : BigInteger.valueOf(balanceSat);
+	}
+
+	@Nullable
+	static String targetName(@Nullable String walletId,
+			List<VaultViewModel.SwapTarget> targets) {
+		for (VaultViewModel.SwapTarget t : targets) {
+			if (t.id.equals(walletId)) return t.name;
+		}
+		return null;
+	}
+
+	@Nullable
+	static String recipientName(VaultViewModel.BtcSwapReview r,
+			List<VaultViewModel.SwapTarget> targets) {
+		SwapPlan s = r.swap.swap;
+		return s.outside() ? null : targetName(s.toWalletId, targets);
+	}
+
+	@Nullable
+	static String keptIn(@Nullable VaultViewModel.BtcSwapReview r,
+			List<VaultViewModel.SwapTarget> targets) {
+		return r == null || !r.swap.swap.outside() ? null
+				: targetName(r.swap.journalWalletId, targets);
+	}
+
 	static List<ThorAsset> payable(List<WalletBalanceCache.Asset> shown) {
 		List<ThorAsset> out = new ArrayList<>();
 		out.add(ThorAsset.ETH);
@@ -1703,8 +1771,7 @@ final class EthSwapScreens {
 				R.layout.eth_swap_form);
 		View form = screen.root;
 		Payer payer = new Payer(ctx, screen.dialog.getContext(), form,
-				Collections.singletonList(ThorAsset.BTC),
-				a -> balanceSat == null ? null : BigInteger.valueOf(balanceSat),
+				Collections.singletonList(ThorAsset.BTC), heldSat(balanceSat),
 				host);
 		OwnWallets own = new OwnWallets() {
 			@Override

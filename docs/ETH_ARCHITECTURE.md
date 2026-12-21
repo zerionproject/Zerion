@@ -1039,7 +1039,7 @@ different operators.
   left out. Nothing that is offered is disabled or greyed out: an asset that
   cannot be swapped to is not in the list. The form hides the asset being
   paid. When the list cannot be read the asset picker says so and offers only
-  the four assets the app holds.
+  the five assets the app holds.
 - **Asset picker** (`eth_swap_asset_picker`, `EthSwapScreens.openPicker`,
   `EthSwapNames.groups`). A full screen with a search field. Assets are
   grouped under their network: Bitcoin first, Ethereum second, the other
@@ -1056,10 +1056,21 @@ different operators.
   on BNB Smart Chain, TRC-20 on Tron (`SwapChain.tokenStandard`). Native
   coins and tokens on other networks carry the network tag only. Screen
   readers hear "USDT on Ethereum, ERC-20". A token the app holds no wallet
-  for also shows its full pool identifier with the contract, in the picker,
-  on the form and in the review, because two pools can share symbol and
-  network; for DAI, USDT and USDC on Ethereum the identifier is on the
-  details screen of the review.
+  for also shows its full pool identifier with the contract on the form and
+  in the review, because two pools can share symbol and network; for DAI,
+  USDT and USDC on Ethereum the identifier is on the details screen of the
+  review. A picker row shows only the contract of such a token, in a short
+  form on one muted line (`EthSwapNames.contractLine`): lower case with
+  `0x` for a contract on an Ethereum-style network, the first 6 and the
+  last 4 characters around an ellipsis (`0x7fc6…dae9`), always left to
+  right. A contract on another kind of network keeps the case of the pool
+  name. When two tokens in the offered list have different contracts that
+  would give the same short form, each of them shows its whole contract
+  instead, also while the filter hides the other one. A token whose
+  contract looks like that of DAI, USDT or USDC at both ends always shows
+  its whole contract.
+  The spoken name of a row and the search are unchanged: a typed contract
+  or pool name still finds the row.
 - **Address checks** (`SwapAddress.check`). Run locally before any network
   request and again inside `ThorMemo.build`. The text is trimmed and must be
   ASCII letters and digits (Bitcoin Cash may carry its prefix).
@@ -1161,6 +1172,33 @@ different operators.
   (the symbol paid) when the amount is above a balance the form knows,
   "Choose a recipient", or "Enter the address". The form hands the service
   the same request as before for the same inputs.
+- **Balances and prices that arrive later** (`Form.balances`,
+  `Form.prices`). The form does not keep the balance it was opened with: the
+  Ethereum wallet screen hands it every later reading of the spendable
+  balances, and the Bitcoin wallet screen the amount it can swap after each
+  scan (the view model stores that amount before it posts the balance). The
+  available line, the percent buttons and the button at the bottom are read
+  again, so funds that arrive while the form is open can be swapped without
+  closing it. When a new price arrives while the amount is typed in the
+  currency, the coin amount behind the same text changes; the form then
+  reads the button again and asks for a preview of the new amount, so the
+  preview and its refresh never run on the amount of an older price.
+- **Another asset to pay** (`Payer.select`). Picking another asset to pay
+  empties the amount field: a number typed for one asset, or as a currency
+  amount, is never read as that many coins of the next asset. The currency
+  mode stays on only when the wallet has a price for the next asset.
+  Picking the asset already shown changes nothing.
+- **Prices on the form.** Both wallet screens give the form only a price
+  that is fresh enough for sending: the Ethereum wallet its fresh rates
+  (`EthViewModel.Fiat.rates`, never the last known ones), the Bitcoin wallet
+  the rates `PriceAge.forSend` lets through, which counts a price older than
+  20 minutes as no price (`EthSwapScreens.bitcoinPrices`). Without such a
+  price there is no value line, no currency mode and no conversion. The
+  Bitcoin wallet reads the price again on every new rate, on a change of the
+  currency or of the setting that shows values, and on every poll of the
+  open wallet, so a price that grows old while the form is open is dropped
+  within one poll; when the form opens without a fresh price the wallet asks
+  for one the way the send form does.
 - **Exchanging the two assets** (`Form.canFlip`, `Form.flip`). Between the
   cards sits a plain arrow. In the form of an Ethereum wallet it is replaced
   by a round button, "Switch pay and receive", while the asset to receive is
@@ -1218,7 +1256,11 @@ different operators.
   Minimum you receive, Network fee (for Ethereum the most the transactions
   can cost, for Bitcoin the fee of the deposit), Service fee when one
   applies, Time when the nodes give one, and Recipient. The recipient is the
-  wallet name for one of the user's own wallets, and for an entered address
+  wallet name for one of the user's own wallets, looked up from the wallet
+  the review itself names (`EthSwapScreens.recipientName`, and
+  `EthSwapScreens.keptIn` for the wallet that keeps the record of a swap from
+  Bitcoin to an entered address), never from what the form last asked for,
+  and for an entered address
   the whole address in a monospace face, never shortened, under a label that
   says the user entered it. For an asset the app does not hold the expected
   and minimum amounts show 8 decimals, or the pool's `decimals` when both
@@ -1296,7 +1338,10 @@ different operators.
   On failure one line, "No price right now. Tap to try again.", and the form
   stays usable: the review button does not depend on the preview. When the
   amount is below the minimum the nodes recommend, one line says so with
-  that minimum. The value under the amount comes from a price the wallet
+  that minimum, rounded up to the decimals of the asset paid
+  (`EthSwapPreviewer.shownMinimum`), so the number shown is never itself
+  below the minimum; this rounding is for the line only. The value under
+  the amount comes from a price the wallet
   already holds for the asset received (ETH, DAI, USDT, USDC or BTC); for other
   assets it is derived from the value paid, reduced by the share the nodes
   report as fees, and it is left empty when the wallet holds no price for
@@ -1570,7 +1615,9 @@ payout is listed, it stays `OUTBOUND`. The payout transaction ID is stored
 only when exactly one entry matches, and an ID of zeros, as a payout in RUNE
 can carry, is never stored or shown: the history then has no payout ID line.
 A refund (a `REFUND:` memo or a planned refund) is `REFUNDED` as before; it
-stores the ID of the refund transaction and no payout. **Paid-out amount**
+stores the ID of the refund transaction and no payout, and the history shows
+that ID under the plain label "Transaction ID" (`EthSwapHistory.outIdLabel`),
+not under the payout label. **Paid-out amount**
 (`ThorSwapService.paidOut`). When a status check moves a swap to `COMPLETED`,
 the amount paid out is stored with the record if exactly one entry matches
 as described above and both nodes give the same amount for it. The amount
@@ -1583,7 +1630,13 @@ record is rewritten only when its own swap is refreshed, and a swap that
 completed before this was added keeps no paid-out amount. Swaps from Bitcoin are also updated from
 the Bitcoin wallet after each of its scans while the Ethereum section is open,
 as described above; an Ethereum wallet whose journal cannot be written is
-retried on the next scan without holding up the others.
+retried on the next scan without holding up the others. "Check status" in the
+history of a Bitcoin wallet (`ThorSwapService.refreshBitcoinStatus`) checks
+every Ethereum wallet that keeps an open swap from that Bitcoin wallet; a
+wallet whose check fails, for example one without a stored address, is
+skipped and the others are still checked. Swaps that are switched off or a
+missing second source are still reported, and nothing is read once the
+section has closed.
 
 **Swap history** (`EthSwapHistory`, `eth_sw9_history`). A full screen that
 blocks screenshots and closes with the wallet. It opens from the clock in the
@@ -1621,11 +1674,30 @@ transaction ID once the nodes report one, each with a copy button, and "Check
 status" while the swap is open. "Check status" is also in the top bar of the
 list. A refresh replaces the rows in place and updates an open detail.
 
+**Which list a history shows** (`EthSwapViewModel.Records`,
+`EthSwapHistory.Asked`). The swap view model is shared by the Ethereum and
+the Bitcoin wallet screens. Every list it posts names the wallet it was read
+for, whether that is a Bitcoin wallet, and the number of the request that
+asked for it; a list that cannot be read arrives the same way with its
+reason, not through the shared error channel. A screen remembers the number
+of its own latest request and takes only that answer, and only while the
+wallet it names is the one in front. The request is forgotten when the
+history closes, when the Bitcoin wallet screen goes back to its wallet list
+(which also closes the swap form and the history) and when the screen is
+destroyed. So a late answer for another wallet, an answer that arrives after
+the history was closed and an unrelated failure never open, replace or block
+a history. The list posted after a swap was sent belongs to no request and is
+not shown; the result screen asks for the history itself.
+
 ### Not done yet
 
 - Status checks while the swap screen is open; status is read on Check status
   only.
 - The paid-out amount of swaps that completed before it was stored.
+- A swap that was partly paid out and partly refunded shows "Refunded" and
+  the refund ID only. The journal refuses a paid-out amount on a record that
+  is not `COMPLETED` when it reads format 3, so storing it needs a change of
+  what that format admits.
 - The status answer of a refund and of a payout in RUNE checked against the
   live network. The shape of a completed swap was compared with three
   finished swaps there, one without and two with fee payouts; an answer in

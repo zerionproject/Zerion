@@ -31,6 +31,9 @@ import java.util.Locale;
 final class EthSwapNames {
 
 	static final String GAP = "  ";
+	static final int ID_LEAD = 6;
+	static final int ID_TAIL = 4;
+	static final String ID_GAP = "\u2026";
 
 	static final class Group {
 
@@ -75,6 +78,34 @@ final class EthSwapNames {
 
 	static boolean showsId(SwapAsset asset) {
 		return asset.own == null && asset.isToken();
+	}
+
+	static String contract(SwapAsset asset) {
+		SwapChain chain = asset.chainInfo();
+		return chain != null && chain.evm() ? asset.contractLower()
+				: asset.contract;
+	}
+
+	static String shortContract(SwapAsset asset) {
+		String id = contract(asset);
+		if (id.length() <= ID_LEAD + ID_GAP.length() + ID_TAIL) return id;
+		return id.substring(0, ID_LEAD) + ID_GAP
+				+ id.substring(id.length() - ID_TAIL);
+	}
+
+	private static boolean alike(SwapAsset asset, SwapAsset other) {
+		return other.isToken() && !contract(other).equals(contract(asset))
+				&& shortContract(other).equals(shortContract(asset));
+	}
+
+	static String contractLine(SwapAsset asset, List<SwapAsset> listed) {
+		for (ThorAsset own : ThorAsset.values()) {
+			if (alike(asset, SwapAsset.of(own))) return contract(asset);
+		}
+		for (SwapAsset other : listed) {
+			if (alike(asset, other)) return contract(asset);
+		}
+		return shortContract(asset);
 	}
 
 	static CharSequence tagText(Context ctx, SwapAsset asset) {
