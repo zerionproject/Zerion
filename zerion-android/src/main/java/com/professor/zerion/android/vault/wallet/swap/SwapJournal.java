@@ -115,12 +115,12 @@ public final class SwapJournal {
 					new ArrayList<>(depositHashes));
 			this.stage = stage;
 			this.outHash = outHash;
-			this.paidOut = stage == Stage.COMPLETED && paidOut != null
+			this.paidOut = keepsPaidOut(stage) && paidOut != null
 					&& paidOut.signum() > 0 ? paidOut : null;
 		}
 
 		public Record with(Stage next, List<String> hashes, String out) {
-			return with(next, hashes, out, paidOut);
+			return with(next, hashes, out, next == stage ? paidOut : null);
 		}
 
 		public Record with(Stage next, List<String> hashes, String out,
@@ -248,6 +248,10 @@ public final class SwapJournal {
 		}
 	}
 
+	static boolean keepsPaidOut(Stage stage) {
+		return stage == Stage.COMPLETED || stage == Stage.REFUNDED;
+	}
+
 	public static SwapJournal fromBytes(byte[] raw) throws IOException {
 		DataInputStream in = new DataInputStream(new ByteArrayInputStream(raw));
 		int format = in.readUnsignedByte();
@@ -290,7 +294,7 @@ public final class SwapJournal {
 				String given = text(in);
 				if (!given.isEmpty()) {
 					paid = number(given);
-					if (paid.signum() <= 0 || stage != Stage.COMPLETED) {
+					if (paid.signum() <= 0 || !keepsPaidOut(stage)) {
 						throw new IOException("paid");
 					}
 					paid = read(paid, wide);

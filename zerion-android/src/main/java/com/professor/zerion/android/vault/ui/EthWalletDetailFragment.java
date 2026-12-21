@@ -920,6 +920,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 				r.swap.outside() ? null : EthSwapScreens.nameOf(
 						r.swap.toWalletId, r.swap.to.own == ThorAsset.BTC
 								? bitcoinWallets : swapWallets()),
+				swapForm.listed(),
 				new EthSwapScreens.ReviewHost() {
 					@Override
 					public void confirm(char[] credential,

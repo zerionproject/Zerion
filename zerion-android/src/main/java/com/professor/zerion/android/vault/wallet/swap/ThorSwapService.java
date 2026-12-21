@@ -1489,7 +1489,8 @@ public final class ThorSwapService {
 				next = stageFor(r, found[0], found[1]);
 				String id = payoutId(r, next, found[0]);
 				if (id != null) out = id;
-				if (next == SwapJournal.Stage.COMPLETED) {
+				if (next == SwapJournal.Stage.COMPLETED
+						|| next == SwapJournal.Stage.REFUNDED) {
 					paid = paidOut(r, found[0], found[1]);
 				}
 			}
@@ -1648,7 +1649,8 @@ public final class ThorSwapService {
 	static List<Integer> payouts(SwapJournal.Record r, ThorStatus s) {
 		List<Integer> found = new ArrayList<>();
 		SwapChain chain = r.to.chainInfo();
-		if (chain == null || s.stage != ThorStatus.Stage.COMPLETED) {
+		if (chain == null || (s.stage != ThorStatus.Stage.COMPLETED
+				&& s.stage != ThorStatus.Stage.REFUNDED)) {
 			return found;
 		}
 		SwapAddress.Checked wanted;
@@ -1661,7 +1663,7 @@ public final class ThorSwapService {
 			ThorStatus.Out o = s.outs.get(i);
 			String name = o.asset;
 			String to = o.address;
-			if (name == null || to == null) continue;
+			if (name == null || to == null || o.refund) continue;
 			SwapAsset asset = SwapAsset.parse(name);
 			if (asset != null && asset.equals(r.to) && wanted.sameAs(to)) {
 				found.add(i);
@@ -1702,9 +1704,11 @@ public final class ThorSwapService {
 		} catch (IllegalArgumentException unread) {
 			return null;
 		}
+		boolean part = a.stage == ThorStatus.Stage.REFUNDED;
 		if (paid.signum() <= 0 || r.expectedOut.signum() <= 0
 				|| paid.compareTo(r.expectedOut.shiftLeft(PAID_OUT_SPAN)) > 0
-				|| paid.shiftLeft(PAID_OUT_SPAN).compareTo(r.expectedOut) < 0) {
+				|| (!part && paid.shiftLeft(PAID_OUT_SPAN)
+				.compareTo(r.expectedOut) < 0)) {
 			return null;
 		}
 		return paid;

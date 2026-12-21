@@ -58,6 +58,7 @@
 				android:textAlignment="viewStart"
 				android:textAppearance="@style/TextAppearance.Zerion.Meta"
 				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				android:textDirection="ltr"
 				android:textIsSelectable="true"
 				android:visibility="gone" />
 

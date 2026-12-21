@@ -12,6 +12,7 @@ import org.junit.Test;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
+import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -510,11 +511,21 @@ public class ThorUsdcSwapTest {
 
 	private static byte[] older(int format, String toWallet, String stage,
 			String paid) throws Exception {
+		return older(format, toWallet, new String[] {stage, stage},
+				new String[] {paid, paid});
+	}
+
+	private static byte[] older(int format, String toWallet, String[] stages,
+			String[] paids) throws Exception {
 		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
 		DataOutputStream out = new DataOutputStream(bytes);
 		out.writeByte(format);
 		out.writeInt(2);
-		for (String to : new String[] {POOL, "DOGE.DOGE"}) {
+		String[] pools = {POOL, "DOGE.DOGE"};
+		for (int i = 0; i < pools.length; i++) {
+			String to = pools[i];
+			String stage = stages[i];
+			String paid = paids[i];
 			out.writeUTF("old-" + to.substring(0, 3));
 			out.writeLong(5L);
 			out.writeUTF("w1");
@@ -571,5 +582,67 @@ public class ThorUsdcSwapTest {
 				three.find("old-ETH").expectedOut);
 		assertEquals(BigInteger.valueOf(4_990_000_077L),
 				three.find("old-DOG").paidOut);
+	}
+
+	@Test
+	public void aJournalWithPaidOutAmountsFromBeforeRefundsKeptOneReadsTheSame()
+			throws Exception {
+		byte[] before = older(SwapJournal.FORMAT_PAID_OUT, "",
+				new String[] {"COMPLETED", "REFUNDED"},
+				new String[] {"4990000077", ""});
+		SwapJournal read = SwapJournal.fromBytes(before);
+		SwapJournal.Record done = read.find("old-ETH");
+		assertEquals(SwapJournal.Stage.COMPLETED, done.stage);
+		assertEquals(BigInteger.valueOf(49_900_000L), done.paidOut);
+		assertEquals(BigInteger.valueOf(50_000_000L), done.expectedOut);
+		assertEquals(BigInteger.valueOf(49_500_000L), done.minimumOut);
+		SwapJournal.Record back = read.find("old-DOG");
+		assertEquals(SwapJournal.Stage.REFUNDED, back.stage);
+		assertNull(back.paidOut);
+		assertEquals(BigInteger.valueOf(5_000_000_050L), back.expectedOut);
+		byte[] again = read.toBytes();
+		assertEquals(SwapJournal.FORMAT_PAID_OUT, again[0]);
+		SwapJournal reread = SwapJournal.fromBytes(again);
+		same(done, reread.find("old-ETH"));
+		same(back, reread.find("old-DOG"));
+		assertArrayEquals(again, reread.toBytes());
+
+		SwapJournal partly = SwapJournal.fromBytes(older(
+				SwapJournal.FORMAT_PAID_OUT, "",
+				new String[] {"REFUNDED", "REFUNDED"},
+				new String[] {"4990000077", "77"}));
+		assertEquals(SwapJournal.Stage.REFUNDED,
+				partly.find("old-ETH").stage);
+		assertEquals(BigInteger.valueOf(49_900_000L),
+				partly.find("old-ETH").paidOut);
+		assertEquals(BigInteger.valueOf(77L), partly.find("old-DOG").paidOut);
+		assertArrayEquals(partly.toBytes(),
+				SwapJournal.fromBytes(partly.toBytes()).toBytes());
+
+		for (SwapJournal.Stage stage : SwapJournal.Stage.values()) {
+			byte[] raw = older(SwapJournal.FORMAT_PAID_OUT, "",
+					new String[] {"SENT", stage.name()},
+					new String[] {"", "77"});
+			boolean keeps = stage == SwapJournal.Stage.COMPLETED
+					|| stage == SwapJournal.Stage.REFUNDED;
+			try {
+				SwapJournal got = SwapJournal.fromBytes(raw);
+				assertTrue(stage.name(), keeps);
+				assertEquals(BigInteger.valueOf(77L),
+						got.find("old-DOG").paidOut);
+			} catch (IOException refused) {
+				assertFalse(stage.name(), keeps);
+			}
+		}
+		for (String bad : new String[] {"0", "00", "7x"}) {
+			try {
+				SwapJournal.fromBytes(older(SwapJournal.FORMAT_PAID_OUT, "",
+						new String[] {"SENT", "REFUNDED"},
+						new String[] {"", bad}));
+				fail(bad);
+			} catch (IOException expected) {
+				assertNotNull(expected);
+			}
+		}
 	}
 }
