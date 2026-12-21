@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frază de recuperare de 12 cuvinte. Păstrează ETH, DAI și USDT. Se conectează prin Tor.</string>
 	<string name="eth_create_info">Fraza de recuperare apare după ce atingeți Creați. Adresa dvs. Ethereum este mereu aceeași. Oricine o cunoaște îi poate vedea tot istoricul și soldul.</string>
 	<string name="eth_create_invalid">Introduceți un nume și de două ori aceeași parolă.</string>
 	<string name="eth_wallet_added">Portofel adăugat.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Distribuiți</string>
 	<string name="eth_address_copied">Adresă copiată.</string>
 	<string name="eth_same_address_note">Adresa dvs. Ethereum este mereu aceeași. Oricine o cunoaște îi poate vedea tot istoricul și soldul.</string>
-	<string name="eth_gas_note_receive">DAI și USDT ajung la aceeași adresă. Pentru a trimite tokenuri mai târziu, portofelul are nevoie și de puțin ETH pentru comisionul de rețea.</string>
 	<string name="eth_send_title">Trimite</string>
 	<string name="eth_send_asset">Ce trimiteți</string>
 	<string name="eth_send_available">Disponibil: %1$s</string>

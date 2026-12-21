@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Återställningsfras med 12 ord. Rymmer ETH, DAI och USDT. Ansluter via Tor.</string>
 	<string name="eth_create_info">Återställningsfrasen visas när du har tryckt på Skapa. Din Ethereum-adress är alltid densamma. Den som känner till den kan se hela dess historik och saldo.</string>
 	<string name="eth_create_invalid">Ange ett namn och samma lösenord två gånger.</string>
 	<string name="eth_wallet_added">Plånboken har lagts till.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Dela</string>
 	<string name="eth_address_copied">Adressen har kopierats.</string>
 	<string name="eth_same_address_note">Din Ethereum-adress är alltid densamma. Den som känner till den kan se hela dess historik och saldo.</string>
-	<string name="eth_gas_note_receive">DAI och USDT kommer till samma adress. För att skicka tokens senare behöver plånboken även lite ETH till nätverksavgiften.</string>
 	<string name="eth_send_title">Skicka</string>
 	<string name="eth_send_asset">Vad vill du skicka</string>
 	<string name="eth_send_available">Tillgängligt: %1$s</string>

@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Kifungu cha urejeshaji cha maneno 12. Huhifadhi ETH, DAI na USDT. Huunganishwa kupitia Tor.</string>
 	<string name="eth_create_info">Kifungu cha urejeshaji kinaonyeshwa baada ya kugusa Unda. Anwani yako ya Ethereum ni ileile kila wakati. Yeyote anayeijua anaweza kuona historia yake yote na salio lake.</string>
 	<string name="eth_create_invalid">Weka jina na nenosiri lilelile mara mbili.</string>
 	<string name="eth_wallet_added">Pochi imeongezwa.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Shiriki</string>
 	<string name="eth_address_copied">Anwani imenakiliwa.</string>
 	<string name="eth_same_address_note">Anwani yako ya Ethereum ni ileile kila wakati. Yeyote anayeijua anaweza kuona historia yake yote na salio lake.</string>
-	<string name="eth_gas_note_receive">DAI na USDT hufika kwenye anwani hii hii. Ili kutuma tokeni baadaye, pochi pia inahitaji ETH kidogo kwa ajili ya ada ya mtandao.</string>
 	<string name="eth_send_title">Tuma</string>
 	<string name="eth_send_asset">Unatuma nini</string>
 	<string name="eth_send_available">Inapatikana: %1$s</string>

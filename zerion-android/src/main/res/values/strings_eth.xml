@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12-word recovery phrase. Holds ETH, DAI and USDT. Connects over Tor.</string>
 	<string name="eth_create_info">The recovery phrase is shown after you tap Create. Your Ethereum address is the same every time. Anyone who knows it can see its whole history and balance.</string>
 	<string name="eth_create_invalid">Enter a name and the same password twice.</string>
 	<string name="eth_wallet_added">Wallet added.</string>
@@ -87,7 +86,6 @@
 	<string name="eth_share">Share</string>
 	<string name="eth_address_copied">Address copied.</string>
 	<string name="eth_same_address_note">Your Ethereum address is the same every time. Anyone who knows it can see its whole history and balance.</string>
-	<string name="eth_gas_note_receive">DAI and USDT arrive on this same address. To send tokens later, the wallet also needs some ETH for the network fee.</string>
 
 	<string name="eth_send_title">Send</string>
 	<string name="eth_send_asset">What to send</string>

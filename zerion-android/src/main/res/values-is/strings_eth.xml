@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Endurheimtarsetning með 12 orðum. Geymir ETH, DAI og USDT. Tengist um Tor.</string>
 	<string name="eth_create_info">Endurheimtarsetningin birtist eftir að þú ýtir á Búa til. Ethereum-vistfangið þitt er alltaf það sama. Hver sem þekkir það getur séð alla sögu þess og innistæðu.</string>
 	<string name="eth_create_invalid">Sláðu inn nafn og sama lykilorðið tvisvar.</string>
 	<string name="eth_wallet_added">Veski bætt við.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Deila</string>
 	<string name="eth_address_copied">Vistfang afritað.</string>
 	<string name="eth_same_address_note">Ethereum-vistfangið þitt er alltaf það sama. Hver sem þekkir það getur séð alla sögu þess og innistæðu.</string>
-	<string name="eth_gas_note_receive">DAI og USDT berast á þetta sama vistfang. Til að senda tóken síðar þarf veskið líka smá ETH fyrir netgjaldinu.</string>
 	<string name="eth_send_title">Senda</string>
 	<string name="eth_send_asset">Hvað á að senda</string>
 	<string name="eth_send_available">Tiltækt: %1$s</string>

@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 hitzeko berreskuratze-esaldia. ETH, DAI eta USDT gordetzen ditu. Tor bidez konektatzen da.</string>
 	<string name="eth_create_info">Berreskuratze-esaldia Sortu sakatu ondoren erakusten da. Zure Ethereum helbidea beti bera da. Ezagutzen duen edonork bere historia osoa eta saldoa ikus ditzake.</string>
 	<string name="eth_create_invalid">Sartu izen bat eta pasahitz bera bi aldiz.</string>
 	<string name="eth_wallet_added">Diruzorroa gehitu da.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Partekatu</string>
 	<string name="eth_address_copied">Helbidea kopiatu da.</string>
 	<string name="eth_same_address_note">Zure Ethereum helbidea beti bera da. Ezagutzen duen edonork bere historia osoa eta saldoa ikus ditzake.</string>
-	<string name="eth_gas_note_receive">DAI eta USDT helbide berera iristen dira. Geroago tokenak bidaltzeko, diruzorroak ETH pixka bat ere behar du sareko komisiorako.</string>
 	<string name="eth_send_title">Bidali</string>
 	<string name="eth_send_asset">Zer bidali</string>
 	<string name="eth_send_available">Erabilgarri: %1$s</string>

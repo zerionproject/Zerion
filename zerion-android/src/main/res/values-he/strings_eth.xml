@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">ביטוי שחזור של 12 מילים. מחזיק ETH, DAI ו-USDT. מתחבר דרך Tor.</string>
 	<string name="eth_create_info">ביטוי השחזור מוצג אחרי הקשה על יצירה. כתובת ה-Ethereum שלך תמיד זהה. כל מי שמכיר אותה יכול לראות את כל ההיסטוריה והיתרה שלה.</string>
 	<string name="eth_create_invalid">יש להזין שם ואת אותה סיסמה פעמיים.</string>
 	<string name="eth_wallet_added">הארנק נוסף.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">שיתוף</string>
 	<string name="eth_address_copied">הכתובת הועתקה.</string>
 	<string name="eth_same_address_note">כתובת ה-Ethereum שלך תמיד זהה. כל מי שמכיר אותה יכול לראות את כל ההיסטוריה והיתרה שלה.</string>
-	<string name="eth_gas_note_receive">DAI ו-USDT מגיעים לאותה כתובת. כדי לשלוח טוקנים בהמשך, הארנק צריך גם מעט ETH לעמלת הרשת.</string>
 	<string name="eth_send_title">שליחה</string>
 	<string name="eth_send_asset">מה לשלוח</string>
 	<string name="eth_send_available">זמין: %1$s</string>

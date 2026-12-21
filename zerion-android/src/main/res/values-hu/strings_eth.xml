@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 szavas helyreállítási kifejezés. ETH-t, DAI-t és USDT-t tárol. Tor-on keresztül kapcsolódik.</string>
 	<string name="eth_create_info">A helyreállítási kifejezés a Létrehozás gombra koppintás után jelenik meg. Az Ethereum-címe mindig ugyanaz. Aki ismeri, látja a teljes előzményét és egyenlegét.</string>
 	<string name="eth_create_invalid">Adjon meg egy nevet és kétszer ugyanazt a jelszót.</string>
 	<string name="eth_wallet_added">Pénztárca hozzáadva.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Megosztás</string>
 	<string name="eth_address_copied">Cím másolva.</string>
 	<string name="eth_same_address_note">Az Ethereum-címe mindig ugyanaz. Aki ismeri, látja a teljes előzményét és egyenlegét.</string>
-	<string name="eth_gas_note_receive">A DAI és az USDT ugyanerre a címre érkezik. A tokenek későbbi küldéséhez a pénztárcának egy kis ETH is kell a hálózati díjra.</string>
 	<string name="eth_send_title">Küldés</string>
 	<string name="eth_send_asset">Mit küld</string>
 	<string name="eth_send_available">Elérhető: %1$s</string>

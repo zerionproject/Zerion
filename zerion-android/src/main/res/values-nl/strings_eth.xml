@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Herstelzin van 12 woorden. Bewaart ETH, DAI en USDT. Maakt verbinding via Tor.</string>
 	<string name="eth_create_info">De herstelzin verschijnt nadat je op Aanmaken tikt. Je Ethereum-adres is altijd hetzelfde. Iedereen die het kent, kan de hele geschiedenis en het saldo ervan zien.</string>
 	<string name="eth_create_invalid">Voer een naam in en twee keer hetzelfde wachtwoord.</string>
 	<string name="eth_wallet_added">Portemonnee toegevoegd.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Delen</string>
 	<string name="eth_address_copied">Adres gekopieerd.</string>
 	<string name="eth_same_address_note">Je Ethereum-adres is altijd hetzelfde. Iedereen die het kent, kan de hele geschiedenis en het saldo ervan zien.</string>
-	<string name="eth_gas_note_receive">DAI en USDT komen op ditzelfde adres binnen. Om later tokens te verzenden, heeft de portemonnee ook wat ETH nodig voor de netwerkkosten.</string>
 	<string name="eth_send_title">Verzenden</string>
 	<string name="eth_send_asset">Wat je verzendt</string>
 	<string name="eth_send_available">Beschikbaar: %1$s</string>

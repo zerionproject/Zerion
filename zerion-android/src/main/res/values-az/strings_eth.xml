@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 sözdən ibarət bərpa ifadəsi. ETH, DAI və USDT saxlayır. Tor üzərindən qoşulur.</string>
 	<string name="eth_create_info">Bərpa ifadəsi Yarat düyməsinə toxunduqdan sonra göstərilir. Ethereum ünvanınız hər dəfə eyni olur. Onu bilən hər kəs onun bütün tarixçəsini və balansını görə bilər.</string>
 	<string name="eth_create_invalid">Ad və eyni parolu iki dəfə daxil edin.</string>
 	<string name="eth_wallet_added">Pul kisəsi əlavə edildi.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Paylaş</string>
 	<string name="eth_address_copied">Ünvan kopyalandı.</string>
 	<string name="eth_same_address_note">Ethereum ünvanınız hər dəfə eyni olur. Onu bilən hər kəs onun bütün tarixçəsini və balansını görə bilər.</string>
-	<string name="eth_gas_note_receive">DAI və USDT bu eyni ünvana gəlir. Sonra token göndərmək üçün pul kisəsinə şəbəkə komissiyası üçün bir az ETH də lazımdır.</string>
 	<string name="eth_send_title">Göndər</string>
 	<string name="eth_send_asset">Nə göndərilsin</string>
 	<string name="eth_send_available">Mövcud: %1$s</string>

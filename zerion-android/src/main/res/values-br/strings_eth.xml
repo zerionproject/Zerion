@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frazenn adtapout 12 ger. Mirout a ra ETH, DAI ha USDT. Kennaskañ a ra dre Tor.</string>
 	<string name="eth_create_info">Ar frazenn adtapout a vez diskouezet goude m\'ho po touchet Krouiñ. Ho chomlec\'h Ethereum a chom an hevelep bep tro. Forzh piv a anavez anezhañ a c\'hall gwelout e istor klok hag e gempouez.</string>
 	<string name="eth_create_invalid">Roit un anv hag an hevelep ger-tremen div wech.</string>
 	<string name="eth_wallet_added">Yalc\'h ouzhpennet.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Rannañ</string>
 	<string name="eth_address_copied">Chomlec\'h eilet.</string>
 	<string name="eth_same_address_note">Ho chomlec\'h Ethereum a chom an hevelep bep tro. Forzh piv a anavez anezhañ a c\'hall gwelout e istor klok hag e gempouez.</string>
-	<string name="eth_gas_note_receive">DAI ha USDT a erru war an hevelep chomlec\'h. Evit kas jedonerioù diwezhatoc\'h, ar yalc\'h en deus ezhomm ivez un tamm ETH evit ar mizoù rouedad.</string>
 	<string name="eth_send_title">Kas</string>
 	<string name="eth_send_asset">Petra kas</string>
 	<string name="eth_send_available">Hegerz: %1$s</string>

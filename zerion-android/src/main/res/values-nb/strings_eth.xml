@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Gjenopprettingsfrase på 12 ord. Inneholder ETH, DAI og USDT. Kobler til over Tor.</string>
 	<string name="eth_create_info">Gjenopprettingsfrasen vises etter at du trykker på Opprett. Ethereum-adressen din er den samme hver gang. Alle som kjenner den, kan se hele historikken og saldoen.</string>
 	<string name="eth_create_invalid">Skriv inn et navn og det samme passordet to ganger.</string>
 	<string name="eth_wallet_added">Lommebok lagt til.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Del</string>
 	<string name="eth_address_copied">Adresse kopiert.</string>
 	<string name="eth_same_address_note">Ethereum-adressen din er den samme hver gang. Alle som kjenner den, kan se hele historikken og saldoen.</string>
-	<string name="eth_gas_note_receive">DAI og USDT kommer til den samme adressen. For å sende tokener senere trenger lommeboken også litt ETH til nettverksgebyret.</string>
 	<string name="eth_send_title">Send</string>
 	<string name="eth_send_asset">Hva som skal sendes</string>
 	<string name="eth_send_available">Tilgjengelig: %1$s</string>

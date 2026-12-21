@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 sanan palautuslause. Sisältää ETH:n, DAI:n ja USDT:n. Yhdistää Torin kautta.</string>
 	<string name="eth_create_info">Palautuslause näytetään, kun olet napauttanut Luo. Ethereum-osoitteesi on aina sama. Kuka tahansa, joka tietää sen, näkee sen koko historian ja saldon.</string>
 	<string name="eth_create_invalid">Anna nimi ja sama salasana kahdesti.</string>
 	<string name="eth_wallet_added">Lompakko lisätty.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Jaa</string>
 	<string name="eth_address_copied">Osoite kopioitu.</string>
 	<string name="eth_same_address_note">Ethereum-osoitteesi on aina sama. Kuka tahansa, joka tietää sen, näkee sen koko historian ja saldon.</string>
-	<string name="eth_gas_note_receive">DAI ja USDT saapuvat tähän samaan osoitteeseen. Jotta voit myöhemmin lähettää tokeneita, lompakko tarvitsee myös hieman ETH:ta verkkomaksuun.</string>
 	<string name="eth_send_title">Lähetä</string>
 	<string name="eth_send_asset">Mitä lähetetään</string>
 	<string name="eth_send_available">Käytettävissä: %1$s</string>

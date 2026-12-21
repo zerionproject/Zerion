@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Obnovovací fráze o 12 slovech. Uchovává ETH, DAI a USDT. Připojuje se přes Tor.</string>
 	<string name="eth_create_info">Obnovovací fráze se zobrazí po klepnutí na Vytvořit. Vaše adresa Ethereum je pokaždé stejná. Kdokoli, kdo ji zná, vidí celou její historii i zůstatek.</string>
 	<string name="eth_create_invalid">Zadejte název a dvakrát stejné heslo.</string>
 	<string name="eth_wallet_added">Peněženka přidána.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Sdílet</string>
 	<string name="eth_address_copied">Adresa zkopírována.</string>
 	<string name="eth_same_address_note">Vaše adresa Ethereum je pokaždé stejná. Kdokoli, kdo ji zná, vidí celou její historii i zůstatek.</string>
-	<string name="eth_gas_note_receive">DAI a USDT přicházejí na tuto stejnou adresu. Abyste později mohli odeslat tokeny, potřebuje peněženka také trochu ETH na síťový poplatek.</string>
 	<string name="eth_send_title">Odeslat</string>
 	<string name="eth_send_asset">Co odeslat</string>
 	<string name="eth_send_available">K dispozici: %1$s</string>

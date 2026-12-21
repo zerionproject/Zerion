@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 个单词的助记词。可存放 ETH、DAI 和 USDT。通过 Tor 连接。</string>
 	<string name="eth_create_info">点按“创建”后会显示助记词。你的以太坊地址每次都相同。知道它的任何人都能看到它的全部历史和余额。</string>
 	<string name="eth_create_invalid">请输入名称，并两次输入相同的密码。</string>
 	<string name="eth_wallet_added">钱包已添加。</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">分享</string>
 	<string name="eth_address_copied">地址已复制。</string>
 	<string name="eth_same_address_note">你的以太坊地址每次都相同。知道它的任何人都能看到它的全部历史和余额。</string>
-	<string name="eth_gas_note_receive">DAI 和 USDT 也会到达这个地址。以后要发送代币，钱包还需要一些 ETH 来支付网络费用。</string>
 	<string name="eth_send_title">发送</string>
 	<string name="eth_send_asset">要发送的资产</string>
 	<string name="eth_send_available">可用：%1$s</string>

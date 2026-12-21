@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 žodžių atkūrimo frazė. Laiko ETH, DAI ir USDT. Jungiasi per Tor.</string>
 	<string name="eth_create_info">Atkūrimo frazė rodoma bakstelėjus Sukurti. Jūsų Ethereum adresas visada tas pats. Kas jį žino, mato visą jo istoriją ir likutį.</string>
 	<string name="eth_create_invalid">Įveskite pavadinimą ir du kartus tą patį slaptažodį.</string>
 	<string name="eth_wallet_added">Piniginė pridėta.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Bendrinti</string>
 	<string name="eth_address_copied">Adresas nukopijuotas.</string>
 	<string name="eth_same_address_note">Jūsų Ethereum adresas visada tas pats. Kas jį žino, mato visą jo istoriją ir likutį.</string>
-	<string name="eth_gas_note_receive">DAI ir USDT gaunami tuo pačiu adresu. Kad vėliau galėtumėte siųsti žetonus, piniginėje taip pat reikia šiek tiek ETH tinklo mokesčiui.</string>
 	<string name="eth_send_title">Siųsti</string>
 	<string name="eth_send_asset">Ką siųsti</string>
 	<string name="eth_send_available">Galima: %1$s</string>

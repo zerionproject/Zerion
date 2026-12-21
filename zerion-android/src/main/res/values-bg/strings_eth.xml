@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Възстановителна фраза от 12 думи. Съхранява ETH, DAI и USDT. Свързва се през Tor.</string>
 	<string name="eth_create_info">Възстановителната фраза се показва, след като докоснеш Създай. Твоят Ethereum адрес е винаги един и същ. Всеки, който го знае, може да види цялата му история и баланса му.</string>
 	<string name="eth_create_invalid">Въведи име и една и съща парола два пъти.</string>
 	<string name="eth_wallet_added">Портфейлът е добавен.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Сподели</string>
 	<string name="eth_address_copied">Адресът е копиран.</string>
 	<string name="eth_same_address_note">Твоят Ethereum адрес е винаги един и същ. Всеки, който го знае, може да види цялата му история и баланса му.</string>
-	<string name="eth_gas_note_receive">DAI и USDT пристигат на същия адрес. За да изпращаш токени по-късно, портфейлът ще има нужда и от малко ETH за мрежовата такса.</string>
 	<string name="eth_send_title">Изпращане</string>
 	<string name="eth_send_asset">Какво да изпратиш</string>
 	<string name="eth_send_available">Налично: %1$s</string>

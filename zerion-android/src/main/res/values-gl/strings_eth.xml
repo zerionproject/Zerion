@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frase de recuperación de 12 palabras. Garda ETH, DAI e USDT. Conéctase a través de Tor.</string>
 	<string name="eth_create_info">A frase de recuperación amósase despois de tocar Crear. O teu enderezo de Ethereum é sempre o mesmo. Quen o coñeza pode ver todo o seu historial e o seu saldo.</string>
 	<string name="eth_create_invalid">Introduce un nome e o mesmo contrasinal dúas veces.</string>
 	<string name="eth_wallet_added">Carteira engadida.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Compartir</string>
 	<string name="eth_address_copied">Enderezo copiado.</string>
 	<string name="eth_same_address_note">O teu enderezo de Ethereum é sempre o mesmo. Quen o coñeza pode ver todo o seu historial e o seu saldo.</string>
-	<string name="eth_gas_note_receive">DAI e USDT chegan a este mesmo enderezo. Para enviar tokens máis adiante, a carteira tamén necesita algo de ETH para a taxa de rede.</string>
 	<string name="eth_send_title">Enviar</string>
 	<string name="eth_send_asset">Que enviar</string>
 	<string name="eth_send_available">Dispoñible: %1$s</string>

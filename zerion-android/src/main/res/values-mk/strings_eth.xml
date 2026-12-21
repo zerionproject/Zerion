@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Фраза за обновување од 12 зборови. Чува ETH, DAI и USDT. Се поврзува преку Tor.</string>
 	<string name="eth_create_info">Фразата за обновување се прикажува откако ќе допреш Создај. Твојата Ethereum адреса е секогаш иста. Секој што ја знае може да ја види целата нејзина историја и салдо.</string>
 	<string name="eth_create_invalid">Внеси име и иста лозинка двапати.</string>
 	<string name="eth_wallet_added">Паричникот е додаден.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Сподели</string>
 	<string name="eth_address_copied">Адресата е копирана.</string>
 	<string name="eth_same_address_note">Твојата Ethereum адреса е секогаш иста. Секој што ја знае може да ја види целата нејзина историја и салдо.</string>
-	<string name="eth_gas_note_receive">DAI и USDT пристигнуваат на истава адреса. За подоцна да испраќаш токени, на паричникот му треба и малку ETH за мрежната такса.</string>
 	<string name="eth_send_title">Испрати</string>
 	<string name="eth_send_asset">Што да се испрати</string>
 	<string name="eth_send_available">Достапно: %1$s</string>

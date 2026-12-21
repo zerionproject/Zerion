@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">عبارة استرداد من 12 كلمة. تحفظ ETH وDAI وUSDT. تتصل عبر Tor.</string>
 	<string name="eth_create_info">تظهر عبارة الاسترداد بعد أن تضغط على إنشاء. عنوان Ethereum الخاص بك هو نفسه في كل مرة. أي شخص يعرفه يمكنه رؤية سجله الكامل ورصيده.</string>
 	<string name="eth_create_invalid">أدخل اسمًا وكلمة المرور نفسها مرتين.</string>
 	<string name="eth_wallet_added">تمت إضافة المحفظة.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">مشاركة</string>
 	<string name="eth_address_copied">تم نسخ العنوان.</string>
 	<string name="eth_same_address_note">عنوان Ethereum الخاص بك هو نفسه في كل مرة. أي شخص يعرفه يمكنه رؤية سجله الكامل ورصيده.</string>
-	<string name="eth_gas_note_receive">يصل DAI وUSDT إلى هذا العنوان نفسه. لإرسال التوكنات لاحقًا، تحتاج المحفظة أيضًا إلى بعض ETH لرسوم الشبكة.</string>
 	<string name="eth_send_title">إرسال</string>
 	<string name="eth_send_asset">ما الذي تريد إرساله</string>
 	<string name="eth_send_available">المتاح: %1$s</string>

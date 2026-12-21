@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 kelimelik kurtarma ifadesi. ETH, DAI ve USDT tutar. Tor üzerinden bağlanır.</string>
 	<string name="eth_create_info">Kurtarma ifadesi, Oluştur\'a dokunduktan sonra gösterilir. Ethereum adresiniz her zaman aynıdır. Adresi bilen herkes tüm geçmişini ve bakiyesini görebilir.</string>
 	<string name="eth_create_invalid">Bir ad ve iki kez aynı parolayı girin.</string>
 	<string name="eth_wallet_added">Cüzdan eklendi.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Paylaş</string>
 	<string name="eth_address_copied">Adres kopyalandı.</string>
 	<string name="eth_same_address_note">Ethereum adresiniz her zaman aynıdır. Adresi bilen herkes tüm geçmişini ve bakiyesini görebilir.</string>
-	<string name="eth_gas_note_receive">DAI ve USDT de bu aynı adrese gelir. Daha sonra token göndermek için cüzdanda ağ ücreti için biraz ETH de olmalıdır.</string>
 	<string name="eth_send_title">Gönder</string>
 	<string name="eth_send_asset">Ne gönderilecek</string>
 	<string name="eth_send_available">Kullanılabilir: %1$s</string>

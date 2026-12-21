@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">عبارت بازیابی ۱۲ کلمه‌ای. ETH، DAI و USDT را نگه می‌دارد. از طریق Tor وصل می‌شود.</string>
 	<string name="eth_create_info">عبارت بازیابی بعد از زدن ایجاد نشان داده می‌شود. آدرس Ethereum شما همیشه یکی است. هر کسی که آن را بداند، می‌تواند کل سابقه و موجودی آن را ببیند.</string>
 	<string name="eth_create_invalid">یک نام و دو بار همان رمز عبور را وارد کنید.</string>
 	<string name="eth_wallet_added">کیف پول اضافه شد.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">اشتراک‌گذاری</string>
 	<string name="eth_address_copied">آدرس کپی شد.</string>
 	<string name="eth_same_address_note">آدرس Ethereum شما همیشه یکی است. هر کسی که آن را بداند، می‌تواند کل سابقه و موجودی آن را ببیند.</string>
-	<string name="eth_gas_note_receive">DAI و USDT به همین آدرس می‌رسند. برای ارسال توکن در آینده، کیف پول به کمی ETH برای کارمزد شبکه هم نیاز دارد.</string>
 	<string name="eth_send_title">ارسال</string>
 	<string name="eth_send_asset">چه چیزی ارسال شود</string>
 	<string name="eth_send_available">در دسترس: %1$s</string>

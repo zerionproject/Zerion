@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frasa pemulihan 12 perkataan. Menyimpan ETH, DAI dan USDT. Bersambung melalui Tor.</string>
 	<string name="eth_create_info">Frasa pemulihan ditunjukkan selepas anda mengetik Cipta. Alamat Ethereum anda sentiasa sama. Sesiapa yang mengetahuinya boleh melihat seluruh sejarah dan bakinya.</string>
 	<string name="eth_create_invalid">Masukkan nama dan kata laluan yang sama dua kali.</string>
 	<string name="eth_wallet_added">Dompet ditambah.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Kongsi</string>
 	<string name="eth_address_copied">Alamat disalin.</string>
 	<string name="eth_same_address_note">Alamat Ethereum anda sentiasa sama. Sesiapa yang mengetahuinya boleh melihat seluruh sejarah dan bakinya.</string>
-	<string name="eth_gas_note_receive">DAI dan USDT tiba di alamat yang sama ini. Untuk menghantar token kemudian, dompet juga memerlukan sedikit ETH untuk yuran rangkaian.</string>
 	<string name="eth_send_title">Hantar</string>
 	<string name="eth_send_asset">Apa yang hendak dihantar</string>
 	<string name="eth_send_available">Tersedia: %1$s</string>

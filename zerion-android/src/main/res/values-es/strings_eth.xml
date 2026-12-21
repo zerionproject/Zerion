@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frase de recuperación de 12 palabras. Guarda ETH, DAI y USDT. Se conecta a través de Tor.</string>
 	<string name="eth_create_info">La frase de recuperación se muestra después de tocar Crear. Tu dirección de Ethereum es siempre la misma. Quien la conozca puede ver todo su historial y su saldo.</string>
 	<string name="eth_create_invalid">Introduce un nombre y la misma contraseña dos veces.</string>
 	<string name="eth_wallet_added">Monedero añadido.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Compartir</string>
 	<string name="eth_address_copied">Dirección copiada.</string>
 	<string name="eth_same_address_note">Tu dirección de Ethereum es siempre la misma. Quien la conozca puede ver todo su historial y su saldo.</string>
-	<string name="eth_gas_note_receive">DAI y USDT llegan a esta misma dirección. Para enviar tokens más adelante, el monedero también necesita algo de ETH para la comisión de red.</string>
 	<string name="eth_send_title">Enviar</string>
 	<string name="eth_send_asset">Qué enviar</string>
 	<string name="eth_send_available">Disponible: %1$s</string>

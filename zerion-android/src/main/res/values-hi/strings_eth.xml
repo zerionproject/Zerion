@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 शब्दों का रिकवरी वाक्यांश। ETH, DAI और USDT रखता है। Tor के ज़रिए जुड़ता है।</string>
 	<string name="eth_create_info">बनाएँ पर टैप करने के बाद रिकवरी वाक्यांश दिखाया जाता है। आपका Ethereum पता हर बार एक ही रहता है। जो भी इसे जानता है, वह इसका पूरा इतिहास और शेष राशि देख सकता है।</string>
 	<string name="eth_create_invalid">एक नाम और दो बार एक ही पासवर्ड डालें।</string>
 	<string name="eth_wallet_added">वॉलेट जोड़ा गया।</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">शेयर करें</string>
 	<string name="eth_address_copied">पता कॉपी हो गया।</string>
 	<string name="eth_same_address_note">आपका Ethereum पता हर बार एक ही रहता है। जो भी इसे जानता है, वह इसका पूरा इतिहास और शेष राशि देख सकता है।</string>
-	<string name="eth_gas_note_receive">DAI और USDT इसी पते पर आते हैं। बाद में टोकन भेजने के लिए वॉलेट को नेटवर्क फ़ीस के लिए थोड़ा ETH भी चाहिए।</string>
 	<string name="eth_send_title">भेजें</string>
 	<string name="eth_send_asset">क्या भेजना है</string>
 	<string name="eth_send_available">उपलब्ध: %1$s</string>

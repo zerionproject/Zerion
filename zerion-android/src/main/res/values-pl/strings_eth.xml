@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Fraza odzyskiwania z 12 słów. Przechowuje ETH, DAI i USDT. Łączy się przez Tor.</string>
 	<string name="eth_create_info">Fraza odzyskiwania pojawi się po dotknięciu Utwórz. Twój adres Ethereum jest zawsze ten sam. Każdy, kto go zna, widzi całą jego historię i saldo.</string>
 	<string name="eth_create_invalid">Wpisz nazwę i dwa razy to samo hasło.</string>
 	<string name="eth_wallet_added">Dodano portfel.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Udostępnij</string>
 	<string name="eth_address_copied">Skopiowano adres.</string>
 	<string name="eth_same_address_note">Twój adres Ethereum jest zawsze ten sam. Każdy, kto go zna, widzi całą jego historię i saldo.</string>
-	<string name="eth_gas_note_receive">DAI i USDT trafiają na ten sam adres. Aby później wysyłać tokeny, portfel potrzebuje też trochę ETH na opłatę sieciową.</string>
 	<string name="eth_send_title">Wyślij</string>
 	<string name="eth_send_asset">Co wysłać</string>
 	<string name="eth_send_available">Dostępne: %1$s</string>

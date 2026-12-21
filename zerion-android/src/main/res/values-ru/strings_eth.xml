@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Секретная фраза из 12 слов. Хранит ETH, DAI и USDT. Подключается через Tor.</string>
 	<string name="eth_create_info">Секретная фраза появится после нажатия «Создать». Ваш адрес Ethereum всегда один и тот же. Любой, кто его знает, видит всю его историю и баланс.</string>
 	<string name="eth_create_invalid">Введите название и дважды один и тот же пароль.</string>
 	<string name="eth_wallet_added">Кошелёк добавлен.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Поделиться</string>
 	<string name="eth_address_copied">Адрес скопирован.</string>
 	<string name="eth_same_address_note">Ваш адрес Ethereum всегда один и тот же. Любой, кто его знает, видит всю его историю и баланс.</string>
-	<string name="eth_gas_note_receive">DAI и USDT приходят на этот же адрес. Чтобы потом отправлять токены, кошельку также нужно немного ETH для комиссии сети.</string>
 	<string name="eth_send_title">Отправить</string>
 	<string name="eth_send_asset">Что отправить</string>
 	<string name="eth_send_available">Доступно: %1$s</string>

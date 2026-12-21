@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frase di recupero di 12 parole. Contiene ETH, DAI e USDT. Si connette tramite Tor.</string>
 	<string name="eth_create_info">La frase di recupero viene mostrata dopo che tocchi Crea. Il tuo indirizzo Ethereum è sempre lo stesso. Chiunque lo conosca può vederne tutta la cronologia e il saldo.</string>
 	<string name="eth_create_invalid">Inserisci un nome e la stessa password due volte.</string>
 	<string name="eth_wallet_added">Portafoglio aggiunto.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Condividi</string>
 	<string name="eth_address_copied">Indirizzo copiato.</string>
 	<string name="eth_same_address_note">Il tuo indirizzo Ethereum è sempre lo stesso. Chiunque lo conosca può vederne tutta la cronologia e il saldo.</string>
-	<string name="eth_gas_note_receive">DAI e USDT arrivano su questo stesso indirizzo. Per inviare token in seguito, il portafoglio ha bisogno anche di un po\' di ETH per la commissione di rete.</string>
 	<string name="eth_send_title">Invia</string>
 	<string name="eth_send_asset">Cosa inviare</string>
 	<string name="eth_send_available">Disponibile: %1$s</string>

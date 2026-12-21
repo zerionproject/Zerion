@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Fraza za oporavak od 12 reči. Čuva ETH, DAI i USDT. Povezuje se preko Tor mreže.</string>
 	<string name="eth_create_info">Fraza za oporavak se prikazuje kada dodirneš Napravi. Tvoja Ethereum adresa je uvek ista. Svako ko je zna može da vidi celu njenu istoriju i stanje.</string>
 	<string name="eth_create_invalid">Unesi naziv i istu lozinku dva puta.</string>
 	<string name="eth_wallet_added">Novčanik je dodat.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Podeli</string>
 	<string name="eth_address_copied">Adresa je kopirana.</string>
 	<string name="eth_same_address_note">Tvoja Ethereum adresa je uvek ista. Svako ko je zna može da vidi celu njenu istoriju i stanje.</string>
-	<string name="eth_gas_note_receive">DAI i USDT stižu na ovu istu adresu. Da bi kasnije slao tokene, novčaniku treba i malo ETH za mrežnu proviziju.</string>
 	<string name="eth_send_title">Pošalji</string>
 	<string name="eth_send_asset">Šta šalješ</string>
 	<string name="eth_send_available">Dostupno: %1$s</string>

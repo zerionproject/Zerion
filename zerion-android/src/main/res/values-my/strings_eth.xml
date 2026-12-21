@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">စကားလုံး 12 လုံးပါ ပြန်လည်ရယူရေး စကားစု။ ETH၊ DAI နှင့် USDT ကို ထိန်းသိမ်းသည်။ Tor မှတစ်ဆင့် ချိတ်ဆက်သည်။</string>
 	<string name="eth_create_info">ဖန်တီးရန် ကို နှိပ်ပြီးနောက် ပြန်လည်ရယူရေး စကားစုကို ပြမည်။ သင့် Ethereum လိပ်စာသည် အမြဲတမ်း တူညီသည်။ ၎င်းကို သိသူတိုင်း ၎င်း၏ မှတ်တမ်းအားလုံးနှင့် လက်ကျန်ငွေကို မြင်နိုင်သည်။</string>
 	<string name="eth_create_invalid">အမည်တစ်ခုနှင့် တူညီသော စကားဝှက်ကို နှစ်ကြိမ် ထည့်ပါ။</string>
 	<string name="eth_wallet_added">ပိုက်ဆံအိတ် ထည့်ပြီးပါပြီ။</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">ဝေမျှမည်</string>
 	<string name="eth_address_copied">လိပ်စာကို မိတ္တူကူးပြီးပါပြီ။</string>
 	<string name="eth_same_address_note">သင့် Ethereum လိပ်စာသည် အမြဲတမ်း တူညီသည်။ ၎င်းကို သိသူတိုင်း ၎င်း၏ မှတ်တမ်းအားလုံးနှင့် လက်ကျန်ငွေကို မြင်နိုင်သည်။</string>
-	<string name="eth_gas_note_receive">DAI နှင့် USDT သည် ဤလိပ်စာတည်းသို့ ရောက်လာသည်။ နောက်ပိုင်း တိုကင်များ ပို့ရန် ပိုက်ဆံအိတ်တွင် ကွန်ရက် အခကြေးငွေအတွက် ETH အနည်းငယ်လည်း လိုအပ်သည်။</string>
 	<string name="eth_send_title">ပို့မည်</string>
 	<string name="eth_send_asset">ပို့မည့်အရာ</string>
 	<string name="eth_send_available">ရနိုင်သည်: %1$s</string>

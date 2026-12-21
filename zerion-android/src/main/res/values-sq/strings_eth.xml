@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frazë rikuperimi me 12 fjalë. Mban ETH, DAI dhe USDT. Lidhet përmes Tor.</string>
 	<string name="eth_create_info">Fraza e rikuperimit shfaqet pasi prek Krijo. Adresa jote Ethereum është gjithmonë e njëjta. Kushdo që e njeh mund të shohë gjithë historikun dhe gjendjen e saj.</string>
 	<string name="eth_create_invalid">Shkruaj një emër dhe të njëjtin fjalëkalim dy herë.</string>
 	<string name="eth_wallet_added">Portofoli u shtua.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Ndaj</string>
 	<string name="eth_address_copied">Adresa u kopjua.</string>
 	<string name="eth_same_address_note">Adresa jote Ethereum është gjithmonë e njëjta. Kushdo që e njeh mund të shohë gjithë historikun dhe gjendjen e saj.</string>
-	<string name="eth_gas_note_receive">DAI dhe USDT mbërrijnë në këtë të njëjtën adresë. Për të dërguar tokenë më vonë, portofolit i duhet edhe pak ETH për tarifën e rrjetit.</string>
 	<string name="eth_send_title">Dërgo</string>
 	<string name="eth_send_asset">Çfarë të dërgosh</string>
 	<string name="eth_send_available">Në dispozicion: %1$s</string>

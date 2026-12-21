@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12-სიტყვიანი აღდგენის ფრაზა. ინახავს ETH-ს, DAI-სა და USDT-ს. უკავშირდება Tor-ით.</string>
 	<string name="eth_create_info">აღდგენის ფრაზა გამოჩნდება მას შემდეგ, რაც შეეხებით „შექმნას“. თქვენი Ethereum-ის მისამართი ყოველთვის ერთი და იგივეა. ვინც მას იცნობს, ხედავს მის მთელ ისტორიასა და ბალანსს.</string>
 	<string name="eth_create_invalid">შეიყვანეთ სახელი და ერთი და იგივე პაროლი ორჯერ.</string>
 	<string name="eth_wallet_added">საფულე დაემატა.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">გაზიარება</string>
 	<string name="eth_address_copied">მისამართი დაკოპირდა.</string>
 	<string name="eth_same_address_note">თქვენი Ethereum-ის მისამართი ყოველთვის ერთი და იგივეა. ვინც მას იცნობს, ხედავს მის მთელ ისტორიასა და ბალანსს.</string>
-	<string name="eth_gas_note_receive">DAI და USDT ამავე მისამართზე მოდის. მოგვიანებით ტოკენების გასაგზავნად საფულეს ქსელის საკომისიოსთვის ცოტა ETH-იც დასჭირდება.</string>
 	<string name="eth_send_title">გაგზავნა</string>
 	<string name="eth_send_asset">რა გაიგზავნოს</string>
 	<string name="eth_send_available">ხელმისაწვდომია: %1$s</string>

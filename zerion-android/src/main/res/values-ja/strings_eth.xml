@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">12 単語のリカバリーフレーズ。ETH、DAI、USDT を保管します。Tor 経由で接続します。</string>
 	<string name="eth_create_info">リカバリーフレーズは「作成」をタップした後に表示されます。Ethereum アドレスは常に同じです。このアドレスを知っている人は、その履歴と残高をすべて見ることができます。</string>
 	<string name="eth_create_invalid">名前を入力し、同じパスワードを 2 回入力してください。</string>
 	<string name="eth_wallet_added">ウォレットを追加しました。</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">共有</string>
 	<string name="eth_address_copied">アドレスをコピーしました。</string>
 	<string name="eth_same_address_note">Ethereum アドレスは常に同じです。このアドレスを知っている人は、その履歴と残高をすべて見ることができます。</string>
-	<string name="eth_gas_note_receive">DAI と USDT もこの同じアドレスに届きます。後でトークンを送るには、ネットワーク手数料用の ETH も少し必要です。</string>
 	<string name="eth_send_title">送金</string>
 	<string name="eth_send_asset">送るもの</string>
 	<string name="eth_send_available">利用可能：%1$s</string>

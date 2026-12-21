@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Wiederherstellungsphrase mit 12 Wörtern. Enthält ETH, DAI und USDT. Verbindet sich über Tor.</string>
 	<string name="eth_create_info">Die Wiederherstellungsphrase wird angezeigt, nachdem du auf Erstellen tippst. Deine Ethereum-Adresse ist jedes Mal dieselbe. Wer sie kennt, kann ihren gesamten Verlauf und ihr Guthaben sehen.</string>
 	<string name="eth_create_invalid">Gib einen Namen und zweimal dasselbe Passwort ein.</string>
 	<string name="eth_wallet_added">Wallet hinzugefügt.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Teilen</string>
 	<string name="eth_address_copied">Adresse kopiert.</string>
 	<string name="eth_same_address_note">Deine Ethereum-Adresse ist jedes Mal dieselbe. Wer sie kennt, kann ihren gesamten Verlauf und ihr Guthaben sehen.</string>
-	<string name="eth_gas_note_receive">DAI und USDT kommen an dieser selben Adresse an. Um später Token zu senden, braucht die Wallet auch etwas ETH für die Netzwerkgebühr.</string>
 	<string name="eth_send_title">Senden</string>
 	<string name="eth_send_asset">Was du sendest</string>
 	<string name="eth_send_available">Verfügbar: %1$s</string>

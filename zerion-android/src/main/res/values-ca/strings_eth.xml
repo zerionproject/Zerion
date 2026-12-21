@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frase de recuperació de 12 paraules. Conté ETH, DAI i USDT. Es connecta per Tor.</string>
 	<string name="eth_create_info">La frase de recuperació es mostra després de tocar Crea. La teva adreça d\'Ethereum és sempre la mateixa. Qualsevol que la conegui pot veure\'n tot l\'historial i el saldo.</string>
 	<string name="eth_create_invalid">Introdueix un nom i la mateixa contrasenya dues vegades.</string>
 	<string name="eth_wallet_added">Moneder afegit.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Comparteix</string>
 	<string name="eth_address_copied">Adreça copiada.</string>
 	<string name="eth_same_address_note">La teva adreça d\'Ethereum és sempre la mateixa. Qualsevol que la conegui pot veure\'n tot l\'historial i el saldo.</string>
-	<string name="eth_gas_note_receive">DAI i USDT arriben a aquesta mateixa adreça. Per enviar tokens més endavant, el moneder també necessita una mica d\'ETH per a la comissió de xarxa.</string>
 	<string name="eth_send_title">Envia</string>
 	<string name="eth_send_asset">Què vols enviar</string>
 	<string name="eth_send_available">Disponible: %1$s</string>

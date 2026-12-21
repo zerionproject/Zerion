@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frasa de recuperacion de 12 mots. Garda d’ETH, de DAI e d’USDT. Se connècta via Tor.</string>
 	<string name="eth_create_info">La frasa de recuperacion es mostrada aprèp que tocatz Crear. Vòstra adreça Ethereum es totjorn la meteissa. Qual que la coneis pòt veire tot son istoric e son salde.</string>
 	<string name="eth_create_invalid">Picatz un nom e doas còps lo meteis senhal.</string>
 	<string name="eth_wallet_added">Portafuèlha aponduda.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Partejar</string>
 	<string name="eth_address_copied">Adreça copiada.</string>
 	<string name="eth_same_address_note">Vòstra adreça Ethereum es totjorn la meteissa. Qual que la coneis pòt veire tot son istoric e son salde.</string>
-	<string name="eth_gas_note_receive">Los DAI e los USDT arriban a aquesta meteissa adreça. Per mandar de getons mai tard, la portafuèlha a tanben besonh d’un pauc d’ETH pels frais de ret.</string>
 	<string name="eth_send_title">Mandar</string>
 	<string name="eth_send_asset">De qué mandar</string>
 	<string name="eth_send_available">Disponible: %1$s</string>

@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Відновлювальна фраза з 12 слів. Зберігає ETH, DAI і USDT. З\'єднується через Tor.</string>
 	<string name="eth_create_info">Відновлювальну фразу буде показано після того, як Ви торкнетеся «Створити». Ваша адреса Ethereum щоразу та сама. Будь-хто, хто її знає, може бачити всю її історію та баланс.</string>
 	<string name="eth_create_invalid">Введіть назву й двічі той самий пароль.</string>
 	<string name="eth_wallet_added">Гаманець додано.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Поділитися</string>
 	<string name="eth_address_copied">Адресу скопійовано.</string>
 	<string name="eth_same_address_note">Ваша адреса Ethereum щоразу та сама. Будь-хто, хто її знає, може бачити всю її історію та баланс.</string>
-	<string name="eth_gas_note_receive">DAI і USDT надходять на цю саму адресу. Щоб пізніше надсилати токени, гаманцю також потрібно трохи ETH для мережевої комісії.</string>
 	<string name="eth_send_title">Надіслати</string>
 	<string name="eth_send_asset">Що надіслати</string>
 	<string name="eth_send_available">Доступно: %1$s</string>

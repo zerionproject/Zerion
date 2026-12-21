@@ -4,7 +4,6 @@
 	<string name="eth_symbol_eth">ETH</string>
 	<string name="eth_symbol_dai">DAI</string>
 	<string name="eth_symbol_usdt">USDT</string>
-	<string name="eth_chooser_about">Frase de recuperación de 12 pallabres. Contién ETH, DAI y USDT. Coneútase per Tor.</string>
 	<string name="eth_create_info">La frase de recuperación amuésase dempués de tocar Crear. La to direición d\'Ethereum ye siempre la mesma. Cualquiera que la conoza pue ver tol so historial y el so saldu.</string>
 	<string name="eth_create_invalid">Introduz un nome y la mesma contraseña dos veces.</string>
 	<string name="eth_wallet_added">Amestóse la cartera.</string>
@@ -79,7 +78,6 @@
 	<string name="eth_share">Compartir</string>
 	<string name="eth_address_copied">Copióse la direición.</string>
 	<string name="eth_same_address_note">La to direición d\'Ethereum ye siempre la mesma. Cualquiera que la conoza pue ver tol so historial y el so saldu.</string>
-	<string name="eth_gas_note_receive">DAI y USDT lleguen a esta mesma direición. P\'unviar fiches más tarde, la cartera tamién precisa daqué d\'ETH pa la comisión de la rede.</string>
 	<string name="eth_send_title">Unviar</string>
 	<string name="eth_send_asset">Qué unviar</string>
 	<string name="eth_send_available">Disponible: %1$s</string>
