@@ -3125,8 +3125,6 @@
 	<string name="st_section_data">მონაცემები</string>
 	<string name="st_section_display_alerts">ეკრანი და შეტყობინებები</string>
 	<string name="st_value_on">ჩართული</string>
-	<string name="st_security_reviews_title">უსაფრთხოების შემოწმებები</string>
-	<string name="st_security_reviews_summary">Cure53-ის დამოუკიდებელი უსაფრთხოების შეფასება 2026 წელს. ანგარიშები გამოქვეყნებულია.</string>
 	<string name="st_profiles_invisible_title">სხვა პროფილები უხილავი რჩება</string>
 	<string name="st_create_profile_password_note">აირჩიეთ პაროლი, რომელსაც სხვა არცერთი პროფილი არ იყენებს. ეს პაროლი ხსნის ახალ პროფილს.</string>
 	<string name="st_notifications_how">როგორ გაცნობებთ</string>
@@ -3536,9 +3534,6 @@
 	<string name="wallet_err_swap_fee_rate">საკომისიოს განაკვეთი გაცვლისთვის საჭიროზე დაბალია</string>
 	<string name="wallet_swap_merge_refused">ეს გაცვლა კონფიდენციალურობის სხვადასხვა ჯგუფის მონეტებს გააერთიანებდა. გაცვალეთ უფრო მცირე თანხა ან ჯერ გაყინეთ მონეტები.</string>
 	<string name="wallet_swap_button">გაცვლა</string>
-	<string name="wallet_swap_deposit_refused_open">ქსელის კვანძმა ეს გაცვლის შენატანი უარყო, მაგრამ ის შეიძლება მაინც შესრულდეს. მისი მონეტები დაკავებული რჩება და გაცვლა ღია რჩება „გაცვლების“ განყოფილებაში, სანამ შენატანი არ დადასტურდება, სანამ იმავე მონეტების დამხარჯავი გადახდა არ დადასტურდება, ან სანამ ლოდინს არ შეწყვეტთ.</string>
-	<string name="wallet_swap_status_later">გაცვლის სტატუსი განახლდება, როცა მას „გაცვლების“ განყოფილებაში შეამოწმებთ.</string>
-	<string name="wallet_swap_stop_waiting_open">ეს გადახდა გაცვლის შენატანია. ის დადასტურებული არ არის და ქსელი მას აღარ აჩვენებს. თუ ლოდინს შეწყვეტთ, მისი მონეტების ხელახლა დახარჯვა შესაძლებელი იქნება. გაცვლა შეიძლება მაინც შესრულდეს, ამიტომ ის ღია რჩება „გაცვლების“ განყოფილებაში და მისი შემოწმება გრძელდება. თუ შენატანი შესრულდება მას შემდეგ, რაც ამ მონეტებს ხელახლა დახარჯავთ, შეიძლება ორჯერ გადაიხადოთ.</string>
 	<string name="eth_wux_not_read_updating">ჯერ არ წაკითხულა. მიმდინარეობს განახლება.</string>
 	<string name="eth_wux_last_known_updating">ბოლოს ცნობილი ბალანსები. %1$s. მიმდინარეობს განახლება.</string>
 	<string name="eth_wux_last_known_idle">ბოლოს ცნობილი ბალანსები. %1$s. შესაძლოა, ისინი შეიცვალა.</string>
@@ -3598,4 +3593,21 @@
 	<string name="wpw_both_wrong_pin">%1$s-საფულეების PIN ან საფულის „%2$s“ პაროლი არასწორია.</string>
 	<string name="wpw_both_wrong_password">%1$s-საფულეების პაროლი ან საფულის „%2$s“ პაროლი არასწორია.</string>
 	<string name="wpw_wallet_of_coin">%1$s-საფულის „%2$s“ პაროლი</string>
+	<string name="wt9_txid_show_full">ტრანზაქციის სრული ID-ის ჩვენება</string>
+	<string name="wt9_txid_show_short">ტრანზაქციის მოკლე ID-ის ჩვენება</string>
+	<string name="wt9_txid_balance_change">უცნობია, ნაპოვნია ბალანსის ცვლილებით</string>
+	<string name="wt9_tx_kind_approval">ტოკენის ნებართვა</string>
+	<string name="wt9_tx_kind_deposit">გაცვლის შენატანი</string>
+	<string name="wt9_tx_kind_cancel">გაუქმება</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">ტოკენის ნებართვა გაცვლას უფლებას აძლევს, აიღოს მაქსიმუმ ეს თანხა. მონეტები ამ დროს არ გადაირიცხება.</string>
+	<string name="wt9_tx_deposit_note">ეს თანხა გაცვლაში შენატანად იხდება.</string>
+	<string name="wt9_tx_cancel_note">გაუქმება ანაცვლებს ადრინდელ გაგზავნას. მონეტები ამ დროს არ გადაირიცხება.</string>
+	<string name="wallet_swap9_deposit_refused_open">ქსელის კვანძმა ეს გაცვლის შენატანი უარყო, მაგრამ ის შეიძლება მაინც შესრულდეს. მისი მონეტები დაკავებული რჩება და გაცვლა ღია რჩება გაცვლების ისტორიაში, სანამ შენატანი არ დადასტურდება, სანამ იმავე მონეტების დამხარჯავი გადახდა არ დადასტურდება, ან სანამ ლოდინს არ შეწყვეტთ.</string>
+	<string name="wallet_swap9_status_later">გაცვლის სტატუსი განახლდება, როცა მას გაცვლების ისტორიაში შეამოწმებთ.</string>
+	<string name="wallet_swap9_stop_waiting_open">ეს გადახდა გაცვლის შენატანია. ის დადასტურებული არ არის და ქსელი მას აღარ აჩვენებს. თუ ლოდინს შეწყვეტთ, მისი მონეტების ხელახლა დახარჯვა შესაძლებელი იქნება. გაცვლა შეიძლება მაინც შესრულდეს, ამიტომ ის ღია რჩება გაცვლების ისტორიაში და მისი შემოწმება გრძელდება. თუ შენატანი შესრულდება მას შემდეგ, რაც ამ მონეტებს ხელახლა დახარჯავთ, შეიძლება ორჯერ გადაიხადოთ.</string>
+	<string name="wt9_usdc_paused">USDC-ის გადარიცხვები ემიტენტმა შეაჩერა.</string>
+	<string name="wt9_usdc_frozen">ემიტენტმა ერთ-ერთი ამ მისამართთაგანი USDC-ისთვის გაყინა.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT და USDC ამავე მისამართზე მოდის. მოგვიანებით ტოკენების გასაგზავნად საფულეს ქსელის საკომისიოსთვის ცოტა ETH-იც დასჭირდება.</string>
+	<string name="wt9_eth_chooser_about">12-სიტყვიანი აღდგენის ფრაზა. ინახავს ETH-ს, DAI-ს, USDT-სა და USDC-ს. უკავშირდება Tor-ით.</string>
 </resources>

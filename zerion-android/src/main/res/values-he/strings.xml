@@ -3172,8 +3172,6 @@
 	<string name="st_section_data">נתונים</string>
 	<string name="st_section_display_alerts">תצוגה והתראות</string>
 	<string name="st_value_on">פעיל</string>
-	<string name="st_security_reviews_title">בדיקות אבטחה</string>
-	<string name="st_security_reviews_summary">הערכת אבטחה עצמאית של Cure53 בשנת 2026. הדוחות פורסמו.</string>
 	<string name="st_profiles_invisible_title">פרופילים אחרים נשארים בלתי נראים</string>
 	<string name="st_create_profile_password_note">יש לבחור סיסמה שאף פרופיל אחר לא משתמש בה. הסיסמה הזו פותחת את הפרופיל החדש.</string>
 	<string name="st_notifications_how">איך מקבלים התראות</string>
@@ -3629,9 +3627,6 @@
 	<string name="wallet_err_swap_fee_rate">תעריף העמלה נמוך ממה שההחלפה דורשת</string>
 	<string name="wallet_swap_merge_refused">ההחלפה הזו תאחד מטבעות מאשכולות פרטיות נפרדים. יש להחליף סכום קטן יותר או להקפיא מטבעות קודם.</string>
 	<string name="wallet_swap_button">החלפה</string>
-	<string name="wallet_swap_deposit_refused_open">צומת הרשת דחה את ההפקדה של ההחלפה הזו, אבל היא עדיין עשויה לעבור. המטבעות שלה נשארים שמורים וההחלפה נשארת פתוחה תחת החלפות עד שההפקדה תאושר, עד שתשלום שמוציא את אותם מטבעות יאושר, או עד שתפסיקו להמתין לה.</string>
-	<string name="wallet_swap_status_later">סטטוס ההחלפה יתעדכן כשתבדקו אותו תחת החלפות.</string>
-	<string name="wallet_swap_stop_waiting_open">התשלום הזה הוא הפקדה של החלפה. הוא לא אושר והרשת כבר לא מציגה אותו. אם תפסיקו להמתין, אפשר יהיה להוציא שוב את המטבעות שלו. ההחלפה עדיין עשויה לעבור, ולכן היא נשארת פתוחה תחת החלפות וממשיכה להיבדק. אם ההפקדה תעבור אחרי שהוצאתם שוב את המטבעות האלה, אתם עלולים לשלם פעמיים.</string>
 	<string name="eth_wux_not_read_updating">עדיין לא נקרא. מתעדכן.</string>
 	<string name="eth_wux_last_known_updating">היתרות האחרונות הידועות. %1$s. מתעדכן.</string>
 	<string name="eth_wux_last_known_idle">היתרות האחרונות הידועות. %1$s. ייתכן שהן השתנו.</string>
@@ -3691,4 +3686,21 @@
 	<string name="wpw_both_wrong_pin">PIN שגוי של ארנקי %1$s או סיסמה שגויה של הארנק %2$s.</string>
 	<string name="wpw_both_wrong_password">סיסמה שגויה של ארנקי %1$s או סיסמה שגויה של הארנק %2$s.</string>
 	<string name="wpw_wallet_of_coin">סיסמת ארנק ה-%1$s בשם %2$s</string>
+	<string name="wt9_txid_show_full">הצגת מזהה העסקה המלא</string>
+	<string name="wt9_txid_show_short">הצגת מזהה העסקה המקוצר</string>
+	<string name="wt9_txid_balance_change">לא ידוע, אותר לפי שינוי ביתרה</string>
+	<string name="wt9_tx_kind_approval">אישור טוקן</string>
+	<string name="wt9_tx_kind_deposit">הפקדת החלפה</string>
+	<string name="wt9_tx_kind_cancel">ביטול</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">אישור טוקן מאפשר להחלפה לקחת עד הסכום הזה. הוא לא מעביר מטבעות.</string>
+	<string name="wt9_tx_deposit_note">הסכום הזה משולם לתוך החלפה.</string>
+	<string name="wt9_tx_cancel_note">ביטול מחליף שליחה קודמת. הוא לא מעביר מטבעות.</string>
+	<string name="wallet_swap9_deposit_refused_open">צומת הרשת דחה את ההפקדה של ההחלפה הזו, אבל היא עדיין עשויה לעבור. המטבעות שלה נשארים שמורים וההחלפה נשארת פתוחה בהיסטוריית ההחלפות עד שההפקדה תאושר, עד שתשלום שמוציא את אותם מטבעות יאושר, או עד שתפסיקו להמתין לה.</string>
+	<string name="wallet_swap9_status_later">סטטוס ההחלפה יתעדכן כשתבדקו אותו בהיסטוריית ההחלפות.</string>
+	<string name="wallet_swap9_stop_waiting_open">התשלום הזה הוא הפקדה של החלפה. הוא לא אושר והרשת כבר לא מציגה אותו. אם תפסיקו להמתין, אפשר יהיה להוציא שוב את המטבעות שלו. ההחלפה עדיין עשויה לעבור, ולכן היא נשארת פתוחה בהיסטוריית ההחלפות וממשיכה להיבדק. אם ההפקדה תעבור אחרי שהוצאתם שוב את המטבעות האלה, אתם עלולים לשלם פעמיים.</string>
+	<string name="wt9_usdc_paused">המנפיק השהה את העברות ה-USDC.</string>
+	<string name="wt9_usdc_frozen">המנפיק הקפיא אחת מהכתובות האלה עבור USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT ו-USDC מגיעים לאותה כתובת. כדי לשלוח טוקנים בהמשך, הארנק צריך גם מעט ETH לעמלת הרשת.</string>
+	<string name="wt9_eth_chooser_about">ביטוי שחזור של 12 מילים. מחזיק ETH, DAI, USDT ו-USDC. מתחבר דרך Tor.</string>
 </resources>

@@ -166,9 +166,7 @@ final class EthText {
 			String currency) {
 		BigDecimal value = rates == null || atomic == null ? null
 				: rates.fiatValue(asset, atomic, currency);
-		if (value == null) {
-			return FiatText.unknown(currency);
-		}
+		if (value == null) return "";
 		return FiatText.about(value, currency);
 	}
 

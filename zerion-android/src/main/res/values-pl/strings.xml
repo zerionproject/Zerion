@@ -3223,8 +3223,6 @@
 	<string name="st_section_data">Dane</string>
 	<string name="st_section_display_alerts">Wyświetlanie i powiadomienia</string>
 	<string name="st_value_on">Włączone</string>
-	<string name="st_security_reviews_title">Audyty bezpieczeństwa</string>
-	<string name="st_security_reviews_summary">Niezależna ocena bezpieczeństwa przeprowadzona przez Cure53 w 2026 roku. Raporty są opublikowane.</string>
 	<string name="st_profiles_invisible_title">Inne profile pozostają niewidoczne</string>
 	<string name="st_create_profile_password_note">Wybierz hasło, którego nie używa żaden inny profil. To hasło otwiera nowy profil.</string>
 	<string name="st_notifications_how">Sposób powiadamiania</string>
@@ -3680,9 +3678,6 @@
 	<string name="wallet_err_swap_fee_rate">Stawka opłaty jest niższa, niż wymaga wymiana</string>
 	<string name="wallet_swap_merge_refused">Ta wymiana połączyłaby monety z różnych grup. Wymień mniejszą kwotę albo najpierw zamroź monety.</string>
 	<string name="wallet_swap_button">Wymień</string>
-	<string name="wallet_swap_deposit_refused_open">Węzeł sieci odrzucił ten depozyt wymiany, ale może on jeszcze przejść. Jego monety pozostają wstrzymane, a wymiana pozostaje otwarta w sekcji Wymiany, dopóki depozyt nie zostanie potwierdzony, nie zostanie potwierdzona płatność wydająca te same monety albo nie przestaniesz na niego czekać.</string>
-	<string name="wallet_swap_status_later">Stan wymiany zaktualizuje się, gdy sprawdzisz go w sekcji Wymiany.</string>
-	<string name="wallet_swap_stop_waiting_open">Ta płatność jest depozytem wymiany. Nie jest potwierdzona, a sieć już jej nie pokazuje. Jeśli przestaniesz czekać, jej monety będzie można wydać ponownie. Wymiana może jeszcze przejść, więc pozostaje otwarta w sekcji Wymiany i nadal jest sprawdzana. Jeśli depozyt przejdzie po tym, jak ponownie wydasz te monety, możesz zapłacić dwa razy.</string>
 	<string name="eth_wux_not_read_updating">Jeszcze nie odczytano. Aktualizowanie.</string>
 	<string name="eth_wux_last_known_updating">Ostatnie znane salda. %1$s. Aktualizowanie.</string>
 	<string name="eth_wux_last_known_idle">Ostatnie znane salda. %1$s. Mogły się zmienić.</string>
@@ -3742,4 +3737,21 @@
 	<string name="wpw_both_wrong_pin">Nieprawidłowy PIN do portfeli %1$s lub nieprawidłowe hasło portfela %2$s.</string>
 	<string name="wpw_both_wrong_password">Nieprawidłowe hasło do portfeli %1$s lub nieprawidłowe hasło portfela %2$s.</string>
 	<string name="wpw_wallet_of_coin">Hasło portfela %1$s %2$s</string>
+	<string name="wt9_txid_show_full">Pokaż pełne ID transakcji</string>
+	<string name="wt9_txid_show_short">Pokaż skrócone ID transakcji</string>
+	<string name="wt9_txid_balance_change">Nieznane, wykryto po zmianie salda</string>
+	<string name="wt9_tx_kind_approval">Zgoda na token</string>
+	<string name="wt9_tx_kind_deposit">Depozyt wymiany</string>
+	<string name="wt9_tx_kind_cancel">Anulowanie</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Zgoda na token pozwala wymianie pobrać najwyżej tę kwotę. Nie przenosi monet.</string>
+	<string name="wt9_tx_deposit_note">Ta kwota jest wpłacana do wymiany.</string>
+	<string name="wt9_tx_cancel_note">Anulowanie zastępuje wcześniejsze wysłanie. Nie przenosi monet.</string>
+	<string name="wallet_swap9_deposit_refused_open">Węzeł sieci odrzucił ten depozyt wymiany, ale może on jeszcze przejść. Jego monety pozostają wstrzymane, a wymiana pozostaje otwarta w historii wymian, dopóki depozyt nie zostanie potwierdzony, nie zostanie potwierdzona płatność wydająca te same monety albo nie przestaniesz na niego czekać.</string>
+	<string name="wallet_swap9_status_later">Stan wymiany zaktualizuje się, gdy sprawdzisz go w historii wymian.</string>
+	<string name="wallet_swap9_stop_waiting_open">Ta płatność jest depozytem wymiany. Nie jest potwierdzona, a sieć już jej nie pokazuje. Jeśli przestaniesz czekać, jej monety będzie można wydać ponownie. Wymiana może jeszcze przejść, więc pozostaje otwarta w historii wymian i nadal jest sprawdzana. Jeśli depozyt przejdzie po tym, jak ponownie wydasz te monety, możesz zapłacić dwa razy.</string>
+	<string name="wt9_usdc_paused">Przelewy USDC zostały wstrzymane przez emitenta.</string>
+	<string name="wt9_usdc_frozen">Emitent zamroził jeden z tych adresów dla USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT i USDC trafiają na ten sam adres. Aby później wysyłać tokeny, portfel potrzebuje też trochę ETH na opłatę sieciową.</string>
+	<string name="wt9_eth_chooser_about">Fraza odzyskiwania z 12 słów. Przechowuje ETH, DAI, USDT i USDC. Łączy się przez Tor.</string>
 </resources>

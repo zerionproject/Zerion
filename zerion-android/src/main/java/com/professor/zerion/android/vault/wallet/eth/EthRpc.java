@@ -363,13 +363,15 @@ public final class EthRpc {
 		@Nullable
 		public final EthAddress to;
 		public final BigInteger value;
+		public final boolean oversized;
 
 		BlockTx(byte[] hash, EthAddress from, @Nullable EthAddress to,
-				BigInteger value) {
+				BigInteger value, boolean oversized) {
 			this.hash = hash;
 			this.from = from;
 			this.to = to;
 			this.value = value;
+			this.oversized = oversized;
 		}
 	}
 
@@ -570,11 +572,14 @@ public final class EthRpc {
 				throw malformed();
 			}
 			Object toRaw = t.get("to");
+			Object input = t.get("input");
 			txs.add(new BlockTx(hash(field(t, "hash")),
 					address(field(t, "from")),
 					toRaw == null || toRaw == StrictJson.NULL ? null
 							: address(toRaw),
-					quantity(field(t, "value"))));
+					quantity(field(t, "value")),
+					input instanceof String && ((String) input).length()
+							> 2 + 2L * EthTx.MAX_DATA));
 		}
 		return new FullBlock(number, blockHash, txs);
 	}

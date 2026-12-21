@@ -3184,8 +3184,6 @@
 	<string name="st_section_data">Datos</string>
 	<string name="st_section_display_alerts">Pantalla y notificaciones</string>
 	<string name="st_value_on">Activado</string>
-	<string name="st_security_reviews_title">Revisiones de seguridad</string>
-	<string name="st_security_reviews_summary">Evaluación de seguridad independiente de Cure53 en 2026. Los informes están publicados.</string>
 	<string name="st_profiles_invisible_title">Los demás perfiles permanecen invisibles</string>
 	<string name="st_create_profile_password_note">Elige una contraseña que no use ningún otro perfil. Esta contraseña abre el perfil nuevo.</string>
 	<string name="st_notifications_how">Cómo se te avisa</string>
@@ -3618,9 +3616,6 @@
 	<string name="wallet_err_swap_fee_rate">La tarifa es inferior a la que necesita el intercambio</string>
 	<string name="wallet_swap_merge_refused">Este intercambio juntaría monedas de grupos separados. Intercambia un importe menor o congela primero algunas monedas.</string>
 	<string name="wallet_swap_button">Intercambiar</string>
-	<string name="wallet_swap_deposit_refused_open">El nodo de la red rechazó este depósito de intercambio, pero aún puede completarse. Sus monedas siguen retenidas y el intercambio sigue abierto en Intercambios hasta que se confirme el depósito, se confirme un pago que gaste las mismas monedas o dejes de esperarlo.</string>
-	<string name="wallet_swap_status_later">El estado del intercambio se actualizará cuando lo compruebes en Intercambios.</string>
-	<string name="wallet_swap_stop_waiting_open">Este pago es un depósito de intercambio. No está confirmado y la red ya no lo muestra. Si dejas de esperar, sus monedas se pueden gastar de nuevo. El intercambio aún puede completarse, así que sigue abierto en Intercambios y se sigue comprobando. Si el depósito se completa después de que hayas vuelto a gastar estas monedas, podrías pagar dos veces.</string>
 	<string name="eth_wux_not_read_updating">Aún no se ha leído. Actualizando.</string>
 	<string name="eth_wux_last_known_updating">Últimos saldos conocidos. %1$s. Actualizando.</string>
 	<string name="eth_wux_last_known_idle">Últimos saldos conocidos. %1$s. Puede que hayan cambiado.</string>
@@ -3680,4 +3675,21 @@
 	<string name="wpw_both_wrong_pin">PIN de los monederos %1$s incorrecto o contraseña del monedero %2$s incorrecta.</string>
 	<string name="wpw_both_wrong_password">Contraseña de los monederos %1$s incorrecta o contraseña del monedero %2$s incorrecta.</string>
 	<string name="wpw_wallet_of_coin">Contraseña del monedero %1$s %2$s</string>
+	<string name="wt9_txid_show_full">Mostrar el ID completo de la transacción</string>
+	<string name="wt9_txid_show_short">Mostrar el ID abreviado de la transacción</string>
+	<string name="wt9_txid_balance_change">No se conoce, se encontró por un cambio de saldo</string>
+	<string name="wt9_tx_kind_approval">Aprobación de token</string>
+	<string name="wt9_tx_kind_deposit">Depósito de intercambio</string>
+	<string name="wt9_tx_kind_cancel">Cancelación</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Una aprobación de token permite que un intercambio tome hasta este importe. No mueve ninguna moneda.</string>
+	<string name="wt9_tx_deposit_note">Este importe se paga en un intercambio.</string>
+	<string name="wt9_tx_cancel_note">Una cancelación sustituye un envío anterior. No mueve ninguna moneda.</string>
+	<string name="wallet_swap9_deposit_refused_open">El nodo de la red rechazó este depósito de intercambio, pero aún puede completarse. Sus monedas siguen retenidas y el intercambio sigue abierto en el historial de intercambios hasta que se confirme el depósito, se confirme un pago que gaste las mismas monedas o dejes de esperarlo.</string>
+	<string name="wallet_swap9_status_later">El estado del intercambio se actualizará cuando lo compruebes en el historial de intercambios.</string>
+	<string name="wallet_swap9_stop_waiting_open">Este pago es un depósito de intercambio. No está confirmado y la red ya no lo muestra. Si dejas de esperar, sus monedas se pueden gastar de nuevo. El intercambio aún puede completarse, así que sigue abierto en el historial de intercambios y se sigue comprobando. Si el depósito se completa después de que hayas vuelto a gastar estas monedas, podrías pagar dos veces.</string>
+	<string name="wt9_usdc_paused">El emisor ha pausado las transferencias de USDC.</string>
+	<string name="wt9_usdc_frozen">El emisor congeló una de estas direcciones para USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT y USDC llegan a esta misma dirección. Para enviar tokens más adelante, el monedero también necesita algo de ETH para la comisión de red.</string>
+	<string name="wt9_eth_chooser_about">Frase de recuperación de 12 palabras. Guarda ETH, DAI, USDT y USDC. Se conecta a través de Tor.</string>
 </resources>

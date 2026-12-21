@@ -3106,8 +3106,6 @@
 	<string name="st_section_data">Podaci</string>
 	<string name="st_section_display_alerts">Prikaz i obavještenja</string>
 	<string name="st_value_on">Uključeno</string>
-	<string name="st_security_reviews_title">Sigurnosne provjere</string>
-	<string name="st_security_reviews_summary">Nezavisna sigurnosna procjena koju je izvršio Cure53 u 2026. Izvještaji su objavljeni.</string>
 	<string name="st_profiles_invisible_title">Ostali profili ostaju nevidljivi</string>
 	<string name="st_create_profile_password_note">Odaberi lozinku koju ne koristi nijedan drugi profil. Ova lozinka otvara novi profil.</string>
 	<string name="st_notifications_how">Kako dobijaš obavještenja</string>
@@ -3540,9 +3538,6 @@
 	<string name="wallet_err_swap_fee_rate">Stopa naknade je niža od one koju zamjena zahtijeva</string>
 	<string name="wallet_swap_merge_refused">Ova zamjena bi spojila novčiće iz odvojenih grupa. Zamijeni manji iznos ili prvo zamrzni novčiće.</string>
 	<string name="wallet_swap_button">Zamjena</string>
-	<string name="wallet_swap_deposit_refused_open">Mrežni čvor je odbio ovaj depozit zamjene, ali on i dalje može proći. Njegovi novčići ostaju zadržani, a zamjena ostaje otvorena pod „Zamjene“ dok se depozit ne potvrdi, dok se ne potvrdi plaćanje koje troši iste novčiće ili dok ne prestaneš čekati na njega.</string>
-	<string name="wallet_swap_status_later">Status zamjene će se ažurirati kada ga provjeriš pod „Zamjene“.</string>
-	<string name="wallet_swap_stop_waiting_open">Ovo plaćanje je depozit zamjene. Nije potvrđeno i mreža ga više ne prikazuje. Ako prestaneš čekati, njegovi novčići se mogu ponovo potrošiti. Zamjena i dalje može proći, pa ostaje otvorena pod „Zamjene“ i dalje se provjerava. Ako depozit prođe nakon što ponovo potrošiš ove novčiće, moglo bi doći do dvostrukog plaćanja.</string>
 	<string name="eth_wux_not_read_updating">Još nije pročitano. Ažurira se.</string>
 	<string name="eth_wux_last_known_updating">Posljednja poznata stanja. %1$s. Ažurira se.</string>
 	<string name="eth_wux_last_known_idle">Posljednja poznata stanja. %1$s. Možda su se promijenila.</string>
@@ -3602,4 +3597,21 @@
 	<string name="wpw_both_wrong_pin">Pogrešan PIN za %1$s novčanike ili pogrešna lozinka za novčanik %2$s.</string>
 	<string name="wpw_both_wrong_password">Pogrešna lozinka za %1$s novčanike ili pogrešna lozinka za novčanik %2$s.</string>
 	<string name="wpw_wallet_of_coin">Lozinka za %1$s novčanik %2$s</string>
+	<string name="wt9_txid_show_full">Prikaži cijeli ID transakcije</string>
+	<string name="wt9_txid_show_short">Prikaži skraćeni ID transakcije</string>
+	<string name="wt9_txid_balance_change">Nije poznat, pronađeno po promjeni stanja</string>
+	<string name="wt9_tx_kind_approval">Odobrenje tokena</string>
+	<string name="wt9_tx_kind_deposit">Depozit zamjene</string>
+	<string name="wt9_tx_kind_cancel">Otkazivanje</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Odobrenje tokena dozvoljava zamjeni da uzme najviše ovaj iznos. Ne pomjera novčiće.</string>
+	<string name="wt9_tx_deposit_note">Ovaj iznos se uplaćuje u zamjenu.</string>
+	<string name="wt9_tx_cancel_note">Otkazivanje zamjenjuje ranije slanje. Ne pomjera novčiće.</string>
+	<string name="wallet_swap9_deposit_refused_open">Mrežni čvor je odbio ovaj depozit zamjene, ali on i dalje može proći. Njegovi novčići ostaju zadržani, a zamjena ostaje otvorena u historiji zamjena dok se depozit ne potvrdi, dok se ne potvrdi plaćanje koje troši iste novčiće ili dok ne prestaneš čekati na njega.</string>
+	<string name="wallet_swap9_status_later">Status zamjene će se ažurirati kada ga provjeriš u historiji zamjena.</string>
+	<string name="wallet_swap9_stop_waiting_open">Ovo plaćanje je depozit zamjene. Nije potvrđeno i mreža ga više ne prikazuje. Ako prestaneš čekati, njegovi novčići se mogu ponovo potrošiti. Zamjena i dalje može proći, pa ostaje otvorena u historiji zamjena i dalje se provjerava. Ako depozit prođe nakon što ponovo potrošiš ove novčiće, moglo bi doći do dvostrukog plaćanja.</string>
+	<string name="wt9_usdc_paused">Izdavalac je pauzirao USDC prijenose.</string>
+	<string name="wt9_usdc_frozen">Izdavalac je zamrznuo jednu od ovih adresa za USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT i USDC stižu na ovu istu adresu. Da kasnije šalješ tokene, novčaniku treba i malo ETH za mrežnu naknadu.</string>
+	<string name="wt9_eth_chooser_about">Fraza za oporavak od 12 riječi. Čuva ETH, DAI, USDT i USDC. Povezuje se preko Tor mreže.</string>
 </resources>

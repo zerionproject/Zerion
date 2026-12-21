@@ -3126,8 +3126,6 @@
 	<string name="st_section_data">ডেটা</string>
 	<string name="st_section_display_alerts">ডিসপ্লে ও নোটিফিকেশন</string>
 	<string name="st_value_on">চালু</string>
-	<string name="st_security_reviews_title">নিরাপত্তা পর্যালোচনা</string>
-	<string name="st_security_reviews_summary">২০২৬ সালে Cure53-এর স্বাধীন নিরাপত্তা মূল্যায়ন। রিপোর্টগুলো প্রকাশিত।</string>
 	<string name="st_profiles_invisible_title">অন্য প্রোফাইলগুলো অদৃশ্য থাকে</string>
 	<string name="st_create_profile_password_note">এমন একটি পাসওয়ার্ড বেছে নিন যা অন্য কোনো প্রোফাইল ব্যবহার করে না। এই পাসওয়ার্ড নতুন প্রোফাইলটি খোলে।</string>
 	<string name="st_notifications_how">আপনাকে কীভাবে জানানো হয়</string>
@@ -3537,9 +3535,6 @@
 	<string name="wallet_err_swap_fee_rate">ফি রেট সোয়াপের প্রয়োজনের চেয়ে কম</string>
 	<string name="wallet_swap_merge_refused">এই সোয়াপ আলাদা গ্রুপের কয়েন একসাথে যুক্ত করবে। কম পরিমাণ সোয়াপ করুন অথবা আগে কয়েন ফ্রিজ করুন।</string>
 	<string name="wallet_swap_button">সোয়াপ</string>
-	<string name="wallet_swap_deposit_refused_open">নেটওয়ার্ক নোড এই সোয়াপ জমা প্রত্যাখ্যান করেছে, তবে এটি তবুও সম্পন্ন হতে পারে। জমা নিশ্চিত না হওয়া, একই কয়েন খরচ করা কোনো পেমেন্ট নিশ্চিত না হওয়া, অথবা আপনি এর জন্য অপেক্ষা বন্ধ না করা পর্যন্ত এর কয়েন আটকে থাকবে এবং সোয়াপটি সোয়াপ অংশে খোলা থাকবে।</string>
-	<string name="wallet_swap_status_later">সোয়াপ অংশে যাচাই করলে সোয়াপের অবস্থা আপডেট হবে।</string>
-	<string name="wallet_swap_stop_waiting_open">এই পেমেন্টটি একটি সোয়াপ জমা। এটি নিশ্চিত হয়নি এবং নেটওয়ার্ক আর এটি দেখাচ্ছে না। আপনি অপেক্ষা বন্ধ করলে এর কয়েনগুলো আবার খরচ করা যাবে। সোয়াপটি তবুও সম্পন্ন হতে পারে, তাই এটি সোয়াপ অংশে খোলা থাকবে এবং যাচাই চলতে থাকবে। আপনি এই কয়েনগুলো আবার খরচ করার পরে জমাটি সম্পন্ন হলে, আপনার দুইবার পেমেন্ট হয়ে যেতে পারে।</string>
 	<string name="eth_wux_not_read_updating">এখনও পড়া হয়নি। আপডেট হচ্ছে।</string>
 	<string name="eth_wux_last_known_updating">সর্বশেষ জানা ব্যালেন্স। %1$s। আপডেট হচ্ছে।</string>
 	<string name="eth_wux_last_known_idle">সর্বশেষ জানা ব্যালেন্স। %1$s। এগুলো বদলে থাকতে পারে।</string>
@@ -3599,4 +3594,21 @@
 	<string name="wpw_both_wrong_pin">%1$s ওয়ালেটগুলোর PIN ভুল অথবা %2$s ওয়ালেটটির পাসওয়ার্ড ভুল।</string>
 	<string name="wpw_both_wrong_password">%1$s ওয়ালেটগুলোর পাসওয়ার্ড ভুল অথবা %2$s ওয়ালেটটির পাসওয়ার্ড ভুল।</string>
 	<string name="wpw_wallet_of_coin">%2$s নামের %1$s ওয়ালেটটির পাসওয়ার্ড</string>
+	<string name="wt9_txid_show_full">সম্পূর্ণ লেনদেন ID দেখান</string>
+	<string name="wt9_txid_show_short">সংক্ষিপ্ত লেনদেন ID দেখান</string>
+	<string name="wt9_txid_balance_change">জানা নেই, ব্যালেন্সের পরিবর্তন থেকে পাওয়া গেছে</string>
+	<string name="wt9_tx_kind_approval">টোকেন অনুমোদন</string>
+	<string name="wt9_tx_kind_deposit">সোয়াপ জমা</string>
+	<string name="wt9_tx_kind_cancel">বাতিল</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">টোকেন অনুমোদন একটি সোয়াপকে সর্বোচ্চ এই পরিমাণ নিতে দেয়। এতে কোনো কয়েন সরে না।</string>
+	<string name="wt9_tx_deposit_note">এই পরিমাণ একটি সোয়াপে জমা দেওয়া হয়।</string>
+	<string name="wt9_tx_cancel_note">বাতিল আগের একটি পাঠানোকে প্রতিস্থাপন করে। এতে কোনো কয়েন সরে না।</string>
+	<string name="wallet_swap9_deposit_refused_open">নেটওয়ার্ক নোড এই সোয়াপ জমা প্রত্যাখ্যান করেছে, তবে এটি তবুও সম্পন্ন হতে পারে। জমা নিশ্চিত না হওয়া, একই কয়েন খরচ করা কোনো পেমেন্ট নিশ্চিত না হওয়া, অথবা আপনি এর জন্য অপেক্ষা বন্ধ না করা পর্যন্ত এর কয়েন আটকে থাকবে এবং সোয়াপটি সোয়াপের ইতিহাসে খোলা থাকবে।</string>
+	<string name="wallet_swap9_status_later">সোয়াপের ইতিহাসে যাচাই করলে সোয়াপের অবস্থা আপডেট হবে।</string>
+	<string name="wallet_swap9_stop_waiting_open">এই পেমেন্টটি একটি সোয়াপ জমা। এটি নিশ্চিত হয়নি এবং নেটওয়ার্ক আর এটি দেখাচ্ছে না। আপনি অপেক্ষা বন্ধ করলে এর কয়েনগুলো আবার খরচ করা যাবে। সোয়াপটি তবুও সম্পন্ন হতে পারে, তাই এটি সোয়াপের ইতিহাসে খোলা থাকবে এবং যাচাই চলতে থাকবে। আপনি এই কয়েনগুলো আবার খরচ করার পরে জমাটি সম্পন্ন হলে, আপনার দুইবার পেমেন্ট হয়ে যেতে পারে।</string>
+	<string name="wt9_usdc_paused">ইস্যুকারী USDC ট্রান্সফার থামিয়ে রেখেছে।</string>
+	<string name="wt9_usdc_frozen">ইস্যুকারী এই ঠিকানাগুলোর একটিকে USDC-র জন্য ফ্রিজ করেছে।</string>
+	<string name="wt9_gas_note_receive">DAI, USDT ও USDC এই একই ঠিকানায় আসে। পরে টোকেন পাঠাতে ওয়ালেটের নেটওয়ার্ক ফি-র জন্য কিছু ETH-ও লাগবে।</string>
+	<string name="wt9_eth_chooser_about">১২ শব্দের রিকভারি ফ্রেজ। ETH, DAI, USDT ও USDC রাখে। Tor-এর মাধ্যমে সংযোগ করে।</string>
 </resources>

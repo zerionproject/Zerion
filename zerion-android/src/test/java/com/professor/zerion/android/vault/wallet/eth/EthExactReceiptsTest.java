@@ -424,6 +424,135 @@ public class EthExactReceiptsTest {
 	}
 
 	@Test
+	public void sourcesThatDisagreeOnASettlingRowCostATryAndTakeTheNameBack()
+			throws Exception {
+		EthFixture f = started();
+		f.source.balanceFrom(OWN, 1002, eth(7));
+		f.source.received(1002, FIRST, OTHER, eth(2), (byte) 9);
+		cycle(f, 1003);
+		assertTrue(f.wallet.resolveReceipts());
+		assertEquals(1, exact(f.wallet).size());
+		cycle(f, 1014);
+		f.source.failing.add("receipt");
+		f.source.failure = EthSourceException.Reason.DISAGREE;
+		assertTrue(f.wallet.resolveReceipts());
+		assertEquals(1, stored(f).windows().size());
+		assertEquals(1, stored(f).windows().get(0).tries);
+		assertEquals(0, exactStored(f));
+		assertTrue(exact(f.wallet).isEmpty());
+		assertEquals(1, unexplained(f.wallet).size());
+		assertEquals(eth(2), sum(incoming(f.wallet)));
+		assertEquals(blocks(1001, 1003), f.source.moveReads);
+
+		f.source.failing.clear();
+		assertTrue(f.wallet.resolveReceipts());
+		assertEquals(6, f.source.moveReads.size());
+		assertEquals(1, exactStored(f));
+		assertTrue(stored(f).windows().isEmpty());
+		for (EthWallet w : new EthWallet[] {f.wallet, reopened(f)}) {
+			assertEquals(1, incoming(w).size());
+			assertArrayEquals(FIRST, incoming(w).get(0).txHash());
+			assertFalse(incoming(w).get(0).confirming);
+			assertEquals(eth(2), sum(incoming(w)));
+		}
+	}
+
+	@Test
+	public void sourcesThatNeverAgreeOnASettlingRowLeaveABalanceChange()
+			throws Exception {
+		EthFixture f = started();
+		f.source.balanceFrom(OWN, 1002, eth(7));
+		f.source.received(1002, FIRST, OTHER, eth(2), (byte) 9);
+		cycle(f, 1003);
+		assertTrue(f.wallet.resolveReceipts());
+		cycle(f, 1014);
+		f.source.failing.add("receipt");
+		f.source.failure = EthSourceException.Reason.DISAGREE;
+		for (int i = 1; i < EthHistory.MAX_WINDOW_TRIES; i++) {
+			f.wallet.resolveReceipts();
+			assertEquals(1, stored(f).windows().size());
+			assertEquals(i, stored(f).windows().get(0).tries);
+			assertEquals(0, exactStored(f));
+			assertTrue(exact(f.wallet).isEmpty());
+			assertEquals(eth(2), sum(incoming(f.wallet)));
+		}
+		f.wallet.resolveReceipts();
+		assertTrue(stored(f).windows().isEmpty());
+		assertEquals(0, exactStored(f));
+		int reads = f.source.moveReads.size();
+		f.source.failing.clear();
+		cycle(f, 1040);
+		assertFalse(f.wallet.resolveReceipts());
+		assertEquals(reads, f.source.moveReads.size());
+		for (EthWallet w : new EthWallet[] {f.wallet, reopened(f)}) {
+			assertTrue(exact(w).isEmpty());
+			assertEquals(1, unexplained(w).size());
+			assertNull(unexplained(w).get(0).counterparty);
+			assertFalse(unexplained(w).get(0).confirming);
+			assertEquals(eth(2), sum(incoming(w)));
+		}
+	}
+
+	@Test
+	public void aSecondWindowIsStoredWhileTheFirstOneIsDisputed()
+			throws Exception {
+		EthFixture f = started();
+		f.source.balanceFrom(OWN, 1002, eth(7));
+		f.source.received(1002, FIRST, OTHER, eth(2), (byte) 9);
+		cycle(f, 1003);
+		f.source.balanceFrom(OWN, 1005, eth(8));
+		f.source.received(1005, SECOND, DEST, eth(1), (byte) 8);
+		cycle(f, 1006);
+		assertEquals(2, stored(f).windows().size());
+		assertTrue(f.wallet.resolveReceipts());
+		assertTrue(f.wallet.resolveReceipts());
+		assertEquals(blocks(1001, 1006), f.source.moveReads);
+		assertEquals(2, exact(f.wallet).size());
+
+		cycle(f, 1020);
+		f.source.unknownReceipts.add(
+				org.bouncycastle.util.encoders.Hex.toHexString(FIRST));
+		assertTrue(f.wallet.resolveReceipts());
+		assertEquals(1, exactStored(f));
+		assertEquals(1, stored(f).windows().size());
+		assertEquals(n(1003), stored(f).windows().get(0).to);
+		assertEquals(1, stored(f).windows().get(0).tries);
+		assertEquals(1, exact(f.wallet).size());
+		assertArrayEquals(SECOND, exact(f.wallet).get(0).txHash());
+		assertFalse(exact(f.wallet).get(0).confirming);
+		assertEquals(1, unexplained(f.wallet).size());
+		assertEquals(eth(2), unexplained(f.wallet).get(0).amount);
+		assertEquals(eth(3), sum(incoming(f.wallet)));
+	}
+
+	@Test
+	public void aSecondWindowIsReadWhileABlockOfTheFirstOneIsDisputed()
+			throws Exception {
+		EthFixture f = started();
+		f.source.balanceFrom(OWN, 1002, eth(7));
+		f.source.received(1002, FIRST, OTHER, eth(2), (byte) 9);
+		f.source.disputed.add(n(1002));
+		cycle(f, 1003);
+		f.source.balanceFrom(OWN, 1005, eth(8));
+		f.source.received(1005, SECOND, DEST, eth(1), (byte) 8);
+		cycle(f, 1006);
+		assertEquals(2, stored(f).windows().size());
+		f.wallet.resolveReceipts();
+		assertEquals(Arrays.asList(n(1001), n(1002), n(1004), n(1005)),
+				f.source.moveReads);
+		assertEquals(1, stored(f).windows().get(0).tries);
+		assertEquals(0, stored(f).windows().get(1).tries);
+		assertTrue(f.wallet.resolveReceipts());
+		assertEquals(Arrays.asList(n(1001), n(1002), n(1004), n(1005),
+				n(1002), n(1006)), f.source.moveReads);
+		assertEquals(2, stored(f).windows().get(0).tries);
+		assertEquals(1, exact(f.wallet).size());
+		assertArrayEquals(SECOND, exact(f.wallet).get(0).txHash());
+		assertEquals(eth(2), sum(unexplained(f.wallet)));
+		assertEquals(eth(3), sum(incoming(f.wallet)));
+	}
+
+	@Test
 	public void theWindowStartsAtTheLastReadingEvenWhenItWasNotStoredAgain()
 			throws Exception {
 		EthFixture f = started();
@@ -736,6 +865,32 @@ public class EthExactReceiptsTest {
 	}
 
 	@Test
+	public void aStoredWindowWiderThanTheCapIsRefusedWhenRead()
+			throws Exception {
+		String head = "ZETHH1\n"
+				+ "S,500,990,988,5,0\n";
+		String tail = "L,ETH,1003,7,1700\n";
+		long cap = EthReceipts.MAX_WINDOW_BLOCKS;
+		EthHistory atCap = EthHistory.parse(head + "W,1000," + (1000 + cap)
+				+ ",5,7,0\n" + tail);
+		assertEquals(1, atCap.windows().size());
+		assertEquals(n(1000 + cap), atCap.windows().get(0).to);
+		String[] wide = {
+				"W,1000," + (1001 + cap) + ",5,7,0\n",
+				"W,1000,900000000,5,7,0\n",
+				"W,0,99999999999999999999999999999999999999,5,7,0\n"
+		};
+		for (String line : wide) {
+			try {
+				EthHistory.parse(head + line + tail);
+				fail();
+			} catch (EthDecodeException expected) {
+				assertNotNull(expected);
+			}
+		}
+	}
+
+	@Test
 	public void malformedExactRowsAndWindowsAreRefused() {
 		Runnable[] bad = {
 				() -> new EthHistory.Entry(EthHistory.Kind.NATIVE_IN, ETHER,
@@ -754,6 +909,8 @@ public class EthExactReceiptsTest {
 				() -> new EthHistory.Window(n(5), n(5), n(1), n(2), 0),
 				() -> new EthHistory.Window(n(5), n(6), n(1), n(2),
 						EthHistory.MAX_WINDOW_TRIES + 1),
+				() -> new EthHistory.Window(n(5),
+						n(6 + EthReceipts.MAX_WINDOW_BLOCKS), n(1), n(2), 0),
 				() -> EthHistory.empty().withWindows(Arrays.asList(
 						new EthHistory.Window(n(5), n(9), n(1), n(2), 0),
 						new EthHistory.Window(n(8), n(12), n(2), n(3), 0)))

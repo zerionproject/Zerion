@@ -3072,8 +3072,6 @@
 	<string name="st_section_data">데이터</string>
 	<string name="st_section_display_alerts">화면 및 알림</string>
 	<string name="st_value_on">켜짐</string>
-	<string name="st_security_reviews_title">보안 검토</string>
-	<string name="st_security_reviews_summary">2026년 Cure53의 독립 보안 평가. 보고서가 공개되어 있습니다.</string>
 	<string name="st_profiles_invisible_title">다른 프로필은 보이지 않게 유지됩니다</string>
 	<string name="st_create_profile_password_note">다른 프로필에서 사용하지 않는 비밀번호를 정하세요. 이 비밀번호로 새 프로필을 엽니다.</string>
 	<string name="st_notifications_how">알림 방식</string>
@@ -3460,9 +3458,6 @@
 	<string name="wallet_err_swap_fee_rate">수수료율이 스왑에 필요한 수준보다 낮습니다</string>
 	<string name="wallet_swap_merge_refused">이 스왑은 서로 다른 개인정보 그룹의 코인을 합치게 됩니다. 더 적은 금액을 스왑하거나 먼저 코인을 동결하세요.</string>
 	<string name="wallet_swap_button">스왑</string>
-	<string name="wallet_swap_deposit_refused_open">네트워크 노드가 이 스왑 입금을 거부했지만, 그래도 처리될 수 있습니다. 입금이 확인되거나, 같은 코인을 사용하는 결제가 확인되거나, 기다리기를 중단할 때까지 이 코인은 보류된 상태로 남고 스왑은 스왑에서 계속 열려 있습니다.</string>
-	<string name="wallet_swap_status_later">스왑 상태는 스왑에서 확인할 때 업데이트됩니다.</string>
-	<string name="wallet_swap_stop_waiting_open">이 결제는 스왑 입금입니다. 확인되지 않았고 네트워크에서도 더 이상 보이지 않습니다. 기다리기를 중단하면 이 코인을 다시 사용할 수 있습니다. 스왑은 그래도 처리될 수 있으므로 스왑에서 계속 열려 있고 계속 확인됩니다. 이 코인을 다시 사용한 뒤에 입금이 처리되면 두 번 지불하게 될 수 있습니다.</string>
 	<string name="eth_wux_not_read_updating">아직 읽지 않았습니다. 업데이트 중입니다.</string>
 	<string name="eth_wux_last_known_updating">마지막으로 확인된 잔액입니다. %1$s. 업데이트 중입니다.</string>
 	<string name="eth_wux_last_known_idle">마지막으로 확인된 잔액입니다. %1$s. 바뀌었을 수 있습니다.</string>
@@ -3522,4 +3517,21 @@
 	<string name="wpw_both_wrong_pin">%1$s 지갑 PIN 또는 지갑 %2$s의 비밀번호가 올바르지 않습니다.</string>
 	<string name="wpw_both_wrong_password">%1$s 지갑 비밀번호 또는 지갑 %2$s의 비밀번호가 올바르지 않습니다.</string>
 	<string name="wpw_wallet_of_coin">%1$s 지갑 %2$s의 비밀번호</string>
+	<string name="wt9_txid_show_full">전체 거래 ID 표시</string>
+	<string name="wt9_txid_show_short">짧은 거래 ID 표시</string>
+	<string name="wt9_txid_balance_change">알 수 없음, 잔액 변동으로 확인됨</string>
+	<string name="wt9_tx_kind_approval">토큰 승인</string>
+	<string name="wt9_tx_kind_deposit">스왑 입금</string>
+	<string name="wt9_tx_kind_cancel">취소</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">토큰 승인은 스왑이 이 금액까지 가져갈 수 있게 합니다. 코인은 이동하지 않습니다.</string>
+	<string name="wt9_tx_deposit_note">이 금액은 스왑에 입금됩니다.</string>
+	<string name="wt9_tx_cancel_note">취소는 이전 전송을 대체합니다. 코인은 이동하지 않습니다.</string>
+	<string name="wallet_swap9_deposit_refused_open">네트워크 노드가 이 스왑 입금을 거부했지만, 그래도 처리될 수 있습니다. 입금이 확인되거나, 같은 코인을 사용하는 결제가 확인되거나, 기다리기를 중단할 때까지 이 코인은 보류된 상태로 남고 스왑은 스왑 내역에서 계속 열려 있습니다.</string>
+	<string name="wallet_swap9_status_later">스왑 상태는 스왑 내역에서 확인할 때 업데이트됩니다.</string>
+	<string name="wallet_swap9_stop_waiting_open">이 결제는 스왑 입금입니다. 확인되지 않았고 네트워크에서도 더 이상 보이지 않습니다. 기다리기를 중단하면 이 코인을 다시 사용할 수 있습니다. 스왑은 그래도 처리될 수 있으므로 스왑 내역에서 계속 열려 있고 계속 확인됩니다. 이 코인을 다시 사용한 뒤에 입금이 처리되면 두 번 지불하게 될 수 있습니다.</string>
+	<string name="wt9_usdc_paused">발행자가 USDC 이체를 멈췄습니다.</string>
+	<string name="wt9_usdc_frozen">발행자가 이 주소 중 하나의 USDC를 동결했습니다.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT, USDC도 이 같은 주소로 들어옵니다. 나중에 토큰을 보내려면 지갑에 네트워크 수수료로 낼 ETH도 조금 있어야 합니다.</string>
+	<string name="wt9_eth_chooser_about">12단어 복구 문구. ETH, DAI, USDT, USDC를 보관합니다. Tor로 연결합니다.</string>
 </resources>

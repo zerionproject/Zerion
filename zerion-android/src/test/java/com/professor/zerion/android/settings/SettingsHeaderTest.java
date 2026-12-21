@@ -3,7 +3,6 @@ package com.professor.zerion.android.settings;
 import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.TextView;
 
 import com.professor.zerion.R;
@@ -19,11 +18,7 @@ import org.robolectric.annotation.Config;
 import androidx.fragment.app.Fragment;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -133,29 +128,6 @@ public class SettingsHeaderTest {
 						.getText().toString());
 	}
 
-	@Test
-	public void theSecurityReviewsAreLeftToTheAboutPage() {
-		SettingsActivity activity = activity();
-		List<String> texts = new ArrayList<>();
-		collectTexts(page(activity).requireView(), texts);
-		assertFalse(texts.isEmpty());
-		assertFalse(texts.contains(
-				activity.getString(R.string.st_security_reviews_title)));
-		assertFalse(texts.contains(
-				activity.getString(R.string.st_security_reviews_summary)));
-	}
-
-	private static void collectTexts(View view, List<String> out) {
-		if (view instanceof TextView) {
-			out.add(((TextView) view).getText().toString());
-		}
-		if (view instanceof ViewGroup) {
-			ViewGroup group = (ViewGroup) view;
-			for (int i = 0; i < group.getChildCount(); i++) {
-				collectTexts(group.getChildAt(i), out);
-			}
-		}
-	}
 
 	@Test
 	public void theDisplayRowNamesTheThemeInUse() {

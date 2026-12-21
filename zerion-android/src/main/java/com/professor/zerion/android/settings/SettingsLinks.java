@@ -15,8 +15,6 @@ final class SettingsLinks {
 	static final String SOURCE_CODE = "https://github.com/zerionproject";
 	static final String PRIVACY_POLICY =
 			"https://zerion.chat/privacy-policy.html";
-	static final String SECURITY_REVIEWS =
-			"https://github.com/zerionproject/Zerion/tree/master/docs/audits";
 	static final String REPORT_FORM =
 			"https://github.com/zerionproject/Zerion/security/advisories/new";
 	static final String REPORT_EMAIL = "support@zerion.chat";

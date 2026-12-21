@@ -3125,8 +3125,6 @@
 	<string name="st_section_data">Data</string>
 	<string name="st_section_display_alerts">Visning och aviseringar</string>
 	<string name="st_value_on">På</string>
-	<string name="st_security_reviews_title">Säkerhetsgranskningar</string>
-	<string name="st_security_reviews_summary">Oberoende säkerhetsbedömning av Cure53 under 2026. Rapporterna är publicerade.</string>
 	<string name="st_profiles_invisible_title">Andra profiler förblir osynliga</string>
 	<string name="st_create_profile_password_note">Välj ett lösenord som ingen annan profil använder. Det här lösenordet öppnar den nya profilen.</string>
 	<string name="st_notifications_how">Hur du aviseras</string>
@@ -3536,9 +3534,6 @@
 	<string name="wallet_err_swap_fee_rate">Avgiftsnivån är lägre än vad växlingen kräver</string>
 	<string name="wallet_swap_merge_refused">Den här växlingen skulle slå ihop mynt från olika grupper. Växla ett mindre belopp eller frys mynt först.</string>
 	<string name="wallet_swap_button">Växla</string>
-	<string name="wallet_swap_deposit_refused_open">Nätverksnoden avvisade den här växlingsinsättningen, men den kan ändå gå igenom. Dess mynt hålls tillbaka och växlingen förblir öppen under Växlingar tills insättningen bekräftas, en betalning som spenderar samma mynt bekräftas eller du slutar vänta på den.</string>
-	<string name="wallet_swap_status_later">Växlingens status uppdateras när du kontrollerar den under Växlingar.</string>
-	<string name="wallet_swap_stop_waiting_open">Den här betalningen är en växlingsinsättning. Den är inte bekräftad och nätverket visar den inte längre. Om du slutar vänta kan dess mynt spenderas igen. Växlingen kan ändå gå igenom, så den förblir öppen under Växlingar och kontrolleras fortfarande. Om insättningen går igenom efter att du har spenderat de här mynten igen kan du betala två gånger.</string>
 	<string name="eth_wux_not_read_updating">Inte läst ännu. Uppdaterar.</string>
 	<string name="eth_wux_last_known_updating">Senast kända saldon. %1$s. Uppdaterar.</string>
 	<string name="eth_wux_last_known_idle">Senast kända saldon. %1$s. De kan ha ändrats.</string>
@@ -3598,4 +3593,21 @@
 	<string name="wpw_both_wrong_pin">Fel PIN-kod för %1$s-plånböckerna eller fel lösenord för plånboken %2$s.</string>
 	<string name="wpw_both_wrong_password">Fel lösenord för %1$s-plånböckerna eller fel lösenord för plånboken %2$s.</string>
 	<string name="wpw_wallet_of_coin">Lösenord för %1$s-plånboken %2$s</string>
+	<string name="wt9_txid_show_full">Visa hela transaktions-ID:t</string>
+	<string name="wt9_txid_show_short">Visa det korta transaktions-ID:t</string>
+	<string name="wt9_txid_balance_change">Inte känt, upptäckt genom en saldoändring</string>
+	<string name="wt9_tx_kind_approval">Tokengodkännande</string>
+	<string name="wt9_tx_kind_deposit">Växlingsinsättning</string>
+	<string name="wt9_tx_kind_cancel">Avbrytning</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Ett tokengodkännande låter en växling ta upp till det här beloppet. Det flyttar inga mynt.</string>
+	<string name="wt9_tx_deposit_note">Det här beloppet sätts in i en växling.</string>
+	<string name="wt9_tx_cancel_note">En avbrytning ersätter en tidigare sändning. Den flyttar inga mynt.</string>
+	<string name="wallet_swap9_deposit_refused_open">Nätverksnoden avvisade den här växlingsinsättningen, men den kan ändå gå igenom. Dess mynt hålls tillbaka och växlingen förblir öppen i växlingshistoriken tills insättningen bekräftas, en betalning som spenderar samma mynt bekräftas eller du slutar vänta på den.</string>
+	<string name="wallet_swap9_status_later">Växlingens status uppdateras när du kontrollerar den i växlingshistoriken.</string>
+	<string name="wallet_swap9_stop_waiting_open">Den här betalningen är en växlingsinsättning. Den är inte bekräftad och nätverket visar den inte längre. Om du slutar vänta kan dess mynt spenderas igen. Växlingen kan ändå gå igenom, så den förblir öppen i växlingshistoriken och kontrolleras fortfarande. Om insättningen går igenom efter att du har spenderat de här mynten igen kan du betala två gånger.</string>
+	<string name="wt9_usdc_paused">USDC-överföringar är pausade av utgivaren.</string>
+	<string name="wt9_usdc_frozen">Utgivaren har frusit en av de här adresserna för USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT och USDC kommer till samma adress. För att skicka tokens senare behöver plånboken även lite ETH till nätverksavgiften.</string>
+	<string name="wt9_eth_chooser_about">Återställningsfras med 12 ord. Rymmer ETH, DAI, USDT och USDC. Ansluter via Tor.</string>
 </resources>

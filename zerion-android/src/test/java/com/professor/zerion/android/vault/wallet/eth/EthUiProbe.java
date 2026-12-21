@@ -172,6 +172,12 @@ public final class EthUiProbe {
 		private long blockTime;
 		private long logIndex = -1L;
 		private EthJournal.Kind kind;
+		private EthPoisonGuard.Row visibility = EthPoisonGuard.Row.SHOWN;
+
+		public Row visibility(EthPoisonGuard.Row v) {
+			visibility = v;
+			return this;
+		}
 
 		public Row kind(EthJournal.Kind k) {
 			kind = k;
@@ -278,7 +284,7 @@ public final class EthUiProbe {
 		public EthWallet.HistoryRow build() {
 			return new EthWallet.HistoryRow(direction, asset, amount,
 					counterparty, hash, state, outcome, block, fromBlock,
-					EthPoisonGuard.Row.SHOWN, stuck, replaceable, createdAt,
+					visibility, stuck, replaceable, createdAt,
 					confirming, provisional, feePaid, feeCap, head, blockTime,
 					logIndex).as(kind);
 		}

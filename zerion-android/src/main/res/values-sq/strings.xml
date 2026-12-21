@@ -3126,8 +3126,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="st_section_data">Të dhënat</string>
 	<string name="st_section_display_alerts">Ekrani dhe njoftimet</string>
 	<string name="st_value_on">Aktiv</string>
-	<string name="st_security_reviews_title">Shqyrtime sigurie</string>
-	<string name="st_security_reviews_summary">Vlerësim i pavarur sigurie nga Cure53 në 2026. Raportet janë publikuar.</string>
 	<string name="st_profiles_invisible_title">Profilet e tjera mbeten të padukshme</string>
 	<string name="st_create_profile_password_note">Zgjidh një fjalëkalim që nuk e përdor asnjë profil tjetër. Ky fjalëkalim hap profilin e ri.</string>
 	<string name="st_notifications_how">Si njoftohesh</string>
@@ -3537,9 +3535,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wallet_err_swap_fee_rate">Norma e tarifës është më e ulët se sa kërkon këmbimi</string>
 	<string name="wallet_swap_merge_refused">Ky këmbim do të bashkonte monedha nga grupe të ndara. Këmbe një shumë më të vogël ose ngri fillimisht disa monedha.</string>
 	<string name="wallet_swap_button">Këmbe</string>
-	<string name="wallet_swap_deposit_refused_open">Nyja e rrjetit e refuzoi këtë depozitë këmbimi, por ajo mund të kalojë ende. Monedhat e saj mbeten të mbajtura dhe këmbimi mbetet i hapur te Këmbimet derisa depozita të konfirmohet, të konfirmohet një pagesë që shpenzon të njëjtat monedha, ose të reshtësh pritjen për të.</string>
-	<string name="wallet_swap_status_later">Gjendja e këmbimit do të përditësohet kur ta kontrollosh te Këmbimet.</string>
-	<string name="wallet_swap_stop_waiting_open">Kjo pagesë është një depozitë këmbimi. Nuk është konfirmuar dhe rrjeti nuk e shfaq më. Nëse reshton pritjen, monedhat e saj mund të shpenzohen sërish. Këmbimi mund të kalojë ende, prandaj mbetet i hapur te Këmbimet dhe vazhdon të kontrollohet. Nëse depozita kalon pasi i ke shpenzuar sërish këto monedha, mund të paguash dy herë.</string>
 	<string name="eth_wux_not_read_updating">Ende nuk është lexuar. Po përditësohet.</string>
 	<string name="eth_wux_last_known_updating">Gjendjet e fundit të njohura. %1$s. Po përditësohen.</string>
 	<string name="eth_wux_last_known_idle">Gjendjet e fundit të njohura. %1$s. Mund të kenë ndryshuar.</string>
@@ -3599,4 +3594,21 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wpw_both_wrong_pin">PIN-i i portofoleve %1$s ose fjalëkalimi i portofolit %2$s është i pasaktë.</string>
 	<string name="wpw_both_wrong_password">Fjalëkalimi i portofoleve %1$s ose fjalëkalimi i portofolit %2$s është i pasaktë.</string>
 	<string name="wpw_wallet_of_coin">Fjalëkalimi i portofolit %1$s %2$s</string>
+	<string name="wt9_txid_show_full">Shfaq ID-në e plotë të transaksionit</string>
+	<string name="wt9_txid_show_short">Shfaq ID-në e shkurtër të transaksionit</string>
+	<string name="wt9_txid_balance_change">E panjohur, u gjet nga një ndryshim i gjendjes</string>
+	<string name="wt9_tx_kind_approval">Miratim tokeni</string>
+	<string name="wt9_tx_kind_deposit">Depozitë këmbimi</string>
+	<string name="wt9_tx_kind_cancel">Anulim</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Një miratim tokeni e lejon një këmbim të marrë deri në këtë shumë. Nuk zhvendos asnjë monedhë.</string>
+	<string name="wt9_tx_deposit_note">Kjo shumë paguhet në një këmbim.</string>
+	<string name="wt9_tx_cancel_note">Një anulim zëvendëson një dërgim të mëparshëm. Nuk zhvendos asnjë monedhë.</string>
+	<string name="wallet_swap9_deposit_refused_open">Nyja e rrjetit e refuzoi këtë depozitë këmbimi, por ajo mund të kalojë ende. Monedhat e saj mbeten të mbajtura dhe këmbimi mbetet i hapur te historiku i këmbimeve derisa depozita të konfirmohet, të konfirmohet një pagesë që shpenzon të njëjtat monedha, ose të reshtësh pritjen për të.</string>
+	<string name="wallet_swap9_status_later">Gjendja e këmbimit do të përditësohet kur ta kontrollosh te historiku i këmbimeve.</string>
+	<string name="wallet_swap9_stop_waiting_open">Kjo pagesë është një depozitë këmbimi. Nuk është konfirmuar dhe rrjeti nuk e shfaq më. Nëse reshton pritjen, monedhat e saj mund të shpenzohen sërish. Këmbimi mund të kalojë ende, prandaj mbetet i hapur te historiku i këmbimeve dhe vazhdon të kontrollohet. Nëse depozita kalon pasi i ke shpenzuar sërish këto monedha, mund të paguash dy herë.</string>
+	<string name="wt9_usdc_paused">Transferimet e USDC janë ndalur nga lëshuesi.</string>
+	<string name="wt9_usdc_frozen">Lëshuesi ngriu një nga këto adresa për USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT dhe USDC mbërrijnë në këtë të njëjtën adresë. Për të dërguar tokenë më vonë, portofolit i duhet edhe pak ETH për tarifën e rrjetit.</string>
+	<string name="wt9_eth_chooser_about">Frazë rikuperimi me 12 fjalë. Mban ETH, DAI, USDT dhe USDC. Lidhet përmes Tor.</string>
 </resources>

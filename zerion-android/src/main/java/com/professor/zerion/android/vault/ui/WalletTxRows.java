@@ -163,12 +163,8 @@ final class WalletTxRows {
 		shown.setEllipsize(full ? null : TextUtils.TruncateAt.MIDDLE);
 		shown.setText(full ? id : WalletTxId.shorten(id));
 		shown.setContentDescription(id);
-		if (full) {
-			shown.setTextIsSelectable(true);
-		} else {
-			shown.setOnClickListener(flip);
-			shown.setClickable(true);
-		}
+		shown.setOnClickListener(flip);
+		shown.setClickable(true);
 		ViewCompat.replaceAccessibilityAction(row,
 				AccessibilityNodeInfoCompat.AccessibilityActionCompat
 						.ACTION_CLICK,

@@ -3121,8 +3121,6 @@
 	<string name="st_section_data">Данни</string>
 	<string name="st_section_display_alerts">Екран и известия</string>
 	<string name="st_value_on">Включено</string>
-	<string name="st_security_reviews_title">Прегледи на сигурността</string>
-	<string name="st_security_reviews_summary">Независима оценка на сигурността от Cure53 през 2026 г. Докладите са публикувани.</string>
 	<string name="st_profiles_invisible_title">Другите профили остават невидими</string>
 	<string name="st_create_profile_password_note">Избери парола, която не се използва от друг профил. Тази парола отваря новия профил.</string>
 	<string name="st_notifications_how">Как получаваш известия</string>
@@ -3532,9 +3530,6 @@
 	<string name="wallet_err_swap_fee_rate">Размерът на таксата е под нужния за размяната</string>
 	<string name="wallet_swap_merge_refused">Тази размяна би обединила монети от отделни групи. Размени по-малка сума или първо замрази монети.</string>
 	<string name="wallet_swap_button">Размяна</string>
-	<string name="wallet_swap_deposit_refused_open">Мрежовият възел отказа този депозит за размяна, но той все пак може да мине. Монетите му остават задържани и размяната остава отворена в „Размени“, докато депозитът се потвърди, докато се потвърди плащане със същите монети или докато спреш да го чакаш.</string>
-	<string name="wallet_swap_status_later">Статусът на размяната ще се обнови, когато го провериш в „Размени“.</string>
-	<string name="wallet_swap_stop_waiting_open">Това плащане е депозит за размяна. То не е потвърдено и мрежата вече не го показва. Ако спреш да чакаш, монетите му могат да бъдат похарчени отново. Размяната все пак може да мине, затова остава отворена в „Размени“ и продължава да се проверява. Ако депозитът мине, след като тези монети са похарчени отново, може да платиш два пъти.</string>
 	<string name="eth_wux_not_read_updating">Още не е прочетено. Обновява се.</string>
 	<string name="eth_wux_last_known_updating">Последно известни баланси. %1$s. Обновяват се.</string>
 	<string name="eth_wux_last_known_idle">Последно известни баланси. %1$s. Може да са се променили.</string>
@@ -3594,4 +3589,21 @@
 	<string name="wpw_both_wrong_pin">Грешен PIN на %1$s портфейлите или грешна парола на портфейл %2$s.</string>
 	<string name="wpw_both_wrong_password">Грешна парола на %1$s портфейлите или грешна парола на портфейл %2$s.</string>
 	<string name="wpw_wallet_of_coin">Парола на %1$s портфейл %2$s</string>
+	<string name="wt9_txid_show_full">Покажи пълния ID на транзакцията</string>
+	<string name="wt9_txid_show_short">Покажи краткия ID на транзакцията</string>
+	<string name="wt9_txid_balance_change">Неизвестен, открито по промяна в баланса</string>
+	<string name="wt9_tx_kind_approval">Одобрение на токен</string>
+	<string name="wt9_tx_kind_deposit">Депозит за размяна</string>
+	<string name="wt9_tx_kind_cancel">Отказ</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Одобрението на токен позволява на размяна да вземе до тази сума. То не мести монети.</string>
+	<string name="wt9_tx_deposit_note">Тази сума се внася в размяна.</string>
+	<string name="wt9_tx_cancel_note">Отказът заменя по-ранно изпращане. Той не мести монети.</string>
+	<string name="wallet_swap9_deposit_refused_open">Мрежовият възел отказа този депозит за размяна, но той все пак може да мине. Монетите му остават задържани и размяната остава отворена в историята на размените, докато депозитът се потвърди, докато се потвърди плащане със същите монети или докато спреш да го чакаш.</string>
+	<string name="wallet_swap9_status_later">Статусът на размяната ще се обнови, когато го провериш в историята на размените.</string>
+	<string name="wallet_swap9_stop_waiting_open">Това плащане е депозит за размяна. То не е потвърдено и мрежата вече не го показва. Ако спреш да чакаш, монетите му могат да бъдат похарчени отново. Размяната все пак може да мине, затова остава отворена в историята на размените и продължава да се проверява. Ако депозитът мине, след като тези монети са похарчени отново, може да платиш два пъти.</string>
+	<string name="wt9_usdc_paused">Преводите на USDC са спрени от издателя.</string>
+	<string name="wt9_usdc_frozen">Издателят е замразил един от тези адреси за USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT и USDC пристигат на същия адрес. За да изпращаш токени по-късно, портфейлът ще има нужда и от малко ETH за мрежовата такса.</string>
+	<string name="wt9_eth_chooser_about">Възстановителна фраза от 12 думи. Съхранява ETH, DAI, USDT и USDC. Свързва се през Tor.</string>
 </resources>

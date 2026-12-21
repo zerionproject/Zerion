@@ -16,7 +16,6 @@ import com.professor.zerion.android.security.SecureDialogs;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.vault.wallet.btc.BtcAmountText;
-import com.professor.zerion.android.vault.wallet.btc.FiatDisplay;
 import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
@@ -173,7 +172,7 @@ public class EthWalletScreensTest {
 		assertEquals("\u2248 12.34 USD", EthText.fiatLine(rates,
 				WalletBalanceCache.Asset.USDT, BigInteger.valueOf(12_345_678),
 				"USD"));
-		String unknown = "\u2248 " + FiatDisplay.UNAVAILABLE_VALUE + " USD";
+		String unknown = "";
 		assertEquals(unknown, EthText.fiatLine(rates,
 				WalletBalanceCache.Asset.DAI, BigInteger.ONE, "USD"));
 		assertEquals(unknown, EthText.fiatLine(null,

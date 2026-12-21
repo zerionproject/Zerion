@@ -11,8 +11,6 @@ import javax.annotation.Nullable;
 @NotNullByDefault
 public final class FiatDisplay {
 
-	public static final String UNAVAILABLE_VALUE = "—";
-
 	private FiatDisplay() {
 	}
 
@@ -24,7 +22,7 @@ public final class FiatDisplay {
 	public static String line(long sat, String currency,
 			@Nullable BtcPrice.Rates rates) {
 		if (sat < 0 || !hasPrice(rates, currency)) {
-			return FiatText.unknown(currency);
+			return "";
 		}
 		return FiatText.about(BigDecimal.valueOf(sat).movePointLeft(8)
 				.multiply(BigDecimal.valueOf(rates.get(currency))), currency);

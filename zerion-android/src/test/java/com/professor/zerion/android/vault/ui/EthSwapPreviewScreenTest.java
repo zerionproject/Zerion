@@ -663,7 +663,7 @@ public class EthSwapPreviewScreenTest {
 		assertFalse(line.contains("12.345"));
 		assertTrue(line, line.endsWith(" EUR"));
 		assertEquals("\u2248 1,234,567.89 USD", FiatText.about(
-				new BigDecimal("1234567.899"), "USD", java.util.Locale.US));
+				new BigDecimal("1234567.899"), "USD"));
 
 		ThorSwapService.Preview toToken = answer(ThorAsset.ETH, TO_USDT,
 				"200000000000000000", "59700000000", 0L, "0");

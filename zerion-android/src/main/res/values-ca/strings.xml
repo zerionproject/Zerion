@@ -3126,8 +3126,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="st_section_data">Dades</string>
 	<string name="st_section_display_alerts">Visualització i notificacions</string>
 	<string name="st_value_on">Activat</string>
-	<string name="st_security_reviews_title">Revisions de seguretat</string>
-	<string name="st_security_reviews_summary">Avaluació de seguretat independent de Cure53 el 2026. Els informes estan publicats.</string>
 	<string name="st_profiles_invisible_title">Els altres perfils es mantenen invisibles</string>
 	<string name="st_create_profile_password_note">Tria una contrasenya que no faci servir cap altre perfil. Aquesta contrasenya obre el perfil nou.</string>
 	<string name="st_notifications_how">Com se t\'avisa</string>
@@ -3537,9 +3535,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_err_swap_fee_rate">La taxa de comissió és inferior a la que necessita l\'intercanvi</string>
 	<string name="wallet_swap_merge_refused">Aquest intercanvi ajuntaria monedes de grups separats. Intercanvia un import més petit o congela primer algunes monedes.</string>
 	<string name="wallet_swap_button">Intercanvia</string>
-	<string name="wallet_swap_deposit_refused_open">El node de la xarxa ha rebutjat aquest dipòsit d\'intercanvi, però encara es pot completar. Les seves monedes continuen retingudes i l\'intercanvi continua obert a Intercanvis fins que es confirmi el dipòsit, es confirmi un pagament que gasti les mateixes monedes o deixis d\'esperar-lo.</string>
-	<string name="wallet_swap_status_later">L\'estat de l\'intercanvi s\'actualitzarà quan el comprovis a Intercanvis.</string>
-	<string name="wallet_swap_stop_waiting_open">Aquest pagament és un dipòsit d\'intercanvi. No està confirmat i la xarxa ja no el mostra. Si deixes d\'esperar, les seves monedes es podran tornar a gastar. L\'intercanvi encara es pot completar, així que continua obert a Intercanvis i es continua comprovant. Si el dipòsit es completa després que hagis tornat a gastar aquestes monedes, podries pagar dues vegades.</string>
 	<string name="eth_wux_not_read_updating">Encara no s\'ha llegit. S\'està actualitzant.</string>
 	<string name="eth_wux_last_known_updating">Últims saldos coneguts. %1$s. S\'estan actualitzant.</string>
 	<string name="eth_wux_last_known_idle">Últims saldos coneguts. %1$s. Poden haver canviat.</string>
@@ -3599,4 +3594,21 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wpw_both_wrong_pin">PIN dels moneders de %1$s incorrecte o contrasenya del moneder %2$s incorrecta.</string>
 	<string name="wpw_both_wrong_password">Contrasenya dels moneders de %1$s incorrecta o contrasenya del moneder %2$s incorrecta.</string>
 	<string name="wpw_wallet_of_coin">Contrasenya del moneder %2$s de %1$s</string>
+	<string name="wt9_txid_show_full">Mostra l\'ID complet de la transacció</string>
+	<string name="wt9_txid_show_short">Mostra l\'ID abreujat de la transacció</string>
+	<string name="wt9_txid_balance_change">No se sap, s\'ha trobat per un canvi de saldo</string>
+	<string name="wt9_tx_kind_approval">Aprovació de token</string>
+	<string name="wt9_tx_kind_deposit">Dipòsit d\'intercanvi</string>
+	<string name="wt9_tx_kind_cancel">Cancel·lació</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Una aprovació de token permet que un intercanvi prengui fins a aquest import. No mou cap moneda.</string>
+	<string name="wt9_tx_deposit_note">Aquest import es paga en un intercanvi.</string>
+	<string name="wt9_tx_cancel_note">Una cancel·lació substitueix un enviament anterior. No mou cap moneda.</string>
+	<string name="wallet_swap9_deposit_refused_open">El node de la xarxa ha rebutjat aquest dipòsit d\'intercanvi, però encara es pot completar. Les seves monedes continuen retingudes i l\'intercanvi continua obert a l\'historial d\'intercanvis fins que es confirmi el dipòsit, es confirmi un pagament que gasti les mateixes monedes o deixis d\'esperar-lo.</string>
+	<string name="wallet_swap9_status_later">L\'estat de l\'intercanvi s\'actualitzarà quan el comprovis a l\'historial d\'intercanvis.</string>
+	<string name="wallet_swap9_stop_waiting_open">Aquest pagament és un dipòsit d\'intercanvi. No està confirmat i la xarxa ja no el mostra. Si deixes d\'esperar, les seves monedes es podran tornar a gastar. L\'intercanvi encara es pot completar, així que continua obert a l\'historial d\'intercanvis i es continua comprovant. Si el dipòsit es completa després que hagis tornat a gastar aquestes monedes, podries pagar dues vegades.</string>
+	<string name="wt9_usdc_paused">L\'emissor ha posat en pausa les transferències d\'USDC.</string>
+	<string name="wt9_usdc_frozen">L\'emissor ha congelat una d\'aquestes adreces per a USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT i USDC arriben a aquesta mateixa adreça. Per enviar tokens més endavant, el moneder també necessita una mica d\'ETH per a la comissió de xarxa.</string>
+	<string name="wt9_eth_chooser_about">Frase de recuperació de 12 paraules. Conté ETH, DAI, USDT i USDC. Es connecta per Tor.</string>
 </resources>

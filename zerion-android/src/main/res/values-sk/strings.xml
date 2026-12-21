@@ -3223,8 +3223,6 @@
 	<string name="st_section_data">Dáta</string>
 	<string name="st_section_display_alerts">Zobrazenie a upozornenia</string>
 	<string name="st_value_on">Zapnuté</string>
-	<string name="st_security_reviews_title">Bezpečnostné audity</string>
-	<string name="st_security_reviews_summary">Nezávislé bezpečnostné posúdenie od Cure53 v roku 2026. Správy sú zverejnené.</string>
 	<string name="st_profiles_invisible_title">Ostatné profily zostávajú neviditeľné</string>
 	<string name="st_create_profile_password_note">Zvoľte heslo, ktoré nepoužíva žiadny iný profil. Toto heslo otvára nový profil.</string>
 	<string name="st_notifications_how">Ako ste upozorňovaní</string>
@@ -3680,9 +3678,6 @@
 	<string name="wallet_err_swap_fee_rate">Sadzba poplatku je nižšia, než výmena vyžaduje</string>
 	<string name="wallet_swap_merge_refused">Táto výmena by spojila mince z rôznych skupín. Vymeňte menšiu sumu alebo najprv zmrazte mince.</string>
 	<string name="wallet_swap_button">Vymeniť</string>
-	<string name="wallet_swap_deposit_refused_open">Uzol siete odmietol tento vklad výmeny, no ten môže ešte prejsť. Jeho mince zostávajú zadržané a výmena zostáva otvorená v časti Výmeny, kým sa vklad nepotvrdí, nepotvrdí sa platba, ktorá míňa tie isté mince, alebo neprestanete naň čakať.</string>
-	<string name="wallet_swap_status_later">Stav výmeny sa aktualizuje, keď ho skontrolujete v časti Výmeny.</string>
-	<string name="wallet_swap_stop_waiting_open">Táto platba je vklad výmeny. Nie je potvrdená a sieť ju už nezobrazuje. Ak prestanete čakať, jej mince bude možné znova minúť. Výmena môže ešte prejsť, preto zostáva otvorená v časti Výmeny a stále sa kontroluje. Ak vklad prejde potom, čo ste tieto mince znova minuli, môžete zaplatiť dvakrát.</string>
 	<string name="eth_wux_not_read_updating">Zatiaľ nenačítané. Aktualizuje sa.</string>
 	<string name="eth_wux_last_known_updating">Posledné známe zostatky. %1$s. Aktualizuje sa.</string>
 	<string name="eth_wux_last_known_idle">Posledné známe zostatky. %1$s. Mohli sa zmeniť.</string>
@@ -3742,4 +3737,21 @@
 	<string name="wpw_both_wrong_pin">Nesprávny PIN peňaženiek %1$s alebo nesprávne heslo peňaženky %2$s.</string>
 	<string name="wpw_both_wrong_password">Nesprávne heslo peňaženiek %1$s alebo nesprávne heslo peňaženky %2$s.</string>
 	<string name="wpw_wallet_of_coin">Heslo peňaženky %1$s %2$s</string>
+	<string name="wt9_txid_show_full">Zobraziť celé ID transakcie</string>
+	<string name="wt9_txid_show_short">Zobraziť krátke ID transakcie</string>
+	<string name="wt9_txid_balance_change">Neznáme, zistené zo zmeny zostatku</string>
+	<string name="wt9_tx_kind_approval">Schválenie tokenu</string>
+	<string name="wt9_tx_kind_deposit">Vklad výmeny</string>
+	<string name="wt9_tx_kind_cancel">Zrušenie</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Schválenie tokenu umožňuje výmene vziať najviac túto sumu. Nepresúva žiadne mince.</string>
+	<string name="wt9_tx_deposit_note">Táto suma sa vkladá do výmeny.</string>
+	<string name="wt9_tx_cancel_note">Zrušenie nahrádza skoršie odoslanie. Nepresúva žiadne mince.</string>
+	<string name="wallet_swap9_deposit_refused_open">Uzol siete odmietol tento vklad výmeny, no ten môže ešte prejsť. Jeho mince zostávajú zadržané a výmena zostáva otvorená v histórii výmen, kým sa vklad nepotvrdí, nepotvrdí sa platba, ktorá míňa tie isté mince, alebo neprestanete naň čakať.</string>
+	<string name="wallet_swap9_status_later">Stav výmeny sa aktualizuje, keď ho skontrolujete v histórii výmen.</string>
+	<string name="wallet_swap9_stop_waiting_open">Táto platba je vklad výmeny. Nie je potvrdená a sieť ju už nezobrazuje. Ak prestanete čakať, jej mince bude možné znova minúť. Výmena môže ešte prejsť, preto zostáva otvorená v histórii výmen a stále sa kontroluje. Ak vklad prejde potom, čo ste tieto mince znova minuli, môžete zaplatiť dvakrát.</string>
+	<string name="wt9_usdc_paused">Prevody USDC vydavateľ pozastavil.</string>
+	<string name="wt9_usdc_frozen">Vydavateľ zmrazil jednu z týchto adries pre USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT a USDC prichádzajú na túto istú adresu. Aby ste mohli neskôr odoslať tokeny, peňaženka potrebuje aj trochu ETH na sieťový poplatok.</string>
+	<string name="wt9_eth_chooser_about">Obnovovacia fráza s 12 slovami. Uchováva ETH, DAI, USDT a USDC. Pripája sa cez Tor.</string>
 </resources>

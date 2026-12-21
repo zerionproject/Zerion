@@ -82,10 +82,14 @@ public class VaultWalletAmountTest {
 		rates("{\"EUR\":50000.0,\"USD\":40000.0,\"GBP\":45000.0}", "GBP");
 		assertEquals(20_000L, sats(1, "10"));
 		assertEquals(25_000L, sats(2, "10"));
-		assertEquals(33L, sats(1, "0.0167"));
+		assertEquals(340L, sats(1, "0.17"));
+		assertEquals(-1L, sats(1, "0.0167"));
 		assertEquals(-1L, sats(1, "-5"));
 		assertEquals(-1L, sats(2, "ten"));
 		assertEquals(20_000L, sats(1, " 10 "));
+		rates("{\"EUR\":30000.0,\"USD\":40000.0,\"GBP\":45000.0}", "GBP");
+		assertEquals(33L, sats(1, "0.01"));
+		assertEquals(33_333L, sats(1, "10"));
 	}
 
 	@Test

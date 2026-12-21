@@ -3080,8 +3080,6 @@
 	<string name="st_section_data">資料</string>
 	<string name="st_section_display_alerts">顯示與通知</string>
 	<string name="st_value_on">開啟</string>
-	<string name="st_security_reviews_title">安全審查</string>
-	<string name="st_security_reviews_summary">2026 年由 Cure53 進行的獨立安全評估。報告已公開發布。</string>
 	<string name="st_profiles_invisible_title">其他設定檔保持不可見</string>
 	<string name="st_create_profile_password_note">請選擇一個其他設定檔都未使用的密碼。此密碼用於開啟新的設定檔。</string>
 	<string name="st_notifications_how">提醒方式</string>
@@ -3468,9 +3466,6 @@
 	<string name="wallet_err_swap_fee_rate">費率低於兌換所需</string>
 	<string name="wallet_swap_merge_refused">這筆兌換會把不同群組的幣合併在一起。請兌換較小的金額，或先凍結部分幣。</string>
 	<string name="wallet_swap_button">兌換</string>
-	<string name="wallet_swap_deposit_refused_open">網路節點拒絕了這筆兌換存入，但它仍可能成功。它的幣會繼續被扣留，兌換也會在「兌換紀錄」中保持未完成，直到存入確認、花費相同幣的付款確認，或你不再等待它。</string>
-	<string name="wallet_swap_status_later">在「兌換紀錄」中查看時，兌換狀態會更新。</string>
-	<string name="wallet_swap_stop_waiting_open">這筆付款是一筆兌換存入。它尚未確認，網路也不再顯示它。如果你不再等待，它的幣可以再次花費。兌換仍可能成功，因此它會在「兌換紀錄」中保持未完成並繼續接受檢查。如果在你再次花費這些幣之後存入仍然成功，你可能會付款兩次。</string>
 	<string name="eth_wux_not_read_updating">尚未讀取。更新中。</string>
 	<string name="eth_wux_last_known_updating">上次已知的餘額。%1$s。更新中。</string>
 	<string name="eth_wux_last_known_idle">上次已知的餘額。%1$s。餘額可能已變動。</string>
@@ -3530,4 +3525,21 @@
 	<string name="wpw_both_wrong_pin">%1$s 錢包通用 PIN 不正確，或錢包「%2$s」的密碼不正確。</string>
 	<string name="wpw_both_wrong_password">%1$s 錢包通用密碼不正確，或錢包「%2$s」的密碼不正確。</string>
 	<string name="wpw_wallet_of_coin">%1$s 錢包「%2$s」的密碼</string>
+	<string name="wt9_txid_show_full">顯示完整的交易 ID</string>
+	<string name="wt9_txid_show_short">顯示簡短的交易 ID</string>
+	<string name="wt9_txid_balance_change">不清楚，根據餘額變動發現</string>
+	<string name="wt9_tx_kind_approval">代幣授權</string>
+	<string name="wt9_tx_kind_deposit">兌換存入</string>
+	<string name="wt9_tx_kind_cancel">取消</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">代幣授權允許兌換最多取用這個金額。它不會轉移任何幣。</string>
+	<string name="wt9_tx_deposit_note">這筆金額存入一筆兌換。</string>
+	<string name="wt9_tx_cancel_note">取消會取代先前的一筆傳送。它不會轉移任何幣。</string>
+	<string name="wallet_swap9_deposit_refused_open">網路節點拒絕了這筆兌換存入，但它仍可能成功。它的幣會繼續被扣留，兌換也會在「兌換紀錄」中保持未完成，直到存入確認、花費相同幣的付款確認，或你不再等待它。</string>
+	<string name="wallet_swap9_status_later">在「兌換紀錄」中查看時，兌換狀態會更新。</string>
+	<string name="wallet_swap9_stop_waiting_open">這筆付款是一筆兌換存入。它尚未確認，網路也不再顯示它。如果你不再等待，它的幣可以再次花費。兌換仍可能成功，因此它會在「兌換紀錄」中保持未完成並繼續接受檢查。如果在你再次花費這些幣之後存入仍然成功，你可能會付款兩次。</string>
+	<string name="wt9_usdc_paused">USDC 轉帳已被發行方暫停。</string>
+	<string name="wt9_usdc_frozen">發行方已凍結其中一個位址的 USDC。</string>
+	<string name="wt9_gas_note_receive">DAI、USDT 和 USDC 也會收到這個位址。之後要傳送代幣時，錢包還需要一些 ETH 來支付網路手續費。</string>
+	<string name="wt9_eth_chooser_about">12 個字的助記詞。可存放 ETH、DAI、USDT 和 USDC。透過 Tor 連線。</string>
 </resources>

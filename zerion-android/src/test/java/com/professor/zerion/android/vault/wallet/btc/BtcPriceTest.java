@@ -73,17 +73,16 @@ public class BtcPriceTest {
 	}
 
 	@Test
-	public void lineShowsPlaceholderWhenNoRateButValueWhenPresent() {
+	public void lineShowsNothingWithoutARateAndAValueWithOne() {
 		BtcPrice.Rates empty = BtcPrice.Rates.fromJson("{}");
 		assertFalse(FiatDisplay.hasPrice(empty, "EUR"));
 		String noRate = FiatDisplay.line(18281, "EUR", empty);
-		assertTrue("no rate must render the honest placeholder",
-				noRate.contains(FiatDisplay.UNAVAILABLE_VALUE));
+		assertEquals("", noRate);
 
 		BtcPrice.Rates r = BtcPrice.Rates.fromJson(MEMPOOL_JSON);
 		assertTrue(FiatDisplay.hasPrice(r, "EUR"));
 		String withRate = FiatDisplay.line(100_000_000L, "EUR", r);
-		assertFalse("a real rate must not show the placeholder",
-				withRate.contains(FiatDisplay.UNAVAILABLE_VALUE));
+		assertTrue(withRate.startsWith("≈ "));
+		assertTrue(withRate.endsWith(" EUR"));
 	}
 }

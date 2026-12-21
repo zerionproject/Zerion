@@ -3223,8 +3223,6 @@
 	<string name="st_section_data">Duomenys</string>
 	<string name="st_section_display_alerts">Ekranas ir pranešimai</string>
 	<string name="st_value_on">Įjungta</string>
-	<string name="st_security_reviews_title">Saugumo auditai</string>
-	<string name="st_security_reviews_summary">Nepriklausomas saugumo vertinimas, atliktas Cure53 2026 m. Ataskaitos paskelbtos.</string>
 	<string name="st_profiles_invisible_title">Kiti profiliai lieka nematomi</string>
 	<string name="st_create_profile_password_note">Pasirinkite slaptažodį, kurio nenaudoja joks kitas profilis. Šis slaptažodis atveria naują profilį.</string>
 	<string name="st_notifications_how">Kaip jums pranešama</string>
@@ -3680,9 +3678,6 @@
 	<string name="wallet_err_swap_fee_rate">Mokesčio tarifas mažesnis, nei reikia keitimui</string>
 	<string name="wallet_swap_merge_refused">Šis keitimas sujungtų monetas iš atskirų privatumo grupių. Keiskite mažesnę sumą arba pirmiausia įšaldykite monetas.</string>
 	<string name="wallet_swap_button">Keisti</string>
-	<string name="wallet_swap_deposit_refused_open">Tinklo mazgas atmetė šį keitimo įnešimą, bet jis vis tiek gali praeiti. Jo monetos lieka rezervuotos, o keitimas lieka atviras skiltyje Keitimai, kol įnešimas bus patvirtintas, kol bus patvirtintas mokėjimas, išleidžiantis tas pačias monetas, arba kol nebelauksite.</string>
-	<string name="wallet_swap_status_later">Keitimo būsena atsinaujins, kai ją patikrinsite skiltyje Keitimai.</string>
-	<string name="wallet_swap_stop_waiting_open">Šis mokėjimas yra keitimo įnešimas. Jis nepatvirtintas, ir tinklas jo neberodo. Jei nebelauksite, jo monetas vėl bus galima išleisti. Keitimas vis tiek gali praeiti, todėl jis lieka atviras skiltyje Keitimai ir toliau tikrinamas. Jei įnešimas praeis jums vėl išleidus šias monetas, galite sumokėti du kartus.</string>
 	<string name="eth_wux_not_read_updating">Dar nenuskaityta. Atnaujinama.</string>
 	<string name="eth_wux_last_known_updating">Paskutiniai žinomi likučiai. %1$s. Atnaujinama.</string>
 	<string name="eth_wux_last_known_idle">Paskutiniai žinomi likučiai. %1$s. Jie galėjo pasikeisti.</string>
@@ -3742,4 +3737,21 @@
 	<string name="wpw_both_wrong_pin">Neteisingas %1$s piniginių PIN kodas arba neteisingas piniginės %2$s slaptažodis.</string>
 	<string name="wpw_both_wrong_password">Neteisingas %1$s piniginių slaptažodis arba neteisingas piniginės %2$s slaptažodis.</string>
 	<string name="wpw_wallet_of_coin">%1$s piniginės %2$s slaptažodis</string>
+	<string name="wt9_txid_show_full">Rodyti visą operacijos ID</string>
+	<string name="wt9_txid_show_short">Rodyti sutrumpintą operacijos ID</string>
+	<string name="wt9_txid_balance_change">Nežinomas, rasta pagal likučio pokytį</string>
+	<string name="wt9_tx_kind_approval">Žetono leidimas</string>
+	<string name="wt9_tx_kind_deposit">Keitimo įnešimas</string>
+	<string name="wt9_tx_kind_cancel">Atšaukimas</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Žetono leidimas leidžia keitimui paimti ne daugiau kaip šią sumą. Monetų jis neperkelia.</string>
+	<string name="wt9_tx_deposit_note">Ši suma įnešama į keitimą.</string>
+	<string name="wt9_tx_cancel_note">Atšaukimas pakeičia ankstesnį siuntimą. Monetų jis neperkelia.</string>
+	<string name="wallet_swap9_deposit_refused_open">Tinklo mazgas atmetė šį keitimo įnešimą, bet jis vis tiek gali praeiti. Jo monetos lieka rezervuotos, o keitimas lieka atviras keitimų istorijoje, kol įnešimas bus patvirtintas, kol bus patvirtintas mokėjimas, išleidžiantis tas pačias monetas, arba kol nebelauksite.</string>
+	<string name="wallet_swap9_status_later">Keitimo būsena atsinaujins, kai ją patikrinsite keitimų istorijoje.</string>
+	<string name="wallet_swap9_stop_waiting_open">Šis mokėjimas yra keitimo įnešimas. Jis nepatvirtintas, ir tinklas jo neberodo. Jei nebelauksite, jo monetas vėl bus galima išleisti. Keitimas vis tiek gali praeiti, todėl jis lieka atviras keitimų istorijoje ir toliau tikrinamas. Jei įnešimas praeis jums vėl išleidus šias monetas, galite sumokėti du kartus.</string>
+	<string name="wt9_usdc_paused">Leidėjas sustabdė USDC pervedimus.</string>
+	<string name="wt9_usdc_frozen">Leidėjas įšaldė vieną iš šių adresų USDC atžvilgiu.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT ir USDC gaunami tuo pačiu adresu. Kad vėliau galėtumėte siųsti žetonus, piniginėje taip pat reikia šiek tiek ETH tinklo mokesčiui.</string>
+	<string name="wt9_eth_chooser_about">12 žodžių atkūrimo frazė. Laiko ETH, DAI, USDT ir USDC. Jungiasi per Tor.</string>
 </resources>

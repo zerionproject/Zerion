@@ -3123,8 +3123,6 @@
 	<string name="st_section_data">Gögn</string>
 	<string name="st_section_display_alerts">Birting og tilkynningar</string>
 	<string name="st_value_on">Kveikt</string>
-	<string name="st_security_reviews_title">Öryggisúttektir</string>
-	<string name="st_security_reviews_summary">Óháð öryggismat Cure53 árið 2026. Skýrslurnar hafa verið birtar.</string>
 	<string name="st_profiles_invisible_title">Önnur notandasnið haldast ósýnileg</string>
 	<string name="st_create_profile_password_note">Veldu lykilorð sem ekkert annað notandasnið notar. Þetta lykilorð opnar nýja notandasniðið.</string>
 	<string name="st_notifications_how">Hvernig þú færð tilkynningar</string>
@@ -3534,9 +3532,6 @@
 	<string name="wallet_err_swap_fee_rate">Gjaldtaxtinn er lægri en skiptin þurfa</string>
 	<string name="wallet_swap_merge_refused">Þessi skipti myndu sameina myntir úr aðskildum friðhelgishópum. Skiptu minni upphæð eða frystu myntir fyrst.</string>
 	<string name="wallet_swap_button">Skipta</string>
-	<string name="wallet_swap_deposit_refused_open">Nethnúturinn hafnaði þessu innleggi skiptanna, en það gæti samt farið í gegn. Myntir þess eru áfram fráteknar og skiptin eru áfram opin undir Skipti þar til innleggið er staðfest, greiðsla sem notar sömu myntir er staðfest, eða þú hættir að bíða eftir því.</string>
-	<string name="wallet_swap_status_later">Staða skiptanna uppfærist þegar þú athugar hana undir Skipti.</string>
-	<string name="wallet_swap_stop_waiting_open">Þessi greiðsla er innlegg vegna skipta. Hún er ekki staðfest og netið sýnir hana ekki lengur. Ef þú hættir að bíða er hægt að nota myntir hennar á ný. Skiptin gætu samt farið í gegn, svo þau eru áfram opin undir Skipti og eru áfram athuguð. Ef innleggið fer í gegn eftir að þú hefur notað þessar myntir aftur gætir þú borgað tvisvar.</string>
 	<string name="eth_wux_not_read_updating">Ekki lesið enn. Uppfærir.</string>
 	<string name="eth_wux_last_known_updating">Síðustu þekktu innistæður. %1$s. Uppfærir.</string>
 	<string name="eth_wux_last_known_idle">Síðustu þekktu innistæður. %1$s. Þær gætu hafa breyst.</string>
@@ -3596,4 +3591,21 @@
 	<string name="wpw_both_wrong_pin">Rangt PIN-númer %1$s-veskjanna eða rangt lykilorð veskisins %2$s.</string>
 	<string name="wpw_both_wrong_password">Rangt lykilorð %1$s-veskjanna eða rangt lykilorð veskisins %2$s.</string>
 	<string name="wpw_wallet_of_coin">Lykilorð %1$s-veskisins %2$s</string>
+	<string name="wt9_txid_show_full">Sýna allt auðkenni færslu</string>
+	<string name="wt9_txid_show_short">Sýna stutt auðkenni færslu</string>
+	<string name="wt9_txid_balance_change">Ekki vitað, fannst út frá breytingu á innistæðu</string>
+	<string name="wt9_tx_kind_approval">Heimild tókens</string>
+	<string name="wt9_tx_kind_deposit">Innlegg vegna skipta</string>
+	<string name="wt9_tx_kind_cancel">Afturköllun</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Heimild tókens leyfir skiptum að taka allt að þessari upphæð. Hún færir engar myntir.</string>
+	<string name="wt9_tx_deposit_note">Þessi upphæð er greidd inn í skipti.</string>
+	<string name="wt9_tx_cancel_note">Afturköllun kemur í stað fyrri sendingar. Hún færir engar myntir.</string>
+	<string name="wallet_swap9_deposit_refused_open">Nethnúturinn hafnaði þessu innleggi skiptanna, en það gæti samt farið í gegn. Myntir þess eru áfram fráteknar og skiptin eru áfram opin í skiptasögunni þar til innleggið er staðfest, greiðsla sem notar sömu myntir er staðfest, eða þú hættir að bíða eftir því.</string>
+	<string name="wallet_swap9_status_later">Staða skiptanna uppfærist þegar þú athugar hana í skiptasögunni.</string>
+	<string name="wallet_swap9_stop_waiting_open">Þessi greiðsla er innlegg vegna skipta. Hún er ekki staðfest og netið sýnir hana ekki lengur. Ef þú hættir að bíða er hægt að nota myntir hennar á ný. Skiptin gætu samt farið í gegn, svo þau eru áfram opin í skiptasögunni og eru áfram athuguð. Ef innleggið fer í gegn eftir að þú hefur notað þessar myntir aftur gætir þú borgað tvisvar.</string>
+	<string name="wt9_usdc_paused">Útgefandinn hefur gert hlé á USDC-millifærslum.</string>
+	<string name="wt9_usdc_frozen">Útgefandinn frysti eitt þessara vistfanga fyrir USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT og USDC berast á þetta sama vistfang. Til að senda tóken síðar þarf veskið líka smá ETH fyrir netgjaldinu.</string>
+	<string name="wt9_eth_chooser_about">Endurheimtarsetning með 12 orðum. Geymir ETH, DAI, USDT og USDC. Tengist um Tor.</string>
 </resources>

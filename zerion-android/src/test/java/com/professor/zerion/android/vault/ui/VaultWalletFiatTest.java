@@ -5,6 +5,7 @@ import android.widget.TextView;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
+import com.professor.zerion.android.vault.wallet.PriceAge;
 import com.professor.zerion.android.vault.wallet.btc.BtcPrice;
 
 import org.json.JSONObject;
@@ -138,6 +139,61 @@ public class VaultWalletFiatTest {
 		BtcPrice.Rates r = vm.getBtcRates().getValue();
 		assertNotNull(r);
 		assertEquals(66000.0, r.usd, 0);
+	}
+
+	@Test
+	public void aWeekOldStoredPriceIsShownAsOldAndNeverCountsForASend()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		long now = System.currentTimeMillis();
+		long weekAgo = now - 7L * 24L * 60L * 60L * 1000L;
+		JSONObject o = new JSONObject();
+		o.put("priceRates", RATES);
+		o.put("priceAt", weekAgo);
+		rig.writeSettings(o);
+		VaultViewModel vm = rig.newModel();
+		vm.loadCachedPrice();
+		settle();
+		BtcPrice.Rates old = vm.getBtcRates().getValue();
+		assertNotNull(old);
+		assertEquals(Boolean.TRUE, vm.getPriceStale().getValue());
+		assertEquals(weekAgo, vm.priceAt(old));
+		assertNull(PriceAge.forSend(true, old, vm.priceAt(old), now));
+		assertNull(VaultWalletFragment.fiatAbout(true, 1_000_000L, "USD",
+				PriceAge.forSend(true, old, vm.priceAt(old), now)));
+
+		vm.usePriceSource(counting());
+		vm.loadPrice();
+		settle();
+		BtcPrice.Rates fresh = vm.getBtcRates().getValue();
+		assertNotNull(fresh);
+		assertEquals(0, vm.priceAt(old));
+		long at = vm.priceAt(fresh);
+		assertTrue(at >= now);
+		assertNotNull(PriceAge.forSend(true, fresh, at, at));
+		assertEquals("≈ 660.00 USD", VaultWalletFragment.fiatAbout(true,
+				1_000_000L, "USD", PriceAge.forSend(true, fresh, at, at)));
+		assertNull(PriceAge.forSend(true, fresh, at,
+				at + PriceAge.SEND_MAX_AGE_MS + 1));
+	}
+
+	@Test
+	public void aStoredPriceOfAFewMinutesCountsForASend() throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		long now = System.currentTimeMillis();
+		JSONObject o = new JSONObject();
+		o.put("priceRates", RATES);
+		o.put("priceAt", now - 5L * 60L * 1000L);
+		rig.writeSettings(o);
+		VaultViewModel vm = rig.newModel();
+		vm.loadCachedPrice();
+		settle();
+		BtcPrice.Rates r = vm.getBtcRates().getValue();
+		assertNotNull(r);
+		assertEquals(Boolean.FALSE, vm.getPriceStale().getValue());
+		assertNotNull(PriceAge.forSend(true, r, vm.priceAt(r), now));
+		assertEquals(0, vm.priceAt(BtcPrice.Rates.fromJson(RATES)));
+		assertEquals(0, vm.priceAt(null));
 	}
 
 	@Test

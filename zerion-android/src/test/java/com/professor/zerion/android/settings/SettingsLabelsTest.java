@@ -9,12 +9,10 @@ import org.junit.runner.RunWith;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
-import java.util.Locale;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 
 @RunWith(AndroidJUnit4.class)
 @Config(sdk = 29)
@@ -53,16 +51,5 @@ public class SettingsLabelsTest {
 		assertEquals("github.com/zerionproject",
 				SettingsLinks.shown(SettingsLinks.SOURCE_CODE));
 		assertEquals("plain", SettingsLinks.shown("plain"));
-	}
-
-	@Test
-	public void theSecurityReviewsTextClaimsNoVerdict() {
-		String text = (ctx.getString(R.string.st_security_reviews_title) + " "
-				+ ctx.getString(R.string.st_security_reviews_summary))
-				.toLowerCase(Locale.ROOT);
-		for (String word : new String[] {"passed", "certified", "approved",
-				"guarantee", "secure by"}) {
-			assertFalse(word, text.contains(word));
-		}
 	}
 }

@@ -3121,8 +3121,6 @@
 	<string name="st_section_data">डेटा</string>
 	<string name="st_section_display_alerts">डिस्प्ले और सूचनाएँ</string>
 	<string name="st_value_on">चालू</string>
-	<string name="st_security_reviews_title">सुरक्षा समीक्षाएँ</string>
-	<string name="st_security_reviews_summary">2026 में Cure53 द्वारा स्वतंत्र सुरक्षा आकलन। रिपोर्ट प्रकाशित हैं।</string>
 	<string name="st_profiles_invisible_title">दूसरी प्रोफ़ाइल अदृश्य रहती हैं</string>
 	<string name="st_create_profile_password_note">ऐसा पासवर्ड चुनें जिसे कोई दूसरी प्रोफ़ाइल इस्तेमाल नहीं करती। यह पासवर्ड नई प्रोफ़ाइल खोलता है।</string>
 	<string name="st_notifications_how">आपको कैसे सूचित किया जाता है</string>
@@ -3532,9 +3530,6 @@
 	<string name="wallet_err_swap_fee_rate">फ़ीस दर स्वैप के लिए ज़रूरी दर से कम है</string>
 	<string name="wallet_swap_merge_refused">यह स्वैप अलग-अलग निजता समूहों के कॉइन को आपस में जोड़ देगा। कम राशि स्वैप करें या पहले कॉइन फ़्रीज़ करें।</string>
 	<string name="wallet_swap_button">स्वैप</string>
-	<string name="wallet_swap_deposit_refused_open">नेटवर्क नोड ने यह स्वैप जमा अस्वीकार कर दिया, लेकिन यह फिर भी पूरा हो सकता है। जब तक जमा की पुष्टि नहीं होती, उन्हीं कॉइन को खर्च करने वाले किसी भुगतान की पुष्टि नहीं होती, या आप इसका इंतज़ार बंद नहीं करते, तब तक इसके कॉइन रोके रहेंगे और स्वैप, स्वैप के अंदर खुला रहेगा।</string>
-	<string name="wallet_swap_status_later">स्वैप के अंदर जाँचने पर स्वैप की स्थिति अपडेट होगी।</string>
-	<string name="wallet_swap_stop_waiting_open">यह भुगतान एक स्वैप जमा है। इसकी पुष्टि नहीं हुई है और नेटवर्क अब इसे नहीं दिखा रहा। अगर आप इंतज़ार बंद करते हैं, तो इसके कॉइन फिर से खर्च किए जा सकेंगे। स्वैप फिर भी पूरा हो सकता है, इसलिए यह स्वैप के अंदर खुला रहता है और इसकी जाँच होती रहती है। अगर इन कॉइन को दोबारा खर्च करने के बाद जमा पूरा हो जाता है, तो आप दो बार भुगतान कर सकते हैं।</string>
 	<string name="eth_wux_not_read_updating">अभी तक पढ़ा नहीं गया। अपडेट हो रहा है।</string>
 	<string name="eth_wux_last_known_updating">आख़िरी ज्ञात शेष राशियाँ। %1$s। अपडेट हो रहा है।</string>
 	<string name="eth_wux_last_known_idle">आख़िरी ज्ञात शेष राशियाँ। %1$s। हो सकता है ये बदल गई हों।</string>
@@ -3594,4 +3589,21 @@
 	<string name="wpw_both_wrong_pin">सभी %1$s वॉलेट का पिन गलत है या वॉलेट %2$s का पासवर्ड गलत है।</string>
 	<string name="wpw_both_wrong_password">सभी %1$s वॉलेट का पासवर्ड गलत है या वॉलेट %2$s का पासवर्ड गलत है।</string>
 	<string name="wpw_wallet_of_coin">%1$s वॉलेट %2$s का पासवर्ड</string>
+	<string name="wt9_txid_show_full">पूरा लेन-देन ID दिखाएँ</string>
+	<string name="wt9_txid_show_short">छोटा लेन-देन ID दिखाएँ</string>
+	<string name="wt9_txid_balance_change">पता नहीं, शेष राशि में बदलाव से मिला</string>
+	<string name="wt9_tx_kind_approval">टोकन की मंज़ूरी</string>
+	<string name="wt9_tx_kind_deposit">स्वैप जमा</string>
+	<string name="wt9_tx_kind_cancel">रद्द करना</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">टोकन की मंज़ूरी से स्वैप अधिकतम इतनी रकम ले सकता है। इससे कोई कॉइन कहीं नहीं जाता।</string>
+	<string name="wt9_tx_deposit_note">यह रकम एक स्वैप में जमा की जाती है।</string>
+	<string name="wt9_tx_cancel_note">रद्द करना किसी पहले के भुगतान की जगह लेता है। इससे कोई कॉइन कहीं नहीं जाता।</string>
+	<string name="wallet_swap9_deposit_refused_open">नेटवर्क नोड ने यह स्वैप जमा अस्वीकार कर दिया, लेकिन यह फिर भी पूरा हो सकता है। जब तक जमा की पुष्टि नहीं होती, उन्हीं कॉइन को खर्च करने वाले किसी भुगतान की पुष्टि नहीं होती, या आप इसका इंतज़ार बंद नहीं करते, तब तक इसके कॉइन रोके रहेंगे और स्वैप, स्वैप इतिहास में खुला रहेगा।</string>
+	<string name="wallet_swap9_status_later">स्वैप इतिहास में जाँचने पर स्वैप की स्थिति अपडेट होगी।</string>
+	<string name="wallet_swap9_stop_waiting_open">यह भुगतान एक स्वैप जमा है। इसकी पुष्टि नहीं हुई है और नेटवर्क अब इसे नहीं दिखा रहा। अगर आप इंतज़ार बंद करते हैं, तो इसके कॉइन फिर से खर्च किए जा सकेंगे। स्वैप फिर भी पूरा हो सकता है, इसलिए यह स्वैप इतिहास में खुला रहता है और इसकी जाँच होती रहती है। अगर इन कॉइन को दोबारा खर्च करने के बाद जमा पूरा हो जाता है, तो आप दो बार भुगतान कर सकते हैं।</string>
+	<string name="wt9_usdc_paused">जारीकर्ता ने USDC ट्रांसफ़र रोक दिए हैं।</string>
+	<string name="wt9_usdc_frozen">जारीकर्ता ने इनमें से एक पते को USDC के लिए फ़्रीज़ कर दिया है।</string>
+	<string name="wt9_gas_note_receive">DAI, USDT और USDC इसी पते पर आते हैं। बाद में टोकन भेजने के लिए वॉलेट को नेटवर्क फ़ीस के लिए थोड़ा ETH भी चाहिए।</string>
+	<string name="wt9_eth_chooser_about">12 शब्दों का रिकवरी वाक्यांश। ETH, DAI, USDT और USDC रखता है। Tor के ज़रिए जुड़ता है।</string>
 </resources>

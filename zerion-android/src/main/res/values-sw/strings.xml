@@ -3117,8 +3117,6 @@ Umepoteza nenosiri.</string>
 	<string name="st_section_data">Data</string>
 	<string name="st_section_display_alerts">Onyesho na arifa</string>
 	<string name="st_value_on">Imewashwa</string>
-	<string name="st_security_reviews_title">Ukaguzi wa usalama</string>
-	<string name="st_security_reviews_summary">Tathmini huru ya usalama iliyofanywa na Cure53 mwaka 2026. Ripoti zimechapishwa.</string>
 	<string name="st_profiles_invisible_title">Wasifu mwingine hubaki hauonekani</string>
 	<string name="st_create_profile_password_note">Chagua nenosiri ambalo halitumiwi na wasifu mwingine wowote. Nenosiri hili hufungua wasifu mpya.</string>
 	<string name="st_notifications_how">Jinsi unavyoarifiwa</string>
@@ -3528,9 +3526,6 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_err_swap_fee_rate">Kiwango cha ada ni cha chini kuliko kinachohitajika kwa kubadilishana</string>
 	<string name="wallet_swap_merge_refused">Badilishano hili lingeunganisha sarafu kutoka vikundi tofauti. Badilisha kiasi kidogo zaidi au gandisha sarafu kwanza.</string>
 	<string name="wallet_swap_button">Badilishana</string>
-	<string name="wallet_swap_deposit_refused_open">Nodi ya mtandao imekataa amana hii ya kubadilishana, lakini bado inaweza kufanikiwa. Sarafu zake zinaendelea kushikiliwa na badilishano linabaki wazi chini ya Mabadilishano hadi amana ithibitishwe, malipo yanayotumia sarafu zilezile yathibitishwe, au uache kuisubiri.</string>
-	<string name="wallet_swap_status_later">Hali ya badilishano itasasishwa utakapoiangalia chini ya Mabadilishano.</string>
-	<string name="wallet_swap_stop_waiting_open">Malipo haya ni amana ya kubadilishana. Hayajathibitishwa na mtandao hauyaonyeshi tena. Ukiacha kusubiri, sarafu zake zinaweza kutumika tena. Badilishano bado linaweza kufanikiwa, kwa hiyo linabaki wazi chini ya Mabadilishano na bado linakaguliwa. Amana ikifanikiwa baada ya wewe kutumia sarafu hizi tena, unaweza kulipa mara mbili.</string>
 	<string name="eth_wux_not_read_updating">Bado halijasomwa. Linasasishwa.</string>
 	<string name="eth_wux_last_known_updating">Salio la mwisho linalojulikana. %1$s. Linasasishwa.</string>
 	<string name="eth_wux_last_known_idle">Salio la mwisho linalojulikana. %1$s. Huenda limebadilika.</string>
@@ -3590,4 +3585,21 @@ Umepoteza nenosiri.</string>
 	<string name="wpw_both_wrong_pin">PIN ya pochi za %1$s au nenosiri la pochi iitwayo %2$s si sahihi.</string>
 	<string name="wpw_both_wrong_password">Nenosiri la pochi za %1$s au nenosiri la pochi iitwayo %2$s si sahihi.</string>
 	<string name="wpw_wallet_of_coin">Nenosiri la pochi ya %1$s iitwayo %2$s</string>
+	<string name="wt9_txid_show_full">Onyesha ID kamili ya muamala</string>
+	<string name="wt9_txid_show_short">Onyesha ID fupi ya muamala</string>
+	<string name="wt9_txid_balance_change">Haijulikani, imepatikana kutokana na badiliko la salio</string>
+	<string name="wt9_tx_kind_approval">Idhini ya tokeni</string>
+	<string name="wt9_tx_kind_deposit">Amana ya kubadilishana</string>
+	<string name="wt9_tx_kind_cancel">Kughairi</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Idhini ya tokeni huruhusu badilishano kuchukua hadi kiasi hiki. Haihamishi sarafu zozote.</string>
+	<string name="wt9_tx_deposit_note">Kiasi hiki hulipwa kwenye badilishano.</string>
+	<string name="wt9_tx_cancel_note">Kughairi huchukua nafasi ya utumaji wa awali. Hakuhamishi sarafu zozote.</string>
+	<string name="wallet_swap9_deposit_refused_open">Nodi ya mtandao imekataa amana hii ya kubadilishana, lakini bado inaweza kufanikiwa. Sarafu zake zinaendelea kushikiliwa na badilishano linabaki wazi kwenye historia ya mabadilishano hadi amana ithibitishwe, malipo yanayotumia sarafu zilezile yathibitishwe, au uache kuisubiri.</string>
+	<string name="wallet_swap9_status_later">Hali ya badilishano itasasishwa utakapoiangalia kwenye historia ya mabadilishano.</string>
+	<string name="wallet_swap9_stop_waiting_open">Malipo haya ni amana ya kubadilishana. Hayajathibitishwa na mtandao hauyaonyeshi tena. Ukiacha kusubiri, sarafu zake zinaweza kutumika tena. Badilishano bado linaweza kufanikiwa, kwa hiyo linabaki wazi kwenye historia ya mabadilishano na bado linakaguliwa. Amana ikifanikiwa baada ya wewe kutumia sarafu hizi tena, unaweza kulipa mara mbili.</string>
+	<string name="wt9_usdc_paused">Uhamisho wa USDC umesimamishwa na mtoaji wake.</string>
+	<string name="wt9_usdc_frozen">Mtoaji amezuia mojawapo ya anwani hizi kwa USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT na USDC hufika kwenye anwani hii hii. Ili kutuma tokeni baadaye, pochi pia inahitaji ETH kidogo kwa ajili ya ada ya mtandao.</string>
+	<string name="wt9_eth_chooser_about">Kifungu cha urejeshaji cha maneno 12. Huhifadhi ETH, DAI, USDT na USDC. Huunganishwa kupitia Tor.</string>
 </resources>

@@ -8,17 +8,36 @@ import static org.junit.Assert.assertTrue;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.Parameterized;
 
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Locale;
 
+@RunWith(Parameterized.class)
 public class FiatDisplayTest {
 
+	@Parameterized.Parameters(name = "{0}")
+	public static Collection<Object[]> locales() {
+		return Arrays.asList(new Object[][] {
+				{Locale.US},
+				{Locale.GERMANY},
+				{new Locale("ar", "EG")}
+		});
+	}
+
+	private final Locale locale;
 	private Locale saved;
 
+	public FiatDisplayTest(Locale locale) {
+		this.locale = locale;
+	}
+
 	@Before
-	public void usLocale() {
+	public void useLocale() {
 		saved = Locale.getDefault();
-		Locale.setDefault(Locale.US);
+		Locale.setDefault(locale);
 	}
 
 	@After
@@ -38,30 +57,38 @@ public class FiatDisplayTest {
 	}
 
 	@Test
-	public void missingRatesShowsPlaceholderNotEmpty() {
-		String line = FiatDisplay.line(23763, "EUR", null);
-		assertEquals("≈ — EUR", line);
-		assertFalse(line.isEmpty());
+	public void missingRatesShowNothing() {
+		assertEquals("", FiatDisplay.line(23763, "EUR", null));
 	}
 
 	@Test
-	public void currencyWithoutPriceShowsPlaceholder() {
-		String line = FiatDisplay.line(100000, "JPY", rates(50000));
-		assertEquals("≈ — JPY", line);
+	public void aCurrencyWithoutAPriceShowsNothing() {
+		assertEquals("", FiatDisplay.line(100000, "JPY", rates(50000)));
 	}
 
 	@Test
-	public void unknownBalanceShowsPlaceholderNotEmpty() {
-		String line = FiatDisplay.line(-1, "EUR", rates(50000));
-		assertEquals("≈ — EUR", line);
-		assertFalse(line.isEmpty());
+	public void anUnknownBalanceShowsNothing() {
+		assertEquals("", FiatDisplay.line(-1, "EUR", rates(50000)));
 	}
 
 	@Test
-	public void lineIsNeverEmpty() {
+	public void largeValuesKeepTheOneFixedForm() {
+		assertEquals("≈ 1,050,000.00 EUR",
+				FiatDisplay.line(2_100_000_000L, "EUR", rates(50000)));
+	}
+
+	@Test
+	public void aLineWithoutAPriceIsEmptyAndNeverADash() {
 		assertNotNull(FiatDisplay.line(-1, "USD", null));
-		assertFalse(FiatDisplay.line(-1, "USD", null).isEmpty());
-		assertFalse(FiatDisplay.line(0, "USD", rates(0)).isEmpty());
+		for (String line : new String[] {
+				FiatDisplay.line(-1, "USD", null),
+				FiatDisplay.line(0, "USD", rates(0)),
+				FiatDisplay.line(5, "USD", rates(50000))}) {
+			assertFalse(line.contains("\u2014"));
+			assertFalse(line.contains("\u2013"));
+		}
+		assertTrue(FiatDisplay.line(-1, "USD", null).isEmpty());
+		assertTrue(FiatDisplay.line(0, "USD", rates(0)).isEmpty());
 	}
 
 	@Test

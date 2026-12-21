@@ -3128,8 +3128,6 @@
 	<string name="st_section_data">Data</string>
 	<string name="st_section_display_alerts">Visning og varsler</string>
 	<string name="st_value_on">På</string>
-	<string name="st_security_reviews_title">Sikkerhetsgjennomganger</string>
-	<string name="st_security_reviews_summary">Uavhengig sikkerhetsvurdering av Cure53 i 2026. Rapportene er publisert.</string>
 	<string name="st_profiles_invisible_title">Andre profiler forblir usynlige</string>
 	<string name="st_create_profile_password_note">Velg et passord som ingen annen profil bruker. Dette passordet åpner den nye profilen.</string>
 	<string name="st_notifications_how">Hvordan du varsles</string>
@@ -3539,9 +3537,6 @@
 	<string name="wallet_err_swap_fee_rate">Gebyrsatsen er lavere enn byttet krever</string>
 	<string name="wallet_swap_merge_refused">Dette byttet ville slått sammen mynter fra separate personverngrupper. Bytt et mindre beløp eller frys mynter først.</string>
 	<string name="wallet_swap_button">Bytt</string>
-	<string name="wallet_swap_deposit_refused_open">Nettverksnoden avviste dette innskuddet for byttet, men det kan fortsatt gå gjennom. Myntene forblir reservert, og byttet forblir åpent under Bytter til innskuddet er bekreftet, en betaling som bruker de samme myntene er bekreftet, eller du slutter å vente på det.</string>
-	<string name="wallet_swap_status_later">Statusen for byttet oppdateres når du sjekker det under Bytter.</string>
-	<string name="wallet_swap_stop_waiting_open">Denne betalingen er et innskudd for et bytte. Den er ikke bekreftet, og nettverket viser den ikke lenger. Hvis du slutter å vente, kan myntene brukes på nytt. Byttet kan fortsatt gå gjennom, så det forblir åpent under Bytter og blir fortsatt sjekket. Hvis innskuddet går gjennom etter at du har brukt disse myntene på nytt, kan du komme til å betale to ganger.</string>
 	<string name="eth_wux_not_read_updating">Ikke lest ennå. Oppdaterer.</string>
 	<string name="eth_wux_last_known_updating">Sist kjente saldoer. %1$s. Oppdaterer.</string>
 	<string name="eth_wux_last_known_idle">Sist kjente saldoer. %1$s. De kan ha endret seg.</string>
@@ -3601,4 +3596,21 @@
 	<string name="wpw_both_wrong_pin">Feil PIN-kode for %1$s-lommebøkene eller feil passord for lommeboken %2$s.</string>
 	<string name="wpw_both_wrong_password">Feil passord for %1$s-lommebøkene eller feil passord for lommeboken %2$s.</string>
 	<string name="wpw_wallet_of_coin">Passord for %1$s-lommeboken %2$s</string>
+	<string name="wt9_txid_show_full">Vis hele transaksjons-ID-en</string>
+	<string name="wt9_txid_show_short">Vis den korte transaksjons-ID-en</string>
+	<string name="wt9_txid_balance_change">Ikke kjent, funnet ut fra en saldoendring</string>
+	<string name="wt9_tx_kind_approval">Tokengodkjenning</string>
+	<string name="wt9_tx_kind_deposit">Innskudd for bytte</string>
+	<string name="wt9_tx_kind_cancel">Avbryting</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">En tokengodkjenning lar et bytte ta opptil dette beløpet. Den flytter ingen mynter.</string>
+	<string name="wt9_tx_deposit_note">Dette beløpet betales inn i et bytte.</string>
+	<string name="wt9_tx_cancel_note">En avbryting erstatter en tidligere sending. Den flytter ingen mynter.</string>
+	<string name="wallet_swap9_deposit_refused_open">Nettverksnoden avviste dette innskuddet for byttet, men det kan fortsatt gå gjennom. Myntene forblir reservert, og byttet forblir åpent i byttehistorikken til innskuddet er bekreftet, en betaling som bruker de samme myntene er bekreftet, eller du slutter å vente på det.</string>
+	<string name="wallet_swap9_status_later">Statusen for byttet oppdateres når du sjekker det i byttehistorikken.</string>
+	<string name="wallet_swap9_stop_waiting_open">Denne betalingen er et innskudd for et bytte. Den er ikke bekreftet, og nettverket viser den ikke lenger. Hvis du slutter å vente, kan myntene brukes på nytt. Byttet kan fortsatt gå gjennom, så det forblir åpent i byttehistorikken og blir fortsatt sjekket. Hvis innskuddet går gjennom etter at du har brukt disse myntene på nytt, kan du komme til å betale to ganger.</string>
+	<string name="wt9_usdc_paused">USDC-overføringer er satt på pause av utstederen.</string>
+	<string name="wt9_usdc_frozen">Utstederen har fryst en av disse adressene for USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT og USDC kommer til den samme adressen. For å sende tokener senere trenger lommeboken også litt ETH til nettverksgebyret.</string>
+	<string name="wt9_eth_chooser_about">Gjenopprettingsfrase på 12 ord. Inneholder ETH, DAI, USDT og USDC. Kobler til over Tor.</string>
 </resources>

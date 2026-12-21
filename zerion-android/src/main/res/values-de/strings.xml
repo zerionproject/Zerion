@@ -3135,8 +3135,6 @@
 	<string name="st_section_data">Daten</string>
 	<string name="st_section_display_alerts">Anzeige und Benachrichtigungen</string>
 	<string name="st_value_on">An</string>
-	<string name="st_security_reviews_title">Sicherheitsprüfungen</string>
-	<string name="st_security_reviews_summary">Unabhängige Sicherheitsbewertung durch Cure53 im Jahr 2026. Die Berichte sind veröffentlicht.</string>
 	<string name="st_profiles_invisible_title">Andere Profile bleiben unsichtbar</string>
 	<string name="st_create_profile_password_note">Wähle ein Passwort, das kein anderes Profil nutzt. Dieses Passwort öffnet das neue Profil.</string>
 	<string name="st_notifications_how">Wie du benachrichtigt wirst</string>
@@ -3546,9 +3544,6 @@
 	<string name="wallet_err_swap_fee_rate">Die Gebührenrate liegt unter dem, was der Tausch braucht</string>
 	<string name="wallet_swap_merge_refused">Dieser Tausch würde Coins aus getrennten Gruppen zusammenführen. Tausche einen kleineren Betrag oder friere zuerst Coins ein.</string>
 	<string name="wallet_swap_button">Tauschen</string>
-	<string name="wallet_swap_deposit_refused_open">Der Netzwerkknoten hat diese Tauscheinzahlung abgelehnt, sie kann aber trotzdem noch durchgehen. Ihre Coins bleiben zurückgehalten und der Tausch bleibt unter Tauschvorgänge offen, bis die Einzahlung bestätigt ist, eine Zahlung mit denselben Coins bestätigt ist oder du nicht mehr darauf wartest.</string>
-	<string name="wallet_swap_status_later">Der Tauschstatus wird aktualisiert, wenn du ihn unter Tauschvorgänge prüfst.</string>
-	<string name="wallet_swap_stop_waiting_open">Diese Zahlung ist eine Tauscheinzahlung. Sie ist nicht bestätigt, und das Netzwerk zeigt sie nicht mehr an. Wenn du nicht mehr wartest, können ihre Coins wieder ausgegeben werden. Der Tausch kann trotzdem noch durchgehen, daher bleibt er unter Tauschvorgänge offen und wird weiter geprüft. Wenn die Einzahlung durchgeht, nachdem du diese Coins erneut ausgegeben hast, könntest du doppelt zahlen.</string>
 	<string name="eth_wux_not_read_updating">Noch nicht gelesen. Wird aktualisiert.</string>
 	<string name="eth_wux_last_known_updating">Zuletzt bekannte Guthaben. %1$s. Wird aktualisiert.</string>
 	<string name="eth_wux_last_known_idle">Zuletzt bekannte Guthaben. %1$s. Sie können sich geändert haben.</string>
@@ -3608,4 +3603,21 @@
 	<string name="wpw_both_wrong_pin">Falsche PIN der %1$s-Wallets oder falsches Passwort der Wallet %2$s.</string>
 	<string name="wpw_both_wrong_password">Falsches Passwort der %1$s-Wallets oder falsches Passwort der Wallet %2$s.</string>
 	<string name="wpw_wallet_of_coin">Passwort der %1$s-Wallet %2$s</string>
+	<string name="wt9_txid_show_full">Vollständige Transaktions-ID anzeigen</string>
+	<string name="wt9_txid_show_short">Kurze Transaktions-ID anzeigen</string>
+	<string name="wt9_txid_balance_change">Nicht bekannt, anhand einer Guthabenänderung erkannt</string>
+	<string name="wt9_tx_kind_approval">Token-Freigabe</string>
+	<string name="wt9_tx_kind_deposit">Tauscheinzahlung</string>
+	<string name="wt9_tx_kind_cancel">Abbruch</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Eine Token-Freigabe erlaubt einem Tausch, bis zu diesem Betrag zu entnehmen. Sie bewegt keine Coins.</string>
+	<string name="wt9_tx_deposit_note">Dieser Betrag wird in einen Tausch eingezahlt.</string>
+	<string name="wt9_tx_cancel_note">Ein Abbruch ersetzt eine frühere Zahlung. Er bewegt keine Coins.</string>
+	<string name="wallet_swap9_deposit_refused_open">Der Netzwerkknoten hat diese Tauscheinzahlung abgelehnt, sie kann aber trotzdem noch durchgehen. Ihre Coins bleiben zurückgehalten und der Tausch bleibt im Tauschverlauf offen, bis die Einzahlung bestätigt ist, eine Zahlung mit denselben Coins bestätigt ist oder du nicht mehr darauf wartest.</string>
+	<string name="wallet_swap9_status_later">Der Tauschstatus wird aktualisiert, wenn du ihn im Tauschverlauf prüfst.</string>
+	<string name="wallet_swap9_stop_waiting_open">Diese Zahlung ist eine Tauscheinzahlung. Sie ist nicht bestätigt, und das Netzwerk zeigt sie nicht mehr an. Wenn du nicht mehr wartest, können ihre Coins wieder ausgegeben werden. Der Tausch kann trotzdem noch durchgehen, daher bleibt er im Tauschverlauf offen und wird weiter geprüft. Wenn die Einzahlung durchgeht, nachdem du diese Coins erneut ausgegeben hast, könntest du doppelt zahlen.</string>
+	<string name="wt9_usdc_paused">USDC-Transfers wurden vom Herausgeber pausiert.</string>
+	<string name="wt9_usdc_frozen">Der Herausgeber hat eine dieser Adressen für USDC eingefroren.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT und USDC kommen an dieser selben Adresse an. Um später Token zu senden, braucht die Wallet auch etwas ETH für die Netzwerkgebühr.</string>
+	<string name="wt9_eth_chooser_about">Wiederherstellungsphrase mit 12 Wörtern. Enthält ETH, DAI, USDT und USDC. Verbindet sich über Tor.</string>
 </resources>

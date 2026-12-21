@@ -56,6 +56,8 @@ public final class EthHistory {
 		public Window(BigInteger from, BigInteger to, BigInteger before,
 				BigInteger after, int tries) {
 			if (from.signum() < 0 || to.compareTo(from) <= 0
+					|| to.subtract(from).compareTo(BigInteger.valueOf(
+							EthReceipts.MAX_WINDOW_BLOCKS)) > 0
 					|| before.signum() < 0 || before.bitLength() > MAX_BITS
 					|| after.signum() < 0 || after.bitLength() > MAX_BITS
 					|| tries < 0 || tries > MAX_WINDOW_TRIES) {

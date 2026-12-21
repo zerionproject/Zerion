@@ -3057,8 +3057,6 @@
 	<string name="st_section_data">Məlumatlar</string>
 	<string name="st_section_display_alerts">Ekran və bildirişlər</string>
 	<string name="st_value_on">Aktiv</string>
-	<string name="st_security_reviews_title">Təhlükəsizlik yoxlamaları</string>
-	<string name="st_security_reviews_summary">2026-cı ildə Cure53 tərəfindən müstəqil təhlükəsizlik qiymətləndirməsi. Hesabatlar dərc olunub.</string>
 	<string name="st_profiles_invisible_title">Digər profillər görünməz qalır</string>
 	<string name="st_create_profile_password_note">Heç bir başqa profilin istifadə etmədiyi parol seçin. Bu parol yeni profili açır.</string>
 	<string name="st_notifications_how">Sizə necə xəbər verilir</string>
@@ -3468,9 +3466,6 @@
 	<string name="wallet_err_swap_fee_rate">Komissiya dərəcəsi mübadilənin tələb etdiyindən aşağıdır</string>
 	<string name="wallet_swap_merge_refused">Bu mübadilə ayrı qruplardan olan sikkələri birləşdirərdi. Daha kiçik məbləği mübadilə edin və ya əvvəlcə sikkələri dondurun.</string>
 	<string name="wallet_swap_button">Mübadilə</string>
-	<string name="wallet_swap_deposit_refused_open">Şəbəkə qovşağı bu mübadilə depozitini rədd etdi, lakin o, yenə də həyata keçə bilər. Depozit təsdiqlənənə, eyni sikkələri xərcləyən ödəniş təsdiqlənənə və ya siz onu gözləməyi dayandırana qədər onun sikkələri saxlanılır və mübadilə Mübadilələr bölməsində açıq qalır.</string>
-	<string name="wallet_swap_status_later">Mübadilə statusu siz onu Mübadilələr bölməsində yoxlayanda yenilənəcək.</string>
-	<string name="wallet_swap_stop_waiting_open">Bu ödəniş mübadilə depozitidir. O, təsdiqlənməyib və şəbəkə onu artıq göstərmir. Gözləməyi dayandırsanız, onun sikkələri yenidən xərclənə bilər. Mübadilə yenə də həyata keçə bilər, ona görə də Mübadilələr bölməsində açıq qalır və yoxlanılmağa davam edir. Bu sikkələri yenidən xərclədikdən sonra depozit həyata keçərsə, iki dəfə ödəyə bilərsiniz.</string>
 	<string name="eth_wux_not_read_updating">Hələ oxunmayıb. Yenilənir.</string>
 	<string name="eth_wux_last_known_updating">Son məlum balanslar. %1$s. Yenilənir.</string>
 	<string name="eth_wux_last_known_idle">Son məlum balanslar. %1$s. Onlar dəyişmiş ola bilər.</string>
@@ -3530,4 +3525,21 @@
 	<string name="wpw_both_wrong_pin">%1$s pul kisələrinin PIN-i və ya %2$s pul kisəsinin parolu yanlışdır.</string>
 	<string name="wpw_both_wrong_password">%1$s pul kisələrinin parolu və ya %2$s pul kisəsinin parolu yanlışdır.</string>
 	<string name="wpw_wallet_of_coin">%2$s adlı %1$s pul kisəsinin parolu</string>
+	<string name="wt9_txid_show_full">Əməliyyat ID-sini tam göstər</string>
+	<string name="wt9_txid_show_short">Əməliyyat ID-sini qısa göstər</string>
+	<string name="wt9_txid_balance_change">Məlum deyil, balans dəyişikliyindən aşkar edilib</string>
+	<string name="wt9_tx_kind_approval">Token icazəsi</string>
+	<string name="wt9_tx_kind_deposit">Mübadilə depoziti</string>
+	<string name="wt9_tx_kind_cancel">Ləğv</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Token icazəsi mübadiləyə ən çox bu məbləği götürməyə imkan verir. O, heç bir sikkə köçürmür.</string>
+	<string name="wt9_tx_deposit_note">Bu məbləğ mübadiləyə ödənilir.</string>
+	<string name="wt9_tx_cancel_note">Ləğv əvvəlki göndərməni əvəz edir. O, heç bir sikkə köçürmür.</string>
+	<string name="wallet_swap9_deposit_refused_open">Şəbəkə qovşağı bu mübadilə depozitini rədd etdi, lakin o, yenə də həyata keçə bilər. Depozit təsdiqlənənə, eyni sikkələri xərcləyən ödəniş təsdiqlənənə və ya siz onu gözləməyi dayandırana qədər onun sikkələri saxlanılır və mübadilə mübadilə tarixçəsində açıq qalır.</string>
+	<string name="wallet_swap9_status_later">Mübadilə statusu siz onu mübadilə tarixçəsində yoxlayanda yenilənəcək.</string>
+	<string name="wallet_swap9_stop_waiting_open">Bu ödəniş mübadilə depozitidir. O, təsdiqlənməyib və şəbəkə onu artıq göstərmir. Gözləməyi dayandırsanız, onun sikkələri yenidən xərclənə bilər. Mübadilə yenə də həyata keçə bilər, ona görə də mübadilə tarixçəsində açıq qalır və yoxlanılmağa davam edir. Bu sikkələri yenidən xərclədikdən sonra depozit həyata keçərsə, iki dəfə ödəyə bilərsiniz.</string>
+	<string name="wt9_usdc_paused">USDC köçürmələri emitent tərəfindən dayandırılıb.</string>
+	<string name="wt9_usdc_frozen">Emitent bu ünvanlardan birini USDC üçün dondurub.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT və USDC bu eyni ünvana gəlir. Sonra token göndərmək üçün pul kisəsinə şəbəkə komissiyası üçün bir az ETH də lazımdır.</string>
+	<string name="wt9_eth_chooser_about">12 sözdən ibarət bərpa ifadəsi. ETH, DAI, USDT və USDC saxlayır. Tor üzərindən qoşulur.</string>
 </resources>

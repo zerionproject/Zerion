@@ -9,7 +9,6 @@ import android.widget.TextView;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
-import com.professor.zerion.android.vault.wallet.btc.FiatDisplay;
 import com.professor.zerion.android.vault.wallet.eth.EthPrice;
 import com.professor.zerion.android.vault.wallet.eth.EthWalletException;
 
@@ -157,8 +156,7 @@ public class EthUsdcScreensTest {
 				EthText.fiatLine(rates, USDC, held, "USD"));
 		assertEquals("≈ 11.35 EUR",
 				EthText.fiatLine(rates, USDC, held, "EUR"));
-		String unknown = "≈ " + FiatDisplay.UNAVAILABLE_VALUE + " USD";
-		assertEquals(unknown, EthText.fiatLine(EthPrice.Rates.parse(
+		assertEquals("", EthText.fiatLine(EthPrice.Rates.parse(
 				"ETH:USD:3000;USDT:USD:1"), USDC, held, "USD"));
 	}
 

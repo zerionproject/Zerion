@@ -3328,8 +3328,6 @@
 	<string name="st_section_data">البيانات</string>
 	<string name="st_section_display_alerts">العرض والإشعارات</string>
 	<string name="st_value_on">مفعّل</string>
-	<string name="st_security_reviews_title">المراجعات الأمنية</string>
-	<string name="st_security_reviews_summary">تقييم أمني مستقل أجرته Cure53 في 2026. التقارير منشورة.</string>
 	<string name="st_profiles_invisible_title">الملفات الشخصية الأخرى تبقى غير مرئية</string>
 	<string name="st_create_profile_password_note">اختر كلمة مرور لا يستخدمها أي ملف شخصي آخر. تفتح كلمة المرور هذه الملف الشخصي الجديد.</string>
 	<string name="st_notifications_how">كيف يتم تنبيهك</string>
@@ -3831,9 +3829,6 @@
 	<string name="wallet_err_swap_fee_rate">معدل الرسوم أقل مما تحتاجه المبادلة</string>
 	<string name="wallet_swap_merge_refused">ستجمع هذه المبادلة عملات من مجموعات منفصلة. بادِل مبلغًا أصغر أو جمّد بعض العملات أولًا.</string>
 	<string name="wallet_swap_button">مبادلة</string>
-	<string name="wallet_swap_deposit_refused_open">رفضت عقدة الشبكة إيداع المبادلة هذا، لكنه قد يمر رغم ذلك. تبقى عملاته محجوزة وتبقى المبادلة مفتوحة ضمن المبادلات إلى أن يتأكد الإيداع، أو تتأكد دفعة تنفق العملات نفسها، أو تتوقف عن انتظاره.</string>
-	<string name="wallet_swap_status_later">ستُحدَّث حالة المبادلة عندما تتحقق منها ضمن المبادلات.</string>
-	<string name="wallet_swap_stop_waiting_open">هذه الدفعة إيداع مبادلة. وهي غير مؤكدة ولم تعد الشبكة تعرضها. إذا توقفت عن الانتظار، يمكن إنفاق عملاتها مرة أخرى. قد تمر المبادلة رغم ذلك، لذا تبقى مفتوحة ضمن المبادلات ويستمر التحقق منها. إذا مر الإيداع بعد أن أنفقت هذه العملات مرة أخرى، فقد تدفع مرتين.</string>
 	<string name="eth_wux_not_read_updating">لم تُقرأ بعد. جارٍ التحديث.</string>
 	<string name="eth_wux_last_known_updating">آخر أرصدة معروفة. %1$s. جارٍ التحديث.</string>
 	<string name="eth_wux_last_known_idle">آخر أرصدة معروفة. %1$s. ربما تغيّرت.</string>
@@ -3893,4 +3888,21 @@
 	<string name="wpw_both_wrong_pin">رمز PIN لمحافظ %1$s غير صحيح أو كلمة مرور المحفظة %2$s غير صحيحة.</string>
 	<string name="wpw_both_wrong_password">كلمة مرور محافظ %1$s غير صحيحة أو كلمة مرور المحفظة %2$s غير صحيحة.</string>
 	<string name="wpw_wallet_of_coin">كلمة مرور محفظة %1$s باسم %2$s</string>
+	<string name="wt9_txid_show_full">عرض معرّف المعاملة الكامل</string>
+	<string name="wt9_txid_show_short">عرض معرّف المعاملة المختصر</string>
+	<string name="wt9_txid_balance_change">غير معروف، اكتُشفت المعاملة من تغيّر في الرصيد</string>
+	<string name="wt9_tx_kind_approval">موافقة التوكن</string>
+	<string name="wt9_tx_kind_deposit">إيداع مبادلة</string>
+	<string name="wt9_tx_kind_cancel">إلغاء</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">موافقة التوكن تسمح للمبادلة بأخذ ما يصل إلى هذا المبلغ. لا تنقل أي عملات.</string>
+	<string name="wt9_tx_deposit_note">يُدفع هذا المبلغ في مبادلة.</string>
+	<string name="wt9_tx_cancel_note">الإلغاء يستبدل إرسالًا سابقًا. لا ينقل أي عملات.</string>
+	<string name="wallet_swap9_deposit_refused_open">رفضت عقدة الشبكة إيداع المبادلة هذا، لكنه قد يمر رغم ذلك. تبقى عملاته محجوزة وتبقى المبادلة مفتوحة في سجل المبادلات إلى أن يتأكد الإيداع، أو تتأكد دفعة تنفق العملات نفسها، أو تتوقف عن انتظاره.</string>
+	<string name="wallet_swap9_status_later">ستُحدَّث حالة المبادلة عندما تتحقق منها في سجل المبادلات.</string>
+	<string name="wallet_swap9_stop_waiting_open">هذه الدفعة إيداع مبادلة. وهي غير مؤكدة ولم تعد الشبكة تعرضها. إذا توقفت عن الانتظار، يمكن إنفاق عملاتها مرة أخرى. قد تمر المبادلة رغم ذلك، لذا تبقى مفتوحة في سجل المبادلات ويستمر التحقق منها. إذا مر الإيداع بعد أن أنفقت هذه العملات مرة أخرى، فقد تدفع مرتين.</string>
+	<string name="wt9_usdc_paused">أوقفت الجهة المُصدِرة تحويلات USDC مؤقتًا.</string>
+	<string name="wt9_usdc_frozen">جمّدت الجهة المُصدِرة أحد هذه العناوين بالنسبة إلى USDC.</string>
+	<string name="wt9_gas_note_receive">يصل DAI وUSDT وUSDC إلى هذا العنوان نفسه. لإرسال التوكنات لاحقًا، تحتاج المحفظة أيضًا إلى بعض ETH لرسوم الشبكة.</string>
+	<string name="wt9_eth_chooser_about">عبارة استرداد من 12 كلمة. تحفظ ETH وDAI وUSDT وUSDC. تتصل عبر Tor.</string>
 </resources>
