@@ -3,9 +3,11 @@ package com.professor.zerion.android.vault.wallet.eth;
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -132,6 +134,16 @@ public final class EthPendingTracker {
 			}
 		}
 		return j;
+	}
+
+	static List<byte[]> receiptsRead(EthJournal journal) {
+		Set<BigInteger> watchedNonces = new HashSet<>();
+		for (EthJournal.Record r : journal.watched()) watchedNonces.add(r.nonce);
+		List<byte[]> out = new ArrayList<>();
+		for (EthJournal.Record r : journal.records()) {
+			if (watchedNonces.contains(r.nonce)) out.add(r.txHash.clone());
+		}
+		return out;
 	}
 
 	private enum Group {

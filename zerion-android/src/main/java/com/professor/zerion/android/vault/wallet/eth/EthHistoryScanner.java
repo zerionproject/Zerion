@@ -198,6 +198,47 @@ public final class EthHistoryScanner {
 		return out;
 	}
 
+	private interface LogRead {
+		List<EthChainSource.Log> read() throws EthSourceException;
+	}
+
+	private static final class Asked {
+
+		@Nullable
+		private volatile List<EthChainSource.Log> logs;
+		@Nullable
+		private volatile EthSourceException failure;
+		@Nullable
+		private volatile RuntimeException broken;
+
+		void read(LogRead from) {
+			try {
+				logs = from.read();
+			} catch (EthSourceException e) {
+				failure = e;
+			} catch (RuntimeException e) {
+				broken = e;
+			}
+		}
+
+		boolean failed() {
+			return failure != null || broken != null;
+		}
+
+		List<EthChainSource.Log> logs() throws EthSourceException {
+			EthSourceException f = failure;
+			if (f != null) throw f;
+			RuntimeException b = broken;
+			if (b != null) throw b;
+			List<EthChainSource.Log> l = logs;
+			if (l == null) {
+				throw new EthSourceException(
+						EthSourceException.Reason.UNREACHABLE);
+			}
+			return l;
+		}
+	}
+
 	private static final class Found {
 
 		final List<EthHistory.Entry> added = new ArrayList<>();
@@ -220,9 +261,19 @@ public final class EthHistoryScanner {
 			BigInteger from, BigInteger to) throws EthSourceException {
 		Found found = new Found();
 		if (contracts.isEmpty()) return found;
+		Asked in = new Asked();
+		Asked out = new Asked();
+		source.together(Arrays.asList(
+				() -> in.read(() -> source.transferLogs(contracts, null, own,
+						from, to)),
+				() -> {
+					if (!in.failed()) {
+						out.read(() -> source.transferLogs(contracts, own,
+								null, from, to));
+					}
+				}));
 		try {
-			for (EthChainSource.Log log : source.transferLogs(contracts, null,
-					own, from, to)) {
+			for (EthChainSource.Log log : in.logs()) {
 				Parsed p = parse(log, contracts, from, to);
 				if (!p.to.equals(own)) throw malformed();
 				if (p.amount.signum() == 0 || p.from.equals(own)) continue;
@@ -231,8 +282,7 @@ public final class EthHistoryScanner {
 						p.token.asset, p.amount, p.from, log.txHash,
 						log.logIndex, log.blockNumber, log.blockNumber));
 			}
-			for (EthChainSource.Log log : source.transferLogs(contracts, own,
-					null, from, to)) {
+			for (EthChainSource.Log log : out.logs()) {
 				Parsed p = parse(log, contracts, from, to);
 				if (!p.from.equals(own)) throw malformed();
 				if (p.amount.signum() == 0 || p.to.equals(own)) continue;

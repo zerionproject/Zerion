@@ -80,6 +80,10 @@ public interface EthChainSource {
 		return out;
 	}
 
+	default void together(List<Runnable> questions) {
+		for (Runnable q : questions) q.run();
+	}
+
 	final class Query {
 
 		public enum Kind {
