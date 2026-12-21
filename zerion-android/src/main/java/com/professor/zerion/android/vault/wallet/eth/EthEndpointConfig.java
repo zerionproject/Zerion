@@ -30,15 +30,13 @@ public final class EthEndpointConfig {
 			Collections.unmodifiableList(Arrays.asList(DEFAULT_READ_A,
 					DEFAULT_READ_B, "https://ethereum-rpc.polkachu.com",
 					"https://ethereum-json-rpc.stakely.io",
-					"https://eth.blockrazor.xyz",
-					"https://eth.rpc.blxrbdn.com", DEFAULT_ONION_READ));
-	static final int[] DEFAULT_READ_RANGES = {2000, 2000, 2000, 1000, 25, 0,
+					"https://eth.blockrazor.xyz", DEFAULT_ONION_READ));
+	static final int[] DEFAULT_READ_RANGES = {2000, 2000, 2000, 1000, 25,
 			100};
 	public static final List<String> DEFAULT_SENDS =
 			Collections.unmodifiableList(Arrays.asList(DEFAULT_SEND,
 					"https://rpc.mevblocker.io",
-					"https://eth.rpc.blxrbdn.com",
-					"https://ethereum-rpc.polkachu.com"));
+					"https://eth.rpc.blxrbdn.com"));
 
 	static final String SETTINGS_ROOT = "eth";
 	static final String SETTINGS_KEY = "_nodes";
@@ -362,6 +360,7 @@ public final class EthEndpointConfig {
 				600_000};
 		static final long LIMITED_REST_MS = 60_000;
 		static final long CIRCUIT_EVERY_MS = 10_000;
+		static final int ANSWERS_TO_FORGET = 10;
 		private static final long NEVER = Long.MIN_VALUE / 2;
 
 		private static final class Entry {
@@ -369,6 +368,7 @@ public final class EthEndpointConfig {
 			private boolean verified;
 			private boolean wrongChain;
 			private int streak;
+			private int answers;
 			private long restUntil = NEVER;
 			private long failedAt = NEVER;
 			private long answeredAt = NEVER;
@@ -379,6 +379,7 @@ public final class EthEndpointConfig {
 
 			private long generation;
 			private long bumpedAt = NEVER;
+			private boolean owed;
 
 			Circuit(long generation) {
 				this.generation = generation;
@@ -389,6 +390,7 @@ public final class EthEndpointConfig {
 		private final long baseGeneration;
 		private final Map<String, Entry> entries = new HashMap<>();
 		private final Map<String, Circuit> circuits = new HashMap<>();
+		private final List<EthEndpoint> served = new ArrayList<>();
 		private List<String> inUse = Collections.emptyList();
 		private long inUseSince;
 		private long failures;
@@ -409,6 +411,28 @@ public final class EthEndpointConfig {
 
 		public Health successor() {
 			return new Health(clock, EthTorIsolation.nextGeneration());
+		}
+
+		public Health successorInTheSameSession() {
+			Health next = successor();
+			synchronized (this) {
+				next.served.addAll(served);
+			}
+			return next;
+		}
+
+		public synchronized void servedARead(EthEndpoint e) {
+			for (EthEndpoint known : served) {
+				if (known.sameOperator(e)) return;
+			}
+			served.add(e);
+		}
+
+		public synchronized boolean operatorServedARead(EthEndpoint e) {
+			for (EthEndpoint known : served) {
+				if (known.sameOperator(e)) return true;
+			}
+			return false;
 		}
 
 		public void retire() {
@@ -477,7 +501,8 @@ public final class EthEndpointConfig {
 		public synchronized void markAnswered(EthEndpoint e) {
 			Entry en = entries.get(e.id());
 			if (en == null || en.wrongChain) return;
-			en.streak = 0;
+			if (en.answers < ANSWERS_TO_FORGET) en.answers++;
+			if (en.answers >= ANSWERS_TO_FORGET) en.streak = 0;
 			en.answeredAt = now();
 		}
 
@@ -494,6 +519,7 @@ public final class EthEndpointConfig {
 			Entry en = entry(e);
 			if (en.wrongChain || startedAt < en.failedAt) return;
 			long now = now();
+			en.answers = 0;
 			en.streak = Math.min(en.streak + 1, REST_MS.length);
 			long rest = REST_MS[en.streak - 1];
 			if (limited) rest = Math.max(rest, LIMITED_REST_MS);
@@ -593,6 +619,12 @@ public final class EthEndpointConfig {
 					long generation;
 					synchronized (Health.this) {
 						Circuit c = circuits.get(key);
+						if (c != null && c.owed
+								&& !recentlyRenewed(c, now())) {
+							c.generation = EthTorIsolation.nextGeneration();
+							c.bumpedAt = now();
+							c.owed = false;
+						}
 						generation = c == null ? baseGeneration : c.generation;
 					}
 					return EthTorIsolation.tag(walletId, purpose, e.id(),
@@ -608,15 +640,21 @@ public final class EthEndpointConfig {
 							circuits.put(key, c);
 						}
 						long now = now();
-						if (c.bumpedAt != NEVER && now >= c.bumpedAt
-								&& now - c.bumpedAt < CIRCUIT_EVERY_MS) {
+						if (recentlyRenewed(c, now)) {
+							c.owed = true;
 							return;
 						}
 						c.generation = EthTorIsolation.nextGeneration();
 						c.bumpedAt = now;
+						c.owed = false;
 					}
 				}
 			};
+		}
+
+		private static boolean recentlyRenewed(Circuit c, long now) {
+			return c.bumpedAt != NEVER && now >= c.bumpedAt
+					&& now - c.bumpedAt < CIRCUIT_EVERY_MS;
 		}
 	}
 }

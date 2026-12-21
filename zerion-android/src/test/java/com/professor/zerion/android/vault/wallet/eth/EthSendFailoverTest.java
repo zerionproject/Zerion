@@ -214,8 +214,9 @@ public class EthSendFailoverTest {
 		sender.urls.clear();
 		b = source.broadcast(signed);
 		assertEquals(NOT_SENT, b.outcome);
-		assertEquals(S.get(3).url, sender.urls.get(0));
 		assertEquals(3, sender.urls.size());
+		assertEquals(3, new java.util.HashSet<>(sender.urls).size());
+		assertEquals(3, S.size());
 	}
 
 	@Test
@@ -286,7 +287,7 @@ public class EthSendFailoverTest {
 		sender.otherwise = Does.NOT_WRITTEN;
 		assertTrue(source.sendOperatorDistinct());
 		assertEquals(NOT_SENT, source.broadcast(signed()).outcome);
-		assertEquals(urls(S.get(0), S.get(2), S.get(3)), sender.urls);
+		assertEquals(urls(S.get(0), S.get(2)), sender.urls);
 		assertEquals(0, chainChecks(S.get(1)));
 	}
 
@@ -375,22 +376,41 @@ public class EthSendFailoverTest {
 	}
 
 	@Test
-	public void aBuiltInSendNodeOnAnotherChainThatIsAlsoAReadSourceDoesNotStopReads()
+	public void aBuiltInSendNodeIsLeftOutOnceItsOperatorServedAReadOfThisWallet()
 			throws Exception {
-		assertEquals(S.get(3).url, R.get(2).url);
-		health.markUnreachable(S.get(0));
-		health.markUnreachable(S.get(1));
-		health.markUnreachable(S.get(2));
-		node(S.get(3).url).chainId = 5;
-		byte[] signed = signed();
-		assertEquals(ACCEPTED, source.broadcast(signed).outcome);
-		assertEquals(urls(S.get(0)), sender.urls);
-		sameBytesEverywhere(signed);
-		assertEquals(EthEndpointConfig.Health.State.WRONG_CHAIN,
-				health.state(R.get(2)));
+		EthEndpointConfig builtIn = cfg;
+		String typed = "https://rpc2.mevblocker.io/";
+		assertTrue(EthEndpoint.parse(typed, EthEndpoint.Role.READ,
+				EthEndpoint.Source.USER, EthEndpoint.LOGS_RANGE_UNKNOWN)
+				.sameOperator(S.get(1)));
+		cfg = cfg.withReadA(typed);
+		node(typed);
 		assertEquals(BigInteger.valueOf(1000), source.head());
-		assertFalse(urls(cfg.readPlan(health).sources.toArray(
-				new EthEndpoint[0])).contains(R.get(2).url));
+		cfg = builtIn;
+		assertEquals(urls(R.get(0), R.get(1)),
+				urls(cfg.readPlan(health).sources.toArray(
+						new EthEndpoint[0])));
+		sender.otherwise = Does.NOT_WRITTEN;
+		byte[] signed = signed();
+		assertEquals(NOT_SENT, source.broadcast(signed).outcome);
+		assertEquals(urls(S.get(0), S.get(2)), sender.urls);
+		sameBytesEverywhere(signed);
+		assertEquals(0, chainChecks(S.get(1)));
+	}
+
+	@Test
+	public void aSendNodeOnAnotherChainNeverStopsReads() throws Exception {
+		for (EthEndpoint e : S) node(e.url).chainId = 5;
+		assertEquals(NOT_SENT, source.broadcast(signed()).outcome);
+		assertTrue(sender.urls.isEmpty());
+		for (EthEndpoint e : S) {
+			assertEquals(EthEndpointConfig.Health.State.WRONG_CHAIN,
+					health.state(e));
+		}
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertEquals(urls(R.get(0), R.get(1)),
+				urls(cfg.readPlan(health).sources.toArray(
+						new EthEndpoint[0])));
 	}
 
 	@Test
@@ -432,9 +452,9 @@ public class EthSendFailoverTest {
 		assertTrue(source.sendOperatorDistinct());
 		EthEndpoint named = source.sendEndpoint();
 		assertNotNull(named);
-		assertEquals(S.get(3).url, named.url);
+		assertEquals(S.get(2).url, named.url);
 		assertEquals(ACCEPTED, source.broadcast(signed()).outcome);
-		assertEquals(urls(S.get(3)), sender.urls);
+		assertEquals(urls(S.get(2)), sender.urls);
 	}
 
 	@Test

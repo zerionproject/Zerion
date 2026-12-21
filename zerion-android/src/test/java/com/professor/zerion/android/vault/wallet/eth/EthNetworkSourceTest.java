@@ -301,6 +301,7 @@ public class EthNetworkSourceTest {
 				() -> source.simulate(ME, DAI, BigInteger.ZERO, new byte[0]));
 		a.callError = 0;
 		a.errorData = null;
+		a.estimateError = -32000;
 		b.estimateError = -32000;
 		reason(EthSourceException.Reason.UNREACHABLE,
 				() -> source.simulate(ME, DAI, BigInteger.ZERO, new byte[0]));
@@ -443,10 +444,14 @@ public class EthNetworkSourceTest {
 				health.state(cfg.sendEndpoint()));
 		assertEquals(EthEndpointConfig.Health.State.WRONG_CHAIN,
 				health.state(EthEndpointConfig.defaultSends().get(1)));
+		assertTrue(health.resting(EthEndpointConfig.defaultSends().get(2)));
+		net.on(EthEndpointConfig.defaultSends().get(2).url,
+				new EthNetFake.Node());
+		clock.addAndGet(3_600_000);
 		assertEquals(EthChainSource.Broadcast.Outcome.ACCEPTED,
 				source.broadcast(signed()).outcome);
 		assertEquals(Collections.singletonList(
-				EthEndpointConfig.defaultSends().get(3).url), sender.urls);
+				EthEndpointConfig.defaultSends().get(2).url), sender.urls);
 	}
 
 	@Test

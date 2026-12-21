@@ -5,6 +5,7 @@ import com.professor.zerion.android.vault.wallet.btc.TorJsonClient;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -30,7 +31,7 @@ public class EthRpcAskTest {
 	private static final EthEndpoint SOURCE =
 			EthEndpointConfig.defaultReads().get(0);
 	private static final EthEndpoint ONION =
-			EthEndpointConfig.defaultReads().get(6);
+			EthEndpointConfig.defaultReads().get(5);
 	private static final EthEndpoint NODE =
 			EthEndpointConfig.defaultSends().get(0);
 
@@ -197,9 +198,9 @@ public class EthRpcAskTest {
 		assertEquals(25_000, large.silenceMs);
 		assertEquals(45_000, large.answerMs);
 		assertEquals(60_000, large.budgetMs);
-		assertEquals(25_000, EthRpc.limits(EthRpc.Mode.READ, ONION.url, 0)
+		assertEquals(20_000, EthRpc.limits(EthRpc.Mode.READ, ONION.url, 0)
 				.connectMs);
-		assertEquals(25_000, EthRpc.limits(EthRpc.Mode.LARGE_READ, ONION.url,
+		assertEquals(20_000, EthRpc.limits(EthRpc.Mode.LARGE_READ, ONION.url,
 				0).connectMs);
 		TorJsonClient.Limits send = EthRpc.sendLimits(NODE.url, 60_000);
 		assertEquals(20_000, send.connectMs);
@@ -212,15 +213,14 @@ public class EthRpcAskTest {
 	}
 
 	@Test
-	public void aStallMovesTheSourceToANewCircuitAndNothingElseDoes() {
+	public void aStallMovesTheSourceToANewCircuitAndTroubleOnThePhoneDoesNot() {
 		EthRpc.Lane lane = health.lane(WALLET, EthTorIsolation.READ, SOURCE);
 		EthRpc rpc = new EthRpc(wire, SOURCE, lane);
 		String first = lane.tag();
 		assertEquals(EthTorIsolation.read(WALLET, SOURCE), first);
 		for (EthRpc.Detail quiet : new EthRpc.Detail[] {EthRpc.Detail.NONE,
 				EthRpc.Detail.LOCAL, EthRpc.Detail.BUDGET,
-				EthRpc.Detail.LIMITED, EthRpc.Detail.TROUBLE,
-				EthRpc.Detail.BAD_ANSWER}) {
+				EthRpc.Detail.TROUBLE}) {
 			wire.answer = a -> EthRpc.Reply.failed(quiet);
 			thrown(rpc);
 			assertEquals(first, lane.tag());
@@ -241,13 +241,16 @@ public class EthRpcAskTest {
 		thrown(rpc);
 		assertEquals(second, lane.tag());
 		assertEquals(second, wire.asks.get(wire.asks.size() - 1).isolationTag);
-		assertEquals(1, wire.dropped.size());
+		assertEquals(Arrays.asList(SOURCE.url + " " + first,
+				SOURCE.url + " " + second), wire.dropped);
 		clock.addAndGet(EthEndpointConfig.Health.CIRCUIT_EVERY_MS);
 		thrown(rpc);
 		String third = lane.tag();
 		assertNotEquals(second, third);
 		assertNotEquals(first, third);
-		assertEquals(2, wire.dropped.size());
+		assertEquals(third, wire.asks.get(wire.asks.size() - 1).isolationTag);
+		assertEquals(3, wire.dropped.size());
+		assertEquals(SOURCE.url + " " + third, wire.dropped.get(2));
 	}
 
 	@Test
@@ -258,7 +261,7 @@ public class EthRpcAskTest {
 		String tag = lane.tag();
 		wire.answer = a -> {
 			clock.addAndGet(9_000);
-			return EthRpc.Reply.failed(EthRpc.Detail.LIMITED);
+			return EthRpc.Reply.failed(EthRpc.Detail.TROUBLE);
 		};
 		thrown(rpc);
 		thrown(rpc);
@@ -291,6 +294,113 @@ public class EthRpcAskTest {
 		assertEquals(EthRpc.Detail.TIMEOUT, e.detail);
 		assertTrue(e.sourceFailed());
 		assertNotEquals(tag, lane.tag());
+	}
+
+	private static EthRpc.RpcException thrownByLogs(EthRpc rpc) {
+		try {
+			rpc.getLogs(new EthRpc.LogFilter(1000, 1099,
+					Collections.singletonList(DAI), Collections.emptyList()));
+			fail();
+			return null;
+		} catch (EthRpc.RpcException e) {
+			return e;
+		}
+	}
+
+	private String lastTag() {
+		return wire.asks.get(wire.asks.size() - 1).isolationTag;
+	}
+
+	@Test
+	public void aRequestCutByTheBudgetCountsAgainstTheSourceOnceItHadEightSeconds() {
+		assertEquals(8_000, EthRpc.BLAME_AFTER_MS);
+		assertEquals(20_000, EthRpc.BLAME_AFTER_LARGE_MS);
+		EthRpc.Lane lane = health.lane(WALLET, EthTorIsolation.READ, SOURCE);
+		long[] used = new long[1];
+		wire.answer = a -> {
+			clock.addAndGet(used[0]);
+			return EthRpc.Reply.failed(EthRpc.Detail.TIMEOUT);
+		};
+		String tag = lane.tag();
+		used[0] = EthRpc.BLAME_AFTER_MS - 1;
+		EthRpc.RpcException e = thrown(new EthRpc(wire, SOURCE, lane).until(
+				clock::get, clock.get() + used[0]));
+		assertEquals(EthRpc.Detail.BUDGET, e.detail);
+		assertFalse(e.sourceFailed());
+		assertEquals(tag, lane.tag());
+		assertTrue(wire.dropped.isEmpty());
+		used[0] = EthRpc.BLAME_AFTER_LARGE_MS - 1;
+		e = thrownByLogs(new EthRpc(wire, SOURCE, lane).until(clock::get,
+				clock.get() + used[0]));
+		assertEquals(EthRpc.Detail.BUDGET, e.detail);
+		assertEquals(tag, lane.tag());
+		used[0] = EthRpc.BLAME_AFTER_MS;
+		e = thrown(new EthRpc(wire, SOURCE, lane).until(clock::get,
+				clock.get() + used[0]));
+		assertEquals(EthRpc.Detail.TIMEOUT, e.detail);
+		assertTrue(e.sourceFailed());
+		String second = lane.tag();
+		assertNotEquals(tag, second);
+		assertEquals(1, wire.dropped.size());
+		clock.addAndGet(EthEndpointConfig.Health.CIRCUIT_EVERY_MS);
+		used[0] = EthRpc.BLAME_AFTER_LARGE_MS;
+		e = thrownByLogs(new EthRpc(wire, SOURCE, lane).until(clock::get,
+				clock.get() + used[0]));
+		assertEquals(EthRpc.Detail.TIMEOUT, e.detail);
+		assertTrue(e.sourceFailed());
+		assertNotEquals(second, lane.tag());
+	}
+
+	@Test
+	public void aLimitOrAnAnswerThatCannotBeUsedMovesTheSourceToANewCircuit() {
+		List<Function<EthRpc.Ask, EthRpc.Reply>> bad = Arrays.asList(
+				a -> EthRpc.Reply.failed(EthRpc.Detail.LIMITED),
+				a -> EthRpc.Reply.failed(EthRpc.Detail.BAD_ANSWER),
+				a -> EthRpc.Reply.answered("{not json", 200),
+				a -> result(a, "\"0x1\"", 400));
+		EthRpc.Lane lane = health.lane(WALLET, EthTorIsolation.READ, SOURCE);
+		EthRpc rpc = new EthRpc(wire, SOURCE, lane);
+		Set<String> tags = new HashSet<>();
+		tags.add(lane.tag());
+		for (int i = 0; i < bad.size(); i++) {
+			String before = lane.tag();
+			wire.answer = bad.get(i);
+			thrown(rpc);
+			assertNotEquals("case " + i, before, lane.tag());
+			assertTrue(tags.add(lane.tag()));
+			assertEquals(i + 1, wire.dropped.size());
+			assertEquals(SOURCE.url + " " + before, wire.dropped.get(i));
+			clock.addAndGet(EthEndpointConfig.Health.CIRCUIT_EVERY_MS);
+		}
+	}
+
+	@Test
+	public void aCircuitChangeThatCameTooSoonIsMadeBeforeTheSourceIsUsedAgain()
+			throws Exception {
+		EthRpc.Lane lane = health.lane(WALLET, EthTorIsolation.READ, SOURCE);
+		EthRpc rpc = new EthRpc(wire, SOURCE, lane);
+		String first = lane.tag();
+		wire.answer = a -> EthRpc.Reply.failed(EthRpc.Detail.LIMITED);
+		thrown(rpc);
+		String second = lane.tag();
+		assertNotEquals(first, second);
+		clock.addAndGet(EthEndpointConfig.Health.CIRCUIT_EVERY_MS - 1);
+		thrown(rpc);
+		assertEquals(second, lastTag());
+		assertEquals(second, lane.tag());
+		clock.addAndGet(1);
+		wire.answer = a -> result(a, "\"0x1\"", 200);
+		assertEquals(EthEndpointConfig.Health.State.OK,
+				health.check(wire, SOURCE));
+		assertTrue(lastTag().startsWith(EthTorIsolation.EPHEMERAL_PREFIX));
+		assertEquals(1, rpc.chainId());
+		String third = lastTag();
+		assertNotEquals(second, third);
+		assertNotEquals(first, third);
+		assertEquals(third, lane.tag());
+		clock.addAndGet(EthEndpointConfig.Health.CIRCUIT_EVERY_MS);
+		assertEquals(1, rpc.chainId());
+		assertEquals(third, lastTag());
 	}
 
 	private static final class Sender implements EthRpc.SendTransport {

@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -58,14 +59,12 @@ public class EthSourcePoolTest {
 				"https://ethereum-rpc.polkachu.com/",
 				"https://ethereum-json-rpc.stakely.io/",
 				"https://eth.blockrazor.xyz/",
-				"https://eth.rpc.blxrbdn.com/",
 				EthEndpointConfig.DEFAULT_ONION_READ + "/"),
 				urls(cfg.publicReadCandidates()));
 		assertEquals(Arrays.asList(
 				"https://rpc.flashbots.net/fast",
 				"https://rpc.mevblocker.io/",
-				"https://eth.rpc.blxrbdn.com/",
-				"https://ethereum-rpc.polkachu.com/"),
+				"https://eth.rpc.blxrbdn.com/"),
 				urls(cfg.sendCandidates()));
 		EthEndpointConfig.ReadPlan plan = cfg.readPlan(health);
 		assertTrue(plan.complete());
@@ -83,16 +82,60 @@ public class EthSourcePoolTest {
 				assertTrue(EthEndpointConfig.pairable(R.get(i), R.get(j)));
 			}
 		}
-		assertTrue(R.get(5).sameOperator(S.get(2)));
-		assertTrue(R.get(2).sameOperator(S.get(3)));
-		assertFalse(R.get(5).allowsLogs());
+		for (EthEndpoint e : R) assertTrue(e.allowsLogs());
+	}
+
+	@Test
+	public void noBuiltInAddressAndNoOperatorIsInBothLists() {
+		assertEquals(6, R.size());
+		assertEquals(3, S.size());
+		for (EthEndpoint read : R) {
+			for (EthEndpoint send : S) {
+				assertNotEquals(read.url, send.url);
+				assertNotEquals(read.id(), send.id());
+				assertNotEquals(read.registrableDomain(),
+						send.registrableDomain());
+				assertNotEquals(read.operator(), send.operator());
+				assertFalse(read.sameOperator(send));
+				assertFalse(send.sameOperator(read));
+			}
+		}
+		for (int i = 0; i < S.size(); i++) {
+			for (int j = i + 1; j < S.size(); j++) {
+				assertFalse(S.get(i).sameOperator(S.get(j)));
+			}
+		}
+	}
+
+	@Test
+	public void aBuiltInSendNodeIsLeftOutOnceItsOperatorServedARead() {
+		EthEndpoint theirs = read("https://rpc2.mevblocker.io/");
+		assertEquals(urls(S), urls(EthSourcePool.eligibleSends(cfg, health,
+				NONE)));
+		assertFalse(health.operatorServedARead(S.get(1)));
+		health.servedARead(theirs);
+		assertTrue(health.operatorServedARead(S.get(1)));
+		assertFalse(health.operatorServedARead(S.get(0)));
+		assertEquals(urls(S.get(0), S.get(2)),
+				urls(EthSourcePool.eligibleSends(cfg, health, NONE)));
+		EthEndpointConfig.Health saved = health.successorInTheSameSession();
+		assertTrue(saved.operatorServedARead(S.get(1)));
+		assertEquals(urls(S.get(0), S.get(2)),
+				urls(EthSourcePool.eligibleSends(cfg, saved, NONE)));
+		EthEndpointConfig.Health reopened = health.successor();
+		assertFalse(reopened.operatorServedARead(S.get(1)));
+		assertEquals(urls(S), urls(EthSourcePool.eligibleSends(cfg, reopened,
+				NONE)));
+		cfg = cfg.withSend("https://rpc.mevblocker.io/");
+		assertEquals(Collections.singletonList("https://rpc.mevblocker.io/"),
+				urls(EthSourcePool.eligibleSends(cfg, health, NONE)));
 	}
 
 	@Test
 	public void typedSourcesGoInFrontOfTheBuiltInList() {
 		cfg = cfg.withReadA(TYPED_A);
 		assertEquals(TYPED_A, cfg.publicReadCandidates().get(0).url);
-		assertEquals(8, cfg.publicReadCandidates().size());
+		assertEquals(7, cfg.publicReadCandidates().size());
 		assertEquals(Arrays.asList(TYPED_A, R.get(0).url), pair());
 		assertEquals(EthEndpoint.LOGS_RANGE_UNKNOWN,
 				cfg.readPlan(health).logsChunk());
@@ -103,7 +146,7 @@ public class EthSourcePoolTest {
 		cfg = EthEndpointConfig.defaults()
 				.withReadA(EthEndpointConfig.DEFAULT_READ_B);
 		List<EthEndpoint> again = cfg.publicReadCandidates();
-		assertEquals(7, again.size());
+		assertEquals(6, again.size());
 		assertTrue(again.get(0).userEntered());
 		assertEquals(Arrays.asList(R.get(1).url, R.get(0).url),
 				urls(again.subList(0, 2)));
@@ -244,7 +287,7 @@ public class EthSourcePoolTest {
 		for (EthEndpoint e : R) assertTrue(health.resting(e));
 		EthEndpointConfig.ReadPlan plan = cfg.readPlan(health);
 		assertTrue(plan.complete());
-		assertEquals(urls(R.get(5), R.get(6)), urls(plan.sources));
+		assertEquals(urls(R.get(4), R.get(5)), urls(plan.sources));
 		EthEndpointConfig.Health other =
 				new EthEndpointConfig.Health(clock::get);
 		for (EthEndpoint e : R) other.markUnreachable(e);
@@ -291,15 +334,23 @@ public class EthSourcePoolTest {
 				NONE)));
 		health.markUnreachable(R.get(0));
 		assertEquals(urls(R.get(1), R.get(2)), pair());
-		assertEquals(urls(S.get(0), S.get(1), S.get(2)),
-				urls(EthSourcePool.eligibleSends(cfg, health, NONE)));
-		health.markUnreachable(R.get(1));
-		health.markUnreachable(R.get(3));
-		health.markUnreachable(R.get(4));
-		assertEquals(urls(R.get(2), R.get(5)), pair());
+		assertEquals(urls(S), urls(EthSourcePool.eligibleSends(cfg, health,
+				NONE)));
+		EthEndpointConfig.Health fresh =
+				new EthEndpointConfig.Health(clock::get);
+		cfg = cfg.withReadA("https://rpc2.mevblocker.io/");
+		assertEquals(Arrays.asList("https://rpc2.mevblocker.io/",
+				R.get(0).url), urls(cfg.readPlan(fresh).sources));
+		assertEquals(urls(S.get(0), S.get(2)),
+				urls(EthSourcePool.eligibleSends(cfg, fresh, NONE)));
+		assertTrue(cfg.readPlan(fresh).sendOperatorDistinct);
+		fresh = new EthEndpointConfig.Health(clock::get);
+		cfg = EthEndpointConfig.defaults()
+				.withReadB("https://rpc.bloxroute.com/");
+		assertEquals(Arrays.asList("https://rpc.bloxroute.com/",
+				R.get(0).url), urls(cfg.readPlan(fresh).sources));
 		assertEquals(urls(S.get(0), S.get(1)),
-				urls(EthSourcePool.eligibleSends(cfg, health, NONE)));
-		assertTrue(cfg.readPlan(health).sendOperatorDistinct);
+				urls(EthSourcePool.eligibleSends(cfg, fresh, NONE)));
 	}
 
 	@Test
@@ -324,7 +375,7 @@ public class EthSourcePoolTest {
 		List<EthEndpoint> apart = Arrays.asList(
 				read("https://thor.flashbots.net"),
 				read("https://node.example.com"));
-		assertEquals(urls(S.get(1), S.get(2), S.get(3)),
+		assertEquals(urls(S.get(1), S.get(2)),
 				urls(EthSourcePool.eligibleSends(cfg, health, apart)));
 		cfg = cfg.withSend("https://rpc.flashbots.net/fast");
 		assertEquals(Collections.singletonList(
@@ -334,6 +385,7 @@ public class EthSourcePoolTest {
 
 	@Test
 	public void withoutACompletePairEveryPossibleReadOperatorIsExcluded() {
+		cfg = cfg.withReadA("https://rpc.bloxroute.com/");
 		for (EthEndpoint e : R) health.markWrongChain(e);
 		assertFalse(cfg.readPlan(health).complete());
 		assertEquals(urls(S.get(0), S.get(1)),
@@ -346,12 +398,17 @@ public class EthSourcePoolTest {
 		clock.addAndGet(1_000);
 		health.markUnreachable(S.get(1));
 		health.markUnreachable(S.get(1));
+		EthEndpoint fourth = EthEndpoint.parse("https://send.example.org/",
+				EthEndpoint.Role.SEND, EthEndpoint.Source.USER,
+				EthEndpoint.LOGS_RANGE_UNKNOWN);
+		List<EthEndpoint> nodes = new ArrayList<>(S);
+		nodes.add(fourth);
 		health.markWrongChain(S.get(2));
-		assertEquals(urls(S.get(3), S.get(0), S.get(1)),
-				urls(EthSourcePool.sendOrder(S, health)));
+		assertEquals(urls(fourth, S.get(0), S.get(1)),
+				urls(EthSourcePool.sendOrder(nodes, health)));
 		clock.addAndGet(29_000);
-		assertEquals(urls(S.get(0), S.get(3), S.get(1)),
-				urls(EthSourcePool.sendOrder(S, health)));
+		assertEquals(urls(S.get(0), fourth, S.get(1)),
+				urls(EthSourcePool.sendOrder(nodes, health)));
 	}
 
 	@Test
@@ -364,16 +421,16 @@ public class EthSourcePoolTest {
 		assertNotNull(s.send);
 		assertEquals(S.get(0).url, s.send.endpoint.url);
 		assertEquals(0, s.answering);
-		assertEquals(7, s.builtIn);
+		assertEquals(6, s.builtIn);
 		assertFalse(s.allChecked);
 		assertFalse(s.ownNode);
 		assertFalse(s.ownNodeAlone);
-		for (int i = 0; i < 5; i++) health.markOk(R.get(i));
-		health.markUnreachable(R.get(5));
-		health.markWrongChain(R.get(6));
+		for (int i = 0; i < 4; i++) health.markOk(R.get(i));
+		health.markUnreachable(R.get(4));
+		health.markWrongChain(R.get(5));
 		health.markOk(S.get(0));
 		s = EthSourcePool.status(cfg, health, NONE);
-		assertEquals(5, s.answering);
+		assertEquals(4, s.answering);
 		assertTrue(s.allChecked);
 		assertEquals(EthEndpointConfig.Health.State.OK, s.reads.get(1).state);
 		assertEquals(EthEndpointConfig.Health.State.OK, s.send.state);
@@ -396,12 +453,12 @@ public class EthSourcePoolTest {
 	public void aBuiltInSourceOnAnotherChainIsNotCountedAsAnsweringAndIsNotShown() {
 		for (EthEndpoint e : R) health.markOk(e);
 		for (EthEndpoint e : S) health.markOk(e);
-		assertEquals(7, EthSourcePool.status(cfg, health, NONE).answering);
+		assertEquals(6, EthSourcePool.status(cfg, health, NONE).answering);
 		health.markWrongChain(R.get(0));
 		health.markWrongChain(S.get(0));
 		EthNodeStatus s = EthSourcePool.status(cfg, health, NONE);
-		assertEquals(6, s.answering);
-		assertEquals(7, s.builtIn);
+		assertEquals(5, s.answering);
+		assertEquals(6, s.builtIn);
 		assertTrue(s.allChecked);
 		assertEquals(urls(R.get(1), R.get(2)), pair());
 		assertEquals(R.get(1).url, s.reads.get(0).endpoint.url);
@@ -416,15 +473,15 @@ public class EthSourcePoolTest {
 		assertEquals(urls(R.get(3), R.get(4)), urls(standbys));
 		assertFalse(urls(EthSourcePool.probesDue(cfg, health, NONE))
 				.contains(R.get(0).url));
-		assertEquals(6, EthSourcePool.status(cfg, health, NONE).answering);
+		assertEquals(5, EthSourcePool.status(cfg, health, NONE).answering);
 	}
 
 	@Test
 	public void theNodeScreenProbesEverySourceOnceAndLeavesRestingOnesAlone() {
-		health.markUnreachable(R.get(4));
-		health.markWrongChain(R.get(5));
+		health.markUnreachable(R.get(3));
+		health.markWrongChain(R.get(4));
 		List<EthEndpoint> due = EthSourcePool.probesDue(cfg, health, NONE);
-		assertEquals(urls(R.get(0), R.get(1), R.get(2), R.get(3), R.get(6),
+		assertEquals(urls(R.get(0), R.get(1), R.get(2), R.get(5),
 				S.get(0)), urls(due));
 		assertTrue(EthSourcePool.probesDue(cfg, health, NONE).isEmpty());
 		assertTrue(EthSourcePool.probesDue(
@@ -438,6 +495,6 @@ public class EthSourcePoolTest {
 		due = EthSourcePool.probesDue(cfg,
 				new EthEndpointConfig.Health(clock::get), NONE);
 		assertEquals(OWN, due.get(0).url);
-		assertEquals(9, due.size());
+		assertEquals(8, due.size());
 	}
 }

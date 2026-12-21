@@ -249,7 +249,10 @@ public final class EthSourcePool {
 		boolean typed = cfg.ownSendNode();
 		for (EthEndpoint send : cfg.sendCandidates()) {
 			if (sharesOperator(send, reads)) continue;
-			if (!typed && sharesOperator(send, keptApart)) continue;
+			if (!typed && (sharesOperator(send, keptApart)
+					|| h.operatorServedARead(send))) {
+				continue;
+			}
 			out.add(send);
 		}
 		return out;
