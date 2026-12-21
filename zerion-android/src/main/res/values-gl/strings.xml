@@ -3528,9 +3528,6 @@
 	<string name="wallet_err_swap_fee_rate">A taxa de comisión é inferior á que precisa o intercambio</string>
 	<string name="wallet_swap_merge_refused">Este intercambio xuntaría moedas de grupos de privacidade separados. Intercambia unha cantidade menor ou conxela moedas primeiro.</string>
 	<string name="wallet_swap_button">Intercambiar</string>
-	<string name="wallet_swap_deposit_refused_open">O nodo da rede rexeitou este depósito do intercambio, pero aínda pode completarse. As súas moedas seguen retidas e o intercambio segue aberto en Intercambios ata que se confirme o depósito, se confirme un pagamento que gaste as mesmas moedas ou deixes de esperar por el.</string>
-	<string name="wallet_swap_status_later">O estado do intercambio actualizarase cando o comprobes en Intercambios.</string>
-	<string name="wallet_swap_stop_waiting_open">Este pagamento é o depósito dun intercambio. Non está confirmado e a rede xa non o mostra. Se deixas de esperar, as súas moedas poden gastarse de novo. O intercambio aínda pode completarse, así que segue aberto en Intercambios e continúa comprobándose. Se o depósito se completa despois de que volvas gastar estas moedas, poderías pagar dúas veces.</string>
 	<string name="eth_wux_not_read_updating">Aínda non se leu. Actualizando.</string>
 	<string name="eth_wux_last_known_updating">Últimos saldos coñecidos. %1$s. Actualizando.</string>
 	<string name="eth_wux_last_known_idle">Últimos saldos coñecidos. %1$s. Pode que cambiasen.</string>
@@ -3590,4 +3587,21 @@
 	<string name="wpw_both_wrong_pin">PIN das carteiras %1$s incorrecto ou contrasinal da carteira %2$s incorrecto.</string>
 	<string name="wpw_both_wrong_password">Contrasinal das carteiras %1$s incorrecto ou contrasinal da carteira %2$s incorrecto.</string>
 	<string name="wpw_wallet_of_coin">Contrasinal da carteira %1$s %2$s</string>
+	<string name="wt9_txid_show_full">Amosar o ID completo da transacción</string>
+	<string name="wt9_txid_show_short">Amosar o ID abreviado da transacción</string>
+	<string name="wt9_txid_balance_change">Non se coñece, atopouse por un cambio de saldo</string>
+	<string name="wt9_tx_kind_approval">Aprobación de token</string>
+	<string name="wt9_tx_kind_deposit">Depósito de intercambio</string>
+	<string name="wt9_tx_kind_cancel">Cancelación</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Unha aprobación de token permite que un intercambio tome ata esta cantidade. Non move ningunha moeda.</string>
+	<string name="wt9_tx_deposit_note">Esta cantidade págase nun intercambio.</string>
+	<string name="wt9_tx_cancel_note">Unha cancelación substitúe un envío anterior. Non move ningunha moeda.</string>
+	<string name="wallet_swap9_deposit_refused_open">O nodo da rede rexeitou este depósito do intercambio, pero aínda pode completarse. As súas moedas seguen retidas e o intercambio segue aberto no historial de intercambios ata que se confirme o depósito, se confirme un pagamento que gaste as mesmas moedas ou deixes de esperar por el.</string>
+	<string name="wallet_swap9_status_later">O estado do intercambio actualizarase cando o comprobes no historial de intercambios.</string>
+	<string name="wallet_swap9_stop_waiting_open">Este pagamento é o depósito dun intercambio. Non está confirmado e a rede xa non o mostra. Se deixas de esperar, as súas moedas poden gastarse de novo. O intercambio aínda pode completarse, así que segue aberto no historial de intercambios e continúa comprobándose. Se o depósito se completa despois de que volvas gastar estas moedas, poderías pagar dúas veces.</string>
+	<string name="wt9_usdc_paused">O emisor puxo en pausa as transferencias de USDC.</string>
+	<string name="wt9_usdc_frozen">O emisor conxelou un destes enderezos para USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT e USDC chegan a este mesmo enderezo. Para enviar tokens máis adiante, a carteira tamén necesita algo de ETH para a taxa de rede.</string>
+	<string name="wt9_eth_chooser_about">Frase de recuperación de 12 palabras. Garda ETH, DAI, USDT e USDC. Conéctase a través de Tor.</string>
 </resources>

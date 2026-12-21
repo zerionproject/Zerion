@@ -2686,9 +2686,9 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="wallet_err_swap_fee_rate">The fee rate is below what the swap needs</string>
 	<string name="wallet_swap_merge_refused">This swap would join coins from separate groups. Swap a smaller amount or freeze coins first.</string>
 	<string name="wallet_swap_button">Swap</string>
-	<string name="wallet_swap_deposit_refused_open">The network node refused this swap deposit, but it may still go through. Its coins stay held and the swap stays open under Swaps until the deposit confirms, a payment that spends the same coins confirms, or you stop waiting for it.</string>
-	<string name="wallet_swap_status_later">The swap status will update when you check it under Swaps.</string>
-	<string name="wallet_swap_stop_waiting_open">This payment is a swap deposit. It is not confirmed and the network no longer shows it. If you stop waiting, its coins can be spent again. The swap may still go through, so it stays open under Swaps and is still checked. If the deposit goes through after you spent these coins again, you could pay twice.</string>
+	<string name="wallet_swap9_deposit_refused_open">The network node refused this swap deposit, but it may still go through. Its coins stay held and the swap stays open in the swap history until the deposit confirms, a payment that spends the same coins confirms, or you stop waiting for it.</string>
+	<string name="wallet_swap9_status_later">The swap status will update when you check it in the swap history.</string>
+	<string name="wallet_swap9_stop_waiting_open">This payment is a swap deposit. It is not confirmed and the network no longer shows it. If you stop waiting, its coins can be spent again. The swap may still go through, so it stays open in the swap history and is still checked. If the deposit goes through after you spent these coins again, you could pay twice.</string>
 	<string name="voice_call_camera_in_use">The camera is in use by another app</string>
 	<string name="voice_call_camera_too_many">Too many cameras are open. Close other apps.</string>
 	<string name="voice_call_camera_disabled">The camera is disabled by device policy</string>

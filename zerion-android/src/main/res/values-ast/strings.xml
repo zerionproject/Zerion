@@ -3465,9 +3465,6 @@
 	<string name="wallet_err_swap_fee_rate">La tasa de comisión ta per baxo de lo que precisa l\'intercambiu</string>
 	<string name="wallet_swap_merge_refused">Esti intercambiu xuntaría monedes de grupos separtaos. Intercambia una cantidá más pequeña o conxela primero dalgunes monedes.</string>
 	<string name="wallet_swap_button">Intercambiar</string>
-	<string name="wallet_swap_deposit_refused_open">El nodu de la rede refugó esti depósitu d\'intercambiu, pero entá pue completase. Les sos monedes siguen retenides y l\'intercambiu sigue abiertu n\'Intercambios hasta que se confirme\'l depósitu, se confirme un pagu que gaste les mesmes monedes o dexes d\'esperalu.</string>
-	<string name="wallet_swap_status_later">L\'estáu del intercambiu va anovase cuando lu revises n\'Intercambios.</string>
-	<string name="wallet_swap_stop_waiting_open">Esti pagu ye un depósitu d\'intercambiu. Nun ta confirmáu y la rede ya nun lu amuesa. Si dexes d\'esperar, les sos monedes puen volver gastase. L\'intercambiu entá pue completase, asina que sigue abiertu n\'Intercambios y sigue comprobándose. Si\'l depósitu se completa dempués de que volvieres gastar estes monedes, podríes pagar dos veces.</string>
 	<string name="eth_wux_not_read_updating">Entá ensin lleer. Anovando.</string>
 	<string name="eth_wux_last_known_updating">Últimos saldos conocíos. %1$s. Anovando.</string>
 	<string name="eth_wux_last_known_idle">Últimos saldos conocíos. %1$s. Quiciabes cambiaron.</string>
@@ -3527,4 +3524,21 @@
 	<string name="wpw_both_wrong_pin">PIN de les carteres de %1$s incorreutu o contraseña de la cartera %2$s incorreuta.</string>
 	<string name="wpw_both_wrong_password">Contraseña de les carteres de %1$s incorreuta o contraseña de la cartera %2$s incorreuta.</string>
 	<string name="wpw_wallet_of_coin">Contraseña de la cartera %2$s de %1$s</string>
+	<string name="wt9_txid_show_full">Amosar la ID completa de la transaición</string>
+	<string name="wt9_txid_show_short">Amosar la ID abreviada de la transaición</string>
+	<string name="wt9_txid_balance_change">Nun se sabe, atopóse por un cambéu de saldu</string>
+	<string name="wt9_tx_kind_approval">Autorización de ficha</string>
+	<string name="wt9_tx_kind_deposit">Depósitu d\'intercambiu</string>
+	<string name="wt9_tx_kind_cancel">Encaboxamientu</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Una autorización de ficha dexa qu\'un intercambiu tome hasta esta cantidá. Nun mueve denguna moneda.</string>
+	<string name="wt9_tx_deposit_note">Esta cantidá págase nun intercambiu.</string>
+	<string name="wt9_tx_cancel_note">Un encaboxamientu sustitúi un unviu anterior. Nun mueve denguna moneda.</string>
+	<string name="wallet_swap9_deposit_refused_open">El nodu de la rede refugó esti depósitu d\'intercambiu, pero entá pue completase. Les sos monedes siguen retenides y l\'intercambiu sigue abiertu nel historial d\'intercambios hasta que se confirme\'l depósitu, se confirme un pagu que gaste les mesmes monedes o dexes d\'esperalu.</string>
+	<string name="wallet_swap9_status_later">L\'estáu del intercambiu va anovase cuando lu revises nel historial d\'intercambios.</string>
+	<string name="wallet_swap9_stop_waiting_open">Esti pagu ye un depósitu d\'intercambiu. Nun ta confirmáu y la rede ya nun lu amuesa. Si dexes d\'esperar, les sos monedes puen volver gastase. L\'intercambiu entá pue completase, asina que sigue abiertu nel historial d\'intercambios y sigue comprobándose. Si\'l depósitu se completa dempués de que volvieres gastar estes monedes, podríes pagar dos veces.</string>
+	<string name="wt9_usdc_paused">L\'emisor posó les tresferencies d\'USDC.</string>
+	<string name="wt9_usdc_frozen">L\'emisor conxeló una d\'estes direiciones pa USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT y USDC lleguen a esta mesma direición. P\'unviar fiches más tarde, la cartera tamién precisa daqué d\'ETH pa la comisión de la rede.</string>
+	<string name="wt9_eth_chooser_about">Frase de recuperación de 12 pallabres. Contién ETH, DAI, USDT y USDC. Coneútase per Tor.</string>
 </resources>

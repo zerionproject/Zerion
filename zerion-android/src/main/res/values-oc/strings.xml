@@ -3517,9 +3517,6 @@
 	<string name="wallet_err_swap_fee_rate">Lo taus de fraisses es mai bas que çò que demanda l\'escambi</string>
 	<string name="wallet_swap_merge_refused">Aqueste escambi ligariá de pèças de grops separats. Escambiatz un montant mai pichon o gelatz de pèças d\'en primièr.</string>
 	<string name="wallet_swap_button">Escambiar</string>
-	<string name="wallet_swap_deposit_refused_open">Lo nos de la ret a refusat aqueste depaus d\'escambi, mas pòt encara passar. Sas pèças demòran retengudas e l\'escambi demòra dobèrt dins Escambis fins que lo depaus siá confirmat, qu\'un pagament que despensa las meteissas pèças siá confirmat o qu\'arrestetz d\'esperar.</string>
-	<string name="wallet_swap_status_later">L\'estat de l\'escambi se metrà a jorn quand lo verificaretz dins Escambis.</string>
-	<string name="wallet_swap_stop_waiting_open">Aqueste pagament es un depaus d\'escambi. Es pas confirmat e la ret lo mòstra pas mai. S\'arrestatz d\'esperar, sas pèças se poiràn tornar despensar. L\'escambi pòt encara passar, doncas demòra dobèrt dins Escambis e es totjorn verificat. Se lo depaus passa aprèp qu\'avètz tornat despensar aquestas pèças, poiriatz pagar dos còps.</string>
 	<string name="eth_wux_not_read_updating">Pas encara legit. Mesa a jorn en cors.</string>
 	<string name="eth_wux_last_known_updating">Darrièrs saldes coneguts. %1$s. Mesa a jorn en cors.</string>
 	<string name="eth_wux_last_known_idle">Darrièrs saldes coneguts. %1$s. An pogut cambiar.</string>
@@ -3579,4 +3576,21 @@
 	<string name="wpw_both_wrong_pin">Còdi PIN de las portafuèlhas %1$s incorrècte o senhal de la portafuèlha %2$s incorrècte.</string>
 	<string name="wpw_both_wrong_password">Senhal de las portafuèlhas %1$s incorrècte o senhal de la portafuèlha %2$s incorrècte.</string>
 	<string name="wpw_wallet_of_coin">Senhal de la portafuèlha %1$s %2$s</string>
+	<string name="wt9_txid_show_full">Mostrar l\'ID de transaccion complet</string>
+	<string name="wt9_txid_show_short">Mostrar l\'ID de transaccion abreujat</string>
+	<string name="wt9_txid_balance_change">Pas conegut, trobat a partir d\'un cambiament de saldo</string>
+	<string name="wt9_tx_kind_approval">Autorizacion de geton</string>
+	<string name="wt9_tx_kind_deposit">Depaus d\'escambi</string>
+	<string name="wt9_tx_kind_cancel">Anullacion</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Una autorizacion de geton permet a un escambi de prene fins a aqueste montant. Desplaça pas cap de pèça.</string>
+	<string name="wt9_tx_deposit_note">Aqueste montant es pagat dins un escambi.</string>
+	<string name="wt9_tx_cancel_note">Una anullacion remplaça un mandadís anterior. Desplaça pas cap de pèça.</string>
+	<string name="wallet_swap9_deposit_refused_open">Lo nos de la ret a refusat aqueste depaus d\'escambi, mas pòt encara passar. Sas pèças demòran retengudas e l\'escambi demòra dobèrt dins l\'istoric dels escambis fins que lo depaus siá confirmat, qu\'un pagament que despensa las meteissas pèças siá confirmat o qu\'arrestetz d\'esperar.</string>
+	<string name="wallet_swap9_status_later">L\'estat de l\'escambi se metrà a jorn quand lo verificaretz dins l\'istoric dels escambis.</string>
+	<string name="wallet_swap9_stop_waiting_open">Aqueste pagament es un depaus d\'escambi. Es pas confirmat e la ret lo mòstra pas mai. S\'arrestatz d\'esperar, sas pèças se poiràn tornar despensar. L\'escambi pòt encara passar, doncas demòra dobèrt dins l\'istoric dels escambis e es totjorn verificat. Se lo depaus passa aprèp qu\'avètz tornat despensar aquestas pèças, poiriatz pagar dos còps.</string>
+	<string name="wt9_usdc_paused">Los transferiments d’USDC son suspenduts per l’emissor.</string>
+	<string name="wt9_usdc_frozen">L’emissor a gelat una d’aquestas adreças per USDC.</string>
+	<string name="wt9_gas_note_receive">Los DAI, los USDT e los USDC arriban a aquesta meteissa adreça. Per mandar de getons mai tard, la portafuèlha a tanben besonh d’un pauc d’ETH pels frais de ret.</string>
+	<string name="wt9_eth_chooser_about">Frasa de recuperacion de 12 mots. Garda d’ETH, de DAI, d’USDT e d’USDC. Se connècta via Tor.</string>
 </resources>

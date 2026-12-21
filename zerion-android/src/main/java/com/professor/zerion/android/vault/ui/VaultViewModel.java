@@ -3063,7 +3063,7 @@ public class VaultViewModel extends AndroidViewModel {
 								.BroadcastRejectedException;
 						postSwapOutcome(BtcSendOutcome.UNCERTAIN, null,
 								getApplication().getString(refused
-										? R.string.wallet_swap_deposit_refused_open
+										? R.string.wallet_swap9_deposit_refused_open
 										: R.string.wallet_send_uncertain));
 						afterSwapBroadcast(w, plan);
 					} else {
@@ -3078,7 +3078,7 @@ public class VaultViewModel extends AndroidViewModel {
 				posted[0] = true;
 				postSwapOutcome(BtcSendOutcome.SENT, txid, stored ? null
 						: getApplication().getString(
-								R.string.wallet_swap_status_later));
+								R.string.wallet_swap9_status_later));
 				afterSwapBroadcast(w, plan);
 			} catch (Throwable e) {
 				if (s != null && record != null) {

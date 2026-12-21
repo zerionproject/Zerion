@@ -3538,9 +3538,6 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="wallet_err_swap_fee_rate">Het tarief is lager dan de wissel nodig heeft</string>
 	<string name="wallet_swap_merge_refused">Deze wissel zou munten uit afzonderlijke privacygroepen samenvoegen. Wissel een kleiner bedrag of bevries eerst munten.</string>
 	<string name="wallet_swap_button">Wisselen</string>
-	<string name="wallet_swap_deposit_refused_open">De netwerknode heeft deze storting voor de wissel geweigerd, maar die kan nog steeds doorgaan. De munten blijven gereserveerd en de wissel blijft open onder Wissels totdat de storting is bevestigd, een betaling die dezelfde munten uitgeeft is bevestigd, of je stopt met wachten.</string>
-	<string name="wallet_swap_status_later">De status van de wissel wordt bijgewerkt als je die controleert onder Wissels.</string>
-	<string name="wallet_swap_stop_waiting_open">Deze betaling is een storting voor een wissel. Ze is niet bevestigd en het netwerk toont haar niet meer. Als je stopt met wachten, kunnen de munten opnieuw worden uitgegeven. De wissel kan nog steeds doorgaan, dus hij blijft open onder Wissels en wordt nog steeds gecontroleerd. Als de storting doorgaat nadat je deze munten opnieuw hebt uitgegeven, kun je twee keer betalen.</string>
 	<string name="eth_wux_not_read_updating">Nog niet gelezen. Bezig met bijwerken.</string>
 	<string name="eth_wux_last_known_updating">Laatst bekende saldi. %1$s. Bezig met bijwerken.</string>
 	<string name="eth_wux_last_known_idle">Laatst bekende saldi. %1$s. Ze kunnen zijn veranderd.</string>
@@ -3600,4 +3597,21 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="wpw_both_wrong_pin">Onjuiste pincode van de %1$s-portemonnees of onjuist wachtwoord van portemonnee %2$s.</string>
 	<string name="wpw_both_wrong_password">Onjuist wachtwoord van de %1$s-portemonnees of onjuist wachtwoord van portemonnee %2$s.</string>
 	<string name="wpw_wallet_of_coin">Wachtwoord van %1$s-portemonnee %2$s</string>
+	<string name="wt9_txid_show_full">Volledige transactie-ID tonen</string>
+	<string name="wt9_txid_show_short">Korte transactie-ID tonen</string>
+	<string name="wt9_txid_balance_change">Niet bekend, gevonden via een saldowijziging</string>
+	<string name="wt9_tx_kind_approval">Tokengoedkeuring</string>
+	<string name="wt9_tx_kind_deposit">Storting voor wissel</string>
+	<string name="wt9_tx_kind_cancel">Annulering</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Een tokengoedkeuring laat een wissel maximaal dit bedrag opnemen. Er worden geen munten verplaatst.</string>
+	<string name="wt9_tx_deposit_note">Dit bedrag wordt in een wissel gestort.</string>
+	<string name="wt9_tx_cancel_note">Een annulering vervangt een eerdere verzending. Er worden geen munten verplaatst.</string>
+	<string name="wallet_swap9_deposit_refused_open">De netwerknode heeft deze storting voor de wissel geweigerd, maar die kan nog steeds doorgaan. De munten blijven gereserveerd en de wissel blijft open in de wisselgeschiedenis totdat de storting is bevestigd, een betaling die dezelfde munten uitgeeft is bevestigd, of je stopt met wachten.</string>
+	<string name="wallet_swap9_status_later">De status van de wissel wordt bijgewerkt als je die controleert in de wisselgeschiedenis.</string>
+	<string name="wallet_swap9_stop_waiting_open">Deze betaling is een storting voor een wissel. Ze is niet bevestigd en het netwerk toont haar niet meer. Als je stopt met wachten, kunnen de munten opnieuw worden uitgegeven. De wissel kan nog steeds doorgaan, dus hij blijft open in de wisselgeschiedenis en wordt nog steeds gecontroleerd. Als de storting doorgaat nadat je deze munten opnieuw hebt uitgegeven, kun je twee keer betalen.</string>
+	<string name="wt9_usdc_paused">USDC-overboekingen zijn gepauzeerd door de uitgever.</string>
+	<string name="wt9_usdc_frozen">De uitgever heeft een van deze adressen voor USDC bevroren.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT en USDC komen op ditzelfde adres binnen. Om later tokens te verzenden, heeft de portemonnee ook wat ETH nodig voor de netwerkkosten.</string>
+	<string name="wt9_eth_chooser_about">Herstelzin van 12 woorden. Bewaart ETH, DAI, USDT en USDC. Maakt verbinding via Tor.</string>
 </resources>

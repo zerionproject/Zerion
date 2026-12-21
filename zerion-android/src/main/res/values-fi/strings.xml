@@ -3512,9 +3512,6 @@
 	<string name="wallet_err_swap_fee_rate">Siirtomaksun taso on alempi kuin vaihto vaatii</string>
 	<string name="wallet_swap_merge_refused">Tämä vaihto yhdistäisi kolikoita eri ryhmistä. Vaihda pienempi summa tai jäädytä ensin kolikoita.</string>
 	<string name="wallet_swap_button">Vaihda</string>
-	<string name="wallet_swap_deposit_refused_open">Verkon solmu hylkäsi tämän vaihdon talletuksen, mutta se voi silti mennä läpi. Sen kolikot pysyvät pidätettyinä ja vaihto pysyy avoimena kohdassa Vaihdot, kunnes talletus vahvistuu, samoja kolikoita käyttävä maksu vahvistuu tai lopetat sen odottamisen.</string>
-	<string name="wallet_swap_status_later">Vaihdon tila päivittyy, kun tarkistat sen kohdassa Vaihdot.</string>
-	<string name="wallet_swap_stop_waiting_open">Tämä maksu on vaihdon talletus. Sitä ei ole vahvistettu, eikä verkko enää näytä sitä. Jos lopetat odottamisen, sen kolikot voi käyttää uudelleen. Vaihto voi silti mennä läpi, joten se pysyy avoimena kohdassa Vaihdot ja sitä tarkistetaan edelleen. Jos talletus menee läpi sen jälkeen, kun olet käyttänyt nämä kolikot uudelleen, saatat maksaa kahdesti.</string>
 	<string name="eth_wux_not_read_updating">Ei vielä luettu. Päivitetään.</string>
 	<string name="eth_wux_last_known_updating">Viimeksi tiedossa olleet saldot. %1$s. Päivitetään.</string>
 	<string name="eth_wux_last_known_idle">Viimeksi tiedossa olleet saldot. %1$s. Ne ovat voineet muuttua.</string>
@@ -3574,4 +3571,21 @@
 	<string name="wpw_both_wrong_pin">Väärä %1$s-lompakoiden PIN tai väärä lompakon %2$s salasana.</string>
 	<string name="wpw_both_wrong_password">Väärä %1$s-lompakoiden salasana tai väärä lompakon %2$s salasana.</string>
 	<string name="wpw_wallet_of_coin">%1$s-lompakon %2$s salasana</string>
+	<string name="wt9_txid_show_full">Näytä koko tapahtuman tunnus</string>
+	<string name="wt9_txid_show_short">Näytä lyhyt tapahtuman tunnus</string>
+	<string name="wt9_txid_balance_change">Ei tiedossa, havaittu saldon muutoksesta</string>
+	<string name="wt9_tx_kind_approval">Tokenin hyväksyntä</string>
+	<string name="wt9_tx_kind_deposit">Vaihdon talletus</string>
+	<string name="wt9_tx_kind_cancel">Peruutus</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Tokenin hyväksyntä antaa vaihdon ottaa enintään tämän summan. Se ei siirrä kolikoita.</string>
+	<string name="wt9_tx_deposit_note">Tämä summa maksetaan vaihtoon.</string>
+	<string name="wt9_tx_cancel_note">Peruutus korvaa aiemman lähetyksen. Se ei siirrä kolikoita.</string>
+	<string name="wallet_swap9_deposit_refused_open">Verkon solmu hylkäsi tämän vaihdon talletuksen, mutta se voi silti mennä läpi. Sen kolikot pysyvät pidätettyinä ja vaihto pysyy avoimena vaihtohistoriassa, kunnes talletus vahvistuu, samoja kolikoita käyttävä maksu vahvistuu tai lopetat sen odottamisen.</string>
+	<string name="wallet_swap9_status_later">Vaihdon tila päivittyy, kun tarkistat sen vaihtohistoriassa.</string>
+	<string name="wallet_swap9_stop_waiting_open">Tämä maksu on vaihdon talletus. Sitä ei ole vahvistettu, eikä verkko enää näytä sitä. Jos lopetat odottamisen, sen kolikot voi käyttää uudelleen. Vaihto voi silti mennä läpi, joten se pysyy avoimena vaihtohistoriassa ja sitä tarkistetaan edelleen. Jos talletus menee läpi sen jälkeen, kun olet käyttänyt nämä kolikot uudelleen, saatat maksaa kahdesti.</string>
+	<string name="wt9_usdc_paused">Liikkeeseenlaskija on keskeyttänyt USDC-siirrot.</string>
+	<string name="wt9_usdc_frozen">Liikkeeseenlaskija jäädytti yhden näistä osoitteista USDC:n osalta.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT ja USDC saapuvat tähän samaan osoitteeseen. Jotta voit myöhemmin lähettää tokeneita, lompakko tarvitsee myös hieman ETH:ta verkkomaksuun.</string>
+	<string name="wt9_eth_chooser_about">12 sanan palautuslause. Sisältää ETH:n, DAI:n, USDT:n ja USDC:n. Yhdistää Torin kautta.</string>
 </resources>

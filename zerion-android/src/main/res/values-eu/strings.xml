@@ -3518,9 +3518,6 @@
 	<string name="wallet_err_swap_fee_rate">Komisio-tasa trukeak behar duena baino txikiagoa da</string>
 	<string name="wallet_swap_merge_refused">Truke honek talde bereizietako txanponak elkartuko lituzke. Trukatu zenbateko txikiago bat edo izoztu txanpon batzuk lehenik.</string>
 	<string name="wallet_swap_button">Trukatu</string>
-	<string name="wallet_swap_deposit_refused_open">Sareko nodoak truke-gordailu hau baztertu du, baina oraindik burutu daiteke. Bere txanponak atxikita geratzen dira eta trukea Trukeak atalean irekita geratzen da gordailua berretsi arte, txanpon berberak gastatzen dituen ordainketa bat berretsi arte edo hura itxaroteari utzi arte.</string>
-	<string name="wallet_swap_status_later">Trukearen egoera eguneratu egingo da Trukeak atalean egiaztatzen duzunean.</string>
-	<string name="wallet_swap_stop_waiting_open">Ordainketa hau truke-gordailu bat da. Ez dago berretsita eta sareak ez du jada erakusten. Itxaroteari uzten badiozu, bere txanponak berriro gastatu ahal izango dira. Trukea oraindik burutu daiteke, beraz Trukeak atalean irekita geratzen da eta egiaztatzen jarraitzen da. Txanpon hauek berriro gastatu ondoren gordailua burutzen bada, bi aldiz ordain dezakezu.</string>
 	<string name="eth_wux_not_read_updating">Oraindik irakurri gabe. Eguneratzen.</string>
 	<string name="eth_wux_last_known_updating">Ezagututako azken saldoak. %1$s. Eguneratzen.</string>
 	<string name="eth_wux_last_known_idle">Ezagututako azken saldoak. %1$s. Baliteke aldatu izana.</string>
@@ -3580,4 +3577,21 @@
 	<string name="wpw_both_wrong_pin">%1$s diruzorroen PIN okerra edo %2$s diruzorroaren pasahitz okerra.</string>
 	<string name="wpw_both_wrong_password">%1$s diruzorroen pasahitz okerra edo %2$s diruzorroaren pasahitz okerra.</string>
 	<string name="wpw_wallet_of_coin">%2$s izeneko %1$s diruzorroaren pasahitza</string>
+	<string name="wt9_txid_show_full">Erakutsi transakzioaren ID osoa</string>
+	<string name="wt9_txid_show_short">Erakutsi transakzioaren ID laburra</string>
+	<string name="wt9_txid_balance_change">Ez da ezagutzen, saldo-aldaketa batetik aurkitua</string>
+	<string name="wt9_tx_kind_approval">Tokenaren baimena</string>
+	<string name="wt9_tx_kind_deposit">Truke-gordailua</string>
+	<string name="wt9_tx_kind_cancel">Ezeztapena</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Tokenaren baimenak truke bati gehienez zenbateko hau hartzen uzten dio. Ez du txanponik mugitzen.</string>
+	<string name="wt9_tx_deposit_note">Zenbateko hau truke batera ordaintzen da.</string>
+	<string name="wt9_tx_cancel_note">Ezeztapenak aurreko bidalketa bat ordezkatzen du. Ez du txanponik mugitzen.</string>
+	<string name="wallet_swap9_deposit_refused_open">Sareko nodoak truke-gordailu hau baztertu du, baina oraindik burutu daiteke. Bere txanponak atxikita geratzen dira eta trukea trukeen historian irekita geratzen da gordailua berretsi arte, txanpon berberak gastatzen dituen ordainketa bat berretsi arte edo hura itxaroteari utzi arte.</string>
+	<string name="wallet_swap9_status_later">Trukearen egoera eguneratu egingo da trukeen historian egiaztatzen duzunean.</string>
+	<string name="wallet_swap9_stop_waiting_open">Ordainketa hau truke-gordailu bat da. Ez dago berretsita eta sareak ez du jada erakusten. Itxaroteari uzten badiozu, bere txanponak berriro gastatu ahal izango dira. Trukea oraindik burutu daiteke, beraz trukeen historian irekita geratzen da eta egiaztatzen jarraitzen da. Txanpon hauek berriro gastatu ondoren gordailua burutzen bada, bi aldiz ordain dezakezu.</string>
+	<string name="wt9_usdc_paused">Igorleak USDC transferentziak eten ditu.</string>
+	<string name="wt9_usdc_frozen">Igorleak helbide hauetako bat izoztu du USDCrako.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT eta USDC helbide berera iristen dira. Geroago tokenak bidaltzeko, diruzorroak ETH pixka bat ere behar du sareko komisiorako.</string>
+	<string name="wt9_eth_chooser_about">12 hitzeko berreskuratze-esaldia. ETH, DAI, USDT eta USDC gordetzen ditu. Tor bidez konektatzen da.</string>
 </resources>

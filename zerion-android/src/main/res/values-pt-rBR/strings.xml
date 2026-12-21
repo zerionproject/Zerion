@@ -3616,9 +3616,6 @@
 	<string name="wallet_err_swap_fee_rate">A taxa está abaixo do que a troca exige</string>
 	<string name="wallet_swap_merge_refused">Esta troca juntaria moedas de grupos separados. Troque um valor menor ou congele moedas antes.</string>
 	<string name="wallet_swap_button">Trocar</string>
-	<string name="wallet_swap_deposit_refused_open">O nó da rede recusou este depósito da troca, mas ele ainda pode ser concluído. As moedas dele continuam retidas e a troca continua aberta em Trocas até que o depósito seja confirmado, um pagamento que gaste as mesmas moedas seja confirmado ou você pare de esperar por ele.</string>
-	<string name="wallet_swap_status_later">O status da troca será atualizado quando você verificá-lo em Trocas.</string>
-	<string name="wallet_swap_stop_waiting_open">Este pagamento é um depósito de troca. Ele não está confirmado e a rede não o mostra mais. Se você parar de esperar, as moedas dele podem ser gastas de novo. A troca ainda pode ser concluída, então ela continua aberta em Trocas e ainda é verificada. Se o depósito for concluído depois que você gastar essas moedas de novo, você pode pagar duas vezes.</string>
 	<string name="eth_wux_not_read_updating">Ainda não lido. Atualizando.</string>
 	<string name="eth_wux_last_known_updating">Últimos saldos conhecidos. %1$s. Atualizando.</string>
 	<string name="eth_wux_last_known_idle">Últimos saldos conhecidos. %1$s. Eles podem ter mudado.</string>
@@ -3678,4 +3675,21 @@
 	<string name="wpw_both_wrong_pin">PIN das carteiras %1$s incorreto ou senha da carteira %2$s incorreta.</string>
 	<string name="wpw_both_wrong_password">Senha das carteiras %1$s incorreta ou senha da carteira %2$s incorreta.</string>
 	<string name="wpw_wallet_of_coin">Senha da carteira %1$s %2$s</string>
+	<string name="wt9_txid_show_full">Mostrar o ID completo da transação</string>
+	<string name="wt9_txid_show_short">Mostrar o ID abreviado da transação</string>
+	<string name="wt9_txid_balance_change">Desconhecido, encontrado por uma mudança de saldo</string>
+	<string name="wt9_tx_kind_approval">Aprovação de token</string>
+	<string name="wt9_tx_kind_deposit">Depósito de troca</string>
+	<string name="wt9_tx_kind_cancel">Cancelamento</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Uma aprovação de token permite que uma troca retire até este valor. Ela não move nenhuma moeda.</string>
+	<string name="wt9_tx_deposit_note">Este valor é pago em uma troca.</string>
+	<string name="wt9_tx_cancel_note">Um cancelamento substitui um envio anterior. Ele não move nenhuma moeda.</string>
+	<string name="wallet_swap9_deposit_refused_open">O nó da rede recusou este depósito da troca, mas ele ainda pode ser concluído. As moedas dele continuam retidas e a troca continua aberta no histórico de trocas até que o depósito seja confirmado, um pagamento que gaste as mesmas moedas seja confirmado ou você pare de esperar por ele.</string>
+	<string name="wallet_swap9_status_later">O status da troca será atualizado quando você verificá-lo no histórico de trocas.</string>
+	<string name="wallet_swap9_stop_waiting_open">Este pagamento é um depósito de troca. Ele não está confirmado e a rede não o mostra mais. Se você parar de esperar, as moedas dele podem ser gastas de novo. A troca ainda pode ser concluída, então ela continua aberta no histórico de trocas e ainda é verificada. Se o depósito for concluído depois que você gastar essas moedas de novo, você pode pagar duas vezes.</string>
+	<string name="wt9_usdc_paused">As transferências de USDC foram pausadas pelo emissor.</string>
+	<string name="wt9_usdc_frozen">O emissor congelou um destes endereços para USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT e USDC chegam neste mesmo endereço. Para enviar tokens depois, a carteira também precisa de um pouco de ETH para a taxa de rede.</string>
+	<string name="wt9_eth_chooser_about">Frase de recuperação de 12 palavras. Guarda ETH, DAI, USDT e USDC. Conecta via Tor.</string>
 </resources>

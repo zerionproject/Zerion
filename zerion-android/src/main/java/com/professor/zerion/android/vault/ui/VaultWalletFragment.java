@@ -887,7 +887,7 @@ public class VaultWalletFragment extends BaseFragment {
 		track(new SecureAlertDialogBuilder(requireContext())
 				.setTitle(R.string.uw8_stop_waiting_title)
 				.setMessage(viewModel.isSwapDeposit(txid)
-						? R.string.wallet_swap_stop_waiting_open
+						? R.string.wallet_swap9_stop_waiting_open
 						: R.string.uw10_stop_waiting_body)
 				.setPositiveButton(R.string.uw8_stop_waiting_confirm, (d, w) ->
 						promptStopWaitingAuth(txid))

@@ -3678,9 +3678,6 @@
 	<string name="wallet_err_swap_fee_rate">Ставка комісії нижча, ніж потрібно для обміну</string>
 	<string name="wallet_swap_merge_refused">Цей обмін об\'єднав би монети з різних груп. Обміняйте меншу суму або спершу заморозьте монети.</string>
 	<string name="wallet_swap_button">Обмін</string>
-	<string name="wallet_swap_deposit_refused_open">Вузол мережі відхилив цей депозит для обміну, але він ще може пройти. Його монети залишаються утриманими, а обмін залишається відкритим у розділі «Обміни», доки депозит не буде підтверджено, не буде підтверджено платіж, що витрачає ті самі монети, або ви не перестанете на нього чекати.</string>
-	<string name="wallet_swap_status_later">Статус обміну оновиться, коли ви перевірите його в розділі «Обміни».</string>
-	<string name="wallet_swap_stop_waiting_open">Цей платіж є депозитом для обміну. Його не підтверджено, і мережа його більше не показує. Якщо перестати чекати, його монети можна буде витратити знову. Обмін ще може пройти, тому він залишається відкритим у розділі «Обміни» і далі перевіряється. Якщо депозит пройде після того, як ви знову витратите ці монети, ви можете заплатити двічі.</string>
 	<string name="eth_wux_not_read_updating">Ще не зчитано. Оновлення.</string>
 	<string name="eth_wux_last_known_updating">Останні відомі баланси. %1$s. Оновлення.</string>
 	<string name="eth_wux_last_known_idle">Останні відомі баланси. %1$s. Вони могли змінитися.</string>
@@ -3740,4 +3737,21 @@
 	<string name="wpw_both_wrong_pin">Неправильний PIN-код гаманців %1$s або неправильний пароль гаманця %2$s.</string>
 	<string name="wpw_both_wrong_password">Неправильний пароль гаманців %1$s або неправильний пароль гаманця %2$s.</string>
 	<string name="wpw_wallet_of_coin">Пароль гаманця %1$s %2$s</string>
+	<string name="wt9_txid_show_full">Показати повний ID транзакції</string>
+	<string name="wt9_txid_show_short">Показати короткий ID транзакції</string>
+	<string name="wt9_txid_balance_change">Невідомий, виявлено за зміною балансу</string>
+	<string name="wt9_tx_kind_approval">Дозвіл на токен</string>
+	<string name="wt9_tx_kind_deposit">Депозит для обміну</string>
+	<string name="wt9_tx_kind_cancel">Скасування</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Дозвіл на токен дає обміну змогу взяти щонайбільше цю суму. Монет він не переміщує.</string>
+	<string name="wt9_tx_deposit_note">Ця сума вноситься для обміну.</string>
+	<string name="wt9_tx_cancel_note">Скасування замінює попереднє надсилання. Монет воно не переміщує.</string>
+	<string name="wallet_swap9_deposit_refused_open">Вузол мережі відхилив цей депозит для обміну, але він ще може пройти. Його монети залишаються утриманими, а обмін залишається відкритим в історії обмінів, доки депозит не буде підтверджено, не буде підтверджено платіж, що витрачає ті самі монети, або ви не перестанете на нього чекати.</string>
+	<string name="wallet_swap9_status_later">Статус обміну оновиться, коли ви перевірите його в історії обмінів.</string>
+	<string name="wallet_swap9_stop_waiting_open">Цей платіж є депозитом для обміну. Його не підтверджено, і мережа його більше не показує. Якщо перестати чекати, його монети можна буде витратити знову. Обмін ще може пройти, тому він залишається відкритим в історії обмінів і далі перевіряється. Якщо депозит пройде після того, як ви знову витратите ці монети, ви можете заплатити двічі.</string>
+	<string name="wt9_usdc_paused">Перекази USDC призупинено емітентом.</string>
+	<string name="wt9_usdc_frozen">Емітент заморозив одну з цих адрес для USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT і USDC надходять на цю саму адресу. Щоб пізніше надсилати токени, гаманцю також потрібно трохи ETH для мережевої комісії.</string>
+	<string name="wt9_eth_chooser_about">Відновлювальна фраза з 12 слів. Зберігає ETH, DAI, USDT і USDC. З\'єднується через Tor.</string>
 </resources>

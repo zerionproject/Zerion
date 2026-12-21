@@ -3681,9 +3681,6 @@
 	<string name="wallet_err_swap_fee_rate">Izeloc\'h eo feur ar mizoù eget ar pezh a c\'houlenn an eskemm</string>
 	<string name="wallet_swap_merge_refused">An eskemm-mañ a lakafe asambles pezhioù eus strolladoù disrann. Eskemmit ur sammad bihanoc\'h pe skornit pezhioù da gentañ.</string>
 	<string name="wallet_swap_button">Eskemm</string>
-	<string name="wallet_swap_deposit_refused_open">Skoulm ar rouedad en deus nac\'het ar fiziadenn eskemm-mañ, met marteze e vo kaset da benn memes tra. Derc\'het e vez he fezhioù hag e chom digor an eskemm dindan Eskemmoù betek ma vo kadarnaet ar fiziadenn, ma vo kadarnaet ur paeamant a zispign ar memes pezhioù, pe ma paouezot d\'he c\'hortoz.</string>
-	<string name="wallet_swap_status_later">Stad an eskemm a vo hizivaet pa wiriot anezhi dindan Eskemmoù.</string>
-	<string name="wallet_swap_stop_waiting_open">Ur fiziadenn eskemm eo ar paeamant-mañ. N\'eo ket bet kadarnaet ha n\'en diskouez ket ar rouedad ken. Ma paouezit da c\'hortoz, e c\'hall e bezhioù bezañ dispignet en-dro. Marteze e vo kaset da benn an eskemm memes tra, dre-se e chom digor dindan Eskemmoù hag e vez gwiriet c\'hoazh. Ma vez kaset da benn ar fiziadenn goude m\'ho peus dispignet ar pezhioù-se en-dro, e c\'hallfec\'h paeañ div wech.</string>
 	<string name="eth_wux_not_read_updating">N\'eo ket bet lennet c\'hoazh. O hizivaat.</string>
 	<string name="eth_wux_last_known_updating">Kempouezoù anavezet da ziwezhañ. %1$s. O hizivaat.</string>
 	<string name="eth_wux_last_known_idle">Kempouezoù anavezet da ziwezhañ. %1$s. Marteze o deus cheñchet.</string>
@@ -3743,4 +3740,21 @@
 	<string name="wpw_both_wrong_pin">PIN ar yalc\'hoù %1$s fall pe ger-tremen ar yalc\'h %2$s fall.</string>
 	<string name="wpw_both_wrong_password">Ger-tremen ar yalc\'hoù %1$s fall pe ger-tremen ar yalc\'h %2$s fall.</string>
 	<string name="wpw_wallet_of_coin">Ger-tremen ar yalc\'h %1$s anvet %2$s</string>
+	<string name="wt9_txid_show_full">Diskouez ID klok an dreuzgwerzh</string>
+	<string name="wt9_txid_show_short">Diskouez ID berr an dreuzgwerzh</string>
+	<string name="wt9_txid_balance_change">Dianav, kavet diwar ur c\'hemm er c\'hempouez</string>
+	<string name="wt9_tx_kind_approval">Aotre ar jedoner</string>
+	<string name="wt9_tx_kind_deposit">Fiziadenn eskemm</string>
+	<string name="wt9_tx_kind_cancel">Nulladenn</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Aotre ar jedoner a ro tu d\'un eskemm da gemer betek ar sammad-mañ. Ne zilec\'h pezh ebet.</string>
+	<string name="wt9_tx_deposit_note">Paeet e vez ar sammad-mañ en un eskemm.</string>
+	<string name="wt9_tx_cancel_note">Un nulladenn a erlec\'h ur gasadenn abretoc\'h. Ne zilec\'h pezh ebet.</string>
+	<string name="wallet_swap9_deposit_refused_open">Skoulm ar rouedad en deus nac\'het ar fiziadenn eskemm-mañ, met marteze e vo kaset da benn memes tra. Derc\'het e vez he fezhioù hag e chom digor an eskemm en istor an eskemmoù betek ma vo kadarnaet ar fiziadenn, ma vo kadarnaet ur paeamant a zispign ar memes pezhioù, pe ma paouezot d\'he c\'hortoz.</string>
+	<string name="wallet_swap9_status_later">Stad an eskemm a vo hizivaet pa wiriot anezhi en istor an eskemmoù.</string>
+	<string name="wallet_swap9_stop_waiting_open">Ur fiziadenn eskemm eo ar paeamant-mañ. N\'eo ket bet kadarnaet ha n\'en diskouez ket ar rouedad ken. Ma paouezit da c\'hortoz, e c\'hall e bezhioù bezañ dispignet en-dro. Marteze e vo kaset da benn an eskemm memes tra, dre-se e chom digor en istor an eskemmoù hag e vez gwiriet c\'hoazh. Ma vez kaset da benn ar fiziadenn goude m\'ho peus dispignet ar pezhioù-se en-dro, e c\'hallfec\'h paeañ div wech.</string>
+	<string name="wt9_usdc_paused">Ehanet eo an treuzkasoù USDC gant an embanner.</string>
+	<string name="wt9_usdc_frozen">An embanner en deus skornet unan eus ar chomlec\'hioù-mañ evit USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT ha USDC a erru war an hevelep chomlec\'h. Evit kas jedonerioù diwezhatoc\'h, ar yalc\'h en deus ezhomm ivez un tamm ETH evit ar mizoù rouedad.</string>
+	<string name="wt9_eth_chooser_about">Frazenn adtapout 12 ger. Mirout a ra ETH, DAI, USDT ha USDC. Kennaskañ a ra dre Tor.</string>
 </resources>

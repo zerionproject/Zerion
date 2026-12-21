@@ -3609,9 +3609,6 @@ copies des messages que vous envoyez.
 	<string name="wallet_err_swap_fee_rate">Le taux de frais est inférieur à ce que l\'échange exige</string>
 	<string name="wallet_swap_merge_refused">Cet échange réunirait des pièces de groupes distincts. Échangez un montant plus faible ou gelez d\'abord des pièces.</string>
 	<string name="wallet_swap_button">Échanger</string>
-	<string name="wallet_swap_deposit_refused_open">Le nœud du réseau a refusé ce dépôt d\'échange, mais il peut encore aboutir. Ses pièces restent retenues et l\'échange reste ouvert dans Échanges jusqu\'à ce que le dépôt soit confirmé, qu\'un paiement dépensant les mêmes pièces soit confirmé ou que vous cessiez de l\'attendre.</string>
-	<string name="wallet_swap_status_later">Le statut de l\'échange sera mis à jour lorsque vous le vérifierez dans Échanges.</string>
-	<string name="wallet_swap_stop_waiting_open">Ce paiement est un dépôt d\'échange. Il n\'est pas confirmé et le réseau ne l\'affiche plus. Si vous cessez d\'attendre, ses pièces pourront être dépensées à nouveau. L\'échange peut encore aboutir, il reste donc ouvert dans Échanges et continue d\'être vérifié. Si le dépôt aboutit après que vous avez dépensé à nouveau ces pièces, vous pourriez payer deux fois.</string>
 	<string name="eth_wux_not_read_updating">Pas encore lu. Mise à jour en cours.</string>
 	<string name="eth_wux_last_known_updating">Derniers soldes connus. %1$s. Mise à jour en cours.</string>
 	<string name="eth_wux_last_known_idle">Derniers soldes connus. %1$s. Ils ont peut-être changé.</string>
@@ -3671,4 +3668,21 @@ copies des messages que vous envoyez.
 	<string name="wpw_both_wrong_pin">PIN des portefeuilles %1$s incorrect ou mot de passe du portefeuille %2$s incorrect.</string>
 	<string name="wpw_both_wrong_password">Mot de passe des portefeuilles %1$s incorrect ou mot de passe du portefeuille %2$s incorrect.</string>
 	<string name="wpw_wallet_of_coin">Mot de passe du portefeuille %1$s %2$s</string>
+	<string name="wt9_txid_show_full">Afficher l\'ID de transaction complet</string>
+	<string name="wt9_txid_show_short">Afficher l\'ID de transaction abrégé</string>
+	<string name="wt9_txid_balance_change">Non connu, trouvé à partir d\'un changement de solde</string>
+	<string name="wt9_tx_kind_approval">Autorisation de jeton</string>
+	<string name="wt9_tx_kind_deposit">Dépôt d\'échange</string>
+	<string name="wt9_tx_kind_cancel">Annulation</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Une autorisation de jeton permet à un échange de prendre jusqu\'à ce montant. Elle ne déplace aucun fonds.</string>
+	<string name="wt9_tx_deposit_note">Ce montant est payé dans un échange.</string>
+	<string name="wt9_tx_cancel_note">Une annulation remplace un envoi antérieur. Elle ne déplace aucun fonds.</string>
+	<string name="wallet_swap9_deposit_refused_open">Le nœud du réseau a refusé ce dépôt d\'échange, mais il peut encore aboutir. Ses pièces restent retenues et l\'échange reste ouvert dans l\'historique des échanges jusqu\'à ce que le dépôt soit confirmé, qu\'un paiement dépensant les mêmes pièces soit confirmé ou que vous cessiez de l\'attendre.</string>
+	<string name="wallet_swap9_status_later">Le statut de l\'échange sera mis à jour lorsque vous le vérifierez dans l\'historique des échanges.</string>
+	<string name="wallet_swap9_stop_waiting_open">Ce paiement est un dépôt d\'échange. Il n\'est pas confirmé et le réseau ne l\'affiche plus. Si vous cessez d\'attendre, ses pièces pourront être dépensées à nouveau. L\'échange peut encore aboutir, il reste donc ouvert dans l\'historique des échanges et continue d\'être vérifié. Si le dépôt aboutit après que vous avez dépensé à nouveau ces pièces, vous pourriez payer deux fois.</string>
+	<string name="wt9_usdc_paused">Les transferts USDC sont suspendus par l\'émetteur.</string>
+	<string name="wt9_usdc_frozen">L\'émetteur a gelé l\'une de ces adresses pour les USDC.</string>
+	<string name="wt9_gas_note_receive">Les DAI, USDT et USDC arrivent sur cette même adresse. Pour envoyer des jetons plus tard, le portefeuille a aussi besoin d\'un peu d\'ETH pour les frais de réseau.</string>
+	<string name="wt9_eth_chooser_about">Phrase de récupération de 12 mots. Contient ETH, DAI, USDT et USDC. Se connecte via Tor.</string>
 </resources>

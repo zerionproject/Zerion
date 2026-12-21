@@ -3537,9 +3537,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="wallet_err_swap_fee_rate">A díjszabás alacsonyabb, mint amit a csere igényel</string>
 	<string name="wallet_swap_merge_refused">Ez a csere külön adatvédelmi csoportokból származó érméket vonna össze. Cseréljen kisebb összeget, vagy előbb fagyasszon be érméket.</string>
 	<string name="wallet_swap_button">Csere</string>
-	<string name="wallet_swap_deposit_refused_open">A hálózati csomópont elutasította ezt a cserebefizetést, de még végbemehet. Az érméi lefoglalva maradnak, és a csere nyitva marad a Cserék alatt, amíg a befizetés megerősítést nem kap, amíg egy ugyanezeket az érméket elköltő fizetés megerősítést nem kap, vagy amíg abba nem hagyja a várakozást.</string>
-	<string name="wallet_swap_status_later">A csere állapota akkor frissül, amikor megnézi a Cserék alatt.</string>
-	<string name="wallet_swap_stop_waiting_open">Ez a fizetés egy cserebefizetés. Nincs megerősítve, és a hálózat már nem mutatja. Ha abbahagyja a várakozást, az érméi újra elkölthetők. A csere még végbemehet, ezért nyitva marad a Cserék alatt, és továbbra is ellenőrizzük. Ha a befizetés azután megy végbe, hogy ezeket az érméket újra elköltötte, kétszer fizethet.</string>
 	<string name="eth_wux_not_read_updating">Még nincs beolvasva. Frissítés folyamatban.</string>
 	<string name="eth_wux_last_known_updating">Utolsó ismert egyenlegek. %1$s. Frissítés folyamatban.</string>
 	<string name="eth_wux_last_known_idle">Utolsó ismert egyenlegek. %1$s. Lehet, hogy megváltoztak.</string>
@@ -3599,4 +3596,21 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="wpw_both_wrong_pin">%1$s-pénztárcáinak PIN-kódja helytelen, vagy helytelen a következő pénztárca jelszava: %2$s.</string>
 	<string name="wpw_both_wrong_password">%1$s-pénztárcáinak jelszava helytelen, vagy helytelen a következő pénztárca jelszava: %2$s.</string>
 	<string name="wpw_wallet_of_coin">%2$s nevű %1$s-pénztárca jelszava</string>
+	<string name="wt9_txid_show_full">Teljes tranzakcióazonosító megjelenítése</string>
+	<string name="wt9_txid_show_short">Rövid tranzakcióazonosító megjelenítése</string>
+	<string name="wt9_txid_balance_change">Nem ismert, egyenlegváltozásból észlelve</string>
+	<string name="wt9_tx_kind_approval">Token-jóváhagyás</string>
+	<string name="wt9_tx_kind_deposit">Cserebefizetés</string>
+	<string name="wt9_tx_kind_cancel">Visszavonás</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">A token-jóváhagyás lehetővé teszi, hogy egy csere legfeljebb ezt az összeget levonja. Érméket nem mozgat.</string>
+	<string name="wt9_tx_deposit_note">Ezt az összeget egy cserébe fizeti be.</string>
+	<string name="wt9_tx_cancel_note">A visszavonás egy korábbi küldést cserél le. Érméket nem mozgat.</string>
+	<string name="wallet_swap9_deposit_refused_open">A hálózati csomópont elutasította ezt a cserebefizetést, de még végbemehet. Az érméi lefoglalva maradnak, és a csere nyitva marad a csereelőzményekben, amíg a befizetés megerősítést nem kap, amíg egy ugyanezeket az érméket elköltő fizetés megerősítést nem kap, vagy amíg abba nem hagyja a várakozást.</string>
+	<string name="wallet_swap9_status_later">A csere állapota akkor frissül, amikor megnézi a csereelőzményekben.</string>
+	<string name="wallet_swap9_stop_waiting_open">Ez a fizetés egy cserebefizetés. Nincs megerősítve, és a hálózat már nem mutatja. Ha abbahagyja a várakozást, az érméi újra elkölthetők. A csere még végbemehet, ezért nyitva marad a csereelőzményekben, és továbbra is ellenőrizzük. Ha a befizetés azután megy végbe, hogy ezeket az érméket újra elköltötte, kétszer fizethet.</string>
+	<string name="wt9_usdc_paused">Az USDC-átutalásokat a kibocsátó szüneteltette.</string>
+	<string name="wt9_usdc_frozen">A kibocsátó befagyasztotta az egyik címet az USDC-hez.</string>
+	<string name="wt9_gas_note_receive">A DAI, az USDT és az USDC ugyanerre a címre érkezik. A tokenek későbbi küldéséhez a pénztárcának egy kis ETH is kell a hálózati díjra.</string>
+	<string name="wt9_eth_chooser_about">12 szavas helyreállítási kifejezés. ETH-t, DAI-t, USDT-t és USDC-t tárol. Tor-on keresztül kapcsolódik.</string>
 </resources>

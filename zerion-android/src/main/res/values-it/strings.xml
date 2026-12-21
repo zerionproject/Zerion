@@ -3606,9 +3606,6 @@
 	<string name="wallet_err_swap_fee_rate">Il tasso di commissione è inferiore a quello richiesto dallo scambio</string>
 	<string name="wallet_swap_merge_refused">Questo scambio unirebbe monete di gruppi di privacy separati. Scambia un importo minore o prima congela delle monete.</string>
 	<string name="wallet_swap_button">Scambia</string>
-	<string name="wallet_swap_deposit_refused_open">Il nodo di rete ha rifiutato questo deposito dello scambio, ma potrebbe comunque andare a buon fine. Le sue monete restano bloccate e lo scambio resta aperto in Scambi finché il deposito non viene confermato, finché non viene confermato un pagamento che spende le stesse monete o finché non smetti di aspettarlo.</string>
-	<string name="wallet_swap_status_later">Lo stato dello scambio si aggiornerà quando lo controlli in Scambi.</string>
-	<string name="wallet_swap_stop_waiting_open">Questo pagamento è il deposito di uno scambio. Non è confermato e la rete non lo mostra più. Se smetti di aspettare, le sue monete possono essere spese di nuovo. Lo scambio potrebbe comunque andare a buon fine, quindi resta aperto in Scambi e continua a essere controllato. Se il deposito va a buon fine dopo che hai speso di nuovo queste monete, potresti pagare due volte.</string>
 	<string name="eth_wux_not_read_updating">Non ancora letto. Aggiornamento in corso.</string>
 	<string name="eth_wux_last_known_updating">Ultimi saldi noti. %1$s. Aggiornamento in corso.</string>
 	<string name="eth_wux_last_known_idle">Ultimi saldi noti. %1$s. Potrebbero essere cambiati.</string>
@@ -3668,4 +3665,21 @@
 	<string name="wpw_both_wrong_pin">PIN dei portafogli %1$s errato o password del portafoglio %2$s errata.</string>
 	<string name="wpw_both_wrong_password">Password dei portafogli %1$s errata o password del portafoglio %2$s errata.</string>
 	<string name="wpw_wallet_of_coin">Password del portafoglio %1$s %2$s</string>
+	<string name="wt9_txid_show_full">Mostra l\'ID transazione completo</string>
+	<string name="wt9_txid_show_short">Mostra l\'ID transazione abbreviato</string>
+	<string name="wt9_txid_balance_change">Non noto, trovato da una variazione del saldo</string>
+	<string name="wt9_tx_kind_approval">Approvazione del token</string>
+	<string name="wt9_tx_kind_deposit">Deposito dello scambio</string>
+	<string name="wt9_tx_kind_cancel">Annullamento</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Un\'approvazione del token consente a uno scambio di prelevare fino a questo importo. Non sposta nessuna moneta.</string>
+	<string name="wt9_tx_deposit_note">Questo importo viene pagato in uno scambio.</string>
+	<string name="wt9_tx_cancel_note">Un annullamento sostituisce un invio precedente. Non sposta nessuna moneta.</string>
+	<string name="wallet_swap9_deposit_refused_open">Il nodo di rete ha rifiutato questo deposito dello scambio, ma potrebbe comunque andare a buon fine. Le sue monete restano bloccate e lo scambio resta aperto nella cronologia degli scambi finché il deposito non viene confermato, finché non viene confermato un pagamento che spende le stesse monete o finché non smetti di aspettarlo.</string>
+	<string name="wallet_swap9_status_later">Lo stato dello scambio si aggiornerà quando lo controlli nella cronologia degli scambi.</string>
+	<string name="wallet_swap9_stop_waiting_open">Questo pagamento è il deposito di uno scambio. Non è confermato e la rete non lo mostra più. Se smetti di aspettare, le sue monete possono essere spese di nuovo. Lo scambio potrebbe comunque andare a buon fine, quindi resta aperto nella cronologia degli scambi e continua a essere controllato. Se il deposito va a buon fine dopo che hai speso di nuovo queste monete, potresti pagare due volte.</string>
+	<string name="wt9_usdc_paused">I trasferimenti USDC sono sospesi dall\'emittente.</string>
+	<string name="wt9_usdc_frozen">L\'emittente ha congelato uno di questi indirizzi per USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT e USDC arrivano su questo stesso indirizzo. Per inviare token in seguito, il portafoglio ha bisogno anche di un po\' di ETH per la commissione di rete.</string>
+	<string name="wt9_eth_chooser_about">Frase di recupero di 12 parole. Contiene ETH, DAI, USDT e USDC. Si connette tramite Tor.</string>
 </resources>

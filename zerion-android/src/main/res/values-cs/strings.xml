@@ -3678,9 +3678,6 @@
 	<string name="wallet_err_swap_fee_rate">Sazba poplatku je nižší, než směna potřebuje</string>
 	<string name="wallet_swap_merge_refused">Tato směna by spojila mince z oddělených skupin. Směňte menší částku nebo nejdřív zmrazte některé mince.</string>
 	<string name="wallet_swap_button">Směnit</string>
-	<string name="wallet_swap_deposit_refused_open">Uzel sítě tento vklad směny odmítl, ale přesto může projít. Jeho mince zůstávají zadržené a směna zůstává otevřená v části Směny, dokud se nepotvrdí vklad nebo platba, která utrácí stejné mince, nebo dokud na vklad nepřestanete čekat.</string>
-	<string name="wallet_swap_status_later">Stav směny se aktualizuje, když ho zkontrolujete v části Směny.</string>
-	<string name="wallet_swap_stop_waiting_open">Tato platba je vklad směny. Není potvrzená a síť ji už nezobrazuje. Pokud přestanete čekat, její mince bude možné znovu utratit. Směna přesto může projít, proto zůstává otevřená v části Směny a dál se kontroluje. Pokud vklad projde poté, co jste tyto mince znovu utratili, mohli byste zaplatit dvakrát.</string>
 	<string name="eth_wux_not_read_updating">Zatím nenačteno. Aktualizuje se.</string>
 	<string name="eth_wux_last_known_updating">Poslední známé zůstatky. %1$s. Aktualizují se.</string>
 	<string name="eth_wux_last_known_idle">Poslední známé zůstatky. %1$s. Mohly se změnit.</string>
@@ -3740,4 +3737,21 @@
 	<string name="wpw_both_wrong_pin">Nesprávný PIN peněženek %1$s nebo nesprávné heslo peněženky %2$s.</string>
 	<string name="wpw_both_wrong_password">Nesprávné heslo peněženek %1$s nebo nesprávné heslo peněženky %2$s.</string>
 	<string name="wpw_wallet_of_coin">Heslo peněženky %1$s s názvem %2$s</string>
+	<string name="wt9_txid_show_full">Zobrazit celé ID transakce</string>
+	<string name="wt9_txid_show_short">Zobrazit krátké ID transakce</string>
+	<string name="wt9_txid_balance_change">Není známo, zjištěno ze změny zůstatku</string>
+	<string name="wt9_tx_kind_approval">Schválení tokenu</string>
+	<string name="wt9_tx_kind_deposit">Vklad směny</string>
+	<string name="wt9_tx_kind_cancel">Zrušení</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Schválení tokenu umožňuje směně vzít si nejvýše tuto částku. Nepřesouvá žádné mince.</string>
+	<string name="wt9_tx_deposit_note">Tato částka se vkládá do směny.</string>
+	<string name="wt9_tx_cancel_note">Zrušení nahrazuje dřívější odeslání. Nepřesouvá žádné mince.</string>
+	<string name="wallet_swap9_deposit_refused_open">Uzel sítě tento vklad směny odmítl, ale přesto může projít. Jeho mince zůstávají zadržené a směna zůstává otevřená v historii směn, dokud se nepotvrdí vklad nebo platba, která utrácí stejné mince, nebo dokud na vklad nepřestanete čekat.</string>
+	<string name="wallet_swap9_status_later">Stav směny se aktualizuje, když ho zkontrolujete v historii směn.</string>
+	<string name="wallet_swap9_stop_waiting_open">Tato platba je vklad směny. Není potvrzená a síť ji už nezobrazuje. Pokud přestanete čekat, její mince bude možné znovu utratit. Směna přesto může projít, proto zůstává otevřená v historii směn a dál se kontroluje. Pokud vklad projde poté, co jste tyto mince znovu utratili, mohli byste zaplatit dvakrát.</string>
+	<string name="wt9_usdc_paused">Vydavatel pozastavil převody USDC.</string>
+	<string name="wt9_usdc_frozen">Vydavatel zmrazil jednu z těchto adres pro USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT a USDC přicházejí na tuto stejnou adresu. Abyste později mohli odeslat tokeny, potřebuje peněženka také trochu ETH na síťový poplatek.</string>
+	<string name="wt9_eth_chooser_about">Obnovovací fráze o 12 slovech. Uchovává ETH, DAI, USDT a USDC. Připojuje se přes Tor.</string>
 </resources>

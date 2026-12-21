@@ -3394,9 +3394,6 @@
 	<string name="wallet_err_swap_fee_rate">Kadar yuran lebih rendah daripada yang diperlukan oleh pertukaran</string>
 	<string name="wallet_swap_merge_refused">Pertukaran ini akan menggabungkan syiling daripada kumpulan privasi yang berasingan. Tukar jumlah yang lebih kecil atau bekukan syiling dahulu.</string>
 	<string name="wallet_swap_button">Tukar</string>
-	<string name="wallet_swap_deposit_refused_open">Nod rangkaian menolak deposit pertukaran ini, tetapi ia mungkin masih berjaya. Syilingnya kekal ditahan dan pertukaran kekal terbuka di bawah Pertukaran sehingga deposit disahkan, pembayaran yang membelanjakan syiling yang sama disahkan, atau anda berhenti menunggunya.</string>
-	<string name="wallet_swap_status_later">Status pertukaran akan dikemas kini apabila anda menyemaknya di bawah Pertukaran.</string>
-	<string name="wallet_swap_stop_waiting_open">Pembayaran ini ialah deposit pertukaran. Ia belum disahkan dan rangkaian tidak lagi menunjukkannya. Jika anda berhenti menunggu, syilingnya boleh dibelanjakan semula. Pertukaran mungkin masih berjaya, jadi ia kekal terbuka di bawah Pertukaran dan masih disemak. Jika deposit berjaya selepas anda membelanjakan semula syiling ini, anda mungkin membayar dua kali.</string>
 	<string name="eth_wux_not_read_updating">Belum dibaca. Sedang dikemas kini.</string>
 	<string name="eth_wux_last_known_updating">Baki terakhir yang diketahui. %1$s. Sedang dikemas kini.</string>
 	<string name="eth_wux_last_known_idle">Baki terakhir yang diketahui. %1$s. Baki itu mungkin telah berubah.</string>
@@ -3456,4 +3453,21 @@
 	<string name="wpw_both_wrong_pin">PIN semua dompet %1$s salah atau kata laluan dompet %2$s salah.</string>
 	<string name="wpw_both_wrong_password">Kata laluan semua dompet %1$s salah atau kata laluan dompet %2$s salah.</string>
 	<string name="wpw_wallet_of_coin">Kata laluan dompet %1$s %2$s</string>
+	<string name="wt9_txid_show_full">Tunjukkan ID transaksi penuh</string>
+	<string name="wt9_txid_show_short">Tunjukkan ID transaksi pendek</string>
+	<string name="wt9_txid_balance_change">Tidak diketahui, ditemui daripada perubahan baki</string>
+	<string name="wt9_tx_kind_approval">Kelulusan token</string>
+	<string name="wt9_tx_kind_deposit">Deposit pertukaran</string>
+	<string name="wt9_tx_kind_cancel">Pembatalan</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Kelulusan token membenarkan pertukaran mengambil sehingga jumlah ini. Ia tidak memindahkan sebarang syiling.</string>
+	<string name="wt9_tx_deposit_note">Jumlah ini dibayar ke dalam pertukaran.</string>
+	<string name="wt9_tx_cancel_note">Pembatalan menggantikan penghantaran yang terdahulu. Ia tidak memindahkan sebarang syiling.</string>
+	<string name="wallet_swap9_deposit_refused_open">Nod rangkaian menolak deposit pertukaran ini, tetapi ia mungkin masih berjaya. Syilingnya kekal ditahan dan pertukaran kekal terbuka dalam sejarah pertukaran sehingga deposit disahkan, pembayaran yang membelanjakan syiling yang sama disahkan, atau anda berhenti menunggunya.</string>
+	<string name="wallet_swap9_status_later">Status pertukaran akan dikemas kini apabila anda menyemaknya dalam sejarah pertukaran.</string>
+	<string name="wallet_swap9_stop_waiting_open">Pembayaran ini ialah deposit pertukaran. Ia belum disahkan dan rangkaian tidak lagi menunjukkannya. Jika anda berhenti menunggu, syilingnya boleh dibelanjakan semula. Pertukaran mungkin masih berjaya, jadi ia kekal terbuka dalam sejarah pertukaran dan masih disemak. Jika deposit berjaya selepas anda membelanjakan semula syiling ini, anda mungkin membayar dua kali.</string>
+	<string name="wt9_usdc_paused">Pemindahan USDC dijeda oleh pengeluar.</string>
+	<string name="wt9_usdc_frozen">Pengeluar telah membekukan salah satu alamat ini untuk USDC.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT dan USDC tiba di alamat yang sama ini. Untuk menghantar token kemudian, dompet juga memerlukan sedikit ETH untuk yuran rangkaian.</string>
+	<string name="wt9_eth_chooser_about">Frasa pemulihan 12 perkataan. Menyimpan ETH, DAI, USDT dan USDC. Bersambung melalui Tor.</string>
 </resources>

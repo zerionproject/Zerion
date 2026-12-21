@@ -3539,9 +3539,6 @@
 	<string name="wallet_err_swap_fee_rate">Ücret oranı takasın gerektirdiğinden düşük</string>
 	<string name="wallet_swap_merge_refused">Bu takas ayrı gruplardaki coinleri birleştirirdi. Daha küçük bir miktar takas edin veya önce coinleri dondurun.</string>
 	<string name="wallet_swap_button">Takas</string>
-	<string name="wallet_swap_deposit_refused_open">Ağ düğümü bu takas yatırmasını reddetti, ancak yatırma yine de gerçekleşebilir. Yatırma onaylanana, aynı coinleri harcayan bir ödeme onaylanana veya siz beklemeyi bırakana kadar coinleri bekletilir ve takas Takaslar bölümünde açık kalır.</string>
-	<string name="wallet_swap_status_later">Takas durumu, Takaslar bölümünden kontrol ettiğinizde güncellenir.</string>
-	<string name="wallet_swap_stop_waiting_open">Bu ödeme bir takas yatırmasıdır. Onaylanmadı ve ağ artık onu göstermiyor. Beklemeyi bırakırsanız coinleri yeniden harcanabilir. Takas yine de gerçekleşebilir, bu yüzden Takaslar bölümünde açık kalır ve kontrol edilmeye devam eder. Bu coinleri yeniden harcadıktan sonra yatırma gerçekleşirse iki kez ödeme yapabilirsiniz.</string>
 	<string name="eth_wux_not_read_updating">Henüz okunmadı. Güncelleniyor.</string>
 	<string name="eth_wux_last_known_updating">Son bilinen bakiyeler. %1$s. Güncelleniyor.</string>
 	<string name="eth_wux_last_known_idle">Son bilinen bakiyeler. %1$s. Değişmiş olabilirler.</string>
@@ -3601,4 +3598,21 @@
 	<string name="wpw_both_wrong_pin">%1$s cüzdanlarının PIN\'i veya %2$s cüzdanının parolası yanlış.</string>
 	<string name="wpw_both_wrong_password">%1$s cüzdanlarının parolası veya %2$s cüzdanının parolası yanlış.</string>
 	<string name="wpw_wallet_of_coin">%2$s adlı %1$s cüzdanının parolası</string>
+	<string name="wt9_txid_show_full">İşlem kimliğinin tamamını göster</string>
+	<string name="wt9_txid_show_short">İşlem kimliğinin kısa halini göster</string>
+	<string name="wt9_txid_balance_change">Bilinmiyor, bakiye değişikliğinden bulundu</string>
+	<string name="wt9_tx_kind_approval">Token onayı</string>
+	<string name="wt9_tx_kind_deposit">Takas yatırması</string>
+	<string name="wt9_tx_kind_cancel">İptal</string>
+	<string name="wt9_tx_kind_state">%1$s · %2$s</string>
+	<string name="wt9_tx_approval_note">Token onayı, bir takasın en fazla bu tutarı almasına izin verir. Hiç coin taşımaz.</string>
+	<string name="wt9_tx_deposit_note">Bu tutar bir takasa yatırılır.</string>
+	<string name="wt9_tx_cancel_note">İptal, önceki bir gönderimin yerini alır. Hiç coin taşımaz.</string>
+	<string name="wallet_swap9_deposit_refused_open">Ağ düğümü bu takas yatırmasını reddetti, ancak yatırma yine de gerçekleşebilir. Yatırma onaylanana, aynı coinleri harcayan bir ödeme onaylanana veya siz beklemeyi bırakana kadar coinleri bekletilir ve takas, takas geçmişinde açık kalır.</string>
+	<string name="wallet_swap9_status_later">Takas durumu, takas geçmişinden kontrol ettiğinizde güncellenir.</string>
+	<string name="wallet_swap9_stop_waiting_open">Bu ödeme bir takas yatırmasıdır. Onaylanmadı ve ağ artık onu göstermiyor. Beklemeyi bırakırsanız coinleri yeniden harcanabilir. Takas yine de gerçekleşebilir, bu yüzden takas geçmişinde açık kalır ve kontrol edilmeye devam eder. Bu coinleri yeniden harcadıktan sonra yatırma gerçekleşirse iki kez ödeme yapabilirsiniz.</string>
+	<string name="wt9_usdc_paused">USDC aktarımları, çıkaran kuruluş tarafından duraklatıldı.</string>
+	<string name="wt9_usdc_frozen">Çıkaran kuruluş, bu adreslerden birini USDC için dondurdu.</string>
+	<string name="wt9_gas_note_receive">DAI, USDT ve USDC de bu aynı adrese gelir. Daha sonra token göndermek için cüzdanda ağ ücreti için biraz ETH de olmalıdır.</string>
+	<string name="wt9_eth_chooser_about">12 kelimelik kurtarma ifadesi. ETH, DAI, USDT ve USDC tutar. Tor üzerinden bağlanır.</string>
 </resources>
