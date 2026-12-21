@@ -656,6 +656,76 @@ public class EthFlowLanesTest {
 		assertNull(vm.openWalletId());
 	}
 
+	@Test
+	public void aSendThatWaitedThroughALockIsNotTriedOnceTheWalletIsOpenAgain()
+			throws Exception {
+		lanes();
+		char[] credential = SECTION.toCharArray();
+		char[] password = WALLET.toCharArray();
+		assertTrue(vm.authorizeAndSend(planOf(walletId), credential,
+				password));
+		lockVault();
+		idle();
+		assertArrayEquals(new char[credential.length], credential);
+		rig.vault.unlocked = true;
+		assertTrue(manager.unlockSection(SECTION.toCharArray()));
+		opened();
+		int failures = failures();
+		runWaiting();
+		assertEquals(failures, failures());
+		assertNull(vm.getSent().getValue());
+		assertEquals(Boolean.FALSE, vm.getSending().getValue());
+		assertEquals(walletId, vm.openWalletId());
+	}
+
+	@Test
+	public void aDeleteCheckThatWasReplacedAsksTheNetworkNothing() {
+		lanes();
+		vm.setTokenShown(walletId, WalletBalanceCache.Asset.DAI, false);
+		idle();
+		vm.prepareDelete(walletId);
+		vm.prepareDelete(walletId);
+		idle();
+		assertEquals(2, waiting.size());
+		int requests = net.requests();
+		waiting.poll().run();
+		idle();
+		assertEquals(requests, net.requests());
+		assertNull(taken(vm.getDeleteCheck()));
+		assertTrue(vm.getDeleteChecking().getValue().pending);
+		runWaiting();
+		assertTrue(net.requests() > requests);
+		assertNotNull(taken(vm.getDeleteCheck()));
+		assertNull(vm.getDeleteChecking().getValue());
+	}
+
+	@Test
+	public void answersForAWalletThatWasClosedAndOpenedAgainAreDropped() {
+		lanes();
+		vm.prepare(walletId, request(DEST.toLowerCase(java.util.Locale.ROOT)),
+				EthWalletDetailFragment.RATIO_CURRENCY);
+		vm.max(walletId, null, false, false);
+		vm.checkSender(walletId);
+		vm.prepareDelete(walletId);
+		idle();
+		assertEquals(4, waiting.size());
+		vm.close();
+		idle();
+		assertNull(vm.openWalletId());
+		assertNull(vm.getReview().getValue());
+		opened();
+		runWaiting();
+		assertNull(vm.getReview().getValue());
+		assertNull(vm.getSender().getValue());
+		assertNull(vm.getDeleteChecking().getValue());
+		assertNull(vm.getPlan().getValue());
+		assertNull(vm.getConfirm().getValue());
+		assertNull(vm.getMax().getValue());
+		assertNull(vm.getSenderChecked().getValue());
+		assertNull(vm.getDeleteCheck().getValue());
+		assertEquals(walletId, vm.openWalletId());
+	}
+
 	private int failures() throws Exception {
 		return new BtcWalletSettings(rig.store).read()
 				.getJSONObject(EthSettings.SECTION).getJSONObject("_auth")
