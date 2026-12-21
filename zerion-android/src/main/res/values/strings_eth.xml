@@ -172,7 +172,6 @@
 
 	<string name="eth_nodes_pill">Network</string>
 	<string name="eth_nodes_title">Ethereum nodes</string>
-	<string name="eth_nodes_intro">The wallet reads from two sources and compares them. Sends go to a third node. All of them are reached over Tor.</string>
 	<string name="eth_nodes_blocked">Sending is paused because a node changed. Check the nodes below and tap Save to confirm them.</string>
 	<string name="eth_nodes_read_a">First read source</string>
 	<string name="eth_nodes_read_b">Second read source</string>

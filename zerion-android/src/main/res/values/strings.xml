@@ -3671,4 +3671,18 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="wt9_usdc_frozen">The issuer froze one of these addresses for USDC.</string>
 	<string name="wt9_gas_note_receive">DAI, USDT and USDC arrive on this same address. To send tokens later, the wallet also needs some ETH for the network fee.</string>
 	<string name="wt9_eth_chooser_about">12-word recovery phrase. Holds ETH, DAI, USDT and USDC. Connects over Tor.</string>
+	<string name="eth_net10_intro">The wallet reads from two independent sources and compares their answers. It picks them from a built-in list and switches by itself when one stops answering. Sends go to a separate node, and everything goes through Tor.</string>
+	<string name="eth_net10_in_use">In use now</string>
+	<string name="eth_net10_role_read">Read source</string>
+	<string name="eth_net10_role_own">Your node</string>
+	<string name="eth_net10_role_send">Send node</string>
+	<string name="eth_net10_row_detail">%1$s: %2$s</string>
+	<string name="eth_net10_row_spoken">%1$s, %2$s, %3$s</string>
+	<string name="eth_net10_no_read">No read source can be used right now</string>
+	<string name="eth_net10_no_send">No send node can be used with these read sources</string>
+	<string name="eth_net10_paused">Nothing is in use until you save the nodes below</string>
+	<string name="eth_net10_count">%1$d of %2$d built-in read sources are answering</string>
+	<string name="eth_net10_count_checking">Checking the built-in read sources</string>
+	<string name="eth_net10_automatic">Automatic</string>
+	<string name="eth_net10_send_alone">A send node you enter here is used alone. The built-in send nodes are not tried after it.</string>
 </resources>

@@ -58,7 +58,7 @@
 				android:layout_height="wrap_content"
 				android:layout_marginTop="4dp"
 				android:paddingHorizontal="4dp"
-				android:text="@string/eth_nodes_intro"
+				android:text="@string/eth_net10_intro"
 				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
 				android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
@@ -79,6 +79,106 @@
 				android:visibility="gone"
 				app:drawableStartCompat="@drawable/ic_warning"
 				app:drawableTint="?attr/zerionColorWarning" />
+
+			<LinearLayout
+				android:id="@+id/eth_net10_status"
+				style="@style/Zerion.Vault.Card"
+				android:layout_marginTop="12dp">
+
+				<TextView
+					style="@style/Zerion.Vault.Kicker.Accent"
+					android:accessibilityHeading="true"
+					android:text="@string/eth_net10_in_use" />
+
+				<LinearLayout
+					android:id="@+id/eth_net10_row_read_1"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="10dp"
+					android:focusable="true"
+					android:orientation="vertical">
+
+					<TextView
+						android:id="@+id/eth_net10_read_1_host"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:textAlignment="viewStart"
+						android:textAppearance="@style/TextAppearance.Zerion.Body"
+						android:textColor="?attr/zerionColorOnSurface" />
+
+					<TextView
+						android:id="@+id/eth_net10_read_1_detail"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:textAlignment="viewStart"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+				</LinearLayout>
+
+				<LinearLayout
+					android:id="@+id/eth_net10_row_read_2"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="10dp"
+					android:focusable="true"
+					android:orientation="vertical">
+
+					<TextView
+						android:id="@+id/eth_net10_read_2_host"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:textAlignment="viewStart"
+						android:textAppearance="@style/TextAppearance.Zerion.Body"
+						android:textColor="?attr/zerionColorOnSurface" />
+
+					<TextView
+						android:id="@+id/eth_net10_read_2_detail"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:textAlignment="viewStart"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+				</LinearLayout>
+
+				<LinearLayout
+					android:id="@+id/eth_net10_row_send"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="10dp"
+					android:focusable="true"
+					android:orientation="vertical">
+
+					<TextView
+						android:id="@+id/eth_net10_send_host"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:textAlignment="viewStart"
+						android:textAppearance="@style/TextAppearance.Zerion.Body"
+						android:textColor="?attr/zerionColorOnSurface" />
+
+					<TextView
+						android:id="@+id/eth_net10_send_detail"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:textAlignment="viewStart"
+						android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+						android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+				</LinearLayout>
+
+				<TextView
+					android:id="@+id/eth_net10_summary"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="12dp"
+					android:accessibilityLiveRegion="polite"
+					android:textAlignment="viewStart"
+					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+					android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			</LinearLayout>
 
 			<LinearLayout
 				style="@style/Zerion.Vault.Card"
@@ -239,6 +339,15 @@
 						android:text="@string/eth_nodes_check" />
 
 				</LinearLayout>
+
+				<TextView
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="4dp"
+					android:text="@string/eth_net10_send_alone"
+					android:textAlignment="viewStart"
+					android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+					android:textColor="?attr/zerionColorOnSurfaceMuted" />
 
 			</LinearLayout>
 

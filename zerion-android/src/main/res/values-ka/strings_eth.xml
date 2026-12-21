@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">ჯერ მონიშნეთ ველი მომლოდინე გაგზავნების შესახებ.</string>
 	<string name="eth_nodes_pill">ქსელი</string>
 	<string name="eth_nodes_title">Ethereum-ის კვანძები</string>
-	<string name="eth_nodes_intro">საფულე კითხულობს ორი წყაროდან და ადარებს მათ. გაგზავნები მესამე კვანძზე მიდის. ყველა მათგანს Tor-ით უკავშირდება.</string>
 	<string name="eth_nodes_blocked">გაგზავნა შეჩერებულია, რადგან კვანძი შეიცვალა. შეამოწმეთ ქვემოთ მოცემული კვანძები და დასადასტურებლად შეეხეთ „შენახვას“.</string>
 	<string name="eth_nodes_read_a">წაკითხვის პირველი წყარო</string>
 	<string name="eth_nodes_read_b">წაკითხვის მეორე წყარო</string>

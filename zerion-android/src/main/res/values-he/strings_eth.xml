@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">יש לסמן קודם את התיבה לגבי השליחות הממתינות.</string>
 	<string name="eth_nodes_pill">רשת</string>
 	<string name="eth_nodes_title">צמתי Ethereum</string>
-	<string name="eth_nodes_intro">הארנק קורא משני מקורות ומשווה ביניהם. שליחות עוברות לצומת שלישי. לכולם מגיעים דרך Tor.</string>
 	<string name="eth_nodes_blocked">השליחה מושהית כי צומת השתנה. יש לבדוק את הצמתים למטה ולהקיש על שמירה כדי לאשר אותם.</string>
 	<string name="eth_nodes_read_a">מקור קריאה ראשון</string>
 	<string name="eth_nodes_read_b">מקור קריאה שני</string>

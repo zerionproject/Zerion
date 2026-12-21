@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Cochez d\'abord la case concernant les envois en attente.</string>
 	<string name="eth_nodes_pill">Réseau</string>
 	<string name="eth_nodes_title">Nœuds Ethereum</string>
-	<string name="eth_nodes_intro">Le portefeuille lit depuis deux sources et les compare. Les envois passent par un troisième nœud. Tous sont joints via Tor.</string>
 	<string name="eth_nodes_blocked">Les envois sont en pause car un nœud a changé. Vérifiez les nœuds ci-dessous et appuyez sur Enregistrer pour les confirmer.</string>
 	<string name="eth_nodes_read_a">Première source de lecture</string>
 	<string name="eth_nodes_read_b">Deuxième source de lecture</string>

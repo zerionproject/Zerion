@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Спершу позначте поле щодо надсилань, які очікують.</string>
 	<string name="eth_nodes_pill">Мережа</string>
 	<string name="eth_nodes_title">Вузли Ethereum</string>
-	<string name="eth_nodes_intro">Гаманець читає дані з двох джерел і порівнює їх. Надсилання йдуть на третій вузол. До всіх них гаманець з\'єднується через Tor.</string>
 	<string name="eth_nodes_blocked">Надсилання призупинено, бо вузол змінився. Перевірте вузли нижче й торкніться «Зберегти», щоб їх підтвердити.</string>
 	<string name="eth_nodes_read_a">Перше джерело для читання</string>
 	<string name="eth_nodes_read_b">Друге джерело для читання</string>

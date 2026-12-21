@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Kryss først av i boksen om de ventende sendingene.</string>
 	<string name="eth_nodes_pill">Nettverk</string>
 	<string name="eth_nodes_title">Ethereum-noder</string>
-	<string name="eth_nodes_intro">Lommeboken leser fra to kilder og sammenligner dem. Sendinger går til en tredje node. Alle nås over Tor.</string>
 	<string name="eth_nodes_blocked">Sending er satt på pause fordi en node er endret. Sjekk nodene nedenfor og trykk på Lagre for å bekrefte dem.</string>
 	<string name="eth_nodes_read_a">Første lesekilde</string>
 	<string name="eth_nodes_read_b">Andre lesekilde</string>

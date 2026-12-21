@@ -6,8 +6,10 @@ import org.junit.Test;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 import javax.annotation.Nullable;
 
@@ -32,8 +34,9 @@ public class EthNetworkSourceTest {
 			"http://2chk3x3x2iyreog6y2vhljpraqmwiqdmmafhiiab443t7xyfeadqfuad.onion:8545";
 
 	private EthEndpointConfig cfg = EthEndpointConfig.defaults();
+	private final AtomicLong clock = new AtomicLong(1_000_000);
 	private final EthEndpointConfig.Health health =
-			new EthEndpointConfig.Health();
+			new EthEndpointConfig.Health(clock::get);
 	private final EthNetFake.Node a = new EthNetFake.Node();
 	private final EthNetFake.Node b = new EthNetFake.Node();
 	private final EthNetFake.Node f = new EthNetFake.Node();
@@ -42,9 +45,10 @@ public class EthNetworkSourceTest {
 	private final EthNetFake net = new EthNetFake()
 			.on(cfg.readAEndpoint().url, a)
 			.on(cfg.readBEndpoint().url, b)
-			.on(cfg.fallbackReadEndpoint().url, f)
+			.on(EthEndpointConfig.defaultReads().get(2).url, f)
 			.on(OWN, own)
-			.on(cfg.sendEndpoint().url, send);
+			.on(EthEndpointConfig.defaultSends().get(0).url, send)
+			.on(EthEndpointConfig.defaultSends().get(1).url, send);
 	private final Sender sender = new Sender();
 	private final EthNetworkSource source = new EthNetworkSource(WALLET,
 			() -> cfg, () -> health, net, sender, EthFeeGuard.inMemory());
@@ -125,17 +129,38 @@ public class EthNetworkSourceTest {
 		assertEquals(1, calls(urlA(), "eth_chainId").size());
 		assertEquals(EthTorIsolation.read(WALLET, cfg.readAEndpoint()),
 				net.callsTo(urlA()).get(0).tag);
+		assertEquals(2000, source.maxLogRange());
 	}
 
 	@Test
 	public void aSourceOnAnotherChainStopsEveryReadAndStaysStopped() {
-		b.chainId = 5;
+		String typed = "https://rpc.example.org/";
+		EthNetFake.Node other = new EthNetFake.Node();
+		other.chainId = 5;
+		net.on(typed, other);
+		cfg = cfg.withReadB(typed);
 		reason(EthSourceException.Reason.WRONG_CHAIN, source::head);
 		reason(EthSourceException.Reason.WRONG_CHAIN,
 				() -> source.balance(ME, BigInteger.TEN));
 		reason(EthSourceException.Reason.WRONG_CHAIN, source::chainId);
-		assertTrue(calls(cfg.fallbackReadEndpoint().url, "eth_chainId")
-				.isEmpty());
+		assertEquals(1, calls(typed, "eth_chainId").size());
+		assertTrue(calls(EthEndpointConfig.defaultReads().get(1).url,
+				"eth_chainId").isEmpty());
+		assertTrue(calls(EthEndpointConfig.defaultReads().get(2).url,
+				"eth_chainId").isEmpty());
+	}
+
+	@Test
+	public void aBuiltInSourceOnAnotherChainIsLeftOutAndReadsGoOn()
+			throws Exception {
+		b.chainId = 5;
+		assertEquals(BigInteger.valueOf(1000), source.head());
+		assertEquals(BigInteger.ONE, source.chainId());
+		assertEquals(EthEndpointConfig.Health.State.WRONG_CHAIN,
+				health.state(cfg.readBEndpoint()));
+		assertTrue(calls(urlB(), "eth_blockNumber").isEmpty());
+		assertEquals(1, calls(EthEndpointConfig.defaultReads().get(2).url,
+				"eth_blockNumber").size());
 	}
 
 	@Test
@@ -143,12 +168,12 @@ public class EthNetworkSourceTest {
 			throws Exception {
 		a.down = true;
 		assertEquals(BigInteger.valueOf(1000), source.head());
-		assertFalse(calls(cfg.fallbackReadEndpoint().url, "eth_blockNumber")
+		assertFalse(calls(EthEndpointConfig.defaultReads().get(2).url, "eth_blockNumber")
 				.isEmpty());
 		b.down = true;
 		f.down = true;
 		reason(EthSourceException.Reason.UNREACHABLE, source::head);
-		health.retryUnreachable();
+		clock.addAndGet(11 * 60_000);
 		a.down = false;
 		b.down = false;
 		assertEquals(BigInteger.valueOf(1000), source.head());
@@ -323,12 +348,16 @@ public class EthNetworkSourceTest {
 	@Test
 	public void transferLogsAreSplitByTheSmallerRangeAndCrossChecked()
 			throws Exception {
-		assertEquals(EthEndpointConfig.LOGS_RANGE_READ_A, source.maxLogRange());
+		String typed = "https://rpc.example.org/";
+		String builtIn = urlA();
+		cfg = cfg.withReadA(typed);
+		net.on(typed, b);
+		assertEquals(EthEndpoint.LOGS_RANGE_UNKNOWN, source.maxLogRange());
 		List<EthAddress> tokens = new ArrayList<>();
 		tokens.add(DAI);
 		assertTrue(source.transferLogs(tokens, null, ME,
 				BigInteger.valueOf(1000), BigInteger.valueOf(1249)).isEmpty());
-		for (String url : new String[] {urlA(), urlB()}) {
+		for (String url : new String[] {typed, builtIn}) {
 			List<EthNetFake.Call> logs = calls(url, "eth_getLogs");
 			assertEquals(3, logs.size());
 			String[][] want = {{"0x3e8", "0x44b"}, {"0x44c", "0x4af"},
@@ -409,11 +438,15 @@ public class EthNetworkSourceTest {
 		send.chainId = 5;
 		assertEquals(EthChainSource.Broadcast.Outcome.NOT_SENT,
 				source.broadcast(signed()).outcome);
-		assertEquals(EthChainSource.Broadcast.Outcome.NOT_SENT,
-				source.broadcast(signed()).outcome);
 		assertTrue(sender.urls.isEmpty());
 		assertEquals(EthEndpointConfig.Health.State.WRONG_CHAIN,
 				health.state(cfg.sendEndpoint()));
+		assertEquals(EthEndpointConfig.Health.State.WRONG_CHAIN,
+				health.state(EthEndpointConfig.defaultSends().get(1)));
+		assertEquals(EthChainSource.Broadcast.Outcome.ACCEPTED,
+				source.broadcast(signed()).outcome);
+		assertEquals(Collections.singletonList(
+				EthEndpointConfig.defaultSends().get(3).url), sender.urls);
 	}
 
 	@Test

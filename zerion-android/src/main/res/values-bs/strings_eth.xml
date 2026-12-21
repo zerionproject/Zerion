@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Prvo označi polje o slanjima na čekanju.</string>
 	<string name="eth_nodes_pill">Mreža</string>
 	<string name="eth_nodes_title">Ethereum čvorovi</string>
-	<string name="eth_nodes_intro">Novčanik čita iz dva izvora i upoređuje ih. Slanja idu na treći čvor. Svi se dosežu preko Tor mreže.</string>
 	<string name="eth_nodes_blocked">Slanje je pauzirano jer se jedan čvor promijenio. Provjeri čvorove ispod i dodirni Sačuvaj da ih potvrdiš.</string>
 	<string name="eth_nodes_read_a">Prvi izvor za čitanje</string>
 	<string name="eth_nodes_read_b">Drugi izvor za čitanje</string>

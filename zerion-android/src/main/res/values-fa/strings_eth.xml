@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">ابتدا کادر مربوط به ارسال‌های در انتظار را علامت بزنید.</string>
 	<string name="eth_nodes_pill">شبکه</string>
 	<string name="eth_nodes_title">نودهای Ethereum</string>
-	<string name="eth_nodes_intro">کیف پول از دو منبع می‌خواند و آن‌ها را با هم مقایسه می‌کند. ارسال‌ها به نود سومی می‌روند. دسترسی به همه آن‌ها از طریق Tor است.</string>
 	<string name="eth_nodes_blocked">ارسال متوقف شده است، چون یک نود تغییر کرده. نودهای زیر را بررسی کنید و برای تأیید آن‌ها روی ذخیره ضربه بزنید.</string>
 	<string name="eth_nodes_read_a">منبع خواندن اول</string>
 	<string name="eth_nodes_read_b">منبع خواندن دوم</string>

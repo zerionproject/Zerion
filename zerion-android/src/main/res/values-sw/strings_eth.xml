@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Kwanza weka alama kwenye kisanduku kuhusu utumaji unaosubiri.</string>
 	<string name="eth_nodes_pill">Mtandao</string>
 	<string name="eth_nodes_title">Nodi za Ethereum</string>
-	<string name="eth_nodes_intro">Pochi inasoma kutoka vyanzo viwili na kuvilinganisha. Utumaji huenda kwenye nodi ya tatu. Zote zinafikiwa kupitia Tor.</string>
 	<string name="eth_nodes_blocked">Kutuma kumesimamishwa kwa sababu nodi imebadilika. Kagua nodi zilizo hapa chini na ugusa Hifadhi ili kuzithibitisha.</string>
 	<string name="eth_nodes_read_a">Chanzo cha kwanza cha kusoma</string>
 	<string name="eth_nodes_read_b">Chanzo cha pili cha kusoma</string>

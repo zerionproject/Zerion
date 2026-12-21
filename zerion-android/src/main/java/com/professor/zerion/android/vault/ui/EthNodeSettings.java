@@ -7,6 +7,7 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.core.text.BidiFormatter;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
@@ -14,6 +15,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.professor.zerion.R;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
+import com.professor.zerion.android.vault.wallet.eth.EthNodeStatus;
 
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
@@ -32,6 +34,24 @@ final class EthNodeSettings {
 
 		void check(EthEndpoint endpoint,
 				Consumer<EthEndpointConfig.Health.State> done);
+
+		default Runnable watch(Consumer<EthNodeStatus> shown) {
+			return () -> {
+			};
+		}
+	}
+
+	private static final class Row {
+
+		final View row;
+		final TextView host;
+		final TextView detail;
+
+		Row(VaultSecureScreen screen, int row, int host, int detail) {
+			this.row = screen.find(row);
+			this.host = screen.find(host);
+			this.detail = screen.find(detail);
+		}
 	}
 
 	final Dialog dialog;
@@ -42,6 +62,10 @@ final class EthNodeSettings {
 	final MaterialSwitch crossCheck;
 	final View save;
 	final TextView blocked;
+	final TextView summary;
+	private final Row firstRead;
+	private final Row secondRead;
+	private final Row sendNode;
 
 	private EthNodeSettings(VaultSecureScreen screen) {
 		dialog = screen.dialog;
@@ -52,6 +76,13 @@ final class EthNodeSettings {
 		crossCheck = screen.find(R.id.eth_node_cross_check);
 		save = screen.find(R.id.eth_nodes_save);
 		blocked = screen.find(R.id.eth_nodes_blocked);
+		summary = screen.find(R.id.eth_net10_summary);
+		firstRead = new Row(screen, R.id.eth_net10_row_read_1,
+				R.id.eth_net10_read_1_host, R.id.eth_net10_read_1_detail);
+		secondRead = new Row(screen, R.id.eth_net10_row_read_2,
+				R.id.eth_net10_read_2_host, R.id.eth_net10_read_2_detail);
+		sendNode = new Row(screen, R.id.eth_net10_row_send,
+				R.id.eth_net10_send_host, R.id.eth_net10_send_detail);
 	}
 
 	@StringRes
@@ -89,12 +120,18 @@ final class EthNodeSettings {
 		s.send.setText(current.send);
 		s.own.setText(current.ownNode);
 		s.crossCheck.setChecked(current.ownCrossCheck);
+		String automatic = ctx.getString(R.string.eth_net10_automatic);
 		((TextInputLayout) screen.find(R.id.eth_til_read_a)).setPlaceholderText(
-				EthEndpointConfig.DEFAULT_READ_A);
+				automatic);
 		((TextInputLayout) screen.find(R.id.eth_til_read_b)).setPlaceholderText(
-				EthEndpointConfig.DEFAULT_READ_B);
+				automatic);
 		((TextInputLayout) screen.find(R.id.eth_til_send)).setPlaceholderText(
-				EthEndpointConfig.DEFAULT_SEND);
+				automatic);
+		s.showWaiting(ctx, current.blocked);
+		Runnable stop = host.watch(status -> s.summary.post(() -> {
+			if (s.dialog.isShowing()) s.show(ctx, status);
+		}));
+		s.dialog.setOnDismissListener(d -> stop.run());
 		s.wireCheck(ctx, screen, host, R.id.eth_node_read_a_check,
 				R.id.eth_node_read_a_state, R.id.eth_til_read_a,
 				c -> c.readAEndpoint());
@@ -117,6 +154,74 @@ final class EthNodeSettings {
 			host.save(next);
 		});
 		return s;
+	}
+
+	private void showWaiting(Context ctx, boolean paused) {
+		message(firstRead, ctx.getString(paused ? R.string.eth_net10_paused
+				: R.string.eth_net10_count_checking));
+		secondRead.row.setVisibility(View.GONE);
+		sendNode.row.setVisibility(View.GONE);
+		summary.setVisibility(View.GONE);
+	}
+
+	void show(Context ctx, EthNodeStatus status) {
+		if (status.reads.isEmpty() && status.send == null
+				&& status.builtIn == 0) {
+			showWaiting(ctx, true);
+			return;
+		}
+		if (status.reads.isEmpty()) {
+			message(firstRead, ctx.getString(R.string.eth_net10_no_read));
+			secondRead.row.setVisibility(View.GONE);
+		} else {
+			line(ctx, firstRead, status.ownNode ? R.string.eth_net10_role_own
+					: R.string.eth_net10_role_read, status.reads.get(0));
+			if (status.reads.size() > 1) {
+				line(ctx, secondRead, R.string.eth_net10_role_read,
+						status.reads.get(1));
+			} else {
+				secondRead.row.setVisibility(View.GONE);
+			}
+		}
+		EthNodeStatus.Line send = status.send;
+		if (send == null) {
+			message(sendNode, ctx.getString(R.string.eth_net10_no_send));
+		} else {
+			line(ctx, sendNode, R.string.eth_net10_role_send, send);
+		}
+		if (status.ownNodeAlone) {
+			summary.setVisibility(View.GONE);
+			return;
+		}
+		String counted = status.allChecked ? ctx.getString(
+				R.string.eth_net10_count, status.answering, status.builtIn)
+				: ctx.getString(R.string.eth_net10_count_checking);
+		if (!counted.contentEquals(summary.getText())) summary.setText(counted);
+		summary.setVisibility(View.VISIBLE);
+	}
+
+	private static void message(Row row, String text) {
+		row.host.setText(text);
+		row.detail.setVisibility(View.GONE);
+		row.row.setContentDescription(text);
+		row.row.setVisibility(View.VISIBLE);
+	}
+
+	private static void line(Context ctx, Row row, @StringRes int role,
+			EthNodeStatus.Line line) {
+		String host = BidiFormatter.getInstance().unicodeWrap(
+				line.endpoint.shortLabel());
+		String state = ctx.getString(line.state
+				== EthEndpointConfig.Health.State.UNCHECKED
+				? R.string.eth_nodes_state_checking : stateText(line.state));
+		String name = ctx.getString(role);
+		row.host.setText(host);
+		row.detail.setText(ctx.getString(R.string.eth_net10_row_detail, name,
+				state));
+		row.detail.setVisibility(View.VISIBLE);
+		row.row.setContentDescription(ctx.getString(
+				R.string.eth_net10_row_spoken, name, host, state));
+		row.row.setVisibility(View.VISIBLE);
 	}
 
 	private static String text(TextInputEditText e) {

@@ -8,6 +8,7 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 import javax.annotation.Nullable;
 
@@ -117,21 +118,31 @@ public class EthEndpointConfigTest {
 		assertEquals(2, plan.sources.size());
 		assertEquals(cfg.readAEndpoint(), plan.sources.get(0));
 		assertEquals(cfg.readBEndpoint(), plan.sources.get(1));
-		assertEquals(100, plan.logsChunk());
+		assertEquals(EthEndpointConfig.defaultReads().get(0),
+				plan.sources.get(0));
+		assertEquals(EthEndpointConfig.defaultReads().get(1),
+				plan.sources.get(1));
+		assertEquals(2000, plan.logsChunk());
 	}
 
 	@Test
-	public void wrongChainOrDownEndpointIsReplacedByTheFallback() {
+	public void wrongChainOrDownEndpointIsReplacedByTheNextCandidate() {
 		EthEndpointConfig cfg = EthEndpointConfig.defaults();
+		List<EthEndpoint> d = EthEndpointConfig.defaultReads();
 		EthEndpointConfig.Health h = new EthEndpointConfig.Health();
-		h.markWrongChain(cfg.readAEndpoint());
+		h.markWrongChain(d.get(0));
 		EthEndpointConfig.ReadPlan plan = cfg.readPlan(h);
 		assertTrue(plan.complete());
-		assertEquals(cfg.readBEndpoint(), plan.sources.get(0));
-		assertEquals(cfg.fallbackReadEndpoint(), plan.sources.get(1));
-		h.markUnreachable(cfg.readBEndpoint());
+		assertEquals(d.get(1), plan.sources.get(0));
+		assertEquals(d.get(2), plan.sources.get(1));
+		h.markUnreachable(d.get(1));
+		EthEndpointConfig.ReadPlan next = cfg.readPlan(h);
+		assertTrue(next.complete());
+		assertEquals(d.get(2), next.sources.get(0));
+		assertEquals(d.get(3), next.sources.get(1));
+		for (int i = 1; i < d.size(); i++) h.markWrongChain(d.get(i));
 		EthEndpointConfig.ReadPlan none = cfg.readPlan(h);
-		assertFalse("the fallback is never the only source", none.complete());
+		assertFalse("one source is never used alone", none.complete());
 		assertTrue(none.sources.isEmpty());
 	}
 
@@ -139,13 +150,15 @@ public class EthEndpointConfigTest {
 	public void twoEntriesOfOneOperatorAreNeverAPair() {
 		EthEndpointConfig cfg = EthEndpointConfig.defaults()
 				.withReadA("https://a.publicnode.com");
+		List<EthEndpoint> d = EthEndpointConfig.defaultReads();
 		EthEndpointConfig.ReadPlan plan =
 				cfg.readPlan(new EthEndpointConfig.Health());
 		assertTrue(plan.complete());
 		assertFalse(plan.sources.get(0).sameOperator(plan.sources.get(1)));
-		assertEquals(cfg.fallbackReadEndpoint(), plan.sources.get(1));
+		assertEquals(cfg.readAEndpoint(), plan.sources.get(0));
+		assertEquals(d.get(1), plan.sources.get(1));
 		EthEndpointConfig.Health h = new EthEndpointConfig.Health();
-		h.markUnreachable(cfg.fallbackReadEndpoint());
+		for (int i = 1; i < d.size(); i++) h.markWrongChain(d.get(i));
 		assertFalse(cfg.readPlan(h).complete());
 	}
 
@@ -161,8 +174,15 @@ public class EthEndpointConfigTest {
 		assertEquals(EthEndpoint.Source.OWN_NODE, plan.sources.get(0).source);
 		h.markUnreachable(plan.sources.get(0));
 		EthEndpointConfig.ReadPlan down = cfg.readPlan(h);
-		assertFalse(down.complete());
-		assertTrue(down.sources.isEmpty());
+		assertTrue("a resting own node is tried again, alone",
+				down.complete());
+		assertTrue(down.trustedAlone);
+		assertEquals(1, down.sources.size());
+		assertEquals(EthEndpoint.Source.OWN_NODE, down.sources.get(0).source);
+		h.markWrongChain(plan.sources.get(0));
+		EthEndpointConfig.ReadPlan wrong = cfg.readPlan(h);
+		assertFalse(wrong.complete());
+		assertTrue(wrong.sources.isEmpty());
 	}
 
 	@Test
@@ -278,13 +298,26 @@ public class EthEndpointConfigTest {
 				.withReadB("https://rpc.example.net");
 		EthEndpointConfig.Health h = new EthEndpointConfig.Health();
 		EthEndpointConfig.ReadPlan plan = cfg.readPlan(h);
+		List<EthEndpoint> d = EthEndpointConfig.defaultReads();
 		assertTrue(plan.complete());
 		assertEquals(cfg.readAEndpoint(), plan.sources.get(0));
-		assertEquals(cfg.fallbackReadEndpoint(), plan.sources.get(1));
-		h.markUnreachable(cfg.fallbackReadEndpoint());
+		assertEquals(d.get(0), plan.sources.get(1));
+		h.markUnreachable(d.get(0));
+		EthEndpointConfig.ReadPlan next = cfg.readPlan(h);
+		assertEquals(cfg.readAEndpoint(), next.sources.get(0));
+		assertEquals(d.get(1), next.sources.get(1));
+		h.markUnreachable(cfg.readAEndpoint());
+		EthEndpointConfig.ReadPlan other = cfg.readPlan(h);
+		assertEquals(cfg.readBEndpoint(), other.sources.get(0));
+		assertEquals(d.get(1), other.sources.get(1));
+		for (EthEndpoint e : d) h.markWrongChain(e);
 		assertFalse(cfg.readPlan(h).complete());
 		assertFalse(EthEndpointConfig.pairable(cfg.readAEndpoint(),
 				cfg.readBEndpoint()));
+		List<EthEndpoint> all = cfg.publicReadCandidates();
+		assertEquals(cfg.readAEndpoint(), all.get(0));
+		assertEquals(cfg.readBEndpoint(), all.get(1));
+		assertEquals(d, all.subList(2, all.size()));
 	}
 
 	@Test
@@ -294,7 +327,8 @@ public class EthEndpointConfigTest {
 		EthEndpointConfig.ReadPlan plan =
 				cfg.readPlan(new EthEndpointConfig.Health());
 		assertTrue(plan.complete());
-		assertEquals(cfg.readBEndpoint(), plan.sources.get(1));
+		assertEquals(EthEndpointConfig.defaultReads().get(0),
+				plan.sources.get(1));
 		assertEquals(EthEndpoint.Source.DEFAULT, plan.sources.get(1).source);
 	}
 
@@ -307,9 +341,12 @@ public class EthEndpointConfigTest {
 				.withSend("https://x.allnodes.com");
 		assertTrue(sameAsB.isValid());
 		assertFalse(sameAsB.readPlan(h).sendOperatorDistinct);
-		EthEndpointConfig sameAsA = EthEndpointConfig.defaults()
+		EthEndpointConfig sameAsSecond = EthEndpointConfig.defaults()
+				.withSend("https://x.nownodes.io");
+		assertFalse(sameAsSecond.readPlan(h).sendOperatorDistinct);
+		EthEndpointConfig sameAsAStandby = EthEndpointConfig.defaults()
 				.withSend("https://eth.drpc.org");
-		assertFalse(sameAsA.readPlan(h).sendOperatorDistinct);
+		assertTrue(sameAsAStandby.readPlan(h).sendOperatorDistinct);
 		assertFalse(EthEndpointConfig.blockedUntilConfirmed().readPlan(h)
 				.sendOperatorDistinct);
 	}
@@ -329,22 +366,25 @@ public class EthEndpointConfigTest {
 		node.chainId = 1;
 		assertEquals("wrong chain stays for the session",
 				EthEndpointConfig.Health.State.WRONG_CHAIN, h.check(net, e));
-		h.retryUnreachable();
 		assertFalse(h.usable(e));
 	}
 
 	@Test
-	public void unreachableIsRetriedOnRequest() {
+	public void anUnreachableSourceComesBackByItselfAfterItsRest() {
 		EthEndpoint e = ep("https://rpc.example.org");
 		EthNetFake.Node node = new EthNetFake.Node();
 		node.down = true;
 		EthNetFake net = new EthNetFake().on(e.url, node);
-		EthEndpointConfig.Health h = new EthEndpointConfig.Health();
+		AtomicLong clock = new AtomicLong(1_000_000);
+		EthEndpointConfig.Health h = new EthEndpointConfig.Health(clock::get);
 		assertEquals(EthEndpointConfig.Health.State.UNREACHABLE,
 				h.check(net, e));
 		assertFalse(h.usable(e));
-		h.retryUnreachable();
+		clock.addAndGet(29_999);
+		assertFalse(h.usable(e));
+		clock.addAndGet(1);
 		assertTrue(h.usable(e));
+		assertEquals(EthEndpointConfig.Health.State.UNCHECKED, h.state(e));
 		node.down = false;
 		assertEquals(EthEndpointConfig.Health.State.OK, h.check(net, e));
 		String t1 = net.calls.get(0).tag;

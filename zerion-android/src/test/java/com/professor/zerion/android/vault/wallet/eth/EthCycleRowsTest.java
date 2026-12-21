@@ -77,7 +77,8 @@ public class EthCycleRowsTest {
 	private final EthFixture.Vault vault = new EthFixture.Vault();
 	private final EthFakeStore store = new EthFakeStore();
 	private final BtcWalletSettings sectionSettings;
-	private final EthEndpointConfig cfg = EthEndpointConfig.defaults();
+	private final EthEndpointConfig cfg = EthEndpointConfig.defaults()
+			.withReadB("https://rpc.example.org");
 	private final EthBlockNode a = new EthBlockNode();
 	private final EthBlockNode b = new EthBlockNode();
 	private final EthBlockNode s = new EthBlockNode();
@@ -95,6 +96,7 @@ public class EthCycleRowsTest {
 	public EthCycleRowsTest() throws Exception {
 		sectionSettings = new BtcWalletSettings(
 				new WalletStore(new InMemoryVault().manager));
+		cfg.save(store);
 		manager = newManager();
 	}
 

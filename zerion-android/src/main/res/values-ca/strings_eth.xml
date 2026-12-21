@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Primer marca la casella sobre els enviaments en espera.</string>
 	<string name="eth_nodes_pill">Xarxa</string>
 	<string name="eth_nodes_title">Nodes d\'Ethereum</string>
-	<string name="eth_nodes_intro">El moneder llegeix de dues fonts i les compara. Els enviaments van a un tercer node. A tots s\'hi accedeix per Tor.</string>
 	<string name="eth_nodes_blocked">Els enviaments estan en pausa perquè un node ha canviat. Comprova els nodes de sota i toca Desa per confirmar-los.</string>
 	<string name="eth_nodes_read_a">Primera font de lectura</string>
 	<string name="eth_nodes_read_b">Segona font de lectura</string>

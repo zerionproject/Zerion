@@ -4,6 +4,7 @@ import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -17,6 +18,7 @@ public final class EthTogether {
 	public static final int MAX_QUESTIONS = 4;
 	static final int MAX_THREADS = 16;
 	private static final long IDLE_SECONDS = 30;
+	private static final int LATER_QUEUE = 8;
 
 	public interface Runner {
 		void run(List<Runnable> tasks);
@@ -26,8 +28,39 @@ public final class EthTogether {
 		for (Runnable r : tasks) r.run();
 	};
 
+	public interface Later {
+		void run(Runnable task);
+	}
+
+	public static final Later NOT_LATER = task -> {
+	};
+
 	private static final class Holder {
 		static final Runner THREADS = threads(MAX_THREADS);
+	}
+
+	private static final class LaterHolder {
+		static final Later ONE = oneLater();
+	}
+
+	public static Later later() {
+		return LaterHolder.ONE;
+	}
+
+	private static Later oneLater() {
+		ThreadPoolExecutor e = new ThreadPoolExecutor(0, 1, IDLE_SECONDS,
+				TimeUnit.SECONDS, new ArrayBlockingQueue<>(LATER_QUEUE),
+				r -> {
+					Thread t = new Thread(r, "EthStandby");
+					t.setDaemon(true);
+					return t;
+				}, new ThreadPoolExecutor.DiscardPolicy());
+		return task -> e.execute(() -> {
+			try {
+				task.run();
+			} catch (RuntimeException ignored) {
+			}
+		});
 	}
 
 	private EthTogether() {

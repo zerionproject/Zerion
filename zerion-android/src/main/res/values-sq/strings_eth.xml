@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Shëno më parë kutinë për dërgimet në pritje.</string>
 	<string name="eth_nodes_pill">Rrjeti</string>
 	<string name="eth_nodes_title">Nyjet Ethereum</string>
-	<string name="eth_nodes_intro">Portofoli lexon nga dy burime dhe i krahason. Dërgimet shkojnë te një nyje e tretë. Të gjitha arrihen përmes Tor.</string>
 	<string name="eth_nodes_blocked">Dërgimi është ndalur sepse një nyje ndryshoi. Kontrollo nyjet më poshtë dhe prek Ruaj për t\'i konfirmuar.</string>
 	<string name="eth_nodes_read_a">Burimi i parë i leximit</string>
 	<string name="eth_nodes_read_b">Burimi i dytë i leximit</string>

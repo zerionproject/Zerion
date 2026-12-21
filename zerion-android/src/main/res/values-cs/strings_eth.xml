@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Nejprve zaškrtněte políčko o čekajících odesláních.</string>
 	<string name="eth_nodes_pill">Síť</string>
 	<string name="eth_nodes_title">Uzly Ethereum</string>
-	<string name="eth_nodes_intro">Peněženka čte ze dvou zdrojů a porovnává je. Odeslání jdou na třetí uzel. Všechny jsou dostupné přes Tor.</string>
 	<string name="eth_nodes_blocked">Odesílání je pozastaveno, protože se změnil uzel. Zkontrolujte uzly níže a potvrďte je klepnutím na Uložit.</string>
 	<string name="eth_nodes_read_a">První zdroj pro čtení</string>
 	<string name="eth_nodes_read_b">Druhý zdroj pro čtení</string>

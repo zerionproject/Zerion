@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">စောင့်နေသော ပို့ခြင်းများဆိုင်ရာ အကွက်ကို ဦးစွာ အမှန်ခြစ်ပါ။</string>
 	<string name="eth_nodes_pill">ကွန်ရက်</string>
 	<string name="eth_nodes_title">Ethereum နိုဒ်များ</string>
-	<string name="eth_nodes_intro">ပိုက်ဆံအိတ်သည် ရင်းမြစ် နှစ်ခုမှ ဖတ်ပြီး ၎င်းတို့ကို နှိုင်းယှဉ်သည်။ ပို့ခြင်းများသည် တတိယ နိုဒ်တစ်ခုသို့ သွားသည်။ ၎င်းတို့အားလုံးကို Tor မှတစ်ဆင့် ဆက်သွယ်သည်။</string>
 	<string name="eth_nodes_blocked">နိုဒ်တစ်ခု ပြောင်းလဲသွားသောကြောင့် ပို့ခြင်းကို ခေတ္တ ရပ်ထားသည်။ အောက်ပါ နိုဒ်များကို စစ်ဆေးပြီး ၎င်းတို့ကို အတည်ပြုရန် သိမ်းမည် ကို နှိပ်ပါ။</string>
 	<string name="eth_nodes_read_a">ပထမ ဖတ်ရှုရေး ရင်းမြစ်</string>
 	<string name="eth_nodes_read_b">ဒုတိယ ဖတ်ရှုရေး ရင်းမြစ်</string>

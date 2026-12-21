@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Primeiro marca a caixa sobre os envíos en espera.</string>
 	<string name="eth_nodes_pill">Rede</string>
 	<string name="eth_nodes_title">Nodos de Ethereum</string>
-	<string name="eth_nodes_intro">A carteira le de dúas fontes e compáraas. Os envíos van a un terceiro nodo. A todos chégase a través de Tor.</string>
 	<string name="eth_nodes_blocked">Os envíos están en pausa porque un nodo cambiou. Revisa os nodos de abaixo e toca Gardar para confirmalos.</string>
 	<string name="eth_nodes_read_a">Primeira fonte de lectura</string>
 	<string name="eth_nodes_read_b">Segunda fonte de lectura</string>

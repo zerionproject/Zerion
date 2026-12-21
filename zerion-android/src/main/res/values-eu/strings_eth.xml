@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Markatu lehenik zain dauden bidalketen laukia.</string>
 	<string name="eth_nodes_pill">Sarea</string>
 	<string name="eth_nodes_title">Ethereum nodoak</string>
-	<string name="eth_nodes_intro">Diruzorroak bi iturritatik irakurtzen du eta alderatu egiten ditu. Bidalketak hirugarren nodo batera doaz. Denetara Tor bidez iristen da.</string>
 	<string name="eth_nodes_blocked">Bidalketak etenda daude nodo bat aldatu delako. Egiaztatu beheko nodoak eta sakatu Gorde berresteko.</string>
 	<string name="eth_nodes_read_a">Lehen irakurketa-iturria</string>
 	<string name="eth_nodes_read_b">Bigarren irakurketa-iturria</string>

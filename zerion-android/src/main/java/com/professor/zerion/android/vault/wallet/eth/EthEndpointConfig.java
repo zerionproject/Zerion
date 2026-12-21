@@ -6,10 +6,12 @@ import org.briarproject.nullsafety.NotNullByDefault;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.LongSupplier;
 
 import javax.annotation.Nullable;
 
@@ -17,17 +19,26 @@ import javax.annotation.Nullable;
 public final class EthEndpointConfig {
 
 	public static final String DEFAULT_READ_A =
-			"http://7ikxpzt676bjj3vvgdfafryn3qtyvhf4oscja3wzv6ga2nzo2z3ugoqd.onion";
-	public static final String DEFAULT_READ_B =
 			"https://ethereum-rpc.publicnode.com";
-	public static final String DEFAULT_FALLBACK_READ =
-			"https://rpc.mevblocker.io";
-	public static final String DEFAULT_SEND =
-			"http://protectfbnoqyfgo3t5ouw3c7odp55qqoxnfdd7u24nzz5pkbclbzzyd.onion";
+	public static final String DEFAULT_READ_B =
+			"https://public-eth.nownodes.io";
+	public static final String DEFAULT_ONION_READ =
+			"http://7ikxpzt676bjj3vvgdfafryn3qtyvhf4oscja3wzv6ga2nzo2z3ugoqd.onion";
+	public static final String DEFAULT_SEND = "https://rpc.flashbots.net/fast";
 
-	public static final int LOGS_RANGE_READ_A = 100;
-	public static final int LOGS_RANGE_READ_B = 2000;
-	public static final int LOGS_RANGE_FALLBACK = 2000;
+	public static final List<String> DEFAULT_READS =
+			Collections.unmodifiableList(Arrays.asList(DEFAULT_READ_A,
+					DEFAULT_READ_B, "https://ethereum-rpc.polkachu.com",
+					"https://ethereum-json-rpc.stakely.io",
+					"https://eth.blockrazor.xyz",
+					"https://eth.rpc.blxrbdn.com", DEFAULT_ONION_READ));
+	static final int[] DEFAULT_READ_RANGES = {2000, 2000, 2000, 1000, 25, 0,
+			100};
+	public static final List<String> DEFAULT_SENDS =
+			Collections.unmodifiableList(Arrays.asList(DEFAULT_SEND,
+					"https://rpc.mevblocker.io",
+					"https://eth.rpc.blxrbdn.com",
+					"https://ethereum-rpc.polkachu.com"));
 
 	static final String SETTINGS_ROOT = "eth";
 	static final String SETTINGS_KEY = "_nodes";
@@ -105,13 +116,43 @@ public final class EthEndpointConfig {
 		return !ownNode.isEmpty();
 	}
 
+	private static final class Parsed {
+
+		static final List<EthEndpoint> READS = reads();
+		static final List<EthEndpoint> SENDS = sends();
+
+		private static List<EthEndpoint> reads() {
+			List<EthEndpoint> out = new ArrayList<>();
+			for (int i = 0; i < DEFAULT_READS.size(); i++) {
+				out.add(EthEndpoint.parse(DEFAULT_READS.get(i),
+						EthEndpoint.Role.READ, EthEndpoint.Source.DEFAULT,
+						DEFAULT_READ_RANGES[i]));
+			}
+			return Collections.unmodifiableList(out);
+		}
+
+		private static List<EthEndpoint> sends() {
+			List<EthEndpoint> out = new ArrayList<>();
+			for (String url : DEFAULT_SENDS) {
+				out.add(EthEndpoint.parse(url, EthEndpoint.Role.SEND,
+						EthEndpoint.Source.DEFAULT, 0));
+			}
+			return Collections.unmodifiableList(out);
+		}
+	}
+
+	public static List<EthEndpoint> defaultReads() {
+		return Parsed.READS;
+	}
+
+	public static List<EthEndpoint> defaultSends() {
+		return Parsed.SENDS;
+	}
+
 	@Nullable
 	public EthEndpoint readAEndpoint() {
 		if (blocked) return null;
-		if (readA.isEmpty()) {
-			return EthEndpoint.parse(DEFAULT_READ_A, EthEndpoint.Role.READ,
-					EthEndpoint.Source.DEFAULT, LOGS_RANGE_READ_A);
-		}
+		if (readA.isEmpty()) return defaultReads().get(0);
 		return EthEndpoint.tryParse(readA, EthEndpoint.Role.READ,
 				EthEndpoint.Source.USER, EthEndpoint.LOGS_RANGE_UNKNOWN);
 	}
@@ -119,28 +160,29 @@ public final class EthEndpointConfig {
 	@Nullable
 	public EthEndpoint readBEndpoint() {
 		if (blocked) return null;
-		if (readB.isEmpty()) {
-			return EthEndpoint.parse(DEFAULT_READ_B, EthEndpoint.Role.READ,
-					EthEndpoint.Source.DEFAULT, LOGS_RANGE_READ_B);
-		}
+		if (readB.isEmpty()) return defaultReads().get(1);
 		return EthEndpoint.tryParse(readB, EthEndpoint.Role.READ,
 				EthEndpoint.Source.USER, EthEndpoint.LOGS_RANGE_UNKNOWN);
 	}
 
-	public EthEndpoint fallbackReadEndpoint() {
-		return EthEndpoint.parse(DEFAULT_FALLBACK_READ, EthEndpoint.Role.READ,
-				EthEndpoint.Source.DEFAULT, LOGS_RANGE_FALLBACK);
-	}
-
 	@Nullable
 	public EthEndpoint sendEndpoint() {
-		if (blocked) return null;
-		if (send.isEmpty()) {
-			return EthEndpoint.parse(DEFAULT_SEND, EthEndpoint.Role.SEND,
-					EthEndpoint.Source.DEFAULT, 0);
-		}
-		return EthEndpoint.tryParse(send, EthEndpoint.Role.SEND,
+		List<EthEndpoint> sends = sendCandidates();
+		return sends.isEmpty() ? null : sends.get(0);
+	}
+
+	public boolean ownSendNode() {
+		return !blocked && !send.isEmpty();
+	}
+
+	public List<EthEndpoint> sendCandidates() {
+		List<EthEndpoint> out = new ArrayList<>();
+		if (blocked) return out;
+		if (send.isEmpty()) return defaultSends();
+		EthEndpoint typed = EthEndpoint.tryParse(send, EthEndpoint.Role.SEND,
 				EthEndpoint.Source.USER, 0);
+		if (typed != null) out.add(typed);
+		return out;
 	}
 
 	@Nullable
@@ -152,46 +194,29 @@ public final class EthEndpointConfig {
 
 	public List<EthEndpoint> publicReadCandidates() {
 		List<EthEndpoint> out = new ArrayList<>();
-		EthEndpoint a = readAEndpoint();
-		EthEndpoint b = readBEndpoint();
-		if (a == null || b == null) return out;
-		out.add(a);
-		out.add(b);
-		EthEndpoint f = fallbackReadEndpoint();
-		if (!f.url.equals(a.url) && !f.url.equals(b.url)) out.add(f);
+		if (blocked) return out;
+		for (String typed : new String[] {readA, readB}) {
+			if (typed.isEmpty()) continue;
+			EthEndpoint e = EthEndpoint.tryParse(typed, EthEndpoint.Role.READ,
+					EthEndpoint.Source.USER, EthEndpoint.LOGS_RANGE_UNKNOWN);
+			if (e == null) return new ArrayList<>();
+			if (!holds(out, e)) out.add(e);
+		}
+		for (EthEndpoint d : defaultReads()) {
+			if (!holds(out, d)) out.add(d);
+		}
 		return out;
 	}
 
+	private static boolean holds(List<EthEndpoint> list, EthEndpoint e) {
+		for (EthEndpoint x : list) {
+			if (x.url.equals(e.url)) return true;
+		}
+		return false;
+	}
+
 	public ReadPlan readPlan(Health health) {
-		if (blocked) return ReadPlan.incomplete(false);
-		EthEndpoint sendEp = sendEndpoint();
-		if (hasOwnNode()) {
-			EthEndpoint own = ownNodeEndpoint();
-			if (own == null || !health.usable(own)) {
-				return ReadPlan.incomplete(true);
-			}
-			if (!ownCrossCheck) return ReadPlan.ownAlone(own, sendEp);
-			for (EthEndpoint c : publicReadCandidates()) {
-				if (health.usable(c) && pairable(own, c)) {
-					return ReadPlan.pair(own, c, true, sendEp);
-				}
-			}
-			return ReadPlan.incomplete(true);
-		}
-		List<EthEndpoint> candidates = publicReadCandidates();
-		List<EthEndpoint> usable = new ArrayList<>();
-		for (EthEndpoint c : candidates) {
-			if (health.usable(c)) usable.add(c);
-		}
-		for (int i = 0; i < usable.size(); i++) {
-			for (int j = i + 1; j < usable.size(); j++) {
-				if (pairable(usable.get(i), usable.get(j))) {
-					return ReadPlan.pair(usable.get(i), usable.get(j), false,
-							sendEp);
-				}
-			}
-		}
-		return ReadPlan.incomplete(false);
+		return EthSourcePool.plan(this, health);
 	}
 
 	public static boolean pairable(EthEndpoint a, EthEndpoint b) {
@@ -270,35 +295,31 @@ public final class EthEndpointConfig {
 		public final boolean sendOperatorDistinct;
 
 		private ReadPlan(List<EthEndpoint> sources, boolean ownNode,
-				boolean trustedAlone, @Nullable EthEndpoint send) {
+				boolean trustedAlone, List<EthEndpoint> sends) {
 			this.sources = Collections.unmodifiableList(sources);
 			this.ownNode = ownNode;
 			this.trustedAlone = trustedAlone;
-			boolean distinct = send != null && !sources.isEmpty();
-			if (send != null) {
-				for (EthEndpoint e : sources) {
-					if (e.sameOperator(send)) distinct = false;
-				}
-			}
-			this.sendOperatorDistinct = distinct;
+			this.sendOperatorDistinct = !sources.isEmpty()
+					&& !distinctSends(sends).isEmpty();
 		}
 
 		static ReadPlan incomplete(boolean ownNode) {
-			return new ReadPlan(new ArrayList<>(), ownNode, false, null);
+			return new ReadPlan(new ArrayList<>(), ownNode, false,
+					new ArrayList<>());
 		}
 
-		static ReadPlan ownAlone(EthEndpoint own, @Nullable EthEndpoint send) {
+		static ReadPlan ownAlone(EthEndpoint own, List<EthEndpoint> sends) {
 			List<EthEndpoint> l = new ArrayList<>();
 			l.add(own);
-			return new ReadPlan(l, true, true, send);
+			return new ReadPlan(l, true, true, sends);
 		}
 
 		static ReadPlan pair(EthEndpoint a, EthEndpoint b, boolean ownNode,
-				@Nullable EthEndpoint send) {
+				List<EthEndpoint> sends) {
 			List<EthEndpoint> l = new ArrayList<>();
 			l.add(a);
 			l.add(b);
-			return new ReadPlan(l, ownNode, false, send);
+			return new ReadPlan(l, ownNode, false, sends);
 		}
 
 		public boolean complete() {
@@ -310,6 +331,25 @@ public final class EthEndpointConfig {
 			for (EthEndpoint e : sources) min = Math.min(min, e.logsBlockRange);
 			return sources.isEmpty() ? 0 : min;
 		}
+
+		public List<EthEndpoint> distinctSends(List<EthEndpoint> sends) {
+			List<EthEndpoint> out = new ArrayList<>();
+			for (EthEndpoint send : sends) {
+				boolean distinct = true;
+				for (EthEndpoint e : sources) {
+					if (e.sameOperator(send)) distinct = false;
+				}
+				if (distinct) out.add(send);
+			}
+			return out;
+		}
+
+		public boolean holds(EthEndpoint e) {
+			for (EthEndpoint x : sources) {
+				if (x.id().equals(e.id())) return true;
+			}
+			return false;
+		}
 	}
 
 	@NotNullByDefault
@@ -317,42 +357,220 @@ public final class EthEndpointConfig {
 
 		public enum State { UNCHECKED, OK, UNREACHABLE, WRONG_CHAIN }
 
-		private final Map<String, State> states = new HashMap<>();
+		public static final long STANDBY_EVERY_MS = 300_000;
+		static final long[] REST_MS = {30_000, 60_000, 120_000, 300_000,
+				600_000};
+		static final long LIMITED_REST_MS = 60_000;
+		static final long CIRCUIT_EVERY_MS = 10_000;
+		private static final long NEVER = Long.MIN_VALUE / 2;
+
+		private static final class Entry {
+
+			private boolean verified;
+			private boolean wrongChain;
+			private int streak;
+			private long restUntil = NEVER;
+			private long failedAt = NEVER;
+			private long answeredAt = NEVER;
+			private long checkedAt = NEVER;
+		}
+
+		private static final class Circuit {
+
+			private long generation;
+			private long bumpedAt = NEVER;
+
+			Circuit(long generation) {
+				this.generation = generation;
+			}
+		}
+
+		private final LongSupplier clock;
+		private final long baseGeneration;
+		private final Map<String, Entry> entries = new HashMap<>();
+		private final Map<String, Circuit> circuits = new HashMap<>();
+		private List<String> inUse = Collections.emptyList();
+		private long inUseSince;
+		private long failures;
+		private volatile boolean retired;
+
+		public Health() {
+			this(() -> System.nanoTime() / 1_000_000L);
+		}
+
+		public Health(LongSupplier clock) {
+			this(clock, 0);
+		}
+
+		private Health(LongSupplier clock, long baseGeneration) {
+			this.clock = clock;
+			this.baseGeneration = baseGeneration;
+		}
+
+		public Health successor() {
+			return new Health(clock, EthTorIsolation.nextGeneration());
+		}
+
+		public void retire() {
+			retired = true;
+		}
+
+		public boolean retired() {
+			return retired;
+		}
+
+		public long now() {
+			return clock.getAsLong();
+		}
+
+		public LongSupplier clock() {
+			return clock;
+		}
+
+		private Entry entry(EthEndpoint e) {
+			Entry en = entries.get(e.id());
+			if (en == null) {
+				en = new Entry();
+				entries.put(e.id(), en);
+			}
+			return en;
+		}
 
 		public synchronized State state(EthEndpoint e) {
-			State s = states.get(e.id());
-			return s == null ? State.UNCHECKED : s;
+			Entry en = entries.get(e.id());
+			if (en == null) return State.UNCHECKED;
+			if (en.wrongChain) return State.WRONG_CHAIN;
+			if (en.restUntil > now()) return State.UNREACHABLE;
+			return en.verified ? State.OK : State.UNCHECKED;
 		}
 
 		public synchronized boolean usable(EthEndpoint e) {
-			State s = states.get(e.id());
-			return s != State.WRONG_CHAIN && s != State.UNREACHABLE;
+			Entry en = entries.get(e.id());
+			return en == null || (!en.wrongChain && en.restUntil <= now());
+		}
+
+		public synchronized boolean resting(EthEndpoint e) {
+			Entry en = entries.get(e.id());
+			return en != null && !en.wrongChain && en.restUntil > now();
+		}
+
+		public synchronized long restEndsAt(EthEndpoint e) {
+			Entry en = entries.get(e.id());
+			return en == null ? NEVER : en.restUntil;
+		}
+
+		public synchronized int failuresInARow(EthEndpoint e) {
+			Entry en = entries.get(e.id());
+			return en == null ? 0 : en.streak;
 		}
 
 		public synchronized void markOk(EthEndpoint e) {
-			if (states.get(e.id()) == State.WRONG_CHAIN) return;
-			states.put(e.id(), State.OK);
+			Entry en = entry(e);
+			if (en.wrongChain) return;
+			long now = now();
+			en.verified = true;
+			en.restUntil = NEVER;
+			en.answeredAt = now;
+			en.checkedAt = now;
 		}
 
-		public synchronized void markUnreachable(EthEndpoint e) {
-			if (states.get(e.id()) == State.WRONG_CHAIN) return;
-			states.put(e.id(), State.UNREACHABLE);
+		public synchronized void markAnswered(EthEndpoint e) {
+			Entry en = entries.get(e.id());
+			if (en == null || en.wrongChain) return;
+			en.streak = 0;
+			en.answeredAt = now();
+		}
+
+		public void markUnreachable(EthEndpoint e) {
+			failed(e, false, now());
+		}
+
+		public void markLimited(EthEndpoint e) {
+			failed(e, true, now());
+		}
+
+		public synchronized void failed(EthEndpoint e, boolean limited,
+				long startedAt) {
+			Entry en = entry(e);
+			if (en.wrongChain || startedAt < en.failedAt) return;
+			long now = now();
+			en.streak = Math.min(en.streak + 1, REST_MS.length);
+			long rest = REST_MS[en.streak - 1];
+			if (limited) rest = Math.max(rest, LIMITED_REST_MS);
+			en.restUntil = now + rest;
+			en.failedAt = now;
+			en.verified = false;
+			failures++;
+		}
+
+		public void note(EthEndpoint e, EthRpc.RpcException failure,
+				long startedAt, boolean anyFailure) {
+			if (failure.sourceFailed()) {
+				failed(e, failure.limited(), startedAt);
+			} else if (anyFailure && failure.kind
+					!= EthRpc.RpcException.Kind.TRANSPORT) {
+				failed(e, false, startedAt);
+			}
 		}
 
 		public synchronized void markWrongChain(EthEndpoint e) {
-			states.put(e.id(), State.WRONG_CHAIN);
+			entry(e).wrongChain = true;
 		}
 
-		public synchronized void retryUnreachable() {
-			List<String> retry = new ArrayList<>();
-			for (Map.Entry<String, State> en : states.entrySet()) {
-				if (en.getValue() == State.UNREACHABLE) retry.add(en.getKey());
+		public synchronized long failureCount() {
+			return failures;
+		}
+
+		public synchronized boolean answeredWithin(EthEndpoint e, long ms) {
+			Entry en = entries.get(e.id());
+			if (en == null || en.wrongChain || !en.verified) return false;
+			long now = now();
+			return en.restUntil <= now && en.answeredAt != NEVER
+					&& now - en.answeredAt <= ms;
+		}
+
+		public synchronized boolean claimCheck(EthEndpoint e) {
+			Entry en = entry(e);
+			long now = now();
+			if (recent(en.checkedAt, now)) return false;
+			if (en.verified && en.restUntil <= now
+					&& recent(en.answeredAt, now)) {
+				return false;
 			}
-			for (String k : retry) states.remove(k);
+			en.checkedAt = now;
+			return true;
+		}
+
+		private static boolean recent(long at, long now) {
+			return at != NEVER && now >= at && now - at < STANDBY_EVERY_MS;
+		}
+
+		public synchronized List<String> inUse() {
+			return inUse;
+		}
+
+		public synchronized long inUseSince() {
+			return inUseSince;
+		}
+
+		public synchronized void use(List<String> ids) {
+			if (inUse.equals(ids)) return;
+			inUse = Collections.unmodifiableList(new ArrayList<>(ids));
+			inUseSince = now();
 		}
 
 		public State check(EthRpc.Transport transport, EthEndpoint e) {
-			EthRpc rpc = new EthRpc(transport, e, EthTorIsolation.ephemeral());
+			return check(transport, e, Long.MAX_VALUE);
+		}
+
+		public State check(EthRpc.Transport transport, EthEndpoint e,
+				long deadline) {
+			long started = now();
+			synchronized (this) {
+				entry(e).checkedAt = started;
+			}
+			EthRpc rpc = new EthRpc(transport, e, EthTorIsolation.ephemeral())
+					.once().until(clock, deadline);
 			try {
 				long chain = rpc.chainId();
 				if (chain != EthTx.MAINNET_CHAIN_ID) {
@@ -361,9 +579,44 @@ public final class EthEndpointConfig {
 					markOk(e);
 				}
 			} catch (EthRpc.RpcException ex) {
-				markUnreachable(e);
+				note(e, ex, started, true);
 			}
 			return state(e);
+		}
+
+		public EthRpc.Lane lane(String walletId, String purpose,
+				EthEndpoint e) {
+			String key = purpose + "\n" + walletId + "\n" + e.id();
+			return new EthRpc.Lane() {
+				@Override
+				public String tag() {
+					long generation;
+					synchronized (Health.this) {
+						Circuit c = circuits.get(key);
+						generation = c == null ? baseGeneration : c.generation;
+					}
+					return EthTorIsolation.tag(walletId, purpose, e.id(),
+							generation);
+				}
+
+				@Override
+				public void stalled() {
+					synchronized (Health.this) {
+						Circuit c = circuits.get(key);
+						if (c == null) {
+							c = new Circuit(baseGeneration);
+							circuits.put(key, c);
+						}
+						long now = now();
+						if (c.bumpedAt != NEVER && now >= c.bumpedAt
+								&& now - c.bumpedAt < CIRCUIT_EVERY_MS) {
+							return;
+						}
+						c.generation = EthTorIsolation.nextGeneration();
+						c.bumpedAt = now;
+					}
+				}
+			};
 		}
 	}
 }

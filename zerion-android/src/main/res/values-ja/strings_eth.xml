@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">先に、待機中の送金についてのチェックボックスをオンにしてください。</string>
 	<string name="eth_nodes_pill">ネットワーク</string>
 	<string name="eth_nodes_title">Ethereum ノード</string>
-	<string name="eth_nodes_intro">ウォレットは 2 つの情報源から読み取り、内容を照合します。送金は 3 つ目のノードに送られます。すべて Tor 経由で接続します。</string>
 	<string name="eth_nodes_blocked">ノードが変わったため、送金を一時停止しています。下のノードを確認し、「保存」をタップして確定してください。</string>
 	<string name="eth_nodes_read_a">読み取り用の情報源 1</string>
 	<string name="eth_nodes_read_b">読み取り用の情報源 2</string>

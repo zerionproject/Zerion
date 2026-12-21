@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Прво штиклирај го полето за испраќањата што чекаат.</string>
 	<string name="eth_nodes_pill">Мрежа</string>
 	<string name="eth_nodes_title">Ethereum јазли</string>
-	<string name="eth_nodes_intro">Паричникот чита од два извора и ги споредува. Испраќањата одат до трет јазол. До сите се стигнува преку Tor.</string>
 	<string name="eth_nodes_blocked">Испраќањето е паузирано затоа што се промени јазол. Провери ги јазлите подолу и допри Зачувај за да ги потврдиш.</string>
 	<string name="eth_nodes_read_a">Прв извор за читање</string>
 	<string name="eth_nodes_read_b">Втор извор за читање</string>

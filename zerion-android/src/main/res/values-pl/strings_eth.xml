@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Najpierw zaznacz pole dotyczące czekających wysłań.</string>
 	<string name="eth_nodes_pill">Sieć</string>
 	<string name="eth_nodes_title">Węzły Ethereum</string>
-	<string name="eth_nodes_intro">Portfel odczytuje dane z dwóch źródeł i je porównuje. Wysłania idą przez trzeci węzeł. Wszystkie są osiągane przez Tor.</string>
 	<string name="eth_nodes_blocked">Wysyłanie jest wstrzymane, ponieważ węzeł się zmienił. Sprawdź węzły poniżej i dotknij Zapisz, aby je potwierdzić.</string>
 	<string name="eth_nodes_read_a">Pierwsze źródło odczytu</string>
 	<string name="eth_nodes_read_b">Drugie źródło odczytu</string>

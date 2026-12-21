@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Tandakan kotak tentang penghantaran yang menunggu dahulu.</string>
 	<string name="eth_nodes_pill">Rangkaian</string>
 	<string name="eth_nodes_title">Nod Ethereum</string>
-	<string name="eth_nodes_intro">Dompet membaca daripada dua sumber dan membandingkannya. Penghantaran pergi ke nod ketiga. Semuanya dicapai melalui Tor.</string>
 	<string name="eth_nodes_blocked">Penghantaran dijeda kerana satu nod berubah. Semak nod di bawah dan ketik Simpan untuk mengesahkannya.</string>
 	<string name="eth_nodes_read_a">Sumber bacaan pertama</string>
 	<string name="eth_nodes_read_b">Sumber bacaan kedua</string>

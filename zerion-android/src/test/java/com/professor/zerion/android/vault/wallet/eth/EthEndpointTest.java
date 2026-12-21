@@ -2,6 +2,8 @@ package com.professor.zerion.android.vault.wallet.eth;
 
 import org.junit.Test;
 
+import java.util.List;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -35,14 +37,51 @@ public class EthEndpointTest {
 		assertNotNull(a);
 		assertNotNull(b);
 		assertNotNull(s);
-		assertTrue(a.onion);
+		assertFalse(a.onion);
 		assertFalse(b.onion);
-		assertTrue(s.onion);
-		assertEquals(100, a.logsBlockRange);
+		assertFalse(s.onion);
+		assertEquals(2000, a.logsBlockRange);
 		assertEquals(2000, b.logsBlockRange);
 		assertFalse(s.allowsLogs());
 		assertEquals(EthEndpoint.Role.SEND, s.role);
-		assertFalse(d.fallbackReadEndpoint().onion);
+		assertFalse(EthEndpointConfig.defaultReads().get(2).onion);
+	}
+
+	@Test
+	public void theBuiltInListsKeepTheirOrderAndLogRanges() {
+		String[] reads = {"https://ethereum-rpc.publicnode.com/",
+				"https://public-eth.nownodes.io/",
+				"https://ethereum-rpc.polkachu.com/",
+				"https://ethereum-json-rpc.stakely.io/",
+				"https://eth.blockrazor.xyz/",
+				"https://eth.rpc.blxrbdn.com/",
+				EthEndpointConfig.DEFAULT_ONION_READ + "/"};
+		int[] ranges = {2000, 2000, 2000, 1000, 25, 0, 100};
+		List<EthEndpoint> r = EthEndpointConfig.defaultReads();
+		assertEquals(reads.length, r.size());
+		for (int i = 0; i < reads.length; i++) {
+			assertEquals(reads[i], r.get(i).url);
+			assertEquals(ranges[i], r.get(i).logsBlockRange);
+			assertEquals(EthEndpoint.Role.READ, r.get(i).role);
+			assertEquals(EthEndpoint.Source.DEFAULT, r.get(i).source);
+		}
+		assertTrue(r.get(6).onion);
+		assertFalse(r.get(5).allowsLogs());
+		String[] sends = {"https://rpc.flashbots.net/fast",
+				"https://rpc.mevblocker.io/", "https://eth.rpc.blxrbdn.com/",
+				"https://ethereum-rpc.polkachu.com/"};
+		List<EthEndpoint> s = EthEndpointConfig.defaultSends();
+		assertEquals(sends.length, s.size());
+		for (int i = 0; i < sends.length; i++) {
+			assertEquals(sends[i], s.get(i).url);
+			assertEquals(EthEndpoint.Role.SEND, s.get(i).role);
+			assertFalse(s.get(i).onion);
+		}
+		for (int i = 0; i < r.size(); i++) {
+			for (int j = i + 1; j < r.size(); j++) {
+				assertFalse(r.get(i).sameOperator(r.get(j)));
+			}
+		}
 	}
 
 	@Test
@@ -135,13 +174,24 @@ public class EthEndpointTest {
 	@Test
 	public void defaultsCarryTheirPinnedOperators() {
 		EthEndpointConfig d = EthEndpointConfig.defaults();
-		assertEquals(EthEndpoint.OPERATOR_DRPC, d.readAEndpoint().operator());
 		assertEquals(EthEndpoint.OPERATOR_PUBLICNODE,
-				d.readBEndpoint().operator());
-		assertEquals(EthEndpoint.OPERATOR_MEVBLOCKER,
-				d.fallbackReadEndpoint().operator());
+				d.readAEndpoint().operator());
+		assertEquals(EthEndpoint.OPERATOR_DRPC,
+				EthEndpointConfig.defaultReads().get(6).operator());
+		assertEquals(EthEndpoint.OPERATOR_BLOXROUTE,
+				EthEndpointConfig.defaultReads().get(5).operator());
 		assertEquals(EthEndpoint.OPERATOR_FLASHBOTS,
 				d.sendEndpoint().operator());
+		assertEquals(EthEndpoint.OPERATOR_MEVBLOCKER,
+				EthEndpointConfig.defaultSends().get(1).operator());
+		assertTrue(EthEndpointConfig.defaultSends().get(2).sameOperator(
+				EthEndpointConfig.defaultReads().get(5)));
+		assertTrue(EthEndpointConfig.defaultSends().get(3).sameOperator(
+				EthEndpointConfig.defaultReads().get(2)));
+		EthEndpoint other = user("https://rpc.bloxroute.com");
+		assertNotNull(other);
+		assertTrue(other.sameOperator(
+				EthEndpointConfig.defaultReads().get(5)));
 	}
 
 	@Test
@@ -153,8 +203,9 @@ public class EthEndpointTest {
 		assertNotNull(drpc);
 		assertNotNull(allnodes);
 		assertNotNull(fb);
-		assertTrue(drpc.sameOperator(d.readAEndpoint()));
-		assertTrue(allnodes.sameOperator(d.readBEndpoint()));
+		assertTrue(drpc.sameOperator(
+				EthEndpointConfig.defaultReads().get(6)));
+		assertTrue(allnodes.sameOperator(d.readAEndpoint()));
 		assertTrue(fb.sameOperator(d.sendEndpoint()));
 		assertEquals("allnodes.com", allnodes.registrableDomain());
 		assertTrue(drpc.userEntered());

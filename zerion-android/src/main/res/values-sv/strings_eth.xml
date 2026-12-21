@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Markera först rutan om de väntande sändningarna.</string>
 	<string name="eth_nodes_pill">Nätverk</string>
 	<string name="eth_nodes_title">Ethereum-noder</string>
-	<string name="eth_nodes_intro">Plånboken läser från två källor och jämför dem. Sändningar går till en tredje nod. Alla nås via Tor.</string>
 	<string name="eth_nodes_blocked">Sändning är pausad eftersom en nod har ändrats. Kontrollera noderna nedan och tryck på Spara för att bekräfta dem.</string>
 	<string name="eth_nodes_read_a">Första läskällan</string>
 	<string name="eth_nodes_read_b">Andra läskällan</string>

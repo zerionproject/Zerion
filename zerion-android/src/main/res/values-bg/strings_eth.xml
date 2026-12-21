@@ -155,7 +155,6 @@
 	<string name="eth_delete_pending_needed">Първо отметни полето за чакащите изпращания.</string>
 	<string name="eth_nodes_pill">Мрежа</string>
 	<string name="eth_nodes_title">Ethereum възли</string>
-	<string name="eth_nodes_intro">Портфейлът чете от два източника и ги сравнява. Изпращанията отиват към трети възел. До всички се стига през Tor.</string>
 	<string name="eth_nodes_blocked">Изпращането е на пауза, защото възел се е променил. Провери възлите по-долу и докосни Запази, за да ги потвърдиш.</string>
 	<string name="eth_nodes_read_a">Първи източник за четене</string>
 	<string name="eth_nodes_read_b">Втори източник за четене</string>

@@ -18,6 +18,12 @@ import javax.annotation.Nullable;
 public final class EthNetworkSource implements EthChainSource {
 
 	static final int PLAN_ATTEMPTS = 3;
+	static final int MAX_REPLANS = 2;
+	static final long SMALL_BUDGET_MS = 25_000;
+	static final long LARGE_BUDGET_MS = 60_000;
+	static final long SEND_BUDGET_MS = 60_000;
+	static final long SEND_CHECK_FRESH_MS = 120_000;
+	static final long STANDBY_LOOK_MS = 30_000;
 	private static final int MAX_BLOCK_BITS = 62;
 
 	public interface HttpGet {
@@ -29,10 +35,39 @@ public final class EthNetworkSource implements EthChainSource {
 
 		final EthCrossCheck check;
 		final EthEndpointConfig.ReadPlan plan;
+		final EthEndpointConfig.Health health;
 
-		Ready(EthCrossCheck check, EthEndpointConfig.ReadPlan plan) {
+		Ready(EthCrossCheck check, EthEndpointConfig.ReadPlan plan,
+				EthEndpointConfig.Health health) {
 			this.check = check;
 			this.plan = plan;
+			this.health = health;
+		}
+	}
+
+	private interface Attempt<T> {
+		@Nullable
+		T ask(Ready r, EthCrossCheck check) throws EthSourceException;
+	}
+
+	private static final class Found {
+
+		@Nullable
+		final Receipt receipt;
+
+		Found(@Nullable Receipt receipt) {
+			this.receipt = receipt;
+		}
+	}
+
+	private static final class Chunk {
+
+		final long to;
+		final List<EthRpc.Log> logs;
+
+		Chunk(long to, List<EthRpc.Log> logs) {
+			this.to = to;
+			this.logs = logs;
 		}
 	}
 
@@ -43,12 +78,17 @@ public final class EthNetworkSource implements EthChainSource {
 	private final EthRpc.SendTransport sends;
 	private final EthFeeGuard feeGuard;
 	private final EthTogether.Runner runner;
+	private final EthTogether.Later later;
+	private final Supplier<List<EthEndpoint>> keptApart;
 	@Nullable
 	private EthCrossCheck cached;
 	@Nullable
 	private EthEndpointConfig.Health cachedHealth;
 	private List<String> cachedIds = Collections.emptyList();
 	private boolean cachedTrusted;
+	@Nullable
+	private EthEndpointConfig.Health lookedFor;
+	private long lookedAt;
 
 	public EthNetworkSource(String walletId,
 			Supplier<EthEndpointConfig> config,
@@ -64,6 +104,17 @@ public final class EthNetworkSource implements EthChainSource {
 			Supplier<EthEndpointConfig.Health> health,
 			EthRpc.Transport reads, EthRpc.SendTransport sends,
 			EthFeeGuard feeGuard, EthTogether.Runner runner) {
+		this(walletId, config, health, reads, sends, feeGuard, runner,
+				EthTogether.NOT_LATER, Collections::emptyList);
+	}
+
+	public EthNetworkSource(String walletId,
+			Supplier<EthEndpointConfig> config,
+			Supplier<EthEndpointConfig.Health> health,
+			EthRpc.Transport reads, EthRpc.SendTransport sends,
+			EthFeeGuard feeGuard, EthTogether.Runner runner,
+			EthTogether.Later later,
+			Supplier<List<EthEndpoint>> keptApart) {
 		if (walletId.isEmpty()) throw new IllegalArgumentException("wallet");
 		this.walletId = walletId;
 		this.config = config;
@@ -72,6 +123,8 @@ public final class EthNetworkSource implements EthChainSource {
 		this.sends = sends;
 		this.feeGuard = feeGuard;
 		this.runner = runner;
+		this.later = later;
+		this.keptApart = keptApart;
 	}
 
 	public static HttpGet torGet(IntSupplier socksPort) {
@@ -84,71 +137,101 @@ public final class EthNetworkSource implements EthChainSource {
 				: null;
 	}
 
-	public void retryUnreachable() {
-		health.get().retryUnreachable();
-	}
-
 	@Override
 	public BigInteger chainId() throws EthSourceException {
-		ready();
+		ready(health.get().now() + SMALL_BUDGET_MS);
 		return BigInteger.valueOf(EthTx.MAINNET_CHAIN_ID);
 	}
 
 	@Override
 	public BigInteger head() throws EthSourceException {
-		return BigInteger.valueOf(agreedLow(ready()));
+		return failover(SMALL_BUDGET_MS, (r, c) -> {
+			EthCrossCheck.Head h = pick(c.heads());
+			return h == null ? null : BigInteger.valueOf(h.low);
+		});
 	}
 
 	@Override
 	public BigInteger finalizedBlock() throws EthSourceException {
-		Long low = value(ready().check.finalizedBlock());
-		return BigInteger.valueOf(low);
+		return failover(SMALL_BUDGET_MS, (r, c) -> {
+			Long low = pick(c.finalizedBlock());
+			return low == null ? null : BigInteger.valueOf(low);
+		});
 	}
 
 	@Override
 	public BigInteger balance(EthAddress owner, BigInteger block)
 			throws EthSourceException {
 		long at = block(block);
-		return value(ready().check.balance(owner, at));
+		return failover(SMALL_BUDGET_MS, (r, c) -> pick(c.balance(owner, at)));
 	}
 
 	@Override
 	public byte[] call(EthAddress to, byte[] data, @Nullable BigInteger block)
 			throws EthSourceException {
-		Ready r = ready();
-		long at = block == null ? agreedLow(r) : block(block);
-		return value(r.check.call(null, to, data, EthRpc.Block.number(at)))
-				.clone();
+		Long fixed = block == null ? null : block(block);
+		return failover(SMALL_BUDGET_MS, (r, c) -> {
+			Long at = fixed != null ? fixed : low(c);
+			if (at == null) return null;
+			byte[] v = pick(c.call(null, to, data, EthRpc.Block.number(at)));
+			return v == null ? null : v.clone();
+		});
 	}
 
 	@Override
 	public byte[] code(EthAddress address) throws EthSourceException {
-		Ready r = ready();
-		long at = agreedLow(r);
-		return value(r.check.code(address, EthRpc.Block.number(at))).clone();
+		return failover(SMALL_BUDGET_MS, (r, c) -> {
+			Long at = low(c);
+			if (at == null) return null;
+			byte[] v = pick(c.code(address, EthRpc.Block.number(at)));
+			return v == null ? null : v.clone();
+		});
 	}
 
 	@Override
 	public List<Answer> readAll(List<Query> queries) {
 		int n = queries.size();
 		AtomicReferenceArray<Answer> got = new AtomicReferenceArray<>(n);
-		Ready r;
-		try {
-			r = ready();
-		} catch (EthSourceException e) {
-			List<Answer> out = new ArrayList<>();
-			for (int i = 0; i < n; i++) out.add(Answer.failed(e));
-			return out;
-		}
-		for (int from = 0; from < n; from += EthTogether.MAX_QUESTIONS) {
-			int to = Math.min(n, from + EthTogether.MAX_QUESTIONS);
-			List<Runnable> tasks = new ArrayList<>();
-			for (int i = from; i < to; i++) {
-				int at = i;
-				Query q = queries.get(i);
-				tasks.add(() -> got.set(at, answer(r, q)));
+		List<Integer> open = new ArrayList<>();
+		for (int i = 0; i < n; i++) open.add(i);
+		long deadline = health.get().now() + SMALL_BUDGET_MS;
+		for (int replans = 0; !open.isEmpty(); replans++) {
+			Ready r;
+			try {
+				r = ready(deadline);
+			} catch (EthSourceException e) {
+				for (int i : open) got.set(i, Answer.failed(e));
+				break;
 			}
-			runner.run(tasks);
+			long before = r.health.failureCount();
+			EthCrossCheck check = r.check.within(deadline);
+			for (int from = 0; from < open.size();
+					from += EthTogether.MAX_QUESTIONS) {
+				int to = Math.min(open.size(),
+						from + EthTogether.MAX_QUESTIONS);
+				List<Runnable> tasks = new ArrayList<>();
+				for (int i = from; i < to; i++) {
+					int at = open.get(i);
+					Query q = queries.get(at);
+					tasks.add(() -> got.set(at, answer(check, q)));
+				}
+				runner.run(tasks);
+			}
+			List<Integer> again = new ArrayList<>();
+			for (int i : open) {
+				Answer a = got.get(i);
+				EthSourceException f = a == null ? null : a.failure();
+				if (a == null || (f != null && f.reason()
+						== EthSourceException.Reason.UNREACHABLE)) {
+					again.add(i);
+				}
+			}
+			if (replans >= MAX_REPLANS
+					|| r.health.failureCount() == before
+					|| r.health.now() >= deadline) {
+				break;
+			}
+			open = again;
 		}
 		List<Answer> out = new ArrayList<>();
 		for (int i = 0; i < n; i++) {
@@ -159,14 +242,14 @@ public final class EthNetworkSource implements EthChainSource {
 		return out;
 	}
 
-	private static Answer answer(Ready r, Query q) {
+	private static Answer answer(EthCrossCheck check, Query q) {
 		try {
 			long at = block(q.block);
 			switch (q.kind) {
 				case BALANCE:
-					return Answer.number(value(r.check.balance(q.target, at)));
+					return Answer.number(value(check.balance(q.target, at)));
 				case CALL:
-					EthCrossCheck.Outcome<byte[]> called = r.check.call(null,
+					EthCrossCheck.Outcome<byte[]> called = check.call(null,
 							q.target, q.data(), EthRpc.Block.number(at));
 					if (called.status == EthCrossCheck.Status.REVERTED) {
 						return Answer.failed(fail(
@@ -174,7 +257,7 @@ public final class EthNetworkSource implements EthChainSource {
 					}
 					return Answer.bytes(value(called));
 				default:
-					return Answer.bytes(value(r.check.code(q.target,
+					return Answer.bytes(value(check.code(q.target,
 							EthRpc.Block.number(at))));
 			}
 		} catch (EthSourceException e) {
@@ -188,8 +271,8 @@ public final class EthNetworkSource implements EthChainSource {
 	public Nonces nonces(EthAddress owner, int unconsumedOwn)
 			throws EthSourceException {
 		if (unconsumedOwn < 0) throw fail(EthSourceException.Reason.MALFORMED);
-		EthNonce.Reading reading = value(ready().check.nonces(owner,
-				unconsumedOwn));
+		EthNonce.Reading reading = failover(SMALL_BUDGET_MS,
+				(r, c) -> pick(c.nonces(owner, unconsumedOwn)));
 		try {
 			return new Nonces(reading.highestPending(), reading.lowestLatest(),
 					reading.highestLatest());
@@ -200,67 +283,80 @@ public final class EthNetworkSource implements EthChainSource {
 
 	@Override
 	public Fees fees() throws EthSourceException {
-		Ready r = ready();
-		long low = agreedLow(r);
-		EthCrossCheck.Outcome<EthRpc.FeeHistory> histories =
-				r.check.feeHistories(low);
-		if (histories.status != EthCrossCheck.Status.AGREED
-				&& histories.status != EthCrossCheck.Status.DISAGREE) {
-			throw failFor(histories.status);
-		}
-		EthFeeGuard.Estimate e = feeGuard.estimate(histories.perSource,
-				r.check.trustedAlone());
-		if (e == null) throw fail(EthSourceException.Reason.DISAGREE);
-		try {
-			return new Fees(e.baseFee, e.tipNormal, e.tipFast, e.disagree);
-		} catch (IllegalArgumentException ex) {
-			throw fail(EthSourceException.Reason.MALFORMED);
-		}
+		return failover(SMALL_BUDGET_MS, (r, c) -> {
+			Long low = low(c);
+			if (low == null) return null;
+			EthCrossCheck.Outcome<EthRpc.FeeHistory> histories =
+					c.feeHistories(low);
+			if (histories.status == EthCrossCheck.Status.UNAVAILABLE) {
+				return null;
+			}
+			if (histories.status != EthCrossCheck.Status.AGREED
+					&& histories.status != EthCrossCheck.Status.DISAGREE) {
+				throw failFor(histories.status);
+			}
+			EthFeeGuard.Estimate e = feeGuard.estimate(histories.perSource,
+					c.trustedAlone());
+			if (e == null) throw fail(EthSourceException.Reason.DISAGREE);
+			try {
+				return new Fees(e.baseFee, e.tipNormal, e.tipFast, e.disagree);
+			} catch (IllegalArgumentException ex) {
+				throw fail(EthSourceException.Reason.MALFORMED);
+			}
+		});
 	}
 
 	@Override
 	public BigInteger simulate(EthAddress from, EthAddress to,
 			BigInteger value, byte[] data) throws EthSourceException {
-		EthCrossCheck.Simulation s = ready().check.simulate(from, to, value,
-				data);
-		switch (s.status) {
-			case OK:
-				if (s.estimates.isEmpty()) {
-					throw fail(EthSourceException.Reason.MALFORMED);
-				}
-				return Collections.max(s.estimates);
-			case WOULD_FAIL:
-				throw fail(EthSourceException.Reason.REVERTED);
-			case DISAGREE:
-				throw fail(EthSourceException.Reason.DISAGREE);
-			default:
-				throw fail(EthSourceException.Reason.UNREACHABLE);
-		}
+		return failover(SMALL_BUDGET_MS, (r, c) -> {
+			EthCrossCheck.Simulation s = c.simulate(from, to, value, data);
+			switch (s.status) {
+				case OK:
+					if (s.estimates.isEmpty()) {
+						throw fail(EthSourceException.Reason.MALFORMED);
+					}
+					return Collections.max(s.estimates);
+				case WOULD_FAIL:
+					throw fail(EthSourceException.Reason.REVERTED);
+				case DISAGREE:
+					throw fail(EthSourceException.Reason.DISAGREE);
+				default:
+					return null;
+			}
+		});
 	}
 
 	@Nullable
 	@Override
 	public Receipt receipt(byte[] txHash) throws EthSourceException {
-		EthCrossCheck.Outcome<EthRpc.Receipt> o = ready().check.receipt(txHash);
-		if (o.status != EthCrossCheck.Status.AGREED) throw failFor(o.status);
-		EthRpc.Receipt r = o.value;
-		if (r == null) return null;
-		List<Log> logs = new ArrayList<>();
-		for (EthRpc.Log l : r.logs) logs.add(log(l));
-		try {
-			return new Receipt(r.transactionHash, r.success ? 1 : 0,
-					BigInteger.valueOf(r.blockNumber), r.blockHash, r.gasUsed,
-					r.effectiveGasPrice, logs);
-		} catch (IllegalArgumentException e) {
-			throw fail(EthSourceException.Reason.MALFORMED);
-		}
+		return failover(SMALL_BUDGET_MS, (r, c) -> {
+			EthCrossCheck.Outcome<EthRpc.Receipt> o = c.receipt(txHash);
+			if (o.status == EthCrossCheck.Status.UNAVAILABLE) return null;
+			if (o.status != EthCrossCheck.Status.AGREED) {
+				throw failFor(o.status);
+			}
+			EthRpc.Receipt found = o.value;
+			if (found == null) return new Found(null);
+			List<Log> logs = new ArrayList<>();
+			for (EthRpc.Log l : found.logs) logs.add(log(l));
+			try {
+				return new Found(new Receipt(found.transactionHash,
+						found.success ? 1 : 0,
+						BigInteger.valueOf(found.blockNumber), found.blockHash,
+						found.gasUsed, found.effectiveGasPrice, logs));
+			} catch (IllegalArgumentException e) {
+				throw fail(EthSourceException.Reason.MALFORMED);
+			}
+		}).receipt;
 	}
 
 	@Override
 	public BlockMoves blockMoves(EthAddress owner, BigInteger block,
 			BigInteger floor) throws EthSourceException {
-		EthCrossCheck.BlockMoves m = value(ready().check.blockMoves(owner,
-				block(block), floor));
+		long at = block(block);
+		EthCrossCheck.BlockMoves m = failover(LARGE_BUDGET_MS,
+				(r, c) -> pick(c.blockMoves(owner, at, floor)));
 		try {
 			List<Received> received = new ArrayList<>();
 			for (EthCrossCheck.Incoming i : m.received) {
@@ -275,7 +371,9 @@ public final class EthNetworkSource implements EthChainSource {
 
 	@Override
 	public long blockTime(BigInteger block) throws EthSourceException {
-		Long seconds = value(ready().check.blockTime(block(block)));
+		long at = block(block);
+		Long seconds = failover(SMALL_BUDGET_MS,
+				(r, c) -> pick(c.blockTime(at)));
 		if (seconds <= 0) throw fail(EthSourceException.Reason.MALFORMED);
 		return seconds;
 	}
@@ -291,85 +389,136 @@ public final class EthNetworkSource implements EthChainSource {
 			@Nullable EthAddress from, @Nullable EthAddress to,
 			BigInteger fromBlock, BigInteger toBlock)
 			throws EthSourceException {
-		Ready r = ready();
+		ready(health.get().now() + SMALL_BUDGET_MS);
 		long start = block(fromBlock);
 		long end = block(toBlock);
 		if (end < start) throw fail(EthSourceException.Reason.MALFORMED);
 		if (contracts.isEmpty()) return new ArrayList<>();
-		int chunk = r.plan.logsChunk();
-		if (chunk < 1) throw fail(EthSourceException.Reason.UNREACHABLE);
 		List<byte[]> topics = new ArrayList<>();
 		topics.add(EthTokens.transferTopic());
 		topics.add(from == null ? null : Abi.addressWord(from));
 		topics.add(to == null ? null : Abi.addressWord(to));
 		List<Log> out = new ArrayList<>();
-		for (long a = start; a <= end; a += chunk) {
-			long b = Math.min(end, a + chunk - 1);
-			EthRpc.LogFilter filter;
-			try {
-				filter = new EthRpc.LogFilter(a, b, contracts, topics);
-			} catch (IllegalArgumentException e) {
-				throw fail(EthSourceException.Reason.MALFORMED);
-			}
-			for (EthRpc.Log l : value(r.check.logs(filter))) {
+		long a = start;
+		while (a <= end) {
+			long first = a;
+			Chunk got = failover(LARGE_BUDGET_MS, (r, c) -> {
+				int chunk = r.plan.logsChunk();
+				if (chunk < 1) throw fail(EthSourceException.Reason.UNREACHABLE);
+				long last = Math.min(end, first + chunk - 1);
+				EthRpc.LogFilter filter;
+				try {
+					filter = new EthRpc.LogFilter(first, last, contracts,
+							topics);
+				} catch (IllegalArgumentException e) {
+					throw fail(EthSourceException.Reason.MALFORMED);
+				}
+				List<EthRpc.Log> logs = pick(c.logs(filter));
+				return logs == null ? null : new Chunk(last, logs);
+			});
+			for (EthRpc.Log l : got.logs) {
 				if (l.removed) throw fail(EthSourceException.Reason.MALFORMED);
 				out.add(log(l));
 			}
+			a = got.to + 1;
 		}
 		return out;
 	}
 
+	private List<EthEndpoint> sendNodes(EthEndpointConfig cfg,
+			EthEndpointConfig.Health h) {
+		List<EthEndpoint> apart;
+		try {
+			apart = keptApart.get();
+		} catch (RuntimeException e) {
+			return new ArrayList<>();
+		}
+		return EthSourcePool.sendOrder(EthSourcePool.eligibleSends(cfg, h,
+				apart), h);
+	}
+
 	@Nullable
 	public EthEndpoint sendEndpoint() {
-		return config.get().sendEndpoint();
+		List<EthEndpoint> order = sendNodes(config.get(), health.get());
+		return order.isEmpty() ? null : order.get(0);
 	}
 
 	public boolean sendOperatorDistinct() {
-		EthEndpointConfig cfg = config.get();
-		EthEndpointConfig.ReadPlan plan = cfg.readPlan(health.get());
-		if (plan.complete()) return plan.sendOperatorDistinct;
-		EthEndpoint send = cfg.sendEndpoint();
-		if (send == null) return false;
-		for (EthEndpoint e : relevantReads(cfg)) {
-			if (e.sameOperator(send)) return false;
-		}
-		return true;
+		return !sendNodes(config.get(), health.get()).isEmpty();
 	}
 
 	@Override
 	public Broadcast broadcast(byte[] signedTx) {
-		EthEndpoint send = config.get().sendEndpoint();
+		EthEndpointConfig cfg = config.get();
 		EthEndpointConfig.Health h = health.get();
-		if (send == null || !sendOperatorDistinct()) {
-			return new Broadcast(Broadcast.Outcome.NOT_SENT, null);
-		}
-		if (h.state(send) != EthEndpointConfig.Health.State.OK) {
+		List<EthEndpoint> order = sendNodes(cfg, h);
+		long deadline = h.now() + SEND_BUDGET_MS;
+		boolean uncertain = false;
+		int tried = 0;
+		for (EthEndpoint node : order) {
+			if (tried >= EthSourcePool.MAX_SEND_NODES
+					|| h.now() >= deadline) {
+				break;
+			}
+			tried++;
+			if (!h.answeredWithin(node, SEND_CHECK_FRESH_MS)) {
+				try {
+					h.check(reads, node, deadline);
+				} catch (RuntimeException e) {
+					continue;
+				}
+				if (h.state(node) != EthEndpointConfig.Health.State.OK) {
+					continue;
+				}
+			}
+			long left = deadline - h.now();
+			if (left <= 0) break;
+			EthRpc.Lane lane = h.lane(walletId, EthTorIsolation.SEND, node);
+			long started = h.now();
+			EthRpc.SendResult r;
 			try {
-				h.check(reads, send);
+				r = new EthRpc(reads, node, lane).sendRawTransaction(signedTx,
+						sends, left);
 			} catch (RuntimeException e) {
-				return new Broadcast(Broadcast.Outcome.NOT_SENT, null);
+				uncertain = true;
+				continue;
 			}
-			if (h.state(send) != EthEndpointConfig.Health.State.OK) {
-				return new Broadcast(Broadcast.Outcome.NOT_SENT, null);
+			if (r.echoed) {
+				h.markAnswered(node);
+				return new Broadcast(Broadcast.Outcome.ACCEPTED, r.txHash);
+			}
+			if (r.written) uncertain = true;
+			if (r.written && r.errorReply) {
+				h.markAnswered(node);
+			} else {
+				h.failed(node, false, started);
+				lane.stalled();
 			}
 		}
-		EthRpc.SendResult r;
-		try {
-			r = new EthRpc(reads, send, EthTorIsolation.send(walletId, send))
-					.sendRawTransaction(signedTx, sends);
-		} catch (RuntimeException e) {
-			return new Broadcast(Broadcast.Outcome.UNCERTAIN, null);
-		}
-		if (!r.written) return new Broadcast(Broadcast.Outcome.NOT_SENT, null);
-		if (r.echoed) return new Broadcast(Broadcast.Outcome.ACCEPTED, r.txHash);
-		return new Broadcast(Broadcast.Outcome.UNCERTAIN, null);
+		return new Broadcast(uncertain ? Broadcast.Outcome.UNCERTAIN
+				: Broadcast.Outcome.NOT_SENT, null);
 	}
 
-	private Ready ready() throws EthSourceException {
+	private <T> T failover(long budgetMs, Attempt<T> attempt)
+			throws EthSourceException {
+		long deadline = health.get().now() + budgetMs;
+		for (int replans = 0; ; replans++) {
+			Ready r = ready(deadline);
+			long before = r.health.failureCount();
+			T v = attempt.ask(r, r.check.within(deadline));
+			if (v != null) return v;
+			if (replans >= MAX_REPLANS || r.health.failureCount() == before
+					|| r.health.now() >= deadline) {
+				throw fail(EthSourceException.Reason.UNREACHABLE);
+			}
+		}
+	}
+
+	private Ready ready(long deadline) throws EthSourceException {
 		EthEndpointConfig cfg = config.get();
 		EthEndpointConfig.Health h = health.get();
 		for (int attempt = 0; attempt < PLAN_ATTEMPTS; attempt++) {
-			if (wrongChainConfigured(cfg, h)) {
+			if (ownSettingOnWrongChain(cfg, h)) {
 				throw fail(EthSourceException.Reason.WRONG_CHAIN);
 			}
 			EthEndpointConfig.ReadPlan plan = cfg.readPlan(h);
@@ -377,16 +526,47 @@ public final class EthNetworkSource implements EthChainSource {
 				throw fail(EthSourceException.Reason.UNREACHABLE);
 			}
 			EthCrossCheck check = crossCheck(plan, h);
-			if (check.chainVerified()) return new Ready(check, plan);
-			EthCrossCheck.Status s = check.chainIds();
+			if (check.chainVerified()) return inUse(cfg, h, check, plan);
+			if (h.now() >= deadline) break;
+			EthCrossCheck.Status s = check.within(deadline).chainIds();
 			if (s == EthCrossCheck.Status.WRONG_CHAIN) {
-				throw fail(EthSourceException.Reason.WRONG_CHAIN);
+				if (ownSettingOnWrongChain(cfg, h)) {
+					throw fail(EthSourceException.Reason.WRONG_CHAIN);
+				}
+				continue;
 			}
 			if (s == EthCrossCheck.Status.AGREED && check.chainVerified()) {
-				return new Ready(check, plan);
+				return inUse(cfg, h, check, plan);
 			}
 		}
 		throw fail(EthSourceException.Reason.UNREACHABLE);
+	}
+
+	private Ready inUse(EthEndpointConfig cfg, EthEndpointConfig.Health h,
+			EthCrossCheck check, EthEndpointConfig.ReadPlan plan) {
+		if (standbyLookDue(h)) {
+			List<EthEndpoint> due = EthSourcePool.standbysDue(cfg, h, plan);
+			if (!due.isEmpty()) {
+				later.run(() -> {
+					for (EthEndpoint e : due) {
+						if (h.retired()) return;
+						h.check(reads, e);
+					}
+				});
+			}
+		}
+		return new Ready(check, plan, h);
+	}
+
+	private synchronized boolean standbyLookDue(EthEndpointConfig.Health h) {
+		long now = h.now();
+		if (lookedFor == h && now >= lookedAt
+				&& now - lookedAt < STANDBY_LOOK_MS) {
+			return false;
+		}
+		lookedFor = h;
+		lookedAt = now;
+		return true;
 	}
 
 	private static List<EthEndpoint> relevantReads(EthEndpointConfig cfg) {
@@ -401,10 +581,11 @@ public final class EthNetworkSource implements EthChainSource {
 		return relevant;
 	}
 
-	private static boolean wrongChainConfigured(EthEndpointConfig cfg,
+	private static boolean ownSettingOnWrongChain(EthEndpointConfig cfg,
 			EthEndpointConfig.Health h) {
 		for (EthEndpoint e : relevantReads(cfg)) {
-			if (h.state(e) == EthEndpointConfig.Health.State.WRONG_CHAIN) {
+			if (e.source != EthEndpoint.Source.DEFAULT && h.state(e)
+					== EthEndpointConfig.Health.State.WRONG_CHAIN) {
 				return true;
 			}
 		}
@@ -434,8 +615,17 @@ public final class EthNetworkSource implements EthChainSource {
 		return c;
 	}
 
-	private static long agreedLow(Ready r) throws EthSourceException {
-		return value(r.check.heads()).low;
+	@Nullable
+	private static Long low(EthCrossCheck c) throws EthSourceException {
+		EthCrossCheck.Head h = pick(c.heads());
+		return h == null ? null : h.low;
+	}
+
+	@Nullable
+	private static <T> T pick(EthCrossCheck.Outcome<T> o)
+			throws EthSourceException {
+		if (o.status == EthCrossCheck.Status.UNAVAILABLE) return null;
+		return value(o);
 	}
 
 	private static long block(BigInteger block) throws EthSourceException {
