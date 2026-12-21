@@ -641,7 +641,7 @@ final class EthSwapScreens {
 	}
 
 	private static View assetRow(Context ctx, Context dialogs, ViewGroup rows,
-			SwapAsset a) {
+			SwapAsset a, List<SwapAsset> listed) {
 		View row = LayoutInflater.from(dialogs).inflate(
 				R.layout.eth_swap_asset_row, rows, false);
 		EthSwapNames.show(row.findViewById(R.id.eth_swap_asset_badge),
@@ -649,7 +649,7 @@ final class EthSwapScreens {
 				row.findViewById(R.id.eth_swap_asset_tags), a);
 		if (EthSwapNames.showsId(a)) {
 			TextView id = row.findViewById(R.id.eth_swap_asset_id);
-			id.setText(a.pool());
+			id.setText(EthSwapNames.contractLine(a, listed));
 			id.setVisibility(View.VISIBLE);
 		}
 		row.setContentDescription(EthSwapNames.spoken(ctx, a));
@@ -691,7 +691,8 @@ final class EthSwapScreens {
 			int state = status.get();
 			if (state != 0) note.setText(state);
 			note.setVisibility(state == 0 ? View.GONE : View.VISIBLE);
-			List<SwapAsset> shown = filter(assets.get(), text(filter));
+			List<SwapAsset> listed = assets.get();
+			List<SwapAsset> shown = filter(listed, text(filter));
 			empty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
 			for (EthSwapNames.Group g : EthSwapNames.groups(shown)) {
 				TextView heading = (TextView) LayoutInflater.from(themed)
@@ -699,7 +700,7 @@ final class EthSwapScreens {
 				heading.setText(g.network);
 				rows.addView(heading);
 				for (SwapAsset a : g.assets) {
-					View row = assetRow(ctx, themed, rows, a);
+					View row = assetRow(ctx, themed, rows, a, listed);
 					row.setOnClickListener(x -> {
 						screen.dialog.dismiss();
 						picked.accept(a);

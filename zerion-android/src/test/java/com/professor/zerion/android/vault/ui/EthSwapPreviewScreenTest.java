@@ -789,6 +789,53 @@ public class EthSwapPreviewScreenTest {
 				R.id.eth_swap_asset_id).getVisibility());
 		assertEquals(View.VISIBLE, rows.getChildAt(3).findViewById(
 				R.id.eth_swap_asset_id).getVisibility());
+		assertEquals("0x8335\u20262913",
+				text(rows.getChildAt(3), R.id.eth_swap_asset_id));
+		idle();
+		assertEquals(View.TEXT_DIRECTION_LTR, rows.getChildAt(3)
+				.findViewById(R.id.eth_swap_asset_id).getTextDirection());
+		assertEquals("USDC on Base",
+				rows.getChildAt(3).getContentDescription().toString());
+		EditText typed = picker.findViewById(R.id.eth_swap_filter);
+		typed.setText("0x833589fcd6");
+		assertEquals(Arrays.asList("Base", "USDC"), outline(rows));
+		typed.setText("base.usdc-0x8335");
+		assertEquals(Arrays.asList("Base", "USDC"), outline(rows));
+		List<SwapAsset> alike = new ArrayList<>(withUsdc);
+		alike.add(SwapAsset.parse(
+				"ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB49"));
+		alike.add(SwapAsset.parse(
+				"ETH.USDC-0XA0B800000000000000000000000000000000EB48"));
+		f.offered(alike);
+		typed.setText("ethereum");
+		assertEquals(Arrays.asList("Ethereum", "DAI", "USDT", "USDC",
+				"USDC", "USDC"), outline(rows));
+		assertEquals(View.GONE, rows.getChildAt(3).findViewById(
+				R.id.eth_swap_asset_id).getVisibility());
+		assertEquals("0xa0b800000000000000000000000000000000eb48",
+				text(rows.getChildAt(4), R.id.eth_swap_asset_id));
+		assertEquals("0xa0b8\u2026eb49",
+				text(rows.getChildAt(5), R.id.eth_swap_asset_id));
+		assertEquals("USDC on Ethereum, ERC-20",
+				rows.getChildAt(5).getContentDescription().toString());
+		typed.setText("0xa0b80000");
+		assertEquals(Arrays.asList("Ethereum", "USDC"), outline(rows));
+		assertEquals("0xa0b800000000000000000000000000000000eb48",
+				text(rows.getChildAt(1), R.id.eth_swap_asset_id));
+		List<SwapAsset> pair = new ArrayList<>(wideList());
+		pair.add(SwapAsset.parse(
+				"ETH.AAVE-0X7FC66500C84A76AD7E9C93437BFC5AC33E2DDAE9"));
+		pair.add(SwapAsset.parse(
+				"ETH.AAVE-0X7FC600000000000000000000000000000000DAE9"));
+		f.offered(pair);
+		typed.setText("0x7fc60000");
+		assertEquals(Arrays.asList("Ethereum", "AAVE"), outline(rows));
+		assertEquals("0x7fc600000000000000000000000000000000dae9",
+				text(rows.getChildAt(1), R.id.eth_swap_asset_id));
+		typed.setText("0x7fc66500");
+		assertEquals(Arrays.asList("Ethereum", "AAVE"), outline(rows));
+		assertEquals("0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+				text(rows.getChildAt(1), R.id.eth_swap_asset_id));
 		f.offered(wideList());
 		((EditText) picker.findViewById(R.id.eth_swap_filter)).setText("zzz");
 		assertEquals(0, rows.getChildCount());

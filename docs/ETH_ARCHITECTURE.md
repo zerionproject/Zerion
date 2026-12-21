@@ -1056,10 +1056,21 @@ different operators.
   on BNB Smart Chain, TRC-20 on Tron (`SwapChain.tokenStandard`). Native
   coins and tokens on other networks carry the network tag only. Screen
   readers hear "USDT on Ethereum, ERC-20". A token the app holds no wallet
-  for also shows its full pool identifier with the contract, in the picker,
-  on the form and in the review, because two pools can share symbol and
-  network; for DAI, USDT and USDC on Ethereum the identifier is on the
-  details screen of the review.
+  for also shows its full pool identifier with the contract on the form and
+  in the review, because two pools can share symbol and network; for DAI,
+  USDT and USDC on Ethereum the identifier is on the details screen of the
+  review. A picker row shows only the contract of such a token, in a short
+  form on one muted line (`EthSwapNames.contractLine`): lower case with
+  `0x` for a contract on an Ethereum-style network, the first 6 and the
+  last 4 characters around an ellipsis (`0x7fc6…dae9`), always left to
+  right. A contract on another kind of network keeps the case of the pool
+  name. When two tokens in the offered list have different contracts that
+  would give the same short form, each of them shows its whole contract
+  instead, also while the filter hides the other one. A token whose
+  contract looks like that of DAI, USDT or USDC at both ends always shows
+  its whole contract.
+  The spoken name of a row and the search are unchanged: a typed contract
+  or pool name still finds the row.
 - **Address checks** (`SwapAddress.check`). Run locally before any network
   request and again inside `ThorMemo.build`. The text is trimmed and must be
   ASCII letters and digits (Bitcoin Cash may carry its prefix).
