@@ -260,6 +260,9 @@ final class EthSwapPreviewer {
 	static BigInteger shownMinimum(ThorSwapService.Preview p) {
 		if (!p.belowMinimum() || !p.minimumKnown()) return null;
 		BigInteger shown = p.from.fromThorFloor(p.recommendedMin1e8);
+		if (p.from.to1e8(shown).compareTo(p.recommendedMin1e8) < 0) {
+			shown = shown.add(BigInteger.ONE);
+		}
 		return shown.signum() > 0 ? shown : null;
 	}
 

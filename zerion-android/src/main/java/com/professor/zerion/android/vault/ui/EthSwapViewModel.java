@@ -53,8 +53,8 @@ public class EthSwapViewModel extends AndroidViewModel {
 			new MutableLiveData<>();
 	private final MutableLiveData<Event<ThorSwapService.Sent>> sent =
 			new MutableLiveData<>();
-	private final MutableLiveData<List<SwapJournal.Record>> records =
-			new MutableLiveData<>();
+	private final MutableLiveData<Records> records = new MutableLiveData<>();
+	private final AtomicLong recordRequests = new AtomicLong();
 	private final MutableLiveData<Destinations> destinations =
 			new MutableLiveData<>();
 	private final AtomicLong listRequests = new AtomicLong();
@@ -66,6 +66,26 @@ public class EthSwapViewModel extends AndroidViewModel {
 	private final AtomicLong previewTickets = new AtomicLong();
 	private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
 	private final MutableLiveData<Event<Integer>> error = new MutableLiveData<>();
+
+	static final class Records {
+
+		final long request;
+		final String walletId;
+		final boolean bitcoin;
+		@Nullable
+		final List<SwapJournal.Record> list;
+		@StringRes
+		final int error;
+
+		Records(long request, String walletId, boolean bitcoin,
+				@Nullable List<SwapJournal.Record> list, @StringRes int error) {
+			this.request = request;
+			this.walletId = walletId;
+			this.bitcoin = bitcoin;
+			this.list = list;
+			this.error = error;
+		}
+	}
 
 	static final class Destinations {
 
@@ -165,7 +185,7 @@ public class EthSwapViewModel extends AndroidViewModel {
 		return sent;
 	}
 
-	LiveData<List<SwapJournal.Record>> getRecords() {
+	LiveData<Records> getRecords() {
 		return records;
 	}
 
@@ -322,9 +342,13 @@ public class EthSwapViewModel extends AndroidViewModel {
 				ThorSwapService.Sent s = service.confirm(reviewed, credential,
 						walletPassword);
 				if (live(epoch)) sent.postValue(new Event<>(s));
-				List<SwapJournal.Record> list =
-						service.records(reviewed.swap.fromWalletId);
-				if (live(epoch)) records.postValue(list);
+				String paid = reviewed.swap.fromWalletId;
+				List<SwapJournal.Record> list = service.records(paid);
+				if (live(epoch)) {
+					records.postValue(new Records(
+							recordRequests.incrementAndGet(), paid, false, list,
+							0));
+				}
 			} finally {
 				release(credential);
 				if (walletPassword != null) release(walletPassword);
@@ -332,34 +356,47 @@ public class EthSwapViewModel extends AndroidViewModel {
 		}, true);
 	}
 
-	void loadRecords(String walletId) {
-		run(epoch -> {
-			List<SwapJournal.Record> list = service.records(walletId);
-			if (live(epoch)) records.postValue(list);
-		}, false);
+	long loadRecords(String walletId) {
+		return records(walletId, false, false,
+				() -> service.records(walletId));
 	}
 
-	void refreshStatus(String walletId) {
-		run(epoch -> {
-			List<SwapJournal.Record> list = service.refreshStatus(walletId);
-			if (live(epoch)) records.postValue(list);
-		}, true);
+	long refreshStatus(String walletId) {
+		return records(walletId, false, true,
+				() -> service.refreshStatus(walletId));
 	}
 
-	void loadBitcoinRecords(String bitcoinWalletId) {
-		run(epoch -> {
-			List<SwapJournal.Record> list =
-					service.bitcoinRecords(bitcoinWalletId);
-			if (live(epoch)) records.postValue(list);
-		}, false);
+	long loadBitcoinRecords(String bitcoinWalletId) {
+		return records(bitcoinWalletId, true, false,
+				() -> service.bitcoinRecords(bitcoinWalletId));
 	}
 
-	void refreshBitcoinStatus(String bitcoinWalletId) {
+	long refreshBitcoinStatus(String bitcoinWalletId) {
+		return records(bitcoinWalletId, true, true,
+				() -> service.refreshBitcoinStatus(bitcoinWalletId));
+	}
+
+	private interface Reader {
+		List<SwapJournal.Record> read() throws Exception;
+	}
+
+	private long records(String walletId, boolean bitcoin, boolean showBusy,
+			Reader reader) {
+		long request = recordRequests.incrementAndGet();
 		run(epoch -> {
-			List<SwapJournal.Record> list =
-					service.refreshBitcoinStatus(bitcoinWalletId);
-			if (live(epoch)) records.postValue(list);
-		}, true);
+			List<SwapJournal.Record> list = null;
+			int message = 0;
+			try {
+				list = reader.read();
+			} catch (Throwable refused) {
+				message = EthErrorText.messageFor(refused);
+			}
+			if (live(epoch)) {
+				records.postValue(new Records(request, walletId, bitcoin, list,
+						message));
+			}
+		}, showBusy);
+		return request;
 	}
 
 	private void hold(char[] secret) {

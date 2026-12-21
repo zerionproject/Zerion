@@ -795,6 +795,8 @@ public class EthSwapFormTest {
 		f.offered(Collections.singletonList(SwapAsset.of(ThorAsset.USDT)));
 		assertEquals(ThorAsset.BTC, f.receiver.asset().own);
 		f.payer.select(ThorAsset.ETH);
+		assertEquals("", text(root, R.id.eth_swap_amount));
+		type(root, R.id.eth_swap_amount, "0.5");
 		f.receiver.select(SwapAsset.of(ThorAsset.ETH));
 		review(root);
 		assertEquals(a.getString(R.string.eth_swap_same_asset),
@@ -841,6 +843,9 @@ public class EthSwapFormTest {
 		type(root, R.id.eth_swap_amount, "3");
 		assertTrue(text(root, R.id.amt_other).contains("6,000.00"));
 		f.payer.select(ThorAsset.DAI);
+		assertEquals(EthText.fiatLine(rates, WalletBalanceCache.Asset.DAI,
+				BigInteger.ZERO, "USD"), text(root, R.id.amt_other));
+		type(root, R.id.eth_swap_amount, "3");
 		assertTrue(text(root, R.id.amt_other).contains("3.00"));
 		f.payer.select(ThorAsset.USDT);
 		assertEquals(View.INVISIBLE, value.getVisibility());

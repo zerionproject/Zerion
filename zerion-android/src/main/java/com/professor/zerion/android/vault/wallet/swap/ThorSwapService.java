@@ -1553,7 +1553,13 @@ public final class ThorSwapService {
 			for (SwapJournal.Record r : journal.records()) {
 				open |= r.stage.open && fromBitcoin(r, bitcoinWalletId);
 			}
-			if (open) refreshStatus(holder);
+			if (!open) continue;
+			usableSettings();
+			try {
+				refreshStatus(holder);
+			} catch (Exception skipped) {
+				continue;
+			}
 		}
 		return bitcoinRecords(bitcoinWalletId);
 	}

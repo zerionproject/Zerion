@@ -430,6 +430,14 @@ public class EthSwapPreviewerTest {
 		assertEquals(1, left.asked.size());
 	}
 
+	private static BigInteger minimumFor(ThorAsset from, String min1e8) {
+		SwapAsset to = SwapAsset.of(from == ThorAsset.ETH ? ThorAsset.BTC
+				: ThorAsset.ETH);
+		return EthSwapPreviewer.shownMinimum(ThorSwapService.Preview.tooSmall(
+				from, to, BigInteger.ZERO, BigInteger.ZERO,
+				new BigInteger(min1e8)));
+	}
+
 	@Test
 	public void anAmountThatIsTooSmallCarriesTheMinimumOnlyWhenItIsKnown() {
 		BigInteger paid = new BigInteger("1000000000000000");
@@ -455,6 +463,22 @@ public class EthSwapPreviewerTest {
 		assertFalse(under.tooSmall);
 		assertEquals(new BigInteger("1836010000000000"),
 				EthSwapPreviewer.shownMinimum(under));
+		assertEquals(new BigInteger("1234568"), minimumFor(ThorAsset.USDT,
+				"123456789"));
+		assertEquals(new BigInteger("1234567"), minimumFor(ThorAsset.USDT,
+				"123456700"));
+		assertEquals(new BigInteger("1234568"), minimumFor(ThorAsset.USDC,
+				"123456701"));
+		assertEquals(BigInteger.ONE, minimumFor(ThorAsset.USDT, "50"));
+		assertEquals(new BigInteger("123456789"), minimumFor(ThorAsset.BTC,
+				"123456789"));
+		assertEquals(new BigInteger("1234567890000000000"), minimumFor(
+				ThorAsset.DAI, "123456789"));
+		for (ThorAsset from : ThorAsset.values()) {
+			BigInteger shown = minimumFor(from, "123456789");
+			assertTrue(from.name(), from.to1e8(shown).compareTo(
+					new BigInteger("123456789")) >= 0);
+		}
 
 		Rig rig = new Rig();
 		rig.previewer.want(new EthSwapPreviewer.Key(ThorAsset.ETH, USDT,

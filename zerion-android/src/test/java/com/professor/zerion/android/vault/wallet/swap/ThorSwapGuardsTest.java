@@ -1635,4 +1635,54 @@ public class ThorSwapGuardsTest {
 		assertTrue(sleeps.isEmpty());
 		assertTrue(brief.isEmpty());
 	}
+
+	private SwapJournal.Record sentFromBitcoin(String keeper, String txid)
+			throws Exception {
+		ThorSwapService.BitcoinReview r = service.quoteBitcoin(bitcoinTo(
+				"DOGE.DOGE", sample(SwapChain.DOGE), keeper));
+		moveOn();
+		service.recheckBitcoin(r, 12);
+		SwapJournal.Record record = service.recordBitcoinDeposit(r, txid);
+		assertTrue(service.settleBitcoinDeposit(record,
+				SwapJournal.Stage.SENT));
+		return record;
+	}
+
+	private static SwapJournal.Stage stageOf(List<SwapJournal.Record> list,
+			String id) {
+		for (SwapJournal.Record r : list) if (r.id.equals(id)) return r.stage;
+		throw new AssertionError(id);
+	}
+
+	@Test
+	public void aWalletThatCannotBeCheckedDoesNotStopTheBitcoinStatusCheck()
+			throws Exception {
+		String broken = secondWallet(EthSwapRig.DEST);
+		String keeper = secondWallet(EthSwapRig.DEST);
+		assertEquals(broken, rig.store().listWallets().get(1).id);
+		assertEquals(keeper, rig.store().listWallets().get(2).id);
+		SwapJournal.Record lost = sentFromBitcoin(broken, TXID);
+		SwapJournal.Record kept = sentFromBitcoin(keeper,
+				TXID.replace('9', '8'));
+		others.remove(broken);
+		wallet(EthWalletException.Reason.SESSION_INVALIDATED,
+				() -> service.refreshStatus(broken));
+		net.a.status = ThorFake.completed(kept);
+		net.b.status = ThorFake.completed(kept);
+		List<SwapJournal.Record> after =
+				service.refreshBitcoinStatus(BTC_WALLET);
+		assertEquals(2, after.size());
+		assertEquals(SwapJournal.Stage.SENT, stageOf(after, lost.id));
+		assertEquals(SwapJournal.Stage.COMPLETED, stageOf(after, kept.id));
+
+		new ThorEndpoints(false, ThorFake.A, ThorFake.B).save(rig.store());
+		reason(SwapException.Reason.SWAPS_OFF,
+				() -> service.refreshBitcoinStatus(BTC_WALLET));
+		new ThorEndpoints(true, ThorFake.A, ThorFake.B).save(rig.store());
+		assertEquals(SwapJournal.Stage.SENT, stageOf(
+				service.refreshBitcoinStatus(BTC_WALLET), lost.id));
+		signedOut = true;
+		wallet(EthWalletException.Reason.SESSION_INVALIDATED,
+				() -> service.refreshBitcoinStatus(BTC_WALLET));
+	}
 }

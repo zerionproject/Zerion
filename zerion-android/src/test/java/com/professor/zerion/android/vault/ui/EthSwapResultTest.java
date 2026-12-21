@@ -30,6 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import androidx.fragment.app.FragmentActivity;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -334,6 +335,62 @@ public class EthSwapResultTest {
 			if (c == '}' && --depth == 0) return s.substring(open, k + 1);
 		}
 		throw new AssertionError("unbalanced");
+	}
+
+	private static VaultViewModel.BtcSwapReview reviewOf(
+			ThorSwapService.BitcoinReview b) throws Exception {
+		return new VaultViewModel.BtcSwapReview(b, BtcDepositPlans.plan(
+				b.swap.vault, 1_000_000L, 2_000L, b.memoBytes(),
+				b.swap.fingerprint()));
+	}
+
+	@Test
+	public void aBitcoinReviewNamesItsOwnRecipientAndTheWalletThatKeepsIt()
+			throws Exception {
+		ThorSwapTestKit kit = new ThorSwapTestKit().wide();
+		String own = kit.rig.walletId();
+		VaultViewModel.SwapTarget other =
+				new VaultViewModel.SwapTarget("other", "Other", false);
+		List<VaultViewModel.SwapTarget> targets = Arrays.asList(other,
+				new VaultViewModel.SwapTarget(own, "Savings", false));
+		assertEquals("Other", EthSwapScreens.targetName("other", targets));
+		assertEquals("Savings", EthSwapScreens.targetName(own, targets));
+		assertNull(EthSwapScreens.targetName(null, targets));
+		assertNull(EthSwapScreens.targetName("gone", targets));
+
+		VaultViewModel.BtcSwapReview kept = reviewOf(kit.service.quoteBitcoin(
+				kit.bitcoinToOutside("DOGE.DOGE",
+						SwapAddressKit.sample(SwapChain.DOGE))));
+		assertTrue(kept.swap.swap.outside());
+		assertEquals(own, kept.swap.journalWalletId);
+		assertNull(EthSwapScreens.recipientName(kept, targets));
+		assertEquals("Savings", EthSwapScreens.keptIn(kept, targets));
+		assertNull(EthSwapScreens.keptIn(kept,
+				Collections.singletonList(other)));
+		assertNull(EthSwapScreens.keptIn(null, targets));
+
+		kit.moveOn();
+		VaultViewModel.BtcSwapReview held = reviewOf(kit.service.quoteBitcoin(
+				new ThorSwapService.BitcoinRequest(ThorSwapTestKit.BTC_WALLET,
+						1_000_000L, own, ThorAsset.ETH, 100).withChecked(
+						kit.checked(own))));
+		assertFalse(held.swap.swap.outside());
+		assertEquals(own, held.swap.swap.toWalletId);
+		assertEquals("Savings", EthSwapScreens.recipientName(held, targets));
+		assertNull(EthSwapScreens.recipientName(held,
+				Collections.singletonList(other)));
+		assertNull(EthSwapScreens.keptIn(held, targets));
+
+		String btc = new String(Files.readAllBytes(Paths.get(UI
+				+ "VaultWalletFragment.java")), StandardCharsets.UTF_8);
+		assertFalse(btc.contains("swapRecipient"));
+		assertFalse(btc.contains("swapKeptIn"));
+		assertTrue(body(btc, "private void showSwapReview(").contains(
+				"EthSwapScreens.recipientName(r, swapTargets),"));
+		assertTrue(body(btc, "private void onSwapOutcome(").contains(
+				"EthSwapScreens.keptIn(confirmed, swapTargets),"));
+		assertTrue(body(btc, "private void openSwapForm(").contains(
+				"swapTargets = targets;"));
 	}
 
 	@Test
