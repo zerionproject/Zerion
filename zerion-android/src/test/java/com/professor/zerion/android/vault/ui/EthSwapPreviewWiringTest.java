@@ -169,6 +169,22 @@ public class EthSwapPreviewWiringTest {
 	}
 
 	@Test
+	public void theReviewGetsTheListTheOpenFormOffers() throws Exception {
+		String eth = flat(body(read(UI, "EthWalletDetailFragment.java"),
+				"private void showSwapReview("));
+		assertTrue(eth.contains("? bitcoinWallets : swapWallets()), "
+				+ "swapForm.listed(), new EthSwapScreens.ReviewHost() {"));
+		String btc = flat(body(read(UI, "VaultWalletFragment.java"),
+				"private void showSwapReview("));
+		assertTrue(btc.contains("EthSwapScreens.recipientName(r, swapTargets), "
+				+ "form.listed(), new EthSwapScreens.ReviewHost() {"));
+		String screens = read(UI, "EthSwapScreens.java");
+		assertTrue(flat(body(screens, "private static void fillSwap("))
+				.contains("pool.setText(EthSwapNames.contractLine(s.to, "
+						+ "listed));"));
+	}
+
+	@Test
 	public void theHistoryOpensFromBothWalletScreensAndClosesWithThem()
 			throws Exception {
 		String eth = read(UI, "EthWalletDetailFragment.java");

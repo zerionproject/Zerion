@@ -988,7 +988,8 @@ public class EthSwapScreensTest {
 		assertEquals(twin, f.receiver.asset().pool());
 		TextView shown = root.findViewById(R.id.eth_swap_to_asset_id);
 		assertEquals(View.VISIBLE, shown.getVisibility());
-		assertEquals(twin, shown.getText().toString());
+		assertEquals(twinLine, shown.getText().toString());
+		assertEquals(View.TEXT_DIRECTION_LTR, shown.getTextDirection());
 		String bsc = EthAddress.parse(SwapAddressKit.sample(SwapChain.BSC))
 				.toChecksumString();
 		type(root, R.id.eth_swap_address, bsc);
@@ -998,6 +999,92 @@ public class EthSwapScreensTest {
 		assertEquals(1, asked.requests.size());
 		assertEquals(twin, asked.requests.get(0).to.pool());
 		f.dialog.dismiss();
+	}
+
+	@Test
+	public void theReceiveCardShowsTheShortContractAndTheWholeOneForALookAlike() {
+		FragmentActivity a = host();
+		EthSwapScreens.Form f = form(a, new Asked());
+		View root = f.screen.root;
+		SwapAsset aave = SwapAsset.parse(
+				"ETH.AAVE-0X7FC66500C84A76AD7E9C93437BFC5AC33E2DDAE9");
+		SwapAsset second = SwapAsset.parse(
+				"ETH.AAVE-0X7FC600000000000000000000000000000000DAE9");
+		List<SwapAsset> one = new ArrayList<>(wideList());
+		one.add(aave);
+		List<SwapAsset> two = new ArrayList<>(one);
+		two.add(second);
+		f.offered(one);
+		f.receiver.select(aave);
+		idle();
+		TextView line = root.findViewById(R.id.eth_swap_to_asset_id);
+		assertEquals(View.VISIBLE, line.getVisibility());
+		assertEquals("0x7fc6\u2026dae9", line.getText().toString());
+		assertEquals(View.TEXT_DIRECTION_LTR, line.getTextDirection());
+		assertTrue(f.listed().contains(aave));
+		assertFalse(f.listed().contains(second));
+		f.offered(two);
+		assertEquals(aave, f.receiver.asset());
+		assertEquals("0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+				line.getText().toString());
+		assertTrue(f.listed().contains(second));
+		f.offered(one);
+		assertEquals("0x7fc6\u2026dae9", line.getText().toString());
+		f.receiver.select(SwapAsset.of(ThorAsset.USDT));
+		assertEquals(View.GONE, line.getVisibility());
+		f.dialog.dismiss();
+	}
+
+	@Test
+	public void theReviewShowsTheShortContractAndTheWholeOneForALookAlike()
+			throws Exception {
+		FragmentActivity a = host();
+		ThorSwapTestKit kit = new ThorSwapTestKit().wide();
+		String pool = "BSC.USDT-0X55D398326F99059FF775485246999027B3197955";
+		String address = EthAddress.parse(SwapAddressKit.sample(
+				SwapChain.BSC)).toChecksumString();
+		ThorSwapService.Review r = kit.service.quote(kit.ethToOutside(pool,
+				address));
+		EthSwapScreens.Review plain = open(a, r);
+		TextView line = reviewRoot(plain).findViewById(
+				R.id.eth_swap_review_pool);
+		assertEquals(View.VISIBLE, line.getVisibility());
+		assertEquals("0x55d3\u20267955", line.getText().toString());
+		assertEquals(View.TEXT_DIRECTION_LTR, line.getTextDirection());
+		assertFalse(allText(reviewRoot(plain)).contains(pool));
+		assertTrue(details(plain).contains(a.getString(
+				R.string.eth_sw9_asset_id) + "\n" + pool + "\n"));
+		plain.close();
+
+		List<SwapAsset> listed = Arrays.asList(r.swap.to, SwapAsset.parse(
+				"BSC.USDT-0X55D3000000000000000000000000000000007955"));
+		EthSwapScreens.Review guarded = EthSwapScreens.openReview(a, r, "Own",
+				false, true, null, listed, new Recorder());
+		guarded.dialog.show();
+		idle();
+		assertEquals("0x55d398326f99059ff775485246999027b3197955",
+				((TextView) reviewRoot(guarded).findViewById(
+						R.id.eth_swap_review_pool)).getText().toString());
+		guarded.close();
+
+		ThorSwapService.BitcoinReview b = kit.service.quoteBitcoin(
+				kit.bitcoinToOutside(pool, address));
+		EthSwapScreens.Review bitcoin = open(a, b);
+		assertEquals("0x55d3\u20267955", ((TextView) reviewRoot(bitcoin)
+				.findViewById(R.id.eth_swap_review_pool)).getText()
+				.toString());
+		bitcoin.close();
+		VaultViewModel.BtcSwapReview held = new VaultViewModel.BtcSwapReview(
+				b, BtcDepositPlans.plan(b.swap.vault, 1_000_000L, 2_000L,
+						b.memoBytes(), b.swap.fingerprint()));
+		EthSwapScreens.Review both = EthSwapScreens.openBitcoinReview(a, held,
+				true, null, listed, new Recorder());
+		both.dialog.show();
+		idle();
+		assertEquals("0x55d398326f99059ff775485246999027b3197955",
+				((TextView) reviewRoot(both).findViewById(
+						R.id.eth_swap_review_pool)).getText().toString());
+		both.close();
 	}
 
 	@Test
@@ -1242,7 +1329,10 @@ public class EthSwapScreensTest {
 				"Tron") + ", TRC-20", root.findViewById(
 				R.id.eth_swap_review_receive_asset).getContentDescription()
 				.toString());
-		assertTrue(text, text.contains(r.swap.to.pool()));
+		assertFalse(text, text.contains(r.swap.to.pool()));
+		assertTrue(text, text.contains("\nTR7NHQ\u2026LJ6T\n"));
+		assertEquals(View.TEXT_DIRECTION_LTR, root.findViewById(
+				R.id.eth_swap_review_pool).getTextDirection());
 		showsTheWholeAddress(screen, tron, rightToLeft);
 		assertTrue(text, text.contains(a.getString(
 				R.string.eth_swap_review_to_outside)));

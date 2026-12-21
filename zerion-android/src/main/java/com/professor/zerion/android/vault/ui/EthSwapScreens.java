@@ -357,6 +357,10 @@ final class EthSwapScreens {
 			renderFlip();
 		}
 
+		List<SwapAsset> listed() {
+			return receiver.choices();
+		}
+
 		void scanned(SwapChain chain, String raw) {
 			receiver.scanned(chain, raw);
 		}
@@ -1334,6 +1338,15 @@ final class EthSwapScreens {
 			return EthSwapScreens.choices(offered, source.get());
 		}
 
+		private void showContract() {
+			if (EthSwapNames.showsId(asset)) {
+				assetId.setText(EthSwapNames.contractLine(asset, choices()));
+				assetId.setVisibility(View.VISIBLE);
+			} else {
+				assetId.setVisibility(View.GONE);
+			}
+		}
+
 		void offered(@Nullable List<SwapAsset> assets) {
 			Picker open = picker;
 			if (assets == null) {
@@ -1345,6 +1358,7 @@ final class EthSwapScreens {
 			offered = new ArrayList<>(assets);
 			List<SwapAsset> list = choices();
 			if (!list.contains(asset) && !list.isEmpty()) select(list.get(0));
+			showContract();
 			if (open != null) open.refresh();
 		}
 
@@ -1415,12 +1429,7 @@ final class EthSwapScreens {
 			assetPill.setContentDescription(ctx.getString(
 					R.string.eth_swf_receive_asset_change,
 					EthSwapNames.spoken(ctx, asset)));
-			if (EthSwapNames.showsId(asset)) {
-				assetId.setText(asset.pool());
-				assetId.setVisibility(View.VISIBLE);
-			} else {
-				assetId.setVisibility(View.GONE);
-			}
+			showContract();
 			ThorAsset own = asset.own;
 			boolean outside = outside();
 			outsideBox.setVisibility(outside ? View.VISIBLE : View.GONE);
@@ -1972,10 +1981,19 @@ final class EthSwapScreens {
 			String walletName, boolean walletHasPassword,
 			boolean credentialIsPin, @Nullable String recipientName,
 			ReviewHost host) {
+		return openReview(ctx, r, walletName, walletHasPassword,
+				credentialIsPin, recipientName,
+				Collections.<SwapAsset>emptyList(), host);
+	}
+
+	static Review openReview(Context ctx, ThorSwapService.Review r,
+			String walletName, boolean walletHasPassword,
+			boolean credentialIsPin, @Nullable String recipientName,
+			List<SwapAsset> listed, ReviewHost host) {
 		return openReviewFrame(ctx, R.string.eth_asset_name,
 				walletHasPassword ? walletName : null, credentialIsPin,
 				r.closesAtSec(), r.freshUntilElapsedMs(),
-				content -> fillReview(ctx, content, r, recipientName),
+				content -> fillReview(ctx, content, r, recipientName, listed),
 				details -> fillDetails(ctx, details, r), host);
 	}
 
@@ -1987,10 +2005,18 @@ final class EthSwapScreens {
 	static Review openBitcoinReview(Context ctx, VaultViewModel.BtcSwapReview r,
 			boolean credentialIsPin, @Nullable String recipientName,
 			ReviewHost host) {
+		return openBitcoinReview(ctx, r, credentialIsPin, recipientName,
+				Collections.<SwapAsset>emptyList(), host);
+	}
+
+	static Review openBitcoinReview(Context ctx, VaultViewModel.BtcSwapReview r,
+			boolean credentialIsPin, @Nullable String recipientName,
+			List<SwapAsset> listed, ReviewHost host) {
 		return openReviewFrame(ctx, R.string.wallet_asset_bitcoin, null,
 				credentialIsPin, r.swap.closesAtSec(),
 				r.swap.freshUntilElapsedMs(),
-				content -> fillBitcoinReview(ctx, content, r, recipientName),
+				content -> fillBitcoinReview(ctx, content, r, recipientName,
+						listed),
 				details -> fillBitcoinDetails(ctx, details, r), host);
 	}
 
@@ -2335,7 +2361,7 @@ final class EthSwapScreens {
 
 	private static void fillSwap(Context ctx, View content, SwapPlan s,
 			String paid, int decimals, boolean lowLiquidity,
-			@Nullable String recipientName) {
+			@Nullable String recipientName, List<SwapAsset> listed) {
 		EthSwapNames.show(content.findViewById(R.id.eth_swap_review_pay_asset),
 				SwapAsset.of(s.from));
 		((TextView) content.findViewById(R.id.eth_swap_review_pay))
@@ -2346,7 +2372,7 @@ final class EthSwapScreens {
 				ABOUT + amount(s.to, s.expectedOut(), decimals));
 		if (EthSwapNames.showsId(s.to)) {
 			TextView pool = content.findViewById(R.id.eth_swap_review_pool);
-			pool.setText(s.to.pool());
+			pool.setText(EthSwapNames.contractLine(s.to, listed));
 			pool.setVisibility(View.VISIBLE);
 		}
 		boolean named = !s.outside() && recipientName != null
@@ -2384,10 +2410,12 @@ final class EthSwapScreens {
 	}
 
 	private static void fillReview(Context ctx, View content,
-			ThorSwapService.Review r, @Nullable String recipientName) {
+			ThorSwapService.Review r, @Nullable String recipientName,
+			List<SwapAsset> listed) {
 		SwapPlan s = r.swap;
 		fillSwap(ctx, content, s, amount(s.from, s.amountNative),
-				r.checked.shownDecimals, r.checked.lowLiquidity, recipientName);
+				r.checked.shownDecimals, r.checked.lowLiquidity, recipientName,
+				listed);
 		LinearLayout rows = content.findViewById(R.id.eth_swap_review_rows);
 		row(ctx, rows, R.string.eth_sw9_minimum,
 				amount(s.to, s.minimumOut(), r.checked.shownDecimals));
@@ -2408,12 +2436,13 @@ final class EthSwapScreens {
 	}
 
 	private static void fillBitcoinReview(Context ctx, View content,
-			VaultViewModel.BtcSwapReview r, @Nullable String recipientName) {
+			VaultViewModel.BtcSwapReview r, @Nullable String recipientName,
+			List<SwapAsset> listed) {
 		ThorSwapService.BitcoinReview b = r.swap;
 		SwapPlan s = b.swap;
 		fillSwap(ctx, content, s, amount(ThorAsset.BTC,
 				BigInteger.valueOf(r.amountSat)), b.checked.shownDecimals,
-				b.checked.lowLiquidity, recipientName);
+				b.checked.lowLiquidity, recipientName, listed);
 		LinearLayout rows = content.findViewById(R.id.eth_swap_review_rows);
 		row(ctx, rows, R.string.eth_sw9_minimum,
 				amount(s.to, s.minimumOut(), b.checked.shownDecimals));

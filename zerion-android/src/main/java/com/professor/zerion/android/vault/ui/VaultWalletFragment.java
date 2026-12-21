@@ -3028,7 +3028,7 @@ public class VaultWalletFragment extends BaseFragment {
 		EthSwapScreens.Review[] self = new EthSwapScreens.Review[1];
 		EthSwapScreens.Review made = EthSwapScreens.openBitcoinReview(
 				requireContext(), r, viewModel.sectionUsesPin(WalletCoin.BTC),
-				EthSwapScreens.recipientName(r, swapTargets),
+				EthSwapScreens.recipientName(r, swapTargets), form.listed(),
 				new EthSwapScreens.ReviewHost() {
 					@Override
 					public void confirm(char[] credential,
