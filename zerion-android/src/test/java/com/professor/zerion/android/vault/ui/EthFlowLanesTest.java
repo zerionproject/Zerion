@@ -186,7 +186,7 @@ public class EthFlowLanesTest {
 		return new EthBalances(m, m.keySet(), BigInteger.ONE, at);
 	}
 
-	private EthSendPlan planOf(String id) throws Exception {
+	static EthSendPlan planOf(String id) throws Exception {
 		EthAddress own = EthAddress.parse(OWN);
 		EthAddress dest = EthAddress.parse(DEST);
 		BigInteger half = new BigInteger("500000000000000000");
@@ -635,6 +635,7 @@ public class EthFlowLanesTest {
 		assertEquals(EthRefresh.Status.IDLE, vm.getRefreshStatus().getValue());
 
 		rig.vault.unlocked = true;
+		assertTrue(manager.unlockSection(SECTION.toCharArray()));
 		runWaiting();
 		assertNull(vm.getReview().getValue());
 		assertNull(vm.getSender().getValue());
@@ -652,7 +653,7 @@ public class EthFlowLanesTest {
 		assertEquals(EthRefresh.Status.IDLE, vm.getRefreshStatus().getValue());
 		assertEquals(requests, net.requests());
 		assertEquals(failures, failures());
-		assertFalse(vm.sectionOpen());
+		assertNull(vm.openWalletId());
 	}
 
 	private int failures() throws Exception {

@@ -1643,6 +1643,10 @@ public class EthViewModel extends AndroidViewModel {
 		}
 		boolean accepted = network(() -> {
 			try {
+				if (ticket != deleteRequests.get()
+						|| epoch != lockEpoch.get()) {
+					return;
+				}
 				boolean funds;
 				boolean hiddenUnknown;
 				try {

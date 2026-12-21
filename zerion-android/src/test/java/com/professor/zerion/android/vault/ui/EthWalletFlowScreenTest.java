@@ -411,6 +411,34 @@ public class EthWalletFlowScreenTest {
 	}
 
 	@Test
+	public void aReviewNobodyWaitsForIsNotShown() throws Exception {
+		Dialog before = ShadowDialog.getLatestDialog();
+		put("plan", new Event<>(EthFlowLanesTest.planOf(walletId)));
+		assertSame(before, ShadowDialog.getLatestDialog());
+
+		Dialog form = sendForm();
+		MaterialButton primary = form.findViewById(R.id.vt_frame_primary);
+		((EditText) form.findViewById(R.id.eth_send_address)).setText(DEST);
+		((EditText) form.findViewById(R.id.eth_send_amount)).setText("0.5");
+		primary.performClick();
+		WalletScreensRig.settle();
+		((EditText) form.findViewById(R.id.eth_send_amount)).setText("0.6");
+		WalletScreensRig.settle();
+		put("plan", new Event<>(EthFlowLanesTest.planOf(walletId)));
+		assertSame(form, ShadowDialog.getLatestDialog());
+
+		primary.performClick();
+		WalletScreensRig.settle();
+		put("review", null);
+		put("plan", new Event<>(EthFlowLanesTest.planOf(walletId)));
+		Dialog review = ShadowDialog.getLatestDialog();
+		assertNotSame(form, review);
+		assertTrue(review.isShowing());
+		assertTrue(form.isShowing());
+		assertTrue(primary.isEnabled());
+	}
+
+	@Test
 	public void sendingIsAScreenStateThatCannotBeLeft() throws Exception {
 		Dialog before = ShadowDialog.getLatestDialog();
 		put("sending", true);
