@@ -574,6 +574,7 @@ applies the same order to the tagged script in a `prebuild` step.
 
 - OpenSSL 1.1.1w tarball SHA-256: `cf3098950cb4d853ad95c0841f1f9c6d3dc102dccfcacd521d93925208b76ac8`
 - libsodium 1.0.19 tarball SHA-256: `018d79fe0a045cca07331d37bd0cb57b2e838c51bc48fd837a1472e50068bbea`
+  The libsodium project moved this release from `releases/` to `releases/old/` on its download site in December 2026. The build script asks the first address and then the second; the file and its hash are the same.
 - libiconv 1.17 tarball SHA-256: `8f74213b56238c85a50a5329f77e06198771e70dd9a739779f4c02f65d971313`
 - Boost 1.84.0 tarball SHA-256: `cc4b893acf645c9d4b698e9a0f08ca8846aa5d6c68275c14c3e7949c24109454`
 - expat 2.6.4 tarball SHA-256: `8dc480b796163d4436e6f1352e71800a774f73dbae213f1860b60607d2a83ada`

@@ -117,7 +117,12 @@ if [ -f "${DEPS}/lib/libsodium.a" ]; then
   echo "cached, skipping"
 else
   cd ${SRC}
-  [ -f sodium.tar.gz ] || curl -fsSL -o sodium.tar.gz https://download.libsodium.org/libsodium/releases/libsodium-${SODIUM_VERSION}.tar.gz
+  if [ ! -f sodium.tar.gz ]; then
+    curl -fsSL -o sodium.tar.gz https://download.libsodium.org/libsodium/releases/libsodium-${SODIUM_VERSION}.tar.gz || {
+      rm -f sodium.tar.gz
+      curl -fsSL -o sodium.tar.gz https://download.libsodium.org/libsodium/releases/old/libsodium-${SODIUM_VERSION}.tar.gz
+    }
+  fi
   verify_sha256 sodium.tar.gz 018d79fe0a045cca07331d37bd0cb57b2e838c51bc48fd837a1472e50068bbea
   rm -rf libsodium-*/
   tar xf sodium.tar.gz
