@@ -224,6 +224,10 @@ public class EthSameReviewTest {
 		return sb.toString();
 	}
 
+	private static String brief(String outcome) {
+		return outcome.length() > 60 ? outcome.substring(0, 60) : outcome;
+	}
+
 	private static String outcome(Mode mode, boolean withPending,
 			List<String> faults, Review review) {
 		World w = new World(mode);
@@ -368,16 +372,25 @@ public class EthSameReviewTest {
 		reviews.put("deposit USDC", deposit(EthTokens.USDC));
 		for (String fault : FAULTS.keySet()) {
 			boolean changed = false;
-			for (Review r : reviews.values()) {
-				changed |= !outcome(Mode.AHEAD, false, Collections.emptyList(),
-						r).equals(outcome(Mode.AHEAD, false,
-						Collections.singletonList(fault), r));
+			StringBuilder seen = new StringBuilder(fault);
+			for (Map.Entry<String, Review> r : reviews.entrySet()) {
+				String calm = outcome(Mode.AHEAD, false,
+						Collections.emptyList(), r.getValue());
+				String faulty = outcome(Mode.AHEAD, false,
+						Collections.singletonList(fault), r.getValue());
+				changed |= !calm.equals(faulty);
+				seen.append(" | ").append(r.getKey()).append(": ")
+						.append(brief(calm)).append(" / ").append(brief(faulty));
 			}
 			Review speedUp = w -> w.wallet.prepareSpeedUp(w.pending);
-			changed |= !outcome(Mode.AHEAD, true, Collections.emptyList(),
-					speedUp).equals(outcome(Mode.AHEAD, true,
-					Collections.singletonList(fault), speedUp));
-			assertTrue(fault, changed);
+			String calm = outcome(Mode.AHEAD, true, Collections.emptyList(),
+					speedUp);
+			String faulty = outcome(Mode.AHEAD, true,
+					Collections.singletonList(fault), speedUp);
+			changed |= !calm.equals(faulty);
+			seen.append(" | speed up: ").append(brief(calm)).append(" / ")
+					.append(brief(faulty));
+			assertTrue(seen.toString(), changed);
 		}
 	}
 
