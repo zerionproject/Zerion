@@ -1663,7 +1663,6 @@
 	<string name="zerion_version">Zerionin versio: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">Linkki kopioitu. Avaa se Tor-selaimessa, jotta IP-osoitteesi pysyy yksityisenä.</string>
 	<string name="tor_version">Torin versio: %s</string>
-	<string name="translator_thanks">Kiitos kaikille Localization Labin avustajille</string>
 	<string name="learn_more">Lisätietoja</string>
 	<string name="off">Pois</string>
 	<string name="seconds_short">s</string>
@@ -3612,4 +3611,5 @@
 	<string name="eth_ux10_swap_checking">Tarkistetaan vaihtoa</string>
 	<string name="eth_ux10_swap_status_checking">Tarkistetaan tilaa</string>
 	<string name="eth_ux10_refresh_running">Päivitä, päivitetään nyt</string>
+	<string name="st_about_thanks">Kiitos kaikille, jotka testaavat Zerionia, ilmoittavat ongelmista ja auttavat tekemään siitä paremman.</string>
 </resources>

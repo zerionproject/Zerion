@@ -427,7 +427,6 @@
   <string name="zerion_version">Zerion Version: %s</string>
   <string name="tor_version">Tor Version: %s</string>
   
-  <string name="translator_thanks">Dank an alle Mitwirkenden des Localization Lab</string>
   
   <string name="disappearing_messages_title">Selbstlöschende Nachrichten</string>
   <string name="disappearing_messages_explanation_long">Wenn diese Einstellung aktiviert ist, werden neue
@@ -3644,4 +3643,5 @@
 	<string name="eth_ux10_swap_checking">Tausch wird geprüft</string>
 	<string name="eth_ux10_swap_status_checking">Status wird geprüft</string>
 	<string name="eth_ux10_refresh_running">Aktualisieren, wird gerade aktualisiert</string>
+	<string name="st_about_thanks">Danke an alle, die Zerion testen, Probleme melden und helfen, es besser zu machen.</string>
 </resources>

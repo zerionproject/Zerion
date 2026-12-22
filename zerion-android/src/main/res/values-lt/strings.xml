@@ -443,7 +443,6 @@
   <string name="zerion_version">Zerion versija: %s</string>
   <string name="tor_version">Tor versija: %s</string>
   
-  <string name="translator_thanks">Dėkojame talkininkams iš Localization Lab, ypač Moo už vertimą į lietuvių kalbą</string>
   
   <string name="disappearing_messages_title">Išnykstančios žinutės</string>
   <string name="disappearing_messages_explanation_long">Įjungus šį nustatymą, naujos žinutės
@@ -3778,4 +3777,5 @@
 	<string name="eth_ux10_swap_checking">Tikrinamas keitimas</string>
 	<string name="eth_ux10_swap_status_checking">Tikrinama būsena</string>
 	<string name="eth_ux10_refresh_running">Atnaujinti, dabar atnaujinama</string>
+	<string name="st_about_thanks">Dėkojame visiems, kurie išbando Zerion, praneša apie problemas ir padeda tobulinti programėlę.</string>
 </resources>

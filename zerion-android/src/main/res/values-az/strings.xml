@@ -1521,7 +1521,6 @@
 	<string name="zerion_version">Zerion versiyası: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">Keçid kopyalandı. IP ünvanınızı gizli saxlamaq üçün onu Tor Browser-də açın.</string>
 	<string name="tor_version">Tor versiyası: %s</string>
-	<string name="translator_thanks">Localization Lab-dakı bütün töhfə verənlərə təşəkkür edirik</string>
 	<string name="learn_more">Ətraflı</string>
 	<string name="off">Söndürülüb</string>
 	<string name="seconds_short">san</string>
@@ -3566,4 +3565,5 @@
 	<string name="eth_ux10_swap_checking">Mübadilə yoxlanılır</string>
 	<string name="eth_ux10_swap_status_checking">Status yoxlanılır</string>
 	<string name="eth_ux10_refresh_running">Yenilə, indi yenilənir</string>
+	<string name="st_about_thanks">Zerion-u sınaqdan keçirən, problemlər barədə məlumat verən və onu daha yaxşı etməyə kömək edən hər kəsə təşəkkür edirik.</string>
 </resources>

@@ -1315,7 +1315,6 @@
 	<string name="zerion_version">Zerion 버전: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">링크가 복사되었습니다. IP를 비공개로 유지하려면 Tor Browser에서 여세요.</string>
 	<string name="tor_version">Tor 버전: %s</string>
-	<string name="translator_thanks">Localization Lab의 모든 기여자분들께 감사드립니다</string>
 	<string name="disappearing_messages_title">사라지는 메시지</string>
 	<string name="disappearing_messages_explanation_long">새 메시지는 7\u00A0일 후에 사라집니다. \n\n발신자의 카운트다운은 메시지가 전달될 때 시작됩니다. 수신자의 카운트다운은 메시지를 읽을 때 시작됩니다. 타이머가 설정된 메시지에는 폭탄 아이콘이 표시됩니다. \n\n수신자는 여전히 보낸 내용을 복사할 수 있습니다. \n\n두 사람 중 누구든 이 설정을 변경할 수 있습니다 \u2014 변경 사항은 새 메시지에 즉시 적용되며, 상대방에게는 다음 메시지를 받으면 적용됩니다.</string>
 	<string name="disappearing_messages_summary">새 메시지는 7\u00A0일 후에 사라집니다.</string>
@@ -3558,4 +3557,5 @@
 	<string name="eth_ux10_swap_checking">스왑 확인 중</string>
 	<string name="eth_ux10_swap_status_checking">상태 확인 중</string>
 	<string name="eth_ux10_refresh_running">새로고침, 지금 업데이트 중</string>
+	<string name="st_about_thanks">Zerion을 테스트하고, 문제를 알려 주고, 더 나아지도록 도와주시는 모든 분께 감사드립니다.</string>
 </resources>

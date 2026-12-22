@@ -422,7 +422,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
   <string name="zerion_version">Versió del Zerion: %s</string>
   <string name="tor_version">Versió del Tor: %s</string>
   
-  <string name="translator_thanks">Gràcies a tots els col·laboradors del Localization Lab, especialment a Jaime Muñoz</string>
   
   <string name="disappearing_messages_title">Missatges efímers</string>
   <string name="disappearing_messages_explanation_long">Si activeu aquesta configuració, es crearà un/a nou/va
@@ -3635,4 +3634,5 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="eth_ux10_swap_checking">S\'està comprovant l\'intercanvi</string>
 	<string name="eth_ux10_swap_status_checking">S\'està comprovant l\'estat</string>
 	<string name="eth_ux10_refresh_running">Actualitza, s\'està actualitzant ara</string>
+	<string name="st_about_thanks">Gràcies a totes les persones que proven Zerion, informen de problemes i ajuden a millorar-lo.</string>
 </resources>

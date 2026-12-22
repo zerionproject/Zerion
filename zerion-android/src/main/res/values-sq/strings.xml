@@ -426,7 +426,6 @@ dhe s’mund të hapet me këtë version.\n\nJu lutemi, përmirësojeni me versi
   <string name="zerion_version">Version Zerion-i: %s</string>
   <string name="tor_version">Version Tor-i: %s</string>
   
-  <string name="translator_thanks">Faleminderit krejt kontribuesve prej Localization Lab</string>
   
   <string name="disappearing_messages_title">Mesazhe që treten</string>
   <string name="disappearing_messages_explanation_long">Aktivizimi i këtij rregullimi do të bëjë që
@@ -3635,4 +3634,5 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="eth_ux10_swap_checking">Po kontrollohet këmbimi</string>
 	<string name="eth_ux10_swap_status_checking">Po kontrollohet gjendja</string>
 	<string name="eth_ux10_refresh_running">Rifresko, po përditësohet tani</string>
+	<string name="st_about_thanks">Faleminderit të gjithëve që testojnë Zerion, raportojnë probleme dhe ndihmojnë për ta bërë më të mirë.</string>
 </resources>

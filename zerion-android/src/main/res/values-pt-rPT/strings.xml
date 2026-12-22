@@ -436,7 +436,6 @@
   <string name="zerion_version">Versão do Zerion: %s</string>
   <string name="tor_version">Versão do Tor: %s</string>
   
-  <string name="translator_thanks">Agradecemos todos os contribuidores do Localization Lab</string>
   
   <string name="disappearing_messages_title">Mensagens efémeras</string>
   <string name="disappearing_messages_explanation_long">Ao ativar esta configuração, as novas
@@ -3714,4 +3713,5 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="eth_ux10_swap_checking">A verificar a troca</string>
 	<string name="eth_ux10_swap_status_checking">A verificar o estado</string>
 	<string name="eth_ux10_refresh_running">Atualizar, a atualizar agora</string>
+	<string name="st_about_thanks">Obrigado a todas as pessoas que testam o Zerion, comunicam problemas e ajudam a melhorá-lo.</string>
 </resources>

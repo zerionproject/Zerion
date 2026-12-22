@@ -462,7 +462,6 @@
   <string name="zerion_version">إصدار Zerion: %s</string>
   <string name="tor_version">إصدار تور: %s</string>
   
-  <string name="translator_thanks">شكرا لجميع المساهمين في Localization Lab</string>
   
   <string name="disappearing_messages_title">الرسائل المختفية</string>
   <string name="disappearing_messages_explanation_long">سيؤدي تشغيل هذا الإعداد إلى إنشاء جديد
@@ -3929,4 +3928,5 @@
 	<string name="eth_ux10_swap_checking">جارٍ فحص المبادلة</string>
 	<string name="eth_ux10_swap_status_checking">جارٍ التحقق من الحالة</string>
 	<string name="eth_ux10_refresh_running">تحديث، جارٍ التحديث الآن</string>
+	<string name="st_about_thanks">شكرًا لكل من يختبر Zerion ويبلّغ عن المشكلات ويساعد في تحسينه.</string>
 </resources>

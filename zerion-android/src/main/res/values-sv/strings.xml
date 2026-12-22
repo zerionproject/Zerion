@@ -419,7 +419,6 @@
   <string name="zerion_version">Version av Zerion: %s</string>
   <string name="tor_version">Version av Tor: %s</string>
   
-  <string name="translator_thanks">Tack till att bidragsgivare vid Localization Lab</string>
   
   <string name="disappearing_messages_title">Försvinnande meddelanden</string>
   <string name="disappearing_messages_explanation_long">Att slå på denna inställning kommer att få nya
@@ -3634,4 +3633,5 @@
 	<string name="eth_ux10_swap_checking">Kontrollerar växlingen</string>
 	<string name="eth_ux10_swap_status_checking">Kontrollerar status</string>
 	<string name="eth_ux10_refresh_running">Uppdatera, uppdaterar nu</string>
+	<string name="st_about_thanks">Tack till alla som testar Zerion, rapporterar problem och hjälper till att göra appen bättre.</string>
 </resources>

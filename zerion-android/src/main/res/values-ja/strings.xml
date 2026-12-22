@@ -410,7 +410,6 @@
   <string name="zerion_version">Zerionバージョン: %s</string>
   <string name="tor_version">Torバージョン: %s</string>
   
-  <string name="translator_thanks">Localization Labの全貢献者へ感謝</string>
   
   <string name="disappearing_messages_title">消えるメッセージ</string>
   <string name="disappearing_messages_explanation_long">この設定を有効にすると、
@@ -3567,4 +3566,5 @@
 	<string name="eth_ux10_swap_checking">スワップを確認中</string>
 	<string name="eth_ux10_swap_status_checking">状況を確認中</string>
 	<string name="eth_ux10_refresh_running">更新、現在更新中</string>
+	<string name="st_about_thanks">Zerion をテストし、問題を報告し、改善に協力してくださるすべての方に感謝します。</string>
 </resources>

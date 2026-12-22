@@ -1674,7 +1674,6 @@ Umepoteza nenosiri.</string>
 	<string name="zerion_version">Toleo la Zerion: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">Kiungo kimenakiliwa. Kifungue kwenye Tor Browser ili anwani yako ya IP ibaki faragha.</string>
 	<string name="tor_version">Toleo la Tor: %s</string>
-	<string name="translator_thanks">Shukrani kwa wachangiaji wote wa Localization Lab</string>
 	<string name="off">Imezimwa</string>
 	<string name="seconds_short">sek</string>
 	<string name="minutes_short">dak</string>
@@ -3626,4 +3625,5 @@ Umepoteza nenosiri.</string>
 	<string name="eth_ux10_swap_checking">Inakagua badilishano</string>
 	<string name="eth_ux10_swap_status_checking">Inakagua hali</string>
 	<string name="eth_ux10_refresh_running">Onyesha upya, inasasisha sasa</string>
+	<string name="st_about_thanks">Asante kwa wote wanaoijaribu Zerion, wanaoripoti matatizo na kusaidia kuiboresha.</string>
 </resources>

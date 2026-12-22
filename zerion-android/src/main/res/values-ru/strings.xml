@@ -443,7 +443,6 @@
   <string name="zerion_version">Версия Zerion: %s</string>
   <string name="tor_version">Версия Tor: %s</string>
   
-  <string name="translator_thanks">Благодарим всех участников проекта Localization Lab</string>
   
   <string name="disappearing_messages_title">Исчезающие сообщения</string>
   <string name="disappearing_messages_explanation_long">Включение этого параметра приведет к созданию нового
@@ -3783,4 +3782,5 @@
 	<string name="eth_ux10_swap_checking">Проверка обмена</string>
 	<string name="eth_ux10_swap_status_checking">Проверка статуса</string>
 	<string name="eth_ux10_refresh_running">Обновить, идёт обновление</string>
+	<string name="st_about_thanks">Спасибо всем, кто тестирует Zerion, сообщает о проблемах и помогает сделать его лучше.</string>
 </resources>

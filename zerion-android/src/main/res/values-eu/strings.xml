@@ -1573,7 +1573,6 @@
 	<string name="zerion_version">Zerion bertsioa: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">Esteka kopiatu da. Ireki Tor Browser-en zure IP helbidea pribatu mantentzeko.</string>
 	<string name="tor_version">Tor bertsioa: %s</string>
-	<string name="translator_thanks">Eskerrik asko Localization Lab-eko laguntzaile guztiei</string>
 	<string name="off">Desaktibatuta</string>
 	<string name="seconds_short">seg</string>
 	<string name="minutes_short">min</string>
@@ -3618,4 +3617,5 @@
 	<string name="eth_ux10_swap_checking">Trukea egiaztatzen</string>
 	<string name="eth_ux10_swap_status_checking">Egoera egiaztatzen</string>
 	<string name="eth_ux10_refresh_running">Eguneratu, orain eguneratzen</string>
+	<string name="st_about_thanks">Eskerrik asko Zerion probatzen, arazoen berri ematen eta hobetzen laguntzen duten guztiei.</string>
 </resources>

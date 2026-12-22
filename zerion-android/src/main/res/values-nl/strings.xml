@@ -1448,7 +1448,6 @@
 	<string name="zerion_version">Zerion-versie: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">Link gekopieerd. Open hem in Tor Browser om je IP privé te houden.</string>
 	<string name="tor_version">Tor-versie: %s</string>
-	<string name="translator_thanks">Met dank aan alle bijdragers van het Localization Lab</string>
 	<string name="disappearing_messages_title">Verdwijnende berichten</string>
 	<string name="disappearing_messages_explanation_long">Nieuwe berichten verdwijnen na 7\u00A0dagen. \n\nDe afteltijd van de afzender begint wanneer het bericht is afgeleverd. Die van de ontvanger begint wanneer die het leest. Berichten met een timer tonen een bompictogram. \n\nOntvangers kunnen nog steeds kopiëren wat je verstuurt. \n\nIeder van jullie kan deze instelling wijzigen. Je wijzigingen gelden meteen voor je nieuwe berichten, en voor die van je contact zodra ze je volgende bericht ontvangen.</string>
 	<string name="disappearing_messages_summary">Nieuwe berichten verdwijnen na 7\u00A0dagen.</string>
@@ -3638,4 +3637,5 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="eth_ux10_swap_checking">Wissel wordt gecontroleerd</string>
 	<string name="eth_ux10_swap_status_checking">Status wordt gecontroleerd</string>
 	<string name="eth_ux10_refresh_running">Vernieuwen, wordt nu bijgewerkt</string>
+	<string name="st_about_thanks">Dank aan iedereen die Zerion test, problemen meldt en helpt het beter te maken.</string>
 </resources>

@@ -266,10 +266,10 @@
 		</LinearLayout>
 
 		<TextView
-			android:id="@+id/TranslatorThanks"
+			android:id="@+id/st_about_thanks"
 			style="@style/Zerion.Settings.SectionFooter"
 			android:layout_marginTop="16dp"
-			android:text="@string/translator_thanks" />
+			android:text="@string/st_about_thanks" />
 
 	</LinearLayout>
 

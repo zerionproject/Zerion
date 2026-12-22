@@ -417,7 +417,6 @@
   <string name="zerion_version">Zerion 版本：%s</string>
   <string name="tor_version">Tor 版本：%s</string>
   
-  <string name="translator_thanks">感谢所有 Localization Lab 的贡献者们</string>
   
   <string name="disappearing_messages_title">让消息自动消失</string>
   <string name="disappearing_messages_explanation_long">打开此设置将使
@@ -3570,4 +3569,5 @@
 	<string name="eth_ux10_swap_checking">正在检查兑换</string>
 	<string name="eth_ux10_swap_status_checking">正在查看状态</string>
 	<string name="eth_ux10_refresh_running">刷新，正在更新</string>
+	<string name="st_about_thanks">感谢所有测试 Zerion、反馈问题并帮助改进它的人。</string>
 </resources>

@@ -434,7 +434,6 @@
   <string name="zerion_version">Version de Zerion : %s</string>
   <string name="tor_version">Version de Tor : %s</string>
   
-  <string name="translator_thanks">Merci à tous les contributeurs du Localization Lab</string>
   
   <string name="disappearing_messages_title">Messages éphémères</string>
   <string name="disappearing_messages_explanation_long">L’activation de ce paramètre fera disparaître
@@ -3709,4 +3708,5 @@ copies des messages que vous envoyez.
 	<string name="eth_ux10_swap_checking">Vérification de l\'échange</string>
 	<string name="eth_ux10_swap_status_checking">Vérification de l\'état</string>
 	<string name="eth_ux10_refresh_running">Actualiser, mise à jour en cours</string>
+	<string name="st_about_thanks">Merci à toutes les personnes qui testent Zerion, signalent des problèmes et aident à l\'améliorer.</string>
 </resources>

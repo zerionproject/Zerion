@@ -1393,7 +1393,6 @@
 	<string name="zerion_version">Versión de Zerion: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">Copióse l\'enllaz. Ábrilu en Tor Browser pa que la to IP siga siendo privada.</string>
 	<string name="tor_version">Versión de Tor: %s</string>
-	<string name="translator_thanks">Gracies a toles persones que collaboren nel Localization Lab</string>
 	<string name="learn_more">Saber más</string>
 	<string name="off">Desactiváu</string>
 	<string name="seconds_short">seg</string>
@@ -3565,4 +3564,5 @@
 	<string name="eth_ux10_swap_checking">Comprobando l\'intercambiu</string>
 	<string name="eth_ux10_swap_status_checking">Comprobando l\'estáu</string>
 	<string name="eth_ux10_refresh_running">Anovar, anovando agora</string>
+	<string name="st_about_thanks">Gracies a toles persones que prueben Zerion, informen de problemes y ayuden a ameyoralu.</string>
 </resources>

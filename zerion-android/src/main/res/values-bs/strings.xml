@@ -1508,7 +1508,6 @@
 	<string name="zerion_version">Verzija Zeriona: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">Link je kopiran. Otvori ga u Tor Browseru da tvoja IP adresa ostane privatna.</string>
 	<string name="tor_version">Verzija Tora: %s</string>
-	<string name="translator_thanks">Hvala svim saradnicima iz Localization Laba</string>
 	<string name="learn_more">Saznaj više</string>
 	<string name="off">Isključeno</string>
 	<string name="seconds_short">sek</string>
@@ -3638,4 +3637,5 @@
 	<string name="eth_ux10_swap_checking">Provjera zamjene</string>
 	<string name="eth_ux10_swap_status_checking">Provjera statusa</string>
 	<string name="eth_ux10_refresh_running">Osvježi, ažurira se sada</string>
+	<string name="st_about_thanks">Hvala svima koji testiraju Zerion, prijavljuju probleme i pomažu da bude bolji.</string>
 </resources>

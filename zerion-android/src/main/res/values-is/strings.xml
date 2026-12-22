@@ -1701,7 +1701,6 @@
 	<string name="zerion_version">Útgáfa Zerion: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">Tengill afritaður. Opnaðu hann í Tor-vafranum til að halda IP-tölunni þinni leyndri.</string>
 	<string name="tor_version">Útgáfa Tor: %s</string>
-	<string name="translator_thanks">Þakkir til allra sem hafa lagt sitt af mörkum hjá Localization Lab</string>
 	<string name="off">Slökkt</string>
 	<string name="seconds_short">sek.</string>
 	<string name="minutes_short">mín.</string>
@@ -3632,4 +3631,5 @@
 	<string name="eth_ux10_swap_checking">Athugar skiptin</string>
 	<string name="eth_ux10_swap_status_checking">Athugar stöðuna</string>
 	<string name="eth_ux10_refresh_running">Endurnýja, uppfærir núna</string>
+	<string name="st_about_thanks">Þakkir til allra sem prófa Zerion, tilkynna vandamál og hjálpa til við að bæta það.</string>
 </resources>

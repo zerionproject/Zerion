@@ -1727,7 +1727,6 @@
 	<string name="zerion_version">Zerion वर्शन: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">लिंक कॉपी किया गया। अपना IP निजी रखने के लिए इसे Tor Browser में खोलें।</string>
 	<string name="tor_version">Tor वर्शन: %s</string>
-	<string name="translator_thanks">Localization Lab के सभी योगदानकर्ताओं को धन्यवाद</string>
 	<string name="off">बंद</string>
 	<string name="seconds_short">सेकंड</string>
 	<string name="minutes_short">मिनट</string>
@@ -3630,4 +3629,5 @@
 	<string name="eth_ux10_swap_checking">स्वैप की जाँच हो रही है</string>
 	<string name="eth_ux10_swap_status_checking">स्थिति की जाँच हो रही है</string>
 	<string name="eth_ux10_refresh_running">रिफ़्रेश करें, अभी अपडेट हो रहा है</string>
+	<string name="st_about_thanks">उन सभी का धन्यवाद जो Zerion को परखते हैं, समस्याओं की जानकारी देते हैं और इसे बेहतर बनाने में मदद करते हैं।</string>
 </resources>

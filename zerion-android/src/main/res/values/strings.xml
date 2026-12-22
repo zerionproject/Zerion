@@ -1692,7 +1692,6 @@
 	<string name="zerion_version">Zerion version: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">Link copied. Open it in Tor Browser to keep your IP private.</string>
 	<string name="tor_version">Tor version: %s</string>
-	<string name="translator_thanks">Thanks to all the contributors at the Localization Lab</string>
 
 	<string name="disappearing_messages_title">Disappearing messages</string>
 	<string name="disappearing_messages_explanation_long">New messages disappear after 7\u00A0days.
@@ -3695,4 +3694,5 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="eth_ux10_swap_checking">Checking the swap</string>
 	<string name="eth_ux10_swap_status_checking">Checking the status</string>
 	<string name="eth_ux10_refresh_running">Refresh, updating now</string>
+	<string name="st_about_thanks">Thanks to everyone who tests Zerion, reports problems and helps make it better.</string>
 </resources>

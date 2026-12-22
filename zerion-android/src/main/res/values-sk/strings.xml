@@ -443,7 +443,6 @@
   <string name="zerion_version">Zerion verzia: %s</string>
   <string name="tor_version">Tor verzia: %s</string>
   
-  <string name="translator_thanks">Ďakujeme všetkým prispievateľom z Localization Lab, hlavne prekladateľom: Jozef Gaál</string>
   
   <string name="disappearing_messages_title">Miznúce správy</string>
   <string name="disappearing_messages_explanation_long">Zapnutím tohto nastavenia nové
@@ -3778,4 +3777,5 @@
 	<string name="eth_ux10_swap_checking">Kontroluje sa výmena</string>
 	<string name="eth_ux10_swap_status_checking">Kontroluje sa stav</string>
 	<string name="eth_ux10_refresh_running">Obnoviť, práve sa aktualizuje</string>
+	<string name="st_about_thanks">Ďakujeme všetkým, ktorí Zerion testujú, hlásia problémy a pomáhajú ho zlepšovať.</string>
 </resources>

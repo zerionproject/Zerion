@@ -423,7 +423,6 @@
   <string name="zerion_version">Издание на Zerion: %s</string>
   <string name="tor_version">Издание на Tor: %s</string>
   
-  <string name="translator_thanks">Благодарим на всички сътрудници на Localization Lab</string>
   
   <string name="disappearing_messages_title">Изчезващи съобщения</string>
   <string name="disappearing_messages_explanation_long">При включване, тази настройка прави бъдещите съобщения в този разговор да изчезват след 7\u00A0дни.
@@ -3630,4 +3629,5 @@
 	<string name="eth_ux10_swap_checking">Проверява се размяната</string>
 	<string name="eth_ux10_swap_status_checking">Проверява се състоянието</string>
 	<string name="eth_ux10_refresh_running">Опресни, обновява се сега</string>
+	<string name="st_about_thanks">Благодарим на всички, които тестват Zerion, съобщават за проблеми и помагат да стане по-добър.</string>
 </resources>

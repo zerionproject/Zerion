@@ -436,7 +436,6 @@
   <string name="zerion_version">Versión de Zerion: %s</string>
   <string name="tor_version">Versión de Tor: %s</string>
   
-  <string name="translator_thanks">Gracias a todos los colaboradores del Laboratorio de Traducción</string>
   
   <string name="disappearing_messages_title">Mensajes con caducidad</string>
   <string name="disappearing_messages_explanation_long">Activar este ajuste hará que los nuevos
@@ -3716,4 +3715,5 @@
 	<string name="eth_ux10_swap_checking">Comprobando el intercambio</string>
 	<string name="eth_ux10_swap_status_checking">Comprobando el estado</string>
 	<string name="eth_ux10_refresh_running">Actualizar, actualizando ahora</string>
+	<string name="st_about_thanks">Gracias a todas las personas que prueban Zerion, informan de problemas y ayudan a mejorarlo.</string>
 </resources>

@@ -424,7 +424,6 @@
   <string name="zerion_version">Zerion ভার্সন: %s</string>
   <string name="tor_version">Tor ভার্সন: %s</string>
   
-  <string name="translator_thanks">Localization Lab-এর সকল অবদানকারীদের ধন্যবাদ। বিশেষ করে আশরাফুল হক কে।</string>
   
   <string name="disappearing_messages_title">অদৃশ্য হওয়া বার্তাগুলি</string>
   <string name="disappearing_messages_explanation_long">এই সেটিংটি চালু করলে এই কথোপকথনে নতুন
@@ -3635,4 +3634,5 @@
 	<string name="eth_ux10_swap_checking">সোয়াপ যাচাই করা হচ্ছে</string>
 	<string name="eth_ux10_swap_status_checking">অবস্থা যাচাই করা হচ্ছে</string>
 	<string name="eth_ux10_refresh_running">রিফ্রেশ করুন, এখন আপডেট হচ্ছে</string>
+	<string name="st_about_thanks">যাঁরা Zerion পরীক্ষা করেন, সমস্যা জানান এবং এটিকে আরও ভালো করতে সাহায্য করেন, তাঁদের সবাইকে ধন্যবাদ।</string>
 </resources>

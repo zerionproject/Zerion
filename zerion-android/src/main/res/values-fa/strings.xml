@@ -418,7 +418,6 @@
   <string name="zerion_version">نسخه Zerion: %s</string>
   <string name="tor_version">نسخه Tor: %s</string>
   
-  <string name="translator_thanks">با تشکر از همه مشارکت کنندگان در Localization Lab بخصوص erinm، Reza Ghasemi، Mohsen Eghbal و Vox.</string>
   
   <string name="disappearing_messages_title">پیام‌های ناپدید شونده</string>
   <string name="disappearing_messages_explanation_long">روشن کردن این تنظیمات موجب خواهد شد تا پیام‌های جدید
@@ -3638,4 +3637,5 @@
 	<string name="eth_ux10_swap_checking">در حال بررسی مبادله</string>
 	<string name="eth_ux10_swap_status_checking">در حال بررسی وضعیت</string>
 	<string name="eth_ux10_refresh_running">به‌روزرسانی، اکنون در حال به‌روزرسانی</string>
+	<string name="st_about_thanks">سپاس از همه کسانی که Zerion را آزمایش می‌کنند، مشکلات را گزارش می‌دهند و به بهتر شدن آن کمک می‌کنند.</string>
 </resources>

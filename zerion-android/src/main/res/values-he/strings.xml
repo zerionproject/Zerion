@@ -1711,7 +1711,6 @@
 	<string name="zerion_version">גרסת Zerion: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">הקישור הועתק. יש לפתוח אותו בדפדפן Tor כדי לשמור על פרטיות כתובת ה-IP שלך.</string>
 	<string name="tor_version">גרסת Tor: %s</string>
-	<string name="translator_thanks">תודה לכל התורמים ב-Localization Lab</string>
 	<string name="off">כבוי</string>
 	<string name="seconds_short">שנ׳</string>
 	<string name="minutes_short">דק׳</string>
@@ -3727,4 +3726,5 @@
 	<string name="eth_ux10_swap_checking">בודק את ההחלפה</string>
 	<string name="eth_ux10_swap_status_checking">בודק את המצב</string>
 	<string name="eth_ux10_refresh_running">רענון, מתעדכן כעת</string>
+	<string name="st_about_thanks">תודה לכל מי שבודק את Zerion, מדווח על בעיות ועוזר לשפר אותו.</string>
 </resources>

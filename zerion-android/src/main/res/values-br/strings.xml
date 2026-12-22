@@ -1435,7 +1435,6 @@
 	<string name="zerion_version">Handelv Zerion: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">Ere eilet. Digorit anezhañ e Tor Browser evit mirout ho chomlec\'h IP prevez.</string>
 	<string name="tor_version">Handelv Tor: %s</string>
-	<string name="translator_thanks">Trugarez d\'an holl genlabourerien e Localization Lab</string>
 	<string name="learn_more">Gouzout hiroc\'h</string>
 	<string name="off">Lazhet</string>
 	<string name="seconds_short">eil</string>
@@ -3781,4 +3780,5 @@
 	<string name="eth_ux10_swap_checking">O wiriañ an eskemm</string>
 	<string name="eth_ux10_swap_status_checking">O wiriañ ar stad</string>
 	<string name="eth_ux10_refresh_running">Freskaat, o hizivaat bremañ</string>
+	<string name="st_about_thanks">Trugarez d\'an holl re a amprou Zerion, a zanevell kudennoù hag a sikour d\'e wellaat.</string>
 </resources>

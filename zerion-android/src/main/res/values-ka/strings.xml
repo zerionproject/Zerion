@@ -415,7 +415,6 @@
   <string name="zerion_version">Zerion-ის ვერსია: %s</string>
   <string name="tor_version">Tor-ის ვერსია: %s</string>
   
-  <string name="translator_thanks">დიდი მადლობა ყველას, ვინც წვლილი შეიტანა Localization-Lab-ში</string>
   
   <string name="disappearing_messages_title">გაქრობადი შეტყობინებები</string>
   <string name="disappearing_messages_explanation_long">ამ პარამეტრის ჩართვის შედეგად ახალი
@@ -3634,4 +3633,5 @@
 	<string name="eth_ux10_swap_checking">მოწმდება გაცვლა</string>
 	<string name="eth_ux10_swap_status_checking">მოწმდება სტატუსი</string>
 	<string name="eth_ux10_refresh_running">განახლება, ახლა მიმდინარეობს განახლება</string>
+	<string name="st_about_thanks">მადლობა ყველას, ვინც Zerion-ს ტესტავს, პრობლემებს გვატყობინებს და მის გაუმჯობესებაში გვეხმარება.</string>
 </resources>

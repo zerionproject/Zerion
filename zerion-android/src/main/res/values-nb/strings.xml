@@ -418,7 +418,6 @@
   <string name="zerion_version">Zerion versjon: %s</string>
   <string name="tor_version">Tor versjon: %s</string>
   
-  <string name="translator_thanks">En takk til alle bidragsytere og til Lokaliseringslabben</string>
   
   <string name="disappearing_messages_title">Selvforsvinnende meldinger</string>
   <string name="disappearing_messages_explanation_long">Ved å skru på denne innstillingen så vil nye
@@ -3637,4 +3636,5 @@
 	<string name="eth_ux10_swap_checking">Sjekker byttet</string>
 	<string name="eth_ux10_swap_status_checking">Sjekker statusen</string>
 	<string name="eth_ux10_refresh_running">Oppdater, oppdaterer nå</string>
+	<string name="st_about_thanks">Takk til alle som tester Zerion, melder fra om problemer og hjelper til med å gjøre appen bedre.</string>
 </resources>

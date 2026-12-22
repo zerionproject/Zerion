@@ -46,7 +46,9 @@ public class AboutPageTest {
 		assertEquals(page.getString(R.string.tor_version,
 				BuildConfig.TorVersion), text(page, R.id.TorVersion));
 		assertEquals("zerion.chat", text(page, R.id.st_about_website_url));
-		assertNotNull(page.requireView().findViewById(R.id.TranslatorThanks));
+		assertEquals(page.getString(R.string.st_about_thanks),
+				text(page, R.id.st_about_thanks));
+		assertTrue(text(page, R.id.st_about_thanks).contains("Zerion"));
 	}
 
 	@Test

@@ -1572,7 +1572,6 @@
 	<string name="zerion_version">Versi Zerion: %s</string>
 	<string name="zerion_url_copied_open_in_tor_browser">Pautan disalin. Bukanya dalam Pelayar Tor untuk merahsiakan IP anda.</string>
 	<string name="tor_version">Versi Tor: %s</string>
-	<string name="translator_thanks">Terima kasih kepada semua penyumbang di Localization Lab</string>
 	<string name="learn_more">Ketahui lebih lanjut</string>
 	<string name="off">Mati</string>
 	<string name="seconds_short">saat</string>
@@ -3494,4 +3493,5 @@
 	<string name="eth_ux10_swap_checking">Menyemak pertukaran</string>
 	<string name="eth_ux10_swap_status_checking">Menyemak status</string>
 	<string name="eth_ux10_refresh_running">Muat semula, sedang dikemas kini</string>
+	<string name="st_about_thanks">Terima kasih kepada semua yang menguji Zerion, melaporkan masalah dan membantu menjadikannya lebih baik.</string>
 </resources>

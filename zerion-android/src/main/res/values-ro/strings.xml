@@ -434,7 +434,6 @@
   <string name="zerion_version">Versiune Zerion: %s</string>
   <string name="tor_version">Versiune Tor: %s</string>
   
-  <string name="translator_thanks">Mulțumiri tuturor colaboratorilor de la Localization Lab</string>
   
   <string name="disappearing_messages_title">Mesaje care dispar</string>
   <string name="disappearing_messages_explanation_long">Activarea acestei setări va face ca noile
@@ -3706,4 +3705,5 @@
 	<string name="eth_ux10_swap_checking">Se verifică schimbul</string>
 	<string name="eth_ux10_swap_status_checking">Se verifică starea</string>
 	<string name="eth_ux10_refresh_running">Reîmprospătează, se actualizează acum</string>
+	<string name="st_about_thanks">Mulțumim tuturor celor care testează Zerion, raportează probleme și ajută la îmbunătățirea lui.</string>
 </resources>

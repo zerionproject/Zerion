@@ -425,7 +425,6 @@
   <string name="zerion_version">Zerion sürümü: %s</string>
   <string name="tor_version">Tor sürümü: %s</string>
   
-  <string name="translator_thanks">Tüm Localization Lab katkıları için teşekkürler</string>
   
   <string name="disappearing_messages_title">Kaybolan iletiler</string>
   <string name="disappearing_messages_explanation_long">Bu ayarı açtığınızda
@@ -3639,4 +3638,5 @@
 	<string name="eth_ux10_swap_checking">Takas denetleniyor</string>
 	<string name="eth_ux10_swap_status_checking">Durum denetleniyor</string>
 	<string name="eth_ux10_refresh_running">Yenile, şimdi güncelleniyor</string>
+	<string name="st_about_thanks">Zerion\'u test eden, sorunları bildiren ve onu daha iyi hâle getirmeye yardım eden herkese teşekkürler.</string>
 </resources>

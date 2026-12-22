@@ -424,7 +424,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
   <string name="zerion_version">Zerion verzió: %s</string>
   <string name="tor_version">Tor verzió: %s</string>
   
-  <string name="translator_thanks">Köszönet minden közreműködőnek a Lokalizációs Laborban</string>
   
   <string name="disappearing_messages_title">Eltűnő üzenetek</string>
   <string name="disappearing_messages_explanation_long">Bekapcsolva ezt  beállítást az új
@@ -3637,4 +3636,5 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="eth_ux10_swap_checking">A csere ellenőrzése</string>
 	<string name="eth_ux10_swap_status_checking">Az állapot ellenőrzése</string>
 	<string name="eth_ux10_refresh_running">Frissítés, frissítés folyamatban</string>
+	<string name="st_about_thanks">Köszönjük mindenkinek, aki teszteli a Zeriont, hibákat jelent, és segít jobbá tenni.</string>
 </resources>

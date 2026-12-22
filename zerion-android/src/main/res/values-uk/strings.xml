@@ -440,7 +440,6 @@
   <string name="zerion_version">Версія Zerion %s</string>
   <string name="tor_version">Версія Tor %s</string>
   
-  <string name="translator_thanks">Дякуємо всім хто вніс свій внесок у Localization Lab</string>
   
   <string name="disappearing_messages_title">Самознищувані повідомлення</string>
   <string name="disappearing_messages_explanation_long">Коли цей параметр увімкнено, нові
@@ -3778,4 +3777,5 @@
 	<string name="eth_ux10_swap_checking">Перевірка обміну</string>
 	<string name="eth_ux10_swap_status_checking">Перевірка стану</string>
 	<string name="eth_ux10_refresh_running">Оновити, триває оновлення</string>
+	<string name="st_about_thanks">Дякуємо всім, хто тестує Zerion, повідомляє про проблеми й допомагає зробити його кращим.</string>
 </resources>

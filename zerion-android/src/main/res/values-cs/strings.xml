@@ -443,7 +443,6 @@
   <string name="zerion_version">Zerion verze: %s</string>
   <string name="tor_version">Tor verze: %s</string>
   
-  <string name="translator_thanks">Díky všem, kdo přispěli k překladu aplikace na https://www.transifex.com/otf/zerion</string>
   
   <string name="disappearing_messages_title">Mizející zprávy</string>
   <string name="disappearing_messages_explanation_long">Zapnutím této volby znamená, že nové
@@ -3778,4 +3777,5 @@
 	<string name="eth_ux10_swap_checking">Kontroluje se směna</string>
 	<string name="eth_ux10_swap_status_checking">Kontroluje se stav</string>
 	<string name="eth_ux10_refresh_running">Obnovit, právě se aktualizuje</string>
+	<string name="st_about_thanks">Děkujeme všem, kdo Zerion testují, hlásí problémy a pomáhají ho zlepšovat.</string>
 </resources>

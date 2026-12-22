@@ -439,7 +439,6 @@
   <string name="zerion_version">Wersja Zerion: %s</string>
   <string name="tor_version">Wersja Tor: %s</string>
   
-  <string name="translator_thanks">Dziękujemy wszystkim wspierającym z Localization Lab</string>
   
   <string name="disappearing_messages_title">Znikające wiadomości</string>
   <string name="disappearing_messages_explanation_long">Włączenie tego ustawienia spowoduje, że
@@ -3778,4 +3777,5 @@
 	<string name="eth_ux10_swap_checking">Sprawdzanie wymiany</string>
 	<string name="eth_ux10_swap_status_checking">Sprawdzanie stanu</string>
 	<string name="eth_ux10_refresh_running">Odśwież, trwa aktualizowanie</string>
+	<string name="st_about_thanks">Dziękujemy wszystkim, którzy testują Zerion, zgłaszają problemy i pomagają go ulepszać.</string>
 </resources>

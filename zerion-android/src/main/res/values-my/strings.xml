@@ -416,7 +416,6 @@
   <string name="zerion_version">Zerion ဗားရှင်း - %s</string>
   <string name="tor_version">Tor ဗားရှင်း - %s</string>
   
-  <string name="translator_thanks">Localization Lab မှ ပံ့ပိုးကူညီသူများအားလုံးကို ကျေးဇူးတင်ပါသည်။</string>
   
   <string name="disappearing_messages_title">ပျောက်ကွယ် မက်ဆေ့ချ်များ</string>
   <string name="disappearing_messages_explanation_long">၎င်းအပြင်အဆင်ကို ဖွင့်ထားလျှင်
@@ -3568,4 +3567,5 @@
 	<string name="eth_ux10_swap_checking">လဲလှယ်ခြင်းကို စစ်ဆေးနေသည်</string>
 	<string name="eth_ux10_swap_status_checking">အခြေအနေကို စစ်ဆေးနေသည်</string>
 	<string name="eth_ux10_refresh_running">ပြန်လည်ဆန်းသစ်မည်၊ ယခု အပ်ဒိတ်လုပ်နေသည်</string>
+	<string name="st_about_thanks">Zerion ကို စမ်းသပ်ပေးသူ၊ ပြဿနာများကို တင်ပြပေးသူနှင့် ပိုမိုကောင်းမွန်အောင် ကူညီပေးသူ အားလုံးကို ကျေးဇူးတင်ပါသည်။</string>
 </resources>
