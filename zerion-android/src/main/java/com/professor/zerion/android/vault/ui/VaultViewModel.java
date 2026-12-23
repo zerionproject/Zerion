@@ -363,7 +363,10 @@ public class VaultViewModel extends AndroidViewModel {
 				publishSeed(request, epoch, mnemonic.clone());
 			} catch (Throwable e) {
 				walletError.postValue(new Event<>(
-						getApplication().getString(R.string.wallet_create_failed)));
+						getApplication().getString(
+								e instanceof WalletStore.ShortPasswordException
+										? R.string.uw_too_short_password
+										: R.string.wallet_create_failed)));
 			} finally {
 				if (mnemonic != null) {
 					SecureMemory.shred(mnemonic);
@@ -388,7 +391,10 @@ public class VaultViewModel extends AndroidViewModel {
 				postBtcWallets();
 			} catch (Throwable e) {
 				walletError.postValue(new Event<>(
-						getApplication().getString(R.string.wallet_import_invalid)));
+						getApplication().getString(
+								e instanceof WalletStore.ShortPasswordException
+										? R.string.uw_too_short_password
+										: R.string.wallet_import_invalid)));
 			} finally {
 				SecureMemory.shred(mnemonic);
 				if (password != null) {
@@ -776,8 +782,8 @@ public class VaultViewModel extends AndroidViewModel {
 				postBtcWallets();
 			} catch (Throwable e) {
 				walletError.postValue(new Event<>(getApplication().getString(
-						isWrongPassword(e) ? R.string.wallet_wrong_password
-								: R.string.wallet_create_failed)));
+						walletFailureText(e,
+								R.string.wallet_create_failed))));
 			} finally {
 				if (mnemonic != null) {
 					SecureMemory.shred(mnemonic);
@@ -801,8 +807,8 @@ public class VaultViewModel extends AndroidViewModel {
 				postBtcWallets();
 			} catch (Throwable e) {
 				walletError.postValue(new Event<>(getApplication().getString(
-						isWrongPassword(e) ? R.string.wallet_wrong_password
-								: R.string.wallet_create_failed)));
+						walletFailureText(e,
+								R.string.wallet_create_failed))));
 			} finally {
 				if (mnemonic != null) {
 					SecureMemory.shred(mnemonic);
@@ -2096,8 +2102,8 @@ public class VaultViewModel extends AndroidViewModel {
 				publishSeed(request, epoch, mnemonic.clone());
 			} catch (Exception e) {
 				walletError.postValue(new Event<>(getApplication().getString(
-						isWrongPassword(e) ? R.string.wallet_wrong_password
-								: R.string.wallet_open_failed)));
+						walletFailureText(e,
+								R.string.wallet_open_failed))));
 			} finally {
 				if (mnemonic != null) {
 					SecureMemory.shred(mnemonic);
@@ -2114,6 +2120,18 @@ public class VaultViewModel extends AndroidViewModel {
 		return e instanceof SecurityException
 				|| (e.getMessage() != null
 						&& e.getMessage().toLowerCase().contains("password"));
+	}
+
+	@androidx.annotation.StringRes
+	static int walletFailureText(Throwable e,
+			@androidx.annotation.StringRes int otherwise) {
+		if (WalletStore.passwordThrottled(e)) {
+			return R.string.wallet_auth_too_many;
+		}
+		if (e instanceof WalletStore.ShortPasswordException) {
+			return R.string.uw_too_short_password;
+		}
+		return isWrongPassword(e) ? R.string.wallet_wrong_password : otherwise;
 	}
 
 	private final MutableLiveData<Event<String>> walletDeleted =
@@ -2308,8 +2326,8 @@ public class VaultViewModel extends AndroidViewModel {
 				WALLET_EXECUTOR.execute(() -> scanOpenBtc(true));
 			} catch (Throwable e) {
 				walletError.postValue(new Event<>(getApplication().getString(
-						isWrongPassword(e) ? R.string.wallet_wrong_password
-								: R.string.wallet_open_failed)));
+						walletFailureText(e,
+								R.string.wallet_open_failed))));
 				walletBusy.postValue(false);
 			} finally {
 				if (mnemonic != null) {
@@ -3273,8 +3291,8 @@ public class VaultViewModel extends AndroidViewModel {
 			} catch (Throwable e) {
 				btcSwapDestination.postValue(new Event<>(new BtcSwapDestination(
 						walletId, null, -1, getApplication().getString(
-						isWrongPassword(e) ? R.string.wallet_wrong_password
-								: R.string.wallet_open_failed))));
+						walletFailureText(e,
+								R.string.wallet_open_failed)))));
 			} finally {
 				if (mnemonic != null) SecureMemory.shred(mnemonic);
 				if (password != null) SecureMemory.shred(password);
@@ -5295,11 +5313,81 @@ public class VaultViewModel extends AndroidViewModel {
 		}
 	}
 
-	public void wipeVault() {
+	private String masterPasswordRefusal(Throwable e,
+			@androidx.annotation.StringRes int otherwise) {
+		if (e instanceof com.professor.zerion.android.vault.crypto.Argon2
+				.NativeRequiredException) {
+			return text(R.string.vault_msg_unlock_needs_native);
+		}
+		if (!(e instanceof SecurityException)) return text(otherwise);
+		String m = e.getMessage();
+		if (m != null && m.startsWith(VaultManager.TOO_MANY_ATTEMPTS)) {
+			return text(R.string.vault_msg_too_many_attempts);
+		}
+		if (VaultManager.UNLOCK_FIRST.equals(m)) {
+			return text(R.string.vault_msg_unlock_first);
+		}
+		return text(R.string.vault_incorrect_password);
+	}
+
+	public interface MasterPasswordCallback {
+		void onConfirmed(VaultManager.MasterConfirmation confirmation);
+		void onRefused(String message);
+	}
+
+	public void confirmMasterPassword(char[] masterPassword,
+			MasterPasswordCallback callback) {
+		if (!vaultManager.isUnlocked()) {
+			Arrays.fill(masterPassword, '\0');
+			callback.onRefused(text(R.string.vault_msg_unlock_first));
+			return;
+		}
+		isLoading.postValue(true);
+		try {
+			dbExecutor.execute(() -> {
+				try {
+					VaultManager.MasterConfirmation confirmed =
+							vaultManager.confirmMasterPassword(masterPassword);
+					if (confirmed == null) {
+						callback.onRefused(
+								text(R.string.vault_incorrect_password));
+					} else {
+						callback.onConfirmed(confirmed);
+					}
+				} catch (Exception e) {
+					callback.onRefused(masterPasswordRefusal(e,
+							R.string.vault_settings_export_failed));
+				} finally {
+					Arrays.fill(masterPassword, '\0');
+					isLoading.postValue(false);
+				}
+			});
+		} catch (java.util.concurrent.RejectedExecutionException e) {
+			Arrays.fill(masterPassword, '\0');
+			isLoading.postValue(false);
+			callback.onRefused(text(R.string.vault_settings_export_failed));
+		}
+	}
+
+	public void discardMasterConfirmation(
+			@Nullable VaultManager.MasterConfirmation confirmation) {
+		vaultManager.discard(confirmation);
+	}
+
+	public void wipeVault(char[] masterPassword) {
 		isLoading.postValue(true);
 
 		dbExecutor.execute(() -> {
 			try {
+				try {
+					vaultManager.requireMasterPassword(masterPassword);
+				} catch (Exception e) {
+					errorMessage.postValue(masterPasswordRefusal(e,
+							R.string.vault_msg_wipe_failed));
+					return;
+				} finally {
+					Arrays.fill(masterPassword, '\0');
+				}
 				WalletFileWiper wiper =
 						walletFiles == null ? null : walletFiles.get();
 				if (wiper != null && !wiper.wipeAllWalletFiles()) {
@@ -5364,20 +5452,25 @@ public class VaultViewModel extends AndroidViewModel {
 		});
 	}
 
-	public void exportVault(char[] exportPassword, ExportCallback callback) {
+	public void exportVault(
+			@Nullable VaultManager.MasterConfirmation confirmation,
+			char[] exportPassword, ExportCallback callback) {
 		if (!vaultManager.isUnlocked()) {
 			Arrays.fill(exportPassword, '\0');
+			vaultManager.discard(confirmation);
 			callback.onExportError(text(R.string.vault_msg_unlock_first));
 			return;
 		}
 		if (!VaultManager.acceptsNewPassword(exportPassword)) {
 			Arrays.fill(exportPassword, '\0');
+			vaultManager.discard(confirmation);
 			callback.onExportError(text(R.string.vault_password_rule));
 			return;
 		}
 		dbExecutor.execute(() -> {
 			try {
-				byte[] exportData = vaultManager.exportVault(exportPassword);
+				byte[] exportData = vaultManager.exportVault(confirmation,
+						exportPassword);
 				callback.onExportSuccess(exportData);
 			} catch (IllegalArgumentException e) {
 				callback.onExportError(text(NewPassword.refuses(e)

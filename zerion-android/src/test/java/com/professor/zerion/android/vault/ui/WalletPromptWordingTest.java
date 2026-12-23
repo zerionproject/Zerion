@@ -525,13 +525,18 @@ public class WalletPromptWordingTest {
 		assertTrue(flat(body(detail, "private void showAuthorize(PendingSend "
 				+ "p, boolean wrongPassword)")).contains(flat(
 				"til.setError(WalletSecretText.walletWrong(requireContext(),"
-						+ " walletName));")));
-		for (String texts : new String[] {"private String messageFor(",
-				"private String sendMessageFor(XmrError e)"}) {
-			assertTrue(texts, flat(body(detail, texts)).contains(flat(
-					"case WRONG_PASSWORD: return WalletSecretText"
-							+ ".walletWrong(requireContext(), walletName);")));
-		}
+						+ " walletName, viewModel.walletPasswordThrottled("
+						+ "walletId)));")));
+		assertTrue(flat(body(detail, "private String messageFor("))
+				.contains(flat("case WRONG_PASSWORD: return WalletSecretText"
+						+ ".walletWrong(requireContext(), named ? walletName "
+						+ ": null, viewModel.walletPasswordThrottled("
+						+ "walletId));")));
+		assertTrue(flat(body(detail,
+				"private String sendMessageFor(XmrError e)")).contains(flat(
+				"case WRONG_PASSWORD: return WalletSecretText"
+						+ ".walletWrong(requireContext(), walletName, "
+						+ "viewModel.walletPasswordThrottled(walletId));")));
 		String list = source("XmrWalletFragment.java");
 		assertFalse(list.contains("R.string.wallet_wrong_password"));
 		for (String prompt : new String[] {

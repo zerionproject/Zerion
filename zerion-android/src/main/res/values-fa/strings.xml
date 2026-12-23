@@ -500,7 +500,6 @@
 	<string name="wallet_send_broadcast">ارسال</string>
 	<string name="wallet_history">تراکنش‌های اخیر</string>
 	<string name="wallet_history_empty">هنوز تراکنشی وجود ندارد</string>
-	<string name="wallet_sent">تراکنش ارسال شد: %1$s</string>
 	<string name="wallet_address_copied">نشانی کپی شد</string>
 	<string name="wallet_load_failed">بارگذاری کیف پول‌های شما ممکن نشد</string>
 	<string name="wallet_create_failed">ساخت کیف پول ممکن نشد</string>

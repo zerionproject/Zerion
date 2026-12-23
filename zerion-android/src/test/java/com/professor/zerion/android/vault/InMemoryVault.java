@@ -147,7 +147,7 @@ public final class InMemoryVault {
 		char[] expected = passwords.get(id);
 		if (withPassword && (expected == null
 				|| !Arrays.equals(expected, password))) {
-			throw new SecurityException("Wrong password");
+			throw new VaultManager.WrongItemPasswordException();
 		}
 		return c.clone();
 	}

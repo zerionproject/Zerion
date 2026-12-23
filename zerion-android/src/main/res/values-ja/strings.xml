@@ -1622,7 +1622,6 @@
 	<string name="wallet_send_broadcast">送る</string>
 	<string name="wallet_history">最近の取引</string>
 	<string name="wallet_history_empty">取引がまだありません</string>
-	<string name="wallet_sent">取引を送信しました：%1$s</string>
 	<string name="wallet_address_copied">アドレスをコピーしました</string>
 	<string name="wallet_load_failed">ウォレットを読み込めませんでした</string>
 	<string name="wallet_create_failed">ウォレットを作成できませんでした</string>

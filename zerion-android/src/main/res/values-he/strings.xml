@@ -445,7 +445,6 @@
 	<string name="wallet_send_broadcast">שליחה</string>
 	<string name="wallet_history">עסקאות אחרונות</string>
 	<string name="wallet_history_empty">אין עדיין עסקאות</string>
-	<string name="wallet_sent">העסקה נשלחה: %1$s</string>
 	<string name="wallet_address_copied">הכתובת הועתקה</string>
 	<string name="wallet_load_failed">לא ניתן לטעון את הארנקים שלכם</string>
 	<string name="wallet_create_failed">לא ניתן ליצור את הארנק</string>

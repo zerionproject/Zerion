@@ -516,7 +516,6 @@
 	<string name="wallet_send_broadcast">Trimite</string>
 	<string name="wallet_history">Tranzacții recente</string>
 	<string name="wallet_history_empty">Nicio tranzacție încă</string>
-	<string name="wallet_sent">Tranzacție trimisă: %1$s</string>
 	<string name="wallet_address_copied">Adresă copiată</string>
 	<string name="wallet_load_failed">Portofelele nu au putut fi încărcate</string>
 	<string name="wallet_create_failed">Portofelul nu a putut fi creat</string>

@@ -97,10 +97,14 @@ Three independent secrets, never conflated:
    only in a 64-bit process on a phone that is not a low-RAM device and
    with the native library, otherwise 256 MiB / t=3, or 128 MiB / t=6 where
    256 MiB cannot be allocated, plus the keystore factor). A vault export
-   is the recommended backup for the wallets kept in the vault.
+   is the recommended backup for the wallets kept in the vault. With the
+   vault open, an export and the vault wipe in the vault settings ask for
+   this password again and check it as an unlock is checked.
 2. **Per-wallet password**: a second factor sealing an individual wallet's seed
    (Argon2id 64 MiB / t=3, per-item salt). For XMR it also derives the spend
-   wallet's main-file key.
+   wallet's main-file key. A new wallet password has at least 6 characters.
+   Wrong tries are counted per wallet inside the vault and delayed, as the
+   wallets PIN is.
 3. **Per-send / per-transaction authorization**: a fresh authentication bound to
    the exact reviewed transaction, consumed once at broadcast/relay.
 

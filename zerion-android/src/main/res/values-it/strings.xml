@@ -1635,7 +1635,6 @@
 	<string name="wallet_send_broadcast">Invia</string>
 	<string name="wallet_history">Transazioni recenti</string>
 	<string name="wallet_history_empty">Nessuna transazione</string>
-	<string name="wallet_sent">Transazione inviata: %1$s</string>
 	<string name="wallet_address_copied">Indirizzo copiato</string>
 	<string name="wallet_load_failed">Impossibile caricare i tuoi portafogli</string>
 	<string name="wallet_create_failed">Impossibile creare il portafoglio</string>

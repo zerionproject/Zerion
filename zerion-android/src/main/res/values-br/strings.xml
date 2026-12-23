@@ -1953,7 +1953,6 @@
 	<string name="wallet_send_broadcast">Kas</string>
 	<string name="wallet_history">Treuzgwerzhioù diwezhañ</string>
 	<string name="wallet_history_empty">Treuzgwerzh ebet c\'hoazh</string>
-	<string name="wallet_sent">Treuzgwerzh kaset: %1$s</string>
 	<string name="wallet_address_copied">Chomlec\'h eilet</string>
 	<string name="wallet_load_failed">N\'eus ket bet gallet kargañ ho yalc\'hoù</string>
 	<string name="wallet_create_failed">N\'eus ket bet gallet krouiñ ar yalc\'h</string>

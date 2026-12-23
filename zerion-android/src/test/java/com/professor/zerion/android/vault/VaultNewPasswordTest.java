@@ -485,21 +485,23 @@ public class VaultNewPasswordTest {
 		VaultManager m = created();
 		m.addItem(VaultItem.ItemType.NOTE, "note", bytes("kept"));
 
+		VaultManager.MasterConfirmation confirmed =
+				m.confirmMasterPassword(PASSWORD.clone());
 		assertThrows(IllegalArgumentException.class, () ->
-				m.exportVault(ONLY_PICTURES.clone()));
+				m.exportVault(confirmed, ONLY_PICTURES.clone()));
 		assertThrows(IllegalArgumentException.class, () ->
-				m.exportVault(ONLY_INVISIBLE.clone()));
+				m.exportVault(confirmed, ONLY_INVISIBLE.clone()));
 		assertThrows(IllegalArgumentException.class, () ->
-				m.exportVault(WIPED.clone()));
+				m.exportVault(confirmed, WIPED.clone()));
 		assertThrows(IllegalArgumentException.class, () ->
-				m.exportVault(FOUR_AND_PICTURES.clone()));
+				m.exportVault(confirmed, FOUR_AND_PICTURES.clone()));
 		assertThrows(IllegalArgumentException.class, () ->
-				m.exportVault("Seven7&".toCharArray()));
+				m.exportVault(confirmed, "Seven7&".toCharArray()));
 
 		VaultViewModel vm = screens(m);
 		String[] reported = new String[1];
 		byte[][] written = new byte[1][];
-		vm.exportVault(ONLY_PICTURES.clone(),
+		vm.exportVault(confirmed, ONLY_PICTURES.clone(),
 				new VaultViewModel.ExportCallback() {
 					@Override
 					public void onExportSuccess(byte[] data) {
@@ -515,8 +517,11 @@ public class VaultNewPasswordTest {
 		assertNull(written[0]);
 		assertEquals(app.getString(R.string.vault_password_rule),
 				reported[0]);
-		assertNotNull(m.exportVault(EIGHT.clone()));
-		assertNotNull(m.exportVault(EIGHT_AND_PICTURES.clone()));
+		assertNotNull(m.exportVault(
+				m.confirmMasterPassword(PASSWORD.clone()), EIGHT.clone()));
+		assertNotNull(m.exportVault(
+				m.confirmMasterPassword(PASSWORD.clone()),
+				EIGHT_AND_PICTURES.clone()));
 	}
 
 	@Test

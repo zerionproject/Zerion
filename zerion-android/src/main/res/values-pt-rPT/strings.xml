@@ -566,7 +566,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="wallet_send_broadcast">Enviar</string>
 	<string name="wallet_history">Transações recentes</string>
 	<string name="wallet_history_empty">Ainda não há transações</string>
-	<string name="wallet_sent">Transação enviada: %1$s</string>
 	<string name="wallet_address_copied">Endereço copiado</string>
 	<string name="wallet_load_failed">Não foi possível carregar as suas carteiras</string>
 	<string name="wallet_create_failed">Não foi possível criar a carteira</string>

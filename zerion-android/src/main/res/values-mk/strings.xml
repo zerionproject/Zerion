@@ -431,7 +431,6 @@
 	<string name="wallet_send_broadcast">Испрати</string>
 	<string name="wallet_history">Неодамнешни трансакции</string>
 	<string name="wallet_history_empty">Сè уште нема трансакции</string>
-	<string name="wallet_sent">Трансакцијата е испратена: %1$s</string>
 	<string name="wallet_address_copied">Адресата е копирана</string>
 	<string name="wallet_load_failed">Не може да се вчитаат вашите паричници</string>
 	<string name="wallet_create_failed">Не може да се создаде паричникот</string>

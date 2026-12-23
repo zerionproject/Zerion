@@ -502,7 +502,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="wallet_send_broadcast">Envia</string>
 	<string name="wallet_history">Transaccions recents</string>
 	<string name="wallet_history_empty">Encara no hi ha cap transacció</string>
-	<string name="wallet_sent">Transacció enviada: %1$s</string>
 	<string name="wallet_address_copied">Adreça copiada</string>
 	<string name="wallet_load_failed">No s\'han pogut carregar els teus moneders</string>
 	<string name="wallet_create_failed">No s\'ha pogut crear el moneder</string>

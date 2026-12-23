@@ -543,7 +543,6 @@
 	<string name="wallet_send_broadcast">Gönder</string>
 	<string name="wallet_history">Son işlemler</string>
 	<string name="wallet_history_empty">Henüz işlem yok</string>
-	<string name="wallet_sent">İşlem gönderildi: %1$s</string>
 	<string name="wallet_address_copied">Adres kopyalandı</string>
 	<string name="wallet_load_failed">Cüzdanlarınız yüklenemedi</string>
 	<string name="wallet_create_failed">Cüzdan oluşturulamadı</string>

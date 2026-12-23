@@ -1621,7 +1621,6 @@
 	<string name="wallet_send_broadcast">傳送</string>
 	<string name="wallet_history">近期交易</string>
 	<string name="wallet_history_empty">尚無交易紀錄</string>
-	<string name="wallet_sent">交易已傳送：%1$s</string>
 	<string name="wallet_address_copied">已複製位址</string>
 	<string name="wallet_load_failed">無法載入你的錢包</string>
 	<string name="wallet_create_failed">無法建立錢包</string>

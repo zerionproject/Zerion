@@ -1636,7 +1636,6 @@
 	<string name="wallet_send_broadcast">Senden</string>
 	<string name="wallet_history">Letzte Transaktionen</string>
 	<string name="wallet_history_empty">Noch keine Transaktionen</string>
-	<string name="wallet_sent">Transaktion gesendet: %1$s</string>
 	<string name="wallet_address_copied">Adresse kopiert</string>
 	<string name="wallet_load_failed">Wallets konnten nicht geladen werden</string>
 	<string name="wallet_create_failed">Wallet konnte nicht erstellt werden</string>

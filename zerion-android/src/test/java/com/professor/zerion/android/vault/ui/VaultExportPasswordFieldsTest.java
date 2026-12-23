@@ -51,7 +51,7 @@ public class VaultExportPasswordFieldsTest {
 	private EditText confirm;
 
 	@Before
-	public void setUp() {
+	public void setUp() throws Exception {
 		ShadowDialog.reset();
 		Intent i = new Intent(ApplicationProvider.getApplicationContext(),
 				VaultActivity.class);
@@ -65,10 +65,11 @@ public class VaultExportPasswordFieldsTest {
 				.findFragmentById(R.id.vault_container);
 		assertTrue(shown instanceof VaultSettingsFragment);
 		settings = (VaultSettingsFragment) shown;
-		vault.findViewById(R.id.export_card).performClick();
-		idle();
-		((AlertDialog) ShadowDialog.getLatestDialog())
-				.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+		java.lang.reflect.Method afterTheVaultPassword =
+				VaultSettingsFragment.class.getDeclaredMethod(
+						"showExportPasswordDialog");
+		afterTheVaultPassword.setAccessible(true);
+		afterTheVaultPassword.invoke(settings);
 		idle();
 		dialog = (AlertDialog) ShadowDialog.getLatestDialog();
 		assertNotNull(dialog);

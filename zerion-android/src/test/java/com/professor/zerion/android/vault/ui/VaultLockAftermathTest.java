@@ -227,7 +227,7 @@ public class VaultLockAftermathTest {
 		rig.vault.unlocked = false;
 		rig.vault.runLockListeners();
 		VaultViewModelRig.settle();
-		assertEquals("2 registered, 1 after clearing, second LOCKED",
+		assertEquals("3 registered, 2 after clearing, second LOCKED",
 				registered + " registered, " + afterClear
 						+ " after clearing, second "
 						+ second.getVaultState().getValue());

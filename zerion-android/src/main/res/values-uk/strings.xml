@@ -522,7 +522,6 @@
 	<string name="wallet_send_broadcast">Надіслати</string>
 	<string name="wallet_history">Останні транзакції</string>
 	<string name="wallet_history_empty">Транзакцій ще немає</string>
-	<string name="wallet_sent">Транзакцію надіслано: %1$s</string>
 	<string name="wallet_address_copied">Адресу скопійовано</string>
 	<string name="wallet_load_failed">Не вдалося завантажити ваші гаманці</string>
 	<string name="wallet_create_failed">Не вдалося створити гаманець</string>

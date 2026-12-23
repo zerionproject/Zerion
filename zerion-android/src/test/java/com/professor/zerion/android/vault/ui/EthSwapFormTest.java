@@ -1113,8 +1113,8 @@ public class EthSwapFormTest {
 		assertTrue(f.walletChecked(new EthSwapViewModel.WalletCheck(refused,
 				"w2", null, R.string.eth_error_wrong_password)));
 		idle();
-		assertEquals(a.getString(R.string.eth_swf_wrong_wallet_password,
-				"Other"), ShadowToast.getTextOfLatestToast());
+		assertEquals(a.getString(R.string.wallet_wrong_password),
+				ShadowToast.getTextOfLatestToast());
 		assertEquals(select, text(root, R.id.eth_swap_recipient));
 		assertFalse(review.isEnabled());
 

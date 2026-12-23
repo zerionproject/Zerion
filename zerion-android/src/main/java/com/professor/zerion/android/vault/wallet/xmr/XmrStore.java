@@ -14,6 +14,10 @@ public interface XmrStore {
 	String createWallet(WalletCoin coin, String name, char[] mnemonic,
 			@Nullable char[] password) throws Exception;
 
+	default boolean passwordThrottled(@Nullable String walletId) {
+		return false;
+	}
+
 	char[] loadMnemonicChars(String walletId, @Nullable char[] password)
 			throws Exception;
 

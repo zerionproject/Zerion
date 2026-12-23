@@ -121,6 +121,12 @@ final class WalletSecretText {
 				: R.string.wpw_section_wrong_password, coin(ctx, coin));
 	}
 
+	static String walletWrong(Context ctx, @Nullable String walletName,
+			boolean throttled) {
+		if (throttled) return ctx.getString(R.string.wallet_auth_too_many);
+		return walletWrong(ctx, walletName);
+	}
+
 	static String walletWrong(Context ctx, @Nullable String walletName) {
 		String name = shown(walletName);
 		if (name.isEmpty()) {

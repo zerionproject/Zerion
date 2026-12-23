@@ -86,6 +86,28 @@ public final class SecureClipboard {
 		}
 	}
 
+	public static final int MAX_PASTE_CHARS = 2048;
+
+	@androidx.annotation.Nullable
+	public static String pastePlainText(Context ctx) {
+		ClipboardManager cm = (ClipboardManager) ctx.getSystemService(
+				Context.CLIPBOARD_SERVICE);
+		if (cm == null) return null;
+		try {
+			return plainText(cm.getPrimaryClip());
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
+	@androidx.annotation.Nullable
+	static String plainText(@androidx.annotation.Nullable ClipData clip) {
+		if (clip == null || clip.getItemCount() == 0) return null;
+		CharSequence text = clip.getItemAt(0).getText();
+		if (text == null || text.length() > MAX_PASTE_CHARS) return null;
+		return text.toString();
+	}
+
 	public static void clearIfOurs(Context ctx) {
 		if (lastCopiedDigest == null) return;
 		ClipboardManager cm = (ClipboardManager) ctx.getSystemService(

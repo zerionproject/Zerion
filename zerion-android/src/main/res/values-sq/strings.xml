@@ -508,7 +508,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="wallet_send_broadcast">Dërgo</string>
 	<string name="wallet_history">Transaksionet e fundit</string>
 	<string name="wallet_history_empty">Ende s\'ka transaksione</string>
-	<string name="wallet_sent">Transaksioni u dërgua: %1$s</string>
 	<string name="wallet_address_copied">Adresa u kopjua</string>
 	<string name="wallet_load_failed">Portofolat e tu nuk u ngarkuan dot</string>
 	<string name="wallet_create_failed">Portofoli nuk u krijua dot</string>

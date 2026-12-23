@@ -2665,6 +2665,10 @@ public final class XmrWalletManager
 		return false;
 	}
 
+	public boolean walletPasswordThrottled(@Nullable String walletId) {
+		return walletStore.passwordThrottled(walletId);
+	}
+
 	public boolean sectionOpen() {
 		return MoneroSectionGuard.valid(!vaultManager.isLockedNow(),
 				vaultManager.getLockGeneration());

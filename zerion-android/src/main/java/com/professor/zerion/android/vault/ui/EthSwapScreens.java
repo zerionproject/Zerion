@@ -1,8 +1,6 @@
 package com.professor.zerion.android.vault.ui;
 
 import android.app.Dialog;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
@@ -1405,7 +1403,7 @@ final class EthSwapScreens {
 			ThorSwapService.CheckedWallet w = result.wallet;
 			if (w == null) {
 				Toast.makeText(ctx, walletCheckError(ctx, result.error,
-						checkingName), Toast.LENGTH_LONG).show();
+						null), Toast.LENGTH_LONG).show();
 				return true;
 			}
 			if (!w.walletId.equals(checking)
@@ -1606,12 +1604,9 @@ final class EthSwapScreens {
 		}
 
 		private void paste() {
-			ClipboardManager cm = (ClipboardManager) ctx.getSystemService(
-					Context.CLIPBOARD_SERVICE);
-			ClipData clip = cm == null ? null : cm.getPrimaryClip();
-			CharSequence text = clip == null || clip.getItemCount() == 0 ? null
-					: clip.getItemAt(0).coerceToText(ctx);
-			String value = text == null ? "" : text.toString().trim();
+			String text = com.professor.zerion.android.util.SecureClipboard
+					.pastePlainText(ctx);
+			String value = text == null ? "" : text.trim();
 			if (value.isEmpty()) {
 				Toast.makeText(ctx, R.string.eth_clipboard_empty,
 						Toast.LENGTH_LONG).show();
@@ -2003,7 +1998,17 @@ final class EthSwapScreens {
 	}
 
 	static String walletCheckError(Context ctx, @StringRes int error,
-			String walletName) {
+			@Nullable String walletName) {
+		if (walletName == null) {
+			if (error == R.string.eth_error_wrong_password) {
+				return ctx.getString(R.string.wallet_wrong_password);
+			}
+			if (error == R.string.eth_error_password_needed) {
+				return ctx.getString(R.string.uw_password_empty);
+			}
+			return ctx.getString(
+					error == 0 ? R.string.eth_error_generic : error);
+		}
 		if (error == R.string.eth_error_wrong_password) {
 			return ctx.getString(R.string.eth_swf_wrong_wallet_password,
 					walletName);

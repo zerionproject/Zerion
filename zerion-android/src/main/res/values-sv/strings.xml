@@ -499,7 +499,6 @@
 	<string name="wallet_send_broadcast">Skicka</string>
 	<string name="wallet_history">Senaste transaktioner</string>
 	<string name="wallet_history_empty">Inga transaktioner ännu</string>
-	<string name="wallet_sent">Transaktion skickad: %1$s</string>
 	<string name="wallet_address_copied">Adress kopierad</string>
 	<string name="wallet_load_failed">Det gick inte att läsa in dina plånböcker</string>
 	<string name="wallet_create_failed">Det gick inte att skapa plånboken</string>

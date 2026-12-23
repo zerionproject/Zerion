@@ -422,7 +422,6 @@ Umepoteza nenosiri.</string>
 	<string name="wallet_send_broadcast">Tuma</string>
 	<string name="wallet_history">Miamala ya hivi karibuni</string>
 	<string name="wallet_history_empty">Bado hakuna miamala</string>
-	<string name="wallet_sent">Muamala umetumwa: %1$s</string>
 	<string name="wallet_address_copied">Anwani imenakiliwa</string>
 	<string name="wallet_load_failed">Imeshindwa kupakia pochi zako</string>
 	<string name="wallet_create_failed">Imeshindwa kutengeneza pochi</string>

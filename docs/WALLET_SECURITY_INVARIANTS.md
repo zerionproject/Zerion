@@ -98,6 +98,44 @@ release blocker, not a refactor.
    operation may leave a wallet listed-but-seedless, encrypted under a key the
    live header does not match, or unrecoverable.
 
+8. **A vault export and a vault wipe need the vault password again.** An open
+   vault is not enough. `VaultManager.exportVault` writes only for a
+   confirmation that `confirmMasterPassword` gave for the typed vault password,
+   and the vault settings wipe runs only after `requireMasterPassword`. Both
+   use the check of the unlock screen: the same counter, the same lockout and
+   the same time floor. A confirmation is used once, ends with the next lock
+   and after 10 minutes, and only the newest one counts. A wrong password
+   exports nothing and wipes nothing. The account wipe, the panic paths and
+   the removal of a profile do not go through the vault settings and are not
+   changed by this.
+
+9. **A wallet's own password has a floor and its wrong tries are counted.**
+   `WalletStore.createWallet` refuses a wallet password of 1 to 5 characters
+   for every coin, so create, import, restore, the Ethereum wallet made from a
+   Bitcoin phrase and a password change all have the floor of 6. A wallet
+   made earlier with a shorter password still opens. Every load of a
+   recovery phrase with a wallet password goes through
+   `WalletStore.loadMnemonicChars`, which counts a wrong password per wallet
+   with `WalletCredentialThrottle` (two free tries, then 1 second doubling up
+   to 5 minutes), keeps the count in the encrypted vault as the wallet secret
+   `password-tries`, restores it after a restart and clears it on the right
+   password. During the delay a try is refused before the password is tested
+   and is not counted. Only a failed open of the password layer is counted: a
+   locked vault, a damaged file and a prompt that was closed are not.
+
+10. **Wallet screens give nothing to other apps.** Every wallet fragment of
+    the three coins forces the screenshot block, whatever the vault setting
+    says. On Android 10 and 11 every full wallet screen (review, confirm,
+    swap review, speed up, cancel, recovery phrase, password prompts) and the
+    delete button of an Ethereum wallet refuse a touch while another window
+    covers any part of the screen; from Android 12 the system hides such
+    windows. Paste reads only the plain text of a clip, up to 2048 characters,
+    and never asks another app for content. A toast never carries a
+    transaction id or a wallet name. On Android 14 and later the recovery
+    words and the words of the phrase check are marked as sensitive for
+    accessibility, so only a service declared as an accessibility tool reads
+    them.
+
 ## Bitcoin invariants
 
 1. **reviewed == authenticated == signed == broadcast.** The transaction the user

@@ -268,7 +268,6 @@
 	<string name="wallet_send_broadcast">Pošalji</string>
 	<string name="wallet_history">Nedavne transakcije</string>
 	<string name="wallet_history_empty">Još nema transakcija</string>
-	<string name="wallet_sent">Transakcija poslata: %1$s</string>
 	<string name="wallet_address_copied">Adresa kopirana</string>
 	<string name="wallet_load_failed">Nije moguće učitati vaše novčanike</string>
 	<string name="wallet_create_failed">Nije moguće napraviti novčanik</string>

@@ -84,6 +84,8 @@ public class EthWalletFragment extends BaseFragment {
 	@Nullable
 	private String phraseAsked;
 	private final WalletSecretAsk secretAsk = new WalletSecretAsk();
+	@Nullable
+	private String askedWalletId;
 	private final List<Dialog> trackedDialogs = new ArrayList<>();
 
 	public static EthWalletFragment newInstance() {
@@ -198,8 +200,9 @@ public class EthWalletFragment extends BaseFragment {
 		viewModel.getError().observe(getViewLifecycleOwner(), ev -> {
 			Integer res = ev == null ? null : ev.getIfNotHandled();
 			if (res == null) return;
-			String text = errorText(res);
 			WalletPasswordScreen asking = openScreen;
+			String text = errorText(res,
+					asking != null && asking.isShowing());
 			if (asking != null && asking.isShowing()) {
 				asking.error(text);
 			} else {
@@ -379,6 +382,7 @@ public class EthWalletFragment extends BaseFragment {
 				R.string.eth_backup_pending_password, android.R.string.ok,
 				pw -> {
 					secretAsk.wallet(b.name);
+					askedWalletId = b.walletId;
 					phraseAsked = b.walletId;
 					viewModel.revealPhrase(b.walletId, true, pw);
 				})).show();
@@ -472,6 +476,7 @@ public class EthWalletFragment extends BaseFragment {
 			}
 		}).onSubmit(entry -> {
 			secretAsk.wallet(w.name);
+			askedWalletId = w.id;
 			openRequest.submitted(viewModel.open(w.id, entry.password));
 		});
 		openRequest.ask(w.id, true);
@@ -545,16 +550,26 @@ public class EthWalletFragment extends BaseFragment {
 		return changeScreen;
 	}
 
-	private String errorText(@StringRes int res) {
+	private String errorText(@StringRes int res, boolean named) {
 		if (res != R.string.eth_error_wrong_password
 				&& res != R.string.wallet_wrong_password) {
 			secretAsk.forget();
 			return getString(res);
 		}
-		String named = secretAsk.wrong(requireContext(), WalletCoin.ETH,
-				viewModel.credentialIsPin(), viewModel.getSection().getValue()
-						== EthViewModel.Section.THROTTLED);
-		return named == null ? getString(res) : named;
+		boolean sectionThrottled = viewModel.getSection().getValue()
+				== EthViewModel.Section.THROTTLED;
+		boolean walletThrottled =
+				viewModel.walletPasswordThrottled(askedWalletId);
+		String wrong = named
+				? secretAsk.wrong(requireContext(), WalletCoin.ETH,
+						viewModel.credentialIsPin(), sectionThrottled,
+						walletThrottled)
+				: secretAsk.wrongUnnamed(requireContext(), WalletCoin.ETH,
+						viewModel.credentialIsPin(), sectionThrottled,
+						walletThrottled);
+		if (wrong != null) return wrong;
+		return getString(walletThrottled ? R.string.wallet_auth_too_many
+				: res);
 	}
 
 	private void changeAnswered(EthViewModel.SectionChange c) {
@@ -619,6 +634,12 @@ public class EthWalletFragment extends BaseFragment {
 				toast(getString(R.string.eth_create_invalid));
 				return;
 			}
+			if (com.professor.zerion.android.vault.wallet.WalletStore
+					.passwordTooShort(p1)) {
+				Arrays.fill(p1, '\0');
+				toast(getString(R.string.uw_too_short_password));
+				return;
+			}
 			screen.dialog.dismiss();
 			viewModel.createNew(nm, p1);
 		});
@@ -669,6 +690,13 @@ public class EthWalletFragment extends BaseFragment {
 						Arrays.fill(words, '\0');
 						Arrays.fill(p1, '\0');
 						toast(getString(R.string.eth_restore_invalid));
+						return;
+					}
+					if (com.professor.zerion.android.vault.wallet.WalletStore
+							.passwordTooShort(p1)) {
+						Arrays.fill(words, '\0');
+						Arrays.fill(p1, '\0');
+						toast(getString(R.string.uw_too_short_password));
 						return;
 					}
 					dlg.dismiss();
@@ -763,8 +791,17 @@ public class EthWalletFragment extends BaseFragment {
 						toast(getString(R.string.eth_reuse_invalid));
 						return;
 					}
+					if (com.professor.zerion.android.vault.wallet.WalletStore
+							.passwordTooShort(p1)) {
+						Arrays.fill(cred, '\0');
+						if (bp != null) Arrays.fill(bp, '\0');
+						Arrays.fill(p1, '\0');
+						toast(getString(R.string.uw_too_short_password));
+						return;
+					}
 					dlg.dismiss();
 					secretAsk.forget();
+					askedWalletId = btc.id;
 					viewModel.reuseBitcoin(btc.id, cred, bp, nm, p1, from);
 				}));
 		dlg.setOnDismissListener(d -> {

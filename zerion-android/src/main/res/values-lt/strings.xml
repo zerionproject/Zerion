@@ -525,7 +525,6 @@
 	<string name="wallet_send_broadcast">Siųsti</string>
 	<string name="wallet_history">Naujausios operacijos</string>
 	<string name="wallet_history_empty">Operacijų dar nėra</string>
-	<string name="wallet_sent">Operacija išsiųsta: %1$s</string>
 	<string name="wallet_address_copied">Adresas nukopijuotas</string>
 	<string name="wallet_load_failed">Nepavyko įkelti jūsų piniginių</string>
 	<string name="wallet_create_failed">Nepavyko sukurti piniginės</string>

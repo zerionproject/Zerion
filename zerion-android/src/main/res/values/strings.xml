@@ -2308,7 +2308,6 @@
 	<string name="wallet_send_broadcast">Send</string>
 	<string name="wallet_history">Recent transactions</string>
 	<string name="wallet_history_empty">No transactions yet</string>
-	<string name="wallet_sent">Transaction sent: %1$s</string>
 	<string name="wallet_address_copied">Address copied</string>
 	<string name="wallet_load_failed">Couldn\'t load your wallets</string>
 	<string name="wallet_create_failed">Couldn\'t create the wallet</string>
@@ -3704,4 +3703,5 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="rem12_xmr_tx_locked">Locked</string>
 	<string name="rem12_xmr_tx_locked_note">The sender locked this payment. It cannot be spent until the lock ends.</string>
 	<string name="rem12_eth_warning_goes_before">An earlier send is stuck behind a gap in the order of sends. This send goes into the gap. The earlier one can go through once the gap is filled, so do not send it again.</string>
+	<string name="vlt12_master_password_again">Type the vault password to continue.</string>
 </resources>

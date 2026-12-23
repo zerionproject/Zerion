@@ -101,6 +101,41 @@ public class VaultScreenProtectionTest {
 	}
 
 	@Test
+	public void everyWalletFragmentOfTheThreeCoinsIsAlwaysProtected()
+			throws Exception {
+		java.util.List<String> found = new java.util.ArrayList<>();
+		try (java.util.stream.Stream<java.nio.file.Path> files =
+				java.nio.file.Files.list(java.nio.file.Paths.get(
+						"src/main/java/com/professor/zerion/android/vault/ui"))) {
+			for (java.nio.file.Path p
+					: (Iterable<java.nio.file.Path>) files::iterator) {
+				String file = p.getFileName().toString();
+				if (!file.endsWith("Fragment.java")) continue;
+				String name = file.substring(0, file.length() - 5);
+				if (!name.contains("Wallet") && !name.startsWith("Xmr")
+						&& !name.startsWith("Eth")
+						&& !name.startsWith("Btc")) {
+					continue;
+				}
+				Class<?> c = Class.forName(
+						"com.professor.zerion.android.vault.ui." + name);
+				if (!Fragment.class.isAssignableFrom(c)) continue;
+				java.lang.reflect.Constructor<?> make =
+						c.getDeclaredConstructor();
+				make.setAccessible(true);
+				assertTrue(name, VaultScreenProtection.isWalletScreen(
+						(Fragment) make.newInstance()));
+				found.add(name);
+			}
+		}
+		java.util.Collections.sort(found);
+		org.junit.Assert.assertEquals(java.util.Arrays.asList(
+				"EthWalletDetailFragment", "EthWalletFragment",
+				"VaultWalletFragment", "XmrRecoveryPhraseFragment",
+				"XmrWalletDetailFragment", "XmrWalletFragment"), found);
+	}
+
+	@Test
 	public void onlyVaultScreensAreRecognised() {
 		assertTrue(VaultScreenProtection.isVaultScreen(
 				new VaultProbeScreens.ProbeVaultScreen()));

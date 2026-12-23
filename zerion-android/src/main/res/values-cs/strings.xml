@@ -525,7 +525,6 @@
 	<string name="wallet_send_broadcast">Odeslat</string>
 	<string name="wallet_history">Nedávné transakce</string>
 	<string name="wallet_history_empty">Zatím žádné transakce</string>
-	<string name="wallet_sent">Transakce odeslána: %1$s</string>
 	<string name="wallet_address_copied">Adresa zkopírována</string>
 	<string name="wallet_load_failed">Vaše peněženky se nepodařilo načíst</string>
 	<string name="wallet_create_failed">Peněženku se nepodařilo vytvořit</string>

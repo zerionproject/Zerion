@@ -61,6 +61,7 @@ final class RecoveryPhraseQuiz {
 		for (int i = 0; i < CANDIDATES; i++) {
 			chips[i] = root.findViewById(ids[i]);
 			chips[i].setSaveEnabled(false);
+			IncognitoInputHelper.markSensitive(chips[i]);
 			chips[i].setOnClickListener(this::onChip);
 		}
 	}

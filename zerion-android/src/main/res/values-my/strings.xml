@@ -2082,7 +2082,6 @@
 	<string name="wallet_send_broadcast">ပို့မည်</string>
 	<string name="wallet_history">မကြာသေးမီ ငွေလွှဲမှုများ</string>
 	<string name="wallet_history_empty">ငွေလွှဲမှု မရှိသေးပါ</string>
-	<string name="wallet_sent">ငွေလွှဲမှုကို ပို့ပြီးပါပြီ: %1$s</string>
 	<string name="wallet_address_copied">လိပ်စာကို မိတ္တူကူးပြီးပါပြီ</string>
 	<string name="wallet_load_failed">သင့်ပိုက်ဆံအိတ်များကို ဖွင့်၍ မရပါ</string>
 	<string name="wallet_create_failed">ပိုက်ဆံအိတ်ကို ဖန်တီး၍ မရပါ</string>

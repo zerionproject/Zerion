@@ -1,6 +1,5 @@
 package com.professor.zerion.android.vault.ui;
 
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.os.Bundle;
@@ -677,7 +676,7 @@ public class VaultWalletFragment extends BaseFragment {
 		viewModel.getSpTxid().observe(getViewLifecycleOwner(), ev -> {
 			String txid = ev == null ? null : ev.getIfNotHandled();
 			if (txid != null && !txid.isEmpty()) {
-				toast(getString(R.string.wallet_sent, shorten(txid)));
+				toast(getString(R.string.wallet_xmr_send_sent));
 			}
 		});
 		viewModel.getBtcFeeOptions().observe(getViewLifecycleOwner(), opts -> {
@@ -714,7 +713,7 @@ public class VaultWalletFragment extends BaseFragment {
 			String txid = ev == null ? null : ev.getIfNotHandled();
 			if (txid != null && !txid.isEmpty()
 					&& sendStage != STAGE_AUTHORIZING) {
-				toast(getString(R.string.wallet_sent, shorten(txid)));
+				toast(getString(R.string.wallet_xmr_send_sent));
 			}
 		});
 		viewModel.getBtcNetwork().observe(getViewLifecycleOwner(), network -> {
@@ -992,6 +991,12 @@ public class VaultWalletFragment extends BaseFragment {
 				toast(getString(R.string.wallet_password_mismatch));
 				return;
 			}
+			if (com.professor.zerion.android.vault.wallet.WalletStore
+					.passwordTooShort(pw)) {
+				java.util.Arrays.fill(pw, '\0');
+				toast(getString(R.string.uw_too_short_password));
+				return;
+			}
 			String n = text(name);
 			if (n.isEmpty()) {
 				n = getString(R.string.wallet_card_title);
@@ -1057,6 +1062,13 @@ public class VaultWalletFragment extends BaseFragment {
 						java.util.Arrays.fill(ph, '\0');
 						java.util.Arrays.fill(pw, '\0');
 						toast(getString(R.string.wallet_password_mismatch));
+						return;
+					}
+					if (com.professor.zerion.android.vault.wallet.WalletStore
+							.passwordTooShort(pw)) {
+						java.util.Arrays.fill(ph, '\0');
+						java.util.Arrays.fill(pw, '\0');
+						toast(getString(R.string.uw_too_short_password));
 						return;
 					}
 					String n = text(name);
@@ -1871,15 +1883,8 @@ public class VaultWalletFragment extends BaseFragment {
 
 	@Nullable
 	private String readClipboard() {
-		ClipboardManager cm = (ClipboardManager) requireContext()
-				.getSystemService(Context.CLIPBOARD_SERVICE);
-		if (cm != null && cm.getPrimaryClip() != null
-				&& cm.getPrimaryClip().getItemCount() > 0) {
-			CharSequence t = cm.getPrimaryClip().getItemAt(0)
-					.coerceToText(requireContext());
-			return t == null ? null : t.toString();
-		}
-		return null;
+		return com.professor.zerion.android.util.SecureClipboard
+				.pastePlainText(requireContext());
 	}
 
 	private void confirmDelete(WalletRecord w) {

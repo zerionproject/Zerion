@@ -44,14 +44,39 @@ final class WalletSecretAsk {
 	@Nullable
 	String wrong(Context ctx, WalletCoin coin, boolean pin,
 			boolean throttled) {
+		return wrong(ctx, coin, pin, throttled, false);
+	}
+
+	@Nullable
+	String wrong(Context ctx, WalletCoin coin, boolean pin,
+			boolean throttled, boolean walletThrottled) {
+		return wrong(ctx, coin, pin, throttled, walletThrottled, true);
+	}
+
+	@Nullable
+	String wrongUnnamed(Context ctx, WalletCoin coin, boolean pin,
+			boolean throttled, boolean walletThrottled) {
+		return wrong(ctx, coin, pin, throttled, walletThrottled, false);
+	}
+
+	@Nullable
+	private String wrong(Context ctx, WalletCoin coin, boolean pin,
+			boolean throttled, boolean walletThrottled, boolean named) {
 		boolean was = asked;
 		boolean bySection = section;
 		String name = wallet;
 		forget();
 		if (!was) return null;
-		if (!bySection) return WalletSecretText.walletWrong(ctx, name);
+		if (!bySection) {
+			return WalletSecretText.walletWrong(ctx, named ? name : null,
+					walletThrottled);
+		}
 		if (throttled) return ctx.getString(R.string.wallet_auth_too_many);
 		if (name == null) return WalletSecretText.sectionWrong(ctx, coin, pin);
-		return WalletSecretText.bothWrong(ctx, coin, pin, name);
+		if (walletThrottled) {
+			return ctx.getString(R.string.wallet_auth_too_many);
+		}
+		return WalletSecretText.bothWrong(ctx, coin, pin,
+				named ? name : null);
 	}
 }
