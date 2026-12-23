@@ -31,7 +31,11 @@ public final class XmrSendFlow {
 	private final LongSupplier wallClock;
 
 	private final Object flowToken = new Object();
+	private final Object stateLock = new Object();
 	private volatile State state = State.INPUT;
+	private volatile boolean invalidated;
+	private volatile java.util.function.BooleanSupplier sectionOpen =
+			() -> true;
 
 	@Nullable
 	private volatile MoneroEngine.Prepared prepared;
@@ -61,6 +65,18 @@ public final class XmrSendFlow {
 
 	public State state() {
 		return state;
+	}
+
+	public void setSectionGate(java.util.function.BooleanSupplier open) {
+		sectionOpen = open;
+	}
+
+	private boolean advance(State from, State to) {
+		synchronized (stateLock) {
+			if (state != from) return false;
+			state = to;
+			return true;
+		}
 	}
 
 	@Nullable
@@ -203,28 +219,37 @@ public final class XmrSendFlow {
 	}
 
 	public void authorize(char[] password) throws XmrError.XmrException {
-		if (state != State.REVIEW_READY || snapshot == null || prepared == null) {
+		if (snapshot == null || prepared == null
+				|| !advance(State.REVIEW_READY, State.AUTHENTICATING)) {
 			throw fail(XmrError.UNKNOWN);
 		}
-		state = State.AUTHENTICATING;
 		XmrSendOwnership ownership = new XmrSendOwnership(prepared, session,
 				walletId, guard.sessionEpoch(), guard.lockGeneration(),
 				flowToken);
+		XmrAuthToken issued;
 		try {
-			this.token = gate.authorize(snapshot, ownership, password);
+			issued = gate.authorize(snapshot, ownership, password);
 		} catch (XmrError.XmrException e) {
-			state = State.REVIEW_READY;
+			advance(State.AUTHENTICATING, State.REVIEW_READY);
 			throw e;
 		}
-		state = State.AUTHORIZED;
+		synchronized (stateLock) {
+			if (state == State.AUTHENTICATING) {
+				this.token = issued;
+				state = State.AUTHORIZED;
+				return;
+			}
+		}
+		issued.invalidate();
+		gate.invalidateActive();
+		throw new XmrError.XmrException(XmrError.SESSION_INVALIDATED);
 	}
 
 	public RelayResult confirmAndRelay() {
-		if (state != State.AUTHORIZED || snapshot == null || prepared == null
-				|| token == null) {
+		if (snapshot == null || prepared == null || token == null
+				|| !advance(State.AUTHORIZED, State.RELAYING)) {
 			return RelayResult.FAILED;
 		}
-		state = State.RELAYING;
 		MoneroEngine.Prepared p = prepared;
 		XmrSendSnapshot s = snapshot;
 		XmrAuthToken t = token;
@@ -239,6 +264,12 @@ public final class XmrSendFlow {
 
 		String endpointId = endpointIdSupplier.get();
 		if (endpointId == null || endpointId.isEmpty()) {
+			state = State.FAILED;
+			disposePrepared();
+			return RelayResult.FAILED;
+		}
+
+		if (invalidated || !sectionOpen.getAsBoolean()) {
 			state = State.FAILED;
 			disposePrepared();
 			return RelayResult.FAILED;
@@ -285,20 +316,26 @@ public final class XmrSendFlow {
 	}
 
 	public void cancel() {
-		if (state == State.SUCCESS || state == State.RELAY_UNCERTAIN) return;
-		state = State.CANCELLED;
-		invalidateToken();
+		synchronized (stateLock) {
+			if (state == State.SUCCESS || state == State.RELAY_UNCERTAIN) {
+				return;
+			}
+			invalidated = true;
+			state = State.CANCELLED;
+			invalidateToken();
+		}
 		disposePrepared();
 	}
 
 	public void invalidate() {
-		if (state == State.SUCCESS || state == State.RELAY_UNCERTAIN
-				|| state == State.RELAYING) {
+		synchronized (stateLock) {
+			invalidated = true;
+			if (state != State.SUCCESS && state != State.RELAY_UNCERTAIN
+					&& state != State.RELAYING) {
+				state = State.CANCELLED;
+			}
 			invalidateToken();
-			return;
 		}
-		state = State.CANCELLED;
-		invalidateToken();
 	}
 
 	public void disposeOnExecutor() {

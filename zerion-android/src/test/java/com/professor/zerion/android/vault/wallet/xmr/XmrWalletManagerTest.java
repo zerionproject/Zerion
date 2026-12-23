@@ -2504,6 +2504,38 @@ public class XmrWalletManagerTest {
 		}
 	}
 
+	@Test(timeout = 90_000)
+	public void aSectionClosedWhileThePasswordIsCheckedSendsNothing()
+			throws Exception {
+		openSectionGuard();
+		try (Live live = new Live()) {
+			live.m.bindToSection();
+			FakeMoneroEngine.FakePrepared p = live.reachReview();
+			java.util.concurrent.CountDownLatch hold =
+					new java.util.concurrent.CountDownLatch(1);
+			int before = store.loadsEntered.get();
+			store.holdLoad = hold;
+			live.m.confirmSend("pass".toCharArray());
+			awaitTrue(() -> store.loadsEntered.get() > before, AWAIT_MS);
+			MoneroSectionGuard.close();
+			store.holdLoad = null;
+			hold.countDown();
+			awaitTrue(() -> live.kind() == XmrSendUiState.Kind.FAILED
+					|| live.kind() == XmrSendUiState.Kind.SUCCESS
+					|| live.kind() == XmrSendUiState.Kind.RELAY_UNCERTAIN,
+					AWAIT_MS);
+			assertEquals(XmrSendUiState.Kind.FAILED, live.kind());
+			assertEquals("nothing is relayed after the section closed", 0,
+					p.commits);
+			assertTrue("no journal was written", store.journals.isEmpty());
+			awaitTrue(() -> p.disposed, AWAIT_MS);
+		} finally {
+			store.holdLoad = null;
+			MoneroSectionGuard.onClose(null);
+			MoneroSectionGuard.close();
+		}
+	}
+
 	@Nullable
 	private static String announcedOpen(XmrWalletManager m) {
 		Event<String> ev = m.getSessionOpened().getValue();
@@ -2812,6 +2844,8 @@ public class XmrWalletManagerTest {
 		Exception throwOnLoad;
 		@Nullable
 		volatile java.util.concurrent.CountDownLatch holdLoad;
+		final java.util.concurrent.atomic.AtomicInteger loadsEntered =
+				new java.util.concurrent.atomic.AtomicInteger();
 		@Nullable
 		String settings;
 		int settingsReads;
@@ -2834,6 +2868,7 @@ public class XmrWalletManagerTest {
 		public char[] loadMnemonicChars(String walletId,
 				@Nullable char[] password) throws Exception {
 			java.util.concurrent.CountDownLatch hold = holdLoad;
+			loadsEntered.incrementAndGet();
 			if (hold != null) hold.await();
 			if (throwOnLoad != null) throw throwOnLoad;
 			char[] out = secret == null ? new char[0] : secret.clone();

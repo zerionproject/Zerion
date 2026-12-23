@@ -816,6 +816,7 @@ public final class XmrWalletManager
 							() -> outgoingHistoryTxids(sp),
 							SEND_REFRESH_IDLE_TIMEOUT_MS,
 							() -> wallClock.getAsLong());
+					flow.setSectionGate(() -> sectionGate.getAsBoolean());
 					sendFlow = flow;
 					sendState.postValue(XmrSendUiState.preparing());
 					int pri = priority < 0 ? 0 : (priority > 4 ? 4 : priority);
@@ -889,6 +890,10 @@ public final class XmrWalletManager
 				try {
 					flow.authorize(walletPassword);
 				} catch (XmrError.XmrException auth) {
+					if (flow.state() == XmrSendFlow.State.CANCELLED) {
+						refuseSendOnExecutor();
+						return;
+					}
 					error.postValue(new Event<>(auth.error));
 					XmrSendSnapshot snap = flow.snapshot();
 					if (snap != null) {
