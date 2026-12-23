@@ -2448,10 +2448,19 @@ public final class EthWallet {
 		try {
 			EthChainSource.Nonces n = asked.nonces(own,
 					journal.unconsumedNonces());
-			BigInteger low = n.pendingLow.max(n.latestLow);
-			if (!journal.hasUnmined()) return low.max(journal.localFloor());
-			BigInteger gap = journal.openGap(low, n.latestHigh);
-			if (gap != null) return gap;
+			boolean agreed = n.latestLow.equals(n.latestHigh)
+					&& n.pendingLow.max(n.latestLow).equals(n.pending);
+			if (!journal.hasUnmined()) {
+				if (!agreed) {
+					asked.noncesDiffered();
+					throw fail(EthWalletException.Reason.SOURCES_DISAGREE);
+				}
+				return n.pending.max(journal.localFloor());
+			}
+			if (agreed && n.pending.equals(n.latestHigh)) {
+				BigInteger gap = journal.openGap(n.pending, n.latestHigh);
+				if (gap != null) return gap;
+			}
 			return n.pending.max(journal.localFloor());
 		} catch (EthSourceException e) {
 			throw sourceFailure(e);

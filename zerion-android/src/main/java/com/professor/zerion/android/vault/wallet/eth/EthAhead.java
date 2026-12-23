@@ -353,6 +353,11 @@ final class EthAhead implements EthChainSource {
 	}
 
 	@Override
+	public void noncesDiffered() {
+		source.noncesDiffered();
+	}
+
+	@Override
 	public Fees fees() throws EthSourceException {
 		Got g = take("fees");
 		if (g == null) return source.fees();

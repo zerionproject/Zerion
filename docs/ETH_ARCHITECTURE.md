@@ -337,8 +337,8 @@ never a send node and a built-in send node is never read from
   (`MAX_HEAD_SPREAD`), and balances, contract calls, code, receipts and logs
   are read at the lower head and must be equal on both. Nonces carry both the
   higher and the lower pending reading and must be plausible against the
-  wallet's own unmined count (`EthNonce.plausible`); which of the two a new
-  send uses is described under Nonces below. The finalized block is the lower
+  wallet's own unmined count (`EthNonce.plausible`); what a new send needs
+  from them is described under Nonces below. The finalized block is the lower
   of the two. A
   disagreement or an unavailable source yields no value; the screen keeps the
   last known good value marked as not confirmed (`EthCrossCheck.Kept`). A
@@ -349,7 +349,9 @@ never a send node and a built-in send node is never read from
   the one before, one member is rested like a source that failed
   (`EthEndpointConfig.Health.disagreed`): the lower-ranked one first, and when
   the pair that follows disagrees three times too, the member both pairs
-  shared. Every accepted value still needs two sources that agree.
+  shared. A send review that is refused because the two nonce readings differ
+  (below) counts as one such disagreement of the pair that gave the readings.
+  Every accepted value still needs two sources that agree.
   The two sources are asked at the same time (`EthTogether`), each still over
   its own circuit, and every answer is parsed alone by the same strict reader:
   there is no JSON-RPC batch. A balance read groups its questions, at most 4
@@ -693,23 +695,30 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
 - **Limits.** At most 512 records and 64 active ones; a new send is refused
   while a `SIGNED` record is queued. A missing journal is told apart from a
   corrupted one by a marker in settings, and a corrupted journal blocks sending.
-- **Nonces** (`EthNonce`). While the journal holds no unmined record, the next
-  nonce is the lower of the two sources' pending readings, never below the
-  mined count both agree on and never below the local floor (one above every
-  nonce the journal has not marked `NOT_SENT`); one source alone cannot raise
-  it. While an unmined record exists, the next nonce is the higher of the
-  sources' pending nonce and the local floor, and the send carries
-  `PREVIOUS_PENDING`. One exception opens a way out for a record that sits
-  above a gap (`EthJournal.openGap`): when both sources agree that the mined
-  count is below the nonce of an unmined record and a nonce below it carries
-  no record other than `NOT_SENT`, the next send takes the lowest such nonce
-  at or above the lower pending reading and carries `GOES_BEFORE_EARLIER`,
-  which the review shows. The nonce of the waiting record itself is never
-  given out again: a record that a send node accepted cannot be shown as not
-  sent, so it stays tracked and can be mined once the gap is filled, or be
-  sped up or cancelled as before. A plan below the local floor is accepted at
-  send time only with that mark, one step, and an unmined record still above
-  it.
+- **Nonces** (`EthNonce`). While the journal holds no unmined record, a new
+  send needs the two sources to agree exactly on the mined count and on the
+  pending count (a pending reading below the mined one counts as the mined
+  one). The next nonce is then that pending count, never below the local floor
+  (one above every nonce the journal has not marked `NOT_SENT`). If either
+  pair of readings differs, the review is refused as a disagreement of the
+  sources and nothing is signed: one hostile or lagging source can cause a
+  refusal, never a raised or a lowered nonce, and a payment made outside this
+  journal that only one source shows as pending is not replaced. While an
+  unmined record exists, the next nonce is the higher of the sources' pending
+  nonce and the local floor, and the send carries `PREVIOUS_PENDING`. One
+  exception opens a way out for a record that sits above a gap
+  (`EthJournal.openGap`): when both sources agree exactly on the mined count
+  and on the pending count, the pending count equals the mined count (nothing
+  is pending below the waiting record anywhere), that count is below the
+  nonce of an unmined record, and a nonce from that count upward and below
+  the record carries no record other than `NOT_SENT`, the next send takes the
+  lowest such nonce and carries `GOES_BEFORE_EARLIER`, which the review
+  shows. With any difference between the sources no gap is opened and the
+  rule above applies. The nonce of the waiting record itself is never given
+  out again: a record that a send node accepted cannot be shown as not sent,
+  so it stays tracked and can be mined once the gap is filled, or be sped up
+  or cancelled as before. A plan below the local floor is accepted at send
+  time only with that mark, one step, and an unmined record still above it.
 - **Tracking** (`EthPendingTracker`, every 30 s plus jitter while the section is
   open). Receipts are read again for every watched nonce. A changed block or a
   missing receipt returns an included transaction to `SENT` (reorg). A

@@ -294,6 +294,13 @@ final class FakeChainSource implements EthChainSource {
 		return nonces;
 	}
 
+	int noncesDiffered;
+
+	@Override
+	public void noncesDiffered() {
+		noncesDiffered++;
+	}
+
 	@Override
 	public Fees fees() throws EthSourceException {
 		gate("fees");

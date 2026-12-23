@@ -29,6 +29,9 @@ public interface EthChainSource {
 	Nonces nonces(EthAddress owner, int unconsumedOwn)
 			throws EthSourceException;
 
+	default void noncesDiffered() {
+	}
+
 	Fees fees() throws EthSourceException;
 
 	BigInteger simulate(EthAddress from, EthAddress to, BigInteger value,
